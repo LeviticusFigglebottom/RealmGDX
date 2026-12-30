@@ -1561,6 +1561,8 @@ const WALL_SHOULDER_M := 0.9              # where there is no room for the arm: 
 const WALL_UNDER_M := 0.08                # the arm's foot stays so far off a ceiling and off a side wall: touching it, no sweep from there got anywhere
 var _wall_pan := 0.0
 const WALL_PAN_AT := 0.7                  # of half the picture's width: no further out than this stand either of them
+const WALL_AHEAD_S := 0.3           # so far ahead it looks where its arm is swinging, and comes in for what is there at
+const WALL_IN_MPS := 12.0           # this pace
 const WALL_SWING_MPS := 14.0        # the lens goes round no faster than this (the view turns by _pan_for meanwhile)
 const WALL_WAIST_M := 0.72          # ... and so far down he himself has to be in the picture
 const WALL_WIDER_DEG := 12.0        # ... which may open by so much for it
@@ -1809,6 +1811,62 @@ func _only_a_post(space: PhysicsDirectSpaceState3D, feet: Vector3, from: Vector3
 	return r.size() == 2 and want.length() * (1.0 - frac - float(r[0])) <= INTERIOR_POST_M
 
 
+## How far along `want` from `from` the lens gets before a big foe, `frac` of it being free to the first thing: past whole things that
+## go for the lens (InteriorView.blocks), so long as it does not come to stand in one.
+func _past_things(space: PhysicsDirectSpaceState3D, from: Vector3, want: Vector3, frac: float) -> float:
+	if not wall_view or _big <= 0.5 or interior == null or interior.blocks.is_empty() or frac >= 1.0:
+		return frac
+	var keep_at := _tp_probe_query.transform
+	var keep_motion := _tp_probe_query.motion
+	var far := want.length()
+	var dir := want / maxf(far, 0.001)
+	var at := frac * far
+	var got := at
+	for _i in 3:
+		var out := -1.0
+		for list: Array in interior.blocks.values():
+			for b: Dictionary in list:
+				var box := (b.box as AABB).grow(TP_PROBE_RADIUS + 0.06)
+				if box.has_point(from + dir * (at + 0.02)):
+					var back: Variant = box.intersects_segment(from + dir * (far + 20.0), from + dir * at)
+					if back != null:
+						out = maxf(out, from.distance_to(back as Vector3) + 0.02)
+		if out < 0.0 or out >= far:
+			break
+		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, from + dir * out)
+		_tp_probe_query.motion = dir * (far - out)
+		var r := space.cast_motion(_tp_probe_query)
+		at = out + (far - out) * (float(r[0]) if r.size() == 2 else 1.0)
+		if at > out + 0.05:
+			got = at
+		if at >= far - 0.001:
+			break
+	_tp_probe_query.transform = keep_at
+	_tp_probe_query.motion = keep_motion
+	return got / maxf(far, 0.001)
+
+
+## Before a big foe the lens looks ahead where its arm is swinging: what will be in the way there brings it in evenly, before it gets there
+## (it came in by half a metre and more in one tick). `raw`: the room it has now; what it may be this tick.
+func _in_time(space: PhysicsDirectSpaceState3D, feet: Vector3, pivot: Vector3, want: Vector3, raw: float, eff_dt: float) -> float:
+	if not wall_view or _big <= 0.5 or not is_locked() or eff_dt <= 0.0 or absf(_yaw_speed) < 0.05:
+		return raw
+	var least := raw
+	for ahead_s: float in [WALL_AHEAD_S * 0.5, WALL_AHEAD_S]:
+		var turn := Basis(Vector3.UP, _yaw_speed * ahead_s)
+		var from := feet + turn * (pivot - feet)
+		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, from)
+		_tp_probe_query.motion = turn * want
+		var r := space.cast_motion(_tp_probe_query)
+		var free := _past_things(space, from, turn * want, float(r[0]) if r.size() == 2 else 1.0) * want.length()
+		least = minf(least, maxf(TP_MIN_BOOM, free - TP_PULL_MARGIN))
+	return maxf(least, minf(raw, _tp_smooth_dist - WALL_IN_MPS * eff_dt))
+
+
+var _yaw_speed := 0.0          # rad/s the locked view is turning
+var _yaw_before := 0.0
+
+
 ## P3: how much room there is behind each angle of the locked camera, and the best of them when the usual one has none.
 func _find_lock_room(body_origin: Vector3, to_foe: Vector3, dist: float, eff_dt: float) -> void:
 	_lock_room_t -= eff_dt
@@ -1940,7 +1998,7 @@ func _lock_room(body_origin: Vector3, to_foe: Vector3, ang: float, pitch: float)
 	if interior != null and r.size() == 2 and float(r[0]) < 1.0 \
 			and _only_a_post(space, body_origin, _tp_probe_query.transform.origin, back * far, float(r[0])):
 		return minf(far, cap)
-	return minf(far * (float(r[0]) if r.size() == 2 else 1.0), cap)
+	return minf(far * _past_things(space, _tp_probe_query.transform.origin, back * far, float(r[0]) if r.size() == 2 else 1.0), cap)
 
 
 ## Round ten: how far along `want` from `from` the lens may go and still be inside the room the hero at `feet` stands in
@@ -2186,8 +2244,16 @@ func update_camera(dt: float = -1.0) -> void:
 	_tp_probe_query.motion = want
 	var r := space.cast_motion(_tp_probe_query)
 	if r.size() == 2 and float(r[0]) < 1.0 and not (inside and _only_a_post(space, body.origin, pivot, want, float(r[0]))):
+		var free := _past_things(space, pivot, want, float(r[0]))
+		if free < 1.0:
+			hit = true
+			raw_dist = maxf(TP_MIN_BOOM, _tp_dist_goal_cur * free - TP_PULL_MARGIN)
+	_yaw_speed = lerpf(_yaw_speed, wrapf(cam_yaw - _yaw_before, -PI, PI) / eff_dt, 0.3) if eff_dt > 0.0 and not snap else 0.0
+	_yaw_before = cam_yaw
+	var soon := _in_time(space, body.origin, pivot, want, raw_dist, eff_dt)
+	if soon < raw_dist:
 		hit = true
-		raw_dist = maxf(TP_MIN_BOOM, _tp_dist_goal_cur * float(r[0]) - TP_PULL_MARGIN)
+		raw_dist = soon
 	# Round ten: in a room, the lens stays in that room (it stood 3 m back in the passage, looking in through the door).
 	var room_cap := _room_cap(body.origin, pivot, want) if inside else INF
 	if room_cap < raw_dist:
