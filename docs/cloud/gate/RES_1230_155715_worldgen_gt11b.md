@@ -1,10 +1,10 @@
-# Result 1230_155715_worldgen_gt11b (part, 3 to come, 16:17 UTC, by GT11's second session)
+# Result 1230_155715_worldgen_gt11b (part, 2 to come, 16:18 UTC, by GT11's second session)
 - branch: claude/prod-worldgen-four-try3 @ be583258bb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **2 pass, 3 not**; SCRIPT ERROR lines, all runs: 2
+- first runs: **2 pass, 4 not**; SCRIPT ERROR lines, all runs: 2
 
 Taken by GT11b, 16:00 UTC: test_every_script_loads, the tool zz_10, test_wall_grain, test_settlement_placement, test_settlement_planner, test_settlement_services and test_settlement_dress. **Free:** test_quarter_edge, test_quarter_edge_places, test_settlement_animals, test_settlement_looks, test_settlement_voice, test_biome_looks, test_hamlets_whole, test_quarters.
 
-Still to come: test_settlement_dress, test_settlement_planner, test_settlement_services
+Still to come: test_settlement_dress, test_settlement_planner
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -13,6 +13,7 @@ Still to come: test_settlement_dress, test_settlement_planner, test_settlement_s
 | test_every_script_loads | be583258bb | RED | 143 | 3.0 | 1 | 0 | 2 |
 | zz_10_REPAIRED_COPY | be583258bb | pass | 146 | 3.2 | 0 | 0 | 2 |
 | test_settlement_placement | be583258bb | RED | 278 | 3.2 | 0 | 0 | 2 |
+| test_settlement_services | be583258bb | RED | 193 | 3.2 | 0 | 0 | 2 |
 
 ### zz_10, run 1: RED (exit 1)
 ```
@@ -48,6 +49,19 @@ ok   a stair across the way in is caught
 FAIL a missing run is caught
 ok   a run a metre and a half too high is caught
 SUMMARY 3 FAILED
+```
+
+### test_settlement_services, run 1: RED (exit 1)
+```
+FAIL settlement_hamlet_3: stall settlement_hamlet_3_s0 sells grain 12 (Belorgard 12)
+FAIL settlement_hamlet_10: stall settlement_hamlet_10_s0 sells tools_weapons 48 (Belorgard 48) iron 21 (Belorgard 28)
+FAIL settlement_hamlet_12: stall settlement_hamlet_12_s0 sells tools_weapons 48 (Belorgard 48) iron 23 (Belorgard 28)
+SETTLEMENT SERVICES: 3 FAILED
+--- last lines
+ok   region off: the key does nothing and no node is made
+ok   region off: the surfaces save has no markets or inns (Belorgard's digests unchanged)
+SETTLEMENT SERVICES: 3 FAILED
+SUMMARY 364/367
 ```
 
 ### test_wall_grain, run 1: the lines asked for (14)
@@ -230,6 +244,16 @@ FAIL nothing loose, nothing askew: 19 faults { "hamlet_3": 16, "hamlet_2": 1, "h
 FAIL a well in the middle of the way is caught
 FAIL a missing run is caught
 SUMMARY 3 FAILED
+```
+
+### test_settlement_services, run 1: the lines asked for (6)
+```
+FAIL settlement_hamlet_3: stall settlement_hamlet_3_s0 sells grain 12 (Belorgard 12)
+FAIL settlement_hamlet_10: stall settlement_hamlet_10_s0 sells tools_weapons 48 (Belorgard 48) iron 21 (Belorgard 28)
+     camera stall settlement_hamlet_1_s0 at settlement_hamlet_1: x 340.5 z -546.7 y 25.2 yaw -124 (looks at x 346.4 z -542.8)
+     camera bed settlement_hamlet_1_b0 at settlement_hamlet_1: x 339.4 z -543.4 y 24.9 yaw 124 (looks at x 333.5 z -539.5)
+FAIL settlement_hamlet_12: stall settlement_hamlet_12_s0 sells tools_weapons 48 (Belorgard 48) iron 23 (Belorgard 28)
+SETTLEMENT SERVICES: 3 FAILED
 ```
 
 **world/settlement/tools/zz_10.gd does not parse on be583258: the member "Sky" shadows a native class (Godot 4.8-beta5).** Give the constant another name. The row zz_10_REPAIRED_COPY is a scratch copy here with only that word changed (Sky to SkyC); its ZZ lines are below.
