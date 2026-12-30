@@ -780,7 +780,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		homes_n = maxi(mini(homes_n, 4 if small else 6), homes_n - work.filter(func(x: Dictionary) -> bool: return bool(x.get("own", false))).size())
 	var tqs: Array = []                          # a town of quarters (TownQuarters): which it has, and the houses they are not without
 	if TownQuarters.on(design, r, tier):
-		tqs = TownQuarters.pick(r, pf, tier, seat, culture, VillageShape.lie(design, c), TownQuarters.by_river(design, c), homes_n + work.size(), s, ent)
+		tqs = TownQuarters.pick(r, pf, tier, seat, culture, VillageShape.lie(design, c), TownQuarters.why(pf), homes_n + work.size(), s, ent)
 		var more := TownQuarters.lacking(r, tqs, work)
 		work.append_array(more)
 		homes_n = maxi(homes_n - more.size(), homes_n / 2)
@@ -830,6 +830,9 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		tr = tr.duplicate()                        # a people whose houses stand apart
 		tr["lot_m2"] = float(tr["lot_m2"]) * 1.5
 		tr["block_m2"] = float(tr["block_m2"]) * 1.4
+	if not tqs.is_empty():
+		style = style.duplicate()                  # a town at a crossing of roads is long, one in a pass longer
+		style["aspect"] = float((r["town_whys"].get(TownQuarters.why(pf), {}) as Dictionary).get("aspect", style.get("aspect", 1.0)))
 	var area := float(target) * float(tr.get("lot_m2", 260.0)) * float(style.get("lot", 1.0)) * spread * spread * reach_k * reach_k + float(sq[0]) * float(sq[1]) * 4.0
 	for cp: Dictionary in comp:
 		var ch: Array = cp["rule"]["half"]
@@ -846,7 +849,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		area = maxf(area, PI * out_m * out_m)
 	cx.lap("shape")
 	outline(g, style, area, first, s, ent)
-	if not tqs.is_empty():
+	if not tqs.is_empty() and ["ford", "harbour"].has(TownQuarters.why(pf)):
 		TownQuarters.to_water(g)
 	var reach := 0.0
 	for rr in g.out_r:

@@ -1896,8 +1896,18 @@ func _place_far(out: Array, placed: Array[Vector2], ids: Array) -> void:
 		var best_s := -1.0e30
 		var relax := 1.0
 		var window := float(fr["window_m"])
-		var by_river := fr.has("on_river") and great and _wants_river(fk, rec, String(fp["role"]))
-		if by_river:
+		var why := ""
+		for ask_why: String in (_whys(fk, rec, String(fp["role"]), out) if fr.has("on_river") and great else []):
+			if best >= 0:
+				break
+			why = ask_why
+			if not BY_BANK.has(why):
+				for ask2: Array in ([[outline, relief]] if seat_ground else []) + [[float(fr["outline_by_tier"][t_i]), float(fr["relief_by_tier"][t_i])]]:
+					best = _why_site(why, fk, fp, float(ask2[0]), float(ask2[1]), placed)
+					if best >= 0:
+						outline = float(ask2[0])
+						break
+				continue
 			var bank: Dictionary = fr["on_river"]
 			var small := P.q16(radius * float(bank["pad_share"]))      # its level middle is less, so that its lower houses stand on the bank
 			for ask: Array in ([[outline, relief]] if seat_ground else []) + [[float(fr["outline_by_tier"][t_i]), float(fr["relief_by_tier"][t_i])]]:
@@ -1906,8 +1916,10 @@ func _place_far(out: Array, placed: Array[Vector2], ids: Array) -> void:
 					radius = small
 					outline = float(ask[0])
 					break
-		var on_bank := best >= 0
-		for turn in (0 if on_bank else 5):
+		var on_bank := best >= 0 and BY_BANK.has(why)
+		if best < 0:
+			why = ""
+		for turn in (0 if best >= 0 else 5):
 			var last := turn == 4                # whatever its slope: the most level ground in the widest window
 			if last and not great:
 				break
@@ -1973,31 +1985,132 @@ func _place_far(out: Array, placed: Array[Vector2], ids: Array) -> void:
 			"population": int(rec.get("population", 0)), "tier": tier, "node": hid, "part": String(fp["role"]),
 		})
 		if fr.has("on_river") and great:
-			(out[-1] as Dictionary)["founded_on"] = "river" if on_bank else _founded_on(rec, best)
+			(out[-1] as Dictionary)["founded_on"] = why if why != "" else "market"
 		hamlet_nodes.append(best)
 
 
-## Does a town or a city stand on the river? People settle at fords, bridges and landings: nearly every city does, and a town unless it was a
-## mine, a quarry or a crossing of roads that drew them (rules far.on_river, from country number 5 on).
-func _wants_river(fk: int, rec: Dictionary, role: String) -> bool:
+const BY_BANK: Array[String] = ["ford", "harbour"]      # whose houses go down to the river's bank: at its bridge, at its landing
+
+
+## Why a town or a city may lie where it does, the likeliest first (rules far.on_river.why, from country number 5 on): a ford with its bridge, a
+## harbour, a mill beside the river, a crossroads, a pass, a mine or a quarry, a spring on a hill, a shrine. What the Chronicle says of its founding
+## weighs heavily (`told`), and no two places of a country have the same reason.
+func _whys(fk: int, rec: Dictionary, role: String, out: Array) -> Array:
 	if tool_dry:
-		return false
-	var off: Dictionary = rules["far"]["on_river"]["off_share"]
-	var share := float((off.get(role, {}) as Dictionary).get(String(rec.get("founded_for", "")), 0.0))
-	return _f01(RealmRng.STREAM_WG_SITE_FOUNDING, 100 + fk, 7) >= share
+		return []
+	var on: Dictionary = rules["far"]["on_river"]
+	var told: Dictionary = (on["told"] as Dictionary).get(String(rec.get("founded_for", "")), {})
+	var had: Array = out.map(func(h: Dictionary) -> String: return String(h.get("founded_on", "")))
+	var row: Array = []
+	var kinds: Dictionary = on["why"][role]
+	var ids: Array = kinds.keys()
+	ids.sort()
+	for k in ids.size():
+		var w := float(kinds[ids[k]]) * float(told.get(ids[k], 1.0))
+		if w > 0.0 and not had.has(ids[k]):
+			row.append([-log(maxf(_f01(RealmRng.STREAM_WG_SITE_FOUNDING, 100 + fk, 20 + k), 1.0e-9)) / w, ids[k]])
+	row.sort()
+	return row.map(func(r: Array) -> String: return r[1])
 
 
-## Why a town lies away from the river, in one word that is so.
-func _founded_on(rec: Dictionary, o: int) -> String:
-	var why := String(rec.get("founded_for", ""))
-	if ["mine", "quarry"].has(why):
-		return why
-	var up := 0
+## How the land lies round node `o`: the heights `m` metres off in the eight directions, over its own.
+func _round_about(o: int, m: float) -> PackedFloat64Array:
+	var out := PackedFloat64Array()
 	for d: int in 8:
-		var i := clampi(o % n + int(DI[d]) * int(roundf(160.0 / cell)), 0, n - 1)
-		var j := clampi(o / n + int(DJ[d]) * int(roundf(160.0 / cell)), 0, n - 1)
-		up += int(g_elev[o] > g_elev[j * n + i] + 3.0)
-	return "hill" if up >= 5 else "crossroads"
+		var far := m / (cell * (DIAG if d % 2 == 1 else 1.0))
+		var i := clampi(o % n + int(roundf(DI[d] * far)), 0, n - 1)
+		var j := clampi(o / n + int(roundf(DJ[d] * far)), 0, n - 1)
+		out.append(g_elev[j * n + i] - g_elev[o])
+	return out
+
+
+## Does the land here give a town that reason? 0 = no; more = the better.
+func _gives(why: String, o: int, outline: float) -> float:
+	match why:
+		"mill":                              # the river runs along one side, a stone's throw off
+			return 1.0 if g_redge[o] < outline * 0.62 + 60.0 else 0.0
+		"pass":                              # high ground on both hands, and a way through between them
+			var by := _round_about(o, outline + 60.0)
+			var best := 0.0
+			for k in 4:
+				var flank := minf(by[k], by[k + 4])
+				var through := maxf(by[(k + 2) % 8], by[(k + 6) % 8])
+				best = maxf(best, flank - maxf(through, 0.0) - 4.0)
+			return clampf(best / 8.0, 0.0, 1.5)
+		"mine", "quarry":                    # at the foot of a steep slope that has what is dug, open ground on the other hand
+			var up := _round_about(o, outline)
+			var most := 0.0
+			for d in 8:
+				if up[(d + 4) % 8] < 3.0:
+					most = maxf(most, up[d] - 6.0)
+			return clampf(most / 8.0, 0.0, 1.5)
+		"spring":                            # a hill that looks down on most of what lies round it
+			var low := 0
+			for y: float in _round_about(o, outline + 40.0):
+				low += int(y < -3.0)
+			return maxf(float(low - 4) / 3.0, 0.0)
+	return 1.0
+
+
+## The place for a town that is founded for `why`, off the river's own bank: in its band of distances from home, as near its bearing as may be. -1: none.
+func _why_site(why: String, fk: int, fp: Dictionary, outline: float, relief: float, placed: Array[Vector2]) -> int:
+	var hr: Dictionary = rules["hamlets"]
+	var at: Vector2 = fp["at"]
+	var spacing := float(hr["min_spacing_m"])
+	var clear := outline * (0.5 if why == "mill" else 1.0) + float(hr["river_clear_m"])
+	var max_slope := float(hr["max_slope"]) * (1.35 if why in ["mine", "quarry", "spring", "pass"] else 1.0)
+	var rows: Array = []                     # [-score, node]
+	for j in range(0, n, 2):                 # (every second node is near enough for a town)
+		for i in range(0, n, 2):
+			var o := j * n + i
+			var x := _gx(i)
+			var z := _gx(j)
+			var cheb := maxf(absf(x), absf(z))
+			var r := sqrt(x * x + z * z)
+			if r < float(fp["lo"]) or r > float(fp["hi"]) or cheb + outline + float(hr["edge_margin_m"]) > half or cheb - outline < basin_half + float(hr["basin_clear_m"]):
+				continue
+			if g_redge[o] < clear or _slope(i, j) > max_slope:
+				continue
+			var gives := _gives(why, o, outline)
+			if gives <= 0.0 or placed.any(func(p: Vector2) -> bool: return p.distance_squared_to(Vector2(x, z)) < spacing * spacing):
+				continue
+			var away := sqrt((x - float(at.x)) * (x - float(at.x)) + (z - float(at.y)) * (z - float(at.y)))
+			rows.append([1.6 * away / maxf(at.length(), 1.0) - 1.2 * gives - 0.6 * float((sel_defs[g_dom[o]] as Dictionary).get("habitability", 0.5))
+					- 0.15 * _f01(RealmRng.STREAM_WG_SITE_FOUNDING, 100 + fk, 100 + o), o])
+	rows.sort()
+	for row: Array in rows:                  # the best that a town of this size can be built on, in terraces
+		if _pad_range(int(row[1]) % n, int(row[1]) / n, outline) <= relief * (1.35 if why in ["mine", "quarry", "spring", "pass"] else 1.0):
+			return int(row[1])
+	return -1
+
+
+## Where roads cross a road goes on to either hand: a town that is there for its crossing has four ways at least, or as many as the country gives.
+func _cross_ways(node: int) -> void:
+	var at := _node_pos(node)
+	var has: Array = []
+	for o: int in adj.get(node, []):
+		has.append((_node_pos(o) - at).normalized())
+	for side in 8:
+		if has.size() >= 4:
+			return
+		var dir := Vector2.from_angle(TAU * float((side * 3) % 8) / 8.0)
+		if has.any(func(d: Vector2) -> bool: return d.dot(dir) > 0.35):
+			continue
+		var targets := PackedByteArray()
+		targets.resize(n * n)
+		for o2 in n * n:
+			if g_net[o2] != 0:
+				var off := _node_pos(o2) - at
+				if off.length() > 220.0 and off.normalized().dot(dir) > 0.75:
+					targets[o2] = 1
+		var path := _route(node, targets, true, false, false, 2600.0)
+		if path.size() < 4:
+			continue
+		var goes := (_node_pos(path[1]) - at).normalized()
+		if has.any(func(d2: Vector2) -> bool: return d2.dot(goes) > 0.6):
+			continue
+		_add_path(path, RANK_LINK)
+		has.append(goes)
 
 
 ## The bank where a far place is founded: within its own band of distances from home, wherever the river crosses it, as near its bearing as may be;
@@ -2043,7 +2156,10 @@ func _bank_site(fp: Dictionary, radius: float, outline: float, relief: float, pl
 func _town_bridges(hamlets: Array) -> void:
 	var bank: Dictionary = rules["far"]["on_river"]
 	for hi in range(1, hamlets.size()):
-		if String((hamlets[hi] as Dictionary).get("founded_on", "")) != "river":
+		var why := String((hamlets[hi] as Dictionary).get("founded_on", ""))
+		if ["crossroads", "market"].has(why):
+			_cross_ways(hamlet_nodes[hi - 1])
+		if why != "ford":                    # (a harbour has its landing)
 			continue
 		var node := hamlet_nodes[hi - 1]
 		var at := _node_pos(node)

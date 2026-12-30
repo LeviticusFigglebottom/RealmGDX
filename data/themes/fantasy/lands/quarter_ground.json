@@ -347,6 +347,13 @@
   "temple_close": {"half": [14.5, 12.5], "items": [["cathedral|temple", 0.0, -7.0, 0, "need"], ["almshouse|library|chapel", -10.5, 2.5, 1, "add"], ["library|columbarium|pilgrim_hospice", 10.5, 2.5, 3, "add"]], "props": [["flower_tubs", -4.0, -2.2], ["flower_tubs", 4.0, -2.2], ["tree_ring", -10.5, 9.0], ["bench", -3.5, 7.0, 1], ["bench", 3.5, 7.0, 3], ["lamp_post", -3.25, 10.5, 1]]},
   "cloister": {"half": [14.5, 13.0], "items": [["monastery", 0.0, -7.5, 0, "need"], ["pilgrim_hospice|inn", -10.5, 3.0, 1, "add"], ["brewery|almshouse", 10.5, 3.0, 3, "add"]], "props": [["garden", 9.0, -8.5], ["garden", -9.0, -8.5], ["roadside_well", 5.5, 9.5, 3], ["bench", -3.75, 8.0, 1]]}
  },
+ "town_whys": {
+  "doc": "What a town has because of why it lies there (RegionPlanner._whys; country 5): the quarters it is not without, after its market, and how much longer than wide it is along its road.",
+  "ford": {"quarters": ["landing", "posting_yard"]}, "harbour": {"quarters": ["landing", "stores"], "aspect": 1.5}, "mill": {"quarters": ["mill_yard"]},
+  "crossroads": {"quarters": ["posting_yard", "inns", "stores"], "aspect": 1.6}, "pass": {"quarters": ["garrison", "posting_yard"], "aspect": 2.0},
+  "mine": {"quarters": ["pit_head", "forge_yard"], "aspect": 1.4}, "spring": {"quarters": ["old_core", "clan", "garrison"]}, "shrine": {"quarters": ["temple", "inns"]},
+  "market": {"quarters": ["inns", "pens"], "aspect": 1.4}
+ },
  "town_grounds": {
   "doc": "How a quarter lies in a town (TownQuarters; country 5). half: the half sizes of its common ground in metres; form: its outline (TownQuarters.outline); town_compounds beside this: the closes of a town as its own houses fill them; aim: where it looks for its place [how, share of the way out]: gate, trade_gate and behind go by the main road, water, low, high and foul (below the town's water, else down the wind) by the land, ring where nobody is yet; district: which of the town's districts it carries with it; by: the ground of its own a town lays for it already (rules compounds).",
   "market": {"by": ["square"], "aim": ["centre", 0.0], "district": "market"},

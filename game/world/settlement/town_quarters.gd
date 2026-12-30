@@ -44,7 +44,7 @@ static func ground_of(r: Dictionary, kind: String) -> Dictionary:
 
 
 ## The quarters of a place for `total` buildings: what no such place is without, its niche, then what its purse asks for.
-static func pick(r: Dictionary, pf: Dictionary, tier: String, seat: String, culture: String, lie: Dictionary, on_river: bool, total: int, s: int, ent: int) -> Array:
+static func pick(r: Dictionary, pf: Dictionary, tier: String, seat: String, culture: String, lie: Dictionary, reason: String, total: int, s: int, ent: int) -> Array:
 	var size := "town" if tier == "town" else ("seat" if seat == "great" else "city")
 	var t := Quarter.table()
 	var row: Dictionary = t["sizes"][size]
@@ -56,8 +56,8 @@ static func pick(r: Dictionary, pf: Dictionary, tier: String, seat: String, cult
 	add.call("market")
 	if seat != "":
 		add.call("castle")
-	if on_river:       # it stands on the river: its landing is why it is there
-		add.call("landing")
+	for k1: Variant in (r["town_whys"].get(reason, {}) as Dictionary).get("quarters", []):      # why it is there is what one sees of it first
+		add.call(k1)
 	var niche := String(Quarter.hamlet_kind(r, pf, culture, lie, s, ent).get("kind", ""))
 	if ((t["quarters"].get(niche, {}) as Dictionary).get("sizes", []) as Array).has("town"):
 		add.call(niche)
@@ -213,8 +213,9 @@ static func lay(b: SettlementCity.Build, qs: Array, laid: Dictionary, districts:
 		MarketPlace.take(g, {"poly": grown(q2["poly"], -1.0)})
 
 
-static func by_river(design: RegionDesign, c: Vector2) -> bool:
-	return float(RegionPlan.river_at(design.plan, c.x, c.y)["edge_m"]) < BANK_M
+## Why the town lies where it does, in RegionPlanner._whys' words.
+static func why(pf: Dictionary) -> String:
+	return String((pf["hamlet"] as Dictionary).get("founded_on", "market"))
 
 
 ## A town on the river goes down to its bank: its ground reaches as far as the water in every direction that meets it.
