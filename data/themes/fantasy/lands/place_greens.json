@@ -2,6 +2,25 @@
  "schema_version": 1,
  "doc": "Which of the country's own plants and stones stand at a place (game/world/pois/bodies/poi_green.gd): role -> land -> kinds of biome_flora.json; the place's seed takes one. `tree`: what somebody left standing there; `crooked`: the lone old thorn one hangs things on; `dark`: the tree of the dead; `snag`: a dead one; `bush`, `log`, `rock`. `elder`: the masses of a great old tree's crown (`:top`: a tree without its bole). `tuft`, `flower`, `reed`: kinds of ground_plants.json; an empty name: nothing there. `ring_cap`: the toadstools of a fairy ring.",
  "roles": {
+  "great": {
+   "taiga": ["larch", "pine_b"],
+   "alpine": ["larch", "pine_b"],
+   "pine_upland": ["larch", "pine_a", "pine_b"],
+   "birch_hills": ["scots_pine"],
+   "highland_moor": ["scots_pine"],
+   "default": ["beech", "elm", "oak_b"]
+  },
+  "poppy": {
+   "tundra": ["arctic_poppy"],
+   "glacier": [""],
+   "desert_dunes": [""],
+   "badlands": [""],
+   "redrock_canyon": [""],
+   "salt_marsh": [""],
+   "ashlands": [""],
+   "obsidian_fields": [""],
+   "default": ["poppy"]
+  },
   "tree": {
    "temperate_meadow": ["amber_maple", "apple_wild", "elm", "lime_tree", "maple", "oak_a", "poplar"],
    "mixed_forest": ["amber_maple", "ash_tree", "beech", "birch_a", "copper_beech", "elm", "lime_tree", "maple", "oak_a", "oak_b"],

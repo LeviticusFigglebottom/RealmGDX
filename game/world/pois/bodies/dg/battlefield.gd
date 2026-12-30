@@ -7,6 +7,7 @@ extends RefCounted
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_a.gd")
 const Own := preload("res://world/pois/bodies/dg/dg_own_a.gd")
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -82,6 +83,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		c.lamp_light("lamp", c.at_m(li, c.ground_at(li, lk) + 12, lk + 3), 0.9, 7.0)
 	D.crows(c, tree.x, tree.y, 3, 1.5)
 	D.crows(c, 0.0, tz, 1, 0.5)
+	_poppies(c, ways, 26 if fresh else 110)
 	D.weather(c, spec, 0.3)
 	D.hook(c, "act:names", side * 0.9, 0.5, 0.0, PI)              # off the spot, or the place itself takes the key
 	D.hook(c, "act:search", side * 2.3, 7.4, 0.0, PI * 0.5 * side)
@@ -89,6 +91,16 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.hook(c, "act:bury", gx - side * 1.6, -1.0, 0.0, PI * 0.5 * side)
 	D.hook(c, "dig", gx - side * 1.7, 0.4)
 	D.hook(c, "person:seeker", gx + side * 1.4, 1.3, 0.0, PI)
+
+
+## Poppies, thickest where the ground was opened: they stand in drifts, few on the trodden ways.
+static func _poppies(c: PoiCanvas, ways: PackedVector2Array, n: int) -> void:
+	for q in n:
+		var x := (c.h(q, 401) - 0.5) * 36.0
+		var z := (c.h(q, 402) - 0.5) * 28.0
+		if VoxelVolume.value_noise(x * 0.33 + 7.0, z * 0.33 + 3.0, c.seed_v + 41) < 0.5 or D.near_way(ways, Vector2(x, z)) < 0.8 or not c.is_free(x, z, 0.2, 0.2):
+			continue
+		Green.small(c, "poppy", x, z, 0.85 + 0.4 * c.h(q, 403))
 
 
 ## The trophy on its rise: mail and helm on a cross of ash poles, shields hung on it, spears stacked round, the lord's standard.

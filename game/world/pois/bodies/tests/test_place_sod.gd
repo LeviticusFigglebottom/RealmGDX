@@ -19,6 +19,8 @@ extends SceneTree
 ##   SD15 what is carved in fine (PoiFine) stands where it was told, mirrored too, no larger than a thing of its name, seen in more tones than one,
 ##        nearer than the ground by a hand at the most, and is stopped at by few faces
 ##   SD16 a round wall is cut finely enough that no course stands proud of the one below; each stone and board drawn knows its own size (PoiWorked)
+##   SD18 what a moment needs of a body is there (MOMENTS): the great tree and its neighbour, five free stake places, the beacon, the worn boards; and
+##        nothing solid of it in a journey begun before the places had ground of their own
 ##   SD17 the figure in the turf is whole, faces the road, and is cut sharper than the turf's points lie
 ##   planted: with the steps left in, and with a mound's fill all taken out, SD1 and SD4 are red
 ## Run: godot --headless --path game --script res://world/pois/bodies/tests/test_place_sod.gd   Exit code = failures.
@@ -331,7 +333,7 @@ func _limbs() -> void:
 
 
 const CARVED := {"spear": 2.8, "sword": 1.2, "axe": 0.9, "arrow": 0.8, "helm": 0.4, "round_shield": 0.5, "kite_shield": 1.1, "banner": 4.9, "coat": 2.0, "wheel": 0.6,
-	"barrel": 1.0, "basket": 1.1, "skull": 0.3, "spade": 1.2, "bones": 1.2, "cross": 1.3}
+	"barrel": 1.0, "basket": 1.1, "skull": 0.3, "spade": 1.2, "bones": 1.2, "cross": 1.3, "hurdle": 1.5, "cresset": 2.5, "rower": 1.0, "shroud": 0.95, "guardian": 2.4, "guardian_head": 3.1}
 
 
 func _carved() -> void:
@@ -469,6 +471,60 @@ func _worked() -> void:
 	for q in (v.size() if wrong > 0 or fronts < 12 else 0):
 		print("     ", v[q] * PoiCanvas.INV, n[q], uv[q], at[q])
 	_ok(wrong == 0 and fronts >= 12, "SD16 each stone knows its size and where on it one looks: %d corners do not, %d of three stones ten long and one high" % [wrong, fronts])
+
+
+const NEEDED := {"woodcutters_camp": ["tree:great", "tree:next"], "plague_pit": ["stake:0", "stake:1", "stake:2", "stake:3", "stake:4"], "hillfort": ["beacon"],
+	"execution_block": ["worn:block", "worn:judge", "worn:rail"]}
+
+
+func _for_moments() -> void:
+	var bad: Array = []
+	for kind: String in NEEDED:
+		for sd in range(41, 49):
+			for rev: int in [RegionSwitch.GROUNDED, RegionSwitch.GROUNDED - 1]:
+				var made := PoiBody.make(PoiBody.spec_of(kind, sd, "temperate_meadow", "hearthfolk", {"keep_canvas": true, "rev": rev}))
+				var c: PoiCanvas = made["canvas"]
+				var at := {}
+				for h: Dictionary in made["hooks"]:
+					at[String(h["kind"])] = h["pos"]
+				if rev < RegionSwitch.GROUNDED:
+					if kind != "execution_block" and at.has(NEEDED[kind][0]):
+						bad.append([kind, sd, "in an old journey"])
+					continue
+				var there := PackedVector3Array()
+				for w: String in NEEDED[kind]:
+					if not at.has(w):
+						bad.append([kind, sd, "no " + w])
+						continue
+					there.append(at[w])
+				if kind != "plague_pit":
+					continue
+				for q in there.size():
+					var p := there[q]
+					for o in q:
+						if there[o].distance_to(p) < 1.4:
+							bad.append([kind, sd, "stakes %d and %d stand together" % [o, q]])
+					var full := 0
+					for dz in range(-2, 3):
+						for dx in range(-2, 3):
+							var i := c.vi(p.x) + dx
+							var k := c.vk(p.z) + dz
+							for y in range(c.ground_at(i, k) + 4, c.ground_at(i, k) + 14):
+								full += int(c.vol.get_voxel(i, y, k) != 0)
+					if full > 0:
+						bad.append([kind, sd, "stake %d stands in something" % q, full])
+	for sd in range(41, 45):                                      # the great tree felled; the slab drawn aside, and he can go in
+		var stood := PoiBody.make(PoiBody.spec_of("woodcutters_camp", sd, "taiga", "fjordfolk", {"keep_canvas": true}))
+		var felled := PoiBody.make(PoiBody.spec_of("woodcutters_camp", sd, "taiga", "fjordfolk", {"keep_canvas": true, "marks": {"did": {}, "felled": true}}))
+		if (stood["canvas"] as PoiCanvas).plants.size() != (felled["canvas"] as PoiCanvas).plants.size() + 1:
+			bad.append(["woodcutters_camp", sd, "the great tree does not go"])
+		var shut := PoiBody.make(PoiBody.spec_of("kurgan", sd, "steppe", "hearthfolk", {"keep_canvas": true}))
+		var wide := PoiBody.make(PoiBody.spec_of("kurgan", sd, "steppe", "hearthfolk", {"keep_canvas": true, "marks": {"did": {}, "open": true}}))
+		var inside := func(m: Dictionary) -> int:
+			return (m["hooks"] as Array).filter(func(h: Dictionary) -> bool: return String(h["kind"]) == "inside").size()
+		if int(inside.call(shut)) != 0 or int(inside.call(wide)) != 1:
+			bad.append(["kurgan", sd, "its slab does not open", inside.call(shut), inside.call(wide)])
+	_ok(bad.is_empty(), "SD18 the bodies have what their moments need: %s" % [bad.slice(0, 12)])
 
 
 ## The chalk figure of eight downs: as long as a figure must be to be known from the road, whole, and its white as sharp as it is drawn.
@@ -625,6 +681,7 @@ func _run() -> void:
 	_rounds()
 	_worked()
 	_figure()
+	_for_moments()
 	_hulls()
 	_hill_rock()
 	_carved()

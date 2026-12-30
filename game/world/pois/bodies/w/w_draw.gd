@@ -255,18 +255,44 @@ static func lamp_post(c: PoiCanvas, x: float, z: float, hv := 2.25) -> void:
 ## A wattle panel: stakes and woven withies, from a to b (m, ground), `hv` high, standing at height `y`.
 static func wattle(c: PoiCanvas, a: Vector2, b: Vector2, hv: float, y := 0.0, foot := 0.0) -> void:
 	var n := maxi(int(a.distance_to(b) * PoiCanvas.INV), 1)
+	var fine := PoiFine.on(c)
+	var many := maxi(roundi(a.distance_to(b) / 1.1), 1)
+	var cells: Array[PackedInt32Array] = []
+	cells.resize(many)
+	var broken := PackedInt32Array()
+	broken.resize(many)
+	var ids := PackedInt32Array()
+	for r: String in ["timber", "deadwood"]:
+		ids.append_array(PackedInt32Array(c.ids(r)))
 	for s in n + 1:
 		var p := a.lerp(b, float(s) / float(n))
 		var i := c.vi(p.x)
 		var k := c.vk(p.y)
 		var top := c.vy(y + hv)
+		var one := mini(s * many / (n + 1), many - 1)
+		var from := c.vy(y - foot)
+		var to := top
 		if s % 6 == 0:
-			c.fill("timber", i, c.vy(y - foot), k, i, top + 1 + int(c.h(s, 5) * 3.0), k)
-			continue
-		var gone := c.state == "ruined" and VoxelVolume.value_noise(float(s) / 7.0, 3.0, c.seed_v) > 0.45
-		for t in range(c.vy(y - foot), top if not gone else c.vy(y - foot) + 2):
-			if (t + s / 6) % 2 == 0 or c.h(s, t) < 0.75:
-				c.fill("deadwood" if (t + s / 6) % 2 == 0 else "timber", i, t, k, i, t, k)
+			to = top + 2 + int(c.h(s, 5) * 3.0)
+			c.fill("timber", i, from, k, i, to - 1, k)
+		else:
+			var gone := c.state == "ruined" and VoxelVolume.value_noise(float(s) / 7.0, 3.0, c.seed_v) > 0.45
+			if gone:
+				to = from + 2
+				broken[one] += 1
+			for t in range(from, to):
+				if (t + s / 6) % 2 == 0 or c.h(s, t) < 0.75:
+					c.fill("deadwood" if (t + s / 6) % 2 == 0 else "timber", i, t, k, i, t, k)
+		if fine:                                                   # what is woven stands in the voxels' place (PoiFine), as a rope does
+			for t in range(from, to):
+				cells[one].append(PoiGem.cell(c, i, t, k))
+	if not fine:
+		return
+	for q in many:
+		var mid := a.lerp(b, (float(q) + 0.5) / float(many))
+		var fallen := broken[q] * many > n / 2
+		PoiFine.put(c, "hurdle", Vector3(mid.x, y - foot, mid.y), PoiFine.stood(-(b - a).angle(), 0.10 * (c.h(q, 41) - 0.5) * (2.0 if fallen else 1.0)),
+			{"w": a.distance_to(b) / float(many), "h": (hv + foot) * (0.35 if fallen else 1.0), "role": "deadwood", "gone": 3 if fallen else int(c.h(q, 42) * 1.6)}, ids, cells[q])
 
 
 ## The shade of `role` at a column of ground: patches that run into each other, neither a grid nor single grains.

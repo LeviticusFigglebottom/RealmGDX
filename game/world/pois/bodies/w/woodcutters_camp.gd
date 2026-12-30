@@ -5,6 +5,7 @@ extends RefCounted
 ## is wider where the realm prospers; who lends a hand sees the ricks grow.
 
 const D := preload("res://world/pois/bodies/w/w_draw.gd")
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -49,10 +50,28 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			if (absf(p2.x) > 2.6 or p2.y < 0.0) and c.is_free(p2.x, p2.y, 0.45, 0.45):
 				_stump(c, p2)
 				break
+	_great(c, spec, side)
 	D.act(c, "help", side * 4.6, 0.3, PI)
 	D.person(c, "woodcutter", -side * 2.6, 0.2, PI)
 	D.act(c, "buy", -side * 5.4, 6.4, -side * PI * 0.5)
 	D.way(c, spec)
+
+
+## The great tree they have left till last, alone behind the camp, a notch cut to see how sound it is; and the one it could hang in. Hooks for whoever
+## fells it (cloud Y): `tree:great`, `tree:next`. The mark `felled` leaves the stump.
+static func _great(c: PoiCanvas, spec: Dictionary, side: float) -> void:
+	if int(spec.get("rev", RegionSwitch.GROUNDED)) < RegionSwitch.GROUNDED:
+		return
+	var at := Vector2(-side * 0.6, -10.4)
+	var near := Vector2(side * 10.6, -10.0)
+	c.hook("tree:great", Vector3(at.x, 0.0, at.y), 0.0)
+	c.hook("tree:next", Vector3(near.x, 0.0, near.y), 0.0)
+	Green.put(c, "tree", near.x, near.y, 9.5)
+	if PoiBody.marked(spec, "felled"):
+		_stump(c, at)
+		return
+	Green.put(c, "great", at.x, at.y, 14.0 + 1.25 * float(int(D.of_seed(spec, 31) * 4.999)), NAN, 0)
+	c.take(at.x, at.y, 0.9, 0.9)
 
 
 ## The pit's frame, a trunk on it cut half its length into boards, the long saw in the cut, a roof on four posts.

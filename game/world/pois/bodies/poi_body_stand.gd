@@ -228,6 +228,9 @@ func spec_for(id: String) -> Dictionary:
 	more["sky"] = sky_of.call(id) if sky_of.is_valid() else PoiSky.MILD
 	_skies[id] = more["sky"]
 	more.merge(PoiBody.told(PoiBody.planned(r["row"])), true)
+	var region: Variant = world.get(&"region") if is_instance_valid(world) else null
+	if is_instance_valid(region) and is_instance_valid(region.design):       # what stands in the way of somebody's old journey is not set there
+		more["rev"] = int(region.design.country_rev)
 	return PoiBody.spec_of(String(r["kind"]), int(r["seed"]), String(r["biome"]), String(r["culture"]), more)
 
 

@@ -82,6 +82,10 @@ static func _post(c: PoiCanvas, laid: bool) -> void:
 		var f := 7 if form == 4 else (4 if form == 2 else 2)
 		B.box(c, "canvas", -3, 13, f, 3, 17, f)
 		B.box(c, "dark", -2, 15, f + 1, 2, 15, f + 1)
+	if form == 3:                                                 # where a pin is pushed in (cloud Y): the nearest leg's foot, else before the post
+		B.at(c, "post:foot", c.cx + roundi(cos(0.5) * 16.0), c.gy, c.cz + roundi(sin(0.5) * 16.0))
+	else:
+		B.at(c, "post:foot", c.cx, c.gy, c.cz)
 	B.at(c, "ghost:night", c.cx - s * 18, c.gy, c.cz + 8)
 	B.at(c, "bird:day", c.cx + s * 4, c.gy + hv, c.cz)
 

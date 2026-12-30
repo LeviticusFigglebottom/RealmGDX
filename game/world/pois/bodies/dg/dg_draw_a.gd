@@ -547,6 +547,22 @@ static func shroud(c: PoiCanvas, x: float, z: float, along_x := false, y := -1.0
 			c.fill_id(c.shade("rope", 1) if tie else id_v, i + s, g, k - w, i + s, g + hh, k + w - 1)
 		else:
 			c.fill_id(c.shade("rope", 1) if tie else id_v, i - w, g, k + s, i + w - 1, g + hh, k + s)
+	_wrapped(c, i, g, k, along_x, "canvas")
+
+
+## Drawn as cloth over a man (PoiFine), where the voxels of him lay.
+static func _wrapped(c: PoiCanvas, i: int, g: int, k: int, along_x: bool, role: String) -> void:
+	if not PoiFine.on(c):
+		return
+	var ids := PackedInt32Array()
+	for r: String in [role, "rope", "bone"]:                      # (lime thrown on it)
+		ids.append_array(PackedInt32Array(c.ids(r)))
+	var cells := PackedInt32Array()
+	for s in range(-8, 8):
+		for w in range(-4, 4):
+			for h in 4:
+				cells.append(PoiGem.cell(c, i + (s if along_x else w), g + h, k + (w if along_x else s)))
+	PoiFine.put(c, "shroud", c.at_m(i, g, k) - Vector3(PoiCanvas.S, 0.0, PoiCanvas.S) * 0.5, Basis(Vector3.UP, (PI * 0.5 if along_x else 0.0) + 0.12 * (c.h(i, k, 79) - 0.5)), {"role": role}, ids, cells)
 
 
 ## A pot, whole or broken.
@@ -778,6 +794,7 @@ static func fallen_man(c: PoiCanvas, x: float, z: float, fresh: bool) -> void:
 		var g := c.ground_at(i, k)
 		c.fill("cloth" if c.h(i, k) < 0.5 else "canvas", i - 3, g, k - 6, i + 2, g + 1, k + 5)
 		c.fill("cloth" if c.h(i, k) < 0.5 else "canvas", i - 2, g + 2, k - 5, i + 1, g + 2, k + 1)
+		_wrapped(c, i, g, k, false, "cloth" if c.h(i, k) < 0.5 else "canvas")
 		if c.gore != "off":
 			c.fill("hide", i - 2, g, k + 6, i - 1, g + 1, k + 7)
 			c.fill("hide", i + 1, g, k + 6, i + 2, g + 1, k + 7)

@@ -101,6 +101,16 @@ static func _stage(c: PoiCanvas, spec: Dictionary) -> Array[int]:
 		B.box(c, "door", s * 13 - 1, FY + 1, -4, s * 13 + 2, FY + 2, -2)
 	B.at(c, "act:take", c.cx + s * 8, c.gy + FY + 1, c.cz + 1)
 	B.at(c, "act:lay", c.cx - s * 8, c.gy + FY + 1, c.cz + 1)
+	# three places where feet have hollowed the boards: he who knelt, he who judged, he who held the rail (cloud Y)
+	for w: Array in [["worn:block", 0, -19], ["worn:judge", s * (hx - 9), z0 + 15], ["worn:rail", -s * (hx - 4), -3]]:
+		var wx: int = w[1]
+		var wz: int = w[2]
+		for q3 in 14:
+			var dx := c.rint(-3, 3)
+			var dz := c.rint(-2, 2)
+			if c.vol.get_voxel(c.cx + wx + dx, c.gy + FY + 1, c.cz + wz + dz) == 0:
+				B.box(c, "deadwood", wx + dx, FY, wz + dz, wx + dx + 1, FY, wz + dz)
+		B.at(c, String(w[0]), c.cx + wx, c.gy + FY + 1, c.cz + wz)
 	B.at(c, "ghost:night", c.cx + 12, c.gy + FY + 1, c.cz - 22)
 	c.add_struct(c.cx - hx - 2, c.cz + z0 - 2, c.cx + hx + 2, c.cz + z1 + 2, c.gy, c.gy + 20, 0.5)
 	return [hx, z0]

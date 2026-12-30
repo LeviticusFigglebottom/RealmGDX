@@ -195,6 +195,10 @@ static func _crew(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: D
 static func _rower(o: D.Frame, spec: Dictionary, p: Vector3, side: float, q: int) -> void:
 	var c := o.c
 	var cloak := "hide" if q % 2 == 0 else "cloth"
+	if PoiFine.on(c):
+		PoiFine.put(c, "rower", o.w(p), o.b * Basis(Vector3.UP, PI), {"cloak": cloak, "bent": 0.22 + 0.3 * c.r01(), "face": 0 if c.gore == "off" else (2 if c.gore == "full" else 1),
+			"covered": D.used(spec, "tended") and c.gore != "off", "metal": D.METAL})
+		return
 	var b := o.sub(p, Basis(Vector3.RIGHT, -0.18 - 0.3 * c.r01()))
 	b.box(cloak, Vector3(-0.24, 0.0, -0.16), Vector3(0.24, 0.62, 0.18))
 	b.box("ice", Vector3(-0.27, 0.56, -0.2), Vector3(0.27, 0.68, 0.2))

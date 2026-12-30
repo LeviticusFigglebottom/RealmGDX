@@ -8,9 +8,11 @@ extends RefCounted
 ##   put(c, what, at, basis, more)   `at` in metres from the canvas's middle and floor; `more`: {role.., size.., "solid": false}
 
 const S := PoiCanvas.S
-const FAR := ["banner", "wheel", "coat", "barrel"]          # what is still made out from far off
+const FAR := ["banner", "wheel", "coat", "barrel", "hurdle", "cresset", "rower", "shroud", "guardian", "guardian_head"]          # what is still made out from far off
 
 var c: PoiCanvas
+const NECK := 0.768                                            # where the guardian's body ends and its head begins
+
 var b: PoiGem.Heap
 var t := Transform3D.IDENTITY
 var key := 0                                                   # this one's own numbers
@@ -19,12 +21,12 @@ var _n := 0
 var _cols: Dictionary[String, Color] = {}
 
 
-static func put(on: PoiCanvas, what: String, at: Vector3, turn := Basis.IDENTITY, more := {}) -> void:
+static func put(on: PoiCanvas, what: String, at: Vector3, turn := Basis.IDENTITY, more := {}, ids := PackedInt32Array(), cells := PackedInt32Array()) -> void:
 	if not on.has_meta(PoiGem.META):
 		return
-	var gem := {"form": "fine", "what": what, "xf": Transform3D(turn, at), "more": more, "ids": PackedInt32Array(),
+	var gem := {"form": "fine", "what": what, "xf": Transform3D(turn, at), "more": more, "ids": ids,
 		"key": hash([what, int(at.x * 50.0), int(at.z * 50.0)]) & 0xFFFF}
-	PoiGem.told(on, gem, PackedInt32Array())
+	PoiGem.told(on, gem, cells)
 
 
 ## Whether a canvas takes them: a place of the country does, an old set piece keeps its voxels.
@@ -62,6 +64,12 @@ static func carve(on: PoiCanvas, gem: Dictionary, seen: PoiGem.Heap, far: PoiGem
 func _shape(what: String, more: Dictionary) -> void:
 	match what:
 		"spear": _spear(more)
+		"hurdle": _hurdle(more)
+		"cresset": _cresset(more)
+		"rower": _rower(more)
+		"shroud": _shroud(more)
+		"guardian": _guardian(more, 0.0, NECK, 30, 28)
+		"guardian_head": _guardian(more, NECK, 1.0, 30, 36)
 		"sword": _sword(more)      # theme-lint: ok (a form of PoiFine)
 		"axe": _axe(more)
 		"arrow": _arrow(more)
@@ -88,8 +96,23 @@ func _stop(what: String, more: Dictionary) -> void:
 		"wheel":
 			var r := float(more.get("r", 0.5))
 			box(Vector3.ZERO, Vector3(r * 1.7, r * 1.7, 0.12), "plank")
+		"hurdle":
+			var high := float(more.get("h", 1.0))
+			box(Vector3(0, high * 0.5, 0), Vector3(float(more.get("w", 1.0)), high, 0.10), "plank")
 		"barrel":
 			box(Vector3(0, 0.42, 0), Vector3(0.52, 0.84, 0.52), "plank")
+		"guardian":
+			var tall := float(more.get("high", 3.0))
+			box(Vector3(0, tall * 0.4, 0), Vector3(tall * 0.36, tall * 0.8, tall * 0.2), "stone")
+		"guardian_head":
+			var tall2 := float(more.get("high", 3.0))
+			box(Vector3(0, tall2 * 0.9, 0), Vector3(tall2 * 0.2, tall2 * 0.2, tall2 * 0.2), "stone")
+		"rower":
+			box(Vector3(0, 0.45, 0), Vector3(0.46, 0.9, 0.34), "hide")
+		"shroud":
+			box(Vector3(0, 0.12, 0), Vector3(0.42, 0.24, 1.8), "canvas")
+		"cresset":
+			box(Vector3(0, 1.1, 0), Vector3(0.18, 2.2, 0.18), "plank")
 		"basket":
 			var r2 := float(more.get("r", 0.4))
 			var h := float(more.get("h", 0.8))
@@ -492,6 +515,302 @@ func _basket(more: Dictionary) -> void:
 		lathe(PackedVector2Array([Vector2(r * 0.98, h - 0.03), Vector2(r * 0.6, h + 0.07), Vector2(0.0, h + 0.12)]), 10, "soil")
 	else:
 		lathe(PackedVector2Array([Vector2(r * 0.93, h), Vector2(r * 0.90, h * 0.2), Vector2(0.0, h * 0.18)]), stakes, "dark", 1.4)
+
+
+## A hewn stone figure, `high` metres, facing +z: a robe to the ground, both hands at a cup, a belt and a long knife, a braid down its back, and a
+## face the weather has taken, or, `clean`, one washed free of lichen. One surface round it, pushed out and in.
+## (Told as two things, its body and from NECK up its head, which wants the finer cuts.)
+func _guardian(more: Dictionary, from: float, to: float, rows_n: int, sides_n: int) -> void:
+	var high := float(more.get("high", 3.0))
+	var clean := bool(more.get("clean", false))
+	var rows := rows_n / 4 if coarse else rows_n
+	var sides := 12 if coarse else sides_n
+	var uv := _uv("stone")
+	var was := PackedVector3Array()
+	var was_c := PackedColorArray()
+	for v in rows + 1:
+		var y := lerpf(from, to, float(v) / float(rows))
+		var ring := PackedVector3Array()
+		var tones := PackedColorArray()
+		for q in sides + 1:
+			var a := TAU * float(posmod(q, sides)) / float(sides) - PI
+			a -= 0.5 * sin(a)                            # more of its cuts lie in front
+			var r := _figure_wide(y)
+			var up := _carving(a, y, r, clean) * (0.6 if coarse else 1.0)
+			var e := Vector2(sin(a), cos(a))
+			var round_r := 1.0 / pow(pow(absf(e.x) / r.x, 2.6) + pow(absf(e.y) / r.y, 2.6), 1.0 / 2.6)       # rounder than a block, squarer than a man
+			var grain := (VoxelVolume.value_noise(a * 6.0 + 30.0, y * 34.0, key) - 0.5) * 0.010
+			var p := Vector3(e.x, 0, e.y) * (round_r + up + grain) * high + Vector3.UP * y * high
+			ring.append(p)
+			var lichen := 0.0 if clean else VoxelVolume.value_noise(a * 2.2 + 9.0, y * 11.0, key + 5)
+			var k := clampf(1.0 + up * 9.0, 0.62, 1.25) * (0.86 + 0.24 * y)
+			var tone := shade("stone", p, k)
+			if lichen > 0.62:
+				tone = tone.lerp(shade("moss" if c.roles.has("moss") else "stone2", p, 1.05), 0.55)
+			tones.append(tone)
+		if v > 0:
+			for q in sides:
+				var mid := (was[q] + ring[q + 1]) * 0.5
+				var core := Vector3(0, mid.y, 0) + (mid - Vector3(0, mid.y, 0)) * 0.3
+				tri(was[q], was[q + 1], ring[q], core, was_c[q], was_c[q + 1], tones[q], uv)
+				tri(was[q + 1], ring[q + 1], ring[q], core, was_c[q + 1], tones[q + 1], tones[q], uv)
+		was = ring
+		was_c = tones
+	for q in (sides if to >= 1.0 else 0):                         # its crown
+		tri(was[q], was[q + 1], Vector3(0, high * 1.006, 0), Vector3(0, high * 0.9, 0), was_c[q], was_c[q + 1], was_c[q], uv)
+
+
+## Half its breadth and half its depth at a height, both in shares of its whole height.
+static func _figure_wide(y: float) -> Vector2:
+	const AT: Array[Vector3] = [Vector3(0.0, 0.205, 0.115), Vector3(0.10, 0.185, 0.108), Vector3(0.36, 0.160, 0.098), Vector3(0.40, 0.158, 0.098), Vector3(0.62, 0.188, 0.108),
+		Vector3(0.70, 0.190, 0.105), Vector3(0.745, 0.150, 0.092), Vector3(0.768, 0.078, 0.074), Vector3(0.785, 0.080, 0.080), Vector3(0.82, 0.096, 0.096), Vector3(0.88, 0.102, 0.102),
+		Vector3(0.925, 0.098, 0.100), Vector3(0.930, 0.118, 0.120), Vector3(0.955, 0.115, 0.117), Vector3(0.975, 0.085, 0.088), Vector3(1.0, 0.040, 0.042)]
+	for q in AT.size() - 1:
+		if y <= AT[q + 1].x:
+			var t := (y - AT[q].x) / (AT[q + 1].x - AT[q].x)
+			return Vector2(lerpf(AT[q].y, AT[q + 1].y, t), lerpf(AT[q].z, AT[q + 1].z, t))
+	return Vector2(AT[AT.size() - 1].y, AT[AT.size() - 1].z)
+
+
+## How far the mason left the stone standing, or cut it in: `a` round it from the front, `y` its height, in shares of the whole height.
+static func _carving(a: float, y: float, r: Vector2, clean: bool) -> float:
+	var x := a * lerpf(r.x, r.y, 0.4)                              # over the surface from the middle of the front
+	var side := absf(x)
+	var out := 0.0
+	var p := Vector2(side, y)
+	if y > 0.38 and y < 0.76:
+		out += 0.026 * _ridge(p, Vector2(0.235, 0.70), Vector2(0.215, 0.545), 0.032)                       # arms, hands
+		out += 0.026 * _ridge(p, Vector2(0.215, 0.545), Vector2(0.045, 0.565), 0.026)
+		out += 0.040 * _ridge(p, Vector2(0.0, 0.548), Vector2(0.0, 0.612), 0.028)                          # the cup
+		out -= 0.010 * _ridge(p, Vector2(0.0, 0.625), Vector2(0.02, 0.625), 0.014)
+		out += 0.010 * _ridge(p, Vector2(0.10, 0.735), Vector2(0.0, 0.665), 0.012)                         # the collar
+	if y > 0.08 and y < 0.42:
+		out += 0.016 * clampf((0.016 - absf(y - 0.385)) * 160.0, 0.0, 1.0)                                  # belt, buckle, knife
+		out += 0.014 * _ridge(Vector2(x, y), Vector2(0.0, 0.385), Vector2(0.012, 0.385), 0.020)
+		out += 0.018 * _ridge(Vector2(x, y), Vector2(0.10, 0.37), Vector2(0.075, 0.20), 0.014)
+		out += 0.007 * sin(x * 95.0) * clampf((0.33 - y) * 8.0, 0.0, 1.0)                                    # the robe's folds
+	if y > 0.03 and y < 0.075:
+		out += 0.007 * sin(x * 160.0 + y * 90.0)                                                           # a hem of knots
+	if a > 2.75 or a < -2.75:
+		var back := (PI - absf(a)) * 0.10
+		if y > 0.42 and y < 0.92:                                                                          # the braid
+			out += 0.030 * clampf((0.022 - back) * 90.0, 0.0, 1.0) * (0.75 + 0.25 * sin(y * 150.0))
+	if y > 0.775 and y < 0.93:
+		var k := 1.0 if clean else 0.34
+		var f := 0.0
+		f += 0.036 * _ridge(p, Vector2(0.0, 0.896), Vector2(0.0, 0.862), 0.011)                            # nose
+		f += 0.018 * _ridge(p, Vector2(0.008, 0.862), Vector2(0.014, 0.862), 0.009)
+		f += 0.020 * _ridge(p, Vector2(0.008, 0.898), Vector2(0.066, 0.892), 0.010)                        # brows
+		f -= 0.024 * _ridge(p, Vector2(0.026, 0.879), Vector2(0.050, 0.879), 0.010)                        # eyes in their hollows, lidded
+		f += 0.015 * _ridge(p, Vector2(0.030, 0.878), Vector2(0.046, 0.878), 0.005)
+		f += 0.012 * _ridge(p, Vector2(0.050, 0.856), Vector2(0.056, 0.846), 0.016)                        # cheeks
+		f += 0.013 * _ridge(p, Vector2(0.004, 0.848), Vector2(0.040, 0.836), 0.006)                        # a moustache, a mouth
+		f -= 0.016 * _ridge(p, Vector2(0.0, 0.833), Vector2(0.020, 0.834), 0.005)
+		f += 0.014 * _ridge(p, Vector2(0.0, 0.806), Vector2(0.014, 0.806), 0.014)                          # chin
+		out += f * k
+		out += 0.016 * _ridge(p, Vector2(0.150, 0.885), Vector2(0.148, 0.855), 0.012)                      # ears
+	return out
+
+
+## 1 on the line from `p0` to `p1`, 0 a `wide` beside it, round between.
+static func _ridge(p: Vector2, p0: Vector2, p1: Vector2, wide: float) -> float:
+	var d := p.distance_to(Geometry2D.get_closest_point_to_segment(p, p0, p1)) / wide
+	return 0.0 if d >= 1.0 else (1.0 - d * d) * (1.0 - d * d)
+
+
+## One surface along a line: `ring(t, a)` gives its corner at the share t of the line and the angle a round it, `tone(t, a)` its shade.
+func skin(rows: int, sides: int, role: String, ring: Callable, tone: Callable) -> void:
+	var uv := _uv(role)
+	var was := PackedVector3Array()
+	var was_c := PackedColorArray()
+	for v in rows + 1:
+		var f := float(v) / float(rows)
+		var now := PackedVector3Array()
+		var now_c := PackedColorArray()
+		var mid := Vector3.ZERO
+		for q in sides + 1:
+			var a := TAU * float(posmod(q, sides)) / float(sides)
+			var p: Vector3 = ring.call(f, a)
+			var k: float = tone.call(f, a)
+			now.append(p)
+			now_c.append(shade(role, p, k))
+			if q < sides:
+				mid += p / float(sides)
+		if v > 0:
+			var core := (mid + was[0] * 0.5 + was[sides / 2] * 0.5) * 0.5
+			for q in sides:
+				tri(was[q], was[q + 1], now[q], core, was_c[q], was_c[q + 1], now_c[q], uv)
+				tri(was[q + 1], now[q + 1], now[q], core, was_c[q + 1], now_c[q + 1], now_c[q], uv)
+		was = now
+		was_c = now_c
+
+
+## A man of the frozen crew on his bench at the origin, looking to +z, bent over the loom of his oar with both hands on it: hood or iron cap, rime on
+## his shoulders and in his beard. `cloak` its role; `bent` radians; `face`: 0 none is shown, 1 rimed, 2 as he was; `covered`: a cloth over it.
+func _rower(more: Dictionary) -> void:
+	var cloak := String(more.get("cloak", "hide"))
+	var bent := float(more.get("bent", 0.3))
+	var face := int(more.get("face", 1))
+	var fold := rr(0.0, TAU)
+	var lean := func(y: float) -> float: return sin(bent) * y * (0.6 + 0.7 * y)       # his back is round
+	skin(4 if coarse else 11, 7 if coarse else 20, cloak, func(f: float, a: float) -> Vector3:
+		var y := -0.06 + 0.76 * f
+		var wide := lerpf(0.27, 0.215, f) if f < 0.72 else lerpf(0.235, 0.075, pow((f - 0.72) / 0.28, 1.6))
+		wide *= 1.0 + 0.07 * sin(a * 8.0 + fold) * (1.0 - f)
+		return Vector3(cos(a) * wide, y - 0.05 * maxf(sin(a * 4.0 + fold), 0.0) * (1.0 - f), sin(a) * wide * 0.70 + float(lean.call(maxf(y, 0.0)))),
+		func(f: float, a: float) -> float: return 0.72 + 0.34 * f + 0.14 * sin(a * 8.0 + fold))
+	for e: float in [-1.0, 1.0]:                                  # thighs, shins, boots
+		pole(Vector3(e * 0.11, 0.04, 0.06), Vector3(e * 0.15, 0.05, 0.44), 0.082, 0.066, "dark", 1.5, 7)
+		pole(Vector3(e * 0.15, 0.05, 0.43), Vector3(e * 0.15, -0.34, 0.50), 0.062, 0.048, "hide", 0.8, 7)
+		box(Vector3(e * 0.15, -0.37, 0.56), Vector3(0.09, 0.075, 0.22), "hide", 0.6)
+		var z := float(lean.call(0.55))
+		var elbow := Vector3(e * 0.29, 0.40, z + 0.20)
+		var hand := Vector3(e * 0.10, 0.58, 0.52)
+		pole(Vector3(e * 0.19, 0.60, z), elbow, 0.072, 0.056, cloak, 0.95, 7)
+		pole(elbow, hand, 0.055, 0.036, cloak, 1.05, 7)
+		box(hand + Vector3(0, 0.0, 0.03), Vector3(0.062, 0.078, 0.070), "ice" if c.roles.has("ice") and face < 2 else "hide", 1.0)
+	var top := Vector3(0, 0.70, float(lean.call(0.70)))
+	var head := Transform3D(Basis(Vector3.RIGHT, bent * 1.5), top)
+	var skin_role := "flesh" if face == 2 and c.roles.has("flesh") else ("ice" if c.roles.has("ice") else "canvas")
+	lathe(PackedVector2Array([Vector2(0.050, -0.04), Vector2(0.052, 0.03), Vector2(0.086, 0.08), Vector2(0.092, 0.15), Vector2(0.080, 0.22), Vector2(0.0, 0.27)]), 14, skin_role, 0.95, 1.16, head)
+	if not coarse and face > 0:
+		var had := t
+		t = had * head
+		box(Vector3(0, 0.135, 0.112), Vector3(0.024, 0.052, 0.030), skin_role, 1.1, Basis(Vector3.RIGHT, -0.2), 0.6)      # nose, brow, eyes
+		box(Vector3(0, 0.172, 0.098), Vector3(0.110, 0.014, 0.022), skin_role, 0.85)
+		for e: float in [-1.0, 1.0]:
+			box(Vector3(e * 0.034, 0.152, 0.100), Vector3(0.026, 0.014, 0.010), "dark", 0.7)
+		for q in 9:                                              # the beard, frozen in locks
+			var x := (float(q) - 4.0) * 0.019
+			pole(Vector3(x, 0.10 - absf(x) * 0.1, 0.092 - absf(x) * 0.5), Vector3(x * 0.8, rr(-0.10, -0.03), 0.125 - absf(x) * 0.3), 0.016, 0.004, "ice" if q % 2 == 0 and c.roles.has("ice") else "canvas", rr(0.85, 1.1), 4)
+		t = had
+	if bool(more.get("covered", false)):
+		var over := head * Transform3D(Basis.IDENTITY, Vector3(0, 0.02, 0.0))
+		cloth(6, 6, func(u: float, v: float) -> Vector3: return over * Vector3((u - 0.5) * 0.24, 0.26 - v * 0.30, 0.125 - 0.10 * pow(absf(u - 0.5) * 2.0, 2.0) + 0.01 * sin(u * 14.0)), func(_u: float, _v: float) -> String: return "canvas")
+	if r01() < 0.5:                                                # an iron cap, or the hood up
+		lathe(PackedVector2Array([Vector2(0.100, 0.165), Vector2(0.104, 0.19), Vector2(0.090, 0.245), Vector2(0.045, 0.292), Vector2(0.0, 0.312)]), 14, _metal(more), 0.95, 1.16, head)
+	else:
+		skin(3 if coarse else 6, 7 if coarse else 14, cloak, func(f: float, a: float) -> Vector3:
+			var r := 0.125 - 0.10 * pow(f, 2.4)
+			var open := 0.30 * clampf(sin(a), 0.0, 1.0) * (1.0 - f)     # drawn back from the face
+			return head * Vector3(cos(a) * r, 0.02 + 0.29 * f + open * 0.55 * (1.0 - f), sin(a) * r * 1.14 * (1.0 - open) - 0.012),
+			func(f: float, _a: float) -> float: return 0.8 + 0.3 * f)
+	if c.roles.has("ice"):                                         # what fell on him and stayed
+		skin(2 if coarse else 4, 7 if coarse else 16, "ice", func(f: float, a: float) -> Vector3:
+			var r := lerpf(0.235, 0.09, f) * (1.0 + 0.06 * sin(a * 5.0 + fold))
+			return Vector3(cos(a) * r, 0.515 + 0.165 * pow(f, 0.7) - 0.03 * maxf(sin(a * 3.0 + fold), 0.0) * (1.0 - f), sin(a) * r * 0.74 + float(lean.call(0.53 + 0.15 * f))),
+			func(_f: float, a: float) -> float: return 0.95 + 0.1 * sin(a * 3.0))
+
+
+## Somebody sewn into cloth, lying along z, the head to -z: what is under it shows, and the cords draw it in.
+func _shroud(more: Dictionary) -> void:
+	var role := String(more.get("role", "canvas"))
+	const LIES: Array[Vector3] = [Vector3(0.0, 0.02, 0.02), Vector3(0.05, 0.095, 0.19), Vector3(0.12, 0.10, 0.20), Vector3(0.17, 0.07, 0.11), Vector3(0.24, 0.215, 0.17), Vector3(0.36, 0.23, 0.20),
+		Vector3(0.48, 0.18, 0.15), Vector3(0.56, 0.19, 0.16), Vector3(0.72, 0.13, 0.12), Vector3(0.88, 0.09, 0.09), Vector3(0.95, 0.085, 0.20), Vector3(1.0, 0.03, 0.10)]
+	const TIES: Array[float] = [0.17, 0.50, 0.80]
+	var wave := rr(0.0, TAU)
+	var wide := func(f: float) -> Vector2:
+		var out := Vector2(LIES[LIES.size() - 1].y, LIES[LIES.size() - 1].z)
+		for q in LIES.size() - 1:
+			if f <= LIES[q + 1].x:
+				var k := smoothstep(LIES[q].x, LIES[q + 1].x, f)
+				out = Vector2(lerpf(LIES[q].y, LIES[q + 1].y, k), lerpf(LIES[q].z, LIES[q + 1].z, k))
+				break
+		for tie in TIES:
+			out *= 1.0 - 0.17 * clampf(1.0 - absf(f - tie) * 30.0, 0.0, 1.0)
+		return out
+	skin(6 if coarse else 30, 7 if coarse else 18, role, func(f: float, a: float) -> Vector3:
+		var w: Vector2 = wide.call(f)
+		var pull := 1.0 + 0.05 * sin(a * 6.0 + f * 40.0 + wave)
+		return Vector3(cos(a) * w.x * pull, maxf(sin(a), -0.05) * w.y * pull + 0.01, -0.88 + 1.76 * f),
+		func(f: float, a: float) -> float: return 0.86 + 0.16 * sin(a * 6.0 + f * 40.0 + wave) + 0.10 * sin(a))
+	if coarse:
+		return
+	for tie in TIES:
+		var w: Vector2 = wide.call(tie)
+		skin(1, 14, "rope", func(f: float, a: float) -> Vector3: return Vector3(cos(a) * (w.x + 0.012), maxf(sin(a), -0.05) * (w.y + 0.012) + 0.01, -0.88 + 1.76 * tie + (f - 0.5) * 0.03), func(_f: float, a: float) -> float: return 0.8 + 0.2 * sin(a * 9.0))
+
+
+## A beacon's basket of iron straps on a post of oak, rusted open on one side: `high` to its rim, `lit` or cold.
+func _cresset(more: Dictionary) -> void:
+	var high := float(more.get("high", 2.4))
+	var metal := _metal(more)
+	var foot := high - 0.62
+	pole(Vector3(0, -0.4, 0), Vector3(0, foot, 0), 0.085, 0.07, "timber", 1.0, 8)
+	for q in 3:
+		var a := TAU * float(q) / 3.0 + 0.4
+		var f := Vector3(cos(a), 0, sin(a))
+		pole(f * 0.62 + Vector3.DOWN * 0.1, f * 0.06 + Vector3.UP * foot * 0.55, 0.05, 0.045, "timber", 0.9)
+	lathe(PackedVector2Array([Vector2(0.09, foot - 0.16), Vector2(0.10, foot), Vector2(0.0, foot)]), 10, metal)
+	var straps := 5 if coarse else 10
+	for q in straps:
+		var a := TAU * float(q) / float(straps)
+		var f := Vector3(cos(a), 0, sin(a))
+		var bent := 0.16 if q == 0 and not coarse else 0.0          # the side it came open at
+		pole(f * 0.06 + Vector3.UP * foot, f * (0.24 + bent * 0.4) + Vector3.UP * (foot + 0.28), 0.014, 0.014, metal, rr(0.8, 1.1), 4)
+		if q != 0:
+			pole(f * 0.24 + Vector3.UP * (foot + 0.28), f * 0.34 + Vector3.UP * (high + rr(0.0, 0.05)), 0.014, 0.010, metal, rr(0.8, 1.1), 4)
+	for ring: Vector2 in ([Vector2(0.27, 0.30), Vector2(0.33, 0.54)] if not coarse else [Vector2(0.33, 0.54)]):
+		var r := ring.x
+		var y := foot + ring.y
+		lathe(PackedVector2Array([Vector2(r, y - 0.02), Vector2(r + 0.012, y - 0.02), Vector2(r + 0.012, y + 0.02), Vector2(r, y + 0.02), Vector2(r, y - 0.02)]), 16, metal, 0.9)
+	if not coarse:                                                 # what is left of the last fire
+		for q in 7:
+			var a := rr(0.0, TAU)
+			var f := Vector3(cos(a), 0, sin(a))
+			pole(f * rr(0.02, 0.14) + Vector3.UP * (foot + 0.04), f * -rr(0.02, 0.16) + Vector3.UP * (foot + rr(0.12, 0.3)), 0.03, 0.02, "char", 1.0, 5)
+
+
+## A panel of split rods woven round stakes: along x, its foot at y 0. `drop`: how much lower its far end stands.
+func _hurdle(more: Dictionary) -> void:
+	var w := float(more.get("w", 1.0))
+	var h := float(more.get("h", 1.0))
+	var drop := float(more.get("drop", 0.0))
+	var role := String(more.get("role", "straw"))
+	if coarse:
+		box(Vector3(0, h * 0.5, 0), Vector3(w, h, 0.08), role, 0.8)
+		return
+	var stakes := maxi(roundi(w / 0.27), 2)
+	var rows := maxi(int(h / 0.07), 3)
+	var uv := _uv(role)
+	var gone := int(more.get("gone", 0))                         # rods broken out of it
+	for v in rows:
+		var tone := rr(0.82, 1.12)
+		var y := h * (float(v) + 0.5) / float(rows)
+		var high := h / float(rows) * 0.47
+		var ends := Vector2(-0.5, 0.5) * w + Vector2(-rr(0.0, 0.05), rr(0.0, 0.05))
+		if v < gone:
+			ends.y = lerpf(ends.x, ends.y, rr(0.3, 0.8))
+		for q in stakes * 2:
+			var x0 := -w * 0.5 + w * float(q) / float(stakes * 2)
+			var x1 := x0 + w / float(stakes * 2)
+			if q == 0:
+				x0 = ends.x
+			if q == stakes * 2 - 1 and v >= gone:
+				x1 = ends.y
+			if x1 > ends.y + 0.001:
+				break
+			var way := 0.021 if v % 2 == 0 else -0.021                # over one stake, under the next
+			var z0 := way * (0.0 if q % 2 == 0 else (1.0 if (q / 2) % 2 == 0 else -1.0))
+			var z1 := way * (0.0 if q % 2 == 1 else (1.0 if (q / 2) % 2 == 0 else -1.0))
+			var d0 := Vector3(0, -drop * (x0 / w + 0.5), 0)
+			var d1 := Vector3(0, -drop * (x1 / w + 0.5), 0)
+			for s: float in [1.0, -1.0]:
+				var a := Vector3(x0, y - high, z0 + s * 0.004) + d0
+				var b := Vector3(x1, y - high, z1 + s * 0.004) + d1
+				var a1 := Vector3(x0, y + high * 0.2, z0 + s * 0.015) + d0
+				var b1 := Vector3(x1, y + high * 0.2, z1 + s * 0.015) + d1
+				var a2 := Vector3(x0, y + high, z0 + s * 0.004) + d0
+				var b2 := Vector3(x1, y + high, z1 + s * 0.004) + d1
+				var core := (a + b2) * 0.5 - Vector3(0, 0, s * 0.08)
+				tri(a, b, a1, core, shade(role, a, tone * 0.62), shade(role, b, tone * 0.62), shade(role, a1, tone), uv)
+				tri(b, b1, a1, core, shade(role, b, tone * 0.62), shade(role, b1, tone), shade(role, a1, tone), uv)
+				tri(a1, b1, a2, core, shade(role, a1, tone), shade(role, b1, tone), shade(role, a2, tone * 0.94), uv)
+				tri(b1, b2, a2, core, shade(role, b1, tone), shade(role, b2, tone * 0.94), shade(role, a2, tone * 0.94), uv)
+	for q in stakes:
+		var x := -w * 0.5 + w * (float(q) + 0.5) / float(stakes)
+		var low := -drop * (x / w + 0.5)
+		pole(Vector3(x, low - 0.25, 0), Vector3(x + rr(-0.015, 0.015), low + h + rr(0.06, 0.20), rr(-0.01, 0.01)), 0.017, 0.012, "bark", 1.0, 5)
 
 
 func _skull(more: Dictionary) -> void:

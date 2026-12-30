@@ -133,6 +133,13 @@ static func _wicker(c: PoiCanvas, gap: float, side: float, helped: bool, ends: V
 		if absf(x - gap) > 1.0 and (helped or x * side < HALF - 4.2):
 			var y0 := _top(c, i, k)
 			var up := 7 + c.rint(0, 2)
+			if PoiFine.on(c):
+				var foot0 := _top(c, i, k)
+				var foot1 := _top(c, i + 7, k)
+				PoiFine.put(c, "hurdle", c.at_m(i + 4, foot0, k), PoiFine.stood(0.03 * (c.h(i, 5) - 0.5), 0.05 * (c.h(i, 6) - 0.5)),
+					{"w": 1.0, "h": float(up) * PoiCanvas.S, "drop": float(foot0 - foot1) * PoiCanvas.S, "gone": 0 if c.h(i, 7) < 0.7 else 3})
+				i += 8
+				continue
 			for e in range(0, 8):                          # rods round stakes: over one, under the next, row by row
 				var foot := mini(_top(c, i + e, k), y0)
 				for t in range(foot, y0 + up):
