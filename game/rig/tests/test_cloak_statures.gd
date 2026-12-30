@@ -6,9 +6,12 @@ extends "res://rig/tests/test_cloak_falls.gd"
 ##        FROM_GROWN of the grown man's; walking likewise
 ##   CS2  ... and it is not short of the legs under it (the heel and calf as drawn)
 ##   CS3  planted: the grown man's measures for all (VoxelRig.cloak_one_size), and CS1 is red for the children
+##   CS4  the three links of its chain never bend sharply: between two neighbours no more than BEND, standing, walking, running, getting
+##        off and stopping, sitting, on every stature      (planted: VoxelRig.cloak_shelf, one link out at the hips and the rest plumb)
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_statures.gd
 
 const FROM_GROWN := 0.035           # of his height
+const BEND := 21.0                  # degrees
 const FOLK := {
 	"grown": {"sex": "m", "person_seed": 77}, "woman": {"sex": "f", "person_seed": 78},
 	"boy": {"sex": "m", "person_seed": 41, "age_band": "child"}, "girl": {"sex": "f", "person_seed": 42, "age_band": "child"},
@@ -30,6 +33,13 @@ func _run() -> void:
 		VoxelRig.cloak_one_size = true
 		planted[who] = _hangs(a)
 		VoxelRig.cloak_one_size = false
+		var bends := _bends(a)
+		VoxelRig.cloak_shelf = true
+		var shelf := _bends(a)
+		VoxelRig.cloak_shelf = false
+		for how: String in bends:
+			_ok("CS4", bends[how][0] <= BEND, "%s, %s: %.1f degrees between two links at most, hanging at %s; planted %.1f" % [who, how, bends[how][0], bends[how][1], shelf[how][0]])
+		_ok("CS4", shelf["walking"][0] > BEND, "%s, walking, planted: %.1f" % [who, shelf["walking"][0]])
 		a.queue_free()
 	for who: String in seen:
 		for i in 2:
@@ -100,16 +110,57 @@ func _hangs(a: RigActor) -> Array[Vector3]:
 	return out
 
 
+## The sharpest bend between two links as they are drawn (degrees), and the links' angles from the plumb line then.
+func _bends(a: RigActor) -> Dictionary:
+	var out := {}
+	var k := _tall(a) / 26.0
+	for how: Array in [["standing", 0.0, &""], ["walking", 1.3 * k, &""], ["running", 4.5 * k, &""], ["sitting", 0.0, &"sit"]]:
+		var most := 0.0
+		var at := ""
+		a.anim.sit = how[2]
+		var speed := 0.0
+		for f in 300:
+			speed = move_toward(speed, how[1] if f < 220 else 0.0, 12.0 * DT)
+			a.anim.speed = speed
+			a.anim.local_vel = Vector3(0.0, 0.0, speed)
+			a.position.z += speed * DT
+			a.fsm.tick(DT)
+			a._pose(a.anim.evaluate(DT))
+			a.rig._eye_m = 0.0
+			a.rig.sync_skin(DT)
+			if f < 20:
+				continue
+			var s: Dictionary = a.rig._sway[VoxelRig.CLOAK_LOW]
+			var cut := ((s.tip as Vector3) - (s.at as Vector3)).normalized()
+			var dirs: Array[Vector3] = []
+			for l: Transform3D in a.rig._cloak_links:
+				dirs.append((l.basis * cut).normalized())
+			for i in 2:
+				var by := rad_to_deg(dirs[i].angle_to(dirs[i + 1]))
+				if by > most:
+					most = by
+					at = "%.0f %.0f %.0f" % [rad_to_deg(dirs[0].angle_to(Vector3.DOWN)), rad_to_deg(dirs[1].angle_to(Vector3.DOWN)), rad_to_deg(dirs[2].angle_to(Vector3.DOWN))]
+		out[how[0]] = [most, at]
+		a.anim.sit = &""
+		for f in 60:
+			a._pose(a.anim.evaluate(DT))
+			a.rig.sync_skin(DT)
+	return out
+
+
 ## How far a calf or heel is behind the cloth, where the cloth is as low as that (m; below 0: it is before it).
 func _short(a: RigActor) -> float:
 	var s: Dictionary = a.rig._sway[VoxelRig.CLOAK_LOW]
 	var trunk := a.rig.drawn_bone(int(s.on))
-	var here := trunk.affine_inverse() * a.rig._cloak_now
-	var tip := here * (s.tip as Vector3)
+	var knots: Array[Vector3] = []                    # the chain's joints and its end
+	for i in 4:
+		var l: Transform3D = trunk.affine_inverse() * a.rig._cloak_links[mini(i, 2)]
+		knots.append(l * (s.at as Vector3).lerp(s.tip, FigureBody.CLOAK_JOINTS[i] if i < 3 else 1.0))
 	var worst := -INF
 	for leg: Array in VoxelRig.CLOAK_LEGS:
 		for i: int in [1, 2]:
 			var p := trunk.affine_inverse() * a.rig.drawn_bone(leg[i]).origin
-			if p.y >= tip.y:
-				worst = maxf(worst, tip.z - p.z)
+			for k in 3:
+				if p.y <= knots[k].y and p.y >= knots[k + 1].y:
+					worst = maxf(worst, lerpf(knots[k].z, knots[k + 1].z, (p.y - knots[k].y) / minf(knots[k + 1].y - knots[k].y, -0.001)) - p.z)
 	return worst
