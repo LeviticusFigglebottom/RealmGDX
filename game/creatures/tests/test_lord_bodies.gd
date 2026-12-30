@@ -56,6 +56,7 @@ func _run() -> void:
 	_events()
 	_measure_of_all()
 	_breathes()
+	_own_piece_and_blood()
 	_stone_that_stays()
 	_gives_ground()
 	print("SUMMARY %d passed, %d failed" % [_passed, _failed])
@@ -637,3 +638,25 @@ func _events() -> void:
 	_ok("EVENT", "without it he is as he was; killed in his run he falls; his own end is shown and stays", not String(bare[0]).ends_with("_c") and dead[0] == "dead" and kneels[0] == "to_stone" and is_equal_approx(float(kneels[1]), 1.0) and coats.find("carries") > 0, "%s %s %s" % [bare[0], dead[0], kneels])
 	b.free()
 	w.free()
+
+
+## His own thing is drawn on him by his own file, so nothing else hangs a second one beside him (the fight of 29 December: a tusk in the
+## air); and a great body that has bled all it has still looks like itself, while a wolf is red.
+func _own_piece_and_blood() -> void:
+	var twice: Array = []
+	var n := 0
+	for f: String in DirAccess.get_files_at(DataRoot.dir().path_join("creatures")):
+		var id := f.get_basename()
+		var sp := CreatureLibrary.spec_of(id) if f.begins_with("boss_") else {}
+		if not LordShow.is_lord(sp):
+			continue
+		n += 1
+		if String(SiteTrophy.body_row(id).get("piece", "")) == "":
+			twice.append(id)
+	_ok("PIECE", "each of the %d lords says that his body draws his own thing" % n, n >= 21 and twice.is_empty(), "not said by %s" % [twice])
+	var troll := CreatureLibrary.spec_of("boss_pillar_troll")
+	var wolf := CreatureLibrary.spec_of("wolf")
+	var steps := {}
+	for i in 11:
+		steps[int(LordShow.blood_on(troll, i / 10.0) * 7.0 + 0.5)] = true
+	_ok("BLOOD", "the troll grows bloodier in steps and never red all over; the wolf does", LordShow.blood_on(troll, 1.0) <= 0.45 and steps.size() >= 4 and LordShow.blood_on(wolf, 1.0) == 1.0, "%.2f, %d steps" % [LordShow.blood_on(troll, 1.0), steps.size()])

@@ -3601,7 +3601,7 @@ func _sync_crowds(dt: float) -> void:
 			rec.drawn_at = pos
 			rec.drawn_yaw = float(rec.yaw)
 		var play: CreatureCrowd.Play = rec.play
-		play.blood = float(rec.get("blood", 0.0))
+		play.blood = LordShow.blood_on(CreatureLibrary.spec_of(String(rec.figure)), float(rec.get("blood", 0.0)))
 		var lurking := bool(rec.alive) and bool(rec.lurk)
 		# The rules move it a cell at a time; the body follows smoothly and its feet go by what it covered.
 		var was: Vector3 = rec.drawn_at
