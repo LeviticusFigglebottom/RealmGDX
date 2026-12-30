@@ -455,6 +455,37 @@ func burnt_by_fire(a: ValleyResidents.Agent, harm: float) -> void:
 		_say(a, "burns", 2)
 
 
+const CAST_FLIES_S := 6.0             # longer than any spell is on its way
+static var planted_twice := false      # tests only: the cast and its wound are both charged
+var _charged_casts: Array[Dictionary] = []      # {ev, until, rune}: casts the law has charged whose effect is still to come
+
+
+## The law has charged the cast itself (MagicLaw), deed event `ev`; its effect may still meet somebody. `rune`: it lies there and waits (0: no rune).
+func cast_charged(ev: int, rune := 0) -> void:
+	if ev != 0:
+		_charged_casts.append({"ev": ev, "until": INF if rune != 0 else _t + CAST_FLIES_S, "rune": rune, "sprung": rune == 0})
+
+
+## The rune `id` goes off: what it does now is still that one cast.
+func rune_sprung(id: int) -> void:
+	for c: Dictionary in _charged_casts:
+		if int(c.rune) == id and id != 0:
+			c["sprung"] = true
+			c["until"] = _t + 1.0
+
+
+## One cast, one charge: it has wounded somebody (deed event `wound`), and the wound is the graver, so the charge for the cast is lifted.
+func _one_charge(wound: int) -> void:
+	var law := ValleyLaw.of(valley().session)
+	for i in range(_charged_casts.size() - 1, -1, -1):
+		var c := _charged_casts[i]
+		if _t > float(c.until):
+			_charged_casts.remove_at(i)
+		elif bool(c.sprung) and wound != 0 and law != null and not planted_twice:
+			law.forgive(valley().local_slot, int(c.ev))
+			_charged_casts.remove_at(i)
+
+
 ## Sanctity on one of the town: it mends them, and whoever lies struck down gets up.
 func _mended(r: Dictionary) -> void:
 	if r.is_empty():
@@ -779,6 +810,8 @@ func on_hit(hit: Dictionary) -> void:
 		if dp != null:
 			var rec := dp.struck_townsman(a.key)
 			r["ev"] = int(rec.get("event", 0))
+			if String(hit.get("source", "")) in [SpellField.SRC_HIT, SpellField.SRC_SPREAD]:
+				_one_charge(int(rec.get("event", 0)))
 			_alarm(rec, a)
 	if String(f["state"]) == "floored" or bool(f["aggro"]) or burns:
 		return

@@ -1397,8 +1397,12 @@ func _may_finish(target: Dictionary, params: Dictionary) -> bool:
 ## fist, a stone, water or an ally's blow.
 const POINTS_FLY := ["arrow", "bodkin", "fire_arrow", "bolt", "javelin", "throwing_axe", "throwing_knife"]
 
+static var planted_burn_kills := false      # tests only: what goes on burning ends a life
+
 static func _ends_life(params: Dictionary) -> bool:
 	var source := String(params.get("source", ""))
+	if planted_burn_kills and source == SpellField.SRC_TICK:
+		return true
 	if source in [SpellField.SRC_HIT, SpellField.SRC_SPREAD]:
 		return not (String(params.get("school", "")) in ["", "water", "sanctity"])
 	if source == "melee":

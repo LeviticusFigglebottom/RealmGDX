@@ -1440,6 +1440,8 @@ func _look_at_rune(br: ValleyM9SpellBridge, r: Dictionary) -> void:
 			break
 	if not foot or br.spring_rune(int(r.id)).is_empty():
 		return
+	if _town() != null:
+		_town().rune_sprung(int(r.id))
 	var recipe: Dictionary = rec.get("recipe", {})
 	var ctx := _ctx(int(rec.get("caster_slot", 0)), recipe)
 	last = {"slot": int(ctx.slot), "school": String(ctx.school), "form": "rune", "hits": [], "bones": 0, "leapt": "", "rune": int(r.id)}

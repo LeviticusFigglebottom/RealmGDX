@@ -220,6 +220,8 @@ func tick(now: float) -> void:
 			var ml := ValleyMagicLife.of(lv)
 			if ml != null:
 				ml.last_law = judged
+			if String(judged["what"]) == "charged":
+				lv.town_fighters().cast_charged(int((judged["rec"] as Dictionary).get("event", 0)))
 			on_cast(lv, int(t.slot), t.recipe, t.from, judged)
 	for i in range(_heads.size() - 1, -1, -1):
 		var h := _heads[i]

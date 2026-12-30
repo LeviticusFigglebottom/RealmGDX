@@ -4,6 +4,8 @@ extends "res://tests/playtest3/test_town_dead.gd"
 ## nobody at all dies without the deed on his name and a body. By the player's own throws and casts. (Since 30 December what
 ## flies and burns ends a life as a blade does, cloud SK: a grown man may die of each way, and the next way needs the next man.)
 ##   MF1  who lies there: Marta, a youth, grown men, each of the four ways; at least one of the grown dies of it
+##   MF4  fire that goes on by itself: a burn laid on them again and again and a burning house about them, standing and lying: Marta, whom the
+##        evening needs, a youth and a grown man live, a child is not touched. PLANTED (planted_burn_kills, planted_unneeded): they die of it
 ##   MF2  who stands, at the end of their strength
 ##   MF3  PLANTED: a blow by hand at the grown man's body is still his death, so that MF1 could have seen one
 ## Run: "$GODOT" --headless --path game --script res://tests/playtest3/test_magic_on_the_fallen.gd
@@ -44,6 +46,7 @@ func _run() -> void:
 					ok("MF1", false, "another grown one for %s" % way)
 					break
 			await _strike_with(way, a, "MF1", "lies there")
+	await _fire_goes_on()
 	ok("MF1", not _kills().is_empty(), "what flies and burns has ended a grown life", _kills().size())
 	var man: ValleyResidents.Agent = await _next_down()
 	if man != null and _lives(man.key):
@@ -82,6 +85,64 @@ func _run() -> void:
 	LJ.finish(self, j)
 	print("MAGIC ON THE FALLEN: %d failed" % fails)
 	quit(1 if fails > 0 else 0)
+
+
+func _fire_goes_on() -> void:
+	var field := SpellField.of(v)
+	for key: String in ["marta_quillfeather", "rowan_ash", ""]:
+		var a := res.agent(key) if key != "" else _agent(GROWN)
+		if a == null or not _lives(a.key):
+			ok("MF4", false, "somebody to burn", key)
+			continue
+		await _answered()
+		if not tf.row_of(a.key).is_empty():
+			tf._step_out(tf.row_of(a.key), false)
+		a.phase = ValleyResidents.PH_AT
+		a.hidden_as_duelist = false
+		res.external_hold.erase(a.eid)
+		a.pos = _open_ground(a.pos)
+		var before := _kills().size()
+		tf.burnt_by_fire(a, 35.0)                   # the house, standing
+		await _physics(20)
+		var r := tf.row_of(a.key)
+		var went_in := not r.is_empty()
+		for _i in 6:
+			if r.is_empty():
+				break
+			r["f"]["state_t"] = 0.0
+			r["f"]["meant"] = true
+			r["last_at"] = tf._t
+			field.set_alight(r["f"])                # and the fire takes hold of them again
+			tf.burnt_by_fire(a, 200.0)
+			await _physics(100)
+		ok("MF4", went_in and _lives(a.key) and _kills().size() == before and tf.is_floored(a.key), "%s: fire that goes on strikes them down and ends nobody" % a.key,
+			[went_in, _lives(a.key), tf.row_of(a.key).get("f", {}).get("state", "gone"), _kills().size() - before])
+	var child: ValleyResidents.Agent = null
+	for x: ValleyResidents.Agent in res.agents:
+		if x.age == "child":
+			child = x
+	if child != null:
+		child.phase = ValleyResidents.PH_AT
+		tf.burnt_by_fire(child, 200.0)
+		await _physics(6)
+	ok("MF4", child != null and tf.row_of(child.key).is_empty() and not tf.is_floored(child.key), "a child is not touched by it", child.key if child != null else "none")
+	var m := tf.row_of("marta_quillfeather")
+	if m.is_empty():
+		ok("MF4", false, "PLANTED: she lies there", "")
+		return
+	ValleyCombatEncounters.planted_burn_kills = true
+	TownDead.planted_unneeded = true
+	for _i in 12:
+		if not _lives("marta_quillfeather"):
+			break
+		m["f"]["state_t"] = 0.0
+		m["f"]["meant"] = tf.dead.needed_by("marta_quillfeather") == ""
+		(m["f"]["actor"] as EncounterActor).set(&"mortal", bool(m["f"]["meant"]))
+		field.set_alight(m["f"])
+		await _physics(60)
+	ValleyCombatEncounters.planted_burn_kills = false
+	TownDead.planted_unneeded = false
+	ok("MF4", not _lives("marta_quillfeather"), "PLANTED: with a burn that ends lives and her need unnoticed she dies of it", _lives("marta_quillfeather"))
 
 
 ## The next grown one out of doors, struck down by the blade; null when there is none.

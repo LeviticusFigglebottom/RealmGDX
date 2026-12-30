@@ -13,6 +13,8 @@ extends SceneTree
 ##   PH6  a child is met by no shot
 ##   PH7  water on one who burns puts it out and is no blow
 ##   PH8  with a foe at him a shot goes past the townsman, unless he has locked on him
+##   PH10 one cast, one charge: a Flame the law has charged that then meets somebody who steps into its way is an Assault and nothing beside it.
+##        PLANTED (planted_twice): both stand on the sheet
 ##   PH9  in the training yard the first is a warning
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_people_harm.gd
 
@@ -405,6 +407,43 @@ func _run() -> void:
 		ok("PH9", first.is_empty() and not second.is_empty() and not tf.said.is_empty(), "in the yard the first is a warning, the next is not", tf.said)
 	else:
 		ok("PH7", false, "nobody left")
+	for planted: bool in [true, false]:
+		TownFighters.planted_twice = planted
+		var b := _somebody()
+		_alone(b)
+		if not tf.row_of(b.key).is_empty():
+			tf._step_out(tf.row_of(b.key), false)
+		var sees := _somebody()                       # somebody who sees the cast, beside him
+		await _give("spell_staff")
+		await J.ready(self, v, "Flame")
+		_hold(b, green + Vector3(9.0, 0.0, 0.0))
+		LJ.stand(v, green + Vector3(0.0, 0.0, 6.0), green)
+		_hold(sees, green + Vector3(2.0, 0.0, 6.0))
+		sees.yaw = -PI * 0.5
+		J.fill(v)
+		ValleyMagicLife.craft(v)._st(v.local_slot)["warned"] = true
+		tf._charged_casts.clear()
+		var far := green + Vector3(0.0, 1.3, -14.0)
+		await J.look(self, v, far)
+		var got: Array = []
+		var hear := func(_ps: int, r: Dictionary) -> void: got.append(r)
+		v._valley_spells().cast_submitted.connect(hear)
+		Input.parse_input_event(LJ.action_event(&"cast_bolt", true))
+		for _i in 200:
+			await physics_frame
+			if not got.is_empty():
+				break
+		Input.parse_input_event(LJ.action_event(&"cast_bolt", false))
+		v._valley_spells().cast_submitted.disconnect(hear)
+		_hold(b, LJ.ground(v, green + Vector3(0.0, 0.0, -4.0)))      # he steps into its way as it flies
+		await _physics(60)
+		var law := ValleyLaw.of(v.session)
+		var kinds: Array = law.open_charges(v.local_slot).map(func(c: Dictionary) -> String: return String(c.kind))
+		var judged := String(ValleyMagicLife.of(v).last_law.get("what", ""))
+		kinds.sort()
+		ok("PH10", judged == "charged" and kinds == (["Assault", "IllegalCasting"] if planted else ["Assault"]), "PLANTED: the one cast is charged twice" if planted else "one cast, one charge: the wound's",
+			[judged, kinds, tf.row_of(b.key).get("f", {}).get("hp"), ValleyMagicLife.of(v).last_law.get("witnesses")])
+	TownFighters.planted_twice = false
 	await LJ.finish(self, j)
 	print("sk_people_harm: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 18 else 0)
+	quit(1 if fails > 0 or checks < 23 else 0)

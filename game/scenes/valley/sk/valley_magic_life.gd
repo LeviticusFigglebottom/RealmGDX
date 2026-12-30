@@ -126,7 +126,10 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 	var ml := of(lv)
 	if ml != null:
 		ml.last_law = judged
-	SpellField.of(lv).strike(slot, recipe, from, to, bool(res.get("matter", false)))
+	var done := SpellField.of(lv).strike(slot, recipe, from, to, bool(res.get("matter", false)))
+	if String(judged["what"]) == "charged" and lv is LivingValley:
+		var laid: Dictionary = done.get("laid", {}) if done.get("laid") is Dictionary else {}
+		(lv as LivingValley).town_fighters().cast_charged(int((judged["rec"] as Dictionary).get("event", 0)), int(laid.get("id", 0)))
 	if lv is LivingValley:
 		if String(judged["what"]) == "harm":
 			StreetEyes.of(lv).taken_for_harm(lv as LivingValley, slot, recipe, from, to, res)
