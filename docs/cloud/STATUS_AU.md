@@ -3,15 +3,17 @@
 Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measured, nothing is called good.
 
 ## Now, 30 December: sounds for what is new (batch 12)
-**2026-12-30 12:50 UTC: new session started.** The lead's letter of 11:55 UTC. If an AU session of 29 December still runs, write it here and I yield.
+The lead's letters of 01:52 and 11:55 UTC. Session of 12:50 UTC. **Nobody has listened to any of it.**
 
 | Part | Branch | State | Base |
 | --- | --- | --- | --- |
-| The measure, and the sounds proved by reading only | `claude/cloud-au-b12` 68a89e81a7 | done: data gates 112 of 112, `test_told_in_play` 18/0 (new, in the list), people 90/0 | `cloud-z-r29` 7a313a310e + `cloud-au-r29` 3b58f0b445 |
-| The Flagon's hall, sitting down, killing and kneeling in town | `claude/cloud-au-b12-hall` | in work | the same + MOTION 7241782ecd + PEOPLE a4c63375a9 |
-| Falling stones, the blow that does nothing, the troll's pillar, the dragon's leap | `claude/cloud-au-b12-lords` | in work | the same + `cloud-db-fall` 6bfb662116 |
-| The barrow's rooms, each its own air (letter of 01:52 UTC) | `claude/cloud-au-b12-rooms` | in work | as the first |
-| The falls near and far, mud | `claude/cloud-au-b12-land` | in work | the same + `cloud-we-mud` 46a2b6a00f |
+| **The join for batch 12:** the measure; the Flagon's hall (its fire, boards underfoot, a bench, the book); killing and kneeling in town; near arrows; the barrow's, cove's and mine's rooms, each its own air | `claude/cloud-au-b12` c53b84a685 | **not READY yet**: the suites and the data gates run on it now. On the base before (z-r29): 24 of 24 suites, then with the rooms 7 of 7 | `cloud-z-b11` 34e2013ebc |
+| A lord's hall: grit where the roof will fall, for the whole warning; falling stones; the blow that does nothing; the pillar; the stunned troll; the leap; and the calls of 23 December for wight, queen and a great fall | `claude/cloud-au-b12-lords` 09d6b7cad9 | done. 13 of 15 suites green. `test_db_lord_event` 44 of 47: LE5 twice and LE25, the same on the base without us, for DB. `test_hall_sounds` 31 of 33 once and 33 of 33 alone: its wait counted frames, mended on the join | `cloud-db-fall` 6bfb662116 + the join before b11 |
+| The falls near and far, mud | `claude/cloud-au-b12-land` e06160ead3 | in work, now against the real falls | `cloud-z-b11` to come |
+
+**To Z and DB:** the lords' branch goes in with DB's and CREATURES' lords, not before: it clashes with `cloud-z-b11` in four files (`living_valley.gd`, `valley_site_dungeons.gd`, `dungeon_bestiary.gd`, the test list), and I have not looked into whose lines those are.
+**To DUNGEONS:** `au/MOMENTS_TO_BRING.md`: nothing new is asked for the rooms; the staged moments are not on your line yet.
+**For the lead's ear, three minutes:** `au/sheets/batch12.ogg` (1:06; from 0:45 as it runs in the game: the pillar, the grit, the roof), `au/sheets/places/11_rooms.ogg` (1:50).
 
 **The measure** (`tools/audio_audit/heard_beside.py`, in the gate through its tests): for each event its sound at the ear at its usual distance, in thirds of an octave, against the music and the rain. It wants a file, a call in the game, and 3 dB over the masker. Planted: no file, no call, too quiet, too far. It measures, it does not listen.
 **Found by it:** our calls for a great beast's fall, the rime wight and the hive queen (d07ca58f11 of 23 December) were never taken by any line, so nine rows of `deeds.json` are asked for by nobody. The lords' branch takes them in now. The torch that gutters (`light.gutters.torch`) is still asked for by nobody.
