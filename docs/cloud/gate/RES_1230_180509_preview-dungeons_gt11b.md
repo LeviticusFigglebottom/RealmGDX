@@ -1,10 +1,8 @@
-# Result 1230_180509_preview-dungeons_gt11b (part, 1 to come, 18:42 UTC, by GT11's second session)
+# Result 1230_180509_preview-dungeons_gt11b (whole, 18:42 UTC, by GT11's second session)
 - branch: claude/prod-dungeons-r29-z @ 6655e0bec7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **9 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **9 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 18:06 UTC: the suites named here; what nobody has named is free.
-
-Still to come: zz_probe_dungeon_mount
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -20,6 +18,7 @@ Still to come: zz_probe_dungeon_mount
 | test_valley_site_dungeon_mount | 6655e0bec7 | RED | 265 | 6.4 | 0 | 3 | 1 |
 | test_valley_site_dungeon_mount (run 2, alone) | 6655e0bec7 | RED | 234 | 6.4 | 0 | 3 | 0 |
 | test_valley_site_dungeon_mount~on_batch11_e961322b | e961322be0 | pass | 289 | 6.1 | 0 | 3 | 1 |
+| zz_probe_dungeon_mount | 6655e0bec7 | RED | 222 | 6.4 | 0 | 3 | 1 |
 
 ### test_site_composer, run 1: RED (exit 1)
 ```
@@ -53,6 +52,24 @@ SUMMARY: 24/25 PASS, 1 FAIL
 SUMMARY: 24/25 PASS, 1 FAIL
 WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+### zz_probe_dungeon_mount, run 1: RED (exit 1)
+```
+[FAIL] SM1 every mouth's slot stands as its site's own level (11 of 12)
+SUMMARY: 24/25 PASS, 1 FAIL
+--- last lines
+  [PASS] SM9 no site levels with the region off; the barrow stands
+SUMMARY: 24/25 PASS, 1 FAIL
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+### zz_probe_dungeon_mount, run 1: the lines asked for (3)
+```
+PROBE walk not ok: site site_11 kind smugglers_cove preset made_pumps_1 seed 95128562 level 0 | { &"ok": false, &"violations": ["STAIR_VOXEL_WIDTH:K00:up:13"], &"reached_cells": 301243, &"reached_rooms": { "L0R00": 22819, "L0R01": 56839, "L0R02": 13315, "L0R03": 7919, "L0R04": 9180, "L0R05": 28421, "L0R06": 113930 }, &"min_headroom": 32, &"stands": 304540, &"roi_columns": 413187, &"ms": { &"grid": 2775.102, &"grid_phases": [133.953, 1222.045, 1329.865], &"flood": 283.552, &"checks": 113.435, &"total": 3172.089 } }
+     slot 11 entrance_site_11: site site_11 level 0 of 2, 660 chunks, reach 301243, walk_ok false, 3 occupants, 40 lights
+  [FAIL] SM1 every mouth's slot stands as its site's own level (11 of 12)
 ```
 
 **test_valley_site_dungeon_mount, SM1: red twice, also alone; green on batch 11 alone (e961322b). It comes from the dungeons branch, and the cause is one stair.**
