@@ -1,7 +1,17 @@
-# Result 1230_200445_worldgen_gt13 (part, 3 to come, 20:21 UTC, by GT13)
+# Result 1230_200445_worldgen_gt13 (part, 3 to come, 20:22 UTC, by GT13)
 - branch: claude/prod-worldgen-four-try11 @ 582d4f1996; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 20:11 UTC: test_settlement_placement, test_quarters, test_hamlets_whole, test_town_inn_bed, test_every_script_loads.** What is not named here is free.
 - **1 pass, 1 not, 3 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
+
+
+- **test_settlement_placement: 1 fault left of the 4 on 4ea6b4d342.** The three towns of seed 2 that lacked market stalls are cured. What is left is the common ground of seed 1 hamlet_2, as before; its lines uncut:
+
+```
+       seed 1 hamlet_2 hearthfolk village: 23 buildings, misses { "street": 119, "taken": 6017, "relief": 185, "door": 1, "acre": 79 }, 1 faults
+         hamlet_2 quarter: the common ground lies 2.21 m off its land at (-520.5065, 60.54122) (its land 18.71; pads (-522.9, 63.8) 0.0/1.4 wide at 18.75, (-524.0, 62.4) 0.0/1.4 wide at 18.75, (-519.8, 57.8) 2.2/0.0 wide at 16.56, (-519.0, 62.5) 2.2/0.0 wide at 16.19, (-520.0, 59.8) 2.2/0.0 wide at 16.64, (-520.5, 61.2) 2.2/0.0 wide at 16.58, (-520.0, 59.8) 2.2/0.0 wide at 16.64)
+```
+
+Where it lies three-and-more pads meet: two at 18.75 with 1.4 m skirts and five of the common ground's own at 16.19 to 16.64 with none (0.0).
 
 Still to come: test_quarters, test_hamlets_whole, test_town_inn_bed
 
