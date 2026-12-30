@@ -1,9 +1,13 @@
-# Result 1230_162942_worldgen_gt4 (part, 16:41 UTC, 4 to come)
+# Result 1230_162942_worldgen_gt4 (part, 16:42 UTC, 4 to come)
 - branch: claude/prod-worldgen-four-try5; run on 45902487; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
-**GT4 has the round whole. test_who_stands_where is GREEN, 4 of 4, its whole output below.** To come: test_we_settlement_sky, test_hamlet_hours, test_town_inn_bed (seed=1 let=1; seed=2 let=1; plain).
+**GT4 has the round whole.** To come: test_hamlet_hours, test_town_inn_bed (seed=1 let=1; seed=2 let=1; plain).
 
+- **test_who_stands_where: green, 4 of 4,** its whole output below.
+- **test_we_settlement_sky: 18 of 25, seven red: SS3, SS11 and SS7 on seeds 1 and 4, SS2 on seed 4.** The rows' own figures point one way: the place has twelve people, 5 and 4 of them out at 11:00, so in the rain 0 and 1 are out where workers are wanted, in the plague 1 of 5 and 1 of 4, and as the storm breaks 3 (seed 4). Too few out of doors for what these rows ask; whether the hamlets should send more out, or the suite should look at a village (the table below has 17 to 38 out there), is WORLDGEN's to say. SS7's -1.0 (nobody was seen walking in at all) follows from the same, by reading.
+
+test_who_stands_where, whole:
 ```
 PLACE s1 Fenunmere, a hamlet of 9
   08    7 out of doors; most at one thing: 2 at the smithy; { work: 4, on the way: 2, home (in): 1, beasts: 1, inn (in): 1 }
@@ -40,6 +44,36 @@ PLACE s2 Osemar, a hamlet of 10
   [PASS] WW3 at noon some are out and some are in (hamlet, village)
   [PASS] WW4 planted: everybody at the well at noon is caught, 6 of 6
 SUMMARY 4 passed, 0 failed
+```
+
+test_we_settlement_sky, all rows:
+```
+PASS SS1 seed 1: fair: everybody by their own day  [12 people, 5 out at 11:00]
+PASS SS10 seed 1: asked, they say what the weather will do  [There's rain in that wind. I'd say by evening, in six hours or so.]
+FAIL SS3 seed 1: rain: the idle and the children are in, whoever works is out  [0 out, 0 of them idle]
+FAIL SS11 seed 1: a plague: the sick, the idle and the children keep in, the rest go on  [1 out of 5, 3 sick, 0 out who should not be; 0 at noon]
+PASS SS11 seed 1: and the sick walk like it  []
+PASS SS11 seed 1: it is over: everybody by their own day  []
+PASS SS2 seed 1: a storm: they leave one by one, and within two hours all are under a roof  [5 out as it breaks, 0 at 12:59]
+PASS SS4 seed 1: it has passed: everybody where they would have been  []
+PASS SS8 seed 1: the storm of the live sky reached them  [hard]
+PASS SS6 seed 1: the drawn walk in, nobody is set down elsewhere  [fastest 1.90 m/s, at most 4 walking at once, 0 still out]
+FAIL SS7 seed 1: a day later nobody walks in a second time  [-1.0]
+PASS SS5 seed 1: come upon in a storm: they are in already  [hard]
+PASS SS1 seed 4: fair: everybody by their own day  [12 people, 4 out at 11:00]
+PASS SS10 seed 4: asked, they say what the weather will do  [It'll come down by evening, in six hours or so. The smoke's lying flat.]
+FAIL SS3 seed 4: rain: the idle and the children are in, whoever works is out  [1 out, 1 of them idle]
+FAIL SS11 seed 4: a plague: the sick, the idle and the children keep in, the rest go on  [1 out of 4, 1 sick, 0 out who should not be; 0 at noon]
+PASS SS11 seed 4: and the sick walk like it  []
+PASS SS11 seed 4: it is over: everybody by their own day  []
+FAIL SS2 seed 4: a storm: they leave one by one, and within two hours all are under a roof  [3 out as it breaks, 0 at 12:59]
+PASS SS4 seed 4: it has passed: everybody where they would have been  []
+PASS SS8 seed 4: the storm of the live sky reached them  [hard]
+PASS SS6 seed 4: the drawn walk in, nobody is set down elsewhere  [fastest 1.80 m/s, at most 3 walking at once, 0 still out]
+FAIL SS7 seed 4: a day later nobody walks in a second time  [-1.0]
+PASS SS5 seed 4: come upon in a storm: they are in already  [hard]
+PASS SS9 no orphan nodes  [0]
+test_we_settlement_sky: 18/25
 ```
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
