@@ -64,7 +64,7 @@
    "Big as it is, {place.faction} has never sent us a mason. The bridge we mended ourselves.",
    "You can't fall out with {place.faction}. There's nowhere to go and sulk.",
    "The soldiers pass through twice a year, and each time they ask the way.",
-   "There's a map of {place.faction} at the bench of justice. We're under the fold.",
+   {"t": "There's a map of {place.faction} at the bench of justice. We're under the fold.", "when": ["!world.away"]},
    "My cousin went to see the capital. He writes that he's nearly there. That was in spring.",
    "When {place.ruler} sneezes it takes a month before we wish them good health.",
    "They count us every ten years. I've been counted twice, and once as a barn.",
