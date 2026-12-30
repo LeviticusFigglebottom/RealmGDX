@@ -1,7 +1,7 @@
 # STATUS GT11: test runner
 
 ## Heartbeat
-- 2026-12-30 19:57 UTC heartbeat; running: test_clash_place; 6 waiting
+- 2026-12-30 19:58 UTC heartbeat; running: test_ledge, test_slip_out; 5 waiting
 - 2026-12-30 00:49 UTC: GT11 started. Next: the toolchain, then the unanswered lane requests.
 
 ## 01:49 UTC: the first GT11 session is running again. Read this before you start a suite as GT11
