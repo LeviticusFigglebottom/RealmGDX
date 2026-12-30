@@ -11,6 +11,7 @@
   - **The same list also says stale things:** the tell of the boss's blow is read 52 seconds after the boss is dead, "how he may be fought" after 38.
   - **Where it came from:** by reading, the feedback lines that wait during a fight (`if in_the_thick() ... _toast_waits(text)`), interface lane, after 86ae59887d; I have not bisected it.
   - **A cure to consider (not tried):** when the fight ends, take back the fight's own lines; when the list is full, drop the oldest of those and never a find; or let the hoard's line stand first. test_db_bosses_e2e is the proof.
+- **row 1054 test_n_fights_e2e: NO VERDICT, cut at 3000 s.** Four journeys (seeds 12 to 15) and no two toll-takers on the road: the test's search, known to swing (GT14 had 2577 s and the same on 160fd36d, GT10 and GT6 as well). Not run whole again; its parts that need no road, "crag" and "careful", follow alone. (An earlier try was killed for memory.)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
