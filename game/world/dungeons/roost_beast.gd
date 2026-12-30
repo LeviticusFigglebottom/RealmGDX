@@ -103,12 +103,13 @@ static func bed(ledge: Dictionary, vol: VoxelVolume, figure: String, size_k: flo
 	return {"at": at, "yaw": yaw}
 
 
-## Places to come down on, best first: before the ledge, clear of the hoard at its foot, a third of the way across.
+## Places to come down on, best first: near the middle, where its wings have room to all sides (a third of the way across they went
+## through the wall and the ledge); far enough from one another that a man on one of them leaves another free.
 static func landings(ledge: Dictionary) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var to := ledge.out as Vector3
 	var over := Vector3(to.z, 0.0, -to.x)
-	for k: Vector2 in [Vector2(0.36, 0.0), Vector2(0.3, 0.42), Vector2(0.3, -0.42), Vector2(-0.15, 0.45), Vector2(-0.15, -0.45)]:
+	for k: Vector2 in [Vector2(0.18, 0.0), Vector2(0.12, 0.26), Vector2(0.12, -0.26), Vector2(-0.2, 0.2), Vector2(-0.2, -0.2)]:
 		out.append((ledge.crater as Vector3) + (to * k.x + over * k.y) * float(ledge.lip))
 	return out
 

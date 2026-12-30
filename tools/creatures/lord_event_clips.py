@@ -224,10 +224,11 @@ def leap(spec):
     push.update({n: [round(six(bed.get(n, []))[0] * .3, 2), round(six(bed.get(n, []))[1] * .3, 2), 0, 0, 0, 0] for n in bed if n.startswith("tail")})
     # no wider than the hall: forty metres of wing do not go into a sink of thirty-four, and at the edge there is less yet
     laid = C["stand"]["pose"]
-    wings = between(laid, level, .45, "wing")
+    wings = between(laid, level, .38, "wing")
     opens = dict(between(push, glide["pose"], .6), **between(laid, level, .12, "wing"))
     air = dict(glide["pose"], **wings)
-    brakes = dict(between(glide["pose"], land[2]["pose"], .8), **between(wings, land[3]["pose"], .4, "wing"))
+    brakes = dict(between(glide["pose"], land[2]["pose"], .8), **between(wings, land[3]["pose"], .2, "wing"))
+    sits = [dict(land[i]["pose"], **between(laid, level, .3, "wing")) for i in (3, 4)]
     feet = lies["feet"]
     crawl = {n: [v[0] * 1.3, v[1] + (.0 if n[0] == "h" else .2 * u), v[2] + (2.2 * u if n[0] == "f" else .6 * u)] for n, v in feet.items()}
     shove = {n: [v[0] * 1.2, v[1] + (2.0 * u if n[0] == "f" else 0), v[2] + (3.0 * u if n[0] == "f" else -3.0 * u), 30] for n, v in feet.items()}
@@ -236,7 +237,7 @@ def leap(spec):
     past["wing0_l"] = six([22, 62, -60])
     lets = {n: [round((x + y) * .5, 3) for x, y in zip(shove[n], (list(glide["feet"][n]) + [0])[:4])] for n in feet}
     keys = [key(0, bed, feet), key(.14, slink, crawl), key(.28, push, shove), key(.35, past, lets), key(.42, opens, glide["feet"]), key(.62, air, glide["feet"]), key(.82, brakes, land[1]["feet"]),
-            key(.93, land[3]["pose"], land[3]["feet"]), key(1, land[4]["pose"], land[4]["feet"])]
+            key(.93, sits[0], land[3]["feet"]), key(1, sits[1], land[4]["feet"])]
     C["leap"] = {"once": True, "cycle_s": 1.3, "keys": keys}
     return spec
 
