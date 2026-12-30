@@ -3334,6 +3334,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyHomesteadSave.begin_load(self)  # lane N home
 	ValleyWorksSave.begin_load(self)  # lane DG: built pieces
 	ValleyHamletSave.begin_load(self)  # lane DG
+	RumourBook.begin_load(self)    # what has been heard
+	MapKnowledge.begin_load(self)  # what has been uncovered of the map
 	RegionLay.begin_load(self)      # a save from before the country has no record, and must not inherit the running journey's
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
 	HamletBook.begin_load(self)  # cloud MQ, the same for the hamlets

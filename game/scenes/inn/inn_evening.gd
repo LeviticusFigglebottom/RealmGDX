@@ -1601,6 +1601,8 @@ func _build_bubble() -> void:
 	if _resolved_knobs.is_empty():
 		_resolve_world_knobs()
 	bubble.setup(self, region, registry, _validated_overrides)
+	if mview != null:
+		mview.watch_magic(bubble.magic)      # his spell is seen to fly and to burst, as in the valley: also on the bench it did not get past
 	arrival_director = bubble.arrival_director
 	arrival_director.place = String(interior_entry.get("place", ""))
 	bubble.doors = _doors

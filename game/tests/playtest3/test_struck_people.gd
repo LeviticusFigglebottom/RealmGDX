@@ -83,12 +83,14 @@ func _before(a: ValleyResidents.Agent, m := 1.25) -> void:
 	await _physics(2)
 
 
-func _blow() -> void:
+func _blow(each := Callable()) -> void:
 	v.player_actor.vitals.stamina = v.player_actor.vitals.max_stamina
 	Input.action_press(&"attack")
 	await _physics(3)
 	Input.action_release(&"attack")
 	for _i in 120:
+		if each.is_valid():
+			each.call()
 		await _physics(1)
 		if v.player_actor.fsm.state == ActionFSM.State.IDLE:
 			break
@@ -273,7 +275,9 @@ func _a_fight_among_them() -> void:
 	var h0 := {}
 	for x: ValleyResidents.Agent in res.agents:
 		h0[x.key] = _hp(x)
+	print("INFO SP9 stands at %s, before him %s" % [hero.snappedf(0.1), near.map(func(x: ValleyResidents.Agent) -> String: return x.key)])
 	var hit := 0
+	var missed := {}
 	for k in 50:
 		var hp0 := float(foe["hp"])
 		foe["pos"] = hero + to * 1.5
@@ -283,11 +287,15 @@ func _a_fight_among_them() -> void:
 		_place(near[2], hero + to * 2.4)
 		_place(near[3], hero - to * 1.0)
 		LJ.stand(v, hero, hero + to)
-		await _blow()
+		await _blow(func() -> void: foe["pos"] = hero + to * 1.5)        # (he stands to it: a foe who steps back out of the blow says nothing about whom it is for)
 		hit += int(float(foe["hp"]) < hp0)
+		if float(foe["hp"]) >= hp0:
+			var why := "he %s, foe %s, met %s" % [ActionFSM.State.keys()[v.player_actor.fsm.state], foe["state"], v.last_melee_swing.get("target_id", "nobody")]
+			missed[why] = int(missed.get(why, 0)) + 1
 		if k == 3 and hit == 0:              # for whoever reads a red row: why does nothing land?
 			print("INFO SP9: he at %s (meant %s), input %s, keys %s, cards %s, yielded %s, state %s, swing %s, the last %s, foe %s %s" % [v.player_actor.global_position, hero, v.player_ctrl.input_enabled,
 				KeysOwner.of(v.player_ctrl).names(), LJ.card_ids(v), v.player_actor.yielded, v.player_actor.fsm.state, v.player_actor.fsm.swing_id, v.last_melee_swing, foe["pos"], foe["state"]])
+	print("INFO SP9 not on the foe: %s" % missed)
 	var hurt := res.agents.filter(func(x: ValleyResidents.Agent) -> bool: return _hp(x) < float(h0[x.key]))
 	ok("SP9", hit >= 25 and hurt.is_empty() and _assaults() == crimes, "fifty blows at a foe among four of the town: the foe is hit, nobody else, no crime",
 		[hit, hurt.map(func(x: ValleyResidents.Agent) -> String: return x.key), _assaults() - crimes])
@@ -310,7 +318,8 @@ func _down_and_up() -> void:
 	await _before(a)
 	await _blow()
 	var actor := r["f"]["actor"] as EncounterActor
-	var alive := (int(v.session.deeds.store.persons[tf._pid(a)].flags) & PeopleEnums.P_ALIVE) != 0
+	var pid := tf._pid(a)          # 0: a townsman the book of persons does not know; he has no life there to lose
+	var alive := not actor.dead and (pid == 0 or (int(v.session.deeds.store.persons[pid].flags) & PeopleEnums.P_ALIVE) != 0)
 	ok("SP6", String(r["f"]["state"]) == "floored" and actor.is_down() and alive, "at no health they lie on the ground, alive", [r["f"]["state"], r["f"]["hp"]])
 	r["f"]["state_t"] = TownFighters.DOWN_S
 	await _physics(4)

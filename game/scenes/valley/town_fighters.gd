@@ -53,8 +53,10 @@ const RUN_MPS := 3.9
 const LOOK_BACK_S := 9.0
 const GET_UP_S := 0.18                # one after another they leave a hall with a dead man in it
 const KNEEL_M := 0.85
+const KNEEL_OFF_HIM_M := 1.0
 const KNEELS_S := 60.0
 const WAS_THERE_S := 90.0             # who sat in the hall when it began may still be the one who comes back in, on his way home or not
+const COMES_BACK_M := 40.0             # ... however far he had run by then
 const NEXT_TO_M := 14.0                # with no friend of theirs in the hall, the nearest within this kneels by the dead
 const HUSH_S := 12.0
 const CUPS: Array[StringName] = [&"tankard"]      # let go of before anybody fights, runs or kneels
@@ -844,15 +846,18 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 	if room and mourner == null and not planted_sit_on:             # nobody there was fond of them: the nearest who is no fighter, if he sat close by
 		for x: ValleyResidents.Agent in about:
 			var id := _pid(x)
-			if id != 0 and id != keeper and x.age != "child" and _was_there(x) and x.pos.distance_to(victim.pos) <= NEXT_TO_M \
+			if id != 0 and id != keeper and x.age != "child" and _was_there(x) and x.pos.distance_to(victim.pos) <= (NEXT_TO_M if _in_hall(x.pos) else COMES_BACK_M) \
 					and E.pole(s.get(&"persons")[id].traits, &"bold") < 30 \
 					and (mourner == null or x.pos.distance_squared_to(victim.pos) < mourner.pos.distance_squared_to(victim.pos)):
 				mourner = x
-	if mourner != null and runs.has(mourner.eid):
-		var back := _run(mourner, _beside(victim.pos, mourner.pos), "kneel")
+	var comes_back := mourner != null and (runs.has(mourner.eid) or not _in_hall(mourner.pos))      # out of doors by now, running or not
+	if comes_back:
+		var back := _run(mourner, _beside(victim.pos, mourner.pos, hero), "kneel")
 		back["body"] = victim.pos
 	var hall := _in_hall(victim.pos) and not planted_sit_on
 	for x: ValleyResidents.Agent in near:
+		if comes_back and x == mourner:
+			continue
 		var id := _pid(x)
 		var d := x.pos.distance_to(hero)
 		if id != 0 and id == keeper and _in_hall(x.pos):          # her house: she stays behind her bar, and calls
@@ -878,7 +883,7 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 				_say(x, "helps", 2)
 				continue
 		if x == mourner:
-			var by := _run(x, _beside(victim.pos, x.pos), "kneel")
+			var by := _run(x, _beside(victim.pos, x.pos, hero), "kneel")
 			by["body"] = victim.pos
 		elif not sent and _run_for_the_watch(x, int(rec.get("event", 0)), id):
 			sent = true
@@ -897,9 +902,18 @@ func _in_hall(at: Vector3) -> bool:
 	return land is Object and is_instance_valid(land) and (land as Object).has_method(&"in_tavern") and bool((land as Object).call(&"in_tavern", at))
 
 
-static func _beside(body: Vector3, from: Vector3) -> Vector2:
+static func _beside(body: Vector3, from: Vector3, hero := Vector3.INF) -> Vector2:
 	var off := Vector2(from.x - body.x, from.z - body.z)
-	return Vector2(body.x, body.z) + (off.normalized() if off.length() > 0.05 else Vector2.RIGHT) * KNEEL_M
+	off = off.normalized() if off.length() > 0.05 else Vector2.RIGHT
+	var at := Vector2(body.x, body.z)
+	for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, PI]:       # not into him who stands over the dead
+		var to := at + off.rotated(turn) * KNEEL_M
+		if hero == Vector3.INF or to.distance_to(Vector2(hero.x, hero.z)) >= KNEEL_OFF_HIM_M:
+			return to
+	return at + off * KNEEL_M
+
+
+static var planted_kneels_walking := false      # op_lint: static ok, tests only (test_killing_in_the_hall KH6): as it was until 30 December
 
 
 ## While somebody lies dead in the hall nobody sits there over a cup: one after another they get up and go home, and whoever's day
@@ -921,6 +935,8 @@ func _empty_the_hall(dt: float) -> void:
 	var res := _res()
 	var keeper := InnDeedsBridge.keeper(_store())
 	for a: ValleyResidents.Agent in res.agents:
+		if a.prop in CUPS and _in_hall(a.pos):       # nor does anybody stand there with one, the keeper as little as who walks out
+			a.prop = &""
 		if not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]) or rows.has(a.eid) or runs.has(a.eid) or a.hidden_as_duelist \
 				or res.external_hold.has(a.eid) or _is_guard(a) or _pid(a) == keeper and keeper != 0:
 			continue
@@ -1053,6 +1069,8 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 		runs.erase(a.eid)
 		return
 	res.external_hold[a.eid] = HOLD
+	if a.prop in CUPS:                   # the day's plan had put it back into the hand
+		a.prop = &""
 	var here := Vector2(a.pos.x, a.pos.z)
 	if String(x["what"]) == "watch":
 		var g: ValleyResidents.Agent = x["guard"]
@@ -1082,6 +1100,9 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 		x["v"] = 0.0
 		a.speed_now = 0.0
 		a.yaw = PathWalk.turn(a.yaw, atan2(by.x - a.pos.x, by.z - a.pos.z), dt)
+		if not planted_kneels_walking:
+			a.phase = ValleyResidents.PH_AT       # there, not on the way: who walks has no pose, and the mourner stood upright by the dead
+			a.talk_look = NAN
 		a.pose_kind = &"kneel"
 		x["left"] = float(x["left"]) - dt
 		if float(x["left"]) <= 0.0:

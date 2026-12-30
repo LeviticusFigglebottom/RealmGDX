@@ -70,11 +70,16 @@ func _felled(planted: bool) -> void:
 	if a == null or g == null:
 		ok(id, false, "a townsman and a guard are out of doors", [a != null, g != null])
 		return
-	g.pos = a.pos + Vector3(3.0, 0.0, 0.0)
+	var stood := a.pos + Vector3(3.0, 0.0, 0.0)
+	g.pos = stood
 	var down := await _fell(a)
 	await _physics(60)
 	await _answered()
-	await _cuts(a, 5)
+	for _i in 5:                          # HARNESS: who stands and fights is met first, by the rule; they are put back six steps, and the cut is for the one who lies there
+		for x: Dictionary in tf.rows.values():
+			if x["a"] != a and bool(x["f"]["aggro"]) and String(x["f"]["state"]) != "floored":
+				x["f"]["pos"] = a.pos + Vector3(6.0, 0.0, 0.0)
+		await _cuts(a, 1)
 	var law := ValleyLaw.of(v.session)
 	print("INFO %s dead %s, charges %s, bounty %d, purse %d" % [a.key, not _lives(a.key), law.charges_here(0).map(func(c: Dictionary) -> String: return String(c.kind)), law.bounty(0), law.purse(0)])
 	ValleyLawLife.planted_goes_free = planted
@@ -84,6 +89,7 @@ func _felled(planted: bool) -> void:
 	if r.is_empty():
 		r = tf._step_in(g)
 	r["told"] = true
+	r["f"]["pos"] = stood          # where he stood at the first blow (the dead one's own place is their door by now)
 	if String(r["f"]["state"]) == "floored":
 		ok(id, false, "the guard stands", down)
 		return

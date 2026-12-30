@@ -278,7 +278,17 @@ func _go() -> void:
 		await _end()
 		return
 	if inn != null and "save" in OS.get_cmdline_user_args():
+		((inn.get(&"pc") as PlayerController).actor).hit_taken.connect(func(info: Dictionary) -> void:
+			var by: Variant = info.get("attacker")
+			_hits.append("%s %.1f at frame %d" % [(by as Node).name if by is Node and is_instance_valid(by) else info.get("kind", "?"), float(info.get("damage", 0.0)), Engine.get_physics_frames()]))
 		await _needed_here()
+		if "wall" in OS.get_cmdline_user_args():
+			await _in_the_wall()
+		await _his_own_again()
+		var me := (inn.get(&"pc") as PlayerController).actor          # (Rusk is after him for Marta, and rightly: struck down he is led out of the room, to the cell, and there is
+		me.spared = func(_blow: Dictionary) -> bool:                  # nobody left here to cast. That is FE12's matter; in this part he keeps his feet)
+			me.vitals.hp = me.vitals.max_hp
+			return true
 		await _burnt_here()
 	if inn == null or "save" in OS.get_cmdline_user_args():
 		await _end()
@@ -347,6 +357,42 @@ func _needed_here() -> void:
 	_ok("FE9", not young.is_empty() and off.is_empty(), "nobody young dies in her room, by their age", [young, off])
 
 
+## With "save wall": he is set into the wall by Marta's bar four times, as this test did by mistake in a run whose casts then harmed nobody
+## (30 December, a9322df5b5), and the fall net takes him out each time. What follows is asked of him after that.
+func _in_the_wall() -> void:
+	var pc := inn.get(&"pc") as PlayerController
+	var net: Object = _bubble().get(&"net")
+	for at: Vector3 in [Vector3(-1.17, 3.0, 4.87), Vector3(-1.17, 3.01, 4.87), Vector3(-0.98, 3.01, 5.1), Vector3(-1.17, 3.15, 4.87)]:
+		var n0 := int(net.get(&"respawns"))
+		pc.actor.global_position = at
+		pc.actor.velocity = Vector3.ZERO
+		await _click()
+		for _i in 240:
+			await physics_frame
+			if int(net.get(&"respawns")) > n0:
+				break
+		print("INFO set into the wall at %s: caught %d times ('%s'), he is %s" % [at, int(net.get(&"respawns")) - n0, net.get(&"last_reason"), _how_he_is(pc)])
+	_ok("FE13", int(net.get(&"respawns")) >= 4, "set into the wall the fall net takes him out", int(net.get(&"respawns")))
+
+
+## FE13: after the fight over Marta nobody helps him: struck down or not, within 60 s he is on his feet by himself, or a page waits for his
+## answer, and once it has it his legs and hands are his own.
+func _his_own_again() -> void:
+	var pc := inn.get(&"pc") as PlayerController
+	for t in 30:
+		if t % 3 == 0:
+			print("INFO +%d s after Marta: %s" % [t * 2, _how_he_is(pc)])
+		var panel := inn.get(&"panel") as DialoguePanel
+		if panel != null and panel.visible:
+			print("INFO a page is open to him: he answers it")
+			_no_arrest()
+		if t >= 6 and not pc.actor.is_down() and not pc.actor.yielded:
+			break
+		await _frames(120)
+	var legs := await _legs(pc)
+	_ok("FE13", legs > 0.5 and not pc.actor.is_down(), "after the fight over Marta he is his own man again", [legs, _how_he_is(pc)])
+
+
 ## FE11: somebody is killed where he sits at the table, by the bar and on the open floor, on three evenings. Within ten seconds one of the
 ## others has struck at the killer, or the watch bars the door; nobody who goes for him stands and stares, nobody sits or chats by the dead,
 ## and the next evening the room is itself again.
@@ -361,8 +407,19 @@ func _nobody_stares() -> void:
 		var chat: Array = []
 		b.connect(&"bark_shown", func(_id: int, text: String, _p: int, _at: Vector3) -> void: chat.append(text))
 		var man := await _evening_with(c[1])
+		if man == null and String(c[0]) == "PLANTED, no way round":      # (nobody dies in this row: Harl or Brannoc will do, on this evening or the next)
+			for _i in 3:
+				for o: Node in npcs.values():
+					if man == null and bool(o.call(&"is_present")) and not bool(o.call(&"is_down")) and not bool(o.get(&"young")) and o.get(&"key") != &"marta":
+						man = o as Node3D
+				if man != null:
+					break
+				await _evening_with(c[1])
 		if man == null:
 			_ok("FE11", false, "%s is in the room" % c[1])
+			continue
+		if String(c[0]).begins_with("PLANTED"):
+			await _round_the_table()              # (nobody need die for it)
 			continue
 		if man.get(&"actor_id") != _npc(c[1]).get(&"actor_id"):
 			print("INFO FE11 %s is not in this evening, it is %s" % [c[1], man.name])
@@ -381,6 +438,10 @@ func _nobody_stares() -> void:
 		while not bool(man.get(&"dead")) and n < 30:
 			n += 1
 			_whole(pc)
+			for o: RigActor in npcs.values():            # HARNESS: who fights for them is put back a few steps, or their blows stagger him out of every cut
+				if o != man and o.get(&"mode") == &"fight" and o.global_position.distance_to(pc.actor.global_position) < 2.6:
+					var off := o.global_position - pc.actor.global_position
+					o.global_position = _free_beside(o, pc.actor.global_position, Vector3(off.x, 0.0, off.z).normalized(), 3.2)
 			(man.get(&"vitals") as Object).set(&"hp", minf(float((man.get(&"vitals") as Object).get(&"hp")), 2.0))
 			if man.global_position.distance_to(pc.actor.global_position) > 1.5:
 				await _walk(man.global_position, 1.2)
@@ -396,9 +457,6 @@ func _nobody_stares() -> void:
 				"focus": g.get_path() if g != null else "", "them": [man.name, man.get(&"mode"), man.call(&"is_down"), man.call(&"may_die"), man.get(&"finish_cuts")], "off_m": man.global_position.distance_to(pc.actor.global_position),
 				"free": b.get(&"free") if &"free" in b else "", "others": npcs.values().filter(func(o: Node) -> bool: return bool(o.call(&"is_present"))).map(func(o: Node) -> String: return "%s %s" % [o.name, o.get(&"mode")])})
 			_ok("FE11", false, "%s is dead %s" % [c[1], c[0]], [how, n])
-			continue
-		if String(c[0]).begins_with("PLANTED"):
-			await _round_the_table()
 			continue
 		chat.clear()
 		var struck := -1.0
@@ -534,13 +592,16 @@ func _round_the_table() -> void:
 	for p: Vector3 in spots:
 		for q: Vector3 in spots:
 			var off := p.distance_to(q)
-			if off < 2.2 or off > 6.0:
+			if off < 3.0 or off > 6.0:            # (nearer a sword reaches over the table)
 				continue
+			var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.5, q + Vector3.UP * 0.5, 1)
+			if pc.actor.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+				continue                          # nothing stands between
 			var w := ways.way(p, q)
 			var long := 0.0
 			for i in range(1, w.size()):
 				long += w[i - 1].distance_to(w[i])
-			if w.size() > 2 and w[-1].distance_to(q) < 0.5 and long / off > most:
+			if long <= 9.0 and w.size() > 2 and w[-1].distance_to(q) < 0.5 and long / off > most:       # (he has ten seconds, at a walk)
 				most = long / off
 				from = p
 				to = q
@@ -591,6 +652,38 @@ func _no_arrest() -> void:
 	panel.call(&"close")
 
 
+var _landed: Array = []    # where his casts came down, and on whom
+var _hits: Array = []      # who struck him, with what, when
+
+
+## What holds him, if anything does: nothing here is put right, only said.
+func _how_he_is(pc: PlayerController) -> Dictionary:
+	var a := pc.actor
+	var b := _bubble()
+	var ko := KeysOwner.of(pc)
+	var panel := inn.get(&"panel") as DialoguePanel
+	return {"state": ActionFSM.State.keys()[a.fsm.state], "down_s": snappedf(a.downed_t, 0.1), "yielded": a.yielded, "sitting": a.sitting, "bench": a.bench != null, "dead": a.dead,
+		"input": pc.input_enabled, "keys_held_by": ko.names() if ko != null else [], "page": panel != null and panel.visible, "paused": paused, "hp": snappedf(a.vitals.hp, 0.1),
+		"at": a.global_position.snappedf(0.1), "in_wall": a.test_move(a.global_transform, Vector3(0.05, 0.0, 0.0)) and a.test_move(a.global_transform, Vector3(-0.05, 0.0, 0.0)),
+		"fight": (b.get(&"npcs") as Dictionary).values().filter(func(o: Node) -> bool: return o.get(&"mode") == &"fight").map(func(o: Node) -> String: return "%s %.1f m" % [o.name, (o as Node3D).global_position.distance_to(a.global_position)]),
+		"taken": b.get(&"_taken"), "last_hits": _hits.slice(-3),
+		"last_harm": (b.get(&"damage_log") as Array).filter(func(h: Dictionary) -> bool: return int(h.id) == a.actor_id).slice(-2), "his_id": a.actor_id}
+
+
+## Half a second of W each way: how far his own legs carry him.
+func _legs(pc: PlayerController) -> float:
+	var most := 0.0
+	for k in 4:
+		var from := pc.actor.global_position
+		pc.cam_yaw = k * PI * 0.5
+		Input.action_press(&"move_forward")
+		for _i in 30:
+			await physics_frame
+		Input.action_release(&"move_forward")
+		most = maxf(most, pc.actor.global_position.distance_to(from))
+	return snappedf(most, 0.01)
+
+
 func _whole(pc: PlayerController) -> void:
 	pc.actor.vitals.hp = pc.actor.vitals.max_hp
 	pc.actor.vitals.stamina = pc.actor.vitals.max_stamina
@@ -634,10 +727,13 @@ func _burnt_here() -> void:
 	while int(st.call(&"hour_of", st.get(&"tick"))) < 19:
 		b.call(&"advance_minutes", 30)
 		await _frames(4)
-	for _i in 40:
+	for _i in 120:
 		await _frames(30)
 		if bool(_npc(&"pip").call(&"is_present")) and bool(_npc(&"harl").call(&"is_present")):
 			break
+	(b.get(&"magic") as MagicSystem).impact.connect(func(_by: int, _spell: String, point: Vector3, who: int, _sub: String) -> void: _landed.append([point.snappedf(0.1), who]))
+	var casts := 0
+	var unseen := 0
 	for key: StringName in [&"marta", &"pip", &"harl"]:
 		var n := _npc(key)
 		var id := int(n.get(&"actor_id"))
@@ -650,7 +746,10 @@ func _burnt_here() -> void:
 			var harm0 := (b.get(&"damage_log") as Array).size()
 			var log0 := (b.get(&"deed_log") as Array).size()
 			for _c in 4:
-				pc.actor.vitals.hp = pc.actor.vitals.max_hp
+				var how := _how_he_is(pc)
+				_whole(pc)
+				var no0 := (b.get(&"refusals") as Array).size()
+				_landed.clear()
 				var w: Dictionary = (b.get(&"magic") as MagicSystem).will_of(pc.actor.actor_id)
 				w["cur"] = float(w["max"])
 				await _walk(n.global_position, 2.5)
@@ -658,14 +757,57 @@ func _burnt_here() -> void:
 				if not bool(n.call(&"is_down")):
 					n.get(&"vitals").set(&"hp", 0.5)
 				inn.call(&"send", &"cast", {"spell": spell, "point": n.global_position + Vector3.UP * (0.3 if bool(n.call(&"is_down")) else 1.1)})
-				await _frames(80)
+				var took: Array = await _comes_down()
+				unseen += int(_seen[0] == 0 or _seen[1] == 0)
+				casts += 1
+				if not _landed.any(func(l: Array) -> bool: return int(l[1]) == id):
+					print("INFO %s missed %s, who is at %s, %s, %.1f m from him; refused %s; it met %s; [begun, let go, seconds of the room, still in his hand, still flying] %s; before it he was %s" % [spell, key, n.global_position.snappedf(0.1), n.get(&"mode"), n.global_position.distance_to(pc.actor.global_position),
+						(b.get(&"refusals") as Array).slice(no0), _landed, took, how])
 			var harm: Array = (b.get(&"damage_log") as Array).slice(harm0).filter(func(h: Dictionary) -> bool: return int(h.id) == id)
 			var alive := (int((st.get(&"persons") as Dictionary)[id].flags) & PeopleEnums.P_ALIVE) != 0
 			var kills := (b.get(&"deed_log") as Array).slice(log0).filter(func(d: Dictionary) -> bool: return String(d.kind_name) == "Kill" and id in (d.targets as Array)).size()
 			_ok("FE10", not harm.is_empty(), "%s reaches %s" % [spell, key], [harm.size(), n.call(&"is_down")])
 			_ok("FE10", alive != bool(n.get(&"dead")) and kills == int(not alive) and (alive or key == &"harl"), "%s on %s: dead in the books only who is dead on the floor, and never who must live" % [spell, key],
 				{"alive": alive, "dead": n.get(&"dead"), "down": n.call(&"is_down"), "kills": kills})
+	print("INFO wrongly in or out of the matter book, and mended: ", b.get(&"book_mended"))
+	var hid := int(_npc(&"harl").get(&"actor_id"))
+	for planted: bool in [true, false]:
+		b.get_script().set(&"planted_out_of_book", planted)
+		((b.get(&"mactors") as Object).call(&"unregister", hid))
+		for _i in 6:
+			await physics_frame
+		_ok("FE10", ((b.get(&"mactors") as Object).get(&"bodies") as Dictionary).has(hid) != planted, "%swho stands in the room can be reached by fire and spell, however they came in" % ("PLANTED, not so: " if planted else ""), planted)
+	_ok("FE10", casts > 0 and unseen == 0, "every spell he cast is seen to fly and to burst where it came down", [casts, unseen])
 	await _burnt_planted()
+
+
+## Waits by the room's own clock until his spell has come down, at most four seconds of it: eighty pictures were less than its windup
+## whenever the pictures ran fast, and the next one was begun before this one had left his hand.
+var _seen := [0, 0]                # of the last spell: seen flying, its flash where it came down
+func _comes_down() -> Array:
+	var m := _bubble().get(&"magic") as MagicSystem
+	_landed.clear()
+	var seen := [0, 0]
+	var began := func(_a: int, _s: String, _t: float) -> void: seen[0] += 1
+	var let_go := func(_a: int, _s: String, _o: Vector3, _d: Vector3) -> void: seen[1] += 1
+	m.cast_started.connect(began)
+	m.cast_released.connect(let_go)
+	var t0 := float(m.get(&"_time"))
+	_seen = [0, 0]
+	var view := inn.get(&"mview") as Node3D
+	var old: Array = (view.get(&"_bolts") as Dictionary).keys()
+	for _i in 1200:
+		await physics_frame
+		_seen[0] = maxi(_seen[0], (view.get(&"_bolts") as Dictionary).keys().filter(func(k: Variant) -> bool: return not k in old).size())
+		if not _landed.is_empty() or float(m.get(&"_time")) - t0 > 4.0:
+			break
+	for _i in 20:
+		_seen[1] = maxi(_seen[1], view.find_children("*", "OmniLight3D", false, false).filter(func(l: Node) -> bool:
+			return (l as OmniLight3D).light_energy > 0.5 and _landed.any(func(at: Array) -> bool: return (l as OmniLight3D).position.distance_to(at[0]) < 0.15)).size())
+		await physics_frame
+	m.cast_started.disconnect(began)
+	m.cast_released.disconnect(let_go)
+	return [seen[0], seen[1], snappedf(float(m.get(&"_time")) - t0, 0.01), m.casts.size(), m.bolts.size()]
 
 
 ## As it was until 29 December: his flame fells Harl, who lies there, and the book has him dead.
@@ -677,18 +819,31 @@ func _burnt_planted() -> void:
 	if bool(h.call(&"is_down")):
 		h.call(&"get_up", 1.0)
 	b.get_script().set(&"planted_lying_is_dead", true)
+	var m := b.get(&"magic") as MagicSystem          # PLANTED too: as it was until 30 December, nothing of a spell is drawn in this room
+	var drawn: Array = []
+	for sig: Signal in [m.bolt_moved, m.impact, m.tell]:
+		for c: Dictionary in sig.get_connections():
+			if (c["callable"] as Callable).get_object() == inn.get(&"mview"):
+				drawn.append([sig, c["callable"]])
+				sig.disconnect(c["callable"])
+	var dark: Array = []
 	for _c in 4:
 		if bool(h.call(&"is_down")):
 			break
 		_whole(pc)
+		print("INFO before the cast at Harl: %s" % _how_he_is(pc))
 		var w: Dictionary = (b.get(&"magic") as MagicSystem).will_of(pc.actor.actor_id)
 		w["cur"] = float(w["max"])
 		await _walk(h.global_position, 2.5)
 		_face(h.global_position)
 		h.get(&"vitals").set(&"hp", 0.5)
 		inn.call(&"send", &"cast", {"spell": "ember_dart", "point": h.global_position + Vector3.UP * 1.1})
-		await _frames(80)
+		await _comes_down()
+		dark.append(_seen.duplicate())
 	b.get_script().set(&"planted_lying_is_dead", false)
+	for d: Array in drawn:
+		(d[0] as Signal).connect(d[1])
+	_ok("FE10", drawn.size() == 3 and dark.size() > 0 and dark.all(func(x: Array) -> bool: return x == [0, 0]), "PLANTED: without that he sees nothing of his spell", [drawn.size(), dark])
 	var alive := (int(((b.get(&"store") as Object).get(&"persons") as Dictionary)[hid].flags) & PeopleEnums.P_ALIVE) != 0
 	_ok("FE10", not alive and not bool(h.get(&"dead")), "PLANTED: before the cure his flame had Harl dead in the book, who only lies there", [alive, h.get(&"dead")])
 
