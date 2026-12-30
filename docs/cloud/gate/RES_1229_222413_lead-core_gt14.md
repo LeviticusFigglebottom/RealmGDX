@@ -1,9 +1,9 @@
-# Result 1229_222413_lead-core_gt14 (part, 16 to come, 03:40 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (part, 15 to come, 03:42 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **57 pass, 6 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 18
+- **58 pass, 6 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 19
 
-**Taken by GT14, still to come:** test_dg_alive_walls_e2e (again, alone), test_db_barrow_traps_e2e (again, alone), test_dg_earth_e2e (again, alone), scenes/valley/tests/gt14_probe_barrow_traps.gd (GT14 copy of barrow_traps that waits up to ten seconds for the words), test_z_one_teacher, test_z_e_rule, test_rumours_journey, test_keys_photo, test_keys_random_walk_4, test_keys_come_back_valley, test_keys_come_back_pairs_3, test_dead_teachers, test_story_play_war_2, test_story_play_crown, test_stories_journey, test_valley_matters_2. What is not named is free.
-Running now: test_dg_alive_walls_e2e
+**Taken by GT14, still to come:** test_db_barrow_traps_e2e (again, alone), test_dg_earth_e2e (again, alone), scenes/valley/tests/gt14_probe_barrow_traps.gd (GT14 copy of barrow_traps that waits up to ten seconds for the words), test_z_one_teacher, test_z_e_rule, test_rumours_journey, test_keys_photo, test_keys_random_walk_4, test_keys_come_back_valley, test_keys_come_back_pairs_3, test_dead_teachers, test_story_play_war_2, test_story_play_crown, test_stories_journey, test_valley_matters_2. What is not named is free.
+Running now: scenes/valley/tests/gt14_probe_barrow_traps.gd
 
 - Helps GT7 (part 5 of 6, rows 5, 11, 17 and so on) from the end upwards, as the lead asks in INBOX_GT14, 00:50 UTC. Reds stand here the moment they are known.
 - `test_ws9_census_valley`, four budgets over: **OLD**. The owner's build 86ae59887d is red in the same four rows and a little higher (start view 126, worst heading 144, geometry 74, surfaces 75; here 118, 136, 72, 73). That the two estimates are near twice those of batch 7 (66, 81) is a false count GT9 has explained (RES_1225_192412_z-b10-last-core_gt9): `scene_census.gd` also counts the key light of the pack's doll, which lights nothing of the valley.
@@ -78,6 +78,7 @@ Running now: test_dg_alive_walls_e2e
 | test_main_thread_priority | 6cde8006 | pass | 0 | 2 | 0 | 0 | 0 | 1 |
 | test_w_craft_live | 6cde8006 | pass | 0 | 208 | 4726 | 0 | 0 | 1 |
 | test_db_barrow_traps_e2e (owner's build) | 86ae5988 | pass | 0 | 222 | 4582 | 0 | 1 | 1 |
+| test_dg_alive_walls_e2e (again, alone) | 6cde8006 | pass | 0 | 196 | 5149 | 0 | 1 | 0 |
 
 test_ws9_census_valley  (6cde8006):
 ```
