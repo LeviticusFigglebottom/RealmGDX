@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-reds_gt4 (part, 06:49 UTC, 1 to come)
+# Result 1230_idle_z-r29-reds_gt4 (final)
 - branch: claude/cloud-z-r29; run on 8622dc8d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 7 pass, 7 not green; SCRIPT ERROR 1
+- 7 pass, 8 not green; SCRIPT ERROR 1
 
 **Nobody asked for this; any request goes before it.** GT4's reds of its rows of 1229_222413_lead-core, on the newest claude/cloud-z-r29 (8622dc8d): cured or not? First the four new ones (the watch, the horse at the rail, the fixtures, the river), then the old ones. **Taken by GT4: test_w_watch_comes, test_pad_first_hour, test_data_packs, test_sk_river_keys, test_news_has_words, test_pack_preset_off_e2e, test_world_key_receivers_saddle, test_town_own_card, test_pack_story_play, test_wild_country_nests, test_war_preset_old, test_valley_memory_journey, test_ws3_talk, test_war_brought.**
 - **CURED: test_w_watch_comes (the watch comes again), test_sk_river_keys, test_news_has_words, test_town_own_card.**
@@ -11,6 +11,7 @@
 - **test_wild_country_nests still stands for ever at line 218** (stats["ms"], then stats["tried"]: neither is written any more); stopped by me. With `stats.get("ms", 0.0)` and `stats.get("tried", 0)` it was 8 of 8 on 6cde8006. In the core list it costs a runner his whole clock every time.
 - test_pack_story_play M1: still red, the test counts eight story lines, there are twelve.
 - **test_war_preset_old [OLD]: the fault looks to be the test's, not the game's.** Its finder picks daggerfall_classic, seed 8, crown "beset". I ran that one world three ways on 8622dc8d: when the crown is chosen it is at peace, and the card says so; run on to the opening day the way the finder does it, with nobody joined, a war has broken out (166 days old, terms acceptable); run on with the player joined on that crown, as the real journey does, it is still at peace. So the finder should call player_join before it opens the world. The same seed's "great" crown is at war all three ways and fits the finder's own terms, so there is a world for the test to use. One seed looked at; the test itself I have not changed or rerun.
+- test_valley_memory_journey MJ3: still red, the same row as in the core list (old; the book opens at another year than the stone's event).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -28,6 +29,7 @@
 | test_world_key_receivers_saddle, once more | - | RED (exit 1) | 394 | 5.1 | 0 | - | 8622dc8d |
 | test_war_preset_old | - | RED (exit 1) | 690 | 4.8 | 1 | - | 8622dc8d |
 | test_valley_memory_journey | --fixed-fps 60 | RED (exit 1) | 551 | 4.7 | 0 | - | 8622dc8d |
+| test_war_brought | - | RED (exit 1) | 1094 | 5.1 | 0 | - | 8622dc8d |
 
 test_ws3_talk, the failing lines:
 ```
@@ -86,4 +88,7 @@ FAIL MJ3 the book opens at the leaf where the same event stands under its year  
 VALLEY MEMORY JOURNEY: 10/11 passed
 ```
 
-To come: test_war_brought
+test_war_brought, the failing lines:
+```
+FAIL [LATE] a herald nobody hears for three hours: his card opens by itself, and nothing is lost  (after 6 h, card '', ["brought leaving at (-24.63626, 3.0, -12.33264)"])
+```
