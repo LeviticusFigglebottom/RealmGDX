@@ -258,7 +258,11 @@ func _a_fight_among_them() -> void:
 	if near.size() < 4:
 		ok("SP9", false, "four are out of doors", near.size())
 		return
-	await _before(near[0])
+	# On the open square, not where the first of them happens to stand: by (-16.2, -19.5) the row put the foe into a house's wall (its
+	# collision 1.1 m before the hero's breast), and the wall stopped 20 of 25 blows, with the town about them or not (traced 30 December).
+	LJ.stand(v, Vector3(0.0, 3.3, 4.0), Vector3(0.0, 3.3, 2.0))
+	_place(near[0], Vector3(0.0, 3.3, 2.75))
+	await _physics(4)
 	var hero := v.player_actor.global_position
 	var to: Vector3 = (near[0].pos - hero)
 	to.y = 0.0

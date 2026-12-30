@@ -1122,7 +1122,7 @@ func show_alone(msg: String, secs := ALONE_S) -> void:
 		return
 	if _status_toast_timer > 0.0:
 		for line: String in _status_toast_lbl.text.split("\n"):
-			_toast_waits(line)
+			_steps_back(line, false)
 	_status_toast_timer = 0.0
 	_toast_keep_s = 0.0
 	_alone_s = 0.0
@@ -1133,6 +1133,10 @@ func show_alone(msg: String, secs := ALONE_S) -> void:
 
 ## Another journey stands here (a save was loaded): what was still to be said of the one left behind is not said.
 func forget_toasts() -> void:
+	_while.clear()
+	_cries.clear()
+	_stood.clear()
+	_came_back.clear()
 	_toasts_waiting.clear()
 	_place_words.clear()
 	_place_says = ""
@@ -1156,6 +1160,61 @@ func drop_toast(msg: String, waiting_only := false) -> void:
 		_status_toast_timer = 0.0 if _toasts_waiting.is_empty() else 0.001      # (the next that waits is told by the tick)
 
 
+## A cry is heard now or not at all: it never waits its turn. What stands there unread steps back for it and is read on afterwards; a
+## second cry on the heels of the first is left to the voices.
+var _cries := {}                       # line -> true
+static var planted_cry_waits := false  # tests only: it waits like any other line
+
+
+func show_shout(msg: String, duration := 3.5) -> void:
+	if planted_cry_waits:
+		show_toast(msg, duration)
+		return
+	if _status_toast_panel == null or _alone_s > 0.0:
+		return
+	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))
+	var stands := Array(_status_toast_lbl.text.split("\n")) if _status_toast_timer > 0.0 else []
+	var unread := _toast_dur - _status_toast_timer < TOAST_READ_S
+	if stands.has(text) or in_the_thick() and (_said_in_fight.has(text) or unread and stands.any(func(l: String) -> bool: return _cries.has(l))):
+		return
+	if not in_the_thick():
+		for l: String in _cries.keys():
+			if not stands.has(l):
+				_cries.erase(l)
+	else:
+		_cries.clear()
+		if unread and not stands.is_empty():
+			for i in range(stands.size() - 1, -1, -1):
+				_steps_back(stands[i])
+			_status_toast_timer = 0.0
+	_cries[text] = true
+	show_toast(msg, duration)
+
+
+## A line that is true only for a while: if it has to wait, `still` is asked when its turn comes, and it is said only if that holds.
+var _while := {}                       # line -> Callable -> bool
+
+
+func show_toast_while(msg: String, still: Callable, duration := 3.5) -> void:
+	for l: String in _while.keys():
+		if not _toasts_waiting.has(l):
+			_while.erase(l)
+	_while[VoiceWords.say(InputPrompt.fill(msg.strip_edges()))] = still
+	show_toast(msg, duration)
+
+
+## The next line that waits and is still so ("" when none is left).
+func _next_waiting() -> String:
+	while not _toasts_waiting.is_empty():
+		var next: String = _toasts_waiting.pop_front()
+		_waits_since.erase(next)
+		var still: Variant = _while.get(next)
+		if still == null or planted_stale or (still as Callable).is_valid() and bool((still as Callable).call()):
+			return next
+		_while.erase(next)
+	return ""
+
+
 ## `keep`: the name of a place he has just left or reached. For its whole time the next word stands beside it and not in its stead.
 func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 	if _status_toast_panel == null:
@@ -1165,6 +1224,9 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 		_toast_waits(text)
 		return
 	toasts_shown += 1
+	if text != _returns and not _toasts_waiting.has(text) and not (_status_toast_timer > 0.0 and _status_toast_lbl.text.split("\n").has(text)):
+		_stood.erase(text)                       # (it has happened anew)
+		_came_back.erase(text)
 	var unread := _status_toast_timer > 0.0 and (_toast_dur - _status_toast_timer < TOAST_READ_S or _toast_keep_s > 0.0)
 	if keep:
 		_toast_keep_s = duration
@@ -1198,7 +1260,7 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 			while top.size() > 1 and _toast_rows("\n".join(PackedStringArray(top))) > TOAST_LINES:
 				var off := String(top.pop_back())
 				if not planted_cut:
-					_toast_waits(off, true)
+					_steps_back(off)
 			text = "\n".join(PackedStringArray(top))
 			duration = maxf(duration, _status_toast_timer)
 	elif unread and text != "" and _status_toast_lbl.text.split("\n").has(text):
@@ -1257,7 +1319,7 @@ func set_blade(at_work: bool, dt: float) -> void:
 	if in_the_thick() and _status_toast_timer > 0.0:
 		var lines := _status_toast_lbl.text.split("\n")
 		for i in range(lines.size() - 1, 0, -1):
-			_toast_waits(lines[i], true)
+			_steps_back(lines[i])
 		_said_in_fight[lines[0]] = true
 		_say_toast(lines[0], minf(_status_toast_timer, 1.0 + lines[0].length() / TOAST_LETTERS_PER_S))
 	_sync_ambient_visibility()
@@ -1297,8 +1359,26 @@ func show_toast_now(msg: String, duration := 3.5) -> void:
 	show_toast(msg, duration)
 
 
+## A line that stood there steps back for another. One that has stood for two seconds in all has been read and does not return; one that
+## has not returns once (QA, 30 December: the same warning three times in six seconds).
+const STOOD_READ_S := 2.0
+var _stood := {}                             # line -> for how long it has stood
+var _came_back := {}                         # line -> true: it has stepped back once
+var _returns := ""                           # the one that is being told again now
+static var planted_comes_back := false       # tests only: it returns every time
+
+
+func _steps_back(line: String, first := true) -> void:
+	if not planted_comes_back and (float(_stood.get(line, 0.0)) >= STOOD_READ_S or _came_back.has(line)):
+		return
+	_toast_waits(line, first)
+	if _toasts_waiting.has(line):
+		_came_back[line] = true
+		_said_in_fight.erase(line)           # (it may come again in this fight)
+
+
 func _toast_waits(line: String, first := false) -> void:
-	if line == "" or _toasts_waiting.has(line) or (_only_now.has(line) and not planted_late):
+	if line == "" or _toasts_waiting.has(line) or _cries.has(line) or (_only_now.has(line) and not planted_late):
 		return
 	if planted_old_first:
 		_toasts_waiting.insert(0 if first else _toasts_waiting.size(), line)
@@ -1396,6 +1476,10 @@ func one_rows(text: String) -> Array[String]:
 
 ## He has come to another place: what was still to be said of the one before is not said here.
 func toasts_anew() -> void:
+	_while.clear()
+	_cries.clear()
+	_stood.clear()
+	_came_back.clear()
 	_toasts_waiting.clear()
 	_waits_since.clear()
 	_place_words.clear()
@@ -1419,13 +1503,18 @@ func tick_hud_effects(dt: float) -> void:
 		if _alone_s <= 0.0:
 			_sync_ambient_visibility()
 	if _status_toast_timer > 0.0 and not waits:
+		for line: String in _status_toast_lbl.text.split("\n"):
+			_stood[line] = float(_stood.get(line, 0.0)) + step
 		_status_toast_timer = maxf(0.0, _status_toast_timer - step)
-		if _status_toast_timer <= 0.0 and not _toasts_waiting.is_empty():
-			var next: String = _toasts_waiting.pop_front()
-			_waits_since.erase(next)
+		var next := _next_waiting() if _status_toast_timer <= 0.0 else ""
+		if next != "":
+			_returns = next
 			show_toast(next)
+			_returns = ""
 		elif _status_toast_timer <= 0.0 and _status_toast_panel != null:
 			_status_toast_panel.visible = false
+			_stood.clear()
+			_came_back.clear()
 
 	_place_goes_on()
 	var target_on := _target_timer > 0.0 or _target_locked

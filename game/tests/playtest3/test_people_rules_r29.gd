@@ -14,7 +14,7 @@ extends SceneTree
 ##   PR9  a brawl fills nobody's purse by itself: twelve beaten by him move no coin, jail nobody and owe him nothing; PLANTED: as
 ##        it was, they do; beaten himself he can still be robbed
 ##   PR10 the one struck cries out for themselves, the onlookers for them; whoever is dead cries nothing
-##   PR11 after a blow nobody about has a habit in his cry or talks of the day; PLANTED: with no blow they do
+##   PR11 no aside hangs on a cry (planted: it does); after a blow nobody about has a habit in his cry or talks of the day; PLANTED: with no blow they do
 ##   godot --headless --path game --script res://tests/playtest3/test_people_rules_r29.gd
 
 const U := preload("res://people/tests/t_util.gd")
@@ -329,3 +329,20 @@ func _no_habits() -> void:
 	var calm: Array = got[false]
 	u.check(calm.any(func(q: Array) -> bool: return q[1]) and calm.any(func(q: Array) -> bool: return q[0] == "bark.quirk") and calm.any(func(q: Array) -> bool: return q[0] == "bark.idle.any"),
 		"PR11 PLANTED: with no blow they have their habits and talk", calm)
+	# no aside hangs on a cry either (QA, 30 December: "Help! Fetch the watch! And nobody's paid me for saying so.")
+	var bare := {}
+	for id: int in ids:
+		s.persons[id].traits = [0, 0, -100, 100, 0, 0, 0, 0]
+	for plant: bool in [false, true]:
+		Barks.planted_tail = plant
+		bare[plant] = {}
+		for k in 300:
+			var b2: Object = Barks.new(s)
+			b2.t = float(k)
+			b2.say(ids[0], "bark.crime.call_guard", 99, 0, "crime")
+			b2.update(0.05, [], {})
+			for l: Dictionary in b2.log:
+				bare[plant][String(l["text"])] = true
+	Barks.planted_tail = false
+	u.check((bare[false] as Dictionary).size() in range(2, 12) and (bare[true] as Dictionary).size() > (bare[false] as Dictionary).size() * 2,
+		"PR11 a greedy liar's cry for the watch is the cry alone; planted: asides hang on it", [bare[false].keys(), bare[true].size(), bare[true].keys().slice(0, 12)])
