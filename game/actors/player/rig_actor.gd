@@ -3080,11 +3080,11 @@ static var over_tables := true      # (false: the test's planted fault)
 ## One who lies beside a table or a bench: the line from the shoulder to him runs through its edge, but the arm goes over it and
 ## the blade comes down before it. What counts is the way the weapon itself has: shoulder to hand, and hand to his body; or that
 ## he sees the struck part with his own eyes, over the edge.
-func _reaches_over(space: PhysicsDirectSpaceState3D, shoulder: Vector3, hand: Vector3, hb: Hurtbox) -> bool:
+func _reaches_over(space: PhysicsDirectSpaceState3D, shoulder: Vector3, hand: Vector3, hb: Hurtbox, at: Vector3) -> bool:
 	if not over_tables:
 		return false
 	var eye := (rig.bones[&"head"] as Node3D).global_position + Vector3(0.0, 0.1, 0.0)
-	return not HitSweeper.world_blocks(space, eye, hb.centre()) \
+	return not HitSweeper.world_blocks(space, eye, hb.centre()) or not HitSweeper.world_blocks(space, eye, at) \
 			or (not HitSweeper.world_blocks(space, shoulder, hand) and not HitSweeper.world_blocks(space, hand, hb.centre()))
 
 
@@ -3098,7 +3098,7 @@ func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSp
 		return false
 	# A swing does not cut through walls between the shoulder and the hit.
 	var shoulder := (rig.bones[&"upper_arm_r"] as Node3D).global_position
-	if HitSweeper.world_blocks(space, shoulder, r.point) and not (target.is_down() and _reaches_over(space, shoulder, seg[0], hb)):
+	if HitSweeper.world_blocks(space, shoulder, r.point) and not (target.is_down() and _reaches_over(space, shoulder, seg[0], hb, r.point)):
 		return false
 	seen[target] = true
 	_hit_ids = {fsm.swing_id: seen}
@@ -3496,39 +3496,8 @@ func die(push := Vector3.ZERO) -> void:
 	died.emit()
 
 
-static var falls_free := true      # (false: the test's planted fault)
-const FALL_ROOM_M := 1.6              # his length on the ground, from where he stood
-
-## Which way he goes down. Struck toward a counter, a table or a wall he does not fall into it: he turns from it as he drops,
-## by no more than it takes, and lies where there is room for the length of him. Where there is none, where there is most.
-func _fall_way(push: Vector3) -> Vector3:
-	var flat := Vector3(push.x, 0.0, push.z)
-	if not falls_free or not is_inside_tree() or is_swimming:
-		return push
-	var way := flat.normalized() if flat.length() > 0.01 else -global_transform.basis.z
-	var space := get_world_3d().direct_space_state
-	var best := way
-	var most := 0.0
-	for turn: float in [0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.5, -2.5, PI]:
-		var d := way.rotated(Vector3.UP, turn)
-		var room := FALL_ROOM_M
-		for up: float in [0.35, 0.8]:
-			for side: float in [-0.22, 0.22]:
-				var from := global_position + Vector3(0.0, up, 0.0)
-				var q := PhysicsRayQueryParameters3D.create(from, from + d * FALL_ROOM_M + d.cross(Vector3.UP) * side, HitSweeper.WORLD_LAYER)
-				var hit := space.intersect_ray(q)
-				if not hit.is_empty():
-					room = minf(room, from.distance_to(hit.position))
-		if room > most + 0.05:
-			most = room
-			best = d
-		if room >= FALL_ROOM_M:
-			break
-	return best if best != way or flat.length() > 0.01 else push
-
-
 func _topple(push: Vector3) -> void:
-	var local := global_transform.basis.inverse() * _fall_way(push)
+	var local := global_transform.basis.inverse() * push
 	# The weight of the blow that felled the body picks the fall (RigCombatMotion: a light blow crumples it at
 	# the knees, a heavy one throws it back off its feet).
 	var w := anim.last_hit_strength
@@ -3541,6 +3510,7 @@ func _topple(push: Vector3) -> void:
 		anim.lies_left = local.x < 0.0 if absf(local.x) > 0.15 * local.length() else bool(anim.lies_as >> 6 & 1)
 		anim.hips_drawn = (rig.bones[&"hips"] as Node3D).position - (rig.rest[&"hips"] as Vector3)
 		anim.begin_death(Vector3(local.x, 0, local.z).normalized() if local.length() > 0.01 else Vector3(0, 0, -1), w)
+		FallRoom.turn(anim, self)
 	collision_layer = 0                         # the body no longer blocks; the world still holds it up
 	if not finishable():
 		for hb in _hurt_areas():
