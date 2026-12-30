@@ -415,9 +415,21 @@ func _charge_seen(slot: int, ev: int, rec: Dictionary, observers: Array, wit: Ar
 	post_bounty(slot, ev)
 	var k := String(rec.get("kind", ""))
 	var grave := k == "Arson" or k == "Kill"
-	var guard := _nearest_guard(observers, rec.get("pos", Vector3.ZERO) as Vector3, int(rec.get("agent", 0)), INF if grave else HUE_M)
+	# Who was struck himself is not the one who is called: another of the watch, the captain at a grave crime, and only when there is
+	# nobody else he, as long as he stands.
+	var hit := int(rec.get("victim", 0))
+	var up := observers.filter(func(o: Dictionary) -> bool: return not bool(o.get("lies", false)))
+	var others := up.filter(func(o: Dictionary) -> bool: return int(o.get("id", 0)) != hit or hit == 0)
+	var at: Vector3 = rec.get("pos", Vector3.ZERO)
+	var agent := int(rec.get("agent", 0))
+	var guard := _nearest_guard(others, at, agent, INF if grave else HUE_M)
 	if guard == "" and grave:
 		guard = captain_key(ev)
+		var cap := int((store() as Object).call(&"person_by_key", StringName(guard))) if guard != "" else 0
+		if cap != 0 and (cap == hit or observers.any(func(o: Dictionary) -> bool: return int(o.get("id", 0)) == cap and bool(o.get("lies", false)))):
+			guard = ""
+	if guard == "" and k != "Kill":
+		guard = _nearest_guard(up, at, agent, HUE_M)
 	if guard != "":
 		# The cry is carried to the guard by the walked town (ValleyLawLife's frame calls raise_hue): a headless
 		# session without bodies keeps the old chain (the nightly report).

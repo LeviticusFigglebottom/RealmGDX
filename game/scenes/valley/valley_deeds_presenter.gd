@@ -94,6 +94,11 @@ func observers(by_fire := false, upright := false) -> Array:
 	var life := ValleyLawLife.of(valley)
 	if life != null:
 		out.append_array(life.towns_of(valley).observers(dl.ensure()))        # in a town of the country: its own people
+	var tf := TownFighters.of(valley)
+	if tf != null:                           # who lies on the floor sees, but is not sent for (ValleyLaw._charge_seen)
+		for o: Dictionary in out:
+			if tf.is_floored(String(o.get("key", ""))):
+				o["lies"] = true
 	return ValleyStealth.mark_rows(valley, out, by_fire, upright)
 
 
@@ -999,6 +1004,8 @@ func _cry_words(rec: Dictionary) -> String:
 	var st: Object = _deeds().store
 	var guard := String(rec.get("hue_and_cry", ""))
 	var gid := int(st.person_by_key(StringName(guard))) if guard != "" else 0
+	if gid != 0 and gid == int(rec.get("victim", 0)):
+		return ""                            # it was done to him: he needs no cry
 	if gid != 0:
 		return ScreenWords.w("valley.deeds_presenter.the_cry_reaches_of_the_watch", {"st": st.display_name(gid)})
 	return ScreenWords.w("valley.deeds_presenter.no_guard_was_near_enough_to")

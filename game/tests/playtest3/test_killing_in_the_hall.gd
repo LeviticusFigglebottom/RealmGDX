@@ -7,6 +7,7 @@ extends "res://tests/playtest3/test_town_dead.gd"
 ##   KH5  PLANTED: the blow for whoever sits nearest, he cannot finish them; told to sit on, they sit on
 ##   KH7  what was still to be said of an undone evening is not said after a load
 ##   KH6  a friend of the dead who is no fighter kneels by them
+##   KH8  a watchman who is struck, or lies on the floor, is not the one the cry goes to
 ##   KH4  a youth struck down there does not die
 ## Run: "$GODOT" --headless --path game --script res://tests/playtest3/test_killing_in_the_hall.gd
 
@@ -200,6 +201,15 @@ func _youth() -> void:
 		await _blow()
 	ok("KH4", _lives(y.key) and _kills().is_empty(), "a youth struck down in the hall does not die", y.key)
 	ok("KH4", (called.contains(y.speaker.get_slice(" ", 0)) and called.contains("down")) and not cried.any(func(t: String) -> bool: return t.to_lower().contains("murder")), "nobody cries murder over one who lives; who is nearest cries that they are down", [called, cried])
+	var gs: Array = res.agents.filter(func(x: ValleyResidents.Agent) -> bool: return tf._is_guard(x) and tf._pid(x) != 0 and x.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK])
+	var dp := v._deeds_presenter()
+	var named: Array = []
+	for g: ValleyResidents.Agent in gs:
+		var rec := dp.struck_townsman(g.key)
+		var goes := String(rec.get("hue_and_cry", ""))
+		if goes == g.key and dp.last_stand.contains("who will come") or goes != "" and tf.is_floored(goes):
+			named.append([g.key, goes, dp.last_stand])
+	ok("KH8", not gs.is_empty() and named.is_empty(), "a watchman who was struck is not named as the one who will come", [gs.size(), named])
 	v.hud._toast_waits("Somebody: Murderer!")
 	v.action_quick_load()
 	ok("KH7", not v.hud._toasts_waiting.has("Somebody: Murderer!") and not v.hud._status_toast_lbl.text.contains("Murder"), "a save loaded, nothing of the undone evening is still said", v.hud._toasts_waiting)
