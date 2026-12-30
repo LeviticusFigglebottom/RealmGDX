@@ -210,7 +210,7 @@ func sound(cue: String, p: Vector3, db := 0.0, pitch := 1.0, far := 40.0) -> voi
 
 
 ## Sets a thing down (or lets it be when it is there already, made from the same `sig`). `draw(c: PoiCanvas)` draws it in 1/8 m voxels round
-## its foot, its front +z; `half_m`, `high` its room. `solid`: one walks round it. Nothing is drawn without a display, walls stand anyway.
+## its foot, its front +z; `half_m`, `high` its room; draw with `lump`, `bar`, `box`, which take metres. `solid`: one walks round it. Nothing is drawn without a display, walls stand anyway.
 func thing(name: String, p: Vector3, turn_yaw: float, half_m: Vector2, high: float, draw: Callable, solid := false, sig := 0) -> Node3D:
 	var key := hash([sig, half_m, high, solid])
 	if _things.has(name) and _made.get(name) == key:
@@ -238,6 +238,23 @@ func gone(name: String) -> void:
 		(_things[name] as Node3D).queue_free()
 		_things.erase(name)
 		_made.erase(name)
+
+
+## PoiCanvas draws in voxels from its corner; these draw in metres from the thing's foot: a lump, a bar, a box from corner to corner.
+static func lump(c: PoiCanvas, role: String, p: Vector3, r: Vector3, rough := 0.2) -> void:
+	c.blob(role, _vox(c, p), r / S, rough)
+
+
+static func bar(c: PoiCanvas, role: String, a: Vector3, b: Vector3, thick := 1) -> void:
+	c.beam(role, _vox(c, a), _vox(c, b), thick)
+
+
+static func box(c: PoiCanvas, role: String, a: Vector3, b: Vector3) -> void:
+	c.fill(role, c.vi(minf(a.x, b.x)), c.vy(minf(a.y, b.y)), c.vk(minf(a.z, b.z)), c.vi(maxf(a.x, b.x)), c.vy(maxf(a.y, b.y)), c.vk(maxf(a.z, b.z)))
+
+
+static func _vox(c: PoiCanvas, p: Vector3) -> Vector3:
+	return Vector3(float(c.cx) + p.x / S, float(c.gy) + p.y / S, float(c.cz) + p.z / S)
 
 
 ## A light of a palette role (lamp, ember, glow, crystal ...).

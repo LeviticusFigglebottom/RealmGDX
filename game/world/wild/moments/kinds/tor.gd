@@ -20,7 +20,7 @@ func ready() -> void:
 	var p := from + Vector3(sin(_to), 0.0, cos(_to)) * 1.55
 	_at = foot(Vector3(p.x, from.y + 1.0, p.z))
 	thing(STONE, _at, _to, HALF, 1.3, func(c: PoiCanvas) -> void:
-		c.blob("rubble", Vector3(0.0, 0.62, 0.0), Vector3(0.86, 0.6, 0.66), 0.25), true)
+		lump(c, "rubble", Vector3(0.0, 0.62, 0.0), Vector3(0.86, 0.6, 0.66), 0.25), true)
 	swing = 0.0
 	gap_until = -1.0
 

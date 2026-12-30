@@ -20,15 +20,15 @@ func ready() -> void:
 	var peb := _top(ear())
 	_peb_y = peb.y
 	thing("pebble", peb, 0.0, Vector2(0.4, 0.4), 0.5, func(c: PoiCanvas) -> void:
-		c.blob("bone", Vector3(0.0, 0.08, 0.0), Vector3(0.14, 0.1, 0.14), 0.1))
+		lump(c, "bone", Vector3(0.0, 0.08, 0.0), Vector3(0.14, 0.1, 0.14), 0.1))
 	if ended() != 0:                       # the other knuckle, at the other end
 		var hd := hook("act:rob")
 		if not hd.is_empty():
 			var l := PoiBody.turn(Vector2((hd["pos"] as Vector3).x, (hd["pos"] as Vector3).z) - mid, -yaw)
 			var q := at(-signf(l.x) * half.x * 0.86, -1.6)
 			thing("knuckle", q, yaw, Vector2(1.3, 1.0), 2.0, func(c: PoiCanvas) -> void:
-				c.blob("bone", Vector3(0.0, 0.7, 0.0), Vector3(0.75, 0.85, 0.5), 0.2)
-				c.blob("bone", Vector3(0.7, 0.45, 0.0), Vector3(0.45, 0.5, 0.4), 0.2), true)
+				lump(c, "bone", Vector3(0.0, 0.7, 0.0), Vector3(0.75, 0.85, 0.5), 0.2)
+				lump(c, "bone", Vector3(0.7, 0.45, 0.0), Vector3(0.45, 0.5, 0.4), 0.2), true)
 
 
 func ear() -> Vector3:
