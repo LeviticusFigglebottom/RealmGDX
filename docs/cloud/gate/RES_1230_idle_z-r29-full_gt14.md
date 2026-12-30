@@ -1,9 +1,9 @@
-# Result 1230_idle_z-r29-full_gt14 (part, 33 to come, 06:26 UTC, by GT14)
+# Result 1230_idle_z-r29-full_gt14 (part, 31 to come, 06:26 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 75c42e4cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **65 pass, 10 not**; SCRIPT ERROR lines: 12; suites with orphan or leak lines: 12
+- **66 pass, 11 not**; SCRIPT ERROR lines: 24; suites with orphan or leak lines: 13
 
-**Taken by GT14, still to come:** test_cover, test_coverage, test_craft_guilds_integrated, test_crafting_integrated, test_creature_voices, test_creatures, test_culinary_integrated, test_culture_forms, test_culture_order, test_defeat_order, test_directional_hud, test_directional_live, test_distilleries_integrated, test_door_burn, test_dry_after_water, test_dungeon_polish_integrated, test_dungeon_puzzles_integrated, test_dungeon_roster, test_dynamic_quests, test_elbows, test_election_campaign_sim, test_emergent_contracts_integrated, test_every_place_stands, test_every_place_stands_b, test_every_place_stands_c, test_extra_screens, test_far_water, test_far_words, test_fauna_ecology_integrated, test_combat_blow_order (again, alone), test_country_rim (owner's build), test_combat_blow_order (owner's build), test_arm_clear (on motion's 4c6749555f). What is not named is free.
-Running now: test_country_rim, test_arm_clear, test_combat_blow_order
+**Taken by GT14, still to come:** test_cover, test_coverage, test_craft_guilds_integrated, test_crafting_integrated, test_creature_voices, test_creatures, test_culinary_integrated, test_culture_forms, test_culture_order, test_defeat_order, test_directional_hud, test_directional_live, test_distilleries_integrated, test_door_burn, test_dry_after_water, test_dungeon_polish_integrated, test_dungeon_puzzles_integrated, test_dungeon_roster, test_dynamic_quests, test_elbows, test_election_campaign_sim, test_emergent_contracts_integrated, test_every_place_stands, test_every_place_stands_b, test_every_place_stands_c, test_extra_screens, test_far_water, test_far_words, test_fauna_ecology_integrated, test_combat_blow_order (again, alone), test_combat_blow_order (owner's build). What is not named is free.
+Running now: test_combat_blow_order, test_cover
 
 **Nobody asked for this.** With the queue empty GT14 runs, on the newest claude/cloud-z-r29, first the reds of its own rows of 1229_222413_lead-core (are they cured?), then what the profile `full` has beyond `core` (419 suites, the core list leaves them out), in portions by the alphabet. Any request goes before it; a portion not named here is free.
 - **`test_db_barrow_traps_e2e` TE2 is still red here, NOT cured by round two** (same row, same figures as on 6cde80064; green on the owner's build). Cause and evidence, for UI: RES_1229_222413_lead-core_gt14.
@@ -88,6 +88,8 @@ Running now: test_country_rim, test_arm_clear, test_combat_blow_order
 | test_country_plants | 75c42e4c | pass | 0 | 1059 | 5852 | 0 | 0 | 1 |
 | test_country_year | 75c42e4c | pass | 0 | 595 | 4899 | 0 | 0 | 1 |
 | test_arm_clear (on motion's ad7c07742e) | ad7c0774 | pass | 0 | 72 | 3175 | 0 | 0 | 2 |
+| test_arm_clear (on motion's 4c6749555f) | 4c674955 | pass | 0 | 70 | 3175 | 0 | 0 | 2 |
+| test_country_rim (owner's build) | 86ae5988 | **red** | 0 | 252 | 4773 | 12 | 1 | 1 |
 
 test_db_barrow_traps_e2e  (75c42e4c):
 ```
@@ -155,6 +157,16 @@ FAIL country 11, shipped: from built, as it should be
 FAIL country 11, written: from built, as it should be
 FAIL country 11, read: from user, as it should be
 COUNTRY RIM: 10 FAILED
+SCRIPT ERROR: Invalid access to property or key 'shape' on a base object of type 'null instance'.
+at: _firm (res://tests/saves/test_country_rim.gd:186)
+SCRIPT ERROR: Invalid access to property or key 'shape' on a base object of type 'null instance'.
+at: _firm (res://tests/saves/test_country_rim.gd:186)
+SCRIPT ERROR: Invalid access to property or key 'shape' on a base object of type 'null instance'.
+at: _firm (res://tests/saves/test_country_rim.gd:186)
+```
+
+test_country_rim owner's build (86ae5988):
+```
 SCRIPT ERROR: Invalid access to property or key 'shape' on a base object of type 'null instance'.
 at: _firm (res://tests/saves/test_country_rim.gd:186)
 SCRIPT ERROR: Invalid access to property or key 'shape' on a base object of type 'null instance'.
