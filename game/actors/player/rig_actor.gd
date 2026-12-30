@@ -39,8 +39,9 @@ const JUMP_V := 3.6           # m/s: about 0.65 m (10 voxels)
 const MAX_FALL := 15.0        # m/s terminal fall speed: 0.25 m a 60 Hz tick, under the capsule radius (fall-through fix)
 const MAX_STEP := 4           # voxels climbed without jumping (smoothly)
 const AIR_STEP := 8           # voxels mantled when in the air against a ledge
-const WALL_STEP := 16         # cloud SK act: voxels he pulls himself up from a jump (a yard wall, not a house)
-const WALL_STAMINA := 15.0
+## Cloud SK act (athletics.act_climb), over what everybody climbs (_seek_ledge, _begin_climb):
+const WALL_MORE_M := 0.5      # m higher he reaches, standing and in the jump (a wall over his head, not a house)
+const WALL_HASTE := 0.55      # of the time another man takes; and it costs him no wind
 const LEAP_OVER := 1.0        # m: a jump from the water takes him onto an edge so high over it,
 const LEAP_UP := 3.3          # and so high over his feet (from the bed, or afloat; the millpond's bent bed lies 3.27 under its bank)
 const LEAP_FAR: Array[float] = [0.45, 0.8]      # m ahead of him where there must be room to stand
@@ -161,8 +162,10 @@ static var bank_asks := true   # ... but the side of a low bank is a step all th
 const BANK_M := 1.15           # so high a bank's side may be ...
 const BANK_REACH_M := 1.5      # ... and so far off its top
 var ground_steps := 0         # how many times _step_up climbed from the floor (MAX_STEP branch)
-var wall_steps := 0           # cloud SK act: of those, how many only the climber could make
+var wall_steps := 0           # cloud SK act: ledges he climbed that only the climber reaches
 var air_steps := 0            # how many times it mantled from the air (AIR_STEP branch)
+var stepped_m := 0.0          # metres his feet have climbed, up steps and stairs (_step_up from the floor)
+var hauled_m := 0.0           # metres his hands have: mantles and ledges. Metres, not times: the same at any frame rate
 var _slid := false            # the last _step_over slid along a side wall or took a short step
 var step_over := false        # a player's body (set by PlayerController.attach; slot >= 0 counts too): _step_over
 var fall_guards := 0          # how many times _fall_guard put the feet back on a floor they passed
@@ -1125,6 +1128,11 @@ var _wet_level := -INF               # the water he is in, or came from and stil
 var _wet_at := Vector3.ZERO
 
 
+## Cloud SK act (athletics.act_climb).
+func climbs_well() -> bool:
+	return bool(athletic_mods.get("climb", false))
+
+
 func climbing() -> bool:
 	return not climb.is_empty() or on_line != null
 
@@ -1311,7 +1319,10 @@ func _begin_climb(e: Dictionary, wall: Vector3) -> void:
 	climb.held = 0.0
 	climb.over = maxf((e.land as Vector3).y, (e.edge as Vector3).y) + 0.03
 	climb.dur = lerpf(0.75, 1.5, clampf(float(e.rise) / 1.6, 0.0, 1.0)) * (1.0 + minf(kg, 60.0) / 60.0)
-	vitals.spend(minf(vitals.stamina, float(e.rise) * (4.0 + 0.35 * kg)))
+	if climbs_well():
+		climb.dur = float(climb.dur) * WALL_HASTE
+	else:
+		vitals.spend(minf(vitals.stamina, float(e.rise) * (4.0 + 0.35 * kg)))
 	_find_grips()
 	velocity = Vector3.ZERO
 	knock = Vector3.ZERO
@@ -1346,9 +1357,11 @@ func _seek_ledge(want: Vector3, jumps: bool) -> void:
 			break
 	if wall == Vector3.ZERO:
 		return
-	var e := SwimController.edge_over(self, wall, -INF, RADIUS)
+	var e := SwimController.edge_over(self, wall, -INF, RADIUS, WALL_MORE_M if climbs_well() else 0.0)
 	if e.is_empty() or float(e.rise) < (0.35 if catching else LEDGE_LOW):
 		return
+	if float(e.rise) > SwimController.CLIMB_STAND + 0.1:
+		wall_steps += 1
 	_begin_climb(e, wall)
 
 
@@ -1387,6 +1400,8 @@ func _climb_step(dt: float) -> void:
 	step_smooth *= exp(-14.0 * dt)
 	rig.position.y = step_smooth
 	if u >= 1.0 or float(climb.held) > 0.25 or is_down() or dead or fsm.state in [ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
+		if u >= 1.0:
+			hauled_m += maxf(float(climb.rise), 0.0)
 		climb = {}
 		_peak_fall_speed = 0.0
 		if u >= 1.0:
@@ -1638,9 +1653,7 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 	# game/: actors/player/tests/test_house_back.gd).
 	if get_wall_normal().dot(flat.normalized()) > 0.3:
 		return
-	# cloud SK act (athletics.act_climb): from a jump he pulls himself up a wall a runner could not (WALL_STEP), for wind.
-	var pulls := not was_floor and bool(athletic_mods.get("climb", false)) and vitals.stamina >= WALL_STAMINA
-	var reach := MAX_STEP if was_floor else (WALL_STEP if pulls else AIR_STEP)
+	var reach := MAX_STEP if was_floor else AIR_STEP
 	var xf := Transform3D(global_transform.basis, before)
 	# The spike's step-over (slides along a side wall, short steps onto narrow treads, a step must land) is for
 	# player bodies (slot >= 0, or driven by a PlayerController). The inn's regulars keep the reference step: with the new one their straight-line
@@ -1689,11 +1702,10 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 		apply_floor_snap()
 		if was_floor:
 			ground_steps += 1
+			stepped_m += maxf(rise, 0.0)
 		else:
 			air_steps += 1
-			if h > AIR_STEP:
-				wall_steps += 1
-				vitals.spend(WALL_STAMINA)
+			hauled_m += maxf(rise, 0.0)
 		return
 
 

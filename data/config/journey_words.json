@@ -172,6 +172,7 @@
   "camera.default": {"seen": "valley", "line": "Whether you begin looking through your own eyes or over your shoulder. You can change it at any time."},
   "player.skill_rate": {"name": "How fast you learn", "seen": "valley", "line": "How fast all your skills grow each time you use them: arms, crafts, talk and magic."},
   "player.perk_pace": {"name": "How soon a weapon teaches you more", "seen": "valley", "line": "How far a weapon skill must grow before it gives you something new."},
+  "player.morphology": {"name": "Marks your deeds leave on you", "seen": "valley", "line": "Whether soot, scars, a greyed hand or a faint light show on your body for what you have done. Tint shows them."},
   "player.companion_cap": {"name": "Companions who may come along", "seen": "valley", "line": "How many companions may travel with you. At 0 you go alone."},
   "player.companion_death": {"name": "Whether companions can die", "seen": "valley", "line": "Whether a companion who falls in a fight can die for good."},
   "player.needs": {"name": "Cold, hunger and sleep", "seen": "valley", "line": "Cold and wet slow you down; at the full setting you must also eat, drink and sleep, and can fall ill."},

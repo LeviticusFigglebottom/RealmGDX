@@ -1,0 +1,131 @@
+extends SceneTree
+## SPEC_LEDGER S08: what climbing teaches is the same at any frame rate. The hero's real body (RigActor) goes up and down
+## a stair and over a wall in a yard of the test's own, stepped at 30, 60 and 120 ticks a second; the grit hook reads him
+## as the valley does, four times a second, and its credit is what is held against the other rates.
+##   CLB1  a rough stair, up and down again three times: the credit at 30 and at 120 is that at 60, within SAME
+##   CLB2  planted fault: counted by the step, as it was, it is not
+##   CLB3  a ledge taken by hand teaches as well (it taught nothing), by its height, the same at each rate
+##   CLB4  level ground teaches no climbing
+## Run: godot --headless --path game --script res://tests/sk/test_sk_climb.gd
+
+const GH := preload("res://scenes/valley/sk/hooks/sk_hooks_grit.gd")
+const RATES: Array[int] = [30, 60, 120]
+const SAME := 0.04
+const S := 1.0 / 16.0
+
+var checks := 0
+var fails := 0
+var _yard: Node3D = null
+var _swim: SwimController = null
+var _n := 0
+
+
+## What the hook asks of a valley: whose body it is.
+class Host:
+	extends Node
+	var player_actor: RigActor = null
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _gate(id: String, ok: bool, what: String, detail := "") -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + detail + "]") if detail != "" else ""])
+
+
+func _box(lo: Vector3, hi: Vector3) -> void:
+	var b := StaticBody3D.new()
+	var s := CollisionShape3D.new()
+	var x := BoxShape3D.new()
+	x.size = hi - lo
+	s.shape = x
+	b.add_child(s)
+	_yard.add_child(b)
+	b.position = (lo + hi) * 0.5
+
+
+## The credit of one walk at `hz` ticks a second: `s` seconds along `way` (seconds in -> direction), a jump at `jump` s.
+func _credit(at: Vector3, hz: int, s: float, way: Callable, jump := -1.0) -> float:
+	_n += 1
+	var mat := StandardMaterial3D.new()
+	var a := RigWorld.spawn_actor(_yard, at, 0.0, mat, mat, RigParts.villager(), &"blade", 7600 + _n)
+	a.standalone = false
+	a.slot = 0
+	a.set_swim_controller(_swim)
+	_swim.ensure_slot(0)
+	var book := SkillBook.new()
+	book.load_data()
+	book.register_slot(0)
+	var host := Host.new()
+	root.add_child(host)
+	host.player_actor = a
+	var hook := GH.new()
+	hook.book = book
+	hook.slot = 0
+	await physics_frame
+	await physics_frame
+	for i in int(s * hz):
+		a.move_dir = way.call(float(i) / hz)
+		if jump >= 0.0 and i == int(jump * hz):
+			a.want_jump = true
+		a.tick(1.0 / hz)
+		if i % maxi(1, roundi(hz * ValleySkillBookLife.TICK_S)) == 0:
+			hook.tick(host, ValleySkillBookLife.TICK_S)
+		await physics_frame
+	hook.tick(host, ValleySkillBookLife.TICK_S)
+	var got := hook.counted_today("stride:climb") + float(hook._acc.get("stride:climb", 0.0))
+	hook._on_unbind()
+	host.queue_free()
+	a.queue_free()
+	return got
+
+
+func _all(at: Vector3, s: float, way: Callable, jump := -1.0) -> Dictionary:
+	var out := {}
+	for hz in RATES:
+		out[hz] = await _credit(at, hz, s, way, jump)
+	return out
+
+
+static func _apart(r: Dictionary) -> float:
+	return maxf(absf(float(r[30]) / maxf(float(r[60]), 0.001) - 1.0), absf(float(r[120]) / maxf(float(r[60]), 0.001) - 1.0))
+
+
+func _run() -> void:
+	_yard = Node3D.new()
+	root.add_child(_yard)
+	_swim = SwimController.new(func(_p: Vector3) -> float: return -INF)
+	_box(Vector3(-20.0, -1.0, -10.0), Vector3(60.0, 0.0, 40.0))
+	# A stair of uneven treads, 1 to 4 voxels up and 2 to 6 deep, as the valley's banks and paths are.
+	var rise: Array[int] = [1, 3, 2, 1, 4, 1, 2, 3, 1, 1, 2, 4, 1, 3]
+	var deep: Array[int] = [2, 4, 3, 2, 6, 2, 3, 5, 2, 2, 3, 6, 2, 4]
+	var y := 0.0
+	var z := 2.0
+	for i in rise.size():
+		y += rise[i] * S
+		_box(Vector3(-2.0, -0.5, z), Vector3(2.0, y, 14.0))
+		z += deep[i] * S
+	_box(Vector3(10.0, 0.0, 2.0), Vector3(14.0, 1.4, 6.0))
+	await physics_frame
+	var up_down := func(t: float) -> Vector3: return Vector3(0.0, 0.0, 1.0 if fmod(t, 6.0) < 3.0 else -1.0)
+	var on := func(_t: float) -> Vector3: return Vector3(0.0, 0.0, 1.0)
+
+	var stair := await _all(Vector3(0.0, 0.02, 0.5), 18.0, up_down)
+	_gate("CLB1", float(stair[60]) > 3.0 and _apart(stair) < SAME, "a stair climbed three times teaches the same at 30, 60 and 120 ticks a second", str(stair))
+
+	GH.planted_by_steps = true
+	var old := await _all(Vector3(0.0, 0.02, 0.5), 18.0, up_down)
+	GH.planted_by_steps = false
+	_gate("CLB2", float(old[60]) > 0.0 and _apart(old) > SAME, "planted fault: counted by the step it hangs on the frames", str(old))
+
+	var wall := await _all(Vector3(12.0, 0.02, 1.0), 3.0, on, 0.8)
+	_gate("CLB3", absf(float(wall[60]) - 1.4 * GH.HAND_CLIMB_PER_M) < 0.3 and _apart(wall) < SAME, "a wall of 1.4 m taken by hand teaches by its height, the same at each rate", str(wall))
+
+	var flat := await _all(Vector3(30.0, 0.02, 0.5), 6.0, up_down)
+	_gate("CLB4", float(flat[30]) == 0.0 and float(flat[60]) == 0.0 and float(flat[120]) == 0.0, "level ground teaches no climbing", str(flat))
+	print("SK climb: %d/%d checks passed" % [checks - fails, checks])
+	quit(1 if fails > 0 else 0)

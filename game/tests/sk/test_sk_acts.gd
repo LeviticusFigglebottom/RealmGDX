@@ -12,7 +12,7 @@ extends SceneTree
 ##   ACT4  crouch and the steal key behind a resident (ValleyThiefLife): their purse, never felt; the town's own record
 ##   ACT5  the readied spell brought to Tide by its key, the cast key with the sword in hand: the touch goes, for Will
 ##   ACT6  the forge's card: "Break up" the spare blade: a bar of iron in the pack, a sack of charcoal gone
-##   ACT7  the jump key and forward at a waist-high wall set in the green: on top of it; before the perk, at its foot
+##   ACT7  the jump key and forward at a wall over his head (2.3 m) set in the green: on top of it; before the perk, at its foot
 ##   ACT8  quick save, quick load: the acts are still his (the shove key throws again)
 ##   ACT9  zero orphan nodes
 ##
@@ -21,6 +21,7 @@ extends SceneTree
 const SN := preload("res://tests/sk/sk_night.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const ALDRIC := "duelist_ser_aldric"
+const WALL_M := 2.3                  # nobody without the perk climbs it (test_ledge LG2: 1.9 m, not 2.4)
 
 var checks := 0
 var fails := 0
@@ -236,7 +237,7 @@ func _open_forge() -> bool:
 
 ## Forward and jump at the wall; how high he ends.
 func _at_the_wall() -> float:
-	var top := (_wall.global_position.y + 0.7)
+	var top := (_wall.global_position.y + WALL_M * 0.5)
 	LJ.stand(v, _wall.global_position + Vector3(0.0, 0.0, -2.6), _wall.global_position)
 	await _look(_wall.global_position)
 	await _frames(20)
@@ -246,7 +247,7 @@ func _at_the_wall() -> float:
 			await physics_frame
 		await _press(&"jump")
 	var y := v.player_actor.global_position.y - 1.0      # the highest place he comes to stand on, not where one frame finds him
-	for _i in 60:
+	for _i in 90:
 		await physics_frame
 		if v.player_actor.is_on_floor():
 			y = maxf(y, v.player_actor.global_position.y)
@@ -261,11 +262,11 @@ func _raise_wall() -> void:
 	_wall = StaticBody3D.new()
 	var cs := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(5.0, 1.4, 3.0)
+	box.size = Vector3(5.0, WALL_M, 3.0)
 	cs.shape = box
 	_wall.add_child(cs)
 	v.add_child(_wall)
-	_wall.global_position = at + Vector3(0.0, 0.7, 0.0)
+	_wall.global_position = at + Vector3(0.0, WALL_M * 0.5, 0.0)
 
 
 ## In a bout the town offers him nothing (ValleyKeyGate), and nobody sleeps. He walks off, and it is over (it lasted its three minutes
@@ -436,7 +437,7 @@ func _run() -> void:
 
 	# ---- ACT7 the wall
 	var up := await _at_the_wall()
-	_gate("ACT7", up > -0.1 and v.player_actor.wall_steps > 0, "forward and the jump key at a 1.4 m wall: he is on top of it (at its foot before)", "%.2f m from the top, before %.2f; pulled up %d" % [up, foot, v.player_actor.wall_steps])
+	_gate("ACT7", up > -0.1 and v.player_actor.wall_steps > 0, "forward and the jump key at a wall of 2.3 m: he is on top of it (at its foot before)", "%.2f m from the top, before %.2f; pulled up %d" % [up, foot, v.player_actor.wall_steps])
 
 	# ---- ACT8 kept
 	await _press(&"quick_save")

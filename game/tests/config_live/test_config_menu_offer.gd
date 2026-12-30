@@ -143,6 +143,7 @@ func _choices(u: Object, cfg: M6SchemaConfig) -> void:
 	u.check(extra.is_empty(), "O5: no choice nothing reads is on the page", extra)
 	u.check(_listed(reg, "combat.style") == ["simple", "directional"], "O5: two ways of fighting, no arcade", _listed(reg, "combat.style"))
 	u.check(not _listed(reg, "sim.injector_set").has("flood") and _listed(reg, "sim.injector_set").has("plague"), "O5: the great events listed are those that come", _listed(reg, "sim.injector_set"))
+	u.check(_listed(reg, "player.morphology") == ["off", "tint"], "O5: the marks deeds leave on a body are offered, off or shown", _listed(reg, "player.morphology"))
 	u.check(not reg.has("economy.goods_set") and not reg.has("player.background_mode"), "O5: neither the set of goods nor the background's mode is offered")
 	# Taking the plague out keeps the names the page does not list, so the rule reads as it did for everything else.
 	((reg["sim.injector_set"]["controls"] as Dictionary)["set_boxes"]["plague"] as CheckBox).button_pressed = false
@@ -157,10 +158,12 @@ func _choices(u: Object, cfg: M6SchemaConfig) -> void:
 	cfg.apply_preset("old_empire")
 	_waits(u, cfg)
 	# Planted: the page must follow the list.
+	((OutOfPlay.data()["knobs"] as Dictionary))["player.morphology"] = "planted by the test"
+	u.check(not cfg.is_offered("player.morphology"), "O5: planted: the marks put back on the list go from the page")
 	((OutOfPlay.data()["knob_options"] as Dictionary))["world.landmass"] = {"island": "planted by the test"}
 	u.check(not cfg.offered_options(cfg.get_knob_def("world.landmass")).has("island"), "O5: planted: a choice put on the list goes from the page")
 	OutOfPlay.reload()
-	u.check(cfg.offered_options(cfg.get_knob_def("world.landmass")).has("island"), "O5: taken off the list it is back")
+	u.check(cfg.offered_options(cfg.get_knob_def("world.landmass")).has("island") and cfg.is_offered("player.morphology"), "O5: taken off the list it is back")
 
 
 ## O5: a rule or choice that waits for another rule comes to the page when that one is set, and not before.

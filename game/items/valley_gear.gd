@@ -254,6 +254,9 @@ func _body_uses(r: Dictionary) -> void:
 	if actor != null and is_instance_valid(actor) and actor.vitals != null:
 		var v := actor.vitals
 		var heal := float(r.get("heal", 0.0)) + float(r.get("food", 0.0)) * 0.25
+		if String(r.get("use", "")) == "bind":
+			var bk := SkillBook.of(host.get("session"))
+			heal *= bk.fx(slot, "medicine.bind_mult") if bk != null else 1.0      # cloud SK
 		v.hp = minf(v.max_hp, v.hp + heal)
 		if float(r.get("food", 0.0)) > 0.0:
 			v.stamina = minf(v.max_stamina, v.stamina + float(r["food"]))

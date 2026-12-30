@@ -121,8 +121,9 @@ func skill_cards() -> Array:
 	return out
 
 
-func _perk_row(b: SkillBook, pid: String) -> Dictionary:
-	return {"id": pid, "name": b.word("perks", pid), "doc": b.word("perks", pid, "doc")}
+## `open`: he may choose it now, so it says when it would add nothing.
+func _perk_row(b: SkillBook, pid: String, open: bool) -> Dictionary:
+	return {"id": pid, "name": b.word("perks", pid), "doc": b.perk_doc(player_slot, pid) if open else b.word("perks", pid, "doc")}
 
 
 func tree(skill_id: String) -> Array:
@@ -137,7 +138,7 @@ func tree(skill_id: String) -> Array:
 		var at := t_i * b.tier_step()
 		var state := "chosen" if ch != "" else ("open" if lv >= at else "locked")
 		out.append({"tier": t_i, "level": at, "state": state, "chosen": ch,
-			"a": _perk_row(b, String(pr[0])), "b": _perk_row(b, String(pr[1])),
+			"a": _perk_row(b, String(pr[0]), state == "open"), "b": _perk_row(b, String(pr[1]), state == "open"),
 			"status": status("active" if state == "chosen" else "ready" if state == "open" else "idle", "skilltree.tier." + state)})
 	return out
 

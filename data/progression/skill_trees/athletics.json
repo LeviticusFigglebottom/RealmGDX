@@ -31,7 +31,7 @@
       "xp": 1.0,
       "max_per_use": 4,
       "hook": "game/scenes/valley/sk/hooks/sk_hooks_grit.gd",
-      "doc": "a ledge climbed or mantled (RigActor ground_steps/air_steps; capped a day)"
+      "doc": "height climbed, by hand (a ledge) or on the feet (a stair): RigActor hauled_m, stepped_m; capped a day"
     },
     "stride:fall": {
       "skill": "athletics",
@@ -121,7 +121,7 @@
       "act": "jump",
       "consumer": "game/scenes/valley/sk/hooks/sk_hooks_grit.gd",
       "token": "athletics.act_climb",
-      "doc": "from a jump he pulls himself up a wall twice as high as anyone else can, for wind (RigActor._step_up, WALL_STEP)"
+      "doc": "he climbs half a metre higher than anyone else, from where he stands and in the jump, in little over half the time and for no wind (RigActor._seek_ledge, _begin_climb: WALL_MORE_M, WALL_HASTE)"
     }
   },
   "perks": [
