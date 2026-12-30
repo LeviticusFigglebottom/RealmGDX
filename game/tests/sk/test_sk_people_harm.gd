@@ -553,6 +553,7 @@ func _run() -> void:
 		Input.parse_input_event(LJ.action_event(&"cast_bolt", false))
 		v._valley_spells().cast_submitted.disconnect(hear)
 		_hold(b, LJ.ground(v, green + Vector3(0.0, 0.0, -4.0)))      # he steps into its way as it flies
+		_kept = b                                      # (and stays in it: one went his way before it came)
 		await _physics(60)
 		print("INFO PH10 %s steps into it, %s sees it; they are at %s and %s, open to it %s, the spell met %s" % [b.key, sees.key, b.pos, sees.pos, tf._open_to_blows(b, ""), SpellField.of(v).last])
 		var law := ValleyLaw.of(v.session)
