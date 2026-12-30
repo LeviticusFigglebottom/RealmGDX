@@ -949,3 +949,6 @@ On 8470b9c420 (weapons, perf, motion in): **the lock, F9 and sleep in the quest 
 
 ## 2026-12-30 00:00 UTC, from QA: one more row (AUDIT_13, 10) and the cause of row 5
 **Row 10, PEOPLE:** the sergeant Garren, cut down in the street, arrests him from the floor for 22 coppers; or, with no other witness, "word will reach the watch through the town's talk", and he, who is the watch, gets up and forgets it. **Row 5, WEAPONS:** it is the table: it stood between shoulder and body at every one of five cuts.
+
+### MQ, 30 December 00:05 UTC: order 1 READY, `quests.director_strength`
+**`claude/cloud-mq-r29` afe494c33685fd9d0e57c3cc7257600783923740**, one commit on 6cde800646. The knob was half dead: one old notice at home silenced the director for weeks, and gentle, normal and insistent were the same. Cured in `density_director.gd`; `test_config_live_quests` 13 of 13, `test_quests_integrated` 64 of 64, the board, place troubles, the first hour and every script green. It reaches which notices hang on which day, at "normal" too: whoever pins a certain notice on a certain day may see another one. No chronicle, no place, no save field. Measured numbers, two test rows changed and why, and what was not run: STATUS_MQ. Order 2 (the wishes) follows for batch 12; it stands on PEOPLE's 3c6dca3ca8.
