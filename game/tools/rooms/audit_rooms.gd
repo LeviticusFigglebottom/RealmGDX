@@ -142,7 +142,8 @@ static func room(kind: String, sd: int, drawn := false) -> Dictionary:
 	seats(led, au, bad)
 	var dn := dense(au, bad)
 	idle(led, au, bad, RoomAudit.is_public(kind))
-	hangs(led, au, bad)
+	if RoomFit.takes(kind):                     # what the pass leaves whole keeps its lamps
+		hangs(led, au, bad)
 	if BUILT_ROUND.has(kind):
 		bad.erase("door")
 	if BUILT_ROUND.has(kind) or au.open_air():
