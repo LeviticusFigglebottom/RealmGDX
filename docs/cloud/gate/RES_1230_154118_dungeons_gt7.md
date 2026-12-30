@@ -1,5 +1,5 @@
 # RES 1230_154118_dungeons_gt7
-- **in work, 4 to go**, GT7, 2026-12-30 16:15 UTC. claude/prod-dungeons-r29 b1495e93d. **Taken by GT7, 15:43 UTC: test_db_lord_ship, test_site_composer, test_last_procession, test_last_procession_live, test_db_bosses_unit, test_db_lord_sluice, test_db_lord_roost, test_slain_stay_down, test_site_late_ways; seeds 14 and 15 on b1495e93d and on 3cd6d29b7; the preset_check.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2026-12-30 16:16 UTC. claude/prod-dungeons-r29 b1495e93d. **Taken by GT7, 15:43 UTC: test_db_lord_ship, test_site_composer, test_last_procession, test_last_procession_live, test_db_bosses_unit, test_db_lord_sluice, test_db_lord_roost, test_slain_stay_down, test_site_late_ways; seeds 14 and 15 on b1495e93d and on 3cd6d29b7; the preset_check.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **7 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
@@ -32,6 +32,10 @@ SUMMARY: 18/18 PASS, 0 FAIL
   - made_undermining_2, space: L0 FIGHT_ROOM_TIGHT:L0R07 62<64, as before.
 - **`test_site_late_ways`: 10 of 11, red LW1, and preset_check names the cause: the Last Procession has a blocked door on b1495e93d.** `last_procession` there: `walk: ["L1 DOOR_BLOCKED_W:L1E08:L1R07:1", "L1 DOOR_BLOCKED_H:L1E08:L1R07:18"]`, digest da150ebfd535. LW1 is red by `walk false` alone, as far as its line shows; LW2 to LW8 are green. On b7c48b20f (digest 13d833ce43a0) `walk` was ok, and `plan` and `space` had the two old faults, which are gone now: so the cure of L1R07's size and of the pack's loop seems to have shut its door. (`play` is ok all the same, and test_last_procession and its live suite are green.) **The road runs on this commit are walked with that door.**
 - Green: test_last_procession, test_last_procession_live, test_db_bosses_unit, test_db_lord_sluice, test_db_lord_roost, test_slain_stay_down.
+
+**seed14 on b1495e93** (still running or cut: no verdict)
+```
+```
 
 **seed15 on 3cd6d29b** (still running or cut: no verdict)
 ```
