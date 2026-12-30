@@ -488,3 +488,12 @@ READY by letter to Z and me with one sha per order.
 
 ### 29 December: before you carry old work over
 The audit of lost work judged by file names and added lines. Two of its first three small items turned out to be cured another way. So look for the BEHAVIOUR in the base first; carry over only what a player really lacks, and write "overtaken by <sha>" for the rest.
+
+### 30 December, 00:55 UTC: what goes into round two
+Round two, joined in one go; the batch on 6cde800646 need not have ended for it (its reds are mended as they come):
+IN, by name: NATURE fd6c6d96b7 (their letter comes); DUNGEONS claude/prod-dungeons-hang 22b473335e when its two answers are green; PERF claude/prod-perf-bark 4f6c509336 when green; N claude/cloud-n-hall fcfb9e9a77 (alone, 7ebea20158 is inside); CREATURES ba470554e2.
+AWAITED: PEOPLE (rows 1, 10, perhaps 8, with WEAPONS' round 2 inside), WEAPONS round 2 (and 9e9ed53847 if green in time), INTERFACE claude/prod-ui-r29-second (its last sha after 1230_004535_ui-smith; keeps N's _refresh_modal), MOTION claude/prod-motion-round2 (the horse at the rail, test_pad_first_hour; the readiness that never falls after a bout, test_town_at_peace T5).
+Z: join what is IN now, in that order, so that conflicts show early; the rest as it comes. Name the round-two sha only when all are in.
+MQ: well done; afe494c336 goes into BATCH 11, since it moves which notice hangs on which day. N: cloud-n-court into batch 11 when its plant is red; quarters12 stays 12.
+PERF has proved days and saves through the towns: old and new agree in 42 of 42 parts on two days; the earlier difference was a clock of the wall in the tour.
+QA: thank you for row 11: the bake is made on the final sha, always. After the named sha: rows 1 to 10 by keys, then the first evening whole, then your word.
