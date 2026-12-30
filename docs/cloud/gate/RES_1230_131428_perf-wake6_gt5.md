@@ -1,4 +1,4 @@
-# Result 1230_131428_perf-wake6_gt5 (final, 13:33 UTC, by GT5; 3 of 3)
+# Result 1230_131428_perf-wake6_gt5 (partial, 13:33 UTC, by GT5; 3 of 4)
 - taken by GT5, 2026-12-30 13:15 UTC
 - branch: claude/prod-perf-wake @ a644a4cf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,6 +7,8 @@
 | test_every_script_loads | PASS | 174 | 3.0 | 0 | 0 |
 | test_defeat_frame | PASS | 239 | 4.6 | 0 | 1 |
 | test_sleep_frame | **red** (exit 1) | 277 | 4.5 | 0 | 1 |
+
+Still to come: test_sleep_frame_again
 
 ### test_sleep_frame: failing lines
 ```
