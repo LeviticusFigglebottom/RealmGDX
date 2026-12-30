@@ -1,5 +1,5 @@
 # RES 1230_190233_dungeons-z2_gt7
-- **FINAL**, GT7, 2026-12-30 20:04 UTC. claude/prod-dungeons-r29-z e92107fb2. **Taken by GT7, 19:03 UTC: test_every_script_loads, test_db_lord_ship, test_db_barrow_king, test_db_trophy, test_db_mouths, test_site_made, test_valley_site_dungeon_mount, test_site_composer, test_site_way_out.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 20:05 UTC. claude/prod-dungeons-r29-z e92107fb2. **Taken by GT7, 19:03 UTC: test_every_script_loads, test_db_lord_ship, test_db_barrow_king, test_db_trophy, test_db_mouths, test_site_made, test_valley_site_dungeon_mount, test_site_composer, test_site_way_out.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **7 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 

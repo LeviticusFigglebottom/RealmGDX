@@ -1,5 +1,5 @@
 # RES 1230_195101_dungeons-bk5n_gt7
-- **FINAL**, GT7, 2026-12-30 20:04 UTC. claude/prod-dungeons-r29-z. **Taken by GT7, 19:53 UTC: the dodger's fight with ten seeds on f777cb9e0 and on 373f2e84e.** The table comes below; the zeros of the next lines say nothing.
+- **FINAL**, GT7, 2026-12-30 20:05 UTC. claude/prod-dungeons-r29-z. **Taken by GT7, 19:53 UTC: the dodger's fight with ten seeds on f777cb9e0 and on 373f2e84e.** The table comes below; the zeros of the next lines say nothing.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
@@ -34,7 +34,15 @@
 | 373f2e84e | 11 | dead | 105 | 34% | 1 | 0% | 7 | 0 | 0 |
 
 - He used all 5 of his kit in every one of the 22 fights.
-- **It is hardly the king's own blows that kill him**: in most of the lost fights the king hit him once or not at all. The table counts the king's blows only; what else hurts him I am reading out now.
+- **It is the skeletons who kill him, not the king.** Three of the fights on 373f2e84e again with every blow and its loss by name (the outcomes are the same as in the table):
+
+    | seed | life lost to the king | life lost to skeletons | what the skeletons' blows came to |
+    |---|---|---|---|
+    | 7 (132 s) | 0 | 250.3 | dodged 49, blocked 33, parried 26, hit 23, guard broken 21, missed 2, downed 1 |
+    | 6 (187 s) | 0 | 250.1 | dodged 106, parried 61, hit 25, blocked 24, guard broken 10, missed 2, downed 1 |
+    | 8 (116 s) | 0 | 250.3 | dodged 50, hit 26, parried 20, blocked 19, guard broken 13, missed 2 |
+
+    His full life is 100, so with the kit he loses two and a half lives, all of it to them: more than one skeleton's blow a second. That also explains BF1 (the king's blows weigh nothing and the stranger falls all the same). The same reading on f777cb9e0 is running and comes here.
 
 ## Red
 none
