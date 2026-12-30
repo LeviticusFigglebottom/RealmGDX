@@ -1211,3 +1211,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 15:34 UTC: GT3 takes of 1230_153433_ui-shouts3 (3c3a0f09): test_killing_in_the_hall. Results in RES_1230_153433_ui-shouts3_gt3.md.
 - 2026-12-30 15:36 UTC: GT3 takes of 1230_153539_ui-eyes1 (a151b6c5): test_sk_street_eyes. Results in RES_1230_153539_ui-eyes1_gt3.md.
 - 2026-12-30 15:37 UTC: GT3 takes of 1230_153626_motion (012b40be): test_cloak_statures test_cloak_falls. Results in RES_1230_153626_motion_gt3.md.
+- 2026-12-30 15:39 UTC: GT3 takes of 1230_153925_rooms (0b1e0b86): test_blood test_vault_interior_cut test_every_script_loads test_valley_site_dungeon_mount. Results in RES_1230_153925_rooms_gt3.md.
