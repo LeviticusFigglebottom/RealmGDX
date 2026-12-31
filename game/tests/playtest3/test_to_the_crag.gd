@@ -117,6 +117,12 @@ func _go() -> void:
 	var now := v.player_actor.global_position
 	print("INFO the word came %.0f m before anybody could see him, at %.1f m/s; he stands %.0f m before it, %.0f m from the wagon" % [word_m, pace, stands_m, now.distance_to(camp)])
 	_ok("TC3", word_m > 0.0 and pace > 5.0 and stands_m > 3.0 and not seen and mo.is_mounted(0) and p.goal() == _line().aim(0, posmod(p.tick(), 1440)), "the words to rein in come in time, and nobody has seen him", [from, now, camp, word_m, pace, stands_m, seen, p.goal(), p.how])
+	mo.refused.clear()
+	print("INFO at the word's stop: at %s, heading %.2f, room to get off %s" % [now, (mo.bodies[0]["bramble"] as HorseBody).heading, mo.dismount_spot(0) != Vector3.INF])
+	print("INFO refused: ", mo.refused)
+	await p.key("E")
+	await _until("he has got off", func() -> bool: return not mo.is_mounted(0), 6.0)
+	_ok("TC6", not mo.is_mounted(0), "where the word has brought him to a halt he can get off", mo.refused)
 	print("INFO engine errors: %d %s" % [p.trap.count, p.trap.lines.slice(0, 12)])
 	print("TO THE CRAG: %d/%d passed" % [_n - _fails, _n])
 	OS.remove_logger(p.trap)

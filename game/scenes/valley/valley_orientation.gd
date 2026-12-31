@@ -370,8 +370,8 @@ func tick(dt: float) -> void:
 		story().fresh()
 		_wire_line(l)
 		l.settle_old(slot)
-		_offer_stable(l.fact(slot, "watch") > 0 and l.fact(slot, "crag") > 0)
 	_apply_journey_road(l)
+	_word_for_the_barrow()
 	_poll_facts()
 	var vm := visible_minute(host)
 	if vm != _objective_min:              # the aim's words follow the hour, in the journal too
@@ -532,7 +532,7 @@ func way_words() -> Dictionary:
 		if t.begins_with("quest."):
 			return ScreenWords.w(t)
 		return _resolve_tokens(_walked_names(t.replace("{summary}", String(place.get("summary", ""))).replace("{hook}", hook)
-			.replace("{duty}", place_duty(place) if not place.is_empty() else "").replace("{name}", String(bg.get("character_name", "a traveller"))))).strip_edges()
+			.replace("{aim}", goal_line()).replace("{duty}", place_duty(place) if not place.is_empty() else "").replace("{name}", String(bg.get("character_name", "a traveller"))))).strip_edges()
 	return {"title": fill.call(String(w.get("title", ""))), "body": _one_lord(fill.call(String(w.get("body", "")))), "told": fill.call(String(w.get("act", ""))),
 		"told_hint": fill.call(String(w.get("hint", "")))}
 
@@ -674,18 +674,70 @@ func mounts() -> Object:
 	return _mounts
 
 
-func _offer_stable(on: bool, p_slot: int = -1) -> void:
-	var m := mounts()
-	if m != null and m.has_method(&"set_quest_offer"):
-		m.call(&"set_quest_offer", slot if p_slot < 0 else p_slot, on, ScreenWords.w("valley.orientation.ask_maud_how_a_stranger_might"))
-
-
-## A journey that had cleared the crag on the older road was promised the mare for it: Maud keeps the promise.
+## He asks Maud how a stranger might earn the mare (her talk; the stable's card has no such row). Who looks for the boy gets her on loan
+## until he is home, as she offered; who has rid her of the crag's men without that has earned her. Else she says what it takes.
 func _on_quest_offer_taken(p_slot: int, horse_id: String) -> void:
 	var l := line()
-	if p_slot == slot and l != null and l.fact(slot, "watch") > 0 and l.fact(slot, "crag") > 0:
+	if p_slot != slot or l == null or not l.has_slot(slot):
+		return
+	if l.is_open(slot) and WilkinLine.taken_up(l.facts(slot)) and not WilkinLine.is_up(l.facts(slot)):
+		_fact("maud")
+		talk_act(slot, &"lend", ValleyMounts.MASTER_KEY)
+	elif l.fact(slot, "crag") > 0 or _crag_down() == CRAG_OUTLAWS.size():
 		mounts().call(&"grant_horse", p_slot, horse_id, "earned")
-		_offer_stable(false)
+
+
+## The card at the king of Hollowbone's fall asks where he goes from there: the line's own aim, while the line has one for him.
+func _word_for_the_barrow() -> void:
+	var w: Variant = host.get(&"world")
+	var b: Variant = (w as Object).get(&"barrow") if w is Object else null
+	if b is Object and &"next_word" in (b as Object) and not ((b as Object).get(&"next_word") as Callable).is_valid():
+		(b as Object).set(&"next_word", next_word)
+
+
+func next_word(p_slot: int) -> String:
+	var l := line()
+	if l == null or not l.is_open(p_slot) or not (WilkinLine.taken_up(l.facts(p_slot)) or l.fact(p_slot, "sent") > 0):
+		return ""
+	return l.aim(p_slot, posmod(visible_minute(host), 1440))
+
+
+## How many of the crag's three are dead.
+func _crag_down() -> int:
+	var ce := _encounters()
+	return 0 if ce == null else CRAG_OUTLAWS.filter(func(id: String) -> bool:
+		var t: Dictionary = ce.call(&"get_target_status", id)
+		return not t.is_empty() and not bool(t.get("alive", true))).size()
+
+
+# ------------------------------------------------------------------ badly hurt
+
+const HURT_BELOW := 0.35               # the character page says "badly hurt" from here ...
+const HURT_UNTIL := 0.6                # ... and he is sent on again from here
+const HURT_SCENES: Array[String] = ["wilkin_hurt_maud", "wilkin_hurt_torwald"]
+const TORWALD := "torwald_reed"
+var _hurt := false
+
+
+## Is he too badly hurt to be sent on to the crag or into the barrow? Not in a fight, and not below the ground: there he sees to himself.
+func badly_hurt() -> bool:
+	return _hurt
+
+
+func _see_hurt(l: OrientationLine) -> void:
+	var pa := host.get(&"player_actor") as RigActor
+	if pa == null or not pa.is_inside_tree():
+		_hurt = false
+		return
+	var share := pa.hp / maxf(1.0, pa.max_hp)
+	_hurt = l.is_open(slot) and l.current_step_id(slot) in ["crag", "barrow", "clear"] and share < (HURT_UNTIL if _hurt else HURT_BELOW) \
+		and ValleyWorld.dungeon_slot_at(pa.global_position) < 0 and (_hurt or not bool(host.call(&"is_in_fight")))   # theme-lint: ok (ids of the line's steps)
+
+
+## Who binds wounds in this town: "Matron Edyth", or whoever has come after her; "" when nobody has.
+func healer() -> String:
+	var n := ValleyNeeds.of(host)
+	return "" if n == null or n.healer_gone() else String(n.home_names()["healer"])
 
 
 # ------------------------------------------------------------------ events
@@ -739,6 +791,7 @@ func _poll_facts() -> void:
 					_fact("gorm")
 		if down == CRAG_OUTLAWS.size():
 			_fact("crag")
+	_see_hurt(l)
 
 
 ## Did the hero kill Marta, and did anybody know him?
@@ -1006,7 +1059,7 @@ func _tick_talks(l: OrientationLine) -> void:
 	l.see_the_howe(slot)
 	if not l.is_open(slot):
 		return
-	story().tick([LineT.MARTA, ValleyWilkin.KEY, LineT.ALDRIC])
+	story().tick([LineT.MARTA, ValleyWilkin.KEY, LineT.ALDRIC, ValleyMounts.MASTER_KEY, TORWALD])
 	if String(ts.call(&"running", slot, LineT.ALDRIC)) == "wilkin_aldric" and (is_asking(host) or not bool(host.call(&"_is_any_modal_open"))):
 		story().overtaken(["wilkin_aldric"])        # his first words are the whole of it, however the talk ends
 	var f := l.facts(slot)
@@ -1068,6 +1121,8 @@ func _heard_from(scene: String, answered := false) -> void:
 		_fact("met")
 	elif scene == "wilkin_aldric":
 		_fact("aldric")
+	elif scene in HURT_SCENES:
+		_fact("hurt_told")                                # one of them says it, once
 	elif not answered:
 		return
 	elif scene == "wilkin_home_marta" or scene == "wilkin_fire" and line().is_gone(LineT.MARTA) and line().fact(slot, "sent") > 0:
@@ -1094,6 +1149,8 @@ func talk_fact(p_slot: int, name: StringName, _person_key: String) -> Variant:
 		"guard_dead": return ValleyWilkin.of(host) != null and ValleyWilkin.of(host).guard_dead(host)
 		"way_clear": return ValleyWilkin.of(host) != null and ValleyWilkin.of(host).way_clear(host)
 		"late": return WilkinLine.is_late(visible_minute(host))
+		"badly_hurt": return _hurt and not closed
+		"healer": return healer() if healer() != "" else WilkinLine.words("name_healer")
 		"guided": return l != null and guided(l)
 		"aldric_in": return aldric_in()
 		"aldric_dead": return l != null and l.is_gone(LineT.ALDRIC)
@@ -1224,6 +1281,9 @@ func goal_line() -> String:
 		return _resolve_tokens(WilkinLine.words("lesson.do_%d" % _teach))
 	if l.in_course(slot) and _in_the_yard(l):
 		return LineT.lesson_text(l.next_lesson(slot), "label", l.flavour(slot))
+	if _hurt:
+		var h := healer()
+		return WilkinLine.words("aim.hurt", {"healer": h}) if h != "" else WilkinLine.words("aim.hurt_bed")
 	return _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))
 
 
@@ -1444,4 +1504,4 @@ func _yard_arms(lend: bool) -> void:
 
 func _on_line_finished(p_slot: int, _how: String) -> void:
 	if p_slot == slot:
-		_offer_stable(false)
+		_hurt = false

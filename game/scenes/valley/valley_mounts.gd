@@ -981,7 +981,7 @@ func _spot_by(hb: HorseBody, c: Vector3, f: Vector3, r: Vector3) -> Vector3:
 		var gy := _floor_at(p, c.y)
 		var q := Vector3(p.x, gy, p.z)
 		var wy := terrain.water_y(q)
-		if absf(gy - c.y) > 0.7 and absf(gy - terrain.ground_y(c.x, c.z)) > 0.6:
+		if absf(gy - c.y) > 0.7 and absf(gy - terrain.ground_y(c.x, c.z)) > 0.6 and not (absf(gy - c.y) <= SLOPE_STEP_M and _even_slope(c, q)):
 			refused.append("%.1f m under or over her" % (gy - c.y))      # l10n: ok (why a spot was refused, for the tests)
 		elif world != null and not world.is_walkable(q):
 			refused.append("not walkable")      # l10n: ok (why a spot was refused, for the tests)
@@ -992,6 +992,19 @@ func _spot_by(hb: HorseBody, c: Vector3, f: Vector3, r: Vector3) -> Vector3:
 		else:
 			return q + Vector3(0.0, 0.02, 0.0)
 	return Vector3.INF
+
+
+## Beside her on a hill the ground lies up to so much lower or higher, and he steps down onto it all the same: a slope is no ledge.
+const SLOPE_STEP_M := 1.0
+const SLOPE_EVEN_M := 0.2
+
+## Does the land run evenly from `c` to `q`, without a step?
+func _even_slope(c: Vector3, q: Vector3) -> bool:
+	for u: float in [0.25, 0.5, 0.75]:
+		var p := c.lerp(q, u)
+		if absf(_floor_at(p, maxf(c.y, q.y)) - p.y) > SLOPE_EVEN_M:
+			return false
+	return true
 
 
 ## What he would stand on at `p`: the floor or the bank a place has laid over the land there, else the land (at the places of the open
@@ -1526,7 +1539,7 @@ func _answer(slot: int, topic: String) -> Dictionary:
 			return {"lines": [String(earn.get("owned", ""))], "trade": false}
 		choose(slot, "earn")
 		var got := (owned.get(slot, {}) as Dictionary).has("bramble")
-		return {"lines": [String(earn.get("given" if got else "how", ""))], "trade": false, "earned": got}
+		return {"lines": [String(earn.get("lent" if is_lent(slot) else "given" if got else "how", ""))], "trade": false, "earned": got}
 	return {"lines": [_topic_line(slot, talk, topic)], "trade": false}
 
 
