@@ -1,7 +1,5 @@
-# Result 1231_194017_dungeons-t28-p4_gt3 (part, 1 to come, 19:48 UTC, by GT3)
+# Result 1231_194017_dungeons-t28-p4_gt3 (final, 19:50 UTC, by GT3)
 - branch: claude/prod-dungeons-trial28-p4 @ 234745188; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_db_barrow_king.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 TABLE game out1n6 reader new won 10 of 10   [guard_up_tell0.2]
@@ -79,10 +77,19 @@ DUEL game out1n6 reader new seed 10: WON 45 s king 0% hero 54% phase 2 kit 0 kin
 TABLE game out1n6 reader new won 9 of 10
 ```
 
-3 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | guard_up_tell0.2 | PASS | 76 | 3.7 | 1 |
 | guard_up_tell0.35 | PASS | 83 | 3.7 | 1 |
 | guard_up_tell0.5 | PASS | 74 | 3.7 | 1 |
+| test_db_barrow_king | **red** | 153 | 3.9 | 1 |
+
+test_db_barrow_king:
+```
+  [FAIL] BF5 planted: a guard that stops nothing does not beat him, and the row would be red -- won true, { "blocked": 9, "guard_break": 2, "dodged": 2, "parried": 1, "hit": 2 }, boss 0%
+  [FAIL] BK5 one who reads a fifth of the signs and stands behind his shield is beaten as often as not -- won 6 of 6
+  [FAIL] BF6 planted: a king who strikes at a standing guard as at anybody is beaten by it nearly always -- won 6 of 6
+SUMMARY: 32/35 PASS, 3 FAIL
+```
