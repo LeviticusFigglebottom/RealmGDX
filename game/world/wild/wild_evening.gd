@@ -129,6 +129,12 @@ static func turn(st: Dictionary, du: Dictionary, p: float, ov: Dictionary, world
 	return out
 
 
+## Owed, and free to come (not passed unspoken-to within the hour, `barred`): what would come out of its turn stands back for it.
+static func is_waited_for(st: Dictionary, barred: Array) -> bool:
+	var e: Dictionary = st.get("evening", {})
+	return bool(e.get("due", false)) and not String(e.get("kind", "")) in barred
+
+
 ## The meeting stands on the road.
 static func placed(st: Dictionary, kind: String) -> void:
 	if is_own(kind) and not (st.get("evening", {}) as Dictionary).is_empty():

@@ -62,7 +62,7 @@ func _e(id: int, kind: String) -> Dictionary:
 func _run() -> void:
 	var d := RoadWeather.doc()
 	var wrong := _wrong(d)
-	_gate("WM1", wrong.is_empty() and (d["kinds"] as Dictionary).size() == 9, "every row can be staged and says only what is filled in", str(wrong))
+	_gate("WM1", wrong.is_empty() and (d["kinds"] as Dictionary).size() == 8, "every row can be staged and says only what is filled in", str(wrong))
 	var bad := d.duplicate(true)
 	bad["kinds"]["sky_cart"]["texts"]["body"] = "{nobody} stands here."
 	(bad["looks"] as Dictionary).erase("sky_fog")
@@ -139,6 +139,10 @@ func _run() -> void:
 	var soon := view.duplicate()
 	soon["play_s"] = 60.0
 	_gate("WM8", plain == "quiet" and short_q != "quiet" and String(D.due(full, soon, 1.0, 5, 0)["reason"]) == "quiet", "their quiet stretch is shorter than the road's, and there is one", [plain, short_q])
+	var owed := {"evening": WildEvening.begin()}
+	var passed := {"evening": {"due": true, "from_min": 5, "wait": 0, "kind": "evening_ember", "echo": ""}}
+	_gate("WM10", WildEvening.is_waited_for(owed, []) and not WildEvening.is_waited_for(passed, ["evening_ember"]) and not WildEvening.is_waited_for({"evening": {}}, []) and not WildEvening.is_waited_for({}, []),
+		"while the world's own first meeting is owed the weather's wait for it, and no longer")
 	# the fire by the road: its flame must stand out of the logs that lean together over it
 	var logs := 0.0
 	for th: Array in RoadWeather.doc()["looks"]["sky_fire"]["things"]:
@@ -150,7 +154,7 @@ func _run() -> void:
 			for c in 12:
 				top = maxf(top, float((VoxelFlame.pose(i / 60.0, c / 12.0, c % 3, 0.0)[0] as Vector3).y))
 		return lift + top * size / 16.0
-	_gate("WM9", logs > 0.5 and float(tip.call(ValleyWayMeets.FLAME, ValleyWayMeets.FLAME_LIFT_M)) > logs + 0.15, "the flame stands out of its logs", "logs %.2f m, flame %.2f m" % [logs, tip.call(ValleyWayMeets.FLAME, ValleyWayMeets.FLAME_LIFT_M)])
-	_gate("WM9 planted", float(tip.call(0.8, 0.05)) < logs, "the fire as it was burned unseen among them", "%.2f m" % tip.call(0.8, 0.05))
+	_gate("WM11", logs > 0.5 and float(tip.call(ValleyWayMeets.FLAME, ValleyWayMeets.FLAME_LIFT_M)) > logs + 0.15, "the flame stands out of its logs", "logs %.2f m, flame %.2f m" % [logs, tip.call(ValleyWayMeets.FLAME, ValleyWayMeets.FLAME_LIFT_M)])
+	_gate("WM11 planted", float(tip.call(0.8, 0.05)) < logs, "the fire as it was burned unseen among them", "%.2f m" % tip.call(0.8, 0.05))
 	print("WAY MEETS UNIT: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
