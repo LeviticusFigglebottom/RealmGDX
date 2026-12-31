@@ -2176,8 +2176,8 @@ static func _furnish_flooded_reliquary(b: _GrammarBuilder, k: _GrammarKit, plan:
 
 	var lx := int(pool_rec.cx)
 	var lz := int(pool_rec.cz)
-	var air := BarrowHalls.clear_air(plan)          # over the floor he fights on they hang short, and to the sides
-	var aside := mini(30, ((hi.z - lo.z) if along_x else (hi.x - lo.x)) / 2 - 14) if air else 0
+	var air := BarrowHalls.clear_air(plan)          # over the floor he fights on they hang short, by the side walls
+	var aside := ((hi.z - lo.z) if along_x else (hi.x - lo.x)) / 2 - 12 if air else 0
 	k.cold_lantern(Vector3i(lx - (36 if along_x else aside), hi.y - 1, lz - (aside if along_x else 36)), 1 if air else 10)
 	k.lantern(Vector3i(lx + (36 if along_x else aside), hi.y - 1, lz + (aside if along_x else 36)), 1 if air else 8)
 
