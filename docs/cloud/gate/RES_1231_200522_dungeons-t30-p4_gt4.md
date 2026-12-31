@@ -9,6 +9,7 @@ taken by GT4: the four duel2 runs a to d, and test_db_barrow_king. test_db_barro
 | a guard_up 0.2 | 10 of 10 | 10 | 44 | 64% | king: 598, barrow_skeleton_2 232, barrow_skeleton_1 219, king:heavy 128, king:sweep 73, barrow_skeleton_3 8 |
 | b guard_up 0.35 | 10 of 10 | 10 | 43 | 61% | king: 584, barrow_skeleton_2 200, barrow_skeleton_1 187, king:heavy 168, king:sweep 47, barrow_skeleton_3 34 |
 | c guard_up 0.5 | 10 of 10 | 10 | 39 | 62% | king: 405, barrow_skeleton_1 211, barrow_skeleton_2 161, king:heavy 121, king:sweep 24 |
+| d guard_up 0.2 held 3 | 10 of 10 | 10 | 42 | 63% | king: 585, barrow_skeleton_1 199, barrow_skeleton_2 196, king:sweep 94, king:heavy 88, barrow_skeleton_3 24 |
 
 Run (a), the BLOW lines of its first two fights, each closed by its DUEL line:
 ```
