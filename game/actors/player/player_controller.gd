@@ -197,6 +197,15 @@ var hosted := false               # a host calls poll() in its fixed order; else
 var vm: ViewModel                 # the 1st-person arm and weapon (single-pass ViewModel)
 var _cam_root: Node3D
 var _prev := {}
+## Shift let go again within ROLL_TAP_S is a roll; held, he runs. Not where the run is a switch (settings: hold or toggle),
+## nor on the pad, whose roll has a button of its own; Alt and the mouse's side button roll either way.
+const ROLL_TAP_S := 0.2
+const ROLL_TAP_FRAME_S := 0.067    # a drawn frame counts for no more than this: a hitch in the middle is the game's time, not his finger's
+const ROLL_TAP_FRAMES := 2         # or within so many drawn frames, whichever is longer: where the game stutters a tap is no run
+var _run_key_t := -1.0             # how long the run key has been down (< 0: up, or no roll will come of it)
+var _run_key_frame := 0            # the drawn frame it went down in
+var _run_key_seen := 0             # the drawn frame last counted
+var _run_by_key := false           # it was a key or a mouse button, not the pad's stick
 var _tapped := {}                 # pressed since the last poll: a key pressed and let go within one slow frame still counts
 var _raw_hold_prev := {}
 var _sent := {}
@@ -1030,7 +1039,22 @@ func _unhandled_input(event: InputEvent) -> void:
 			mouse_owner.user_release()
 
 
+## A press that a card of the HUD has answered is none of the hero's: what it is bound to stays dead until it is let go.
+func spend_press(event: InputEvent) -> void:
+	for a: StringName in TAPS:
+		if InputMap.has_action(a) and event.is_action_pressed(a):
+			_spent[a] = true
+			_tapped.erase(a)
+
+
+var _spent := {}
+
+
 func _pressed(a: StringName) -> bool:
+	if _spent.has(a):
+		if Input.is_action_pressed(a):
+			return false
+		_spent.erase(a)
 	return input_enabled and InputMap.has_action(a) and not muted_actions.has(a) and (Input.is_action_pressed(a) or _tapped.has(a))
 
 
@@ -1047,6 +1071,10 @@ func _note_tap(event: InputEvent) -> void:
 	for a: StringName in TAPS:
 		if InputMap.has_action(a) and event.is_action_pressed(a):
 			_tapped[a] = true
+			if a == &"sprint":
+				_run_by_key = not event is InputEventJoypadButton
+				_run_key_frame = Engine.get_process_frames()
+				_run_key_seen = _run_key_frame
 
 
 func _strength(a: StringName) -> float:
@@ -1061,6 +1089,26 @@ func _edge(a: StringName) -> bool:
 	var was: bool = _prev.get(a, false)
 	_prev[a] = now
 	return now and (not was or _tapped.has(a))
+
+
+## True on the tick the run key comes up again after a tap. The tap is timed by the clock of the polls, so a press that began
+## and ended between two of them counts as well.
+func _run_key_tapped() -> bool:
+	if input_binder != null and input_binder.is_toggle_mode(slot, "sprint") or not input_enabled or actor.saddle != null or actor.is_swimming:
+		_run_key_t = -1.0
+		return false
+	var down := _pressed(&"sprint")
+	if down:
+		if _tapped.has(&"sprint"):
+			_run_key_t = 0.0 if _run_by_key else -1.0
+		elif _run_key_t >= 0.0:
+			# By the drawn frames' own time and not by physics ticks: after a hitch the ticks missed are made up in the next frames.
+			_run_key_t += float(Engine.get_process_frames() - _run_key_seen) * minf(get_process_delta_time(), ROLL_TAP_FRAME_S)
+			_run_key_seen = Engine.get_process_frames()
+		return false
+	var roll := _run_key_t >= 0.0 and (_run_key_t <= ROLL_TAP_S or Engine.get_process_frames() - _run_key_frame <= ROLL_TAP_FRAMES)
+	_run_key_t = -1.0
+	return roll
 
 
 ## Evaluates a toggleable hold action (sprint, crouch, attack, block, yield, spell_radial) via InputBinder
@@ -1241,7 +1289,7 @@ func poll(dt: float) -> void:
 	var eff_attack := attack_active or _heavy_hold_t > 0.0
 
 	var shove_edge := _edge(&"shove")
-	var dodge_edge := _edge(&"dodge")
+	var dodge_edge := _edge(&"dodge") or _run_key_tapped()
 	var jump_edge := _edge(&"jump")
 	# (while the view swings by itself, forward is where it swings to: or she would turn round to where he looked before)
 	var way_yaw := cam_yaw + (_swing_by * (1.0 - smoothstep(0.0, _swing_s, _swing_t)) if swinging() else 0.0)
