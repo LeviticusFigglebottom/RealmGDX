@@ -1,0 +1,1 @@
+# Result 1231_201300_worldgen-whole3-p4_gt3 (taken by GT3, 20:13 UTC: test_every_script_loads, both plans, test_towns_whole old_empire 1 to 4. The other four lists of test_towns_whole and the other suites are free, once the load check is green)
