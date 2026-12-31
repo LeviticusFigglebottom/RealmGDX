@@ -1,4 +1,5 @@
 {
+  "captain": {"_doc": "what the captain of the watch leaves with Marta when the three on the crag are dead", "coin_cp": 40},
   "format": "realm-orientation-line/2",
   "doc": "What the first line (OrientationLine, WilkinLine) reads that is not a sentence: Ser Aldric's yard with its lessons, the things given, the places, and the card a journey opens with (offer_ways). The line's own words are in game/ui/strings/en_ui.json under quest.wilkin. Lessons are keyed by the creator's orientation_flavour (blade | bow | staff | hybrid; docs/slice/creator/SCHEMA.md section 4), 'default' when a flavour has none of its own; `requires`: lesson -> how often.",
   "line_id": "wilkin",

@@ -427,7 +427,7 @@ func _new_state(flavour: String) -> Dictionary:
 		"finished_tick": -1,
 		"done": [],               # "yard" when its lessons are all learnt (older journeys: the road's steps)
 		"set_aside": [],          # older journeys: the road's steps that were set aside
-		"rewarded": [],           # what was paid: "yard", "home" (older journeys: the road's steps)
+		"rewarded": [],           # what was paid: "yard", "home", with the captain's for the crag (older journeys: the road's steps)
 		"items": [],              # granted item ids (hex)
 		"coin_cp": 0,             # coin paid by the line, total
 		"pinned": [],             # places marked on the map
@@ -677,6 +677,8 @@ func _finish(slot: int, how: String) -> void:
 	var st: Dictionary = _slots[slot]
 	if how == "home":
 		_pay_reward(slot, "home")
+		if fact(slot, "crag") > 0 and not ("road" in (st["rewarded"] as Array)):      # (the older road paid for them at the crag)
+			pay(slot, int((data().get("captain", {}) as Dictionary).get("coin_cp", 0)))      # for the three, as she says
 	st["status"] = ST_COMPLETE
 	st["finished_tick"] = _tick()
 	if _log() != null:

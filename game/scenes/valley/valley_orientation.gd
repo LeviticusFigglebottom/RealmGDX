@@ -723,6 +723,8 @@ func _poll_facts() -> void:
 		return
 	if l.fact(slot, "at_flagon") <= 0 and _at_the_flagon():
 		_fact("at_flagon")
+	if l.fact(slot, "marta_gone") <= 0 and l.is_gone(LineT.MARTA):
+		_fact("marta_gone", 1 if _killed_her() else 2)
 	var ce := _encounters()
 	if ce != null and l.fact(slot, "crag") <= 0:
 		var down := 0
@@ -734,6 +736,14 @@ func _poll_facts() -> void:
 					_fact("gorm")
 		if down == CRAG_OUTLAWS.size():
 			_fact("crag")
+
+
+## Did the hero kill Marta, and did anybody know him?
+func _killed_her() -> bool:
+	var dl := (_session() as ValleySession).deeds as ValleyDeeds
+	var her := dl.person_by_key(LineT.MARTA)
+	return dl.log.any(func(r: Dictionary) -> bool:
+		return String(r.get("kind", "")) == "Kill" and int(r.get("slot", -1)) == slot and int(r.get("victim", 0)) == her and bool(r.get("identified", false)))
 
 
 func _at_the_flagon() -> bool:
@@ -1060,6 +1070,8 @@ func talk_fact(p_slot: int, name: StringName, _person_key: String) -> Variant:
 		"found": return WilkinLine.has(f, "tally") or WilkinLine.has(f, "met")
 		"over": return WilkinLine.over(f)
 		"howe_here": return l != null and l.howe_site() != ""
+		"marta_dead": return l != null and l.is_gone(LineT.MARTA)
+		"by_his_hand": return int(f.get("marta_gone", 0)) == 1
 		"by_fire": return WilkinLine.is_up(f)
 		"behind_door": return ValleyWilkin.behind_door(host)
 		"way_clear": return ValleyWilkin.of(host) != null and ValleyWilkin.of(host).way_clear(host)

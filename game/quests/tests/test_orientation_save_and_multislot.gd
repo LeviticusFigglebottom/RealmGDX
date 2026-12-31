@@ -1,6 +1,6 @@
 extends SceneTree
 ## The first line in saves (G-32):
-##   OS01  a real save and load at each of its eight steps, going on in the loaded session to the end (+60 coppers, once)
+##   OS01  a real save and load at each of its eight steps, going on in the loaded session to the end (+60 coppers and 40 for the crag, once)
 ##   OS02  three players at three places of the line in one save, nothing of one in another
 ##   OS03  let go, saved, read: nothing is paid, and he may still say yes
 ##   OS04  BalanceTelemetryLog first-10-minute pacing and 0 orphan nodes
@@ -118,8 +118,8 @@ func _run() -> void:
 
 	vs.purse.reconcile(0)
 	u.check(all_8_steps_ok, "OS01 all 8 steps survive Format-3 RLMSAVE save -> fresh reload -> advance", step_details)
-	u.check(line.status(0) == LineT.ST_COMPLETE and vs.purse.coin(0) - coin_start == 60,
-		"OS01 chained 8-reload walkthrough reaches ST_COMPLETE with exact +60 cp reward", [line.status(0), vs.purse.coin(0) - coin_start])
+	u.check(line.status(0) == LineT.ST_COMPLETE and vs.purse.coin(0) - coin_start == 100,
+		"OS01 chained 8-reload walkthrough reaches ST_COMPLETE with exact +100 cp reward", [line.status(0), vs.purse.coin(0) - coin_start])
 	vs.release()
 
 	# ------------------------------------------------------------------ OS02: 3-Slot MULTIPLAYER_READY Independence
@@ -148,7 +148,7 @@ func _run() -> void:
 
 	u.check(ml.current_step_id(0) == "crag" and ml.status(1) == LineT.ST_COMPLETE and ml.offer_pending(2) and ml.current_step_id(2) == "flagon",
 		"OS02 3 slots stand at three places at once", [ml.current_step_id(0), ml.status(1), ml.offer_pending(2), ml.current_step_id(2)])
-	u.check(ms.purse.coin(0) == base_c0 and ms.purse.coin(1) - base_c1 == 60 and ms.purse.coin(2) == base_c2, "OS02 only the one who brought him home is paid",
+	u.check(ms.purse.coin(0) == base_c0 and ms.purse.coin(1) - base_c1 == 100 and ms.purse.coin(2) == base_c2, "OS02 only the one who brought him home is paid",
 		[ms.purse.coin(0) - base_c0, ms.purse.coin(1) - base_c1, ms.purse.coin(2) - base_c2])
 
 	var mp_path := tmp.path_join("multi_slot_3p.rlmsav")
@@ -166,7 +166,7 @@ func _run() -> void:
 		and JSON.stringify(ml2.to_dict(1)) == mp_snap1
 		and JSON.stringify(ml2.to_dict(2)) == mp_snap2
 		and ms2.purse.coin(0) == base_c0
-		and ms2.purse.coin(1) - base_c1 == 60
+		and ms2.purse.coin(1) - base_c1 == 100
 		and ms2.purse.coin(2) == base_c2,
 		"OS02 3-slot RLMSAVE round-trip preserves every slot's exact orientation state & purse")
 	ms.release()

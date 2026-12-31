@@ -2,7 +2,7 @@ extends SceneTree
 ## "Wilkin's Wagon", the first line, on a booted ValleySession (no scene), headless:
 ##   WL01  the words: every paragraph, aim, pin and title stands in the string table, and no name is left unfilled
 ##   WL02  the line as Marta gives it: each thing learnt is a paragraph of ONE journal entry and one pop-up, the aim follows,
-##         the places are marked, and home pays once (60 coppers and her latch-token)
+##         the places are marked, and home pays once (60 coppers, 40 for the crag, and her latch-token)
 ##   WL03  without Marta: the wagon found first, the boy found first, and the crag cleared first all lead home
 ##   WL04  no, and let go: nothing is paid, nothing is taken, others may ask again, and he may still say yes
 ##   WL05  the boy's week: the sergeant goes at noon of the seventh day, never while the hero is on the way or has sent him home
@@ -97,7 +97,7 @@ func _initialize() -> void:
 		"WL02 one entry grew by a paragraph with each thing learnt, and each was said once", [_pops, e.get("notes")])
 	s.purse.reconcile(0)
 	var got: Array = s.m9_world.item_ledger.list_items(0).slice(items0).map(func(it: ItemModel) -> String: return it.display_name)
-	u.check(not paid_early and s.purse.coin(0) - coin0 == 60 and got == ["Flagon latch-token"], "WL02 home pays sixty coppers and her latch-token, and nothing before", [s.purse.coin(0) - coin0, got])
+	u.check(not paid_early and s.purse.coin(0) - coin0 == 100 and got == ["Flagon latch-token"], "WL02 home pays sixty coppers, the captain's forty for the crag and her latch-token, and nothing before", [s.purse.coin(0) - coin0, got])
 	var pins := _pins(s)
 	u.check(["flagon", "yard", "crag", "barrow"].all(func(p: String) -> bool: return pins.count(WilkinLine.words("pin." + p)) == 1), "WL02 each place is marked once", pins)
 	u.check(l.status(0) == LineT.ST_COMPLETE and not l.set_fact(0, "yes") and l.set_fact(0, "howe") and l.room_is_free(0), "WL02 it ends, the Howe may still be spoken of, and her bed is free for good")

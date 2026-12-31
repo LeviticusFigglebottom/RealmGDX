@@ -20,6 +20,12 @@
      "say": "It's you. He told us about you."
     },
     "He's eaten a whole loaf and fallen asleep twice. Sit down. No, sit.",
+    {
+     "when": [
+      "crag == true"
+     ],
+     "say": "The captain left forty more, for the three on the crag. He says the carters are out again."
+    },
     "This was for the oil, and there is no oil.",
     "And the room is yours whenever you're in town. I won't hear about money."
    ],

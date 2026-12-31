@@ -8,7 +8,25 @@
  "nodes": {
   "start": {
    "says": [
-    "I keep thinking about the old man. Who buys six barrels of oil and leaves the salt?"
+    {
+     "when": [
+      "by_his_hand == true"
+     ],
+     "say": "They told me who did it."
+    },
+    {
+     "when": [
+      "marta_dead == true",
+      "by_his_hand == false"
+     ],
+     "say": "She'd have had the lamp in the window."
+    },
+    {
+     "when": [
+      "by_his_hand == false"
+     ],
+     "say": "I keep thinking about the old man. Who buys six barrels of oil and leaves the salt?"
+    }
    ],
    "again": [
     "It's you."
@@ -19,6 +37,9 @@
      "say": "Where did he go with it?",
      "answer": [
       "Down the hill, with his handcart, in the dark. Six barrels of oil, and he never lit a lamp."
+     ],
+     "when": [
+      "by_his_hand == false"
      ]
     },
     {
@@ -26,6 +47,10 @@
      "say": "How are you?",
      "answer": [
       "Warm. She keeps feeding me."
+     ],
+     "when": [
+      "by_his_hand == false",
+      "marta_dead == false"
      ]
     },
     {
@@ -34,7 +59,8 @@
      "when": [
       "howe_here == true",
       "howe == false",
-      "sergeant == false"
+      "sergeant == false",
+      "by_his_hand == false"
      ],
      "to": "howe",
      "answer": [
@@ -47,6 +73,20 @@
      "ends": true,
      "answer": [
       "I've slept for two days. I'll sit a bit."
+     ],
+     "when": [
+      "by_his_hand == false"
+     ]
+    },
+    {
+     "id": "go",
+     "say": "I'll go.",
+     "when": [
+      "by_his_hand == true"
+     ],
+     "ends": true,
+     "answer": [
+      "Go."
      ]
     }
    ]
