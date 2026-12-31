@@ -450,4 +450,7 @@ func _spots() -> void:
 		var done := String(_st()["log"][-1]["kind"]) == kind if not (_st()["log"] as Array).is_empty() else false
 		_gate("WJ10 " + kind, by and done and not words.begins_with("NOT"), "stands where the words say, has a card, takes an answer", says + "; " + words)
 		if kind == "sky_fire":
+			var stones := v.find_children("WaystoneBody_*", "StaticBody3D", true, false)
+			var beside := stones.filter(func(b: Node3D) -> bool: return ValleyWayMeets._clear(v.world, LJ.ground(v, b.global_position + Vector3(2.6, 0.0, 0.0))))
+			_gate("WJ13", not stones.is_empty() and beside.is_empty() and ValleyWayMeets._clear(v.world, e["pos"]), "there is room where they sit, and none 2.6 m from a waystone", "%d stones, room by %d" % [stones.size(), beside.size()])
 			_gate("WJ11", _wet() < 5.0, "he gets up from the fire dry", _wet())

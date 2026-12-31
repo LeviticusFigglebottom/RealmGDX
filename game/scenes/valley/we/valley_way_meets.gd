@@ -14,6 +14,7 @@ const BELL := &"pl_bell_far"
 const SHEEP := &"sheep_baa"
 const FLAME := 1.4                      # the fire's logs lean together 0.66 m high (sky_fire's watch_fire at half its size): a smaller or lower flame burns unseen among them
 const FLAME_LIFT_M := 0.3
+const ROOM_M := 3.2
 
 static var off := false                 # tests only: the road as it was
 
@@ -155,17 +156,23 @@ static func _paved(w: ValleyWorld, at: Vector3) -> bool:
 	return ValleyWeRoads.paved_at(w, at)
 
 
-## Is there room for somebody to sit at `at` with a fire before them: no stone, trunk or wall in it.
+## Is there room for two at `at` with a fire between them: no stone, trunk or wall where they sit, nor anything breast-high round the fire.
 static func _clear(w: ValleyWorld, at: Vector3) -> bool:
 	if w == null or not w.is_inside_tree():
 		return true
 	var ball := SphereShape3D.new()
 	ball.radius = 1.5
+	var ring := CylinderShape3D.new()                              # the fire is 1.3 m before the one who sits, on whichever side he comes from
+	ring.radius = ROOM_M
+	ring.height = 2.0
 	var q := PhysicsShapeQueryParameters3D.new()
-	q.shape = ball
-	q.transform.origin = at + Vector3(0.0, 2.0, 0.0)              # over the ground itself: what stands higher than half a metre
 	q.collision_mask = 1
-	return w.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+	for part: Array in [[ball, 2.0], [ring, 1.9]]:                # over the ground itself, which may slope
+		q.shape = part[0]
+		q.transform.origin = at + Vector3(0.0, part[1], 0.0)
+		if not w.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty():
+			return false
+	return true
 
 
 ## `side` metres off the road, where one would stand on it.
