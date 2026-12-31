@@ -4,6 +4,8 @@
  "words": {
   "see": "Ask for {who}: {where}, while it is light.",
   "grain_here": "Trade for food and hang it on the drying racks.",
+  "grain_notice": "{town} is running out of food, and asks whoever has any to spare. {way}",
+  "grain_line": "Food for {town}: {way}",
   "from": "from {town}",
   "bound": "bound for {town}",
   "take_hint": "It goes on your memory-cord.",
@@ -36,6 +38,7 @@
  },
  "kinds": {
   "debt": {
+   "notice": "{a} owes {b} {sum}, and {b} will have them, or the hide-frame. Somebody with a cool head is asked for.",
    "goal": [
     {},
     {
@@ -106,6 +109,7 @@
    }
   },
   "feud": {
+   "notice": "{a} says {b} moved the boundary stake. {b} says it moved by itself. Would somebody please go and look at it.",
    "goal": [
     {},
     {},
@@ -163,6 +167,7 @@
    }
   },
   "missing_person": {
+   "notice": "{x} has not been home for three nights. {k} asks anybody leaving the camp to look.",
    "says": {
     "k": {
      "body": "\"{x} has been gone three nights,\" says {k}. \"Somebody saw a fire, {where_x}. I'd go myself. I've been told not to, by everyone, twice. There's {pay} for you if you bring {x} home.\""
@@ -219,6 +224,7 @@
    }
   },
   "caravan_missing": {
+   "notice": "Two sledges of {good}, {haul}, are four sleeps late. {g} has something put by for whoever gets them in.",
    "goal": [
     {
      "why": "get the sledges back."
@@ -305,6 +311,7 @@
    }
   },
   "threat": {
+   "notice": "There is a band on the trail, living off whoever uses it. {w} has everybody's share put by for the end of it.",
    "goal": [
     {},
     {
@@ -344,6 +351,7 @@
    }
   },
   "threat_wolves": {
+   "notice": "Wolves, seven goats so far. {w} has everybody's share put by for whoever puts a stop to it.",
    "goal": [
     {
      "why": "keep the wolves off the goats."
@@ -387,6 +395,7 @@
    }
   },
   "lost_item": {
+   "notice": "Lost: {item}. It was {g}'s mother's. {g} will give well to have it back, and will not ask where it was.",
    "goal": [
     {},
     {},
@@ -432,6 +441,7 @@
    }
   },
   "ambition_blocked": {
+   "notice": "{a} asks for the fish weir, and fairly, for the third time. {b} says no, for the third time.",
    "goal": [
     {},
     {

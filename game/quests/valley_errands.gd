@@ -95,7 +95,7 @@ static func giver_word(key: String) -> String:
 ## The work of giver_work.json alone (a row nobody gives is the board's, a mod's among them: it is no townsman's to offer or to let lapse): a row with `ways` is a resident's errand (asked_rows), though the same person may ask both.
 func _giver_rows(giver: String) -> Array:
 	var for_him := acting_for(giver)
-	return rows().filter(func(r: Dictionary) -> bool: return giver != "" and String(r.get("giver", "")) in ([giver] if for_him == "" else [giver, for_him]) and not r.has("ways"))
+	return rows().filter(func(r: Dictionary) -> bool: return giver != "" and String(r.get("giver", "")) in ([giver] if for_him == "" and not planted_nobodys else [giver, for_him]) and not r.has("ways"))
 
 
 ## Why a person of the town is not there: "levy" (marched with the host), "fell", or "" for one who is (RealmWatch).
@@ -650,6 +650,7 @@ func _know(st: Dictionary, r: Dictionary) -> void:
 
 ## Tests only, the planted fault: nobody notices who died.
 static var planted_undying := false
+static var planted_nobodys := false           # tests: as it was, a notice nobody gives was everybody's own work
 static var planted_no_stock := false          # tests: as it was, it asked for what no stall has
 static var planted_notice_line := false      # tests: as it was, the notice's own sentence on the goal line
 

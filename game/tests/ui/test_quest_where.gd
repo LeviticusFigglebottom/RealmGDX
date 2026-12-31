@@ -15,6 +15,10 @@ extends SceneTree
 ##   QW11 the town's own work: the line says what to buy and where, then where to hand it in; the mark goes to a stall that sells it,
 ##        and what no kept stall deals in is behind one counter. Planted: any stall, the notice's own sentence, and not to be had
 ##   QW12 a step before a kept counter the key trades; planted: a bare board
+##   QW13 the line of a resident's errand says who that is and where they stand now, before what he is to do; the journal keeps why it
+##        was asked. Planted, the sentence alone, with a first name in it
+##   QW14 the board's notice of every kind of plea names whoever asks, no inn or door that is not here, and no word of the builders'; the
+##        journal keeps the same words. Planted, the Chronicle's own notice
 ##   QW8  planted: the old rule (whoever gave it) fails QW1 to QW3
 ##   godot --headless --path game --script res://tests/ui/test_quest_where.gd   (exit = failures)
 
@@ -102,6 +106,63 @@ func _errands(book: ValleyErrands) -> Array:
 			book.asked_state(0, id)["step"] = true
 		if not _is_one_of(qid, _at(qid), (r["ways"] as Array).map(func(w: Dictionary) -> String: return String(w["at"]))):
 			wrong.append([id, "end"])
+	return wrong
+
+
+## QW13: every errand of a resident, step by step, as the sky says it: [what is wrong], and the lines for whoever reads the log.
+func _said(book: ValleyErrands) -> Array:
+	var wrong: Array = []
+	var met := 0
+	for r: Dictionary in book.asked_rows():
+		var id := String(r["id"])
+		var qid := ValleyErrands.quest_id_of(id)
+		book.take_asked(0, id)
+		if not str(_entry(qid)["notes"]).contains(book.named(String(r["ask"])).get_slice(". ", 0).trim_prefix("\"").left(20)):
+			wrong.append([id, "the journal does not keep why", _entry(qid)["notes"]])
+		for done: bool in ([false, true] if r.has("step") else [true]):
+			book.asked_state(0, id)["step"] = done
+			var at: Array = [String(r["step"]["at"])] if not done else (r["ways"] as Array).map(func(w: Dictionary) -> String: return String(w["at"]))
+			var task := book.named(String(r["step"]["objective"] if done and r.has("step") else r["objective"]))
+			var line: String = Where.said(v, 0, id, task)
+			var who: Array = at.map(func(k: String) -> String: return _agent(k).speaker if _agent(k).phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] else "").filter(func(n: String) -> bool: return n != "")
+			if who.is_empty():
+				continue                                 # at home: the line says from when they are out (QW12)
+			met += 1
+			print("     ", line)
+			if not who.any(func(n: String) -> bool: return line.begins_with(n + ", ")) or line.get_slice(": ", 0).get_slice(", ", 1).length() < 5 or not line.to_lower().ends_with(task.to_lower()):
+				wrong.append([id, line])
+	Where.planted_no_spot = true
+	var bare: String = Where.said(v, 0, "the_whistle", "Get it back.")
+	Where.planted_no_spot = false
+	if met < 5 or bare != "Get it back.":
+		wrong.append(["only", met, bare])
+	return wrong
+
+
+## QW14: of every kind of plea, as the board has it and as the journal keeps it.
+func _notices() -> Array:
+	var wrong: Array = []
+	var home := AwayTown.home_of(v.session)
+	var book := PleaBook.of(v.session)
+	var bd := v.session.quest_board
+	for scene: String in (PleaBook.data()["kinds"] as Dictionary):
+		var qid := "t_told_" + scene
+		var q := _quest(qid, scene.trim_suffix("_wolves"), home)
+		q["surfaces"]["notice"] = "Bring word to the Crooked Lantern."
+		var run := book.begin(0, q, {"seed": 9, "day": 1, "names": {"giver": "Ada", "s0": "Bela", "s1": "Cass"}, "place": "Belorgard", "item": "a tin ring", "good": "grain"})
+		if run.is_empty():
+			wrong.append([scene, "no run"])
+			continue
+		v.session.quest_log.accept_quest(0, q, int(v.session.chronicle.call(&"get_tick")))
+		bd._journal_words(0, q)
+		var told := String(bd._with_way(bd._notice(q, "m5", false, home), 0, q)["offer"])
+		var asks := String(run["people"][String((PleaBook.run_def(run)["first"] as Array)[0])]["name"])
+		PleaBook.planted_old_notice = true
+		var old := String(bd._with_way(bd._notice(q, "m5", false, home), 0, q)["offer"])
+		PleaBook.planted_old_notice = false
+		print("      ", told)
+		if not told.contains(asks) or told.contains("Lantern") or told.contains("{") or not old.contains("Lantern") or _entry(qid)["notes"] != [told]:
+			wrong.append([scene, asks, told, _entry(qid)["notes"], old])
 	return wrong
 
 
@@ -292,6 +353,14 @@ func _go() -> void:
 	u.check(w2.is_empty(), "QW2 the nine works one person gives: the hearer, the stall, the giver", w2)
 	var w3 := _pleas()
 	u.check(w3.is_empty(), "QW3 every plea leads to the one its words name", w3)
+
+	clean.call()
+	var w13 := _said(book)
+	u.check(w13.is_empty(), "QW13 an errand's line says who that is and where they are; the journal why", w13)
+	clean.call()
+	var w14 := _notices()
+	u.check(w14.is_empty(), "QW14 every plea's notice names whoever asks, and the journal keeps it", w14)
+	clean.call()
 
 	var home := AwayTown.home_of(s)
 	var barn := ValleyDeeds.GRANARY_POS

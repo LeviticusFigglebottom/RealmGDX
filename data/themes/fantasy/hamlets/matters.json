@@ -250,7 +250,7 @@
       "if": [
        "found"
       ],
-      "say": "\"You've been out by {place}. Well. Then I needn't look for the words.\" {keeper} sits down on the nearest sack and gets up again at once. \"Black rye. The wet got into it in June. One loaf, and you see your dead grandmother; three, and you join her. If I say it aloud we eat nettles till spring. And that's not the worst. {other} bought forty sacks before I knew.\"",
+      "say": "\"You've been out by {place}. Well. Then I needn't look for the words.\" {keeper} sits down on the nearest sack and gets up again at once. \"Black rye. The wet got into it in June. One loaf, and you see your dead grandmother; three, and you join her. If I say it aloud we eat nettles till spring. And that's not the worst. {other} bought forty sacks before I knew, and {baker} does the baking there.\"",
       "marks": [
        "owned"
       ]
@@ -1242,7 +1242,7 @@
       20
      ]
     ],
-    "say": "Under a root stands a pail, half full of new square spikes. From here a line of stakes runs straight through the trees, and every stake has the mark of {other} cut into it. The spikes and the stakes don't belong together. Whoever drove the stakes wants the wood. Whoever drove the spikes would sooner see it spoilt.",
+    "say": "Under a root stands a pail, half full of new square spikes. From here a line of stakes runs straight through the trees, and every stake has the mark of {other} cut into it. The spikes and the stakes don't belong together. Whoever drove the stakes wants the wood. Whoever drove the spikes would sooner see it spoilt. Square ones are made in {other}, and {smith} would know who bought two pails.",
     "marks": [
      "found"
     ]
@@ -1262,7 +1262,7 @@
      "marks": [
       "pulled"
      ],
-     "say": "It took until your hands wouldn't close. A hundred and six. Now somebody would have to talk to {other}.",
+     "say": "It took until your hands wouldn't close. A hundred and six. Now somebody would have to talk to {other}. It was {smith} who bought the wood.",
      "hands": {
       "at": "trace",
       "n": 5,
@@ -2683,7 +2683,7 @@
       0
      ]
     ],
-    "say": "Somebody wove a pen here out of living branches, for one night. There's wool on every thorn. On a stake hang eleven scraps of ear on a thread, side by side and all with the same notch, the mark of a house in {other}. Whoever did it cut as little as possible. There's a rag, too, with salve on it.",
+    "say": "Somebody wove a pen here out of living branches, for one night. There's wool on every thorn. On a stake hang eleven scraps of ear on a thread, side by side and all with the same notch, the mark of a house in {other}. Whoever did it cut as little as possible. There's a rag, too, with salve on it. The thread is a weaver's, and in {other} the weaver is {weaver}.",
     "marks": [
      "found"
     ]
@@ -3051,7 +3051,7 @@
       "if": [
        "found"
       ],
-      "say": "{trader} reads the bill twice, although it's short. \"To be paid in {other}. So he'd already sold it.\" The crates behind {trader} are half unpacked, and very neatly. \"I said to myself, he'll have run off. They do run off. I said it several times a day.\"",
+      "say": "{trader} reads the bill twice, although it's short. \"To be paid in {other}. So he'd already sold it.\" The crates behind {trader} are half unpacked, and very neatly. \"I said to myself, he'll have run off. They do run off. I said it several times a day.\" Under the sum on the bill stands a name. \"{waiting}. Do they know? I haven't sent word. You might.\"",
       "marks": [
        "owned"
       ]

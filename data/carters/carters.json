@@ -3,8 +3,8 @@
   "doc": "Grain for another town in a carter's hands (game/world/carters). risk: the chance a load is fallen upon on its way, with the crag's bandits about and without them; hold: the chance the guards alone keep it. slow: a cart's hours against a rider's.",
   "rules": {"slow": 1.6, "min_hours": 4, "risk_bandits": 0.3, "risk_calm": 0.08, "hold": 0.45, "kept_share": 0.4, "see_m": 70.0, "raiders": 2, "raider_hp": 45.0, "raider_damage": 8.0, "standing_sent": 0.6, "standing_escorted": 1.0, "standing_brought": 1.6, "fight_m": 60.0},
   "words": {
-    "notice_way": "Give it to the carters at the tithe granary, or into the hands of one on the road.",
-    "notice_way_open": "Give it to the carters at the tithe granary, or bring it yourself: that is worth more.",
+    "notice_way": "Buy grain at the market, and give it to the carters at the tithe granary, or to one on the road.",
+    "notice_way_open": "Buy grain at the market, and give it to the carters at the tithe granary, or bring it yourself: that is worth more.",
     "send": "Send your grain to {place} with the carters",
     "send_hint": "{carry} {need} would lift the shortage there. About {hours} hours by cart.",
     "carry": "You carry {n}.", "carry_none": "You carry no grain.",

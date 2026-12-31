@@ -20,7 +20,7 @@ const SCHEMA_VERSION := 1
 const DATA_PATH := "pleas/pleas.json"
 ## Chronicle kinds with a place of their own already: the granary takes the grain of a shortage (ValleyDeeds.deliver_grain).
 const ELSEWHERE: Array[String] = ["shortage"]
-const WORD_FIELDS: Array[String] = ["body", "label", "hint", "text", "locked", "why", "sum"]
+const WORD_FIELDS: Array[String] = ["body", "label", "hint", "text", "locked", "why", "sum", "notice"]
 
 static var _data: Dictionary = {}
 static var _data_theme := ""
@@ -147,6 +147,18 @@ func whom_to_see(slot: int, qid: String) -> String:
 		return ""
 	var p: Dictionary = run["people"][String((run_def(run)["first"] as Array)[0])]
 	return word("see", {"who": p["name"], "where": StoryEngine.word("anchors.%s.name" % String(p["at"]))})
+
+
+## What the board says of a run and the journal keeps of it: who wants what, and why, in the words of the one who asks; "" when it is over.
+## The Chronicle's own notice speaks of an inn and a door that are not here, or says nothing at all (the feud).
+func notice_of(slot: int, qid: String) -> String:
+	var run := run_of(slot, qid)
+	if run.is_empty() or planted_old_notice or not (String(run["state"]) in ["open", "asked"]):
+		return ""
+	return fill(run, String(run_def(run).get("notice", "")))
+
+
+static var planted_old_notice := false      # tests: the Chronicle's own notice, as it was
 
 
 # ------------------------------------------------------------------ a run

@@ -18,6 +18,8 @@
   "bound": "bound for {town}",
   "see": "Ask for {who}: {where}, by day.",
   "grain_here": "Buy grain at the market and give it at the tithe granary.",
+  "grain_notice": "{town} is running out of grain, and asks whoever has any to spare. {way}",
+  "grain_line": "Grain for {town}: {way}",
   "take": "I'll see what I can do",
   "take_hint": "It goes in your journal.",
   "taken": "You have given your word.",
@@ -46,6 +48,7 @@
  },
  "kinds": {
   "debt": {
+   "notice": "{a} owes {b} {sum}, and {b} will have it, or the loom. Somebody with a cool head is asked for.",
    "whom": "a",
    "money": {
     "sum": [
@@ -211,6 +214,7 @@
    }
   },
   "feud": {
+   "notice": "{a} says {b} moved the boundary stone. {b} says it moved by itself. Would somebody please go and look at it.",
    "whom": "a",
    "money": {
     "pay": [
@@ -361,6 +365,7 @@
    }
   },
   "missing_person": {
+   "notice": "{x} has not been home for three nights. {k} asks anybody going out of the gate to look.",
    "whom": "x",
    "variants": [
     "left",
@@ -637,6 +642,7 @@
    }
   },
   "caravan_missing": {
+   "notice": "Two wagons of {good}, {haul}, are four days late. {g} pays whoever gets them in.",
    "whom": "g",
    "variants": [
     "stuck",
@@ -875,6 +881,7 @@
    }
   },
   "threat": {
+   "notice": "There is a band on the road, living off whoever uses it. {w} will pay to see the end of it.",
    "whom": "s",
    "variants": [
     "band"
@@ -1003,6 +1010,7 @@
    }
   },
   "lost_item": {
+   "notice": "Lost: {item}. It was {g}'s mother's. {g} will pay to have it back, and will not ask where it was.",
    "whom": "g",
    "money": {
     "sum": [
@@ -1167,6 +1175,7 @@
    }
   },
   "ambition_blocked": {
+   "notice": "{a} offers a fair price for the lease of the mill, for the third time. {b} says no, for the third time.",
    "whom": "b",
    "money": {
     "cost": [
@@ -1309,6 +1318,7 @@
    }
   },
   "threat_wolves": {
+   "notice": "Wolves, seven sheep so far. {w} has money from the common chest for whoever puts a stop to it.",
    "whom": "w",
    "money": {
     "pay": [
