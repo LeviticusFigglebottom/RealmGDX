@@ -7,6 +7,9 @@
 
 **dodge, journey 1: 13 of 13.** The dodge key: 17 presses, 7 without a roll: three in RECOVER (85, 74, 30 breath), WINDUP (6), IDLE with 7 breath, ACTIVE (60), and **one in IDLE with 68 breath at 27.4 s**: neither his breath nor what he was at explains that one.
 
+**--style=name: 11 of 12, and the one red is the row's own fault, not the game's.** He says the name with the king upon him, and the king is laid to rest: `boss_slain` 0, `boss_end` ["rest"], nothing taken from him. BN3 is red because it asks that the text of the state does not contain "slain", and the keys `packs_slain` and `boss_slain` always do (line 493). It should ask `int(state.boss_slain) == 0 and (state.boss_end as Array).has("rest")`.
+
+Two entries to look at, whether they are meant: `rewards_looted` has "hero_room" and `packs_slain` has "0/hero_room/draugr", though he lies unharmed with his grave-gold.
 
 **Every line, whole, of the runs that have ended:**
 
