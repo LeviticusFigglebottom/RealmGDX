@@ -5,6 +5,7 @@ extends SceneTree
 ##   TR2  one foot is always on the ground, and each is lifted to be set down
 ##   TR3  afterwards both feet stand under him again and nothing moves
 ##   TR4  from a turn into a walk and back no foot leaps
+##   TR6  one who walks a gentle bend, posed as seldom as at 45 m with the legs walked on between: the standing foot stays (planted: it jumps)
 ##   TR5  ten people of all ages and trades, drawn at 60 and at 30 a second: the same of each; what it costs is printed
 
 const DT := 1.0 / 60.0
@@ -86,8 +87,53 @@ func _turn(role: StringName, sex: StringName, age: StringName, by: float, rate: 
 	return r
 
 
+## How fast the standing foot goes over the ground beside the body's own pace, on a bend that sways to and fro, one pose in four frames.
+func _bend() -> float:
+	var look := NpcAssembler.look_for({person_seed = 11, lineage_seed = 5, culture = &"hearthfolk", role = &"commoner", wealth = &"common", sex = &"m", age_band = &"adult"},
+		{culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "off"})
+	var rig := CrowdRig.from_desc(NpcAssembler.build_rig_desc(look), RigBake.material(), null)
+	root.add_child(rig)
+	var an := RigAnimator.new(ResourceLoader.load("res://rig/styles/default.tres") as RigStyle).fit(rig)
+	an.ready = false
+	an.walk = WalkStyle.of(look, 7, 0.0)
+	var yaw := 0.0
+	var goes := Vector3.ZERO
+	var was: Array[Transform3D] = []
+	var slid := 0.0
+	var walked := 0.0
+	for i in 600:
+		yaw += 1.4 * sin(float(i) / 40.0) * DT
+		goes += Vector3(sin(yaw), 0.0, cos(yaw)) * 1.3 * DT
+		rig.rotation.y = yaw
+		rig.position = goes
+		an.speed = 1.3
+		an.local_vel = Vector3(0, 0, 1.3)
+		an.heading = yaw
+		if i < 60:
+			rig.set_pose(an.evaluate(DT))
+		elif i % 4 == 0:
+			rig.set_pose(an.evaluate(DT * 4.0))
+		else:
+			an.legs_on(rig, DT)
+		await process_frame
+		var now: Array[Transform3D] = [_foot(rig, "_r"), _foot(rig, "_l")]
+		if i >= 90:
+			var f := 0 if now[0].origin.y < now[1].origin.y else 1
+			if f == (0 if was[0].origin.y < was[1].origin.y else 1):
+				slid += Vector2(now[f].origin.x - was[f].origin.x, now[f].origin.z - was[f].origin.z).length()
+				walked += 1.3 * DT
+		was = now
+	rig.free()
+	return slid / walked
+
+
 func _run() -> void:
 	await process_frame
+	var stays := await _bend()
+	RigAnimator.feet_lag_walking = true
+	var jumps := await _bend()
+	RigAnimator.feet_lag_walking = false
+	_ok("TR6", stays < 0.15 and jumps > 0.15, "walking a bend far off, a standing foot goes at %.2f of the body's pace; planted, %.2f" % [stays, jumps])
 	for who: Array in [[&"commoner", &"m", &"adult"], [&"commoner", &"f", &"elder"], [&"guard", &"m", &"adult"]]:
 		for how: Array in [[PI * 0.5, 4.0], [PI * 0.95, 7.0], [-0.6, 3.0]]:
 			var r := await _turn(who[0], who[1], who[2], how[0], how[1])

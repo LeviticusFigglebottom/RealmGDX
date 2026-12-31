@@ -4,7 +4,8 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/motion/test_walk_smooth.gd [-- only=crowds,actor,horse,hamlet,roads fps=30,60,144]
 ## The test starts itself again once per frame rate (`--fixed-fps`, so the engine's own physics ticks and interpolation
 ## run as they do in play) and gates what those runs print. MotionProbe says what a fault is. Sections:
-##   PLANTED  a made-up walker that stutters, one that steps back and one that skates are each caught, a smooth one is not
+##   PLANTED  (with crowds at 60 fps) Belorgard's people whose feet lag at every pose, as they did in batch 11, are caught;
+##            a made-up walker that stutters, one that steps back and one that skates are each caught, a smooth one is not
 ##   crowds   the outlying settlements' people (SettlementCrowd), Belorgard's (ValleyResidents) and the road's
 ##            (RoadTraffic) under the real AiDirector, their clock following a sky that runs at the game's own day
 ##            length; a viewer on foot among them, then one galloping through
@@ -103,6 +104,8 @@ func _run() -> void:
 			fps = a.get_slice("=", 1).split(",")
 		elif a.begins_with("child="):
 			child = a.get_slice("=", 1)
+		elif a == "lag=1":
+			RigAnimator.feet_lag_walking = true
 	if child != "":
 		await _child(child, fps[0] if not fps.is_empty() else "60")
 		quit(0)
@@ -117,21 +120,34 @@ func _run() -> void:
 			rates = PackedStringArray(["60"]) if sec == "load" else PackedStringArray(["30", "60", "144"])
 		for r: String in rates:
 			_spawn(sec, r)
+			if sec == "crowds" and r == "60":
+				_spawn(sec, r, true)
 	print("== test_walk_smooth: %d passed, %d failed ==" % [_passed, _failed])
 	quit(mini(_failed, 100))
 
 
-func _spawn(sec: String, rate: String) -> void:
+## `lagging`: planted, a walker's feet are laid back round him at each pose and not between two (RigAnimator.feet_lag_walking): the row of
+## Belorgard's people at 33 to 60 m, which found it, has to be red.
+func _spawn(sec: String, rate: String, lagging := false) -> void:
 	var args := PackedStringArray(["--headless", "--path", ProjectSettings.globalize_path("res://")])
 	if sec != "load":
 		args.append_array(["--fixed-fps", rate])
 	args.append_array(["--script", SELF, "--", "child=" + sec, "fps=" + rate])
+	if lagging:
+		args.append("lag=1")
 	var out: Array = []
 	var t0 := Time.get_ticks_msec()
 	OS.execute(OS.get_executable_path(), args, out, true)
 	var text := "" if out.is_empty() else String(out[0])
 	var n := 0
-	print(" -- %s at %s fps (%.0f s)" % [sec, rate, (Time.get_ticks_msec() - t0) / 1000.0])
+	print(" -- %s at %s fps (%.0f s)%s" % [sec, rate, (Time.get_ticks_msec() - t0) / 1000.0, " PLANTED: feet that lag at every pose" if lagging else ""])
+	if lagging:
+		var worst := 0.0
+		for l: String in text.split("\n"):
+			if l.begins_with("ROW ") and l.contains("Belorgard on foot 33-60"):
+				worst = float((JSON.parse_string(l.substr(4)) as Dictionary)["slide"])
+		_gate("PLANTED lagging feet caught", worst > 0.25, "Belorgard on foot 33-60 m, a standing foot at %.2f of the body's speed" % worst)
+		return
 	for l: String in text.split("\n"):
 		if l.begins_with("ROW "):
 			n += 1
