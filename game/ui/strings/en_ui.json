@@ -10466,6 +10466,7 @@
     "quest.wilkin.pin.barrow": "Hollowbone Barrow",
     "quest.wilkin.room_offer": "It's yours. I'll have you up at {wake}. Mind the third stair.",
     "quest.wilkin.room_take": "Thank you. (Sleep, wake at {wake})",
+    "quest.wilkin.room_take_key": "Thank you.",
     "quest.wilkin.room_free": "Marta would not take money for it.",
     "quest.wilkin.lesson.aldric": "Ser Aldric: \"{words}\"",
     "quest.wilkin.lesson.say_1": "Shield up, or your blade if you've no shield.",

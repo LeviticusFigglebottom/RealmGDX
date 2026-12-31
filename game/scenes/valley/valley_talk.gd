@@ -812,6 +812,8 @@ func _room_choice(choice: String) -> Dictionary:
 	var now := ValleyOrientation.visible_minute(host)
 	var out := FlagonRoom.answer(resp, choice, svc.call(&"_menu", pid, talking, c, sess), sf.room_rate(FlagonRoom.INN_ID, player_slot), sf.coin_of(player_slot),
 		FlagonRoom.wake_at(now), FlagonRoom.refusal(s, player_slot, now), ValleyRegard.room_words(s, player_slot, "room_said"))
+	if hall.has_rooms():
+		FlagonRoom.row_for_key(out, sf.room_rate(FlagonRoom.INN_ID, player_slot))
 	out["outcome"] = "room"
 	return out
 

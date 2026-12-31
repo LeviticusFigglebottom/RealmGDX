@@ -108,6 +108,10 @@ func _run() -> void:
 	await _frames(2)
 	talk.choose(FlagonRoom.ASK)
 	await _frames(2)
+	var yes := ""
+	for r0: Dictionary in talk.last_response.get("menu", []):
+		yes = String(r0["label"]) if String(r0["id"]) == FlagonRoom.TAKE else yes
+	_ok("RU2", yes.contains(str(rate)) and not yes.contains("07:00") and not yes.contains("{"), "his yes names the price and no hour of waking: it buys the key", yes)
 	talk.choose(FlagonRoom.TAKE)
 	await _frames(6)
 	var said := " ".join((talk.last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l["text"])))
