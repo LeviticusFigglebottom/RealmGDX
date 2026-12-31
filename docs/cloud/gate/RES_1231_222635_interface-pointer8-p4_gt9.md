@@ -4,6 +4,8 @@
 
 **Taken by GT9, 22:39 UTC: test_orientation_live, test_items_valley_live, test_every_script_loads.** What is not named here is free.
 
+test_every_script_loads: one file only, test_card_to_read (`click()` is given a third argument that this branch's helper does not have), as GT4 has it already.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 01b69795 | **FAIL** rc=1 | 112 | 3.3 | 3 |
