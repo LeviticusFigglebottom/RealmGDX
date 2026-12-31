@@ -51,6 +51,20 @@ const USES := {"landing_top": Vector2i(-84, -52), "window_seat": Vector2i(-72, 5
 	"merchant_bed": Vector2i(-20, 30), "merchant_table": Vector2i(8, 46), "guest_bed": Vector2i(72, 26), "guest_table": Vector2i(56, 50), "guest_basin": Vector2i(76, 50)}
 
 
+## Where one who was saved at `at` (metres, the hall's own) in the bare loft of before stands now: anywhere up there but on the landing's
+## open boards, he is set on them. Two that lay apart are set down apart. Any other place is given back as it came.
+static func on_the_landing(at: Vector3) -> Vector3:
+	var x := at.x * 16.0
+	var z := at.z * 16.0
+	if at.y < (Y0 - 3.0) / 16.0 or at.y > (Y0 + 60.0) / 16.0 or x < W0 or x > E0 or z < N0 or z > F0:
+		return at
+	if x < -76.5 and z > -40.5 and z < 30.5:                      # over the stair: it is where it was
+		return at
+	if x < -57.0 and z > -53.0 and z < 27.0:
+		return at
+	return Vector3(lerpf(-69.0, -59.0, (x - W0) / (E0 - W0)), Y0 + 0.4, lerpf(-44.0, 24.0, (z - N0) / (F0 - N0))) / 16.0
+
+
 # ------------------------------------------------------------------ what one walks against
 
 ## Lays the walls, the ceiling and the furniture into the pen (a VoxelCraft.Pen), in place of the old loft's.
@@ -1034,7 +1048,7 @@ func _merchant() -> void:
 	for sl: float in [-26.0, -23.8]:
 		_lump("plum", Vector3(sl, 60.9, 28.4), Vector3(0.8, 0.6, 1.8), 0.8, 0.12, 1.0, 4, 8)
 	k.rod("board", [Vector3(-14.0, 72.0, 19.4), Vector3(-14.0, 86.0, 19.4)], 0.35, 6)
-	k.turned("copper", Vector3(-14.0, 70.0, 19.0), Z, [Vector2(0.0, 0.0), Vector2(2.6, 0.0), Vector2(2.8, 0.6), Vector2(2.2, 1.3), Vector2(0.0, 1.5)], 14, 0.03)
+	k.turned("copper", Vector3(-14.0, 70.0, 19.0), Z, [Vector2(0.0, 0.0), Vector2(2.6, 0.0), Vector2(2.8, 0.6), Vector2(2.2, 1.3), Vector2(0.0, 1.5)], 14, 0.03)  # theme-lint: ok (a thing on the table)
 	# a tall glass of bronze by the door, to see how a colour sits
 	k.block("walnut", Vector3(0, 0, 18.6), X, U, Z, -34.0, 72.0, -24.0, 92.0, 0.7, 0.4, 0.3)
 	k.block("plate", Vector3(0, 0, 19.3), X, U, Z, -33.0, 73.0, -25.0, 91.0, 0.12, 0.1, 0.1, 1.15)

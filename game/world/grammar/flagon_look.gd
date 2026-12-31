@@ -79,10 +79,14 @@ var _day := PackedFloat32Array()        # how much of the sky comes in, in cells
 
 
 ## Draws the room into `p` (a VoxelCraft.Pen whose furniture is laid): p.shown is the volume without what is drawn here, p.fine the rest.
-static func dress(p: Object, tables_at: Array[Vector3]) -> void:
+static func dress(p: Object, tables_at: Array[Vector3], upper := false) -> void:
 	var me := new()
+	me.upper = upper
 	me.tables = tables_at
 	me._go(p)
+
+
+var upper := false                    # the rooms over it are worked too (FlagonUpper)
 
 
 func _go(p: Object) -> void:
@@ -123,7 +127,8 @@ func _go(p: Object) -> void:
 			_wheel(Vector3(roundf(t2.x * 16.0), 46.0, roundf(t2.y * 16.0)))
 	k.casts(false)
 	_light(p)
-	Upper.dress(k, p, shown)
+	if upper:
+		Upper.dress(k, p, shown)
 	p.set(&"fine", k)
 
 

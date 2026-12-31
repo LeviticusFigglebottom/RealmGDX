@@ -31,7 +31,7 @@ func _ok(yes: bool, what: String) -> void:
 
 
 func _run() -> void:
-	var pf: Dictionary = Craft.new().build_prop("tavern_hall", 11, RoomsSwitch.FIRST_PASS)
+	var pf: Dictionary = Craft.new().build_prop("tavern_hall", 11, RoomsSwitch.UPPER_FLOOR)
 	var vol: VoxelVolume = pf["vol"]
 	_gy = int(pf["gy"])
 	_ways(vol)

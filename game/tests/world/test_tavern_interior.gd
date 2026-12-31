@@ -185,7 +185,7 @@ var _hall_pf: Dictionary = {}
 
 func _hall(sd: int) -> Dictionary:
 	if _hall_pf.is_empty():
-		_hall_pf = VoxelCraftT.new().build_prop("tavern_hall", sd, RoomsSwitch.FIRST_PASS)
+		_hall_pf = VoxelCraftT.new().build_prop("tavern_hall", sd, RoomsSwitch.UPPER_FLOOR)
 	return _hall_pf
 
 
@@ -231,7 +231,7 @@ func _room(vol: VoxelVolume, gy: int, places: BelorgardPlaces, c: Vector2) -> vo
 	_ok(low >= RoomAudit.HEADROOM, "%.2f m of air over the stair at its lowest" % (low / 16.0))
 	_ok(_seats_fit(vol, gy, places, c) == "", "each sits on a board, his knees under his table's %s" % _seats_fit(vol, gy, places, c))
 	# planted faults, on a copy of the hall
-	var worse: Dictionary = VoxelCraftT.new().build_prop("tavern_hall", 11, RoomsSwitch.FIRST_PASS)
+	var worse: Dictionary = VoxelCraftT.new().build_prop("tavern_hall", 11, RoomsSwitch.UPPER_FLOOR)
 	var v2: VoxelVolume = worse["vol"]
 	v2.fill_box(Vector3i(100, gy + 1, 88 + 44), Vector3i(110, gy + 11, 88 + 54), 1)
 	_ok(_audit(v2, gy).report(_uses(), true).has("door"), "PLANTED: a crate before the door is told")
@@ -253,7 +253,7 @@ func _older(c: Vector2) -> void:
 	_ok(hash_of(_hall_pf["vol"]) != said, "the new one is another")
 	RoomsSwitch.play(RoomsSwitch.OLD)
 	var d := BelorgardPlaces.data()
-	RoomsSwitch.play(RoomsSwitch.FIRST_PASS)
+	RoomsSwitch.play(RoomsSwitch.UPPER_FLOOR)
 	var n := 0
 	var off: Array[String] = []
 	var v: VoxelVolume = old["vol"]

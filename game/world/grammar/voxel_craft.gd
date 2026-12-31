@@ -3081,6 +3081,7 @@ const TAVERN_HALF := Vector2(6.0, 4.5)
 ## west wall up to the sleeping loft (two beds, a chest, a rug). Front is +Z; the door is in the middle of it.
 func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
 	var fitted := rooms >= 1
+	var upper := rooms >= RoomsSwitch.UPPER_FLOOR
 	var p := Pen.new(pal, 208, 192, 176, sd)
 	# Pen z runs -88..87; the hall's ground walls are x -96..95, z -72..71, the upper front wall jetties to 77.
 	var pl := p.one(&"plank", 0)
@@ -3124,7 +3125,7 @@ func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
 	_tavern_frame(p, 60, 103, true)
 	for w2: Array in [[0, -70], [0, -26], [0, 18], [0, 62], [1, -20], [2, -20], [3, -60], [3, 72]]:
 		_tavern_window(p, int(w2[0]), int(w2[1]), 70, 92, true)
-	if fitted:                                  # the drovers' room has one of its own
+	if upper:                                   # the drovers' room has one of its own
 		_tavern_window(p, 3, 33, 70, 92, true)
 	p.box(&"oak", -96, 104, -72, 95, 107, -69)
 	p.box(&"oak", -96, 104, 74, 95, 107, 77)
@@ -3227,7 +3228,7 @@ func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
 	for rx in range(-90, -76, 4):
 		p.box(&"oak", rx, 60, 30, rx, 74, 30)
 	# ---- the floor over it: four rooms on a passage (FlagonUpper); in older journeys a loft with two beds, a chest, a rug, a candle
-	if fitted:
+	if upper:
 		FlagonUpper.body(p)
 		FlagonUpper.lights(p)
 	else:
@@ -3246,7 +3247,7 @@ func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
 		p.light(p.cx + 5, 76 + p.gy, p.cz - 60, Color(1.0, 0.74, 0.44), 1.0, 7.0)
 	p.hook("tavern_door", 0, 74)
 	if fitted:
-		FlagonLook.dress(p, TAVERN_TABLES)
+		FlagonLook.dress(p, TAVERN_TABLES, upper)
 	var out := _finish(p)
 	out["top"] = _chimney_top(p.vol, Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S)
 	# The stair is a ramp for the capsule and the camera (its voxel steps are 0.25 m, a wall to a capsule): two
