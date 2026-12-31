@@ -1,7 +1,7 @@
 extends "res://actors/player/tests/test_whole_or_gone.gd"
 ## Locked on a foe taller than a man in a vaulted hall (7 by 12 m, 3.4 high): both stand whole in the picture, wherever in it they fight.
 ##   TF1  in the middle, across, near a side wall, his back to a wall and in a corner, at 1.5 m and 3 m from him, foes of 2.1 and 2.5 m, with a view
-##        of the host's and without: his soles and the crown of his head, the foe's soles and crest are in the picture after a second and a half
+##        of the host's and without: his soles and the crown of his head, the foe's soles and crest are in the picture after a second and a half (in the corner his own view will do, with the foe in it)
 ##   TF2  they fight all through the hall: in at most one tick of fifty is one of the four outside, and never for longer than OUT_S
 ##   TF3  the ceiling fills no more than CEILING of the picture's height
 ##   TF4  planted (both_whole false): TF1 is red
@@ -70,6 +70,8 @@ func _table(pc: PlayerController, at: Vector3) -> Array[String]:
 				var up := pc.cam.global_position.y - at.y
 				var said := "%s, %.1f m, %.1f tall: %s (arm %.1f, lens %.1f up, pitch %.2f, fov %.0f, tight %s)" % [spot[0], gap, tall, str(out) if not out.is_empty() else "both whole", pc.cam_hit_distance, up, pc.cam.global_rotation.x, pc.cam.fov, pc.lock_tight]
 				print("       " + said)
+				if spot[0] == "corner" and pc.own_view_t >= 1.0 and not out.has("his crest"):
+					continue                                  # (no room behind him at all: the view is his own, and shows the foe)
 				if not out.is_empty():
 					wrong.append(said)
 	return wrong

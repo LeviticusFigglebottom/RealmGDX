@@ -17,6 +17,8 @@ const NEAR_M := 1.0               # nearer than this it goes into the wall behin
 const BESIDE_M := 0.45
 const IN_MOST_MPS := 18.0         # no quicker than this it comes in
 const IN_PASSAGE := 0.8
+const PASSAGE_M := 0.95
+const BETWEEN := 0.35
 const LEAST_M := 0.58             # ROOM can be held with so much
 const HOLD_M := 0.55              # so near it stays for OUT_S, before his own eyes take over
 const BACK_FROM_M := 1.0
@@ -66,6 +68,7 @@ var _init_ := false
 var _want_side := 1.0
 var _side_t := 0.0
 var _beside := 0.0
+var _narrow := 0.0
 var _bad_t := 0.0
 var _good_t := 0.0
 var _clear_t := 0.0
@@ -209,7 +212,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	# the other shoulder, when there is more room behind it
 	var there := _free(space, from, _way(yaw, up, -_want_side, slant), []) if got < 0.95 and signf(side) == _want_side and absf(side) > 0.5 else 0.0
 	var over_there := there > got + 0.5
-	if not over_there and beside and absf(side) > 0.5 and signf(side) == _want_side:
+	if not over_there and beside and absf(side) > 0.25 and signf(side) == _want_side:
 		# over the shoulder that has air beside it
 		var other := from + _way(yaw, up, -_want_side, slant) * arm * size
 		over_there = _ray(space, other, other - right * (BESIDE_M + 0.35)) == INF and _ray(space, from, other) == INF
@@ -217,7 +220,10 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	if _side_t > 0.4 or snap and over_there:
 		_want_side = -_want_side
 		_side_t = 0.0
-	var to_side := _want_side * lerpf(1.0, IN_PASSAGE, _beside)        # (in a passage nearer to the middle, the wall is not in his face)
+	# between two walls (a passage, a stair between its walls) near the middle, or the one beside the lens fills the picture
+	var narrow := _ray(space, _head, _head + right * PASSAGE_M) < INF and _ray(space, _head, _head - right * PASSAGE_M) < INF
+	_narrow = move_toward(_narrow, float(narrow), 2.5 * dt) if not snap else float(narrow)
+	var to_side := _want_side * minf(lerpf(1.0, IN_PASSAGE, _beside), lerpf(1.0, BETWEEN, _narrow))
 	side = move_toward(side, to_side, 3.2 * dt) if not snap else to_side
 	# the state
 	_bad_t = _bad_t + dt if got < LEAST_M else 0.0
