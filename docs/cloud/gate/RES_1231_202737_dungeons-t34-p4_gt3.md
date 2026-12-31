@@ -1,4 +1,4 @@
-# Result 1231_202737_dungeons-t34-p4_gt3 (part, 1 to come, 20:33 UTC, by GT3)
+# Result 1231_202737_dungeons-t34-p4_gt3 (part, 1 to come, 20:35 UTC, by GT3)
 - branch: claude/prod-dungeons-trial35-p4 @ 59456d6bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: run_db_play_bearers_fire_seed2.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -6,6 +6,8 @@
 ```
 
 ```
+
+**test_hoard_wakes: green on 59456d6bf.** The walk through world 2 (does the king rise when his hoard is taken, and is he met?) follows.
 
 **Every line, whole, of the runs that have ended:**
 
