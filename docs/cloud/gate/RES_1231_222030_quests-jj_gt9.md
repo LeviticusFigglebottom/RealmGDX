@@ -4,6 +4,8 @@
 
 **Taken by GT9, 22:21 UTC: test_orientation_live, test_wagon_and_boy, test_wild_scenic_stand, test_free_goal.** What is not named here is free.
 
+**test_wild_scenic_stand is an old red, not this lane's:** 74 of 93 here; it was red on 6cde8006 (twice), 86ae5988 and e7710a3f with the same pattern, each time at other places (RES_1229_222413_lead-core_gt10). He rides up, "Dismount at ..." stands there and he does not get down once; the places after it are then met from the saddle, which makes most of the other rows red.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_orientation_live | 7d644c98 | pass | 233 | 5.2 | 0 |
