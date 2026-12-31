@@ -1,10 +1,16 @@
-# Result 1231_200857_people-p4tip_gt9 (part, 3 to come, by GT9)
+# Result 1231_200857_people-p4tip_gt9 (part, 2 to come, by GT9)
 - branch: claude/prod-people-p4 @ 4904c836; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 0
 
 **Taken by GT9, 21:00 UTC: test_talk_named, test_look_choices, test_first_evening_keys.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_look_choices | 4904c836 | **FAIL** rc=99 | 139 | 4.7 | 2 |
 
-
+**test_look_choices** @ 4904c836 (rc=99, 139 s)
+```
+SCRIPT ERROR: Invalid access to property or key 'centre' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'centre' on a base object of type 'Dictionary'.
+SUMMARY 0/0
+```
