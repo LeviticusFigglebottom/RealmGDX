@@ -2,12 +2,12 @@ extends "res://tests/qa/pt2/pt_look.gd"
 ## QA AUDIT_14: a newcomer with a MOUSE and no manual, in a window. Every press is an InputEventMouseMotion to the middle of what is drawn and an
 ## InputEventMouseButton there, through Input.parse_input_event; nothing of a page is ever called. A press while the pointer is caught
 ## (Input.mouse_mode captured) is NOT made and is written down as [no pointer]: a player has nothing to click with then.
-## Between pictures the drawing is switched off (RenderingServer.render_loop_enabled), so that the walk takes minutes and not hours.
+## Between pictures the 3D world is not drawn (Viewport.disable_3d), so that the walk takes minutes and not hours.
 ## out=<folder> seed=N part=all|title
 ##   xvfb-run -a -s "-screen 0 1600x900x24" godot --rendering-driver opengl3 --resolution 1600x900 --fixed-fps 60 --path game --script res://tests/qa/pt15/qa_mouse.gd -- out=...
 ## llvmpipe / NOT GPU-verified.
 var no_pointer := 0
-var dark := false                 # between pictures nothing is drawn: only once the world stands (the loading waits for drawn frames)
+var three_d := false              # between pictures the world is not drawn (the pages are): a software renderer takes seconds for it
 
 
 func _initialize() -> void:
@@ -24,15 +24,17 @@ func o_(t: String) -> void:
 
 
 func shot(name: String) -> void:
-	RenderingServer.render_loop_enabled = true
-	for _i in 4:
+	var t := Time.get_ticks_msec()
+	root.disable_3d = false
+	for _i in 3:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	n += 1
 	var f := out.path_join("%02d_%s.jpg" % [n, name])
 	root.get_texture().get_image().save_jpg(f, 0.85)
 	print("[pic] %s" % f.get_file())
-	RenderingServer.render_loop_enabled = not dark
+	root.disable_3d = not three_d
+	print("[pic]    %d ms" % (Time.get_ticks_msec() - t))
 
 
 func wait_(frames_n: int) -> void:
@@ -118,6 +120,87 @@ func press(part_: String) -> bool:
 	return true
 
 
+## The question answered by a click on its row; a talk with somebody who keeps no stall, by the mouse, row after row and out; then the Flagon's hall
+## at half past seven: the lens four ways round, by the bar and by the wall, and Marta by the mouse.
+func indoors() -> void:
+	for _i in 200:
+		await wait_(5)
+		if ValleyOrientation.is_asking(p.v):
+			break
+	await wait_(30)
+	o_("the question: pointer %s, buttons %s" % ["free" if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED else "CAUGHT   <<<<<", str(buttons().map(words)).left(500)])
+	if find_b("Show me") != null:
+		await press("Show me")
+		await wait_(60)
+		o_("asked still: %s; %s" % [ValleyOrientation.is_asking(p.v), seen().left(400)])
+	else:
+		await p.key("ENTER")
+	await wait_(60)
+	var done := false
+	for o: Dictionary in p.v._deeds_presenter().observers():
+		if done or ["maelis", "harl", "vela", "dain"].any(func(w: String) -> bool: return str(o).to_lower().contains(w)):
+			continue
+		await p.go(o.pos, 1.5, true)
+		for o2: Dictionary in p.v._deeds_presenter().observers():
+			if str(o2.id) == str(o.id):
+				p.look_at(o2.pos)
+		await wait_(40)
+		if p.hud_prompt().containsn("talk"):
+			done = true
+			await talk_by_mouse("a talk")
+	ValleyOrientation.pass_minutes(p.v, int(fposmod(19.5 - float(p.v.atmosphere_rig.get_hour()), 24.0) * 60.0))      # HARNESS
+	await wait_(120)
+	await p.close_all()
+	var e := FlagonDoor.of(p.v).entry()
+	var door: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	await p.teleport(door + od * 3.0)
+	await wait_(60)
+	await p.walk_keys(door - od * 1.8, 0.4, 20.0)
+	await wait_(60)
+	for q in 4:
+		p.v.player_ctrl.cam_yaw += PI * 0.5
+		await wait_(40)
+		await shot("hall_%d" % q)
+	await p.walk_keys(FlagonDoor.of(p.v).rest_point(Vector3.ZERO), 0.5, 20.0)
+	p.look_at(FlagonHall.of(p.v).at("bed"))
+	await wait_(40)
+	o_("at the bar: '%s'" % p.hud_prompt())
+	await shot("bar")
+	for q2 in 2:
+		p.v.player_ctrl.cam_yaw += PI * 0.75
+		await wait_(40)
+		await shot("bar_%d" % q2)
+	p.look_at(FlagonHall.of(p.v).at("bed"))
+	await wait_(30)
+	await p.key("E")
+	await wait_(60)
+	o_("the bed's page: pointer %s, %s" % ["free" if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED else "CAUGHT   <<<<<", seen().left(500)])
+	await shot("bed")
+	if find_b("sleep until") != null:
+		await press("sleep until")
+		await wait_(400)
+		o_("after it: %s | %s" % [p.clock_str(), seen().left(500)])
+		await shot("morning")
+	o_("END. pointer caught %d times; errors %d %s" % [no_pointer, p.trap.count, str(p.trap.lines).left(1500)])
+	quit(0)
+
+
+func talk_by_mouse(name: String) -> void:
+	await p.key("E")
+	await wait_(60)
+	o_("%s: panel '%s', pointer %s, %d buttons: %s" % [name, p.panel(), "free" if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED else "CAUGHT   <<<<<", buttons().size(), seen()])
+	await shot("talk")
+	for want: String in ["rumour", "something else", "yourself"]:
+		var b := find_b(want)
+		if b != null:
+			await press(want)
+			await wait_(40)
+			o_("   %s" % seen().left(700))
+	await shot("talk_after")
+	await shut()
+
+
 func page(k: String, name: String) -> void:
 	await p.key(k)
 	await wait_(60)
@@ -148,6 +231,7 @@ func _run() -> void:
 			seed_v = int(s.trim_prefix("seed="))
 	DirAccess.make_dir_recursive_absolute(out)
 	root.scaling_3d_scale = 0.6
+	root.disable_3d = true
 	p = PT.new(self, "mouse")
 	var tmp := OS.get_user_data_dir().path_join("mouse15")
 	DirAccess.make_dir_recursive_absolute(tmp)
@@ -181,10 +265,12 @@ func _run() -> void:
 	p.t0_tick = p.tick()
 	while la.is_veiled() or la.loading_veil().visible:
 		await process_frame
-	dark = true
 	await wait_(240)
 	o_("arrival, pointer mode %d: %s" % [Input.mouse_mode, seen()])
 	await shot("arrival")
+	if Array(OS.get_cmdline_user_args()).has("part=indoors"):
+		await indoors()
+		return
 	# the question of the arrival, by the mouse
 	var bs := buttons()
 	o_("buttons on the arrival's card: %s" % str(bs.map(words)))
