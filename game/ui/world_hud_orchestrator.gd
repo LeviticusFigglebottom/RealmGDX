@@ -1383,6 +1383,8 @@ func apply_client_prefs(prefs_store: ClientPrefsStore) -> void:
 			calendar_hud.set_text_scale(text_scale)
 			notice_toast_bar.text_scale = text_scale
 			onboarding_overlay.text_scale = text_scale
+			task_card.text_scale = text_scale
+			task_card.redraw_card()
 			screens_host.set_culture_context(
 				screens_host.origin_culture,
 				screens_host.settlement_culture,

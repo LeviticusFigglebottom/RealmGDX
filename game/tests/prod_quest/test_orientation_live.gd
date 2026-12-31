@@ -313,11 +313,13 @@ func _run() -> void:
 			break
 	var pr6: Dictionary = l.state(slot).get("progress", {})
 	_note_card(v)
-	var card6 := ov.get_current_beat(slot)
+	await _frames(4)
+	var told6: Array = [v.hud_orchestrator.task_card._now] + v.hud_orchestrator.task_card._waiting       # what the journal's pop-up says, or will when the bout is over
+	var card6 := String((told6.back() as Dictionary).get("paragraph", ""))
 	_gate("OQ06", spar and int(pr6.get("guard", 0)) == 2 and int(pr6.get("parry", 0)) == 2 and _step(v) == "yard"
-		and String(card6.get("body", "")).begins_with("Ser Aldric: "),
+		and card6.begins_with("Ser Aldric: "),
 		"Ser Aldric's spar: two blows turned on the guard and two parried, from his own swings; the card teaches the next lesson",
-		["%.1f s" % spar_s, spar, pr6, String(card6.get("body", "")).substr(0, 90)])
+		["%.1f s" % spar_s, spar, pr6, card6.substr(0, 90)])
 
 	# ---- OQ07 save mid-lesson -> load
 	var before_save := JSON.stringify(l.to_dict(slot))

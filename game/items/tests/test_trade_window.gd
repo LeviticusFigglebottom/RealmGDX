@@ -251,3 +251,148 @@ func _window() -> void:
 	await _key(KEY_ESCAPE)
 	await _frames()
 	u.check(gone[0], "TW4 Esc closes")
+	await _one_choice()
+	await _keys_only()
+	await _refusals()
+	await _small_glass()
+
+
+func _open(keeper: String) -> Trade:
+	var w: ExchangeWindow = Trade.new()
+	w.shop = ItemTrade.open(s, 0, keeper)
+	w._start(root, s, 0, 1.0)
+	await _frames(8)
+	return w as Trade
+
+
+func _framed(tw: Trade) -> Array:
+	return (tw._their_rows + tw._my_rows).filter(func(p: Dictionary) -> bool: return p["row"].chosen)
+
+
+## TW6: one frame, on what the card shows, whichever of hand and keys spoke last.
+func _one_choice() -> void:
+	var tw := await _open("market")
+	(tw._their_rows[0]["row"] as Control).grab_focus()
+	await _frames()
+	await Mouse.glide(root, Mouse.seen_part(tw._their_rows[2]["row"], root).get_center())
+	await _frames()
+	var f := _framed(tw)
+	u.check(f.size() == 1 and f[0]["items"][0] == tw._pick and tw._pick == tw._their_rows[2]["items"][0] and (tw._their_rows[2]["row"] as Control).has_focus(), "TW6 the pointer's choice is framed, shown and has the keys", f.size())
+	await _key(KEY_DOWN)
+	f = _framed(tw)
+	u.check(f.size() == 1 and f[0]["items"][0] == tw._pick and tw._pick == tw._their_rows[3]["items"][0], "TW6 the keys go on from there, and theirs is then the only frame", f.size())
+	tw.close()
+	await _frames()
+
+
+## TW7: buying and selling with the keys alone.
+func _keys_only() -> void:
+	var it := _make("wpn.short.knife", 81)
+	var tw := await _open("smith")
+	var c0 := _coin()
+	await _key(KEY_DOWN)
+	var want := tw._pick
+	await _key(KEY_ENTER)
+	u.check(want != null and tw.take == _things([want]), "TW7 a key lays what is framed on the counter", tw.take.size())
+	var cost := tw.shop.ask(want)
+	await _walk_to(tw, tw._acts.get_node("ActButton") as Control)
+	await _key(KEY_ENTER)
+	u.check(_coin() == c0 - cost and tw.take.is_empty(), "TW7 and the deal is made by keys alone", [c0, _coin(), cost])
+	c0 = _coin()
+	var mine := tw._my_rows.filter(func(p: Dictionary) -> bool: return it in p["items"])
+	if u.check(mine.size() == 1, "TW7 his own knife has its line", mine.size()):
+		await _walk_to(tw, mine[0]["row"] as Control)
+		await _key(KEY_ENTER)
+		var pay := tw.shop.pays(it)
+		await _walk_to(tw, tw._acts.get_node("ActButton") as Control)
+		await _key(KEY_ENTER)
+		u.check(_coin() == c0 + pay and g.item(it.item_id) == null, "TW7 a thing is sold by keys alone", [c0, _coin(), pay])
+	tw.close()
+	await _frames()
+
+
+## Presses the arrow that leads nearer, as a hand would, until `to` has the keys.
+func _walk_to(_tw: Trade, to: Control) -> void:
+	var way := PackedStringArray()
+	for _i in 40:
+		var at := root.gui_get_focus_owner()
+		way.append(str(at.name) if at != null else "nothing")
+		if at == to or at == null:
+			return
+		var d := to.get_global_rect().get_center() - at.get_global_rect().get_center()
+		var side := absf(d.x) > maxf(at.size.x, to.size.x) * 0.5
+		await _key((KEY_RIGHT if d.x > 0 else KEY_LEFT) if side else (KEY_DOWN if d.y > 0 else KEY_UP))
+		if root.gui_get_focus_owner() == at:
+			await _key((KEY_DOWN if d.y > 0 else KEY_UP) if side else (KEY_RIGHT if d.x > 0 else KEY_LEFT))
+	u.check(false, "the keys reach %s" % to.name, way)
+
+
+## TW8: a refusal says why in the line; a deal he cannot pay, or the keeper cannot, stands there with its reason and does nothing.
+func _refusals() -> void:
+	var hot := _make("wpn.short.knife", 90)
+	hot.owner_of_record = 77
+	hot.holder_id = int(g.ledger.slot_state(0)["person_id"])
+	var tw := await _open("smith")
+	for p: Dictionary in tw._my_rows:
+		if String(p["no"]) != "":
+			u.check(String(p["row"].instead[1]) != "" and String(p["row"].instead[1]) == tw.shop.refuses_short(p["items"][0], true), "TW8 the line says why he will not have it", GearCatalog.title(p["items"][0]))
+	var stolen := tw._my_rows.filter(func(p: Dictionary) -> bool: return hot in p["items"])
+	u.check(stolen.size() == 1 and String(stolen[0]["row"].instead[1]) == "stolen", "TW8 another man's knife is called stolen", hot.is_stolen())
+	var dear: Dictionary = tw._their_rows[0]
+	for p: Dictionary in tw._their_rows:
+		if int(p["price"]) > int(dear["price"]):
+			dear = p
+	var c0 := _coin()
+	s.surfaces.credit_coin(0, -(c0 - 1))
+	_coin()
+	await _click(dear["row"])
+	var deal := tw._acts.get_node("ActButton") as Button
+	u.check(deal.disabled and tw._line.text.contains("short") and tw._line.is_visible_in_tree() and _coin() == 1, "TW8 what he cannot pay he is told, and the button is still", tw._line.text)
+	s.surfaces.credit_coin(0, c0 - 1)
+	_coin()
+	tw.close()
+	await _frames()
+	for i in 14:
+		_make("wpn.heavy.great_axe", 120 + i)
+	tw = await _open("smith")
+	for p: Dictionary in tw._my_rows:
+		if (p["items"][0] as ItemModel).base_id == "wpn.heavy.great_axe":
+			tw.lay(String(p["key"]), 1)
+	await _frames()
+	deal = tw._acts.get_node("ActButton") as Button
+	u.check(tw.give.size() == 14 and deal.disabled and tw._line.text.contains("lay out"), "TW8 more than his purse he says so", [tw.give.size(), tw._line.text])
+	tw.close()
+	await _frames()
+
+
+## TW9: the smallest glass, at ordinary and at the largest letters: the way out, the balance and the deal stand on it, and a deal is made there.
+func _small_glass() -> void:
+	for ts: float in [1.0, 1.75]:
+		var vp := SubViewport.new()
+		vp.size = Vector2i(914, 514)
+		vp.handle_input_locally = true
+		root.add_child(vp)
+		var w: ExchangeWindow = Trade.new()
+		w.shop = ItemTrade.open(s, 0, "market")
+		w._start(vp, s, 0, ts)
+		await _frames(12)
+		var tw := w as Trade
+		var glass := Rect2(Vector2.ZERO, vp.size)
+		var press := func(c: Control) -> void:
+			var why: String = await Mouse.click(vp, c, false)
+			u.check(why == "", "TW9 the pointer gets hold of %s at %.2f" % [c.name, ts], why)
+			await _frames()
+		await press.call(tw._their_rows[0]["row"])
+		await _frames(4)
+		for c: Control in [tw.win.close_button, tw._acts.get_node("ActButton"), tw._acts.get_node("ClearButton"), tw._balance, tw._side_btn, tw.win.panel]:
+			u.check(c.is_visible_in_tree() and glass.encloses(c.get_global_rect()), "TW9 %s stands on the glass at %.2f" % [c.name, ts], c.get_global_rect())
+		var c0 := _coin()
+		var cost := tw.shop.ask(tw.take[0]) if not tw.take.is_empty() else -1
+		await press.call(tw._acts.get_node("ActButton") as Control)
+		u.check(_coin() == c0 - cost, "TW9 a deal is made there at %.2f" % ts, [c0, _coin(), cost])
+		var gone := [false]
+		w.closed.connect(func() -> void: gone[0] = true)
+		await press.call(tw.win.close_button)
+		u.check(gone[0], "TW9 Close closes at %.2f" % ts)
+		vp.queue_free()
+		await _frames()
