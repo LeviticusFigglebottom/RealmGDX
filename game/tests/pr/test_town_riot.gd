@@ -87,7 +87,7 @@ func _events() -> void:
 	var a := TownRiot.rows(evs, 102)
 	var by: Array = a.filter(func(r: Dictionary) -> bool: return r["sid"] == 7)
 	var other: Array = a.filter(func(r: Dictionary) -> bool: return r["sid"] == 8)
-	u.check(a.size() == 2 and by[0]["end"] == "given" and (by[0]["by"] as Array).has(55) and by[0]["why"] == "purse" and TownRiot.lasts(other[0]) and other[0]["ruler"] == 70,
+	u.check(a.size() == 2 and by[0]["end"] == "given" and (by[0]["by"] as Array).has(55) and by[0]["why"] == "empty" and TownRiot.lasts(other[0]) and other[0]["ruler"] == 70,
 		"TR2 the end of one town's rising is its own", a)
 	u.check(TownRiot.rows(evs, 140).is_empty() and TownRiot.rows(evs, 110).size() == 1, "TR2b after three weeks nobody speaks of it, and one without an end is not for ever", TownRiot.rows(evs, 110))
 
@@ -208,7 +208,7 @@ func _played() -> void:
 			"TR4 the word: %d coppers, and the cart is on the road" % cp, [prompt, purse() - p0, r1, carts.size()])
 	else:
 		for k in 6:
-			await D.click(TownRiot.PART + (":bread" if k < 4 else ":buy"))
+			await D.click(TownRiot.PART + (":food" if k < 4 else ":buy"))
 			await D.frames(6)
 			print("NOTE card: %s" % body())
 		var r2 := riot().of_town(v, sid)

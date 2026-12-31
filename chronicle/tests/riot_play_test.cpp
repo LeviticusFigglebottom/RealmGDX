@@ -3,7 +3,7 @@
 //   RP1 a quiet town, a wrong way, a wrong sum, a second end: refused with the reason, and nothing has moved
 //   RP2 BREAD   the town's barn has just so much more; it ends that minute, by him; its people think better of him; nothing ends it a second time
 //   RP3 WORD    a cart leaves a barn that night, paid from the ruler's chest and what he answered for; no grain is made
-//   RP4 WORD    where the chest is empty no cart goes: no_cart, and not a penny is taken; with enough of his own there is one
+//   RP4 WORD    where the chest is empty no cart goes: none_to_send, and not a penny is taken; with enough of his own there is one
 //   RP5 CROWD, WATCH: the granary open or the square empty, by who won; officers and townspeople mind it opposite ways
 //   RP6 the same twice, and across a save after it
 //   --plant: what he does never reaches the history; RP2, RP3 and RP5 must fail.

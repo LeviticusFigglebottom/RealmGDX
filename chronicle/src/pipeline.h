@@ -251,7 +251,7 @@ struct RiotState { EventId rose = 0; Tick since = 0, until = 0; EntityId ruler =
 RiotState riot_state(const World& w, EntityId town, i64 pledge_cp);
 RiotReject riot_check(const World& w, EntityId actor, EntityId town, i64 way, i64 amount);
 void apply_player_riot(World& w, const Command& c);
-const char* riot_reject_token(u8 reason);         // "no_riot" | "no_cart" | ...
+const char* riot_reject_token(u8 reason);         // "no_riot" | "none_to_send" | ...
 // Plots against a ruler (players.cpp, OP_P_PLOT, §20.12). plot_check is the whole validation rule, shared by the
 // applier and the bindings; the applier pushes {tick, slot, seq, 400 + PlotReject} to diagnostics.
 PlotReject plot_check(const World& w, EntityId actor, EntityId faction, u8 action, EntityId target, i64 amount);

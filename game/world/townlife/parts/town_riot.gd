@@ -19,7 +19,7 @@ const ROSE := 1
 const ENDS := {2: "heard", 3: "unheard", 4: "fed", 5: "given", 6: "opened", 7: "cleared"}
 const WAY_BREAD := 1
 const WAY_WORD := 2
-const WHY := {1: "purse", 2: "barns", 3: "untold"}
+const WHY := {1: "empty", 2: "barns", 3: "untold"}
 const LASTS := 3
 const LOOK_S := 1.0
 const LOOK_BACK := 6000            # events
@@ -95,7 +95,7 @@ static func _ruler(lv: Node, r: Dictionary) -> String:
 	for t: Dictionary in (ch.call(&"get_notables", 0) as Array if ch != null and int(r["ruler"]) != 0 else []):
 		if int(t.get("id", 0)) == int(r["ruler"]):
 			return String(t.get("name", "")).get_slice(" of ", 0)
-	return String(doc().get("no_ruler", "the crown"))
+	return String(doc().get("no_ruler", ""))
 
 
 static func _town_name(lv: Node, sid: int) -> String:
@@ -280,7 +280,7 @@ static func _have(lv: Node) -> int:
 
 
 static func dear(lv: Node) -> int:
-	return maxi(1, int((lv.get(&"session") as Object).get(&"surfaces").call(&"buy_price", &"grain")) * int((doc()["bread"] as Dictionary)["dear"]) / 100)
+	return maxi(1, int((lv.get(&"session") as Object).get(&"surfaces").call(&"buy_price", &"grain")) * int((doc()["food"] as Dictionary)["dear"]) / 100)
 
 
 static func days_words(n: int) -> String:
@@ -300,12 +300,12 @@ func page(tl: TownLife, lv: Node, sid: String, said: String) -> void:
 	else:
 		if said == "":
 			body = "%s\n\n%s" % [d["body"], (d["why"] as Dictionary)[r["why"]]]
-		var left := int((d["bread"] as Dictionary)["sacks"]) - given(lv, r)
+		var left := int((d["food"] as Dictionary)["sacks"]) - given(lv, r)
 		var have := _have(lv)
 		var price := dear(lv)
 		var money := TownLife.money_of(lv.get(&"session"), TownLife._slot(lv))
-		choices.append({"id": PART + ":bread", "text": String(d["row_bread"]), "enabled": have > 0, "hint": String(d["hint_bread" if have > 0 else "none_bread"]).format({"have": TownYear.age_words(have) if have < 100 else str(have), "left": TownYear.age_words(left)})})
-		choices.append({"id": PART + ":buy", "text": String(d["row_buy"]), "enabled": money >= price, "hint": String(d["hint_buy" if money >= price else "word_short"]).format({"price": price, "coin": price})})
+		choices.append({"id": PART + ":food", "text": String(d["row_food"]), "enabled": have > 0, "hint": String(d["hint_food" if have > 0 else "none_food"]).format({"have": TownYear.age_words(have) if have < 100 else str(have), "left": TownYear.age_words(left)})})
+		choices.append({"id": PART + ":buy", "text": String(d["row_buy"]), "enabled": money >= price, "hint": String(d["hint_buy" if money >= price else "word_short"]).format({"price": price, "sum": price})})
 		choices.append({"id": PART + ":word", "text": fill(lv, r, String(d["row_word"])), "enabled": true, "hint": String(d["hint_word"])})
 	choices.append({"id": "leave", "text": String(d["leave"]), "enabled": true, "hint": ""})
 	_show(tl, lv, sid, r, String(d["title"]), body, choices, who)
@@ -328,8 +328,8 @@ func _word_page(tl: TownLife, lv: Node, sid: String, r: Dictionary, who: String)
 		var goes := int(st.get("load", 0)) > 0
 		var hint := String(d["word_yes" if goes else "word_no"]).format({"from": _town_name(lv, int(st.get("from", 0))) if goes else "", "days": days_words(int(st.get("days", 0)))})
 		if money < cp:
-			hint = String(d["word_short"]).format({"coin": cp})
-		choices.append({"id": "%s:say%d" % [PART, cp], "text": String(d["word_free" if cp == 0 else "word_pay"]).format({"coin": cp}), "enabled": goes and money >= cp, "hint": hint})
+			hint = String(d["word_short"]).format({"sum": cp})
+		choices.append({"id": "%s:say%d" % [PART, cp], "text": String(d["word_free" if cp == 0 else "word_pay"]).format({"sum": cp}), "enabled": goes and money >= cp, "hint": hint})
 	choices.append({"id": PART + ":back", "text": String(d["word_back"]), "enabled": true, "hint": ""})
 	_show(tl, lv, sid, r, String(d["word_title"]), String(d["word_body"]), choices, who)
 
@@ -351,7 +351,7 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	if what.begins_with("say"):
 		return _say(t, lv, sid, r, who, int(what.trim_prefix("say")))
 	var price := dear(lv)
-	if (what == "bread" and _have(lv) < 1) or (what == "buy" and TownLife.money_of(lv.get(&"session"), TownLife._slot(lv)) < price) or not what in ["bread", "buy"]:
+	if (what == "food" and _have(lv) < 1) or (what == "buy" and TownLife.money_of(lv.get(&"session"), TownLife._slot(lv)) < price) or not what in ["food", "buy"]:
 		page(t, lv, sid, "")
 		return {"ok": false, "text": ""}
 	return _give(t, lv, sid, r, who, price if what == "buy" else 0)
@@ -362,9 +362,9 @@ func _give(t: TownLife, lv: Node, sid: String, r: Dictionary, who: String, price
 	var d := doc()
 	var b := book(lv)
 	var n := given(lv, r) + 1
-	var need := int((d["bread"] as Dictionary)["sacks"])
+	var need := int((d["food"] as Dictionary)["sacks"])
 	if n >= need:
-		var got := send(lv, int(r["sid"]), WAY_BREAD, need * int((d["bread"] as Dictionary)["measures"]))
+		var got := send(lv, int(r["sid"]), WAY_BREAD, need * int((d["food"] as Dictionary)["measures"]))
 		if not bool(got["ok"]):
 			page(t, lv, sid, "")
 			return {"ok": false, "text": String(got["reason"])}

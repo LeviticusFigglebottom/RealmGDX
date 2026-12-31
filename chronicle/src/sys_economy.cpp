@@ -916,7 +916,7 @@ void riot_day(World& w, Tick t) {
 // The ruler's officers mind with whom he stood (as at a tax refused), the town's own people of name mind it the other way round. No draw.
 constexpr i32 kRiotSide = 60, kRiotBread = 80, kRiotWord = 40;
 const char* riot_reject_token(u8 r) {
-    static const char* n[] = {"ok", "no_actor", "bad_town", "bad_way", "bad_amount", "no_riot", "no_cart"};
+    static const char* n[] = {"ok", "no_actor", "bad_town", "bad_way", "bad_amount", "no_riot", "none_to_send"};
     return r < RX_COUNT ? n[r] : "unknown";
 }
 RiotState riot_state(const World& w, EntityId sid, i64 pledge_cp) {
