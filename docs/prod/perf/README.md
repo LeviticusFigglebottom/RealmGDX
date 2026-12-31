@@ -586,6 +586,40 @@ runs, because of how far the region had streamed in.
   craft job by hand without `keys`, and my user-cache lookup read `keys[i]`. Fixed (a hand-filled job skips the
   user cache, as before it). The shipped cache check still passes.
 
+## At a dungeon's wall (December 31): what a body pays for small faces, and what did not help
+
+A body is stopped by faces, and a dungeon's wall is many small ones: 0 to some 200 triangles lie within half a metre of a man there, 1272 at one
+place in a blight (that level: 451 thousand in all). Counted headless on a busy PC: the counts are firm, the times rough.
+
+| pressed at | moves tried a tick by the step (before) | one tried move |
+|---|---|---|
+| open ground | 0 | - |
+| a plain box | 16 | 0.016 ms |
+| barrow | 12 to 14 | 0.3 to 0.8 ms |
+| catacomb | 14 | 0.8 to 2.8 ms |
+| blight | 1 to 11 | 4 to 14 ms |
+
+**Cured: the step.** `RigActor._step_up` tried every length of step at every height, each tick, in vain. Straight at a wall it now asks first whether
+the shortest is barred (`_barred`, two overlap questions). `tests/perf/test_wall_step.gd` takes each step the old way and the new from one stand.
+
+**Tried and dropped: fewer faces to walk against.** Do not try it again without a new idea.
+- Flat neighbours in one plane are joined already, whatever they are made of (`VoxelVolume.collision_from_grid`).
+- Closing the pits of 2 or of 4 voxels (a prototype, 24 places by the walls of blight, catacomb, barrow and cave), one `move_and_slide` in ms where he
+  touches the wall:
+
+| place | faces: true / 2 closed / 4 closed | ms: true / 2 closed / 4 closed |
+|---|---|---|
+| blight 1 | 8814 / 5306 / 2534 | 3.3 / 3.2 / 6.3 |
+| catacomb 1 | 708 / 570 / 384 | 2.0 / 2.0 / 1.0 |
+| catacomb 3 | 588 / 424 / 332 | 2.0 / 0.9 / 0.7 |
+| catacomb 4 | 696 / 518 / 354 | 0.2 / 1.1 / 0.2 |
+| catacomb 5 | 1986 / 724 / 368 | 1.0 / 2.3 / 2.0 |
+| barrow 1 | 468 / 400 / 294 | 1.2 / 1.1 / 1.1 |
+| cave 1 | 7812 / 5542 / 3238 | 11.3 / 11.5 / 9.4 |
+
+  Fewer faces, no steady gain in time, and he stands up to 7 cm elsewhere. Where he touches nothing a move costs 0.01 to 0.3 ms with any of them.
+- A ray costs 0.001 to 0.009 ms among the same faces: the lens and whatever else asks by rays does not pay for them. Bodies do, foes too.
+
 ## Round six (December 17, night): the 1% lows at their source, Continue 10.3 s
 
 Same conditions as round five: windowed, 1920x1080, High, through `gdrun.sh -m`. Total CPU load is given as avg /
