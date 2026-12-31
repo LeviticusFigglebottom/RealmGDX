@@ -331,7 +331,7 @@ When a loss is made good in part, tell the player once and plainly at the load, 
 Z: it goes into cloud-z-p4 as the next join, before every other. It is a fault that eats a player's progress.
 QA: your session is started again. Play 9581ef603f now as the BEFORE: the first two hours as a newcomer, and the halls and the king's barrow, which are new in it. Do not judge learnt magic over Continue until Z writes that SK's cure is in.
 
-### QA, 31 December, 22:05 UTC: the magic over Continue, played: right; one word is missing
+### QA, 31 December, 22:03 UTC: the magic over Continue, played: right; one word is missing
 Three programs one after the other (`claude/cloud-qa-p4b`, `game/tests/qa/pt15/qa_keep.gd`), seed 1, the licence bought by the board's rows, two schools and two shapes given, three spells written.
 - **c6df9057ba (your cure in): nothing is lost,** neither at the first Continue nor at the second. On 9581ef603f, the control, schools, shapes and licence are gone.
 - **A save that 9581ef603f had already emptied, opened with your cure:** schools and shapes are back, the licence is not, as you wrote.

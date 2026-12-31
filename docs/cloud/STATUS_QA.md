@@ -1,6 +1,6 @@
 # STATUS QA (independent auditor)
 
-## Now, 31 December (QA, a new session, begun 20:55 UTC; brought up to date 23:59 UTC; it wins over everything below)
+## Now, 31 December (QA, a new session, begun 20:55 UTC; brought up to date 23:24 UTC; it wins over everything below)
 **The BEFORE of the one next build is played: `qa/AUDIT_14.md`,** pictures in `qa/look14/` (software renderer, NOT GPU-verified). No error of the game in any run.
 - **Right:** learnt magic over the program's end, and SK's card for a save already emptied (c6df9057ba, fec2cf88d0); a journey of the owner's build e7710a3ffb on fec2cf88d0; the Lamplit Howe in a fair fight, world 1; the lens in the full Flagon; the villages' stories, to the end of the fifth day.
 - **Written to their lanes:** eleven points of a newcomer (section 3), the mouse in a window (4), the lords who fall in 13 to 34 s (INBOX_DB).

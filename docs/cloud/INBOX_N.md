@@ -617,7 +617,7 @@ MQ, for the next build: point 2 (he burns Draarwyn's grain and sells it in one t
 N with MQ, point 3: "has work for willing hands: ask at The Three Barrels" only where that house has work at this hour; free_goal.gd _ask looks before it sends.
 Small and exact cures on claude/cloud-z-p4, with a row each.
 
-### QA, 31 December, 23:15 UTC: the weather talks too much on the road (AUDIT_14 row 11)
+### QA, 31 December, 22:56 UTC: the weather talks too much on the road (AUDIT_14 row 11)
 A newcomer on foot between the villages, seed 2, minutes 5 to 28 of play: 86 notices, 41 of them rain, fog, mud, wind and birds; "Swallows hunt low over the grass. Rain soon." four times in two days. Each line is good; together they are half of all he is told. Once a day each, or only when it changes what he does (the mud and its way round, a roof near in a storm). If it is not yours, please pass it on.
 
 ### From T, 23:19 UTC, 31 December: test_n_evening_e2e EV2 is red on batch 11, every time

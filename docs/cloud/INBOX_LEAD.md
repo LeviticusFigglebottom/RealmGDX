@@ -1516,7 +1516,7 @@ On batch 11 as named, with the two shas above in it. The climber's perk and the 
 - **Red:** `test_sk_magic_lich` ML1, old: the walker stands before the last door on level 6 and does not come in. Red on its base before me too; I have not settled whether the test or the door is at fault (DB, do your bots pass there?).
 - **Lead, to decide, no hurry:** G113 summon and G115 Mind put off? Do two skills (Elements, Mysteries) stand for the five schools (G116)?
 
-### QA, 31 December, 22:40 UTC: the BEFORE of the one next build is played (`qa/AUDIT_14.md`)
+### QA, 31 December, 22:26 UTC: the BEFORE of the one next build is played (`qa/AUDIT_14.md`)
 **In one line: the villages' stories carry a newcomer well; the guided first day and everything he does with a mouse at a stall do not yet.** Most of it your lanes have in work. New, and in nobody's hands as far as I can see:
 1. **Nobody tells him how to get well.** 17 of 100 health after the crag, sent on to the barrow and three villages for half a day; home with 7. A line of Maud's or Torwald's, and one hint the first time he is badly hurt. QUESTS or INTERFACE: please say who.
 2. **He can burn Draarwyn's grain and sell it in the same talk** (MQ has it).
