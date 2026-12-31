@@ -1,6 +1,6 @@
-# Result 1231_213332_weapons-room7_gt9 (part, 1 to come, by GT9)
+# Result 1231_213332_weapons-room7_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-weapons-p8 @ 7126e1a2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 21:36 UTC: test_room_lens, test_whole_or_gone, test_tight_camera.** What is not named here is free.
 
@@ -10,6 +10,7 @@
 |---|---|---|---|---|---|
 | test_room_lens | 7126e1a2 | pass | 179 | 3.5 | 0 |
 | test_whole_or_gone | 7126e1a2 | **FAIL** rc=2 | 170 | 3.6 | 0 |
+| test_tight_camera | 7126e1a2 | pass | 94 | 3.5 | 0 |
 
 **test_whole_or_gone** @ 7126e1a2 (rc=2, 170 s)
 ```
