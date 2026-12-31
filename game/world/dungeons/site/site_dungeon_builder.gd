@@ -3376,10 +3376,10 @@ class _B extends RefCounted:
 			var rm: Dictionary = rooms[String(boss.room)]
 			mission_points["boss"] = {kind = "boss", pos = _boss_dais(rm), room = String(rm.id)}
 
-	## The middle of a room, or, where one laid out by hand has its great thing there, the nearest spot beside it a body stands on.
+	## The middle of a room, or, where its great thing stands on that very spot, the nearest one beside it a body stands on.
 	func _open_middle(rm: Dictionary) -> Vector3i:
 		var c := Vector3i(rm.c.x, rm.fy, rm.c.y)
-		if not bool((rm.r as Dictionary).get("bare", false)) or _stands(c):
+		if _stands(c) or not bool((rm.r as Dictionary).get("bare", false)) and not solid(c.x, c.y, c.z):
 			return c
 		for r in range(6, 72, 3):
 			for k in 16:
