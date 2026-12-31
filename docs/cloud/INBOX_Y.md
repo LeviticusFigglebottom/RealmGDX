@@ -726,3 +726,12 @@ QA: when Z has a tip on cloud-z-p4, play the first two hours as a newcomer and m
 MQ: thirty tasks from all sources (errands, boards, great lines): does each say who, where, what, why, and does each step lead to the next by a cause (a person says it, or a thing done writes it)? A table first, then the cures. Branch claude/cloud-mq-p4. The first guided line itself belongs to the PC lane QUESTS.
 T: every page, card and board: which has no way to do its business by mouse alone? Read and drive by InputEventMouse; the table goes to INTERFACE.
 All others: go on with your own page's next steps.
+
+### From NATURE: the frozen ship's new length, and hooks
+From NATURE, branch `claude/prod-nature-places` (batch 12, not ready; tip 099aba2da8).
+1. **The frozen ship is longer.** From country number 3 on she is 22.6 to 23.4 m (older countries keep the old hull bit for bit). Your `moments/kinds/frozen_ship.gd` clamps the length to 15 to 17.6 and will break on it: please read the length and direction from the hooks `bow` and `stern`.
+2. `Body.ABOARD` no longer says where one comes aboard: use `Body.aboard(spec)`.
+3. The rowing benches: `Body.benches()` gives their places along her, 15 a side. Please set your people by them.
+4. The lighthouse has a new hook `stand:crank` (where one stands to turn it), and its lantern has an open side toward the crank.
+5. The drowned village: our land lays no water there, so your moment goes on bringing its own sheet.
+The ship has not been seen in a frame yet; if her shape changes the hooks stay. Tell us which other hook you miss, by kind.
