@@ -20,9 +20,11 @@ func _run() -> void:
 	var was := {}
 	for i in 40:
 		var ml: Variant = ValleyLife.of(p.v).provider("magic")
-		var news := on_screen().filter(func(x: String) -> bool: return not was.has(x))
-		for x: String in news:
-			was[x] = true
+		var all_: Array = []
+		p._collect_text(root, all_)
+		var news: Array = all_.filter(func(x: Variant) -> bool: return not was.has(str(x)))
+		for x: Variant in news:
+			was[str(x)] = true
 		print("[told] +%d s | waits to be told %s | schools %s | card_hold %s held %s mounted %s modal %s | provider %s card %s | new on the screen: %s" % [i, str(c.mended), str(c.to_dict(0).get("schools")), p.v.card_hold(),
 			p.v.world.is_held(p.v.player_actor), ValleyMounts.of(p.v).is_mounted(0), p.v._is_any_modal_open(), str(ml), str((ml as Object).call(&"card")) if ml is Object and (ml as Object).has_method(&"card") else "-", " | ".join(PackedStringArray(news)).left(500)])
 		await p.idle(1.0)
