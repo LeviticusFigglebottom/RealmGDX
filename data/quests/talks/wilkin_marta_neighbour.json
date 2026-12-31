@@ -2,24 +2,10 @@
  "id": "wilkin_marta_neighbour",
  "who": "marta_quillfeather",
  "owner": "wilkin",
- "starts_when": [
-  "yes == false",
-  "no == false",
-  "over == false",
-  "found == false",
-  "sent == false",
-  "crag == false",
-  "watch == false",
-  "lives_here == true"
- ],
- "speaks_first": {
-  "within_m": 5.0,
-  "how": "calls_then_opens"
- },
  "nodes": {
   "start": {
    "says": [
-    "Wilkin? ... Oh, {name}. Come in. You'll have heard about Wilkin."
+    "Do I? It's Wilkin, {name}. You'll have heard."
    ],
    "again": [
     "Sit down, {name}."

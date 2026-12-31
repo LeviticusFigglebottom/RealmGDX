@@ -23,12 +23,6 @@
    ],
    "rows": [
     {
-     "id": "bed",
-     "say": "I need a bed.",
-     "service": "flagon:room",
-     "done_when": "roomed"
-    },
-    {
      "id": "below",
      "say": "They sent him down Hollowbone. I'm going after him.",
      "do": "yes",
@@ -47,6 +41,12 @@
      "when": [
       "heard == false"
      ]
+    },
+    {
+     "id": "bed",
+     "say": "I need a bed.",
+     "service": "flagon:room",
+     "done_when": "roomed"
     }
    ]
   }

@@ -9,12 +9,6 @@
    ],
    "rows": [
     {
-     "id": "bed",
-     "say": "I need a bed.",
-     "service": "flagon:room",
-     "done_when": "roomed"
-    },
-    {
      "id": "not_yet",
      "say": "Not yet.",
      "do": "asked",
@@ -29,6 +23,12 @@
      "answer": [
       "The sergeant goes on {term}, at noon. That's what he says. Four men and a ladder. It's a long time to sit in the dark."
      ]
+    },
+    {
+     "id": "bed",
+     "say": "I need a bed.",
+     "service": "flagon:room",
+     "done_when": "roomed"
     }
    ]
   }

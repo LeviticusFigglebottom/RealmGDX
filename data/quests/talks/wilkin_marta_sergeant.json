@@ -20,12 +20,6 @@
    ],
    "rows": [
     {
-     "id": "bed",
-     "say": "I need a bed.",
-     "service": "flagon:room",
-     "done_when": "roomed"
-    },
-    {
      "id": "said",
      "say": "I said that I would go.",
      "ends": true,
@@ -40,6 +34,12 @@
      "answer": [
       "Yes. So am I."
      ]
+    },
+    {
+     "id": "bed",
+     "say": "I need a bed.",
+     "service": "flagon:room",
+     "done_when": "roomed"
     }
    ]
   }

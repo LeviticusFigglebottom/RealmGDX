@@ -9,7 +9,8 @@
   "found == false",
   "sent == false",
   "crag == false",
-  "watch == true"
+  "watch == true",
+  "lives_here == false"
  ],
  "speaks_first": {
   "within_m": 5.0,

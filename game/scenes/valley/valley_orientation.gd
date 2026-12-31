@@ -399,7 +399,7 @@ func _apply_journey_road(l: OrientationLine) -> void:
 	var j: Variant = s.get(&"journey") if s != null else null
 	var road := String(((j as Dictionary).get("experience", {}) as Dictionary).get("road", "")) if j is Dictionary and (j as Dictionary).get("experience") is Dictionary else ""
 	_road_applied = true
-	if road != "sandbox":
+	if road != "sandbox" and takeover_info().is_empty():      # whoever takes over a life has a bed, and begins in that life: the guided road is a stranger's
 		ValleyFirstHour.of(host).shown_round = true      # the first hour brings one new system at a time
 		l.begin(slot)
 		return
@@ -1016,6 +1016,7 @@ func _tick_talks(l: OrientationLine) -> void:
 	if WilkinLine.has(f, "sent"):
 		for id: String in [ASKS, "wilkin_marta_found", AFTER_ALL, "wilkin_maud"]:
 			ts.call(&"finish", slot, id)
+	_keep(ts, "wilkin_neighbour", l.is_resident(slot) and not l.is_gone(LineT.MARTA) and not ["yes", "no", "crag", "tally", "met", "sent"].any(func(k: String) -> bool: return WilkinLine.has(f, k)), LineT.MARTA, "wilkin_marta_neighbour")
 	_keep(ts, "wilkin_after_all", WilkinLine.has(f, "no"), LineT.MARTA, AFTER_ALL)
 	_keep(ts, "wilkin_axe", _axe_row(l), LineT.ALDRIC, "wilkin_aldric_again")
 	if bool(talk_fact(slot, &"asks_today", LineT.MARTA)) and String(ts.call(&"running", slot, LineT.MARTA)) == "" and not bool(host.call(&"_is_any_modal_open")):
