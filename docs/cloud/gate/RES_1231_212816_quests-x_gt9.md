@@ -6,7 +6,7 @@
 
 **test_evening_by_mouse stops at its first click:** the arrival's card does not close when its button is pressed (test_first_evening_hall.gd:341), with the engine's `affine_invert: det == 0` twice before it. The row "GT9 probe" is the same test with one line more, `root.size = Vector2i(1280, 720)` (as PEOPLE's test_talk_scenes has it), in my own tree only: it says whether the headless window of 2 by 2 is the cause.
 
-**The first probe proves nothing (corrected 22:07 UTC):** it set the window's size at the start, and a print on c5d2fdd6 shows the window at 0 by 0 again by the time of the click. The button hears the press and is let go without the release (down, up, never pressed). The next probe sets the size right before the click: 1231_214555_quests-dd_gt9.
+**The first probe settles less than I wrote (corrected 22:07 UTC):** it set the window's size once at the start and did not look whether it was still so at the click; without it a print on c5d2fdd6 shows the window at 0 by 0 at the click. The button hears the press and is let go without the release (down, up, never pressed). The next probe sets the size right before the click: 1231_214555_quests-dd_gt9.
 
 **test_to_the_crag TC3:** the driver on foot sticks against rising ground 6 m, then 24 m short of the next points ((-18, 120), "ValleyTerrainCollision at 2.0 m"), and stands at (-32, 151) instead of the camp's edge at (-44, 178); nobody has seen him, so the last row is only about the way. Green on 7c55e52c without the interface (GT4). GT7 runs the same suite on QUESTS' newest 1e4043fb (1231_215034_quests-ff): red there too, it is the way; green there, chance or the join.
 
