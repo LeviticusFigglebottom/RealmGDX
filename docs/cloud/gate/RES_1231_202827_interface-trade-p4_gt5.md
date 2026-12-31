@@ -1,4 +1,4 @@
-# Result 1231_202827_interface-trade-p4_gt5 (partial, 21:22 UTC, by GT5; 7 of 8)
+# Result 1231_202827_interface-trade-p4_gt5 (FINAL, 21:26 UTC, by GT5; 8 of 8)
 - taken by GT5, 2026-12-31 20:58 UTC
 - branch: claude/prod-interface-p4 @ fd14ed76; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -11,8 +11,9 @@
 | test_mouse_business | **red** (exit 4) | 258 | 4.5 | 0 | 0 |
 | test_free_goal | PASS | 535 | 6.0 | 0 | 1 |
 | test_text_fit_world_cards | **red** (exit 12) | 508 | 5.1 | 0 | 1 |
+| test_overhaul_p6b_live_combat | **red** (exit 1) | 201 | 6.3 | 0 | 1 |
 
-Still to come: test_overhaul_p6b_live_combat
+
 
 ### test_mouse_business: failing lines
 ```
@@ -36,6 +37,11 @@ Still to come: test_overhaul_p6b_live_combat
   FAIL: 1.25 914x514 TX trade / market: no cut words at text 1.25 on (914, 514): 1, hidden Window/Column/Content/Columns/Theirs/@Label@11233 'Has 118 coppers to spend on you today' (1 > 0)
   FAIL: 1.25 914x514 TX trade / market / a thing looked at: no cut words at text 1.25 on (914, 514): 1, hidden Window/Column/Content/Columns/Theirs/@Label@11233 'Has 118 coppers to spend on you today' (1 > 0)
   FAIL: 1.25 914x514 TX trade / market / sold: no cut words at text 1.25 on (914, 514): 1, hidden Window/Column/Content/Columns/Theirs/@Label@11233 'Has 113 coppers to spend on you today' (1 > 0)
+```
+
+### test_overhaul_p6b_live_combat: failing lines
+```
+  [FAIL] [P6B-03] Live 4-slot weapon switching updates RigActor stances & single-pass ViewModel with 0 SubViewports -- archs=["arming_sword", "great_dane_axe", "recurve_bow", "spell_staff"] stances=["shield_guard", "heavy_2h", "bow_draw", "staff_channel"] subviewports=1
 ```
 
 ## Notes
