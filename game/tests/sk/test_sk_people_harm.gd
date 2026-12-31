@@ -265,6 +265,10 @@ func _throw_again(a: ValleyResidents.Agent, far: float) -> Array:
 	_pin(a)
 	var at := _middle(a)
 	LJ.stand(v, Vector3(at.x, 0.0, at.z) + Vector3(0.0, 0.0, far), at)
+	for _i in 60:                                   # the last throw's lens goes back behind him first: over his shoulder already it does not slide
+		await _physics(10)
+		if absf((v._player_aim_ray()["origin"] as Vector3).x - v.player_actor.global_position.x) < 0.05:
+			break
 	await _physics(20)
 	await J.look(self, v, at)
 	await _physics(20)
