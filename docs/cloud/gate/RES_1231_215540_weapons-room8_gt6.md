@@ -6,6 +6,25 @@ taken by GT6: suites test_tall_foe_in_hall, test_room_lens_places, 21:58 UTC. **
 
 **test_tall_foe_in_hall on b9f840b9: 3 of 7, a little better:** TF2 99 and 101 of 1238 ticks (122 and 119 on 7126e1a2), 0.85 and 0.28 s on end, still only the soles and still by a hair (-1.01, -1.02). TF1 unchanged, the one picture of the corner at 1.5 m from a foe of 2.5 m, to the last digit.
 
+**test_room_lens_places on b9f840b9: 8 of 12, 4 red, all RP1 (cut above the hips), one in each place.** The walls (RP3) and the changes of view (RP2) are green everywhere for the first time.
+- **The price is more cutting.** The cottage is the one place with the same walk as before (1345 ticks): 172 ticks cut, 82 on 7126e1a2; its near wall went from 13 % to 6 %. The other three are walked indoors now and have other lengths, so their shares do not compare: home 73 of 1189 (6.1 %), the Flagon 108 of 1993 (5.4 %), the delve 47 of 2642 (1.8 %).
+- **Still by a hair:** of the 15 places named, 14 have the hips at -1.00 to -1.07; one is at -1.18 (delve, -32.6/0.0/3.9). The arm there stands longer than it aims for ("0.84 of 0.26", "0.80 of 0.34", "0.50 of 0.26"): the lens is on its way in while he is already cut. So it may be the tilt that lags behind the arm, not where it settles (read off the numbers, not tried).
+- The home has his own eyes for 28 % of the walk now (5 % before, on another walk).
+```
+LENS cottage: 475 ticks, ROOM 100 %, OUT 0 %, between 0.0 %, cut above the hips 19.2 %, 0 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 4.4 %
+LENS cottage: 798 ticks, ROOM 87 %, OUT 11 %, between 1.6 %, cut above the hips 11.7 %, 1 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 8.5 %
+LENS cottage: 1345 ticks, ROOM 92 %, OUT 7 %, between 1.0 %, cut above the hips 12.8 %, 2 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 5.9 %
+LENS home: 392 ticks, ROOM 65 %, OUT 32 %, between 3.3 %, cut above the hips 11.7 %, 1 changes; nearest wall before the lens 0.00 m, nearer than 0.8 m 5.4 %
+LENS home: 645 ticks, ROOM 56 %, OUT 40 %, between 4.0 %, cut above the hips 11.3 %, 3 changes; nearest wall before the lens 0.00 m, nearer than 0.8 m 8.5 %
+LENS home: 1189 ticks, ROOM 69 %, OUT 28 %, between 3.3 %, cut above the hips 6.1 %, 4 changes; nearest wall before the lens 0.00 m, nearer than 0.8 m 5.6 %
+LENS flagon: 611 ticks, ROOM 100 %, OUT 0 %, between 0.0 %, cut above the hips 7.9 %, 0 changes; nearest wall before the lens 0.00 m, nearer than 0.8 m 2.5 %
+LENS flagon: 1065 ticks, ROOM 88 %, OUT 11 %, between 1.2 %, cut above the hips 5.4 %, 1 changes; nearest wall before the lens 0.00 m, nearer than 0.8 m 3.7 %
+LENS flagon: 1993 ticks, ROOM 90 %, OUT 8 %, between 1.3 %, cut above the hips 5.4 %, 3 changes; nearest wall before the lens 0.00 m, nearer than 0.8 m 3.1 %
+delve: 5000 places to stand, far (-109, 0, 13), tight (-5, 0, 14) (1.49), up <null>, down <null>
+LENS delve: 1242 ticks, ROOM 90 %, OUT 5 %, between 5.1 %, cut above the hips 2.0 %, 4 changes; nearest wall before the lens 0.00 m, nearer than 0.8 m 1.3 %
+LENS delve: 2642 ticks, ROOM 91 %, OUT 6 %, between 2.9 %, cut above the hips 1.8 %, 5 changes; nearest wall before the lens 0.00 m, nearer than 0.8 m 1.8 %
+```
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_tall_foe_in_hall | b9f840b9 | **FAIL** rc=4 | 46 | 3.5 | 0 |
