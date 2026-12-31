@@ -80,4 +80,4 @@ Rows 34 to 45, the cure they share: the card at the end of a talk used to say `"
 ## Not cured, and whose
 - **What a notice's title is about** ("Ruts in the Mud", "The Ledger") comes from the Chronicle's words and does not always fit the notice under it. MQ, with batch 12's stories.
 - **The crowded talk menus, and questions about people he has never heard of,** are not in this table: they belong to no task, and the order of 17:50 does not give them to me.
-- **No cold reader has read the new sentences,** and nobody has played the tasks with a mouse on this branch.
+- **Nobody has played the tasks with a mouse on this branch.** Two cold readers read every hand-over of the stories once (343, each theme); what they found is cured, and not read again.

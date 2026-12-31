@@ -7,7 +7,7 @@ I hold lane MQ and work on `claude/cloud-mq-p4`, from `fab4e31a8e`. If another M
 
 | Part | State |
 | --- | --- |
-| Why he goes on: the card at the end of a story's talk, the journal | cured; `test_stories_journey` 18 of 18, `test_story_lines` 19 of 19 |
+| Why he goes on: the card at the end of a story's talk, the journal | cured; `test_stories_journey` 18 of 18 (before the last change), `test_story_lines` 23 of 23. **Correction:** until 89bb8831de the check for causes (SL5) was written but never called, so the "19 of 19" I gave here did not hold it; it does now, over 280 sentences |
 | Villages: whoever speaks, or the thing found, names the next one | cured; `test_hamlet_book` 9 of 9 |
 | Notices: who asks, what, why, where; the journal keeps them | cured; `test_pleas_board` 10 of 10, `test_plea_book` 12 of 12 |
 | Errands: the place first, then the deed with the full name | cured; `test_quest_where` 21 of 22, the last row was the test's own and is mended, running again |
@@ -15,7 +15,7 @@ I hold lane MQ and work on `claude/cloud-mq-p4`, from `fab4e31a8e`. If another M
 | The wider list (30 suites) | asked of the runners, request `...mq-p4` |
 
 **Red, not ours:** `test_pleas_live` 81 of 82, PL11 (a hound and the interact key): the same on plain `fab4e31a8e`. `literal_lint`: `valley_law.gd:1210` 'Kill', a file we do not touch.
-**Not READY yet.** Not done: a cold reader, a play by mouse, the prehistoric theme played, Windows.
+**Not READY yet.** Two cold readers have read all 343 hand-overs of the stories, one a theme; they found some 60 faults, mostly one sentence serving several ways, and they are cured (a step now says the reason of the way he came). They have not read it again. Not done: a play by mouse, the prehistoric theme played, Windows.
 **For batch 12:** `cloud-mq-r31` and this branch change the same goal lines; the later join is mine to make.
 
 ## HANDOFF 30 December, evening (20:24 UTC; written for a new session on another account, read this first)
