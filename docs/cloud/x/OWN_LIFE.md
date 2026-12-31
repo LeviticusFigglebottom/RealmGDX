@@ -60,6 +60,11 @@ Used: PEOPLE's `TalkScenes` (one scene, the person set into it), PR's `KinCaller
 **PR's evening caller** stays silent in such a life on the first evening, so that one person comes and not two; the made-up debt goes.
 **First lessons:** hints at first need (first foe near: block, roll). I look first for what QUESTS and INTERFACE have, and add only a rule that they come to him too.
 
+**Settled since the page was written (31 December, evening):**
+- *The scene* runs on QUESTS' `StoryScene` (docs/DIALOGUE.md 5.1): whoever comes calls and speaks, the talk ends by itself, only what nobody said stands on a card. Built from its sha until it is in `cloud-z-p4`.
+- *PR:* the evening caller stays silent and the made-up debt goes in such a life; whoever is wed has their evening a day later. The steward is raised once, at the beginning, and his id kept (the list of commoners would name another in his place). What the ruler thinks of him is `realm_standing(..).ruler`; for anybody else `opinion_of`, with PR's new library.
+- *PEOPLE:* neighbours never greet him as a stranger; he may ask by name about bonds and household of the town's own store. Kin the Chronicle alone knows are told by whoever comes, through this lane's facts.
+
 ## 6. Order and proof
 1. Count by a running valley what is open in the first hour. **Done for three worlds (old_empire, dark_age, free_cities), seed 2, a guard and a ruler each: there is no want of matters.** On arrival each of the six had one plea open (a feud, a caravan, a debt, a lost thing), a story of the town, a village's work and two errands on the board; by seven the next morning also the town's own matter (the guild seat, the watch's pay) in all six; the ruler of the Old Empire had terms of war waiting. The guard had his sergeant, but no round yet at ten. So the quiet morning is quiet in the realm and not at his door, and the choice of ONE matter is the work, not the finding (`game/tests/life/count_matters.gd`).
 2. Noble and beggar, three seeds, a good year and a year of hunger or war. By keys and by mouse, New Journey to the matter's end and to his no; F5 and F9 in the middle of the talk.
