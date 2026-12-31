@@ -132,6 +132,11 @@ func _run() -> void:
 			rec.cell = was
 			_ok(seen and boy.way_clear(v), "WB5 P: one on his way back stops him, and none does not", [seen, boy.way_clear(v), best.occupants.map(func(x: Dictionary) -> Array: return [x.get("kind", "?"), best.cell_to_world(x.cell).distance_to(p), x.awake, x.alive])])
 		else:
+			var back: Array = (door.get(&"at") as Dictionary).get("back", [])
+			var in_way := best.occupants.filter(func(x: Dictionary) -> bool: return bool(x.alive) and not bool(x.get("db_seated", false)) and back.has(String(x.room_id)))
+			_ok(not in_way.is_empty(), "WB5 somebody keeps the way between his door and the way out", [back, best.occupants.map(func(x: Dictionary) -> Array: return [x.get("kind", "?"), x.room_id, x.alive, x.get("db_seated", false)])])
+			if in_way.is_empty():
+				rec.room_id = back[0] if not back.is_empty() else "none"      # (the row below is about his answer, not about the barrow's people)
 			var held := not boy.way_clear(v)
 			for r2: Dictionary in best.occupants:
 				r2.alive = false
