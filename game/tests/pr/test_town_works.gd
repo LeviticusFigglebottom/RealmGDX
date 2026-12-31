@@ -2,7 +2,7 @@ extends SceneTree
 ## Cloud PR gate: the crown's works are seen, and he may lend a hand (WorksCrew, TownWorks, SettlementCrowd.set_to_work).
 ## The near country's places, and two walled towns of the wide one, without a window:
 ##   TW1 every kind of work in every place has a heap clear of the houses, its people round it an arm's length apart, a tool for each and a model for all
-##   TW2 at ten and at three they stand at it, tool in hand; at half past twelve and in the evening nobody does; the same ones the next day
+##   TW2 at nine every one of them is there, whatever the work and wherever he lives; at ten and at three they stand at it, tool in hand; at half past twelve and in the evening nobody does; the same ones the next day
 ##   TW3 a matter's call and a given word go before it, each in its hours
 ##   TW4 nobody on a feast, a day of rest, in a siege, a plague or a curfew's hours; in hard weather they are under a roof
 ##   TW5 when it is over their days are as they were; PLANTED: a town without works has nobody called
@@ -144,6 +144,13 @@ func _laid(rev: int, where: String) -> void:
 				set_down.append([name_, row["work"], (c["who"] as Dictionary).size(), st.size(), near])
 			if str(c) != str(WorksCrew.of(tw.rec, tw.cast, tw.ctx, row, dz.bridges, sc.seed_val)):
 				set_down.append([name_, row["work"], "not the same twice"])
+			var all: Array = (c["who"] as Dictionary).keys()
+			all.sort()
+			sc.set_to_work(tw.idx, c)
+			var nine := at(tw, 9.0)
+			if nine != all:
+				gone.append([name_, row["work"], "at nine", nine.size(), all.size()])
+			sc.set_to_work(tw.idx, {})
 			print("NOTE %s, %s: %d people, the heap %.0f m from the middle, %.0f m from the road's mouth" % [name_, row["work"], (c["who"] as Dictionary).size(), (c["at"] as Vector2).distance_to(tw.rec["pos"]), (c["at"] as Vector2).distance_to(tw.rec.get("arrival", tw.rec["pos"]))])
 		var crew: Dictionary = crews[TownYear.WORK_KINDS[1 + n % 5]]
 		var who: Array = (crew["who"] as Dictionary).keys()
@@ -259,9 +266,10 @@ func free_now(tw: SettlementCrowd.Town) -> Array:
 	return out
 
 
-## Frames until the whole crew stands there (they are all walked by the round robin), at most a while.
+## Frames until the whole crew stands there, two minutes at most. The new day is laid out by a worker: when it is through only after the jump of the
+## clock, nobody is set down at the heap, they walk there from where they were (seen: a hundred metres, 85 s; twenty seconds were too few).
 func gather(sid: int, want: int) -> Array:
-	for _i in 1200:
+	for _i in 7200:
 		await physics_frame
 		if town(sid) != null and keys_at(town(sid)).size() >= want:
 			break
@@ -329,7 +337,7 @@ func _journey() -> void:
 	var live := await wait_live(sid)
 	LJ.dry_sky(v)
 	for _d in 4:                                         # a feast or a day of rest is let go by
-		await hour_to(9.5)
+		await hour_to(8.5)                               # early: whoever has the whole village to cross is there long before noon
 		works().look(v)
 		if town(sid).day.has("site"):                    # ("called" is not enough: a matter calls people on a feast, too)
 			break
@@ -410,11 +418,11 @@ func _journey() -> void:
 	u.check(want2.size() >= 3 and again == want2 and purse() - p2 == 2 * coin and TownWorks.done_today(v) == 3 and not last_ids.has(TownWorks.PART + ":hour"), "TW7b after noon the same people, and three hours are enough for a day",
 		[again, want2, purse() - p2, TownWorks.done_today(v), last_ids])
 	# ---- it is over
+	await hour_to(10.0)                                  # the hour first: asked for after the days, it was ten o'clock of the day after next
 	while TownLife.today(v) <= int(f["w"]["last"]):
 		ValleyOrientation.pass_minutes(v, 1440)
 		await D.frames(4)
 	LJ.dry_sky(v)
-	await hour_to(10.0)
 	await D.frames(300)
 	var w9 := TownWorks.running(works()._works(v.session.chronicle), sid, TownLife.today(v))
 	await to_heap_of(f, rec)
