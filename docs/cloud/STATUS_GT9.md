@@ -2,7 +2,7 @@
 
 ## Now (31 December)
 
-Heartbeat: 2026-12-31 22:12 UTC (running: 1231_200857_people-p4tip_gt9 test_talk_named, 1231_200857_people-p4tip_gt9 test_look_choices; 11 suites waiting)
+Heartbeat: 2026-12-31 22:20 UTC (running: 1231_221043_weapons-room9_gt9 test_wall_camera, 1231_220719_quests-hh_gt9 test_orientation_line; 15 suites waiting)
 
 - 2026-12-31 20:56 UTC: a new session has started; building the Linux toolchain, then the lower half of the lead's list of 21:00 UTC from its end.
 
