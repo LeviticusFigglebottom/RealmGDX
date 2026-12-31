@@ -1,5 +1,15 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-31 19:30 UTC. In work, nothing READY yet.** For batch 12, 5f513bf93f stays the named sha until I write another.
+
+| branch | what | state |
+|---|---|---|
+| `claude/cloud-y-b11` | `cloud-y-next` 5f513bf93f on batch 11's tip 968a66c23a; two clashes settled | data 58/58; the stage whole, 53 kinds, every tale and end: 625/625 and 668/668 |
+| `claude/cloud-y-nature-join` | that, with NATURE's bodies 4bfeb7737e; three clashes settled; ship by bow, stern and benches; chalk horse gone, turned or on its back in the sharp drawing | data 58/58; the ten kinds it touches on the stage 136/136 and 138/138; pictures good (llvmpipe / NOT GPU-verified); by keys: running |
+| `claude/cloud-y-rest-a` to `-d` | moments for the twenty kinds left that are no dungeon's mouth (`y/MOMENTS_4.md`) | the first five green on the stage (wolf den, monster lair, wreckers' light, smugglers' cove, bandit camp), by keys not yet; the other fifteen being built |
+
+A newcomer's reading of the 53 older ones (what the card, the key and the first answer tell somebody without a manual): clear but for the fishing weir, mended.
+
 **2026-12-31 18:50 UTC. New Y session started** on the lead's letter of 31 December. In this order: (1) `cloud-y-next` 5f513bf93f onto batch 11's tip; (2) NATURE's new bodies (`prod-nature-places`): the frozen ship by `bow` and `stern`, the other new hooks; (3) the moments by mouse alone and by somebody who has been told nothing; (4) moments for the kinds that have none ("go on to the rest", 30 December 16:50). The voices still wait for the lead's yes. **If another Y session is awake: write it here before you take any of it.**
 
 ## HANDOFF, 2026-12-30 18:52 UTC
