@@ -1190,6 +1190,8 @@ const RIDE_STREAMS := Vector2(6.6, 10.5)   # m/s
 const RIDE_SWINGS := 0.05                  # s: so far its hem is thrown by each m/s he goes down or up
 const CROUP := 5.5                         # voxels under his hips her croup is: what is left of the cloak lies on it
 const RIDE_SHARES := [0.8, 1.0, 1.15]      # of the pace's slant, link by link
+const RIDE_FLUTTERS := [0.0, 0.10, 0.26]      # rad: at the gallop a wave runs down it, the hem beats most and last
+const RIDE_BEATS := 13.0                      # rad/s
 const RIDE_BENDS := 0.8                    # rad: it breaks over the saddle
 static var cloak_astride_dead := false     # a planted fault: in the saddle it neither streams nor swings nor lies on her (test_cloak_rider)
 const CLOAK_SLANT_K := 16.0                # 1/s ...
@@ -1212,6 +1214,7 @@ var _cloak_v := PackedFloat32Array([0.0, 0.0, 0.0])      # rad/s
 var _cloak_gains := 0.0                    # how fast he gets going (m/s2)
 var _cloak_turn := 0
 var _cloak_at := Vector3.INF
+var _rides_t := 0.0
 var _cloak_goes := 0.0                     # how fast he goes (m/s, eased)
 static var CLOAK_LEGS := [["upper_leg_r", "lower_leg_r", "foot_r"], ["upper_leg_l", "lower_leg_l", "foot_l"]].map(
 	func(leg: Array) -> Array: return leg.map(func(b: String) -> int: return FigureOps.bone_index(StringName(b))))
@@ -1368,6 +1371,10 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 		var low := cos(a[0]) * float(lens[0]) + cos(a[1]) * float(lens[1])
 		a[2] = maxf(a[2], acos(clampf((croup - low) / float(lens[2]), 0.0, 1.0)))
 		a[1] = maxf(a[1], a[2] - RIDE_BENDS)
+		var beats := smoothstep(RIDE_STREAMS.x, RIDE_STREAMS.y, _cloak_goes) * (1.0 - maxf(cloak_heavy, float(_pinned)))
+		_rides_t = fposmod(_rides_t + dt * RIDE_BEATS, TAU * 10.0)
+		for i in [1, 2]:                               # (never down into her: up from where it lies)
+			a[i] += float(RIDE_FLUTTERS[i]) * beats * (0.35 + 0.65 * sin(_rides_t - 1.3 * i) + 0.25 * sin(_rides_t * 1.7 - 2.1 * i))
 	var close := maxf(cloak_heavy * CLOAK_HEAVY, 0.0)
 	for i in 3:
 		a[i] = minf(a[i], CLOAK_MOST if not astride else 1.45)

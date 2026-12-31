@@ -5,6 +5,7 @@ extends SceneTree
 ##   CR2  at the trot its hem swings, and never jumps
 ##   CR3  at the gallop it streams, clearly further out than at the trot
 ##   CR5  at the trot it is no board: its last link lies out from the first by BREAKS at least, over the saddle's edge
+##   CR6  at the gallop a wave runs down it: the angle between its first link and its last goes to and fro by FLUTTERS
 ##   CR4  its hem lies on her croup and does not go into it
 ##   PLANT  as it was (cloak_astride_dead): CR3 or CR4 is red
 ##   godot --headless --fixed-fps 60 --path game --script res://mounts/tests/test_cloak_rider.gd
@@ -13,6 +14,7 @@ const Smooth := preload("res://mounts/tests/ride_smooth_stage.gd")
 const Sheet := preload("res://tools/motion/stand_sheet.gd")
 const HANGS := 0.62                 # rad
 const BREAKS := 0.35                # rad
+const FLUTTERS := 0.2              # rad
 const INTO := 0.04                  # m
 var _p := 0
 var _f := 0
@@ -71,6 +73,7 @@ func _run() -> void:
 		_ok("CR1", got[gait].laid and got[gait].top < HANGS, "%s: its upper half %.2f rad from the plumb line" % [gait, got[gait].top])
 	_ok("CR2", got.trot.swing > 0.02 and got.trot.jump < 0.03, "trot: the hem swings %.3f m, at most %.3f m in a tick" % [got.trot.swing, got.trot.jump])
 	_ok("CR5", got.trot.breaks > BREAKS and got["trot as it was"].breaks < BREAKS, "trot: from its first link to its last it bends by %.2f rad; as it was %.2f" % [got.trot.breaks, got["trot as it was"].breaks])
+	_ok("CR6", got.gallop.flutter > FLUTTERS and got["gallop as it was"].flutter < FLUTTERS, "gallop: it bends to and fro by %.2f rad; as it was %.2f" % [got.gallop.flutter, got["gallop as it was"].flutter])
 	_ok("CR3", got.gallop.hem > got.trot.hem + 0.12 and got.gallop.top > got.trot.top + 0.2, "gallop: the hem %.2f m out, %.2f at the trot; its upper half %.2f and %.2f rad" % [got.gallop.hem, got.trot.hem, got.gallop.top, got.trot.top])
 	for gait: String in ["halt", "trot", "canter", "gallop"]:
 		_ok("CR4", got[gait].into < INTO, "%s: the hem %.3f m into her croup at most" % [gait, got[gait].into])
@@ -90,6 +93,8 @@ func _ride(hb: HorseBody, a: RigActor, gait: String) -> Dictionary:
 	var r := {laid = false, top = 0.0, breaks = 0.0, hem = 0.0, swing = 0.0, seen = 0, jump = 0.0, into = 0.0, v = 0.0}
 	var lo := INF
 	var hi := -INF
+	var least := INF
+	var most := -INF
 	var was := INF
 	var n := 0
 	for i in 200:
@@ -104,7 +109,10 @@ func _ride(hb: HorseBody, a: RigActor, gait: String) -> Dictionary:
 		n += 1
 		r.top += a.rig._cloak_a[0]
 		var l0: Vector3 = a.rig._cloak_links[0].basis.y.normalized()
-		r.breaks += l0.angle_to(a.rig._cloak_links[2].basis.y.normalized())
+		var bent := l0.angle_to(a.rig._cloak_links[2].basis.y.normalized())
+		r.breaks += bent
+		least = minf(least, bent)
+		most = maxf(most, bent)
 		var out: float = a.rig._cloak_off.x
 		r.hem += out
 		lo = minf(lo, out)
@@ -120,5 +128,6 @@ func _ride(hb: HorseBody, a: RigActor, gait: String) -> Dictionary:
 	r.breaks /= maxf(1.0, n)
 	r.hem /= maxf(1.0, n)
 	r.swing = hi - lo
+	r.flutter = most - least
 	r.v = hb.speed
 	return r
