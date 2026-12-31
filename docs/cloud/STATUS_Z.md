@@ -16,17 +16,19 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
-### OPEN: `claude/cloud-z-p4` c6df9057baa1a746d31979df463ae635e482e48e
+### OPEN: `claude/cloud-z-p4` f4d233cad2a9ea6dbe8188f95f1a23bcbfd79410
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
 | N `cloud-n-p4` 9d09b3d0c7 and its test 8bd765cb1b, READY | he sits down in an ale hall (EV2), the hound behind him, the row to court | the whole evening in three villages green (9581ef603f); hound 6 of 6 on 187a6288f6 |
 | **SK `cloud-sk-magic-kept` 1110e4bbc0, READY 21:00 UTC** | **learnt magic comes back on Continue; whatever a save holds for a store that registers late is kept** | **SK's own suite every_store_read_back green on the join** (187a6288f6), save_worst green |
-| CREATURES `prod-creatures-p4` 95700f926b, READY by the lead's word | the round horse and mule | lints; creatures, saddle_fight, ride_to_barrow run now |
+| CREATURES `prod-creatures-p4` 95700f926b, READY by the lead's word | the round horse and mule | on c6df9057ba: every script loads, saddle_fight, ride_to_barrow green. test_creatures: BAKED (48 kinds stale, the bake; its planted row falls with it, for the horse is stale) and **FLOOR boss_roost_dragon, 2.58 m of a wing in the ground in its leap**: CREATURES to judge |
+| U `cloud-u-news-p4` 5002afa715, READY 21:33 UTC | an answer no longer than the page, the quarrel's people named, the siege's sack on the ground | lints; its two suites run now |
+| WE `cloud-we-p4` 71fae76639, READY 21:40 UTC | whoever rides meets people on the road again | lints; its neighbours run now |
 
 **The tools list on 9581ef603f: 117 of 118.** Red: mod_lint, `composer.json` and `ideas.json` have no registry row; DB has the rows on its tip (8b5d63845c), they come with its READY.
 Mine: `watch.json` and `light.json` stood twice in the registry (git did not clash): once now. PS6 of place_shortcuts mended.
-**Waiting:** WE `cloud-we-p4` f0f183c9e3 (for its gate), AU `cloud-au-p4` (the lead's word: in this build), INTERFACE `prod-pointer`, PEOPLE's talk menu (`prod-people-p4-menu`; U's is withdrawn), X's houses `cloud-x-homes-p4` 05a906adae (READY; the lead has not said, asked 21:12 UTC), and with them CT's insides.
+**Waiting:** AU `cloud-au-p4` (the lead's word: in this build), INTERFACE `prod-pointer`, PEOPLE's talk menu (`prod-people-p4-menu`; U's is withdrawn), X's houses `cloud-x-homes-p4` 05a906adae (READY; the lead has not said, asked 21:12 UTC), and with them CT's insides.
 **For batch 13 or 14, not here:** W `cloud-w-stall-join` 6be0ebf871, READY 20:50 UTC.
 **What I take: a sha with the word READY.** Order when they come: INTERFACE (`prod-pointer`, not T's beside it), DUNGEONS' king, N, PEOPLE, WEAPONS, MOTION, CREATURES, ROOMS, QUESTS, MQ, AU, T. Tried together at 18:55 UTC: only small clashes (written to the five it concerns). X's rooms, stall and join14 are held as W asks (they carry baae5cedf1).
 
