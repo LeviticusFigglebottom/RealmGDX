@@ -16,7 +16,7 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
-### OPEN: `claude/cloud-z-p4` f934d5280a9039a8f8ee7c93a765a9717b44518a
+### OPEN: `claude/cloud-z-p4` fc170bc26893b935f93f630f3de99f01e2a5c704
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
@@ -38,6 +38,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | N `cloud-n-ask-p4` a4ee8fe9f5, READY 23:22 UTC | the goal line sends him for work only where a house pays for it now | lints; its words stand in place of MQ's for the same finding |
 | INTERFACE `prod-pointer` at 7a2c232ae2, READY (not the branch's tip) | the pointer is free on every page and card, the arrival's click counts, the drag into the empty chest, the book's Close | lints; card_to_read and roll_key put in the list by me |
 | T `cloud-t-p4` 7e49e2907e, READY | every page by the mouse alone | lints |
+| PERF ada2be9257 and 1f6b7089ab, picked singly from `prod-perf-p4`, READY | a deed's frame words only its own place's quests | lints; deed_frame and living_valley_integrated queued. No number to anybody: cured in the bare session, not measured in the game |
 
 **The whole tools list on bba91febd6: 116 of 118.** Red: mod_lint (`composer.json`, `ideas.json`: DB's rows come at its READY) and voice_lint (mended since, green one by one). **A round of 22 suites is queued on f934d5280a:** the first evening, all pages by mouse, the map, MQ's, N's and U's.
 **A round of 16 suites runs on fdc1e5fd6b, the same tree, after a fresh import.** N's stall 99b71e7ae8 is in since (READY 22:55 UTC). So far green on it: every script loads, **the first evening by keys 15 of 15**, turns_round, look_choices, talk_named, talk_scenes, flagon_own_hall, flagon_upper, two_rooms, town_givers, every_store_read_back, first_evening_hall; test_creatures but for the bake's two rows (the dragon's wing is cured). **On aceb9b5617 (up to AU):** every script loads, people_harm, **killing_in_the_hall whole** green; the first evening by keys 14 of 15, FE3: he fell 1.5 m beside Marta where the test set him down (AU's trace); mended in the test, runs again now. toll_takers_strike: no verdict, no toll-takers in 25 minutes' walk; runs again longer.
