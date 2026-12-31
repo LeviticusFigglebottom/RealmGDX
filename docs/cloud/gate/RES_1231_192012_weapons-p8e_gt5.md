@@ -16,3 +16,4 @@ SCRIPT ERROR: Parse Error: There is already a variable named "hips" declared in 
 ## Notes
 - test_every_script_loads: it runs on 927a34ee (RES_1231_190201_weapons-lock_gt5); only player_controller.gd and one test changed since, and every suite here loads the first.
 - test_every_script_loads runs on 927a34ee instead (RES_1231_190201_weapons-lock_gt5); since then only player_controller.gd and one test changed.
+- **test_whole_or_gone does not load on 1973f33f: 'There is already a variable named "hips"', line 207 (the first stands in line 191).** No verdict on the game. It runs once more with the second one renamed in lines 207 to 209, in a copy, nothing else touched: row test_whole_or_gone_second_hips_renamed.
