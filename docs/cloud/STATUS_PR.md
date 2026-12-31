@@ -1,13 +1,13 @@
 # STATUS PR
 
-## Now: 31 December, 23:06 UTC (this section wins over the handoff below)
+## Now: 31 December, 23:48 UTC (this section wins over the handoff below)
 A new PR session, begun 18:55 UTC. **If another PR session still runs, write it here.**
 
 | For | Branch, full sha | State |
 |---|---|---|
 | Batch 12 | `claude/cloud-pr-third-day` ae5e6d872f, `claude/cloud-pr-log-owed` 2590eee742, `claude/cloud-pr-weddings` b539dc8dd1 (new library) | **READY**, as in the handoff |
 | Batch 13, new library | `claude/cloud-pr-b13` fd533c1714161b266bd23888e4331dfeda60133a (holds the three above) | **READY**, see below |
-| Batch 13 | `claude/cloud-pr-works-seen` 228e2be45ed775cf94795f2a096159febe07bb51 (on b13); joined on batch 11: `claude/cloud-pr-works-on11` 6473da8cd2 | the crown's works are seen, and he may lend a hand: its gate is green, TW1 to TW9, by keys in a village, laid out in three near places and two walled towns; every one of them is there by nine. Green on the joined sha still to come |
+| Batch 13 | `claude/cloud-pr-works-seen` 228e2be45ed775cf94795f2a096159febe07bb51 (on b13); joined on batch 11: `claude/cloud-pr-works-on11` 6473da8cd2 | the crown's works are seen, and he may lend a hand: its gate is green, TW1 to TW9, by keys in a village, laid out in three near places and two walled towns; every one of them is there by nine. **Red on the joined sha:** by keys one of four called never comes, for he has gone to the next village that day; the laid part and every script are green. In work |
 | Batch 13, for MQ to read first | `claude/cloud-pr-owed` | *Owed*: who asks for him now says at what hours; endings being played |
 | Batch 14, new library | `claude/cloud-pr-trial` | WIP: the one who spoke for a risen town before the bench; the Chronicle's half stands with its own gate, the game's half is being built |
 | Batch 14, new library | `claude/cloud-pr-riot-seen` (holds `cloud-pr-riot`, works-seen and b13) | WIP: the riot in the game, all three ways written, not yet played |
@@ -31,7 +31,8 @@ A new PR session, begun 18:55 UTC. **If another PR session still runs, write it 
 - Two faults of mine found by playing: in a city most of the crowd was still on its way at half past nine (now those who live near go), and in villages there was no room for all. All four ways are green on the version with both cured; in the village one row was counted wrong by the gate itself (one of the crowd stood in line at the baker's) and runs again.
 - **For the PC's eye** (nobody has seen it): dark age, seed 31, a journey begun in year 50, 35 days in, at ten in the morning before Loraholt's granary: the crowd from behind and from the side, the watch with its staves, a fight of three, and the old planks beside the door the day after *opened*. Seed 82, 29 days in, the village Ulomund, the same without a watch.
 - **His own town** (the lead's order of this evening): fourteen of the Chronicle's own commoners by name, none with a name of the cast, three in the watch's coat. Told, spoken with, and ended by blows on the crowd's side (5 of 5) or with six sacks of grain (4 of 4), F5 and F9 (Wide Country, seed 44).
-- `chronicle_ci` whole again on riot-seen, with the bands' tool in it: green.
+- `chronicle_ci` whole again on riot-seen, with the bands' tool in it: green. `data_tools_ci` on riot-seen: **112 of 112**. On ruler-works the whole `chronicle_ci`: green.
+- **First seeds:** with the risings in the history the Dark Age's card is no longer true (seed 14: 186 people under a crown, where the card says a chiefdom of 340 and more). A new one is being looked for on the trial's library, which moves the histories last. Batch 13 is not touched by this.
 - **Not there yet:** the second theme has no words for it; no picture has been seen; the crier does not cry it. What fourteen bodies more on the square cost the picture only the PC can measure (`TownRiotCrowd`, seed 44, second day, ten in the morning).
 
 **Next, by the lead's letters of 21:50 and 22:00 UTC:** the riot whole; the trial (X has been asked for the bench: INBOX_X); my kinds' rows in MQ's table (court, offices, succession, weddings) when it stands on the hub or a branch.
