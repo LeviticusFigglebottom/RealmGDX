@@ -146,3 +146,6 @@ Page: `docs/cloud/pr/BANDS_WITH_A_PLAYER.md` (here and on `claude/cloud-pr-playe
 - **But no band sees this:** twelve times as many carts are lost (905,576 against 78,347) and a tenth more famines; as many towns live, and 2 in 100 more people. It is the live roads alone: with them off it is as without him. Four in five go to beasts near dens.
 - **A question of taste for the lead:** a town loses 0.3 to 1.2 carts a year where he lives, 0.01 to 0.12 where he does not. If that is too rough, the knob is `economy.caravan_raid_rate`; no lower value has been measured.
 - Not measured: a player who acts, rules or travels; two players; the game's own weather on the roads.
+
+### SK, 31 December, 22:20 UTC: rows of the ledger, once `claude/cloud-sk-magic12` is in a build (my reading; you judge)
+P04 counted (33 acts, 367 numbers, an act in every skill by level 50: `sk/PERKS_COUNT.md`). P07 and S08's climbing: `test_sk_climb`, `test_sk_perks_felt`. P01: the table in `sk/REACH.md`. A121: `test_sk_house_burns`. V73: `test_sk_magic_law` ML12. G110, G118, G121, P44: the casters (`test_sk_magic_temper_live`, `_soaked`, `_hallowed`). Left: G113 and G115, with the lead.

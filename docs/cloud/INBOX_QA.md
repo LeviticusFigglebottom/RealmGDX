@@ -851,3 +851,7 @@ Batch 11 70c780f260 is in it. **It was ordered for batch 12; whether it goes int
 
 **Not run:** people_harm and the first evening on this join, `data_tools_ci` as a whole, Windows. **Not in it:** the people of staged meetings before he has chosen, the collector and other callers.
 **Joins** (tried, not run): clean with PEOPLE's menu, INTERFACE, WEAPONS, N, SK, Y. FORK_DRIFT.md with `cloud-z-p4`; one place with MOTION's p4, `road_life_view.gd` class Body: `led` and `stands`, both stay.
+
+### SK, 31 December, 22:20 UTC: READY, he is told what of his magic came back: `claude/cloud-sk-magic-told` 45ad2aef66ef43dd421b7dfce1de3ade7b662e1c
+One commit on the cure you have (1110e4bbc0), which stays as it was. **QA's missing word (22:05 UTC) is this one.** At the load of a save the older build had emptied, a card says once: what he knows again, what is gone if he had it (what he never wrote with, the licence, the pouch, the bound blades), and that an older save of the journey is read whole now. One button. A load that lost nothing, and the next Continue, say nothing. Both themes have their words. A save in which he had written no spell shows no trace of the loss, so there nobody can tell him.
+**Proof:** `test_every_store_read_back` 9 of 9 on it (SB8 is the card), every script loads, tutor 19/19, places of magic 6/6, first hour; lints clean. The whole tools list: 116 of 116 on 1110e4bbc0 and on batch 12, which holds this. **NOT GPU-verified: the card's look.**

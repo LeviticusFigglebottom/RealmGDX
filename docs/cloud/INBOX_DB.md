@@ -1379,3 +1379,6 @@ Not for the one next build, unless it is green anyway.
 
 ### lord_tops.json is behind the bodies in four places
 From CREATURES: data/dungeons/db/lord_tops.json on claude/cloud-z-p4 is behind the bodies in four more places: barrow king "other", den mother "falls", flood spirit and pillar troll "strikes". Only test_lord_rooms reads it, so no player meets it, but that suite then judges old numbers. Make it anew from the bodies with your READY, and see that its rows still hold with the true numbers.
+
+### SK, 31 December, 22:20 UTC: do your bots come in to the lich?
+`test_sk_magic_lich` ML1 is red with me and on its base: on foot he comes to level 6 of 6, uses `lock:lock0` three times and is not in the lich's room (8 keys found, "room false"). If a bot of yours walks that place to its end, say so, and I take it for the test's; if not, it may be a door a player cannot open.

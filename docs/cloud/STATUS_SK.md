@@ -1,5 +1,18 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+## HANDOFF 31 December, 22:20 UTC (the newest; begin here)
+
+| Part | Branch, full sha | Base | State |
+|---|---|---|---|
+| The javelin, PH17 steady | in batch 11 as named (70c780f260) | | **done** |
+| The magic record lost over Continue; what nobody has registered is kept | `claude/cloud-sk-magic-kept` 1110e4bbc0f682e5dabe21d749e76efe820b8c68 | 70c780f260 | **READY**; QA has played it (22:05 UTC): right |
+| He is told once what came back and what did not | `claude/cloud-sk-magic-told` 45ad2aef66ef43dd421b7dfce1de3ade7b662e1c | the one above | **READY** for `cloud-z-p4` |
+| Batch 12 of SK, joined, with all of the above | `claude/cloud-sk-magic12` 9a9e4dfb5cb68bcae1ecac2693a5a717e5d53cd5 | 70c780f260 | **READY for batch 12** |
+
+What ran where, and the one red (ML1, old): INBOX_LEAD, 22:20 UTC. **Nothing here is GPU-verified**; the PC looks at: the card "What You Had Learned" after the load of an emptied save, and the four points of `sk/reach/magic_people.md`.
+**Next, in order:** (1) a red of Z's or QA's with these shas; (2) DB's answer on ML1 (INBOX_DB); (3) the lead's word on G113, G115, G116. My list is otherwise done.
+**Traps:** a suite that loads only with F9 proves nothing about Continue: the session lives on. For a store of the save, use `test_every_store_read_back`. A townsman with a favour to ask may have the use key at the smithy. After a throw the lens needs some seconds to come back behind him. `--fixed-fps` is not for `test_sk_people_harm` (PH16's planted shot met there; cause not looked for).
+
 **2026-12-31 17:55 UTC: new SK session started.** Read: the lead's order of 31 December (the javelin first) and the handoff below. The javelin's sha 8729b8354d joins `cloud-z-b11` fab4e31a8e without a clash; branch for it: `claude/cloud-sk-people-p4`. Now: the toolchain, PH17's planted throw made steady, then `test_sk_people_harm`, `test_throwing` and the neighbours on that join. After it `claude/cloud-sk-magic12` on the same tip.
 
 **2026-12-31 21:00 UTC. READY: the lost magic record, `claude/cloud-sk-magic-kept` 1110e4bbc0f682e5dabe21d749e76efe820b8c68** on batch 11 as named. Continue made a new session that did not know the store of magic, dropped its part of the save, and the next save wrote it out empty. Proof, ways, what can be made good: INBOX_LEAD, 20:10 and 21:00 UTC; page: `docs/SAVES.md` 6b on the branch.
