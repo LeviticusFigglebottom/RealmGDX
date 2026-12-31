@@ -10,6 +10,10 @@ extends SceneTree
 ##                                                LM6  with a pillar in his hands, in the place that is called his
 ##   LM9  on her way down from the ledge she sleeps on (RoostBeast.on_the_way) the dragon passes neither rock nor the sky over the hole;
 ##        not asked of a hall with its stones: there she sleeps on no ledge and comes through the roof (LordRoost)
+##        TODAY THIS ROW PRINTS NOTHING, and the leap off the ledge is seen by no player: of 180 roosts drawn at tiers 3 to 5 (31 December)
+##        every one had its stones, and a place of an older journey never ends in a roost. Asked all the same the row is red: up to 3.8 m
+##        of rock in her, and her tail goes through the ledge's edge. Whoever makes a roost without stones mends that first, or better
+##        gives that roost its way through the roof too
 ##   LM7  every lord with a body has a row in lord_tops.json, and a hall that was asked
 ## The end of the level's volume is a roof too: over a roost hangs its piece of sky there. Walls are not asked.
 ## Planted: in the halls as they were before (LordHalls.planted_low) some lord does not stand upright.
