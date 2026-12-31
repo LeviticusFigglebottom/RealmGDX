@@ -1,12 +1,22 @@
 # RES 1231_204919_quests-p_gt7
-- **in work, 7 to go**, GT7, 2026-12-31 21:04 UTC. claude/prod-quests-p4 094956133. **Taken by GT7, 20:56 UTC: test_orientation_live, test_talk_scenes, test_first_evening_hall, test_first_look, test_own_past, test_z_first_hour, test_every_script_loads.** What is not named here is not mine.
+- **in work, 5 to go**, GT7, 2026-12-31 21:06 UTC. claude/prod-quests-p4 094956133. **Taken by GT7, 20:56 UTC: test_orientation_live, test_talk_scenes, test_first_evening_hall, test_first_look, test_own_past, test_z_first_hour, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Red
-none
+- `test_talk_scenes` rc 1, 123 s, 0 SCRIPT ERROR, peak 5902 MB, 1 beside at start
+    - [FAIL] TS6 :: only the scene's rows on her page -- [["who", "bed", "farewell"], ["who", "bed", "farewell"], "You\'re back. Sit down."]
+    - [FAIL] TS6 :: six rows: Leave stands at the edge -- [P: (521.0, 772.0), S: (61.0, 39.0)]
+    - [FAIL] TS6 :: Escape leaves at once, and it goes on where it stood -- [true, "You\'re back. Sit down.", ["who", "bed", "farewell"]]
+    - [FAIL] TS6 :: a click on Leave leaves --
+    - [FAIL] TS6 :: a bed asked for and refused: the scene's rows again, the bed among them -- [["who", "bed", "farewell"], "", ["who", "bed", "farewell"]]
+    - [FAIL] TS6 :: her story gone in mid-talk: the usual menu -- ["who", "bed", "farewell"]
+    - [FAIL] TS6 :: after the end: her last word, and the usual menu -- { "npc": 72057594037927937, "player": 72057594037927955, "speaker": "Marta Quillfeather", "lines": [], "menu": [{ "id": "scene:row:who", "label": "Who is Wilkin?" }, { "id": "scene:row:bed", "label": "I need a bed." }, { "id": "farewell", "label": "Goodbye." }], "closed": false, "outcome": "", "scene": "wilkin_marta" }
+    - [FAIL] TS7 :: spoken to where he stands; his last word is read; then he is no candidate -- [{ "key": "boy", "name": "Wilkin", "pos": (2.532912, 3.259167, 6.147927), "role": "", "age": "adult", "activity": "", "placed": true, "reach": 2.8, "distance_m": 2.00000023841858 }, { "npc": -193487504, "player": 72057594037927955, "speaker": "Wilkin", "lines": [{ "who": -193487504, "text": "Yes?", "kind": "scene" }], "menu": [
+    - [FAIL] TS9 :: the mouse leaves; after the end: her usual menu, the bed in it -- [false, ["scene:keep:past", "flagon:room", "farewell"]]
+    - TALK SCENES: FAIL (30 checks, 9 failed)
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-none yet
+| test_orientation_live | 094956133 | pass | 276 | 4.9 | 0 |

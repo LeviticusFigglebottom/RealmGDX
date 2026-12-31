@@ -1,10 +1,11 @@
 # RES 1231_200859_people-stakes3-p4_gt7 (FINAL)
-- **FINAL**, GT7, 2026-12-31 21:04 UTC. claude/prod-people-p4-menu f7ba0d61a. **Taken by GT7, 20:34 UTC: test_talk_menu, test_talk_stakes, test_ws3_valley_talk_live, test_ws3_hamlet_talk_live, test_ws3_arrest_in_talk, test_talk_face_valley, test_talk_face_hamlet.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-31 21:06 UTC. claude/prod-people-p4-menu f7ba0d61a. **Taken by GT7, 20:34 UTC: test_talk_menu, test_talk_stakes, test_ws3_valley_talk_live, test_ws3_hamlet_talk_live, test_ws3_arrest_in_talk, test_talk_face_valley, test_talk_face_hamlet.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **4 green, 4 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 5 suites.
 
 **test_talk_menu does not load: the test's fault.** Its line 318 names `TownTalk`, but dialogue/town_talk.gd has no class_name and the test does not load it. Mend: `const TownTalk := preload("res://dialogue/town_talk.gd")`. A copy with that line runs here as "mended copy, TownTalk loaded".
 **test_ws3_valley_talk_live L3** (CHECK FAIL, "a topic choice answers on the panel") was green on this lane's cfab5336f (1231_184553_people-scenes-p4_gt7), so it came with the menu branch. What stood on the panel: "It isn't a grand sort of errand, but it matters to somebody, friend. ... (4 days to do it in.)": the choice opened the errand, not a topic.
+**With TownTalk loaded test_talk_menu runs, and two rows are red:** MU14, one of six lines of a child has no symbol (an empty string among "town.child.plenty"); MU12, one greeting in 23 is no sentence ("What?").
 
 ## Red
 - `test_talk_menu` rc 1, 2 s, 2 SCRIPT ERROR, peak 0 MB, 1 beside at start

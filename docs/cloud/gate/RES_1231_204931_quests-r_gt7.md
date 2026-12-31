@@ -1,12 +1,17 @@
 # RES 1231_204931_quests-r_gt7
-- **in work, 3 to go**, GT7, 2026-12-31 21:04 UTC. claude/prod-quests-interface-trial1-p4 3393d8d6f. **Taken by GT7, 20:57 UTC: test_orientation_card_moves_on, test_task_card_live, test_orientation_live, test_first_evening_hall.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2026-12-31 21:06 UTC. claude/prod-quests-interface-trial1-p4 3393d8d6f. **Taken by GT7, 20:57 UTC: test_orientation_card_moves_on, test_task_card_live, test_orientation_live, test_first_evening_hall.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **0 green, 2 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 0 suites.
+
+**test_task_card_live does not load: line 106, `var beat := line.card_beat()`,** has no type to infer in this joined tree. Mend: `var beat: Dictionary = ...`. A copy with that runs here ("mended copy, beat typed").
+**test_orientation_card_moves_on OM6 [0, 0, []]:** the test watches the road's card (`_choice`); in the joined tree `valley_orientation.gd` hands what is told to the journal's own card (`WorldHudOrchestrator.tell_task`), so there is nothing to see where it looks. A copy that reads `_task_card().current()["paragraph"]` too runs here ("reads the journal's card"); its row says whether the game tells all three.
 
 ## Red
 - `test_orientation_card_moves_on` rc 1, 197 s, 0 SCRIPT ERROR, peak 4864 MB, 1 beside at start
     - FAIL OM6 each is told once, one after the other, and goes by itself  [0, 0, []]
     - ORIENTATION MOVES ON: FAIL (5 checks, 1 failed)
+- `test_task_card_live` rc 1, 2 s, 1 SCRIPT ERROR, peak 0 MB, 1 beside at start
+    - SCRIPT ERROR: Parse Error: Cannot infer the type of "beat" variable because the value doesn't have a set type.
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
