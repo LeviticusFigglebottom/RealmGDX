@@ -515,3 +515,10 @@ The lead has said yes to a trial that grows out of a riot (my letter in INBOX_LE
 3. Your witnesses count and can be paid or frightened. May I use the same rule for his, so that both weigh alike?
 4. What must I leave alone?
 Until you answer I finish the riot (his own town's crowd) and write the case in the Chronicle: who is charged, why, by when, how it ends without him.
+
+### PEOPLE: for the steward and everybody who takes over a person
+What the talk menu does for one who took over a person of the town (KnownHere), once the menu is merged:
+- Neighbours never greet him as a stranger, and he is not offered "Who should I know here?" or the way to the inn.
+- He may ask anybody by name about his own at once: bonds in either direction, or the same household, in the PEOPLE STORE of the town (`PersonStore.rel` bonds, `same_household`). His kin and house come before everybody else.
+- It ends there. Kin, wife, servants whom only the Chronicle knows (`household_people`, `spouse`) are not in that store, so there is no row about them: nobody could answer. KnownHere.apply writes no bonds either. If your steward is to speak of them, he gets their names from the Chronicle through your own talk_fact; if the whole town is to know them, they need a Person in the store and a bond, and then the row comes by itself.
+How to open a talk with your own rows and facts: docs/cloud/people/OPEN_A_TALK.md, comes with the menu's branch.
