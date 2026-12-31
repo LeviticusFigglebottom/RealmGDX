@@ -43,7 +43,7 @@ func _run() -> void:
 		for pz: Dictionary in (SiteLive.site(plans[name]).puzzles as Dictionary).get("puzzles", []):
 			families[String(pz.family)] = int(families.get(String(pz.family), 0)) + 1
 			n += 1
-	_ok((families.size() == 13 and n > 40 or quick), "PH0 %d places, %d puzzles, %d families" % [plans.size(), n, families.size()], str(families))
+	_ok((families.size() == 14 and n > 40 or quick), "PH0 %d places, %d puzzles, %d families" % [plans.size(), n, families.size()], str(families))
 	_hands(plans)
 	_saves(plans)
 	var vs := DelveBotRun.boot("")
@@ -211,7 +211,7 @@ func _words(world: DelveBotWorld, plans: Dictionary) -> void:
 				if bool(w.here):
 					_words_of(st, w, name, told)
 	_ok((told.bad as Array).is_empty() and int(told.states) > 0 and int(told.names) > 0, "PH8 %d things say how they stand where the eye cannot tell, %d are named until somebody has tried them" % [int(told.states), int(told.names)], str((told.bad as Array).slice(0, 8)))
-	_ok(bad.is_empty() and (seen.size() == 13 or OS.get_environment("REALM_PZ_QUICK") == "1"), "PH4 %d things of %d families have words and a shape" % [n, seen.size()], str(bad.slice(0, 8)))
+	_ok(bad.is_empty() and (seen.size() == 14 or OS.get_environment("REALM_PZ_QUICK") == "1"), "PH4 %d things of %d families have words and a shape" % [n, seen.size()], str(bad.slice(0, 8)))
 
 
 ## The state word and the names of what nobody has tried (SitePuzzleStage.state_word, untouched), of one puzzle just entered.
