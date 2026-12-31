@@ -1417,7 +1417,7 @@ func call_pets(slot: int) -> int:
 
 const PET_REST_M := 1.2
 const PET_MEET_COS := 0.7          # (within 45 degrees of its place he comes toward it)
-## Planted fault for the tests: a pet at heel trots round whoever turns to it, always out of reach, as it did.
+## Planted fault for the tests: a pet at heel runs before him and trots round whoever turns to it, always out of reach, as it did.
 static var planted_circles := false
 
 
@@ -1437,7 +1437,8 @@ func _move_pets(slot: int, dt: float) -> void:
 		var key := "%d:%s" % [slot, String(pk)]
 		var at: Vector3 = pet_pos.get(key, a.global_position + Vector3(1.5, 0, 1.5))
 		if String(p.get("mode", "follow")) == "follow" and float(p.get("hunger", 0.0)) < sulk:
-			var goal := a.global_position + (a.global_transform.basis.z * follow) + a.global_transform.basis.x * (0.8 * float(i))
+			var goal := a.global_position - (a.global_transform.basis.z * (-follow if planted_circles else follow))      # (his front is +z: at heel is behind him)
+			goal += a.global_transform.basis.x * (0.8 * float(i))
 			var to := Vector3(goal.x - at.x, 0.0, goal.z - at.z)
 			var d := to.length()
 			var by := Vector2(at.x - a.global_position.x, at.z - a.global_position.z)
