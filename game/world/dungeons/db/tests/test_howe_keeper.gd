@@ -7,6 +7,8 @@ extends SceneTree
 ##   HK5 cut down, and some days later: he is at the Flagon, the wall still has the name
 ##   HK6 nobody met him: both endings stand without him
 ##   HK7 every row and fact his talks ask for is one he answers, and his name is nobody else's
+##   HK9 through TalkScenes itself: his files have no fault, he speaks first, every row can be said, the name is learnt from him, and
+##       with the king cut down or at rest the talk that fits opens (a check of the join: skipped, and said so, where PEOPLE's part is not)
 ##   HP1 planted: another place has no keeper
 ##   HK8 the light on the hill: a lantern before the mouth while somebody buys the oil, none before and after
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_howe_keeper.gd
@@ -98,6 +100,7 @@ func _run() -> void:
 	_stands()
 	_endings()
 	_files()
+	_spoken()
 	world.release()
 	root.remove_child(world)
 	world.free()
@@ -182,7 +185,7 @@ func _endings() -> void:
 	_ok(HoweKeeper.oil_paid(vs) == "marta" and not talks.rows.has("oil"), "HK4 what Marta buys goes on by itself")
 
 	k = _mount()
-	save.end_boss(0, plan.site_id, "slain", SiteDungeonSave.pack_key(DbBossBook.boss_pack(plan)), true, "", plan)
+	save.slay(0, plan.site_id, SiteDungeonSave.pack_key(DbBossBook.boss_pack(plan)), plan)
 	_ok(HoweKeeper.ending(vs) == "slain" and bool(k.talk_fact(0, &"slain", "")) and not bool(k.talk_fact(0, &"rested", "")), "HK3 cut down: that talk is due")
 	k = _mount(0, false)
 	_ok(k != null and k.get_node_or_null(^"Berend") != null and not HoweKeeper.sits_by_the_fire(vs), "HK5 the same day he is still there")
@@ -225,3 +228,63 @@ func _files() -> void:
 			if FileAccess.get_file_as_string(at.path_join(f)).contains("Berend"):
 				same.append(f)
 	_ok(lists > 5 and same.is_empty(), "HK7 his name is in none of %d lists of names" % lists, str(same))
+
+
+const SCENES_GD := "res://dialogue/talk_scenes.gd"
+
+func _spoken() -> void:
+	if not ResourceLoader.exists(SCENES_GD):
+		print("  [SKIP] HK9 TalkScenes is not in this tree: his talks are not tried")
+		return
+	var script := load(SCENES_GD) as GDScript
+	var bad: Array = []
+	for id: String in HoweKeeper.SCENES:
+		bad.append_array((script.call(&"problems", DataRoot.load_json("quests/talks/%s.json" % id)) as Array).map(func(q: Variant) -> String: return "%s %s" % [id, q]))
+	_ok(bad.is_empty(), "HK9 TalkScenes finds no fault in his files", str(bad))
+	vs.remove_meta(HoweKeeper.TALKS)
+	var real: Object = script.call(&"register", vs)
+	var k := _mount()
+	var key := HoweKeeper.KEY
+	var first: Dictionary = real.call(&"first_words", 0, key)
+	_ok(String(first.get("scene", "")) == "howe_berend" and String(first.get("call", "")) == "Was that you?", "HK9 he speaks first, and with those words", str(first))
+	var page: Dictionary = real.call(&"open", 0, key, -5, 1, "Berend", "")
+	var heard: Array[String] = _say_all(real, key, page, "scene:row:stop")
+	var all := " ".join(PackedStringArray(heard))
+	_ok(all.contains("There's nobody after me") and all.contains("Because he lies still in it") and all.contains("It's %s." % k.given) and all.contains("Not before."), "HK9 every row of the first talk is answered", all.left(400))
+	_ok(not SiteDungeonSave.of(vs).boss_known(0, plan.site_id).is_empty(), "HK9 and the king's name is learnt from him")
+	_ok(String(real.call(&"running", 0, key)) == "howe_berend", "HK9 how to stop him can be asked again")
+	SiteDungeonSave.of(vs).slay(0, plan.site_id, SiteDungeonSave.pack_key(DbBossBook.boss_pack(plan)), plan)
+	k._turn_of_things()
+	page = real.call(&"open", 0, key, -5, 1, "Berend", "")
+	_ok(JSON.stringify(page).contains("Then that's done."), "HK9 with the king cut down he says that it is done", str(page).left(300))
+	k = _mount()
+	(real.get(&"_slots") as Dictionary).clear()
+	k._owns(k.get_node(^"Berend") as Node3D)
+	SiteDungeonSave.of(vs).end_boss(0, plan.site_id, "rest", SiteDungeonSave.pack_key(DbBossBook.boss_pack(plan)), false, "", plan)
+	k._turn_of_things()
+	page = real.call(&"open", 0, key, -5, 1, "Berend", "")
+	_ok(JSON.stringify(page).contains("Who buys the oil now?") and JSON.stringify(page).contains("Nobody will."), "HK9 with the king at rest he asks for the oil", str(page).left(400))
+	var out: Dictionary = real.call(&"choose", 0, key, -5, 1, "Berend", "scene:row:nobody")
+	k._turn_of_things()
+	_ok(JSON.stringify(out).contains("Then I'll make it last.") and (real.call(&"kept", 0, key) as Array).size() == 1, "HK9 nobody pays: he makes it last, and can be asked about it later", str(out).left(300))
+
+
+## Says every row that is there until only `again` (which stays) and the farewell are left; what was answered.
+func _say_all(real: Object, key: String, page: Dictionary, again: String) -> Array[String]:
+	var out: Array[String] = []
+	var said := {}
+	for _i in 12:
+		for l: Dictionary in page.get("lines", []):
+			out.append(String(l.get("text", "")))
+		var next := ""
+		for r: Dictionary in page.get("menu", []):
+			if String(r.id).begins_with("scene:row:") and not said.has(r.id):
+				next = String(r.id)
+				break
+		if next == "":
+			break
+		said[next] = true
+		page = real.call(&"choose", 0, key, -5, 1, "Berend", next)
+	if not said.has(again):
+		out.append("(never offered: %s)" % again)
+	return out
