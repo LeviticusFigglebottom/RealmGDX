@@ -1,6 +1,8 @@
-# Result 1231_183223_dungeons-t11-p4_gt4 (part, 18:37 UTC, 5 to come)
+# Result 1231_183223_dungeons-t11-p4_gt4 (part, 18:39 UTC, 5 to come)
 - branch: claude/prod-dungeons-trial11-p4; run on b21b8d14; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 0 not green; SCRIPT ERROR 0
+
+**pause3 1n6: every ROW and TABLE line (all three styles) is the same, letter for letter, as on 57740100 before the cure of BK4.** So in these duels the mended turn call has changed nothing for 1n6; the other games are compared as they end.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
