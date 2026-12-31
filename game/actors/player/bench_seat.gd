@@ -181,6 +181,7 @@ func step(a: RigActor, dt: float) -> bool:
 				_turned(yaw, smoothstep(0.0, 0.15 if _over else 0.75, u)), dt)
 			if u >= 1.0:
 				phase = SITS
+				a.noise.emit(&"bench_takes", a.global_position + Vector3.UP * 0.45)
 		SITS:
 			k = 1.0
 			_hold(a, at, yaw, dt)
@@ -215,6 +216,8 @@ func rise(a: RigActor, struck := false, toward := Vector3.ZERO) -> void:
 		var free := _spots(a, toward)
 		spot = free[0] if not free.is_empty() else came_from
 		_from = a.global_position
+	if phase == SITS:                          # (whoever is still on his way down has not weighed on it yet)
+		a.noise.emit(&"bench_lets_go", a.global_position + Vector3.UP * 0.45)
 	phase = UP
 	_t = 0.0
 	_from_yaw = a.rotation.y

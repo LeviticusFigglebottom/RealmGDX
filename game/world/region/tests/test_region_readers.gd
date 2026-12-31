@@ -106,6 +106,7 @@ func _surface_off(vw: ValleyWorld) -> void:
 	var old_soil := 0
 	var n := 0
 	var same_as_mat := 0
+	var on_boards := 0                       # in the walkable hall (since 30 December, lane AU): its planks are heard, not the ground under them
 	var kinds := {}
 	for j in 13:
 		for i in 13:
@@ -117,10 +118,12 @@ func _surface_off(vw: ValleyWorld) -> void:
 				old_soil += 1
 			var s := int(lv._resolve_valley_surface(null, at))
 			kinds[_sname(s)] = int(kinds.get(_sname(s), 0)) + 1
-			if s == ValleyGround.surface_at(vw, at):
+			if vw.landscape.in_tavern(at):
+				on_boards += int(s == S.WOOD and ValleyGround.surface_at(vw, at) != S.WOOD)
+			elif s == ValleyGround.surface_at(vw, at):
 				same_as_mat += 1
 	_ok(old_soil == n, "the old lookup answered soil at all %d points of the +-24 m square (it read an empty stub volume)" % n)
-	_ok(same_as_mat == n, "LivingValley._resolve_valley_surface is ValleyGround.surface_at at all %d points: %s" % [n, str(kinds)])
+	_ok(on_boards > 0 and same_as_mat + on_boards == n, "LivingValley._resolve_valley_surface is ValleyGround.surface_at at %d points and wood at the %d in the hall, all %d: %s" % [same_as_mat, on_boards, n, str(kinds)])
 	# Known places inside +-24 m.
 	var sq := _foot(vw, 0.3, -10.5)
 	var green := _foot(vw, 6.0, 8.0)

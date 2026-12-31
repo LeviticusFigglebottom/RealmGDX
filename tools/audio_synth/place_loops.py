@@ -283,6 +283,22 @@ def river(n: int, r: Rng) -> np.ndarray:                      # broad and slow: 
     return y + 0.7 * b / np.std(b) * 0.5 + 0.12 * noise(n, r, "white", 2500, 8000)
 
 
+def falls_near(n: int, r: Rng) -> np.ndarray:                 # a river that comes down on stone, a few strides off: no single drop, a wall of them
+    y = 0.9 * noise(n, r, "brown", 55, 420, 0.7) * slow(n, r, 0.4, 0.8, 1.0)[:, None]            # the weight of it in the pool
+    for _ in range(7):                                         # it does not fall in one sheet: strands that thicken and thin, each where it lands
+        pan, lo = r.uniform(-0.9, 0.9), r.uniform(280, 900)
+        s = noise(n, r, "pink", lo, lo * r.uniform(5, 9), 0.0)[:, 0] * slow(n, r, r.uniform(0.7, 2.2), 0.35, 1.0)
+        y += 0.42 * s[:, None] * np.array([math.sqrt(0.5 * (1 - pan)), math.sqrt(0.5 * (1 + pan))])[None, :] * math.sqrt(2.0)
+    b = spray(n, r, [ping(r.uniform(140, 620), r.uniform(0.02, 0.06), r, 0.5) for _ in range(26)], 110, slow(n, r, 0.6, 0.5, 1))      # air beaten under and coming up
+    h = noise(n, r, "white", 3200, 11000, 0.95) * slow(n, r, 0.35, 0.6, 1.0)[:, None]                                                    # the spray
+    return y + 0.4 * b / np.std(b) + 0.2 * h
+
+
+def falls_far(n: int, r: Rng) -> np.ndarray:                  # the same from a mile of meadow away: air and ground have kept all but the roar
+    y = noise(n, r, "brown", 60, 520, 0.45) * slow(n, r, 0.22, 0.82, 1.0)[:, None] + 0.25 * noise(n, r, "pink", 200, 800, 0.5) * slow(n, r, 0.5, 0.6, 1.0)[:, None]
+    return hall(y, 1.8, 0.35, r, 900.0, 0.03)
+
+
 def fountain(n: int, r: Rng) -> np.ndarray:                   # the spring of the oasis: thin, bright, close
     b = spray(n, r, [ping(r.uniform(700, 2600), r.uniform(0.008, 0.028), r, 0.7) for _ in range(30)], 85, slow(n, r, 0.8, 0.5, 1))
     return b / np.std(b) + 0.35 * noise(n, r, "white", 1800, 9000) + 0.2 * noise(n, r, "pink", 300, 900)
@@ -746,6 +762,20 @@ def lair_breath(n: int, r: Rng) -> np.ndarray:                  # something larg
     return hall(0.35 * a * inn[:, None] + b * (ex * rat)[:, None] + 0.10 * noise(n, r, "brown", 40, 300), 2.2, 0.5, r, 1500.0)
 
 
+def sleepers(n: int, r: Rng) -> np.ndarray:                     # four who sleep in one room, none in step: in through the nose, out through the mouth, one of them rough
+    t = np.arange(n) / SR
+    out = 0.05 * noise(n, r, "brown", 50, 260)
+    for period, pan, loud, nose, mouth, rough in ((4.1, -0.7, 1.0, 1150, 430, 0.0), (4.9, 0.55, 0.8, 980, 360, 0.0), (3.6, 0.1, 0.55, 1400, 520, 0.0), (5.6, -0.25, 0.9, 820, 250, 0.75)):
+        u = (t / period + r.uniform(0, 1) + 0.06 * np.sin(TAU * t / r.uniform(13, 21))) % 1.0
+        inn = np.where(u < 0.36, np.sin(math.pi * u / 0.36), 0.0) ** 1.5
+        ex = np.where((u > 0.42) & (u < 0.86), np.sin(math.pi * (u - 0.42) / 0.44), 0.0) ** 1.2
+        a = np.mean(shape(noise(n, r, "pink", 300, 3200, 0.2), lambda f, q, c=nose: peak(f, c, 3)), axis=1)
+        b = np.mean(shape(noise(n, r, "pink", 90, 1500, 0.2), lambda f, q, c=mouth: peak(f, c, 2.5)), axis=1)
+        flap = 1.0 - rough * (0.5 + 0.5 * np.sin(TAU * 27.0 * t + 3.0 * slow(n, r, 2.0)))      # the soft palate, twenty odd times a second
+        g.add_mono(out, loud * slow(n, r, 0.15, 0.6, 1.0) * (0.4 * a * inn * flap + b * ex), 0, pan)
+    return hall(out, 0.9, 0.25, r, 2600.0)
+
+
 def burrow(n: int, r: Rng) -> np.ndarray:                       # small busy hands in the next tunnel, earth that trickles
     dig = np.clip(slow(n, r, 2.4, -0.3, 1), 0, 1) * np.clip(slow(n, r, 0.25, -0.7, 1), 0, 1)
     y = noise(n, r, "pink", 300, 2300, 0.5) * dig[:, None]
@@ -775,6 +805,8 @@ LOOPS: dict[str, tuple] = {
     "marsh": (28.0, -30, marsh, "marsh gas bubbling up through standing water"),
     "mangrove": (24.0, -29, mangrove, "tide between mangrove roots, snapping shrimps, mud that pops"),
     "river": (16.0, -28, river, "a broad slow river from its bank"),
+    "falls_near": (23.6, -23, falls_near, "a waterfall from its foot: a broad crash with spray"),
+    "falls_far": (37.4, -26, falls_far, "a waterfall over the land: a low dull roar"),
     "fountain": (13.6, -29, fountain, "a spring that runs into a basin"),
     "drips": (30.0, -33, drips, "drops falling from wet leaves"),
     "crickets": (22.5, -31, crickets, "crickets of a cool night"),
@@ -824,5 +856,6 @@ LOOPS: dict[str, tuple] = {
     "drowned": (33.4, -30, drowned, "deep water pressing on all sides"),
     "arcane": (25.8, -31, arcane, "the hum of a wizard's tower"),
     "lair_breath": (42.0, -30, lair_breath, "something large asleep in the next hall"),
+    "sleepers": (43.0, -34, sleepers, "a few who sleep in one room, each at his own breath"),
     "burrow": (22.8, -31, burrow, "small hands digging in the next tunnel"),
 }

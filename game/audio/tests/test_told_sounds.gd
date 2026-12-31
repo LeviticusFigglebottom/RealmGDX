@@ -73,7 +73,7 @@ func _run() -> void:
 	_bank = SoundBank.new()
 	_s.add_child(_bank)
 	_bank.setup()
-	for m: String in ["moment_sounds", "creature_sounds", "deed_sounds"]:         # as LivingValley takes them in
+	for m: String in ["moment_sounds", "creature_sounds", "deed_sounds", "people_sounds"]:         # as LivingValley takes them in
 		_bank.add_manifest("res://audio/%s.json" % m)
 	var hero := Hero.new()
 	hero.rig = Node3D.new()
@@ -189,6 +189,7 @@ func _blows() -> void:
 	_ok("TS6", cues.call(CombatImpactFeel.loosing()) == ["wpn_ranged_release"], "a string let go")
 	var ev := {"kind": "hit_dealt", "staggered": true, "foe": "bandit bandit_reaver", "material": "leather"}
 	_ok("TS6", (cues.call(CombatImpactFeel.audio(ev)) as Array).has("actor_humanoid_hurt"), "a man who reels cries out")
+	_ok("TS6", (cues.call(CombatImpactFeel.audio(ev.merged({"foe": "townsman resident:7"}, true))) as Array).has("actor_humanoid_hurt"), "one of the town as well")
 	_ok("TS6", not (cues.call(CombatImpactFeel.audio(ev.merged({"staggered": false}, true))) as Array).has("actor_humanoid_hurt")
 		and not (cues.call(CombatImpactFeel.audio(ev.merged({"kill": true}, true))) as Array).has("actor_humanoid_hurt")
 		and not (cues.call(CombatImpactFeel.audio(ev.merged({"foe": "wolf wolf_1"}, true))) as Array).has("actor_humanoid_hurt"), "planted: unshaken, dead or a wolf he does not")

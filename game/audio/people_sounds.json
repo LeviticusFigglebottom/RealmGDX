@@ -3239,6 +3239,58 @@
    "generator": "tools/audio_synth/people_sounds.py"
   },
   {
+   "name": "pe_pull_mud_1",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "Mud lets go of a boot: it sucks, rises and pops, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "pull:mud"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_pull_mud_2",
+   "kind": "sfx",
+   "seconds": 0.39,
+   "prompt": "Mud lets go of a boot: it sucks, rises and pops, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "pull:mud"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_pull_mud_3",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "Mud lets go of a boot: it sucks, rises and pops, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "pull:mud"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
+   "name": "pe_pull_mud_4",
+   "kind": "sfx",
+   "seconds": 0.37,
+   "prompt": "Mud lets go of a boot: it sucks, rises and pops, close, no music",
+   "category": "surface",
+   "priority": 2,
+   "covers": [
+    "pull:mud"
+   ],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/people_sounds.py"
+  },
+  {
    "name": "pe_gear_leather_1",
    "kind": "sfx",
    "seconds": 0.21,

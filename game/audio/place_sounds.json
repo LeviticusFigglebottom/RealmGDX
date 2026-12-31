@@ -211,6 +211,28 @@
    "bytes": 98456
   },
   {
+   "name": "pl_falls_near",
+   "kind": "amb",
+   "seconds": 17.7,
+   "prompt": "a waterfall from its foot: a broad crash with spray",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 139544
+  },
+  {
+   "name": "pl_falls_far",
+   "kind": "amb",
+   "seconds": 28.05,
+   "prompt": "a waterfall over the land: a low dull roar",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 116694
+  },
+  {
    "name": "pl_fountain",
    "kind": "amb",
    "seconds": 10.2,
@@ -748,6 +770,17 @@
    "ext": "ogg",
    "generator": "tools/audio_synth/place_sounds.py",
    "bytes": 102692
+  },
+  {
+   "name": "pl_sleepers",
+   "kind": "amb",
+   "seconds": 32.25,
+   "prompt": "a few who sleep in one room, each at his own breath",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 120247
   },
   {
    "name": "pl_burrow",

@@ -233,6 +233,27 @@ def step(ground: str, w: float, kind: str, rng: Rng) -> np.ndarray:
     return out
 
 
+def pull(rng: Rng) -> np.ndarray:
+    """Mud lets go of a sole. The foot lifts and the wet ground clings: air is drawn in under it through a slit that opens, so the hiss rises in
+    pitch and in strength until the seal breaks; it breaks with a small hollow pop (the boot's print, a cup open upwards), and drops fall back."""
+    out = blank(0.5)
+    dur = rng.uniform(0.13, 0.19)
+    n = nsec(dur)
+    u = np.arange(n) / n
+    f = av._line([(0, rng.uniform(260, 340)), (0.7, rng.uniform(620, 820)), (1, rng.uniform(1000, 1350))], u)
+    ph = np.cumsum(f) / SR
+    air = g.sos_filter(rng.standard_normal(n), None, 260.0, order=2)
+    lips = (np.diff(np.floor(np.cumsum(rng.uniform(38, 55) * (1 + 1.6 * u)) / SR), prepend=0.0) > 0).astype(float)      # the slit flutters: it opens and claps shut
+    flap = signal.lfilter([1.0], [1.0, -math.exp(-1.0 / (0.006 * SR))], lips)
+    suck = norm(air) * np.sin(g.TWO_PI * ph) * (0.35 + norm(flap)) + 0.25 * norm(g.sos_filter(rng.standard_normal(n), 700, 2600, order=2))
+    put(out, norm(suck * np.minimum(1.0, (1.0 - u) / 0.05) * u ** 1.6), 0.0, 0.75)
+    at = dur * 0.96
+    put(out, g.minnaert_bubble(rng.uniform(260, 360), 0.03), at, 0.5)
+    put(out, thud(rng.uniform(170, 210), 110, 0.05, rng, 1.1, 0.0), at, 0.25)
+    put(out, bubbles(0.16, int(rng.integers(2, 4)), 700, 1900, rng), at + 0.05, 0.05)
+    return out
+
+
 def gear(what: str, rng: Rng) -> np.ndarray:
     """What a body carries speaks with every other step."""
     out = blank(0.5)
@@ -951,6 +972,7 @@ def cues() -> list[dict]:
             add(f"pe_step_{gr}_{wn}", 4 if wn != "common" else 5, ["step", gr, w, "walk"], {"light": -33.0, "common": -29.0, "heavy": -26.0}[wn], f"A {wn} step on {words[gr]}, heel then toe", "surface", [f"step:{gr}:{wn}"])
         add(f"pe_run_{gr}", 4, ["step", gr, 1.0, "run"], -25.0, f"A running foot on {words[gr]}", "surface", [f"run:{gr}"])
         add(f"pe_land_{gr}", 4 if not few else 4, ["step", gr, 1.0, "land"], -21.0, f"Two feet come down on {words[gr]}", "surface", [f"land:{gr}"])
+    add("pe_pull_mud", 4, ["pull"], -29.0, "Mud lets go of a boot: it sucks, rises and pops", "surface", ["pull:mud"])
     for w_, p in (("leather", "straps and a jerkin creak"), ("mail", "rings of mail"), ("plate", "plates knock together"), ("pack", "a loaded pack shifts")):
         add(f"pe_gear_{w_}", 5, ["gear", w_], -33.0, f"With a step: {p}", "surface", [f"gear:{w_}"])
 
@@ -1038,7 +1060,7 @@ def make(c: dict) -> np.ndarray:
             put(x, lowpass(shout(rng, hz * 0.85, tr, rng.uniform(0.7, 1.6)), rng.uniform(1500, 4200)), rng.uniform(0, 0.7), rng.uniform(0.2, 0.7))
         x *= np.minimum(1, (2.4 - np.arange(x.size) / SR) / 0.5)
     else:
-        x = {"step": step, "gear": gear, "struck": struck, "arrow": arrow, "weight_layer": weight_layer, "fall": fall, "door": door, "tool": tool, "bell": bell, "horn": horn, "drum": drum, "alarm": alarm, "breaking": breaking, "burning": burning, "surface": surface, "swimmer": swimmer, "bones": bones}[fn](*a, rng)
+        x = {"step": step, "pull": pull, "gear": gear, "struck": struck, "arrow": arrow, "weight_layer": weight_layer, "fall": fall, "door": door, "tool": tool, "bell": bell, "horn": horn, "drum": drum, "alarm": alarm, "breaking": breaking, "burning": burning, "surface": surface, "swimmer": swimmer, "bones": bones}[fn](*a, rng)
     return finish(x, c, True)
 
 
