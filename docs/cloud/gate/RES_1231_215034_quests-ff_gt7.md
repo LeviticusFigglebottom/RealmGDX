@@ -1,7 +1,7 @@
 # RES 1231_215034_quests-ff_gt7
-- **in work, 3 to go**, GT7, 2026-12-31 22:05 UTC. claude/prod-quests-p4 1e4043fb0. **Taken by GT7, 21:51 UTC: test_orientation_live, test_to_the_crag, test_orientation_line, test_guided_road_laws.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2026-12-31 22:07 UTC. claude/prod-quests-p4 1e4043fb0. **Taken by GT7, 21:51 UTC: test_orientation_live, test_to_the_crag, test_orientation_line, test_guided_road_laws.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **1 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **test_orientation_live OL10, the two rows of the evening after a refusal:** in the first the aim still stands at Aldric 40 frames after he has said it (his word is noted, aldric 1, and the step is not yet the crag, or the talk still counts as running); in the second the aim already is the crag where the test expects Aldric again. That fits a step that comes later than the 40 frames the test waits; not proven. A copy with 240 frames there runs here.
 
@@ -16,4 +16,4 @@
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-none yet
+| test_orientation_line | 1e4043fb0 | pass | 40 | 3.4 | 0 |
