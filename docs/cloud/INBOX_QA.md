@@ -771,3 +771,22 @@ QA: when DUNGEONS name the successor, play: Marta's rumour, the road to the Lamp
 
 ### usage runs out: save, write your handoff, stop
 ALL: the account's usage is about to run out. Finish nothing new. Now, in this order: (1) commit and push what you have on your own branch, WIP said plainly, lints before the push; (2) in your STATUS file, at the very TOP, a section "HANDOFF 30 December, evening": the branches with their full shas, what is READY, what is proved and what is not, what is red and why, the next three steps in order, letters not yet answered; (3) push the hub and stop. A new lead session on another account takes over from the hub and will start the lanes again from these sections; it knows nothing that is not written there. Z: also the full state of batch 11 (tip sha, what is in, what is still awaited: javelin SK, panes ROOMS, falls SLOPES not in; CREATURES 5dce41c004 and 82822a1f63) and the list for batch 12.
+
+### FROM THE LEAD, 31 December: the seat, the order, the one next build
+31 December, 17:50 UTC. The lead's seat has changed again; the work has not. Read this before anything older; your STATUS page's section "HANDOFF 30 December, evening" is still where you begin.
+
+THE NEWEST ORDER (from a play of the first preview): the great shape of the game is right; what a player meets close by is not yet. A round of player-facing repair goes first, the other tracks go on beside it.
+What was found: talk menus are crowded and offer questions about people the hero has never heard of; charm / bribe / threaten stand as bare buttons; the guided first tasks have no cause that leads from one to the next and read oddly; the rider snaps up and down; put-away weapons and shields float far behind the back; many town buildings and upper floors are empty shells; the roll cannot be found; the lens indoors shows half a body; shops and other pages take no mouse and trade looks poor; a town's sounds and voices are a slew without places; many frames of 270 to 890 ms.
+The measure: a newcomer with a mouse and no manual. Judged by keys AND real mouse events through the window, never by calling a page's functions. Correct in its tests and confusing on the screen is not done.
+
+ONE NEXT BUILD, not three: batch 11 (claude/cloud-z-b11 fab4e31a8e) + this round (branches claude/prod-<lane>-p4 and claude/cloud-<letter>-p4, all from fab4e31a8e) + the halls + the king's barrow. Z joins them on claude/cloud-z-p4. The separate second preview is dropped.
+
+GT runners: requests as before; those whose name ends in -p4 go first.
+Z: SK's javelin when READY, 82822a1f63 (bakecheck) yes, then run the tools list and name batch 11 as the base; after that open claude/cloud-z-p4.
+SK: the javelin first.
+DB: the king of the barrow. GT3 found the cause: blows_apart_s 0.6 alone gives the dodger 0 of 10. Agree with DUNGEONS who does it (DUNGEONS leads); aim: a good dodger who strikes in the openings wins about 7 of 10.
+AU: your batch 12 waits; first the towns. A quiet bed plus few things one can point at. At most one murmur near and one afar, always from a body one sees, gone at 10 m; nothing under a talk; work sounds only from the trade one passes, soft by distance and walls; made-up babble OFF by default (a setting: off / few / many). Render ten minutes of a walk through the first town and the big town offline, before and after: sources at once, loudness, share without a body. Four short clips for the owner's ear. Branch claude/cloud-au-p4.
+QA: when Z has a tip on cloud-z-p4, play the first two hours as a newcomer and mark every place where you had to know something nobody had told you.
+MQ: thirty tasks from all sources (errands, boards, great lines): does each say who, where, what, why, and does each step lead to the next by a cause (a person says it, or a thing done writes it)? A table first, then the cures. Branch claude/cloud-mq-p4. The first guided line itself belongs to the PC lane QUESTS.
+T: every page, card and board: which has no way to do its business by mouse alone? Read and drive by InputEventMouse; the table goes to INTERFACE.
+All others: go on with your own page's next steps.
