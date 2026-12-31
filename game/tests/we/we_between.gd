@@ -3,6 +3,7 @@ extends SceneTree
 ## minute of play it prints what is NEW on the way: who is met, what is seen, heard, told and asked of him, and it marks every stretch of more
 ## than two minutes with nothing.
 ##   seed=5  from=0 (which way of the net, nearest first)  how=foot|horse  sky=clear|rain|fog|frost|storm|night  play=12 (minutes at most)
+##   played=600 (HARNESS: he has played so many seconds before; a fresh journey's road is quiet for its first minutes)
 ##   preset=old_empire  season= (the sky's own: frost is winter)
 ## The weather is set by hand and held, so that twelve journeys can be told apart by it (said so in the page). He answers whoever stops him with the
 ## card's last choice, which is to go on.
@@ -19,7 +20,7 @@ const HEAR_M := 60.0
 const SMALL := ["birds", "crow", "rabbit", "hare", "squirrel"]      # seen and written down, but no news
 
 var v: LivingValley = null
-var opt := {"preset": "old_empire", "seed": "5", "from": "0", "how": "foot", "sky": "clear", "play": "12"}
+var opt := {"preset": "old_empire", "seed": "5", "from": "0", "how": "foot", "sky": "clear", "play": "12", "played": "0"}
 var known := {}                        # what has been counted already
 var minute := {}                       # this minute's new things: class -> [names]
 var rows: Array = []                   # one a minute
@@ -31,6 +32,7 @@ var deed_gaps: Array = []
 var sounds := {}
 var walked := 0.0
 var why := {}                          # what the road's own director said at each check: reason -> times
+var why_we := {}                       # and what held the weather's own meetings back then: reason -> times
 var _draw_from: Variant = null
 
 
@@ -104,6 +106,22 @@ func _look() -> void:
 	var pr := v.interact_prompt()
 	if pr != "":
 		_new("asked", pr, pr.replace("[@interact] ", "").replace("\n", " / "))
+
+
+## What holds a meeting the weather makes back, just after a check that set nobody down (ValleyWayMeets.may_break_in, a word a reason).
+func _weather_says(road: String) -> String:
+	if road == "drawn":
+		return "drawn"
+	var q := ValleyLife.of(v).quiet
+	if q.since_words() < RoadWeather.num("words_s"):
+		return "words"
+	if q.near_ahead(RoadWeather.num("town_ahead_m")):
+		return "ahead"
+	var sky := ValleyWayMeets.sky_of(v)
+	var st := WildEncounterLog.of(v.session).slot(v.local_slot)
+	if not RoadWeather.fitting(sky).any(func(k: String) -> bool: return RoadWeather.may_come(st, k, ValleyWayMeets._day(v))):
+		return "none_fits"
+	return "asked, " + road
 
 
 func _heard(r: Dictionary) -> void:
@@ -206,6 +224,10 @@ func _run() -> void:
 			if bool(m.mount(v.local_slot)["ok"]):
 				break
 	print("WAY seed %s, %s, %s, %s, season %s, day %d%s" % [opt["seed"], way[1], opt["how"], opt["sky"], ws.season_on_day(ws.day), ws.day, "" if opt["how"] == "foot" or m.is_mounted(v.local_slot) else " NOT MOUNTED"])
+	if float(opt["played"]) > 0.0:
+		var st := WildEncounterLog.of(v.session).slot(v.local_slot)
+		st["play_s"] = float(st["play_s"]) + float(opt["played"])
+		st["walked_m"] = float(st["walked_m"]) + float(opt["played"])
 	known.clear()
 	minute = {}
 	sounds = {}
@@ -238,6 +260,8 @@ func _run() -> void:
 			_draw_from = ld["from"]
 			var said_why := String(ld.get("reason", ""))
 			why[said_why] = int(why.get(said_why, 0)) + 1
+			var said_we := _weather_says(said_why)
+			why_we[said_we] = int(why_we.get(said_we, 0)) + 1
 		if n % 3600 == 0:
 			_close_minute()
 			if WeatherActs.state(v) != String(sky[0]):
@@ -273,7 +297,7 @@ func _run() -> void:
 	_gap(deed_gaps, last_deed)
 	var empty := rows.filter(func(r: Dictionary) -> bool: return r.keys().all(func(c: String) -> bool: return c == "small")).size()
 	print("SUM %s" % JSON.stringify({"seed": opt["seed"], "way": way[1], "how": opt["how"], "sky": opt["sky"], "play_s": roundi(t), "walked_m": roundi(walked), "arrived": k >= pts.size(), "minutes": rows.size(),
-		"empty_minutes": empty, "gaps_over_2min": gaps, "nothing_to_answer_over_2min": deed_gaps, "met": _count("met"), "seen": _count("seen"), "told": _count("told"), "said": _count("said"), "asked": _count("asked"), "stuck": harness, "road_says": why,
+		"empty_minutes": empty, "gaps_over_2min": gaps, "nothing_to_answer_over_2min": deed_gaps, "met": _count("met"), "seen": _count("seen"), "told": _count("told"), "said": _count("said"), "asked": _count("asked"), "stuck": harness, "road_says": why, "weather_says": why_we,
 		"wall_s": (Time.get_ticks_msec() - wall) / 1000}))
 	await LJ.finish(self, j)
 	quit(0)

@@ -6,7 +6,7 @@ extends SceneTree
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const SKY := {"sky_oak": ["rain", 11.0], "sky_storm_oak": ["storm", 13.0], "sky_cart": ["clear", 11.0], "sky_river": ["clear", 11.0], "sky_fog": ["fog", 9.0],
-	"sky_fire": ["clear", 19.5], "sky_ice": ["clear", 11.0], "sky_thanks": ["clear", 11.0], "sky_grudge": ["clear", 11.0]}
+	"sky_fire": ["clear", 19.5], "sky_thanks": ["clear", 11.0], "sky_grudge": ["clear", 11.0]}
 var v: LivingValley = null
 
 

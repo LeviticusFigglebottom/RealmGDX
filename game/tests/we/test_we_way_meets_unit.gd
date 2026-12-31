@@ -129,7 +129,7 @@ func _run() -> void:
 	var facts := {"on_road": 1.0, "storm": 1.0, "fog": 1.0, "season_winter": 1.0, "night": 1.0}
 	var w := D.weights(full, facts)
 	var ours: Array = w.keys().filter(func(k: String) -> bool: return RoadWeather.is_own(k))
-	_gate("WM7", ours.size() == 9 and ours.all(func(k: String) -> bool: return float(w[k]) == 0.0), "without a hook none of them is ever drawn", str(ours.size()))
+	_gate("WM7", ours.size() == 8 and ours.all(func(k: String) -> bool: return float(w[k]) == 0.0), "without a hook none of them is ever drawn", str(ours.size()))
 	var hooked := D.weights(full, facts, [{"kind": "sky_fog", "weight": RoadWeather.num("weight")}])
 	_gate("WM7b", float(hooked["sky_fog"]) == 3.0, "with one it is", str(hooked["sky_fog"]))
 	var view := {"walked_m": 100.0, "last_m": 0.0, "now_min": 1.0e5, "last_min": 0.0, "play_s": 100.0, "last_play_s": 0.0, "hold_until_s": 500.0, "checks": 1, "eager": INF}
@@ -139,5 +139,18 @@ func _run() -> void:
 	var soon := view.duplicate()
 	soon["play_s"] = 60.0
 	_gate("WM8", plain == "quiet" and short_q != "quiet" and String(D.due(full, soon, 1.0, 5, 0)["reason"]) == "quiet", "their quiet stretch is shorter than the road's, and there is one", [plain, short_q])
+	# the fire by the road: its flame must stand out of the logs that lean together over it
+	var logs := 0.0
+	for th: Array in RoadWeather.doc()["looks"]["sky_fire"]["things"]:
+		if String(th[0]) == "watch_fire":
+			logs = float(AiVoxelModels.doc()["models"]["watch_fire"]["size"][1]) / 16.0 * float(th[4])
+	var tip := func(size: float, lift: float) -> float:
+		var top := 0.0
+		for i in 60:                                  # the highest cube of a second of the flame
+			for c in 12:
+				top = maxf(top, float((VoxelFlame.pose(i / 60.0, c / 12.0, c % 3, 0.0)[0] as Vector3).y))
+		return lift + top * size / 16.0
+	_gate("WM9", logs > 0.5 and float(tip.call(ValleyWayMeets.FLAME, ValleyWayMeets.FLAME_LIFT_M)) > logs + 0.15, "the flame stands out of its logs", "logs %.2f m, flame %.2f m" % [logs, tip.call(ValleyWayMeets.FLAME, ValleyWayMeets.FLAME_LIFT_M)])
+	_gate("WM9 planted", float(tip.call(0.8, 0.05)) < logs, "the fire as it was burned unseen among them", "%.2f m" % tip.call(0.8, 0.05))
 	print("WAY MEETS UNIT: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

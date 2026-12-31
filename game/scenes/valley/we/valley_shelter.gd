@@ -249,20 +249,20 @@ func _light(host: Node, at: Vector3) -> void:
 
 
 ## A few sticks that burn at `at`: his own, or somebody's by the road (ValleyWayMeets).
-static func small_fire(host: Node, at: Vector3) -> Node3D:
+static func small_fire(host: Node, at: Vector3, size := 0.8, lift := 0.05) -> Node3D:
 	var fire := Node3D.new()
 	fire.name = "SmallFire"
 	host.add_child(fire)
 	fire.global_position = at
 	var f := VoxelFlame.new()
-	f.size = 0.8
-	f.position = Vector3(0.0, 0.05, 0.0)
+	f.size = size
+	f.position = Vector3(0.0, lift, 0.0)
 	fire.add_child(f)
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.62, 0.3)      # firelight, the same amber as the valley's other fires
 	l.light_energy = 1.8
 	l.omni_range = 6.0
-	l.position = Vector3(0.0, 0.7, 0.0)
+	l.position = Vector3(0.0, 0.65 + lift, 0.0)
 	fire.add_child(l)
 	return fire
 

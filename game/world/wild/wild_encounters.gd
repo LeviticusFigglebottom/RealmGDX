@@ -275,16 +275,10 @@ func check(lv: Node, pos: Vector3, now: float, weather_only := false) -> Diction
 	# Where they would stand, and the ground there: the facts are read at that spot (its biome, its nearest town),
 	# on the road the player walks. In the country nothing is set down inside a town's pad.
 	var at := place_ahead(lv, place)
-	var here := place
-	if is_country(lv):
-		here = place_info(lv, at)
-		if bool(here["in_town"]):
-			last_draw = {"kind": "", "reason": "town_ahead"}
-			return last_draw
-		if bool(place.get("on_road", false)):          # set down along the road he walks: that road, not a nearer one
-			for k: String in ["road", "klass", "road_kind", "on_road", "s", "s_dir", "dir"]:
-				if place.has(k):
-					here[k] = place[k]
+	var here := _ground_ahead(lv, place, at)
+	if is_country(lv) and bool(here["in_town"]):
+		last_draw = {"kind": "", "reason": "town_ahead"}
+		return last_draw
 	var read := read_world(lv, here)
 	var hooks := collect_hooks(lv, pos)
 	var barred := log.barred(slot, _pacing())
@@ -300,8 +294,15 @@ func check(lv: Node, pos: Vector3, now: float, weather_only := false) -> Diction
 	if kind == "":
 		return last_draw
 	var hook := WildEncounterDirector.hook_for(kind, hooks)
-	if hook.get("at") is Vector3:                       # cloud WE: a hook may say where they stand (a tree, a bridge)
+	if hook.get("at") is Vector3:                       # cloud WE: a hook may say where they stand (a tree, a bridge): the facts are read there
 		at = hook["at"]
+		here = _ground_ahead(lv, place, at)
+		if is_country(lv) and bool(here["in_town"]):
+			last_draw = {"kind": "", "reason": "town_ahead"}
+			return last_draw
+		read = read_world(lv, here)
+		last_draw["facts"] = read["facts"]
+		last_draw["ground"] = ground_of(here, at, pos)
 	var e := _make(lv, kind, read, place, hook, int(view["checks"]), now, at)
 	if e.is_empty():
 		last_draw["reason"] = "nothing_to_cast"
@@ -318,6 +319,18 @@ func check(lv: Node, pos: Vector3, now: float, weather_only := false) -> Diction
 	_tell_source(lv, hook, &"on_encounter_placed", [lv, hook])
 	_build_bodies(lv, e)
 	return last_draw
+
+
+## The ground at `at`, where they would stand, on the road he walks (`place`): that road, not a nearer one. Outside the country: `place` itself.
+func _ground_ahead(lv: Node, place: Dictionary, at: Vector3) -> Dictionary:
+	if not is_country(lv):
+		return place
+	var here := place_info(lv, at)
+	if bool(place.get("on_road", false)):
+		for k: String in ["road", "klass", "road_kind", "on_road", "s", "s_dir", "dir"]:
+			if place.has(k):
+				here[k] = place[k]
+	return here
 
 
 ## Lane N waking (docs/cloud/n/reach/waking.md): a party another system knows to be at `at` (the outlaw chief's men, the

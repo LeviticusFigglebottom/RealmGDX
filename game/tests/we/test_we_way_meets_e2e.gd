@@ -8,6 +8,9 @@ extends SceneTree
 ##              paid, and it is done; WJ9 somebody not spoken with goes home when the fog has lifted
 ##   part=spots WJ10 rain: under a tree; a storm: under a tree; the river up: at a bridge; frost: a fire off the road. Each stands where the words say,
 ##              has its card and takes an answer
+##   part=ride  WJ12 in the saddle, in fog, along the road at a trot: somebody stands before him in time to draw rein. Nothing is called off but the
+##              quiet stretch: the road waits for its silence as it does in play. WJ12p planted: with the saddle's own line ("Dismount")
+##              counted as words, as it was, nobody is ever set down for a rider
 ## Planted (WJ0p): with the provider off, as it was, the same walk in the same weather brings none of them.
 ## The road's quiet stretch is called off for the test (HARNESS), and the ordinary kinds count as met this hour.
 ## godot --headless --fixed-fps 60 --path game --script res://tests/we/test_we_way_meets_e2e.gd -- part=mud    (some minutes)
@@ -55,7 +58,7 @@ func _wet() -> float:
 
 
 ## HARNESS: the quiet stretch is over, every other kind was met this hour, and nothing had words lately.
-func _eager(kind: String) -> void:
+func _eager(kind: String, silence := true) -> void:
 	var st := _st()
 	st["play_s"] = maxf(float(st["play_s"]), 10000.0)
 	st["last_play_s"] = 0.0
@@ -68,6 +71,8 @@ func _eager(kind: String) -> void:
 	for k: String in WildEncounterDirector.doc()["kinds"]:
 		if k != kind:
 			st["recent"][k] = float(st["play_s"])
+	if not silence:
+		return
 	var q := ValleyLife.of(v).quiet
 	q._deed = -1.0e6
 	q._any = -1.0e6
@@ -156,6 +161,9 @@ func _answer(e: Dictionary, id: String) -> String:
 	p.look_at(e["pos"])
 	await p.frames(20)
 	var pr: String = LJ.prompt(v)
+	if pr == "":
+		var a := v.player_actor.global_position
+		print("  no prompt: he is at %s, they at %s, %.1f m; there now: %s; held %s, open %s, down %s" % [a.snappedf(0.1), (e["pos"] as Vector3).snappedf(0.1), a.distance_to(e["pos"]), _live().get("state", "nobody"), v.world.is_held(v.player_actor), v._is_any_modal_open(), v.player_actor.is_down()])
 	await p.key("E")
 	await p.frames(10)
 	var words: String = pr + " | " + p.card_text() + " | " + str(p.card_ids())
@@ -211,6 +219,9 @@ func _run() -> void:
 		if part in ["fog", "all"]:
 			await _to_hour(10.0, 0 if part == "fog" else 1)
 			await _fog()
+		if part in ["ride", "all"]:
+			await _to_hour(10.0, 0 if part == "ride" else 6)
+			await _ride()
 		if part in ["spots", "all"]:
 			await _to_hour(10.0, 0 if part == "spots" else 1)
 			await _spots()
@@ -296,6 +307,88 @@ func _fog() -> void:
 			break
 		await physics_frame
 	_gate("WJ9b", stays and _live().is_empty(), "the fog has lifted: whoever he has not spoken with goes home, not at once")
+
+
+## The longest stretch of road with no town on it: [road, from, metres].
+func _long_road() -> Array:
+	var best := [{}, 0.0, 0.0]
+	for id: String in _wild().roads(v):
+		var r: Dictionary = _wild().roads(v)[id]
+		var from := float(r["s0"]) + 10.0
+		var s := from
+		while s < float(r["s1"]) - 10.0:
+			var q := WildEncounters._road_xz(r, s)
+			if bool(WildEncounters.town_at(v, Vector3(q.x, 0, q.y))["in_town"]):
+				from = s + 10.0
+			elif s - from > float(best[2]):
+				best = [r, from, s - from]
+			s += 10.0
+	return best
+
+
+func _ride() -> void:
+	var road := _long_road()
+	var a := v.player_actor
+	var m := ValleyMounts.of(v)
+	var at := WildEncounters._road_xz(road[0], road[1])
+	LJ.stand(v, Vector3(at.x, 0, at.y))                       # HARNESS: set down on the road, a horse beside him
+	await p.frames(20)
+	await p.set_down()
+	m.grant_horse(v.local_slot, "bramble", "earned")
+	for side: Vector3 in [Vector3(1.4, 0, 0), Vector3(-1.4, 0, 0), Vector3(0, 0, 1.4), Vector3(0, 0, -1.4)]:
+		m.body(v.local_slot).mode = &"idle"
+		m.body(v.local_slot).place(LJ.ground(v, a.global_position + side), 0.0)
+		await p.frames(10)
+		if bool(m.mount(v.local_slot)["ok"]):
+			break
+	await p.frames(120)
+	_weather("fog")
+	ValleyMounts.planted_saddle_speaks = true
+	var none := await _ride_along(road)
+	ValleyMounts.planted_saddle_speaks = false
+	_gate("WJ12p", m.is_mounted(v.local_slot) and none.is_empty(), "planted: with the saddle's line taken for words a rider meets nobody", "%.0f m of road" % road[2])
+	var e := await _ride_along(road)
+	var d := (e["pos"] as Vector3).distance_to(a.global_position) if not e.is_empty() else 0.0
+	_gate("WJ12", m.is_mounted(v.local_slot) and not e.is_empty() and d > 30.0, "a rider meets somebody, and has room to draw rein", "%.0f m before him, %.1f m/s" % [d, m.body(v.local_slot).speed])
+	m.dismount(v.local_slot, true)
+	await p.frames(90)
+
+
+## In the saddle from the road's first metre to its last by keys: the first that stands there, or {}.
+func _ride_along(road: Array) -> Dictionary:
+	var r: Dictionary = road[0]
+	var a := v.player_actor
+	var hb := ValleyMounts.of(v).body(v.local_slot)
+	_wild()._clear(v, v.local_slot)
+	_wild()._last_s.clear()
+	var s := WildEncounters._road_xz(r, float(road[1])).distance_to(Vector2(a.global_position.x, a.global_position.z))
+	var back := s > float(road[2]) * 0.5                     # he is at its far end: home again by the same road
+	var end := float(road[1]) if back else float(road[1]) + float(road[2])
+	s = float(road[1]) + float(road[2]) if back else float(road[1])
+	var way := -1.0 if back else 1.0
+	Input.action_press(&"move_forward")
+	var out := {}
+	for n in 60 * 240:
+		if n % 60 == 0:
+			_eager("sky_fog", false)
+		var q := WildEncounters._road_xz(r, s + way * 8.0)
+		while Vector2(a.global_position.x, a.global_position.z).distance_to(q) < 7.0 and (end - s) * way > 8.0:
+			s += way
+			q = WildEncounters._road_xz(r, s + way * 8.0)
+		v.player_ctrl.cam_yaw = atan2(-(q.x - a.global_position.x), -(q.y - a.global_position.z))
+		await physics_frame
+		if v._is_any_modal_open():
+			Input.action_release(&"move_forward")
+			await p.close_all()
+			Input.action_press(&"move_forward")
+		out = _live()
+		if not out.is_empty() or (end - s) * way <= 8.0:
+			break
+	Input.action_release(&"move_forward")
+	if out.is_empty():
+		print("  nobody by %.0f of %.0f m, %.1f m/s, %s" % [s, end, hb.speed, _wild().last_draw.get("reason")])
+	await p.frames(5)
+	return out
 
 
 ## Tree places a wood would have here: headless grows none (HARNESS).

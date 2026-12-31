@@ -584,98 +584,6 @@
     }
    ]
   },
-  "sky_ice": {
-   "who": "a fisher",
-   "sky": [
-    "ice"
-   ],
-   "weight": {
-    "base": 0.0,
-    "add": {},
-    "mult": {},
-    "need": [
-     "on_road"
-    ],
-    "never": [
-     "in_town"
-    ]
-   },
-   "cast": {
-    "role": "fisher",
-    "count": [
-     1,
-     1
-    ]
-   },
-   "amounts": {
-    "fee": {
-     "pct": 0.0,
-     "min": 6,
-     "max": 10
-    },
-    "share": {
-     "pct": 0.0,
-     "min": 14,
-     "max": 22
-    }
-   },
-   "texts": {
-    "prompt": "[@interact] Speak with the one on the bank",
-    "title": "The short way",
-    "body": "By the bridge the river has put on ice along its bank, and {name} stands before it with a loaded sledge. Over the ice it is forty steps. Over the bridge the runners scrape bare plank all the way. {name} knocks on it with a heel. It answers in a high voice.",
-    "travel": "Told somebody what thin ice sounds like.",
-    "rumour_seen": "Somebody was knocking on the ice by {road} and listening to it.",
-    "bodies": [
-     "By the bridge the river has put on ice along its bank, and {name} stands before it with a loaded sledge. Over the ice it is forty steps. Over the bridge the runners scrape bare plank all the way. {name} knocks on it with a heel. It answers in a high voice.",
-     "{name} has pushed the sledge out as far as it will go with a foot still on the bank, and is looking at the dark line that has run out from under the runners. \"That was there before,\" says {name}, to you or to the ice.",
-     "Somebody went over here yesterday, says {name}, and shows you the track. It goes out from the bank quite straight. You both look for the place where it comes up on the other side, and {name} looks for longer."
-    ]
-   },
-   "choices": [
-    {
-     "id": "help",
-     "label": "Say what that voice means, and take a rope over the bridge",
-     "hint": "Twenty minutes, pulling. Ice that sings does not bear.",
-     "minutes": 20,
-     "money": "+fee",
-     "trace": "helped",
-     "bond": "helped",
-     "standing": "civic_service",
-     "standing_mag": 0.5,
-     "outcome": "The runners scream on the planks. Half way over you both hear the ice go, all by itself, with nobody on it. {name} pays {fee} {money} without being asked."
-    },
-    {
-     "id": "rope",
-     "label": "Lie flat, hold the rope, and let the sledge go over",
-     "hint": "The sledge alone may pass. If it does not, it is a cold swim after it.",
-     "odds": {
-      "base": 0.4
-     },
-     "win": {
-      "minutes": 15,
-      "money": "+share",
-      "trace": "helped",
-      "bond": "helped",
-      "outcome": "It sings from bank to bank and holds, by about the width of a prayer. {name} laughs aloud and gives you {share} {money} of what it saved."
-     },
-     "lose": {
-      "minutes": 40,
-      "hp": -8,
-      "trace": "beaten",
-      "dry": "soak",
-      "bond": "wronged",
-      "outcome": "It goes down in the middle like a door closing. You get {name} the rope end back, and nothing on it. You are wet to the neck, and {name} has a winter to think about."
-     }
-    },
-    {
-     "id": "avoid",
-     "label": "Tell them to do as they like",
-     "hint": "",
-     "trace": "avoided",
-     "outcome": "{name} knocks once more, on another spot. That one answers too."
-    }
-   ]
-  },
   "sky_thanks": {
    "who": "somebody who knows you",
    "sky": [
@@ -872,10 +780,6 @@
   "sky_fire": {
    "helped": "You laid your own wood on my fire by {where}.",
    "wronged": "I made room for you at my fire by {where}."
-  },
-  "sky_ice": {
-   "helped": "I had a sledge on {where}, and a poor opinion of thin ice.",
-   "wronged": "You held the rope on {where}, and my sledge is under the ice."
   }
  },
  "looks": {
@@ -975,25 +879,6 @@
      2.3,
      0.5,
      0.4
-    ]
-   ]
-  },
-  "sky_ice": {
-   "people": [
-    [
-     {
-      "role": "farmer",
-      "wealth": "common"
-     },
-     "staff"
-    ]
-   ],
-   "things": [
-    [
-     "crate",
-     0.8,
-     1.3,
-     0.2
     ]
    ]
   },

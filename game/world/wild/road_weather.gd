@@ -3,7 +3,7 @@ extends RefCounted
 ## Cloud WE: the meetings on the road that the weather makes, and who knows him again after them (docs/cloud/we/between.md). Pure rules over the
 ## data (data/surfacing/road_weather.json) and the slot's record; ValleyWayMeets reads the sky and the ground and offers them to WildEncounters.
 ##
-##   which   a kind's `sky` names what must be so out there (one of them is enough): rain, storm, mud, river, fog, cold, night, ice
+##   which   a kind's `sky` names what must be so out there (one of them is enough): rain, storm, mud, river, fog, cold, night
 ##   few     `per_day` of them in a day, each kind once and then not for `rest_days`, each time with another scene; they take the place of an ordinary meeting, so the road is no fuller
 ##   after   a choice's `bond` keeps a name: helped, wronged or shared. Whoever was helped or wronged may stand on the road again some days later,
 ##           once, in fair weather, to thank him or to have it back; `settles` ends it

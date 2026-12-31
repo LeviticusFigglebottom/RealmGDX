@@ -12,6 +12,8 @@ extends RefCounted
 const PROVIDER := "way_meets"
 const BELL := &"pl_bell_far"
 const SHEEP := &"sheep_baa"
+const FLAME := 1.4                      # the fire's logs lean together 0.66 m high (sky_fire's watch_fire at half its size): a smaller or lower flame burns unseen among them
+const FLAME_LIFT_M := 0.3
 
 static var off := false                 # tests only: the road as it was
 
@@ -51,7 +53,7 @@ static func sky_of(lv: Node) -> Dictionary:
 	var fire := WeShelter.fire_burns(st, WeatherActs.strength(s)) and WeatherActs.shelter(s) == &""
 	return {"rain": st == "rain", "storm": st == "storm", "fog": st == "fog", "mud": WeatherActs.mire01(s) > 0.0 and WeatherActs.snow01(s) < WeatherActs.SNOW_FELT,
 		"river": WeatherActs.river_state(s) != &"low", "cold": fire and float(WeatherActs.loads(s)[&"cold"]) > 0.0,
-		"night": fire and (h >= hours.x or h < hours.y), "ice": s.weather_sim.ground_ice_bps > 0, "fair": WeatherActs.shelter(s) == &"" and st != "fog"}
+		"night": fire and (h >= hours.x or h < hours.y), "fair": WeatherActs.shelter(s) == &"" and st != "fog"}
 
 
 # ------------------------------------------------------------------ the offer
@@ -114,9 +116,7 @@ func _spot(lv: Node, wild: WildEncounters, place: Dictionary, kind: String) -> V
 		"sky_oak", "sky_storm_oak":
 			return _by_tree(lv, wild, place, w)
 		"sky_river":
-			return _by_bridge(lv, w, place, false)
-		"sky_ice":
-			return _by_bridge(lv, w, place, true)
+			return _by_bridge(lv, w, place)
 		"sky_cart":
 			var on := _ahead(lv, wild, place)
 			if not on.is_finite() or _paved(w, on):
@@ -195,8 +195,8 @@ static func _by_tree(lv: Node, wild: WildEncounters, place: Dictionary, w: Valle
 	return Vector3.INF
 
 
-## The near end of a bridge before him, a step off the way. `iced`: only where ice lies along its bank.
-static func _by_bridge(lv: Node, w: ValleyWorld, place: Dictionary, iced: bool) -> Vector3:
+## The near end of a bridge before him, a step off the way.
+static func _by_bridge(lv: Node, w: ValleyWorld, place: Dictionary) -> Vector3:
 	if w == null or w.region == null or w.region.design == null:
 		return Vector3.INF
 	var me := Vector2((place["pos"] as Vector3).x, (place["pos"] as Vector3).z)
@@ -210,26 +210,9 @@ static func _by_bridge(lv: Node, w: ValleyWorld, place: Dictionary, iced: bool) 
 		var end := mid - d * signf(to.dot(d)) * (float(b["half_len"]) + 3.0)
 		if end.distance_to(me) < WildEncounters.MIN_AHEAD_M:
 			continue
-		if iced and not _ice_by(lv, mid, d, float(b["half_len"])):
-			continue
 		var p := end + Vector2(-d.y, d.x) * (float(b["half_width"]) + 1.2)
 		return Vector3(p.x, WildEncounters._ground(lv, p.x, p.y, 0.0), p.y)
 	return Vector3.INF
-
-
-static func _ice_by(lv: Node, mid: Vector2, d: Vector2, half: float) -> bool:
-	var ice := ValleyWeIce.of(lv)
-	if ice == null:
-		return false
-	var side := Vector2(-d.y, d.x)
-	for off_m: float in [4.0, -4.0, 8.0, -8.0]:
-		var t := -half
-		while t <= half:
-			var q := mid + d * t + side * off_m
-			if ice.kind_at(Vector3(q.x, 0.0, q.y)) != "":
-				return true
-			t += 1.0
-	return false
 
 
 # ------------------------------------------------------------------ while they stand there
@@ -292,7 +275,7 @@ func _tend_fire(lv: Node, e: Dictionary, wanted: bool) -> void:
 		_fire_id = int(e["id"])
 		var face := float(e.get("face", 0.0))
 		var at := (e["pos"] as Vector3) + Vector3(sin(face), 0.0, cos(face)) * 1.3
-		_fire = ValleyShelter.small_fire(lv, Vector3(at.x, WildEncounters._ground(lv, at.x, at.z, at.y), at.z))
+		_fire = ValleyShelter.small_fire(lv, Vector3(at.x, WildEncounters._ground(lv, at.x, at.z, at.y), at.z), FLAME, FLAME_LIFT_M)
 
 
 # ------------------------------------------------------------------ after
