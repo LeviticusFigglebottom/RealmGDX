@@ -2057,7 +2057,7 @@ func _swing_hung() -> void:
 		var up := clampf((HUNG_OFF_GROUND - low) / maxf(t.basis.y.y, 0.5), 0.0, 0.6)
 		var laid := Transform3D(turned, base.origin)
 		if up > SHORT and (name == &"shield_back" or _is_bow(at)):           # he sits: a long board or a bow lies aslant behind him rather than over his head
-			var most := (SLANT if name == &"shield_back" else bow_slant) * smoothstep(SHORT, 0.3, up)
+			var most := (SLANT if name == &"shield_back" else BOW_SLANT) * smoothstep(SHORT, 0.3, up)
 			base = _aslant(at, base, most)
 			laid = _aslant(at, laid, snappedf(most, 0.25))
 			low = INF
@@ -2076,7 +2076,7 @@ func _swing_hung() -> void:
 
 const SHORT := 0.08                   # m the ground may push a board up before it turns
 const SLANT := 1.15                   # radians
-static var bow_slant := 0.8                # (it leans to his right shoulder already)
+const BOW_SLANT := -0.8               # (on over the way it leans already: the other way it stood up and beside him)
 
 
 func _is_bow(at: Node3D) -> bool:
