@@ -1,4 +1,4 @@
-# Result 1231_225457_worldgen-whole8-p4_gt3 (part, 3 to come, 23:38 UTC, by GT3)
+# Result 1231_225457_worldgen-whole8-p4_gt3 (part, 3 to come, 23:40 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try30-p4 @ 5d93e0e7e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_hamlets_whole, test_towns_whole_only_frontier_colonies_1_frontier_colonies_2_frontier_colonies_3_frontier_colonies_4, test_towns_whole_only_shattered_provinces_1_shattered_provinces_2_shattered_provinces_3_shattered_provinces_4.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -15,6 +15,9 @@ old_empire 1 to 4:
 dark_age 1 to 4:
 - `FAIL TW5 nobody looks out of the town from the market: 1 faults  [dark_age:2 Elorthas: the way to the gate at (-753.3, -1564.0) is straight (4.4 m aside at most, 100 m long)]`
 - `test_towns_whole: FAIL (1)`
+
+free_cities 1 to 4:
+- `test_towns_whole: PASS`
 
 
 5 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
