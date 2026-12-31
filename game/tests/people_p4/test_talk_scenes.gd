@@ -42,6 +42,7 @@ class NodeOwner extends Node:
 
 
 func _initialize() -> void:
+	root.size = Vector2i(1280, 720)      # (a headless window is 2 by 2: a click would fall beside it)
 	AudioServer.set_bus_mute(0, true)
 	_run.call_deferred()
 
