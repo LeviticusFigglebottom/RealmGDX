@@ -310,6 +310,9 @@ func feed_gate(item: Dictionary) -> int:
 	var seq := int(item.get("seq", 0))
 	if not ThemeTown.offers("notice:" + kind):
 		return NoticeBarT.GATE_DROP
+	if not urgent and kind == "news" and OneVoice.held(host):      # word of people and towns he has never heard of: the board has it
+		dropped += 1
+		return NoticeBarT.GATE_DROP
 	if urgent or may_show(text, kind):
 		waiting.erase(seq)
 		note_shown(text, "" if urgent else kind)

@@ -122,6 +122,8 @@ func _one(drive: String) -> void:
 	await _frames(120)
 	var body := v.get_node_or_null(KinCaller.NODE_NAME) as KinCaller
 	_ok("OP2", OneVoice.held(v) and String(_rec()["state"]) == "due" and (body == null or body.state == ""), "nobody calls him in the street", [_rec(), body.state if body != null else ""])
+	var far := {"entry_key": "event.Married", "text": "Two people he has never heard of are wed, in a town he has never seen.", "seq": 900001, "importance": 0.4}
+	_ok("OP2", ValleyFirstHour.of(v).feed_gate(far) == NoticeToastBar.GATE_DROP, "nor does the news of strangers")
 	_ok("OP2", TownKin.goal(v) == "" and l.is_open(s), "the first aim is the line's own", TownKin.goal(v))
 
 	if key == "marta_quillfeather":              # the boy first: her page is his line's till he has answered
@@ -212,4 +214,5 @@ func _one(drive: String) -> void:
 	t = await _open(key)
 	_ok("OP6", not OneVoice.held(v) and String(t.last_response.get("scene", "")) == String(who[3]), "with the line let go they speak of it first", [t.last_response.get("scene", ""), _said(t)])
 	t.close()
+	_ok("OP6", ValleyFirstHour.of(v).feed_gate({"entry_key": "event.Married", "text": "A wedding.", "seq": 900002, "importance": 0.4}) != NoticeToastBar.GATE_DROP, "and the news of the country is let in again")
 	await _down()
