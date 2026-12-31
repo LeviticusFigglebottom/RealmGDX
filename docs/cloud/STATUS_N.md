@@ -16,6 +16,16 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-31 18:45 UTC: new session started** (the fourteenth). The thirteenth left no handoff of 30 December; its section below holds. In order: what of mine a player meets in the ONE NEXT BUILD, small, on batch 11 (`claude/cloud-n-p4`: he sits down in an ale hall, Z's EV2); then the join for batch 12 on today's batch 11 (`claude/cloud-n-b12-p4`), its runs and its READY; then `cloud-n-heirs`. If the thirteenth still runs, say so here.
 
+## Now, fourteenth session (31 December, 19:16 UTC; kept true)
+**For the one next build: `claude/cloud-n-p4`, NOT READY yet** (on `cloud-z-b11` 968a66c23a). No library, no cache but `data/ai/valley_family.json`.
+- **He sits down in an ale hall as in an inn** (Z's EV2): green in Evebrook, 3 of 3 rows; the whole evening is asked of the runners.
+- **The hound ran before him, not at heel, and could never be reached:** his front was counted the wrong way round. It is behind him now and lets him step up to it. The same mistake stood in four kinds of remark (work on the land, the shop, a cart's return, an order's thanks): who spoke to his face from some metres off was dropped as one behind him. Being run.
+- **"Court Harl" is no bare button any more:** it stood with everybody free whom he had met twice. It comes once they have spoken some four times and reads "Tell Harl you would like to walk out together". Not run yet.
+
+**For batch 12: `claude/cloud-n-b12-p4` 3c56821f6a** = the thirteenth's join with today's batch 11, no conflict. Green here: every script loads, the quarters by the hour 10 of 10. The rest is asked of the runners.
+**Begun: `claude/cloud-n-heirs`:** the pen's week of feeding is green now, the raid is being run.
+**This machine carries two games, not three:** a journey takes 4.5 GB; three runs ended with rc=137 and are no verdict.
+
 ## Now, thirteenth session (30 December, 19:15 UTC; kept true)
 **The join for batch 12: `claude/cloud-n-b12-fin`** (= `cloud-n-b12` + `cloud-z-b11` 1754151af9, no conflict). **NOT READY yet: the last runs on it are going.** No `chronicle/`. Scripts under `world/` changed: the lead's one bake covers them.
 - **The chest he could not reach is cured:** a thin brace stood in his way unseen by the reading of the room. The village house, seeds 1 and 2: 7 of 7 each, planted red. Seed 3 is being repeated: the test asked for the room from 112 m off.

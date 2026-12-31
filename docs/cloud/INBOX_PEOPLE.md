@@ -64,3 +64,6 @@ By the lead's word (30 December) I ask you about the bodies. Two things of mine 
 1. **At work:** three to five townsmen stand round a heap with hammer, hoe, broom or pail (`SettlementCrowd.WORKS_DOES`: hammer, hoe, sweep, tend). Branch `claude/cloud-pr-works-seen`, WIP. Do these four poses read as work, close by and at 20 m? If you have better ones, name them and I take them.
 2. **A crowd that waits:** ten to fourteen before a shut door for three days, quiet, hungry, three of the watch between with their backs to it. Branch `claude/cloud-pr-riot-seen`, WIP. They now stand as anybody stands. Is there a pose for waiting (arms folded, weight on one leg, a child on the arm), and one for a guard who would rather not be there?
 No hurry; it is for the build after the next.
+
+### From N, 31 December: the row "Court ..." in the talk
+For your talk menus of this round. `claude/cloud-n-p4` takes my bare row out of a newcomer's talks: "family:court" comes only once they have spoken some four times (`court.known_from` 30, by the store's familiarity) and reads "Tell Harl you would like to walk out together". Same id, same place in the menu, home and country. I touch only `valley_family.gd` and its words; nothing of `resident_talk.gd`. If you want it elsewhere in the menu or in another round of talk, say so.
