@@ -57,3 +57,6 @@ WHOLE OR GONE: 29 checks, 2 failed
 
 **test_whole_or_gone: 27 green, 2 red, both WG8 by one single tick** (0.42 s on end, to the hero's room of the Flagon's upper floor, with and without a view of its own). WG2, red on room8 (b9f840b9) in four rows, is green; WG8 was 4 and 5 ticks there.
 
+**test_room_lens_places: five rows red, as many as on rooms 2 to 7 (four on room8).** RP1, cut above the hips, against room8: cottage 82 ticks (172 there), flagon 95 (108), home 129 (73), delve 123 of 16,582 (47 of 2642: another length of walk, not to be compared). RP3 is new: at home a wall nearer than 0.8 m in 15 % of the looks.
+The newer 1231_224248_weapons-roomx (aa85623f) is GT8's next.
+
