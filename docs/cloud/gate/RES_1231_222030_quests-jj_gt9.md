@@ -6,6 +6,8 @@
 
 **test_wild_scenic_stand is an old red, not this lane's:** 74 of 93 here; it was red on 6cde8006 (twice), 86ae5988 and e7710a3f with the same pattern, each time at other places (RES_1229_222413_lead-core_gt10). He rides up, "Dismount at ..." stands there and he does not get down once; the places after it are then met from the saddle, which makes most of the other rows red.
 
+**test_free_goal GL0, six rows: new, this lane's, and a player meets it.** Green on fd14ed76 (GT5). Whoever chooses the open world is no longer "skipped" but WAITING (`choose("skip")` calls `wait_for_him`, orientation_line.gd:528). `ValleyHamlets.guided` (valley_hamlets.gd:328) knows only finished, active or offered; for a waiting line it falls through to `played_min() < 60` and says "guided". So for his first hour the villages' own words and their point on the compass are silent ("" in the rows), and he reads the general "Find work in town" line instead. Read from the code, not run with a cure. To try: `guided` returns false for a line that waits for him, beside `is_finished`. Whoever else asks `is_finished` to know "he goes his own way" is worth the same look.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_orientation_live | 7d644c98 | pass | 233 | 5.2 | 0 |
