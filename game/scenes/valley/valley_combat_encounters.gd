@@ -499,7 +499,7 @@ func _build_training_yard(anchor: Dictionary) -> void:
 		"spar_active": false,
 		"pos": dpos,
 		"patrol_points": [dpos],
-		"person_seed": world_seed * 131 + 701,
+		"person": ValleyResidents.look_person("ser_aldric", world_seed, _world.culture_id if _world != null else &"hearthfolk"),
 		"with_trail": true,
 	})
 	_fighters.append(duelist)
@@ -632,7 +632,8 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 
 	# The body: a RigActor in its kit (bandits in the outlaw kit: hide jack, rag sleeves, one rusted spaulder,
 	# kerchief), built headless too, because its weapon segment and hurtboxes are what a blow is resolved with.
-	var look: NpcLook = spec["look"] if spec.get("look") is NpcLook else NpcAssembler.look_for({
+	var own: Dictionary = spec.get("person", {})            # one of the town: his own face and build, in this fight's dress
+	var person := {
 		person_seed = int(spec.get("person_seed", 701)),
 		lineage_seed = int(spec.get("person_seed", 701)) / 3,
 		culture = spec.get("culture", &"hearthfolk"),       # lane M battle: the enemy line in its own realm's dress
@@ -641,7 +642,10 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		wealth = &"wealthy" if kind == "duelist" else &"common",
 		sex = spec.get("sex", &"m"),
 		age_band = &"adult",
-	}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
+	}
+	for k: StringName in [&"named", &"person_seed", &"lineage_seed", &"culture", &"wealth", &"sex", &"age_band"]:
+		person[k] = own.get(k, person.get(k, ""))
+	var look: NpcLook = spec["look"] if spec.get("look") is NpcLook else NpcAssembler.look_for(person, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
 	var actor := EncounterActor.new()
 	actor.name = "Fighter_" + String(spec["id"])
 	actor.encounter_id = String(spec["id"])
@@ -739,6 +743,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		"foe_no": foe_no,
 		"loot_dropped": false,
 		"node": actor,
+		"look": look,
 		"actor": actor,
 		"rig": actor.rig,
 		"anim": actor.anim,

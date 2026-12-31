@@ -523,8 +523,8 @@ func offer_pending(slot: int) -> bool:
 	return bool((_slots.get(slot, {}) as Dictionary).get("offer_pending", false))
 
 
-## The open world: nothing is asked of him, and nothing is taken away. Marta still takes him for Wilkin, the wagon still stands
-## where it stands, and the line begins when he comes by one of them.
+## The open world, and whoever takes over a life: nothing is asked of him, and nothing is taken away. The wagon still stands where it
+## stands, Marta tells him when he asks her, and the line begins with one of them.
 func wait_for_him(slot: int) -> bool:
 	if not is_active(slot) or WilkinLine.begun(_facts(slot)):
 		return false

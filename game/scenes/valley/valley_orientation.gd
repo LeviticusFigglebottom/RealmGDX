@@ -726,6 +726,8 @@ func _poll_facts() -> void:
 		_fact("at_flagon")
 	if l.fact(slot, "marta_gone") <= 0 and l.is_gone(LineT.MARTA):
 		_fact("marta_gone", 1 if _killed_her() else 2)
+	if l.current_step_id(slot) == "aldric" and _at_the_crag():
+		_fact("near")                              # what Marta told him was enough for him: the aim goes with him
 	var ce := _encounters()
 	if ce != null and l.fact(slot, "crag") <= 0:
 		var down := 0
@@ -745,6 +747,12 @@ func _killed_her() -> bool:
 	var her := dl.person_by_key(LineT.MARTA)
 	return dl.log.any(func(r: Dictionary) -> bool:
 		return String(r.get("kind", "")) == "Kill" and int(r.get("slot", -1)) == slot and int(r.get("victim", 0)) == her and bool(r.get("identified", false)))
+
+
+func _at_the_crag() -> bool:
+	var a := host.get(&"player_actor") as Node3D
+	var c := line().place_pos("crag")
+	return a != null and is_instance_valid(a) and Vector2(a.global_position.x - c.x, a.global_position.z - c.z).length() <= ON_THE_WAY_M
 
 
 func _at_the_flagon() -> bool:
@@ -1005,6 +1013,10 @@ func _tick_talks(l: OrientationLine) -> void:
 		return
 	_heard_from(String(ts.call(&"running", slot, LineT.MARTA)))
 	_heard_from(String(ts.call(&"running", slot, ValleyWilkin.KEY)))
+	if String(ts.call(&"running", slot, LineT.ALDRIC)) == "wilkin_aldric":      # his first words are the whole of it: heard is heard, however the talk ends
+		_fact("aldric")
+		if not bool(host.call(&"_is_any_modal_open")):
+			ts.call(&"finish", slot, "wilkin_aldric")
 	var f := l.facts(slot)
 	var found: bool = WilkinLine.has(f, "tally") or WilkinLine.has(f, "met")
 	if WilkinLine.has(f, "crag") or found:
@@ -1016,11 +1028,18 @@ func _tick_talks(l: OrientationLine) -> void:
 	if WilkinLine.has(f, "sent"):
 		for id: String in [ASKS, "wilkin_marta_found", AFTER_ALL, "wilkin_maud"]:
 			ts.call(&"finish", slot, id)
-	_keep(ts, "wilkin_neighbour", l.is_resident(slot) and not l.is_gone(LineT.MARTA) and not ["yes", "no", "crag", "tally", "met", "sent"].any(func(k: String) -> bool: return WilkinLine.has(f, k)), LineT.MARTA, "wilkin_marta_neighbour")
+	# The guided line is the guided beginning's. Anybody else, neighbour or newcomer, is asked for nothing: he may ask her what ails her.
+	var may_ask: bool = not guided(l) and not l.is_gone(LineT.MARTA) and not ["yes", "no", "crag", "tally", "met", "sent"].any(func(k: String) -> bool: return WilkinLine.has(f, k))
+	_keep(ts, "wilkin_neighbour", may_ask and l.is_resident(slot), LineT.MARTA, "wilkin_marta_neighbour")
+	_keep(ts, "wilkin_asked", may_ask and not l.is_resident(slot), LineT.MARTA, "wilkin_marta_watching")
 	_keep(ts, "wilkin_after_all", WilkinLine.has(f, "no"), LineT.MARTA, AFTER_ALL)
 	_keep(ts, "wilkin_axe", _axe_row(l), LineT.ALDRIC, "wilkin_aldric_again")
 	if bool(talk_fact(slot, &"asks_today", LineT.MARTA)) and String(ts.call(&"running", slot, LineT.MARTA)) == "" and not bool(host.call(&"_is_any_modal_open")):
 		ts.call(&"begin", slot, ASKS)
+
+
+func guided(l: OrientationLine) -> bool:
+	return l.is_active(slot) and not l.is_resident(slot)
 
 
 ## Does Ser Aldric still offer to show him what to do about the axe?
@@ -1090,7 +1109,7 @@ func talk_fact(p_slot: int, name: StringName, _person_key: String) -> Variant:
 		"behind_door": return ValleyWilkin.behind_door(host)
 		"way_clear": return ValleyWilkin.of(host) != null and ValleyWilkin.of(host).way_clear(host)
 		"late": return WilkinLine.is_late(visible_minute(host))
-		"lives_here": return l != null and l.is_resident(p_slot)
+		"guided": return l != null and guided(l)
 		"aldric_in": return aldric_in()
 		"aldric_dead": return l != null and l.is_gone(LineT.ALDRIC)
 		"maud_dead": return mounts() == null or (mounts() as ValleyMounts).master_dead()

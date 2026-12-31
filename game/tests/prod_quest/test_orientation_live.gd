@@ -108,6 +108,19 @@ func _talk(key: String, rows: Array, placed := false) -> Dictionary:
 
 
 ## Opens a talk and leaves it by the Escape key: no step is taken by it but the one of having met (`to`), and nothing is paid.
+## Ser Aldric at the Flagon's table and Ser Aldric at his drill are one man: face, hair, beard, colours and build.
+func _one_face() -> void:
+	var rs: ValleyResidents = v.ai_director.residents
+	var a: ValleyResidents.Agent = rs.agent("ser_aldric")
+	var there := NpcAssembler.look_for(rs._look_person(a), rs._look_ctx(a))
+	var here: NpcLook = (v.combat_encounters._targets_by_id["duelist_ser_aldric"] as Dictionary)["look"]
+	var strange := NpcAssembler.look_for({person_seed = 701, lineage_seed = 233, culture = &"hearthfolk", role = &"guard", wealth = &"wealthy", sex = &"m", age_band = &"adult"})
+	var of := func(l: NpcLook) -> Dictionary:
+		var face := l.face.duplicate(true)
+		return {"face": face, "slots": ["skin", "hair", "eye", "beard", "brow"].map(func(k: String) -> String: return String(l.slots.get(StringName(k), &""))), "build": [l.recipe["rel_h"], l.recipe["rel_w"], l.recipe["sex"], l.recipe["age_band"]]}
+	_ok("OL11", of.call(there) == of.call(here) and not NamedFaces.of("ser_aldric").is_empty() and of.call(there) != of.call(strange), "Ser Aldric has one face, at the table and in his yard", [of.call(there), of.call(here)])
+
+
 func _escape(key: String, to: String, placed := false) -> void:
 	var t := ValleyTalk.of(v)
 	t.talking_key = key
@@ -168,15 +181,19 @@ func _run() -> void:
 	ta.talking_key = "ser_aldric"
 	ta.talk_to(_person("ser_aldric"))
 	var here: Array = (ta.last_response.get("menu", []) as Array).map(func(m3: Dictionary) -> String: return String(m3["id"]))
+	var gone: Array = []
+	for r2: String in ["dead", "able"]:
+		gone.append((ta.last_response.get("menu", []) as Array).any(func(m4: Dictionary) -> bool: return String(m4["id"]) == TalkScenes.ROW + r2))
+		ta.choose(TalkScenes.ROW + r2)
 	ta.close()
 	al.pos = yard
 	await _frames(40)
+	_ok("OL2", gone == [true, true], "both questions stand there and are answered", gone)
 	_ok("OL2", not before and inside and here.has(TalkScenes.ROW + "axe_tomorrow") and not here.has(TalkScenes.ROW + "axe"), "in the Flagon he speaks of the crag, and the axe waits for the yard", [before, inside, here])
 
-	await _escape("ser_aldric", "aldric")
-	var a := await _talk("ser_aldric", ["dead", "able"])
-	_ok("OL2", a.missing == "" and _line().current_step_id(s) == "crag", "Ser Aldric tells him of the crag", a)
+	_ok("OL2", _line().current_step_id(s) == "crag", "Ser Aldric has told him of the crag", _line().facts(s))
 	var ts := ValleyOrientation.of(v).scenes() as TalkScenes
+	await _one_face()
 	_ok("OL2", ts.kept(s, "ser_aldric").any(func(k: Dictionary) -> bool: return k["label"] == WilkinLine.words("keep.wilkin_axe")), "the row about the axe stays with him", ts.kept(s, "ser_aldric"))
 
 	await _escape(ValleyMounts.MASTER_KEY, "crag")
@@ -250,6 +267,23 @@ func _run() -> void:
 	ts = ValleyOrientation.of(v).scenes() as TalkScenes
 	_ok("OL9", n.missing == "" and _line().status(s) == LineT.ST_WAITING and _line().current_step_id(s) == "" and ts.first_words(s, "marta_quillfeather").is_empty()
 		and ts.kept(s, "marta_quillfeather").size() == 1, "refused: no aim, she calls no more, and her row stays", [n, _line().status(s), ts.kept(s, "marta_quillfeather")])
+	# what counts is what he has heard and where he goes
+	_line().set_fact(s, "yes")
+	await _frames(40)
+	var to_him := _line().current_step_id(s)
+	var t2 := ValleyTalk.of(v)
+	t2.talking_key = "ser_aldric"
+	t2.talk_to(_person("ser_aldric"))
+	await _frames(40)
+	t2.close()
+	await _frames(40)
+	_ok("OL10", to_him == "aldric" and _line().current_step_id(s) == "crag" and ts.running(s, "ser_aldric") == "", "Ser Aldric has said it: left without an answer, the aim is the crag all the same", [to_him, _line().facts(s)])
+	(_line()._slots[s]["facts"] as Dictionary).erase("aldric")
+	await _frames(40)
+	var asked_again := _line().current_step_id(s)
+	_stand(_line().place_pos("crag") + Vector3(0.0, 0.0, -50.0), _line().place_pos("crag"))
+	await _frames(40)
+	_ok("OL10", asked_again == "aldric" and _line().current_step_id(s) == "crag", "he goes up there without asking anybody: the aim goes with him", [asked_again, _line().facts(s)])
 	await _down()
 	print("TEST orientation_live %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))
 	quit(int(_bad > 0))

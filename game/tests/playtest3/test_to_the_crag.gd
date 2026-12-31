@@ -39,6 +39,8 @@ func _go() -> void:
 			left_off = true
 			await _leave_talk(t)
 			await _until("the talk to close", func() -> bool: return not t.is_open(), 5.0)
+			await _read_card("aldric_evening_card")
+			_ok("TC4", _line().current_step_id(0) == "crag" and p.goal() == _line().aim(0, posmod(p.tick(), 1440)), "he has heard him out, and the aim is the crag", p.goal())
 	else:
 		print("INFO at eight in the evening Ser Aldric is not in the Flagon: ", _where(OrientationLine.ALDRIC))
 	ValleyOrientation.pass_minutes(v, posmod(9 * 60 - posmod(p.tick(), 1440), 1440))
@@ -52,8 +54,11 @@ func _go() -> void:
 	await p.go(_where(OrientationLine.ALDRIC), 2.6, false)
 	p.look_at(_where(OrientationLine.ALDRIC))
 	await p.frames(60)
-	_ok("TC1", ValleyTalk.of(v).is_open() or not p.hud_prompt().contains("Spar"), "while he has something to say the key beside him talks and starts no bout", [left_off, p.hud_prompt()])
-	var a := await _talk_with(OrientationLine.ALDRIC, ["dead", "able"], "aldric")
+	if left_off:
+		await p.frames(60)
+		await _shot("aldric_yard")                       # the same man in his yard
+	_ok("TC1", left_off or ValleyTalk.of(v).is_open() or not p.hud_prompt().contains("Spar"), "while he has something to say the key beside him talks and starts no bout", [left_off, p.hud_prompt()])
+	var a := await _talk_with(OrientationLine.ALDRIC, ["dead", "able"], "aldric") if not left_off else {"words": "heard of an evening"}
 	_ok("TC1", _line().fact(0, "aldric") == 1 and _line().current_step_id(0) == "crag" and (left_off or String(a.get("words", "")).begins_with("Marta sent you?")), "Ser Aldric has told him of the crag", a)
 	await _read_card("aldric_card")
 	await _shot("crag_aim")

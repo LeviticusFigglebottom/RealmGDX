@@ -20,6 +20,7 @@ const FACTS: Array[String] = [
 	"yes",            # he said that he would look for him
 	"no",             # 1: he said that it is not his business, 2: he let it go in the journal
 	"aldric",         # Ser Aldric has told him of the crag
+	"near",           # he went to the crag without asking him first
 	"lesson",         # 1: block, 2: and out from under, 3: and the blow back; the whole of what he teaches for the axe
 	"maud",           # Maud Harrow has told him of the wagon
 	"lent",           # 1: Bramble is on loan until the boy is home, 2: he would sooner walk
@@ -92,7 +93,7 @@ static func step_of(f: Dictionary, no_aldric := false) -> String:
 	if has(f, "gorm") or has(f, "crag"):
 		return "wagon"   # theme-lint: ok (ids of the line's steps)
 	if has(f, "yes"):
-		return "crag" if has(f, "aldric") or no_aldric else "aldric"
+		return "crag" if has(f, "aldric") or has(f, "near") or no_aldric else "aldric"
 	if has(f, "spoke") or has(f, "watch"):
 		return "ask"
 	return "flagon"
