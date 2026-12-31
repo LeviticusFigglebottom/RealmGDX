@@ -26,3 +26,5 @@ FAIL seed 20 hot small: from every landing's end one walks on [[(-148.0, 2536.0)
 
 **Taken by GT8, 18:57 UTC: test_great_water_dry.** What is not named here is free.
 
+**test_great_water_dry: one kind of row is red, "from every landing's end one walks on", in 14 of 20 seeds** (2, 4, 5, 6, 9, 12 to 20; seeds 1, 3, 7, 8, 10, 11 green). Everything else is green in all twenty: no house in the water, no fault in the plan, no landing breaks off in a step (up to 380 landings a seed). The first number of each pair is the place, the second the landing's length: 10 to 18 m, 2 to 6 landings a seed (the row prints six at most). Nearly all stand in pairs of the same length, 20 to 35 m apart, so it looks like two landings that end at the same spot. Seed 20 also has its old word "road_2 ... is in the water off a bridge" in the country without a great water (no red).
+
