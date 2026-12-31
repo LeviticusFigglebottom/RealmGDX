@@ -887,7 +887,7 @@ func _furnishing() -> Array:
 func _others() -> Array[Vector3i]:
 	var out: Array[Vector3i] = [built.get("entrance_pos", Vector3i.ZERO) as Vector3i]
 	for m: Variant in (built.get("mission_points", {}) as Dictionary).values():
-		out.append((m as Dictionary).pos as Vector3i)
+		out.append((m as Dictionary).get("was", (m as Dictionary).pos) as Vector3i)
 	for v: Variant in (built.get("link_points", {}) as Dictionary).values():
 		out.append(v as Vector3i)
 	for v: Variant in _furnishing():
@@ -930,9 +930,9 @@ func _start_room(actions: Array, striker: int) -> void:
 		match a:
 			"adds":
 				var n := 0
-				var one := not LordBowls.of(plan).is_empty()      # in a hall laid by hand they come one after another: three who strike by turns leave no breath between two blows
+				var most := _adds_out() - (_out_now() if _add_turn else 0)      # so many of them fight at once: three who strike by turns leave no breath between two blows
 				for id: String in add_ids:
-					if one and n > 0:
+					if n >= most:
 						_next_add = maxf(_next_add, 0.0)
 						_add_for = striker
 						break
@@ -973,25 +973,37 @@ func _start_room(actions: Array, striker: int) -> void:
 				_room[a] = {next = now}
 
 
-## In a hall laid by hand: the next of his people steps out some seconds after the one before him has fallen.
-var _next_add := -1.0                     # -1: nobody is to come; 0: when the one who is out falls; else at this time
+## How many of his people fight at once; the others stand and wait. One in a hall laid by hand; as many as the place says (`adds_out`,
+## the barrow of every journey) or all of them.
+func _adds_out() -> int:
+	return 1 if not LordBowls.of(plan).is_empty() else maxi(1, int(plan.get("adds_out", 99)))
+
+
+func _out_now() -> int:
+	return add_ids.filter(func(id: String) -> bool:
+		var a := best.find(id)
+		return not a.is_empty() and bool(a.alive) and not bool(a.get("db_held", false))).size()
+
+
+## The next of his people steps out some seconds after one before him has fallen.
+var _next_add := -1.0                     # -1: nobody is to come; 0: when one who is out falls; else at this time
 var _add_for := 0
+var _add_turn := false                    # the next of those who wait, not a call for all of them
 
 func _add_tick(now: float) -> void:
 	if _next_add < 0.0:
 		return
-	var out := add_ids.any(func(id: String) -> bool:
-		var a := best.find(id)
-		return not a.is_empty() and bool(a.alive) and not bool(a.get("db_held", false)))
-	if out:
+	if _out_now() >= _adds_out():
 		_next_add = 0.0
 		return
 	if _next_add == 0.0:
-		_next_add = now + float(DbBossBook.rules().get("next_add_s", 6.0))
+		_next_add = now + float(plan.get("next_add_s", DbBossBook.rules().get("next_add_s", 6.0)))
 	elif now >= _next_add:
 		_next_add = -1.0
 		if add_ids.any(func(id2: String) -> bool: return bool(best.find(id2).get("db_held", false))):
+			_add_turn = true                     # (the next of those who wait, not another call)
 			_start_room(["adds"], _add_for)
+			_add_turn = false
 
 
 func _room_tick(rec: Dictionary, now: float) -> void:
@@ -1282,7 +1294,7 @@ func _place_points(reach: Dictionary, settled: bool, sorted := {}, nearest := fa
 	var cells: Dictionary = sorted if nearest or not sorted.is_empty() else SiteDungeonOccupants._cells_by_room(rooms, rids, reach, origin)
 	var avoid: Array[Vector3i] = []
 	for m: Variant in (built.get("mission_points", {}) as Dictionary).values():
-		avoid.append((m as Dictionary).pos as Vector3i)
+		avoid.append((m as Dictionary).get("was", (m as Dictionary).pos) as Vector3i)
 	for v: Variant in (built.get("link_points", {}) as Dictionary).values():
 		avoid.append(v as Vector3i)
 	for v: Variant in _furnishing():       # clues and puzzles: they would take the key pressed at his book
@@ -1409,11 +1421,12 @@ func use_points() -> Dictionary:
 	return out
 
 
-## In a hall that says when (`end_from`, the phase): not before he is brought so low, and only for one who knows his name. Elsewhere, as it was.
+## In a hall that says when (`end_from`, the phase): not before he is brought so low, and only for one who knows his name.
+## In the barrow of every journey: for one who has read his name, whenever. Elsewhere, as it was.
 func _may_end(ending: String) -> bool:
 	var from := _end_from()
 	if from < 0:
-		return true
+		return not hosted or fight == null or not bool(fight.ending(ending).get("needs_known", false)) or known(_here_slot())
 	if fight == null or fight.phase < from:
 		return false
 	return not bool(fight.ending(ending).get("needs_known", false)) or known(_here_slot())
