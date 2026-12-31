@@ -1,7 +1,5 @@
-# Result 1231_220409_creatures-p4_gt3 (part, 1 to come, 22:17 UTC, by GT3)
+# Result 1231_220409_creatures-p4_gt3 (FINAL, 22:18 UTC, by GT3)
 - branch: claude/prod-creatures-leap-p4 @ 3ec7e2ef9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_db_lord_roost.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_creatures: SUMMARY 1476/1478.** The FLOOR lines of the roost dragon and the BAKED lines, uncut (49 kinds stale):
 
@@ -27,11 +25,12 @@ For information only, NOT a red: the same row asked all the same, by a copy of t
 [FAIL] LM9 :: boss_roost_dragon in dragon_roost tier 5 comes down from her ledge: 3.8 m of rock in her at the worst (landing 1, 0 of a hundred of the way, side 1, 8 m from her middle; moment by moment 3.8 3.6 2.9 2.0 2.0 2.0 2.0 1.9 2.8 1.6 1.4 1.5 1.5 0.9 0.6 1.6 1.6 1.3 1.2 0.9 0.9)
 ```
 
-3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+4 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_creatures | **red** | 221 | 3.3 | 2 |
+| test_db_lord_roost | PASS | 209 | 4.3 | 1 |
 | test_lord_bodies | PASS | 107 | 3.4 | 2 |
 | test_lord_rooms | PASS | 462 | 5.7 | 2 |
 | test_roost_beast | PASS | 75 | 4.1 | 1 |
