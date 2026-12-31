@@ -1687,6 +1687,12 @@ Array Chronicle::tax_rejections(int64_t since_index) const {
     }
     return out;
 }
+int64_t Chronicle::opinion_of(int64_t who, int64_t whom) const {
+    if (!ok()) return 0;
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)who);
+    return p && (p->flags & chr::PF_ALIVE) ? (int64_t)w.opinion(*p, (chr::EntityId)whom) : 0;
+}
 Dictionary Chronicle::realm_standing(int64_t realm_id, int64_t person_id) const {
     Dictionary d;
     if (!ok()) return d;
@@ -2157,6 +2163,7 @@ void Chronicle::_bind_methods() {
     // Tax at the collector (OP_P_TAX; cloud-m-treasury).
     ClassDB::bind_method(D_METHOD("submit_tax", "actor_id", "slot", "realm_id", "paid_cp", "outcome", "settlement_id", "client_seq"), &Chronicle::submit_tax);
     ClassDB::bind_method(D_METHOD("tax_rejections", "since_index"), &Chronicle::tax_rejections);
+    ClassDB::bind_method(D_METHOD("opinion_of", "who", "whom"), &Chronicle::opinion_of);
     ClassDB::bind_method(D_METHOD("realm_standing", "realm_id", "person_id"), &Chronicle::realm_standing);
     // A town that has risen for bread (OP_P_RIOT, §20.28; cloud-pr-riot).
     ClassDB::bind_method(D_METHOD("submit_riot", "actor_id", "slot", "settlement_id", "way", "amount", "client_seq"), &Chronicle::submit_riot);
