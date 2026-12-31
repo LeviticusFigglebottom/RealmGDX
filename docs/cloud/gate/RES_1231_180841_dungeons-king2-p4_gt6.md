@@ -4,6 +4,9 @@
 
 taken by GT6: suites test_db_bosses_unit, test_site_puzzle_pieces, 18:09 UTC. **What is not named here is free.**
 
+
+**test_site_puzzle_pieces does not exist on 836c65e2**; nothing was run for it. The puzzle suites that are there: test_site_puzzles_by_hand.gd test_puzzle_sounds.gd test_site_puzzles.gd test_dungeon_puzzles_integrated.gd
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 
