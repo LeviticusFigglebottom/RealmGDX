@@ -1,3 +1,9 @@
-# Result 1231_222030_quests-jj_gt4 (part)
-- branch: claude/prod-quests-p4 @ 7d644c98
-- taken by GT4: test_every_script_loads, test_own_life_unasked, test_talk_scenes, test_own_life_beggar. What is not named here is not mine, 22:21 UTC
+# Result 1231_222030_quests-jj_gt4 (part, 22:25 UTC, 3 to come)
+- branch: claude/prod-quests-p4; run on 7d644c98; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 1 pass, 0 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_every_script_loads | - | PASS | 193 | 3.3 | 0 | - | 7d644c98 |
+
+To come: test_own_life_unasked, test_talk_scenes, test_own_life_beggar
