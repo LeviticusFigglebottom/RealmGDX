@@ -120,6 +120,7 @@ func _ask(key: String, skill: String, tries := 60) -> Dictionary:
 			var row := ""
 			if talk.is_open() and talk._resident_key(talk.talking) == key:
 				out["met"] = true
+				talk.panel.reach(ValleyTeachers.ASK + skill)
 				for btn: Button in talk.panel.choice_buttons():
 					if String(btn.get_meta(&"choice_id", "")) == ValleyTeachers.ASK + skill:
 						row = btn.text

@@ -25,6 +25,8 @@ func _talk() -> ValleyTalk:
 
 
 func _panel_label(id: String) -> String:
+	if _talk().is_open():
+		_talk().panel.reach(id)
 	for b: Button in (_talk().panel.choice_buttons() if _talk().is_open() else []):
 		if String(b.get_meta(&"choice_id", "")) == id:
 			return b.tooltip_text
@@ -32,6 +34,8 @@ func _panel_label(id: String) -> String:
 
 
 func _panel_press(id: String) -> bool:
+	if _talk().is_open():
+		_talk().panel.reach(id)
 	for b: Button in (_talk().panel.choice_buttons() if _talk().is_open() else []):
 		if String(b.get_meta(&"choice_id", "")) == id:
 			b.pressed.emit()

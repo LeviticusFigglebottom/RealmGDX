@@ -231,6 +231,7 @@ func _j4_talk() -> void:
 	var ask := String(WeWeatherLife.doc()["ask"])
 	var asked := false
 	if opened:
+		talk.panel.reach(WeWeatherLife.ASK_ID)
 		for b: Button in talk.panel.choice_buttons():
 			if b.text.contains(ask):
 				b.pressed.emit()

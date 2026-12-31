@@ -160,6 +160,9 @@ func rows() -> Dictionary:
 ## Chooses the row `id` by its number key, or by a click where it has none.
 func say(id: String) -> String:
 	var rs := rows()
+	if not rs.has(id) and SettlementTalk.of(v) != null and SettlementTalk.of(v).is_open():
+		SettlementTalk.of(v).panel.reach(id)
+		rs = rows()
 	if not rs.has(id):
 		return ""
 	var n := rs.keys().find(id)

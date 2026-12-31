@@ -374,7 +374,8 @@ func _asked() -> void:
 			break
 	var rows: Array = []
 	if opened and talk.panel != null:
-		rows = talk.panel.choice_buttons().map(func(b: Button) -> String: return String(b.get_meta(&"choice_id", "")))
+		rows = (talk.last_response.get("menu", []) as Array).map(func(m: Dictionary) -> String: return String(m["id"]))
+		talk.panel.reach(ValleyWaysDown.ASK)
 		for b: Button in talk.panel.choice_buttons():
 			if String(b.get_meta(&"choice_id", "")) == ValleyWaysDown.ASK:
 				b.pressed.emit()

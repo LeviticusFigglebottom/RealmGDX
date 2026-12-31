@@ -76,11 +76,10 @@ var _last: Dictionary = {}
 
 ## The choice of that id, by its button in the panel.
 func _ask(id: String) -> bool:
-	var i := (_last.get("menu", []) as Array).find_custom(func(m: Dictionary) -> bool: return String(m.id) == id)
-	var btns: Array[Button] = ValleyTalk.of(v).panel.choice_buttons()
-	if i < 0 or i >= btns.size():
+	var b := ValleyTalk.of(v).panel.reach(id)
+	if b == null:
 		return false
-	btns[i].pressed.emit()
+	b.pressed.emit()
 	await d.frames(4)
 	return true
 

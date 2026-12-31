@@ -206,6 +206,7 @@ func _hear_rumour() -> void:
 func _talk_button(talk: ResidentTalk, id: String) -> bool:
 	if talk.panel == null:
 		return false
+	talk.panel.reach(id)
 	for b: Button in talk.panel.choice_buttons():
 		if String(b.get_meta(&"choice_id", "")) == id and not b.disabled:
 			b.pressed.emit()

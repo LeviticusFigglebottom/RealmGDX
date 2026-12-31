@@ -76,6 +76,7 @@ func _words(n: Node) -> String:
 
 
 func _click(prefix: String) -> String:
+	_talk().panel.reach(prefix)
 	for b: Button in _talk().panel.choice_buttons():
 		var id := String(b.get_meta(&"choice_id", ""))
 		if id.begins_with(prefix) and not b.disabled:

@@ -232,6 +232,7 @@ func _talk_to(key: String) -> bool:
 
 func _button(id: String) -> bool:
 	var talk := ValleyTalk.of(p.v)
+	talk.panel.reach(id)
 	for b: Button in talk.panel.choice_buttons():
 		if String(b.get_meta(&"choice_id", "")) == id and not b.disabled:
 			b.pressed.emit()
@@ -240,7 +241,7 @@ func _button(id: String) -> bool:
 
 
 func _has_button(id: String) -> bool:
-	return ValleyTalk.of(p.v).panel.choice_buttons().any(func(b: Button) -> bool: return String(b.get_meta(&"choice_id", "")) == id)
+	return (ValleyTalk.of(p.v).last_response.get("menu", []) as Array).any(func(m: Dictionary) -> bool: return String(m["id"]) == id)
 
 
 func _word_and_after(kind: Dictionary, dark: Dictionary, before: String, se: Dictionary, de: Dictionary) -> void:

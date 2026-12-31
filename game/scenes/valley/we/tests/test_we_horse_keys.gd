@@ -58,6 +58,7 @@ func _card(id: String) -> bool:
 
 
 func _talk(id: String) -> bool:
+	ValleyTalk.of(v).panel.reach(id)
 	for b: Button in ValleyTalk.of(v).panel.choice_buttons():
 		if String(b.get_meta(&"choice_id", "")) == id and not b.disabled:
 			b.pressed.emit()

@@ -145,6 +145,7 @@ func _open_talk(v: LivingValley, talk: ValleyTalk, skip: Array) -> int:
 
 
 func _press_talk(talk: ValleyTalk, id: String) -> bool:
+	talk.panel.reach(id)
 	for b: Button in talk.panel.choice_buttons():
 		if String(b.get_meta(&"choice_id", "")) == id:
 			b.pressed.emit()

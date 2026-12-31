@@ -196,6 +196,7 @@ func press_talk(id: String) -> bool:
 	var pn: DialoguePanel = talk().panel
 	if pn == null:
 		return false
+	pn.reach(id)
 	for b: Button in pn.choice_buttons():
 		if String(b.get_meta(&"choice_id", "")) == id and not b.disabled:
 			b.pressed.emit()

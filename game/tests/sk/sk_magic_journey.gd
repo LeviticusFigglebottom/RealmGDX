@@ -273,6 +273,7 @@ static func ask_tutor(tree: SceneTree, v: LivingValley) -> bool:
 			await press(tree, &"interact")
 			await frames(tree, 2)
 			if talk.is_open():
+				talk.panel.reach(ValleyMagicLife.ASK)
 				for b: Button in talk.panel.choice_buttons():
 					if String(b.get_meta(&"choice_id", "")) == ValleyMagicLife.ASK:
 						b.pressed.emit()

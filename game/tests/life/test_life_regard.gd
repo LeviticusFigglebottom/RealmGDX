@@ -216,6 +216,7 @@ func _greet() -> Dictionary:
 
 
 func _row(id: String) -> Button:
+	talk().panel.reach(id)
 	for b: Button in talk().panel.choice_buttons():
 		if String(b.get_meta(&"choice_id", "")) == id:
 			return b

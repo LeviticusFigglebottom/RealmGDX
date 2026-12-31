@@ -717,6 +717,20 @@ func choice_buttons() -> Array[Button]:
 	return out
 
 
+## Turns to the page of an everyday menu on which row `id` (or the first that begins so) stands, door by door as he would; its button, null
+## when there is no such row. The page he is on stays when it has it.
+func reach(id: String) -> Button:
+	for door: String in ["", TalkMenu.BACK, TalkMenu.MORE, TalkMenu.PRESS, TalkMenu.BACK, TalkMenu.MORE, TalkMenu.MORE + ":1", TalkMenu.MORE + ":2", TalkMenu.MORE + ":3"]:
+		for b: Button in choice_buttons() if door != "" else [] as Array[Button]:
+			if String(b.get_meta(&"choice_id", "")) == door:
+				b.pressed.emit()
+				break
+		for b: Button in choice_buttons():
+			if String(b.get_meta(&"choice_id", "")).begins_with(id):
+				return b
+	return null
+
+
 func portrait_cell() -> DialoguePortrait:
 	return _portrait
 

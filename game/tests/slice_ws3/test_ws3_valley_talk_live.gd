@@ -162,6 +162,7 @@ func _run() -> void:
 	u.check(mo == null or mo.has_reason(&"dialogue"), "L2 the slot's cursor is held for the panel (clickable choices)")
 
 	# ---- L3: a choice, and the S09 measures live.
+	talk.panel.reach("topic:smalltalk")
 	var btns := talk.panel.choice_buttons()
 	var pressed := false
 	for b: Button in btns:

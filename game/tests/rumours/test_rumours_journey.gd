@@ -57,6 +57,7 @@ func _settle() -> void:
 func _talk_button(talk: ValleyTalk, id: String) -> bool:
 	if talk.panel == null:
 		return false
+	talk.panel.reach(id)
 	for b: Button in talk.panel.choice_buttons():
 		if String(b.get_meta(&"choice_id", "")) == id and not b.disabled:
 			b.pressed.emit()
@@ -185,8 +186,8 @@ func _run() -> void:
 	await LJ.press(self, v, &"interact")
 	await _frames(3)
 	var menu_ids: Array = []
-	for b: Button in (talk.panel.choice_buttons() if talk.panel != null else [] as Array[Button]):
-		menu_ids.append(String(b.get_meta(&"choice_id", "")))
+	for row: Dictionary in talk.last_response.get("menu", []):
+		menu_ids.append(String(row["id"]))
 	var offered := _talk_button(talk, "rumours:map")
 	await _frames(3)
 	var coin1 := int(v.session.surfaces.coin_of(slot))  # theme-lint: ok (ValleySurfaces API name)

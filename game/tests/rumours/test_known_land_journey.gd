@@ -151,6 +151,8 @@ static func settled_ok(before: Dictionary, after: Dictionary) -> bool:
 
 
 func _choice(talk: ValleyTalk, id: String) -> bool:
+	if talk.panel != null:
+		talk.panel.reach(id)
 	for b: Button in (talk.panel.choice_buttons() if talk.panel != null else [] as Array[Button]):
 		if String(b.get_meta(&"choice_id", "")) == id and not b.disabled:
 			b.pressed.emit()
