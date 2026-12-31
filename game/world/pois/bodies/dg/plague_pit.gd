@@ -56,6 +56,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.crows(c, tree.x, tree.y, 2, 1.2)
 	c.take(side * 5.6, 4.9, 1.1, 1.1)
 	Own.pick(c, ["bell", "lamp", "wheel", "masks", "cage", "pyre", "chair", "head"], side * c.rrange(6.4, 8.4), c.rrange(-6.8, -4.8))
+	if int(spec.get("rev", RegionSwitch.GROUNDED)) >= RegionSwitch.GROUNDED:
+		_stakes(c, pits, in_pit, Vector2(side * 1.9, 5.0))
 	Own.about(c, Vector2.ZERO, Vector2(7.5, 6.5), Vector2(9.6, 9.0), c.rint(2, 6), ways, 1.4)
 	D.weather(c, spec, 0.25)
 	var p0 := pits[0]
@@ -65,6 +67,48 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.hook(c, "act:search", p0.x - 0.9, gz, 0.0, PI)
 	D.hook(c, "act:drive", -side * 3.4, 4.6, 0.0, PI)
 	D.hook(c, "dig", side * 5.6, 4.9)
+
+
+static func _clear(c: PoiCanvas, p: Vector2) -> bool:
+	for dz in range(-3, 4):
+		for dx in range(-3, 4):
+			var i := c.vi(p.x) + dx
+			var k := c.vk(p.y) + dz
+			for y in range(c.ground_at(i, k) + 3, c.ground_at(i, k) + 16):
+				if c.vol.get_voxel(i, y, k) != 0:
+					return false
+	return true
+
+
+## Five places round the pit, each with room to stand before it, that nothing else takes: `stake:0` to `stake:4` (cloud Y sets the names there).
+static func _stakes(c: PoiCanvas, pits: Array[Vector4], in_pit: Callable, post: Vector2) -> void:
+	var from := Vector2(pits[0].x, pits[0].y) if pits.size() == 1 else Vector2(0.0, pits[0].y)
+	var found := PackedVector2Array()
+	for apart: float in [2.4, 1.8, 1.4]:
+		for q in 24:                                              # from the front, left and right in turn, to the back
+			if found.size() == 5:
+				break
+			var a := PI * 0.5 + (0.45 + 0.22 * floorf(float(q) * 0.5)) * (1.0 if q % 2 == 0 else -1.0)
+			var f := Vector2(cos(a), sin(a))
+			var r := 1.0
+			while r < 9.0 and float(in_pit.call(from.x + f.x * r, from.y + f.y * r)) < 1.9:
+				r += 0.125
+			var p := from + f * r
+			if absf(p.x) > c.half.x - 1.8 or absf(p.y) > c.half.y - 1.8 or p.distance_to(post) < 1.6 or not c.is_free(p.x, p.y, 0.5, 0.5):
+				continue
+			if absf(c.ground_m(p.x, p.y) - c.ground_m(p.x + f.x * 0.5, p.y + f.y * 0.5)) > 3:
+				continue
+			if not _clear(c, p):
+				continue
+			var near := false
+			for o in found:
+				near = near or o.distance_to(p) < apart
+			if not near:
+				found.append(p)
+	for n in found.size():
+		var s := found[n]
+		c.take(s.x, s.y, 0.7, 0.7)
+		D.hook(c, "stake:%d" % n, s.x, s.y, 0.0, atan2(s.x - from.x, s.y - from.y))
 
 
 static func _lime(c: PoiCanvas, pits: Array[Vector4], in_pit: Callable, torn: bool) -> void:

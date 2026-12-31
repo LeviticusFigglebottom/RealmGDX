@@ -46,6 +46,50 @@ static func _low(a: Array) -> float:
 	return y
 
 
+## N8: on a place's own smooth ground (OwnGround) the grass stands as thick as beside it and on its height, hardly any where it is trodden,
+## none where the body stands; when it is gone all is as before.
+func _own_ground(cp: GroundCarpet, f: VoxelTerrainField, c0: Vector2i) -> void:
+	var before: Array = []
+	var here := PackedInt32Array([0, 0, 0, 0])      # tufts: before, on turf, on soil, where the body stands
+	var off := 0
+	var g := OwnGround.new()
+	g.nx = int(GroundCarpet.CELL * 4.0) * 4
+	g.nz = g.nx
+	g.x0 = -float(g.nx) * 0.125
+	g.z0 = g.x0
+	g.mid = (Vector2(c0) + Vector2.ONE * 2.0) * GroundCarpet.CELL
+	g.h.resize((g.nx + 1) * (g.nz + 1))
+	g.under = g.h.duplicate()
+	for j in g.nz + 1:
+		for i in g.nx + 1:
+			g.h[j * (g.nx + 1) + i] = f.surface_at(g.mid.x + g.x0 + i * 0.25, g.mid.y + g.z0 + j * 0.25) + 0.7
+	g.m.resize(g.nx * g.nz)
+	g.held.resize(g.nx * g.nz)
+	g.land_mat = f.mat_at(g.mid.x, g.mid.y)
+	for turn_ in 4:
+		if turn_ > 0:
+			g.m.fill(254 if turn_ != 2 else VoxelTerrainField.Mat.SOIL)
+			g.held.fill(1 if turn_ == 3 else 0)
+			OwnGround.lay("test", g)
+		for cz in 4:
+			for cx in 4:
+				var got := cp.cell_plants("near", c0 + Vector2i(cx, cz), f, false, 1.0)
+				if turn_ == 0:
+					before.append(got)
+				for kind: String in got:
+					var b: PackedFloat32Array = got[kind]
+					here[turn_] += b.size() / GroundCarpet.STRIDE
+					for o in range(0, b.size() if turn_ == 1 else 0, GroundCarpet.STRIDE):
+						off += int(absf(b[o + 7] + 0.012 - maxf(OwnGround.y_at(b[o + 3], b[o + 11]), f.surface_range(b[o + 3], b[o + 11], 0.14, 0.14).x)) > 0.1)
+	OwnGround.lift("test")
+	var same := true
+	for q in 16:
+		same = same and cp.cell_plants("near", c0 + Vector2i(q % 4, q / 4), f, false, 1.0) == before[q]
+	_ok(here[0] > 500 and here[1] > here[0] * 0.7 and off == 0 and here[2] < here[1] * 0.3 and here[3] < here[0] * 0.02 + float(here[1]) * 0.02 + 5 and same,
+		"N8 on a place's own ground: %d plants before, %d on its turf (%d not on its height), %d on trodden soil, %d where the body stands; gone again, all as before: %s" % [here[0], here[1], off, here[2], here[3], same])
+	OwnGround.take_moved()
+
+
 func _run() -> void:
 	_shapes()
 	_riders_way()
@@ -64,6 +108,7 @@ func _run() -> void:
 	if rg != null and rg.places != null:
 		_places(rg)
 		_country(vw, rg)
+		_banks(vw, rg)
 		await _arrivals_and_year(vw)
 	vw.free()
 	_belorgards_trees(true)
@@ -341,6 +386,45 @@ func _places(rg: RegionPager) -> void:
 	_ok(dull == 0, "N4 every square kilometre holds 12 kinds or more (%d squares, %d with fewer)" % [spans, dull])
 
 
+## N16: a stream's bank in a wood is a green bank: at least three times the tufts it had as shut forest floor, long grass where it is steep,
+## stones at the waterline, and none of its own plants under deep water. Planted: with the rule off (GroundCarpet.by_banks) none of it.
+func _banks(vw: ValleyWorld, rg: RegionPager) -> void:
+	var cp := GroundCarpet.new()
+	cp.setup(vw.overworld, rg, rg.seed_val, "", 1.0)
+	var f: VoxelTerrainField = vw.landscape.voxel_field
+	var cells: Array[Vector2i] = []
+	for cj in range(-120, 120):
+		for ci in range(-120, 120):
+			var x := float(ci) * 2.0 + 1.0
+			var z := float(cj) * 2.0 + 1.0
+			var river := f.river_edge_at(x, z)
+			if river > 1.0 and river < 4.0 and f.cell_m(int(floor((x - f.x0) * 4.0)), int(floor((z - f.z0) * 4.0))) >> 2 == VoxelTerrainField.Mat.FOREST and not cells.has(Vector2i(floori(ci / 4.0), floori(cj / 4.0))):
+				cells.append(Vector2i(floori(ci / 4.0), floori(cj / 4.0)))
+	var tufts := [0, 0]
+	var own := [{}, {}]
+	var drowned := 0
+	for by: int in 2:
+		GroundCarpet.by_banks = by == 1
+		for c: Vector2i in cells.slice(0, 40):
+			for ring: String in ["near", "mid"]:
+				var got := cp.cell_plants(ring, c, f, true, 1.0)
+				for k: String in got:
+					var buf: PackedFloat32Array = got[k]
+					for q in range(0, buf.size(), 16):
+						if f.river_edge_at(buf[q + 3], buf[q + 11]) > 4.0:
+							continue
+						if k == "grass" or k == "tall":
+							tufts[by] += 1
+						elif k.begins_with("bank_"):
+							(own[by] as Dictionary)[k] = int((own[by] as Dictionary).get(k, 0)) + 1
+							drowned += 1 if cp._water_over(f, true, buf[q + 3], buf[q + 11], buf[q + 7]) > 0.35 else 0
+	GroundCarpet.by_banks = true
+	cp.free()
+	_ok(cells.size() >= 8 and tufts[1] > tufts[0] * 3, "N16 a stream's bank in the wood is green: %d tufts on %d cells, %d as shut forest floor" % [tufts[1], mini(cells.size(), 40), tufts[0]])
+	_ok(int((own[1] as Dictionary).get("bank_grass", 0)) > 20 and int((own[1] as Dictionary).get("bank_stones", 0)) > 3 and drowned == 0, "N16 what a bank bears of its own: %s, %d under deep water" % [own[1], drowned])
+	_ok((own[0] as Dictionary).is_empty(), "N16 ... and with the rule off nothing of it: %s" % [own[0]])
+
+
 func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 	var d := rg.design
 	var nd := NatureDesign.new(d.seed_val)
@@ -450,6 +534,7 @@ func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 		counts.append(m)
 	_ok(int(counts[0]) * 2 < int(counts[1]) and int(counts[1]) * 1.4 < int(counts[2]), "N5 density 0.35, 1, 1.75: %s plants on the same 32 m" % [counts])
 	_ok(cp.cell_plants("near", c0, f, false, 1.0) == cp.cell_plants("near", c0, f, false, 1.0), "N5 a cell twice is the same")
+	_own_ground(cp, f, c0)
 	# N5b: home's own cells grow on a worker, as the game grows them: a node may not be asked there (24 Dec: a meta read on the worker
 	# failed for every cell and no grass came up at home; nothing without a display ever grows them).
 	var home_list: Array = []

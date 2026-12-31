@@ -31,6 +31,8 @@ var half := Vector2.ZERO                # metres
 var lights: Array = []                  # {pos (m, local), color, energy, range}
 var flames: Array = []                  # {pos, size}
 var hooks: Array = []                   # {kind, pos}
+var plants: Array = []                  # {kind, at (m, local)}: the country's own trees and stones (PoiGreen.put), no voxels
+var ribbons: Array = []                 # {pos, len, color, yaw}: cloth tied to their boughs
 var structs: Array = []                 # {i0, k0, i1, k1, y0, y1, roofed, ruin (0..1 how much may go)}
 var taken: Array = []                   # Rect2 (m, local) the scatter keeps clear of
 var stand := PackedInt32Array()         # per column (i + k * sx): the first free layer of the ground there
@@ -201,6 +203,7 @@ func courses(role: String, i0: int, y0: int, k0: int, i1: int, y1: int, k1: int)
 
 ## A solid disc, rows of one shade per `band` layers.
 func disc(role: String, ci: int, ck: int, r: float, y0: int, y1: int, band := 2) -> void:
+	PoiRound.told(self, ci, ck, r, r, 0.0, y0, y1, 0)
 	var ri := int(floor(r))
 	var y := y0
 	while y <= y1:
@@ -213,6 +216,7 @@ func disc(role: String, ci: int, ck: int, r: float, y0: int, y1: int, band := 2)
 
 ## A ring wall (outer radius ro, inner ri voxels), stones by angle and course.
 func ring(role: String, ci: int, ck: int, ro: float, ri_v: float, y0: int, y1: int, sides := 0) -> void:
+	PoiRound.told(self, ci, ck, ro, ro, ri_v, y0, y1, sides)
 	var ms: Dictionary = style.get("masonry", {})
 	var ch := int(ms.get("course", 2))
 	var rr := int(ceil(ro))
@@ -248,6 +252,7 @@ func _dist(di: int, dk: int, sides: int) -> float:
 
 ## A cone or tapered drum, layer by layer (roofs, spires, mounds).
 func cone(role: String, ci: int, ck: int, y0: int, hv: int, r0: float, r1: float, sides := 0) -> void:
+	PoiRound.told(self, ci, ck, r0, r1, 0.0, y0, y0 + hv - 1, sides)
 	for t in hv:
 		var r := lerpf(r0, r1, float(t) / float(maxi(hv - 1, 1)))
 		if r < 0.5:
@@ -272,6 +277,7 @@ func blob(role: String, c: Vector3, r: Vector3, rough := 0.3, only_air := false)
 
 func taper(role: String, a: Vector3, b: Vector3, ra: float, rb: float, only_air := false) -> void:
 	vol.fill_taper(a, b, ra, rb, ids(role), seed_v, only_air)
+	PoiGem.bough(self, role, ids(role), a, b, ra, rb)
 
 
 ## A straight beam of square section between two voxel points.
@@ -284,6 +290,7 @@ func beam(role: String, a: Vector3, b: Vector3, thick := 1) -> void:
 		var y := int(floor(p.y))
 		var k := int(floor(p.z))
 		fill_id(id_v, i, y, k, i + thick - 1, y + thick - 1, k + thick - 1)
+	PoiGem.beam(self, role, id_v, a, b, thick)
 
 
 ## A post from `top` down to whatever solid is below (the ground at least): nothing hangs.

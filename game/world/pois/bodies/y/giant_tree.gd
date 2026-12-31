@@ -7,6 +7,7 @@ extends RefCounted
 ##   wear    dead boughs, moss; abandoned: no ribbons, no lights; ruined: half its crown gone
 
 const L := preload("res://world/pois/bodies/y/land_shapes.gd")
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 
 
 static func plan(spec: Dictionary) -> Dictionary:
@@ -128,7 +129,6 @@ static func _roots(c: PoiCanvas, tn: PackedInt32Array, p: Dictionary, o: Vector3
 
 ## The crown: a broad dome of leaf masses, light above and dark beneath, each on a limb of its own that comes from a great bough.
 static func _crown(c: PoiCanvas, spec: Dictionary, p: Dictionary, bark: PackedInt32Array, o: Vector3, fork: Vector3) -> void:
-	var lf := L.tones(c, "leaf")
 	var top: float = p["top"]
 	var wide: float = p["wide"]
 	var ruin := String(spec["state"]) == "ruined"
@@ -157,10 +157,10 @@ static func _crown(c: PoiCanvas, spec: Dictionary, p: Dictionary, bark: PackedIn
 	if not bare and hurt == 0.0:
 		var t := c.h(1, 40) * TAU
 		var d := Vector3(cos(t), 0.0, sin(t)) * wide * 0.2
-		_mass(c, lf, _w(o, mid + d + Vector3(0.0, (top - mid.y) * 0.4, 0.0)), Vector3(wide * 0.62, (top - mid.y) * 0.55, wide * 0.56) * 8.0, 0.55, 3)
-		_mass(c, lf, _w(o, mid - d * 1.3 + Vector3(0.0, (top - mid.y) * 0.2, 0.0)), Vector3(wide * 0.55, (top - mid.y) * 0.5, wide * 0.6) * 8.0, 0.5, 5)
+		_mass(c, _w(o, mid + d + Vector3(0.0, (top - mid.y) * 0.4, 0.0)), Vector3(wide * 0.62, (top - mid.y) * 0.55, wide * 0.56) * 8.0, 3)
+		_mass(c, _w(o, mid - d * 1.3 + Vector3(0.0, (top - mid.y) * 0.2, 0.0)), Vector3(wide * 0.55, (top - mid.y) * 0.5, wide * 0.6) * 8.0, 5)
 	elif not bare:                                                                                      # what the lightning left of it
-		_mass(c, lf, _w(o, mid + Vector3(-hurt * wide * 0.3, (top - mid.y) * 0.4, 0.0)), Vector3(wide * 0.5, (top - mid.y) * 0.48, wide * 0.6) * 8.0, 0.55, 3)
+		_mass(c, _w(o, mid + Vector3(-hurt * wide * 0.3, (top - mid.y) * 0.4, 0.0)), Vector3(wide * 0.5, (top - mid.y) * 0.48, wide * 0.6) * 8.0, 3)
 	for q in 6:
 		var a := TAU * (float(q) + 0.45 * c.h(q, 41)) / 6.0 + wide * 7.0
 		if hurt != 0.0 and cos(a) * hurt > 0.3 or bare and c.h(q, 48) < 0.4:
@@ -174,41 +174,23 @@ static func _crown(c: PoiCanvas, spec: Dictionary, p: Dictionary, bark: PackedIn
 			if w.distance_squared_to(at) < best.distance_squared_to(at):
 				best = w
 		_limb(c, bark, o, best, at, 0.2, 0.15, 0.6, 300 + q)
-		_mass(c, lf, _w(o, at), Vector3(big, big * (0.52 + 0.14 * c.h(q, 46)), big * (0.85 + 0.2 * c.h(q, 49))) * 8.0, 0.42 + 0.3 * v, q)
+		_mass(c, _w(o, at), Vector3(big, big * (0.52 + 0.14 * c.h(q, 46)), big * (0.85 + 0.2 * c.h(q, 49))) * 8.0, q)
 
 
-## One mass of leaves in half-metre tufts (the cells it is drawn in from afar as well), sprays hanging under it.
-static func _mass(c: PoiCanvas, lf: PackedInt32Array, ctr: Vector3, r: Vector3, light: float, salt: int) -> void:
-	var nt := lf.size()
-	var ky := int(floor(ctr.y / 4.0))
-	var cold := L.family(c) == "cold"
-	for y in range(int((ctr.y - r.y * 0.42) / 4.0) * 4, int(ctr.y + r.y) + 1, 4):
-		if y < 4 or y > c.sy - 8:
-			continue
-		var v := (float(y) + 2.0 - ctr.y) / r.y
-		var id_v := L.tones(c, "snow")[1] if cold and float(y) + 4.0 > ctr.y + r.y * (0.72 if r.x < 36.0 else 0.8) else lf[clampi(int((light + float(y / 4 - ky) * 0.13) * float(nt)), 0, nt - 1)]
-		for z in range(int((ctr.z - r.z * 1.25) / 4.0) * 4, int(ctr.z + r.z * 1.25) + 1, 4):
-			var w := (float(z) + 2.0 - ctr.z) / r.z
-			var from := 99999
-			var to := -1
-			for x in range(int((ctr.x - r.x * 1.25) / 4.0) * 4, int(ctr.x + r.x * 1.25) + 5, 4):
-				var u := (float(x) + 2.0 - ctr.x) / r.x
-				var a := atan2(w, u)
-				var lobe := 1.0 + 0.16 * sin(a * 3.0 + float(salt)) + 0.1 * sin(a * 5.0 + float(salt) * 2.3)
-				if (u * u + w * w) / (lobe * lobe) + v * v < 1.0:
-					from = mini(from, x)
-					to = x + 3
-			if to > 0:
-				c.vol.fill_box(Vector3i(maxi(from, 4), y, maxi(z, 4)), Vector3i(mini(to, c.sx - 5), y + 3, mini(z + 3, c.sz - 5)), id_v)
-	for q in 3:
-		var i := int(ctr.x + (c.h(salt, q, 51) - 0.5) * r.x * 1.3)
-		var k := int(ctr.z + (c.h(salt, q, 52) - 0.5) * r.z * 1.3)
-		if i < 5 or k < 5 or i > c.sx - 7 or k > c.sz - 7:
-			continue
-		var y := int(ctr.y)
-		while y > int(ctr.y - r.y) - 1 and c.vol.get_voxel(i, y - 1, k) != 0:
-			y -= 1
-		c.vol.fill_box(Vector3i(i, y - 2 - int(c.h(salt, q, 53) * 4.0), k), Vector3i(i + 1, y, k + 1), lf[0])
+## One mass of leaves, `r` voxels to its sides, round `ctr`: crowns of the land's own broad trees, side by side, each on the wood that
+## bears the mass. Leaves keep the size they have in the woods: a great mass is many crowns, not one drawn large.
+static func _mass(c: PoiCanvas, ctr: Vector3, r: Vector3, salt: int) -> void:
+	var m := r * PoiCanvas.S
+	var high := clampf(m.y * 1.25, 2.2, 4.4)
+	var wide := maxf(Green.reach(c, "elder", high), 0.8)
+	var n := clampi(roundi(m.x * m.z / (wide * wide) * 1.9), 1, 12)
+	for q in n:
+		var a := float(q) * 2.4 + c.h(salt, q, 54) * 0.7
+		var d := 0.0 if n == 1 else sqrt((float(q) + 0.5) / float(n))
+		var x := (ctr.x - float(c.cx)) * PoiCanvas.S + cos(a) * d * maxf(m.x - wide * 0.45, 0.0)
+		var z := (ctr.z - float(c.cz)) * PoiCanvas.S + sin(a) * d * maxf(m.z - wide * 0.45, 0.0)
+		var y := (ctr.y - float(c.gy)) * PoiCanvas.S + m.y * (0.75 * (1.0 - d * d) - 0.35)
+		Green.put(c, "elder", x, z, high * (0.88 + 0.24 * c.h(salt, q, 55)), y)
 
 
 ## The lowest bough, over the way in: ribbons on it, small lamps where the place is kept, the owl's perch. The leaning tree's is long
@@ -219,11 +201,11 @@ static func _low_bough(c: PoiCanvas, spec: Dictionary, p: Dictionary, bark: Pack
 	var from := Vector3(-side * 0.9, 3.6, 0.6) if p["form"] != "split" else Vector3(-side * 1.9, 3.4, 0.4)
 	var way := _limb(c, bark, o, from, owl + Vector3(0, -0.3, 0), 0.36, 0.26, 0.2, 400)
 	way.append_array(_limb(c, bark, o, owl + Vector3(0, -0.3, 0), Vector3(-side * 5.4, 5.6, 4.2), 0.26, 0.12, 0.5, 401))
-	_mass(c, L.tones(c, "leaf"), _w(o, Vector3(-side * 5.9, 6.1, 4.2)), Vector3(16, 9, 14), 0.5, 77)
+	_mass(c, _w(o, Vector3(-side * 5.9, 6.1, 4.2)), Vector3(16, 9, 14), 77)
 	if p["form"] == "leaning":
 		var far := Vector3(side * 7.6, 4.0, 2.4)
 		way.append_array(_limb(c, bark, o, Vector3(side * 1.6, 4.9, 0.2), far, 0.5, 0.28, 0.5, 402))
-		_mass(c, L.tones(c, "leaf"), _w(o, far + Vector3(side * 1.2, 0.8, 0.3)), Vector3(17, 10, 17), 0.5, 78)
+		_mass(c, _w(o, far + Vector3(side * 1.2, 0.8, 0.3)), Vector3(17, 10, 17), 78)
 		for q in 2:
 			var x := side * (4.4 + 2.6 * q)
 			var z := 1.3 + 0.8 * q

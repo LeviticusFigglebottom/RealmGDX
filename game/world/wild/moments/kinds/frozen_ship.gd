@@ -29,6 +29,7 @@ var _home_yaw := 0.0
 var _mps := 0.0
 var _gone_m := 0.0
 var _long := 16.4                         # her length, as the body has it
+var _big := false                         # the great ship of a newer country (she tells her bow and her stern), or the small one
 var _way := 0.0                           # her course and how long it is
 var _way_m := 0.0
 var _there := false
@@ -84,8 +85,21 @@ func ready() -> void:
 					lump(c, "stone" if s % 2 == 0 else "stone2", Vector3(0.05 * sin(float(s) * 2.0), 0.08 + 0.17 * float(s), 0.05 * cos(float(s) * 2.0)), Vector3(0.33 - 0.05 * float(s), 0.11, 0.3 - 0.05 * float(s)), 0.1))
 
 
-## Where the body's ship lies: two hooks on her deck, aft and amidships, give her length and the way she looks.
+## Where the body's ship lies: her bow and her stern tell it; of the small ship two hooks on her deck, aft and amidships.
 func _berth() -> void:
+	var bow := hook("bow")
+	var stern := hook("stern")
+	_big = not bow.is_empty() and not stern.is_empty()
+	if _big:
+		var to: Vector3 = (bow["pos"] as Vector3) - (stern["pos"] as Vector3)
+		to.y = 0.0
+		_long = to.length()
+		_home_yaw = atan2(to.x, to.z)
+		_home_at = ((bow["pos"] as Vector3) + (stern["pos"] as Vector3)) * 0.5
+		_home_at.y = floor_y - 0.22
+		_at = _home_at
+		_yaw = _home_yaw
+		return
 	var a: Vector3 = hook("way").get("pos", over(0.0, 1.0, -1.6))
 	var b: Vector3 = hook("inside").get("pos", over(3.0, 1.0, -1.6))
 	var f := Vector3(b.x - a.x, 0.0, b.z - a.z)
@@ -97,8 +111,8 @@ func _berth() -> void:
 	_yaw = _home_yaw
 
 
-func _ways() -> Vector3:                  # the sill, where he comes aboard
-	return hook("way").get("pos", over(0.0, 1.0, -1.6))
+func _ways() -> Vector3:                  # by the steering oar, where the drum is: on the small ship that is the sill where he comes aboard
+	return hook("act:search" if _big else "way").get("pos", over(0.0, 1.0, -1.6))
 
 
 func _amid() -> Vector3:
@@ -112,7 +126,13 @@ func bank() -> Vector3:                   # the ice before the drift, wherever t
 
 ## His seat by the steering oar, on the ship as she lies now.
 func helm() -> Vector3:
-	return _on_ship(Vector3(0.0, Body.ICE + 0.06, Body.ABOARD * _long * 0.5 + 0.1) if not _row else Vector3(-1.2, Body.ICE + 0.06, 2.4))
+	if _row:
+		return _on_ship(Vector3(-_out_m() + 0.05, Body.ICE + 0.06, bench(7) - 0.1 if _big else 2.4))
+	return _on_ship(Vector3(0.0, Body.ICE + 0.06, -0.37 * _long + 1.25 if _big else Body.ABOARD * _long * 0.5 + 0.1))
+
+
+func _out_m() -> float:                   # how far from her keel her men sit
+	return 1.6 if _big else 1.25
 
 
 func _on_ship(p: Vector3) -> Vector3:
@@ -205,7 +225,7 @@ func _open_water() -> void:
 func _launch() -> void:
 	put("up", 1)
 	_plan()
-	thing("ship", _at, _yaw, Vector2(3.4, 10.8), 8.8, _draw_ship.bind(_long), false, roundi(_long * 10.0))
+	thing("ship", _at, _yaw, Vector2(3.8, 12.8) if _big else Vector2(3.4, 10.8), 8.8, _draw_ship.bind(_long, _big), false, roundi(_long * 10.0))
 	var men: Array[Transform3D] = []
 	for q in SIDE * 2:
 		men.append(Transform3D.IDENTITY)
@@ -218,16 +238,16 @@ func _launch() -> void:
 
 
 ## Her hull and what stands on it, of the body's own pieces, upright: once she is afloat she does not heel.
-static func _draw_ship(c: PoiCanvas, long: float) -> void:
+static func _draw_ship(c: PoiCanvas, long: float, big := false) -> void:
 	D.role(c, "ice", ["glacierice"], false, Body.ICE_OF)
 	D.role(c, "shield", ["paint", "madder"])
 	D.role(c, "cold", ["bluecrystal", "arcane"], true)
 	var l := D.Lines.new()
 	l.ln = long
-	l.beam = 4.4
-	l.depth = 1.75
-	l.sheer = 1.8
-	l.full = 2.6
+	l.beam = 5.2 if big else 4.4
+	l.depth = 1.95 if big else 1.75
+	l.sheer = 2.2 if big else 1.8
+	l.full = 3.0 if big else 2.6
 	l.rake = 1.4
 	l.flat = 0.5
 	var f := D.Frame.new(c, Vector3.ZERO)
@@ -236,7 +256,7 @@ static func _draw_ship(c: PoiCanvas, long: float) -> void:
 	D.deck(f, l, "ice", Body.ICE, -0.93, 0.93, none)
 	for side: float in [-1.0, 1.0]:
 		for q in SIDE:
-			var z := bench(q)
+			var z := bench_at(q, big)
 			f.box("timber", Vector3(minf(side * 1.75, side * 0.75), Body.ICE + 0.28, z - 0.1), Vector3(maxf(side * 1.75, side * 0.75), Body.ICE + 0.4, z + 0.1))
 			if q % 2 == 0:
 				var sh := l.at(z / (long * 0.5), 1.0, side) + Vector3(side * 0.12, -0.05, 0.28)
@@ -247,8 +267,12 @@ static func _draw_ship(c: PoiCanvas, long: float) -> void:
 	D.rag(c, "canvas", Vector3(-2.6, 6.5, 1.22), Vector3(2.6, 6.5, 1.22), 2.6, 0.35, Vector3(0.0, 0.0, 0.3))
 
 
-static func bench(q: int) -> float:       # metres forward of her middle
-	return (float(q) - float(SIDE - 1) * 0.5) * BENCH + 0.9
+func bench(q: int) -> float:
+	return bench_at(q, _big)
+
+
+static func bench_at(q: int, big: bool) -> float:      # metres forward of her middle
+	return Body.benches()[q] if big else (float(q) - float(SIDE - 1) * 0.5) * BENCH + 0.9
 
 
 ## A man on his bench, his front +z: he looks aft, at whoever beats the drum.
@@ -281,9 +305,9 @@ func _pose() -> void:
 		var side := 1.0 if q % 2 == 0 else -1.0
 		var on := q < n
 		var z := bench(q / 2)
-		put_one("men", q, base * Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, 0.3 * a if on else 0.38), Vector3(side * 1.25, Body.ICE + 0.4, z)))
+		put_one("men", q, base * Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, 0.3 * a if on else 0.38), Vector3(side * _out_m(), Body.ICE + 0.4, z)))
 		var o := Basis(Vector3.UP, 0.0 if side > 0.0 else PI) * Basis(Vector3.UP, side * 0.38 * a if on else 0.0) * Basis(Vector3.BACK, -0.2 + (0.1 * dip if on else 0.0))
-		put_one("oars", q, base * Transform3D(o, Vector3(side * 2.15, 1.55, z)))
+		put_one("oars", q, base * Transform3D(o, Vector3(side * (_out_m() + 0.9), 1.75 if _big else 1.55, z)))
 
 
 # ------------------------------------------------------------------ what he does
@@ -489,18 +513,18 @@ func _sail(dt: float) -> void:
 	_at += f * _mps * dt
 	_gone_m += _mps * dt
 	var y := -INF                                         # she lies on the ground as on a swell: on the highest of it under her keel
-	for m: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:
+	for m: float in [-0.37 * _long, -0.18 * _long, 0.0, 0.18 * _long, 0.37 * _long]:
 		y = maxf(y, _ground(_at + f * m))
 	_at.y = move_toward(_at.y, y - 0.22, dt * 1.6)
 	if _gone_m > 9.0 + 2.2 * float(_track) and _track < 32:
-		var back := _at - f * 5.0
+		var back := _at - f * 0.3 * _long
 		put_one("channel", _track, Transform3D(Basis(Vector3.UP, _yaw), Vector3(back.x, _ground(back) + 0.02, back.z)))
 		_track += 1
 		if _track % 4 == 1:
 			sound("pl_ice_crack_%d" % (1 + _track % 3), _at + f * 9.0, 2.0, 0.9, 60.0)
 	var t := _tent_at()
 	if t != Vector3.INF:
-		var d := flat(_at + f * clampf(_along(t) - _along(_at), -7.0, 8.0), t)
+		var d := flat(_at + f * clampf(_along(t) - _along(_at), -0.43 * _long, 0.49 * _long), t)
 		if d < 3.6:
 			sound("actor_humanoid_hurt", t, 0.0)
 			say("tent")
@@ -515,7 +539,7 @@ func _sail(dt: float) -> void:
 		ask(word("mid_title"), word("mid_text"), [{"id": "mid_a", "text": word("mid_a")}, {"id": "mid_b", "text": word("mid_b")}])
 	elif _asked == 1 and time - _asked_at > 25.0:         # he has shut the card and said nothing
 		_asked = 2
-	if flat(_at + f * 6.0, g) < 5.0 or _along(_at) > _way_m - 9.0 or _gone_m > 150.0:
+	if flat(_at + f * 0.37 * _long, g) < 5.0 or _along(_at) > _way_m - 9.0 or _gone_m > 150.0:
 		_arrive()
 
 

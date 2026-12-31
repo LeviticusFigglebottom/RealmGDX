@@ -5,6 +5,7 @@ extends RefCounted
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
 const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const F2 := 26                          # the upper floor
 
 
@@ -223,13 +224,7 @@ static func _grounds(c: PoiCanvas, spec: Dictionary, s: int) -> void:
 		var y0 := Y.spot_for(c, spec, 6, 6, -10)
 		if y0.x > 900:
 			break
-		var p := Vector3(y0.x, -2, y0.y)
-		var hv := c.rint(18, 38)
-		B.limb(c, "deadwood", p, p + Vector3(c.rint(-4, 4), hv, 0), 2.6, 0.9)
-		for b2 in 4:
-			var from := p + Vector3(0, hv * (0.4 + b2 * 0.11), 0)
-			var a := b2 * 2.2 + q
-			B.limb(c, "deadwood", from, from + Vector3(cos(a) * hv * 0.28, hv * 0.22, sin(a) * hv * 0.28), 1.2, 0.6)
+		Green.put(c, "snag", y0.x / 8.0, y0.y / 8.0, c.rrange(3.0, 5.5), NAN, q)
 	Y.about(c, spec, 1, ["corner", "graves", "bench", "cairn", "boulder", "wreck", "fence", "pit", "stones", "well"])
 	for sd2: int in [-1, 1]:               # gate piers and a run of railing
 		B.stones(c, "stone", sd2 * 17 - 4, 0, 84, sd2 * 17 + 4, 25, 92)

@@ -44,7 +44,7 @@ func _rows() -> Array:
 		return out
 	vp.ensure_plan(lv)
 	for r: Dictionary in vp.plan_list:
-		out.append({"kind": String(r["poi"]).replace(":", "_"), "pos": r["pos"], "note": String(r.get("source", ""))})
+		out.append({"kind": String(r["poi"]).replace(":", "_"), "pos": r["pos"], "note": String(r.get("source", "")), "row": r})
 	for r2: Dictionary in vp.nest_list:
 		out.append({"kind": String(r2.get("poi", r2["kind"])).replace(":", "_"), "pos": r2["pos"], "note": "nest %s" % r2["id"]})
 	for h: Dictionary in (lv.get("world") as ValleyWorld).hamlet_places:
@@ -74,6 +74,7 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 			return float(a["radius"]) < float(b["radius"])      # the smallest first: a hamlet more than a town
 		return absf(float(a["gap"]) - 45.0) < absf(float(b["gap"]) - 45.0))
 	var number := {}
+	var ground := WildCountry.RegionTerrain.new(d, RegionPlaces.hamlet_places(d.plan["hamlets"] as Array, []))
 	for r: Dictionary in rows:
 		var kind := String(r["kind"])
 		seen[kind] = true
@@ -92,7 +93,14 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 		var views := {
 			"near": [p + toward.rotated(0.45) * NEAR_M, 1.8],
 			"side": [p + toward.rotated(2.3) * SIDE_M, 1.8],
-			"road": [way if gap >= 24.0 and gap <= ROAD_FAR else p + toward * clampf(gap, 40.0, ROAD_FAR), 2.6]}
+			"road": [way if gap >= 24.0 and gap <= ROAD_FAR else p + toward * clampf(gap, 40.0, ROAD_FAR), 2.6],
+			"coming": [p + toward * clampf(gap, 60.0, 80.0), 2.6]}      # as a rider comes to it, the road's side, 60 to 80 m off
+		if r.has("row") and PoiBody.has_body(kind):
+			# Where one comes in to it (PoiBody: its front is +z), a little to the side, not out of the reeds or the hill behind.
+			var lie := PoiBody.site(ground, kind, r["row"])
+			var half := PoiBody.half_of(kind)
+			var from := (lie["mid"] as Vector2) + PoiBody.turn(Vector2(half.x * 0.35, half.y + 3.5), float(lie["yaw"]))
+			views["near"] = [from, clampf(PoiBody.tall_m(kind) * 0.35, 1.2, 4.0)]
 		if r.has("radius"):
 			# A hamlet: over its green, and from outside its last house, high enough to look over the first roofs.
 			var out_m := float(r["radius"]) + 22.0

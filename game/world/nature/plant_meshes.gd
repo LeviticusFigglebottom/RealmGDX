@@ -219,7 +219,7 @@ func arrays() -> Array:
 
 
 ## Every kind the carpet knows. The number is its seed.
-const KINDS := {"hang": 611, "rim_stones": 612, "hang_wood": 613, 
+const KINDS := {"hang": 611, "rim_stones": 612, "hang_wood": 613, "bank_grass": 617, "bank_stones": 619, "bank_roots": 631, "wind_ridge": 641, "ice_crack": 643, "leaf_drift": 647,
 	"grass": 11, "grass_far": 12, "tall": 13, "tall_far": 14, "sedge": 15, "clover": 16, "fern": 17, "bracken": 18,
 	"heather": 19, "reed": 20, "cattail": 21, "wheat": 22, "crop": 23, "ivy": 24, "litter": 25, "needles": 26, "moss": 27,
 	"caps_brown": 28, "caps_red": 29, "caps_glow": 30, "dock": 31, "nettle": 32, "bramble": 33,
@@ -237,6 +237,8 @@ const KINDS := {"hang": 611, "rim_stones": 612, "hang_wood": 613,
 
 ## The little bodies of nature_flier.gdshader, by its style number: z ahead, x across (UV.x is how far out on a wing).
 static func flier(style: int) -> Array:
+	if style == 12:                                    # blown snow: a strip, as the light's is
+		return shaft()
 	var m: RefCounted = (load("res://world/nature/plant_meshes.gd") as GDScript).new()
 	m.call(&"_flier", style)
 	return m.call(&"arrays")
@@ -406,6 +408,74 @@ func _make(kind: String) -> void:
 				var p2 := p1 + Vector3(rr(-0.03, 0.05), -rr(0.10, 0.24), rr(-0.07, 0.07))
 				stem(p0, p1, 0.015, 0.010, pc("mould", 0), pc("mould", 0), 3, 0.0)
 				stem(p1, p2, 0.010, 0.004, pc("mould", 0), pc("mould", 0), 3, 0.0)
+		"bank_grass":
+			# Long grass on a steep bank: it leaves the slope upward, leans out and lies down over it. Made for a fall of one in one toward +x;
+			# its height is stretched to the bank's own fall where it is put.
+			for i in 15:
+				var a := Vector3(rr(-0.16, 0.10), 0.0, rr(-0.27, 0.27))
+				a.y = -a.x - 0.03
+				var far := rr(0.34, 0.68)
+				var side := rr(-0.14, 0.14)
+				var up := rr(0.13, 0.25)
+				var b := a + Vector3(far * 0.30, up, side * 0.3)
+				var d := a + Vector3(far * 0.70, up * 0.72 - far * 0.42, side * 0.7)
+				var e := a + Vector3(far, 0.035 - far, side)
+				var w := Vector3(0, 0, rr(0.013, 0.022))
+				var nm := Vector3(0.45, 1.0, 0.0).normalized()
+				# (The turf's own colour, a little lighter to the tip: a bank is grown over and never spotted.)
+				var c0 := dim(g1, 0.68)
+				var c1 := dim(g1, 0.84)
+				var c2 := dim(g1, rr(0.92, 1.06))
+				_tri(a - w, b - w, a + w, nm, c0, c1, c0, LEAF, 0.2)
+				_tri(a + w, b - w, b + w, nm, c0, c1, c1, LEAF, 0.4)
+				_tri(b - w, d - w * 0.8, b + w, nm, c1, c2, c1, LEAF, 0.6)
+				_tri(b + w, d - w * 0.8, d + w * 0.8, nm, c1, c2, c2, LEAF, 0.6)
+				_tri(d - w * 0.8, e, d + w * 0.8, nm, c2, c2, c2, LEAF, 0.6)
+		"bank_stones":
+			# Stones the stream has rolled and left at its edge, dark as high as it wets them. None higher than a foot steps over.
+			for i in 6:
+				var p := _spot(0.42)
+				var s := rr(0.09, 0.22) * (1.5 if i == 0 else 1.0)
+				var tall := s * rr(0.45, 0.62)
+				var yaw := r() * TAU
+				var tone := pc("bank_stones", 0).lerp(pc("bank_stones", 1), r())
+				var wet := tone.lerp(pc("bank_stones", 2), 0.72)
+				var rings: Array = []
+				for lay: Vector2 in [Vector2(0.86, -0.10), Vector2(1.0, tall * 0.42), Vector2(0.62, tall * 0.88)]:
+					var ring: Array[Vector3] = []
+					for k in 7:
+						var t := TAU * float(k) / 7.0
+						var o := Vector3(cos(t) * s * lay.x * (1.0 + 0.10 * sin(t * 3.0 + yaw)), lay.y, sin(t) * s * 0.74 * lay.x * (1.0 + 0.08 * sin(t * 2.0 - yaw)))
+						ring.append(p + o.rotated(Vector3.UP, yaw))
+					rings.append(ring)
+				var top := p + Vector3(0, tall, 0)
+				for k in 7:
+					var k2 := posmod(k + 1, 7)
+					for l in 2:
+						var q0: Vector3 = rings[l][k]
+						var q1: Vector3 = rings[l][k2]
+						var q2: Vector3 = rings[l + 1][k]
+						var q3: Vector3 = rings[l + 1][k2]
+						var nm := ((q0 + q1) * 0.5 - p) * Vector3(1, 0, 1)
+						nm = (nm.normalized() + Vector3(0, 0.25 + 0.7 * float(l), 0)).normalized()
+						var ca := wet if l == 0 else wet.lerp(tone, 0.55)
+						var cb := wet.lerp(tone, 0.55) if l == 0 else tone
+						_tri(q0, q2, q1, nm, ca, cb, ca, FLAT, 0.0)
+						_tri(q1, q2, q3, nm, ca, cb, cb, FLAT, 0.0)
+					_tri(rings[2][k], top, rings[2][k2], Vector3(0, 1, 0), tone, tone, tone, FLAT, 0.0)
+		"bank_roots":
+			# Roots of the trees above, washed out of the bank: they come out of the earth, bow and go down to the water (toward +x).
+			for i in 5:
+				var z0 := lerpf(-0.34, 0.34, float(i) / 4.0) + rr(-0.06, 0.06)
+				var thick := rr(0.018, 0.042)
+				var at := Vector3(rr(-0.30, -0.16), rr(0.10, 0.26), z0)
+				var way := rr(-0.10, 0.10)
+				var steps := 5
+				for k in steps:
+					var t := float(k + 1) / float(steps)
+					var to := Vector3(lerpf(-0.22, 0.42, t), 0.26 * (1.0 - t) + 0.13 * sin(t * PI) - 0.16 * t, z0 + way * t + 0.03 * sin(t * 7.0 + float(i)))
+					stem(at, to, thick * lerpf(1.0, 0.45, t - 0.2), thick * lerpf(1.0, 0.45, t), pc("bank_roots", 0).lerp(pc("bank_roots", 2), t * 0.7), pc("bank_roots", 1).lerp(pc("bank_roots", 2), t * 0.7), 4, 0.0)
+					at = to
 		"rim_stones":
 			# Two or three stones sunk in the rim of a cut, one of them over its edge; the drop is toward +x. The rock's own colour.
 			for i in 3:
@@ -672,6 +742,49 @@ func _make(kind: String) -> void:
 					var way := Vector3(cos(a), rr(0.5, 1.8), sin(a)).normalized()
 					stem(p, p + way * s, 0.006, 0.004, pc("reindeer_moss", 0), pc("reindeer_moss", 1), 3, 0.0)
 					leaf(p + way * s * 0.8, (way + Vector3(cos(a + 1.3), 0.2, sin(a + 1.3)) * 0.7).normalized(), s * 0.5, 0.010, 0.2, pc("reindeer_moss", 1), pc("reindeer_moss", 1), FLAT, 0.0)
+		"wind_ridge":
+			# What the wind has cut out of old snow: long low tongues that lie its way (+x), steep to it and running out behind.
+			for i in 3:
+				var o := Vector3(rr(-0.45, 0.45), -0.03, (float(i) - 1.0) * 0.42 + rr(-0.1, 0.1))
+				var long := rr(0.7, 1.35)
+				var high := rr(0.07, 0.16)
+				var wide := rr(0.10, 0.20)
+				var top0 := pc("wind_ridge", 1)
+				var low0 := pc("wind_ridge", 0)
+				var prev: Array[Vector3] = []
+				for k in 7:
+					var t := float(k) / 6.0
+					var up := high * (smoothstep(0.0, 0.16, t) * (1.0 - t * t))
+					var w := wide * (0.35 + 0.65 * sin(PI * minf(t * 1.25 + 0.06, 1.0)))
+					var x := o.x + (t - 0.4) * long
+					var bow := 0.05 * sin(t * 5.0 + float(i) * 2.0)
+					var now: Array[Vector3] = [Vector3(x, o.y, o.z + bow - w), Vector3(x + 0.03, o.y + 0.03 + up, o.z + bow - w * 0.15), Vector3(x, o.y, o.z + bow + w * 0.8)]
+					if k > 0:
+						for s in 2:
+							var nm := (prev[s + 1] - prev[s]).cross(now[s] - prev[s]).normalized()
+							nm = nm if nm.y > 0.0 else -nm
+							var c0 := top0 if s == 1 else low0
+							var c1 := low0 if s == 1 else top0
+							_tri(prev[s], now[s], prev[s + 1], nm, c0, c0, c1, FLAT, 0.0)
+							_tri(prev[s + 1], now[s], now[s + 1], nm, c1, c0, c1, FLAT, 0.0)
+					prev = now
+		"ice_crack":
+			# A crack in the ice, no broader than a hand: deep blue, a white lip on either side.
+			var at := Vector3(-0.95, 0.03, rr(-0.2, 0.2))
+			for k in 6:
+				var to := at + Vector3(rr(0.24, 0.40), 0.0, rr(-0.16, 0.16))
+				var w0 := 0.045 * sin(PI * (float(k) + 0.15) / 6.3)
+				var w1 := 0.045 * sin(PI * (float(k) + 1.15) / 6.3)
+				var side := Vector3(-(to.z - at.z), 0, to.x - at.x).normalized()
+				_tri(at - side * w0, to - side * w1, at + side * w0, Vector3.UP, pc("ice_crack", 0), pc("ice_crack", 0), pc("ice_crack", 0), FLAT, 0.0)
+				_tri(at + side * w0, to - side * w1, to + side * w1, Vector3.UP, pc("ice_crack", 0), pc("ice_crack", 0), pc("ice_crack", 0), FLAT, 0.0)
+				for e: float in [-1.0, 1.0]:
+					var a0 := at + side * w0 * e
+					var a1 := to + side * w1 * e
+					var out := side * e * 0.05
+					_tri(a0, a1, a0 + out + Vector3(0, -0.05, 0), Vector3.UP, pc("ice_crack", 1), pc("ice_crack", 1), pc("ice_crack", 1), FLAT, 0.0)
+					_tri(a1, a1 + out + Vector3(0, -0.05, 0), a0 + out + Vector3(0, -0.05, 0), Vector3.UP, pc("ice_crack", 1), pc("ice_crack", 1), pc("ice_crack", 1), FLAT, 0.0)
+				at = to
 		"frost_flower":                                     # rosettes of thin ice, grown out of the cold in a night
 			for i in 4:
 				var p := _spot(0.19)
@@ -797,6 +910,31 @@ func _make(kind: String) -> void:
 						var b := a + (1.2 if j == 0 else -1.2)
 						leaf(q + Vector3(0, 0.012, 0), Vector3(cos(b), 0.35, sin(b)), 0.075, 0.07, 0.16, pc("ivy", 0), pc("ivy", 1), LEAF, 0.2)
 					p = q
+		"leaf_drift":
+			# Leaves the wind has laid in a heap: a low mound of old brown ones, long across the wind (z), steep to the lee (+x), the new on top.
+			var rim: Array[Vector3] = []
+			var top: Array[Vector3] = []
+			var turf := lin(hx("litter", 5))
+			for i in 12:
+				var a := TAU * float(i) / 12.0
+				var e := Vector3(cos(a) * 0.34, 0.0, sin(a) * 0.62) * rr(0.78, 1.15)
+				rim.append(e + Vector3(0, -0.02, 0))
+				top.append(e * 0.55 + Vector3(0.05, rr(0.07, 0.11), 0))
+			for i in 12:
+				var j := (i + 1) % 12
+				var o := (rim[i] + rim[j]).normalized() + Vector3(0, 1.4, 0)
+				var c0 := dim(turf, rr(0.55, 0.8))
+				_tri(rim[i], top[i], rim[j], o.normalized(), c0, turf, c0, FLAT, 0.0)
+				_tri(top[i], top[j], rim[j], o.normalized(), turf, turf, c0, FLAT, 0.0)
+				_tri(top[i], Vector3(0.05, 0.125, 0), top[j], Vector3.UP, turf, dim(turf, 1.1), turf, FLAT, 0.0)
+			for i in 46:
+				var a := r() * TAU
+				var out := sqrt(r()) * 1.25
+				var p := Vector3(cos(a) * 0.36 * out, 0.0, sin(a) * 0.64 * out)
+				p.y = 0.012 + 0.125 * (1.0 - smoothstep(0.35, 1.05, out)) + rr(0.0, 0.015)
+				var b := r() * TAU
+				var col := lin(hx("litter", int(r() * 0.999 * 6.0)))
+				leaf(p, Vector3(cos(b), rr(-0.12, 0.30), sin(b)), rr(0.07, 0.12), rr(0.05, 0.08), rr(0.05, 0.35), dim(col, 0.8), col, FLAT, 0.0)
 		"litter", "needles":
 			var hues := [hx("litter", 0), hx("litter", 1), hx("litter", 2), hx("litter", 3), hx("litter", 4), hx("litter", 5)] if kind == "litter" else [hx("litter", 6), hx("litter", 7), hx("litter", 8)]
 			for i in (15 if kind == "litter" else 20):

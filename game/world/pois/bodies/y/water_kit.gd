@@ -3,6 +3,7 @@ extends RefCounted
 ## ground heaped from a height function and blocky crags, a few more roles read from the palettes of the lands, water as a part
 ## that is waded through, a thing drawn apart and set down turned or mirrored, what stands about a place, a thorn tree, cloths, candles. Worker-safe: spec and data only.
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const S := PoiCanvas.S
 const NONE := -99.0
 const WAIN := "cart"                    # theme-lint: ok (the name of a symbol of PoiSymbols)
@@ -139,69 +140,27 @@ static func candle(c: PoiCanvas, i: int, k: int, y: int, high: int, lit: bool) -
 	c.fill("lamp" if lit else "char", i, y + high, k, i, y + high, k)
 
 
-## A gnarled thorn: a leaning trunk, crooked boughs, flat pads of leaf. `at` metres, `high` metres; returns the bough ends (voxels).
-static func thorn(c: PoiCanvas, spec: Dictionary, at: Vector2, high: float, lean: Vector2, leaf := "leaf", bare := false, on := -1) -> Array[Vector3]:
-	var i := c.vi(at.x)
-	var k := c.vk(at.y)
-	var y0 := maxi(c.vol.get_column_top(i, k), land(c, spec, i, k) - 1) if on < 0 else on - 1
-	var hv := high * PoiCanvas.INV
-	var p0 := Vector3(i, y0 - 3, k)
-	var p1 := p0 + Vector3(lean.x * hv * 0.12, hv * 0.3, lean.y * hv * 0.12)
-	var p2 := p1 + Vector3(lean.x * hv * 0.3 + lean.y * hv * 0.08, hv * 0.24, lean.y * hv * 0.3 - lean.x * hv * 0.08)
-	c.taper("bark", p0, p1, 2.6 + high * 0.35, 1.8 + high * 0.15)
-	c.taper("bark", p1, p2, 1.8 + high * 0.15, 1.6)
-	for q in 5:                                                                            # roots
-		var a := TAU * (float(q) + c.h(q, 3)) / 5.0
-		c.taper("bark", p0 + Vector3(0, 4, 0), p0 + Vector3(cos(a), 0, sin(a)) * (5.0 + high) + Vector3(0, 1, 0), 1.8, 0.8)
-	var ends: Array[Vector3] = []
-	var n := 6 + int(c.h(5, 5) * 3.0)
-	for q in n:
-		var a := TAU * (float(q) + 0.5 * c.h(q, 7)) / float(n)
-		var from := p1.lerp(p2, 0.35 + 0.65 * float(q) / float(n))
-		var r := hv * (0.24 + 0.16 * c.h(q, 9))
-		var e := from + Vector3(cos(a) * r + lean.x * r * 0.7, hv * (0.12 + 0.2 * c.h(q, 11)), sin(a) * r + lean.y * r * 0.7)
-		var mid := from.lerp(e, 0.5) + Vector3(0, hv * 0.05 * (c.h(q, 13) - 0.3), 0)
-		c.taper("bark", from, mid, 1.5, 1.1)
-		c.taper("bark", mid, e, 1.1, 0.7)
-		ends.append(e)
-	if not bare:
-		for q in ends.size():
-			var w := hv * (0.15 + 0.07 * c.h(q, 15))
-			c.blob(leaf, ends[q] + Vector3(0, 1, 0), Vector3(w * 1.25, w * 0.5, w * 1.1), 0.35, true)
-		c.blob(leaf, p2 + Vector3(lean.x * hv * 0.1, hv * 0.3, lean.y * hv * 0.1), Vector3(hv * 0.24, hv * 0.12, hv * 0.22), 0.35, true)
-		c.beam("bark", p2, p2 + Vector3(lean.x * hv * 0.1, hv * 0.3, lean.y * hv * 0.1), 1)
-	return ends
+## The lone crooked tree of the land. `at` metres, `high` metres; returns the bough ends (voxels), to tie things to.
+static func thorn(c: PoiCanvas, spec: Dictionary, at: Vector2, high: float, _lean: Vector2, _leaf := "leaf", bare := false, on := -1) -> Array[Vector3]:
+	var foot_m := NAN
+	if on >= 0:
+		foot_m = float(on - c.gy) * PoiCanvas.S
+	else:
+		foot_m = float(maxi(c.vol.get_column_top(c.vi(at.x), c.vk(at.y)) + 1, land(c, spec, c.vi(at.x), c.vk(at.y))) - c.gy) * PoiCanvas.S
+	return Green.put(c, "snag" if bare else "crooked", at.x, at.y, high, foot_m)
 
 
 ## Ribbons tied to a tree's boughs, hanging.
 static func ribbons(c: PoiCanvas, ends: Array[Vector3], roles: Array, n: int) -> void:
-	for q in n:
-		var e: Vector3 = ends[q % ends.size()]
-		var i := int(e.x) + int(c.h(q, 21) * 5.0) - 2
-		var k := int(e.z) + int(c.h(q, 23) * 5.0) - 2
-		var y := int(e.y)
-		while y > c.gy and c.vol.get_voxel(i, y, k) == 0 and y > int(e.y) - 6:
-			y -= 1
-		if c.vol.get_voxel(i, y, k) == 0:
-			continue
-		while y > c.gy and c.vol.get_voxel(i, y - 1, k) != 0:
-			y -= 1
-		var low := maxi(y - 3 - int(c.h(q, 25) * 4.0), c.gy + 18)                                # over a man's head
-		if low < y:
-			c.fill(String(roles[q % roles.size()]), i, low, k, i, y - 1, k)
+	Green.tie(c, ends, roles, n)
 
 
 ## A tuft of grass or fern: a few blades.
 static func tuft(c: PoiCanvas, spec: Dictionary, x: float, z: float, r := "tuft", high := 3) -> void:
-	if r == "tuft" and not c.roles.has("tuft"):
-		role(c, "tuft", "tuft")
 	var i := c.vi(x)
 	var k := c.vk(z)
-	for q in 5:
-		var a := i + int(c.h(i, k, q) * 5.0) - 2
-		var b := k + int(c.h(k, i, q + 9) * 5.0) - 2
-		var y := maxi(c.vol.get_column_top(a, b) + 1, land(c, spec, a, b))
-		c.fill(r, a, y - 1, b, a, y + int(c.h(a, b, q) * float(high)), b)
+	var y := maxi(c.vol.get_column_top(i, k) + 1, land(c, spec, i, k))
+	Green.small(c, "tuft" if r == "tuft" else ("fern" if r == "fern" else "flower"), x, z, (0.7 + 0.5 * c.h(i, k, 5)) * (0.6 + 0.14 * float(high)), float(y - c.gy) * PoiCanvas.S, i * 3 + k)
 
 
 ## A loose stone sunk a third into what is there. Metres.
@@ -268,6 +227,7 @@ static func line(c: PoiCanvas, r: String, a: Vector3, b: Vector3) -> void:
 		c.fill_id(id_v, q.x, o.y, o.z, q.x, q.y, o.z)
 		c.fill_id(id_v, q.x, q.y, o.z, q.x, q.y, q.z)
 		o = q
+	PoiGem.beam(c, r, id_v, a, b, 1)
 
 
 ## A slab to sit on, on two stones, mossed at its ends, leaves on it until somebody has sat there (`rested`). `at` metres; it looks to `to`.
@@ -331,6 +291,8 @@ static func apart(c: PoiCanvas, half: Vector2, high: float) -> PoiCanvas:
 	var sub := PoiCanvas.new(c.style, half, high, 1.0, c.seed_v, c.state, c.gore)
 	sub.coursed = c.coursed
 	sub.traits = c.traits
+	if c.has_meta(PoiGem.META):
+		PoiGem.open(sub)
 	return sub
 
 
@@ -366,6 +328,7 @@ static func stamp(c: PoiCanvas, sub: PoiCanvas, at: Vector2, quarter: int, mirro
 				if v != 0:
 					c.fill_id(v, ai + d.x, y + dy, ak + d.y, ai + d.x, ye + dy, ak + d.y)
 				y = ye + 1
+	PoiGem.brought(sub, c, Vector3i(ai, dy, ak), q, mirror)
 	for h: Dictionary in sub.hooks:
 		var p: Vector3 = h["pos"]
 		var o := laid(Vector2(p.x, p.z), at, q, mirror)
@@ -485,18 +448,15 @@ static func thing(c: PoiCanvas, spec: Dictionary, what: String, at: Vector2, n: 
 				var o := at + Vector2(cos(a + 2.1 * float(q)), sin(a + 2.1 * float(q))) * 0.62
 				_column(c, spec, "stone", o, 3, int((0.7 + 1.5 * big * (1.0 if q == 0 else 0.55)) * 8.0), q)
 		"boulders":
-			boulder(c, spec, at.x, at.y, 0.6 + 0.5 * big, "stone", float(c.ground_at(c.vi(at.x), c.vk(at.y)) - c.gy) * S)
-			boulder(c, spec, at.x + d.x * 0.9, at.y + d.y * 0.9, 0.35 + 0.2 * big, "stone", float(c.ground_at(c.vi(at.x), c.vk(at.y)) - c.gy) * S)
+			Green.put(c, "rock", at.x, at.y, 0.7 + 0.5 * big)
 		"crag":
-			boulder(c, spec, at.x, at.y, 1.1 + 0.4 * big, "stone", float(c.ground_at(c.vi(at.x), c.vk(at.y)) - c.gy) * S)
-			boulder(c, spec, at.x + d.x * 0.7, at.y + d.y * 0.7, 0.9 + 0.3 * big, "stone", float(c.ground_at(c.vi(at.x), c.vk(at.y)) - c.gy) * S)
+			Green.put(c, "rock", at.x, at.y, 1.3 + 0.6 * big)
 		"thorn", "dead":
 			thorn(c, spec, at, 4.2 + 1.4 * big, d * 0.5, "leaf", what == "dead", vy_foot(c, spec, at))
 		"hedge":
 			for q in 4:
 				var o := at + d * (float(q) - 1.5) * 0.62
-				var y := vy_foot(c, spec, o)
-				c.blob("leaf", Vector3(c.vi(o.x), y + 2, c.vk(o.y)), Vector3(4.0, 4.0 + 6.0 * big * c.h(q, n), 4.0), 0.35, true)
+				Green.put(c, "bush", o.x, o.y, 0.8 + 0.7 * big * c.h(q, n))
 		"graves":
 			for q in 2 + int(big * 1.9):
 				var o := at + d * (float(q) - 1.0) * 0.95

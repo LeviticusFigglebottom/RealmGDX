@@ -6,6 +6,7 @@ extends RefCounted
 ## Hooks are the contract's (act:<choice>, person:, beast:, inside, way, mouth) and one of ours: `dig`, bare ground the
 ## player's own spade can open: nothing is ever drawn there.
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const GILT := "gold"            # theme-lint: ok (a palette role of PoiStyle, no coin)
 const IRON := "iron"            # theme-lint: ok (a palette role of PoiStyle)
 static var _s: PoiSymbols = null
@@ -314,6 +315,7 @@ static func line(c: PoiCanvas, role: String, a: Vector3, b: Vector3, thick := 1)
 		c.fill_id(id_v, q.x, mini(last.y, q.y), last.z, q.x + thick - 1, maxi(last.y, q.y) + thick - 1, last.z + thick - 1)
 		c.fill_id(id_v, q.x, q.y, mini(last.z, q.z), q.x + thick - 1, q.y + thick - 1, maxi(last.z, q.z) + thick - 1)
 		last = q
+	PoiGem.beam(c, role, id_v, a, b, thick)
 
 
 ## A beam between two points in metres, `t` voxels thick.
@@ -486,7 +488,11 @@ static func tufts(c: PoiCanvas, x: float, z: float, r: float, n: int, role := "g
 		var y := c.ground_at(i, k)
 		if c.vol.get_voxel(i, y - 1, k) == 0 or c.vol.get_voxel(i, y, k) != 0 or near_way(clear, Vector2(float(i - c.cx), float(k - c.cz)) * PoiCanvas.S) < 1.1:
 			continue
-		c.fill(role, i, y, k, i, y + c.rint(0, hmax - 1), k)
+		var up := c.rint(0, hmax - 1)
+		if role == "ground":
+			Green.small(c, "tuft", float(i - c.cx) * PoiCanvas.S, float(k - c.cz) * PoiCanvas.S, 0.7 + 0.2 * float(up), float(y - c.gy) * PoiCanvas.S, i * 3 + k)
+		else:
+			c.fill(role, i, y, k, i, y + up, k)
 
 
 ## One stone set or lying on whatever ground is there.
@@ -507,6 +513,9 @@ static func skeleton(c: PoiCanvas, x: float, z: float, y := -1.0) -> void:
 	if c.gore == "off":
 		c.fill("canvas", i - 2, g, k - 6, i + 1, g, k + 6)
 		c.fill("canvas", i - 1, g + 1, k - 6, i, g + 1, k + 3)
+		return
+	if PoiFine.on(c):
+		PoiFine.put(c, "bones", c.at_m(i, g, k), Basis(Vector3.UP, (c.h(i, k, 41) - 0.5) * 0.8))
 		return
 	c.fill("bone", i - 1, g, k - 7, i, g + 1, k - 6)
 	c.fill("dark", i - 1, g + 1, k - 5, i, g + 1, k - 5)
@@ -538,6 +547,22 @@ static func shroud(c: PoiCanvas, x: float, z: float, along_x := false, y := -1.0
 			c.fill_id(c.shade("rope", 1) if tie else id_v, i + s, g, k - w, i + s, g + hh, k + w - 1)
 		else:
 			c.fill_id(c.shade("rope", 1) if tie else id_v, i - w, g, k + s, i + w - 1, g + hh, k + s)
+	_wrapped(c, i, g, k, along_x, "canvas")
+
+
+## Drawn as cloth over a man (PoiFine), where the voxels of him lay.
+static func _wrapped(c: PoiCanvas, i: int, g: int, k: int, along_x: bool, role: String) -> void:
+	if not PoiFine.on(c):
+		return
+	var ids := PackedInt32Array()
+	for r: String in [role, "rope", "bone"]:                      # (lime thrown on it)
+		ids.append_array(PackedInt32Array(c.ids(r)))
+	var cells := PackedInt32Array()
+	for s in range(-8, 8):
+		for w in range(-4, 4):
+			for h in 4:
+				cells.append(PoiGem.cell(c, i + (s if along_x else w), g + h, k + (w if along_x else s)))
+	PoiFine.put(c, "shroud", c.at_m(i, g, k) - Vector3(PoiCanvas.S, 0.0, PoiCanvas.S) * 0.5, Basis(Vector3.UP, (PI * 0.5 if along_x else 0.0) + 0.12 * (c.h(i, k, 79) - 0.5)), {"role": role}, ids, cells)
 
 
 ## A pot, whole or broken.
@@ -769,6 +794,7 @@ static func fallen_man(c: PoiCanvas, x: float, z: float, fresh: bool) -> void:
 		var g := c.ground_at(i, k)
 		c.fill("cloth" if c.h(i, k) < 0.5 else "canvas", i - 3, g, k - 6, i + 2, g + 1, k + 5)
 		c.fill("cloth" if c.h(i, k) < 0.5 else "canvas", i - 2, g + 2, k - 5, i + 1, g + 2, k + 1)
+		_wrapped(c, i, g, k, false, "cloth" if c.h(i, k) < 0.5 else "canvas")
 		if c.gore != "off":
 			c.fill("hide", i - 2, g, k + 6, i - 1, g + 1, k + 7)
 			c.fill("hide", i + 1, g, k + 6, i + 2, g + 1, k + 7)
@@ -799,6 +825,9 @@ static func arms(c: PoiCanvas, x: float, z: float, r: float, n: int, old: bool, 
 		if i < 8 or k < 8 or i >= c.sx - 9 or k >= c.sz - 9 or near_way(clear, Vector2(float(i - c.cx), float(k - c.cz)) * PoiCanvas.S) < 1.0:
 			continue
 		var g := c.ground_at(i, k)
+		if PoiFine.on(c):
+			_arm(c, c.at_m(i, g, k), role, old)
+			continue
 		match int(c.r01() * 6.0):
 			0, 1:
 				var ln := c.rint(13, 19)
@@ -820,6 +849,35 @@ static func arms(c: PoiCanvas, x: float, z: float, r: float, n: int, old: bool, 
 			_:
 				c.fill(role, i - 1, g, k - 1, i + 1, g + 2, k + 1)
 				c.fill("dark", i - 1, g + 1, k + 1, i + 1, g + 1, k + 1)
+
+
+## One of them, as it fell or was driven into the ground.
+static func _arm(c: PoiCanvas, at: Vector3, metal: String, old: bool) -> void:
+	var yaw := c.rrange(0.0, TAU)
+	var more := {"metal": metal, "wood": "deadwood" if old else "timber"}
+	match int(c.r01() * 9.0):
+		0, 1, 2:
+			more["snapped"] = c.r01() < 0.3
+			more["pennon"] = c.r01() < 0.35
+			more["long"] = c.rrange(1.8, 2.5)
+			PoiFine.put(c, "spear", at, PoiFine.stood(yaw, c.rrange(0.05, 0.6)), more)
+		3, 4:
+			PoiFine.put(c, "sword", at, PoiFine.stood(yaw, c.rrange(0.0, 0.4)), more)      # theme-lint: ok (a form of PoiFine)
+		5:
+			PoiFine.put(c, "axe", at + Vector3(0, 0.03, 0), PoiFine.stood(yaw, c.rrange(0.5, 1.2)), more)
+		6:
+			more["solid"] = false
+			PoiFine.put(c, "round_shield", at + Vector3(0, 0.04, 0), PoiFine.stood(yaw, c.rrange(-0.12, 0.3)), more)
+			if c.r01() < 0.6:
+				PoiFine.put(c, "arrow", at + Vector3(0.1, 0.08, 0.05), PoiFine.stood(yaw + 1.0, c.rrange(0.1, 0.6)), {"solid": false})
+		7:
+			more["solid"] = false
+			PoiFine.put(c, "kite_shield", at + Vector3(0, 0.06, 0), PoiFine.stood(yaw, -PI * 0.5 + c.rrange(0.03, 0.2)), more)
+		_:
+			more["solid"] = false
+			PoiFine.put(c, "helm", at + Vector3(0, 0.05, 0), PoiFine.stood(yaw, c.rrange(-1.4, 0.3)), more)      # theme-lint: ok (a form of PoiFine)
+	for _a in int(c.r01() * 3.0):                                 # arrows, wherever men stood close
+		PoiFine.put(c, "arrow", at + Vector3(c.rrange(-0.7, 0.7), 0.0, c.rrange(-0.7, 0.7)), PoiFine.stood(yaw + c.rrange(-0.3, 0.3), c.rrange(0.3, 0.8)), {"solid": false})
 
 
 ## A cart broken where it stood: the bed on one axle, a wheel off and lying, its load gone or burnt.
@@ -847,6 +905,9 @@ static func broken_cart(c: PoiCanvas, x: float, z: float, along_x: bool, burnt :
 		else:
 			var q := Vector2i(wx + 5, wk + 8)
 			var gg := c.ground_at(q.x, q.y)
+			if PoiFine.on(c):                                    # it lies where it rolled to
+				PoiFine.put(c, "wheel", c.at_m(q.x, gg, q.y) + Vector3(0, 0.08, 0), PoiFine.stood(c.h(q.x, q.y) * TAU, PI * 0.5 - 0.06), {"r": 0.68, "wood": wood, "gone": 3, "metal": "rust", "solid": false})
+				continue
 			for t in 28:
 				var a := float(t) * TAU / 28.0
 				c.fill(wood, q.x + int(roundf(cos(a) * 5.0)), gg, q.y + int(roundf(sin(a) * 5.0)), q.x + int(roundf(cos(a) * 5.0)), gg, q.y + int(roundf(sin(a) * 5.0)))
@@ -857,6 +918,9 @@ static func broken_cart(c: PoiCanvas, x: float, z: float, along_x: bool, burnt :
 
 ## A wheel standing on its rim: spokes, hub; its plane along X (or along Z).
 static func wheel(c: PoiCanvas, at: Vector3, r: float, along_x: bool, role := "timber") -> void:
+	if PoiFine.on(c):
+		PoiFine.put(c, "wheel", c.at_m(int(at.x), int(at.y), int(at.z)) + Vector3(0, 0.0625, 0), Basis.IDENTITY if along_x else Basis(Vector3.UP, PI * 0.5), {"r": (r + 0.5) * PoiCanvas.S, "wood": role})
+		return
 	for t in int(r * 8.0):
 		var a := float(t) * TAU / (r * 8.0)
 		var u := int(roundf(cos(a) * r))
@@ -876,6 +940,10 @@ static func grave(c: PoiCanvas, x: float, z: float, fresh: bool, mark := 0) -> v
 	var g := c.ground_at(i, k)
 	c.fill("soil" if fresh else "ground", i - 4, g - 2, k - 7, i + 3, g, k + 7)
 	c.fill("soil" if fresh else "ground", i - 3, g + 1, k - 6, i + 2, g + 1, k + 6)
+	if mark != 1 and PoiFine.on(c):
+		PoiFine.put(c, "cross", c.at_m(i, g, k - 8), Basis(Vector3.UP, (c.h(i, k, 43) - 0.5) * 0.5) * Basis(Vector3.BACK, (c.h(i, k, 44) - 0.5) * (0.1 if fresh else 0.4)),
+			{"wood": "timber" if fresh else "deadwood", "helm": mark != 0, "metal": "rust", "solid": true})      # theme-lint: ok (a form of PoiFine)
+		return
 	match mark:
 		0:
 			c.fill("timber" if fresh else "deadwood", i - 1, g - 2, k - 9, i, g + 9, k - 8)
@@ -890,20 +958,7 @@ static func grave(c: PoiCanvas, x: float, z: float, fresh: bool, mark := 0) -> v
 
 ## A dead tree in few strokes, for crows.
 static func snag(c: PoiCanvas, x: float, z: float, hv: float) -> void:
-	var i := c.vi(x)
-	var k := c.vk(z)
-	var g := c.ground_at(i, k)
-	var n := c.vn(hv)
-	var lean := c.rrange(-3.0, 3.0)
-	line(c, "deadwood", Vector3(i - 1, g - 3, k - 1), Vector3(i - 1 + lean, g + n * 0.55, k - 1), 3)
-	line(c, "deadwood", Vector3(i + lean, g + n * 0.5, k), Vector3(i + lean * 2.0, g + n, k + c.rint(-2, 2)), 2)
-	for b in 4:
-		var t := 0.42 + float(b) * 0.14
-		var a := c.rrange(0.0, TAU)
-		var from := Vector3(i + lean * t * 1.8, g + float(n) * t, k)
-		var to := from + Vector3(cos(a) * float(n) * 0.3, float(n) * 0.22, sin(a) * float(n) * 0.3)
-		line(c, "deadwood", from, to, 1)
-		line(c, "deadwood", from.lerp(to, 0.6), from.lerp(to, 0.6) + Vector3(cos(a + 0.9) * 5.0, 4.0, sin(a + 0.9) * 5.0), 1)
+	Green.put(c, "snag", x, z, hv)
 	c.take(x, z, 0.7, 0.7)
 
 

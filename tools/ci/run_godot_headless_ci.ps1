@@ -1134,6 +1134,8 @@ $godotSuites = @(
     @{ Name = "test_wolves_wary"; Script = "res://tests/wild/test_wolves_wary.gd" },
     @{ Name = "test_ct_bodies"; Script = "res://tests/bodies/test_ct_bodies.gd" },
     # lane DG bodies A: graves, ruins and fields of the dead: three of a kind in two lands, a walk to every hook, what was done to them (~1 min).
+    @{ Name = "test_place_greens"; Script = "res://world/pois/bodies/tests/test_place_greens.gd" },
+    @{ Name = "test_place_sod"; Script = "res://world/pois/bodies/tests/test_place_sod.gd" },
     @{ Name = "test_dg_bodies_a"; Script = "res://world/pois/bodies/dg/tests/test_dg_bodies_a.gd" },
     @{ Name = "test_culture_halls"; Script = "res://world/structures/tests/test_culture_halls.gd" },
     @{ Name = "test_quarter_things"; Script = "res://world/structures/tests/test_quarter_things.gd" },
@@ -1249,6 +1251,7 @@ $godotSuites = @(
     @{ Name = "test_story_play_wild_2"; Script = "res://tests/stories/test_story_play_wild_2.gd" },
     # Cloud U parts 2/3: life beside the road and animals crossing it, pure model (mean, hour, season, war, fair, bounds; seconds).
     @{ Name = "test_wayside_model"; Script = "res://tests/wayside/test_wayside_model.gd" },
+    @{ Name = "test_wayside_things"; Script = "res://tests/wayside/test_wayside_things.gd" },
     # Cloud U parts 2/3: from New Journey, walk every road, ask, rest, a hanging, war, animals crossing and fleeing, save (about 3 min).
     @{ Name = "test_wayside_journey"; Script = "res://tests/wayside/test_wayside_journey.gd" },
     # Cloud U parts 4/5: the teller table, rumour regulation and decay, the map's fog, danger, filters and save (pure, seconds).

@@ -276,6 +276,11 @@ func _clear(world: ValleyWorld, at: Vector2, look: Vector2, h: float) -> Vector2
 				var u2 := Vector2.from_angle(TAU * float(m) / 6.0)
 				if not space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + Vector3(u2.x, 0.0, u2.y) * 1.2, 1)).is_empty():
 					open = minf(open, 0.5)
+			if h < 6.0:                                  # nor out of a reed bed, where high water plants stand before the lens
+				for w: float in [-4.0, 0.0, 4.0]:
+					var q := p + ahead * maxf(w, 0.0) + Vector2(-ahead.y, ahead.x) * (w if w < 0.0 else 0.0)
+					if world.ground_mat_at(q.x, q.y) in [VoxelTerrainField.Mat.WET, VoxelTerrainField.Mat.MUD, VoxelTerrainField.Mat.SILT]:
+						open = minf(open, 4.0)
 			if open > best_open + 0.5:
 				best_open = open
 				best = p

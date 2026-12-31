@@ -14,6 +14,12 @@ static func frond(c: PoiCanvas, x: float, z: float, high: float, wind: float, cu
 	var n := int(high * K.INV * 1.7) + 4
 	var p := Vector3(x, -0.25, z)
 	var up := 0.0
+	var cells := PackedInt32Array()
+	var line := PackedVector3Array()
+	var halves := PackedFloat32Array()
+	var deep := PackedFloat32Array()
+	var shades := PackedInt32Array()
+	var each := maxi(floori(float(n) / clampf(high * 3.0, 5.0, 18.0)), 1)
 	for s in n + 1:
 		var t := float(s) / float(n)
 		up = curl * t * t                                  # how far it has bent, radians off the upright
@@ -21,6 +27,12 @@ static func frond(c: PoiCanvas, x: float, z: float, high: float, wind: float, cu
 		var half := wide * 0.5 * (0.55 + 0.75 * sin(PI * minf(t * 1.1 + 0.12, 1.0))) * (1.0 - 0.94 * pow(t, 3.0)) * K.INV
 		var o := K.at(c, p.x, p.y, p.z)
 		var thick := 2 if t < 0.35 and high > 2.0 else 1
+		if posmod(s, each) == 0 or s == n:
+			line.append(o)
+			halves.append(half if s < n else 0.05)
+			deep.append(2.4 if t < 0.35 and high > 2.0 else lerpf(1.8, 0.5, t))
+			shades.append(thin[2] if t > 0.86 else glass[posmod(line.size(), glass.size())])
+			shades.append(thin[2 if t > 0.72 else (1 if t > 0.4 else 0)])
 		var m := ceili(half)
 		for u in range(-m, m + 1):
 			var e := absf(float(u)) / maxf(half, 0.5)
@@ -31,6 +43,12 @@ static func frond(c: PoiCanvas, x: float, z: float, high: float, wind: float, cu
 			var y := int(floor(o.y - e * e * 1.3))              # its edges hang back a little: a trough, not a plank
 			var id := thin[(2 if t > 0.72 else (1 if t > 0.4 else 0))] if e > 0.72 or t > 0.86 else glass[posmod(int(float(u) * 0.34 + 9.0), glass.size())]
 			c.fill_id(id, i, y, k, i + thick, y + 1, k + thick)
+			for d in (thick + 1) * (thick + 1):
+				var i2 := i + posmod(d, thick + 1)
+				var k2 := k + floori(float(d) / float(thick + 1))
+				cells.append(K.Gem.cell(c, i2, y, k2))
+				cells.append(K.Gem.cell(c, i2, y + 1, k2))
+	K.Gem.told(c, {"form": "blade", "line": line, "half": halves, "thick": deep, "side": Vector3(side.x, 0.0, side.y), "ids": shades}, cells)
 
 
 static func _way(z: float, amp: float, ph: float) -> float:

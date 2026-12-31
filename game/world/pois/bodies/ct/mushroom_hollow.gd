@@ -10,7 +10,7 @@ const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var hv := c.rint(36, 62)
 	var shape: String = ["dome", "bell", "plate"][c.rint(0, 2)]
-	var cap: String = ["door", "accent", "hide"][c.rint(0, 2)]
+	var cap := _hue(c, ["cloth", "accent", "hide"][c.rint(0, 2)])
 	var rr := c.rint(30, 50)
 	var z := c.rint(-28, -14)
 	var ci := c.cx
@@ -75,6 +75,16 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	Y.about(c, spec, c.rint(1, 3), ["bench", "woodpile", "rack", "stump", "boulder", "butt", "line", "thorn", "stones"])
 
 
+## One colour for all the caps here, in three shades: a cloth's own are red and blue at once.
+static func _hue(c: PoiCanvas, of: String) -> String:
+	var ids := c.ids(of)
+	var col := c.pal.color_of(ids[mini(int(c.h(3, 5, 7) * float(ids.size())), ids.size() - 1)])
+	c.pal.register_group(&"cap_here", [col.to_html(false), col.darkened(0.10).to_html(false), col.lightened(0.07).to_html(false)], 0.0, false)
+	c.roles["cap"] = &"cap_here"
+	c.pal.apply_to(c.vol)
+	return "cap"
+
+
 static func _cap(c: PoiCanvas, ci: int, ck: int, hv: int, r: int, shape: String, cap: String) -> void:
 	var th := {"dome": 24, "bell": 34, "plate": 13}[shape] as int
 	for t in range(0, th, 2):
@@ -122,7 +132,7 @@ static func _room(c: PoiCanvas, z: int, spec: Dictionary) -> void:
 
 static func small(c: PoiCanvas, x: int, z: int, hv: int, lit: bool, cap: String) -> void:
 	var r := hv * 0.55
-	B.limb(c, "canvas", Vector3(x, -2, z), Vector3(x + c.rint(-2, 2), hv, z), maxf(1.4, hv * 0.12), maxf(1.0, hv * 0.09))
+	B.limb(c, "canvas", Vector3(x, -2, z), Vector3(x + c.rint(-2, 2), hv + 3, z), maxf(2.0, hv * 0.12), maxf(1.8, hv * 0.09))
 	for t in range(0, int(r * 0.7) + 1, 2):
 		c.disc(cap, c.cx + x, c.cz + z, r * sqrt(maxf(0.0, 1.0 - pow(t / (r * 0.75), 2.0))), c.gy + hv + t, c.gy + hv + t + 1, 2)
 	c.disc("glow" if lit else "bone", c.cx + x, c.cz + z, r * 0.75, c.gy + hv - 1, c.gy + hv - 1, 1)

@@ -88,6 +88,16 @@ static func _basket(c: PoiCanvas, x: float, z: float, y: float) -> void:
 	c.disc("straw", i, k, 2.6, c.vy(y), c.vy(y) + 3, 1)
 	c.disc("deadwood", i, k, 2.9, c.vy(y) + 4, c.vy(y) + 4, 1)
 	c.disc("straw", i, k, 1.6, c.vy(y) + 5, c.vy(y) + 7, 1)
+	if PoiFine.on(c):                                             # the woven one stands in the voxels' place
+		var ids := PackedInt32Array()
+		var cells := PackedInt32Array()
+		for r: String in ["straw", "deadwood"]:
+			ids.append_array(PackedInt32Array(c.ids(r)))
+		for t in range(c.vy(y), c.vy(y) + 8):
+			for dz in range(-3, 4):
+				for dx in range(-3, 4):
+					cells.append(PoiGem.cell(c, i + dx, t, k + dz))
+		PoiFine.put(c, "basket", c.at_m(i, c.vy(y), k), PoiFine.stood(c.h(i, k, 65) * TAU, 0.05), {"r": 0.30, "h": 0.62}, ids, cells)
 
 
 static func _walk(c: PoiCanvas, a: Vector2, b: Vector2) -> void:

@@ -3,6 +3,7 @@ extends RefCounted
 ## do not have. Runs on a page's worker: every operator typed, posmod for whole numbers, nothing kept between calls.
 
 const INV := PoiCanvas.INV
+const Gem := preload("res://world/pois/bodies/poi_gem.gd")
 const GOLDEN := 2.399963
 const SHADES := PoiSetpieceGrammar.DIR + "_sk_shades.json"
 ## The metals' roles, by their look.
@@ -49,7 +50,11 @@ static func plan(c: PoiCanvas, plans: Array) -> int:
 
 
 static func taper(c: PoiCanvas, r: String, a: Vector3, b: Vector3, ra: float, rb: float) -> void:
-	c.vol.fill_taper(at(c, a.x, a.y, a.z), at(c, b.x, b.y, b.z), maxf(ra * INV, 0.6), maxf(rb * INV, 0.6), PackedInt32Array([c.shade(r, int(a.x * 8.0), int(a.y * 8.0), int(a.z * 8.0))]), c.seed_v, false)      # one shade a length: bark in bands, and few faces
+	var ids := PackedInt32Array([c.shade(r, int(a.x * 8.0), int(a.y * 8.0), int(a.z * 8.0))])      # one shade a length: bark in bands, and few faces
+	var p := at(c, a.x, a.y, a.z)
+	var q := at(c, b.x, b.y, b.z)
+	c.vol.fill_taper(p, q, maxf(ra * INV, 0.6), maxf(rb * INV, 0.6), ids, c.seed_v, false)
+	Gem.bough(c, r, ids, p, q, maxf(ra * INV, 0.6), maxf(rb * INV, 0.6))
 
 
 static func blob(c: PoiCanvas, r: String, p: Vector3, rad: Vector3, rough := 0.3) -> void:
@@ -113,6 +118,7 @@ static func finish(c: PoiCanvas, spec: Dictionary) -> void:
 	for r in rows:
 		whole.append_array(made[r])
 	c.vol.set_data(whole)
+	Gem.turned(c)
 	for h: Dictionary in c.hooks:
 		h["pos"] = (h["pos"] as Vector3) * Vector3(-1, 1, 1)
 		h["yaw"] = -float(h.get("yaw", 0.0))
@@ -164,6 +170,10 @@ static func prism(c: PoiCanvas, r: String, foot: Vector3, top: Vector3, rad: flo
 	var step := TAU / float(sides)
 	var bright := c.ids("pale") if c.roles.has("pale") else tone
 	var y1 := int(b.y)
+	var cells := PackedInt32Array()
+	var shades := PackedInt32Array()                      # a face each
+	for f in sides:
+		shades.append(tone[posmod(f, tone.size())] if posmod(f + off, 3) == 0 else bright[posmod(f, bright.size())])
 	for y in range(int(a.y), y1 + 1):
 		var t := clampf((float(y) - a.y) / maxf(b.y - a.y, 1.0), 0.0, 1.0)
 		var ce := a.lerp(b, t)
@@ -181,6 +191,8 @@ static func prism(c: PoiCanvas, r: String, foot: Vector3, top: Vector3, rad: flo
 				if posmod(face + off, 3) == 0 and t < 1.0 - tip * 0.6:
 					id = tone[posmod(face, tone.size())]
 				c.fill_id(id, int(ce.x) + i, y, int(ce.z) + k, int(ce.x) + i, y, int(ce.z) + k)
+				cells.append(Gem.cell(c, int(ce.x) + i, y, int(ce.z) + k))
+	Gem.told(c, {"form": "prism", "a": a, "b": b, "rad": rad * INV, "tip": tip, "turn": turn, "ids": shades}, cells)
 
 
 ## A toadstool of any size: `pts` its stem; the cap domed, hollow below, with gills that glow where the land has such light.

@@ -90,6 +90,8 @@ func _run() -> void:
 	_gate("CB3", shut.is_empty() and spots > 0, "%d places to stand are walked to from outside" % spots, str(shut))
 	_gate("CB5", gore.is_empty(), "with gore off nothing is left of anybody", str(gore))
 	_gate("CB6", bare.is_empty(), "every state and a cold, a dry and a wet land grow", str(bare))
+	if only == "" or only == "execution_block":
+		_square()
 	if only == "" or only == "hermit_cottage":
 		_planted()
 	print("CT BODIES: %d/%d passed" % [checks - fails, checks])
@@ -111,6 +113,43 @@ func _remains(kind: String) -> Array:
 					out.append(role)
 					break
 	return out
+
+
+## The square on land that falls 1.4 m to the front or to a side: from the foot of the steps to where he stands and listens there is
+## ground under every column (before: a hollow of 0.85 to 1.2 m that he could not climb out of).
+func _square() -> void:
+	var holes: Array = []
+	var most_bare := 0
+	for s in range(1, 13):
+		for way: Vector2 in [Vector2(0.0, 0.1), Vector2(0.1, 0.0), Vector2(-0.07, 0.07)]:
+			var c: PoiCanvas = grow("execution_block", s, {"relief": PoiBody.relief("execution_block", Vector2.ZERO, 0.0, 0.0,
+				func(x: float, z: float) -> float: return -0.7 - way.x * x - way.y * z)})["canvas"]
+			var ox := 0
+			var oz := 0
+			for h: Dictionary in c.hooks:
+				if String(h["kind"]) == "ghost:night":
+					ox = roundi((h["pos"] as Vector3).x * PoiCanvas.INV) - 12
+					oz = roundi((h["pos"] as Vector3).z * PoiCanvas.INV) + 22
+			var n := bare_columns(c, c.cx + ox, c.cz + oz + 7)
+			if n > 0:
+				holes.append("seed %d fall %s: %d" % [s, way, n])
+			if s == 1 and way.x == 0.0:                       # planted: the floor taken away again
+				for k in range(c.cz + oz + 7, c.cz + 48):
+					for i in range(c.cx + ox - 11, c.cx + ox + 12):
+						if c.vol.get_voxel(i, c.gy + 1, k) == 0:
+							for y in range(0, c.gy + 1):
+								c.vol.set_voxel(i, y, k, 0)
+				most_bare = bare_columns(c, c.cx + ox, c.cz + oz + 7)
+	_gate("CB8", holes.is_empty(), "the execution square is one floor from its steps to where they listen, on falling land too", str(holes))
+	_gate("CB8", most_bare > 100, "... and with the floor taken out the check is red", str(most_bare))
+
+
+static func bare_columns(c: PoiCanvas, x: int, z: int) -> int:
+	var n := 0
+	for k in range(z, c.cz + 44):
+		for i in range(x - 8, x + 9):
+			n += int(c.vol.get_column_top(i, k) < c.gy)
+	return n
 
 
 # ------------------------------------------------------------------ a man's way through the voxels

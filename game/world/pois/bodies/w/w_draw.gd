@@ -2,6 +2,7 @@ extends RefCounted
 ## What the bodies of lane W's places are drawn with (docs/cloud/y/BODIES.md has the contract): metre-wise strokes over
 ## PoiCanvas and the things working places share. Every number is a draw of the canvas (c.rrange, c.rint, c.h).
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const METAL := "iron"          # theme-lint: ok (PoiStyle role)
 const BRIGHT := "gold"         # theme-lint: ok (PoiStyle role)
 const CART := "cart"           # theme-lint: ok (PoiSymbols symbol)
@@ -117,7 +118,7 @@ static func pond(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, shore
 				c.fill("soil", i, 1, k, i, c.gy - 2, k)
 				c.fill_id(c.shade("path" if out < 0.5 else "ground", i / 5, k / 5), i, c.gy - 1, k, i, c.gy - 1, k)
 				if out > 0.15 and out < 0.8 and c.h(i, k, 45) < 0.05:
-					c.fill("leaf", i, c.gy, k, i, c.gy + 2 + int(c.h(i, k, 46) * 6.0), k)
+					Green.small(c, "reed" if c.h(i, k, 46) < 0.4 else "tuft", (float(i - c.cx) + 0.5) * PoiCanvas.S, (float(k - c.cz) + 0.5) * PoiCanvas.S, 0.7 + 0.5 * c.h(i, k, 46), 0.0, i)
 
 
 ## Metres outside the pool's shape, a box with round corners (negative in it).
@@ -254,18 +255,44 @@ static func lamp_post(c: PoiCanvas, x: float, z: float, hv := 2.25) -> void:
 ## A wattle panel: stakes and woven withies, from a to b (m, ground), `hv` high, standing at height `y`.
 static func wattle(c: PoiCanvas, a: Vector2, b: Vector2, hv: float, y := 0.0, foot := 0.0) -> void:
 	var n := maxi(int(a.distance_to(b) * PoiCanvas.INV), 1)
+	var fine := PoiFine.on(c)
+	var many := maxi(roundi(a.distance_to(b) / 1.1), 1)
+	var cells: Array[PackedInt32Array] = []
+	cells.resize(many)
+	var broken := PackedInt32Array()
+	broken.resize(many)
+	var ids := PackedInt32Array()
+	for r: String in ["timber", "deadwood"]:
+		ids.append_array(PackedInt32Array(c.ids(r)))
 	for s in n + 1:
 		var p := a.lerp(b, float(s) / float(n))
 		var i := c.vi(p.x)
 		var k := c.vk(p.y)
 		var top := c.vy(y + hv)
+		var one := mini(s * many / (n + 1), many - 1)
+		var from := c.vy(y - foot)
+		var to := top
 		if s % 6 == 0:
-			c.fill("timber", i, c.vy(y - foot), k, i, top + 1 + int(c.h(s, 5) * 3.0), k)
-			continue
-		var gone := c.state == "ruined" and VoxelVolume.value_noise(float(s) / 7.0, 3.0, c.seed_v) > 0.45
-		for t in range(c.vy(y - foot), top if not gone else c.vy(y - foot) + 2):
-			if (t + s / 6) % 2 == 0 or c.h(s, t) < 0.75:
-				c.fill("deadwood" if (t + s / 6) % 2 == 0 else "timber", i, t, k, i, t, k)
+			to = top + 2 + int(c.h(s, 5) * 3.0)
+			c.fill("timber", i, from, k, i, to - 1, k)
+		else:
+			var gone := c.state == "ruined" and VoxelVolume.value_noise(float(s) / 7.0, 3.0, c.seed_v) > 0.45
+			if gone:
+				to = from + 2
+				broken[one] += 1
+			for t in range(from, to):
+				if (t + s / 6) % 2 == 0 or c.h(s, t) < 0.75:
+					c.fill("deadwood" if (t + s / 6) % 2 == 0 else "timber", i, t, k, i, t, k)
+		if fine:                                                   # what is woven stands in the voxels' place (PoiFine), as a rope does
+			for t in range(from, to):
+				cells[one].append(PoiGem.cell(c, i, t, k))
+	if not fine:
+		return
+	for q in many:
+		var mid := a.lerp(b, (float(q) + 0.5) / float(many))
+		var fallen := broken[q] * many > n / 2
+		PoiFine.put(c, "hurdle", Vector3(mid.x, y - foot, mid.y), PoiFine.stood(-(b - a).angle(), 0.10 * (c.h(q, 41) - 0.5) * (2.0 if fallen else 1.0)),
+			{"w": a.distance_to(b) / float(many), "h": (hv + foot) * (0.35 if fallen else 1.0), "role": "deadwood", "gone": 3 if fallen else int(c.h(q, 42) * 1.6)}, ids, cells[q])
 
 
 ## The shade of `role` at a column of ground: patches that run into each other, neither a grid nor single grains.
@@ -442,13 +469,7 @@ static func _thing(c: PoiCanvas, which: int, x: float, z: float) -> void:
 			box(c, "rust", x - 0.2, 1.65, z - 0.125, x + 0.25, 2.0, z + 0.25)
 			box(c, "cloth", x - 0.3, 0.375, z, x + 0.375, 0.75, z + 0.125)
 		8:                                                    # a tree hung with ribbons and small coins
-			rod(c, "bark", Vector3(x, 0.0, z), Vector3(x, 2.5, z), 3)
-			c.blob("leaf", Vector3(i, c.vy(3.4), k), Vector3(10.0, 9.0, 10.0), 0.4)
-			for q in 9:
-				var a3 := float(q) * 0.7
-				var ii := i + int(cos(a3) * 7.0)
-				var kk := k + int(sin(a3) * 7.0)
-				c.fill(["cloth", BRIGHT, "bone"][q % 3], ii, c.vy(2.0) + q % 3, kk, ii, c.vy(3.0), kk)
+			Green.tie(c, Green.put(c, "tree", x, z, 4.4), ["cloth", BRIGHT, "bone"], 9)
 		_:                                                    # a great snail's house, or what looks like one
 			for t5 in 30:
 				var a4 := float(t5) * 0.42

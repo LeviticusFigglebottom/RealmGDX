@@ -2,6 +2,7 @@ extends RefCounted
 ## What the wild bodies of lane Y are cut from (docs/cloud/y/BODIES.md): weathered rock in any lie, turf and paint that follow the
 ## land, marks on a face, the small things people leave. Static, worker safe; every shade by role, light and dark told apart by eye.
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const S := PoiCanvas.S
 const METAL := "iron"                     # theme-lint: ok (a role of pois/_style.json)
 const BRIGHT := "gold"                    # theme-lint: ok (a role of pois/_style.json)
@@ -161,23 +162,16 @@ static func tuft(c: PoiCanvas, x: float, z: float, tall := 3) -> void:
 	var green := grassy(c)
 	if not green and c.h(i, k, 71) < (0.85 if family(c) == "cold" else 0.6):
 		return
-	var tn := tones(c, "ground" if green else "straw")
-	for q in 5:
-		var a := i + int(c.h(i, k, q) * 4.0) - 2
-		var b := k + int(c.h(k, i, q + 9) * 4.0) - 2
-		var y := c.ground_at(a, b)
-		if c.vol.get_voxel(a, y, b) == 0:
-			c.vol.fill_column(a, b, y, y + int(c.h(a, b, 5) * float(tall)), tone(tn, 0.4 + 0.6 * c.h(a, b, 6)))
+	Green.small(c, "tuft", x, z, (0.75 + 0.5 * c.h(i, k, 5)) * (0.6 + 0.14 * float(tall)), NAN, i * 3 + k)
 
 
-static func flower(c: PoiCanvas, x: float, z: float, role := "accent") -> void:
+static func flower(c: PoiCanvas, x: float, z: float) -> void:
 	var i := c.vi(x)
 	var k := c.vk(z)
 	var y := c.ground_at(i, k)
 	while c.vol.get_voxel(i, y, k) != 0 and y < c.sy - 6:
 		y += 1
-	c.fill("leaf", i, y, k, i, y + 1, k)
-	c.fill(role, i, y + 2, k, i, y + 2, k)
+	Green.small(c, "flower", x, z, 0.9 + 0.3 * c.h(i, k, 8), float(y - c.gy) * PoiCanvas.S, i * 3 + k)
 
 
 # ------------------------------------------------------------------ marks on a face, things left

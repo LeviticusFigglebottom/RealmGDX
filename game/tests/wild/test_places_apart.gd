@@ -4,10 +4,14 @@ extends SceneTree
 ## forms, the design's own sites (houses, set pieces, mouths: keep_rects, keep_clear) and nature's set pieces.
 ##   PA1  no body and no scenic form stands on another, nor on a site
 ##   PA2  none stands in a road or in water (a body: its walls; its spot may be beside the road)
+##   PA5  what is built across water (place_ground.json `across`: a fishing weir) stands in it: from the bank where one comes, dry and off the
+##        roads, out over the water, its wings' feet too
 ##   PA3  no set piece of nature's stands on one of them, once the woods were told (`hold`); planted: untold, some do or one laid there is seen
 ##   PA4  planted: a body set down on its neighbour, and one on a site, are both told
 ## Every kind that has no body yet counts with 4 m. Env: Y_SEEDS=1,5,11
 ## Run: godot --headless --path game --script res://tests/wild/test_places_apart.gd   (half a minute a country)
+
+const SetPieces := preload("res://world/pois/setpieces/poi_setpiece_plan.gd")
 
 var checks := 0
 var fails := 0
@@ -32,13 +36,13 @@ static func boxes(t: WildPlaces.Terrain, rows: Array) -> Array:
 		var at := Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)
 		if PoiBody.has_body(poi):
 			var lie := PoiBody.site(t, poi, r)
-			out.append({"id": String(r["id"]), "mid": lie["mid"], "yaw": float(lie["yaw"]), "half": PoiBody.half_of(poi), "clear": bool(lie["clear"])})
+			out.append({"id": String(r["id"]), "poi": poi, "mid": lie["mid"], "yaw": float(lie["yaw"]), "half": PoiBody.half_of(poi), "clear": bool(lie["clear"])})
 		elif poi.begins_with(WildPlaces.SCENIC):
 			var yaw := float(r.get("yaw", 0.0))
 			var m := ScenicStand.middle(r["pos"], yaw, poi.trim_prefix(WildPlaces.SCENIC))
-			out.append({"id": String(r["id"]), "mid": Vector2(m.x, m.z), "yaw": yaw, "half": Vector2.ONE * ScenicStand.radius_of(poi) * 0.7, "clear": true})
+			out.append({"id": String(r["id"]), "poi": poi, "mid": Vector2(m.x, m.z), "yaw": yaw, "half": Vector2.ONE * ScenicStand.radius_of(poi) * 0.7, "clear": true})
 		elif not poi.begins_with("site:"):
-			out.append({"id": String(r["id"]), "mid": at, "yaw": 0.0, "half": Vector2.ONE * 4.0, "clear": true})
+			out.append({"id": String(r["id"]), "poi": poi, "mid": at, "yaw": 0.0, "half": Vector2.ONE * 4.0, "clear": true})
 	return out
 
 
@@ -87,6 +91,21 @@ static func clashes(bs: Array, sites: Array) -> Array[String]:
 	return out
 
 
+## "" where water lies under the feet of what is built across it and none where one comes to it, else what is wrong.
+static func _across(d: RegionDesign, t: WildPlaces.Terrain, b: Dictionary, edge: float) -> String:
+	var said: Array[String] = []
+	var half: Vector2 = b["half"]
+	for q: Vector2 in [Vector2(0, edge - 2.0), Vector2(0, edge - 5.0), Vector2(0, edge - 9.0), Vector2(-half.x * 0.4, edge - 5.0), Vector2(half.x * 0.4, edge - 5.0)]:
+		var w: Vector2 = (b["mid"] as Vector2) + PoiBody.turn(q, float(b["yaw"]))
+		if not SetPieces.wet(d, w.x, w.y):
+			said.append("dry at %s" % q)
+	for q2: Vector2 in [Vector2(0, half.y * 0.7), Vector2(-half.x * 0.7, half.y * 0.7), Vector2(half.x * 0.7, half.y * 0.7)]:
+		var w2: Vector2 = (b["mid"] as Vector2) + PoiBody.turn(q2, float(b["yaw"]))
+		if t.road_edge(w2.x, w2.y) < 0.0 or SetPieces.wet(d, w2.x, w2.y):
+			said.append("a road or water at %s" % q2)
+	return ", ".join(said)
+
+
 func _run() -> void:
 	PoiBody.warm()
 	ScenicStand.Forms.warm()
@@ -96,6 +115,8 @@ func _run() -> void:
 	var wet: Array[String] = []
 	var trodden: Array[String] = []
 	var untold := 0
+	var astray: Array[String] = []
+	var n_across := 0
 	var planted := false
 	var n := 0
 	for s: String in (env if env != "" else "1,5,11").split(","):
@@ -112,6 +133,13 @@ func _run() -> void:
 			bad.append("seed %d %s" % [sd, c])
 		for b: Dictionary in bs:
 			var half: Vector2 = b["half"]
+			var ground := PlaceGround.row_of(String(b["poi"]))
+			if ground.has("across"):
+				n_across += 1
+				var wrong := _across(d, t, b, float(ground["edge_z"]))
+				if wrong != "":
+					astray.append("seed %d %s: %s" % [sd, b["id"], wrong])
+				continue
 			var in_way := 0
 			for q: Vector2 in [Vector2.ZERO, Vector2(0.7, 0.7), Vector2(-0.7, 0.7), Vector2(0.7, -0.7), Vector2(-0.7, -0.7)]:
 				var w: Vector2 = (b["mid"] as Vector2) + PoiBody.turn(q * half, float(b["yaw"]))
@@ -151,6 +179,7 @@ func _run() -> void:
 		print("  seed %d: %d places on the ground, %d sites" % [sd, bs.size(), d.sites.size()])
 	_gate("PA1", n > 0 and bad.is_empty(), "no body and no scenic form stands on another, nor on a site", "%d places; %s" % [n, str(bad.slice(0, 8))])
 	_gate("PA2", wet.is_empty(), "none stands in a road or in water", str(wet.slice(0, 8)))
+	_gate("PA5", astray.is_empty(), "a weir stands in its water and its fisher on the bank", "%d of them; %s" % [n_across, str(astray.slice(0, 8))])
 	_gate("PA3", trodden.is_empty(), "no set piece of nature's stands on one of them (untold, %d would)" % untold, str(trodden.slice(0, 8)))
 	_gate("PA4", planted, "planted: a body on its neighbour, one on a site, a piece of nature's in one")
 	print("test_places_apart: %d/%d passed" % [checks - fails, checks])

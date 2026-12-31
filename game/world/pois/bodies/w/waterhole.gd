@@ -4,6 +4,7 @@ extends RefCounted
 ## watcher's hide of branches, bones of what was too slow. The dry bank and the way in lie at +Z, the water at -Z.
 ## Beasts stand at the hooks "beast:drink0" to "4"; "lurk" is where a hunter would lie.
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const D := preload("res://world/pois/bodies/w/w_draw.gd")
 const EDGE := 0.5
 
@@ -70,23 +71,9 @@ static func _run(c: PoiCanvas, a: Vector2, b: Vector2) -> void:
 					c.fill("path", i, c.gy, k, i, c.gy, k)
 
 
-## A tree that leans over the water: a bent trunk, roots, crowns in clumps; bare in a dry land's ruin.
+## A tree of the land by the water; a dead one in a ruin.
 static func _tree(c: PoiCanvas, x: float, z: float, hv: float) -> void:
-	var base := Vector3(c.vi(x), c.gy, c.vk(z))
-	var lean := Vector3(-signf(x) * 9.0, 0.0, -8.0)
-	var mid := base + lean * 0.4 + Vector3(0.0, hv * 4.4, 0.0)
-	var top := base + lean + Vector3(0.0, hv * 7.0, 0.0)
-	c.taper("bark", base, mid, 3.4, 2.4)
-	c.taper("bark", mid, top, 2.4, 1.5)
-	for q in 5:
-		var a := float(q) * TAU / 5.0 + c.rrange(-0.3, 0.3)
-		c.taper("bark", base + Vector3(0.0, 2.0, 0.0), base + Vector3(cos(a) * 9.0, -1.0, sin(a) * 9.0), 1.8, 0.8)
-		var tip := top + Vector3(cos(a) * hv * 2.6, c.rrange(-4.0, 5.0), sin(a) * hv * 2.6)
-		c.taper("bark", mid.lerp(top, 0.7), tip, 1.4, 0.8)
-		if c.state != "ruined":
-			c.blob("leaf", tip, Vector3(hv * 1.7, hv * 0.85, hv * 1.7), 0.45, true)
-	if c.state != "ruined":
-		c.blob("leaf", top + Vector3(0.0, 3.0, 0.0), Vector3(hv * 2.0, hv, hv * 2.0), 0.4, true)
+	Green.put(c, "snag" if c.state == "ruined" else "tree", x, z, hv)
 	c.take(x, z, 0.9, 0.9)
 
 
@@ -143,10 +130,5 @@ static func _bones(c: PoiCanvas, x: float, z: float) -> void:
 
 
 static func _reeds(c: PoiCanvas, x: float, z: float) -> void:
-	for q in 7:
-		var i := c.vi(x + c.rrange(-0.4, 0.4))
-		var k := c.vk(z + c.rrange(-0.3, 0.3))
-		var hv := c.rint(5, 11)
-		c.fill("leaf" if q % 3 != 0 else "straw", i, c.gy - 6, k, i, c.gy + hv, k)
-		if q % 3 == 0:
-			c.fill("bark", i, c.gy + hv + 1, k, i, c.gy + hv + 2, k)
+	for q in 4:
+		Green.small(c, "reed", x + c.rrange(-0.4, 0.4), z + c.rrange(-0.3, 0.3), c.rrange(0.8, 1.25), -0.15, q + int(x * 5.0))

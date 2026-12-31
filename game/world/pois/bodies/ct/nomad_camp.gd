@@ -63,6 +63,9 @@ static func _tent(c: PoiCanvas, x: int, z: int, r: int, face: float, elder: bool
 	var ck := c.cz + z
 	var hv := 15
 	c.disc("hide", ci, ck, float(r) - 1.5, c.gy, c.gy, 1)
+	PoiRound.told(c, ci, ck, float(r) + 0.15, float(r) + 0.15, 0.0, c.gy, c.gy + hv + 1, 0)
+	var high := int((float(r) - 3.0) * 0.52)
+	PoiRound.told(c, ci, ck, float(r), float(r) - float(high) / 0.52, 0.0, c.gy + hv + 2, c.gy + hv + 2 + high, 0)
 	for k in range(-r - 1, r + 2):
 		for i in range(-r - 1, r + 2):
 			var d := sqrt(float(i * i + k * k))

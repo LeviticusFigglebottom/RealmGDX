@@ -136,10 +136,30 @@ static func _bounds_ok(d: Dictionary, res: Dictionary) -> bool:
 				n += 1
 		if n > int(dd["cap_per_100m"]):
 			return false
-	var people := 0
-	for a: Dictionary in sc:
-		people += int(a["people"])
-	return people <= int(dd["people_cap"])
+	for a: Dictionary in sc:                                      # as many as are drawn at once, round whichever scene he stands at
+		var people := 0
+		for b: Dictionary in sc:
+			if (a["pos"] as Vector2).distance_to(b["pos"]) < float(dd["people_within_m"]) * 0.5:
+				people += int(b["people"])
+		if people > int(dd["people_cap"]):
+			return false
+	return true
+
+
+## A whole country's roads: how many scenes that people belong to have nobody at them.
+func _empty_in_country(d: Dictionary) -> Vector2i:
+	var roads := {}
+	for q in 24:
+		roads["far%d" % q] = _line(Vector2(400.0, 300.0 * float(q) - 3600.0), Vector2(1300.0, 300.0 * float(q) - 3600.0), 40)
+		roads["far%d" % q]["biome"] = "temperate_meadow"
+	var res := M.scenes(d, M.sites_for(d, roads, [], _water, [], Vector2.ZERO), roads, _world())
+	var of := 0
+	var none := 0
+	for sc: Dictionary in res["scenes"]:
+		if String(sc["kind"]) != "trace":
+			of += 1
+			none += 1 if int(sc["people"]) == 0 else 0
+	return Vector2i(none, of)
 
 
 func _run() -> void:
@@ -299,6 +319,13 @@ func _bounds(d: Dictionary, v: Dictionary) -> void:
 	var hi_bad := M.scenes(bad, v["sites"], v["roads"], _world({"knob": 3.0, "fair": true}))
 	_fault("WM12", not _bounds_ok(d, hi_bad), "no spacing, no cap: a crowd every few metres")
 	_gate("WM13", M.clamp_knob(d, 9.0) == 3.0 and M.clamp_knob(d, -2.0) == 0.0 and M.clamp_knob(d, NAN) == 1.0, "the knob is clamped 0..3 (NaN = 1)")
+
+
+	var far := _empty_in_country(d)
+	_gate("WM16", far.y > 60 and far.x == 0, "in a whole country nobody's camp stands empty", "%d of %d" % [far.x, far.y])
+	var all_in_one := d.duplicate(true)
+	all_in_one["density"]["people_within_m"] = 1.0e9
+	_fault("WM16", _empty_in_country(all_in_one).x > 30, "one number of people for all the country's roads", str(_empty_in_country(all_in_one)))
 
 
 func _traces(d: Dictionary) -> void:

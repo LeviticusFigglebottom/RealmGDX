@@ -3,6 +3,8 @@ extends PlaceMoment
 ## shall fall to and cuts the notch there, then goes behind it for the back cut. Where it goes is the sum of his notch, its lean and the wind
 ## (`fall_of`), and what stands in that line is under it (`outcome`). When it cracks he has three seconds. It lies where it fell for good.
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
+
 enum {STILL, CRACKS, FALLS}
 const SIDES: Array[Vector2] = [Vector2(-1, 0), Vector2(0, -1), Vector2(1, 0), Vector2(0, 1)]      # to the lean-to, to the next tree, out, out before the camp
 const ROOF := 0
@@ -25,15 +27,15 @@ func ready() -> void:
 	side = 1.0 if h.is_empty() or PoiBody.turn(Vector2((h["pos"] as Vector3).x, (h["pos"] as Vector3).z) - mid, -yaw).x >= 0.0 else -1.0
 	foot_at = _by(0.0, 0.0)
 	thing("stump", foot_at, yaw, Vector2(0.7, 0.7), 1.0, _draw_stump, true)
-	thing("next", _by(0.6, -4.9), yaw + 0.7, Vector2(1.4, 1.4), 6.6, func(c: PoiCanvas) -> void: _draw_spruce(c, 6.2, 1.15, 1.6, 0.0))
+	thing("next", _by(0.6, -4.9), yaw + 0.7, Vector2(1.4, 1.4), 6.6, func(c: PoiCanvas) -> void: Green.put(c, "spruce_snow", 0.0, 0.0, 6.2, 0.0))
 	var over_roof := end_id() == "roof"
 	thing("lean_to", _by(-5.4, 0.2), yaw, Vector2(1.9, 1.4), 2.6, _draw_flat if over_roof else _draw_lean_to, false, int(over_roof))
 	folk("sawyer", {"role": "woodcutter", "sex": "m", "age_band": "elder"}, _by(-7.6, 5.4), yaw + PI * 0.5 * side, "idle_look", "staff")
 	if ended() == 0:
 		gone("log")
 		thing("tree", foot_at, yaw, Vector2(1.9, 1.9), 9.2, func(c: PoiCanvas) -> void:
-			_draw_spruce(c, 9.0, 1.7, 2.4)
-			c.disc("cloth", c.cx, c.cz, 4.0, c.vy(1.5), c.vy(1.75)))
+			_draw_spruce(c, "spruce_timber", 9.0)
+			c.disc("cloth", c.cx, c.cz, 3.5, c.vy(1.5), c.vy(1.75)))
 		_stand(0.0)
 		_show_notch()
 		return
@@ -45,7 +47,7 @@ func ready() -> void:
 				c.fill("timber", c.vi(0.9), c.gy + q * 2, c.vk(-0.5), c.vi(1.0), c.gy + q * 2, c.vk(0.5))
 				c.bands("plank", c.vi(-1.4), c.gy + q * 2 + 1, c.vk(-0.5), c.vi(1.4), c.gy + q * 2 + 1, c.vk(0.5)))
 		return
-	thing("log", foot_at, yaw, Vector2(1.9, 1.9), 9.2, func(c: PoiCanvas) -> void: _draw_spruce(c, 9.0, 1.0, 4.4), false, 1)
+	thing("log", foot_at, yaw, Vector2(1.9, 1.9), 9.2, func(c: PoiCanvas) -> void: _draw_spruce(c, "spruce_timber", 9.0), false, 1)
 	_slope = _slope_of(falls)
 	_lay("log", _down())
 	if end_id() == "hung":
@@ -254,14 +256,10 @@ func _show_notch() -> void:
 			c.fill("straw", c.vi(-0.4 + 0.2 * float(q)), c.gy, c.vk(0.2), c.vi(-0.4 + 0.2 * float(q)), c.gy, c.vk(0.25)))
 
 
-## A spruce: the bole (`from` the stump up, or from the ground), then tiers of boughs from `low` metres up, `wide` metres to the side.
-static func _draw_spruce(c: PoiCanvas, high: float, wide: float, low: float, from := 0.5) -> void:
-	c.taper("bark", Vector3(c.cx, c.vy(from), c.cz), Vector3(c.cx, c.vy(high - 0.4), c.cz), 3.4 * high / 9.0, 1.0)
-	var tiers := 5
-	for q in tiers:
-		var u := float(q) / float(tiers)
-		var y0 := lerpf(low, high, u)
-		c.cone("leaf" if q % 2 == 0 else "moss", c.cx, c.cz, c.vy(y0), c.vn((high - low) / float(tiers) * 1.35), wide * (1.0 - u * 0.75) * PoiCanvas.INV, 1.0)
+## A spruce of the woods' own (`kind` of biome_flora.json), its butt `from` metres up on the stump, and the pale cut under it.
+static func _draw_spruce(c: PoiCanvas, kind: String, high: float, from := 0.5) -> void:
+	Green.put(c, kind, 0.0, 0.0, high - from, from)
+	c.disc("plank", c.cx, c.cz, 2.6, c.vy(from), c.vy(from), 1)
 
 
 static func _draw_stump(c: PoiCanvas) -> void:
