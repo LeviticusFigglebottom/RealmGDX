@@ -1,7 +1,7 @@
 extends RefCounted
 ## One huge dead tree with ropes on it: a hollow bole on spread roots, boughs worn smooth where the ropes ran, frayed ends
 ## that move, names cut into the bark as high as a man can reach, and a hollow at the foot where things are left. Who hangs
-## there follows content.gore. Differs in every bough: the tree is grown from the seed.
+## there follows content.gore, until its moment has begun (PlaceMoment): then the ropes are empty. Differs in every bough: the tree is grown from the seed.
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
 const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
@@ -9,6 +9,7 @@ const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var laid := B.done(spec, "laid")
+	var empty := laid or B.done(spec, "mo_here")      # its moment: there only a shadow is ever seen, whatever the measure of blood
 	var lean := Vector3(c.rrange(-8, 8), 0, c.rrange(-6, 2))
 	var fork := Vector3(0, c.rrange(34, 44), 0) + lean
 	B.limb(c, "deadwood", Vector3(0, -3, 0), fork * 0.5, 10.0, 7.5)
@@ -43,8 +44,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var y := int(p.y) - 1
 		var who := c.gore == "full" and h < 3 or c.gore == "low" and h == 0
 		var ht := clampf((y - 14) / 8.0, 2.4, 4.4)
-		var m := B.mover(c, "rope_%d" % h, c.at_m(c.cx + int(p.x), c.gy + y, c.cz + int(p.z)), Vector2(0.7, 0.7), ht, B.swing(c, 5.0 if who and not laid else 10.0))
-		if who and not laid:
+		var m := B.mover(c, "rope_%d" % h, c.at_m(c.cx + int(p.x), c.gy + y, c.cz + int(p.z)), Vector2(0.7, 0.7), ht, B.swing(c, 5.0 if who and not empty else 10.0))
+		if who and not empty:
 			B.hanged(m, B.hang_top(m) - maxi(1, int(ht * 8.0) - 20))
 		else:
 			m.fill("rope", m.cx, B.hang_top(m) - (5 if laid else c.rint(9, int(ht * 8.0) - 3)), m.cz, m.cx, B.hang_top(m), m.cz)
@@ -61,7 +62,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			if c.vol.get_voxel(c.cx + nx, c.gy + ny, c.cz + z) != 0:
 				B.box(c, "bark", nx, ny, z, nx + 1, ny, z)
 				break
-	if c.gore == "full" and not laid:
+	if c.gore == "full" and not empty:
 		B.box(c, "bone", 14, 0, 12, 18, 0, 12)
 		B.box(c, "bone", 12, 0, 15, 13, 1, 16)
 	B.box(c, "accent", 9, 0, 20, 10, 1, 21)
