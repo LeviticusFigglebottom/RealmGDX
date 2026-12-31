@@ -1,4 +1,4 @@
-# Result 1231_184517_motion-ride-p4_gt5 (partial, 19:09 UTC, by GT5; 7 of 8)
+# Result 1231_184517_motion-ride-p4_gt5 (final, 19:15 UTC, by GT5; 7 of 7)
 - taken by GT5, 2026-12-31 18:52 UTC
 - branch: claude/prod-motion-p4 @ ffce378f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -12,7 +12,7 @@
 | test_getting_on | PASS | 283 | 4.6 | 0 | 1 |
 | test_getting_down | PASS | 240 | 4.4 | 0 | 0 |
 
-Still to come: test_horse_ground
+Nothing to come here.
 
 ### test_ride_smooth: failing lines
 ```
@@ -34,3 +34,4 @@ Still to come: test_horse_ground
 
 ## Notes
 - test_ride_smooth: 123 rows green, 14 red, 368 s, 6.5 GB at its peak. Red are the rough ground (trot, canter, gallop: his hips and the lens), the lens on the bridge at the canter and gallop, and the row PLANT as it was (back), whose planted fault is not over the limit at every gait. 60 and 144 frames a second agree. The suite is new on this branch, so the base has no row.
+- test_horse_ground: killed once for memory, no verdict here; it runs on the newer 65d42c3c (1231_190251_motion-ride2-p4).
