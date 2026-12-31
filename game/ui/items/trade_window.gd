@@ -47,7 +47,8 @@ var _mid: Control
 var small := false
 var showing_mine := false
 var _ask: HBoxContainer               # "how many?", in the place of the balance while it is asked
-var _ask_n: SpinBox
+var _ask_n: LineEdit                   # a number to type; the signs beside it and the wheel over it count
+var _ask_most := 1
 var _ask_of := {}
 
 
@@ -629,21 +630,28 @@ func ask_how_many(key: String) -> void:
 		b.name = step[0]
 		b.text = step[1]
 		b.custom_minimum_size = Vector2(40, 0)
-		b.pressed.connect(func() -> void: _ask_n.value += int(step[2]))
+		b.pressed.connect(func() -> void: _ask_count(_asked() + int(step[2])))
 		_ask.add_child(b)
 		if step[0] == &"Fewer":
-			_ask_n = SpinBox.new()
+			_ask_most = n
+			_ask_n = LineEdit.new()
 			_ask_n.name = "Count"
-			_ask_n.min_value = 1
-			_ask_n.max_value = n
-			_ask_n.value = 1
-			_ask_n.get_line_edit().text_submitted.connect(func(_t: String) -> void: _asked_done.call_deferred())
+			_ask_n.text = "1"
+			_ask_n.max_length = str(n).length()
+			_ask_n.alignment = HORIZONTAL_ALIGNMENT_CENTER
+			_ask_n.add_theme_constant_override(&"minimum_character_width", 3)
+			_ask_n.text_submitted.connect(func(_t: String) -> void: _asked_done.call_deferred())
+			_ask_n.gui_input.connect(func(e: InputEvent) -> void:
+				var mb := e as InputEventMouseButton
+				if mb != null and mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+					_ask_count(_asked() + (1 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1))
+					_ask_n.accept_event())
 			_ask.add_child(_ask_n)
 	var every := Button.new()
 	every.name = "All"
 	every.text = ScreenWords.w("items.trade_window.all_of_them")
 	every.pressed.connect(func() -> void:
-		_ask_n.value = n
+		_ask_count(n)
 		_asked_done())
 	_ask.add_child(every)
 	var ok := Button.new()
@@ -659,10 +667,18 @@ func ask_how_many(key: String) -> void:
 	(_ask.get_node("More") as Button).grab_focus.call_deferred()
 
 
+func _asked() -> int:
+	return clampi(_ask_n.text.to_int(), 1, _ask_most)
+
+
+func _ask_count(n: int) -> void:
+	_ask_n.text = str(clampi(n, 1, _ask_most))
+
+
 func _asked_done() -> void:
 	if not _ask.visible:
 		return
-	var n := int(_ask_n.value)
+	var n := _asked()
 	_shut_ask()
 	lay(String(_ask_of["key"]), n)
 

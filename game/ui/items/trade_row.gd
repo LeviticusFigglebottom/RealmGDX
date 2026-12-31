@@ -49,25 +49,31 @@ func _draw() -> void:
 	var right := size.x - 10.0
 	var base := size.y * 0.5 + fs * 0.34
 	var word := String(instead[0]) if laid else (String(instead[1]) if quiet else "")
-	if word != "":
+	var x := box.end.x + 10.0
+	var line := words + (" (%d)" % left if left > 1 else "")
+	var name_w := _body.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var under := word != "" and name_w > right - x - 10.0 - _body.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x      # a narrow column: it stands below the name
+	if word != "" and not under:
 		var w := _body.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x
 		draw_string(_body, Vector2(right - w, base), word, HORIZONTAL_ALIGNMENT_LEFT, -1, small, Art.accent(MATERIAL) if laid else Color(ink, 0.62))
 		right -= w + 10.0
-	elif price != "":
+	elif word == "" and price != "":
 		var w := _body.get_string_size(price, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		draw_string(_body, Vector2(right - w, base), price, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Art.accent(MATERIAL), dim))
 		right -= maxf(w, fs * 1.8) + 10.0
-	if weight != "" and word == "" and size.x > 270.0:
+	if weight != "" and word == "" and right - x - name_w >= small * 2.6 + 8.0:      # the name goes before the weight, which the card tells too
 		var w := _body.get_string_size(weight, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x
 		draw_string(_body, Vector2(right - w, base), weight, HORIZONTAL_ALIGNMENT_LEFT, -1, small, Color(ink, 0.6 * dim))
 		right -= maxf(w, small * 2.6) + 8.0
-	var x := box.end.x + 10.0
-	var line := words + (" (%d)" % left if left > 1 else "")
 	var one := _lines(line, right - x, fs)
 	var high := fs * 1.12
-	var want := maxf(ROW * lerpf(1.0, scale_t, 0.6), one.size() * high + 10.0)
+	var want := maxf(ROW * lerpf(1.0, scale_t, 0.6), one.size() * high + (small * 1.2 if under else 0.0) + 10.0)
 	if not is_equal_approx(custom_minimum_size.y, want):
 		set_deferred(&"custom_minimum_size", Vector2(custom_minimum_size.x, want))
+	if under:
+		base -= small * 0.6
+		draw_string(_body, Vector2(x, base + (one.size() - 1) * 0.5 * high + small * 1.25), _cut(word, right - x, small), HORIZONTAL_ALIGNMENT_LEFT, -1, small,
+			Art.accent(MATERIAL) if laid else Color(ink, 0.62))
 	for i in one.size():
 		draw_string(_body, Vector2(x, base + (float(i) - (one.size() - 1) * 0.5) * high), one[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 

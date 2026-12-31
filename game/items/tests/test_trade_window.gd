@@ -387,6 +387,16 @@ func _small_glass() -> void:
 		await _frames(4)
 		for c: Control in [tw.win.close_button, tw._acts.get_node("ActButton"), tw._acts.get_node("ClearButton"), tw._balance, tw._side_btn, tw.win.panel]:
 			u.check(c.is_visible_in_tree() and glass.encloses(c.get_global_rect()), "TW9 %s stands on the glass at %.2f" % [c.name, ts], c.get_global_rect())
+		for r: Dictionary in tw._their_rows:
+			if (r["items"] as Array).size() > 1:
+				tw.ask_how_many(String(r["key"]))
+				break
+		await _frames(4)
+		u.check(tw._ask.visible, "TW9 a heap to ask 'how many' of at %.2f" % ts)
+		for c: Control in tw._ask.get_children() + [tw.win.panel, tw.win.close_button]:
+			u.check(glass.encloses(c.get_global_rect()), "TW9 %s stands on the glass while it asks how many at %.2f" % [c.name, ts], c.get_global_rect())
+		tw._shut_ask()
+		await _frames(4)
 		var c0 := _coin()
 		var cost := tw.shop.ask(tw.take[0]) if not tw.take.is_empty() else -1
 		await press.call(tw._acts.get_node("ActButton") as Control)
