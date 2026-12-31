@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_creatures, 18:26 UTC. **What is not named here is free.**
 
+**test_creatures 1322 of 1323: both FLOOR rows (the dead horse, the dead mule) are green now.** Red is BAKED alone: 41 stale. 36 of them are stale on the base fab4e31a as well; the five that this branch adds are horse, horse+riding_tack, mule, mule+cart_harness and mule+pack_load. They want `tools/creatures/bake_creatures.gd`.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_creatures | 4fff098c | **FAIL** rc=1 | 215 | 3.5 | 0 |
