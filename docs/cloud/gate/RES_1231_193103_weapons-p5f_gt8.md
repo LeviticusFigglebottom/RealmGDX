@@ -1,4 +1,4 @@
-# Result 1231_193103_weapons-p5f_gt8 (part, 1 to come, 20:55 UTC, by GT8)
+# Result 1231_193103_weapons-p5f_gt8 (part, 1 to come, 20:56 UTC, by GT8)
 - branch: claude/prod-weapons-p4@a807e7a7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -100,4 +100,6 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 **test_bow_on_his_back: the new line does nothing for this row.** The shortbow with the crossbow behind him stands at BB1 4.7 and BB2 6.2 degrees (upper_arm_r), the same numbers to the digit as on 261547bb and on fab4e31a8e. So either `_string_w` is 0 (or late) in this hold when the push from the back is worked out, or the 6 degrees come from another place than `want *= 1.0 - _string_w` (voxel_rig.gd 1938). Not probed. All other bows and arms of the suite are green.
 
 **test_gear_between_ticks: green now** (8 red on 261547bb): carries_anew cured "dressed anew" and "seen through his own eyes and back".
+
+**test_gear_on_back: 55 of 975 red, the very same 55 rows as on 261547bb** (974 checks there; no row more, no row less). The two commits between did not touch any of them; what is left is told by outfit in RES_1231_184211_weapons-p5d_gt8.
 
