@@ -1,5 +1,5 @@
 # RES 1231_204919_quests-p_gt7
-- **in work, 3 to go**, GT7, 2026-12-31 21:45 UTC. claude/prod-quests-p4 094956133. **Taken by GT7, 20:56 UTC: test_orientation_live, test_talk_scenes, test_first_evening_hall, test_first_look, test_own_past, test_z_first_hour, test_every_script_loads.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2026-12-31 21:47 UTC. claude/prod-quests-p4 094956133. **Taken by GT7, 20:56 UTC: test_orientation_live, test_talk_scenes, test_first_evening_hall, test_first_look, test_own_past, test_z_first_hour, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
@@ -37,7 +37,7 @@ Third run of test_first_evening_hall: green, 316 s. test_first_look, test_own_pa
 - `test_first_look` rc 1, 193 s, 0 SCRIPT ERROR, peak 4951 MB, 1 beside at start
     - [FAIL] [FL03] the start choice has the screen to itself -- card during the settle=false asking=false
     - [FAIL] [FL04] the second key answers -- asking=false input=true pending=false
-    - base fab4e31a8: still to run
+    - base fab4e31a8: green 153 s
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
