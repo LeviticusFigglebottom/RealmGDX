@@ -1,10 +1,11 @@
-# Result 1231_184401_slopes-foot15-p4_gt8 (part, 3 to come, 19:14 UTC, by GT8)
+# Result 1231_184401_slopes-foot15-p4_gt8 (part, 2 to come, 19:17 UTC, by GT8)
 - branch: claude/prod-slopes-falls@749c6436; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_falls_footing | **FAIL** | 1 | 859 | 0 | 1 |
 | test_falls_rim | **FAIL** | 1 | 133 | 0 | 0 |
+| test_step_slopes | PASS | 0 | 692 | 0 | 0 |
 
 **test_falls_footing** (rc=1, 859 s)
 ```
@@ -27,7 +28,13 @@ ok   FR5 planted: every eighth stone (0.20 of the seam), and all a metre up (349
 test_falls_rim: 1 FAILED
 ```
 
+**test_step_slopes** (rc=0, 692 s)
+```
+```
+
 **Taken by GT8, 18:57 UTC: test_falls_footing, test_falls_rim, test_work_free_notch, test_step_slopes, test_work_free.** What is not named here is free.
 
 **test_falls_rim: the game's rows are all green (FR1 to FR6); only the plant of FR6 misses its mark.** "Told only so far as the river's line" gives 6 places, the test asks for more than 8 (half a metre on: 1); the other plant, 0.2 m too high, bites with 6062. By its rows it is the test's threshold, not the water: the limit or the plant is the lane's to set. It was red in the same row family on earlier shas (e982fb7b, edb4bd56).
+
+**test_falls_footing: FF1 is the one red row, and the rock is no longer its cause.** 2 of 62,798 places hold a man, both beside each other at (-108.5, 20.9, -170.5) and (-108.25, 20.9, -170.5); in all looks he touches only `Flora_1_0_open` at 90 degrees: a plant's body on both sides, not FallsRockBody. The place held on edb4bd56 (-69.5, 11.2, -174.75) is not in the list any more.
 
