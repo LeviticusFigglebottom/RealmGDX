@@ -1,12 +1,13 @@
-# Result 1231_211206_interface-pointer3-p4_gt4 (part, 21:20 UTC, 4 to come)
+# Result 1231_211206_interface-pointer3-p4_gt4 (part, 21:36 UTC, 3 to come)
 - branch: claude/prod-pointer; run on bc8473f1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 0 pass, 1 not green; SCRIPT ERROR 0
+- 1 pass, 1 not green; SCRIPT ERROR 0
 
 **test_controls_remap_page, one red of 91, the test's, not the page's:** R9 looks for the word "Dodge" in the prompt (tests/ui/test_controls_remap_page.gd:247); the action is called "Roll" now (data/input/actions.json:241, en_ui.json controls.action.dodge), and the prompt says so rightly: "Alt is already used by Roll ...". The row wants "Roll", or the name out of the string table.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_controls_remap_page | - | RED (exit 1) | 145 | 3.2 | 0 | - | bc8473f1 |
+| test_pointer_rule | - | PASS | 264 | 4.5 | 0 | - | bc8473f1 |
 
 test_controls_remap_page, the failing lines:
 ```
@@ -14,4 +15,4 @@ test_controls_remap_page, the failing lines:
 CONTROLS_REMAP_PAGE_SUMMARY: passed=90 failed=1
 ```
 
-To come: test_pointer_rule, test_mouse_title_screens, test_pad_layout_routes, test_mouse_every_card
+To come: test_mouse_title_screens, test_pad_layout_routes, test_mouse_every_card
