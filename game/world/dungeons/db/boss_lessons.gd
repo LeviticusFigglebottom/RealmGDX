@@ -210,5 +210,6 @@ func _over() -> void:
 			if knows:
 				_learn(of, "answer")
 			if hints(live._session()) != "none":
-				live._say(sentence(live.card, of, String(n.read), knows))
+				var brief := DbBossBook.line(live.card, "after/%s" % of)      # (where a lord has one: the whole of it stands in the journal)
+				live._say(brief if brief != "" else sentence(live.card, of, String(n.read), knows))
 	_now = {}

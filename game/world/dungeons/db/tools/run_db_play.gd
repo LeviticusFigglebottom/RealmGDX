@@ -526,6 +526,14 @@ func _seek_foe() -> bool:
 	for f: Dictionary in p.foes():
 		var g := bot._key_of(f.feet as Vector3)
 		var n := int(bot._hunted.get(String(f.id), 0))
+		if n < 3 and not (fl.dist as Dictionary).has(g):          # (a lord on his seat sits above the floor: to the foot of it)
+			var near := 2.5 * 16.0 / DelveBot.CO
+			var seat := g
+			for q: Vector3i in fl.dist:
+				var off := Vector2(q.x - seat.x, q.z - seat.z).length()
+				if off < near and absi(q.y - seat.y) * DelveBot.CY <= 24:
+					near = off
+					g = q
 		if n < 3 and (fl.dist as Dictionary).has(g):
 			bot._hunted[String(f.id)] = n + 1
 			await _walk({goal = g, fl = fl, id = String(f.id), kind = "foe"})

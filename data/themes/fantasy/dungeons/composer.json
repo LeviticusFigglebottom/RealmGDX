@@ -5448,6 +5448,7 @@
  },
  "ideas": {
   "bearers_fire": {
+   "yard": "oil_cart",
    "group": "dead",
    "body": "barrow_wight",
    "frame": "shaft",
@@ -5736,14 +5737,20 @@
    "reason": "wight_rising",
    "name": "the Lamplit Howe",
    "title": "The Lamplit Howe",
-   "short": "A grave dug round a shaft, and a light that goes down it every night.",
-   "entrance": "A mound with its cap broken in. The air that comes out is warm.",
-   "notice": "{near}: the old howe has light in it at night, going down and down. We would pay to have it dark.",
+   "short": "A grave dug round a shaft. There was light in it every night since spring, and now there is none.",
+   "entrance": "A mound with its cap broken in. It is dark inside, and the air that comes out smells of lamp oil.",
+   "notice": "{near}: there was light in the old howe every night since spring, and now it has gone out. We would pay to know why.",
    "rumours": [
+    "There was light in the howe every night since spring. Now it's gone out, and I don't like that any better.",
     "They lit him down the shaft, the smallest bearer first."
    ],
-   "journal_open": "Fires are being lit in the howe near {near}.",
-   "journal_done": "The howe near {near} is dark, and quiet.",
+   "journal_open": "There was light in the howe near {near} every night since spring, and now it has gone out.",
+   "journal_done": "Nothing walks in the howe near {near} any more.",
+   "journal_end_slain": "The king under the howe near {near} is cut down. The bowls in his hall have gone cold, and nobody has to light them again.",
+   "journal_end_rest": "He lies still, with the light of the four bowls on him.",
+   "keeper_look": "[@interact] Read what is scratched into the wall",
+   "keeper_wall": "One name, over and over, in three different hands: {given}.",
+   "keeper_oil": "About the oil for the howe.",
    "history": [
     "The riders of the steppe dug a shaft here and laid a king at the foot of it."
    ],

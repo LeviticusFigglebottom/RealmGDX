@@ -14,6 +14,7 @@ const WAY_OUT_REACH_M := 3.0
 const CHEST_VOX := Vector3i(20, 20, 20)
 
 var session: Object = null
+var _world: Node = null
 var chest_at := Vector3.ZERO                 # world, at the lid
 var stone_at := Vector3.ZERO
 var way_out_at := Vector3.ZERO
@@ -34,6 +35,7 @@ static func mount(world: Node, root: Node3D, p_session: Object, visuals: bool) -
 	var n := BarrowEnd.new()
 	n.name = "BarrowEnd"
 	n.session = p_session
+	n._world = world
 	root.add_child(n)
 	n.way_out_at = world.call(&"dungeon_entrance_world")
 	n.chest_at = Vector3.INF
@@ -115,11 +117,18 @@ func use_at(pos: Vector3) -> String:
 	var ds: float = flat.call(stone_at)
 	if dc <= CHEST_REACH_M and (dc <= ds or not opened()):
 		return "chest"
-	if ds <= STONE_REACH_M and (pos - stone_at).dot(facing) > -0.5:      # (its words are on its face: from behind there is nothing to read)
+	if ds <= STONE_REACH_M and not _in_a_fight() and (pos - stone_at).dot(facing) > -0.5:      # (its words are on its face: from behind there is nothing to read)
 		return "stone"
 	if pos.distance_to(way_out_at) <= WAY_OUT_REACH_M:
 		return "way_out"
 	return ""
+
+
+## Nobody reads a stone while its lord swings at him: its words wait till the fight is over (the chest's and the way out's do not).
+func _in_a_fight() -> bool:
+	var b: Variant = _world.get(&"barrow") if is_instance_valid(_world) else null
+	var bl: DbBossLive = (b as DbBarrow).boss_live() if b is DbBarrow else null
+	return bl != null and bl.engaged and not bl.finished
 
 
 func prompt(pos: Vector3) -> String:
