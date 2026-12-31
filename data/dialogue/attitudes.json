@@ -10,6 +10,8 @@
   },
   "player_inputs": {
     "speech": "skill 0..100",
+    "arms": "0..100, the best of the six weapon skills (0 without a book)",
+    "sleight": "0..100, roguery (0 without a book)",
     "presence": "attribute 0..100",
     "wits": "attribute 0..100",
     "might": "attribute 0..100",
@@ -110,6 +112,11 @@
             "w": 0.35
           },
           {
+            "from": "arms",
+            "w": 0.35,
+            "doc": "what he can do with his best weapon (its skill): people see how somebody stands"
+          },
+          {
             "from": "infamy * 100",
             "w": 0.35
           },
@@ -207,6 +214,11 @@
           {
             "from": "speech",
             "w": 0.15
+          },
+          {
+            "from": "sleight",
+            "w": 0.25,
+            "doc": "roguery: coin that changes hands without anybody having offered any"
           },
           {
             "from": "speaker.wealth_tier in [pauper, poor] ? 15 : 0",

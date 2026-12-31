@@ -1,0 +1,60 @@
+{
+ "doc": "Cloud X, locks (docs/cloud/x/stealth.md, ledger A30). An act of a town's house whose `handler` is `locks` is no throw of the dice but a lock to be picked, opened with a key or broken: its `chance.win` is what lies behind it, its `chance.lose` what being caught costs, `lock.what` its name on the card. Read by game/world/townlife/parts/town_locks.gd and, for the tiers, by game/scenes/valley/x/valley_thief_life.gd (the strongbox behind the stall wears one by the same rule). fine_from: whoever has this much about him (a house's till on a usual day, a person's coin) pays for a fine lock. tiers: the lock (a tier of the lock model) and how many wrong tries it takes before it goes stiff for the night. refill_days: how long an emptied house watches its new lock. stir_bp: how likely (in ten thousand) the house wakes at each sound; minded: how many times likelier while it is open and somebody minds it; break_m: how far a blow is heard, key_noise_m: a key. ware_max: the most a thing off a shelf is worth to the fence. key: friend_at: the regard from which a keeper lends the spare one, days: how long a stolen one fits, betrayed: what emptying the house with a lent key does to that regard, act: the slip of the hand by day (as any thief's act).",
+ "fine_from": 250,
+ "tiers": {
+  "plain": {"lock": "padlock_iron", "wrong": 5},
+  "fine": {"lock": "coffer_brass", "wrong": 8}
+ },
+ "refill_days": 4,
+ "stir_bp": {"SET_PIN": 0, "UNLOCKED": 0, "FALSE_SET": 150, "PICK_BIND_STRESS": 250, "PICK_SNAP": 1000, "break": 4500, "key": 0, "take": 200},
+ "minded": 4,
+ "break_m": 22.0,
+ "ware_max": 20,
+ "key": {
+  "friend_at": 30,
+  "days": 2,
+  "betrayed": -70,
+  "act": {
+   "id": "slip_key",
+   "label": "Slip the key off its hook",
+   "hint": "Who pays for a fine lock keeps the key by the door, to be sure of it. It fits until they change the lock, two nights at most.",
+   "chance": {"p": 0.45, "friend_bp": 0, "busy_bp": 1500,
+    "win": [],
+    "lose": [{"friend": -45}, {"law": "Theft"}, {"fame": -2}],
+    "win_text": "It is cold, and heavier than it looked. The hook swings a little, and is still.",
+    "lose_text": "The hook rattles. It would."}
+  }
+ },
+ "words": {
+  "note_plain": "A plain lock.",
+  "note_fine": "A fine lock.",
+  "fact_lock": "The lock",
+  "fact_house": "The house",
+  "house_minded": "{keeper} is about",
+  "house_asleep": "Quiet. Somebody sleeps within call",
+  "body_plain": "A plain lock, two catches, the sort anybody can pay for.",
+  "body_fine": "A fine lock, three catches, and not every click in it is honest. {keeper} has something to lose.",
+  "key_row": "Turn the key",
+  "key_hint_lent": "No noise, no picks. But {keeper} knows who has the other key.",
+  "key_hint_taken": "No noise, no picks, and nobody looks twice at somebody with a key.",
+  "key_turn": "The key turns as if it lived there.",
+  "break_asleep": "One blow. The whole street hears it, and the house may well wake.",
+  "break_minded": "One blow, with {keeper} in the next room. You will not be alone for long.",
+  "break_done": "The lock gives with a crack the whole street hears.",
+  "stiff": "The lock has gone stiff under so much picking. Leave it until tomorrow night.",
+  "woken": "They are awake in there, and will be all night. Not again before tomorrow.",
+  "mended": "There is a new lock on it, and somebody looks at it every hour. Give them {n} days to forget.",
+  "mended_one": "There is a new lock on it, and somebody looks at it every hour. Give them one more day.",
+  "open_body": "It is open. Inside lie {what}.",
+  "open_none": "It is open, and there is nothing in it worth carrying.",
+  "take": "Take it",
+  "take_hint": "It is {keeper}'s. The goods bear the mark, and the hooded man buys such things after dark.",
+  "took": "You have {what}, and pull it to behind you.",
+  "lent_out": "There are two keys to this house. {keeper} has one, and will think of the other by breakfast.",
+  "missed": "{who} has found the lock forced: {what} gone. Nobody can say who was there.",
+  "ask": "Ask for the spare key",
+  "ask_hint": "{keeper} trusts you. With it you can let yourself in after hours, take what you need and leave the coin.",
+  "asked": "{keeper} takes a key from under the counter and looks at it before letting go. \"After hours, if you must. Leave the coin in the dish.\"",
+  "let_in_hint": "You have the key. Leave the coin in the dish."
+ }
+}

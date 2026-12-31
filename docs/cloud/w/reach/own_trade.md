@@ -63,3 +63,39 @@ New Journey -> The Open World, seed 11, about 10:00.
 - The buying page of one's own shop still sells to its owner at the common price.
 - With the region off only Belorgard's seven businesses and the one frontage can be had.
 - A caravan of one's own is missing everywhere.
+
+## 6. A stall of his own on the square, by the week (30 December, the lead's order for the second month)
+**Why:** the leased shop asks a keeper's friendship and about 112 copper down, a founded one about 400. A newcomer could have neither. Now the same card that lets a frontage ("Rent a frontage to open a business of your own", at the
+town hall, else at the general shop) begins with a stall on the square: two weeks' rent down, then the rent out of the till.
+
+| | Where it stands in `own.json` `pitch` |
+| --- | --- |
+| 12, 18, 28 or 40 a week by the town's wealth, two weeks down (36 in Belorgard) | `rent_by_wealth`, `down_weeks` |
+| general goods, cookshop, tailor, bakery; one stall to a town and owner | `kinds` |
+| sells six tenths of what a shop with a door does; with nobody hired behind it, less than half of that again | `custom_bp`, `staff.none_bp` |
+| the rent missed two weeks running: the place goes to another, and he is told | `late_max` |
+| what a week leaves after rent, wage and levy: 14 to 47 in a village (`test_town_own_trade`) | under an honest day's 75 |
+
+- **In Belorgard** it stands by the market cross, where a founded stall would; **in a place of the country** on a free spot of the square beside those of the long carts, its counter to the middle. His hired hand stands behind it in its hours.
+- All the rest is the owned shop's: prices, hands, the rival, the storeroom (what he carries home from a trading round sells over its counter), thieves, the week's book, F5 and F9.
+- **For PR and MQ, second month:** `TownOwnTrade.pitch_in(rec, sid)` is the stall's business id in a town ("" for none), `TownOwnTrade.pitch_terms(wealth)["down"]` the price the wish waits for, `late` of its entry the weeks the rent is owed.
+- **The guild's side (cloud X):** section 7.
+- **Proof:** `test_w_own_pitch_live` (New Journey, seed 11, by keys: taken, manned, saved, three weeks, given up; in a country place where he is set down; lost by the rent), `test_town_own_trade` (a stall that sells like four shops is planted).
+- **Room:** all 57 places of eighteen countries (six peoples, seeds 1 to 3) have a free spot for it.
+- **To look at (PC):** the stall by the cross and the one on a country square, by day with the hand behind it and at night without; not seen on a card.
+
+## 7. The stall in the guild's eyes (cloud X, 30 December)
+The square is all the guilds': in a town with a guildhall (Belorgard has none) the rent of the place
+goes by how he stands with them (one that struck him off comes first, then one whose roll he is on) and by what the realm's trade law says (its own words: "only guildsmen may sell in the square", "anyone may set up a stall"):
+
+| He is | No trade law | The charter stands | The open market stands |
+| --- | --- | --- | --- |
+| on the roll | a fifth less | a fifth less | plain |
+| on no roll | plain, and the row says what a member pays | half as much again: the warden looks at the pigeons | plain |
+| struck off | half as much again | half as much again | plain |
+
+- **It goes by how he stands today:** joining, a year on the roll that ends, a theft from a stall of a guild's goods, a new law of the realm each move the rent from the next day on. He is told once, with the old rent and the new, and it stands in his journal.
+- The guildhall's card names his stall and what it pays, when the guild has a say in it.
+- **Nobody is shut out of the square.** The charter's words would allow it; a newcomer's first stall would be gone with the next ruler, so it costs him instead.
+- Numbers and words: the `guild` object of `guildhall.json` (`pitch_less_bp`, `pitch_more_bp`, `pitch_*`). The entry keeps `guild` (docs/SAVES.md); an older stall is told at its first day.
+- **Proof:** `game/tests/life/test_guild_stall_live.gd`.

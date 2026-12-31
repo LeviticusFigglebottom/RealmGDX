@@ -139,6 +139,49 @@ func _initialize() -> void:
 	_ok(got > 0 and got < 1290 and TownOwnTrade.resale(eo, 6000, 16) == got, "a buyer gives %d of 1290, whatever the town asks today" % got)
 	_ok(TownOwnTrade.resale(eo, 903, 16) < got, "in hard times less")
 
+	# A stall by the week on the square (own.json `pitch`).
+	var village := {"sid": "t1", "tier": "village", "wealth": 1, "name": "Testford"}
+	var wares := TownOwnTrade.pitch_kinds(village)
+	var terms := TownOwnTrade.pitch_terms(1)
+	_ok(wares.size() >= 2 and int(terms["down"]) <= 60, "a village lets a place for %d down, a newcomer can pay it (%s)" % [int(terms["down"]), str(wares)])
+	var nets := {}
+	for k: String in wares:
+		var pr := {"owned": {}}
+		var pb := _biz(k)
+		pb["bid"] = "t1:own:" + k
+		var took := TownOwnTrade.take_pitch(pr, SEED, 0, village, pb, 150, 70)
+		var pe := TownOwn.entry(pr, String(pb["bid"]))
+		_ok(bool(took["ok"]) and int(took["paid"]) == int(terms["down"]) and TownOwnTrade.is_pitch(pe) and TownOwnTrade.pitch_in(pr, "t1") == String(pb["bid"]), "he takes the place for a %s" % k)
+		pe["rival"] = {}
+		var alone := TownOwn.settle(pe.duplicate(true), 18, _ctx())
+		pe["staff"] = [{"name": "Hob", "trait": "honest", "wage": 20}]
+		var kept := TownOwn.settle(pe, 18, _ctx())
+		nets[k] = _sum(kept.slice(2), "net") / 6
+		_ok(_sum(alone, "takings") < _sum(kept, "takings"), "with nobody behind it a %s sells less (%d, %d)" % [k, _sum(alone, "takings"), _sum(kept, "takings")])
+	_ok(nets.values().max() > 0 and nets.values().max() <= HONEST_DAY_CP, "after rent and wage a week leaves at most an honest day's pay: %s" % str(nets))
+	var two := {"owned": {}}
+	var b1 := _biz(wares[0])
+	b1["bid"] = "t1:own:" + wares[0]
+	var b2 := _biz(wares[1])
+	b2["bid"] = "t1:own:" + wares[1]
+	_ok(bool(TownOwnTrade.take_pitch(two, SEED, 0, village, b1, 500, 70)["ok"]) and not bool(TownOwnTrade.take_pitch(two, SEED, 0, village, b2, 500, 70)["ok"]), "one place to a town")
+	_ok(String(TownOwnTrade.take_pitch({"owned": {}}, SEED, 0, village, b1, int(terms["down"]) - 1, 70)["why"]) == "short", "not without the money")
+	var owes := TownOwn.entry(two, String(b1["bid"]))
+	TownOwn.settle(owes, 20, _ctx({"people_bp": 1, "crises": ["siege", "famine"]}))
+	_ok(String(owes.get("lost", "")) == "pitch" and int((owes["ledger"] as Array).back()["week"]) == int(owes["rent_from"]) + int(TownOwn.cfg("pitch")["late_max"]) - 1, "rent missed two weeks running: the place goes to another")
+	var was: Variant = TownOwn.cfg("pitch")["custom_bp"]
+	TownOwn.cfg("pitch")["custom_bp"] = 40000
+	var rich := {"owned": {}}
+	TownOwnTrade.take_pitch(rich, SEED, 0, village, b1, 500, 70)
+	var re := TownOwn.entry(rich, String(b1["bid"]))
+	re["rival"] = {}
+	re["staff"] = [{"name": "Hob", "trait": "honest", "wage": 20}]
+	var over := _sum(TownOwn.settle(re, 18, _ctx()).slice(2), "net") / 6
+	TownOwn.cfg("pitch")["custom_bp"] = was
+	_ok(over > HONEST_DAY_CP, "planted fault: a stall that sells like four shops is over the bound (%d)" % over)
+	var kept_rec: Dictionary = TownOwn.normalize(JSON.parse_string(JSON.stringify(two)))
+	_ok(TownOwnTrade.pitch_in(kept_rec, "t1") == String(b1["bid"]), "a save keeps it a stall by the week")
+
 	# An old save's entry (no fields of this lane) loads and starts its count now.
 	var old := _own()
 	for k: String in ["town_id", "pop0", "dear0", "rent", "rent_from", "late", "seen", "stall"]:

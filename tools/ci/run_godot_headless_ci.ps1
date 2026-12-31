@@ -70,6 +70,8 @@ $godotSuites = @(
     @{ Name = "test_every_script_loads"; Script = "res://tests/test_every_script_loads.gd" },
     @{ Name = "test_life_stealth"; Script = "res://tests/life/test_life_stealth.gd" },
     @{ Name = "test_life_lock_purse"; Script = "res://tests/life/test_life_lock_purse.gd" },
+    @{ Name = "test_life_locks"; Script = "res://tests/life/test_life_locks.gd" },
+    @{ Name = "test_locks_country"; Script = "res://tests/life/test_locks_country.gd" },
     @{ Name = "test_weather_acts"; Script = "res://world/weather/tests/test_weather_acts.gd" },
     @{ Name = "test_we_house_unit"; Script = "res://tests/life/test_we_house_unit.gd" },
     # Cloud WE: the wind on arrows, the mark that shows it, its planted faults (seconds).
@@ -440,6 +442,7 @@ $godotSuites = @(
     @{ Name = "test_w_want_behind"; Script = "res://tests/w_travel/test_w_want_behind.gd" },
     @{ Name = "test_w_collector_live"; Script = "res://tests/w_travel/test_w_collector_live.gd" },
     @{ Name = "test_w_own_trade_live"; Script = "res://tests/w_travel/test_w_own_trade_live.gd" },
+    @{ Name = "test_w_own_pitch_live"; Script = "res://tests/w_travel/test_w_own_pitch_live.gd" },
     @{ Name = "test_w_fix_ruler_live"; Script = "res://tests/w_ruler/test_w_fix_ruler_live.gd" },
     @{ Name = "test_release_dev_gate"; Script = "res://tests/slice_ws1/test_release_dev_gate.gd" },
     # WS11: the exported-EXE flow probe (title -> New Journey -> valley -> save -> Continue), walked headless.
@@ -851,6 +854,7 @@ $godotSuites = @(
     @{ Name = "test_w_dear_morning"; Script = "res://tests/life/test_w_dear_morning.gd" },
     # Cloud X silencing a witness (law.md): price, odds, fear, court, saves and their planted faults on a headless session (under a minute).
     @{ Name = "test_silence_rules"; Script = "res://tests/life/test_silence_rules.gd" },
+    @{ Name = "test_hearing_rules"; Script = "res://tests/life/test_hearing_rules.gd" },
     # The same from New Journey: the stall's quiet word, paid, refused and told, frightened, F5/F9, the assize without her (several minutes).
     @{ Name = "test_life_silence"; Script = "res://tests/life/test_life_silence.gd" },
     # Cloud X people with lives (lives.md): ten years of births, deaths and heirs in eight towns, saves, planted faults (seconds).
@@ -1026,6 +1030,8 @@ $godotSuites = @(
     @{ Name = "test_bank_and_collector"; Script = "res://tests/life/test_bank_and_collector.gd" },
     @{ Name = "test_pledge_live"; Script = "res://tests/life/test_pledge_live.gd" },
     @{ Name = "test_guild_live"; Script = "res://tests/life/test_guild_live.gd" },
+    @{ Name = "test_guild_stall_live"; Script = "res://tests/life/test_guild_stall_live.gd" },
+    @{ Name = "test_two_cards_a_door"; Script = "res://tests/townlife/test_two_cards_a_door.gd" },
     @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },
     @{ Name = "test_town_own_card"; Script = "res://world/townlife/tests/test_town_own_card.gd" },
     @{ Name = "test_town_own_trade"; Script = "res://world/townlife/tests/test_town_own_trade.gd" },
