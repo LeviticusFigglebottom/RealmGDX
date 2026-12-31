@@ -527,6 +527,8 @@ func _boss_moves(dt: float) -> bool:
 	if t < _flee_until and _flee_to.distance_to(here) > 0.15 and _close_in(_flee_to, by) and hero.global_position.distance_to(here) > 0.01:
 		return true                                # on his way out from under it already
 	_flee_until = -1.0
+	if bl.event != null and _hall_moves(bl, by):
+		return true
 	for h: Dictionary in bl.hazards:
 		var at: Vector3 = h.at
 		var burns := String(h.kind) == "fire" and t_fight() >= float(h.lands)      # felt, not read
@@ -558,6 +560,92 @@ func _boss_moves(dt: float) -> bool:
 			return _close_in(pts[near_id], by)
 	return false
 
+
+## The pieces of the hall the lord of this level was given (LordPieces), null in any other.
+func _hall() -> LordPieces:
+	var bl := boss_live()
+	return bl.event.pieces if bl != null and bl.event != null else null
+
+
+func _hall_changed(_id: String, _was: String, _now: String) -> void:
+	_dirty = true
+
+
+## The dragon breathes or is on its way along its line: he makes for what will stand it, before he thinks of blows.
+var _burns_since := -1.0
+
+func _hides(dt: float) -> bool:
+	var bl := boss_live()
+	if bl == null or not bl.event is LordRoost or bl.finished or (bl.event as LordRoost).mode == "ground":
+		return false
+	var b := bl.best
+	var go := bl.event.cover(b.world_to_cell(hero.global_position), bool(skill.get("uses_room", true)))
+	if not go.is_finite():
+		_burns_since = -1.0
+		return false
+	# he who did not see it coming feels it: nobody stands on in a fire he is burning in
+	var r := bl.event as LordRoost
+	var burns := r.mode == "breath_out" and r.in_fan(bl.boss_rec(), b.world_to_cell(hero.global_position)) and not b.wall_between(bl.boss_rec().cell as Vector3, b.world_to_cell(hero.global_position))
+	_burns_since = (t if _burns_since < 0.0 else _burns_since) if burns else -1.0
+	if not _reads("cover@%d" % int(b.sim_time / 6.0)) and not (burns and t - _burns_since > 0.4):
+		return false
+	if _blocking:
+		hero.command(&"block", {"on": false, "dir": &""})
+		_blocking = false
+	return _close_in(b.cell_to_world(go), float(pace.get("walk_mps", 2.6)) * 1.6 * dt)
+
+
+## Out from under a roof that comes loose, as soon as he reads it; and, when he has learnt what the pillars are for (skill `lures`), to the
+## far side of the one nearest the lord, where he waits for the stroke. True while he walks.
+func _hall_moves(bl: DbBossLive, by: float) -> bool:
+	var hall := bl.event.pieces
+	if _dirty:
+		_refresh()
+	var b := bl.best
+	var me := b.world_to_cell(hero.global_position)
+	for f: Dictionary in hall.falls:
+		if not bool(f.his) and t >= float(f.from) and LordEvent._under(me, f.roof) and _reads("roof@%s" % String(f.key)):
+			var mid := (Vector2(f.roof[0]) + Vector2(f.roof[1])) * 0.5
+			var out := Vector3.INF
+			for k: Vector3i in _room_cells.get(String(bl.card.room), []):
+				var c := Vector3(_nodes[k])
+				if not LordEvent._under(c, [Vector2i(f.roof[0]) - Vector2i(10, 10), Vector2i(f.roof[1]) + Vector2i(10, 10)]) and (not out.is_finite() or c.distance_squared_to(me) < out.distance_squared_to(me)):
+					out = c
+			if out.is_finite() and mid.is_finite():
+				return _close_in(b.cell_to_world(out), by * 1.4)
+	var rec := bl.boss_rec()
+	# the charge: before a pillar, on the line, and aside at the last (the sign itself is answered by his roll)
+	if bool(skill.get("lures", false)) and bl.event.get_script() == LordEvent and (bl.event.charging == "scrape" or not bl.event._back.is_empty()) and bool(bl.fight.phase_row().get("charge", false)):
+		var stand := Vector3.INF
+		for id: String in hall.standing():
+			var pm := bl.event._middle(id)
+			var c := pm + (((rec.cell as Vector3) - pm) * Vector3(1, 0, 1)).normalized() * 34.0
+			if c.distance_to(rec.cell as Vector3) > 45.0 and (not stand.is_finite() or c.distance_to(me) < stand.distance_to(me)):
+				stand = c
+		if stand.is_finite() and stand.distance_to(me) > 8.0:
+			return _close_in(b.cell_to_world(stand), by)
+	if bl.event is LordRoost or not bool(skill.get("lures", false)) or bl.event.arriving != "" or float(rec.reel_t) > 0.4 or not (bl.fight.phase_row().get("breaks", []) as Array).has("fists") \
+			or hall.count(LordPieces.DOWN) >= 3:
+		return false
+	var best_id := ""
+	var bd := INF
+	for id: String in hall.standing():
+		var d := bl.event._middle(id).distance_to(rec.cell as Vector3) - (40.0 if String(hall.state[id]) == "cracked" else 0.0)
+		if d < bd:
+			bd = d
+			best_id = id
+	if best_id == "":
+		return false
+	var m := bl.event._middle(best_id)
+	var goal := m + ((m - (rec.cell as Vector3)) * Vector3(1, 0, 1)).normalized() * 30.0
+	# once the pillar is between them he stands and waits for the stroke (he does not dance round it)
+	if goal.distance_to(me) < 14.0 or b.wall_between(rec.cell as Vector3, me) and me.distance_to(m) < 44.0:
+		_waits_since = t if _waits_since < 0.0 or t - _waits_since > 6.0 else _waits_since
+		return skill.has("see_s") and t - _waits_since < 2.5      # (a person stands there a moment and looks; a bot without pauses goes on)
+	return _close_in(b.cell_to_world(goal), by)
+
+
+var _waits_since := -1.0
 
 ## Is he standing in a patch that burns now?
 func _burning_underfoot() -> bool:
@@ -594,7 +682,16 @@ func t_fight() -> float:
 func _reads(key: String) -> bool:
 	if not _read_room.has(key):
 		_read_room[key] = R.chance(float(skill.get("read_tell", 0.5)))
-	return bool(_read_room[key])
+		_seen_from[key] = t + _to_see()
+	return bool(_read_room[key]) and t >= float(_seen_from[key])
+
+
+## How long a person takes to see a sign before he can heed it (skill `see_s` [from, to], seconds; none for a bot without it).
+var _seen_from := {}
+
+func _to_see() -> float:
+	var s: Array = skill.get("see_s", [])
+	return R.f() * (float(s[1]) - float(s[0])) + float(s[0]) if s.size() == 2 else 0.0
 
 
 func _hook_best() -> void:
@@ -776,7 +873,7 @@ func _refresh_now() -> void:
 	var origin0: Vector3i = built.get("origin", Vector3i.ZERO)
 	from["entrance_pos"] = Vector3i(sd.world_cell(slot, hero.global_position).floor()) + origin0
 	_walk = SiteDungeonWalk.lint(from, plan, level, {closed = closed, keep_reach = true})
-	if (_walk.get("reach", {}) as Dictionary).is_empty():
+	if (_walk.get("reach", {}) as Dictionary).size() < 60:       # (he stands hard against something that has just changed: no floor of his own)
 		_walk = SiteDungeonWalk.lint(built, plan, level, {closed = closed, keep_reach = true})
 	_nodes.clear()
 	_room_of.clear()
@@ -788,9 +885,13 @@ func _refresh_now() -> void:
 	for rid: Variant in rids:
 		var rm: Dictionary = built.rooms[rid]
 		rects.append([String(rid), (rm.lo as Vector3i) - origin, (rm.hi as Vector3i) - origin])
+	var hall := _hall()
+	if hall != null and not hall.changed.is_connected(_hall_changed):
+		hall.changed.connect(_hall_changed)
+		hall.fell.connect(func(_id: String, _who: Array) -> void: _dirty = true)
 	for c: Vector3i in (_walk.get("reach", {}) as Dictionary).keys():
 		var k := Vector3i(c.x / CO, c.y / CY, c.z / CO)
-		if _nodes.has(k):
+		if _nodes.has(k) or (hall != null and hall.takes(Vector3(c))):
 			continue
 		_nodes[k] = c
 		var rid := ""
@@ -1696,6 +1797,8 @@ func _foes() -> Array:
 
 ## True when the floor at `w` is on the flood he walks (its grid node or one beside it).
 func _can_reach(w: Vector3) -> bool:
+	if _deep() != null:
+		return true
 	var c := sd.world_cell(slot, w)
 	var k := Vector3i(floori(c.x) / CO, floori(c.y) / CY, floori(c.z) / CO)
 	for dx in range(-1, 2):
@@ -1736,6 +1839,7 @@ func _fight_on() -> void:
 	var reach := float(CombatProfiles.resolve(_arch(), String(wcfg.get("profile", "tp"))).get("reach_m", 1.6))
 	var pw := CombatRules.parry_window(hero.family, hero.stance)
 	_last_exchange = t
+	_own_blow = t
 	var verbose := OS.get_environment("REALM_BOTS_VERBOSE") == "1"
 	var n_it := 0
 	while t < cap:
@@ -1762,6 +1866,9 @@ func _fight_on() -> void:
 		if tgt.is_empty():
 			break                                 # only a lurker above: he walks on, it drops when it will
 		if _turn_from_gaze():
+			_tick(dt)
+			continue
+		if _hides(dt):                                # from a fire no guard and no roll will do for
 			_tick(dt)
 			continue
 		var incoming := _incoming(foes, pw)
@@ -1839,9 +1946,9 @@ func _incoming(foes: Array, pw: float) -> String:
 			if bool(row.get("heavy", false)) and skill.get("heeds_colour", true):
 				how = "dodge"                          # shown in the colour no guard holds
 			var jit := (R.f() * 2.0 - 1.0) * float(skill.get("react_jitter_s", 0.1))
-			_answer[id] = {read = read, how = how, jit = jit, heavy = bool(row.get("heavy", false))}
+			_answer[id] = {read = read, how = how, jit = jit, heavy = bool(row.get("heavy", false)), sees = t + _to_see()}
 		var a: Dictionary = _answer[id]
-		if not bool(a.read):
+		if not bool(a.read) or t < float(a.sees):
 			continue
 		_threat_s = minf(_threat_s, left)
 		var dt := float(pace.get("fight_dt", 0.05))
@@ -1856,6 +1963,9 @@ func _defend(id: String) -> void:
 	var a: Dictionary = _answer.get(id, {})
 	if String(a.get("how", "block")) == "dodge" and not _blocking:
 		var back := -Vector3(sin(hero.face_yaw), 0.0, cos(hero.face_yaw))
+		var from := _best().find(id) if _best() != null else {}
+		if float(from.get("blow_cone_deg", 0.0)) > 0.0 and float(from.blow_cone_deg) < 90.0:      # it comes down on a line: aside, not back along it
+			back = back.rotated(Vector3.UP, PI / 2.0 if R.f() < 0.5 else -PI / 2.0)
 		if hero.dodge(back):
 			_answer.erase(id)
 			return
@@ -1874,6 +1984,8 @@ func _opening(foes: Array, tgt: Dictionary) -> bool:
 			_last_tell = t
 	if hero.vitals.stamina < hero.vitals.max_stamina * float(skill.get("keep_breath", 0.0)):
 		return false                              # what is left is for the next guard or roll
+	if t - _own_blow > ONLY_PARRIES_S:
+		return true                               # two who strike by turns leave no pause (the grey lady's ghosts: 300 parries, 400 s): he strikes between
 	if _last_tell == t:
 		return false                              # somebody's blow is coming: he waits for it
 	if t < _open_until or String(tgt.get("state", "")) in ["staggered", "recover"]:
@@ -1881,12 +1993,27 @@ func _opening(foes: Array, tgt: Dictionary) -> bool:
 	return t - _last_tell > 1.6 or t - _last_exchange > 6.0     # long enough at a stand-off: he takes the first step
 
 
+const ONLY_PARRIES_S := 8.0
+var _own_blow := 0.0                     # when a blow of his own last landed
+
 func _swing() -> void:
-	if hero.fsm.is_busy() or t < _swing_ready_at or _blocking or _threat_s < 0.75:
+	if hero.fsm.is_busy() or t < _swing_ready_at or t < _breathes_until or _blocking or _threat_s < (0.4 if t - _own_blow > ONLY_PARRIES_S else 0.75):
 		return                                    # a tell he has read is up: he does not start a blow into it
 	hero.command(&"attack_press", {"dir": &"auto"})
 	hero.command(&"attack_release", {})
 	_swing_ready_at = t + float(skill.get("swing_gap_s", 0.3))
+	var B: Array = skill.get("breath_s", [])      # [blows from, to, pause from, to]: nobody strikes on and on
+	if B.size() == 4:
+		_blows_left -= 1
+		if _blows_left <= 0:
+			if _blows_left == 0:
+				_breathes_until = t + float(B[2]) + R.f() * (float(B[3]) - float(B[2]))
+			_blows_left = int(B[0]) + int(R.f() * (float(B[1]) - float(B[0]) + 0.99))
+
+
+var _blows_left := 0
+var _breathes_until := -1.0
+
 
 
 ## The blow lands on the tick his swing turns ACTIVE (DungeonFight.perform_swing: reach, arc, walls, profiles).
@@ -1898,6 +2025,7 @@ func _land_swing() -> void:
 		if bool(hr.get("hit", false)):
 			out.swing_hits = int(out.swing_hits) + 1
 			_last_exchange = t
+			_own_blow = t
 
 
 ## A corner stands between him and `f`: no blow passes either way (DungeonBestiary.wall_between).
@@ -1962,11 +2090,32 @@ func _step_straight(f: Vector3, by: float) -> bool:
 	return false
 
 
+## The queen's hall when nobody stands on its floor any more (LordSluice), else null.
+func _deep() -> LordSluice:
+	var bl := boss_live()
+	var ev := bl.event as LordSluice if bl != null else null
+	return ev if ev != null and ev.tide != null and not bl.finished and bool(bl.fight.phase_row().get("quays", false)) else null
+
+
+## Straight over the water, slower than on foot, and up on whatever quay lies there.
+func _swims(f: Vector3, by: float) -> bool:
+	var ev := _deep()
+	var b := _best()
+	var to := Vector3(f.x - hero.global_position.x, 0.0, f.z - hero.global_position.z)
+	by *= 1.0 if ev.tide.y < 0.8 else 0.55
+	var at := b.world_to_cell(hero.global_position + to.normalized() * minf(by, to.length()))
+	at.y = ev.pieces._floor + (16.0 if ev._quay_under(at) != "" else maxf(0.0, ev.tide.y / DungeonBestiary.S - 14.0))
+	hero.global_position = b.cell_to_world(at)
+	return true
+
+
 ## He goes for the foe at `f` by the walkable way (a path over the grid, refreshed twice a second), `by` metres this
 ## tick. False when there is no way to it (then it is let be until something opens).
 func _close_in(f: Vector3, by: float) -> bool:
 	if by <= 0.0:
 		return true
+	if _deep() != null:
+		return _swims(f, by)
 	var goal := _key_of(f)
 	if goal != _chase_goal or t > _chase_at + 0.5 or _chase.is_empty():
 		var here := _key_of(hero.global_position)

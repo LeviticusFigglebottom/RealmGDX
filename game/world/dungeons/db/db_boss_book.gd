@@ -143,6 +143,9 @@ static func card(plan: Dictionary, near: Dictionary = {}, D: Dictionary = {}, T:
 		return {}
 	var pk := boss_pack(plan)
 	var tx: Dictionary = (T if not T.is_empty() else text()).get("bosses", {}).get(String(def.id), {})
+	if def.has("hall") and LordPieces.has_kind(plan, String((def.hall as Dictionary).get("needs", "-"))):
+		def = in_hall(def)
+		tx = words_in_hall(tx)
 	var R := SiteRng.new(int(plan.get("seed", 0)), KEY)
 	var given := ""
 	var nm := ""
@@ -165,6 +168,55 @@ static func card(plan: Dictionary, near: Dictionary = {}, D: Dictionary = {}, T:
 	}
 
 
+## The boss `def` in the hall that was made for him: the hall's strokes and phases in place of his own; `event` is the rest (LordEvent).
+static func in_hall(def: Dictionary) -> Dictionary:
+	var out := def.duplicate()
+	var h: Dictionary = def.hall
+	for k: String in ["strokes", "phases", "endings"]:
+		if h.has(k):
+			out[k] = h[k]
+	out["event"] = h
+	out.erase("hall")
+	return out
+
+
+## The measure of a lord's fight in his hall (the lead, 30 December 2026): learn, use, change. Every part has a move of its own, that comes
+## at least twice before the part can end; no two parts that follow one another have the same; and each names something he can do there.
+static func learn_use_change(def: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var h: Dictionary = def.get("hall", {})
+	var before := ""
+	for i in (h.get("phases", []) as Array).size():
+		var p: Dictionary = h.phases[i]
+		var own := String(p.get("own", ""))
+		var at := "%s/%d" % [String(def.get("id", "")), i + 1]
+		if own == "":
+			out.append("no_move_of_its_own:" + at)
+			continue
+		if int(p.get("shows", 0)) < 2:
+			out.append("shown_only_once:" + at)
+		if own == before:
+			out.append("nothing_changes:" + at)
+		before = own
+		var can := (p.get("strokes", []) as Array).has(own) or (own == "charge" and bool(p.get("charge", false))) or (own == "pass" and bool(p.get("flies", false))) \
+			or (own == "swings_over" and bool(p.get("quays", false))) or (own == "breath" and h.has("breath"))
+		if not can:
+			out.append("cannot_do_it_there:%s:%s" % [at, own])
+	return out
+
+
+static func words_in_hall(tx: Dictionary) -> Dictionary:
+	var out := tx.duplicate()
+	var h: Dictionary = tx.get("hall", {})
+	for k: String in ["phases", "cues", "intro"]:
+		if h.has(k):
+			out[k] = h[k]
+	out["hall"] = h
+	for k: String in ["tells", "answer", "weakness"]:
+		out[k] = (tx.get(k, {}) as Dictionary).merged(h.get(k, {}), true)
+	return out
+
+
 ## A line of the card's boss: `path` is "intro", "phases/2", "tells/heavy", "weakness/record", "endings/rest/done", ...;
 ## falls back to the theme's generic line of the same path. Tokens filled from the card and `extra`.
 static func line(c: Dictionary, path: String, extra: Dictionary = {}, T: Dictionary = {}) -> String:
@@ -177,6 +229,12 @@ static func line(c: Dictionary, path: String, extra: Dictionary = {}, T: Diction
 		"place": String(c.get("place", "")), "near": String(c.get("near", ""))}
 	vals.merge(extra, true)
 	return _fill(String(v), vals)
+
+
+## What stands on the slayer's page of the lord of `plan` ("" for one without words of his own).
+static func fallen_page(plan: Dictionary, near: Dictionary) -> String:
+	var c := card(plan, near)
+	return line(c, "fallen/page") if not c.is_empty() else ""
 
 
 static func _walk(root: Variant, path: String) -> Variant:
@@ -284,7 +342,14 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 	if bosses.size() < MIN_BOSSES:
 		errs.append("too_few_bosses:%d" % bosses.size())
 	var seen := {}
-	var TB: Dictionary = T.get("bosses", {})
+	var TB: Dictionary = (T.get("bosses", {}) as Dictionary).duplicate()
+	bosses = bosses.duplicate()
+	for h_v: Variant in D.get("bosses", []):                  # a hall made for him is a fight of its own, held to the same rules
+		if h_v is Dictionary and (h_v as Dictionary).has("hall"):
+			var hid := String((h_v as Dictionary).id) + "@hall"
+			errs.append_array(learn_use_change(h_v))
+			bosses.append(in_hall(h_v).merged({id = hid, body = "boss_" + hid}, true))
+			TB[hid] = words_in_hall(TB.get(String((h_v as Dictionary).id), {}))
 	for b_v: Variant in bosses:
 		var b: Dictionary = b_v if b_v is Dictionary else {}
 		var id := String(b.get("id", ""))
@@ -296,7 +361,7 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 		for sk: String in strokes:
 			var st: Dictionary = strokes[sk]
 			var c := float(st.get("cone_deg", 0.0))
-			if float(st.get("windup_k", 1.0)) < 0.6 or float(st.get("damage_k", 1.0)) > 2.0 or c < 0.0 or c > 360.0 or absf(float(st.get("reach_add_m", 0.0))) > 1.5:
+			if float(st.get("windup_k", 1.0)) < 0.6 or float(st.get("damage_k", 1.0)) > 2.0 or c < 0.0 or c > 360.0 or absf(float(st.get("reach_add_m", 0.0))) > (2.5 if float(st.get("windup_k", 1.0)) >= 1.6 else 1.5):      # (a long reach only for a slow stroke: a pillar in his hands)
 				errs.append("%s:stroke_%s_unfair_numbers" % [id, sk])
 			# every stroke has an answer: a guard, a step off its line, or a step out of its reach
 			if bool(st.get("guard_break", false)) and (c <= 0.0 or c > 200.0) and float(st.get("reach_add_m", 0.0)) > 0.0:
@@ -436,6 +501,13 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 					errs.append("%s:text_ending_%s_no_%s" % [id, eid, f])
 		if String(tx.get("slain", "")) == "":
 			errs.append("%s:text_no_slain" % id)
+		var fa: Variant = b.get("fall", null)
+		if not (fa is Dictionary) or not String((fa as Dictionary).get("people", "?")) in ["", "fall", "run"]:
+			errs.append("%s:no_fall" % id)
+		else:
+			for f: String in ["town", "page"] + (["people"] if String(fa.people) != "" else []):
+				if String((tx.get("fallen", {}) as Dictionary).get(f, "")) == "":
+					errs.append("%s:text_no_fallen_%s" % [id, f])
 	return errs
 
 

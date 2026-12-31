@@ -174,7 +174,9 @@ static func from_region_plan(region_plan: Dictionary, knobs: Dictionary, kinds: 
 	var eff_sites: Array = raw_sites if is_equal_approx(freq, 1.0) else apply_ruin_frequency(raw_sites, eff_ov, int(region_plan.get("seed", 0)))
 	var roster := DungeonRoster.plan(eff_sites, int(region_plan.get("seed", 0)), plan_knobs, K)
 	(out.errors as Array).append_array(roster.get("errors", []))
-	_add_all(out, rows_of(region_plan, roster), plan_knobs, int(region_plan.get("seed", 0)))
+	var rows := rows_of(region_plan, roster)
+	LordHalls.choose(rows, int(region_plan.get("country_rev", RegionSwitch.number())), int(region_plan.get("seed", 0)))
+	_add_all(out, rows, plan_knobs, int(region_plan.get("seed", 0)))
 	out.digest = digest(out)
 	return out
 
@@ -221,6 +223,9 @@ static func rows_of(region_plan: Dictionary, roster: Dictionary) -> Array:
 				name = String(near_h.get("name", "")), culture = culture, tier = str(near_h.get("tier", "")),
 				reasons = near_reasons({kind_id = String(near_h.get("kind", ""))}, [])}
 		rec.near = near
+		if not near.is_empty() and int(region_plan.get("country_rev", RegionSwitch.number())) >= LordHalls.FROM:
+			rec["fits"] = true                # cloud DB: its lords' halls are made for them (LordHalls)
+			near["way_m"] = roundf((spec.get("pos", Vector2.ZERO) as Vector2).distance_to(near_h.get("pos", Vector2.ZERO) if near_h.get("pos") is Vector2 else Vector2.ZERO))
 		if first:
 			rec["first"] = true
 			rec["kind"] = kind_of(rec, FIRST_KINDS)

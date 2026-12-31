@@ -26,6 +26,8 @@ static func first(b: RefCounted) -> void:
 		var big := int(rm.hx) * int(rm.hz) >= 1000
 		var grand := String(rm.role) == "boss" or (b.set_piece_rooms as Dictionary).has(id)
 		var entry := String(rm.role) in ["entrance", "stair_up", "stair_down"]
+		if (rm.feats as Dictionary).has("his_altar"):
+			V.his_altar(b, rm)                       # (before anything else takes the floor between it and him)
 		match String(b.style):
 			"axial":
 				if grand:
