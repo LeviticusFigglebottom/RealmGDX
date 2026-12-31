@@ -1,4 +1,4 @@
-# Result 1231_225814_weapons-gear-p4_gt8 (part, 3 to come, 23:18 UTC, by GT8)
+# Result 1231_225814_weapons-gear-p4_gt8 (part, 2 to come, 23:19 UTC, by GT8)
 - branch: claude/prod-weapons-p4@d70c71d6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_arms_worn | PASS | 0 | 45 | 0 | 0 |
 | test_at_ease | **FAIL** | 1 | 236 | 0 | 0 |
 | test_every_script_loads | PASS | 0 | 144 | 0 | 0 |
+| test_gear_between_ticks | PASS | 0 | 70 | 0 | 0 |
 
 **test_arms_worn** (rc=0, 45 s)
 ```
@@ -22,6 +23,10 @@
 ```
 
 **test_every_script_loads** (rc=0, 144 s)
+```
+```
+
+**test_gear_between_ticks** (rc=0, 70 s)
 ```
 ```
 
