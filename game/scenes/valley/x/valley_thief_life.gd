@@ -73,22 +73,33 @@ static func _their(store: Object, pid: int, form: int) -> String:      # 0 her, 
 # ------------------------------------------------------------------ whose pocket
 
 ## The person close by whom he could reach now: {agent, pid, ok, why}. `ok`: crouched and behind them. {} with nobody.
-static func mark(lv: Node) -> Dictionary:
+## It is `want` (their key) while they are in reach: whom the words named. Else whom the prompt beside it names ("Talk to
+## Harl"), else the one he looks at.
+static func mark(lv: Node, want := "") -> Dictionary:
 	var a := ValleyStealth.body_of(lv)
 	var r := _residents(lv)
 	var dl := _dl(lv)
 	if a == null or r == null or dl == null or dl.store == null or a.is_riding() or a.is_down() or bool(lv.get(&"_in_dungeon")):
 		return {}
 	var at := a.global_position
-	var fwd := Vector2(sin(a.face_yaw), cos(a.face_yaw))
+	var fwd := KeyChoice.look_in(lv, a)
 	var best: ValleyResidents.Agent = null
-	var bd := ValleyStealth.num("purse", "reach_m", 1.8)
+	var reach := ValleyStealth.num("purse", "reach_m", 1.8)
+	var bd := INF
+	var beside: Dictionary = lv.get(&"last_interact_target") if lv.get(&"last_interact_target") is Dictionary else {}
+	if want == "" and String(beside.get("kind", "")) == "talk":
+		want = String(beside["key"])
 	for g: ValleyResidents.Agent in r.agents:
 		if (g.phase != ValleyResidents.PH_AT and g.phase != ValleyResidents.PH_WALK) or g.age == "child":
 			continue
 		var to := Vector2(g.pos.x - at.x, g.pos.z - at.z)
-		if to.length() < bd and absf(g.pos.y - at.y) < 1.5 and to.normalized().dot(fwd) > 0.3:
-			bd = to.length()
+		if to.length() >= reach or absf(g.pos.y - at.y) >= 1.5:
+			continue
+		if g.key == want:
+			best = g
+			break
+		if to.normalized().dot(Vector2(fwd.x, fwd.z)) > 0.3 and KeyChoice.eyed(Vector3(to.x, 0.0, to.y), fwd) < bd:
+			bd = KeyChoice.eyed(Vector3(to.x, 0.0, to.y), fwd)
 			best = g
 	if best == null:
 		return {}
@@ -102,14 +113,19 @@ static func mark(lv: Node) -> Dictionary:
 	return out
 
 
+static var _worded := ""               # whom the prompt last offered to lift from: the key goes for them
+
+
 ## The words of the interact key with the steal key's beside them, when crouched behind somebody.
 static func with_steal(lv: Node, use_words: String) -> String:
 	var a := ValleyStealth.body_of(lv)
+	_worded = ""
 	if a == null or not a.crouched:
 		return use_words
 	var m := mark(lv)
 	if m.is_empty() or not bool(m["ok"]):
 		return use_words
+	_worded = (m["agent"] as ValleyResidents.Agent).key
 	var w := ValleyStealth.word("prompt_lift", {"who": _dl(lv).store.first_name(int(m["pid"]))})
 	return w if use_words == "" else use_words + "   " + w
 
@@ -122,7 +138,7 @@ func steal_key(lv: Node) -> void:
 	if at_box(lv):
 		open_box(lv)
 		return
-	var m := mark(lv)
+	var m := mark(lv, _worded)
 	if m.is_empty():
 		return
 	if not bool(m["ok"]):
@@ -193,6 +209,8 @@ func open_pockets(lv: Node, m: Dictionary) -> Dictionary:
 			"hint": ValleyStealth.word_at("odds", 0 if c >= 0.75 else (1 if c >= 0.5 else 2))})
 	choices.append({"id": "leave", "text": ValleyStealth.word("lift_leave"), "enabled": true, "hint": ValleyStealth.word("lift_leave_hint")})
 	_mark = (m["agent"] as ValleyResidents.Agent).key
+	var me := ValleyStealth.body_of(lv)
+	me.face_yaw = ResidentTalk.yaw_toward(me.global_position, (m["agent"] as ValleyResidents.Agent).pos)
 	return _present(lv, "pockets", {"title": ValleyStealth.word("lift_title", {"who": who}), "subtitle": ValleyStealth.word("lift_sub"),
 		"body": ValleyStealth.word("lift_body", {"who": who}) + " " + ValleyStealth.word_at("looking", ValleyStealth.look(lv)), "choices": choices})
 
@@ -203,7 +221,7 @@ func lift(lv: Node, item_id: String) -> Dictionary:
 	var st: Object = dl.store
 	var law := _law(lv)
 	var slot := _slot(lv)
-	var m := mark(lv)
+	var m := mark(lv, _mark)
 	var g := _residents(lv).agent(_mark)
 	if m.is_empty() or m["agent"] != g or not bool(m["ok"]):
 		_say(lv, ValleyStealth.word("walked_on", {"who": g.speaker.trim_prefix("Watchman ").get_slice(" ", 0) if g != null else ""}))

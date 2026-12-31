@@ -119,7 +119,9 @@ func _residents() -> ValleyResidents:
 
 ## Residents out and about (indoor and away ones cannot be walked up to).
 func _candidates() -> Array:
-	var out: Array = []
+	var out: Array = scenes().placed_candidates(player_slot, host) if scenes() != null else []
+	if _below():
+		return out                       # the town's people are above
 	var hm := host.get_node_or_null(ValleyHamlet.NODE_NAME) as ValleyHamlet if host != null else null
 	if hm != null and hm.people != null:
 		out.append_array(hm.people.talk_candidates())   # lane DG: the people of the player's place
@@ -139,6 +141,10 @@ func _candidates() -> Array:
 		out.append({"key": a.key, "name": a.speaker, "pos": _stands_at(a), "role": String(a.person.get("role", "")),
 			"age": a.age, "activity": a.activity})
 	return out
+
+
+func _below() -> bool:
+	return host is LivingValley and bool(host.get(&"_in_dungeon"))
 
 
 ## Where he is to be spoken to: where his body stands. Ser Aldric in the yard is the encounters' duelist, and a bout moves
@@ -495,6 +501,9 @@ func _giver_rows(resp: Dictionary, npc: int, opening: bool) -> void:
 
 
 func _speaker_rig(npc: int) -> VoxelRig:
+	if npc < 0:
+		var put := scenes().placed(player_slot, talking_key) if scenes() != null else {}
+		return put.get("rig", null) as VoxelRig
 	if _is_maud(npc) and _mounts() != null:
 		return _mounts().master_rig as VoxelRig
 	var r := _residents()
@@ -829,7 +838,14 @@ func _speaker() -> Dictionary:
 	var yaw := 0.0
 	var turn := ValleyResidents.HEAD_YAW_MAX
 	var feet := Vector3.ZERO
-	if talking_key == ValleyMounts.MASTER_KEY:
+	var put := scenes().placed(player_slot, talking_key) if talking < 0 and scenes() != null else {}
+	if not put.is_empty():
+		rig = put["rig"]
+		if rig == null or bool((put["opts"] as Dictionary).get("through_door", false)):
+			return {}
+		feet = (put["body"] as Node3D).global_position
+		yaw = ResidentTalk.yaw_toward(feet, me.global_position)
+	elif talking_key == ValleyMounts.MASTER_KEY:
 		rig = _mounts().master_rig as VoxelRig if _mounts() != null else null
 		turn = deg_to_rad(5.0)           # she stands square to whoever she talks with
 		feet = rig.global_position if rig != null else feet

@@ -496,6 +496,22 @@ func reaction(npc: int, ev: Dictionary, c: Dictionary) -> String:
 	return "gossip"
 
 
+## The usual menu of `npc` with no word said: a scene that owned the talk (TalkScenes) is over, and the talk goes on.
+func resume(player_id: int, npc: int) -> Array:
+	if not sessions.has(_key(player_id, npc)):
+		sessions[_key(player_id, npc)] = {"player": player_id, "npc": npc, "turn": 1, "strikes": 0, "topic": "greet", "last_fact": {}, "first_meeting": false}
+		_converse(player_id, npc, 6, 0)
+		memory(player_id).mark_talk(npc, store.day_of(store.tick))
+	var sess: Dictionary = sessions[_key(player_id, npc)]
+	return _menu(player_id, npc, _ctx(player_id, npc, sess), sess)
+
+
+## Whether `npc` is a guard who has come to take this player: no other matter stands before that.
+func takes_him(player_id: int, npc: int) -> bool:
+	var goal: Dictionary = store.goals_of(npc)
+	return StringName(goal.get("goal", "")) == &"arrest" and int(goal.get("target", 0)) == player_id
+
+
 # ---------------------------------------------------------------- menu and choices
 
 func _menu(player_id: int, npc: int, c: Dictionary, sess: Dictionary) -> Array:
