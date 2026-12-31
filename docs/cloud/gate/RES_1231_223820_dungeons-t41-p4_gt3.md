@@ -1,4 +1,4 @@
-# Result 1231_223820_dungeons-t41-p4_gt3 (part, 1 to come, 23:14 UTC, by GT3)
+# Result 1231_223820_dungeons-t41-p4_gt3 (part, 1 to come, 23:15 UTC, by GT3)
 - branch: claude/prod-dungeons-p4 @ 53499d82a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_life_dungeon_defeat.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -11,6 +11,12 @@
 
 Cause, read in the sources: the row looks for his NAME in a message (`_toasted(bl.card.name)`), and since 30a1dcff39 the `intro` of data/themes/fantasy/dungeons/home_site.json is only `"Who comes to my hall unbidden?"`, without `{name}` (boss_text.json still has "{name} rises from the high seat ..."). So either the row is out of date, or a player no longer reads who stands up before him; which of the two is yours to say. **The same row must be red in the other two test_db_barrow_e2e runs** (plain and dodge): it does not depend on the style.
 **Free of the READY list: test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8c_barrow_fire_save.**
+
+**test_db_barrow_refuge green (15/15), test_barrow_by_world green. test_barrow_halls: one red of 11, new with this very commit:**
+
+`[FAIL] [H5] Every goblin starts in a burrow of the warren -- [[4001, "barrow_goblin_tribe_6", (548, 40, 290)], [42, "barrow_goblin_tribe_5", (308, 40, 502)], [7, "barrow_goblin_tribe_6", (286, 40, 548)], [99, "barrow_goblin_tribe_8", (554, 40, 176)], [123456, "barrow_goblin_tribe_7", (266, 40, 160)], [2, "barrow_goblin_tribe_7", (564, 40, 378)], [31, "barrow_goblin_tribe_7", (172, 24, 170)]]`
+
+Cause, read in the sources: 53499d82a "one goblin camps before the shut chamber's door" moves the last of the band out of the warren on purpose (`_post_a_guard` in dungeon_occupants.gd, wherever the barrow has a refuge), and H5 still asks that every goblin starts within 12 voxels of a burrow. It is exactly one goblin in each of the seven seeds named, the band's last. So the row wants the guard as its one exception; the walk, the space and the doors (H1 to H7) are green. The row must be red on 3db212abd (t42) too, nothing there touches it.
 
 3 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
