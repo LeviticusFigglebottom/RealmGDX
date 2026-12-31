@@ -3589,16 +3589,6 @@
    "collections": []
   },
   {
-   "id": "themes.monsters.light",
-   "match": "themes/*/monsters/light.json",
-   "collections": []
-  },
-  {
-   "id": "themes.dungeons.watch",
-   "match": "themes/*/dungeons/watch.json",
-   "collections": []
-  },
-  {
    "id": "themes.dungeons.boss_sounds",
    "match": "themes/*/dungeons/boss_sounds.json",
    "collections": []
