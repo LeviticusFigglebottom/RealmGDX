@@ -1,7 +1,8 @@
 extends SceneTree
 ## Cloud DB (docs/cloud/db/HOME_SITE.md): the great boss of the default game, from New Journey, by keys. The Title's own
 ## buttons; then W with the camera turned, the mouse for the blow and the guard, the dodge key, the quick item, and the
-## interact key where the HUD shows words. The region is off, as a player finds the game.
+## interact key where the HUD shows words. The country is there, as a player finds the game; the road to the mouth is
+## another test's (it lies beyond the first village): he is set down before the mouth and walks in under it.
 ##   BE1  E at the barrow's mouth by its words, and down
 ##   BE2  W through the halls to the room before his; the words name the bundle, E reads it: his weakness is learnt
 ##   BE3  the king keeps his seat until the hero is in his hall; then he rises, and the HUD has his name and his words
@@ -20,6 +21,7 @@ var _failed := 0
 var p: QP
 var lv: LivingValley
 var style := "parry"
+var journey := 11                    # --journey=N: the seed of the journey he begins
 var how := {}
 var fell := 0
 var swings := 0
@@ -41,6 +43,8 @@ func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--style="):
 			style = a.trim_prefix("--style=")
+		if a.begins_with("--journey="):
+			journey = int(a.trim_prefix("--journey="))
 	_run.call_deferred()
 
 
@@ -162,6 +166,8 @@ func _to_the_mouth() -> String:
 	var on := func(along: float) -> Vector3:
 		var at := w.barrow_pos + out * along
 		return Vector3(at.x, w.ground_y_at(at.x, at.z), at.z)
+	lv.player_actor.global_position = on.call(13.0) + Vector3(0.0, 0.1, 0.0)
+	await p.frames(90)
 	var by := await p.go(on.call(11.0), 1.2)
 	by += ", " + await p.go(on.call(4.0), 0.7, false)
 	p.look_at(on.call(0.0))
@@ -172,14 +178,14 @@ func _to_the_mouth() -> String:
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "")
 	p = QP.new(self, "db_barrow")
-	if not await p.boot():
+	if not await p.boot(false, "old_empire", journey):
 		_ok(false, "BE0 New Journey")
 		_end()
 		return
 	lv = p.v
 	var by := await _to_the_mouth()
 	var words := p.hud_prompt()
-	_ok(lv.world.region == null and words.contains("Hollowbone Barrow"), "BE1 at the barrow's mouth the HUD says what the key does", "%s, by %s" % [words, by])
+	_ok(words.contains("Hollowbone Barrow"), "BE1 at the barrow's mouth the HUD says what the key does", "%s, by %s" % [words, by])
 	await p.key("E")
 	await p.frames(30)
 	var here := lv.world.barrow
@@ -205,7 +211,7 @@ func _run() -> void:
 		if _toasted("Learnt:"):
 			break
 		await p.frames(5)
-	_ok(got_there and words.contains("tally") and bl.known(lv.local_slot) and _toasted("Learnt:"), "BE2 in the room before his hall E reads what lies there", words)
+	_ok(got_there and words.contains("tally") and bl.known(lv.local_slot) and _toasted("Learnt:"), "BE2 in the room before his hall E reads what lies there", "%s (%.1f m from it, learnt %s)" % [words, _me().distance_to(bl.use_points()["record"]), bl.known(lv.local_slot)])
 	_ok(not here.words_at(bl.use_points()["record"] + Vector3(4.0, 0.0, 0.0)).contains("tally"), "BF1 planted: four metres from it there are no such words, and BE2 would fail")
 
 	var at0 := Vector3(king.cell)
@@ -230,7 +236,7 @@ func _run() -> void:
 	var secs := await _fight(bl)
 	await p.frames(240)
 	for _i in 40:                    # (the screen says one thing after the other, and a kill has several)
-		if bool((lv.get_meta(&"db_loot_last", {}) as Dictionary).get("boss", false)):
+		if bool((lv.get_meta(&"db_loot_last", {}) as Dictionary).get("boss", false)) and _toasted("You take", t0):
 			break
 		await p.frames(30)
 	_ok(bl.finished and not bool(king.alive) and fell == 0, "BE4 he is beaten by keys, by one whose answer is the %s, in %.0f s" % [style, secs],
