@@ -1,7 +1,7 @@
-# RES 1231_222700_quests-ll_gt7
-- **in work, 1 to go**, GT7, 2026-12-31 22:45 UTC. claude/prod-quests-pointer-trial1-p4 b05e8f0a7. **Taken by GT7, 22:30 UTC: test_evening_by_mouse, test_first_evening_hall, test_every_script_loads.** What is not named here is not mine.
+# RES 1231_222700_quests-ll_gt7 (FINAL)
+- **FINAL**, GT7, 2026-12-31 22:47 UTC. claude/prod-quests-pointer-trial1-p4 b05e8f0a7. **Taken by GT7, 22:30 UTC: test_evening_by_mouse, test_first_evening_hall, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 2 red.** SCRIPT ERROR lines: 3. Orphan or leak lines: 0 suites.
+- **2 green, 2 red.** SCRIPT ERROR lines: 3. Orphan or leak lines: 0 suites.
 
 **test_every_script_loads: one file of 3899 does not load, tests/ui/test_card_to_read.gd.** It calls `Mouse.click(sv, button, false)` with three arguments; `click` in tests/ui/mouse_reach_audit.gd takes two, on the pointer branch's own commit 01b697954 as well, so it is not the join's fault.
 **test_evening_by_mouse gets past the arrival's card by itself now** (01b697954 mends the lost first click in the game) and stops at `flagon:room_take`: the twelfth row lies at y 992 on a page 900 high, and the test does not scroll. A copy that scrolls the row into sight first runs here as "scrolls to the row first" and shows the rest of the evening.
@@ -20,3 +20,4 @@
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
 | test_first_evening_hall | b05e8f0a7 | pass | 296 | 5.3 | 0 |
+| test_evening_by_mouse -- mended copy, scrolls to the row first | b05e8f0a7 | pass | 298 | 5.5 | 0 |
