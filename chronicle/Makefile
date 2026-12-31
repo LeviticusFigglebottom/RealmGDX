@@ -161,6 +161,11 @@ build/linux/riot_play_test: tests/riot_play_test.cpp $(LIB_LOBJ) $(HDR)
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/riot_play_test.cpp $(LIB_LOBJ) -o $@ -pthread
 riot_play_test: build/linux/riot_play_test
 .PHONY: riot_play_test
+build/linux/own_works_test: tests/own_works_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/own_works_test.cpp $(LIB_LOBJ) -o $@ -pthread
+own_works_test: build/linux/own_works_test
+.PHONY: own_works_test
 
 build/linux/lairs_test: tests/lairs_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux

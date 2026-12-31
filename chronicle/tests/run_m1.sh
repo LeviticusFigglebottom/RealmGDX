@@ -155,6 +155,11 @@ bash tests/riot_play.sh > $OUT/m1_riot_play.txt; rprc=$?
 cat $OUT/m1_riot_play.txt
 (( rprc == 0 )) || fail "riot_play"
 bash tests/riot_play.sh --plant > /dev/null && fail "riot_play does not catch its planted fault"
+echo "== (4p5) a ruler who sees to a town himself (tests/own_works.sh); a planted fault"
+bash tests/own_works.sh > $OUT/m1_own_works.txt; owrc=$?
+cat $OUT/m1_own_works.txt
+(( owrc == 0 )) || fail "own_works"
+bash tests/own_works.sh --plant > /dev/null && fail "own_works does not catch its planted fault"
 echo "== (4q) a lord of one vast realm plots for a wrong of his own (tests/plot_causes.sh): one world in five to six, elsewhere as it was; a planted fault"
 bash tests/plot_causes.sh > $OUT/m1_plot_causes.txt; pwrc=$?
 cat $OUT/m1_plot_causes.txt

@@ -2356,3 +2356,10 @@ What a player does while a town stands before its granary ends it, in the histor
 - **CROWD, WATCH** (`a1` 1 his side won, 0 it lost; the fight is the Bubble's): `RIOT_OPENED` or `RIOT_CLEARED`, by who won.
 - **Told and minded:** the end is an `EK_RIOT` with the rising as its cause and the player as `actors[3]`; payload = {the amount, the way}. Unrest falls by 0.15 (bread, word), by 0.05 (opened) or grows by 0.10 (cleared). The town's people of name think 80, 40 or 60 better of him, or 60 worse if he stood with the watch; the realm's officers 60 the other way round when he took a side.
 - A rising that has had its end has no second on the third day. Gate: `chronicle/tests/riot_play.sh`, with a planted fault.
+
+### 20.29 A ruler who sees to a town himself (2026-12-31, cloud PR, by the lead's word)
+`works_month` (20.26) leaves a player's realm out: he spends his own. Now he can, by five directives (`DIR_WORKS_ROOFS` 21 to `DIR_WORKS_BRIDGE` 25, `a1` = a town of his; `TownWork` = kind - 20), at once and never held in `World::directives`. No draw.
+- **Whose:** the crown's alone. Refused: `not_ruler`, `bad_settlement` (not his, empty, besieged), `nothing_to_mend` (roofs where no house stands open), `active` (a work in that town within the last 60 days), `treasury`.
+- **Price:** an eighth of a coin a head, 40 to 400, out of the realm's chest, whatever the reserve. `directive_check` gives it as `cost`, and as `wanted` the work the town lacks most.
+- **Effect:** prosperity as the other crowns' works (20.26), unrest falls by 0.04, the town's people of name think 25 better of him. Told as `EK_TOWN_WORKS` like any other, flagged as a player's, for eight days: the board, the talk and the people at the heap follow from it.
+- Gate: `chronicle/tests/own_works.sh`, with a planted fault.

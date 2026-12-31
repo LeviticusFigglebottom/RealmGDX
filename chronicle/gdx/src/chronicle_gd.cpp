@@ -1321,6 +1321,9 @@ Dictionary Chronicle::directive_check(int64_t actor_id, int64_t kind, int64_t se
     d["fame"] = p ? fxd(p->fame) : 0.0; d["min_fame"] = fxd(w.P.dir_min_fame);
     chr::i64 host = 0;                                       // the price in the treasury's coin, and the men it calls up
     d["cost"] = (int64_t)chr::fxl_floor(chr::directive_cost(w, fid, k, &host)); d["host"] = (int64_t)host;
+    if (k >= chr::DIR_WORKS_ROOFS && k <= chr::DIR_WORKS_BRIDGE && chr::id_type((chr::EntityId)settlement_id) == chr::T_SETTLEMENT && has_settlement(w, (chr::EntityId)settlement_id)) {   // §20.29
+        d["cost"] = (int64_t)chr::fxl_floor(chr::works_cost(w, (chr::EntityId)settlement_id)); d["wanted"] = (int64_t)chr::works_wanted(w, (chr::EntityId)settlement_id);
+    }
     if (const chr::Directive* a = fid ? w.directive_of(fid, k) : nullptr) { d["active_kind"] = String(chr::directive_kind_token(a->kind)); d["active_until"] = (int64_t)a->until; }
     return d;
 }

@@ -1037,6 +1037,36 @@ void works_month(World& w, Tick t) {
     }
 }
 
+// ---------------------------------------------------------------- a ruler who sees to it himself (§20.29; cloud PR, 2026-12-31, by the lead's word)
+// A player who rules is not spent for (works_month leaves his realm out). He says which town and which work: eight days, for so many coin a head, out
+// of his own chest whatever lies in it. It helps the town as the other crowns' works do, its unrest eases, and its people of name know who paid. A
+// town has one work at a time and one of his in two months, so coin does not buy a town's heart by the week. No draw. Loops back: the chest is empty.
+constexpr i64 kOwnWorkLeast = 40, kOwnWorkMost = 400, kOwnWorkHeads = 8, kOwnWorkAgain = 60;
+constexpr i32 kOwnWorkWarms = 25;
+u16 works_wanted(const World& w, EntityId sid) { return work_wanted(w, w.settlement(sid), w.tick); }
+fxl works_cost(const World& w, EntityId sid) { return fxl_from_int(std::clamp<i64>((i64)w.settlement(sid).population / kOwnWorkHeads, kOwnWorkLeast, kOwnWorkMost)); }
+DirectiveReject works_check(const World& w, EntityId sid, u16 work) {
+    const Settlement& s = w.settlement(sid);
+    if (!s.population || s.besieger) return DR_BAD_SETTLEMENT;
+    if (work == WK_ROOFS && !s.ruined) return DR_NOTHING_TO_MEND;
+    for (size_t i = w.events.size(); i > 0 && w.events[i - 1].tick > w.tick - kOwnWorkAgain * TICKS_PER_DAY; --i) if (w.events[i - 1].kind == EK_TOWN_WORKS && w.events[i - 1].place == sid) return DR_ACTIVE;
+    return w.faction(s.owner).treasury < works_cost(w, sid) ? DR_TREASURY : DR_OK;
+}
+void apply_works(World& w, EntityId ruler, EntityId sid, u16 work) {
+    Settlement& s = w.settlement(sid);
+    const EntityId fid = s.owner;
+    const fxl coin = works_cost(w, sid);
+    w.faction(fid).treasury -= coin;
+    ++w.faction_gen;
+    s.prosperity = fx_min(FX_ONE, fx_add(s.prosperity, fx_min(F(1, 100), fx_narrow(coin / (fxl)(1 + s.population) / 64))));
+    s.unrest = fx_clamp(fx_sub(s.unrest, F(4, 100)), 0, FX_ONE);
+    w.each_faction_living(fid, [&](Person& p) {
+        if (p.id != ruler && p.residence == sid) w.set_opinion(p, ruler, (i16)std::min<i32>(1000, w.opinion(p, ruler) + kOwnWorkWarms));
+    });
+    w.emit(EK_TOWN_WORKS, sid, {{sid, AR_BENEFICIARY}, {ruler, AR_AGENT}, {fid, AR_TARGET}}, 0, 0, FX_ONE, F(20, 100), fxl_floor(coin), kWorkDays, EF_PLAYER, EO_PLAYER);
+    w.events.back().subkind = work;
+}
+
 // The wagons are there: the grain is in the store already; the town knows whom to thank.
 void relief_came(World& w, Party& p, fxl load) {
     p.flags &= ~(u32)PTF_RELIEF;

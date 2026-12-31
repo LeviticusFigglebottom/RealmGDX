@@ -261,6 +261,8 @@ enum DirectiveKind : u8 {
     // The answers to an embassy at a player's court (a1 = a town of the realm that sent it): the tribute paid, or the embassy sent
     // home (an offered pact is taken by DIR_ENVOY_PACT). Five days' silence sends it home too.
     DIR_PAY_DEMAND = 19, DIR_SEND_HOME = 20,
+    // A ruler sees to one of his towns (cloud PR, §20.29): a1 = the town; the kind is TownWork's, 21 the roofs to 25 the bridge. At once, never held in World::directives.
+    DIR_WORKS_ROOFS = 21, DIR_WORKS_GRANARY = 22, DIR_WORKS_WELL = 23, DIR_WORKS_ROAD = 24, DIR_WORKS_BRIDGE = 25,
     DIR_COUNT
 };
 // Why a directive was refused (players.cpp directive_check; diagnostics reason = 100 + code). APPEND-ONLY.
@@ -273,6 +275,7 @@ enum DirectiveReject : u8 {
     DR_NO_PARTNER = 17,   // nobody would answer the call to a league
     DR_NOT_FEARED = 18,   // the realm named does not outweigh this one
     DR_COLD = 19,         // their ruler does not think well enough of this one for a pact
+    DR_NOTHING_TO_MEND = 20,   // no burnt house there to roof
     DR_COUNT
 };
 // OP_P_PLOT actions (a0) and rejections (diagnostics reason = 400 + code). APPEND-ONLY. The actions are also the

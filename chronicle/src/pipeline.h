@@ -314,6 +314,11 @@ const char* place_reason_token(u8 reason);        // "hunger" | "fire" | ...
 // is active (the caller checks World::live_player). Weather, war detours and road raids on TRV_* streams.
 void caravan_hazards(World& w, Tick t);
 void relief_day(World& w, Tick t);        // sys_economy.cpp: a ruler sends grain to a hungry town (§20.21)
+// A ruler's own works (sys_economy.cpp, §20.29): what a month's work in the town costs his chest, and whether it can be begun now.
+fxl works_cost(const World& w, EntityId town);
+DirectiveReject works_check(const World& w, EntityId town, u16 work);
+void apply_works(World& w, EntityId ruler, EntityId town, u16 work);
+u16 works_wanted(const World& w, EntityId town);  // what the town lacks most, as works_month sees it (TownWork)
 void riot_day(World& w, Tick t);          // sys_economy.cpp: a hungry town whose ruler sent nothing rises (§20.27)
 void works_month(World& w, Tick t);       // sys_economy.cpp: what lies over a crown's reserve is paid out as wages (§20.26)
 fx outlaw_danger(const World& w, const Settlement& s);   // 0..1: outlaws on the way to a town (§20.11)
