@@ -367,6 +367,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
     }
     if (c.op == OP_P_BATTLE) { apply_player_battle(w, c); return; }
     if (c.op == OP_P_TAX) { apply_player_tax(w, c); return; }
+    if (c.op == OP_P_TRIAL) { apply_player_trial(w, c); return; }
     if (c.op == OP_P_RIOT) { apply_player_riot(w, c); return; }
     if (c.op == OP_P_PLOT) { apply_player_plot(w, c); return; }
     if (c.op == OP_P_SEAT) { apply_player_seat(w, c); return; }

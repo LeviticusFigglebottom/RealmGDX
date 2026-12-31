@@ -2363,3 +2363,12 @@ What a player does while a town stands before its granary ends it, in the histor
 - **Price:** half a coin a head, 80 to 1500 (about what gifts to a court cost), out of the realm's chest, whatever the reserve. `directive_check` gives it as `cost`, and as `wanted` the work the town lacks most.
 - **Effect:** prosperity as the other crowns' works (20.26), unrest falls by 0.04, the town's people of name think 25 better of him. Told as `EK_TOWN_WORKS` like any other, flagged as a player's, for eight days: the board, the talk and the people at the heap follow from it.
 - Gate: `chronicle/tests/own_works.sh`, with a planted fault.
+
+### 20.30 Whoever spoke for a risen town before the bench (2026-12-31, cloud PR, by the lead's word)
+Under `economy.model = living`, once a day after `riot_day` (`trials.cpp trial_day`, serial, no draw), with or without a player:
+- **Who speaks:** `riot_voice`: one of the town's grown commoners (25 to 59), by the rising's own number. Asking raises nobody; `riot_state` gives the name.
+- **Called:** the day after a rising ended `RIOT_UNHEARD`, `RIOT_OPENED` or `RIOT_CLEARED`, where the ruler is no player and no kinder than 10 (`T_KIND`). He becomes a Person of the town (`promote_member`), and `EK_TRIAL` subkind `TRIAL_CALLED` is told: actors = {he, the ruler, the realm}, causes[0] = the end of the rising, payload = {the day the bench sits, five days on; what the town did}.
+- **Weight** (`trial_weight`, 0 to 100): 50, and 25 for a granary broken open or 10 for a square that had to be cleared, less half the ruler's kindness and a quarter of his honesty, and a quarter of his temper more.
+- **Left alone,** the day after: 70 and over `TRIAL_SENT_AWAY` (he lives from then on in the nearest other town, outside the realm if one is within twice as far), 53 and over `TRIAL_FINED`, else `TRIAL_LET_GO`. A second `EK_TRIAL` with the call as its cause. Unrest moves by +0.06, +0.02 or -0.04; he holds it against the ruler; the town's people of name remember it. If he dies before it, there is none.
+- **A player** (`OP_P_TRIAL`: target = the town, `a0` = the verdict, `a1` = `TrialSide`, `a2` = pennies): the bench itself is the host's; what it says is history from then on. For or against him on the day alone, a fine on any day before. He thinks 200 better or worse of the player, the town's people of name 40, the realm's officers 40 the other way round (a fine paid minds none of them). Refusals push `800 + TrialReject`.
+- Gate: `chronicle/tests/trial.sh`, with a planted fault.

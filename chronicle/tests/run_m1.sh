@@ -160,6 +160,11 @@ bash tests/own_works.sh > $OUT/m1_own_works.txt; owrc=$?
 cat $OUT/m1_own_works.txt
 (( owrc == 0 )) || fail "own_works"
 bash tests/own_works.sh --plant > /dev/null && fail "own_works does not catch its planted fault"
+echo "== (4p6) whoever spoke for a risen town before the bench (tests/trial.sh); a planted fault"
+bash tests/trial.sh > $OUT/m1_trial.txt; trrc=$?
+cat $OUT/m1_trial.txt
+(( trrc == 0 )) || fail "trial"
+bash tests/trial.sh --plant > /dev/null && fail "trial does not catch its planted fault"
 echo "== (4q) a lord of one vast realm plots for a wrong of his own (tests/plot_causes.sh): one world in five to six, elsewhere as it was; a planted fault"
 bash tests/plot_causes.sh > $OUT/m1_plot_causes.txt; pwrc=$?
 cat $OUT/m1_plot_causes.txt

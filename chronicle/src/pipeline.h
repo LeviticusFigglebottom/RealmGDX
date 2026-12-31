@@ -252,6 +252,16 @@ RiotState riot_state(const World& w, EntityId town, i64 pledge_cp);
 RiotReject riot_check(const World& w, EntityId actor, EntityId town, i64 way, i64 amount);
 void apply_player_riot(World& w, const Command& c);
 const char* riot_reject_token(u8 reason);         // "no_riot" | "none_to_send" | ...
+// Whoever spoke for a risen town before the bench (trials.cpp, §20.30). riot_voice: {household, member} of who speaks for the town that rose with `rose`,
+// as of `at` (nobody is raised by asking). trial_weight: what it weighs against him, of a hundred, when nobody comes. Diagnostics reason = 800 + TrialReject.
+struct TrialState { EventId called = 0; EntityId who = 0, ruler = 0; i64 day = 0; u16 how = 0; i32 weight = 0; };
+std::pair<EntityId, u32> riot_voice(const World& w, EntityId town, EventId rose, Tick at);
+i32 trial_weight(const World& w, const Event& called);
+TrialState trial_state(const World& w, EntityId town);
+TrialReject trial_check(const World& w, EntityId actor, EntityId town, i64 verdict, i64 side, i64 amount);
+void apply_player_trial(World& w, const Command& c);
+void trial_day(World& w, Tick t);                 // daily, serial, after riot_day
+const char* trial_reject_token(u8 reason);
 // Plots against a ruler (players.cpp, OP_P_PLOT, §20.12). plot_check is the whole validation rule, shared by the
 // applier and the bindings; the applier pushes {tick, slot, seq, 400 + PlotReject} to diagnostics.
 PlotReject plot_check(const World& w, EntityId actor, EntityId faction, u8 action, EntityId target, i64 amount);

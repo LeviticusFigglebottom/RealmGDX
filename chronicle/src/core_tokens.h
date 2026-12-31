@@ -187,7 +187,16 @@ enum Op : u16 {
     // A player at a town that has risen for bread (cloud PR; SIM_CONTRACT §20.28): target = the town, a0 = RiotWay,
     // a1 = BREAD: whole units of grain he gives / WORD: copper pennies he answers for / CROWD, WATCH: 1 his side won, 0 it lost.
     OP_P_RIOT,
+    // How the case of whoever spoke for a risen town ends by a player's doing (cloud PR; SIM_CONTRACT §20.30): target = the town, a0 = TrialStep
+    // (LET_GO, FINED or SENT_AWAY: the bench is the host's), a1 = TrialSide, a2 = copper pennies when he paid the fine.
+    OP_P_TRIAL,
 };
+// EK_TRIAL.subkind: he is called before the bench (payload = {the day it sits, what the town did: RiotStep}), and how it ends (payload = {the town he
+// was sent to, TrialSide}; actors[3] the player whose doing it was). APPEND-ONLY.
+enum TrialStep : u8 { TRIAL_CALLED = 1, TRIAL_LET_GO = 2, TRIAL_FINED = 3, TRIAL_SENT_AWAY = 4 };
+enum TrialSide : u8 { TSIDE_NONE = 0, TSIDE_FOR = 1, TSIDE_AGAINST = 2, TSIDE_PAID = 3 };
+// OP_P_TRIAL rejections (diagnostics reason = 800 + code). APPEND-ONLY.
+enum TrialReject : u8 { TX_OK = 0, TX_NO_ACTOR = 1, TX_BAD_TOWN = 2, TX_BAD_VERDICT = 3, TX_BAD_SIDE = 4, TX_BAD_AMOUNT = 5, TX_NO_TRIAL = 6, TX_NOT_TODAY = 7, TX_COUNT };
 // OP_P_RIOT ways and rejections (diagnostics reason = 700 + code). APPEND-ONLY.
 enum RiotWay : u8 { RWAY_NONE = 0, RWAY_BREAD = 1, RWAY_WORD = 2, RWAY_CROWD = 3, RWAY_WATCH = 4, RWAY_COUNT };
 enum RiotReject : u8 { RX_OK = 0, RX_NO_ACTOR = 1, RX_BAD_TOWN = 2, RX_BAD_WAY = 3, RX_BAD_AMOUNT = 4, RX_NO_RIOT = 5, RX_NO_CART = 6, RX_COUNT };
