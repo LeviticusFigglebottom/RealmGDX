@@ -1432,3 +1432,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 22:43 UTC: GT3 takes of 1231_224301_worldgen-look7-p4 (285ac41b): zz_dbg9. Results in RES_1231_224301_worldgen-look7-p4_gt3.md.
 - 2026-12-31 22:44 UTC: heartbeat (running: 1231_223820_dungeons-t41-p4_gt3 test_db_barrow_e2e__style_name, 1231_223820_dungeons-t41-p4_gt3 test_db_barrow_king, 1231_223346_creatures-p4_gt3 test_measure_fight_d; 24 waiting)
 - 2026-12-31 22:47 UTC: GT3 takes of 1231_223820_dungeons-t41-p4 (53499d82): test_db_barrow_refuge test_barrow_halls test_life_dungeon_defeat test_barrow_by_world. Results in RES_1231_223820_dungeons-t41-p4_gt3.md.
+- 2026-12-31 22:51 UTC: GT3 takes of 1231_225052_dungeons-t42-p4 (3db212ab): test_db_barrow_e2e test_db_barrow_king. Results in RES_1231_225052_dungeons-t42-p4_gt3.md.
