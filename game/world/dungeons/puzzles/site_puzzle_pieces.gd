@@ -62,7 +62,50 @@ static func lay(built: Dictionary, plan: Dictionary, level: int) -> Array:
 		_put_piece(built, sp, piece, got[0], FOOT[kind])
 		(t[3].pieces as Array).append(piece)
 	built["works"] = works
+	if not planted_buried:
+		_marks_beside(built)
 	return works
+
+
+## Tests: as until 31 December: a riddle's great thing buries the marked spot in the middle of its room.
+static var planted_buried := false
+
+## A room's marked spot (`set_piece:`, where what is its own is looked at) is its middle, and so is a riddle's great thing: the spot steps
+## out beside it.
+static func _marks_beside(built: Dictionary) -> void:
+	var v: VoxelVolume = built.volume
+	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
+	for id: String in built.get("mission_points", {}):
+		var mp: Dictionary = (built.mission_points as Dictionary)[id]
+		if String(mp.get("kind", "")) != "set_piece":
+			continue
+		var c: Vector3i = (mp.pos as Vector3i) - origin
+		if v.get_voxel(c.x, c.y, c.z) == 0 and v.get_voxel(c.x, c.y + 8, c.z) == 0:
+			continue
+		var q := _beside(v, c)
+		if q != c:
+			mp["pos"] = q + origin
+
+
+static func _beside(v: VoxelVolume, c: Vector3i) -> Vector3i:
+	for r in range(8, 72, 3):
+		for k in 16:
+			var a := TAU * k / 16.0
+			var q := c + Vector3i(roundi(cos(a) * r), 0, roundi(sin(a) * r))
+			if _man_stands(v, q):
+				return q
+	return c
+
+
+static func _man_stands(v: VoxelVolume, q: Vector3i) -> bool:
+	for dz in range(-6, 7, 3):
+		for dx in range(-6, 7, 3):
+			if v.get_voxel(q.x + dx, q.y - 1, q.z + dz) == 0:
+				return false
+			for y in range(q.y, q.y + 30, 3):
+				if v.get_voxel(q.x + dx, y, q.z + dz) != 0:
+					return false
+	return true
 
 
 static func _space(built: Dictionary, plan: Dictionary, level: int, room: String, plans: Dictionary) -> Space:
