@@ -2634,7 +2634,12 @@
   "hay_knot": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "It got caught on your boot when it ran. If one holds it to the ear there is a cow in it.", "stack": 20, "unique": true},
   "hour_shell": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "Thin as an egg's, and still warm. It is quite empty. You have had it all.", "stack": 20, "unique": true},
   "pin_bell": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "It rings when somebody near you has something behind his back.", "stack": 20, "unique": true},
-  "wednesday_leaf": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "It fell on your knee between three and four. It is always a little sunny on one side.", "stack": 20, "unique": true}
+  "wednesday_leaf": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "It fell on your knee between three and four. It is always a little sunny on one side.", "stack": 20, "unique": true},
+  "blue_wax": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "Too dear, she always told him. She has bought a whole stick of it.", "stack": 20, "unique": true},
+  "green_copper": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "Somebody has wished with it already. It has been paid out again, for an egg.", "stack": 20, "unique": true},
+  "kite_tail": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It was tied to the kerb for you, or for the well. It pulls a little, as soon as there is wind.", "stack": 20, "unique": true},
+  "second_egg": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "He had two. He looked for a long time before he decided which was the better one, and that is the one you have.", "stack": 20, "unique": true},
+  "sisters_wish": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "The one about his sister. She has said sorry, and so it was over.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

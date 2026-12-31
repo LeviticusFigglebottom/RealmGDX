@@ -953,7 +953,12 @@
   "hay_knot": {"name": "Knot of hay", "desc": "It got caught on your boot when it ran. If one holds it to the ear there is a cow in it."},
   "hour_shell": {"name": "Shell of an hour", "desc": "Thin as an egg's, and still warm. It is quite empty. You have had it all."},
   "pin_bell": {"name": "Bell as large as a pinhead", "desc": "It rings when somebody near you has something behind his back."},
-  "wednesday_leaf": {"name": "Leaf from last Wednesday", "desc": "It fell on your knee between three and four. It is always a little sunny on one side."}
+  "wednesday_leaf": {"name": "Leaf from last Wednesday", "desc": "It fell on your knee between three and four. It is always a little sunny on one side."},
+  "blue_wax": {"name": "Crumb of blue sealing wax", "desc": "Too dear, she always told him. She has bought a whole stick of it."},
+  "green_copper": {"name": "Green copper", "desc": "Somebody has wished with it already. It has been paid out again, for an egg."},
+  "kite_tail": {"name": "Bow from a kite's tail", "desc": "It was tied to the kerb for you, or for the well. It pulls a little, as soon as there is wind."},
+  "second_egg": {"name": "Onion for the way", "desc": "He had two. He looked for a long time before he decided which was the better one, and that is the one you have."},
+  "sisters_wish": {"name": "Copper, handed back", "desc": "The one about his sister. She has said sorry, and so it was over."}
  },
  "instance_grammar": {
   "victim_belongings": [
