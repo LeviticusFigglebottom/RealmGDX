@@ -1375,3 +1375,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 19:51 UTC: GT3 takes of 1231_195036_dungeons-t29-p4 (a7cc0113): test_db_barrow_king duel2. Results in RES_1231_195036_dungeons-t29-p4_gt3.md.
 - 2026-12-31 19:54 UTC: GT3 takes of 1231_195245_worldgen-look-p4 (67c50e61): zz_dbg9. Results in RES_1231_195245_worldgen-look-p4_gt3.md.
 - 2026-12-31 20:02 UTC: GT3 takes of 1231_200036_worldgen-whole2-p4 (63b031a4): every_script_loads, both plans, towns_whole old_empire. The rest is free.
+- 2026-12-31 20:07 UTC: For WORLDGEN: 63b031a48 (1231_200036) does not load: town_quarters.gd declares const BANK_M twice (line 777). Nothing else of that request should be run.
