@@ -1281,6 +1281,8 @@ $godotSuites = @(
     @{ Name = "test_rooms_kinds_4"; Script = "res://tests/world/test_rooms_kinds_4.gd" },
     @{ Name = "test_flagon_look"; Script = "res://tests/world/test_flagon_look.gd" },
     @{ Name = "test_flagon_upper"; Script = "res://tests/world/test_flagon_upper.gd" },
+    @{ Name = "test_house_look"; Script = "res://tests/world/test_house_look.gd" },
+    @{ Name = "test_house_acts"; Script = "res://tests/world/test_house_acts.gd" },
     @{ Name = "test_round_walls"; Script = "res://tests/world/test_round_walls.gd" },
     @{ Name = "test_town_dead"; Script = "res://tests/playtest3/test_town_dead.gd" },
     @{ Name = "test_killing_in_the_hall"; Script = "res://tests/playtest3/test_killing_in_the_hall.gd" },

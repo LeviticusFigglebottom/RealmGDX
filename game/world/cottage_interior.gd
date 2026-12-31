@@ -47,6 +47,8 @@ var gd := 0
 ## base {room: reachable centres before furniture}}
 var fl := {}
 var stair := {}
+## What HouseLook draws (a house whose rooms are finely worked, `interior.fine`): [name, x, y, z, along x, along z, side, w, deep, high].
+var fine: Array = []
 var _why := {}
 var _g0 := {}
 
@@ -71,6 +73,23 @@ func _init(builder: CottageBuilder) -> void:
 	for g: StringName in [builder._m.pane, builder._m.lead]:
 		for id: int in builder.pal.groups[g]:
 			_glass[id] = 1
+
+
+## Notes one piece for HouseLook: `o` its front corner, `a` along it, `d` in toward the wall.
+func note_fine(what: String, o: Vector3i, a: Vector3i, d: Vector3i, w: int, dep: int, h: int) -> void:
+	if int(plan.interior.get("fine", 0)) > 0:
+		fine.append([what, o.x, o.y, o.z, a.x, a.z, 1 if d == Vector3i(-a.z, 0, a.x) else -1, w, dep, h])
+
+
+## The rooms and the pieces, as numbers and words.
+func fine_plan() -> Dictionary:
+	var rooms: Array = []
+	for f: StringName in fl:
+		for r: Variant in fl[f].rooms:
+			var q: Rect2i = fl[f].rooms[r]
+			var tall := (c._y_up - 1 - int(fl[f].y)) if f == &"g" and String(r) == "main" and fl.has(&"u") else 96
+			rooms.append([q.position.x, q.position.y, q.size.x, q.size.y, int(fl[f].y), tall, String(r)])
+	return {"trade": String(plan.interior.get("trade", "")), "rooms": rooms, "pieces": fine}
 
 
 func build() -> void:
@@ -124,6 +143,7 @@ func build() -> void:
 			for j in range(0, int(d.w) + 1):
 				_mark(&"g", Vector2i(h.x, h.z - j), 1, false)
 				_leaf.append(Vector2i(h.x, h.z - j))
+			note_fine("_leaf", h, Vector3i(0, 0, -1), Vector3i(1, 0, 0), int(d.w), 1, int(d.h) - 1)
 	# 3. Stairs.
 	if fl.has(&"u"):
 		_stairs()
@@ -144,6 +164,8 @@ func build() -> void:
 	c.anchors[&"candles"] = host.anchors.candles.duplicate()
 	c.anchors[&"hearth"] = host.anchors.hearth.duplicate()
 	c.anchors[&"interior_log"] = notes
+	if int(plan.interior.get("fine", 0)) > 0:
+		c.anchors[&"fine"] = fine_plan()
 
 
 # ======================================================================= grid
@@ -619,6 +641,7 @@ func _hearth() -> void:
 		for i in range(0, wdt):
 			_mark(&"g", Vector2i(gx + out * j, za + i), 2, true)
 	_target(&"g", [Vector2i(gx + out * (dep + 6), zc)], &"hearth")
+	note_fine("_hearth", Vector3i(gx + out * (dep - 1), G, za), Vector3i(0, 0, 1), Vector3i(-out, 0, 0), wdt, dep, 17)
 	host.anchors.hearth.append(Vector3(gx + out * 2 + 0.5, G + 3, zc + 0.5))
 
 
@@ -1322,6 +1345,7 @@ func _wall(f: StringName, room: StringName, w: int, dep: int, h: int, draw: Call
 			bb = bb.expand(q)
 		var before := _walk_copy(f, bb.grow(3))
 		draw.call(Vector3i(o.x, y, o.y), Vector3i(a.x, 0, a.y), Vector3i(d.x, 0, d.y))
+		note_fine(String(draw.get_method()), Vector3i(o.x, y, o.y), Vector3i(a.x, 0, a.y), Vector3i(d.x, 0, d.y), w, dep, h)
 		for q: Vector2i in cells:
 			_mark(f, q, 1, false)
 		_target(f, cd[5], kind)
@@ -1394,6 +1418,7 @@ func _free_small(f: StringName, room: StringName, w: int, dep: int, h: int, draw
 			continue
 		var before := _walk_copy(f, Rect2i(o, Vector2i(w, dep)).grow(3))
 		draw.call(Vector3i(o.x, F.y, o.y), w, dep)
+		note_fine(String(draw.get_method()), Vector3i(o.x, F.y, o.y), Vector3i(1, 0, 0), Vector3i(0, 0, 1), w, dep, h)
 		for q: Vector2i in cd[2]:
 			_mark(f, q, 1, false)
 		if looked:
@@ -1582,6 +1607,7 @@ func _rug(f: StringName, room: StringName) -> void:
 				best = Vector2i(x, z)
 	if bs >= 40:
 		kit.rag_rug(Vector3i(best.x, F.y, best.y), 8, 5)
+		note_fine("_rug", Vector3i(best.x - 8, F.y, best.y - 5), Vector3i(1, 0, 0), Vector3i(0, 0, 1), 17, 11, 0)
 		notes.append("rug %s at %s" % [f, str(best)])
 
 

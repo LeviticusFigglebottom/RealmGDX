@@ -188,6 +188,7 @@ func bar(role: String, a: Vector3, b: Vector3, up: Vector3, hw: float, hh: float
 	var segs := int(o.get("segs", 1))
 	var wob := float(o.get("wob", 0.0))
 	var top := bool(o.get("top", false))
+	var face := bool(o.get("face", false))        # its back lies on a wall and is not drawn
 	var t := float(o.get("t", rnd()))
 	var gain := float(o.get("gain", 1.0))
 	var kind := float(kinds.get(role, WOOD))
@@ -223,6 +224,8 @@ func bar(role: String, a: Vector3, b: Vector3, up: Vector3, hw: float, hh: float
 	for i3 in segs:
 		var g0 := between(0.94, 1.06)
 		for e2 in norms.size():
+			if face and norms[e2].y < -0.9:
+				continue
 			var nn := side * norms[e2].x + up * norms[e2].y
 			var p0 := side * pts[e2].x + up * pts[e2].y
 			var p1 := side * pts[e2 + 1].x + up * pts[e2 + 1].y

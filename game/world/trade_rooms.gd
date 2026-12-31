@@ -27,6 +27,7 @@ func _init(interior: CottageInterior) -> void:
 
 
 func furnish_trade(trade: StringName, two: bool) -> void:
+	var fine := int(ci.plan.interior.get("fine", 0)) > 0
 	_rooms.assign([&"main", &"wing", &"lean"])
 	match trade:
 		&"general_shop":
@@ -65,6 +66,10 @@ func furnish_trade(trade: StringName, two: bool) -> void:
 	if station.is_empty():
 		_keeper_by_a_piece()
 	if two:
+		if fine and trade == &"bakery":          # theme-lint: ok (a trade id of town_life.json)
+			ci._sleep_piece(&"bed", [[&"u", &"up"]], true, 0)            # the apprentice's: he sleeps over the oven, by his flour
+			ci._wall(&"u", &"up", 16, 5, 27, _larder, &"larder", ci._any())
+			ci._wall(&"u", &"up", 14, 9, 12, _receipts, &"receipts", ci._any())
 		ci._wall(&"u", &"up", 14, 10, 11, ci._chest, &"chest", ci._any())
 		match trade:
 			&"general_shop":
@@ -74,13 +79,17 @@ func furnish_trade(trade: StringName, two: bool) -> void:
 			&"bakery":          # theme-lint: ok (a trade id of town_life.json)
 				ci._wall(&"u", &"up", 12, 8, 9, ci._sacks, &"flour", ci._any())
 				ci._wall(&"u", &"up", 12, 8, 9, ci._sacks, &"flour", ci._any())
+				if fine:
+					ci._wall(&"u", &"up", 12, 8, 9, ci._sacks, &"flour", ci._any())
+					ci._free_small(&"u", &"up", 8, 7, 3, _cat_bowl, &"cat", true)
 			&"stable":
 				ci._wall(&"u", &"up", 14, 12, 13, _hay, &"hay", ci._any())
 				ci._wall(&"u", &"up", 14, 12, 13, _hay, &"hay", ci._any())
 	_wall(14, 3, 25, ci._pegs, &"pegs", ci._near_door())
 	if trade != &"stable":
 		ci._rug(&"g", &"main")
-	ci._lights(two)
+	if not (fine and trade == &"bakery"):          # theme-lint: ok (its lamp stands on the counter)
+		ci._lights(two)
 
 
 ## A wall piece in the first ground-floor room that takes it.
@@ -167,6 +176,8 @@ func _station_in(room: StringName, w: int, back_h: int, front: Callable, front_k
 		var d3 := Vector3i(d.x, 0, d.y)
 		front.call(o3, a3, d3, w)
 		back.call(o3 + d3 * (GAP_FROM + GAP), a3, d3, w)
+		ci.note_fine(String(front.get_method()), o3, a3, d3, w, GAP_FROM, 18)
+		ci.note_fine(String(back.get_method()), o3 + d3 * (GAP_FROM + GAP), a3, d3, w, BACK, back_h)
 		for q: Vector2i in cells:
 			ci._mark(&"g", q, 1, false)
 		for i in w:                                    # nothing is put down where the keeper stands
@@ -376,6 +387,32 @@ func _bread_rack(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
 			for n in 3:
 				if row > 0 or n == 0:
 					_loaf(o, a, d, 1 + n * 5, 1, k + 1)
+
+
+## A small table: the book of receipts, a candle (14 x 9 x 12).
+func _receipts(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	for i: int in [1, 12]:
+		for j: int in [1, 7]:
+			_vb(o, a, d, Vector3i(i, j, 0), Vector3i(i, j, 10), &"dtimber", 1)
+	_vb(o, a, d, Vector3i(0, 0, 11), Vector3i(13, 8, 11), &"dplank", 1)
+	_vb(o, a, d, Vector3i(4, 3, 12), Vector3i(8, 5, 12), &"canvas", 0)
+
+
+## A shelf of crocks and moulds (16 x 5 x 27).
+func _larder(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	for i: int in [0, 15]:
+		_vb(o, a, d, Vector3i(i, 0, 0), Vector3i(i, 4, 26), &"dtimber", 1)
+	for k: int in [1, 9, 17, 26]:
+		_vb(o, a, d, Vector3i(1, 0, k), Vector3i(14, 4, k), &"dplank", 1)
+	for i2 in range(2, 13, 4):
+		_vb(o, a, d, Vector3i(i2, 1, 10), Vector3i(i2 + 2, 3, 13), &"clay", 1)
+
+
+## An empty sack on the floor, the cat's, and its bowl.
+func _cat_bowl(o: Vector3i, w: int, dep: int) -> void:
+	for i in range(1, w - 1):
+		for j in range(2, dep - 1):
+			ci.host.put(o.x + i, o.y, o.z + j, &"rope", 1)
 
 
 ## The chapel's altar: a stone table under a white cloth with a gold hem, two candles, a book, a bowl.

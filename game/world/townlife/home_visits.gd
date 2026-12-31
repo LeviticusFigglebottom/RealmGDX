@@ -313,6 +313,9 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 		var kind := plain_kind(String(_look_of(lv, id).get("kind", "")))
 		if _to_read(lv, id) != "":
 			return ValleyTeachers.shelf_prompt(_to_read(lv, id))
+		var act := act_of(lv, id.trim_prefix(ID_LOOK).get_slice(":", 0), kind)
+		if not act.is_empty():
+			return "[@interact] " + String(act["prompt"])
 		return word("prompt_look", {"piece": String((doc().get("pieces", {}) as Dictionary).get(kind, kind.replace("_", " ")))})
 	if id.begins_with(ID_TOWN):
 		return word("prompt_knock", _town_vars(lv, town_house(lv, id.trim_prefix(ID_TOWN))))
@@ -328,6 +331,8 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 		knock(lv, id.trim_prefix(ID_KNOCK))
 	elif id.begins_with(ID_LOOK) and _to_read(lv, id) != "":
 		ValleyTeachers.open_book(lv, _to_read(lv, id), true)
+	elif id.begins_with(ID_LOOK) and not act_of(lv, id.trim_prefix(ID_LOOK).get_slice(":", 0), plain_kind(String(_look_of(lv, id).get("kind", "")))).is_empty():
+		do_act(lv, id.trim_prefix(ID_LOOK).get_slice(":", 0), plain_kind(String(_look_of(lv, id).get("kind", ""))))
 	elif id.begins_with(ID_LOOK):
 		look(lv, id.trim_prefix(ID_LOOK).get_slice(":", 0), plain_kind(String(_look_of(lv, id).get("kind", ""))))
 	elif id.begins_with(ID_KEEPER):
@@ -634,6 +639,47 @@ func look(lv: Node, site: String, kind: String) -> String:
 				last_refusal = String((sf as Object).call(&"submit", int(lv.get(&"local_slot")), &"add_journal", {"kind": &"rumour", "title": word("known_title", v), "body": word("known", v)}))
 				(sf as Object).call(&"flush")
 	return last_text
+
+
+## What can be done with a piece of a finely worked house, once he has looked at it: {do: "take" | "warm", prompt, said, again}; {} for none.
+func act_of(lv: Node, site: String, kind: String) -> Dictionary:
+	var s := lv.get(&"session") as Object
+	if s == null or RoomsSwitch.for_home({"trade": trade_of(site)}) == RoomsSwitch.OLD or not (kind in (_seen(lv).get(site, []) as Array)):
+		return {}
+	return (entry(site).get("acts", {}) as Dictionary).get(kind, {}) as Dictionary
+
+
+## Takes the loaf that is there for whoever is hungry (one a day), or warms himself at the oven's mouth for half an hour.
+func do_act(lv: Node, site: String, kind: String) -> Dictionary:
+	var act := act_of(lv, site, kind)
+	var s := lv.get(&"session") as Object
+	var slot := int(lv.get(&"local_slot"))
+	var ok := false
+	var why := "again"
+	match String(act.get("do", "")):
+		"take":
+			var p := TownLifeLog.of(s).part(slot, PART)
+			if not p.has("took"):
+				p["took"] = {}
+			var took: Dictionary = p["took"]
+			var today := int((s.get(&"deeds") as ValleyDeeds).store.tick) / 1440
+			var pg := PlayerGear.of(s, slot)
+			if int(took.get(site + ":" + kind, -1)) != today and pg != null:
+				var led := pg.ledger
+				var it := GearMaker.make(led.data, String(act["thing"]), GearMaker.context(s, int(led.slot_state(slot).get("person_id", 0)), "middling", today * 8 + 5))
+				ok = it != null and bool(pg.take_new(it, false).get("ok", false))
+				why = "full"
+				if ok:
+					took[site + ":" + kind] = today
+		"warm":
+			ValleyOrientation.pass_minutes(lv, int(act["minutes"]))
+			var sf := s.get(&"surfaces") as ValleySurfaces
+			sf.needs.warm_and_dry(slot)
+			s.get(&"needs").warm_and_dry(slot)
+			ok = true
+	last_text = String(act.get("said" if ok else why, ""))
+	_say(lv, last_text)
+	return {"ok": ok, "line": last_text}
 
 
 ## site -> the kinds the slot has looked at there.

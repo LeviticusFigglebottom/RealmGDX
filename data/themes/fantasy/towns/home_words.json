@@ -88,7 +88,10 @@
   "saddle": "saddles",
   "manger": "manger",
   "quench": "quench tub",
-  "tongs": "tongs on the wall"
+  "tongs": "tongs on the wall",
+  "receipts": "open book",
+  "larder": "shelf of crocks",
+  "cat": "cat"
  },
  "looks": {
   "weapon_rack": "Four hooks, three blades, and one clean shape in the dust where a fourth goes out at night.",
@@ -209,7 +212,17 @@
     "oven": "Lit at three, raked at five. By noon it is only warm, and the cat has the lease.",
     "trough": "The dough has been left under a cloth with a cross cut in it, so that nothing gets in, or so that nothing gets out.",
     "flour": "Two sacks. One says 'fine'. The other says nothing, which is honest of it.",
+    "counter": "The slate says who has ordered what. One line has been rubbed out and written in again, four days running.",
+    "receipts": "'Rye, as for Tuesday, but not as last Tuesday.' Under it, in a rounder hand: 'Salt FIRST.' Under that, the same hand, smaller: 'sorry.'",
+    "larder": "Caraway, poppy, honey, salt. The honey has a cloth, a string, a second string, and one fingermark.",
+    "cat": "It opens one eye, puts a price on you, and closes it.",
+    "bed": "Still warm. Whoever sleeps here is up at three, and has worn a path in the boards from the pillow to the stair.",
+    "chest": "Two shirts, both floured. A letter home that has got as far as 'I am eating well'.",
     "bread": "Yesterday's on the bottom shelf, for half. Everybody asks for it as if it were for their pig."
+   },
+   "acts": {
+    "bread": {"do": "take", "thing": "kit.bread", "prompt": "Take the loaf put by for the road", "said": "One loaf lies apart with a card under it: 'For whoever has far to go.' You put it in your pack.", "again": "You have had today's. The card is still there, and so is the baker's opinion of you.", "full": "Your pack will not take it."},
+    "oven": {"do": "warm", "minutes": 30, "prompt": "Warm yourself at the oven", "said": "Half an hour with your back to the bricks. You are warm and dry, and you smell of bread."}
    }
   },
   "cottage_back_nw": {

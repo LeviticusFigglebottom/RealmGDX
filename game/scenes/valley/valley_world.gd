@@ -2585,7 +2585,8 @@ const COUNTRY_LOOK_M := 24.0              # so far round a place in the country 
 ## `settled` for the open country, whose shape has a number of its own (RegionDesign.VERSION, ValleySession.saved_country_shape). Where the
 ## ground is no longer what it was, he is stood on it as it is now: never in the earth, in the air, in deep water or in a hollow
 ## his horse has no way out of. A swimmer swims on.
-## A place in the loft the hall had before its upper floor, on the landing there is now; any other place as it is.
+## A place in the loft the hall had before its upper floor, on the landing there is now; one in a small house's loft that has been furnished
+## since, by the nearest thing in it; any other place as it is.
 func _from_the_loft(pos: Vector3) -> Vector3:
 	if landscape == null or landscape.site_plan == null:
 		return pos
@@ -2597,7 +2598,20 @@ func _from_the_loft(pos: Vector3) -> Vector3:
 		var xf := Transform3D(Basis(Vector3.UP, float(int(st["rot"])) * PI * 0.5), Vector3(at.x, y, at.y))
 		var here := xf.affine_inverse() * pos
 		var there := FlagonUpper.on_the_landing(here)
-		return pos if there == here else xf * there
+		if there != here:
+			return xf * there
+	for st2: Dictionary in landscape.site_plan.sites:              # and a house whose loft is furnished now: by the nearest thing up there
+		if not st2.has("rooms") or not st2.has("home"):
+			continue
+		var half: Vector2 = st2["half"]
+		if maxf(absf(pos.x - (st2["pos"] as Vector2).x), absf(pos.z - (st2["pos"] as Vector2).y)) > maxf(half.x, half.y):
+			continue
+		var best := Vector3.INF
+		for l: Dictionary in home_inside(String(st2["id"])).get("looks", []):
+			var lp: Vector3 = l["pos"]
+			if String(l["floor"]) == "u" and pos.y > lp.y - 0.3 and lp.distance_to(pos) < best.distance_to(pos):
+				best = lp
+		return best + Vector3.UP * 0.03 if best.is_finite() else pos
 	return pos
 
 

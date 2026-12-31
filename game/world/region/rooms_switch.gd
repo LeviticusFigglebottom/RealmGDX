@@ -20,6 +20,9 @@ const KEY := "rooms_rev"
 ## The kinds of building whose rooms any number changes. Only these carry the number in their keys: the others are the same house.
 const KINDS: Array[String] = ["tavern_hall"]      # theme-lint: ok (a key: the kind of building or piece)
 
+## And of the walked town's houses those whose trade is one of these (HouseLook works them finely, from the upper floor's number on).
+const TRADES: Array[String] = ["bakery"]      # theme-lint: ok (a trade id of town_life.json)
+
 ## What a journey begun this moment gets. Tests of the old rooms set it to OLD before they begin one.
 static var new_journeys := NEW_JOURNEYS
 ## The journey being played, the next one's while none is (the title, New Journey).
@@ -43,6 +46,11 @@ static func at(rev := FIRST_PASS) -> bool:
 ## What a building of `kind` carries as site["rooms"] in the journey being played (0: nothing to carry).
 static func for_site(kind: String) -> int:
 	return now() if kind in KINDS else OLD
+
+
+## The same of a house by its home (HomeDwellers).
+static func for_home(home: Dictionary) -> int:
+	return UPPER_FLOOR if now() >= UPPER_FLOOR and String(home.get("trade", "")) in TRADES else OLD
 
 
 ## `site`'s number in a prefab's key and its file's name; "" for the first rooms, whose keys are as they always were.
