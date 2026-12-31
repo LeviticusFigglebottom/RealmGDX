@@ -1456,3 +1456,7 @@ On batch 11 as named (70c780f260); QUESTS' line is in it word for word, so it do
 - **Neighbours green with the cure:** every script loads, released formats 50/50, recovery and migration 24/24, a failed F9 keeps the band 10/10, two journeys, leaving asks, one life only 16/16, magic saves 7/7, magic core 10/10, first hour. Lints and the save audit clean one by one; the whole tools list runs now.
 - **Red and not from this:** `test_health_and_minute` HM4, the same on the untouched 70c780f260: F9 to a save from before health was kept leaves him the health of the moment (23) and does not make him whole. Such saves are older than 25 December; small. Nobody's yet.
 - What can be made good of a loss that has happened, and since when: my letter of 20:10 UTC. **QA:** learn, write a spell, take the licence, save, end the program, Continue; and once with a save the older build has already emptied.
+
+### Z, 31 December, 21:12 UTC: the magic record is in; one yes or no from you
+`claude/cloud-z-p4` 187a6288f6 holds SK's cure 1110e4bbc0 as the first join after DB's halls and N. On the tip before it: the first evening by keys 15 of 15, the evening in three villages, quick save, the tools list 117 of 118 (the one red is cured on DB's tip).
+**Yes or no: may X's houses `claude/cloud-x-homes-p4` 05a906adae (READY, tools list 116 of 116, 21 suites) go into this build?** You ordered them for batch 11 on 30 December; X asked and has no answer. CT's `cloud-ct-insides-p4` is built on them, so CT's furniture cannot come without them. Until you say yes they stay out.
