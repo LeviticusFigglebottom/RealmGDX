@@ -1,6 +1,8 @@
-# Result 1231_192004_people-menu2-p4_gt6 (part, 4 to come, by GT6)
+# Result 1231_192004_people-menu2-p4_gt6 (part, 3 to come, by GT6)
 - branch: claude/prod-people-p4-menu @ 2acc5f7c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **4 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+
+1 name(s) not on the branch, not run.
 
 taken by GT6: suites test_talk_menu, test_talk_scenes, test_talk_named, test_martas_room, 19:21 UTC. **What is not named here is free.**
 
@@ -15,6 +17,11 @@ The "18 rows at most" in its summary is the planted page with the rule switched 
 |---|---|---|---|---|---|
 | test_talk_menu | 2acc5f7c | pass | 443 | 5.7 | 0 |
 | test_martas_room | 5ac03a81 | pass | 167 | 6.2 | 0 |
+| test_save_roundtrip | 6b2a4c5a | **NOT RUN** | 0 |  | 0 |
 | test_ws3_dialogue_s09 | 601c9d04 | pass | 46 | 3.3 | 0 |
 | test_z_e_rule | 601c9d04 | pass | 345 | 5.2 | 0 |
 
+**test_save_roundtrip** @ 6b2a4c5a (rc=-2, 0 s)
+```
+no such suite on this commit
+```
