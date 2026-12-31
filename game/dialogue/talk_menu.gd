@@ -471,7 +471,7 @@ func _greeting(ctx: Dictionary, greets: Array, again: bool) -> Array:
 		return greets
 	var g: Dictionary = greets[0]
 	var pid := int(ctx["pid"])
-	if String(g["kind"]) != "greet" or bool(g.get("by_name", false)) or (g.has("regard") and not again) or int((ctx["store"] as Object).call(&"opinion", int(ctx["npc"]), pid)) < TalkWords.COLD:
+	if String(g["kind"]) != "greet" or bool(g.get("by_name", false)) or (_at_home(ctx) and not again) or (g.has("regard") and not again) or int((ctx["store"] as Object).call(&"opinion", int(ctx["npc"]), pid)) < TalkWords.COLD:
 		return greets
 	var from := TalkWords.greeting(ctx, bool((ctx["svc"] as Object).call(&"is_first_meeting", pid, int(ctx["npc"]))), again)
 	var w := g.duplicate()
@@ -596,14 +596,36 @@ func strangers_in(ctx: Dictionary, label: String) -> Array:
 	var names: Dictionary = _of(int(ctx["slot"]))["names"]
 	var out: Array = []
 	for w: String in names_in(label):
-		if not names.has(w) and not String(ctx.get("place_name", "")).split(" ").has(w) and not _title(w):
+		if not names.has(w) and not String(ctx.get("place_name", "")).split(" ").has(w) and not _title(w) and not _of_home(ctx, w):
 			out.append(w)
 	return out
+
+
+## Whether he lives here himself (KnownHere: a journey in the life of one of the town).
+static func _at_home(ctx: Dictionary) -> bool:
+	return not KnownHere.of(ctx["store"], int(ctx["pid"])).is_empty()
+
+
+## A name of his own town: he has known them all for years.
+static func _of_home(ctx: Dictionary, w: String) -> bool:
+	if not _at_home(ctx):
+		return false
+	var st: Object = ctx["store"]
+	return (st.get(&"persons") as Dictionary).keys().any(func(id: int) -> bool: return String(st.call(&"display_name", id)).split(" ", false).has(w))
+
+
+## His own: kin, wife or husband, and those of his house.
+static func _his_own(ctx: Dictionary, id: int) -> bool:
+	var st: Object = ctx["store"]
+	var pid := int(ctx["pid"])
+	return int(st.call(&"bonds", pid, id)) != 0 or int(st.call(&"bonds", id, pid)) != 0 or bool(st.call(&"same_household", pid, id))
 
 
 ## Whether somebody has spoken of all those named in `label` in one breath: what is between three people is asked by one who was told
 ## that there is something.
 func _heard_together(ctx: Dictionary, label: String) -> bool:
+	if _at_home(ctx):
+		return true                          # (he was there when it began)
 	var need := names_in(label).filter(func(w: String) -> bool: return not _title(w) and not String(ctx.get("place_name", "")).split(" ").has(w))
 	return need.size() < 2 or (_of(int(ctx["slot"])).get("sets", []) as Array).any(func(s: Array) -> bool: return need.all(func(w: String) -> bool: return s.has(w)))
 
@@ -619,6 +641,8 @@ func knows_of(ctx: Dictionary, id: int) -> Dictionary:
 	if ((ctx["svc"] as Object).call(&"memory", int(ctx["pid"])) as Object).get(&"last_talk").has(id):
 		return {"how": "met", "by": "", "day": 0, "seq": int((names.get(String(st.call(&"first_name", id)), {}) as Dictionary).get("seq", 0))}
 	var first := String(st.call(&"first_name", id))
+	if _at_home(ctx):
+		return {"how": "met", "by": "", "day": 0, "seq": 1000000 if _his_own(ctx, id) else int((names.get(first, {}) as Dictionary).get("seq", 0))}
 	if not names.has(first):
 		return {}
 	var full := _bare(String(st.call(&"display_name", id)))                   # two of one first name in the town: the whole name has to be known
@@ -652,7 +676,7 @@ func _people(ctx: Dictionary) -> Array:
 		if id == int(ctx["npc"]) or bool(st.call(&"is_player", id)) or (int(p.flags) & PeopleEnums.P_ALIVE) == 0:
 			continue
 		var how := knows_of(ctx, id)
-		if how.is_empty() or _was_asked(ctx, "people:%d" % id, {}):
+		if how.is_empty() or _was_asked(ctx, "people:%d" % id, {}) or (_at_home(ctx) and int(how["seq"]) == 0):
 			continue
 		if (st.call(&"rel", int(ctx["npc"]), id) as Dictionary).is_empty():
 			continue

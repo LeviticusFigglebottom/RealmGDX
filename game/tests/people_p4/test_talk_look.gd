@@ -29,7 +29,7 @@ func _ok(gid: String, cond: bool, what: String, detail: Variant = "") -> void:
 
 
 ## The hero stands `side` degrees round from where they look, and speaks to them: {on, off, m, gaze}.
-func _look(key: String, side: float) -> Dictionary:
+func _look(key: String, side: float, turned := 0.0) -> Dictionary:
 	var v: LivingValley = c.v
 	var talk := ValleyTalk.of(v)
 	var a := talk._residents().agent(key)
@@ -45,8 +45,16 @@ func _look(key: String, side: float) -> Dictionary:
 	talk.talking_key = ""
 	if not talk.use_key(key):
 		return {"on": false, "used": false}
-	for _i in 120:
+	if turned != 0.0:                    # whoever holds them turns them while they speak
+		for _i in 30:
+			await process_frame
+		a.yaw = wrapf(a.yaw + deg_to_rad(turned), -PI, PI)
+	var eyes := INF
+	for i in 120:
 		await process_frame
+		var r0 := talk._speaker_rig(talk.talking)
+		if i > 90 and r0 != null and talk.lens != null:      # (they may look round once at another who speaks)
+			eyes = minf(eyes, r0.face.look_at.distance_to(talk.lens.global_position))
 	var out := {"on": talk.lens != null and talk.lens.current and not talk.shot.is_empty()}
 	var rig := talk._speaker_rig(talk.talking)
 	if bool(out["on"]) and rig != null:
@@ -55,7 +63,7 @@ func _look(key: String, side: float) -> Dictionary:
 		out["m"] = snappedf(d.length(), 0.01)
 		out["off"] = snappedf(absf(rad_to_deg(angle_difference(TalkLens.gaze_of(rig), atan2(d.x, d.z)))), 0.1)
 		out["seen"] = rig.is_visible_in_tree()
-		out["eyes"] = snappedf(rig.face.look_at.distance_to(talk.lens.global_position), 0.01)
+		out["eyes"] = snappedf(eyes, 0.01)
 	talk.close()
 	for _i in 10:
 		await process_frame
@@ -91,8 +99,9 @@ func _run() -> void:
 	var kept := await _look("orin_forge", 110.0)
 	talk._residents().external_hold[a.eid] = true
 	var held := await _look("orin_forge", 80.0)
+	var turned := await _look("orin_forge", 20.0, 130.0)
 	talk._residents().external_hold.erase(a.eid)
-	_ok("TL3", _good(kept) and _good(held), "one a room keeps turns to him; round one whom others hold goes the lens", [kept, held])
+	_ok("TL3", _good(kept) and _good(held) and _good(turned), "one a room keeps turns to him; round one whom others hold goes the lens", [kept, held, turned])
 	ValleyTalk.planted_one_body = true
 	var plain := await _look("ser_aldric", 0.0)
 	ValleyTalk.planted_one_body = false

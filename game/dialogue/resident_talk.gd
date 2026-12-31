@@ -413,6 +413,7 @@ func _sun() -> DirectionalLight3D:
 
 
 const SHOT_RECOMPOSE_M := 0.75
+const AWAY_DEG := 55.0
 var _shot_speaker_key := ""
 var _shot_face := Vector3.INF
 var _shot_me := Vector3.INF
@@ -457,14 +458,19 @@ func _tick_lens() -> void:
 		lens.meet_sun(_sun(), face, shot.at, skip)
 	if not lens.current:
 		lens.enter(_own_camera(), me)
-	_stood_in = _stood_in + get_process_delta_time() if TalkLens.in_the_way(shot.at, face, sp.others) else 0.0      # somebody has come and stands there
-	_speaker_looks(float(shot.face_yaw))
 	var who := _speaker_rig(talking)
+	_stood_in = _stood_in + get_process_delta_time() if TalkLens.in_the_way(shot.at, face, sp.others) or _looks_away(who, face) else 0.0      # somebody has come and stands there, or they have been turned from the lens
+	_speaker_looks(float(shot.face_yaw))
 	if who != null:
 		who.glance(lens.global_position.lerp(mine, 0.25), 0.4)      # the eyes too: near the lens, a little to his side
 	var r := panel.panel_rect()
 	var h := lens.get_viewport().get_visible_rect().size.y
 	lens.frame(shot.at, face, float(shot.face_yaw), clampf(r.position.y / maxf(h, 1.0), 0.4, 0.9) if r.size.y > 1.0 else 0.57)
+
+
+## Whether the drawn face is turned farther from the lens than a portrait bears: another matter has hold of their body.
+func _looks_away(rig: VoxelRig, face: Vector3) -> bool:
+	return rig != null and absf(rad_to_deg(angle_difference(TalkLens.gaze_of(rig), atan2(shot.at.x - face.x, shot.at.z - face.z)))) > AWAY_DEG
 
 
 ## The heads of those with a body of their own near `face` (a companion, a wayfarer): the places' own crowds are in _speaker()'s list.

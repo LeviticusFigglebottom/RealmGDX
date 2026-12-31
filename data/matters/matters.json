@@ -139,7 +139,7 @@
     ],
     "runner_asks": "\"{who} sent me. {Title}, it's about. It would help if somebody the realm knows heard them all out, before it's settled.\"",
     "runner_eve": "\"It's settled tomorrow, about {title}. {who} says to come to the hall this evening if you want to be heard.\"",
-    "event_row": "What do you say of {title}?",
+    "event_row": "There's talk of {title}. What do you say of it?",
     "side_row_event": "I see it as you do.",
     "crier_call": "Hear ye! ",
     "feast_tomorrow": "tomorrow",

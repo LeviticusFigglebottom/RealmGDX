@@ -22,6 +22,8 @@ static func words() -> Dictionary:
 
 ## The row on the page, [] where nobody could tell him anything.
 static func first_row(ctx: Dictionary) -> Array:
+	if TalkMenu._at_home(ctx):               # (one of the town asks nobody the way in it)
+		return []
 	return [{"id": TalkMenu.WHERE, "label": ScreenWords.w("talk.menu.where")}] if not rows(ctx).is_empty() else []
 
 

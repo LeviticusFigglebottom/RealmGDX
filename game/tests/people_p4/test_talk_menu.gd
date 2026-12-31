@@ -18,6 +18,7 @@ extends SceneTree
 ##   MU11 the Flagon's own room goes by the same rule
 ##   MU16 the first talk of a new journey, with each of the town: every name in every row was said to him, stands in his journal, or is
 ##        the town's or the speaker's own; and what is between people is asked only of what somebody told him
+##   MU18 one who took over a person of the town: nobody speaks to him as to a stranger, and he can ask by name about his own at once
 ##   MU17 work is asked for as people ask: what it is about, one row that asks, then the work itself with its days in plain words, taken
 ##        or not; no title read aloud, no brackets, never two rows for one errand
 ##   godot --headless --path game --script res://tests/people_p4/test_talk_menu.gd -- [out=PATH] [part=inn|town|country]
@@ -341,6 +342,7 @@ func _town() -> void:
 	talk.close()
 	hellos.clear()
 	await _strangers(talk, folk)
+	await _of_the_town(talk, folk)
 	await _work(talk, dl)
 	_saved(talk)
 	_planted(talk, dl)
@@ -398,6 +400,44 @@ func _first_talks(talk: ResidentTalk, folk: Array, seen: Array) -> Array:
 		talk.close()
 		await process_frame
 	return wrong
+
+
+## MU18. The journey's own mark (KnownHere.apply), and Orin as his brother.
+func _of_the_town(talk: ResidentTalk, folk: Array) -> void:
+	var st: Object = talk._store()
+	var pid := talk._player_person()
+	var strange := RegEx.create_from_string("(?i)stranger|new face|new here|traveller|wanderer|outlander|don't know you|not from round|lost\\?")
+	var orin := int(st.call(&"person_by_key", &"orin_forge"))
+	var was: Dictionary = (st.get(&"rels") as Dictionary).duplicate(true)
+	var results: Array = []
+	for home: bool in [true, false]:
+		if home:
+			KnownHere.apply(st, pid, {"background": {"archetype": "adopt_notable", "adopt_person": 7, "station": "home", "sex": "m"}})
+			st.call(&"nudge_rel", pid, orin, 400, 100, PeopleEnums.B_KIN)
+			st.call(&"nudge_rel", orin, pid, 400, 100, PeopleEnums.B_KIN)
+		else:
+			(st.get(&"extra") as Dictionary)[pid].erase("known_here")
+		var wrong: Array = []
+		var asked := 0
+		for f: Array in folk:
+			talk.close()
+			talk.menus().from_dict(0, {})
+			(talk._service().get(&"memories") as Dictionary).erase(pid)
+			talk.talking_key = ""
+			var r := talk.talk_to(int(f[1]))
+			for t: String in said(r):
+				if strange.search(t) != null:
+					wrong.append([f[0], t])
+			var rows := _reach(talk, "home")
+			if rows.has("menu:who") or rows.has("menu:where"):
+				wrong.append([f[0], "asks like one who has just come"])
+			asked += int(rows.has("people:%d" % orin))
+			talk.close()
+			await process_frame
+		results.append([asked, wrong.size(), wrong.slice(0, 5)])
+	st.set(&"rels", was)
+	_ok("MU18", results[0][0] >= 3 and results[0][1] == 0, "one of the town: known to all, and asks by name about his brother from the first moment", results[0])
+	_ok("MU18", results[1][1] > 0, "planted: without the mark he is a stranger to them", results[1])
 
 
 ## MU17.

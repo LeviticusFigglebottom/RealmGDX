@@ -125,6 +125,8 @@ func _open_card(v: LivingValley, cid: String, want: String) -> bool:
 		return false
 	await LJ.press(self, v, &"interact")
 	if not (want in LJ.card_ids(v)):
+		LJ.press_card(v, "card:more")
+	if not (want in LJ.card_ids(v)):
 		print("  (%s: the card has %s; E would use %s now; he stands %.1f m off)" % [cid, str(LJ.card_ids(v)), str(v.interact_target().get("id", "nothing")), v.player_actor.global_position.distance_to(a.global_position)])
 	return want in LJ.card_ids(v)
 

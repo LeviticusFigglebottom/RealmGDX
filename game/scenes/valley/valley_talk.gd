@@ -586,7 +586,7 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 	if not has_hook:
 		var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 		c.listener.address = svc.call(&"_address", c, npc)
-		var t: String = svc.get(&"grammar").call(&"realise", "request.hook", c, svc.call(&"_seed", npc, "hook", 0), {"quirk_tics": false, "memory": svc.call(&"memory", pid)})
+		var t: String = svc.get(&"grammar").call(&"realise", "request.hook", c, svc.call(&"_seed", npc, "hook", 0), {"quirk_tics": false, "address": false, "memory": svc.call(&"memory", pid)})
 		if t.strip_edges() != "":
 			lines.append({"who": npc, "text": t, "kind": "hook"})
 	if String(n.get("first", "")) != "":              # their own work, and what it is about in one sentence of theirs: the rest when he asks (_hook_terms)

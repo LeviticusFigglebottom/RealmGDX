@@ -126,6 +126,7 @@ func _meet(key: String) -> String:
 					await D.frames(4)
 				if _talk().is_open() and _talk()._resident_key(_talk().talking) == key:
 					return " | ".join(PackedStringArray((_talk().last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l.get("text", "")))))
+				print("  the key by %s: open %s, with '%s', said %s" % [key, _talk().is_open(), _talk().talking_key, str(_talk().last_response.get("lines", [])).left(200)])
 				await _bye()
 				await D.frames(20)
 		if _h % 4 == 0:
