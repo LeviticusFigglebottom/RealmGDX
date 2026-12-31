@@ -533,7 +533,7 @@ const HURT_KEY := "hint:hurt"
 
 
 func _hurt_hint(h: ValleyHUD) -> void:
-	if met.has(HURT_KEY) or h.in_the_thick() or not h.is_visible_in_tree():
+	if met.has(HURT_KEY) or h.in_the_thick() or not h.visible:
 		return
 	var a: Variant = host.get(&"player_actor")
 	if not (a is RigActor) or not is_instance_valid(a) or (a as RigActor).vitals == null:
