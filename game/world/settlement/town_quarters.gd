@@ -774,7 +774,9 @@ static func fill(d: RegionDesign, rec: Dictionary) -> PackedFloat64Array:
 	return out
 
 
-const BANK_MOST_M := 20.0
+const BANK_M := 15.0                  # so far off its water a quay is paved down to it in its whole width;
+const BANK_MOST_M := 40.0              # farther off a cart's way of BANK_WAY_M to either side of the middle goes down
+const BANK_WAY_M := 5.0
 
 ## A quay is paved down to the water: the strip of meadow and reeds between its yard and the bank is laid with the yard's own stones.
 static func _to_the_bank(b: SettlementCity.Build, q: Dictionary, out: Vector2, gy: float) -> void:
@@ -800,8 +802,10 @@ static func _to_the_bank(b: SettlementCity.Build, q: Dictionary, out: Vector2, g
 		while strip.size() <= int(BANK_MOST_M) and VillageShape.water_m(d, at + out * k) > 1.2:
 			strip.append((at + out * k).snapped(Vector2(0.25, 0.25)))
 			k += 1.0
-		if strip.size() > int(BANK_MOST_M):
+		if strip.size() > int(BANK_MOST_M if absf((at - mid).dot(x)) <= BANK_WAY_M else BANK_M):
 			continue                                   # the water lies too far off here
+		if strip.is_empty():                           # the yard itself comes to the water
+			bank.append(at + out * k)
 		for p2 in strip:
 			SettlementPlanner._pad(cx, SettlementPlanner._group(cx, p2, 0, 0.0), PackedFloat64Array([p2.x, p2.y, 1.0, snappedf(cx.lay_y(p2), 0.25), float(F.Mat.get(String(q["ground"]), F.Mat.FLAG)), 0.0, 0.0, 0.5]))
 		if not strip.is_empty():

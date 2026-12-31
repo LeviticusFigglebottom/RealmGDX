@@ -164,6 +164,14 @@ static func plan(design: RegionDesign) -> void:
 	if not gates.is_empty():
 		_ease_ways(design, _gate_ways(design, gates))
 		design.index_site_pads()
+	if design.country_rev >= RegionSwitch.TOWNED:      # when all is laid: the pits left in the towns' yards
+		for rec3: Dictionary in design.settlement_recs:
+			for _once_more in 3:
+				var filled := TownQuarters.fill(design, rec3)
+				if filled.is_empty():
+					break
+				design.site_pads.append_array(filled)
+				design.index_site_pads()
 	SettlementPlanner._Ctx.lap("all: pads indexed, gates' ways")
 
 

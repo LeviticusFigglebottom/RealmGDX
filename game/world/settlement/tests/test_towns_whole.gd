@@ -293,7 +293,7 @@ func _planted(d: RegionDesign, rec: Dictionary) -> void:
 	_ok("P7", unmade(d, rec).size() == 1, "planted: a crane asked for as a prop is named")
 	parts.pop_back()
 	var r9 := rec.duplicate()
-	r9["walls"] = (rec["walls"] as Array) + [{"type": "wall_ashlar", "pos": rec["pos"], "gate": false, "side": "ward", "ring": 2}]
+	r9["walls"] = (rec["walls"] as Array) + [{"type": "wall_ashlar", "pos": rec["pos"], "dir": Vector2(0, 1), "gate": false, "side": "ward", "ring": 2}]
 	_ok("P9", scraps(r9).size() == 1, "planted: a scrap of an old wall is named")
 	var pool := Vector2.INF
 	for k7 in 6000:                                  # any pool of the open country

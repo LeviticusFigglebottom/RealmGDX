@@ -2048,10 +2048,16 @@ static func _round_works(b: Build, corners: Array) -> Array:
 
 
 const SCRAP_PIECES := 6                 # of an old wall broken through by its town, a stretch of fewer pieces with no gate in it was carted off
+const SPIKE_M := 7.5
 const SCRAP_BY_M := 8.0                 # pieces nearer than this are one stretch
 
-## The pieces of an old wall without the stretches too short to be told for a wall.
-static func no_scraps(pieces: Array) -> Array:
+## The pieces of an old wall without the stretches too short to be told for a wall, and without the spikes where it ran out to a gate
+## and back beside itself.
+static func no_scraps(all: Array) -> Array:
+	var pieces := all.filter(func(p: Dictionary) -> bool:
+		return bool(p["gate"]) or not all.any(func(q: Dictionary) -> bool:
+			var off := (q["pos"] as Vector2) - (p["pos"] as Vector2)
+			return off.length() < SPIKE_M and off.length() > 0.1 and absf(off.dot(p["dir"])) > 1.6 and absf((q["dir"] as Vector2).dot(p["dir"])) > 0.7))
 	var of := PackedInt32Array()
 	of.resize(pieces.size())
 	of.fill(-1)

@@ -1518,13 +1518,6 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 			its.append_array(mended)
 			last["pads"] = its
 			design.site_pads.append_array(mended)
-			for _once_more in (3 if design.country_rev >= RegionSwitch.TOWNED else 0):
-				var filled := TownQuarters.fill(design, out["record"])
-				if filled.is_empty():
-					break
-				its.append_array(filled)
-				last["pads"] = its
-				design.site_pads.append_array(filled)
 	if design.country_rev >= RegionSwitch.QUARTERED:      # a wide country has more places than trades: what troubles the millers is told in one of them, a village before its hamlets
 		var told := {}
 		for parish: bool in [false, true]:
