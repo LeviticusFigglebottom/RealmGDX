@@ -1,11 +1,16 @@
-# Result 1231_190251_motion-ride2-p4_gt8 (part, 6 to come, 19:33 UTC, by GT8)
+# Result 1231_190251_motion-ride2-p4_gt8 (part, 5 to come, 19:36 UTC, by GT8)
 - branch: claude/prod-motion-p4@65d42c3c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_dismount_hillside | PASS | 0 | 55 | 0 | 0 |
+| test_horse_river | PASS | 0 | 175 | 0 | 0 |
 
 **test_dismount_hillside** (rc=0, 55 s)
+```
+```
+
+**test_horse_river** (rc=0, 175 s)
 ```
 ```
 
