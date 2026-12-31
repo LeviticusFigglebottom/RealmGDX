@@ -1,4 +1,4 @@
-# Result 1231_212351_worldgen-whole6-p4_gt3 (part, 7 to come, 21:57 UTC, by GT3)
+# Result 1231_212351_worldgen-whole6-p4_gt3 (part, 7 to come, 21:58 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try25-p4 @ 93eada620; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_hamlets_whole, test_house_trades, test_quarter_things, test_settlement_people, test_settlement_placement, test_towns_whole_only_old_empire_1_old_empire_2_old_empire_3_old_empire_4, test_towns_whole_only_shattered_provinces_1_shattered_provinces_2_shattered_provinces_3_shattered_provinces_4.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -16,6 +16,13 @@
 - `FAIL TW3 the wall ends at the water in a tower: 4 faults  [free_cities:4 Pellaven: the wall ends at the water without a tower at (-489.8, -2935.6); free_cities:4 Pellaven: the wall ends at the water without a tower at (-491.0, -2942.6); free_cities:4 Pellaven: the wall ends at the water without a tower at (-488.6, -2943.1); free_cities:4 Pellaven: the wall ends at the water without a tower at (-486.6, -2936.3)]`
 
 All of whole5's faults there are cured (the gaps, Wilowyn's lone tower, Pellaven's two gates), P8 and P9 with them. **What is left is one place:** Pellaven (free_cities:4, hamlet_5) within ten metres round (-489, -2942), where the wall meets the water: pieces overlap (TW1) and its ends have no tower (TW3).
+
+**dark_age 1 to 4:**
+- `FAIL TW1 nothing askew, open or loose: 1 faults  [dark_age:1 gate hamlet_5: 9 degrees off its road]`
+- `FAIL TW5 nobody looks out of the town from the market: 1 faults  [dark_age:2 Elorthas: the way to the gate at (-753.3, -1564.0) is straight (4.4 m aside at most, 100 m long)]`
+- `FAIL TW11 no scraps of the old wall: 1 faults  [dark_age:1 Wilowyn: a tower of the old wall alone at (-565.2465, -2940.514)]`
+
+Elorthas stands as in whole5; the other two are new, both in country 1, Wilowyn (hamlet_5).
 
 2 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
 

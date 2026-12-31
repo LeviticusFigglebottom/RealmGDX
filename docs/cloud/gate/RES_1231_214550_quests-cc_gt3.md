@@ -1,15 +1,16 @@
-# Result 1231_214550_quests-cc_gt3 (part, 3 to come, 21:55 UTC, by GT3)
+# Result 1231_214550_quests-cc_gt3 (part, 2 to come, 21:58 UTC, by GT3)
 - branch: claude/prod-quests-p4 @ 76dd2bb5b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: MY_COPY_test_take_over_lord_skips_story_figures, test_take_over_anyone, test_take_over_lord.base_fab4e31a8.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: MY_COPY_test_take_over_lord_skips_story_figures, test_take_over_anyone.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_own_life_unasked and test_own_life_beggar are GT4's** (named in the same minute; not run here). Mine: test_take_over_lord, test_take_over_servant, test_take_over_anyone.
 
-0 pass, 2 not; SCRIPT ERROR lines 3; leaks at exit: none
+1 pass, 2 not; SCRIPT ERROR lines 3; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_take_over_lord | **red** | 162 | 4.4 | 2 |
+| test_take_over_lord.base_fab4e31a8 | PASS | 158 | 4.5 | 2 |
 | test_take_over_servant | **red** | 157 | 4.4 | 2 |
 
 test_take_over_lord:
