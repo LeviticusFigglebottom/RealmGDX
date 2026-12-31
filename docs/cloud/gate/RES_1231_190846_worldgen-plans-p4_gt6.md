@@ -1,6 +1,6 @@
-# Result 1231_190846_worldgen-plans-p4_gt6 (part, 2 to come, by GT6)
+# Result 1231_190846_worldgen-plans-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-worldgen-five-try14-p4 @ 6ab138cb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: all three (the plan dump, zz_dbg7, zz_dbg6), 19:09 UTC. The plans come on **claude/cloud-gt6-plans**, since GT6 may not push to GT3s branch.
 
@@ -10,6 +10,7 @@ taken by GT6: all three (the plan dump, zz_dbg7, zz_dbg6), 19:09 UTC. The plans 
 |---|---|---|---|---|---|
 | zz_plan_dump.gd -- old_empire:1:5 | 6ab138cb | pass | 137 | 3.4 | 0 |
 | zz_dbg6.gd | 6ab138cb | pass | 116 | 3.4 | 0 |
+| zz_plan_dump.gd -- free_cities:3:5 old_empire:3:5 | 6ab138cb | pass | 237 | 3.4 | 0 |
 
 zz_plan_dump.gd -- old_empire:1:5 @ 6ab138cb, lines asked for:
 ```
@@ -42,4 +43,19 @@ G -2653.0 ~48.3 r~47.9 r~48.0 r~48.4 r~49.0 r~49.7 r 50.4 r 51.0 . 51.1 . 51.2 .
 G -2651.0 ~49.5 r~48.6 r~47.9 r~47.9 r~48.0 r~48.4 r~49.1 r 50.1 r 50.9 r 51.0 . 51.1 . 51.2 . 51.3 . 51.4 . 51.5 . 51.6 . 51.6 . 51.7 . 51.7 . 51.7 . 51.7 .
 G -2649.0  50.5 r~49.7 r~48.6 r~47.8 r~47.8 r~47.9 r~48.0 r~48.8 r~49.8 r 50.7 r 50.9 . 51.0 . 51.1 . 51.2 . 51.3 . 51.4 . 51.5 . 51.5 . 51.6 . 51.6 . 51.6 .
 G -2647.0  50.9 r 50.3 r~49.2 r~48.2 r~47.8 r~47.8 r~47.8 r~48.0 r~48.7 r~49.5 r 50.4 r 50.9 . 50.9 . 51.0 . 51.1 . 51.1 . 51.2 . 51.3 . 51.4 . 51.4 . 51.5 .
+```
+
+zz_plan_dump.gd -- free_cities:3:5 old_empire:3:5 @ 6ab138cb, lines asked for:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  misses { "taken": 2130, "street": 250, "door": 9, "outline": 71, "row": 67 }
+DUMP free_cities:3:5 settlement_hamlet_4 Varunmar town of clanfolk, 73 houses, 6 quarters, ruled by -, river 273 m, water 999 m, walls 0, wealth 3
+  misses { "taken": 3836, "door": 27, "street": 387, "row": 272, "outline": 71, "wall_house": 2 }
+DUMP free_cities:3:5 settlement_hamlet_5 Fenedor city of imperial, 287 houses, 15 quarters, ruled by realm, river 226 m, water 999 m, walls 365, wealth 3
+TIME 95991 ms
+  misses { "street": 284, "taken": 1726, "outline": 142, "door": 2, "row": 3 }
+DUMP old_empire:3:5 settlement_hamlet_4 Ulobrook town of fjordfolk, 63 houses, 6 quarters, ruled by -, river 131 m, water 999 m, walls 0, wealth 3
+  misses { "taken": 3432, "street": 258, "door": 27, "outline": 136, "relief": 23, "row": 113, "wall_road": 2 }
+DUMP old_empire:3:5 settlement_hamlet_5 Ulormund city of clanfolk, 200 houses, 14 quarters, ruled by realm, river 2781 m, water 999 m, walls 148, wealth 3
+TIME 80054 ms
 ```
