@@ -99,6 +99,7 @@ func _run() -> void:
 	demo = null
 	bel = null
 	await process_frame
+	TD.FD.rooms = RoomsSwitch.NEW_JOURNEYS          # (the shared drivers begin with the rooms of the first games)
 	var drive: RefCounted = TD.new(self, "house_use")
 	await drive.boot("", sd, {"preset": opt["preset"]})
 	v = drive.v

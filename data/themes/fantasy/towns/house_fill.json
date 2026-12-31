@@ -59,7 +59,7 @@
    "upstairs": ["sacks", "crates", "sacks"]
   },
   "smithy": {
-   "pieces": ["forge", "arms", "crates", "barrels", "stool", "chest"],
+   "pieces": ["hot_hearth", "arms", "crates", "barrels", "stool", "chest"],
    "upstairs": ["bed", "chest", "table"]
   },
   "shop": {
@@ -229,7 +229,7 @@
      {
       "name": "the store",
       "at": [72, 12, 116, 32],
-      "pieces": ["jars", "basket"],
+      "pieces": ["basket", "jars", "basket"],
       "share": 2.4,
       "hang": 0
      }

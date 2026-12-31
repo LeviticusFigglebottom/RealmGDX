@@ -32,7 +32,7 @@ const SIZES := {
 	"washstand": Vector3i(12, 8, 18), "cradle": Vector3i(12, 9, 9), "candles": Vector3i(14, 8, 24), "desk": Vector3i(20, 18, 14), "arms": Vector3i(20, 6, 28),
 	"cushions": Vector3i(26, 12, 5), "table": Vector3i(28, 30, 13), "low_table": Vector3i(24, 24, 8),
 	"couches": Vector3i(48, 38, 9), "accounts": Vector3i(40, 27, 32), "counter": Vector3i(48, 28, 32), "bar": Vector3i(48, 28, 32), "berth": Vector3i(18, 26, 26), "wall_table": Vector3i(28, 18, 16),
-	"fireplace": Vector3i(22, 10, 32), "forge": Vector3i(40, 28, 30), "fish_rack": Vector3i(24, 8, 28),
+	"fireplace": Vector3i(22, 10, 32), "hot_hearth": Vector3i(40, 28, 30), "fish_rack": Vector3i(24, 8, 28),
 	"lampstand": Vector3i(8, 8, 24), "basket": Vector3i(10, 8, 9), "stool": Vector3i(8, 8, 7),
 }
 const MANY: Array[String] = ["jars", "barrels", "sacks", "crates", "bench", "chest", "shelf", "cushions", "lampstand", "basket", "wall_table"]
@@ -609,11 +609,13 @@ func _under_roof(sky: PackedInt32Array, at: PackedInt32Array, start: Vector2i) -
 	_walk = _sums(stand)
 	_from = _near_wide(start, 30)
 	var dry := _reached() if _from.x >= 0 else PackedByteArray()
-	var good := not dry.is_empty()
-	for i2 in all.size():
-		if good and all[i2] == 1 and dry[i2] == 0 and sky[i2] != at[i2]:
-			good = _comes(dry, Vector2i(i2 % nx, i2 / nx), 3)
-	if not good:                                      # a wing one comes to by the court alone
+	var both := 0
+	var lost := 0
+	for i2 in all.size() if not dry.is_empty() else 0:
+		if all[i2] == 1 and sky[i2] != at[i2]:
+			both += 1
+			lost += 1 - dry[i2]
+	if dry.is_empty() or lost * 7 > both:             # a wing one comes to by the court alone
 		stand = with_court
 		_walk = _sums(stand)
 
@@ -879,7 +881,7 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 	var u := s.x - 1
 	var v := s.y - 1
 	var cloth: StringName = _pick([&"rug", &"tunic", &"rpaint", &"ochre"], k)
-	f._piece(StringName({"cupboard": "wardrobe", "shelf": "stocked_shelf", "jars": "jar", "barrels": "barrel", "sacks": "sack", "crates": "crate", "low_table": "table", "arms": "weapon_rack", "couches": "bench", "accounts": "desk", "bar": "counter", "berth": "bed", "wall_table": "table", "fireplace": "interior_hearth", "forge": "interior_hearth", "fish_rack": "rack"}.get(what, what)))
+	f._piece(StringName({"cupboard": "wardrobe", "shelf": "stocked_shelf", "jars": "jar", "barrels": "barrel", "sacks": "sack", "crates": "crate", "low_table": "table", "arms": "weapon_rack", "couches": "bench", "accounts": "desk", "bar": "counter", "berth": "bed", "wall_table": "table", "fireplace": "interior_hearth", "hot_hearth": "interior_hearth", "fish_rack": "rack"}.get(what, what)))
 	match what:
 		"bed":
 			_b(0, 1, 0, u, 4, v, &"plank")
@@ -1087,7 +1089,7 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 			_b(6, 2, 2, u - 6, 3, 5, &"ember")
 			_b(8, 4, 3, u - 8, 4, 4, &"char")
 			f.hearth = Vector3i(int(at["x"]) + int(at["w"]) / 2, level, int(at["z"]) + int(at["d"]) / 2)
-		"forge":
+		"hot_hearth":                                   # a smith's: the bed of coals, a tub, the anvil on its block
 			_b(0, 0, 0, 21, 11, 13, &"cobble")
 			_b(3, 12, 3, 18, 12, 10, &"ember")
 			_b(0, 12, 0, 21, 29, 1, &"cobble")

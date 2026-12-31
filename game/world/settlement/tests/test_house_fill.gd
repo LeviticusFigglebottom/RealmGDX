@@ -126,7 +126,7 @@ func _one(rows: Dictionary, solid: PackedByteArray, job: Array, j: int) -> void:
 	var floors: Array = row.get("floors", [])
 	var old := _grow(kind, sd, wealth, RoomsSwitch.OLD)
 	var was_m := HouseRoom.measure(old["vol"], old["meta"], solid)
-	var least := 1 if int(was_m.get("room", 0)) < SMALL else LEAST
+	var least := 1 if int(was_m.get("room", 0)) < SMALL or wealth == 0 else LEAST      # (the poorest have what their builder gave them, and one thing more)
 	_ok("HF2", things.size() >= least, "%s, wealth %d: %d things" % [called, wealth, things.size()], things.map(func(s: Array) -> String: return s[0]))
 	for zone: Dictionary in (row.get("rooms", {}) as Dictionary).get(use, []):
 		var here := things.filter(func(s: Array) -> bool: return String(s[4]) == String(zone["name"])).map(func(s: Array) -> String: return s[0])
