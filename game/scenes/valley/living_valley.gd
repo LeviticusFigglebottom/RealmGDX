@@ -768,6 +768,7 @@ func _ready() -> void:
 	_ready_done = true
 	_say_packs_off()
 	_warm_spell_looks()
+	(load("res://scenes/valley/first_looks.gd") as GDScript).call(&"put", self)      # what can appear suddenly, met behind the card
 	if _sweep_mode:
 		_run_test_sweep.call_deferred()
 	else:
