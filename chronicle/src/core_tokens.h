@@ -214,6 +214,10 @@ enum TaxReject : u8 { TR_OK = 0, TR_NO_ACTOR = 1, TR_BAD_REALM = 2, TR_BAD_OUTCO
 enum CaravanHazard : u8 { CH_NONE = 0, CH_WEATHER = 1, CH_WAR = 2, CH_BANDITS = 3, CH_BEASTS = 4,
     // The weather that really was, where the host has told it (OP_ROAD_WEATHER); CH_WEATHER stays the season's dice.
     CH_MUD = 5, CH_SNOW = 6, CH_STORM = 7, CH_PASS_SHUT = 8, CH_COUNT };
+// EK_RIOT.subkind: a hungry town whose ruler sent nothing (riot_day, §20.27): it rises; and how it ends three days later. APPEND-ONLY.
+// payload of the rising = {the price of bread in hundredths of its base, RiotWhy: why nothing came}.
+enum RiotWhy : u8 { RW_PURSE = 1, RW_BARNS = 2, RW_UNTOLD = 3 };   // his purse was empty; no barn within reach had any, or no cart; the town was not yet so low that he heard
+enum RiotStep : u8 { RIOT_ROSE = 1, RIOT_HEARD = 2, RIOT_UNHEARD = 3, RIOT_FED = 4 };
 enum ReliefStep : u8 { RELIEF_SENT = 1, RELIEF_CAME = 2 };          // EK_RELIEF.subkind. APPEND-ONLY.
 // What a lord holds against his ruler as his own wrong (grudge_of, §20.22). EK_PLOT_FORMED.payload[0] of a plot begun for it; the event it
 // comes from is the plot's first cause. APPEND-ONLY.

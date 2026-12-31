@@ -307,6 +307,7 @@ const char* place_reason_token(u8 reason);        // "hunger" | "fire" | ...
 // is active (the caller checks World::live_player). Weather, war detours and road raids on TRV_* streams.
 void caravan_hazards(World& w, Tick t);
 void relief_day(World& w, Tick t);        // sys_economy.cpp: a ruler sends grain to a hungry town (§20.21)
+void riot_day(World& w, Tick t);          // sys_economy.cpp: a hungry town whose ruler sent nothing rises (§20.27)
 void works_month(World& w, Tick t);       // sys_economy.cpp: what lies over a crown's reserve is paid out as wages (§20.26)
 fx outlaw_danger(const World& w, const Settlement& s);   // 0..1: outlaws on the way to a town (§20.11)
 const char* caravan_hazard_token(u8 hazard);      // "weather" | "war" | "bandits" | "beasts" | "mud" | "snow" | "storm" | "pass_shut"

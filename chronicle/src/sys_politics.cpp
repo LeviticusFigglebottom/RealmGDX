@@ -88,6 +88,7 @@ constexpr fx kLeagueChance = FXR(6, 100);     // monthly chance a neighbour's ru
 // A feared realm is resented too: its towns rise more often (faction_decide). The soak held it at the league's fear: at 0.45-0.50 a frontier colony or a dark-age kingdom kept 0.8 of the world for
 // a century (the convergence band); at 0.40 it does not.
 constexpr fx kFearedPeace = FXR(10, 100);   // a feared realm's added monthly peace chance at fear_share (x share^2)
+constexpr i32 kOverdue = 12;                  // ... and so many times, at any time, while a realm stands two towns or more over the rule: some hold them from the first map on
 constexpr i32 kParting = 60;                  // so many times likelier a rising is while a realm at its limit has a new ruler
 constexpr fx kCallToArms = FXR(25, 100);      // monthly chance a league member joins a partner's war on the threat
 constexpr fx kSellswordProsperity = FXR(6, 10);   // a town at least this prosperous (and trading) hires swords
@@ -534,6 +535,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
             if (over > F(8, 10)) p = fx_mul(p, fx_mul(fx_from_int(3), fx_mul(over, over)));   // near or past the cap
             if (feared != FX_ONE) p = fx_mul(p, feared);
             if (parting) p = fx_mul(p, fx_from_int(kParting));
+            else if (too_many > 1) p = fx_mul(p, fx_from_int(kOverdue));
             p = fx_mul(p, fx_add(FX_ONE, fx_mul(fx_from_int(2), s.unrest)));
             if (s.culture != f.culture) p = fx_mul(p, fx_from_int(2));
             if (s.tier >= 2) p = fx_mul(p, F(3, 2));

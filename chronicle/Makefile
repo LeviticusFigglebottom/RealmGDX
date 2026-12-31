@@ -151,6 +151,11 @@ build/linux/works_test: tests/works_test.cpp $(LIB_LOBJ) $(HDR)
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/works_test.cpp $(LIB_LOBJ) -o $@ -pthread
 works_test: build/linux/works_test
 .PHONY: works_test
+build/linux/riot_test: tests/riot_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/riot_test.cpp $(LIB_LOBJ) -o $@ -pthread
+riot_test: build/linux/riot_test
+.PHONY: riot_test
 
 build/linux/lairs_test: tests/lairs_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux
