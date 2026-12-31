@@ -1,4 +1,4 @@
-# Result 1231_225115_motion-pair4-p4_gt8 (part, 1 to come, 23:04 UTC, by GT8)
+# Result 1231_225115_motion-pair4-p4_gt8 (part, 1 to come, 23:05 UTC, by GT8)
 - branch: claude/prod-motion-trial-p4@39c5f903; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -421,4 +421,6 @@ ROLL_KEY_SUMMARY: passed=14 failed=0 cut=0
 ```
 
 **Taken by GT8, 22:51 UTC: test_roll_held, test_roll_key, test_roll_cloak, test_dodge_feet, test_hud_layout, test_every_script_loads, test_n_fights_e2e.** What is not named here is free.
+
+**test_roll_cloak is green whole now** (6 of 8 red on e0eba0f1, 1231_205723): the hem stays under the highest of him and over the floor in all three ways, and goes round him 0.02 s after he goes over. test_roll_held (fixed 60), roll_key, dodge_feet, hud_layout and every_script_loads are green too.
 
