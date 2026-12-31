@@ -778,7 +778,8 @@ func _stands_at(x: float, z: float, sh: float, ch: float, mid: float) -> Vector2
 		var s := half * (2.0 * float(i) / float(HorseTerrain.UNDER - 1) - 1.0)
 		var g := _step_vf.surface_at(x + sh * s, z + ch * s) if _step_vf != null else terrain.foot_y(x + sh * s, z + ch * s, draft)
 		if all_under:
-			g = clampf(g, mid - HorseTerrain.UNDER_MOST, mid + HorseTerrain.UNDER_MOST)
+			var most := maxf(HorseTerrain.UNDER_MOST, absf(s) * HorseTerrain.UNDER_STEEP)
+			g = clampf(g, mid - most, mid + most)
 		sum += g
 		turn += g * s
 		long += s * s

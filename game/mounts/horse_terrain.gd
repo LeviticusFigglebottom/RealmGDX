@@ -263,6 +263,8 @@ func foot_y(x: float, z: float, swim_draft_m: float) -> float:
 ## her and her rider up in a twentieth of a second. `h`: (x, z) -> height.
 const UNDER := 5                   # places, the third under her middle (known already where her height is asked)
 const UNDER_MOST := 0.6            # m from the ground under her middle: a hole or a wall's top under one end is not where she stands
+const UNDER_STEEP := 0.58          # ... or what a slope of 30 degrees makes at that place, if it is more: a steep hill under her long stride at
+                                   # the gallop was cut off for a wall, and she lagged behind her own hill
 
 
 ## How far before and behind her middle the ground bears her at `speed`: her legs take up what is shorter than her stride, and at the
@@ -278,7 +280,8 @@ static func stance(h: Callable, x: float, z: float, yaw: float, half: float) -> 
 	var long := 0.0
 	for i in UNDER:
 		var s := half * (2.0 * float(i) / float(UNDER - 1) - 1.0)
-		var g := mid if s == 0.0 else clampf(float(h.call(x + sin(yaw) * s, z + cos(yaw) * s)), mid - UNDER_MOST, mid + UNDER_MOST)
+		var most := maxf(UNDER_MOST, absf(s) * UNDER_STEEP)
+		var g := mid if s == 0.0 else clampf(float(h.call(x + sin(yaw) * s, z + cos(yaw) * s)), mid - most, mid + most)
 		sum += g
 		turn += g * s
 		long += s * s
