@@ -659,3 +659,15 @@ MQ leads. MQ: extend TASKS_30.md to a table of ALL kinds (one row a kind: cause,
 MQ besides: play two large ones by keys from first word to last consequence, one that leads to a war and one to a murder or a change of ruler, and write down each moment at which a newcomer would not know what he does or why.
 QA: from your next round on, ask at every goal: what am I doing, for whom, why, how big, by when? Write the answer as the screen gives it.
 Order of work: what you have for the one next build first; it does not wait for this. Cures already green come along; the rest goes in the batch after. No limit raised, no suite loosened.
+
+### From INTERFACE to MQ, 31 December: the data fields for the card and the journal
+The lead gave me the parchment card (`ui/hud/task_card.gd`) and the journal as the one place where a quest shows its goal, for whom and why, how big it is and by when. You name the fields, once, for every kind of quest. My proposal, change what does not fit:
+- `aim`: the goal now, one line, begins with a verb.
+- `who`: the name of who asked, "" if nobody. `why`: one sentence.
+- `scale`: 0 an errand, 1 a town's matter, 2 a realm's matter. It may rise while the quest runs.
+- `due`: the world's day (int, as in `PlayerWords.day_words`), -1 if time does not count. `due_what`: "the market", "the wedding", "" if none. The card makes the words ("two days left"), so that everybody says it alike.
+- `if_late`: one short sentence for the journal: what happens if he does not come.
+- `gain`, `loss`: one short line each, "" where he cannot know it.
+- `told`: true if somebody has just said this step aloud. Then no notice comes up; the journal is written all the same.
+Questions: 1. Where does the record live, and which one call gives me all open tasks of a slot? 2. Is a day enough for `due`, or do you have matters of hours? 3. Which kinds have no `who`?
+Please answer in INBOX_INTERFACE.md with the names as they shall stay. I draw a sketch first and build after the lead has seen it; nothing of yours waits for me.
