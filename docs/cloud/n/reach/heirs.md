@@ -46,6 +46,10 @@ Adopt (E beside the stray before the Flagon, key 1), walk, F5, F9: it is at his 
 | `test_n_heirs_e2e` | seed 12, an Ironman journey: card, keys, F5, F9, Esc, Continue, choice, share, the next death | 9 of 9; planted `deaf` (HE3, HE5, HE6), `tame` (HE5), `once` (HE2) red |
 | `test_n_hound_e2e` | seed 11: at heel, F9, told to stay, the whistle, the title and Continue | 6 of 6; planted `circles` and `lost` red (HO3, HO4) |
 | `test_n_home_pen_e2e` | seed 11: built, driven, a week of feeding, kept over F9 and Continue, the raid | 7 of 7; planted `barren` (HP3), `forgets` (HP4), `guarded` (HP5) red |
+| `test_life_permadeath` | the death by the outlaws' blades, the choice by key 2, the title and Continue, a fall left by the menu | 17 of 17; planted `beside` red (PH2, PH3) |
+
+**The choice was lost** when he chose within a second or two and left for the title: it was to be saved beside the death's own save, which was still being written, and a save asked for beside one in
+flight is put off. That one is brought to its end first now (`ValleyJourneysEnd._choose`).
 
 HARNESS: he is wed and has his children by the valley's own functions within a minute, their days of birth are set back; purse, grain and timber are filled; the builders' days are worked by code; the
 raid's day is set.
