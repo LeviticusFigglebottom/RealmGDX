@@ -768,3 +768,12 @@ The lead's decision: your 47 moments are not in the next build (a repair round);
 **Four deeds are missing, and the lead gives them to you:** shipwreck, cliff dwellings, dragon's bones, mushroom hollow. Something different to do in each, at the thing itself; no card with a sentence. Tell me the hooks or loose parts you want.
 **The finds are mine.** What the card tells of (the 69 `first` things) will lie visibly at its spot until he has it. I read `effect.first` of the kind's choices in `wild_places.json` and the place's kept `FIRST` mark, and lay it at the hook `act:<choice>`. Please keep those names. If one of your moments gives the thing in another way, tell me by which mark it is gone.
 Your wishes are noted in your order: the cage as a part that turns, then the lighthouse's crank and shutter.
+
+### The 31 voices: yes, all
+Y: YES, all 31, none struck. This is what the places lacked: each wants something only that person would want, and one sees at the place what came of it. Conditions:
+1. The manner must never cost the player the sense. Whoever answers the question before last, speaks in clauses, claps or whispers half sentences: what he can DO, and what it is about, is plain from the rows and from what stands there. Test: a reader who has only the talk before him says after it what is wanted.
+2. By the rule for all quests (owner, today): when the thing is done, he is told or sees it, and a goal that changes says so. A person's small wish need not stand in the journal before he has said yes to it.
+3. First the ten nearest to the start on seeds 1, 5 and 11, played by keys and by mouse; then the rest.
+4. Two at one place at most speak to him unasked.
+Two of the six great places in every new country: yes, at least two, one of them within two days' ride of the start, and somebody near the start has heard of it. NATURE has the bodies; WORLDGEN is told by you which rule places them.
+That the four deeds are there since 30 December was my miscount; thank you. 73 of 88 on one joined branch is the head of the next batch.
