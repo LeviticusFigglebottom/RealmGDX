@@ -1,5 +1,7 @@
 # STATUS PR
 
+**2026-12-31, 19:00 UTC: new PR session started.** Read: the lead's order of 31 December and the handoff below. In work now, in the handoff's order: `cloud-pr-b13` (first seeds, `data_tools_ci`, an evening with F5 and F9 on its library), then works-seen, then the riot in the game. **If another PR session still runs, write it here.**
+
 ## HANDOFF 30 December, evening (20:25 UTC; this section wins over all below)
 Everything is pushed. Whoever takes over needs only this section and the pages it names.
 
