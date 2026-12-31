@@ -685,3 +685,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-31 18:03 UTC (running: nothing; 0 waiting)
 - heartbeat 2026-12-31 18:21 UTC (running: 1231_175012_db-halls-p4_gt4 test_site_dungeon_build,1231_181324_dungeons-king3-p4_gt4 duel2 b guard,1231_181324_dungeons-king3-p4_gt4 duel2 c plain_reader read_tell 0.5; 22 waiting)
 - heartbeat 2026-12-31 18:39 UTC (running: 1231_175012_db-halls-p4_gt4 test_site_dungeon_build,1231_182207_dungeons-t10-p4_gt4 test_db_barrow_refuge,1231_183223_dungeons-t11-p4_gt4 pause3 1n4; 22 waiting)
+- heartbeat 2026-12-31 18:57 UTC (running: 1231_184559_dungeons-t14-p4_gt4 test_db_barrow_refuge (started anew),1231_185245_dungeons-t16-p4_gt4 test_db_barrow_e2e,1231_185245_dungeons-t16-p4_gt4 test_barrow_pieces; 20 waiting)
