@@ -366,7 +366,7 @@ func _run() -> void:
 	var bread1 := v.session.m9_world.item_ledger.list_items(slot).size()
 	await _press("rations")
 	var bread2 := v.session.m9_world.item_ledger.list_items(slot).size()
-	var again := String(hall().last_result.get("reason_text", ""))
+	var again := LJ.hint_of(v, "rations")        # the row is shut by now, and says why
 	await _press("leave")
 	await _talk_kind(["trader", "common", "guard", "old"])
 	var g3n := _greet()
@@ -411,16 +411,19 @@ func _run() -> void:
 	var g4 := _greet()
 	var title := String((v.session.deeds.store.extra[v.session.deeds.person_of(slot)] as Dictionary).get("rank_title", ""))
 	await _end_talk()
-	var sour_key := String((_about("trader") + _about("guard") + _about("common"))[0])
-	await _talk_to(sour_key)
-	await _end_talk()
-	var npc_s := _npc(sour_key)
-	var op0 := _op(sour_key)
-	v.session.deeds.store.nudge_rel(npc_s, v.session.deeds.person_of(slot), -300 - op0)       # by code: he dislikes him
-	await _talk_to(sour_key)
-	var g4s := _greet()
-	await _end_talk()
-	v.session.deeds.store.nudge_rel(npc_s, v.session.deeds.person_of(slot), 300 + op0)
+	var sour_key := ""
+	var g4s := {}
+	for key: String in _about("trader") + _about("guard") + _about("common"):      # the first who has time for him: one who has none leaves the last talk's words standing
+		sour_key = key
+		var npc_s := _npc(key)
+		var op0 := _op(key)
+		v.session.deeds.store.nudge_rel(npc_s, v.session.deeds.person_of(slot), -300 - op0)       # by code: he dislikes him
+		if await _talk_to(key):
+			g4s = _greet()
+		await _end_talk()
+		v.session.deeds.store.nudge_rel(npc_s, v.session.deeds.person_of(slot), 300 + op0)
+		if not g4s.is_empty():
+			break
 	var all4: bool = String(g4n.get("news", "")) == "warden" and texts.size() == 2 and not str(texts).contains("NOT OF THE POOL") and String(g4.get("regard", "")) == "warden" \
 		and _in("talk", "warden", kind, g4.get("text", "")) and title == "Warden" and _in("talk", "warden", "sour", g4s.get("text", ""))
 	_gate("RG4", all4, "a Warden is spoken to as one, by each in his own way, and by one who dislikes him as he pleases",

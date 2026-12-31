@@ -507,4 +507,8 @@ func steal_from_stall(pt: Dictionary) -> Dictionary:
 		m.merchant_coin = maxi(0, int(m.merchant_coin) - int(rec.get("coin", 0)))
 		_kept_in_mind(tw, rec, String(who["name"]), minds, "%s's stall" % String(who["name"]).get_slice(" ", 0))
 	pr._done(rec)
+	if bool(rec.get("ok", false)) and bool(rec.get("identified", true)) and (minds or not (rec.get("witnesses", []) as Array).is_empty()):
+		var tl := ValleyLife.of(_valley()).provider("townlife") as TownLife
+		if tl != null and tl.handlers.has(TownGuild.PART):       # the guild of what lay on the stall hears of it too
+			(tl.handlers[TownGuild.PART] as TownGuild).stall_robbed(tl, _valley(), "s%d" % int((pt["rec"] as Dictionary).get("settlement_id", 0)), (pt["stall"] as Dictionary).get("goods", []))
 	return rec
