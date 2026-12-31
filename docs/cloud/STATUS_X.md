@@ -5,9 +5,10 @@
 **DO NOT TAKE these X branches: `-rooms`, `-stall`, `-assize`, `-locks`, `-join14`, and the two I pushed today just before 19:00, `cloud-x-p4` f6fbdf2d60 and `cloud-x-b14` 7349690947.** W found it: under them lies ROOMS' `baae5cedf1`, a pass that was to wait. My two new ones repeated the mistake. Nothing is force-pushed or deleted; they stay and are struck. **The READY words for them further down no longer hold.** In their place:
 | Part | Branch | State |
 | --- | --- | --- |
-| **Every house one can buy can be lived in; one tells the town's matter, the rest have an opinion** (neither is in batch 11) | `claude/cloud-x-homes-p4` = 70c780f260 + the clean `cloud-x-b11` fb09fef40b | merged without a clash, **not run yet**; meant for this round |
+| **Every house one can buy can be lived in; one tells the town's matter, the rest have an opinion** (neither is in batch 11) | `claude/cloud-x-homes-p4` = 70c780f260 + the clean `cloud-x-b11` fb09fef40b | 05a906adae on batch 11 as named, no clash with `cloud-z-p4`. **20:15 UTC: every script, own_rooms, life_house_inside, life_home_country 14/14, curfew_country, life_lines, valley_matters, inn_town, guild_live, life_regard green on it;** the tools list, the thief's day and four more are running, then READY |
 | The stall, the guild's say, two cards at one door | W's `cloud-w-stall-join` | W's |
-| The bench (A36, P32) and the locks (A30) | to be laid as X's own commits on W's join | next, for batch 14 if the lead wants them |
+| **X's journeys by the mouse alone** (`MOUSE=1` for `town_drive.gd`: the pointer led to each row and clicked, in a view of 1600x900) | `claude/cloud-x-mouse-p4`, on the houses and T's pointer cure | a house bought, slept in and furnished in the country that way, green up to HC5, still running; WIP |
+| The bench (A36, P32) and the locks (A30) | `claude/cloud-x-law-b14` dc709aaa89: X's own commits on W's join c8f083d770 | merged, its suites are waiting here and at the gate; for batch 14 if the lead wants them |
 
 **2026-12-30 14:50 UTC: new session started (eighth X session).** `cloud-x-rooms` 31c7b8c3f9 stays READY as named below. If another X still runs, write it here and I yield.
 
