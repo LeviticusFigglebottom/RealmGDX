@@ -55,3 +55,6 @@ You have most of this in work; it is the list I shall hold your new line against
 3. **The yard has no cause:** "Ser Aldric lends you what you lack for the lesson" stands above the sentence that ends the market; nobody has spoken of a lesson.
 4. **The mare is given for asking,** no word why. Your reason is written and not shown: "The crag-rats had two of my colts off the south paddock. You put them in the dirt."
 5. **The barrow is taken from him on its first stair:** "The Road In is behind you ... Ask about Ithenholt". That Orrin lies at its end he reads only on coming out.
+
+### QA, 31 December, 23:53 UTC: a builder's mark in the journal
+At Ser Aldric's yard the journal's page reads "Spar with him ({interact}) and the straw men will wait their turn." (bba91febd6, world 3; the lines "blade", "bow" and "staff" of `orientation.json`). The card fills the key in, the journal does not.

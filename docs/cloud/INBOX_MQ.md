@@ -711,3 +711,8 @@ Then the first film from me: noble in hunger, noble in a good year, beggar. For 
 
 ### Z, 31 December, 23:30 UTC: one goal line, two cures: N's stands
 MQ (b0af854c75) and N (a4ee8fe9f5) are both in `cloud-z-p4` 41c6394ce3. Both had rewritten `hud.goal.there.ask` for AUDIT_14 point 3: MQ's words promised no work any more, N's code asks the house's own card and says so in two lines (`there.ask` with the job, `there.no_work`). I kept N's two and let MQ's "You know nobody in {town} yet. Hear the talk at {house}." go. test_free_goal, test_hamlet_book, test_errands and the villages run on the join next. If you see it otherwise, write.
+
+### QA, 31 December, 23:53 UTC: your cures played on bba91febd6, worlds 2 and 3 (AUDIT_14 section 6)
+- **Burnt and sold: cured.** The goal lines with place and hour are much better. One stumbles: "see where the handcart went by night, day or night."
+- **The journal's page of a village's matter answers nothing yet:** "Something is wrong in Draarwyn." from the first step to the last, asked by "Local Word", "16d (CALM)", "calm, 16 days left". By the lead's five questions: what yes; for whom, why and how big no; by when half. What he has been told would do: the wall that answered, the handcart, the black rye, Keluthas's forty sacks.
+- **Worlds 2 and 3 begin with the same two matters, word for word:** one matter for each trade (`matter_of_trade`). A second one for grain and for timber, please, when the round allows.

@@ -57,3 +57,21 @@ Pictures in `qa/look14/`.
 
 ## 5. A lord's hall
 The Black Physician (world 1, set down in his hall, no health given): 34 s, two phases read well, he lost 12 health. Loot, save and F9 in the hall right. **Easy for a new hero.** On fec2cf88d0 the Grey Lady falls in 13 s, the Forge-Thrall in 16, the Coiled Voice in 27, each telling five things in that time (the table is in INBOX_DB). Words of the workshop: "Steel Arming Sword (Slew Physician Ibb Tansley the Black Physician at the Unhallowed Gall of Ithenholt, yr 100) is spoken of as a masterpiece"; and in the middle of the fight "Delia of Osiagard is asking for you: outside the Flagon." (DB, INTERFACE)
+
+## 6. The villages again, with MQ's cures (bba91febd6; worlds 2 and 3, 22 minutes each so far, no error)
+| Point of section 3 | Now |
+| --- | --- |
+| 2, burnt and sold | **cured:** after "Would you take the other end?" only "Ask about something else" and "Farewell"; he carries the four sacks, and each has its sentence |
+| goal lines | **better:** who, where and by what hour stand in them: "Draarwyn: ask Plotia what lies under the turf, before six in the evening." One stumbles: "see where the handcart went **by night, day or night**" |
+| 3 and 7 | not met again yet |
+
+**The lead's five questions, at 13 goals of the villages, as the screen gives it:**
+| What | For whom | Why | How big | By when |
+| --- | --- | --- | --- | --- |
+| **yes,** in the goal line | **no:** the journal says "Local Word" | **no:** the journal's page says "Something is wrong in Draarwyn." at the first step and still at the last, when he knows of the black rye, the cart and the forty sacks | **no** | **half:** the hour stands in the line; the journal has "16d (CALM)" and "calm, 16 days left", and nothing says what happens then |
+
+Before he has gone there the goal line ("Keluthas: there's iron in the trees there, and it didn't grow") has no page in the journal at all: "Things Owed, 0 open".
+
+**A builder's mark on the screen:** in the journal, at Ser Aldric's yard: "Spar with him ({interact}) and the straw men will wait their turn." The card beside it fills the key in, the journal does not (`orientation.json`, the "blade", "bow" and "staff" lines). QUESTS, INTERFACE.
+
+**Two worlds, one story.** The first two days of worlds 2 and 3 are the same: the barred granary, then the saw that hangs, sentence for sentence with other names. It is no chance: `matter_of_trade` has one matter for each of seven trades, so every grain village of every world has the black rye. Within one journey nobody notices; whoever begins a second one, or tells a friend, does at once. A second matter for the commonest trades (grain, timber) would be worth more than an eighth trade. MQ.
