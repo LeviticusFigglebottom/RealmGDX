@@ -11,6 +11,11 @@ taken by GT6: suites test_tall_foe_in_hall, test_room_lens, test_whole_or_gone, 
 - WG4: one tick with a leap of 0.48 and 0.47 m on the way into the corner (0.45 allowed).
 So "never into a wall or past one" is paid for with nearness; the arm at those moments is 0.40 to 0.54 m, where fading him out or his own eyes would have been the older answer.
 
+**test_room_lens on 31025fda: 19 of 24, 5 red (2 on roomx).** All five in the small house, the upper floor is green:
+- RL3, new: the lens leaps 1.95 and 1.79 m in one tick, looking round at the corner by the post after 0.27 s; most likely the change to "the other shoulder" or "over him" done in one step (the commit's own words; not traced). 0.33 m was the most on e33b01d5.
+- RL2: in the middle of the picture in 304 and 333 of 1522 ticks (165 and 193 before).
+- RL4, new: with his back to the wall he is cut in 10 ticks, by a hair (hips -1.02, arm 0.36).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_tall_foe_in_hall | 31025fda | **FAIL** rc=2 | 40 | 3.6 | 0 |
