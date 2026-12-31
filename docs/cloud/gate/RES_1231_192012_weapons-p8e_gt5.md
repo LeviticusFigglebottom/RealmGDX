@@ -1,4 +1,4 @@
-# Result 1231_192012_weapons-p8e_gt5 (partial, 19:50 UTC, by GT5; 2 of 12)
+# Result 1231_192012_weapons-p8e_gt5 (partial, 19:57 UTC, by GT5; 3 of 12)
 - taken by GT5, 2026-12-31 19:25 UTC
 - branch: claude/prod-weapons-p8 @ 1973f33f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,12 +6,25 @@
 |---|---|---|---|---|---|
 | test_whole_or_gone | **red** (exit 1) | 1 | 0.0 | 1 | 0 |
 | test_tight_camera | PASS | 121 | 3.4 | 0 | 0 |
+| test_whole_or_gone_second_hips_renamed | **red** (exit 8) | 193 | 3.4 | 0 | 0 |
 
 Still to come: test_wall_camera, test_near_things, test_tall_foe_in_hall, test_big_foe_camera, test_lock_choice, test_lock_sight, test_camera_lock_mouse, test_hero_framing, test_actor_fade_and_stick, test_combat_blow_order
 
 ### test_whole_or_gone: failing lines
 ```
 SCRIPT ERROR: Parse Error: There is already a variable named "hips" declared in this scope.
+```
+
+### test_whole_or_gone_second_hips_renamed: failing lines
+```
+  [FAIL] WG4 :: a host without one: 1 ticks, the worst: 0.49 m, into the corner after 0.00 s, own view 0.00, faded 0.00, arm 3.95
+  [FAIL] WG7 :: a host without one: 224 ticks, the worst: 2.18 s on end, into the corner after 0.00 s, own view 0.00, faded 0.00, arm 3.95
+  [FAIL] WG5 :: a host without one: in the corner the view is his own 0.00, his hands false
+  [FAIL] WG7 :: the Flagon's upper floor, a host without one: 18 ticks, the worst: 0.42 s on end, looks round in the passage after 0.00 s, own view 0.00, faded 0.00, arm 4.00
+  [FAIL] WG4 :: a host with its own view: 1 ticks, the worst: 0.49 m, into the corner after 0.00 s, own view 0.00, faded 0.00, arm 3.25
+  [FAIL] WG7 :: a host with its own view: 234 ticks, the worst: 2.33 s on end, into the corner after 0.02 s, own view 0.00, faded 0.00, arm 3.25
+  [FAIL] WG5 :: a host with its own view: in the corner the view is his own 0.00, his hands false
+  [FAIL] WG7 :: the Flagon's upper floor, a host with its own view: 23 ticks, the worst: 0.50 s on end, looks round in the passage after 0.02 s, own view 0.00, faded 0.00, arm 3.25
 ```
 
 ## Notes
