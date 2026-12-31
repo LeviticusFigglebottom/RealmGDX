@@ -1,6 +1,6 @@
-# Result 1231_205845_people-fe3-run-it-TEN-times_gt9 (part, 2 to come, by GT9)
+# Result 1231_205845_people-fe3-run-it-TEN-times_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-people-p4 @ 4904c836; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **8 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 21:10 UTC: test_first_evening_keys, all ten runs, one after another beside other games.**
 
@@ -16,6 +16,7 @@
 | test_first_evening_keys (run_06) | 4904c836 | pass | 259 | 6.5 | 0 |
 | test_first_evening_keys (run_07) | 4904c836 | pass | 279 | 6.3 | 0 |
 | test_first_evening_keys (run_08) | 4904c836 | pass | 255 | 6.6 | 0 |
+| test_first_evening_keys (run_09) | 4904c836 | pass | 277 | 6.3 | 0 |
 
 **test_first_evening_keys (run_03)** @ 4904c836 (rc=1, 279 s)
 ```
