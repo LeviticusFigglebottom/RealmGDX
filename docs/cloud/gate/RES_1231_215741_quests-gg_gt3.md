@@ -1,13 +1,13 @@
-# Result 1231_215741_quests-gg_gt3 (part, 1 to come, 22:07 UTC, by GT3)
+# Result 1231_215741_quests-gg_gt3 (FINAL, 22:08 UTC, by GT3)
 - branch: claude/prod-quests-p4 @ 6d6fbaf1a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_take_over_anyone.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_take_over_lord: Wilkin is passed over now and the lord meets his four people; TA09 is still red, for one reason only: `_card_words()` is " {  } | {  } | {  } ".** It reads `way_offer()`, `beat()` and `way_words()`, and since 0e5e60fb18 the offer is not put to one who takes over a life (valley_orientation.gd:402). `words.contains(who["name"])` cannot come true any more. The name does stand on the page of the menu where he is chosen ("You live as Juta of Selilmar, noble of Pellaemund, aged 68 ..."), so the row could ask there.
 
 **One thing a player loses with that page,** if it is nowhere else: on the base it told the lord "Your word carries at the War Council Table: taxes, peace, the levies and the town walls. The Realm Ledger (\) shows your realm. Your mare Bramble is stabled with Maud Harrow, at the edge of town." (`offer_takeover.skip_hint`). By the logs of this suite nothing says it now. Is it said on another way?
 
 **test_take_over_servant, TA10: the same.** Everything the game does is right (Bertha has her post, her lord Edda of Noristead, two of her people greet her by name); what fails is `words.contains(...)` on the empty page: "servant in the house of ..." and "share a roof" / "nobody at home". So with the page he also loses the word about who lives under his roof.
+
+test_take_over_anyone: not run here, all three run on e44b3e04c8 (RES_1231_220719_quests-hh_gt3).
 
 0 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 

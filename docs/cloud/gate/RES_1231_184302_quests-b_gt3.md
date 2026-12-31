@@ -1,9 +1,7 @@
-# Result 1231_184302_quests-b_gt3 (part, 2 to come, 22:00 UTC, by GT3)
+# Result 1231_184302_quests-b_gt3 (FINAL, 22:08 UTC, by GT3)
 - branch: claude/prod-quests-p4 @ 6d6fbaf1a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_first_evening, test_leaving_asks.** Whoever takes one of these: name it in your RES file, and it leaves this list.
-
-**test_z_first_hour on 704c14e9e4 (green); test_leaving_asks and test_first_evening on 6d6fbaf1a8; test_compass_goal and test_your_place stand in RES_1231_194048_quests-i_gt3.** Free: the other ten of this request.
+**test_z_first_hour on 704c14e9e4: green. The rest had not begun: superseded by 1231_220719_quests-hh** (test_first_evening, and test_leaving_asks unasked, stand in RES_1231_220719_quests-hh_gt3).
 
 1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
