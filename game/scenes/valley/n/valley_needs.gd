@@ -978,6 +978,7 @@ func drink(slot: int, clean: bool, law_line := "") -> Dictionary:
 		return {"ok": false}
 	drain_to_now(slot, false)
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "water", "amount": 60.0 if clean else 50.0, "tainted": not clean})
+	WorldAudioBridge.told(host, "hand.drinks" if clean else "hand.scoops")
 	var who := host.get(&"player_actor") as Node3D if host != null else null
 	if who != null and world != null and world.overworld != null and world.overworld.built_waters != null:
 		var rim: Vector3 = world.overworld.built_waters.drink_at(who.global_position)

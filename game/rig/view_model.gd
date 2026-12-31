@@ -1258,10 +1258,9 @@ func _bow_fp(_grip: Vector3) -> Vector3:
 	var nw := anim._bow_nock_w()
 	if nw > 0.0:
 		out += Vector3(0.22, -0.30, 0.30) * nw
-	if anim._bow_hold_t > 0.0:
-		var a := 0.004 + 0.008 * clampf(anim._bow_hold_t / 2.5, 0.0, 1.0)
-		var t := anim.t
-		var tr := Vector3(sin(t * 41.0), sin(t * 53.0 + 0.7), 0.0) * a
+	var strain := anim.bow_strain()
+	if strain > 0.0:
+		var tr := anim.bow_shake() * Vector3(1.0, 1.0, 0.0) * 0.02 * strain
 		out += tr
 		bow_off += tr * 0.7
 	if anim._bow_rel_t >= 0.0:

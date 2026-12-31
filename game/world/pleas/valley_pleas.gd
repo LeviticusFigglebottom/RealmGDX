@@ -30,6 +30,7 @@ var _card: InteractionCardPresenter = null
 var _ctx: Dictionary = {}             # the open card: {qid, role, after}
 var _said := ""
 var _fight: Dictionary = {}           # {qid, end, fid, at, fall}
+var _fights := 0                      # fights begun since the journey was opened
 var _bodies: StandIns = null
 var _body_sig := ""
 var _board_sig: Array = []
@@ -621,9 +622,9 @@ func _end(lv: Node, s: ValleySession, run: Dictionary, end: String, pay: int) ->
 				opts.erase("chronicle")
 				s.quest_director.deed_deliver_goods(s.chronicle, slot, int(run["place"]), String(q.get("good_theme_id", "grain")), 400, s.quest_log)
 			opts["caravan_id"] = cart
-		_town_sees(lv, s, run, String(e.get("people", "")), opts)
+		_town_sees(lv, s, run, String(e.get("people", "")), opts, _whom(run, e))
 	else:
-		_town_sees(lv, s, run, String(e.get("people", "")), {})
+		_town_sees(lv, s, run, String(e.get("people", "")), {}, _whom(run, e))
 		var dk := String(e.get("dk", {"settle_debt": "TRADE", "mediate_feud": "MEDIATE", "rescue_missing": "RESCUE", "escort_caravan": "ESCORT", "kill_bandit_captain": "KILL"}.get(chron, "")))
 		var target := String((run["people"].get(String(e.get("target", "")), {}) as Dictionary).get("id", "0")).to_int()
 		var vs := ValleyLife.of(lv).provider(ValleyStories.NAME) as ValleyStories
@@ -660,13 +661,20 @@ static func _cart_of(s: ValleySession, q: Dictionary) -> int:
 	return other
 
 
-## What he did, as the town knows it (whoever saw it), with the Chronicle's own deed when `more` names one.
-func _town_sees(lv: Node, s: ValleySession, run: Dictionary, kind: String, more: Dictionary) -> void:
+## The name of the one an end is about ("" none): the end's own `whom`, else whom it was done to, else the kind's `whom`.
+static func _whom(run: Dictionary, e: Dictionary) -> String:
+	var role := String(e.get("whom", e.get("target", PleaBook.run_def(run).get("whom", ""))))
+	return String((run["people"].get(role, {}) as Dictionary).get("name", ""))
+
+
+## What he did, as the town knows it (whoever saw it), with the Chronicle's own deed when `more` names one. `whom`: the people of a
+## notice are not the town's own (the store has no person for them), so the talk is given the name.
+func _town_sees(lv: Node, s: ValleySession, run: Dictionary, kind: String, more: Dictionary, whom := "") -> void:
 	if kind == "" and not more.has("chronicle"):
 		return
 	var dp: Variant = lv.get(&"deeds_presenter")
 	var eyes: Array = (dp as ValleyDeedsPresenter).observers() if dp is ValleyDeedsPresenter and is_instance_valid(dp) else []
-	var opts := {"pos": (lv.get(&"player_actor") as Node3D).global_position, "observers": eyes, "magnitude": 0.8, "subkind": "plea"}
+	var opts := {"pos": (lv.get(&"player_actor") as Node3D).global_position, "observers": eyes, "magnitude": 0.8, "subkind": "plea", "whom": whom if whom != "" else _whom(run, {})}
 	if kind == "Kill":
 		opts["flags"] = PeopleEnums.DF_SELF_DEFENCE
 	opts.merge(more)
@@ -711,7 +719,10 @@ func _draw_on(lv: Node, run: Dictionary, w: Dictionary) -> Dictionary:
 	var f: Dictionary = w["fight"]
 	var role := String(f["name"])
 	var at := spot(lv, run, role)
-	var fid := "plea_%s_%d" % [String(run["qid"]), Time.get_ticks_msec() % 100000]
+	# His blade and his pack are drawn from this name: the journey's own minute and the fights since it was opened make it,
+	# never the machine's clock, or the same journey played the same way gives another blade.
+	_fights += 1
+	var fid := foe_name(enc, "plea_%s_%d" % [String(run["qid"]), _tick(_session(lv))], _fights)
 	var spec := {"id": fid, "display_name": String(run["people"][role]["name"]), "kind": "bandit", "faction": "plea", "role": &"bandit", "gear_kit": &"outlaw", "archetype": "falchion",
 		"material_tier": "iron", "shield_kind": "", "armor_type": "leather", "armor_dr": 0.1, "impact_material": "flesh", "hp": FIGHT_HP, "poise": 30.0,  # theme-lint: ok (combat spec keys and material tier ids)
 		"attack_damage": FIGHT_DAMAGE, "attack_poise": 12.0, "windup_sec": 0.55, "active_sec": 0.15, "recover_sec": 0.55, "guard_break": false, "move_speed": 3.0, "hostile": true,
@@ -724,6 +735,14 @@ func _draw_on(lv: Node, run: Dictionary, w: Dictionary) -> Dictionary:
 	_fight = {"qid": run["qid"], "end": String(f["won"]), "fid": fid, "at": at, "fall": lv.get(&"last_defeat")}
 	_close(lv)
 	return {"ok": true, "way": String(w["id"]), "fid": fid}
+
+
+## The name of a fight's foe: `stem` and the number of the fight, or the next number nobody in the land has, who stands or
+## lies there. (The count begins anew when a journey is loaded, and that may be in the same minute.)
+static func foe_name(enc: Object, stem: String, n: int) -> String:
+	while not (enc.call(&"get_target_status", "%s_%d" % [stem, n]) as Dictionary).is_empty():
+		n += 1
+	return "%s_%d" % [stem, n]
 
 
 func fight_id() -> String:

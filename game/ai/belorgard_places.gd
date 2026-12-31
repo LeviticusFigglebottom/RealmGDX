@@ -11,6 +11,7 @@ var seat_order: Dictionary = {}  # zone -> Array[String] seat ids in data order
 var loops: Dictionary = {}       # loop -> PackedVector2Array
 var homes: Dictionary = {}       # lot -> {door: Vector2, out: Vector2, seat: Vector2}
 var activities: Dictionary = {}
+static var planted_no_keep := false  # op_lint: static ok, a test's planted fault: residents take the kept places too
 var _world: Object = null
 var _holder_seat: Dictionary = {}   # person key -> seat id
 
@@ -87,6 +88,7 @@ func setup(world: Object = null) -> void:
 				"yaw": yaw + deg_to_rad(float(s.get("yaw_deg", 0.0))),
 				"kind": String(s.get("kind", "bench")),
 				"holder": "",
+				"keep": bool(s.get("keep", false)),       # for a player: no resident claims it
 			}
 			ids.append(sid)
 		seat_order[zk] = ids
@@ -225,7 +227,7 @@ func claim_seat(zone: String, who: String, near: Vector2 = Vector2.INF) -> Dicti
 	for i in order.size():
 		var sid := String(order[i])
 		var s: Dictionary = seats[sid]
-		if String(s["holder"]) != "":
+		if String(s["holder"]) != "" or (bool(s.get("keep", false)) and not planted_no_keep):
 			continue
 		var d := float(i) if near == Vector2.INF else (s["pos"] as Vector2).distance_to(near)
 		if d < best_d:

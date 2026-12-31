@@ -271,6 +271,26 @@ static func cast_person(snap: Dictionary, rule: String, taken: Dictionary) -> Di
 	return _best(snap, roles, spec.get("score", {}), ours, home, taken, rule, [int(rrow.get("leader", 0))])
 
 
+## The first names a line has already, and the ruler's, whom everybody names: a second Hamon is only taken when there is no other
+## (blind reading 6: "Hamon of Elegard is the villain, Hamon of Halilmere the judge. I had to reread"). Kept in `taken` beside the ids.
+const SAME_NAME := 1 << 30
+static var planted_same_name := false        # tests only: as before, whoever scores best
+
+
+static func first_name(nm: String) -> String:
+	return "~" + nm.get_slice(" ", 0)
+
+
+static func names_taken(snap: Dictionary, cast: Dictionary, taken: Dictionary) -> void:
+	index(snap)
+	var lord := notable(snap, int(realm_row(snap, int(snap.get("realm", 0))).get("leader", 0)))
+	if not lord.is_empty():
+		taken[first_name(String(lord.get("name", "")))] = true
+	for e: Dictionary in cast.values():
+		if String(e.get("kind", "")) in ["person", "figure"]:
+			taken[first_name(String(e.get("name", "")))] = true
+
+
 static func _best(snap: Dictionary, roles: Array, weights: Dictionary, realm: int, home: int, taken: Dictionary, rule: String, exclude: Array) -> Dictionary:
 	# who comes to him out of his own past (the old teacher) is nobody else's officer: she met him twice in a minute, once as a stranger
 	var partner := int((snap.get("past", {}) as Dictionary).get("partner_id", 0)) if snap.get("past") is Dictionary else 0
@@ -284,6 +304,8 @@ static func _best(snap: Dictionary, roles: Array, weights: Dictionary, realm: in
 		if realm != 0 and int(n.get(FIELD_REALM_OF, 0)) != realm:
 			continue
 		var sc := _score(n, weights, home)
+		if taken.has(first_name(String(n.get("name", "")))) and not planted_same_name:
+			sc -= SAME_NAME
 		if sc > best_sc or (sc == best_sc and pid < int(best.get("id", 0))):
 			best_sc = sc
 			best = n

@@ -11,6 +11,7 @@ const NODE_NAME := "FlagonHall"
 
 var host: Node = null
 var last_result := {}
+static var planted := ""                        # tests: "stranger" (a round makes him known to nobody, as it was)
 var _card: InteractionCardPresenter = null
 var _open := ""
 
@@ -238,12 +239,14 @@ func choose(id: String) -> Dictionary:
 				return {"ok": false, "line": needs.say("short")}
 			needs.serve_stew(slot)
 			hero.vitals.hp = minf(hero.vitals.max_hp, hero.vitals.hp + num("stew_mends"))
+			WorldAudioBridge.told(_lv(), "hand.mug")
 			return {"ok": true, "line": ScreenWords.w("valley.hall.stew_eaten")}
 		"ale":
 			if not needs._charge(slot, int(num("ale_cp"))):
 				return {"ok": false, "line": needs.say("short")}
 			_lv().session.submit_sim_command(slot, &"needs_consume", {"kind": "drink", "amount": 40.0})
 			hero.vitals.stamina = minf(hero.vitals.max_stamina, hero.vitals.stamina + num("ale_wind"))
+			WorldAudioBridge.told(_lv(), "hand.drinks")
 			return {"ok": true, "line": ScreenWords.w("valley.hall.ale_drunk")}
 		"round":
 			if not needs._charge(slot, int(num("round_cp"))):
@@ -251,10 +254,14 @@ func choose(id: String) -> Dictionary:
 			var with := company()
 			var dl: ValleyDeeds = _lv().session.deeds
 			var me := int(dl.person_of(slot))
+			var mem: DialogueMemory = dl.dialogue.memory(me)
+			var at_home := KnownHere.greeting(dl.store, me) != ""      # (who has always lived here is met by name anyway)
 			for a: ValleyResidents.Agent in with:
 				var pid := int(dl.person_by_key(a.key))
 				if pid != 0:
 					dl.store.nudge_rel(pid, me, int(num("round_goodwill_pm")), 10, 0)
+					if not mem.last_talk.has(pid) and not at_home and planted != "stranger":      # whoever drank on him tonight does not greet "a new face" (QA AUDIT_12 row 3)
+						mem.mark_talk(pid, int(dl.store.day_of(int(dl.store.tick))))
 			_own_state()["round_day"] = _day()
 			return {"ok": true, "heads": with.size(), "line": ScreenWords.w("valley.hall.round_drunk", {"who": String((with[0] as ValleyResidents.Agent).speaker)})}
 		"sign":

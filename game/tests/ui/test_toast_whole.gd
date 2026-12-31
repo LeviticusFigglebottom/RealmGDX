@@ -8,10 +8,19 @@ extends SceneTree
 ##   TW6 a line that is no longer so and had to wait is not said late; what waited with it is
 ##   TW7 planted: one taken back that comes all the same is seen
 ##   TW9 the same line never comes twice while a fight lasts, and may come again in the next
+##   TW10 in a long fight with four lines waiting, what has just happened is told next, and what belongs to one moment in its order;
+##        planted, as it was: the newest of all is never told
+##   TW11 the hour a wait has brought him to is told at once or never (TW12 planted: told an hour late, it is seen)
+##   TW17 in a fight his own deed is told at once though a hint of the place has just come up, and the hint after it; TW18 planted: it waits
+##   TW21 in a fight a cry waits its turn; whoever cried it and is dead by then is not heard; planted, as it was: the dead man calls
+##   TW22 a cry never waits: it is there at once, what stood unread comes again after it, a second cry on its heels is not kept
+##   TW23 a line that is true only for a while and is no longer so when its turn comes is not said; planted, it is
+##   TW24 what a cry pushes aside comes back once at most, and not at all when it has stood for two seconds; planted, it comes every time
 ##   TW5 planted: without the waiting the long line is never seen again
 ## godot --headless --path game --script res://tests/ui/test_toast_whole.gd
 
 const HudT := preload("res://scenes/valley/valley_hud.gd")
+const DeedsT := preload("res://scenes/valley/valley_deeds_presenter.gd")
 
 var _good := 0
 var _bad := 0
@@ -127,6 +136,28 @@ func _run() -> void:
 			hud.tick_hud_effects(0.05)
 	HudT.planted_fight_again = false
 	_ok(times[false] == 1 and int(times[true]) > 3, "TW9 the same line once in a fight; planted, again and again", str(times))
+	for planted_old: bool in [false, true]:
+		HudT.planted_old_first = planted_old
+		hud.set_blade(false, 99.0)
+		hud.toasts_anew()
+		p = []
+		for t in 1600:
+			hud.set_blade(t < 1400, 0.05)
+			if t < 240 and t % 40 == 0:                # every two seconds of the fight something is said that takes long to read
+				hud.show_toast("Blow number %d falls, and it is told in a line that takes a good long while to read to its very end, longer than two seconds." % (t / 40))
+			if t == 250:                               # and then it is over
+				hud.show_toast("He falls.")
+				hud.show_toast("You take the sword he kept.")
+			if hud._status_toast_timer > 0.0 and (p.is_empty() or p[-1] != hud._status_toast_lbl.text):
+				p.append(hud._status_toast_lbl.text)
+			hud.tick_hud_effects(0.05)
+		var fell := p.find("He falls.")
+		var took := p.find("You take the sword he kept.")
+		if planted_old:
+			_ok(took < 0, "TW10 planted, as it was: what he kept is never told", str(p))
+		else:
+			_ok(fell >= 0 and took == fell + 1 and p.slice(took + 1).all(func(x: String) -> bool: return x.begins_with("Blow")), "TW10 what has just happened is told next, in its order", str(p))
+	HudT.planted_old_first = false
 	hud.set_blade(false, 99.0)
 	hud.show_toast("Saved.")
 	await process_frame
@@ -149,6 +180,122 @@ func _run() -> void:
 		else:
 			_ok(not late and _all(p).contains("quiet again"), "TW6 what is no longer so is not said late; what waited beside it is", str(p))
 	HudT.planted_stale = false
+	for planted: bool in [false, true]:
+		HudT.planted_late = planted
+		hud.toasts_anew()
+		hud._status_toast_timer = 0.0
+		hud.show_toast_now("You wait 1 h. It is 19:01.")
+		var first := hud._status_toast_lbl.text.contains("19:01")
+		hud.tick_hud_effects(0.2)
+		hud.show_toast(long)
+		p = await _panels(hud)
+		var again := p.any(func(x: Array) -> bool: return String(x[0]).contains("19:01"))
+		if planted:
+			_ok(again, "TW12 planted: an hour told when it is past is seen", str(p))
+		else:
+			_ok(first and not again and _all(p).contains(long), "TW11 what is true only now is said at once or never", str(p))
+	HudT.planted_late = false
+	for planted: bool in [false, true]:
+		HudT.planted_hint_stays = planted
+		hud.set_blade(false, 99.0)
+		hud.toasts_anew()
+		hud._status_toast_timer = 0.0
+		hud.set_blade(true, 0.05)
+		var husk := "A husk hangs from the roof in there, with bones on the floor under it. A thread runs from it down the wall beside the way in."
+		hud.note_hint(husk)
+		hud.show_toast(husk)
+		hud.tick_hud_effects(0.3)
+		hud.show_toast("The stone tears the web.")
+		var at_once := hud._status_toast_lbl.text == "The stone tears the web."
+		p = await _panels(hud)
+		if planted:
+			_ok(not at_once, "TW18 planted: his deed waits behind a hint", str(p))
+		else:
+			_ok(at_once and p.size() == 2 and String(p[1][0]) == husk, "TW17 his deed is told at once, the hint of the place after it", str(p))
+	HudT.planted_hint_stays = false
+	# in a fight a cry waits its turn, and whoever cried it dies meanwhile (QA AUDIT_13, H1)
+	for planted: bool in [false, true]:
+		DeedsT.planted_dead_wait = planted
+		hud.forget_toasts()
+		hud.set_blade(true, 0.1)
+		hud.show_toast("Marta: Not in my house! (%s)" % planted)
+		hud.tick_hud_effects(0.1)
+		var cries: Array = [[7, "Orin: Guards! GUARDS! (%s)" % planted], [8, "Wendel: Murder! (%s)" % planted]]
+		for c: Array in cries:
+			hud.show_toast(String(c[1]))
+		cries = DeedsT.hush_the_dead(cries, {7: {"flags": 0}, 8: {"flags": PeopleEnums.P_ALIVE}}, hud)
+		p = await _panels(hud)
+		if planted:
+			_ok(_all(p).contains("Orin") and cries.size() == 2, "TW21 planted, as it was: the dead man calls for the guards", str(p))
+		else:
+			_ok(not _all(p).contains("Orin") and _all(p).contains("Wendel") and cries.size() == 1, "TW21 a dead man's cry that still waits is not said; the living man's is", str(p))
+	DeedsT.planted_dead_wait = false
+	for planted: bool in [false, true]:
+		HudT.planted_cry_waits = planted
+		hud.set_blade(false, 99.0)
+		hud.forget_toasts()
+		hud.set_blade(true, 0.1)
+		hud.show_toast("Marta saw you, and two others.")
+		hud.tick_hud_effects(0.1)
+		hud.show_shout("Orin: Guards! GUARDS!")
+		var at_once: bool = hud._status_toast_lbl.text.contains("Orin")
+		hud.tick_hud_effects(0.1)
+		hud.show_shout("Wendel: Murder!")
+		p = await _panels(hud)
+		var orin := p.filter(func(x: Array) -> bool: return String(x[0]).contains("Orin")).size()
+		if planted:
+			_ok(not at_once and orin == 1, "TW22 planted, as it was: the cry comes when its turn does", str(p))
+		else:
+			_ok(at_once and orin == 1 and _all(p).contains("Marta saw you") and not _all(p).contains("Wendel"), "TW22 a cry is there at once and never late; what it pushed aside is read after it", str(p))
+	HudT.planted_cry_waits = false
+	for planted: bool in [false, true]:
+		HudT.planted_stale = planted
+		hud.set_blade(false, 99.0)
+		hud.forget_toasts()
+		hud.set_blade(true, 0.1)
+		var so := {"comes": true, "burns": true}
+		hud.show_toast("The door is barred.")
+		hud.tick_hud_effects(0.1)
+		hud.show_toast_while("Rusk of the watch is asking after you.", func() -> bool: return bool(so["comes"]))
+		hud.show_toast_while("The wind is carrying sparks.", func() -> bool: return bool(so["burns"]))
+		so["comes"] = false
+		p = await _panels(hud)
+		_ok(_all(p).contains("Rusk") == planted and _all(p).contains("sparks"), "TW23 %s" % ("planted: what is no longer so is said all the same" if planted else "what is no longer so when its turn comes is not said; what still is, is"), str(p))
+	HudT.planted_stale = false
+	for planted: bool in [false, true]:
+		HudT.planted_comes_back = planted
+		hud.set_blade(false, 99.0)
+		hud.forget_toasts()
+		hud.set_blade(true, 0.1)
+		hud.show_toast("Torwald saw you.")
+		var came := 1                                       # how often it came to stand there
+		var here := true
+		var stands := 0.0
+		var cries := 0
+		for _i in 1200:
+			hud.tick_hud_effects(0.05)
+			hud.set_blade(true, 0.0)
+			var now := hud._status_toast_timer > 0.0 and hud._status_toast_lbl.text.contains("Torwald")
+			came += int(now and not here)
+			here = now
+			stands = stands + 0.05 if now else 0.0
+			if stands > 0.4 and cries < 4:
+				cries += 1
+				hud.show_shout("Orin: Help! (%d)" % cries)
+				here = false
+				stands = 0.0
+		_ok(came > 2 and cries == 4 if planted else came == 2 and cries == 2, "TW24 %s" % ("planted, as it was: it comes back after every cry" if planted else "what a cry pushed aside comes back once and no more"), str([came, cries]))
+		hud.set_blade(false, 99.0)
+		hud.forget_toasts()
+		for l: String in ["The gate is shut.", "The bell rings.", "Somebody calls your name."]:
+			hud.show_toast(l)
+			for _i in 18:
+				hud.tick_hud_effects(0.05)
+		hud.set_blade(true, 0.1)
+		p = await _panels(hud)
+		_ok(_all(p).contains("gate") == planted and _all(p).contains("bell"), "TW24 %s" % ("planted: what has stood for two seconds comes again" if planted else "what has stood for two seconds does not come again; what has not does"), str(p))
+	HudT.planted_comes_back = false
+	hud.set_blade(false, 99.0)
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()
 	quit(0 if _bad == 0 else 1)

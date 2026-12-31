@@ -227,14 +227,22 @@ func _town_homes() -> ValleyHomes:
 
 ## The house `slot` bought in town for the family to live in ({} = none): the hearth house, else the first owned;
 ## only one whose door opens to them (a repossession notice shuts it). A row of ValleyHomes.houses.
+func bought_home(slot: int) -> Dictionary:
+	return _bought_home(slot)
+
+
 func _bought_home(slot: int) -> Dictionary:
 	var h := _town_homes()
 	if h == null:
 		return {}
 	var first := {}
+	var vf := _family()
+	var sp: Dictionary = vf.state(slot).get("spouse", {}) if vf != null else {}
 	for bid: int in h.homes_of(slot):
 		if not h.door_open_for(slot, bid):
 			continue
+		if not sp.is_empty() and int(h.house_by_bid(bid).get("sid", 0)) != int(sp.get("town", 0)):
+			continue                               # a family lives where husband or wife has their work: a house in another town is none for them
 		if bool(h.deed(bid).get("hearth_home", false)):
 			return h.house_by_bid(bid)
 		if first.is_empty():
@@ -250,7 +258,7 @@ func house_ready(slot: int) -> bool:
 
 ## What the family calls the house: "your cottage", or a bought house by its name (ValleyFamily's toast reads it).
 func house_label(slot: int) -> String:
-	if not _homestead_ready(slot):
+	if not _homestead_ready(slot) or (_family() != null and not _family().country_house(slot).is_empty()):
 		return String(_bought_home(slot).get("label", ""))
 	var hs := _homestead()
 	var plan := String((hs.state.get(slot, {}) as Dictionary).get("plan", ""))
@@ -258,6 +266,9 @@ func house_label(slot: int) -> String:
 
 
 func lot_id(slot: int) -> String:
+	var away := _family().country_house(slot) if _family() != null else {}
+	if not away.is_empty():                        # wed in a country town, and living there
+		return town_lot(String(away["site"]))
 	if not _homestead_ready(slot):
 		var bought := _bought_home(slot)
 		if not bought.is_empty():
@@ -334,7 +345,7 @@ static func door_greeting(p_host: Node, slot: int, spouse_word := "door_spouse")
 	for c_v: Variant in (st.get("children", []) as Array):
 		kids.append(String((c_v as Dictionary).get("given_name", "")))
 	if not kids.is_empty():
-		out += " " + word("door_children", {"children": " and ".join(kids)})
+		out += " " + word("door_child" if kids.size() == 1 else "door_children", {"children": " and ".join(kids)})
 	return out
 
 
@@ -350,6 +361,10 @@ static func town_door_greeting(p_host: Node, slot: int, site: String) -> String:
 ## True while the spouse is in the house they live in, or by its door.
 func _spouse_in(slot: int) -> bool:
 	var vf := _family()
+	var away := vf.country_house(slot) if vf != null else {}
+	if not away.is_empty():
+		var at := SettlementTalk.crowd_of(host).whereabouts(int(away["sid"]), vf.spouse_key(slot))
+		return bool(at.get("indoors", false)) and not bool(at.get("walking", false)) and String(at.get("building", "")) == String(away["building"])
 	var r := _residents()
 	var ag := r.agent(String((vf.state(slot).get("spouse", {}) as Dictionary).get("key", ""))) if vf != null and r != null else null
 	if ag == null:
@@ -378,7 +393,7 @@ func _check_move_in(slot: int) -> void:
 			sp["home_shut"] = told
 			sp["home_told"] = ""
 			args["house"] = String(shut["label"])
-			_toast(word("moved_out_toast", args))
+			_toast(word("moved_out_country_toast" if shut.has("sid") else "moved_out_toast", args))
 		return
 	if told == lives:
 		return
@@ -392,7 +407,8 @@ func _check_move_in(slot: int) -> void:
 	sp["home_moved_day"] = day()
 	moved_in += 1
 	_toast(word("moved_in_toast", args))
-	_notice(slot, "event.Household", word("moved_in_notice" if _homestead_ready(slot) else "moved_in_town_notice", args))
+	args["town"] = String(_bought_home(slot).get("town", ""))
+	_notice(slot, "event.Household", word("moved_in_country_notice" if String(args["town"]) != "" else ("moved_in_notice" if _homestead_ready(slot) else "moved_in_town_notice"), args))
 
 
 ## The bought house of lot `lot` while a repossession notice shuts it on `slot` ({} otherwise).

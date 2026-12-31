@@ -37,6 +37,7 @@ var _card: InteractionCardPresenter = null
 var _lv_ref: WeakRef = null
 var _ctx: Dictionary = {}                 # the open card: {line} or {singer: true}
 var _fight: Dictionary = {}               # {line, fid, slot, at}
+var _fights := 0                          # fights begun since the journey was opened
 var _bodies: Node3D = null
 var _body_sig := ""
 var _told: Dictionary = {}                # "line:stage" journal lines already written to the quest log
@@ -262,6 +263,7 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 			# play: the objective counts the days of a wait down (the goal line says when, not only where)
 			if state == "active" and accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
 				(accepted[qid] as Dictionary)["objective"] = obj
+				_clock(accepted[qid], int(j["clock_days"]))
 			continue
 		_told[key] = true
 		if state == "active":
@@ -269,14 +271,14 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 				ql.call(&"accept_quest", slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "story", "settlement_id": sid,
 					"giver_name": String(j["who"]), "player_linked": true,
 					"surfaces": {"title": String(j["title"]), "objective": obj, "journal_full": String(j["why"])},
-					"clock": {"days_remaining": maxi(0, int(j["clock_days"]))}}, tick)
+					"clock": {"clock_kind": "standard" if int(j["clock_days"]) >= 0 else "none", "days_remaining": maxi(0, int(j["clock_days"]))}}, tick)
 				ql.call(&"pin_quest", slot, qid)  # play: the line the player just said yes to is the goal line's business
 			else:
 				var q: Dictionary = accepted[qid]
 				if String(q.get("status", "")) == "active":
 					q["objective"] = obj
 					q["giver_name"] = String(j["who"])
-					q["days_remaining"] = maxi(0, int(j["clock_days"]))
+					_clock(q, int(j["clock_days"]))
 					var notes: Array = q.get("notes", [])
 					if not (String(j["why"]) in notes):
 						notes.append(String(j["why"]))
@@ -285,6 +287,12 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 				ql.call(&"complete_quest", slot, qid, tick, String(j.get("ending_title", "")) + ": " + String(j.get("ending_text", "")))
 			else:
 				ql.call(&"mark_moot", slot, qid, tick, "left", StoryEngine.word("put_aside_done"))
+
+
+## The days a journal entry shows: they count down, and a stage nothing presses shows none (it read "0 days left", QA 30 Dec).
+static func _clock(entry: Dictionary, days: int) -> void:
+	entry["clock_kind"] = "standard" if days >= 0 else "none"
+	entry["days_remaining"] = maxi(0, days)
 
 
 ## " (tomorrow)" / " (in 3 days)" / "" for a meeting that waits `days` more days.
@@ -1220,7 +1228,12 @@ func start_fight(lv: Node, line_id: String, f: Dictionary) -> Dictionary:
 	var world: Object = lv.get(&"world")
 	if world != null and world.get(&"landscape") != null:
 		at.y = float(world.get(&"landscape").call(&"ground_y_at", at.x, at.z))
-	var fid := "story_%s_%d" % [line_id, Time.get_ticks_msec() % 100000]
+	# His blade and his pack are drawn from this name: the journey's own minute and the fights since it was opened make it,
+	# never the machine's clock, or the same journey played the same way gives another blade.
+	_fights += 1
+	var s: Object = lv.get(&"session") as Object
+	var ch: Object = s.get(&"chronicle") as Object if s != null else null
+	var fid := ValleyPleas.foe_name(enc, "story_%s_%d" % [line_id, int(ch.call(&"get_tick")) if ch != null else 0], _fights)
 	var spec := {"id": fid, "display_name": String(cast.get("name", "")), "kind": "chief", "faction": "story_" + line_id, "role": &"bandit",
 		"gear_kit": StringName(String(f.get("gear", "outlaw"))), "archetype": String(f.get("archetype", "falchion")), "material_tier": "iron", "shield_kind": "",  # theme-lint: ok (combat spec keys and material tier ids)
 		"armor_type": "leather", "armor_dr": 0.1, "impact_material": "flesh", "hp": float(f.get("hp", FIGHT_HP)), "poise": 30.0,  # theme-lint: ok (combat spec keys)

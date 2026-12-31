@@ -53,6 +53,8 @@ const REASONS: Array[String] = ["none", "hunger", "fire", "war", "levy", "fear",
 const HAZARDS: Array[String] = ["none", "weather", "war", "bandits", "beasts"]
 const SAFE_STEPS: Array[float] = [0.25, 0.4, 0.55, 0.7]
 
+static var planted := ""                                # tests: "fire_within" (the fire outside answers him in his own house, as it did)
+
 var host: Node = null
 var world: ValleyWorld = null
 ## slot -> ValleyHamletSave.make_slot shape
@@ -690,6 +692,9 @@ func interact_candidates(pos: Vector3) -> Array:
 	var slot := _slot()
 	var sv := _survey_kept(slot)
 	if sv.is_empty() or (sv["houses"] as Array).is_empty():
+		return out
+	var home := ValleyHouseInside.find(host)              # lane N: within his own walls the door and the hearth there answer, not the fire outside
+	if home != null and home.is_in and planted != "fire_within":
 		return out
 	var at: Vector3 = sv["hearth"]
 	if Vector2(pos.x - at.x, pos.z - at.z).length() <= rule("hearth_reach_m") and absf(pos.y - at.y) < 3.0:

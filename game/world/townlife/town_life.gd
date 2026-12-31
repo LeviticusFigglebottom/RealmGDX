@@ -51,7 +51,7 @@ var _page := "main"
 var _slept := false                # the last thing bought was a night, and it was slept
 var _wake_line := false            # that night is to end with a morning's words (an act has its own)
 var _lv: Node = null
-static var planted := ""           # tests: "no_why", a house shut on the day of rest says only when it opens; "two_prices", the door's other card lets beds of its own
+static var planted := ""           # tests: "no_why", a house shut on the day of rest says only when it opens; "two_prices", the door's other card lets beds of its own; "drawn_house", the Flagon is an inn with a drawn name; "two_bars", it answers beside its own bar
 
 
 func _init() -> void:
@@ -182,6 +182,8 @@ static func _act_hint(a: Dictionary, why: String, no_bed_now: String) -> String:
 		return String(TownModel.break_in().get("watched_hint", ""))
 	if why == "shut":
 		return TownCatalog.word("hint_shut")
+	if why == "dues":
+		return TownCatalog.word("hint_dues")
 	if why == "done_today":
 		return TownCatalog.word("hint_done")
 	if why == "short":
@@ -222,6 +224,8 @@ func valley_town(lv: Node) -> Dictionary:
 		var off: Array = p.get("off", [0.0, 0.0]) as Array
 		var pos := (at as Vector3) + Vector3(float(off[0]), 0.0, float(off[1]))
 		places.append({"kind": String(p["kind"]), "pos": pos, "building_id": "valley:" + String(p.get("landmark", ""))})
+		if p.has("house") and not AwayTown.is_away(lv) and ThemeTown.offers("door:" + String((p["house"] as Dictionary)["of"])) and planted != "drawn_house":
+			(places[-1] as Dictionary)["house"] = p["house"]
 	var s: Object = lv.get(&"session")
 	# In the open country the walked place is another town and this one stays home by its own name (`settlement_name()` is where he stands).
 	var name := String(s.call(&"settlement_name", AwayTown.sid_of(lv) if AwayTown.is_away(lv) else AwayTown.home_of(lv))) if s != null and s.has_method(&"settlement_name") else ""
@@ -443,7 +447,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 			var bp: Vector3 = b["pos"]
 			var dx := bp.x - px
 			var dz := bp.z - pz
-			if dx * dx + dz * dz <= reach2:
+			if dx * dx + dz * dz <= reach2 and not asked_at_its_bar(lv, b):
 				# A business's door answers before a settlement's own bed or stall at the same door (one card per door).
 				# At the player's height, as the valley's other doors (_flat_at): a planner's door height is its lot's, not
 				# the ground the player stands on.
@@ -469,6 +473,30 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 			out.append({"id": "%s%s:%s" % [ID_PREFIX, hn, m["id"]], "pos": Vector3(mp.x, py, mp.z), "reach": float(m["reach"]), "fixed": true,
 				"bias_deg": float(m.get("bias_deg", door_bias))})
 	return out
+
+
+## Whether `b` is the Flagon in a journey that has its hall in the town: whoever wants something of the house asks at its bar, where the
+## bed is let (ValleyRest), and that card leads on to this one. A second place beside the bar would answer the same key.
+static func asked_at_its_bar(lv: Node, b: Dictionary) -> bool:
+	return b.has("house") and planted != "two_bars" and lv is LivingValley and FlagonDoor.of(lv).own_hall()
+
+
+## The Flagon's own record in the walked town, {} where it has none.
+func flagon(lv: Node) -> Dictionary:
+	for t: Dictionary in towns(lv).slice(0, 1):
+		for b: Dictionary in t["businesses"]:
+			if b.has("house"):
+				return b
+	return {}
+
+
+## Who keeps `b` now: in a house the town knows, whoever has the post since its keeper died.
+static func keeper_now(lv: Node, b: Dictionary) -> String:
+	var s: Variant = lv.get(&"session") if b.has("keeper_key") else null
+	var dl: Variant = (s as Object).get(&"deeds") if s is Object else null
+	var st: Dictionary = (dl as ValleyDeeds).ensure().lives if dl is ValleyDeeds else {}
+	var now := String(TownLives.holder(st, String(b["keeper_key"]))["name"]) if st.has("posts") and st.has("base") else ""
+	return now if now != "" else String(b["keeper"])
 
 
 ## [handler, its own id] of a target that is a part's, [] else.
@@ -560,7 +588,7 @@ func vars_of(lv: Node, b: Dictionary) -> Dictionary:
 	var k := TownCatalog.kind(String(b["kind"]))
 	var kw: Dictionary = k.get("words", {}) as Dictionary
 	var h := TownModel.hours_of(b, crises_at(lv, String(b["sid"])), rhythm_at(lv, String(b["sid"])))
-	return {"name": String(b["name"]), "keeper": String(b["keeper"]), "noun": String(kw.get("noun", "")), "verb": String(kw.get("verb", "")),
+	return {"name": String(b["name"]), "keeper": keeper_now(lv, b), "noun": String(kw.get("noun", "")), "verb": String(kw.get("verb", "")),
 		"open": _clock_words(int(h.get("open", 0))), "close": _clock_words(int(h.get("close", 24))), "town": String(b.get("town", "")),
 		"money": String(TownCatalog.top().get("money_word", ""))}
 
@@ -687,7 +715,7 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 	var hours_w := TownCatalog.word("always_open") if int(h.get("open", 0)) == int(h.get("close", 24)) or (int(h.get("open", 0)) <= 0 and int(h.get("close", 24)) >= 24) \
 		else TownModel.fill(TownCatalog.word("hours_fmt"), v)
 	var facts: Array = [
-		{"k": TownCatalog.word("fact_keeper"), "v": String(b["keeper"])},
+		{"k": TownCatalog.word("fact_keeper"), "v": String(v["keeper"])},
 		{"k": TownCatalog.word("fact_hours"), "v": hours_w},
 		{"k": TownCatalog.word("fact_friend"), "v": known_as(lv, b, int(st.get("friend", 0)))},
 		{"k": TownCatalog.word("fact_purse"), "v": "%d %s" % [money, String(TownCatalog.top().get("money_word", ""))]},  # theme-lint: ok (a key into the theme's words)
@@ -698,6 +726,13 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 	_page = "main"
 	return _show(lv, {"title": TownModel.fill(TownCatalog.word("title"), v), "subtitle": TownModel.fill(TownCatalog.word("subtitle"), hv), "body": body,
 		"facts": facts, "choices": choices, "show_hints": true})
+
+
+## A row's hint with what the guild's badge does to its price (nothing where it does nothing).
+func _with_note(lv: Node, b: Dictionary, hint: String, price: int, plain: int) -> String:
+	var g: TownGuild = handlers.get(TownGuild.PART, null)
+	var n := g.note(self, lv, b, price, plain) if g != null else ""
+	return hint if n == "" else hint + (". " if not hint.ends_with(".") else " ") + n
 
 
 ## The key of the keeper of `b` in the crowd when they stand by its door now or are awake inside it, "" when not: a word with
@@ -726,6 +761,8 @@ func opens_to_a_knock(lv: Node, b: Dictionary) -> bool:
 
 
 func _beds(lv: Node, b: Dictionary, st: Dictionary, crises: Array) -> Dictionary:
+	if asked_at_its_bar(lv, b):            # its beds stand on the card he came by, at that card's price
+		return {}
 	var least := -1
 	var n := 0
 	var any := false
@@ -764,7 +801,7 @@ func _present_buy(lv: Node, extra: String, beds_only := false) -> Dictionary:
 		var v := {"item": String(r["words"]), "price": price, "money": String(TownCatalog.top().get("money_word", "")), "left": left}
 		var shut := bed if TownModel.sleeps(r.get("use", {})) else ""
 		choices.append({"id": "buy:" + String(r["id"]), "text": TownModel.fill(TownCatalog.word("buy_row"), v), "enabled": left > 0 and money >= price and shut == "",
-			"hint": shut if shut != "" else TownModel.fill(TownCatalog.word("short" if left > 0 and money < price else "buy_row_hint"), v)})
+			"hint": shut if shut != "" else _with_note(lv, b, TownModel.fill(TownCatalog.word("short" if left > 0 and money < price else "buy_row_hint"), v), price, row_price(lv, b, r, crises, int(st.get("friend", 0)), buffs, TownGuild.PART))})
 	choices.append({"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
 	_page = "buy"
 	var v2 := vars_of(lv, b)
@@ -788,7 +825,7 @@ func _present_sell(lv: Node, extra: String) -> Dictionary:
 		var price := sell_price(lv, b, g)
 		var v := {"item": _good_words(lv, g), "price": price, "money": String(TownCatalog.top().get("money_word", "")), "have": have}
 		choices.append({"id": "sell:" + g, "text": TownModel.fill(TownCatalog.word("sell_row"), v), "enabled": int(st.get("till", 0)) >= price,
-			"hint": TownModel.fill(TownCatalog.word("sell_row_hint"), v)})
+			"hint": _with_note(lv, b, TownModel.fill(TownCatalog.word("sell_row_hint"), v), price, sell_price(lv, b, g, TownGuild.PART))})
 	var body := extra
 	if choices.is_empty():
 		body = (extra + "\n\n" if extra != "" else "") + TownModel.fill(TownCatalog.word("nothing_to_sell"), vars_of(lv, b))
@@ -875,8 +912,8 @@ func show_page(lv: Node, page: String, spec: Dictionary) -> Dictionary:
 
 ## What a stock row costs now: its own price, and for a row that is one of the market's goods never less than the town's
 ## stalls ask for as much of it (a shop would sell there itself).
-func row_price(lv: Node, b: Dictionary, r: Dictionary, crises: Array, friend: int, buffs: Array) -> int:
-	var price := TownModel.price_of(b, r, crises, friend, buffs, extra_price_bp(lv, b))
+func row_price(lv: Node, b: Dictionary, r: Dictionary, crises: Array, friend: int, buffs: Array, skip := "") -> int:
+	var price := TownModel.price_of(b, r, crises, friend, buffs, extra_price_bp(lv, b, skip))
 	var g: Variant = (r.get("use", {}) as Dictionary).get("good") if r.get("use") is Dictionary else null
 	var s: Object = lv.get(&"session")
 	var sf: Object = s.get(&"surfaces") if s != null else null
@@ -925,11 +962,12 @@ func _minded(lv: Node, b: Dictionary, kind: String, what := "") -> void:
 
 
 ## What the parts add to a business's prices now, in basis points (a town's matter that came out well or badly).
-func extra_price_bp(lv: Node, b: Dictionary) -> int:
+## `skip`: a part left out, for what the price would be without it.
+func extra_price_bp(lv: Node, b: Dictionary, skip := "") -> int:
 	var bp := 0
 	for hn: String in handlers.keys():
 		var h: Object = handlers[hn]
-		if h.has_method(&"price_bp"):
+		if hn != skip and h.has_method(&"price_bp"):
 			bp += int(h.call(&"price_bp", self, lv, b))
 	return bp
 
@@ -951,11 +989,13 @@ func market_of(lv: Node, b: Dictionary) -> StringName:
 	return SettlementServices.open_market(s.surfaces, rec, s.chronicle, s) if not rec.is_empty() else &""
 
 
-func sell_price(lv: Node, b: Dictionary, good: String) -> int:
+func sell_price(lv: Node, b: Dictionary, good: String, skip := "") -> int:
 	var s: Object = lv.get(&"session")
 	var sf: Object = s.get(&"surfaces") if s != null else null
 	var base := int(sf.call(&"sell_price", StringName(good), market_of(lv, b))) if sf != null and sf.has_method(&"sell_price") else 5
 	var bp := int((TownCatalog.kind(String(b["kind"])).get("buy_bp", 9000)))
+	if handlers.has(TownGuild.PART) and skip != TownGuild.PART:      # cloud X: he pays the guild's own a little more
+		bp += (handlers[TownGuild.PART] as TownGuild).sell_bp(self, lv, b)
 	return maxi(1, (base * bp) / TownModel.BP)
 
 
@@ -1000,7 +1040,29 @@ func settle(lv: Node, b: Dictionary) -> Dictionary:
 func act_ctx(lv: Node, b: Dictionary, st: Dictionary) -> Dictionary:
 	var slot := _slot(lv)
 	return {"open": is_open_now(lv, b), "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(lv.get(&"session"), slot),
-		"crises": crises_at(lv, String(b["sid"])), "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv), "watched": _watched(lv, slot), "own": _owns(lv, slot, b)}
+		"crises": crises_at(lv, String(b["sid"])), "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv), "watched": _watched(lv, slot), "own": _owns(lv, slot, b),
+		"dues_spent": dues_left(lv, slot, b) <= 0}
+
+
+## Cloud W (COIN_FINDINGS 2): what a town still bears of its lord today, in copper: all its houses together, by its wealth (town_life.json
+## `lord.a_day`). One round of the tills was worth a fortnight's wages, in every town, every day.
+func dues_left(lv: Node, slot: int, b: Dictionary) -> int:
+	var by: Array = (TownCatalog.top().get("lord", {}) as Dictionary).get("a_day", [])
+	if by.is_empty():
+		return 1 << 30
+	var d: Dictionary = _dues(lv, slot).get(String(b["sid"]), {})
+	return int(by[clampi(int(b.get("wealth", 1)), 0, by.size() - 1)]) - (int(d.get("cp", 0)) if int(d.get("day", -1)) == today(lv) else 0)
+
+
+func _dues(lv: Node, slot: int) -> Dictionary:
+	return TownLifeLog.of(lv.get(&"session")).part(slot, "dues")
+
+
+func _take_dues(lv: Node, slot: int, b: Dictionary, cp: int) -> void:
+	var left := dues_left(lv, slot, b)
+	var by: Array = (TownCatalog.top().get("lord", {}) as Dictionary).get("a_day", [])
+	if not by.is_empty():
+		_dues(lv, slot)[String(b["sid"])] = {"day": today(lv), "cp": int(by[clampi(int(b.get("wealth", 1)), 0, by.size() - 1)]) - left + cp}
 
 
 func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
@@ -1038,6 +1100,10 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	if went:         # the work's hours first: what it leaves (a buff's hours, the morning's words) begins when it is done
 		_pass_time(lv, TownModel.minutes_of(act, _minute(lv)))
 	var applied := apply_effects(lv, b, st, res.get("effects", []) as Array)
+	if role == "lord":
+		for g: Dictionary in applied:
+			if String(g["key"]) == "good":      # a sack or a ring taken in his name is a due as well
+				_take_dues(lv, slot, b, int(ValleySurfaces.BASE_PRICES.get(StringName(String(g["value"][0])), 10)) * int(g["value"][1]))
 	TownLifeLog.of(s).set_biz(slot, String(b["bid"]), st)
 	var text := String(res.get("text", ""))
 	for a: Dictionary in applied:
@@ -1051,6 +1117,9 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 		_minded(lv, b, "paid")
 	if role == "thief" and res.get("won", null) == false:
 		text = TownModel.fill(TownCatalog.word("caught"), vars_of(lv, b)) + " " + text
+	for hn: String in handlers.keys():       # what a part makes of it (TownGuild: who cheats is off the roll)
+		if (handlers[hn] as Object).has_method(&"after_act"):
+			text = (text + " " + String((handlers[hn] as Object).call(&"after_act", self, lv, b, act, role, res.get("won", null)))).strip_edges()
 	return {"ok": bool(res.get("ok", true)), "text": text, "won": res.get("won", null), "role": role, "applied": applied}
 
 
@@ -1142,7 +1211,8 @@ func apply_effects(lv: Node, b: Dictionary, st: Dictionary, effs: Array) -> Arra
 			"debt":
 				st["debt"] = int(st.get("debt", 0)) + int(v)
 			"till_take":
-				var take := roundi(float(int(st.get("till", 0))) * clampf(float(v), 0.0, 1.0))
+				var take := mini(roundi(float(int(st.get("till", 0))) * clampf(float(v), 0.0, 1.0)), maxi(0, dues_left(lv, slot, b)))
+				_take_dues(lv, slot, b, take)
 				st["till"] = int(st.get("till", 0)) - take
 				pay(lv, take)
 			"steal":

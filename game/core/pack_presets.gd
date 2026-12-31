@@ -11,6 +11,7 @@ const DIR := "config/presets"
 const OUT_DIR := "user://pack_presets"
 const MAX_CHAIN := 4
 
+static var planted_folk := false      # tests: the old way, a pack's peoples struck from the list and the rest of it said to the Chronicle
 static var _kept_paths := {}          # preset id -> the file written for a journey whose pack is off
 
 
@@ -96,6 +97,10 @@ static func whole_doc(id: String) -> Dictionary:
 	doc["overrides"] = (load("res://core/journey_knobs.gd") as GDScript).call(&"preset_rules", id)
 	# Packs' peoples and lands reach the Chronicle another way (CultureRegistry.told): the core knows none of their ids here.
 	var defs: Dictionary = (load("res://core/journey_knobs.gd") as GDScript).call(&"_knob_defs")
+	# A list of peoples with a pack's among them is said by the folder the Chronicle is handed; said here too, without them, it would win.
+	var folk: Variant = doc["overrides"].get("culture.enabled")
+	if folk is Array and not planted_folk and (folk as Array).any(func(c: Variant) -> bool: return not ((defs.get("culture.enabled", {}) as Dictionary).get("options", []) as Array).has(String(c))):
+		doc["overrides"].erase("culture.enabled")
 	for k: Variant in doc["overrides"]:
 		doc["overrides"][k] = DataPacks.chronicle_value(defs.get(String(k), {}) as Dictionary, doc["overrides"][k])
 	return doc
