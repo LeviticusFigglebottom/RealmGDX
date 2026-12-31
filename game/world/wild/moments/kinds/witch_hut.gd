@@ -5,6 +5,7 @@ extends PlaceMoment
 ## Kept: `met` (she has told him), `age` (one more than the age it has), `moved` (he has been round once), `missed` (how often he took out the
 ## wrong one). What he has gone of a round is not kept.
 
+const Kit := preload("res://world/pois/bodies/y/water_kit.gd")
 const Room := preload("res://world/wild/moments/moment_room.gd")
 const OLDEST := 6
 const RIM := Vector3(0.0, 0.64, 0.0)      # what is in it sits so high
@@ -93,7 +94,7 @@ func _put_in() -> void:
 	if what == "herself":
 		_sit_in(n)
 		return
-	var t := thing("in", pot + RIM, StandIns.yaw_to(pot, her_place()) + 0.6, Vector2(3.0, 3.0), 4.8, func(c: PoiCanvas) -> void:
+	var t := thing("in", pot + (RIM if what == "cat" else Vector3(0.0, 0.84, 0.0)), StandIns.yaw_to(pot, her_place()) + 0.6, Vector2(3.0, 3.0), 4.8, func(c: PoiCanvas) -> void:
 		_draw_in(c, what, n), false, 1 + n)
 	t.scale = Vector3.ONE * float(SMALL[what])
 
@@ -221,6 +222,7 @@ static func _draw_cat(c: PoiCanvas, n: int) -> void:
 
 
 static func _draw_loaf(c: PoiCanvas, n: int) -> void:
+	Kit.role(c, "mould", "woad")
 	c.disc("plank", c.cx, c.cz, 9.5, c.gy + 1, c.gy + 1)          # a peel, with its handle
 	box(c, "plank", Vector3(-0.12, 0.13, 1.0), Vector3(0.12, 0.2, 2.1))
 	match n:
@@ -253,7 +255,7 @@ static func _draw_loaf(c: PoiCanvas, n: int) -> void:
 				var a := float(q) * 2.4
 				var r := 0.092 * sqrt(float(q))
 				var y := 0.55 + 0.42 * sqrt(maxf(0.0, 1.0 - pow(r / 0.82, 2.0)))
-				box(c, "crystal" if q % 3 == 0 else ("moss" if q % 3 == 1 else "web"), Vector3(sin(a) * r, y - 0.1, cos(a) * r * 0.8), Vector3(sin(a) * r + 0.02, y + 0.1 + 0.12 * float(q % 3), cos(a) * r * 0.8 + 0.02))
+				box(c, "mould" if q % 3 != 1 else "web", Vector3(sin(a) * r, y - 0.1, cos(a) * r * 0.8), Vector3(sin(a) * r + 0.02, y + 0.06 + 0.07 * float(q % 3), cos(a) * r * 0.8 + 0.02))
 		_:                                 # what has eaten it, lying on its side
 			lump(c, "ash", Vector3(0.0, 0.62, 0.0), Vector3(0.58, 0.44, 0.44), 0.0)
 			lump(c, "web", Vector3(0.0, 0.5, 0.25), Vector3(0.42, 0.3, 0.24), 0.0)

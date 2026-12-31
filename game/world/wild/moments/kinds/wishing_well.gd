@@ -174,9 +174,9 @@ static func _draw_small(c: PoiCanvas, what: String) -> void:
 				c.disc("dark" if q % 2 == 0 else "straw", c.cx - 2 + 3 * (q % 2), c.cz - 3 + 5 * (q / 2), 1.2, c.gy + 1, c.gy + 1)
 		"bill":
 			box(c, "canvas", Vector3(-0.42, 0.0, -1.1), Vector3(0.42, 0.05, 1.1))
-			for q in 7:
-				box(c, "dark", Vector3(-0.32, 0.13, -0.95 + 0.28 * float(q)), Vector3(-0.02 + 0.1 * float(q * 2 % 3), 0.14, -0.94 + 0.28 * float(q)))
-				box(c, "dark", Vector3(0.24, 0.13, -0.95 + 0.28 * float(q)), Vector3(0.34, 0.14, -0.94 + 0.28 * float(q)))
+			for q in 4:
+				var z := -0.85 + 0.5 * float(q)
+				box(c, "dark", Vector3(-0.3, 0.13, z), Vector3(0.0 + 0.12 * float(q * 2 % 3), 0.14, z + 0.01))
 			box(c, PoiCanvas.METAL, Vector3(0.7, 0.0, -0.2), Vector3(0.75, 0.05, 0.5))      # and one of the nails
 		"jug":                                 # on its side
 			lump(c, "rust", Vector3(0.0, 0.5, -0.2), Vector3(0.52, 0.52, 0.66), 0.0)

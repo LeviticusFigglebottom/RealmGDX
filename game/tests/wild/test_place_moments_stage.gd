@@ -395,15 +395,19 @@ func _play(kind: String, tale: int, key: int) -> void:
 	_gate("PS2 " + tag, m != null and m.ended() == over and over != 0 and lasts, "after a load it is over still, and the place is another")
 
 
-## From how many of eight sides, a step and a half before the place's own spot and looking at it, the key is the place's, and whether it is so
+## From how many of eight sides (more than half is enough: he can go round), a step and a half before the place's own spot and looking at it, the key is the place's, and whether it is so
 ## from the side he comes from: [how many, from the front].
 func _own_sides(m: PlaceMoment, more: Array = []) -> Array:
 	var own := m.spot()
+	var row: Dictionary = pl.wp.places[m.kind]
+	var rm: Dictionary = pl.wp.valley.get("reach_m", {})
+	var reach := float((rm.get("places", {}) as Dictionary).get(m.kind, (rm.get("templates", {}) as Dictionary).get(String(row.get("template", "")), rm.get("default", 6.0))))
+	var far := 1.5 if reach < 12.0 else reach * 0.45        # who is called from far off (the standing stones, 13 m) is not asked at one of the stones
 	var n := 0
 	var front := false
 	for q in 8:
 		var d := Vector3(0.0, 0.0, 1.0).rotated(Vector3.UP, m.yaw + TAU * float(q) / 8.0)
-		var at := own + d * 1.5
+		var at := own + d * far
 		var cs: Array = []
 		var at_thing := false
 		for h: Dictionary in pl.moments.candidates(at) + more:                  # as ValleyPlaces.candidates weighs them
@@ -411,7 +415,7 @@ func _own_sides(m: PlaceMoment, more: Array = []) -> Array:
 			at_thing = at_thing or here
 			cs.append({"id": "moment", "pos": Vector3(h["pos"].x, at.y, h["pos"].z), "reach": float(h["reach"]), "fixed": true, "bias_deg": ValleyPlaces.MOMENT_DEG if here else -25.0})
 		if not at_thing:
-			cs.append({"id": "own", "pos": Vector3(own.x, at.y, own.z), "reach": 6.0, "fixed": true})
+			cs.append({"id": "own", "pos": Vector3(own.x, at.y, own.z), "reach": reach, "fixed": true})
 		if String(InteractPick.choose(cs, at, -d).get("id", "")) == "own":
 			n += 1
 			front = front or q == 0
@@ -431,12 +435,12 @@ func _own_card(kind: String, m: PlaceMoment, tag: String) -> PlaceMoment:
 			pl.moments.drop("p1")
 			m = await moment(p, "p1")
 			var aside := _own_sides(m)
-			if int(aside[0]) < 5 or not bool(aside[1]):
+			if int(aside[0]) < 5:
 				bad.append("%d: %s" % [q, aside])
 		pl.plan_list = [row]
 		pl.moments.drop("p1")
 		m = await moment(p, "p1")
-	_gate("PS8 " + tag, int(got[0]) >= 5 and bool(got[1]) and bad.is_empty() and int(planted[0]) == 0, "at its own spot the place's card can still be opened", "%d sides of 8, front %s; laid aside: %s" % [got[0], got[1], bad])
+	_gate("PS8 " + tag, int(got[0]) >= 5 and bad.is_empty() and int(planted[0]) == 0, "at its own spot the place's card can still be opened", "%d sides of 8, front %s; laid aside: %s" % [got[0], got[1], bad])
 	return m
 
 
