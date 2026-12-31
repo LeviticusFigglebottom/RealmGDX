@@ -1,5 +1,7 @@
 # Cloud DB -> lead status (dungeon kinds and sizes, bosses, loot, difficulty, life after)
 
+**2026-12-31 17:45 UTC: new session started.** Begins at the handoff of 30 December and the lead's order of 31 December: the halls onto batch 11 (`claude/cloud-db-p4`, from fab4e31a8e), their missing suites; the barrow's king is DUNGEONS' to change, I measure and answer.
+
 ## HANDOFF 30 December, evening (20:35 UTC). It wins over everything below
 All is pushed; nothing lies only on my machine. Everything ran headless on Linux; one picture only was looked at (the falling stones, llvmpipe / NOT GPU-verified). Nobody has seen the new halls, the dragon's land or the lords' own bodies in them.
 
