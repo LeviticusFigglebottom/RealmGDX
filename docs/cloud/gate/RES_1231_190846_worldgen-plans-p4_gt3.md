@@ -1,4 +1,4 @@
-# Result 1231_190846_worldgen-plans-p4_gt3 (part, 1 to come, 19:14 UTC, by GT3)
+# Result 1231_190846_worldgen-plans-p4_gt3 (part, 1 to come, 19:15 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try14-p4 @ 6ab138cb7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: zz_dbg7.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -7,7 +7,8 @@
 
 ```
 
-**The first plan (old_empire, seed 5, country 1:5) lies on `claude/cloud-gt3-plans`: docs/cloud/gate/files/plans_1231_190846_a.tar.gz** (two towns). The other two follow as _b and _c.
+**All three plans lie on `claude/cloud-gt3-plans`, docs/cloud/gate/files/:** plans_1231_190846_a.tar.gz (old_empire:1:5, Fenothas and Rosiador), _b (free_cities:3:5, Varunmar and Fenedor), _c (old_empire:3:5, Ulobrook and Ulormund). zz_dbg6 and zz_dbg7 whole below, each under its name as soon as it has ended.
+
 
 **Every line, whole, of the runs that have ended:**
 
