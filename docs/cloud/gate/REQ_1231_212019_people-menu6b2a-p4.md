@@ -1,0 +1,5 @@
+# Request 1231_212019_people-menu6b2a-p4
+- lane: people-menu6b2a-p4
+- branch: claude/prod-people-p4-menu
+- commit: 6b2a4c5aece1a385c2a4103aee1ddefc766774c0
+- suites: test_talk_menu test_talk_stakes test_talk_look test_talk_scenes test_talk_named test_look_choices test_ws3_talk test_town_givers test_life_regard test_flagon_first_minute test_talk_face_valley test_talk_face_hamlet test_country_companion test_life_companions test_life_friends test_every_card test_valley_matters test_valley_errands
