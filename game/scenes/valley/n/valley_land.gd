@@ -891,7 +891,7 @@ func _try_thanks(slot: int) -> void:
 			return
 		rec["thanks"] = {}
 		last_thanks = "%s: %s" % [ag.speaker, String(k["after"])]
-		res.gate.say(ag.speaker, String(k["after"]), {"speaker_pos": ag.pos, "listener_pos": a.global_position, "listener_forward": -a.global_transform.basis.z,
+		res.gate.say(ag.speaker, String(k["after"]), {"speaker_pos": ag.pos, "listener_pos": a.global_position, "listener_forward": a.global_transform.basis.z,
 			"priority": AmbientBarkGate.PRIORITY_BARK, "head_node": ag.rig if (ag.drawn and ag.rig != null) else null,
 			"head_height": ag.rig.height if ag.rig != null else 1.7})
 		_order_news_quiet(slot, last_thanks)

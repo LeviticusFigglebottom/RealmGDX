@@ -291,13 +291,20 @@ func _name_lineage(slot: int) -> void:
 	st["named_from_person"] = true
 
 
+## Planted fault for the tests: after a load whoever was told to stay sits beside the hero, as it was.
+static var planted_lost_spot := false
+
+
 func _place_pets(slot: int) -> void:
 	var a := _actor(slot)
 	var pets: Dictionary = state(slot).get("pets", {})
 	var i := 0
 	for pk: Variant in pets.keys():
 		var key := "%d:%s" % [slot, String(pk)]
-		if not pet_pos.has(key):
+		var p: Dictionary = pets[pk]
+		if String(p.get("mode", "follow")) == "stay" and p.get("at") is Array and not planted_lost_spot:
+			pet_pos[key] = _ground(Vector3(float(p["at"][0]) / 1000.0, 0.0, float(p["at"][1]) / 1000.0))      # where he was told to stay
+		elif not pet_pos.has(key) or pet_pos[key].distance_to(a.global_position if a != null else table_pos) > float(sec("pets").get("follow_m", 2.2)) + PET_REST_M:      # (left where another moment had it)
 			var base: Vector3 = a.global_position if a != null else table_pos
 			pet_pos[key] = _ground(base + Vector3(1.5 + float(i), 0.0, 1.5))
 		i += 1
@@ -1304,8 +1311,17 @@ func set_pet_mode(slot: int, pet_id: String, mode: String) -> void:
 	var p: Dictionary = (_live_state(slot)["pets"] as Dictionary).get(pet_id, {})
 	if p.is_empty():
 		return
-	p["mode"] = mode
+	_tell_pet(slot, pet_id, p, mode)
 	_toast((word("toast_stay") if mode == "stay" else word("toast_called")) % String(p.get("name", "")))
+
+
+## `mode` for the pet of record `p`; where it stays is kept with it (at: [x, z in mm]).
+func _tell_pet(slot: int, pet_id: String, p: Dictionary, mode: String) -> void:
+	p["mode"] = mode
+	p.erase("at")
+	if mode == "stay":
+		var at := pet_world_pos(slot, pet_id)
+		p["at"] = [roundi(at.x * 1000.0), roundi(at.z * 1000.0)]
 
 
 ## The whistle (the `call_horse` action): every pet of `slot` within reach comes, unless too hungry.
@@ -1323,10 +1339,16 @@ func call_pets(slot: int) -> int:
 		var at: Vector3 = pet_pos.get(key, a.global_position)
 		if at.distance_to(a.global_position) > float(sec("pets").get("call_reach_m", 80.0)):
 			continue
-		(_live_state(slot)["pets"] as Dictionary)[pk]["mode"] = "follow"
+		_tell_pet(slot, String(pk), (_live_state(slot)["pets"] as Dictionary)[pk], "follow")
 		n += 1
 		_toast(word("toast_called") % String(p.get("name", "")))
 	return n
+
+
+const PET_REST_M := 1.2
+const PET_MEET_COS := 0.7          # (within 45 degrees of its place he comes toward it)
+## Planted fault for the tests: a pet at heel runs before him and trots round whoever turns to it, always out of reach, as it did.
+static var planted_circles := false
 
 
 func _move_pets(slot: int, dt: float) -> void:
@@ -1337,15 +1359,21 @@ func _move_pets(slot: int, dt: float) -> void:
 	var follow := float(pd.get("follow_m", 2.2))
 	var speed := float(pd.get("run_mps", 5.5))
 	var sulk := float(pd.get("sulk_hunger", 90.0))
+	var going := Vector2(a.velocity.x, a.velocity.z)
+	var still := going.length() < 0.3
 	var i := 0
 	for pk: Variant in pets(slot).keys():
 		var p := pets(slot)[pk] as Dictionary
 		var key := "%d:%s" % [slot, String(pk)]
 		var at: Vector3 = pet_pos.get(key, a.global_position + Vector3(1.5, 0, 1.5))
 		if String(p.get("mode", "follow")) == "follow" and float(p.get("hunger", 0.0)) < sulk:
-			var goal := a.global_position + (a.global_transform.basis.z * follow) + a.global_transform.basis.x * (0.8 * float(i))
+			var goal := a.global_position - (a.global_transform.basis.z * (-follow if planted_circles else follow))      # (his front is +z: at heel is behind him)
+			goal += a.global_transform.basis.x * (0.8 * float(i))
 			var to := Vector3(goal.x - at.x, 0.0, goal.z - at.z)
 			var d := to.length()
+			var by := Vector2(at.x - a.global_position.x, at.z - a.global_position.z)
+			if by.length() <= follow + PET_REST_M and (still or going.normalized().dot(by.normalized()) > PET_MEET_COS) and not planted_circles:
+				d = 0.0            # it is by him, and he stands or comes toward it: it neither trots round him nor backs away, so that he can step up to it
 			if d > 40.0:
 				at = goal
 			elif d > 0.4:
