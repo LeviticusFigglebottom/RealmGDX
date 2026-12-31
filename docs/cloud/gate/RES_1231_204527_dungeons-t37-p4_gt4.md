@@ -1,8 +1,8 @@
-# Result 1231_204527_dungeons-t37-p4_gt4 (part, 20:58 UTC, 3 to come)
+# Result 1231_204527_dungeons-t37-p4_gt4 (part, 21:02 UTC, 5 to come)
 - branch: claude/prod-dungeons-trial37-p4; run on 80673112; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 9 pass, 0 not green; SCRIPT ERROR 0
 
-taken by GT4: of duel2 the twelve runs with R = 0.2 and 0.35 (three kings, both men), on 80673112. FREE for anybody: the six runs with R = 0.5, and test_db_barrow_king.
+taken by GT4: of duel2 the twelve runs with R = 0.2 and 0.35 (three kings, both men), on 80673112. Also K3 with R = 0.5. Not run: K1 and K2 with R = 0.5 (no longer wanted, t38); test_db_barrow_king runs on d269b4c1 (t38).
 K1 as he stands; K2 through:1.0; K3 through:1.0;held:1.
 
 | king | man | R | won | different fights | hero left | king left | draughts | dodged | parried | blocked | hit | guard broken | plain | heavy | sweep | his people |
@@ -346,4 +346,4 @@ DUEL game out1n6 reader new seed 30: WON 47 s king 0% hero 26% phase 2 kit 5 kin
 TABLE game out1n6 reader new won 28 of 30
 ```
 
-To come: duel2 K2 MIXTURE 0.35, duel2 K3 GUARD 0.35, duel2 K3 MIXTURE 0.35
+To come: duel2 K2 MIXTURE 0.35, duel2 K3 GUARD 0.35, duel2 K3 MIXTURE 0.35, duel2 K3 GUARD 0.5, duel2 K3 MIXTURE 0.5
