@@ -2622,7 +2622,22 @@
   "red_paint_pot": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "Enough for one hand. One is not to tell anybody.", "stack": 20, "unique": true},
   "soot_kings_head": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "The wrong way round, and very sharp. It is what gold leaves behind if one lies on it for long enough.", "stack": 20, "unique": true},
   "thin_grey_scale": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "As big as a hand. One side is worn quite smooth, from lying round something for a very long time.", "stack": 20, "unique": true},
-  "worn_rung": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It is worn in two places, by feet. On the one side it is worn in a third, by a hand that held it from below.", "stack": 20, "unique": true}
+  "worn_rung": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It is worn in two places, by feet. On the one side it is worn in a third, by a hand that held it from below.", "stack": 20, "unique": true},
+  "fall_nosegay": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It is rather flat. He would have wanted it back if he had noticed. He has not noticed anything since.", "stack": 20, "unique": true},
+  "flour_button": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "It lay at the bottom of a flour chest. Somebody once sat in there for a very long time and did not sneeze.", "stack": 20, "unique": true},
+  "woodpile_cup": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "For eleven years it was full at four and empty at five, and each of them thought that the other one did not know.", "stack": 20, "unique": true},
+  "first_stopper": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "There is a bubble in it, and in the bubble a breath that somebody held when he was eleven.", "stack": 20, "unique": true},
+  "glass_goose": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "It lay in the ash beside the smallest of them. It is from the second line, the old woman says. One would have to know the song.", "stack": 20, "unique": true},
+  "grey_bird_feather": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "It belonged to somebody who was right.", "stack": 20, "unique": true},
+  "gate_button": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "He has sent it as one sends a visiting card. On the back is scratched a small arrow, pointing inward.", "stack": 20, "unique": true},
+  "hair_of_light": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "By day one does not see it. It lies across your hand, and one end of it always points back the way you came.", "stack": 20, "unique": true},
+  "joiners_shaving": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It fell out of the brim of his hat. It smells of beech, and it is from today.", "stack": 20, "unique": true},
+  "rain_tile": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "She had only been told about it when she drew it. One could hardly do it better.", "stack": 20, "unique": true},
+  "saints_bay_leaf": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "It has been in, and it has come out. One can still smell it, if one is hungry.", "stack": 20, "unique": true},
+  "stump_ring": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It is the outermost. It grew two hundred years after the tree had been cut down.", "stack": 20, "unique": true},
+  "unused_latch": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It came over the hill with the wind. It is three hundred and thirty years old, and as good as new.", "stack": 20, "unique": true},
+  "warm_white_pebble": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "You sent it off yourself. It has come back warm, as if somebody had been holding it while he thought.", "stack": 20, "unique": true},
+  "worried_acorn": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It is much heavier than the others. Everything has been put in, to be on the safe side.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

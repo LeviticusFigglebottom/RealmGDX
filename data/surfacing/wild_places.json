@@ -768,7 +768,22 @@
   "red_paint_pot": "a little pot with red in it",
   "soot_kings_head": "a piece of soot with a king's head in it",
   "thin_grey_scale": "a grey scale, worn thin",
-  "worn_rung": "a rung, worn thin"
+  "worn_rung": "a rung, worn thin",
+  "fall_nosegay": "a nosegay that came over a waterfall",
+  "flour_button": "a small button, white with flour",
+  "woodpile_cup": "a soup cup from behind a woodpile",
+  "first_stopper": "a crooked glass stopper",
+  "glass_goose": "a small glass goose",
+  "grey_bird_feather": "a small grey feather",
+  "gate_button": "a button off a coat with too many",
+  "hair_of_light": "a thread as thin as a hair",
+  "joiners_shaving": "a curl of wood shaving",
+  "rain_tile": "a tile with rain on it, in red chalk",
+  "saints_bay_leaf": "a bay leaf, three hundred years old",
+  "stump_ring": "a ring of wood from an old stump",
+  "unused_latch": "a door latch",
+  "warm_white_pebble": "a washed white pebble",
+  "worried_acorn": "an acorn from a worried oak"
  },
  "templates": {
   "shrine": {

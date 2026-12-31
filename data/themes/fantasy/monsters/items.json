@@ -941,7 +941,22 @@
   "red_paint_pot": {"name": "Little pot with red in it", "desc": "Enough for one hand. One is not to tell anybody."},
   "soot_kings_head": {"name": "Piece of soot with a king's head in it", "desc": "The wrong way round, and very sharp. It is what gold leaves behind if one lies on it for long enough."},
   "thin_grey_scale": {"name": "Grey scale, worn thin", "desc": "As big as a hand. One side is worn quite smooth, from lying round something for a very long time."},
-  "worn_rung": {"name": "Rung, worn thin", "desc": "It is worn in two places, by feet. On the one side it is worn in a third, by a hand that held it from below."}
+  "worn_rung": {"name": "Rung, worn thin", "desc": "It is worn in two places, by feet. On the one side it is worn in a third, by a hand that held it from below."},
+  "fall_nosegay": {"name": "Nosegay that came over a waterfall", "desc": "It is rather flat. He would have wanted it back if he had noticed. He has not noticed anything since."},
+  "flour_button": {"name": "Small button, white with flour", "desc": "It lay at the bottom of a flour chest. Somebody once sat in there for a very long time and did not sneeze."},
+  "woodpile_cup": {"name": "Soup cup from behind a woodpile", "desc": "For eleven years it was full at four and empty at five, and each of them thought that the other one did not know."},
+  "first_stopper": {"name": "Crooked glass stopper", "desc": "There is a bubble in it, and in the bubble a breath that somebody held when he was eleven."},
+  "glass_goose": {"name": "Small glass goose", "desc": "It lay in the ash beside the smallest of them. It is from the second line, the old woman says. One would have to know the song."},
+  "grey_bird_feather": {"name": "Small grey feather", "desc": "It belonged to somebody who was right."},
+  "gate_button": {"name": "Button off a coat with too many", "desc": "He has sent it as one sends a visiting card. On the back is scratched a small arrow, pointing inward."},
+  "hair_of_light": {"name": "Thread as thin as a hair", "desc": "By day one does not see it. It lies across your hand, and one end of it always points back the way you came."},
+  "joiners_shaving": {"name": "Curl of wood shaving", "desc": "It fell out of the brim of his hat. It smells of beech, and it is from today."},
+  "rain_tile": {"name": "Tile with rain on it, in red chalk", "desc": "She had only been told about it when she drew it. One could hardly do it better."},
+  "saints_bay_leaf": {"name": "Bay leaf, three hundred years old", "desc": "It has been in, and it has come out. One can still smell it, if one is hungry."},
+  "stump_ring": {"name": "Ring of wood from an old stump", "desc": "It is the outermost. It grew two hundred years after the tree had been cut down."},
+  "unused_latch": {"name": "Door latch", "desc": "It came over the hill with the wind. It is three hundred and thirty years old, and as good as new."},
+  "warm_white_pebble": {"name": "Washed white pebble", "desc": "You sent it off yourself. It has come back warm, as if somebody had been holding it while he thought."},
+  "worried_acorn": {"name": "Acorn from a worried oak", "desc": "It is much heavier than the others. Everything has been put in, to be on the safe side."}
  },
  "instance_grammar": {
   "victim_belongings": [
