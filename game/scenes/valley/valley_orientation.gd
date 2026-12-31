@@ -97,7 +97,7 @@ static func after_rest(valley: Node, rest_count_before: int, then := Callable(),
 		if o.line() != null:
 			o._saw_her_watch()
 			o.line().marta_learns(sl, LineT.MARTA_GUEST)
-	return sleep_until_morning(valley, _woken.bind(valley, then))
+	return sleep_until_morning(valley, _woken.bind(valley, then), "valley.hall.night" if at_flagon and FlagonHall.of(valley).has_rooms() else SLEEP_LINE)
 
 
 static func _woken(valley: Node, then: Callable) -> void:
@@ -144,8 +144,8 @@ var _marta_heard: Dictionary = {}        # the people (a store's instance id) in
 ## the player sees (`visible_minute`). Lane N (QA audit 1 item 8): it used to add the sky's minute to the Chronicle's
 ## day start; the Chronicle steps in whole hours and may already stand in the next day while the sky reads 23:54, so a
 ## sleep just before midnight woke a day late (+1866 min).
-static func sleep_until_morning(valley: Node, then := Callable()) -> Dictionary:
-	return pass_then(valley, sleep_minutes(posmod(visible_minute(valley), 1440)), SLEEP_TITLE, ScreenWords.w(SLEEP_LINE), then)
+static func sleep_until_morning(valley: Node, then := Callable(), line := SLEEP_LINE) -> Dictionary:
+	return pass_then(valley, sleep_minutes(posmod(visible_minute(valley), 1440)), SLEEP_TITLE, ScreenWords.w(line), then)
 
 
 ## The card over a night's sleep, and over hours waited.
@@ -1003,8 +1003,6 @@ func _tick_talks(l: OrientationLine) -> void:
 	if not l.is_open(slot):
 		return
 	_heard_from(String(ts.call(&"running", slot, LineT.MARTA)))
-	_heard_from(String(ts.call(&"running", slot, LineT.ALDRIC)))
-	_heard_from(String(ts.call(&"running", slot, ValleyMounts.MASTER_KEY)))
 	_heard_from(String(ts.call(&"running", slot, ValleyWilkin.KEY)))
 	var f := l.facts(slot)
 	var found: bool = WilkinLine.has(f, "tally") or WilkinLine.has(f, "met")
@@ -1041,23 +1039,27 @@ func _keep(ts: Object, id: String, on: bool, who: String, scene: String) -> void
 		ts.call(&"drop_row", slot, id)
 
 
-func _heard_from(scene: String) -> void:
+## `answered`: he has said something in it. Who opens a talk and leaves by Escape has met Marta, or found the boy; he has not heard
+## Ser Aldric out, nor come home to her with him.
+func _heard_from(scene: String, answered := false) -> void:
 	if scene.begins_with("wilkin_marta") and scene != ASKS:
 		line().marta_learns(slot, LineT.MARTA_KNOWS)
 		_fact("spoke")
+	elif scene == ValleyWilkin.SCENE:
+		_fact("met")
+	elif not answered:
+		return
 	elif scene == "wilkin_aldric":
 		_fact("aldric")
 	elif scene == "wilkin_home_marta" or scene == "wilkin_fire" and line().is_gone(LineT.MARTA) and line().fact(slot, "sent") > 0:
 		_fact("home")                                     # told, by her or, where she is dead, by himself
-	elif scene == ValleyWilkin.SCENE:
-		_fact("met")
 	elif scene == "wilkin_maud":
 		_fact("maud")
 
 
 func _on_row_said(p_slot: int, scene: String, _row: String) -> void:
 	if p_slot == slot and line() != null:
-		_heard_from(scene)
+		_heard_from(scene, true)
 
 
 ## What a talk asks before it shows a row, and the names in its sentences.
@@ -1147,7 +1149,7 @@ func _resolve_tokens(t: String) -> String:
 		"{block}": "block", "{dodge}": "dodge", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt", "{swap_weapon}": "swap_weapon",
 		"{open_market}": "open_market", "{open_ledger}": "open_ledger", "{rest_wait}": "rest_wait"}
 	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": ScreenWords.w("valley.orientation.right_mouse"), "attack": ScreenWords.w("valley.orientation.left_mouse"),
-		"heavy_attack": ScreenWords.w("valley.orientation.hold_left_mouse"), "cast_bolt": "G", "swap_weapon": "Q", "open_market": ScreenWords.w("valley.orientation.the_market_page"), "open_ledger": "\\", "rest_wait": "N", "dodge": "Alt"}
+		"heavy_attack": ScreenWords.w("valley.orientation.hold_left_mouse"), "cast_bolt": "G", "swap_weapon": "Q", "open_market": ScreenWords.w("valley.orientation.the_market_page"), "open_ledger": "\\", "rest_wait": "N", "dodge": "Alt"}   # l10n: ok (the names of keys)
 	var out := t.replace("{horse}", String((LineT.data().get("horse", {}) as Dictionary).get("theirs" if horse_is_theirs() else "not_theirs", "")))
 	for tok: String in map.keys():
 		if not out.contains(tok):

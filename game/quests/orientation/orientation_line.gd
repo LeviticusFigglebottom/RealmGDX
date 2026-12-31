@@ -797,11 +797,21 @@ func say(key: String, params := {}) -> String:
 	return WilkinLine.words(key, all)
 
 
+## Has he paid for a room at the Flagon that he has not slept in, in a journey whose Flagon has one upstairs?
+func _has_key(slot: int) -> bool:
+	if not session is ValleySession or (session as ValleySession).rooms_rev < RoomsSwitch.UPPER_FLOOR:
+		return false
+	var sf := (session as ValleySession).surfaces
+	return sf != null and sf.has_player(slot) and bool((sf.player_state(slot).get("rented_room", {}) as Dictionary).get("active", false))
+
+
 ## The aim now, one short sentence; "" when the line asks nothing.
 func aim(slot: int, minute_of_day: int) -> String:
 	var k := WilkinLine.aim_key(_facts(slot), current_step_id(slot), minute_of_day)
 	if k.begins_with("aim.flagon") and is_resident(slot):
 		k = "aim.flagon_day"                             # he has a bed of his own
+	elif k == "aim.flagon" and _has_key(slot):
+		k = "aim.flagon_key"
 	return say(k) if k != "" else ""
 
 

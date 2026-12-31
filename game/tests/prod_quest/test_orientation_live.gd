@@ -9,6 +9,7 @@ extends SceneTree
 ##   OL6  Marta again: 100 coppers in all, the bed for nothing, Bramble is his; one entry in the journal, closed
 ##   OL7  Wilkin by the fire has something to say
 ##   OL8  saved and read at each of these places: the same step, and nothing is said twice
+##   OL10 leaving any of these talks by Escape settles nothing
 ##   OL9  she who was told no keeps his way back, and asks nothing more of him
 ##   godot --headless --path game --script res://tests/prod_quest/test_orientation_live.gd
 
@@ -100,6 +101,35 @@ func _talk(key: String, rows: Array, placed := false) -> Dictionary:
 	return out
 
 
+## Opens a talk and leaves it by the Escape key: no step is taken by it but the one of having met (`to`), and nothing is paid.
+func _escape(key: String, to: String, placed := false) -> void:
+	var t := ValleyTalk.of(v)
+	t.talking_key = key
+	var was := _line().facts(s)
+	var purse := v.session.purse.coin(s)
+	var r: Dictionary = t.talk_to_placed(key) if placed else t.talk_to(v.session.deeds.person_by_key(key))
+	await _frames(30)
+	for _i in 2:                                 # the first may only show the answer to a farewell
+		for down: bool in [true, false]:
+			var e := InputEventKey.new()
+			e.keycode = KEY_ESCAPE
+			e.physical_keycode = KEY_ESCAPE
+			e.pressed = down
+			Input.parse_input_event(e)
+			await _frames(3)
+		if not t.panel.visible:
+			break
+	var shut := not t.panel.visible
+	t.close()
+	await _frames(40)
+	var now := _line().facts(s)
+	for k: String in ["spoke", "met"]:
+		was.erase(k)
+		now.erase(k)
+	_ok("OL10", shut and String(r.get("scene", "")) != "" and _line().current_step_id(s) == to and was == now and v.session.purse.coin(s) == purse,
+		"Escape at %s settles nothing" % key, [shut, r.get("scene", ""), _line().current_step_id(s), was, now])
+
+
 ## Saved and read again: the same step and facts.
 func _saved(at: String) -> void:
 	var was := [_line().current_step_id(s), _line().facts(s).hash(), v.session.quest_log.get_entries(s, "active").size()]
@@ -115,15 +145,18 @@ func _run() -> void:
 	await _boot()
 	v.session.purse.reconcile(s)
 	var coin := v.session.purse.coin(s)
+	await _escape("marta_quillfeather", "ask")
 	var m := await _talk("marta_quillfeather", ["who", "look", "go"])
 	_ok("OL1", m.missing == "" and m.scene == "wilkin_marta" and (m.first as Array).size() <= 7 and _line().current_step_id(s) == "aldric", "Marta's own scene, and he will go", [m, _line().facts(s)])
 	await _saved("after Marta")
 
+	await _escape("ser_aldric", "aldric")
 	var a := await _talk("ser_aldric", ["dead", "able"])
 	_ok("OL2", a.missing == "" and _line().current_step_id(s) == "crag", "Ser Aldric tells him of the crag", a)
 	var ts := ValleyOrientation.of(v).scenes() as TalkScenes
 	_ok("OL2", ts.kept(s, "ser_aldric").any(func(k: Dictionary) -> bool: return k["label"] == WilkinLine.words("keep.wilkin_axe")), "the row about the axe stays with him", ts.kept(s, "ser_aldric"))
 
+	await _escape(ValleyMounts.MASTER_KEY, "crag")
 	var b := await _talk(ValleyMounts.MASTER_KEY, ["both"])
 	var mo := ValleyOrientation.of(v).mounts() as ValleyMounts
 	_ok("OL3", b.missing == "" and mo.is_lent(s), "Bramble is lent", [b, mo.horse_state(s)])
@@ -157,6 +190,7 @@ func _run() -> void:
 	var cell: Variant = in_way.cell
 	if ValleyWilkin.refuge(v) == null:
 		in_way.cell = best.world_to_cell(boy.root.global_position.lerp(v.world.dungeon_entrance_world(), 0.5))
+	await _escape("wilkin", "clear", true)
 	var w1 := await _talk("wilkin", ["marta", "oil", "not_yet"], true)
 	var waits := _line().current_step_id(s) == "clear"
 	in_way.cell = cell
@@ -167,6 +201,7 @@ func _run() -> void:
 	_ok("OL5", w1.missing == "" and waits and w2.missing == "" and _line().current_step_id(s) == "home", "he waits while the way is not clear, and then he runs (%s)" % ("his door" if ValleyWilkin.refuge(v) != null else "in the open"), [w1, waits, w2, _line().facts(s)])
 	await _saved("after Wilkin has run")
 
+	await _escape("marta_quillfeather", "home")
 	var h := await _talk("marta_quillfeather", ["boy", "glad"])
 	await _frames(60)
 	v.session.purse.reconcile(s)

@@ -278,7 +278,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		else:
 			_regard_ask(out, npc)
 	if _resident_key(npc) == "marta_quillfeather" and not String(out.get("outcome", "")).begins_with("room"):
-		out["menu"] = FlagonRoom.with_row(out.get("menu", []))
+		if not FlagonHall.of(host).has_key():
+			out["menu"] = FlagonRoom.with_row(out.get("menu", []))
 	if String(out.get("outcome", "")) == "room" and (out.get("menu", []) as Array).any(func(r: Dictionary) -> bool: return String(r["id"]) == FlagonRoom.TAKE):
 		return out                # she has named her price and waits for yes or no: nothing else is on the table (cloud Z)
 	_giver_rows(out, npc, opening)
@@ -796,6 +797,12 @@ func _room_choice(choice: String) -> Dictionary:
 	var c: Dictionary = Ctx.build(_store(), talking, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, talking], {})
 	var resp := {"npc": talking, "player": pid, "speaker": _giver_name(talking), "lines": [], "menu": [], "closed": true, "outcome": "room"}
+	var hall := FlagonHall.of(host)
+	if choice == FlagonRoom.TAKE and hall.has_rooms() and hall.take_key():      # the key, and the way up; he goes to bed himself
+		resp["closed"] = false
+		resp["lines"] = [{"who": talking, "text": FlagonRoom.words_of("key"), "kind": "room"}]
+		resp["menu"] = svc.call(&"_menu", pid, talking, c, sess)
+		return resp
 	if choice == FlagonRoom.TAKE:
 		(func() -> void:
 			close()

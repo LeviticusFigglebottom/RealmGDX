@@ -856,7 +856,8 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			_add_journal_entry(p, &"lodging", "Rented room at %s" % _place_name(inn_id), WilkinLine.words("room_free") if cost == 0 else "Paid %s for %s." % [VoiceWords.money(cost), VoiceWords.count(nights, "night")])
 			if cost > 0:
 				audio.play_sfx(s, &"coin_clink")
-			audio.voice_bark(s, &"innkeeper", &"hearthfolk", "Key's on the peg—warm hearth upstairs.")
+			if not bool(a.get("quiet", false)):      # (he lies down the same moment: the words would come in the morning)
+				audio.voice_bark(s, &"innkeeper", &"hearthfolk", "Key's on the peg—warm hearth upstairs.")
 			return {ok = true}
 
 		&"rest":

@@ -173,7 +173,7 @@ func _one(drive: String) -> void:
 		v.action_quick_load(true)
 		await _frames(60)
 		_ok("OP7", String(_rec()["state"]) == "taken" and bool(_rec().get("own", false)), "saved and read again", _rec())
-		var part := TownLife.of(v).handlers["kin"] as TownKin
+		var part := (ValleyLife.of(v).provider("townlife") as TownLife).handlers["kin"] as TownKin
 		part._step_done(v, _rec())
 		await _frames(20)
 		coin = v.session.purse.coin(s)

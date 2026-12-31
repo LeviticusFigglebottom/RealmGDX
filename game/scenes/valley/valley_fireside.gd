@@ -77,7 +77,7 @@ func _seat(lv: Node, key: String) -> void:
 static func _person(key: String) -> Dictionary:
 	if key == ValleyWilkin.KEY:
 		return ValleyWilkin.PERSON
-	var look: Dictionary = OrientationLine._keeper().get_script_constant_map().get("LOOK", {})
+	var look: Dictionary = OrientationLine._keeper().get_script_constant_map().get("LOOK", {})  # l10n: ok (a member's name)
 	return {person_seed = int(look.get("person_seed", 1)), lineage_seed = int(look.get("lineage_seed", 1)), culture = &"hearthfolk",
 		role = StringName(String(look.get("role", "commoner"))), wealth = StringName(String(look.get("wealth", "poor"))), sex = &"m", age_band = &"elder"}
 

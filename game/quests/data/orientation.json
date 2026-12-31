@@ -102,6 +102,7 @@
     "ask": "Have you a room for the night?",
     "offer": "Under the eaves. {rate} copper, and I'll have you up at {wake}. Mind the third stair; it has opinions.",
     "take": "I'll take it ({rate} copper, wake at {wake})",
+    "key": "There's your key. Up the stair, along the passage, last door. The bed's aired.",
     "not_now": "Not tonight",
     "not_now_answer": "Suit yourself. It'll keep.",
     "too_poor": "Under the eaves, {rate} copper. You've {have}, love. Come back when your purse is heavier.",

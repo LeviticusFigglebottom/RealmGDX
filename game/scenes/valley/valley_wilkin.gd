@@ -123,7 +123,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 func _put(lv: Node) -> void:
 	var w := lv.get(&"world") as ValleyWorld
-	root = StoryFigure.make("Wilkin", PERSON)
+	root = StoryFigure.make("Wilkin", PERSON)  # l10n: ok (a node's name)
 	w.add_child(root)
 	root.global_position = spot(lv)
 	var r := refuge(lv)

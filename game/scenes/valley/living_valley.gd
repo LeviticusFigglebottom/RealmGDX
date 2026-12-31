@@ -3561,8 +3561,10 @@ func action_rest_tavern() -> Dictionary:
 			hud.show_toast(fighting)
 		return {"ok": false, "error": "fight"}
 	var rests_before := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
-	session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
-	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
+	var hall := FlagonHall.of(self)
+	if not (hall.has_rooms() and hall.has_key()):               # Marta gave him the key before: the night is paid for
+		session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1, quiet = hall.has_rooms()})
+	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8, inn_id = &"sunken_flagon"})
 	session.surfaces.flush()
 	var rests_after := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	if rests_after <= rests_before:  # cloud X: no room was paid for, so no night passed; say so instead of a sleep
@@ -3575,10 +3577,11 @@ func action_rest_tavern() -> Dictionary:
 
 
 func _wake_at_tavern(rests_before: int, out: Dictionary) -> void:
+	FlagonHall.of(self).wake_in_his_room()
 	ValleyNeeds.of(self).after_sleep(local_slot, rests_before)  # lane N needs: the night drained as sleep, then rested
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
-		var bed := RealmLawLife.bed_line(self)   # cloud U laws: guest right, by name
+		var bed := RealmLawLife.bed_line(self) if not FlagonHall.of(self).has_rooms() else ""   # cloud U laws: guest right, by name
 		hud.show_toast(ScreenWords.w("valley.living.you_take_a_room_for_the_night") + (" " + bed if bed != "" else ""))
 	out.merge(request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, ScreenWords.w("valley.living.tavern_rest", {"session": session.settlement_name()}), true))
 

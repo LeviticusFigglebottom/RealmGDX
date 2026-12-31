@@ -51,6 +51,10 @@ static func answer(resp: Dictionary, choice: String, menu: Array, rate: int, hav
 	return out
 
 
+static func words_of(id: String) -> String:
+	return _words(id)
+
+
 ## Her words are data (quests/data/orientation.json `room`).
 static func _words(id: String, rate := -1, have := 0, wake := "") -> String:
 	if rate == 0 and id in ["offer", "take"]:      # he looks for her boy, or has brought him home
