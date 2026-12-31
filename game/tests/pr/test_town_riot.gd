@@ -379,6 +379,7 @@ func _at_home() -> void:
 	var b1 := body()
 	await D.click("leave")
 	await D.frames(10)
+	v.session.surfaces.credit_goods(TownLife._slot(v), &"grain", 6)
 	await _before(riot().voice(v, TownLife.VALLEY_SID))
 	var prompt := v.interact_prompt()
 	await D.press(&"interact")
@@ -386,13 +387,13 @@ func _at_home() -> void:
 	var ids := Array(D.card_ids())
 	print("NOTE card: %s | %s | %s" % [b1, body(), str(ids)])
 	u.check(p1.contains("Speak with") and b1 != "" and prompt.contains(TownRiot.first(riot().voice(v, TownLife.VALLEY_SID))) and ids.has("riot:food") and ids.has("riot:stand"), "TR7a one says a word, the speaker has more", [p1, b1, prompt, ids])
-	v.session.surfaces.credit_goods(TownLife._slot(v), &"grain", 6)
 	if String(opt["way"]) in ["stand", "clear"]:
 		await _blows_at_home(folk.size())
 	else:
 		for _k in 6:
-			await D.click("riot:food")
+			var hit: bool = await D.click("riot:food")
 			await D.frames(6)
+			print("NOTE sack %d: %s, he has %d, given %d: %s" % [_k, str(hit), v.session.surfaces.goods_of(TownLife._slot(v), &"grain"), TownRiot.given(v, r), body().left(60)])
 		await D.click("leave")
 	r = riot().of_town(v, home)
 	var want: String = {"bread": "given", "stand": "opened", "clear": "cleared"}[String(opt["way"])]
