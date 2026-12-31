@@ -3686,6 +3686,7 @@ func _winding(pts: PackedVector2Array, from_start: bool, node: int, next: int) -
 			var one := _swung(fine, other[0], other[1])
 			if _past_gate(one, far_m) > _past_gate(out, far_m):
 				out = one
+	print("WIND ", src[0], " next ", src[1], " by ", by, " far ", far_m, " past ", _past_gate(out, far_m), " fine ", _past_gate(fine, far_m), " side ", _off_river(fine, far_m), " pts ", out.slice(0, 24))
 	if not from_start:
 		out.reverse()
 	return out
