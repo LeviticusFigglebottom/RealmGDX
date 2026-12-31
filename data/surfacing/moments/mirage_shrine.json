@@ -5,6 +5,7 @@
  "late_min": 6,
  "wants": [1, 2, 0],
  "stays": "slate",
+ "gate_look": {"role": "guard", "sex": "m", "age_band": "elder", "wealth": "poor"},
  "cues": {"take0": "rustle_leaf", "take1": "pl_grit_1", "take2": "pe_tool_pour_1", "lays": "hand_plate_1", "comes": "pl_bell_far_1", "sees": "pl_page_1"},
  "said": "People say that the mirage shrine is very well brought up. If one lays something in, it lays something in.",
  "words": {

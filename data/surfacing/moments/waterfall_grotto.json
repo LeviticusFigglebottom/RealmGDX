@@ -1,6 +1,6 @@
 {
  "doc": "The waterfall grotto: a voice from up the river comes out behind the curtain, and only at one place at the foot of the fall or in the hollow are all its words whole. sentences: three to a tale, spoken one after another, each at another place; ~1 to ~4 before a run of words: from which step on it is heard (4: at the place itself). steps_m: how near he must be for 4, 3, 2 and 1; every_s: how often it is said; dwell_s: so long he stands there before it counts; poor: after so many sentences with holes he is told more. Two answers: one, other. stays: what lies there afterwards; echo: what he hears there from then on.",
- "steps_m": [0.6, 1.25, 2.2, 6.0],
+ "steps_m": [0.8, 1.5, 2.5, 8.0],
  "every_s": 5.0,
  "dwell_s": 0.7,
  "poor": 3,

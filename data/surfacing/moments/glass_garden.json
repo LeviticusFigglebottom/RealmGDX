@@ -26,7 +26,7 @@
  ],
  "who": {"role": "commoner", "sex": "f", "age_band": "elder", "wealth": "poor"},
  "holds": "",
- "does": "idle_look",
+ "does": "sit",
  "cues": {"note": "pl_glass_ping_1", "wrong": "clink_glass", "line": "pl_crystal_chime_1", "last": "pl_crystal_chime_3"},
  "said": "People say that the glass sings of an evening, always the same beginning, and that whoever has heard it lies awake over how it goes on.",
  "words": {
@@ -93,6 +93,7 @@
   {
    "who": {"role": "commoner", "sex": "m", "age_band": "elder", "wealth": "common"},
    "holds": "staff",
+   "does": "idle_look",
    "song": ["15243", "360472", "2461"],
    "said": "People say that an old man goes up to the glass every evening with a long pipe on his shoulder, and waits until somebody tells him that he may.",
    "words": {

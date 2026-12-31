@@ -5,26 +5,34 @@ const END := "one"
 const HOUR := 10.0
 
 
+## It stands in its hour and not out of it; only from under his feet it does not go.
+static func _so(m: PlaceMoment) -> bool:
+	return m.stands() == m.there() or (m.stands() and m._within(m.me()))
+
+
 ## The body grown for the hour that it is. In the country it does that by itself; on a stage nobody tends it.
 static func _comes(t: Variant, p: Variant, m: PlaceMoment) -> bool:
 	if t.has_method("step"):
 		for i in 4000:
 			m.pm.pl.bodies.tend([m.me()] as Array[Vector3], m.hour(), 0.0)
-			if m.stands() == m.there() and m.pm.pl.bodies.is_settled(m.id):
+			if _so(m) and m.pm.pl.bodies.is_settled(m.id):
 				break
 			OS.delay_msec(2)
 			await t.process_frame
 		await t.physics_frame
 		await t.physics_frame
 	else:
-		await t.until(p, func() -> bool: return m.stands() == m.there(), 25.0)
+		await t.until(p, func() -> bool: return _so(m), 25.0)
 	await p.frames(30)
-	return m.stands() == m.there()
+	return _so(m)
 
 
 static func _sleep(t: Variant, p: Variant, m: PlaceMoment) -> bool:
 	await t.do(p, m, "blanket")
-	return await _comes(t, p, m) and m.there()
+	var in_: int = mini(posmod(m.minute() - 360, 1440), posmod(m.minute() - 1080, 1440))      # so many minutes into its hour
+	var up: bool = await _comes(t, p, m)
+	print("    woken %d minutes into its hour; it stands: %s" % [in_, up])
+	return up and m.stands() and in_ <= 15
 
 
 static func _give(t: Variant, p: Variant, m: PlaceMoment, i: int) -> void:
@@ -33,6 +41,14 @@ static func _give(t: Variant, p: Variant, m: PlaceMoment, i: int) -> void:
 
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	t._gate("MS9", PlaceMoment.flat(m.spots()[0]["at"], m.spot()) >= 3.5, "the first thing to do leaves the place's own spot its own key", "%.1f m" % PlaceMoment.flat(m.spots()[0]["at"], m.spot()))
+	var comes: Array[int] = [360, 1080]
+	var bad: Array[int] = []
+	for now in range(0, 1440, 7):             # begun at whatever minute, he wakes in one of its hours, and early in it
+		var wakes: int = posmod(now + m.until_next(now, comes, 6), 1440)
+		if not (wakes in [366, 1086]) or m.until_next(now, comes, 6) < 7:
+			bad.append(now)
+	t._gate("MS0", bad.is_empty() and m.until_next(420, comes, 6) == 666 and m.until_next(1119, comes, 6) == 687, "slept from any minute of the day he wakes six minutes after it has come", str(bad))
 	await t.do(p, m, "look")
 	await p.close_all()
 	await t.do(p, m, "take%d" % ((m.wants() + 1) % 3))
@@ -55,7 +71,19 @@ static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	t._gate("MS3", m.num("step") == 0 and told.contains(m.word("more0")), "twice wrong, and he is told how to read it", told.right(120))
 
 
+## Sleeps begun at several hours, by the clock that the country has: each ends in the hour, and the bowl can be got at.
+static func _sleeps(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	var got: Array[bool] = []
+	for h: float in [5.8, 7.2, 12.5, 17.9, 19.4]:
+		await t.to_hour(p, h)
+		await _comes(t, p, m)
+		got.append(await _sleep(t, p, m))
+	t._gate("MS5", not false in got, "whenever he lies down, he wakes and it stands there", str(got))
+
+
 static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	await p.walk_keys(m.blanket(), 0.5, 30.0)
+	await _sleeps(t, p, m)
 	await _give(t, p, m, m.wants())
 	await _sleep(t, p, m)
 	await t.do(p, m, "see")
@@ -85,3 +113,29 @@ static func after(t: Variant, p: Variant, m: PlaceMoment) -> bool:
 	var came: bool = await _comes(t, p, m) and m.has_thing("in_bowl")
 	await t.do(p, m, "later")
 	return gone and came and m.num("read_on") != 0 and m.has_thing("stays")
+
+
+## What the picture tool shows of it (moment_shots.gd, views=1).
+static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	var o := Vector3(sin(m.yaw), 0.0, cos(m.yaw))
+	await t.view(m, "front", m.at(0.6, m.half.y + 6.5) + Vector3(0.0, 1.8, 0.0), m.at(-0.6, m.half.y + 1.0) + Vector3(0.0, 0.4, 0.0), 80.0)
+	await t.do(p, m, "look")
+	await p.close_all()
+	for i in 3:
+		await t.view(m, "source%d" % i, m.thing_at(i) + o * 1.5 + Vector3(0.0, 1.5, 0.0), m.thing_at(i) + Vector3(0.0, 0.2, 0.0))
+	await p.walk_keys(m.blanket(), 0.4, 20.0)
+	await t.to_hour(p, 18.2)
+	for q: int in [1, 2, 3, 0]:
+		m.put("lies", q if q > 0 else 1)
+		m.put("since", m.slot() + (1 if q > 0 else 0))
+		await _comes(t, p, m)
+		m._in_bowl()
+		var b := m.over(0.0, 1.4, 0.0)
+		await t.view(m, "bowl%d" % q, m.bowl() + Vector3(0.0, 1.65, 0.0) + o * 0.35, b)
+	for e: String in ["one", "other"]:
+		m.state().clear()
+		m.state()[PlaceMoments.TALE] = m.tale
+		m.end(e)
+		m.pm.pl.card = {}
+		await p.frames(20)
+		await t.view(m, "after_" + e, m.board() + o * 3.4 + Vector3(-0.8, 1.7, 0.0), m.board() + Vector3(0.0, 0.5, 0.0))

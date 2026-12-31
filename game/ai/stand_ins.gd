@@ -279,6 +279,8 @@ func _build(id: String, w: Dictionary) -> void:
 	var anim := RigAnimator.new(_style).fit(rig)
 	anim.on_floor = true
 	anim.ready = false
+	if w["kind"] == &"sit":                          # on a seat of a chair's height, which its owner sets under him
+		anim.sit = &"sit"
 	w["rig"] = rig
 	w["look"] = got["look"]
 	w["anim"] = anim
