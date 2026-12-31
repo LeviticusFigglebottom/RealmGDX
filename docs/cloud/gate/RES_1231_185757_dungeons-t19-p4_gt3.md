@@ -1,4 +1,4 @@
-# Result 1231_185757_dungeons-t19-p4_gt3 (final, 19:07 UTC, by GT3)
+# Result 1231_185757_dungeons-t19-p4_gt3 (final, 19:08 UTC, by GT3)
 - branch: claude/prod-dungeons-trial18-p4 @ 0c5312b4f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 ```
@@ -9,6 +9,18 @@ TABLE game out1n6 reader new won 10 of 10   [guard_up_tell0.2]
 TABLE game out1n6 reader new won 10 of 10   [guard_up_tell0.35]
 TABLE game out1n6 reader new won 10 of 10   [guard_up_tell0.5]
 ```
+
+**Yes: the standing guard wins however little he reads.**
+
+| signs read | guard always up: won, health left | dodge: won, health left |
+|---|---|---|
+| 0.5 | 10 of 10, 46 % | 10 of 10, 58 % |
+| 0.35 | 10 of 10, 46 % | 6 of 10, 30 % |
+| 0.2 | 10 of 10, 47 % | 1 of 10, 5 % |
+
+About 44 s in each. Whoever stands behind the shield loses half his health, always the same half: seeing the signs is worth nothing to him, while it decides the dodger's fight.
+
+**How many fights these are:** the dodger's ten are ten different ones. The guard's ten are only two or three different ones per row (the seed hardly touches a man who stands still), so "10 of 10" there is two or three fights won, not ten; that the three rows agree makes it firm enough.
 
 **Every line, whole, of the runs that have ended:**
 
