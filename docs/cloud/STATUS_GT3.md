@@ -1332,3 +1332,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 20:40 UTC: heartbeat (running: 1230_174953_motion_gt3 test_overhaul_p6b_live_combat, 1230_174953_motion_gt3 test_playable_world_wiring; 1 waiting)
 - 2026-12-31 17:41 UTC: GT3 started again (new session, 31 December); setting up the toolchain, then the queue, -p4 first.
 - 2026-12-31 17:42 UTC: GT3 takes of 1231_174016_nature (099aba2d): test_place_bodies test_dg_bodies_a test_dg_bodies_b test_place_sod test_plants_in_place test_roadside_clear. Results in RES_1231_174016_nature_gt3.md.
+- 2026-12-31 17:44 UTC: GT3 takes 1231_174210_dungeons-king-p4 whole and the third list of 1231_174211_dungeons-lords-p4 (141b356d); the first two lists are free. The toolchain is still building.
