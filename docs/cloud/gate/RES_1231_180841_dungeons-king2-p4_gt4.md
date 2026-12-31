@@ -4,6 +4,8 @@
 
 Superseded by 1231_181324_dungeons-king3-p4 on a5b071bf. Only test_db_barrow_king had begun and runs to its end here; test_valley_site_dungeon_mount (GT5) and test_db_lord_ship (GT4) run on the newer commit.
 
+Read with the newer commit in mind: the BK4 row is rewritten on a5b071bf (one at a time instead of two), so this red may be answered there. The rows for BK5 are the same in both test files: whether those two reds stand on a5b071bf is what the run of GT5 on 1231_181324 will say. Not looked for a cause here.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_db_barrow_king | - | RED (exit 1) | 240 | 3.9 | 0 | - | 836c65e2 |
