@@ -34,6 +34,8 @@ What had not begun runs on the newer c91375b2 (1231_224201_people-menu7-p4).
 **It is the fourth suite with the same finding on this branch** (n_known KN3 and KN4, fallen_ruler FR02 and FR03, this one): the page is short now, and what makes a place sound lived in has gone with it. How much is the ranking, how much is marked told without being said (`_tell_fate`, above) and how much is kept for a next talk that never comes, I have not separated.
 TV7 passes with nine empty strings ("9 told", ["", "", ...]); look whether it still tests anything.
 
+**test_sk_teachers_live on c91375b2: 6 of 11, TL1 to TL4 and TL6 red; green on four shas of 30 December. One cause, and most likely the test's:** every teacher is met, but the row to ask for a lesson is not on the first page (`"met": true, "row": ""`). In the new menu `teach:` stands in the group "lessons", order 10 of the questions, so it is reached by a further row; test_talk_menu MU5 checks that a lesson can still be reached and is green. The test looks on the first page alone and has to go by the new way. Until it does, nobody checks price, hours, once a day and the friend's half on this branch.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_talk_menu | 2acc5f7c | pass | 443 | 5.7 | 0 |
