@@ -9,6 +9,7 @@ extends SceneTree
 ##   OP6  once the line is let go they speak of it first
 ##   OP7  saved and read again it stands where it stood
 ##   P    planted: the same payment recorded as a Gift does meet Ser Alden's terms (so OP5 can fail)
+##   OP8  begun without the creator, his debt has one creditor too
 ##   godot --headless --path game --script res://tests/prod_quest/test_own_past.gd [-- only=drive.debt]
 
 const START := preload("res://scenes/valley/journey_start.gd")
@@ -19,6 +20,8 @@ const DRIVES := {
 	"drive.rival": ["dain_copper", "Dain Holloway", "", "past_rival"],
 	"drive.heirloom": ["maelis_coin", "Maelis Pryor", "eighteen coppers", "past_compass"],
 }
+
+const LJ := preload("res://tests/life/life_journey.gd")
 
 var _bad := 0
 var v: LivingValley
@@ -97,8 +100,32 @@ func _run() -> void:
 	for drive: String in DRIVES:
 		if only == "" or only == drive:
 			await _one(drive)
+	if only in ["", "wizard"]:
+		await _one_creditor()
 	print("== own past: %s ==" % ("PASS" if _bad == 0 else "%d FAILED" % _bad))
 	quit(_bad)
+
+
+## A journey begun without the creator owes one of the Chronicle's people, as before; then nobody else of the town claims a debt of him.
+func _one_creditor() -> void:
+	print("-- without the creator")
+	var j: Dictionary = await LJ.begin(self, "own_past")
+	v = j.get("v") as LivingValley
+	_ok("OP8", bool(j.get("ok", false)), "a journey begins", j.get("error", ""))
+	if not bool(j.get("ok", false)):
+		return
+	await _frames(60)
+	s = v.local_slot
+	var op: Dictionary = v.session.journey["opening"]
+	_ok("OP8", String(op["kind"]) == "debt_owed" and String(op["partner_name"]) != "" and String(TownKin.caller_of(v.session, v).get("name", "")) == String(op["partner_name"]), "he owes one person, and that one comes", op)
+	var claims: Array = []
+	var st: Object = v.session.deeds.ensure()
+	for id: int in (st.get(&"persons") as Dictionary).keys():
+		var r := ValleyOpening.of(v).enrich(s, {"npc": id, "lines": [{"who": id, "text": "Hm.", "kind": "greet"}], "menu": []})
+		if String(((r["lines"] as Array)[0] as Dictionary)["kind"]) == "personal_tie":
+			claims.append(String(((r["lines"] as Array)[0] as Dictionary)["text"]))
+	_ok("OP8", claims.is_empty() and ValleyOpening.of(v).partner_of(s) == 0, "and nobody of the walked town says he owes them too", [claims, ValleyOpening.of(v).partner_key(s)])
+	await LJ.finish(self, j)
 
 
 func _one(drive: String) -> void:

@@ -99,7 +99,11 @@ func apply_slot(slot: int) -> Dictionary:
 static func _named_partner(s: Object) -> String:
 	var j: Variant = s.get("journey")
 	var o: Variant = (j as Dictionary).get("opening") if j is Dictionary else null
-	return String((o as Dictionary).get("partner_key", "*")) if o is Dictionary else "*"
+	if not (o is Dictionary):
+		return "*"
+	# The journey's own record names whom he owes, or who holds his compass, and TownKin brings them: nobody else claims the same.
+	var other := (j as Dictionary).has("kin") and String((o as Dictionary).get("kind", "")) in ["debt_owed", "heirloom"]
+	return String((o as Dictionary).get("partner_key", "" if other else "*"))
 
 
 func _process(_dt: float) -> void:
