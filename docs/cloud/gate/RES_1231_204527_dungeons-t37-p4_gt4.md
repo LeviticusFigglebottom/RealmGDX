@@ -1,4 +1,4 @@
-# Result 1231_204527_dungeons-t37-p4_gt4 (part, 20:53 UTC, 6 to come)
+# Result 1231_204527_dungeons-t37-p4_gt4 (part, 20:54 UTC, 6 to come)
 - branch: claude/prod-dungeons-trial37-p4; run on 80673112; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 6 pass, 0 not green; SCRIPT ERROR 0
 
@@ -12,7 +12,7 @@ K1 as he stands; K2 through:1.0; K3 through:1.0;held:1.
 | K2 | GUARD | 0.2 | 21 of 30 | 29 | 30% | 6% | 3.7 | 42 | 28 | 249 | 119 | 76 | 2036 | 272 | 1955 | 1303 |
 | K2 | MIXTURE | 0.2 | 25 of 30 | 30 | 47% | 1% | 2.3 | 68 | 40 | 222 | 83 | 54 | 1542 | 159 | 1234 | 1133 |
 | K3 | GUARD | 0.2 | 12 of 30 | 30 | 20% | 9% | 4.3 | 69 | 41 | 171 | 132 | 106 | 2037 | 293 | 2704 | 1359 |
-| K3 | MIXTURE | 0.2 | 19 of 29 (running) | 29 | 30% | 4% | 3.7 | 88 | 45 | 152 | 109 | 80 | 1649 | 328 | 2210 | 1215 |
+| K3 | MIXTURE | 0.2 | 19 of 30 | 30 | 29% | 4% | 3.7 | 90 | 45 | 158 | 115 | 84 | 1721 | 331 | 2338 | 1263 |
 
 Hero left, king left and draughts are means of the thirty fights; blows and lost health are sums.
 
