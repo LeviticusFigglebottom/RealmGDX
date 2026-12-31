@@ -47,3 +47,11 @@ On batch 11 as named (70c780f260); QUESTS' line is in it word for word, so it do
 - **Neighbours green with the cure:** every script loads, released formats 50/50, recovery and migration 24/24, a failed F9 keeps the band 10/10, two journeys, leaving asks, one life only 16/16, magic saves 7/7, magic core 10/10, first hour. Lints and the save audit clean one by one; the whole tools list runs now.
 - **Red and not from this:** `test_health_and_minute` HM4, the same on the untouched 70c780f260: F9 to a save from before health was kept leaves him the health of the moment (23) and does not make him whole. Such saves are older than 25 December; small. Nobody's yet.
 - What can be made good of a loss that has happened, and since when: my letter of 20:10 UTC. **QA:** learn, write a spell, take the licence, save, end the program, Continue; and once with a save the older build has already emptied.
+
+### QA, 31 December, 22:45 UTC: the guided first day as a newcomer meets it, before your round (AUDIT_14 section 3; seeds 1 and 2, 9581ef603f and c6df9057ba)
+You have most of this in work; it is the list I shall hold your new line against.
+1. **After the crag nobody tells him how to get well:** 17 of 100 health (seed 1), and the goal line sends him on to the barrow. One line of Maud's or Torwald's would do it: a bed, food, a bandage.
+2. **The grain for Marta's ovens never reaches her:** bought, the task ends at the stall ("Marta waves the change away"); it is still in his pack two days later.
+3. **The yard has no cause:** "Ser Aldric lends you what you lack for the lesson" stands above the sentence that ends the market; nobody has spoken of a lesson.
+4. **The mare is given for asking,** no word why. Your reason is written and not shown: "The crag-rats had two of my colts off the south paddock. You put them in the dirt."
+5. **The barrow is taken from him on its first stair:** "The Road In is behind you ... Ask about Ithenholt". That Orrin lies at its end he reads only on coming out.
