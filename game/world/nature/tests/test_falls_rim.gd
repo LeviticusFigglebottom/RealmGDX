@@ -9,7 +9,7 @@ extends SceneTree
 ##       Where bare rock is its bank, and no shore's skin, it goes on to where the ground as drawn rises out of it (it ended in steps there).
 ##       Planted: the water cut three metres from the river's bank line, whatever the ground does there
 ##   FR6 who swims, wades or steps there is told the water that is drawn (ValleyWorld.query_water_y), and none where none is drawn.
-##       Planted: the edge a metre and a half from the river's line, which it was told before
+##       Planted: water told only to the river's line, and only to a metre within it; a level 0.2 m too high
 ##   FR5 where the beds go into the ground at the cliff's foot something has fallen (FallsRock._rubble): two thirds of that seam has a stone
 ##       within 0.8 m, every stone lies on the ground, none stands in the sheet's way. Planted: every eighth stone only; all of them a metre up
 ## What the row was before (until 30 December): more than 60 places where turf lies LEVEL with wet rock, three quarters of them dressed, and in
@@ -273,7 +273,8 @@ func _run() -> void:
 	var wrong_up := _told_wrong(lv, f, 1.0e6, 0.2)
 	_ok(wrong.is_empty(), "FR6 at %d places the world tells another water than is drawn %s" % [wrong.size(), str(Array(wrong.slice(0, 4)).map(func(p: Vector2) -> Array: return [p, _wet(lv, f, floori((p.x - f.x0) * 2.0), floori((p.y - f.z0) * 2.0)), lv.world.query_water_y(Vector3(p.x, 10.0, p.y)), f.surface_at(p.x, p.y)]))])
 	# (Planted at a metre and a half until 30 December: past that the water is no more than a wet sole now, which nobody has to be told.)
-	_ok(wrong_cut.size() > 8, "FR6 planted, told only so far as the river's line: %d places (half a metre on: %d)" % [wrong_cut.size(), _told_wrong(lv, f, 0.5).size()])
+	var wrong_in := _told_wrong(lv, f, -1.0)
+	_ok(wrong_cut.size() > 0 and wrong_in.size() > 8, "FR6 planted, told only so far as the river's line: %d places; as a metre within it: %d" % [wrong_cut.size(), wrong_in.size()])
 	_ok(wrong_up.size() > 8, "FR6 planted, told 0.2 m too high: %d places" % wrong_up.size())
 	if not ends.is_empty() or OS.get_cmdline_user_args().has("map"):
 		_map(lv, f)

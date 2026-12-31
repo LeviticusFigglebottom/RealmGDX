@@ -9,7 +9,7 @@ extends SceneTree
 ##       a bed he hung between them. The two places held on 30 December lay there, a metre and a third under the bed's top. FF4 has them.
 ##   FF2 the way up from the pool's bank to the stream above is there (planted: no jump and no step)
 ##   FF3 the rock is there to be stood on: feet rest on its beds, not in them (planted: without its body)
-##   FF4 a place within the rock, to which no way leads, is one a man does not get into: from eight sides, walking and jumping (planted: without
+##   FF4 a place within the rock or up in the fork of a tree, to which no way leads, is one a man does not get into: from eight sides, walking and jumping (planted: without
 ##       the rock's body)
 ## godot --headless --fixed-fps 60 --path game --script res://world/nature/tests/test_falls_footing.gd
 
@@ -29,6 +29,7 @@ var body := CapsuleShape3D.new()
 var wide := 0
 var floors: Array = []                  # per cell: heights of his feet
 var firm: Array = []                    # per cell: whether he stands there or slides
+var in_tree := {}                      # cell * 8 + floor: what bears him there is a tree or a bush
 var on_rock := 0
 var world: Node3D
 var rise := RISE
@@ -64,6 +65,7 @@ func _survey() -> void:
 	wide = int(BOX.size.x / CELL) + 1
 	floors.clear()
 	firm.clear()
+	in_tree.clear()
 	on_rock = 0
 	for c in wide * wide:
 		var p := _at(c)
@@ -93,6 +95,8 @@ func _survey() -> void:
 				hs.append(feet)
 				fs.append(1 if not rest.is_empty() and (rest["normal"] as Vector3).y >= cos(deg_to_rad(RigActor.SLOPE_MAX_ANGLE_DEG)) else 0)
 				var who: Object = hit["collider"]
+				if who is Node and String((who as Node).name).begins_with("Flora_"):
+					in_tree[c * 8 + hs.size() - 1] = true
 				on_rock += int(who is Node and (who as Node).name == &"FallsRockBody")
 				break
 		floors.append(hs)
@@ -164,7 +168,7 @@ func _within(p: Vector3) -> bool:
 	return not space.intersect_ray(PhysicsRayQueryParameters3D.create(sky, mid, 1)).is_empty() and space.intersect_ray(PhysicsRayQueryParameters3D.create(mid, sky, 1)).is_empty()
 
 
-## Every place a man gets to: let down out of the open sky, and from there on foot, jumping, falling, swimming.
+## Every place a man gets to: let down out of the open sky onto anything but a tree, and from there on foot, jumping, falling, swimming.
 func _entered() -> Dictionary:
 	var got := {}
 	var open := PackedInt32Array()
@@ -173,7 +177,7 @@ func _entered() -> Dictionary:
 			var p := Vector3(_at(c).x, (floors[c] as PackedFloat32Array)[k], _at(c).y)
 			var up := _q(p + Vector3.UP * 0.1)
 			up.motion = Vector3.UP * 45.0
-			if not _within(p) and space.cast_motion(up)[0] >= 1.0:
+			if not in_tree.has(c * 8 + k) and not _within(p) and space.cast_motion(up)[0] >= 1.0:
 				got[c * 8 + k] = true
 				open.append(c * 8 + k)
 	var n := 0
@@ -234,7 +238,7 @@ func _edge(c: int) -> bool:
 	return i < 2 or j < 2 or i >= wide - 2 or j >= wide - 2
 
 
-## [the places from which no way leads out, those of them within the rock, where no way leads in]
+## [the places from which no way leads out, those of them within the rock or up in a tree's fork, where no way leads in]
 func _stuck() -> Array[PackedVector3Array]:
 	var goals := PackedInt32Array()
 	for c in floors.size():
@@ -249,7 +253,7 @@ func _stuck() -> Array[PackedVector3Array]:
 		for k in (floors[c] as PackedFloat32Array).size():
 			if not got.has(c * 8 + k):
 				var p := Vector3(_at(c).x, (floors[c] as PackedFloat32Array)[k], _at(c).y)
-				if there.has(c * 8 + k) or not _within(p):
+				if there.has(c * 8 + k) or not _within(p) and not in_tree.has(c * 8 + k):
 					out.append(p)
 				else:
 					shut.append(p)
@@ -331,7 +335,7 @@ func _run() -> void:
 	var both := _stuck()
 	var doubt := both[0]
 	var shut := both[1]
-	print("     in doubt %s; within the rock %s" % [doubt, shut])
+	print("     in doubt %s; where no way leads, within the rock or up a tree %s" % [doubt, shut])
 	var stuck := await _held(doubt, true)
 	for p in stuck:
 		print("     held at %s" % p)
@@ -370,7 +374,7 @@ func _run() -> void:
 	_ok(wedged.size() > stuck.size(), "FF1 planted, he does not work himself free: %d of them hold him, %d with it %s" % [wedged.size(), stuck.size(), wedged.slice(0, 12)])
 	_ok(way[1] > 0 and way[1] * 10 > way[0] * 9, "FF2 %d of %d places at the pool get up to the stream; planted, no jump: %d" % [way[1], way[0], lame[1]])
 	_ok(is_instance_valid(rock) and stood > 500 and on_rock == 0, "FF3 %d places on the rock itself; planted, its body gone: %d" % [stood, on_rock])
-	_ok(into.is_empty() and (shut.is_empty() or bare.size() > 0), "FF4 %d places lie within the rock itself, where no way leads; men who come at them from outside get into %d %s; planted, the rock's body gone: into %d" % [shut.size(), into.size(), into, bare.size()])
+	_ok(into.is_empty() and (shut.is_empty() or bare.size() > 0), "FF4 %d places lie within the rock itself or up a tree, where no way leads; men who come at them from outside get into %d %s; planted, the rock's body gone: into %d" % [shut.size(), into.size(), into, bare.size()])
 	await Lib.close(self, lv)
 	print("test_falls_footing: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(1 if fails > 0 else 0)
