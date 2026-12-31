@@ -257,8 +257,16 @@ func _shift(ticks: int) -> void:
 	e.pressed = true
 	Input.action_press(&"sprint")
 	pc._note_tap(e)
-	for i in ticks:                            # (a drawn frame a tick, as in the game: a tap is told by both)
+	# (his finger is timed by the clock, as the game times it: the ticks under it go at their own pace)
+	var t0 := Time.get_ticks_usec()
+	var gone := 0
+	while Time.get_ticks_usec() - t0 < int(ticks * DT * 1e6):
 		_go(1)
 		await process_frame
+		gone += 1
+		OS.delay_usec(maxi(int(minf(gone, ticks) * DT * 1e6) - (Time.get_ticks_usec() - t0), 0))
+	var up := e.duplicate() as InputEventKey
+	up.pressed = false
+	pc._note_tap(up)
 	Input.action_release(&"sprint")
 	_go(1)
