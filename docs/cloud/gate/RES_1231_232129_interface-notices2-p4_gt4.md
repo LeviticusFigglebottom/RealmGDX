@@ -2,6 +2,10 @@
 - branch: claude/prod-interface-p4; run on cce2f211; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 2 pass, 1 not green; SCRIPT ERROR 0
 
+**test_awareness_eye on cce2f211: 15 of 17, two reds, both read from the code, not tried:**
+- **AE6 "after it, the deed's own witnesses":** since 56c21c6b98 ("one event, one notice") valley_awareness.gd empties the eye's line when the deed's notice names who saw it. The row (test line 231) still asks the eye for that name: there were two witnesses, the eye said ''. The lane's own change; the row wants to read the notice, or set `planted_says_it_too`.
+- **"no script error":** 357 times "Rect2 size is negative", valley_hud.gd:1043, `Rect2(Vector2.ZERO, room).grow(-20.0).has_point(pt)`: here the HUD's root is smaller than 40 px (a headless window), so the rect turns inside out. New with `_said_over`. It will redden every suite that counts engine errors; a `room.x > 40.0 and room.y > 40.0` before it, or `.abs()`, would do.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_task_card_live | - | PASS | 272 | 4.5 | 0 | - | cce2f211 |
