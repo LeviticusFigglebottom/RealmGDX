@@ -16,22 +16,27 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
-### OPEN: `claude/cloud-z-p4` aceb9b56170b690c3adb5c597d1b46d6367addc2
+### OPEN: `claude/cloud-z-p4` 685de01c0ec1adcbef9caaf9be91d16f92b8ccb4
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
 | N `cloud-n-p4` 9d09b3d0c7 and its test 8bd765cb1b, READY | he sits down in an ale hall (EV2), the hound behind him, the row to court | the whole evening in three villages green (9581ef603f); hound 6 of 6 on 187a6288f6 |
 | **SK `cloud-sk-magic-kept` 1110e4bbc0, READY 21:00 UTC** | **learnt magic comes back on Continue; whatever a save holds for a store that registers late is kept** | **SK's own suite every_store_read_back green on the join** (187a6288f6), save_worst green |
-| CREATURES `prod-creatures-p4` 95700f926b, READY by the lead's word | the round horse and mule | on c6df9057ba: every script loads, saddle_fight, ride_to_barrow green. test_creatures: BAKED (48 kinds stale, the bake; its planted row falls with it, for the horse is stale) and **FLOOR boss_roost_dragon, 2.58 m of a wing in the ground in its leap**: CREATURES to judge |
+| CREATURES `prod-creatures-p4` 95700f926b, READY by the lead's word | the round horse and mule | on c6df9057ba: every script loads, saddle_fight, ride_to_barrow green. test_creatures: BAKED (48 kinds stale, the bake; its planted row falls with it, for the horse is stale) and FLOOR boss_roost_dragon: a true fault, cured below |
 | U `cloud-u-news-p4` 5002afa715, READY 21:33 UTC | an answer no longer than the page, the quarrel's people named, the siege's sack on the ground | news_asked_for, siege_ruins_stand green |
-| WE `cloud-we-p4` 71fae76639, READY 21:40 UTC | whoever rides meets people on the road again | saddle_quiet, road_quiet, wild_director green; toll_takers_strike runs |
-| X `cloud-x-homes-p4` 05a906adae, by the lead's yes of 21:55 UTC | every house one can buy can be lived in; the town's matter told whole by one | lints; its suites run now. By the mouse: needs INTERFACE's pointer |
-| AU `cloud-au-p4` fb7d382802, READY 21:55 UTC | the towns' sound; voices off / few / many (49 settings) | lints, counts of settings and loudness agree; its suites run now. The owner's ear still judges |
+| WE `cloud-we-p4` 71fae76639, READY 21:40 UTC | whoever rides meets people on the road again | saddle_quiet, road_quiet, wild_director green |
+| X `cloud-x-homes-p4` 05a906adae, by the lead's yes of 21:55 UTC | every house one can buy can be lived in; the town's matter told whole by one | lints; camera_lock_mouse, mouse_capture_modals green (aceb9b5617); X on the join: the house bought, slept in and furnished by the mouse alone 15 of 15, own_rooms; the rest runs |
+| AU `cloud-au-p4` fb7d382802, READY 21:55 UTC | the towns' sound; voices off / few / many (49 settings) | people_voice, places_voice, voice_conductor, m6_integrated, l10n_string_table green (aceb9b5617). The owner's ear still judges |
+| SK `cloud-sk-magic-told` 45ad2aef66 | told once, on a card, what of his magic came back | lints |
+| CREATURES `prod-creatures-leap-p4` 3ec7e2ef9b | the leaping dragon's wing out of the ground | lints; GT3's word |
+| U `cloud-u-feet-p4` faa8150929 | the feet that slid in the town | lints |
+
+**On aceb9b5617 (all but the last three):** every script loads, people_harm, **killing_in_the_hall whole** green; the first evening by keys 14 of 15, FE3: he fell 1.5 m beside Marta where the test set him down (AU's trace); mended in the test, runs again now. toll_takers_strike: no verdict, no toll-takers in 25 minutes' walk; runs again longer.
 
 **The tools list on 9581ef603f: 117 of 118.** Red: mod_lint, `composer.json` and `ideas.json` have no registry row; DB has the rows on its tip (8b5d63845c), they come with its READY.
 Mine: `watch.json` and `light.json` stood twice in the registry (git did not clash): once now. PS6 of place_shortcuts mended.
-**Waiting, in the lead's order:** pointer and roll key (INTERFACE, MOTION), talk key and choosers, then the menu (PEOPLE), the first evening (QUESTS), the Flagon's upper floor (ROOMS), the king (DUNGEONS), the rider (MOTION); DB's newer commits at its READY. CT's insides only at the lead's word.
-**For batch 13 or 14, not here:** W `cloud-w-stall-join` 6be0ebf871, READY 20:50 UTC; PR `cloud-pr-b13-on11` d815c3fafc (moves `chronicle/`); CREATURES `prod-creatures-b13` 5256f41926.
+**Waiting, in the lead's order:** pointer and roll key (INTERFACE, MOTION), talk key and choosers, then the menu (PEOPLE), the first evening (QUESTS), the Flagon's upper floor (ROOMS), the king (DUNGEONS), the rider (MOTION), NATURE's old dens; DB's newer commits at its READY. CT's insides only at the lead's word.
+**For batch 13 or 14, not here:** W `cloud-w-stall-join` 6be0ebf871, READY 20:50 UTC; PR `cloud-pr-b13-on11` d815c3fafc (moves `chronicle/`); CREATURES `prod-creatures-b13` 5256f41926; SK `cloud-sk-magic12` 9a9e4dfb5c, READY; U `cloud-u-killing` 237c6a6a77, READY (U advises the build after; the lead's word).
 **What I take: a sha with the word READY.** Order when they come: INTERFACE (`prod-pointer`, not T's beside it), DUNGEONS' king, N, PEOPLE, WEAPONS, MOTION, CREATURES, ROOMS, QUESTS, MQ, AU, T. Tried together at 18:55 UTC: only small clashes (written to the five it concerns). X's rooms, stall and join14 are held as W asks (they carry baae5cedf1).
 
 **2026-12-31 17:50 UTC: new Z session started.** Read: the lead's order of 31 December and the handoff below. Batch 11's tip now also holds SK's javelin (8729b8354d with cc211a482f, `cloud-sk-people-p4`) and CREATURES' 82822a1f63; no clash. Now: every script loads, the first evening whole, people_harm, the tools list and the suites never run since the last joins. Then batch 11 is named as the base and `claude/cloud-z-p4` opens. **If another Z session still runs, write it here.**
