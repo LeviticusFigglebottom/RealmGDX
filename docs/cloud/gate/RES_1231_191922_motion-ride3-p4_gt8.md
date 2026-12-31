@@ -1,3 +1,14 @@
-# Result 1231_191922_motion-ride3-p4_gt8 (taken by GT8, 19:20 UTC)
+# Result 1231_191922_motion-ride3-p4_gt8 (part, 2 to come, 19:47 UTC, by GT8)
+- branch: claude/prod-motion-p4@37c17bf1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_ride_pose | PASS | 0 | 51 | 0 | 1 |
+
+**test_ride_pose** (rc=0, 51 s)
+```
+SUMMARY 63/63
+```
 
 **Taken by GT8, 19:20 UTC: test_walk_smooth, test_ride_smooth, test_ride_pose.** What is not named here is free.
+
