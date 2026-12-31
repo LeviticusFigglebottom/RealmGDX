@@ -827,8 +827,11 @@ func decorate_country(talk: SettlementTalk, resp: Dictionary, met: bool) -> Dict
 	if spouse_key(slot) == talk.talking_key:
 		row = {"id": "family:household", "label": word("household_row")}
 	elif met and free_to_wed(tw.cast, a.r) and (state(slot).get("spouse", {}) as Dictionary).is_empty():
-		var id := talk.talking if talk.talking != 0 else int(resp.get("npc", 0))      # (the talk knows whom it is with; the law's book does not have everybody)
-		if id != 0 and _know_each_other(slot, id) and bool(court_status(slot, id)["ok"]):
+		var id := int(ValleyLawLife.of(host).towns_of(host)._known(_store()).get(talk.talking_key, 0))
+		var sid := int(tw.rec.get("settlement_id", 0))
+		# (their own book of people does not count his talks: the towns' memory of him does, this one not yet)
+		var known := not _suitor(slot, id).is_empty() or planted == "at_once" or TownMemory.of(_session()).times(slot, sid, a.name) >= int(sec("court").get("known_times", 3))
+		if known and (id == 0 or bool(court_status(slot, id)["ok"])):
 			row = {"id": "family:court", "label": word("court_row") % a.name.get_slice(" ", 0)}
 	if row.is_empty():
 		return resp

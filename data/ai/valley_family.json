@@ -6,7 +6,7 @@
   "court": {
     "ages": ["adult", "elder"],
     "min_opinion_pm": -150,
-    "known_from": 30,
+    "known_from": 30, "known_times": 3,
     "not_looking_share": 0.2,
     "initial_approval_min": 10,
     "initial_approval_max": 40,
