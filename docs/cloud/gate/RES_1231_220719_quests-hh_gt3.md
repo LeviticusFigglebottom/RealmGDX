@@ -1,7 +1,7 @@
-# Result 1231_220719_quests-hh_gt3 (part, 1 to come, 22:22 UTC, by GT3)
+# Result 1231_220719_quests-hh_gt3 (part, 5 to come, 22:23 UTC, by GT3)
 - branch: claude/prod-quests-p4 @ e44b3e04c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_take_over_anyone.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_compass_goal, test_first_evening, test_first_evening_keys, test_leaving_asks, test_your_place.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_take_over_lord and test_take_over_servant green: the reds of 1231_214550 and 1231_215741 are cured.**
 
@@ -9,9 +9,16 @@
 
 **The three take_over suites ran on e44b3e04c8; test_your_place, test_first_evening, test_first_evening_keys, test_compass_goal and test_leaving_asks are still taken by GT3 and run on 7d644c98cc (1231_222030_quests-jj), the same branch's newer commit.**
 
-2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_take_over_anyone | **red** | 256 | 4.7 | 2 |
 | test_take_over_lord | PASS | 146 | 4.5 | 2 |
 | test_take_over_servant | PASS | 145 | 4.5 | 2 |
+
+test_take_over_anyone:
+```
+CHECK FAIL TA01 the pages hold the whole town once and go round; looking changes nothing [1223, 14, 1209, 24, 1200]
+TEST take_over_anyone FAIL (13 checks, 1 failed)
+```
