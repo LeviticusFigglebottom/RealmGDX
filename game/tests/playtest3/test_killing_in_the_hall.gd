@@ -50,6 +50,13 @@ func _run() -> void:
 	await _physics(500)
 	v.action_quick_save(true)
 	await _physics(10)
+	for planted: bool in [false, true]:
+		await _back()
+		await _one_door(planted)
+	if "part=door" in OS.get_cmdline_user_args():         # that part alone, for whoever mends it
+		print("ONE DOOR: %d failed" % fails)
+		quit(1 if fails > 0 else 0)
+		return
 	for where: String in ["at a table", "by the bar", "on the open floor"]:
 		await _back()
 		await _one(where)
@@ -62,6 +69,8 @@ func _run() -> void:
 	for late: bool in [false, true]:
 		await _back()
 		await _calls_no_more(late)
+	await _back()
+	await _one("planted: her quirk")
 	await _back()
 	_fog_within()
 	await _youth()
@@ -141,6 +150,26 @@ func _one(where: String) -> void:
 				break
 		print("INFO they are: %s" % [res.agents.filter(func(x: ValleyResidents.Agent) -> bool: return tf._sat_there.has(x.eid)).map(func(x: ValleyResidents.Agent) -> String: return "%s phase %s, %.0f m, %.0f s ago" % [x.key, x.phase, x.pos.distance_to(a.pos), tf._t - float(tf._sat_there[x.eid])])])
 		print("INFO still running from him: %s" % [tf.runs.values().map(func(x: Dictionary) -> String: return "%s %s" % [(x["a"] as ValleyResidents.Agent).key, x["what"]])])
+	if where == "planted: they forget":      # who has walked back in by now is there, forgotten or not: they are at home for this one
+		for x: ValleyResidents.Agent in _here():
+			if x != a and not tf._is_guard(x) and x.key != "marta_quillfeather" and not tf.rows.has(x.eid):
+				tf.dead._home(x)
+	if where in ["on the open floor", "planted: her quirk"]:      # Marta is at what she always does of an evening, a word on her lips, when the blow falls
+		TownFighters.planted_keeper_walks = where == "planted: her quirk"
+		var vh := ValleyLife.of(v).provider("habits") as ValleyHabits
+		for _i in 900:
+			(tf.row_of(a.key)["f"] as Dictionary)["state_t"] = 0.0
+			if String(vh._doing.get("key", "")) == "marta_quillfeather":
+				break
+			if not vh._doing.is_empty():
+				vh._stop(res)
+			for x: ValleyResidents.Agent in res.agents:
+				vh._seen[x.key] = true
+			vh._seen.erase("marta_quillfeather")
+			vh._gap = 0.0
+			res.hush_s = 0.0
+			await _physics(1)
+		ok("KH3", String(vh._doing.get("key", "")) == "marta_quillfeather", "she is at her habit when the blow falls", vh._doing)
 	await _cuts(a, 5)
 	ok("KH1", down and not _lives(a.key) and _kills().size() == 1, "%s %s is dead by his blade" % [a.key, where], [down, _kills().size()])
 	if _lives(a.key):
@@ -179,6 +208,11 @@ func _one(where: String) -> void:
 	if where == "planted":
 		ok("KH5", not sit.is_empty(), "PLANTED: they sit on by the dead", sit)
 		return
+	if where == "planted: her quirk":
+		TownFighters.planted_keeper_walks = false
+		var her := res.agent("marta_quillfeather")
+		ok("KH3", String(tf.runs.get(her.eid, {}).get("what", "")) != "bar", "PLANTED: held by her habit she hears no alarm, and nobody sends her to her bar", [res.external_hold.get(her.eid, "free"), snappedf(Vector2(her.pos.x, her.pos.z).distance_to(res.places.anchor("inn_bar", "bar")), 0.1)])
+		return
 	if where == "planted: they forget":
 		ok("KH6", anybody == "", "PLANTED: with who is back at his day forgotten, nobody kneels", anybody)
 		return
@@ -194,12 +228,59 @@ func _one(where: String) -> void:
 	var marta := res.agent("marta_quillfeather")
 	var bar_at := res.places.anchor("inn_bar", "bar")
 	var from_bar := Vector2(marta.pos.x, marta.pos.z).distance_to(bar_at)
+	if from_bar >= 1.0:
+		print("INFO Marta is not by her bar: phase %s, held %s, run %s, row %s, bar %s, she %s" % [marta.phase, res.external_hold.get(marta.eid, "no"), tf.runs.get(marta.eid, {}).get("what", "none"), tf.rows.has(marta.eid), bar_at, marta.pos])
 	ok("KH3", sit.is_empty() and _inside(marta.pos) and from_bar < 1.0, "nobody sits on by the dead, and Marta is by her bar", [sit, snappedf(from_bar, 0.1)])
 	var cups: Array = []
 	for x: ValleyResidents.Agent in _here():
 		if x.held_r in TownFighters.CUPS and (x == marta or tf.runs.has(x.eid) or tf.rows.has(x.eid) and bool(tf.rows[x.eid]["f"]["aggro"])):
 			cups.append(x.key)
 	ok("KH3", cups.is_empty(), "nobody fights, runs or stands by with a tankard in the hand", cups)
+
+
+## KH12: one is struck down in the full hall and the others run: at the door they go one behind the other, and all get out.
+func _one_door(planted: bool) -> void:
+	TownFighters.planted_through_each_other = planted
+	var a: ValleyResidents.Agent = null
+	for x: ValleyResidents.Agent in _grown():
+		if a == null and not tf._is_guard(x) and x.key != "marta_quillfeather":
+			a = x
+	if a == null or not await _fell(a):
+		ok("KH12", false, "struck down")
+		return
+	var were := {}                     # pairs who have stood clear of each other once: two on one bench begin nearer
+	var nearest := INF
+	var who := ""
+	var inside_s := 0.0
+	var ran := {}
+	for k in 60 * 14:
+		await _physics(1)
+		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
+		var run: Array = tf.runs.values().filter(func(x: Dictionary) -> bool: return String(x["what"]) != "kneel")
+		var held := false
+		for i in run.size():
+			var p: ValleyResidents.Agent = run[i]["a"]
+			if _inside(p.pos):
+				ran[p.key] = k / 60.0
+			for j in range(i + 1, run.size()):
+				var q: ValleyResidents.Agent = run[j]["a"]
+				var d := p.pos.distance_to(q.pos)
+				var pair := "%s and %s" % [p.key, q.key]
+				if d > 0.6:
+					were[pair] = true
+				if were.has(pair) and d < nearest:
+					nearest = d
+					who = pair
+				held = held or were.has(pair) and d < 0.4
+		inside_s += 1.0 / 60.0 if held else 0.0
+	TownFighters.planted_through_each_other = false
+	var last: float = ran.values().max() if not ran.is_empty() else 0.0
+	var got := {"ran": ran.size(), "nearest_m": snappedf(nearest, 0.01), "who": who, "in_each_other_s": snappedf(inside_s, 0.1), "last_out_s": snappedf(last, 0.1)}
+	if planted:
+		ok("KH12", inside_s > 0.5, "PLANTED: they run through one another at the door", got)
+		return
+	ok("KH12", ran.size() >= 5 and inside_s < 0.15, "they run for the door and nobody is in the other", got)
+	ok("KH12", last < 12.0, "and all who run are out of the hall", got)
 
 
 ## Orin if he is there (QA's own evening), else whoever is. The screen has two lines to read when he is struck.
@@ -336,6 +417,24 @@ func _drawn_kneeling() -> void:
 		var eyes := x.rig.eye_global().y - x.pos.y
 		var off := Vector2(x.pos.x - v.player_actor.global_position.x, x.pos.z - v.player_actor.global_position.z).length()
 		ok("KH6", eyes < 1.2 and off > 0.6, "who kneels is seen on their knees, and not inside him", [x.key, snappedf(eyes, 0.01), snappedf(off, 0.01)])
+		var there: Array = tf.dead.bodies.values()
+		if there.is_empty():
+			ok("KH6", false, "the body lies there")
+			return
+		var to := TownDead.middle(there[0]) - x.pos
+		var turned := absf(wrapf(atan2(to.x, to.z) - x.yaw, -PI, PI))
+		ok("KH6", Vector2(to.x, to.z).length() < 0.95 and turned < 0.35, "close beside the dead, and turned to them", [snappedf(Vector2(to.x, to.z).length(), 0.01), snappedf(turned, 0.01)])
+		var guard: ValleyResidents.Agent = res.agent("garren_pike")
+		var g := tf.row_of("garren_pike") if not tf.row_of("garren_pike").is_empty() else tf._step_in(guard)
+		if not g.is_empty():
+			if String(g["f"]["state"]) == "floored":
+				g["f"]["state"] = "idle"
+			for planted: bool in [true, false]:
+				tf.planted_through_the_kneeler = planted
+				g["f"]["pos"] = x.pos + Vector3(0.05, 0.0, 0.05)
+				tf._round_the_kneeler()
+				var m := (g["f"]["pos"] as Vector3).distance_to(x.pos)
+				ok("KH6", (m < 0.2) == planted, "PLANTED: a guard springs through them" if planted else "who fights there goes round them", snappedf(m, 0.01))
 		TownFighters.planted_kneels_walking = true
 		x.phase = ValleyResidents.PH_WALK
 		await _physics(40)

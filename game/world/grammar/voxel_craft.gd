@@ -31,6 +31,7 @@ func _init() -> void:
 	pal.register_group(&"kitglint", ["#8fb0b4", "#a9c4c4"], 0.0, false, VoxelPalette.Surface.GLASS)
 	pal.register_group(&"kitpale", ["#a08a6a", "#8e7a5e", "#ae9a7c"], 0.0, false, VoxelPalette.Surface.WOOD)
 	pal.register_group(&"kitdark", ["#3a2716", "#2e1f12"], 0.0, false, VoxelPalette.Surface.WOOD)
+	pal.settle_roles()              # here, before the workers share it
 
 
 # ------------------------------------------------------------------ pen

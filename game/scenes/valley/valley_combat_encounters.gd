@@ -1459,6 +1459,7 @@ func _may_finish(target: Dictionary, params: Dictionary) -> bool:
 ## fist, a stone, water or an ally's blow.
 const POINTS_FLY := ["arrow", "bodkin", "fire_arrow", "bolt", "javelin", "throwing_axe", "throwing_knife"]
 
+static var planted_far_sleeps := false      # test_magic_on_the_fallen MF7: beyond 95 m the town's own stood still in time, as it was
 static var planted_burn_kills := false      # tests only: what goes on burning ends a life
 
 static func _ends_life(params: Dictionary) -> bool:
@@ -2479,6 +2480,9 @@ const _CORPSE_LEAVE_S := 2.5        # the last of it: it sinks away
 func _brain_still_busy(f: Dictionary) -> bool:
 	if _brain == null:
 		return false
+	# One of the town who stepped out of their day (six at most): the time of whoever lies there runs, and they get home.
+	if String(f.get("kind", "")) == TOWNSMAN and not planted_far_sleeps:
+		return true
 	return bool(f.get("aggro", false)) or String(f["state"]) in ["return", "flee", "howl", "alert", "windup", "active", "recover", "staggered"]
 
 

@@ -224,6 +224,14 @@ func visit(lv: Node, b: Dictionary) -> void:
 
 # ------------------------------------------------------------------ every half second
 
+## Before hours pass in one go (ValleyOrientation): whom death may not take in them is who is bound to a player as they begin,
+## not as the last half second of play had it.
+static func tell_before_hours(lv: Node) -> void:
+	var st := lives(lv)
+	if not st.is_empty() and _residents(lv) != null and not AwayTown.is_away(lv):
+		st["spare"] = _spare(lv)
+
+
 func on_valley_tick(lv: Node, dt: float) -> void:
 	_acc += dt
 	if _acc < TICK_S:

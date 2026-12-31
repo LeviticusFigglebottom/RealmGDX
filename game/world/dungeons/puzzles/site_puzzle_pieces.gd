@@ -436,8 +436,8 @@ static func _frieze(b: Bench, piece: Dictionary) -> void:
 		b.box(c - 1, y0 + h + 2, 1, c, y0 + h + 3, 1, &"dplaster")
 		b.box(c + 1, y0 + h - 6, 1, c + 3, y0 + h - 2, 1, &"dflag")       # the sleeve, the hand, and the bowl it holds up
 		b.box(c + 4, y0 + h - 4, 1, c + 6, y0 + h - 2, 1, &"dplaster")
-		b.box(c + 4, y0 + h - 1, 1, c + 9, y0 + h - 1, 2, &"brass")
-		b.box(c + 3, y0 + h, 1, c + 10, y0 + h, 2, &"brass")
+		b.box(c + 4, y0 + h - 1, 1, c + 9, y0 + h - 1, 2, WARM_METAL)
+		b.box(c + 3, y0 + h, 1, c + 10, y0 + h, 2, WARM_METAL)
 
 
 ## One of the four who swore, in stone: a robe in folds on a stepped base, and no two alike: the hooded elder with his beard, the

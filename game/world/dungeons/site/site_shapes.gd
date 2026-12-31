@@ -40,10 +40,13 @@ extends RefCounted
 ##   ["blanket", x0, z0, x1, z1]                      a blanket, striped in three quiet colours
 ##   ["gutter", x0, z0, x1, z1]                      a run of water let into the floor
 
+const DARK_METAL := &"iron"        # theme-lint: ok (VoxelPalette group id)
+const WARM_METAL := &"brass"        # theme-lint: ok (VoxelPalette group id)
+const BRIGHT := &"gold"        # theme-lint: ok (VoxelPalette group id)
 const GREAT := preload("res://world/dungeons/site/site_great.gd")
 const HOWE := preload("res://world/dungeons/site/site_howe.gd")
 const FINE := preload("res://world/dungeons/site/site_fine.gd")
-const HUNG := ["arms", "cloth", "pipe", "ragged", "scratched", "cage", "crown", "bier_hung", "coffin_hung", "web", "net", "dais", "sunk", "stair", "carved", "daylight"]
+const HUNG := ["arms", "cloth", "pipe", "ragged", "scratched", "cage", "crown", "bier_hung", "coffin_hung", "web", "net", "dais", "sunk", "stair", "carved", "daylight"]      # theme-lint: ok (shape id of SiteShapes, not shown)
 const SIDES := {"n": Vector2i(0, -1), "s": Vector2i(0, 1), "e": Vector2i(1, 0), "w": Vector2i(-1, 0)}
 
 
@@ -57,8 +60,8 @@ static func lay(b: Variant, rm: Dictionary) -> void:
 				b.box(Vector3i(int(q[1]), fy + int(q[2]), int(q[3])), Vector3i(int(q[4]), fy + int(q[5]), int(q[6])), StringName(String(q[7])))
 				(rm.props as Array).append(Rect2i(int(q[1]), int(q[3]), int(q[4]) - int(q[1]), int(q[6]) - int(q[3])))
 			"bearer": _bearer(h, int(q[4]), bool(q[5]))
-			"horse": _horse(h)
-			"wagon": _wagon(h)
+			"horse": _horse(h)      # theme-lint: ok (shape id of SiteShapes, not shown)
+			"wagon": _wagon(h)      # theme-lint: ok (shape id of SiteShapes, not shown)
 			"coffin": _coffin(h, int(q[4]))
 			"cage": _cage(h, int(q[3]))
 			"wheel": _wheel(h, int(q[4]))
@@ -77,7 +80,7 @@ static func lay(b: Variant, rm: Dictionary) -> void:
 			"cloth": _cloth(h, int(q[4]), int(q[5]), int(q[6]))
 			"runner": _runner(b, rm, q)
 			"inlay": _inlay(b, rm, q)
-			"crown": _crown(h, int(q[3]), int(q[4]))
+			"crown": _crown(h, int(q[3]), int(q[4]))      # theme-lint: ok (shape id of SiteShapes, not shown)
 			"wax": _wax(h)
 			"fallen": _fallen(h, int(q[4]))
 			"coil": _coil(h)
@@ -330,10 +333,10 @@ static func _bearer(h: Hand, tall: int, lit: bool) -> void:
 		for u4 in range(-w, w + 1):
 			var e := pow(u4 / (w + 0.3), 2.0) + pow((v4 - w - 4.5) / 4.3, 2.0)
 			if e <= 1.0:
-				h.dot(u4, hand + 3, v4, &"brass")
+				h.dot(u4, hand + 3, v4, WARM_METAL)
 				if e > 0.5:
-					h.dot(u4, hand + 4, v4, &"brass")
-					h.dot(u4, hand + 5, v4, &"brass")
+					h.dot(u4, hand + 4, v4, WARM_METAL)
+					h.dot(u4, hand + 5, v4, WARM_METAL)
 	if lit:
 		h.box(-2, hand + 4, w + 3, 2, hand + 7, w + 6, &"ember")
 		h.box(-1, hand + 8, w + 4, 1, hand + 11, w + 5, &"ember")
@@ -366,7 +369,7 @@ static func _horse(h: Hand) -> void:
 	h.box(-7, 16, 8, -7, 29, 9, &"rope")
 	h.box(7, 16, 8, 7, 29, 9, &"rope")
 	h.box(-7, 30, 8, 7, 30, 9, &"rug")
-	h.box(-3, 31, 9, 3, 33, 10, &"brass")
+	h.box(-3, 31, 9, 3, 33, 10, WARM_METAL)
 	for s3: int in [-7, 7]:                                   # the traces, back to the pole; the rein, over the back
 		h.box(s3, 18, -40, s3, 18, 7, &"rope")
 	for s4: int in [-4, 4]:
@@ -389,15 +392,15 @@ static func _wagon(h: Hand) -> void:
 			for a2 in 8:
 				for r2 in 11:
 					h.dot(s, 13 + roundi(sin(TAU * a2 / 8.0) * r2), v + roundi(cos(TAU * a2 / 8.0) * r2), &"dplank")
-			h.box(s - 2, 11, v - 2, s + 2, 15, v + 2, &"brass")
+			h.box(s - 2, 11, v - 2, s + 2, 15, v + 2, WARM_METAL)
 	for v3: int in [-28, 28]:
 		h.box(-18, 12, v3 - 1, 18, 14, v3 + 1, &"dtimber")
 	h.box(-16, 15, -40, 16, 17, 40, &"dplank")
 	for s2: int in [-16, 16]:                                 # its sides, carved and gilded
 		h.box(s2, 18, -40, s2, 27, 40, &"dplank")
-		h.box(s2, 28, -40, s2, 28, 40, &"gold")
+		h.box(s2, 28, -40, s2, 28, 40, BRIGHT)
 		for v4 in range(-36, 37, 12):
-			h.box(s2, 20, v4 - 2, s2, 25, v4 + 2, &"brass")
+			h.box(s2, 20, v4 - 2, s2, 25, v4 + 2, WARM_METAL)
 	for v5 in range(-40, 41, 20):                             # hoops, a rag or two left on them
 		for a3 in 60:
 			var t3 := PI * a3 / 59.0
@@ -409,23 +412,23 @@ static func _wagon(h: Hand) -> void:
 				h.dot(roundi(cos(t4) * 15.0), 28 + roundi(sin(t4) * 25.0), v6, &"rug", 1 if absi(v6) % 12 > 2 else 0)
 	h.box(-9, 18, -24, 9, 24, 24, &"cstone")                  # the bier the king was carried on, empty
 	h.box(-7, 25, -22, 7, 25, 22, &"rug")
-	h.box(-2, 26, -16, 2, 27, 16, &"iron")                    # his sword on it, and his crown
-	h.box(-5, 26, -14, 5, 27, -12, &"brass")
+	h.box(-2, 26, -16, 2, 27, 16, DARK_METAL)                    # his sword on it, and his crown
+	h.box(-5, 26, -14, 5, 27, -12, WARM_METAL)
 	for a5 in 24:
-		h.dot(roundi(cos(TAU * a5 / 24.0) * 4.0), 26 + (3 if a5 % 4 == 0 else 1), 19 + roundi(sin(TAU * a5 / 24.0) * 3.0), &"gold")
+		h.dot(roundi(cos(TAU * a5 / 24.0) * 4.0), 26 + (3 if a5 % 4 == 0 else 1), 19 + roundi(sin(TAU * a5 / 24.0) * 3.0), BRIGHT)
 	for v7: int in [28, 36]:                                  # what he was to have with him: jars, a chest, shields, a heap of gold
 		for u7: int in [-11, 0, 11]:
 			h.ball(float(u7), 23.0, float(v7), 3.6, 5.0, 3.6, &"rust")
 			h.box(u7 - 1, 28, v7 - 1, u7 + 1, 30, v7 + 1, &"rust")
 	h.box(-13, 18, -39, -2, 25, -28, &"dplank")
-	h.box(-13, 22, -39, -2, 22, -28, &"brass")
-	h.ball(8.0, 17.0, -33.0, 6.5, 7.0, 5.5, &"gold")
+	h.box(-13, 22, -39, -2, 22, -28, WARM_METAL)
+	h.ball(8.0, 17.0, -33.0, 6.5, 7.0, 5.5, BRIGHT)
 	for v8: int in [-14, 8]:
 		for s5: int in [-1, 1]:
 			for y8 in range(-7, 8):
 				for w8 in range(-7, 8):
 					if y8 * y8 + w8 * w8 <= 50:
-						h.dot(s5 * (12 if y8 < 0 else 11), 26 + y8, v8 + w8, &"brass" if y8 * y8 + w8 * w8 < 6 or y8 * y8 + w8 * w8 > 36 else &"rug", 1 if y8 * y8 + w8 * w8 >= 6 and y8 * y8 + w8 * w8 <= 36 else -1)
+						h.dot(s5 * (12 if y8 < 0 else 11), 26 + y8, v8 + w8, WARM_METAL if y8 * y8 + w8 * w8 < 6 or y8 * y8 + w8 * w8 > 36 else &"rug", 1 if y8 * y8 + w8 * w8 >= 6 and y8 * y8 + w8 * w8 <= 36 else -1)
 	h.box(-1, 12, 41, 1, 14, 96, &"dtimber")                  # the pole between the horses
 	h.keep(22, 44)
 
@@ -444,8 +447,8 @@ static func _coffin(h: Hand, done: int) -> void:
 		h.box(-7, 12, 17, 7, 19, 17, &"dplank")
 	if done >= 3:
 		h.box(-8, 20, -18, 8, 21, 18, &"dtimber")
-		h.box(-1, 22, -12, 1, 22, 12, &"brass")
-		h.box(-4, 22, -7, 4, 22, -5, &"brass")
+		h.box(-1, 22, -12, 1, 22, 12, WARM_METAL)
+		h.box(-4, 22, -7, 4, 22, -5, WARM_METAL)
 	else:
 		h.box(11, 0, -14, 13, 1, 15, &"dplank")
 		h.box(12, 2, -12, 14, 3, 12, &"dplank")
@@ -460,15 +463,15 @@ static func _cage(h: Hand, y0: int) -> void:
 	h.box(-60, top - 6, -2, 60, top - 2, 2, &"dtimber")
 	for yy in range(y0 + 24, top - 5):
 		if posmod(yy, 4) < 3:
-			h.dot(0, yy, 0, &"iron")
-			h.dot(1 if posmod(yy, 8) < 4 else 0, yy, 0 if posmod(yy, 8) < 4 else 1, &"iron")
-	h.box(-9, y0, -9, 9, y0 + 1, 9, &"iron")
-	h.box(-9, y0 + 22, -9, 9, y0 + 23, 9, &"iron")
+			h.dot(0, yy, 0, DARK_METAL)
+			h.dot(1 if posmod(yy, 8) < 4 else 0, yy, 0 if posmod(yy, 8) < 4 else 1, DARK_METAL)
+	h.box(-9, y0, -9, 9, y0 + 1, 9, DARK_METAL)
+	h.box(-9, y0 + 22, -9, 9, y0 + 23, 9, DARK_METAL)
 	for u in range(-9, 10, 3):
 		for s: int in [-9, 9]:
-			h.box(u, y0 + 2, s, u, y0 + 21, s, &"iron")
-			h.box(s, y0 + 2, u, s, y0 + 21, u, &"iron")
-	h.box(-3, y0 + 2, -3, 3, y0 + 3, 3, &"brass")
+			h.box(u, y0 + 2, s, u, y0 + 21, s, DARK_METAL)
+			h.box(s, y0 + 2, u, s, y0 + 21, u, DARK_METAL)
+	h.box(-3, y0 + 2, -3, 3, y0 + 3, 3, WARM_METAL)
 	h.box(-1, y0 + 4, -1, 1, y0 + 6, 1, &"ember")
 	h.box(0, y0 + 7, 0, 0, y0 + 8, 0, &"ember")
 	h.lamp("lamps", h.at(0.0, y0 + 8.0, 0.0))
@@ -480,7 +483,7 @@ static func _wheel(h: Hand, r: int) -> void:
 		var t := TAU * a / float(r * 14)
 		for q in range(r - 3, r + 1):
 			for v in range(-3, 4):
-				h.dot(roundi(cos(t) * q), mid + roundi(sin(t) * q), v, &"dtimber" if absi(v) < 3 else &"iron")
+				h.dot(roundi(cos(t) * q), mid + roundi(sin(t) * q), v, &"dtimber" if absi(v) < 3 else DARK_METAL)
 	for k in 8:
 		if h.wants:
 			h.rod(Vector3(0.0, mid, 0.0), Vector3(cos(TAU * k / 8.0) * (r - 2.0), mid + sin(TAU * k / 8.0) * (r - 2.0), 0.0), 1.5, &"dplank")
@@ -488,7 +491,7 @@ static func _wheel(h: Hand, r: int) -> void:
 			for q2 in r:
 				var p := Vector2(cos(TAU * k / 8.0), sin(TAU * k / 8.0)) * q2
 				h.box(roundi(p.x) - 1, mid + roundi(p.y) - 1, -1, roundi(p.x) + 1, mid + roundi(p.y) + 1, 1, &"dplank")
-	h.box(-4, mid - 4, -5, 4, mid + 4, 5, &"brass")
+	h.box(-4, mid - 4, -5, 4, mid + 4, 5, WARM_METAL)
 	for s: int in [-5, 5]:
 		h.box(-3, 0, s - 1, 3, mid - 4, s + 1, &"dtimber")
 	h.keep(r + 2, 8)
@@ -511,7 +514,7 @@ static func _stair(h: Hand) -> void:
 		h.box(s - 1, 0, -15, s + 1, 41, -13, &"dtimber")
 		h.box(s - 2, 0, -16, s + 2, 2, -12, &"sashlar")
 	h.box(-25, 38, -15, 25, 41, -13, &"dtimber")
-	h.box(-3, 34, -17, 3, 44, -11, &"brass")
+	h.box(-3, 34, -17, 3, 44, -11, WARM_METAL)
 	for y in range(6, 34):
 		h.dot(0 if posmod(y, 6) < 3 else 1, y, -14, &"rope")
 	_lantern(h, 14, 33, -11)
@@ -554,26 +557,26 @@ static func _dead(h: Hand) -> void:
 
 
 static func _lantern(h: Hand, u: int, y: int, v: int) -> void:
-	h.box(u - 2, y, v - 2, u + 2, y, v + 2, &"iron")
-	h.box(u - 2, y + 7, v - 2, u + 2, y + 7, v + 2, &"iron")
-	h.box(u - 1, y + 8, v - 1, u + 1, y + 8, v + 1, &"iron")
+	h.box(u - 2, y, v - 2, u + 2, y, v + 2, DARK_METAL)
+	h.box(u - 2, y + 7, v - 2, u + 2, y + 7, v + 2, DARK_METAL)
+	h.box(u - 1, y + 8, v - 1, u + 1, y + 8, v + 1, DARK_METAL)
 	for a: int in [-2, 2]:
 		for c: int in [-2, 2]:
-			h.box(u + a, y + 1, v + c, u + a, y + 6, v + c, &"iron")
+			h.box(u + a, y + 1, v + c, u + a, y + 6, v + c, DARK_METAL)
 	h.dot(u, y + 1, v, &"wax")
 	h.box(u, y + 2, v, u, y + 4, v, &"ember")
 
 
 static func _bowl(h: Hand) -> void:
 	h.box(-3, 0, -3, 3, 1, 3, &"sashlar")
-	h.box(-1, 2, -1, 1, 9, 1, &"brass")
+	h.box(-1, 2, -1, 1, 9, 1, WARM_METAL)
 	for y in range(10, 15):
 		var r := 3.0 + (y - 10) * 1.1
 		for u in range(-8, 9):
 			for v in range(-8, 9):
 				var d := sqrt(float(u * u + v * v))
 				if d <= r and (y < 12 or d > r - 1.6):
-					h.dot(u, y, v, &"brass")
+					h.dot(u, y, v, WARM_METAL)
 				elif d <= r and y < 14:
 					h.dot(u, y, v, &"dark")
 	h.keep(8, 8)
@@ -641,7 +644,7 @@ static func _harness(h: Hand) -> void:
 		var t := TAU * a / 60.0
 		for d in 3:
 			h.box(-14 + roundi(cos(t) * (6.0 + d)), 15 + roundi(sin(t) * (8.0 + d)), 3, -14 + roundi(cos(t) * (6.0 + d)), 15 + roundi(sin(t) * (8.0 + d)), 5, &"dtimber")
-	h.box(-15, 25, 3, -13, 28, 5, &"brass")
+	h.box(-15, 25, 3, -13, 28, 5, WARM_METAL)
 	for u in range(4, 20):                                      # the saddle, thrown over the rail
 		for v in range(-7, 8):
 			var fall := maxi(0, absi(v) - 2) * 3 / 2               # it lies over the rail and hangs down both sides
@@ -702,25 +705,25 @@ static func _inlay(b: Variant, rm: Dictionary, q: Array) -> void:
 		var p := a.lerp(c, float(i) / n)
 		for d: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1)]:
 			if b.solid(roundi(p.x) + d.x, int(rm.fy) - 1, roundi(p.y) + d.y):
-				b.put(roundi(p.x) + d.x, int(rm.fy) - 1, roundi(p.y) + d.y, &"brass")
+				b.put(roundi(p.x) + d.x, int(rm.fy) - 1, roundi(p.y) + d.y, WARM_METAL)
 
 
 static func _crown(h: Hand, y0: int, r: int) -> void:
 	for a in r * 8:
 		var t := TAU * a / (r * 8.0)
-		h.box(roundi(cos(t) * r), y0, roundi(sin(t) * r), roundi(cos(t) * r), y0 + 1, roundi(sin(t) * r), &"iron")
+		h.box(roundi(cos(t) * r), y0, roundi(sin(t) * r), roundi(cos(t) * r), y0 + 1, roundi(sin(t) * r), DARK_METAL)
 	for k in 12:
 		var p := Vector2i(roundi(cos(TAU * k / 12.0) * r), roundi(sin(TAU * k / 12.0) * r))
-		h.box(p.x - 1, y0 + 2, p.y - 1, p.x + 1, y0 + 2, p.y + 1, &"iron")
+		h.box(p.x - 1, y0 + 2, p.y - 1, p.x + 1, y0 + 2, p.y + 1, DARK_METAL)
 		h.box(p.x, y0 + 3, p.y, p.x, y0 + 4 + k % 4, p.y, &"wax")
 		if k % 4 == 0:                                          # three chains up to one ring
 			for y in range(y0 + 2, y0 + 30):
 				var q := 1.0 - float(y - y0 - 2) / 28.0
 				if posmod(y, 3) < 2:
-					h.dot(roundi(p.x * q), y, roundi(p.y * q), &"iron")
+					h.dot(roundi(p.x * q), y, roundi(p.y * q), DARK_METAL)
 	var top := y0 + 30
 	while top + h.fy < int(h.b.size.y) - 2 and top < y0 + 80 and h.b.air(h.x, h.fy + top, h.z):
-		h.dot(0, top, 0, &"iron")
+		h.dot(0, top, 0, DARK_METAL)
 		top += 1
 
 
@@ -739,7 +742,7 @@ static func _fallen(h: Hand, tall: int) -> void:
 	h.box(-9, 0, -tall / 2 - 16, 9, 5, -tall / 2 - 5, &"sashlar")
 	h.ball(9.0, 3.5, tall / 2.0 + 6.0, 3.8, 4.2, 3.8, &"dplaster")
 	for a in 40:
-		h.box(-10 + roundi(cos(TAU * a / 40.0) * 5.0), 0, tall / 2 + 2 + roundi(sin(TAU * a / 40.0) * 5.0), -10 + roundi(cos(TAU * a / 40.0) * 5.0), 2, tall / 2 + 2 + roundi(sin(TAU * a / 40.0) * 5.0), &"brass")
+		h.box(-10 + roundi(cos(TAU * a / 40.0) * 5.0), 0, tall / 2 + 2 + roundi(sin(TAU * a / 40.0) * 5.0), -10 + roundi(cos(TAU * a / 40.0) * 5.0), 2, tall / 2 + 2 + roundi(sin(TAU * a / 40.0) * 5.0), WARM_METAL)
 	for i in 14:
 		h.dot(roundi(VoxelVolume.hash3(i, 5, h.x) * 26.0) - 13, 0, roundi(VoxelVolume.hash3(i, 6, h.z) * tall) - tall / 2, &"dplaster")
 	h.keep(12, tall / 2 + 14)
@@ -794,7 +797,7 @@ static func _pipe(h: Hand, y0: int, long: int) -> void:
 		for y in range(-r, r + 1):
 			for v in range(-r, r + 1):
 				if y * y + v * v <= r * r + 2:
-					h.dot(u, y0 + y, 4 + v, &"rust" if r == 5 or VoxelVolume.hash3(u / 5, y, v + h.z) > 0.82 else &"iron")
+					h.dot(u, y0 + y, 4 + v, &"rust" if r == 5 or VoxelVolume.hash3(u / 5, y, v + h.z) > 0.82 else DARK_METAL)
 	for y2 in range(0, y0 - 3):                                  # what has run out of it for years
 		if VoxelVolume.hash3(y2 / 3, h.x, 5) > 0.3:
 			h.dot(long / 4, y2, 0, &"dmoss")

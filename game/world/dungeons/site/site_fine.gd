@@ -8,7 +8,7 @@ extends RefCounted
 const FineCraft := preload("res://world/grammar/fine_craft.gd")
 const WOOD := ["dtimber", "dplank"]
 const CUT := ["sashlar", "cstone", "sbasalt", "dcobble", "dplaster", "sbrick"]
-const FORGED := ["iron", "brass", "gold", "rust", "copper"]
+const FORGED := ["iron", "brass", "gold", "rust", "copper"]      # theme-lint: ok (VoxelPalette group ids)
 const SOFT := ["rug", "linen", "dcloth", "rope", "straw"]
 const LOOSE := ["ddirt", "drock", "dmoss", "silt", "sash", "straw", "dwater", "dark", "sice"]      # never a box with edges
 const FACES: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3i(0, -1, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]
@@ -150,8 +150,8 @@ func mesh(off: Vector3) -> ArrayMesh:
 	var pal: VoxelPalette = b.pal
 	var entries: Array = pal.get("_entries")
 	var kinds := {"mortar": FineCraft.STONE, "hollow": FineCraft.CLOTH}
-	fc.shades["mortar"] = _shades([Color(0.035, 0.032, 0.03)])
-	fc.shades["hollow"] = _shades([Color(0.012, 0.012, 0.015)])
+	fc.shades["mortar"] = _shades([Color(0.035, 0.032, 0.03)])      # theme-lint: ok (the dark of a joint)
+	fc.shades["hollow"] = _shades([Color(0.012, 0.012, 0.015)])      # theme-lint: ok (the dark inside)
 	for g: Variant in pal.groups:
 		var cs: Array[Color] = []
 		for id: Variant in pal.groups[g]:
@@ -303,9 +303,9 @@ func _shield(fc: FineCraft, g: String, c: Vector3, out: Vector3, r: float, g2: S
 			var z1 := 0.3 if r0 < 2.0 else -0.5
 			fc.plain(role, top + way0 * r0 + out * z0, top + way1 * r0 + out * z0, top + way1 * r1 + out * z1, top + way0 * r1 + out * z1, out, fc.between(0.3, 0.7), fc.between(0.9, 1.08))
 			fc.plain("dplank" if fc.shades.has("dplank") else role, top + way0 * r0 - out * 0.6, top + way1 * r0 - out * 0.6, top + way1 * r1 - out * 1.0, top + way0 * r1 - out * 1.0, -out, 0.2, 0.8)
-	fc.hoop("iron" if fc.shades.has("iron") else g, c + out * 0.6, out, r, 0.42, 16)
+	fc.hoop("iron" if fc.shades.has("iron") else g, c + out * 0.6, out, r, 0.42, 16)      # theme-lint: ok (VoxelPalette group id)
 	var boss: Array[Vector2] = [Vector2(2.0, 0.0), Vector2(1.9, 0.6), Vector2(1.2, 1.5), Vector2(0.0, 1.9)]
-	fc.turned("brass" if fc.shades.has("brass") else g, c + out * 1.4, out, boss, 9, 0.05)
+	fc.turned("brass" if fc.shades.has("brass") else g, c + out * 1.4, out, boss, 9, 0.05)      # theme-lint: ok (VoxelPalette group id)
 
 
 ## A hewn lump, or a turned thing when it is metal: few flat sides, no two alike.
@@ -355,9 +355,9 @@ func _rod(fc: FineCraft, g: String, a: Vector3, c: Vector3, r: float) -> void:
 ## Flames on what glows: one for each two voxels of its width, no two as tall.
 func _burn(fc: FineCraft, foot: Vector3, d: Vector3i) -> void:
 	if not fc.shades.has("flame"):
-		fc.shades["flame"] = _shades([Color(1.0, 0.62, 0.22)])
+		fc.shades["flame"] = _shades([Color(1.0, 0.62, 0.22)])      # theme-lint: ok (fire)
 	if d.x >= 3 and d.z >= 3:                                       # a bed of coals: the flame over it moves (ValleySiteDungeonFx)
-		fc.shades["coals"] = _shades([Color(0.9, 0.24, 0.05), Color(1.0, 0.42, 0.12), Color(0.55, 0.1, 0.03)])
+		fc.shades["coals"] = _shades([Color(0.9, 0.24, 0.05), Color(1.0, 0.42, 0.12), Color(0.55, 0.1, 0.03)])      # theme-lint: ok (fire)
 		var r := maxf(d.x, d.z) * 0.62
 		var bed: Array[Vector2] = [Vector2(r, 0.0), Vector2(r * 0.82, d.y * 0.22), Vector2(r * 0.45, d.y * 0.4), Vector2(0.0, d.y * 0.46)]
 		fc.turned("coals", foot, Vector3.UP, bed, 9, 0.9, -1.0, 1.0, true)
