@@ -3,16 +3,20 @@ extends "res://tools/visual_audit/close_lens_film.gd"
 ## floor, the first rooms of a delve. He goes in, into the tightest corner, to the far end, up the stair, and looks round in each.
 ##   RP1  above the hips he is never cut (at most CUT of the ticks: a step of the stair may take him for a moment)
 ##   RP2  the picture changes between him and his own eyes at most CHANGES times in a place
+##   RP4  the lens is never in a wall or past one
+##   RP5  in the Flagon of an evening nobody stands half gone but while he goes or comes (at most GHOSTS of the ticks), and hardly ever two are gone at once
 ##   RP3  no more than BARE of the ticks show a wall nearer than 0.8 m before the lens
 ## Run: godot --headless --path game --fixed-fps 60 --script res://actors/player/tests/test_room_lens_places.gd   (exit = failed checks)
 
 const CUT := 0.005
 const CHANGES := 5
 const BARE := 0.10
+const GHOSTS := 0.12
+const TWO := 0.05
 
 
 func _run() -> void:
-	_args.merge({"pics": "0", "home": "cottage_nw", "delve": "1", "view": "tp"}, true)
+	_args.merge({"pics": "0", "home": "cottage_nw", "delve": "1", "view": "tp", "hour": "20.5"}, true)
 	root.size = Vector2i(960, 540)
 	await _prefab("cottage")
 	_shot = 0
@@ -27,7 +31,9 @@ func _run() -> void:
 			continue
 		var n := maxf(s.n, 1)
 		for row: Array in [["RP1", s.cut / n <= CUT, "cut above the hips in %d of %d ticks" % [s.cut, s.n]], ["RP2", s.changes <= CHANGES, "%d changes, his own eyes %.0f %%" % [s.changes, 100.0 * s.out / n]],
-				["RP3", s.bare / n <= BARE, "a wall nearer than 0.8 m in %.0f %%" % (100.0 * s.bare / n)]]:
+				["RP3", s.bare / n <= BARE, "a wall nearer than 0.8 m in %.0f %%" % (100.0 * s.bare / n)],
+				["RP4", s.wall == 0, "in or behind a wall in %d ticks %s" % [s.wall, s.wall_at]],
+				["RP5", s.ghosts / n <= GHOSTS and s.gone / n <= TWO, "somebody half gone in %d ticks, more than one gone in %d (people by: %d)" % [s.ghosts, s.gone, s.people]]]:
 			var at := PackedStringArray()                    # (where: on the red line itself, or it does not come back from the runners)
 			if not row[1] and s.has("notes"):
 				for note: String in s["notes"]:

@@ -5,7 +5,7 @@ extends "res://actors/player/tests/test_whole_or_gone.gd"
 ##   RL2  while he is in the picture his hips and crown are, and with a short arm he stands to the left or right (but while the lens changes shoulders)
 ##   RL3  the lens moves evenly: at most LEAP_M in a tick
 ##   RL4  with his back to a wall he is still in the picture, and between him and the lens is no stone but what is no thicker than a post
-##   RL8  the lens in the wall behind him sees nothing of the open past its edge
+##   RL8  the lens is never in a wall or past one; planted (RoomLens.into_walls): seen
 ##   RL9  a door's leaf gives way before the lens, a thin wall does not
 ##   RL5  a post behind him does not move the lens
 ##   RL6  a niche that leaves no room: his own eyes, once, and ROOM again only a stride away and a second later
@@ -13,13 +13,14 @@ extends "res://actors/player/tests/test_whole_or_gone.gd"
 ## Run: godot --headless --path game --script res://actors/player/tests/test_room_lens.gd   (exit = failed checks)
 
 const RoomLens := preload("res://actors/player/room_lens.gd")
+const Film := preload("res://tools/visual_audit/close_lens_film.gd")
 const CHANGES := 3
 const STEP_M := 0.45
 var _s := {}
 
 
 func _reset() -> void:
-	_s = {"ticks": 0, "out": 0, "changes": 0, "turning": 0, "cut": 0, "middle": 0, "leap": 0.0, "where": "", "cut_at": "", "leap_at": "", "was": -1}
+	_s = {"ticks": 0, "out": 0, "changes": 0, "turning": 0, "cut": 0, "wall": 0, "wall_at": "", "middle": 0, "leap": 0.0, "where": "", "cut_at": "", "leap_at": "", "was": -1}
 
 
 func _look(pc: PlayerController, was: Vector3, own: float, where: String) -> void:
@@ -34,6 +35,10 @@ func _look(pc: PlayerController, was: Vector3, own: float, where: String) -> voi
 		if "looks round" in where:
 			_s.turning += 1
 	_s.was = state
+	if Film.in_a_wall(pc.actor.get_world_3d().direct_space_state, pc.actor.global_position + Vector3(0, 1.6, 0), pc.cam.global_position, [pc.actor.get_rid()]):
+		_s.wall += 1
+		if String(_s.wall_at).length() < 300:
+			_s.wall_at += "%s arm %.2f own %.1f mix %.1f; " % [where, pc.cam_hit_distance, pc.own_view_t, pc._mix]
 	if seen:
 		var inv := pc.cam.global_transform.affine_inverse()
 		var k := tan(deg_to_rad(pc.cam.fov) * 0.5)
@@ -95,6 +100,7 @@ func _judge(name: String, planted := false) -> int:
 	_ok("RL1", _s.changes <= CHANGES and _s.turning <= 1, says)
 	_ok("RL2", _s.cut == 0, "%s: cut in %d ticks %s" % [name, _s.cut, _s.cut_at])
 	_ok("RL2", _s.middle * 10 <= _s.ticks, "%s: in the middle of the picture in %d of %d ticks" % [name, _s.middle, _s.ticks])
+	_ok("RL8", _s.wall == 0, "%s: in or behind a wall in %d of %d ticks %s" % [name, _s.wall, _s.ticks, _s.wall_at])
 	_ok("RL3", _s.leap <= STEP_M, "%s: at most %.2f m in a tick (%s)" % [name, _s.leap, _s.leap_at])
 	return bad
 
@@ -141,12 +147,7 @@ func _run() -> void:
 		_look(pc, Vector3.INF, pc.own_view_t, "his back to the wall")
 	_ok("RL4", pc.own_view_t <= 0.0 and _s.cut == 0, "his back to the wall: arm %.2f, his own view %.1f, cut %d %s" % [pc.cam_hit_distance, pc.own_view_t, _s.cut, _s.cut_at])
 	var space := pc.actor.get_world_3d().direct_space_state
-	var breast := pc.actor.global_position + Vector3(0, 1.4, 0)
-	_ok("RL4", space.intersect_ray(PhysicsRayQueryParameters3D.create(breast, pc.cam.global_position, 1, [pc.actor.get_rid()])).is_empty()
-		or (breast - pc.cam.global_position).length() < RoomLens.NEAR_M + 0.3, "the lens %.2f m from his breast" % breast.distance_to(pc.cam.global_position))
-	var board := pc.get(&"_board") as MeshInstance3D
-	var hidden := board != null and board.visible and (board.global_position - pc.cam.global_position).dot(Vector3.BACK) > 0.02
-	_ok("RL8", hidden == (pc.room_lens.wall_way != Vector3.ZERO) and pc.room_lens.wall_way.dot(Vector3.BACK) > 0.9, "the lens in the wall's thickness (way out %s): the open behind it is hidden %s" % [pc.room_lens.wall_way, hidden])
+	_ok("RL4", _s.wall == 0, "his back to the wall: the lens in or behind it in %d ticks" % _s.wall)
 	# a door's leaf hung on a wall is a leaf, the wall itself, as thin as a leaf, is none
 	var things := Node3D.new()
 	arena.add_child(things)
@@ -162,8 +163,6 @@ func _run() -> void:
 	_ok("RL9", not pc.room_lens._is_leaf(space, Vector3.FORWARD, 2.2), "a wall as thin does not")
 	pc.room_lens.lens = far_off + Vector3(2.0, 1.3, 0)
 	_ok("RL9", not pc.room_lens._is_leaf(space, Vector3.FORWARD, 2.2), "nor does it beside its end, as at a doorway")
-	_ok("RL8", not pc.room_lens._faces_away(space, far_off + Vector3(2.0, 1.3, -1.0), Vector3.FORWARD, PI - 1.0, 1.4) \
-		and pc.room_lens._faces_away(space, far_off + Vector3(2.0, 1.3, -1.0), Vector3.FORWARD, PI - 0.3, 1.4), "into a wall only with the view square from it")
 	pc.room_lens.lens = was
 	things.queue_free()
 	await _done(pc)
@@ -226,6 +225,10 @@ func _run() -> void:
 	await _round_the_house(arena, at, false)
 	var bad := _judge("a small house", true)
 	RoomLens.on = true
+	RoomLens.into_walls = true
+	await _round_the_house(arena, at, false)
+	RoomLens.into_walls = false
+	_ok("RL8", _s.wall > 0, "planted: a lens that goes into the wall behind him is seen in %d ticks" % _s.wall)
 	_ok("RL7", bad > 0, "planted: the lens of before is seen to change or to cut him")
 	print("ROOM LENS: %d checks, %d failed" % [_n, _fails])
 	quit(_fails)

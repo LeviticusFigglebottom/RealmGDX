@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --path game --fixed-fps 60 --script res://tools/visual_audit/close_lens_film.gd -- out=C:/dir kinds=tavern_hall,cottage,flagon [view=tp|fp] [old=1] [every=6]
 ## `delve=1`: after the Flagon the first rooms and corridors of that delve of the valley (its level).
 ## `home=cottage_nw`: before it that house of the walked town (homes.json). `brief=1`: fewer ways, quicker looks round.
+## `hour=20.5`: the Flagon at that hour, with its guests.
 ## It counts every tick and says so at the end (LENS ...). `pics=0`: only counts (headless).
 ## `flagon`: the Flagon of the valley itself, by its own door. The others: the prefabs the country draws, by daylight.
 
@@ -150,6 +151,13 @@ func _valley() -> void:
 			lv.world.teleport_player(lv.player_actor, (e["outside"] as Vector3) + Vector3.UP * 0.1)
 			for i in 90:
 				await physics_frame
+	if _args.has("hour"):                    # an evening: the guests on the benches and about the hall
+		var hour := float(_args.hour)
+		if lv.atmosphere_rig != null:
+			lv.atmosphere_rig.call("set_hour", hour, true)
+		lv.ai_director.set_hour(hour)
+		for i in 240:
+			await physics_frame
 	await _walk("flagon", e["inside"], -(e["out_dir"] as Vector3).normalized(), e["outside"])
 	if _args.has("delve"):
 		_shot = 0
@@ -307,6 +315,28 @@ func _along(name: String, way: PackedVector3Array, quiet := false) -> void:
 	a.command(&"move", {"dir": Vector3.ZERO, "sprint": false})
 
 
+## Whether a lens at `lens` is in a wall or past one, asked from over his head: a wall is what is thicker than a post, or as thin as you like and
+## without an end within 0.35 m to both sides, or above and below. (An own sum, not RoomLens's.)
+static func in_a_wall(space: PhysicsDirectSpaceState3D, from: Vector3, lens: Vector3, excl: Array[RID]) -> bool:
+	var ray := func(a: Vector3, b: Vector3) -> Dictionary: return space.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1, excl))
+	var h: Dictionary = ray.call(from, lens)
+	if h.is_empty():
+		return false
+	var way := from.direction_to(lens)
+	var at: Vector3 = h["position"]
+	var b: Dictionary = ray.call(at + way * 1.0, at)
+	if b.is_empty() or at.distance_to(b["position"]) > 0.33:
+		return true
+	var side := way.cross(Vector3.UP).normalized()
+	for e: Vector3 in [side, side.cross(way).normalized()]:
+		var ends := 0
+		for k: float in [0.35, -0.35]:
+			ends += int((ray.call(at + e * k - way * 0.1, at + e * k + way * 0.4) as Dictionary).is_empty())
+		if ends == 2:
+			return false
+	return true
+
+
 var _sum := {}
 var _from := Vector3.ZERO
 
@@ -314,7 +344,7 @@ var _from := Vector3.ZERO
 ## Of every tick: ROOM, his own eyes (OUT), on the way from one to the other, cut above the hips; how often it changed; the wall nearest the lens.
 func _count(name: String) -> void:
 	if not _sum.has(name):
-		_sum[name] = {"n": 0, "room": 0, "out": 0, "between": 0, "cut": 0, "changes": 0, "was": -1, "near": INF, "bare": 0}
+		_sum[name] = {"n": 0, "room": 0, "out": 0, "between": 0, "cut": 0, "changes": 0, "was": -1, "near": INF, "bare": 0, "wall": 0, "wall_at": "", "ghosts": 0, "gone": 0, "people": 0}
 	var s: Dictionary = _sum[name]
 	var cam := _pc.cam
 	var is_out := _pc.own_view_t >= 1.0
@@ -341,6 +371,22 @@ func _count(name: String) -> void:
 				"R" if _pc._in_room else "O", _pc.cam_hit_distance, _pc.room_lens.room_m, x, y, _pc.own_view_t, _pc._mix, cam.global_rotation.x, _pc.cam_pitch, cam.fov, _pc.room_lens.fov_add,
 				(_pc.actor.rig.bones[&"torso"] as Node3D).global_position.y - _pc.actor.global_position.y, _pc.room_lens._belt_y, cam.global_position.y - _pc.actor.global_position.y, -(cam.global_transform.affine_inverse() * (_pc.actor.rig.bones[&"torso"] as Node3D).global_position).z])
 	s["kind"] = kind
+	var over := _pc.actor.global_position + Vector3(0.0, 1.6 * _pc.body_scale, 0.0)
+	if in_a_wall(root.get_world_3d().direct_space_state, over, cam.global_position, [_pc.actor.get_rid()]):
+		s.wall += 1
+		if String(s.wall_at).length() < 400:
+			var w := _pc.actor.global_position - _from
+			s.wall_at += "%d at %.1f/%.1f/%.1f arm %.2f own %.1f mix %.1f %s; " % [s.n, w.x, w.y, w.z, _pc.cam_hit_distance, _pc.own_view_t, _pc._mix, "R" if _pc._in_room else "O"]
+	var gone := 0
+	var half_gone := false
+	for g: Node in get_nodes_in_group(VoxelRig.GROUP):
+		var rig := g as VoxelRig
+		if rig != null and rig != _pc.actor.rig and rig.is_visible_in_tree() and rig.global_position.distance_to(cam.global_position) < 6.0:
+			s.people = maxi(s.people, 1)
+			gone += int(rig.fade > 0.98)
+			half_gone = half_gone or rig.fade > 0.05 and rig.fade < 0.98
+	s.gone += int(gone > 1)
+	s.ghosts += int(half_gone)
 	var state := 1 if is_out else (0 if there else int(s.was))
 	s.changes += int(state != int(s.was) and int(s.was) >= 0)
 	s.was = state
@@ -357,8 +403,8 @@ func _tell() -> void:
 	for name: String in _sum:
 		var s: Dictionary = _sum[name]
 		var n := maxf(s.n, 1) / 100.0
-		print("LENS %s: %d ticks, ROOM %.0f %%, OUT %.0f %%, between %.1f %%, cut above the hips %.1f %%, %d changes; nearest wall before the lens %.2f m, nearer than 0.8 m %.1f %%" % [
-			name, s.n, s.room / n, s.out / n, s.between / n, s.cut / n, s.changes, s.near, s.bare / n])
+		print("LENS %s: %d ticks, ROOM %.0f %%, OUT %.0f %%, between %.1f %%, cut above the hips %.1f %%, %d changes; nearest wall before the lens %.2f m, nearer than 0.8 m %.1f %%; in or behind a wall %d ticks %s; people half gone %d ticks, more than one gone %d" % [
+			name, s.n, s.room / n, s.out / n, s.between / n, s.cut / n, s.changes, s.near, s.bare / n, s.wall, s.wall_at, s.ghosts, s.gone])
 		if _args.has("notes"):
 			print("NOTES %s: %s" % [name, "\n   ".join(s.get("notes", PackedStringArray()))])
 

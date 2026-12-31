@@ -1141,7 +1141,7 @@ func _update_camera_feel(dt: float) -> void:
 	current_fov_offset = lerpf(current_fov_offset, target_fov_off, 1.0 - exp(-7.5 * dt))
 	if absf(current_fov_offset) < 0.005 and absf(target_fov_off) < 0.005:
 		current_fov_offset = 0.0
-	if cam != null:
+	if cam != null and not (_in_room and view == &"tp"):      # (under a roof its lens gives the angle, _room_view)
 		cam.fov = _effective_cam_fov()
 
 	# 5. ViewModel combat swing & block recoil hooks (1st person, respects motion_reduction).
@@ -1405,6 +1405,7 @@ func _update_actor_fade(dt: float) -> void:
 		return
 	if fader == null:
 		fader = ActorFader.new(slot)
+	fader.whole = _in_room and view == &"tp"
 	if camera_override:
 		fader.release()
 		return
@@ -2317,7 +2318,6 @@ func _room_view(body: Transform3D, drawn: Transform3D, shake_off: Vector3, kick_
 	cam.transform = Transform3D(Basis.from_euler(kick_rot), shake_off)
 	cam.fov = maxf(30.0, angle + room_lens.fov_add - _fov_punch)
 	_mix_lens(true, body.origin, dt, snap)
-	_hide_outside()
 	_to_his_eye(drawn, shake_off, kick_rot)
 	if interior != null:
 		interior.own_view(cam.global_position + cam.global_transform.basis.z.normalized() * 0.9 + Vector3(0.0, 0.25, 0.0), own_view_t)
@@ -2325,36 +2325,8 @@ func _room_view(body: Transform3D, drawn: Transform3D, shake_off: Vector3, kick_
 	if cam.cull_mask != mask:
 		cam.cull_mask = mask
 	_hero_goes = own_view_t > 0.0
-	_set_hero_fade(0.0 if own_view_t >= 1.0 else smoothstep(0.0, 0.25, own_view_t))      # (gone before the lens sets out for his eye)
+	_set_hero_fade(0.0 if own_view_t >= 1.0 else maxf(smoothstep(0.0, 0.25, own_view_t), 1.0 - smoothstep(0.26, 0.38, room_lens.arm)))      # (gone before the lens sets out for his eye)
 	_set_near()
-
-
-## With the lens in the thickness of a wall, whatever lies past parallel to it would be the open: a dark board behind the lens hides that.
-var _board: MeshInstance3D
-
-func _hide_outside() -> void:
-	var there := room_lens.wall_way != Vector3.ZERO and _in_room and own_view_t < 1.0
-	if _board == null:
-		if not there:
-			return
-		_board = MeshInstance3D.new()
-		_board.name = "LensBoard"
-		var q := QuadMesh.new()
-		q.size = Vector2(5.0, 5.0)
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.disable_fog = true
-		m.albedo_color = Color(0.055, 0.042, 0.032)
-		q.material = m
-		_board.mesh = q
-		_board.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_board.top_level = true
-		_cam_root.add_child(_board)
-	_board.visible = there
-	if there:
-		var out := room_lens.wall_way
-		_board.global_transform = Transform3D(Basis.looking_at(out, Vector3.UP if absf(out.y) < 0.9 else Vector3.RIGHT), room_lens.lens + out * 0.1)
 
 
 func _set_near() -> void:
@@ -2382,8 +2354,6 @@ func update_camera(dt: float = -1.0) -> void:
 	if interior != null and (view == &"fp" or camera_override):
 		interior.follow(body.origin, false, -1.0)
 	if view == &"fp":
-		if _board != null:
-			_board.visible = false
 		_set_hero_fade(0.0)
 		# The 1st-person eye sits inside the (hidden) head, 2.5 voxels behind the neck rather than at the
 		# face: Barony-proportioned arms are short (shoulder to fist 6 voxels), so from the face the guard
@@ -2439,8 +2409,6 @@ func update_camera(dt: float = -1.0) -> void:
 		return
 	if _in_room:
 		RoomLens.give_way(Vector3.ZERO, 0.0)
-	if _board != null:
-		_board.visible = false
 	var prof: Dictionary = TP_PROFILES[tp_profile]
 	var want_pivot_h := float(prof["pivot"]) + (tp_height - TP_PIVOT_HEIGHT)
 	var want_dist := tp_distance if (tp_profile == &"explore" or tp_profile == &"tight") else float(prof["distance"])
