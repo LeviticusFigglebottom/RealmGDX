@@ -126,6 +126,11 @@ func _talk_with(key: String, want: Array, tag: String) -> Dictionary:
 		out["why"] = "nobody"
 		return out
 	var t := ValleyTalk.of(p.v)
+	if await p.walk_keys(_where(key), 4.2, 90.0, false) > 5.0 and p.stuck_spots is Array:
+		var me: Vector3 = p.v.player_actor.global_position
+		var by := p.v.player_actor.get_parent().find_children("*", "RigActor", true, false).filter(func(r: Node3D) -> bool: return r != p.v.player_actor and r.global_position.distance_to(me) < 2.5)
+		print("INFO held up on the way to %s at %s by %s" % [tag, me, by.map(func(r: Node3D) -> String: return "%s %s" % [r.name, r.global_position])])
+		await _shot(tag + "_held_up")
 	out["how"] = await p.go(_where(key), 4.2, false)      # near enough to be called to, too far for the talk to open
 	p.look_at(_where(key))
 	var called := ""

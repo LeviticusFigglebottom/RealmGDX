@@ -28,6 +28,10 @@ func _run() -> void:
 		n += 1
 		print("TRY " + JSON.stringify(r))
 	print("FIRST HALF (%s): %s of %d" % [opt.style, ends, n])
+	_done(ends, n)
+
+
+func _done(_ends: Dictionary, _n: int) -> void:
 	quit(0)
 
 
