@@ -7,6 +7,7 @@ extends "res://tests/ui/test_every_card.gd"
 ##   PT3  Alt-Tab with a page up: no click is owed, coming back or after; with none up the first click only takes the pointer
 ##   PT4  a page over a page: the upper one shut, the lower keeps it free
 ##   PT5  he is struck down at a shop's boards: they shut, and up again the camera is his
+##   PT6  the four cards that kept it on 31 December: a stall, somebody he owes money, the bed at the Flagon, the notice board
 ##   godot --headless --path game --script res://tests/ui/test_pointer_rule.gd   (exit = failures; POINTER_PLANT=1: red)
 
 const UiWindowT := preload("res://ui/kit/ui_window.gd")
@@ -32,6 +33,7 @@ func _run() -> void:
 	await _new_holder()
 	await _alt_tab()
 	await _over()
+	await _seen_in_play()
 	await _struck_down()
 	quit(await h.finish("POINTER_RULE_SUMMARY"))
 
@@ -124,6 +126,23 @@ func _over() -> void:
 	w.queue_free()
 	await h.settle(3)
 	h.ok(_held(), "PT4 both gone, the camera has it %s" % str(_owner().reasons()))
+
+
+func _seen_in_play() -> void:
+	var kin: Object = TownKin.new()
+	var owed := {"v": 1, "sid": str(int(v.session.active_settlement_id)), "kind": "debt_owed", "pid": "0", "key": "marta_quillfeather",
+		"caller": "Marta Quillfeather", "role": "merchant", "world": "", "op": -15, "state": "asked", "step": 0, "start": 0, "day": 0, "quiet": 0}
+	for c: Array in [["the stall", func() -> void: v.deeds_presenter.call(&"open_stall", 0)], ["somebody he owes money", func() -> void: kin.call(&"_hear", v, owed)],
+			["the bed at the Flagon", func() -> void: ValleyRest.of(v).ask_inn()], ["the notice board", func() -> void: v.deeds_presenter.open_board()]]:
+		_shut_all()
+		await h.settle(3)
+		(c[1] as Callable).call()
+		await h.settle(3)
+		var up := v.hud_orchestrator.is_interaction_card_open()
+		var free := not _held()
+		_shut_all()
+		await h.settle(3)
+		h.ok(up and free and _held(), "PT6 %s: open %s, the pointer free %s, and the camera's again after it %s" % [c[0], up, free, str(_owner().reasons())])
 
 
 ## Last: his fall costs him the day.
