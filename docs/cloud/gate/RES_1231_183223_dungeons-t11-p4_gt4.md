@@ -1,8 +1,8 @@
-# Result 1231_183223_dungeons-t11-p4_gt4 (part, 18:48 UTC, 1 to come)
+# Result 1231_183223_dungeons-t11-p4_gt4 (part, 18:49 UTC, 1 to come)
 - branch: claude/prod-dungeons-trial11-p4; run on b21b8d14; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 5 pass, 0 not green; SCRIPT ERROR 0
 
-**pause3 1n6: every ROW and TABLE line (all three styles) is the same, letter for letter, as on 57740100 before the cure of BK4.** So in these duels the mended turn call has changed nothing for 1n6; the other games are compared as they end.
+**The pause makes no difference in pause3: 1n6, 1n4, 1n3, 1n2 and 1n1 give the same 30 ROW lines, letter for letter** (only the game's name differs). 1n6 and 1n4 are also the same as on 57740100, before the cure of BK4. Measured: that. Read from the code, not tried: `next_add_s` does reach the plan (db_barrow.gd:64), but the duel's bot is told to strike the king alone (`bot._force_id = bl.boss_id` in `_duel`, test_db_barrow_king.gd), so perhaps none of his people falls, and no pause ever begins. If so this tool cannot choose the pause, and a bot who strikes down who stands before him would be wanted.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
