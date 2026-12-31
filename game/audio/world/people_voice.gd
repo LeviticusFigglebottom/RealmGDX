@@ -1011,6 +1011,7 @@ func _follow_murmurs() -> void:
 		l["near"] = near_gain(at.distance_to(facts.pos), float(t.get("full_m", 2.5)), float(t.get("gone_m", 10.0)))
 		var p: AudioStreamPlayer3D = l["player"]
 		p.unit_size = float(t.get("unit_m", 3.0))
+		p.max_db = float(t.get("top_db", 3.0))
 		p.max_distance = float(t.get("gone_m", 10.0)) + 14.0      # (the ear is his lens, some metres behind him; near_gain has made it nothing before)
 		if p.is_inside_tree():
 			p.global_position = at + Vector3.UP * 1.55

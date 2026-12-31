@@ -524,6 +524,7 @@ func _crowds() -> void:
 	var m := _murmur()
 	_check(m.size() == 2 and float(m[0][1]) < 5.0 and float(m[1][1]) >= 5.0 and float(m[1][1]) <= 10.0 and float(m[0][2]) > float(m[1][2]) + 3.0, "of four groups two are heard, one near and one afar, that one softer: %s" % [m])
 	_check(pv._murmurs.all(func(l: Dictionary) -> bool: return (l["player"] as Node3D).global_position.distance_to(((l["who"] as Object).get(&"pos") as Vector3) + Vector3.UP * 1.55) < 0.01), "each at the mouth of one of them")
+	_check(pv._murmurs.all(func(l: Dictionary) -> bool: return (l["player"] as AudioStreamPlayer3D).max_db <= -6.0), "and held down, though his lens stand beside that mouth")
 	# He walks up to a pair, past it and away: one murmur all the way, from the same mouth, louder and softer without a break.
 	_street([])
 	_go(6.0)

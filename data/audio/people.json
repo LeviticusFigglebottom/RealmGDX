@@ -1006,13 +1006,14 @@
   "throats": 36
  },
  "town": {
-  "doc": "What a town may sound like at once (order of 31 December): a quiet bed and a few things one can point at. murmur: [so many stand together, loop, dB], one near (within near_m) and one afar (from there to gone_m), each at the mouth of somebody drawn who stands within together_m of others and whom he could see; full to full_m, nothing at gone_m (that and unit_m are all the distance does; afar_db is added to the one afar). trade_keep_m: the trade he passes stays his until another is nearer by so much. not_under_a_talk: the classes that end and do not begin while a talk is open. voices: what audio.passing_voices allows: murmurs at once, seconds between a few syllables in passing (every_s; without it nobody says any). off is the default: no made-up syllables, only a murmur too dull to be taken for words.",
+  "doc": "What a town may sound like at once (order of 31 December): a quiet bed and a few things one can point at. murmur: [so many stand together, loop, dB], one near (within near_m) and one afar (from there to gone_m), each at the mouth of somebody drawn who stands within together_m of others and whom he could see; full to full_m, nothing at gone_m (that and unit_m are all the distance does; never above top_db, though his lens stand beside the mouth; afar_db is added to the one afar). trade_keep_m: the trade he passes stays his until another is nearer by so much. not_under_a_talk: the classes that end and do not begin while a talk is open. voices: what audio.passing_voices allows: murmurs at once, seconds between a few syllables in passing (every_s; without it nobody says any). off is the default: no made-up syllables, only a murmur too dull to be taken for words.",
   "together_m": 3.2,
   "still_ms": 0.25,
   "full_m": 4.0,
   "near_m": 5.0,
   "gone_m": 10.0,
   "unit_m": 6.0,
+  "top_db": -8.0,
   "afar_db": 0.0,
   "under_talk_s": 0.35,
   "trade_keep_m": 2.0,
