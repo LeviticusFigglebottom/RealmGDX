@@ -14,12 +14,13 @@ const KEY := "road_"
 var life: RoadLife = null
 var view: RoadLifeView = null
 var traffic: RoadTraffic = null        # Belorgard's own carts and walkers, read in the same shape (_read_traffic)
+var wayside: RoadsideTravellerView = null      # the pilgrims, drovers and patrols of the country's roads (_read_wayside)
 var book: RoadDead = null
 var hero := Vector3.ZERO
 var refs: Dictionary = {}              # key -> {sid, i, p: the party's record, body: RoadLifeView.Body or null}
 var gone: Dictionary = {}              # key -> true
-var scattered: Dictionary = {}         # sid -> its record: a group of `traffic` that is no party any more, but still in sight (RoadLife.broken for the others)
-var _own: Dictionary = {}              # sid -> RoadLifeView.Body that stands for a group of `traffic`: the group's own arrays, nothing is copied
+var scattered: Dictionary = {}         # sid -> its record: a group of `traffic` or `wayside` that is no party any more, but still in sight (RoadLife.broken for the others)
+var _own: Dictionary = {}              # sid -> RoadLifeView.Body that stands for a group of `traffic` (the group's own arrays) or of `wayside`
 var _was: Dictionary = {}              # key -> where they were in the last tick
 
 
@@ -53,6 +54,7 @@ static func make(rl: RoadLife, b: RoadDead, lv: LivingValley) -> RoadFolk:
 	f.view = rl.view
 	f.book = b
 	f.traffic = lv.ai_director.traffic
+	f.wayside = lv.ai_director.roadside_travellers
 	f.clock = lv.ai_director.clock
 	f._rigs = rl.view._rigs
 	f.world = lv.world
@@ -78,6 +80,11 @@ func teardown() -> void:
 		for g: RoadTraffic.Group in traffic.groups:
 			g.led.clear()
 	traffic = null
+	if wayside != null and is_instance_valid(wayside):
+		wayside.struck.clear()
+		for rec: Dictionary in wayside._people.values():
+			rec.erase("led")
+	wayside = null
 	_own.clear()
 	life = null
 	view = null
@@ -101,7 +108,12 @@ func ground_at(p: Vector2) -> float:
 ## Before TownFighters looks: who is near him, and where they are.
 func read(at: Vector3) -> void:
 	hero = at
-	_read_traffic(at)
+	var seen := {}
+	_read_traffic(at, seen)
+	_read_wayside(at, seen)
+	for sid: String in _own.keys():
+		if not seen.has(sid):
+			_own.erase(sid)
 	for key: String in refs.keys():
 		var b: RoadLifeView.Body = refs[key]["body"]
 		if b != null and _body(refs[key]["sid"]) != b:
@@ -134,21 +146,17 @@ func read(at: Vector3) -> void:
 
 
 func _body(sid: String) -> RoadLifeView.Body:
-	return _own.get(sid) if sid.begins_with(RoadDead.VALLEY) else view._bodies.get(sid)
+	return _own.get(sid) if RoadDead.daily(sid) else view._bodies.get(sid)
 
-
-const KINDS := {"cart": "carter", "mule_train": "carter", "pilgrim": "pilgrim", "hunter": "hunter"}
 
 ## The drawn groups of Belorgard's own traffic near him, each as a Body whose people, legs and `led` are the group's.
-func _read_traffic(at: Vector3) -> void:
+func _read_traffic(at: Vector3, seen: Dictionary) -> void:
 	if traffic == null or not is_instance_valid(traffic):
-		_own.clear()
 		return
-	var seen := {}
 	for g: RoadTraffic.Group in traffic.groups:
 		if not g.drawn or g.rigs.is_empty() or g.rigs.size() < g.people or g.pos.distance_to(at) > NEAR_M + 15.0:
 			continue
-		var sid := book.valley_sid(g.id)
+		var sid := book.daily_sid(RoadDead.VALLEY, str(g.id))
 		seen[sid] = true
 		var b: RoadLifeView.Body = _own.get(sid)
 		if b == null or b.walkers != g.walkers:
@@ -159,7 +167,7 @@ func _read_traffic(at: Vector3) -> void:
 			b.anims = g.anims
 			b.walkers = g.walkers
 			b.led = g.led
-			b.party = {"sid": sid, "id": g.id, "kind": String(KINDS.get(g.type, "traveller")), "role": String(traffic._person_role(g)), "names": g.names, "road": g.road,
+			b.party = {"sid": sid, "id": g.id, "kind": String((RoadDead.rules()["valley_kinds"] as Dictionary).get(g.type, "traveller")), "role": String(traffic._person_role(g)), "names": g.names, "road": g.road,
 				"people": g.people, "state": "moving", "rides": false}
 			_own[sid] = b
 		b.party["s"] = g.s
@@ -167,21 +175,68 @@ func _read_traffic(at: Vector3) -> void:
 		b.party["pos"] = g.pos
 		b.pos = g.pos
 		b.yaw = g.yaw
-	for sid: String in _own.keys():
-		if not seen.has(sid):
-			_own.erase(sid)
+
+
+## The same for the drawn groups of the country's roads: they stand where the clock says, so their legs are written down here.
+func _read_wayside(at: Vector3, seen: Dictionary) -> void:
+	if wayside == null or not is_instance_valid(wayside):
+		return
+	for e: Array in wayside.drawn:
+		var ag: Dictionary = wayside.tv.roster[int(e[0])]
+		if float(e[1]) > NEAR_M + 15.0:
+			continue
+		var recs := wayside.drawn_people(ag)
+		if recs.is_empty():
+			continue
+		var sid := book.daily_sid(RoadDead.WAYSIDE, String(ag["id"]))
+		seen[sid] = true
+		var b: RoadLifeView.Body = _own.get(sid)
+		if b == null or b.rigs[0] != recs[0]["rig"]:
+			b = RoadLifeView.Body.new()
+			b.sid = sid
+			for rec: Dictionary in recs:
+				b.rigs.append(rec["rig"])
+				b.looks.append(rec["look"])
+				b.anims.append(rec["anim"])
+			var st: Dictionary = wayside.tv.state(int(e[0]), wayside.last_t)
+			b.party = {"sid": sid, "id": absi(String(ag["id"]).hash()) % 1000003, "kind": String((RoadDead.rules()["wayside_kinds"] as Dictionary).get(ag["kind"], ag["kind"])),
+				"role": String(ag["role"]), "culture": String(ag["culture"]), "road": wayside.tv._road_of(wayside.tv.routes[int(ag["route"])]), "people": recs.size(), "state": "moving", "rides": false,
+				"names": RoadParties.names_of(world_seed, absi(sid.hash()), recs.size()), "to": _wayside_end(ag, float(st["dir"]))}
+			_own[sid] = b
+		b.pos = Vector3(recs[0]["at"].x, 0.0, recs[0]["at"].y)
+		b.pos.y = ground_at(recs[0]["at"])
+		b.yaw = float(recs[0]["yaw"])
+		b.party["pos"] = b.pos
+		b.walkers.at.resize(recs.size())
+		b.walkers.vel.resize(recs.size())
+		b.walkers.face.resize(recs.size())
+		for i in recs.size():
+			var rec: Dictionary = recs[i]
+			b.walkers.at[i] = rec["at"]
+			b.walkers.face[i] = float(rec["yaw"])
+			b.walkers.vel[i] = Vector2(sin(float(rec["yaw"])), cos(float(rec["yaw"]))) * float(rec["going"])
+			rec["led"] = b.led.get(i, {})
+
+
+## The place group `ag` is bound for, by name; past the edge of the country it is only a far one.
+func _wayside_end(ag: Dictionary, dir: float) -> String:
+	var route: Dictionary = wayside.tv.routes[int(ag["route"])]
+	var end: Vector2 = (route["poly"] as PackedVector2Array)[-1 if dir > 0.0 else 0]
+	return _town_by(end, 700.0)
 
 
 ## Inbound to the town; outbound to the nearest town of the country past the road's end, or as far as the valley goes.
 func _bound_for(g: RoadTraffic.Group) -> String:
-	var lv := world.get_parent() as LivingValley if world is Node else null
-	if lv == null:
-		lv = get_parent() as LivingValley
+	var lv := get_parent() as LivingValley
 	if g.s_dir < 0.0 and lv != null:
 		return lv.session.settlement_name()
-	var end: Vector2 = traffic.road_point(g.road, float((traffic.roads[g.road] as Dictionary)["s1"]))["p"]
+	return _town_by(traffic.road_point(g.road, float((traffic.roads[g.road] as Dictionary)["s1"]))["p"], INF)
+
+
+func _town_by(end: Vector2, within: float) -> String:
+	var lv := get_parent() as LivingValley
 	var best := ""
-	var bd := INF
+	var bd := within
 	var dz := SettlementServices.design_of(lv) if lv != null else null
 	for rec: Dictionary in dz.settlement_recs if dz != null else []:
 		var d := (rec["pos"] as Vector2).distance_to(end)
@@ -193,6 +248,14 @@ func _bound_for(g: RoadTraffic.Group) -> String:
 
 func _group_of(sid: String) -> int:
 	return sid.get_slice(":", 1).to_int() if sid.begins_with(RoadDead.VALLEY) else 0
+
+
+## The group of `sid` stands: somebody has hold of one of them, or they are scattered.
+func _stand_still(sid: String) -> void:
+	if sid.begins_with(RoadDead.VALLEY) and traffic != null:
+		traffic.struck[_group_of(sid)] = true
+	elif sid.begins_with(RoadDead.WAYSIDE) and wayside != null:
+		wayside.struck[sid.get_slice(":", 1)] = true
 
 
 func _take(key: String, sid: String, i: int, p: Dictionary, b: RoadLifeView.Body) -> void:
@@ -239,14 +302,16 @@ func write(dt: float) -> void:
 	life.stopped.clear()
 	if traffic != null and is_instance_valid(traffic):
 		traffic.struck.clear()
-		for sid: String in scattered:
-			traffic.struck[_group_of(sid)] = true
+	if wayside != null and is_instance_valid(wayside):
+		wayside.struck.clear()
+	for sid: String in scattered:
+		_stand_still(sid)
 	for a: Agent in agents:
 		var r: Dictionary = refs[a.key]
 		var b: RoadLifeView.Body = r["body"]
 		var held := external_hold.has(a.eid)
-		if held and String(r["sid"]).begins_with(RoadDead.VALLEY):
-			traffic.struck[_group_of(r["sid"])] = true
+		if held and RoadDead.daily(r["sid"]):
+			_stand_still(r["sid"])
 		elif held:
 			life.stopped[String(r["sid"])] = true
 		if b == null:
@@ -319,8 +384,13 @@ func _look_person(a: Agent) -> Dictionary:
 		var g := RoadTraffic.Group.new()       # (also for one who lies there after a load: the same face)
 		g.id = _group_of(r["sid"])
 		g.turn = String(r["sid"]).get_slice(":", 2).to_int()
-		g.type = {"carter": "cart", "pilgrim": "pilgrim", "hunter": "hunter"}.get(String((r["p"] as Dictionary).get("kind", "")), "traveller")
-		return traffic._look_person(g, int(r["i"]))
+		var who := traffic._look_person(g, int(r["i"]))
+		who["role"] = StringName(String((r["p"] as Dictionary)["role"]))
+		return who
+	if String(r["sid"]).begins_with(RoadDead.WAYSIDE) and wayside != null:
+		for ag: Dictionary in wayside.tv.roster:
+			if String(ag["id"]) == String(r["sid"]).get_slice(":", 1):
+				return wayside._look(ag, int(r["i"]))
 	var b := RoadLifeView.Body.new()
 	b.party = r["p"]
 	return view._look_person(b, int(r["i"]))

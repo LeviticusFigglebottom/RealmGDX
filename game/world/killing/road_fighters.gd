@@ -114,21 +114,34 @@ func tick(dt: float) -> void:
 
 func _traffic_near(lv: LivingValley) -> bool:
 	var tr: RoadTraffic = lv.ai_director.traffic if lv.ai_director != null else null
-	return tr != null and tr.groups.any(func(g: RoadTraffic.Group) -> bool: return g.drawn and g.dist < RoadFolk.NEAR_M)
+	var ws: RoadsideTravellerView = lv.ai_director.roadside_travellers if lv.ai_director != null else null
+	return tr != null and tr.groups.any(func(g: RoadTraffic.Group) -> bool: return g.drawn and g.dist < RoadFolk.NEAR_M) \
+		or ws != null and is_instance_valid(ws) and ws.drawn.any(func(e: Array) -> bool: return float(e[1]) < RoadFolk.NEAR_M)
 
 
-## Those of Belorgard's own who were struck down go no road for some days, then others go in their place.
+## Those who go the same way every day and were struck down go no road for some days, then others go in their place.
 func _keep_traffic(lv: LivingValley) -> void:
-	var tr: RoadTraffic = lv.ai_director.traffic if lv.ai_director != null else null
-	if tr == null:
+	if lv.ai_director == null:
 		return
-	tr.gone = book().valley_gone(TownMemory.tick_of(lv.session))
-	for group: String in book().turns:
-		tr.others(int(group), int(book().turns[group]))
+	var b := book()
+	var now := TownMemory.tick_of(lv.session)
+	var tr: RoadTraffic = lv.ai_director.traffic
+	var ws: RoadsideTravellerView = lv.ai_director.roadside_travellers
+	if tr != null:
+		tr.gone = {}
+		for group: String in b.daily_gone(RoadDead.VALLEY, now):
+			tr.gone[int(group)] = true
+	if ws != null and is_instance_valid(ws):
+		ws.gone = b.daily_gone(RoadDead.WAYSIDE, now)
+	for key: String in b.turns:
+		if key.begins_with(RoadDead.VALLEY) and tr != null:
+			tr.others(int(key.trim_prefix(RoadDead.VALLEY)), int(b.turns[key]))
+		elif key.begins_with(RoadDead.WAYSIDE) and ws != null and is_instance_valid(ws):
+			ws.others(key.trim_prefix(RoadDead.WAYSIDE), int(b.turns[key]))
 
 
 func is_broken(sid: String) -> bool:
-	return folk.scattered.has(sid) if sid.begins_with(RoadDead.VALLEY) else life().broken.has(sid)
+	return folk.scattered.has(sid) if RoadDead.daily(sid) else life().broken.has(sid)
 
 
 func _leave() -> void:
@@ -335,7 +348,7 @@ func _break_up(a: ValleyResidents.Agent) -> void:
 	if b != null:
 		row["pos"] = b.pos
 		row["yaw"] = b.yaw
-	(folk.scattered if sid.begins_with(RoadDead.VALLEY) else rl.broken)[sid] = row
+	(folk.scattered if RoadDead.daily(sid) else rl.broken)[sid] = row
 	for i in range(rl._near.size() - 1, -1, -1):
 		if String(rl._near[i]["sid"]) == sid:
 			rl._near[i] = row

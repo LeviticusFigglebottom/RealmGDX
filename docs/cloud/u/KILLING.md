@@ -63,10 +63,11 @@ a word, a blade or an offer. Who has paid or sat for it meets the blade seldomer
 **Whom the blade does not take:** nobody under age. One of the Chronicle's own people, or who still has a part in his journal, gets away wounded
 and is not seen for three days. There is no list of names.
 
-**Belorgard's own carts and walkers** (RoadTraffic) are struck by the same rules (`road_folk.gd`, `test_road_killed_valley`). They go the same way
-every day, so whoever was struck down there is followed by others, with other names and faces, after `others_days` (six).
+**Belorgard's own carts and walkers** (RoadTraffic) and **the pilgrims, drovers and patrols of the country's roads** (RoadsideTravellers) are
+struck by the same rules (`road_folk.gd`; `test_road_killed_valley`, `test_road_killed_wayside`). They go the same way every day, so whoever was
+struck down there is followed by others, with other names and faces, after `others_days` (six).
 
-**Not covered:** travellers who stand at places (RoadsideTravellers), the people of
+**Not covered:** the people of
 staged meetings before he has chosen, the collector and other callers, men of the seat who would stand guard in a place.
 
 ## To film (nobody has looked at any of it: every test ran without a picture)

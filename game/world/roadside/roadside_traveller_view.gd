@@ -30,6 +30,9 @@ var _clock_was := -1.0
 var waits := false                   # cloud WE: hard weather. All but a patrol stand at the verge, their beasts by them, until it has gone by
 var _aside := {}                     # group id -> 0 on the road .. 1 at the verge
 var _stood := {}                     # group id -> seconds of the roster's clock it has stood so
+var struck := {}                     # cloud U: group id -> true: somebody has hold of one of them, or they are scattered: it stands where it is (RoadFolk)
+var gone := {}                       # cloud U: group id -> true: struck down or scattered, on no road any more (RoadDead)
+var turns := {}                      # cloud U: group id -> how often others have come in their place
 const VERGE_M := 2.6
 const VERGE_S := 5.0
 
@@ -82,8 +85,10 @@ func tick(dt: float, viewers: Array) -> void:
 	var near: Array = []
 	for i in tv.roster.size():
 		var gid := String((tv.roster[i] as Dictionary)["id"])
+		if gone.has(gid) and not struck.has(gid):
+			continue
 		var stands := waits and String((tv.roster[i] as Dictionary)["kind"]) != "patrol"
-		if stands:
+		if stands or struck.has(gid):
 			_stood[gid] = float(_stood.get(gid, 0.0)) + gone_by
 		var ms: Array = tv.members(i, last_t - float(_stood.get(gid, 0.0)))
 		if ms.is_empty():
@@ -177,10 +182,20 @@ func _draw_people(keep: Dictionary, dt: float) -> void:
 		var r: CrowdRig = rec["rig"]
 		var p: Vector2 = m["pos"]
 		var f: Vector2 = m["fwd"]
+		var led: Dictionary = rec.get("led", {})
+		if not led.is_empty():                # cloud U: led by whoever has hold of them
+			p = Vector2((led["pos"] as Vector3).x, (led["pos"] as Vector3).z)
+			f = Vector2(sin(float(led["yaw"])), cos(float(led["yaw"])))
+		r.visible = led.is_empty() or not bool(led["hide"])
 		r.position = Vector3(p.x, _ground(p.x, p.y), p.y)
 		r.rotation.y = atan2(f.x, f.y)
 		var anim: RigAnimator = rec["anim"]
-		var going := 0.0 if waits and String(ag["kind"]) != "patrol" else float(ag["speed"]) * pace
+		var going := 0.0 if waits and String(ag["kind"]) != "patrol" or struck.has(ag["id"]) else float(ag["speed"]) * pace
+		if not led.is_empty():
+			going = float(led["speed"])
+		rec["at"] = p
+		rec["yaw"] = r.rotation.y
+		rec["going"] = going
 		anim.speed = going
 		anim.local_vel = Vector3(0.0, 0.0, going)
 		anim.on_floor = true
@@ -198,8 +213,35 @@ func _draw_people(keep: Dictionary, dt: float) -> void:
 		r.set_pose(pose)
 
 
+const TURN := 0x4000003          # so far apart are the numbers of those who came and those who come after them
+
+## Others in place of group `id` (cloud U): the same way at the same hours, other faces.
+func others(id: String, turn: int) -> void:
+	if int(turns.get(id, 0)) == turn:
+		return
+	turns[id] = turn
+	for k: String in _people.keys():
+		if k.begins_with("roadside:%s:" % id):
+			if _people[k].get("rig") != null and is_instance_valid(_people[k]["rig"]):
+				(_people[k]["rig"] as Node).queue_free()
+			_people.erase(k)
+			if _rigs != null:
+				_rigs.forget(k)
+
+
+## The people of group `ag` as they are drawn now, [] while one of them is not made yet: [{rig, look, anim, at, yaw, going, led}].
+func drawn_people(ag: Dictionary) -> Array:
+	var out: Array = []
+	for i in int(ag["people"]):
+		var rec: Dictionary = _people.get(_key(ag, i), {})
+		if rec.get("rig") == null or not rec.has("at"):
+			return []
+		out.append(rec)
+	return out
+
+
 func _look(ag: Dictionary, k: int) -> Dictionary:
-	var pid := absi(String(ag["id"]).hash()) % 1000003 * 4 + k
+	var pid := absi(String(ag["id"]).hash()) % 1000003 * 4 + k + int(turns.get(ag["id"], 0)) * TURN
 	return {
 		person_seed = world_seed * 7907 + pid,
 		lineage_seed = pid + 1,
@@ -234,7 +276,8 @@ func _draw_animals(herd: Array, dt: float) -> void:
 			_plays[key] = CreatureCrowd.Play.new()
 		var p: Vector2 = m["pos"]
 		var f: Vector2 = m["fwd"]
-		crowd.advance(_plays[key], "stand" if waits else "walk", dt, 0.0 if waits else float(ag["speed"]) * pace * dt, 0.3)
+		var still := waits or struck.has(ag["id"])
+		crowd.advance(_plays[key], "stand" if still else "walk", dt, 0.0 if still else float(ag["speed"]) * pace * dt, 0.3)
 		crowd.add(Transform3D(Basis(Vector3.UP, atan2(f.x, f.y)), Vector3(p.x, _ground(p.x, p.y), p.y)), _plays[key], int(m["n"]) % 2)
 	for c2: CreatureCrowd in _crowds.values():
 		c2.finish()

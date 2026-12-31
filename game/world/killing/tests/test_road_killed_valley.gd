@@ -33,7 +33,7 @@ func _meet(least: int) -> Array:
 			if _i % 120 == 0 or best.pos.distance_to(_hero().global_position) > 16.0:
 				LJ.stand(v, best.pos + Vector3(6.0, 0.0, 0.0), best.pos)
 			await _physics(1)
-			var c: Array = rf.folk.company(rf.book().valley_sid(best.id)) if rf.folk != null else []
+			var c: Array = rf.folk.company(rf.book().daily_sid(RoadDead.VALLEY, str(best.id))) if rf.folk != null else []
 			if c.size() == best.people:
 				return c
 	return []

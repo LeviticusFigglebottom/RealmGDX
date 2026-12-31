@@ -9,8 +9,9 @@ extends RefCounted
 ##           first of them has got to `town` (a settlement id as text, "0" for home) with it; `told`: and has told it there
 ##   fallen  {key: {name, pos, yaw, day, searched, sid, i, id, role, kind, to, tick}}     who still lies there (the shape TownDead reads, and
 ##           what their face is made from)
-##   turns   {group: n}       Belorgard's own carts and walkers (RoadTraffic) go the same way every day: how often others have come in place of
-##           those who were struck down there. Their parties are "valley:<group>:<turn>".
+##   turns   {"<whose>:<group>": n}    Belorgard's own carts and walkers (RoadTraffic, "valley") and the pilgrims, drovers and patrols of the
+##           country's roads (RoadsideTravellers, "wayside") go the same way every day: how often others have come in place of those who were
+##           struck down there. Their parties are "<whose>:<group>:<turn>".
 ##   graves  [{name, to, pos, yaw, tick}]                                      the cairns by the wayside
 
 const DAY := 1440
@@ -42,25 +43,31 @@ func is_empty() -> bool:
 # ------------------------------------------------------------------ Belorgard's own road folk
 
 const VALLEY := "valley:"
+const WAYSIDE := "wayside:"
 
 
-func valley_sid(group: int) -> String:
-	return "%s%d:%d" % [VALLEY, group, int(turns.get(str(group), 0))]
+## Is `sid` one of those who go the same way every day, and no party of RoadLife's?
+static func daily(sid: String) -> bool:
+	return sid.begins_with(VALLEY) or sid.begins_with(WAYSIDE)
 
 
-## Groups whose people are struck down or scattered, and who are not yet followed by others at `now`: {group: true}.
-func valley_gone(now: int) -> Dictionary:
+func daily_sid(whose: String, group: String) -> String:
+	return "%s%s:%d" % [whose, group, int(turns.get(whose + group, 0))]
+
+
+## Groups of `whose` that are struck down or scattered, and not yet followed by others at `now`: {group: true}.
+func daily_gone(whose: String, now: int) -> Dictionary:
 	var out := {}
 	for sid: String in broken:
-		if not sid.begins_with(VALLEY) or not has(sid):
+		if not sid.begins_with(whose) or not has(sid):
 			continue
 		var group := sid.get_slice(":", 1)
-		if sid != valley_sid(int(group)):
+		if sid != daily_sid(whose, group):
 			continue
 		if now - int((broken[sid] as Dictionary)["tick"]) >= int(rules()["others_days"]) * DAY:
-			turns[group] = int(turns.get(group, 0)) + 1
+			turns[whose + group] = int(turns.get(whose + group, 0)) + 1
 		else:
-			out[int(group)] = true
+			out[group] = true
 	return out
 
 
