@@ -1,7 +1,5 @@
-# Result 1231_223820_dungeons-t41-p4_gt3 (part, 3 to come, 23:31 UTC, by GT3)
+# Result 1231_223820_dungeons-t41-p4_gt3 (FINAL, 23:35 UTC, by GT3)
 - branch: claude/prod-dungeons-p4 @ 53499d82a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8c_barrow_fire_save.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Of the three test_db_barrow_e2e, mine is only the first: `-- --style=name`. The plain one and `--style=dodge --journey=1` are free, as is everything else not named here.**
 
@@ -19,7 +17,8 @@ Cause, read in the sources: 53499d82a "one goblin camps before the shut chamber'
 
 **So far: test_db_barrow_king, test_db_barrow_refuge, test_barrow_by_world, test_life_dungeon_defeat green; test_db_barrow_e2e by name red in BE3 here, green on 3db212abd (1231_225052_dungeons-t42-p4); test_barrow_halls red in H5 only, the row asks for what this commit changed on purpose.**
 
-**test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8c_barrow_fire_save: taken 23:33 UTC, nobody had them.**
+
+**FINAL. The three ws8 suites: superseded by 1231_233408_dungeons-t43-p4, where GT3 runs them.**
 
 4 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_life_dungeon_defeat
 
