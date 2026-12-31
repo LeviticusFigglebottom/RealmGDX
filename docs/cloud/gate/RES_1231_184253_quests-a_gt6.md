@@ -12,6 +12,8 @@ taken by GT6: suites test_orientation_never_sticks, test_orientation_save_and_mu
 test_dead_in_quests moved on once more, to 13edd001 (quests-g), before it began.
 test_dead_in_quests had still not begun at 19:44 UTC and goes to a676663a (quests-i).
 
+**20:33 UTC: what is still to come here has waited too long; it runs next. Whoever has room may take any of it that has no row yet: name it in your RES and I leave it.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_orientation_never_sticks | ea5f3dfb | pass | 52 | 3.5 | 0 |
