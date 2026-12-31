@@ -694,13 +694,14 @@ func _bind_mouse_owner() -> void:
 func press_lock_on() -> void:
 	if lock == null or actor == null:
 		return
-	if lock.has_target():
-		lock.clear()
-		return
 	var space: PhysicsDirectSpaceState3D = actor.get_world_3d().direct_space_state if actor.is_inside_tree() else null
 	var cam_pos := _lock_eye()
 	var seen_yaw := cam_yaw + _int_walk_off      # what the view shows is what he may lock
 	var fwd := Vector3(-sin(seen_yaw), 0.0, -cos(seen_yaw))
+	if lock.has_target():
+		if not lock.to_who_fights(get_tree() if is_inside_tree() else null, actor.global_position, cam_pos, fwd, space, _sight_exclude()):
+			lock.clear()
+		return
 	var faces := Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw)) if in_interior_view() and absf(_int_walk_off) > 0.35 else Vector3.ZERO
 	if not lock.acquire(get_tree() if is_inside_tree() else null, actor.global_position, cam_pos, fwd, space, _sight_exclude(), faces):
 		lock_on_missed.emit(slot)
