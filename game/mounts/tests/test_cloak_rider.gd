@@ -27,6 +27,7 @@ func _ok(gate: String, ok: bool, what: String) -> void:
 
 
 func _run() -> void:
+	FigureModel.enabled = true
 	VoxelRig.by_hand = true
 	var stage := Node3D.new()
 	root.add_child(stage)
