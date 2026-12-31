@@ -1,4 +1,4 @@
-# Result 1231_224248_weapons-roomx_gt8 (part, 1 to come, 23:06 UTC, by GT8)
+# Result 1231_224248_weapons-roomx_gt8 (FINAL, 23:08 UTC, by GT8)
 - branch: claude/prod-weapons-p8@aa85623f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_room_lens_places | **FAIL** | 5 | 435 | 0 | 1 |
 | test_tall_foe_in_hall | **FAIL** | 2 | 55 | 0 | 0 |
 | test_tight_camera | **FAIL** | 3 | 107 | 0 | 0 |
+| test_whole_or_gone | **FAIL** | 2 | 177 | 0 | 0 |
 
 **test_room_lens** (rc=2, 186 s)
 ```
@@ -52,6 +53,21 @@ TALL FOE IN HALL: 7 checks, 2 failed
   [FAIL] TC1 :: 0.9 m shaft, open, his face: nearest drawn head 0.49 m (yaw 45 pitch -0.3 arm 0.55 his own view 0.15), not drawn in 15 of 24 looks
   [FAIL] TC1 :: 0.9 m shaft, indoors, his face: nearest drawn head 0.44 m (yaw 225 pitch -0.9 arm 0.55 his own view 0.15), not drawn in 19 of 24 looks
   [FAIL] TC1 :: 1.5 m shaft, open, his back: nearest drawn head 0.43 m (yaw 315 pitch -0.9 arm 0.55 his own view 0.15), not drawn in 17 of 24 looks
+```
+
+**test_whole_or_gone** (rc=2, 177 s)
+```
+  [FAIL] WG2 :: the Flagon's upper floor, a host without one: 1 ticks, the worst: 0.50 m, looks round in the passage's end after 2.45 s, own view 0.00, faded 0.00, arm 0.55
+  [FAIL] WG2 :: the Flagon's upper floor, a host with its own view: 1 ticks, the worst: 0.50 m, looks round in the passage's end after 2.45 s, own view 0.00, faded 0.00, arm 0.55
+(tail)
+  [FAIL] WG2 :: the Flagon's upper floor, a host with its own view: 1 ticks, the worst: 0.50 m, looks round in the passage's end after 2.45 s, own view 0.00, faded 0.00, arm 0.55
+  [PASS] WG3 :: the Flagon's upper floor, a host with its own view: never
+  [PASS] WG4 :: the Flagon's upper floor, a host with its own view: never
+  [PASS] WG7 :: the Flagon's upper floor, a host with its own view: never
+  [PASS] WG8 :: the Flagon's upper floor, a host with its own view: never
+  [PASS] WG9 :: the Flagon's upper floor, a host with its own view: he is out of the picture 0 % of the time
+  [PASS] WG6 :: planted, the head's rule of before: [311, 1.0, "7 of 15 parts, his back in the corner after 1.18 s, own view 0.00, faded 0.00, arm 0.14"]
+WHOLE OR GONE: 29 checks, 2 failed
 ```
 
 **Taken by GT8, 22:44 UTC: test_room_lens, test_whole_or_gone, test_room_lens_places, test_tight_camera, test_tall_foe_in_hall.** What is not named here is free.
