@@ -2,6 +2,8 @@
 - branch: claude/prod-dungeons-trial36-p4; run on 8ff2a614; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
 
+**test_db_barrow_king on 8ff2a614: 34 of 35. BF5, the paper guard, is green now.** The one red is BK5, "pays for it": 623 health lost to the king himself in six fights with his rule (5 won), 484 without it (6 won): 1.29 times as much, the row wants 1.4.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_db_barrow_king | - | RED (exit 1) | 281 | 3.8 | 0 | - | 8ff2a614 |
