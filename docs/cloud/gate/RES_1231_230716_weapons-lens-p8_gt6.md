@@ -1,6 +1,6 @@
-# Result 1231_230716_weapons-lens-p8_gt6 (part, 2 to come, by GT6)
+# Result 1231_230716_weapons-lens-p8_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-weapons-p8 @ 31025fda; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_tall_foe_in_hall, test_room_lens, test_whole_or_gone, test_room_lens_places, 23:09 UTC. **What is not named here is free.**
 
@@ -14,6 +14,7 @@ So "never into a wall or past one" is paid for with nearness; the arm at those m
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_tall_foe_in_hall | 31025fda | **FAIL** rc=2 | 40 | 3.6 | 0 |
+| test_room_lens | 31025fda | **FAIL** rc=5 | 211 | 3.6 | 0 |
 | test_whole_or_gone | 31025fda | **FAIL** rc=6 | 170 | 3.5 | 0 |
 
 **test_tall_foe_in_hall** @ 31025fda (rc=2, 40 s)
@@ -21,6 +22,16 @@ So "never into a wall or past one" is paid for with nearness; the arm at those m
   [FAIL] TF2 :: a host without one: 30 of 1238 ticks, at most 0.17 s on end ({ "soles": (0.12, -1.07), "he is not in it": (0.0, 0.55) })
   [FAIL] TF2 :: a host with its own view: 43 of 1238 ticks, at most 0.22 s on end ({ "he is not in it": (0.0, 0.55) })
 TALL FOE IN HALL: 7 checks, 2 failed
+```
+
+**test_room_lens** @ 31025fda (rc=5, 211 s)
+```
+  [FAIL] RL2 :: a small house, a host without one: in the middle of the picture in 304 of 1522 ticks
+  [FAIL] RL3 :: a small house, a host without one: at most 1.95 m in a tick (looks round at the corner by the post after 0.27 s)
+  [FAIL] RL2 :: a small house, a host with its own view: in the middle of the picture in 333 of 1522 ticks
+  [FAIL] RL3 :: a small house, a host with its own view: at most 1.79 m in a tick (looks round at the corner by the post after 0.28 s)
+  [FAIL] RL4 :: his back to the wall: arm 0.74, his own view 0.0, cut 10 his back to the wall (hips -1.02, crown -0.15, arm 0.36)
+ROOM LENS: 24 checks, 5 failed
 ```
 
 **test_whole_or_gone** @ 31025fda (rc=6, 170 s)
