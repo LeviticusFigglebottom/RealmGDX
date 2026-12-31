@@ -223,18 +223,18 @@ func _run() -> void:
 			Input.action_press(&"move_forward")
 			_tap(&"attack")
 			_until(ActionFSM.State.ACTIVE)
-			_shift(ticks)
+			await _shift(ticks)
 			_go(60)
 			_ok("RH7", _rolls == int(ticks == 6), "Shift down for %.2f s from the blow landing: %d rolls, %s" % [ticks * DT, _rolls, _said])
 		_calm()
 		Input.action_press(&"move_forward")
-		_shift(24)
+		await _shift(24)
 		_go(10)
 		_ok("RH7", _rolls == 0, "Shift held 0.40 s, walking: %d rolls" % _rolls)
 		_calm()
 		Input.action_press(&"move_forward")
 		_go(5)
-		_shift(6)
+		await _shift(6)
 		_go(1)
 		_ok("RH7", _rolls == 1 and float(_said[0][1]) == 0.0, "Shift tapped, walking: %d roll at once, %s" % [_rolls, _said])
 	else:
@@ -257,6 +257,16 @@ func _shift(ticks: int) -> void:
 	e.pressed = true
 	Input.action_press(&"sprint")
 	pc._note_tap(e)
-	_go(ticks)
+	# (his finger is timed by the clock, as the game times it: the ticks under it go at their own pace)
+	var t0 := Time.get_ticks_usec()
+	var gone := 0
+	while Time.get_ticks_usec() - t0 < int(ticks * DT * 1e6):
+		_go(1)
+		await process_frame
+		gone += 1
+		OS.delay_usec(maxi(int(minf(gone, ticks) * DT * 1e6) - (Time.get_ticks_usec() - t0), 0))
+	var up := e.duplicate() as InputEventKey
+	up.pressed = false
+	pc._note_tap(up)
 	Input.action_release(&"sprint")
 	_go(1)

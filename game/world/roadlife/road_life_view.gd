@@ -27,6 +27,7 @@ class Body extends RefCounted:
 	var beasts := GroupWalk.new()         # its animals (a ridden horse is its rider's walker)
 	var fresh := true
 	var pose_acc := 0.0
+	var dist := INF                      # from the eye, flat (m)
 	var stands := {}                     # who or which beast -> (height, pitch) as they stand now (_stand)
 	var lantern: Node3D = null           # carried by the first of a party whose kind goes lit at night
 
@@ -315,6 +316,7 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 	var night := bool(p.get("night", false))
 	b.pose_acc += dt
 	var dist := Vector2(b.pos.x - eye.x, b.pos.z - eye.z).length()
+	b.dist = dist
 	var unseen := not b.rigs.is_empty() and b.rigs.all(func(r: CrowdRig) -> bool: return r.nobody_sees())
 	var wait := ValleyResidents.OVERLOOKED_S if unseen else ValleyResidents.pose_step(dist, b.vel.length() > 0.1)
 	var pdt := b.pose_acc
@@ -465,12 +467,15 @@ static func _gait_of(v: float) -> String:
 ## How somebody stands at `at` facing `yaw`: (height, pitch). `half`: how far a beast's legs stand before and behind her middle; 0 a man.
 ## A road climbs in steps of a quarter of a metre: neither goes up one in a single frame.
 const LIES_IN := 14.0              # per second
+const STANDS_NEAR_M := 12.0        # nearer than this the ground is asked at every place under a beast, further off at three
 
 func _stand(b: Body, k: int, at: Vector2, yaw: float, half: float, speed: float, dt: float) -> Vector2:
-	var to := Vector2(_gy(at.x, at.y, b.pos.y), 0.0)
+	var to: Vector2
 	if half > 0.0 and ground.is_valid():
-		to = HorseTerrain.stance(ground, at.x, at.y, yaw, half)
+		to = HorseTerrain.stance(ground, at.x, at.y, yaw, HorseTerrain.under(half, speed), HorseTerrain.UNDER if b.dist < STANDS_NEAR_M else HorseTerrain.UNDER_FAR)
 		to.y = clampf(to.y, -0.35, 0.35)
+	else:
+		to = Vector2(_gy(at.x, at.y, b.pos.y), 0.0)
 	if not b.fresh and b.stands.has(k):
 		var was: Vector2 = b.stands[k]
 		was.x += tan(was.y) * speed * dt

@@ -13,6 +13,8 @@ const OVER := 0.12                   # m
 const UNDER := 0.06
 const HANGS_S := 0.6
 const SAGS_M := 0.08
+## (his joints are measured, and he is this thick about them, m)
+const HALF := {&"head": 0.12, &"torso": 0.14, &"hips": 0.14, &"lower_leg_r": 0.07, &"lower_leg_l": 0.07, &"foot_r": 0.05, &"foot_l": 0.05}
 const WAYS := {"ahead": Vector3(0, 0, 1), "back": Vector3(0, 0, -1), "left": Vector3(1, 0, 0)}
 
 var _p := 0
@@ -57,6 +59,18 @@ func _run() -> void:
 			a.rig._use_full(true)
 	if not a.rig._skeleton.is_valid():
 		a.rig._skeleton = root.get_world_3d().space
+	if "sweep" in OS.get_cmdline_user_args():
+		for turn: float in [1.4, 1.9, 2.4]:
+			for up: float in [0.0, 0.12, 0.22, 0.32]:
+				VoxelRig.cloak_rolls_in = turn
+				VoxelRig.cloak_rolls_up = up
+				var l := "  SWEEP in %.1f up %.2f:" % [turn, up]
+				for way: String in WAYS:
+					var r := await _roll(a, WAYS[way])
+					l += "  %s over %.2f at %.2f under %.2f late %.2f hangs %.2f" % [way, r.over, r.at, r.under, r.late, r.hangs]
+				print(l)
+		quit()
+		return
 	var got := {}
 	for dead: bool in [false, true]:
 		VoxelRig.cloak_roll_dead = dead
@@ -108,8 +122,8 @@ func _roll(a: RigActor, way: Vector3) -> Dictionary:
 		var t := (i + 1) * DT
 		var hem := _hem(a)
 		var top := -INF
-		for b: StringName in [&"head", &"torso", &"hips", &"lower_leg_r", &"lower_leg_l", &"foot_r", &"foot_l"]:
-			top = maxf(top, (a.rig.global_transform * a.rig.drawn_bone(FigureOps.bone_index(b)).origin).y)
+		for b: StringName in HALF:
+			top = maxf(top, (a.rig.global_transform * a.rig.drawn_bone(FigureOps.bone_index(b)).origin).y + float(HALF[b]))
 		if t <= time:
 			r.seen += 1
 			if hem - top > r.over:

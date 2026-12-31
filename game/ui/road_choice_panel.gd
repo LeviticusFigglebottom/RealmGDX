@@ -44,6 +44,7 @@ var _open_ms := 0
 var _done := false
 var _ids: Array[String] = ["begin", "skip"]
 var _glyphs := -1
+static var planted_torn := false       # tests only: built anew under the pressed button, as it was
 
 
 func _init() -> void:
@@ -89,6 +90,9 @@ func _exit_tree() -> void:
 ## Pad <-> keys: the plaques and the foot name the device in use; they are built again when it changes.
 func _process(_dt: float) -> void:
 	if not visible or panel == null or _glyphs == KeyCap.glyph_stamp():
+		return
+	# A mouse button going down is itself such a change. The plaque it holds must live until it is let go, or the click is lost.
+	if not planted_torn and find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.is_pressed()):
 		return
 	var keep := selected
 	buttons.clear()

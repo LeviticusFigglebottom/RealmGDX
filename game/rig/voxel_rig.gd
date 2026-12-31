@@ -979,9 +979,12 @@ func _cloak_step(dt: float) -> void:
 		var s: Dictionary = _sway[CLOAK_LOW]
 		var down := (s.tip as Vector3) - (s.at as Vector3)
 		var at := now * ((s.at as Vector3) + down * FigureBody.CLOAK_GOES)
-		var bend := Basis((now.basis * down.cross(s.free as Vector3)).normalized(), lerpf(_hem_turn, -CLOAK_ROLLS, _rolled)) * Basis((now.basis * (s.free as Vector3)).normalized(), _hem_side) \
+		var bend := Basis((now.basis * down.cross(s.free as Vector3)).normalized(), lerpf(_hem_turn, -cloak_rolls_in, _rolled)) * Basis((now.basis * (s.free as Vector3)).normalized(), _hem_side) \
 			* Basis((now.basis * down).normalized(), _hem_twist)
 		now = Transform3D(bend, at - bend * at) * now
+		if _rolled > 0.0:
+			now.origin -= (at - (_cloak_dry() * (s.at as Vector3))).normalized() * (cloak_rolls_up * _cloak_size().y * _rolled)
+			now.origin.y += maxf(0.02 - (now * (s.tip as Vector3)).y, 0.0)      # (the floor under him bears it)
 	if _hem_was != now:
 		_hem_was = now
 		_put_bone(HEM_BONE, now)
@@ -1158,8 +1161,10 @@ var astride := false                       # he sits a horse (RigAnimator)
 var _blow := 0.0                           # 0..1: he strikes, and his hips and legs go every way under the cloth (RigAnimator)
 ## Rolling (RigCombatMotion._roll) he takes it with him: it lies close along his back, and what is longer than his back goes round under
 ## his seat with his thighs, a little later than he. Head down it stood straight up over him, a board as long as he is tall.
-const CLOAK_ROLLS := 1.45                  # rad the hem goes in round him
-const CLOAK_ROLLS_K := 24.0                # 1/s, how soon it is with him
+static var cloak_rolls_in := 1.9           # rad the hem goes in round him
+static var cloak_rolls_up := 0.22          # m its lower half is drawn up: bent double his back is shorter than the cloth on it
+const CLOAK_ROLLS_K := 14.0                # 1/s, how soon it is with him
+const CLOAK_ROLLS_OFF := 0.4               # voxels: no further off his back than this then, he lies on it
 var cloak_rolls := 0.0                     # 0 .. 1: he goes over now
 static var cloak_roll_dead := false        # a planted fault: as it was (test_roll_cloak)
 var _rolled := 0.0
@@ -1262,8 +1267,8 @@ func _cloak_hangs(dt: float) -> void:
 			hem = lerpf(hem, minf(hem, CLOAK_HEAVY * S), cloak_heavy)
 			out = lerpf(out, minf(out, CLOAK_HEAVY * S), cloak_heavy)
 		if _rolled > 0.0:
-			hem = lerpf(hem, minf(hem, CLOAK_PINNED * S), _rolled)
-			out = lerpf(out, minf(out, CLOAK_PINNED * S), _rolled)
+			hem = lerpf(hem, minf(hem, CLOAK_ROLLS_OFF * S), _rolled)
+			out = lerpf(out, minf(out, CLOAK_ROLLS_OFF * S), _rolled)
 		if _pinned:                                       # what is strapped over it holds it
 			hem = minf(hem, CLOAK_PINNED * S)
 			out = minf(out, CLOAK_PINNED * S)

@@ -6,7 +6,7 @@ extends "res://tools/motion/ride_probe.gd"
 
 const GEAR := {"sword_shield": ["arming_sword", "heater_shield"], "great_axe": ["great_dane_axe", ""]}
 const WAYS := {"ahead": &"move_forward", "aside": &"move_right", "back": &"move_back", "fp_ahead": &"move_forward"}
-const TAKE := 68                      # frames
+const TAKE := 56                      # frames
 
 var _seen := DisplayServer.get_name() != "headless"      # (headless: a rehearsal, no pictures)
 
@@ -78,7 +78,7 @@ func _ready_at(way: Array, view: StringName) -> void:
 	Input.action_press(&"attack")
 	await _frames(3)
 	Input.action_release(&"attack")
-	await _frames(100)
+	await _frames(70)
 	lv.player_actor.vitals.stamina = 100.0
 
 

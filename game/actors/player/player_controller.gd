@@ -128,6 +128,11 @@ const STRAFE_TILT_MAX_DEG := 1.5
 const SPRINT_FOV_BOOST_DEG := 3.0
 const TP_FOLLOW_HORIZ_RATE := 18.0
 const TP_FOLLOW_VERT_RATE := 9.0
+## In the saddle it goes up and down slowly, and by itself as fast as she has been climbing: on a hill it does not stay behind.
+const RIDE_FOLLOW_VERT_RATE := 3.0
+const RIDE_CLIMB_RATE := 1.0
+var _ride_climb := 0.0             # m/s, eased
+var _ride_was_y := INF
 const TP_RECOVER_RATE := 4.0
 const SWIM_CAM_NEARER := 1.0      # m, over a swimmer at the surface
 const SWIM_CAM_DOWN := 0.22       # rad the lens looks further down on him
@@ -205,6 +210,9 @@ const ROLL_TAP_S := 0.2
 const ROLL_TAP_FRAMES := 2         # or within so many drawn frames, whichever is longer: where the game stutters a tap is no run
 var _run_key_t := -1.0             # how long the run key has been down (< 0: up, or no roll will come of it)
 var _run_key_frame := 0            # the drawn frame it went down in
+var _run_key_down := 0             # when it went down and how long until it came up, by the clock and not by the ticks between
+var _run_key_held := -1.0
+var _looks := [-1, 0, 0]           # this drawn frame, when it began, and when the one before began (usec)
 var _run_by_key := false           # it was a key or a mouse button, not the pad's stick
 var _tapped := {}                 # pressed since the last poll: a key pressed and let go within one slow frame still counts
 var _raw_hold_prev := {}
@@ -1065,7 +1073,16 @@ const TAPS: Array[StringName] = [&"toggle_view", &"lock_on", &"lock_on_switch_le
 	&"crouch", &"sprint"]
 
 
+## An input event has no time of its own: it comes at the start of a drawn frame, and happened somewhere since the last one began.
+func _look() -> void:
+	if int(_looks[0]) != Engine.get_process_frames():
+		_looks = [Engine.get_process_frames(), Time.get_ticks_usec(), _looks[1]]
+
+
 func _note_tap(event: InputEvent) -> void:
+	_look()
+	if event.is_action_released(&"sprint") and _run_key_down > 0:
+		_run_key_held = (float(maxi(_looks[2], _run_key_down)) + float(Time.get_ticks_usec())) * 0.5e-6 - float(_run_key_down) * 1e-6
 	if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
 		return
 	for a: StringName in TAPS:
@@ -1074,6 +1091,8 @@ func _note_tap(event: InputEvent) -> void:
 			if a == &"sprint":
 				_run_by_key = not event is InputEventJoypadButton
 				_run_key_frame = Engine.get_process_frames()
+				_run_key_down = Time.get_ticks_usec()
+				_run_key_held = -1.0
 
 
 func _strength(a: StringName) -> float:
@@ -1092,20 +1111,24 @@ func _edge(a: StringName) -> bool:
 
 ## True on the tick the run key comes up again after a tap. The tap is timed by the clock of the polls, so a press that began
 ## and ended between two of them counts as well.
-func _run_key_tapped(dt: float) -> bool:
+func _run_key_tapped() -> bool:
 	if input_binder != null and input_binder.is_toggle_mode(slot, "sprint") or not input_enabled or actor.saddle != null or actor.is_swimming:
 		_run_key_t = -1.0
 		return false
-	var down := _pressed(&"sprint")
-	if down:
+	if _pressed(&"sprint"):
 		if _tapped.has(&"sprint"):
 			_run_key_t = 0.0 if _run_by_key else -1.0
 		elif _run_key_t >= 0.0:
-			_run_key_t += dt
+			_run_key_t += get_physics_process_delta_time()
 		return false
-	var roll := _run_key_t >= 0.0 and (_run_key_t <= ROLL_TAP_S or Engine.get_process_frames() - _run_key_frame <= ROLL_TAP_FRAMES)
+	if _run_key_t < 0.0:
+		return false
+	var whole := float(Time.get_ticks_usec() - _run_key_down) * 1e-6
+	var held := _run_key_held if _run_key_held >= 0.0 else whole
+	if _run_key_t > whole + 0.15:         # the game runs ahead of the clock (a film at a fixed rate): its own time counts
+		held = _run_key_t
 	_run_key_t = -1.0
-	return roll
+	return held <= ROLL_TAP_S or Engine.get_process_frames() - _run_key_frame <= ROLL_TAP_FRAMES
 
 
 ## Evaluates a toggleable hold action (sprint, crouch, attack, block, yield, spell_radial) via InputBinder
@@ -1129,6 +1152,7 @@ func _hold_action_active(action: StringName) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	_look()
 	if actor == null or hosted or not is_instance_valid(actor):
 		return
 	poll(delta)
@@ -1286,7 +1310,7 @@ func poll(dt: float) -> void:
 	var eff_attack := attack_active or _heavy_hold_t > 0.0
 
 	var shove_edge := _edge(&"shove")
-	var dodge_edge := _edge(&"dodge") or _run_key_tapped(dt)
+	var dodge_edge := _edge(&"dodge") or _run_key_tapped()
 	var jump_edge := _edge(&"jump")
 	# (while the view swings by itself, forward is where it swings to: or she would turn round to where he looked before)
 	var way_yaw := cam_yaw + (_swing_by * (1.0 - smoothstep(0.0, _swing_s, _swing_t)) if swinging() else 0.0)
@@ -1432,6 +1456,7 @@ func _swing(dt: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_look()
 	if actor == null or not is_instance_valid(actor):
 		return
 	_look_from_seat()
@@ -2121,7 +2146,15 @@ func update_camera(dt: float = -1.0) -> void:
 		var kv := 1.0 - exp(-TP_FOLLOW_VERT_RATE * eff_dt)
 		_tp_pivot_pos.x = lerpf(_tp_pivot_pos.x, target_base.x, kh)
 		_tp_pivot_pos.z = lerpf(_tp_pivot_pos.z, target_base.z, kh)
+		if actor.is_riding() and eff_dt > 0.0:
+			var climbs := (target_base.y - _ride_was_y) / eff_dt if _ride_was_y != INF else 0.0
+			_ride_climb = lerpf(_ride_climb, clampf(climbs, -6.0, 6.0), 1.0 - exp(-RIDE_CLIMB_RATE * eff_dt))
+			_tp_pivot_pos.y += _ride_climb * eff_dt
+			kv = 1.0 - exp(-RIDE_FOLLOW_VERT_RATE * eff_dt)
 		_tp_pivot_pos.y = lerpf(_tp_pivot_pos.y, target_base.y, kv)
+	if not actor.is_riding() or snap:
+		_ride_climb = 0.0
+	_ride_was_y = target_base.y if actor.is_riding() else INF
 
 	var space := actor.get_world_3d().direct_space_state
 	var excl: Array[RID] = [actor.get_rid()]

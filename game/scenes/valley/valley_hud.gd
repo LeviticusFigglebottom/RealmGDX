@@ -2446,6 +2446,7 @@ func _ensure_windows() -> void:
 	_book_ctrl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_book_ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	book.content().add_child(_book_ctrl)
+	_book_ctrl.shut.connect(_close_windows_from_ui)
 	_book_modal = book
 	# Lane b-pad: focus on the open chapter, shoulders step chapters, the right stick / Page keys turn folios, back closes.
 	_PadNav.attach(book, {
