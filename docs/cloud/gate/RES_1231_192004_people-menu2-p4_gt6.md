@@ -1,6 +1,6 @@
-# Result 1231_192004_people-menu2-p4_gt6 (part, 7 to come, by GT6)
+# Result 1231_192004_people-menu2-p4_gt6 (part, 6 to come, by GT6)
 - branch: claude/prod-people-p4-menu @ 2acc5f7c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 1 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **4 pass, 2 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 1 name(s) not on the branch, not run.
 
@@ -25,6 +25,7 @@ The "18 rows at most" in its summary is the planted page with the rule switched 
 | test_ws3_dialogue_s09 | 601c9d04 | pass | 46 | 3.3 | 0 |
 | test_z_e_rule | 601c9d04 | pass | 345 | 5.2 | 0 |
 | test_inn_town | 6b2a4c5a | **FAIL** rc=1 | 175 | 6.0 | 0 |
+| test_n_known_e2e | 6b2a4c5a | **FAIL** rc=1 | 437 | 5.6 | 0 |
 
 **test_save_roundtrip** @ 6b2a4c5a (rc=-2, 0 s)
 ```
@@ -36,4 +37,12 @@ no such suite on this commit
 CHECK FAIL IT2 no other town and no other lord [[], false, true, "New in town? Then you\'ve not been told what anything costs. Come here first. / Bloody hell, I\'ll save you asking. A chief who loses a fight isn\'t chief. It keeps them honest. / ...Seven. Always seven. / I\'m an innkeeper. / I\'m just ordinary. Painfully ordinary. / I get up earlier than I need to. That\'s how badly I want a cellar that stays dry. / We follow Yvain of Rosemar. There\'s no paper about it. / Long live Yvain of Rosemar! Free ale on their name day. Gods, I love them. / They look twice at anyone who mutters. Don\'t
 CHECK ok   IT7 0 SCRIPT ERROR []
 TEST inn_town FAIL (8 checks, 1 failed)
+```
+
+**test_n_known_e2e** @ 6b2a4c5a (rc=1, 437 s)
+```
+  [FAIL] KN4 :: of 5 neighbours asked the same day 0 have heard, no two in the same words -- []
+  [FAIL] KN1 :: nor after F5 and F9 -- [["news", "They say the Unhallowed Gall of Belabrook is a blight heart, a hold, and a fair fight for one who knows a blade. Old hands take a mace or a hammer there: what walks below breaks sooner than it bleeds."]]
+  [FAIL] KN2 :: after F5 and F9 the same one knows him -- [["news", "They say the Unhallowed Gall of Belabrook is a blight heart, a hold, and a fair fight for one who knows a blade. Old hands take a mace or a hammer there: what walks below breaks sooner than it bleeds."]]
+  [FAIL] KN3 :: a house of Beloias burns, and the same day most of the 3 asked who have no trouble of their own speak of it, each in other words -- ["I was on the roof with a wet sack. Me! Thrandkel saw it, you can ask."]
 ```
