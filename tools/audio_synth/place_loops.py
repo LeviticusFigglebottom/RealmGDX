@@ -590,6 +590,12 @@ def town_day(n: int, r: Rng) -> np.ndarray:                     # work and talk 
     return g.sos_filter(hall(b + 0.8 * k + 0.5 * w, 1.1, 0.7, r, 1700.0), None, 1500, 2)
 
 
+def town_air(n: int, r: Rng) -> np.ndarray:                     # the quiet between houses: air that turns round corners, no throat, no tool
+    y = noise(n, r, "brown", 55, 420, 0.7) * slow(n, r, 0.09, 0.55, 1)[:, None]
+    e = shape(noise(n, r, "pink", 180, 1100, 0.6), lambda f, t: peak(f, at_frames(slow(n, r, 0.07, 280, 520), t), 5)) * slow(n, r, 0.13, 0.0, 1, 2)[:, None]
+    return g.sos_filter(y / (np.std(y) + 1e-9) + 0.35 * e / (np.std(e) + 1e-9), None, 1400, 2)
+
+
 def town_market(n: int, r: Rng) -> np.ndarray:                  # more throats, higher, never all quiet
     b = _babble(n, r, 34, 1.12, 1.25)
     cl = spray(n, r, [ping(r.uniform(700, 1900), r.uniform(0.01, 0.03), r, over=((2.76, 0.5),)) for _ in range(12)], 4.5)
@@ -823,6 +829,7 @@ LOOPS: dict[str, tuple] = {
     "blizzard": (29.5, -23, blizzard, "a blizzard, howling, ice in the air"),
     "sandstorm": (24.2, -23, sandstorm, "a sandstorm"),
     "town_day": (33.5, -29, town_day, "a town at work, heard whole from afar"),
+    "town_air": (37.0, -36, town_air, "the quiet air between a town's houses"),
     "town_market": (27.2, -27, town_market, "a market day heard whole from afar"),
     "town_evening": (31.4, -32, town_evening, "a town in the evening, few voices"),
     "town_night": (25.4, -36, town_night, "a town asleep"),

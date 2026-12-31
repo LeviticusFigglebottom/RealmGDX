@@ -326,6 +326,8 @@ static func _between(a: Variant, u: float) -> float:
 
 
 func _sing(dt: float, f: SoundFacts) -> void:
+	if f.talking:                                         # nobody sings into somebody's words
+		return
 	for i in range(singers.size() - 1, -1, -1):
 		var s := singers[i]
 		s.wait -= dt
