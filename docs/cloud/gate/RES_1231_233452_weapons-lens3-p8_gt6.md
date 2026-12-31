@@ -1,6 +1,6 @@
-# Result 1231_233452_weapons-lens3-p8_gt6 (part, 3 to come, by GT6)
+# Result 1231_233452_weapons-lens3-p8_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-weapons-p8 @ 0a094f28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_room_lens_places, test_whole_or_gone, test_room_lens, test_tight_camera, test_wall_camera, 23:36 UTC. **What is not named here is free.**
 
@@ -14,6 +14,7 @@ taken by GT6: suites test_room_lens_places, test_whole_or_gone, test_room_lens, 
 |---|---|---|---|---|---|
 | test_room_lens_places [--fixed-fps 60] | 0a094f28 | **FAIL** rc=4 | 381 | 5.3 | 0 |
 | test_whole_or_gone | 0a094f28 | pass | 172 | 3.6 | 0 |
+| test_wall_camera | 0a094f28 | pass | 56 | 3.6 | 0 |
 
 **test_room_lens_places [--fixed-fps 60]** @ 0a094f28 (rc=4, 381 s)
 ```
