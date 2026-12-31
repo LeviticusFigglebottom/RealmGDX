@@ -1,4 +1,4 @@
-# Result 1231_184802_quests-c_gt4 (part, 19:40 UTC, 1 to come)
+# Result 1231_184802_quests-c_gt4 (part, 19:41 UTC, 1 to come)
 - branch: claude/prod-quests-p4; run on 91017bd3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 2 not green; SCRIPT ERROR 14
 
@@ -9,6 +9,8 @@ Run on 91017bd3, the newest head of the branch (quests-h). test_wagon_and_boy is
 - **tests/ui/test_compass_goal.gd** 144: `ScreenWords` is not declared there (elsewhere it is `const ScreenWords := preload("res://ui/kit/screen_words.gd")`); 159: `step` is not declared.
 - **tests/slice_ws1/test_your_place.gd:139**: `ScreenWords` again.
 So test_compass_goal and test_your_place cannot run at all on this commit.
+
+**test_orientation_line, one row red (WL02, "one entry grew by a paragraph"):** the six pop-ups are the ones wanted, in order; the journal's entry has SIX notes where the row asks for five (`notes.size() == _pops.size() - 1`, line 96): the first paragraph ("Marta's nephew Wilkin is two days late ...") stands in the notes too. Either the entry now writes it twice or the row counts the old way; not looked further.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
