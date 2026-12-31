@@ -1,6 +1,6 @@
-# Result 1231_201527_dungeons-t33-p4_gt4 (part, 20:20 UTC, 6 to come)
+# Result 1231_201527_dungeons-t33-p4_gt4 (part, 20:20 UTC, 5 to come)
 - branch: claude/prod-dungeons-trial33-p4; run on 413ccf41; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 2 pass, 0 not green; SCRIPT ERROR 0
+- 3 pass, 0 not green; SCRIPT ERROR 0
 
 taken by GT4: all of it, the seven duel2 runs and test_db_barrow_king. The table comes when they have ended.
 
@@ -8,6 +8,7 @@ taken by GT4: all of it, the seven duel2 runs and test_db_barrow_king. The table
 |---|---|---|---|---|---|---|---|
 | duel2 1 guard_up 0.2 | --games=out1n6 --readers=new --vary=1 --style=guard_up --more=read_tell:0.2;react_jitter_s:0.1 | PASS | 153 | 3.8 | 0 | - | 413ccf41 |
 | duel2 2 guard_up 0.35 | --games=out1n6 --readers=new --vary=1 --style=guard_up --more=read_tell:0.35;react_jitter_s:0.1 | PASS | 151 | 3.8 | 0 | - | 413ccf41 |
+| duel2 3 guard_up 0.5 | --games=out1n6 --readers=new --vary=1 --style=guard_up --more=read_tell:0.5;react_jitter_s:0.1 | PASS | 160 | 3.8 | 0 | - | 413ccf41 |
 
 duel2 1 guard_up 0.2, the lines asked for:
 ```
@@ -39,4 +40,19 @@ DUEL game out1n6 reader new seed 10: dead 45 s king 16% hero 0% phase 2 kit 5 ki
 TABLE game out1n6 reader new won 9 of 10
 ```
 
-To come: test_db_barrow_king, duel2 3 guard_up 0.5, duel2 4 guard_up 0.2 press 0.6, duel2 5 guard_up 0.2 press 0.2, duel2 6 dodge 0.35 one press, duel2 7 plain_reader 0.35
+duel2 3 guard_up 0.5, the lines asked for:
+```
+DUEL game out1n6 reader new seed 7: WON 36 s king 0% hero 48% phase 2 kit 0 king's { "blocked": 9, "dodged": 5, "parried": 1 } hurt by { "king:": 13.1, "barrow_skeleton_1": 20.1, "barrow_skeleton_2": 19.6 } n { "king:": 9, "barrow_skeleton_1": 4, "barrow_skeleton_2": 4 }
+DUEL game out1n6 reader new seed 1: WON 33 s king 0% hero 56% phase 2 kit 0 king's { "blocked": 8, "dodged": 4, "parried": 1 } hurt by { "king:": 8.1, "barrow_skeleton_1": 15.4, "king:heavy": 4.9, "barrow_skeleton_2": 16.0 } n { "king:": 6, "barrow_skeleton_1": 2, "king:heavy": 2, "barrow_skeleton_2": 2 }
+DUEL game out1n6 reader new seed 2: WON 37 s king 0% hero 51% phase 2 kit 2 king's { "blocked": 10, "dodged": 2, "guard_break": 2, "hit": 3 } hurt by { "king:": 45.4, "barrow_skeleton_1": 17.8, "king:sweep": 53.5, "barrow_skeleton_2": 18.3, "king:heavy": 4.8 } n { "king:": 10, "barrow_skeleton_1": 3, "king:sweep": 3, "barrow_skeleton_2": 3, "king:heavy": 2 }
+DUEL game out1n6 reader new seed 3: WON 33 s king 0% hero 69% phase 2 kit 1 king's { "blocked": 9, "dodged": 4, "hit": 1 } hurt by { "king:": 31.2, "barrow_skeleton_1": 23.7, "barrow_skeleton_2": 19.6, "king:heavy": 2.5 } n { "king:": 9, "barrow_skeleton_1": 3, "barrow_skeleton_2": 4, "king:heavy": 1 }
+DUEL game out1n6 reader new seed 4: WON 36 s king 0% hero 79% phase 2 kit 1 king's { "blocked": 8, "dodged": 3, "parried": 2, "hit": 1 } hurt by { "king:": 8.0, "barrow_skeleton_1": 15.4, "king:heavy": 5.0, "barrow_skeleton_2": 12.2, "king:sweep": 26.1 } n { "king:": 6, "barrow_skeleton_1": 2, "king:heavy": 2, "barrow_skeleton_2": 3, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 5: WON 34 s king 0% hero 53% phase 2 kit 1 king's { "blocked": 7, "guard_break": 2, "hit": 2, "dodged": 2, "parried": 1 } hurt by { "king:": 39.3, "king:sweep": 25.1, "king:heavy": 4.9, "barrow_skeleton_1": 11.7, "barrow_skeleton_2": 11.4 } n { "king:": 7, "king:sweep": 2, "king:heavy": 2, "barrow_skeleton_1": 3, "barrow_skeleton_2": 3 }
+DUEL game out1n6 reader new seed 6: WON 40 s king 0% hero 59% phase 2 kit 3 king's { "blocked": 8, "guard_break": 2, "hit": 4, "dodged": 1, "parried": 2 } hurt by { "king:": 40.0, "king:sweep": 77.8, "king:heavy": 4.8, "barrow_skeleton_1": 19.5, "barrow_skeleton_2": 9.7 } n { "king:": 8, "king:sweep": 4, "king:heavy": 2, "barrow_skeleton_1": 4, "barrow_skeleton_2": 2 }
+DUEL game out1n6 reader new seed 8: WON 34 s king 0% hero 65% phase 2 kit 1 king's { "blocked": 9, "dodged": 4, "hit": 2 } hurt by { "king:": 48.2, "barrow_skeleton_1": 19.9, "barrow_skeleton_2": 9.7, "king:heavy": 2.5 } n { "king:": 10, "barrow_skeleton_1": 4, "barrow_skeleton_2": 2, "king:heavy": 1 }
+DUEL game out1n6 reader new seed 9: WON 33 s king 0% hero 74% phase 2 kit 1 king's { "blocked": 9, "dodged": 4, "hit": 1 } hurt by { "king:": 31.1, "barrow_skeleton_1": 17.9, "barrow_skeleton_2": 19.6, "king:heavy": 2.5 } n { "king:": 9, "barrow_skeleton_1": 3, "barrow_skeleton_2": 4, "king:heavy": 1 }
+DUEL game out1n6 reader new seed 10: WON 40 s king 0% hero 51% phase 2 kit 2 king's { "blocked": 10, "dodged": 2, "guard_break": 2, "hit": 3, "parried": 1 } hurt by { "king:": 65.0, "barrow_skeleton_1": 29.6, "king:sweep": 30.7, "king:heavy": 5.1, "barrow_skeleton_2": 9.6 } n { "king:": 11, "barrow_skeleton_1": 6, "king:sweep": 2, "king:heavy": 2, "barrow_skeleton_2": 2 }
+TABLE game out1n6 reader new won 10 of 10
+```
+
+To come: test_db_barrow_king, duel2 4 guard_up 0.2 press 0.6, duel2 5 guard_up 0.2 press 0.2, duel2 6 dodge 0.35 one press, duel2 7 plain_reader 0.35
