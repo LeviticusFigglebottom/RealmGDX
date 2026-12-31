@@ -1,12 +1,13 @@
-# Result 1231_231542_creatures-p4_gt4 (part, 23:21 UTC, 2 to come)
+# Result 1231_231542_creatures-p4_gt4 (part, 23:23 UTC, 1 to come)
 - branch: claude/prod-creatures-b13; run on 63a0a23d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 0 pass, 1 not green; SCRIPT ERROR 9
+- 0 pass, 2 not green; SCRIPT ERROR 10
 
 **test_wild_arts on 63a0a23d: 81 of 83, both reds are WA14 and the nine SCRIPT ERROR lines are the same thing. Cause found and TRIED:** test_wild_arts.gd:265 makes its settings with `ClientPrefsStore.new(false)`; `false` leaves the schema unread, so `set_pref` is refused and `get_pref` gives null, on which `bool(...)` breaks (sound_bank.gd:285, caption_strip.gd:350, 358). With `ClientPrefsStore.new(true)` in a copy of the test: **83 of 83, no SCRIPT ERROR** (WA14 as laid [true, true, true, false, true, true], planted [true, false, false, false, true, false]). The copy is not pushed. WA15 is green.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_wild_arts | - | RED (exit 1) | 61 | 3.1 | 9 | - | 63a0a23d |
+| test_light_temper | - | RED (exit 1) | 118 | 3.5 | 1 | - | 63a0a23d |
 
 test_wild_arts, the failing lines:
 ```
@@ -111,4 +112,26 @@ ok   WA11 satyr_band lets a man know of it before he is at 30 m (sign at 46 m: [
 WILD ARTS: FAILED (81 passed, 2 failed)
 ```
 
-To come: test_light_temper, test_rumours_model
+test_light_temper, the failing lines:
+```
+SCRIPT ERROR: Invalid access to property or key 'thrown_m' on a base object of type 'Dictionary'.
+  [FAIL] [LT9] Set alight by a blow with a torch in the other hand it gives way and strikes no blow, and does not catch again at once -- { &"lit": false, &"blow": -1.0, &"off": 4.0, &"again": false }
+SUMMARY: 9/10 PASS, 1 FAIL
+```
+
+test_light_temper, the lines asked for:
+```
+  [PASS] [LT1] It keeps off a burning torch, and comes at him when it is out -- lit { &"near": 3.37482190132141, &"blow": -1.0 }, dark { &"near": 1.52000033855438, &"blow": 1.5 }
+  [PASS] [LT2] Its nerve rises: it dares although the torch burns -- { &"near": 1.51999914646149, &"blow": 1.6 }
+  [PASS] [LT3] Who hurts it makes it forget the flame -- { &"near": 1.52000045776367, &"blow": 1.0 }
+  [PASS] [LT8] By day a torch frightens nobody -- { &"near": 1.52000033855438, &"blow": 1.5 }
+  [PASS] [LT4] A torch on the wall between them bars no way -- { &"near": 1.52000033855438, &"blow": 1.5 }
+  [FAIL] [LT9] Set alight by a blow with a torch in the other hand it gives way and strikes no blow, and does not catch again at once -- { &"lit": false, &"blow": -1.0, &"off": 4.0, &"again": false }
+  [PASS] [LT9] planted: who is not of tinder, or struck without a flame, fights on -- { "burns": { &"lit": false, &"blow": -1.0, &"off": 4.0, &"again": false }, "no row": { &"lit": false, &"blow": 1.7, &"off": 1.5, &"again": false }, "no torch": { &"lit": false, &"blow": 1.7, &"off": 1.5, &"again": false } }
+  [PASS] [LT5] A seeker at peace goes to the flame, and stays where there is none -- 1.08 m from it, without it 3.00
+  [PASS] [LT6] It forgets one who has put his light out, not one who carries it -- [true, false]
+  [PASS] [LT7] Every species of the table is one there is, and none is a lord -- 7 rows []
+SUMMARY: 9/10 PASS, 1 FAIL
+```
+
+To come: test_rumours_model
