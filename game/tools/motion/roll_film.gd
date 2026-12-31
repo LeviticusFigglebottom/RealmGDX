@@ -1,7 +1,8 @@
 extends "res://tools/motion/ride_probe.gd"
 ## The roll in the real valley as the player sees it, through his own lens and by his own keys: with sword and shield and with the great
 ## axe; ahead, aside and back, and ahead in first person. Then a roll asked for with no breath left, with the HUD on.
-##   godot --path game --fixed-fps 60 --script res://tools/motion/roll_film.gd -- out=<dir>
+##   godot --path game --fixed-fps 60 --script res://tools/motion/roll_film.gd -- out=<dir> [parts=roll|ride]
+## Last, he rides: trot and canter up a hill and down it.
 ## <dir>/<gear>_<way>_<nnn>.jpg, every second frame, from the press on; <dir>/breath_<nn>.jpg
 
 const GEAR := {"sword_shield": ["arming_sword", "heater_shield"], "great_axe": ["great_dane_axe", ""]}
@@ -12,12 +13,17 @@ var _seen := DisplayServer.get_name() != "headless"      # (headless: a rehearsa
 
 
 func _root() -> void:
-	var way := _run_of(0.0)
+	if "parts=ride" in OS.get_cmdline_user_args():
+		await _hill()
+		return
+	var way := _found("level", 0.0)
 	var pc: PlayerController = lv.player_ctrl
 	var act: RigActor = lv.player_actor
 	for g: String in GEAR:
 		await _arm(g)
 		for w: String in WAYS:
+			if g == "great_axe" and w == "fp_ahead":      # (one first person is enough: the hands are hid)
+				continue
 			await _ready_at(way, &"fp" if w.begins_with("fp") else &"tp")
 			if _holds(g):
 				await _press(WAYS[w], "%s_%s" % [g, w], TAKE)
@@ -29,6 +35,70 @@ func _root() -> void:
 		(n as CanvasLayer).visible = true
 	act.vitals.stamina = 2.0
 	await _press(&"move_forward", "breath", 36)
+	for n: Node in root.find_children("*", "ValleyHUD", true, false):
+		(n as CanvasLayer).visible = false
+	if not "parts=roll" in OS.get_cmdline_user_args():
+		await _hill()
+
+
+## The rider at the trot and the canter, uphill and down, two and a half seconds each: from beside him, the lens on the hill's own line
+## (what goes up and down against it is he). <dir>/ride_<gait>_<way>_<nnn>.jpg, every second frame
+func _hill() -> void:
+	var hb := _bramble()
+	await _mount(hb)
+	await _frames(120)
+	var pc: PlayerController = lv.player_ctrl
+	for w: Array in [["up", _found("up", 0.22)], ["down", _found("down", -0.22)]]:
+		var way: Array = w[1]
+		if way.is_empty():
+			print("  ride %s: no such slope" % w[0])
+			continue
+		for gait: String in ["trot", "canter"]:
+			var a: Vector2 = way[0]
+			var yaw := float(way[1])
+			var spare: bool = gait == "canter" and w[0] == "down"      # (winded she keeps to the canter; uphill the hill sees to that)
+			hb.winded = spare
+			hb.stamina = 45.0 if spare else 100.0
+			hb.place(_ground(a.x, a.y), yaw)
+			hb.speed = MountData.gait_speed(StringName(gait))
+			_keys([&"move_forward"] if gait == "trot" else [&"move_forward", &"sprint"])
+			hb.sprint_t = 5.0
+			for i in 40:
+				pc.cam_yaw = yaw + PI
+				await process_frame
+			var side := _clear(hb.global_position + hb.forward() * 6.0 + Vector3(0, 1.3, 0), yaw + PI * 0.5, 5.2, 0.1)
+			var y := TickSmooth.at(hb).origin.y
+			var over := 0.0
+			for i in 150:
+				pc.cam_yaw = yaw + PI
+				await process_frame
+				var at := TickSmooth.at(hb).origin
+				var g := 0.0
+				for k in 7:
+					var q := at + hb.forward() * (float(k) - 3.0) * 0.8
+					g += lv.world.ground_y_at(q.x, q.z) / 7.0
+				y = lerpf(y, g, 0.08) if absf(g - y) < 1.5 and i > 0 else g
+				over = maxf(over, absf(at.y - g))
+				_look(Vector3(at.x, y + 1.4, at.z), side, 5.2, 0.1, 42.0)
+				if i % 2 == 0 and _seen:
+					await RenderingServer.frame_post_draw
+					root.get_texture().get_image().save_jpg(_out.path_join("ride_%s_%s_%03d.jpg" % [gait, w[0], i / 2]), 0.85)
+			print("  at %.0f s ride %s %s: %.1f m/s %s, she at most %.2f m from the ground under her" % [Time.get_ticks_msec() / 1000.0, gait, w[0], hb.speed, hb.gait, over])
+	_keys([])
+	ValleyMounts.of(lv).dismount(lv.local_slot, true)
+	await _frames(10)
+
+
+## The run of this steepness; the search over the whole basin takes long, so what a rehearsal found is kept beside the pictures.
+func _found(what: String, grade: float) -> Array:
+	print("  at %.0f s: %s" % [Time.get_ticks_msec() / 1000.0, what])
+	var f := _out.path_join("ways.cfg")
+	var kept := ConfigFile.new()
+	kept.load(f)
+	if not kept.has_section_key("ways", what):
+		kept.set_value("ways", what, _run_of(grade))
+		kept.save(f)
+	return kept.get_value("ways", what)
 
 
 ## Through his own things (PlayerGear): what the loadout alone is given, his quick bar takes back at once.
@@ -106,6 +176,6 @@ func _press(key: StringName, tag: String, n: int) -> void:
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_jpg(_out.path_join("%s_%03d.jpg" % [tag, i / 2]), 0.85)
 	Input.action_release(key)
-	print("  %s: gone %.2f m" % [tag, most])
+	print("  %s: gone %.2f m, at %.0f s" % [tag, most, Time.get_ticks_msec() / 1000.0])
 	act.roll_said.disconnect(hear)
 	await _frames(20)
