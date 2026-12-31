@@ -36,3 +36,5 @@ FAIL-LIST z-159.4 12*-1.0 12*-1.0 21*-1.0 21*-1.0 21*-1.0 21*-1.0 21*-1.0 21*-1.
 
 **Taken by GT8, 19:42 UTC: test_probe_mats.** What is not named here is free.
 
+**test_probe_mats is a probe: the map above is its whole answer, its "red" is no verdict.**
+
