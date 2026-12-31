@@ -787,7 +787,7 @@ func _try_tell(slot: int) -> void:
 		rec_of(slot)["tell"] = {}
 		var said := word("tell_" + String(t["kind"]), {"to": _town(int(t["to"])), "good": ValleySurfaces.display_name(StringName(String(t["good"]))).to_lower()})
 		last_told = "%s: %s" % [ag.speaker, said]
-		res.gate.say(ag.speaker, said, {"speaker_pos": ag.pos, "listener_pos": a.global_position, "listener_forward": -a.global_transform.basis.z,
+		res.gate.say(ag.speaker, said, {"speaker_pos": ag.pos, "listener_pos": a.global_position, "listener_forward": a.global_transform.basis.z,
 			"priority": AmbientBarkGate.PRIORITY_BARK, "head_node": ag.rig if (ag.drawn and ag.rig != null) else null,
 			"head_height": ag.rig.height if ag.rig != null else 1.7})
 		_journal(slot, last_told)
