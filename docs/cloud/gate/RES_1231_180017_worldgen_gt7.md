@@ -1,7 +1,9 @@
 # RES 1231_180017_worldgen_gt7
-- **in work, 2 to go**, GT7, 2026-12-31 18:49 UTC. claude/prod-worldgen-five-try13 b78470166. **Taken by GT7, 18:08 UTC: test_every_script_loads, test_towns_whole:only=old_empire:1,old_empire:2,old_empire:3,old_empire:4, test_towns_whole:only=free_cities:1,free_cities:2,free_cities:3,free_cities:4, test_towns_whole:only=frontier_colonies:1,frontier_colonies:2,frontier_colonies:3,frontier_colonies:4.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-31 18:51 UTC. claude/prod-worldgen-five-try13 b78470166. **Taken by GT7, 18:08 UTC: test_every_script_loads, test_towns_whole:only=old_empire:1,old_empire:2,old_empire:3,old_empire:4, test_towns_whole:only=free_cities:1,free_cities:2,free_cities:3,free_cities:4, test_towns_whole:only=frontier_colonies:1,frontier_colonies:2,frontier_colonies:3,frontier_colonies:4.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+**free_cities and frontier_colonies were not run here:** 1231_184803_worldgen (6ab138cb7) takes the place of what had not begun, by the lane's word. old_empire 1 to 4 did run, below.
 
 ## Red
 - `test_towns_whole:only=old_empire:1,old_empire:2,old_empire:3,old_empire:4` rc 1, 299 s, 0 SCRIPT ERROR, peak 3463 MB, 2 beside at start
