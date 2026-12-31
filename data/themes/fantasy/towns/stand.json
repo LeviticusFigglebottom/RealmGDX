@@ -70,10 +70,11 @@
  "rain": {"stay_away_bp": 5000, "spoils": ["cloth", "grain", "luxury"], "spoil_n": 2},
  "stand": {
   "table": "table",
-  "goods": {"grain": "sack", "meat_fish": "barrel", "timber": "timber_stack", "stone": "stone_stack", "iron": "crate", "tools_weapons": "crate", "cloth": "yarn_basket", "luxury": "basket_goods"},
+  "goods": {"grain": "grain_sack", "meat_fish": "barrel", "timber": "timber_stack", "stone": "stone_stack", "iron": "iron_bars", "tools_weapons": "tool_box", "cloth": "cloth_bolts", "luxury": "finery_box"},
+  "cover": "goods_cover",
   "other": "basket_goods",
   "comers": ["commoner", "farmer", "artisan", "merchant", "laborer", "herder"],
-  "doc": "What one sees of it: the table, beside it a prop for each good that still lies there (voxel_props.json), and the trades of those who walk up (the same dress as the town's own)."
+  "doc": "What one sees of it: the table, beside it a prop for each good that still lies there (voxel_props.json), `cover` over each of those rain spoils (rain.spoils) while it rains and he has covered them, and the trades of those who walk up (the same dress as the town's own)."
  },
  "words": {
   "row": "Stand behind a stall yourself today ({rent} {money})",
