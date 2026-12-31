@@ -2371,6 +2371,7 @@ class Build:
 			# of one house.
 			bseed = 101 + (absi(RealmRng.hash_string("%s|%s|%d" % [model, SettlementPlanner.model_key({"model": model, "look": look}), w])) % 997) * 13 + (cx.s % 89)
 		var part := SettlementPlanner._part(cx, grp, bid, "structure", model, pos, rot, bseed, y, bst)
+		HouseFill.tell(part, type, role)
 		part["dir"] = sp["dir"]
 		if role == "home" or role == "ruin":
 			g.taker = "%d/%d" % [si, int(sp.get("side", 0))]

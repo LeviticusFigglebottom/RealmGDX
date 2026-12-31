@@ -97,6 +97,7 @@ func _grow(i: int) -> void:
 		if rtag != "":
 			ctx = ctx.duplicate()
 			ctx["rooms"] = int(st["rooms"])
+			ctx["use"] = String(st.get("use", "home"))
 		var path := _cache_path(kind, sd, tag + htag + rtag)
 		var g := _cache_read(path, kind, ctx) if path != "" and not _Shipped.baking() else {}
 		var ship_id := "%s|%d%s%s" % [kind, sd, htag, rtag]

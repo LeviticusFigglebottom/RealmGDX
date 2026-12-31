@@ -51,7 +51,7 @@ static func for_site(kind: String) -> int:
 ## `site`'s number in a prefab's key and its file's name; "" for the first rooms, whose keys are as they always were.
 static func tag(site: Dictionary) -> String:
 	var n := int(site.get("rooms", OLD))
-	return "|rooms%d" % n if n != OLD else ""
+	return "|rooms%d%s" % [n, "|u:" + String(site["use"]) if site.has("use") else ""] if n != OLD else ""      # (what the house is used as: HouseFill.tell)
 
 
 ## This journey is the one being played now.

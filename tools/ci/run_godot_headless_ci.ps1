@@ -2170,6 +2170,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_flagon_first_minute"; Script = "res://tests/world/test_flagon_first_minute.gd" },
         @{ Name = "test_herds_unseen"; Script = "res://ai/tests/test_herds_unseen.gd" },
         @{ Name = "test_house_fill"; Script = "res://world/settlement/tests/test_house_fill.gd" },
+        @{ Name = "test_house_use_live"; Script = "res://tests/townlife/test_house_use_live.gd" },
         @{ Name = "test_house_room"; Script = "res://world/settlement/tests/test_house_room.gd" },
         @{ Name = "test_items_valley_live"; Script = "res://items/tests/test_items_valley_live.gd" },
         @{ Name = "test_land_haze"; Script = "res://world/region/tests/test_land_haze.gd" },

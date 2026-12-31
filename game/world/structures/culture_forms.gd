@@ -77,6 +77,8 @@ var pal: VoxelPalette
 var sd := 1
 var wealth := 1
 var rooms := 0                       # the journey's rooms (RoomsSwitch): 0 as they were
+var sold := false                    # one the player may buy (OwnRoom): as its builder drew it
+var cleared := false                 # its rooms bring their own pieces (HouseFill)
 var pieces: RoomPieces = null        # which voxels are one piece of furniture (RoomFit, the rooms' audit); null: nobody asks
 var w := 0
 var h := 0
@@ -110,6 +112,8 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary, told: RoomPieces =
 	f.sd = seed_v
 	f.rooms = int(ctx.get("rooms", 0))
 	f.wealth = clampi(int(ctx.get("wealth", 1)), 0, 3)
+	f.sold = bool((ctx.get("home", {}) as Dictionary).get("own", false))
+	f.cleared = f.rooms >= RoomsSwitch.LIVED_IN and not f.sold and HouseFill.clears(String(t))
 	var lot: Vector3i = LOT_SIZES.get(t, WALL_SIZES.get(t, THING_SIZES.get(t, Vector3i.ONE)))
 	f.w = lot.x
 	f.h = lot.y
@@ -135,7 +139,7 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary, told: RoomPieces =
 		var fire_now := _fire_piece(f.pieces)            # (the fitting may have moved the hearth: its smoke goes with it)
 		if fire.x > -9999 and fire_now.x > -9999 and f.hearth.x >= 0:
 			f.hearth += Vector3i(fire_now.x - fire.x, 0, fire_now.z - fire.z)
-	var filled_with: Array = HouseFill.fill(f, String(t), bool((ctx.get("home", {}) as Dictionary).get("own", false))) if f.rooms >= RoomsSwitch.LIVED_IN else []      # a house for sale is bare: its buyer furnishes it
+	var filled_with: Array = HouseFill.fill(f, String(t), String(ctx.get("use", "home")), f.sold) if f.rooms >= RoomsSwitch.LIVED_IN else []      # a house for sale is bare: its buyer furnishes it
 	if f.smoke.x < 0 and f.hearth.x >= 0:
 		f._smoke_hole(f.hearth.x, f.hearth.z)
 	var cut := 0
@@ -462,6 +466,8 @@ func roof_top(x: int, z: int) -> int:
 
 ## What makes it lived in: a fire on a stone ring, a bed, a chest, a mat.
 func furnish(x: int, y: int, z: int, half: int, cloth: StringName) -> void:
+	if cleared:
+		return
 	_piece(&"interior_hearth")
 	hearth = Vector3i(x, y, z)
 	for a in range(-5, 6):
@@ -1579,6 +1585,8 @@ func _villa() -> void:
 	for x: int in [cx - 48, cx - 30, cx + 30, cx + 48]:
 		window(x, 20, z1, 6, 12, &"ashlar")
 	steps(cx, d - 13, 4, 20, &"ashlar")
+	if cleared:
+		return
 	_piece(&"bed")
 	box(x0 + 4, 4, 40, x0 + 14, 8, 64, &"plank")
 	box(x0 + 4, 9, 40, x0 + 14, 10, 64, &"rpaint")

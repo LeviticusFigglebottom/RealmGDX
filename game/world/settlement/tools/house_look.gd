@@ -1,8 +1,8 @@
 extends SceneTree
 ## Cloud CT: a people's house from within, as HouseFill leaves it: from the door at eye height, and from above with the roof cut off by the
 ## lens. For the eye only; with a software renderer it is NOT GPU-verified.
-##   godot --path game --rendering-driver opengl3 --script res://world/settlement/tools/house_look.gd -- out=/abs/dir kinds=villa,yurt [rooms=4] [wealth=2]
-##   [up=2.75: a floor so much higher, from above alone]
+##   godot --path game --rendering-driver opengl3 --script res://world/settlement/tools/house_look.gd -- out=/abs/dir kinds=villa,yurt:inn [rooms=4] [wealth=2]
+##   [walk=1: from the middle to every side] [up=2.75: a floor so much higher, from above alone]
 
 
 func _initialize() -> void:
@@ -30,7 +30,9 @@ func _run() -> void:
 	var ow := VoxelOverworld.new()
 	var rooms := int(args.get("rooms", "4"))
 	for kind: String in String(args.get("kinds", "villa")).split(","):
-		var pf: Dictionary = RegionSites.new().prefab({"kind": "structure", "type": kind, "seed": 101, "rooms": rooms, "style": {"culture": "hearthfolk", "biome": "mixed_forest", "wealth": int(args.get("wealth", "2"))}})
+		var use := kind.get_slice(":", 1) if kind.contains(":") else "home"
+		kind = kind.get_slice(":", 0)
+		var pf: Dictionary = RegionSites.new().prefab({"kind": "structure", "type": kind, "use": use, "seed": int(args.get("seed", "101")), "rooms": rooms, "style": {"culture": "hearthfolk", "biome": "mixed_forest", "wealth": int(args.get("wealth", "2"))}})
 		var dw := SettlementDoors.doorway_of(pf)
 		var mi := MeshInstance3D.new()
 		mi.mesh = pf["mesh"]
@@ -50,6 +52,12 @@ func _run() -> void:
 			root.add_child(l)
 			lamps.append(l)
 		var shots: Array = [["door", door + inw * 0.8 + Vector3.UP * 1.65, mid + inw * 0.8 + Vector3.UP * 0.7, 0.05], ["above", mid + Vector3(0, 9.5, 0.01), mid, 9.5 - 1.95]]
+		if args.has("walk"):                          # what one sees from the middle of the house, to the left, to the right and back to the door
+			shots = []
+			for q: Array in [["left", Vector3(-1, 0, 0)], ["right", Vector3(1, 0, 0)], ["back", inw]]:
+				var eye := mid + Vector3.UP * 1.6 + (q[1] as Vector3) * 1.6 * float(q[0] != "back")
+				shots.append([q[0], eye, eye + (q[1] as Vector3) * 3.0 + Vector3.DOWN * 0.9, 0.05])
+			shots.append(["above", mid + Vector3(0, 9.5, 0.01), mid, 9.5 - 1.95])
 		if args.has("up"):
 			shots = [["up", mid + Vector3(0, 9.5, 0.01), mid, 9.5 - 1.95], ["upstairs", mid + Vector3(1.8, 1.65, 1.6), mid + Vector3(-1.5, 0.6, -1.0), 0.05]]
 		for sh: Array in shots:
@@ -59,7 +67,7 @@ func _run() -> void:
 			for _k in 5:
 				await process_frame
 			await RenderingServer.frame_post_draw
-			root.get_texture().get_image().save_png(String(args["out"]).path_join("%s_r%d_%s.png" % [kind, rooms, sh[0]]))
+			root.get_texture().get_image().save_png(String(args["out"]).path_join("%s_%s_r%d_%s.png" % [kind, use, rooms, sh[0]]))
 		mi.queue_free()
 		for l2: Node in lamps:
 			l2.queue_free()
