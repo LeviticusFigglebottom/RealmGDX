@@ -1,10 +1,11 @@
-# Result 1231_174210_dungeons-king-p4_gt3 (part, 8 to come, 18:03 UTC, by GT3)
+# Result 1231_174210_dungeons-king-p4_gt3 (part, 7 to come, 18:06 UTC, by GT3)
 - branch: claude/prod-dungeons-trial-p4 @ 141b356d2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: duel2_dodge_out1z, duel2_dodge_out2, duel2_dodge_out2z, duel2_guard_out1, duel2_guard_out2, duel2_stranger_out1, duel2_stranger_out2, roost.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: duel2_dodge_out1z, duel2_dodge_out2z, duel2_guard_out1, duel2_guard_out2, duel2_stranger_out1, duel2_stranger_out2, roost.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 TABLE game out1 reader new won 10 of 10   [duel2_dodge_out1]
+TABLE game out2 reader new won 10 of 10   [duel2_dodge_out2]
 ```
 
 **Every line, whole, of the runs that have ended:**
@@ -24,8 +25,24 @@ DUEL game out1 reader new seed 10: WON 52 s king 0% hero 60% phase 2 kit 1 king'
 TABLE game out1 reader new won 10 of 10
 ```
 
-1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+duel2_dodge_out2
+```
+DUEL game out2 reader new seed 7: WON 132 s king 0% hero 73% phase 2 kit 2 king's { "dodged": 7, "blocked": 1 } hurt by { "king:heavy": 2.5, "barrow_skeleton_2": 47.5, "barrow_skeleton_1": 67.1 } n { "king:heavy": 1, "barrow_skeleton_2": 8, "barrow_skeleton_1": 10 }
+DUEL game out2 reader new seed 1: WON 113 s king 0% hero 75% phase 2 kit 2 king's { "dodged": 7, "blocked": 1 } hurt by { "king:heavy": 2.5, "barrow_skeleton_2": 50.9, "barrow_skeleton_1": 60.9 } n { "king:heavy": 1, "barrow_skeleton_2": 7, "barrow_skeleton_1": 7 }
+DUEL game out2 reader new seed 2: WON 152 s king 0% hero 49% phase 2 kit 1 king's { "dodged": 6, "hit": 1, "blocked": 1 } hurt by { "king:": 16.1, "barrow_skeleton_2": 45.4, "barrow_skeleton_1": 33.9 } n { "king:": 2, "barrow_skeleton_2": 8, "barrow_skeleton_1": 5 }
+DUEL game out2 reader new seed 3: WON 139 s king 0% hero 79% phase 2 kit 2 king's { "dodged": 6, "blocked": 2, "guard_break": 1 } hurt by { "king:heavy": 2.5, "king:": 1.4, "barrow_skeleton_2": 59.6, "barrow_skeleton_1": 47.3 } n { "king:heavy": 1, "king:": 1, "barrow_skeleton_2": 15, "barrow_skeleton_1": 6 }
+DUEL game out2 reader new seed 4: WON 175 s king 0% hero 80% phase 2 kit 2 king's { "dodged": 9, "blocked": 2 } hurt by { "king:heavy": 2.5, "king:": 1.4, "barrow_skeleton_1": 75.3, "barrow_skeleton_2": 30.6 } n { "king:heavy": 1, "king:": 1, "barrow_skeleton_1": 14, "barrow_skeleton_2": 4 }
+DUEL game out2 reader new seed 5: WON 155 s king 0% hero 51% phase 2 kit 3 king's { "dodged": 7, "blocked": 1 } hurt by { "king:heavy": 2.5, "barrow_skeleton_2": 74.9, "barrow_skeleton_1": 80.9 } n { "king:heavy": 1, "barrow_skeleton_2": 11, "barrow_skeleton_1": 14 }
+DUEL game out2 reader new seed 6: WON 113 s king 0% hero 58% phase 2 kit 2 king's { "dodged": 9, "blocked": 2, "guard_break": 1 } hurt by { "king:heavy": 2.5, "king:": 1.4, "barrow_skeleton_1": 61.2, "barrow_skeleton_2": 66.0 } n { "king:heavy": 1, "king:": 1, "barrow_skeleton_1": 19, "barrow_skeleton_2": 10 }
+DUEL game out2 reader new seed 8: WON 119 s king 0% hero 77% phase 2 kit 2 king's { "dodged": 6, "blocked": 2, "guard_break": 1 } hurt by { "king:heavy": 2.5, "king:": 1.4, "barrow_skeleton_1": 44.6, "barrow_skeleton_2": 64.2 } n { "king:heavy": 1, "king:": 1, "barrow_skeleton_1": 7, "barrow_skeleton_2": 8 }
+DUEL game out2 reader new seed 9: WON 131 s king 0% hero 58% phase 2 kit 2 king's { "dodged": 5, "blocked": 2, "hit": 2 } hurt by { "king:heavy": 2.5, "king:": 38.2, "barrow_skeleton_2": 58.9, "barrow_skeleton_1": 31.8 } n { "king:heavy": 1, "king:": 3, "barrow_skeleton_2": 12, "barrow_skeleton_1": 4 }
+DUEL game out2 reader new seed 10: WON 113 s king 0% hero 39% phase 2 kit 5 king's { "dodged": 8, "blocked": 1 } hurt by { "king:heavy": 2.5, "barrow_skeleton_2": 100.2, "barrow_skeleton_1": 107.6 } n { "king:heavy": 1, "barrow_skeleton_2": 19, "barrow_skeleton_1": 11 }
+TABLE game out2 reader new won 10 of 10
+```
+
+2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | duel2_dodge_out1 | PASS | 76 | 3.7 | 2 |
+| duel2_dodge_out2 | PASS | 92 | 3.7 | 2 |
