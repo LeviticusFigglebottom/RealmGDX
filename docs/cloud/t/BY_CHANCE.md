@@ -9,11 +9,13 @@ Order of 30 December, 15:00 UTC. Base `d972e8f90c`, branch `claude/cloud-t-chanc
 
 | test, row | what was found today | state |
 |---|---|---|
-| test_road_life_journey RJ5 | a second cause, G: a party the drawing cap had left out counted as known and came up before his eyes when a place was free (RL14c, red on the old rule 6 frames of 6). And a third, made by the cure of 30 December: who already stood where he was carried, loaded or woke counted as a newcomer (RL14d, planted) | cured; plain 1/1. Slowed and hurried not played |
+| test_road_life_journey RJ5 | a second cause, G: a party the drawing cap had left out counted as known and came up before his eyes when a place was free (RL14c, red on the old rule 6 frames of 6). And a third, made by the cure of 30 December: who already stood where he was carried, loaded or woke counted as a newcomer (RL14d, planted) | cured: RJ5 green plain, slowed and hurried, 1/1 each |
 | the same, RJ7 to RJ9, RJ12 to RJ18 | ours: the E key of 30 December did nothing under a screen still empty, and the test presses three frames after he stops | cured: an early press brings the words and is obeyed; other words on the screen still hold it. plain 1/1, test_key_as_told plain 1/1 with its planted rows |
 | test_pages_after_load PG2, hurried | T: the journal has a line only when the HUD has had its turn to say it; hurried, the refugees of the first morning still waited at the first look | the waiting lines are let out first; hurried 1/1 green (red 2 of 2 before it) |
 | test_killing_in_the_hall KH6 planted | slowed 1/1 green with our test_town_dead. The red of 30 December did not come back; its cause is not shown | open |
-| test_n_evening_e2e EV2 | red 1 of 1 plain: at Evebrook he had not reached his seat after 420 ticks, 4.58 m off. Another place of the row than the one cured on 30 December | open, not traced |
+| test_n_evening_e2e EV2 | **no chance: a constant fault of batch 11.** Red 3 of 3 here and 1 of 1 on plain 70c780f260, always the second house of Evebrook, always 4.58 m from his seat: he never sits down. Not traced | lane N's |
+| test_road_life_journey RJ21, hurried | the storm did not turn within the row's twenty seconds; plain and slowed 1/1 green | open |
+| test_first_evening_keys FE5, FE7, slowed | the run that was owed since 30 December | green 1/1 |
 | test_every_script_loads | green on the join | |
 
 ## Where it stands, 30 December, 20:20 UTC: this goes before the cells "proved" below
