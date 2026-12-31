@@ -76,16 +76,19 @@ func _run() -> void:
 	var firsts := func() -> Array:                       # each of them as if he were the first to speak of it: how many names he leaves out
 		var out: Array = []
 		var names := ValleyMatters.names(String(t.cur["id"]))
+		var count := t.count
 		for a: ValleyResidents.Agent in (v.ai_director.residents as ValleyResidents).agents:
 			if TownMatters.side_of(String(t.cur["id"]), a.key) != "":
 				continue
 			vm._folk_said.erase(ValleyMatters._folk_key(t, a.key))
 			t.cur["told"] = false
+			t.count += 1                              # HARNESS: another of the sentences each time
 			var r := {"npc": 1, "lines": [], "menu": []}
 			talk.talking_key = a.key
 			var text := " ".join((ValleyMatters.talk_decorate(talk, r, 1, true)["lines"] as Array).map(func(l: Dictionary) -> String: return String(l["text"])))
 			if text != "":
 				out.append(TownMatters.sides(String(t.cur["id"])).filter(func(s: String) -> bool: return not text.contains(String(names[s]))).size())
+		t.count = count
 		return out
 	if t.cur.is_empty():
 		_gate("NA3", false, "the town has a quarrel on", "none")
