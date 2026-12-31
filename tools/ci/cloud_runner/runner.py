@@ -8,6 +8,7 @@ lk=threading.Lock(); running={}; tries={}; skipped={}; foreign=set()   # foreign
 def need(j):
     try: k=json.load(open(H+'/state/mem.json')).get(j['suite'])
     except Exception: k=None
+    if j.get('commit') and not os.path.exists(H+'/state/ready_'+j['commit'][:8]): j=dict(j,mem=max(j.get('mem',0),4.3)); k=DEF if k is None else k     # the import of its tree alone takes 4 GB
     return min(max(j.get('mem',0), max(k+0.3,1.0) if k is not None else (1.0 if j.get('mem') else DEF)),12)
 def oomkilled():
     return set(re.findall(r'Killed process (\d+)',subprocess.run(['dmesg'],capture_output=True,text=True).stdout))
