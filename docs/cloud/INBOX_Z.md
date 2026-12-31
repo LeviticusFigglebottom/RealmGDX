@@ -3200,3 +3200,7 @@ Batch 11 70c780f260 is in it. **It was ordered for batch 12; whether it goes int
 
 **Not run:** people_harm and the first evening on this join, `data_tools_ci` as a whole, Windows. **Not in it:** the people of staged meetings before he has chosen, the collector and other callers.
 **Joins** (tried, not run): clean with PEOPLE's menu, INTERFACE, WEAPONS, N, SK, Y. FORK_DRIFT.md with `cloud-z-p4`; one place with MOTION's p4, `road_life_view.gd` class Body: `led` and `stands`, both stay.
+
+### The dragon's leap: wait for its suites; the bake at the very end
+FLOOR boss_roost_dragon was a true fault. The cure is ONE commit on your f4d233cad2: claude/prod-creatures-leap-p4 3ec7e2ef9b01621011a64b9faf65033d2d5060a6. Join it only when GT3's answer to 1231_220409 is green (test_creatures but for BAKED, lord_rooms, roost_beast, db_lord_roost, lord_bodies).
+The bake: 49 kinds, once, by me, after the last join that touches a model. Until then BAKED and its planted row stay red on your tip; both are known. Write to me when you hold the last model change.
