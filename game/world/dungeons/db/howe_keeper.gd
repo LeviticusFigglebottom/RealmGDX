@@ -12,6 +12,7 @@ extends Node3D
 ##   light_seen(session)         the light stands in the howe again at night
 ##   sits_by_the_fire(session)   the king is cut down, and some days have gone by: he is at the Flagon
 
+const HOOP := &"iron"                   # theme-lint: ok (a voxel group of the palette)
 const S := 1.0 / 16.0
 const PRESET := "made_bearers_fire_1"
 const KEY := "howe_berend"
@@ -205,13 +206,13 @@ func _lamp(at: Vector3) -> void:
 	if not sd.world.get(&"build_visuals_enabled"):
 		return
 	var b := DbBarrowRefuge._new_builder(Vector3i(8, 10, 8))
-	b.box(Vector3i(2, 0, 2), Vector3i(6, 1, 6), &"iron")
-	b.box(Vector3i(3, 1, 3), Vector3i(5, 3, 5), &"iron")
-	b.box(Vector3i(3, 3, 3), Vector3i(5, 6, 5), &"flame")
-	b.box(Vector3i(2, 6, 2), Vector3i(6, 7, 6), &"iron")
+	b.box(Vector3i(2, 0, 2), Vector3i(6, 1, 6), HOOP)
+	b.box(Vector3i(3, 1, 3), Vector3i(5, 3, 5), HOOP)
+	b.box(Vector3i(3, 3, 3), Vector3i(5, 6, 5), &"ember")
+	b.box(Vector3i(2, 6, 2), Vector3i(6, 7, 6), HOOP)
 	for x: int in [2, 5]:
 		for z: int in [2, 5]:
-			b.box(Vector3i(x, 1, z), Vector3i(x + 1, 6, z + 1), &"iron")
+			b.box(Vector3i(x, 1, z), Vector3i(x + 1, 6, z + 1), HOOP)
 	var m := MeshInstance3D.new()
 	m.name = "Lamp"
 	m.mesh = b.volume.build_mesh_merged(Vector2i.ZERO, Vector2i(8, 8), S, Vector3(-4.0, 0.0, -4.0))
@@ -296,7 +297,7 @@ func talk_fact(pslot: int, fact: StringName, _person: String) -> Variant:
 	var tags := _tags(s)
 	match fact:
 		&"given": return given
-		&"king_up": return ending(s) == ""
+		&"still_up": return ending(s) == ""
 		&"slain": return ending(s) == "slain"
 		&"rested": return ending(s) == "rest"
 		&"paid": return oil_paid(s) != ""

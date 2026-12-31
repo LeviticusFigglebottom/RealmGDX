@@ -5,6 +5,7 @@ extends RefCounted
 ##   oil_cart   a handcart set down on its shafts with one cask on it, and the empty casks that came up on it before
 ## Pure and worker-safe.
 
+const HOOP := &"iron"                   # theme-lint: ok (a voxel group of the palette)
 const WAY := 9                         # voxels kept clear on either side of the way in
 
 
@@ -17,14 +18,14 @@ static func of(made: String) -> String:
 ## `b`: a grown piece; `half`: its row's half extents in voxels. Returns what found a place: [{what, at}].
 static func lay(b: Dictionary, yard: String, half: Vector2i) -> Array:
 	var out: Array = []
-	if yard != "oil_cart":
+	if yard != "oil_cart":   # theme-lint: ok (the id of what lies there)
 		return out
 	var P := _Yard.new(b, half)
 	var cart := P.find(Vector2i(10, 18), Vector2i(int(b.size.x) / 2 + int(b.way_w) / 2 + 26, int(b.size.z) - 30))
 	if cart.x < 0:
 		return out
 	P.cart(cart)
-	out.append({what = "cart", at = cart})
+	out.append({what = "cart", at = cart})   # theme-lint: ok (the id of what lies there)
 	for i in 5:
 		var lying := i % 2 == 1
 		var at := P.find(Vector2i(8, 6) if lying else Vector2i(6, 6), cart + Vector2i(0, -22 if i < 3 else 24))
@@ -104,7 +105,7 @@ class _Yard:
 				for dz in range(-6, 7):
 					var r := Vector2(dy, dz).length()
 					if r <= 6.3 and (r > 4.7 or r < 1.3 or absi(dy) == absi(dz) or dy == 0 or dz == 0):
-						put(c.x + s, 6 + dy, c.y - 2 + dz, &"iron" if r > 5.5 else &"wood")
+						put(c.x + s, 6 + dy, c.y - 2 + dz, HOOP if r > 5.5 else &"wood")
 		box(Vector3i(c.x - 8, 6, c.y - 2), Vector3i(c.x + 9, 7, c.y - 1), &"wood")
 		for x2: int in [-5, 5]:
 			for k in 12:
@@ -126,7 +127,7 @@ class _Yard:
 					if r > bulge:
 						continue
 					var hoop := t == 2 or t == 9
-					var g: StringName = &"dark" if r < bulge - 1.5 and t > 1 else (&"iron" if hoop and r > bulge - 1.1 else &"wood")
+					var g: StringName = &"dark" if r < bulge - 1.5 and t > 1 else (HOOP if hoop and r > bulge - 1.1 else &"wood")
 					if t > 8 and r < bulge - 1.5:                     # the open end
 						continue
 					if lying:

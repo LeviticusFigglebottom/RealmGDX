@@ -129,7 +129,7 @@ func _stands() -> void:
 	var before := save.boss_known(0, plan.site_id).is_empty()
 	var said := String(sd.use_point(SLOT, "k|wall", 0).get("text", ""))
 	_ok(before and k.given != "" and said.contains(k.given) and not save.boss_known(0, plan.site_id).is_empty(), "HK2 it is the king's own name, and whoever has read it knows him", said)
-	_ok(bool(k.talk_fact(0, &"king_up", "")) and not bool(k.talk_fact(0, &"slain", "")) and not bool(k.talk_fact(0, &"rested", "")), "HK3 while the king is up his first talk is due, and no other")
+	_ok(bool(k.talk_fact(0, &"still_up", "")) and not bool(k.talk_fact(0, &"slain", "")) and not bool(k.talk_fact(0, &"rested", "")), "HK3 while the king is up his first talk is due, and no other")
 	_ok(_mount(1, false) == null and not talks.put.has(HoweKeeper.KEY), "HK1 and on the floor below nobody of him stands")
 	var other := plan.duplicate(true)
 	other["preset"] = "made_pumps_1"

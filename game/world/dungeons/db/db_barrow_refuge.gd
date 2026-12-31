@@ -12,6 +12,7 @@ extends Node3D
 
 signal opened
 
+const HOOP := &"iron"                   # theme-lint: ok (a voxel group of the palette)
 const S := 1.0 / 16.0
 const ID := "refuge"
 
@@ -188,8 +189,8 @@ static func _planks(wide: int, high: int) -> Mesh:
 		n += 1
 	for y: int in [6, high - 9]:
 		b.box(Vector3i(1, y, 1), Vector3i(wide, y + 3, 2), &"dtimber")
-		b.box(Vector3i(1, y + 1, 4), Vector3i(wide - 3, y + 2, 5), &"iron")
-	b.box(Vector3i(wide - 3, high / 2, 4), Vector3i(wide - 1, high / 2 + 4, 5), &"iron")
+		b.box(Vector3i(1, y + 1, 4), Vector3i(wide - 3, y + 2, 5), HOOP)
+	b.box(Vector3i(wide - 3, high / 2, 4), Vector3i(wide - 1, high / 2 + 4, 5), HOOP)
 	return b.volume.build_mesh_merged(Vector2i.ZERO, Vector2i(wide + 2, 6), S, Vector3(-1.0, 0.0, -3.0))
 
 

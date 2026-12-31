@@ -3,7 +3,7 @@
   "id": "howe_berend",
   "who": "howe_berend",
   "owner": "howe_keeper",
-  "starts_when": ["king_up"],
+  "starts_when": ["still_up"],
   "speaks_first": {"how": "calls_then_opens", "within_m": 6.0, "opens_m": 2.5},
   "nodes": {
     "start": {
