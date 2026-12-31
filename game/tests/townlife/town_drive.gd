@@ -10,8 +10,8 @@ extends RefCounted
 ##     coming in, as a walking player must.
 ##   - A card's choice is a Button.pressed emit (a click). With MOUSE=1 in the environment it is a real click instead: the wheel
 ##     turned to the row, the pointer moved there as a hand moves it, pressed and let go (MouseReachAudit). A row the pointer
-##     cannot have, or a card that leaves the pointer caught, stands in `mouse_bad`. It wants a window (a headless one is
-##     two pixels wide): tools/ci/by_mouse.sh res://tests/... opens one on a display of its own.
+##     cannot have, or a card that leaves the pointer caught, stands in `mouse_bad`. The game then stands in a view of
+##     1600x900 of its own, since a headless window is two pixels wide; keys are handed on to it (KeysOn).
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
@@ -20,6 +20,15 @@ const RUN_MPS := 7.0
 ## The country the towns' journeys walk: these New Journey rules, set as the rules panel sets them, with
 ## REALM_REGION=1 (a suite sets it in _initialize, before the boot).
 const COUNTRY := {"world.generator": "v2", "settlement.size_distribution": "few_large"}
+
+## Hands the keys that reach the root window on to the view the game stands in.
+class KeysOn extends Node:
+	var to: SubViewport
+
+	func _input(ev: InputEvent) -> void:
+		if not ev is InputEventMouse:
+			to.push_input(ev, true)
+
 
 var tree: SceneTree
 var tag := ""
@@ -35,8 +44,6 @@ var mouse_bad: PackedStringArray = []
 func _init(p_tree: SceneTree, p_tag: String) -> void:
 	tree = p_tree
 	tag = p_tag
-	if by_mouse:
-		RenderingServer.render_loop_enabled = false        # nothing is looked at, only pressed
 
 
 func frames(n: int) -> void:
@@ -51,9 +58,18 @@ func frames(n: int) -> void:
 func boot(experience_id := "", seed_val := 11, knobs: Dictionary = {}) -> Dictionary:
 	tmp = OS.get_user_data_dir().path_join("town_drive_" + tag)
 	DirAccess.make_dir_recursive_absolute(tmp)
-	launcher = FD.make_launcher(tree, tmp, tag)
+	var vp: SubViewport = null
 	if by_mouse:
-		launcher.use_loading_veil = false                  # it waits for a drawn frame, and here none is drawn
+		vp = SubViewport.new()
+		vp.size = Vector2i(1600, 900)
+		vp.gui_embed_subwindows = true
+		vp.handle_input_locally = true
+		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		tree.root.add_child(vp)
+		var on := KeysOn.new()
+		on.to = vp
+		tree.root.add_child(on)
+	launcher = FD.make_launcher(tree, tmp, tag, vp)
 	await frames(4)
 	var menu := launcher.menu_node
 	var info := {}
@@ -103,17 +119,9 @@ func boot(experience_id := "", seed_val := 11, knobs: Dictionary = {}) -> Dictio
 	await frames(8)
 	for _i in 30:
 		await tree.physics_frame
-	var t0 := Time.get_ticks_msec()
-	while by_mouse and Time.get_ticks_msec() - t0 < 300000 and not _is_walked():      # in a window the journey loads behind its picture
-		await tree.process_frame
 	v = launcher.active_world as LivingValley
 	info["ok"] = v != null and v.session != null
 	return info
-
-
-func _is_walked() -> bool:
-	var w := launcher.active_world as LivingValley
-	return w != null and w.session != null and w.hud_orchestrator != null and w.player_actor != null
 
 
 func finish() -> void:
@@ -212,7 +220,7 @@ func click(id: String) -> bool:
 ## The row pressed with the pointer alone. What is in the way is kept with the row's words.
 func _by_mouse(b: Button, id: String) -> bool:
 	if v.get_viewport().get_visible_rect().size.x < 640.0:
-		mouse_bad.append("%s: no window to press in (tools/ci/by_mouse.sh)" % id)
+		mouse_bad.append("%s: no window to press in" % id)
 		return false
 	await frames(2)                                        # the card lays itself out, and the scene lets the pointer go
 	if MouseCaptureOwner.of(v, v.local_slot).desired_mode() != Input.MOUSE_MODE_VISIBLE:
