@@ -2,6 +2,17 @@
 - branch: claude/prod-dungeons-trial37-p4; run on 80673112; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 0 not green; SCRIPT ERROR 0
 
+taken by GT4: of duel2 the twelve runs with R = 0.2 and 0.35 (three kings, both men), on 80673112. FREE for anybody: the six runs with R = 0.5, and test_db_barrow_king.
+K1 as he stands; K2 through:1.0; K3 through:1.0;held:1.
+
+| king | man | R | won | different fights | hero left | king left | draughts | dodged | parried | blocked | hit | guard broken | plain | heavy | sweep | his people |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| K1 | GUARD | 0.2 | 28 of 30 | 30 | 45% | 1% | 3.5 | 54 | 25 | 270 | 117 | 85 | 2102 | 301 | 1315 | 1493 |
+| K1 | MIXTURE | 0.2 | 25 of 25 (running) | 25 | 57% | 0% | 2.1 | 61 | 36 | 185 | 72 | 43 | 1389 | 125 | 609 | 949 |
+| K2 | GUARD | 0.2 | 17 of 24 (running) | 23 | 31% | 6% | 3.6 | 33 | 21 | 200 | 93 | 60 | 1587 | 236 | 1580 | 1016 |
+
+Hero left, king left and draughts are means of the thirty fights; blows and lost health are sums.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | duel2 K1 GUARD 0.2 | --games=out1n6 --readers=new --vary=1 --fights=30 --style=guard_up --more=read_tell:0.2;react_jitter_s:0.1;one_press:1 | PASS | 196 | 3.8 | 0 | - | 80673112 |
