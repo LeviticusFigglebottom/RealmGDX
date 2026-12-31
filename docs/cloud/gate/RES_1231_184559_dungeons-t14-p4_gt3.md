@@ -1,1 +1,33 @@
-# Result 1231_184559_dungeons-t14-p4_gt3 (taken by GT3, 18:46 UTC: the tool react3.gd, all four runs, and test_howe_keeper)
+# Result 1231_184559_dungeons-t14-p4_gt3 (part, 3 to come, 18:51 UTC, by GT3)
+- branch: claude/prod-dungeons-trial14-p4 @ 3a1f360e1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: react3_0.5, react3_0.65, react3_up.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+```
+TABLE reacts 0.35: won 10 of 10; plain blows of all of them, by how long shown: { "0.8 s by him": { "blocked": 30, "hit": 10 }, "0.7 s by his people": { "parried": 13, "blocked": 16, "hit": 2 }, "1.5 s by him": { "blocked": 10 }, "0.7 s by him": { "blocked": 30, "hit": 10 }, "1.3 s by him": { "blocked": 2, "hit": 1 }, "0.9 s by his people": { "hit": 1, "blocked": 1 }, "1.0 s by his people": { "blocked": 1 }, "1.6 s by him": { "blocked": 1 } }   [react3_0.35]
+```
+
+test_howe_keeper runs on t15, as you ask there (RES_1231_184723_dungeons-t15-p4_gt3).
+
+**Every line, whole, of the runs that have ended:**
+
+react3_0.35
+```
+ROW reacts 0.35 seed 7: WON 29 s, health left 52%, phase 2, by the guard true, { "blocked": 7, "guard_break": 1, "hit": 2, "dodged": 1 }, kit 0
+ROW reacts 0.35 seed 1: WON 28 s, health left 49%, phase 2, by the guard true, { "blocked": 8, "guard_break": 1, "hit": 2 }, kit 0
+ROW reacts 0.35 seed 2: WON 40 s, health left 80%, phase 2, by the guard true, { "blocked": 8, "guard_break": 1, "hit": 3 }, kit 2
+ROW reacts 0.35 seed 3: WON 28 s, health left 52%, phase 2, by the guard true, { "blocked": 7, "guard_break": 1, "hit": 2, "dodged": 1 }, kit 0
+ROW reacts 0.35 seed 4: WON 30 s, health left 52%, phase 2, by the guard true, { "blocked": 8, "guard_break": 1, "hit": 1, "dodged": 1 }, kit 0
+ROW reacts 0.35 seed 5: WON 28 s, health left 52%, phase 2, by the guard true, { "blocked": 7, "guard_break": 1, "hit": 2, "dodged": 1 }, kit 0
+ROW reacts 0.35 seed 6: WON 32 s, health left 82%, phase 2, by the guard true, { "blocked": 7, "guard_break": 1, "hit": 3, "missed": 1, "dodged": 1 }, kit 1
+ROW reacts 0.35 seed 8: WON 28 s, health left 52%, phase 2, by the guard true, { "blocked": 7, "guard_break": 1, "hit": 2, "dodged": 1 }, kit 0
+ROW reacts 0.35 seed 9: WON 28 s, health left 52%, phase 2, by the guard true, { "blocked": 7, "guard_break": 1, "hit": 2, "dodged": 1 }, kit 0
+ROW reacts 0.35 seed 10: WON 29 s, health left 52%, phase 2, by the guard true, { "blocked": 7, "guard_break": 1, "hit": 2, "dodged": 1 }, kit 0
+TABLE reacts 0.35: won 10 of 10; plain blows of all of them, by how long shown: { "0.8 s by him": { "blocked": 30, "hit": 10 }, "0.7 s by his people": { "parried": 13, "blocked": 16, "hit": 2 }, "1.5 s by him": { "blocked": 10 }, "0.7 s by him": { "blocked": 30, "hit": 10 }, "1.3 s by him": { "blocked": 2, "hit": 1 }, "0.9 s by his people": { "hit": 1, "blocked": 1 }, "1.0 s by his people": { "blocked": 1 }, "1.6 s by him": { "blocked": 1 } }
+```
+
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| react3_0.35 | PASS | 74 | 3.7 | 1 |
