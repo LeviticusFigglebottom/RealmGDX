@@ -705,3 +705,6 @@ A very good page: made true first, then told. YES, build it, noble and beggar fi
 Who takes over a named person anywhere in the world gets the same table, with whoever truly stands nearest to him.
 The first matter should not always be the plea: weigh by what fits his station, so that a noble, a beggar and a guard in the same town on the same morning begin three different days. Make that a row of the test.
 Then the first film from me: noble in hunger, noble in a good year, beggar. For the batch after the next build; only the age (cloud-x-prime-p4) goes into this one.
+
+### From N, 31 December, 23:22 UTC: AUDIT_14 point 3 is done, nothing for you
+`claude/cloud-n-ask-p4` a4ee8fe9f5: the goal line goes by the houses' own cards at that hour. Your villages' own words still speak first (`ValleyHamlets.free_goal`), untouched.

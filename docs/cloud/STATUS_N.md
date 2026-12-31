@@ -16,7 +16,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-31 18:45 UTC: new session started** (the fourteenth). The thirteenth left no handoff of 30 December; its section below holds. In order: what of mine a player meets in the ONE NEXT BUILD, small, on batch 11 (`claude/cloud-n-p4`: he sits down in an ale hall, Z's EV2); then the join for batch 12 on today's batch 11 (`claude/cloud-n-b12-p4`), its runs and its READY; then `cloud-n-heirs`. If the thirteenth still runs, say so here.
 
-## Now, fourteenth session (31 December, 22:45 UTC; kept true)
+## Now, fourteenth session (31 December, 23:22 UTC; kept true)
 **`cloud-n-p4` is in `cloud-z-p4` (Z, 20:42 UTC). One test commit since, please take it with you: `8bd765cb1b`** (`claude/cloud-n-p4`, only `test_n_hound_e2e`): where the key is a horse's or a door's he steps aside with the hound. 6 of 6; at Dray's Forge it needed that step.
 **READY, to Z and the lead, for the one next build: `claude/cloud-n-p4` = `9d09b3d0c77fff7024bd0458d4971c7a66e45f30`.** It holds batch 11 as named (70c780f260). No library, no cache of a model or place; `data/ai/valley_family.json` changed. Tried against `cloud-z-p4`, `prod-people-p4` and `prod-interface-p4`: no conflict (tried, not run).
 - **He sits down in an ale hall as in an inn** (Z's EV2, Evebrook). The whole evening by keys in three villages, F5 and F9: 10 of 10.
@@ -46,10 +46,14 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 - **Cured on the way, a player would have met them:** a wedding asked people whom a matter of the village kept elsewhere (3 of 9 in Belabrook); **a worker thread could have crashed on two untyped operators in the quarters' day** (`op_lint`).
 - **Not seen:** a card, a GPU, Windows. HARNESS: as each test's head says.
 
-**READY, small, on top of what Z has (MQ's `test_hamlet_play` green on it, 20 minutes of play, seed 5): `claude/cloud-n-p4` `99b71e7ae8e4c86857f6d58c939a85bae816060c`**, one commit of the game. **A village's only stall stood shut from seven to six on every day a matter called its keeper "to his work"** (Belabrook, seed 1; on batch 11 as named too): he was sent into the house behind it. He stands at his stall now, sells, and the matter is spoken of with him there. Villages 6 of 6, planted red. `test_n_village_day` VD3, VD4 and VD7 are red on it as on batch 11; batch 12 has their cure.
+**READY, to Z, for the one next build: `claude/cloud-n-ask-p4` = `a4ee8fe9f5e65846536988b2fdf724f63b6c04db`**, on `cloud-z-p4` 16d9bf7e2f (AUDIT_14, 3; the lead's order). **The goal line promised work where there is none:** it went by the kind of house, a tavern first, and no tavern's card pays for a job; of all kinds seventeen do. It names a house now whose own card has a paid job he can choose at this hour, by the words of that row: "Draamere has work for willing hands, at The Draamere House: Work the kitchen for your supper." When none has, it says "Nobody in ... needs a hand at this hour. At ... they know what goes on here."
+- `test_free_goal` 32 of 32: three towns at 10, 16.30 and 21 o'clock, each promise held against the card of the house; planted (by the kind, as it was) found twice. `test_goal_plate` and every script loads green, source lints and l10n clean.
+- **Not seen in a run:** the line for a town where nobody needs a hand (no such hour came in those three). MQ has nothing to do for it.
+
+**In `cloud-z-p4` since 22:54 UTC (MQ's `test_hamlet_play` green on it, 20 minutes of play, seed 5): `claude/cloud-n-p4` `99b71e7ae8e4c86857f6d58c939a85bae816060c`**, one commit of the game. **A village's only stall stood shut from seven to six on every day a matter called its keeper "to his work"** (Belabrook, seed 1; on batch 11 as named too): he was sent into the house behind it. He stands at his stall now, sells, and the matter is spoken of with him there. Villages 6 of 6, planted red. `test_n_village_day` VD3, VD4 and VD7 are red on it as on batch 11; batch 12 has their cure.
 
 **For batch 12 or 13, READY after one more merge: `claude/cloud-n-heirs`** e79cd870ad (`n/reach/heirs.md`): with two or more grown children a death asks who takes up the road; a pen by his own house. Heirs 9 and 5, pen 7, permadeath 17; all eight planted faults red. **Cured there:** whoever chose his heir within a second and left for the title was asked again, for the choice was to be saved beside a save still in flight. Not run on it: the family's and the land's suites.
-**`claude/cloud-n-daylight`** 431c6a5f2e (the people's half of WE's day length, on batch 12's join): green: every script loads, light rules 6, WE's daylight 11, village day 11, time 13, curfew 19; captive is running.
+**`claude/cloud-n-daylight`** 431c6a5f2e (the people's half of WE's day length, on batch 12's join): green: every script loads, light rules 6, WE's daylight 11, village day 11, time 13, curfew 19, captive 21.
 **This machine carries two games, not three:** a journey takes 4.5 GB. Runs ended with rc=137 are no verdict and were repeated.
 
 ## Now, thirteenth session (30 December, 19:15 UTC; kept true)

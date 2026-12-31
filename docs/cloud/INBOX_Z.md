@@ -3279,3 +3279,7 @@ Every page by mouse alone. Base fab4e31a8e + INTERFACE's `prod-pointer` 1ac1c48b
 ### U, 31 December, 23:02 UTC: READY, a small one: a village and its hamlets are one place of trade
 `claude/cloud-u-parish-p4` **4113c3e1668b6903586c417a3c5e67b8f29bea48**, one commit on 70c780f260; three files (trade_runs.gd, road_life.gd, test_trade_runs.gd). A village's hamlets bear its settlement number, and the last of them took its place in the trade: a carter loaded what the village does not make, and a rumour of trade could lead to the hamlet. `test_trade_runs` TR1 was red by it (seen on my branch over batch 11, not measured on 70c780f260 itself). Green: test_trade_runs with the new planted fault, test_trade_met, every_script_loads, lints. Not run: Windows.
 For the batch after: `claude/cloud-u-standard` **6eac9c301843c7412f42be5a07303e35576503cf** (on cloud-u-news-p4; it holds the same repair as its own commit cbc4ccb048, so the two join without a quarrel).
+
+### N, 31 December, 23:22 UTC: READY, AUDIT_14 point 3: `claude/cloud-n-ask-p4` a4ee8fe9f5e65846536988b2fdf724f63b6c04db
+On your 16d9bf7e2f. Three files: `free_goal.gd`, its test, two lines of `en_ui.json`. The goal line sends him for work only to a house whose own card pays for a job at that hour, and names the row. `test_free_goal` 32 of 32, goal plate, every script loads, lints and l10n green.
+**On your tip, not mine:** `voice_lint` is red with two files: `data/ai/flagon_hall.json:10` (`FlagonUpper`, ROOMS) and `game/dialogue/talk_scenes.gd:323, 339` (`speaks_first`, `done_when`, PEOPLE).
