@@ -11,6 +11,7 @@ extends SceneTree
 ##   WA10 who knows how beats the dead man without a fight: at first light he lets him be and goes home; under a roof he does not follow, he
 ##        knocks there; by day he lies in his grave, where fire ends him and an edge wakes him; and a dog whines before he comes
 ##   WA14 his knock and the dog are read on the screen, whatever else has just been heard, and again at the next door
+##   WA15 the first thing said of him is that he cannot abide fire, and it is true; round his grave the grass is burnt
 ##   WA5  every art the data names is told in words and in sound: a line that speaks of it, a caption where it is heard
 ## godot --headless --path game --script res://ai/tests/test_wild_arts.gd
 
@@ -75,6 +76,7 @@ func _run() -> void:
 	_smoke()
 	_doors()
 	_water()
+	_of_fire()
 	_talk_of_it()
 	_told()
 	_read_on_screen()
@@ -220,6 +222,28 @@ func _talk_of_it() -> void:
 	sb.erase("says")
 	var plain := mill.compose(5, teller, [sb], {}, 3, 0)
 	_ok(not says.any(func(l: String) -> bool: return String(plain.line).begins_with(l)), "WA6 planted: without its own words it is told like anything else")
+
+
+## WA15: what helps against the dead man is said before the first night, whoever is asked, and his grave shows it.
+func _of_fire() -> void:
+	var words: Dictionary = ThemeData.table("monsters/species.json").species.vrykolakas
+	var first := String(words.get("first", ""))
+	var mill := RumourMill.new()
+	var told := [0, 0]
+	for planted: int in 2:
+		var row := words.duplicate()
+		if planted == 1:
+			row.erase("first")
+		var talk := ValleyRumours.talk_of(row)
+		var him := {"id": "beast:1", "topic": "beasts", "level": 1, "name": "his grave", "pos": Vector3(300, 0, 0), "road": "", "source": "beast", "says": talk.says, "plain": talk.plain, "press": talk.press}
+		for i in 40:
+			var said := mill.compose(100 + i, {"kind": "townsfolk", "id": "t%d" % i, "pos": Vector3.ZERO}, [him], {}, 1, 0)
+			told[planted] += int(not said.is_empty() and String(said.line).begins_with(first))
+	_ok(first.contains("fire") and first.contains("torch") and told[0] == 40 and told[1] == 0, "WA15 whoever tells of him tells of the fire, and truly (%d of 40; planted, without it: %d)" % told)
+	var land := FlatLand.new()
+	var burnt := GraveDress.lay_out(land, AT, 0.0, 7).filter(func(q: Array) -> bool: return (q[1] as Color).get_luminance() < 0.112)
+	_ok(burnt.size() > 60, "WA15 burnt grass and burnt-out torches lie about his grave (%d pieces)" % burnt.size())
+	land.free()
 
 
 func _told() -> void:

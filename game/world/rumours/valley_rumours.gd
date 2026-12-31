@@ -353,14 +353,24 @@ func _beast_subjects(lv: Node, rds: Dictionary, near: float) -> Array:
 	var words: Dictionary = ThemeData.table("monsters/species.json").get("species", {})
 	for pl: Dictionary in wm.lairs_about(Vector2(who.global_position.x, who.global_position.z), BEASTS_M):
 		var said: Dictionary = words.get(String(pl.species), {})
-		var says := (said.get("rumours", []) as Array).filter(func(l: String) -> bool: return not l.contains("{"))      # those with a slot want an event to fill it
+		var talk := talk_of(said)
+		var says: Array = talk.says
 		if not wm.is_new_kind(String(pl.species)) or says.is_empty():
 			continue
 		var at := Vector3((pl.at as Vector2).x, 0.0, (pl.at as Vector2).y)
 		out.append({"id": "beast:%d" % int(pl.id), "topic": "beasts", "level": 0 if wm.cleared.has(int(pl.id)) else (1 if int(pl.n) < 2 else 2),
 			"name": RumourMill.fill(String((_words("topics")).get("beast_name", "{plural}")), {"plural": String(said.get("plural", said.get("name", ""))).to_lower()}),
-			"pos": at, "road": nearest_road(rds, at, near), "source": "beast", "says": says})
+			"pos": at, "road": nearest_road(rds, at, near), "source": "beast", "says": says, "plain": talk.plain, "press": talk.press})
 	return out
+
+
+## What people say of a kind of the open country (the theme's monsters/species.json): {says, plain, press}. Each lair is told of once: where
+## there is a thing one must know to live through it (`first`), that is what is told, by whoever it is, truly, and before other news.
+static func talk_of(said: Dictionary) -> Dictionary:
+	var first := String(said.get("first", ""))
+	if first != "":
+		return {"says": [first], "plain": true, "press": 4.0}
+	return {"says": (said.get("rumours", []) as Array).filter(func(l: String) -> bool: return not l.contains("{")), "plain": false, "press": 1.0}      # (one with a slot wants an event to fill it)
 
 
 ## What came in the night is not spoken of before it is light.

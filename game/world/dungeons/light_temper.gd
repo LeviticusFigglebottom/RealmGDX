@@ -6,7 +6,7 @@ extends RefCounted
 ##   shuns  {keep_m, nerve_s, dash_s, rage_s}   it does not come nearer than keep_m to the flame at the hero: it goes back
 ##          from it, or walks round it with its eyes on him. After nerve_s of that it dares, for dash_s, one rush; and who
 ##          hurts it makes it forget the flame for rage_s. So a torch is room to breathe, never a wall to stand behind.
-##   catches {keep_m, back_mps, again_s}   it is dry as tinder: a blow from a hero with a flame at his hand sets it alight (SpellField,
+##   catches {keep_m, back_mps, again_s, thrown_m}   it is dry as tinder: a blow from a hero with a flame at his hand sets it alight (SpellField,
 ##          the same burning as a spell's). While it burns it has neither rage nor nerve and gives way before him; put out, it is
 ##          again_s before it catches again. By day too.
 ##   seeks  {from_m, near_m, lose_s}            at peace it goes to the brightest flame it can see and stays by it; and a hero who
@@ -21,6 +21,7 @@ const ROUND_MPS := 0.9
 const UNLIT := 0.15
 const BY_DAY := 0.5                      # a flame in daylight frightens nobody
 const LOOK_EVERY_S := 1.0
+const REELS_S := 0.7                     # it can do nothing else for so long when it catches
 const NEAR_M := 6.0                      # whom a blow of his can have met
 
 
@@ -95,6 +96,9 @@ static func struck(host: Object, slot: int, res: Dictionary, dir: Vector3) -> bo
 	var light := (world as Object).get(&"light_here") as LightHere
 	if light == null or not light.carries(slot):
 		return false
+	var hand := (host as Node).get_node_or_null(WeHandLight.NODE_NAME) as WeHandLight
+	if hand != null and hand.lit != 0 and hand._burns_as != "torch":
+		return false                          # (a lantern keeps its flame to itself)
 	var sf := SpellField.of(host as Node)
 	var id := String(res.get("target_id", ""))
 	for row: Dictionary in sf._rows(hero.global_position, NEAR_M):
@@ -105,7 +109,11 @@ static func struck(host: Object, slot: int, res: Dictionary, dir: Vector3) -> bo
 		if burns(rec) or now < float(rec.get("caught_till", -1.0)):
 			return false
 		rec["caught_till"] = now + float(c.again_s)
-		return sf.blow(slot, {"substance": "heat", "form": "blow", "modifiers": [], "intensity_mult": 1.0, "lifetime_mult": 1.0}, id, dir)
+		if not sf.blow(slot, {"substance": "heat", "form": "blow", "modifiers": [], "intensity_mult": 1.0, "lifetime_mult": 1.0}, id, dir) or not bool(rec.alive):
+			return false
+		(row.host as DungeonBestiary).spell_stagger(id, REELS_S)          # whatever it was about: it is thrown back, and one sees why
+		SpellField._shove(row, dir, float(c.thrown_m))
+		return true
 	return false
 
 

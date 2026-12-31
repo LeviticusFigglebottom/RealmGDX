@@ -926,6 +926,11 @@ def vrykolakas():
     belly = mix(base, {"body": [-12, 0, 0, 0, 0, -.6 * u], "chest": [-12, 0, 0], "head": [16, 0, 0], "upper_arm_*": [14, 0, 44], "lower_arm_*": [-20, 0, 0]})
     k.loop("threat", belly, [{"bone": "spine", "ch": "rx", "amp": 3, "k": 4}, {"bone": "body", "ch": "ry", "amp": 6}, {"bone": "head", "ch": "rz", "amp": 5, "at": .2}, {"bone": "jaw", "ch": "rx", "amp": 6, "k": 2}], 2.6)
     k.look = {"rim": .3, "eye_shine": .7}
+    # on fire: his arms before his face, beating at himself; standing, and going back before the one who lit him (LightTemper)
+    held = {"upper_arm_l": [-88.0, 0.0, 14.0], "upper_arm_r": [-78.0, 0.0, -18.0], "lower_arm_l": [-88.0, 0.0, 0.0], "lower_arm_r": [-96.0, 0.0, 0.0], "hand_r": [-20.0, 0.0, 0.0], "chest": [-18.0, 12.0, 0.0], "head": [-4.0, 34.0, 8.0], "jaw": [20.0, 0.0, 0.0], "body": [-7.0, 0.0, 0.0]}
+    flail = [{"bone": "upper_arm_l", "ch": "rx", "amp": 24, "k": 2}, {"bone": "upper_arm_r", "ch": "rx", "amp": -26, "k": 2, "at": 0.1}, {"bone": "lower_arm_l", "ch": "rx", "amp": 18, "k": 2, "at": 0.2}, {"bone": "lower_arm_r", "ch": "rx", "amp": -18, "k": 2, "at": 0.3}, {"bone": "chest", "ch": "ry", "amp": 13}, {"bone": "head", "ch": "ry", "amp": 14, "at": 0.3}, {"bone": "head", "ch": "rz", "amp": 7, "k": 2}, {"bones": ["sway"], "ch": "rx", "amp": 5, "k": 2, "at": 0.35}]
+    k.clips["burns"] = {"cycle_s": .95, "pose": held, "osc": flail + [{"bone": "body", "ch": "ry", "amp": 9, "at": 0.1}, {"bone": "body", "ch": "y", "amp": 0.3, "k": 2}]}
+    k.clips["burns_back"] = {"stride": .8, "legs": k.clips["walk"]["legs"], "pose": held, "osc": flail + [{"bone": "body", "ch": "y", "amp": .207, "k": 2, "at": .2}]}
     return k
 
 
