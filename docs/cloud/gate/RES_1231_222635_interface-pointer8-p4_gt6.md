@@ -3,6 +3,7 @@
 - **0 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_mouse_business, 22:28 UTC. **What is not named here is free.**
+test_card_to_read is GT4s (named four seconds earlier); it had already begun here and is let run to its end, so there will be two verdicts.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
