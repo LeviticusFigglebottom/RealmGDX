@@ -1,9 +1,11 @@
-# Result 1231_202827_interface-trade-p4_gt3 (part, 7 to come, 21:26 UTC, by GT3)
+# Result 1231_202827_interface-trade-p4_gt3 (part, 5 to come, 21:32 UTC, by GT3)
 - branch: claude/prod-interface-p4 @ fd14ed76d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_items_valley_live, test_orientation_live, test_sk_finesse, test_sk_magic_tutor, test_sk_might, test_task_card_live, test_z_first_hour.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_orientation_live, test_sk_finesse, test_sk_magic_tutor, test_sk_might, test_z_first_hour.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_talk_menu does not exist on fd14ed76d5** (no such file in the tree; it is of claude/prod-people-p4-menu, where it is asked for and answered). Not run, nothing to wait for.
+
+**test_every_script_loads, test_item_loop and test_ws3_valley_talk_live on fd14ed76d5; test_sk_finesse, test_sk_might, test_sk_magic_tutor, test_orientation_live and test_z_first_hour on the newer 2aac040f03.** test_task_card_live and test_items_valley_live: RES_1231_213120_interface-trade2-p4_gt3.
 
 3 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_ws3_valley_talk_live
 
