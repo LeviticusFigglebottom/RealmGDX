@@ -245,8 +245,11 @@ func _air(x: int, y: int, z: int) -> bool:
 ## `from`: where one stands (voxels, the form's frame); `only`: this storey alone, and nothing of the door or of the works below.
 func _read(from: Vector3i, only: bool) -> bool:
 	level = 0
-	for g: String in ["stand", "roofed", "place", "wall", "kept", "kept_hard"]:
-		(get(g) as PackedByteArray).fill(0)
+	stand = PackedByteArray()                         # each storey is read for itself
+	roofed = PackedByteArray()
+	place = PackedByteArray()
+	wall = PackedByteArray()
+	kept = PackedByteArray()
 	nx = f.w / E
 	nz = f.d / E
 	var sz := f.vol.get_size()
@@ -324,7 +327,7 @@ func _read(from: Vector3i, only: bool) -> bool:
 		for x2 in nx:
 			var i := x2 + nx * z2
 			stand[i] = 1 if at[i] > -999 else 0
-			roofed[i] = 1 if at[i] > -999 and at[i] != sky[i] else 0
+			roofed[i] = 1 if at[i] > -999 and absi(at[i] - level) <= STEP and at[i] != sky[i] else 0      # (a throne one can climb is no open floor)
 			place[i] = 1 if at[i] == level and sky[i] != level else 0
 			if stand[i] == 0 and f.filled(x2 * E, level + 6, z2 * E) and f.filled(x2 * E, level + 9, z2 * E):
 				wall[i] = 1 if f.filled(x2 * E, level + 22, z2 * E) else 2      # 2: a window in it, or a low one
@@ -350,11 +353,11 @@ func _read(from: Vector3i, only: bool) -> bool:
 		_keep(Vector2i(int(d[0]), int(d[2])) / E, DOOR + 2)
 	for ft: Array in feet:
 		if absi(int(ft[0]) - level) <= STEP:
-			_keep((ft[1] as Rect2i).get_center(), WIDE)
+			_keep((ft[1] as Rect2i).get_center(), WIDE + FOOT)      # past its corners too: a body comes from the side
 	_from = _near_wide(start, 30)
 	if _from.x < 0:
 		return false
-	_keep_open()
+	_keep_open(start if only else Vector2i(-1, -1))
 	var got := _reached()
 	for u2: Array in (f.uses if not only else []):
 		for t2: Array in u2[1]:
@@ -377,17 +380,19 @@ func _keep(c: Vector2i, r: int) -> void:
 			kept[x + nx * z] = 1
 
 
-## The largest open square up to three metres, the nearest to the middle of the room, stays as it is.
-func _keep_open() -> void:
+## The largest open square up to three metres, the nearest to the middle of the room, stays as it is. Upstairs (`by`: where one steps off) it is
+## two and a half, by the stairs, so that a bed has a wall of its own.
+func _keep_open(by: Vector2i) -> void:
 	var mid := Vector2.ZERO
 	var n := 0
 	for i in stand.size():
 		if stand[i] == 1:
 			mid += Vector2(i % nx, i / nx)
 			n += 1
-	mid /= float(maxi(n, 1))
+	mid = mid / float(maxi(n, 1)) if by.x < 0 else Vector2(by)
 	var under := _sums(roofed)                        # a court is open as it is
-	for side in range(OPEN, 9, -1):
+	var most := OPEN if by.x < 0 else 20
+	for side in range(most, 9, -1):
 		var best := INF
 		var at := Vector2i(-1, -1)
 		for z in range(0, nz - side):
@@ -398,8 +403,9 @@ func _keep_open() -> void:
 						best = far
 						at = Vector2i(x, z)
 		if at.x >= 0:
-			for z2 in range(maxi(at.y - 1, 0), mini(at.y + side + 1, nz)):      # one cell more all round: only one voxel in two is asked
-				for x2 in range(maxi(at.x - 1, 0), mini(at.x + side + 1, nx)):
+			var more := 1 if side < most else 0            # a tight room, one cell more all round: only one voxel in two is asked
+			for z2 in range(maxi(at.y - more, 0), mini(at.y + side + more, nz)):
+				for x2 in range(maxi(at.x - more, 0), mini(at.x + side + more, nx)):
 					kept[x2 + nx * z2] = 1
 			return
 
@@ -585,15 +591,15 @@ func _b(u0: int, y0: int, v0: int, u1: int, y1: int, v1: int, g: StringName) -> 
 	var d := int(_at["d"])
 	var a := level + y0
 	var b := level + y1
-	match _at["back"]:
-		Vector2i(0, 1):
-			f.box(x + u0, a, z + d - 1 - v1, x + u1, b, z + d - 1 - v0, g)
-		Vector2i(-1, 0):
-			f.box(x + v0, a, z + u0, x + v1, b, z + u1, g)
-		Vector2i(1, 0):
-			f.box(x + w - 1 - v1, a, z + u0, x + w - 1 - v0, b, z + u1, g)
-		_:
-			f.box(x + u0, a, z + v0, x + u1, b, z + v1, g)
+	var back: Vector2i = _at["back"]
+	if back.y > 0:
+		f.box(x + u0, a, z + d - 1 - v1, x + u1, b, z + d - 1 - v0, g)
+	elif back.x < 0:
+		f.box(x + v0, a, z + u0, x + v1, b, z + u1, g)
+	elif back.x > 0:
+		f.box(x + w - 1 - v1, a, z + u0, x + w - 1 - v0, b, z + u1, g)
+	else:
+		f.box(x + u0, a, z + v0, x + u1, b, z + v1, g)
 
 
 func _pick(of: Array, k: int) -> StringName:

@@ -13,6 +13,7 @@ extends SceneTree
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const CLEAR := 48                # 3 m
+const HAIR := 2                  # HouseFill asks one voxel in two, so a square may come out 12 cm short of what it was
 const LEAST := 2                 # pieces a row must bring, one where the floor is small
 const SMALL := 13 * 256          # 13 square metres
 
@@ -48,7 +49,7 @@ static func worse(a: Dictionary, b: Dictionary) -> Array:
 		return out
 	if b.is_empty():
 		return ["no way in"]
-	if int(b["clear"]) < mini(int(a["clear"]), CLEAR):
+	if int(b["clear"]) < mini(int(a["clear"]), CLEAR) - HAIR:
 		out.append("open floor %d of %d" % [b["clear"], a["clear"]])
 	if int(b["door"]) < mini(int(a["door"]), 19):
 		out.append("door %d of %d" % [b["door"], a["door"]])

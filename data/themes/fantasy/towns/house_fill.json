@@ -80,10 +80,10 @@
    "pieces": ["low_table", "arms", "cushions", "chest", "cushions", "candles", "jars", "shelf", "chest", "lampstand", "lampstand"]
   },
   "polder_hall": {
-   "pieces": ["table", "shelf", "desk", "bench", "arms", "barrels", "cupboard"]
+   "pieces": ["table", "shelf", "desk", "bench", "arms", "barrels", "cupboard", "chest", "basket", "lampstand", "stool"]
   },
   "village_hall": {
-   "pieces": ["table", "shelf", "bench", "desk", "barrels", "cupboard"]
+   "pieces": ["table", "shelf", "bench", "desk", "barrels", "cupboard", "chest", "basket", "lampstand", "stool"]
   },
   "burrow": {
    "pieces": ["shelf", "bed", "barrels", "cupboard", "jars", "cradle", "sacks", "basket", "stool"]
