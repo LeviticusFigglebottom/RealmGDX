@@ -200,7 +200,9 @@ var _prev := {}
 ## Shift let go again within ROLL_TAP_S is a roll; held, he runs. Not where the run is a switch (settings: hold or toggle),
 ## nor on the pad, whose roll has a button of its own; Alt and the mouse's side button roll either way.
 const ROLL_TAP_S := 0.2
+const ROLL_TAP_FRAMES := 2         # or within so many drawn frames, whichever is longer: where the game stutters a tap is no run
 var _run_key_t := -1.0             # how long the run key has been down (< 0: up, or no roll will come of it)
+var _run_key_frame := 0            # the drawn frame it went down in
 var _run_by_key := false           # it was a key or a mouse button, not the pad's stick
 var _tapped := {}                 # pressed since the last poll: a key pressed and let go within one slow frame still counts
 var _raw_hold_prev := {}
@@ -1069,6 +1071,7 @@ func _note_tap(event: InputEvent) -> void:
 			_tapped[a] = true
 			if a == &"sprint":
 				_run_by_key = not event is InputEventJoypadButton
+				_run_key_frame = Engine.get_process_frames()
 
 
 func _strength(a: StringName) -> float:
@@ -1098,7 +1101,7 @@ func _run_key_tapped(dt: float) -> bool:
 		elif _run_key_t >= 0.0:
 			_run_key_t += dt
 		return false
-	var roll := _run_key_t >= 0.0 and _run_key_t <= ROLL_TAP_S
+	var roll := _run_key_t >= 0.0 and (_run_key_t <= ROLL_TAP_S or Engine.get_process_frames() - _run_key_frame <= ROLL_TAP_FRAMES)
 	_run_key_t = -1.0
 	return roll
 

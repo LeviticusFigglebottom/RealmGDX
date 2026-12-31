@@ -168,10 +168,10 @@ func _chest() -> void:
 	if not h.ok(loose.size() >= 2, "MB2 he has two things to lay in the chest (%d)" % loose.size()):
 		return
 	var n0 := w.their_things().size()
-	if n0 == 0:                  # INTERFACE's window: an empty heap has no place that takes a drop (MOUSE_ONLY.md, row 7)
+	if h.ok(n0 == 0, "MB2 the chest is empty at first"):      # and an empty heap takes a drop anywhere (MOUSE_ONLY.md, row 7)
 		await Mouse.drag(h.vp, (loose[0] as Control).get_global_rect().get_center(), (w._theirs.get_parent() as Control).get_global_rect().get_center())
 		await h.settle(3)
-		print("  KNOWN MB2 a thing dragged into the empty chest %s" % ("lies in it now: take this line out" if w.their_things().size() == 1 else "is not taken"))
+		h.ok(w.their_things().size() == 1, "MB2 a thing dragged into the empty chest lies in it (%d)" % w.their_things().size())
 		n0 = w.their_things().size()
 		loose = _sockets(w._mine).filter(func(k: ItemSocket) -> bool: return not k.worn)
 	var what := (loose[0] as ItemSocket).item.display_name

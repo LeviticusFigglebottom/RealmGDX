@@ -1,7 +1,10 @@
 extends SceneTree
 ## The roll on the run key (PlayerController.ROLL_TAP_S), in the real valley and by the real input path.
-##   RL1  Shift tapped rolls, Shift held runs and does not roll; with the run as a switch only Alt rolls
-##   PLANT (ROLL_PLANT=1: the run is a switch from the start) the first row must go red
+##   RL1  a short tap of Shift rolls, standing and walking; held he runs and does not roll; with the run as a switch only Alt rolls
+##   RL2  the same at 60 and at 15 drawn frames a second: a tap of a tenth of a second rolls, half a second does not
+##   RL3  a tap in whose middle one frame takes a quarter of a second still rolls
+## The taps are timed by the clock, as a hand's are, and the game draws as fast as it can or as slowly as the row says.
+##   PLANT (ROLL_PLANT=1: the run is a switch from the start) the taps must go red
 ##   godot --headless --path game --script res://tests/ui/test_roll_key.gd
 
 const Host := preload("res://tests/ui/text_fit_host.gd")
@@ -47,39 +50,75 @@ func _tap(code: Key) -> void:
 	await h.settle(3)
 
 
-func _rolled(frames: int) -> bool:
-	for _i in frames:
+func _rolled(secs: float) -> bool:
+	var until := Time.get_ticks_msec() + int(secs * 1000.0)
+	while Time.get_ticks_msec() < until:
 		if v.player_actor.fsm.state == ActionFSM.State.DODGE:
 			return true
-		await h.settle(1)
+		await physics_frame
 	return false
 
 
+## Shift down for `secs` of the clock (and one drawn frame at least), with one frame of `hitch` seconds in the middle.
+## Returns the drawn frames it was down.
+func _press(secs: float, hitch := 0.0) -> int:
+	var t0 := Time.get_ticks_msec()
+	var f0 := Engine.get_process_frames()
+	_key(KEY_SHIFT, true)
+	await process_frame
+	if hitch > 0.0:
+		OS.delay_msec(int(hitch * 1000.0))
+		await process_frame
+	while Time.get_ticks_msec() - t0 < int(secs * 1000.0):
+		await process_frame
+	_key(KEY_SHIFT, false)
+	return Engine.get_process_frames() - f0
+
+
+## Until he stands with his breath back.
+func _rest() -> void:
+	for _i in 600:
+		await physics_frame
+		var vit: Vitals = v.player_actor.vitals
+		if _i > 60 and v.player_actor.fsm.state != ActionFSM.State.DODGE and vit.stamina >= vit.max_stamina * 0.9:
+			break
+
+
 func _rolls() -> void:
-	await h.settle(60)
-	_key(KEY_SHIFT, true)
-	await h.settle(4)
-	_key(KEY_SHIFT, false)
-	h.ok(await _rolled(12), "RL1 Shift tapped: he rolls")
-	await h.settle(90)
-	_key(KEY_W, true)
-	_key(KEY_SHIFT, true)
-	await h.settle(40)
-	var ran := v.player_actor.sprint_ramp > 0.5
-	_key(KEY_SHIFT, false)
-	var rolled := await _rolled(12)
-	_key(KEY_W, false)
-	h.ok(ran and not rolled, "RL1 Shift held: he runs, and lets go without a roll (%s, %s)" % [ran, rolled])
-	await h.settle(60)
+	await _rest()
+	for fps: int in [0, 60, 15]:
+		Engine.max_fps = fps
+		var at := "as fast as it draws" if fps == 0 else "at %d frames a second" % fps
+		for walk: bool in [false, true]:
+			_key(KEY_W, walk)
+			await create_timer(0.3).timeout
+			var n := await _press(0.1)
+			h.ok(await _rolled(0.6), "RL2 %s, %s: Shift tapped, he rolls (%d frames)" % [at, "walking" if walk else "standing", n])
+			_key(KEY_W, false)
+			await _rest()
+		_key(KEY_W, true)
+		var n2 := await _press(0.6)
+		var ran := v.player_actor.sprint_ramp > 0.3
+		var rolled := await _rolled(0.4)
+		_key(KEY_W, false)
+		h.ok(ran and not rolled, "RL2 %s: Shift held, he runs and lets go without a roll (%s, %s, %d frames)" % [at, ran, rolled, n2])
+		await _rest()
+	Engine.max_fps = 60
+	for walk: bool in [false, true]:
+		_key(KEY_W, walk)
+		await create_timer(0.3).timeout
+		var n3 := await _press(0.1, 0.25)
+		h.ok(await _rolled(0.6), "RL3 %s: a tap over a hitch of 250 ms rolls (%d frames)" % ["walking" if walk else "standing", n3])
+		_key(KEY_W, false)
+		await _rest()
+	Engine.max_fps = 0
 	v.player_ctrl.input_binder.set_hold_toggle_mode(0, "sprint", true)
-	_key(KEY_SHIFT, true)
-	await h.settle(4)
-	_key(KEY_SHIFT, false)
-	rolled = await _rolled(12)
-	await _tap(KEY_SHIFT)
-	await h.settle(30)
+	await _press(0.1)
+	var by_shift := await _rolled(0.4)
+	await _press(0.1)
+	await _rest()
 	_key(KEY_ALT, true)
 	await h.settle(2)
 	_key(KEY_ALT, false)
-	h.ok(not rolled and await _rolled(12), "RL1 where the run is a switch, Alt rolls and Shift does not")
+	h.ok(not by_shift and await _rolled(0.6), "RL1 where the run is a switch, Alt rolls and Shift does not")
 	v.player_ctrl.input_binder.set_hold_toggle_mode(0, "sprint", false)
