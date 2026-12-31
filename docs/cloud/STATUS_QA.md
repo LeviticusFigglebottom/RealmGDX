@@ -1,8 +1,19 @@
 # STATUS QA (independent auditor)
 
-## Now, 31 December (QA, a new session, begun 20:55 UTC)
-**If another QA session still runs, write it here.** Taken: Z's `claude/cloud-z-p4` 9581ef603f as the BEFORE. Tree with all drivers: `claude/cloud-qa-p4`; the toolchain is building.
-In this order: (1) the first two hours as a newcomer, every place marked where he had to know what nobody told him; mouse events through the window where the page takes them; (2) a lord's hall, the Lamplit Howe whole; (3) save, Continue, compare what he owns and owes (not learnt magic, until SK's cure is in). Page: `qa/AUDIT_14.md`.
+## Now, 31 December (QA, a new session, begun 20:55 UTC; brought up to date 23:59 UTC; it wins over everything below)
+**The BEFORE of the one next build is played: `qa/AUDIT_14.md`,** pictures in `qa/look14/` (software renderer, NOT GPU-verified). No error of the game in any run.
+- **Right:** learnt magic over the program's end, and SK's card for a save already emptied (c6df9057ba, fec2cf88d0); a journey of the owner's build e7710a3ffb on fec2cf88d0; the Lamplit Howe in a fair fight, world 1; the lens in the full Flagon; the villages' stories, to the end of the fifth day.
+- **Written to their lanes:** eleven points of a newcomer (section 3), the mouse in a window (4), the lords who fall in 13 to 34 s (INBOX_DB).
+- **Being played:** MQ's cures of points 2, 3 and 7 on bba91febd6, worlds 2 and 3, with the lead's five questions at every goal.
+- **Waits for the lead's word:** the AFTER, when INTERFACE, QUESTS and PEOPLE are in `cloud-z-p4`.
+
+| Branch | What |
+| --- | --- |
+| `claude/cloud-qa-p4c` | **use this one:** Z's newest tip with all drivers; the new ones in `game/tests/qa/pt15/` |
+| `claude/cloud-qa-p4`, `-p4b` | the same on 9581ef603f and c6df9057ba, for a repeat |
+
+**Drivers, new:** `qa_first2h.gd seed=N minutes=N days=N` (the newcomer; `[untold]`, `[rows]`, `[why]`, `[five]`, `[said]`); `qa_mouse.gd out=<dir> [part=indoors]` in a window; `qa_keep.gd part=make`, then `part=go root=<a copy>` (what is kept over the program's end); `qa_told.gd root=`; `qa_lordstand.gd kind=`; `qa_yard.gd`.
+**Traps:** a yard without a window shows two Aldrics, and the pupil is charged with assault (`set_duelist_present`): the game's own window does not. A window run takes 6 to 8 GB, a headless one 4 to 5: one and one, or two headless; a picture takes 75 s here, so the driver draws the 3D world for pictures only (`Viewport.disable_3d`). `--fixed-fps` makes a SceneTree timer no clock. The key caps on a card are drawn, so `[untold] ENTER/ESC` is false. After a merge look whether the tip is really in (`git merge-base --is-ancestor`).
 
 ## HANDOFF 30 December, evening (20:16 UTC; it wins over everything below)
 **What QA is, for who begins anew:** I play by keys, headless on Linux, and judge; I build nothing. `CLOUD_BRIEF_QA.md` has the rules, `qa/AUDIT_13.md` the last audit (sections 7 to 11 are of today).
