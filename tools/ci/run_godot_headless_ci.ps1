@@ -168,6 +168,8 @@ $godotSuites = @(
     @{ Name = "test_craft_cache_roundtrip"; Script = "res://tests/world/test_craft_cache_roundtrip.gd" },
     # The walked town's named houses, furnished for who lives there: people, pieces, a walk to each, the same outside (about 40 s); then the player's body through all four doors.
     @{ Name = "test_homes_inside"; Script = "res://world/grammar/tests/test_homes_inside.gd" },
+    # Every kind of home of every people, grown for the player to own: a bed, a chest and a fire, each walked to (cloud X).
+    @{ Name = "test_own_rooms"; Script = "res://world/grammar/tests/test_own_rooms.gd" },
     @{ Name = "test_homes_enter"; Script = "res://tests/townlife/test_homes_enter.gd" },
     @{ Name = "test_day_clock"; Script = "res://tests/world/test_day_clock.gd" },
     # World track round three: road grade, Belorgard density, falls, field determinism; the walkable Flagon and its door contract; dry landmarks.
@@ -819,6 +821,8 @@ $godotSuites = @(
     @{ Name = "test_life_thief_country"; Script = "res://tests/life/test_life_thief_country.gd" },
     # Cloud X night (docs/cloud/x/night.md): a curfew that is kept (word, coin, heels), a thief met in the dark; F5/F9; planted faults (about 8 min).
     @{ Name = "test_life_curfew"; Script = "res://tests/life/test_life_curfew.gd" },
+    # The curfew of a town in the country, kept by its own watch (cloud X).
+    @{ Name = "test_curfew_country"; Script = "res://tests/life/test_curfew_country.gd" },
     # Cloud X night: a thief reported, held, judged by the reeve, in the stocks and away from the stall, back after; F5/F9; planted faults (about 6 min).
     @{ Name = "test_life_sentence"; Script = "res://tests/life/test_life_sentence.gd" },
     # Cloud SK with X: who sees a crime: close and facing always does, a low crate hides nobody who stands (seconds, no valley).

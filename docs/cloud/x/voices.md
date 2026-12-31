@@ -26,3 +26,8 @@ in the running game). The greeting: see below.
   deal is worth a new word. Thefts seen stay `ValleyLawTowns.what_saw`'s.
 - **The greeting:** when a place has heard the usual one today, another in the speaker's own way (voices.json `greet`, by age, hour and rain); when those are used up they come to the point.
 - **A keeper at the stall** can be spoken to over it: the row "A word with ...", as at the home market. Since they stand there all day E gave only the wares.
+
+## One tells it, the rest have an opinion (30 December)
+`test_life_lines` LN1 was red since 25 December: of what everybody says on one afternoon, more than one sentence in ten came from two mouths or more. The largest part was the matter the town is at (the guild seat): each of nineteen people, asked what it is about, recited the same eight sentences, the three rivals too, of themselves as of strangers.
+Now the first one asked on a day tells it whole; whoever is asked after that says in a word of their own whom they hold with (18 lines, `folk_known`), a rival that they needn't tell it again (`self_known`), and where the paper is stands said once a side. The openers have 18 and 14 lines, not six. All in `data/matters/matters.json`.
+Measured: 82 of 900 sentences shared (104 of 855 before), of the first seven people asked 8 of 407 (21 of 401). `test_valley_matters` VM40 with a planted fault.

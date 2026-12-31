@@ -202,3 +202,25 @@ what they do). `civic_cards_model.gd`: one condition. The door tests of W, SK an
 5. The deed's spot on the wall right of the door as seen from outside: nothing is drawn there; does it want a board?
 6. Orchard End (door about (37, 28.8)) and Alden's Cottage (door about (-30, 34.8)) from inside the doorway.
 7. Wed, at 22:00, inside: the spouse by the hearth, standing on the floor and not in a piece of furniture.
+
+## The houses of the country have an inside (30 December, `claude/cloud-x-rooms`)
+
+Until now a house bought in a village or a town of the country was one card at its door: bed, chest and lodger were rows, and
+nobody could furnish it. The empty houses grew as furnished homes and the game knew no place in them.
+
+- **The mark.** `RegionSites._own_houses` gives the empty houses of a place (`SettlementPeople.vacant_homes`) the home
+  `{own: true}` that Belorgard's three have. Only these get a prefab of their own; none in a journey of the first country.
+- **The room.** The cottage grammar furnishes such a house itself (`CottageInterior._furnish_own`). Every other people's form and
+  the town builders' houses go through `game/world/grammar/own_room.gd`: the bed, the chest and the fire the builder drew are
+  found, tables, barrels and a boat go with whoever sold the house, and what is lacking is set where the least floor is lost and
+  every place can still be walked to. The outside stays the house it was.
+- **The way to the player.** `VoxelCraft._inside_of` (`looks`, `room`) -> `SettlementDoors.door_of` -> `ValleyHomesCountry._door`
+  (`inside`) -> `ValleyHouseRoom.frame`. From there on it is the same code as in Belorgard: E at the door takes him in; bed, chest,
+  hearth, furniture, the will. An unsold house's doorway is shut to his body. Out again he stands before the house's own steps
+  (`HomeVisits.before_steps`), which also cures leaving a neighbour's house on piles: he was set down under its deck.
+- **The fire** set in where the builder drew none lies on a hearthstone let flush into the floor, two strokes wider than its ring:
+  no embers on boards (`test_own_rooms` OR8, planted).
+- **Where a house has no room** (its prefab has not grown yet) the old card still answers.
+- **Tests:** `test_own_rooms` (every kind of home of every people, by a walk of its own over the voxels),
+  `test_life_house_inside` HI0 (every house for sale of the journey), `test_life_home_country` HC4, `test_town_services_gate`.
+- **Costs:** one to three more prefabs a town. No design, place or ground moves, nothing under `data/world`: no bake.
