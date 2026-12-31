@@ -1,6 +1,6 @@
-# Result 1231_175819_dungeons-refuge-p4_gt6 (part, 1 to come, by GT6)
+# Result 1231_175819_dungeons-refuge-p4_gt6 (complete, by GT6)
 - branch: claude/prod-dungeons-trial3-p4 @ e97fa1a4; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_db_barrow_refuge, test_barrow_halls, test_db_barrow_king, 18:01 UTC. **What is not named here is free.**
 
@@ -11,6 +11,7 @@ taken by GT6: suites test_db_barrow_refuge, test_barrow_halls, test_db_barrow_ki
 | test_db_barrow_refuge | e97fa1a4 | pass | 845 | 4.0 | 0 |
 | test_barrow_halls | e97fa1a4 | pass | 502 | 4.0 | 0 |
 | test_db_barrow_king | e97fa1a4 | **FAIL** rc=1 | 154 | 4.1 | 0 |
+| test_db_barrow_king (parent) | c0846200 | **FAIL** rc=1 | 154 | 4.1 | 0 |
 
 test_db_barrow_refuge @ e97fa1a4, lines asked for:
 ```
@@ -36,4 +37,22 @@ SUMMARY: 13 PASS, 0 FAIL
 ```
   [FAIL] BK5 beaten by one whose answer is the guard: 21 s, 94% of his health left, 0 of his kit used, through all three phases -- boss 0%, phase 2, his blows { "parried": 3, "blocked": 3, "guard_break": 1 }, flanged_mace
 SUMMARY: 27/28 PASS, 1 FAIL
+```
+
+**test_db_barrow_king (parent)** @ c0846200 (rc=1, 154 s)
+```
+  [FAIL] BK5 beaten by one whose answer is the dodge: 132 s, 0% of his health left, 5 of his kit used, through all three phases -- boss 28%, phase 2, his blows { "dodged": 7 }, flanged_mace
+  [FAIL] BK5 beaten by one whose answer is the guard: 29 s, 78% of his health left, 0 of his kit used, through all three phases -- boss 0%, phase 2, his blows { "parried": 5, "missed": 1, "blocked": 2 }, flanged_mace
+  [FAIL] BK5 the blow to be parried, the sweep no guard holds and the dark all came -- ["phase", "tell_heavy", "dark", "breath"]
+  [FAIL] BF1 planted: with blows that weigh nothing the stranger stands
+SUMMARY: 24/28 PASS, 4 FAIL
+```
+
+test_db_barrow_king (parent) @ c0846200, lines asked for:
+```
+  [PASS] BK5 beaten by one whose answer is the parry: 62 s, 71% of his health left, 2 of his kit used, through all three phases -- boss 0%, phase 2, his blows { "parried": 8, "hit": 1 }, flanged_mace
+  [FAIL] BK5 beaten by one whose answer is the dodge: 132 s, 0% of his health left, 5 of his kit used, through all three phases -- boss 28%, phase 2, his blows { "dodged": 7 }, flanged_mace
+  [FAIL] BK5 beaten by one whose answer is the guard: 29 s, 78% of his health left, 0 of his kit used, through all three phases -- boss 0%, phase 2, his blows { "parried": 5, "missed": 1, "blocked": 2 }, flanged_mace
+  [FAIL] BK5 the blow to be parried, the sweep no guard holds and the dark all came -- ["phase", "tell_heavy", "dark", "breath"]
+  [PASS] BK5 one who reads nothing and never raises his guard falls to him in 21 s -- boss at 47%
 ```
