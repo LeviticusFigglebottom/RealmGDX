@@ -1453,3 +1453,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 23:40 UTC: GT3 takes of 1231_233408_dungeons-t43-p4 (9b388352): test_db_lord_roost test_db_mouths test_site_made. Results in RES_1231_233408_dungeons-t43-p4_gt3.md.
 - 2026-12-31 23:44 UTC: GT3 takes of 1231_234411_worldgen-r91-p4 (e7e478d9): test_towns_whole test_every_script_loads. Results in RES_1231_234411_worldgen-r91-p4_gt3.md.
 - 2026-12-31 23:45 UTC: GT3 takes of 1231_234431_people-menu8-p4 (7aeca291): test_life_companions test_talk_face_valley test_followups. Results in RES_1231_234431_people-menu8-p4_gt3.md.
+- 2026-12-31 23:56 UTC: GT3 takes of 1231_234412_worldgen-r92-p4 (e7e478d9): test_towns_whole test_settlement_placement. Results in RES_1231_234412_worldgen-r92-p4_gt3.md.
