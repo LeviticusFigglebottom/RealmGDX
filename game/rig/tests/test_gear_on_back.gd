@@ -14,6 +14,10 @@ const PLACES := {&"arms_back": 0, &"stow_back": 0, &"arms_back_l": 0, &"shield_b
 
 const MAN := {body = "masc", build = "average", height = "average", skin = "umber", hair = "short", beard = "full", dress = "man_at_arms", arch = "arming_sword", shield = ""}
 var ROWS := {
+	"crossbow_and_heater": {shield = "heater_shield", back = "crossbow"},
+	"crossbow": {arch = "crossbow"},
+	"crossbow_and_kite_cloak": {shield = "kite_shield", back = "crossbow", worn = ["mail", "cloak"]},
+	"hatchet": {arch = "hatchet"},
 	"heater": {shield = "heater_shield"},
 	"round": {shield = "round_shield"},
 	"kite_cloak": {shield = "kite_shield", worn = ["mail", "cloak"]},
@@ -288,7 +292,7 @@ func _look(rig: VoxelRig, worst: Dictionary, f: int) -> void:
 			var gaps := PackedFloat32Array()
 			var gap := INF
 			for c: Vector2i in here:
-				if (maps[side] as Dictionary).has(c):
+				if (maps[side] as Dictionary).has(c) and maps[side][c] > 0.0:      # (beside him the outermost of him is his front)
 					var d: float = here[c] - maps[side][c]
 					gap = minf(gap, d)
 					if side == 0 and c.y * CELL > 0.0:
