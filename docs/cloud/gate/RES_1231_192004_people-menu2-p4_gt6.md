@@ -1,6 +1,6 @@
-# Result 1231_192004_people-menu2-p4_gt6 (part, 5 to come, by GT6)
+# Result 1231_192004_people-menu2-p4_gt6 (part, 4 to come, by GT6)
 - branch: claude/prod-people-p4-menu @ 2acc5f7c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 3 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **4 pass, 4 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 1 name(s) not on the branch, not run.
 
@@ -36,6 +36,7 @@ The kinds and ranks are read in the code; what everybody said stands whole below
 | test_inn_town | 6b2a4c5a | **FAIL** rc=1 | 175 | 6.0 | 0 |
 | test_n_known_e2e | 6b2a4c5a | **FAIL** rc=1 | 437 | 5.6 | 0 |
 | test_n_rv_words_e2e | 6b2a4c5a | **FAIL** rc=2 | 367 | 5.0 | 0 |
+| test_fallen_ruler_told | 6b2a4c5a | **FAIL** rc=1 | 213 | 5.1 | 0 |
 
 **test_save_roundtrip** @ 6b2a4c5a (rc=-2, 0 s)
 ```
@@ -91,4 +92,12 @@ SAYS Aldric of Elaestead | [place] I lay them on the counter and say nothing. Th
   [FAIL] GOSSIP :: after the intro the gossip comes: a line about a real person of the town (bounded) -- 1 lines, names ''
   [FAIL] GOSSIP :: the menu goes on: others to ask about, a way back to the topics, Farewell (not only Court and Farewell) -- ["topic:rumours", "matters:claim", "topic:people", "topic:self", "topic:smalltalk", "weather:ask", "topic:ruler", "topic:town", "raised:ask", "attitude:charm", "attitude:bribe", "attitude:threaten", "farewell"]
   [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
+```
+
+**test_fallen_ruler_told** @ 6b2a4c5a (rc=1, 213 s)
+```
+CHECK FAIL FR02 somebody brings it up unasked [0, 10, ""]
+CHECK FAIL FR03 asked for news, a person tells it by name 10
+CHECK FAIL FR05 F5, F9: the same memory [[{ "what": "heir", "line": "heir.died", "days": 40, "ago": "a month ago", "event": 648518346341391856, "realm": "the Empire of Osuric", "ruler": "Petra of Ashomere", "old_ruler": "Odo of Selothas", "conqueror": "", "home": true }, { "what": "fallen", "line": "fallen", "days": 318, "ago": "last year", "event": 648518346341390880, "realm": "the Principality of Uliador", "ruler": "", "old_ruler": "Delia of Yrenfell", "conqueror": "the Empire of Osuric", "home": false }], [{ "what": "heir", "line": "heir.died", "days": 40, "ago": "a month ago", "event": 648
+TEST fallen_ruler_told FAIL (6 checks, 3 failed)
 ```
