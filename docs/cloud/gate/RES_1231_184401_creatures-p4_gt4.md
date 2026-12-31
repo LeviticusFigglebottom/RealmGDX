@@ -1,3 +1,9 @@
-# Result 1231_184401_creatures-p4_gt4 (part)
-- branch: claude/prod-creatures-p4 @ 4fff098c
-- taken by GT4: test_ride_pose, test_horse_gaits, test_horse_ride, test_saddle_pass. What is not named here is not mine, 18:46 UTC
+# Result 1231_184401_creatures-p4_gt4 (part, 18:54 UTC, 3 to come)
+- branch: claude/prod-creatures-p4; run on 4fff098c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 1 pass, 0 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_ride_pose | - | PASS | 81 | 3.3 | 0 | - | 4fff098c |
+
+To come: test_horse_gaits, test_horse_ride, test_saddle_pass
