@@ -15,6 +15,8 @@ The "18 rows at most" in its summary is the planted page with the rule switched 
 
 **There is no test_save_roundtrip on 6b2a4c5a**, so nothing was run for that name. The suites about saves that are there: test_save_behind_play.gd test_save_long_war.gd test_save_memory.gd test_save_released_formats.gd test_save_scale_recovery_and_migration.gd test_saved_for.gd.
 
+**test_inn_town on 6b2a4c5a: 7 of 8, the old red and no other.** IT2 has the same three values ([[], false, true]) as on 86ae5988 and fed5ee5c (RES of 29 December): no foreign name is said; what misses is the middle one, a word none of the regulars says. Not this branch's.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_talk_menu | 2acc5f7c | pass | 443 | 5.7 | 0 |
