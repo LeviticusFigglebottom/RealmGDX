@@ -790,7 +790,9 @@ void fragment() {
 	vec2 root = vec2(0.0);               // from the pixel to where its cover is rooted
 	vec3 tone = vec3(1.0);
 	float meet = 0.0;
-	if (region_look && !far_ground && world_nrm.y > 0.04 && (grown(mat) || (px < SOFT_PX && soft(mat)))) {
+	// Belorgard in its own climate has no page of the country, but its cells are told too (home_cover): near by its ways end as softly.
+	bool home_soft = !region_look && home_cover_on && px < SOFT_PX && textureSize(look_pal, 0).x > 80;
+	if ((region_look || home_soft) && !far_ground && world_nrm.y > 0.04 && (grown(mat) || (px < SOFT_PX && soft(mat)))) {
 		root = hung(world_pos.xz, world_nrm, px);
 		int fr = px < SOFT_PX ? soft_cover(world_pos.xz + root, ms, tone, meet) : frayed(world_pos.xz + root, mat, state, px);
 		if (fr != ms) {
@@ -801,6 +803,10 @@ void fragment() {
 		}
 	}
 	int cover_ms = ms;
+	if (home_soft) {
+		alb *= tone;
+		alb = mix(alb, lk_pal(look_def_row, M_DIRT * 4 + 1).rgb, 0.55 * max(meet, 0.0));
+	}
 	float sunken = 0.0;
 	if (region_look && !far_ground && world_nrm.y > 0.6) {
 		ivec2 pe = paved_edge(world_pos, ms, px);
