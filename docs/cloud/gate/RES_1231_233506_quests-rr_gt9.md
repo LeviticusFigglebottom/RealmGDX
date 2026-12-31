@@ -4,6 +4,9 @@
 
 **Taken by GT9, 23:48 UTC: test_first_half, test_hurt_on_the_way, test_wagon_and_boy.** What is not named here is free.
 
+**test_hurt_on_the_way, its first run anywhere: HU and EA green, two rows of getting off are red, both by little.** RR1: only the side of 225 degrees is named, where one place of fourteen has no room (eight tries "under or over her", two "not walkable"). RR2: two of the forty-nine paces on the hillside by the stable.
+(test_first_half was killed for memory once by an import beside it and runs again; that is no verdict.)
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_hurt_on_the_way | 5bfa954e | **FAIL** rc=1 | 96 | 4.9 | 0 |
