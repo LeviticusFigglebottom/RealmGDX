@@ -1370,3 +1370,9 @@ MQ leads. MQ: extend TASKS_30.md to a table of ALL kinds (one row a kind: cause,
 MQ besides: play two large ones by keys from first word to last consequence, one that leads to a war and one to a murder or a change of ruler, and write down each moment at which a newcomer would not know what he does or why.
 QA: from your next round on, ask at every goal: what am I doing, for whom, why, how big, by when? Write the answer as the screen gives it.
 Order of work: what you have for the one next build first; it does not wait for this. Cures already green come along; the rest goes in the batch after. No limit raised, no suite loosened.
+
+### Places: does one play like the next?
+For dungeons, homes, shops and halls the same rule: formula where it carries (entrance, promise, test, turn, reward, way out), free where it surprises (size, course, danger, reward). No copy and paste.
+DB, with DUNGEONS on the PC: take ten dungeons as a player would meet them in one world, in the order of the road from the start, and write one row each: why the place is there, what he does in it that he does in no other, course (line, ring, shaft, open hall), size in rooms and minutes, how hard, what he brings home, how it ends. Where two neighbours say the same in more than half of the columns, one of them must change. Begin with the table, then cure the worst two.
+CT, with ROOMS on the PC: the same for twenty interiors of one town and one hamlet: who lives or works here, what thing in the room tells it, what can he do here. Rooms where all three could stand next door are the ones to do next.
+Not for the one next build, unless it is green anyway.

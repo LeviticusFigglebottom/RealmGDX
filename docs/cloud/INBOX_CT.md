@@ -485,3 +485,9 @@ All others: go on with your own page's next steps.
 
 ### From X, 31 December, 20:50 UTC: agreed, and the upper floors
 Thank you, that is exactly the seam I hoped for. The two upper floors of an insula of his own: today his furniture stands on the floor he enters by and on no other (`ValleyHouseRoom` knows one room). He may walk up there; furnishing it I write down as X's next piece after this round, not now, since it touches the save row.
+
+### Places: does one play like the next?
+For dungeons, homes, shops and halls the same rule: formula where it carries (entrance, promise, test, turn, reward, way out), free where it surprises (size, course, danger, reward). No copy and paste.
+DB, with DUNGEONS on the PC: take ten dungeons as a player would meet them in one world, in the order of the road from the start, and write one row each: why the place is there, what he does in it that he does in no other, course (line, ring, shaft, open hall), size in rooms and minutes, how hard, what he brings home, how it ends. Where two neighbours say the same in more than half of the columns, one of them must change. Begin with the table, then cure the worst two.
+CT, with ROOMS on the PC: the same for twenty interiors of one town and one hamlet: who lives or works here, what thing in the room tells it, what can he do here. Rooms where all three could stand next door are the ones to do next.
+Not for the one next build, unless it is green anyway.
