@@ -1,4 +1,4 @@
-# Result 1231_190931_dungeons-t23-p4_gt3 (final, 19:30 UTC, by GT3)
+# Result 1231_190931_dungeons-t23-p4_gt3 (final, 19:31 UTC, by GT3)
 - branch: claude/prod-dungeons-trial23-p4 @ 4788cc6b7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 ```
@@ -12,6 +12,24 @@ TABLE game out1n6 reader new won 7 of 10   [parry_tell0.2]
 TABLE game out1n6 reader new won 8 of 10   [parry_tell0.35]
 TABLE game out1n6 reader new won 10 of 10   [parry_tell0.5]
 ```
+
+**With every start different, all rows are ten different fights, and the answer of t19 stands: the standing guard needs no eyes.**
+
+| run | won | different fights | seconds | king left | hero left |
+|---|---|---|---|---|---|
+| dodge_tell0.2 | 0 of 10 | 10 | 42 (33 to 51) | 20 % | 0 % |
+| dodge_tell0.35 | 8 of 10 | 10 | 42 (34 to 48) | 4 % | 40 % |
+| dodge_tell0.5 | 10 of 10 | 10 | 42 (35 to 54) | 0 % | 54 % |
+| guard_up_tell0.2 | 10 of 10 | 10 | 37 (30 to 44) | 0 % | 60 % |
+| guard_up_tell0.35 | 10 of 10 | 10 | 36 (30 to 44) | 0 % | 55 % |
+| guard_up_tell0.5 | 10 of 10 | 10 | 37 (30 to 44) | 0 % | 56 % |
+| parry_tell0.2 | 7 of 10 | 10 | 39 (28 to 50) | 2 % | 25 % |
+| parry_tell0.35 | 8 of 10 | 10 | 35 (25 to 44) | 1 % | 42 % |
+| parry_tell0.5 | 10 of 10 | 10 | 29 (21 to 38) | 0 % | 68 % |
+
+- **guard_up** wins 10 of 10 at every reading, and keeps as much health with 0.2 as with 0.5: seeing the signs is worth nothing to him.
+- **dodge** falls from 10 through 8 to 0, **parry** see the table: both are paid for by the eye.
+- At poor reading (0.2) the shield is far the best answer to him, and it asks the least of the player.
 
 **Every line, whole, of the runs that have ended:**
 
