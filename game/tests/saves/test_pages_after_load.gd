@@ -125,6 +125,16 @@ func _run() -> void:
 	var prebuilt_cap := PlayerScreensHost.PREBUILD_FIRST.size()
 	_ok(saved and loaded and here != start and third != here and v.session.active_settlement_id == here and built <= prebuilt_cap,
 		"PG1 three journeys (%d, %d, %d) and one F9 back to %d; pages built so far: %d (cap %d)" % [start, here, third, v.session.active_settlement_id, built, prebuilt_cap])
+	# A line that waits for its turn on the screen is not in the journal yet (NoticeFeed: one toast in so many seconds). The
+	# run hurried, the refugees of the first morning still waited at the first look and were told at the second: all out first.
+	var feed: NoticeFeed = v.session.notice_feed
+	var at := 0
+	for _i in 200:
+		if feed.get_pending_toasts(v.local_slot).is_empty():
+			break
+		at = maxi(at, int((feed.get_pending_toasts(v.local_slot)[0] as Dictionary)["first_ms"])) + feed.toast_min_interval_ms
+		feed.flush_pending_toasts(v.local_slot, at)
+	_ok(feed.get_pending_toasts(v.local_slot).is_empty(), "PG2 no line of the HUD waits for its turn while the pages are compared")
 	# The same minute for both looks: the world stands still, not only its clock. He stood in the rain between the two, and the
 	# character page rightly said the second time that he is soaked. The pages themselves live on.
 	v.process_mode = Node.PROCESS_MODE_DISABLED
