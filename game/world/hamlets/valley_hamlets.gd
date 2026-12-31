@@ -402,6 +402,7 @@ static func accept(session: Object, slot: int, qid: String) -> Dictionary:
 	var ql: PlayerQuestLog = session.get(&"quest_log")
 	ql.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "errand", "settlement_id": String(e["sid"]).to_int(), "settlement_name": e["v"]["village"], "player_linked": true,
 		"surfaces": {"title": HamletBook.errand_text(e, "title"), "objective": HamletBook.errand_objective(e), "journal_full": HamletBook.errand_text(e, "offer")}, "clock": {"days_remaining": 14}}, tick)
+	ql.set_task(slot, qid, {"who": String(e["v"]["village"]), "why": HamletBook.errand_text(e, "offer"), "scale": PlayerQuestLog.SCALE_ERRAND, "due": tick / 1440 + 14})
 	ql.pin_quest(slot, qid)
 	return {"ok": true, "quest_id": qid, "source": NAME}
 
@@ -756,6 +757,9 @@ static func _enter_journal(session: Object, slot: int, run: Dictionary, tick: in
 	ql.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "story", "settlement_id": String(run["sid"]).to_int(),
 		"settlement_name": run["v"]["village"], "player_linked": true, "surfaces": {"title": HamletBook.word("journal", HamletBook.args(run)), "objective": HamletBook.objective(run),
 		"journal_full": HamletBook.word("seen", HamletBook.args(run))}, "clock": {"days_remaining": int(HamletBook.rule("asked_days"))}}, tick)
+	var breath := String(HamletBook.def(run)["breath"])
+	ql.set_task(slot, qid, {"who": String((run["people"].get(HamletBook.first_of(run), {}) as Dictionary).get("name", "")), "why": breath.left(1).to_upper() + breath.substr(1) + ".", "scale": PlayerQuestLog.SCALE_TOWN,
+		"due": tick / 1440 + int(HamletBook.rule("asked_days")), "if_late": HamletBook.word("if_late")})
 	ql.pin_quest(slot, qid)
 
 

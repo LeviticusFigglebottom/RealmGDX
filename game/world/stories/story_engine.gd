@@ -1871,6 +1871,7 @@ func journal(s: int) -> Array:
 			"act": int(st.get("act", 1)), "who": String(who.get("name", "")), "where": where_of(st), "hours": String(st.get("hours", "")),
 			"task": task_of(s, run), "spot": spot_of(st, maxi(0, due_day(run) - day)),
 			"why": fmt(s, run, why_of(run)), "clock_days": days_open(run),
+			"scale": int(def.get("scale", 1)), "sent": String(run.get("from", "")) == "adapt" or String(run.get("from", "")).ends_with("/clock"),
 			"waiting_days": maxi(0, due_day(run) - day), "ending": String(run.get("ending", "")), "notes": (run.get("notes", []) as Array).duplicate(true)}
 		var en: Dictionary = (def.get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
 		if not en.is_empty():

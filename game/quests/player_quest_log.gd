@@ -95,6 +95,61 @@ func set_objective(player_slot: int, quest_id: String, objective: String) -> voi
 		(accepted[quest_id] as Dictionary)["objective"] = objective
 
 
+# ------------------------------------------------------------------ a task, the same for every kind of quest
+
+## What the card on the screen and the journal say of an open task, whatever kind it is (the lead, 31 December: one standard for every
+## quest). The owner of a kind writes what it knows with `set_task`; INTERFACE draws `tasks`. It lies in the entry under "task" and is
+## saved with it; a field nobody wrote has its default here.
+##   aim       what to do now, begins with a verb ("" : the entry's objective)          who, why   who wants it, and why, one sentence
+##   scale     0 an errand, 1 a town's matter, 2 a realm's; may rise                      gain, loss what he may win or lose, "" where he cannot know
+##   due       the world's day it must be done by, -1: time does not count                due_hour  the hour of that day, -1: any
+##   due_what  what falls on that day ("the hearing")                                     if_late   what happens if he does not come
+##   fresh     the step changed and nobody has just said so to him: a notice may come up
+const TASK := {"aim": "", "who": "", "why": "", "scale": 0, "due": -1, "due_hour": -1, "due_what": "", "if_late": "", "gain": "", "loss": "", "fresh": false}
+const SCALE_ERRAND := 0
+const SCALE_TOWN := 1
+const SCALE_REALM := 2
+
+
+## Writes `fields` (of TASK) into the open entry of `quest_id`; what is not named stays. False when there is no open entry, or a name or a
+## type is not TASK's: then nothing is written.
+func set_task(player_slot: int, quest_id: String, fields: Dictionary) -> bool:
+	var e := accepted_entry(player_slot, quest_id)
+	if e.is_empty() or String(e.get("status", "")) != "active":
+		return false
+	for k: Variant in fields:
+		if not TASK.has(k) or typeof(fields[k]) != typeof(TASK[k]):
+			push_warning("PlayerQuestLog.set_task: %s: '%s' is no field of a task, or not of its type" % [quest_id, k])
+			return false
+	(e.get_or_add("task", {}) as Dictionary).merge(fields, true)
+	return true
+
+
+## Every open task of the slot, the tracked one first: {quest_id, title, quest_kind, tracked, and every field of TASK}. `today`, the world's
+## day, makes a due day of the days an entry counts down where its owner has written none (an owner who knows of no day writes -1).
+func tasks(player_slot: int, today := -1) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var pin := get_pinned_quest_id(player_slot) if has_slot(player_slot) else ""
+	for e: Dictionary in get_entries(player_slot, "active"):
+		var t: Dictionary = TASK.merged(e.get("task", {}), true)
+		for k: String in ["scale", "due", "due_hour"]:
+			t[k] = int(t[k])                              # read back from a file a number may be a float
+		if String(t["aim"]) == "":
+			t["aim"] = String(e.get("objective", ""))
+		if String(t["who"]) == "":
+			t["who"] = String(e.get("giver_name", ""))
+		if String(t["why"]) == "" and not (e.get("notes", []) as Array).is_empty():
+			t["why"] = String((e["notes"] as Array)[0])
+		if not (e.get("task", {}) as Dictionary).has("due") and today >= 0 and String(e.get("clock_kind", "none")) != "none" and int(e.get("days_remaining", 0)) > 0:
+			t["due"] = today + int(e["days_remaining"])
+		t.merge({"quest_id": String(e["quest_id"]), "title": String(e.get("title", "")), "quest_kind": String(e.get("quest_kind", "")), "tracked": String(e["quest_id"]) == pin}, true)
+		if bool(t["tracked"]):
+			out.push_front(t)
+		else:
+			out.append(t)
+	return out
+
+
 ## Marks an active entry with a tick under `key` (an errand's word was given). Saved with the entry. False when there is none.
 func mark_entry(player_slot: int, quest_id: String, key: String, tick: int) -> bool:
 	var accepted: Dictionary = (_slots.get(player_slot, {}) as Dictionary).get("accepted", {})
