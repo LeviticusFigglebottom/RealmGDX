@@ -1,4 +1,4 @@
-# Result 1231_224248_weapons-roomx_gt8 (part, 2 to come, 22:56 UTC, by GT8)
+# Result 1231_224248_weapons-roomx_gt8 (part, 1 to come, 23:05 UTC, by GT8)
 - branch: claude/prod-weapons-p8@aa85623f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_room_lens | **FAIL** | 2 | 186 | 0 | 0 |
 | test_room_lens_places | **FAIL** | 5 | 435 | 0 | 1 |
 | test_tall_foe_in_hall | **FAIL** | 2 | 55 | 0 | 0 |
+| test_tight_camera | **FAIL** | 3 | 107 | 0 | 0 |
 
 **test_room_lens** (rc=2, 186 s)
 ```
@@ -44,6 +45,13 @@ ROOM LENS: 22 checks, 2 failed
        corner, 3.0 m, 2.5 tall: { "soles": (0.19, -1.1), "his crest": (-0.86, 1.16) } (arm 0.3, lens 2.3 up, pitch -0.64, fov 75, tight true)
   [PASS] TF4 :: planted: 16 of 24 not whole
 TALL FOE IN HALL: 7 checks, 2 failed
+```
+
+**test_tight_camera** (rc=3, 107 s)
+```
+  [FAIL] TC1 :: 0.9 m shaft, open, his face: nearest drawn head 0.49 m (yaw 45 pitch -0.3 arm 0.55 his own view 0.15), not drawn in 15 of 24 looks
+  [FAIL] TC1 :: 0.9 m shaft, indoors, his face: nearest drawn head 0.44 m (yaw 225 pitch -0.9 arm 0.55 his own view 0.15), not drawn in 19 of 24 looks
+  [FAIL] TC1 :: 1.5 m shaft, open, his back: nearest drawn head 0.43 m (yaw 315 pitch -0.9 arm 0.55 his own view 0.15), not drawn in 17 of 24 looks
 ```
 
 **Taken by GT8, 22:44 UTC: test_room_lens, test_whole_or_gone, test_room_lens_places, test_tight_camera, test_tall_foe_in_hall.** What is not named here is free.
