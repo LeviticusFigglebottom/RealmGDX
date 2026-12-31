@@ -1034,7 +1034,10 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		journey["creator"] = (opts["creator"] as Dictionary).duplicate(true)
 	if TownDuty.serves(String(bg_in.get("role", ""))) and bool(bg_in.get("takeover", false)):
 		journey["service"] = String(bg_in["role"])      # somebody gives him his day's work (TownDuty), from a fresh journey on
-	if opening_start and not bg_in.is_empty():
+	var own_life := opening_start and bool(bg_in.get("takeover", false)) and ValleyOwnLife.group_of(String(bg_in.get("role", ""))) != ""
+	if own_life:
+		journey["own_life"] = String(bg_in["role"])      # cloud X: he wakes in that life and somebody of it comes (ValleyOwnLife), from a fresh journey on
+	elif opening_start and not bg_in.is_empty():
 		journey["kin"] = "due"      # somebody of the past they chose comes on the first evening (TownKin), once, on a fresh journey only
 	WaysDown.begin(journey)                # cloud PR: who asks him down under the hills, from a fresh journey on
 	# VISION P2: the way the journey began ({id, road}); ValleyOrientation reads the road.

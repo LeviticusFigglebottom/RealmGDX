@@ -22,6 +22,7 @@ var tag := ""
 var launcher: RealmLauncher = null
 var v: LivingValley = null
 var tmp := ""
+var takes := ""        # a role (or "servant"): somebody of the town who is taken over, by the page's own choice
 var held_frames := 0   # frames spent waiting for ground (wait_ground)
 
 
@@ -83,6 +84,15 @@ func boot(experience_id := "", seed_val := 11, knobs: Dictionary = {}) -> Dictio
 		for k: String in knobs.keys():
 			var kr: Variant = sc.call("set_knob", k, knobs[k]) if sc != null else {}
 			info["knob:" + k] = kr is Dictionary and bool((kr as Dictionary).get("ok", false))
+		await frames(2)
+	if takes != "":
+		menu.prepare_spawn_picker()
+		var where := int(menu.spawn_picker.get_slot_state(0).get("settlement_id", 0))
+		for c: Dictionary in menu.spawn_picker.takeover_everyone(menu.watch_mode.ch, where, 0):
+			if String(c["station"]) == takes or String(c["role"]) == takes and String(c["station"]) != "servant":
+				info["takes"] = menu.choose_takeover(int(c["id"])).get("ok", false)
+				info["who"] = [c["name"], c["role"], c["age"]]
+				break
 		await frames(2)
 	var qb := menu.find_child("WizardQuickBeginButton", true, false) as Button
 	info["begin_button"] = qb != null

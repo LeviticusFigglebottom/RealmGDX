@@ -49,6 +49,9 @@ func _row(c: RefCounted, when: String) -> void:
 			var g := String(giver.get("giver", ""))
 			if g != "" and not asks.has(g) and not s.quest_board.errand_book().offer_of(slot, g).is_empty():
 				asks.append(g)
+	if when == "morning 7":
+		for n: Dictionary in s.quest_board.notices(slot):
+			print("FULL ", JSON.stringify(n))
 	var war := ValleyWarCampaign.of(v)
 	print("ROW ", JSON.stringify({"preset": OS.get_environment("LIFE_PRESET"), "seed": OS.get_environment("LIFE_SEED"), "way": OS.get_environment("LIFE_WAY"), "when": when,
 		"hour": snappedf(c.hour(), 0.1), "matter": String(t.cur.get("id", "")), "event": String(t.ev.get("id", "")), "could": (ValleyMatters.events(v) as Array).size(),

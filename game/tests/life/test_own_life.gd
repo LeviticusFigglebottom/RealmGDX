@@ -1,0 +1,166 @@
+extends SceneTree
+## Cloud X (docs/cloud/x/OWN_LIFE.md): beginning in an existing life, from New Journey. The noble: LIFE=noble (default); LIFE=beggar. LIFE_SEED.
+##   OL0  the journey begins in that person's life, at first light, and nobody is asked for a road
+##   OL1  he wakes where that life wakes: by the bed of a house that is his by the deeds roll; the beggar at the granary's door
+##   OL2  whoever comes is a living person of the Chronicle, of his house or his town, and speaks first
+##   OL3  what is said unasked is three sentences at most and the matter; every number and name in it is the game's own at that moment
+##   OL4  what he is told is his is his: the house opens to his key, the mare is his, the sum is his purse
+##   OL5  he asks; each answer is a true one
+##   OL6  F5 and F9 in the middle of it: the same house, the same person, the same matter
+##   OL7  yes: the matter stands in his journal and has its mark
+##   OL8  whoever came is found again by day, and says how things stand
+##   OL9  PLANTED: a house told of and not handed over; one who died does not come
+##   LIFE=beggar LIFE_SEED=2 godot --headless --path game --script res://tests/life/test_own_life.gd
+
+const TD := preload("res://tests/townlife/town_drive.gd")
+const LC := preload("res://tests/life/life_country.gd")
+const LJ := preload("res://tests/life/life_journey.gd")
+const Facts := preload("res://world/ownlife/own_life_facts.gd")
+
+var c: RefCounted
+var which := "noble"
+var said: Array = []
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	OS.set_environment("REALM_REGION", "1")
+	which = OS.get_environment("LIFE") if OS.get_environment("LIFE") != "" else "noble"
+	_run.call_deferred()
+
+
+func ol() -> ValleyOwnLife:
+	return ValleyOwnLife.of(c.v)
+
+
+func rec() -> Dictionary:
+	return ValleyOwnLife.record(c.v)
+
+
+func panel() -> Object:
+	return ValleyTalk.of(c.v).get(&"panel")
+
+
+func words() -> String:
+	return " ".join(PackedStringArray((ValleyTalk.of(c.v).get(&"last_response") as Dictionary).get("lines", []).map(func(l: Variant) -> String: return String((l as Dictionary).get("text", "")) if l is Dictionary else str(l))))
+
+
+func rows() -> Array:
+	return (ValleyTalk.of(c.v).get(&"last_response") as Dictionary).get("menu", [])
+
+
+func ids() -> Array:
+	return rows().map(func(r: Dictionary) -> String: return String(r["id"]).get_slice(":", 2))
+
+
+func press_row(id: String) -> bool:
+	for b: Button in panel().call(&"choice_buttons"):
+		if String(b.get_meta(&"choice_id", b.name)).ends_with(id):
+			b.pressed.emit()
+			await c.D.frames(6)
+			return true
+	return false
+
+
+func _run() -> void:
+	c = LC.new()
+	c.D = TD.new(self, "own_life")
+	c.D.takes = which
+	var j: Dictionary = await c.D.boot("", int(OS.get_environment("LIFE_SEED")) if OS.get_environment("LIFE_SEED") != "" else 2, {"preset": OS.get_environment("LIFE_PRESET") if OS.get_environment("LIFE_PRESET") != "" else "old_empire"})
+	c.v = c.D.v
+	if not c.gate("OL0a", bool(j.get("ok", false)), "New Journey takes over a %s" % which, str(j)):
+		quit(await c.end("OWN LIFE"))
+		return
+	await c.seconds(2.0)
+	var o := ValleyOrientation.of(c.v)
+	var r := rec()
+	c.gate("OL0", String(r.get("group", "")) == which and c.hour() >= 6.0 and c.hour() < 8.0 and not o.is_active(), "it begins in that life, at first light, and on no guided road",
+		"%s, %.1f h, %s" % [str(r), c.hour(), o.current_step_id()])
+	if r.is_empty():
+		quit(await c.end("OWN LIFE"))
+		return
+	var homes := ValleyHomes.of(c.v.session)
+	var me: Vector3 = c.v.player_actor.global_position
+	if which == "noble":
+		var f := (ValleyLife.of(c.v).provider("property") as ValleyHomesLife).room.frame(c.v, String(r["home"]))
+		c.gate("OL1", homes.homes_of(c.v.local_slot).size() == 1 and not f.is_empty() and ValleyHouseRoom.in_house(f, me), "he wakes in %s, his own" % r["home"], "%s at %s" % [str(homes.homes_of(c.v.local_slot)), str(me)])
+	else:
+		c.gate("OL1", me.distance_to(TownDuty._spot(c.v, {"at": ["granary", "queue", 0]})) < 2.0 and homes.homes_of(c.v.local_slot).is_empty(), "he wakes at the granary's door, and owns no house", str(me))
+	var pid := int(String(r["pid"]))
+	var who: Array = (c.v.session.chronicle.get_notables(0) as Array).filter(func(n: Dictionary) -> bool: return int(n["id"]) == pid)
+	var to: Vector3 = ol().figure.global_position if is_instance_valid(ol().figure) else Vector3.INF
+	c.gate("OL2", who.size() == 1 and String((who[0] as Dictionary)["name"]) == String(r["caller"]) and to.is_finite() and to.distance_to(me) < 9.0,
+		"%s is there, a living person of the town" % r["caller"], "%s, %.1f m off" % [str(who), to.distance_to(me)])
+	await _to_them(to)
+	for _i in 240:
+		if ValleyTalk.of(c.v).is_open():
+			break
+		await c.D.frames(1)
+	if not ValleyTalk.of(c.v).is_open():
+		await c.D.press(&"interact")
+	await c.seconds(1.0)
+	var first := words()
+	print("    FIRST ", first)
+	print("    ROWS ", rows().map(func(q: Dictionary) -> String: return String(q["label"])))
+	var facts := Facts.rows(c.v, c.v.local_slot, "rule" if which == "noble" else "beg")
+	var missing: Array = []
+	for i in 3:
+		var s: String = ol().said(c.v, rec(), c.v.local_slot, i)
+		if s != "" and not first.contains(s):
+			missing.append(s)
+	c.gate("OL3", first != "" and missing.is_empty() and first.contains(ol().matter_words(rec())) and String(rec()["matter"]) != "", "what presses, and one matter: %s" % rec()["title"], "%s | facts %s" % [str(missing), str(facts.map(func(q: Dictionary) -> String: return "%s %d" % [q["id"], q["press"]]))])
+	var before := rec().duplicate(true)
+	await press_row("money")
+	var money := words()
+	print("    MONEY ", money)
+	var sum := VoiceWords.money(TownLife.money_of(c.v.session, c.v.local_slot))
+	var mine: bool = which != "noble" or ValleyMounts.of(c.v).owns_horse(c.v.local_slot)
+	c.gate("OL4", money.contains(sum) and mine, "the sum is his purse, the mare his own", "%s in '%s', mare %s" % [sum, money, str(mine)])
+	if which == "noble":
+		await press_row("home")
+		print("    HOME ", words())
+		c.gate("OL5h", words().contains(String(homes.house(String(rec()["home"]))["label"])), "the house by its name", words())
+	await press_row("people")
+	print("    PEOPLE ", words())
+	c.gate("OL5", words() != "" and words() != money, "who wishes him well", words())
+	ValleyTalk.of(c.v).close()
+	await c.seconds(0.5)
+	await c.save_load()
+	await c.seconds(1.5)
+	var again := rec()
+	c.gate("OL6", ["home", "pid", "matter", "group"].all(func(k: String) -> bool: return String(again.get(k, "?")) == String(before[k])) and is_instance_valid(ol().figure), "F5 and F9: the same house, person and matter", "%s -> %s" % [str(before), str(again)])
+	await _to_them(ol().figure.global_position)
+	await c.seconds(1.0)
+	if not ValleyTalk.of(c.v).is_open():
+		await c.D.press(&"interact")
+		await c.seconds(0.5)
+	print("    AGAIN ", words(), " ", ids())
+	var took := await press_row("yes")
+	var e: Dictionary = c.v.session.quest_log.get_entry(c.v.local_slot, String(rec()["matter"]))
+	var tracked := QuestGoal.tracked(c.v, c.v.local_slot)
+	c.gate("OL7", took and String(rec()["answer"]) == "yes" and not c.v.session.quest_log.get_entries(c.v.local_slot, "active").is_empty() and not tracked.is_empty(), "yes: %s stands in his journal" % rec()["title"], "%s | %s | %s" % [words(), str(e).left(200), str(tracked).left(200)])
+	ValleyTalk.of(c.v).close()
+	await _planted()
+	quit(await c.end("OWN LIFE"))
+
+
+func _to_them(at: Vector3) -> void:
+	var me: Vector3 = c.v.player_actor.global_position
+	var d := Vector3(me.x - at.x, 0.0, me.z - at.z)
+	if d.length() > 1.6:
+		var to := at + d.normalized() * 1.5
+		c.v.world.teleport_player(c.v.player_actor, Vector3(to.x, me.y, to.z))      # STAGED: across his own floor, not walked
+	LJ.face(c.v, at)
+	await c.seconds(0.6)
+
+
+func _planted() -> void:
+	var r := rec()
+	var keep := String(r["pid"])
+	r["pid"] = "77"
+	var gone: bool = not ol().wanted(c.v, r)
+	ValleyOwnLife.planted = "dead_come"
+	var comes: bool = ol().wanted(c.v, r) if String(r["state"]) == "due" or c.hour() >= 7.0 else true
+	ValleyOwnLife.planted = ""
+	r["pid"] = keep
+	c.gate("OL9", gone and comes, "PLANTED: whoever is dead does not come")

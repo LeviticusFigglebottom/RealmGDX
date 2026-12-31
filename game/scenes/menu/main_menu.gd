@@ -1241,7 +1241,7 @@ func launch_new_world() -> Dictionary:
 		"mode": "new_game",
 		"scene": "valley",
 		# Lead decision Q4: the journey opens at JourneyStart.START_HOUR on the OPENING date (valley_session / WS4 living clock read it).
-		"start_hour": float(JourneyStartT.START_HOUR),
+		"start_hour": ValleyOwnLife.wake_hour(join_res.get("background", {}) as Dictionary, float(JourneyStartT.START_HOUR)),      # cloud X: a life taken over wakes at first light
 		"theme_id": active_theme_id,
 		"theme_name": String(active_pack.get("name", active_theme_id.capitalize())),
 		"theme_registry_hash": String(active_pack.get("registry_hash", "")),

@@ -1,0 +1,267 @@
+{
+ "format": "realm-own-life",
+ "version": 1,
+ "doc": "Cloud X (docs/cloud/x/OWN_LIFE.md): beginning in an existing life. lives: a station -> roles that begin so; station (what TownFolk calls it: rule | beg); house: the houses for sale at home that are his from before, the first free one; horse; wakes_at: a place of belorgard_places.json where he has no bed; callers: who comes, the first who lives (servant = a servant of his house, else a role); looks, wealth: how they are dressed; sir, sir_f: how they address him; fits: what a notice on the board is -> how well it suits this station (0: never named); leads: how they come to speak of it; says: a true thing (own_life_facts.gd) in their words, else `says` for everybody. {words} in a sentence are the game's own numbers and names of that moment. read_out: kinds whose notice is written in its people's own voice, so it is read to him.",
+ "wake_hour": 6.5,
+ "day_from": 7,
+ "day_until": 20,
+ "lives": {
+  "noble": {
+   "roles": [
+    "noble",
+    "heir"
+   ],
+   "station": "rule",
+   "house": [
+    "cottage_back_se",
+    "cottage_e"
+   ],
+   "mount": "bramble",
+   "wakes_at": [
+    "well",
+    "stand",
+    0
+   ],
+   "callers": [
+    "servant",
+    "laborer",
+    "artisan"
+   ],
+   "looks": "commoner",
+   "wealth": "common",
+   "sir": "my lord",
+   "sir_f": "my lady",
+   "call": [
+    "Good morning, {sir}. You slept through the bell.",
+    "You're awake, {sir}. Good. There's a thing or two."
+   ],
+   "yes": "I'll see to it myself.",
+   "no": "Not today. Let them ask somebody else.",
+   "yes_said": [
+    "I hoped you would, {sir}. I'll have the door swept for when you're back.",
+    "Then I'll say so, and they'll stop wringing their hands."
+   ],
+   "no_said": [
+    "As you wish, {sir}. I'll tell them you're not at home.",
+    "Then it goes the way it goes without us, {sir}."
+   ],
+   "none": [
+    "Nobody has come to the door with anything, {sir}. The day's your own."
+   ],
+   "bye": "That will be all.",
+   "ask_money": "How do I stand for money?",
+   "ask_home": "And the house?",
+   "ask_people": "Who wishes me well, and who doesn't?",
+   "fits": {
+    "feud": 80,
+    "debt": 70,
+    "hamlets": 65,
+    "caravan_missing": 60,
+    "missing_person": 55,
+    "story": 50,
+    "ambition_blocked": 45,
+    "threat": 40,
+    "threat_wolves": 40,
+    "lost_item": 10
+   },
+   "leads": {
+    "feud": [
+     "Two families want a word from somebody they both have to listen to, {sir}."
+    ],
+    "debt": [
+     "Somebody was at the door before light, about money, and not yours."
+    ],
+    "hamlets": [
+     "The villages have sent in again, {sir}. They look to this house. I'll read it you."
+    ],
+    "caravan_missing": [
+     "There are carts that should have been here by now, {sir}."
+    ],
+    "missing_person": [
+     "Somebody's gone missing, {sir}, and people are asking what the great houses mean to do."
+    ],
+    "story": [
+     "The square talks of one thing this morning."
+    ],
+    "any": [
+     "There is one matter, {sir}, that wants somebody of your standing."
+    ]
+   }
+  },
+  "beggar": {
+   "roles": [
+    "beggar"
+   ],
+   "station": "beg",
+   "wakes_at": [
+    "granary",
+    "queue",
+    0
+   ],
+   "callers": [
+    "beggar",
+    "priest",
+    "gravedigger",
+    "laborer"
+   ],
+   "looks": "commoner",
+   "wealth": "poor",
+   "sir": "",
+   "sir_f": "",
+   "call": [
+    "{name}. Up. They open the granary door soon and you're lying on the step.",
+    "You're not dead, then, {name}. I had a copper on it."
+   ],
+   "yes": "Where do I go?",
+   "no": "I'll sit here a while yet.",
+   "yes_said": [
+    "Go now, before the others wake. I never told you.",
+    "And bring me the crust, if there's one."
+   ],
+   "no_said": [
+    "Suit yourself. The step's cold, but it doesn't ask questions."
+   ],
+   "none": [
+    "Nothing going today that I've heard. Sit by the smithy wall when he lights the fire. It's warm till noon."
+   ],
+   "bye": "I'll be going.",
+   "ask_money": "What have I got left?",
+   "ask_home": "",
+   "ask_people": "Who's kind here, and who isn't?",
+   "fits": {
+    "lost_item": 80,
+    "errand": 70,
+    "missing_person": 45,
+    "story": 30,
+    "debt": 15
+   },
+   "leads": {
+    "lost_item": [
+     "Somebody's lost a thing they'd pay to have back. You sleep where things get dropped."
+    ],
+    "errand": [
+     "There's work for anybody with two hands, and they don't ask whose. I had somebody read me the board."
+    ],
+    "missing_person": [
+     "They're looking for somebody. You see everyone who goes by."
+    ],
+    "story": [
+     "Something's up in the square. When people stare at each other they don't look at us."
+    ],
+    "any": [
+     "I heard something. Might feed you."
+    ]
+   },
+   "says": {
+    "means_low": [
+     "You've {sum}. I counted while you slept. I left it where it was."
+    ],
+    "means": [
+     "You've {sum}, and you're sleeping on a step? Hide it better."
+    ],
+    "famine": [
+     "There's bread for {days} days behind that door. Then it's them as well as us."
+    ],
+    "war": [
+     "War with {foe}. Soldiers give more than priests, but only on the way out."
+    ],
+    "siege": [
+     "There's an army outside. Nobody throws a crust when there's an army outside."
+    ],
+    "plague": [
+     "They're carrying people out by the back lanes. Don't drink where they wash."
+    ],
+    "liked": [
+     "{ruler} looked at you once and didn't look away. That's worth a loaf."
+    ],
+    "disliked": [
+     "{ruler}'s people have been told your face. Keep off the high road."
+    ],
+    "arms": [
+     ""
+    ],
+    "nobody": [
+     "Nobody here would cross the street to kick you. Nor to feed you."
+    ],
+    "no_debt": [
+     "You owe nobody. Who'd lend to you?"
+    ]
+   }
+  }
+ },
+ "words": {
+  "ask": "How do things stand?",
+  "days_one": [
+   "It won't wait past tomorrow."
+  ],
+  "days": [
+   "They'll give it {days} days, no more."
+  ],
+  "gone": [
+   "That's settled already. Somebody was quicker."
+  ],
+  "bye": "That's all."
+ },
+ "says": {
+  "siege": [
+   "There's an army at the gates of {town}, and bread for {days} days."
+  ],
+  "famine": [
+   "There's bread in {town} for {days} days, and people have started counting our chimney smoke.",
+   "They're weighing the loaves in the square. {days} days, the granary says."
+  ],
+  "plague": [
+   "There's sickness in the lanes. I've put vinegar by the door."
+  ],
+  "war": [
+   "We're at war with {foe}. {days} days of it now.",
+   "{foe} hasn't tired of the war overnight, and neither have we. {days} days."
+  ],
+  "debt": [
+   "The house at {house} wants its money, and has begun to say so aloud."
+  ],
+  "trouble": [
+   "They still talk of it at the well. {what}"
+  ],
+  "disliked": [
+   "{ruler}'s man didn't bow in the street. I thought you'd rather hear it from me."
+  ],
+  "liked": [
+   "{ruler} asked after you. By name, and twice."
+  ],
+  "means_low": [
+   "There's {sum} in the purse. I've counted it again, and it doesn't grow."
+  ],
+  "means": [
+   "There's {sum} in the purse."
+  ],
+  "house": [
+   "{house} is yours and it's dry. It eats {upkeep} a week."
+  ],
+  "mount": [
+   "{mount} is at Harrow's Stable, and has forgiven us for the last shoe."
+  ],
+  "wed": [
+   "{wed} was up before you."
+  ],
+  "wed_far": [
+   "{wed} is at {where} still. No letter."
+  ],
+  "heir": [
+   "{heir} will follow {ruler}, they say. It does no harm to be polite there."
+  ],
+  "arms": [
+   "You've {arms} to your name, and all of it sound."
+  ],
+  "nobody": [
+   "Nobody's spoken against you, {sir}. Nobody's spoken for you either."
+  ],
+  "no_debt": [
+   "You owe nothing to anybody, and nobody owes you."
+  ]
+ },
+ "read_out": [
+  "hamlets",
+  "errand"
+ ]
+}

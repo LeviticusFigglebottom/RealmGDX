@@ -664,6 +664,16 @@ func own_horse_of(slot: int) -> String:
 	return ""
 
 
+## The first horse that is his own ("" for none): a horse he rode off on is not his.
+func own_horse_id(slot: int) -> String:
+	var ids: Array = (owned.get(slot, {}) as Dictionary).keys()
+	ids.sort()
+	for id: Variant in ids:
+		if String(owned[slot][id]) != TAKEN and not is_gone(slot, String(id)):
+			return String(id)
+	return ""
+
+
 func owns_horse(slot: int) -> bool:
 	for how: Variant in (owned.get(slot, {}) as Dictionary).values():
 		if String(how) != TAKEN:              # cloud WE: a horse he rode off on is not his

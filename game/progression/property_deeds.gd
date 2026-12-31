@@ -548,6 +548,22 @@ func purchase_refusal(player_slot: int, building_id: int, settlement_standing: i
 	return {}
 
 
+## Cloud X (docs/cloud/x/OWN_LIFE.md): a house that was this person's before the journey began. No coin, no standing asked; only a house
+## nobody holds and that stands. False when it cannot be his.
+func hold_from_before(player_slot: int, building_id: int) -> bool:
+	if not has_slot(player_slot) or not properties.has(building_id):
+		return false
+	var prop: Dictionary = properties[building_id]
+	if int(prop["owner_slot"]) >= 0 or String(prop["condition"]) == "ruined" or not bool(prop["available_for_sale"]):
+		return false
+	prop.merge({"owner_slot": player_slot, "acquisition": "inherited", "available_for_sale": false, "tax_status": "current", "tax_arrears_cp": 0}, true)
+	var sdata: Dictionary = _slots[player_slot]
+	(sdata["deed_ids"] as Array).append(building_id)
+	(sdata["deed_ids"] as Array).sort()
+	set_hearth_home(player_slot, building_id)
+	return true
+
+
 func purchase_property(player_slot: int, building_id: int, settlement_standing: int = 0, tick: int = 0) -> Dictionary:
 	var no := purchase_refusal(player_slot, building_id, settlement_standing)
 	if not no.is_empty():
