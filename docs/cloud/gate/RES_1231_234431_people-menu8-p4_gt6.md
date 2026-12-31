@@ -12,6 +12,7 @@ Besides, not asked for: test_n_known_e2e, test_fallen_ruler_told and test_town_v
 
 **test_n_known_e2e on 7aeca291: 3 of 7, the same four red as on 6b2a4c5a (KN1, KN2, KN3, KN4).** The new rank `memory` (9) is not reached by these lines: who speaks of the fire is still sent as `place` ("I was on the roof with a wet sack", "I lay them on the counter ..."), rank 70 and among the `everyday` kinds that are not kept, and of his near-drowning none of five says a word. The SAYS lines stand whole below. Sending what befell him or a house that day as `memory` too, as the carved stone's case does (MJ8, green), should bring both back.
 KN1 and KN2 ask for a second greeting on the same day, which the menu does not want: the test's.
+Where: `game/world/settlement/settlement_talk.gd:319` appends the line of the voices (voices.json, the fire is line 976) with `"kind": "place"` whatever it is about; valley_hamlets.gd:588 and 620 do the same for the hamlets. A line that tells of something of that day would take `memory` there.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
