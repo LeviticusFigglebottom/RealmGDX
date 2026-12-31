@@ -2030,6 +2030,11 @@ func _defend(id: String) -> void:
 		var from := _best().find(id) if _best() != null else {}
 		if float(from.get("blow_cone_deg", 0.0)) > 0.0 and float(from.blow_cone_deg) < 90.0:      # it comes down on a line: aside, not back along it
 			back = back.rotated(Vector3.UP, PI / 2.0 if R.f() < 0.5 else -PI / 2.0)
+		if bool(skill.get("one_press", false)):       # as a hand does it: the key once, by the player's own command, and he trusts to it
+			if not bool(a.get("pressed", false)):
+				a["pressed"] = true
+				hero.command(&"dodge", {"dir": back})
+			return
 		if hero.dodge(back):
 			_answer.erase(id)
 			return

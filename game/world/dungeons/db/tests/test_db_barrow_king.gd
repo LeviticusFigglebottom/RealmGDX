@@ -457,6 +457,22 @@ func _duels(_seed_v: int) -> void:
 	var paper := _duel("guard", up)
 	planted_paper_guard = false
 	_ok(not (bool(paper.won) and answered_by("guard", paper.how) and int(paper.phase) == 2), "BF5 planted: a guard that stops nothing does not beat him, and the row would be red", "won %s, %s, boss %d%%" % [paper.won, str(paper.how), int(100.0 * float(paper.boss))])
+	# a shield is a good help and not the whole answer: a poor reader who only stands behind it does not nearly always win
+	var poor := cfg.duplicate(true)
+	poor.duels.styles["guard"] = {"guard_up": true, "read_tell": 0.2, "react_jitter_s": 0.1}
+	var kr := DbBossBook.def_of("barrow_king")
+	var rule: Dictionary = kr.get("shield", {})
+	var won := [0, 0]
+	for with: int in [1, 0]:
+		if with == 0:
+			kr.erase("shield")                # planted: he strikes at a standing guard as at anybody
+		for n: int in [7, 1, 2, 3, 4, 5]:
+			poor.duels["seed"] = n
+			poor.duels.styles.guard["swing_gap_s"] = 0.07 * (n * 3 % 7)
+			won[with] += int(bool(_duel("guard", poor).won))
+	kr["shield"] = rule
+	_ok(int(won[1]) <= 4, "BK5 one who reads a fifth of the signs and stands behind his shield is beaten as often as not", "won %d of 6" % won[1])
+	_ok(int(won[0]) > int(won[1]) and int(won[0]) >= 5, "BF6 planted: a king who strikes at a standing guard as at anybody is beaten by it nearly always", "won %d of 6" % won[0])
 	_ok(seen.has("tell_heavy") and seen.has("tell_sweep") and seen.has("dark"), "BK5 the blow to be parried, the sweep no guard holds and the dark all came", str(seen.keys()))
 	_ok(not answered_by("dodge", {parried = 6, blocked = 1, dodged = 2}), "BF5 planted: a dodger who mostly parried is not one")
 	var s := _duel("stranger", cfg)
