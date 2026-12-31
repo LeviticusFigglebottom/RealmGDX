@@ -24,7 +24,7 @@ static func of(rec: Dictionary, cast: Dictionary, ctx: Dictionary, w: Dictionary
 		return {}
 	var eid := int(String(w["id"]))
 	var out := place(rec, String(w["work"]), eid, bridges)
-	var who := hands(rec, cast, ctx, eid, seed).slice(0, (out["stands"] as Array).size())
+	var who := hands(rec, cast, ctx, eid, seed, out["at"]).slice(0, (out["stands"] as Array).size())
 	if who.is_empty():
 		return {"id": String(w["id"]), "who": {}}
 	out.merge({"id": String(w["id"]), "work": String(w["work"]), "tools": ((ru["tools"] as Dictionary)[String(w["work"])] as Array).duplicate(), "who": {}})
@@ -36,12 +36,16 @@ static func of(rec: Dictionary, cast: Dictionary, ctx: Dictionary, w: Dictionary
 # ------------------------------------------------------------------ who
 
 ## The ids of those who are taken on: grown, without a trade, a stall, a watch or an office. Whoever fetches the water or has the village's
-## lantern comes last, so that a door has somebody behind it.
-static func hands(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int, seed: int) -> Array:
+## lantern comes last, so that a door has somebody behind it. The nearest houses are asked first, `crew.near_m` by `crew.near_m` (whoever was
+## drawn from the far end of a walled town was two hours on the way, stood there at a quarter past ten, and spent his noon in the street).
+static func hands(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int, seed: int, at: Vector2) -> Array:
 	var ru := rules()
 	var ent := RealmRng.hash_string(String(rec["id"])) % 100000
 	var sellers: Dictionary = ctx.get("sellers", {})
 	var can: Array = []
+	var door := {}
+	for b: Dictionary in rec.get("buildings", []):
+		door[String(b["id"])] = b["door"]
 	var residents: Array = cast.get("residents", [])
 	for ri in residents.size():
 		var r: Dictionary = residents[ri]
@@ -50,7 +54,8 @@ static func hands(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int, 
 				or String(r.get("role", "")) == "innkeep" or int(r.get("person", 0)) != 0:
 			continue
 		var last := (ctx.get("water", {}) as Dictionary).has(id) or String(ctx.get("lantern", "")) == id
-		can.append([RealmRng.draw_f01(seed, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, LOT, eid & 0x7FFFFFFF) + (1.0 if last else 0.0), id])
+		var far := floorf(at.distance_to(door.get(String(r.get("home", "")), rec["pos"])) / float(ru["near_m"]))
+		can.append([RealmRng.draw_f01(seed, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, LOT, eid & 0x7FFFFFFF) + far + (1000.0 if last else 0.0), id])
 	can.sort()
 	var n: Array = ru["people"]
 	return can.slice(0, int(n[0]) + posmod(eid, int(n[1]) - int(n[0]) + 1)).map(func(c: Array) -> String: return String(c[1]))
@@ -128,7 +133,7 @@ static func _of(rec: Dictionary, ok: Callable) -> Array:
 static func _burnt(rec: Dictionary, eid: int) -> Dictionary:
 	var l := _of(rec, func(b: Dictionary) -> bool: return String(b.get("role", "")) == "ruin")
 	if l.is_empty():
-		l = _of(rec, func(b: Dictionary) -> bool: return not String(b.get("role", "")) in ["work", "inn", "landmark"])
+		l = _of(rec, func(b: Dictionary) -> bool: return not String(b.get("role", "")) in ["work", "inn", "landmark"])      # theme-lint: ok (the building role every planner writes)
 	return l[posmod(eid, l.size())] if not l.is_empty() else {}
 
 

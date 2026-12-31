@@ -222,7 +222,7 @@ func look(lv: Node) -> void:
 		_draw_left(lv, sc)
 		_draw_voice(lv, sc)
 	for tw: SettlementCrowd.Town in sc.towns:
-		if tw.day.is_empty() or not (CityDay.has_day(tw.rec) or VillageDay.has_day(tw.rec)):
+		if tw.day.is_empty() or tw.ctx.is_empty() or not (CityDay.has_day(tw.rec) or VillageDay.has_day(tw.rec)):
 			continue
 		var r := of_town(lv, int(tw.rec.get("settlement_id", 0)))
 		var want := "riot:%d" % int(r["id"]) if lasts(r) else ""
@@ -320,7 +320,7 @@ static func first(f: Dictionary) -> String:
 
 
 static func _sid(lv: Node, sid: String) -> int:
-	return int((lv.get(&"session") as Object).get(&"active_settlement_id")) if sid == TownLife.VALLEY_SID else int(sid.trim_prefix("s"))
+	return AwayTown.home_of(lv) if sid == TownLife.VALLEY_SID else int(sid.trim_prefix("s"))      # (the session's active one is the place he stands in)
 
 
 ## Beside the door of a granary that was opened lie its old planks, for as long as it is spoken of; those of the nearest place.
@@ -478,7 +478,8 @@ func page(tl: TownLife, lv: Node, sid: String, said: String) -> void:
 	else:
 		book(lv)["seen"] = str(int(r["id"]))                  # he was there: they may ask him to say so (TownTrial)
 		if said == "":
-			body = "%s\n\n%s" % [d["body"], (d["why"] as Dictionary)[r["why"]]]
+			var since := clampi(TownLife.today(lv) - int(r["day"]), 0, (d["day"] as Array).size() - 1)      # by when, and what else
+			body = "%s\n\n%s\n\n%s" % [d["body"], (d["why"] as Dictionary)[r["why"]], (d["day"] as Array)[since]]
 		var left := int((d["food"] as Dictionary)["sacks"]) - given(lv, r)
 		var have := _have(lv)
 		var price := dear(lv)

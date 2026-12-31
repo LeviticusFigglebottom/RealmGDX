@@ -62,6 +62,8 @@ func tick(_tl: Object, lv: Node, dt: float) -> void:
 
 
 ## Each country town whose day is known is told who is at the crown's works there, or that nobody is any more.
+## Not before it is known who sells and who fetches the water there (Town.ctx): after a load a matter's call lays a day without it, and the
+## crew drawn then was another than before the save.
 func look(lv: Node) -> void:
 	var sc := SettlementTalk.crowd_of(lv)
 	var s: Variant = lv.get(&"session")
@@ -73,7 +75,7 @@ func look(lv: Node) -> void:
 	for tw: SettlementCrowd.Town in sc.towns:
 		if RiotCrew.is_crowd(tw.working):      # nobody mends anything while they stand before the granary, or before the bench
 			continue
-		if tw.day.is_empty() or not (CityDay.has_day(tw.rec) or VillageDay.has_day(tw.rec)):
+		if tw.day.is_empty() or tw.ctx.is_empty() or not (CityDay.has_day(tw.rec) or VillageDay.has_day(tw.rec)):
 			continue
 		var w := running(rows, int(tw.rec.get("settlement_id", 0)), today)
 		if String(w.get("id", "")) == String(tw.working.get("id", "")):
@@ -193,7 +195,7 @@ func _page(tl: TownLife, lv: Node, sid: String, said: String, worked: bool) -> v
 	var work := String(tw.working["work"])
 	var who := at_it(tw)
 	var enough := done_today(lv) >= int(h["most"])
-	var a := {"who": String((who[0] as SettlementCrowd.Agent).name).get_slice(" ", 0) if not who.is_empty() else "", "coin": TownYear.age_words(int(h["coin"]))}
+	var a := {"who": String((who[0] as SettlementCrowd.Agent).name).get_slice(" ", 0) if not who.is_empty() else "", "coin": TownYear.age_words(int(h["coin"]))}      # theme-lint: ok (keys of year.json `hand`)
 	var body := said
 	if said == "":
 		body = String((h["enough" if enough else "seen"] as Dictionary)[work])
