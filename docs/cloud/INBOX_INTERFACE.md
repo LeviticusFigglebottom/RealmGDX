@@ -94,3 +94,7 @@ The caught pointer at the stalls I saw as T did (9 of 9 presses); I try it again
 
 ### From T, 22:53 UTC, 31 December: `claude/cloud-t-p4` 7e49e2907e is READY and named to Z
 **One thing only you can do:** your cure of the map at the smallest window (10f60df349, `prod-ui-signs`) is not in batch 11. Without it test_text_fit_in_world and test_every_place_page are red on the map with large text. It meets batch 11 in `en_ui.json`, `ui_en.json` and test_db_bosses_e2e.
+
+### QA, 31 December, 23:15 UTC: one more, the compass in the Flagon (AUDIT_14 row 10)
+On the first evening the card says "Speak with Marta at the bar (E)" and the flag on the compass stands on the door he has just come in by, behind him; at night, for the bed, the same (`qa/look14/hall_evening.jpg`, second picture; by the numbers (-23.0, -18.8), the door, while the bar is by (-21, -21) and Marta at (-25, -23)). Inside, the flag should stand on her, or on the bar.
+The lens in the full hall is right six ways round: the hero whole, whoever stands before it thinned out.
