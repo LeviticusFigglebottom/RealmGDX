@@ -32,11 +32,11 @@ func _run() -> void:
 			if only == "" or String(c[0]).contains(only):
 				await _walk(String(c[0]), c[1])
 	if only == "":
-		LivingValley.planted_card_keeps_pointer = true
+		MouseCaptureOwner.planted_deaf = true
 		ValleyRest.of(v).open_wait()
 		await h.settle(3)
 		h.ok(_card() != null and MouseCaptureOwner.of(v, 0).desired_mode() == Input.MOUSE_MODE_CAPTURED, "PF0 planted: a card that does not ask for the pointer is caught")
-		LivingValley.planted_card_keeps_pointer = false
+		MouseCaptureOwner.planted_deaf = false
 		await _put_away()
 		await planted(h)
 		h.ok(walked.size() >= 60, "ALL %d different cards were opened and tried" % walked.size())

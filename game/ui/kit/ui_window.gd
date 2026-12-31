@@ -10,7 +10,8 @@ extends Control
 ##   win.set_tabs([{id = "display", text = "Display"}], "display")
 ##   win.content().add_child(my_page)
 ##
-## Per-surface instance; no singletons. It never writes Input.mouse_mode.
+## Per-surface instance; no singletons. It never writes Input.mouse_mode: while it shows, the
+## cursor's one owner frees it (MouseCaptureOwner.PAGES).
 
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
@@ -83,6 +84,7 @@ func configure(opts: Dictionary) -> void:
 
 
 func _ready() -> void:
+	add_to_group(MouseCaptureOwner.PAGES)      # while it shows the cursor is free
 	_build()
 
 
