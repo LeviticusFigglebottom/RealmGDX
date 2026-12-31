@@ -331,7 +331,8 @@ const LANDING_BACK := 6                # m: so far before such a step it ends (i
 const LANDING_LEAST := 8               # m: one shorter than this leads nowhere
 
 ## A landing (GreatWater._landings) ends before the ground breaks off in it. The plan lays it by the shore alone; that a pool lies in its way with
-## a hill's cut side behind it, or another shore crosses it, only the ground itself knows.
+## a hill's cut side behind it, or another shore crosses it, only the ground itself knows. Nor does it run on into the water behind a neck of land, or lead to an isle that
+## another water has drowned.
 func _end_landings() -> void:
 	if great_water.is_empty():
 		return
@@ -354,6 +355,16 @@ func _end_landings() -> void:
 					if hs[n + q] - hs[n + q - 1] > LANDING_STEP:
 						ends = float(q - 6 - LANDING_BACK)
 						break
+				var dry := -1                                          # the first metre of it that is land
+				for q in range(0, int(ends) + 1):
+					var over := hs[n + q + 6] - float(great_water["level"])
+					if dry < 0 and over > 0.3:
+						dry = q
+					elif dry >= 0 and over < 0.0:
+						ends = maxf(float(q + dry) * 0.5, minf(float(LANDING_LEAST), float(q - 2)))
+						break
+				if dry < 0:
+					ends = 0.0
 			n += long + 7
 			if ends >= float(LANDING_LEAST):
 				out.append_array(ls.slice(k, k + 4))

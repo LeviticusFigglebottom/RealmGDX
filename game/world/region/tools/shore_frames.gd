@@ -1,7 +1,7 @@
 extends SceneTree
 ## The great water from its shores in the real game: each form of shore near by, from the saddle's height, and from the highest
 ## ground behind it. GPU:
-##   godot --path game --script res://world/region/tools/shore_frames.gd -- out=<dir> [seed=2] [climate=temperate] [forms=beach,cliff,marsh,fjord]
+##   godot --path game --script res://world/region/tools/shore_frames.gd -- out=<dir> [seed=2] [climate=temperate] [size=medium] [forms=beach,cliff,marsh,fjord]
 ##       [views=near,hill,town] [hour=12] [quit_s=280]
 ## Writes <climate>_s<seed>_<form>_<view>.jpg. "landing" among the forms: the one that rises highest and the shortest, from the foot and from the end. "town": from the shore toward the nearest place, if one lies within 260 m.
 
@@ -29,8 +29,9 @@ func _run() -> void:
 	root.size = Vector2i(1920, 1080)
 	var climate := String(args.get("climate", "temperate"))
 	var sd := int(args.get("seed", "2"))
-	var lv: LivingValley = await Lib.open(self, tmp, {"seed": sd, "overrides": {"world.climate": climate}, "great_water": "always",
+	var lv: LivingValley = await Lib.open(self, tmp, {"seed": sd, "overrides": {"world.climate": climate, "world.size": String(args.get("size", "medium"))}, "great_water": "always",
 		RegionSwitch.KEY: RegionSwitch.QUARTERED})      # (no country before this number has a sea)
+	print("SH open after %.0f s" % (float(Time.get_ticks_msec()) / 1000.0))
 	var w := lv.world
 	var rg: RegionPager = w.region
 	if rg == null or rg.design.great_water.is_empty():
