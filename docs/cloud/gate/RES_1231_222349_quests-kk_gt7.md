@@ -1,7 +1,9 @@
 # RES 1231_222349_quests-kk_gt7
-- **in work, 4 to go**, GT7, 2026-12-31 22:39 UTC. claude/prod-quests-p4 730889661. **Taken by GT7, 22:24 UTC: test_first_evening_hall, test_orientation_card_moves_on, test_orientation_live, test_to_the_crag, test_story_scene, test_talk_scenes, test_every_script_loads.** What is not named here is not mine.
+- **in work, 3 to go**, GT7, 2026-12-31 22:41 UTC. claude/prod-quests-p4 730889661. **Taken by GT7, 22:24 UTC: test_first_evening_hall, test_orientation_card_moves_on, test_orientation_live, test_to_the_crag, test_story_scene, test_talk_scenes, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **3 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **4 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+**test_orientation_live is green on 730889661,** OL10 with it.
 
 ## Red
 none
@@ -12,3 +14,4 @@ none
 | test_first_evening_hall | 730889661 | pass | 287 | 5.3 | 0 |
 | test_orientation_card_moves_on | 730889661 | pass | 136 | 4.7 | 0 |
 | test_orientation_live | 730889661 | pass | 225 | 5.0 | 0 |
+| test_story_scene | 730889661 | pass | 32 | 3.3 | 0 |
