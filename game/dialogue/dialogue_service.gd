@@ -623,6 +623,31 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 	return _resp(player_id, npc, lines, _menu(player_id, npc, c, sess))
 
 
+## Whether "What's the news?" would tell this player something from `npc` he has not had from them (TalkMenu): the conditions of
+## _topic_rumours, without a word said.
+func has_news(player_id: int, npc: int) -> bool:
+	if not _fate_untold(player_id, npc).is_empty():
+		return true
+	var mem := memory(player_id)
+	var t: Array = store.persons[npc].traits
+	for r: Dictionary in store.info_of(npc):
+		var ev: Dictionary = store.events.get(int(r.event), {})
+		if ev.is_empty() or mem.was_told(npc, int(r.event)) or (int(ev.origin) == E.O_CHRONICLE and E.EVENT_KINDS[int(ev.kind)] in FATE_KINDS and fates_fn.is_valid()):
+			continue
+		var agent := _actor(ev, E.R_AGENT)
+		if agent == player_id or (agent == npc and Judge.is_harmful(E.DEED_KINDS[int(ev.deed_kind)])) or ((int(ev.flags) & E.E_SECRET) and E.pole(t, &"loyal") >= 40):
+			continue
+		if bool(Ctx.fact(store, npc, r, player_id, grammar).get("told", true)):
+			return true
+	return store.open_situations().any(func(sit: Dictionary) -> bool: return not mem.was_told(npc, int(sit.event)) \
+		and (not store.info_row(npc, int(sit.causes[0])).is_empty() or npc in sit.wanting))
+
+
+## Whether something hangs on it now that this player bribes, threatens or wins over `npc` (TalkMenu shows no row for nothing).
+func at_stake(player_id: int, npc: int, verb: String) -> bool:
+	return sessions.has(_key(player_id, npc)) and not _stake(player_id, npc, verb, sessions[_key(player_id, npc)]).is_empty()
+
+
 # ---------------------------------------------------------------- topics
 
 func _topic_rumours(player_id: int, npc: int, c: Dictionary, sess: Dictionary, lines: Array) -> void:

@@ -602,6 +602,9 @@ func show_response(resp: Dictionary) -> void:
 	_portrait.set_speaker(_name.text)
 	for l in resp.lines:
 		var t := String(l.text)
+		if String(l.get("kind", "")) == "note":           # what came of it, not said by anybody
+			_history.append({"kind": "emote", "text": t.replace("[", "(")})
+			continue
 		var safe := t.replace("[", "(")
 		if safe.begins_with("*") and safe.ends_with("*") and safe.count("*") == 2:
 			# "Marta hums tunelessly.", not a bare "Hums tunelessly"; a one-word habit is left to the figure to act.

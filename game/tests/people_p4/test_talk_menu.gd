@@ -1,0 +1,307 @@
+extends SceneTree
+## The talk's page (TalkMenu, docs in the file): what a player reads of all that a talk offers, with the real people of the town and of
+## a settlement, meeting after meeting.
+##   MU1  no page has more than six rows; the way out is the last of them; no row is there twice
+##   MU2  no row names anybody he has not met, been told of or read of; two people asked about at most
+##   MU3  no (Charm), (Bribe), (Threaten) about nothing; no small talk; a child is asked what a child knows
+##   MU4  a question answered is gone for the day; nobody gives the same answer twice in a day
+##   MU5  every row that does something (a bed, a lesson, a licence, the map, the stable, work) can still be reached
+##   MU6  as a talk opens: a greeting and one thing more; what is left is said another time
+##   MU7  the way to a door: told by what one passes, and marked where the door is
+##   MU8  the table knows every row
+##   MU9  what he has heard and asked is the same after a save and a load; an old journey (nothing saved) opens
+##   MU10 planted: without the rule the pages are what they were (MU1, MU2 red); strangers' names; an answer asked twice
+##   godot --headless --path game --script res://tests/people_p4/test_talk_menu.gd -- [out=PATH] [part=town|country]
+
+const LC := preload("res://tests/life/life_country.gd")
+const KEYS := ["marta_quillfeather", "orin_forge", "maelis_coin", "vela_loom", "tessa_road", "wendel_marsh", "harl_tenpenny", "odile_vane", "ser_aldric", "torwald_reed", "rowan_ash", "edyth_barrow"]
+const ACTS := ["flagon:room", "teach:", "school:ask", "tutor:ask", "raised:learn", "hunt:licence", "rumours:map", "rumours:tales", "maud:trade", "needs:", "hook:", "errand:ask", "stories:ask", "family:household"]
+
+var _passed := 0
+var _failed := 0
+var c: RefCounted
+var out: FileAccess = null
+var bad := {}                # gate -> what was wrong, the first few
+var met := 0
+var pages := 0
+var most := 0
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	OS.set_environment("REALM_REGION", "1")
+	_run.call_deferred()
+
+
+func _arg(k: String) -> String:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with(k + "="):
+			return a.substr(k.length() + 1)
+	return ""
+
+
+func _ok(gid: String, cond: bool, what: String, detail: Variant = "") -> void:
+	_passed += int(cond)
+	_failed += int(not cond)
+	print("  [%s] %s :: %s -- %s" % ["PASS" if cond else "FAIL", gid, what, str(detail).left(900)])
+
+
+func _wrong(gid: String, what: Variant) -> void:
+	var l: Array = bad.get_or_add(gid, [])
+	if l.size() < 6:
+		l.append(str(what).left(260))
+
+
+func _gate(gid: String, what: String) -> void:
+	_ok(gid, not bad.has(gid), what, bad.get(gid, ""))
+	bad.erase(gid)
+
+
+static func ids(rows: Array) -> Array:
+	return rows.map(func(r: Dictionary) -> String: return String(r["id"]))
+
+
+## One page as it stands: its rules.
+func _judge(talk: ResidentTalk, who: String) -> void:
+	var rows: Array = talk.last_response.get("page", [])
+	if rows.is_empty() or bool(talk.last_response.get("closed", false)):
+		return
+	pages += 1
+	most = maxi(most, rows.size())
+	var i := ids(rows)
+	if rows.size() > 6 or not (i[-1] in ["farewell", "menu:back", "topic:menu", "family:back"]):
+		_wrong("MU1", [who, i])
+	for x: String in i:
+		if i.count(x) > 1:
+			_wrong("MU1", [who, "twice", x])
+		if x in ["topic:people", "topic:smalltalk", "attitude:charm"] or (x.begins_with("attitude:") and not bool(talk._service().at_stake(talk._player_person(), talk.talking, x.trim_prefix("attitude:")))):
+			_wrong("MU3", [who, x])
+	var ctx := talk.menu_ctx()
+	for r: Dictionary in rows:
+		var cls := String(TalkMenu.rule(String(r["id"])).get("class", ""))
+		if cls == "question" and not String(r["id"]).begins_with("menu:where"):
+			var st := talk.menus().strangers_in(ctx, String(r["label"]))
+			if not st.is_empty():
+				_wrong("MU2", [who, r["label"], st])
+	if i.filter(func(x: String) -> bool: return x.begins_with("people:")).size() > 2:
+		_wrong("MU2", [who, i])
+	if TalkMenu._is_kid(ctx):
+		for x: String in i:
+			if TalkMenu.rule(x).get("class", "") in ["question", "service", "stake", "heart"] and not bool(TalkMenu.rule(x).get("kid", false)) and x != "menu:questions":
+				_wrong("MU3", ["child", who, x])
+
+
+func _write(d: Dictionary) -> void:
+	if out != null:
+		out.store_line(JSON.stringify(d))
+		out.flush()
+
+
+static func said(r: Dictionary) -> Array:
+	return (r.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l["text"]))
+
+
+## All rows that can be reached by turning pages alone, and the pages.
+func _reach(talk: ResidentTalk, who: String) -> Dictionary:
+	var seen := {}
+	var todo: Array = [[]]
+	var done := {}
+	while not todo.is_empty() and done.size() < 24:
+		var path: Array = todo.pop_front()
+		talk.choose("menu:back")
+		talk.choose("menu:back")
+		for p: String in path:
+			talk.choose(p)
+		_judge(talk, who)
+		for r: Dictionary in talk.last_response["page"]:
+			var id := String(r["id"])
+			seen[id] = String(r["label"])
+			var turn := id in ["menu:questions", "menu:more", "menu:where"] or id.begins_with("menu:group:")
+			var next := path + [id]
+			if turn and not done.has(str(next)) and path.count("menu:more") < 4:
+				done[str(next)] = true
+				todo.append(next)
+	talk.choose("menu:back")
+	talk.choose("menu:back")
+	return seen
+
+
+## One meeting: every page judged, every question asked till none is left.
+func _meet(talk: ResidentTalk, npc: int, who: String, day: int, heard: Dictionary) -> void:
+	var r := talk.talk_to(npc)
+	if r.is_empty() or bool(r.get("closed", false)):
+		talk.close()
+		return
+	met += 1
+	var rec := {"who": who, "day": day, "opens": said(r), "page": (r["page"] as Array).map(func(x: Dictionary) -> String: return String(x["label"])), "asked": []}
+	var kinds: Array = (r["lines"] as Array).map(func(l: Dictionary) -> String: return String(l["kind"]))
+	var other := {}
+	for k: String in kinds:
+		if not (k in ["greet", "personal_tie"]):
+			other["hook" if k == "request" else k] = true
+	if other.size() > 1 or kinds.count("greet") > 1:
+		_wrong("MU6", [who, kinds])
+	_judge(talk, who)
+	var seen := _reach(talk, who)
+	for o: Dictionary in r["menu"]:
+		var id := String(o["id"])
+		if ACTS.any(func(a: String) -> bool: return id.begins_with(a)) and not seen.has(id) and not (id == "stories:ask" and talk.menus()._was_asked(talk.menu_ctx(), id, {})):
+			_wrong("MU5", [who, id, seen.keys()])
+	for guard in 30:
+		if not talk.is_open():
+			break
+		if ids(talk.last_response["page"]).has("menu:questions"):
+			talk.choose("menu:questions")
+			_judge(talk, who)
+		var q := ""
+		for x: Dictionary in talk.last_response["page"]:
+			var id := String(x["id"])
+			var ru := TalkMenu.rule(id)
+			if (String(ru.get("class", "")) == "question" and String(ru.get("once", "day")) != "stay" and not id.begins_with("menu:where")) or id.begins_with("people:"):
+				q = id
+				rec["asked"].append([x["label"]])
+				break
+		if q == "":
+			if ids(talk.last_response["page"]).has("menu:more") and guard < 20:
+				talk.choose("menu:more")
+				continue
+			break
+		var a := talk.choose(q)
+		var text := " ".join(PackedStringArray(said(a)))
+		rec["asked"][-1].append(text)
+		var k := "%s|%d|%s" % [who, day, text]
+		if heard.has(k) and text != "":
+			_wrong("MU4", [who, q, heard[k], text])
+		if text.strip_edges() == "" and talk.is_open():
+			_wrong("MU4", [who, q, "no answer"])
+		heard[k] = q
+		if not q.begins_with("topic:rumours") and ids(talk.last_response.get("page", [])).has(q):
+			_wrong("MU4", [who, q, "still there"])
+		_judge(talk, who)
+	_write(rec)
+	talk.close()
+	await process_frame
+
+
+func _run() -> void:
+	if _arg("out") != "":
+		out = FileAccess.open(_arg("out"), FileAccess.WRITE)
+	c = LC.new()
+	if not await c.boot_seed(self, "talk_menu", 1, {}):
+		_ok("MU1", false, "setup: a journey")
+	var part := _arg("part")
+	if part != "country":
+		await _town()
+	if part != "town":
+		await _country()
+	_ok("MU8", TalkMenu.register(c.v.session).unknown.is_empty(), "the table knows every row", TalkMenu.register(c.v.session).unknown)
+	print("TALK MENU: %s (%d checks, %d failed; %d talks, %d pages, %d rows at most)" % ["PASS" if _failed == 0 else "FAIL", _passed + _failed, _failed, met, pages, most])
+	await c.end("TALK MENU")
+	quit(1 if _failed > 0 else 0)
+
+
+func _town() -> void:
+	var v: LivingValley = c.v
+	var talk := ValleyTalk.of(v)
+	var dl: ValleyDeeds = v.session.deeds
+	dl.ensure()
+	await c.pass_to_hour(10.0)
+	var folk: Array = KEYS.map(func(k: String) -> Array: return [k, dl.person_by_key(k)])
+	folk.append(["maud", talk.maud_person()])
+	var seen := {}
+	for a: ValleyResidents.Agent in talk._residents().agents:
+		var kind := "%s/%s" % [a.person.get("role", ""), a.age]
+		if dl.person_by_key(a.key) == 0 and int(seen.get(kind, 0)) < 1:
+			var id := talk.enter(a)
+			if id != 0:
+				seen[kind] = 1
+				folk.append([a.key + " " + kind, id])
+	var heard := {}
+	for n in 4:
+		if n == 2:
+			await c.pass_to_hour(9.0)
+		for f: Array in folk:
+			talk.talking_key = ""
+			await _meet(talk, int(f[1]), String(f[0]), 0 if n < 2 else 1, heard)
+	for g: Array in [["MU1", "six rows at most, the way out last (town)"], ["MU2", "nobody he has not heard of (town)"], ["MU3", "nothing about nothing (town)"],
+			["MU4", "an answer once a day (town)"], ["MU5", "everything that does something is reached (town)"], ["MU6", "a greeting and one thing (town)"]]:
+		_gate(g[0], g[1])
+	_ways(talk, dl.person_by_key("orin_forge"), "inn")
+	_saved(talk)
+	_planted(talk, dl)
+
+
+func _country() -> void:
+	var talk := SettlementTalk.of(c.v)
+	var heard := {}
+	for rc: Dictionary in SettlementServices.design_of(c.v).settlement_recs.slice(0, 2):
+		await c.pass_to_hour(10.0)
+		await c.into(rc)
+		talk = SettlementTalk.of(c.v)
+		var by := {}
+		for t: SettlementCrowd.Town in talk.crowd().towns:
+			if String(t.rec["id"]) == String(rc["id"]):
+				for a: SettlementCrowd.Agent in t.agents:
+					by.get_or_add("%s/%s" % [a.r.get("role", ""), a.age], a.key)
+		for n in 2:
+			for k: String in by:
+				var id := talk._person_for({"key": by[k]})
+				if id == 0:
+					continue
+				talk.talking_key = by[k]
+				await _meet(talk, id, "%s %s" % [by[k], k], n * 0, heard)
+		_ways(talk, talk._person_for({"key": by.values()[0]}), "", by.values()[0])
+	for g: Array in [["MU1", "six rows at most (country)"], ["MU2", "nobody he has not heard of (country)"], ["MU3", "nothing about nothing (country)"],
+			["MU4", "an answer once a day (country)"], ["MU5", "everything that does something is reached (country)"], ["MU6", "a greeting and one thing (country)"]]:
+		_gate(g[0], g[1])
+
+
+func _ways(talk: ResidentTalk, npc: int, want: String, key := "") -> void:
+	if key != "":
+		talk.talking_key = key
+	talk.talk_to(npc)
+	var ctx := talk.menu_ctx()
+	var to := TalkWays.places(ctx)
+	if to.is_empty():
+		_ok("MU7", key != "", "nowhere to go here", talk._place_id())
+		talk.close()
+		return
+	var k: String = want if want != "" else to.keys()[0]
+	var a := talk.choose("menu:where:" + k)
+	var pins: Array = MapKnowledge.of(c.v.session).slot(0)["pins"]
+	var at: Vector2 = to[k]["at"]
+	var right: bool = not pins.is_empty() and Vector2(float(pins[-1]["pos"][0]), float(pins[-1]["pos"][1])).distance_to(at) < 1.5
+	_ok("MU7", right and not said(a).is_empty() and not String(said(a)[0]).contains("{"), "the way to the %s, and the mark at its door" % k, [said(a), pins.size()])
+	TalkWays.planted = true
+	talk.choose("menu:where:" + k)
+	pins = MapKnowledge.of(c.v.session).slot(0)["pins"]
+	_ok("MU10", Vector2(float(pins[-1]["pos"][0]), float(pins[-1]["pos"][1])).distance_to(at) > 1.5 or at.distance_to(Vector2(c.v.player_actor.global_position.x, c.v.player_actor.global_position.z)) < 2.0, "planted: the mark elsewhere is seen", pins[-1])
+	TalkWays.planted = false
+	talk.close()
+
+
+func _saved(talk: ResidentTalk) -> void:
+	var tm := talk.menus()
+	var d: Dictionary = JSON.parse_string(JSON.stringify(tm.to_dict(0)))
+	var other := TalkMenu.new()
+	var r := other.from_dict(0, d)
+	_ok("MU9", bool(r["ok"]) and JSON.stringify(other.to_dict(0)) == JSON.stringify(tm.to_dict(0)) and not (d["names"] as Dictionary).is_empty(), "saved and loaded: the same names, the same asked", [(d["names"] as Dictionary).size(), JSON.stringify(d).length()])
+	_ok("MU9", bool(TalkMenu.new().from_dict(0, {})["ok"]), "an old journey has nothing of it, and opens")
+
+
+func _planted(talk: ResidentTalk, dl: ValleyDeeds) -> void:
+	bad.clear()
+	TalkMenu.planted = "all"
+	talk.talk_to(dl.person_by_key("wendel_marsh"))
+	_judge(talk, "planted")
+	_ok("MU10", bad.has("MU1") and bad.has("MU3"), "planted: no rule, and MU1 and MU3 are red", bad.keys())
+	talk.close()
+	bad.clear()
+	TalkMenu.planted = "twice"
+	talk.talk_to(dl.person_by_key("wendel_marsh"))
+	talk.choose("topic:self")
+	talk.choose("menu:questions")
+	_ok("MU10", ids(talk.last_response["page"]).has("topic:self"), "planted: a question answered stands there again", ids(talk.last_response["page"]))
+	talk.close()
+	TalkMenu.planted = ""
+	bad.clear()

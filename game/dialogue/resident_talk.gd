@@ -381,6 +381,9 @@ func _not_now() -> bool:
 func choose(choice: String) -> Dictionary:
 	if talking == 0:
 		return {}
+	var turned := _turn_page(choice)
+	if not turned.is_empty():
+		return turned
 	var scene := _scene_owns(choice)
 	if not scene.is_empty():
 		return scene
@@ -526,6 +529,64 @@ func _show(resp: Dictionary, opening: bool) -> Dictionary:
 		out = SiteAfterLive.talk_decorate(self, out, opening)   # cloud DB life after: the town's news of a changed site
 	if scenes() != null and talking_key != "" and not bool(out.get("closed", false)):
 		out = scenes().dress(player_slot, talking_key, out)
+	return _put(out, opening)
+
+
+## The page's own rows ("I have some questions.", "Never mind.", the way to the inn): the talk goes on, and nobody adds anything to it.
+func _turn_page(choice: String) -> Dictionary:
+	var tm := menus()
+	var said := tm.choose(menu_ctx(), choice) if tm != null and talking > 0 and _store() != null else {}
+	if said.is_empty():
+		return {}
+	var out := last_response.duplicate(true)
+	out["lines"] = said["lines"]
+	return _put(out, false)
+
+
+## The rule for the page (TalkMenu); null for nobody's journey.
+func menus() -> TalkMenu:
+	var h := host_node()
+	var s: Variant = h.get(&"session") if h != null and is_instance_valid(h) else null
+	if s is ValleySession:
+		return TalkMenu.register(s as Object)
+	if _own_menus == null:
+		_own_menus = TalkMenu.new()
+	return _own_menus
+
+
+var _own_menus: TalkMenu = null        # a scene without a journey (the hamlet by itself)
+
+
+## Who speaks and where, as TalkMenu asks for it.
+func menu_ctx() -> Dictionary:
+	var st := _store()
+	var h := host_node()
+	var s: Variant = h.get(&"session") if h != null and is_instance_valid(h) else null
+	var key := talking_key if talking_key != "" else _resident_key(talking)
+	return {"slot": player_slot, "npc": talking, "key": key, "place": _place_id(), "place_name": String((st.get(&"settlement_info") as Dictionary).get("name", "")) if st != null else "", "store": st,
+		"svc": _service(), "pid": _player_person(), "trade": TalkMenu.trade(st, talking) if talking > 0 else "", "world": h, "rec": _place_rec(), "folk": _candidates(),
+		"session": s if s is ValleySession else null, "log": (s as Object).get(&"quest_log") if s is ValleySession else null, "hero": _here()}
+
+
+## The town whose people these are; its record where it is a settlement of the country.
+func _place_id() -> String:
+	return "belorgard"        # theme-lint: ok (the hub's id in a save)
+
+
+func _place_rec() -> Dictionary:
+	return {}
+
+
+## Says and shows `out`: its lines and the page (TalkMenu) made of all that it offers. `menu` stays what is offered; `page` is what he reads.
+func _put(out: Dictionary, opening: bool) -> Dictionary:
+	var tm := menus()
+	if tm != null and _store() != null and int(out.get("npc", 0)) > 0:
+		talking = int(out["npc"])
+		var pg := tm.page(menu_ctx(), out, opening)
+		out["lines"] = pg.get("lines", [])
+		out["page"] = pg.get("menu", [])
+	else:
+		out["page"] = out.get("menu", [])
 	last_response = out
 	history.append(out)
 	var who := int(out.get("npc", 0))
@@ -540,7 +601,7 @@ func _show(resp: Dictionary, opening: bool) -> Dictionary:
 		panel.player_id = int(out.get("player", _player_person()))
 		if orchestrator != null and is_instance_valid(orchestrator) and orchestrator.get(&"text_scale") is float:
 			panel.text_scale = float(orchestrator.get(&"text_scale"))      # this slot's text size (Settings)
-		panel.show_response(out)
+		panel.show_response(out.merged({"menu": out["page"]}, true))
 	responded.emit(out)
 	if bool(out.get("closed", false)):
 		talking = 0

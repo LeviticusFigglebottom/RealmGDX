@@ -143,6 +143,18 @@ func _store() -> Object:
 	return _book().get("store", null) as Object
 
 
+func _place_id() -> String:
+	return _cur
+
+
+func _place_rec() -> Dictionary:
+	var sc := crowd()
+	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):
+		if String(t.rec["id"]) == _cur:
+			return t.rec
+	return {}
+
+
 func _service() -> Object:
 	var svc := _book().get("dialogue", null) as Object
 	var we := WeWeatherLife.on(host)

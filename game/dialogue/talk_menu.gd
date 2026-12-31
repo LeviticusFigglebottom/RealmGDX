@@ -1,0 +1,707 @@
+class_name TalkMenu
+extends RefCounted
+## What a talk's page shows: the one rule between whoever adds rows and lines to a talk and the panel that draws them. Hosts
+## and their helpers go on offering rows (`menu`, which stays as it is for whoever answers a choice); TalkMenu makes the page:
+##   first page     their matter (two at most), their service, what is at stake, "I have some questions", Goodbye: six rows
+##   second page    the questions that still have an answer he has not had today; "Never mind" goes back
+##   as a talk opens   a greeting and one thing more, the most pressing; the rest waits for the next talk
+##   names          nobody is asked about whom he has not met, been told of or read of (`names`: how, by whom, on which day)
+## The table is data/dialogue/talk_menu.json, by the longest prefix of a row's id. An id it does not know is a question, so
+## nothing gets lost, and an error in the test.
+##
+## Per player slot; what he knows and has asked is saved (GameSession subsystem PLYR, "talk_menu"). No singletons.
+##
+## A host gives `ctx`: {slot, npc, key, place, place_name, store, svc, pid, trade, world, log}: `key` who speaks, the same after a load; `place` the
+## town's id; `store` / `svc` their PersonStore and DialogueService; `trade` what they do; `world` for the way to a door (TalkWays); `log` the quest log.
+
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const ValleyNames := preload("res://people/valley_names.gd")
+const SUB_NAME := "talk_menu"
+const META := &"talk_menu"
+const SCHEMA_VERSION := 1
+const PATH := "dialogue/talk_menu.json"
+const PREFIX := "menu:"
+const QUESTIONS := "menu:questions"
+const BACK := "menu:back"
+const MORE := "menu:more"
+const WHO := "menu:who"
+const WHERE := "menu:where"
+const GROUP := "menu:group:"
+const MOST := 6                       # rows on a page, the last of them the way out
+const MOST_MATTERS := 2
+const MOST_STAKES := 2
+const MOST_NAMES := 2                 # people one is asked about at a time: those he heard of last
+const KEEP_DAYS := 2                  # a line kept back is told within these days, or it is old
+const MOST_KEPT := 4
+const NAMES_MAX := 300
+const UNKNOWN := {"class": "question", "order": 5}
+const LIKED := 25                     # -100 to 100: from here on it is liking
+
+static var _doc: Dictionary = {}
+static var planted := ""              # tests only: "all" (no rule), "names" (strangers' names pass), "twice" (an answer is asked again)
+
+var _slots: Dictionary = {}           # slot -> {names, words, asked, said, kept}
+var _now: Dictionary = {}             # slot -> {key, view, skip, follow, offers}: the talk going on; not saved
+var unknown: Dictionary = {}          # ids the table does not know (the test reads it)
+
+
+# ------------------------------------------------------------------ the session's own
+
+static func register(session: Object) -> TalkMenu:
+	if session == null:
+		return null
+	var m: TalkMenu = session.get_meta(META) if session.has_meta(META) else null
+	if m == null:
+		m = TalkMenu.new()
+		session.set_meta(META, m)
+	var gs: Variant = session.get(&"game_session")
+	if gs is Object and gs != null and (gs as Object).call(&"get_subsystem", SUB_NAME) != m:
+		(gs as Object).call(&"register_subsystem", SUB_NAME, m)
+	return m
+
+
+static func doc() -> Dictionary:
+	if _doc.is_empty():
+		var j: Variant = DataRoot.load_json(PATH)
+		_doc = j if j is Dictionary else {"rows": {}}
+	return _doc
+
+
+## The table's row for `id`: the longest prefix; {} for one it does not know.
+static func rule(id: String) -> Dictionary:
+	var rows: Dictionary = doc()["rows"]
+	if rows.has(id):
+		return rows[id]
+	var best := ""
+	for k: String in rows:
+		if k.length() > best.length() and id.begins_with(k):
+			best = k
+	return rows[best] if best != "" else {}
+
+
+# ------------------------------------------------------------------ the page
+
+## What the panel shows of `resp`: its lines and its page. `resp["menu"]` (all that is offered) is not touched.
+func page(ctx: Dictionary, resp: Dictionary, opening: bool) -> Dictionary:
+	var out := resp.duplicate()
+	var slot := int(ctx["slot"])
+	var now: Dictionary = _now.get(slot, {})
+	if opening or String(now.get("key", "")) != _who(ctx):
+		now = {"key": _who(ctx), "view": "first", "skip": 0, "follow": "", "offers": []}
+		_now[slot] = now
+	_read_log(ctx)
+	_met(ctx)
+	if opening and not bool(resp.get("closed", false)) and String(resp.get("scene", "")) == "":
+		out["lines"] = _first_words(ctx, resp.get("lines", []))
+	_note_said(ctx, out.get("lines", []))
+	var menu: Array = resp.get("menu", [])
+	if planted == "all" or bool(resp.get("closed", false)) or String(resp.get("scene", "")) != "" or menu.is_empty() or int(ctx["npc"]) <= 0:
+		return out
+	now["offers"] = menu
+	now["kinds"] = (out.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l.get("kind", ""))) if opening else now.get("kinds", [])
+	out["menu"] = _rows(ctx, now, menu)
+	return out
+
+
+func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
+	var ids := menu.map(func(r: Dictionary) -> String: return String(r["id"]))
+	if ids.has("topic:menu") or ids.has("family:back"):                        # a page of its own, with its own way back
+		return menu.filter(func(r: Dictionary) -> bool: return String(r["id"]) != "farewell")
+	var by := {"matter": [], "service": [], "stake": [], "heart": [], "question": [], "answer": []}
+	for r: Dictionary in menu:
+		var id := String(r["id"])
+		var ru := rule(id)
+		if ru.is_empty():
+			unknown[id] = String(r.get("label", ""))
+			ru = UNKNOWN
+		if by.has(String(ru["class"])) and _holds(ctx, now, r, ru):
+			(by[ru["class"]] as Array).append(_worded(ctx, now, r, ru))
+	if not (by["answer"] as Array).is_empty():
+		now["view"] = "first"
+		return (by["answer"] as Array).map(_plain) + ([] if ids.any(func(i: String) -> bool: return i.begins_with("arrest:")) else [_bye(menu)])
+	for k: String in by:
+		(by[k] as Array).sort_custom(_before)
+	var over: Array = (by["matter"] as Array).slice(MOST_MATTERS) + (by["stake"] as Array).slice(MOST_STAKES)
+	var services := _grouped(by["service"])
+	var first: Array = (by["matter"] as Array).slice(0, MOST_MATTERS) + services.slice(0, 1) + (by["stake"] as Array).slice(0, MOST_STAKES) + (by["heart"] as Array)
+	over.append_array(services.slice(1))
+	over.append_array(first.slice(MOST - 2))
+	first = first.slice(0, MOST - 2)
+	var view := String(now["view"])
+	if view.begins_with(GROUP):
+		var g := view.trim_prefix(GROUP)
+		var its: Array = ((by["service"] as Array) + (by["question"] as Array)).filter(func(r: Dictionary) -> bool: return String(r["group"]) == g)
+		if not its.is_empty():
+			return _paged(now, its, "talk.menu.back")
+		now["view"] = "first"
+	if view == WHERE:
+		var to: Array = TalkWays.rows(ctx)
+		if not to.is_empty():
+			return _paged(now, to, "talk.menu.back")
+		now["view"] = "first"
+	var asks: Array = over + _questions(ctx, by["question"])
+	if view == QUESTIONS and asks.size() > 0:
+		return _paged(now, asks, "talk.menu.back")
+	now["view"] = "first"
+	now["skip"] = 0
+	if asks.size() == 1:
+		first.append(asks[0])
+	elif asks.size() > 1:
+		first.append({"id": QUESTIONS, "label": ScreenWords.w("talk.menu.questions")})
+	return first.map(_plain) + [_bye(menu)]
+
+
+## At most MOST rows with the way out; what does not fit comes after "Something else".
+func _paged(now: Dictionary, rows: Array, back: String) -> Array:
+	var room := MOST - 1
+	var skip := int(now.get("skip", 0))
+	if skip >= rows.size():
+		skip = 0
+		now["skip"] = 0
+	var out: Array = []
+	if rows.size() <= room:
+		out = rows
+	else:
+		out = rows.slice(skip, skip + room - 1) + [{"id": MORE, "label": ScreenWords.w("talk.menu.more")}]
+	return out.map(_plain) + [{"id": BACK, "label": ScreenWords.w(back)}]
+
+
+static func _plain(r: Dictionary) -> Dictionary:
+	return {"id": r["id"], "label": r["label"]}
+
+
+static func _bye(menu: Array) -> Dictionary:
+	for r: Dictionary in menu:
+		if String(r["id"]) == "farewell":
+			return {"id": "farewell", "label": ScreenWords.w("talk.scene.goodbye")}
+	return {"id": "farewell", "label": ScreenWords.w("talk.scene.goodbye")}
+
+
+static func _before(a: Dictionary, b: Dictionary) -> bool:
+	return int(a["order"]) < int(b["order"]) if a["order"] != b["order"] else int(a["at"]) < int(b["at"])
+
+
+## Rows of one group as one row that opens them; a group of one is that row.
+func _grouped(rows: Array) -> Array:
+	var out: Array = []
+	var seen := {}
+	for r: Dictionary in rows:
+		var g := String(r["group"])
+		var its: Array = rows.filter(func(x: Dictionary) -> bool: return String(x["group"]) == g) if g != "" else []
+		if its.size() < 2:
+			out.append(r)
+		elif not seen.has(g):
+			seen[g] = true
+			out.append(r.merged({"id": GROUP + g, "label": ScreenWords.w(String((doc()["groups"] as Dictionary)[g]))}, true))
+	return out
+
+
+## The questions that have an answer now: one row for the news, whom he may ask about, whom one should know, the way somewhere.
+func _questions(ctx: Dictionary, offered: Array) -> Array:
+	var out: Array = []
+	var news := false
+	for r: Dictionary in offered:
+		if bool(r["news"]):
+			if news:
+				continue
+			news = true
+		out.append(r)
+	var n := 100
+	for r: Dictionary in _people(ctx) + _who_row(ctx) + (TalkWays.first_row(ctx) if not _is_kid(ctx) else []):
+		var ru := rule(String(r["id"]))
+		n += 1
+		out.append(r.merged({"order": int(ru.get("order", 5)), "at": n, "group": "", "news": false}))
+	out.sort_custom(_before)
+	return _grouped(out)
+
+
+## Whether a row the host offers stands on any page now.
+func _holds(ctx: Dictionary, now: Dictionary, r: Dictionary, ru: Dictionary) -> bool:
+	var id := String(r["id"])
+	var cls := String(ru["class"])
+	if cls == "stake":
+		return _at_stake(ctx, id)
+	var kid := _is_kid(ctx)
+	if cls in ["matter", "answer"]:
+		return true
+	if kid and not bool(ru.get("kid", false)):
+		return false
+	if ru.has("trades") and not (ru["trades"] as Array).has(String(ctx.get("trade", ""))):
+		return false
+	if bool(ru.get("liked", false)) and not _like_each_other(ctx):
+		return false
+	if bool(ru.get("free", false)) and _bound(ctx):
+		return false
+	if cls != "question":
+		return true
+	if String(ru.get("follows", "")) == "news" and String(now.get("follow", "")) != "news":
+		return false
+	if id.begins_with("people:"):                 # a page of the service's own; here those he knows of are asked about (_people)
+		return false
+	if _was_asked(ctx, id, ru):
+		return false
+	if id == "topic:rumours" and not bool((ctx["svc"] as Object).call(&"has_news", int(ctx["pid"]), int(ctx["npc"]))):
+		return false
+	return planted == "names" or strangers_in(ctx, String(r.get("label", ""))).is_empty()
+
+
+## The row as the page says it: its own words, else the table's; a row that answers a line which was not said now names what it is about.
+func _worded(_ctx: Dictionary, now: Dictionary, r: Dictionary, ru: Dictionary) -> Dictionary:
+	var label := String(r.get("label", ""))
+	if ru.has("say"):
+		label = ScreenWords.w(String(ru["say"]))
+	if ru.has("tied") and not (ru["tied"] as Array).any(func(k: String) -> bool: return (now.get("kinds", []) as Array).has(k)):
+		label = ScreenWords.w(String(ru["else"]))
+	return {"id": r["id"], "label": label, "order": int(ru.get("order", 5)), "at": (now["offers"] as Array).find(r), "group": String(ru.get("group", "")), "news": bool(ru.get("news", false))}
+
+
+func _at_stake(ctx: Dictionary, id: String) -> bool:
+	return (ctx["svc"] as Object).call(&"at_stake", int(ctx["pid"]), int(ctx["npc"]), id.trim_prefix("attitude:"))
+
+
+# ------------------------------------------------------------------ a choice
+
+## A choice on the page. {} when the host has to answer it; else {lines, page}: the same talk goes on and nothing is added to it.
+func choose(ctx: Dictionary, choice: String) -> Dictionary:
+	var slot := int(ctx["slot"])
+	var now: Dictionary = _now.get(slot, {})
+	if now.is_empty() or String(now["key"]) != _who(ctx):
+		return {}
+	var ru := rule(choice)
+	if not choice.begins_with(PREFIX):
+		if String(ru.get("class", "")) == "question" or choice.begins_with("people:"):
+			_mark_asked(ctx, choice, ru)
+			now["follow"] = "news" if bool(ru.get("news", false)) else ""
+			now["skip"] = 0
+			if String(now["view"]).begins_with(GROUP):
+				now["view"] = QUESTIONS
+		elif String(ru.get("class", "")) != "service":
+			now["view"] = "first"
+		return {}
+	var lines: Array = []
+	now["follow"] = ""
+	match choice:
+		QUESTIONS:
+			now["view"] = QUESTIONS
+			now["skip"] = 0
+			lines = [_one_of(ctx, "go_on_kid" if _is_kid(ctx) else "go_on")]
+		BACK:
+			var was := String(now["view"])
+			now["view"] = QUESTIONS if was == WHERE or was.begins_with(GROUP) else "first"
+			now["skip"] = 0
+			lines = [_one_of(ctx, "never_mind")] if now["view"] == "first" else []
+		MORE:
+			now["skip"] = int(now.get("skip", 0)) + MOST - 2
+		WHERE:
+			now["view"] = WHERE
+			now["skip"] = 0
+			lines = [_one_of(ctx, "where_to")]
+		WHO:
+			_mark_asked(ctx, WHO, {})
+			lines = _whom_to_know(ctx)
+		_:
+			if choice.begins_with(GROUP):
+				now["view"] = choice
+				now["skip"] = 0
+			elif choice.begins_with(WHERE + ":"):
+				lines = TalkWays.answer(ctx, choice.trim_prefix(WHERE + ":"))
+				now["view"] = QUESTIONS
+	var said: Array = lines.map(func(t: Variant) -> Dictionary: return t if t is Dictionary else {"who": int(ctx["npc"]), "text": String(t), "kind": "topic"})
+	return {"lines": said}
+
+
+## Offered for the page now showing.
+func offers(slot: int) -> Array:
+	return (_now.get(slot, {}) as Dictionary).get("offers", [])
+
+
+func view(slot: int) -> String:
+	return String((_now.get(slot, {}) as Dictionary).get("view", ""))
+
+
+# ------------------------------------------------------------------ what is said as the talk opens
+
+## A greeting, and the most pressing thing beside it. What is left waits (kept), unless it is made anew every time.
+func _first_words(ctx: Dictionary, lines: Array) -> Array:
+	var sf: Dictionary = doc()["said_first"]
+	var rank: Dictionary = sf["rank"]
+	var greets: Array = []
+	var pieces: Array = []
+	var me := _of(int(ctx["slot"]))
+	var day := _day(ctx)
+	var who := _who(ctx)
+	var said: Dictionary = me["said"].get(who, {})
+	for l: Dictionary in lines:
+		var k := String(l.get("kind", ""))
+		if (sf["greets"] as Array).has(k):
+			greets.append(l)
+			continue
+		var h := str(String(l["text"]).hash())
+		if int(said.get(h, -1)) == day and int(rank.get(k, 50)) > 20:                       # he has heard it from them today
+			continue
+		if not pieces.is_empty() and (String(pieces[-1]["kind"]) == k or (sf["together"] as Array).any(func(t: Array) -> bool: return t.has(k) and t.has(String(pieces[-1]["kind"])))) and k != "place" and k != "town":
+			(pieces[-1]["lines"] as Array).append(l)
+			continue
+		pieces.append({"kind": k, "lines": [l], "day": day, "rank": int(rank.get(k, 50))})
+	for k: Dictionary in (me["kept"] as Dictionary).get(who, []):
+		if day - int(k["day"]) <= KEEP_DAYS and int(k["day"]) <= day:
+			pieces.append(k)
+	(me["kept"] as Dictionary).erase(who)
+	pieces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
+	var one: Array = pieces[0]["lines"] if not pieces.is_empty() else []
+	var rest: Array = pieces.slice(1).filter(func(p: Dictionary) -> bool: return not (sf["everyday"] as Array).has(String(p["kind"])))
+	if not rest.is_empty():
+		me["kept"][who] = rest.slice(0, MOST_KEPT)
+	var again := greets.any(func(l: Dictionary) -> bool: return int(said.get(str(String(l["text"]).hash()), -1)) == day)
+	if again and one.is_empty():
+		var w: Dictionary = (greets[0] as Dictionary).duplicate()
+		w["text"] = _one_of(ctx, "again")
+		greets = [w]
+	elif again or (not one.is_empty() and _words(greets) + _words(one) > int(sf["most_words"])):
+		greets = greets.filter(func(l: Dictionary) -> bool: return bool(l.get("by_name", false)) and not again)
+	return greets.slice(0, 1) + one if not greets.is_empty() or not one.is_empty() else lines.slice(0, 1)
+
+
+static func _words(lines: Array) -> int:
+	var n := 0
+	for l: Dictionary in lines:
+		n += String(l.get("text", "")).split(" ", false).size()
+	return n
+
+
+## One of the table's sentences: the next each time, from a place of this person's own, so two neighbours do not say the same.
+func _one_of(ctx: Dictionary, list: String) -> String:
+	var all: Array = doc()[list]
+	var me := _of(int(ctx["slot"]))
+	var k := "%s|%s" % [list, _who(ctx)]
+	var at := int((me["turn"] as Dictionary).get(k, posmod(k.hash(), all.size())))
+	me["turn"][k] = (at + 1) % all.size()
+	return String(all[at % all.size()])
+
+
+# ------------------------------------------------------------------ whom he knows of
+
+## He has heard or read `text`: the people named in it can be asked about. `how`: "told" or "read"; `by` who said it, or what it stood in.
+func heard(slot: int, text: String, how := "told", by := "", day := 0) -> void:
+	var me := _of(slot)
+	var names: Dictionary = me["names"]
+	for w: String in names_in(text):
+		if not names.has(w):
+			while names.size() >= NAMES_MAX:
+				names.erase(names.keys()[0])
+			me["seq"] = int(me["seq"]) + 1
+			names[w] = {"how": how, "by": by, "day": day, "seq": int(me["seq"])}
+
+
+## The words of `text` that are names: capitals inside a sentence, and one at its start that is followed by another ("Harl Tenpenny").
+static func names_in(text: String) -> Array:
+	var out: Array = []
+	var start := true
+	var parts := text.replace("\n", " ").split(" ", false)
+	for i in parts.size():
+		var raw := parts[i]
+		var w := raw.lstrip("\"'(*[").rstrip("\"').,;:!?*]")
+		if w.ends_with("'s"):
+			w = w.left(-2)
+		var cap := w.length() > 1 and w[0] != w[0].to_lower() and w.substr(1) == w.substr(1).to_lower() and not w.contains("'")
+		var next := parts[i + 1] if i + 1 < parts.size() else ""
+		var pair := next.length() > 1 and next[0] != next[0].to_lower() and next[0].to_upper() == next[0]
+		if cap and (not start or pair or _known_words().has(w)):
+			out.append(w)
+		start = raw.rstrip("\"')*").right(1) in [".", "!", "?", ":"]
+	return out
+
+
+## First names that begin a sentence alone ("Orin does, and so do I."): the valley's hand-written people.
+static func _known_words() -> Dictionary:
+	return ValleyNames.hand_first_names()
+
+
+## The names in `label` he has never heard. The town he stands in and whoever he speaks with are no strangers.
+func strangers_in(ctx: Dictionary, label: String) -> Array:
+	var names: Dictionary = _of(int(ctx["slot"]))["names"]
+	var out: Array = []
+	for w: String in names_in(label):
+		if not names.has(w) and not String(ctx.get("place_name", "")).split(" ").has(w) and not _title(w):
+			out.append(w)
+	return out
+
+
+static func _title(w: String) -> bool:
+	return (ValleyNames.canon().get("titles", []) as Array).has(w) or w in ["I", "I'll", "I've", "I'm"]
+
+
+## How he has the name of `id`: {how, by, day, seq}, or {}.
+func knows_of(ctx: Dictionary, id: int) -> Dictionary:
+	var st: Object = ctx["store"]
+	var names: Dictionary = _of(int(ctx["slot"]))["names"]
+	if ((ctx["svc"] as Object).call(&"memory", int(ctx["pid"])) as Object).get(&"last_talk").has(id):
+		return {"how": "met", "by": "", "day": 0, "seq": int((names.get(String(st.call(&"first_name", id)), {}) as Dictionary).get("seq", 0))}
+	var first := String(st.call(&"first_name", id))
+	if not names.has(first):
+		return {}
+	var full := _bare(String(st.call(&"display_name", id)))                   # two of one first name in the town: the whole name has to be known
+	for w: String in full.split(" ", false):
+		if w != first and w[0] != w[0].to_lower() and not names.has(w) and _shared(st, first, id):
+			return {}
+	return names[first]
+
+
+static func _shared(st: Object, first: String, id: int) -> bool:
+	for o: int in (st.get(&"persons") as Dictionary):
+		if o != id and String(st.call(&"first_name", o)) == first:
+			return true
+	return false
+
+
+## A name without its title.
+static func _bare(full: String) -> String:
+	var at := full.find(ValleyNames.first_of(full))
+	return full.substr(maxi(at, 0))
+
+
+## Rows for the two people he heard of last whom the speaker can speak of, and has not spoken of today.
+func _people(ctx: Dictionary) -> Array:
+	if _is_kid(ctx):
+		return []
+	var st: Object = ctx["store"]
+	var found: Array = []
+	for id: int in (st.get(&"persons") as Dictionary):
+		var p: Dictionary = st.get(&"persons")[id]
+		if id == int(ctx["npc"]) or bool(st.call(&"is_player", id)) or (int(p.flags) & PeopleEnums.P_ALIVE) == 0:
+			continue
+		var how := knows_of(ctx, id)
+		if how.is_empty() or _was_asked(ctx, "people:%d" % id, {}):
+			continue
+		if (st.call(&"rel", int(ctx["npc"]), id) as Dictionary).is_empty():
+			continue
+		found.append([int(how["seq"]) + (0 if String(how["how"]) == "met" else 100000), id, how])
+	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
+	return found.slice(0, MOST_NAMES).map(func(f: Array) -> Dictionary: return {"id": "people:%d" % int(f[1]), "label": _asked_of(ctx, int(f[1]), f[2])})
+
+
+func _asked_of(ctx: Dictionary, id: int, how: Dictionary) -> String:
+	var st: Object = ctx["store"]
+	var full := _bare(String(st.call(&"display_name", id)))
+	var she := int((st.get(&"persons") as Dictionary)[id].sex) == 0
+	var a := {"who": full, "first": String(st.call(&"first_name", id)), "by": String(how.get("by", "")).get_slice(" ", 0)}
+	var k := "met"
+	if String(how["how"]) == "read":
+		k = "read"
+	elif String(how["how"]) == "told":
+		k = "you" if String(how["by"]) == _speaker(ctx) else ("told" if String(how["by"]) != "" else "met")
+	return ScreenWords.w("talk.menu.about_%s_%s" % [k, "her" if she else "him"], a)
+
+
+func _speaker(ctx: Dictionary) -> String:
+	return _bare(String((ctx["store"] as Object).call(&"display_name", int(ctx["npc"]))))
+
+
+## "Who should I know here?" of those who see everybody, while they can still name one he has not heard of.
+func _who_row(ctx: Dictionary) -> Array:
+	if _is_kid(ctx) or not (doc()["knows_people"] as Array).has(String(ctx.get("trade", ""))) or _was_asked(ctx, WHO, {}) or _to_know(ctx).is_empty():
+		return []
+	return [{"id": WHO, "label": ScreenWords.w("talk.menu.who")}]
+
+
+func _to_know(ctx: Dictionary) -> Array:
+	var st: Object = ctx["store"]
+	var order: Array = doc()["who"]["order"]
+	var out: Array = []
+	for id: int in (st.get(&"persons") as Dictionary):
+		var p: Dictionary = st.get(&"persons")[id]
+		if id == int(ctx["npc"]) or bool(st.call(&"is_player", id)) or bool(st.call(&"is_visitor", id)) or (int(p.flags) & PeopleEnums.P_ALIVE) == 0 or not knows_of(ctx, id).is_empty():
+			continue
+		var t := trade(st, id)
+		if order.has(t):
+			out.append([order.find(t), id, t])
+	out.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
+	var one_each: Array = []
+	for o: Array in out:
+		if not one_each.any(func(x: Array) -> bool: return x[2] == o[2]):
+			one_each.append(o)
+	return one_each
+
+
+func _whom_to_know(ctx: Dictionary) -> Array:
+	var st: Object = ctx["store"]
+	var out: Array = []
+	for o: Array in _to_know(ctx).slice(0, 2):
+		var lines: Array = doc()["who"][o[2]]
+		var t := String(lines[posmod(("%s|%d" % [_who(ctx), int(o[1])]).hash(), lines.size())])
+		if out.is_empty() and t.begins_with("And "):
+			t = String(lines[0])
+		out.append(t.format({"name": _bare(String(st.call(&"display_name", int(o[1]))))}))
+	return out
+
+
+## What `id` does, in the table's words: "smith", "innkeeper", "farmer" ...
+static func trade(st: Object, id: int) -> String:
+	var x: Dictionary = (st.get(&"extra") as Dictionary).get(id, {})
+	var d := doc()
+	if String(x.get("age_band", "")) == "child":
+		return "child"
+	var key := String(x.get("key", ""))
+	if (d["trade_by_key"] as Dictionary).has(key):
+		return String(d["trade_by_key"][key])
+	var job := String(x.get("job", ""))
+	if job == "":
+		job = String(st.call(&"token", int((st.get(&"persons") as Dictionary)[id].role))).trim_prefix("role.")
+	if job == "artisan":
+		job = "blacksmith" if key.contains("forge") else "commoner"
+	return String((d["trades"] as Dictionary).get(job, "commoner"))
+
+
+static func _is_kid(ctx: Dictionary) -> bool:
+	return String(((ctx["store"] as Object).get(&"extra") as Dictionary).get(int(ctx["npc"]), {}).get("age_band", "")) == "child"
+
+
+## Both like the other well enough. What the hero feels nobody but the player knows: he has talked with them on another day already.
+func _like_each_other(ctx: Dictionary) -> bool:
+	var mem: Object = (ctx["svc"] as Object).call(&"memory", int(ctx["pid"]))
+	return int((ctx["store"] as Object).call(&"opinion", int(ctx["npc"]), int(ctx["pid"]))) / 10 >= LIKED and bool(mem.call(&"met_before", int(ctx["npc"]), _day(ctx)))
+
+
+## Whether they, or he, are promised to somebody else.
+func _bound(ctx: Dictionary) -> bool:
+	var st: Object = ctx["store"]
+	var npc := int(ctx["npc"])
+	var pid := int(ctx["pid"])
+	for one: int in [npc, pid]:
+		for r: Dictionary in st.call(&"relationships", one):
+			if (int(r.bonds) & (PeopleEnums.B_SPOUSE | PeopleEnums.B_LOVER)) != 0 and int(r.to) != (pid if one == npc else npc):
+				return true
+	return false
+
+
+# ------------------------------------------------------------------ what was asked and said
+
+func _who(ctx: Dictionary) -> String:
+	return "%s|%s" % [ctx.get("place", ""), ctx.get("key", "") if String(ctx.get("key", "")) != "" else str(ctx["npc"])]
+
+
+static func _day(ctx: Dictionary) -> int:
+	var st: Object = ctx["store"]
+	return int(st.call(&"day_of", int(st.get(&"tick"))))
+
+
+func _asked_key(ctx: Dictionary, ru: Dictionary) -> String:
+	return "@%s" % ctx.get("place", "") if String(ru.get("once", "day")) == "place" else _who(ctx)
+
+
+func _was_asked(ctx: Dictionary, id: String, ru: Dictionary) -> bool:
+	return planted != "twice" and int((_of(int(ctx["slot"]))["asked"].get(_asked_key(ctx, ru), {}) as Dictionary).get(id, -1)) == _day(ctx)
+
+
+func _mark_asked(ctx: Dictionary, id: String, ru: Dictionary) -> void:
+	if String(ru.get("once", "day")) == "stay" or id == "topic:rumours":               # (the news is asked for till it is told)
+		return
+	var asked: Dictionary = _of(int(ctx["slot"]))["asked"]
+	var k := _asked_key(ctx, ru)
+	var day := _day(ctx)
+	var row: Dictionary = asked.get_or_add(k, {})
+	for old: String in row.keys():
+		if int(row[old]) != day:
+			row.erase(old)
+	row[id] = day
+
+
+func _met(ctx: Dictionary) -> void:
+	if int(ctx["npc"]) <= 0:
+		return
+	heard(int(ctx["slot"]), "to %s and %s" % [_speaker(ctx), ctx.get("place_name", "")], "met", "", _day(ctx))
+
+
+func _note_said(ctx: Dictionary, lines: Array) -> void:
+	if int(ctx["npc"]) <= 0:
+		return
+	var slot := int(ctx["slot"])
+	var day := _day(ctx)
+	var said: Dictionary = _of(slot)["said"].get_or_add(_who(ctx), {})
+	for old: String in said.keys():
+		if int(said[old]) != day:
+			said.erase(old)
+	for l: Dictionary in lines:
+		said[str(String(l.get("text", "")).hash())] = day
+		heard(slot, String(l.get("text", "")), "told", _speaker(ctx), day)
+
+
+## What stands in his journal he has read.
+func _read_log(ctx: Dictionary) -> void:
+	var ql: Object = ctx.get("log", null)
+	if ql == null:
+		return
+	var me := _of(int(ctx["slot"]))
+	for e: Dictionary in ql.call(&"get_entries", int(ctx["slot"]), "active"):
+		var id := String(e.get("quest_id", ""))
+		var text := "%s. %s" % [e.get("title", ""), " ".join(PackedStringArray(e.get("notes", [e.get("objective", "")])))]
+		var h := text.hash()
+		if int((me["log"] as Dictionary).get(id, 0)) != h:
+			me["log"][id] = h
+			heard(int(ctx["slot"]), text, "read", "", _day(ctx))
+
+
+# ------------------------------------------------------------------ GameSession subsystem (PLYR, per slot)
+
+func _of(slot: int) -> Dictionary:
+	if not _slots.has(slot):
+		_slots[slot] = {"names": {}, "asked": {}, "said": {}, "kept": {}, "turn": {}, "log": {}, "seq": 0}
+	return _slots[slot]
+
+
+func save_chunk_tag() -> String:
+	return "PLYR"
+
+
+func save_chunk_scope() -> String:
+	return "slot"
+
+
+func on_join_slot(_s: int, _person_id: int = 0, _tick: int = 0) -> void:
+	pass
+
+
+func on_leave_slot(s: int) -> void:
+	_slots.erase(s)
+	_now.erase(s)
+
+
+## A save as JSON hands every number back as a float.
+static func _ints(v: Variant) -> Variant:
+	if v is float and v == floorf(v):
+		return int(v)
+	if v is Array:
+		return (v as Array).map(_ints)
+	if v is Dictionary:
+		var o := {}
+		for k: Variant in v:
+			o[k] = _ints(v[k])
+		return o
+	return v
+
+
+func to_dict(s: int = -1) -> Dictionary:
+	if s < 0:
+		return {}
+	return {"schema_version": SCHEMA_VERSION}.merged(_of(s).duplicate(true))
+
+
+func from_dict(s: Variant, d: Variant = null) -> Dictionary:
+	if not (s is int):
+		return {"ok": false, "error": "PLYR.talk_menu needs a slot"}
+	var si := int(s)
+	if not (d is Dictionary):
+		return {"ok": false, "error": "PLYR[%d].talk_menu is not a Dictionary" % si}
+	_slots.erase(si)
+	_now.erase(si)
+	var dd: Dictionary = d
+	if dd.is_empty():
+		return {"ok": true, "error": ""}
+	if int(dd.get("schema_version", 0)) != SCHEMA_VERSION:
+		return {"ok": false, "error": "PLYR[%d].talk_menu: bad schema" % si}
+	var me := _of(si)
+	for k: String in ["names", "asked", "said", "kept", "turn", "log"]:
+		if dd.get(k) is Dictionary:
+			me[k] = _ints(dd[k])
+	me["seq"] = int(dd.get("seq", 0))
+	return {"ok": true, "error": ""}
