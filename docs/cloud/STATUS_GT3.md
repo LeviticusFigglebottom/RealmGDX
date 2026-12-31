@@ -1352,3 +1352,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 18:53 UTC: GT3 takes of 1231_185119_quests-d (704c14e9): test_orientation_live test_first_evening_keys. Results in RES_1231_185119_quests-d_gt3.md.
 - 2026-12-31 18:53 UTC: GT3 takes of 1231_184302_quests-b (704c14e9): test_compass_goal test_leaving_asks test_first_evening test_your_place test_z_first_hour. Results in RES_1231_184302_quests-b_gt3.md.
 - 2026-12-31 18:55 UTC: heartbeat (running: 1231_182351_mq-p4_gt3 test_story_play_faith, 1231_184723_dungeons-t15-p4_gt3 test_howe_keeper; 17 waiting)
+- 2026-12-31 18:56 UTC: GT3 takes of 1231_185542_dungeons-t17-p4 (2ade24e6): test_db_barrow_e2e. Results in RES_1231_185542_dungeons-t17-p4_gt3.md.
