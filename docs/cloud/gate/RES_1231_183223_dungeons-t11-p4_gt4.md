@@ -1,12 +1,13 @@
-# Result 1231_183223_dungeons-t11-p4_gt4 (part, 18:39 UTC, 5 to come)
+# Result 1231_183223_dungeons-t11-p4_gt4 (part, 18:40 UTC, 4 to come)
 - branch: claude/prod-dungeons-trial11-p4; run on b21b8d14; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 1 pass, 0 not green; SCRIPT ERROR 0
+- 2 pass, 0 not green; SCRIPT ERROR 0
 
 **pause3 1n6: every ROW and TABLE line (all three styles) is the same, letter for letter, as on 57740100 before the cure of BK4.** So in these duels the mended turn call has changed nothing for 1n6; the other games are compared as they end.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | pause3 1n6 | --games=1n6 | PASS | 172 | 3.7 | 0 | - | b21b8d14 |
+| pause3 1n4 | --games=1n4 | PASS | 173 | 3.7 | 0 | - | b21b8d14 |
 
 pause3 1n6, the lines asked for:
 ```
@@ -25,4 +26,21 @@ ROW game 1n6 style guard seed 10: WON 21 s phase 2 answered false { "parried": 3
 TABLE game 1n6 style guard: won 10, by its own answer 0 of 10, all blows { "parried": 31, "blocked": 30, "guard_break": 8, "hit": 2 }
 ```
 
-To come: pause3 1n4, pause3 1n3, pause3 1n2, pause3 1n1, pause3 99n6
+pause3 1n4, the lines asked for:
+```
+TABLE game 1n4 style parry: won 10, by its own answer 10 of 10, all blows { "parried": 62, "hit": 2 }
+TABLE game 1n4 style dodge: won 10, by its own answer 10 of 10, all blows { "dodged": 140, "blocked": 19, "guard_break": 9, "hit": 17 }
+ROW game 1n4 style guard seed 7: WON 21 s phase 2 answered false { "parried": 3, "blocked": 3, "guard_break": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "breath", "tell_heavy"]
+ROW game 1n4 style guard seed 1: WON 21 s phase 2 answered false { "parried": 3, "blocked": 3, "guard_break": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "breath", "tell_heavy"]
+ROW game 1n4 style guard seed 2: WON 22 s phase 2 answered false { "parried": 3, "blocked": 3, "guard_break": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "breath", "tell_heavy"]
+ROW game 1n4 style guard seed 3: WON 21 s phase 2 answered false { "parried": 3, "blocked": 3, "guard_break": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "breath", "tell_heavy"]
+ROW game 1n4 style guard seed 4: WON 25 s phase 2 answered false { "parried": 4, "blocked": 3, "hit": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "breath", "tell_heavy"]
+ROW game 1n4 style guard seed 5: WON 21 s phase 2 answered false { "parried": 3, "blocked": 3, "guard_break": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "breath", "tell_heavy"]
+ROW game 1n4 style guard seed 6: WON 22 s phase 2 answered false { "parried": 3, "blocked": 3, "hit": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "breath", "tell_heavy"]
+ROW game 1n4 style guard seed 8: WON 21 s phase 2 answered false { "parried": 3, "blocked": 3, "guard_break": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "breath", "tell_heavy"]
+ROW game 1n4 style guard seed 9: WON 21 s phase 2 answered false { "parried": 3, "blocked": 3, "guard_break": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "breath", "tell_heavy"]
+ROW game 1n4 style guard seed 10: WON 21 s phase 2 answered false { "parried": 3, "blocked": 3, "guard_break": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "breath", "tell_heavy"]
+TABLE game 1n4 style guard: won 10, by its own answer 0 of 10, all blows { "parried": 31, "blocked": 30, "guard_break": 8, "hit": 2 }
+```
+
+To come: pause3 1n3, pause3 1n2, pause3 1n1, pause3 99n6
