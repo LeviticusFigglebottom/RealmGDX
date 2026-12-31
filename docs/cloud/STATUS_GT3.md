@@ -1449,3 +1449,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 23:36 UTC: GT3 takes of 1231_233542_interface-build2-p4 (07886948): test_trade_window test_a_fight_won test_every_script_loads test_items_valley_live test_n_house_inside. Results in RES_1231_233542_interface-build2-p4_gt3.md.
 - 2026-12-31 23:36 UTC: GT3 takes of 1231_233551_interface-build3-p4 (07886948): test_life_house_inside test_vault_lodgers test_sk_magic_binding. Results in RES_1231_233551_interface-build3-p4_gt3.md.
 - 2026-12-31 23:39 UTC: heartbeat (running: 1231_220843_db-king-p4_gt3 test_lord_rooms, 1231_233408_dungeons-t43-p4_gt3 test_barrow_halls, 1231_233408_dungeons-t43-p4_gt3 test_ws8b_barrow_save; 39 waiting)
+- 2026-12-31 23:39 UTC: GT3 takes of 1231_233941_interface-build5-p4 (fe4e1cbc): test_one_event_one_notice test_hurt_and_fight test_every_script_loads. Results in RES_1231_233941_interface-build5-p4_gt3.md.
