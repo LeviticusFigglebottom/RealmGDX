@@ -159,7 +159,7 @@ static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: 
 ## What each part of putting him there costs the frame (ValleySiteDungeons.step_ms).
 static func _lap(p_sd: ValleySiteDungeons, part: String, since_us: int) -> int:
 	if p_sd != null:
-		p_sd._log_step("the lord: " + part, since_us)
+		p_sd._note("the lord: " + part, since_us)
 	return Time.get_ticks_usec()
 
 
