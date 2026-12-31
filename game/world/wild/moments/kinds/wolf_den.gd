@@ -4,6 +4,10 @@ extends PlaceMoment
 ## the six quarters stays empty. He turns till he looks to where nobody was, and howls once more, that way. Then he goes and finds who it is.
 ## Kept: `quarter` (which is the empty one, from the first howl on), `wrong` (how often he howled at somebody who had answered),
 ## `heard` (the sixth has answered). A round that a load cuts off is howled again.
+## She keeps a fire by the stone, and what hunts by night holds off from a fire. While he howls, and from the sixth's answer until that
+## night is over, the pack knows who he is, and starts on nobody (`peace`).
+
+const D := preload("res://world/pois/bodies/dg/dg_draw_b.gd")      # (its `role`: a dye by its own name)
 
 enum {SITS, ANSWERS, LISTENS, HEARS}
 
@@ -48,6 +52,22 @@ func ready() -> void:
 
 func how() -> String:
 	return String(end_row().get("id", ""))
+
+
+func hearth() -> Vector3:                 # beside the stone, not between it and where he stands
+	return _land(stone - _in.cross(Vector3.UP) * 1.75 + _in * 0.6)
+
+
+func fire() -> Vector3:
+	return hearth() if _dark and has_thing("fire") else Vector3.INF
+
+
+func peace() -> bool:
+	if not _dark:
+		return false
+	if ended() != 0:                      # till that night is over
+		return day() == num("end_day") or day() == num("end_day") + 1 and hour() < 12.0
+	return num("heard") != 0 or mode != SITS or flat(me(), hearth()) <= rule("fire_m")
 
 
 # ------------------------------------------------------------------ where things are
@@ -114,28 +134,48 @@ func _where(to: Vector3) -> String:
 # ------------------------------------------------------------------ who is there
 
 static func _draw_stone(c: PoiCanvas) -> void:
-	lump(c, "stone", Vector3(0.0, 0.1, 0.0), Vector3(0.95, 0.3, 0.62), 0.05)
+	D.role(c, "pale", ["drystone"])
+	lump(c, "pale", Vector3(0.0, 0.1, 0.0), Vector3(0.95, 0.3, 0.62), 0.05)
 	lump(c, "cloth", Vector3(0.62, 0.4, 0.2), Vector3(0.14, 0.14, 0.14), 0.0)      # the wool
+
+
+## Drawn twice as large: stones round it, wood that leans together, and it burns.
+static func _draw_fire(c: PoiCanvas) -> void:
+	D.role(c, "pale", ["drystone"])
+	c.disc("ash", c.cx, c.cz, 7.0, c.gy, c.gy)
+	for q in 9:
+		var a := TAU * float(q) / 9.0
+		lump(c, "pale", Vector3(sin(a) * 1.0, 0.1, cos(a) * 1.0), Vector3(0.25, 0.22, 0.25), 0.15)
+	for q in 5:
+		var a2 := TAU * float(q) / 5.0 + 0.4
+		bar(c, "logwall", Vector3(sin(a2) * 0.85, 0.1, cos(a2) * 0.85), Vector3(sin(a2) * 0.05, 0.75, cos(a2) * 0.05), 1)
+	lump(c, "ember", Vector3(0.0, 0.2, 0.0), Vector3(0.5, 0.25, 0.5), 0.3)
+	for q in 5:                                # tongues of it
+		var a3 := TAU * float(q) / 5.0
+		var foot_ := Vector3(sin(a3) * 0.28, 0.4, cos(a3) * 0.28)
+		var high := 0.75 + 0.28 * float(q * 3 % 4)
+		for b in 5:
+			var u := float(b) / 4.0
+			lump(c, "ember" if b > 2 else "lamp", foot_ + Vector3(-0.2 * sin(a3) * u, high * u, -0.2 * cos(a3) * u), Vector3(0.24 - 0.17 * u, 0.16, 0.24 - 0.17 * u), 0.0)
 
 
 func _who_sits() -> void:
 	no_folk("counter")
 	gone("light")
+	gone("fire")
 	if _dark and not (ended() != 0 and int(end_row().get("alone", 0)) != 0):
 		var p := _land(stone + _in.cross(Vector3.UP) * 1.6)
 		folk("counter", doc["counter"], p, StandIns.yaw_to(p, stand()))
-		lamp("light", p + Vector3(0.0, 0.9, 0.0) + _in * 0.5, "ember", 0.7, 5.0)
+		thing("fire", hearth(), 0.0, Vector2(1.6, 1.6), 2.8, _draw_fire).scale = Vector3.ONE * 0.5
+		lamp("light", hearth() + Vector3(0.0, 0.75, 0.0), "ember", 2.2, 9.0)
 
 
 func _set_there() -> void:
-	lamp("moon", there + Vector3(0.0, 2.6, 0.0), "glow", 0.9, 7.0)
+	lamp("moon", there - way_of(empty_n) * 0.8 + Vector3(0.0, 2.2, 0.0), "snow", 2.4, 7.0)
 	match String(tale_row().get("sixth", doc["sixth"])):
 		"pup":
-			host_of("sixth", "wolf", [{"pos": there, "yaw": StandIns.yaw_to(there, stone), "clip": "alert", "scale": 0.42}], 70.0)
-			thing("bed", _land(there + _side() * 0.7), 0.0, Vector2(0.9, 0.9), 0.9, func(c: PoiCanvas) -> void:
-				box(c, "timber", Vector3(-0.06, 0.0, -0.06), Vector3(0.06, 0.55, 0.06))
-				for q in 4:
-					c.ring("path", c.cx, c.cz, 2.0 + 1.3 * float(q), 1.4 + 1.3 * float(q), c.gy, c.gy))
+			host_of("sixth", "wolf", [{"pos": there, "yaw": StandIns.yaw_to(there, stone), "clip": "alert", "scale": 0.55}], 70.0)
+			thing("bed", _land(there + _side() * 0.55), atan2(-_side().x, -_side().z), Vector2(2.2, 2.2), 1.8, func(c: PoiCanvas) -> void: _draw_snare(c, true)).scale = Vector3.ONE * 0.5
 		"old":
 			host_of("sixth", "dog", [{"pos": there, "yaw": StandIns.yaw_to(there, stone), "clip": "lie", "scale": 1.3, "tint": Color(float(doc["pale"][0]), float(doc["pale"][1]), float(doc["pale"][2]))}], 70.0)
 			_leaves(0)
@@ -164,6 +204,23 @@ static func _draw_leaves(c: PoiCanvas, what: int) -> void:
 		box(c, "cloth", Vector3(0.4, 0.2, -0.1), Vector3(0.65, 0.3, 0.2))
 
 
+## Drawn twice as large. A stake of fresh-cut wood; round it a ring trodden bare; the wire goes round it, and from it to the front (+z),
+## where somebody sits in the loop. Open, the loop lies empty.
+static func _draw_snare(c: PoiCanvas, holds: bool) -> void:
+	for k in range(-15, 16):
+		for i in range(-15, 16):
+			var d := Vector2(i, k).length()
+			var path_ := 9.5 + 0.8 * sin(atan2(float(i), float(k)) * 3.0)
+			if absf(d - path_) < 1.7 + 0.8 * VoxelVolume.value_noise(float(i) / 3.0, float(k) / 3.0, 5):
+				c.fill("rope", c.cx + i, c.gy, c.cz + k, c.cx + i, c.gy, c.cz + k)
+	box(c, "bone", Vector3(-0.12, 0.0, -0.12), Vector3(0.12, 0.95, 0.12))
+	box(c, "straw", Vector3(-0.12, 0.95, -0.12), Vector3(0.12, 1.1, 0.12))
+	c.ring("web", c.cx, c.cz, 2.4, 1.5, c.gy + 3, c.gy + 4)
+	bar(c, "web", Vector3(0.2, 0.5, 0.0), Vector3(0.0, 0.16, 0.9), 1)
+	if not holds:
+		c.ring("web", c.cx, c.vk(1.15), 2.6, 1.7, c.gy + 1, c.gy + 1)
+
+
 static func _draw_skin(c: PoiCanvas) -> void:
 	lump(c, "hide", Vector3(0.0, 0.08, 0.0), Vector3(0.8, 0.14, 0.45), 0.2)
 	bar(c, "timber", Vector3(-0.8, 0.06, 0.55), Vector3(0.8, 0.06, 0.5), 1)
@@ -188,7 +245,7 @@ func _seen_now(i: int) -> void:
 	_pack[i]["clip"] = "howl"
 	var p: Vector3 = _pack[i]["pos"]
 	var to := Vector3(stone.x - p.x, 0.0, stone.z - p.z).normalized()
-	put_one("eyes", i, Transform3D(Basis(Vector3.UP, atan2(to.x, to.z)), p + to * 0.95 + Vector3(0.0, 0.55, 0.0)))
+	put_one("eyes", i, Transform3D(Basis(Vector3.UP, atan2(to.x, to.z)).scaled(Vector3.ONE * 1.3), p + to * 0.95 + Vector3(0.0, 0.55, 0.0)))
 
 
 # ------------------------------------------------------------------ the key
@@ -309,8 +366,6 @@ func _kept() -> void:
 		"two":
 			_leaves(2)
 		"stake":
-			thing("bed", there, 0.0, Vector2(0.5, 0.5), 0.9, func(c: PoiCanvas) -> void:
-				box(c, "timber", Vector3(-0.06, 0.0, -0.06), Vector3(0.06, 0.55, 0.06))
-				bar(c, PoiCanvas.METAL, Vector3(0.06, 0.4, 0.0), Vector3(0.3, 0.02, 0.2), 1))
+			thing("bed", there, 0.0, Vector2(2.2, 2.2), 1.8, func(c: PoiCanvas) -> void: _draw_snare(c, false)).scale = Vector3.ONE * 0.5
 		"skin":
 			thing("bed", there, 0.0, Vector2(1.1, 0.8), 0.6, func(c: PoiCanvas) -> void: _draw_skin(c))

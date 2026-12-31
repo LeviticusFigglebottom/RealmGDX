@@ -20,7 +20,17 @@ static func _aside(p: Variant, m: PlaceMoment) -> void:
 	await p.walk_keys(m.me() + m.lane.cross(Vector3.UP) * 2.4, 0.3, 1.6)
 
 
+## Nothing of it takes the key from the place's own spot.
+static func _clear(m: PlaceMoment) -> bool:
+	return m.spots().all(func(s: Dictionary) -> bool: return PlaceMoment.flat(s["at"], m.spot()) >= 3.5)
+
+
+static func _how_near(m: PlaceMoment) -> String:
+	return str(m.spots().map(func(s: Dictionary) -> String: return "%s %.1f m" % [s["key"], PlaceMoment.flat(s["at"], m.spot())]))
+
+
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	t._gate("ML0", _clear(m), "its key keeps clear of the spot where the place's own card is opened", _how_near(m))
 	await t.do(p, m, "look")
 	await p.press_card("go")
 	var pawed := await _paws(t, p, m)
@@ -52,6 +62,7 @@ static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 
 static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	t._gate("ML0", _clear(m), "half way too its key keeps clear of the spot where the place's own card is opened", _how_near(m))
 	await _once(t, p, m)
 	await t.do(p, m, "open")
 	await p.press_card("one")
@@ -59,3 +70,25 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
 	return m.has_thing("target") and m.spots().is_empty() and m.host_rows("young").size() == 1 and (String(m.tale_row().get("thing", "stump")) != "log" or m.has_thing("pit"))
+
+
+## For moment_shots.gd: the thing from where one stands before it, whole, cracked and open; and it coming.
+static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	var eye: Vector3 = m.target + m.lane * 5.0 + m._side() * 1.2 + Vector3(0.0, 1.65, 0.0)
+	await t.view(m, "whole", eye, m.target + Vector3(0.0, 0.7, 0.0))
+	await t.do(p, m, "look")
+	await p.press_card("go")
+	await _once(t, p, m)
+	await _once(t, p, m)
+	await t.view(m, "cracked", eye, m.target + Vector3(0.0, 0.7, 0.0))
+	await _paws(t, p, m)
+	await t.until(p, func() -> bool: return m.mode == m.RUNS, 6.0)
+	await p.frames(10)
+	await t.view(m, "comes", m.me() + Vector3(0.0, 1.65, 0.0) - m._line * -0.5, m._from + Vector3(0.0, 0.5, 0.0))
+	m.put("hits", 3)
+	m.again()
+	await t.view(m, "open", eye, m.target + Vector3(0.0, 0.4, 0.0))
+	for e: String in ["one", "other"]:
+		m.put("end", 1 if e == "one" else 2)
+		m.again()
+		await t.view(m, e, eye, m.target + Vector3(0.0, 0.5, 0.0))

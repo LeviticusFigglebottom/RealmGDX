@@ -59,6 +59,16 @@ func chose(_choice: String) -> void:
 	pass
 
 
+## A fire of its own that burns now: what hunts by night holds off from whoever stands at it, as from any fire (HungryNight). INF: none.
+func fire() -> Vector3:
+	return Vector3.INF
+
+
+## While it says so the wood's pack starts on nobody, as beside a great story's meeting (ValleyPlaces._calm_pack): it answers a blow all the same.
+func peace() -> bool:
+	return false
+
+
 # ------------------------------------------------------------------ what is kept
 
 func state() -> Dictionary:

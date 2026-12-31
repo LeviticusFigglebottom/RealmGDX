@@ -8,6 +8,10 @@ extends PlaceMoment
 
 enum {STANDS, CARRIES, COMES}
 
+const D := preload("res://world/pois/bodies/dg/dg_draw_b.gd")      # (its `role`: a dye by its own name)
+const REEF := 26                          # pieces of white water, half to each side of the gap
+const CLEAR_M := 4.2                      # so far off the spot where the place's own card is opened its key keeps
+
 const OFFS: Array[float] = [18.0, -18.0, 11.0, -11.0]      # so far beside the place's middle line the gap lies, metres
 
 var mode := STANDS
@@ -43,6 +47,7 @@ func ready() -> void:
 	gone("lantern")
 	gone("glim")
 	gone("hers")
+	gone("her_lamp")
 	if ended() != 0:
 		_kept()
 		return
@@ -52,7 +57,7 @@ func ready() -> void:
 	if not _night:
 		return
 	_stand_by(rock, "keeper", doc["keeper"])
-	lamp("hers", rock + Vector3(0.0, 1.45, 0.0) + inland * 0.3, "lamp", 2.0, 9.0)
+	_her_light()
 	for i in int(rule("men")):
 		var p := _land(lamp_at + (_right() * -_side_of_line()) * (2.2 + 0.9 * float(i)) + inland * (1.6 + 0.5 * float(i % 2)))
 		folk("man%d" % i, doc["man"], p, StandIns.yaw_to(p, lamp_at))
@@ -134,9 +139,22 @@ func first_place() -> Vector3:
 	var z := half.y + 1.2
 	var a := local(rock)
 	var b := local(gap)
-	var x := a.x + (a.x - b.x) * (z - a.y) / maxf(a.y - b.y, 1.0)
-	var s := 1.0 if x < 0.0 else -1.0
-	return _land(at(x + s * 3.6, z))
+	var p := rock
+	for more in 14:                        # clear of where the place's own card is opened
+		var x := a.x + (a.x - b.x) * (z - a.y) / maxf(a.y - b.y, 1.0)
+		p = _land(at(x + (1.0 if x < 0.0 else -1.0) * 3.6, z))
+		if flat(p, spot()) >= CLEAR_M:
+			break
+		z += 0.5
+	return p
+
+
+## Where one speaks to them: at the lantern, or, where that is too near the place's own spot, farther back in the line.
+func talk_at() -> Vector3:
+	var m := behind(lamp_at)
+	while flat(on_line(m), spot()) < CLEAR_M and m < 40.0:
+		m += 0.5
+	return on_line(m)
 
 
 func _side_of_line() -> float:            # on which side of the line the lantern stands at first
@@ -147,6 +165,15 @@ func _side_of_line() -> float:            # on which side of the line the lanter
 
 func _stand_by(p: Vector3, name: String, who: Dictionary) -> void:
 	folk(name, who, p, atan2(inland.x, inland.z), "idle_look", "lantern")
+
+
+## Her lamp, held up on a stick, so that from far inland it is one clear light against the sea.
+func _her_light() -> void:
+	thing("her_lamp", rock + inland * 0.45, atan2(inland.x, inland.z), Vector2(0.5, 0.5), 2.6, func(c: PoiCanvas) -> void:
+		bar(c, "timber", Vector3.ZERO, Vector3(0.0, 1.6, 0.0), 1)
+		lump(c, "lamp", Vector3(0.0, 1.95, 0.0), Vector3(0.27, 0.34, 0.27), 0.0)
+		box(c, "dark", Vector3(-0.25, 2.3, -0.25), Vector3(0.24, 2.36, 0.24)))
+	lamp("hers", rock + Vector3(0.0, 1.95, 0.0) + inland * 0.9, "lamp", 2.4, 10.0)
 
 
 func _lantern() -> void:
@@ -166,18 +193,21 @@ static func _draw_lantern(c: PoiCanvas, y: int) -> void:
 ## White water in a row across the sea, and one place in it where there is none.
 func _reef() -> void:
 	var rows: Array[Transform3D] = []
-	for q in 10:
+	for q in REEF:
 		var s := 1.0 if q % 2 == 0 else -1.0
-		var p := gap + _right() * s * (rule("gap_wide_m") + 5.0 * float(q / 2)) - inland * (0.8 * float(q % 3))
-		var k := 1.0 if q < 2 else 0.55 + 0.12 * float(q * 7 % 4)
+		var n := q / 2
+		var p := gap + _right() * s * (rule("gap_wide_m") + 2.4 + 3.1 * float(n)) - inland * (0.9 * float(n * 5 % 3))
+		var k := 1.15 if n == 0 else 0.6 + 0.13 * float(n * 7 % 4)      # highest at the two sides of the gap
 		rows.append(Transform3D(Basis(Vector3.UP, float(q) * 1.9).scaled(Vector3(1.0, k, 1.0)), _face(p)))
-	many("reef", rows, Vector2(2.9, 2.9), 6.6, func(c: PoiCanvas) -> void:
-		lump(c, "rubble", Vector3(0.0, 1.6, 0.0), Vector3(1.4, 3.6, 1.2), 0.25)
-		lump(c, "rubble", Vector3(0.7, 0.8, 0.4), Vector3(1.0, 1.9, 0.9), 0.25)
-		for q in 9:
-			var a := float(q) * TAU / 9.0
-			lump(c, "snow", Vector3(sin(a) * 1.9, 0.25, cos(a) * 1.9), Vector3(0.62, 0.55, 0.62), 0.4)
-			lump(c, "glow", Vector3(sin(a + 0.3) * 2.3, 0.5, cos(a + 0.3) * 2.3), Vector3(0.16, 0.16, 0.16), 0.3))
+	many("reef", rows, Vector2(3.0, 3.0), 6.4, func(c: PoiCanvas) -> void:
+		D.role(c, "surf", ["whitewash"], true)       # it shines a little by itself, as the sea does there of a warm night
+		lump(c, "rubble", Vector3(0.0, 0.8, 0.0), Vector3(1.5, 2.2, 1.3), 0.25)
+		for q in 7:
+			var a := float(q) * TAU / 7.0
+			lump(c, "surf", Vector3(sin(a) * 1.7, 0.4, cos(a) * 1.7), Vector3(0.85, 0.9, 0.85), 0.5)
+		for q in 6:                            # and is thrown up
+			var u := float(q) / 5.0
+			lump(c, "surf", Vector3(0.5 * sin(float(q) * 2.4), 1.8 + 3.3 * u, 0.4 * cos(float(q) * 1.7)), Vector3(1.15 - 0.75 * u, 0.6, 0.95 - 0.6 * u), 0.75))
 
 
 func _ship() -> void:
@@ -208,8 +238,8 @@ static func _draw_ship(c: PoiCanvas, what: String) -> void:
 	bar(c, "timber", Vector3(0.0, 1.0, 0.4 * k), Vector3(0.0, 8.0 * k, 0.4 * k), 2)
 	bar(c, "timber", Vector3(-1.9 * k, 6.2 * k, 0.5 * k), Vector3(1.9 * k, 6.2 * k, 0.5 * k), 1)
 	box(c, "canvas", Vector3(-1.7 * k, 5.2 * k, 0.55 * k), Vector3(1.7 * k, 6.1 * k, 0.68 * k))
-	lump(c, light, Vector3(0.0, 7.4 * k, 0.7 * k), Vector3(0.24, 0.24, 0.24), 0.0)
-	lump(c, light, Vector3(0.0, 2.2 * k, 4.4 * k), Vector3(0.24, 0.24, 0.24), 0.0)
+	lump(c, light, Vector3(0.0, 7.4 * k, 0.7 * k), Vector3(0.42, 0.42, 0.42), 0.0)
+	lump(c, light, Vector3(0.0, 2.6 * k, 4.4 * k), Vector3(0.42, 0.42, 0.42), 0.0)
 	bar(c, "timber", Vector3(0.0, 1.2 * k, 4.4 * k), Vector3(0.0, 2.1 * k, 4.4 * k), 1)
 	if what == "feast":
 		for q in 9:
@@ -223,7 +253,7 @@ func spots() -> Array:
 	if ended() != 0:
 		return []
 	if num("in") != 0:
-		return [{"key": "ashore", "at": lamp_at, "reach": 2.6, "text": word("ashore")}]
+		return [{"key": "ashore", "at": talk_at(), "reach": 2.6, "text": word("ashore")}]
 	match mode:
 		STANDS:
 			return [{"key": "take", "at": lamp_at, "reach": 1.9, "text": word("take" if num("met") == 0 or not _night else "take_on")}]
@@ -282,6 +312,10 @@ func _set_down() -> void:
 		cue("call", _from, 4.0, 1.0, 200.0)
 		say("right")
 		return
+	var off := lamp_at - spot()            # beside the line it does not matter to a step where it stands
+	if flat(lamp_at, spot()) < CLEAR_M:
+		lamp_at = _land(spot() + (Vector3(off.x, 0.0, off.z).normalized() if Vector2(off.x, off.z).length() > 0.05 else inland) * CLEAR_M)
+		_lantern()
 	put("tries", mini(num("tries") + 1, 99))
 	cue("call", _out(), 2.0, 0.9, 200.0)
 	if behind(p) < rule("near_m"):
@@ -351,7 +385,7 @@ func _kept() -> void:
 	var stays := String(end_row().get("stays", "post"))
 	lamp_at = on_line(float(num("far")) * 0.1 if num("far") > 0 else 12.0)
 	if _night:
-		lamp("hers", rock + Vector3(0.0, 1.45, 0.0) + inland * 0.3, "lamp", 2.0, 9.0)
+		_her_light()
 		if stays in ["post", "post_ribbon"]:
 			lamp("glim", lamp_at + Vector3(0.0, 2.3, 0.0), "lamp", 1.8, 9.0)
 		if end_row().has("sits"):

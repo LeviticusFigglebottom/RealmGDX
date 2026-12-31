@@ -9,6 +9,8 @@ enum {LIES, COMES, PAWS, RUNS, SITS}
 
 const DOWN := Vector3(0.0, 0.06, 0.0)
 const WANTS := 3
+const FINE := 0.5                         # the stump and its bees are drawn twice as large and set down small
+const D := preload("res://world/pois/bodies/dg/dg_draw_b.gd")      # (its `role`: a dye by its own name)
 
 var mode := LIES
 var young := {}                           # {pos, yaw, clip}
@@ -25,6 +27,7 @@ var _far := 0.0                           # so long nobody has stood where one s
 var _told_far := false
 var _night := false
 var _floor := INF
+var _bees: Array[Transform3D] = []
 
 
 func ready() -> void:
@@ -92,6 +95,19 @@ func _lay() -> void:
 	var how := String(end_row().get("id", ""))
 	var stage := num("hits") if how == "" else (10 if how == "one" else 11)
 	thing("target", target - DOWN, atan2(lane.x, lane.z), Vector2(2.4, 1.7), 2.6, _draw_target.bind(_what(), stage), stage < WANTS or _what() == "box", stage)
+	gone("fine")
+	gone("bees")
+	if _what() == "stump":
+		thing("fine", target - DOWN, atan2(lane.x, lane.z), Vector2(3.6, 3.0), 4.2, _draw_trunk.bind(stage), false, stage).scale = Vector3.ONE * FINE
+		_bees = []
+		for q in 9 if stage < 10 else 0:
+			_bees.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.2), target))
+		if not _bees.is_empty():
+			many("bees", _bees, Vector2(0.5, 0.5), 0.6, func(c: PoiCanvas) -> void:
+				D.role(c, "brass", ["saffron"])
+				c.fill("brass", c.cx - 1, c.gy + 1, c.cz - 1, c.cx, c.gy + 1, c.cz)
+				c.fill("dark", c.cx - 1, c.gy + 1, c.cz + 1, c.cx, c.gy + 1, c.cz + 1)
+				c.fill("bone", c.cx - 2, c.gy + 2, c.cz, c.cx + 1, c.gy + 2, c.cz))
 	if _what() == "log":
 		thing("pit", target - DOWN + Vector3(0.0, 0.01, 0.0), atan2(lane.x, lane.z), Vector2(1.7, 1.7), 1.0, _draw_pit.bind(stage), false, stage)
 
@@ -111,31 +127,76 @@ static func _draw_target(c: PoiCanvas, what: String, stage: int) -> void:
 				lump(c, "soil", Vector3(-1.6, 0.05, -1.1), Vector3(0.7, 0.3, 0.4), 0.2)
 
 
-## A hollow oak's stump, higher than a man's belt; then with a crack in it; then open.
+## What of the stump bears a blow: the shape of it is drawn over this, finer (_draw_trunk).
 static func _draw_stump(c: PoiCanvas, stage: int) -> void:
 	if stage < WANTS:
-		c.ring("bark", c.cx, c.cz, 8.4, 4.6, c.gy, c.gy + 10)
-		for q in 7:
-			var a := float(q) * TAU / 7.0
-			c.beam("bark", Vector3(c.cx + sin(a) * 7.4, c.gy + 9, c.cz + cos(a) * 7.4), Vector3(c.cx + sin(a) * 7.2, c.gy + 12 + q % 3 * 2, c.cz + cos(a) * 7.2), 2)
-			c.beam("bark", Vector3(c.cx + sin(a) * 7.4, c.gy + 1, c.cz + cos(a) * 7.4), Vector3(c.cx + sin(a) * 12.0, c.gy, c.cz + cos(a) * 12.0), 2)
-		c.disc("dark", c.cx, c.cz, 4.4, c.gy + 8, c.gy + 8)
-		for q in stage:                          # the crack, wider each time
-			c.clear(c.cx - q, c.gy + 2, c.cz + 3, c.cx + q, c.gy + 16, c.cz + 9)
-			c.fill("straw", c.cx - q, c.gy + 2, c.cz + 3, c.cx + q, c.gy + 7, c.cz + 4)
+		c.disc("dark", c.cx, c.cz, 5.6, c.gy, c.gy + 7)
+	else:
+		for s: float in [-1.0, 1.0]:
+			box(c, "dark", Vector3(s * 0.55, 0.0, -0.2), Vector3(s * 1.5, 0.12, 0.2))
+
+
+## A hollow oak that broke off above a man's belt: round, ribbed with bark, spread out into roots, its rim in splinters, pale inside; then
+## with a crack down its front in which something yellow shines; then fallen open in two halves.
+static func _draw_trunk(c: PoiCanvas, stage: int) -> void:
+	D.role(c, "honey", ["saffron"])
+	D.role(c, "bell", ["madder"])
+	D.role(c, "stalk", ["tuft"])
+	if stage < WANTS:
+		for y in 25:
+			for k in range(-23, 24):
+				for i in range(-23, 24):
+					var a := atan2(float(i), float(k))
+					var root := maxf(cos(a * 6.0 + 0.5), 0.0)
+					var rad := 13.6 + 1.0 * sin(a * 2.0 + 1.0) + 0.9 * absf(sin(a * 13.0)) + (3.0 + 6.5 * root) * exp(-float(y) / 3.6)
+					var d := Vector2(i, k).length()
+					var rim := 19.0 + 3.6 * sin(a * 3.0 + 0.7) + 2.6 * sin(a * 11.0)
+					if d > rad or d < rad - 5.5 and d < 10.0 and y > 2 or float(y) > rim:
+						continue
+					var split := absf(float(i)) < 0.6 + 1.25 * float(stage) * float(y) / 14.0 and k > 0 and y > 9 - 3 * stage and stage > 0
+					if split and d > 11.0:
+						continue
+					var what := "bark" if absf(sin(a * 13.0)) < 0.42 else "logwall"
+					if d < rad - 2.4 or float(y) > rim - 1.6 and d < rad - 1.2:
+						what = "straw" if d > 10.0 else "dark"
+					if split:
+						what = "honey"
+					c.fill(what, c.cx + i, c.gy + y, c.cz + k, c.cx + i, c.gy + y, c.cz + k)
+		for q in 5:                            # moss on the side where the rain comes from
+			lump(c, "moss", Vector3(-1.55 + 0.12 * float(q), 0.35 + 0.42 * float(q % 3), -0.6 + 0.3 * float(q)), Vector3(0.2, 0.3, 0.3), 0.4)
 		return
-	for s: float in [-1.0, 1.0]:                 # like a book
-		box(c, "bark", Vector3(s * 0.25, 0.0, -0.55), Vector3(s * 1.5, 0.35, 0.65))
-		box(c, "bark", Vector3(s * 1.3, 0.3, -0.55), Vector3(s * 1.55, 0.95, 0.65))
-		box(c, "plank", Vector3(s * 0.3, 0.35, -0.45), Vector3(s * 1.25, 0.42, 0.55))
-		if stage < 10:
-			for q in 3:
-				box(c, "straw", Vector3(s * (0.4 + 0.28 * float(q)), 0.4, -0.4), Vector3(s * (0.5 + 0.28 * float(q)), 0.8, 0.5))
-	if stage == 10:                              # what grew out of it
-		for q in 6:
-			var p := Vector3(-0.5 + 0.2 * float(q), 0.0, 0.2 * sin(float(q) * 2.0))
-			bar(c, "leaf", p, p + Vector3(0.0, 1.1 + 0.2 * float(q % 3), 0.0), 1)
-			lump(c, "cloth", p + Vector3(0.0, 1.1 + 0.2 * float(q % 3), 0.0), Vector3(0.13, 0.24, 0.13), 0.1)
+	for s: float in [-1.0, 1.0]:                 # two troughs, bark below, pale above, their broken ends outward
+		for i in range(3, 27):
+			var far := float(i)
+			for k in range(-15, 16):
+				for y in 16:
+					var d2 := Vector2(float(k), float(y) - 12.5).length()
+					var rad2 := 13.0 + 0.8 * absf(sin(float(k) * 0.9)) - 0.12 * far
+					var a4 := atan2(float(k), float(y) - 12.5)
+					if d2 > rad2 or d2 < rad2 - 3.2 or far > 23.0 + 3.0 * sin(a4 * 9.0):
+						continue
+					c.fill("straw" if d2 < rad2 - 1.5 else ("bark" if absf(sin(float(k) * 0.9)) < 0.4 else "logwall"), c.cx + int(s) * i, c.gy + y, c.cz + k, c.cx + int(s) * i, c.gy + y, c.cz + k)
+		if stage < 10:                          # the combs, one behind the other
+			for q in 4:
+				lump(c, "honey", Vector3(s * (0.8 + 0.6 * float(q)), 1.25, 0.0), Vector3(0.2, 0.85, 1.05), 0.12)
+	if stage == 10:                             # foxgloves
+		for q in 7:
+			var p := Vector3(-0.75 + 0.25 * float(q), 0.0, 0.35 * sin(float(q) * 2.1))
+			var hv := 2.4 + 0.5 * float(q * 5 % 4)
+			bar(c, "stalk", p, p + Vector3(0.06 * float(q - 3), hv, 0.0), 1)
+			lump(c, "stalk", p + Vector3(0.0, 0.2, 0.0), Vector3(0.3, 0.2, 0.3), 0.4)
+			for b in 6:
+				var u := 0.42 + 0.1 * float(b)
+				lump(c, "bell", p + Vector3(0.06 * float(q - 3) * u + 0.1 * (1.0 if b % 2 == 0 else -1.0), hv * u, 0.1), Vector3(0.15 - 0.012 * float(b), 0.13, 0.15 - 0.012 * float(b)), 0.0)
+
+
+## They go in and out at the rim, and round it.
+func _fly() -> void:
+	for q in _bees.size():
+		var a := time * (1.3 + 0.17 * float(q)) * (1.0 if q % 2 == 0 else -1.0) + float(q) * 2.4
+		var rad := 0.55 + 0.4 * absf(sin(time * 0.7 + float(q)))
+		var p := target + Vector3(sin(a) * rad, 1.35 + 0.35 * sin(time * 1.1 + float(q) * 1.7), cos(a) * rad)
+		put_one("bees", q, Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * 0.2), p))
 
 
 ## A box on wheels, of oak, with bands round it; one wheel is gone, and it leans.
@@ -261,6 +322,8 @@ func near(dt: float, p: Vector3) -> void:
 	if _night == in_hours():
 		_night = not _night
 		_speaker()
+	if not _bees.is_empty() and has_thing("bees"):
+		_fly()
 	if ended() != 0:
 		_kept(p)
 		return
