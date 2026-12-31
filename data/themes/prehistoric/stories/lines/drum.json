@@ -67,8 +67,8 @@
   "d2": {
    "title": "Two Bones",
    "body": "{miller} has hung them up beside the way in, next to each other, so that nobody need ask. One bone says that the weir has given its due to {realm}. The other says that the weir has given its due to {enemy}. \"The same morning,\" says {miller}. \"They met on the bank. They were very civil. One held the hide open.\" Behind the stakes the water is talking in its sleep. \"I fish for both. It's the same fish. I put it in two kinds of basket, and that's the whole of the difference between them, if you want to know. Tomorrow they're coming down to settle whose it is.\"",
-   "task": "ask {miller} why the weir was paid for twice",
-   "journal": "{file} says that it's all about the weir. {miller} keeps it, beyond the crossing, and has given for it twice.",
+   "task": "ask {miller} why two chiefs want the weir",
+   "journal": "{file} says that it's always about the weir. {miller} keeps it, just beyond the crossing, and would know why.",
    "choices": {
     "stand": {
      "text": "I'll be in the line tomorrow. What should I know?",
@@ -146,7 +146,7 @@
    "title": "The Hand Is Up",
    "body": "{file}'s hand is up. So is {across}'s, on the crossing, some ten steps off. It's quiet; one can hear the weir. Neither of them wants to be the one whose arm gets tired. Then there is a stone. It isn't a large one. It comes from somewhere behind you, and goes over, and takes one of theirs on the ear. He puts his fingers to it, and looks at them, and it's Colm. \"Who threw that?\" says {across}. Eighteen people are looking at two arms, and both of them have begun to shake.",
    "task": "talk to {across} before it comes to blows",
-   "journal": "{file}'s hand is up at the stone crossing, and so is {across}'s. Somebody behind you has thrown a stone.",
+   "journal": "{file}'s hand is up at the stone crossing, and so is {across}'s. Nobody has moved yet, and neither arm can stay up for ever.",
    "choices": {
     "down": {
      "text": "Lay your spear down on the stones.",

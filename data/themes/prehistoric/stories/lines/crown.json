@@ -55,6 +55,7 @@
       "body": "{hand} is watching the share-count at the drying racks. A man who kept back his share is tied to a post nearby; the count has been perfect since first light. \"The raids. Yes.\" No heat in the voice, ever. \"{raiders} raid because {king} sends words. {claimant} grows because {king} sends words. I can end both. I need the claimant's camp, and I need {king} to stop flinching. You can help with one.\"",
       "task": "ask {hand} what can be done about the raids",
       "journal": "Fair words haven't stopped {raiders}. {hand} might: that is who {king} leaves such things to, at the drying racks.",
+    "because": {"petition": "{elder} says that {hand} is the one who acts. You'll find {hand} at the drying racks, seeing to what {king} leaves undone."},
       "choices": {
         "map": {"text": "Find the claimant's camp for {hand}.",
                 "hint": "You go to the hills as a watcher. What {hand} does with the way there is not your concern. Is it?",
@@ -72,6 +73,7 @@
       "body": "{claimant} sits on a fallen stone, laughing at something a cook said, and waves you closer. \"From {king}? Let me guess. A welcome-gift. Very kind.\" The laugh stays; the eyes don't. \"My grandmother's grandmother held the staff, and the elders sang it to my line. Then they sang it to a gentle fool instead, because gentle is easy. Now {raiders} burn our camps and the fool sends words. Sit. Eat. Then tell me which side of this fire you're on.\"",
       "task": "tell {claimant} whose side you're on",
       "journal": "{claimant} wants {king}'s seat, and camps at the standing stones. You have been sent there. What you say when you arrive is up to you.",
+    "because": {"hand": "They say round the fires that {claimant}'s smoke has been seen by the standing stones. Go and look, and mind what you say there. {hand} is counting on you."},
       "choices": {
         "join": {"text": "\"Yours. If you'll stop the raiders.\"",
                  "hint": "You join a plot against the chief. Plots end with someone put out in the cold, and they don't let go of you.",
@@ -110,6 +112,7 @@
       "body": "{claimant} walks the trail with you, out of earshot of the camp. \"The feast at the lodge. The back flap, a friend inside, us in the night. {king} taken alive.\" A beat. \"Probably alive. Hunters get excited.\" {claimant} stops. \"I'll be honest because you'll find out anyway: a living old chief is a painted pole for the next fool to rally round. I'd rather not. I'd also rather win.\"",
       "task": "hear what {claimant} means to do",
       "journal": "{claimant} knows now that you can be talked to, and means to do something soon. It will only be told out on the deepwood trail.",
+    "because": {"cage": "You broke {hand}'s cage, and {claimant} has heard of it. They want to see you, out on the deepwood trail.", "raid": "{farmer} would sooner have {claimant} than any of them. You'll find {claimant} on the deepwood trail, and they mean to do something soon.", "green": "You carry the camp's word to {claimant}, who is out on the deepwood trail, and means to do something soon."},
       "choices": {
         "agree": {"text": "\"Then let's win.\"",
                   "hint": "You're in the rising. Whatever happens to {king} happens with your hands on the flap.",
@@ -131,7 +134,7 @@
       "title": "The Seed Terraces",
       "body": "Smoke on the terraces. {farmer} is beating out a fire with a wet hide while the {raiders} raiders vanish over the ridge with somebody's goats. \"Oh, now you come.\" Spit. \"Three of them arguing over a staff in the lodge. A chief who sends words. A claimant who talks. A hunter who puts children out in the cold. And not one of them here.\" A hide shoved at you. \"Make yourself useful or get off my patch.\"",
       "task": "help {farmer} put out the fires",
-      "journal": "{hand}'s hunters and the raiders from {raiders} have met, and there is smoke over the terraces. {farmer}'s patch is the first one there.",
+      "journal": "The raiders from {raiders} were quicker than you or {hand}, and there is smoke over the terraces. {farmer}'s patch is the first one there.",
       "choices": {
         "help": {"text": "Take the hide. Beat out the fire.",
                  "hint": "A day lost to smoke. The terraces will speak for you when it matters.",
@@ -149,7 +152,7 @@
       "title": "The Camp's Word",
       "body": "Half of {home} on the dancing ground, the other half pretending not to listen. {elder} raps a stick on the spring-stone. \"Here's the word. We don't care whose head wears the antlers. We care who comes when the raiders come, and who doesn't put our children out for carrying food.\" The stick points at you. \"You've been to the lodge and the hills. Choose where this camp's voice goes. Then live with it, same as us.\"",
       "task": "hear the camp's word from {elder}",
-      "journal": "{home} is tired of waiting for the chief. {elder} is calling everybody to the dancing ground, and wants you there, who have seen more of it than they have.",
+      "journal": "{home} is tired of waiting for the chief. {elder} is calling everybody to the dancing ground, and wants you there too.",
       "choices": {
         "steward": {"text": "Carry the word to {steward}.",
                     "hint": "A circle of elders, slow and honest. The raiders won't wait for the talking to end.",
@@ -186,8 +189,9 @@
     "feast": {
       "title": "The Night of the Feast",
       "body": "Moon on the weir. {claimant}'s people at the fish weir in dark hides, too many to be quiet. The lodge fire glows in the distance; {king} is singing the harvest that {raiders} burned. {claimant} hands you a short flint. \"The back flap. A friend cuts the lacing, then you hold it. What happens inside happens.\" Lower: \"If you'd stop it, now is when.\"",
-      "task": "meet {claimant}, with the flint for the lodge",
+      "task": "meet {claimant} at the weir on the night of the feast",
       "journal": "{claimant} rises on the night of the feast. The people meet at the weir, and somebody has to hold the lodge's back flap: you.",
+    "because": {"council": "If it's to be one staff, {claimant} means to take it, on the night of the feast. They are gathering at the weir, and want you there."},
       "choices": {
         "open": {"text": "Cut the lacing. Don't look.",
                  "hint": "{king} dies tonight, and the staff changes hands for real. You will always know whose flint it was.",

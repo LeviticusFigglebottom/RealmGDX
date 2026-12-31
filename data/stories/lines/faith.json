@@ -133,6 +133,7 @@
       "body": "{merchant} sits on a grain sack behind a locked door, eating an apple very slowly. 'Spoken for. All of it. Contracts with the quartermaster of {realm}, at the spring price.' A bite. 'Hungry? Everyone's hungry. Hunger is a season. Contracts are forever.' Then, sharper: 'And I'm missing sacks. Some holy beggar at the shrine hands out my grain and calls it heaven. You want to help {home}? Help me hang a thief.'",
       "task": "ask {merchant} why the granary is locked",
       "journal": "Wherever {zealot}'s bread comes from, the town's own is locked up in the granary, and {merchant} has the key.",
+    "because": {"f5": "You saw whose colours the carter wore, and what was in the sacks. {merchant} has the key to the granary, and keeps it locked."},
       "choices": [
         {"id": "buy", "text": "Sell me grain for the town.", "cost": 60,
          "hint": "Bread gets cheaper for a while. {merchant} gets richer for good.",
@@ -155,8 +156,8 @@
       "act": 3, "at": "quarry", "who": "zealot",
       "title": "The Hollow",
       "body": "The quarry hollow is full of people. Not praying. Waiting. {zealot} stands on a block of cut stone. 'Tomorrow we go to the granary and ask, all of us, together. Asking is no sin.' Lower, to you: 'Some will not ask. Some have brought axes. I can't stop that. Perhaps you can.' The eyes are steady. 'Stand at the front with me. Or tell me what you think you know. I'd rather hear it from you than from a gallows.'",
-      "task": "tell {zealot} whether you stand with them",
-      "journal": "{merchant} won't open the granary. {zealot} has called the hungry to the quarry, to go and ask for it all together.",
+      "task": "tell {zealot} whether you stand with the hungry",
+      "journal": "{merchant} won't open the granary. {zealot} is gathering the hungry at the quarry, and they won't sit quiet much longer.",
       "choices": [
         {"id": "stand", "text": "I'll stand at the front.", "hint": "If it goes wrong, yours is the face they remember.",
          "result": "{zealot} takes your hand and holds it up. The hollow roars. You cannot tell whether it is for you.",

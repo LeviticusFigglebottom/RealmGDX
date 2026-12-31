@@ -488,7 +488,7 @@
       "title": "A Third Chair",
       "body": "{hand} is waiting where the lane is narrow, alone, and in no hurry. \"You have been asking. So you know by now that {truth}.\" There is no shame in it at all. \"I buy from whichever hall loses. I don't mind which. Here are forty coppers. You have a cough on the day, and you stay in bed.\"",
       "task": "hear what {hand} wants with you",
-      "journal": "Somebody has watched you go from one hall to the other. {hand} would like a word before the hearing, in the back lane.",
+      "journal": "It's known by now that you have been asking. Somebody called {hand}, who has money, wants a word in the back lane before the hearing.",
       "choices": [
         {
           "id": "keep",
@@ -545,7 +545,7 @@
       "title": "The Hearing",
       "body": "The council sits in the open, before the hall, because the hall would not hold everybody. {guild_a} stand on the left and {guild_b} on the right with a street's width between them. {chair} has both petitions and looks tired of them. \"Is there anybody here with something to say who is not related to the other half?\"",
       "task": "speak before {chair} when the council sits",
-      "journal": "The council hears both halls before the hall, by day. {chair} will ask whether anybody has a word to say, and you have.",
+      "journal": "The council sits in the open, by day, to hear {guild_a} and {guild_b}. {chair} will ask whether anybody else will speak, and you may.",
       "choices": [
         {
           "id": "name",

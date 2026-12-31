@@ -71,7 +71,7 @@
       "title": "A cord with your name",
       "body": "{reeve} has a knotted cord on the mat and a hand flat on top of it. \"Came with a runner from another clan. An old matter, another camp, another name. Yours, it says.\" A thin smile. \"Cords get lost. They also get untied and told aloud on trading day. I've not decided which this one is. You might help me decide.\"",
       "task": "find out what {reeve} knows of your old name",
-      "journal": "{reeve} saw your old mark on the door flap this morning, along with everybody else, and {reeve} is somebody who asks about marks.",
+      "journal": "{reeve} saw your old mark on the door flap this morning, and is somebody who asks about marks. You had better go first.",
       "choices": {
         "bribe": {"text": "Lose it. Here's forty for the trouble.", "hint": "It disappears. And {reeve} knows you will pay to keep things quiet.",
                   "result": "The cord goes into a pouch. The pouch never leaves {reeve}'s belt."},
@@ -85,7 +85,7 @@
       "title": "What the old remember",
       "body": "{elder} pours you something too strong into a horn cup and sits. \"I knew your people. I knew {tie}'s, too. You want to know about that debt?\" A long sip. \"It was never yours. {tie} took it and put your name on it, when you were too young to argue and already halfway out of the clan. Everyone who knew is dead now. Except me. And them.\"",
       "task": "ask {elder} what the old debt was",
-      "journal": "{reeve} has it on a cord that you owe, but not what for, and {tie} won't look at you. {elder} has the longest memory in {home}.",
+      "journal": "{reeve} knows that you owe, but not what for. {elder} has the longest memory in {home}, and may be able to say.",
       "choices": {
         "thank": {"text": "Why tell me now?", "hint": "Now you know. Knowing is a burden too.",
                   "result": "\"Because I'm old, and I'd like to see one thing in this camp end straight.\""},
@@ -113,7 +113,8 @@
       "title": "On the crossing",
       "body": "{hunter} waits on the stone crossing with their back to a boulder, the way people do who have been pushed into rivers before. \"Days are up, near enough. Shells, a name, or I start asking round the camp in the loud way. Huts have door-hides. Door-hides tear.\" A shrug. \"Or you could try me. People do.\"",
       "task": "settle with {hunter} by shells, a name or a fight",
-      "journal": "You owe {hunter} an answer still, and the days for it are nearly up. The stone crossing is where it will be settled.",
+      "journal": "{hunter} hasn't gone, and isn't done with you, whatever was said or given. The stone crossing is where it will be settled.",
+    "because": {"s8": "{tie} has run, and you are left with nobody to hand over. {hunter} still wants an answer, and it has to be yours."},
       "choices": {
         "pay_full": {"text": "Eighty, and you never come back.", "hint": "The price went up. It always does.",
                      "result": "{hunter} weighs the pouch, then you. \"Never's a long time. But all right.\""},
@@ -194,7 +195,8 @@
       "title": "The south trail at dusk",
       "body": "You meant to slip away. {hunter} is sitting on a marker stone on the south trail, bandaged and patient. \"Thought so. You run the same way you walk.\" They do not lift a spear. \"I'm tired. You're tired. Here's my last offer: you go, you stay gone, and I tell my people the name's dead. Or you go back to {home} and take what's coming. I'm not chasing anybody else down this trail.\"",
       "task": "tell {hunter} whether you leave for good",
-      "journal": "You are leaving. {hunter} has gone ahead down the south trail, and sits where everybody who leaves has to pass.",
+      "journal": "You mean to be gone by dusk, down the south trail. {elder} has seen {hunter} go out by it, not long ago.",
+    "because": {"s7/lost": "You lost, and there's no staying in {home} after that. The south trail is the way out, and {hunter} knows it as well as you do.", "adapt": "{home} has fallen, and the south trail is the one way left to you. {hunter} is on it already."},
       "choices": {
         "gone": {"text": "I'm gone. Tell them I'm dead.", "hint": "{home} will tell stories about you. You will not be there to put them right.", "result": "{hunter} gets up off the stone, stiffly. \"Dead of what?\" You think about it. \"Fever,\" says {hunter}. \"Nobody asks about fever.\""},
         "back": {"text": "No. I'm going back to answer for it.", "hint": "A heavy share to give, and the camp's eyes on you. But it ends.", "result": "{hunter} looks at you for some time. \"Well, I'm not carrying you,\" and moves over, so you can sit down first."}

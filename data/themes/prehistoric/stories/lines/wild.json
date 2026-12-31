@@ -52,6 +52,7 @@
       "body": "Dusk at {land}. No voice. There never is. A stream that should be running is a string of puddles. Three dead starlings in a row on the stone, neat as a trader's mat. Then, between the trees, {stag}: white as bleached bone, too big, too still. It looks at you the way an elder looks at a guest who has stayed too long. Then it turns and walks downhill, slowly, so you can follow.",
       "task": "stand still for a while, and look",
       "journal": "{speaker} won't argue about it. You are to go to {land} at dusk, and stand still there for once.",
+    "because": {"w2/witch": "{speaker} will walk you as far as {land}. What there is to see there, you see by yourself, at dusk."},
       "choices": {
         "follow": {"text": "Follow the stag.", "hint": "Away from the trail, toward the quarry, in the dark.",
                    "result": "It never hurries. It never lets you close. It stops at the quarry trail and is simply not there."},
@@ -79,7 +80,7 @@
       "title": "Wolves on the Quarry Trail",
       "body": "{miner} has a bound forearm and a dog with three legs. \"Wolves. Back since they started cutting the low slope. Nowhere else to go, see, so they come here.\" A scratch for the dog. \"Took two dogs and a boy's fur. Boy wasn't in the fur. Lucky.\" A nod at the brush. \"Burn the hill, the wolves go, I get at the flint. Or I get eaten. Choices.\"",
       "task": "talk to {miner} about the wolves",
-      "journal": "What you followed from {land} went off towards the quarry, where they are having trouble with wolves. {miner} works there.",
+      "journal": "What you saw at {land} went off towards the quarry, where they are having trouble with wolves. {miner} works there, and may know more.",
       "choices": {
         "burn": {"text": "Burn the brush. Drive them off.", "hint": "Wolves gone, flint open. Fire on the hill is fire on the springs.",
                  "result": "The fire runs uphill faster than anyone likes. By morning the wolves are gone, and so is a lot else.",
@@ -93,8 +94,8 @@
     "w6": {
       "title": "Water at the Weir",
       "body": "The first logs from the low slope were floated down. Now they're jammed in the weir like teeth in a bad mouth, and last night's rain is piling up behind them. The stakes groan. {buyer} stands on the bank in good hide boots, frowning at the water as if it owed shells. \"Bad luck. Rivers are like that.\" The weir-keeper is shouting. Nobody is listening to the weir-keeper.",
-      "task": "see how the logs come down, with {buyer}",
-      "journal": "They have begun to cut the low slope, for all that you have heard. The logs come down by water to the weir, and {buyer} will be on the bank.",
+      "task": "meet {buyer} where the logs come down",
+      "journal": "You can hear the axes on the low slope already. The logs go by water to the weir, and {buyer}, who wants them, will be on the bank.",
       "choices": {
         "pay": {"text": "Pay people to clear the weir now.", "hint": "Your shells save the weir. {buyer} keeps every one of theirs.",
                 "result": "Six of them, ropes of bark, one broken arm. The logs go through with a crack like thunder. The weir holds."},
@@ -138,7 +139,7 @@
       "title": "The Axe Day",
       "body": "Two sledges of axes and adzes on the dancing ground, and cutters eating breakfast on them. {buyer} has a tally stick. {farmer} has a hoe and a face like a laced door-hide. Wood-people stand at the edge of the ground in a line, saying nothing, which is louder than saying something. \"Lovely morning for it,\" says {buyer}, to nobody. Then, to you: \"Well? Are we cutting, or are we sitting round a fire talking?\"",
       "task": "tell {buyer} whether the axes go in",
-      "journal": "{farmer} wants to know, and so does the wood. {buyer}'s cutters will be on the dancing ground in the morning, with their axes, and it's you they'll ask.",
+      "journal": "{buyer}'s cutters will be on the dancing ground in the morning, with their axes. Cut the slope or leave it: it's you they'll ask.",
       "choices": {
         "cut": {"text": "Let them cut.", "hint": "Fields, trade shells, full bellies. The springs fail later.",
                 "result": "The sledges move off. By evening you can hear the slope coming down, one long crack at a time."},

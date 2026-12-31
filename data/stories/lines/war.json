@@ -54,7 +54,7 @@
       "title": "Camp Bread",
       "body": "{recruit} has been fighting the camp bread with a knife and losing. \"Fourteen days of this. They say {enemy}'s lot eat worse. Can't see how.\" Raw palms from the drill pole, a folded letter in the shirt that nobody in this tent can read. \"Sergeant drills again at dusk. Anyone who wants to live, the sergeant says. The rest of us are dicing for a dead man's boots.\"",
       "task": "spend the day in camp with {recruit}",
-      "journal": "You signed. {sergeant} wants the levy in camp at the training yard, and {recruit} has kept you half a tent.",
+      "journal": "You're in the levy now. {sergeant} wants everybody in camp at the training yard, and {recruit} has kept you half a tent.",
       "choices": [
         {"id": "drill", "text": "Drill at dusk with the sergeant.",
          "hint": "A week of aching. Steadier in the line when it counts. Nobody in the tent gets to know you.",
@@ -134,6 +134,7 @@
       "body": "They broke on the second charge. {captain} is alive, bloody to the elbow, grinning like a fool. \"You held. Kneel down; get up a file leader.\" Then, quieter: \"Forty of theirs in the pen. We can't feed them, and I won't send them back to {foe} to fight us again. See to it before we march on their wall.\" A shovel leans on the cart. Nobody explains the shovel.",
       "task": "hear what {captain} wants now that the road is held",
       "journal": "The road held, and your file with it. {captain} is asking for whoever kept the line.",
+    "because": {"eve/flank": "The road is held, and it was your twenty who broke them from behind. {captain} is asking for you."},
       "choices": [
         {"id": "obey", "text": "See to it. Quietly.", "harm": true,
          "hint": "The prisoners never reach {enemy}. Neither will any mercy you might want later.",
@@ -159,6 +160,7 @@
       "body": "Five days outside their palisade. Under a white rag, {foe} comes out to talk: alone, thin, very calm. \"Your captain wants to storm us. You'll lose half your people in the ditch, then do things in our streets your songs leave out.\" A glance at your rank cord. \"Or you carry terms back to your ruler. Ours are honest. Yours, I'm told, are not.\"",
       "task": "hear {foe}'s terms",
       "journal": "You go on with the levy to {enemy}'s wall, and sit down outside it. {foe} commands inside, and would sooner talk than starve.",
+    "because": {"command": "With their stores burned, {enemy}'s army has gone home, and you go after it with the levy. {foe} holds the wall there, and wants to talk."},
       "choices": [
         {"id": "storm", "text": "Tell {foe} the answer is the ditch.",
          "hint": "Their town falls and burns, and a lot of your friends with it. Lose, and you run home with them on your heels.",
@@ -215,6 +217,7 @@
       "body": "{sergeant} is counting sacks with a knife, notching the door frame. \"Eleven days of bread. Twelve if we stop feeding the dogs. Fifteen if we eat them.\" Enemy fires ring the fields. \"Someone in the hall wants to talk terms. Someone else wants to sally at night and burn their stores. And somebody,\" the knife stops, \"has been asking the watch which gate is weakest.\"",
       "task": "ask {sergeant} how the town can hold out",
       "journal": "{enemy} has come after you, as far as {home}. {sergeant} has taken over the granary, and wants everybody who can count or carry.",
+    "because": {"hunted": "The road was lost while you were gone, and {enemy} is before {home}. {sergeant} has taken over the granary, and has work for you."},
       "choices": [
         {"id": "sally", "text": "Lead the night sally on their stores.",
          "hint": "Burn their bread and they must talk. Fail, and the gate is open behind you. Drill and friends help; full granaries help more.",
@@ -238,7 +241,7 @@
       "title": "The Sergeant Finds People",
       "body": "You get as far as the stone bridge. {sergeant} is sitting on the parapet eating an apple, sword across both knees. \"Told you. I find people.\" Another bite. \"The captain wants you hanged, for the look of it. I want you back in the line, because I'm short. You want to go home. We can't all have what we want.\"",
       "task": "answer {sergeant} for running away",
-      "journal": "You ran. {sergeant} once said that people can be found, and every road home goes over the stone bridge.",
+      "journal": "You ran. The army hangs people for that, and {sergeant} is good at finding them. The stone bridge is the way home.",
       "choices": [
         {"id": "fight", "text": "Draw. Get past {sergeant}.", "harm": true,
          "hint": "Win and you're free, and wanted. Lose and you're dragged back to the wall with a rope-burn for a collar.",

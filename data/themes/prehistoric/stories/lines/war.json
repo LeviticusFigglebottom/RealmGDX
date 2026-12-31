@@ -38,7 +38,7 @@
       "title": "Band Meat",
       "body": "{recruit} has been fighting a strip of dried meat with a flint and losing. \"Fourteen days of this. They say {enemy}'s lot eat worse. Can't see how.\" Raw palms from the throwing pole, a scratched message-stick in the shirt that nobody at this fire can read. \"The old spear drills again at dusk. Anyone who wants to live, the old spear says. The rest of us are throwing knucklebones for a dead man's boots.\"",
       "task": "spend the day in camp with {recruit}",
-      "journal": "You put your hand on the rock. {sergeant} wants the band in camp at the spear ground, and {recruit} has kept you half a fire.",
+      "journal": "You're in the band now. {sergeant} wants everybody in camp at the spear ground, and {recruit} has kept you half a fire.",
       "choices": {
         "drill": {"text": "Drill at dusk with the old spear.",
                   "hint": "A week of aching. Steadier in the line when it counts. Nobody at the fire gets to know you.",
@@ -100,6 +100,7 @@
       "body": "They broke on the second rush. {captain} is alive, bloody to the elbow, grinning like a fool. \"You held. Kneel down; get up a leader of ten.\" Then, quieter: \"Forty of theirs tied in the hollow. We can't feed them, and I won't send them back to {foe} to fight us again. See to it before we walk on their palisade.\" A digging stick leans on a sledge. Nobody explains the digging stick.",
       "task": "hear what {captain} wants now that the trail is held",
       "journal": "The trail held, and your ten with it. {captain} is asking for whoever kept the line.",
+    "because": {"eve/flank": "The trail is held, and it was your twenty who broke them from behind. {captain} is asking for you."},
       "choices": {
         "obey": {"text": "See to it. Quietly.",
                  "hint": "The captives never reach {enemy}. Neither will any mercy you might want later.",
@@ -119,6 +120,7 @@
       "body": "Five days outside their ring of stakes on the hill. Under a white hide, {foe} comes out to talk: alone, thin, very calm. \"Your war leader wants to rush us. You'll lose half your people in the ditch, then do things among our huts your songs leave out.\" A glance at the red stripe on your arm. \"Or you carry terms back to your chief. Ours are honest. Yours, I'm told, are not.\"",
       "task": "hear {foe}'s terms",
       "journal": "You go on with the band to {enemy}'s palisade, and sit down outside it. {foe} leads inside, and would sooner talk than starve.",
+    "because": {"command": "With their stores burned, {enemy}'s spears have gone home, and you go after them with the band. {foe} holds the palisade there, and wants to talk."},
       "choices": {
         "storm": {"text": "Tell {foe} the answer is the ditch.",
                   "hint": "Their hill falls and burns, and a lot of your friends with it. Lose, and you run home with them on your heels.",
@@ -162,6 +164,7 @@
       "body": "{sergeant} is counting meat strips with a flint, notching the rack post. \"Eleven days of meat. Twelve if we stop feeding the dogs. Fifteen if we eat them.\" Enemy fires ring the meadows. \"Someone at the chief's fire wants to talk terms. Someone else wants to slip out at night and burn their stores. And somebody,\" the flint stops, \"has been asking the watch which part of the stakes is weakest.\"",
       "task": "ask {sergeant} how the camp can hold out",
       "journal": "{enemy} have come after you, as far as {home}. {sergeant} has taken over the drying racks, and wants everybody who can count or carry.",
+    "because": {"hunted": "The trail was lost while you were gone, and {enemy} are before {home}. {sergeant} has taken over the drying racks, and has work for you."},
       "choices": {
         "sally": {"text": "Lead the night raid on their stores.",
                   "hint": "Burn their meat and they must talk. Fail, and the stakes are open behind you. Drill and friends help; full racks help more.",
@@ -179,7 +182,7 @@
       "title": "The Old Spear Finds People",
       "body": "You get as far as the stone crossing. {sergeant} is sitting on a boulder eating a crab apple, spear across both knees. \"Told you. I find people.\" Another bite. \"The war leader wants you cast out into the cold, for the look of it. I want you back in the line, because I'm short. You want to go home. We can't all have what we want.\"",
       "task": "answer {sergeant} for running away",
-      "journal": "You ran. {sergeant} once said that people can be found, and every trail home goes over the stone crossing.",
+      "journal": "You ran. The band casts people out for that, and {sergeant} is good at finding them. The stone crossing is the way home.",
       "choices": {
         "fight": {"text": "Take up your spear. Get past {sergeant}.",
                   "hint": "Win and you're free, and hunted. Lose and you're dragged back to the stakes with a thong for a collar.",

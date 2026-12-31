@@ -146,7 +146,7 @@
    "title": "Sixty-One",
    "body": "{lost} is down between the roots of a fallen oak, with one foot the wrong way round and a log held in both arms. It's a very good log. \"I'm not hurt,\" says {lost}. \"It's only the foot.\" There are tracks all round the tree, and they come right up to the roots, and stop. \"They came and looked. I said my number. They seemed to like it. They sat down.\" The arms don't let go. \"I can't carry this and lean on you. And I'm not going back without it. {old} will have had none.\"",
    "task": "bring {lost} home",
-   "journal": "{lost} is alive, in the deep wood, with a bad foot and a log for {old}.",
+   "journal": "That was {lost}, or something that knows the number, and not far in. You had better go now, while there's light.",
    "choices": {
     "both": {
      "text": "Bring {lost}, and the log.",
@@ -170,7 +170,7 @@
    "title": "The Board",
    "body": "It has been scraped on both sides, so that nobody who touches it shall get a splinter. {counter} has the stone to drive it in with. \"I'm to ask three times,\" says {counter}. \"Then I knock it in. I always ask the third time rather slowly.\" All round the fire they've their logs on their knees, and are waiting for it to be over, so that they can put them down. At the end of the row there's a place where nobody is sitting. Nobody has said that it's being kept.",
    "task": "speak to {counter} before the board goes up",
-   "journal": "It is the third dusk, and you haven't brought {lost} home. {counter} will ask three times by the watch fire, and then the board goes up.",
+   "journal": "It's the third dusk, and you haven't brought {lost} home. {counter} will ask three times by the watch fire, and then knock in a board for the dead.",
    "choices": {
     "high": {
      "text": "Put it all on. Let it be seen from the wood.",

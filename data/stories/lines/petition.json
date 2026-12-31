@@ -215,6 +215,7 @@
       "body": "The quarry is a bowl of wind with one old hand in it. {mason} hears you out and walks off, so you follow. Behind the second face the grass is long, and under the grass there are corners. \"Forty loads,\" says {mason}. \"Cut, squared, and marked for {realm}. We had it all ready, that winter, and then we waited for the wagons.\" A boot scrapes the moss off a crown cut in the stone. \"I expect they forgot. It's a big country. I haven't liked to sell them.\"",
       "task": "ask {mason} what became of the forty loads",
       "journal": "You have heard that the forty loads were cut, seven years ago. {mason} is still up at the quarry, and would know what became of them.",
+    "because": {"a3": "{kin} would like to believe that something can be done. {mason} is still up at the quarry, and was there seven years ago.", "a6": "{clerk}'s register has the forty loads down as cut, seven years ago. {mason}, up at the quarry, would know where they went."},
       "choices": [
         {
           "id": "rub",
@@ -362,6 +363,7 @@
       "body": "You ask them at dusk, because by day everybody has a reason. {writer} stands beside you and looks at the ground. Forty loads, four carts, the whole of the night and the next. Somebody at the back says that the capital never did anything for them. Somebody else says that {writer} sat up with their mother, the winter she died, and that this isn't the capital.",
       "task": "help {writer} ask the town to carry the stone",
       "journal": "You said that people could carry it. At dusk the town will be on the green, and somebody has to ask them.",
+    "because": {"a4": "There aren't carts enough, {mason} says, but there are people. At dusk the town will be on the green, and somebody has to ask them."},
       "choices": [
         {
           "id": "first",
@@ -431,7 +433,7 @@
       "title": "The Third Day",
       "body": "Six soldiers, an empty wagon, and {officer} with both boots on. The whole of {home} stands round the column and looks up at the stone face on it, since nobody wants to be seen looking at {writer}. \"Forty loads, or the one who signed,\" says {officer}. \"It's all one to me. I only need to know which way to pack the wagon.\"",
       "task": "answer {officer} about the forty loads",
-      "journal": "By day, on the green, {officer} will ask for forty loads of stone, or for {writer}.",
+      "journal": "{officer} has come, with six soldiers and the order. By day, on the green, they'll ask for forty loads of stone, or for {writer}.",
       "choices": [
         {
           "id": "count",

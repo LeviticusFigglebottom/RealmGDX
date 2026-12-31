@@ -245,7 +245,7 @@
       "title": "The Third at the Fire",
       "body": "{hand} is waiting where the path is narrow, alone, and in no hurry. \"You have been asking. So you know by now that {truth}.\" There is no shame in it at all. \"I take in whichever fire loses. I don't mind which. Here are forty shells. You have a cough on the day, and you stay under your furs.\"",
       "task": "hear what {hand} wants with you",
-      "journal": "Somebody has watched you go from one fire to the other. {hand} would like a word before the hearing, by the back hut.",
+      "journal": "It's known by now that you have been asking. Somebody called {hand}, who has many shells, wants a word by the back hut before the hearing.",
       "choices": {
         "keep": {
           "text": "Keep your shells.",
@@ -271,7 +271,7 @@
       "title": "The Hearing",
       "body": "The elders sit in the open, before the lodge, because the lodge would not hold everybody. {guild_a} stand on the left and {guild_b} on the right with a sled's length between them. {chair} has heard both and looks tired of them. \"Is there anybody here with something to say who is not cousin to the other half?\"",
       "task": "speak before {chair} when the elders sit",
-      "journal": "The elders hear both fires before the lodge, by day. {chair} will ask whether anybody has a word to say, and you have.",
+      "journal": "The elders sit in the open, by day, to hear {guild_a} and {guild_b}. {chair} will ask whether anybody else will speak, and you may.",
       "choices": {
         "speak_a": {
           "text": "Speak for {guild_a}.",

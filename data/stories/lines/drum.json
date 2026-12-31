@@ -133,8 +133,8 @@
       "who": "miller",
       "title": "Two Receipts",
       "body": "{miller} has nailed them up beside the door, next to each other, so that nobody need ask. One says that the mill has paid its due to {realm}. The other says that the mill has paid its due to {enemy}. \"The same morning,\" says {miller}. \"They met on the step. They were very civil. One held the door.\" Behind the wall something large is turning over in its sleep. \"I grind for both. It's the same flour. I put it in two kinds of sack, and that's the whole of the difference between them, if you want to know. Tomorrow they're coming down to settle whose it is.\"",
-      "task": "ask {miller} why the mill was paid for twice",
-      "journal": "{file} says that it's all about the mill. {miller} keeps it, beyond the bridge, and has paid for it twice.",
+      "task": "ask {miller} why two lords want the mill",
+      "journal": "{file} says that it's always about the mill. {miller} keeps it, just beyond the bridge, and would know why.",
       "choices": [
         {
           "id": "stand",
@@ -277,7 +277,7 @@
       "title": "The Hand Is Up",
       "body": "{file}'s hand is up. So is {across}'s, on the bridge, some ten steps off. It's quiet; one can hear the mill. Neither of them wants to be the one whose arm gets tired. Then there is a stone. It isn't a large one. It comes from somewhere behind you, and goes over, and takes one of theirs on the ear. He puts his fingers to it, and looks at them, and it's Colm. \"Who threw that?\" says {across}. Eighteen people are looking at two arms, and both of them have begun to shake.",
       "task": "talk to {across} before it comes to blows",
-      "journal": "{file}'s hand is up at the stone bridge, and so is {across}'s. Somebody behind you has thrown a stone.",
+      "journal": "{file}'s hand is up at the stone bridge, and so is {across}'s. Nobody has moved yet, and neither arm can stay up for ever.",
       "choices": [
         {
           "id": "down",

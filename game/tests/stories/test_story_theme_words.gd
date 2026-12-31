@@ -52,7 +52,7 @@ static func unknown_keys(base: Variant, top: Variant, path: String, key: String,
 			if not (base as Dictionary).has(k):
 				out.append("%s.%s: no such field in the base" % [path, k])
 				continue
-			unknown_keys(base[k], top[k], path + "." + k, k, free or k == "args", out)
+			unknown_keys(base[k], top[k], path + "." + k, k, free or k in StoryEngine.FREE_KEYS, out)
 	elif top is Dictionary and base is Array:
 		var m := {}
 		for i in (base as Array).size():
@@ -82,7 +82,7 @@ static func missing_words(base: Variant, top: Variant, path: String, key: String
 			if k in ["_doc", "_src", "schema"]:
 				continue
 			var tv: Variant = (top as Dictionary).get(k) if top is Dictionary else null
-			missing_words(base[k], tv, path + "." + k, k, free or k == "args", out, n)
+			missing_words(base[k], tv, path + "." + k, k, free or k in StoryEngine.FREE_KEYS, out, n)
 	elif base is Array:
 		var a: Array = base
 		if free and not a.is_empty() and a.all(func(x: Variant) -> bool: return x is String):
@@ -140,7 +140,7 @@ static func structure(v: Variant, key: String = "", free: bool = false) -> Varia
 	if v is Dictionary:
 		var d := {}
 		for k: String in (v as Dictionary).keys():
-			d[k] = structure(v[k], k, free or k == "args")
+			d[k] = structure(v[k], k, free or k in StoryEngine.FREE_KEYS)
 		return d
 	if v is Array:
 		var a := []

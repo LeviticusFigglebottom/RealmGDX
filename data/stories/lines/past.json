@@ -66,7 +66,7 @@
       "title": "A paper with your name",
       "body": "{reeve} has a paper on the desk and a hand flat on top of it. \"Came by the post rider. An old matter, another town, another name. Yours, it says.\" A thin smile. \"Papers get lost. They also get read aloud on market day. I've not decided which this one is. You might help me decide.\"",
       "task": "find out what {reeve} knows of your old name",
-      "journal": "{reeve} read your old name off the Flagon's door this morning, along with everybody else, and {reeve} is somebody who looks names up.",
+      "journal": "{reeve} saw your old name on the Flagon's door this morning, and is somebody who looks names up. You had better go first.",
       "choices": [
         {"id": "bribe", "text": "Lose it. Here's forty for the trouble.", "cost": 40, "set": {"bribed": true}, "effects": [{"do": "deed", "kind": "BRIBE", "on": "reeve"}], "next": "s4",
          "hint": "It disappears. And {reeve} knows you will pay to keep things quiet.", "result": "The paper goes into a drawer. The drawer has a lock. {reeve} keeps the key."},
@@ -81,7 +81,7 @@
       "title": "What the old remember",
       "body": "{elder} pours you something too strong and sits. \"I knew your people. I knew {tie}'s, too. You want to know about that debt?\" A long sip. \"It was never yours. {tie} took it and put your name on it, when you were too young to argue and already halfway out the gate. Everyone who knew is dead now. Except me. And them.\"",
       "task": "ask {elder} what the old debt was",
-      "journal": "{reeve} has it written that you owe, but not what for, and {tie} won't look at you. {elder} has the longest memory in {home}.",
+      "journal": "{reeve} knows that you owe, but not what for. {elder} has the longest memory in {home}, and may be able to say.",
       "choices": [
         {"id": "thank", "text": "Why tell me now?", "set": {"knows_truth": true}, "next": "s5", "hint": "Now you know. Knowing is a burden too.",
          "result": "\"Because I'm old, and I'd like to see one thing in this town end straight.\""},
@@ -111,7 +111,8 @@
       "title": "On the bridge",
       "body": "{hunter} waits on the bridge with their back to the rail, the way people do who have been pushed off bridges before. \"Days are up, near enough. Coin, a name, or I start asking around town in the loud way. Houses have doors. Doors have hinges.\" A shrug. \"Or you could try me. People do.\"",
       "task": "settle with {hunter} by coin, a name or a fight",
-      "journal": "You owe {hunter} an answer still, and the days for it are nearly up. The stone bridge is where it will be settled.",
+      "journal": "{hunter} hasn't gone, and isn't done with you, whatever was said or given. The stone bridge is where it will be settled.",
+    "because": {"s8": "{tie} has run, and you are left with nobody to hand over. {hunter} still wants an answer, and it has to be yours."},
       "clock": {"days": 5, "next": "s7", "text": "{hunter} stopped waiting. A door was kicked in on the back lane, and a neighbour of {tie}'s will not walk right again.", "effects": [{"do": "mood", "by": -3}, {"do": "rumour", "text": "A stranger hurt a man on the back lane, asking after somebody's old name."}]},
       "choices": [
         {"id": "pay_full", "text": "Eighty, and you never come back.", "cost": 80, "next": "end:reckoned", "hint": "The price went up. It always does.",
@@ -183,7 +184,8 @@
       "title": "The south road at dusk",
       "body": "You meant to slip away. {hunter} is sitting on a milestone on the south road, bandaged and patient. \"Thought so. You run the same way you walk.\" They do not draw. \"I'm tired. You're tired. Here's my last offer: you go, you stay gone, and I tell my people the name's dead. Or you go back to {home} and take what's coming. I'm not chasing anybody else down this road.\"",
       "task": "tell {hunter} whether you leave for good",
-      "journal": "You are leaving. {hunter} has gone ahead down the south road, and sits where everybody who leaves has to pass.",
+      "journal": "You mean to be gone by dusk, down the south road. {elder} has seen {hunter} go out by it, not an hour ago.",
+    "because": {"s7/lost": "You lost, and there's no staying in {home} after that. The south road is the way out, and {hunter} knows it as well as you do.", "adapt": "{home} has fallen, and the south road is the one way left to you. {hunter} is on it already."},
       "choices": [
         {"id": "gone", "text": "I'm gone. Tell them I'm dead.", "next": "end:gone", "hint": "{home} will tell stories about you. You will not be there to correct them.", "result": "{hunter} gets up off the milestone, stiffly. \"Dead of what?\" You think about it. \"Fever,\" says {hunter}. \"Nobody asks about fever.\""},
         {"id": "back", "text": "No. I'm going back to answer for it.", "next": "end:answered", "hint": "A fine, and the town's eyes on you. But it ends.", "result": "{hunter} looks at you for some time. \"Well, I'm not carrying you,\" and moves over, so you can sit down first."}

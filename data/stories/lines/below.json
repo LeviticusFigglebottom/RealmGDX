@@ -40,7 +40,7 @@
       "title": "The Gravedigger's Opinion",
       "body": "{gravedigger} leans on a spade with the patience of someone paid by the hole. 'A king? Lovely. Kings don't come up through the clay. Damp does. Rot does. The ground by the barrow is warm in winter, and everything I put in it comes out the wrong colour.' A spit. 'And {wearer}'s grave is empty. Dug it myself, filled it myself, and now it's a hole with opinions. Sickness, mark me. Something sick under there, and it's getting out.'",
       "task": "ask {gravedigger} what is wrong with the ground",
-      "journal": "{scholar} says to ask {gravedigger} next, who'll tell you that {scholar} is mad, and who is wrong about everything except graves.",
+      "journal": "{scholar} has the king's side of it. {gravedigger} digs the graves by the barrow, and tells it another way.",
       "choices": [
         {"id": "drink", "text": "Buy a drink and hear the rest.", "cost": 8, "hint": "A few coppers. {gravedigger} talks better wet.",
          "result": "Two cups in, you hear about the lime: quicklime and stone, the old way to shut a sick pit. 'Costs a fortune. Works, mostly.'",
@@ -81,7 +81,7 @@
       "title": "The Seam",
       "body": "{miner} has silver dust in every crease of both hands and none in the purse. 'Don't care what it is. Kings, plague, grandmothers' promises. There's a seam under this valley thick as your arm, and it runs right under that barrow. I broke through at the quarry face last week.' A long drink. 'Heard breathing. Slow. Big. I stopped digging. Didn't stop wanting to. Clear it, or tell me it can't be cleared. Either way I'll know where I stand.'",
       "task": "ask {miner} why the digging stopped",
-      "journal": "{elder} says that something lives down there. {miner} has been digging towards it from the quarry, and stopped last week.",
+      "journal": "{elder} says that something is down there. {miner} was digging towards it from the quarry, and stopped all at once last week.",
       "choices": [
         {"id": "deal", "text": "Show me where you broke through.", "hint": "Free. You'll owe {miner} the seam if you reach it.",
          "result": "A crack in the quarry face, warm air sighing in and out of it, slow as a sleeper. {miner} presses a bag of blasting powder on you. 'In case. Bring me back the seam.'",
@@ -148,7 +148,7 @@
       "title": "Lamp Out",
       "body": "The lamp dies. In the full dark {scholar}'s voice comes from the left and from the right at once, and only one of them is {scholar}. Then a hand finds your collar: dirt under the nails, a smell of beer. 'It's {gravedigger}. Followed you. Somebody has to bury you properly.' You are pulled along a wall by touch. 'Don't answer anything that calls you by name. The living don't need to.'",
       "task": "follow {gravedigger} out of the dark",
-      "journal": "Lost in the dark below. {gravedigger} has you by the collar.",
+      "journal": "The string is gone and the lamp is going, and you aren't alone down here.",
       "choices": [
         {"id": "follow", "text": "Hold on and follow.", "hint": "You come out where it wants you, bruised.",
          "result": "You come out into lamplight that nobody lit.",
@@ -163,7 +163,7 @@
       "title": "The One Who Came Back",
       "body": "It stands in the passage wearing {wearer}: the face, the burial shirt, the tilt of the head. It smiles with the wrong number of teeth. 'You're the one asking about me,' it says, in {wearer}'s voice, kindly. 'Everybody asks about the king. Nobody asks what he was king of.' It does not step aside. Behind it, a door of black stone, warm air, and the sound of something very large being patient.",
       "task": "face the thing that has {wearer}'s name",
-      "journal": "Something down here has heard you coming. It has {wearer}'s shape, and stands in the way.",
+      "journal": "Something down here has heard you coming. It stands in the passage ahead, and doesn't move aside.",
       "choices": [
         {"id": "fight", "text": "Put it back in the ground.", "hint": "A hard fight in a narrow place. Lose, and it walks up into {home}.",
          "fight": {"role": "wearer", "hp": 70, "damage": 12, "win": "s8", "lose": "s7b"}},
@@ -182,7 +182,7 @@
       "title": "It Walked Up",
       "body": "You wake at the arch with grit in your mouth and no memory of the climb. By the time you reach {home} it is already there: walking the lanes in {wearer}'s shirt, knocking on doors, asking for people by name. {gravedigger} found it by the well and put it down with a spade and a great deal of language. 'It's in the pit now, under lime. Something's still breathing down there, mind. Your business, or nobody's.'",
       "task": "tell {gravedigger} whether you go down again",
-      "journal": "It got past you, and followed you up into {home}. {gravedigger} has stopped it, for now.",
+      "journal": "It got past you, and was up in {home} before you were. {gravedigger} has stopped it, for now.",
       "choices": [
         {"id": "back", "text": "Back down. All the way, this time.", "hint": "You go down hurt, and the town saw you fail.",
          "result": "{gravedigger} hands you the long spade without a word.",

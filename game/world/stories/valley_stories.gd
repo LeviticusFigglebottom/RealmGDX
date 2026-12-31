@@ -854,7 +854,7 @@ func choose(lv: Node, id: String) -> Dictionary:
 			var nst := e.stage_of(nrun)
 			var ncast: Dictionary = (nrun["cast"] as Dictionary).get(String(nst.get("who", "")), {})
 			var wait_left := maxi(0, e.due_day(nrun) - e.day)
-			var j := next_words(e.fmt(slot, nrun, String(nst.get("journal", ""))), ncast, StoryEngine.spot_of(nst, wait_left))
+			var j := next_words(e.fmt(slot, nrun, e.why_of(nrun)), ncast, StoryEngine.spot_of(nst, wait_left))
 			var ways: Array = [_choice("close", StoryEngine.word("leave"))]
 			var al: Dictionary = nst.get("along", {})
 			if not al.is_empty() and wait_left > 0:

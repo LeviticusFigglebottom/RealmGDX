@@ -10,6 +10,7 @@ extends SceneTree
 ##        an unknown effect; a dead-end stage
 ##   SL5  every step after the first has a cause: its journal sentence names somebody he has met on some way there, or a deed of his
 ##        ("you ..."), in both themes; planted: the sentences as they were ("{hunter} wants sixty in coin, or a name ...") are found out
+##   SL6  a step reached by several ways says the reason of the way he came ("because"); planted: a reason for a way that leads elsewhere
 ##   godot --headless --path game --script res://tests/stories/test_story_lines.gd   (exit = failures)
 
 const WANT: Array[String] = ["war", "crown", "below", "faith", "guilds", "wild", "past"]
@@ -102,11 +103,16 @@ func _causes() -> void:
 		for sid: String in def["stages"]:
 			if sid == String(def["start"]):
 				continue
-			for says: String in [String(def["stages"][sid]["journal"]), String(other["stages"][sid]["journal"])]:
+			for says: String in [String(def["stages"][sid]["journal"]), String(other["stages"][sid]["journal"])] + (def["stages"][sid].get("because", {}) as Dictionary).values() + (other["stages"][sid].get("because", {}) as Dictionary).values():
 				n += 1
 				if not has_cause(def, sid, says):
 					idle.append("%s/%s: %s" % [lid, sid, says])
 	_gate("SL5", idle.is_empty() and n > 150, "%d steps, each with the one or the deed that leads there" % n, idle)
+	var e := StoryEngine.new()
+	var why := func(from: String) -> String: return e.why_of({"line": "guilds", "stage": "g7", "from": from})
+	_gate("SL6", String(why.call("g6/won")).contains("was carrying") and String(why.call("g5/crack")) == String(StoryEngine.line("guilds")["stages"]["g7"]["journal"]) and why.call("") == why.call("g5/crack"),
+		"why he goes on is said by the answer that led there; a save without it hears the step's own", [why.call("g6/won"), why.call("")])
+	_caught("SL6", "a reason for a way that leads elsewhere", func(d: Dictionary) -> void: d["stages"]["s3"]["because"] = {"s7": "You said so."}, "does not lead there")
 	var past := StoryEngine.line("past")
 	_gate("SL5", not has_cause(past, "s2", "{hunter} wants sixty in coin, or a name, for an old debt.") and not has_cause(past, "s3", "{reeve} at the realm hall holds a warrant.")
 		and has_cause(past, "s2", "{tie} says that the stranger will talk to nobody else."), "planted: a sentence without a cause is found out")
@@ -115,6 +121,7 @@ func _causes() -> void:
 func _run() -> void:
 	var all := StoryEngine.validate_all()
 	_gate("SL1", bool(all["ok"]) and int(all["lines"]) > 0, "%d line files validate" % int(all["lines"]), all["errors"])
+	_causes()
 	var ids := StoryEngine.line_ids()
 	var missing: Array[String] = []
 	for w: String in WANT:
