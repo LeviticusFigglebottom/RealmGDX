@@ -1,0 +1,5 @@
+# Request 1231_224201_people-menu7-p4
+- lane: people-menu7-p4
+- branch: claude/prod-people-p4-menu
+- commit: c91375b291be73b89eb41ff89161192b0e95cefd
+- suites: test_talk_menu test_talk_stakes test_talk_look test_talk_scenes test_talk_named test_look_choices test_ws3_talk test_ws3_hamlet_talk_live test_life_regard test_flagon_first_minute test_talk_face_valley test_talk_face_hamlet test_life_companions test_take_over_servant test_take_over_lord test_z_one_teacher test_kin_greets test_valley_errands test_first_evening_keys test_opening test_valley_memory_journey test_orientation_live
