@@ -1536,6 +1536,7 @@ $godotSuites = @(
     @{ Name = "test_fauna_life"; Script = "res://world/fauna/tests/test_fauna_life.gd" },
     @{ Name = "test_big_foe_camera"; Script = "res://actors/player/tests/test_big_foe_camera.gd" },
     @{ Name = "test_whole_or_gone"; Script = "res://actors/player/tests/test_whole_or_gone.gd" },
+    @{ Name = "test_tall_foe_in_hall"; Script = "res://actors/player/tests/test_tall_foe_in_hall.gd" },
     @{ Name = "test_wall_camera"; Script = "res://actors/player/tests/test_wall_camera.gd" },
     @{ Name = "test_hero_framing"; Script = "res://actors/player/tests/test_hero_framing.gd" },
     @{ Name = "test_vault_warden_body"; Script = "res://scenes/dungeon/tests/test_vault_warden_body.gd" },
