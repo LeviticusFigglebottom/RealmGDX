@@ -31,7 +31,7 @@ everything that can be worked, the wheel turned to it; does a click put the page
 | `test_mouse_title_screens` | Title, New Journey, Advanced, Load, Credits, Codex, Co-op, Settings, Mods, creator | 40 of 40 |
 | `test_mouse_every_card` | every lane's card, 1600x900 and the largest text on 914x514 | 180 different cards, each at both sizes: 1458 of 1458 |
 | `test_mouse_every_page` | 124 valley windows: hub, ledger, stations, meetings, sites, waystones, shops, chest, talk, rest, start choice, photo mode, Settings | whole at normal text but for the Chronicle Book (row 6), which stays red until INTERFACE's Close is joined; section 4 for the largest |
-| `test_mouse_every_page_hamlet`, `_inn`, `_vault` | their stations, tables, talks, pause menus, the altar and its seals | inn: all green; Vault: 91 of 91; hamlet: HAMLET |
+| `test_mouse_every_page_hamlet`, `_inn`, `_vault` | their stations, tables, talks, pause menus, the altar and its seals | inn: all green; Vault: 91 of 91; hamlet: 75 of 75 (alone on the box: it wants 5 GB and more) |
 | `test_mouse_business` | thirteen pieces of business from beginning to end, the pointer moved as a hand moves it | 56 rows green on the cures |
 | `mouse_window_probe.gd` (by hand, needs a display) | the system's own pointer over seven kinds of page | free on 7 of 7 with the cure, on 4 of 7 before |
 
