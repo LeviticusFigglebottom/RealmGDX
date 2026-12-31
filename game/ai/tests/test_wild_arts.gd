@@ -223,13 +223,13 @@ func _told() -> void:
 	var arts: Dictionary = (DataRoot.load_json("monsters/wilds.json") as Dictionary).arts
 	var words: Dictionary = ThemeData.table("monsters/species.json").species
 	var tells := {"calls": "calls you", "smoke": "wet leaves", "knocks": "one knock", "undone_by": "Throw water", "grave": "Take fire to him"}
-	var heard := {"calls": "call", "smoke": "smoke", "knocks": "knock", "grave": "dog"}
+	var heard := {"calls": "call", "smoke": "smoke", "knocks": "knock", "grave": "dog", "sign": "sign"}
 	var v := CreatureVoices.new(1)
 	for sp: String in arts:
 		for art: String in arts[sp]:
 			var said := (words[sp].rumours as Array).any(func(l: String) -> bool: return l.contains(String(tells.get(art, "no words for it"))))
 			var row: Dictionary = v._monster(sp).get(String(heard.get(art, "")), {})
-			_ok(said and (not heard.has(art) or String(row.get("caption", "")) != ""), "WA5 %s: %s is spoken of%s" % [sp, art, " and heard" if heard.has(art) else ""])
+			_ok((said or art == "sign") and (not heard.has(art) or String(row.get("caption", "")) != ""), "WA5 %s: %s is %s" % [sp, art, "heard" if art == "sign" else "spoken of and heard" if heard.has(art) else "spoken of"])
 			_ok(CreatureLibrary.has(sp) and (art != "calls" or MonsterLook.clips(sp).has(String(arts[sp].calls.shows))) and (art != "knocks" or MonsterLook.clips(sp).has("knock")), "WA5 %s has the clip for it" % sp)
 
 
@@ -347,7 +347,8 @@ func _word_of(species: String, key: int, night: bool, planted: bool) -> Array:
 	var b := _band(species, 2, key)
 	b.by_day = not night
 	if planted:
-		b.arts = {}
+		b.arts = b.arts.duplicate()
+		b.arts.erase("sign")
 	var one := b.cell_to_world(b.occupants[0].cell)
 	var got := ["", 0.0]
 	var d := 60.0
@@ -363,6 +364,7 @@ func _word_of(species: String, key: int, night: bool, planted: bool) -> Array:
 ## WA11: whoever walks on hears of each of the lands' beasts at 30 m and more: going round them is the way past that costs nothing.
 func _signs() -> void:
 	var voices := CreatureVoices.new(1)
+	voices._ear = Vector3.ZERO
 	var heard := []
 	voices.play = func(cue: StringName, _p: Vector3, _db: float, reach: float, _pitch: float, caption: String) -> void: heard.append([cue, reach, caption])
 	var since: Dictionary = (DataRoot.load_json("monsters/wilds.json") as Dictionary).since
