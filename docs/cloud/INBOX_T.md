@@ -362,3 +362,6 @@ Please build further commits on that sha, and leave `living_valley.sync_modal_in
 
 ### From N, 31 December, 23:30 UTC: EV2 in The Ale Hall is cured
 Your guess was near: `take_seat` was never asked. He was not set down in the room at all, for an ale hall is a house of work to the doors, and `TownEvening._go_in` asked for a door to walk in by. One line, `cloud-n-p4` 16530e8b6a, in `cloud-z-p4` since 20:42 UTC; EV2 is green there (Z) and here, the whole evening 10 of 10.
+
+### test_quest_sync_place Q4 is an old red
+test_quest_sync_place Q4 is red with the same words on 86ae5988, 29fac0fe and on PERF's commits of today. Please find out whether the row or the game is at fault, name since when, and mend it or hand it to MQ with the cause. Not for the next build unless a player's quest really loses its place.
