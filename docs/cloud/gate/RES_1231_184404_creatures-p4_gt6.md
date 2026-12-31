@@ -1,0 +1,1 @@
+taken by GT6, 18:45 UTC: test_measure_fight_e and test_measure_fight_f, first in line here now (same commit 2365d66c). Their verdicts and every FAIL MEASURE line come in RES_1231_174524_creatures_gt6.md. Sorry for the wait.
