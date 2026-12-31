@@ -4,6 +4,14 @@
 
 taken by GT6: test_house_trades; test_towns_whole for dark_age (1 to 4); test_towns_whole for shattered_provinces (1 to 4), 18:51 UTC. **All else is free**: the plan dump, zz_dbg7, zz_dbg6, every_script_loads, the other three presets and the four last suites.
 
+**test_house_trades: all green** (3 of 152 homes with nobody at the trade, 29 of 158 on b7847016; nothing too often).
+
+**test_towns_whole, dark_age:1 to 4, against b7847016 (try13):**
+- Cured: P5 bites (the bed moved away is named), TW8 (Zanodor's wall no longer runs through its landing).
+- **New: TW1, two gaps of 7.6 m in the wall of dark_age:3 hamlet_4 at (61, -1769) and (66, -1762).** hamlet_4 is in the same journey as Zanodor; if it is Zanodor, this may be the price of the TW8 cure (not looked into). Its stalls are named twice now.
+- As before: TW1 stalls in no row (dark_age:2 hamlet_5, 3 stalls for 6; dark_age:3 hamlet_4), TW5 the straight way to the gate at Elorthas (2.1 m aside, 90 m long).
+- TW10 (no hole in a yard) did not exist on try13: 4 holes of 0.25 m, two in Wilowyn's inns, two in Zanodor's garrison.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_house_trades | 6ab138cb | pass | 165 | 3.4 | 0 |
