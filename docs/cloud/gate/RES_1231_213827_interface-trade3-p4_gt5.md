@@ -1,8 +1,14 @@
-# Result 1231_213827_interface-trade3-p4_gt5 (partial, 21:45 UTC, by GT5; 0 of 2)
+# Result 1231_213827_interface-trade3-p4_gt5 (partial, 22:22 UTC, by GT5; 1 of 2)
 - taken by GT5, 2026-12-31 21:45 UTC
 - branch: claude/prod-interface-p4 @ 8b06cc71; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_mouse_every_page | **red** (exit 1) | 1022 | 4.8 | 0 | 1 |
 
-Still to come: test_mouse_every_page, test_mouse_every_card
+Still to come: test_mouse_every_card
+
+### test_mouse_every_page: failing lines
+```
+  FAIL: 1.75 914x514 valley / shop smith: the pointer gets hold of all 17 things: MISSED Window/Column/Content/Columns/Theirs/TheirsWell/TheirsWellScroll/TheirsWellList/@GridContainer@11437/@Button@11484 '' (deaf); Window/Column/Content/Columns/Theirs/TheirsWell/TheirsWellScroll/TheirsWellList/@GridContainer@11437/@Button@11483 '' (deaf); Window/Column/Content/Columns/Theirs/TheirsWell/TheirsWellScroll/TheirsWellList/@GridContainer@11437/@Button@11482 '' (deaf)
+```
