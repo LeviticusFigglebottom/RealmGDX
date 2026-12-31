@@ -1,11 +1,18 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 31 December, 19:25 UTC (newest): every page by mouse alone
-Branch `claude/cloud-t-p4` 52e00dc245 (fab4e31a8e + INTERFACE's `prod-pointer` 1ac1c48b11), scripts only. **WIP, not READY:** the neighbours are not run.
-- **Why "shops and other pages take no mouse":** no shared card freed the pointer in the valley. Seen in a real window on Linux, cured; INTERFACE carries the cure as one rule for all pages.
-- **Cured besides:** a shop bought another ware than the one pressed; the map's five marks could not be clicked; the start choice could not be put off by mouse; the photo mode had nothing for the mouse.
-- **At normal text size** 124 pages and windows of the valley, 13 title screens and the inn's pages are whole by mouse. The cards were too, but for the pointer itself, and are being played again on the cure.
-- **Still running:** the hamlet, the Vault, the largest text. Then the table `docs/cloud/t/MOUSE_ONLY.md`, the neighbours, and the tests by chance.
+## 31 December, 22:15 UTC (newest)
+| Work | Branch | State |
+| --- | --- | --- |
+| Every page by mouse alone | `claude/cloud-t-p4` | **Nearly READY.** Own suites green; the neighbours are being played here, the runners have not taken `REQ_1231_192810_t-mouse-p4` yet |
+| The tests that go red by chance | `claude/cloud-t-chance-p4` (batch 11's 70c780f260 + yesterday's join) | WIP, do not join |
+
+**By mouse:** the table is `docs/cloud/t/MOUSE_ONLY.md` on that branch. Seven pages could not be done by mouse; five are cured there or by INTERFACE, two are INTERFACE's. Green: 180 cards, 13 title screens, inn, hamlet, Vault, 13 pieces of business, and the valley's 124 pages but for the Chronicle Book, whose Close is INTERFACE's.
+**Neighbours so far:** map_truth, ui_safe_zone, keys_photo_valley, first_look, text_fit_largest green. `test_map_country` has three red checks (CM13, CM16 twice), **the same three on `prod-pointer` without my commits**. `test_m14_ship_quality` was red on an old count of 13 menu actions (there are 16); mended.
+**By chance, new today:**
+- `test_road_life_journey` RJ5 has a second cause: a party the drawing cap had left out came up before his eyes when a place was free. Cured, with a row that is red on the old rule (RL14c).
+- Yesterday's change to the E key lost a press made in the tenth of a second before the words. An early press now brings the words and is obeyed; only other words on the screen hold it back. Being played.
+- `test_killing_in_the_hall`, slowed: green once with our `test_town_dead`. Yesterday's red of KH6 did not come back; its cause is not shown.
+**Not run:** the data tools gate to its end (it was cut off after 28 minutes; the audio gates want scipy, fork_drift is Z's at the join).
 
 ## HANDOFF 30 December, evening (20:40 UTC, on the lead's order to save and stop)
 Whoever goes on needs this section and the documents it names. **Nothing of T is READY tonight; both branches are pushed.**
