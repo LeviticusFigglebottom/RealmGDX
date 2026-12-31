@@ -1334,3 +1334,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 17:42 UTC: GT3 takes of 1231_174016_nature (099aba2d): test_place_bodies test_dg_bodies_a test_dg_bodies_b test_place_sod test_plants_in_place test_roadside_clear. Results in RES_1231_174016_nature_gt3.md.
 - 2026-12-31 17:44 UTC: GT3 takes 1231_174210_dungeons-king-p4 whole and the third list of 1231_174211_dungeons-lords-p4 (141b356d); the first two lists are free. The toolchain is still building.
 - 2026-12-31 17:50 UTC: GT3 takes of 1231_175012_db-halls-p4 (c5925e6c): test_db_boss_duels test_lord_rooms. Results in RES_1231_175012_db-halls-p4_gt3.md.
+- 2026-12-31 17:53 UTC: GT3 takes of 1231_175249_nature (08faaeb4): test_place_bodies test_dg_bodies_b test_place_sod. Results in RES_1231_175249_nature_gt3.md.
