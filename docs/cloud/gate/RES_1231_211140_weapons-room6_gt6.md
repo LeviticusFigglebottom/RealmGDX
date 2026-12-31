@@ -4,6 +4,11 @@
 
 taken by GT6: suites test_tall_foe_in_hall, test_room_lens_places, test_lock_choice, test_camera_lock_mouse, 21:13 UTC. **What is not named here is free.**
 
+**test_tall_foe_in_hall on d22897e2: 3 of 7 (1 of 7 on fb4f15ba), the lens is at work here now:**
+- TF3 green: at most 13 % ceiling (100 % before).
+- TF1: 4 and 3 of 24 pictures not whole (10 and 8 before), **all that are named stand in the corner**, where the arm has 0.1 to 0.3 m; in two of them, without a view of his own, he is not in the picture at all.
+- TF2: 129 and 141 of 1238 ticks, 0.88 and 0.42 s on end (309 and 322; 1.60 and 1.38 s), and only by the soles, a hair over the edge (-1.01).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_tall_foe_in_hall | d22897e2 | **FAIL** rc=4 | 50 | 3.6 | 0 |
