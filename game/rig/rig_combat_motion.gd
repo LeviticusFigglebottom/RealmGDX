@@ -189,7 +189,7 @@ static func dodge_body(kind: StringName, local_dir: Vector3, u: float) -> Dictio
 		return _roll(d, u)
 	if kind == &"quick" or kind == &"step":
 		# A sidestep (or a first-person step): low, the trunk leaning into the move, the trailing leg pushing off.
-		var big := 1.0 if kind == &"quick" else 0.6
+		var big := lerpf(1.0, 0.6, absf(d.z)) if kind == &"quick" else 0.6      # (bent deep, going ahead, his feet came too short and slid)
 		var lean := Vector3(-d.z * 16.0, 0.0, d.x * 20.0) * crouch * big   # pitch toward a forward move, roll toward a side
 		var bend := rad_to_deg(acos(1.0 - 2.4 * crouch * big / 6.0))      # (he squats over his soles)
 		var push_r := clampf(d.x, 0.0, 1.0)                                # moving left: the right leg pushes

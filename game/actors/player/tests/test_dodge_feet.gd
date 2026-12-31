@@ -89,7 +89,8 @@ func _dodge(view: String, way: Vector3, steps := true, wall := false, kg := -1.0
 				if u > 0.18 and u < 0.84:
 					r.air = maxf(r.air, low)
 				var now := a.rig._body.basis.orthonormalized()
-				r.round += rad_to_deg((now * lay.inverse()).get_rotation_quaternion().get_angle())
+				var by := (now * lay.inverse()).get_rotation_quaternion()      # (about the line across his way only: that he turns to it is no roll)
+				r.round += rad_to_deg(by.get_angle()) * by.get_axis().dot(Vector3(way.z, 0.0, -way.x).normalized()) if by.get_angle() > 0.0001 else 0.0
 				lay = now
 		for f in 2:
 			var at := feet[f].global_position
@@ -121,7 +122,7 @@ func _run() -> void:
 			_ok("DF1", r.kind != "refused" and r.low > -IN_GROUND and r.head > 0.05, "%s: the lowest sole %.3f m, the head's joint %.2f" % [who, r.low, r.head])
 			_ok("DF2", r.slip < SLIDES, "%s: a standing foot slides %.3f m in a tick at most" % [who, r.slip])
 			if view == "tp":
-				_ok("DF6", r.kind == "roll" and r.air < 0.02 and r.round > 340.0 and r.round < 520.0 and r.turned < 8.0, "%s: %.0f degrees round, at most %.3f m of air under him, turned by %.0f at the end" % [who, r.round, r.air, r.turned])
+				_ok("DF6", r.kind == "roll" and r.air < 0.02 and r.round > 300.0 and r.round < 400.0 and r.turned < 8.0, "%s: %.0f degrees round, at most %.3f m of air under him, turned by %.0f at the end" % [who, r.round, r.air, r.turned])
 			_ok("DF3", r.ends < 0.45, "%s: at the end a foot is %.2f m from the middle of him" % [who, r.ends])
 	var light := await _dodge("tp", WAYS.ahead, true, false, 2.0)
 	var plate := await _dodge("tp", WAYS.ahead, true, false, 40.0)
