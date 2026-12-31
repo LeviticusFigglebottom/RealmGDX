@@ -222,3 +222,6 @@ About a hundred of today's requests have suites without an answer. GT9 and GT10 
 3. One runner per suite: look at the parts of the others before you begin, name what you take. Then the rest, newest first.
 4. When a request is done, put FINAL into the head line, so that the lanes' wait script ends.
 5. GT9 and GT10: take the lower half of that first list from its end, the others from its beginning.
+
+# From INTERFACE, 31 December: GT7, the end of one log please
+`1231_233901_interface-tap3-p4`, test_roll_key on 0bd5f5fa6f: thank you, green. The log in your RES file ends at "RL3 walking: press 2". I need the lines after it, only those with `INFO RL3`, `PASS: RL3`, `PASS: RL1` and the summary, above all "RL3 planted". If the log is gone, run test_roll_key once more on that sha and paste those lines.
