@@ -1,4 +1,4 @@
-# Result 1231_180618_dungeons-middling-p4_gt3 (part, 3 to come, 18:10 UTC, by GT3)
+# Result 1231_180618_dungeons-middling-p4_gt3 (part, 3 to come, 18:12 UTC, by GT3)
 - branch: claude/prod-dungeons-trial5-p4 @ 4f2c75407; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: c_plain_tell0.35_draughts2, d_plain_tell0.20_draughts2, e_steps_out.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -10,6 +10,10 @@ TABLE game out3 reader new won 0 of 10   [a_dodge_draughts2]
 TABLE game out1 reader new won 9 of 10   [b_plain_tell0.50_draughts2]
 TABLE game out2 reader new won 2 of 10   [b_plain_tell0.50_draughts2]
 TABLE game out3 reader new won 1 of 10   [b_plain_tell0.50_draughts2]
+TABLE game out1 reader new won 3 of 10   [c_plain_tell0.35_draughts2]
+TABLE game out2 reader new won 0 of 10   [c_plain_tell0.35_draughts2]
+TABLE game out1 reader new won 0 of 10   [d_plain_tell0.20_draughts2]
+TABLE game out2 reader new won 0 of 10   [d_plain_tell0.20_draughts2]
 ```
 
 **Every line, whole, of the runs that have ended:**
