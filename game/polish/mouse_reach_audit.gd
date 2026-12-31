@@ -29,7 +29,12 @@ static func move(vp: Viewport, at: Vector2, mask := 0) -> void:
 	e.position = at
 	e.global_position = at
 	e.button_mask = mask
+	e.relative = at - (_last.get(vp.get_instance_id(), at) as Vector2)
+	_last[vp.get_instance_id()] = at
 	vp.push_input(e, true)
+
+
+static var _last := {}            # the last place the engine was told, by viewport
 
 
 static func button(vp: Viewport, at: Vector2, down: bool, which := MOUSE_BUTTON_LEFT) -> void:
@@ -69,32 +74,60 @@ static func wheel_to(c: Control, vp: Viewport) -> String:
 		if p is ScrollContainer:
 			boxes.insert(0, p as ScrollContainer)
 		p = p.get_parent()
-	for box: ScrollContainer in boxes:
-		for _i in WHEEL_MOST:
-			if not is_instance_valid(c) or not is_instance_valid(box):
-				return "went away under the wheel"
-			var room := box.get_global_rect()
-			var r := c.get_global_rect()
-			if room.grow(1.0).encloses(r) or (r.position.y <= room.position.y + 1.0 and r.end.y >= room.end.y - 1.0):
-				break
-			var part := seen_part(box, vp)
-			if not part.has_area():
-				return "its scroll box is off screen"
-			var at := _wheel_spot(box, part, vp)
-			var side := r.end.x > room.end.x + 1.0 and r.position.x > room.position.x
-			var up := r.position.y < room.position.y
-			var before := Vector2i(box.scroll_horizontal, box.scroll_vertical)
-			var which := MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN
-			if r.position.y >= room.position.y - 1.0 and r.end.y <= room.end.y + 1.0:      # beside, not above or below
-				which = MOUSE_BUTTON_WHEEL_DOWN if side else MOUSE_BUTTON_WHEEL_UP
-			button(vp, at, true, which)
-			button(vp, at, false, which)
-			await _frames(vp)
-			if is_instance_valid(box) and Vector2i(box.scroll_horizontal, box.scroll_vertical) == before:
-				break
+	# First each box is brought into view in the one round it, then the thing itself, from the outermost inward again: a
+	# thing far down an inner box stands far below everything until that box has been turned.
+	for pass_n in 2:
+		for i in boxes.size():
+			var goal: Control = c if pass_n == 1 or i == boxes.size() - 1 else boxes[i + 1]
+			var why := await _bring(goal, boxes[i], vp)
+			if why != "":
+				return why
 	if not is_instance_valid(c):
 		return "went away under the wheel"
-	return "" if _in_view(c, vp) else ("the wheel does not bring it into view" if not boxes.is_empty() else "off screen")
+	return "" if _in_view(c, vp) else ("the wheel does not bring it into view" if not boxes.is_empty() else "off screen, at %s" % str(c.get_global_rect()))
+
+
+## Turns the wheel over `box` until `c` stands in it, or as much of it as goes.
+static func _bring(c: Control, box: ScrollContainer, vp: Viewport) -> String:
+	for _i in WHEEL_MOST:
+		if not is_instance_valid(c) or not is_instance_valid(box):
+			return "went away under the wheel"
+		var room := box.get_global_rect()
+		var r := c.get_global_rect()
+		if room.grow(1.0).encloses(r) or (r.position.y <= room.position.y + 1.0 and r.end.y >= room.end.y - 1.0):
+			return ""
+		var part := seen_part(box, vp)
+		if not part.has_area():
+			return ""                      # the box round it has to move first: the second pass
+		var at := _wheel_spot(box, part, vp)
+		var side := r.end.x > room.end.x + 1.0 and r.position.x > room.position.x
+		var up := r.position.y < room.position.y
+		var before := _stand(at, vp)
+		var which := MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN
+		if r.position.y >= room.position.y - 1.0 and r.end.y <= room.end.y + 1.0:      # beside, not above or below
+			which = MOUSE_BUTTON_WHEEL_DOWN if side else MOUSE_BUTTON_WHEEL_UP
+		var gap := absf((r.position.y - room.position.y) if up else (r.end.y - room.end.y))
+		button(vp, at, true, which)
+		button(vp, at, false, which)
+		await _frames(vp)
+		if _stand(at, vp) == before or not is_instance_valid(c):
+			return ""                      # neither this box nor one inside it under the pointer goes on
+		var now := c.get_global_rect()
+		if (now.position.y > room.end.y and up) or (now.end.y < room.position.y and not up and gap > 0.0):
+			return ""                      # past it: the step is longer than the box is high
+	return ""
+
+
+## How far every scroll box under the pointer has been turned: a box inside another takes the wheel first, up to its end.
+static func _stand(at: Vector2, vp: Viewport) -> Array:
+	move(vp, at)
+	var out: Array = []
+	var n: Node = vp.gui_get_hovered_control()
+	while n != null and n != vp:
+		if n is ScrollContainer:
+			out.append([n.get_instance_id(), (n as ScrollContainer).scroll_horizontal, (n as ScrollContainer).scroll_vertical])
+		n = n.get_parent()
+	return out
 
 
 static func _wheel_spot(box: ScrollContainer, part: Rect2, vp: Viewport) -> Vector2:
@@ -298,7 +331,7 @@ static func find_button(root: Node, what: String) -> BaseButton:
 
 ## The page's own way out for the hand: a button that says so. Null when it has none.
 static func way_out(root: Node) -> BaseButton:
-	for word: String in ["Close", "Leave", "Farewell", "Resume", "Back", "Done"]:
+	for word: String in ["Close", "Leave", "Farewell", "Resume", "Back", "Done", "Later"]:
 		var b := find_button(root, word)
 		if b != null:
 			return b

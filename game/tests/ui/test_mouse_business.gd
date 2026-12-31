@@ -251,9 +251,47 @@ func _market() -> void:
 	h.ok(why == "" and v.session.purse.coin(0) < purse and "GoodRow_" + String(s.get(&"_selected_good_id")) == nm, "MB4 bought, the purse %d -> %d, said: '%s' %s" % [purse, v.session.purse.coin(0), String(s.get(&"_error_message")), why])
 
 
+## MB5: the hero's own marks. The name of a sign stands over the signs: they must not step away from under the pointer.
+func _marks(s: Control) -> void:
+	var bad: Array = []
+	var n := 0
+	for k: String in s.get(&"MARK_KINDS"):
+		var b := s.find_child("Mark_" + k, true, false) as Button
+		if b == null:
+			continue
+		n += 1
+		var felt := [false]
+		b.button_down.connect(func() -> void: felt[0] = true)
+		await _click(b)
+		if not felt[0]:
+			bad.append(k)
+	h.ok(n >= 3 and bad.is_empty(), "MB5 each of the %d signs for a mark takes a click%s" % [n, " but " + str(bad) if not bad.is_empty() else ""])
+	var laid := s.find_children("MarkRow_*", "", true, false).size()
+	h.ok(laid >= 1, "MB5 the marks laid stand in the list (%d)" % laid)
+	(s.get_script() as GDScript).set(&"planted_no_room", true)
+	v.hud_orchestrator.close_screens()
+	s = await _hub(&"map")
+	s.call(&"refresh")
+	await h.settle(10)
+	for r: Node in s.find_children("MarksHead", "Label", true, false):
+		(r as Label).custom_minimum_size.y = 0.0
+	await h.settle(3)
+	var e := s.find_child("Mark_" + String((s.get(&"MARK_KINDS") as Array)[0]), true, false) as Control
+	var ys := {}
+	var at := e.get_global_rect().get_center()
+	for _i in 8:
+		Mouse.move(h.vp, at)
+		await process_frame
+		ys[e.get_global_rect().position.y] = true
+	h.ok(ys.size() > 1, "MB5 planted: without the room kept the signs step under the pointer (%s)" % str(ys.keys()))
+	(s.get_script() as GDScript).set(&"planted_no_room", false)
+
+
 func _map() -> void:
 	var s := await _hub(&"map")
 	await h.settle(20)
+	await _marks(s)
+	s = v.hud_orchestrator.screens_host.active_screen()
 	var c: Control = s.get(&"_map_canvas")
 	var r := c.get_global_rect()
 	var v0: Rect2 = c.call(&"view")
@@ -313,15 +351,9 @@ func _talk() -> void:
 	await h.settle(6)
 	var now := String((p.get(&"_text") as RichTextLabel).get_parsed_text()) if p.get(&"_text") is RichTextLabel else "?"
 	h.ok(why == "" and now != line, "MB7 the first question asked by a click is answered %s" % why)
-	for _i in 4:
-		if not ValleyTalk.of(v).is_open():
-			break
-		var last: Array = p.call(&"choice_buttons")
-		if last.is_empty():
-			break
-		await _click(last.back() as Control)
-		await h.settle(6)
-	h.ok(not ValleyTalk.of(v).is_open(), "MB7 farewell by clicks ends the talk")
+	why = await _press(p.get(&"_root") as Node, "Farewell")
+	await create_timer(2.5).timeout                  # his last word stands for two seconds
+	h.ok(not ValleyTalk.of(v).is_open(), "MB7 farewell by a click ends the talk %s" % why)
 
 
 func _board() -> void:
@@ -426,9 +458,26 @@ func _photo() -> void:
 	var yaw := pm.yaw_deg
 	await Mouse.drag(h.vp, Vector2(900, 500), Vector2(1100, 540))
 	h.ok(not is_equal_approx(pm.yaw_deg, yaw), "MB12 a drag turns the camera (%.1f -> %.1f)" % [yaw, pm.yaw_deg])
-	var b := Mouse.way_out(hud)
-	var why := await _click(b) if b != null else "no button says so"
-	h.ok(why == "" and not pm.active, "MB12 a click leaves the photo mode (%s)" % why)
+	var f := pm.filter_preset
+	var why := await _press(hud, "PhotoFilter")
+	h.ok(why == "" and pm.filter_preset != f, "MB12 'Filter' changes it (%s -> %s) %s" % [f, pm.filter_preset, why])
+	why = await _press(hud, "PhotoHide")
+	var hid := pm.hud_hidden
+	await Mouse.glide(h.vp, Vector2(1000, 500))
+	Mouse.button(h.vp, Vector2(1000, 500), true)
+	Mouse.button(h.vp, Vector2(1000, 500), false)
+	await h.settle(2)
+	h.ok(why == "" and hid and not pm.hud_hidden, "MB12 the card hidden by a click comes back with the next %s" % why)
+	var shots := [0]
+	# Without a window there is no picture to write: there the button's own call is counted.
+	if DisplayServer.get_name() == "headless":
+		(Mouse.find_button(hud, "PhotoTake") as Button).pressed.connect(func() -> void: shots[0] += 1)
+	else:
+		pm.photo_exported.connect(func(_s: int, _r: Dictionary) -> void: shots[0] += 1)
+	why = await _press(hud, "PhotoTake")
+	h.ok(why == "" and int(shots[0]) == 1, "MB12 a click takes the picture (%d) %s" % [int(shots[0]), why])
+	why = await _press(hud, "PhotoLeave")
+	h.ok(why == "" and not pm.active, "MB12 a click leaves the photo mode %s" % why)
 
 
 func _forge() -> void:

@@ -95,6 +95,8 @@ func _page(what: String, how: Array, shut_all: Callable) -> void:
 	var said := String((out as Button).text) if out is Button else "nothing"
 	var why := await Mouse.click(h.vp, out)
 	await h.settle(4)
+	if what.contains("talk"):                       # the last word stands for two seconds, then the panel goes
+		await create_timer(2.5).timeout
 	h.ok(why == "" and (not is_instance_valid(page) or not page.is_visible_in_tree()), "%s: a click on '%s' puts it away%s" % [tag, said, " (%s)" % why if why != "" else ""])
 	shut_all.call()
 	if place == "valley":
