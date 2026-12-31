@@ -196,7 +196,7 @@ func _take_ride_tie() -> void:
 	var had := (vl.get(&"_order") as Array).find("horses")
 	(vl.get(&"_order") as Array).erase("horses")
 	vl.call(&"_rebuild_provider_lists")      # the key asks the lists made from it
-	await _frames(4)
+	await _frames(40)                        # as long as for her coming back: the words are asked a piece a frame, and four were not always the whole of it
 	_ok("PLANTED", "pulled out of the key's list, she has no words", not _words().contains("Crumb"), _words())
 	(vl.get(&"_order") as Array).insert(had, "horses")
 	vl.call(&"_rebuild_provider_lists")      # the key asks the lists made from it
