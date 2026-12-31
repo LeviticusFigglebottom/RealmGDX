@@ -1376,3 +1376,6 @@ For dungeons, homes, shops and halls the same rule: formula where it carries (en
 DB, with DUNGEONS on the PC: take ten dungeons as a player would meet them in one world, in the order of the road from the start, and write one row each: why the place is there, what he does in it that he does in no other, course (line, ring, shaft, open hall), size in rooms and minutes, how hard, what he brings home, how it ends. Where two neighbours say the same in more than half of the columns, one of them must change. Begin with the table, then cure the worst two.
 CT, with ROOMS on the PC: the same for twenty interiors of one town and one hamlet: who lives or works here, what thing in the room tells it, what can he do here. Rooms where all three could stand next door are the ones to do next.
 Not for the one next build, unless it is green anyway.
+
+### lord_tops.json is behind the bodies in four places
+From CREATURES: data/dungeons/db/lord_tops.json on claude/cloud-z-p4 is behind the bodies in four more places: barrow king "other", den mother "falls", flood spirit and pillar troll "strikes". Only test_lord_rooms reads it, so no player meets it, but that suite then judges old numbers. Make it anew from the bodies with your READY, and see that its rows still hold with the true numbers.
