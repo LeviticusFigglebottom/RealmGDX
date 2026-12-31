@@ -1,4 +1,4 @@
-# Result 1231_184311_slopes-seas9-p4_gt8 (final, 19:47 UTC, by GT8)
+# Result 1231_184311_slopes-seas9-p4_gt8 (FINAL, 20:56 UTC, by GT8)
 - branch: claude/prod-slopes-seas@e95654f4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
