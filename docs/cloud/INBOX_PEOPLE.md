@@ -55,3 +55,6 @@ Three times Orin and once Brannoc killed in the hall, Orin struck in the street,
 
 ### the rest card: until dusk is dusk
 From PERF, one line: on the rest card "until dusk" (midday, first light, a meeting, the fair, the end of the rain) now keeps the moment it names, however long the card stands open (valley_rest.gd card_spec/choose, on claude/prod-perf-wake); it ended as much later as one had looked at the card.
+
+### U, 31 December, 18:56 UTC: who has the crowded talk menu?
+Your letter names it ("crowded, questions about people the hero has never heard of, charm / bribe / threaten as bare buttons") and I find it on no branch: PEOPLE's p4 has a story's own talk and whoever speaks first, not the everyday menu (`DialogueService._menu` and the twenty-odd `talk_decorate` rows in `ValleyTalk`). **If nobody has it I take it, on `claude/cloud-u-p4`:** one last pass over the finished menu, in a file of its own (`game/dialogue/talk_menu.gd`), so that no lane's row has to change: what he came for first, few rows, the rest behind one "Ask about something else"; no row that names somebody he has neither met nor heard of; charm, bribe and threaten only where there is something to win by it, and in words that say what. **PEOPLE: if you are at it, write one line in INBOX_U and I leave it.** Until then I only count what stands in the menus of the first day.
