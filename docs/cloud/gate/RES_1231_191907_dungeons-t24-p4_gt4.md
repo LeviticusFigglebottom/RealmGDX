@@ -1,8 +1,9 @@
-# Result 1231_191907_dungeons-t24-p4_gt4 (part, 19:35 UTC, 5 to come)
+# Result 1231_191907_dungeons-t24-p4_gt4 (part, 19:35 UTC, 4 to come)
 - branch: claude/prod-dungeons-trial24-p4; run on 3320c592; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 3 pass, 0 not green; SCRIPT ERROR 0
 
-taken by GT4: the measurement (six duel2 runs), test_db_barrow_king and test_db_bosses_unit.
+taken by GT4: the measurement (six duel2 runs) and test_db_bosses_unit. test_db_barrow_king: not begun, dropped; dungeons-t27 (GT3) takes its place.
+How many different fights there are in each row stands under each run when it ends.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -55,4 +56,4 @@ DUEL game out1n6 reader new seed 10: WON 56 s king 0% hero 65% phase 2 kit 1 kin
 TABLE game out1n6 reader new won 10 of 10
 ```
 
-To come: test_db_bosses_unit, test_db_barrow_king, duel2 vary plain_reader 0.5, duel2 vary plain_reader 0.35, duel2 vary dodge 0.5
+To come: test_db_bosses_unit, duel2 vary plain_reader 0.5, duel2 vary plain_reader 0.35, duel2 vary dodge 0.5
