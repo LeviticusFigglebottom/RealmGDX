@@ -141,7 +141,7 @@ func _run() -> void:
 	_gate("WM8", plain == "quiet" and short_q != "quiet" and String(D.due(full, soon, 1.0, 5, 0)["reason"]) == "quiet", "their quiet stretch is shorter than the road's, and there is one", [plain, short_q])
 	var owed := {"evening": WildEvening.begin()}
 	var passed := {"evening": {"due": true, "from_min": 5, "wait": 0, "kind": "evening_ember", "echo": ""}}
-	_gate("WM10", WildEvening.is_waited_for(owed, []) and not WildEvening.is_waited_for(passed, ["evening_ember"]) and not WildEvening.is_waited_for({"evening": {}}, []) and not WildEvening.is_waited_for({}, []),
+	_gate("WM10", WildEvening.is_waited_for(owed, [], 0.0, 720.0) and not WildEvening.is_waited_for(passed, ["evening_ember"], 9.0, 720.0) and WildEvening.is_waited_for(passed, [], 9.0, 720.0) and not WildEvening.is_waited_for(passed, [], 800.0, 720.0) and not WildEvening.is_waited_for({"evening": {}}, [], 0.0, 720.0) and not WildEvening.is_waited_for({}, [], 0.0, 720.0),
 		"while the world's own first meeting is owed the weather's wait for it, and no longer")
 	# the fire by the road: its flame must stand out of the logs that lean together over it
 	var logs := 0.0

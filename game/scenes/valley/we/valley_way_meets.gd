@@ -96,7 +96,7 @@ static func may_break_in(lv: Node) -> bool:
 		return false
 	var st := _slot_record(lv)
 	var day := _day(lv)
-	if WildEvening.is_waited_for(st, WildEncounterLog.of(lv.get(&"session")).barred(int(lv.get(&"local_slot")), WildEncounters._pacing())):
+	if WildEvening.is_waited_for(st, WildEncounterLog.of(lv.get(&"session")).barred(int(lv.get(&"local_slot")), WildEncounters._pacing()), WildEncounters.now_min(lv), RoadWeather.num("own_first_min")):
 		return false                                        # the world's own first meeting is owed: the weather's do not come before it
 	return RoadWeather.fitting(sky_of(lv)).any(func(k: String) -> bool: return RoadWeather.may_come(st, k, day))
 

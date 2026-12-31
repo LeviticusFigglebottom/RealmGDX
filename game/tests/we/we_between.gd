@@ -228,6 +228,8 @@ func _run() -> void:
 		var st := WildEncounterLog.of(v.session).slot(v.local_slot)
 		st["play_s"] = float(st["play_s"]) + float(opt["played"])
 		st["walked_m"] = float(st["walked_m"]) + float(opt["played"])
+		if not (st.get("evening", {}) as Dictionary).is_empty():      # and that it is not his first day: the world's own first meeting holds the others back then
+			st["evening"]["from_min"] = roundi(WildEncounters.now_min(v)) - 1440
 	known.clear()
 	minute = {}
 	sounds = {}
