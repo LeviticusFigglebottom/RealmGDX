@@ -2002,7 +2002,7 @@ static func ring_corners(g: Ground, poly0: PackedVector2Array, wr: Dictionary, m
 			# Where roads meet just at the wall, one leads in and another out: the gate squares to the way through, not to the one that
 			# happened to cross the ring first (it stood 37 degrees across the road into the town).
 			var met := meeting(all if wi >= roads.size() or cx.design.country_rev < RegionSwitch.QUARTERED else all.slice(0, roads.size()), at, g.c)
-			if not met.is_empty() and (absf((met[1] as Vector2).dot(d)) < 0.985 or (met[0] as Vector2).distance_to(at) > 0.8) and not _wet(cx.design, met[0], 4.0):
+			if not met.is_empty() and (absf((met[1] as Vector2).dot(d)) < (0.985 if cx.design.country_rev < RegionSwitch.TOWNED else 0.995) or (met[0] as Vector2).distance_to(at) > 0.8) and not _wet(cx.design, met[0], 4.0):
 				at = met[0]
 				d = met[1]
 				if cx.design.country_rev >= RegionSwitch.QUARTERED and gates.any(func(gn: Dictionary) -> bool: return (gn["pos"] as Vector2).distance_to(at) < gate_w + 5.0):

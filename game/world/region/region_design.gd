@@ -2479,6 +2479,30 @@ func _basins(x: float, z: float, h: float, o: PackedFloat64Array) -> float:
 const DRAIN_BY := 2.1                  # of its first ground, so far round a town or a city its people have drained the land
 const DRAIN_R := -20.0                 # a pad that levels as good as nothing (its reach is 6 m), but where it lies no pool begins (_pool_centre)
 
+const DRAINED_N := 8                   # as many as ground_pool.gdshaderinc has room for
+const DRAINED_PAST_M := 40.0           # so far past its wall: the houses before the gate too
+
+## The towns and cities (number 5 on) on whose ground no black pool of a wet land is painted (ground_pool.gdshaderinc: no height and
+## no water level knows of those): [x, z, how far, 0], always DRAINED_N of them, or none at all.
+func drained() -> PackedVector4Array:
+	var out := PackedVector4Array()
+	if country_rev < RegionSwitch.TOWNED:
+		return out
+	for rec: Dictionary in settlement_recs:
+		if not rec.has("founded_on"):
+			continue
+		var c: Vector2 = rec["pos"]
+		var far := float(rec["radius"])
+		for p: Vector2 in rec.get("own_ground", PackedVector2Array()):
+			far = maxf(far, p.distance_to(c))
+		out.append(Vector4(c.x, c.y, far + DRAINED_PAST_M, 0.0))
+	if out.size() > DRAINED_N:
+		push_error("RegionDesign.drained: %d towns, room for %d" % [out.size(), DRAINED_N])
+	if not out.is_empty():
+		out.resize(DRAINED_N)
+	return out
+
+
 ## The pools and mires round a town or a city (number 5 on) are drained: streets, yards and gardens stood in them.
 func _drain_pools() -> void:
 	if country_rev < RegionSwitch.TOWNED:

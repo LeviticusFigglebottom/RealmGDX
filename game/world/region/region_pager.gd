@@ -4189,6 +4189,8 @@ func _shown_start() -> void:
 	_cover_map = Texture2DArray.new()
 	_cover_map.create_from_images(layers)
 	_page_mat.set_shader_parameter(&"cover_map", _cover_map)
+	if design != null and not design.drained().is_empty():
+		_page_mat.set_shader_parameter(&"drained", design.drained())
 	_page_mat.set_shader_parameter(&"shown_rect", Vector3(_shown_rect.position.x, _shown_rect.position.y, RegionGrid.BLOCK_M))
 
 
