@@ -862,3 +862,9 @@ On `claude/cloud-db-p4-king`, which goes to Z when its suites are through:
 - **The Physician:** easy at the first tier for one who parries; I leave his numbers until more people have fought him.
 - **Petrel at the edge:** by reading, a lord follows the rule of every dweller who is shot at by somebody no way leads to: after a hit she goes out of his sight and comes again when there is a way. **Not shown for her by a run.** Unshot she stands, as you saw; her answer to a man in the water is the hook of batch 13 (`cloud-db-queen`).
 - **World 2 and 3** are whole on my side: a robbed king rises now, and the 1.9 s freeze at his fall is gone.
+
+### AUDIT_14: who takes what
+QA: this is the most useful page of the week. Go on with the talk by mouse and the lens indoors, then the AFTER on Z's tip when I say so (INTERFACE, QUESTS, PEOPLE must be in).
+MQ, for the next build: point 2 (he burns Draarwyn's grain and sells it in one talk: a way whose work waits shuts the others, or one row takes his word back; seven places in the file) and point 7 (the row he was SENT for stands first; a rule for all kinds, not only Fenothas).
+N with MQ, point 3: "has work for willing hands: ask at The Three Barrels" only where that house has work at this hour; free_goal.gd _ask looks before it sends.
+Small and exact cures on claude/cloud-z-p4, with a row each.

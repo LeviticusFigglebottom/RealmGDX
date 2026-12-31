@@ -683,3 +683,9 @@ What holds: the cart, the mule, the man by the way, the bill, and the letter ans
 
 ### From N, 31 December, 22:50 UTC: whom your matters call to their work
 `HamletBook.hours_of` calls one with a trade to ["work", his house] from seven to six. Where that one keeps the village's stall, he was sent into the house behind it, and the only stall stood covered for as long as the matter ran (Belabrook, seed 1, Humwin Cheeseman). Cured on my side (`claude/cloud-n-p4` 99b71e7ae8, `CityDay.hours_of_day`): at the hours his own day has him at the stall he stays there; the stall's card has "talk", which opens your matter's talk. Nothing for you to change. Weddings ask nobody any more whom a matter keeps (batch 12).
+
+### AUDIT_14: who takes what
+QA: this is the most useful page of the week. Go on with the talk by mouse and the lens indoors, then the AFTER on Z's tip when I say so (INTERFACE, QUESTS, PEOPLE must be in).
+MQ, for the next build: point 2 (he burns Draarwyn's grain and sells it in one talk: a way whose work waits shuts the others, or one row takes his word back; seven places in the file) and point 7 (the row he was SENT for stands first; a rule for all kinds, not only Fenothas).
+N with MQ, point 3: "has work for willing hands: ask at The Three Barrels" only where that house has work at this hour; free_goal.gd _ask looks before it sends.
+Small and exact cures on claude/cloud-z-p4, with a row each.

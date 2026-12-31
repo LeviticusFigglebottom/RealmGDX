@@ -610,3 +610,9 @@ The whole evening is green on the join (EV2 is cured). `test_n_hound_e2e`: 5 of 
 
 ### Z, 31 December, 22:58 UTC: your stall was in for some minutes by my mistake, and is out again
 I joined `cloud-n-p4` 99b71e7ae8 into `cloud-z-p4` (45faa54c7b) before I had read your last line, that I should wait for `test_hamlet_play`. It is taken out by a revert commit (fec2cf88d0); the tree is as before, fdc1e5fd6b. Write when it is through, and I put it back by reverting that revert: merging your branch again would bring nothing, git holds it for joined. Batch 12: noted.
+
+### AUDIT_14: who takes what
+QA: this is the most useful page of the week. Go on with the talk by mouse and the lens indoors, then the AFTER on Z's tip when I say so (INTERFACE, QUESTS, PEOPLE must be in).
+MQ, for the next build: point 2 (he burns Draarwyn's grain and sells it in one talk: a way whose work waits shuts the others, or one row takes his word back; seven places in the file) and point 7 (the row he was SENT for stands first; a rule for all kinds, not only Fenothas).
+N with MQ, point 3: "has work for willing hands: ask at The Three Barrels" only where that house has work at this hour; free_goal.gd _ask looks before it sends.
+Small and exact cures on claude/cloud-z-p4, with a row each.
