@@ -30,6 +30,7 @@ const RELIEF := 17                       # the ground under a body is read at so
 const BANK_M := 6.0                       # an earth bank from a level floor down to the land reaches at the most this far out
 const RELIEF_PAST_M := 6.0               # ... this far past its half extents
 const WORN := 0.62                       # ... from this much on the turf before a place is trodden through
+const ASTRIDE_M := 17.5                  # Belorgard's toll: so far from the middle of its body the gate stands, across the road before the bridge that is there
 const FRONT := 8.0                       # two metres of fall under a level floor; turned away, twice that (3.0 left the cave of seed 2 with its back to the road). What is not clear stays barred
 const TINT := 5                          # points a side the land's own colour is asked at (row `tint`)
 const DEEP_MIN_M := 1.0                  # foundations go this far under the floor (worldgen: a plot's edge may fall by as much)
@@ -358,7 +359,7 @@ static func told(g: Dictionary) -> Dictionary:
 	var out := {"ground": String(g.get("ground", "level")), "back_m": float(g.get("back_m", 0.0)), "extras": {}}
 	if g.get("water_y") is float and is_finite(float(g["water_y"])) and g.has("water_at"):
 		out["water"] = float(g.get("water_y", NAN)) - float(g["y"])
-	for k: String in ["span_half", "lane_half", "drop_m", "deck_y", "edge_z"]:
+	for k: String in ["span_half", "lane_half", "drop_m", "deck_y", "edge_z", "astride"]:
 		if g.has(k):
 			out["extras"][k] = float(g[k]) - (float(g["y"]) if k == "deck_y" else 0.0)
 	var way := PackedVector2Array()
@@ -560,6 +561,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		c.set_meta(PoiWorked.META, true)
 	scr.call(&"draw", c, spec)
 	OldRitesMarks.lay(c, spec)                                   # cloud SK: what an old rite left on it, at the kind's own hooks
+	PoiFinds.lay(c, spec)                                        # what waits here for its first finder
 	var passes: Array = r.get("passes", ["state", "land"])
 	if "state" in passes:
 		PoiSetpieceGrammar._state_pass(c, spec)

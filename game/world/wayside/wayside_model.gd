@@ -150,6 +150,45 @@ static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn
 	return out
 
 
+const FIELD_M := 24.0                 # so far from the road's own spot a field is still "by the road"
+const FIELD_IN_M := 3.0               # and so far in from its edge they work
+
+
+## A scene stands where its work is. Field work is only where tilled land lies by the road, and in it (`field`, the spot between the furrows);
+## a fold on open land, never among trees. What a site cannot bear it does not carry, and the gap goes to what can stand there.
+## `fields`: [{pos, dir, half}] (half.y along dir). `wooded(x, z)`: do trees stand there?
+static func fit_to_land(sites: Array, fields: Array, wooded: Callable) -> void:
+	for st: Dictionary in sites:
+		var kinds: Array = st["kinds"]
+		var p: Vector2 = st["pos"]
+		if kinds.has("field_work"):
+			var at := field_spot(p, fields)
+			if at.is_finite():
+				st["field"] = at
+			else:
+				kinds.erase("field_work")
+		if kinds.has("shepherd") and String(st["vtype"]) == "" and wooded.is_valid() and bool(wooded.call(p.x, p.y)):
+			kinds.erase("shepherd")
+
+
+## The nearest spot of a field's inside to p, INF where none is within FIELD_M.
+static func field_spot(p: Vector2, fields: Array) -> Vector2:
+	var best := Vector2.INF
+	var near := FIELD_M
+	for f: Dictionary in fields:
+		var along: Vector2 = f["dir"]
+		var across := along.orthogonal()
+		var room := (f["half"] as Vector2) - Vector2.ONE * FIELD_IN_M
+		if minf(room.x, room.y) < 0.5:
+			continue
+		var d := p - (f["pos"] as Vector2)
+		var q := (f["pos"] as Vector2) + across * clampf(d.dot(across), -room.x, room.x) + along * clampf(d.dot(along), -room.y, room.y)
+		if q.distance_to(p) < near:
+			near = q.distance_to(p)
+			best = q
+	return best
+
+
 ## Whether `p` lies within one of `others` (Vector3(x, z, radius)).
 static func in_other_town(p: Vector2, others: Array) -> bool:
 	for o: Vector3 in others:
@@ -416,10 +455,11 @@ static func _scene(d: Dictionary, st: Dictionary, kind: String, seed: int, block
 			"yaw": atan2(-off.x, -off.y), "child": bool(spec.get("child", false)) or (kind == "fair" and i % 4 == 2)})
 	var v := vars.duplicate()
 	v["count"] = n
-	return {"id": "wayside:%s:%s" % [String(st["id"]), kind], "site": String(st["id"]), "kind": kind, "trace_kind": "",
-		"road": String(st["road"]), "s": float(st["s"]), "pos": st["pos"], "people": n, "cast": cast,
+	var tilled := kind == "field_work" and st.has("field")
+	return {"id": "wayside:%s:%s" % [String(st["id"]), kind], "site": String(st["id"]), "kind": kind, "trace_kind": "", "tilled": tilled,
+		"road": String(st["road"]), "s": float(st["s"]), "pos": st["field"] if tilled else st["pos"], "people": n, "cast": cast,
 		"fire": night and bool(spec.get("fire_at_night", false)), "unique": bool(spec.get("unique", false)), "vars": v, "score": score,
-		"vtype": String(st["vtype"])}
+		"vtype": "" if tilled else String(st["vtype"])}
 
 
 static func _trace_scene(_d: Dictionary, st: Dictionary, tkind: String, t: Dictionary, score: float) -> Dictionary:

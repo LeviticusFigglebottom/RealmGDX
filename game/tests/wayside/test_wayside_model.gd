@@ -180,6 +180,7 @@ func _run() -> void:
 	_determinism(d, v)
 	_bounds(d, v)
 	_traces(d)
+	_fit(d)
 	_animals(d)
 	_save()
 
@@ -326,6 +327,32 @@ func _bounds(d: Dictionary, v: Dictionary) -> void:
 	var all_in_one := d.duplicate(true)
 	all_in_one["density"]["people_within_m"] = 1.0e9
 	_fault("WM16", _empty_in_country(all_in_one).x > 30, "one number of people for all the country's roads", str(_empty_in_country(all_in_one)))
+
+
+## Work stands where its work is: hands in the field and not in a meadow, a fold on open land.
+func _fit(d: Dictionary) -> void:
+	var field := {"pos": Vector2(250, 30), "dir": Vector2(1, 0), "half": Vector2(20, 60)}      # beside the east road
+	var all := M.sites_for(d, _roads(), _anchors(), _water, [], Vector2.ZERO)
+	var sites := all.duplicate(true)
+	M.fit_to_land(sites, [field], func(_x: float, z: float) -> bool: return z < -200.0)
+	var out_of_field: Array = []
+	var held := 0
+	var fold := 0
+	for i in sites.size():
+		var st: Dictionary = sites[i]
+		var p: Vector2 = st["pos"]
+		if p != all[i]["pos"] or st["id"] != all[i]["id"]:
+			out_of_field.append(["moved", st["id"]])
+		if (st["kinds"] as Array).has("field_work"):
+			held += 1
+			var at: Vector2 = M._scene(d, st, "field_work", 11, 0, "summer", false, 0.0, {})["pos"]
+			if absf(at.x - 250.0) > 57.01 or absf(at.y - 30.0) > 17.01 or at.distance_to(p) > M.FIELD_M:
+				out_of_field.append(st["id"])
+		if (st["kinds"] as Array).has("shepherd") and String(st["vtype"]) == "" and p.y < -200.0:
+			fold += 1
+	var before := all.filter(func(st: Dictionary) -> bool: return (st["kinds"] as Array).has("field_work")).size()
+	_gate("WM17", out_of_field.is_empty() and held >= 1 and held < before and fold == 0, "field work only in a field, no fold in a wood, no site moved", "%d of %d sites keep it %s" % [held, before, out_of_field])
+	_fault("WM17", not M.field_spot(Vector2(-200, 20), [field]).is_finite(), "a meadow far from any field")
 
 
 func _traces(d: Dictionary) -> void:

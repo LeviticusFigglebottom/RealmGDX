@@ -119,6 +119,17 @@ func _run() -> void:
 	var camp := _scene("camp", 3)
 	_gate("WT4 planted", _seat_off(T.plan(camp, out, 1), {"off": Vector2(3, 3), "yaw": 0.0}, 0) > 0.2, "a seat elsewhere is seen")
 	_gate("WT5", in_way.is_empty(), "nothing in the way", in_way)
+	var lost: Array = []
+	for site2 in 8:                                               # a fold has its flock, and no sheep stands in a hurdle, a trough or the shepherd
+		var sc2 := _scene("shepherd", 2, false, site2)
+		var sheep: Array = T.flock(sc2, out, 1)
+		for q: Dictionary in sheep:
+			var hit2 := _inside(T.plan(sc2, out, 1), q["off"], 99)
+			if hit2 != "" or T.spots(sc2, out, 1).any(func(m: Dictionary) -> bool: return (m["off"] as Vector2).distance_to(q["off"]) < 0.9):
+				lost.append([site2, q["off"], hit2])
+		if sheep.size() < 4:
+			lost.append([site2, sheep.size()])
+	_gate("WT7", lost.is_empty() and T.flock(_scene("camp", 2), out, 1).is_empty(), "a fold has its sheep, each on free ground", lost)
 	_gate("WT6", hang.is_empty(), "each stands on its slope", hang)
 
 

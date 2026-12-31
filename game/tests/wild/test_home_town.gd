@@ -21,6 +21,37 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + detail + "]") if detail != "" else ""])
 
 
+## How far into the road the gate of the valley's toll stands, and how much of the road goes by beside its arch; [] without a toll.
+func _gate_on(bel: ValleyLandscapeBuilder, s: ValleySession) -> Array:
+	for p: Dictionary in ValleyPlaces.new().layout(bel, s)["places"]:
+		if String(p["poi"]) != "toll_bridge":
+			continue
+		var g := PoiBody.planned(p)
+		if g.is_empty():
+			return [float(bel.call(&"_query_road_info", p["pos"].x, p["pos"].z).x), INF]
+		var gate := (g["pos"] as Vector2) + PoiBody.turn(Vector2(0.0, PoiBody.ASTRIDE_M), float(g["yaw"]))
+		var by := 0.0
+		for d: float in [-1.0, 1.0]:
+			var leg := gate + PoiBody.turn(Vector2(d * 4.6, 0.0), float(g["yaw"]))      # its outer foot
+			by = maxf(by, -float(bel.call(&"_query_road_info", leg.x, leg.y).x))
+		return [float(bel.call(&"_query_road_info", gate.x, gate.y).x), by]
+	return []
+
+
+func _toll() -> void:
+	var s := ValleySession.new()
+	s.boot({"preset": "old_empire", "seed": 1, "jump_in_year": 0, "player_slots": [0]})
+	var bel := ValleyLandscapeBuilder.new()
+	bel.prepare(int(s.home_land_seed))
+	var new := _gate_on(bel, s)
+	RegionLay.register(s).records["1:%d" % ValleyPlaces.home_sid(s)]["places"] = "[]"      # his country is laid by now: it stays where it is
+	var again := _gate_on(bel, s)
+	_gate("HT3", new.size() == 2 and float(new[0]) < -3.0 and float(new[1]) <= 0.0 and again == new, "the toll stands across its road, and nothing of the road goes round it", "%s, %s" % [new, again])
+	RegionLay.register(s).records = {"1:%d" % ValleyPlaces.home_sid(s): {"places": "[]"}}
+	var old := _gate_on(bel, s)
+	_gate("HT4", old.size() == 2 and float(old[0]) > 1.0 and _gate_on(bel, s) == old, "a journey begun before keeps it in its meadow", str(old))
+
+
 func _run() -> void:
 	var moved: Array = []
 	var asked := 0
@@ -42,5 +73,6 @@ func _run() -> void:
 			other += int(near.call(int(h["settlement_id"])) != near.call(home))
 	_gate("HT1", asked >= 6 and moved.is_empty(), "the valley's own places stay whichever town he is in", "%d towns, %s" % [asked, moved])
 	_gate("HT2", other > 0, "planted: by the town he is in the plan would ask for other sites", "%d of %d towns" % [other, asked])
+	_toll()
 	print("test_home_town: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)

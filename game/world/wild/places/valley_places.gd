@@ -345,6 +345,7 @@ func _layout_new(t: WildPlaces.Terrain, landscape: Object, s: ValleySession, row
 	var places := wp.plan(int(s.world_seed) if s != null else 1, t, rows, home_sid(s) if s != null else 0,
 		Vector2(float(home.get("x", 0)), float(home.get("z", 0))), reserved, ValleyMemory.own_places(home_sid(s)) if s != null else [])
 	ValleyMemory.face_roads(places, landscape)
+	_toll_on_road(places, landscape, s)
 	for p: Dictionary in places:                        # one with a body: the ground it takes, behind where one stands
 		if PoiBody.has_body(String(p["poi"])) and not bool(p.get("anchor", false)):
 			var lie := PoiBody.site(t, String(p["poi"]), p)
@@ -352,6 +353,45 @@ func _layout_new(t: WildPlaces.Terrain, landscape: Object, s: ValleySession, row
 			p["mid"] = Vector3((lie["mid"] as Vector2).x, float(lie["y"]), (lie["mid"] as Vector2).y)
 			p["radius"] = maxf(hv.x, hv.y)
 	return {"places": places, "nests": nests}
+
+
+const TOLL_FROM_M := 3.6         # from the bridge's end to the middle of the gate
+
+## Belorgard's toll stands across the one road over the river, before the stone bridge, where nobody comes round it. (It lay in a meadow by
+## the water with a bridge of its own that no road led to.) A journey begun before that keeps it where it was: whichever it is, is written
+## down the first time the valley is laid.
+static func _toll_on_road(places: Array, landscape: Object, s: ValleySession) -> void:
+	var at := places.find_custom(func(p: Dictionary) -> bool: return String(p["poi"]) == "toll_bridge" and String(p.get("source", "")) == "native")      # theme-lint: ok (the body's own kind id)
+	if at < 0 or (s != null and s.country_rev < RegionSwitch.GROUNDED):
+		return
+	var lay := RegionLay.register(s) if s != null else null
+	if lay != null:
+		var head := "%d:" % int(s.world_seed)
+		var said := ""
+		var begun := false
+		for k: String in lay.records:
+			if k.begins_with(head):
+				said = lay.said(k, "toll") if said == "" else said
+				begun = begun or lay.said(k, "places") != ""
+		if said == "":
+			said = lay.say(RegionLay.key_of(int(s.world_seed), home_sid(s)), "toll", [0 if begun else 1])
+		if int(RegionLay.rows_of(said)[0]) == 0:
+			return
+	var road: PackedVector2Array = (landscape.get(&"road_splines") as Dictionary).get("west_bridge_mill", PackedVector2Array())
+	var end := ValleyLandscapeBuilder.BRIDGE_CENTER.x - ValleyLandscapeBuilder.BRIDGE_HALF_LEN - TOLL_FROM_M
+	for i in range(1, road.size()):
+		if road[i].x > end or road[i - 1].x <= end:
+			continue
+		var gate := road[i - 1].lerp(road[i], (road[i - 1].x - end) / (road[i - 1].x - road[i].x))
+		var out := (road[i] - road[i - 1]).normalized()            # away from the bridge
+		var yaw := atan2(out.x, out.y)
+		var y := float(landscape.call(&"ground_y_at", gate.x, gate.y))
+		var p: Dictionary = places[at]
+		var spot := gate + out * 3.5
+		p["pos"] = Vector3(spot.x, float(landscape.call(&"ground_y_at", spot.x, spot.y)), spot.y)
+		p["ground"] = {"ground": "bridge", "pos": gate - out * PoiBody.ASTRIDE_M, "y": y, "yaw": yaw, "water_y": (landscape.get(&"landmarks") as Dictionary).get("millpond_water", Vector3(0, -1.6, 0)).y,
+			"water_at": ValleyLandscapeBuilder.BRIDGE_CENTER, "span_half": PoiBody.ASTRIDE_M - TOLL_FROM_M, "lane_half": 2.75, "deck_y": y, "astride": -1.0}      # its booth on the side away from the water
+		return
 
 
 ## The country's places of this design, the scenic ones among them: pure of the seed, the design and the valley's own places (no
@@ -857,6 +897,10 @@ func body_state(id: String, lv: Node) -> Dictionary:
 	for k: String in keys:
 		if k.begins_with(DID) and day - int(pst[k]) < PoiBody.DID_DAYS and day >= int(pst[k]):
 			marks["did"][k.trim_prefix(DID)] = day - int(pst[k])
+		elif k.begins_with(WildPlaces.FIRST):            # somebody has it: it lies there no more
+			if not marks.has("found"):
+				marks["found"] = {}
+			marks["found"][k.trim_prefix(WildPlaces.FIRST)] = true
 	for k2: String in PlaceMoments.body_marks(String(p["poi"]), pst):      # what his moment there left of the place
 		marks["did"][k2] = 0
 	var rites := OldRites.done(String(p["poi"]), pst)     # cloud SK magic: once done, seen for good

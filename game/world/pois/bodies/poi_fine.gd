@@ -125,6 +125,7 @@ func _shape(what: String, more: Dictionary) -> void:
 		"spade": _spade(more)
 		"bones": _bones(more)
 		"cross": _cross(more)
+		"find": PoiFinds.carve(self, more)
 		_:                                                       # another's own form, carved with this chisel (WaysideThings)
 			if more.has("draw"):
 				(more["draw"] as Callable).call(self, more)
