@@ -1,6 +1,6 @@
-# Result 1231_234431_people-menu8-p4_gt6 (part, 2 to come, by GT6)
+# Result 1231_234431_people-menu8-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-people-p4-menu2 @ 7aeca291; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **0 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_valley_memory_journey, 23:45 UTC. **What is not named here is free.**
 
@@ -18,6 +18,7 @@ Where: `game/world/settlement/settlement_talk.gd:319` appends the line of the vo
 |---|---|---|---|---|---|
 | test_valley_memory_journey [--fixed-fps 60] | 7aeca291 | **FAIL** rc=1 | 409 | 5.3 | 0 |
 | test_n_known_e2e | 7aeca291 | **FAIL** rc=1 | 440 | 5.5 | 0 |
+| test_fallen_ruler_told | 7aeca291 | **FAIL** rc=1 | 189 | 5.1 | 0 |
 
 **test_valley_memory_journey [--fixed-fps 60]** @ 7aeca291 (rc=1, 409 s)
 ```
@@ -60,4 +61,12 @@ SAYS Katla of Rosiawyn | [greet] We don't bite. Well, the geese do. / [news] Nob
 SAYS Ragnkel Einung | [greet] Mind the step. There isn't one, but everybody trips there. / [place] I was on the roof with a wet sack. Me! Thrandkel saw it, you can ask.
 SAYS Aldric of Elaestead | [place] I lay them on the counter and say nothing. That is all. They were sealed in Evebrook, and every shopkeeper from here to there knows the seal.
   [FAIL] KN3 :: a house of Beloias burns, and the same day most of the 4 asked who have no trouble of their own speak of it, each in other words -- ["I was on the roof with a wet sack. Me! Thrandkel saw it, you can ask."]
+```
+
+**test_fallen_ruler_told** @ 7aeca291 (rc=1, 189 s)
+```
+CHECK FAIL FR02 somebody brings it up unasked [0, 10, ""]
+CHECK FAIL FR03 asked for news, a person tells it by name 10
+CHECK FAIL FR05 F5, F9: the same memory [[{ "what": "heir", "line": "heir.died", "days": 40, "ago": "a month ago", "event": 648518346341391856, "realm": "the Empire of Osuric", "ruler": "Petra of Ashomere", "old_ruler": "Odo of Selothas", "conqueror": "", "home": true }, { "what": "fallen", "line": "fallen", "days": 318, "ago": "last year", "event": 648518346341390880, "realm": "the Principality of Uliador", "ruler": "", "old_ruler": "Delia of Yrenfell", "conqueror": "the Empire of Osuric", "home": false }], [{ "what": "heir", "line": "heir.died", "days": 40, "ago": "a month ago", "event": 648
+TEST fallen_ruler_told FAIL (6 checks, 3 failed)
 ```
