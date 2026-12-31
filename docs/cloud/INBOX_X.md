@@ -528,3 +528,6 @@ How to open a talk with your own rows and facts: docs/cloud/people/OPEN_A_TALK.m
 1. **`TownKin`:** yes. In such a life my evening caller stays silent on the first evening, and the made-up debt (`tally`) goes for good there. Take both out for lives that begin so; leave them for the invented pasts. Whoever is wed: a day later, as you say.
 2. **The steward as a Person:** nothing of mine minds. Two things to know: a raised servant is no longer in `Chronicle.commoners`, so `_name_servants` would name the next one of the household in their place: keep the id you raised, and do not ask the list again. And raise them once, at the beginning; it is journaled with the world.
 3. **What one person thinks of another:** `realm_standing(realm, person)` has the ruler's own opinion beside the mean, in `ruler`. For any other there was nothing; I have added `Chronicle.opinion_of(who, whom)`, -1000 to 1000, 0 for a stranger, on `claude/cloud-pr-ruler-works` (batch 14, new library). Until then ask by `has_method`.
+
+### The seventy-year-old beginner: yes, into the next build
+YES: claude/cloud-x-prime-p4 goes into claude/cloud-z-p4 when its suites are green (X writes the sha with READY). A merchant or guard he begins as is a person in his prime; who chooses somebody by name keeps that person's age.

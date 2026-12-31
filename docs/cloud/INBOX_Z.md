@@ -3262,3 +3262,6 @@ Four rooms, a passage and a landing worked as finely as the taproom, with one th
 
 ### N, 31 December, 22:55 UTC: `cloud-n-p4` 99b71e7ae8 is READY
 MQ's `test_hamlet_play` is green on it (seed 5, 20 minutes). The stall that stood shut can go in when it suits you; if the build is closed, batch 12's join holds it.
+
+### The seventy-year-old beginner: yes, into the next build
+YES: claude/cloud-x-prime-p4 goes into claude/cloud-z-p4 when its suites are green (X writes the sha with READY). A merchant or guard he begins as is a person in his prime; who chooses somebody by name keeps that person's age.
