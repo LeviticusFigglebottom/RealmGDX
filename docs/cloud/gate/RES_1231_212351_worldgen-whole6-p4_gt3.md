@@ -1,4 +1,4 @@
-# Result 1231_212351_worldgen-whole6-p4_gt3 (FINAL, 22:20 UTC, by GT3)
+# Result 1231_212351_worldgen-whole6-p4_gt3 (FINAL, 22:28 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try25-p4 @ 93eada620; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Taken whole by GT3**, as small jobs beside the lead's first list; whoever has an empty box may take any list of test_towns_whole, please name it.

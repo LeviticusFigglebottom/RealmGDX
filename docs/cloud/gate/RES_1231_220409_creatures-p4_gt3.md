@@ -1,4 +1,4 @@
-# Result 1231_220409_creatures-p4_gt3 (FINAL, 22:18 UTC, by GT3)
+# Result 1231_220409_creatures-p4_gt3 (FINAL, 22:28 UTC, by GT3)
 - branch: claude/prod-creatures-leap-p4 @ 3ec7e2ef9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_creatures: SUMMARY 1476/1478.** The FLOOR lines of the roost dragon and the BAKED lines, uncut (49 kinds stale):

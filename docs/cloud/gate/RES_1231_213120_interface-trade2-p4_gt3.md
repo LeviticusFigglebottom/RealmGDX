@@ -1,4 +1,4 @@
-# Result 1231_213120_interface-trade2-p4_gt3 (part, 2 to come, 22:23 UTC, by GT3)
+# Result 1231_213120_interface-trade2-p4_gt3 (part, 2 to come, 22:28 UTC, by GT3)
 - branch: claude/prod-interface-p4 @ 8d2411221; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_items_valley_live, test_task_card_live.** Whoever takes one of these: name it in your RES file, and it leaves this list.
