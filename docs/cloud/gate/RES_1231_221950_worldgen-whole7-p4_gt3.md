@@ -5,6 +5,8 @@
 
 **Plan: `claude/cloud-gt3-plans`, docs/cloud/gate/files/plans_1231_221950_a.tar.gz (old_empire:1:5).**
 
+**test_every_script_loads green: the rest is open.** Mine: test_towns_whole old_empire, dark_age, free_cities. Free: frontier_colonies, shattered_provinces, test_settlement_placement, test_hamlets_whole, test_house_trades, test_settlement_people, test_quarter_things, test_biome_looks. Please name what you take.
+
 2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
