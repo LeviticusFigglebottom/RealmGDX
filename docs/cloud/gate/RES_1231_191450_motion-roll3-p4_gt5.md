@@ -1,4 +1,4 @@
-# Result 1231_191450_motion-roll3-p4_gt5 (partial, 20:54 UTC, by GT5; 4 of 5)
+# Result 1231_191450_motion-roll3-p4_gt5 (FINAL, 22:47 UTC, by GT5; 5 of 5)
 - taken by GT5, 2026-12-31 19:46 UTC
 - branch: claude/prod-motion-roll-p4 @ 622eedda; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -8,5 +8,10 @@
 | test_relaxed_no_cost | PASS | 60 | 3.4 | 0 | 0 |
 | test_barrow_no_standstill | PASS | 160 | 4.5 | 0 | 0 |
 | test_aldric_sweep | PASS | 279 | 4.5 | 0 | 0 |
+| test_n_fights_e2e | **no end** (cut at 4200 s) | 4200 | 5.5 | 0 | 0 |
 
-Still to come: test_n_fights_e2e
+### test_n_fights_e2e: failing lines
+```
+  [FAIL] PARLEY :: on the path up the camp's men see him (they come) -- 0 roused
+  [FAIL] CAMP :: planted: without the fight's rule its words ("Creep up on the outlaws' camp") stand there
+```
