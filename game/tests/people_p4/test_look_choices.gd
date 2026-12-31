@@ -65,7 +65,7 @@ func _run() -> void:
 func _purse() -> void:
 	var a := v.player_actor
 	var can := ValleyTalk.of(v)._candidates().map(func(x: Dictionary) -> String: return String(x["key"]))
-	var two := v.world.residents.agents.filter(func(g: ValleyResidents.Agent) -> bool: return can.has(g.key) and g.age != "child" and v.session.deeds.person_by_key(StringName(g.key)) != 0).slice(0, 2)
+	var two := ValleyTalk.of(v)._residents().agents.filter(func(g: ValleyResidents.Agent) -> bool: return can.has(g.key) and g.age != "child" and v.session.deeds.person_by_key(StringName(g.key)) != 0).slice(0, 2)
 	if two.size() < 2:
 		_ok("LC1", false, "setup: two people", two.size())
 		return

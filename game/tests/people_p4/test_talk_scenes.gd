@@ -42,7 +42,6 @@ class NodeOwner extends Node:
 
 
 func _initialize() -> void:
-	root.size = Vector2i(1280, 720)      # (a headless window is 2 by 2: a click would fall beside it)
 	AudioServer.set_bus_mute(0, true)
 	_run.call_deferred()
 
@@ -243,6 +242,9 @@ var _under := ""
 
 func _click(b: Control) -> void:
 	var vp := b.get_viewport()
+	var was := root.content_scale_mode            # (the valley draws unscaled, and a window without a screen is then 2 by 2: every click falls beside it)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	await _frames(2)
 	var at := b.get_global_transform_with_canvas() * (b.size * 0.5)
 	var m := InputEventMouseMotion.new()
 	m.position = at
@@ -259,6 +261,7 @@ func _click(b: Control) -> void:
 		e.global_position = at
 		vp.push_input(e, true)
 		await _frames(2)
+	root.content_scale_mode = was
 
 
 func _escape(vp: Viewport) -> void:

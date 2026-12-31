@@ -203,7 +203,7 @@ func _run() -> void:
 	v.player_ctrl.set_view(&"tp")
 	await c.pass_to_hour(11.0)
 	await _frames(10)
-	var res: ValleyResidents = v.world.residents
+	var res: ValleyResidents = ValleyTalk.of(v)._residents()
 	await _town("TN1", v, ValleyTalk.of(v), res.agents)
 	await c.into(SettlementServices.design_of(v).settlement_recs[0])
 	await _frames(10)
