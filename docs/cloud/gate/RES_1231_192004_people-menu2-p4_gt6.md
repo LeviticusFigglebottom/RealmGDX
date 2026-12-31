@@ -1,6 +1,6 @@
-# Result 1231_192004_people-menu2-p4_gt6 (part, 6 to come, by GT6)
+# Result 1231_192004_people-menu2-p4_gt6 (part, 5 to come, by GT6)
 - branch: claude/prod-people-p4-menu @ 2acc5f7c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 2 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **4 pass, 3 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 1 name(s) not on the branch, not run.
 
@@ -33,6 +33,7 @@ The kinds and ranks are read in the code; what everybody said stands whole below
 | test_z_e_rule | 601c9d04 | pass | 345 | 5.2 | 0 |
 | test_inn_town | 6b2a4c5a | **FAIL** rc=1 | 175 | 6.0 | 0 |
 | test_n_known_e2e | 6b2a4c5a | **FAIL** rc=1 | 437 | 5.6 | 0 |
+| test_n_rv_words_e2e | 6b2a4c5a | **FAIL** rc=2 | 367 | 5.0 | 0 |
 
 **test_save_roundtrip** @ 6b2a4c5a (rc=-2, 0 s)
 ```
@@ -81,4 +82,11 @@ SAYS Katla of Rosiawyn | [greet] We don't bite. Well, the geese do. / [news] Nob
 SAYS Ragnkel Einung | [greet] You're standing where I was going to stand. / [place] I was on the roof with a wet sack. Me! Thrandkel saw it, you can ask.
 SAYS Aldric of Elaestead | [place] I lay them on the counter and say nothing. That is all. They were sealed in Evebrook, and every shopkeeper from here to there knows the seal.
   [FAIL] KN3 :: a house of Beloias burns, and the same day most of the 3 asked who have no trouble of their own speak of it, each in other words -- ["I was on the roof with a wet sack. Me! Thrandkel saw it, you can ask."]
+```
+
+**test_n_rv_words_e2e** @ 6b2a4c5a (rc=2, 367 s)
+```
+  [FAIL] GOSSIP :: after the intro the gossip comes: a line about a real person of the town (bounded) -- 1 lines, names ''
+  [FAIL] GOSSIP :: the menu goes on: others to ask about, a way back to the topics, Farewell (not only Court and Farewell) -- ["topic:rumours", "matters:claim", "topic:people", "topic:self", "topic:smalltalk", "weather:ask", "topic:ruler", "topic:town", "raised:ask", "attitude:charm", "attitude:bribe", "attitude:threaten", "farewell"]
+  [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
 ```
