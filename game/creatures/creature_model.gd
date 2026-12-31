@@ -23,6 +23,9 @@ var _crowd: ArrayMesh = null
 var _tex: Texture2DArray = null
 var _skin_mat: ShaderMaterial = null
 var _crowd_mat: ShaderMaterial = null
+var _turn := Mutex.new()               # a model is shared: a lair's worker, the country's worker and the frame may ask for the same one at once,
+                                       # and the first to ask fills it. (A Mutex counts: who has it may take it again.)
+static var takes_turns := true         # tests only
 
 
 func coat_index(coat: String) -> int:
@@ -34,6 +37,8 @@ func clip_index(clip: String) -> int:
 
 
 func texture() -> Texture2DArray:
+	if takes_turns:
+		_turn.lock()
 	if not is_instance_valid(_tex):
 		var imgs: Array[Image] = []
 		for p in pixels:
@@ -42,9 +47,13 @@ func texture() -> Texture2DArray:
 			im.convert(Image.FORMAT_RGBA8)
 			im.generate_mipmaps()
 			imgs.append(im)
-		_tex = Texture2DArray.new()
-		_tex.create_from_images(imgs)
-	return _tex
+		var made := Texture2DArray.new()       # whole before anyone else can see it
+		made.create_from_images(imgs)
+		_tex = made
+	var out := _tex
+	if takes_turns:
+		_turn.unlock()
+	return out
 
 
 func clip_image() -> Image:
@@ -101,20 +110,28 @@ static func _add(to: ArrayMesh, a: Array) -> void:
 
 ## The mesh for one animal on a skeleton (CreatureRig).
 func skin_mesh() -> ArrayMesh:
-	if _skin == null:
-		_skin = ArrayMesh.new()
-		_add(_skin, arrays)
+	if takes_turns:
+		_turn.lock()
+	if not is_instance_valid(_skin):
+		var made := ArrayMesh.new()
+		_add(made, arrays)
 		_skin_mat = _material(false)
-		_skin.surface_set_material(0, _skin_mat)
+		made.surface_set_material(0, _skin_mat)
 		if not veil.is_empty():
-			_add(_skin, veil)
-			_skin.surface_set_material(1, _material(false, true))
-		_skin.custom_aabb = bounds.grow(0.9)
-	return _skin
+			_add(made, veil)
+			made.surface_set_material(1, _material(false, true))
+		made.custom_aabb = bounds.grow(0.9)
+		_skin = made
+	var out := _skin
+	if takes_turns:
+		_turn.unlock()
+	return out
 
 
 ## The same mesh for a MultiMesh of many (CreatureCrowd).
 func crowd_mesh() -> ArrayMesh:
+	if takes_turns:
+		_turn.lock()
 	if not is_instance_valid(_crowd):
 		var made := ArrayMesh.new()             # whole before anyone else can see it (DungeonBestiary.warm runs on a worker)
 		for a0: Array in [arrays] + ([veil] if not veil.is_empty() else []):
@@ -128,7 +145,21 @@ func crowd_mesh() -> ArrayMesh:
 		if not veil.is_empty():
 			made.surface_set_material(1, _material(true, true))
 		_crowd = made
-	return _crowd
+	var out := _crowd
+	if takes_turns:
+		_turn.unlock()
+	return out
+
+
+## The same for a frame, which does not stand still for it: null while a worker has the model.
+func crowd_mesh_if_free() -> ArrayMesh:
+	if not takes_turns:
+		return crowd_mesh()
+	if not _turn.try_lock():
+		return null
+	var out := crowd_mesh()
+	_turn.unlock()
+	return out
 
 
 func triangles() -> int:

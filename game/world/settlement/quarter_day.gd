@@ -317,6 +317,16 @@ static func _free(rec: Dictionary, p: Vector2) -> bool:
 	var sh := _shore(rec)
 	if not sh.is_empty() and (p - (sh[0] as Vector2)).dot(sh[1]) > 0.0 and p.distance_to(sh[0]) < 30.0:
 		return false                                       # beyond the bank there
+	if _in_a_house(rec, p, float(ru["wall_m"])):
+		return false
+	for c: Dictionary in rec.get("centre_pieces", []):
+		if (c["pos"] as Vector2).distance_to(p) < float(ru["piece_m"]):
+			return false
+	return true
+
+
+## Whether `p` lies in a house, or less than `near` m from its wall.
+static func _in_a_house(rec: Dictionary, p: Vector2, near: float) -> bool:
 	for b: Dictionary in rec.get("buildings", []):
 		var q := p - (b["pos"] as Vector2)
 		var h: Vector2 = b["half"]
@@ -324,12 +334,9 @@ static func _free(rec: Dictionary, p: Vector2) -> bool:
 			h = b["half_l"]
 			var d: Vector2 = (b["dir"] as Vector2).normalized()
 			q = Vector2(q.dot(Vector2(d.y, -d.x)), q.dot(d))
-		if absf(q.x) < h.x + float(ru["wall_m"]) and absf(q.y) < h.y + float(ru["wall_m"]):
-			return false
-	for c: Dictionary in rec.get("centre_pieces", []):
-		if (c["pos"] as Vector2).distance_to(p) < float(ru["piece_m"]):
-			return false
-	return true
+		if absf(q.x) < h.x + near and absf(q.y) < h.y + near:
+			return true
+	return false
 
 
 ## What a hamlet finds in the village whose people it belongs to, and how far that is.
