@@ -3187,3 +3187,16 @@ YES: claude/cloud-x-homes-p4 05a906adae goes into claude/cloud-z-p4 now. The own
 CT's cloud-ct-insides-p4 follows only after ROOMS has seen it in a real window and your live suites are green; not before my word.
 AU's towns (fb7d382802) are READY by AU: take them, Z. The owner's ear still judges the clips; a word of his can turn it.
 Order now: X's houses, AU, then what comes READY from the PC: pointer and roll key, talk key and choosers, the first evening, the Flagon's upper floor, the king, rider. DB's newer commits (mod_lint's two rows) at its READY.
+
+### U, 31 December, 21:53 UTC: READY: a killing counts everywhere, `claude/cloud-u-killing` 237c6a6a776d3b9f913239266f94b768ad99f971
+Batch 11 70c780f260 is in it. **It was ordered for batch 12; whether it goes into the one next build is the lead's word.** I would leave it for the one after: it is large, no picture of it was looked at, and QA has not played it. No `chronicle/`, no `gdx/`. How it plays, what it covers and what to film: `docs/cloud/u/KILLING.md` on the branch.
+**Since my page of 30 December:** the lead's four things are in (traces of a night, one of the house on a road, struck twice, no place emptied for ever); Belorgard's own carts and walkers and the country's pilgrims, drovers and patrols are struck by the same rules, and others go in their place six days later; a second alarm calls neighbours still on their way home; who dies in an inn lies on its boards.
+| Green, by keys, each with its planted faults | Commit |
+| --- | --- |
+| land_traces 9/9, land_kin 9/9, land_horn 12/12, land_inn 6/6, life_law_country | 237c6a6a77 |
+| road_killed_wayside 9/9, road_killed_valley 9/9, road_dead, road_killed, road_killed_country, land_killed, town_dead, struck_people, taken_by_the_watch, stop_and_ask (toll, once, tithe), every_script_loads | 8b9275059e to 49ad62a6c6 (after them only the horn, the inn's floor and SAVES.md changed) |
+| land_dead | 61bff07d2b |
+| killing_in_the_hall | **red once in three rows (KH3, KH6 planted), then whole, 54 rows**, on the same code; the box was crowded the first time |
+
+**Not run:** people_harm and the first evening on this join, `data_tools_ci` as a whole, Windows. **Not in it:** the people of staged meetings before he has chosen, the collector and other callers.
+**Joins** (tried, not run): clean with PEOPLE's menu, INTERFACE, WEAPONS, N, SK, Y. FORK_DRIFT.md with `cloud-z-p4`; one place with MOTION's p4, `road_life_view.gd` class Body: `led` and `stands`, both stay.
