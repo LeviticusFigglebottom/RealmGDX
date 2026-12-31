@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_orientation_never_sticks, test_orientation_save_and_multislot, test_dead_in_quests, test_onboarding_card_height, test_orientation_card_moves_on, 18:45 UTC. **What is not named here is free.**
 
+18:54 UTC: test_dead_in_quests, test_onboarding_card_height and test_orientation_card_moves_on had not begun and run on the newer 704c14e9 (the commit of quests-d); the first two rows below are on ea5f3dfb.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_orientation_never_sticks | ea5f3dfb | pass | 52 | 3.5 | 0 |
