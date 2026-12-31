@@ -11,6 +11,10 @@ extends RefCounted
 ##   ["goods", x, z, side]               what was given him: a cauldron, a chest, bowls, blades stood in the heap
 ##   ["tier", x, z, side]                the grave of one of his guard: three steps of stone one can stand on, his pole over it
 
+const DARK_METAL := &"iron"        # theme-lint: ok (VoxelPalette group id)
+const WARM_METAL := &"brass"        # theme-lint: ok (VoxelPalette group id)
+const BRIGHT := &"gold"        # theme-lint: ok (VoxelPalette group id)
+
 
 static func lay(h: SiteShapes.Hand, q: Array) -> bool:
 	match String(q[0]):
@@ -132,9 +136,6 @@ static func _offerings(h: SiteShapes.Hand) -> void:
 
 
 ## Who lies here, in one line of stone: the sun, the ship with the king on her, two horses, four who carry a bier.
-const DARK_METAL := &"iron"        # theme-lint: ok (VoxelPalette group id)
-const WARM_METAL := &"brass"        # theme-lint: ok (VoxelPalette group id)
-const BRIGHT := &"gold"        # theme-lint: ok (VoxelPalette group id)
 const SHIP := [
 	"..............#..............", ".............##..............", "............###..............", "...........####..............",
 	"..........#####..............", ".#.......######...........#..", "##..........#............##..", ".##....#..#####..#......##...",

@@ -16,7 +16,7 @@ const UNSIDED := ["dais", "sunk", "heap", "ashring", "lamptree", "windmast", "bi
 	"cavein", "nest", "web", "root", "net", "fall", "daylight", "offerings"]
 const RELIEF := ["dais", "sunk"]         # floor, not a thing: others stand on it
 const ALOFT := ["cage", "crown", "bier_hung", "coffin_hung", "web", "net"]      # theme-lint: ok (shape id of SiteShapes, not shown)
-const MIDDLE := ["banquet", "wagon", "boat", "sunk", "root", "ribs", "fall"]      # what takes the middle of a quiet room for itself theme-lint: ok (shape id of SiteShapes, not shown)
+const MIDDLE := ["banquet", "wagon", "boat", "sunk", "root", "ribs", "fall"]      # what takes the middle of a quiet room for itself; theme-lint: ok (shape id of SiteShapes, not shown)
 const OUT := {"n": "s", "s": "n", "e": "w", "w": "e"}
 
 
