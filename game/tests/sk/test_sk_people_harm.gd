@@ -289,6 +289,20 @@ func _throw_again(a: ValleyResidents.Agent, far: float) -> Array:
 	return [met, snappedf(held, 0.01), far, "on him" if String(on.get("target_id", "")) == TownFighters._id(a.eid) else "beside him", v.last_projectile_fired.get("velocity")]
 
 
+## The same, let go before `most` seconds were over: on a busy machine several steps fall into one picture and the button is held
+## longer than meant. Such a throw is not the one asked about, whether it met or not: he throws again.
+func _throw_quick(a: ValleyResidents.Agent, lane: Vector3, far: float, most: float) -> Array:
+	var t: Array = []
+	for _i in 8:
+		_alone(a)
+		_give_back(a)
+		_hold(a, lane)
+		t = await _throw_again(a, far)
+		if float(t[1]) < most:
+			break
+	return t
+
+
 ## Whole again and about their day, for the next row.
 func _give_back(a: ValleyResidents.Agent) -> void:
 	if not tf.row_of(a.key).is_empty():
@@ -369,19 +383,9 @@ func _run() -> void:
 		var lane := _lane(21.0)
 		var thrown: Array = []
 		for far: float in [3.0, 6.0, 12.0, 20.0]:
-			_alone(a)
-			_give_back(a)
-			_hold(a, lane)
-			thrown.append(await _throw_again(a, far))
+			thrown.append(await _throw_quick(a, lane, far, 0.5))
 		LivingValley.planted_first_look = true
-		var went: Array = []
-		for _i in 4:                                # near half a second the old rule was right already: such a throw says nothing, he throws again
-			_alone(a)
-			_give_back(a)
-			_hold(a, lane)
-			went = await _throw_again(a, 6.0)
-			if float(went[1]) <= 0.4:
-				break
+		var went := await _throw_quick(a, lane, 6.0, 0.4)        # near half a second the old rule was right already
 		LivingValley.planted_first_look = false
 		ok("PH17", thrown.all(func(t: Array) -> bool: return bool(t[0]) and float(t[1]) < 0.5) and not bool(went[0]),
 			"a javelin let go within half a second meets him at 3, 6, 12 and 20 m; PLANTED: by the look at the press it goes past", [lane, thrown, went])
