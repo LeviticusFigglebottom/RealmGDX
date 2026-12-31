@@ -4,7 +4,9 @@
 
 taken by GT6: suites test_db_barrow_refuge, test_barrow_halls, test_db_barrow_king, 18:01 UTC. **What is not named here is free.**
 
-**test_db_barrow_king, 27 of 28; the one red is a tie in the test's count, not a lost fight.** BK5 "answer is the guard": he wins in 21 s with 94 % of his health left, through all three phases; the parry's 20 s passes the same band of seconds. `answered_by` asks that blocked be strictly more than parried, and it is 3 against 3. The dodger, who fell on b1495e93 and after (1230_192806), wins here: 65 s, 74 % left. The parent c0846200 (without the refuge) is queued for the same suite, to see whose the red is.
+**test_db_barrow_king, 27 of 28; the one red is a tie in the test's count, not a lost fight.** BK5 "answer is the guard": he wins in 21 s with 94 % of his health left, through all three phases; the parry's 20 s passes the same band of seconds. `answered_by` asks that blocked be strictly more than parried, and it is 3 against 3. The dodger, who fell on b1495e93 and after (1230_192806), wins here: 65 s, 74 % left. **On the parent c0846200 three BK5 rows are red** (row "parent" below): the dodger falls after 132 s with the king at 28 %, the guard has the same kind of count (parried 5, blocked 2), and the sweep never came. So the guard's row is not new with this branch, and the other two are green here. One run each.
+
+**test_db_barrow_refuge, 13 of 13, whole output below (845 s; nothing is printed for the first ten minutes).** One thing to know: RF5 "the way back is clear when nobody lives on it, and not before" passed with "0 lived there". In this barrow nobody lived on the way back to begin with, so the half "and not before" was not tried.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
