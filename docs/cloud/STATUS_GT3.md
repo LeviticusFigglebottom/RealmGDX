@@ -1410,3 +1410,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 21:48 UTC: heartbeat (running: 1231_212351_worldgen-whole6-p4_gt3 test_towns_whole_only_free_cities_1_free_cities_2_free_cities_3_free_cities_4, 1231_214259_rooms-upper-p4_gt3 test_two_rooms, 1231_214259_rooms-upper-p4_gt3 test_every_script_loads; 26 waiting)
 - 2026-12-31 21:52 UTC: GT3 takes of 1231_215229_worldgen-look5-p4 (6814f996): zz_dbg8. Results in RES_1231_215229_worldgen-look5-p4_gt3.md.
 - 2026-12-31 21:57 UTC: GT3 takes of 1231_215717_creatures-p4 (f4d233ca): test_creatures. Results in RES_1231_215717_creatures-p4_gt3.md.
+- 2026-12-31 21:59 UTC: GT3 takes of 1231_215741_quests-gg (6d6fbaf1): test_take_over_lord test_take_over_servant test_take_over_anyone. Results in RES_1231_215741_quests-gg_gt3.md.
