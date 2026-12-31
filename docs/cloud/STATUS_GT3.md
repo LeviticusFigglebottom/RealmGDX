@@ -1349,3 +1349,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 18:40 UTC: GT3 takes of 1231_183854_dungeons-t13-p4 (51a52917): test_howe_keeper test_db_barrow_e2e and king_film --lock. Free: test_every_script_loads test_db_barrow_king test_db_lord_ship.
 - 2026-12-31 18:46 UTC: GT3 takes of 1231_184559_dungeons-t14-p4 (3a1f360e): react3 (0.35, 0.5, 0.65, up) and test_howe_keeper; the rest is free.
 - 2026-12-31 18:47 UTC: GT3 takes of 1231_184723_dungeons-t15-p4 (ef5785fb): test_howe_keeper. Results in RES_1231_184723_dungeons-t15-p4_gt3.md.
+- 2026-12-31 18:53 UTC: GT3 takes of 1231_185119_quests-d (704c14e9): test_orientation_live test_first_evening_keys. Results in RES_1231_185119_quests-d_gt3.md.
