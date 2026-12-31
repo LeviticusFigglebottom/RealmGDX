@@ -1,9 +1,14 @@
-# Result 1231_225115_motion-pair4-p4_gt8 (part, 6 to come, 22:56 UTC, by GT8)
+# Result 1231_225115_motion-pair4-p4_gt8 (part, 5 to come, 22:57 UTC, by GT8)
 - branch: claude/prod-motion-trial-p4@39c5f903; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_dodge_feet | PASS | 0 | 107 | 0 | 0 |
 | test_roll_held | PASS | 0 | 124 | 0 | 0 |
+
+**test_dodge_feet** (rc=0, 107 s)
+```
+```
 
 **test_roll_held** (rc=0, 124 s)
 ```
