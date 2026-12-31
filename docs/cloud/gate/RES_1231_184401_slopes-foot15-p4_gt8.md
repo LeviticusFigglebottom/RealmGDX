@@ -1,4 +1,4 @@
-# Result 1231_184401_slopes-foot15-p4_gt8 (part, 2 to come, 19:17 UTC, by GT8)
+# Result 1231_184401_slopes-foot15-p4_gt8 (part, 1 to come, 19:19 UTC, by GT8)
 - branch: claude/prod-slopes-falls@749c6436; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_falls_footing | **FAIL** | 1 | 859 | 0 | 1 |
 | test_falls_rim | **FAIL** | 1 | 133 | 0 | 0 |
 | test_step_slopes | PASS | 0 | 692 | 0 | 0 |
+| test_work_free_notch | **FAIL** | 1 | 120 | 0 | 0 |
 
 **test_falls_footing** (rc=1, 859 s)
 ```
@@ -30,6 +31,19 @@ test_falls_rim: 1 FAILED
 
 **test_step_slopes** (rc=0, 692 s)
 ```
+```
+
+**test_work_free_notch** (rc=1, 120 s)
+```
+FAIL-LIST a townsman, wait 0.50, again 0.00: out of 6 of 9, not out: ["0/1 (0.28, -0.16, -0.53) freed 2 stood 0 floor 18 wall 0 hangs 0.22 way 0 v (1.6, 1.3, 0.0)", "1/1 (0.16, -0.4, -0.32) freed 2 stood 0 floor 7 wall 1 hangs 0.38 way 0 v (0.0, -2.8, 0.0)", "2/1 (0.15, -0.26, -0.23) freed 1 stood 0 floor 7 wall 0 hangs 0.40 way 0 v (1.3, 2.0, 0.0)"]
+FAIL-LIST a townsman, wait 0.90, again 0.00: out of 6 of 9, not out: ["0/1 (0.26, -0.16, 0.0) freed 0 stood 0 floor 13 wall 0 hangs 0.43 way 0 v (1.6, 1.3, 0.0)", "1/1 (0.26, -0.16, 0.0) freed 0 stood 0 floor 14 wall 0 hangs 0.43 way 0 v (1.6, 1.3, 0.0)", "2/1 (0.26, -0.16, 0.0) freed 0 stood 0 floor 14 wall 0 hangs 0.43 way 0 v (1.6, 1.3, 0.0)"]
+FAIL-LIST a townsman, wait 0.50, again 0.15: out of 6 of 9, not out: ["0/1 (0.28, -0.16, -0.53) freed 3 stood 0 floor 18 wall 0 hangs 0.38 way 0 v (1.6, 1.3, 0.0)", "1/1 (0.27, -0.16, -0.53) freed 2 stood 0 floor 15 wall 0 hangs 0.22 way 0 v (1.6, 1.3, 0.0)", "2/1 (0.07, -0.34, -0.23) freed 2 stood 0 floor 6 wall 0 hangs 0.35 way 1 v (0.0, 0.0, 0.0)"]
+FAIL-LIST a townsman, wait 0.90, again 0.15: out of 6 of 9, not out: ["0/1 (0.2, -0.2, -0.42) freed 1 stood 0 floor 7 wall 0 hangs 0.53 way 0 v (1.4, 1.6, 0.0)", "1/1 (0.16, -0.4, -0.23) freed 1 stood 0 floor 31 wall 1 hangs 0.38 way 0 v (0.0, -2.8, 0.0)", "2/1 (0.13, -0.3, -0.23) freed 1 stood 0 floor 15 wall 0 hangs 0.68 way 0 v (1.2, 2.1, 0.0)"]
+FAIL WF1 a townsman gets out of 6 of 9 notches on his own way: ticks he stood behind the lip [106, 0, 137, 106, 0, 133, 109, 0, 107], aside [8.99499702453613, 0.60174906253815, 0.77492958307266, 9.02108001708984, 0.45261943340302, 0.86321580410004, 9.01115608215332, 0.57609683275223, 0.93276166915894]; up the steep face he ran, which is no way out, at []
+FAIL-LIST a townsman notch 0 way 1: (0.28, -0.16, -0.53) freed 2 stood 0 floor 18 wall 0 hangs 0.22 way 0 v (1.6, 1.3, 0.0)
+FAIL-LIST a townsman notch 1 way 1: (0.16, -0.4, -0.32) freed 2 stood 0 floor 7 wall 1 hangs 0.38 way 0 v (0.0, -2.8, 0.0)
+FAIL-LIST a townsman notch 2 way 1: (0.15, -0.26, -0.23) freed 1 stood 0 floor 7 wall 0 hangs 0.40 way 0 v (1.3, 2.0, 0.0)
+FAIL WF1 a player in the notch with a lip of 1.00: ways that bring him out [1, 3, 5, 7], he rested at (-0.001039, 40.42176, 0.0)
 ```
 
 **Taken by GT8, 18:57 UTC: test_falls_footing, test_falls_rim, test_work_free_notch, test_step_slopes, test_work_free.** What is not named here is free.
