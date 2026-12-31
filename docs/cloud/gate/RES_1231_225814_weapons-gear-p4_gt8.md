@@ -1,4 +1,4 @@
-# Result 1231_225814_weapons-gear-p4_gt8 (FINAL, 23:36 UTC, by GT8)
+# Result 1231_225814_weapons-gear-p4_gt8 (FINAL, 23:37 UTC, by GT8)
 - branch: claude/prod-weapons-p4@d70c71d6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,7 +8,6 @@
 | test_every_script_loads | PASS | 0 | 144 | 0 | 0 |
 | test_gear_between_ticks | PASS | 0 | 70 | 0 | 0 |
 | test_gear_on_back | **FAIL** | 1 | 61 | 0 | 0 |
-| test_gear_on_back_all_1 | **FAIL** | 1 | 63 | 0 | 0 |
 | test_shot_as_drawn | PASS | 0 | 298 | 0 | 1 |
 
 **test_arms_worn** (rc=0, 45 s)
@@ -45,18 +44,6 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 GEAR ON BACK: 103 checks, 2 failed
 ```
 
-**test_gear_on_back_all_1** (rc=1, 63 s)
-```
-  [FAIL] GB1 :: bow_short, sit, stow_back recurve_bow: inf cm off at the nearest (tick 15)
-  [FAIL] GB2 :: bow_short, sit, stow_back recurve_bow: its middle 15.2 cm off (tick 10), socket (-0.15, 0.39, 0.04)
-(tail)
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
-
-  [FAIL] GB1 :: bow_short, sit, stow_back recurve_bow: inf cm off at the nearest (tick 15)
-  [FAIL] GB2 :: bow_short, sit, stow_back recurve_bow: its middle 15.2 cm off (tick 10), socket (-0.15, 0.39, 0.04)
-GEAR ON BACK: 103 checks, 2 failed
-```
-
 **test_shot_as_drawn** (rc=0, 298 s)
 ```
 ```
@@ -65,5 +52,5 @@ GEAR ON BACK: 103 checks, 2 failed
 
 **test_at_ease: 6 rows red on d70c71d6; whole green on 261547bb (GT8, 19:03 UTC).** Five of them are the sitting man (robe and small): what hangs on his back no longer touches him ("off him inf cm" for a recurve bow, alone or over the board; 19.5 cm for a heater shield). It fits this commit's "a bow on the back of one who sits on the ground lies aslant, as a board does": either the row must be asked aslant too, or the things stand off him. The sixth: robe, crossbow, standing, he puts it away: the right hand jumps 14.2 cm in one tick (tick 159).
 
-**test_gear_on_back (short form): the same two rows as on e3379654, the recurve bow on a sitting man's back.** GB2, its middle: 15.2 cm off (19.2 there). GB1 now "inf cm off at the nearest": nothing of the bow is found near him at all, as in test_at_ease. The whole table (--all=1) follows as its own row.
+**test_gear_on_back (short form): the same two rows as on e3379654, the recurve bow on a sitting man's back.** GB2, its middle: 15.2 cm off (19.2 there). GB1 now "inf cm off at the nearest": nothing of the bow is found near him at all, as in test_at_ease. The whole table: with `-- --all=1` as asked the suite gave only its short form (103 checks); it wants `-- all=1`. GT8 runs it so on the newer d7e3cd2a (1231_233228_weapons-gear2-p4).
 
