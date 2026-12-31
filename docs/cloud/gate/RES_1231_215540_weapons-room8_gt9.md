@@ -1,6 +1,6 @@
-# Result 1231_215540_weapons-room8_gt9 (part, 4 to come, by GT9)
+# Result 1231_215540_weapons-room8_gt9 (part, 3 to come, by GT9)
 - branch: claude/prod-weapons-p8 @ b9f840b9; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 21:57 UTC: test_whole_or_gone, test_room_lens, test_tight_camera, test_big_foe_camera, test_wall_camera.** What is not named here is free.
 
@@ -9,6 +9,7 @@
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_whole_or_gone | b9f840b9 | **FAIL** rc=6 | 166 | 3.5 | 0 |
+| test_room_lens | b9f840b9 | **FAIL** rc=5 | 176 | 3.5 | 0 |
 
 **test_whole_or_gone** @ b9f840b9 (rc=6, 166 s)
 ```
@@ -19,4 +20,14 @@
   [FAIL] WG2 :: the Flagon's upper floor, a host with its own view: 18 ticks, the worst: 0.35 m, looks round in the passage after 0.95 s, own view 0.38, faded 0.85, arm 0.60
   [FAIL] WG8 :: the Flagon's upper floor, a host with its own view: 4 ticks, the worst: 0.47 s on end, 38 % of it, to the hero's room after 0.53 s, own view 0.00, faded 0.00, arm 1.57
 WHOLE OR GONE: 29 checks, 6 failed
+```
+
+**test_room_lens** @ b9f840b9 (rc=5, 176 s)
+```
+  [FAIL] RL1 :: a small house, a host without one: 1494 ticks, his own eyes 37 %, 7 changes (4 while he looks round) looks round at the corner by the post after 0.20 s: in the picture; looks round at the corner by the post after 2.75 s: his eyes; to the long wall after 0.95 s: in the picture; looks round at the end wall after 2.95 s: his eyes; to the chimney after 0.50 s: in the picture; looks round at the other corner after 2.33 s: his eyes; to the door again after 0.58 s: in the picture; 
+  [FAIL] RL1 :: a small house, a host with its own view: 1494 ticks, his own eyes 39 %, 7 changes (4 while he looks round) looks round at the corner by the post after 0.20 s: in the picture; looks round at the corner by the post after 2.75 s: his eyes; to the long wall after 0.95 s: in the picture; looks round at the end wall after 2.95 s: his eyes; to the chimney after 0.50 s: in the picture; looks round at the other corner after 1.75 s: his eyes; to the door again after 0.58 s: in the picture; 
+  [FAIL] RL2 :: a small house, a host with its own view: in the middle of the picture in 158 of 1494 ticks
+  [FAIL] RL4 :: his back to the wall: arm 0.50, his own view 1.0, cut 0 
+  [FAIL] RL1 :: the Flagon's upper floor: 2467 ticks, his own eyes 13 %, 4 changes (2 while he looks round) looks round in the passage after 1.08 s: his eyes; to the drovers' room after 0.23 s: in the picture; looks round in the passage's end after 2.47 s: his eyes; to Marta's room after 0.40 s: in the picture; 
+ROOM LENS: 17 checks, 5 failed
 ```
