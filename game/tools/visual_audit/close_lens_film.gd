@@ -3,6 +3,7 @@ extends SceneTree
 ## corner, and looks round there; a picture every `every` ticks, as it is and (old=1) as it was before PlayerController's rule.
 ##   godot --path game --fixed-fps 60 --script res://tools/visual_audit/close_lens_film.gd -- out=C:/dir kinds=tavern_hall,cottage,flagon [view=tp|fp] [old=1] [every=6]
 ## `delve=1`: after the Flagon the first rooms and corridors of that delve of the valley (its level).
+## `home=cottage_nw`: before it that house of the walked town (homes.json). `brief=1`: fewer ways, quicker looks round.
 ## `flagon`: the Flagon of the valley itself, by its own door. The others: the prefabs the country draws, by daylight.
 
 const CELL := 0.3
@@ -127,6 +128,25 @@ func _valley() -> void:
 		(cl as CanvasLayer).visible = false
 	for i in 60:
 		await physics_frame
+	if _args.has("home"):
+		var h: Dictionary = {}
+		for i in 1200:
+			h = lv.world.home_inside(String(_args.home))
+			if not h.is_empty():
+				break
+			await physics_frame
+		if h.is_empty():
+			print("NO HOUSE ", _args.home)
+		else:
+			var out := h["out"] as Vector3
+			lv.world.teleport_player(lv.player_actor, (h["door"] as Vector3) - out * 0.9 + Vector3.UP * 0.1)
+			for i in 90:
+				await physics_frame
+			await _walk("home", lv.player_actor.global_position, -out)
+			_shot = 0
+			lv.world.teleport_player(lv.player_actor, (e["outside"] as Vector3) + Vector3.UP * 0.1)
+			for i in 90:
+				await physics_frame
 	await _walk("flagon", e["inside"], -(e["out_dir"] as Vector3).normalized(), e["outside"])
 	if _args.has("delve"):
 		_shot = 0
@@ -233,7 +253,8 @@ func _walk(name: String, at: Vector3, ahead: Vector3, from := Vector3.INF) -> vo
 		if got[c][0] < at.y - 1.8 and (low == null or int(got[c][2]) > int(got[low][2])):
 			low = c
 	print("%s: %d places to stand, far %s, tight %s (%.2f), up %s, down %s" % [name, got.size(), far, tight, least, top, low])
-	for to: Variant in [far, tight, top, low]:
+	var brief := _args.has("brief")
+	for to: Variant in ([tight, top if top != null else far] if brief else [far, tight, top, low]):
 		if to == null:
 			continue
 		var here: Vector3 = a.global_position
@@ -241,10 +262,11 @@ func _walk(name: String, at: Vector3, ahead: Vector3, from := Vector3.INF) -> vo
 		if got.has(back) and back != Vector3i.ZERO:
 			var w := _way(got, back, at)
 			w.reverse()
-			await _along(name, w, back != Vector3i.ZERO and to != far)
+			await _along(name, w, brief or to != far)
 		await _along(name, _way(got, to, at))
-		for i in 200:                                          # looks round there
-			_pc.cam_yaw += TAU / 200.0
+		var slow := 110 if brief else 200
+		for i in slow:                                         # looks round there
+			_pc.cam_yaw += TAU / slow
 			await _film(name, 1)
 
 
