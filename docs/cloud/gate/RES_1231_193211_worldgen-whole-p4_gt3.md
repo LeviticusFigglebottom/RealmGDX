@@ -1,7 +1,5 @@
-# Result 1231_193211_worldgen-whole-p4_gt3 (part, 1 to come, 19:58 UTC, by GT3)
+# Result 1231_193211_worldgen-whole-p4_gt3 (final, 20:02 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try16-p4 @ f1dd6030b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_towns_whole_only_old_empire_1_old_empire_2_old_empire_3_old_empire_4.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Plans on `claude/cloud-gt3-plans`, docs/cloud/gate/files/: plans_1231_193211_a.tar.gz (old_empire:1:5), _b (free_cities:3:5).**
 
@@ -19,11 +17,19 @@ DUMP old_empire:1:5 settlement_hamlet_4 Fenothas city of clanfolk, 112 houses, 9
 DUMP old_empire:1:5 settlement_hamlet_5 Rosiador town of clanfolk, 61 houses, 6 quarters, ruled by -, river 1208 m, water 921 m, walls 0, wealth 3
 ```
 
-4 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+4 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | PASS | 135 | 3.0 | 1 |
 | test_quarter_things | PASS | 80 | 3.1 | 2 |
+| test_towns_whole_only_old_empire_1_old_empire_2_old_empire_3_old_empire_4 | **red** | 321 | 3.4 | 2 |
 | zz_plan_dump.free_cities_3_5 | PASS | 123 | 3.2 | 2 |
 | zz_plan_dump.old_empire_1_5 | PASS | 107 | 3.2 | 2 |
+
+test_towns_whole_only_old_empire_1_old_empire_2_old_empire_3_old_empire_4:
+```
+FAIL TW5 nobody looks out of the town from the market: 1 faults  [old_empire:4 Caelawyn: the way to the gate at (1436.5, 104.1) is straight (2.9 m aside at most, 89 m long)]
+FAIL TW10 no hole in a yard: 4 faults  [old_empire:3 Ulormund: a hole 0.25 m deep in garrison at (-2870.1, -1695.6); old_empire:3 Ulormund: a hole 0.25 m deep in garrison at (-2869.4, -1695.6); old_empire:3 Ulormund: a hole 0.25 m deep in garrison at (-2867.9, -1694.9); old_empire:3 Ulormund: a hole 0.25 m deep in garrison at (-2867.1, -1694.9)]
+test_towns_whole: FAIL (2)
+```
