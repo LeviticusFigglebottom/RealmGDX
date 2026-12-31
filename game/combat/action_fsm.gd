@@ -308,10 +308,17 @@ func dodge_time() -> float:
 	return dodge_s if dodge_s > 0.0 else float(style.clip(&"dodge").get("length", 0.42))
 
 
+func may_dodge() -> bool:
+	return dodge_cd <= 0.0 and (state in [State.IDLE, State.BLOCK] or (state in [State.WINDUP, State.RECOVER] and can_cancel(&"dodge")))
+
+
+## A blow that waits for its turn is not struck any more.
+func drop_queued() -> void:
+	_queued = []
+
+
 func dodge(takes := 0.0) -> bool:
-	if dodge_cd > 0.0:
-		return false
-	if state in [State.IDLE, State.BLOCK] or (state in [State.WINDUP, State.RECOVER] and can_cancel(&"dodge")):
+	if may_dodge():
 		_queued = []
 		charging = false
 		heavy = false

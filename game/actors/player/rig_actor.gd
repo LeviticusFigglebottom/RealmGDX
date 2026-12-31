@@ -528,6 +528,7 @@ func execute(cmd: GameCommand) -> void:
 			if a.has("rate"):
 				turn_rate = float(a.rate)
 		&"jump":
+			forget_roll(&"newer")
 			want_jump = true
 			jump_buffer_t = JUMP_BUFFER_TIME
 		&"crouch":
@@ -546,8 +547,9 @@ func execute(cmd: GameCommand) -> void:
 		&"block":
 			_set_block(bool(a.get("on", false)), StringName(a.get("dir", &"")), bool(a.get("kept", false)))
 		&"dodge":
-			dodge(a.get("dir", Vector3.ZERO))
+			ask_dodge(a.get("dir", Vector3.ZERO))
 		&"shove":
+			forget_roll(&"newer")
 			_shove()
 		&"stance":
 			_set_stance(StringName(a.get("stance", &"guard")))
@@ -604,6 +606,7 @@ func _can_chain_attack(d: StringName, is_heavy: bool) -> bool:
 
 
 func _press_attack(d: StringName) -> void:
+	forget_roll(&"newer")
 	if is_down() or yielded or sitting != &"" or _stance_switch > 0.0 or vitals.is_winded() or climbing():
 		return
 	var throws := throw_judge.is_valid() and Throwing.model(weapon) != "" and bool(throw_judge.call())
@@ -715,15 +718,82 @@ func _shove() -> void:
 		vitals.spend(float(CombatData.shove().get("stamina", 14.0)))
 
 
-## Start a dodge toward a world direction (defaults to backwards).
+## A roll asked for by a player's press. Where he cannot yet (his blow is not over, the last roll is) the press is kept for ROLL_HELD_S
+## and he rolls at the first moment he can, the way the keys point THEN. The newest press counts: it puts out a blow that waits for its
+## turn, and a blow, a leap or a shove asked for after it puts it out. Thrown down, it is forgotten; so it is when a page opens.
+## `roll_said` tells what became of each: rolled, breath, late, newer, down, page.
+const ROLL_HELD_S := 0.6          # from any weapon's blow landing to where it may be broken off: 0.18 (dagger) .. 0.58 (great axe)
+static var hold_s := ROLL_HELD_S  # tests: 0 = as it was, an early press is lost
+signal roll_said(what: StringName, waited: float)
+var _roll_t := 0.0
+var _roll_away := Vector3.ZERO    # where to, with no key held
+
+func ask_dodge(dir: Vector3) -> void:
+	forget_roll(&"newer")
+	if is_down() or yielded or climbing() or saddle != null:
+		roll_said.emit(&"down", 0.0)
+		return
+	if not _breath_to_roll():
+		_out_of_breath()
+		roll_said.emit(&"breath", 0.0)
+		return
+	if dodge(dir):
+		roll_said.emit(&"rolled", 0.0)
+		return
+	if hold_s <= 0.0:
+		roll_said.emit(&"late", 0.0)
+		return
+	fsm.drop_queued()
+	_throw_next = {}
+	_roll_t = hold_s
+	_roll_away = dir
+
+
+func forget_roll(why: StringName) -> void:
+	if _roll_t > 0.0:
+		roll_said.emit(why, hold_s - _roll_t)
+	_roll_t = 0.0
+
+
+func _held_roll(dt: float) -> void:
+	if _roll_t <= 0.0:
+		return
+	if is_down() or yielded or climbing() or saddle != null:
+		forget_roll(&"down")
+		return
+	_roll_t = maxf(0.0, _roll_t - dt)
+	var waited := hold_s - _roll_t
+	if fsm.may_dodge():
+		_roll_t = 0.0
+		if not _breath_to_roll():
+			_out_of_breath()
+			roll_said.emit(&"breath", waited)
+		else:
+			roll_said.emit(&"rolled" if dodge(_asked_dir if _asked_dir.length() > 0.1 else _roll_away) else &"late", waited)
+	elif _roll_t <= 0.0:
+		roll_said.emit(&"late", waited)
+
+
+## The body shakes its head, he gasps, and his breath's bar flashes (ValleyHud.refuse_stamina, by the noise).
+func _out_of_breath() -> void:
+	anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.25)
+	noise.emit(&"winded", global_position)
+
+
+func _dodge_cost() -> float:
+	var base := float(CombatData.dodge().get("stamina", 18.0)) if fsm.tuning.is_empty() else float(fsm.tuning_shared.get("dodge_stamina", 18.0))
+	return base * float(CombatRules.stance_mods(stance).dodge_stamina)
+
+
+func _breath_to_roll() -> bool:
+	return not vitals.is_winded() and (fsm.tuning.is_empty() or vitals.can_start(_dodge_cost(), float(CombatProfiles.shared_value("stamina_gate_share", 0.5))))
+
+
+## Start a dodge toward a world direction (defaults to backwards), now or not at all.
 func dodge(dir: Vector3) -> bool:
-	if is_down() or yielded or vitals.is_winded() or climbing() or saddle != null:
+	if is_down() or yielded or climbing() or saddle != null or not _breath_to_roll():
 		return false
-	var dodge_cost := float(CombatData.dodge().get("stamina", 18.0)) * float(CombatRules.stance_mods(stance).dodge_stamina)
-	if not fsm.tuning.is_empty():
-		dodge_cost = float(fsm.tuning_shared.get("dodge_stamina", 18.0)) * float(CombatRules.stance_mods(stance).dodge_stamina)
-		if not vitals.can_start(dodge_cost, float(CombatProfiles.shared_value("stamina_gate_share", 0.5))):
-			return false
+	var dodge_cost := _dodge_cost()
 	if dir.length() < 0.1:
 		dir = -global_transform.basis.z
 	var local := global_transform.basis.inverse() * dir
@@ -765,7 +835,7 @@ func dodge_how() -> Dictionary:
 	var r: Dictionary = CombatData.dodge().get("roll", {}) as Dictionary
 	var k := burden()
 	if rival_at.is_finite() and k < float(r.get("step_under", 0.35)):
-		return {kind = &"quick", time = 0.0, far = far}
+		return {kind = &"quick", time = 0.0, far = far * lerpf(1.0, 0.75, maxf(0.0, anim.dodge_dir.z))}      # (at his foe a shorter one: his feet keep up)
 	var time: Array = r.get("time", [0.58, 0.84])
 	var goes: Array = r.get("far", [1.55, 1.1])
 	return {kind = kind, time = lerpf(float(time[0]), float(time[1]), k), far = far * lerpf(float(goes[0]), float(goes[1]), k)}
@@ -800,6 +870,7 @@ func tick(dt: float) -> void:
 	if _auto_swing and fsm.state == ActionFSM.State.WINDUP and fsm.charging and fsm.hold >= ActionFSM.HOLD_T:
 		fsm.retarget(CombatData.simple_heavy(_chain_family()))
 	fsm.tick(dt)
+	_held_roll(dt)
 	if not _throw_next.is_empty() and not fsm.is_attack():
 		_throw_on(dt)
 	if fsm.is_attack() and _paid_swing != fsm.swing_id:
@@ -1951,6 +2022,8 @@ func _on_fsm_state(from: ActionFSM.State, to: ActionFSM.State) -> void:
 		emit_anim_event(&"dodge_start", {local_dir = anim.dodge_dir, kind = anim.dodge_kind()})
 	elif from == S_.DODGE:
 		emit_anim_event(&"dodge_end", {})
+	if to == S_.STAGGER:
+		forget_roll(&"down")
 	if to == S_.HITSTUN:
 		emit_anim_event(&"hitstun", {})
 	elif to == S_.STAGGER:
