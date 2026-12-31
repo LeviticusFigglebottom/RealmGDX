@@ -274,7 +274,13 @@ class _Cx:
 
 	## Does a circle touch the place's own open ground (rec.space)? Its paving and its green take no worn spots.
 	func on_space(p: Vector2, r: float) -> bool:
-		var poly: PackedVector2Array = (rec.get("space", {}) as Dictionary).get("poly", PackedVector2Array())
+		for q0: Dictionary in rec.get(TownQuarters.KEY, []):      # a town's quarters have their yards beside its square
+			for yard: Dictionary in [q0] + (q0.get("yards", []) as Array):
+				if _on(p, r, yard["poly"]):
+					return true
+		return _on(p, r, (rec.get("space", {}) as Dictionary).get("poly", PackedVector2Array()))
+
+	static func _on(p: Vector2, r: float, poly: PackedVector2Array) -> bool:
 		if poly.size() < 3:
 			return false
 		if Geometry2D.is_point_in_polygon(p, poly):
@@ -1319,7 +1325,8 @@ static func _worn(cx: _Cx) -> void:
 				if String(so2[1]) != "ring" and String(so2[1]) != "dress" and not String(so2[1]).ends_with("_keep") and (so2[0] as Rect2).intersects(Rect2(p2 - Vector2(r2, r2), Vector2(r2, r2) * 2.0)):
 					hit = true
 			if not hit and not cx.on_space(p2, r2):
-				cx.pad(p2, r2, cx.gy, F.Mat.DIRT, 0.5)
+				# (in a country of quarters a town lies on more than one level: the worn edge is as high as the ground beside its lane)
+				cx.pad(p2, r2, cx.gy if cx.design.country_rev < RegionSwitch.QUARTERED else snappedf(cx.design.sample_height(p2.x, p2.y), 0.25), F.Mat.DIRT, 0.5)
 
 
 ## The square's own life: market stalls at the green's rim facing in, and a cart or barrels beside them (data `square`).

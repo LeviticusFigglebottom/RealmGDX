@@ -49,7 +49,7 @@ static func kinds(rec: Dictionary) -> Dictionary:
 static func too_many(rec: Dictionary) -> Array:
 	var had := kinds(rec)
 	var n := homes(rec).size()
-	return had.keys().filter(func(k: String) -> bool: return int(had[k]) > maxi(1, ceili(float(n) / float(HouseTrades.table()["trades"][k]["most"]))) + 1)
+	return had.keys().filter(func(k: String) -> bool: return int(had[k]) > HouseTrades.most_of(HouseTrades.table()["trades"][k], n) + 1)
 
 
 func _run() -> void:

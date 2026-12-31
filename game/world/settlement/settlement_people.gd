@@ -217,12 +217,17 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 		if hb1.has(HouseTrades.KEY):
 			trade_of[String(hb1["id"])] = String(hb1[HouseTrades.KEY])
 	var at_home: Array = []
+	var old_hands: Array = []
 	if not trade_of.is_empty():
 		var seen_home := {}
 		for r: Dictionary in pool:
 			if not seen_home.has(String(r["home"])) and String(r["age_band"]) == "adult" and int(r["person"]) == 0 and trade_of.has(String(r["home"])):
 				seen_home[String(r["home"])] = true
 				at_home.append(r)
+		for r: Dictionary in residents:                 # two old people keep theirs up themselves
+			if not seen_home.has(String(r["home"])) and String(r["age_band"]) == "elder" and int(r["person"]) == 0 and trade_of.has(String(r["home"])):
+				seen_home[String(r["home"])] = true
+				old_hands.append(r)
 	for r: Dictionary in pool:
 		if not (r in pool_order) and not (r in at_home):
 			pool_order.append(r)
@@ -251,7 +256,7 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 			if int(w["person"]) == 0 or String(w["role"]) in ["", home_role]:
 				w["role"] = job
 
-	for r: Dictionary in at_home:
+	for r: Dictionary in at_home + old_hands:
 		if String(r["work"]) == "":
 			r["trade"] = String(trade_of[String(r["home"])])
 

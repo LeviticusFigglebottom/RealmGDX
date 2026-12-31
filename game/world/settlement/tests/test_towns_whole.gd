@@ -9,6 +9,8 @@ extends SceneTree
 ##   TW7  inside the wall a town of the clans is of two and three floors, at its edge it is low
 ##   TW8  no wall and no edge of a town runs through a quarter's yard; a quay has its jetty and its crane
 ##   TW9  whatever stands there is made by somebody: no camp fire in the place of a crane or of net poles (VoxelCraft.build_prop)
+##   TW10 no hole is dug in a quarter's yard: nowhere is it lower than all the ground three metres round it
+##   TW11 no scraps of the old wall: every piece of it is part of a stretch or a gate, no tower stands alone
 ##   Planted, each named: a wall over the market, a second gate, a tower gone, a gate turned, a straight way, a crane asked for as a prop.
 ##   godot --headless --path game --script res://world/settlement/tests/test_towns_whole.gd [-- only=old_empire:1,dark_age:3]
 
@@ -148,6 +150,49 @@ static func unmade(design: RegionDesign, rec: Dictionary) -> Array:
 	return out
 
 
+static func scraps(rec: Dictionary) -> Array:
+	var old: Array = (rec.get("walls", []) as Array).filter(func(w: Dictionary) -> bool: return int(w.get("ring", 1)) == 2)
+	var plain: Array = old.filter(func(w: Dictionary) -> bool: return not String(w["type"]).contains("tower") and not String(w["type"]).ends_with("post"))
+	var kept := {}
+	for w: Dictionary in SettlementCity.no_scraps(plain):
+		kept[w["pos"]] = true
+	var out: Array = []
+	for w: Dictionary in old:
+		if plain.has(w) and not kept.has(w["pos"]):
+			out.append("%s: a scrap of the old wall at %s" % [rec["name"], w["pos"]])
+		elif not plain.has(w) and not plain.any(func(q: Dictionary) -> bool: return (q["pos"] as Vector2).distance_to(w["pos"]) < SettlementCity.SCRAP_BY_M + 2.0):
+			out.append("%s: a tower of the old wall alone at %s" % [rec["name"], w["pos"]])
+	return out
+
+
+static func holes(d: RegionDesign, rec: Dictionary) -> Array:
+	var out: Array = []
+	for q: Dictionary in rec.get(TownQuarters.KEY, []):
+		for yard: Dictionary in [q] + (q.get("yards", []) as Array):
+			var poly: PackedVector2Array = yard["poly"]
+			if poly.size() < 3:
+				continue
+			var rc := Rect2(poly[0], Vector2.ZERO)
+			for p0 in poly:
+				rc = rc.expand(p0)
+			var p := rc.position
+			while p.y < rc.end.y and out.size() < 12:
+				p.x = rc.position.x
+				while p.x < rc.end.x:
+					p.x += 0.75
+					if not Geometry2D.is_point_in_polygon(p, poly) or d.water_at(p.x, p.y) > d.sample_height(p.x, p.y):
+						continue
+					var rim := INF
+					for k in 8:
+						var o := p + Vector2(3.0, 0.0).rotated(TAU * float(k) / 8.0)
+						rim = minf(rim, d.sample_height(o.x, o.y))
+					if d.sample_height(p.x, p.y) < rim - 0.2:
+						out.append("%s: a hole %.2f m deep in %s at %s" % [rec["name"], rim - d.sample_height(p.x, p.y), yard["kind"], p.snappedf(0.1)])
+						break
+				p.y += 0.75
+	return out
+
+
 static func ruled(rec: Dictionary) -> Array:
 	var backs := {}
 	var n := 0
@@ -169,7 +214,7 @@ func _run() -> void:
 		for sd in range(1, 5):
 			for p: String in PRESETS:
 				list.append("%s:%d" % [p, sd])
-	var bad := {"TW1": [], "TW2": [], "TW3": [], "TW4": [], "TW5": [], "TW6": [], "TW8": [], "TW9": []}
+	var bad := {"TW1": [], "TW2": [], "TW3": [], "TW4": [], "TW5": [], "TW6": [], "TW8": [], "TW9": [], "TW10": [], "TW11": []}
 	var seen := 0
 	var high := [0, 0]
 	var low := [0, 0]
@@ -181,7 +226,7 @@ func _run() -> void:
 			if not ["town", "city", "metropolis", "capital"].has(String(rec["tier"])):
 				continue
 			seen += 1
-			var rows := {"TW1": SettlementAudit.faults(d, rec), "TW2": twins(rec), "TW3": bare_ends(d, rec), "TW4": small_quarters(rec, r), "TW5": straight(rec), "TW6": ruled(rec), "TW8": cut_yards(rec, r), "TW9": unmade(d, rec)}
+			var rows := {"TW1": SettlementAudit.faults(d, rec), "TW2": twins(rec), "TW3": bare_ends(d, rec), "TW4": small_quarters(rec, r), "TW5": straight(rec), "TW6": ruled(rec), "TW8": cut_yards(rec, r), "TW9": unmade(d, rec), "TW10": holes(d, rec), "TW11": scraps(rec)}
 			var n := 0
 			for k: String in rows:
 				for line: Variant in rows[k]:
@@ -198,7 +243,7 @@ func _run() -> void:
 			if sample.is_empty() and _gates(rec).size() > 0 and bare_ends(d, rec).is_empty() and not bare_ends(d, _towerless(rec)).is_empty():
 				sample = [d, rec]
 	_ok("TW0", seen >= list.size() * 3 / 2, "%d towns and cities in %d journeys" % [seen, list.size()])
-	var what := {"TW1": "nothing askew, open or loose", "TW2": "no twin gates", "TW3": "the wall ends at the water in a tower", "TW4": "no quarter of a handful", "TW5": "nobody looks out of the town from the market", "TW6": "no suburb in a row", "TW8": "yards whole, quays with crane and jetty", "TW9": "somebody makes whatever stands there"}
+	var what := {"TW1": "nothing askew, open or loose", "TW2": "no twin gates", "TW3": "the wall ends at the water in a tower", "TW4": "no quarter of a handful", "TW5": "nobody looks out of the town from the market", "TW6": "no suburb in a row", "TW8": "yards whole, quays with crane and jetty", "TW9": "somebody makes whatever stands there", "TW10": "no hole in a yard", "TW11": "no scraps of the old wall"}
 	for k2: String in bad:
 		_ok(k2, (bad[k2] as Array).is_empty(), "%s: %d faults" % [what[k2], (bad[k2] as Array).size()], "; ".join(PackedStringArray(bad[k2])))
 	if high[0] > 0:
@@ -228,12 +273,12 @@ func _planted(d: RegionDesign, rec: Dictionary) -> void:
 	for st6: Dictionary in d.sites:
 		if String(st6.get("settlement", "")) == String(rec["id"]):
 			for q6: Dictionary in (st6["parts"] as Array) + (st6["dress"]["props"] if st6.has("dress") else []):
-				if lost.is_empty() and String(q6["type"]) == "garden" and String(q6.get("of", "")) != "":
+				if lost.is_empty() and String(q6["type"]) == "garden" and (rec["buildings"] as Array).any(func(b6: Dictionary) -> bool: return b6["id"] == q6.get("of", "")):
 					lost = [q6, q6["pos"]]
 	if not lost.is_empty():
-		var before := SettlementAudit.faults(d, rec).size()
+		var before := SettlementAudit.faults(d, rec)
 		lost[0]["pos"] = (lost[1] as Vector2) + ((lost[1] as Vector2) - (rec["pos"] as Vector2)).normalized() * 40.0
-		_ok("P5", SettlementAudit.faults(d, rec).size() > before, "planted: a bed forty metres from its house is named")
+		_ok("P5", SettlementAudit.faults(d, rec).any(func(x: String) -> bool: return not before.has(x) and x.contains("garden")), "planted: a bed forty metres from its house is named")
 		lost[0]["pos"] = lost[1]
 	else:
 		print("     NOT SEEN: this town has no bed, none is planted")
@@ -253,4 +298,15 @@ func _planted(d: RegionDesign, rec: Dictionary) -> void:
 	parts.append({"id": "planted", "kind": "prop", "type": "harbour_crane", "pos": rec["pos"], "rot": 0, "seed": 1})
 	_ok("P7", unmade(d, rec).size() == 1, "planted: a crane asked for as a prop is named")
 	parts.pop_back()
+	var r9 := rec.duplicate()
+	r9["walls"] = (rec["walls"] as Array) + [{"type": "wall_ashlar", "pos": rec["pos"], "gate": false, "side": "ward", "ring": 2}]
+	_ok("P9", scraps(r9).size() == 1, "planted: a scrap of an old wall is named")
+	var yards := (rec[TownQuarters.KEY] as Array).filter(func(q: Dictionary) -> bool: return (q["poly"] as PackedVector2Array).size() > 2 and String(q["by"]) == "")
+	var mid := SettlementCity.poly_mid(yards[0]["poly"])
+	var was := d.site_pads.duplicate()
+	for i in range(0, d.site_pads.size(), RegionPageField.PAD_N):
+		if Vector2(d.site_pads[i], d.site_pads[i + 1]).distance_to(mid) < 2.0:
+			d.site_pads[i + 3] -= 0.5
+	_ok("P8", holes(d, rec).size() > 0, "planted: a hole in a yard is named")
+	d.site_pads = was
 	_ok("P4", straight(r5).size() > 0, "planted: a way like a ruler is named")

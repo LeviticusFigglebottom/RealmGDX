@@ -3674,11 +3674,44 @@ func _winding(pts: PackedVector2Array, from_start: bool, node: int, next: int) -
 		at += l
 	if at < far_m * 1.3:
 		return pts                            # too short a way to swing out and back
+	var out := _swung(fine, by, far_m)
+	# The gate may stand on the bend's far flank, itself aside: from the square to it the way is a ruler again. It swings back before the gate then.
+	var gate_m := far_m * GATE_AT
+	if absf(by) > BENT_M and _aside(out, gate_m) < BENT_M:
+		var sooner := _swung(fine, by, gate_m)
+		if _aside(sooner, gate_m) > _aside(out, gate_m):
+			out = sooner
+	if not from_start:
+		out.reverse()
+	return out
+
+
+const GATE_AT := 0.72                  # where the gate stands in the length of a way that winds
+const BENT_M := 4.5                    # so far off the straight line to it a way goes at the least
+
+## How far a way goes aside of the straight line from its start to the place `far` along it.
+static func _aside(way: PackedVector2Array, far: float) -> float:
+	var on := PackedVector2Array([way[0]])
+	var at := 0.0
+	for i in range(1, way.size()):
+		at += way[i - 1].distance_to(way[i])
+		on.append(way[i])
+		if at >= far:
+			break
+	var d := _unit(float(on[-1].x) - float(on[0].x), float(on[-1].y) - float(on[0].y))
+	var most := 0.0
+	for p in on:
+		most = maxf(most, absf((float(p.x) - float(on[0].x)) * float(d.y) - (float(p.y) - float(on[0].y)) * float(d.x)))
+	return most
+
+
+## A way in short pieces, swung `by` aside between WIND_FROM_M and `far_m` along it.
+func _swung(fine: PackedVector2Array, by: float, far_m: float) -> PackedVector2Array:
 	var side := _off_river(fine, far_m)
 	if side != 0.0:
 		by = absf(by) * side
 	var out := PackedVector2Array([fine[0]])
-	at = 0.0
+	var at := 0.0
 	for i2 in range(1, fine.size()):
 		at += fine[i2 - 1].distance_to(fine[i2])
 		var p := fine[i2]
@@ -3690,8 +3723,6 @@ func _winding(pts: PackedVector2Array, from_start: bool, node: int, next: int) -
 			var k2 := by * up * up * (3.0 - 2.0 * up) * (_sstep(12.0, 45.0, g_redge[o]) if side == 0.0 else _sstep(6.0, 18.0, g_redge[o]))
 			p = Vector2(float(p.x) - float(d.y) * k2, float(p.y) + float(d.x) * k2)
 		out.append(P.qv(p) if i2 < fine.size() - 1 else p)
-	if not from_start:
-		out.reverse()
 	return out
 
 

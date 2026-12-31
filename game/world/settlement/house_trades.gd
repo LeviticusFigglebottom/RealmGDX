@@ -65,15 +65,22 @@ static func settle(rec: Dictionary, seed: int) -> void:
 			var cost := float(k)
 			if next_door.has(id):
 				cost += 1000.0
-			if wealth < int(tr["standing"][0]) or wealth > int(tr["standing"][1]):
-				cost += 100.0 * float(maxi(int(tr["standing"][0]) - wealth, wealth - int(tr["standing"][1])))
-			if int(had.get(id, 0)) >= maxi(1, ceili(float(homes.size()) / float(tr["most"]))):
-				cost += 50.0
+			var off := maxi(int(tr["standing"][0]) - wealth, wealth - int(tr["standing"][1]))      # one step up: a master of it, with a better house
+			if off > 0:
+				cost += 8.0 if off == 1 else 100.0 * float(off)
+			var over := int(had.get(id, 0)) + 1 - most_of(tr, homes.size())
+			if over > 0:
+				cost += 60.0 * float(over)
 			if cost < least:
 				least = cost
 				best = id
 		b[KEY] = best
 		had[best] = int(had.get(best, 0)) + 1
+
+
+## So many houses of one trade a place of `homes` homes has at the most.
+static func most_of(tr: Dictionary, homes: int) -> int:
+	return maxi(1, ceili(float(homes) / float(tr["most"])))
 
 
 static func life(rec: Dictionary, b: Dictionary) -> Dictionary:

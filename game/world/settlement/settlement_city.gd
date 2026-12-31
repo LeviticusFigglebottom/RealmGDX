@@ -2009,6 +2009,36 @@ static func way_dir(way: PackedVector2Array, at: Vector2) -> Vector2:
 	return (b - a).normalized()
 
 
+const SCRAP_PIECES := 6                 # of an old wall broken through by its town, a stretch of fewer pieces with no gate in it was carted off
+const SCRAP_BY_M := 8.0                 # pieces nearer than this are one stretch
+
+## The pieces of an old wall without the stretches too short to be told for a wall.
+static func no_scraps(pieces: Array) -> Array:
+	var of := PackedInt32Array()
+	of.resize(pieces.size())
+	of.fill(-1)
+	var many := {}
+	for i in pieces.size():
+		if of[i] >= 0:
+			continue
+		var todo := PackedInt32Array([i])
+		of[i] = i
+		many[i] = 0
+		while not todo.is_empty():
+			var a := todo[todo.size() - 1]
+			todo.remove_at(todo.size() - 1)
+			many[i] += SCRAP_PIECES if bool(pieces[a]["gate"]) else 1
+			for b in pieces.size():
+				if of[b] < 0 and (pieces[a]["pos"] as Vector2).distance_to(pieces[b]["pos"]) < SCRAP_BY_M:
+					of[b] = i
+					todo.append(b)
+	var out: Array = []
+	for k in pieces.size():
+		if int(many[of[k]]) >= SCRAP_PIECES:
+			out.append(pieces[k])
+	return out
+
+
 ## `within` (the number its pieces begin with): a wall inside the town, which is broken through for every street that has no gate in it.
 static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Array, gone: float, salt: int, within := 0) -> Array:
 	var g := b.g
@@ -2090,6 +2120,17 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 			var w1 := _open_water(cx.design, e1, 2.5)
 			if w0 and w1:
 				continue
+			if not w0 and not w1 and cx.design.country_rev >= RegionSwitch.QUARTERED and [0.05, 0.5, 0.95].any(func(u: float) -> bool: return _open_water(cx.design, e0.lerp(e1, u), 2.5)):
+				# A brook runs through under the piece, both its ends dry: the wall comes to either bank and ends there in a tower.
+				for ends: Array in [[e0, e1], [e1, e0]]:
+					var to := 0.0
+					while not _open_water(cx.design, (ends[0] as Vector2).lerp(ends[1], (to + 0.5) / sl), 2.5):
+						to += 0.5
+					bank.append((ends[0] as Vector2).lerp(ends[1], to / sl))
+					bank_in[bank[-1]] = ((ends[0] as Vector2) - (ends[1] as Vector2)).normalized()
+					if to >= 1.0:
+						plan_p.append({"gate": false, "pos": (ends[0] as Vector2).lerp(ends[1], to * 0.5 / sl), "dir": nv, "sx": to / seg})
+				continue
 			if w0 or w1:
 				var dry := e1 if w0 else e0
 				var far := e0 if w0 else e1
@@ -2104,6 +2145,9 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 				plan_p.append({"gate": false, "pos": dry.lerp(far, at * 0.5 / sl), "dir": nv, "sx": at / seg})
 				continue
 			plan_p.append({"gate": false, "pos": mid, "dir": nv, "sx": sl / seg})
+	var old_wall := within > 0 and cx.design.country_rev >= RegionSwitch.TOWNED
+	if old_wall:
+		plan_p = no_scraps(plan_p)
 	var ys: Array = []
 	var beds := {}
 	for pp: Dictionary in plan_p:
@@ -2192,6 +2236,8 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 			var p2: Vector2 = corners[i2][0]
 			var e1 := (p2 - (corners[(i2 + n - 1) % n][0] as Vector2)).normalized()
 			var e2 := ((corners[(i2 + 1) % n][0] as Vector2) - p2).normalized()
+			if old_wall and not plan_p.any(func(q5: Dictionary) -> bool: return (q5["pos"] as Vector2).distance_to(p2) < SCRAP_BY_M):
+				continue                                   # no tower of the old wall where nothing of the wall is left
 			if gates.any(func(q3: Dictionary) -> bool: return (q3["pos"] as Vector2).distance_to(p2) < 9.0) or tw_at.any(func(q4: Vector2) -> bool: return q4.distance_to(p2) < 7.0):
 				continue
 			var face := Vector2(e1.y + e2.y, -e1.x - e2.x).normalized()
