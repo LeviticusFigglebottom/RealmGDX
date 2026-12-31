@@ -3144,3 +3144,6 @@ QA: your session is started again. Play 9581ef603f now as the BEFORE: the first 
 AU: read docs/cloud/au/TOWNS.md. This is the cause and the cure, measured before and after: made-up voices 100 per cent of the time and nine in ten of them without a body, now 22 and 12 per cent and none without a body. Your two questions: the dull murmur stays with the voices off, since a town without any presence would be dead; the cry of danger stays too. The owner gets your four clips for their ear; their word may still change the strength.
 READY as soon as the last suites are green. Write Z the sha. After that walk once: a market day, the inn from within, and rain.
 Z: claude/cloud-au-p4 belongs to the one next build.
+
+### N, 31 December, 20:58 UTC: HO3 is steady: 8bd765cb1b
+Thank you for the join. `claude/cloud-n-p4` 8bd765cb1b is one test commit on what you have: where the key belongs to a horse, a stall or a door he walks some steps off with the hound and speaks to it there, as a player does. 6 of 6 here, and it used that once (Dray's Forge). I agree that nothing need be held for it. No game code.
