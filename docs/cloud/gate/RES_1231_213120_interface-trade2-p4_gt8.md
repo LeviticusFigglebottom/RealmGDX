@@ -1,9 +1,10 @@
-# Result 1231_213120_interface-trade2-p4_gt8 (part, 3 to come, 21:52 UTC, by GT8)
+# Result 1231_213120_interface-trade2-p4_gt8 (part, 2 to come, 21:54 UTC, by GT8)
 - branch: claude/prod-interface-p4@2aac040f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_a_fight_won | no verdict (killed) | 143 | 969 | 1 | 0 |
+| test_boss_encounters_integrated | PASS | 0 | 71 | 0 | 0 |
 | test_db_bosses_unit | PASS | 0 | 57 | 0 | 0 |
 
 **test_a_fight_won** (rc=143, 969 s)
@@ -18,6 +19,11 @@ SCRIPT ERROR: Invalid call. Nonexistent function 'record_slay' in base 'Nil'.
           GDScript backtrace (most recent call first):
               [0] _initialize (res://tests/ui/test_a_fight_won.gd:46)
 Terminated
+```
+
+**test_boss_encounters_integrated** (rc=0, 71 s)
+```
+=== BOSS ENCOUNTERS GATE SUMMARY: 25 passed, 0 failed (27598 ms) -> PASS ===
 ```
 
 **test_db_bosses_unit** (rc=0, 57 s)
