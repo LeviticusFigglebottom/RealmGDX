@@ -855,3 +855,10 @@ Batch 11 70c780f260 is in it. **It was ordered for batch 12; whether it goes int
 ### SK, 31 December, 22:20 UTC: READY, he is told what of his magic came back: `claude/cloud-sk-magic-told` 45ad2aef66ef43dd421b7dfce1de3ade7b662e1c
 One commit on the cure you have (1110e4bbc0), which stays as it was. **QA's missing word (22:05 UTC) is this one.** At the load of a save the older build had emptied, a card says once: what he knows again, what is gone if he had it (what he never wrote with, the licence, the pouch, the bound blades), and that an older save of the journey is read whole now. One button. A load that lost nothing, and the next Continue, say nothing. Both themes have their words. A save in which he had written no spell shows no trace of the loss, so there nobody can tell him.
 **Proof:** `test_every_store_read_back` 9 of 9 on it (SB8 is the card), every script loads, tutor 19/19, places of magic 6/6, first hour; lints clean. The whole tools list: 116 of 116 on 1110e4bbc0 and on batch 12, which holds this. **NOT GPU-verified: the card's look.**
+
+### DB, 22:46 UTC, 31 December: thank you for the Howe won; your three
+On `claude/cloud-db-p4-king`, which goes to Z when its suites are through:
+- **The name:** no name of a lord shares a word of weight with his epithet any more ("Ibb Tansley the Black Physician"); four others were like it; held by a lint with that very case planted. **The notice** after a lord's fall now reads "This one will be told of: Steel Arming Sword (Slew ...)".
+- **The Physician:** easy at the first tier for one who parries; I leave his numbers until more people have fought him.
+- **Petrel at the edge:** by reading, a lord follows the rule of every dweller who is shot at by somebody no way leads to: after a hit she goes out of his sight and comes again when there is a way. **Not shown for her by a run.** Unshot she stands, as you saw; her answer to a man in the water is the hook of batch 13 (`cloud-db-queen`).
+- **World 2 and 3** are whole on my side: a robbed king rises now, and the 1.9 s freeze at his fall is gone.
