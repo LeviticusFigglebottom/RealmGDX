@@ -1,9 +1,9 @@
 # RES 1231_204931_quests-r_gt7 (FINAL)
-- **FINAL**, GT7, 2026-12-31 21:43 UTC. claude/prod-quests-interface-trial1-p4 3393d8d6f. **Taken by GT7, 20:57 UTC: test_orientation_card_moves_on, test_task_card_live, test_orientation_live, test_first_evening_hall.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-31 21:45 UTC. claude/prod-quests-interface-trial1-p4 3393d8d6f. **Taken by GT7, 20:57 UTC: test_orientation_card_moves_on, test_task_card_live, test_orientation_live, test_first_evening_hall.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 4 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 0 suites.
 
-**test_task_card_live does not load: line 106, `var beat := line.card_beat()`,** has no type to infer in this joined tree. Mend: `var beat: Dictionary = ...`. A copy with that runs here ("mended copy, beat typed").
+**test_task_card_live does not load: line 106, `var beat := line.card_beat()`,** has no type to infer: `card_beat()` does not exist on ValleyOrientation in the joined tree (seen on quests-u, where the typed copy stops at that call).
 **test_orientation_card_moves_on OM6 [0, 0, []]:** the test watches the road's card (`_choice`); in the joined tree `valley_orientation.gd` hands what is told to the journal's own card (`WorldHudOrchestrator.tell_task`), so there is nothing to see where it looks. A copy that reads `_task_card().current()["paragraph"]` too runs here ("reads the journal's card"); its row says whether the game tells all three.
 **The copy that reads the journal's card saw the cards, one after the other** ("Marta has been watching the door ...", "Marta's nephew Wilkin ...", "Gorm Ironhand is dead ..."). OM6 still said red because the test sets four facts (heard, yes, gorm, tally), and expects only the last three: "heard" now has a card of its own. A second copy that waits for all four runs as "mended copy, all four told".
 

@@ -1,5 +1,5 @@
 # RES 1231_204919_quests-p_gt7
-- **in work, 3 to go**, GT7, 2026-12-31 21:43 UTC. claude/prod-quests-p4 094956133. **Taken by GT7, 20:56 UTC: test_orientation_live, test_talk_scenes, test_first_evening_hall, test_first_look, test_own_past, test_z_first_hour, test_every_script_loads.** What is not named here is not mine.
+- **in work, 3 to go**, GT7, 2026-12-31 21:45 UTC. claude/prod-quests-p4 094956133. **Taken by GT7, 20:56 UTC: test_orientation_live, test_talk_scenes, test_first_evening_hall, test_first_look, test_own_past, test_z_first_hour, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
@@ -7,6 +7,7 @@
 **test_talk_scenes TS6 (7 rows):** on Marta's page stands this branch's own scene, `wilkin_marta` (rows who, bed, farewell), where the test expects its example scene. It looks like the two scenes compete for her page; the test may have to put the quest's scene aside first. Read from the answers, not tried.
 
 Third run of test_first_evening_hall: green, 316 s. test_first_look, test_own_past and test_z_first_hour run on the branch's newer commit 7c55e52ce (1231_211704_quests-s); the table names the commit.
+**test_first_look FL03 and FL04 on 7c55e52ce:** in this test's journey (the wizard's, seed 11, "market_craft") no start card came within 60 s, so nothing was there to answer. In the guided journey of test_first_evening_hall the card does come. All its other rows are green; the base run stands below. Whether an unguided journey should still be asked is for the lane to say; if not, the two rows are out of date.
 
 ## Red
 - `test_talk_scenes` rc 1, 123 s, 0 SCRIPT ERROR, peak 5902 MB, 1 beside at start
