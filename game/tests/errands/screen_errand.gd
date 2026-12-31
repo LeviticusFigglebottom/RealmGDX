@@ -54,8 +54,8 @@ func _click(b: Button) -> void:
 	if String(opt.get("mouse", "0")) != "1":
 		b.pressed.emit()
 		return
-	if root.size.x < 1280:                    # headless the window is 64 dots wide, and nothing in it could be pointed at
-		root.size = Vector2i(1280, 720)
+	if root.content_scale_mode != Window.CONTENT_SCALE_MODE_CANVAS_ITEMS:      # headless the window has no size and the HUD takes the scale off: then nothing can be pointed at
+		root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 		await p.frames(6)
 	var hit := [0]
 	var name_ := b.text if b.text != "" else p.screen_words(b)
@@ -71,7 +71,7 @@ func _click(b: Button) -> void:
 		var by := _on_screen(box as Control, (box as Control).size * 0.5)
 		await _mouse(by, MOUSE_BUTTON_WHEEL_DOWN if mid.y > by.y else MOUSE_BUTTON_WHEEL_UP)
 	var at := _on_screen(b, b.size * 0.5)
-	var seen := Rect2(Vector2.ZERO, Vector2(root.size)).has_point(at)
+	var seen := root.get_visible_rect().has_point(at)
 	await _mouse(at, MOUSE_BUTTON_LEFT)
 	if is_instance_valid(b) and b.pressed.is_connected(count):
 		b.pressed.disconnect(count)
@@ -81,22 +81,23 @@ func _click(b: Button) -> void:
 
 
 static func _on_screen(c: Control, local: Vector2) -> Vector2:
-	return c.get_viewport().get_final_transform() * (c.get_global_transform_with_canvas() * local)
+	return c.get_global_transform_with_canvas() * local
 
 
 func _mouse(at: Vector2, button: MouseButton) -> void:
 	var mv := InputEventMouseMotion.new()
 	mv.position = at
 	mv.global_position = at
-	Input.parse_input_event(mv)
+	root.push_input(mv, true)
 	await p.frames(2)
 	for down: bool in [true, false]:
 		var ev := InputEventMouseButton.new()
 		ev.button_index = button
+		ev.button_mask = MOUSE_BUTTON_MASK_LEFT if down and button == MOUSE_BUTTON_LEFT else 0
 		ev.pressed = down
 		ev.position = at
 		ev.global_position = at
-		Input.parse_input_event(ev)
+		root.push_input(ev, true)
 		await p.frames(2)
 
 
