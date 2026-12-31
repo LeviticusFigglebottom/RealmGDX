@@ -2631,7 +2631,13 @@
   "warm_scale": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "As large as a lentil. In winter one always knows which pocket it is in.", "stack": 20, "unique": true},
   "far_house_key": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "As long as a hand. It fits a door eleven miles from where it was put down.", "stack": 20, "unique": true},
   "mates_whistle": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "It has one note, and that is the note for getting up.", "stack": 20, "unique": true},
-  "sand_lash": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "Seven grains that keep together. In the hand they turn to whoever is speaking.", "stack": 20, "unique": true}
+  "sand_lash": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "Seven grains that keep together. In the hand they turn to whoever is speaking.", "stack": 20, "unique": true},
+  "gentlemans_stick": {"tags": ["luxury"], "value": 17.0, "uses": ["trophy"], "doc": "It has a silver knob, and expects to be carried on the left.", "stack": 20, "unique": true},
+  "root_whistle": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "The root had never been in the ground. Whatever one plays on it comes out a little higher.", "stack": 20, "unique": true},
+  "under_cheese": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "The holes are on the outside. It keeps for ever, because nobody knows which way up to put it.", "stack": 20, "unique": true},
+  "acorn_cup": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "It has never quite touched the table that it stands on.", "stack": 20, "unique": true},
+  "bell_sliver": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "Flicked with a fingernail, it can be heard in one parish, a small one.", "stack": 20, "unique": true},
+  "isle_crust": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "A bit burnt underneath. It weighs less at noon than in the evening.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

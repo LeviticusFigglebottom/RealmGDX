@@ -1,6 +1,6 @@
 {
  "doc": "The mirage pool: within hours he stands on the boat's boards (still_s without moving, or the key) and is on the lake. crew: who sits in her: x across (red side +, white side -), z along, w their weight in his own, look: StandIns' words (none: one cannot see it). shifts: [who, to which x], one after the other, each when she has lain level for rest_s; she is level while the weights and he come out within true_m of her middle. tell_s: out of true so long and he is told which side goes down; tip_s: so long and she goes over. shift_mps: how fast they move. fish 1: the second of the crew is one, under the water. far_m: so far off lies her other shore. Two answers: ashore, aboard; in_her: what lies in the boat then (cups, shoes, cushion, line).",
- "hours": [10.0, 17.0], "still_s": 3.0, "true_m": 0.42, "rest_s": 2.2, "tell_s": 0.6, "tip_s": 4.5, "shift_mps": 1.0, "tilt_deg": 8.0, "far_m": 14.0, "fish": 0,
+ "hours": [10.0, 17.0], "still_s": 3.0, "true_m": 0.5, "rest_s": 2.2, "tell_s": 0.6, "tip_s": 4.5, "shift_mps": 1.0, "tilt_deg": 8.0, "far_m": 14.0, "fish": 0,
  "cues": {"lake": "water_lap", "lean": "pl_gurgle_1", "over": "water_splash_2", "shore": "pl_hull_1", "moves": "pl_timber_groan_2"},
  "old": {"role": "commoner", "sex": "m", "age_band": "elder", "wealth": "poor"},
  "crew": [

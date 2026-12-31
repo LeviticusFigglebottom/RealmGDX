@@ -777,7 +777,13 @@
   "warm_scale": "a scale the colour of an ember",
   "far_house_key": "the key of a house that was carried away",
   "mates_whistle": "a mate's whistle",
-  "sand_lash": "an eyelash of sand"
+  "sand_lash": "an eyelash of sand",
+  "gentlemans_stick": "a gentleman's stick",
+  "root_whistle": "a whistle cut from a root",
+  "under_cheese": "a small cheese from underneath",
+  "acorn_cup": "the cup of an acorn",
+  "bell_sliver": "a sliver off a bell",
+  "isle_crust": "the crust of a loaf from the sky"
  },
  "templates": {
   "shrine": {

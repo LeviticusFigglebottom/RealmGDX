@@ -950,7 +950,13 @@
   "warm_scale": {"name": "Scale the colour of an ember", "desc": "As large as a lentil. In winter one always knows which pocket it is in."},
   "far_house_key": {"name": "Key of a house that was carried away", "desc": "As long as a hand. It fits a door eleven miles from where it was put down."},
   "mates_whistle": {"name": "Mate's whistle", "desc": "It has one note, and that is the note for getting up."},
-  "sand_lash": {"name": "Eyelash of sand", "desc": "Seven grains that keep together. In the hand they turn to whoever is speaking."}
+  "sand_lash": {"name": "Eyelash of sand", "desc": "Seven grains that keep together. In the hand they turn to whoever is speaking."},
+  "gentlemans_stick": {"name": "Gentleman's stick", "desc": "It has a silver knob, and expects to be carried on the left."},
+  "root_whistle": {"name": "Whistle cut from a root", "desc": "The root had never been in the ground. Whatever one plays on it comes out a little higher."},
+  "under_cheese": {"name": "Small cheese from underneath", "desc": "The holes are on the outside. It keeps for ever, because nobody knows which way up to put it."},
+  "acorn_cup": {"name": "Cup of an acorn", "desc": "It has never quite touched the table that it stands on."},
+  "bell_sliver": {"name": "Sliver off a bell", "desc": "Flicked with a fingernail, it can be heard in one parish, a small one."},
+  "isle_crust": {"name": "Crust of a loaf from the sky", "desc": "A bit burnt underneath. It weighs less at noon than in the evening."}
  },
  "instance_grammar": {
   "victim_belongings": [
