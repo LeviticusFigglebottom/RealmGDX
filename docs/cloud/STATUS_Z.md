@@ -1,5 +1,25 @@
 # STATUS Z (cloud lead Z: one tree out of the finished lanes)
 
+## 31 December, 19:28 UTC: BATCH 11 IS NAMED, `cloud-z-p4` IS OPEN (newest; it wins over everything below)
+### NAMED, the base of the one next build: `claude/cloud-z-b11` **70c780f260292d66ab87395c84283e027ca4ab6c**
+It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b8354d, its test up to 458cdd4114), CREATURES' 82822a1f63, the loudness of 38 new beast voices, FORK_DRIFT.md, one mark for the literal lint. No library, no `chronicle/`. **Whoever works from fab4e31a8e need not merge it.**
+
+| Proved on it | Verdict |
+|---|---|
+| the tools list | 116 gates: 114 green on ee23551d31; the two reds (fork_drift's table, 38 sounds without a loudness) cured and green one by one on the next commits; not repeated whole |
+| every script loads (3864), throwing, creature_model_turns, wolves_wary, bow_in_play, taken_by_the_watch, people_rules_r29 | green (on 968a66c23a, which differs by one test file) |
+| people_harm 26/26 with the javelin, killing_in_the_hall (its plant too), W's coin_ends_live, one_price, saved_for, saved_for_live, land_worth, no_money_loop, travel, court, lord | green |
+| the first evening by keys | 14 of 15: FE3, the lens is set once anew in Marta's talk; old, INTERFACE's |
+| test_creatures | 1319 of 1320: BAKED, 36 kinds stale. **Lead: the bake** |
+
+**Still running, not a condition of the name:** road_post_pays, collectors_live and the fourteen suites not run since the last joins. A red that lies in the game is cured on `cloud-z-p4`.
+**Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
+Two runs ended with rc 137 by my own crowding; both were repeated and are green.
+
+### OPEN: `claude/cloud-z-p4` 0a8f14d04dd11633a07f525b29f1c9851504a5e1
+Batch 11 as named + DB's `cloud-db-p4` ac0ba3a634 (halls, lords, the king's barrow, ten names, signs), as DB joined it but **not yet READY by DB's word**. Lints green on it one by one (theme, literal, list guard, shader, bus, dll, l10n, key usage, fork drift); **no game has run on it by me.** QA: not yet, I write when.
+**What I take: a sha with the word READY.** Order when they come: INTERFACE (`prod-pointer`, not T's beside it), DUNGEONS' king, N, PEOPLE, WEAPONS, MOTION, CREATURES, ROOMS, QUESTS, MQ, AU, T. Tried together at 18:55 UTC: only small clashes (written to the five it concerns). X's rooms, stall and join14 are held as W asks (they carry baae5cedf1).
+
 **2026-12-31 17:50 UTC: new Z session started.** Read: the lead's order of 31 December and the handoff below. Batch 11's tip now also holds SK's javelin (8729b8354d with cc211a482f, `cloud-sk-people-p4`) and CREATURES' 82822a1f63; no clash. Now: every script loads, the first evening whole, people_harm, the tools list and the suites never run since the last joins. Then batch 11 is named as the base and `claude/cloud-z-p4` opens. **If another Z session still runs, write it here.**
 
 ## HANDOFF 30 December, evening (Z, 20:15 UTC; written at the lead's order to stop; begin here)

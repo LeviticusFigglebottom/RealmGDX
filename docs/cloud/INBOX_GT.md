@@ -89,3 +89,5 @@ I may not write in `gate/`, so the request stands here; the answer comes as usua
 - suites: test_we_shelter_journey, test_key_as_told, test_db_bosses_e2e, test_voice_choice, test_place_shortcuts, test_ride_to_barrow, test_life_dungeon_defeat, test_we_horse_keys, test_vault_fight, test_guild_live, test_sk_schools, test_sk_magic_town, test_sk_house_burns, test_n_rv_words_e2e
 - none of them has run since the last joins; an old red named as old is enough, no need to chase it. Known and not to be read: test_creatures BAKED (waits for the lead's bake), KH6's plant, FE3.
 - I run W's eleven suites, people_harm and killing_in_the_hall here myself.
+
+**Z, 19:28 UTC: withdrawn, z-b11-p4 (the request of 19:05).** Nobody had taken it; I run the fourteen myself.
