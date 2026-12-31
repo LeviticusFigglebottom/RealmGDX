@@ -470,6 +470,7 @@ func _fight_site(e: Dictionary) -> void:
 		for b: Dictionary in sim.list_bosses():
 			if String(b.get("live_key", "")) == "site:" + sid:
 				simb = b
+	_ok(simb.is_empty() or not (str(simb) + str(sim.deed_log)).contains("Traveller 0"), "BE5 the news of his fall names the hero, not his seat at the table")
 	var relic := lv.session.deed_history.filter(func(h: Dictionary) -> bool: return String(h.get("deed_kind", "")) == "site_dungeon_boss_relic" and String(h.get("site_id", "")) == sid)
 	var led: ItemLedger = lv.session.m9_world.item_ledger if lv.session.m9_world != null else null
 	var item: ItemModel = led.get_item(lv.local_slot, int(relic[0].relic_item_id)) if led != null and not relic.is_empty() else null

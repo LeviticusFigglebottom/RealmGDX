@@ -9,6 +9,7 @@ extends RefCounted
 ##   - QuestData + QuestDirector + PlayerQuestLog + ChronicleBook + NoticeFeed
 ## Strictly MULTIPLAYER_READY (docs/MULTIPLAYER_READY.md): ZERO player singletons; every action keyed by `player_slot: int`.
 
+const PlayerNames := preload("res://ui/kit/player_words.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _DataRoot = preload("res://core/data_root.gd")
 const _QuestData = preload("res://quests/quest_data.gd")
@@ -1986,6 +1987,8 @@ func ensure_boss_sim(player_slot: int = 0) -> BossEncounterSim:
 		if not boss_sim.is_slot_active(player_slot):
 			var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
 			boss_sim.join_slot(player_slot, pid, "Traveller %d" % player_slot)
+		if boss_sim.slots.get(player_slot) is Dictionary and String((boss_sim.slots[player_slot] as Dictionary).get("name", "")) == "Traveller %d" % player_slot:
+			(boss_sim.slots[player_slot] as Dictionary)["name"] = PlayerNames.name_for(player_slot)      # (the news of a slain lord says who it was)
 	return boss_sim
 
 
