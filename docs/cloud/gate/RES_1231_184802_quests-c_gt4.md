@@ -1,6 +1,6 @@
-# Result 1231_184802_quests-c_gt4 (part, 19:41 UTC, 1 to come)
+# Result 1231_184802_quests-c_gt4 (final)
 - branch: claude/prod-quests-p4; run on 91017bd3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 0 pass, 2 not green; SCRIPT ERROR 14
+- 1 pass, 2 not green; SCRIPT ERROR 14
 
 Run on 91017bd3, the newest head of the branch (quests-h). test_wagon_and_boy is on the page of quests-d; test_every_script_loads here answers quests-e too.
 
@@ -16,6 +16,7 @@ So test_compass_goal and test_your_place cannot run at all on this commit.
 |---|---|---|---|---|---|---|---|
 | test_every_script_loads | - | RED (exit 1) | 246 | 3.2 | 14 | - | 91017bd3 |
 | test_orientation_line | - | RED (exit 1) | 97 | 3.3 | 0 | - | 91017bd3 |
+| test_guided_road_laws | - | PASS | 85 | 3.3 | 0 | - | 91017bd3 |
 
 test_every_script_loads, the failing lines:
 ```
@@ -40,5 +41,3 @@ test_orientation_line, the failing lines:
 ```
 CHECK FAIL WL02 one entry grew by a paragraph with each thing learnt, and each was said once [["yes", "aldric", "gorm", "tally", "sent", "home"], ["Marta\'s nephew Wilkin is two days late with a wagon of oil and salt. She fears that the men on the crag have him. Ser Aldric has seen their camp.", "Gorm Ironhand and two others hold the old watchtower on the crag, south of town. Ser Aldric has marked it on my map. Maud Harrow saw the wagon leave.", "Gorm Ironhand is dead. There is a wagon at the back of the camp.", "Wilkin is not here. They sent him down Hollowbone Barrow on a rope, two nights ag
 ```
-
-To come: test_guided_road_laws
