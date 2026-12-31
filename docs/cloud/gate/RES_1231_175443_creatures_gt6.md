@@ -1,6 +1,6 @@
-# Result 1231_175443_creatures_gt6 (part, 2 to come, by GT6)
+# Result 1231_175443_creatures_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-creatures-p4 @ e8b0d16f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **3 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_creatures, test_beast_hunt, test_getting_on, test_every_script_loads, 17:57 UTC. **What is not named here is free.**
 
@@ -10,6 +10,7 @@ taken by GT6: suites test_creatures, test_beast_hunt, test_getting_on, test_ever
 |---|---|---|---|---|---|
 | test_creatures | e8b0d16f | **FAIL** rc=3 | 209 | 3.5 | 0 |
 | test_beast_hunt | e8b0d16f | pass | 98 | 4.3 | 0 |
+| test_getting_on | e8b0d16f | pass | 173 | 5.1 | 0 |
 | test_every_script_loads | e8b0d16f | pass | 161 | 3.3 | 0 |
 
 **test_creatures** @ e8b0d16f (rc=3, 209 s)
