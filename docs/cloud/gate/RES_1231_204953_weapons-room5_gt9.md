@@ -6,6 +6,8 @@
 
 **test_room_lens was green on 95d85273 (GT6, 189 s: in the middle of the picture in 0 of 1525 ticks, at most 0.33 m in a tick) and is red on fb4f15ba**: in the small house he stands in the middle of the picture in 179 and 232 of 1525 ticks and the lens leaps 0.52 and 0.46 m. So it came with one of 9536648a, a49942c5, fb4f15ba. The row "middle step" is the same suite on 9536648a.
 
+It is green on 9536648a and green again on d22897e2 (1231_211140_weapons-room6_gt9): only a49942c5/fb4f15ba had it. Nothing to do.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens | fb4f15ba | **FAIL** rc=4 | 178 | 3.6 | 0 |
