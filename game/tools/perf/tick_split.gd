@@ -182,6 +182,35 @@ func _run() -> void:
 			enc.remove_battle_fighter("ts_%d" % k)
 		for i in 60:
 			await physics_frame
+	if o.has("who"):                      # the bodies there are, by whose they are: how many, shown, seen by nobody, casting, near
+		var by := {}
+		for n: Node in get_nodes_in_group(&"voxel_rig"):
+			var r := n as VoxelRig
+			if r == null:
+				continue
+			var par := r.get_parent()
+			var ps: Variant = par.get_script() if par != null else null
+			var k := "%s<%s" % [(r.get_script() as Script).resource_path.get_file(), (ps as Script).resource_path.get_file() if ps is Script else String(par.name).rstrip("0123456789") if par != null else "-"]
+			var e: Array = by.get_or_add(k, [0, 0, 0, 0, 0, 0])
+			var d := r.global_position.distance_to(here)
+			var shown := r.is_visible_in_tree()
+			for t: Array in [[0, true], [1, shown], [2, shown and r.overlooked], [3, shown and r.get(&"_casts") != false], [4, shown and d < 14.0], [5, shown and FigureModel.out_of_sight(self, r.global_position)]]:
+				e[t[0]] += int(t[1])
+		for k: String in by:
+			print("TS who %-60s all %d, shown %d, overlooked %d, casting %d, within 14 m %d, out of the picture %d" % ([k] + by[k]))
+	if o.has("asks"):                     # what the interact key's words cost, asked over and over
+		if _pf != null:
+			(_pf.get(&"P") as Dictionary).clear()
+		rows = []
+		var us := 0
+		for i in int(o["asks"]):
+			var t := Time.get_ticks_usec()
+			v.interact_prompt()
+			us += Time.get_ticks_usec() - t
+			rows.append([0.0, 0.0, 0.0, 0.0, 0, 0.0, {}])
+			await process_frame
+		print("TS asked %s times: %.2f ms each; the clocks below hold the frames between as well" % [o["asks"], us / 1000.0 / int(o["asks"])])
+		_tell("asks")
 	if o["weather"] == "1":
 		for i in 3:
 			var t := Time.get_ticks_usec()

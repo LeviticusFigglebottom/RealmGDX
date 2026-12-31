@@ -1,0 +1,14 @@
+{
+ "species": {
+  "smoulderback": {
+   "name": "Smoulderback",
+   "plural": "Smoulderbacks",
+   "collective": "smudge",
+   "blurb": "A heath boar that beds down in burning turf. The coals stay in its bristles. It hates rain and anyone who wakes it.",
+   "rumours": [
+    "Something at {settlement} sleeps in the burning peat. It got up when we threw water.",
+    "Follow black hoofprints on the heath and you will find a smoulderback. Or do not follow them."
+   ]
+  }
+ }
+}

@@ -7,14 +7,17 @@ extends SceneTree
 ##   SF1  the Flagon's room by walk, E and the card's button; two more nights; a wait to dusk:
 ##        the same Chronicle hash, tick, sky, purse, people, needs and body after
 ##        each, and (SF1b) the same save, section by section, but for what counts real seconds
+##        (when he overheard a traveller after the wake follows real seconds: held to 3 minutes; SF1p plants 4)
 ##   SF2  PLANTED FAULT: an hour fewer is another hash
 ##   SF3  no frame from the button to 60 frames after the wake is over 0.1 s, the sleep's own save with it
-##   SF4  PLANTED FAULT: the single call with the save written in it is over the limit
+##   SF4  PLANTED FAULT: a frame that works 120 ms more while the hours pass is over it (the single call itself is not, on a quick machine)
 ##   SF5  the words and the save come on the wake, not before it: while the hours pass neither has come
 ##   SF6  the save made by the wake holds the morning
 ##   SF6b the session read a part a frame (GameSession.read_ahead) is the session read at once
 ##   SF7  a quick save in the middle holds the whole night, once; SF8 a load in the middle drops the night
 ##   SF9  leaving to the title in the middle: no card, no paused tree; SF10 zero errors and orphans
+##   SF11 hours that pass in one go are lived by the Chronicle in the weather that lies here as they begin, however lately it
+##        came. PLANTED: told only at the next quarter second, as before. SF12: the same of whom death may not take
 ## Frame time is this thread's CPU time, best of up to three nights (see test_defeat_frame).
 ##   godot --headless --path game --script res://tests/life/test_sleep_frame.gd
 
@@ -28,6 +31,20 @@ const REPEATS := 3
 ## Beside test_defeat_frame's: what is learnt by walking, who walks the roads and what they called out follow real seconds too.
 const REAL_TIME := ["/skill_book", "/wild_encounters", "/line_memory"]
 const WOKE := "You take a room for the night"
+
+## SF4's planted fault.
+class Slow extends Node:
+	var v: LivingValley = null
+	var did := false
+	func _init() -> void:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+	func _process(_d: float) -> void:
+		if did or not v.living_clock.passing():
+			return
+		did = true
+		var t := Time.get_ticks_usec()
+		while Time.get_ticks_usec() - t < 120000:
+			pass
 
 var checks := 0
 var fails := 0
@@ -60,12 +77,19 @@ func rests() -> int:
 	return int(v.session.surfaces.player_state(v.local_slot).get("rest_count", 0))
 
 
+## Read when the Chronicle knows the weather that lies here now: play tells it within a quarter second, and a hash taken sooner or
+## later than that is another one of the same world. The people are read after the look (_live): who comes to the door on the new
+## day is written among them by the next ticks of play.
 func world_state() -> Dictionary:
 	v.session.flush_p5_day()
+	ValleyWeRoads.tell_before_hours(v)
 	return {"hash": String(v.session.chronicle.call(&"state_hash")), "tick": tick(),
-		"purse": int(v.session.surfaces.coin_of(v.local_slot)), "people": hash(v.session.deeds.store.snapshot()), "rests": rests(),
+		"purse": int(v.session.surfaces.coin_of(v.local_slot)), "rests": rests(),
 		"hp": v.player_actor.vitals.hp}
 
+
+var _people := {}                   # hash -> snapshot: what parts them is printed when they differ
+var _heard: Array = []              # a state's: sid -> [first, last], the sky's minutes
 
 func save_sections() -> Dictionary:
 	var left := DF.LOOK_S
@@ -74,13 +98,28 @@ func save_sections() -> Dictionary:
 		left -= v.get_process_delta_time()
 	v.session.flush_p5_day()
 	var out := {}
+	var road: Dictionary = RoadLifeLog.of(v.session).slot(v.local_slot)["met"]
+	var heard := {}
+	for sid: String in road:
+		if sid.ends_with(":heard"):            # overheard once he is awake, by the real seconds then: held to 3 minutes, as the sky's
+			heard[sid] = [int(road[sid]["first"]), int(road[sid]["last"])]
+	_heard.append(heard)
 	for c: Dictionary in v.session.game_session._collect_game_plan():
 		if c.has("json"):
 			out[String(c["tag"])] = JSON.stringify(c["json"], "", true).hash()
 		for s: Array in (c.get("slots", []) as Array) + (c.get("tags", []) as Array):
 			if s[1] is Dictionary:
 				for k: Variant in s[1]:
-					out["%s/%s/%s" % [c["tag"], s[0], k]] = JSON.stringify(s[1][k], "", true).hash()
+					var part: Variant = s[1][k]
+					if String(k) == "road_life" and part is Dictionary:
+						part = (part as Dictionary).duplicate(true)
+						for sid: String in heard:
+							if (part.get("met", {}) as Dictionary).has(sid):
+								part["met"][sid].erase("first")
+								part["met"][sid].erase("last")
+					var text := JSON.stringify(part, "", true)
+					DF._texts[text.hash()] = text
+					out["%s/%s/%s" % [c["tag"], s[0], k]] = text.hash()
 	return out
 
 
@@ -172,15 +211,21 @@ func _live(states: Array, sections: Array) -> Dictionary:
 		sky.append(ValleyOrientation.visible_minute(v))
 		states.append(world_state())
 		sections.append(await save_sections())
+		states.back()["people"] = _people_hash()
 		print("    %d s, night %d: %d frames, longest cpu %.0f ms (frame %d), clock %.0f" % [Time.get_ticks_msec() / 1000, i, d["frames"], d["cpu"], d["at"], d["wall"]])
 		if float(d["cpu"]) < float(best["cpu"]):
 			best = d
+	# The wait is counted from the minute at which the card opens, and the sky goes on a minute a second until the button: a second's
+	# difference ended it a minute later, and the Chronicle's hash holds the minute it was run to. The sky stands still for this move.
+	v.atmosphere_rig.clock_running = false
 	_to_hour(10)
 	var rq := await _rest_card()
 	var w := await _press(rq, "wait_dusk")
 	sky.append(ValleyOrientation.visible_minute(v))
 	states.append(world_state())
+	v.atmosphere_rig.clock_running = true
 	sections.append(await save_sections())
+	states.back()["people"] = _people_hash()
 	print("    wait to dusk: %d frames, longest cpu %.0f ms (frame %d)" % [w["frames"], w["cpu"], w["at"]])
 	best["sky"] = sky
 	best["early"] = early
@@ -214,18 +259,25 @@ func _run() -> void:
 	var bad := PackedStringArray()
 	var diff := PackedStringArray()
 	for i in bs.size():
-		# the sky's own minute runs on with real seconds after the wake
-		if as_[i] != bs[i] or absi(int(a["sky"][i]) - int(b["sky"][i])) > 3:
+		# the sky's own minute runs on with real seconds after the wake; it stood still for the wait, which is held to the minute
+		if as_[i] != bs[i] or absi(int(a["sky"][i]) - int(b["sky"][i])) > (3 if i < REPEATS else 0):
 			bad.append("%d: %s WANT %s" % [i, str(as_[i]), str(bs[i])])
+			if as_[i]["people"] != bs[i]["people"]:
+				DF._say_apart("%d:people" % i, _people_text(as_[i]["people"]), _people_text(bs[i]["people"]))
 		for k: String in DF.differing(asec[i], bsec[i]):
 			if not REAL_TIME.any(func(e: String) -> bool: return k.ends_with(e)):
 				diff.append("%d:%s" % [i, k])
+		for w: String in _heard_apart(_heard[bs.size() + i], _heard[i]):
+			diff.append("%d:%s" % [i, w])
 	_gate("SF1", bad.is_empty() and bool(a["ran"]) and not bool(b["ran"]), "sleeps and a wait behind the card leave the world the single call leaves",
 		"; ".join(bad) if not bad.is_empty() else "%d moves, last %s" % [bs.size(), bs.back()["hash"]])
 	_gate("SF1b", diff.is_empty(), "and the same save, section by section", ", ".join(diff))
+	var at := {"x:heard": [1000, 1000]}
+	_gate("SF1p", _heard_apart({"x:heard": [1003, 1003]}, at).is_empty() and _heard_apart({"x:heard": [1004, 1004]}, at).size() == 1 \
+		and _heard_apart({"x:heard": [1000, 996]}, at).size() == 1, "PLANTED FAULT: a traveller overheard more than 3 minutes apart is a difference")
 	_gate("SF3", float(a["cpu"]) < LIMIT_MS and float(a["wait_cpu"]) < LIMIT_MS, "no frame of the sleep, the wake, its save or the wait over %.0f ms" % LIMIT_MS,
 		"sleep %.0f ms, wait %.0f ms" % [a["cpu"], a["wait_cpu"]])
-	_gate("SF4", float(b["cpu"]) >= LIMIT_MS, "PLANTED FAULT: the single call with its save is over the limit", "%.0f ms" % b["cpu"])
+	print("    the single call with its save: %.0f ms" % b["cpu"])
 	_gate("SF5", not bool(a["early"]), "neither the words nor the save come before the wake")
 
 	# ---- the file the wake writes ----
@@ -290,6 +342,20 @@ func _run() -> void:
 	await _frames(30)
 	_gate("SF8", bool(m["ok"]) and bool(lr.get("ok", false)) and tick() == saved and rests() == r0 + 1 and not v.living_clock.passing(),
 		"a load in the middle leaves the night behind", "%s tick %d, saved %d, rests %d" % [str(lr.get("error", "")), tick(), saved, rests()])
+	var told := await _hours_after_a_change("blizzard", false)
+	var late := await _hours_after_a_change("clear", true)
+	_gate("SF11", told["new"] and told["lived"] and late["new"] and not late["lived"], "the hours are lived in the weather they begin in; PLANTED: told late they are not", "%s / %s" % [told, late])
+	var bound := _hour_of_the_bound(false)
+	var unbound := _hour_of_the_bound(true)
+	_gate("SF12", not bound.is_empty() and bound == ValleyLivesLife._spare(v) and unbound.is_empty(), "nor is anybody taken who is bound to him as they begin; PLANTED: told late nobody is known to be bound", "%s / %s" % [bound, unbound])
+	v.set_live_weather("auto")
+	_to_hour(21)
+	var slow := Slow.new()
+	slow.v = v
+	root.add_child(slow)
+	var sd := await _press(await _rest_card(), "sleep")
+	_gate("SF4", slow.did and float(sd["cpu"]) >= LIMIT_MS, "PLANTED FAULT: a frame with 120 ms of work in the hours is over the limit", "%.0f ms, frame %d" % [sd["cpu"], sd["at"]])
+	slow.queue_free()
 	var h0 := String(v.session.chronicle.call(&"state_hash"))
 	ValleyOrientation.pass_minutes(v, 8 * 60)
 	var short := String(v.session.chronicle.call(&"state_hash"))
@@ -304,9 +370,58 @@ func _run() -> void:
 	await _end(j, base_orphans)
 
 
+func _people_hash() -> int:
+	var b: PackedByteArray = v.session.deeds.store.snapshot()
+	_people[hash(b)] = b
+	return hash(b)
+
+
+func _people_text(h: int) -> String:
+	return JSON.stringify(bytes_to_var(_people[h]), "", true)
+
+
+## Who was overheard in both lives, but more than 3 of the sky's minutes apart. Not to the minute, as all else in the save is: it
+## happens after the wake, on the first real seconds he stands there, and a slow machine has other seconds.
+static func _heard_apart(ha: Dictionary, hb: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	for sid: String in hb:
+		if ha.has(sid) and (absi(ha[sid][0] - hb[sid][0]) > 3 or absi(ha[sid][1] - hb[sid][1]) > 3):
+			out.append("heard %s at %s / %s" % [sid, ha[sid], hb[sid]])
+	return out
+
+
 ## The session's sections as a save writes them.
 static func _plan_hash(gs: GameSession) -> int:
 	return hash(GameSession.encode_game_plan(gs._collect_game_plan()))
+
+
+## The weather turns to `state` and an hour passes before the road's quarter second is round: whether that was news, and
+## whether the Chronicle was told as the hour began.
+func _hours_after_a_change(state: String, late: bool) -> Dictionary:
+	var ch: Object = v.session.chronicle
+	var roads := ValleyWeRoads.of(v)
+	roads._accum = -1.0e6
+	v.set_live_weather(state)
+	await _frames(1)
+	var want := ValleyWeRoads.road_weather(v.session)
+	var is_new := not ValleyWeRoads._same(ch.call(&"get_road_weather"), want)
+	var t0 := tick()
+	ValleyOrientation.planted_tells_late = late
+	ValleyOrientation.pass_minutes(v, 60)
+	ValleyOrientation.planted_tells_late = false
+	roads._accum = 0.0
+	var now: Dictionary = ch.call(&"get_road_weather")
+	return {"new": is_new, "lived": ValleyWeRoads._same(now, want) and int(now.get("since", 0)) <= t0 + 1, "want": want, "told": now, "from": t0}
+
+
+## Who is known to be bound to a player in an hour begun before the lives' half second is round, nobody being known before it.
+func _hour_of_the_bound(late: bool) -> Array:
+	var st := ValleyLivesLife.lives(v)
+	st["spare"] = []
+	ValleyOrientation.planted_tells_late = late
+	ValleyOrientation.pass_minutes(v, 60)
+	ValleyOrientation.planted_tells_late = false
+	return (st["spare"] as Array).duplicate()
 
 
 ## Into a night at the Flagon with two of its hours gone: {ok, wake: the minute it should end at}.

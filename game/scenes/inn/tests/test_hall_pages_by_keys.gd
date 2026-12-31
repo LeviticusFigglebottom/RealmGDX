@@ -2,7 +2,8 @@ extends SceneTree
 ## The pages of the Flagon's hall (kettle, dice, notices, peddler, songs, guest-book) by keys and by pad, on the card a player
 ## sees: without a window the game shows the old numbered panels instead, which no player meets (ModalCard.active; QA audit 13
 ## row 3 was played on those). The real InnEvening, real presses.
-##   HP1  each page opens with the focus on a choice, and no row promises a number
+##   HP1  each page opens with the focus on a choice, and every open row shows its number (InteractionCard)
+##   HP6  the number takes its row
 ##   HP2  the arrow goes to the next choice and Enter takes it; the page is still there with the focus in it
 ##   HP3  the same with the pad: its cross, its lower button
 ##   HP4  Esc shuts the page, the pad's right button too, and no menu opens behind it
@@ -165,7 +166,7 @@ func _run() -> void:
 				var first := _focus(card)
 				await _picture(sid)
 				if not pad:
-					_ok("HP1", first != "" and numbered == 0, how + ": it opens with the focus on a choice, no row bears a number", "focus '%s', %d open, %d numbered" % [first, open_rows, numbered])
+					_ok("HP1", first != "" and numbered == open_rows, how + ": it opens with the focus on a choice, every open row bears its number", "focus '%s', %d open, %d numbered" % [first, open_rows, numbered])
 				if pad:
 					await _pad(JOY_BUTTON_DPAD_DOWN)
 				else:
@@ -178,6 +179,15 @@ func _run() -> void:
 				await _frames(4)
 				_ok("HP3" if pad else "HP2", second != "" and (second != first or open_rows < 2) and _took == [second] and _is_open() and bool(card.call(&"has_focus_inside")),
 					how + ": down one, taken, and the page keeps the focus", "%s -> %s, took %s, open %s" % [first, second, _took, _is_open()])
+				if not pad:
+					var ids: PackedStringArray = card.call(&"choice_ids")
+					for i in mini(ids.size(), 9):
+						if not (card.call(&"choice_button_at", i) as Button).disabled:
+							_took.clear()
+							await _key((KEY_1 + i) as Key)
+							await _frames(4)
+							_ok("HP6", _took == [ids[i]], how + ": the number %d takes its row" % (i + 1), str(_took))
+							break
 				if pad:
 					await _pad(JOY_BUTTON_B)
 				else:

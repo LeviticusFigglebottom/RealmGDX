@@ -161,15 +161,23 @@ func candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 					d["provider"] = only
 					out.append(d)
 	else:
-		for i in _cand_list.size():
-			var n := _cand_names[i]
-			for c: Variant in _cand_list[i].call(&"interact_candidates", lv, pos, fwd):
-				if c is Dictionary:
-					var d: Dictionary = c
-					d["kind"] = KIND
-					d["provider"] = n
-					out.append(d)
+		out = candidates_part(lv, pos, fwd, 0, 1)
 	return quiet.filter(out, pos)
+
+
+## Piece `k` of `of_n` of the providers' candidates above ground, not yet filtered (LivingValley.ask_step asks a piece a frame).
+func candidates_part(lv: Node, pos: Vector3, fwd: Vector3, k: int, of_n: int) -> Array:
+	var out: Array = []
+	var n_all := _cand_list.size()
+	for i in range(n_all * k / of_n, n_all * (k + 1) / of_n):
+		var n := _cand_names[i]
+		for c: Variant in _cand_list[i].call(&"interact_candidates", lv, pos, fwd):
+			if c is Dictionary:
+				var d: Dictionary = c
+				d["kind"] = KIND
+				d["provider"] = n
+				out.append(d)
+	return out
 
 
 func prompt(lv: Node, t: Dictionary) -> String:
@@ -200,6 +208,14 @@ func _passing(lv: Node, text: String) -> bool:
 		if _passing_text != text and prompt(lv, c) == text:
 			_passing_text = text
 	return _passing_text == text
+
+
+## Behind a card, after hours that passed there: one system a call does what the new hour asks of it all at once. True when one did.
+func settle_hour(lv: Node) -> bool:
+	for p: Object in _tick_list:
+		if p.has_method(&"settle_hour") and bool(p.call(&"settle_hour", lv)):
+			return true
+	return false
 
 
 func tick(lv: Node, dt: float) -> void:

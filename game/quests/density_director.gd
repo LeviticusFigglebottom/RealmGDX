@@ -32,6 +32,10 @@ const DIRECTOR_STRENGTH_SCALE := {
 	"insistent": 1.8,
 }
 
+const STALE_DAYS := 5.0               # at strength 1: gentle 10, insistent not quite 3
+## Tests only: every open notice counts as something going on, however old, as it was.
+static var planted_all_news := false
+
 const DEFAULT_VALLEY_SETTLEMENTS := [
 	{"id": 1001, "name": "Draidor", "tier": 2, "neighbors": [1002, 1003]},
 	{"id": 1002, "name": "Belorgard", "tier": 2, "neighbors": [1001, 1004]},
@@ -846,7 +850,7 @@ func step_day() -> Dictionary:
 	var nudges_today_local := 0
 	var in_arrival := opening_hook and (day - _start_day < arrival_director_days)
 	var cadence_hours := 2 if in_arrival else 6
-	var quiet_thresh := 1 if in_arrival else 2
+	var quiet_thresh := patience(in_arrival)
 	var checks_per_day := 24 / cadence_hours
 	var max_nudges_day := 0 if director_strength <= 0.0 else maxi(1, int(floor(2.0 * director_strength)))
 
@@ -886,7 +890,7 @@ func step_day() -> Dictionary:
 			if bool(sres["ok"]):
 				spawned_today += 1
 
-		if director_strength > 0.0 and _nudges_today < max_nudges_day:
+		if director_strength > 0.0 and _nudges_today < max_nudges_day and _has_room():
 			var nearby_active := _count_active_near_any_player()
 			if nearby_active == 0:
 				_quiet_checks += 1
@@ -1933,9 +1937,42 @@ func _count_active_near_any_player() -> int:
 		return beat_engine.get_quests_by_state("active").size()
 	var cnt := 0
 	for q: Dictionary in beat_engine.get_quests_by_state("active"):
-		if int(q.get("settlement_id", 0)) in near_u:
+		if int(q.get("settlement_id", 0)) in near_u and not _is_old_news(q):
 			cnt += 1
 	return cnt
+
+
+## How many checks in a row nothing may be going on near him before the director steps in (quests.director_strength): gentle waits
+## twice as long as normal, insistent steps in at once. Every strength did the same before: only the daily limit was scaled, and that
+## was never reached.
+func patience(in_arrival: bool) -> int:
+	if planted_all_news:
+		return 1 if in_arrival else 2
+	return maxi(1, roundi((1.0 if in_arrival else 2.0) / maxf(director_strength, 0.1)))
+
+
+## Is there a place where one more trouble may open? Where every town that may have one is full, a nudge would do nothing.
+func _has_room() -> bool:
+	if director_bypass or planted_all_news:
+		return true
+	var active := beat_engine.get_quests_by_state("active")
+	if active.size() >= valley_concurrent_cap:
+		return false
+	var counts: Dictionary = {}
+	for q: Dictionary in active:
+		counts[int(q.get("settlement_id", 0))] = int(counts.get(int(q.get("settlement_id", 0)), 0)) + 1
+	return _sorted_settlement_ids().any(func(sid: int) -> bool: return (spawn_only_at == 0 or sid == spawn_only_at) and int(counts.get(sid, 0)) < per_settlement_cap)
+
+
+## A notice nobody has taken up in all these days is nothing going on any more. While it counted, one old notice at home kept the
+## director silent for weeks, whatever its strength. What somebody has taken up counts to its end.
+func _is_old_news(q: Dictionary) -> bool:
+	if planted_all_news or director_strength <= 0.0:
+		return false
+	if current_tick - int(q.get("materialized_tick", current_tick)) < int(STALE_DAYS / director_strength * TICKS_PER_DAY):
+		return false
+	var qid := String(q.get("quest_id", ""))
+	return not slot_ids().any(func(ps: int) -> bool: return ((_player_slots[ps] as Dictionary).get("accepted_quests", {}) as Dictionary).has(qid))
 
 
 func _pick_director_nudge(day: int, step_i: int, in_arrival: bool) -> String:

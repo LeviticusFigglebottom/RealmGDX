@@ -9,11 +9,14 @@ extends Node3D
 
 const LAIRS_PER_TICK := 1              # a new lair builds its crowds: one a tick is enough
 const TRIES := 14
+const AT_ONCE_M := 60.0
 
 var world: Object = null
 var world_seed := 1
 var visuals := true
 var hour := 12.0
+signal warned(species: String, at: Vector3, how: String)      # one of them lets him know (WildBestiary.warned)
+
 var lairs: Dictionary = {}             # cell id -> WildBestiary standing now
 var cleared: Dictionary = {}           # cell id -> true: every one of them is dead
 var visitors: Dictionary = {}          # name -> WildBestiary: bodies that are no lair of this land (HungryNight), kept by whoever set them down
@@ -26,6 +29,7 @@ var _towns: Array = []
 var _biomes: Dictionary = {}
 var _wait := 0.0
 var _torn := false
+var _models := {}                      # species -> the worker that makes its models (-1: they are made)
 
 
 func setup(p_world: Object, opts: Dictionary = {}) -> void:
@@ -35,6 +39,17 @@ func setup(p_world: Object, opts: Dictionary = {}) -> void:
 	knobs = opts.get("knobs", {}) as Dictionary
 	_doc = DataRoot.load_json("monsters/wilds.json") as Dictionary
 	_towns = opts.get("towns", []) as Array
+
+
+## The year has turned (0 spring .. 3 winter): whatever goes with it changes its coat.
+func turn_of_year(season: int) -> void:
+	if season == MonsterLook.season:
+		return
+	MonsterLook.season = season
+	for w: Variant in all():
+		for rec: Dictionary in (w as WildBestiary).occupants:
+			if CreatureLibrary.spec_of(String(rec.figure)).has("seasons") and bool(rec.alive):
+				rec.coat = MonsterLook.coat(String(rec.figure), int(rec.uid), bool(rec.leads))
 
 
 func enabled() -> bool:
@@ -49,6 +64,20 @@ static func for_plan(p_world: Object, seed_v: int, p_knobs: Dictionary) -> WildM
 	return m
 
 
+## Where in the country a lair lies, of the whole country.
+func all_lairs() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if not enabled():
+		return out
+	var n := ceili((world.get(&"world_bounds") as Rect2).size.x * 0.5 / float(_doc["cell_m"]))
+	for cz in range(-n, n + 1):
+		for cx in range(-n, n + 1):
+			var l := plan(cx, cz)
+			if not l.is_empty():
+				out.append(l["at"])
+	return out
+
+
 ## The share of cells with a lair in them (knob monsters.pressure).
 func chance() -> float:
 	return float((_doc.get("chance", {}) as Dictionary).get(String(knobs.get("monsters.pressure", "low")), 0.42))
@@ -56,6 +85,10 @@ func chance() -> float:
 
 func teardown() -> void:
 	_torn = true
+	for sp: String in _models:
+		if int(_models[sp]) >= 0:
+			WorkerThreadPool.wait_for_task_completion(int(_models[sp]))
+	_models.clear()
 	for id: int in lairs.keys():
 		_drop(id)
 	for b: Variant in visitors.values():
@@ -109,10 +142,26 @@ func tick(dt: float, points: Array) -> void:
 				var pl := plan(cx + dx, cz + dz)
 				if pl.is_empty() or (bool(pl.night_only) and not is_night()):
 					continue
-				if Vector2(p.x - float(pl.at.x), p.z - float(pl.at.y)).length() > reach:
+				var far := Vector2(p.x - float(pl.at.x), p.z - float(pl.at.y)).length()
+				var ready := models_of(String(pl.species), far < AT_ONCE_M)       # asked while its lair is still too far to be raised
+				if far > reach or not ready:
 					continue
 				if _raise(id, pl):
 					built += 1
+
+
+const OPEN_WOODS := 0.12               # of RegionDesign.woods, 0..1
+## Whether the models of `species` are made. The first asking has a worker make them: the first lair of a kind made them in the frame it was
+## raised in (17 ms). Without a display nothing is drawn and nobody waits. `now`: he is so near that nothing may be seen to appear.
+func models_of(species: String, now := false) -> bool:
+	if not visuals:
+		return true
+	if not _models.has(species):
+		_models[species] = WorkerThreadPool.add_task(DungeonBestiary.warm.bind([{"species": species}]), false, "a lair's models")
+	if int(_models[species]) >= 0 and (now or WorkerThreadPool.is_task_completed(int(_models[species]))):
+		WorkerThreadPool.wait_for_task_completion(int(_models[species]))
+		_models[species] = -1
+	return int(_models[species]) < 0
 
 
 func is_night() -> bool:
@@ -173,7 +222,7 @@ func _plan(cx: int, cz: int, id: int) -> Dictionary:
 		kind = "road"
 	for t in TRIES:
 		var at := Vector2((float(cx) + cur.next_range(0.12, 0.88)) * cell, (float(cz) + cur.next_range(0.12, 0.88)) * cell)
-		if _fits(ds, at, kind):
+		if _fits(ds, at, kind, LairDress.ring_m(DungeonBestiary.creature_of(String(row["species"]))) if LairDress.wanted(DungeonBestiary.creature_of(String(row["species"]))) else 5.0):
 			var res := _data().resolve_species(String(row["species"]))
 			var size := String(res.get("size", "large"))
 			var g: Array = (_doc["group"] as Dictionary).get(size, [1, 2])
@@ -186,7 +235,8 @@ func _plan(cx: int, cz: int, id: int) -> Dictionary:
 	return {}
 
 
-func _fits(ds: RegionDesign, p: Vector2, kind: String) -> bool:
+## `room`: how far out from the middle its ground must be near enough level.
+func _fits(ds: RegionDesign, p: Vector2, kind: String, room := 5.0) -> bool:
 	if not (world.get(&"world_bounds") as Rect2).grow(-20.0).has_point(p) or p.length() < float(_doc["hub_radius_m"]):
 		return false
 	for t: Dictionary in _towns:
@@ -210,11 +260,13 @@ func _fits(ds: RegionDesign, p: Vector2, kind: String) -> bool:
 				return false
 	var lo := INF
 	var hi := -INF
-	for o: Vector2 in [Vector2.ZERO, Vector2(5, 0), Vector2(-5, 0), Vector2(0, 5), Vector2(0, -5)]:
+	for o: Vector2 in [Vector2.ZERO, Vector2(room, 0), Vector2(-room, 0), Vector2(0, room), Vector2(0, -room)]:
 		var h := ds.sample_height(p.x + o.x, p.y + o.y)
 		lo = minf(lo, h)
+		if room > 5.0 and ds.woods(p.x + o.x, p.y + o.y) > OPEN_WOODS:
+			return false                  # one as long as a house lies in the open: no tree stands through it
 		hi = maxf(hi, h)
-	return hi - lo < 4.0
+	return hi - lo < (4.0 if room <= 5.0 else 5.5)
 
 
 func _rows(biome: String) -> Array:
@@ -251,6 +303,9 @@ func _data() -> MonsterData:
 
 func _raise(id: int, pl: Dictionary) -> bool:
 	var at: Vector2 = pl.at
+	var rg := world.get(&"region") as RegionPager
+	if is_instance_valid(rg) and not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(at) and not rg.collision_live(at.x, at.y):
+		return false                      # nor is its rock: none is set down where a wall will stand
 	if not bool(world.call(&"is_walkable", Vector3(at.x, float(world.call(&"ground_y_at", at.x, at.y)), at.y))):
 		return false                      # its ground is not in yet
 	var cur := RealmRng.Cursor.new(world_seed, id, RealmRng.STREAM_MON_SPAWN, 5000)
@@ -274,6 +329,7 @@ func _raise(id: int, pl: Dictionary) -> bool:
 	b.lair = String(pl.lair)
 	b.night_only = bool(pl.night_only)
 	b.wake_m = float((_doc["wake_m"] as Dictionary).get(String(pl.size), 15.0))
+	b.light_here = world.get(&"light_here") as LightHere       # (a torch in the night: some are drawn, some keep off)
 	add_child(b)
 	b.setup_wild(world, "%d" % id, bodies, c, absi(world_seed * 31 + id) & 0x7fffffff, visuals, _data())
 	for rec: Dictionary in b.occupants:
@@ -281,6 +337,8 @@ func _raise(id: int, pl: Dictionary) -> bool:
 			rec.alive = false
 			rec.corpse_t = CORPSE_GONE_S
 			rec.loot_rolled = true
+	b.warn = (_doc.get("warns", {}) as Dictionary).get(b.species, {}) as Dictionary
+	b.warned.connect(func(sp: String, at: Vector3, how: String) -> void: warned.emit(sp, at, how))
 	lairs[id] = b
 	return true
 
@@ -309,6 +367,40 @@ func drop_home(id: int) -> void:
 	if lairs.has(id):
 		_drop(id)
 		slain.erase(id)
+
+
+## Puts `n` of a species on open ground at `at` now, awake to whoever comes, for whatever asks (a road encounter): real
+## bodies that fight, fall and are searched like a lair's. Returns their WildBestiary (alive_count() says how it goes), or
+## null where the ground is not in or the species has no body. They go when nobody is near, or with send_away().
+func raise_at(species: String, n: int, at: Vector3, key := 0) -> WildBestiary:
+	if _torn or world == null or not is_instance_valid(world) or not MonsterLook.has(DungeonBestiary.creature_of(species)):
+		return null
+	var id := -(absi(key if key != 0 else hash([species, at])) % 0x3fffffff) - 1        # below nought: no cell's
+	if lairs.has(id):
+		return lairs[id] as WildBestiary
+	if _doc.is_empty():
+		_doc = DataRoot.load_json("monsters/wilds.json") as Dictionary
+	var res := _data().resolve_species(species)
+	cleared.erase(id)
+	slain.erase(id)
+	if not _raise(id, {"species": species, "lair": "road", "at": Vector2(at.x, at.z), "n": clampi(n, 1, 8), "size": String(res.get("size", "medium")), "night_only": false, "id": id}):
+		return null
+	return lairs[id] as WildBestiary
+
+
+## How a species warns before it fights (monsters/wilds.json `warns`), {} for one that does not.
+func warning_of(species: String) -> Dictionary:
+	if _doc.is_empty():
+		_doc = DataRoot.load_json("monsters/wilds.json") as Dictionary
+	return (_doc.get("warns", {}) as Dictionary).get(species, {}) as Dictionary
+
+
+func send_away(b: WildBestiary) -> void:
+	for id: int in lairs.keys():
+		if lairs[id] == b:
+			_drop(id)
+			cleared.erase(id)
+			slain.erase(id)
 
 
 const CORPSE_GONE_S := 1.0e6

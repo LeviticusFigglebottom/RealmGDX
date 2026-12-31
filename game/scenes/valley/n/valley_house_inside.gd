@@ -372,6 +372,8 @@ func _build_steps(g: Dictionary) -> void:
 
 func _mesh_of(v: VoxelVolume, at: Vector3) -> MeshInstance3D:
 	var sz := v.get_size()
+	if v.has_method(&"mark_cover"):
+		v.call(&"mark_cover", true)                 # it stands in a room: no snow
 	var me: Variant = v.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, at)
 	if not (me is ArrayMesh) or (me as ArrayMesh).get_surface_count() == 0:
 		return null

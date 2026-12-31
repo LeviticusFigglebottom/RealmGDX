@@ -65,10 +65,15 @@ static func plan(places: Array, seed_v: int) -> Array:
 		for i: int in left:
 			var row: Array = rows[i]
 			var own := _top(row)
+			var of := String((places[i] as Dictionary).get("of", ""))
+			if of != "" and left.any(func(o: int) -> bool: return String((places[o] as Dictionary).get("of", "")) == ""):
+				continue                           # the villages choose first; their hamlets do what is left to do there
 			for n in all.size():
 				var sc := int(row[n]["score"])
 				if sc <= 0:
 					continue
+				if of != "" and range(places.size()).any(func(k: int) -> bool: return got[k] is Dictionary and _one_parish(places[k], places[i]) and (String((got[k] as Dictionary)["id"]) == String(all[n]["id"]) or String(all[n]["trade"]) != "grain" and String((got[k] as Dictionary)["trade"]) == String(all[n]["trade"]))):
+					continue                       # no hamlet lives by what its village or its neighbour there lives by; corn has its farm and its mill
 				if planted != "alike":
 					if taken.has(n):
 						sc = 0 if _other(row, taken, own * least / 100) else sc / 4
@@ -88,6 +93,11 @@ static func plan(places: Array, seed_v: int) -> Array:
 	for i in places.size():
 		(got[i] as Dictionary)["lacks"] = _lacks(places, got, i)
 	return got
+
+
+static func _one_parish(a: Dictionary, b: Dictionary) -> bool:
+	var of := String(b["of"])
+	return String(a["key"]) == of or String(a.get("of", "")) == of
 
 
 static func _top(row: Array) -> int:
@@ -327,7 +337,7 @@ static func places_of(design: RegionDesign, out: Array, bound: bool) -> Array:
 			var m := roundi((st["pos"] as Vector2).distance_to(c))
 			if id != "" and m < int(sites.get(id, 1 << 30)):
 				sites[id] = m
-		list.append({"key": String(hm.get("id", "")), "name": String(hm.get("name", "")), "biome": String(hm.get("biome", "")), "tier": SettlementTown.tier_of(hm, pl), "pos": c,
+		list.append({"key": String(hm.get("id", "")), "of": String(hm.get("of", "")), "name": String(hm.get("name", "")), "biome": String(hm.get("biome", "")), "tier": SettlementTown.tier_of(hm, pl), "pos": c,
 			"ground": ground, "sites": sites, "reason": String(fx.get("founding_reason", "0")).to_int(), "kind": String(pl.get("kind_id", "")), "people": int(hm.get("population", 0)),
 			"trade": String(pf.get("trade", "")) if bound else ""})
 	# The first place of the country: the biggest, where the others go to market.

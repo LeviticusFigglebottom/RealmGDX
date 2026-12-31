@@ -553,9 +553,10 @@ static func _materials(it: Dictionary, tier: String, heraldry_seed: int) -> Arra
 ## (Monster and beast models, game/ai/models.) One VoxelVolume meshed at `scale`, origin (volume coords) moved to the mesh origin. Cells are padded by one
 ## empty layer below (the mesher drops faces whose neighbour is under y = 0) and one on every other side is
 ## not needed (faces at the volume's edge are kept).
-static func _volume_mesh(cells: Array, size: Vector3i, colors: Array[Color], glows: Array[bool], surfs: Array[int], scale: float, origin: Vector3) -> ArrayMesh:
+## Its arrays, one record a surface, [arrays, it glows], and no mesh (RigBake.merge_arrays): workers make models too.
+static func _volume_surfaces(cells: Array, size: Vector3i, colors: Array[Color], glows: Array[bool], surfs: Array[int], scale: float, origin: Vector3) -> Array:
 	if cells.is_empty():
-		return null
+		return []
 	var v := VoxelVolume.new()
 	v.create(size + Vector3i(0, 1, 0))
 	for i in colors.size():
@@ -568,4 +569,4 @@ static func _volume_mesh(cells: Array, size: Vector3i, colors: Array[Color], glo
 		if x < 0 or y < 0 or z < 0 or x >= size.x or y >= size.y or z >= size.z:
 			continue
 		v.set_voxel(x, y + 1, z, int(c[3]) + 1)
-	return v.build_mesh(Vector2i.ZERO, Vector2i(size.x, size.z), scale, -origin - Vector3(0, 1, 0))
+	return v.mesh_surfaces(Vector2i.ZERO, Vector2i(size.x, size.z), scale, -origin - Vector3(0, 1, 0), false)

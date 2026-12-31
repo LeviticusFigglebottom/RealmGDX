@@ -237,8 +237,12 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 	var mps := float(w.get("mps", 0.0))
 	(w["anim"] as RigAnimator).speed = mps
 	(w["anim"] as RigAnimator).local_vel = Vector3(0.0, 0.0, mps)
-	var pose: Dictionary = (w["anim"] as RigAnimator).evaluate(float(w["owed"]))
+	(w["anim"] as RigAnimator).heading = float(w["yaw"])
+	var due := rig.pose_due(float(w["owed"]))
 	w["owed"] = 0.0
+	if due <= 0.0:
+		return
+	var pose: Dictionary = (w["anim"] as RigAnimator).evaluate(due)
 	if w["look"] != null:
 		pose = NpcAssembler.apply_posture(pose, w["look"], false, 7.0)
 	if mps < 0.1:

@@ -4,16 +4,19 @@ extends RefCounted
 ## still matching its data loads in a millisecond or two; anything else (a mod pack's species, data being edited) is
 ## built here from its JSON. `warm()` builds or loads on a worker thread ahead of need.
 
-const VERSION := 5
+const VERSION := 6
 const SAMPLES := 32
 const BAKED := "res://creatures/baked"
-const KINDS := {"matte": 0, "coat": 1, "hair": 2, "leather": 3, "metal": 4, "eye": 5, "glow": 6}
-const MAX_CLIPS := 16
+const KINDS := {"matte": 0, "coat": 1, "hair": 2, "leather": 3, "metal": 4, "eye": 5, "glow": 6, "cloth": 7, "veil": 8, "slime": 9, "flame": 10,
+	"water": 11, "leaf": 12, "scale": 13, "membrane": 14, "chitin": 15, "air": 16, "ember": 17, "crystal": 18, "stone": 19}
+const VEILS := {"veil": true, "slime": true, "water": true, "air": true}      # one sees through these: a surface of their own
+const MAX_CLIPS := 31            # a bit each in the shader's masks, and two in the row of a body (CreatureCrowd.row)
 
 static var use_baked := true
 static var _models: Dictionary = {}
 static var _specs: Dictionary = {}
-static var _lock := Mutex.new()
+static var _lock := Mutex.new()       # the two tables: held for a moment only, every frame asks spec_of
+static var _making := Mutex.new()     # one model is loaded or built at a time (seconds, for one that is not baked). Taken before _lock, never after
 static var built := 0                 # models built from JSON this run (telemetry, tests)
 
 
@@ -53,14 +56,30 @@ static func has(id: String) -> bool:
 	return not spec_of(id).is_empty()
 
 
+## The baked models that no longer match their data, or are not there: the game would build each of them while it is played, seconds long
+## (tools/creatures/check_bakes.gd asks before a package is made).
+static func stale_bakes(ids: Array = CreatureSpec.species_ids()) -> PackedStringArray:
+	var out := PackedStringArray()
+	for id: String in ids:
+		for outfits: Array in [[]] + (CreatureSpec.load_species(id).get("outfits", []) as Array).map(func(o: Variant) -> Array: return [o]):
+			var path := baked_path(key_of(id, outfits))
+			var b := (ResourceLoader.load(path) as CreatureModel) if ResourceLoader.exists(path) else null
+			if b == null or b.source != source_hash(spec_of(id, outfits)):
+				out.append(key_of(id, outfits))
+	return out
+
+
 static func source_hash(spec: Dictionary) -> int:
 	return hash(JSON.stringify(spec, "", true) + "|v%d" % VERSION)
 
 
 static func get_model(id: String, outfits: Array = []) -> CreatureModel:
 	var k := key_of(id, outfits)
-	_lock.lock()
-	var m: CreatureModel = _models.get(k)
+	var m := _made(k)
+	if is_instance_valid(m):
+		return m
+	_making.lock()
+	m = _made(k)                      # another may have made it meanwhile
 	if not is_instance_valid(m):
 		var spec := spec_of(id, outfits)
 		if spec.is_empty():
@@ -77,7 +96,16 @@ static func get_model(id: String, outfits: Array = []) -> CreatureModel:
 				m.source = src
 				built += 1
 			m.spec = spec
+			_lock.lock()
 			_models[k] = m
+			_lock.unlock()
+	_making.unlock()
+	return m
+
+
+static func _made(k: String) -> CreatureModel:
+	_lock.lock()
+	var m: CreatureModel = _models.get(k)
 	_lock.unlock()
 	return m
 
@@ -93,7 +121,11 @@ static func build(k: String, spec: Dictionary) -> CreatureModel:
 	var out := CreatureModel.new()
 	out.key = k
 	var cm := CreatureMesh.new(spec)
-	out.arrays = cm.arrays(KINDS)
+	out.arrays = cm.arrays(KINDS, 0)
+	out.veil = cm.arrays(KINDS, 1)
+	if out.arrays.is_empty():                 # nothing solid in it at all
+		out.arrays = out.veil
+		out.veil = []
 	out.size = cm.size
 	out.bounds = cm.bounds()
 	out.bone_count = cm.bones.size()

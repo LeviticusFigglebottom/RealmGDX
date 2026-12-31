@@ -6,6 +6,9 @@ extends SceneTree
 ##   NW3  in the speaker's own town it happened "here"; elsewhere the place is named
 ##   NW4  nobody says "poor souls" to a feast or a peace; to a famine they may
 ##   NW5  PLANTED: a kind nobody has words for would be told as "something happened", and is not taken in
+##   NW6  a caravan on its way home is not told as "of X bound for X, near X"
+##   NW7  what he did for somebody whose notice he took is told with that one's name, for every kind and every end; PLANTED: without
+##        the name the town says he accused the tavern
 ##   godot --headless --path game --script res://tests/pr/test_news_has_words.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -80,4 +83,46 @@ func _go() -> void:
 			bad.append(id)
 	u.check(bad.is_empty() and famine.any(sour), "NW4 nobody pities a feast", bad)
 	u.check(not gr.names_kind("rumour.body", "event.GuildSchism") and _wordless(_told(&"GuildSchism")), "NW5 planted: a kind without words says only that something happened")
+	_homeward(u)
+	_whom(u)
 	quit(u.finish())
+
+
+func _homeward(u: Object) -> void:
+	var line := "DELAY     a caravan of Elorthas bound for %s is held up near %s by mud: 1 day late"
+	var home := PeopleTies.news_words(line % ["Elorthas", "Elorthas"])
+	var out := PeopleTies.news_words(line % ["Draegard", "Draegard"])
+	u.check(home.count("Elorthas") == 1 and home.contains("on its way home") and out.contains("of Elorthas bound for Draegard"), "NW6 a caravan going home says so", [home, out])
+
+
+func _whom(u: Object) -> void:
+	var nobody := []
+	var kinds: Dictionary = PleaBook.data()["kinds"]
+	for scene: String in kinds:
+		var people := {}
+		for role: String in kinds[scene]["people"]:
+			people[role] = {"name": "Name of %s" % role}
+		for end: String in kinds[scene]["ends"]:
+			if ValleyPleas._whom({"scene": scene, "people": people}, kinds[scene]["ends"][end]) == "":
+				nobody.append(scene + "/" + end)
+	u.check(kinds.size() >= 8 and nobody.is_empty(), "NW7 every end is about somebody", nobody)
+	var dl := ValleyDeeds.new()
+	dl.ensure()
+	st = dl.store
+	gr = dl.dialogue.grammar
+	var hero := int(dl.join_slot(0))
+	var other := 0
+	for id: int in st.persons.keys():
+		if other == 0 and id != hero and String(st.token(int(st.persons[id].get("role", 0)))).begins_with("role."):
+			other = id
+	var told := func(whom: String) -> Array:
+		var rec: Dictionary = dl.record(0, &"Accuse", {"subkind": "plea", "whom": whom})
+		st.add_info(other, int(rec["event"]), 1, 190, 0, 0, 100)
+		var c: Dictionary = Ctx.build(st, other, hero, dl.dialogue.memory(hero))
+		var row: Dictionary = st.info_row(other, int(rec["event"]))
+		return [String(Ctx.fact(st, other, row, hero, gr).get("target", "")), String(dl.dialogue.deed_line(hero, other, row, c))]
+	var with: Array = told.call("Osric Vane")
+	var without: Array = told.call("")
+	var kept: Dictionary = st.names.duplicate(true)
+	u.check(String(with[0]) == "Osric Vane" and String(with[1]).contains("Osric") and kept.values().any(func(x: Dictionary) -> bool: return x.get("name", "") == "Osric Vane"), "NW7 the town names whom he spoke against", with)
+	u.check(String(without[0]) != "" and not String(without[0]).contains("Osric") and st.places.values().any(func(x: Dictionary) -> bool: return String(x.get("name", "")) == String(without[0])), "NW7 planted: without a name he is said to have accused a house", without)

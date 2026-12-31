@@ -10,7 +10,7 @@ import numpy as np
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "creatures")
 S = 1 / 16.0
-KINDS = {"matte": 0, "coat": 1, "hair": 2, "leather": 3, "metal": 4, "eye": 5, "glow": 6}
+KINDS = {k: i for i, k in enumerate("matte coat hair leather metal eye glow cloth veil slime flame water leaf scale membrane chitin air ember crystal stone".split())}
 
 
 def V(*a):
@@ -297,7 +297,12 @@ class Mesh:
                         uv.append(quv[j])
                         bk.append((qb[j], kind))
                     ix += [(base, base + 1, base + 2), (base, base + 2, base + 3)]
-        return {"v": np.array(vs, np.float32), "n": np.array(ns, np.float32), "uv": np.array(uv, np.float32), "bk": np.array(bk, np.float32), "i": np.array(ix, int)}
+        # each face wound to its rest normal, as creature_mesh.gd does it: preview.py takes its front from its corners then
+        ix = np.array(ix, int).reshape(-1, 3)
+        rest = np.array(vs, float) + np.array([self.bones[b][2] for b, _ in bk], float) * S
+        turn = np.einsum("ij,ij->i", np.cross(rest[ix[:, 1]] - rest[ix[:, 0]], rest[ix[:, 2]] - rest[ix[:, 0]]), np.array(ns, float)[ix[:, 0]]) < 0
+        ix[turn] = ix[turn][:, ::-1]
+        return {"wound": True, "v": np.array(vs, np.float32), "n": np.array(ns, np.float32), "uv": np.array(uv, np.float32), "bk": np.array(bk, np.float32), "i": ix}
 
 
 # ---------------------------------------------------------------- paint
@@ -534,7 +539,8 @@ class Motion:
             while i < len(ks) - 2 and ph > ks[i + 1]["t"]:
                 i += 1
             a, b = ks[i], ks[min(i + 1, len(ks) - 1)]
-            u = smooth((ph - a["t"]) / max(1e-4, b["t"] - a["t"]))
+            u = (ph - a["t"]) / max(1e-4, b["t"] - a["t"])
+            u = min(1, max(0, u)) if c.get("even") else smooth(u)
             for k, w in ((a, 1 - u), (b, u)):
                 addp(k.get("pose", {}), w)
                 for j, q in enumerate(self.legs):

@@ -293,6 +293,12 @@ if ($LASTEXITCODE -ne 0) {
     throw "Godot --headless --import failed with exit code $LASTEXITCODE"
 }
 
+# A creature that is not baked from its present data is built while the game is played, for seconds: no package with one.
+& $godot --headless --path $gameDir --script "res://tools/creatures/check_bakes.gd"
+if ($LASTEXITCODE -ne 0) {
+    throw "check_bakes.gd: creatures are not baked from their present data (named above). Bake them, commit the bakes, then package."
+}
+
 $exePath = Join-Path $OutDir "RealmGDX.exe"
 $usualAppData = $env:APPDATA
 try {
