@@ -230,6 +230,124 @@ static func _plan_burrows(plan: DungeonGrammar.Plan) -> void:
 			(r.exits as Array).append(Vector3i((lo.x + hi.x) / 2 - n.x * BURROW_D / 2, fy, (lo.z + hi.z) / 2 - n.z * BURROW_D / 2))
 
 
+# ------------------------------------------------------------------ the refuge (DbBarrowRefuge hangs its door)
+
+const REFUGE_IN := Vector2i(48, 44)   # 3 m along the wall, 2.75 m deep
+const REFUGE_H := 38
+const REFUGE_WALL := 7                # the wall the door hangs in
+const REFUGE_DOOR := Vector2i(18, 36)
+
+
+## A small chamber off one of the first halls a newcomer walks through, never the king's nor the one before it: the first piece of bare wall,
+## nearest the way in, with clear floor before it and solid ground behind. Fills `plan.refuge` {lo, hi, dir, face, wide, high, host, home, back
+## (the halls between it and the way out)}. Dug when all else stands, and not in journeys from before it.
+static func dig_refuge(b: DungeonBuilder, plan: DungeonGrammar.Plan) -> void:
+	plan.refuge = {}
+	if RegionSwitch.number() < RegionSwitch.GROUNDED:
+		return
+	var from := _ways_from(plan)
+	var hosts: Array = from.keys().filter(func(id: String) -> bool:
+		return id != String(plan.hero_room_id) and not ["hero_room", "alcove"].has(String((plan.rooms[StringName(id)] as Dictionary).kind)) and not (from[id] as Array).has(String(plan.hero_room_id)))
+	var webs := String(plan.lairs.get("giant_spider", ""))
+	hosts.sort_custom(func(x: String, y: String) -> bool:      # not the hall he comes down into if there is another; not through the webs
+		var rx := _refuge_rank(from[x], webs)
+		var ry := _refuge_rank(from[y], webs)
+		return rx < ry or rx == ry and x < y)
+	for id: String in hosts:
+		var u := _refuge_in(b, plan, plan.rooms[StringName(id)])
+		if u.is_empty():
+			continue
+		u["host"] = id
+		u["back"] = from[id]
+		plan.refuge = u
+		_dig(b, u)
+		return
+
+
+static func _refuge_rank(way: Array, webs: String) -> int:
+	return (way.size() if way.size() > 1 else 3) + (10 if webs != "" and way.has(webs) else 0)
+
+
+## Each hall and the halls one walks through to it from the way in, itself the last.
+static func _ways_from(plan: DungeonGrammar.Plan) -> Dictionary:
+	var start := String(plan.entrance_room_id)
+	var out := {start: [start]}
+	var line: Array[String] = [start]
+	while not line.is_empty():
+		var here: String = line.pop_front()
+		for c: Dictionary in plan.corridors:
+			for ends: Array in [[String(c.from), String(c.to)], [String(c.to), String(c.from)]]:
+				if ends[0] == here and not out.has(ends[1]):
+					out[ends[1]] = (out[here] as Array) + [ends[1]]
+					line.append(ends[1])
+	return out
+
+
+static func _refuge_in(b: DungeonBuilder, plan: DungeonGrammar.Plan, r: Dictionary) -> Dictionary:
+	var lo: Vector3i = r.lo
+	var hi: Vector3i = r.hi
+	var fy: int = r.floor_y
+	var mid := _mid(r)
+	for off: int in [0, 14, -14, 28, -28, 42, -42]:
+		for dir: Vector3i in [Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(-1, 0, 0), Vector3i(0, 0, -1)]:
+			var side := Vector3i(absi(dir.z), 0, absi(dir.x))
+			var face := Vector3i((hi.x if dir.x > 0 else lo.x) if dir.x != 0 else mid.x + off, fy, (hi.z if dir.z > 0 else lo.z) if dir.z != 0 else mid.y + off)
+			var near_way := false
+			for e: Vector3i in r.exits:
+				near_way = near_way or Vector2(e.x - face.x, e.z - face.z).length() < 44.0
+			if near_way:
+				continue
+			var a := face + dir * REFUGE_WALL - side * (REFUGE_IN.x / 2)
+			var z := face + dir * (REFUGE_WALL + REFUGE_IN.y) + side * (REFUGE_IN.x / 2)
+			var clo := Vector3i(mini(a.x, z.x), fy, mini(a.z, z.z))
+			var chi := Vector3i(maxi(a.x, z.x), fy + REFUGE_H, maxi(a.z, z.z))
+			if clo.x < 8 or clo.z < 8 or chi.x > plan.size.x - 8 or chi.z > plan.size.z - 8 or not _bare(b, clo - Vector3i(5, 5, 5), chi + Vector3i(5, 5, 5)):
+				continue
+			if not _open_before(b, face, dir, side):
+				continue
+			return {lo = clo, hi = chi, dir = dir, face = face, wide = REFUGE_DOOR.x, high = REFUGE_DOOR.y, home = Vector3i((clo.x + chi.x) / 2, fy, (clo.z + chi.z) / 2)}
+	return {}
+
+
+## Nothing but ground from `lo` to `hi`.
+static func _bare(b: DungeonBuilder, lo: Vector3i, hi: Vector3i) -> bool:
+	for y in range(lo.y, hi.y, 4):
+		for z in range(lo.z, hi.z, 3):
+			for x in range(lo.x, hi.x, 3):
+				if not b.solid(x, y, z):
+					return false
+	return true
+
+
+## Clear floor of a man's width and more before the wall, up to the lintel, and wall all round the doorway.
+static func _open_before(b: DungeonBuilder, face: Vector3i, dir: Vector3i, side: Vector3i) -> bool:
+	for u in range(-14, 15, 2):
+		for v in range(2, 28, 2):
+			var q := face - dir * v + side * u - Vector3i(maxi(dir.x, 0), 0, maxi(dir.z, 0))
+			if not b.solid(q.x, face.y - 1, q.z):
+				return false
+			for y in range(face.y + 1, face.y + REFUGE_DOOR.y, 4):
+				if b.solid(q.x, y, q.z):
+					return false
+	return true
+
+
+static func _dig(b: DungeonBuilder, u: Dictionary) -> void:
+	b.carve(u.lo, u.hi)
+	b.dress_m4({lo = u.lo, hi = u.hi}, &"dirt", &"rock", &"cobble", 0.0)
+	var dir: Vector3i = u.dir
+	var side := Vector3i(absi(dir.z), 0, absi(dir.x))
+	var a: Vector3i = (u.face as Vector3i) - dir * 3 - side * (REFUGE_DOOR.x / 2)
+	var z: Vector3i = (u.face as Vector3i) + dir * (REFUGE_WALL + 1) + side * (REFUGE_DOOR.x / 2)
+	var lo := Vector3i(mini(a.x, z.x), (u.face as Vector3i).y, mini(a.z, z.z))
+	var hi := Vector3i(maxi(a.x, z.x), (u.face as Vector3i).y + REFUGE_DOOR.y, maxi(a.z, z.z))
+	# its frame, a finger proud of the wall, and the opening in it; the floor runs through
+	var out := Vector3i(absi(dir.x), 0, absi(dir.z))
+	b.box(lo + out * 2 - side * 3, hi - out * 2 + side * 3 + Vector3i(0, 3, 0), &"dtimber")
+	b.carve(lo, hi)
+	b.box(Vector3i(lo.x, lo.y - 1, lo.z), Vector3i(hi.x, lo.y, hi.z), &"dplank")
+
+
 # ------------------------------------------------------------------ dressing (called by DungeonGrammar.build)
 
 static func furnish(b: DungeonBuilder, k: BedroomKit, plan: DungeonGrammar.Plan, r: Dictionary) -> bool:
