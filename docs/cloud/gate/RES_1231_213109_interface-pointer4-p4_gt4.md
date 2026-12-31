@@ -3,6 +3,7 @@
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
 **test_roll_key: two rows red with two other games beside it on a slow box (270 s here, 116 to 143 s elsewhere).** It taps keys in real time, so this is no verdict yet: it runs again alone.
+Read from the code: the two reds are RL3, the new "three frames, the hitch, three frames". Each drawn frame now counts for at most 0.067 s towards ROLL_TAP_S = 0.2, so six frames stay a tap only where a frame takes less than about 33 ms on the mean (the hitch's own counted at 0.067, less still). A box that draws slower than that fails RL3 by the test's own clock, whatever the roll does. Drawing at a fixed 60 for RL3, as RL2 does, would take the box out of it.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
