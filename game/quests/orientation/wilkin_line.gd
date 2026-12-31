@@ -32,7 +32,6 @@ const FACTS: Array[String] = [
 	"home",           # it is told at the Flagon: the line is done
 	"howe",           # 1: he will look at the Lamplit Howe, 2: let it lie
 	"pours",          # 1: Wilkin will pour for the man who bought the oil, 2: he will not
-	"boy_dead",       # Wilkin is dead, by his hand
 	"watch",          # he has seen Marta watch the door: he slept in her house before he had answered her, or his journey is from before Wilkin
 	"marta_gone",     # Marta is dead. 1: he killed her, and it is known, 2: otherwise
 	"last_seen_day",  # the day Marta last asked after the boy
@@ -41,8 +40,8 @@ const FACTS: Array[String] = [
 ## Facts that count up; facts he may still change his mind about; facts that may come after the end; facts that are the end.
 const GROWS: Array[String] = ["lesson", "last_seen_day"]
 const CHOICES: Array[String] = ["yes", "no", "lent", "howe", "pours"]
-const AFTER: Array[String] = ["howe", "pours", "boy_dead"]
-const ENDS: Array[String] = ["home", "sergeant", "boy_dead"]
+const AFTER: Array[String] = ["howe", "pours"]
+const ENDS: Array[String] = ["home", "sergeant"]
 
 ## The steps, by the aim each has ("quest.wilkin.aim.<step>").
 const STEPS: Array[String] = ["flagon", "ask", "aldric", "crag", "wagon", "barrow", "clear", "home"]   # theme-lint: ok (ids of the line's steps)
@@ -60,9 +59,9 @@ static func has(f: Dictionary, k: String) -> bool:
 	return int(f.get(k, 0)) > 0
 
 
-## Is he up out of the barrow, by whoever's doing, and alive?
+## Is he up out of the barrow, by whoever's doing?
 static func is_up(f: Dictionary) -> bool:
-	return not has(f, "boy_dead") and (has(f, "sent") or has(f, "sergeant") or has(f, "home"))
+	return has(f, "sent") or has(f, "sergeant") or has(f, "home")
 
 
 ## Has the line begun for him: he has heard of the boy, or found the wagon, or the boy himself?
@@ -71,7 +70,7 @@ static func begun(f: Dictionary) -> bool:
 
 
 static func over(f: Dictionary) -> bool:
-	return has(f, "home") or has(f, "sergeant") or has(f, "boy_dead")
+	return has(f, "home") or has(f, "sergeant")
 
 
 ## Is it his to see to? He said yes, or he has gone so far that nobody had to ask him.
@@ -147,7 +146,7 @@ static func paragraph(f: Dictionary, fact: String) -> String:
 			return "tally" if has(f, "heard") else "tally_first"
 		"met":
 			return "" if has(f, "tally") else "met_first"
-		"sent", "home", "sergeant", "boy_dead":
+		"sent", "home", "sergeant":
 			if fact == "sergeant" and not has(f, "yes") and not has(f, "tally") and not has(f, "met"):
 				return ""                                # he had never said that he would
 			return fact

@@ -1064,11 +1064,12 @@ func _on_row_said(p_slot: int, scene: String, _row: String) -> void:
 func talk_fact(p_slot: int, name: StringName, _person_key: String) -> Variant:
 	var l := line()
 	var f := l.facts(p_slot) if l != null and l.has_slot(p_slot) else {}
-	if l == null or not (l.is_open(p_slot) or WilkinLine.is_up(f)):
-		f = {"home": 1, "boy_dead": 1}                       # a line that is closed asks for nobody
+	var closed := l == null or not (l.is_open(p_slot) or WilkinLine.is_up(f))      # a line that is closed asks for nobody
+	if closed:
+		f = {}
 	match String(name):
 		"found": return WilkinLine.has(f, "tally") or WilkinLine.has(f, "met")
-		"over": return WilkinLine.over(f)
+		"over": return closed or WilkinLine.over(f)
 		"howe_here": return l != null and l.howe_site() != ""
 		"marta_dead": return l != null and l.is_gone(LineT.MARTA)
 		"by_his_hand": return int(f.get("marta_gone", 0)) == 1

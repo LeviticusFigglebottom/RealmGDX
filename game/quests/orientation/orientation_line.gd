@@ -13,7 +13,7 @@ extends RefCounted
 
 signal fact_set(slot: int, name: String)
 signal told_him(slot: int, paragraph: String)       # a new paragraph in his journal: the pop-up says it
-signal line_finished(slot: int, how: String)        # "home" | "sergeant" | "boy_dead"
+signal line_finished(slot: int, how: String)        # "home" | "sergeant"
 
 const SUB_NAME := "orientation"
 const SCHEMA_VERSION := 1
@@ -652,6 +652,12 @@ func howe_site() -> String:
 func buyer_known() -> bool:
 	var k := _keeper()
 	return k != null and session != null and bool(k.call(&"buyer_known", session))
+
+
+## Will Wilkin pour for the man who bought the oil? 1: he will, 2: he will not, 0: nobody has asked him. (For that man's own talk.)
+static func wilkin_pours(p_session: Object, slot: int) -> int:
+	var l := of(p_session)
+	return l.fact(slot, "pours") if l != null else 0
 
 
 func _open_howe(slot: int) -> void:

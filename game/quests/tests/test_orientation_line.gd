@@ -53,7 +53,7 @@ func _initialize() -> void:
 	var missing: Array = []
 	var bare := LineT.new()
 	bare.offer(0, "blade")
-	for para: String in ["yes", "no", "let_go", "old", "asked", "old_crag", "aldric", "gorm", "tally", "tally_first", "met_first", "sent", "home", "sergeant", "boy_dead"]:
+	for para: String in ["yes", "no", "let_go", "old", "asked", "old_crag", "aldric", "gorm", "tally", "tally_first", "met_first", "sent", "home", "sergeant"]:
 		if not table.has("quest.wilkin.para." + para):
 			missing.append(para)
 	for st: String in WilkinLine.STEPS:
