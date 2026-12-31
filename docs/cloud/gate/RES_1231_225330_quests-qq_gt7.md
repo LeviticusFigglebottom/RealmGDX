@@ -1,7 +1,9 @@
 # RES 1231_225330_quests-qq_gt7 (FINAL)
-- **FINAL**, GT7, 2026-12-31 23:18 UTC. claude/prod-quests-plant-p4 1ce424673. **Taken by GT7, 23:05 UTC: test_to_the_crag, test_first_evening_hall.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-31 23:20 UTC. claude/prod-quests-plant-p4 1ce424673. **Taken by GT7, 23:05 UTC: test_to_the_crag, test_first_evening_hall.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+**This commit carries a planted fault ("every step told again by a card, the call stays"), and both suites catch it:** test_to_the_crag by TC5, twice ("no card repeats the talk", wilkin_card and aldric_card), test_first_evening_hall by EH2 ("no card tells it a second time"). TC4, TC2 and the STOP at the saddle come after it, the card being in the way of the talks. Nothing here is a fault of the lane's line; on 730889661 both are green.
 
 ## Red
 - `test_to_the_crag` rc 1, 225 s, 0 SCRIPT ERROR, peak 5258 MB, 1 beside at start

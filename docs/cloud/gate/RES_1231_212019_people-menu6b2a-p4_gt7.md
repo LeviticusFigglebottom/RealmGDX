@@ -1,5 +1,5 @@
 # RES 1231_212019_people-menu6b2a-p4_gt7
-- **in work, 1 to go**, GT7, 2026-12-31 23:18 UTC. claude/prod-people-p4-menu 6b2a4c5ae. **Taken by GT7, 21:24 UTC: test_talk_menu, test_talk_stakes, test_talk_look, test_talk_scenes, test_talk_named, test_look_choices, test_ws3_talk, test_town_givers, test_life_regard, test_flagon_first_minute, test_talk_face_valley, test_talk_face_hamlet, test_valley_errands.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2026-12-31 23:20 UTC. claude/prod-people-p4-menu 6b2a4c5ae. **Taken by GT7, 21:24 UTC: test_talk_menu, test_talk_stakes, test_talk_look, test_talk_scenes, test_talk_named, test_look_choices, test_ws3_talk, test_town_givers, test_life_regard, test_flagon_first_minute, test_talk_face_valley, test_talk_face_hamlet, test_valley_errands.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **6 green, 5 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 6 suites.
 
@@ -9,6 +9,7 @@
 **test_talk_scenes TS6, last row:** after the scene's end her page holds "Goodbye." alone (scene_over true), where the test asks for four rows of the usual menu. If that is this branch's new page rule, the row wants a new wording.
 **test_look_choices: every row green, but two SCRIPT ERRORs in the game's code:** `ValleyHouseRoom.in_house` (valley_house_room.gd:76) asks a place without `centre`, from `spot` (line 145), called by the test's bench row (test_look_choices.gd:159).
 test_talk_face_hamlet was not begun here: superseded by 1231_224201_people-menu7-p4 (c91375b29).
+**test_life_regard against plain fab4e31a8:** RG3b and RG4 are red there too, so old. RG3 (joined, he is greeted for it) is green there, so new on this branch. RG12 and RG15: the base run has not come so far yet, see below.
 
 ## Red
 - `test_talk_menu` rc 1, 462 s, 0 SCRIPT ERROR, peak 5706 MB, 1 beside at start
