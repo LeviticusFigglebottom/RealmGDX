@@ -1117,7 +1117,7 @@ func _bells(f: SoundFacts) -> void:
 	var h := floori(f.hour)
 	if _hour >= 0 and h != _hour and posmod(h - _hour, 24) == 1 and f.place != SoundFacts.DUNGEON:
 		var t := _nearest_bell(f)
-		if not t.is_empty() and not siege:                       # (a town besieged keeps its bells for that)
+		if not t.is_empty() and not siege and not f.talking:     # (a town besieged keeps its bells for that; and no hour is begun into a talk)
 			if h == 21 and ears.curfew and t["id"] == "home":
 				ring("curfew", t)
 			elif h == 10 and ears.feast != "" and t["id"] == "home":

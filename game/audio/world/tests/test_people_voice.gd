@@ -674,6 +674,26 @@ func _bells() -> void:
 	f.hour = 0.1
 	_go(3.0)
 	_check(pv.said.is_empty(), "no bell strikes in the night")
+	f.hour = 11.9
+	_go(0.5)
+	f.talking = true
+	f.hour = 12.1
+	_go(3.0)
+	_check(pv.said.is_empty() and pv._queue.is_empty(), "no hour is struck into a talk")
+	f.talking = false
+	pv.ears.towns[0]["bell"] = Vector3(4, 8, 0)             # right under it
+	_quiet()
+	f.hour = 14.9
+	_go(0.5)
+	f.hour = 15.1
+	_go(1.0)
+	var hour_top: float = pv._far.slice(Voice.FAR_PLAYERS).filter(func(q: AudioStreamPlayer3D) -> bool: return q.stream != null).map(func(q: AudioStreamPlayer3D) -> float: return q.max_db).min()
+	pv._queue.clear()
+	pv.ring("alarm", pv.ears.towns[0])
+	_go(1.0)
+	var call_top: float = pv._far.slice(Voice.FAR_PLAYERS).map(func(q: AudioStreamPlayer3D) -> float: return q.max_db).max()
+	_check(hour_top <= -9.0 and call_top >= 3.0, "right under the bell the hour is held down (%.0f dB), a call for help is not (%.0f dB)" % [hour_top, call_top])
+	_quiet()
 	f.hour = 14.0
 	_go(0.3)
 
