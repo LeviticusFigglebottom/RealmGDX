@@ -5,6 +5,7 @@ Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measure
 ## Now, 31 December: the towns' sound (order of 17:50 UTC)
 - 31 December, 17:52 UTC: new session, started. Branch `claude/cloud-au-p4` from `cloud-z-b11` fab4e31a8e.
 - 20:05 UTC: built and measured, last suites running; **not READY yet**. Numbers, rule and four clips: `au/TOWNS.md`, `au/sheets/towns/` (24 s each, Belorgard and Evebrook, before and after).
+- 21:20 UTC: the lead's letter read (the murmur stays, the cry stays). `cloud-z-p4` 9581ef603f is merged into the branch; its suites and the data gate run now, READY follows with the sha. **A correction to my numbers:** in both Belorgard walks nobody walked (my harness seated its people each second). The hundred per cent and the missing bodies stand, for they came from the bed; Belorgard is walked again, with market day, rain and the inn from within.
 
 ## Now, 30 December: sounds for what is new (batch 12)
 ### Letter to Z and the lead: READY for batch 12
