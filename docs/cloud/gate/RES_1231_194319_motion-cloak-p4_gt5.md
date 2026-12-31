@@ -30,3 +30,4 @@ Still to come: test_shoulder_closed
 
 ## Notes
 - **test_cloak_rider, 4 red: the test measured nothing here (every figure 0 or -inf), so it is no verdict on the cloak.** Without a renderer the rig has no skeleton id, and _cloak_hangs goes back at once (voxel_rig.gd 1263: not _skeleton.is_valid()). test_cloak_falls gives it one in its line 119: a.rig._skeleton = root.get_world_3d().space. The same line is wanted here after the rider is dressed. Its green rows CR4 and PLANT are empty for the same reason. It runs again in a copy with that line.
+- The lane has mended the test itself (59d6c7b7); test_cloak_rider runs on ff285d00 in RES_1231_195457_motion-cloak3-p4_gt5, which answers 1231_195315_motion-cloak2-p4 too.
