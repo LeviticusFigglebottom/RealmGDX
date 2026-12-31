@@ -3,11 +3,14 @@ extends SceneTree
 ## WAV, and four times a second every source that sounds at his ear, what it is, how loud, and whether there is a body at
 ## it. For the order of 31 December: a quiet bed and a few things one can point at.
 ##
-##   REALM_WORLD_SOUND=1 godot --headless --path game --script res://tools/audio/town_walk.gd -- town=home out=DIR [secs=600] [seed=11] [voices=few]
-##   town: home (Belorgard, the first town) or big (the settlement of the country with the most houses)
-##   writes walk_<town>.wav, walk_<town>.jsonl (one row a look) and walk_<town>_marks.json; tools/audio_synth/town_report.py sums them
+##   REALM_WORLD_SOUND=1 godot --headless --path game --script res://tools/audio/town_walk.gd -- town=home out=DIR [secs=600] [seed=11] [voices=few] [day=market] [weather=rain] [name=NAME]
+##   town: home (Belorgard, the first town), big (the settlement of the country with the most houses) or inn (Belorgard's
+##   Flagon in the evening, from within, and out of its door and in again)
+##   writes walk_<name>.wav, walk_<name>.jsonl (one row a look) and walk_<name>_marks.json (name: the town, if not given); tools/audio_synth/town_report.py sums them
 ##
-## The clock runs from ten in the morning to noon in the first seven tenths, then stands in the evening from half past six.
+## The clock runs as in play, twenty minutes in one, from ten in the morning, and for the last three tenths from half past
+## six. It is set only at those two moments: a clock that is set anew each second seats the first town's people each time,
+## and nobody there walks (so it was in the walks of 31 December).
 ## At one point he talks with somebody for some seconds (`talking` in the rows): what sounds under a talk is counted apart.
 ## The mixer of the dummy driver runs in real time: ten minutes take ten minutes.
 
@@ -16,7 +19,7 @@ const LJ := preload("res://tests/life/life_journey.gd")
 const LOOK_S := 0.25
 const BODY_M := 2.2                       # so far from its body a sound may stand (a head, a tool's reach)
 
-var args := {"town": "home", "out": "user://walk", "secs": "600", "seed": "11", "voices": ""}
+var args := {"town": "home", "out": "user://walk", "secs": "600", "seed": "11", "voices": "", "day": "", "weather": "clear", "name": ""}
 var g: HeardGauge
 var p: QP
 var v: LivingValley
@@ -24,6 +27,7 @@ var rec: WorldRecorder
 var out: FileAccess
 var marks: Array = []
 var carried := 0
+var _evening := false
 var town: SettlementCrowd.Town = null
 var _t := 0.0
 var _look := 0.0
@@ -55,11 +59,11 @@ func _run() -> void:
 	v._mount_ai_stack(true)                             # headless boots without the first town's bodies, and a sound would stand beside nobody
 	v.sound_bank.enforce_cue_cooldown_in_headless = true
 	g.host = v
-	v.set_live_weather("clear")
-	_clock(10.0)
+	v.set_live_weather(String(args["weather"]))
+	_clock(18.5 if args["town"] == "inn" else 10.0)
 	if String(args["voices"]) != "":
 		v.sound_bank._prefs.set_pref(0, "audio.passing_voices", args["voices"])
-	var way := _way_home() if args["town"] == "home" else _way_big()
+	var way := _way_big() if args["town"] == "big" else (_way_inn() if args["town"] == "inn" else _way_home())
 	if way.is_empty():
 		print("WALK: no way")
 		quit(1)
@@ -104,21 +108,28 @@ func _run() -> void:
 
 
 func _base() -> String:
-	return String(args["out"]).path_join("walk_" + String(args["town"]))
+	return String(args["out"]).path_join("walk_" + String(args["name"] if args["name"] != "" else args["town"]))
 
 
 func _mark(what: String) -> void:
 	marks.append({"at_s": snappedf(rec.frames.size() / _rate, 0.1), "what": what})
 
 
+## The clock is set, and runs on from there.
 func _clock(hour: float) -> void:
-	var m := fposmod(hour * 60.0, 1440.0)
+	var c := v.ai_director.clock
+	c.set_minute(hour * 60.0, c.day() - posmod(c.day() - c.market_day_offset, c.market_day_every) if args["day"] == "market" else -1)
+	c.set_free_running()
+	_follow_clock()
+
+
+## The sky and the weather's own clock go with it.
+func _follow_clock() -> void:
+	var m := v.ai_director.clock.minute_f()
 	v.session.weather_sim.hour = int(m / 60.0)
 	v.session.weather_sim.minute = int(fposmod(m, 60.0))
 	if v.atmosphere_rig != null:
 		v.atmosphere_rig.set(&"hour_of_day", m / 60.0)
-	if v.ai_director != null and v.ai_director.clock != null:
-		v.ai_director.clock.set_minute(m)
 
 
 # ------------------------------------------------------------------ the ways
@@ -134,6 +145,18 @@ func _way_home() -> Array:
 		if lm[k] is Vector3 and (lm[k] as Vector3).distance_to(c) < 60.0 and (lm[k] as Vector3).distance_to(c) > 12.0 and rows.size() < 10:
 			rows.append([k.replace("_", " "), lm[k]])
 	return rows
+
+
+## The Flagon's hall: its middle, its corners, out of the door and in again.
+func _way_inn() -> Array:
+	var e := FlagonDoor.of(v).entry()
+	if not FlagonDoor.of(v).own_hall() or not e.has("room_center"):
+		return []
+	var mid: Vector3 = e["room_center"]
+	var od := (e["out_dir"] as Vector3).normalized()
+	var side := od.cross(Vector3.UP)
+	return [["the hall's middle", mid], ["the hall, one side", mid + side * 2.0], ["the hall, at the door", (e["door"] as Vector3) - od * 1.5], ["outside its door", (e["door"] as Vector3) + od * 3.0],
+		["the green before it", (e["door"] as Vector3) + od * 14.0], ["the hall, at the door", (e["door"] as Vector3) - od * 1.5], ["the hall, the other side", mid - side * 2.0]]
 
 
 ## The settlement with the most houses: its middle, then the doors of its workplaces and along its longest streets.
@@ -290,8 +313,10 @@ func _frame() -> void:
 	_t = rec.frames.size() / _rate
 	if _t - _clock_at >= 1.0:
 		_clock_at = _t
-		var u := _t / _secs
-		_clock(10.0 + 2.1 * u / 0.7 if u < 0.7 else 18.5 + (u - 0.7) / 0.3)
+		if not _evening and args["town"] != "inn" and _t >= _secs * 0.7:
+			_evening = true
+			_clock(18.5)
+		_follow_clock()
 	if _t - _look < LOOK_S:
 		return
 	_look = _t
@@ -327,7 +352,7 @@ func _frame() -> void:
 				next = minf(next, _flat(a).distance_to(_flat(b)))
 		stand.append([snappedf(_flat(a).distance_to(_here()), 0.1), snappedf(minf(next, 99.0), 0.1)])
 	out.store_line(JSON.stringify({"t": snappedf(_t, 0.01), "h": snappedf(g.facts.hour, 0.01) if g.facts != null else 0.0, "talk": v.hud_orchestrator.is_dialogue_open(),
-		"pos": [snappedf(_here().x, 0.1), snappedf(_here().y, 0.1)], "folk": folk.size(), "near": near, "stand": stand, "asked": _asked(), "town": snappedf(g.facts.town_near, 0.01) if g.facts != null else 0.0, "on": on}))
+		"pos": [snappedf(_here().x, 0.1), snappedf(_here().y, 0.1)], "folk": folk.size(), "near": near, "stand": stand, "asked": _asked(), "town": snappedf(g.facts.town_near, 0.01) if g.facts != null else 0.0, "place": String(g.facts.place) if g.facts != null else "", "walking": folk.filter(func(a: Object) -> bool: return float(a.get(&"speed_now")) > 0.25).size(), "on": on}))
 
 
 ## What the people's layer wants of its murmurs now, for whoever asks why one is not heard: [cue, dB, how much of it is there, his distance's part].

@@ -47,6 +47,8 @@ By the move keys, the same way at the same minutes (ten in the morning to noon, 
 
 His own steps are in "without beds and music", and now and then in "others' steps" (a step sounds on where he has already left). After, the three looks against the order are the inn's murmur 10.8 to 11.6 m from its guests as he walked away: mended since (it now ends with the distance), held by a test, **not walked again**.
 
+**A fault of these walks, found afterwards.** The harness set the clock anew each second, and at each such jump the first town seats its people where they belong: in Belorgard nobody walked, before or after. What this leaves true: the bed made of throats needs nobody to walk, so "100 of 100" and "without a body" stand. What it does not show: Belorgard's steps, doors and murmurs with people on their way. The clock runs on by itself in the harness now, and both Belorgard walks are made again. In Evebrook the people do walk.
+
 **What to know:** two runs are not the same to the second, for its people do not stand alike twice; a workshop's stroke was heard in few looks there, before as after. No city was walked (memory of this machine), no rain, no market day, no siege, no inn from within.
 
 ## Four clips for the owner's ear, 24 s each
