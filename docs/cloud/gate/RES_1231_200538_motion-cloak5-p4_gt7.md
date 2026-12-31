@@ -1,7 +1,7 @@
 # RES 1231_200538_motion-cloak5-p4_gt7
-- **in work, 1 to go**, GT7, 2026-12-31 20:27 UTC. claude/prod-motion-cloak-p4 37ec3b042. **Taken by GT7, 20:07 UTC: test_cloak_falls, test_cloak_statures.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-31 20:29 UTC. claude/prod-motion-cloak-p4 37ec3b042. **Taken by GT7, 20:07 UTC: test_cloak_falls, test_cloak_statures.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Red
 - `test_cloak_falls` rc 1, 52 s, 0 SCRIPT ERROR, peak 3480 MB, 1 beside at start
@@ -15,4 +15,4 @@
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-none yet
+| test_cloak_statures | 37ec3b042 | pass | 78 | 3.6 | 0 |
