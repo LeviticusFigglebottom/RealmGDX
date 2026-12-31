@@ -1,6 +1,17 @@
 # The road between places, by weather and hour
 
-Branch `claude/cloud-we-between`, on `cloud-z-b11` 9c3435618a; the same with batch 11's later tip, afar and daylight: `claude/cloud-we-between-join`. The lead's order of 30 December, 17:50 UTC. **WIP. The measure is done. The meetings are played by keys, 20 of 20, but for the last commit** (a rider's distances, the fire's spot), which has only run its rules. Picture: `between.jpg` (cart, fog, tree in rain, river; llvmpipe, NOT GPU-verified, the plants' colours are the software renderer's; the second man in the pictures by the milestone is not of the meeting).
+Branch `claude/cloud-we-between-join` (batch 11's 70c780f260, afar and daylight in it); its state is in STATUS_WE. The lead's order of 30 December, 17:50 UTC. Pictures: `between.jpg` (cart, fog, tree in rain, river) and `between_fire.jpg` (the fire off the road at half past seven in the evening; its flame is seen); llvmpipe, NOT GPU-verified, the plants' colours are the software renderer's.
+
+## 31 December: why no rider met anybody
+Two of the rides were asked again, fog and rain: **every one of their 61 and 50 checks said "words"**. The saddle's own line, "Dismount", stands on the screen for as long as he rides, and the road's quiet (`RoadQuiet`) took it for somebody's words that had only just gone. So nobody was ever set down before a rider, neither the weather's meetings nor the ordinary ones, on any road. Cured for both; the cure alone is `claude/cloud-we-p4`, for the next build.
+
+| Ridden | Before | Now |
+| --- | --- | --- |
+| fog, seed 5, hamlet_2 to hub | nobody | the bell, in the second minute |
+| rain, seed 11, hamlet_1 to hamlet_3 | nobody | a cart in the mud, in the first; only for somebody who has played some minutes: a fresh journey's quiet of 75 s is nearly as long as this ride |
+| night, seed 11, hamlet_1 to hub | nobody | the fire off the road, in the first (played some minutes, as above) |
+
+They stand 57 to 61 m ahead of a trotting rider (26 m for a walker). **On one fair ride of 1.1 km (seed 5, 113 s) nobody came, with the cure too:** the ordinary meetings wait 110 s after any words.
 
 ## The measure (batch 11 as it is, `tests/we/we_between.gd`)
 Six journeys on foot and six on horseback between two places, W held, the weather set by hand and held. For each minute of play: who is met (30 m), what is seen (beasts 60 m, places 140 m), heard, told, asked. "Seen" is by distance, not by sight: it counts too much rather than too little.
@@ -37,11 +48,10 @@ Six journeys on foot and six on horseback between two places, W held, the weathe
 | frost, seed 11 | nobody; 123 s and 225 s | a fire in the second minute; one rest of 225 s |
 | night, seed 11 | nobody; 318 s | a fire in the second minute; the longest rest 239 s |
 | storm, seed 5 | nobody; 170 s | nobody: its meeting needs a tree, and headless grows none |
-| **fog, ridden, seed 5** | nobody | **still nobody:** all 61 checks fell within 25 s of somebody's words. The last commit waits 8 s and sets them down farther ahead by his pace. **Not ridden since** |
 
 So each way has one thing on it that wants an answer; the second half of a long walk is still mute. These walks were made before each kind had three scenes and its five days' rest.
 
-## What is built (WIP)
+## What is built
 Rows in `data/surfacing/road_weather.json` for the road's own director (`WildEncounters`), offered by `game/scenes/valley/we/valley_way_meets.gd` when sky, ground and spot allow; rules in `game/world/wild/road_weather.gd`.
 
 | When | Who stands there | Left behind |
@@ -52,10 +62,10 @@ Rows in `data/surfacing/road_weather.json` for the road's own director (`WildEnc
 | the river up, at a bridge | a packman whose ford is gone: walk them over, ask for another way, hold the rope | a place on the map, a name |
 | fog | a bell and a sheep, heard up to 75 m off, before anybody is seen: lead, listen, steal one | a name, news, a grudge |
 | frost or night, dry | a fire off the road; somebody makes room | warm and dry, a story |
-| frost, shore ice by a bridge | a fisher with a sledge who thinks it bears | pay, or a sledge lost |
 | fair, some days later | the one he helped, or the one he wronged, by name, saying what it was | thanks, or the debt settled |
 
 Two in a day at most, each once and then not for five days, each time with another of its three scenes, in place of an ordinary meeting. Who waits, what came when and who knows him again are in the save (`way` in the slot's `wild_encounters`).
 
 ## For the lead
-- **A ford and a short way over a lake do not exist in the wide country:** 81 roads, none under water off a bridge (`road_ahead.md`), and its shore ice is always thin. I made of the ford a man who has lost his, and of the ice one who trusts it wrongly. A true ford, and a lake that bears after days of frost, would be ground and water: WORLDGEN and SLOPES. Do you want them?
+- **A ford and a short way over a lake do not exist in the wide country:** 81 roads, none under water off a bridge (`road_ahead.md`). I made of the ford a man who has lost his. **The man who trusts thin ice is taken out:** on seeds 3, 7 and 11 of old_empire there is no ice at all within 40 m of any road in deep winter, whatever the frost (`tests/we/we_ice_spots.gd`); his words are in git at 77376fded4. A true ford, and a lake that bears after days of frost, would be ground and water: WORLDGEN and SLOPES. Do you want them?
+- May the ordinary meetings wait less on ways of about a kilometre (110 s after words, 380 m before a town)? They are Y's numbers.
