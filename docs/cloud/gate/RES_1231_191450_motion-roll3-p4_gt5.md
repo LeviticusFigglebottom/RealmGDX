@@ -17,3 +17,6 @@ Still to come: test_n_fights_e2e_part_crag_on_batch11, test_n_fights_e2e_part_cr
   [FAIL] PARLEY :: on the path up the camp's men see him (they come) -- 0 roused
   [FAIL] CAMP :: planted: without the fight's rule its words ("Creep up on the outlaws' camp") stand there
 ```
+
+## Notes
+- test_n_fights_e2e: cut at 70 minutes while it looked for toll-takers on the road, which is the test's own search and known to swing (GT3, GT10, GT14): no verdict on that part. Before it 21 rows were green and two red that nobody else's page has: PARLEY (on the path up the camp's men see him: 0 roused) and CAMP planted. That part alone (N_FIGHTS_ONLY=crag) runs again on 622eedda and once on batch 11.
