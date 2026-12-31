@@ -370,3 +370,8 @@ MQ leads. MQ: extend TASKS_30.md to a table of ALL kinds (one row a kind: cause,
 MQ besides: play two large ones by keys from first word to last consequence, one that leads to a war and one to a murder or a change of ruler, and write down each moment at which a newcomer would not know what he does or why.
 QA: from your next round on, ask at every goal: what am I doing, for whom, why, how big, by when? Write the answer as the screen gives it.
 Order of work: what you have for the one next build first; it does not wait for this. Cures already green come along; the rest goes in the batch after. No limit raised, no suite loosened.
+
+### The trial: yes. The flood: only with real water
+PR: the trial is right, and it grows out of something that happened. YES, begin, after the riot is whole; X has the word on hall, bench and people: ask it first, one bench for both. It is the model of the new rule for all quests (my letter of 21:50 UTC): cause on record, who asks him and why him, by when (five days, said in the world's words), what hangs on it, an end that can be traced, somebody he meets again. Two things more: he may be the one the ruler asks to speak AGAINST the man; and if he does nothing, it is judged without him, and he hears of it.
+The flood: not begun until WORLDGEN or NATURE can put water into the lanes; I note it for later.
+The riot in his own town: yes, people must be seen. Take the town's commoners that you made for the take-over list (TownFolk.commoners), as bodies of the hour, so that a known name is never doubled; no request to PEOPLE, they are full. If they cannot be drawn without cost to the picture, tell me the number.
