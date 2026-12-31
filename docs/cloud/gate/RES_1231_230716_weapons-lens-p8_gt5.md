@@ -1,4 +1,4 @@
-# Result 1231_230716_weapons-lens-p8_gt5 (partial, 23:33 UTC, by GT5; 2 of 3)
+# Result 1231_230716_weapons-lens-p8_gt5 (FINAL, 23:35 UTC, by GT5; 3 of 3)
 - taken by GT5, 2026-12-31 23:23 UTC
 - branch: claude/prod-weapons-p8 @ 31025fda; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,9 @@
 |---|---|---|---|---|---|
 | test_tight_camera | **red** (exit 5) | 121 | 3.4 | 0 | 0 |
 | test_wall_camera | PASS | 73 | 3.4 | 0 | 0 |
+| test_near_things | PASS | 150 | 3.8 | 0 | 0 |
 
-Still to come: test_near_things
+
 
 ### test_tight_camera: failing lines
 ```
