@@ -45,8 +45,9 @@ func _arm(g: String) -> bool:
 	var off: Node3D = act.rig.held(&"weapon_l")
 	var st: Dictionary = lv.weapon_loadout.get_active_loadout()
 	var shield := String(off.get_meta(&"shield_kind", "")) if off != null else ""
-	print("  %s: his hand %s, the other '%s', the loadout says %s with '%s', burden %.2f" % [g, has, shield, st.get("archetype"), st.get("shield_kind"), act.burden()])
-	var ok: bool = has != null and String(st.get("archetype")) == GEAR[g][0] and (shield != "") == (GEAR[g][1] != "")
+	var slung := off != null and off.get_parent().name == &"shield_back"      # (a two-handed weapon: the shield hangs on his back)
+	print("  %s: his hand %s, the other '%s'%s, the loadout says %s with '%s', burden %.2f" % [g, has, shield, " on his back" if slung else "", st.get("archetype"), st.get("shield_kind"), act.burden()])
+	var ok: bool = has != null and String(st.get("archetype")) == GEAR[g][0] and (shield != "" and not slung) == (GEAR[g][1] != "")
 	if not ok:
 		print("  NOT what the row says: no pictures of it")
 	return ok
