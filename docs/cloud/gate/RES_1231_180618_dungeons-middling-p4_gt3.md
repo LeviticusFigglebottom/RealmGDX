@@ -16,6 +16,7 @@ TABLE game out3 reader new won 1 of 10   [c_plain_tell0.35_draughts2]
 TABLE game out1 reader new won 0 of 10   [d_plain_tell0.20_draughts2]
 TABLE game out2 reader new won 0 of 10   [d_plain_tell0.20_draughts2]
 TABLE game out3 reader new won 0 of 10   [d_plain_tell0.20_draughts2]
+TABLE game out1 reader new won 10 of 10   [e_steps_out]
 ```
 
 **Every line, whole, of the runs that have ended:**
