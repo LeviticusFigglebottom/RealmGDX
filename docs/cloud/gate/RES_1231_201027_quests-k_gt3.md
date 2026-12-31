@@ -1,18 +1,17 @@
-# Result 1231_201027_quests-k_gt3 (part, 1 to come, 20:22 UTC, by GT3)
+# Result 1231_201027_quests-k_gt3 (final, 20:27 UTC, by GT3)
 - branch: claude/prod-quests-p4 @ acf206cf9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: MY_COPY_mended_test_orientation_live.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_orientation_live on acf206cf96: 6 rows red. By the probe all six are the test's own, not the game's. (This corrects my first reading, which put Maud on the game.)**
 - **OL10 at Maud, OL3, OL6: the test speaks to nobody.** `person_by_key("maud_harrow")` is 0 there: Maud joins Belorgard's people only on the first talk, through `ValleyTalk.maud_person()`, which `ValleyMounts.talk_to_master` calls for a player. So `talk_to(0)` opens an ordinary menu. All five conditions of wilkin_maud hold at that moment (yes true; maud, over, sent, own_horse false). Without Bramble lent, OL6 falls with it.
 - **OL8, three times: the same facts in another order.** Before the save { spoke, heard, yes }, after it { heard, spoke, yes }, all 1, all whole numbers; `Dictionary.hash()` depends on the order of the keys. Compare the dictionaries.
 
-MY_COPY_mended_test_orientation_live (the id by `maud_person()` for Maud, and `facts(s)` in place of `facts(s).hash()`; nothing else) runs now and will say whether the line is whole.
+**Proved: with those two mended, and nothing else, test_orientation_live PASSES whole** (MY_COPY_mended_test_orientation_live): Marta, Ser Aldric, Maud and Bramble lent, the crag, the tally, Wilkin, home, Bramble his own; saved and read at every stage, Escape settling nothing. c88da7d666 has the same mend.
 
-0 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
+1 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| MY_COPY_mended_test_orientation_live | PASS | 293 | 5.0 | 1 |
 | MY_COPY_test_orientation_live_probe | **red** | 240 | 5.0 | 1 |
 | test_orientation_live | **red** | 280 | 5.0 | 1 |
 
