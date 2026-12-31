@@ -255,7 +255,7 @@ func _save(plans: Array) -> void:
 
 
 func _words() -> void:
-	var known := ["who", "thing", "until", "now", "hours", "answer", "n"]
+	var known := ["who", "thing", "until", "now", "hours", "answer", "n", "items"]
 	var bad: Array = []
 	var n := [0]
 	var walk := func(self_: Callable, v: Variant, path: String) -> void:

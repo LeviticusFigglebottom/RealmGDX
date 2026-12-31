@@ -1976,6 +1976,8 @@ func _wake_from_defeat() -> void:
 		defeat_plan = fall
 	elif not _in_dungeon:
 		defeat_plan = ValleyWater.rescue(self, defeat_plan)   # lane N: beaten by the water: pulled out, at a price
+	else:                                      # the valley's own barrow, where a beginner falls first: no weaker than out of any other place below
+		defeat_plan["hp"] = maxf(float(defeat_plan.get("hp", 0.4)), float((DelveSettings.doc().get("defeat", {}) as Dictionary).get("least_hp", 0.75)))
 	var plan := defeat_plan
 	_ValleyDefeat.pay(plan, session, local_slot)
 	var minutes := int(plan.get("hours", 0)) * 60
@@ -2262,6 +2264,15 @@ func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
 		_tick_foes(df, dt, frozen)
 
 
+## The lord this player is fighting in the place he stands in, or null.
+func _lord_fighting() -> DbBossLive:
+	var slot := site_dungeon_slot_here()
+	var boss: Variant = world.site_dungeons.state(slot).get("boss", null) if slot >= 0 else null
+	if not boss is DbBossLive or not (boss as DbBossLive).engaged or (boss as DbBossLive).finished:
+		return null
+	return boss as DbBossLive if bool((boss as DbBossLive).boss_rec().get("alive", false)) else null      # (once he lies there, what he kept is told)
+
+
 ## One combat frame of one set of occupants: a dungeon's, or a lair's in the open country.
 func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 	if not df.combat_hit.is_connected(_on_combat_hit):
@@ -2269,11 +2280,24 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
 		df.stirring.connect(_on_foe_stirring)
 		df.notice.connect(func(t: String) -> void:
+			if hud == null:
+				return
+			var lord := _lord_fighting()
+			if lord != null:
+				if lord.holds_the_floor():
+					return                     # one thing is said at a time while he fights a lord, and it is the lord's
+				if not hud.is_sign(t):           # (the sign of a blow comes by this way too: it stands there already)
+					hud.toasts_anew()
+			hud.show_toast(t))
+		df.notice_sign.connect(func(t: String, lands_s: float) -> void:           # a blow's sign: at once, and gone with the blow
 			if hud != null:
-				hud.show_toast(t))
+				hud.show_sign(t, lands_s))
 		df.notice_hint.connect(func(t: String) -> void:           # what he can see of a trap steps back for what happens
 			if hud != null:
 				hud.note_hint(t))
+		df.notice_alone.connect(func(t: String) -> void:      # cloud DB: a lord falls
+			if hud != null:
+				hud.show_alone(t))
 		df.notice_back.connect(func(t: String, waiting_only: bool) -> void:      # cloud DB: what is no longer so is not said late
 			if hud != null:
 				hud.drop_toast(t, waiting_only))
@@ -2284,6 +2308,7 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		"scent": we.scent() if we != null else 1.0,
 		"slot": local_slot, "actor": player_actor,
 		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
+		"lit": WeHandLight.burning(self),                      # cloud DB: a torch in his hand shows him (SiteSense)
 	}], frozen or SiteDescent.is_waiting(self) or _load_grace_t > 0.0)     # cloud DB: behind the loading card of a stair nobody strikes him, nor in the moment after a load
 	if float(res.get("player_damage_applied", 0.0)) > 0.0:
 		_hud_last_sig = ""
@@ -3059,7 +3084,8 @@ func action_toggle_dungeon(restoring := false) -> void:
 		lt = Time.get_ticks_usec()
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
-			if not restoring:
+			var goes_in := site_dungeon_slot_here()
+			if not restoring and not (goes_in >= 0 and bool((world.site_dungeons.state(goes_in).get("plan", {}) as Dictionary).get("quiet", false))):
 				hud.show_toast(SettlementEntrances.enter_line(self, String(BarrowEnd.text()["going_in"])))  # B1: the site gone in by
 		_site_room = ""
 		_site_lines.clear()
@@ -3198,7 +3224,7 @@ func _site_burn_tick(slot: int) -> void:
 	if _site_burn_t > 0.0 or player_actor.vitals == null or not world.site_dungeons.on_fire_floor(slot, player_actor.global_position):
 		return
 	_site_burn_t = 0.5
-	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0)
+	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0 * SiteLoot.spare_k(session, local_slot, "fire"))
 	WorldAudioBridge.told(self, "floor.burns", player_actor.global_position)
 	spell_form_vfx().play("heat", "touch", player_actor.global_position + Vector3(0.0, 0.6, 0.0), player_actor.global_position, {scale = 1.2})
 	_hud_last_sig = ""
@@ -3252,7 +3278,8 @@ func site_dungeon_trap_tick() -> String:
 		return ""
 	var row: Array = ScreenWords.said(SITE_TRAPS.get(String(t.trap), ScreenWords.said(SITE_TRAPS["dart_wall"])))
 	if player_actor.vitals != null and float(row[0]) > 0.0:
-		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]))
+		var harm := String({"falling_stone": "stones", "rockfall": "stones", "fire_vent": "fire", "flood": "water"}.get(String(t.trap), ""))
+		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]) * SiteLoot.spare_k(session, local_slot, harm))
 		if player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.35)
 	var at := t.pos as Vector3
@@ -3287,7 +3314,13 @@ func site_dungeon_prompt() -> String:
 		return lords if lords != "" or world.barrow_end == null else world.barrow_end.prompt(player_actor.global_position)
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
 		return ScreenWords.raw(WAY_OUT_WORDS)
-	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position, local_slot, ValleyKeyGate.fight_on(self) != &""))
+	var sd := world.site_dungeons
+	var at := player_actor.global_position
+	var hunted := ValleyKeyGate.fight_on(self) != &""
+	var u := sd.nearest_use(slot, at, local_slot, hunted)
+	if u.is_empty() and hunted and String(sd.nearest_use(slot, at, local_slot).get("id", "")).begins_with("h|"):
+		return String((SitePuzzleStage.words().get("say", {}) as Dictionary).get("hunted", ""))     # a bowl, a lever: it is there, and the key says why it waits
+	return sd.use_prompt(slot, u)
 
 
 ## Where the key is the way up: at the foot of the way he came down, and nowhere else.
@@ -3344,7 +3377,7 @@ func site_dungeon_interact() -> bool:
 	if String(u.id).begins_with("reward:") and (bool(res.get("ok", false)) or valley_gear.has_found("find.%s" % chest)):
 		valley_gear.open_find(chest, int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
 		return true
-	var by_hand: bool = String(u.id).begins_with("h|") and bool(res.get("ok", false)) and String(res.get("text", "")) == ""
+	var by_hand: bool = (String(u.id).begins_with("h|") or String(u.id).begins_with("bowl:")) and bool(res.get("ok", false)) and String(res.get("text", "")) == ""
 	if hud != null and not by_hand:                    # a thing worked by hand shows it itself: nothing to say, nothing said
 		hud.show_toast(_site_use_line(res))
 	return true
@@ -3436,6 +3469,11 @@ func site_dungeon_room_tick(dt: float) -> String:
 		# The place is named at the way in; from then on the room alone is enough.
 		var room := String(b.get("room_label", ""))
 		var line := "%s: %s" % [String(b.get("title", "")), room] if String(b.get("era_line", "")) != "" or String(b.get("after_line", "")) != "" or room == "" else room.left(1).to_upper() + room.substr(1)
+		if bool(b.get("quiet", false)):              # a place that shows what it is: the name of the room, and nothing at its mouth, where its card stands
+			if String(b.get("entry_of", "")) != "" or room == "":
+				return rid
+			line = room.left(1).to_upper() + room.substr(1)
+			more.clear()
 		var once := "%d|%s|%s" % [int(b.get("level", -1)), rid, line]
 		if not _site_lines.has(once) or String(b.get("moment_line", "")) != "":               # crossing a threshold again says nothing, unless there is something new
 			_site_lines[once] = true
@@ -5055,16 +5093,43 @@ func _note_press(fsm: ActionFSM, dt: float) -> void:
 	if fsm.swing_id != _press_id:
 		_press_id = fsm.swing_id
 		_press_t = 0.0
+		_press_turned = false
 		var ray := _player_aim_ray()
 		_press_lens = (ray["origin"] as Vector3) - player_actor.global_position
 		_press_fwd = (ray["forward"] as Vector3).normalized()
 		_press_hand = _hand_turn()
-	elif fsm.charging and _throwing_now() and (_press_t >= QUICK_SHOT_S or player_ctrl == null or player_ctrl.view == &"fp"):
+	elif fsm.charging and _throwing_now():
 		var now := _player_aim_ray()
-		_press_lens = (now["origin"] as Vector3) - player_actor.global_position
-		_press_fwd = (now["forward"] as Vector3).normalized()
-		_press_hand = _hand_turn()
+		if _press_t >= QUICK_SHOT_S or player_ctrl == null or player_ctrl.view == &"fp" or _aims_again(now):
+			_press_lens = (now["origin"] as Vector3) - player_actor.global_position
+			_press_fwd = (now["forward"] as Vector3).normalized()
+			_press_hand = _hand_turn()
 	_press_t += dt
+
+
+## He has laid the crosshair on again while he holds the throw back: it goes by that look, however soon he lets go. So it is as long
+## as the crosshair lies on somebody (from afar the lens's slide is two degrees and no more), and from his first real turn on.
+## (Let go before half a second was over it went by his look at the press, which the lens had since left, and by his own
+## correction on top of it: past a man who stood still, SK's PH17.)
+var _press_turned := false
+static var planted_first_look := false      # tests only: as it was
+
+func _aims_again(now: Dictionary) -> bool:
+	if planted_first_look:
+		return false
+	_press_turned = _press_turned or rad_to_deg((_hand_turn() - _press_hand).length()) >= QUICK_SHOT_TURN_DEG
+	return _press_turned or _on_somebody(now)
+
+
+## Does the crosshair lie on a body, a townsman's or a beast's too?
+func _on_somebody(ray: Dictionary) -> bool:
+	if not player_actor.is_inside_tree():
+		return false
+	var origin: Vector3 = ray["origin"]
+	var fwd := (ray["forward"] as Vector3).normalized()
+	var chest := player_actor.global_position + Vector3(0.0, 1.20, 0.0)
+	var ap := AimSolver.aim_point(player_actor.get_world_3d().direct_space_state, origin, fwd, _player_shot_exclude(), chest)
+	return _is_body(ap["collider"]) or not _bare_body_on(origin + fwd * maxf(0.0, (chest - origin).dot(fwd)), ap["point"]).is_empty()
 
 
 func _throwing_now() -> bool:
@@ -6038,6 +6103,10 @@ func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 		SpellField.of(self).bolt_landed(local_slot, hit_info)   # cloud SK magic: what the known bolts lay on a body
 	var below := site_dungeon_slot_here() if _in_dungeon else -1
 	var works := world.site_dungeons.puzzle_stage(below) if below >= 0 else null
+	var lord: Variant = world.site_dungeons.state(below).get("boss", null) if below >= 0 else null
+	if is_instance_valid(lord) and lord is DbBossLive and (lord as DbBossLive).bowls != null and hit_info.get("position", null) is Vector3 \
+			and (String(hit_info.get("element", "")) == "fire" or String(hit_info.get("variant", "")) == "fire_arrow"):
+		(lord as DbBossLive).bowls.struck_at(hit_info["position"] as Vector3, local_slot)      # fire thrown at a bowl of his hall
 	if works != null and hit_info.get("position", null) is Vector3:
 		var el := String(hit_info.get("element", "")) if String(hit_info.get("variant", "")) == "spell_bolt" else ""
 		works.struck_at(hit_info["position"] as Vector3, local_slot, "fire" if el == "fire" or String(hit_info.get("variant", "")) == "fire_arrow" else ("water" if el == "water" or el == "frost" else ""))   # an arrow rings a bell
@@ -6260,6 +6329,7 @@ func _tick_combat_feedback(dt: float) -> void:
 	var hero := player_actor.global_position
 	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx):
 		var winding: Dictionary = {}
+		var marks := prefs_store == null or bool(prefs_store.get_pref(local_slot, "gameplay.blow_marks"))
 		for row_v: Variant in rows:
 			var row: Dictionary = row_v
 			if not DungeonBestiary.telegraph_shown(row):   # WS8c: valid and winding up, or a lurking spider's drop
@@ -6269,8 +6339,9 @@ func _tick_combat_feedback(dt: float) -> void:
 				continue
 			var id := String(row["id"])
 			winding[id] = true
-			combat_feedback_vfx.set_telegraph(id, feet, float(row.get("windup_frac", 0.0)), bool(row.get("heavy", false)),
-				float(row.get("height", 1.7)), row.get("node", null) as Node3D)
+			if marks and DungeonBestiary.mark_shown(row):
+				combat_feedback_vfx.set_telegraph(id, feet, float(row.get("windup_frac", 0.0)), bool(row.get("heavy", false)),
+					float(row.get("height", 1.7)), row.get("node", null) as Node3D)
 			# One audio tell at the start of each windup (P3: CombatFeelHooks plays it, by the attack's weight).
 			if not _telegraph_cued.has(id):
 				CombatSysLiveBridge.telegraph(combat_sys, local_slot, row)
