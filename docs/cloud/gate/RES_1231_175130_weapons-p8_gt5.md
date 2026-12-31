@@ -1,8 +1,17 @@
-# Result 1231_175130_weapons-p8_gt5 (partial, 17:51 UTC, by GT5; 0 of 6)
+# Result 1231_175130_weapons-p8_gt5 (partial, 18:05 UTC, by GT5; 1 of 6)
 - taken by GT5, 2026-12-31 17:51 UTC
 - branch: claude/prod-weapons-p8 @ 0d01e58d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_whole_or_gone | **red** (exit 4) | 108 | 3.4 | 0 | 0 |
 
-Still to come: test_whole_or_gone, test_tight_camera, test_wall_camera, test_camera_lock_mouse, test_hero_framing, test_every_script_loads
+Still to come: test_tight_camera, test_wall_camera, test_camera_lock_mouse, test_hero_framing, test_every_script_loads
+
+### test_whole_or_gone: failing lines
+```
+  [FAIL] WG4 :: a host without one: 4 ticks, the worst: 1.73 m, down and back after 2.33 s, own view 0.00, faded 0.00, arm 1.59
+  [FAIL] WG5 :: a host without one: in the corner the view is his own 1.00, his hands false
+  [FAIL] WG4 :: a host with its own view: 3 ticks, the worst: 1.76 m, down and back after 2.33 s, own view 0.00, faded 0.00, arm 1.59
+  [FAIL] WG5 :: a host with its own view: in the corner the view is his own 1.00, his hands false
+```
