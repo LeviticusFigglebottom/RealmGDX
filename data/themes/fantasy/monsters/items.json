@@ -947,7 +947,10 @@
   "leather_cup": {"name": "Leather cup, damp", "desc": "It was dry for sixty years. Now it is a little damp every morning, whatever one does."},
   "saucer_scale": {"name": "Fish scale as large as a saucer", "desc": "Green as a bottle. There is no water within nineteen days that it could have come from."},
   "vent_button": {"name": "Button that has been to the bottom", "desc": "Off a uniform, and quite black. Somebody threw it down there on purpose, and it has been thrown back."},
-  "warm_scale": {"name": "Scale the colour of an ember", "desc": "As large as a lentil. In winter one always knows which pocket it is in."}
+  "warm_scale": {"name": "Scale the colour of an ember", "desc": "As large as a lentil. In winter one always knows which pocket it is in."},
+  "far_house_key": {"name": "Key of a house that was carried away", "desc": "As long as a hand. It fits a door eleven miles from where it was put down."},
+  "mates_whistle": {"name": "Mate's whistle", "desc": "It has one note, and that is the note for getting up."},
+  "sand_lash": {"name": "Eyelash of sand", "desc": "Seven grains that keep together. In the hand they turn to whoever is speaking."}
  },
  "instance_grammar": {
   "victim_belongings": [

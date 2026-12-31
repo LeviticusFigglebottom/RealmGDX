@@ -2628,7 +2628,10 @@
   "leather_cup": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "It was dry for sixty years. Now it is a little damp every morning, whatever one does.", "stack": 20, "unique": true},
   "saucer_scale": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Green as a bottle. There is no water within nineteen days that it could have come from.", "stack": 20, "unique": true},
   "vent_button": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Off a uniform, and quite black. Somebody threw it down there on purpose, and it has been thrown back.", "stack": 20, "unique": true},
-  "warm_scale": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "As large as a lentil. In winter one always knows which pocket it is in.", "stack": 20, "unique": true}
+  "warm_scale": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "As large as a lentil. In winter one always knows which pocket it is in.", "stack": 20, "unique": true},
+  "far_house_key": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "As long as a hand. It fits a door eleven miles from where it was put down.", "stack": 20, "unique": true},
+  "mates_whistle": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "It has one note, and that is the note for getting up.", "stack": 20, "unique": true},
+  "sand_lash": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "Seven grains that keep together. In the hand they turn to whoever is speaking.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
