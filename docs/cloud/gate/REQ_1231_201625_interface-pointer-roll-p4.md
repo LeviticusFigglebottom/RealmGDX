@@ -1,0 +1,5 @@
+# Request 1231_201625_interface-pointer-roll-p4
+- lane: interface-pointer-roll-p4
+- branch: claude/prod-pointer
+- commit: 7e57acbe2201c2428c8f5a1f8a30772d48eee06e
+- suites: test_pointer_rule test_roll_key test_mouse_capture_modals test_camera_lock_mouse test_keys_owner test_keys_owner_valley test_controls_remap_page test_sk_magic_foes_keys test_ws3_valley_talk_live test_input_and_prefs_wiring test_mouse_every_page test_mouse_business test_orientation_live test_every_script_loads test_z_first_hour
