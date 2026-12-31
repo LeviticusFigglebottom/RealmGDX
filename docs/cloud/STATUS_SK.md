@@ -1,5 +1,7 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+**2026-12-31 17:55 UTC: new SK session started.** Read: the lead's order of 31 December (the javelin first) and the handoff below. The javelin's sha 8729b8354d joins `cloud-z-b11` fab4e31a8e without a clash; branch for it: `claude/cloud-sk-people-p4`. Now: the toolchain, PH17's planted throw made steady, then `test_sk_people_harm`, `test_throwing` and the neighbours on that join. After it `claude/cloud-sk-magic12` on the same tip.
+
 ## HANDOFF 30 December, evening (20:20 UTC; stopped at the lead's word)
 
 | Part | Branch, full sha | Base | State |
