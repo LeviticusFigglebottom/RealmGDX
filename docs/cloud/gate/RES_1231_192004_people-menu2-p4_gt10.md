@@ -1,6 +1,6 @@
-# Result 1231_192004_people-menu2-p4_gt10 (part, 11 to come, by GT10)
+# Result 1231_192004_people-menu2-p4_gt10 (part, 10 to come, by GT10)
 - branch: claude/prod-people-p4-menu @ d5184c24; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 suites green, 7 red at the first run, 11 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 8
+- **6 suites green, 8 red at the first run, 10 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 9
 
 Run on the branch's tip d5184c24d7 (the request names 2acc5f7cea; GT3 and GT6 already answer on newer commits).
 **Taken by GT10, 20:58 UTC: test_first_evening_keys, test_town_services_gate, test_town_givers, test_life_friends, test_life_companions, test_life_regard, test_life_regard_station, test_life_silence, test_valley_matters_3, test_pad_pages, test_text_fit_inn_talk, test_text_fit_world_cards, test_orientation_live, test_pleas_left.** What is not named here is free.
@@ -24,6 +24,7 @@ Rows marked (base) are the same suite on claude/prod-people-p4 4904c836a7, the b
 | test_text_fit_world_cards | 6b2a4c5a | pass | 251 | 5.2 | 0 |
 | test_orientation_live | 6b2a4c5a | pass | 357 | 5.8 | 0 |
 | test_pleas_left | 6b2a4c5a | **FAIL** rc=1 | 465 | 5.2 | 0 |
+| test_town_services_gate (seed6) | 6b2a4c5a | **FAIL** rc=1 | 830 | 6.0 | 0 |
 | test_life_silence (once more) | 6b2a4c5a | **FAIL** rc=1 | 235 | 5.0 | 0 |
 
 **test_first_evening_keys** @ d5184c24 (rc=1, 307 s)
@@ -76,6 +77,22 @@ FAIL LS4 paid at last: the charge stands, the assize card and the trial count wi
 ```
 FAIL LF2 the end of what he left, from a townsman -- [[], [], 0]
 PASS LF3 0 SCRIPT ERROR -- []
+```
+
+**test_town_services_gate (seed6)** @ 6b2a4c5a (rc=1, 830 s)
+```
+FAIL Ulilmund (fenfolk, village, seed 6, settlement_hamlet_2): gaol  [no card at the door of The Ulilmund Clink prompt '[@interact] Visit The Ulilmund Clink', cards ["go_in", "leave"]]
+FAIL Ulilmund (fenfolk, village, seed 6, settlement_hamlet_2): court  [no card at the door of The Long Watch prompt '[@interact] Climb The Long Watch', cards ["go_in", "leave"]]
+FAIL Ulilmund (fenfolk, village, seed 6, settlement_hamlet_2): homes  [1 of them van Veenwerd House '[@interact] For sale: van Veenwerd House, 320 coppers' ["go_in", "leave"]]
+FAIL Ulilmund (fenfolk, village, seed 6, settlement_hamlet_2): witness  [2 saw it, 0 said so []35]
+FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): healer  [no card at the door of The Green Jar prompt '[@interact] Consult The Green Jar', cards ["go_in", "leave"]]
+FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): watch  [no card at the door of The Crow's Perch prompt '[@interact] Climb The Crow's Perch', cards ["go_in", "leave"]]
+FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): gaol  [no card at the door of The Alargard Clink prompt '[@interact] Visit The Alargard Clink', cards ["go_in", "leave"]]
+FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): court  [no card at the door of The Alargard Assize prompt '[@interact] Enter The Alargard Assize', cards ["go_in", "leave"]]
+FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): stable  [no card at the door of The Horseshoe Yard prompt '[@interact] Visit The Horseshoe Yard', cards ["go_in", "leave"]]
+FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): homes  [2 of them Nuri House '[@interact] For sale: Nuri House, 540 coppers' ["go_in", "leave"]]
+FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): witness  [nothing to steal in sight of anybody ]
+SERVICES GATE: 11 FAILED
 ```
 
 **test_life_silence (once more)** @ 6b2a4c5a (rc=1, 235 s)
