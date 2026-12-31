@@ -1,5 +1,9 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
+## 31 December, 17:55 UTC (newest): a new session of T, BEGUN
+Order of 31 December taken: every page, card and board by mouse alone, read and driven by InputEventMouse, table to INTERFACE.
+Branch `claude/cloud-t-p4`, from `claude/cloud-z-b11` fab4e31a8e. The table will be `docs/cloud/t/MOUSE_ONLY.md` there. Nothing is READY yet. After it: the next steps of the handoffs below (tests by chance).
+
 ## HANDOFF 30 December, evening (20:40 UTC, on the lead's order to save and stop)
 Whoever goes on needs this section and the documents it names. **Nothing of T is READY tonight; both branches are pushed.**
 
