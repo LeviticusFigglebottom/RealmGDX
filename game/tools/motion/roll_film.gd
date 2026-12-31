@@ -8,7 +8,6 @@ const GEAR := {"sword_shield": ["arming_sword", "heater_shield"], "great_axe": [
 const WAYS := {"ahead": &"move_forward", "aside": &"move_right", "back": &"move_back", "fp_ahead": &"move_forward"}
 const TAKE := 68                      # frames
 
-var _failed := false
 var _seen := DisplayServer.get_name() != "headless"      # (headless: a rehearsal, no pictures)
 
 
@@ -17,12 +16,11 @@ func _root() -> void:
 	var pc: PlayerController = lv.player_ctrl
 	var act: RigActor = lv.player_actor
 	for g: String in GEAR:
-		if not await _arm(g):
-			_failed = true
-			return
+		await _arm(g)
 		for w: String in WAYS:
 			await _ready_at(way, &"fp" if w.begins_with("fp") else &"tp")
-			await _press(WAYS[w], "%s_%s" % [g, w], TAKE)
+			if _holds(g):
+				await _press(WAYS[w], "%s_%s" % [g, w], TAKE)
 	await _laden()
 	await _ready_at(way, &"tp")
 	await _press(&"move_forward", "mail_ahead", TAKE)
@@ -34,22 +32,23 @@ func _root() -> void:
 
 
 ## Through his own things (PlayerGear): what the loadout alone is given, his quick bar takes back at once.
-func _arm(g: String) -> bool:
+func _arm(g: String) -> void:
 	var cell := 1 + GEAR.keys().find(g)
 	lv.action_equip_weapon_in_slot(cell, GEAR[g][0], "steel", GEAR[g][1])
 	var own: PlayerGear = lv.valley_gear.gear
 	own.equip(int(own.quick(cell).get("item_id", 0)), "main_hand")
 	await _frames(90)
+
+
+## Drawn, and as the row says: the shield on his arm beside the sword, on his back beside the axe (both his hands are on that).
+func _holds(g: String) -> bool:
 	var act: RigActor = lv.player_actor
 	var has: Node3D = act.rig.held(&"weapon_r")
 	var off: Node3D = act.rig.held(&"weapon_l")
 	var st: Dictionary = lv.weapon_loadout.get_active_loadout()
-	var shield := String(off.get_meta(&"shield_kind", "")) if off != null else ""
-	var slung := off != null and off.get_parent().name == &"shield_back"      # (a two-handed weapon: the shield hangs on his back)
-	print("  %s: his hand %s, the other '%s'%s, the loadout says %s with '%s', burden %.2f" % [g, has, shield, " on his back" if slung else "", st.get("archetype"), st.get("shield_kind"), act.burden()])
-	var ok: bool = has != null and String(st.get("archetype")) == GEAR[g][0] and (shield != "" and not slung) == (GEAR[g][1] != "")
-	if not ok:
-		print("  NOT what the row says: no pictures of it")
+	var at := String(off.get_parent().name) if off != null else ""
+	var ok: bool = has != null and not act.rig.stowed and String(st.get("archetype")) == GEAR[g][0] and off != null and (at == "shield_back") == (GEAR[g][1] == "")
+	print("  %s: %s, put away %s, the shield at '%s', the loadout says %s, burden %.2f: %s" % [g, has.name if has != null else &"nothing", act.rig.stowed, at, st.get("archetype"), act.burden(), "as it should be" if ok else "NOT what the row says, no pictures of it"])
 	return ok
 
 
