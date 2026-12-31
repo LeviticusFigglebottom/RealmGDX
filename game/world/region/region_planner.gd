@@ -3679,18 +3679,24 @@ func _winding(pts: PackedVector2Array, from_start: bool, node: int, next: int) -
 	var out := _swung(fine, by, far_m)
 	# The gate may stand on the bend's far flank, itself aside: from the square to it the way is a ruler again. It swings back before the gate then.
 	var gate_m := far_m * GATE_AT
-	if absf(by) > BENT_M:                     # (or the way's own bend takes the swing back: then to the other side)
+	if absf(by) > BENT_M and _past_gate(out, far_m) < BENT_M:      # (or the way's own bend takes the swing back: then to the other side)
 		for other: Array in [[by, gate_m], [-by, far_m], [-by, gate_m], [by * 1.6, gate_m], [-by * 1.6, gate_m]]:
-			if _aside(out, gate_m) >= BENT_M + 1.0:      # (its corners are rounded yet, which takes some of it)
+			if _past_gate(out, far_m) >= BENT_M + 1.0:      # (its corners are rounded yet, which takes some of it)
 				break
 			var one := _swung(fine, other[0], other[1])
-			if _aside(one, gate_m) > _aside(out, gate_m):
+			if _past_gate(one, far_m) > _past_gate(out, far_m):
 				out = one
 	if not from_start:
 		out.reverse()
 	return out
 
 
+## ... seen from the square to wherever the gate may stand: a small town's is nearer, a grown one's farther out.
+static func _past_gate(way: PackedVector2Array, far_m: float) -> float:
+	return minf(_aside(way, far_m * GATE_AT), _aside(way, far_m * GATE_OUT))
+
+
+const GATE_OUT := 0.95
 const GATE_AT := 0.72                  # where the gate stands in the length of a way that winds
 const BENT_M := 4.5                    # so far off the straight line to it a way goes at the least,
 const OFF_SQUARE_M := 26.0             # ... past its square: a hook on the square itself hides no gate

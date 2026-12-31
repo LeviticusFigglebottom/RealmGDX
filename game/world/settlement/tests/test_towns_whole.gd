@@ -172,7 +172,7 @@ static func pools(d: RegionDesign, rec: Dictionary) -> Array:
 		for i in int(box.size.x / 3.0) + 1:
 			for j in int(box.size.y / 3.0) + 1:
 				var p2 := box.position + Vector2(i, j) * 3.0
-				if Geometry2D.is_point_in_polygon(p2, ground) and d.water_at(p2.x, p2.y) > d.sample_height(p2.x, p2.y) and not SettlementCity._open_water(d, p2, 6.0):
+				if Geometry2D.is_point_in_polygon(p2, ground) and d.water_at(p2.x, p2.y) > d.sample_height(p2.x, p2.y) and not SettlementCity._open_water(d, p2, 10.0):      # (the river laps at its own shore)
 					wet += 1
 					at = p2
 		if wet > 0:

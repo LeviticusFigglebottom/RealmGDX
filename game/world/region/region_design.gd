@@ -2476,7 +2476,7 @@ func _basins(x: float, z: float, h: float, o: PackedFloat64Array) -> float:
 	return h
 
 
-const DRAIN_BY := 2.1                  # of its first ground, so far round a town or a city its people have drained the land
+const DRAIN_BY := 2.5                  # of its first ground, so far round a town or a city its people have drained the land
 const DRAIN_R := -20.0                 # a pad that levels as good as nothing (its reach is 6 m), but where it lies no pool begins (_pool_centre)
 
 const DRAINED_N := 8                   # as many as ground_pool.gdshaderinc has room for
@@ -2489,8 +2489,8 @@ func drained() -> PackedVector4Array:
 	if country_rev < RegionSwitch.TOWNED:
 		return out
 	for rec: Dictionary in settlement_recs:
-		if not rec.has("founded_on"):
-			continue
+		if not rec.has("founded_on") and (rec.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() < 3:
+			continue                                   # no town, nor a place with a wall of its own
 		var c: Vector2 = rec["pos"]
 		var far := float(rec["radius"])
 		for p: Vector2 in rec.get("own_ground", PackedVector2Array()):
