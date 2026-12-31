@@ -47,6 +47,8 @@ Counted from the RESULT lines of those 89 (the FAIL MEASURE lines are printed on
 
 Beside it `_f`, the weaker of the two (230 health for 300, RES_1231_223351): the torch 6 won, the grave 25 won and 3 lost. `new@v` is the same in both, blow for blow.
 
+**The whole run is through (993 s): the three FAIL MEASURE lines stand uncut below** and say what the interim said; the 90th fight, `new+grave@v`, was one more he ran from (8 won, 12 ran, 10 lost).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_measure_fight_g [--fixed-fps 60] | fd93a3b1 | pass | 993 | 5.0 | 0 |
