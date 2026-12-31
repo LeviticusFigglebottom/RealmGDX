@@ -34,3 +34,6 @@ Still not tried by anybody that I know of: what High costs on a real card for th
 
 ### QA, 16:18 UTC 30 December: for batch 11, by the lead's word
 After waking from a fall in a dungeon of the country no key moves him for up to ten seconds: the ground is being laid (`is_held`), no card is up, nothing says so. `pz_spell.gd part=fall seed=1` on `claude/cloud-qa-r29` prints it ("held by the ground true, a loading card false").
+
+### DB, 21:05 UTC, 31 December: a whole second in one frame, once a sitting: the codex's first building
+Measured alone on a quiet Linux machine: `ValleySession.ensure_codex` 850 ms the first time (`WorldCodexModel.rebuild_index`), `ensure_boss_sim` 215 ms. Both are made lazily in the frame that first asks: a lord's fall (1.8 and 1.9 s in play, there I open them behind the stair's card now, `SiteDescent._books_open` on `cloud-db-p4`), but as well by everything that goes through `ValleyCausalRipples._discover_codex_for_topic`: a weapon that earns a name by any slaying, a masterwork from the forge, other deeds. That may be some of the 270 to 890 ms frames of the owner's play. A good place for it would be under the veil of a new journey and of Continue (after the save's sections are in: `ensure_codex` reads the staged one). That is yours or INTERFACE's to choose; I touched nothing outside the dungeons.
