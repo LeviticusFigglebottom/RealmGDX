@@ -10,7 +10,7 @@
   "feint": {"tier_min": 2, "turns_min_s": 0.63, "show_min_s": 0.5},
   "signature_every": 3,
   "spent_doc": "spent_s: how much longer a lord in a hall laid by hand (mission.lord) stands open after a signature blow, whether it struck, was held or found nobody, and after `string` blows in a row without one.",
-  "spent_s": 1.6, "blows_doc": "plain_min_s: no plain blow of any boss is shown shorter, in the dark either; blows_apart_s: two blows from two sides never land closer together; next_add_s: in a hall laid by hand his people step out one after another, so long after the last one fell.", "plain_min_s": 0.7, "blows_apart_s": 0.6, "next_add_s": 6.0, "string": 3,
+  "spent_s": 1.6, "blows_doc": "plain_min_s: no plain blow of any boss is shown shorter, in the dark either; blows_apart_s: two blows from two sides never land closer together; adds_out: so many of a lord's people fight at once (adds_out_hand: in a hall laid by hand), the others stand and wait; next_add_s: the next steps out so long after one of them fell.", "plain_min_s": 0.7, "blows_apart_s": 0.6, "next_add_s": 6.0, "adds_out": 1, "adds_out_hand": 1, "string": 3,
   "reads_doc": "What a signature or a named stroke asks for (read): parry (a guard holds it at a price, a parry opens the boss parry_reel_k times as long), dodge (no guard and no parry holds it: its wind-up is shown in the unguardable colour), turn (look away). Every boss has at least one parry and one dodge (lint no_parry_read, no_dodge_read); a phase's sig2 takes turns with its sig.",
   "phase_reel_s": 1.4,
   "body_band": {

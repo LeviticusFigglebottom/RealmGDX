@@ -930,9 +930,9 @@ func _start_room(actions: Array, striker: int) -> void:
 		match a:
 			"adds":
 				var n := 0
-				var one := not LordBowls.of(plan).is_empty()      # in a hall laid by hand they come one after another: three who strike by turns leave no breath between two blows
+				var most := _adds_out() - (_out_now() if _add_turn else 0)      # so many of them fight at once: three who strike by turns leave no breath between two blows
 				for id: String in add_ids:
-					if one and n > 0:
+					if n >= most:
 						_next_add = maxf(_next_add, 0.0)
 						_add_for = striker
 						break
@@ -973,17 +973,27 @@ func _start_room(actions: Array, striker: int) -> void:
 				_room[a] = {next = now}
 
 
-## In a hall laid by hand: the next of his people steps out some seconds after the one before him has fallen.
-var _next_add := -1.0                     # -1: nobody is to come; 0: when the one who is out falls; else at this time
+## How many of his people fight at once (rules adds_out, adds_out_hand in a hall laid by hand): the others stand and wait.
+func _adds_out() -> int:
+	var by_hand := not LordBowls.of(plan).is_empty()
+	return maxi(1, int(DbBossBook.rules().get("adds_out_hand" if by_hand else "adds_out", 1)))
+
+
+func _out_now() -> int:
+	return add_ids.filter(func(id: String) -> bool:
+		var a := best.find(id)
+		return not a.is_empty() and bool(a.alive) and not bool(a.get("db_held", false))).size()
+
+
+## The next of his people steps out some seconds after one before him has fallen.
+var _next_add := -1.0                     # -1: nobody is to come; 0: when one who is out falls; else at this time
 var _add_for := 0
+var _add_turn := false                    # the next of those who wait, not a call for all of them
 
 func _add_tick(now: float) -> void:
 	if _next_add < 0.0:
 		return
-	var out := add_ids.any(func(id: String) -> bool:
-		var a := best.find(id)
-		return not a.is_empty() and bool(a.alive) and not bool(a.get("db_held", false)))
-	if out:
+	if _out_now() >= _adds_out():
 		_next_add = 0.0
 		return
 	if _next_add == 0.0:
@@ -991,7 +1001,9 @@ func _add_tick(now: float) -> void:
 	elif now >= _next_add:
 		_next_add = -1.0
 		if add_ids.any(func(id2: String) -> bool: return bool(best.find(id2).get("db_held", false))):
+			_add_turn = true
 			_start_room(["adds"], _add_for)
+			_add_turn = false
 
 
 func _room_tick(rec: Dictionary, now: float) -> void:
