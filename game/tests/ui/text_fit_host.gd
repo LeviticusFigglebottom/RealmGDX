@@ -16,6 +16,10 @@ var CANVAS := Vector2i(AccessibilityLive.smallest_canvas(1.75))
 ## Before a tag, so a page measured on two rows is two lines ("" on one row).
 var row_tag := ""
 
+## The mouse's tests set this before Host.new: the screen stands without its container, which would tell it whether the
+## pointer is over it, and headless it never is (nothing was ever under the pointer).
+static var for_mouse := false
+
 var tree: SceneTree
 var vp: SubViewport
 var valley: LivingValley
@@ -33,6 +37,10 @@ func _init(p_tree: SceneTree) -> void:
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	vp.gui_disable_input = false
 	vp.handle_input_locally = true
+	if for_mouse:
+		vp.process_mode = Node.PROCESS_MODE_PAUSABLE
+		tree.root.add_child(vp)
+		return
 	var frame := SubViewportContainer.new()
 	frame.name = "ScreenFrame"
 	frame.process_mode = Node.PROCESS_MODE_ALWAYS      # the pause menu stops the tree, not the pad on its way to it
@@ -155,7 +163,7 @@ func finish(title: String) -> int:
 	_PropMats.clear_cache()
 	WeaponMeshFactory.clear_cache()
 	AiData.clear_cache()
-	vp.get_parent().queue_free()
+	(vp if for_mouse else vp.get_parent()).queue_free()
 	await settle(2)
 	for t: String in pages:
 		print("  COUNT %s = %d" % [t, pages[t]])

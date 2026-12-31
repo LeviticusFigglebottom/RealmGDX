@@ -238,7 +238,7 @@
     },
     {
       "id": "dodge",
-      "label": "Dodge",
+      "label": "Roll",
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_ALT", "MOUSE_BUTTON_XBUTTON1"],
@@ -246,7 +246,7 @@
       "mode": "press",
       "allow_toggle": false,
       "remappable": true,
-      "doc": "Perform an evasive hop with brief invulnerability frames in the current move direction or backward when stationary (PlayerController ACTIONS; matches combat/input_modes.json)."
+      "doc": "Roll clear, also on a tap of the run key (PlayerController.ROLL_TAP_S): an evasive roll with brief invulnerability frames in the current move direction or backward when stationary (PlayerController ACTIONS; matches combat/input_modes.json)."
     },
     {
       "id": "shove",
