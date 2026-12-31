@@ -26,6 +26,11 @@ delve: 1 places to stand, far <null>, tight <null> (inf), up <null>, down <null>
 LENS delve: 20 ticks, ROOM 100 %, OUT 0 %, between 0.0 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens inf m, nearer than 0.8 m 0.0 %
 ```
 
+**test_whole_or_gone on 6906f475: 23 of 29, 6 red** (three kinds, two of each; GT5 had 8 red on 1973f33f). Gone since then: the leaps (WG4) and the corner of 2.3 s with his hips cut (WG7).
+- **WG5 asks for the opposite of the new lens:** "in a corner that leaves no room the view is his own", while test_room_lens RL4 asks that he stays in the picture with his back to the wall, and is green (arm 0.77). As long as both stand, one of the two is red. Which holds is yours to say.
+- WG7, the Flagon's upper floor: 18 and 23 ticks with his hips cut, looking round in the passage in the first instant; the same row, to the tick, as on 1973f33f.
+- WG8 (a wall beside the lens): 2.33 s on end with 38 % of the picture a near wall, going down and back; 25 % is allowed.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens_places [--fixed-fps 60] | 6906f475 | **FAIL** rc=4 | 327 | 5.3 | 0 |
