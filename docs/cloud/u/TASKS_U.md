@@ -14,5 +14,16 @@ Read off the running game: the logs of `test_rumours_journey`, `test_news_asked_
 | **One of the dead one's house on a road** | yes: "{dead} of {place} was of my house." | yes: his name was known, they walked a day | yes | yes, by what is said | needs none: it is settled there and then | yes: in that talk or fight | yes: nobody comes a second time |
 
 **Done since:** the reason in a rumour of trade (`cloud-u-standard`); "before long" on the road is now what the game knows (`cloud-u-killing`, past the READY sha). **Dropped:** "answer for it at the seat before the word is there": it is not so in the game, so nobody shall say it.
-**Left:** scale and deadline, as soon as MQ has named the fields.
+**Left:** scale and deadline. MQ has named the fields (INBOX_INTERFACE, 31 December); the call that takes them, `PlayerQuestLog.set_task` on `claude/cloud-mq-tasks`, is not built yet, so nothing is written. What U's kinds would put there, as a plan and not as work done:
+
+| Field | A rumour | He has killed, and somebody got away |
+|---|---|---|
+| Is it an entry? | no quest of his: a mark and a line in the journal. It becomes a task only if he asks to have it kept | not a quest either; a line, as long as word is on its way |
+| `aim` | "See for yourself what stands at {name}." | none: nobody sets him one, the choice is his |
+| `who`, `why` | who told him; the claim, with its reason where it has one | the one who saw him; what he did |
+| `scale` | 0; 1 where the claim is a host or a siege | 0; 1 when a town asks for him, 2 when the realm does |
+| `due`, `due_hour`, `due_what`, `if_late` | -1: a rumour only grows old | the hour the town knows (`RoadDead`), "word reaches {town}", "The watch there will ask for you." |
+| `gain`, `loss` | what the claim says it fetches, else "" | "" and the fine, where there is one |
+| `fresh` | false: he has just been told | true: nobody else can tell him |
+
 **Not mine, not judged here:** toll and tax, the serjeant, marches and sieges: W or PR, as the lead has it; I can fill them if you want.

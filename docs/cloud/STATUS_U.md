@@ -16,7 +16,7 @@
 | `claude/cloud-u-p4` | **given up** | my talk menu; PEOPLE's `prod-people-p4-menu` is the one |
 
 **Handoff.** Run and green on 4113c3e166: test_trade_runs (TR1 with a new planted fault, 19 seen), test_trade_met, every_script_loads, lints. On 6eac9c3018: test_rumours_journey 14/14, rumours_model, test_trade_runs with TR7, test_trade_met and news_asked_for (these two and rumours_model before the last commit, on the same game code or older), every_script_loads, lints. test_ws3_talk is red there in T3 (two checks), the old red of batch 11, not cured by me. **Not run:** Windows, the full list, any picture.
-**Waits for others:** scale and deadline in my rows (rumours, killings) wait for MQ to name the fields (INTERFACE's letter of 31 December in INBOX_MQ); a verdict of the gate or a letter from Z. **Open, nobody waits for it:** the last 0.16 to 0.18 of the sliding feet is not traced; people in a staged meeting cannot be struck; `test_siege_own_town` in a world where the town falls.
+**Waits for others:** scale and deadline in my rows (rumours, killings) have their names since tonight and wait for MQ's call `PlayerQuestLog.set_task` (`claude/cloud-mq-tasks`, not there yet); what mine would write is in `u/TASKS_U.md`; a verdict of the gate or a letter from Z. **Open, nobody waits for it:** the last 0.16 to 0.18 of the sliding feet is not traced; people in a staged meeting cannot be struck; `test_siege_own_town` in a world where the town falls.
 
 My rows for the table of all quests: `docs/cloud/u/TASKS_U.md`. **Trap of this box:** `test_walk_smooth` is two games (7 GB); beside it nothing that holds the country runs, or both are killed for memory.
 
