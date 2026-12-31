@@ -1,7 +1,7 @@
 # RES 1231_200859_people-stakes3-p4_gt7
-- **in work, 2 to go**, GT7, 2026-12-31 20:58 UTC. claude/prod-people-p4-menu f7ba0d61a. **Taken by GT7, 20:34 UTC: test_talk_menu, test_talk_stakes, test_ws3_valley_talk_live, test_ws3_hamlet_talk_live, test_ws3_arrest_in_talk, test_talk_face_valley, test_talk_face_hamlet.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2026-12-31 21:00 UTC. claude/prod-people-p4-menu f7ba0d61a. **Taken by GT7, 20:34 UTC: test_talk_menu, test_talk_stakes, test_ws3_valley_talk_live, test_ws3_hamlet_talk_live, test_ws3_arrest_in_talk, test_talk_face_valley, test_talk_face_hamlet.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **3 green, 3 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 3 suites.
+- **3 green, 4 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 4 suites.
 
 **test_talk_menu does not load: the test's fault.** Its line 318 names `TownTalk`, but dialogue/town_talk.gd has no class_name and the test does not load it. Mend: `const TownTalk := preload("res://dialogue/town_talk.gd")`. A copy with that line runs here as "mended copy, TownTalk loaded".
 **test_ws3_valley_talk_live L3** (CHECK FAIL, "a topic choice answers on the panel") was green on this lane's cfab5336f (1231_184553_people-scenes-p4_gt7), so it came with the menu branch. What stood on the panel: "It isn't a grand sort of errand, but it matters to somebody, friend. ... (4 days to do it in.)": the choice opened the errand, not a topic.
@@ -18,6 +18,10 @@
 - `test_ws3_valley_talk_live` rc 1, 171 s, 0 SCRIPT ERROR, peak 4462 MB, 2 beside at start
     - CHECK FAIL L3 a topic choice answers on the panel ["It isn\'t a grand sort of errand, but it matters to somebody, friend.", "\"There is a child in Matron Edyth\'s care that does not sleep. I have asked for it at the shrine three nights. Go and tell her that the lamp stays lit until it does. She would never ask me, so I am telling her.\" (4 days to do it in.)"]
     - TEST ws3_valley_talk_live FAIL (11 checks, 1 failed)
+- `test_talk_menu:mended copy, TownTalk loaded` rc 1, 491 s, 0 SCRIPT ERROR, peak 5807 MB, 2 beside at start
+    - [FAIL] MU14 :: a child speaks of the town in a child's words -- [1, ["town.child.plenty", "town.child.plenty", ""]]
+    - [FAIL] MU12 :: greetings are sentences, and none comes twice within eight (country) -- [23, 22, [["no sentence", "What?"]]]
+    - TALK MENU: FAIL (30 checks, 2 failed; 116 talks, 1070 pages, 18 rows at most)
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
