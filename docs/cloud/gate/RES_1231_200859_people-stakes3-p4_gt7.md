@@ -1,7 +1,7 @@
 # RES 1231_200859_people-stakes3-p4_gt7
-- **in work, 5 to go**, GT7, 2026-12-31 20:45 UTC. claude/prod-people-p4-menu f7ba0d61a. **Taken by GT7, 20:34 UTC: test_talk_menu, test_talk_stakes, test_ws3_valley_talk_live, test_ws3_hamlet_talk_live, test_ws3_arrest_in_talk, test_talk_face_valley, test_talk_face_hamlet.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2026-12-31 20:48 UTC. claude/prod-people-p4-menu f7ba0d61a. **Taken by GT7, 20:34 UTC: test_talk_menu, test_talk_stakes, test_ws3_valley_talk_live, test_ws3_hamlet_talk_live, test_ws3_arrest_in_talk, test_talk_face_valley, test_talk_face_hamlet.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 2 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 0 suites.
+- **0 green, 3 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 1 suites.
 
 ## Red
 - `test_talk_menu` rc 1, 2 s, 2 SCRIPT ERROR, peak 0 MB, 1 beside at start
@@ -12,6 +12,9 @@
     - [FAIL] TS7 :: the witness: a word of the odds, and one try -- ["Pay her to forget what you took from her (56 coppers) [even: it\'s a good deal of money]", ["This very morning you\'ve been greasing palms - mine, for one. We don\'t do that here. We don\'t do that anywhere."]]
     - [FAIL] TS6 :: half the fine, and it is answered -- ["(Persuade) It was stupid. You\'ve seen worse, and you know you have. [even: he is honest]", ["You\'ve a mother somewhere, I suppose. Half. Before I think about it.", "The fine is 31 coppers now."], "Pay the fine (31 coppers)", 46, 31]
     - TALK STAKES: FAIL (19 checks, 3 failed)
+- `test_ws3_valley_talk_live` rc 1, 171 s, 0 SCRIPT ERROR, peak 4462 MB, 2 beside at start
+    - CHECK FAIL L3 a topic choice answers on the panel ["It isn\'t a grand sort of errand, but it matters to somebody, friend.", "\"There is a child in Matron Edyth\'s care that does not sleep. I have asked for it at the shrine three nights. Go and tell her that the lamp stays lit until it does. She would never ask me, so I am telling her.\" (4 days to do it in.)"]
+    - TEST ws3_valley_talk_live FAIL (11 checks, 1 failed)
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
