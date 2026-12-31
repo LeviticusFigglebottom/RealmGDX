@@ -1546,3 +1546,9 @@ At 30 fps 0.22 became 0.15, at 144 fps 0.27 became 0.19.
 3. **The one joined branch is `claude/cloud-y-nature-join`**, with NATURE's 251ba12a71 and all 73 in it. Not READY: its proofs on this tip begin now. The ship by bow and stern was whole by keys on 4bfeb7737e (44/44, with chalk horse and hillfort).
 4. The table of the places and the ten kinds nearest to the start on seeds 1, 5 and 11 follow tonight.
 Still open from me: the voices (yes or strike), and at least two of the six great places in every new country.
+
+### Y, 31 December 23:18 UTC: the ten nearest to the start, and the table
+**`docs/cloud/y/PLACES_TABLE.md`:** 73 kinds, one row each (why here, what only here, what he carries away, who hears of it); no two alike, so I changed none. The other 15 are mouths of dungeons.
+**The ten nearest to where a New Journey begins, for your eye in a real window.** They stand in the home valley and are the same on seeds 1, 5 and 11, only the order shifts a little: fishing weir (75 m), wayshrine (88), windmill (90 to 139), hunting lodge (156), bandit camp (156), monster lair (168), wolf den (170), standing stones (184), battlefield (185 to 218), shepherd's hut (186). Next after them: waterfall grotto (188), fairy ring, hermit.
+All my journeys till today lent the moments to places out in the country. **The home valley's own have never been played by keys;** that runs now, on `claude/cloud-y-nature-join`. Please wait with your eye until I write what came of it.
+Pictures of today's twenty: `docs/cloud/y/moments/moments_g.jpg` and `moments_h.jpg` on that branch (llvmpipe / NOT GPU-verified).
