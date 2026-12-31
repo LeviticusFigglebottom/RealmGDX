@@ -45,6 +45,7 @@ func _initialize() -> void:
 	var plain := GearCatalog.title(it)
 	it.record_slay(data, "Beornoth Under-Lord", 10, 1, 1000, "Traveller 0", "the Hollowbone Barrow")
 	u.check(it.display_name.contains("(Slew "), "FW4 the record itself keeps the deed in the name", it.display_name)
+	u.check(not GearCatalog.plain(it).contains("(") and GearCatalog.plain(it) != "", "FW4 a notice, a talk and a trade row call it by its short name too", GearCatalog.plain(it))
 	u.check(GearCatalog.title(it) == plain and plain != "", "FW4 the short name is the name it had", [plain, GearCatalog.title(it)])
 	var story := " ".join(preload("res://ui/items/item_card.gd").story(it, 0))
 	u.check(story.contains("Slew Beornoth Under-Lord at the Hollowbone Barrow"), "FW4 its card tells the deed", story)

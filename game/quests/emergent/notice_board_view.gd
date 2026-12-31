@@ -851,7 +851,7 @@ func _rebuild_outcome() -> void:
 			if iid != 0 and ledger != null:
 				var it := ledger.get_item(int(rec.get("player_slot", viewer_slot)), iid)
 				if it != null:
-					text += ScreenWords.w("emergent.notice_board_view.you_were_given", {"display_name": it.display_name})
+					text += ScreenWords.w("emergent.notice_board_view.you_were_given", {"display_name": GearCatalog.plain(it)})
 		"false_accusation":
 			title = ScreenWords.w("emergent.notice_board_view.an_innocent_disgraced")
 			text = ScreenWords.w("emergent.notice_board_view.was_wrongly_named_in_the", {"accused_name": String(rec.get("accused_name", ScreenWords.w("emergent.notice_board_view.an_innocent"))), "settlement_name": String(rec.get("settlement_name", ScreenWords.w("emergent.notice_board_view.the_town")))})
