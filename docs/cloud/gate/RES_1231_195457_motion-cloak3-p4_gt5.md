@@ -24,3 +24,6 @@
   [FAIL] CR2 trot: the hem swings -inf m, at most 0.000 m in a tick
   [FAIL] CR3 gallop: the hem 0.00 m out, 0.00 at the trot; its upper half 0.00 and 0.00 rad
 ```
+
+## Notes
+- test_cloak_falls: 74 of 76, CF1 (the run) is mended, CF7 (the walk: slant 17 degrees, last link 1 more than the first, hem 105 mm) is left in both dresses. **test_cloak_rider still measures nothing on ff285d00: CR0, the cloak was laid in 0 and 0 ticks.** Its other rows, the green ones too, say nothing.
