@@ -5,6 +5,8 @@ extends "res://actors/player/tests/test_whole_or_gone.gd"
 ##   RL2  while he is in the picture his hips and crown are, and with a short arm he stands to the left or right (but while the lens changes shoulders)
 ##   RL3  the lens moves evenly: at most LEAP_M in a tick
 ##   RL4  with his back to a wall he is still in the picture, and between him and the lens is no stone but what is no thicker than a post
+##   RL8  the lens in the wall behind him sees nothing of the open past its edge
+##   RL9  a door's leaf gives way before the lens, a thin wall does not
 ##   RL5  a post behind him does not move the lens
 ##   RL6  a niche that leaves no room: his own eyes, once, and ROOM again only a stride away and a second later
 ##   RL7  planted (RoomLens.on false): RL1 or RL2 is red
@@ -142,6 +144,23 @@ func _run() -> void:
 	var breast := pc.actor.global_position + Vector3(0, 1.4, 0)
 	_ok("RL4", space.intersect_ray(PhysicsRayQueryParameters3D.create(breast, pc.cam.global_position, 1, [pc.actor.get_rid()])).is_empty()
 		or (breast - pc.cam.global_position).length() < RoomLens.NEAR_M + 0.3, "the lens %.2f m from his breast" % breast.distance_to(pc.cam.global_position))
+	var board := pc.get(&"_board") as MeshInstance3D
+	var hidden := board != null and board.visible and (board.global_position - pc.cam.global_position).dot(Vector3.BACK) > 0.02
+	_ok("RL8", hidden == (pc.room_lens.wall_way != Vector3.ZERO) and pc.room_lens.wall_way.dot(Vector3.BACK) > 0.9, "the lens in the wall's thickness (way out %s): the open behind it is hidden %s" % [pc.room_lens.wall_way, hidden])
+	# a door's leaf hung on a wall is a leaf, the wall itself, as thin as a leaf, is none
+	var things := Node3D.new()
+	arena.add_child(things)
+	var far_off := at + Vector3(-14, 9, 0)
+	_wall(far_off + Vector3(0, 1.3, -1.5), Vector3(5.0, 2.6, 0.10), things)
+	_wall(far_off + Vector3(0.45, 1.0, 1.5), Vector3(0.9, 2.0, 0.06), things)
+	_wall(far_off + Vector3(-0.05, 1.3, 1.5), Vector3(0.1, 2.6, 3.0), things)
+	await physics_frame
+	var was: Vector3 = pc.room_lens.lens
+	pc.room_lens.lens = far_off + Vector3(0.5, 1.3, 0)
+	_ok("RL9", pc.room_lens._is_leaf(space, Vector3.BACK, 2.2), "the leaf of a door on its wall gives way")
+	_ok("RL9", not pc.room_lens._is_leaf(space, Vector3.FORWARD, 2.2), "a wall as thin does not")
+	pc.room_lens.lens = was
+	things.queue_free()
 	await _done(pc)
 	pc = await _player(arena, at + Vector3(-0.9, 0, -0.2), false)
 	pc.cam_yaw = 0.0

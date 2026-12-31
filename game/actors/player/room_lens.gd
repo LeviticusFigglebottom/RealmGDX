@@ -13,14 +13,15 @@ extends RefCounted
 const ARM_M := 4.0                # as far as the lens goes (the arm of the open)
 const HALL_FROM_M := 2.5          # with so much room it begins to go behind him ...
 const HALL_M := 3.5               # ... and is there, as in the open
-const NEAR_M := 1.0               # nearer than this it makes no room for a jamb beside it
+const NEAR_M := 1.0               # nearer than this it goes into the wall behind it (whose face is not drawn from there; what is outside is hidden, `wall_way`)
+const SLAB_IN_M := 0.13           # and stays this far from its other side
 const BESIDE_M := 0.45
 const IN_MOST_MPS := 18.0         # no quicker than this it comes in
 const IN_PASSAGE := 0.8
 const PASSAGE_M := 0.95
 const BETWEEN := 0.35
-const LEAST_M := 0.64             # ROOM can be held with so much
-const HOLD_M := 0.50              # so near it stays for OUT_S, before his own eyes take over
+const LEAST_M := 0.58             # ROOM can be held with so much
+const HOLD_M := 0.55              # so near it stays for OUT_S, before his own eyes take over
 const BACK_FROM_M := 1.0
 const OUT_S := 0.35
 const BACK_S := 1.2
@@ -46,6 +47,8 @@ const ASK_EVERY := 6
 const SIDES: Array[float] = [-0.6, -0.28, 0.28, 0.6]     # beside him, for each metre of the lens's distance
 const LEAF_M := 0.16              # what is no thicker is a leaf, a board, a lamp
 const LEAF_NEAR_M := 2.2
+const LEAF_WIDE_M := 1.05          # ... and ends within so much
+const LEAF_ALONE_M := 0.10        # hung on a wall (a door) it has one end only: then no thicker than this
 static var on := true             # (false: the lens of before; tests and films)
 static var _cut_mats: Array = []
 
@@ -58,6 +61,7 @@ var lens := Vector3.ZERO
 var changes := 0
 var roofed := false
 var room_m := ARM_M              # what the last look round found
+var wall_way := Vector3.ZERO      # the lens stands in a wall: the way out of the house through it (ZERO: in the room)
 var thin := false                 # a thin thing is between the lens and him
 
 var reach := ARM_M                # the arm asked for (the wheel, a host's shorter boom)
@@ -142,7 +146,7 @@ func _free(space: PhysicsDirectSpaceState3D, from: Vector3, way: Vector3, past: 
 			if at >= reach:
 				return reach
 			continue
-		return maxf(h - WALL_CLEAR_M, 0.0)         # (never into the wall: from between its faces one saw the garden)
+		return maxf(h - WALL_CLEAR_M, minf(NEAR_M, h + deep - SLAB_IN_M))
 	return maxf(at, 0.0)
 
 
@@ -223,7 +227,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	var narrow := _ray(space, _head, _head + right * PASSAGE_M) < INF and _ray(space, _head, _head - right * PASSAGE_M) < INF
 	_narrow = move_toward(_narrow, float(narrow), 4.0 * dt) if not snap else float(narrow)
 	var to_side := _want_side * minf(lerpf(1.0, IN_PASSAGE, _beside), lerpf(1.0, BETWEEN, _narrow))
-	side = move_toward(side, to_side, 3.2 * dt) if not snap else to_side
+	side = move_toward(side, to_side, 4.5 * dt) if not snap else to_side
 	# the state
 	_bad_t = _bad_t + dt if got < LEAST_M else 0.0
 	_good_t = _good_t + dt if got >= BACK_FROM_M else 0.0
@@ -270,14 +274,41 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		var way_to := to - lens
 		var far := way_to.length()
 		way_to /= maxf(far, 0.01)
-		var h := _ray(space, lens, lens + way_to * minf(far - 0.6, LEAF_NEAR_M)) if far > 1.4 else INF
-		var is_leaf := false
-		if h < INF:
-			var t := _ray(space, lens + way_to * (h + 0.4), lens + way_to * h)
-			is_leaf = t != INF and 0.4 - t <= LEAF_M and 0.4 - t > 0.005
+		var is_leaf := far > 1.4 and _is_leaf(space, way_to, minf(far - 0.6, LEAF_NEAR_M))
 		_sides[i] = move_toward(_sides[i], 1.0 if is_leaf and not out else 0.0, 5.0 * dt)
 		foes.append(Vector4(to.x, to.y, to.z, _sides[i]))
 	give_way(chest, _cut, foes)
+	wall_way = Vector3.ZERO
+	if past.is_empty() and not out:
+		_q.from = from
+		_q.to = lens
+		var w := space.intersect_ray(_q)
+		if not w.is_empty() and from.distance_to(w["position"]) > 0.05:
+			wall_way = -(w["normal"] as Vector3) if (w["normal"] as Vector3).dot(way) < 0.0 else w["normal"]
+
+
+## Whether what stands along `way_to` before the lens is a door's leaf, a board, a lamp: thin, and with an end near. A house's wall is
+## neither, however thin it is (it faded, and the garden stood in the room).
+func _is_leaf(space: PhysicsDirectSpaceState3D, way_to: Vector3, far: float) -> bool:
+	_q.from = lens
+	_q.to = lens + way_to * far
+	var h := space.intersect_ray(_q)
+	if h.is_empty():
+		return false
+	var at: Vector3 = h["position"]
+	var n: Vector3 = h["normal"]
+	if absf(n.y) > 0.7:
+		return false
+	n = (n * Vector3(1, 0, 1)).normalized() * (1.0 if n.dot(way_to) < 0.0 else -1.0)
+	var t := _ray(space, at - n * 0.4, at + n * 0.02)
+	var deep := 0.4 - t
+	if t == INF or deep > LEAF_M:
+		return false
+	var across := n.cross(Vector3.UP)
+	var ends := 0
+	for s: float in [1.0, -1.0]:
+		ends += int(_ray(space, at + across * s * LEAF_WIDE_M + n * 0.1, at + across * s * LEAF_WIDE_M - n * 0.5) == INF)
+	return ends == 2 or ends == 1 and deep <= LEAF_ALONE_M
 
 
 ## No higher than this may a lens at `at` look for his belt to stay in the picture (rad; `half`: half its angle).

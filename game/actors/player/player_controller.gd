@@ -1728,6 +1728,8 @@ func _tilt_for(lens: Vector3, pitch: float, feet: Vector3) -> float:
 ## at the knee under a picture half full of ceiling, for the sake of arms he might raise). (false: planted, test_tall_foe_in_hall.)
 static var both_whole := true
 const BOTH_EDGE := 0.06                    # rad kept free at the upper and the lower edge
+const BOTH_WIDER_DEG := 10.0
+var _both_more := 0.0
 var _tilt_haste := 0.0                     # 1: the view does not hold both now and follows quicker
 
 
@@ -2219,7 +2221,12 @@ func _to_his_eye(drawn: Transform3D, shake_off: Vector3, kick_rot: Vector3) -> v
 		var k := smoothstep(0.0, 1.0, own_view_t)
 		var head_b: Node3D = actor.rig.bones[&"head"]
 		var eye_b := drawn * head_b.global_transform * FP_EYE
-		var cb_own := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0))       # the aim itself, without the view's walk
+		var up := cam_pitch
+		if both_whole and is_locked() and _big > 0.0:      # from his own eyes too the tall one has a head
+			var eye := (drawn * head_b.global_transform * FP_EYE)
+			var crest := atan2(_foe_at.y + _foe_h - eye.y, maxf(Vector2(_foe_at.x - eye.x, _foe_at.z - eye.z).length(), 0.5))
+			up = maxf(up, crest - deg_to_rad(fov_deg + current_fov_offset) * 0.5 + BOTH_EDGE)
+		var cb_own := Basis.from_euler(Vector3(up, cam_yaw, 0.0))       # the aim itself, without the view's walk
 		if vm != null and vm.visible and not motion_reduction:
 			cb_own = cb_own * Basis.from_euler(vm.view_sway())
 		var from := cam.global_transform
@@ -2261,7 +2268,7 @@ func _mix_lens(in_room: bool, feet: Vector3, dt: float, snap: bool) -> void:
 			var from := feet + Vector3(0.0, 1.55 * body_scale, 0.0)
 			var h := actor.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, at, 1, _sight_exclude()))
 			if not h.is_empty() and _wall_between(actor.get_world_3d().direct_space_state, from, at, _sight_exclude()):
-				at = from + (at - from).normalized() * minf(from.distance_to(h["position"]) + RoomLens.SLAB_M * (1.0 - k), from.distance_to(at))
+				at = from + (at - from).normalized() * minf(from.distance_to(h["position"]) - RoomLens.WALL_CLEAR_M, from.distance_to(at))
 		var to := now.basis.orthonormalized().slerp(_mix_from.basis, k)
 		if in_room and not room_lens.out:
 			var e := to.get_euler()
@@ -2310,6 +2317,7 @@ func _room_view(body: Transform3D, drawn: Transform3D, shake_off: Vector3, kick_
 	cam.transform = Transform3D(Basis.from_euler(kick_rot), shake_off)
 	cam.fov = maxf(30.0, angle + room_lens.fov_add - _fov_punch)
 	_mix_lens(true, body.origin, dt, snap)
+	_hide_outside()
 	_to_his_eye(drawn, shake_off, kick_rot)
 	if interior != null:
 		interior.own_view(cam.global_position + cam.global_transform.basis.z.normalized() * 0.9 + Vector3(0.0, 0.25, 0.0), own_view_t)
@@ -2319,6 +2327,34 @@ func _room_view(body: Transform3D, drawn: Transform3D, shake_off: Vector3, kick_
 	_hero_goes = own_view_t > 0.0
 	_set_hero_fade(0.0 if own_view_t >= 1.0 else smoothstep(0.0, 0.5, own_view_t))
 	_set_near()
+
+
+## With the lens in the thickness of a wall, whatever lies past parallel to it would be the open: a dark board behind the lens hides that.
+var _board: MeshInstance3D
+
+func _hide_outside() -> void:
+	var there := room_lens.wall_way != Vector3.ZERO and _in_room and own_view_t < 1.0
+	if _board == null:
+		if not there:
+			return
+		_board = MeshInstance3D.new()
+		_board.name = "LensBoard"
+		var q := QuadMesh.new()
+		q.size = Vector2(5.0, 5.0)
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.disable_fog = true
+		m.albedo_color = Color(0.055, 0.042, 0.032)
+		q.material = m
+		_board.mesh = q
+		_board.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_board.top_level = true
+		_cam_root.add_child(_board)
+	_board.visible = there
+	if there:
+		var out := room_lens.wall_way
+		_board.global_transform = Transform3D(Basis.looking_at(out, Vector3.UP if absf(out.y) < 0.9 else Vector3.RIGHT), room_lens.lens + out * 0.1)
 
 
 func _set_near() -> void:
@@ -2346,6 +2382,8 @@ func update_camera(dt: float = -1.0) -> void:
 	if interior != null and (view == &"fp" or camera_override):
 		interior.follow(body.origin, false, -1.0)
 	if view == &"fp":
+		if _board != null:
+			_board.visible = false
 		_set_hero_fade(0.0)
 		# The 1st-person eye sits inside the (hidden) head, 2.5 voxels behind the neck rather than at the
 		# face: Barony-proportioned arms are short (shoulder to fist 6 voxels), so from the face the guard
@@ -2401,6 +2439,8 @@ func update_camera(dt: float = -1.0) -> void:
 		return
 	if _in_room:
 		RoomLens.give_way(Vector3.ZERO, 0.0)
+	if _board != null:
+		_board.visible = false
 	var prof: Dictionary = TP_PROFILES[tp_profile]
 	var want_pivot_h := float(prof["pivot"]) + (tp_height - TP_PIVOT_HEIGHT)
 	var want_dist := tp_distance if (tp_profile == &"explore" or tp_profile == &"tight") else float(prof["distance"])
@@ -2701,10 +2741,16 @@ func update_camera(dt: float = -1.0) -> void:
 		# The last word on his own soles: measured as the picture now stands (_tilt_for eases, and knows nothing of the pan).
 		var e := cam.global_basis.orthonormalized().get_euler()
 		var flat_way := Vector3(-sin(e.y), 0.0, -cos(e.y))
-		var half_now := deg_to_rad(cam.fov) * 0.5
 		var c := cam.global_position
-		var his := atan2(body.origin.y - c.y, maxf((body.origin - c).dot(flat_way), 0.3)) + half_now - BOTH_EDGE * 0.4
-		var crest_low := atan2(_foe_at.y + _foe_h - c.y, maxf((_foe_at - c).dot(flat_way), 0.5)) - half_now + BOTH_EDGE * 0.4
+		# where neither fits with the other the picture opens a little more
+		var low := atan2(body.origin.y - c.y, maxf((body.origin - c).dot(flat_way), 0.3))
+		var high := atan2(_foe_at.y + _foe_h - c.y, maxf((_foe_at - c).dot(flat_way), 0.5))
+		var more := clampf(rad_to_deg(high - low + BOTH_EDGE) - cam.fov, 0.0, BOTH_WIDER_DEG)
+		_both_more = more if snap else lerpf(_both_more, more, 1.0 - exp(-12.0 * eff_dt))
+		cam.fov += _both_more * smoothstep(0.0, 0.25, _big)
+		var half_now := deg_to_rad(cam.fov) * 0.5
+		var his := low + half_now - BOTH_EDGE * 0.4
+		var crest_low := high - half_now + BOTH_EDGE * 0.4
 		var held := maxf(minf(e.x, his), minf(crest_low, e.x))
 		if held < e.x:
 			cam.global_basis = Basis.from_euler(Vector3(lerpf(e.x, held, smoothstep(0.0, 0.25, _big)), e.y, e.z))
