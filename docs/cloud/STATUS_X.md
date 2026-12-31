@@ -2,7 +2,12 @@
 
 **2026-12-31 18:55 UTC: new session started (ninth X session).** If another X still runs, write it here and I yield.
 
-**21:55 UTC: the lead's order "beginning in an existing life" is taken, first in line.** Branch `claude/cloud-x-own-life` on `cloud-z-p4` f4d233cad2, nothing built. In work: the design page and its table, sent before anything is built. Meanwhile the bench, the locks and the services gate finish by themselves.
+**22:12 UTC, now:**
+- **Beginning in an existing life** (the lead's order of 21:35): the page is `docs/cloud/x/OWN_LIFE.md`, four words asked of the lead in its section 7, letters to PR and MQ. Nothing built; branch `claude/cloud-x-own-life`. Running: the count of matters open in a life's first hour, in the walked valley.
+- **X's houses are in `cloud-z-p4`** (51ad884c3c, the lead's yes). Running: home by the mouse, own_rooms and every script on Z's join (`claude/cloud-x-mouse-try-p4`, a trial).
+- **The bench and the locks, `claude/cloud-x-law-b14` ba616de8df,** for the batch with W's stall: green on it: the tools list 116 of 116, every script, hearing_rules, life_locks, locks_country, guild_stall_live, life_silence, life_law, lock_purse, two_cards. Six neighbours still to run; then READY.
+- **Services gate on the houses' sha, seeds 5 and 6:** five places of six whole, 40 rows of 40; then the run was killed for memory (my import beside it). Seeds 6 (last place), 7 and 8 run again one by one.
+- PR has my answer on one bench for both trials.
 
 ## READY for the one next build, 31 December, 21:00 UTC: `claude/cloud-x-homes-p4` 05a906adae74aa3b7d909177bf7b263c91f08769
 On batch 11 as named (70c780f260); clean of ROOMS' baae5cedf1; no clash with `cloud-z-p4` 9581ef603f. Scripts and data only: no `chronicle/`, nothing under `data/world`, no place moves, no bake, no library.
