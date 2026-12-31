@@ -12,3 +12,6 @@
 | test_dismount_hillside | PASS | 53 | 3.2 | 0 | 0 |
 
 Still to come: test_saddle_fight
+
+## Notes
+- test_horse_gaits HILL, 25 degrees at a held sprint: 0.0 cm off the ground at worst on 5ce86cf6 (7.2 cm on 813d1425, bound 7.0). Mended.
