@@ -72,7 +72,9 @@ func _stand(v: LivingValley, p: Vector3, face_to: Vector3 = Vector3.INF) -> void
 func _card_title(v: LivingValley) -> String:
 	var ov: OnboardingOverlay = v.hud_orchestrator.onboarding_overlay
 	var b := ov.get_current_beat(v.local_slot)
-	return String(b.get("title", "")) if bool(b.get("is_quest", false)) else ""
+	if bool(b.get("is_quest", false)):
+		return String(b.get("title", ""))
+	return String(ValleyOrientation.of(v).card_beat().get("title", ""))       # the steps are told by the journal's pop-up now (test_task_card_live)
 
 
 func _note_card(v: LivingValley) -> void:

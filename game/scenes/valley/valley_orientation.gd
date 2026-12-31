@@ -1116,8 +1116,8 @@ func _sync_card() -> void:
 	var l := line()
 	if l != null and l.has_slot(slot):
 		# The step is told once, on the journal's card (owner, 31 Dec: no card stands in the corner); the aim line and the
-		# mark on the compass stay. The offer has its own panel and the journal.
-		ov.call(&"set_quest_beat", slot, {})
+		# mark on the compass stay. Only the start choice, put off on its own panel, still waits there for its answer.
+		ov.call(&"set_quest_beat", slot, b if String(b.get("step_id", "")) == "offer" else {})
 		_tell_step(l, b)
 		# The valley starts with the arrival beats off the card (LivingValley._bind_hud_orchestrator); while the line
 		# owns the card it is shown, and it goes quiet again when the line ends.
