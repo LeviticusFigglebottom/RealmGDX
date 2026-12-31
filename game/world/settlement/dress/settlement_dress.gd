@@ -1151,6 +1151,8 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 		for blat: float in [-3.2, 3.2, -4.2, 4.2]:          # against the front wall, beside the door's apron
 			var bench := door + fdir * 0.6 + lat * blat
 			bench = Vector2(snappedf(bench.x, 0.25), snappedf(bench.y, 0.25))
+			if cx.design.country_rev >= RegionSwitch.QUARTERED and absf((bench - (b["pos"] as Vector2)).dot(lat)) > SettlementPlanner.own_half(b).x - 0.3:
+				continue                                   # past the end of the wall it is to stand against
 			if cx.clear(Rect2(bench - bh, bh * 2.0).grow(0.2), 0.3, id + "_own"):
 				cx.put("bench", bench, int(b["rot"]), id, "", fdir if b.has("dir") else Vector2.ZERO)
 				break

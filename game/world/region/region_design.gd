@@ -297,6 +297,7 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	_clear_mires()
 	_setup_lakes()
 	_setup_falls()
+	_drain_pools()
 	setup_split["lakes"] = (Time.get_ticks_usec() - t1) / 1000.0
 	LoadTrace.add("region.lakes", t1)
 	data = _kernel_data()
@@ -2473,6 +2474,31 @@ func _basins(x: float, z: float, h: float, o: PackedFloat64Array) -> float:
 	if r2 - re2 < o[O_EDGE]:
 		o[O_EDGE] = r2 - re2
 	return h
+
+
+const DRAIN_BY := 2.1                  # of its first ground, so far round a town or a city its people have drained the land
+const DRAIN_R := -20.0                 # a pad that levels as good as nothing (its reach is 6 m), but where it lies no pool begins (_pool_centre)
+
+## The pools round a town or a city (number 5 on) are drained: streets, yards and gardens stood in them.
+func _drain_pools() -> void:
+	if country_rev < RegionSwitch.TOWNED or _lfk[K_POOL_MAX] <= 0.0:
+		return
+	var pc := _lfk[K_POOL_CELL]
+	for h: Dictionary in hamlets:
+		if not h.has("founded_on"):
+			continue
+		var c: Vector2 = h["pos"]
+		var far := float(h["radius_m"]) * DRAIN_BY
+		for jj in range(int(floorf((float(c.y) - far) / pc)), int(floorf((float(c.y) + far) / pc)) + 1):
+			for ii in range(int(floorf((float(c.x) - far) / pc)), int(floorf((float(c.x) + far) / pc)) + 1):
+				if _hash2(ii, jj, seed_val + 495) >= _lfk[K_POOL_MAX]:
+					continue
+				var cx := (float(ii) + 0.3 + 0.4 * _hash2(ii, jj, seed_val + 497)) * pc
+				var cz := (float(jj) + 0.3 + 0.4 * _hash2(ii, jj, seed_val + 499)) * pc
+				var dx := cx - float(c.x)
+				var dz := cz - float(c.y)
+				if dx * dx + dz * dz < far * far and _pool_centre(cx, cz)[0] > 0.0:
+					_pads.append_array(PackedFloat64Array([cx, cz, DRAIN_R, float(h["ground_y"])]))
 
 
 ## A pool's or a mire's centre: [pool density, pool density x radius, the ground's height without landforms, mire

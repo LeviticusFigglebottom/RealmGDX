@@ -448,6 +448,8 @@ static func furnish(b: SettlementCity.Build, sp: Dictionary, tier: String, pf: D
 	var poly: PackedVector2Array = sp["poly"]
 	var n: Vector2 = sp["out"]
 	var t: Vector2 = sp["along"]
+	if cx.design.country_rev >= RegionSwitch.QUARTERED and absf(n.dot(t)) < 0.9:      # in a fork the way and the open side are not square to each other: a row that faced the one and ran along the other stood in teeth
+		n = (n - t * n.dot(t)).normalized()
 	var trade := String(pf["trade"])
 	var folk: Dictionary = ((b.r["squares"] as Dictionary)["trades"] as Dictionary).get(trade, {})
 	var pave := F.Mat.FLAG if wealth >= 1 else F.Mat.GRAVEL

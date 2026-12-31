@@ -2009,6 +2009,44 @@ static func way_dir(way: PackedVector2Array, at: Vector2) -> Vector2:
 	return (b - a).normalized()
 
 
+## A workshop the ring would run through (between a gate's own run and the next corner it cuts straight across) is gone round: the wall
+## steps out before it and back behind it.
+static func _round_works(b: Build, corners: Array) -> Array:
+	var out: Array = []
+	for i in corners.size():
+		out.append(corners[i])
+		var a: Vector2 = corners[i][0]
+		var c: Vector2 = corners[(i + 1) % corners.size()][0]
+		var L := a.distance_to(c)
+		if L < 10.0 or String(corners[i][1]).begins_with("g") and String(corners[i][1]) == String(corners[(i + 1) % corners.size()][1]):
+			continue
+		var t := (c - a) / L
+		var nv := Vector2(t.y, -t.x)
+		if nv.dot((a + c) * 0.5 - b.g.c) < 0.0:
+			nv = -nv
+		var lo := INF
+		var hi := -INF
+		var off := 0.0
+		for bd: Dictionary in b.buildings:
+			for fr: Rect2 in foot_of(bd):
+				if rect_seg_dist(fr, a, c) >= 1.6:
+					continue
+				for v: Vector2 in [fr.position, fr.end, Vector2(fr.position.x, fr.end.y), Vector2(fr.end.x, fr.position.y)]:
+					lo = minf(lo, (v - a).dot(t))
+					hi = maxf(hi, (v - a).dot(t))
+					off = maxf(off, (v - a).dot(nv))
+		if lo >= hi:
+			continue
+		lo = clampf(lo - 1.5, 2.0, L - 4.0)
+		hi = clampf(hi + 1.5, lo + 2.0, L - 2.0)
+		var p1 := a + t * lo + nv * (off + 2.4)
+		var p2 := a + t * hi + nv * (off + 2.4)
+		if not _wet(b.g.cx.design, p1, 3.0) and not _wet(b.g.cx.design, p2, 3.0):
+			out.append([p1, ""])
+			out.append([p2, ""])
+	return out
+
+
 const SCRAP_PIECES := 6                 # of an old wall broken through by its town, a stretch of fewer pieces with no gate in it was carted off
 const SCRAP_BY_M := 8.0                 # pieces nearer than this are one stretch
 
@@ -2046,6 +2084,8 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 	var out: Array = []
 	var rc0 := ring_corners(g, poly0, wr, ms)
 	var corners: Array = rc0[0]
+	if within == 0 and cx.design.country_rev >= RegionSwitch.TOWNED:
+		corners = _round_works(b, corners)
 	var gates: Array = rc0[1]
 	var seg := float(wr.get("segment_m", 8.0))           # a run as it is grown, end to end
 	var relief := float(wr.get("relief_m", 4.0))
@@ -2078,6 +2118,8 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 						sp.append(inner)
 					elif straight.distance_to(gt3["pos"]) > 0.5 and straight.distance_to(g.c) < (gt3["pos"] as Vector2).distance_to(g.c) and not b.house_on(straight, gt3["pos"], float(st["half_width"])):
 						sp = sp0.duplicate()                 # not squarely, but it gets there: as it was going, by the houses that stand along it
+						if cx.design.country_rev >= RegionSwitch.QUARTERED:
+							sp.append(gt3["pos"])               # ... and through its middle, not through the wall beside it
 					else:
 						st["points"] = sp
 						st["whole"] = true
@@ -2085,6 +2127,19 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 				sp.append((gt3["pos"] as Vector2) + (gt3["dir"] as Vector2) * 4.0)
 				st["points"] = sp
 			st["whole"] = true
+	if within == 0 and cx.design.country_rev >= RegionSwitch.TOWNED:
+		# A gate made for a street of the town that could not be brought to it (houses stand between) leads nowhere: the wall runs on there.
+		for lone: Dictionary in gates:
+			var at_it := func(w: PackedVector2Array) -> bool: return SettlementPlanner.poly_dist(lone["pos"], w) < 1.5
+			if b.streets.any(func(st5: Dictionary) -> bool: return at_it.call(st5["points"])) or cx.design.plan.get("roads", []).any(func(r5: Dictionary) -> bool: return at_it.call(r5["points"])):
+				continue
+			var less := ms.filter(func(m5: Dictionary) -> bool:
+				var w5: PackedVector2Array = (m5["points"] as PackedVector2Array).duplicate()
+				w5.append(w5[w5.size() - 1] + (m5["dir"] as Vector2) * 60.0)
+				return bool(m5["real"]) or SettlementPlanner.poly_dist(lone["pos"], w5) > 3.0)
+			if less.size() < ms.size():
+				cx.miss("gate_alone")
+				return _ring_of(b, poly0, wr, less, gone, salt, within)
 	# ---- the pieces first, then their heights: each on its ground, no neighbour more than half a metre off, so the wall's
 	# head runs level or steps a course at a time; the ground is made up under the low ones.
 	var plan_p: Array = []

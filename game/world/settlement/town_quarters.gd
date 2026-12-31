@@ -727,6 +727,87 @@ static func jetties(b: SettlementCity.Build, qs: Array, gy: float) -> void:
 			q["jetty"] = Quarter.jetty(b, {"poly": q["poly"], "open": -_off_water(b.g.cx.design, mid)}, gy)
 			if not (q["jetty"] as Dictionary).is_empty():
 				q["jetty"]["id"] = "%s_%s_jetty" % [b.sid, q["id"]]
+			_to_the_bank(b, q, -_off_water(b.g.cx.design, mid), gy)
+
+
+const HOLE_STEP := 0.75
+const HOLE_M := 0.2
+
+## The pits in the yards of a town: places lower than all the ground three metres round them, where a lane's laying and a yard's lapped over
+## each other. [the place, how high the lowest of its rim is, the yard]
+static func holes(d: RegionDesign, rec: Dictionary) -> Array:
+	var out: Array = []
+	for q: Dictionary in rec.get(KEY, []):
+		var poly: PackedVector2Array = q["poly"]
+		if poly.size() < 3:
+			continue
+		var rc := Rect2(poly[0], Vector2.ZERO)
+		for p0 in poly:
+			rc = rc.expand(p0)
+		var h := {}                                       # the ground on a grid, each place read once
+		var at := func(c: Vector2i) -> float:
+			if not h.has(c):
+				h[c] = d.sample_height(rc.position.x + float(c.x) * HOLE_STEP, rc.position.y + float(c.y) * HOLE_STEP)
+			return h[c]
+		for j in range(1, int(rc.size.y / HOLE_STEP)):
+			for i in range(1, int(rc.size.x / HOLE_STEP)):
+				var p := rc.position + Vector2(i, j) * HOLE_STEP
+				if not Geometry2D.is_point_in_polygon(p, poly):
+					continue
+				var own: float = at.call(Vector2i(i, j))
+				var rim := INF
+				for o: Vector2i in [Vector2i(4, 0), Vector2i(-4, 0), Vector2i(0, 4), Vector2i(0, -4), Vector2i(3, 3), Vector2i(-3, 3), Vector2i(3, -3), Vector2i(-3, -3)]:
+					rim = minf(rim, at.call(Vector2i(i, j) + o))
+					if rim - own < HOLE_M:
+						break
+				if rim - own >= HOLE_M:
+					out.append([p, rim, q])
+	return out
+
+
+## The pads that fill them, with the yard's own ground.
+static func fill(d: RegionDesign, rec: Dictionary) -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	for h: Array in holes(d, rec):
+		var name := String((h[2] as Dictionary).get("ground", ""))
+		out.append_array([(h[0] as Vector2).x, (h[0] as Vector2).y, 0.8, snappedf(float(h[1]), 0.25), float(F.Mat.get(name, F.Mat.DIRT)), 0.0, 0.0, 0.5])
+	return out
+
+
+const BANK_MOST_M := 20.0
+
+## A quay is paved down to the water: the strip of meadow and reeds between its yard and the bank is laid with the yard's own stones.
+static func _to_the_bank(b: SettlementCity.Build, q: Dictionary, out: Vector2, gy: float) -> void:
+	var cx := b.g.cx
+	var d := cx.design
+	var poly: PackedVector2Array = q["poly"]
+	var mid := SettlementCity.poly_mid(poly)
+	var x := Vector2(-out.y, out.x)
+	var wide := 0.0
+	for p in poly:
+		wide = maxf(wide, absf((p - mid).dot(x)))
+	var bank := PackedVector2Array()
+	var u := -wide + 1.0
+	while u <= wide - 1.0:
+		var at := mid + x * u
+		u += 1.0
+		if not Geometry2D.is_point_in_polygon(at, poly):
+			continue
+		var k := 0.0
+		while Geometry2D.is_point_in_polygon(at + out * k, poly):
+			k += 0.5
+		var strip := PackedVector2Array()
+		while strip.size() <= int(BANK_MOST_M) and VillageShape.water_m(d, at + out * k) > 1.2:
+			strip.append((at + out * k).snapped(Vector2(0.25, 0.25)))
+			k += 1.0
+		if strip.size() > int(BANK_MOST_M):
+			continue                                   # the water lies too far off here
+		for p2 in strip:
+			SettlementPlanner._pad(cx, SettlementPlanner._group(cx, p2, 0, 0.0), PackedFloat64Array([p2.x, p2.y, 1.0, snappedf(cx.lay_y(p2), 0.25), float(F.Mat.get(String(q["ground"]), F.Mat.FLAG)), 0.0, 0.0, 0.5]))
+		if not strip.is_empty():
+			b.g.take(Rect2(strip[0], Vector2.ZERO).expand(strip[-1]).grow(0.5))
+			bank.append(strip[-1])
+	q["bank"] = bank
 
 
 ## The homes round each yard, up to nine houses with its works; how many were raised.
@@ -824,6 +905,7 @@ static func record(b: SettlementCity.Build, qs: Array, pf: Dictionary) -> Array:
 				"poly": q.get("poly", PackedVector2Array()), "by": String(q.get("by", "")), "works": q["works"], "houses": []})
 			if not (q.get("jetty", {}) as Dictionary).is_empty():
 				out[-1]["jetty"] = q["jetty"]
+				out[-1]["bank"] = q.get("bank", PackedVector2Array())
 	var near: Array = []                   # who stands in the quarter or on its lane first, then the nearest houses, up to its nine
 	for h: Dictionary in b.buildings:
 		var d0 := INF

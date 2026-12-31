@@ -3672,8 +3672,10 @@ func _winding(pts: PackedVector2Array, from_start: bool, node: int, next: int) -
 		for k in range(1, parts + 1):
 			fine.append(src[i - 1].lerp(src[i], float(k) / float(parts)))
 		at += l
-	if at < far_m * 1.3:
-		return pts                            # too short a way to swing out and back
+	if at < far_m * 1.3:                      # too short a way to swing out and back so far: it does so nearer
+		far_m = at / 1.3
+		if far_m < 60.0:
+			return pts
 	var out := _swung(fine, by, far_m)
 	# The gate may stand on the bend's far flank, itself aside: from the square to it the way is a ruler again. It swings back before the gate then.
 	var gate_m := far_m * GATE_AT
