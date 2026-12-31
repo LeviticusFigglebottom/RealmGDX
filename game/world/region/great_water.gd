@@ -469,6 +469,14 @@ static func _with_landings(bare: Dictionary, ls: PackedFloat32Array) -> Dictiona
 	return {"num": g, "tab": tab}
 
 
+## The same grid with other landings (RegionDesign._end_landings: some end sooner, some are gone).
+static func landed_anew(num: PackedFloat32Array, tab: PackedFloat32Array, ls: PackedFloat32Array) -> PackedFloat32Array:
+	var clean := tab.duplicate()
+	for b in range(T_LAND, clean.size(), T_N):
+		clean[b] = 0.0
+	return _with_landings({"num": num, "tab": clean}, ls)["tab"]
+
+
 static func _seg2(x: float, z: float, ax: float, az: float, bx: float, bz: float) -> float:
 	var ex := bx - ax
 	var ez := bz - az

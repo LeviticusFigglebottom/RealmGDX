@@ -312,6 +312,7 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	if use_native and RegionPageField.kernel_ok() and (_gw.is_empty() or ClassDB.class_has_method(&"RegionDesignKernel", &"great_edge")):
 		native = ClassDB.instantiate(&"RegionDesignKernel")
 		native.call(&"setup", data)
+	_end_landings()
 	# The sites and their pads, from the plan and the seed (RegionSites.plan): before any page or strip is built.
 	t1 = Time.get_ticks_usec()
 	if not tool_no_sites:
@@ -323,6 +324,48 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	setup_split["rim"] = (Time.get_ticks_usec() - t1) / 1000.0
 	LoadTrace.add("region.rim", t1)
 	setup_ms = Time.get_ticks_msec() - t0
+
+
+const LANDING_STEP := 1.0             # a landing's ground climbs no more than this in a metre
+const LANDING_BACK := 6                # m: so far before such a step it ends (its round end reaches on)
+const LANDING_LEAST := 8               # m: one shorter than this leads nowhere
+
+## A landing (GreatWater._landings) ends before the ground breaks off in it. The plan lays it by the shore alone; that a pool lies in its way with
+## a hill's cut side behind it, or another shore crosses it, only the ground itself knows.
+func _end_landings() -> void:
+	if great_water.is_empty():
+		return
+	for _again in 4:
+		var ls: PackedFloat32Array = great_water["landings"]
+		var xs := PackedFloat64Array()
+		var zs := PackedFloat64Array()
+		for k in range(0, ls.size(), 5):
+			for q in range(-6, int(ls[k + 4]) + 1):
+				xs.append(ls[k] + ls[k + 2] * float(q))
+				zs.append(ls[k + 1] + ls[k + 3] * float(q))
+		var hs := design_heights(xs, zs)
+		var out := PackedFloat32Array()
+		var n := 0
+		for k in range(0, ls.size(), 5):
+			var long := int(ls[k + 4])
+			var ends := ls[k + 4]
+			if maxf(absf(ls[k]), absf(ls[k + 1])) <= half - 30.0:      # (past the bounds nobody lands)
+				for q in range(1, long + 7):
+					if hs[n + q] - hs[n + q - 1] > LANDING_STEP:
+						ends = float(q - 6 - LANDING_BACK)
+						break
+			n += long + 7
+			if ends >= float(LANDING_LEAST):
+				out.append_array(ls.slice(k, k + 4))
+				out.append(ends)
+		if out == ls:
+			return
+		great_water = great_water.duplicate()
+		great_water["landings"] = out
+		_gwt = GreatWater.landed_anew(_gw, _gwt, out)
+		data["gwt"] = _gwt
+		if native != null:
+			native.call(&"setup", data)
 
 
 ## Everything the kernel takes, as it stands (RegionDesignKernel.setup).

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Nobody lives, rides or digs in the great water: twenty worlds with their own towns and cities (Chronicle), each with a great water
 ## asked for, cold, mild and hot by turns and of all three sizes. Every place, site, road and house keeps off it, the plan is sound,
-## and no landing breaks off in a step. Planted: a town out on the water, a road through it.
+## and no landing breaks off in a step (it ends before one, RegionDesign._end_landings) nor at a place where one cannot walk on. Planted: a town out on the water, a road through it.
 ## godot --headless --path game --script res://world/region/tests/test_great_water_dry.gd -- [seeds=1-20]
 
 const D := preload("res://world/region/region_design.gd")
@@ -49,6 +49,28 @@ static func in_it(d: RegionDesign, plan: Dictionary, recs: Array) -> Array:
 			if d.great_edge(at3.x, at3.y) < 4.0:
 				out.append(["house %s of %s" % [b.get("kind", ""), rec.get("id", "")], at3.round(), roundi(d.great_edge(at3.x, at3.y))])
 	return out
+
+
+static func _has(laid: PackedFloat32Array, ls: PackedFloat32Array, m: int) -> bool:
+	for k in range(4, laid.size(), 5):
+		if laid[k - 4] == ls[m - 4] and laid[k - 3] == ls[m - 3]:
+			return laid[k] == ls[m]
+	return false
+
+
+## Whether one walks twelve metres on from here, straight in some direction and over no step, and is not in the water there.
+static func leads_on(d: RegionDesign, at: Vector2) -> bool:
+	for q in 16:
+		var way := Vector2.RIGHT.rotated(TAU * float(q) / 16.0)
+		var was := d.design_height(at.x, at.y)
+		var good := d.great_edge(at.x + way.x * 12.0, at.y + way.y * 12.0) > 4.0
+		for m in range(1, 13):
+			var h := d.design_height(at.x + way.x * float(m), at.y + way.y * float(m))
+			good = good and absf(h - was) <= 1.0
+			was = h
+		if good:
+			return true
+	return false
 
 
 func _run() -> void:
@@ -111,6 +133,14 @@ func _run() -> void:
 						range(q - 4, q + 5).map(func(m: int) -> float: return snappedf(d.great_edge(lp.x + way.x * float(m), lp.y + way.y * float(m)), 0.1)), range(q - 4, q + 5).map(func(m: int) -> float: return snappedf(d.design_height(lp.x + way.x * float(m), lp.y + way.y * float(m)), 0.1))])
 					break
 				was = h
+		var laid: PackedFloat32Array = (plan["great_water"] as Dictionary)["landings"]
+		var dead: Array = []
+		for k in range(0, ls.size(), 5):
+			var lp := Vector2(ls[k], ls[k + 1])
+			if maxf(absf(lp.x), absf(lp.y)) <= d.half - 30.0 and not leads_on(d, lp + Vector2(ls[k + 2], ls[k + 3]) * ls[k + 4]):
+				dead.append([lp.round(), ls[k + 4]])
+		print("     landings laid %d, kept %d, ended sooner %d" % [laid.size() / 5, ls.size() / 5, range(4, ls.size(), 5).filter(func(m: int) -> bool: return not _has(laid, ls, m)).size()])
+		_ok(dead.is_empty(), "%s: from every landing's end one walks on %s" % [label, dead.slice(0, 6)])
 		_ok(steps.is_empty(), "%s: %d landings, none breaks off in a step %s" % [label, ls.size() / 5, steps.slice(0, 6)])
 		print("     %.0f s" % (float(Time.get_ticks_msec() - t0) / 1000.0))
 		if s == span[0].to_int():
