@@ -2,6 +2,9 @@
 - branch: claude/prod-pointer; run on 01b69795; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 3
 
+**test_card_to_read does not load on 01b69795:** it calls `Mouse.click(sv, button, false)` with three arguments (lines 52, 55, 67), but `click` in tests/ui/mouse_reach_audit.gd:284 takes two here. So no row of it has run, and test_every_script_loads will be red on this commit for the same reason.
+The third argument exists on claude/prod-interface-p4 (and the quests trials joined with it), not on claude/prod-pointer: that one helper file wants to come over with the test.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_card_to_read | - | RED (exit 1) | 3 | 0 | 3 | - | 01b69795 |
