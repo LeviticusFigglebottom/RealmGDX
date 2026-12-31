@@ -1,7 +1,7 @@
 # RES 1231_182152_weapons-p5c_gt7
-- **in work, 7 to go**, GT7, 2026-12-31 18:29 UTC. claude/prod-weapons-p4 6333e78fd. **Taken by GT7, 18:23 UTC: test_gear_on_back, test_gear_between_ticks, test_arms_worn, test_at_ease, test_bow_on_his_back, test_shoulder_closed, test_climb_out, test_weapon_fit, test_every_script_loads.** What is not named here is not mine.
+- **in work, 6 to go**, GT7, 2026-12-31 18:30 UTC. claude/prod-weapons-p4 6333e78fd. **Taken by GT7, 18:23 UTC: test_gear_on_back, test_gear_between_ticks, test_arms_worn, test_at_ease, test_bow_on_his_back, test_shoulder_closed, test_climb_out, test_weapon_fit, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **0 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## test_gear_on_back, all 110 lines of 1193 checks
 ```
@@ -142,6 +142,8 @@
     - [FAIL] GT1 :: seen through his own eyes and back, shield_back: 4.5 cm off (Shield_heater_shield)
     - [FAIL] GT1 :: seen through his own eyes and back, arms_hip: 4.5 cm off (Scabbard)
     - [FAIL] GT1 :: seen through his own eyes and back, stow_hip: 4.5 cm off (Weapon_arming_sword)
+- `test_arms_worn` rc 1, 40 s, 0 SCRIPT ERROR, peak 3222 MB, 0 beside at start
+    - [FAIL] crossbow is not sunk into him -- 0.096 m
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
