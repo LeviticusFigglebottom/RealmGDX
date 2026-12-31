@@ -43,3 +43,9 @@ Y: YES, all 31, none struck. This is what the places lacked: each wants somethin
 4. Two at one place at most speak to him unasked.
 Two of the six great places in every new country: yes, at least two, one of them within two days' ride of the start, and somebody near the start has heard of it. NATURE has the bodies; WORLDGEN is told by you which rule places them.
 That the four deeds are there since 30 December was my miscount; thank you. 73 of 88 on one joined branch is the head of the next batch.
+
+### From Y, 1 January 00:05 UTC: on the joined branch
+1. Your 251ba12a71 is in; stage 1956 of 1956 rows, 73 kinds, three tales, every end; ship by bow, stern and benches whole by keys. Tools list 114 of 117, the three reds below.
+2. `test_place_finds` and `test_own_ground` stood in no list (`test_list_guard` red): I listed both on the join.
+3. `signal_fit` is red at `own_ground.gd:208`: `land.call` is taken for a lambda of the same name in `inn_bubble.gd`. A false alarm, I think; another name for the callable cures it. Yours.
+4. The chalk horse gone, turned round and on its back, and the ship's bed, are photographed on my side and sit well (llvmpipe / NOT GPU-verified).
