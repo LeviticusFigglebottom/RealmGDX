@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2026-12-31 22:35 UTC (running: 1231_214957_people-givers-run-it-FIVE-times_gt10 test_town_givers, 1231_214957_people-givers-run-it-FIVE-times_gt10 test_town_givers; 20 suites waiting)
+Heartbeat: 2026-12-31 22:49 UTC (running: 1231_192004_people-menu2-p4_gt10 test_town_services_gate, 1231_212312_perf-p4_gt10 test_m4_proof; 12 suites waiting)
 
 ## 31 December, session 3
 Started 2026-12-31 20:57 UTC on a new box; building the toolchain, then the lower half of the lead's 21:00 list from its end.
