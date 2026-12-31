@@ -2322,6 +2322,11 @@
    ]
   },
   {
+   "id": "themes.quests.spots",
+   "match": "themes/*/quests/spots.json",
+   "collections": []
+  },
+  {
    "id": "quests.director",
    "match": "quests/director.json",
    "collections": [

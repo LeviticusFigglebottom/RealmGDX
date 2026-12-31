@@ -1378,6 +1378,20 @@ func agent(key: String) -> Agent:
 	return by_key.get(key, null) as Agent
 
 
+## The hour (0 to 23) from which the resident called `speaker` is next out of doors in the town, by their own day; -1: not within a day.
+func out_from(speaker: String) -> int:
+	for a: Agent in agents:
+		if a.speaker != speaker:
+			continue
+		var now := clock.minute_of_day()
+		for k in range(1, 49):
+			var m := posmod(now - now % 30 + k * 30, 1440)
+			var act: Dictionary = places.activities.get(String(table.at_person(a.person, m, clock.is_market_day()).get("activity", "asleep")), {}) as Dictionary
+			if not bool(act.get("indoors", false)) and not bool(act.get("away", false)):
+				return ceili(m / 60.0) % 24
+	return -1
+
+
 func is_duelist_on_post() -> bool:
 	for a: Agent in agents:
 		if bool(a.act.get("duelist", false)) and a.phase == PH_AT:

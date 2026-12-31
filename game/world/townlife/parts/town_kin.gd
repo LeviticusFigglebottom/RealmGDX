@@ -14,6 +14,7 @@ extends RefCounted
 ## (`journey.kin`, ValleySession.boot); an older save has neither and plays on without it. No draws: which greeting is told
 ## follows from the world's seed and the person. MULTIPLAYER_READY.
 
+const QuestGoal := preload("res://quests/quest_goal.gd")
 const _ThemeData = preload("res://themes/theme_data.gd")
 const _JourneyStart = preload("res://scenes/valley/journey_start.gd")
 const _PlayerWords = preload("res://ui/kit/player_words.gd")
@@ -180,6 +181,17 @@ static func goal(lv: Node) -> String:
 	if kind_doc(rec).has("pay"):
 		return word(lv, rec, "goal_pay")
 	return word(lv, rec, "goal_report") if int(rec["step"]) > 0 else say(lv, rec, String((kind_doc(rec)["step"] as Dictionary)["goal"]))
+
+
+## Where that line sends him: the step's own place, else the caller, or the well they wait by. INF when there is none.
+static func goal_pos(lv: Node) -> Vector3:
+	var rec := record(lv)
+	if goal(lv) == "":
+		return Vector3.INF
+	if not open_step(rec).is_empty() and not kind_doc(rec).has("pay"):
+		return _spot(lv, open_step(rec)["at"])
+	var p := where(lv, rec)
+	return p if p.is_finite() else _spot(lv, doc().get("spot", []))
 
 
 # ------------------------------------------------------------------ the day
@@ -452,6 +464,7 @@ func answer(lv: Node, rec: Dictionary, id: String) -> String:
 			rec["state"] = "taken"
 			rec["step"] = 0
 			rec["day"] = TownLife.today(lv)
+			QuestGoal.word_given(lv, TownLife._slot(lv))
 			return line(lv, rec, "later_said" if id == "later" else "remind")
 		"refuse":
 			if not st in ["asked", "taken"]:
