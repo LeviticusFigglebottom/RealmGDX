@@ -600,6 +600,11 @@ func show_response(resp: Dictionary) -> void:
 	# A person's name, never a role id ("merchant" reads "Merchant"); same rule as the caption strip.
 	_name.text = CaptionStrip.display_speaker(String(resp.speaker))
 	_portrait.set_speaker(_name.text)
+	if bool(resp.get("turned", false)):                # another page of the same talk: only what is said now stands there
+		if not (resp.lines as Array).is_empty():
+			_history.clear()
+		elif not _history.is_empty() and String(_history[-1].kind) == "player":
+			_history.pop_back()
 	for l in resp.lines:
 		var t := String(l.text)
 		if String(l.get("kind", "")) == "note":           # what came of it, not said by anybody

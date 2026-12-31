@@ -11,6 +11,8 @@ extends SceneTree
 ##   MU8  the table knows every row
 ##   MU9  what he has heard and asked is the same after a save and a load; an old journey (nothing saved) opens
 ##   MU10 planted: without the rule the pages are what they were (MU1, MU2 red); strangers' names; an answer asked twice
+##   MU14 a child speaks of the town in a child's words
+##   MU15 another page shows only what is said now
 ##   MU13 in the country a question comes back the next day, and its answer is another
 ##   MU12 greetings are whole sentences, and none comes twice within eight
 ##   MU11 the Flagon's own room goes by the same rule
@@ -302,12 +304,27 @@ func _town() -> void:
 	hellos.clear()
 	TalkWords.planted_glue = true
 	for n in 2:
+		await c.pass_to_hour(9.0)
 		for f: Array in folk:
 			talk.talking_key = ""
 			_hello(talk.talk_to(int(f[1])))
 			talk.close()
 	TalkWords.planted_glue = false
 	_ok("MU10", not _judge_hellos().is_empty(), "planted: the old greetings, and MU12 is red", _judge_hellos().slice(0, 4))
+	var kids: Array = folk.filter(func(f: Array) -> bool: return String(f[0]).ends_with("/child"))
+	var words: Array = []
+	for f: Array in kids:
+		for k in 6:
+			var l := TownTalk.line(dl.store, talk._service().get(&"grammar"), int(f[1]), 0, "talk", 7919 * k + 1)
+			words.append(String(l.get("symbol", "")))
+	_ok("MU14", words.size() > 0 and words.all(func(w: String) -> bool: return w.begins_with("town.child.")), "a child speaks of the town in a child's words", [kids.size(), words.slice(0, 3)])
+	var pn: Object = talk.panel
+	talk.talking_key = ""
+	talk.talk_to(dl.person_by_key("orin_forge"))
+	talk.choose("menu:questions")
+	var now_said: Array = said(talk.last_response)
+	_ok("MU15", String(pn.call(&"speech_text")).split("\n").size() == now_said.size(), "on another page only what is said now stands there", [pn.call(&"speech_text"), now_said])
+	talk.close()
 	hellos.clear()
 	_saved(talk)
 	_planted(talk, dl)

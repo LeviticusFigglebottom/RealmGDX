@@ -416,8 +416,11 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 	var day := _day(ctx)
 	var who := _who(ctx)
 	var said: Dictionary = me["said"].get(who, {})
+	var kid := _is_kid(ctx)
 	for l: Dictionary in lines:
 		var k := String(l.get("kind", ""))
+		if kid and (sf["not_a_childs"] as Array).has(k):
+			continue
 		if (sf["greets"] as Array).has(k):
 			greets.append(l)
 			continue

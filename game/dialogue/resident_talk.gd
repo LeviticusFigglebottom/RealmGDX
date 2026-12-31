@@ -47,6 +47,8 @@ var history: Array = []
 var held_key := ""
 ## The conversation's camera (TalkLens), and the place it chose for this speaker.
 var lens: TalkLens = null
+const STOOD_IN_S := 0.7                          # one who only walks through is let pass
+var _stood_in := 0.0
 var shot: Dictionary = {}
 var _shot_key := ""
 ## Whoever speaks first (TalkScenes): what they have called to him, and whether he has answered.
@@ -436,7 +438,7 @@ func _tick_lens() -> void:
 	var face: Vector3 = sp.face
 	var mine := TalkLens.face_of((me as RigActor).rig) if me is RigActor and (me as RigActor).rig != null else me.global_position + Vector3(0.0, 1.5, 0.0)
 	var speaker_changed := _shot_key == "" or _shot_speaker_key != talking_key
-	var moved_far := speaker_changed or face.distance_to(_shot_face) > SHOT_RECOMPOSE_M or me.global_position.distance_to(_shot_me) > SHOT_RECOMPOSE_M
+	var moved_far := speaker_changed or face.distance_to(_shot_face) > SHOT_RECOMPOSE_M or me.global_position.distance_to(_shot_me) > SHOT_RECOMPOSE_M or _stood_in > STOOD_IN_S
 	if moved_far:
 		if speaker_changed:
 			lens.cut()
@@ -447,10 +449,12 @@ func _tick_lens() -> void:
 		var skip: Array[RID] = sp.get("skip", [] as Array[RID])
 		if me is CollisionObject3D:
 			skip.append((me as CollisionObject3D).get_rid())
+		_stood_in = 0.0
 		shot = TalkLens.compose(lens.get_world_3d().direct_space_state, face, mine, float(sp.yaw), float(sp.turn), sp.others, skip)
 		lens.meet_sun(_sun(), face, shot.at, skip)
 	if not lens.current:
 		lens.enter(_own_camera(), me)
+	_stood_in = _stood_in + get_process_delta_time() if TalkLens.in_the_way(shot.at, face, sp.others) else 0.0      # somebody has come and stands there
 	_speaker_looks(float(shot.face_yaw))
 	var r := panel.panel_rect()
 	var h := lens.get_viewport().get_visible_rect().size.y
@@ -542,6 +546,7 @@ func _turn_page(choice: String) -> Dictionary:
 	out["lines"] = said["lines"]
 	out["menu"] = said.get("menu", out.get("menu", []))              # what was won may change what is offered (TalkStakes)
 	out["closed"] = bool(said.get("closed", false))
+	out["turned"] = true
 	return _put(out, false)
 
 

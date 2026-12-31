@@ -94,6 +94,7 @@
   "rank": {"arrest": 0, "grave": 1, "witness": 2, "crime": 2, "personal_tie": 3, "hook": 10, "request": 10, "errand": 12, "maud": 14, "deed": 15, "onward": 16, "villain": 16, "pleas": 18, "stories": 18, "site": 20, "needs": 20, "hamlet": 20, "matters": 24, "remember": 30, "news": 32, "town": 60, "place": 70, "tic": 90},
   "together": [["hook", "request"]],
   "everyday": ["place", "town", "tic", "greet"],
+  "not_a_childs": ["news", "remember", "matters", "needs", "site", "villain", "onward", "pleas", "hamlet", "stories", "deed", "deed_consequence", "regard"],
   "greets": ["greet", "personal_tie"],
   "most_words": 35
  },
