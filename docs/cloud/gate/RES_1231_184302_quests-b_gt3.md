@@ -1,4 +1,4 @@
-# Result 1231_184302_quests-b_gt3 (part, 2 to come, 20:48 UTC, by GT3)
+# Result 1231_184302_quests-b_gt3 (part, 2 to come, 20:57 UTC, by GT3)
 - branch: claude/prod-quests-p4 @ 441a6f8d0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_first_evening, test_leaving_asks.** Whoever takes one of these: name it in your RES file, and it leaves this list.
