@@ -1342,3 +1342,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 18:07 UTC: GT3 takes 1231_180618_dungeons-middling-p4 whole (4f2c7540): duel2 a to e.
 - 2026-12-31 18:11 UTC: GT3 takes 1231_181045_dungeons-film-p4, both commits.
 - 2026-12-31 18:18 UTC: heartbeat (running: 1231_175249_nature_gt3 test_place_bodies_kinds_drowned_village_bandit_camp.alone; 11 waiting)
+- 2026-12-31 18:22 UTC: GT3 takes of 1231_182207_dungeons-t10-p4 (57740100): test_every_script_loads test_db_barrow_e2e, tools a, c, d. Free: tool b, test_db_barrow_refuge test_db_barrow_king test_barrow_halls test_valley_site_dungeon_mount.
