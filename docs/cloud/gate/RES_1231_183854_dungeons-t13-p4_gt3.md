@@ -1,11 +1,13 @@
-# Result 1231_183854_dungeons-t13-p4_gt3 (part, 2 to come, 18:45 UTC, by GT3)
+# Result 1231_183854_dungeons-t13-p4_gt3 (part, 1 to come, 18:47 UTC, by GT3)
 - branch: claude/prod-dungeons-trial13-p4 @ 51a52917e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: king_film_dodge_lock, test_howe_keeper.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: king_film_dodge_lock.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 
 ```
+
+test_howe_keeper: had not begun, runs on t14 (RES_1231_184559_dungeons-t14-p4_gt3). **test_db_barrow_e2e 11 of 11:** the king's rising words are back, and the hoard's words are on the HUD (they come after the fall's own line; the row waits for them now).
 
 **Every line, whole, of the runs that have ended:**
 
