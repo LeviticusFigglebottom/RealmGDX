@@ -545,7 +545,7 @@
    "cue": "pe_tool_anvil",
    "sound_at_s": 0.0,
    "reach": 20,
-   "db": 0
+   "db": -6
   },
   "hoe": {
    "period_s": 1.8,
@@ -990,14 +990,14 @@
    "cue": "pe_crowd_inn",
    "db": -14,
    "full": 10,
-   "within_m": 14.0
+   "within_m": 10.0
   },
   "council": {
    "from": 10,
    "until": 13,
    "cue": "pe_crowd_council",
    "db": -14,
-   "within_m": 14.0
+   "within_m": 10.0
   },
   "fade_s": 2.5,
   "night_db": -8,

@@ -343,6 +343,17 @@ func _play() -> void:
 	var bed: Dictionary = layer.row()["loops"]
 	_check(bed.size() <= 4 and bed.has("town_air"), "in a town at ten in the morning the bed is %s" % bed)
 	_check(not PlacesRule.new().doc["layers"].values().any(func(r: Dictionary) -> bool: return String(r["cue"]) in ["pl_town_day", "pl_town_market", "pl_town_evening", "pl_town_night"]), "no layer is a town's talk without a talker")
+	for ghost: Array in [["witchwood", "whispers", "murmur"], ["blighted_land", "", "moan"]]:       # the land's ghosts keep out of its towns
+		var xs: Array = []
+		for near: float in [1.0, 0.0]:
+			f.town_near = near
+			f.hour = 1.0
+			var at := layer.rule.numbers_of(f, 0.0, 0.0, 20.0) as PackedFloat64Array
+			at[PlacesRule.X_SWELL] = 1.0
+			xs.append([layer.rule.heard(ghost[0], at, "autumn", "clear").has(ghost[1]), layer.rule.calls_now(ghost[0], at, "autumn", "clear").has(ghost[2])])
+		_check(xs[0] == [false, false] and xs[1][1] and (ghost[1] == "" or xs[1][0]), "%s: its whispers stay out of its towns: %s" % [ghost[0], xs])
+	f.town_near = 1.0
+	f.hour = 10.0
 	layer.rule.rule["town_loops"] = 10
 	await _go(16.0)
 	_check((layer.row()["loops"] as Dictionary).size() > 4, "planted: without the town's own cap the meadow sings in the market place: %s" % layer.row()["loops"])
