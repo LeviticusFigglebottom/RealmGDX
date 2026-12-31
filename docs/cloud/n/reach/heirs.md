@@ -7,7 +7,7 @@ Branch `claude/cloud-n-heirs`. Linux headless; NOT GPU-verified. Ledger rows A41
 | | Before | Now |
 | --- | --- | --- |
 | **Heirs** (Ironman saves on) | a death handed the road to the named child, or the eldest grown; no choice | With two or more children grown a card asks **who takes up the road** |
-| **Hound** | followed after a load; told to stay, it sat beside him after Continue wherever he had left it | it follows on (proved); one told to stay is to be where it was told to (red, see below) |
+| **Hound** | followed after a load; told to stay, it sat beside him after Continue wherever he had left it | it follows on, and one told to stay is where it was told to |
 | **Pen** | hens and goats only at the farm's pen | a pen of his own by his finished homestead |
 
 ### The heirs
@@ -22,7 +22,7 @@ Branch `claude/cloud-n-heirs`. Linux headless; NOT GPU-verified. Ledger rows A41
    and Continue finds the same question. Purse, house, estate, horse and standing pass as before (`ValleyFamily.hand_on`).
 
 ### The hound
-Adopt (E beside the stray before the Flagon, key 1), walk, F5, F9: it is at his heel and follows on. Meant, and not proved yet: told to stay (E, key 2), it is on its spot after F9 and after Continue; H calls it.
+Adopt (E beside the stray before the Flagon, key 1), walk, F5, F9: it is at his heel and follows on. Told to stay (E, key 2), it is on its spot after F9 and after Continue; H calls it.
 
 ### The pen
 1. When the homestead stands: E at the level spot beside it, "Put up a pen" (2 timber from his goods, 90 minutes).
@@ -38,23 +38,19 @@ Adopt (E beside the stray before the Flagon, key 1), walk, F5, F9: it is at his 
 
 `test_life_permadeath` PH1 has two children of age, so it is now asked and answers with key 2 before the last card; its old checks stand unchanged.
 
-## Proof, as it stands (WIP, stopped by the lead's order on 30 December)
+## Proof (31 December, on the join with batch 11)
 
 | Test | What | Result |
 | --- | --- | --- |
-| `test_n_heirs` | the custom of each people, the order, the share, the words | 5 of 5 |
-| `test_n_heirs_e2e` | seed 12, an Ironman journey: card, keys, F5, F9, Esc, Continue, choice, share, the next death | 9 of 9 |
-| `test_n_hound_e2e` | seed 11: follows on after F5 and F9 (HO2) | 4 of 6: **HO3 and HO4 red** (below) |
-| `test_n_home_pen_e2e` | seed 11: built, driven, kept over F9 and Continue (HP1, HP2, HP4) | 5 of 7: **HP3 and HP5 red**: the test's own clock did not pass a day; mended, not run again |
-| `test_every_script_loads` | | green, before the last edits of two tests |
+| `test_n_heirs` | the custom of each people, the order, the share, the words | 5 of 5; planted `bookish` red |
+| `test_n_heirs_e2e` | seed 12, an Ironman journey: card, keys, F5, F9, Esc, Continue, choice, share, the next death | 9 of 9; planted `deaf` (HE3, HE5, HE6), `tame` (HE5), `once` (HE2) red |
+| `test_n_hound_e2e` | seed 11: at heel, F9, told to stay, the whistle, the title and Continue | 6 of 6; planted `circles` and `lost` red (HO3, HO4) |
+| `test_n_home_pen_e2e` | seed 11: built, driven, a week of feeding, kept over F9 and Continue, the raid | 7 of 7; planted `barren` (HP3), `forgets` (HP4), `guarded` (HP5) red |
 
-HARNESS: he is wed and has his children by the valley's own functions within a minute, their days of birth are set back; purse, grain and timber are filled; the builders' days are worked by code.
+HARNESS: he is wed and has his children by the valley's own functions within a minute, their days of birth are set back; purse, grain and timber are filled; the builders' days are worked by code; the
+raid's day is set.
 
-**Not run**: every planted fault (`N_HEIRS_PLANT` bookish, deaf, tame, once; `N_HOUND_PLANT` lost, circles; `N_PEN_PLANT` barren, forgets, guarded); `test_life_permadeath` with its new key step;
-`test_n_family_e2e`, `test_n_family_unit`, `test_n_fix_barrel_dog`, `test_n_land_unit`, `test_n_land_e2e`, `test_w_no_money_loop` on this branch. The feeding, the week's goods and the raid at his own pen are therefore not proved.
-
-**HO3, HO4**: the hound at heel goes before whoever walks up to it and stops 1.9 m off, just out of the key's reach (1.8 m), so "stay" cannot be told by simply stepping up to it. Standing still it no longer circles
-(`PET_REST_M`), which is not enough: it must also rest while he comes toward it. The keeping of its spot (`pets[id].at`) is written but not proved.
+**The hound could not be reached** because its place at heel was counted before him and not behind him (his front is +z). Cured on `claude/cloud-n-p4`, for the build before this one.
 
 ## Left out
 - No court case over a will: the share and the coldness are all.
