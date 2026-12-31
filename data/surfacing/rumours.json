@@ -69,7 +69,10 @@
     "blacksmith": "townsfolk", "noble": "townsfolk", "baker": "townsfolk", "child": "child", "hunter": "hunter", "": "townsfolk"
   },
   "topics": {
-    "trade": {"shut": "{ware} from {from}", "dear": "{ware} in {to}"}, "trade_most": 3,
+    "trade": {"shut": "{ware} from {from}", "dear": "{ware} in {to}",
+      "because": {"siege": ", with an army camped {there}", "plague": ", with the sickness {there}", "famine": ", with people going hungry {there}",
+        "unrest": ", with stones flying {there}", "fire": ", since the fire {there}", "flood": ", with the river over the bridge"},
+      "there": "there", "at": "at {place}", "without": ", and {to} goes without"}, "trade_most": 3,
     "doc": "A subject's topic from its source: Y's wild place template (wild_places.json), a nest or ground, a villain kind, or a heard event kind.",
     "template": {"haunt": "haunt", "camp": "bandits", "battle": "battle", "grave": "grave", "ruin": "ruin", "shrine": "shrine", "wonder": "wonder", "work": "work", "dweller": "dweller", "bridge": "work", "spring": "wonder", "entrance": "cave", "nest": "beasts", "war_camp": "host", "siege_lines": "host"},
     "nest": "beasts",

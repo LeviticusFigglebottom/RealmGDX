@@ -277,8 +277,20 @@ func _trade_subjects(lv: Node) -> Array:
 		var at: Vector2 = town["pos"]
 		out.append({"id": "trade:%s:%d:%s" % [kind, int(pr["to"]), String(pr["good"])], "topic": "trade_" + kind, "level": 2 if shut else int(r["level"]),
 			"name": RumourMill.fill(String(names.get(kind, "")), {"ware": String(pr["ware"]), "from": String(pr["from_name"]), "to": String(pr["to_name"])}),
-			"pos": Vector3(at.x, 0.0, at.y), "road": "", "source": "trade"})
+			"pos": Vector3(at.x, 0.0, at.y), "road": "", "source": "trade", "because": trade_because(names, r)})
 	return out
+
+
+## Why a load no longer comes, and who goes without it: the tail of the claim, "" for one that is only dear. Who goes without is said only
+## where the board shows it (level).
+static func trade_because(names: Dictionary, r: Dictionary) -> String:
+	var why := String((names.get("because", {}) as Dictionary).get(String(r["why"]), ""))
+	if why == "":
+		return ""
+	var pr: Dictionary = r["pair"]
+	var place := String(r["place"])
+	var v := {"there": String(names["there"]) if place == String(pr["from_name"]) else RumourMill.fill(String(names["at"]), {"place": place}), "to": String(pr["to_name"])}
+	return RumourMill.fill(why + (String(names["without"]) if int(r["level"]) > 0 else ""), v)
 
 
 var _where := {}                     # subject id and place -> {road, words, town}
