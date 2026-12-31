@@ -1,10 +1,17 @@
-# Result 1231_232129_interface-notices2-p4_gt4 (part, 23:34 UTC, 3 to come)
+# Result 1231_232129_interface-notices2-p4_gt4 (part, 23:38 UTC, 2 to come)
 - branch: claude/prod-interface-p4; run on cce2f211; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 2 pass, 0 not green; SCRIPT ERROR 0
+- 2 pass, 1 not green; SCRIPT ERROR 0
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_task_card_live | - | PASS | 272 | 4.5 | 0 | - | cce2f211 |
 | test_free_goal | - | PASS | 561 | 5.8 | 0 | 2 | cce2f211 |
+| test_awareness_eye | - | RED (exit 2) | 216 | 4.6 | 0 | - | cce2f211 |
 
-To come: test_awareness_eye, test_z_one_on_the_way, test_valley_crime_chain
+test_awareness_eye, the failing lines:
+```
+  [FAIL] [AE6] after it, the deed's own witnesses  ['' [72057594037927945, 72057594037927946]]
+  [FAIL] [ERR] no script error  [["rect2.h:189 has_point Rect2 size is negative, this is not supported. Use Rect2.abs() to get a Rect2 with a positive size. ", "rect2.h:189 has_point Rect2 size is negative, this is not supported. Use Rect2.abs() to get a Rect2 with a positive size. ", "rect2.h:189 has_point Rect2 size is negative, this is not supported. Use Rect2.abs() to get a Rect2 with a positive size. "]]
+```
+
+To come: test_z_one_on_the_way, test_valley_crime_chain
