@@ -1,7 +1,7 @@
-# Result 1231_185757_dungeons-t19-p4_gt3 (part, 5 to come, 19:04 UTC, by GT3)
+# Result 1231_185757_dungeons-t19-p4_gt3 (part, 4 to come, 19:04 UTC, by GT3)
 - branch: claude/prod-dungeons-trial18-p4 @ 0c5312b4f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: dodge_tell0.35, dodge_tell0.5, guard_up_tell0.2, guard_up_tell0.35, guard_up_tell0.5.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: dodge_tell0.5, guard_up_tell0.2, guard_up_tell0.35, guard_up_tell0.5.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 TABLE game out1n6 reader new won 1 of 10   [dodge_tell0.2]
@@ -24,8 +24,9 @@ DUEL game out1n6 reader new seed 10: dead 38 s king 41% hero 0% phase 1 kit 5 ki
 TABLE game out1n6 reader new won 1 of 10
 ```
 
-1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | dodge_tell0.2 | PASS | 70 | 3.7 | 2 |
+| dodge_tell0.35 | PASS | 70 | 3.7 | 2 |
