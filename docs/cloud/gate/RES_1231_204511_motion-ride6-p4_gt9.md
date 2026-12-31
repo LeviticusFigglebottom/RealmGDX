@@ -1,6 +1,6 @@
-# Result 1231_204511_motion-ride6-p4_gt9 (part, 4 to come, by GT9)
+# Result 1231_204511_motion-ride6-p4_gt9 (part, 3 to come, by GT9)
 - branch: claude/prod-motion-p4 @ 79712b10; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT9, 20:57 UTC: test_every_script_loads, test_ride_smooth_144, test_ride_smooth, test_horse_ground, test_horse_gaits, test_ride_pose, test_horse_ride.** What is not named here is free.
 
@@ -12,6 +12,7 @@
 | test_ride_smooth_144 | 79712b10 | pass | 154 | 3.6 | 0 |
 | test_ride_smooth | 79712b10 | pass | 42 | 3.6 | 0 |
 | test_horse_gaits | 79712b10 | **FAIL** rc=1 | 48 | 3.4 | 0 |
+| test_ride_pose | 79712b10 | pass | 47 | 3.4 | 0 |
 
 **test_horse_gaits** @ 79712b10 (rc=1, 48 s)
 ```
