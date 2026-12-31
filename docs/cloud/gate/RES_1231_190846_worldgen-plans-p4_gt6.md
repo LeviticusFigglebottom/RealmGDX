@@ -4,6 +4,8 @@
 
 taken by GT6: all three (the plan dump, zz_dbg7, zz_dbg6), 19:09 UTC. The plans come on **claude/cloud-gt6-plans**, since GT6 may not push to GT3s branch.
 
+**The first plans are there: branch `claude/cloud-gt6-plans` fc0ac2e66a, `docs/cloud/gate/files/plans_1231_190846.tar.gz`** (old_empire:1:5: Fenothas and Rosiador). The other two journeys follow as plans_1231_190846b.tar.gz on the same branch.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | zz_plan_dump.gd -- old_empire:1:5 | 6ab138cb | pass | 137 | 3.4 | 0 |
