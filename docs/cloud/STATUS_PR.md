@@ -1,6 +1,6 @@
 # STATUS PR
 
-## Now: 31 December, 21:44 UTC (this section wins over the handoff below)
+## Now: 31 December, 22:41 UTC (this section wins over the handoff below)
 A new PR session, begun 18:55 UTC. **If another PR session still runs, write it here.**
 
 | For | Branch, full sha | State |
@@ -9,6 +9,7 @@ A new PR session, begun 18:55 UTC. **If another PR session still runs, write it 
 | Batch 13, new library | `claude/cloud-pr-b13` fd533c1714161b266bd23888e4331dfeda60133a (holds the three above) | **READY**, see below |
 | Batch 13 | `claude/cloud-pr-works-seen` | WIP, its gate is being run |
 | Batch 14, new library | `claude/cloud-pr-riot-seen` (holds `cloud-pr-riot`, works-seen and b13) | WIP: the riot in the game, all three ways written, not yet played |
+| Batch 14, new library | `claude/cloud-pr-ruler-works` (on riot-seen) | a player who rules sees to a town: at the map table his towns by what they lack, five kinds of work with their price, out of the realm's chest (SIM_CONTRACT 20.29). Played by keys 5 of 5 with F5 and F9; own Chronicle gate green with a planted fault; the whole `chronicle_ci` is running |
 | Tool and page | `claude/cloud-pr-player-bands` a7eff0208b (on `cloud-pr-riot`; no simulation change) | done: `world_vitality.py --player`, 16 tests with planted faults; page `BANDS_WITH_A_PLAYER.md`. The whole `chronicle_ci` with its new line has not been run |
 
 **`cloud-pr-b13`, proved here on Linux, headless:**
@@ -27,7 +28,11 @@ A new PR session, begun 18:55 UTC. **If another PR session still runs, write it 
 - Bread (four sacks of his own, two bought), a word to the ruler (400 coppers answered for, and a real cart sets out), with the crowd, with the watch: each ended by him, went home, spoken of as his doing after F5 and F9.
 - Two faults of mine found by playing: in a city most of the crowd was still on its way at half past nine (now those who live near go), and in villages there was no room for all. All four ways are green on the version with both cured; in the village one row was counted wrong by the gate itself (one of the crowd stood in line at the baker's) and runs again.
 - **For the PC's eye** (nobody has seen it): dark age, seed 31, a journey begun in year 50, 35 days in, at ten in the morning before Loraholt's granary: the crowd from behind and from the side, the watch with its staves, a fight of three, and the old planks beside the door the day after *opened*. Seed 82, 29 days in, the village Ulomund, the same without a watch.
-- **Not there yet:** his own town has no crowd, only the news; the second theme has no words for it; no picture has been seen; he cannot be told of it by the crier.
+- **His own town** (the lead's order of this evening): fourteen of the Chronicle's own commoners by name, none with a name of the cast, three in the watch's coat. Told, spoken with, and the crowd's side taken by blows, F5 and F9: 5 of 5 (Wide Country, seed 44). Ending it there with bread is red and being looked at.
+- `chronicle_ci` whole again on riot-seen, with the bands' tool in it: green.
+- **Not there yet:** the second theme has no words for it; no picture has been seen; the crier does not cry it. What fourteen bodies more on the square cost the picture only the PC can measure (`TownRiotCrowd`, seed 44, second day, ten in the morning).
+
+**Next, by the lead's letters of 21:50 and 22:00 UTC:** the riot whole; the trial (X has been asked for the bench: INBOX_X); my kinds' rows in MQ's table (court, offices, succession, weddings) when it stands on the hub or a branch.
 
 ## HANDOFF 30 December, evening (20:25 UTC; this section wins over all below)
 Everything is pushed. Whoever takes over needs only this section and the pages it names.
