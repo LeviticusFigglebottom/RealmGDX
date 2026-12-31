@@ -44,6 +44,7 @@ func ready() -> void:
 	no_folk("keeper")
 	gone("ship")
 	gone("reef")
+	gone("columns")
 	gone("lantern")
 	gone("glim")
 	gone("hers")
@@ -196,18 +197,28 @@ func _reef() -> void:
 	for q in REEF:
 		var s := 1.0 if q % 2 == 0 else -1.0
 		var n := q / 2
-		var p := gap + _right() * s * (rule("gap_wide_m") + 2.4 + 3.1 * float(n)) - inland * (0.9 * float(n * 5 % 3))
-		var k := 1.15 if n == 0 else 0.6 + 0.13 * float(n * 7 % 4)      # highest at the two sides of the gap
-		rows.append(Transform3D(Basis(Vector3.UP, float(q) * 1.9).scaled(Vector3(1.0, k, 1.0)), _face(p)))
-	many("reef", rows, Vector2(3.0, 3.0), 6.4, func(c: PoiCanvas) -> void:
+		var p := gap + _right() * s * (rule("gap_wide_m") + 5.0 + 3.6 * float(n)) - inland * (0.9 * float(n * 5 % 3))
+		rows.append(Transform3D(Basis(Vector3.UP, float(q) * 1.9).scaled(Vector3(1.0, 0.7 + 0.2 * float(n * 7 % 4), 1.0)), _face(p)))
+	many("reef", rows, Vector2(3.4, 3.4), 3.2, func(c: PoiCanvas) -> void:
 		D.role(c, "surf", ["whitewash"], true)       # it shines a little by itself, as the sea does there of a warm night
-		lump(c, "rubble", Vector3(0.0, 0.8, 0.0), Vector3(1.5, 2.2, 1.3), 0.25)
-		for q in 7:
+		lump(c, "rubble", Vector3(0.0, 0.6, 0.0), Vector3(1.5, 1.4, 1.3), 0.25)
+		for q in 9:
+			var a := float(q) * TAU / 9.0
+			lump(c, "surf", Vector3(sin(a) * 1.8, 0.3 + 0.25 * sin(float(q) * 2.3), cos(a) * 1.8), Vector3(1.1, 0.75, 1.1), 0.6))
+	# On both sides of the gap the sea breaks on a tooth of rock and is thrown up high: two white columns.
+	var two: Array[Transform3D] = []
+	for s: float in [-1.0, 1.0]:
+		two.append(Transform3D(Basis(Vector3.UP, s), _face(gap + _right() * s * (rule("gap_wide_m") + 1.4))))
+	many("columns", two, Vector2(2.6, 2.6), 10.5, func(c: PoiCanvas) -> void:
+		D.role(c, "surf", ["whitewash"], true)
+		lump(c, "rubble", Vector3(0.0, 0.8, 0.0), Vector3(1.4, 2.4, 1.3), 0.25)
+		for q in 15:
+			var u := float(q) / 14.0
+			var wide := 0.75 + 0.75 * absf(u - 0.35)
+			lump(c, "surf", Vector3(0.45 * sin(float(q) * 2.4), 0.5 + 8.2 * u, 0.45 * cos(float(q) * 1.7)), Vector3(wide, 0.75, wide), 0.7)
+		for q in 7:                            # and falls again
 			var a := float(q) * TAU / 7.0
-			lump(c, "surf", Vector3(sin(a) * 1.7, 0.4, cos(a) * 1.7), Vector3(0.85, 0.9, 0.85), 0.5)
-		for q in 6:                            # and is thrown up
-			var u := float(q) / 5.0
-			lump(c, "surf", Vector3(0.5 * sin(float(q) * 2.4), 1.8 + 3.3 * u, 0.4 * cos(float(q) * 1.7)), Vector3(1.15 - 0.75 * u, 0.6, 0.95 - 0.6 * u), 0.75))
+			lump(c, "surf", Vector3(sin(a) * 1.5, 6.6 + 0.9 * sin(float(q) * 1.9), cos(a) * 1.5), Vector3(0.4, 0.6, 0.4), 0.7))
 
 
 func _ship() -> void:
@@ -216,7 +227,7 @@ func _ship() -> void:
 
 
 func _out() -> Vector3:                   # where she stands off and on
-	return _face(gap - inland * 20.0 + _right() * sin(_drift * 0.16) * 9.0)
+	return _face(gap - inland * 20.0 + _right() * sin(_drift * 0.11) * 17.0)
 
 
 func _lay_ship(p: Vector3, way: Vector3) -> void:
@@ -237,7 +248,13 @@ static func _draw_ship(c: PoiCanvas, what: String) -> void:
 		box(c, wood, Vector3(-w, 0.0, z - 0.48 * k), Vector3(w, y, z + 0.48 * k))
 	bar(c, "timber", Vector3(0.0, 1.0, 0.4 * k), Vector3(0.0, 8.0 * k, 0.4 * k), 2)
 	bar(c, "timber", Vector3(-1.9 * k, 6.2 * k, 0.5 * k), Vector3(1.9 * k, 6.2 * k, 0.5 * k), 1)
-	box(c, "canvas", Vector3(-1.7 * k, 5.2 * k, 0.55 * k), Vector3(1.7 * k, 6.1 * k, 0.68 * k))
+	D.role(c, "sail", ["tunic" if what == "ghost" else "found"], true)             # the night is on it
+	D.role(c, "surf", ["whitewash"], true)
+	for q in 9:
+		var y2 := (2.9 + 0.38 * float(q)) * k
+		box(c, "sail", Vector3(-1.75 * k, y2, (0.55 + 0.35 * sin(PI * float(q) / 8.0)) * k), Vector3(1.75 * k, y2 + 0.38 * k, (0.68 + 0.35 * sin(PI * float(q) / 8.0)) * k))
+	for x: float in [-1.0, 1.0]:
+		lump(c, "surf", Vector3(x * 0.8 * k, 0.15, 4.7 * k), Vector3(0.55, 0.2, 0.5), 0.5)
 	lump(c, light, Vector3(0.0, 7.4 * k, 0.7 * k), Vector3(0.42, 0.42, 0.42), 0.0)
 	lump(c, light, Vector3(0.0, 2.6 * k, 4.4 * k), Vector3(0.42, 0.42, 0.42), 0.0)
 	bar(c, "timber", Vector3(0.0, 1.2 * k, 4.4 * k), Vector3(0.0, 2.1 * k, 4.4 * k), 1)
@@ -346,7 +363,7 @@ func near(dt: float, p: Vector3) -> void:
 	if mode == COMES:
 		_come(t)
 		return
-	_lay_ship(_out(), _right() * (1.0 if cos(_drift * 0.16) >= 0.0 else -1.0))
+	_lay_ship(_out(), _right() * (1.0 if cos(_drift * 0.11) >= 0.0 else -1.0))
 	if mode != CARRIES:
 		return
 	var hand := p + Vector3(looks().x, 0.0, looks().y) * 0.4 + _right_hand() * 0.35
@@ -368,7 +385,7 @@ func _come(t: float) -> void:
 	_t += t
 	var k := _t / rule("comes_s")
 	var a := _face(gap - inland * 20.0)
-	var b := _face(rock - inland * rule("lee_m"))
+	var b := _face(rock - inland * rule("lee_m") + _right() * 9.0)      # clear of her light and of the mast
 	if k < 0.2:
 		_lay_ship(_from.lerp(a, k / 0.2), (a - _from).normalized().lerp(inland, k / 0.2).normalized())
 	else:

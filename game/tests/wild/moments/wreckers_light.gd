@@ -69,6 +69,7 @@ static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await t.view(m, "first", m.first_place() + m.inland * 3.0 + up, m.gap + Vector3(0.0, 1.0, 0.0))
 	m.put("met", 1)
 	m._take()
+	m._drift = 9.0                             # she stands well to one side of the gap
 	for a: Array in [["wrong_left", 14.0, -3.2], ["wrong_right", 14.0, 3.2], ["right", 14.0, 0.0], ["right_far", 22.0, 0.0]]:
 		await p.walk_keys(m._land(m.on_line(a[1]) + m._right() * float(a[2])), 0.15, 20.0)
 		p.look_at(m.gap)

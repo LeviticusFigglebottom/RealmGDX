@@ -179,7 +179,7 @@ func hook_at(name: String, x: float, z: float) -> Vector3:
 
 
 func spot() -> Vector3:
-	return pm.pl.plan_row(id)["pos"]
+	return pm.pl.plan_row(id).get("pos", (pm.pl.bodies.rows[id] as Dictionary)["pos"])      # (a den is in no plan of places)
 
 
 static func flat(a: Vector3, b: Vector3) -> float:

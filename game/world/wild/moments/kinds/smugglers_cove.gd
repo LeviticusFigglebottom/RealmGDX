@@ -108,8 +108,8 @@ func _put_things() -> void:
 		var p := _land(from + _right * -_beat * 1.7)
 		folk("bet", doc["bet"], p, StandIns.yaw_to(p, from))
 		var l := _land(from + _right * _beat * 0.8 - _way * 1.0)      # a small lantern in the grass, turned to the thing
-		thing("path_tin", l, face, Vector2(0.4, 0.4), 0.8, func(c: PoiCanvas) -> void: _tin(c, 0.0, 0.0, 0.0))
-		lamp("path_light", l + Vector3(0.0, 0.55, 0.0) - _way * 0.35, "lamp", 1.6, 6.0)
+		thing("path_tin", l, face, Vector2(0.4, 0.4), 0.8, func(c: PoiCanvas) -> void: _tin(c, 0.0, 0.0, 0.0)).scale = Vector3.ONE * 0.65
+		lamp("path_light", l + Vector3(0.0, 0.5, 0.0) - _way * 0.35, "lamp", 1.6, 6.0)
 	else:
 		man = _land(to - _way * 2.4 + _right * _beat * 1.2)
 		man_yaw = atan2(_way.x, _way.z)
@@ -119,7 +119,7 @@ func _put_things() -> void:
 
 
 func _load(p: Vector3, turn: float) -> void:
-	thing("load", p, turn, Vector2(2.6, 1.7), 3.4, _draw_load.bind(String(tale_row().get("load", doc["load"])))).scale = Vector3.ONE * FINE
+	thing("load", p, turn + PI, Vector2(2.6, 1.7), 3.4, _draw_load.bind(String(tale_row().get("load", doc["load"])))).scale = Vector3.ONE * FINE
 
 
 ## Drawn twice as large (FINE): a barrel of staves with hoops round it, somebody looking out of it; a harpsichord; a crate.
@@ -127,7 +127,8 @@ static func _draw_load(c: PoiCanvas, what: String) -> void:
 	match what:
 		"barrel":
 			for y in 19:
-				var rad := 6.2 + 1.9 * sin(PI * (float(y) + 0.5) / 19.0)
+				var band := y == 2 or y == 3 or y == 9 or y == 15 or y == 16
+				var rad := 6.6 + 1.2 * sin(PI * (float(y) + 0.5) / 19.0) + (0.5 if band else 0.0)
 				for k in range(-9, 10):
 					for i in range(-9, 10):
 						var d := Vector2(i, k).length()
@@ -135,8 +136,8 @@ static func _draw_load(c: PoiCanvas, what: String) -> void:
 							continue
 						var stave := int(floorf((atan2(float(i), float(k)) + PI) / TAU * 16.0))
 						var with := "plank" if stave % 2 == 0 else "hide"
-						if d > rad - 1.1 and y in [2, 3, 8, 13, 14]:
-							with = "rust"
+						if d > rad - 1.3 and band:
+							with = "iron"      # theme-lint: ok (a palette role)
 						elif d < rad - 1.1:
 							with = "dark"
 						c.fill(with, c.cx + i, c.gy + y, c.cz + k, c.cx + i, c.gy + y, c.cz + k)
@@ -447,7 +448,7 @@ func _kept() -> void:
 	thing("stays", _land(to + _way * 1.4), face, Vector2(2.6, 1.3), 2.2, _draw_stays.bind(stays), false, hash(stays))
 	if stays in ["lantern", "gate", "board"] and _night:
 		lamp("up_light", _land(to + _way * 1.4) + Vector3(0.0, 1.5, 0.0), "lamp", 1.3, 7.0)
-	if end_row().has("sits") and not _night:
+	if stays.begins_with("bench") and end_row().has("sits") and not _night:
 		folk("sits", doc[String(end_row()["sits"])], _land(to + _way * 0.7 + _right * 1.9), face, "idle_look")
 	if stays == "board":
 		var rows: Array = []
@@ -477,7 +478,9 @@ static func _draw_stays(c: PoiCanvas, what: String) -> void:
 				box(c, "bone", Vector3(-0.3, 1.38, -0.32), Vector3(0.3, 1.82, -0.24))
 				box(c, "cloth", Vector3(0.08, 1.42, -0.24), Vector3(0.24, 1.56, -0.18))
 		"lantern", "hat":                                                                        # on the milestone
-			lump(c, "stone", Vector3(0.0, 0.35, 0.0), Vector3(0.34, 0.75, 0.26), 0.05)
+			D.role(c, "pale", ["drystone"])
+			box(c, "pale", Vector3(-0.28, 0.0, -0.2), Vector3(0.27, 0.95, 0.19))
+			box(c, "pale", Vector3(-0.2, 0.95, -0.14), Vector3(0.19, 1.05, 0.13))
 			if what == "hat":
 				c.disc("hide", c.cx, c.cz, 3.0, c.vy(1.1), c.vy(1.1))
 				c.disc("hide", c.cx, c.cz, 1.8, c.vy(1.1) + 1, c.vy(1.1) + 2)

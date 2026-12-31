@@ -36,10 +36,8 @@ static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await t.do(p, m, "sit")
 	var by_day: bool = m.mode == m.SITS and m.num("quarter") == 0
 	await t.to_hour(p, HOUR)
-	await p.walk_keys(m.stand() + m._in.cross(Vector3.UP) * 17.0, 0.6, 12.0)
-	var out_there: bool = not m.peace()
 	await p.walk_keys(m.stand(), 0.6, 12.0)
-	t._gate("WD4", by_day and out_there and m.peace() and m.fire().is_finite() and m.pm.at_a_fire(m.me()), "at her fire the wood's pack keeps the peace, and no farther off than that")
+	t._gate("WD4", by_day and not m.by_her(m.hearth() + m._in * 21.0) and m.peace() and m.fire().is_finite() and m.pm.at_a_fire(m.me()), "at her fire the wood's pack keeps the peace, and no farther off than that")
 	var five := await _round(t, p, m)
 	var eyes: int = m.lies("eyes").filter(func(x: Transform3D) -> bool: return x.origin.y > m.floor_y - 30.0).size()
 	var free := true

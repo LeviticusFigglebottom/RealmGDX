@@ -59,6 +59,16 @@ func _watch(p: Variant) -> void:
 			_woke += 1
 
 
+## Nobody was taken from the den and nothing was cleared or driven off. It may have grown: a moment by night takes a day, and dens live by the day.
+static func _as_it_was(was: Dictionary, now: Dictionary) -> bool:
+	var ok := float(now.get("n", 0.0)) >= float(was.get("n", 0.0)) - 0.001 and float(now.get("n", 0.0)) <= float(was.get("n", 0.0)) + 1.0
+	for k: String in was:
+		if not k in ["n", "day"] and str(was[k]) != str(now.get(k)):
+			print("    the den's %s was %s and is %s" % [k, was[k], now.get(k)])
+			ok = false
+	return ok
+
+
 func _den_of(p: Variant, kind: String) -> Dictionary:
 	var pl := _pl(p)
 	for lent in 2:
@@ -80,7 +90,7 @@ func _by_den(p: Variant, kind: String) -> void:
 	var how: GDScript = load("res://tests/wild/moments/%s.gd" % kind)
 	await to_hour(p, float(how.get_script_constant_map().get("HOUR", 10.0)))
 	var id := String(r["id"])
-	var before := JSON.stringify(pl.nest_state(v, id))
+	var before: Dictionary = pl.nest_state(v, id).duplicate(true)
 	_id = ""
 	for q in 60:                                          # its body has a front: he is set down there, farther off than they look
 		if pl.bodies.rows.has(id):
@@ -114,5 +124,5 @@ func _by_den(p: Variant, kind: String) -> void:
 	_gate("MD2 " + kind, _woke == 0 and hp.hp >= hp.max_hp * 0.8, "none of them has gone for him, and none has fallen", "%d frames with one awake; health %.2f" % [_woke, hp.hp / hp.max_hp])
 	_id = ""
 	card = String(pl._nest_spec(v, id, {})["body"])
-	_gate("MD3 " + kind, open and m.ended() != 0 and card.contains(String(m.end_row().get("after", "?"))) and JSON.stringify(pl.nest_state(v, id)) == before,
+	_gate("MD3 " + kind, open and m.ended() != 0 and card.contains(String(m.end_row().get("after", "?"))) and _as_it_was(before, pl.nest_state(v, id)),
 		"it ends, the den's card says what became of it, and the den is as it was", "end '%s', tale %d; %s" % [m.end_row().get("id", ""), m.tale, card.right(120)])

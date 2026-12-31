@@ -67,7 +67,11 @@ func peace() -> bool:
 		return false
 	if ended() != 0:                      # till that night is over
 		return day() == num("end_day") or day() == num("end_day") + 1 and hour() < 12.0
-	return num("heard") != 0 or mode != SITS or flat(me(), hearth()) <= rule("fire_m")
+	return num("heard") != 0 or mode != SITS or by_her(me())
+
+
+func by_her(p: Vector3) -> bool:          # so near her fire that they let him be
+	return flat(p, hearth()) <= rule("fire_m")
 
 
 # ------------------------------------------------------------------ where things are
@@ -177,11 +181,11 @@ func _set_there() -> void:
 			host_of("sixth", "wolf", [{"pos": there, "yaw": StandIns.yaw_to(there, stone), "clip": "alert", "scale": 0.55}], 70.0)
 			thing("bed", _land(there + _side() * 0.55), atan2(-_side().x, -_side().z), Vector2(2.2, 2.2), 1.8, func(c: PoiCanvas) -> void: _draw_snare(c, true)).scale = Vector3.ONE * 0.5
 		"old":
-			host_of("sixth", "dog", [{"pos": there, "yaw": StandIns.yaw_to(there, stone), "clip": "lie", "scale": 1.3, "tint": Color(float(doc["pale"][0]), float(doc["pale"][1]), float(doc["pale"][2]))}], 70.0)
+			host_of("sixth", "carrion_hound", [{"pos": there, "yaw": StandIns.yaw_to(there, stone), "clip": "rest", "coat": 2, "scale": 0.95, "tint": Color(float(doc["pale"][0]), float(doc["pale"][1]), float(doc["pale"][2]))}], 70.0)
 			_leaves(0)
 		"man":
 			folk("sixth", doc["man"], there, StandIns.yaw_to(there, stone), "kneel")
-			thing("bed", _land(there + way_of(empty_n) * 0.9), 0.0, Vector2(1.1, 0.8), 0.6, func(c: PoiCanvas) -> void: _draw_skin(c))
+			thing("bed", _land(there + way_of(empty_n) * 0.9), 0.0, Vector2(2.2, 1.8), 1.4, func(c: PoiCanvas) -> void: _draw_skin(c)).scale = Vector3.ONE * 0.5
 
 
 func _side() -> Vector3:
@@ -189,43 +193,32 @@ func _side() -> Vector3:
 
 
 func _leaves(what: int) -> void:
-	thing("bed", _land(there + way_of(empty_n) * 0.3) - Vector3(0.0, 0.05, 0.0), atan2(way_of(empty_n).x, way_of(empty_n).z), Vector2(1.7, 1.4), 1.4, func(c: PoiCanvas) -> void: _draw_leaves(c, what), false, what)
+	thing("bed", _land(there + way_of(empty_n) * 0.3) - Vector3(0.0, 0.05, 0.0), atan2(way_of(empty_n).x, way_of(empty_n).z), Vector2(3.2, 2.7), 2.6, func(c: PoiCanvas) -> void: _draw_leaves(c, what), false, what).scale = Vector3.ONE * 0.5
 
 
+## Drawn twice as large: dry leaves of three colours scratched together; a ram's horn on them, or two hollows side by side.
 static func _draw_leaves(c: PoiCanvas, what: int) -> void:
-	lump(c, "deadwood", Vector3(0.0, 0.02, 0.0), Vector3(1.2, 0.14 if what != 1 else 0.34, 0.9), 0.35)
-	if what == 1:                             # a ram's horn on the heap
-		bar(c, "bone", Vector3(-0.3, 0.42, 0.0), Vector3(0.05, 0.62, 0.1), 1)
-		bar(c, "bone", Vector3(0.05, 0.62, 0.1), Vector3(0.32, 0.45, 0.0), 1)
-		bar(c, "bone", Vector3(0.32, 0.45, 0.0), Vector3(0.18, 0.36, -0.1), 1)
-	elif what == 2:                           # two hollows, side by side
-		for s: float in [-0.5, 0.5]:
-			c.disc("dark", c.vi(s), c.cz, 3.0, c.gy + 1, c.gy + 1)
-		box(c, "cloth", Vector3(0.4, 0.2, -0.1), Vector3(0.65, 0.3, 0.2))
+	for k in range(-19, 20):
+		for i in range(-23, 24):
+			var d := Vector2(float(i) / 21.0, float(k) / 17.0).length() + (VoxelVolume.value_noise(float(i) / 4.0, float(k) / 4.0, 3) - 0.5) * 0.35
+			if d > 1.0:
+				continue
+			var high := (1.0 - d) * (5.0 if what == 1 else 2.2)
+			if what == 2:                      # hollows: a rim round each
+				var r := minf(Vector2(i - 9, k).length(), Vector2(i + 9, k).length())
+				high = 3.0 if absf(r - 8.0) < 2.0 else 0.4
+			var n := int(c.h(i + 40, 0, k + 40) * 4.0)
+			c.fill(["roof", "rust", "hide", "deadwood"][n], c.cx + i, c.gy, c.cz + k, c.cx + i, c.gy + int(high + c.h(i, 3, k)), c.cz + k)
+	if what == 1:                             # a ram's horn, wound
+		for q in 22:
+			var a := float(q) * 0.36
+			var r2 := 0.72 - 0.026 * float(q)
+			lump(c, "bone", Vector3(cos(a) * r2, 0.98 + sin(a) * r2, 0.03 * float(q) - 0.3), Vector3(0.23 - 0.007 * float(q), 0.23 - 0.007 * float(q), 0.2), 0.0)
+	elif what == 2:                           # her cushion
+		box(c, "cloth", Vector3(0.9, 0.1, -0.35), Vector3(1.4, 0.35, 0.35))
 
 
-## Drawn twice as large. A stake of fresh-cut wood; round it a ring trodden bare; the wire goes round it, and from it to the front (+z),
-## where somebody sits in the loop. Open, the loop lies empty.
-static func _draw_snare(c: PoiCanvas, holds: bool) -> void:
-	for k in range(-15, 16):
-		for i in range(-15, 16):
-			var d := Vector2(i, k).length()
-			var path_ := 9.5 + 0.8 * sin(atan2(float(i), float(k)) * 3.0)
-			if absf(d - path_) < 1.7 + 0.8 * VoxelVolume.value_noise(float(i) / 3.0, float(k) / 3.0, 5):
-				c.fill("rope", c.cx + i, c.gy, c.cz + k, c.cx + i, c.gy, c.cz + k)
-	box(c, "bone", Vector3(-0.12, 0.0, -0.12), Vector3(0.12, 0.95, 0.12))
-	box(c, "straw", Vector3(-0.12, 0.95, -0.12), Vector3(0.12, 1.1, 0.12))
-	c.ring("web", c.cx, c.cz, 2.4, 1.5, c.gy + 3, c.gy + 4)
-	bar(c, "web", Vector3(0.2, 0.5, 0.0), Vector3(0.0, 0.16, 0.9), 1)
-	if not holds:
-		c.ring("web", c.cx, c.vk(1.15), 2.6, 1.7, c.gy + 1, c.gy + 1)
-
-
-static func _draw_skin(c: PoiCanvas) -> void:
-	lump(c, "hide", Vector3(0.0, 0.08, 0.0), Vector3(0.8, 0.14, 0.45), 0.2)
-	bar(c, "timber", Vector3(-0.8, 0.06, 0.55), Vector3(0.8, 0.06, 0.5), 1)
-
-
+## Drawn twice as large: a wolf's skin, its head and four legs flat on the ground, and a bow beside it.
 ## The five that answer: grey shapes, and their eyes. Each comes into sight when it has been heard.
 func _lay_pack() -> void:
 	_pack = []
@@ -368,4 +361,4 @@ func _kept() -> void:
 		"stake":
 			thing("bed", there, 0.0, Vector2(2.2, 2.2), 1.8, func(c: PoiCanvas) -> void: _draw_snare(c, false)).scale = Vector3.ONE * 0.5
 		"skin":
-			thing("bed", there, 0.0, Vector2(1.1, 0.8), 0.6, func(c: PoiCanvas) -> void: _draw_skin(c))
+			thing("bed", there, 0.0, Vector2(2.2, 1.8), 1.4, func(c: PoiCanvas) -> void: _draw_skin(c)).scale = Vector3.ONE * 0.5

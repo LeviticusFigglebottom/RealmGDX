@@ -109,8 +109,7 @@ static func _draw_post(c: PoiCanvas, how: String) -> void:
 	bar(c, "deadwood", Vector3(0.0, -0.2, -0.3), Vector3(0.0, 2.95, 0.0), 1)
 	bar(c, "deadwood", Vector3(0.0, 2.7, -0.25), Vector3(0.0, 2.8, 1.3), 1)
 	bar(c, "deadwood", Vector3(0.0, 2.05, -0.05), Vector3(0.0, 2.7, 0.65), 1)
-	for q in 5:
-		lump(c, "rubble", Vector3(0.28 * sin(float(q) * 1.26), 0.04, -0.3 + 0.28 * cos(float(q) * 1.26)), Vector3(0.16, 0.13, 0.16), 0.2)
+	lump(c, "soil", Vector3(0.0, 0.0, -0.25), Vector3(0.42, 0.2, 0.42), 0.25)
 	if how == "loaf":                          # in a cloth, by the post
 		lump(c, "canvas", Vector3(0.45, 0.04, 0.3), Vector3(0.3, 0.07, 0.26), 0.1)
 		lump(c, "crop", Vector3(0.45, 0.16, 0.3), Vector3(0.22, 0.13, 0.15), 0.0)
@@ -152,7 +151,7 @@ static func _girth(u: float) -> Vector2:
 static func _draw_coat(c: PoiCanvas, got: int, still: bool) -> void:
 	D.role(c, "coat", ["woad"])
 	D.role(c, "lining", ["madder"])
-	D.role(c, "brass", ["saffron"])
+	D.role(c, "bell_hue", ["saffron"])
 	D.role(c, "flap", ["tunic"])
 	const TALL := 4.0
 	var rows := c.vn(TALL)
@@ -175,16 +174,16 @@ static func _draw_coat(c: PoiCanvas, got: int, still: bool) -> void:
 			var t := float(q) / 33.0
 			lump(c, "coat" if t < 0.88 else "lining", a.lerp(b, t) + Vector3(s * 0.12 * sin(t * PI), 0.0, 0.0), Vector3(0.27, 0.16, 0.29), 0.0)
 		for q in 3:
-			lump(c, "brass", b + Vector3(s * 0.05 - 0.2 + 0.2 * float(q), -0.24, 0.06), Vector3(0.1, 0.12, 0.1), 0.0)
+			lump(c, "bell_hue", b + Vector3(s * 0.05 - 0.2 + 0.2 * float(q), -0.24, 0.06), Vector3(0.1, 0.12, 0.1), 0.0)
 		bar(c, "coat", Vector3(s * 0.42, TALL + 0.05, -0.1), Vector3(s * 0.2, TALL - 0.35, 0.5), 2)
 	bar(c, "deadwood", Vector3(-0.9, TALL - 0.16, 0.0), Vector3(0.9, TALL - 0.16, 0.0), 2)      # the hanger
 	bar(c, "rope", Vector3(0.0, TALL - 0.1, 0.0), Vector3(0.0, 7.1, 0.0), 2)
 	for q in 16:                               # bells at the hem
 		var a2 := TAU * (float(q) + 0.5) / 16.0
-		lump(c, "brass", Vector3(sin(a2) * 1.28, 0.02 if q % 2 == 0 else 0.1, cos(a2) * 1.16), Vector3(0.12, 0.13, 0.12), 0.0)
+		lump(c, "bell_hue", Vector3(sin(a2) * 1.28, 0.02 if q % 2 == 0 else 0.1, cos(a2) * 1.16), Vector3(0.12, 0.13, 0.12), 0.0)
 	for q in 4:                                # and down the front
 		var g2 := _girth(0.36 + 0.13 * float(q))
-		lump(c, "brass", Vector3(0.26, TALL * (0.36 + 0.13 * float(q)), g2.y * 0.98), Vector3(0.1, 0.1, 0.09), 0.0)
+		lump(c, "bell_hue", Vector3(0.26, TALL * (0.36 + 0.13 * float(q)), g2.y * 0.98), Vector3(0.1, 0.1, 0.09), 0.0)
 	for q in POCKETS:
 		var a3 := TAU * float(q) / float(POCKETS)
 		var full := got & (1 << q) == 0 and not still
@@ -200,7 +199,7 @@ static func _draw_coat(c: PoiCanvas, got: int, still: bool) -> void:
 		if full:
 			lump(c, "lamp", way * (out_ + 0.16) + Vector3(0.0, 1.24, 0.0), Vector3(0.2, 0.17, 0.2), 0.0)
 		else:
-			lump(c, "brass", way * (out_ + 0.13) + Vector3(0.0, 0.8, 0.0), Vector3(0.08, 0.08, 0.08), 0.0)
+			lump(c, "bell_hue", way * (out_ + 0.13) + Vector3(0.0, 0.8, 0.0), Vector3(0.08, 0.08, 0.08), 0.0)
 	if still:                                  # his mark in it: a small white hand
 		lump(c, "bone", Vector3(-0.42, TALL * 0.72, 0.6), Vector3(0.15, 0.17, 0.1), 0.0)
 		for x: float in [-0.52, -0.42, -0.32]:
