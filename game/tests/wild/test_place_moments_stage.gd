@@ -425,7 +425,7 @@ func _own_sides(m: PlaceMoment, more: Array = []) -> Array:
 ## The kinds that lay their things down by themselves (moment_room.gd) must keep clear of the place's own spot wherever the body has come to lie.
 func _own_card(kind: String, m: PlaceMoment, tag: String) -> PlaceMoment:
 	var got := _own_sides(m)
-	var planted := _own_sides(m, [{"pos": m.spot(), "reach": 2.4}])
+	var planted := _own_sides(m, [{"pos": m.spot(), "reach": 20.0}])
 	var bad: Array[String] = []
 	if FileAccess.get_file_as_string("res://world/wild/moments/kinds/%s.gd" % kind).contains("moment_room.gd"):
 		var row: Dictionary = pl.plan_list[0]

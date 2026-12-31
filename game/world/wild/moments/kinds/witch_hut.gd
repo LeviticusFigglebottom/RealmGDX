@@ -222,7 +222,7 @@ static func _draw_cat(c: PoiCanvas, n: int) -> void:
 
 
 static func _draw_loaf(c: PoiCanvas, n: int) -> void:
-	Kit.role(c, "mould", "woad")
+	Kit.role(c, "mould", "tunic")
 	c.disc("plank", c.cx, c.cz, 9.5, c.gy + 1, c.gy + 1)          # a peel, with its handle
 	box(c, "plank", Vector3(-0.12, 0.13, 1.0), Vector3(0.12, 0.2, 2.1))
 	match n:
