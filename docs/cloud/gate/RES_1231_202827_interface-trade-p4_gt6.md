@@ -14,6 +14,10 @@ taken by GT6: suites test_roll_key, test_trade_window, test_mouse_every_page, te
 
 **test_mouse_every_page_inn: 75 of 77; the two red are one fault:** a patron's talk in the Flagon is not put away by a click on "9. Farewell.", at both text sizes. It is the same as in the valley (test_mouse_every_page, and MB7 of test_mouse_business), so a talk cannot be left by its last line by mouse anywhere. All other pages of the inn are whole, at the largest text too.
 
+**test_hud_layout: 129 of 136; the seven red are one cause, the roll's row in the key help (F1), and the test is behind it:**
+- L2 (six times: inn and valley at three sizes): the first page has 7 rows, the test allows 4 to 6. Either 7 is right now (move, look, strike, block, use, map, roll) and the bound goes up, or one row leaves the first page. Yours to say.
+- L4: `@roll` is no input action but controls_help.gd:37's own sign for "the run key tapped, or the roll's own key"; the row should let that sign through and check the action it stands for.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_roll_key | fd14ed76 | pass | 139 | 4.7 | 0 |
