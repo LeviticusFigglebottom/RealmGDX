@@ -5,6 +5,7 @@ extends RefCounted
 ## Coordinates are the pen's (x -92..91, z -68..67, the floor at 1, the joists from 52, the boards over them at 56).
 
 const FineCraft := preload("res://world/grammar/fine_craft.gd")
+const Upper := preload("res://world/grammar/flagon_upper.gd")
 const S := 1.0 / 16.0
 const STONE := 2.0
 const CLOTH := 7.0
@@ -122,6 +123,7 @@ func _go(p: Object) -> void:
 			_wheel(Vector3(roundf(t2.x * 16.0), 46.0, roundf(t2.y * 16.0)))
 	k.casts(false)
 	_light(p)
+	Upper.dress(k, p, shown)
 	p.set(&"fine", k)
 
 

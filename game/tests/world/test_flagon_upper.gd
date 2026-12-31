@@ -1,0 +1,235 @@
+extends SceneTree
+## The floor over the Flagon's taproom (FlagonUpper), on the prefab itself:
+##   godot --headless --path game --script res://tests/world/test_flagon_upper.gd
+## FU1. a body gets from the stair's head to everything one uses up there, by a way of 1.0 m, the rooms' own floor by 0.6 m.
+##      PLANTED: a chest in a doorway is told, and so is a door too low;
+## FU2. every seat, bed and lid stands where nothing else does: no two of the body's boxes that are not one thing share a voxel;
+## FU3. nothing is drawn where one walks and no body is. PLANTED: a bar across the passage is told;
+## FU4. closed: from every room no look ends in the open but through glass, and none passes through an inner wall;
+## FU5. day comes in at its nine windows and nowhere else, and each room has a light of its own at night;
+## FU6. older journeys keep their loft, to the voxel, and from the street the house differs by one window at the back.
+
+const Craft := preload("res://world/grammar/voxel_craft.gd")
+const Upper := preload("res://world/grammar/flagon_upper.gd")
+const S := 1.0 / 16.0
+const C := Vector3i(104, 0, 88)
+const FLOOR := 60
+const TALL := 32                         # 2.0 m of free height under a lintel; the rooms have more
+const IN_ROOM := {"landing": Vector3(-68, 86, -30), "passage": Vector3(20, 86, 4), "drovers": Vector3(0, 86, -34), "marta": Vector3(70, 86, -38),
+	"merchant": Vector3(-4, 86, 44), "guest": Vector3(50, 86, 40)}
+var _bad := 0
+var _gy := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _ok(yes: bool, what: String) -> void:
+	print(("  ok   " if yes else "  FAIL ") + what)
+	_bad += 0 if yes else 1
+
+
+func _run() -> void:
+	var pf: Dictionary = Craft.new().build_prop("tavern_hall", 11, RoomsSwitch.FIRST_PASS)
+	var vol: VoxelVolume = pf["vol"]
+	_gy = int(pf["gy"])
+	_ways(vol)
+	var worked := []
+	var m: ArrayMesh = pf["mesh"]
+	for i in m.get_surface_count():
+		var a := m.surface_get_arrays(i)
+		var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+		if not uv.is_empty() and uv[0].x < 0.0:
+			worked = a
+	var free := _reach(vol, 4)
+	var v: PackedVector3Array = worked[Mesh.ARRAY_VERTEX] if not worked.is_empty() else PackedVector3Array()
+	var n_up := 0
+	for p: Vector3 in v:
+		n_up += 1 if p.y > 3.7 else 0
+	print("  %d corners of worked things up there" % n_up)
+	_ok(n_up > 40000, "FU3 the floor is worked")
+	_ok(_in_the_way(v, free) == "", "FU3 nothing drawn stands in a way %s" % _in_the_way(v, free))
+	_ok(_in_the_way(PackedVector3Array([Vector3(1.0, 4.9, 0.2)]), free) != "", "FU3 PLANTED: a bar across the passage is told")
+	_closed(pf)
+	_day(pf)
+	_older(vol)
+	print("test_flagon_upper: %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))
+	quit(0 if _bad == 0 else 1)
+
+
+## The places a square body of `half` voxels each way can stand in, reached from the stair's head: {Vector2i: true}.
+func _reach(vol: VoxelVolume, half: int, tall := TALL) -> Dictionary:
+	var open := {}
+	for z in range(-68, 74):
+		for x in range(-92, 92):
+			var good := vol.get_voxel(x + C.x, _gy + FLOOR - 1, z + C.z) != 0
+			var y := FLOOR
+			while good and y < FLOOR + tall:
+				good = vol.get_voxel(x + C.x, _gy + y, z + C.z) == 0
+				y += 1
+			if good:
+				open[Vector2i(x, z)] = true
+	var fits := func(p: Vector2i) -> bool:
+		for dz in range(-half, half + 1):
+			for dx in range(-half, half + 1):
+				if not open.has(p + Vector2i(dx, dz)):
+					return false
+		return true
+	var seen := {}
+	var from: Vector2i = Upper.USES["landing_top"]
+	if not fits.call(from):
+		return seen
+	seen[from] = true
+	var todo: Array[Vector2i] = [from]
+	while not todo.is_empty():
+		var p: Vector2i = todo.pop_back()
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if not seen.has(p + d) and fits.call(p + d):
+				seen[p + d] = true
+				todo.append(p + d)
+	return seen
+
+
+static func _served(seen: Dictionary, at: Vector2i, near: int) -> bool:
+	for dz in range(-near, near + 1):
+		for dx in range(-near, near + 1):
+			if seen.has(at + Vector2i(dx, dz)):
+				return true
+	return false
+
+
+func _missing(vol: VoxelVolume) -> Array[String]:
+	var wide := _reach(vol, 7)                    # 15 voxels: 0.94 m, a doorway of 16 lets it through
+	var slim := _reach(vol, 5)                    # 11: 0.69 m
+	var out: Array[String] = []
+	for u: String in Upper.USES:
+		if not _served(slim, Upper.USES[u], 3):
+			out.append(u)
+	for d: String in Upper.DOORS:                 # a metre into every room
+		var q: Array = Upper.DOORS[d]
+		if not _served(wide, Vector2i((int(q[0]) + int(q[1])) / 2, int(q[2]) + int(q[3]) * 16), 4):
+			out.append("into " + d)
+	return out
+
+
+func _ways(vol: VoxelVolume) -> void:
+	var gone := _missing(vol)
+	_ok(gone.is_empty(), "FU1 everything is reached %s" % str(gone))
+	var worse := VoxelVolume.new()
+	worse.create(vol.get_size())
+	worse.set_data(vol.get_data())
+	worse.fill_box(C + Vector3i(50, _gy + FLOOR, 14), C + Vector3i(60, _gy + FLOOR + 8, 20), 1)
+	_ok(_missing(worse).has("into guest"), "FU1 PLANTED: a chest in his doorway is told")
+	worse.set_data(vol.get_data())
+	worse.fill_box(C + Vector3i(4, _gy + FLOOR + 28, -11), C + Vector3i(19, _gy + FLOOR + 34, -9), 1)
+	_ok(_missing(worse).has("into drovers"), "FU1 PLANTED: a lintel at 1.75 m is told")
+	var low: Array[String] = []
+	for r: String in IN_ROOM:
+		var at: Vector3 = IN_ROOM[r]
+		var h := 0
+		while h < 60 and vol.get_voxel(int(at.x) + C.x, _gy + FLOOR + h, int(at.z) + C.z) == 0:
+			h += 1
+		if h < 36:
+			low.append("%s %d" % [r, h])
+	_ok(low.is_empty(), "FU1 2.25 m and more over the middle of each room %s" % str(low))
+
+
+## Worked places at the height of a body over ground where one can stand with room to spare.
+func _in_the_way(v: PackedVector3Array, free: Dictionary) -> String:
+	var said := {}
+	for p: Vector3 in v:
+		if p.y < 3.95 or p.y > 5.5:
+			continue
+		var q := Vector2i(floori(p.x / S + 0.5), floori(p.z / S + 0.5))
+		if free.has(q):
+			said["(%.1f, %.1f, %.1f)" % [p.x, p.y, p.z]] = true
+	return " ".join(PackedStringArray(said.keys().slice(0, 14)))
+
+
+func _closed(pf: Dictionary) -> void:
+	var drawn := (pf["mesh"] as ArrayMesh).generate_triangle_mesh()
+	var out := 0
+	var through := 0
+	var where := ""
+	for r: String in IN_ROOM:
+		var eye: Vector3 = (IN_ROOM[r] as Vector3) * S
+		var box: Array = Upper.ROOMS[r]
+		for i in 1200:
+			var y := 1.0 - 2.0 * (float(i) + 0.5) / 1200.0
+			var a := float(i) * 2.39996
+			var d := Vector3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y))
+			var h := drawn.intersect_ray(eye, d)
+			if h.is_empty():
+				out += 1
+				where = "%s %s" % [r, d]
+				continue
+			var p: Vector3 = (h["position"] as Vector3) / S
+			if r in ["landing", "passage", "guest"] or p.y > 98.0 or p.y < 61.0:
+				continue
+			var beyond := p.x < float(box[0]) - 3.0 or p.x > float(box[1]) + 3.0 or p.z < float(box[2]) - 4.0 or p.z > float(box[3]) + 4.0
+			var q: Array = Upper.DOORS[r]
+			if beyond and not (_door_line(eye / S, p, q)):
+				through += 1
+				where = "%s -> %s" % [r, p]
+	_ok(out == 0 and through == 0, "FU4 closed rooms (%d looks into nothing, %d through a wall) %s" % [out, through, where])
+
+
+## Whether the look from `a` to `b` goes out by the doorway `q`.
+static func _door_line(a: Vector3, b: Vector3, q: Array) -> bool:
+	var z := float(int(q[2]) + int(q[3]))
+	if absf(b.z - a.z) < 0.01:
+		return false
+	var at := a.lerp(b, (z - a.z) / (b.z - a.z))
+	return at.x > float(q[0]) - 3.0 and at.x < float(q[1]) + 3.0 and at.y < 60.0 + Upper.DOOR_H + 1.0
+
+
+func _day(pf: Dictionary) -> void:
+	var drawn := (pf["mesh"] as ArrayMesh).generate_triangle_mesh()
+	var panes: Array = pf.get("panes_up", [])
+	var vol: VoxelVolume = pf["vol"]
+	var glass := {}
+	for g: int in Craft.new().pal.groups[&"pane"]:
+		glass[g] = true
+	var blind: Array[String] = []
+	for p: Array in panes + [[Vector3(-40, 81.5, -68.5), Vector3.BACK, 7.5, 11.5]]:
+		var at: Vector3 = p[0]
+		var out := at - (p[1] as Vector3) * 2.5 + Vector3(2.0, 1.0, 2.0) * (Vector3.ONE - (p[1] as Vector3).abs())
+		var seen := false
+		for k in 4:
+			var c := Vector3i((out + Vector3(0.5, 0, 0.5) - (p[1] as Vector3) * (float(k) - 1.0)).floor())
+			seen = seen or glass.has(vol.get_voxel(c.x + C.x, c.y + _gy, c.z + C.z))
+		if not seen:
+			blind.append(str(at))
+	_ok(panes.size() == 9 and blind.size() == 1, "FU5 each opening is glass (PLANTED: one in the bare wall is told) %s" % str(blind))
+	var dark: Array[String] = []
+	for r: String in Upper.ROOMS:
+		if r == "alcove":
+			continue
+		var b: Array = Upper.ROOMS[r]
+		var has := false
+		for l: Dictionary in pf["lights"]:
+			var q: Vector3 = (l["pos"] as Vector3) / S
+			has = has or (q.y > 62.0 and q.x > float(b[0]) and q.x < float(b[1]) and q.z > float(b[2]) and q.z < float(b[3]) and bool(l.get("casts", false)))
+		if not has:
+			dark.append(r)
+	_ok(dark.is_empty() and drawn != null, "FU5 no room without a lamp %s" % str(dark))
+
+
+func _older(now: VoxelVolume) -> void:
+	var old: VoxelVolume = Craft.new().build_prop("tavern_hall", 11, RoomsSwitch.OLD)["vol"]
+	_ok(preload("res://tests/world/test_tavern_interior.gd").hash_of(old) == preload("res://tests/world/test_tavern_interior.gd").OLD_HALL, "FU6 an older journey's hall is what it was")
+	var sz := now.get_size()
+	var other: Array[String] = []
+	for y in range(_gy + 56, sz.y):
+		for z in sz.z:
+			for x in sz.x:
+				var lx := x - C.x
+				var lz := z - C.z
+				if lx >= -93 and lx <= 92 and lz >= -69 and lz <= 74 and y < _gy + 175:
+					continue                          # within
+				if (lx in range(24, 43)) and lz < -68 and y - _gy > 66 and y - _gy < 96:
+					continue                          # the drovers' window
+				if now.get_voxel(x, y, z) != old.get_voxel(x, y, z):
+					other.append("(%d, %d, %d)" % [lx, y - _gy, lz])
+	_ok(other.is_empty(), "FU6 from the street it is the same house (%d) %s" % [other.size(), str(other.slice(0, 8))])

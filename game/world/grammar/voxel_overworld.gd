@@ -1344,7 +1344,7 @@ func _build_flora() -> void:
 			var tp: Vector2 = tt["pos"]
 			var txf := _xf(tp.x, tp.y, int(_h2(int(tp.x), int(tp.y), s + 7) * 4.0))
 			txf.origin.y += 0.2          # the bed's earth
-			txf.basis = txf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE)
+			txf.basis = txf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE * float(tt.get("k", 1.0)))
 			var kind := String(tt["variant"])
 			if is_instance_valid(home_flora):
 				kind = home_flora.call(&"town_tree", kind)
@@ -2530,11 +2530,13 @@ func _build_dressing(between := Callable()) -> void:
 			caster.visible = false
 			caster.add_to_group(ROOM_LIGHTS)
 			root.add_child(caster)
-		if visuals and not (pf.get("panes", []) as Array).is_empty():
+		for storey: Array in [["panes", "RoomDay_", 0.0], ["panes_up", "RoomDayUp_", 3.75]]:
+			if not visuals or (pf.get(storey[0], []) as Array).is_empty():
+				continue
 			var daylight := RoomDaylight.new()
-			daylight.name = "RoomDay_" + String(st["id"])
+			daylight.name = String(storey[1]) + String(st["id"])
 			daylight.transform = xf
-			daylight.set_up(pf["panes"], LightCasters.AREA_LAYER)
+			daylight.set_up(pf[storey[0]], LightCasters.AREA_LAYER, float(storey[2]))
 			daylight.add_to_group(ROOM_LIGHTS)
 			root.add_child(daylight)
 		var node := Node3D.new()
