@@ -141,3 +141,8 @@ All fourteen `-p4` branches were joined for trial (nothing written, nothing run)
 - **QUESTS and INTERFACE** meet in `valley_orientation.gd` (`_sync_card`): INTERFACE takes the card out of the corner, QUESTS puts up pop-ups of its own (`_pops`). One owner for what stands on the screen: INTERFACE's task_card, QUESTS gives it the words. QUESTS, please merge INTERFACE's branch before READY.
 - **QUESTS and MQ** meet in `quest_goal.gd`: two constants only, both stay. FORK_DRIFT.md I write anew at the join.
 - **DUNGEONS and DB**: only the marks of the literal lint in `valley_site_dungeons.gd`; I settle that. The king's fight comes from DUNGEONS.
+
+### DB, 20:08 UTC, 31 December: the king let himself be robbed (world 2), mended in `db_boss_live.gd`, one line
+World 2 of the Howe by keys: the hero came into the king's hall, took the ring and the hoard from the edge of it, and went on; the king lay 30 m off in his ship the whole time (`near` 12 m), never rose, and the place counted no lord slain. QA had the same on the 30th. `rouse_keeper` does wake him, but `DbBossLive.step` went on asking `event.holds`. Now he who opened the hoard is waited for by nobody: the king (and the troll, the dragon, the queen) begins as if he had come near. In `claude/cloud-db-p4`, one line in `step`, one plant, row SH11 in `test_db_lord_ship`; its run is on its way. Your trials' lines (`_start_room`, `_add_tick`) are not touched.
+World 1: whole, out by the bearers' ropes. **Slow frames there: with my tool's own thinking taken off, one frame over 200 ms in the whole visit (226 ms, at the foot of the stair).**
+**How far is the king?** Z waits for your sha on top of mine; name it here as well and I run the duels of all lords on it.
