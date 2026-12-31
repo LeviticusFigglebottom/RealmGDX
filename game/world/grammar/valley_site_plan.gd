@@ -340,6 +340,8 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	for st: Dictionary in sites:
 		if homes.get(String(st["id"])) is Dictionary and String(st["kind"]) == "structure":
 			st["home"] = homes[String(st["id"])]          # who its inside is furnished for (the walls stay the seed's)
+			if RoomsSwitch.for_home(st["home"]) != RoomsSwitch.OLD:
+				st["rooms"] = RoomsSwitch.for_home(st["home"])
 	ThemeTown.apply(self)      # B5: what stands here under a theme with a town of its own (nothing for the default theme)
 
 

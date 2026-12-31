@@ -15,6 +15,7 @@ const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const FlagonLook := preload("res://world/grammar/flagon_look.gd")
 const FlagonUpper := preload("res://world/grammar/flagon_upper.gd")
+const HouseLook := preload("res://world/interiors/house_look.gd")
 const Fine := preload("res://world/nature/fine_flora.gd")
 const FineMesh := preload("res://world/nature/fine_mesh.gd")
 const PlantMeshes := preload("res://world/nature/plant_meshes.gd")
@@ -304,6 +305,19 @@ static func solid_slices(vol: VoxelVolume, off: Vector3, out: PackedVector3Array
 					active[k2] = z
 
 
+## Puts what FineCraft drew into a prefab: its surfaces, what throws its lamps' shadows, where the day comes in.
+static func _worked(made: Dictionary, fine: Object) -> void:
+	for part: Array in [[&"fm", 0], [&"lit", 1]]:
+		var arr: Array = (fine.get(part[0]) as FineMesh).result()["arrays"]
+		if made.has("surfaces"):
+			(made["surfaces"] as Array).append([arr, int(part[1]) == 1])
+		else:
+			_add_surface(made, arr, int(part[1]))
+	made["cast"] = fine.call(&"caster")
+	made["panes"] = fine.get(&"panes")
+	made["panes_up"] = fine.get(&"panes_up")
+
+
 func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	p.footing()
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
@@ -318,11 +332,7 @@ func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	if not (p.hung.is_empty() and p.plants.is_empty()):
 		_add_fine(p, made)
 	if is_instance_valid(p.fine):
-		_add_surface(made, (p.fine.get(&"fm") as FineMesh).result()["arrays"], 0)
-		_add_surface(made, (p.fine.get(&"lit") as FineMesh).result()["arrays"], 1)
-		made["cast"] = p.fine.call(&"caster")
-		made["panes"] = p.fine.get(&"panes")
-		made["panes_up"] = p.fine.get(&"panes_up")
+		_worked(made, p.fine)
 	made.merge({"col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol, "hung": _hung_points(p),
 		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"], "fine": bool(f.get("fine", false))})})
 	if not p.waters.is_empty():
@@ -687,6 +697,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	HomeDwellers.settle(plan2, home)            # a named house's own people inside; nothing outside reads them
 	if ctx.has("pieces"):
 		plan2.interior["pieces"] = ctx["pieces"]
+	if int(ctx.get("rooms", 0)) >= RoomsSwitch.UPPER_FLOOR:
+		plan2.interior["fine"] = int(ctx["rooms"])       # a house whose rooms are worked finer than its voxels (HouseLook)
 	var pf := CottageGrammar.prefab(plan2)
 	var sz: Vector3i = pf.size
 	var lo: Vector3i = pf.lo
@@ -699,6 +711,10 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			var at: Vector3i = d["at"]
 			meta2["front_door"] = [at.x, at.y, at.z, int(d.get("w", 12)), int(d.get("h", 32))]
 			break
+	if (pf.c as CottageBuilder).anchors.has(&"fine"):
+		meta2["fine"] = (pf.c as CottageBuilder).anchors[&"fine"]
+		if meta2.has("front_door"):
+			(meta2["fine"] as Dictionary)["door"] = meta2["front_door"]
 	if not home.is_empty():
 		meta2["looks"] = (pf.c as CottageBuilder).anchors.get(&"looks", [])
 	if cctx.has("wealth"):
@@ -845,7 +861,12 @@ func finish_structure(g: Dictionary) -> Dictionary:
 	var off2 := Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(y0), -float(lo2.z + hi2.z + 1) * 0.5) * S
 	var ccol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S)
 	solid_slices(vol, off2, ccol)
-	var out2 := _drawn(vol, Vector2i(sz.x, sz.z), off2 / S)
+	var look := HouseLook.dress(vol, VoxelPalette.new(&"cottage"), meta["fine"], off2 / S) if meta.has("fine") else {}
+	var out2 := _drawn(look.get("shown", vol), Vector2i(sz.x, sz.z), off2 / S)
+	if not look.is_empty():
+		_worked(out2, look["fine"])
+		out2["lights"] = look["lights"]
+		out2["flames"] = look["flames"]
 	out2.merge({"col": ccol,
 		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
 		"hooks": [], "top": _smoke_top(vol, meta, off2)})
