@@ -1,4 +1,4 @@
-# Result 1231_184211_weapons-p5d_gt8 (part, 2 to come, 19:28 UTC, by GT8)
+# Result 1231_184211_weapons-p5d_gt8 (part, 2 to come, 19:29 UTC, by GT8)
 - branch: claude/prod-weapons-p4@261547bb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -31,4 +31,6 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 ```
 
 **Taken by GT8, 18:46 UTC: test_gear_on_back, test_arms_worn, test_bow_on_his_back, test_at_ease, test_gear_between_ticks.** What is not named here is free.
+
+**test_bow_on_his_back: old, not this commit's.** The shortbow with the crossbow hung on him (BB1 4.7 degrees, BB2 6.2 degrees): the same two rows with the same numbers are red on the base fab4e31a8e (GT7, RES_1231_182152_weapons-p5c_gt7). Green on 91e72bf5c (30 December), so it came with batch 11's join.
 
