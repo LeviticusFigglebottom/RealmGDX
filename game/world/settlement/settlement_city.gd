@@ -2025,6 +2025,17 @@ static func ring_corners(g: Ground, poly0: PackedVector2Array, wr: Dictionary, m
 		corners.append([gp - sv * wing_g, "w"])
 		corners.append([gp + sv * wing_g, "w"])
 	corners.sort_custom(func(p: Array, q: Array) -> bool: return _angle_key(p[0] - g.c) < _angle_key(q[0] - g.c))
+	# Where a road runs along the ring to its gate, a corner beyond it is a needle: out and back beside itself. It goes altogether.
+	var ci := 0
+	while cx.design.country_rev >= RegionSwitch.TOWNED and ci < corners.size() and corners.size() > 8:
+		var tip: Vector2 = corners[ci][0]
+		var ta := (corners[(ci + corners.size() - 1) % corners.size()][0] as Vector2) - tip
+		var tc := (corners[(ci + 1) % corners.size()][0] as Vector2) - tip
+		if String(corners[ci][1]) == "" and ta.normalized().dot(tc.normalized()) > 0.9:
+			corners.remove_at(ci)
+			ci = maxi(ci - 1, 0)
+		else:
+			ci += 1
 	# A spike is blunted: two runs that met at less than a right angle would stand in each other (a hull cut at a river makes them).
 	var blunt: Array = []
 	for bi in corners.size():
@@ -2363,6 +2374,8 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 		for bk0 in bank:
 			if not tw_at.all(func(q8: Vector2) -> bool: return q8.distance_to(bk0) >= 5.0):
 				continue
+			if old_wall and not out.any(func(q9: Dictionary) -> bool: return String(q9["side"]) != "corner" and (q9["pos"] as Vector2).distance_to(bk0) < SCRAP_BY_M):
+				continue                                   # what came down to the water here was a scrap
 			for back: float in ([0.0, 1.0, 2.0, 3.0, 4.0] if cx.design.country_rev >= RegionSwitch.TOWNED else [0.0]):      # where the water's edge will not have it, a step or two up the wall
 				var bk: Vector2 = bk0 + (bank_in[bk0] as Vector2) * back
 				if b.wall_part(String(wr["tower"]), "", bk, (bk - g.c).normalized(), 1.0, relief + 1.0, false, "corner", out, id, [], null, tower_y.call(bk)):
@@ -2654,6 +2667,11 @@ class Build:
 			path_pts.append(Vector2(snappedf(pp.x, 0.25), snappedf(pp.y, 0.25)))
 		var grp := SettlementPlanner._group(cx, pos, si, 0.0)
 		var bid := "%s_b%d" % [sid, n]
+		if cx.design.country_rev >= RegionSwitch.TOWNED:      # a house taken down again leaves its number free, not another's
+			var nr := n
+			while buildings.any(func(o7: Dictionary) -> bool: return String(o7["id"]) == bid):
+				nr += 1
+				bid = "%s_b%d" % [sid, nr]
 		var d := String(extra.get("district", district_at(pos)))
 		var bst := style.duplicate()
 		var w := _wealth_at(d, role, pos, n)

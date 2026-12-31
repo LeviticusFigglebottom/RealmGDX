@@ -3680,7 +3680,7 @@ func _winding(pts: PackedVector2Array, from_start: bool, node: int, next: int) -
 	# The gate may stand on the bend's far flank, itself aside: from the square to it the way is a ruler again. It swings back before the gate then.
 	var gate_m := far_m * GATE_AT
 	if absf(by) > BENT_M:                     # (or the way's own bend takes the swing back: then to the other side)
-		for other: Array in [[by, gate_m], [-by, far_m], [-by, gate_m]]:
+		for other: Array in [[by, gate_m], [-by, far_m], [-by, gate_m], [by * 1.6, gate_m], [-by * 1.6, gate_m]]:
 			if _aside(out, gate_m) >= BENT_M + 1.0:      # (its corners are rounded yet, which takes some of it)
 				break
 			var one := _swung(fine, other[0], other[1])
