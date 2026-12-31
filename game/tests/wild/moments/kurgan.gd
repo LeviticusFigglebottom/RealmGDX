@@ -85,6 +85,7 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 			break
 		print("    ride %d: %d stones, %s" % [night + 1, m.next, "over" if m.mode != m.RACE else "still riding"])
 		await t.until(p, func() -> bool: return m.mode != m.RACE, 260.0)
+		await t.to_hour(p, 21.5)
 		await _meet(t, p, m)
 	t._gate("KU5", m.next == 9, "all nine, in their order", "next %d, the lord %s, %.0f s" % [m.next, "home" if m.lord_home else "at %.0f m" % m.lord_s, m.time - m.began])
 	await t.until(p, func() -> bool: return m.lord_home, 60.0)
