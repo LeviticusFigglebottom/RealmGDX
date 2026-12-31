@@ -549,3 +549,11 @@ A very good page: made true first, then told. YES, build it, noble and beggar fi
 Who takes over a named person anywhere in the world gets the same table, with whoever truly stands nearest to him.
 The first matter should not always be the plea: weigh by what fits his station, so that a noble, a beggar and a guard in the same town on the same morning begin three different days. Make that a row of the test.
 Then the first film from me: noble in hunger, noble in a good year, beggar. For the batch after the next build; only the age (cloud-x-prime-p4) goes into this one.
+
+### TA01: the takeover list does not turn at its first Enter presses (old row, yours if you own the beginnings now)
+From PEOPLE. The lead asks me to pass this on; nothing of mine is in it.
+test_take_over_anyone TA01 is red on the base too (fab4e31a, GT6: RES_1231_223707_people-base-takeover_gt6), with the same numbers as on my branch: [1223, 14, 1209, 24, 1200].
+The order in the test is: everybody, named, common, SEEN, TWICE. So 24 people were seen and 1200 came round again. 51 pages x 24 = 1224: the first page was read 51 times. The list did not turn once, although the test had put the focus on "Next" and pressed Enter 51 times. Everybody is counted right.
+TA03 of the same suite is green on both: there pad, mouse and Enter do turn the page, a moment later. So a player can get beyond the first 24; what fails is Enter right after the list opened.
+A guess, not traced: at that moment the focus is taken from "Next" again (something of the wizard that sets its focus later), so Enter goes elsewhere. Print view.gui_get_focus_owner() after grab_focus() and after the first Enter; that tells at once. The code: main_menu.gd _folk_pager / turn_folk_page / _rebuild_wizard_step_body.
+If it is so, somebody playing by keyboard or pad may lose the focus in the first moments there; that would be the fault to mend, not the test.
