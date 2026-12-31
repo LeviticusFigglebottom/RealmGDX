@@ -941,7 +941,19 @@
   "red_paint_pot": {"name": "Little pot with red in it", "desc": "Enough for one hand. One is not to tell anybody."},
   "soot_kings_head": {"name": "Piece of soot with a king's head in it", "desc": "The wrong way round, and very sharp. It is what gold leaves behind if one lies on it for long enough."},
   "thin_grey_scale": {"name": "Grey scale, worn thin", "desc": "As big as a hand. One side is worn quite smooth, from lying round something for a very long time."},
-  "worn_rung": {"name": "Rung, worn thin", "desc": "It is worn in two places, by feet. On the one side it is worn in a third, by a hand that held it from below."}
+  "worn_rung": {"name": "Rung, worn thin", "desc": "It is worn in two places, by feet. On the one side it is worn in a third, by a hand that held it from below."},
+  "chin_hair": {"name": "One long hair, tied in a knot", "desc": "She pulled it out herself and gave it to you. \"There,\" she said. \"But that was all the beauty you get.\""},
+  "jobsts_crust": {"name": "Heel of Jobst's last loaf", "desc": "It crackles now and then in your pack. There is caraway in it, and you are not to say where you have that from."},
+  "red_grain": {"name": "Three grains of the old red", "desc": "Small, and nearly red. Everybody had said that there was none left, and everybody had only asked everybody else."},
+  "white_whisker": {"name": "White whisker", "desc": "It lay on her sleeve. Nineteen years old, and it still turns toward butter."},
+  "witchs_pipe": {"name": "Witch's pipe", "desc": "Bitten through on the left by teeth that she has not got yet."},
+  "witchs_trout": {"name": "Trout, for the rent", "desc": "There were two. He looked at you for some time and then pushed the smaller one across."},
+  "bent_whistle": {"name": "Whistle with a bend in it", "desc": "Whittled by a boy who was thinking of something else. It has one note, and that one goes up at the end."},
+  "blue_slipper": {"name": "Ribbon of a blue slipper", "desc": "She kept the slipper, and cut you off the ribbon. It ties itself, if one hums."},
+  "hay_knot": {"name": "Knot of hay", "desc": "It got caught on your boot when it ran. If one holds it to the ear there is a cow in it."},
+  "hour_shell": {"name": "Shell of an hour", "desc": "Thin as an egg's, and still warm. It is quite empty. You have had it all."},
+  "pin_bell": {"name": "Bell as large as a pinhead", "desc": "It rings when somebody near you has something behind his back."},
+  "wednesday_leaf": {"name": "Leaf from last Wednesday", "desc": "It fell on your knee between three and four. It is always a little sunny on one side."}
  },
  "instance_grammar": {
   "victim_belongings": [

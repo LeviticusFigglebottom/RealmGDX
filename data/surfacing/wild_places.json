@@ -768,7 +768,19 @@
   "red_paint_pot": "a little pot with red in it",
   "soot_kings_head": "a piece of soot with a king's head in it",
   "thin_grey_scale": "a grey scale, worn thin",
-  "worn_rung": "a rung, worn thin"
+  "worn_rung": "a rung, worn thin",
+  "chin_hair": "one long hair, tied in a knot",
+  "jobsts_crust": "the heel of Jobst's last loaf",
+  "red_grain": "three grains of the old red",
+  "white_whisker": "a white whisker",
+  "witchs_pipe": "a witch's pipe",
+  "witchs_trout": "a trout, for the rent",
+  "bent_whistle": "a whistle with a bend in it",
+  "blue_slipper": "the ribbon of a blue slipper",
+  "hay_knot": "a knot of hay",
+  "hour_shell": "the shell of an hour",
+  "pin_bell": "a bell as large as a pinhead",
+  "wednesday_leaf": "a leaf from last Wednesday"
  },
  "templates": {
   "shrine": {
