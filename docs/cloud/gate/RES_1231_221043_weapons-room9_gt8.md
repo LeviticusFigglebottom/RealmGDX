@@ -1,4 +1,4 @@
-# Result 1231_221043_weapons-room9_gt8 (part, 1 to come, 22:36 UTC, by GT8)
+# Result 1231_221043_weapons-room9_gt8 (part, 1 to come, 22:37 UTC, by GT8)
 - branch: claude/prod-weapons-p8@d64432c0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -44,4 +44,6 @@ WHOLE OR GONE: 29 checks, 2 failed
 **Taken by GT8, 22:12 UTC: test_room_lens, test_tall_foe_in_hall, test_whole_or_gone, test_room_lens_places.** What is not named here is free.
 
 **test_tall_foe_in_hall: 2 of 7 red, both TF2, and better than on every room sha before** (rooms 4 and 6 to 8 at GT6). With a view of its own: 43 of 1238 ticks, 0.22 s on end at most (101 to 322 ticks before). Without one: 30 ticks, 0.17 s on end (99 to 309 ticks and 0.85 to 1.60 s before). What is left is named "he is not in it" in both, and in one "soles". TF1 (the foe whole in all 24 looks) and TF3 are green.
+
+**test_whole_or_gone: 27 green, 2 red, both WG8 by one single tick** (0.42 s on end, to the hero's room of the Flagon's upper floor, with and without a view of its own). WG2, red on room8 (b9f840b9) in four rows, is green; WG8 was 4 and 5 ticks there.
 
