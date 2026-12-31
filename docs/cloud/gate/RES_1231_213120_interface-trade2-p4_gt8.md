@@ -1,4 +1,4 @@
-# Result 1231_213120_interface-trade2-p4_gt8 (part, 1 to come, 21:56 UTC, by GT8)
+# Result 1231_213120_interface-trade2-p4_gt8 (FINAL, 23:29 UTC, by GT8)
 - branch: claude/prod-interface-p4@2aac040f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_boss_encounters_integrated | PASS | 0 | 71 | 0 | 0 |
 | test_db_bosses_unit | PASS | 0 | 57 | 0 | 0 |
 | test_told_spell_keys | PASS | 0 | 220 | 0 | 0 |
+| test_trade_window | PASS | 0 | 57 | 0 | 0 |
 
 **test_a_fight_won** (rc=143, 969 s)
 ```
@@ -33,6 +34,10 @@ SUMMARY: 42/42 PASS, 0 FAIL
 ```
 
 **test_told_spell_keys** (rc=0, 220 s)
+```
+```
+
+**test_trade_window** (rc=0, 57 s)
 ```
 ```
 
