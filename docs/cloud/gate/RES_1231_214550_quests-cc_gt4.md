@@ -4,6 +4,8 @@
 
 test_orientation_line, test_own_life_unasked, test_own_life_beggar: superseded by 1231_215034_quests-ff, run there on 1e4043fb.
 
+**test_talk_scenes on 76dd2bb5: 23 of 30. TS7 (Wilkin) is green now. Six reds are TS6 again and one TS9, and I read them as the same cause with another scene:** this time the debt of the hero's own past stands on Marta's page ("It's still a hundred and twenty coppers", rows pay, later, refuse, how), where the test expects its example scene; before, it was `wilkin_marta`. Each new scene of hers will do that. The test only adds its own owner (`ts.own("example", o)`); if it first put the others aside (TalkScenes keeps them in `_owners`), no later scene could stand before it. Read from the code, not tried. The clicks on Leave (TS6, TS9) are the small window of a headless game, known.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_talk_scenes | - | RED (exit 1) | 305 | 5.9 | 0 | - | 76dd2bb5 |
