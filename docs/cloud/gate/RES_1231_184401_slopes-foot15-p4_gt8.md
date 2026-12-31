@@ -57,5 +57,5 @@ FAIL WF1 a player in the notch with a lip of 1.00: ways that bring him out [1, 3
 
 **test_falls_footing: FF1 is the one red row, and the rock is no longer its cause.** 2 of 62,798 places hold a man, both beside each other at (-108.5, 20.9, -170.5) and (-108.25, 20.9, -170.5); in all looks he touches only `Flora_1_0_open` at 90 degrees: a plant's body on both sides, not FallsRockBody. The place held on edb4bd56 (-69.5, 11.2, -174.75) is not in the list any more.
 
-**test_work_free_notch: two rows red.** A player in the notch with a lip of 1.00 does not come out by four of the ways listed; a townsman gets out of 6 of 9 notches, never of the three with way 1. The newer 655c6023 (1231_192136_slopes-notch17-p4) and 3885b208 (foot16: rim and footing) are taken by GT8.
+**test_work_free_notch: two rows red.** A player in the notch with a lip of 1.00 comes out by ways 1, 3, 5, 7 only, not by 0, the open side (with lips of 0.60 to 0.95 he does); a townsman gets out of 6 of 9 notches, never of the three with way 1. The newer 655c6023 (1231_192136_slopes-notch17-p4) and 3885b208 (foot16: rim and footing) are taken by GT8.
 
