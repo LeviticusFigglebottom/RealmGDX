@@ -25,6 +25,9 @@ var last_progress := 0
 var _doing := ""
 var whole := false                # --whole
 var style := "guard"               # --style=: "guard" waits behind his guard for the opening, "swing" strikes whenever nothing is on its way
+const SLOW_MS := 200
+var _was := [0, 0]                 # when the last frame below was over, and what the proof bot had thought by then
+var slow_game: Array = []          # the long frames with the bot's thinking taken off (ms)
 var _ward_again := 0               # frames_below from which he looks for a way to the ward's stone or bowl again
 var _let_be: Dictionary = {}       # foe id -> frames_below until which he leaves it (he cannot get at it)
 var out := {fights = 0, falls = 0, killed_by = [], found = [], no_words = 0, step_fallbacks = 0, lost_s = 0.0, prompts = {}, puzzles_seen = 0, secrets = 0,
@@ -88,10 +91,21 @@ func _me() -> Vector3:
 	return p.v.player_actor.global_position
 
 
+## What the proof bot has spent on its map and its ways so far (ms): that is the tool's and no player ever waits for it.
+func _own_ms() -> int:
+	return 0 if bot == null else int(bot.prof.get("refresh", 0)) + int(bot.prof.get("flood", 0))
+
+
 func _step(n := 1) -> void:
 	for _i in n:
 		await p.frames(1)
 		frames_below += 1
+		var own := _own_ms()
+		var took := Time.get_ticks_msec() - int(_was[0])
+		if int(_was[0]) > 0 and took - (own - int(_was[1])) > SLOW_MS:
+			slow_game.append(took - (own - int(_was[1])))
+			print("PLAY_SLOW %d ms between two frames, %d of them this tool's own search for ways; %s" % [took, own - int(_was[1]), sd.room_at(slot, _me()) if sd != null else ""])
+		_was = [Time.get_ticks_msec(), own]
 		if whole and p.v.player_actor.downed_t < 0.0:
 			p.v.player_actor.vitals.hp = p.v.player_actor.vitals.max_hp
 		if frames_below % 600 == 0:
@@ -830,6 +844,8 @@ func _finish(kind: String, size: String, tier: int, plan: Dictionary) -> void:
 	out["levels"] = (plan.levels as Array).size()
 	out["rooms"] = "%d/%d" % [seen, rooms]
 	out["minutes"] = snappedf(frames_below / 3600.0, 0.1)
+	slow_game.sort()
+	out["slow_frames"] = {n = slow_game.size(), worst_ms = slow_game.back() if not slow_game.is_empty() else 0}
 	out["errors"] = p.trap.count
 	out["error_lines"] = p.trap.lines.slice(0, 3)
 	print("PLAY_ROW " + JSON.stringify(out))
