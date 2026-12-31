@@ -157,7 +157,11 @@ func _walk(to: Vector3, stop: float) -> String:
 	away.y = 0.0
 	a.global_position = _free_beside(a, Vector3(to.x, a.global_position.y, to.z), away.normalized(), stop)
 	a.velocity = Vector3.ZERO
-	await _frames(6)
+	for _i in 180:                     # he came down from the height he was set at while the talk opened, and the lens went after him (AU's trace, FE3)
+		await physics_frame
+		if a.is_on_floor():
+			break
+	await _frames(20)
 	_face(to)
 	await _frames(4)
 	return "set down (%.1f m short)" % best
