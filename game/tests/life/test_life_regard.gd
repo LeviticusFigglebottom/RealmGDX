@@ -274,6 +274,9 @@ func _until_about(kind: String, n := 1) -> void:
 		await _frames(20)
 
 
+const WAY_BACK := "What was shut to you is open"        # (rank_privileges.json recovery_told; "holds a" alone is in any line that holds against, holds all, ...)
+
+
 func _told(what: String) -> int:
 	var n := 0
 	for e: Dictionary in v.session.notice_feed.get_journal(slot):
@@ -524,10 +527,12 @@ func _run() -> void:
 	var body := String((v.hud_orchestrator.interaction_card.get(&"_spec") as Dictionary).get("body", ""))
 	await _press("leave")
 	_credit(700, 400, 6)
-	var rec0 := _told("holds a")
+	var rec0 := _told(WAY_BACK)
 	for _n in 2:
 		await _night()
-	var rec := _told("holds a") - rec0
+	var rec := _told(WAY_BACK) - rec0
+	if rec != 1:                         # which lines, and of which hour, for whoever reads a red row
+		print("  INFO RG10 the way back in the journal: %s" % str(v.session.notice_feed.get_journal(slot).filter(func(e: Dictionary) -> bool: return String(e.get("text", "")).contains("holds a"))))
 	_gate("RG10", fell == 1 and rec == 1 and rate_f == full and String(g10n.get("news", "")) == "fall" and String(g10.get("regard", "")) == "fallen"
 		and _in("talk", "fallen", kind, g10.get("text", "")), "a fall is told once and heard in the talk, its door shuts; the way back is told once",
 		"told %d and %d; room %d; news: %s | %s: %s | hall: %s" % [fell, rec, rate_f, g10n.get("text", ""), same, g10.get("text", ""), body.left(80)])

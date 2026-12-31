@@ -58,6 +58,11 @@ func _frames(n: int) -> void:
 		await process_frame
 
 
+## Seconds of the game since `t0` (a count of its steps): the watch walks and the law beats by them, however slow the box is.
+func _game_s(t0: int) -> float:
+	return float(Engine.get_physics_frames() - t0) / Engine.physics_ticks_per_second
+
+
 func law() -> ValleyLaw:
 	return ValleyLaw.of(v.session)
 
@@ -112,9 +117,9 @@ func _rest() -> int:
 
 ## Waits (real frames on the living clock) for a manned stall that `want` accepts. {i, front, keeper} or {}.
 func _manned_stall(want: Callable, timeout_s := 240.0) -> Dictionary:
-	var t0 := Time.get_ticks_msec()
+	var t0 := Engine.get_physics_frames()
 	var seen := {}
-	while float(Time.get_ticks_msec() - t0) / 1000.0 < timeout_s:
+	while _game_s(t0) < timeout_s:
 		var mod := life().minute_of_day(v)
 		if mod < 7 * 60 + 40 or mod >= 17 * 60:
 			await _frames(10)
@@ -290,15 +295,15 @@ func _run() -> void:
 		"the theft is witnessed and named: a bounty, wares marked stolen", "witnesses=%d by_till=%s bounty=%d stolen=%d hue=%s" % [(rec.get("witnesses", []) as Array).size(), str(_by_till), b1, stolen1, str(rec.get("hue_and_cry", ""))])
 
 	# ---- LW4-LW5: the watch comes; go quietly ----
-	var t0 := Time.get_ticks_msec()
+	var t0 := Engine.get_physics_frames()
 	var arrested := false
-	while float(Time.get_ticks_msec() - t0) / 1000.0 < 240.0:
+	while _game_s(t0) < 240.0:
 		await _frames(5)
 		if dp().is_card_open() and "arrest:jail" in LJ.card_ids(v):
 			arrested = true
 			break
 	var g := v.session.deeds.arrest_goal(slot)
-	_gate("LW4", arrested, "the watch comes and the arrest card offers to go quietly", "%s after %.0f s" % [String(g.get("guard_name", "")), float(Time.get_ticks_msec() - t0) / 1000.0])
+	_gate("LW4", arrested, "the watch comes and the arrest card offers to go quietly", "%s after %.0f s" % [String(g.get("guard_name", "")), _game_s(t0)])
 	if not arrested:
 		await _end(j, base_orphans)
 		return
@@ -471,8 +476,8 @@ func _run() -> void:
 		await _press_card("wait_out")
 	var h21 := law().heat()
 	var slept21 := await _rest()
-	var t21 := Time.get_ticks_msec()
-	while law().heat() >= h21 and Time.get_ticks_msec() - t21 < 4000:
+	var t21 := Engine.get_physics_frames()
+	while law().heat() >= h21 and _game_s(t21) < 4.0:
 		await _frames(5)                       # the law's own beat (twice a second) settles the new day
 	_gate("LW21", law().heat() < h21 and law().heat() >= float(ValleyLaw.HEAT_FLOOR[ValleyLaw.SYNDICATE]),
 		"a night later the syndicate's heat falls back toward where it started", "%.2f -> %.2f after %d min" % [h21, law().heat(), slept21])

@@ -15,6 +15,7 @@ extends SceneTree
 ##   LIES   (FELLED forward and back, THROWN) at the end he lies: head, hands, knees and feet on the ground, none in it, none in the air
 ##          and not with both hands away from his sides; not all alike
 ##   FREE   (STRUCK, FIRE) on his feet he stands clear of bench, table and wall
+## STAIR    LEAP, up the inn's stair; planted: the figure is set forward with the body
 ## PLANT    let go in the bench, by the engine's word (25 December): STRUCK is red
 ## Then the hero blocks and strikes: neither T nor AIR.
 ##   godot --headless --fixed-fps 60 --path game --script res://tests/playtest3/test_tpose_detector.gd
@@ -249,6 +250,27 @@ func _run() -> void:
 			n.walk_to = hero.global_position
 	_rows("FIRE", folk.size(), await _watch(folk, 2.5), true)
 	await _back()
+	# Up the inn's stair: who fled up it was set forward by 0.19 m in a tick at every riser, and whether anybody fled that way was chance.
+	for planted: bool in [false, true]:
+		RigActor.steps_eased_along = not planted
+		var climber: Variant = folk.filter(func(n: RigActor) -> bool: return n.name == &"Npc_Mags")[0]
+		climber.global_position = Vector3(-5.7, 3.05, 6.7)
+		climber.velocity = Vector3.ZERO
+		climber.sitting = &""
+		climber.mode = &"walk"
+		climber.walk_to = Vector3(-5.6, 4.6, 9.2)
+		for _i in 10:
+			await physics_frame
+		var steps := int(climber.ground_steps)
+		var from_y: float = climber.global_position.y
+		var up := await _watch([climber] as Array[RigActor], 0.8)      # (two risers; at the top his place at the table has him back)
+		var rose: float = climber.global_position.y - from_y
+		if planted:
+			_ok("PLANT", "set forward by a whole step in one tick: he leaps", not (up.leap as Dictionary).is_empty(), str(up.leap).left(200))
+		else:
+			_ok("STAIR", "LEAP: he goes up the stair without a leap", (up.leap as Dictionary).is_empty() and rose > 0.3 and int(climber.ground_steps) > steps, "%.2f m up in %d steps %s" % [rose, int(climber.ground_steps) - steps, up.leap])
+		await _back()
+	RigActor.steps_eased_along = true
 	NpcScript.gets_up = false
 	RigActor.air_by = &"floor"
 	for n in folk:
