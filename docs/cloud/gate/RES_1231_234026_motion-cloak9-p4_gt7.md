@@ -1,7 +1,28 @@
 # RES 1231_234026_motion-cloak9-p4_gt7
-- **in work, 7 to go**, GT7, 2026-12-31 23:43 UTC. claude/prod-motion-board-p4 5aae8f20a. **Taken by GT7, 23:41 UTC: test_roll_cloak, test_cloak_under_board, test_cloak_rider, test_cloak_falls, test_cloak_statures, test_shoulder_closed, test_every_script_loads.** What is not named here is not mine.
+- **in work, 6 to go**, GT7, 2026-12-31 23:45 UTC. claude/prod-motion-board-p4 5aae8f20a. **Taken by GT7, 23:41 UTC: test_roll_cloak, test_cloak_under_board, test_cloak_rider, test_cloak_falls, test_cloak_statures, test_shoulder_closed, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **1 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+## Lines asked for
+
+`test_roll_cloak`, every line:
+```
+       ahead: { &"over": -0.11344242811203, &"at": 0.28333333333333, &"under": 0.00366670593619, &"seen": 34, &"late": 0.01666666666667, &"hangs": 0.12 }
+       back: { &"over": -0.08181226968765, &"at": 0.2, &"under": 0.00017576247454, &"seen": 34, &"late": 0.01666666666667, &"hangs": 0.10333333333333 }
+       left: { &"over": -0.04369806051254, &"at": 0.28333333333333, &"under": 0.00017576247454, &"seen": 34, &"late": 0.01666666666667, &"hangs": 0.02 }
+       ahead as it was: { &"over": 0.73627810239792, &"at": 0.15, &"under": -0.75187011480331, &"seen": 34, &"late": 0.0, &"hangs": 0.13666666666667 }
+       back as it was: { &"over": 0.72155468225479, &"at": 0.33333333333333, &"under": -0.75858422040939, &"seen": 34, &"late": 0.0, &"hangs": 0.12 }
+       left as it was: { &"over": 0.74320749998093, &"at": 0.15, &"under": -0.76878472089767, &"seen": 34, &"late": 0.0, &"hangs": 0.03666666666667 }
+  [PASS] RC1 ahead: the hem at most -0.11 m over the highest of him (at 0.28 s), 0.00 m over the floor at the lowest, 34 ticks
+  [PASS] RC2 ahead: it goes round him 0.02 s after he goes over, and hangs 0.12 s after the roll
+  [PASS] RC1 back: the hem at most -0.08 m over the highest of him (at 0.20 s), 0.00 m over the floor at the lowest, 34 ticks
+  [PASS] RC2 back: it goes round him 0.02 s after he goes over, and hangs 0.10 s after the roll
+  [PASS] RC1 left: the hem at most -0.04 m over the highest of him (at 0.28 s), 0.00 m over the floor at the lowest, 34 ticks
+  [PASS] RC2 left: it goes round him 0.02 s after he goes over, and hangs 0.02 s after the roll
+  [PASS] PLANT as it was, going back: 0.72 m over him
+  [PASS] RC3 no breath: his hips go down 0.28 m by 0.08 s, half a second on -0.012 m, no roll
+ROLL_CLOAK_SUMMARY: passed=8 failed=0
+```
 
 ## Red
 none
@@ -9,4 +30,4 @@ none
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-none yet
+| test_roll_cloak | 5aae8f20a | pass | 40 | 3.5 | 0 |
