@@ -1,6 +1,6 @@
-# Result 1231_214550_quests-cc_gt6 (part, 1 to come, by GT6)
+# Result 1231_214550_quests-cc_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-quests-p4 @ 76dd2bb5; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_martas_room, test_own_past, 21:46 UTC. **What is not named here is free.**
 
@@ -11,12 +11,22 @@ taken by GT6: suites test_martas_room, test_own_past, 21:46 UTC. **What is not n
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_martas_room | 76dd2bb5 | **FAIL** rc=1 | 138 | 6.2 | 0 |
+| test_own_past | 76dd2bb5 | **FAIL** rc=4 | 704 | 5.2 | 0 |
 | test_martas_room (presses_the_new_row) | 76dd2bb5 | pass | 159 | 6.2 | 0 |
 
 **test_martas_room** @ 76dd2bb5 (rc=1, 138 s)
 ```
   [FAIL] MR4 :: in the village the same word and the same night -- [72057594037927937, ["scene:row:who", "scene:row:bed", "farewell"], ["scene:row:who", "scene:row:bed", "farewell"], 123, 116]
 MARTAS ROOM: FAIL (7 checks, 1 failed)
+```
+
+**test_own_past** @ 76dd2bb5 (rc=4, 704 s)
+```
+  [FAIL] OP3 he has said that he goes -- { "heard": 1, "spoke": 1 }
+  [FAIL] OP3 the row is on the page, and they do not begin with it -- [["scene:row:bed", "scene:row:go_late", "scene:row:no", "farewell"], "You\'re back. Sit down."]
+  [FAIL] OP3 and their own page is there again -- ["scene:row:bed", "scene:row:go_late", "scene:row:no", "farewell"]
+  [FAIL] OP8 and nobody of the walked town says he owes them too -- [[], "marta_quillfeather"]
+== own past: 4 FAILED ==
 ```
 
 test_martas_room (presses_the_new_row) @ 76dd2bb5, lines asked for:
