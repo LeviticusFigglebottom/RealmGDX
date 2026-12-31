@@ -1,6 +1,6 @@
 # Result 1231_190343_interface-trade_gt6 (complete, by GT6)
 - branch: claude/prod-interface-p4 @ 76ae232f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_pointer_rule, test_trade_window, test_mouse_business, test_mouse_every_page, 19:12 UTC. **What is not named here is free.**
 
@@ -17,7 +17,7 @@ taken by GT6: suites test_pointer_rule, test_trade_window, test_mouse_business, 
 | test_trade_window | 76ae232f | pass | 48 | 3.4 | 0 |
 | test_mouse_business | 76ae232f | **FAIL** rc=5 | 165 | 4.7 | 0 |
 | test_mouse_every_page | 76ae232f | **FAIL** rc=43 | 347 | 5.2 | 0 |
-| test_mouse_business (T) | fc313bc5 | **NOT RUN** | 0 |  | 0 |
+| test_mouse_business (T) | fc313bc5 | pass | 181 | 4.7 | 0 |
 
 **test_mouse_business** @ 76ae232f (rc=5, 165 s)
 ```
@@ -120,13 +120,28 @@ test_mouse_every_page @ 76ae232f, lines asked for:
 EVERY_PLACE_VALLEY_SUMMARY: passed=457 failed=43 cut=0
 ```
 
-**test_mouse_business (T)** @ fc313bc5 (rc=-1, 0 s)
-```
-worktree: fatal: invalid reference: fc313bc5064e94a7690a974a4940dae81f869e5e
-
-```
-
 test_mouse_business (T) @ fc313bc5, lines asked for:
 ```
-(none printed)
+  PASS: MB2 he has two things to lay in the chest (5)
+  KNOWN MB2 a thing dragged into the empty chest is not taken
+  PASS: MB2 'Heel of bread' clicked goes into the chest 
+  PASS: MB2 and there is another
+  PASS: MB2 'Heel of bread' dragged from the pack beside it lies there (2)
+  PASS: MB2 a click takes one out again 
+  PASS: MB5 each of the 5 signs for a mark takes a click
+  PASS: MB5 the marks laid stand in the list (5)
+  PASS: MB5 planted: without the room kept the signs step under the pointer ([628.0, 604.0])
+  PASS: MB5 the wheel brings the land nearer (362 m -> 257 m wide)
+  PASS: MB5 a drag moves the land ((-128.0, -74.0) -> (-122.0, -66.0))
+  PASS: MB5 a click on the place's sign chooses it (216172782113783809, 216172782113783809)
+  PASS: MB7 the talk has choices (21)
+  PASS: MB7 the first question asked by a click is answered 
+  PASS: MB7 farewell by a click ends the talk 
+  PASS: MB12 the photo mode stands
+  PASS: MB12 a drag turns the camera (35.0 -> -15.0)
+  PASS: MB12 'Filter' changes it (natural -> parchment_sepia) 
+  PASS: MB12 the card hidden by a click comes back with the next 
+  PASS: MB12 a click takes the picture (1) 
+  PASS: MB12 a click leaves the photo mode 
+MOUSE_BUSINESS_SUMMARY: passed=57 failed=0 cut=0
 ```
