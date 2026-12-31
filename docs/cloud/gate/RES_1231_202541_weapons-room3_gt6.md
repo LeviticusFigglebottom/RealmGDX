@@ -10,7 +10,7 @@ taken by GT6: suites test_room_lens, test_room_lens_places, test_whole_or_gone, 
 - WG8, a wall beside the lens: down and back 232 ticks, 2.98 s on end, 38 % of the picture (193 ticks and 2.33 s on 6906f475: a little longer now); **new on the upper floor:** 52 ticks, 0.88 s on end, looking round in the passage.
 - WG5: in the corner he stays in the picture; the row asks for his own eyes. The two rules still contradict each other (test_room_lens RL4 is green with the opposite), see RES_1231_195516_weapons-places_gt6.
 
-test_room_lens_places had not begun and runs on the newer 9536648a (1231_204024_weapons-room4); the five other suites of that request are free.
+test_room_lens_places had not begun and runs on the newest fb4f15ba (1231_204953_weapons-room5).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
