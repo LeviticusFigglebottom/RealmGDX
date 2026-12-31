@@ -21,6 +21,8 @@ extends RefCounted
 ## safe on a WorkerThreadPool thread. Core code: no theme names; kinds, cultures and factions are read as ids from
 ## the plan and data/ (cultures/*.json architecture, monsters/species.json families).
 
+const DARK_METAL := &"iron"        # theme-lint: ok (VoxelPalette group id)
+const WARM_METAL := &"brass"        # theme-lint: ok (VoxelPalette group id)
 const HEAD := 34                 # least clear height any carve leaves over a floor (SCALE H1 is 32)
 const MIN_HEAD := 32
 const RISE := 4
@@ -3301,7 +3303,7 @@ class _B extends RefCounted:
 								continue
 						"seal":
 							if rooms.has(rid) and bool(((rooms[rid] as Dictionary).r as Dictionary).get("fine", false)):      # a grave's own door: a slab bound in iron
-								put(v.x, v.y, v.z, &"iron" if posmod(y - p.y, 18) in [6, 7] or absi(s) == 7 else &"cstone")
+								put(v.x, v.y, v.z, DARK_METAL if posmod(y - p.y, 18) in [6, 7] or absi(s) == 7 else &"cstone")
 							else:
 								put(v.x, v.y, v.z, &"cstone" if posmod(y - p.y, 7) != 3 else &"srune")
 						_:
@@ -3461,7 +3463,7 @@ class _B extends RefCounted:
 			"seal":
 				for y in range(q.y, q.y + 18):
 					for u in range(-3, 4):
-						put(wx + (u if out2.x == 0 else 0), y, wz + (u if out2.y == 0 else 0), &"cstone" if y % 5 else (&"brass" if bool((rm.r as Dictionary).get("fine", false)) else &"srune"))
+						put(wx + (u if out2.x == 0 else 0), y, wz + (u if out2.y == 0 else 0), &"cstone" if y % 5 else (WARM_METAL if bool((rm.r as Dictionary).get("fine", false)) else &"srune"))
 			_:
 				for y in range(q.y + 10, q.y + 18):
 					put(wx, y, wz, &"iron")

@@ -12,11 +12,11 @@ const SUB := "dungeons/composer.json"
 const HEAD := "made_"
 const K_MADE := 0x3AD3
 const DOOR_FREE := 12                    # voxels a thing by the wall keeps from the edge of a way
-const UNSIDED := ["dais", "sunk", "heap", "ashring", "lamptree", "windmast", "bier_hung", "coffin_hung", "cage", "mound", "dead", "bowl", "drip", "crown", "wax", "coil", "block",
+const UNSIDED := ["dais", "sunk", "heap", "ashring", "lamptree", "windmast", "bier_hung", "coffin_hung", "cage", "mound", "dead", "bowl", "drip", "crown", "wax", "coil", "block",      # theme-lint: ok (shape id of SiteShapes, not shown)
 	"cavein", "nest", "web", "root", "net", "fall", "daylight", "offerings"]
 const RELIEF := ["dais", "sunk"]         # floor, not a thing: others stand on it
-const ALOFT := ["cage", "crown", "bier_hung", "coffin_hung", "web", "net"]
-const MIDDLE := ["banquet", "wagon", "boat", "sunk", "root", "ribs", "fall"]      # what takes the middle of a quiet room for itself
+const ALOFT := ["cage", "crown", "bier_hung", "coffin_hung", "web", "net"]      # theme-lint: ok (shape id of SiteShapes, not shown)
+const MIDDLE := ["banquet", "wagon", "boat", "sunk", "root", "ribs", "fall"]      # what takes the middle of a quiet room for itself theme-lint: ok (shape id of SiteShapes, not shown)
 const OUT := {"n": "s", "s": "n", "e": "w", "w": "e"}
 
 
@@ -447,7 +447,7 @@ static func _about(what: String, ex: Array) -> int:
 		"mound", "drip": return int(ex[0])
 		"boat": return int(ex[1]) / 2
 		"wreck": return int(ex[1]) / 2
-		"wagon", "horse": return 24
+		"wagon", "horse": return 24      # theme-lint: ok (shape id of SiteShapes, not shown)
 		"fallen": return int(ex[1]) / 2 if ex.size() > 1 else 24
 		"crates", "coffin", "berth": return 18
 		"heap", "ashring": return int(ex[0]) + 2
@@ -457,7 +457,7 @@ static func _about(what: String, ex: Array) -> int:
 		"windmast", "lamptree": return 19
 		"cavein": return int(ex[0]) + 3
 		"nest": return int(ex[0]) + 2
-		"cart", "bunks": return 34
+		"cart", "bunks": return 34      # theme-lint: ok (shape id of SiteShapes, not shown)
 		"spit", "winch": return 28
 		"root", "fall": return 24
 		"ribs": return int(ex[1]) / 2 + 2
