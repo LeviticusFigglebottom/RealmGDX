@@ -917,6 +917,8 @@ func _move(dt: float) -> void:
 		way = _way.step(self, move_dir, move_speed, dt)
 	else:
 		_way.bend = 0.0
+		if _shun_t > 0.0:
+			way = _past_notch(dt)
 	var want := way * move_speed * busy_slow
 	if is_swimming:
 		want *= float(athletic_mods.get("swim_mult", 1.0))  # cloud SK: the stroke
@@ -1669,13 +1671,20 @@ var _floor_t := 0.0
 var _wedge_low := INF                # the lowest his feet were in this hanging
 var _wedge_way: Array[Vector3] = []
 var _stood_y := INF
+const SHUN_S := 2.0
+var _shun_t := 0.0                   # so long yet he keeps out of the notch he left
+var _shun := Vector3.ZERO
 
 func _work_free(vy: float, dt: float) -> void:
 	if works_free and (leaping() or climbing()):
 		_wedge_way.clear()
 		_wedge_at = Vector3.INF
 		return
-	_floor_t = _floor_t + dt if is_on_floor() else 0.0
+	var on_ground := is_on_floor()
+	# Pressed against one of the two faces he "has a floor" (their pushes add up to one that stands upright), and hung there all the same.
+	if on_ground and works_free and move_dir.length_squared() > 0.01 and get_position_delta().length() < 0.2 * dt and not _ground_about():
+		on_ground = false
+	_floor_t = _floor_t + dt if on_ground else 0.0
 	if not works_free or in_water or saddle != null or sitting != &"" or _floor_t > WEDGE_FOOT_S:
 		if _floor_t > WEDGE_FOOT_S or in_water:
 			_stood_y = global_position.y
@@ -1693,6 +1702,8 @@ func _work_free(vy: float, dt: float) -> void:
 		_peak_fall_speed = 0.0
 		if global_position.distance_to(to) < 0.01:
 			_wedge_way.remove_at(0)
+			if _wedge_way.is_empty() and slot < 0:
+				_shun_t = SHUN_S
 		return
 	# He hangs who gets neither aside nor down, whatever he does upward: every jump out of a notch that fell back into it had begun it anew.
 	if not _wedge_at.is_finite() or Vector2(_wedge_at.x - global_position.x, _wedge_at.z - global_position.z).length() > WEDGE_ROOM or global_position.y < _wedge_low - WEDGE_ROOM:
@@ -1745,9 +1756,33 @@ func _work_free(vy: float, dt: float) -> void:
 					_wedge_way = [global_position + up, ends.origin]
 		if not _wedge_way.is_empty():
 			freed += 1
+			_shun = global_position
 			return                                                   # the lowest lip that serves
 		if lift >= most:
 			break
+
+
+## A townsman whose way leads on over the notch he has just left does not walk back into it at once: a step away from it, and he goes along it.
+func _past_notch(dt: float) -> Vector3:
+	_shun_t -= dt
+	var off := Vector3(global_position.x - _shun.x, 0.0, global_position.z - _shun.z)
+	if off.length() < 0.01 or off.length() > 1.5 or move_dir.dot(off) >= 0.0:
+		return move_dir
+	var out := off.normalized()
+	if off.length() < 0.75:
+		return out * 0.6 if _firm_under(global_position + out * 0.35, cos(floor_max_angle)) else Vector3.ZERO
+	return move_dir - out * move_dir.dot(out)
+
+
+## Whether anything he could stand on lies under him: under his middle, or under the round of his foot (on a rim, on a beam).
+func _ground_about() -> bool:
+	var firm := cos(floor_max_angle)
+	if _firm_under(global_position, firm):
+		return true
+	for k in 8:
+		if _firm_under(global_position + Vector3.RIGHT.rotated(Vector3.UP, TAU * float(k) / 8.0) * RADIUS * 0.9, firm):
+			return true
+	return false
 
 
 ## Whether there is ground to stand on under his middle: on a lip's edge his round foot holds as well, with him over the notch yet.
