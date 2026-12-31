@@ -368,6 +368,7 @@ func _his_people(most: int) -> Dictionary:
 # ------------------------------------------------------------------ BK5
 
 var most_out := 0                     # the most of his people who fought at once in the last duel
+var lost_health := 0.0               # what the hero has lost in all duels so far
 var planted_paper_guard := false      # a guard that stops nothing: what is blocked hurts as if there were none
 
 
@@ -394,6 +395,7 @@ func _duel(style: String, cfg: Dictionary) -> Dictionary:
 		most_out = maxi(most_out, bl._out_now())
 		if String(ev.attacker_id) == bl.boss_id:
 			how[String(ev.result)] = int(how.get(String(ev.result), 0)) + 1
+		lost_health += float(ev.get("hp_lost", 0.0))
 		if planted_paper_guard and String(ev.result) in ["blocked", "guard_break"]:
 			bot.hero.vitals.hp = maxf(0.0, bot.hero.vitals.hp - float(ev.damage)))
 	if style != "stranger":
@@ -457,6 +459,26 @@ func _duels(_seed_v: int) -> void:
 	var paper := _duel("guard", up)
 	planted_paper_guard = false
 	_ok(not (bool(paper.won) and answered_by("guard", paper.how) and int(paper.phase) == 2), "BF5 planted: a guard that stops nothing does not beat him, and the row would be red", "won %s, %s, boss %d%%" % [paper.won, str(paper.how), int(100.0 * float(paper.boss))])
+	# a shield is a good help and not the whole answer: a poor reader who only stands behind it does not nearly always win
+	var poor := cfg.duplicate(true)
+	poor.duels.styles["guard"] = {"guard_up": true, "read_tell": 0.2, "react_jitter_s": 0.1}
+	var kr := DbBossBook.def_of("barrow_king")
+	var rule: Dictionary = kr.get("shield", {})
+	var won := [0, 0]
+	var cost := [0.0, 0.0]
+	for with: int in [1, 0]:
+		if with == 0:
+			kr.erase("shield")                # planted: he strikes at a standing guard as at anybody
+		for n: int in [7, 1, 2, 3, 4, 5]:
+			poor.duels["seed"] = n
+			poor.duels.styles.guard["swing_gap_s"] = 0.07 * (n * 3 % 7)
+			var had := lost_health
+			won[with] += int(bool(_duel("guard", poor).won))
+			cost[with] += lost_health - had
+	kr["shield"] = rule
+	var dear := func(with: float) -> bool: return with >= float(cost[0]) * 1.4
+	_ok(bool(dear.call(cost[1])) and int(won[1]) >= 3, "BK5 whoever reads a fifth of the signs and stands behind his shield pays for it, and can still win", "%.0f health lost in 6 fights and %d won; %.0f and %d where the king takes no heed of the guard" % [cost[1], won[1], cost[0], won[0]])
+	_ok(not bool(dear.call(cost[0])), "BF5 planted: against a king who takes no heed of the guard the row would be red")
 	_ok(seen.has("tell_heavy") and seen.has("tell_sweep") and seen.has("dark"), "BK5 the blow to be parried, the sweep no guard holds and the dark all came", str(seen.keys()))
 	_ok(not answered_by("dodge", {parried = 6, blocked = 1, dodged = 2}), "BF5 planted: a dodger who mostly parried is not one")
 	var s := _duel("stranger", cfg)

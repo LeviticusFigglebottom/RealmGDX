@@ -8,6 +8,7 @@ extends SceneTree
 ##   BE3  the king keeps his seat until the hero is in his hall; then he rises, and the HUD has his name and his words
 ##   BE4  he is fought and beaten by keys (--style=parry|dodge|guard, parry when not said); the HUD tells the hoard
 ##   BE5  E takes his ring where he lies
+##   BN0-BN4  --style=name: who has read his name says it to him, and he lies down
 ##   BF1  planted: the same words asked for out of reach of the bundle are not there
 ##   BE6  the quick save holds it: Continue finds the hall without him, his ring gone, the hoard given once
 ## The lodgers of the side halls are held still (they have their own tests), and so is nobody of his.
@@ -235,6 +236,7 @@ func _run() -> void:
 		for i in mats.size():
 			_one.set_surface_override_material(i, mats[i])
 
+	_ok(not bl.use_points().has("end:rest"), "BN0 who has not read his name cannot speak it")
 	var got_there := await _walk(bl.use_points()["record"], 0.8)
 	await p.frames(10)
 	words = p.hud_prompt()
@@ -266,6 +268,10 @@ func _run() -> void:
 			how[String(ev.result)] = int(how.get(String(ev.result), 0)) + 1)
 	_best().combat_hit.connect(func(h: Dictionary) -> void:
 		hits += int(String(h.target_id) == bl.boss_id))
+	if style == "name":
+		await _speak_his_name(bl, king)
+		_end()
+		return
 	var secs := await _fight(bl)
 	await p.frames(240)
 	for _i in 40:                    # (the screen says one thing after the other, and a kill has several)
@@ -455,3 +461,35 @@ func _undressed() -> Array:
 						out.append(str((part as Node).get_path_to(mi)))
 						break
 	return out
+
+
+## --style=name: he has read whose hall it is. He lets the sword be, goes to where the king can hear him, and says it.
+func _speak_his_name(bl: DbBossLive, king: Dictionary) -> void:
+	var t0 := p.toasts.size()
+	var purse := DbBossEnd.purse(lv.session, lv.local_slot)
+	var at: Vector3 = bl.use_points().get("end:rest", Vector3.INF)
+	_ok(at.is_finite(), "BN1 whoever has read his name may say it, from the moment he has risen", str(bl.use_points().keys()))
+	if not at.is_finite():
+		return
+	var there := await _walk(at, 0.8)
+	p.look_at(at)
+	await p.frames(6)
+	var words := p.hud_prompt()
+	var hp := lv.player_actor.hp
+	var said := false
+	for _i in 3:
+		if words.contains("Speak his name"):
+			await p.key("E")
+			await p.frames(20)
+			said = bl.finished
+		if said:
+			break
+		await p.frames(20)
+		words = p.hud_prompt()
+	await p.frames(240)
+	_ok(there and said, "BN2 the HUD offers it by those words, and E says it with the king still upon him", "%s, health %.0f, he had %.0f" % [words, hp, (king.ai as MonsterAI).hp])
+	var state := SiteDungeonSave.of(lv.session).site_state(DbBarrow.site_id_of())
+	var told := " / ".join(PackedStringArray(p.toasts.slice(t0).map(func(q: Dictionary) -> String: return String(q.text))))
+	_ok(int(state.get("boss_slain", 0)) == 0 and (state.get("boss_end", []) as Array).has("rest"), "BN3 he is laid to rest, and that is what the save knows", String(str(state)).left(400))
+	_ok(not bool((lv.get_meta(&"db_loot_last", {}) as Dictionary).get("boss", false)) and DbBossEnd.purse(lv.session, lv.local_slot) == purse, "BN4 what was his stays with him")
+	print("    what the screen said: ", told)
