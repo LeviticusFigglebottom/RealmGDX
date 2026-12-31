@@ -1,7 +1,7 @@
 # RES 1231_204919_quests-p_gt7
-- **in work, 3 to go**, GT7, 2026-12-31 21:32 UTC. claude/prod-quests-p4 094956133. **Taken by GT7, 20:56 UTC: test_orientation_live, test_talk_scenes, test_first_evening_hall, test_first_look, test_own_past, test_z_first_hour, test_every_script_loads.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2026-12-31 21:35 UTC. claude/prod-quests-p4 094956133. **Taken by GT7, 20:56 UTC: test_orientation_live, test_talk_scenes, test_first_evening_hall, test_first_look, test_own_past, test_z_first_hour, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **2 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **test_first_evening_hall: three runs.** The first came past the arrival's card (EH1 green, twice) and was killed for memory, no verdict. The second stopped at that very card: Enter was pressed 30 frames after it came, right after a hitch of 3278 ms, and it stayed open. So the stop comes and goes; a third run stands below.
 **test_talk_scenes TS6 (7 rows):** on Marta's page stands this branch's own scene, `wilkin_marta` (rows who, bed, farewell), where the test expects its example scene. It looks like the two scenes compete for her page; the test may have to put the quest's scene aside first. Read from the answers, not tried.
@@ -31,6 +31,9 @@ Third run of test_first_evening_hall: green, 316 s. test_first_look, test_own_pa
 - `test_first_evening_hall` rc 1, 141 s, 0 SCRIPT ERROR, peak 4756 MB, 1 beside at start
     - FAIL STOP the driver waits for: the arrival's card to close -- ["", "", "", (3.55, 3.259167, 7.87), "flagon"]
 - `test_first_evening_hall` rc 0, 316 s, 0 SCRIPT ERROR, peak 5256 MB, 2 beside at start **green this time**
+- `test_first_look` rc 1, 193 s, 0 SCRIPT ERROR, peak 4951 MB, 1 beside at start
+    - [FAIL] [FL03] the start choice has the screen to itself -- card during the settle=false asking=false
+    - [FAIL] [FL04] the second key answers -- asking=false input=true pending=false
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |

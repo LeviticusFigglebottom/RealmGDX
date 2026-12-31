@@ -1,7 +1,7 @@
 # RES 1231_212019_people-menu6b2a-p4_gt7
-- **in work, 12 to go**, GT7, 2026-12-31 21:32 UTC. claude/prod-people-p4-menu 6b2a4c5ae. **Taken by GT7, 21:24 UTC: test_talk_menu, test_talk_stakes, test_talk_look, test_talk_scenes, test_talk_named, test_look_choices, test_ws3_talk, test_town_givers, test_life_regard, test_flagon_first_minute, test_talk_face_valley, test_talk_face_hamlet, test_valley_errands.** What is not named here is not mine.
+- **in work, 11 to go**, GT7, 2026-12-31 21:35 UTC. claude/prod-people-p4-menu 6b2a4c5ae. **Taken by GT7, 21:24 UTC: test_talk_menu, test_talk_stakes, test_talk_look, test_talk_scenes, test_talk_named, test_look_choices, test_ws3_talk, test_town_givers, test_life_regard, test_flagon_first_minute, test_talk_face_valley, test_talk_face_hamlet, test_valley_errands.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **1 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 **test_valley_errands does not exist on 6b2a4c5ae** (no file of that name under game/); the other twelve run.
 
@@ -11,4 +11,4 @@ none
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-none yet
+| test_ws3_talk | 6b2a4c5ae | pass | 36 | 3.2 | yes |
