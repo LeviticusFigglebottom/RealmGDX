@@ -19,8 +19,8 @@ if he is still there.
 - **That day:** the forge is cold and its shutter says why. Nobody of the hamlet trades with him or tells him anything.
 - **The next day:** the burial, by the custom of that people (a churchyard, a cairn, a barrow, a pyre, an urn), the whole place standing
   by, no work in the fields. The grave stays, with the name.
-- **The word at the seat:** it takes as long as the road is long. Until then the towns of the realm know nothing; if he gets there
-  first he can still pay. After it the watch of every town of that realm asks for him. Another realm does not ask, but it has heard.
+- **The word at the seat:** it is a day on the way. Until then the other towns of the realm know nothing, and their courts have
+  nothing to try him for: only the place itself, by its oldest, can take him before that ("Go with them"). After it the watch of every town of that realm asks for him. Another realm does not ask, but it has heard.
 - **His name goes before him:** on the road and in the next places they tell of the smith, and those who know his face say it to him.
 - **The post:** in a village a son or a journeyman lights the forge again after some days, and knows whose blade it was. In a hamlet of twelve there is
   often nobody who knows the work: then the forge stays cold, till after some months somebody from elsewhere settles there.
