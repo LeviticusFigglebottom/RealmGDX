@@ -81,6 +81,8 @@ bool lair_alive(const World& w, EntityId id) {
            w.sites[id_index(id)].kind == SR_LAIR && w.sites[id_index(id)].population > 0;
 }
 
+EntityId lair_town(const World& w, const Site& l) { return town_of(w, l); }
+
 EntityId lair_of_town(const World& w, EntityId sid) {
     EntityId best = 0; u16 most = 0;
     for (const Site& l : w.sites)

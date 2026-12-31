@@ -2003,7 +2003,7 @@ runs every midnight **before** the caravan pass (`caravan_hazards`, `sys_economy
 |---|---|---|---|
 | weather | `TRV_Weather`, tick | season (spring 3 %, summer 1.5 %, autumn 4 %, winter 8 %) x2 upland/mountain, x1.5 wetland, x `economy.caravan_weather_delay` | 1-2 days (winter 1-3) |
 | war | `TRV_Encounter`, tick | a host at war with the caravan's realm within 8 km of it or 3 km of its goal: 40 % x `economy.caravan_war_delay` | 1-3 days |
-| road | `TRV_Encounter`, tick ^ `"ROAD" << 32` | danger = half the province's danger + max(0, 0.5 - the nearest town's safety) + half the threat of the worst lair (`SR_LAIR` site) within 4 km, clamped to 1: plundered (loaded caravans only) danger x 1 % x `economy.caravan_raid_rate`, else held danger x 15 % x the same | lost, or 1-2 days |
+| road | `TRV_Encounter`, tick ^ `"ROAD" << 32` | danger = half the province's danger + max(0, 0.5 - the nearest town's safety) + the threat of the worst den (`SR_LAIR` site) of that nearest town within 4 km (the dens of other towns do not count, so an emptied den is felt), clamped to 1: plundered (loaded caravans only) danger x 1 % x `economy.caravan_raid_rate`, else held danger x 15 % x the same | lost, or 1-2 days |
 
 - A delay adds the days (at most 5 a day) to both `depart` and `arrive`, so the leg (and the return leg, which is
   `arrive - depart`) keeps its length; the leg's start point is moved so the caravan stays where it stands. It emits
