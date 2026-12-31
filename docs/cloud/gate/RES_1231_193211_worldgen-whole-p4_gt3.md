@@ -1,11 +1,28 @@
-# Result 1231_193211_worldgen-whole-p4_gt3 (part, 3 to come, 19:52 UTC, by GT3)
+# Result 1231_193211_worldgen-whole-p4_gt3 (part, 2 to come, 19:53 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try16-p4 @ f1dd6030b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_quarter_things, test_towns_whole_only_old_empire_1_old_empire_2_old_empire_3_old_empire_4, zz_plan_dump.free_cities_3_5.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_quarter_things, test_towns_whole_only_old_empire_1_old_empire_2_old_empire_3_old_empire_4.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+**Plans on `claude/cloud-gt3-plans`, docs/cloud/gate/files/: plans_1231_193211_a.tar.gz (old_empire:1:5), _b (free_cities:3:5).**
+
+**test_every_script_loads is green: the parts under THEN may run.** Free: test_towns_whole for free_cities, frontier_colonies, dark_age, shattered_provinces; test_settlement_placement, test_hamlets_whole, test_house_trades, test_settlement_people. (test_quarter_things and old_empire 1 to 4 are mine.)
+
+What zz_plan_dump prints of the towns:
+```
+  misses { "taken": 2130, "street": 250, "door": 9, "outline": 71, "row": 67 }
+DUMP free_cities:3:5 settlement_hamlet_4 Varunmar town of clanfolk, 73 houses, 6 quarters, ruled by -, river 273 m, water 999 m, walls 0, wealth 3
+  misses { "taken": 3836, "door": 27, "street": 387, "row": 272, "outline": 71, "wall_house": 2 }
+DUMP free_cities:3:5 settlement_hamlet_5 Fenedor city of imperial, 287 houses, 15 quarters, ruled by realm, river 226 m, water 999 m, walls 365, wealth 3
+  misses { "taken": 3492, "street": 448, "outline": 208, "door": 14, "wet": 24, "row": 107, "wall_wet": 3 }
+DUMP old_empire:1:5 settlement_hamlet_4 Fenothas city of clanfolk, 112 houses, 9 quarters, ruled by realm, river 102 m, water 999 m, walls 93, wealth 3
+  misses { "taken": 2562, "street": 235, "door": 19, "outline": 153, "row": 80 }
+DUMP old_empire:1:5 settlement_hamlet_5 Rosiador town of clanfolk, 61 houses, 6 quarters, ruled by -, river 1208 m, water 921 m, walls 0, wealth 3
+```
+
+3 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | PASS | 135 | 3.0 | 1 |
+| zz_plan_dump.free_cities_3_5 | PASS | 123 | 3.2 | 2 |
 | zz_plan_dump.old_empire_1_5 | PASS | 107 | 3.2 | 2 |
