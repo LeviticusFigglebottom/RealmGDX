@@ -1,4 +1,4 @@
-# Result 1231_184401_slopes-foot15-p4_gt8 (part, 1 to come, 19:19 UTC, by GT8)
+# Result 1231_184401_slopes-foot15-p4_gt8 (final, 19:30 UTC, by GT8)
 - branch: claude/prod-slopes-falls@749c6436; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_falls_footing | **FAIL** | 1 | 859 | 0 | 1 |
 | test_falls_rim | **FAIL** | 1 | 133 | 0 | 0 |
 | test_step_slopes | PASS | 0 | 692 | 0 | 0 |
+| test_work_free | PASS | 0 | 1028 | 0 | 1 |
 | test_work_free_notch | **FAIL** | 1 | 120 | 0 | 0 |
 
 **test_falls_footing** (rc=1, 859 s)
@@ -30,6 +31,10 @@ test_falls_rim: 1 FAILED
 ```
 
 **test_step_slopes** (rc=0, 692 s)
+```
+```
+
+**test_work_free** (rc=0, 1028 s)
 ```
 ```
 
