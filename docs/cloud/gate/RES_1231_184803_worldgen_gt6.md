@@ -1,4 +1,4 @@
-# Result 1231_184803_worldgen_gt6 (complete, by GT6)
+# Result 1231_184803_worldgen_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-worldgen-five-try14-p4 @ 6ab138cb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **1 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
