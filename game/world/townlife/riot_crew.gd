@@ -70,8 +70,8 @@ static func place(rec: Dictionary) -> Dictionary:
 	for lat: float in [0.0, 1.3, -1.3]:
 		guard.append(at + o * 1.5 + side * lat)
 	var crowd: Array = []
-	for row in 5:
-		for k in 7:
+	for row in 7:                              # further back, and to the sides, where houses stand opposite
+		for k in 7 + 2 * (row / 2):
 			var lat := ceilf(k / 2.0) * (1.0 if k % 2 == 1 else -1.0) * 1.25 + (0.6 if row % 2 == 1 else 0.0)
 			var p := at + o * (4.0 + 1.3 * row - absf(lat) * 0.18) + side * lat
 			if WorksCrew._free(rec, p, 0.45):

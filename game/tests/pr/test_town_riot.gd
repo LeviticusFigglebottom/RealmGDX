@@ -72,7 +72,7 @@ func _laid_out() -> void:
 		var sick := at(tw, 10.0).size()
 		sc.set_to_work(tw.idx, {})
 		give(tw)
-		var row := [tw.rec["name"], tw.rec.get("tier", "?"), all, (crew["watch"] as Array).size(), snappedf(near, 0.01), shut.size(), ten, five, eve, feast, sick, at(tw, 10.0).size()]
+		var row := [tw.rec["name"], tw.rec.get("tier", "?"), all, (crew["watch"] as Array).size(), free, snappedf(near, 0.01), shut.size(), ten, five, eve, feast, sick, at(tw, 10.0).size()]
 		print("NOTE %s" % str(row))
 		if all < 6 or all != free or near < 0.7 or not shut.is_empty() or ten != all or five != all or eve != 0 or feast != all or sick != 0 or not at(tw, 10.0).is_empty():
 			bad.append(row)
