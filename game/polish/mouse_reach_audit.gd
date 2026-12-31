@@ -1,0 +1,269 @@
+extends RefCounted
+## What of an open page can be done with the mouse alone (docs/cloud/t/MOUSE_ONLY.md). The twin of pad_reach_audit.gd.
+## Real InputEventMouse events pushed through the viewport the page stands on; no function of the page is called.
+##
+## reach(root, vp) goes to every control under `root` that can be worked (PadReachAudit.is_interactive, and controls
+## that take a click of their own in _gui_input) as a hand would:
+##   - out of view in a scroll box: the wheel turns over that box until it is in view ("wheel" when it does not come);
+##   - the pointer moves to its middle: the engine must say that THIS control is under it ("covered by X" when
+##     something else is: a scrim, a HUD layer, another window; "off screen"; "takes no mouse");
+##   - a button is pressed and let go beside it: it must have felt the press ("deaf"), and nothing is done by it.
+## `key_only` lists the key caps drawn on the page that stand in nothing one can click: each is a deed the page offers
+## to the keyboard; whether a button does the same is for the reader.
+##
+## click(vp, control) is a whole click, wheel and all, for tests that do business.
+
+const Pad := preload("res://polish/pad_reach_audit.gd")
+const KeycapT := preload("res://ui/kit/ui_keycap.gd")
+const WHEEL_MOST := 120
+const CLIP_LEAST := 6.0           # this much of a control must be in view to be hit
+
+
+static func _frames(vp: Viewport, n := 1) -> void:
+	for _i in n:
+		await vp.get_tree().process_frame
+
+
+static func move(vp: Viewport, at: Vector2, mask := 0) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = at
+	e.global_position = at
+	e.button_mask = mask
+	vp.push_input(e, true)
+
+
+static func button(vp: Viewport, at: Vector2, down: bool, which := MOUSE_BUTTON_LEFT) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = which
+	e.position = at
+	e.global_position = at
+	e.pressed = down
+	e.factor = 1.0
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if down and which == MOUSE_BUTTON_LEFT else 0
+	vp.push_input(e, true)
+
+
+## The part of `c` one can see: its rect cut by every clipping box above it and by the screen.
+static func seen_part(c: Control, vp: Viewport) -> Rect2:
+	var r := c.get_global_rect()
+	var p := c.get_parent()
+	while p != null and p != vp:
+		if p is Control and (p as Control).clip_contents:
+			r = r.intersection((p as Control).get_global_rect())
+		p = p.get_parent()
+	return r.intersection(Rect2(Vector2.ZERO, vp.get_visible_rect().size))
+
+
+static func _in_view(c: Control, vp: Viewport) -> bool:
+	var s := seen_part(c, vp)
+	var want := c.get_global_rect().size
+	return s.size.x >= minf(CLIP_LEAST, want.x) and s.size.y >= minf(want.y * 0.6, 40.0) and s.has_area()
+
+
+## Turns the wheel over the scroll boxes round `c`, the outermost first, until `c` shows. A place of the box is taken
+## where no slider or list would take the wheel for itself. "" when it shows, else why not.
+static func wheel_to(c: Control, vp: Viewport) -> String:
+	var boxes: Array[ScrollContainer] = []
+	var p := c.get_parent()
+	while p != null and p != vp:
+		if p is ScrollContainer:
+			boxes.insert(0, p as ScrollContainer)
+		p = p.get_parent()
+	for box: ScrollContainer in boxes:
+		for _i in WHEEL_MOST:
+			if not is_instance_valid(c) or not is_instance_valid(box):
+				return "went away under the wheel"
+			var room := box.get_global_rect()
+			var r := c.get_global_rect()
+			if room.grow(1.0).encloses(r) or (r.position.y <= room.position.y + 1.0 and r.end.y >= room.end.y - 1.0):
+				break
+			var part := seen_part(box, vp)
+			if not part.has_area():
+				return "its scroll box is off screen"
+			var at := _wheel_spot(box, part, vp)
+			var side := r.end.x > room.end.x + 1.0 and r.position.x > room.position.x
+			var up := r.position.y < room.position.y
+			var before := Vector2i(box.scroll_horizontal, box.scroll_vertical)
+			var which := MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN
+			if r.position.y >= room.position.y - 1.0 and r.end.y <= room.end.y + 1.0:      # beside, not above or below
+				which = MOUSE_BUTTON_WHEEL_DOWN if side else MOUSE_BUTTON_WHEEL_UP
+			button(vp, at, true, which)
+			button(vp, at, false, which)
+			await _frames(vp)
+			if is_instance_valid(box) and Vector2i(box.scroll_horizontal, box.scroll_vertical) == before:
+				break
+	if not is_instance_valid(c):
+		return "went away under the wheel"
+	return "" if _in_view(c, vp) else ("the wheel does not bring it into view" if not boxes.is_empty() else "off screen")
+
+
+static func _wheel_spot(box: ScrollContainer, part: Rect2, vp: Viewport) -> Vector2:
+	for f: Vector2 in [Vector2(0.5, 0.5), Vector2(0.03, 0.5), Vector2(0.5, 0.06), Vector2(0.5, 0.94), Vector2(0.25, 0.3), Vector2(0.75, 0.7)]:
+		var at := part.position + part.size * f
+		move(vp, at)
+		var h := vp.gui_get_hovered_control()
+		if h == null or not (h == box or box.is_ancestor_of(h)):
+			continue
+		if h is Range or h is ItemList or h is TextEdit or h is SpinBox or h.get_parent() is SpinBox:
+			continue
+		return at
+	return part.get_center()
+
+
+## A place on `c` where the pointer finds it, or Vector2.INF. Its middle first; a long button half behind a rim still counts.
+static func _spot(c: Control, vp: Viewport) -> Array:
+	var part := seen_part(c, vp)
+	var over: Control = null
+	for f: Vector2 in [Vector2(0.5, 0.5), Vector2(0.2, 0.5), Vector2(0.8, 0.5)]:
+		var at := part.position + part.size * f
+		move(vp, at)
+		await _frames(vp)
+		if not is_instance_valid(c):
+			return [Vector2.INF, null]
+		over = vp.gui_get_hovered_control()
+		if over != null and (over == c or c.is_ancestor_of(over)):
+			return [at, over]
+	return [Vector2.INF, over]
+
+
+## "" when the pointer gets hold of `c`, else why not. `at` of the result is where.
+static func hold_of(c: Control, vp: Viewport) -> Dictionary:
+	var why := await wheel_to(c, vp)
+	if why != "":
+		return {"why": why, "at": Vector2.INF}
+	if c.mouse_filter == Control.MOUSE_FILTER_IGNORE:
+		return {"why": "takes no mouse", "at": Vector2.INF}
+	var s := await _spot(c, vp)
+	if (s[0] as Vector2) == Vector2.INF:
+		var o: Control = s[1]
+		return {"why": "covered by %s" % (_where(o) if o != null else "nothing the pointer finds"), "at": Vector2.INF}
+	return {"why": "", "at": s[0]}
+
+
+static func _where(c: Control) -> String:
+	var parts: PackedStringArray = []
+	var n: Node = c
+	while n != null and parts.size() < 4 and not (n is Viewport):
+		parts.insert(0, String(n.name))
+		n = n.get_parent()
+	return "/".join(parts)
+
+
+## Presses `c` and lets go beside it: true when it felt the press. Nothing is done by it.
+static func _feels(c: BaseButton, at: Vector2, vp: Viewport) -> bool:
+	var felt := [false]
+	var on := func() -> void: felt[0] = true
+	c.button_down.connect(on)
+	button(vp, at, true)
+	var away := Vector2(-40, -40)
+	move(vp, away, MOUSE_BUTTON_MASK_LEFT)
+	button(vp, away, false)
+	await _frames(vp)
+	if is_instance_valid(c) and c.button_down.is_connected(on):
+		c.button_down.disconnect(on)
+	return felt[0]
+
+
+## Controls with a hand of their own for the mouse (chart, item sockets, drawn plaques).
+static func takes_clicks(c: Control) -> bool:
+	return c.mouse_filter != Control.MOUSE_FILTER_IGNORE and c.is_visible_in_tree() and c.get_script() != null \
+		and (c.get_script() as Script).get_script_method_list().any(func(m: Dictionary) -> bool: return String(m["name"]) == "_gui_input")
+
+
+static func workable_under(root: Control) -> Array[Control]:
+	var out := Pad.interactive_under(root)
+	for n: Node in root.find_children("*", "Control", true, false):
+		if not out.has(n) and takes_clicks(n as Control) and not (n is ScrollContainer):
+			out.append(n as Control)
+	return out
+
+
+static func reach(root: Control, vp: Viewport) -> Dictionary:
+	vp.notification(Node.NOTIFICATION_VP_MOUSE_ENTER)
+	var all := workable_under(root)
+	var missed: Array = []
+	var held := 0
+	for c: Control in all:
+		if not is_instance_valid(c) or not c.is_visible_in_tree() or c.get_parent() is SpinBox:
+			continue
+		var h := await hold_of(c, vp)
+		if not is_instance_valid(c):
+			continue
+		var why := String(h["why"])
+		if why == "" and c is BaseButton and not (c is OptionButton or c is MenuButton) and (c as BaseButton).action_mode == BaseButton.ACTION_MODE_BUTTON_RELEASE:
+			if not await _feels(c as BaseButton, h["at"], vp):
+				why = "deaf"
+		if not is_instance_valid(c):
+			continue
+		if why == "":
+			held += 1
+		else:
+			missed.append({"name": Pad.names([c], root), "why": why})
+	return {"all": all.size(), "held": held, "missed": missed, "key_only": key_only(root)}
+
+
+static func summary(missed: Array, most := 5) -> String:
+	var parts: PackedStringArray = []
+	for m: Dictionary in missed.slice(0, most):
+		parts.append("%s (%s)" % [m["name"], m["why"]])
+	return "; ".join(parts) + (" (+%d)" % (missed.size() - most) if missed.size() > most else "")
+
+
+## Key caps shown on the page outside anything that can be clicked, with the words beside them.
+static func key_only(root: Control) -> Array[String]:
+	var out: Array[String] = []
+	for n: Node in root.find_children("*", "Control", true, false):
+		if n.get_script() != KeycapT or not (n as Control).is_visible_in_tree() or String(n.get(&"key")).begins_with("@"):
+			continue
+		var p := n.get_parent()
+		var inside := false
+		while p != null and p != root.get_parent():
+			inside = inside or p is BaseButton
+			p = p.get_parent()
+		if inside:
+			continue
+		var beside := ""
+		for s: Node in n.get_parent().get_children():
+			if s is Label:
+				beside += (s as Label).text + " "
+		var row := "%s: %s" % [String(n.get(&"key")), beside.strip_edges().left(70)]
+		if not out.has(row):
+			out.append(row)
+	return out
+
+
+## One whole click on `c`, the wheel turned to it first. "" when it was made, else why it could not be.
+static func click(vp: Viewport, c: Control) -> String:
+	if c == null or not is_instance_valid(c) or not c.is_visible_in_tree():
+		return "not there"
+	if c is BaseButton and (c as BaseButton).disabled:
+		return "shut"
+	vp.notification(Node.NOTIFICATION_VP_MOUSE_ENTER)
+	var h := await hold_of(c, vp)
+	if String(h["why"]) != "":
+		return String(h["why"])
+	button(vp, h["at"], true)
+	await _frames(vp)
+	button(vp, h["at"], false)
+	await _frames(vp, 2)
+	return ""
+
+
+## The first shown, open button under `root` whose name or words hold `what`.
+static func find_button(root: Node, what: String) -> BaseButton:
+	for n: Node in root.find_children("*", "BaseButton", true, false):
+		var b := n as BaseButton
+		if not b.is_visible_in_tree() or b.disabled:
+			continue
+		if String(b.name).containsn(what) or (b is Button and (b as Button).text.containsn(what)):
+			return b
+	return null
+
+
+## The page's own way out for the hand: a button that says so. Null when it has none.
+static func way_out(root: Node) -> BaseButton:
+	for word: String in ["Close", "Leave", "Farewell", "Resume", "Back", "Done"]:
+		var b := find_button(root, word)
+		if b != null:
+			return b
+	return null
