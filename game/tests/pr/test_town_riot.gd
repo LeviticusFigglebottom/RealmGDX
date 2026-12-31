@@ -385,8 +385,9 @@ func _at_home() -> void:
 	await D.press(&"interact")
 	await D.frames(6)
 	var ids := Array(D.card_ids())
+	var body0 := body().replace("the third day", "three days")
 	print("NOTE card: %s | %s | %s" % [b1, body(), str(ids)])
-	u.check(p1.contains("Speak with") and b1 != "" and prompt.contains(TownRiot.first(riot().voice(v, TownLife.VALLEY_SID))) and ids.has("riot:food") and ids.has("riot:stand"), "TR7a one says a word, the speaker has more", [p1, b1, prompt, ids])
+	u.check(p1.contains("Speak with") and b1 != "" and prompt.contains(TownRiot.first(riot().voice(v, TownLife.VALLEY_SID))) and ids.has("riot:food") and ids.has("riot:stand") and body0.contains("three days"), "TR7a one says a word, the speaker has more, and until when", [p1, b1, prompt, ids])
 	if String(opt["way"]) in ["stand", "clear"]:
 		await _blows_at_home(folk.size())
 	else:

@@ -38,6 +38,11 @@
   "barns": "\"There's none to be had, they tell us, not in any barn. We'd like to see one of those barns.\"",
   "untold": "\"Nobody's told {ruler}. That's what we hear now. After ten days! Who was going to? We thought that one could see it.\""
  },
+ "day": [
+  "\"We've said three days,\" says {who}. \"This is the first. After that we go home, or somebody does something stupid.\"",
+  "\"We've said three days, and this is the second,\" says {who}. \"Tomorrow evening it's over. One way or the other.\"",
+  "\"It's the third day,\" says {who}. \"This evening we go home. I don't know what we'll say there.\""
+ ],
  "prompt": "[@interact] Speak with {who}",
  "title": "Before the granary",
  "body": "They stand in their working clothes before a shut door. Nobody pushes. {who} turns round to you, because somebody has to.",

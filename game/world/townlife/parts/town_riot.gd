@@ -422,7 +422,8 @@ func page(tl: TownLife, lv: Node, sid: String, said: String) -> void:
 		body = said if said != "" else String(d["over"])
 	else:
 		if said == "":
-			body = "%s\n\n%s" % [d["body"], (d["why"] as Dictionary)[r["why"]]]
+			var since := clampi(TownLife.today(lv) - int(r["day"]), 0, (d["day"] as Array).size() - 1)      # by when, and what else
+			body = "%s\n\n%s\n\n%s" % [d["body"], (d["why"] as Dictionary)[r["why"]], (d["day"] as Array)[since]]
 		var left := int((d["food"] as Dictionary)["sacks"]) - given(lv, r)
 		var have := _have(lv)
 		var price := dear(lv)
