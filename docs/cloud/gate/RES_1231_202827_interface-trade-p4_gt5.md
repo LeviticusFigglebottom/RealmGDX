@@ -1,4 +1,4 @@
-# Result 1231_202827_interface-trade-p4_gt5 (partial, 21:22 UTC, by GT5; 6 of 8)
+# Result 1231_202827_interface-trade-p4_gt5 (partial, 21:22 UTC, by GT5; 7 of 8)
 - taken by GT5, 2026-12-31 20:58 UTC
 - branch: claude/prod-interface-p4 @ fd14ed76; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,8 +10,9 @@
 | test_quests_integrated | PASS | 116 | 3.2 | 0 | 1 |
 | test_mouse_business | **red** (exit 4) | 258 | 4.5 | 0 | 0 |
 | test_free_goal | PASS | 535 | 6.0 | 0 | 1 |
+| test_text_fit_world_cards | **red** (exit 12) | 508 | 5.1 | 0 | 1 |
 
-Still to come: test_overhaul_p6b_live_combat, test_text_fit_world_cards
+Still to come: test_overhaul_p6b_live_combat
 
 ### test_mouse_business: failing lines
 ```
@@ -19,6 +20,22 @@ Still to come: test_overhaul_p6b_live_combat, test_text_fit_world_cards
   FAIL: MB7 farewell by clicks ends the talk
   FAIL: MB12 a drag turns the camera (35.0 -> 35.0)
   FAIL: MB12 a click leaves the photo mode (no button says so)
+```
+
+### test_text_fit_world_cards: failing lines
+```
+  FAIL: 1.00 914x514 TX trade / smith: no cut words at text 1.00 on (914, 514): 1, hidden Window/Column/Content/Columns/Theirs/@Label@5641 'Has 125 coppers to spend on you today' (1 > 0)
+  FAIL: 1.00 914x514 TX trade / smith / a thing looked at: no cut words at text 1.00 on (914, 514): 1, hidden Window/Column/Content/Columns/Theirs/@Label@5641 'Has 125 coppers to spend on you today' (1 > 0)
+  FAIL: 1.00 914x514 TX trade / smith / sold: no cut words at text 1.00 on (914, 514): 1, hidden Window/Column/Content/Columns/Theirs/@Label@5641 'Has 125 coppers to spend on you today' (1 > 0)
+  FAIL: 1.00 914x514 TX trade / market: no cut words at text 1.00 on (914, 514): 1, hidden Window/Column/Content/Columns/Theirs/@Label@5746 'Has 125 coppers to spend on you today' (1 > 0)
+  FAIL: 1.00 914x514 TX trade / market / a thing looked at: no cut words at text 1.00 on (914, 514): 1, hidden Window/Column/Content/Columns/Theirs/@Label@5746 'Has 125 coppers to spend on you today' (1 > 0)
+  FAIL: 1.00 914x514 TX trade / market / sold: no cut words at text 1.00 on (914, 514): 1, hidden Window/Column/Content/Columns/Theirs/@Label@5746 'Has 118 coppers to spend on you today' (1 > 0)
+  FAIL: 1.25 914x514 TX trade / smith: no cut words at text 1.25 on (914, 514): 1, hidden Window/Column/Content/Columns/Theirs/@Label@11119 'Has 125 coppers to spend on you today' (1 > 0)
+  FAIL: 1.25 914x514 TX trade / smith / a thing looked at: no cut words at text 1.25 on (914, 514): 1, hidden Window/Column/Content/Columns/Theirs/@Label@11119 'Has 125 coppers to spend on you today' (1 > 0)
+  FAIL: 1.25 914x514 TX trade / smith / sold: no cut words at text 1.25 on (914, 514): 1, hidden Window/Column/Content/Columns/Theirs/@Label@11119 'Has 125 coppers to spend on you today' (1 > 0)
+  FAIL: 1.25 914x514 TX trade / market: no cut words at text 1.25 on (914, 514): 1, hidden Window/Column/Content/Columns/Theirs/@Label@11233 'Has 118 coppers to spend on you today' (1 > 0)
+  FAIL: 1.25 914x514 TX trade / market / a thing looked at: no cut words at text 1.25 on (914, 514): 1, hidden Window/Column/Content/Columns/Theirs/@Label@11233 'Has 118 coppers to spend on you today' (1 > 0)
+  FAIL: 1.25 914x514 TX trade / market / sold: no cut words at text 1.25 on (914, 514): 1, hidden Window/Column/Content/Columns/Theirs/@Label@11233 'Has 113 coppers to spend on you today' (1 > 0)
 ```
 
 ## Notes
