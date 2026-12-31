@@ -74,6 +74,6 @@ staged meetings before he has chosen, the collector and other callers, men of th
 1. New Journey, The Old Empire, seed 1, the country on. Caelunmund, the hamlet of twenty houses, 10:30: strike somebody by the well twice. The
    runner, the alarm, doors, three neighbours with spears. Stand still: the oldest speaks.
 2. The same and kill. The body, next noon the grave: is it the form of their people, does it stand well on its plot?
-3. Seed 5, Corathas, 20:00, its inn: strike a guest on the bench. **Known:** the body lies on the ground's height, 12 cm under the boards.
+3. Seed 5, Corathas, 20:00, its inn: strike a guest on the bench. Does the body lie on the boards?
 4. A pedlar on a road by day: the others scatter, the body, the cairn a day later.
 5. By night: a dog, a door, somebody who comes to look.

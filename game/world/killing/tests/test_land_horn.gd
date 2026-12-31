@@ -105,12 +105,18 @@ func _run() -> void:
 		await _finish(a)
 	var book := lf.book()
 	c.gate("LH4", a != null and book.dead.has(a.key), "another is killed")
+	var helpers := 0
+	var was := ""
 	for _i in 60 * 60:
 		await _physics(1)
 		_hero().vitals.hp = _hero().vitals.max_hp
+		helpers = maxi(helpers, lf.horn.men.size())
+		if _i % 300 == 0 and not lf.horn.on.is_empty():
+			was += "%d s: %s men %s, blown %s, quiet %.0f; " % [_i / 60, lf.horn.on["who"], lf.horn.men.map(func(e: int) -> String: return "%s %.0f m" % [lf.rows[e]["f"]["state"], (lf.rows[e]["a"] as ValleyResidents.Agent).pos.distance_to(_hero().global_position)] if lf.rows.has(e) else "gone"), lf.horn.on["blown"], lf.horn.on["quiet"]]
 		if lf.horn.card_open():
 			break
 	words = c.card_text() if lf.horn.card_open() else ""
+	print("INFO the second alarm, %d came: %s" % [helpers, was])
 	c.gate("LH4", lf.horn.card_open() and Array(c.D.card_ids()).has("yield") and not Array(c.D.card_ids()).has("pay"), "for a life no price is named", str(c.D.card_ids()))
 	await c.D.click("go")
 	await c.D.frames(4)

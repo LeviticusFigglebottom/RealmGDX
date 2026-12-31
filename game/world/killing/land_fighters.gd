@@ -93,6 +93,9 @@ func tick(dt: float) -> void:
 		folk = LandFolk.make(crowd)
 		lv.add_child(folk)
 	folk.evening = evening_of(lv)
+	var enc := _enc()
+	if enc != null and enc.floor_fn != Callable(self, &"boards_at"):
+		enc.floor_fn = Callable(self, &"boards_at")
 	folk.read(lv.player_actor.global_position, dt, not rows.is_empty() or not runs.is_empty())
 	for e: int in rows.keys():             # the place fell asleep about them
 		if not folk.stands((rows[e]["a"] as ValleyResidents.Agent)):
@@ -102,6 +105,14 @@ func tick(dt: float) -> void:
 	horn.tick(dt)
 	traces.tick(dt)
 	folk.write(dt)
+
+
+## The height of the inn's boards at (x, z), NAN outside its room: whoever fights, falls or lies there does so on them.
+func boards_at(x: float, z: float) -> float:
+	var ev := folk.evening if folk != null and is_instance_valid(folk) else null
+	if ev == null or ev.room.is_empty() or not Geometry2D.is_point_in_polygon(Vector2(x, z), ev.room.get("ground", PackedVector2Array()) as PackedVector2Array):
+		return NAN
+	return float(ev.room["floor"])
 
 
 static func evening_of(lv: LivingValley) -> TownEvening:

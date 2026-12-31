@@ -97,13 +97,13 @@ func _on_sight(dt: float) -> void:
 		return
 
 
-## Whoever of `tw` is in nobody's hand: out of doors, running from him, or at home within hearing.
+## Whoever of `tw` is in nobody's hand: out of doors, running from him, on the way home from the alarm before this one, or at home within hearing.
 func _free(tw: SettlementCrowd.Town) -> Array:
 	var f := _f()
 	return f.folk.agents.filter(func(a: ValleyResidents.Agent) -> bool:
 		var c: SettlementCrowd.Agent = f.folk.figures.get(a.key)
 		return c != null and c.town == tw and not a.summoned and not f.rows.has(a.eid) and not f.folk.hides(a.key) \
-				and (not f.runs.has(a.eid) or String(f.runs[a.eid]["what"]) == "away") and (a.phase != ValleyResidents.PH_INDOORS or not _lost(c)))
+				and (not f.runs.has(a.eid) or String(f.runs[a.eid]["what"]) in ["away", "home"]) and (a.phase != ValleyResidents.PH_INDOORS or not _lost(c)))
 
 
 ## Whoever is nowhere today (dead, or missing) is not at home either.

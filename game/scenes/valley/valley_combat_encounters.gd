@@ -282,7 +282,14 @@ func _init_shared_resources() -> void:
 	_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 
 
+var floor_fn := Callable()         # (x, z) -> the height of a room's boards there, NAN where there is none (LandFighters: the country's inns)
+
+
 func _ground_y(x: float, z: float, fallback_y: float = 0.0) -> float:
+	if floor_fn.is_valid():
+		var boards: float = floor_fn.call(x, z)
+		if not is_nan(boards):
+			return boards
 	if _world != null and is_instance_valid(_world):
 		return _world.stand_y_at(x, z)
 	return fallback_y
