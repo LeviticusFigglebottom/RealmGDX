@@ -27,6 +27,7 @@ const KINDS := {
 	"spells": ["res://magic/fx/spell_form_vfx.gd", "res://magic/fx/spell_body.gd", "res://magic/fx/spell_cubes.gdshader", "res://magic/fx/spell_ribbon.gdshader",
 		"res://magic/fx/spell_shard.gdshader", "res://magic/fx/spell_soft.gdshader"],
 	"matter": ["res://matter/shaders/matter_gas.gdshader", "res://matter/shaders/matter_gas_add.gdshader", "res://matter/shaders/matter_liquid.gdshader"],
+	"scorch": ["res://magic/spell_traces.gd"],
 	"sparks": ["res://combat/vfx/weapon_trail_vfx.gd", "res://combat/vfx/combat_feedback_vfx.gd"],
 	"dust": ["res://mounts/hoof_dust.gd"],
 	"wake": ["res://surfaces/swim_wake.gd", "res://shaders/swim_ring.gdshader", "res://shaders/swim_vee.gdshader"],
@@ -219,6 +220,13 @@ func _make_matter() -> Node:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		out.add_child(mi)
 	return out
+
+
+func _make_scorch() -> Node:
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = SpellTraces.tiles(null, {}, 0.0)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
 
 
 func _make_sparks() -> Node:
