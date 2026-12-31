@@ -15,4 +15,4 @@ Nothing to come here.
 ```
 
 ## Notes
-- **No verdict from here:** replaced by 1231_222542_motion-ride10-p4 at the lane's word. test_ride_smooth_144 was broken off by hand; the others had not begun. A red row with exit -15 here is that hand, not the game.
+- **No verdict from here:** replaced by 1231_222542_motion-ride10-p4 at the lane's word. test_ride_smooth_144 was broken off by hand; the others had not begun. The exit -15 is that hand, but the two rows above are the game's: they were red before it was broken off (rough ground at 144, trot 27.6 and gallop 24.2 m/s2 at the sharpest). On 813d1425 the suite was green here. Look at them in ride10.
