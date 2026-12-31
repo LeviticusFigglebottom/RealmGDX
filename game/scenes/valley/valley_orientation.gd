@@ -1261,18 +1261,32 @@ const POP_AFTER_S := 0.6                 # and none comes in the same breath as 
 func _on_told(p_slot: int, para: String) -> void:
 	var l := line()
 	if p_slot == slot and l != null:
-		_pops.append({"title": l.say("howe.title" if para == "howe" else "wilkin.title"), "body": _walked_names(l.say("para." + para)), "aim": l.say("aim.howe") if para == "howe" else _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))})
+		var first := para == "howe" or (l.state(slot).get("told", []) as Array).size() == 1
+		_pops.append({"kind": &"begun" if first else (&"done" if para == "home" else (&"lost" if para == "sergeant" else &"moved")), "title": l.say("howe.title" if para == "howe" else "wilkin.title"), "body": _walked_names(l.say("para." + para)), "aim": l.say("aim.howe") if para == "howe" else _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))})
 		_pop_s = 0.0
 
 
 ## What the pop-up on the screen says, "" while none is up.
 func told_text() -> String:
+	var tc := _task_card()
+	if tc != null and not (tc.call(&"current") as Dictionary).is_empty():
+		return String(tc.call(&"current")["paragraph"])
 	return String(_choice.get_meta(&"pop")) if _choice != null and _choice.has_meta(&"pop") else ""
+
+
+## The journal's own card for a task begun, moved on or ended (WorldHudOrchestrator.tell_task); null in a build without it.
+func _task_card() -> Object:
+	var orch: Object = host.get(&"hud_orchestrator")
+	return orch.get(&"task_card") if orch != null and orch.has_method(&"tell_task") else null
 
 
 ## The next one, when nothing else has his eyes or his hands.
 func _tick_pop(dt: float) -> void:
 	_pop_s += dt
+	if _task_card() != null:                                 # it knows by itself when he is free to read
+		for t: Dictionary in _pops:
+			(host.get(&"hud_orchestrator") as Object).call(&"tell_task", t["title"], t["body"], "" if t["kind"] in [&"done", &"lost"] else t["aim"], t["kind"])
+		_pops.clear()
 	if _choice != null:
 		if _choice.is_told() and _choice.has_meta(&"pop") and _pop_s >= POP_S:
 			_close_road_choice()

@@ -278,8 +278,8 @@ func _go() -> void:
 	await p.frames(20)
 	var pop := String(ValleyOrientation.of(p.v).told_text())
 	await _shot("pop_up")
-	await p.key("ENTER")                             # read; the aim is on the screen when the card is not
-	await _until("the pop-up to close", func() -> bool: return not _asking())
+	await p.key("ENTER" if _asking() else "ESC")     # read; the aim is on the screen when the card is not
+	await _until("the pop-up to close", func() -> bool: return ValleyOrientation.of(p.v).told_text() == "" and not _asking())
 	await _until("the aim on the screen", func() -> bool: return p.goal() != "", 10.0)
 	await _shot("aim")
 	var ent := (p.v.session as ValleySession).quest_log.get_entry(0, "orient_wilkin")

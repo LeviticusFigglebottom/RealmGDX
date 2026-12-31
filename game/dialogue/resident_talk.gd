@@ -219,7 +219,7 @@ func talk_to(npc: int) -> Dictionary:
 	var sc := scenes()
 	var resp: Dictionary = {}
 	if sc != null and sc.speaks(player_slot, talking_key) and not bool(svc.call(&"takes_him", pid, npc)):
-		resp = sc.open(player_slot, talking_key, npc, pid, _speaker_name(npc), first.calling(talking_key))
+		resp = sc.open(player_slot, talking_key, npc, pid, _speaker_name(npc))
 	if resp.is_empty():
 		resp = svc.call(&"choose", pid, npc, "open")
 	first.opened(talking_key, _here())
@@ -244,7 +244,7 @@ func talk_to_placed(key: String) -> Dictionary:
 	if p.is_empty():
 		return {}
 	var npc := TalkScenes.placed_id(key)
-	var resp := sc.open(player_slot, key, npc, _player_person(), String(p["name"]), first.calling(key))
+	var resp := sc.open(player_slot, key, npc, _player_person(), String(p["name"]))
 	if resp.is_empty():
 		return {}
 	talking = npc
@@ -288,6 +288,8 @@ func _scene_owns(choice: String) -> Dictionary:
 			own = own.duplicate(true)
 			own["lines"] = (own.get("lines", []) as Array) + (r["lines"] as Array)
 			r = own
+	elif r.has("after"):
+		r["menu"] = r["after"]
 	elif bool(r.get("scene_over", false)):
 		r["menu"] = _service().call(&"resume", _player_person(), npc) if npc > 0 and _service() != null else [TalkScenes._goodbye()]
 	return _show(r, false)
@@ -489,7 +491,7 @@ static func play_lines(rig: VoxelRig, npc: int, lines: Array, feeling: int, to: 
 
 func _show(resp: Dictionary, opening: bool) -> Dictionary:
 	var out := resp.duplicate(true)
-	var staged := String(out.get("scene", "")) != "" or int(out.get("npc", 0)) < 0      # a scene's page is said alone, too
+	var staged := String(out.get("scene", "")) != "" or int(out.get("npc", 0)) < 0 or out.has("after")      # a scene's page is said alone, too
 	if opening and not staged:
 		_own_tic(out)
 	if not staged:

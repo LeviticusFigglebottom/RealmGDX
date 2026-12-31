@@ -100,6 +100,7 @@ func _talk(key: String, rows: Array, placed := false) -> Dictionary:
 		t.choose(TalkScenes.ROW + row)
 		for l2: Dictionary in t.last_response.get("lines", []):
 			said.append(String(l2["text"]))
+	out["last"] = (t.last_response.get("menu", []) as Array).map(func(m: Dictionary) -> String: return String(m["id"]))
 	await _frames(2)
 	t.close()
 	await _frames(40)
@@ -153,6 +154,7 @@ func _run() -> void:
 	await _escape("marta_quillfeather", "ask")
 	var m := await _talk("marta_quillfeather", ["who", "look", "go"])
 	_ok("OL1", m.missing == "" and m.scene == "wilkin_marta" and (m.first as Array).size() <= 7 and _line().current_step_id(s) == "aldric", "Marta's own scene, and he will go", [m, _line().facts(s)])
+	_ok("OL1", m.last == [FlagonRoom.ASK, "farewell"], "after his promise she has a bed for him and a goodbye, and no small talk", m.last)
 	await _saved("after Marta")
 
 	# of an evening he sits in the Flagon: he speaks of the crag there, and shows nobody the axe

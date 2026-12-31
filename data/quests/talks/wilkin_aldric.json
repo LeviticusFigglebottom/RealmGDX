@@ -27,10 +27,23 @@
     {
      "id": "axe",
      "say": "Show me what to do about the axe.",
+     "when": [
+      "aldric_in == false"
+     ],
      "do": "lesson",
      "ends": true,
      "answer": [
       "Come out here, then. Two minutes."
+     ]
+    },
+    {
+     "id": "axe_tomorrow",
+     "say": "Show me what to do about the axe.",
+     "when": [
+      "aldric_in == true"
+     ],
+     "answer": [
+      "Not in here. Marta would have my hide. Come to the yard in the morning, I'm there early."
      ]
     },
     {

@@ -9664,7 +9664,7 @@
     "valley.living.travelled_to": "Travelled to {name}",
     "valley.living.the_innkeeper_looks_past_you_to": "The innkeeper looks past you to the door. \"The watch is asking after you. No room here until that's settled.\"",
     "valley.living.the_innkeeper_shakes_their_head": "The innkeeper shakes their head: a room is {money} and your purse cannot pay it.",
-    "valley.living.you_take_a_room_for_the_night": "You take a room for the night and sleep. You wake warm, dry and rested.",
+    "valley.living.you_take_a_room_for_the_night": "You wake warm and dry.",
     "valley.living.tavern_rest": "{session} — Tavern Rest",
     "valley.living.inspected_waystone": "Inspected Waystone",
     "valley.living.beast": "beast",
