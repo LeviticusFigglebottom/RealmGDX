@@ -14,6 +14,10 @@ const NONE := -99.0
 const SWAY: Array[Vector2i] = [Vector2i(-2, 0), Vector2i(2, 0), Vector2i(0, -2), Vector2i(0, 2)]      # cells of FigureSculpt's map
 static var NOTHING := PackedFloat32Array()
 
+## A copy of his body is what a thing is hung on before the next goes over it. (false: a planted fault, test_gear_on_back. A packed
+## array is handed on, not copied: whatever ever hung under a board stayed in his sculpture for good, and all that was
+## hung on him after it, and on whoever is of the same sculpture, stood off by that much, more each time.)
+static var on_a_copy := true
 static var _things := {}           # thing and way -> its inner side
 
 
@@ -35,6 +39,8 @@ static func against(rig: VoxelRig, bone: StringName, it: Node3D, lie: Transform3
 	var mid := view.inverse() * lie.origin * U + (side.mid as Vector3)
 	var joints := rig.figure.sculpt.joints
 	var from := view.inverse() * (joints[FigureOps.bone_index(bone)] - joints[FigureOps.bone_index(&"hips")])     # his hips to this bone
+	if on_a_copy and not between.is_empty():
+		body = body.duplicate()
 	for row: Array in between:
 		body = _with(body, view, row[0], row[1], from)
 	var left := mid.x + from.x - (cols - 1) * 0.5 * cell

@@ -9,6 +9,7 @@ extends SceneTree
 ##   GB4  and it is on his back: never further off him than BOARD, whatever hangs there beside it
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_gear_on_back.gd [-- only=a,b state=run table=1 plant=1]
 ## plant=1: a crossbow is laid like a sword, on edge, its lath straight out of his back. Must fail.
+## plant=2: what hangs under a board stays in his sculpture when it is gone. GB3 must fail.
 
 const Sheet := preload("res://tools/motion/stand_sheet.gd")
 const DT := 1.0 / 60.0
@@ -60,6 +61,8 @@ func _initialize() -> void:
 			_states = a.substr(6).split(",")
 		elif a == "plant=1":
 			ArmsWorn.flat_crossbow = false
+		elif a == "plant=2":
+			GearSeat.on_a_copy = false
 		elif a == "rows=1":
 			_rows = true
 		elif a == "table=1":
@@ -107,6 +110,8 @@ func _run() -> void:
 					_look(a.rig, worst, f)
 			for k: String in worst:
 				var w: Dictionary = worst[k]
+				if String(k).begins_with("arms_") and worst.has("stow_" + String(k).substr(5)):
+					continue                           # (the scabbard of the sword that is in it: one thing, nearest where the sword is)
 				_ok("GB1", w.gap <= GAP, "%s, %s, %s: %.1f cm off at the nearest (tick %d)" % [who, st, k, w.gap * 100.0, w.at])
 				if String(k).contains("back"):
 					_ok("GB2", w.mid <= STANDS, "%s, %s, %s: its middle %.1f cm off (tick %d), socket %s" % [who, st, k, w.mid * 100.0, w.mid_at, w.sock])
@@ -153,6 +158,23 @@ func _again() -> void:
 		put.call(true)
 		_ok("GB3", _apart(first, board.transform) < 0.01, "put away while he is at \"%s\": %.1f cm from where it hung" % [st, _apart(first, board.transform) * 100.0])
 	_enter(a, "stand")
+	ArmsWorn.hang(a.rig, [GearHolds.make("recurve_bow")], a.weapon)
+	for i in 8:
+		put.call(false)
+		put.call(true)
+	ArmsWorn.hang(a.rig, [], a.weapon)
+	put.call(false)
+	put.call(true)
+	_ok("GB3", _apart(first, board.transform) < 0.01, "taken in hand and put away over a bow eight times, the bow gone: %.1f cm from where it hung" % (_apart(first, board.transform) * 100.0))
+	var other := Sheet.dressed(root, MAN.merged({shield = "heater_shield"}, true))
+	while not other.rig._full and Time.get_ticks_msec() - t0 < 120000:
+		await process_frame
+		if other.rig.figure != null:
+			other.rig._use_full(true)
+	other.rig.stowed = true
+	other.rig.sling(&"")
+	_ok("GB3", _apart(first, other.rig.held(&"weapon_l").transform) < 0.01, "on another man of his looks: %.1f cm from where it hung on him" % (_apart(first, other.rig.held(&"weapon_l").transform) * 100.0))
+	other.free()
 	for back: String in ["great_dane_axe", "recurve_bow", "crossbow"]:
 		ArmsWorn.hang(a.rig, [GearHolds.make(back)], a.weapon)
 		var over := board.transform

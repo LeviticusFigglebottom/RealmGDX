@@ -276,7 +276,8 @@ static func _lie(it: Node3D, name: StringName) -> Transform3D:
 	if lies_flat(it):
 		var ahead := Vector3(-CROSSBOW_LEAN, 1.0, 0.0).normalized()          # its nose up behind his right shoulder
 		var on := Basis(Vector3.BACK.cross(ahead), Vector3.BACK, ahead)
-		return Transform3D(on, -(on.z * _box(it).get_center().z))
+		var box := _box(it)
+		return Transform3D(on, -(on.z * box.get_center().z) - Vector3(0.0, CROSSBOW_LOW, box.end.y))
 	# across the back, the middle of it on the middle of him; what is longer than he can carry slantwise stands steeper
 	var steep := clampf((tip - 0.8) / 1.2, 0.0, 1.0)
 	var up := String(it.get_meta(&"archetype", "")) in ["ash_spear", "halberd", "great_dane_axe", "lucerne_warhammer", "spell_staff", "recurve_bow"] or GearHolds.model(it) == "javelin"
@@ -299,6 +300,7 @@ static func _along(y: Vector3, flat: Vector3) -> Basis:
 
 
 const CROSSBOW_LEAN := 0.25
+const CROSSBOW_LOW := 0.12            # m under the middle of his back: the lath clear of an elbow that draws a bow
 
 
 static func _tip(it: Node3D) -> float:
