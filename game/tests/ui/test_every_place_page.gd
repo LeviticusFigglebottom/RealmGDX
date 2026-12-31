@@ -153,7 +153,7 @@ func _page(what: String, how: Array, shut_all: Callable) -> void:
 	if pad_too:
 		var r: Dictionary = await Host.Reach.reach(page, h.vp, EXEMPT)
 		var un: Array = r["unreachable"]
-		h.ok(r["start"] != null and un.is_empty(), "%s: %d things on it, all reached by the d-pad%s" % [tag, (r["interactive"] as Array).size(),
+		h.ok(r["start"] != "" and un.is_empty(), "%s: %d things on it, all reached by the d-pad%s" % [tag, (r["interactive"] as Array).size(),
 			" MISSED " + String(r["unreachable_names"]) if not un.is_empty() else ""])
 	if what == "the pause menu":
 		await _leave_question(page, tag)

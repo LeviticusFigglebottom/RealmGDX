@@ -1,0 +1,17 @@
+{
+  "_doc": "Berend, when the king has been cut down. What he does in the evenings after that is the Flagon's (HoweKeeper.sits_by_the_fire).",
+  "id": "howe_berend_slain",
+  "who": "howe_berend",
+  "owner": "howe_keeper",
+  "starts_when": ["slain"],
+  "speaks_first": {"how": "calls_then_opens", "within_m": 6.0, "opens_m": 2.5},
+  "nodes": {
+    "start": {
+      "says": ["Then that's done.", "I don't know what people do in the evening."],
+      "rows": [
+        {"id": "fire", "say": "There's a fire at the Flagon. They sit by it.", "ends": true, "answer": ["Just sit?", "I could try that."]},
+        {"id": "oil", "say": "That oil was stolen. A boy nearly died for it.", "when": ["oil_known", "!oil_told"], "do": "told_oil", "answer": ["I knew it was too cheap. I didn't ask.", "Is he alive? Then tell him it was me, and that I'm sorry."]}
+      ]
+    }
+  }
+}

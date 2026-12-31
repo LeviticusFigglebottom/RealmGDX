@@ -66,6 +66,54 @@ func _comes_on(p: QP, v: LivingValley, ce: Object, w: Dictionary, secs: float, t
 	return [near, _from(w, v.player_actor.global_position), sprang, went_s]
 
 
+## WW6: a man walks after the foremost for 250 m: it goes in stretches with a look back after each, is not driven before him like a
+## goat, and stays about its den; WW7: let be, it goes home, wide round him; and what it says is said.
+func _followed(ce: Object, den: Vector3) -> void:
+	var w: Dictionary = ((ce.get(&"_wolves") as Array)[0] as Dictionary).duplicate()
+	w["pos"] = den
+	w["home_pos"] = den
+	w.erase("wary")
+	var pack: Array = (ce.get(&"_wolves") as Array).duplicate()      # it is the pack for now: "one goes, all go" looks for it there
+	(ce.get(&"_wolves") as Array).assign([w])
+	var man := den + Vector3(-20.0, 0.0, 0.0)
+	var dt := 0.05
+	var stretch := 0.0
+	var longest := 0.0
+	var looks := 0
+	var growls := 0
+	var far := 0.0
+	var near := INF
+	var walked := 0.0
+	var was := ""
+	while walked < 250.0:
+		var to := ((w["pos"] as Vector3) - man) * Vector3(1, 0, 1)
+		man += to.normalized() * 2.0 * dt
+		walked += 2.0 * dt
+		var on := bool(ce.call(&"_wary_wolf", w, "alpha", man, to.length(), dt))
+		var step: Vector3 = w["wary_step"] if on else Vector3.ZERO
+		w["pos"] = (w["pos"] as Vector3) + step * dt
+		stretch = stretch + step.length() * dt if step != Vector3.ZERO else 0.0
+		longest = maxf(longest, stretch)
+		if String(w["wary"]) != was:
+			was = String(w["wary"])
+			looks += int(was == "back")
+		growls += int(String(w["wary_says"]) == "growl")
+		far = maxf(far, ((w["pos"] as Vector3) - den).length())
+		near = minf(near, to.length())
+	_gate("WW6", longest < 32.0 and looks >= 8 and growls > 20 and far < 60.0 and near > 6.0, "followed for 250 m it goes off in stretches and looks back, and stays about its den",
+		"longest %.0f m, %d looks back, growls in %d steps, at most %.0f m from the den, never nearer than %.1f m" % [longest, looks, growls, far, near])
+	var close := INF
+	for i in 2400:
+		var d := (((w["pos"] as Vector3) - man) * Vector3(1, 0, 1)).length()
+		close = minf(close, d)
+		if not bool(ce.call(&"_wary_wolf", w, "alpha", man, d, dt)):
+			break
+		w["pos"] = (w["pos"] as Vector3) + (w["wary_step"] as Vector3) * dt
+	var left := ((w["pos"] as Vector3) - den).length()
+	(ce.get(&"_wolves") as Array).assign(pack)
+	_gate("WW7", left < 4.0 or (man - den).length() < 20.0, "and let be it goes home, not through him", "%.1f m from the den, never nearer than %.1f m, he %.0f m from it" % [left, close, (man - den).length()])
+
+
 func _run() -> void:
 	var p := QP.new(self, "y_wolves")
 	if not await p.boot(true, "free_cities", 11):
@@ -104,6 +152,7 @@ func _run() -> void:
 	_gate("WW2", went[1] > 25.0 and went[1] > went[0] and not sprang, "he comes on, and the one he comes at goes off", "%.1f m, then %.1f m after %.1f s of theirs; the nearest of all %.1f m" % [went[0], went[1], went[3], _nearest(ce, v.player_actor.global_position)])
 	var stayed: Array = await _comes_on(p, v, ce, first, 8.0, true)
 	_gate("WW2", stayed[1] < 25.0, "planted: one that cannot go stays, and is told", "%.1f m, then %.1f m" % [stayed[0], stayed[1]])
+	_followed(ce, den)
 	# a man who limps, met anew
 	for w: Dictionary in ce.get(&"_wolves"):
 		w.erase("wary")

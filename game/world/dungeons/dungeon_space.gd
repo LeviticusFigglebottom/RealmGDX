@@ -26,6 +26,7 @@ const CHAMFER_SHORT := 1.061      # the 3-4 chamfer gives a slanting way as much
 const ROOST_R := 208            # a dragon's roost: 26 m across without a pillar, for a beast that turns round in it ...
 const ROOST_FLOOR := 272         # ... on 34 m of floor ...
 const ROOST_H := 288             # ... under 18 m of air
+const ROOST_HIGH := 376          # ... 23.5 m in new journeys, to the foot of the wall: as high as the great body goes when it comes down (LordHalls)
 const FIGHT_H := 44              # clear height over the disc: the lens at rest, with its own radius
 const LEVEL_XZ := 1212           # the largest level a side (75.75 m); the smallest is about 480
 const LEVEL_Y := 128
