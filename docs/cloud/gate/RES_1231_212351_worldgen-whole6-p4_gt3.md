@@ -1,4 +1,4 @@
-# Result 1231_212351_worldgen-whole6-p4_gt3 (part, 6 to come, 22:08 UTC, by GT3)
+# Result 1231_212351_worldgen-whole6-p4_gt3 (part, 6 to come, 22:12 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try25-p4 @ 93eada620; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_hamlets_whole, test_house_trades, test_quarter_things, test_settlement_people, test_settlement_placement, test_towns_whole_only_old_empire_1_old_empire_2_old_empire_3_old_empire_4.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -23,6 +23,10 @@ All of whole5's faults there are cured (the gaps, Wilowyn's lone tower, Pellaven
 - `FAIL TW11 no scraps of the old wall: 1 faults  [dark_age:1 Wilowyn: a tower of the old wall alone at (-565.2465, -2940.514)]`
 
 Elorthas stands as in whole5; the other two are new, both in country 1, Wilowyn (hamlet_5).
+
+**shattered_provinces 1 to 4:**
+- `FAIL TW1 nothing askew, open or loose: 2 faults  [shattered_provinces:4 prop hamlet_4: drying_rack at (-274.1, 1716.0) stands loose, 149.7 m from settlement_hamlet_4_b57; shattered_provinces:4 prop hamlet_4: woodpile at (-280.4, 1718.9) stands loose, 154.9 m from settlement_hamlet_4_b57]`
+- `FAIL TW12 no pool by a house, quays paved to the bank: 1 faults  [shattered_provinces:4 Ashebrook: a pool within the wall, 18 m2 of it, at (-343.6, -2656.0)]`
 
 2 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: none
 

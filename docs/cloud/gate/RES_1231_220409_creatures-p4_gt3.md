@@ -1,7 +1,7 @@
-# Result 1231_220409_creatures-p4_gt3 (part, 4 to come, 22:09 UTC, by GT3)
+# Result 1231_220409_creatures-p4_gt3 (part, 3 to come, 22:12 UTC, by GT3)
 - branch: claude/prod-creatures-leap-p4 @ 3ec7e2ef9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_db_lord_roost, test_lord_bodies, test_lord_rooms, test_roost_beast.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_db_lord_roost, test_lord_rooms, test_roost_beast.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_creatures: SUMMARY 1476/1478.** The FLOOR lines of the roost dragon and the BAKED lines, uncut (49 kinds stale):
 
@@ -15,11 +15,12 @@
 
 No other row is red.
 
-0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_creatures | **red** | 221 | 3.3 | 2 |
+| test_lord_bodies | PASS | 107 | 3.4 | 2 |
 
 test_creatures:
 ```
