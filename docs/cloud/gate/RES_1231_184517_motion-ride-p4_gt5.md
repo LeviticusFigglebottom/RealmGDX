@@ -1,4 +1,4 @@
-# Result 1231_184517_motion-ride-p4_gt5 (final, 19:15 UTC, by GT5; 7 of 7)
+# Result 1231_184517_motion-ride-p4_gt5 (FINAL, 19:15 UTC, by GT5; 7 of 7)
 - taken by GT5, 2026-12-31 18:52 UTC
 - branch: claude/prod-motion-p4 @ ffce378f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 

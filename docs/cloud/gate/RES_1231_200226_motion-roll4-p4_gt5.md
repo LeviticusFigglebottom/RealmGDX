@@ -1,4 +1,4 @@
-# Result 1231_200226_motion-roll4-p4_gt5 (final, 20:31 UTC, by GT5; 2 of 2)
+# Result 1231_200226_motion-roll4-p4_gt5 (FINAL, 20:31 UTC, by GT5; 2 of 2)
 - taken by GT5, 2026-12-31 20:03 UTC
 - branch: claude/prod-motion-roll-p4 @ aaebddb3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 

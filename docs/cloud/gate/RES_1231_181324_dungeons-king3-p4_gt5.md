@@ -1,4 +1,4 @@
-# Result 1231_181324_dungeons-king3-p4_gt5 (final, 18:28 UTC, by GT5; 2 of 2)
+# Result 1231_181324_dungeons-king3-p4_gt5 (FINAL, 18:28 UTC, by GT5; 2 of 2)
 - taken by GT5, 2026-12-31 18:14 UTC
 - branch: claude/prod-dungeons-trial9-p4 @ a5b071bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 

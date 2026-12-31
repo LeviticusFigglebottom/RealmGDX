@@ -1,4 +1,4 @@
-# Result 1231_195457_motion-cloak3-p4_gt5 (final, 20:04 UTC, by GT5; 3 of 3)
+# Result 1231_195457_motion-cloak3-p4_gt5 (FINAL, 20:04 UTC, by GT5; 3 of 3)
 - taken by GT5, 2026-12-31 19:58 UTC
 - branch: claude/prod-motion-cloak-p4 @ ff285d00; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 

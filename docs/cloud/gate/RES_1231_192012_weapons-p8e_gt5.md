@@ -1,4 +1,4 @@
-# Result 1231_192012_weapons-p8e_gt5 (final, 20:52 UTC, by GT5; 13 of 12)
+# Result 1231_192012_weapons-p8e_gt5 (FINAL, 20:52 UTC, by GT5; 13 of 12)
 - taken by GT5, 2026-12-31 19:25 UTC
 - branch: claude/prod-weapons-p8 @ 1973f33f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
