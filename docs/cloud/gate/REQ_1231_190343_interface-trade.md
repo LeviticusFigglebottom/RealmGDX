@@ -1,0 +1,5 @@
+# Request 1231_190343_interface-trade
+- lane: interface-trade
+- branch: claude/prod-interface-p4
+- commit: 76ae232f2fa1bf0f1509528153311703c092d71b
+- suites: test_pointer_rule test_trade_window test_mouse_business test_mouse_every_page test_task_card_live test_item_loop test_items_valley_live test_sk_finesse test_sk_might test_sk_magic_tutor test_orientation_live test_onboarding_card_height test_compass_goal test_z_first_hour test_hud_layout test_text_fit_world_cards test_input_and_prefs_wiring test_overhaul_p6b_live_combat test_quests_integrated test_mouse_every_page_inn test_every_script_loads
