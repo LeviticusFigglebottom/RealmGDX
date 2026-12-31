@@ -80,6 +80,7 @@ func _run() -> void:
 	_gets_away()
 	_by_knowing()
 	_torch()
+	_stone_at_his_head()
 	_signs()
 	_hero.queue_free()
 	_wild.teardown()
@@ -307,6 +308,31 @@ class FakeValley extends Node:
 
 class FakeLand extends Object:
 	var wild_monsters: Variant = null
+
+
+class FlatLand extends Object:
+	func ground_y_at(_x: float, _z: float) -> float:
+		return 2.0
+
+
+## By day he lies with his head to the stone.
+func _stone_at_his_head() -> void:
+	var land := FlatLand.new()
+	var m := CreatureMotion.new(CreatureLibrary.spec_of("vrykolakas"))
+	m.begin()
+	m.add(m.clips["rest"], 0.3)
+	m.solve()
+	var seen: Array = []
+	for off: float in [0.0, PI]:                       # PI: planted, the grave the wrong way round
+		for yaw: float in [0.0, 0.5, 2.3]:
+			var head := Basis(Vector3.UP, yaw) * (m.xf[m.names.find("head")].origin - m.xf[m.names.find("body")].origin)
+			var top := Vector3.ZERO                       # the stone at the head is all that stands high
+			for q: Array in GraveDress.lay_out(land, AT, yaw + off, 7):
+				if (q[0] as Transform3D).origin.y > top.y:
+					top = (q[0] as Transform3D).origin
+			seen.append(Vector2(head.x, head.z).normalized().dot(Vector2(top.x, top.z).normalized()))
+	_ok(seen.slice(0, 3).all(func(d: float) -> bool: return d > 0.9) and seen.slice(3).all(func(d: float) -> bool: return d < -0.9), "WA13 he lies with his head to the stone %s" % [seen])
+	land.free()
 
 
 func _torch() -> void:

@@ -129,11 +129,11 @@ func _dog() -> void:
 		var stand := _floor(door.x + out.x * 0.9, door.z + out.z * 0.9)
 		for a: float in [0.0, 0.35, -0.35, 0.7, -0.7, 1.0, -1.0]:
 			var way := out.rotated(Vector3.UP, a)
-			var from := stand + way * 32.0
+			var from := stand + way * 28.0             # (round what stands between he finds his way himself: only the end of it is filmed)
 			from.y = _y(from.x, from.z)
 			var eye := stand + out * 6.5 + side * (4.0 if a <= 0.0 else -4.0)
 			eye.y = _y(eye.x, eye.z) + 1.65
-			if not _clear_way(from, stand + way) or not _clear_way(Vector3(eye.x, eye.y - 1.6, eye.z), stand + out * 0.4):
+			if not _clear_way(stand + way * 11.0, stand + way) or not _clear_way(Vector3(eye.x, eye.y - 1.6, eye.z), stand + out * 0.4):
 				continue
 			lv.world.teleport_player(lv.player_actor, stand + out * 14.0 + side * (24.0 if a <= 0.0 else -24.0))
 			lv.ai_director.set_hour(23.0)
@@ -173,7 +173,7 @@ func _dog() -> void:
 			print("LAND dog: %d of 5 seen, awake %s" % [shown, b.occupants[0].awake])
 			wild.send_away(b)
 			return
-	print("LAND dog: no house with a clear way to its door")
+	print("LAND dog: none of %d houses with a clear way to its door" % doors.size())
 
 
 func _run() -> void:
