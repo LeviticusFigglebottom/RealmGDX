@@ -130,6 +130,10 @@ func _side(row: Control, p_name: String, cols: int) -> GridContainer:
 	g.add_theme_constant_override(&"h_separation", 6)
 	g.add_theme_constant_override(&"v_separation", 6)
 	(well["list"] as VBoxContainer).add_child(g)
+	# The whole heap takes what is let go over it: an empty chest has no thing on which one could.
+	var mine := p_name == ScreenWords.w("items.exchange_window.mine")
+	for box: Control in [well["panel"], well["scroll"]]:
+		box.set_drag_forwarding(Callable(), _heap_takes.bind(mine), _heap_given)
 	g.set_meta(&"hdr", h)
 	return g
 
@@ -264,12 +268,20 @@ func _add(g: GridContainer, key: String, it: ItemModel) -> ItemSocket:
 			_choose(it, key.begins_with("mine"))
 			act())
 	k.accepts = func(data: Dictionary) -> bool: return String(data["from"]).begins_with("mine") != key.begins_with("mine")
-	k.given.connect(func(data: Dictionary, _s: ItemSocket) -> void:
-		var src: ItemSocket = data["socket"]
-		_choose(src.item, String(data["from"]).begins_with("mine"))
-		act())
+	k.given.connect(func(data: Dictionary, _s: ItemSocket) -> void: _heap_given(Vector2.ZERO, data))
 	g.add_child(k)
 	return k
+
+
+func _heap_takes(_at: Vector2, data: Variant, mine: bool) -> bool:
+	return data is Dictionary and (data as Dictionary).get("socket") is ItemSocket and ((data as Dictionary)["socket"] as ItemSocket).item != null \
+		and String((data as Dictionary).get("from", "")).begins_with("mine") != mine
+
+
+func _heap_given(_at: Vector2, data: Variant) -> void:
+	var src: ItemSocket = (data as Dictionary)["socket"]
+	_choose(src.item, String((data as Dictionary)["from"]).begins_with("mine"))
+	act()
 
 
 func _choose(it: ItemModel, mine: bool) -> void:

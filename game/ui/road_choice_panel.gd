@@ -162,7 +162,8 @@ func _build() -> void:
 	var pad: bool = KeyCap.pad_connected()
 	var parts: Array = [[&"ui_accept", ScreenWords.w("road_choice.choose_the_lit_one")], [&"menu_back", ScreenWords.w("road_choice.decide_later_from_your_journal")]]
 	if _ids.size() == 1:
-		parts = [[&"ui_accept", ScreenWords.w("road_choice.begin")]]
+		parts = []                       # one plaque says it itself; the confirm key answers it as ever
+		foot.visible = false
 	for part: Array in parts:
 		var caps: PackedStringArray = KeyCap.action_caps(part[0], pad)
 		if caps.is_empty():
@@ -233,6 +234,10 @@ func _plaque(i: int, id: String, words: String, hint: String) -> Button:
 	t.text = words
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(t)
+	if hint == "":                       # one row, its words in the middle
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		m.minimum_size_changed.connect(_layout_soon)
+		return b
 	var h := Label.new()
 	h.text = hint
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
