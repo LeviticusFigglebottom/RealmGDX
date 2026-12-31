@@ -1,7 +1,7 @@
 {
  "format": "realm.town_year",
  "schema_version": 1,
- "doc": "Cloud PR: what the people of the town say of its own cradles, burials and new hearths (game/world/townlife/town_year.gd), one a day, unasked. {who}: the first name; {age}: in years, in words of their own (\"seventy\"). Kinds: cradle (names here belong to nobody's sex, so no he or she), twins; child (a burial under fifteen), grown, old (sixty and more); hearth (somebody moves out into a house of their own); wed (the same with {with}, whom the Chronicle names); wed_tonight (said on the day itself: the evening is kept at the inn); wed_evening (what he finds there: the body of the table's page, {keeper}: the host); works_* (the crown's works while they last, {who}: the ruler who pays) and done_* (the week after); board_* (what the board says of them; {until}: `until`).",
+ "doc": "Cloud PR: what the people of the town say of its own cradles, burials and new hearths (game/world/townlife/town_year.gd), one a day, unasked. {who}: the first name; {age}: in years, in words of their own (\"seventy\"). Kinds: cradle (names here belong to nobody's sex, so no he or she), twins; child (a burial under fifteen), grown, old (sixty and more); hearth (somebody moves out into a house of their own); wed (the same with {with}, whom the Chronicle names); wed_tonight (said on the day itself: the evening is kept at the inn); wed_evening (what he finds there: the body of the table's page, {keeper}: the host); works_* (the crown's works while they last, {who}: the ruler who pays) and done_* (the week after); board_* (what the board says of them; {until}: `until`). crew: who stands at the works in a country town and where (game/world/townlife/works_crew.gd): hours, how many, how far round the work each ring of houses reaches that is asked before the next (near_m), the ages, the troubles that stop it (spared), the words in a building's type that make it the granary, how far a bridge may lie from the road's mouth, how far they stand from the heap; tools (props of data/ai/voxel_props.json, by their place round it), heap (model, size). hand: the hour he may work there himself (TownWorks): coin is what an hour's carrying earns at the general shop (kinds/general_shop.json odd_job); most: so many hours a day; {who} one of them, {coin} in words; what: the thing as it stands in a sentence of voices.json `worked`.",
  "cradle": [
   "There's a new one two doors from us. {who}. We've all heard. There's a good deal to say already, it seems.",
   "They've a cradle in the back lane again. {who}! After the aunt, so that the aunt will stop asking.",
@@ -100,6 +100,56 @@
  "board_well": "By order of {who}: the well is being cleaned, {until}. Water from the brook. Whoever misses a shoe may ask.",
  "board_road": "By order of {who}: the road is being strewn, {until}. Whoever has a shovel is paid by the day.",
  "board_bridge": "By order of {who}: the bridge is being mended, {until}. On foot by the plank, one at a time.",
+ "crew": {
+  "hours": [[8, 12], [13, 17]],
+  "people": [3, 5],
+  "near_m": 40.0,
+  "ages": ["adult", "youth"],
+  "spared": ["siege", "plague", "fire"],
+  "granaries": ["granary", "tithe_barn", "barn", "warehouse", "store", "mill"],
+  "bridge_m": 60.0,
+  "ring_m": 1.9,
+  "tools": {
+   "roofs": ["hammer", "pail", "hammer", "hammer", "broom"],
+   "granary": ["hammer", "broom", "hammer", "pail", "hammer"],
+   "well": ["pail", "hoe", "pail", "broom", "pail"],
+   "road": ["hoe", "pail", "hoe", "hoe", "pail"],
+   "bridge": ["hammer", "hammer", "pail", "hammer", "broom"]
+  },
+  "heap": {"roofs": ["timber_stack", 0.6], "granary": ["timber_stack", 0.6], "well": ["rubble", 0.6], "road": ["rubble", 0.8], "bridge": ["timber_stack", 0.6]}
+ },
+ "hand": {
+  "coin": 6, "tire": 20.0, "fame": 1, "most": 3, "reach_m": 2.8,
+  "prompt": "[@interact] Lend a hand",
+  "row": "Work for an hour",
+  "again": "Another hour",
+  "hint": "{coin} coppers, like the others",
+  "leave": "Leave them to it",
+  "over": "They've put the tools down. That's it for now.",
+  "title": {"roofs": "The burnt houses", "granary": "The granary", "well": "The well", "road": "The road", "bridge": "The bridge"},
+  "what": {"roofs": "the roofs", "granary": "the granary", "well": "the well", "road": "the road", "bridge": "the bridge"},
+  "seen": {
+   "roofs": "Beams in a heap, and a pail of nails. {who} looks at your hands, and then at the pail. \"You wouldn't have an hour? It's {coin} coppers. You needn't go up. Going up is for people with opinions.\"",
+   "granary": "They've boards here, and three ways of putting them on. \"We need another pair of hands,\" says {who}. \"Not another way. It's {coin} coppers the hour.\"",
+   "well": "A wet heap, and most of it was somebody's once. \"Somebody has to pull,\" says {who}, and holds out the rope. \"{coin} coppers an hour. What comes up is yours, if you want it. You won't.\"",
+   "road": "There's a heap of gravel, and a road that hasn't got it yet. \"There's a tool over,\" says {who}. \"{coin} coppers an hour. You take it from here, and you put it there. I can show you again if it was too quick.\"",
+   "bridge": "New boards on this side, old ones on that side. \"Can you hold a board?\" says {who}. \"{coin} coppers the hour. Holding's the most of it. Letting go is where it goes wrong.\""
+  },
+  "after": {
+   "roofs": ["You hand up beams, and nails, and somebody's hat. By the end of it there's a bit less sky in the house. You get your {coin} coppers, and a splinter.", "You've stopped looking up when they shout. It's mostly about the weather. {coin} coppers.", "The last beam goes in where it was meant to. Nobody says anything, for fear of waking it. {coin} coppers."],
+   "granary": ["You hold, they hammer. Four boards, and one of them twice. {coin} coppers are counted into your hand, and a mouse goes by with its things.", "It's darker in there now. That's good, they tell you, that's how one can see that it's working. {coin} coppers.", "You find a hole that nobody had found, and are not thanked for it. But {coin} coppers."],
+   "well": ["You pull for an hour. Mud, mud, a spoon, mud. They pass the spoon round, and nobody knows it. {coin} coppers.", "Mud again, and half a chair. It's put with the other half. {coin} coppers.", "The last pail comes up nearly clear. Everybody looks into it, and nods. {coin} coppers."],
+   "road": ["You strew gravel for an hour. Then a cart comes, and everybody watches it go over your bit. It holds. {coin} coppers.", "There's a hole here with a name. You fill it in. Somebody takes off a hat. {coin} coppers.", "You've got quick at it. They tell you so, and that there's no need. {coin} coppers."],
+   "bridge": ["You hold the boards. You don't let go. That's more than they can say of last week, it seems. {coin} coppers.", "You stand in the middle, with water under one foot. Three boards further there's none. {coin} coppers.", "You jump on it, all together, on three. It holds! Two of you had jumped on two. {coin} coppers."]
+  },
+  "enough": {
+   "roofs": "\"That's enough for one day,\" says {who}. \"Leave us some roof.\"",
+   "granary": "\"That's enough for one day,\" says {who}. \"You'll be wanting to move in.\"",
+   "well": "\"That's enough for one day,\" says {who}. \"You've gone the colour of it.\"",
+   "road": "\"That's enough for one day,\" says {who}. \"It's eight days' work. We'd like it to stay eight.\"",
+   "bridge": "\"That's enough for one day,\" says {who}. \"Go over it once, and then go home.\""
+  }
+ },
  "until": {"today": "until this evening", "tomorrow": "until tomorrow evening", "days": "for {n} days more"},
  "ages": {"under": "not two years old", "words": ["", "ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "a hundred"], "ones": ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"], "teens": ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]}
 }
