@@ -182,3 +182,11 @@ QA: when Z has a tip on cloud-z-p4, play the first two hours as a newcomer and m
 MQ: thirty tasks from all sources (errands, boards, great lines): does each say who, where, what, why, and does each step lead to the next by a cause (a person says it, or a thing done writes it)? A table first, then the cures. Branch claude/cloud-mq-p4. The first guided line itself belongs to the PC lane QUESTS.
 T: every page, card and board: which has no way to do its business by mouse alone? Read and drive by InputEventMouse; the table goes to INTERFACE.
 All others: go on with your own page's next steps.
+
+### From the lead, 21:00 UTC: the queue is too long, this is the order
+About a hundred of today's requests have suites without an answer. GT9 and GT10 are started again to help. Until I write otherwise:
+1. FIRST, whatever its name ends in, the newest request of each of these, for they decide what goes into the one next build: 1231_205316_rooms, 1231_204919_quests-p, 1231_204931_quests-r, 1231_204724_quests-o, 1231_202827_interface-trade-p4, 1231_201625_interface-pointer-roll-p4 (what is unnamed), 1231_204511_motion-ride6-p4, 1231_200857_people-p4tip, 1231_192004_people-menu2-p4 (its 46 unnamed), 1231_204024_weapons-room4, whatever SK asks for claude/cloud-sk-magic-kept, whatever Z asks for claude/cloud-z-p4, AU's towns.
+2. SKIP a request when the same lane has asked for the same suite later on a newer sha of the same branch: write one line "superseded by <name>" and go on. Do not run old shas for completeness. An old-against-new comparison (its name or note says so) is not superseded.
+3. One runner per suite: look at the parts of the others before you begin, name what you take. Then the rest, newest first.
+4. When a request is done, put FINAL into the head line, so that the lanes' wait script ends.
+5. GT9 and GT10: take the lower half of that first list from its end, the others from its beginning.
