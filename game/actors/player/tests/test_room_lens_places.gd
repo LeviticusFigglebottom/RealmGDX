@@ -28,10 +28,12 @@ func _run() -> void:
 		var n := maxf(s.n, 1)
 		for row: Array in [["RP1", s.cut / n <= CUT, "cut above the hips in %d of %d ticks" % [s.cut, s.n]], ["RP2", s.changes <= CHANGES, "%d changes, his own eyes %.0f %%" % [s.changes, 100.0 * s.out / n]],
 				["RP3", s.bare / n <= BARE, "a wall nearer than 0.8 m in %.0f %%" % (100.0 * s.bare / n)]]:
-			print("  [%s] %s :: %s: %s" % ["PASS" if row[1] else "FAIL", row[0], name, row[2]])
+			var at := PackedStringArray()                    # (where: on the red line itself, or it does not come back from the runners)
+			if not row[1] and s.has("notes"):
+				for note: String in s["notes"]:
+					if at.size() < 9 and (" cut " if row[0] == "RP1" else " out ") in note:
+						at.append(note)
+			print("  [%s] %s :: %s: %s %s" % ["PASS" if row[1] else "FAIL", row[0], name, row[2], " | ".join(at)])
 			bad += int(not row[1])
-		if s.has("notes"):
-			for i in range(0, (s["notes"] as PackedStringArray).size(), 4):
-				print("  LENS %s: %s" % [name, "; ".join((s["notes"] as PackedStringArray).slice(i, i + 4))])
 	print("ROOM LENS PLACES: %d failed" % bad)
 	quit(bad)

@@ -333,7 +333,7 @@ func _count(name: String) -> void:
 	if kind != String(s.get("kind", "room")):           # where it goes from one to another
 		if not s.has("notes"):
 			s["notes"] = PackedStringArray()
-		if (s["notes"] as PackedStringArray).size() < 40:
+		if (s["notes"] as PackedStringArray).size() < 80:
 			var mid := _pc.actor.global_position - _from
 			s["notes"].append("%d %s at %.1f/%.1f/%.1f yaw %.0f %s arm %.2f of %.2f hips %.2f/%.2f own %.1f mix %.1f" % [s.n, kind, mid.x, mid.y, mid.z, rad_to_deg(_pc.cam_yaw),
 				"R" if _pc._in_room else "O", _pc.cam_hit_distance, _pc.room_lens.room_m, x, y, _pc.own_view_t, _pc._mix])
@@ -356,6 +356,8 @@ func _tell() -> void:
 		var n := maxf(s.n, 1) / 100.0
 		print("LENS %s: %d ticks, ROOM %.0f %%, OUT %.0f %%, between %.1f %%, cut above the hips %.1f %%, %d changes; nearest wall before the lens %.2f m, nearer than 0.8 m %.1f %%" % [
 			name, s.n, s.room / n, s.out / n, s.between / n, s.cut / n, s.changes, s.near, s.bare / n])
+		if _args.has("notes"):
+			print("NOTES %s: %s" % [name, "\n   ".join(s.get("notes", PackedStringArray()))])
 
 
 func _film(name: String, ticks: int) -> void:
