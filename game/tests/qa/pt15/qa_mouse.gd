@@ -2,12 +2,12 @@ extends "res://tests/qa/pt2/pt_look.gd"
 ## QA AUDIT_14: a newcomer with a MOUSE and no manual, in a window. Every press is an InputEventMouseMotion to the middle of what is drawn and an
 ## InputEventMouseButton there, through Input.parse_input_event; nothing of a page is ever called. A press while the pointer is caught
 ## (Input.mouse_mode captured) is NOT made and is written down as [no pointer]: a player has nothing to click with then.
-## Between pictures the drawing is switched off (RenderingServer.render_loop_enabled), so that the walk takes minutes and not hours.
+## Between pictures the 3D world is not drawn (Viewport.disable_3d), so that the walk takes minutes and not hours.
 ## out=<folder> seed=N part=all|title
 ##   xvfb-run -a -s "-screen 0 1600x900x24" godot --rendering-driver opengl3 --resolution 1600x900 --fixed-fps 60 --path game --script res://tests/qa/pt15/qa_mouse.gd -- out=...
 ## llvmpipe / NOT GPU-verified.
 var no_pointer := 0
-var dark := false                 # between pictures nothing is drawn: only once the world stands (the loading waits for drawn frames)
+var three_d := false              # between pictures the world is not drawn (the pages are): a software renderer takes seconds for it
 
 
 func _initialize() -> void:
@@ -24,15 +24,17 @@ func o_(t: String) -> void:
 
 
 func shot(name: String) -> void:
-	RenderingServer.render_loop_enabled = true
-	for _i in 4:
+	var t := Time.get_ticks_msec()
+	root.disable_3d = false
+	for _i in 3:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	n += 1
 	var f := out.path_join("%02d_%s.jpg" % [n, name])
 	root.get_texture().get_image().save_jpg(f, 0.85)
 	print("[pic] %s" % f.get_file())
-	RenderingServer.render_loop_enabled = not dark
+	root.disable_3d = not three_d
+	print("[pic]    %d ms" % (Time.get_ticks_msec() - t))
 
 
 func wait_(frames_n: int) -> void:
@@ -148,6 +150,7 @@ func _run() -> void:
 			seed_v = int(s.trim_prefix("seed="))
 	DirAccess.make_dir_recursive_absolute(out)
 	root.scaling_3d_scale = 0.6
+	root.disable_3d = true
 	p = PT.new(self, "mouse")
 	var tmp := OS.get_user_data_dir().path_join("mouse15")
 	DirAccess.make_dir_recursive_absolute(tmp)
@@ -181,7 +184,6 @@ func _run() -> void:
 	p.t0_tick = p.tick()
 	while la.is_veiled() or la.loading_veil().visible:
 		await process_frame
-	dark = true
 	await wait_(240)
 	o_("arrival, pointer mode %d: %s" % [Input.mouse_mode, seen()])
 	await shot("arrival")

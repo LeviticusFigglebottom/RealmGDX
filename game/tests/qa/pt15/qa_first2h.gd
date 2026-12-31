@@ -109,8 +109,33 @@ func _run() -> void:
 	for s: String in OS.get_cmdline_user_args():
 		if s.begins_with("minutes="):
 			minutes = int(s.trim_prefix("minutes="))
+	# Without a window the yard shows the resident Aldric beside the Aldric of the bout (set_duelist_present gives `want and visuals_built`), and the
+	# pupil's blows meet him: "assault". That is no player's: HARNESS sets it as a window has it.
+	process_frame.connect(func() -> void:
+		if p != null and p.v != null and is_instance_valid(p.v) and p.v.combat_encounters != null and not bool(p.v.combat_encounters.visuals_built):
+			p.v.combat_encounters.visuals_built = true)
 	await super._run()
 	the_end()
+
+
+## The watch's page stands before everything till he answers it: he pays.
+func law_() -> void:
+	if p.card_ids().has("arrest:pay"):
+		say("THE WATCH: %s" % fire())
+		await p.press_card("arrest:pay")
+		await p.idle(1.5)
+		say("paid: %s" % fire())
+		await p.close_all()
+
+
+func follow(stop := 1.4) -> bool:
+	await law_()
+	return await super.follow(stop)
+
+
+func page(k: String) -> void:
+	await law_()
+	await super.page(k)
 
 
 func in_hall() -> bool:
