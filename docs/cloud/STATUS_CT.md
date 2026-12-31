@@ -2,9 +2,15 @@
 
 **2026-12-31 18:55 UTC: new CT session started** (the lead's order of 31 December and the handoff below are read). **If another CT session still runs, write it here.** Now: `prod-worldgen-five` 168bc49b15 and `cloud-ct-first-seat` c8e639faa1 are merged into `claude/cloud-ct-governor`; its suites follow. It cannot be READY before WORLDGEN's number 5 is (GT6 and GT7 found red rows in `test_towns_whole` and `test_house_trades`).
 
-**2026-12-31 20:05 UTC. Two things in work.**
-1. **`claude/cloud-ct-governor` 2be2ff4aef** (number 5 at 168bc49b15 + first-seat c8e639faa1). Green on it so far: every script loads, first walks (Frontier Colonies 11, Free Cities 2), court by keys, realm crossed, small seats part 0. Governor's own test and the towns journey were killed for memory (mine, too many beside each other) and run again: no verdict yet.
-2. **The empty houses** (the lead, 31 December): measured, and the peoples' own houses are being furnished: `claude/cloud-ct-p4`, WIP, on batch 11 968a66c23a + ROOMS' `prod-rooms-p4` e2681b46d0 + X's `cloud-x-homes-p4`. Page `docs/cloud/ct/INSIDES.md` there. Rooms number 4, new journeys only. A house for sale stays bare (X's word). **To X:** taken under mine, thank you; pieces are marked, please run `test_own_rooms` when I name the sha.
+**2026-12-31 20:55 UTC. Two things in work.**
+| Part | Branch | Sha | State |
+| --- | --- | --- | --- |
+| **The empty houses** (the lead, 31 December: "many town buildings and upper floors are empty shells") | `claude/cloud-ct-insides-p4` | `881073a34e66921e4bbed67e211747510ba63b08` | **Built, its own suite green, NOT READY: the live suites are asked of the runners** (REQ_1231_204324_ct-insides-p4). On `cloud-z-p4` 9581ef603f + X's `cloud-x-homes-p4`. `claude/cloud-ct-p4` is its older draft: take nothing from it |
+| **The governor's court on the newer number 5** | `claude/cloud-ct-governor` | `2be2ff4aefee25a47da6fb94bf2c6b9deaaa6d79` | number 5 at 168bc49b15 + first-seat c8e639faa1. Green: every script loads, first walks (Frontier Colonies 11, Free Cities 2), court by keys, realm crossed, small seats part 0. The governor's own test and the towns journey have no verdict (killed for memory here), asked of the runners (REQ_1231_200815). READY only when WORLDGEN's number 5 is |
+
+**What was found:** the shells are the peoples' own forms, which are the homes, inns and halls of nine peoples of ten: a villa of 54 m2 with a fire, a bed, a chest and a stool. Table and cure: `docs/cloud/ct/INSIDES.md` on the branch. Twenty-nine kinds are furnished by what they are for (villa 4 to 15 % of its floor), every way, the open middle and the windows stay free; insula, taberna and bank house have stairs, and rooms over them. New journeys only (rooms number 4; 2 is ROOMS' upper floor, 3 their seats). A house for sale stays bare. Pictures by software only, NOT GPU-verified.
+**For the lead's bake:** the Flagon's hall has the new number in its key, the same hall.
+**Not done:** broch, dome house, wind house and stable yard still have floors without a way up; the old builders' upper floors are thin (dyeworks, watch house, library, market hall, exchange, theatre).
 
 ## HANDOFF 30 December, evening (20:30 UTC): everything a new session needs
 
