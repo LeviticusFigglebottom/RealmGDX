@@ -4,6 +4,8 @@
 
 **test_wild_arts on 63a0a23d: 81 of 83, both reds are WA14 and the nine SCRIPT ERROR lines are the same thing. Cause found and TRIED:** test_wild_arts.gd:265 makes its settings with `ClientPrefsStore.new(false)`; `false` leaves the schema unread, so `set_pref` is refused and `get_pref` gives null, on which `bool(...)` breaks (sound_bank.gd:285, caption_strip.gd:350, 358). With `ClientPrefsStore.new(true)` in a copy of the test: **83 of 83, no SCRIPT ERROR** (WA14 as laid [true, true, true, false, true, true], planted [true, false, false, false, true, false]). The copy is not pushed. WA15 is green.
 
+**test_light_temper on 63a0a23d: one red (LT9) of eleven, the test's:** its hand-made row `TINDER` has no `thrown_m`, the newest field of `catches` (light.json gives 0.9), so `LightTemper.struck` breaks off at light_temper.gd:112, after he has caught fire, and `lit` comes back false. He does give way and strikes no blow (blow -1, 4 m off). `thrown_m` in TINDER, or `c.get("thrown_m", 0.0)` in the code. Read, not tried.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_wild_arts | - | RED (exit 1) | 61 | 3.1 | 9 | - | 63a0a23d |
