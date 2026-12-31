@@ -380,6 +380,8 @@ func disarmed() -> void:
 
 # ------------------------------------------------------------------------------------------- bodies, chests, shops
 
+const TradeWindow := preload("res://ui/items/trade_window.gd")
+
 var _exchange: ExchangeWindow
 
 
@@ -439,7 +441,9 @@ func open_found(id: String, fill: Callable) -> Dictionary:
 
 
 func open_shop(keeper: String, place := 0) -> ExchangeWindow:
-	return _open(ExchangeWindow.open_shop(self, host.get("session"), slot, ItemTrade.open(host.get("session"), slot, keeper, place), _text_scale()))
+	var w: ExchangeWindow = TradeWindow.new()
+	w.shop = ItemTrade.open(host.get("session"), slot, keeper, place)
+	return _open(w._start(self, host.get("session"), slot, _text_scale()))
 
 
 func open_chest(place: int) -> ExchangeWindow:

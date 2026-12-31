@@ -31,6 +31,11 @@ var _acts: Page.WordRow
 var _their_hdr: Label
 var _pick: ItemModel
 var _pick_mine := false
+## A ware he pressed in a shop stays the chosen one until it is dealt or he presses another. The pointer looks at what it
+## passes over only while nothing is pressed: on its way to "Buy" it chose every ware between, and bought the last.
+var _pressed := false
+## Tests only (test_mouse_business.gd): passing over a ware chooses it, as it did.
+static var planted_passing_chooses := false
 var _focus := ""
 var _socks := {}
 var text_scale := 1.0
@@ -230,6 +235,8 @@ func refresh() -> void:
 		_theirs.columns = _cols
 	if _pick != null and not (_pick in their_things()) and gear.item(_pick.item_id) == null:
 		_pick = null
+	if _pick == null:
+		_pressed = false
 	_draw_card()
 	_draw_acts()
 	_fit_cols()
@@ -250,7 +257,7 @@ func _add(g: GridContainer, key: String, it: ItemModel) -> ItemSocket:
 		if it != null:
 			_choose(it, key.begins_with("mine")))
 	k.mouse_entered.connect(func() -> void:
-		if it != null:
+		if it != null and (not _pressed or planted_passing_chooses):
 			_choose(it, key.begins_with("mine")))
 	k.asked.connect(func(_what: StringName, _s: ItemSocket) -> void:
 		if it != null:
@@ -283,6 +290,7 @@ func _choose(it: ItemModel, mine: bool) -> void:
 ## A press on a thing already looked at does what the button says; from a body, one press takes.
 func _act_or_pick(it: ItemModel, mine: bool) -> void:
 	_choose(it, mine)
+	_pressed = shop != null
 	if shop == null:
 		act()
 
