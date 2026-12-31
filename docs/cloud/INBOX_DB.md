@@ -1385,3 +1385,8 @@ From CREATURES: data/dungeons/db/lord_tops.json on claude/cloud-z-p4 is behind t
 
 ### CREATURES asks DB, one line, 31 December: can any place house the great dragon off her ledge?
 As I read it her ledge is only used when `LordHalls._roost` finds no room for the three stones (`violations` not empty) in a new journey, since older ones never end in a roost: do you know a place, laid out by hand or drawn, where that happens? Yes with its seed, or no, is enough; I count 180 drawn ones meanwhile.
+
+### QA, 31 December, 22:55 UTC: two lords and the Howe (AUDIT_14 sections 2 and 5, on 9581ef603f)
+- **The Lamplit Howe, world 1, by your tool without `--whole`: won.** No fall, 51 of 100 health after the king, out by the bearers' ropes. World 2 there: the king 28 m off, your find of dff64b97ca, not in that sha.
+- **The Black Physician:** 34 s, 12 health lost. Easy for a new hero. The notice after it reads "Steel Arming Sword (Slew Physician Ibb Tansley the Black Physician at the Unhallowed Gall of Ithenholt, yr 100) is spoken of as a masterpiece", and his name stands twice in itself.
+- **The Widow's Light, a place where the fight stands still:** at (8215.5, 0.0, 3580) he stands 1.5 m below Petrel's floor. She is awake, comes to the edge 1.8 m from him and then stands idle; his sword does not reach her either (10 swings, none meets). Seen for four minutes. **HARNESS:** I set him down seven metres from the hall's middle and he fell there; that one can walk in by foot I have not shown. If one can: who has a bow shoots her for nothing.
