@@ -1443,3 +1443,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 23:22 UTC: GT3 takes of 1231_232129_interface-notices2-p4 (cce2f211): test_z_first_hour test_free_goal test_task_card_live. Results in RES_1231_232129_interface-notices2-p4_gt3.md.
 - 2026-12-31 23:25 UTC: GT3 takes of 1231_232535_worldgen-look8-p4 (0110af47): zz_dbg9. Results in RES_1231_232535_worldgen-look8-p4_gt3.md.
 - 2026-12-31 23:31 UTC: GT3 takes of 1231_223820_dungeons-t41-p4 (53499d82): test_ws8_valley_dungeon_combat test_ws8b_barrow_save test_ws8c_barrow_fire_save. Results in RES_1231_223820_dungeons-t41-p4_gt3.md.
+- 2026-12-31 23:34 UTC: GT3 takes of 1231_233326_interface-build1-p4 (3d502849): test_one_event_one_notice test_trade_window test_every_script_loads test_a_fight_won test_toast_whole. Results in RES_1231_233326_interface-build1-p4_gt3.md.
