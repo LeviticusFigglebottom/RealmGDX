@@ -1,5 +1,8 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
+## 31 December, 17:50 UTC: new session, the round of repair (newest; read first)
+I hold lane MQ again and work on `claude/cloud-mq-p4`, from `fab4e31a8e`. First the table of thirty tasks (who, where, what, why; does a cause lead from each step to the next), then the cures. The cures of S32 that stood on `cloud-mq-r31` come over one by one where they do not need batch 12. **If another MQ session runs, write it here and I yield.**
+
 ## HANDOFF 30 December, evening (20:24 UTC; written for a new session on another account, read this first)
 The lead's word: save and stop. **Everything of ours is pushed, nothing runs, nothing lives only in a container.** MQ holds no lane now; whoever reads this may take it.
 
