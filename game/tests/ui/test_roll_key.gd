@@ -9,8 +9,11 @@ extends SceneTree
 
 const Host := preload("res://tests/ui/text_fit_host.gd")
 
+const HITCH_MOST_MS := 330     # half of the tap, the hitch, and three frames at 60 a second
+
 var h: Host
 var v: LivingValley
+var took_ms := 0                # how long the last press really was: a busy machine adds frames of its own
 
 
 func _initialize() -> void:
@@ -74,6 +77,7 @@ func _press(secs: float, hitch := 0.0) -> int:
 	while Time.get_ticks_msec() - t0 < int(secs * 1000.0):
 		await process_frame
 	_key(KEY_SHIFT, false)
+	took_ms = Time.get_ticks_msec() - t0
 	return Engine.get_process_frames() - f0
 
 
@@ -109,8 +113,18 @@ func _rolls() -> void:
 	for walk: bool in [false, true]:
 		_key(KEY_W, walk)
 		await create_timer(0.3).timeout
-		var n3 := await _press(0.06, 0.25)
-		h.ok(await _rolled(0.6), "RL3 %s: a tap over a hitch of 250 ms rolls (%d frames)" % ["walking" if walk else "standing", n3])
+		# The row is about a hitch of 250 ms. Where the machine made more of it, that press proves nothing and is made again.
+		var n3 := 0
+		var rolls := false
+		for _i in 8:
+			n3 = await _press(0.06, 0.25)
+			var ms := took_ms
+			rolls = await _rolled(0.6)
+			if ms <= HITCH_MOST_MS:
+				break
+			print("  INFO RL3 the press took %d ms, more than the row's %d: again" % [ms, HITCH_MOST_MS])
+			await _rest()
+		h.ok(rolls and took_ms <= HITCH_MOST_MS, "RL3 %s: a tap over a hitch of 250 ms rolls (%d frames, %d ms)" % ["walking" if walk else "standing", n3, took_ms])
 		_key(KEY_W, false)
 		await _rest()
 	_key(KEY_W, true)
