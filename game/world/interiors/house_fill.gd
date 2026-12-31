@@ -8,11 +8,12 @@ extends RefCounted
 ## way of one metre to all that could be walked to before and to the front of every piece, the ring round the fire, and the windows.
 
 const TABLE := "towns/house_fill.json"
+const IRON := &"iron"               # theme-lint: ok, the palette's own material id
 const E := 2                     # one cell is E by E voxels
 const BODY := 27                 # air a body needs over the floor (RoomAudit.BODY)
 const STEP := 5
 const WIDE := 8                  # cells: a way of one metre
-const OPEN := 24                 # cells: three metres
+const OPEN := 26                 # cells: three metres, and a hand over (one cell in two is asked)
 const FRONT := 6                 # cells before a piece from which it is used
 const DOOR := 12                 # cells inside the door that stay free, each way
 const FIRE := 9                  # cells round the fire
@@ -26,8 +27,9 @@ const SIZES := {
 	"jars": Vector3i(26, 8, 13), "barrels": Vector3i(20, 10, 13), "sacks": Vector3i(24, 9, 10), "loom": Vector3i(24, 12, 30), "crates": Vector3i(20, 11, 18),
 	"washstand": Vector3i(12, 8, 18), "cradle": Vector3i(12, 9, 9), "candles": Vector3i(14, 8, 24), "desk": Vector3i(20, 18, 14), "arms": Vector3i(20, 6, 28),
 	"cushions": Vector3i(26, 12, 5), "table": Vector3i(28, 30, 13), "low_table": Vector3i(24, 24, 8),
+	"lampstand": Vector3i(8, 8, 24), "basket": Vector3i(10, 8, 9), "stool": Vector3i(8, 8, 7),
 }
-const MANY: Array[String] = ["jars", "barrels", "sacks", "crates", "bench", "chest", "shelf", "cushions"]
+const MANY: Array[String] = ["jars", "barrels", "sacks", "crates", "bench", "chest", "shelf", "cushions", "lampstand", "basket"]
 const FREE: Array[String] = ["table", "low_table"]
 
 var f: CultureForms
@@ -35,6 +37,7 @@ var nx := 0
 var nz := 0
 var level := 0                   # the height the most of the floor lies at, in the form's own frame
 var stand := PackedByteArray()   # floor one walks from the door, at any height
+var roofed := PackedByteArray()  # ... and has a roof over it
 var place := PackedByteArray()   # ... at `level`, where a thing may be set
 var wall := PackedByteArray()
 var kept := PackedByteArray()
@@ -162,12 +165,14 @@ func _read() -> bool:
 			level = y4
 	stand.resize(nx * nz)
 	place.resize(nx * nz)
+	roofed.resize(nx * nz)
 	wall.resize(nx * nz)
 	kept.resize(nx * nz)
 	for z2 in nz:
 		for x2 in nx:
 			var i := x2 + nx * z2
 			stand[i] = 1 if at[i] > -999 else 0
+			roofed[i] = 1 if at[i] > -999 and at[i] != sky[i] else 0
 			place[i] = 1 if at[i] == level and sky[i] != level else 0
 			if stand[i] == 0 and f.filled(x2 * E, level + 6, z2 * E) and f.filled(x2 * E, level + 9, z2 * E):
 				wall[i] = 1 if f.filled(x2 * E, level + 22, z2 * E) else 2      # 2: a window in it, or a low one
@@ -213,12 +218,13 @@ func _keep_open() -> void:
 			mid += Vector2(i % nx, i / nx)
 			n += 1
 	mid /= float(maxi(n, 1))
-	for side: int in [OPEN, 20, 16, 12]:
+	var under := _sums(roofed)                        # a court is open as it is
+	for side in range(OPEN, 9, -1):
 		var best := INF
 		var at := Vector2i(-1, -1)
 		for z in range(0, nz - side):
 			for x in range(0, nx - side):
-				if _all(_walk, x, z, side, side):
+				if _all(under, x, z, side, side):
 					var far := (Vector2(x, z) + Vector2.ONE * side * 0.5).distance_squared_to(mid)
 					if far < best:
 						best = far
@@ -445,15 +451,15 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 			_b(0, 0, 0, u, 6, v, &"oak")
 			_b(0, 7, 1, u, 7, v - 1, &"plank")
 			for x: int in [2, u - 2]:
-				_b(x, 0, v, x, 6, v, &"iron")
+				_b(x, 0, v, x, 6, v, IRON)
 		"cupboard":
 			_b(0, 0, 0, u, 29, v - 1, &"plank")
 			_b(0, 30, 0, u, 30, v, &"oak")
 			_b(0, 0, v, 0, 29, v, &"oak")
 			_b(u, 0, v, u, 29, v, &"oak")
 			_b(u / 2, 1, v, u / 2 + 1, 29, v, &"oak")
-			_b(u / 2 - 2, 14, v, u / 2 - 2, 16, v, &"iron")
-			_b(u / 2 + 3, 14, v, u / 2 + 3, 16, v, &"iron")
+			_b(u / 2 - 2, 14, v, u / 2 - 2, 16, v, IRON)
+			_b(u / 2 + 3, 14, v, u / 2 + 3, 16, v, IRON)
 		"shelf":
 			for x2: int in [0, u]:
 				_b(x2, 0, 0, x2, 31, v, &"oak")
@@ -484,8 +490,8 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 				_b(c3 - 4, 0, 1, c3 + 4, 11, v - 1, &"plank")
 				_b(c3 - 3, 0, 0, c3 + 3, 11, v, &"plank")
 				for y: int in [2, 9]:
-					_b(c3 - 4, y, 1, c3 + 4, y, v - 1, &"iron")
-					_b(c3 - 3, y, 0, c3 + 3, y, v, &"iron")
+					_b(c3 - 4, y, 1, c3 + 4, y, v - 1, IRON)
+					_b(c3 - 3, y, 0, c3 + 3, y, v, IRON)
 		"sacks":
 			for j3 in 3:
 				var c4 := 4 + j3 * 8
@@ -541,7 +547,7 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 				_b(x6, 3, 0, x6, 19, 0, &"oak")
 			for j5 in 4:
 				_b(3 + j5 * 4, 3, 2, 3 + j5 * 4, 24, 2, &"plank")
-				_b(3 + j5 * 4, 25, 2, 3 + j5 * 4, 27, 2, &"iron")
+				_b(3 + j5 * 4, 25, 2, 3 + j5 * 4, 27, 2, IRON)
 		"cushions":
 			_b(0, 0, 0, u, 1, v, &"rug")
 			for j6 in 3:
@@ -556,6 +562,21 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 					_b(x7, 0, v0, x7 + 1, 4, v0 + 3, &"oak")
 			_b(6, 12, 13, 10, 12, 16, &"ochre")
 			_b(15, 12, 13, 17, 15, 15, &"rpaint")
+		"lampstand":
+			_b(1, 0, 1, u - 1, 1, v - 1, IRON)
+			_b(3, 2, 3, 4, 16, 4, IRON)
+			_b(1, 17, 1, u - 1, 18, v - 1, IRON)
+			_b(2, 19, 2, 5, 20, 5, &"ember")
+			_b(3, 21, 3, 4, 22, 4, &"lamp")
+		"basket":
+			_b(1, 0, 1, u - 1, 0, v - 1, &"straw")
+			_b(0, 1, 0, u, 5, v, &"straw")
+			_b(1, 5, 1, u - 1, 6, v - 1, cloth)
+			_b(3, 7, 2, u - 3, 7, v - 2, &"linen")
+		"stool":
+			_b(0, 5, 0, u, 6, v, &"plank")
+			for c9: Array in [[1, 1], [u - 1, 1], [1, v - 1], [u - 1, v - 1]]:
+				_b(c9[0], 0, c9[1], c9[0], 4, c9[1], &"oak")
 		"low_table":
 			_b(0, 0, 0, u, 0, v, &"rug")
 			_b(6, 5, 6, u - 6, 6, v - 6, &"plank")

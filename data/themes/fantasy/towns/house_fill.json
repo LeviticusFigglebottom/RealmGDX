@@ -1,84 +1,81 @@
 {
- "doc": "Cloud CT (docs/cloud/ct/INSIDES.md): what stands in the peoples' own houses, for journeys whose rooms are RoomsSwitch.LIVED_IN or later (HouseFill, game/world/interiors/house_fill.gd). kinds: a form of CultureForms.LOT_SIZES and its pieces, the first that finds a place first, of stores a second time, until the share of the floor is taken; a piece is one of HouseFill.SIZES. share_by_wealth: how much of the floor things may take, by wealth 0 to 3. A form without a row keeps the room its builder drew.",
+ "doc": "Cloud CT (docs/cloud/ct/INSIDES.md): what stands in the peoples' own houses, for journeys whose rooms are RoomsSwitch.LIVED_IN or later (HouseFill, game/world/interiors/house_fill.gd). kinds: a form of CultureForms.LOT_SIZES and its pieces, the first that finds a place first, of stores a second time, until the share of the floor is taken; a piece is one of HouseFill.SIZES. share_by_wealth: how much of the floor things may take, by wealth 0 to 3. A form without a row keeps the room its builder drew. (tree_house, hat_house: full as they are).",
  "share_by_wealth": [0.09, 0.13, 0.15, 0.17],
  "kinds": {
   "boat_longhouse": {
-   "pieces": ["table", "bed", "arms", "barrels", "loom", "shelf", "bench", "chest", "sacks"]
+   "pieces": ["table", "bed", "arms", "barrels", "loom", "shelf", "bench", "chest", "sacks", "basket"]
   },
   "stave_hall": {
-   "pieces": ["candles", "bench", "bench", "shelf", "chest", "bench", "jars"]
+   "pieces": ["candles", "bench", "bench", "shelf", "chest", "bench", "jars", "lampstand", "lampstand"]
   },
   "court_house": {
-   "pieces": ["cushions", "jars", "low_table", "bed", "chest", "shelf", "cushions", "desk"]
+   "pieces": ["cushions", "jars", "low_table", "bed", "chest", "shelf", "cushions", "desk", "basket", "lampstand"]
   },
   "dome_house": {
-   "pieces": ["cushions", "jars", "shelf", "chest", "low_table", "sacks"]
+   "pieces": ["cushions", "jars", "shelf", "chest", "low_table", "sacks", "basket", "stool"]
   },
   "wind_house": {
-   "pieces": ["jars", "cushions", "desk", "shelf", "bed", "chest"]
+   "pieces": ["jars", "cushions", "desk", "shelf", "bed", "chest", "basket", "stool", "lampstand"]
   },
   "dome_temple": {
-   "pieces": ["candles", "cushions", "cushions", "shelf", "jars", "candles", "chest"]
+   "pieces": ["candles", "cushions", "cushions", "shelf", "jars", "candles", "chest", "lampstand", "lampstand", "lampstand", "lampstand"]
   },
   "stilt_house": {
-   "pieces": ["bed", "barrels", "shelf", "washstand", "crates", "bench", "sacks"]
+   "pieces": ["bed", "barrels", "shelf", "washstand", "crates", "bench", "sacks", "basket", "stool"]
   },
   "stilt_long": {
-   "pieces": ["table", "barrels", "bed", "shelf", "crates", "bench", "loom", "sacks"]
+   "pieces": ["table", "barrels", "bed", "shelf", "crates", "bench", "loom", "sacks", "basket", "stool"]
   },
   "eel_house": {
-   "pieces": ["candles", "bench", "barrels", "shelf", "bench", "chest"]
-  },
-  "tree_house": {
-   "pieces": ["bed", "jars", "shelf", "sacks", "cushions", "chest"]
+   "pieces": ["candles", "bench", "barrels", "shelf", "bench", "chest", "lampstand"]
   },
   "saddle_house": {
-   "pieces": ["low_table", "bed", "jars", "shelf", "arms", "cushions", "sacks"]
+   "pieces": ["low_table", "bed", "jars", "shelf", "arms", "cushions", "sacks", "basket"]
   },
   "spirit_house": {
-   "pieces": ["candles", "cushions", "jars", "chest"]
+   "pieces": ["candles", "cushions", "jars", "chest", "lampstand"]
   },
   "hold_house": {
-   "pieces": ["shelf", "bed", "crates", "table", "barrels", "chest", "arms"]
+   "pieces": ["shelf", "bed", "crates", "table", "barrels", "chest", "arms", "basket", "lampstand", "stool"]
   },
   "vent_house": {
-   "pieces": ["shelf", "desk", "bed", "crates", "table", "barrels", "arms"]
+   "pieces": ["shelf", "desk", "bed", "crates", "table", "barrels", "arms", "basket", "stool"]
   },
   "hold_hall": {
-   "pieces": ["table", "arms", "bench", "shelf", "candles", "barrels", "chest"]
+   "pieces": ["lampstand", "lampstand", "candles", "lampstand", "table", "arms", "bench", "shelf", "lampstand", "chest"]
   },
   "villa": {
-   "pieces": ["table", "cupboard", "jars", "bed", "desk", "chest", "shelf", "jars", "washstand", "bed", "cradle", "loom"]
+   "pieces": ["table", "cupboard", "jars", "bed", "desk", "chest", "shelf", "jars", "washstand", "bed", "cradle", "loom", "basket", "lampstand"]
   },
   "insula": {
-   "pieces": ["table", "bed", "shelf", "bed", "jars", "crates", "washstand", "chest", "sacks"]
+   "pieces": ["table", "bed", "shelf", "bed", "jars", "crates", "washstand", "chest", "sacks", "basket", "stool"]
   },
   "podium_temple": {
-   "pieces": ["candles", "jars", "candles", "chest"]
+   "pieces": ["candles", "jars", "candles", "chest", "lampstand"]
   },
   "roundhouse": {
-   "pieces": ["loom", "bed", "bench", "sacks", "shelf", "table", "arms", "barrels", "cradle"]
+   "pieces": ["loom", "bed", "bench", "sacks", "shelf", "table", "arms", "barrels", "cradle", "basket", "stool"]
   },
   "blackhouse": {
-   "pieces": ["bed", "bench", "loom", "shelf", "sacks", "barrels", "chest"]
+   "pieces": ["bed", "bench", "loom", "shelf", "sacks", "barrels", "chest", "basket", "stool"]
   },
   "broch": {
-   "pieces": ["table", "arms", "bed", "shelf", "barrels", "chest", "bench"]
+   "pieces": ["table", "arms", "bed", "shelf", "barrels", "chest", "bench", "basket", "stool"]
   },
   "water_court": {
-   "pieces": ["low_table", "cushions", "desk", "jars", "cupboard", "shelf", "cushions", "candles", "chest", "bed", "jars"]
+   "pieces": ["low_table", "cushions", "desk", "jars", "cupboard", "shelf", "cushions", "candles", "chest", "bed", "jars", "lampstand", "basket"]
   },
   "yurt": {
-   "pieces": ["chest", "cushions", "bed", "sacks", "shelf", "jars"]
+   "pieces": ["chest", "cushions", "bed", "sacks", "shelf", "jars", "basket", "stool"]
   },
   "yurt_great": {
-   "pieces": ["low_table", "chest", "cushions", "arms", "bed", "shelf", "cushions", "jars", "chest"]
+   "pieces": ["low_table", "chest", "cushions", "arms", "bed", "shelf", "cushions", "jars", "chest", "basket"]
   },
   "wagon_tent": {
-   "pieces": ["chest", "sacks", "jars"]
+   "pieces": ["chest", "sacks", "jars", "basket"]
   },
   "khan_tent": {
-   "pieces": ["low_table", "arms", "cushions", "chest", "cushions", "candles", "jars", "shelf", "chest"]
+   "pieces": ["low_table", "arms", "cushions", "chest", "cushions", "candles", "jars", "shelf", "chest", "lampstand", "lampstand"]
   },
   "polder_hall": {
    "pieces": ["table", "shelf", "desk", "bench", "arms", "barrels", "cupboard"]
@@ -87,13 +84,10 @@
    "pieces": ["table", "shelf", "bench", "desk", "barrels", "cupboard"]
   },
   "burrow": {
-   "pieces": ["shelf", "bed", "barrels", "cupboard", "jars", "cradle", "sacks"]
+   "pieces": ["shelf", "bed", "barrels", "cupboard", "jars", "cradle", "sacks", "basket", "stool"]
   },
   "burrow_long": {
-   "pieces": ["table", "shelf", "bed", "barrels", "cupboard", "bed", "jars", "desk", "sacks"]
-  },
-  "hat_house": {
-   "pieces": ["shelf", "bed", "desk", "jars", "barrels", "sacks"]
+   "pieces": ["table", "shelf", "bed", "barrels", "cupboard", "bed", "jars", "desk", "sacks", "basket", "stool"]
   }
  }
 }

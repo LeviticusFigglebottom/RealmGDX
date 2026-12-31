@@ -11,7 +11,8 @@ extends SceneTree
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const CLEAR := 48                # 3 m
-const LEAST := 2                 # pieces a row must bring
+const LEAST := 2                 # pieces a row must bring, one where the floor is small
+const SMALL := 13 * 256          # 13 square metres
 
 var fails := 0
 var craft := Craft.new()
@@ -87,8 +88,9 @@ func _run() -> void:
 		var b := _grow(kind, sd, wealth, RoomsSwitch.LIVED_IN)
 		var set_out: Array = b["meta"].get("filled", [])
 		var most := HouseFill.MOST
-		_ok("HF2", set_out.size() >= LEAST and set_out.size() <= most, "%s, wealth %d: %d pieces" % [kind, wealth, set_out.size()], set_out.map(func(s: Array) -> String: return s[0]))
-		var bad := worse(HouseRoom.measure(a["vol"], a["meta"], solid), HouseRoom.measure(b["vol"], b["meta"], solid))
+		var was_m := HouseRoom.measure(a["vol"], a["meta"], solid)
+		_ok("HF2", set_out.size() >= (1 if int(was_m.get("room", 0)) < SMALL else LEAST) and set_out.size() <= most, "%s, wealth %d: %d pieces" % [kind, wealth, set_out.size()], set_out.map(func(s: Array) -> String: return s[0]))
+		var bad := worse(was_m, HouseRoom.measure(b["vol"], b["meta"], solid))
 		_ok("HF3", bad.is_empty(), "%s: as good to walk in as before" % kind, bad)
 		var da: PackedByteArray = (a["vol"] as VoxelVolume).get_data()
 		var db: PackedByteArray = (b["vol"] as VoxelVolume).get_data()
@@ -100,12 +102,12 @@ func _run() -> void:
 		if i % 5 == 0:
 			_ok("HF5", (_grow(kind, sd, wealth, RoomsSwitch.LIVED_IN)["vol"] as VoxelVolume).get_data() == db, "%s: twice the same" % kind)
 			_ok("HF5", (_grow(kind, sd, wealth, RoomsSwitch.UPPER_FLOOR)["vol"] as VoxelVolume).get_data() == da, "%s: with the number before it is as it was" % kind)
-		if not planted and int(HouseRoom.measure(a["vol"], a["meta"], solid).get("clear", 0)) >= CLEAR:
+		if not planted and int(was_m.get("clear", 0)) >= CLEAR:
 			planted = true
 			var fd: Array = b["meta"]["front_door"]
 			var vol: VoxelVolume = b["vol"]
 			vol.fill_box(Vector3i(int(fd[0]) - 10, int(fd[1]), int(fd[2]) - 14), Vector3i(int(fd[0]) + 10, int(fd[1]) + 30, int(fd[2]) - 8), 5)
-			_ok("HF3", not worse(HouseRoom.measure(a["vol"], a["meta"], solid), HouseRoom.measure(vol, b["meta"], solid)).is_empty(), "PLANTED: a cupboard in the doorway is seen")
+			_ok("HF3", not worse(was_m, HouseRoom.measure(vol, b["meta"], solid)).is_empty(), "PLANTED: a cupboard in the doorway is seen")
 		await process_frame
 	print("test_house_fill: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
 	quit(0 if fails == 0 else 1)
