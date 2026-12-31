@@ -161,6 +161,31 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		var c := craft(lv)
 		if c != null:
 			c.lay_spells(int(lv.get(&"local_slot")), _gear(lv))
+	_tell_mended(lv)
+
+
+## A save that had lost what he learnt of magic, made good in part at its load (SpellCraft.mend_from_book): he is told once, on a card,
+## what is back and what is not. When nothing else has his eyes.
+func _tell_mended(lv: Node) -> void:
+	var c := craft(lv)
+	var slot := int(lv.get(&"local_slot"))
+	if c == null or not c.mended.has(slot) or card() != null or bool(lv.call(&"card_hold")):
+		return
+	var back := PackedStringArray()
+	for m: String in c.mended[slot]:
+		back.append(school_name(m.get_slice(":", 1)) if m.begins_with("schools:") else form_name(m.get_slice(":", 1)))
+	c.mended.erase(slot)
+	var lost := PackedStringArray([c.word("mended", "learned")])
+	if not c.licensed(slot):
+		lost.append(c.word("mended", "licence"))
+	if (c._st(slot)["pouch"] as Dictionary).is_empty():
+		lost.append(c.word("mended", "pouch"))
+	if c.bound(slot).is_empty():
+		lost.append(c.word("mended", "bound"))
+	_present(lv, "mended", {"title": c.word("mended", "title"), "subtitle": c.word("mended", "subtitle"), "body": c.word("mended", "body"),
+		"facts": [{"k": c.word("mended", "back"), "v": ", ".join(back)}, {"k": c.word("mended", "lost"), "v": ", ".join(lost)},
+			{"k": c.word("mended", "older"), "v": c.word("mended", "older_v")}],
+		"choices": [{"id": "mended", "text": c.word("mended", "ok"), "enabled": true, "hint": ""}]})
 
 
 ## A written spell as it leaves the hand: with what the reagent pouch adds (SpellCraft.fed).
