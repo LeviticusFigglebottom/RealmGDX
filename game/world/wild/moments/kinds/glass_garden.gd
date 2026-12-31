@@ -62,7 +62,7 @@ func _room() -> Vector3:
 			var way := PoiBody.turn(Vector2(sin(a), cos(a)), yaw)
 			var c := at(0.0, half.y) + Vector3(way.x, 0.0, way.y) * float(m)
 			c.y = PlaceMoments.ground(lv, c)
-			var bad := absf(a) * 0.2
+			var bad := absf(a) * 0.2 + (0.0 if flat(c, spot()) >= OWN_SPOT_M else 20.0)      # (there the key opens the place's card)
 			for q in 8:
 				bad += way_cost(c, Vector3(sin(TAU * float(q) / 8.0), 0.0, cos(TAU * float(q) / 8.0)), rule("ring_m") + 0.5)
 			if bad < least:
