@@ -7,6 +7,8 @@ extends SceneTree
 ##   TK5  he walks while it is up; by itself it goes after twelve seconds
 ##   TK6  the guided line tells its step on it, and no card stands in the corner
 ##   TK7  a long text stands whole on the screen at 1600x900 and in the smallest window with the largest letters
+##   HB1  while the camera has the pointer nothing on the screen looks like a button; what a card offers is named by its key
+##   HB2  in a keeper's window the keys 1 to 9 deal nothing, lay nothing down and draw no weapon
 ##   RL1  Shift tapped rolls, Shift held runs and does not roll; with the run as a switch only Alt rolls
 ##   PLANT (TASK_PLANT=click: the click is not kept from the sword; =wait: it does not wait) TK3 / TK2 must go red
 ##   godot --headless --path game --script res://tests/ui/test_task_card_live.gd
@@ -197,6 +199,8 @@ func _go() -> void:
 	var ov := o.onboarding_overlay
 	h.ok(((ov.get(&"_quest_beats") as Dictionary).get(0, {}) as Dictionary).is_empty(), "TK6 no card stands in the corner")
 
+	await _nothing_to_click()
+	await _numbers_buy_nothing()
 	await _rolls()
 	quit(await h.finish("TASK_CARD_SUMMARY"))
 
@@ -208,6 +212,57 @@ func _shut() -> void:
 	v.hud_orchestrator.close_interaction_card()
 	paused = false
 	v.sync_modal_input_state(true)
+
+
+## Every button that shows now, wherever it hangs.
+func _buttons_shown() -> PackedStringArray:
+	var out := PackedStringArray()
+	for n: Node in v.find_children("*", "BaseButton", true, false):
+		var b := n as BaseButton
+		if b.is_visible_in_tree() and b.get_global_rect().has_area() and b.get_viewport() == h.vp:
+			out.append(String(v.get_path_to(b)))
+	return out
+
+
+func _nothing_to_click() -> void:
+	_shut()
+	await _clear()
+	var ov := v.hud_orchestrator.onboarding_overlay
+	(ov.get(&"_suppressions") as Dictionary).clear()
+	var held := func() -> bool: return MouseCaptureOwner.of(v, 0).desired_mode() == Input.MOUSE_MODE_CAPTURED
+	var seen := _buttons_shown()
+	h.ok(bool(held.call()) and seen.is_empty(), "HB1 in play no button shows %s" % str(seen))
+	ov.set_quest_beat(0, {"is_quest": true, "title": "The Road In", "body": LONG, "hint": AIM, "step_index": 0, "step_count": 8, "next_label": "Journal", "next_action": "begin", "dismiss_label": "Hide"})
+	await h.settle(4)
+	seen = _buttons_shown()
+	var row := ov.find_child("OnboardingKeys", true, false) as Control
+	h.ok(ov.visible and bool(held.call()) and seen.is_empty() and row.is_visible_in_tree() and row.get_child_count() == 2, "HB1 nor with a card in the corner: it names the journal's key %s" % str(seen))
+	ov.set_quest_beat(0, {})
+	_say()
+	await _up()
+	seen = _buttons_shown()
+	h.ok(tc.visible and seen.is_empty(), "HB1 nor on the journal's pop-up %s" % str(seen))
+	await _clear()
+
+
+func _say() -> void:
+	v.hud_orchestrator.tell_task("Wilkin's Wagon", LONG, AIM, &"begun")
+
+
+func _numbers_buy_nothing() -> void:
+	v.session.surfaces.credit_coin(0, 500)
+	v.session.purse.reconcile(0)
+	for keeper: String in ["smith", "market"]:
+		var w := v.valley_gear.open_shop(keeper)
+		await h.settle(6)
+		var whole := func() -> Array:
+			return [v.session.purse.coin(0), v.valley_gear.gear.ledger.list_items(0).size(), v.valley_gear.gear.in_hand(), (w.get(&"take") as Array).size(), (w.get(&"give") as Array).size()]
+		var was: Array = whole.call()
+		for k in 9:
+			await _tap((KEY_1 + k) as Key)
+		h.ok(v.valley_gear.is_exchange_open() and whole.call() == was, "HB2 %s: the keys 1 to 9 buy nothing (%s, %s)" % [keeper, str(was), str(whole.call())])
+		w.close()
+		await h.settle(4)
 
 
 func _rolled(frames: int) -> bool:
