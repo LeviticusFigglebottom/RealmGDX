@@ -758,6 +758,7 @@ func _register_session_subsystems() -> void:
 	ValleyCourt.register(self)  # W lord play: the town's court (CRIM, valley_court)
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
 	SkillBook.of(self)  # cloud SK: skill trees (PLYR, skill_book)
+	SpellCraft.register(self)  # what he was taught of magic, his licence and his pouch (PLYR, spell_craft): asked for only later, a load would drop it
 	ValleySkillLessons.register(self)  # B2 skills: the drill-master's paid lessons (PLYR, skill_lessons)
 	ValleyCouncil.register(self)  # B2 cloud X factions: the hall's council, its sittings and effects (PROG, faction_council)
 	ValleyLaw.register(self)  # cloud X B2 law: sentence, held goods, bounties' crimes, fence job (PLYR, valley_law)
@@ -3357,6 +3358,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
 	HamletBook.begin_load(self)  # cloud MQ, the same for the hamlets
 	PleaBook.begin_load(self)  # cloud MQ: a save from before the pleas keeps none of the journey being left
+	SpellCraft.begin_load(self)  # cloud SK: a save from before magic teaches him nothing of the journey being left
 	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
 
@@ -3583,6 +3585,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		var pbr := RealmRng.parse_json_safe(_valley_adapter.restored_m9_bridge_json)
 		if bool(pbr.get("ok", false)):
 			m9_spell_bridge.import_state_dict(pbr["value"])
+			for sl_k in valid_slots.keys():
+				SpellCraft.of(self).mend_from_book(int(sl_k))
 	if livelihoods != null and _valley_adapter.restored_livelihoods_json != "":
 		var pliv := RealmRng.parse_json_safe(_valley_adapter.restored_livelihoods_json)
 		if bool(pliv.get("ok", false)):
