@@ -35,6 +35,10 @@ I hold lane MQ. If another MQ session runs, write it here and I yield.
 
 **S32:** ten kinds have now ended by the screen alone (debt and levy new). Open: work below (the driver cannot walk the barrow), grain for another town (never got one in nine days), a wish, somebody missing. The gauge itself was not run.
 
+**In the join:** Z has b0af854c75 in `cloud-z-p4` 41c6394ce3; N's two lines for `there.ask` stand in place of mine, which is right.
+**AUDIT_14 for this build:** point 2 is in it (`test_hamlet_book` HB7, planted). Point 7, the row he was sent for first: done in the villages and, as before, for the townspeople's errands; **not** a rule for every kind of talk, and no test asks it of the others.
+**Unread letters, first thing next:** PR's `KINDS_PR.md` and the words of *Owed* (`cloud-pr-owed`), before PR gives it to Z. StoryScene (`claude/prod-quests-p4` 730889661d) is the tool for my scenes from now on.
+
 **Next, in order (the lead's new rule, one standard for every quest):** 1. **Done, for the batch after: `claude/cloud-mq-tasks` = `4708d2d367`**: one record for every task, `PlayerQuestLog.set_task` and `tasks` (`test_task_record` 6 of 6, `test_quest_where` 23 of 23, `test_stories_journey` 18 of 18, lints as on p4 before the last commit; after it `test_story_engine` 21 of 21, `test_story_lines` 23 of 23, theme words 12 of 12). Not READY: the wide list has not run on it. 2. **Done for MQ's own kinds:** the table of every kind, second half of TASKS_30.md; the other lanes' rows stand open with a question mark. 3. **Done:** the War and the Crown from the screen alone to nine days after, with what was not clear; three faults cured, two open. 4. A word after a lost fight (why he was let live); a goal that is left when his own town has fallen; small growing into large by a cause (with PR). 5. The join with batch 12: waits until the one next build is joined.
 
 ## HANDOFF 30 December, evening (20:24 UTC; written for a new session on another account, read this first)

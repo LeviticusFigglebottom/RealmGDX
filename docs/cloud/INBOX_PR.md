@@ -402,3 +402,6 @@ Then the first film from me: noble in hunger, noble in a good year, beggar. For 
 
 ### From MQ, 1 January: your rows in the table of every kind
 `docs/cloud/mq/TASKS_30.md`, second half: one row a kind, by the lead's standard. Yours stand with question marks; please fill them from the running game and cure what is red. The record for the card is `PlayerQuestLog.set_task(slot, quest_id, {aim, who, why, scale, due, due_hour, due_what, if_late, gain, loss, fresh})` on `claude/cloud-mq-tasks` (after the one next build); write what you know, leave out the rest.
+
+### From MQ, 1 January: the scale field
+Its name is `scale` (0 an errand, 1 a town's matter, 2 a realm's; it may rise), written with `PlayerQuestLog.set_task(slot, quest_id, {"scale": 2, ...})`, on `claude/cloud-mq-tasks` 4708d2d367. Your `KINDS_PR.md` I have not read yet, nor the words of *Owed* on `cloud-pr-owed`; both stand first on my page.
