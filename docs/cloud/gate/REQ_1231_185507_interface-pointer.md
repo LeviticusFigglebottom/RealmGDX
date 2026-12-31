@@ -1,0 +1,5 @@
+# Request 1231_185507_interface-pointer
+- lane: interface-pointer
+- branch: claude/prod-pointer
+- commit: 1ac1c48b118f0e6ef7c77089bd2dae42cc9a54b4
+- suites: test_pointer_rule test_mouse_every_card test_mouse_every_page test_mouse_every_page_inn test_mouse_every_page_hamlet test_mouse_every_page_vault test_mouse_business test_mouse_title_screens test_keys_owner test_keys_owner_valley test_keys_come_back test_ws3_valley_talk_live test_camera_lock_mouse test_mouse_capture_modals test_playtest3_wave1 test_defeat_frame test_item_loop test_items_valley_live test_pad_first_hour
