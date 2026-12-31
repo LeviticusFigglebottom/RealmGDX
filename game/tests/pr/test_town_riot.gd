@@ -113,9 +113,11 @@ func standing(sid: int) -> Array:
 	return TownRiot.there(town(sid)) if town(sid) != null else []
 
 
-## How many of them the day leaves there: who is on the road to a market or the next place is not among them (WorksCrew.today).
+## How many of them the day leaves there: not who is on the road to a market or the next place (WorksCrew.today), nor who waits in line at the
+## baker's just now, as one does in a hungry town.
 func called_out(sid: int) -> int:
-	return WorksCrew.today(town(sid).working, town(sid).day).size()
+	var who := WorksCrew.today(town(sid).working, town(sid).day)
+	return who.size() - town(sid).agents.filter(func(a: SettlementCrowd.Agent) -> bool: return who.has(a.key) and a.place_kind == "queue").size()
 
 
 func to_speaker(sid: int) -> void:
