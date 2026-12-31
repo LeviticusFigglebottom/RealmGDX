@@ -1,4 +1,4 @@
-# Result 1231_183854_dungeons-t13-p4_gt3 (final, 18:48 UTC, by GT3)
+# Result 1231_183854_dungeons-t13-p4_gt3 (final, 18:49 UTC, by GT3)
 - branch: claude/prod-dungeons-trial13-p4 @ 51a52917e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 ```
@@ -6,6 +6,11 @@
 ```
 
 test_howe_keeper: had not begun, runs on t14 (RES_1231_184559_dungeons-t14-p4_gt3). **test_db_barrow_e2e 11 of 11:** the king's rising words are back, and the hoard's words are on the HUD (they come after the fall's own line; the row waits for them now).
+
+**king_film --lock: 11 of 11, beaten in 36 s, health 30 of 100. Two things in it no row asks about, both on t11 as well, and db_boss_live.gd is the same on t14:**
+- **Two of his people fight at once, 36.3 to 39.0 s (AT 120 to 129), limit one.** No call and no toast falls there. By reading only, not tried: `_out_now()` counts those alive; one who was felled and has `rise_at` set is not alive yet and not counted, so `_add_tick` may send out the next one while he gets up. (The skeleton who hurts him from 22 s on is number 2, number 1 fell before.)
+- **The lock takes a skeleton first:** barrow_skeleton_1 from 0.3 s, while none of them fights yet, to 15.3 s; only then the king. For a player with the lock that is the wrong foe for the first fifteen seconds.
+- One object leaked at exit in both runs of the e2e's kind.
 
 **Every line, whole, of the runs that have ended:**
 
