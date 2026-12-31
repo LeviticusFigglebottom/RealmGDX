@@ -5,3 +5,10 @@
 **frontier_colonies 1 to 4, two rows red:**
 - `FAIL TW1 nothing askew, open or loose: 1 faults  [frontier_colonies:3 hamlet_4 square: 5 stalls, 6 are the least for a town]`
 - `FAIL TW8 yards whole, quays with crane and jetty: 1 faults  [frontier_colonies:1 Fenothas: the landing has no jetty]`
+
+**free_cities 1 to 4:**
+- `FAIL TW1 nothing askew, open or loose: 2 faults  [free_cities:4 wall hamlet_5: a gap of 7.5 m at (-457, -2639); free_cities:4 wall hamlet_5: a gap of 7.4 m at (-469, -2648)]`
+- `FAIL TW11 no scraps of the old wall: 1 faults  [free_cities:1 Wilowyn: a tower of the old wall alone at (-8.690686, -1556.461)]`
+- `FAIL TW13 one gate before a fork: 1 faults  [free_cities:4 Pellaven: two gates 18 m apart at (-416.9, -2930.0) for two roads that part inside]`
+- `FAIL P9 planted: a scrap of an old wall is named`
+- `FAIL P8 planted: a hole in a yard is named`
