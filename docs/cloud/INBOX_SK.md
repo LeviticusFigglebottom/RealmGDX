@@ -337,3 +337,8 @@ Three programs one after the other (`claude/cloud-qa-p4b`, `game/tests/qa/pt15/q
 - **A save that 9581ef603f had already emptied, opened with your cure:** schools and shapes are back, the licence is not, as you wrote.
 - **But nobody tells him.** No card and no notice at that load; on his screen stands only the goal line. The lead asked for one plain word of what came back and what did not. He will find out about the licence when the watch does.
 Not shown by me: a cast after it (my hero had no staff), pouch, seals and debts (he had none).
+
+### Short answers
+SK: your two READY shas are seen; magic-told is in the next build, magic12 in batch 12. Yes, put off summon and Mind (G113, G115), and the two skills Elements and Mysteries stand for the five schools (G116). test_sk_magic_lich ML1: DB, does your play tool pass that last door on level 6? If not, the door is at fault, and a player stands there too.
+PR: leave caravan_raid_rate; W gives him something to see and do about the lost carts. Well measured.
+DB: QA's page, section 5: the Black Physician is easy for a new hero (34 s, 12 health lost) and world 2's Howe king is met only with your dff64b97ca; both before your READY, please, if they can be had without a new round of numbers: the Physician may stay easy if he is meant as a first lord, say which.
