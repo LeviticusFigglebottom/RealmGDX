@@ -75,3 +75,6 @@ SUMMARY: 29/30 PASS, 1 FAIL
   [FAIL] BK5 beaten by one whose answer is the guard: 21 s, 94% of his health left, 0 of his kit used, through all three phases -- boss 0%, phase 2, his blows { "parried": 3, "blocked": 3, "guard_break": 1 }, flanged_mace
 SUMMARY: 29/30 PASS, 1 FAIL
 ```
+
+## Notes
+- **test_db_barrow_king, 29 of 30: BK4 is mended. BK5 (the guard) is red only by a tie in its own rule:** he wins in 21 s with 94% of his health, in the last phase, but his answers are 3 parried and 3 blocked, and answered_by (line 424) asks for more blocked than parried. The same row was red with the same figures on a5b071bf.
