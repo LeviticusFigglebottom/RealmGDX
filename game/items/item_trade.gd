@@ -5,6 +5,7 @@ extends RefCounted
 ## was sold off a board this week stays sold, and what the player sold stands there to be bought back: both live in the
 ## journey record, so they are saved with it.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SHOP_ASKS := 1.2
 const SHOP_PAYS := 0.55
 const MARK_KEY := "mark"      # craft_spec: whose mark a thing bears; sold cheap to be used, and nobody buys it on (lane N)
@@ -146,6 +147,26 @@ func _own_work(it: ItemModel) -> String:
 
 ## "" when this keeper would take it, else why not, in his words. `barter`: it lies on the counter with other things, and
 ## what he can lay out is reckoned for all of it together (offer).
+## Why he will not have `it`, in a word or two for a line of a list ("" = he takes it); the whole sentence is refuses().
+func refuses_short(it: ItemModel, barter := false) -> String:
+	if refuses(it, barter) == "":
+		return ""
+	var why := "paid_out"
+	if it.craft_spec.has(ValleyGear.LOAN_KEY):
+		why = "lent"
+	elif it.craft_spec.has(MARK_KEY):
+		why = "marked"
+	elif it.is_stolen():
+		why = "stolen"
+	elif keeper == "smith" and not GearCatalog.kind(it) in [&"weapon", &"shield", &"armour"]:
+		why = "not_his_trade"
+	elif TableRules.spoilt(ledger(), it, int(session.chronicle.call(&"get_tick"))):
+		why = "spoilt"
+	elif GearCatalog.kind(it) == &"curio" and _own_work(it) == "":
+		why = "unknown"
+	return ScreenWords.w("items.trade_window.no." + why)
+
+
 func refuses(it: ItemModel, barter := false) -> String:
 	if it.craft_spec.has(ValleyGear.LOAN_KEY):
 		return "That is %s's. Give it back to him." % String(it.craft_spec[ValleyGear.LOAN_KEY])

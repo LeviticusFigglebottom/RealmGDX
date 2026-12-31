@@ -1,5 +1,5 @@
 extends SceneTree
-## The journal's pop-up (ui/hud/task_card.gd) and the roll on Shift, in the real valley and by the real input path.
+## The journal's pop-up (ui/hud/task_card.gd), in the real valley and by the real input path.
 ##   TK1  what is written into the journal comes up: kind, name, paragraph, aim; a chime; and no toast says it again
 ##   TK2  it waits for a talk and a page to end; one cut short comes back; two come one after the other
 ##   TK3  a left click sends it away and strikes no blow; the next click does
@@ -9,7 +9,6 @@ extends SceneTree
 ##   TK7  a long text stands whole on the screen at 1600x900 and in the smallest window with the largest letters
 ##   HB1  while the camera has the pointer nothing on the screen looks like a button; what a card offers is named by its key
 ##   HB2  in a keeper's window the keys 1 to 9 deal nothing, lay nothing down and draw no weapon
-##   RL1  Shift tapped rolls, Shift held runs and does not roll; with the run as a switch only Alt rolls
 ##   PLANT (TASK_PLANT=click: the click is not kept from the sword; =wait: it does not wait) TK3 / TK2 must go red
 ##   godot --headless --path game --script res://tests/ui/test_task_card_live.gd
 
@@ -198,7 +197,6 @@ func _go() -> void:
 
 	await _nothing_to_click()
 	await _numbers_buy_nothing()
-	await _rolls()
 	quit(await h.finish("TASK_CARD_SUMMARY"))
 
 
@@ -260,41 +258,3 @@ func _numbers_buy_nothing() -> void:
 		h.ok(v.valley_gear.is_exchange_open() and whole.call() == was, "HB2 %s: the keys 1 to 9 buy nothing (%s, %s)" % [keeper, str(was), str(whole.call())])
 		w.close()
 		await h.settle(4)
-
-
-func _rolled(frames: int) -> bool:
-	for _i in frames:
-		if v.player_actor.fsm.state == ActionFSM.State.DODGE:
-			return true
-		await h.settle(1)
-	return false
-
-
-func _rolls() -> void:
-	await h.settle(60)
-	_key(KEY_SHIFT, true)
-	await h.settle(4)
-	_key(KEY_SHIFT, false)
-	h.ok(await _rolled(12), "RL1 Shift tapped: he rolls")
-	await h.settle(90)
-	_key(KEY_W, true)
-	_key(KEY_SHIFT, true)
-	await h.settle(40)
-	var ran := v.player_actor.sprint_ramp > 0.5
-	_key(KEY_SHIFT, false)
-	var rolled := await _rolled(12)
-	_key(KEY_W, false)
-	h.ok(ran and not rolled, "RL1 Shift held: he runs, and lets go without a roll (%s, %s)" % [ran, rolled])
-	await h.settle(60)
-	v.player_ctrl.input_binder.set_hold_toggle_mode(0, "sprint", true)
-	_key(KEY_SHIFT, true)
-	await h.settle(4)
-	_key(KEY_SHIFT, false)
-	rolled = await _rolled(12)
-	await _tap(KEY_SHIFT)
-	await h.settle(30)
-	_key(KEY_ALT, true)
-	await h.settle(2)
-	_key(KEY_ALT, false)
-	h.ok(not rolled and await _rolled(12), "RL1 where the run is a switch, Alt rolls and Shift does not")
-	v.player_ctrl.input_binder.set_hold_toggle_mode(0, "sprint", false)

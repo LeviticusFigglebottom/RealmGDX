@@ -9,7 +9,7 @@ var price := ""
 var weight := ""
 var left := 1                         # how many are still in this pile (0: all of them lie on the counter)
 var quiet := false                    # he will not take it
-var instead := ["", ""]               # said in place of the price: all on the counter, not wanted
+var instead := ["", ""]               # said in place of the price: all on the counter, or why he will not have it
 var scale_t := 1.0
 var _body: Font
 
@@ -27,11 +27,10 @@ func _fit() -> void:
 
 
 func _draw() -> void:
-	var hot := has_focus() or is_hovered()
 	var r := Rect2(Vector2.ZERO, size).grow_individual(-1, -1, -1, -1)
-	if chosen or hot:
-		draw_rect(r, Color(ink.r, ink.g, ink.b, 0.17 if hot else 0.09))
-		draw_rect(r, Color(ink.r, ink.g, ink.b, 0.8 if hot else 0.35), false, 1.5)
+	if chosen:                            # one frame only: what was touched last, by the hand or by the keys, and the card shows it
+		draw_rect(r, Color(ink.r, ink.g, ink.b, 0.17))
+		draw_rect(r, Color(ink.r, ink.g, ink.b, 0.8), false, 1.5)
 	var laid := left <= 0 and not quiet
 	if laid:                              # it lies on the counter: marked, not greyed like what he will not take
 		draw_rect(Rect2(r.position, Vector2(3.0, r.size.y)), Art.accent(MATERIAL))
@@ -64,7 +63,26 @@ func _draw() -> void:
 		right -= maxf(w, small * 2.6) + 8.0
 	var x := box.end.x + 10.0
 	var line := words + (" (%d)" % left if left > 1 else "")
-	draw_string(_body, Vector2(x, base), _cut(line, right - x, fs), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+	var one := _lines(line, right - x, fs)
+	var high := fs * 1.12
+	var want := maxf(ROW * lerpf(1.0, scale_t, 0.6), one.size() * high + 10.0)
+	if not is_equal_approx(custom_minimum_size.y, want):
+		set_deferred(&"custom_minimum_size", Vector2(custom_minimum_size.x, want))
+	for i in one.size():
+		draw_string(_body, Vector2(x, base + (float(i) - (one.size() - 1) * 0.5) * high), one[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+
+
+## The name on one line, or on two where the column is narrow; only what is longer than two ends in dots.
+func _lines(line: String, room: float, fs: int) -> PackedStringArray:
+	var first := ""
+	var words_left := line.split(" ", false)
+	while not words_left.is_empty() and (first == "" or _body.get_string_size(first + " " + words_left[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= room):
+		first = (first + " " + words_left[0]).strip_edges()
+		words_left.remove_at(0)
+	var out := PackedStringArray([_cut(first, room, fs)])
+	if not words_left.is_empty():
+		out.append(_cut(" ".join(words_left), room, fs))
+	return out
 
 
 ## A name too long for the line ends in dots (the whole of it stands on the card beside the list).

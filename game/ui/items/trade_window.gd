@@ -36,8 +36,14 @@ var _purse_hdr: Label
 var _pack_hdr: Label
 var _kind_btn: Button                 # small screens: the kinds on one button, and the two lists behind another
 var _side_btn: Button
+var _bar: Page.WordRow
+var _tools: HBoxContainer
+var _tools_up := false
 var _piles: Control
 var _head: VBoxContainer
+var _foot: HBoxContainer
+var _tray: Control
+var _mid: Control
 var small := false
 var showing_mine := false
 var _ask: HBoxContainer               # "how many?", in the place of the balance while it is asked
@@ -48,7 +54,7 @@ var _ask_of := {}
 func _build() -> void:
 	win = UiWindow.new()
 	win.name = "Window"
-	win.configure({realm_material = MATERIAL, max_size = Vector2(1480, 800), dock = UiWindow.DOCK_CENTER, scrim_alpha = 0.45, text_scale = text_scale, scroll_when_low = true})
+	win.configure({realm_material = MATERIAL, max_size = Vector2(1480, 800), dock = UiWindow.DOCK_CENTER, scrim_alpha = 0.45, text_scale = text_scale, reserve_subtitle = true})
 	add_child(win)
 	win.resized.connect(_fit_cols)
 	win.close_requested.connect(close)
@@ -65,6 +71,8 @@ func _build() -> void:
 	var tools := HBoxContainer.new()
 	tools.add_theme_constant_override(&"separation", 8)
 	bar.add_child(tools)
+	_bar = bar
+	_tools = tools
 	_side_btn = Button.new()
 	_side_btn.name = "OtherList"
 	_side_btn.pressed.connect(func() -> void:
@@ -107,6 +115,11 @@ func _build() -> void:
 	row.add_child(_middle())
 	_mine = _side(row, &"Mine", 1)
 	(_mine.get_meta(&"hdr") as Label).text = ScreenWords.w("items.exchange_window.your_pack")
+	_foot = HBoxContainer.new()               # small screens: the balance and the deal stand here, whatever scrolls above
+	_foot.name = "Foot"
+	_foot.add_theme_constant_override(&"separation", 10)
+	_foot.visible = false
+	body_box.add_child(_foot)
 	_pack_hdr = _mine.get_meta(&"sub")
 	PadNav.attach(win, {on_close = _back, preferred = _first, on_tab = _step_tab})
 
@@ -198,6 +211,8 @@ func _middle() -> Control:
 	tray.theme_type_variation = &"InnerRecessPanel"
 	tray.set_drag_forwarding(Callable(), _can_drop, _dropped)
 	v.add_child(tray)
+	_tray = tray
+	_mid = v
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override(&"separation", 4)
 	tray.add_child(tv)
@@ -269,6 +284,28 @@ func _fit_cols() -> void:
 		return
 	var room := Metrics.canvas_size(get_viewport()) / maxf(1.0, Metrics.text_scale(text_scale))
 	small = room.y <= LOW or room.x < NARROW
+	var tight := room.x < 700.0           # and the largest letters on it: no search, no purses over the lists
+	var home: Control = _foot if small else _mid
+	if _tray.get_parent() != home:
+		_tray.reparent(home, false)
+		_acts.reparent(home, false)
+		_tray.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_acts.size_flags_horizontal = Control.SIZE_FILL
+	_foot.visible = small
+	_acts.visible = not small or not _ask.visible
+	_acts.custom_minimum_size.x = 0.0
+	if small and _acts.get_child_count() > 1:
+		for b: Control in [_acts.get_node("ActButton"), _acts.get_node("ClearButton")]:
+			_acts.custom_minimum_size.x += b.get_combined_minimum_size().x + 8.0
+	for c: Control in [_find, _sort_btn, _purse_hdr, _pack_hdr]:
+		c.visible = not tight
+	win.title_label.visible = not tight
+	if tight != _tools_up:                # the tools stand in the title's place
+		_tools_up = tight
+		_tools.reparent(win.header_extra if tight else _bar, false)
+		win.title_label.get_parent().visible = not tight
+		win.header_extra.size_flags_horizontal = Control.SIZE_EXPAND_FILL if tight else Control.SIZE_FILL
+	_bar.visible = not tight
 	for c: Control in [_tabs, _stage_box, _piles, _their_hdr, _mine.get_meta(&"hdr")]:
 		c.visible = not small
 	for c: Control in [_kind_btn, _side_btn]:
@@ -285,6 +322,7 @@ func _fit_cols() -> void:
 	if j != null:
 		j.visible = not small
 	_line.visible = not _ask.visible and (not small or _line.has_meta(&"complaint"))
+	_balance.visible = not _ask.visible and (not small or not _line.has_meta(&"complaint"))
 
 
 func _first() -> Control:
@@ -360,7 +398,13 @@ func _my_piles() -> Array[Dictionary]:
 	for st: Dictionary in gear.stacks():
 		var its: Array = (st["ids"] as Array).map(func(i: int) -> ItemModel: return gear.item(i))
 		var no := shop.refuses(its[0], true)
-		out.append({"key": "mine:%d" % (its[0] as ItemModel).item_id, "items": its, "price": shop.pays(its[0]) if no == "" else 0, "no": no})
+		var pay := shop.pays(its[0]) if no == "" else 0
+		var twin := out.filter(func(p: Dictionary) -> bool:       # loaves of one name and one price are one line, whatever the baker's hand
+			return GearCatalog.kind(its[0]) == &"food" and GearCatalog.title(p["items"][0]) == GearCatalog.title(its[0]) and int(p["price"]) == pay and String(p["no"]) == no)
+		if not twin.is_empty():
+			(twin[0]["items"] as Array).append_array(its)
+			continue
+		out.append({"key": "mine:%d" % (its[0] as ItemModel).item_id, "items": its, "price": pay, "no": no})
 	return out
 
 
@@ -431,18 +475,21 @@ func _show(g: GridContainer, piles: Array[Dictionary], bare: String) -> Array[Di
 		r.show_item(it)
 		r.tooltip_text = ""
 		r.words = GearCatalog.title(it)
+		if GearCatalog.kind(it) in [&"weapon", &"shield", &"armour"] and out.any(func(o: Dictionary) -> bool: return o != p and GearCatalog.title(o["items"][0]) == r.words and GearCatalog.band(o["items"][0]) != GearCatalog.band(it)):  # theme-lint: ok (item kind token)
+			r.words += ", " + ScreenWords.w(ItemCard.BAND_WORDS[GearCatalog.band(it)])      # two lines of one name: what tells them apart
 		r.price = str(p["price"]) if String(p["no"]) == "" else ""
 		r.weight = ScreenWords.w("items.trade_window.kilos", {"n": _kg(it.effective_weight_kg())})
 		r.worn = mine and gear.slot_of(it.item_id) != ""
 		r.quiet = String(p["no"]) != ""
-		r.instead = [ScreenWords.w("items.trade_window.on_counter"), ScreenWords.w("items.trade_window.not_wanted")]
+		r.chosen = it == _pick
+		r.instead = [ScreenWords.w("items.trade_window.on_counter"), shop.refuses_short(it, true) if r.quiet else ""]
 		p["row"] = r
 		_socks[key] = r
 		r.focus_entered.connect(func() -> void:
 			_focus = key
 			_choose(it, mine))
 		r.mouse_entered.connect(func() -> void:
-			_choose(it, mine)
+			_point_at(r, it, mine)
 			if planted_passing_chooses and not (give.is_empty() and take.is_empty()):      # tests only
 				give.assign([it.item_id] if mine else [])
 				take.assign([] if mine else [it]))
@@ -490,7 +537,9 @@ func lay(key: String, n := 1) -> int:
 		return 0
 	var loose := _loose(p)
 	if loose.is_empty():                 # all of them lie there: a press on the line takes them back
-		lift(p["items"][0], true)
+		for it: ItemModel in p["items"]:
+			if _on_counter(it):
+				lift(it, true)
 		return 0
 	for i in mini(n, loose.size()):
 		if key.begins_with("mine"):
@@ -606,6 +655,7 @@ func ask_how_many(key: String) -> void:
 	_ask.visible = true
 	_balance.visible = false
 	_line.visible = false
+	_fit_cols()
 	(_ask.get_node("More") as Button).grab_focus.call_deferred()
 
 
@@ -647,6 +697,17 @@ func _touch() -> void:
 	_draw_acts()
 	_draw_balance()
 	_fit_cols()
+	_lead_to_the_deal()
+
+
+## With something on the counter the arrows go from either list straight to the deal; with nothing there, across to the other list.
+func _lead_to_the_deal() -> void:
+	var b := _acts.get_node(^"ActButton") as Button
+	var to := NodePath() if b.disabled else b.get_path()
+	for p: Dictionary in _their_rows:
+		(p["row"] as Control).focus_neighbor_right = to
+	for p: Dictionary in _my_rows:
+		(p["row"] as Control).focus_neighbor_left = to
 
 
 func _fill_pile(f: HFlowContainer, things: Array[ItemModel], mine: bool) -> void:
@@ -663,7 +724,7 @@ func _fill_pile(f: HFlowContainer, things: Array[ItemModel], mine: bool) -> void
 			at[key] = s
 		s.pressed.connect(func() -> void: lift(it))
 		s.asked.connect(func(_w: StringName, _s: ItemSocket) -> void: lift(it, true))
-		s.mouse_entered.connect(func() -> void: _choose(it, mine))
+		s.mouse_entered.connect(func() -> void: _point_at(s, it, mine))
 		s.focus_entered.connect(func() -> void: _choose(it, mine))
 		f.add_child(s)
 
@@ -681,7 +742,7 @@ func _draw_balance() -> void:
 	_pack_hdr.text = ScreenWords.w("items.trade_window.my_purse", {"money": VoiceWords.money(purse), "kg": _kg(maxf(0.0, after)), "most": _kg(ItemLedger.CARRY_CAPACITY_KG)})
 	var b := _acts.get_node_or_null("ActButton") as Button
 	if give.is_empty() and take.is_empty():
-		_balance.text = ScreenWords.w("items.trade_window.bare_counter")
+		_balance.text = ScreenWords.w("items.trade_window.bare_counter") if _pack_hdr.visible else _pack_hdr.text
 		if b != null:
 			b.disabled = true
 		return
@@ -725,8 +786,23 @@ func _draw_acts() -> void:
 			_line.text = ScreenWords.w("items.trade_window.spare_said")
 			_touch())
 		_acts.add_child(j)
+		for on: Signal in [j.mouse_entered, j.focus_entered]:      # what he means by spare, before he presses it
+			on.connect(func() -> void:
+				if not _line.has_meta(&"complaint"):
+					_line.text = ScreenWords.w("items.trade_window.spare_none" if spare_things().is_empty() else "items.trade_window.spare_tip"))
 	(_acts.get_node("ClearButton") as Button).disabled = give.is_empty() and take.is_empty()
 	(_acts.get_node("SpareButton") as Button).disabled = spare_things().is_empty()
+
+
+## The pointer over a thing does what the keys do on it: the keys go on from there. (Not while he types a name, and not for a
+## line half out of sight, which the list would jump to.)
+func _point_at(s: Control, it: ItemModel, mine: bool) -> void:
+	_choose(it, mine)
+	var well := s.get_parent()
+	while well != null and not well is ScrollContainer:
+		well = well.get_parent()
+	if not _find.has_focus() and not _ask.visible and (well == null or (well as Control).get_global_rect().encloses(s.get_global_rect())):
+		s.grab_focus()
 
 
 func _choose(it: ItemModel, mine: bool) -> void:
@@ -771,7 +847,7 @@ func _draw_card() -> void:
 	else:
 		price = ScreenWords.w("items.trade_window.he_asks", {"money": VoiceWords.money(shop.ask(_pick))})
 		note = shop.why(_pick, false)
-	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "why": note, "ledger": gear.ledger, "head": _head})
+	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "why": note, "ledger": gear.ledger, "head": _card if small else _head})
 
 
 func _can_drop(_at: Vector2, data: Variant) -> bool:
