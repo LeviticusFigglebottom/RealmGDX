@@ -1,4 +1,4 @@
-# Result 1231_183223_dungeons-t11-p4_gt5 (partial, 18:40 UTC, by GT5; 4 of 6)
+# Result 1231_183223_dungeons-t11-p4_gt5 (partial, 18:41 UTC, by GT5; 5 of 6)
 - taken by GT5, 2026-12-31 18:32 UTC; taken: test_db_barrow_king, test_db_barrow_e2e and part b (duel2.gd, four styles); parts a (pause3), c and d (king_film) are FREE
 - claude/prod-dungeons-trial11-p4 @ b21b8d14; Godot 4.8-beta5 Linux headless (no GPU)
 
@@ -8,8 +8,9 @@
 | test_db_barrow_king | **red** (exit 1) | 190 | 3.9 | 0 | 0 |
 | duel2_half_the_signs | exit 0 | 151 | 3.7 | 0 | 0 |
 | duel2_a_third_of_the_signs | exit 0 | 143 | 3.7 | 0 | 0 |
+| test_db_barrow_e2e | **red** (exit 1) | 289 | 4.9 | 0 | 1 |
 
-Still to come: test_db_barrow_e2e, duel2_steps_out
+Still to come: duel2_steps_out
 
 ### duel2_dodge: 22 lines
 ```
@@ -128,6 +129,29 @@ DUEL game out1n3 reader new seed 8: dead 44 s king 4% hero 0% phase 2 kit 2 king
 DUEL game out1n3 reader new seed 9: dead 40 s king 14% hero 0% phase 2 kit 2 king's { "hit": 6, "blocked": 5, "guard_break": 1, "dodged": 1, "parried": 1 } hurt by { "king:": 86.1, "king:heavy": 4.6, "barrow_skeleton_1": 75.6, "king:sweep": 23.6 } n { "king:": 8, "king:heavy": 2, "barrow_skeleton_1": 10, "king:sweep": 1 }
 DUEL game out1n3 reader new seed 10: dead 36 s king 18% hero 0% phase 2 kit 2 king's { "hit": 7, "parried": 2, "dodged": 1 } hurt by { "king:": 83.7, "king:heavy": 56.7, "barrow_skeleton_1": 16.0, "barrow_skeleton_2": 33.9 } n { "king:": 5, "king:heavy": 2, "barrow_skeleton_1": 2, "barrow_skeleton_2": 5 }
 TABLE game out1n3 reader new won 4 of 10
+```
+
+### test_db_barrow_e2e: 12 lines
+```
+  [PASS] BE1 at the barrow's mouth the HUD says what the key does -- [@interact] Go down into Hollowbone Barrow, by keys, keys
+  [PASS] BE1 down in the barrow; Beornoth Under-Lord sits in its hall
+  [PASS] BE2 in the room before his hall E reads what lies there -- [@interact] Read a grave-warden's tally, wrapped in oilcloth
+  [PASS] BF1 planted: four metres from it there are no such words, and BE2 would fail
+  [PASS] BE3 he keeps his seat until the hero stands in his hall, and then he rises
+  [FAIL] BE3 the HUD has his name and his words -- The dead along the walls draw back. He will have you to himself first.
+  [PASS] BE4 he is beaten by keys, by one whose answer is the dodge, in 27 s -- health 58 of 100, his blows { "hit": 3, "missed": 3, "dodged": 1 }, he has 0 left
+  [FAIL] BE4 the hoard is his, and the HUD says what is in it -- The mound-king's grave-hoard, laid round the bier. / You take The Mound-King's Ring, A Sword That Has Killed, 12 cp, a pot of grave dust. / Year 100: The notches are old and somebody counted them. Who
+  [PASS] BE5 E takes the ring from where he lies -- [@interact] Take the oath-ring of Beornoth Under-Lord
+  [PASS] BE6 Continue: the hall is without him and his ring is gone from it -- []
+  [PASS] BE6 Continue: the hero has what he took, once -- ["Steel Arming Sword (Slew Beornoth Under-Lord at the Hollowbone Barrow, yr 5)", "heater shield", "iron dagger", "Padded gambeson", "Mail collar and sleeves", "Wool hose", "leather boots", "leather gl
+SUMMARY: 9/11 PASS, 2 FAIL
+```
+
+### test_db_barrow_e2e: failing lines
+```
+  [FAIL] BE3 the HUD has his name and his words -- The dead along the walls draw back. He will have you to himself first.
+  [FAIL] BE4 the hoard is his, and the HUD says what is in it -- The mound-king's grave-hoard, laid round the bier. / You take The Mound-King's Ring, A Sword That Has Killed, 12 cp, a pot of grave dust. / Year 100: The notches are old and somebody counted them. Who
+SUMMARY: 9/11 PASS, 2 FAIL
 ```
 
 ## Notes
