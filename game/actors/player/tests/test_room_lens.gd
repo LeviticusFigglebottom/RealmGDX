@@ -99,6 +99,7 @@ func _round_the_house(arena: Node3D, at: Vector3, view: bool) -> void:
 	var pc := await _player(arena, at + Vector3(0.0, 0, 2.0), view)
 	_reset()
 	pc.cam_yaw = 0.0
+	pc.update_camera(0.0)
 	for leg: Array in [["the door", Vector2(0, 1.6)], ["the corner by the post", Vector2(-1.6, 1.8)], ["the long wall", Vector2(-1.5, -0.8)], ["the end wall", Vector2(-0.6, -2.0)], ["the chimney", Vector2(0.9, -1.4)],
 			["the table", Vector2(1.2, 0.6)], ["the other corner", Vector2(1.7, 2.0)], ["the door again", Vector2(0, 1.6)]]:
 		await _to(pc, at, leg[1] * 16.0, "to " + String(leg[0]))
@@ -175,12 +176,14 @@ func _run() -> void:
 
 	var up := Node3D.new()
 	arena.add_child(up)
-	var u := at + Vector3(-22, 0, 0)
+	var u := at
+	set_.position.y = -60.0
 	_upper(u, up)
 	await physics_frame
 	pc = await _player(arena, u + Vector3(-68, 0, -40) / 16.0, false)
 	_reset()
 	pc.cam_yaw = PI
+	pc.update_camera(0.0)
 	for leg: Array in [["the landing", [Vector2(-68, 4)]], ["the passage", [Vector2(12, 4)]], ["the drovers' room", [Vector2(12, -12), Vector2(4, -34)]], ["the passage's end", [Vector2(12, -10), Vector2(12, 4), Vector2(56, 4)]],
 			["Marta's room", [Vector2(56, -12), Vector2(70, -36)]], ["the hero's room", [Vector2(56, -10), Vector2(56, 18), Vector2(56, 40)]], ["the merchant's room", [Vector2(56, 14), Vector2(50, 4), Vector2(0, 4), Vector2(0, 18), Vector2(-4, 44)]]]:
 		for p: Vector2 in leg[1]:
@@ -188,6 +191,10 @@ func _run() -> void:
 		await _go(pc, Vector3.ZERO, TAU / 4.0, 4.0, "looks round in " + String(leg[0]))
 	_judge("the Flagon's upper floor")
 	await _done(pc)
+	up.position.y = -60.0
+	set_.position.y = 0.0
+	await physics_frame
+	await physics_frame
 
 	RoomLens.on = false
 	await _round_the_house(arena, at, false)

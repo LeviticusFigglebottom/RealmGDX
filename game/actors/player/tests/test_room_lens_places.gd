@@ -21,8 +21,8 @@ func _run() -> void:
 	var bad := 0
 	for name: String in ["cottage", "home", "flagon", "delve"]:
 		var s: Dictionary = _sum.get(name, {})
-		if s.is_empty():
-			print("  [FAIL] RP0 :: %s was not seen" % name)
+		if s.is_empty() or s.n < 200:
+			print("  [FAIL] RP0 :: %s was not walked" % name)
 			bad += 1
 			continue
 		var n := maxf(s.n, 1)

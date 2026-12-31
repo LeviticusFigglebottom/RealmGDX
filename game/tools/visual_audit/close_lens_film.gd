@@ -153,15 +153,15 @@ func _valley() -> void:
 	await _walk("flagon", e["inside"], -(e["out_dir"] as Vector3).normalized(), e["outside"])
 	if _args.has("delve"):
 		_shot = 0
-		var into := lv.world.dungeon_entry(int(_args.delve))
-		lv.world.teleport_player(lv.player_actor, into.origin)
+		_told = 0
+		lv.action_toggle_dungeon()
 		for i in 7200:
 			if i > 60 and not lv.world.is_held(lv.player_actor):
 				break
 			await physics_frame
 		for i in 120:
 			await physics_frame
-		await _walk("delve", lv.player_actor.global_position, into.basis.z)
+		await _walk("delve", lv.player_actor.global_position, Vector3(sin(lv.player_actor.face_yaw), 0, cos(lv.player_actor.face_yaw)))
 	lv.queue_free()
 	await process_frame
 
@@ -293,6 +293,7 @@ func _along(name: String, way: PackedVector3Array, quiet := false) -> void:
 
 
 var _sum := {}
+var _told := 0
 
 
 ## Of every tick: ROOM, his own eyes (OUT), on the way from one to the other, cut above the hips; how often it changed; the wall nearest the lens.
@@ -304,15 +305,26 @@ func _count(name: String) -> void:
 	var is_out := _pc.own_view_t >= 1.0
 	var there := _pc.own_view_t <= 0.0 and _pc.actor.rig.fade < 0.5
 	s.n += 1
-	s["out" if is_out else ("room" if there else "between")] += 1
+	var kind: String = "out" if is_out else ("room" if there else "between")
+	s[kind] += 1
+	var y := 0.0
 	if there:
 		var hips := cam.global_transform.affine_inverse() * (_pc.actor.rig.bones[&"torso"] as Node3D).global_position
 		var half := tan(deg_to_rad(cam.fov) * 0.5) * maxf(-hips.z, 0.01)
-		s.cut += int(hips.z > 0.0 or absf(hips.y) > half or absf(hips.x) > half * 16.0 / 9.0)
+		y = hips.y / half
+		if hips.z > 0.0 or absf(hips.y) > half or absf(hips.x) > half * 16.0 / 9.0:
+			s.cut += 1
+			kind = "cut"
+	if kind != String(s.get("kind", "room")) and _told < 60:           # where it goes from one to another
+		_told += 1
+		print("   %s tick %d: %s at %s, yaw %.0f, %s lens, arm %.2f, hips %.2f, own %.2f, faded %.2f" % [name, s.n, kind, _pc.actor.global_position.snappedf(0.01),
+			rad_to_deg(_pc.cam_yaw), "the room's" if _pc._in_room else "the open's", _pc.cam_hit_distance, y, _pc.own_view_t, _pc.actor.rig.fade])
+	s["kind"] = kind
 	var state := 1 if is_out else (0 if there else int(s.was))
 	s.changes += int(state != int(s.was) and int(s.was) >= 0)
 	s.was = state
 	var q := PhysicsRayQueryParameters3D.create(cam.global_position, cam.global_position - cam.global_basis.z * 6.0, 1, [_pc.actor.get_rid()])
+	q.hit_back_faces = false              # (from within a wall its own face is not drawn)
 	var h := root.get_world_3d().direct_space_state.intersect_ray(q)
 	if not h.is_empty():
 		var d := cam.global_position.distance_to(h["position"])

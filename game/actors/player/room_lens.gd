@@ -171,12 +171,12 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		var a := _free(space, from, _way(yaw + look, up, side, slant), past if look == 0.0 else [])
 		got = minf(got, a + absf(look) * TURN_ROOM)
 	# the other shoulder, when there is more room behind it
-	var there := _free(space, from, _way(yaw, up, -_want_side, slant), []) if got < 1.3 and signf(side) == _want_side and absf(side) > 0.9 else 0.0
-	_side_t = _side_t + dt if there > got + 0.4 else 0.0
-	if _side_t > 0.25 or snap and there > got + 0.4:
+	var there := _free(space, from, _way(yaw, up, -_want_side, slant), []) if got < 0.95 and signf(side) == _want_side and absf(side) > 0.9 else 0.0
+	_side_t = _side_t + dt if there > got + 0.5 else 0.0
+	if _side_t > 0.4 or snap and there > got + 0.4:
 		_want_side = -_want_side
 		_side_t = 0.0
-	side = move_toward(side, _want_side, 2.4 * dt) if not snap else _want_side
+	side = move_toward(side, _want_side, 3.2 * dt) if not snap else _want_side
 	# the state
 	_bad_t = _bad_t + dt if got < LEAST_M else 0.0
 	_good_t = _good_t + dt if got >= BACK_FROM_M else 0.0
