@@ -76,11 +76,16 @@ func _down() -> void:
 	await _frames(4)
 
 
+## Maud is one of the town's people from the first word with her on, as the interact key has it (ValleyMounts.talk_to_master).
+func _person(key: String) -> int:
+	return ValleyTalk.of(v).maud_person() if key == ValleyMounts.MASTER_KEY else v.session.deeds.person_by_key(key)
+
+
 ## Speaks with `key` and takes `rows`, each only if it is on the page. The rows of the first page, and which one was missing.
 func _talk(key: String, rows: Array, placed := false) -> Dictionary:
 	var t := ValleyTalk.of(v)
 	t.talking_key = key
-	var r: Dictionary = t.talk_to_placed(key) if placed else t.talk_to(v.session.deeds.person_by_key(key))
+	var r: Dictionary = t.talk_to_placed(key) if placed else t.talk_to(_person(key))
 	var out := {"first": [], "missing": "", "scene": String(r.get("scene", ""))}
 	for l: Dictionary in r.get("lines", []):
 		said.append(String(l["text"]))
@@ -107,7 +112,7 @@ func _escape(key: String, to: String, placed := false) -> void:
 	t.talking_key = key
 	var was := _line().facts(s)
 	var purse := v.session.purse.coin(s)
-	var r: Dictionary = t.talk_to_placed(key) if placed else t.talk_to(v.session.deeds.person_by_key(key))
+	var r: Dictionary = t.talk_to_placed(key) if placed else t.talk_to(_person(key))
 	await _frames(30)
 	for _i in 2:                                 # the first may only show the answer to a farewell
 		for down: bool in [true, false]:
@@ -132,12 +137,12 @@ func _escape(key: String, to: String, placed := false) -> void:
 
 ## Saved and read again: the same step and facts.
 func _saved(at: String) -> void:
-	var was := [_line().current_step_id(s), _line().facts(s).hash(), v.session.quest_log.get_entries(s, "active").size()]
+	var was := [_line().current_step_id(s), _line().facts(s), v.session.quest_log.get_entries(s, "active").size()]
 	v.action_quick_save(true)
 	await _frames(10)
 	v.action_quick_load(true)
 	await _frames(60)
-	var now := [_line().current_step_id(s), _line().facts(s).hash(), v.session.quest_log.get_entries(s, "active").size()]
+	var now := [_line().current_step_id(s), _line().facts(s), v.session.quest_log.get_entries(s, "active").size()]
 	_ok("OL8", was == now, "saved and read " + at, [was, now])
 
 
