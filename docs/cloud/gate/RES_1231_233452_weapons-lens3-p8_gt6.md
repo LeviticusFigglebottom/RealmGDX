@@ -10,8 +10,8 @@ taken by GT6: suites test_room_lens_places, test_whole_or_gone, test_room_lens, 
 - RP2, home: 6 changes for 5.
 **What no row judges: his own eyes have come back.** Share of the walk in first person: home 42 % (22 % on 31025fda), cottage 19 % (7 %), the Flagon 9 % (0 %), delve 6 % (1 %, on a longer walk). That is the price of "not drawn with it a hand from his body". In a house a player would be in his own eyes for nearly half of the time; if that is not wanted, a row for the share is.
 
-**test_whole_or_gone 29 of 29 and test_wall_camera 267 of 267: green**, the first of them for the first time on this branch.
-**test_room_lens on 0a094f28: 4 red (2 on 0ab33d31), all one thing: his own eyes.** RL1, the small house: 35 % of the walk in first person and 7 changes (0 % and 0 changes up to e33b01d5), four of them while he stands and looks round at the corner by the post; RL4: with his back to the wall he is in his own eyes (1.0), where the row wants him in the picture. RL2, the middle of the picture, is green now.
+**test_whole_or_gone 29 of 29, test_tight_camera 37 of 37 (6 red on 0ab33d31) and test_wall_camera 267 of 267: green**, the first of them for the first time on this branch.
+**test_room_lens on 0a094f28: 4 red (2 on 0ab33d31), all one thing: his own eyes.** RL1, the small house: 35 % of the walk in first person and 7 changes (0 % and 0 changes up to e33b01d5), four of them while he stands and looks round at the corner by the post; RL4: with his back to the wall he is in his own eyes (1.0), where the row wants him in the picture. The upper floor has 4 changes (RL1), one of them while he looks round. RL2, the middle of the picture, is green now.
 So the two rules pull against each other again: "never drawn with the lens nearer than 0.5 m" (WG2, green) and "in the picture with his back to the wall, no changes while he looks round" (RL1, RL4). The share of first person in the real rooms is in the note above.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
