@@ -10,6 +10,10 @@ taken by GT6: suites test_roll_key, test_trade_window, test_mouse_every_page, te
 
 **test_trade_window ends green, but with two SCRIPT ERRORs in the test itself:** test_trade_window.gd:383 asks for the `name` of something already freed ("previously freed"), in a lambda, twice. What that lambda should have checked is not checked at those two places, so the green is weaker there. The click redraws the row it was made on; taking `c.name` before the click would settle it (TW9).
 
+**test_roll_key: green, 4 of 4** (139 s, no fixed frame rate, two other games beside; the "det == 0" errors come from the headless window and fail nothing).
+
+**test_mouse_every_page_inn: 75 of 77; the two red are one fault:** a patron's talk in the Flagon is not put away by a click on "9. Farewell.", at both text sizes. It is the same as in the valley (test_mouse_every_page, and MB7 of test_mouse_business), so a talk cannot be left by its last line by mouse anywhere. All other pages of the inn are whole, at the largest text too.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_roll_key | fd14ed76 | pass | 139 | 4.7 | 0 |
