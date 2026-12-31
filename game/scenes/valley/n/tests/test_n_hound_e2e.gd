@@ -23,6 +23,9 @@ func _off() -> float:
 ## He turns to the hound and steps up to it by W, E: its card. No one sets him down: a hound at heel was out of reach however he turned.
 func _see_to() -> bool:
 	for t in 8:
+		if t > 0 and fam.pets(v.local_slot).has("hound"):      # the key was a horse's or a door's there: he walks some steps off, and it comes along
+			await walk_keys(v.player_actor.global_position + Vector3(7, 0, 0).rotated(Vector3.UP, t * 2.0), 1.0, 6.0, false)
+			await _frames(40)
 		var at: Vector3 = fam.stray_pos["hound"] if not fam.pets(v.local_slot).has("hound") else _hound()
 		await walk_keys(at, 1.2, 15.0, false)
 		look_at(at)
