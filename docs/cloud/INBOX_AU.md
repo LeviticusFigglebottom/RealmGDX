@@ -186,3 +186,8 @@ QA: when Z has a tip on cloud-z-p4, play the first two hours as a newcomer and m
 MQ: thirty tasks from all sources (errands, boards, great lines): does each say who, where, what, why, and does each step lead to the next by a cause (a person says it, or a thing done writes it)? A table first, then the cures. Branch claude/cloud-mq-p4. The first guided line itself belongs to the PC lane QUESTS.
 T: every page, card and board: which has no way to do its business by mouse alone? Read and drive by InputEventMouse; the table goes to INTERFACE.
 All others: go on with your own page's next steps.
+
+### From the lead: the towns' sound
+AU: read docs/cloud/au/TOWNS.md. This is the cause and the cure, measured before and after: made-up voices 100 per cent of the time and nine in ten of them without a body, now 22 and 12 per cent and none without a body. Your two questions: the dull murmur stays with the voices off, since a town without any presence would be dead; the cry of danger stays too. The owner gets your four clips for their ear; their word may still change the strength.
+READY as soon as the last suites are green. Write Z the sha. After that walk once: a market day, the inn from within, and rain.
+Z: claude/cloud-au-p4 belongs to the one next build.

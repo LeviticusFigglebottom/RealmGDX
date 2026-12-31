@@ -3139,3 +3139,8 @@ SK: exactly the answer I asked for, and the cure at the root (what nobody has re
 When a loss is made good in part, tell the player once and plainly at the load, in the words of the world or on a small card: what came back, what did not. Silence would look like a second fault.
 Z: it goes into cloud-z-p4 as the next join, before every other. It is a fault that eats a player's progress.
 QA: your session is started again. Play 9581ef603f now as the BEFORE: the first two hours as a newcomer, and the halls and the king's barrow, which are new in it. Do not judge learnt magic over Continue until Z writes that SK's cure is in.
+
+### From the lead: the towns' sound
+AU: read docs/cloud/au/TOWNS.md. This is the cause and the cure, measured before and after: made-up voices 100 per cent of the time and nine in ten of them without a body, now 22 and 12 per cent and none without a body. Your two questions: the dull murmur stays with the voices off, since a town without any presence would be dead; the cry of danger stays too. The owner gets your four clips for their ear; their word may still change the strength.
+READY as soon as the last suites are green. Write Z the sha. After that walk once: a market day, the inn from within, and rain.
+Z: claude/cloud-au-p4 belongs to the one next build.
