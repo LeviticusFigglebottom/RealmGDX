@@ -458,6 +458,7 @@ func _taken_k(rec: Dictionary, dtype: String, striker: int) -> float:
 func _ready() -> void:
 	if best != null and not best.combat_hit.is_connected(on_hit):
 		best.combat_hit.connect(on_hit)
+		best.enemy_attack_resolved.connect(_was_met)
 	_learns_sounds()
 
 
@@ -497,7 +498,7 @@ func step() -> void:
 			return
 		if bool(rec.get("unaware", false)) and not bool(rec.awake):
 			return                                 # he came round behind him (SitePostsLive): met when he is noticed, or strikes
-		if event != null and event.holds(who):
+		if event != null and event.holds(who) and int(rec.hurt_by_slot) < 0:      # (robbed or struck from afar he waits for nobody: DungeonBestiary.rouse_keeper)
 			return
 		engaged = true
 		_rise(rec, (who.actor as Node3D).global_position)
@@ -524,6 +525,8 @@ func step() -> void:
 		_unsay_tell()
 	if lessons != null:
 		lessons.step(rec, now)
+	if _follows or _presses:                   # it is his own blow he follows: the breath between two attackers is not for him
+		best._token_free_at = minf(best._token_free_at, now)
 	# a new wind-up
 	if rec.has("windup_at") and float(rec.windup_at) != _last_windup_at and float(rec.hold_t) > 0.0:
 		_last_windup_at = float(rec.windup_at)
@@ -531,10 +534,14 @@ func step() -> void:
 		var striker := int(who.get("slot", 0))
 		var was_dark := fight.dark
 		fight.dark = was_dark and SiteLoot.spare_k(_session(), striker, "dark") > 0.0       # (one who sees in the dark has his whole tell)
-		var w := fight.windup(swing_n, base_windup, known(striker), rec.has("maimed_s"))
+		var w := fight.windup(swing_n, base_windup, known(striker), rec.has("maimed_s"), _against_a_shield())
 		fight.dark = was_dark
 		if String(w.sig) == "" and String(w.stroke) == "":      # his everyday blow comes fast, never faster than one can see it
 			w.s = maxf(float(w.s), float(DbBossBook.rules().get("plain_min_s", 0.0)))
+			if _follows:                          # into a guard he has just broken he strikes as fast as he may
+				w.s = minf(float(w.s), float(DbBossBook.rules().get("plain_min_s", 0.0)))
+		_follows = false
+		_presses = false
 		_cur = w
 		rec.hold_t = maxf(0.05, float(w.s) - (now - float(rec.windup_at)))
 		if was_dark:
@@ -575,6 +582,48 @@ func step() -> void:
 	_apart(rec, now)
 	BossCaster.tick(self, rec, who, now)              # cloud SK magic: the one spell of a boss that has one
 	_room_tick(rec, now)
+
+
+## What a raised guard does to him (his row's `shield`): blow upon blow held by it, and he takes the stroke no guard holds; a guard
+## he has broken he does not wait for.
+var _held_in_row := 0
+var _follows := false
+var _presses := false
+
+func _against_a_shield() -> String:
+	var s: Dictionary = fight.def.get("shield", {})
+	if _follows:
+		return "plain"
+	return String(s.get("then", "")) if not s.is_empty() and _held_in_row >= int(s.get("held", 2)) else ""
+
+
+func _was_met(ev: Dictionary) -> void:
+	var s: Dictionary = fight.def.get("shield", {}) if fight != null else {}
+	if s.is_empty() or String(ev.get("attacker_id", "")) != boss_id:
+		return
+	match String(ev.get("result", "")):
+		"blocked":
+			_held_in_row += 1
+			var him := best.find(boss_id)
+			if not him.is_empty() and String(him.reel_kind) == "recover" and s.has("press_s"):      # he presses on: a guard that only holds wins little time
+				him.reel_t = minf(float(him.reel_t), float(s.press_s))
+				_presses = true
+		"guard_break":
+			_held_in_row = 0
+			_follows = true
+			var rec := best.find(boss_id)
+			if not rec.is_empty() and String(rec.reel_kind) == "recover":
+				rec.reel_t = minf(float(rec.reel_t), float(s.get("follow_s", 0.1)))
+			var row: Dictionary = best._row_for(best._rows, (rec.ai as MonsterAI).target_slot) if not rec.is_empty() else {}
+			var act := row.get("actor") as RigActor       # the one he struck, nobody beside him
+			if act != null and is_instance_valid(act) and String(_cur.get("read", "")) == "dodge" and not act.is_down():      # what no guard holds comes through it, though never to the death
+				var had := act.vitals.hp
+				act.vitals.hp = maxf(minf(had, 1.0), had - float(ev.get("damage", 0.0)) * float(s.get("through", 0.0)))
+				ev["hp_lost"] = float(ev.get("hp_lost", 0.0)) + had - act.vitals.hp
+			if act != null and is_instance_valid(act) and act.fsm.state == ActionFSM.State.STAGGER and act.fsm.stagger_len < float(s.get("arm_s", 0.0)):
+				act.fsm.stagger(float(s.arm_s))
+		_:
+			_held_in_row = 0
 
 
 ## Two blows from two sides never land closer together than `blows_apart_s`: the later one is held back, and shown as much longer.
