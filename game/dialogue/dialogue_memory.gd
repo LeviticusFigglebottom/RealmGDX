@@ -8,6 +8,7 @@ extends RefCounted
 var player_id := 0
 var said: Dictionary = {}          # speaker -> {event_id: true}
 var last_talk: Dictionary = {}     # speaker -> day index
+var heard_of: Dictionary = {}      # person -> true: somebody has named them to this player (TalkMenu: whom he can ask about by name)
 var first_talk: Dictionary = {}    # speaker -> day index of the first talk (cloud X: nobody is courted at first sight)
 var recent: Array = []             # ["symbol#index", ...] newest last
 var town: Dictionary = {}          # "symbol#index" -> day
@@ -127,7 +128,7 @@ func penalty(symbol: String, index: int, _ctx: Dictionary) -> float:
 
 func to_dict() -> Dictionary:
 	return {"player_id": player_id, "said": said.duplicate(true), "last_talk": last_talk.duplicate(), "first_talk": first_talk.duplicate(), "recent": recent.duplicate(),
-		"town": town.duplicate(), "town_day": town_day, "spoken": spoken.duplicate()}
+		"town": town.duplicate(), "town_day": town_day, "spoken": spoken.duplicate(), "heard_of": heard_of.keys()}
 
 
 static func from_dict(d: Dictionary) -> Object:
@@ -139,4 +140,6 @@ static func from_dict(d: Dictionary) -> Object:
 	m.town = d.get("town", {}).duplicate()
 	m.town_day = int(d.get("town_day", -1))
 	m.spoken = d.get("spoken", {}).duplicate()
+	for id: Variant in d.get("heard_of", []):
+		m.heard_of[int(id)] = true
 	return m

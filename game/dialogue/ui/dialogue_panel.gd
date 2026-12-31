@@ -107,6 +107,7 @@ var _choices: ChoiceList
 var _more: Label                     # under the choices: how many rows are out of sight, and which way
 var _history: Array = []             # [{kind: "line"|"emote"|"player", text: String}]
 var _menu: Array = []
+var _pages := {}                      # the pages of an everyday menu (TalkMenu), {} for any other
 var _emote_re: RegEx
 
 
@@ -611,7 +612,22 @@ func show_response(resp: Dictionary) -> void:
 				break
 	_render_history()
 
-	_menu = resp.get("menu", [])
+	_pages = TalkMenu.shape(resp.get("menu", []))
+	_menu = _pages.get("front", resp.get("menu", []))
+	_draw_menu()
+
+	visible = true
+	_fit()
+	_focus_selected()
+	if bool(resp.get("closed", false)):
+		get_tree().create_timer(2.0).timeout.connect(func() -> void:
+			if _menu.is_empty():
+				close())
+	_fit.call_deferred()
+
+
+## The rows of `_menu` as buttons.
+func _draw_menu() -> void:
 	for c in _choices.get_children():
 		_choices.remove_child(c)
 		c.queue_free()
@@ -640,15 +656,6 @@ func show_response(resp: Dictionary) -> void:
 	_choice_scroll.visible = has_menu
 	_choice_col.visible = has_menu
 	selected = 0 if has_menu else -1
-
-	visible = true
-	_fit()
-	_focus_selected()
-	if bool(resp.get("closed", false)):
-		get_tree().create_timer(2.0).timeout.connect(func() -> void:
-			if _menu.is_empty():
-				close())
-	_fit.call_deferred()
 
 
 ## Up and down wrap round the list (pad and keys); left and right stay on the choice.
@@ -684,6 +691,13 @@ func close() -> void:
 
 
 func _pick(id: String, label: String) -> void:
+	if TalkMenu.owns(id):                # a door of the menu: what was said stays, nobody is told of it
+		_menu = TalkMenu.page(_pages, id)
+		_draw_menu()
+		_fit()
+		_focus_selected()
+		_fit.call_deferred()
+		return
 	_history.append({"kind": "player", "text": label.replace("[", "(")})
 	_history = _history.slice(maxi(0, _history.size() - MAX_LINES))
 	_render_history()

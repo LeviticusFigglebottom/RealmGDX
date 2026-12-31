@@ -120,6 +120,7 @@ func choose(player_id: int, npc: int, choice: String) -> Dictionary:
 		resp = _open(player_id, npc)
 	else:
 		resp = _choose(player_id, npc, choice)
+	TalkMenu.note_names(store, memory(player_id), resp.get("lines", []))
 	response.emit(player_id, resp)
 	return resp
 
@@ -523,11 +524,20 @@ func _menu(player_id: int, npc: int, c: Dictionary, sess: Dictionary) -> Array:
 		m.append({"id": "topic:your_deeds", "label": _label(c, "menu.deeds", "What do folk say of me?")})
 	if not (sess.get("last_fact", {}) as Dictionary).is_empty() and int(sess.last_fact.get("cause_event", 0)) != 0:
 		m.append({"id": "topic:why", "label": _label(c, "menu.why", "Why?")})
-	m.append({"id": "attitude:charm", "label": _label(c, "menu.charm", "Charm")})
+	# Words that say what one does and what for. A purse too light for it is not offered; to a child neither coin nor threats,
+	# but where it knows something of him (`stake`: the row is about that, and stands on the menu's first page).
+	var grown := String(c.speaker.age_band) != "child"
+	m.append({"id": "attitude:charm", "label": ScreenWords.w("dialogue.menu.charm")})
 	var hush := _stake(player_id, npc, "bribe", sess)
 	var cow := _stake(player_id, npc, "threaten", sess)
-	m.append({"id": "attitude:bribe", "label": String(hush.label) if not hush.is_empty() else _label(c, "menu.bribe", "Bribe (10 crowns)")})
-	m.append({"id": "attitude:threaten", "label": String(cow.label) if not cow.is_empty() else _label(c, "menu.threaten", "Threaten")})
+	if not hush.is_empty():
+		m.append({"id": "attitude:bribe", "label": String(hush.label), "stake": true})
+	elif grown and int(store.persons[player_id].wealth) >= 10 * E.FX_ONE:
+		m.append({"id": "attitude:bribe", "label": ScreenWords.w("dialogue.menu.bribe", {"coins": VoiceWords.money(10)})})
+	if not cow.is_empty():
+		m.append({"id": "attitude:threaten", "label": String(cow.label), "stake": true})
+	elif grown:
+		m.append({"id": "attitude:threaten", "label": ScreenWords.w("dialogue.menu.threaten")})
 	m.append({"id": "farewell", "label": _label(c, "menu.farewell", "Farewell")})
 	return m
 
@@ -567,7 +577,7 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 							break
 					if not who.is_empty():
 						_topic_person(player_id, npc, int(who[0]), c, pl, true)
-					return _resp(player_id, npc, pl, _people_menu(npc, c, who.slice(1)))
+					return _resp(player_id, npc, pl, _people_menu(player_id, npc, c, pl, who.slice(1)))
 				"self":
 					_topic_self(player_id, npc, c, lines)
 				"smalltalk":
@@ -732,12 +742,11 @@ func _people_known(npc: int, _c: Dictionary) -> Array:
 	return out
 
 
-func _people_menu(npc: int, c: Dictionary, who: Array = []) -> Array:
+func _people_menu(player_id: int, npc: int, c: Dictionary, told: Array, who: Array = []) -> Array:
 	if who.is_empty():
 		who = _people_known(npc, c)
-	var m: Array = []
-	for id in who.slice(0, 5):
-		m.append({"id": "people:%d" % int(id), "label": store.display_name(int(id))})
+	TalkMenu.note_names(store, memory(player_id), told)      # whom they have just named he can ask about
+	var m: Array = TalkMenu.people_rows(store, grammar, memory(player_id), player_id, who)
 	m.append({"id": "topic:menu", "label": _label(c, "menu.back", "Ask about something else.")})
 	m.append({"id": "farewell", "label": _label(c, "menu.farewell", "Farewell")})
 	return m
@@ -762,6 +771,10 @@ func trait_symbol(c: Dictionary, subj: int) -> String:
 ## line of "Tell me about someone", so the town's talk of a nature is preferred to "Can't say I know them well".
 func _topic_person(player_id: int, npc: int, subj: int, c: Dictionary, lines: Array, gossip: bool = false) -> void:
 	c.subject = Ctx.subject(store, npc, subj)
+	if not TalkMenu.knows_of(store, memory(player_id), player_id, subj):          # a name he has never heard is said with who it is
+		var trade := TalkMenu.trade_word(store, grammar, subj)
+		if trade != "":
+			_line(lines, npc, ScreenWords.w("dialogue.people.introduced", {"name": store.display_name(subj), "trade": trade}), "topic")
 	memory(player_id).note_fragment("subject", subj)
 	var nature := trait_symbol(c, subj)
 	var sym := ""
