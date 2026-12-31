@@ -1,4 +1,4 @@
-# Result 1231_192004_people-menu2-p4_gt5 (partial, 23:32 UTC, by GT5; 10 of 12)
+# Result 1231_192004_people-menu2-p4_gt5 (partial, 23:50 UTC, by GT5; 11 of 12)
 - taken by GT5, 2026-12-31 21:03 UTC
 - branch: claude/prod-people-p4-menu @ 6b2a4c5a (the newest commit of the branch; asked was 2acc5f7c, on which only test_life_family_home ran); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -14,8 +14,9 @@
 | test_valley_mounts | PASS | 327 | 5.1 | 0 | 2 |
 | test_flagon_night_counts | **red** (exit 1) | 345 | 5.0 | 0 | 0 |
 | test_villains_hear_journey | **red** (exit 1) | 1024 | 5.1 | 0 | 2 |
+| test_hamlet_play | **red** (exit 1) | 930 | 5.5 | 0 | 1 |
 
-Still to come: test_hamlet_play, test_hamlet_board
+Still to come: test_hamlet_board
 
 ### test_household_service: failing lines
 ```
@@ -44,6 +45,15 @@ FLAGON NIGHT COUNTS: FAIL (5 checks, 1 failed)
 ### test_villains_hear_journey: failing lines
 ```
 FAIL VH7 a townsman speaks of it in an ordinary talk
+```
+
+### test_hamlet_play: failing lines
+```
+FAIL HP3 one who has no part in it says whom to ask; the journal has it, and its place  [ | ]
+FAIL HP4 the goal led him to its people, outside, and into Uliamund  [{ "quarrier": 6, "hewer": 1, "trace": 1 } marks ["rich", "returned", "met_quarrier", "knew", "met_hewer", "found"]]
+FAIL HP6 it ends by his word: ''; the village looks other than it did  [ | ["cart_body", "rubble", "rubble", "rubble"]]
+ok   HP9 no SCRIPT ERROR  [[]]
+HAMLET PLAY seed 5: 3 FAILED
 ```
 
 ## Notes
