@@ -105,38 +105,50 @@ func _use(at: Vector3, stop: float) -> String:
 	return got
 
 
-## Up to her, and her own scene through by the number keys: `want` in this order, as each is on the page. {how, called, by_itself, pages, said}
-func _talk_marta(want: Array) -> Dictionary:
-	var a: ValleyResidents.Agent = p.v.ai_director.residents.agent("marta_quillfeather")
+## Where `key` is now.
+func _where(key: String) -> Vector3:
+	if key == ValleyMounts.MASTER_KEY:
+		return ValleyMounts.of(p.v).stablemaster_pos()
+	var a: ValleyResidents.Agent = p.v.ai_director.residents.agent(key)
+	return a.pos if a != null else Vector3.INF
+
+
+## Up to `key`, and their own scene through by the number keys: `want` in this order, as each is on the page. Pictures are named by `tag`. {how, called, by_itself, pages, said}
+func _talk_with(key: String, want: Array, tag: String) -> Dictionary:
 	var out := {"open": false, "pages": [], "most": 0, "scene": "", "took": []}
-	if a == null:
-		out["why"] = "no Marta"
+	if _where(key) == Vector3.INF:
+		out["why"] = "nobody"
 		return out
 	var t := ValleyTalk.of(p.v)
-	out["how"] = await p.go(a.pos, 2.2, false)
-	p.look_at(a.pos)
+	out["how"] = await p.go(_where(key), 4.2, false)      # near enough to be called to, too far for the talk to open
+	p.look_at(_where(key))
 	var called := ""
-	for _i in 600:
+	for i in 600:
+		if i == 150 or i == 300:
+			await p.go(_where(key), 2.4, false)
+			p.look_at(_where(key))
 		if t.is_open():
 			break
-		if called == "" and t.first.calling("marta_quillfeather") != "":
-			called = t.first.calling("marta_quillfeather")
+		if called == "" and t.first.calling(key) != "":
+			called = t.first.calling(key)
 			await p.frames(20)
-			await _shot("the_call")
+			await _shot(tag + "_call")
 		await process_frame
-	print("INFO she called: '%s'" % called)
+	print("INFO %s called: '%s'" % [tag, called])
 	out["prompt"] = p.hud_prompt()
-	await _shot("marta_calls")
+	await _shot(tag + "_first")
+	out["called"] = called
+	out["words"] = str(t.panel.get(&"_text").text)
 	out["by_itself"] = t.is_open()
 	if not t.is_open():
-		out["how"] = await p.go(a.pos, 1.5, false)
-		p.look_at(a.pos)
+		out["how"] = await p.go(_where(key), 1.5, false)
+		p.look_at(_where(key))
 		await p.frames(20)
 		await p.key("E")
 		await p.frames(40)
-	out.open = t.is_open() and t.talking_key == "marta_quillfeather"
+	out.open = t.is_open() and t.talking_key == key
 	if not out.open:
-		out["why"] = [t.talking_key, p.panel(), a.phase, a.pos]
+		out["why"] = [t.talking_key, p.panel(), _where(key)]
 		await p.close_all()
 		return out
 	for id: String in want:
@@ -147,7 +159,7 @@ func _talk_marta(want: Array) -> Dictionary:
 		out.most = maxi(int(out.most), ids.size())
 		out.scene = String(out.scene) + ("S" if ids.any(func(x: String) -> bool: return x.begins_with(TalkScenes.ROW)) else "-")
 		print("INFO she says '%s' | %s" % [str(t.panel.get(&"_text").text).left(400), menu.map(func(m: Dictionary) -> String: return String(m.get("label", "")))])
-		await _shot("marta_" + id)
+		await _shot(tag + "_" + id)
 		var was: int = str(t.panel.get(&"_text").text).hash()
 		var k := ids.find(TalkScenes.ROW + id)
 		if k < 0:
@@ -158,11 +170,13 @@ func _talk_marta(want: Array) -> Dictionary:
 		await _until("her answer to '%s'" % id, func() -> bool: return not t.is_open() or str(t.panel.get(&"_text").text).hash() != was, 5.0)
 	await p.frames(30)
 	print("INFO last '%s'" % str(t.panel.get(&"_text").text).left(400))
-	await _shot("marta_last")
+	await _shot(tag + "_last")
+	var after := _rows(t)
 	for _i in 3:
 		if t.is_open():
 			await p.key("ESC")
 			await p.frames(20)
+	out["after"] = after
 	out["closed"] = not t.is_open()
 	return out
 
@@ -226,7 +240,8 @@ func _along_the_street(to: Vector3) -> String:
 	return await p.go(to, 0.6, false)
 
 
-func _go() -> void:
+## New Journey by its buttons, the arrival's card read and closed.
+func _begin() -> bool:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("shots="):
 			shots = a.trim_prefix("shots=")
@@ -237,7 +252,7 @@ func _go() -> void:
 	if not booted:
 		_ok("EH1", false, "New Journey by its buttons", p.boot_info)
 		quit(1)
-		return
+		return false
 	FlagonDoor.one_verb = true
 	p.stop_on_prompt = false
 	await _until("the arrival's card", _asking, 60.0)
@@ -249,6 +264,12 @@ func _go() -> void:
 	print("INFO the goal outside: %s | cards %s | prompt %s | step %s" % [p.goal(), p.card_ids(), p.hud_prompt(), _line().current_step_id(0)])
 	p.close_all()
 	await _shot("outside")
+	return true
+
+
+func _go() -> void:
+	if not await _begin():
+		return
 	var goal := String(p.v.hud.goal_text())      # (the line may be folded away while the evening's card says the same)
 	var valley_id: int = p.v.get_instance_id()
 	var e := FlagonDoor.of(p.v).entry()
@@ -269,10 +290,11 @@ func _go() -> void:
 	await _saved_and_back("coming in")
 
 	var late := WilkinLine.is_late(posmod(p.tick(), 1440))
-	var m := await _talk_marta(["who", "look", "go_late" if late else "go"])
+	var m := await _talk_with("marta_quillfeather", ["who", "look", "go_late" if late else "go"], "marta")
 	print("INFO marta: ", m)
 	_ok("EH2", bool(m.open) and bool(m.get("by_itself", false)) and not m.has("missing") and String(m.scene) == "SSS" and int(m.most) <= 7,
 		"she calls and her talk opens by itself, on her scene's rows alone; the number keys take him through it", m)
+	_ok("EH2", String(m.words).begins_with("Wilkin?") and m.get("after", []) == [FlagonRoom.ASK, "farewell"], "her call stands on the page too, and after his promise there is a bed and a goodbye", [m.get("called", ""), m.get("words", ""), m.get("after", [])])
 	_ok("EH2", _line().fact(0, "yes") == 1 and _line().current_step_id(0) == "aldric" and bool(m.get("closed", false)), "he has said that he will go", _line().facts(0))
 	await _until("the pop-up", func() -> bool: return ValleyOrientation.of(p.v).told_text() != "", 10.0)
 	await p.frames(20)
