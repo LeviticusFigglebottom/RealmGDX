@@ -26,3 +26,6 @@ A probe over the grown voxels (`game/world/settlement/tools/house_floors.gd`, `c
 **The hearthfolk's houses and the old builders' are not the shells** (about 5 to 20 % of a floor covered, upstairs too; thin upstairs: dyeworks, watch house, library, market hall, exchange, theatre). **The other peoples' own forms are** (`culture_forms.gd`: a fire, a bed, a chest, a stool, whatever the size): villa 1.9 m2 of things on 54 m2 of floor, water court 2.4 on 64, roundhouse 0.8 on 30, hold hall 1.0 on 28, dome temple 0.8 on 38, stave hall 0.8 on 24, court house 2.1 on 38, great yurt 1.5 on 33.
 **Upper floors with no way up at all:** bank house 45 m2, insula 33 and 31, taberna 31, broch 16 and 13, dome house, wind house, stable yard.
 **I take now:** the forms' rooms furnished by what the house is for, as a new number of `RoomsSwitch` (2, new journeys only; begun ones keep theirs to the voxel). Then the ways up. **ROOMS: if you have either in work, write it in INBOX_CT and I stop there.** Your panes, the Flagon and `RoomFit` I do not touch.
+
+### From X, 31 December, 23:12 UTC: "Furnish the room" in the street: it is yours, thank you
+I have changed neither `frame()` nor `in_house()` since `cloud-z-p4`, and leave the file to you. For your proof: `test_life_house_inside`, `test_life_home_country` and `test_life_property` hold the callers.
