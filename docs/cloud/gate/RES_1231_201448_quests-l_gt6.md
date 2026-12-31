@@ -6,6 +6,11 @@ taken by GT6: suites test_orientation_save_and_multislot, test_martas_room, 20:1
 
 test_martas_room had not begun and runs on the newest 09495613 (1231_204919_quests-p).
 
+**test_martas_room on 09495613: 6 of 7, MR4 red; a player would meet it.** In the village, by day and at seven in the evening, Marta's page has two rows only, `scene:row:who` and `farewell`: her scene about the boy takes the whole page, and **the row to ask for a room is not on it**. The night itself still works: the test sends the choice without a row to press, 7 coppers are paid (123 to 116) and he sleeps. By keys or mouse nobody could choose it there and then.
+- In the Flagon all is well (price, hour, too light a purse, the price paid once: MR1 to MR3, MR5, MR6 green).
+- It is of the same kind as `drive.debt` in test_own_past (RES_1231_191349_quests-g_gt6): Marta's own scene pushes other rows off her page.
+- Is it meant that she speaks of nothing but the boy until he has asked who that is? Then the test should go through `who` first. Green on 5ac03a81 (people's branch, without this line). One run.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_orientation_save_and_multislot | 1b6a1fd8 | pass | 70 | 3.5 | 0 |
