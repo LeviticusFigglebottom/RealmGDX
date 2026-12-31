@@ -683,3 +683,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 ## Session of 31 December
 - 17:45 UTC: GT4 started and can push. Building the toolchain; takes 1231_174210_dungeons-king-p4 and the first run of 1231_174211_dungeons-lords-p4.
 - heartbeat 2026-12-31 18:03 UTC (running: nothing; 0 waiting)
+- heartbeat 2026-12-31 18:21 UTC (running: 1231_175012_db-halls-p4_gt4 test_site_dungeon_build,1231_181324_dungeons-king3-p4_gt4 duel2 b guard,1231_181324_dungeons-king3-p4_gt4 duel2 c plain_reader read_tell 0.5; 22 waiting)
