@@ -239,14 +239,50 @@ static func click(vp: Viewport, c: Control) -> String:
 	if c is BaseButton and (c as BaseButton).disabled:
 		return "shut"
 	vp.notification(Node.NOTIFICATION_VP_MOUSE_ENTER)
+	var why := await wheel_to(c, vp)
+	if why != "":
+		return why
+	var to := seen_part(c, vp).get_center()
+	await glide(vp, to)
+	if not is_instance_valid(c) or not c.is_visible_in_tree():
+		return "went away while the pointer was on its way"
 	var h := await hold_of(c, vp)
 	if String(h["why"]) != "":
 		return String(h["why"])
 	button(vp, h["at"], true)
 	await _frames(vp)
 	button(vp, h["at"], false)
+	_at[vp.get_instance_id()] = h["at"]
 	await _frames(vp, 2)
 	return ""
+
+
+## Where the pointer was left, by viewport.
+static var _at := {}
+
+
+## The pointer goes from where it was to `to` as a hand moves it: over everything between, not by a jump. What a page
+## does when the pointer merely passes over something is part of using it (a shop that chose whatever was passed).
+static func glide(vp: Viewport, to: Vector2) -> void:
+	var from: Vector2 = _at.get(vp.get_instance_id(), vp.get_visible_rect().size * 0.5)
+	var steps := clampi(int(from.distance_to(to) / 24.0), 1, 60)
+	for i in steps:
+		move(vp, from.lerp(to, float(i + 1) / steps))
+		await _frames(vp)
+	_at[vp.get_instance_id()] = to
+
+
+## Takes hold of `a` and lets go over `b`.
+static func drag(vp: Viewport, a: Vector2, b: Vector2) -> void:
+	await glide(vp, a)
+	button(vp, a, true)
+	await _frames(vp)
+	for i in 12:
+		move(vp, a.lerp(b, float(i + 1) / 12.0), MOUSE_BUTTON_MASK_LEFT)
+		await _frames(vp)
+	button(vp, b, false)
+	_at[vp.get_instance_id()] = b
+	await _frames(vp, 2)
 
 
 ## The first shown, open button under `root` whose name or words hold `what`.

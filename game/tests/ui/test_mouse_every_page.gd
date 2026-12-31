@@ -10,6 +10,11 @@ const Mouse := preload("res://polish/mouse_reach_audit.gd")
 const Specs := preload("res://ui/ledger/ledger_specs.gd")
 
 
+func _initialize() -> void:
+	Host.for_mouse = true
+	super()
+
+
 func _walk_all(world: Node, list: Dictionary, shut_all: Callable) -> void:
 	if place == "valley":
 		_more(world as LivingValley, list)
@@ -102,6 +107,6 @@ func _page(what: String, how: Array, shut_all: Callable) -> void:
 			(v.valley_gear._exchange as ExchangeWindow).close()
 		v.hud_orchestrator.close_interaction_card()
 		if ValleyOrientation.is_asking(v):
-			await h.pad(JOY_BUTTON_B)
+			Host.Reach.push_pad(h.vp, JOY_BUTTON_B)
 	paused = false
 	await h.settle(4)

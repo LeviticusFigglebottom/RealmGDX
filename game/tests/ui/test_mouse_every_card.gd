@@ -15,6 +15,7 @@ func _run() -> void:
 	print("=== test_mouse_every_card ===")
 	only = OS.get_environment("CARD_ONLY")
 	pad_too = false                      # the longest stage of each story stands for the rest
+	Host.for_mouse = true
 	h = Host.new(self)
 	v = await h.open_valley("mouse_every_card")
 	v.atmosphere_rig.set_hour(10.0, true)
@@ -31,6 +32,12 @@ func _run() -> void:
 			if only == "" or String(c[0]).contains(only):
 				await _walk(String(c[0]), c[1])
 	if only == "":
+		LivingValley.planted_card_keeps_pointer = true
+		ValleyRest.of(v).open_wait()
+		await h.settle(3)
+		h.ok(_card() != null and MouseCaptureOwner.of(v, 0).desired_mode() == Input.MOUSE_MODE_CAPTURED, "PF0 planted: a card that does not ask for the pointer is caught")
+		LivingValley.planted_card_keeps_pointer = false
+		await _put_away()
 		await planted(h)
 		h.ok(walked.size() >= 60, "ALL %d different cards were opened and tried" % walked.size())
 	quit(await h.finish("MOUSE_EVERY_CARD_SUMMARY"))
