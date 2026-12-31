@@ -86,6 +86,7 @@
     "line": "{title}: {task}, {spot}. {why}"
   },
   "notes": {
+    "fallen": "While you were elsewhere {home} fell, and this fell with it.",
     "recast": "{old} is dead. {new} stands where they stood.",
     "dead": "{old} is dead, and what they carried went into the ground with them."
   },

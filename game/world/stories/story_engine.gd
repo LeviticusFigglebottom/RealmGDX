@@ -207,6 +207,7 @@ const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "p
 ## Keys under which every string is a word: the args of a line, and why he goes on, by where he comes from ("because").
 const FREE_KEYS: Array[String] = ["args", "because"]
 
+static var planted_untold_end := false      # tests: as it was, a story the world ended was over without a word
 static var _words_theme := ""
 static var _cache_lock := Mutex.new()      # words(), lines(), forget(): a worker may ask for a word while the main thread does
 
@@ -1307,6 +1308,7 @@ func _answer(snap: Dictionary, s: int, run: Dictionary, def: Dictionary, ev: Str
 				return
 			_note(s, run, d, word("notes.dead", {"old": old_name}))
 			_finish(s, run, String(def.get("orphan", "")), d)
+			run["untold"] = int(not planted_untold_end)
 			return
 	if lead:
 		# a lead that has not been taken up only re-reads the world
@@ -1323,7 +1325,12 @@ func _answer(snap: Dictionary, s: int, run: Dictionary, def: Dictionary, ev: Str
 		_enter(s, run, String(rule["goto"]), d)
 		run["from"] = "adapt"                  # the world sent him, no answer of his
 	elif rule.has("end"):
+		if not rule.has("note") and String(rule.get("when", "")) == "town_fallen":
+			_note(s, run, d, word("notes.fallen", {"home": String(names.get("home", ""))}))
+		var his := String(run.get("state", "")) == "active"
 		_finish(s, run, String(rule["end"]), d)
+		if his and not planted_untold_end:
+			run["untold"] = 1                    # the world ended it while he was elsewhere: he is told, and of what
 
 
 func _tick_clock(s: int, run: Dictionary, d: int) -> void:
