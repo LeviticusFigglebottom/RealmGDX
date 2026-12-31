@@ -1,6 +1,6 @@
-# Result 1231_192004_people-menu2-p4_gt6 (complete, by GT6)
+# Result 1231_192004_people-menu2-p4_gt6 (part, 6 to come, by GT6)
 - branch: claude/prod-people-p4-menu @ 2acc5f7c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 pass, 0 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_talk_menu, test_talk_scenes, test_talk_named, test_martas_room, 19:21 UTC. **What is not named here is free.**
 
@@ -8,6 +8,8 @@ test_talk_named and test_talk_scenes run on the newer 5ac03a81 (1231_192558_peop
 
 **test_talk_menu on 2acc5f7c: all 23 checks green** (443 s; 116 talks, 1043 pages).
 The "18 rows at most" in its summary is the planted page with the rule switched off; no real page passed six (MU1). The count leaves the planted page in, which reads worse than it is.
+
+**taken by GT6 besides, 21:11 UTC, on the newest 601c9d04 (the first rows are on 2acc5f7c):** test_save_roundtrip, test_ws3_dialogue_s09, test_z_e_rule, test_inn_town, test_n_known_e2e, test_n_rv_words_e2e. **Still free of this request:** n_family_e2e, n_country_family_e2e, n_weave_e2e, camp_days_e2e, we_house_e2e, sk_schools_live, sk_teachers_live, fallen_ruler_told, town_voices_live, errands_walked, pack_errands_e2e, we_poaching_e2e, we_horse_e2e, w_saved_for_live (written without test_, so that free lists still show them).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
