@@ -40,6 +40,7 @@ func _go() -> void:
 			await _leave_talk(t)
 			await _until("the talk to close", func() -> bool: return not t.is_open(), 5.0)
 			await _read_card("aldric_evening_card")
+			await _seen_at_table()
 			_ok("TC4", _line().current_step_id(0) == "crag" and p.goal() == _line().aim(0, posmod(p.tick(), 1440)), "he has heard him out, and the aim is the crag", p.goal())
 	else:
 		print("INFO at eight in the evening Ser Aldric is not in the Flagon: ", _where(OrientationLine.ALDRIC))
@@ -120,6 +121,31 @@ func _go() -> void:
 	print("TO THE CRAG: %d/%d passed" % [_n - _fails, _n])
 	OS.remove_logger(p.trap)
 	quit(1 if _fails > 0 else 0)
+
+
+## Looks at him from where nothing stands between: Ser Aldric in the evening is the man of the yard.
+func _seen_at_table() -> void:
+	if shots == "":
+		return
+	var him := _where(OrientationLine.ALDRIC)
+	var space := v3().direct_space_state
+	var seen := 0
+	for k in 8:
+		if seen >= 2:
+			return
+		var at := him + Vector3.RIGHT.rotated(Vector3.UP, TAU * k / 8.0) * 1.9
+		var q := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.5, him + Vector3.UP * 1.2)
+		q.exclude = [(p.v as LivingValley).player_actor.get_rid()]
+		if space.intersect_ray(q).is_empty():
+			await p.go(at, 0.4, false)
+			p.look_at(him + Vector3.UP * 0.9)
+			await p.frames(40)
+			await _shot("aldric_table_%d" % k)
+			seen += 1
+
+
+func v3() -> World3D:
+	return (p.v as LivingValley).player_actor.get_world_3d()
 
 
 ## Nobody's words are told him a second time on a card.
