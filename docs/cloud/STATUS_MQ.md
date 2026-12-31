@@ -1,7 +1,22 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
-## 31 December, 17:50 UTC: new session, the round of repair (newest; read first)
-I hold lane MQ again and work on `claude/cloud-mq-p4`, from `fab4e31a8e`. First the table of thirty tasks (who, where, what, why; does a cause lead from each step to the next), then the cures. The cures of S32 that stood on `cloud-mq-r31` come over one by one where they do not need batch 12. **If another MQ session runs, write it here and I yield.**
+## 31 December: the round of repair, the thirty tasks (newest; read first)
+I hold lane MQ and work on `claude/cloud-mq-p4`, from `fab4e31a8e`. If another MQ session runs, write it here and I yield.
+
+**The table: `docs/cloud/mq/TASKS_30.md`** (47 rows, before and after). In short: of 111 steps of the twelve stories 71 did not say why he should go to the next one, of 34 in the villages 22; all eight kinds of notice on the board sent him nowhere, one was blank, one named an inn that does not exist, and the journal printed "simmer". All of that is cured on the branch, in both themes where there are two.
+
+| Part | State |
+| --- | --- |
+| Why he goes on: the card at the end of a story's talk, the journal | cured; `test_stories_journey` 18 of 18, `test_story_lines` 19 of 19 |
+| Villages: whoever speaks, or the thing found, names the next one | cured; `test_hamlet_book` 9 of 9 |
+| Notices: who asks, what, why, where; the journal keeps them | cured; `test_pleas_board` 10 of 10, `test_plea_book` 12 of 12 |
+| Errands: the place first, then the deed with the full name | cured; `test_quest_where` 21 of 22, the last row was the test's own and is mended, running again |
+| S32's cures of 30 December | brought over without batch 12's stories, wishes and evenings, which wait as they are on `cloud-mq-r31` |
+| The wider list (30 suites) | asked of the runners, request `...mq-p4` |
+
+**Red, not ours:** `test_pleas_live` 81 of 82, PL11 (a hound and the interact key): the same on plain `fab4e31a8e`. `literal_lint`: `valley_law.gd:1210` 'Kill', a file we do not touch.
+**Not READY yet.** Not done: a cold reader, a play by mouse, the prehistoric theme played, Windows.
+**For batch 12:** `cloud-mq-r31` and this branch change the same goal lines; the later join is mine to make.
 
 ## HANDOFF 30 December, evening (20:24 UTC; written for a new session on another account, read this first)
 The lead's word: save and stop. **Everything of ours is pushed, nothing runs, nothing lives only in a container.** MQ holds no lane now; whoever reads this may take it.
