@@ -6,6 +6,8 @@
 
 **test_howe_keeper: 22 of 22 checks green; the red is one SCRIPT ERROR in the test itself, line 250.** It gives `TalkScenes.open` six arguments (the last one an empty string); the function takes five (slot, person_key, npc, pid, speaker: dialogue/talk_scenes.gd:192). The function `_spoken` stops there, so the HK9 rows after it (every row of the first talk, the name of the king) were NOT checked, though the summary says 22 of 22. No fault of the game seen.
 
+**test_wagon_and_boy: one row red, WB5, in the branch that is new with the refuge (Wilkin behind his door).** With everybody of the place still alive the way already counts as clear: `ValleyWilkin.way_clear` (valley_wilkin.gd:54) hands over to the refuge's `way_back_clear`, and that says yes at once. Either nobody stands between his door and the way out in this barrow, or `way_back_clear` does not see them; the test cannot tell the two apart. All else is green; without the refuge the suite was green on acf206cf.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_howe_keeper | 1bcd17c0 | **FAIL** rc=99 | 106 | 4.3 | 1 |
