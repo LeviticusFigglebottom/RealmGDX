@@ -1,6 +1,6 @@
-# Result 1231_202827_interface-trade-p4_gt6 (FINAL, complete, by GT6)
+# Result 1231_202827_interface-trade-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-interface-p4 @ fd14ed76; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 0
+- **3 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 0
 
 taken by GT6: suites test_roll_key, test_trade_window, test_mouse_every_page, test_mouse_every_page_inn, 20:31 UTC, and test_hud_layout, test_goal_plate, test_compass_goal, 20:58 UTC. **What is not named here is free.**
 
@@ -17,6 +17,8 @@ taken by GT6: suites test_roll_key, test_trade_window, test_mouse_every_page, te
 **test_hud_layout: 129 of 136; the seven red are one cause, the roll's row in the key help (F1), and the test is behind it:**
 - L2 (six times: inn and valley at three sizes): the first page has 7 rows, the test allows 4 to 6. Either 7 is right now (move, look, strike, block, use, map, roll) and the bound goes up, or one row leaves the first page. Yours to say.
 - L4: `@roll` is no input action but controls_help.gd:37's own sign for "the run key tapped, or the roll's own key"; the row should let that sign through and check the action it stands for.
+
+**test_compass_goal on fd14ed76: 42 of 44, CG12 red twice.** Followed step of the guided road: neither its card nor the goal line is on the HUD (`card` false, `line` false), with no page, talk, pause or fight in the way (all false in the row), although `goal_text` holds the right words ("Go into the Flagon and be welcomed by Marta Quillfeather."). And with another quest followed the line does not come either. If it is so in play, **he sees no goal at all.** The suite was green on 30 December. Nearest change of this branch: the journal's pop-up and the start choice's card (3d7a766349); not traced. It runs once more here, the row "again", to rule out chance.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
