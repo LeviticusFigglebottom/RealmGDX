@@ -1,7 +1,7 @@
 # RES 1231_204919_quests-p_gt7
-- **in work, 5 to go**, GT7, 2026-12-31 21:06 UTC. claude/prod-quests-p4 094956133. **Taken by GT7, 20:56 UTC: test_orientation_live, test_talk_scenes, test_first_evening_hall, test_first_look, test_own_past, test_z_first_hour, test_every_script_loads.** What is not named here is not mine.
+- **in work, 5 to go**, GT7, 2026-12-31 21:08 UTC. claude/prod-quests-p4 094956133. **Taken by GT7, 20:56 UTC: test_orientation_live, test_talk_scenes, test_first_evening_hall, test_first_look, test_own_past, test_z_first_hour, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **1 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Red
 - `test_talk_scenes` rc 1, 123 s, 0 SCRIPT ERROR, peak 5902 MB, 1 beside at start
@@ -15,6 +15,14 @@
     - [FAIL] TS7 :: spoken to where he stands; his last word is read; then he is no candidate -- [{ "key": "boy", "name": "Wilkin", "pos": (2.532912, 3.259167, 6.147927), "role": "", "age": "adult", "activity": "", "placed": true, "reach": 2.8, "distance_m": 2.00000023841858 }, { "npc": -193487504, "player": 72057594037927955, "speaker": "Wilkin", "lines": [{ "who": -193487504, "text": "Yes?", "kind": "scene" }], "menu": [
     - [FAIL] TS9 :: the mouse leaves; after the end: her usual menu, the bed in it -- [false, ["scene:keep:past", "flagon:room", "farewell"]]
     - TALK SCENES: FAIL (30 checks, 9 failed)
+- `test_first_evening_hall` rc -9 (killed, memory?), 179 s, 0 SCRIPT ERROR, peak 4843 MB, 1 beside at start
+    - no FAIL line; last lines:
+    - PASS EH1 by W through the open door into the hall, in the same valley -- ["Get a bed for the night at the Sunken Flagon.", "keys", "keys", ""]
+    - PASS EH1 the arrival is counted -- ["flagon", "Get a bed for the night at the Sunken Flagon."]
+    -     TOAST [d1 15:22 +22m] Journey saved.
+    - region settlement hamlet_1 "Draunbrook" at (280, -520): fish, green round well_square, 28 buildings, clanfolk, mixed_forest
+    - region settlement hamlet_2 "Ithenholt" at (140, 560): trade, street round market, 29 buildings, clanfolk, witchwood
+    - region settlement hamlet_3 "Fenothas" at (-540, 240): timber, cross round timber_yard, 114 buildings, clanfolk, mixed_forest
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
