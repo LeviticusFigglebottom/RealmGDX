@@ -3225,3 +3225,16 @@ On your aceb9b5617 (with T's pointer line and X's driver, trial `claude/cloud-x-
 ### The dragon's leap is READY
 READY, seen by the lead: claude/prod-creatures-leap-p4 3ec7e2ef9b01621011a64b9faf65033d2d5060a6, one commit on f4d233cad2. GT3's 1231_220409: test_creatures red only in BAKED and its planted row (the bake is mine), lord_rooms 1185 of 1185, roost_beast 24 of 24, db_lord_roost and lord_bodies green.
 Soon to come, each with READY from its own lane: the Flagon's upper floor 9c31c9e70c (two suites to come), the pointer 01b6979547 (cloud on this sha and QUESTS' evening by mouse), the rider ecc11f25f2, NATURE's old dens 3e1ff191d3 (claude/prod-nature-p4). Where one of these clashes with X's houses, ask the PC lane, do not settle it alone.
+
+### U, 31 December, 22:29 UTC: READY: the feet in the town, `claude/cloud-u-feet-p4` faa8150929142bb69d458d53243f820c4c98ede7
+From 70c780f260; three files; merges without a conflict into `cloud-z-p4`, MOTION's p4 and PEOPLE's menu (tried, not run).
+**The commit:** 16f3289802 (29 December, MOTION, "Who turns where they stand steps round"), in batch 11 by 718308bd55. Found by halving that one suite's row at 60 fps; `test_walk_smooth` is the same to the letter on 7cec15ce and on batch 11.
+| Belorgard on foot, 33-60 m, 60 fps | 23 Dec 022f039051 | batch 10 | d972e8f90c | before the join | after it | cured |
+| --- | --- | --- | --- | --- | --- | --- |
+| the standing foot, of the body's pace | 0.13 | 0.15 | 0.16 | 0.18 | **0.26** | **0.18** |
+
+At 30 fps 0.22 became 0.15, at 144 fps 0.27 became 0.19.
+**The cause** is near your suspicion: far off somebody is posed four times fewer than drawn, and between two poses only the legs are walked on. The lag of the feet of one who turns was laid on a walker too, at every pose, and was gone again in the frames between: the standing foot jumped to and fro in every bend. **The cure:** who walks sets his feet by his step alone; the lag goes with the share of him that stands (`RigAnimator._turn_round`). Turning on the spot is as MOTION made it. Nobody is posed more often. **Cost:** two multiplications a pose, too little to measure (a pose of one who turns 75 us, with the feet left out 73).
+**The aim of 0.15 is reached at 30 fps only.** What is left, 0.18 against 0.16 on d972e8f90c, came in with batch 11 before MOTION's join; I did not trace it. The row rests on two walkers, and most of it is one of them, Tessa: her standing foot drifts forward about a tenth in every frame. By reading, her step is at the limit of her leg.
+**Planted:** `test_walk_smooth` now runs the old fault in that very row (0.26, caught) and `test_turns_round` TR6 a walker on a bend (0.11; planted 0.22). The limit stays 0.25.
+**Green:** test_walk_smooth whole, 463 rows and the 36 of the hamlet at 60 and 144 fps, which had died for memory in the first run and were run again alone; turns_round, test_rig, person_foe, spear_stands, fear_acts, person_acts, at_ease, every_script_loads, 13 lints. **Not run:** Windows; no picture was looked at.
