@@ -1,4 +1,4 @@
-# Result 1231_192012_weapons-p8e_gt5 (partial, 20:37 UTC, by GT5; 5 of 12)
+# Result 1231_192012_weapons-p8e_gt5 (partial, 20:39 UTC, by GT5; 6 of 12)
 - taken by GT5, 2026-12-31 19:25 UTC
 - branch: claude/prod-weapons-p8 @ 1973f33f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -9,8 +9,9 @@
 | test_whole_or_gone_second_hips_renamed | **red** (exit 8) | 193 | 3.4 | 0 | 0 |
 | test_wall_camera | PASS | 77 | 3.4 | 0 | 0 |
 | test_near_things | PASS | 145 | 3.8 | 0 | 0 |
+| test_tall_foe_in_hall | **red** (exit 6) | 62 | 3.4 | 0 | 0 |
 
-Still to come: test_tall_foe_in_hall, test_big_foe_camera, test_lock_choice, test_lock_sight, test_camera_lock_mouse, test_hero_framing, test_actor_fade_and_stick, test_combat_blow_order
+Still to come: test_big_foe_camera, test_lock_choice, test_lock_sight, test_camera_lock_mouse, test_hero_framing, test_actor_fade_and_stick, test_combat_blow_order
 
 ### test_whole_or_gone: failing lines
 ```
@@ -27,6 +28,16 @@ SCRIPT ERROR: Parse Error: There is already a variable named "hips" declared in 
   [FAIL] WG7 :: a host with its own view: 234 ticks, the worst: 2.33 s on end, into the corner after 0.02 s, own view 0.00, faded 0.00, arm 3.25
   [FAIL] WG5 :: a host with its own view: in the corner the view is his own 0.00, his hands false
   [FAIL] WG7 :: the Flagon's upper floor, a host with its own view: 23 ticks, the worst: 0.50 s on end, looks round in the passage after 0.02 s, own view 0.00, faded 0.00, arm 3.25
+```
+
+### test_tall_foe_in_hall: failing lines
+```
+  [FAIL] TF1 :: a host without one: 10 of 24 not whole: across, 1.5 m, 2.1 tall: { "soles": (-0.29, -1.17) } (arm 1.9, lens 2.7 up, pitch -0.38, fov 61, tight true)
+  [FAIL] TF2 :: a host without one: 309 of 1238 ticks, at most 1.60 s on end ({ "soles": (0.24, -1.01) })
+  [FAIL] TF3 :: a host without one: at most 100 % ceiling
+  [FAIL] TF1 :: a host with its own view: 8 of 24 not whole: back to the end wall, 1.5 m, 2.1 tall: { "soles": (-0.31, -1.25), "his soles": (0.37, -1.05) } (arm 1.7, lens 2.6 up, pitch -0.37, fov 61, tight true)
+  [FAIL] TF2 :: a host with its own view: 322 of 1238 ticks, at most 1.38 s on end ({ "soles": (0.25, -1.01) })
+  [FAIL] TF3 :: a host with its own view: at most 100 % ceiling
 ```
 
 ## Notes
