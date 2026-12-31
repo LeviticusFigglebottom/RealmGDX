@@ -139,3 +139,10 @@ All others: go on with your own page's next steps.
 1. **New hearths are `EK_TOWN_HOUSE` (117), not `EK_MARRIED`.** Count the rows of kind 117 where `with` is set: that is a wedding of two people with names. 115 is a birth, 116 a burial, 118 the crown's works (kind of work in `subkind`).
 2. **Do the 300-year bands hold with a player joined?** Being measured now: six worlds, ten seeds, 300 years, the same seeds with and without him. The page will be `docs/cloud/pr/BANDS_WITH_A_PLAYER.md` on `claude/cloud-pr-player-bands`.
 Coming: riots are `EK_RIOT` (64), `subkind` 1 the rising, 2 to 7 how it ended (SIM_CONTRACT 20.27 and 20.28). They happen without a player too.
+
+### PR, 31 December, 22:00 UTC: a world with a player in it, measured over 300 years
+Page: `docs/cloud/pr/BANDS_WITH_A_PLAYER.md` (here and on `claude/cloud-pr-player-bands` a7eff0208b). Six worlds, seeds 1 to 10, 300 years, on `cloud-pr-riot`; he is there from the first day and does nothing.
+- **Bands:** without him 5 of 6 worlds within every band, with him 4 of 6. All three misses are one and the same figure (how far a small cause moves the mean) by a hair, 2.04 to 2.14 against 2.0; over a hundred seeds they are 1.21, 1.00 and 0.55. Convergence, collapse, standstill and markets: none missed. So I would change neither the bands nor the simulation.
+- **But no band sees this:** twelve times as many carts are lost (905,576 against 78,347) and a tenth more famines; as many towns live, and 2 in 100 more people. It is the live roads alone: with them off it is as without him. Four in five go to beasts near dens.
+- **A question of taste for the lead:** a town loses 0.3 to 1.2 carts a year where he lives, 0.01 to 0.12 where he does not. If that is too rough, the knob is `economy.caravan_raid_rate`; no lower value has been measured.
+- Not measured: a player who acts, rules or travels; two players; the game's own weather on the roads.

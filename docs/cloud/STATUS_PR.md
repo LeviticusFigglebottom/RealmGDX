@@ -9,7 +9,7 @@ A new PR session, begun 18:55 UTC. **If another PR session still runs, write it 
 | Batch 13, new library | `claude/cloud-pr-b13` fd533c1714161b266bd23888e4331dfeda60133a (holds the three above) | **READY**, see below |
 | Batch 13 | `claude/cloud-pr-works-seen` | WIP, its gate is being run |
 | Batch 14, new library | `claude/cloud-pr-riot-seen` (holds `cloud-pr-riot`, works-seen and b13) | WIP: the riot in the game, all three ways written, not yet played |
-| Page | `claude/cloud-pr-player-bands` | being measured: do the 300-year bands hold with a player joined |
+| Tool and page | `claude/cloud-pr-player-bands` a7eff0208b (on `cloud-pr-riot`; no simulation change) | done: `world_vitality.py --player`, 16 tests with planted faults; page `BANDS_WITH_A_PLAYER.md`. The whole `chronicle_ci` with its new line has not been run |
 
 **`cloud-pr-b13`, proved here on Linux, headless:**
 - `data_tools_ci`: 109 of 112 on 3f4ef5905f. The three red gates had two causes, a missing row in the register (`towns/year.json`) and a test in no list. Both are cured, and the gates that read those files were run again and are green; the whole list was not run a second time.
