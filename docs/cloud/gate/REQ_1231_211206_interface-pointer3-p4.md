@@ -1,0 +1,5 @@
+# Request 1231_211206_interface-pointer3-p4
+- lane: interface-pointer3-p4
+- branch: claude/prod-pointer
+- commit: bc8473f182ed1f8681522262242d27df4ce68239
+- suites: test_roll_key test_mouse_business test_mouse_every_page test_mouse_every_card test_pointer_rule test_mouse_title_screens test_pad_first_hour test_pad_layout_routes test_your_place test_orientation_live test_controls_remap_page test_items_valley_live test_every_script_loads
