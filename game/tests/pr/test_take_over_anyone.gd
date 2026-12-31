@@ -184,8 +184,8 @@ func _meet(n: int, skip: Array = []) -> Dictionary:
 			if out.size() >= n:
 				return out
 			var key := String(c["key"])
-			if out.has(key) or key in skip:
-				continue
+			if out.has(key) or key in skip or (TownDuty._residents(v) as ValleyResidents).agent(key) == null:
+				continue                                         # a story's figure stands where the story put him: no townsman to walk up to
 			for off: Vector3 in [Vector3(1.2, 0, 0), Vector3(-1.2, 0, 0), Vector3(0, 0, 1.2), Vector3(0, 0, -1.2)]:
 				var a := (TownDuty._residents(v) as ValleyResidents).agent(key)
 				LJ.stand(v, a.pos + off, a.pos)
@@ -214,7 +214,7 @@ func _to_hour(h: float) -> void:
 func _card_words() -> String:
 	var o := ValleyOrientation.of(v)
 	var l := o.line()
-	return "%s | %s | %s" % [str(o.road_offer()), str(l.beat(v.local_slot)), str(o.way_words())]
+	return "%s | %s | %s" % [str(o.way_offer()), str(l.beat(v.local_slot)), str(o.way_words())]
 
 
 func _leave() -> void:

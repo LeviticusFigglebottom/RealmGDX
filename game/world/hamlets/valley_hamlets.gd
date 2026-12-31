@@ -1092,3 +1092,12 @@ func _sync_bodies(lv: Node, at: Vector2) -> void:
 	_bodies = StandIns.make(lv, "HamletThings%d" % (Time.get_ticks_msec() % 100000))
 	for t: Dictionary in near:
 		_bodies.prop(String(t["model"]), StandIns.low_ground(lv.get(&"world"), t["pos"], 0.5), float(t["yaw"]), true)
+
+
+## The name of the nearest place of the country that is more than a hamlet, "" where none is walked: where the town's people send
+## a wagon for what they do not make.
+static func nearest_market(lv: Node) -> String:
+	for t: SettlementCrowd.Town in _by_nearness(lv, HOME):
+		if String(t.rec.get("tier", "")) != "hamlet" and String(t.rec.get("name", "")) != "":
+			return String(t.rec["name"])
+	return ""

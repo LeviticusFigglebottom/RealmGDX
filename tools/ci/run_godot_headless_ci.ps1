@@ -1421,6 +1421,10 @@ $godotSuites = @(
     @{ Name = "test_martas_room"; Script = "res://tests/prod_quest/test_martas_room.gd" },
     @{ Name = "test_health_and_minute"; Script = "res://tests/saves/test_health_and_minute.gd" },
     @{ Name = "test_orientation_live"; Script = "res://tests/prod_quest/test_orientation_live.gd" },
+    @{ Name = "test_wagon_and_boy"; Script = "res://tests/prod_quest/test_wagon_and_boy.gd" },
+    @{ Name = "test_own_past"; Script = "res://tests/prod_quest/test_own_past.gd" },
+    @{ Name = "test_stalls_open"; Script = "res://tests/prod_quest/test_stalls_open.gd" },
+    @{ Name = "test_room_upstairs"; Script = "res://tests/prod_quest/test_room_upstairs.gd" },
     # talk-face: a resident being talked to stops, turns to face that slot's player, holds, and walks on afterwards
     # (ValleyResidents.external_hold in the valley, HamletNpcActor.external_hold in the hamlet), per player slot.
     @{ Name = "test_talk_face_valley"; Script = "res://tests/talk_face/test_talk_face_valley.gd" },

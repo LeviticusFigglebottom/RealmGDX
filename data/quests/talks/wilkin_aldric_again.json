@@ -1,0 +1,31 @@
+{
+ "id": "wilkin_aldric_again",
+ "who": "ser_aldric",
+ "owner": "wilkin",
+ "nodes": {
+  "start": {
+   "says": [
+    "Good. Come out here, then."
+   ],
+   "rows": [
+    {
+     "id": "axe",
+     "say": "I'm ready.",
+     "do": "lesson",
+     "ends": true,
+     "answer": [
+      "Shield up."
+     ]
+    },
+    {
+     "id": "later",
+     "say": "Later.",
+     "ends": true,
+     "answer": [
+      "The axe won't wait for later. But as you like."
+     ]
+    }
+   ]
+  }
+ }
+}
