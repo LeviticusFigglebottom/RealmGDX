@@ -1,6 +1,6 @@
 # QA audit 14 (31 December 2026): the one next build, BEFORE its repairs
 
-Tree: Z's `claude/cloud-z-p4` 9581ef603f, all drivers on `claude/cloud-qa-p4`; the save test also on c6df9057ba (`claude/cloud-qa-p4b`). Linux, no window, seed 1 unless said; pictures from a software renderer (**llvmpipe, NOT GPU-verified**: words and places only, never colour or speed). HARNESS marks what my driver did and a player cannot. **WIP: the newcomer's second hour and the mouse still run.**
+Tree: Z's `claude/cloud-z-p4` 9581ef603f, all drivers on `claude/cloud-qa-p4`; the save test also on c6df9057ba (`claude/cloud-qa-p4b`). Linux, no window, seed 1 unless said; pictures from a software renderer (**llvmpipe, NOT GPU-verified**: words and places only, never colour or speed). HARNESS marks what my driver did and a player cannot. **WIP: the newcomer's second hour (world 2) still runs.**
 
 ## 1. What he has learnt, owns and owes, over the program's end
 `pt15/qa_keep.gd`, three programs one after the other: seed 1, own horse, a notice taken, 11 loads of timber, the licence to cast bought at the board, two schools and two shapes (HARNESS: given), three spells written; saved in the saddle by Fenothas; the program ends; Continue; saved; title; Continue.
@@ -8,6 +8,7 @@ Tree: Z's `claude/cloud-z-p4` 9581ef603f, all drivers on `claude/cloud-qa-p4`; t
 | --- | --- |
 | 9581ef603f (before SK's cure) | **the magic is gone** after the first Continue: schools, shapes, licence. All else is there. The control for the next row |
 | c6df9057ba (with SK's cure) | **nothing is lost:** schools, shapes, licence, spells, goods, quests, map, purse, place, horse; the same after the second Continue. Only the clock and one passer-by differ |
+**The save that 9581ef603f had emptied, opened with the cure:** schools and shapes are back, the licence is not, and nothing told him so. Written to SK 22:05; cured 22:20 (`cloud-sk-magic-told` 45ad2aef66, one card), not yet played by me.
 **Not shown there:** a cast after it (my hero had no staff; SK's own test casts), a debt or a bounty (I made none). The game's errors: none.
 
 ## 2. The Lamplit Howe by a mortal player
@@ -15,3 +16,35 @@ DB's play tool on 9581ef603f, `--place=bearers_fire --tier=1`, no health given b
 - **World 1: whole, in a fair fight, no fall.** 1560 m by the road from Marta's rumour, three riddles of three, the king beaten, 51 of 100 health left after it, one bandage, out by the bearers' ropes, up at the mouth. 4.7 minutes below. He guards and strikes in the openings.
 - **World 2: the king is not met** ("28 m off"); DB's own find, cured in dff64b97ca, which is not in this sha. To be played again when it is.
 - Not judged: the waking after a fall there (nobody fell); how it looks.
+
+## 3. The newcomer: every place where he had to know something nobody had told him
+`pt15/qa_first2h.gd`, guided, he does what the goal line says and goes where the compass points; seed 1 (20 minutes of play, 2 days) and seed 2 (going on). Minutes are of walking and doing. **The lanes' repairs of this round are not in it: this is the BEFORE.**
+
+| | What he meets | Where | Whose |
+| --- | --- | --- | --- |
+| **1** | **Nobody tells him how to get well.** He comes off the crag with 17 of 100 health. The goal line sends him to the barrow, then to three villages; from 10:51 to 23:20 no line, card or person names health, a bandage, food or a bed. He came home with 7. The bed made him whole: he learnt it by chance | seed 1, day 2 | QUESTS (one line of Maud's or Torwald's after the crag), INTERFACE (a hint the first time he is badly hurt) |
+| **2** | **He burns the poisoned grain and then sells it, in one talk.** Plotia tells the whole street aloud what it is, there is shouting, she asks "Would you take the other end?", and the first row below is "Sell the rest, a long way from here. I never saw it. (30 coppers)". He is paid, and the matter is closed as sold. By reading, `HamletBook.ways` leaves out only the way whose work is in hand; so with all seven ways of that file that have work | seed 2, Draarwyn, day 2, 16:52 | MQ: while his work waits, the other ways are shut, or there is one row that takes his word back |
+| **3** | **"Draarwyn has work for willing hands: ask at The Three Barrels."** He asks: the house has dice, arm-wrestling, a song, the till; the keeper talks of the weather and the dead. No row is about work, and the goal line stays | seed 2, day 2, 17:00 | MQ, N (`free_goal.gd` `_ask` picks a tavern by its kind and does not look whether it has any work) |
+| **4** | **The guided road's steps do not cause one another.** Marta wants "a measure of grain for my ovens"; he buys it and the task is done at the stall: "Marta waves the change away", though she is not there and never gets it (it is in his pack four days later). In the same breath, and above it, "Ser Aldric lends you what you lack for the lesson": nobody has spoken of a lesson | both seeds, day 2, 08:25 | QUESTS (in work) |
+| **5** | **The horse is given for asking.** "Buy Bramble, 150 coppers" is shut (he has 135). "Ask Maud how a stranger might earn her: Maud may have work that would pay for her": he presses it, and the mare is his, no word why. The reason is written and is not shown ("The crag-rats had two of my colts... You put them in the dirt.") | both seeds | QUESTS |
+| **6** | **The barrow is taken from him on its first step.** Eight steps lead to Hollowbone. The moment he is in, "The Road In is behind you", and the goal line names a village a mile off while he stands on the stair. Only on coming out does he read that Orrin lies at the end of it, "if you dare" | both seeds | QUESTS |
+| **7** | **The row he came for is not the first.** His goal sends him to Morag with word of the dead carter. Row 1 is "Ask about the saw that hangs still", another matter; "He won't come. I found him." is row 2 | seed 1, Fenothas, day 3 | MQ |
+| **8** | **A notice comes back a quarter of an hour of the clock later:** "You go down into Hollowbone Barrow", while he stands outside on the hill (seed 1: 11:43 and 12:00; seed 2 the same). And in Belorgard "You take a room for the night and sleep" again at 07:10, in the street | both seeds, after the journal and the map were open | INTERFACE (what a page pushed aside should not come back when it is no longer true) |
+| **9** | **Marta's first talk: 22 rows.** First "What do they say of Godric of Halormar?", a man he has never heard of; second "What is it?"; (Charm), (Bribe), (Threaten) bare; a book of 14 coppers. In the villages 10 to 12 rows | both seeds | PEOPLE (`prod-people-p4-menu`, in work: to be counted again) |
+
+**Right as it is:** the arrival's card names its keys and reads well. The villages' matters lead by cause from one person to the next: the cart, the mule wet to the belly, the man by the way, the bill, Rhona; the letter answered with forty loads of stone. He was never lost there. The yard teaches one thing at a time.
+**Quiet:** 133 s (seed 1) and 280 s (seed 2) without a new word, both on the way home from a village at dusk.
+**Withdrawn before it was written:** "practising with Ser Aldric ends in an arrest". It does, but only without a window: `set_duelist_present` gives `want and visuals_built`, so a headless game shows the Aldric of the day beside the Aldric of the bout, and the blows meet him. No player meets it. **For T and the runners:** any headless suite that fights in the yard can earn a false "Assault"; `return want` would end it (PEOPLE or WEAPONS to judge).
+
+## 4. The same with a mouse, in a window (`pt15/qa_mouse.gd`; every press a real mouse event at the place where the thing is drawn)
+Pictures in `qa/look14/`.
+- **Title, New Journey, Begin; journal, map, character and their "Close": whole by the mouse.** The pointer is free on them.
+- **Every stall: the pointer is caught, 5 of 5 presses impossible,** "Leave" too. Only a key gets him out. T and INTERFACE have found and cured the cause; to be tried again on their join.
+- **The trade page as he sees it** (`10_talk.jpg`, `21_trade.jpg`): a column of buttons with prices, no ware is pictured; the first three are raw goods by the measure, and the knife, bread and bow he could use are behind the sixth, "Look over the wares", which is half below the edge. The table above is cut through the middle of its third line ("The Guild..."). "Vela is busy with another customer" stands there while she looks at him.
+- **The journal** (`06_journal.jpg`): its last button, "Set the guided road aside", stands on five lines and is cut off by the page's edge, and so are the two beside it (1600x900).
+- **The map** (`07_map.jpg`): the name "The Sunken Flagon" lies on another house, south of the road, with a thin line to the true one beside the quest's flag. Who reads the name goes to the wrong house.
+- **The shield on his back** (`27_stands_side.jpg`): its upper edge lies on, its point stands off by about a hand and a half.
+**Not come to:** a talk by the mouse and the lens indoors (the machine ran out of memory).
+
+## 5. A lord's hall
+The Black Physician (world 1, set down in his hall, no health given): 34 s, two phases read well, he lost 12 health. Loot, save and F9 in the hall right. **Easy for a new hero.** Words of the workshop: "Steel Arming Sword (Slew Physician Ibb Tansley the Black Physician at the Unhallowed Gall of Ithenholt, yr 100) is spoken of as a masterpiece"; and in the middle of the fight "Delia of Osiagard is asking for you: outside the Flagon." (DB, INTERFACE)
