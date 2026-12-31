@@ -1,15 +1,22 @@
-# Result 1231_212351_worldgen-whole6-p4_gt3 (part, 10 to come, 21:37 UTC, by GT3)
+# Result 1231_212351_worldgen-whole6-p4_gt3 (part, 9 to come, 21:43 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try25-p4 @ 93eada620; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_hamlets_whole, test_house_trades, test_quarter_things, test_settlement_people, test_settlement_placement, test_towns_whole_only_dark_age_1_dark_age_2_dark_age_3_dark_age_4, test_towns_whole_only_free_cities_1_free_cities_2_free_cities_3_free_cities_4, test_towns_whole_only_frontier_colonies_1_frontier_colonies_2_frontier_colonies_3_frontier_colonies_4, test_towns_whole_only_old_empire_1_old_empire_2_old_empire_3_old_empire_4, test_towns_whole_only_shattered_provinces_1_shattered_provinces_2_shattered_provinces_3_shattered_provinces_4.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_hamlets_whole, test_house_trades, test_quarter_things, test_settlement_people, test_settlement_placement, test_towns_whole_only_dark_age_1_dark_age_2_dark_age_3_dark_age_4, test_towns_whole_only_free_cities_1_free_cities_2_free_cities_3_free_cities_4, test_towns_whole_only_old_empire_1_old_empire_2_old_empire_3_old_empire_4, test_towns_whole_only_shattered_provinces_1_shattered_provinces_2_shattered_provinces_3_shattered_provinces_4.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Taken whole by GT3**, as small jobs beside the lead's first list; whoever has an empty box may take any list of test_towns_whole, please name it.
 
 **Plan: `claude/cloud-gt3-plans`, docs/cloud/gate/files/plans_1231_212351_a.tar.gz (old_empire:1:5).**
 
-2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | PASS | 137 | 3.0 | 2 |
+| test_towns_whole_only_frontier_colonies_1_frontier_colonies_2_frontier_colonies_3_frontier_colonies_4 | **red** | 368 | 3.3 | 2 |
 | zz_plan_dump.old_empire_1_5 | PASS | 112 | 3.2 | 2 |
+
+test_towns_whole_only_frontier_colonies_1_frontier_colonies_2_frontier_colonies_3_frontier_colonies_4:
+```
+FAIL TW1 nothing askew, open or loose: 1 faults  [frontier_colonies:1 prop hamlet_4: flower_tubs at (216.9, -1528.4) stands loose, 50.6 m from settlement_hamlet_4_b59]
+test_towns_whole: FAIL (1)
+```
