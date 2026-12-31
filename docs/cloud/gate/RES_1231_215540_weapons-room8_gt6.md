@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_tall_foe_in_hall, test_room_lens_places, 21:58 UTC. **What is not named here is free.**
 
+**test_tall_foe_in_hall on b9f840b9: 3 of 7, a little better:** TF2 99 and 101 of 1238 ticks (122 and 119 on 7126e1a2), 0.85 and 0.28 s on end, still only the soles and still by a hair (-1.01, -1.02). TF1 unchanged, the one picture of the corner at 1.5 m from a foe of 2.5 m, to the last digit.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_tall_foe_in_hall | b9f840b9 | **FAIL** rc=4 | 46 | 3.5 | 0 |
