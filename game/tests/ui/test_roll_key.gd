@@ -2,7 +2,7 @@ extends SceneTree
 ## The roll on the run key (PlayerController.ROLL_TAP_S), in the real valley and by the real input path.
 ##   RL1  a short tap of Shift rolls, standing and walking; held he runs and does not roll; with the run as a switch only Alt rolls
 ##   RL2  the same at 60 and at 15 drawn frames a second: a tap of a tenth of a second rolls, half a second does not
-##   RL3  a tap in whose middle one frame takes a quarter of a second still rolls
+##   RL3  a quick tap (0.06 s) in whose middle one frame takes a quarter of a second still rolls; held for 0.4 s in all, that hitch in it, he runs
 ## The taps are timed by the clock, as a hand's are, and the game draws as fast as it can or as slowly as the row says.
 ##   PLANT (ROLL_PLANT=1: the run is a switch from the start) the taps must go red
 ##   godot --headless --path game --script res://tests/ui/test_roll_key.gd
@@ -66,12 +66,11 @@ func _press(secs: float, hitch := 0.0) -> int:
 	var f0 := Engine.get_process_frames()
 	_key(KEY_SHIFT, true)
 	await process_frame
-	if hitch > 0.0:                 # a tap of six frames at 60: three, the hitch, three
-		await process_frame
-		await process_frame
-		OS.delay_msec(int(hitch * 1000.0))
-		for _i in 3:
+	if hitch > 0.0:                 # half of the press, then the game hangs; a finger does not wait for it, it lets go when its time is up
+		while Time.get_ticks_msec() - t0 < int(secs * 500.0):
 			await process_frame
+		OS.delay_msec(int(hitch * 1000.0))
+		await process_frame
 	while Time.get_ticks_msec() - t0 < int(secs * 1000.0):
 		await process_frame
 	_key(KEY_SHIFT, false)
@@ -110,10 +109,15 @@ func _rolls() -> void:
 	for walk: bool in [false, true]:
 		_key(KEY_W, walk)
 		await create_timer(0.3).timeout
-		var n3 := await _press(0.1, 0.25)
+		var n3 := await _press(0.06, 0.25)
 		h.ok(await _rolled(0.6), "RL3 %s: a tap over a hitch of 250 ms rolls (%d frames)" % ["walking" if walk else "standing", n3])
 		_key(KEY_W, false)
 		await _rest()
+	_key(KEY_W, true)
+	var n4 := await _press(0.4, 0.25)
+	h.ok(not await _rolled(0.6), "RL3 held for 0.4 s with that hitch in it: a run, no roll (%d frames)" % n4)
+	_key(KEY_W, false)
+	await _rest()
 	Engine.max_fps = 0
 	v.player_ctrl.input_binder.set_hold_toggle_mode(0, "sprint", true)
 	await _press(0.1)
