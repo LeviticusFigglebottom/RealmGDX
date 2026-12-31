@@ -1379,3 +1379,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 20:08 UTC: heartbeat (running: 1231_193758_mq2-p4_gt3 test_hamlet_board.base_fab4e31a8, 1231_200036_worldgen-whole2-p4_gt3 test_every_script_loads; 16 waiting)
 - 2026-12-31 20:09 UTC: GT3 takes of 1231_200859_people-stakes3-p4 (f7ba0d61): test_country_companion test_life_companions test_life_friends test_every_card. Results in RES_1231_200859_people-stakes3-p4_gt3.md.
 - 2026-12-31 20:10 UTC: GT3 takes of 1231_201027_quests-k (acf206cf): test_orientation_live. Results in RES_1231_201027_quests-k_gt3.md.
+- 2026-12-31 20:13 UTC: GT3 takes of 1231_201228_dungeons-t31-p4: the nine duels on both trees and test_hoard_wakes. Free: test_db_barrow_king test_db_lord_event test_db_barrow_refuge.
