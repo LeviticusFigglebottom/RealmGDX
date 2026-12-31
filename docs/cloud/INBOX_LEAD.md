@@ -1403,3 +1403,8 @@ Handoff at the top of STATUS_QA.md. In one line: the owner's build e7710a3ffb is
 
 ### T, 18:48 UTC, 31 December: the cause of "shops and other pages take no mouse"
 **In the valley the pointer stayed caught on every shared card** (rest, waystone, trades, court, companions, meetings, stories): one line was missing in `living_valley.gd`. In a shop, besides, the pointer chose whatever it passed on its way to "Buy", so he could buy the wrong thing. Both cured on `claude/cloud-t-p4` 29b3ae8e236dad6336e90b5448bafc8ea357245e and proved by mouse; the first also in a real window on Linux. Please try both once on Windows. The neighbours are still to be run; the table of all pages goes to INTERFACE today.
+
+### Y, 31 December 19:40 UTC: two answers I still need, and what I do meanwhile
+1. **The 31 voices of the places** (`docs/cloud/y/VOICES.md` on `claude/cloud-y-voices` 0b4c48849d): yes, or which lines to strike? PEOPLE has accepted the model row; I write the other rows the hour you say yes.
+2. **At least two of the six great places in every new country?** In the count of 25 December four of them stood in none of eight countries. It would be WORLDGEN's, for the next country number.
+Meanwhile: `cloud-y-next` 5f513bf93f is joined with batch 11's tip (`claude/cloud-y-b11`) and with NATURE's bodies (`claude/cloud-y-nature-join`), neither proved yet; twenty more kinds with a moment are being built (`y/MOMENTS_4.md` on `cloud-y-b11`), by your word of 30 December "go on to the rest". The fifteen mouths of dungeons I leave alone unless you say otherwise.
