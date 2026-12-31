@@ -172,6 +172,14 @@ func _build() -> void:
 			gap.custom_minimum_size.x = 20.0
 			foot.add_child(gap)
 		foot.add_child(KeyCap.new(caps[0], Metrics.text_scale(text_scale), 13.0))
+		if part[0] == &"menu_back":           # for the hand: the key was the only way to put it off
+			var later := Button.new()
+			later.name = "LaterButton"
+			later.focus_mode = Control.FOCUS_NONE      # keys and pad have the back key
+			later.text = String(part[1])
+			later.pressed.connect(func() -> void: _choose("later"))
+			foot.add_child(later)
+			continue
 		var l := Label.new()
 		l.theme_type_variation = &"SubtitleLabel"
 		l.text = String(part[1])

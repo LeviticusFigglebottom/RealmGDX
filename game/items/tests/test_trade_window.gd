@@ -14,7 +14,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://items/tests/test_trade_window.gd
 
 const U := preload("res://people/tests/t_util.gd")
-const Mouse := preload("res://polish/mouse_reach_audit.gd")
+const Mouse := preload("res://tests/ui/mouse_reach_audit.gd")
 const Trade := preload("res://ui/items/trade_window.gd")
 
 var u: RefCounted
@@ -379,8 +379,9 @@ func _small_glass() -> void:
 		var tw := w as Trade
 		var glass := Rect2(Vector2.ZERO, vp.size)
 		var press := func(c: Control) -> void:
+			var nm := String(c.name)              # (Close is gone once it is pressed)
 			var why: String = await Mouse.click(vp, c, false)
-			u.check(why == "", "TW9 the pointer gets hold of %s at %.2f" % [c.name, ts], why)
+			u.check(why == "", "TW9 the pointer gets hold of %s at %.2f" % [nm, ts], why)
 			await _frames()
 		await press.call(tw._their_rows[0]["row"])
 		await _frames(4)
