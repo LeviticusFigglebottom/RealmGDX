@@ -6,6 +6,8 @@ taken by GT6: suites test_martas_room, test_own_past, 21:46 UTC. **What is not n
 
 **test_martas_room on 76dd2bb5: 6 of 7. The game's side of it is mended:** on Marta's page in the village stands `scene:row:bed` now, by day and at seven. MR4 is still red because the test looks for the old row (`FlagonRoom.ASK`) and sends that choice, not the new one. Whether `scene:row:bed` really leads to price and night this run does not show; it runs once more here with the test pressing the new row (in my own tree, nothing pushed): the row "presses_the_new_row".
 
+**With the new row pressed, test_martas_room is green on 76dd2bb5 (7 of 7):** `scene:row:bed` leads to "take it" and "not now" at seven in the evening, 7 coppers are paid (123 to 116) and he sleeps. The game's side is right. The lane's own test says so too on 6d6fbaf1 (RES_1231_215741_quests-gg_gt6).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_martas_room | 76dd2bb5 | **FAIL** rc=1 | 138 | 6.2 | 0 |
