@@ -166,7 +166,17 @@ func _hang(visuals: bool) -> void:
 	_light.light_energy = 1.4
 	_light.omni_range = 3.2
 	add_child(_light)
-	_light.global_position = behind() + Vector3(0.0, 0.5, 0.0)
+	# what whoever sleeps here has: a heap of straw with his blanket thrown back, beyond the middle, and the candle end in the corner
+	var home := _w(at.home) - Vector3(0.0, 0.3 * S, 0.0)
+	var along := Vector3(absi(dir.z), 0.0, absi(dir.x))
+	for q: Array in [["Bed", _bed_mesh(), Vector3(dir) * 7.0 - along * 4.0], ["Candle", _candle_mesh(), Vector3(dir) * 8.0 + along * 13.0]]:
+		var part := MeshInstance3D.new()
+		part.name = String(q[0])
+		part.mesh = q[1]
+		ValleySiteDungeons._dress_mesh(part, site.world.get(&"dungeon_view"))
+		add_child(part)
+		part.global_transform = Transform3D(basis_in, home + (q[2] as Vector3) * S)
+	_light.global_position = home + (Vector3(dir) * 8.0 + along * 13.0) * S + Vector3(0.0, 0.5, 0.0)
 
 
 static func _new_builder(size: Vector3i) -> DungeonGrammar._GrammarBuilder:
@@ -200,6 +210,30 @@ static func _bench_mesh() -> Mesh:
 	for x: int in [3, 18]:
 		b.box(Vector3i(x, 0, 2), Vector3i(x + 2, 7, 7), &"dtimber")
 	return b.volume.build_mesh_merged(Vector2i.ZERO, Vector2i(24, 10), S, Vector3(-12.0, 0.0, -5.0))
+
+
+## Straw heaped higher at the head, uneven at its edge, and half of it under a blanket.
+static func _bed_mesh() -> Mesh:
+	var b := _new_builder(Vector3i(26, 8, 14))
+	for z in range(1, 13):
+		for x in range(1, 25):
+			var edge := mini(mini(x - 1, 24 - x), mini(z - 1, 12 - z))
+			var h := int(VoxelVolume.hash3(x / 2, 7, z / 2) * 2.6)
+			if edge == 0 and h == 0:
+				continue                                   # straw strewn, not cut to a rule
+			var top := mini(edge, 2) + (2 if x > 18 else 0) + mini(h, 1)
+			b.box(Vector3i(x, 0, z), Vector3i(x + 1, top + 1, z + 1), &"straw")
+			if x < 15 - int(VoxelVolume.hash3(3, 1, z) * 3.0) and z > 1:
+				b.put(x, top + 1, z, &"coat")
+	return b.volume.build_mesh_merged(Vector2i.ZERO, Vector2i(26, 14), S, Vector3(-13.0, 0.0, -7.0))
+
+
+static func _candle_mesh() -> Mesh:
+	var b := _new_builder(Vector3i(8, 10, 8))
+	b.box(Vector3i(2, 0, 2), Vector3i(6, 1, 6), &"dplank")
+	b.box(Vector3i(3, 1, 3), Vector3i(5, 4, 5), &"wax")
+	b.box(Vector3i(3, 4, 3), Vector3i(4, 6, 4), &"ember")
+	return b.volume.build_mesh_merged(Vector2i.ZERO, Vector2i(8, 8), S, Vector3(-4.0, 0.0, -4.0))
 
 
 func _set_open(on: bool, at_once: bool) -> void:
