@@ -12,3 +12,6 @@ Still to come: test_tight_camera, test_rig, test_near_things, test_big_foe_camer
 ```
   [FAIL] WG4 :: a host without one: 1 ticks, the worst: 0.75 m, looks round on the stair after 0.10 s, own view 0.00, faded 0.00, arm 0.72
 ```
+
+## Notes
+- test_whole_or_gone: 10 of 11 green, against 7 on 0d01e58d. Left is WG4 in the host without a view of its own: one leap of 0.75 m (0.45 allowed), as he looks round on the stair.
