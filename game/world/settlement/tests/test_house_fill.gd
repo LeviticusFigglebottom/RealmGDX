@@ -5,6 +5,7 @@ extends SceneTree
 ##   HF3  nothing got worse for whoever walks: open floor of three metres where it had them, the door as wide, a way as wide to all that is used
 ##   HF4  no piece in the door's way, in the fire, in a wall or in another piece: what stood there before still stands, voxel for voxel
 ##   HF5  twice the same; and with an older number not a voxel is another than before
+##   HF7  where a floor over the first had no way up there is one now: walked by a body from the door, and things stand up there
 ##   HF6  the site carries the number for these kinds alone, and only in a journey that has it
 ##   planted: a cupboard in the doorway is seen
 ##   godot --headless --path game --script res://world/settlement/tests/test_house_fill.gd -- [part=0 of=1] [kinds=villa]
@@ -56,6 +57,46 @@ static func worse(a: Dictionary, b: Dictionary) -> Array:
 	return out
 
 
+## Square metres one comes to on the floor at `y`, by a body half a metre wide that starts inside the door and lifts its foot by 4 voxels.
+static func climbed(vol: VoxelVolume, meta: Dictionary, y: int) -> float:
+	var sz := vol.get_size()
+	var data := vol.get_data()
+	var lay := sz.x * sz.z
+	var fd: Array = meta["front_door"]
+	var fits := func(x: int, py: int, z: int) -> bool:
+		if x < 4 or z < 4 or x >= sz.x - 4 or z >= sz.z - 4 or py < 1 or py + 27 >= sz.y:
+			return false
+		for dx: int in [-4, 0, 4]:
+			for dz: int in [-4, 0, 4]:
+				for h: int in [4, 9, 14, 20, 26]:
+					if data[x + dx + sz.x * (z + dz) + lay * (py + h)] != 0:
+						return false
+		return true
+	var start := Vector3i(int(fd[0]), int(fd[1]), int(fd[2]) - 12)
+	var q: Array[Vector3i] = [start]
+	var seen := {Vector2i(start.x, start.z) * 1000 + Vector2i(0, start.y / 8): true}
+	var n := 0
+	var h2 := 0
+	while h2 < q.size():
+		var c := q[h2]
+		h2 += 1
+		if absi(c.y - y) <= 2:
+			n += 1
+		for d: Vector2i in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
+			var x := c.x + d.x
+			var z := c.z + d.y
+			if x < 0 or z < 0 or x >= sz.x or z > int(fd[2]) - 6:
+				continue
+			for py in range(c.y + 4, c.y - 6, -1):
+				if py > 0 and data[x + sz.x * z + lay * (py - 1)] != 0 and data[x + sz.x * z + lay * py] == 0:
+					var key := Vector2i(x, z) * 1000 + Vector2i(0, py / 8)
+					if not seen.has(key) and bool(fits.call(x, py, z)):
+						seen[key] = true
+						q.append(Vector3i(x, py, z))
+					break
+	return n * 4.0 / 256.0
+
+
 func _run() -> void:
 	var opt := {"part": "0", "of": "1", "kinds": ""}
 	for arg: String in OS.get_cmdline_user_args():
@@ -87,18 +128,25 @@ func _run() -> void:
 		var a := _grow(kind, sd, wealth, RoomsSwitch.FIRST_PASS)
 		var b := _grow(kind, sd, wealth, RoomsSwitch.LIVED_IN)
 		var set_out: Array = b["meta"].get("filled", [])
-		var most := HouseFill.MOST
-		var was_m := HouseRoom.measure(a["vol"], a["meta"], solid)
+		var most := HouseFill.MOST * (1 + (rows[kind].get("floors", []) as Array).size())
+		var old := _grow(kind, sd, wealth, RoomsSwitch.OLD)
+		var was_m := HouseRoom.measure(old["vol"], old["meta"], solid)
+		for up: int in rows[kind].get("floors", []):
+			var gy := int(b["meta"]["y0"])
+			var m2 := climbed(b["vol"], b["meta"], up + gy)
+			var over := set_out.filter(func(s: Array) -> bool: return String(s[0]) != "stairs" and int(s[3]) == up).size()
+			_ok("HF7", m2 > 8.0 and climbed(old["vol"], old["meta"], up + gy) == 0.0 and over >= 3, "%s: the floor at %.1f m is walked to, %.1f square metres of it, with %d things (before: none)" % [kind, up / 16.0, m2, over])
 		_ok("HF2", set_out.size() >= (1 if int(was_m.get("room", 0)) < SMALL else LEAST) and set_out.size() <= most, "%s, wealth %d: %d pieces" % [kind, wealth, set_out.size()], set_out.map(func(s: Array) -> String: return s[0]))
 		var bad := worse(was_m, HouseRoom.measure(b["vol"], b["meta"], solid))
 		_ok("HF3", bad.is_empty(), "%s: as good to walk in as before" % kind, bad)
 		var da: PackedByteArray = (a["vol"] as VoxelVolume).get_data()
 		var db: PackedByteArray = (b["vol"] as VoxelVolume).get_data()
 		var gone := 0
+		var through := not (rows[kind].get("floors", []) as Array).is_empty()      # stairs go through the floor above: that much and no more
 		for v in da.size():
 			if da[v] != 0 and da[v] != db[v]:
 				gone += 1
-		_ok("HF4", gone == 0 and da.size() == db.size(), "%s: all that stood there stands there" % kind, gone)
+		_ok("HF4", gone <= (6000 * (rows[kind].get("floors", []) as Array).size() if through else 0) and da.size() == db.size(), "%s: all that stood there stands there" % kind, gone)
 		if i % 5 == 0:
 			_ok("HF5", (_grow(kind, sd, wealth, RoomsSwitch.LIVED_IN)["vol"] as VoxelVolume).get_data() == db, "%s: twice the same" % kind)
 			_ok("HF5", (_grow(kind, sd, wealth, RoomsSwitch.UPPER_FLOOR)["vol"] as VoxelVolume).get_data() == da, "%s: with the number before it is as it was" % kind)

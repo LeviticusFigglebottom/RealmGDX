@@ -41,6 +41,7 @@ var roofed := PackedByteArray()  # ... and has a roof over it
 var place := PackedByteArray()   # ... at `level`, where a thing may be set
 var wall := PackedByteArray()
 var kept := PackedByteArray()
+var kept_hard := PackedByteArray()
 var _walk: PackedInt32Array      # sums of `stand`
 var _from := Vector2i(-1, -1)
 var _must: Array[Vector2i] = []
@@ -55,7 +56,7 @@ static func takes(kind: String) -> bool:
 	return rows().has(kind)
 
 
-## Sets `kind`'s pieces out in the grown form. Returns what it set: [[piece, x, z]], voxels.
+## Sets `kind`'s pieces out in the grown form, and the ways up where it has floors nobody came to. Returns what it set: [[piece, x, z, y]], voxels.
 static func fill(form: CultureForms, kind: String) -> Array:
 	var row: Dictionary = rows().get(kind, {})
 	if row.is_empty() or form.door.is_empty():
@@ -66,18 +67,39 @@ static func fill(form: CultureForms, kind: String) -> Array:
 
 
 func _fill(row: Dictionary) -> Array:
-	if not _read():
-		return []
-	var floor_n := place.count(1)
-	var shares: Array = _Theme.table(TABLE).get("share_by_wealth", [0.1])
-	var room := float(floor_n) * float(shares[clampi(f.wealth, 0, shares.size() - 1)])
 	var out: Array = []
-	var list: Array = (row["pieces"] as Array).duplicate()
+	var d: Array = f.door                             # [x, y, z, w, h], it looks to +z
+	var from := Vector3i(int(d[0]), int(d[1]), int(d[2]) - 4)
+	var heights: Array = row.get("floors", [])
+	var landings: Array[Vector3i] = []
+	for up: int in heights:                           # the ways up first, one over the other: each begins where the last one ended
+		_must.clear()
+		if not _read(from, landings.size() > 0):
+			break
+		var top := _flight(up)
+		if top.y < 0:
+			break
+		out.append(["stairs", top.x, top.z, top.y])
+		landings.append(top)
+		from = top
+	from = Vector3i(int(d[0]), int(d[1]), int(d[2]) - 4)
+	for i in landings.size() + 1:
+		_must.clear()
+		if _read(from if i == 0 else landings[i - 1], i > 0):
+			_furnish(row["pieces"] if i == 0 else row.get("upstairs", []), i, out)
+	return out
+
+
+func _furnish(pieces_of: Array, storey: int, out: Array) -> void:
+	var shares: Array = _Theme.table(TABLE).get("share_by_wealth", [0.1])
+	var room := float(place.count(1)) * float(shares[clampi(f.wealth, 0, shares.size() - 1)])
+	var list := pieces_of.duplicate()
 	list.append_array(list.filter(func(p: String) -> bool: return p in MANY))      # once each as written; of stores a second time
-	var k := 0
+	var k := storey * 40
+	var n := 0
 	for what: String in list:
 		k += 1
-		if out.size() >= MOST or room <= 0.0:
+		if n >= MOST or room <= 0.0:
 			break
 		var at := _spot(what, k)
 		if at.is_empty():
@@ -85,8 +107,121 @@ func _fill(row: Dictionary) -> Array:
 		_draw(what, at, k)
 		var s: Vector3i = SIZES[what]
 		room -= float(s.x * s.y) / float(E * E)
-		out.append([what, int(at["x"]), int(at["z"])])
-	return out
+		out.append([what, int(at["x"]), int(at["z"]), level])
+		n += 1
+
+
+# ------------------------------------------------------------------ a way up
+
+## Stairs along a wall from this floor to the one one stands on at `up`, with the hole over them and a rail round it: solid treads, two up and
+## three on, a metre wide, on stringers. Returns where one steps off (y < 0: there is no room for them).
+func _flight(up: int) -> Vector3i:
+	var rise := up - level
+	var n := rise / 2                                 # treads, the last a step under the floor above
+	var run := ceili(float(n * 3) / E)
+	var w := WIDE                                      # cells
+	var can := PackedByteArray()
+	can.resize(nx * nz)
+	for i in can.size():
+		can[i] = 1 if place[i] == 1 and kept_hard[i] == 0 else 0
+	var free := _sums(can)
+	var best := INF
+	var found: Array = []
+	for dir: Vector2i in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
+		var lx := run if dir.x != 0 else w
+		var lz := run if dir.y != 0 else w
+		for z in range(0, nz - lz + 1):
+			for x in range(0, nx - lx + 1):
+				if not _all(free, x, z, lx, lz):
+					continue
+				# against a wall on its long side, a metre of floor before its foot
+				var side := 0
+				for b: Vector2i in ([Vector2i(-1, 0), Vector2i(1, 0)] if dir.y != 0 else [Vector2i(0, -1), Vector2i(0, 1)]):
+					if _backed(x, z, lx, lz, b, false):
+						side += 1
+				var foot := Vector2i(x if dir.x >= 0 else x + lx, z if dir.y >= 0 else z + lz) - Vector2i(WIDE if dir.x > 0 else 0, WIDE if dir.y > 0 else 0)
+				if side == 0 or not _all(_walk, foot.x, foot.y, WIDE, WIDE):
+					continue
+				var off := Vector2i(x + lx if dir.x > 0 else (x - WIDE if dir.x < 0 else x), z + lz if dir.y > 0 else (z - WIDE if dir.y < 0 else z))
+				if off.x < 0 or off.y < 0 or off.x + WIDE > nx or off.y + WIDE > nz:
+					continue
+				var far := (Vector2(x, z) + Vector2(lx, lz) * 0.5).distance_to(Vector2(nx, nz) * 0.5)      # the farthest from the middle
+				if -far >= best or not _free_above(x, z, lx, lz, off, up):
+					continue
+				var was := stand.duplicate()
+				_take([0, x, z, lx, lz])
+				var got := _reached()
+				var good := _comes(got, foot + Vector2i(WIDE, WIDE) / 2, 2) and _must.all(func(m: Vector2i) -> bool: return _comes(got, m, USE + 2) or _in(m, x, z, lx, lz))
+				stand = was
+				_walk = _sums(stand)
+				if good:
+					best = -far
+					found = [x, z, lx, lz, dir, off]
+	if found.is_empty():
+		return Vector3i(0, -1, 0)
+	_draw_flight(found, n, up)
+	var o: Vector2i = found[5]
+	return Vector3i((o.x + WIDE / 2) * E, up, (o.y + WIDE / 2) * E)
+
+
+func _in(m: Vector2i, x: int, z: int, lx: int, lz: int) -> bool:
+	return m.x >= x - 2 and m.y >= z - 2 and m.x < x + lx + 2 and m.y < z + lz + 2
+
+
+## The floor above is there, with air for a head over it, where the stairs go through it and where one steps off.
+func _free_above(x: int, z: int, lx: int, lz: int, off: Vector2i, up: int) -> bool:
+	for r: Array in [[x, z, lx, lz], [off.x, off.y, WIDE, WIDE]]:
+		for cz in range(int(r[1]), int(r[1]) + int(r[3])):
+			for cx in range(int(r[0]), int(r[0]) + int(r[2])):
+				if _air(cx * E, up - 1, cz * E) or not _air(cx * E, up, cz * E) or not _air(cx * E, up + BODY, cz * E):
+					return false
+				if int(r[2]) * int(r[3]) != WIDE * WIDE and not _air(cx * E, level + 20, cz * E):      # (a lamp on its chain)
+					return false
+	return true
+
+
+func _draw_flight(at: Array, n: int, up: int) -> void:
+	var x0 := int(at[0]) * E
+	var z0 := int(at[1]) * E
+	var lx := int(at[2]) * E
+	var lz := int(at[3]) * E
+	var dir: Vector2i = at[4]
+	var length := lx if dir.x != 0 else lz
+	var wide := lz if dir.x != 0 else lx
+	# along: u from the foot, across: v
+	var cell := func(u: int, v: int) -> Vector2i:
+		return Vector2i(x0 + (u if dir.x > 0 else lx - 1 - u), z0 + v) if dir.x != 0 else Vector2i(x0 + v, z0 + (u if dir.y > 0 else lz - 1 - u))
+	f._piece(&"stairs")
+	for u in length:
+		var tread := mini(u / 3, n - 1)
+		var y := level + tread * 2 + 1                       # its upper voxel
+		var hole := y + BODY + 5 > up - 4                    # from here on a head would meet the floor above
+		for v in wide:
+			var c: Vector2i = cell.call(u, v)
+			if hole:
+				for yy in range(up - 1, level + 20, -1):      # the floor above, as thick as it is
+					if yy < up - 6:
+						break
+					f.gone(c.x, yy, c.y)
+			for yt in range(maxi(y - 3, level), y + 1):
+				f.put(c.x, yt, c.y, &"oak" if yt < y or v == 0 or v == wide - 1 else &"plank")
+	f._done()
+	# the rail round the hole, but where one steps off
+	f._piece(&"rail")
+	var first := length
+	for u2 in length:
+		if level + mini(u2 / 3, n - 1) * 2 + 1 + BODY + 5 > up - 4:
+			first = mini(first, u2)
+	for u3 in range(first - 1, length):
+		for v2: int in ([-1, wide] if u3 >= first else range(-1, wide + 1)):
+			var c2: Vector2i = cell.call(u3, v2)
+			if f.filled(c2.x, up, c2.y) or not f.filled(c2.x, up - 1, c2.y):
+				continue                                    # a wall is there
+			f.put(c2.x, up + 14, c2.y, &"oak")
+			if posmod(u3 + v2, 5) == 0:
+				for yr in range(up, up + 14):
+					f.put(c2.x, yr, c2.y, &"oak")
+	f._done()
 
 
 # ------------------------------------------------------------------ the room, read
@@ -95,7 +230,11 @@ func _air(x: int, y: int, z: int) -> bool:
 	return y >= 0 and y < f.h and not f.filled(x, y, z)
 
 
-func _read() -> bool:
+## `from`: where one stands (voxels, the form's frame); `only`: this storey alone, and nothing of the door or of the works below.
+func _read(from: Vector3i, only: bool) -> bool:
+	level = 0
+	for g: String in ["stand", "roofed", "place", "wall", "kept", "kept_hard"]:
+		(get(g) as PackedByteArray).fill(0)
 	nx = f.w / E
 	nz = f.d / E
 	var sz := f.vol.get_size()
@@ -126,12 +265,12 @@ func _read() -> bool:
 	var d: Array = f.door                             # [x, y, z, w, h], it looks to +z
 	var start := Vector2i(-1, -1)
 	var sy := 0
-	for k in range(4, 40, 2):
-		var p := Vector2i(int(d[0]), int(d[2]) - k) / E
+	for k in range(0, 36, 2):
+		var p := Vector2i(from.x, from.z - (0 if only else k)) / E
 		if p.y < 0:
 			break
 		for y2: int in ways[p.x + nx * p.y]:
-			if start.x < 0 and absi(y2 - int(d[1])) <= STEP * 2:
+			if start.x < 0 and absi(y2 - from.y) <= STEP * 2:
 				start = p
 				sy = y2
 		if start.x >= 0:
@@ -145,7 +284,7 @@ func _read() -> bool:
 	var q: Array[Vector2i] = [start]
 	var by := {}
 	var h := 0
-	var sill := int(d[2]) / E - 1
+	var sill := nz if only else int(d[2]) / E - 1
 	while h < q.size():
 		var c2 := q[h]
 		h += 1
@@ -156,7 +295,7 @@ func _read() -> bool:
 			if m.x < 0 or m.y < 0 or m.x >= nx or m.y >= sill or at[m.x + nx * m.y] > -999:
 				continue
 			for y3: int in ways[m.x + nx * m.y]:
-				if absi(y3 - here) <= STEP:
+				if absi(y3 - here) <= STEP and (absi(y3 - sy) <= STEP if only else true):
 					at[m.x + nx * m.y] = y3
 					q.append(m)
 					break
@@ -168,6 +307,7 @@ func _read() -> bool:
 	roofed.resize(nx * nz)
 	wall.resize(nx * nz)
 	kept.resize(nx * nz)
+	kept_hard.resize(nx * nz)
 	for z2 in nz:
 		for x2 in nx:
 			var i := x2 + nx * z2
@@ -178,23 +318,27 @@ func _read() -> bool:
 				wall[i] = 1 if f.filled(x2 * E, level + 22, z2 * E) else 2      # 2: a window in it, or a low one
 	_walk = _sums(stand)
 	# what stays free
-	_keep(Vector2i(int(d[0]), int(d[2])) / E, DOOR + 2)
-	if f.hearth.x >= 0:
-		_keep(Vector2i(f.hearth.x, f.hearth.z) / E, FIRE)
-	for u: Array in f.uses:
-		for t: Array in u[1]:
-			_keep(Vector2i(int(t[0]), int(t[1])) / E, USE)
-	for w: Array in f.works:
-		_keep(Vector2i(int(w[1]), int(w[3])) / E, USE)
+	if only:
+		_keep(start, WIDE)
+	else:
+		_keep(Vector2i(int(d[0]), int(d[2])) / E, DOOR + 2)
+		if f.hearth.x >= 0:
+			_keep(Vector2i(f.hearth.x, f.hearth.z) / E, FIRE)
+		for u: Array in f.uses:
+			for t: Array in u[1]:
+				_keep(Vector2i(int(t[0]), int(t[1])) / E, USE)
+		for w: Array in f.works:
+			_keep(Vector2i(int(w[1]), int(w[3])) / E, USE)
+	kept_hard = kept.duplicate()                      # stairs may stand where a table may not: only the open middle gives way
 	_from = _near_wide(start, 30)
 	if _from.x < 0:
 		return false
 	_keep_open()
 	var got := _reached()
-	for u2: Array in f.uses:
+	for u2: Array in (f.uses if not only else []):
 		for t2: Array in u2[1]:
 			_want(Vector2i(int(t2[0]), int(t2[1])) / E, got)
-	if f.hearth.x >= 0:
+	if f.hearth.x >= 0 and not only:
 		_want(Vector2i(f.hearth.x, f.hearth.z) / E, got)
 	for gz in range(4, nz, 12):                      # every part of the house one could walk to
 		for gx in range(4, nx, 12):

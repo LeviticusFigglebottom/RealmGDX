@@ -1,5 +1,5 @@
 {
- "doc": "Cloud CT (docs/cloud/ct/INSIDES.md): what stands in the peoples' own houses, for journeys whose rooms are RoomsSwitch.LIVED_IN or later (HouseFill, game/world/interiors/house_fill.gd). kinds: a form of CultureForms.LOT_SIZES and its pieces, the first that finds a place first, of stores a second time, until the share of the floor is taken; a piece is one of HouseFill.SIZES. share_by_wealth: how much of the floor things may take, by wealth 0 to 3. A form without a row keeps the room its builder drew. (tree_house, hat_house: full as they are).",
+ "doc": "Cloud CT (docs/cloud/ct/INSIDES.md): what stands in the peoples' own houses, for journeys whose rooms are RoomsSwitch.LIVED_IN or later (HouseFill, game/world/interiors/house_fill.gd). kinds: a form of CultureForms.LOT_SIZES and its pieces, the first that finds a place first, of stores a second time, until the share of the floor is taken; a piece is one of HouseFill.SIZES. share_by_wealth: how much of the floor things may take, by wealth 0 to 3. A form without a row keeps the room its builder drew. (tree_house, hat_house: full as they are). floors: where one stands on the floors over the first (voxels over the ground line) to which the form has no way up: stairs are set in; upstairs: what stands there.",
  "share_by_wealth": [0.09, 0.13, 0.15, 0.17],
  "kinds": {
   "boat_longhouse": {
@@ -48,7 +48,9 @@
    "pieces": ["table", "cupboard", "jars", "bed", "desk", "chest", "shelf", "jars", "washstand", "bed", "cradle", "loom", "basket", "lampstand"]
   },
   "insula": {
-   "pieces": ["table", "bed", "shelf", "bed", "jars", "crates", "washstand", "chest", "sacks", "basket", "stool"]
+   "pieces": ["table", "bed", "shelf", "bed", "jars", "crates", "washstand", "chest", "sacks", "basket", "stool"],
+   "floors": [45, 81],
+   "upstairs": ["bed", "shelf", "table", "bed", "chest", "washstand", "jars", "loom", "basket", "stool", "sacks", "cradle"]
   },
   "podium_temple": {
    "pieces": ["candles", "jars", "candles", "chest", "lampstand"]
@@ -88,6 +90,16 @@
   },
   "burrow_long": {
    "pieces": ["table", "shelf", "bed", "barrels", "cupboard", "bed", "jars", "desk", "sacks", "basket", "stool"]
+  },
+  "taberna": {
+   "pieces": [],
+   "floors": [45],
+   "upstairs": ["bed", "table", "cupboard", "chest", "shelf", "washstand", "desk", "jars", "cradle", "basket", "stool"]
+  },
+  "bank_house": {
+   "pieces": [],
+   "floors": [46],
+   "upstairs": ["desk", "cupboard", "bed", "table", "shelf", "chest", "washstand", "arms", "bench", "lampstand", "basket"]
   }
  }
 }
