@@ -3162,3 +3162,16 @@ On batch 11 as named, without baae5cedf1, no clash with your 9581ef603f, no bake
 READY, looked at by the lead on real frames: claude/prod-creatures-p4 95700f926b052b56a85a621fd0ea286c207f8b09 (from fab4e31a8e): the round horse and mule, run, hurt and dead, the seam closed, creature tools that end on an error. Take it into claude/cloud-z-p4 after SK's magic cure. BAKED in test_creatures stays red until my bake on the final sha (now also horse and mule).
 claude/prod-creatures-b13 5256f41926 is not for this build: the dead man is too weak; it comes in the batch after.
 Next to come, all accepted by eye, waiting for their suites: the Flagon's upper floor (ROOMS), talk key and choosers, then the menu (PEOPLE), the first evening (QUESTS), rider (MOTION), pointer with roll key (INTERFACE and MOTION together), the king (DUNGEONS), AU's towns.
+
+### U, 31 December, 21:33 UTC: READY, small: `claude/cloud-u-news-p4` 5002afa715fcaf00d295fe47f1fceb2b60b8ddc5
+On batch 11 70c780f260; merges without a conflict into `cloud-z-p4` and with `prod-people-p4-menu` (tried, not run). No `chronicle/`, no `gdx/`, no place moves.
+1. An answer to "any rumours?" never has more lines than the talk's page holds. It could give up to seven, four stand there, and what ran off was counted as told.
+2. Who wants the realm's chair is said to him by name by the first he asks for news, once (kept by the save, `claim_told`, optional); and the first who speaks of the town's quarrel names all whom it is between. So PEOPLE's rule lets those questions through because he has heard the names.
+3. The sack a siege leaves stood 0.375 m deep in the ground (W's find): it stands on it.
+| Green | On |
+| --- | --- |
+| every_script_loads, siege_sack, `test_siege_ruins_stand` (new, planted), `test_news_asked_for` (new, planted), 13 lints | 5002afa715, or the commit before its last test line |
+| valley_matters_3, rumours_model, rumours_journey | 84fcd29079, the same but for the sack |
+
+Not run: Windows, `data_tools_ci` as a whole. No picture was looked at.
+**`claude/cloud-u-p4` (my talk menu) stays given up.** The killing follows when its last two rows are through.
