@@ -9,7 +9,7 @@ The town's bed was itself a crowd: `pl_town_day`, `_market`, `_evening` and `_ni
 | Part | Rule | Where |
 | --- | --- | --- |
 | Bed | four loops at the most from 0.75 of a town on; the town's own is air between houses, without a throat or a tool (`pl_town_air`) | `places.json` rule.town_loops, town_from |
-| Murmur | at the most one near (to 5 m) and one afar (5 to 10 m, 3 dB softer), at the mouth of somebody drawn, who stands, has a neighbour within 3.2 m, and whom a ray from his head reaches. Nothing at 10 m | `people.json` town |
+| Murmur | at the most one near (to 5 m) and one afar (5 to 10 m), at the mouth of somebody drawn, who stands, has a neighbour within 3.2 m, and whom a ray from his head reaches. Nothing at 10 m | `people.json` town |
 | A room's murmur (inn, council) | only for who is in the room | `people.json` crowd.inn, council within_m |
 | Work | out of doors one trade: whose hands or whose house is nearest, to 16 m (an anvil 20 m); behind a wall 6 dB softer and duller (the mix desk's ray) | `people.json` town.trade_keep_m, classes |
 | Steps of others | the nearest two within 8 m | `people.json` steps |
