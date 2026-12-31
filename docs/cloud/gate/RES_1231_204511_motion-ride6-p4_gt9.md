@@ -6,6 +6,8 @@
 
 **test_horse_gaits HILL is new:** down/up 25 degrees at a held sprint she is 8.7 cm off the ground at worst. The suite was green on 65d42c3c (1231_190251_motion-ride2-p4_gt5), its file is the same. The newest commit asks only three of the six places under her in a tick; the row "commit before" is the suite on 51ebd9dc and says whether it is that.
 
+**Answer: it is the newest commit.** On 51ebd9dc the suite is green (15 degrees: 0.0 cm off the ground, 25 degrees: 6.7 cm); with 79712b10, three of six places a tick, it is 2.0 to 2.4 cm at 15 degrees and 8.7 cm at 25.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 79712b10 | pass | 122 | 3.5 | 0 |
