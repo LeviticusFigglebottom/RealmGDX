@@ -401,6 +401,28 @@ func _run() -> void:
 	_gate("RL14b", seen == 0 and waited and stood and watched._bodies.has("new") and not watched.waits("new"),
 		"who comes into being in plain sight waits for as long as he looks there", "seen in %d frames of 10, there when he came: %s, once he looked away: %s" % [seen, stood, watched._bodies.has("new")])
 	watched.free()
+	# Six stand there already, the cap. A seventh comes into being before him, then one of the six is gone: the seventh does not
+	# take the empty place under his eyes. (Until 31 December it did: left out by the cap it counted as known.)
+	var crowded := RoadLifeView.new()
+	crowded._v = v
+	var six: Array = []
+	for i in int(v["max_parties_drawn"]):
+		six.append({"sid": "s%d" % i, "pos": Vector3(float(i) * 3.0, 0, 40), "people": 0})
+	crowded.update(0.1, six, eye, fwd)
+	var seventh := {"sid": "seventh", "pos": Vector3(-6, 0, 50), "people": 0}
+	crowded.update(0.1, six + [seventh], eye, fwd)
+	var left := six.slice(1)
+	crowded.update(0.1, left + [seventh], eye, fwd)
+	(crowded._bodies as Dictionary).erase("s0")          # its ghost has walked off
+	var up := 0
+	for _i in 6:
+		crowded.update(0.1, left + [seventh], eye, fwd)
+		up += 1 if crowded._bodies.has("seventh") else 0
+	var held := crowded.waits("seventh")
+	crowded.update(0.1, left + [seventh], eye, -fwd)
+	_gate("RL14c", up == 0 and held and crowded._bodies.has("seventh"), "nor does one the caps had left out come up when a place is free",
+		"seen in %d frames of 6; once he looked away: %s" % [up, crowded._bodies.has("seventh")])
+	crowded.free()
 	var many: Array = []
 	for i in 30:
 		many.append({"sid": "p%d" % i, "pos": Vector3(float(i), 0, 10), "people": 3, "animals": 4, "rides": i % 5 == 0})
