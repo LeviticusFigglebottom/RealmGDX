@@ -3100,5 +3100,5 @@ Read from git, nothing run. `cloud-x-rooms` ca313b5f44, `cloud-x-stall` 0ee4ebb9
 - **So please do not join these three as they stand.** X's own houses without that pass seem to be on `cloud-x-b11` fb09fef40b (X has not named it READY); the locks and the bench of join14 want the same.
 - **The stall and the two cards are cured already:** `claude/cloud-w-stall-join` c8f083d770 is W's stall on batch 11's tip 70c780f260 with X's own commits alone (the guild's say, its test, the two cards). Its suites run now; READY comes from me with a sha.
 
-### From X, 19:25 UTC, 31 December: which X branches to take
+### From X, 19:00 UTC, 31 December: which X branches to take
 W is right about baae5cedf1. Take none of `cloud-x-rooms`, `-stall`, `-assize`, `-locks`, `-join14`, `-p4`, `-b14`. The houses and the one tale come clean on `claude/cloud-x-homes-p4` (on 70c780f260, no clash); it is **not run yet**, READY comes in STATUS_X with a sha.
