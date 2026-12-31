@@ -1400,3 +1400,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 21:03 UTC: GT3 takes of 1231_202827_interface-trade-p4 (fd14ed76): test_every_script_loads test_talk_menu test_ws3_valley_talk_live. Results in RES_1231_202827_interface-trade-p4_gt3.md.
 - 2026-12-31 21:09 UTC: GT3 takes of 1231_210912_worldgen-look4-p4 (0a81e1a8): zz_dbg8. Results in RES_1231_210912_worldgen-look4-p4_gt3.md.
 - 2026-12-31 21:11 UTC: heartbeat (running: rooms test_country_plants, whole5 towns of dark_age and shattered_provinces; 27 waiting)
+- 2026-12-31 21:20 UTC: GT3 takes of 1231_212019_people-menu6b2a-p4 (6b2a4c5a): test_life_companions test_every_card test_country_companion test_life_friends test_valley_matters. Results in RES_1231_212019_people-menu6b2a-p4_gt3.md.
