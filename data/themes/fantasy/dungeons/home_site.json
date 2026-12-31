@@ -40,7 +40,7 @@
  },
  "lord": {"given": "Orrin", "name": "Orrin Fordkeeper", "ring": "#f2d48a",
   "words": {
-   "intro": "\"Who comes to my hall unbidden?\"",
+   "intro": "{name} rises. \"Who comes unbidden?\"",
    "phases": ["", "\"Rise, my hearth-men, and hold the hall!\"", "\"In the dark I am king still.\""],
    "after": {"heavy": "Both hands over his head. A blow like that can be met.", "sweep": "He drags the blade back. No guard will hold that."},
    "endings": {"rest": {"prompt": "[@interact] Speak his name and lay him to rest (his hoard stays his)"}}
