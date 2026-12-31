@@ -1,6 +1,6 @@
-# Result 1231_204953_weapons-room5_gt9 (part, 2 to come, by GT9)
+# Result 1231_204953_weapons-room5_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-weapons-p8 @ fb4f15ba; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 20:57 UTC: test_room_lens, test_whole_or_gone, test_canopy_fade.** What is not named here is free.
 
@@ -9,6 +9,7 @@
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens | fb4f15ba | **FAIL** rc=4 | 178 | 3.6 | 0 |
+| test_whole_or_gone | fb4f15ba | **FAIL** rc=1 | 172 | 3.6 | 0 |
 | test_canopy_fade | fb4f15ba | pass | 36 | 3.5 | 0 |
 
 **test_room_lens** @ fb4f15ba (rc=4, 178 s)
@@ -18,4 +19,10 @@
   [FAIL] RL2 :: a small house, a host with its own view: in the middle of the picture in 232 of 1525 ticks
   [FAIL] RL3 :: a small house, a host with its own view: at most 0.46 m in a tick (looks round at the door again after 1.60 s)
 ROOM LENS: 17 checks, 4 failed
+```
+
+**test_whole_or_gone** @ fb4f15ba (rc=1, 172 s)
+```
+  [FAIL] WG8 :: the Flagon's upper floor, a host with its own view: 1 ticks, the worst: 0.42 s on end, 38 % of it, to the hero's room after 0.30 s, own view 0.00, faded 0.00, arm 1.00
+WHOLE OR GONE: 29 checks, 1 failed
 ```
