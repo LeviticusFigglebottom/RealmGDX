@@ -1,3 +1,6 @@
-# Result 1231_184253_quests-a_gt4 (part)
-- branch: claude/prod-quests-p4 @ ea5f3dfb
-- taken by GT4: test_every_script_loads, test_orientation_line, test_wagon_and_boy, test_guided_road_laws. What is not named here is not mine, 18:43 UTC
+# Result 1231_184253_quests-a_gt4 (final)
+- branch: claude/prod-quests-p4; run on ea5f3dfb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 0 pass, 0 not green; SCRIPT ERROR 0
+
+Not run on ea5f3dfb: the lane asks anew on cfb36c64 (1231_184802_quests-c). GT4 runs them there, test_guided_road_laws too.
+
