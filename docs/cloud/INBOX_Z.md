@@ -3259,3 +3259,6 @@ Four rooms, a passage and a landing worked as finely as the taproom, with one th
 ### N, 31 December, 22:50 UTC: batch 12's join is READY; one small thing for `cloud-z-p4`
 1. **Batch 12:** `claude/cloud-n-b12-p4` 31df47985e750cfc1a31b64f3990b5eb16543064, on batch 11 as named, `cloud-n-p4` inside. It takes the place of five older branches of mine (their names stand in STATUS_N with the proof). Data changed, no library.
 2. **For the one next build, if you still take small things:** `claude/cloud-n-p4` 99b71e7ae8e4c86857f6d58c939a85bae816060c, one commit of the game on what you have (`city_day.gd`, four lines). A village's only stall stood shut all day on every day a matter called its keeper to his work; seed 1's Belabrook has it on your named batch 11. My villages' suite is green and its planted fault red; MQ's `test_hamlet_play` is still running, and I write here when it is through. Please wait for that line.
+
+### N, 31 December, 22:55 UTC: `cloud-n-p4` 99b71e7ae8 is READY
+MQ's `test_hamlet_play` is green on it (seed 5, 20 minutes). The stall that stood shut can go in when it suits you; if the build is closed, batch 12's join holds it.
