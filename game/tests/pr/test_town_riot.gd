@@ -8,6 +8,7 @@ extends "res://tests/pr/test_town_works.gd"
 ##   TR3 told once in the next place, and it is on the map; who stands there says something of it
 ##   TR4 by the key: sacks out of his pack and bought there; with the last the Chronicle has its end by him, and they go home
 ##   TR5 F5 and F9: nobody stands there, and they speak of it as his doing
+##   -- way=stand|clear: TR4 is the side he takes, in blows by the key (wants a place with a watch: a town)
 ##   -- way=word: TR4 is the word to the ruler instead: what the card promised is on the road
 ##   godot --headless --path game --script res://tests/pr/test_town_riot.gd [-- only=laid|journey way=bread|word preset=dark_age seed=1]   (exit = failures)
 
@@ -132,6 +133,38 @@ func body() -> String:
 	return String((ValleyLife.of(v).provider("townlife") as TownLife).last_card.get("body", ""))
 
 
+## He takes a side by the key, and strikes by the key till nobody of the other side stands.
+func _side_by_blows(sid: int, prompt: String) -> void:
+	var stood := standing(sid).size()
+	await D.click("%s:%s" % [TownRiot.PART, opt["way"]])
+	await D.frames(10)
+	var f: Dictionary = riot().fight.duplicate()
+	if f.is_empty():
+		u.check(false, "TR4 it comes to blows", [prompt, D.card_ids(), stood])
+		return
+	var shown := standing(sid).size()
+	var enc: ValleyCombatEncounters = v.combat_encounters
+	for _i in 9000:
+		await physics_frame
+		if riot().fight.is_empty():
+			break
+		if _i % 12 != 0:
+			continue
+		var best := {}
+		for id: String in f["foes"]:
+			var st := enc.get_target_status(id)
+			if not st.is_empty() and bool(st["alive"]) and String(st["state"]) != "floored" and (best.is_empty() or v.player_actor.global_position.distance_to(st["pos"]) < v.player_actor.global_position.distance_to(best["pos"])):
+				best = st
+		if not best.is_empty():
+			LJ.face(v, best["pos"])
+			if v.player_actor.global_position.distance_to(best["pos"]) < 2.2:
+				await D.press(&"attack_primary")
+	var r3 := riot().of_town(v, sid)
+	print("NOTE end: %s" % riot().last_end)
+	u.check(stood - shown == (f["foes"] as Array).size() and riot().fight.is_empty() and r3["end"] == ("opened" if String(opt["way"]) == "stand" else "cleared") and (r3["by"] as Array).has(TownRiot.person_of(v))
+		and (f["foes"] as Array).all(func(id: String) -> bool: return enc.get_target_status(id).is_empty()), "TR4 by blows: his side has won, and the Chronicle has it", [stood, shown, f, r3])
+
+
 func _played() -> void:
 	D = TD.new(self, "town_riot")
 	var j := await _begin(String(opt["preset"]), int(opt["seed"]), int(opt["years"]))
@@ -208,6 +241,8 @@ func _played() -> void:
 		var r1 := riot().of_town(v, sid)
 		u.check(prompt.contains(TownRiot.speaker(tw) if TownRiot.speaker(tw) != "" else "Speak") and purse() - p0 == -cp and r1["end"] == "heard" and (r1["by"] as Array).has(TownRiot.person_of(v)) and not carts.is_empty(),
 			"TR4 the word: %d coppers, and the cart is on the road" % cp, [prompt, purse() - p0, r1, carts.size()])
+	elif String(opt["way"]) in ["stand", "clear"]:
+		await _side_by_blows(sid, prompt)
 	else:
 		for k in 6:
 			await D.click(TownRiot.PART + (":food" if k < 4 else ":buy"))
@@ -236,5 +271,5 @@ func _played() -> void:
 	await D.frames(200)
 	var after := riot().word_of(v, sid, c, 0)
 	print("NOTE after: %s" % after)
-	var kind := "end_%s_you" % ("heard" if String(opt["way"]) == "word" else "given")
+	var kind := "end_%s_you" % {"word": "heard", "bread": "given", "stand": "opened", "clear": "cleared"}[String(opt["way"])]
 	u.check(left == 0 and standing(sid).is_empty() and town(sid).working.is_empty() and (TownRiot.doc()[kind] as Array).has(after), "TR5 they have gone home, F5 and F9 leave it so, and it is spoken of as his doing", [left, standing(sid).size(), after])

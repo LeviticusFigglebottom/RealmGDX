@@ -170,6 +170,7 @@ class Agent extends RefCounted:
 	var y := 0.0
 	var t := 0.0
 	var held := false
+	var in_arms := false                # he stands in a fighting body for the while, and his own is not drawn (TownRiot)
 	var led := Vector2.ZERO             # held and walked by somebody else (the watch on an errand): how fast, m/s
 	var talk_look := NAN
 	var walk: PathWalk = null           # drawn: the walk being walked (metres, eased); null: they stand
@@ -864,7 +865,7 @@ func _dist(a: Agent, viewers: Array) -> float:
 func _assign_tiers() -> void:
 	var order: Array = []
 	for a: Agent in _all:
-		if a.phase != PH_INDOORS or a.held:
+		if (a.phase != PH_INDOORS or a.held) and not a.in_arms:
 			order.append(a)
 	# Whoever is drawn keeps their place against one no more than TIER_HYST_M nearer: in a crowd past the caps the two
 	# used to change places at every sweep, coming and going before one's eyes.

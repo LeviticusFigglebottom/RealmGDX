@@ -6,6 +6,8 @@ extends RefCounted
 ##   met     from eight to six its people before the door and three of the watch between (RiotCrew, SettlementCrowd.set_to_work)
 ##   bread   sacks of grain out of his pack, or bought there dear, one at a time by the key; with the last they go home
 ##   word    he carries it to the ruler, and may answer for some of the price: whether a cart sets out is the Chronicle's to say, and a real cart
+##   side    with the crowd to the door, or with the watch before it: blows with fists and staves, till one side sits on the ground. Nobody dies of
+##           it (they are townspeople: ValleyCombatEncounters.TOWNSMAN). He falls, kneels or goes away: his side has lost
 ##   after   for three weeks they speak of how it came out, in other words when it was he
 ## The Chronicle decides everything (submit_riot, riot_state); what is kept here is only what he has been told and how many sacks he has given:
 ## TownLifeLog part "riot" {told: {key: day}, id, given}. With an older library nobody rises and nobody says anything.
@@ -19,6 +21,8 @@ const ROSE := 1
 const ENDS := {2: "heard", 3: "unheard", 4: "fed", 5: "given", 6: "opened", 7: "cleared"}
 const WAY_BREAD := 1
 const WAY_WORD := 2
+const WAY_CROWD := 3
+const WAY_WATCH := 4
 const WHY := {1: "empty", 2: "barns", 3: "untold"}
 const LASTS := 3
 const LOOK_S := 1.0
@@ -27,6 +31,8 @@ const TALK_MIN := 110              # what the way to the ruler and back takes of
 
 var _wait := 0.0
 var _read := {}
+var last_end := ""
+var fight := {}                    # {sid, way, foes: [fighter ids], keys, at, fall}; a save in the middle of it keeps the town as it stood before
 
 
 static func doc() -> Dictionary:
@@ -187,7 +193,9 @@ func about_more(_tl: Object, lv: Node, sid: String) -> Array:
 
 # ------------------------------------------------------------------ those who stand there
 
-func tick(_tl: Object, lv: Node, dt: float) -> void:
+func tick(tl: Object, lv: Node, dt: float) -> void:
+	if not fight.is_empty():
+		_watch_fight(tl as TownLife, lv)
 	_wait -= dt
 	if _wait > 0.0 or lv == null:
 		return
@@ -213,7 +221,7 @@ func look(lv: Node) -> void:
 
 
 static func there(tw: SettlementCrowd.Town) -> Array:
-	return tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.place_kind == WorksCrew.KIND and a.phase == SettlementCrowd.PH_AT) if tw.live and String(tw.working.get("work", "")) == RiotCrew.RISEN else []
+	return tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.place_kind == WorksCrew.KIND and a.phase == SettlementCrowd.PH_AT and not a.in_arms) if tw.live and String(tw.working.get("work", "")) == RiotCrew.RISEN else []
 
 
 ## Whoever speaks for them: the first of the crowd who is there; "" when nobody is.
@@ -238,7 +246,7 @@ static func _town(lv: Node, sid: String) -> SettlementCrowd.Town:
 
 func part_candidates(_tl: Object, lv: Node, pos: Vector3) -> Array:
 	var sc := SettlementTalk.crowd_of(lv)
-	if sc == null or doc().is_empty():
+	if sc == null or doc().is_empty() or not fight.is_empty():
 		return []
 	var reach := float(doc()["reach_m"])
 	for tw: SettlementCrowd.Town in sc.towns:
@@ -307,6 +315,9 @@ func page(tl: TownLife, lv: Node, sid: String, said: String) -> void:
 		choices.append({"id": PART + ":food", "text": String(d["row_food"]), "enabled": have > 0, "hint": String(d["hint_food" if have > 0 else "none_food"]).format({"have": TownYear.age_words(have) if have < 100 else str(have), "left": TownYear.age_words(left)})})
 		choices.append({"id": PART + ":buy", "text": String(d["row_buy"]), "enabled": money >= price, "hint": String(d["hint_buy" if money >= price else "word_short"]).format({"price": price, "sum": price})})
 		choices.append({"id": PART + ":word", "text": fill(lv, r, String(d["row_word"])), "enabled": true, "hint": String(d["hint_word"])})
+		if not _side(tw, true).is_empty():                    # a village has no watch, and so no sides
+			choices.append({"id": PART + ":stand", "text": String(d["row_stand"]), "enabled": true, "hint": String(d["hint_stand"]), "harm": true})
+			choices.append({"id": PART + ":clear", "text": String(d["row_clear"]), "enabled": true, "hint": String(d["hint_clear"]), "harm": true})
 	choices.append({"id": "leave", "text": String(d["leave"]), "enabled": true, "hint": ""})
 	_show(tl, lv, sid, r, String(d["title"]), body, choices, who)
 
@@ -348,6 +359,8 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	if what == "word":
 		_word_page(t, lv, sid, r, who)
 		return {"ok": true, "text": ""}
+	if what in ["stand", "clear"]:
+		return _begin_fight(t, lv, sid, r, who, WAY_CROWD if what == "stand" else WAY_WATCH)
 	if what.begins_with("say"):
 		return _say(t, lv, sid, r, who, int(what.trim_prefix("say")))
 	var price := dear(lv)
@@ -405,6 +418,89 @@ func _ended(lv: Node, sid: int) -> void:
 	TownMemory.note(lv.get(&"session"), TownLife._slot(lv), sid, TownMemory.ALL, "helped", String(doc()["helped"]))
 	_read = {}
 	look(lv)
+
+
+# ------------------------------------------------------------------ a side
+
+## Those of `tw` who stand there: the watch, or the crowd's grown ones who are no elders.
+static func _side(tw: SettlementCrowd.Town, watch: bool) -> Array:
+	return there(tw).filter(func(a: SettlementCrowd.Agent) -> bool:
+		return (tw.working["watch"] as Array).has(String(a.r["id"])) == watch and (watch or a.age == "adult"))
+
+
+func _begin_fight(t: TownLife, lv: Node, sid: String, r: Dictionary, who: String, way: int) -> Dictionary:
+	var enc := lv.get(&"combat_encounters") as ValleyCombatEncounters
+	var tw := _town(lv, sid)
+	var against := _side(tw, way == WAY_CROWD)
+	if enc == null or against.is_empty() or _side(tw, true).is_empty():
+		page(t, lv, sid, "")
+		return {"ok": false, "text": ""}
+	var k: Dictionary = doc()["fight"]
+	var foes: Array = []
+	var keys: Array = []
+	var sc := SettlementTalk.crowd_of(lv)
+	for a: SettlementCrowd.Agent in against.slice(0, int(k["foes"])):
+		var guard := way == WAY_CROWD
+		var id := "riot_%s" % a.key
+		var hp := float(k["watch_hp" if guard else "hp"])
+		var f := enc.spawn_battle_fighter({"id": id, "brain_id": "townsman", "kind": ValleyCombatEncounters.TOWNSMAN, "display_name": a.name, "faction": "riot", "side": "b",
+			"pos": a.pos, "look": NpcAssembler.look_for(sc._look_person(a), sc._look_ctx(a)), "archetype": String(k["watch_arms"]) if guard else "unarmed",
+			"hostile": true, "hp": hp, "poise": 24.0, "attack_damage": float(k["watch_damage" if guard else "damage"]), "attack_poise": 8.0, "move_speed": 3.0,
+			"armor_type": "leather" if guard else "cloth", "armor_dr": 0.1 if guard else 0.0, "person_key": a.key})      # theme-lint: ok (combat spec keys)
+		if f.is_empty():
+			continue
+		f["meant"] = true
+		f["aggro"] = true
+		f["state"] = "chase"
+		a.in_arms = true
+		sc.hold(a.key, true)
+		foes.append(id)
+		keys.append(a.key)
+	if foes.is_empty():
+		page(t, lv, sid, "")
+		return {"ok": false, "text": ""}
+	fight = {"sid": sid, "way": way, "who": who, "foes": foes, "keys": keys, "at": (lv.get(&"player_actor") as Node3D).global_position, "fall": lv.get(&"last_defeat")}
+	var text := fill(lv, r, String(doc()["stand_go" if way == WAY_CROWD else "clear_go"]), {"who": who})
+	t.put_down()
+	ValleyFirstHour.tell(lv, text, "story")
+	return {"ok": true, "text": text}
+
+
+func _watch_fight(t: TownLife, lv: Node) -> void:
+	var enc := lv.get(&"combat_encounters") as ValleyCombatEncounters
+	var hero := lv.get(&"player_actor") as RigActor
+	if enc == null or hero == null:
+		return
+	var up := (fight["foes"] as Array).filter(func(id: String) -> bool:
+		var st := enc.get_target_status(id)
+		return not st.is_empty() and bool(st["alive"]) and String(st["state"]) != "floored")
+	var lost := hero.is_down() or hero.yielded or not is_same(lv.get(&"last_defeat"), fight["fall"]) or hero.global_position.distance_to(fight["at"]) > float((doc()["fight"] as Dictionary)["leave_m"])
+	if not up.is_empty() and not lost:
+		return
+	var was := fight
+	fight = {}
+	var sc := SettlementTalk.crowd_of(lv)
+	for id: String in was["foes"]:
+		enc.remove_battle_fighter(id)
+	for key: String in was["keys"]:
+		var a := sc.agent(key) if sc != null else null
+		if a != null:
+			a.in_arms = false
+			sc.hold(key, false)
+	var town_id := int(String(was["sid"]).trim_prefix("s"))
+	var r := of_town(lv, town_id)
+	if not lasts(r):
+		return
+	var got := send(lv, town_id, int(was["way"]), 0 if lost else 1)
+	if not bool(got["ok"]):
+		push_warning("TownRiot: the end of the fight did not reach the Chronicle: %s" % got["reason"])
+		return
+	var with_them := int(was["way"]) == WAY_CROWD
+	last_end = fill(lv, r, String(doc()["%s_%s" % ["stand" if with_them else "clear", "lost" if lost else "won"]]), {"who": was["who"]})
+	TownMemory.note(lv.get(&"session"), TownLife._slot(lv), town_id, TownMemory.ALL, "helped" if with_them else "crime", String(doc()["helped"]))
+	_read = {}
+	look(lv)
+	ValleyFirstHour.tell(lv, last_end, "story")
 
 
 # ------------------------------------------------------------------ to the Chronicle
