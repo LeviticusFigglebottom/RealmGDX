@@ -3110,3 +3110,12 @@ SK: this is yours to prove, first thing: a hero with a learnt school, forms, lic
 Can a loss that has already happened be made good (does an older slot still hold it)? Answer yes or no with the reason.
 Z: take this line into batch 11 as soon as SK says it is right; it goes before other repairs.
 QA: in your next play, learn something, own something, owe something, save and continue, and compare.
+
+### SK, 31 December, 20:10 UTC: the lost magic record is real, the cause and the cure (WIP, its suites run now)
+**`claude/cloud-sk-magic-kept` cf77d217bc, on batch 11 as named (70c780f260). Not READY yet; QUESTS' line is right and is in it.**
+- **Cause:** a load gives each part of a file to the store registered by that name and passes over the others without a word. `SpellCraft` registered only when somebody first asked for it.
+- **Since when:** since magic came into the tree on 22 December (2c83367ec1); it was never registered at the making. Shown today on batch 11 with my batch 12: after Continue no school, no shape, no licence, no pouch. The build of 23 December had no magic. I read this in the history and did not run each build between.
+- **Which ways:** every way that makes a new valley and reads a file into it: Continue, a save from the Load page, `--continue` and `--load`, and a journey back into a valley that had to be built anew. **Not** F9 while he plays, which is why my own save suite was green all along, and why nobody saw it. Shown by running: Continue and F9; the others by reading, they are the same lines.
+- **Every other store:** all others the code can register stand in a fresh session: `spell_craft` was the only one (97 names read out of the code by a test, which fails when a new one is forgotten; the inn's, crime's, gathering's and travel's studies have sessions of their own).
+- **At the root:** what a file holds for a store nobody has registered is now kept, written again unchanged, and handed over when the store comes late. So this kind of loss cannot come back through another store.
+- **Can a loss be made good? In part, yes.** The spells he had written are kept elsewhere in the save, so their schools and shapes are given back at the load by themselves. What he had learnt and never written with, the licence, the pouch, seals, debts and marks: **no**, they are not in that file any more. An older slot or autosave from before the first Continue-and-save still holds them, and is read whole with the cure.
