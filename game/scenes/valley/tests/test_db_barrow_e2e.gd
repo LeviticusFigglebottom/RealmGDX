@@ -201,6 +201,8 @@ func _run() -> void:
 			rec.hold_t = 1.0e9
 			rec["wake_m"] = 0.0
 	_ok(true, "BE1 down in the barrow; %s sits in its hall" % String(bl.card.name))
+	var bare := _undressed()
+	_ok(bare.is_empty(), "BE1 whatever hangs in the barrow is drawn in its own colours, not as bare white boards", str(bare))
 
 	var got_there := await _walk(bl.use_points()["record"], 0.8)
 	await p.frames(10)
@@ -396,3 +398,19 @@ func _fight(bl: DbBossLive) -> float:
 	for x: StringName in [&"move_forward", &"block", &"dodge"]:
 		Input.action_release(x)
 	return _best().sim_time - t0
+
+
+## Drawn pieces of the barrow's own that no material was given to (they show as pale blanks).
+func _undressed() -> Array:
+	var out: Array = []
+	var db := lv.world.barrow
+	for part: Variant in [db.refuge, db.secret, db.traps]:
+		if not part is Node:
+			continue
+		for mi: MeshInstance3D in (part as Node).find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh is ArrayMesh and mi.material_override == null:
+				for i in mi.mesh.get_surface_count():
+					if mi.get_active_material(i) == null:
+						out.append(str((part as Node).get_path_to(mi)))
+						break
+	return out
