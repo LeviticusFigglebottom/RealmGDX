@@ -6,6 +6,8 @@
 
 **test_tight_camera was green on 1973f33f (1231_192012_weapons-p8e_gt5) and is red on d22897e2; its file has not changed in between, so the room lens did it.** TC4: in a shaft of 0.9 m and of 1.5 m, indoors, his back to the wall, the view is no longer his own (0.00) and the lens stands in the wall. TC3's planted fault is not seen any more (0.77 m). Either the lens is wrong in a shaft, or the test asks for the older rule: that is for the lane to say.
 
+**test_whole_or_gone: WG8 went back.** On fb4f15ba it had one row (0.42 s, upper floor only); on d22897e2 it has four: down and back in the small house a near wall holds 38 % of the picture for 2.45 s on end again (as on 95d85273), and on the upper floor for 0.67 to 0.73 s. What mended test_room_lens here (green now, it was red on fb4f15ba) and this pull against each other.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens | d22897e2 | pass | 180 | 3.6 | 0 |
