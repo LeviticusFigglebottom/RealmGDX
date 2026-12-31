@@ -230,9 +230,13 @@ func _run() -> void:
 		_ok(bare.is_empty() and _drawn > 0, "BE1 whatever hangs in the barrow is drawn in its own colours, not as bare white boards", "%d pieces, bare: %s" % [_drawn, bare])
 	if _drawn > 0:
 		var mats: Array = range(_one.get_surface_override_material_count()).map(func(i: int) -> Material: return _one.get_surface_override_material(i))
-		for i in mats.size():
-			_one.set_surface_override_material(i, null)
+		var whole := _one.mesh
+		var blank := whole.duplicate() as ArrayMesh      # (its own materials hang on the mesh, or on the piece)
+		for i in blank.get_surface_count():
+			blank.surface_set_material(i, null)
+		_one.mesh = blank
 		_ok(not _undressed().is_empty(), "BF0 planted: one piece hung before there was a material for it is found")
+		_one.mesh = whole
 		for i in mats.size():
 			_one.set_surface_override_material(i, mats[i])
 

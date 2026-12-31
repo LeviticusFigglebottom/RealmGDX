@@ -158,6 +158,10 @@ static func card(plan: Dictionary, near: Dictionary = {}, D: Dictionary = {}, T:
 		given = String(R.pick(tx.get("names", [])))
 		var ep: Array = tx.get("epithets", [])
 		nm = "%s %s" % [given, String(R.pick(ep))] if not ep.is_empty() else given
+		var own: Dictionary = DbBarrow.text().get("lord", {})      # who lies in Hollowbone is cut in the stone at his head (hollowbone.json)
+		if not own.is_empty() and String(plan.get("site_id", "")) == DbBarrow.site_id_of() and RegionSwitch.number() >= RegionSwitch.GROUNDED:
+			given = String(own.given)
+			nm = String(own.name)
 	else:
 		var G: Dictionary = (T if not T.is_empty() else text()).get("generic", {})
 		nm = _fill(String(tx.get("title", G.get("title_unnamed", "{body}"))), vals)

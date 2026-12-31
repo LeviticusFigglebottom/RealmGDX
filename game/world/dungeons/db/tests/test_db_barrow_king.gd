@@ -203,6 +203,16 @@ func _seats(seed_v: int) -> void:
 		if s != seed_v:
 			places.erase(s)
 	_ok(bad.is_empty(), "BK1 his seat in %d places: open floor of the last room, off the ways in; his book a room before (%s)" % [seeds.size(), str(far)], str(bad))
+	var played := RegionSwitch.number()
+	var cut := String(((ThemeData.table(BarrowHalls.HERO_TEXT) as Dictionary).cut as Array)[0])
+	var called := func(n: int) -> Array:
+		RegionSwitch.play(n)
+		return seeds.map(func(sd: int) -> String: return String(DbBossBook.card(DbBarrow.plan_for(sd, "hero_room")).given).to_upper())
+	var now: Array = called.call(RegionSwitch.GROUNDED)
+	var of_old: Array = called.call(RegionSwitch.GROUNDED - 1)
+	RegionSwitch.play(played)
+	_ok(now.all(func(q: String) -> bool: return q == cut), "BK1 the king has the name that is cut in the stone of his hall", "%s, the stone %s" % [now, cut])
+	_ok(not of_old.has(cut), "BK1 a journey from before keeps the king it had (and the row above would be red with his name)", str(of_old))
 
 
 # ------------------------------------------------------------------ BK2, BK3, BK4
