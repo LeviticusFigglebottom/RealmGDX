@@ -10,6 +10,9 @@ Besides, not asked for: test_n_known_e2e, test_fallen_ruler_told and test_town_v
 **MJ3 is old and no branch's of tonight:** the same row on 9ea60e94 (25 December), 6cde8006 and e7710a3f; from the carved stone the book opens at another year than the stone's event. A player sees it.
 **MJ8 ("the next day it is put right without him, and the town speaks") was red on c91375b2 (GT10, 1231_224201) and is green here:** the rank of `memory` works for this case.
 
+**test_n_known_e2e on 7aeca291: 3 of 7, the same four red as on 6b2a4c5a (KN1, KN2, KN3, KN4).** The new rank `memory` (9) is not reached by these lines: who speaks of the fire is still sent as `place` ("I was on the roof with a wet sack", "I lay them on the counter ..."), rank 70 and among the `everyday` kinds that are not kept, and of his near-drowning none of five says a word. The SAYS lines stand whole below. Sending what befell him or a house that day as `memory` too, as the carved stone's case does (MJ8, green), should bring both back.
+KN1 and KN2 ask for a second greeting on the same day, which the menu does not want: the test's.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_valley_memory_journey [--fixed-fps 60] | 7aeca291 | **FAIL** rc=1 | 409 | 5.3 | 0 |
