@@ -23,6 +23,8 @@ signal quest_action_requested(player_slot: int, quest_id: String, action_id: Str
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
+const TaskWords := preload("res://ui/kit/task_words.gd")
+const ScaleMark := preload("res://ui/kit/scale_mark.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
 const BookLib := preload("res://ui/chronicle_book.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
@@ -58,6 +60,8 @@ var _selected_id: String = ""
 var _error_message: String = ""
 
 var _cached_active: Array[Dictionary] = []
+var _tasks: Dictionary = {}          # quest id -> what the log says of the open task (PlayerQuestLog.tasks)
+var _today := -1
 var _cached_settled: Array[Dictionary] = []
 var _cached_rumours: Array[Dictionary] = []
 var _cached_places: Array[Dictionary] = []
@@ -299,7 +303,11 @@ func refresh() -> void:
 			_cached_places.append(p.merged({"_row_kind": "place", "_row_id": "place:" + String(p.site_id)}))
 
 	# 1. Quests from PlayerQuestLog (strictly scoped to player_slot)
+	_tasks.clear()
+	_today = int(_chronicle.call(&"get_tick")) / 1440 if _chronicle != null and _chronicle.has_method(&"get_tick") else -1
 	if _quest_log != null:
+		for t: Dictionary in _quest_log.tasks(player_slot, _today):
+			_tasks[String(t["quest_id"])] = t
 		var pinned_id: String = _quest_log.get_pinned_quest_id(player_slot)
 		var all_entries: Array[Dictionary] = _quest_log.get_entries(player_slot)
 		for e: Dictionary in all_entries:
@@ -751,17 +759,85 @@ func _render_current_view() -> void:
 		empty_lbl.custom_minimum_size = Vector2(80, 0)
 		_left_list.add_child(Page.empty_state(empty_lbl))
 	else:
-		for r: Dictionary in rows:
-			var rid: String = String(r.get("_row_id", ""))
-			var is_sel: bool = (rid == _selected_id)
-			var btn := Button.new()
-			btn.name = "Row_%s" % rid.replace(":", "_")
-			Page.list_row(btn, page_theme(), text_scale, is_sel)
-			btn.text = _format_row_button_text(r)
-			btn.pressed.connect(select_entry_by_id.bind(rid))
-			_left_list.add_child(btn)
+		if _active_tab == &"active":
+			for step: int in [2, 1, 0]:
+				var of := rows.filter(func(r: Dictionary) -> bool: return TaskWords.step(_task(r)) == step)
+				if not of.is_empty():
+					_left_list.add_child(_scale_line(step, TaskWords.GROUPS[step], "Group_%d" % step))
+				for r: Dictionary in of:
+					_left_list.add_child(_row_button(r))
+		else:
+			for r: Dictionary in rows:
+				_left_list.add_child(_row_button(r))
+	if _active_tab == &"active" and not _cached_settled.is_empty():
+		_left_list.add_child(_over_button())
 
 	_render_detail_pane()
+
+
+func _task(r: Dictionary) -> Dictionary:
+	return _tasks.get(String(r.get("quest_id", "")), {})
+
+
+## How big it is: the mark and the word.
+func _scale_line(step: int, key: String, node_name: String) -> Control:
+	var row := HBoxContainer.new()
+	row.name = node_name
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 8)
+	var words := Page.line(tr_key(key), "SectionLabel")
+	var ink := page_theme().get_color("font_color", "SectionLabel") if page_theme() != null else Color(0.55, 0.12, 0.12)
+	row.add_child(ScaleMark.new(step, Page.body_px(text_scale), ink))
+	row.add_child(words)
+	return row
+
+
+func _row_button(r: Dictionary) -> Button:
+	var rid: String = String(r.get("_row_id", ""))
+	var btn := Button.new()
+	btn.name = "Row_%s" % rid.replace(":", "_")
+	Page.list_row(btn, page_theme(), text_scale, rid == _selected_id)
+	btn.text = _format_row_button_text(r)
+	btn.pressed.connect(select_entry_by_id.bind(rid))
+	var due := TaskWords.due_short(_task(r), _today) if _active_tab == &"active" else ""
+	if due != "":
+		_put_right(btn, due)
+	return btn
+
+
+## The time a task has left, at the row's right end; the title keeps clear of it.
+func _put_right(btn: Button, words: String) -> void:
+	var l := Label.new()
+	l.name = "Due"
+	l.theme_type_variation = "SubtitleLabel"
+	l.text = words
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.add_theme_font_size_override(&"font_size", Page.body_px(text_scale))
+	if btn.has_theme_color("font_color") and String(btn.theme_type_variation) == "PrimaryButton":
+		l.add_theme_color_override(&"font_color", btn.get_theme_color("font_color"))
+	btn.add_child(l)
+	l.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	l.offset_right = -12.0
+	var clear := l.get_combined_minimum_size().x + 24.0
+	for st: String in Page.BUTTON_STATES:
+		if btn.has_theme_stylebox_override(st):
+			var sb := btn.get_theme_stylebox(st).duplicate() as StyleBox
+			sb.content_margin_right += clear
+			btn.add_theme_stylebox_override(st, sb)
+
+
+## "Done: 14   Lost: 2" under the open ones: the way to how each of them ended.
+func _over_button() -> Button:
+	var done := _cached_settled.filter(func(q: Dictionary) -> bool: return String(q.get("status", "")) == "completed").size()
+	var btn := Button.new()
+	btn.name = "OverButton"
+	Page.list_row(btn, page_theme(), text_scale, false)
+	btn.text = ScreenWords.w("screen.journal.done_and_lost", {"done": done, "lost": _cached_settled.size() - done})
+	btn.pressed.connect(select_tab.bind(&"settled"))
+	return btn
 
 
 ## What he has to do though he owes nobody anything ("" with a quest under way, or no goal line outside).
@@ -774,25 +850,10 @@ func _format_row_button_text(r: Dictionary) -> String:
 	if rk == "quest":
 		var st: String = String(r.get("status", "active"))
 		var title_s: String = String(r.get("title", ScreenWords.w("screen.journal.errand")))
-		var prefix: String = ""
 		if st == "active":
-			var pin_tag: String = "★ " if bool(r.get("is_pinned", false)) else "◆ "
-			var days_left: int = int(r.get("days_remaining", 0))
-			var urg: String = String(r.get("urgency_tier", "calm")).to_upper()
-			if String(r.get("clock_kind", "")) == "none":
-				prefix = "%s%s" % [pin_tag, title_s]   # a quest with no clock (the orientation's steps)
-			else:
-				prefix = "%s%s · %dd (%s)" % [pin_tag, title_s, days_left, urg]
-		elif st == "completed":
-			prefix = ScreenWords.w("screen.journal.settled", {"title_s": title_s})
-		elif st == "moot":
-			prefix = ScreenWords.w("screen.journal.moot", {"title_s": title_s})
-		else:
-			prefix = ScreenWords.w("screen.journal.failed", {"title_s": title_s})
-		var place_s: String = String(r.get("settlement_name", ""))
-		if place_s != "" and not title_s.to_lower().contains(place_s.to_lower()):
-			return "%s — %s" % [prefix, place_s]
-		return prefix
+			return ScreenWords.w("screen.journal.followed", {"title_s": title_s}) if bool(r.get("is_pinned", false)) and _cached_active.size() > 1 else title_s
+		var key := "screen.journal.settled" if st == "completed" else ("screen.journal.moot" if st == "moot" else "screen.journal.failed")
+		return ScreenWords.w(key, {"title_s": title_s, "outcome": _outcome(r)}).strip_edges()
 	if rk == "place":
 		return String(r.get("title", ""))
 	# Rumour or Notice
@@ -833,102 +894,86 @@ func _render_detail_pane() -> void:
 		_render_rumour_notice_detail(_selected_entry)
 
 
+## How it ended and what came of it, one line.
+func _outcome(q: Dictionary) -> String:
+	var line := String(q.get("moot_line" if String(q.get("status", "")) == "moot" else "outcome_note", "")).strip_edges()
+	return PlayerWords.our_names(VoiceWords.say(line))
+
+
+## An open task: how big, what now, for whom and why, by when and what if not, what it may bring, and what has happened so far.
+func _render_open_task(q: Dictionary) -> void:
+	var t := _task(q)
+	_right_box.add_child(_scale_line(TaskWords.step(t), TaskWords.SCALES[TaskWords.step(t)], "Scale"))
+	var title := Page.line(String(q.get("title", ScreenWords.w("screen.journal.untitled"))), "TitleLabel")
+	title.name = "SelectedTitle"
+	_right_box.add_child(title)
+	if _hint_level == "full":
+		_say_line(String(t.get("aim", "")), "HeadingLabel", "Aim")
+	var why := String(t.get("why", "")).strip_edges()
+	var who := String(t.get("who", "")).strip_edges()
+	if who != "" and not (who.to_lower() in why.to_lower()):
+		_say_line(ScreenWords.w("screen.journal.for_whom", {"who": who, "why": why}), "", "ForWhom")
+	else:
+		_say_line(why, "", "ForWhom")
+	var due := _say_line(TaskWords.due_line(t, _today), "SubtitleLabel", "Due")
+	if due != null and page_theme() != null:
+		due.add_theme_color_override("font_color", page_theme().get_color("font_color", "SectionLabel"))
+	if _hint_level != "none":
+		_say_line(String(t.get("if_late", "")), "SubtitleLabel", "IfLate")
+		_say_line(String(t.get("gain", "")), "", "Gain")
+		_say_line(String(t.get("loss", "")), "", "Loss")
+	var past: Array[String] = []
+	for n: Variant in q.get("notes", []):
+		var line := String(n).trim_prefix("[Complication] ").strip_edges()
+		if line != "" and line != why and not (line in past):
+			past.append(line)
+	if past.is_empty() or _hint_level == "none":
+		return
+	_right_box.add_child(HSeparator.new())
+	_right_box.add_child(Page.line(tr_key("screen.journal.what_has_happened"), "SectionLabel"))
+	for line: String in past:
+		_say_line(line, "", "Past")
+
+
+func _say_line(words: String, kind: String, node_name: String) -> Label:
+	if words.strip_edges() == "":
+		return null
+	var l := Page.line(VoiceWords.say(words.strip_edges()), kind)
+	l.name = node_name
+	_right_box.add_child(l, true)
+	return l
+
+
+## A task that is over: its name, how it ended, and what is written of it.
+func _render_closed_task(q: Dictionary) -> void:
+	var st := String(q.get("status", ""))
+	var over := ScreenWords.w("screen.journal.settled_without_you")
+	if st == "completed":
+		over = ScreenWords.w("screen.journal.settled_2", {"closed_tick": PlayerWords.dated(FormatLib.format_tick_short(int(q.get("closed_tick", 0))))})
+	elif st == "failed":
+		over = ScreenWords.w("screen.journal.failed_too_late")
+	_right_box.add_child(Page.line(over, "SectionLabel"))
+	var title := Page.line(String(q.get("title", ScreenWords.w("screen.journal.untitled"))), "TitleLabel")
+	title.name = "SelectedTitle"
+	_right_box.add_child(title)
+	_say_line(_outcome(q), "HeadingLabel", "Outcome")
+	var cause := String(q.get("moot_cause", "")).strip_edges()
+	if st == "moot":
+		_say_line(cause, "SubtitleLabel", "Cause")
+	var past: Array = (q.get("notes", []) as Array).map(func(n: Variant) -> String: return String(n).trim_prefix("[Complication] ")).filter(func(n: Variant) -> bool: return not String(n).begins_with("[") and String(n).strip_edges() != "")      # "[Resolved] ..." is the outcome again
+	if past.is_empty() or _hint_level == "none":
+		return
+	_right_box.add_child(HSeparator.new())
+	for n: Variant in past:
+		_say_line(String(n), "", "Past")
+
+
 func _render_quest_detail(q: Dictionary) -> void:
 	var st: String = String(q.get("status", "active"))
-	var status_badge := Label.new()
-	status_badge.theme_type_variation = "SectionLabel"
-	var pin_txt: String = " · ★ pinned" if bool(q.get("is_pinned", false)) else ""
-	if st == "active" and String(q.get("clock_kind", "")) == "none":
-		status_badge.text = ScreenWords.w("screen.journal.in_hand", {"pin_txt": pin_txt})
-	elif st == "active":
-		status_badge.text = ScreenWords.w("screen.journal.in_hand_left", {"urgency_tier": String(q.get("urgency_tier", "calm")).replace("_", " ").to_lower(), "days_remaining": VoiceWords.count(int(q.get("days_remaining", 0)), "day"), "pin_txt": pin_txt})
-	elif st == "completed":
-		status_badge.text = ScreenWords.w("screen.journal.settled_2", {"closed_tick": PlayerWords.dated(FormatLib.format_tick_short(int(q.get("closed_tick", 0))))})
-	elif st == "moot":
-		status_badge.text = ScreenWords.w("screen.journal.settled_without_you")
+	if st == "active":
+		_render_open_task(q)
 	else:
-		status_badge.text = ScreenWords.w("screen.journal.failed_too_late")
-	_right_box.add_child(status_badge)
-
-	var dtitle := Label.new()
-	dtitle.name = "SelectedTitle"
-	dtitle.theme_type_variation = "HeadingLabel"
-	dtitle.text = String(q.get("title", ScreenWords.w("screen.journal.untitled")))
-	dtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dtitle.custom_minimum_size = Vector2(80, 0)
-	_right_box.add_child(dtitle)
-
-	var giver: String = String(q.get("giver_name", "")).strip_edges()
-	var place: String = String(q.get("settlement_name", ScreenWords.w("screen.journal.the_valley"))).strip_edges()
-	var sub := Label.new()
-	sub.theme_type_variation = "SubtitleLabel"
-	sub.text = (ScreenWords.w("screen.journal.accepted", {"giver": giver if giver != "" else ScreenWords.w("screen.journal.local_word"), "place": place, "accepted_tick": PlayerWords.dated(FormatLib.format_tick_short(int(q.get("accepted_tick", 0))))}))
-	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sub.custom_minimum_size = Vector2(80, 0)
-	_right_box.add_child(sub)
-
-	_right_box.add_child(HSeparator.new())
-
-	# Hint-level filtered knowledge block (Full / Light / None per UI_SCREENS.md §3.2)
-	var know_hdr := Label.new()
-	know_hdr.theme_type_variation = "SectionLabel"
-	know_hdr.text = tr_key("screen.journal.sec_what_you_know")
-	_right_box.add_child(know_hdr)
-
-	var notes: Array = q.get("notes", [])
-	var plea_text: String = VoiceWords.say(String(notes[0]) if not notes.is_empty() else String(q.get("objective", "")))
-	if _hint_level == "none":
-		var minimal := Label.new()
-		minimal.text = plea_text if plea_text != "" else (ScreenWords.w("screen.journal.heard_in", {"place": place}))
-		minimal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		minimal.custom_minimum_size = Vector2(80, 0)
-		_right_box.add_child(minimal)
-	else:
-		if _hint_level == "full":
-			var obj_s: String = VoiceWords.say(String(q.get("objective", "")).strip_edges())
-			if obj_s != "":
-				var obj_lbl := Label.new()
-				obj_lbl.text = ScreenWords.w("screen.journal.objective") + obj_s
-				obj_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				obj_lbl.custom_minimum_size = Vector2(80, 0)
-				_right_box.add_child(obj_lbl)
-		for n_v in notes:
-			var nt: String = VoiceWords.say(String(n_v).strip_edges())
-			if nt == "":
-				continue
-			var nl := Label.new()
-			nl.text = "• " + nt
-			nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			nl.custom_minimum_size = Vector2(80, 0)
-			_right_box.add_child(nl)
-		var comp_s: String = String(q.get("complication_note", "")).strip_edges()
-		if _hint_level == "full" and comp_s != "":
-			var cl := Label.new()
-			cl.theme_type_variation = "SubtitleLabel"
-			cl.text = ScreenWords.w("screen.journal.complication") + comp_s
-			cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			cl.custom_minimum_size = Vector2(80, 0)
-			_right_box.add_child(cl)
-
-	# Closure / outcome / moot line
-	if st == "moot":
-		var ml := Label.new()
-		ml.theme_type_variation = "SubtitleLabel"
-		var mc: String = String(q.get("moot_cause", ""))
-		var mline: String = String(q.get("moot_line", ""))
-		ml.text = "⊘ %s%s" % [mline if mline != "" else ScreenWords.w("screen.journal.resolved_by_other_hands"), (" — " + mc) if mc != "" else ""]
-		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		ml.custom_minimum_size = Vector2(80, 0)
-		_right_box.add_child(ml)
-	elif st in ["completed", "failed"]:
-		var out_s: String = String(q.get("outcome_note", "")).strip_edges()
-		if out_s != "":
-			var ol := Label.new()
-			ol.theme_type_variation = "SubtitleLabel"
-			ol.text = ("✓ " if st == "completed" else "✕ ") + out_s
-			ol.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			ol.custom_minimum_size = Vector2(80, 0)
-			_right_box.add_child(ol)
+		_render_closed_task(q)
 
 	# Why? causal chain formatted cleanly via ChronicleFormat
 	var why_arr: Array = q.get("why", [])
@@ -953,7 +998,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 		var pin_btn := Button.new()
 		pin_btn.name = "PinQuestButton"
 		pin_btn.theme_type_variation = "PrimaryButton"
-		pin_btn.text = tr_key("screen.journal.btn_unpin") if bool(q.get("is_pinned", false)) else tr_key("screen.journal.pin")
+		pin_btn.text = tr_key("screen.journal.following" if bool(q.get("is_pinned", false)) else "screen.journal.follow")
 		pin_btn.pressed.connect(pin_selected_quest)
 		act_row.add_child(pin_btn)
 
