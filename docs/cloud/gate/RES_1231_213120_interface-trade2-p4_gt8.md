@@ -1,4 +1,4 @@
-# Result 1231_213120_interface-trade2-p4_gt8 (part, 2 to come, 21:54 UTC, by GT8)
+# Result 1231_213120_interface-trade2-p4_gt8 (part, 1 to come, 21:56 UTC, by GT8)
 - branch: claude/prod-interface-p4@2aac040f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_a_fight_won | no verdict (killed) | 143 | 969 | 1 | 0 |
 | test_boss_encounters_integrated | PASS | 0 | 71 | 0 | 0 |
 | test_db_bosses_unit | PASS | 0 | 57 | 0 | 0 |
+| test_told_spell_keys | PASS | 0 | 220 | 0 | 0 |
 
 **test_a_fight_won** (rc=143, 969 s)
 ```
@@ -29,6 +30,10 @@ Terminated
 **test_db_bosses_unit** (rc=0, 57 s)
 ```
 SUMMARY: 42/42 PASS, 0 FAIL
+```
+
+**test_told_spell_keys** (rc=0, 220 s)
+```
 ```
 
 **Taken by GT8, 21:32 UTC: test_trade_window, test_a_fight_won, test_boss_encounters_integrated, test_told_spell_keys, test_db_bosses_unit.** What is not named here is free.
