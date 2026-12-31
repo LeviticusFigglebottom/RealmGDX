@@ -63,6 +63,11 @@ static func begin_load(p_session: Object) -> void:
 	var c := register(p_session)
 	if c != null:
 		c._slots.clear()
+		c.mended.clear()
+
+
+## What the last load gave back, per slot, until he has been told (ValleyMagicLife).
+var mended: Dictionary = {}
 
 
 ## Whoever has written a spell knew its school and its shape. Builds up to 31 December lost what was learnt when a journey was
@@ -78,6 +83,8 @@ func mend_from_book(slot: int) -> Array[String]:
 			if not row(w[0], id).is_empty() and not knows(slot, w[0], id):
 				(_st(slot)[w[0]] as Array).append(id)
 				out.append("%s:%s" % [w[0], id])
+	if not out.is_empty():
+		mended[slot] = out
 	return out
 
 
