@@ -76,7 +76,7 @@ func _behind(at: Vector3, low_deg: float, lip: float) -> void:
 
 
 ## Lets a man go at every place, walking at `dirs` and jumping, for `ticks`: [how far he got aside, how much higher he came, how he ended, how often he
-## worked himself free, the ticks on end he stood on ground he can walk on]. `told`: that last is asked, and in his last second he jumps no more.
+## worked himself free, the ticks on end he stood on ground he can walk on]. `told`: that last is asked, and out of the notch he jumps no more.
 func _go(at: PackedVector3Array, dirs: PackedVector3Array, ticks: int, player := false, drawn := false, told := false) -> Array:
 	var men: Array[RigActor] = []
 	assert(at.size() == dirs.size())
@@ -106,7 +106,7 @@ func _go(at: PackedVector3Array, dirs: PackedVector3Array, ticks: int, player :=
 			var a := men[i]
 			a.move_dir = dirs[i] if t > 10 else Vector3.ZERO
 			a.face_yaw = atan2(dirs[i].x, dirs[i].z)
-			a.want_jump = t > 10 and t % 25 == 0 and (not told or t < ticks - 60)
+			a.want_jump = t > 10 and t % 25 == 0 and (not told or Vector2(a.global_position.x - at[i].x, a.global_position.z - at[i].z).length() < RigActor.RADIUS * 2.0)
 			a.tick(1.0 / 60.0)
 			if drawn and i == 0:
 				a.global_position.y += 0.03
@@ -250,8 +250,10 @@ func _lands_with(held_by_it: bool, hung := true) -> float:
 	var told := PackedFloat32Array()
 	a.landed.connect(func(_hit: float, speed: float) -> void: told.append(speed))
 	for _t in 180:
+		a.move_dir = Vector3.FORWARD if hung else Vector3.ZERO      # (pressed to its closed end; who hangs still has a floor now and then, and his fall begins anew)
 		a.tick(1.0 / 60.0)
 		await physics_frame
+	a.move_dir = Vector3.ZERO
 	for c: Node in _host.get_children():
 		if c != a:
 			c.free()

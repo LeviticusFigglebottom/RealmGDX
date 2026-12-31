@@ -116,7 +116,16 @@ func _goes(a: int, ka: int, b: int, kb: int) -> bool:
 		return false
 	var q := _q(Vector3(pa.x, y, pa.y))             # (the whole way, not its middle only: with steps of 0.75 m he came through the rock's skin)
 	q.motion = Vector3(pb.x - pa.x, 0.0, pb.y - pa.y)
-	return space.cast_motion(q)[0] >= 1.0
+	if space.cast_motion(q)[0] < 1.0:
+		return false
+	# ... and up from the one floor, down onto the other: he fell from a bed's top through its skin onto what lies within.
+	for leg: Array in [[Vector3(pa.x, ya + 0.02, pa.y), y - ya - 0.02], [Vector3(pb.x, y, pb.y), yb + 0.02 - y]]:
+		if absf(leg[1]) > 0.05:
+			q = _q(leg[0])
+			q.motion = Vector3(0.0, leg[1], 0.0)
+			if space.cast_motion(q)[0] < 1.0:
+				return false
+	return true
 
 
 ## Every place from which one of `goals` (cell * 8 + floor) is reached.
