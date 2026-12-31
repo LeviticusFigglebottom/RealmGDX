@@ -50,6 +50,29 @@ static func ends(species: String, look: String) -> Array:
 	return ((rows().get(species, {}) as Dictionary).get(look, {}) as Dictionary).get("ends", []) as Array
 
 
+## An act of his own (PersonActs) he is in now, [clip, phase], or [] for what the bestiary has him do: what his hall has him show
+## (`rec.show`, LordEvent._show), or a stroke that is one (`tell`), from its sign through its blow to its end. `windup` its sign, s.
+const ACT_ENDS_S := 0.75
+static func act_of(rec: Dictionary, now: float, windup: float) -> Array:
+	var sh := rec.get("show", {}) as Dictionary
+	var clip := String(sh.get("clip", ""))
+	if PersonActs.has(clip) and (bool(rec.get("alive", true)) or bool(sh.get("dead", false))):
+		var t := now - float(sh.get("from", now))
+		var s := float(sh.get("s", 0.0))
+		return [clip, clampf(t / s, 0.0, 1.0) if s > 0.0 else 0.5 * clampf(t / 0.4, 0.0, 1.0)]      # held: in its middle
+	clip = String(rec.get("tell", ""))
+	if not bool(rec.get("alive", true)) or not PersonActs.has(clip):
+		return []
+	var hold := float(rec.get("hold_t", 0.0))
+	if hold > 0.0:
+		rec["act_struck"] = now + hold
+		return [clip, PersonActs.LANDS * clampf(1.0 - hold / maxf(windup, 0.05), 0.0, 1.0)]
+	var since := now - float(rec.get("act_struck", -INF))
+	if since > ACT_ENDS_S or String(rec.get("reel_kind", "")) == "staggered" and float(rec.get("reel_t", 0.0)) > 0.0:
+		return []
+	return [clip, lerpf(PersonActs.LANDS, 1.0, clampf(since / ACT_ENDS_S, 0.0, 1.0))]
+
+
 ## Is this species drawn as people here and now?
 static func has(species: String) -> bool:
 	return FigureModel.usable() and rows().has(species)
