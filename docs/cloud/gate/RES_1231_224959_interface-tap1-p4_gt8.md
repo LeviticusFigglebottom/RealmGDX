@@ -1,4 +1,4 @@
-# Result 1231_224959_interface-tap1-p4_gt8 (part, 2 to come, 23:36 UTC, by GT8)
+# Result 1231_224959_interface-tap1-p4_gt8 (FINAL, 23:45 UTC, by GT8)
 - branch: claude/prod-pointer@cc028751; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -361,5 +361,5 @@ ROLL_KEY_SUMMARY: passed=13 failed=1 cut=0
 
 **test_every_page_script_loads does not exist on cc028751** (no file of that name), so it is not run.
 
-**test_roll_key: one row of 14 red, RL3 "standing: a tap over a hitch of 250 ms rolls (3 frames)".** The same suite is green on 39c5f903, which carries this commit with motion's roll (1231_225115_motion-pair4-p4, the same box). It runs twice more here, rows `again_1` and `again_2`.
+**test_roll_key: one row of 14 red, RL3 "standing: a tap over a hitch of 250 ms rolls (3 frames)".** The same suite is green on 39c5f903, which carries this commit with motion's roll (1231_225115_motion-pair4-p4, the same box). The lane asks for it anew on 7da5cb55 (1231_233817_interface-tap2-p4).
 
