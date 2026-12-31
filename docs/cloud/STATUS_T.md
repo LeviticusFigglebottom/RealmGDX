@@ -1,8 +1,11 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 31 December, 17:55 UTC (newest): a new session of T, BEGUN
-Order of 31 December taken: every page, card and board by mouse alone, read and driven by InputEventMouse, table to INTERFACE.
-Branch `claude/cloud-t-p4`, from `claude/cloud-z-b11` fab4e31a8e. The table will be `docs/cloud/t/MOUSE_ONLY.md` there. Nothing is READY yet. After it: the next steps of the handoffs below (tests by chance).
+## 31 December, 19:25 UTC (newest): every page by mouse alone
+Branch `claude/cloud-t-p4` 52e00dc245 (fab4e31a8e + INTERFACE's `prod-pointer` 1ac1c48b11), scripts only. **WIP, not READY:** the neighbours are not run.
+- **Why "shops and other pages take no mouse":** no shared card freed the pointer in the valley. Seen in a real window on Linux, cured; INTERFACE carries the cure as one rule for all pages.
+- **Cured besides:** a shop bought another ware than the one pressed; the map's five marks could not be clicked; the start choice could not be put off by mouse; the photo mode had nothing for the mouse.
+- **At normal text size** 124 pages and windows of the valley, 13 title screens and the inn's pages are whole by mouse. The cards were too, but for the pointer itself, and are being played again on the cure.
+- **Still running:** the hamlet, the Vault, the largest text. Then the table `docs/cloud/t/MOUSE_ONLY.md`, the neighbours, and the tests by chance.
 
 ## HANDOFF 30 December, evening (20:40 UTC, on the lead's order to save and stop)
 Whoever goes on needs this section and the documents it names. **Nothing of T is READY tonight; both branches are pushed.**
