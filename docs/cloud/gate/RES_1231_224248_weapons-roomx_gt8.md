@@ -52,3 +52,5 @@ TALL FOE IN HALL: 7 checks, 2 failed
 
 **test_tall_foe_in_hall: the same two TF2 rows with the same numbers as on room9.**
 
+**test_room_lens_places: the same five rows red, and worse than on room9 in every place.** RP1, cut above the hips: cottage 162 of 1310 ticks (82 there), flagon 243 of 1765 (95 of 1895), home 252 of 1018 (129 of 1091), delve 200 of 9497 (123 of 16,582). RP3, home: a wall nearer than 0.8 m in 19 % (15 %). Together with test_room_lens: this step went the wrong way.
+
