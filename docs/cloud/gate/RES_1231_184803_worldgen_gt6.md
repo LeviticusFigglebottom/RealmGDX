@@ -1,6 +1,6 @@
-# Result 1231_184803_worldgen_gt6 (part, 1 to come, by GT6)
+# Result 1231_184803_worldgen_gt6 (complete, by GT6)
 - branch: claude/prod-worldgen-five-try14-p4 @ 6ab138cb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: test_house_trades; test_towns_whole for dark_age (1 to 4); test_towns_whole for shattered_provinces (1 to 4), 18:51 UTC. **All else is free**: the plan dump, zz_dbg7, zz_dbg6, every_script_loads, the other three presets and the four last suites.
 
@@ -16,6 +16,7 @@ taken by GT6: test_house_trades; test_towns_whole for dark_age (1 to 4); test_to
 |---|---|---|---|---|---|
 | test_house_trades | 6ab138cb | pass | 165 | 3.4 | 0 |
 | test_towns_whole -- only=dark_age:1,dark_age:2,dark_age:3,dark_age:4 | 6ab138cb | **FAIL** rc=1 | 530 | 3.6 | 0 |
+| test_towns_whole -- only=shattered_provinces:1,shattered_provinces:2,shattered_provinces:3,shattered_provinces:4 | 6ab138cb | **FAIL** rc=1 | 504 | 3.5 | 0 |
 
 test_house_trades @ 6ab138cb, lines asked for:
 ```
@@ -81,4 +82,52 @@ PASS P9 planted: a scrap of an old wall is named
 PASS P8 planted: a hole in a yard is named
 PASS P4 planted: a way like a ruler is named
 test_towns_whole: FAIL (3)
+```
+
+**test_towns_whole -- only=shattered_provinces:1,shattered_provinces:2,shattered_provinces:3,shattered_provinces:4** @ 6ab138cb (rc=1, 504 s)
+```
+FAIL TW1 nothing askew, open or loose: 2 faults  [shattered_provinces:3 gate hamlet_5: no road through its middle (23.3 m off); shattered_provinces:3 way hamlet_5: no road or street through the gate at (681, 2854)]
+test_towns_whole: FAIL (1)
+```
+
+test_towns_whole -- only=shattered_provinces:1,shattered_provinces:2,shattered_provinces:3,shattered_provinces:4 @ 6ab138cb, lines asked for:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+     shattered_provinces:1 city Zanuven: spring, 119 houses, 11 quarters, 2 gates, 0 faults
+     shattered_provinces:1 town Bramilholt: mill, 65 houses, 5 quarters, 2 gates, 0 faults
+     shattered_provinces:2 town Torilwick: pass, 63 houses, 5 quarters, 2 gates, 0 faults
+     shattered_provinces:2 town Elorthas: ford, 78 houses, 6 quarters, 3 gates, 0 faults
+     shattered_provinces:3 city Norarwick: mill, 187 houses, 14 quarters, 3 gates, 0 faults
+     shattered_provinces:3 town Zanodor: harbour, 68 houses, 6 quarters, 4 gates, 2 faults
+     shattered_provinces:4 town Bramarmund: crossroads, 57 houses, 6 quarters, 4 gates, 0 faults
+     shattered_provinces:4 city Ashebrook: harbour, 159 houses, 12 quarters, 5 gates, 0 faults
+PASS TW0 8 towns and cities in 4 journeys
+FAIL TW1 nothing askew, open or loose: 2 faults  [shattered_provinces:3 gate hamlet_5: no road through its middle (23.3 m off); shattered_provinces:3 way hamlet_5: no road or street through the gate at (681, 2854)]
+PASS TW2 no twin gates: 0 faults
+PASS TW3 the wall ends at the water in a tower: 0 faults
+PASS TW4 no quarter of a handful: 0 faults
+PASS TW5 nobody looks out of the town from the market: 0 faults
+PASS TW6 no suburb in a row: 0 faults
+PASS TW8 yards whole, quays with crane and jetty: 0 faults
+PASS TW9 somebody makes whatever stands there: 0 faults
+PASS TW10 no hole in a yard: 0 faults
+PASS TW11 no scraps of the old wall: 0 faults
+PASS TW7 of the clans' homes 107 of 165 inside are tall, 0 of 10 outside
+PASS P1 planted: a second gate beside the first is named
+PASS P2 planted: a gate turned off its road is named
+PASS P3 planted: a wall's end without its tower is named
+PASS P5 planted: a bed forty metres from its house is named
+PASS P6 planted: a wall over the market is named
+ERROR: VoxelCraft.build_prop: nobody makes a 'harbour_crane', a camp fire stands in its place
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] build_prop (res://world/grammar/voxel_craft.gd:974)
+       [1] unmade (res://world/settlement/tests/test_towns_whole.gd:147)
+       [2] _planted (res://world/settlement/tests/test_towns_whole.gd:299)
+       [3] _run (res://world/settlement/tests/test_towns_whole.gd:254)
+PASS P7 planted: a crane asked for as a prop is named
+PASS P9 planted: a scrap of an old wall is named
+PASS P8 planted: a hole in a yard is named
+PASS P4 planted: a way like a ruler is named
+test_towns_whole: FAIL (1)
 ```
