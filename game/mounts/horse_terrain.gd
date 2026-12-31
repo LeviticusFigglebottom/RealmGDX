@@ -265,6 +265,12 @@ const UNDER := 6
 const UNDER_MOST := 0.6            # m from the ground under her middle: a hole or a wall's top under one end is not where she stands
 
 
+## How far before and behind her middle the ground bears her at `speed`: her legs take up what is shorter than her stride, and at the
+## gallop that is twice as long as she is.
+static func under(half: float, speed: float) -> float:
+	return half + 0.1 * absf(speed)
+
+
 static func stance(h: Callable, x: float, z: float, yaw: float, half: float) -> Vector2:
 	var mid := float(h.call(x, z))
 	var sum := 0.0

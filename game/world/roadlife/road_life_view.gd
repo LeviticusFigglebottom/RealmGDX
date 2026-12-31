@@ -469,7 +469,7 @@ const LIES_IN := 14.0              # per second
 func _stand(b: Body, k: int, at: Vector2, yaw: float, half: float, speed: float, dt: float) -> Vector2:
 	var to := Vector2(_gy(at.x, at.y, b.pos.y), 0.0)
 	if half > 0.0 and ground.is_valid():
-		to = HorseTerrain.stance(ground, at.x, at.y, yaw, half)
+		to = HorseTerrain.stance(ground, at.x, at.y, yaw, HorseTerrain.under(half, speed))
 		to.y = clampf(to.y, -0.35, 0.35)
 	if not b.fresh and b.stands.has(k):
 		var was: Vector2 = b.stands[k]

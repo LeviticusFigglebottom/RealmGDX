@@ -768,8 +768,9 @@ func _stands_at(x: float, z: float, sh: float, ch: float, mid: float) -> Vector2
 	var turn := 0.0
 	var long := 0.0
 	var draft := MountData.swim_draft_m
+	var half := HorseTerrain.under(BODY_HALF, speed) if all_under else BODY_HALF
 	for i in HorseTerrain.UNDER:
-		var s := BODY_HALF * (2.0 * float(i) / float(HorseTerrain.UNDER - 1) - 1.0)
+		var s := half * (2.0 * float(i) / float(HorseTerrain.UNDER - 1) - 1.0)
 		var g := _step_vf.surface_at(x + sh * s, z + ch * s) if _step_vf != null else terrain.foot_y(x + sh * s, z + ch * s, draft)
 		if all_under:
 			g = clampf(g, mid - HorseTerrain.UNDER_MOST, mid + HorseTerrain.UNDER_MOST)
