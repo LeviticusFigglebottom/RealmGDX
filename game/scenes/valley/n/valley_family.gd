@@ -1416,6 +1416,7 @@ func call_pets(slot: int) -> int:
 
 
 const PET_REST_M := 1.2
+const PET_MEET_COS := 0.7          # (within 45 degrees of its place he comes toward it)
 ## Planted fault for the tests: a pet at heel trots round whoever turns to it, always out of reach, as it did.
 static var planted_circles := false
 
@@ -1428,7 +1429,8 @@ func _move_pets(slot: int, dt: float) -> void:
 	var follow := float(pd.get("follow_m", 2.2))
 	var speed := float(pd.get("run_mps", 5.5))
 	var sulk := float(pd.get("sulk_hunger", 90.0))
-	var still := Vector2(a.velocity.x, a.velocity.z).length() < 0.3
+	var going := Vector2(a.velocity.x, a.velocity.z)
+	var still := going.length() < 0.3
 	var i := 0
 	for pk: Variant in pets(slot).keys():
 		var p := pets(slot)[pk] as Dictionary
@@ -1438,8 +1440,9 @@ func _move_pets(slot: int, dt: float) -> void:
 			var goal := a.global_position + (a.global_transform.basis.z * follow) + a.global_transform.basis.x * (0.8 * float(i))
 			var to := Vector3(goal.x - at.x, 0.0, goal.z - at.z)
 			var d := to.length()
-			if still and Vector2(at.x - a.global_position.x, at.z - a.global_position.z).length() <= follow + PET_REST_M and not planted_circles:
-				d = 0.0            # he stands, and it is by him: it does not trot round him as he turns, so that he can step up to it
+			var by := Vector2(at.x - a.global_position.x, at.z - a.global_position.z)
+			if by.length() <= follow + PET_REST_M and (still or going.normalized().dot(by.normalized()) > PET_MEET_COS) and not planted_circles:
+				d = 0.0            # it is by him, and he stands or comes toward it: it neither trots round him nor backs away, so that he can step up to it
 			if d > 40.0:
 				at = goal
 			elif d > 0.4:
