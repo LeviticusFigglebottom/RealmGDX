@@ -1356,3 +1356,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 18:58 UTC: GT3 takes 1231_185757_dungeons-t19-p4 whole (0c5312b4): duel2, six runs.
 - 2026-12-31 19:00 UTC: GT3 takes of 1231_185954_dungeons-t20-p4 (f96354e8): test_howe_keeper. Results in RES_1231_185954_dungeons-t20-p4_gt3.md.
 - 2026-12-31 19:03 UTC: GT3 takes of 1231_190105_dungeons-t21-p4 (1f9a5b6c): test_db_barrow_e2e. Results in RES_1231_190105_dungeons-t21-p4_gt3.md.
+- 2026-12-31 19:09 UTC: GT3 takes of 1231_190846_worldgen-plans-p4 (6ab138cb): zz_plan_dump. Results in RES_1231_190846_worldgen-plans-p4_gt3.md.
