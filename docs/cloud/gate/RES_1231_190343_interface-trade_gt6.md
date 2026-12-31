@@ -11,6 +11,8 @@ taken by GT6: suites test_pointer_rule, test_trade_window, test_mouse_business, 
 - **At 1.75:** on nearly every page of hub and ledger something is out of the pointer's reach, and "Close" or "Back" does not put away the journal, the mods page, the Chronicle Book, both shops and all five pages of Settings.
 - T's page (19:25 UTC) says the start choice, the map's marks and the photo mode are cured on `claude/cloud-t-p4` 52e00dc245 and that all valley pages are whole there at normal size; the largest text T still had running. This commit does not hold that branch.
 
+**The same test_mouse_business on `claude/cloud-t-p4` fc313bc5: green, all of it (row "T").** The chest, the map's wheel, the farewell and the photo mode work there. Joining T's branch should therefore settle the five reds. Mind that T changed the test as well (some 60 lines), so part of it may be the test's cure; I did not run T's test on this commit.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_pointer_rule | 76ae232f | pass | 122 | 4.7 | 0 |
