@@ -87,7 +87,34 @@ func _grow(kind: String, sd: int, land := 0, state := "abandoned", befell := "",
 	var m := PoiBody.make(spec, visuals)
 	m["all"] = _all_of(m["canvas"], spec.get("dress_canvas"))
 	(m["all"] as PoiCanvas).hooks = (m["canvas"] as PoiCanvas).hooks
+	m["fine"] = _carved([m["canvas"], spec.get("dress_canvas")])
 	return m
+
+
+## What is carved and not of voxels (PoiFine: a rower, a shield): each thing with all that it was told, and how often it stands there.
+static func _carved(on: Array) -> Dictionary:
+	var out := {}
+	for c: PoiCanvas in on:
+		if c == null or not c.has_meta(PoiGem.META):
+			continue
+		for gem: Dictionary in c.get_meta(PoiGem.META):
+			if String(gem["form"]) != "fine":
+				continue
+			var more: Dictionary = (gem.get("more", {}) as Dictionary).duplicate()
+			more.erase("draw")
+			var one := str([gem["what"], (gem["xf"] as Transform3D).origin.snapped(Vector3.ONE * 0.01), more])
+			out[one] = int(out.get(one, 0)) + 1
+	return out
+
+
+## How many carved things stand in one of two and not in the other.
+static func _carved_apart(a: Dictionary, b: Dictionary) -> int:
+	var n := 0
+	for one: String in a:
+		n += maxi(int(a[one]) - int(b.get(one, 0)), 0)
+	for one: String in b:
+		n += maxi(int(b[one]) - int(a.get(one, 0)), 0)
+	return n
 
 
 ## All that is seen of a body: what one can touch, and what hangs about it as a still part without walls (D.dress).
@@ -397,20 +424,25 @@ func _unseen(kind: String, f: Dictionary, more: Array = []) -> Array:
 		digs[(_grow(kind, SEEDS[0], 0, st)["all"] as PoiCanvas).voxel_digest()] = true
 	if digs.size() < (f["states"] as Array).size():
 		out.append("states")
-	var data: PackedByteArray = (_grow(kind, SEEDS[0], 0, st0)["all"] as PoiCanvas).vol.get_data()
+	var before := _grow(kind, SEEDS[0], 0, st0)
+	var data: PackedByteArray = (before["all"] as PoiCanvas).vol.get_data()
 	for u: String in (f["befell"] as Array) + more:
-		var other: PackedByteArray = (_grow(kind, SEEDS[0], 0, st0, u)["all"] as PoiCanvas).vol.get_data()
+		var then := _grow(kind, SEEDS[0], 0, st0, u)
+		var other: PackedByteArray = (then["all"] as PoiCanvas).vol.get_data()
 		var n := 0
 		if other != data:
 			for a in range(0, mini(data.size(), other.size()), 3):
 				n += int(data[a] != other[a])
 		# A third of the voxels looked at: forty of them are a chest, a lamp, a grave's flowers.
-		if n < 40:
-			out.append([u, n * 3])
+		# Or six carved things more or fewer, or otherwise: the shields taken from a rail, a cloth over each face.
+		var fine := _carved_apart(before["fine"], then["fine"])
+		if n < 40 and fine < 6:
+			out.append([u, n * 3, fine])
 	if bool(f.get("blood", true)):
 		var by := {}
 		for gore: String in ["off", "low", "full"]:
-			by[(_grow(kind, SEEDS[0], 0, "abandoned", "", gore)["all"] as PoiCanvas).voxel_digest()] = true
+			var g := _grow(kind, SEEDS[0], 0, "abandoned", "", gore)
+			by[[(g["all"] as PoiCanvas).voxel_digest(), hash(g["fine"])]] = true
 		if by.size() < 3:
 			out.append(["gore", by.size()])
 	return out
@@ -452,6 +484,15 @@ func _planted() -> void:
 	_ok("BBx", _in_bounds(c, f["tall"]).is_empty() and not _in_bounds(c, [1.0, 2.0]).is_empty(), "planted: too tall is caught", _in_bounds(c, f["tall"]))
 	c.fill("stone", 0, c.gy + 12, c.cz, 20, c.gy + 14, c.cz + 3)
 	_ok("BBx", not _in_bounds(c, f["tall"]).is_empty(), "planted: what runs over the edge is caught", _in_bounds(c, f["tall"]))
+	var lone := PoiCanvas.new(c.style, Vector2(4.0, 4.0), 3.0, 1.0, 1, "abandoned", "low")
+	var same := PoiCanvas.new(c.style, Vector2(4.0, 4.0), 3.0, 1.0, 1, "abandoned", "low")
+	for one: PoiCanvas in [lone, same]:
+		PoiGem.open(one)
+		PoiFine.put(one, "rower", Vector3.ZERO, Basis.IDENTITY, {"cloak": "hide", "face": 1})
+	var alike := _carved_apart(_carved([lone]), _carved([same]))
+	((same.get_meta(PoiGem.META) as Array)[0]["more"] as Dictionary)["face"] = 2
+	_ok("BBx", alike == 0 and _carved_apart(_carved([lone]), _carved([same])) == 2 and _carved_apart(_carved([lone]), {}) == 1,
+		"planted: the same carved man counts for nothing, one with another face is seen, and one that is gone")
 	# On the water: a plank that lies on its face and is held by nothing.
 	_empty(c)
 	var wet := PackedInt32Array()
