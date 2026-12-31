@@ -3,6 +3,7 @@
 - 2 pass, 1 not green; SCRIPT ERROR 0
 
 test_tight_camera: superseded by 1231_233452_weapons-lens3-p8, run there on 0a094f28.
+test_whole_or_gone: the four reds are WG2, the same as another runner has on this sha; the lane has a newer commit (weapons-lens3, GT6). test_tight_camera runs there.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
