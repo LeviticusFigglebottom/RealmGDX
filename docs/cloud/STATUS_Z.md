@@ -16,7 +16,7 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
-### OPEN: `claude/cloud-z-p4` 685de01c0ec1adcbef9caaf9be91d16f92b8ccb4
+### OPEN: `claude/cloud-z-p4` fdc1e5fd6be8862e8c9bf3a575a6cbe16595414e
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
@@ -30,12 +30,14 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | SK `cloud-sk-magic-told` 45ad2aef66 | told once, on a card, what of his magic came back | lints |
 | CREATURES `prod-creatures-leap-p4` 3ec7e2ef9b | the leaping dragon's wing out of the ground | lints; GT3's word |
 | U `cloud-u-feet-p4` faa8150929 | the feet that slid in the town | lints |
+| PEOPLE `prod-people-p4` 2b533d6ddf, piece 1 of 3, READY | the key talks to whom the prompt names; bench, purse and carried piece go by the look | lints (three suites listed, SAVES row for talk_scenes: mine) |
+| ROOMS `prod-rooms-p4` 9c31c9e70c, READY | the Flagon's upper floor, rooms number 2 | lints; **moves the bake: `tavern_hall`** |
 
-**On aceb9b5617 (all but the last three):** every script loads, people_harm, **killing_in_the_hall whole** green; the first evening by keys 14 of 15, FE3: he fell 1.5 m beside Marta where the test set him down (AU's trace); mended in the test, runs again now. toll_takers_strike: no verdict, no toll-takers in 25 minutes' walk; runs again longer.
+**A round of 15 suites runs on this sha, after a fresh import.** **On aceb9b5617 (up to AU):** every script loads, people_harm, **killing_in_the_hall whole** green; the first evening by keys 14 of 15, FE3: he fell 1.5 m beside Marta where the test set him down (AU's trace); mended in the test, runs again now. toll_takers_strike: no verdict, no toll-takers in 25 minutes' walk; runs again longer.
 
 **The tools list on 9581ef603f: 117 of 118.** Red: mod_lint, `composer.json` and `ideas.json` have no registry row; DB has the rows on its tip (8b5d63845c), they come with its READY.
 Mine: `watch.json` and `light.json` stood twice in the registry (git did not clash): once now. PS6 of place_shortcuts mended.
-**Waiting, in the lead's order:** pointer and roll key (INTERFACE, MOTION), talk key and choosers, then the menu (PEOPLE), the first evening (QUESTS), the Flagon's upper floor (ROOMS), the king (DUNGEONS), the rider (MOTION), NATURE's old dens; DB's newer commits at its READY. CT's insides only at the lead's word.
+**Waiting, in the lead's order:** pointer and roll key (INTERFACE, MOTION), PEOPLE's pieces 2 and 3 (scenes, menu), the first evening (QUESTS), the king (DUNGEONS), the rider (MOTION), NATURE's old dens; DB's newer commits at its READY. CT's insides only at the lead's word.
 **For batch 13 or 14, not here:** W `cloud-w-stall-join` 6be0ebf871, READY 20:50 UTC; PR `cloud-pr-b13-on11` d815c3fafc (moves `chronicle/`); CREATURES `prod-creatures-b13` 5256f41926; SK `cloud-sk-magic12` 9a9e4dfb5c, READY; U `cloud-u-killing` 237c6a6a77, READY (U advises the build after; the lead's word).
 **What I take: a sha with the word READY.** Order when they come: INTERFACE (`prod-pointer`, not T's beside it), DUNGEONS' king, N, PEOPLE, WEAPONS, MOTION, CREATURES, ROOMS, QUESTS, MQ, AU, T. Tried together at 18:55 UTC: only small clashes (written to the five it concerns). X's rooms, stall and join14 are held as W asks (they carry baae5cedf1).
 
