@@ -1,6 +1,6 @@
-# Result 1231_232434_weapons-lens2-p8_gt6 (part, 4 to come, by GT6)
+# Result 1231_232434_weapons-lens2-p8_gt6 (part, 3 to come, by GT6)
 - branch: claude/prod-weapons-p8 @ 0ab33d31; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_whole_or_gone, test_room_lens, test_tight_camera, test_near_things, test_wall_camera, test_room_lens_places, 23:26 UTC. **What is not named here is free.**
 
@@ -13,6 +13,7 @@ On d64432c0 his own view had begun to take over at such an arm (0.38 at 0.58 m);
 |---|---|---|---|---|---|
 | test_whole_or_gone | 0ab33d31 | **FAIL** rc=4 | 172 | 3.5 | 0 |
 | test_tight_camera | 0ab33d31 | **FAIL** rc=6 | 102 | 3.5 | 0 |
+| test_near_things | 0ab33d31 | pass | 110 | 3.9 | 0 |
 
 **test_whole_or_gone** @ 0ab33d31 (rc=4, 172 s)
 ```
