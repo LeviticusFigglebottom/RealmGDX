@@ -1,4 +1,4 @@
-# Result 1231_174210_dungeons-king-p4_gt3 (part, 1 to come, 18:17 UTC, by GT3)
+# Result 1231_174210_dungeons-king-p4_gt3 (part, 1 to come, 18:18 UTC, by GT3)
 - branch: claude/prod-dungeons-trial-p4 @ 141b356d2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: roost.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -13,6 +13,8 @@ TABLE game out2 reader new won 10 of 10   [duel2_guard_out2]
 TABLE game out1 reader new won 0 of 10   [duel2_stranger_out1]
 TABLE game out2 reader new won 0 of 10   [duel2_stranger_out2]
 ```
+
+**The good dodger and the guard win 10 of 10 with out1 and with out2; the stranger 0 of 10 with both.** Blows held apart or not (out1z, out2z) makes no difference to the count: 10 of 10. On the preview (blows_apart_s 0.6, all three rowers out) the dodger won 0 of 10. The same with fewer draughts and other readers: RES_1231_180618_dungeons-middling-p4_gt3, RES_1231_175412_dungeons-players-p4_gt3. The newer roost.gd's answer, why its marked spot cannot be reached, is in the latter.
 
 **Every line, whole, of the runs that have ended:**
 
