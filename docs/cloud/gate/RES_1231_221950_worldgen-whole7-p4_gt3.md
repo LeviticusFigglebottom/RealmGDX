@@ -1,11 +1,11 @@
-# Result 1231_221950_worldgen-whole7-p4_gt3 (part, 1 to come, 22:31 UTC, by GT3)
+# Result 1231_221950_worldgen-whole7-p4_gt3 (part, 5 to come, 22:32 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try28-p4 @ 2e0049350; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_towns_whole_only_free_cities_1_free_cities_2_free_cities_3_free_cities_4.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_hamlets_whole, test_settlement_placement, test_towns_whole_only_free_cities_1_free_cities_2_free_cities_3_free_cities_4, test_towns_whole_only_frontier_colonies_1_frontier_colonies_2_frontier_colonies_3_frontier_colonies_4, test_towns_whole_only_shattered_provinces_1_shattered_provinces_2_shattered_provinces_3_shattered_provinces_4.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Plan: `claude/cloud-gt3-plans`, docs/cloud/gate/files/plans_1231_221950_a.tar.gz (old_empire:1:5).**
 
-**test_every_script_loads green: the rest is open.** Mine: test_towns_whole old_empire, dark_age, free_cities. Free: frontier_colonies, shattered_provinces, test_settlement_placement, test_hamlets_whole, test_house_trades, test_settlement_people, test_quarter_things, test_biome_looks. Please name what you take.
+**test_every_script_loads green: the rest is open.** Mine: all five lists of test_towns_whole, test_settlement_placement, test_hamlets_whole. Free: test_house_trades, test_settlement_people, test_quarter_things, test_biome_looks. Please name what you take.
 
 **FAIL lines uncut** (a list without a line here has not ended or is green):
 
