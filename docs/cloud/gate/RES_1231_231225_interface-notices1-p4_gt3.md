@@ -11,7 +11,7 @@ SCRIPT ERROR: Invalid call. Nonexistent function 'is_visible_in_tree' in base 'C
    [1] tick (valley_first_hour.gd:527)   [2] _process (living_valley.gd:2467)
 ```
 
-Line 536 came with 56c21c6b9. ValleyHUD is a CanvasLayer; that class has `visible`, not `is_visible_in_tree()` (a CanvasItem's). Two effects: the hint for the badly hurt can never come, and each time the goal line's clock runs out the rest of that frame's LivingValley._process after line 2467 is skipped. test_every_script_loads cannot see it: it is found only when it runs. The other lanes' tips (quests, pointer, people-menu, cloud-z-p4, dungeons) do not have the line. **Every suite of this commit that plays in the valley will show these errors.**
+Line 536 came with 56c21c6b9. ValleyHUD is a CanvasLayer; that class has `visible`, not `is_visible_in_tree()` (a CanvasItem's). The effect: the hint for the badly hurt can never come, and the error is written each time the goal line's clock runs out. (My first note also said that the rest of the frame is skipped; that was wrong: only _hurt_hint itself ends, its callers go on.) test_every_script_loads cannot see it: it is found only when it runs. The other lanes' tips (quests, pointer, people-menu, cloud-z-p4, dungeons) do not have the line. **Every suite of this commit that plays in the valley will show these errors.**
 
 
 1 pass, 0 not; SCRIPT ERROR lines 21; leaks at exit: none
