@@ -81,8 +81,12 @@ func _bearing(i: int) -> float:                          # of the nth stone, in 
 	return way * (0.62 + (TAU - 1.24) * float(i) / float(STONES - 1))
 
 
-func _stone_at(i: int, r: float) -> Vector3:
-	var b := _bearing(i)
+const ASIDE := [0, 1, -1, 2, -2]                          # so many eighths of the way to its neighbour it may stand aside
+
+
+## The nth stone `r` metres out; `aside`: an eighth of the way to its neighbour, so many times.
+func _stone_at(i: int, r: float, aside := 0) -> Vector3:
+	var b := _bearing(i) + float(aside) * (TAU - 1.24) / float(STONES - 1) / 8.0
 	var q := mid + PoiBody.turn(Vector2(sin(b), cos(b)) * r, yaw)
 	return Vector3(q.x, PlaceMoments.ground(lv, Vector3(q.x, floor_y, q.y)), q.y)
 
@@ -102,6 +106,27 @@ func _rideable(a: Vector3, b: Vector3) -> bool:
 			var w := t.water_y(Vector3(p.x, g, p.z))
 			if is_finite(w) and w > g + 0.3 or not t.inside(p.x, p.z):
 				return false
+	return _nothing_between(a, b)
+
+
+## Does nothing solid stand in the straight way, as high as a horse's chest: a wall, a crag's foot, a house.
+func _nothing_between(a: Vector3, b: Vector3) -> bool:
+	var body := lv.get(&"player_actor") as Node3D
+	if body == null or not body.is_inside_tree():
+		return true
+	var up := Vector3(0.0, 1.3, 0.0)
+	var from := Vector3(a.x, PlaceMoments.ground(lv, a), a.z)
+	var n := maxi(int(flat(a, b) / 8.0), 1)
+	for i in range(1, n + 1):
+		var to := a.lerp(b, float(i) / float(n))
+		to.y = PlaceMoments.ground(lv, to)
+		var q := PhysicsRayQueryParameters3D.create(from + up, to + up, 1)
+		if body is CollisionObject3D:
+			q.exclude = [(body as CollisionObject3D).get_rid()]
+		var hit := body.get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.7:      # (a swell of the land is no wall)
+			return false
+		from = to
 	return true
 
 
@@ -117,12 +142,21 @@ func _set_stones() -> void:
 	for i in STONES:
 		if num("s%d" % i) == 0:
 			var best := float(OUTS[-1])
-			for r: float in OUTS:
-				if _rideable(was, _stone_at(i, r)):
-					best = r
+			var side := 0
+			for k: int in ASIDE:
+				var found := false
+				for r: float in OUTS:
+					if _rideable(was, _stone_at(i, r, k)):
+						best = r
+						side = k
+						found = true
+						break
+				if found:
 					break
 			put("s%d" % i, int(best))
-		_pts.append(_stone_at(i, float(num("s%d" % i))))
+			if side != 0:
+				put("a%d" % i, side)
+		_pts.append(_stone_at(i, float(num("s%d" % i)), num("a%d" % i)))
 		was = _pts[i]
 	_pts.append(goal())
 	_legs = PackedFloat32Array()
