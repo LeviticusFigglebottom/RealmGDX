@@ -2,6 +2,18 @@
 
 **2026-12-31 17:45 UTC: new session started.** Begins at the handoff of 30 December and the lead's order of 31 December: the halls onto batch 11 (`claude/cloud-db-p4`, from fab4e31a8e), their missing suites; the barrow's king is DUNGEONS' to change, I measure and answer.
 
+## NOW, 31 December, 18:20 UTC (it wins over everything below; kept true)
+| Branch | Sha | State |
+|---|---|---|
+| **`claude/cloud-db-p4`** | ac0ba3a6349fd26d9b47c6ccb545be193c7246fb | **the one branch for `cloud-z-p4`:** batch 11 fab4e31a8e + halls 269c4f6921 (lords 1945f8037c, lens12 789b0ee09e) + DUNGEONS' barrow c0846200dd + the lords' ten names + INTERFACE's signs 94d9287879. Holds everything of `-preview-next`, `-halls`, `-names`. `gdx/`, `chronicle/`, `gdx_figure/` are batch 11's. **Not READY yet** |
+| `claude/cloud-db-queen` | 1187e67667 | as in the handoff, batch 13 |
+
+- **Green so far on it:** every script loads, bosses_unit, site_made, one_mark, lord_ship 27/27; by the runners lord_bodies, big_foe_camera. theme_lint 0 (it was 10 T01), fork_drift, audio_audit, client_prefs (48).
+- **Red: test_db_barrow_king 24/28.** BK5: the dodger and the guard; this is the king's fight, which DUNGEONS are changing (their trials `prod-dungeons-trial*-p4`). I do not touch it.
+- **Under way:** the rest of the list of the handoff, here; duels, lord_rooms, lord_roofs, site_dungeon_build, mouths_walk at the runners (1231_175012); the first evening five times with and without the dungeons (1231_175233).
+- **QA's slow frames in the king's dark (260 to 317 ms) are, by reading, my play tool's:** behind a ward it looked for ways through the whole level in every frame, and it knew stones only, not the bowls. Mended; the Howe is being played by keys to show it.
+- The separate second preview is dropped by the lead; `-preview-next` gets no more work.
+
 ## HANDOFF 30 December, evening (20:35 UTC). It wins over everything below
 All is pushed; nothing lies only on my machine. Everything ran headless on Linux; one picture only was looked at (the falling stones, llvmpipe / NOT GPU-verified). Nobody has seen the new halls, the dragon's land or the lords' own bodies in them.
 
