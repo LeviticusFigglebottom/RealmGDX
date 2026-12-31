@@ -9,7 +9,7 @@ while True:
             L=open(f,errors='replace').read().split('\n')[:-1]; n=os.path.basename(f)[:-4]; run=not os.path.exists(f[:-4]+'.json'); M=[]; blk=False
             for l in L:
                 if (l.startswith('ROOST') or 'before the riddles' in l): blk=True
-                if rx.match(l) or 'SCRIPT ERROR' in l or (n in('roost','MY_COPY_roost') and blk): M.append(l[:3000])
+                if rx.match(l) or 'SCRIPT ERROR' in l or (n in('roost','MY_COPY_roost') and blk): M.append(l[:60000])
             T+=[l+('' if n.startswith('lords') else f'   [{n}]') for l in M if l.startswith('TABLE')]
             A.append((n+(' (still running)' if run else ''),M,run))
         if not T and not any(m for _,m,r in A if not r): continue

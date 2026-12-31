@@ -8,6 +8,8 @@ for f in glob.glob('/home/user/w/hub/docs/cloud/gate/RES_*_gt3.md'):
     for m in re.finditer(r'^\| ([\w.-]+)[^|]*\| [^|]*\| (\d+) \| ([\d.]+) \|',t,re.M): pk[m[1]]=max(pk.get(m[1],0),float(m[3]))
 for f in glob.glob('/home/user/w/res/*/*.json'):
     d=json.load(open(f)); n=d['name'].split('.')[0]; pk[n]=max(pk.get(n,0),d['peak'] if d['peak']!='-' else 0)
+try: CP=json.load(open('/home/user/w/core_peaks.json'))
+except Exception: CP={}
 c=0
 for f in glob.glob('/home/user/w/q/*.json'):
     try: d=json.load(open(f))
@@ -15,7 +17,7 @@ for f in glob.glob('/home/user/w/q/*.json'):
     n=d['name'].split('.')[0]
     if n=='data_tools': d['mem']=1.0; json.dump(d,open(f,'w')); continue
     if n in pk and pk[n]<12 and not d.get('alone'):
-        d['mem']=max(3.5,round(pk[n]+.4,1)); c+=1
+        d['mem']=CP[n] if n in CP else max(3.5,round(pk[n]+.1,1)); c+=1
         import os
         if os.path.exists(f): json.dump(d,open(f+'.t','w')); os.replace(f+'.t',f)
 print(len(pk),'peaks,',c,'jobs set')

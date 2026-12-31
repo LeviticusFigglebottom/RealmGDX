@@ -2,7 +2,7 @@
 """push.py : every 60 s write RES files for requests named in reqs.json {req:{branch,commit,file,head}} whose results changed; push."""
 import json,glob,subprocess,time,os
 
-W='/home/user/w'; seen={}; hb=time.time()
+W='/home/user/w'; seen={}; hb=float(open(W+'/hb').read()) if os.path.exists(W+'/hb') else time.time()
 def load(p):
     for _ in range(40):
         try: return json.load(open(p))
@@ -22,7 +22,7 @@ while True:
         # big lists push at most every ten minutes
         if q+len(run)>60 and time.time()-i.get('_t',seen.get(r+'_t',0))<240: continue
         t=subprocess.run(['python3',W+'/table.py',r],capture_output=True,text=True).stdout
-        st='final' if q+len(run)==0 else f'part, {q+len(run)} to come'
+        st='FINAL' if q+len(run)==0 else f'part, {q+len(run)} to come'
         f=i.get('file',f'docs/cloud/gate/RES_{r}.md'); p=f'{W}/stage/{f}'; os.makedirs(os.path.dirname(p),exist_ok=True); keep=''
         if i.get('keep'): keep='\n\n## From the earlier sessions\n\n'+open(i['keep']).read().rstrip()+'\n'
         todo=sorted(set(run+[load(x)['name'] for x in glob.glob(f'{W}/q/*_{r}__*.json') if os.path.exists(x)])-{'direct'}); held=('**Still GT3\'s, running or waiting: '+', '.join(todo)+'.** Whoever takes one of these: name it in your RES file, and it leaves this list.\n\n') if todo else ''
@@ -35,7 +35,7 @@ while True:
         seen[r]=key; seen[r+'_t']=time.time(); files.append(f); names.append(f'{r} {st}')
     line=''
     if time.time()-hb>1080:
-        rr=load(W+'/running.json'); line='heartbeat (running: '+(', '.join(x['req']+' '+x['name'] for x in rr) or 'nothing')+f"; {len(glob.glob(W+'/q/*.json'))} waiting)"; hb=time.time()
+        rr=load(W+'/running.json'); line='heartbeat (running: '+(', '.join(x['req']+' '+x['name'] for x in rr) or 'nothing')+f"; {len(glob.glob(W+'/q/*.json'))} waiting)"; hb=time.time(); open(W+'/hb','w').write(str(hb))
     if files or line:
         o=subprocess.run([W+'/say.sh','GT3: '+('; '.join(names) or 'heartbeat'),line]+files,capture_output=True,text=True); 
         if 'pushed' not in o.stdout:

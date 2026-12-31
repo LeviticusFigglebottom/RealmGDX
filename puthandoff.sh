@@ -12,7 +12,7 @@ i=s.index('\n## HANDOFF')+1; open(p,'w').write(s[:i]+h+s[i:])
 P
   git add docs/cloud/STATUS_GT3.md; git diff --cached --quiet && { echo nothing; exit; }
   git commit -q -m "GT3: handoff of the second session of 30 December" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01F3vrULpGASCkP2vRXHzmtE"
+Claude-Session: https://claude.ai/code/session_01UPFyE6Sf1MRHU7fkHyYwHT"
   git push -q origin HEAD:claude/cloud-hub 2>/dev/null && { echo pushed; git show --stat HEAD | tail -2; exit; }
   sleep $((RANDOM%4))
 done; echo PUSH-FAILED
