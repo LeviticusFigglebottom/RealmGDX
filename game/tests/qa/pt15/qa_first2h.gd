@@ -201,6 +201,7 @@ func law_() -> void:
 
 func follow(stop := 1.4) -> bool:
 	await law_()
+	await five()
 	var there := await super.follow(stop)
 	if there and step() in ["", "done"] and (p.hud_prompt().containsn("speak with") or p.hud_prompt().containsn("talk to")):
 		await p.key("E")
@@ -209,6 +210,22 @@ func follow(stop := 1.4) -> bool:
 		await matter()
 		await p.close_all()
 	return there
+
+
+## The lead's five questions of 31 December, asked at every new goal: what am I doing, for whom, why, how big, by when? The answer as the screen
+## gives it: the goal line, the card beside it and the journal's right-hand page. To be read by eyes, not judged here.
+var asked_five := {}
+func five() -> void:
+	var g := p.goal()
+	if g == "" or asked_five.has(g):
+		return
+	asked_five[g] = true
+	var cd := on_screen()
+	await p.key("J")
+	await p.idle(1.0)
+	var j := on_screen().filter(func(x: String) -> bool: return not cd.has(x) and x.length() > 12)
+	print("[five] %s | GOAL '%s' | BESIDE IT %s | JOURNAL %s" % [p.clock_str(), g, " / ".join(PackedStringArray(cd.filter(func(x: String) -> bool: return x.length() > 12 and x != g))).left(500), " / ".join(PackedStringArray(j)).left(1500)])
+	await p.close_all()
 
 
 func page(k: String) -> void:
