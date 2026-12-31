@@ -691,6 +691,14 @@
     "hop_m": 1.35,
     "stamina": 18,
     "cooldown": 0.25,
+    "roll": {
+      "doc": "The third person's roll by what he bears, light to heavy: from and to how many kg, seconds, times the table's distance_m. With his eyes on one foe and less than step_under of that load it is a quick step. others: the load of whoever nobody weighs.",
+      "kg": [6.0, 34.0],
+      "time": [0.58, 0.84],
+      "far": [1.55, 1.1],
+      "step_under": 0.35,
+      "others": 0.4
+    },
     "armour_scaling": "hop_m x (1 - 0.4 x load_frac); iframes unchanged"
   }
 }
