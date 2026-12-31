@@ -208,5 +208,28 @@ func _go() -> void:
 		back += 1 if (g2 as GeometryInstance3D).layers != 0 else 0
 	ok(back > 0, "F1 and the figure is drawn again afterwards", "%d parts" % back)
 	ok(root.get_viewport().get_camera_3d() == pc.cam, "F1 the player's own view comes back when the conversation closes", "%s panel %s" % [root.get_viewport().get_camera_3d(), sc.panel.visible])
+
+	# F4: somebody on his way stops for a talk, is sent nowhere during it, and goes on after it
+	harl.set(&"seat_pos", harl.global_position + Vector3(3.0, 0.0, 0.0))
+	var walked := []
+	for planted: bool in [true, false]:
+		harl.get_script().planted_walks_on = planted
+		harl.set(&"walk_to", harl.global_position + Vector3(-3.0 if planted else 3.0, 0.0, 0.0))
+		harl.set(&"walk_then", &"stand")
+		harl.set(&"talk_to", a)
+		harl.set(&"mode", &"walk")
+		a.global_position = harl.global_position + Vector3(0.0, 0.1, -1.5)
+		b.teleported(a)
+		var from := harl.global_position
+		await frames(60)
+		b.refresh_schedule(false)
+		await frames(10)
+		walked.append(harl.global_position.distance_to(from))
+	harl.get_script().planted_walks_on = false
+	var stood := harl.global_position
+	harl.set(&"talk_to", null)
+	await frames(60)
+	ok(float(walked[1]) < 0.3 and harl.global_position.distance_to(stood) > 0.4, "F4 spoken to on his way he stops, and goes on when the talk is over", "%s then %.2f m" % [walked, harl.global_position.distance_to(stood)])
+	ok(float(walked[0]) > 0.75, "F4 planted: without it he walks out of the picture", str(walked))
 	print("FOLLOW-UPS %s %d/%d" % ["PASS" if fails == 0 else "FAIL", checks - fails, checks])
 	quit(fails)

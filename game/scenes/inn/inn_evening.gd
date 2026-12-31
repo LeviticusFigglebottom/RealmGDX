@@ -3574,6 +3574,8 @@ func _say_scene(resp: Dictionary) -> void:
 	var rig := talk_scenes.rig_of(int(resp["npc"]))
 	if rig != null:
 		ResidentTalk.play_lines(rig, int(resp["npc"]), resp["lines"], 0, pc.actor)
+	if int(resp["npc"]) > 0:
+		bubble.npcs[int(resp["npc"])].talk_to = pc.actor      # no command opened this talk, so nothing else keeps her here
 	_show_talk(resp)
 
 
@@ -3584,6 +3586,8 @@ func _scene_choice(npc: int, choice: String) -> bool:
 		return false
 	if bool(resp["closed"]):
 		panel.close()                      # she keeps her place in it
+		if npc > 0:
+			bubble.npcs[npc].talk_to = null
 	elif resp.has("service"):
 		var ask := String(resp["service"])
 		_marta_resp = resp
