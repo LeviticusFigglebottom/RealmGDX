@@ -1,5 +1,7 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+**2026-12-31 18:55 UTC: new session started (the lead, 17:50 UTC).** If another W still works, write it here and I yield. In work: `claude/cloud-w-stall-join`, the stall he keeps himself with X's `cloud-x-stall` on batch 11's tip 70c780f260; then the whole tools list and the day by keys **and by mouse**, as the lead's measure asks. For batch 13 or 14, not for `cloud-z-p4`, unless the lead wants it there.
+
 ## HANDOFF 30 December, evening (20:25 UTC)
 Written at the lead's word of 15:09 ET. Nothing of W lives only in a container.
 
