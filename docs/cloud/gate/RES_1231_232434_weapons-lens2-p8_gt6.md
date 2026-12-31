@@ -1,6 +1,6 @@
-# Result 1231_232434_weapons-lens2-p8_gt6 (part, 1 to come, by GT6)
+# Result 1231_232434_weapons-lens2-p8_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-weapons-p8 @ 0ab33d31; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_whole_or_gone, test_room_lens, test_tight_camera, test_near_things, test_wall_camera, test_room_lens_places, 23:26 UTC. **What is not named here is free.**
 
@@ -19,6 +19,7 @@ On d64432c0 his own view had begun to take over at such an arm (0.38 at 0.58 m);
 | test_tight_camera | 0ab33d31 | **FAIL** rc=6 | 102 | 3.5 | 0 |
 | test_near_things | 0ab33d31 | pass | 110 | 3.9 | 0 |
 | test_wall_camera | 0ab33d31 | pass | 60 | 3.5 | 0 |
+| test_room_lens_places [--fixed-fps 60] | 0ab33d31 | **FAIL** rc=-15 | 295 | 5.3 | 0 |
 
 **test_whole_or_gone** @ 0ab33d31 (rc=4, 172 s)
 ```
@@ -45,4 +46,21 @@ ROOM LENS: 24 checks, 2 failed
   [FAIL] TC1 :: 1.5 m shaft, indoors, his back: nearest drawn head 0.50 m (yaw 0 pitch -0.3 arm 0.60 his own view 0.00), not drawn in 0 of 24 looks
   [FAIL] TC1 :: 1.5 m shaft, indoors, his face: nearest drawn head 0.50 m (yaw 0 pitch 0.3 arm 0.59 his own view 0.00), not drawn in 0 of 24 looks
 TIGHT CAMERA: 37 checks, 6 failed
+```
+
+**test_room_lens_places [--fixed-fps 60]** @ 0ab33d31 (rc=-15, 295 s)
+```
+... last lines:
+LENS flagon: 560 ticks, ROOM 96 %, OUT 0 %, between 3.6 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 1.21 m, nearer than 0.8 m 0.0 %; in or behind a wall 0 ticks ; people half gone 0 ticks, more than one gone 0
+LENS cottage: 1348 ticks, ROOM 88 %, OUT 7 %, between 4.6 %, cut above the hips 0.0 %, 2 changes; nearest wall before the lens 0.03 m, nearer than 0.8 m 1.5 %; in or behind a wall 8 ticks 502 at -0.3/0.0/-0.7 arm 1.91 own 0.0 mix 0.0 R; 668 at -1.8/0.0/-3.6 arm 0.68 own 0.0 mix 0.0 R; 910 at 1.6/1.0/-2.1 arm 2.06 own 0.0 mix 0.0 R; 911 at 1.6/1.0/-2.1 arm 2.02 own 0.0 mix 0.0 R; 912 at 1.6/1.0/-2.1 arm 1.92 own 0.0 mix 0.0 R; 913 at 1.7/1.0/-2.1 arm 1.79 own 0.0 mix 0.0 R; 914 at 1.7/1.0/-2.1 arm 1.64 own 0.0 mix 0.0 R; 1109 at -0.4/2.5/-1.6 arm 3.26 own 0.0 mix 0.0 R; ; people half gone 0 tic
+LENS home: 1204 ticks, ROOM 89 %, OUT 0 %, between 11.4 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.07 m, nearer than 0.8 m 6.9 %; in or behind a wall 28 ticks 266 at -2.7/0.5/1.3 arm 0.91 own 0.0 mix 0.0 R; 267 at -2.7/0.5/1.3 arm 0.94 own 0.0 mix 0.0 R; 312 at -2.7/0.5/1.3 arm 0.80 own 0.0 mix 0.0 R; 347 at -2.7/0.5/1.3 arm 0.82 own 0.0 mix 0.0 R; 348 at -2.7/0.5/1.3 arm 0.82 own 0.0 mix 0.0 R; 349 at -2.7/0.5/1.3 arm 0.83 own 0.0 mix 0.0 R; 351 at -2.7/0.5/1.3 arm 0.93 own 0.0 mix 0.0 R; 352 at -2.7/0.5/1.3 arm 0.94 own 0.0 mix 0.0 R; 354 at -2.7/0.5/1.3 arm 0.95 
+LENS flagon: 1017 ticks, ROOM 93 %, OUT 0 %, between 7.0 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.12 m, nearer than 0.8 m 0.3 %; in or behind a wall 2 ticks 897 at -4.5/0.0/-3.1 arm 0.98 own 0.0 mix 0.0 R; 898 at -4.5/0.0/-3.1 arm 1.00 own 0.0 mix 0.0 R; ; people half gone 0 ticks, more than one gone 0
+LENS cottage: 1348 ticks, ROOM 88 %, OUT 7 %, between 4.6 %, cut above the hips 0.0 %, 2 changes; nearest wall before the lens 0.03 m, nearer than 0.8 m 1.5 %; in or behind a wall 8 ticks 502 at -0.3/0.0/-0.7 arm 1.91 own 0.0 mix 0.0 R; 668 at -1.8/0.0/-3.6 arm 0.68 own 0.0 mix 0.0 R; 910 at 1.6/1.0/-2.1 arm 2.06 own 0.0 mix 0.0 R; 911 at 1.6/1.0/-2.1 arm 2.02 own 0.0 mix 0.0 R; 912 at 1.6/1.0/-2.1 arm 1.92 own 0.0 mix 0.0 R; 913 at 1.7/1.0/-2.1 arm 1.79 own 0.0 mix 0.0 R; 914 at 1.7/1.0/-2.1 arm 1.64 own 0.0 mix 0.0 R; 1109 at -0.4/2.5/-1.6 arm 3.26 own 0.0 mix 0.0 R; ; people half gone 0 tic
+LENS home: 1204 ticks, ROOM 89 %, OUT 0 %, between 11.4 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.07 m, nearer than 0.8 m 6.9 %; in or behind a wall 28 ticks 266 at -2.7/0.5/1.3 arm 0.91 own 0.0 mix 0.0 R; 267 at -2.7/0.5/1.3 arm 0.94 own 0.0 mix 0.0 R; 312 at -2.7/0.5/1.3 arm 0.80 own 0.0 mix 0.0 R; 347 at -2.7/0.5/1.3 arm 0.82 own 0.0 mix 0.0 R; 348 at -2.7/0.5/1.3 arm 0.82 own 0.0 mix 0.0 R; 349 at -2.7/0.5/1.3 arm 0.83 own 0.0 mix 0.0 R; 351 at -2.7/0.5/1.3 arm 0.93 own 0.0 mix 0.0 R; 352 at -2.7/0.5/1.3 arm 0.94 own 0.0 mix 0.0 R; 354 at -2.7/0.5/1.3 arm 0.95 
+LENS flagon: 1906 ticks, ROOM 96 %, OUT 0 %, between 3.7 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.12 m, nearer than 0.8 m 0.2 %; in or behind a wall 2 ticks 897 at -4.5/0.0/-3.1 arm 0.98 own 0.0 mix 0.0 R; 898 at -4.5/0.0/-3.1 arm 1.00 own 0.0 mix 0.0 R; ; people half gone 0 ticks, more than one gone 0
+delve: 5000 places to stand, far (-114, 0, -10), tight (-114, 0, -10) (1.32), up <null>, down <null>
+LENS cottage: 1348 ticks, ROOM 88 %, OUT 7 %, between 4.6 %, cut above the hips 0.0 %, 2 changes; nearest wall before the lens 0.03 m, nearer than 0.8 m 1.5 %; in or behind a wall 8 ticks 502 at -0.3/0.0/-0.7 arm 1.91 own 0.0 mix 0.0 R; 668 at -1.8/0.0/-3.6 arm 0.68 own 0.0 mix 0.0 R; 910 at 1.6/1.0/-2.1 arm 2.06 own 0.0 mix 0.0 R; 911 at 1.6/1.0/-2.1 arm 2.02 own 0.0 mix 0.0 R; 912 at 1.6/1.0/-2.1 arm 1.92 own 0.0 mix 0.0 R; 913 at 1.7/1.0/-2.1 arm 1.79 own 0.0 mix 0.0 R; 914 at 1.7/1.0/-2.1 arm 1.64 own 0.0 mix 0.0 R; 1109 at -0.4/2.5/-1.6 arm 3.26 own 0.0 mix 0.0 R; ; people half gone 0 tic
+LENS home: 1204 ticks, ROOM 89 %, OUT 0 %, between 11.4 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.07 m, nearer than 0.8 m 6.9 %; in or behind a wall 28 ticks 266 at -2.7/0.5/1.3 arm 0.91 own 0.0 mix 0.0 R; 267 at -2.7/0.5/1.3 arm 0.94 own 0.0 mix 0.0 R; 312 at -2.7/0.5/1.3 arm 0.80 own 0.0 mix 0.0 R; 347 at -2.7/0.5/1.3 arm 0.82 own 0.0 mix 0.0 R; 348 at -2.7/0.5/1.3 arm 0.82 own 0.0 mix 0.0 R; 349 at -2.7/0.5/1.3 arm 0.83 own 0.0 mix 0.0 R; 351 at -2.7/0.5/1.3 arm 0.93 own 0.0 mix 0.0 R; 352 at -2.7/0.5/1.3 arm 0.94 own 0.0 mix 0.0 R; 354 at -2.7/0.5/1.3 arm 0.95 
+LENS flagon: 1906 ticks, ROOM 96 %, OUT 0 %, between 3.7 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens 0.12 m, nearer than 0.8 m 0.2 %; in or behind a wall 2 ticks 897 at -4.5/0.0/-3.1 arm 0.98 own 0.0 mix 0.0 R; 898 at -4.5/0.0/-3.1 arm 1.00 own 0.0 mix 0.0 R; ; people half gone 0 ticks, more than one gone 0
+LENS delve: 1442 ticks, ROOM 95 %, OUT 0 %, between 5.2 %, cut above the hips 5.5 %, 0 changes; nearest wall before the lens 1.55 m, nearer than 0.8 m 0.0 %; in or behind a wall 7 ticks 1213 at -8220.3/7.6/121.2 arm 0.60 own 0.0 mix 0.0 O; 1214 at -8220.3/7.6/121.2 arm 0.60 own 0.0 mix 0.0 O; 1215 at -8220.3/7.6/121.2 arm 0.60 own 0.0 mix 0.0 O; 1216 at -8220.3/7.6/121.2 arm 0.60 own 0.0 mix 0.0 O; 1217 at -8220.3/7.6/121.2 arm 0.60 own 0.0 mix 0.0 O; 1218 at -8220.3/7.6/121.2 arm 0.60 own 0.0 mix 0.0 O; 1219 at -8220.3/7.5/121.2 arm 0.60 own 0.0 mix 0.0 O; ; people half gone 0 ticks, more tha
 ```
