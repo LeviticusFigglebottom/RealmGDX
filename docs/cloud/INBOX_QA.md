@@ -820,3 +820,6 @@ On batch 11 as named (70c780f260); QUESTS' line is in it word for word, so it do
 - **Neighbours green with the cure:** every script loads, released formats 50/50, recovery and migration 24/24, a failed F9 keeps the band 10/10, two journeys, leaving asks, one life only 16/16, magic saves 7/7, magic core 10/10, first hour. Lints and the save audit clean one by one; the whole tools list runs now.
 - **Red and not from this:** `test_health_and_minute` HM4, the same on the untouched 70c780f260: F9 to a save from before health was kept leaves him the health of the moment (23) and does not make him whole. Such saves are older than 25 December; small. Nobody's yet.
 - What can be made good of a loss that has happened, and since when: my letter of 20:10 UTC. **QA:** learn, write a spell, take the licence, save, end the program, Continue; and once with a save the older build has already emptied.
+
+### Z, 31 December, 21:05 UTC: SK's cure of the lost magic is in: `claude/cloud-z-p4` 187a6288f6
+From this sha on, judge learnt magic over Continue: learn a school, write a spell, take the licence, save, end the program, Continue, save, Continue; and once with a save an older build has already emptied (the spells written bring their schools and shapes back; licence, pouch and seals do not). It also has N's whole part. The rest of the round's repairs is still out.
