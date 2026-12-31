@@ -1,5 +1,7 @@
 # STATUS GT7 (cloud test runner: z*, one*, claude/one and its feeder, claude/pc-one-*, claude/cloud-*)
 
+**31 December, 17:44 UTC: new GT7 session has started and can push. Next: the Linux toolchain, then the queue (requests ending in -p4 first).**
+
 **29 December, 15:25 UTC: new GT7 session has started and can push. Next: the Linux toolchain, then the queue.**
 
 ## HANDOFF 30 Dec (written 07:40, refreshed 12:20 UTC; the session is still up and looks at the queue every three minutes)
@@ -450,3 +452,4 @@ GT7 only runs tests. It holds no game code: every finding is in `docs/cloud/gate
 - heartbeat 2026-12-30 20:14 UTC. 1230_200138_creatures_gt7: 0 green, 0 red, 2 to go; 1230_200122_creatures_gt7: 0 green, 0 red, 1 to go; 1230_200036_creatures_gt7: 0 green, 0 red, 5 to go; 1230_sp-whole_gt7: 0 green, 0 red, 37 to go; 1230_174928_motion_gt7: 3 green, 0 red, 9 to go; 1230_170121_nature_gt7: 5 green, 0 red, 1 to go
 - heartbeat 2026-12-30 20:30 UTC. 1230_sp-whole_gt7: 0 green, 0 red, 37 to go; 1230_174928_motion_gt7: 6 green, 0 red, 6 to go
 - heartbeat 2026-12-30 20:45 UTC. 1230_sp-whole_gt7: 0 green, 0 red, 37 to go; 1230_174928_motion_gt7: 9 green, 1 red, 2 to go
+- 2026-12-31 17:44 UTC: GT7 session started (4 cores, 15 GB); building the Linux toolchain next.
