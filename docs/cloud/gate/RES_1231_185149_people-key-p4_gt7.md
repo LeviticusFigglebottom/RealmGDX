@@ -1,12 +1,16 @@
 # RES 1231_185149_people-key-p4_gt7
-- **in work, 4 to go**, GT7, 2026-12-31 19:01 UTC. claude/prod-people-p4 cfab5336f. **Taken by GT7, 18:54 UTC: test_talk_scenes, test_talk_face_hamlet, test_talk_face_valley, test_talk_named.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2026-12-31 19:03 UTC. claude/prod-people-p4 cfab5336f. **Taken by GT7, 18:54 UTC: test_talk_scenes, test_talk_face_hamlet, test_talk_face_valley, test_talk_named.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **2 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
 ## Red
-none
+- `test_talk_scenes` rc 1, 133 s, 0 SCRIPT ERROR, peak 6129 MB, 0 beside at start
+    - [FAIL] TS6 :: a click on Leave leaves -- nothing of LeaveButton, mouse mode 0, at (1217.5, 702.5) in (2.0, 2.0)
+    - [FAIL] TS9 :: the mouse leaves; after the end: her usual menu, the bed in it -- [false, "nothing of LeaveButton, mouse mode 0, at (1293.5, 656.5) in (2.0, 2.0)", ["errand:ask", "topic:rumours", "topic:people", "topic:self", "topic:smalltalk", "topic:ruler", "topic:prices", "flagon:room", "attitude:charm", "attitude:bribe", "attitude:threaten", "stories:ask", "farewell"]]
+    - TALK SCENES: FAIL (30 checks, 2 failed)
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-none yet
+| test_talk_face_hamlet | cfab5336f | pass | 141 | 4.6 | yes |
+| test_talk_face_valley | cfab5336f | pass | 88 | 4.5 | yes |
