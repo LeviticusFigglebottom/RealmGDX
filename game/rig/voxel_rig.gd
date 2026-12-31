@@ -230,6 +230,7 @@ func _notification(what: int) -> void:
 ## (Re)builds the drawn skin meshes from the hidden per-bone meshes, one per render-layer group.
 func _rebake() -> void:
 	_heads.clear()
+	TickSmooth.carries_anew(get_parent())        # (the new skin moves with what hangs on it from its first frame)
 	for sk in skins:
 		if is_instance_valid(sk):
 			remove_child(sk)
