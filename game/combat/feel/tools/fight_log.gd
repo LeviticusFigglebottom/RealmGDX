@@ -436,6 +436,27 @@ func _event(kind: String, d: Dictionary) -> void:
 	_events.append(e)
 
 
+var _variant := ""
+var _tunes: Dictionary = {}      # variant -> {strength: {..}, light: {..}} laid over the data for its fights
+var _was: Dictionary = {}
+
+func _tune() -> void:
+	if not _enc.begins_with("wild:"):
+		return
+	var sp := _enc.trim_prefix("wild:")
+	var body := EncounterTuning.species(sp)
+	var light: Dictionary = (ThemeData.table(LightTemper.TABLE).species as Dictionary)[sp].shuns
+	if _was.is_empty():
+		_was = {"strength": body.duplicate(), "light": light.duplicate()}
+	body.merge(_was.strength, true)
+	light.merge(_was.light, true)
+	var t: Dictionary = _tunes.get(_variant, {})
+	body.merge(t.get("strength", {}), true)
+	light.merge(t.get("light", {}), true)
+	var by_night := _knows != "grave"
+	(_lv.get("world").get("light_here") as LightHere).daylight = func(_p: Vector3) -> float: return 0.08 if by_night else 1.0      # (the sky alone was set: the journey's clock said noon)
+
+
 var _knows := ""      # new+torch: a light in his hand; new+grave: by day, where he lies
 
 func _fight(p_policy: String, run: int) -> Dictionary:
@@ -455,8 +476,10 @@ func _fight(p_policy: String, run: int) -> Dictionary:
 	var hooks: CombatFeelHooks = _lv.get("combat_feel")
 	hooks.log.clear()
 	_hook_seen = 0
-	_knows = p_policy.get_slice("+", 1) if p_policy.contains("+") else ""
-	policy = p_policy
+	_variant = p_policy.get_slice("@", 1) if p_policy.contains("@") else ""
+	policy = p_policy.get_slice("@", 0)
+	_knows = policy.get_slice("+", 1) if policy.contains("+") else ""
+	_tune()
 	var stand := _reset(run)
 	await _settle(20 if _knows != "grave" else 330)
 	var a: Variant = _lv.get("player_actor")
@@ -485,6 +508,10 @@ func _fight(p_policy: String, run: int) -> Dictionary:
 		_pull_hooks(hooks)
 		if a.call("is_down"):
 			outcome = "loss"
+			break
+		if _enc.begins_with("wild:") and float(a.get("vitals").get("hp")) < hp0 * 0.25 \
+				and alive.any(func(r: Dictionary) -> bool: return float(r.get("hp", 0.0)) > 0.25 * float(r.get("max_hp", 1.0))):
+			outcome = "ran"                       # a quarter of his life left and the other has more: he runs, and nothing at 1.9 m/s catches him
 			break
 		if _enc == "aldric":
 			if _events.any(func(e: Dictionary) -> bool: return String(e.kind) == "spar_yield"):
@@ -557,7 +584,7 @@ func _fight(p_policy: String, run: int) -> Dictionary:
 				n += 1
 		return n
 	var res := {
-		"enc": _enc, "policy": policy, "run": run, "outcome": outcome, "time_s": snappedf(_t, 0.1),
+		"enc": _enc, "policy": p_policy, "run": run, "outcome": outcome, "time_s": snappedf(_t, 0.1),
 		"hero_hp": snappedf(float(a.get("vitals").get("hp")), 0.1), "hero_hp_frac": snappedf(float(a.get("vitals").get("hp")) / hp0, 0.01),
 		"hits": cnt.call("hit"), "ripostes": cnt.call("hit", {"riposte": true}), "taken": cnt.call("blow", {"result": "hit"}),
 		"countered": cnt.call("blow", {"result": "hit", "counter": true}),
