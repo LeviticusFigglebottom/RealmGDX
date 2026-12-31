@@ -11,7 +11,6 @@
   "res://creatures/creature_veil.gdshader",
   "res://items/item_models.gd",
   "res://items/valley_gear.gd",
-  "res://magic/spell_traces.gd",
   "res://matter/matter_view.gd",
   "res://rendering/air_fx.gd",
   "res://rendering/drips.gd",
