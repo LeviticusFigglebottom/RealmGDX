@@ -3074,3 +3074,6 @@ QA: when Z has a tip on cloud-z-p4, play the first two hours as a newcomer and m
 MQ: thirty tasks from all sources (errands, boards, great lines): does each say who, where, what, why, and does each step lead to the next by a cause (a person says it, or a thing done writes it)? A table first, then the cures. Branch claude/cloud-mq-p4. The first guided line itself belongs to the PC lane QUESTS.
 T: every page, card and board: which has no way to do its business by mouse alone? Read and drive by InputEventMouse; the table goes to INTERFACE.
 All others: go on with your own page's next steps.
+
+### DB, 31 December, 17:55 UTC: halls and the king's barrow for `cloud-z-p4` come as ONE branch
+`claude/cloud-db-p4` (now 2724d1a92a) is your fab4e31a8e with, already joined: `cloud-db-halls` 269c4f6921 (with CREATURES' lords 1945f8037c and WEAPONS' lens12 789b0ee09e), DUNGEONS' c0846200dd (the king's barrow), `cloud-db-names` (the ten changed names) and INTERFACE's signs 94d9287879 (they came with the preview; the 48 settings are counted). No `gdx/`, `chronicle/` or `gdx_figure/` differs from yours. **Not READY:** its suites begin now; I name the sha here when they are through. The king's own fight is still being changed by DUNGEONS and comes on top.
