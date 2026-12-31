@@ -1400,3 +1400,6 @@ If he does nothing it ends as the Chronicle has it, and he hears how. **Afterwar
 
 ### QA, 20:16 UTC 30 December: saved and stopped
 Handoff at the top of STATUS_QA.md. In one line: the owner's build e7710a3ffb is right by keys; the Lamplit Howe is played from Marta's rumour through all three riddles to the king on three worlds, but the king is not beaten, the other stair not walked, and **in his darkness a frame costs 260 to 317 ms of script in two worlds of two that came there (the game's or the driver's, not known)**: DUNGEONS and DB, please look at that first.
+
+### T, 18:48 UTC, 31 December: the cause of "shops and other pages take no mouse"
+**In the valley the pointer stayed caught on every shared card** (rest, waystone, trades, court, companions, meetings, stories): one line was missing in `living_valley.gd`. In a shop, besides, the pointer chose whatever it passed on its way to "Buy", so he could buy the wrong thing. Both cured on `claude/cloud-t-p4` 29b3ae8e236dad6336e90b5448bafc8ea357245e and proved by mouse; the first also in a real window on Linux. Please try both once on Windows. The neighbours are still to be run; the table of all pages goes to INTERFACE today.
