@@ -13,21 +13,12 @@ const ASIDE_M := [1.3, -1.3, 0.9, -0.9]        # ... and so far beside it, out o
 const NEAR_FOE_M := 12.0
 const RUN_MPS := 3.8
 const PERSON := {person_seed = 71923, lineage_seed = 4410, culture = &"hearthfolk", role = &"commoner", wealth = &"common", sex = &"m", age_band = &"youth"}
-const LOOK := {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "off"}
 
-var root: Node3D = null            # where he stands
+var root: StoryFigure = null            # where he stands
 var ear: Node3D = null             # where he is spoken to: himself, or this side of the door
-var _rig: CrowdRig = null
-var _anim: RigAnimator = null
-var _rigs: CrowdRigFactory = null
 var _acc := 0.0
 var _way := PackedVector3Array()   # his way home, once he runs
 var _leg := 0
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and _rigs != null:
-		_rigs.close()
 
 
 static func of(lv: Node) -> ValleyWilkin:
@@ -117,7 +108,7 @@ static func _foe_near(b: DungeonBestiary, p: Vector3) -> bool:
 
 func on_valley_tick(lv: Node, dt: float) -> void:
 	if not _way.is_empty():
-		_run(dt)
+		_run(lv, dt)
 		return
 	_acc += dt
 	if _acc >= EVERY_S:
@@ -132,10 +123,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 func _put(lv: Node) -> void:
 	var w := lv.get(&"world") as ValleyWorld
-	_rig = null
-	_anim = null
-	root = Node3D.new()
-	root.name = "Wilkin"
+	root = StoryFigure.make("Wilkin", PERSON)
 	w.add_child(root)
 	root.global_position = spot(lv)
 	var r := refuge(lv)
@@ -155,10 +143,10 @@ func _put(lv: Node) -> void:
 ## The talks may stand up after he does: told again until they know him.
 func _place(lv: Node) -> void:
 	var o := ValleyOrientation.of(lv)
-	var ts: Object = o.scenes() if o != null else null
-	if ts != null and (ts.call(&"placed", ValleyWagon._slot(lv), KEY) as Dictionary).is_empty():
+	var ts := o.scenes() as TalkScenes if o != null else null
+	if ts != null and (ts.placed(ValleyWagon._slot(lv), KEY).is_empty() or ts.placed(ValleyWagon._slot(lv), KEY)["rig"] != root.rig):
 		var r := refuge(lv)
-		ts.call(&"place_person", ValleyWagon._slot(lv), KEY, WilkinLine.words("name"), ear, {"reach_m": 2.5, "through_door": r != null and behind_door(lv)})
+		ts.call(&"place_person", ValleyWagon._slot(lv), KEY, WilkinLine.words("name"), ear, {"reach_m": 2.5, "through_door": r != null and behind_door(lv), "rig": root.rig})
 
 
 func _live(lv: Node, dt: float) -> void:
@@ -167,32 +155,9 @@ func _live(lv: Node, dt: float) -> void:
 	if _acc == 0.0:
 		_place(lv)
 	var pa := lv.get(&"player_actor") as Node3D
-	var near := pa != null and pa.global_position.distance_to(root.global_position) < 40.0
-	if near and _rig == null and DisplayServer.get_name() != "headless":
-		_draw()
-	if _rig != null:
-		root.visible = near
-		if near:
-			var far_yet := pa.global_position.distance_to(root.global_position) > 3.0      # till he sees that it is a friend
-			_anim.fear = &"startled" if far_yet and not behind_door(lv) else &""
-			_rig.set_pose(_anim.evaluate(dt))
-
-
-func _draw() -> void:
-	if _rigs == null:
-		_rigs = CrowdRigFactory.new()
-	_rigs.begin_frame()
-	if not _rigs.is_requested(KEY):
-		_rigs.request(KEY, PERSON, LOOK)
-	var got := _rigs.take(KEY, RigBake.material(), null)
-	if got.is_empty():
-		return
-	_rig = got["rig"]
-	root.add_child(_rig)
-	_anim = RigAnimator.new(ResourceLoader.load("res://rig/styles/default.tres") as RigStyle).fit(_rig)
-	_anim.on_floor = true
-	_rigs.close()
-	_rigs = null
+	if pa != null:
+		root.fear = &"startled" if not behind_door(lv) and pa.global_position.distance_to(root.global_position) > 3.0 else &""      # till he sees that it is a friend
+		root.tick(dt, pa.global_position)
 
 
 # ------------------------------------------------------------------ home
@@ -215,7 +180,7 @@ func send(lv: Node) -> void:
 		_leave(lv)
 
 
-func _run(dt: float) -> void:
+func _run(lv: Node, dt: float) -> void:
 	if root == null or not is_instance_valid(root):
 		_way.clear()
 		return
@@ -230,10 +195,9 @@ func _run(dt: float) -> void:
 			root.global_position += to.normalized() * left
 			root.rotation.y = lerp_angle(root.rotation.y, atan2(to.x, to.z), minf(1.0, dt * 10.0))
 			left = 0.0
-	if _rig != null:
-		_anim.fear = &"flees"
-		_anim.speed = RUN_MPS
-		_rig.set_pose(_anim.evaluate(dt))
+	root.fear = &"flees"
+	root.speed = RUN_MPS
+	root.tick(dt, (lv.get(&"player_actor") as Node3D).global_position)
 	if _leg >= _way.size():
 		_way.clear()
 		_drop()
@@ -264,8 +228,6 @@ func _drop() -> void:
 			(n as Node).queue_free()
 	root = null
 	ear = null
-	_rig = null
-	_anim = null
 
 
 ## After a journey is read he stands where that journey has him.

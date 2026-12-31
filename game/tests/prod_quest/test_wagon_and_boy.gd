@@ -7,6 +7,7 @@ extends SceneTree
 ##   WB5  the way out is not clear while one who fights stands on it, and clear when he is dead
 ##   WB6  sent, he runs out by himself, and the aim is Marta
 ##   WB7  the wagon is fetched when he is home; an older journey that had ended the guided road has neither wagon nor boy
+##   WB8  home, he sits by the fire in the Flagon's own hall by day, and not at night
 ##   P    planted: a foe put on his way back is seen by way_clear (WB5's first half)
 ## Which of the two forms this build has is printed; the other one is not proved by this run.
 ##   godot --headless --path game --script res://tests/prod_quest/test_wagon_and_boy.gd
@@ -130,6 +131,20 @@ func _run() -> void:
 			await physics_frame
 		_ok(ran and boy.root == null and l.current_step_id(s) == "home" and (door == null or bool(door.call(&"is_open"))), "WB6 he runs out by himself: %s" % l.aim(s, 600), [ran, boy.root, l.current_step_id(s)])
 	l.set_fact(s, "home")
+	if FlagonDoor.of(v).own_hall():
+		v.atmosphere_rig.set_hour(12.0, true)
+		_face(v, Vector3(60.0, float(v.world.ground_y_at(60.0, 60.0)) + 0.1, 60.0), Vector3.ZERO)
+		await _frames(90)
+		var fs := ValleyFireside.of(v)
+		var sat: Variant = fs.figures.get("wilkin")
+		var ts := o.scenes() as TalkScenes
+		_ok(is_instance_valid(sat) and (sat as Node3D).global_position.y - float(FlagonDoor.of(v).entry()["door"].y) < 1.0 and ts.speaks(s, "wilkin"),
+			"WB8 he sits on the settle by the Flagon's fire and has something to say", [sat, ts.speaks(s, "wilkin")])
+		v.atmosphere_rig.set_hour(2.0, true)
+		await _frames(90)
+		_ok(not is_instance_valid(fs.figures.get("wilkin")), "WB8 and at two in the night he is in bed")
+	else:
+		print("       this journey's Flagon is another scene: nobody is seated")
 	await _frames(60)
 	_ok((wg.root == null or not is_instance_valid(wg.root)) and boy.root == null, "WB7 he is home, and the wagon is fetched")
 	v.prepare_for_teardown()
