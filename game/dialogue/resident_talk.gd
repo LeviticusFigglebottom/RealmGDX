@@ -338,7 +338,7 @@ func first_call(who: Dictionary, text: String) -> void:
 	if rig != null and is_instance_valid(rig):
 		rig.say([[text, String(FacePlay.mood_of(text, 0))]])
 		rig.glance(_here() + Vector3.UP * 1.6, 4.0)
-	BarkLabel.spawn(body.get_parent() if body != null else host_node(), at + Vector3(0.0, 1.95, 0.0), text, 3.4, 90, String(who["key"]).hash())
+	BarkLabel.spawn(body.get_parent() if body != null else host_node(), at + Vector3(0.0, 1.45, 0.0), text, 3.4, 90, String(who["key"]).hash())
 
 
 ## Which way he looks; and what keeps anybody from speaking to him now: a fight, a page open, the saddle, lying down.

@@ -4,7 +4,7 @@ extends "res://tests/playtest3/test_first_evening_hall.gd"
 ##   TC1  Ser Aldric calls, tells of the three, and the aim is the crag
 ##   TC2  Maud lends Bramble, and she stands saddled at the rail
 ##   TC3  he rides to the crag; on the way the aim stays, and the camp is seen from the edge before anybody there has seen him
-##   TC4  of an evening Ser Aldric sits in the Flagon, and the aim says that he may be asked there
+##   TC4  of an evening Ser Aldric sits in the Flagon, and the aim says that he may be asked there; left in mid-talk he goes on in the morning
 ##   godot --headless --path game --script res://tests/playtest3/test_to_the_crag.gd [-- shots=<dir>]
 
 
@@ -25,12 +25,20 @@ func _go() -> void:
 	# ---- the evening: he sits here
 	ValleyOrientation.pass_minutes(v, posmod(20 * 60 - posmod(p.tick(), 1440), 1440))
 	await p.frames(240)
+	var left_off := false
 	if ValleyOrientation.of(v).aldric_in():
-		await p.frames(120)
+		var t := ValleyTalk.of(v)
+		if not t.is_open():
+			await p.frames(120)
+			_ok("TC4", t.is_open() or p.goal() == WilkinLine.words("aim.aldric_in"), "Ser Aldric at a table: the aim says he may be asked", p.goal())
 		p.look_at(_where(OrientationLine.ALDRIC))
 		await p.frames(30)
 		await _shot("aldric_evening")
-		_ok("TC4", p.goal() == WilkinLine.words("aim.aldric_in"), "Ser Aldric at a table: the aim says he may be asked", p.goal())
+		if t.is_open():                                  # he stood near enough: Ser Aldric spoke, and is left with a goodbye in mid-talk
+			_ok("TC4", t.talking_key == OrientationLine.ALDRIC, "Ser Aldric speaks to him at the table", t.talking_key)
+			left_off = true
+			await _leave_talk(t)
+			await _until("the talk to close", func() -> bool: return not t.is_open(), 5.0)
 	else:
 		print("INFO at eight in the evening Ser Aldric is not in the Flagon: ", _where(OrientationLine.ALDRIC))
 	ValleyOrientation.pass_minutes(v, posmod(9 * 60 - posmod(p.tick(), 1440), 1440))
@@ -41,8 +49,12 @@ func _go() -> void:
 	await p.go(door - od * 1.6, 0.6, false)
 	await p.go(door + od * 3.0, 0.8, false)
 	await _until("he is outside", func() -> bool: return not _in_hall(), 2.0)
+	await p.go(_where(OrientationLine.ALDRIC), 2.6, false)
+	p.look_at(_where(OrientationLine.ALDRIC))
+	await p.frames(60)
+	_ok("TC1", ValleyTalk.of(v).is_open() or not p.hud_prompt().contains("Spar"), "while he has something to say the key beside him talks and starts no bout", [left_off, p.hud_prompt()])
 	var a := await _talk_with(OrientationLine.ALDRIC, ["dead", "able"], "aldric")
-	_ok("TC1", _line().fact(0, "aldric") == 1 and _line().current_step_id(0) == "crag" and String(a.get("words", "")).begins_with("Marta sent you?"), "Ser Aldric has told him of the crag", a)
+	_ok("TC1", _line().fact(0, "aldric") == 1 and _line().current_step_id(0) == "crag" and (left_off or String(a.get("words", "")).begins_with("Marta sent you?")), "Ser Aldric has told him of the crag", a)
 	await _read_card("aldric_card")
 	await _shot("crag_aim")
 	print("INFO the aim after Ser Aldric: ", p.goal())

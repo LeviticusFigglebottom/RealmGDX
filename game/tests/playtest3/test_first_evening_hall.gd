@@ -208,6 +208,8 @@ func _talk_with(key: String, want: Array, tag: String) -> Dictionary:
 			await _shot(tag + "_call")
 		await process_frame
 	print("INFO %s called: '%s'" % [tag, called])
+	if t.is_open() and t.talking_key != key:
+		await _leave_talk(t)                             # somebody else had something to say first
 	out["prompt"] = p.hud_prompt()
 	await _shot(tag + "_first")
 	out["called"] = called
