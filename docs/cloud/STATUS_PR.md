@@ -1,6 +1,27 @@
 # STATUS PR
 
-**2026-12-31, 19:00 UTC: new PR session started.** Read: the lead's order of 31 December and the handoff below. In work now, in the handoff's order: `cloud-pr-b13` (first seeds, `data_tools_ci`, an evening with F5 and F9 on its library), then works-seen, then the riot in the game. **If another PR session still runs, write it here.**
+## Now: 31 December, 20:10 UTC (this section wins over the handoff below)
+A new PR session, begun 18:55 UTC. **If another PR session still runs, write it here.**
+
+| For | Branch, full sha | State |
+|---|---|---|
+| Batch 12 | `claude/cloud-pr-third-day` ae5e6d872f, `claude/cloud-pr-log-owed` 2590eee742, `claude/cloud-pr-weddings` b539dc8dd1 (new library) | **READY**, as in the handoff |
+| Batch 13, new library | `claude/cloud-pr-b13` fd533c1714161b266bd23888e4331dfeda60133a (holds the three above) | **READY**, see below |
+| Batch 13 | `claude/cloud-pr-works-seen` | WIP, its gate is being run |
+| Batch 14, new library | `claude/cloud-pr-riot-seen` (holds `cloud-pr-riot`, works-seen and b13) | WIP: the riot in the game, all three ways written, not yet played |
+| Page | `claude/cloud-pr-player-bands` | being measured: do the 300-year bands hold with a player joined |
+
+**`cloud-pr-b13`, proved here on Linux, headless:**
+- `data_tools_ci`: 109 of 112 on 3f4ef5905f. The three red gates had two causes, a missing row in the register (`towns/year.json`) and a test in no list. Both are cured, and the gates that read those files were run again and are green; the whole list was not run a second time.
+- An evening with F5 and F9 on its own library (`test_n_evening_e2e`): 10 of 10.
+- First seeds: 9 of 9, all six cards still true, no new search needed.
+- Every script loads.
+- `chronicle_ci`: green on `cloud-pr-works`, whose `chronicle/src` is the same to the letter.
+
+**Not proved on b13:** the core list, Windows, a window, a picture; three of the four stories' other endings.
+**For Z:** against batch 11 (70c780f260) it meets two clashes, `valley_errands.gd` and `test_pack_story_play.gd`. I join it myself onto batch 11 when that is named, if you want it so.
+
+**Riot, the Chronicle's half:** the whole `chronicle_ci` is green on `cloud-pr-riot` 00f811e8dc. New on riot-seen: `OP_P_RIOT` (SIM_CONTRACT 20.28), what a player does ends the rising in the history itself; its own gate is green with a planted fault, the whole `chronicle_ci` is running.
 
 ## HANDOFF 30 December, evening (20:25 UTC; this section wins over all below)
 Everything is pushed. Whoever takes over needs only this section and the pages it names.
