@@ -1,6 +1,6 @@
-# Result 1231_202827_interface-trade-p4_gt6 (part, 4 to come, by GT6)
+# Result 1231_202827_interface-trade-p4_gt6 (part, 3 to come, by GT6)
 - branch: claude/prod-interface-p4 @ fd14ed76; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 0
+- **2 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 0
 
 taken by GT6: suites test_roll_key, test_trade_window, test_mouse_every_page, test_mouse_every_page_inn, 20:31 UTC, and test_hud_layout, test_goal_plate, test_compass_goal, 20:58 UTC. **What is not named here is free.**
 
@@ -15,6 +15,7 @@ taken by GT6: suites test_roll_key, test_trade_window, test_mouse_every_page, te
 | test_roll_key | fd14ed76 | pass | 139 | 4.7 | 0 |
 | test_trade_window | fd14ed76 | pass | 60 | 3.4 | 2 |
 | test_mouse_every_page | fd14ed76 | **FAIL** rc=39 | 393 | 5.0 | 0 |
+| test_mouse_every_page_inn | fd14ed76 | **FAIL** rc=2 | 156 | 5.8 | 0 |
 
 **test_mouse_every_page** @ fd14ed76 (rc=39, 393 s)
 ```
@@ -101,4 +102,17 @@ test_mouse_every_page @ fd14ed76, lines asked for:
   FAIL: 1.75 914x514 valley / settings / gameplay: the pointer gets hold of all 13 things: MISSED SettingsFrame/Window/Column/Content/SettingsPage_gameplay/@MarginContainer@9377/Rows/PrefRow_records_play_log/RowControl/Toggle 'Off' (the wheel does not bring it into view); SettingsFrame/Window/Column/Content/SettingsPage_gameplay/@MarginContainer@9377/Rows/PrefRow_save_autosave_on_dungeon_entry/RowControl/Toggle 'On' (the wheel does not bring it into view); SettingsFrame/Window/Column/Content/SettingsPage_gameplay/@MarginContainer@9377/Rows/PrefRow_save_autosave_on_sleep/RowControl/Toggle 'On' (the wheel does not bring it into view); SettingsFrame/Window/Column/Content/SettingsPage_gameplay/@MarginContainer@9377/Rows/PrefRow_save_autosave_on_travel/RowControl/Toggle 'On' (the wheel does not bring it into view); SettingsFrame/Window/Column/Content/SettingsPage_gameplay/@MarginContainer@9377/Rows/PrefRow_gameplay_quest_marks/RowControl/Toggle 'On' (the wheel does not bring it into view) (+3)
   FAIL: 1.75 914x514 valley / settings / gameplay: a click on 'Back' puts it away (off screen)
 EVERY_PLACE_VALLEY_SUMMARY: passed=461 failed=39 cut=0
+```
+
+**test_mouse_every_page_inn** @ fd14ed76 (rc=2, 156 s)
+```
+  FAIL: 1.00 1600x900 inn / a patron's talk: a click on '9. Farewell.' puts it away
+  FAIL: 1.75 914x514 inn / a patron's talk: a click on '9. Farewell.' puts it away
+```
+
+test_mouse_every_page_inn @ fd14ed76, lines asked for:
+```
+  FAIL: 1.00 1600x900 inn / a patron's talk: a click on '9. Farewell.' puts it away
+  FAIL: 1.75 914x514 inn / a patron's talk: a click on '9. Farewell.' puts it away
+EVERY_PLACE_INN_SUMMARY: passed=75 failed=2 cut=0
 ```
