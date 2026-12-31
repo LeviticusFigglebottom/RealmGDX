@@ -4,6 +4,8 @@
 
 **Taken by GT9, 21:13 UTC: test_room_lens, test_whole_or_gone, test_tight_camera, test_wall_camera, test_big_foe_camera.** What is not named here is free.
 
+**test_tight_camera was green on 1973f33f (1231_192012_weapons-p8e_gt5) and is red on d22897e2; its file has not changed in between, so the room lens did it.** TC4: in a shaft of 0.9 m and of 1.5 m, indoors, his back to the wall, the view is no longer his own (0.00) and the lens stands in the wall. TC3's planted fault is not seen any more (0.77 m). Either the lens is wrong in a shaft, or the test asks for the older rule: that is for the lane to say.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_tight_camera | d22897e2 | **FAIL** rc=3 | 102 | 3.6 | 0 |
