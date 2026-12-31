@@ -1,10 +1,11 @@
-# Result 1231_184559_dungeons-t14-p4_gt3 (part, 3 to come, 18:51 UTC, by GT3)
+# Result 1231_184559_dungeons-t14-p4_gt3 (part, 2 to come, 18:52 UTC, by GT3)
 - branch: claude/prod-dungeons-trial14-p4 @ 3a1f360e1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: react3_0.5, react3_0.65, react3_up.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: react3_0.65, react3_up.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 TABLE reacts 0.35: won 10 of 10; plain blows of all of them, by how long shown: { "0.8 s by him": { "blocked": 30, "hit": 10 }, "0.7 s by his people": { "parried": 13, "blocked": 16, "hit": 2 }, "1.5 s by him": { "blocked": 10 }, "0.7 s by him": { "blocked": 30, "hit": 10 }, "1.3 s by him": { "blocked": 2, "hit": 1 }, "0.9 s by his people": { "hit": 1, "blocked": 1 }, "1.0 s by his people": { "blocked": 1 }, "1.6 s by him": { "blocked": 1 } }   [react3_0.35]
+TABLE reacts 0.5: won 10 of 10; plain blows of all of them, by how long shown: { "0.8 s by him": { "parried": 20 }, "0.7 s by his people": { "parried": 36, "hit": 3 }, "0.7 s by him": { "blocked": 19, "parried": 11, "hit": 1 }, "1.3 s by him": { "blocked": 10 }, "1.0 s by his people": { "blocked": 2 }, "1.5 s by him": { "blocked": 1 } }   [react3_0.5]
 ```
 
 test_howe_keeper runs on t15, as you ask there (RES_1231_184723_dungeons-t15-p4_gt3).
@@ -26,8 +27,24 @@ ROW reacts 0.35 seed 10: WON 29 s, health left 52%, phase 2, by the guard true, 
 TABLE reacts 0.35: won 10 of 10; plain blows of all of them, by how long shown: { "0.8 s by him": { "blocked": 30, "hit": 10 }, "0.7 s by his people": { "parried": 13, "blocked": 16, "hit": 2 }, "1.5 s by him": { "blocked": 10 }, "0.7 s by him": { "blocked": 30, "hit": 10 }, "1.3 s by him": { "blocked": 2, "hit": 1 }, "0.9 s by his people": { "hit": 1, "blocked": 1 }, "1.0 s by his people": { "blocked": 1 }, "1.6 s by him": { "blocked": 1 } }
 ```
 
-1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+react3_0.5
+```
+ROW reacts 0.5 seed 7: WON 21 s, health left 94%, phase 2, by the guard false, { "parried": 3, "blocked": 3, "guard_break": 1 }, kit 0
+ROW reacts 0.5 seed 1: WON 21 s, health left 94%, phase 2, by the guard false, { "parried": 3, "blocked": 3, "guard_break": 1 }, kit 0
+ROW reacts 0.5 seed 2: WON 22 s, health left 84%, phase 2, by the guard false, { "parried": 3, "blocked": 3, "guard_break": 1 }, kit 0
+ROW reacts 0.5 seed 3: WON 21 s, health left 94%, phase 2, by the guard false, { "parried": 3, "blocked": 3, "guard_break": 1 }, kit 0
+ROW reacts 0.5 seed 4: WON 25 s, health left 68%, phase 2, by the guard false, { "parried": 4, "blocked": 3, "hit": 1 }, kit 0
+ROW reacts 0.5 seed 5: WON 21 s, health left 94%, phase 2, by the guard false, { "parried": 3, "blocked": 3, "guard_break": 1 }, kit 0
+ROW reacts 0.5 seed 6: WON 22 s, health left 64%, phase 2, by the guard false, { "parried": 3, "blocked": 3, "hit": 1 }, kit 0
+ROW reacts 0.5 seed 8: WON 21 s, health left 94%, phase 2, by the guard false, { "parried": 3, "blocked": 3, "guard_break": 1 }, kit 0
+ROW reacts 0.5 seed 9: WON 21 s, health left 94%, phase 2, by the guard false, { "parried": 3, "blocked": 3, "guard_break": 1 }, kit 0
+ROW reacts 0.5 seed 10: WON 21 s, health left 94%, phase 2, by the guard false, { "parried": 3, "blocked": 3, "guard_break": 1 }, kit 0
+TABLE reacts 0.5: won 10 of 10; plain blows of all of them, by how long shown: { "0.8 s by him": { "parried": 20 }, "0.7 s by his people": { "parried": 36, "hit": 3 }, "0.7 s by him": { "blocked": 19, "parried": 11, "hit": 1 }, "1.3 s by him": { "blocked": 10 }, "1.0 s by his people": { "blocked": 2 }, "1.5 s by him": { "blocked": 1 } }
+```
+
+2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | react3_0.35 | PASS | 74 | 3.7 | 1 |
+| react3_0.5 | PASS | 70 | 3.7 | 1 |
