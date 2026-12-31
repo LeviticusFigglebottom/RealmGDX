@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_tall_foe_in_hall, test_room_lens, test_whole_or_gone, test_room_lens_places, 23:09 UTC. **What is not named here is free.**
 
+**test_tall_foe_in_hall on 31025fda: 5 of 7 (3 of 7 on b9f840b9).** TF1 is green in both hosts: 0 of 24 pictures not whole, the corner too. Red is TF2 alone, 30 and 43 of 1238 ticks (99 and 101 before), 0.17 and 0.22 s on end at most. What is left is another thing than before, no longer the soles by a hair: "he is not in it" (0.55), for a moment.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_tall_foe_in_hall | 31025fda | **FAIL** rc=2 | 40 | 3.6 | 0 |
