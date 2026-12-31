@@ -1,4 +1,4 @@
-# Result 1231_212340_motion-ride7-p4_gt5 (partial, 21:32 UTC, by GT5; 2 of 6)
+# Result 1231_212340_motion-ride7-p4_gt5 (partial, 21:34 UTC, by GT5; 3 of 6)
 - taken by GT5, 2026-12-31 21:25 UTC
 - branch: claude/prod-motion-p4 @ 813d1425; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,9 @@
 |---|---|---|---|---|---|
 | test_horse_gaits | **red** (exit 1) | 68 | 3.2 | 0 | 0 |
 | test_horse_ground | PASS | 203 | 5.0 | 0 | 1 |
+| test_ride_smooth_144 | PASS | 250 | 3.4 | 0 | 0 |
 
-Still to come: test_ride_smooth_144, test_ride_smooth, test_ride_pose, test_horse_ride
+Still to come: test_ride_smooth, test_ride_pose, test_horse_ride
 
 ### test_horse_gaits: failing lines
 ```
