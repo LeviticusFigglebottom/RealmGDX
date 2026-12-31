@@ -109,3 +109,7 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 
 **test_gear_between_ticks: 8 of 33 red, the same eight rows as on 6333e78fd (GT7), 4.2 to 4.3 cm now against 4.5 there.** "His arms change" and "is set down elsewhere", red in p5b, are green here as they were there. This commit did not cure the two that are left: dressed anew as he runs, and seen through his own eyes and back; all four pieces are off by the same amount, so the whole set lags the body, not one piece.
 
+**test_gear_on_back: 55 of 974 checks red; on 6333e78fd it was 110 of 1193 (GT7).** Gone: every GB1 row of arms_hip (the scabbard, 9 to 13 cm), and all rows of buckler, round, heater, longsword, great_sword, kite_tall_plate, crossbow_and_heater, and GB3. Left, by outfit: bow_and_kite (GB2 14, GB4 2), halberd (GB1 8), spear_heater (GB1 1, GB2 5, GB4 1), crossbow_and_kite_cloak, heater_cloak and kite_cloak (GB1 4 each: the short sword at the hip), dane alone and with the heater (GB1 5), and single rows. The checks counted differ (974 against 1193), so the numbers do not compare one to one.
+
+Newer: 1231_193103_weapons-p5f (a807e7a7), taken by GT8.
+
