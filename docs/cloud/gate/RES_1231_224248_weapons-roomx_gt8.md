@@ -80,3 +80,6 @@ WHOLE OR GONE: 29 checks, 2 failed
 
 **test_tight_camera: 3 red (TC1), one on room9 (GT9).** In the shafts his head comes to 0.43 to 0.49 m before the lens and is not drawn in 15 to 19 of 24 looks, where it was 2 of 24 on room9.
 
+**test_whole_or_gone: WG8 is green now, WG2 red by one tick** in the passage's end of the Flagon's upper floor (0.50 m, after 2.45 s), the same with and without a view of its own.
+GT8 is through with this request. The newer 1231_230716_weapons-lens-p8 (31025fda) is not GT8's.
+
