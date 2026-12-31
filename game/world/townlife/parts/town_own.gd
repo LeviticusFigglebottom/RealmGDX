@@ -608,6 +608,7 @@ func sync(tl: Object, lv: Node, rec: Dictionary) -> void:
 	for bid: String in (rec.get("owned", {}) as Dictionary).keys():
 		var e := entry(rec, bid)
 		TownOwnTrade.bind(lv, e)
+		TownGuild.rerate_pitch(tl, lv, e)
 		if int(e.get("week", now_week)) >= now_week:
 			continue
 		var ctx := _ctx(tl, lv, e)
@@ -1377,11 +1378,12 @@ func found_page(tl: Object, lv: Node, sid: String, extra: String) -> Dictionary:
 	var money := TownLife.money_of(lv.get(&"session"), _slot(lv))
 	var choices: Array = []
 	if TownOwnTrade.pitch_in(rec, sid) == "":
-		var terms := TownOwnTrade.pitch_terms(int(town.get("wealth", 1)))
 		for pk: String in TownOwnTrade.pitch_kinds(town):
 			if not owns(rec, "%s:%s:%s" % [sid, PART, pk]):
+				var terms := TownOwnTrade.pitch_terms(int(town.get("wealth", 1)), TownGuild.pitch_bp(tl, lv, sid, pk))
+				var guild := TownGuild.pitch_note(tl, lv, sid, pk, int(town.get("wealth", 1)))
 				choices.append({"id": "%s:pitch:%s:%s" % [PART, sid, pk], "text": TownModel.fill(word("pitch_row"), {"noun": _noun(pk), "down": terms["down"], "money": mw}),
-					"enabled": money >= int(terms["down"]), "hint": TownModel.fill(word("pitch_row_hint"), terms)})
+					"enabled": money >= int(terms["down"]), "hint": (TownModel.fill(word("pitch_row_hint"), terms) + " " + guild).strip_edges()})
 	for k: String in found_kinds(town):
 		var fbid := "%s:%s:%s" % [sid, PART, k]
 		if owns(rec, fbid):
@@ -1431,9 +1433,9 @@ func open_pitch(tl: Object, lv: Node, sid: String, kind_id: String) -> Dictionar
 	var fbiz := founded_biz(town, kind_id, String(at["building_id"]), at["pos"] as Vector3, 90)
 	fbiz["name"] = TownModel.fill(word("pitch_name"), {"noun": String((TownCatalog.kind(kind_id).get("words", {}) as Dictionary).get("noun", "")), "town": String(town.get("name", ""))})
 	var r := TownOwnTrade.take_pitch(rec, _seed(lv), _slot(lv), town, fbiz, TownLife.money_of(lv.get(&"session"), _slot(lv)), TownLife.today(lv),
-		_rival_biz(tl, lv, sid, kind_id, String(fbiz["bid"])))
+		_rival_biz(tl, lv, sid, kind_id, String(fbiz["bid"])), TownGuild.pitch_bp(tl, lv, sid, kind_id))
 	if not bool(r["ok"]):
-		var down := int(TownOwnTrade.pitch_terms(int(town.get("wealth", 1)))["down"])
+		var down := int(TownOwnTrade.pitch_terms(int(town.get("wealth", 1)), TownGuild.pitch_bp(tl, lv, sid, kind_id))["down"])
 		return found_page(tl, lv, sid, TownModel.fill(word("short"), {"price": down, "money": _money_word()}) if String(r.get("why", "")) == "short" else "")
 	tl.call(&"pay", lv, -int(r["paid"]))
 	entry(rec, String(fbiz["bid"]))["stall"] = at["stall"]

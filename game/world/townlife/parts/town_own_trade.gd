@@ -40,6 +40,7 @@ static func normalize(e: Dictionary) -> void:
 	e["seen"] = int(e.get("seen", e.get("week", 0)))      # an older save starts its count now
 	if bool(e.get("pitch", false)):
 		e["pitch"] = true
+		e["guild"] = int(e.get("guild", 0))
 	var st: Array = []
 	for x: Variant in (e.get("stall", []) as Array):
 		st.append(float(x))
@@ -179,9 +180,10 @@ static func is_pitch(e: Dictionary) -> bool:
 	return bool(e.get("pitch", false))
 
 
-## What a week on the square costs in a town of `wealth`: {rent, weeks, down}.
-static func pitch_terms(wealth: int) -> Dictionary:
-	var rent := TownOwn._arr_i(_c("pitch", "rent_by_wealth", []), clampi(wealth, 0, 3), 20)
+## What a week on the square costs in a town of `wealth`: {rent, weeks, down}. `guild_bp`: what the guild of its trade makes of it
+## (TownGuild.pitch_bp).
+static func pitch_terms(wealth: int, guild_bp := 0) -> Dictionary:
+	var rent := maxi(1, roundi(float(TownOwn._arr_i(_c("pitch", "rent_by_wealth", []), clampi(wealth, 0, 3), 20)) * float(BP + guild_bp) / float(BP)))
 	var weeks := maxi(1, int(_c("pitch", "down_weeks", 2)))
 	return {"rent": rent, "weeks": weeks, "down": rent * weeks}
 
@@ -205,19 +207,31 @@ static func pitch_in(rec: Dictionary, sid: String) -> String:
 
 
 ## Takes the place `fbiz` (TownOwn.founded_biz) for `terms`: {ok, paid, why}.
-static func take_pitch(rec: Dictionary, seed: int, slot: int, town: Dictionary, fbiz: Dictionary, money: int, day: int, rival_biz: Dictionary = {}) -> Dictionary:
+static func take_pitch(rec: Dictionary, seed: int, slot: int, town: Dictionary, fbiz: Dictionary, money: int, day: int, rival_biz: Dictionary = {}, guild_bp := 0) -> Dictionary:
 	if not (String(fbiz.get("kind", "")) in pitch_kinds(town)):
 		return {"ok": false, "paid": 0, "why": "kind"}
 	if pitch_in(rec, String(fbiz.get("sid", ""))) != "":
 		return {"ok": false, "paid": 0, "why": "owned"}
-	var terms := pitch_terms(int(fbiz.get("wealth", 1)))
+	var terms := pitch_terms(int(fbiz.get("wealth", 1)), guild_bp)
 	var r := TownOwn.found(rec, seed, slot, town, fbiz, money, int(terms["down"]), day, rival_biz)
 	if bool(r["ok"]):
 		var e := TownOwn.entry(rec, String(fbiz["bid"]))
 		e["pitch"] = true
 		e["rent"] = int(terms["rent"])
 		e["rent_from"] = int(e["week"]) + int(terms["weeks"])
+		e["guild"] = guild_bp
 	return r
+
+
+## The guild thinks otherwise of him than when the rent was last set: {was, now} after the change, {} when nothing moves. A stall
+## from before the guilds asked has no `guild`: it was let at the plain rent.
+static func rerate(e: Dictionary, guild_bp: int) -> Dictionary:
+	if not is_pitch(e) or int(e.get("guild", 0)) == guild_bp:
+		return {}
+	var was := int(e.get("rent", 0))
+	e["guild"] = guild_bp
+	e["rent"] = int(pitch_terms(int(e.get("wealth", 1)), guild_bp)["rent"])
+	return {"was": was, "now": int(e["rent"])}
 
 
 ## Where it stands on the square of the country's place `rec`: [x, z, yaw] (the customers' side looks to the middle), [] without room.

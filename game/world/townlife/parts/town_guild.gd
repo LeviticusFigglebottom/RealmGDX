@@ -10,6 +10,10 @@ extends RefCounted
 ## promised that the price does not do. Numbers and words are the `guild` object of the guildhall's file.
 ##
 ## The record (PLYR town_life.parts.guild, per slot):
+## A stall of his own on the square (cloud W, TownOwnTrade's pitch) is of a trade too: where that trade has a hall, a member pays less for
+## the place, one struck off pays more, and so does a stranger under the realm's charter ("only guildsmen may sell in the square");
+## where the realm lets anybody sell, the hall has no say. The rent goes by how he stands now, and he is told when it moves.
+##
 ##   rolls  "town sid|trade" -> {until (day, -1 never on it), out (day until which he is shut out, -1), told (bool)}
 ## Nothing falls due by itself: a year on the roll ends, he is told once, and pays again or does not.
 
@@ -142,6 +146,82 @@ func note(tl: Object, lv: Node, biz: Dictionary, price: int, plain: int) -> Stri
 	return word("for_member" if stands(tl, lv, biz) > 0 else "for_outcast", {"n": plain})
 
 
+# ------------------------------------------------------------------ his own stall on the square
+
+## The trade of a stall of `kind` in the town `sid` that has a hall there, "" for none.
+static func pitch_trade(tl: Object, lv: Node, sid: String, kind: String) -> String:
+	var g: TownGuild = (tl.get(&"handlers") as Dictionary).get(PART, null)
+	for t: Variant in (g.halls(tl, lv, sid).values() if g != null else []):
+		if kind in kinds_of(String(t)):
+			return String(t)
+	return ""
+
+
+## The trade law of the realm the town `sid` lies in: RealmLawBook.market_law, "" for none.
+static func square_law(lv: Node, sid: String) -> String:
+	var s: Object = lv.get(&"session")
+	var book := RealmLawBook.of(s)
+	var id := TownOwnTrade.town_id(s, {"sid": sid})
+	var ch: Variant = s.get(&"chronicle") if s != null else null
+	if book == null or id == 0 or not (ch is Object) or ch == null:
+		return ""
+	for t: Dictionary in (ch as Object).call(&"get_settlements"):
+		if int(t.get("id", 0)) == id:
+			return book.market_law(int(t["owner"])) if int(t.get("owner", 0)) != 0 else ""
+	return ""
+
+
+## Why the place costs him what it does: "" (no hall of the trade, or an open market), "member", "outcast", "charter" or "stranger".
+static func pitch_why(tl: Object, lv: Node, sid: String, kind: String) -> String:
+	var t := pitch_trade(tl, lv, sid, kind)
+	if t == "":
+		return ""
+	var law := square_law(lv, sid)
+	if law != "" and law != RealmLaws.CHARTER:
+		return ""
+	match standing(roll(lv.get(&"session"), TownLife._slot(lv), sid, t), int(TownLife.today(lv))):
+		1: return "member"
+		-1: return "outcast"
+	return "charter" if law != "" else "stranger"
+
+
+static func why_bp(why: String) -> int:
+	match why:
+		"member": return -num("pitch_less_bp", 2000)
+		"outcast", "charter": return num("pitch_more_bp", 5000)
+	return 0
+
+
+static func pitch_bp(tl: Object, lv: Node, sid: String, kind: String) -> int:
+	return why_bp(pitch_why(tl, lv, sid, kind))
+
+
+## Behind the row that lets the place: what the guild makes of its rent, and what a member pays.
+static func pitch_note(tl: Object, lv: Node, sid: String, kind: String, wealth: int) -> String:
+	var why := pitch_why(tl, lv, sid, kind)
+	if why == "":
+		return ""
+	var other := why_bp("charter" if square_law(lv, sid) == RealmLaws.CHARTER else "stranger")
+	return word("pitch_" + why, {"trade": trade_name(pitch_trade(tl, lv, sid, kind)), "other": TownOwnTrade.pitch_terms(wealth, other)["rent"],
+		"member": TownOwnTrade.pitch_terms(wealth, why_bp("member"))["rent"]})
+
+
+## Each day, before the week is reckoned: the rent of the stall `e` goes by how he stands with the guild now. He is told when it moves.
+static func rerate_pitch(tl: Object, lv: Node, e: Dictionary) -> void:
+	if not TownOwnTrade.is_pitch(e):
+		return
+	var sid := String(e["sid"])
+	var why := pitch_why(tl, lv, sid, String(e["kind"]))
+	var r := TownOwnTrade.rerate(e, why_bp(why))
+	if r.is_empty():
+		return
+	var line := word("pitch_now_" + ("less" if int(r["now"]) < int(r["was"]) else "more"), {"name": String(e.get("name", "")), "n": r["now"], "was": r["was"]})
+	if why in ["outcast", "charter"]:
+		line += " " + pitch_note(tl, lv, sid, String(e["kind"]), int(e["wealth"]))
+	tl.call(&"_toast", lv, line)
+	TownBank.write_down(lv.get(&"session"), TownLife._slot(lv), word("over_title"), line)
+
+
 # ------------------------------------------------------------------ at the hall
 
 func extra_body(tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> String:
@@ -160,7 +240,20 @@ func extra_body(tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> Strin
 	match standing(r, today):
 		1: said += " " + word("on_roll", {"day": _until(lv, int(r["until"]))})
 		-1: said += " " + word("off_roll", {"day": TownBank.day_name(int(r["out"]))})
-	return said
+	return (said + " " + _of_his_stall(tl, lv, String(biz["sid"]), t)).strip_edges()
+
+
+## What the hall of `trade` says of his stall on this square, "" when he has none of the trade.
+static func _of_his_stall(tl: Object, lv: Node, sid: String, trade: String) -> String:
+	var rec: Dictionary = (TownLifeLog.of(lv.get(&"session")).slot(TownLife._slot(lv))["parts"] as Dictionary).get(TownOwn.PART, {})
+	var bid := TownOwnTrade.pitch_in(rec, sid)
+	if bid == "":
+		return ""
+	var e: Dictionary = rec["owned"][bid]
+	if pitch_trade(tl, lv, sid, String(e["kind"])) != trade:
+		return ""
+	var note := pitch_note(tl, lv, sid, String(e["kind"]), int(e["wealth"]))
+	return (word("pitch_yours", {"name": String(e["name"]), "n": int(e["rent"])}) + " " + note).strip_edges() if note != "" else ""
 
 
 ## The day by name; one that lies more than half a year off is said to be next year's.
