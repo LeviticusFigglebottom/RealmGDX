@@ -1,7 +1,5 @@
-# Result 1231_221950_worldgen-whole7-p4_gt3 (part, 3 to come, 22:38 UTC, by GT3)
+# Result 1231_221950_worldgen-whole7-p4_gt3 (FINAL, 22:55 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try28-p4 @ 2e0049350; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_hamlets_whole, test_towns_whole_only_frontier_colonies_1_frontier_colonies_2_frontier_colonies_3_frontier_colonies_4, test_towns_whole_only_shattered_provinces_1_shattered_provinces_2_shattered_provinces_3_shattered_provinces_4.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Plan: `claude/cloud-gt3-plans`, docs/cloud/gate/files/plans_1231_221950_a.tar.gz (old_empire:1:5).**
 
@@ -22,6 +20,8 @@ free_cities 1 to 4:
 - `test_towns_whole: FAIL (1)`
 
 test_settlement_placement: green.
+
+**FINAL. test_towns_whole frontier_colonies and shattered_provinces, test_hamlets_whole, test_house_trades, test_settlement_people, test_quarter_things, test_biome_looks: superseded by 1231_225457_worldgen-whole8-p4, not run here.**
 
 3 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
 
