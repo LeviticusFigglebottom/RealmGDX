@@ -1,7 +1,7 @@
-# Result 1231_223820_dungeons-t41-p4_gt3 (part, 2 to come, 23:10 UTC, by GT3)
+# Result 1231_223820_dungeons-t41-p4_gt3 (part, 1 to come, 23:14 UTC, by GT3)
 - branch: claude/prod-dungeons-p4 @ 53499d82a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_barrow_halls, test_life_dungeon_defeat.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_life_dungeon_defeat.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Of the three test_db_barrow_e2e, mine is only the first: `-- --style=name`. The plain one and `--style=dodge --journey=1` are free, as is everything else not named here.**
 
@@ -12,14 +12,21 @@
 Cause, read in the sources: the row looks for his NAME in a message (`_toasted(bl.card.name)`), and since 30a1dcff39 the `intro` of data/themes/fantasy/dungeons/home_site.json is only `"Who comes to my hall unbidden?"`, without `{name}` (boss_text.json still has "{name} rises from the high seat ..."). So either the row is out of date, or a player no longer reads who stands up before him; which of the two is yours to say. **The same row must be red in the other two test_db_barrow_e2e runs** (plain and dodge): it does not depend on the style.
 **Free of the READY list: test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8c_barrow_fire_save.**
 
-3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+3 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_barrow_by_world | PASS | 64 | 3.7 | 2 |
+| test_barrow_halls | **red** | 315 | 3.8 | 1 |
 | test_db_barrow_e2e__style_name | **red** | 163 | 4.6 | 0 |
 | test_db_barrow_king | PASS | 159 | 3.9 | 1 |
 | test_db_barrow_refuge | PASS | 933 | 3.8 | 2 |
+
+test_barrow_halls:
+```
+  [FAIL] [H5] Every goblin starts in a burrow of the warren -- [[4001, "barrow_goblin_tribe_6", (548, 40, 290)], [42, "barrow_goblin_tribe_5", (308, 40, 502)], [7, "barrow_goblin_tribe_6", (286, 40, 548)], [99, "barrow_goblin_tribe_8", (554, 40, 176)], [123456, "barrow_goblin_tribe_7", (266, 40, 160)], [2, "barrow_goblin_tribe_7", (564, 40, 378)], [31, "barrow_goblin_tribe_7", (172, 24, 170)]]
+SUMMARY: 10/11 PASS, 1 FAIL
+```
 
 test_db_barrow_e2e__style_name:
 ```
