@@ -90,9 +90,9 @@ func _go() -> void:
 	while p.sim_s - t0 < 180.0:
 		var me := v.player_actor.global_position
 		var left := Vector2(camp.x - me.x, camp.z - me.z).length()
-		if left < 32.0 or v.is_in_fight():
+		if left < 42.0 or v.is_in_fight():            # nearer, by day and on a horse, the one in the tower sees him
 			break
-		var step := me + (camp - me).normalized() * minf(25.0, left - 28.0)
+		var step := me + (camp - me).normalized() * minf(25.0, left - 38.0)
 		await p.go(step, 3.0, false)
 		shot += 1
 		if shot % 2 == 1:

@@ -290,6 +290,8 @@ func _played() -> void:
 	if ori.line().fact(0, "no") != 1:
 		print("  the line would not be refused: ", ori.line().to_dict(0))
 	await _frames(20)
+	(ori.get(&"_pops") as Array).clear()          # the card that tells of the refusal would take the first Escape
+	ori.call(&"_close_road_choice")
 	var ts := TalkScenes.of(v.session)
 	var o := Owner.new()
 	o.facts["asked_for_help"] = false

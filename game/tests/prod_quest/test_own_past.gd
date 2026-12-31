@@ -124,7 +124,7 @@ func _one_creditor() -> void:
 		var r := ValleyOpening.of(v).enrich(s, {"npc": id, "lines": [{"who": id, "text": "Hm.", "kind": "greet"}], "menu": []})
 		if String(((r["lines"] as Array)[0] as Dictionary)["kind"]) == "personal_tie":
 			claims.append(String(((r["lines"] as Array)[0] as Dictionary)["text"]))
-	_ok("OP8", claims.is_empty() and ValleyOpening.of(v).partner_of(s) == 0, "and nobody of the walked town says he owes them too", [claims, ValleyOpening.of(v).partner_key(s)])
+	_ok("OP8", claims.is_empty() and ValleyOpening.of(v).partner_key(s) in ["", String(op.get("partner_key", ""))], "and nobody else of the walked town says he owes them too", [claims, ValleyOpening.of(v).partner_key(s), op])
 	await LJ.finish(self, j)
 
 
@@ -156,7 +156,7 @@ func _one(drive: String) -> void:
 	if key == "marta_quillfeather":              # the boy first: her page is his line's till he has answered
 		var t0 := await _open(key)
 		_ok("OP3", not _ids(t0).has(TalkScenes.KEPT + TownKin.OWNER), "with the boy in the hill she speaks of no slate", _ids(t0))
-		for row: String in ["who", "look", "go"]:
+		for row: String in ["who", "look", "go_late" if WilkinLine.is_late(ValleyOrientation.visible_minute(v)) else "go"]:
 			t0.choose(TalkScenes.ROW + row)
 			await _frames(2)
 		t0.close()
