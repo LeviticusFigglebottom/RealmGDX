@@ -969,7 +969,13 @@ func build_prop(kind: String, seed_v: int = 1, rooms: int = 0) -> Dictionary:
 		"smith_stock": out = _smith_stock(seed_v)
 		"water_trough": out = _water_trough(seed_v)
 		"chicken_coop": out = _chicken_coop(seed_v)
-		_: out = CultureProps.build(self, kind, seed_v) if CultureProps.has(kind) else _campfire(seed_v)
+		_:
+			if not CultureProps.has(kind):
+				push_error("VoxelCraft.build_prop: nobody makes a '%s', a camp fire stands in its place" % kind)
+				out = _campfire(seed_v)
+				out["unknown"] = kind
+			else:
+				out = CultureProps.build(self, kind, seed_v)
 	return out
 
 

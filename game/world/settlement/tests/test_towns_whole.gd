@@ -8,10 +8,13 @@ extends SceneTree
 ##   TW6  a suburb is no row: its houses differ in how far back they stand and in the gaps between them
 ##   TW7  inside the wall a town of the clans is of two and three floors, at its edge it is low
 ##   TW8  no wall and no edge of a town runs through a quarter's yard; a quay has its jetty and its crane
-##   Planted, each named: a wall over the market, a second gate, a tower gone, a gate turned, a straight way.
+##   TW9  whatever stands there is made by somebody: no camp fire in the place of a crane or of net poles (VoxelCraft.build_prop)
+##   Planted, each named: a wall over the market, a second gate, a tower gone, a gate turned, a straight way, a crane asked for as a prop.
 ##   godot --headless --path game --script res://world/settlement/tests/test_towns_whole.gd [-- only=old_empire:1,dark_age:3]
 
 const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd")
+const Craft := preload("res://world/grammar/voxel_craft.gd")
+const DressProps := preload("res://world/settlement/dress/dress_props.gd")
 const PRESETS: Array[String] = ["old_empire", "free_cities", "frontier_colonies", "dark_age", "shattered_provinces"]
 const TWIN_M := 12.0
 const TOWER_M := 6.0
@@ -125,6 +128,26 @@ static func cut_yards(rec: Dictionary, r: Dictionary) -> Array:
 	return out
 
 
+static var _made := {}                    # kind of prop -> whether anybody makes it
+
+
+## What stands in the place and is made by nobody (as VoxelCraftJob grows it).
+static func unmade(design: RegionDesign, rec: Dictionary) -> Array:
+	var out: Array = []
+	for st: Dictionary in design.sites:
+		if String(st.get("settlement", "")) != String(rec["id"]):
+			continue
+		for p: Dictionary in (st["parts"] as Array) + ((st["dress"]["props"] as Array).map(func(x: Dictionary) -> Dictionary: return x.merged({"kind": "prop"})) if st.has("dress") else []):
+			var type := String(p["type"])
+			if String(p.get("kind", "")) != "prop" or DressProps.has(type):
+				continue
+			if not _made.has(type):
+				_made[type] = not Craft.new().build_prop(type, 1).has("unknown")
+			if not bool(_made[type]):
+				out.append("%s: nobody makes the %s at %s" % [rec["name"], type, (p["pos"] as Vector2).snappedf(0.1)])
+	return out
+
+
 static func ruled(rec: Dictionary) -> Array:
 	var backs := {}
 	var n := 0
@@ -146,7 +169,7 @@ func _run() -> void:
 		for sd in range(1, 5):
 			for p: String in PRESETS:
 				list.append("%s:%d" % [p, sd])
-	var bad := {"TW1": [], "TW2": [], "TW3": [], "TW4": [], "TW5": [], "TW6": [], "TW8": []}
+	var bad := {"TW1": [], "TW2": [], "TW3": [], "TW4": [], "TW5": [], "TW6": [], "TW8": [], "TW9": []}
 	var seen := 0
 	var high := [0, 0]
 	var low := [0, 0]
@@ -158,7 +181,7 @@ func _run() -> void:
 			if not ["town", "city", "metropolis", "capital"].has(String(rec["tier"])):
 				continue
 			seen += 1
-			var rows := {"TW1": SettlementAudit.faults(d, rec), "TW2": twins(rec), "TW3": bare_ends(d, rec), "TW4": small_quarters(rec, r), "TW5": straight(rec), "TW6": ruled(rec), "TW8": cut_yards(rec, r)}
+			var rows := {"TW1": SettlementAudit.faults(d, rec), "TW2": twins(rec), "TW3": bare_ends(d, rec), "TW4": small_quarters(rec, r), "TW5": straight(rec), "TW6": ruled(rec), "TW8": cut_yards(rec, r), "TW9": unmade(d, rec)}
 			var n := 0
 			for k: String in rows:
 				for line: Variant in rows[k]:
@@ -175,7 +198,7 @@ func _run() -> void:
 			if sample.is_empty() and _gates(rec).size() > 0 and bare_ends(d, rec).is_empty() and not bare_ends(d, _towerless(rec)).is_empty():
 				sample = [d, rec]
 	_ok("TW0", seen >= list.size() * 3 / 2, "%d towns and cities in %d journeys" % [seen, list.size()])
-	var what := {"TW1": "nothing askew, open or loose", "TW2": "no twin gates", "TW3": "the wall ends at the water in a tower", "TW4": "no quarter of a handful", "TW5": "nobody looks out of the town from the market", "TW6": "no suburb in a row", "TW8": "yards whole, quays with crane and jetty"}
+	var what := {"TW1": "nothing askew, open or loose", "TW2": "no twin gates", "TW3": "the wall ends at the water in a tower", "TW4": "no quarter of a handful", "TW5": "nobody looks out of the town from the market", "TW6": "no suburb in a row", "TW8": "yards whole, quays with crane and jetty", "TW9": "somebody makes whatever stands there"}
 	for k2: String in bad:
 		_ok(k2, (bad[k2] as Array).is_empty(), "%s: %d faults" % [what[k2], (bad[k2] as Array).size()], "; ".join(PackedStringArray(bad[k2])))
 	if high[0] > 0:
@@ -225,4 +248,9 @@ func _planted(d: RegionDesign, rec: Dictionary) -> void:
 		if (w5["pos"] as Vector2).distance_to(rec["pos"]) > 60.0:
 			(r5["streets"] as Array).push_front({"real": true, "half_width": 2.0, "points": PackedVector2Array([rec["pos"], w5["pos"]])})
 			break
+	var own := (d.sites as Array).filter(func(x: Dictionary) -> bool: return String(x.get("settlement", "")) == String(rec["id"]) and not (x["parts"] as Array).is_empty())
+	var parts: Array = own[0]["parts"]
+	parts.append({"id": "planted", "kind": "prop", "type": "harbour_crane", "pos": rec["pos"], "rot": 0, "seed": 1})
+	_ok("P7", unmade(d, rec).size() == 1, "planted: a crane asked for as a prop is named")
+	parts.pop_back()
 	_ok("P4", straight(r5).size() > 0, "planted: a way like a ruler is named")

@@ -120,6 +120,7 @@ static func types(r: Dictionary) -> Array:
 	var kinds: Array = (q.get("kinds", {}) as Dictionary).values()
 	for people: Dictionary in (q.get("peoples", {}) as Dictionary).values():
 		kinds.append_array(people.values())
+	kinds.append_array((r.get("town_grounds", {}) as Dictionary).values().filter(func(g: Variant) -> bool: return g is Dictionary))      # (a town's quarters have things of their own: the quay's crane)
 	for k: Dictionary in kinds:
 		for thing: String in k.get("common", []):             # what is grown like a house stands like one (CultureForms)
 			if CultureForms.THING_SIZES.has(StringName(thing)):

@@ -13,6 +13,7 @@ extends RefCounted
 ##
 ## Resident: {id, person (Chronicle id or 0), name, culture, role, home, work, age_band, sex, household,
 ##            schedule [[hour_from, place_kind, place_id], ...]}  place_kind: home | work | centre | inn.
+##   `trade` (data/world/house_trades.json), in a country laid in quarters: what the head of a house does in his own rooms.
 ##   `work` is a building id, or "" for those who do not work. Centre place_id is a centre piece type of the record.
 
 const PEOPLE_REL := "world/settlement_people.json"
@@ -210,9 +211,22 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 	for r: Dictionary in pool:
 		if int(r["person"]) != 0 and (String(r["role"]) in job_roles or r.has("office")):
 			pool_order.append(r)
+	# In a country laid in quarters each home has a trade (HouseTrades): its first grown one stays at it, the others go out to work first.
+	var trade_of := {}
+	for hb1: Dictionary in homes:
+		if hb1.has(HouseTrades.KEY):
+			trade_of[String(hb1["id"])] = String(hb1[HouseTrades.KEY])
+	var at_home: Array = []
+	if not trade_of.is_empty():
+		var seen_home := {}
+		for r: Dictionary in pool:
+			if not seen_home.has(String(r["home"])) and String(r["age_band"]) == "adult" and int(r["person"]) == 0 and trade_of.has(String(r["home"])):
+				seen_home[String(r["home"])] = true
+				at_home.append(r)
 	for r: Dictionary in pool:
-		if not (r in pool_order):
+		if not (r in pool_order) and not (r in at_home):
 			pool_order.append(r)
+	pool_order.append_array(at_home)
 	var next := 0
 	var extra_w := wealth >= int(cfg.get("workers", {}).get("extra_wealth", 2))
 	var base_w := int(cfg.get("workers", {}).get("base", 1))
@@ -236,6 +250,10 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 			w["work"] = String(wb["id"])
 			if int(w["person"]) == 0 or String(w["role"]) in ["", home_role]:
 				w["role"] = job
+
+	for r: Dictionary in at_home:
+		if String(r["work"]) == "":
+			r["trade"] = String(trade_of[String(r["home"])])
 
 	_homeless(homes, works, residents, households)
 	works = works.filter(_stands)
