@@ -1189,6 +1189,7 @@ const RIDE_SLANTS := [Vector2(0.0, 0.0), Vector2(6.6, 0.06), Vector2(8.4, 0.30),
 const RIDE_STREAMS := Vector2(6.6, 10.5)   # m/s
 const RIDE_SWINGS := 0.05                  # s: so far its hem is thrown by each m/s he goes down or up
 const CROUP := 5.5                         # voxels under his hips her croup is: what is left of the cloak lies on it
+const RIDE_SHARES := [0.8, 1.0, 1.15]      # of the pace's slant, link by link
 const RIDE_BENDS := 0.8                    # rad: it breaks over the saddle
 static var cloak_astride_dead := false     # a planted fault: in the saddle it neither streams nor swings nor lies on her (test_cloak_rider)
 const CLOAK_SLANT_K := 16.0                # 1/s ...
@@ -1327,6 +1328,11 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 	var want := flared(drape(_cloak_touch, lens, _cloak_slant + lags + _cloak_lift / long), _cloak_touch, lens, _cloak_slant)
 	# (what is under it holds it out at once, but only so much of it as lies on that: the end below comes after, in its own time)
 	var held := lies_on(must, _cloak_touch, lens, _cloak_slant)
+	var rides := astride and not cloak_astride_dead
+	if rides:
+		want = ride_drape(_cloak_touch, lens, _cloak_slant + lags + _cloak_lift / long)
+		held = ride_drape(_cloak_touch, lens, 0.0)
+	var bends := RIDE_BENDS if rides else CLOAK_BENDS
 	_cloak_touch.resize(_cloak_touch.size() - CLOAK_BACK.size())
 	var a := _cloak_a.duplicate()
 	if first or cloak_flaps or cloak_shelf:
@@ -1352,11 +1358,11 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 		for i in [1, 2]:
 			a[i] = maxf(a[i], a[i - 1] - CLOAK_BENDS)
 		for i in [1, 0]:
-			a[i] = maxf(a[i], a[i + 1] - CLOAK_BENDS)
+			a[i] = maxf(a[i], a[i + 1] - bends)
 	if dt > 0.0 or first:
 		_cloak_a = a.duplicate()
 	for i in [1, 2]:                                   # the hem is late, and flies
-		a[i] = minf(a[i] + _hem_turn * [0.0, 0.35, 0.8][i], a[i - 1] + CLOAK_BENDS) if not cloak_shelf else a[i]
+		a[i] = minf(a[i] + _hem_turn * [0.0, 0.35, 0.8][i], a[i - 1] + bends) if not cloak_shelf else a[i]
 	if astride and not cloak_astride_dead:             # what would hang down into her croup lies on it
 		var croup := (trunk.affine_inverse() * drawn_bone(0).origin - at).dot(down) + CROUP * S * _cloak_size().y
 		var low := cos(a[0]) * float(lens[0]) + cos(a[1]) * float(lens[1])
@@ -1408,6 +1414,26 @@ static func drape(touch: PackedVector2Array, lens: Array, slant: float) -> Packe
 		goes = clampf(goes, -CLOAK_MOST, CLOAK_MOST)
 		a.append(goes)
 		p += Vector2(cos(goes), sin(goes)) * float(lens[i])
+	return a
+
+
+## A rider's: each link falls from its joint and goes out only for what is beside itself or just under it. So it hangs down his back,
+## breaks over the saddle's edge and lies on her croup; drawn to whatever stands out furthest it was one straight board to the saddle.
+static func ride_drape(touch: PackedVector2Array, lens: Array, slant: float) -> PackedFloat32Array:
+	var a := PackedFloat32Array()
+	var p := Vector2.ZERO
+	for i in lens.size():
+		var long := float(lens[i])
+		var goes := slant * RIDE_SHARES[i]
+		for t in touch:
+			var under := t.x - p.x
+			if under > 0.02:
+				goes = maxf(goes, atan2(t.y - p.y, maxf(under, long * 0.4)) * (1.0 - smoothstep(long * 1.0, long * 1.3, under)))
+		if i > 0:
+			goes = maxf(goes, a[i - 1] - CLOAK_BENDS)
+		goes = clampf(goes, -CLOAK_MOST, CLOAK_MOST)
+		a.append(goes)
+		p += Vector2(cos(goes), sin(goes)) * long
 	return a
 
 
