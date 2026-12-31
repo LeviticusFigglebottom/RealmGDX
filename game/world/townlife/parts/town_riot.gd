@@ -444,7 +444,7 @@ func _begin_fight(t: TownLife, lv: Node, sid: String, r: Dictionary, who: String
 		var id := "riot_%s" % a.key
 		var hp := float(k["watch_hp" if guard else "hp"])
 		var f := enc.spawn_battle_fighter({"id": id, "brain_id": "townsman", "kind": ValleyCombatEncounters.TOWNSMAN, "display_name": a.name, "faction": "riot", "side": "b",
-			"pos": a.pos, "look": NpcAssembler.look_for(sc._look_person(a), sc._look_ctx(a)), "archetype": String(k["watch_arms"]) if guard else "unarmed",
+			"pos": a.pos, "look": NpcAssembler.look_for(sc._look_person(a), sc._look_ctx(a)), "archetype": String((k["watch_arms"] as Array)[1]) if guard else "unarmed", "weapon_id": String((k["watch_arms"] as Array)[0]) if guard else "",
 			"hostile": true, "hp": hp, "poise": 24.0, "attack_damage": float(k["watch_damage" if guard else "damage"]), "attack_poise": 8.0, "move_speed": 3.0,
 			"armor_type": "leather" if guard else "cloth", "armor_dr": 0.1 if guard else 0.0, "person_key": a.key})      # theme-lint: ok (combat spec keys)
 		if f.is_empty():
@@ -497,7 +497,8 @@ func _watch_fight(t: TownLife, lv: Node) -> void:
 		return
 	var with_them := int(was["way"]) == WAY_CROWD
 	last_end = fill(lv, r, String(doc()["%s_%s" % ["stand" if with_them else "clear", "lost" if lost else "won"]]), {"who": was["who"]})
-	TownMemory.note(lv.get(&"session"), TownLife._slot(lv), town_id, TownMemory.ALL, "helped" if with_them else "crime", String(doc()["helped"]))
+	if with_them:
+		TownMemory.note(lv.get(&"session"), TownLife._slot(lv), town_id, TownMemory.ALL, "helped", String(doc()["helped"]))
 	_read = {}
 	look(lv)
 	ValleyFirstHour.tell(lv, last_end, "story")

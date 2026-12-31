@@ -47,7 +47,7 @@
  "hint_stand": "Past the watch. It will come to blows, and the granary will be open or it won't",
  "row_clear": "Stand with the watch, and clear the square",
  "hint_clear": "It will come to blows, and they won't forget it here",
- "fight": {"foes": 3, "hp": 40.0, "watch_hp": 55.0, "damage": 5.0, "watch_damage": 7.0, "leave_m": 26.0, "watch_arms": "quarterstaff"},
+ "fight": {"foes": 3, "hp": 40.0, "watch_hp": 55.0, "damage": 5.0, "watch_damage": 7.0, "leave_m": 26.0, "watch_arms": ["quarterstaff", "ash_spear"]},
  "stand_go": "\"Well,\" says {who}. Nobody had thought of what comes after that. Then you go, and they come behind you, and the watch puts its staves up.",
  "clear_go": "\"Go home now,\" says the watch. You stand beside it. They look at you, and nobody goes home.",
  "stand_won": "The watch sits on the ground and holds its head, and one of them says that it's open anyway, if you push. It is. They carry out what there is, and nobody runs.",

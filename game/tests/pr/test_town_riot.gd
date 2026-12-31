@@ -158,7 +158,7 @@ func _side_by_blows(sid: int, prompt: String) -> void:
 		if not best.is_empty():
 			LJ.face(v, best["pos"])
 			if v.player_actor.global_position.distance_to(best["pos"]) < 2.2:
-				await D.press(&"attack_primary")
+				await D.press(&"attack")
 	var r3 := riot().of_town(v, sid)
 	print("NOTE end: %s" % riot().last_end)
 	u.check(stood - shown == (f["foes"] as Array).size() and riot().fight.is_empty() and r3["end"] == ("opened" if String(opt["way"]) == "stand" else "cleared") and (r3["by"] as Array).has(TownRiot.person_of(v))
