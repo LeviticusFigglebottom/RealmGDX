@@ -941,7 +941,13 @@
   "red_paint_pot": {"name": "Little pot with red in it", "desc": "Enough for one hand. One is not to tell anybody."},
   "soot_kings_head": {"name": "Piece of soot with a king's head in it", "desc": "The wrong way round, and very sharp. It is what gold leaves behind if one lies on it for long enough."},
   "thin_grey_scale": {"name": "Grey scale, worn thin", "desc": "As big as a hand. One side is worn quite smooth, from lying round something for a very long time."},
-  "worn_rung": {"name": "Rung, worn thin", "desc": "It is worn in two places, by feet. On the one side it is worn in a third, by a hand that held it from below."}
+  "worn_rung": {"name": "Rung, worn thin", "desc": "It is worn in two places, by feet. On the one side it is worn in a third, by a hand that held it from below."},
+  "answer_cover": {"name": "Cover of a letter", "desc": "Addressed in a hand that nobody knows. It is warm on the inside, and dated the day after tomorrow."},
+  "damp_ribbon": {"name": "Ribbon from a wedding", "desc": "White once, and damp. It has gone with every coat you have tried it on."},
+  "leather_cup": {"name": "Leather cup, damp", "desc": "It was dry for sixty years. Now it is a little damp every morning, whatever one does."},
+  "saucer_scale": {"name": "Fish scale as large as a saucer", "desc": "Green as a bottle. There is no water within nineteen days that it could have come from."},
+  "vent_button": {"name": "Button that has been to the bottom", "desc": "Off a uniform, and quite black. Somebody threw it down there on purpose, and it has been thrown back."},
+  "warm_scale": {"name": "Scale the colour of an ember", "desc": "As large as a lentil. In winter one always knows which pocket it is in."}
  },
  "instance_grammar": {
   "victim_belongings": [

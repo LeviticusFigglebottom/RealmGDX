@@ -768,7 +768,13 @@
   "red_paint_pot": "a little pot with red in it",
   "soot_kings_head": "a piece of soot with a king's head in it",
   "thin_grey_scale": "a grey scale, worn thin",
-  "worn_rung": "a rung, worn thin"
+  "worn_rung": "a rung, worn thin",
+  "answer_cover": "the cover of a letter",
+  "damp_ribbon": "a ribbon from a wedding",
+  "leather_cup": "a leather cup, damp",
+  "saucer_scale": "a fish scale as large as a saucer",
+  "vent_button": "a button that has been to the bottom",
+  "warm_scale": "a scale the colour of an ember"
  },
  "templates": {
   "shrine": {
