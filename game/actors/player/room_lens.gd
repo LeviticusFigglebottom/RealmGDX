@@ -17,8 +17,8 @@ const NEAR_M := 1.0
 const RAISES: Array[float] = [0.35, 0.7, 1.0]      # rad: so much steeper over him, when neither shoulder has room
 const UP_MOST := 1.15
 const RAISE_RATE := 6.0
-const GONE_M := 0.5                # with the lens nearer than this he is not drawn, until it is BACK_AT_M off again
-const BACK_AT_M := 0.58
+const GONE_M := 0.56               # with the lens nearer than this to his body he is not drawn, until it is BACK_AT_M off again; and it counts as no room
+const BACK_AT_M := 0.64
 const BESIDE_M := 0.45
 const IN_MOST_MPS := 18.0         # no quicker than this it comes in
 const IN_PASSAGE := 0.8
@@ -229,7 +229,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		if wide > HALL_FROM_M:
 			wide = minf(wide, _free(space, from, _way(yaw + turned, up, 0.0, 0.0), []))
 	var hall := smoothstep(minf(HALL_FROM_M, reach * 0.65), minf(HALL_M, reach * 0.9), wide)
-	_hall = hall if snap else move_toward(_hall, hall, 1.2 * dt)
+	_hall = hall if snap else move_toward(_hall, hall, (1.2 if hall > _hall else 3.5) * dt)
 	var slant := third * (1.0 - _hall)
 	from.y = _head.y + lerpf(OVER_HEAD_M, 0.0, _hall) * size
 	var lid := _ray(space, _head, from + Vector3(0.0, 0.12, 0.0))         # (under a stair there is no air over his head)
@@ -287,7 +287,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	var to_side := _want_side * minf(lerpf(1.0, IN_PASSAGE, _beside), lerpf(1.0, BETWEEN, _narrow))
 	side = move_toward(side, to_side, 4.5 * dt) if not snap else to_side
 	# the state
-	_bad_t = _bad_t + dt * (1.0 if got > 0.25 else 2.0) if got < HOLD_M else 0.0
+	_bad_t = _bad_t + dt * (1.0 if got > 0.25 else 2.0) if got < HOLD_M or at_his_head else 0.0
 	_good_t = _good_t + dt if got >= BACK_FROM_M else 0.0
 	if not out and (_bad_t >= OUT_S or snap and got < HOLD_M):
 		out = true
@@ -322,7 +322,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 			if arm * size > d.x - 0.08 and arm * size < d.x + d.y + 0.06:
 				arm = (d.x + d.y + 0.07 if got * size > d.x + d.y + 0.1 and got > arm else maxf(d.x - 0.1, TOUCH_M)) / size
 	lens = from + way * arm * size
-	at_his_head = arm * size < (BACK_AT_M if at_his_head else GONE_M)
+	at_his_head = Geometry3D.get_closest_point_to_segment(lens, hips, head + Vector3(0.0, 0.15 * size, 0.0)).distance_to(lens) < (BACK_AT_M if at_his_head else GONE_M) * size
 	half = deg_to_rad(angle + fov_add) * 0.5
 	var depth := maxf(minf(Vector2(lens.x - feet.x, lens.z - feet.z).dot(Vector2(sin(yaw), cos(yaw))), Vector2(lens.x - hips.x, lens.z - hips.z).dot(Vector2(sin(yaw), cos(yaw)))), 0.2)
 	var k := tan(half)
