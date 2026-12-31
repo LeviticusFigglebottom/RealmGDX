@@ -228,12 +228,14 @@ func _fallen(nodes: PackedFloat32Array, tops: PackedFloat32Array, stones: Array,
 ## Places (half metres) at the pool's edge, on rock or what fell from it, where the shore's soft skin may lie.
 func _soft(lv: LivingValley, f: VoxelTerrainField) -> int:
 	var n := 0
-	for j in 40:
+	for j in 33:                              # to z -150.5: from there the shelf goes over into the river's own bank, raggedly
 		for i in 94:
 			var x := ValleyLandscapeBuilder.WATERFALL_CENTER.x - 23.5 + float(i) * 0.5
 			var z := ValleyLandscapeBuilder.FALLS_POOL_Z + 0.25 + float(j) * 0.5
 			var up := f.surface_at(x, z) - f.water_level
 			if up > -1.0 and up < 2.0 and f.cell_m(int(floor((x - f.x0) * 4.0)), int(floor((z - f.z0) * 4.0))) >> 2 in [F.Mat.ROCK, F.Mat.WET, F.Mat.GRAVEL, F.Mat.SCREE] and lv.world.overworld._shore_bare(x, z) == false:
+				if F.grown_cliff and n < 6:
+					print("FAIL-LIST soft shore at (%.2f, %.2f), %.2f m over the water" % [x, z, up])
 				n += 1
 	return n
 
