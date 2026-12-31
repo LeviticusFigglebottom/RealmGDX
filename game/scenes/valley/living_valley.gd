@@ -3771,6 +3771,7 @@ func interact_forward() -> Vector3:
 	return Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)) if player_actor != null else Vector3.FORWARD
 
 
+static var planted_second_search := false  # tests only: a talk is looked for again by his body, as before
 static var planted_feet_look := false      # tests only: the key goes by his feet, as before
 
 
@@ -4013,6 +4014,9 @@ var last_interact_target := {}
 ## the player's own spot), from the one rule the key acts by (key_use).
 func interact_prompt() -> String:
 	if _in_dungeon:
+		var someone := ValleyTalk.of(self).nearest(player_actor.global_position, interact_forward()) if player_actor != null else {}
+		if not someone.is_empty():
+			return ScreenWords.raw("talk.scene.answer" if ValleyTalk.of(self).first.calling(String(someone["key"])) != "" else "valley.living.talk_to", {"name": String(someone["name"])})
 		var lying := valley_gear.candidate(player_actor.global_position, interact_forward()) if valley_gear != null and player_actor != null else {}
 		return ScreenWords.raw("valley.living.take_up", {"name": String(lying["name"])}) if not lying.is_empty() else site_dungeon_prompt()
 	return ValleySeats.with_seat(self, ValleyThiefLife.with_steal(self, String(key_use().get("words", ""))))      # cloud X stealth: "[T] Lift something" beside it
@@ -4062,7 +4066,8 @@ func pick_words(t: Dictionary) -> String:
 				return ScreenWords.raw("valley.living.take_a_bed_at_the_inn") if String(sp.get("seller", "")) == "" else ScreenWords.raw("valley.living.ask_for_a_bed", {"seller": String(sp["seller"])})
 			return ScreenWords.raw("valley.living.trade") if String(sp.get("seller", "")) == "" else ScreenWords.raw("valley.living.trade_with", {"seller": String(sp["seller"])})
 		"talk", "settlement_talk":
-			return ScreenWords.raw("valley.living.talk_to", {"name": String(t.get("name", "them"))})
+			var calls: ResidentTalk = ValleyTalk.of(self) if String(t["kind"]) == "talk" else SettlementTalk.of(self)
+			return ScreenWords.raw("talk.scene.answer" if calls.first.calling(String(t.get("key", ""))) != "" else "valley.living.talk_to", {"name": String(t.get("name", "them"))})
 		"gear_heap":
 			return ScreenWords.raw("valley.living.take_up", {"name": String(t.get("name", ScreenWords.w("valley.living.your_things")))})
 		"beast_down":
@@ -4168,9 +4173,9 @@ func use_interact_target(t: Dictionary) -> bool:
 		"home_chest":
 			return valley_gear.open_chest(session.active_settlement_id) != null
 		"talk":
-			return ValleyTalk.of(self).interact_from_player()     # the same resident: the candidate came from its nearest()
+			return planted_second_search and ValleyTalk.of(self).interact_from_player() or not planted_second_search and ValleyTalk.of(self).use_key(String(t["key"]))
 		"settlement_talk":   # B1: a region settlement's resident (region on)
-			return not SettlementTalk.of(self).talk_to_key(String(t.get("key", ""))).is_empty()
+			return SettlementTalk.of(self).use_key(String(t["key"]))
 		"dungeon_mouth":
 			return SettlementEntrances.of(self).enter(t.rec as Dictionary)
 		"deeds_board":
@@ -4221,9 +4226,13 @@ func action_context_interact() -> void:
 	if player_actor == null or world == null or player_actor.is_down():     # (the HUD shows no prompt then)
 		return
 	var pos := player_actor.global_position
+	var read := hud.prompt_text() if hud != null else ""
+	var named := last_interact_target
 	if hud != null:
 		hud.ask_prompt_now()               # the words asked anew in the moment of the key
 	if _in_dungeon:
+		if ValleyTalk.of(self).is_open() or ValleyTalk.of(self).interact_from_player():      # somebody a story has put down here
+			return
 		if valley_gear != null and not valley_gear.candidate(pos, interact_forward()).is_empty():   # what he laid down below
 			valley_gear.take_heap(String(valley_gear.candidate(pos, interact_forward())["ref"]))
 		elif not site_dungeon_interact() and at_way_out(pos):  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
@@ -4237,7 +4246,7 @@ func action_context_interact() -> void:
 	if u.is_empty() or (hud != null and hud.prompt_is_manual() and hud.prompt_text() != String(u["words"])):
 		return
 	if u.has("pick"):
-		use_interact_target(u["pick"] as Dictionary)
+		use_interact_target(_as_read(u["pick"], named, read))
 		return
 	match u["act"] as StringName:
 		&"barrow":
@@ -4247,6 +4256,16 @@ func action_context_interact() -> void:
 			ValleyRest.of(self).ask_inn()  # lane N time (QA audit 1 item 8): the room is asked for on a card, by night only
 		&"forge":
 			action_forge_ask()     # lane X: once a day; the hours and the pay are asked on a card (SP S16)
+
+
+## What he read acts: he pressed on "Talk to Marta", and somebody who steps between in that very moment does not take her place,
+## as long as she is still in reach.
+func _as_read(pick: Dictionary, named: Dictionary, read: String) -> Dictionary:
+	if not (String(named.get("kind", "")) in ["talk", "settlement_talk"]) or not (String(pick["kind"]) in ["talk", "settlement_talk"]) or named["id"] == pick["id"] \
+			or not read.contains(pick_words(named)):
+		return pick
+	var talk: ResidentTalk = ValleyTalk.of(self) if String(named["kind"]) == "talk" else SettlementTalk.of(self)
+	return named if talk.reaches(String(named["key"]), player_actor.global_position) else pick
 
 
 ## E at the forge: six hours are never taken unasked. A card says the hours, the pay and when he is done; the yes is
