@@ -21,6 +21,8 @@ var _failed := 0
 var p: QP
 var lv: LivingValley
 var style := "parry"
+var dodges := 0
+var no_dodge: Array[String] = []      # the key was pressed and he did not roll: when, and what he was at
 var journey := 11                    # --journey=N: the seed of the journey he begins
 var how := {}
 var fell := 0
@@ -147,6 +149,7 @@ func _walk_there(to: Vector3, stop: float, until: Callable) -> bool:
 				near = minf(near, d)
 				if since > 90:
 					good = false
+					print("    stood still at %s, %.1f m from %s (try %d, piece %d of %d); W held %s, window in front %s, %s, room %s" % [_me(), d, pts[i], _try, i, pts.size(), Input.is_action_pressed(&"move_forward"), root.has_focus(), str(lv.player_actor.fsm.state), lv.world.barrow.room_at(0, _me())])
 					break
 				p.look_at(pts[i])
 				await p.frames(1)
@@ -157,6 +160,23 @@ func _walk_there(to: Vector3, stop: float, until: Callable) -> bool:
 			await p.frames(4)
 			return true
 	return false
+
+
+## The first question of a new journey ("The Road In") stands open until it is answered, and no key moves him meanwhile: he knows
+## these roads. It comes some moments after he can walk; how many differs from one machine to the next.
+func _answer_the_road() -> void:
+	if DisplayServer.get_name() == "headless":         # only a game with a window asks of itself (ValleyArrival)
+		ValleyOrientation.of(lv).ask_road_choice()
+	for _i in 600:
+		if ValleyOrientation.is_asking(lv):
+			break
+		await p.frames(1)
+	print("    the road's question stood open: %s, after %d frames" % [ValleyOrientation.is_asking(lv), Engine.get_process_frames()])
+	for _i in 3:
+		if ValleyOrientation.is_asking(lv):
+			await p.key("2")
+			await p.frames(20)
+	_ok(not ValleyOrientation.is_asking(lv), "BE0 the road's first question is answered by its key, and he can go")
 
 
 ## Across the green to the barrow's arch and in under it, looking down its stair.
@@ -183,6 +203,7 @@ func _run() -> void:
 		_end()
 		return
 	lv = p.v
+	await _answer_the_road()
 	var by := await _to_the_mouth()
 	var words := p.hud_prompt()
 	_ok(words.contains("Hollowbone Barrow"), "BE1 at the barrow's mouth the HUD says what the key does", "%s, by %s" % [words, by])
@@ -201,6 +222,18 @@ func _run() -> void:
 			rec.hold_t = 1.0e9
 			rec["wake_m"] = 0.0
 	_ok(true, "BE1 down in the barrow; %s sits in its hall" % String(bl.card.name))
+	var bare := _undressed()
+	if _drawn == 0 and DisplayServer.get_name() == "headless":
+		print("  [SKIP] BE1 the colours of what hangs in the barrow: nothing is drawn without a window")
+	else:
+		_ok(bare.is_empty() and _drawn > 0, "BE1 whatever hangs in the barrow is drawn in its own colours, not as bare white boards", "%d pieces, bare: %s" % [_drawn, bare])
+	if _drawn > 0:
+		var mats: Array = range(_one.get_surface_override_material_count()).map(func(i: int) -> Material: return _one.get_surface_override_material(i))
+		for i in mats.size():
+			_one.set_surface_override_material(i, null)
+		_ok(not _undressed().is_empty(), "BF0 planted: one piece hung before there was a material for it is found")
+		for i in mats.size():
+			_one.set_surface_override_material(i, mats[i])
 
 	var got_there := await _walk(bl.use_points()["record"], 0.8)
 	await p.frames(10)
@@ -357,6 +390,9 @@ func _fight(bl: DbBossLive) -> float:
 				Input.action_press(&"dodge")
 				await p.frames(2)
 				Input.action_release(&"dodge")
+				dodges += 1
+				if a.fsm.state != ActionFSM.State.DODGE:
+					no_dodge.append("%.1f s: %s, breath %.0f" % [_best().sim_time - t0, ActionFSM.State.keys()[a.fsm.state], a.vitals.stamina])
 			await p.frames(1)
 			continue
 		if guard:
@@ -392,7 +428,30 @@ func _fight(bl: DbBossLive) -> float:
 				await p.frames(8)
 			else:
 				await p.frames(1)
+	print("    the dodge key pressed %d times, no roll came of %d: %s" % [dodges, no_dodge.size(), no_dodge])
 	Engine.time_scale = 1.0
 	for x: StringName in [&"move_forward", &"block", &"dodge"]:
 		Input.action_release(x)
 	return _best().sim_time - t0
+
+
+## Drawn pieces of the barrow's own that no material was given to (they show as pale blanks).
+var _drawn := 0
+var _one: MeshInstance3D = null
+
+func _undressed() -> Array:
+	var out: Array = []
+	_drawn = 0
+	var db := lv.world.barrow
+	for part: Variant in [db.refuge, db.secret, db.traps]:
+		if not part is Node:
+			continue
+		for mi: MeshInstance3D in (part as Node).find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh is ArrayMesh and mi.material_override == null:
+				_drawn += 1
+				_one = mi
+				for i in mi.mesh.get_surface_count():
+					if mi.get_active_material(i) == null:
+						out.append(str((part as Node).get_path_to(mi)))
+						break
+	return out

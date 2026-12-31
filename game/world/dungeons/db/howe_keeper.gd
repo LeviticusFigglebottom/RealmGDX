@@ -164,7 +164,9 @@ static func marta_lives(session: Object) -> bool:
 		return false
 	var pid := int((deeds as Object).call(&"person_by_key", "marta_quillfeather"))
 	var store: Variant = (deeds as Object).get(&"store")
-	return pid > 0 and store is Object and pid < ((store as Object).get(&"persons") as Array).size() and int((store as Object).get(&"persons")[pid].flags) & preload("res://people/people_enums.gd").P_ALIVE != 0
+	var all: Variant = (store as Object).get(&"persons") if store is Object else null
+	var row: Variant = (all as Dictionary).get(pid) if all is Dictionary and pid > 0 else null
+	return row != null and int(row.flags) & preload("res://people/people_enums.gd").P_ALIVE != 0
 
 
 # ------------------------------------------------------------------ he stands there
