@@ -11,6 +11,11 @@
     {"id": "trade", "label": "A Merchant's Life", "pitch": "Begin as one of the town's merchants or craftsfolk, with a shop of your own and a purse.", "road": "sandbox", "needs_country": true, "takeover": "trade", "start_goods": {"cloth": 6, "iron": 4, "luxury": 2}, "own_business": ["general_shop", "tailor", "bakery", "cookshop", "apothecary", "tavern"]},
     {"id": "war", "label": "A Land at War", "pitch": "Arrive where a war is being fought. A recruiting serjeant has a place in the line for you.", "road": "sandbox", "takeover": "", "preset": "shattered_provinces", "rules": {"history.epoch_years": 3}, "begins": "at_war"}
   ],
+  "takeover_ages": {
+    "doc": "Whom a way to begin takes, by standing group: the first role of the group that has somebody between `least` and `most` years, and of them the one nearest `best`. Only where nobody of the group is that age somebody older or younger is taken, the nearest to `best`. A group without a row takes the highest standing, whatever the age (a ruler is who rules).",
+    "serve": {"least": 18, "best": 28, "most": 50},
+    "trade": {"least": 20, "best": 34, "most": 55}
+  },
   "takeover_groups": {
     "rule": ["ruler", "heir", "noble"],
     "serve": ["guard", "official", "soldier", "laborer", "farmer", "herder", "fisher", "miner"],
