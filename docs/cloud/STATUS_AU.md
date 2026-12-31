@@ -2,6 +2,9 @@
 
 Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measured, nothing is called good.
 
+## Now, 1 January: after the towns (INBOX "New session: your next work")
+- 31 December, 23:58 UTC: new session, started. The towns' sound is READY and in Z's hands already (`claude/cloud-au-p4`), so this session begins with step 1 of the newest letter: `cloud-au-b12` and its lords' branch onto `cloud-z-p4`, as `claude/cloud-au-b12-p5`.
+
 ## Now, 31 December: the towns' sound (order of 17:50 UTC)
 - 31 December, 17:52 UTC: new session, started. Branch `claude/cloud-au-p4` from `cloud-z-b11` fab4e31a8e.
 - 20:05 UTC: built and measured, last suites running; **not READY yet**. Numbers, rule and four clips: `au/TOWNS.md`, `au/sheets/towns/` (24 s each, Belorgard and Evebrook, before and after).
