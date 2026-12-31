@@ -1,0 +1,5 @@
+# Request 1231_220719_quests-hh
+- lane: quests-hh
+- branch: claude/prod-quests-p4
+- commit: e44b3e04c81009f77e7d9d112d45336433f9575b
+- suites: test_story_scene test_every_script_loads test_orientation_live test_own_life_unasked test_own_life_beggar test_first_look test_take_over_lord test_take_over_servant test_take_over_anyone test_your_place test_journey_experiences test_orientation_line test_first_evening
