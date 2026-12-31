@@ -137,8 +137,9 @@ static func plan(sc: Dictionary, out: Vector2, seed_v: int) -> Array:
 			put.call("basket", Vector2(s * 1.9, 1.25), road, 0.35, {"r": 0.32, "h": 0.42, "full": true})
 			put.call("spade", Vector2(s * 1.95, 0.55), Vector2(-s, 0), 0.1)
 		"field_work":
-			for q in 5:
-				put.call("ridge", Vector2(-2.4 + 1.25 * float(q), 1.6), road, 0.0, {"l": 4.2, "row": q})
+			if not bool(sc.get("tilled", false)):                   # the field has furrows of its own
+				for q in 5:
+					put.call("ridge", Vector2(-2.4 + 1.25 * float(q), 1.6), road, 0.0, {"l": 4.2, "row": q})
 			put.call("basket", Vector2(s * 3.5, -0.6), road, 0.3, {"r": 0.27, "h": 0.36, "full": true})
 		"washing":
 			put.call("tub", Vector2(0, 0.05), road, 0.42)
@@ -157,6 +158,17 @@ static func plan(sc: Dictionary, out: Vector2, seed_v: int) -> Array:
 		_:
 			Traces.plan(kind_of(sc), put, some, key)
 	return l
+
+
+## Where the flock of a fold stands: [{off, yaw, clip}], most of it between the hurdles, one that found better grass before them.
+static func flock(sc: Dictionary, out: Vector2, seed_v: int) -> Array:
+	if String(sc["kind"]) != "shepherd" or String(sc["vtype"]) != "":
+		return []
+	var key := _key(sc, seed_v)
+	var got: Array = []
+	for q: Vector3 in [Vector3(-1.75, 2.1, 0.4), Vector3(-0.75, 3.1, 2.2), Vector3(1.55, 1.75, -0.7), Vector3(-0.3, 1.55, 1.1), Vector3(3.6, 0.4, 2.7)].slice(0, 4 + key % 2):
+		got.append({"off": _turned(Vector2(q.x, q.y), out), "yaw": q.z + float(key % 63) * 0.1, "clip": "stand" if got.size() == key % 4 else "graze"})
+	return got
 
 
 # ------------------------------------------------------------------ the bodies

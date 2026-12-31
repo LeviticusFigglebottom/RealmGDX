@@ -35,7 +35,7 @@ const THINK_S := 0.5
 const POSE_S := 0.1
 const CLEAR_OF_HIM_M := 7.0        # a scene's things are not set down on a player who stands there
 ## What a pose works with (AiProps), its right hand.
-const HELD := {"hoe": &"hoe", "hammer": &"hammer", "stoke": &"poker", "sit_drink": &"tankard", "stand_drink": &"tankard"}
+const HELD := {"hoe": &"hoe", "mow": &"scythe", "hammer": &"hammer", "stoke": &"poker", "sit_drink": &"tankard", "stand_drink": &"tankard"}
 
 var last_outcome: Dictionary = {}
 var toast_log: Array[String] = []
@@ -145,6 +145,26 @@ func _ensure_sites(lv: Node) -> void:
 		water = func(x: float, z: float) -> float: return float((ls.call(&"_query_river_info", x, z) as Vector2).x)
 	_others = _other_towns(w)
 	_sites = WaysideModel.sites_for(d, _roads, anchors, water, _junctions, Vector2.ZERO, _others, grounds_of(pl))
+	var design := _design(w)
+	WaysideModel.fit_to_land(_sites, fields_of(design), func(x: float, z: float) -> bool:
+		if design != null and not ValleyPlaces.BASIN.has_point(Vector2(x, z)):
+			return design.woods(x, z) > 0.3
+		return ls != null and ls.has_method(&"sample_biome") and float((ls.call(&"sample_biome", x, z) as Dictionary).get("forest_weight", 0.0)) > 0.3)
+
+
+static func _design(w: Object) -> RegionDesign:
+	var reg: Variant = w.get(&"region") if w != null else null
+	return (reg as Object).get(&"design") as RegionDesign if reg is Object and is_instance_valid(reg) else null
+
+
+## Every tilled field there is: Belorgard's strips (VoxelTerrainField._material) and the acres of the country's places.
+static func fields_of(design: RegionDesign) -> Array:
+	var out: Array = [{"pos": Vector2(125.0, 53.0), "dir": Vector2(1.0, 0.0), "half": Vector2(31.0, 51.0)}]
+	if design != null:
+		for rec: Dictionary in design.settlement_recs:
+			for q: Dictionary in rec.get("quarters", []):
+				out.append_array((q["space"] as Dictionary)["acres"])
+	return out
 
 
 static func _places(lv: Node) -> ValleyPlaces:
@@ -719,6 +739,13 @@ func _make_body(lv: Node, sc: Dictionary) -> Dictionary:
 	root.global_position = _ground_v3(lv, sc["pos"])
 	var d := WaysideModel.doc()
 	_grow_things(lv, sc, root)
+	var flock := WaysideThings.flock(sc, out_of(sc), _seed(lv))
+	if not flock.is_empty():
+		var pen := StandIns.make(root, "Flock")
+		for f: Dictionary in flock:
+			var at := root.global_position + Vector3((f["off"] as Vector2).x, 0.0, (f["off"] as Vector2).y)
+			at.y = WildEncounters._ground(lv, at.x, at.z, at.y)
+			pen.beast("sheep", at, float(f["yaw"]), String(f["clip"]), absi(hash(at)))
 	if String(sc["kind"]) == "charcoal" or bool(sc["fire"]) or String(sc["trace_kind"]) == "burned_camp":
 		_smoke(root, String(sc["kind"]) == "charcoal")
 	if bool(sc["fire"]):
