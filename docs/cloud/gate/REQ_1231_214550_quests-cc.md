@@ -1,0 +1,5 @@
+# Request 1231_214550_quests-cc
+- lane: quests-cc
+- branch: claude/prod-quests-p4
+- commit: 76dd2bb5bdd21991a070e3352d0e50e448906468
+- suites: test_own_life_unasked test_own_life_beggar test_take_over_lord test_take_over_servant test_take_over_anyone test_takeover_anyone test_first_look test_own_past test_z_first_hour test_every_script_loads test_talk_scenes test_martas_room test_orientation_line test_orientation_live test_first_evening_hall
