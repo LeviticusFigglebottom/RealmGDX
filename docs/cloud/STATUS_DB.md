@@ -2,17 +2,29 @@
 
 **2026-12-31 17:45 UTC: new session started.** Begins at the handoff of 30 December and the lead's order of 31 December: the halls onto batch 11 (`claude/cloud-db-p4`, from fab4e31a8e), their missing suites; the barrow's king is DUNGEONS' to change, I measure and answer.
 
-## NOW, 31 December, 18:20 UTC (it wins over everything below; kept true)
+## NOW, 31 December, 21:14 UTC (it wins over everything below; kept true)
 | Branch | Sha | State |
 |---|---|---|
-| **`claude/cloud-db-p4`** | ac0ba3a6349fd26d9b47c6ccb545be193c7246fb | **the one branch for `cloud-z-p4`:** batch 11 fab4e31a8e + halls 269c4f6921 (lords 1945f8037c, lens12 789b0ee09e) + DUNGEONS' barrow c0846200dd + the lords' ten names + INTERFACE's signs 94d9287879. Holds everything of `-preview-next`, `-halls`, `-names`. `gdx/`, `chronicle/`, `gdx_figure/` are batch 11's. **Not READY yet** |
+| **`claude/cloud-db-p4`** | 7c96a435f6ca4b1be75c4c8cd2b3d3cb3d9278fa | **the one branch for `cloud-z-p4`:** batch 11 + halls (lords 1945f8037c, lens12 789b0ee09e) + DUNGEONS' barrow c0846200dd + ten names + INTERFACE's signs 94d9287879, and today's cures. Holds everything of `-preview-next`, `-halls`, `-names`. No library differs from batch 11. **Not READY yet: five suites and the tools list still run** |
 | `claude/cloud-db-queen` | 1187e67667 | as in the handoff, batch 13 |
 
-- **Green so far on it:** every script loads, bosses_unit, site_made, one_mark, lord_ship 27/27; by the runners lord_bodies, big_foe_camera. theme_lint 0 (it was 10 T01), fork_drift, audio_audit, client_prefs (48).
-- **Red: test_db_barrow_king 24/28.** BK5: the dodger and the guard; this is the king's fight, which DUNGEONS are changing (their trials `prod-dungeons-trial*-p4`). I do not touch it.
-- **Under way:** the rest of the list of the handoff, here; duels, lord_rooms, lord_roofs, site_dungeon_build, mouths_walk at the runners (1231_175012); the first evening five times with and without the dungeons (1231_175233).
-- **QA's slow frames in the king's dark (260 to 317 ms) are, by reading, my play tool's:** behind a ward it looked for ways through the whole level in every frame, and it knew stones only, not the bowls. Mended; the Howe is being played by keys to show it.
-- The separate second preview is dropped by the lead; `-preview-next` gets no more work.
+### Green on it, and on which sha
+- **7c96a435f6:** valley_site_dungeon_mount 25/25, dungeon_roost 48/48. **db71c8b4e5:** save_worst 10/10, lord_ship 29/29, loot_reach 8/8. **4776824b59:** site_kept 18/18, country_kept. **b25ff442df:** lord_halls 15/15 (three worlds; ten on 65945d67ba), site_way_out 4/4. **65945d67ba:** every script loads, bosses_unit, site_made, one_mark, lord_event 47/47, lords_owe 28/28, lord_roost 19/19.
+- **By the runners, c5925e6c21:** all 29 lords' duels, lord_rooms, lord_roofs, lord_bodies, mouths_walk, big_foe_camera.
+- **Red: test_db_barrow_king** (BK5 and its plant): the king's numbers, DUNGEONS' work on `prod-dungeons-p4`; it stands on this branch and merges without a clash.
+
+### The Lamplit Howe by keys, whole (`run_db_play --place=bearers_fire --whole`: his health given back, so this proves the way and not the fight)
+Worlds 1 and 2: Marta's rumour, the road, three riddles, the king, his dark ended at the bowls, his fall, **out by the bearers' ropes** and home. No fall, no script error. World 3 runs.
+
+### Found on the way and mended
+1. **The king let himself be robbed** (world 2, QA had it too): who took the hoard from the edge of the hall walked off, and the king lay on in his ship. Now it wakes him, and every lord who waits for his entrance (SH11).
+2. **When a lord fell the game stood still for 1.8 to 1.9 s:** codex and roll of lords were made in that frame. They are opened behind the stair's card now (BE10). The same second waits at other deeds: written to PERF.
+3. The slow frames in the king's dark (QA) were my play tool's; with its own thinking taken off, world 1 and 2 show one to four frames over 200 ms in a visit.
+4. In the great dragon's own place a riddle's great thing buried the marked spot of the burnt army's hall (RO8).
+5. theme_lint 0 (was 10 T01) without raising the baseline; twice-standing and missing rows of `registries.json`.
+6. Tests that were wrong, not the game: lord_halls LH4 (did not expect the composed barrow), loot_reach DL5 (took every place for a straight stair), mount SM8 (a level being made ready is no orphan).
+
+**Waits for a word:** the queen's quays in new worlds, and the 23 lines of `LORDS_REST.md` (the lead).
 
 ## HANDOFF 30 December, evening (20:35 UTC). It wins over everything below
 All is pushed; nothing lies only on my machine. Everything ran headless on Linux; one picture only was looked at (the falling stones, llvmpipe / NOT GPU-verified). Nobody has seen the new halls, the dragon's land or the lords' own bodies in them.
