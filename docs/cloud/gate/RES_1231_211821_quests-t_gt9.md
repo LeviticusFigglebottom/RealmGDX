@@ -1,6 +1,6 @@
-# Result 1231_211821_quests-t_gt9 (part, 2 to come, by GT9)
+# Result 1231_211821_quests-t_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-quests-refuge-trial2-p4 @ 1bcd17c0; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
+- **0 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
 
 **Taken by GT9, 21:20 UTC: test_first_half, test_howe_keeper, test_wagon_and_boy.** What is not named here is free.
 
@@ -9,8 +9,15 @@
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_howe_keeper | 1bcd17c0 | **FAIL** rc=99 | 106 | 4.3 | 1 |
+| test_wagon_and_boy | 1bcd17c0 | **FAIL** rc=1 | 163 | 5.0 | 0 |
 
 **test_howe_keeper** @ 1bcd17c0 (rc=99, 106 s)
 ```
 SCRIPT ERROR: Invalid call to function 'open (via call)' in base 'RefCounted (TalkScenes)'. Expected 5 argument(s).
+```
+
+**test_wagon_and_boy** @ 1bcd17c0 (rc=1, 163 s)
+```
+  [FAIL] WB5 P: those between his door and the way out stop him until they are dead -- false
+TEST wagon_and_boy FAIL (1)
 ```
