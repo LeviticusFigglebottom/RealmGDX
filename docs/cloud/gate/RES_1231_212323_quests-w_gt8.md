@@ -1,16 +1,21 @@
-# Result 1231_212323_quests-w_gt8 (part, 4 to come, 22:18 UTC, by GT8)
+# Result 1231_212323_quests-w_gt8 (part, 3 to come, 22:19 UTC, by GT8)
 - branch: claude/prod-quests-perf-trial1-p4@3726d4e5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_orientation_card_moves_on | PASS | 0 | 186 | 0 | 0 |
 | test_orientation_line | PASS | 0 | 68 | 0 | 0 |
+| test_orientation_save_and_multislot | PASS | 0 | 76 | 0 | 1 |
 
 **test_orientation_card_moves_on** (rc=0, 186 s)
 ```
 ```
 
 **test_orientation_line** (rc=0, 68 s)
+```
+```
+
+**test_orientation_save_and_multislot** (rc=0, 76 s)
 ```
 ```
 
