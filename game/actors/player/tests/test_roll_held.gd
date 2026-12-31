@@ -247,8 +247,13 @@ func _run() -> void:
 
 
 func _shift(ticks: int) -> void:
-	var e := InputEventAction.new()
-	e.action = &"sprint"
+	var e: InputEventKey                       # the key itself, as it is bound (a made-up action event is not heard)
+	for b: InputEvent in InputMap.action_get_events(&"sprint"):
+		if b is InputEventKey and KEY_SHIFT in [(b as InputEventKey).keycode, (b as InputEventKey).physical_keycode]:
+			e = b.duplicate()
+	if e == null:
+		_ok("RH7", false, "Shift is not bound to the run")
+		return
 	e.pressed = true
 	Input.action_press(&"sprint")
 	pc._note_tap(e)
