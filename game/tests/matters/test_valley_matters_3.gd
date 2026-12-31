@@ -204,6 +204,9 @@ func _run_three() -> void:
 		"peak_day": -1, "fell_day": -1, "exposed": false, "fate": "", "by_slot": -1, "captive_of": -1, "captive_day": -1}
 	roll.order.append("v90")
 	var says := {}
+	_ask("harl_tenpenny", "")
+	quiet_row = quiet_row or "matters:claim" in _rows      # nobody asks after a name he has never heard
+	ValleyMatters.claim_heard(v)                           # he has read the wanted post
 	for k: String in ["harl_tenpenny", "edyth_barrow", "tessa_road", "dain_copper", "rowan_ash", "wendel_marsh"]:
 		_ask(k, "")
 		if "matters:claim" in _rows:
