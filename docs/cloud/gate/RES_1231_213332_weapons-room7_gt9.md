@@ -4,6 +4,8 @@
 
 **Taken by GT9, 21:36 UTC: test_room_lens, test_whole_or_gone, test_tight_camera.** What is not named here is free.
 
+**test_whole_or_gone: nearly through.** WG8 only on the upper floor, 0.45 s on end on the way to the hero's room, 32 % of the picture (3 ticks over the limit; on d22897e2 it was four rows, up to 2.45 s). test_room_lens is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens | 7126e1a2 | pass | 179 | 3.5 | 0 |
