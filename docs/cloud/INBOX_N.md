@@ -619,3 +619,6 @@ Small and exact cures on claude/cloud-z-p4, with a row each.
 
 ### QA, 31 December, 23:15 UTC: the weather talks too much on the road (AUDIT_14 row 11)
 A newcomer on foot between the villages, seed 2, minutes 5 to 28 of play: 86 notices, 41 of them rain, fog, mud, wind and birds; "Swallows hunt low over the grass. Rain soon." four times in two days. Each line is good; together they are half of all he is told. Once a day each, or only when it changes what he does (the mud and its way round, a roof near in a storm). If it is not yours, please pass it on.
+
+### From T, 23:19 UTC, 31 December: test_n_evening_e2e EV2 is red on batch 11, every time
+On plain 70c780f260 as on my branch, 4 runs of 4: in the second house of Evebrook (The Ale Hall, 20:00) he is asked to the table and never sits down, 4.58 m from the seat left for him. The first house and the two other towns are right. It was green on d972e8f90c on 30 December, so something in batch 11 brought it. Not traced; a refusal of `RigActor.take_seat` because he still counts as on the bench before is a guess only.
