@@ -278,10 +278,15 @@ func _own_house(slot: int, key: String) -> void:
 	await hour_to(22.5)                                  # they walk home to it on their own feet, or are in already
 	await D.frames(240)
 	var w := SettlementTalk.crowd_of(v).whereabouts(int(rec["settlement_id"]), key)
+	var late := 0                                        # they may still be on the way at half past ten: how long is told, and a minute of ours is the end of it
+	while not bool(w.get("indoors", false)) and late < 60:
+		await D.frames(60)
+		late += 1
+		w = SettlementTalk.crowd_of(v).whereabouts(int(rec["settlement_id"]), key)
 	var card := await home_door(h)
 	var name := String((vf.state(slot)["spouse"] as Dictionary)["name"])
 	_ok("CW6", String(w.get("building", "")) == bld and bool(w.get("indoors", false)) and card.contains(name) and card.contains("meets you at the door") and tells == 1,
-		"by night they are in it, and meet him at the door; the town is told once", str([w.get("building", ""), w.get("indoors", ""), tells, card.left(200)]))
+		"by night they are in it, and meet him at the door; the town is told once", str([w.get("building", ""), w.get("indoors", ""), tells, "in after %d s more, at %.2f h" % [late, TownLife.hour_of(v)], card.left(200)]))
 	var same := ValleyWeave.find(v).get_instance_id()
 	await reload()
 	vf = ValleyFamily.of(v)
