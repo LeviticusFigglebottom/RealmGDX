@@ -1,6 +1,6 @@
-# Result 1231_211225_motion-pair3-p4_gt9 (part, 1 to come, by GT9)
+# Result 1231_211225_motion-pair3-p4_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-motion-trial-p4 @ 276822a2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 21:20 UTC: test_every_script_loads, test_roll_key, test_roll_held, test_roll_cloak, test_dodge_feet, test_hud_layout.** What is not named here is free.
 
@@ -13,6 +13,7 @@
 | test_every_script_loads | 276822a2 | pass | 116 | 3.5 | 0 |
 | test_roll_key | 276822a2 | pass | 116 | 4.7 | 0 |
 | test_roll_held [--fixed-fps 60] | 276822a2 | **FAIL** rc=1 | 88 | 3.5 | 0 |
+| test_roll_cloak | 276822a2 | **FAIL** rc=1 | 54 | 3.6 | 0 |
 | test_dodge_feet | 276822a2 | pass | 84 | 3.5 | 0 |
 | test_hud_layout | 276822a2 | **FAIL** rc=7 | 42 | 3.5 | 0 |
 
@@ -335,6 +336,36 @@ ROLL_KEY_SUMMARY: passed=13 failed=0 cut=0
 ```
   [FAIL] [RH7] Shift down for 0.40 s from the blow landing: 1 rolls, [[&"rolled", 0.0]]
   [FAIL] [RH7] Shift held 0.40 s, walking: 1 rolls
+```
+
+**test_roll_cloak** @ 276822a2 (rc=1, 54 s)
+```
+  [FAIL] RC1 ahead: the hem at most 0.24 m over the highest of him (at 0.17 s), -0.11 m over the floor at the lowest, 34 ticks
+  [FAIL] RC2 ahead: it goes round him 0.00 s after he goes over, and hangs 0.02 s after the roll
+  [FAIL] RC1 back: the hem at most 0.42 m over the highest of him (at 0.32 s), -0.17 m over the floor at the lowest, 34 ticks
+  [FAIL] RC2 back: it goes round him 0.00 s after he goes over, and hangs 0.12 s after the roll
+  [FAIL] RC1 left: the hem at most 0.24 m over the highest of him (at 0.20 s), -0.20 m over the floor at the lowest, 34 ticks
+  [FAIL] RC2 left: it goes round him 0.00 s after he goes over, and hangs 0.00 s after the roll
+```
+
+test_roll_cloak @ 276822a2, lines asked for:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+       ahead: { &"over": 0.23718750476837, &"at": 0.16666666666667, &"under": -0.11208213537931, &"seen": 34, &"late": 0.0, &"hangs": 0.02 }
+       back: { &"over": 0.41778028011322, &"at": 0.31666666666667, &"under": -0.16776733517647, &"seen": 34, &"late": 0.0, &"hangs": 0.12 }
+       left: { &"over": 0.24399489164352, &"at": 0.2, &"under": -0.19667233943939, &"seen": 34, &"late": 0.0, &"hangs": 0.00333333333333 }
+       ahead as it was: { &"over": 0.77007246017456, &"at": 0.16666666666667, &"under": -0.59395672798157, &"seen": 34, &"late": 0.0, &"hangs": 0.00333333333333 }
+       back as it was: { &"over": 1.06453323364258, &"at": 0.31666666666667, &"under": -0.81358750581741, &"seen": 34, &"late": 0.0, &"hangs": 0.08666666666667 }
+       left as it was: { &"over": 0.75905698537827, &"at": 0.18333333333333, &"under": -0.50925384879112, &"seen": 34, &"late": 0.0, &"hangs": 0.00333333333333 }
+  [FAIL] RC1 ahead: the hem at most 0.24 m over the highest of him (at 0.17 s), -0.11 m over the floor at the lowest, 34 ticks
+  [FAIL] RC2 ahead: it goes round him 0.00 s after he goes over, and hangs 0.02 s after the roll
+  [FAIL] RC1 back: the hem at most 0.42 m over the highest of him (at 0.32 s), -0.17 m over the floor at the lowest, 34 ticks
+  [FAIL] RC2 back: it goes round him 0.00 s after he goes over, and hangs 0.12 s after the roll
+  [FAIL] RC1 left: the hem at most 0.24 m over the highest of him (at 0.20 s), -0.20 m over the floor at the lowest, 34 ticks
+  [FAIL] RC2 left: it goes round him 0.00 s after he goes over, and hangs 0.00 s after the roll
+  [PASS] PLANT as it was, going back: 1.06 m over him
+  [PASS] RC3 no breath: his hips go down 0.28 m by 0.08 s, half a second on -0.012 m, no roll
+ROLL_CLOAK_SUMMARY: passed=2 failed=6
 ```
 
 **test_hud_layout** @ 276822a2 (rc=7, 42 s)
