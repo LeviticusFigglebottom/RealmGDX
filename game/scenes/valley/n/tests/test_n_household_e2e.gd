@@ -176,7 +176,12 @@ func _play() -> void:
 			for h: float in [10.0, 12.2, 14.0, 17.0]:
 				if love == "" and TownLife.hour_of(v) <= h + 0.5:
 					await pass_to(h)
-					if await speak(k) and rows().has("family:court"):
+					var near := await speak(k)
+					for _m in 5:                          # courting is offered once they know each other a little (court.known_from, known_times)
+						if not near or rows().has("family:court"):
+							break
+						near = await speak(k)
+					if near and rows().has("family:court"):
 						await pick("family:court")
 						if rows().has("family:walk"):
 							love = k
@@ -520,6 +525,7 @@ func _death(slot: int) -> void:
 	await D.frames(300)
 	var one := ["", PackedStringArray()]
 	var court := false
+	ValleyFamily.planted = "at_once"                  # (the row would come at the second talk with anybody free: that it does not is the mourning's doing)
 	for a2: Object in (v.ai_director.residents.agents if home else town(rec).agents):
 		var k := String(a2.get(&"key"))
 		if k != love and not k.begins_with("family_") and not String(a2.get(&"age")) == "child" and bool(seen(k)["out"]) and await speak(k):
@@ -527,6 +533,7 @@ func _death(slot: int) -> void:
 			if one[0] == "" and "".join(said()) != "":
 				one = [k, said()]
 				break
+	ValleyFamily.planted = ""
 	var kid := PackedStringArray()
 	if not kids().is_empty() and await speak(ValleyHousehold.child_key(slot, kids()[0])):
 		kid = said()
