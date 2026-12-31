@@ -239,7 +239,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		_clear_t += dt
 		if _clear_t > LET_OUT_WAIT_S:
 			arm = lerpf(arm, got, soft.call(LET_OUT_RATE))
-	fov_add = lerpf(fov_add, lerpf(WIDER_NEAR, WIDER_FAR, smoothstep(0.6, 1.9, arm)), soft.call(5.0)) * (1.0 - smoothstep(0.7, 1.0, _hall))
+	fov_add = lerpf(fov_add, lerpf(WIDER_NEAR, WIDER_FAR, smoothstep(0.6, 1.9, arm)) * (1.0 - _hall), soft.call(5.0))
 	var way := _way(yaw, up, side, slant)
 	lens = from + way * arm * size
 	half = deg_to_rad(angle + fov_add) * 0.5
