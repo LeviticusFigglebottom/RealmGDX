@@ -3,6 +3,11 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 3 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 2 suites.
 
+**test_talk_named stops at its line 206 with a SCRIPT ERROR: the test's fault, not the game's.** `v.world.residents`: ValleyWorld has no `residents`. TN6 and TN7 pass before it; TN1 to TN5 never ran. The line is the same on 86cf38b46 and 2acc5f7ce. RESPATH
+It then stood silent until I ended it (the coroutine was dead), so rc 124 or 143 is no verdict of time.
+
+**test_talk_scenes TS6 and TS9 (a click on Leave):** the headless window is 2 by 2 pixels. The lane has found this itself (86cf38b46); that commit runs here as 1231_190725. My own probe set the size in `_run` and the window was 2 by 2 all the same.
+
 ## Red
 - `test_talk_scenes` rc 1, 133 s, 0 SCRIPT ERROR, peak 6129 MB, 0 beside at start
     - [FAIL] TS6 :: a click on Leave leaves -- nothing of LeaveButton, mouse mode 0, at (1217.5, 702.5) in (2.0, 2.0)
