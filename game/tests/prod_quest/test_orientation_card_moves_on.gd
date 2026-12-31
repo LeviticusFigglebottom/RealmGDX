@@ -124,9 +124,12 @@ func _run() -> void:
 
 	# the state QA's save holds: the road's card on the second step, slept, the next day
 	var ql: PlayerQuestLog = v.session.quest_log
-	for e: Dictionary in ql.get_entries(slot, "active"):
-		if String(e["quest_id"]).begins_with(LineT.QUEST_PREFIX):
-			ql.complete_quest(slot, String(e["quest_id"]), 0, "", [], true, slot)
+	var had: Dictionary = ql.ensure_slot(slot)["accepted"]           # (that save knows no entry of this line's, open or closed)
+	for id: String in had.keys():
+		if id.begins_with(LineT.QUEST_PREFIX):
+			had.erase(id)
+	while ValleyOrientation.is_asking(v) or not (o.get(&"_pops") as Array).is_empty():      # and what this evening told is told
+		await process_frame
 	ql.accept_quest(slot, {"quest_id": "orient_welcome", "quest_kind": "orientation", "state": "active", "surfaces": {"title": "A Cup at the Sunken Flagon", "objective": "x", "journal_full": "x"}}, 0)
 	var old: Dictionary = Sticks.road(1)
 	old["offered_tick"] = evening["offered_tick"]
