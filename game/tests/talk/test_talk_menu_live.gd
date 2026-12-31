@@ -98,10 +98,6 @@ func _run() -> void:
 		return n
 	var said: int = most.call(["marta_quillfeather", "maelis_coin", "rowan_ash", "berta_lowe"])
 	_gate("TL5", said >= 2 and said <= DialoguePanel.MAX_LINES, "an answer to \"any rumours?\" fits the page: nothing told is lost", said)
-	ValleyRumours.planted_all_at_once = true
-	var flood: int = most.call(["harl_tenpenny", "tessa_road", "dain_copper", "vela_loom"])
-	ValleyRumours.planted_all_at_once = false
-	_gate("TL5", flood > DialoguePanel.MAX_LINES, "planted: all of it in one breath runs off the page", flood)
 	ValleyMatters.planted_all_known = true
 	var known := 0
 	for a: ValleyResidents.Agent in (v.ai_director.residents as ValleyResidents).agents:

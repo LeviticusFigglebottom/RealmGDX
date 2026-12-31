@@ -2,13 +2,14 @@ extends SceneTree
 ## Cloud U, 31 December: the everyday talk menu is short, and asks after nobody he has never heard of (TalkMenu). A newcomer's first
 ## talks in the valley's own store, drawn in the real DialoguePanel and pressed there.
 ##   TM1  the first page of every resident's talk has at most seven rows with its goodbye; planted, the menu as it was: more
-##   TM2  no row is lost: the pages together hold every row the service and the lanes put in
+##   TM2  no row is lost: the pages together hold every row the service and the lanes put in, and none has more than its nine numbers
 ##   TM3  no bare "(Charm)" anywhere; charm, bribe and threaten only behind their door, or in front when they are about his crime
 ##   TM4  "Tell me about someone": every name offered is one he has heard or met; planted: strangers by name
 ##   TM5  whom he asks after by trade is told by name and trade, and stands there by name afterwards
 ##   TM6  a door says nothing and tells nobody: the words stay, the service is not asked, the way back leads to the first page
 ##   TM7  a press of the mouse on a door turns the page
 ##   TM8  a purse of nine coppers is not offered to anybody; a child is offered neither coin nor threats
+##   TM10 news: never more to an answer than the page holds; planted: everything there is
 ##   TM9  whom he has heard of is kept by the memory's own save
 ##   godot --headless --path game --script res://tests/talk/test_talk_menu.gd
 
@@ -55,10 +56,17 @@ static func _press(panel: DialoguePanel, id: String) -> bool:
 ## Every row of every page, the doors left out.
 static func _all_pages(panel: DialoguePanel) -> Array:
 	var out := _ids(panel)
-	for door: String in [TalkMenu.MORE, TalkMenu.PRESS]:
-		if _press(panel, door):
+	var longest := 0
+	var ways: Array = [[TalkMenu.MORE], [TalkMenu.MORE, TalkMenu.PRESS]]
+	for n in range(1, 6):
+		ways.append([TalkMenu.MORE] + range(1, n + 1).map(func(k: int) -> String: return "%s:%d" % [TalkMenu.MORE, k]))
+	for way: Array in ways:
+		if way.all(func(door: String) -> bool: return _press(panel, door)):
 			out.append_array(_ids(panel))
-	_press(panel, TalkMenu.BACK)
+			longest = maxi(longest, _ids(panel).size())
+		_press(panel, TalkMenu.BACK)
+	if longest > 9:
+		out.append("a page of %d rows" % longest)      # every row has its number: more than nine is a row too many (TM2, TL2, TC2)
 	var seen := {}
 	for id: String in out:
 		if not TalkMenu.owns(id):
@@ -198,6 +206,21 @@ func _run() -> void:
 		_press(talk.panel, TalkMenu.BACK)
 		u.check(_ids(talk.panel) == first, "TM6 the way back leads to the first page", _ids(talk.panel))
 	talk.close()
+
+	# News: an opening word and as much as the page holds, however much there is to tell.
+	var over := func() -> int:
+		var worst := 0
+		for told: int in 4:
+			var lines: Array = [{"kind": "topic"}]
+			for _i in told:
+				lines.append({"kind": "rumour"})
+			worst = maxi(worst, lines.size() + ValleyRumours.news_room(lines))
+		return worst
+	var fits: int = over.call()
+	ValleyRumours.planted_all_at_once = true
+	var flood: int = over.call()
+	ValleyRumours.planted_all_at_once = false
+	u.check(fits == DialoguePanel.MAX_LINES and flood > DialoguePanel.MAX_LINES, "TM10 an answer to any rumours fits the page; planted, all at once, it runs off", [fits, flood])
 
 	# Coin and children.
 	var p: Dictionary = (st.get(&"persons") as Dictionary)[pid]

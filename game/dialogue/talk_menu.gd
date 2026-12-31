@@ -20,6 +20,7 @@ const Words := preload("res://ui/kit/screen_words.gd")
 const Draws := preload("res://people/people_rng.gd")
 
 const FRONT := 5
+const REST := 6
 const MORE := "menu:more"
 const PRESS := "menu:press"
 const BACK := "menu:back"
@@ -82,18 +83,22 @@ static func shape(menu: Array) -> Dictionary:
 
 
 static func owns(choice: String) -> bool:
-	return choice in [MORE, PRESS, BACK]
+	return choice.begins_with("menu:")
 
 
+## MORE is the first page of the rest, "menu:more:<n>" the n-th after it: nine rows at most each, so that every one has its number and none
+## has to be scrolled to. Goodbye stands on the first page only: the way back is one press, and Escape leaves from anywhere.
 static func page(pages: Dictionary, door: String) -> Array:
 	var back: Array = [{"id": BACK, "label": Words.w("dialogue.menu.back")}]
-	match door:
-		MORE:
-			var lean: Array = [] if (pages["press"] as Array).is_empty() else [{"id": PRESS, "label": Words.w("dialogue.menu.press")}]
-			return (pages["rest"] as Array) + lean + back + (pages["bye"] as Array)
-		PRESS:
-			return (pages["press"] as Array) + back + (pages["bye"] as Array)
-	return pages["front"]
+	if door.begins_with(MORE):
+		var rest: Array = pages["rest"]
+		var from := door.trim_prefix(MORE).trim_prefix(":").to_int() * REST
+		var on := from + REST < rest.size()
+		var doors: Array = [{"id": "%s:%d" % [MORE, from / REST + 1], "label": Words.w("dialogue.menu.further")}] if on else []
+		if from == 0 and not (pages["press"] as Array).is_empty():
+			doors.push_front({"id": PRESS, "label": Words.w("dialogue.menu.press")})
+		return rest.slice(from, from + REST) + doors + back
+	return (pages["press"] as Array) + back if door == PRESS else pages["front"]
 
 
 ## Whether this player knows of `subj`: he has talked with them, somebody has spoken of them by name, or he has always lived here.

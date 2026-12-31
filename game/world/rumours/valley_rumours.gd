@@ -831,12 +831,10 @@ func _talk_choice(talk: Object, choice: String) -> Dictionary:
 		var resp: Dictionary = svc.call(&"choose", pid, npc, choice)
 		lines = (resp.get("lines", []) as Array).duplicate(true)
 		menu = resp.get("menu", [])
-		# No more than he can take in, and than the page holds (DialoguePanel.MAX_LINES): three pieces of news to an answer, one of them at
-		# least from here. What finds no room is not told yet; he hears it when he asks again.
-		var room := maxi(1, NEWS_MOST - lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "rumour").size())
-		if planted_all_at_once:
-			room = 9
-		if not teller.is_empty():
+		# No more than he can take in, and than the page holds (DialoguePanel.MAX_LINES): three pieces of news to an answer. What finds no
+		# room is not told yet; he hears it when he asks again.
+		var room := news_room(lines)
+		if not teller.is_empty() and room > 0:
 			var r := tell(host, teller)
 			if not r.is_empty():
 				lines.append({"who": npc, "text": String(r["line"]), "kind": "rumour"})
@@ -892,7 +890,12 @@ static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionar
 
 const OTHER_BOOK := "other_side"
 const NEWS_MOST := 3
-static var planted_all_at_once := false      # op_lint: static ok, tests only (test_talk_menu_live TL5): everything there is, in one breath
+static var planted_all_at_once := false      # op_lint: static ok, tests only (test_talk_menu TM10): everything there is, in one breath
+
+
+## How much more news goes into an answer that has these lines already.
+static func news_room(lines: Array) -> int:
+	return 9 if planted_all_at_once else maxi(0, NEWS_MOST - lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "rumour").size())
 
 
 ## Cloud MQ G025: the row that sells the other side's book of these years (ChroniclerShelf.offer). {} when there is none.
