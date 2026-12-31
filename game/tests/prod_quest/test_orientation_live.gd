@@ -118,6 +118,10 @@ func _one_face() -> void:
 	var of := func(l: NpcLook) -> Dictionary:
 		var face := l.face.duplicate(true)
 		return {"face": face, "slots": ["skin", "hair", "eye", "beard", "brow"].map(func(k: String) -> String: return String(l.slots.get(StringName(k), &""))), "build": [l.recipe["rel_h"], l.recipe["rel_w"], l.recipe["sex"], l.recipe["age_band"]]}
+	var m: ValleyResidents.Agent = rs.agent("marta_quillfeather")
+	var town := StringName(v.session.settlement_culture(v.session.active_settlement_id))
+	var hers := [NpcAssembler.look_for(rs._look_person(m), rs._look_ctx(m)), InnGuest.look_of(&"marta", v.session.world_seed, town), InnGuest.look_of(&"marta")]
+	_ok("OL11", of.call(hers[0]) == of.call(hers[1]) and of.call(hers[0]) != of.call(hers[2]), "Marta has one face, in the town's hall and in the room behind the door", hers.map(of))
 	_ok("OL11", of.call(there) == of.call(here) and not NamedFaces.of("ser_aldric").is_empty() and of.call(there) != of.call(strange), "Ser Aldric has one face, at the table and in his yard", [of.call(there), of.call(here)])
 
 

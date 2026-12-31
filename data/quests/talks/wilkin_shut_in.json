@@ -69,13 +69,19 @@
     },
     {
      "id": "run",
-     "say": "The way is clear. Run home.",
+     "say": "There's nobody left between you and the door. Run home.",
      "when": [
       "way_clear == true"
      ],
      "do": "send",
      "ends": true,
      "answer": [
+      {
+       "when": [
+        "guard_dead == true"
+       ],
+       "say": "You got him? The one outside? I've been listening to him breathe."
+      },
       "Then I'm running."
      ]
     },

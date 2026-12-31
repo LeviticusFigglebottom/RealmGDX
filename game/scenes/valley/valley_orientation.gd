@@ -1091,6 +1091,7 @@ func talk_fact(p_slot: int, name: StringName, _person_key: String) -> Variant:
 		"by_his_hand": return int(f.get("marta_gone", 0)) == 1
 		"by_fire": return WilkinLine.is_up(f)
 		"behind_door": return ValleyWilkin.behind_door(host)
+		"guard_dead": return ValleyWilkin.of(host) != null and ValleyWilkin.of(host).guard_dead(host)
 		"way_clear": return ValleyWilkin.of(host) != null and ValleyWilkin.of(host).way_clear(host)
 		"late": return WilkinLine.is_late(visible_minute(host))
 		"guided": return l != null and guided(l)

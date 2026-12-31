@@ -70,6 +70,16 @@ func way_clear(lv: Node) -> bool:
 	return true
 
 
+## Somebody of the place who stood in the rooms between his door and the way out is dead: the one he heard before it.
+func guard_dead(lv: Node) -> bool:
+	var r := refuge(lv)
+	var b := _bestiary(lv)
+	if r == null or b == null:
+		return false
+	var back: Array = (r.get(&"at") as Dictionary).get("back", [])
+	return b.occupants.any(func(rec: Dictionary) -> bool: return not bool(rec.alive) and back.has(String(rec.room_id)))
+
+
 ## Where he stands: in his chamber, or beside the way in with room for a body and nobody of the place about him.
 func spot(lv: Node) -> Vector3:
 	var r := refuge(lv)

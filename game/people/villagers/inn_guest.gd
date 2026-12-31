@@ -21,8 +21,14 @@ const PEOPLE := {
 }
 
 
-## The rig description of a regular; {} for somebody not in the table (the caller keeps its own figure).
-static func desc(key: StringName) -> Dictionary:
+## The rig description of a regular; {} for somebody not in the table (the caller keeps its own figure). In a journey whoever lives in the
+## town outside is the same person here as there: `world_seed` and `culture` are the town's (0: an inn of its own).
+static func desc(key: StringName, world_seed := 0, culture: StringName = &"hearthfolk") -> Dictionary:
 	if not enabled or not PEOPLE.has(key):
 		return {}
-	return NpcAssembler.build_rig_desc(NpcAssembler.look_for(PEOPLE[key]))
+	return NpcAssembler.build_rig_desc(look_of(key, world_seed, culture))
+
+
+static func look_of(key: StringName, world_seed := 0, culture: StringName = &"hearthfolk") -> NpcLook:
+	var town := ValleyResidents.look_person(String(PEOPLE[key]["named"]), world_seed, culture) if world_seed != 0 else {}
+	return NpcAssembler.look_for(PEOPLE[key]) if town.is_empty() else NpcAssembler.look_for(town, {culture = culture, wealth = town["wealth"], variety = 1.0, gore = "off"})
