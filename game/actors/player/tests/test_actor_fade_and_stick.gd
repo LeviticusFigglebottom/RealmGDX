@@ -168,6 +168,14 @@ func _rigs() -> void:
 	for i in 30:
 		pc._update_actor_fade(1.0 / 60.0)
 	check(blocker.rig.fade > 0.8, "lock dropped: it fades like anyone else")
+	# Struck down on the same spot he covers nobody: solid, so that who stands over him sees him.
+	blocker.fsm.down()
+	for i in 150:
+		await physics_frame
+		pc._update_actor_fade(1.0 / 60.0)
+	check(ActorFader.lies(blocker.rig) and not ActorFader.lies(bystander.rig), "who is struck down lies, who stands does not")
+	check(is_zero_approx(blocker.rig.fade), "who lies there is solid, where standing he was a ghost (%.2f)" % blocker.rig.fade)
+	pc._update_actor_fade(1.0 / 60.0)
 	# A freed rig leaves nothing behind.
 	blocker.queue_free()
 	await _frames(3)

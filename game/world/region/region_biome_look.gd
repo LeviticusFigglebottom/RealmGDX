@@ -145,6 +145,7 @@ func start(p_design: RegionDesign, wait_now := false, remap := {}) -> void:
 		slot_ids.resize(MAX_SLOTS)
 	_load_registry()
 	_build_palette()
+	_find_tilled()
 	var ext := design.extent()
 	map_cell = float(blend.get("map_cell_m", 4.0))
 	map_n = int(ceil(ext.size.x / map_cell))
@@ -402,7 +403,42 @@ func texel_at(x: float, z: float) -> Array:
 	var tt := clampf(0.5 + (t - 0.5) * float(blend.get("sharpen", 1.35)) + (cn - 0.5) * float(blend.get("clump_gain", 0.85)) * bump, 0.0, 1.0)
 	if b == a:
 		tt = 0.0
+	for home: Array in tilled:
+		var off := Vector2(x, z).distance_to(home[0]) + (cn - 0.5) * TILLED_FADE_M \
+				+ (VLB._vnoise(x / 45.0 + 5.0, z / 45.0 - 8.0, seed_val + 7015) - 0.5) * TILLED_FADE_M      # (the line wanders: it is no ring)
+		var k := 1.0 - smoothstep(float(home[1]), float(home[1]) + TILLED_FADE_M, off)
+		if k <= 0.0:
+			continue
+		var own := int(home[2])
+		if a == own:
+			tt *= 1.0 - k
+		elif b == own:
+			tt = lerpf(tt, 1.0, k)
+		else:                                  # (a texel holds two lands: the lesser of the two gives way)
+			a = a if tt < 0.5 else b
+			b = own
+			tt = k
+		break
 	return [a, b, tt, belorgard_weight(x, z)]
+
+
+## Where a village of quarters lives and ploughs the ground is its own land's, though another land's edge runs through its fields: no corn
+## grows out of the cracked floor of the land beside it. Each: middle, radius, slot. A country without quarters has none.
+const TILLED_FADE_M := 40.0
+var tilled: Array = []
+
+func _find_tilled() -> void:
+	tilled = []
+	for rec: Dictionary in design.settlement_recs:
+		var slot := slot_ids.find(String(rec.get("biome", "")))
+		if slot < 0:
+			continue
+		for q: Dictionary in rec.get("quarters", []):
+			var c := SettlementCity.poly_mid(q["poly"])
+			var r := 0.0
+			for p: Vector2 in q["edge"]:
+				r = maxf(r, p.distance_to(c))
+			tilled.append([c, r, slot])
 
 
 const BLOCK := 8                       # texels a side: the map is made by squares of so many
@@ -416,7 +452,7 @@ func _map_rows(strip: int) -> void:
 	for bi in range(0, map_n, BLOCK):
 		var i1 := mini(bi + BLOCK, map_n)
 		var r := Rect2(map_origin + Vector2(bi, j0) * map_cell, Vector2(i1 - bi, j1 - j0) * map_cell)
-		var one := _one_land(r)
+		var one := _one_land(r) if not _in_tilled(r) else -1
 		if one >= 0 and _far_from_belorgard(r):
 			for j in range(j0, j1):
 				var o0 := (j * map_n + bi) * 4
@@ -442,6 +478,13 @@ func _map_rows(strip: int) -> void:
 					_map_bytes[o + 2] = int(round(float(tx[2]) * 255.0))
 					_map_bytes[o + 3] = int(round(float(tx[3]) * 255.0))
 				o += 4
+
+
+func _in_tilled(r: Rect2) -> bool:
+	for home: Array in tilled:
+		if r.grow(float(home[1]) + TILLED_FADE_M * 2.0).has_point(home[0]):
+			return true
+	return false
 
 
 ## Whether belorgard_weight is 0 all over `r`, however ragged its edge.

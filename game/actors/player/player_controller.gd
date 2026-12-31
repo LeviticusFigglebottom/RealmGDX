@@ -537,6 +537,7 @@ func toggle_view() -> void:
 
 ## Told the view the player has just chosen by his key (&"fp" | &"tp"): the scene keeps it for the next load.
 var view_chosen := Callable()
+var seat_fn := Callable()                  # the host's: he sits down on the bench he is by, or false (ValleySeats.sit)
 
 
 func _ensure_probe() -> void:
@@ -775,7 +776,8 @@ func _update_vm(dt: float) -> void:
 	if actor.hands_wet():
 		vm.draw_again()                          # on land again he draws it, it is not simply there
 	# Climbing out of the water his own arms are seen at the edge, not the drawn hands before the lens.
-	var own := view == &"fp" and (actor.climbing() or actor.is_swimming)
+	# On a seat likewise: they lie on the table before him, or on his thighs (SeatedArms).
+	var own := view == &"fp" and (actor.climbing() or actor.is_swimming or actor.on_seat() and not seat_ok)
 	actor.anim.swim_eyes = 1.0 if view == &"fp" else 0.0
 	if own and not _own_arms:
 		_own_arms = actor.rig.show_part_layers(ARM_PARTS, 1)
@@ -1202,7 +1204,7 @@ func poll(dt: float) -> void:
 	if _edge(&"toggle_style"):
 		combat.style = &"directional" if combat.style == &"simple" else &"simple"
 		_send(&"prefs", {"style": combat.style})
-	if _edge(&"sit") and not actor.is_down():
+	if _edge(&"sit") and not actor.is_down() and not (actor.bench == null and actor.sitting == &"" and seat_fn.is_valid() and bool(seat_fn.call())):
 		_send(&"sit", {"pose": &"sit_ground" if actor.sitting == &"" else &""})
 	var stances := CombatData.stance_ids()
 	if _edge(&"stance_cycle"):

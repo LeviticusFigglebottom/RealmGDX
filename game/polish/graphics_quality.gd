@@ -22,6 +22,8 @@ enum Preset {
 	ULTRA = 3,
 }
 
+const _Card := preload("res://polish/graphics_card.gd")
+const KEY := "graphics.quality"      # a player's own choice; "auto": none was made
 const LOW := Preset.LOW
 const MEDIUM := Preset.MEDIUM
 const HIGH := Preset.HIGH
@@ -191,6 +193,17 @@ static func get_preset(preset_id: int) -> Dictionary:
 	return (PRESETS[cid] as Dictionary).duplicate(true)
 
 
+## The quality a player plays at: the one reader for the title menu, the settings and the valley.
+##   1. their own choice (KEY);
+##   2. High; Medium on a card with less than 6 GB of memory.
+## The draw distance has no say. (A file from before there was a KEY kept a choice as one: ClientPrefsStore.load_slot
+## reads it, once.)
+static func chosen(prefs: ClientPrefsStore, slot: int) -> int:
+	if prefs != null and prefs.has_pref(KEY) and String(prefs.get_pref(slot, KEY)) != "auto":
+		return parse_preset(prefs.get_pref(slot, KEY), HIGH)
+	return MEDIUM if _Card.is_small() else HIGH
+
+
 static func get_current_preset_name() -> String:
 	return preset_name(current_preset)
 
@@ -226,6 +239,20 @@ static func is_headless_runtime() -> bool:
 	return DisplayServer.get_name() == "headless"
 
 
+## The samples a pixel is drawn with, for the view and for what the renderer foresees. It builds the pipelines of whatever enters
+## the world in the background, for the samples of the PROJECT setting (render_forward_clustered.cpp, texture_samples), and that said
+## none: every new kind of thing was built once for nothing, and again in the frame that first drew it, while the picture stood.
+## The setting is this run's; nothing writes it to a file.
+static func set_msaa(vp: Viewport, msaa: int) -> void:
+	if not planted_msaa_untold:
+		ProjectSettings.set_setting(MSAA_SETTING, msaa)
+	vp.msaa_3d = msaa as Viewport.MSAA
+
+
+const MSAA_SETTING := "rendering/anti_aliasing/quality/msaa_3d"
+static var planted_msaa_untold := OS.get_cmdline_user_args().has("msaa_untold")      # a planted fault: as it was
+
+
 ## Applies a graphics quality preset cleanly to `root` and `viewport` (when provided or resolvable).
 ## Returns a deterministic structured summary dictionary plus SHA-256 digest.
 static func apply_to_scene(root: Node, preset_id: int, viewport: Viewport = null) -> Dictionary:
@@ -240,7 +267,7 @@ static func apply_to_scene(root: Node, preset_id: int, viewport: Viewport = null
 
 	var viewport_applied := false
 	if vp != null and is_instance_valid(vp):
-		vp.msaa_3d = int(cfg["msaa_3d"]) as Viewport.MSAA
+		set_msaa(vp, int(cfg["msaa_3d"]))
 		vp.positional_shadow_atlas_size = int(cfg["shadow_atlas_size"])
 		viewport_applied = true
 

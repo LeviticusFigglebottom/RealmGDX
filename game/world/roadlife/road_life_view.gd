@@ -313,7 +313,8 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 	var night := bool(p.get("night", false))
 	b.pose_acc += dt
 	var dist := Vector2(b.pos.x - eye.x, b.pos.z - eye.z).length()
-	var wait := ValleyResidents.pose_step(dist, b.vel.length() > 0.1)
+	var unseen := not b.rigs.is_empty() and b.rigs.all(func(r: CrowdRig) -> bool: return r.nobody_sees())
+	var wait := ValleyResidents.OVERLOOKED_S if unseen else ValleyResidents.pose_step(dist, b.vel.length() > 0.1)
 	var pdt := b.pose_acc
 	var whole := pdt >= wait
 	if whole:
@@ -354,7 +355,7 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 		if i == 0 and b.lantern != null and is_instance_valid(b.lantern):
 			b.lantern.visible = night
 		var anim := b.anims[i]
-		if not whole and not anim.setting_off(walk):
+		if not whole and (unseen or not anim.setting_off(walk)):
 			if walk > 0.0 and wait < ValleyResidents.LEGS_BEYOND_S:
 				anim.legs_on(rig, dt)
 			continue
@@ -377,6 +378,7 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 		anim.speed = walk
 		anim.local_vel = b.walkers.local_vel(i) if walk > 0.0 else Vector3.ZERO
 		anim.on_floor = true
+		anim.heading = b.walkers.face[i]
 		var pose := anim.evaluate(pdt if whole else dt)
 		pose = NpcAssembler.apply_posture(pose, b.looks[i], false, 7.0)
 		if pose_name != &"":

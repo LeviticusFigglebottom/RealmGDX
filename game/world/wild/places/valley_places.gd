@@ -367,6 +367,7 @@ static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, worl
 	var t0 := Time.get_ticks_usec()
 	var c := WildCountry.new(p_wp)
 	c.first = s != null and RegionSwitch.first(s.country_rev)
+	t.fronts = not c.first
 	var n := WildCountryNests.new(c)
 	var list: Array = []
 	var dens: Array = []
@@ -380,7 +381,11 @@ static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, worl
 	else:
 		# The kinds that stand in the valley on this seed whatever happens (not the Chronicle's new battles: those come and go
 		# with the years, and a country place must not move for them).
-		list = c.plan(world_seed, t, valley_rows.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) in ["anchor", "native"]))
+		# Where the design laid them on ground of their own (RegionDesign.places) they stand there, whatever the valley has.
+		var laid: Array = (t.d as RegionDesign).places if t.d is RegionDesign and not c.first else []
+		if not laid.is_empty():
+			c.stats["roads_m"] = float((t.d.get(&"place_why") as Dictionary).get("roads_m", 0.0))
+		list = laid.duplicate(true) if not laid.is_empty() else c.plan(world_seed, t, valley_rows.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) in ["anchor", "native"]))
 		if not c.first:
 			_give_room(c, t, list)
 		dens = n.plan(world_seed, t, list)              # where the dens would lie if no beast had its lair yet: they keep their room
@@ -404,20 +409,75 @@ func _country_dens(t: WildCountry.RegionTerrain, world_seed: int, s: ValleySessi
 	var said := lay.said(lay_key, "nests") if lay != null else ""
 	if said != "":
 		return wcn.from_kept(RegionLay.rows_of(said))
-	var rows := wcn.plan(world_seed, t, CampRounds.all_grounds(country_list))      # and clear of where a camp stands in another season
-	if s != null and RegionSwitch.first(s.country_rev):
-		leave_bare(WildCountry.RegionTerrain.new(t.d, t.hamlet_places), rows, s)
-	lay_bodies(WildCountry.RegionTerrain.new(t.d, t.hamlet_places), rows)
+	var rows := wcn.plan(world_seed, t, CampRounds.all_grounds(country_list))      # off every ground a camp will move to as well (Z: WN1, seed 11)
+	var on := WildCountry.RegionTerrain.new(t.d, t.hamlet_places)
+	on.fronts = not (s != null and RegionSwitch.first(s.country_rev))
+	if not on.fronts:
+		leave_bare(on, rows, s)
+	lay_bodies(on, rows)
 	if lay != null:
 		lay.say(lay_key, "nests", WildCountryNests.to_keep(rows))
 	return rows
+
+
+static var blind := false        # tests only: nobody has been anywhere
+
+## A journey of the first country (RegionSwitch.NEAR) at its first opening by a game that has places on ground of their own. What it
+## has is written down as that game's rule finds it, places and dens, and stays. Then new ones are laid, once, where he has not been
+## (the map's own grey, MapKnowledge), nothing is marked, nothing has its lair or stands by the road, and none of the old ones is near.
+## ValleyWorld asks it before anything of the country is built.
+static func grow_country(landscape: Object, region: RegionPager, hamlets: Array, s: ValleySession, world: Object, seed_v: int, settlement: int) -> int:
+	var lay := RegionLay.register(s)
+	var key := RegionLay.key_of(seed_v, settlement)
+	if lay == null or s.country_rev != RegionSwitch.NEAR or lay.said(key, "grown") != "":
+		return 0
+	var d := region.design
+	var vp := ValleyPlaces.new()
+	var valley: Array = vp.layout(landscape, s)["places"]
+	var list := _country_places(vp.wp, WildCountry.RegionTerrain.new(d, hamlets), seed_v, valley, s, key)
+	var mon := WildMonsters.for_plan(world, seed_v, s.game_session.config_overrides)
+	if lay.said(key, "nests") == "":
+		var found := WildCountryNests.new(WildCountry.new(vp.wp)).plan(seed_v, WildCountry.RegionTerrain.new(d, hamlets, mon), list)
+		leave_bare(WildCountry.RegionTerrain.new(d, hamlets), found, s)
+		lay.say(key, "nests", WildCountryNests.to_keep(found))
+	var t0 := Time.get_ticks_usec()
+	var keep: Array[Vector3] = []                         # (x, z, metres nothing new may come near)
+	for r: Dictionary in list:
+		keep.append(Vector3((r["pos"] as Vector3).x, (r["pos"] as Vector3).z, 40.0))
+	for r: Dictionary in RegionLay.rows_of(lay.said(key, "nests")):
+		keep.append(Vector3((r["pos"] as Vector3).x, (r["pos"] as Vector3).z, 80.0))
+	for l: Vector2 in mon.all_lairs():
+		keep.append(Vector3(l.x, l.y, 45.0))
+	mon.free()
+	for it: Dictionary in region.roadside.items:
+		keep.append(Vector3((it["pos"] as Vector2).x, (it["pos"] as Vector2).y, float(it["radius"]) + 8.0))
+	var mk := MapKnowledge.register(s)
+	for slot: int in mk.slots():
+		for m: Dictionary in mk.world_pins(slot, 0):
+			keep.append(Vector3(float(m["x"]), float(m["z"]), UNSEEN_M))
+	var closed := func(at: Vector2, reach: float) -> String:
+		for c in keep:
+			if at.distance_to(Vector2(c.x, c.y)) < c.z + reach:
+				return "known"
+		return "his" if not blind and mk.anyone_was_near(at, reach + UNSEEN_M) else ""
+	var new := WildCountry.grow(d, list, valley, closed, d.place_why)
+	list.append_array(new)
+	lay.say(key, "places", list)
+	lay.say(key, "grown", [new.size()])
+	RegionSites.lay_places(d, new)
+	d.index_site_pads()
+	d.grounds()
+	LoadTrace.add("world.grow_country", t0)
+	print("the country's places, for a journey from before they had ground: %d new %s, %d old, %d ms" % [new.size(), str(new.map(func(r: Dictionary) -> String: return String(r["poi"]))), list.size() - new.size(),
+		(Time.get_ticks_usec() - t0) / 1000])
+	return new.size()
 
 
 ## The places and dens (`rows`) of a journey of the first country had no bodies. One gets its body, on the very spot, where it fits and
 ## nobody has been: neither he nor any other of the journey has uncovered the map there, marked or found it, or done anything at it. All
 ## others stay as they were and say so in their row (`bare`), which is written down with them: decided once, for later he will have been
 ## at more of them.
-const UNSEEN_M := 80.0
+const UNSEEN_M := 80.0            # and nothing new stands nearer than this to where somebody has been, or to what is marked
 
 static func leave_bare(t: WildPlaces.Terrain, rows: Array, s: ValleySession) -> void:
 	var mk := MapKnowledge.register(s)
@@ -821,7 +881,7 @@ var _years := {}                    # place id -> [day, how many years since wha
 func _years_ago(lv: Node, p: Dictionary, day: int) -> int:
 	var id := String(p["id"])
 	if not _years.has(id) or int(_years[id][0]) != day:
-		_years[id] = [day, int(lore_facts(lv, p).get("battle_years_ago", -1))]
+		_years[id] = [day, battle_years(lv, p)]
 	return int(_years[id][1])
 
 
@@ -1534,7 +1594,10 @@ func is_discovered(lv: Node, id: String) -> bool:
 
 # ------------------------------------------------------------------ the story the Chronicle gives
 
+var lore_asked := 0                    # tests: how often all of it was read
+
 func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
+	lore_asked += 1
 	var out := {}
 	var s := _session(lv)
 	if s == null or s.chronicle == null:
@@ -1549,7 +1612,7 @@ func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
 	var hx := Vector2(float(home.get("x", 0)), float(home.get("z", 0)))
 	var site: Dictionary = p.get("site", {})
 	# a battle: the place's own site, else the battlefield nearest the town
-	var bat := site if String(site.get("kind", "")) == "battlefield" else _nearest_site(ch, "battlefield", hx)
+	var bat := _battle_of(ch, site, hx)
 	if not bat.is_empty():
 		var src: Dictionary = bat.get("source", {})
 		var sides: Array = src.get("sides", [])
@@ -1658,6 +1721,22 @@ static func hear(used: Dictionary, line: String, day: int) -> void:
 ## (AUDIT_2 #9: "SITUATION threat opens in Pellaemund").
 static func event_words(ev: Dictionary) -> String:
 	return ChronicleFormat.told(String(ev.get("text", "")))
+
+
+## The battle a place tells of: its own site's, else the one nearest the town.
+func _battle_of(ch: Object, site: Dictionary, hx: Vector2) -> Dictionary:
+	return site if String(site.get("kind", "")) == "battlefield" else _nearest_site(ch, "battlefield", hx)
+
+
+## `lore_facts`' battle_years_ago alone, -1 for none: a battlefield's body asks it each new day, and the news and the town's history that
+## stand beside it there are read out of 1200 events (35 ms a battlefield).
+func battle_years(lv: Node, p: Dictionary) -> int:
+	var s := _session(lv)
+	if s == null or s.chronicle == null:
+		return -1
+	var home := _settlement_row(lv)
+	var bat := _battle_of(s.chronicle, p.get("site", {}), Vector2(float(home.get("x", 0)), float(home.get("z", 0))))
+	return -1 if bat.is_empty() else _battle_years_ago(lv, p, bat, int(s.chronicle.call(&"get_year")) if s.chronicle.has_method(&"get_year") else 0)
 
 
 ## How long ago this place's battle was: its own site's, or (a battlefield place of the valley's own) the nearest
@@ -1886,16 +1965,17 @@ func has_boon_kind(lv: Node, what: String) -> bool:
 ## clothes'), a keeper's price (basis points). Without one: nothing changed. Bounded: two of a kind are one.
 ## Since 25 Dec (QA: nine names, one effect): calm (how well beasts find him), roots (what a rest mends), footing (the share of mud's and
 ## snow's hold he is spared), awe (a den's bite), call (how far his whistle carries), patience (how long a fish lets him wait), nose (how far
-## off a den or a ground is found).
+## off a den or a ground is found). Cloud W: a thing he saved for (TownSavedFor) does the same by the same numbers, and beside a blessing no
+## more than one of them; dry (the share of the rain that wets him) is so far a cloak's alone.
 const FELT := {"wind": [1.0, 1.25], "mount": [1.0, 0.8], "warmth": [0.0, 0.3], "price": [0.0, -500.0], "calm": [1.0, 0.7], "roots": [1.0, 1.5],
-	"footing": [0.0, 0.5], "awe": [1.0, 0.7], "call": [1.0, 2.0], "patience": [1.0, 0.6], "nose": [1.0, 1.6]}
+	"footing": [0.0, 0.5], "awe": [1.0, 0.7], "call": [1.0, 2.0], "patience": [1.0, 0.6], "nose": [1.0, 1.6], "dry": [1.0, 0.4]}
 
 static func felt(lv: Node, slot: int, what: String) -> float:
 	var f: Array = FELT[what]
 	if not lv is LivingValley or slot != _slot(lv):
 		return f[0]
 	var pl := ValleyLife.of(lv).provider("places") as ValleyPlaces
-	return f[1] if pl != null and pl.has_boon_kind(lv, "wind" if what == "mount" else what) else f[0]
+	return f[1] if pl != null and pl.has_boon_kind(lv, "wind" if what == "mount" else what) or TownSavedFor.felt(lv, slot, what) else f[0]
 
 
 func _unfound_left(lv: Node) -> bool:

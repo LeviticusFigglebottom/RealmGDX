@@ -31,6 +31,9 @@ const TOWN_SYMBOL := "@town"
 const FIRST_SIGHT_MAX_S := 14.0
 const QUIRK_BARK_S := 2.5
 const BARK_S := 3.5
+## So long after a blow, a threat or a killing nobody about talks of the day or shows a habit (QA T2: "Watch! ...Could murder a pint.").
+const GRAVE_S := 20.0
+static var planted_tail := false    # tests only: a cry has its asides again ("Help! Fetch the watch! And nobody's paid me for saying so.")
 
 var store: Object
 var grammar: Object
@@ -47,6 +50,7 @@ var _speaker_last: Dictionary = {} # speaker -> t
 var _symbol_last: Dictionary = {}  # symbol -> t
 var _seen: Dictionary = {}         # "hearer:speaker" -> t first in earshot
 var _next_idle: Dictionary = {}    # speaker -> t
+var _grave_until := -1.0
 var log: Array = []                # [{t, speaker, text, kind, priority, hearer}] (tests, captions)
 ## The hearer's DialogueMemory (hearer id -> object with set_day/note_fragment/heard_today), so a bark is not said to
 ## the same player twice in a game day (docs/cloud/x/VOICE.md); none: barks as before.
@@ -165,6 +169,8 @@ func on_deed(deed: Dictionary) -> void:
 			pri = 40
 	if sym == "":
 		return
+	if kind in ["Assault", "Wound", "Threaten", "Kill"]:
+		_grave_until = t + GRAVE_S
 	var agent := int(deed.get("agent", 0))
 	var ws: Array = deed.get("witnesses", []).duplicate()
 	var tg: Array = deed.get("targets", [])
@@ -218,6 +224,8 @@ func _drain(hearers: Array, speakers: Dictionary) -> void:
 		if float(a.due) != float(b.due):
 			return float(a.due) < float(b.due)
 		return int(a.speaker) < int(b.speaker))
+	if t < _grave_until:                     # (what was to be said of the day or as a habit is dropped, not kept for later)
+		_queue = _queue.filter(func(q: Dictionary) -> bool: return not (String(q.kind) in ["idle", "quirk"]))
 	var keep: Array = []
 	for q: Dictionary in _queue:
 		if float(q.due) > t:
@@ -256,7 +264,8 @@ func _drain(hearers: Array, speakers: Dictionary) -> void:
 		if String(q.symbol) == TOWN_SYMBOL:
 			text = String(Town.line(store, grammar, sid, int(q.hearer), "bark", seed, mem, ov).get("text", ""))
 		else:
-			text = grammar.realise(String(q.symbol), ctx, seed, {"quirk_tics": q.kind != "quirk", "address": false, "memory": mem})
+			text = grammar.realise(String(q.symbol), ctx, seed, {"quirk_tics": not (q.kind in ["quirk", "crime"]) and t >= _grave_until, "address": false,
+				"bare": (String(q.kind) == "crime" or t < _grave_until) and not planted_tail, "memory": mem})
 		if text == "":
 			continue
 		var dur := QUIRK_BARK_S if q.kind == "quirk" else BARK_S

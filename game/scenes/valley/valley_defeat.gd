@@ -164,6 +164,9 @@ static func apply(plan: Dictionary, actor: Object, session: Object, slot: int, c
 	return rise(plan, actor, session, slot)
 
 
+const TOLD_FROM := 20          # a robbery worth a word the next morning
+
+
 ## What the defeat takes from the purse.
 static func pay(plan: Dictionary, session: Object, slot: int) -> void:
 	var taken := int(plan.get("coin_taken", 0))
@@ -173,6 +176,8 @@ static func pay(plan: Dictionary, session: Object, slot: int) -> void:
 			surf.call(&"credit_coin", slot, -taken)
 			if session.has_method(&"reconcile_purses"):
 				session.call(&"reconcile_purses")
+		if StringName(plan.get("outcome", &"")) == &"robbed" and taken >= TOLD_FROM:
+			TownBank.robbed(session, slot, taken)      # cloud X: the morning after he hears where coin is safe
 
 
 ## The hours are over: the wound, the hero on his feet, the row in journey.defeats.

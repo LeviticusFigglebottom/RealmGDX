@@ -13,6 +13,7 @@ extends RefCounted
 const REV := 3                                 # 1, 2: the planners of site/first and site/second; raise it when the planner changes
 const First := preload("res://world/dungeons/site/first/first_planner.gd")
 const Second := preload("res://world/dungeons/site/second/second_planner.gd")
+static var planted_strange := false            # tests: a plan of a kind nobody knows any more is laid all the same
 const MOST := 8 * 1024 * 1024                  # bytes a plan may unpack to
 
 
@@ -43,6 +44,7 @@ static func lay(session: Object, roster: Dictionary) -> void:
 	if save == null or not (plans is Dictionary):
 		return
 	var recs: Dictionary = roster.get("records_by_site_id", {})
+	var kinds: Dictionary = SiteDungeonPlanner.theme_kinds().get("kinds", {})
 	var base: Dictionary = roster.get("after_base", {})
 	for id: String in save.site_ids():
 		if not (plans as Dictionary).has(id) or (roster.get("kept", {}) as Dictionary).has(id):
@@ -52,6 +54,15 @@ static func lay(session: Object, roster: Dictionary) -> void:
 		var rev := int(row.get("rev", session.get(&"site_plans_rev")))
 		if was.is_empty() and rev < REV and recs.has(id):
 			was = of_rev(rev, recs[id], ((plans as Dictionary)[id] as Dictionary).get("knobs", {}))
+		if row.has("plan") and not was.is_empty() and not kinds.has(String(was.get("kind", ""))) and not planted_strange:
+			(roster.get_or_add("kept", {}) as Dictionary)[id] = true      # its kind came with a mod that is off: today's plan stands
+			if not row.has("away"):                                       # for it; the save keeps the other for when it is on again
+				row["away"] = true
+				save.moved[id] = true
+			continue
+		if row.has("away"):
+			row.erase("away")
+			save.moved[id] = true
 		if not was.is_empty():
 			base.erase(id)                      # (laid over a plan that is not this place's)
 			(plans as Dictionary)[id] = was

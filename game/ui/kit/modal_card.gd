@@ -59,7 +59,7 @@ static func _follow(parent: Node, card: Control) -> void:
 		card.call(&"close")
 
 
-## "1. Read the bills" -> "Read the bills": the card has no number keys.
+## "1. Read the bills" -> "Read the bills": the card numbers its rows itself.
 static func unnumbered(text: String) -> String:
 	return RegEx.create_from_string("^\\s*\\d+[.)]\\s*").sub(text, "")
 

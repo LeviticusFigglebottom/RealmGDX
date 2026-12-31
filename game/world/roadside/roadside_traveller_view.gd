@@ -49,6 +49,15 @@ func setup(p_world: Object, p_clock: ValleyClock, roadside: Object, opts: Dictio
 		_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 
 
+## The beasts of the roster, [[species, outfits], ...]: made ahead by whoever makes the country's, not in the frame they come in sight.
+func creatures() -> Array:
+	var out := {}
+	for ag: Dictionary in tv.roster if tv != null else []:
+		if String(ag["species"]) != "":
+			out["%s|%s" % [ag["species"], ag["outfit"]]] = [String(ag["species"]), [String(ag["outfit"])] if String(ag["outfit"]) != "" else []]
+	return out.values()
+
+
 ## Seconds of the valley clock (day and minute), as the roster counts them.
 static func clock_seconds(c: ValleyClock) -> float:
 	if c == null:
@@ -175,7 +184,11 @@ func _draw_people(keep: Dictionary, dt: float) -> void:
 		anim.speed = going
 		anim.local_vel = Vector3(0.0, 0.0, going)
 		anim.on_floor = true
-		var pose := anim.evaluate(dt)
+		anim.heading = r.rotation.y
+		var due := r.pose_due(dt)
+		if due <= 0.0:
+			continue
+		var pose := anim.evaluate(due)
 		if rec.get("look") is NpcLook:
 			pose = NpcAssembler.apply_posture(pose, rec["look"] as NpcLook, false, 7.0)
 		if String(ag["kind"]) == "patrol":

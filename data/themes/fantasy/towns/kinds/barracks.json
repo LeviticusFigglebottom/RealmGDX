@@ -8,7 +8,7 @@
   "stone_keep",
   "citadel",
   "river_fort"
- ],
+ , "hillfort", "concentric_castle"],
  "frontage": true,
  "districts": [
   "garrison",
@@ -184,7 +184,7 @@
    "effects": [
     {"skill": ["polearm", 700]},
     {
-     "coin": 9
+     "coin": 16
     },
     {
      "tire": 240.0

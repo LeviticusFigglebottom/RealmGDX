@@ -5,6 +5,10 @@ extends SceneTree
 ##   UF3  every word is there and names no other ground
 ##   UF4  New Journey, W held: in deep frozen snow he is told of snow and treads snow; when it thaws the step is wet, he is told once, and after a
 ##        night's frost and the next thaw nothing is said again; on her back in her own words
+##   UF6  mud is an event: of 100 hours of three years 12 to 18 in the meadow, 20 to 25 on the moor, 30 to 38 in the fen, never begun without a rain;
+##        damp earth costs nothing, has no word and a softer step; nobody walks in mud on what is laid, wheels still do; the field's wet is untouched
+##   UF7  sleet is foretold: what is told comes, by the people's words and by the sky's page; planted, a warmth that is not asked calls it rain
+##   UF8  the step that is truly heard (PeopleVoice) goes by the weather's ground: mud after the rain, snow that lies, slush, damp and quieter
 ##   UF5  planted: a sky that knows no air calls it rain; a walk on dry ground says nothing of a thaw
 ## godot --headless --path game --script res://tests/we/test_we_underfoot.gd [-- rules]
 
@@ -65,8 +69,98 @@ func _rules() -> void:
 		ground[str(row)] = [WeatherActs.thaws(ws), snappedf(WeatherActs.pace(ws), 0.001)]
 	var g: Array = ground.values()
 	_gate("UF2", bool(g[0][0]) and not bool(g[1][0]) and not bool(g[2][0]) and not bool(g[3][0]) and is_equal_approx(float(g[0][1]), float(g[1][1])), "when it thaws; the pace is the snow's still", ground)
+	_mud_is_an_event()
+	_sleet_foretold()
+	_steps_heard()
 	var words := [ValleyRoadTravel.word("ground_thaw_foot"), ValleyRoadTravel.word("ground_thaw_mount"), ValleyOpenSky.word("sleet"), String(ValleyOpenSky._row("sky").get("sleet", ""))]
 	_gate("UF3", words.all(func(x: String) -> bool: return x.length() > 12 and not x.contains("_") and not x.contains("{")), "the words are there", words)
+
+
+func _mud_is_an_event() -> void:
+	var share := {}
+	var dry_begun := 0
+	var old := {}
+	for row: Array in [["temperate_meadow", 12.0, 18.0], ["highland_moor", 20.0, 25.0], ["fen", 30.0, 38.0]]:
+		var n := 0
+		var n_old := 0
+		var hours := 0
+		for sd: int in [1, 5, 15]:
+			var ws := WeatherClimateSim.new(sd, row[0], 480, true)
+			ws.advance_ticks(1)
+			var since := 999
+			var was := false
+			for _h in WeatherClimateSim.DAYS_PER_YEAR * 24:
+				ws.advance_ticks(60)
+				hours += 1
+				since = 0 if ws.weather_state in ["rain", "storm"] else since + 1
+				var is_mud := WeatherActs.lies(ws) == WeatherActs.LIES_MUD
+				dry_begun += 1 if is_mud and not was and since > 1 and ws.ground_ice_bps == 0 else 0
+				was = is_mud
+				var free := not WeatherActs.sleet(ws) and WeatherActs.snow01(ws) < 0.05
+				n += 1 if is_mud and free else 0
+				n_old += 1 if free and WeatherActs.mud01(ws) >= 0.15 else 0
+		share[row[0]] = snappedf(100.0 * n / hours, 0.1)
+		old[row[0]] = snappedf(100.0 * n_old / hours, 0.1)
+		if float(share[row[0]]) < float(row[1]) or float(share[row[0]]) > float(row[2]):
+			share["out"] = row[0]
+	_gate("UF6", not share.has("out") and dry_begun == 0, "mud lies some hours of a hundred and only after a rain", "%s, by the old rule %s, begun dry %d" % [share, old, dry_begun])
+	_gate("UF5", float(old["temperate_meadow"]) > 18.0, "(planted) the old threshold is caught by the same rule", old)
+	var ws := _sky("clear", 120)
+	ws.ground_soak_bps = 6500
+	var damp := [WeatherActs.lies(ws), WeatherActs.pace(ws, WeatherActs.FOOT), WeatherActs.pace(ws, WeatherActs.MOUNT), WeatherActs.pace_why(ws, WeatherActs.MOUNT), WeatherActs.pace(ws, WeatherActs.HAUL) < 0.85]
+	ws.ground_soak_bps = 9000
+	var mud := [WeatherActs.lies(ws), WeatherActs.pace(ws, WeatherActs.FOOT) < 0.95, WeatherActs.pace_why(ws, WeatherActs.FOOT), WeatherActs.pace(ws, WeatherActs.FOOT, true), WeatherActs.pace(ws, WeatherActs.MOUNT, true), WeatherActs.pace(ws, WeatherActs.HAUL, true) < 1.0]
+	_gate("UF6", damp == [WeatherActs.LIES_DAMP, 1.0, 1.0, &"", true] and mud == [WeatherActs.LIES_MUD, true, &"mud", 1.0, 1.0, true], "damp earth is free, mud is not, laid stone is never mud, a cart feels both", [damp, mud])
+
+
+func _sleet_foretold() -> void:
+	var told := 0
+	var wrong := []
+	var as_rain := 0
+	for sd in 6:
+		var ws := WeatherClimateSim.new(40 + sd, "highland_moor", 480, true)
+		ws.advance_ticks(1 + 1440 * 20)
+		for _k in 260:
+			ws.advance_ticks(300)
+			var h := WeatherActs.sleet_in_h(ws, 6)
+			if h <= 0.0:
+				continue
+			told += 1
+			var c := WeWeatherLife.coming_said(ws, 6)
+			as_rain += 1 if WeatherActs.coming(ws, 6).get("state", "") == "rain" else 0
+			var from := ws.current_tick
+			ws.advance_ticks(roundi(h * 60.0))
+			# An hour's own chance is a degree or so: it may be colder or milder by that, and no more.
+			if String(c["state"]) != "sleet" or not ws.weather_state in ["rain", "storm"] or ws.ambient_temp_dc > 30 + 13:
+				wrong.append([ws.weather_state, ws.ambient_temp_dc, h, from])
+	_gate("UF7", told > 20 and wrong.is_empty(), "sleet that is told comes", "%d times told, wrong %s" % [told, wrong])
+	_gate("UF5", as_rain > 0, "(planted) one who does not ask how warm it will be calls it rain", as_rain)
+	var d := WeWeatherLife.doc()
+	var lines := ((d["signs"] as Dictionary)["sleet"]["any"] as Array) + ((d["answers"] as Dictionary)["sleet"] as Array) + ((d["holds"] as Dictionary)["sleet"] as Array)
+	var far := String(ValleyOpenSky._row("coming").get("sleet", ""))
+	var ws2 := _sky("rain", 12)
+	ws2.ground_soak_bps = 0
+	var page := CalendarSeasonHud.ground_words(ws2)
+	ws2.set_weather_override("clear", null, -1, -1, -1, 120)
+	ws2.ground_soak_bps = 9000
+	_gate("UF7", lines.size() >= 6 and far.contains("Sleet on the way") and page.contains("Sleet") and CalendarSeasonHud.ground_words(ws2).contains("Mud") and not CalendarSeasonHud.ground_words(ws2).contains("{"),
+		"it is in people's mouths, in the open and on the sky's page, and the page tells the mud there is", [far, page, CalendarSeasonHud.ground_words(ws2)])
+
+
+func _steps_heard() -> void:
+	var pv: Node = preload("res://audio/world/people_voice.gd").new()
+	pv.cfg = DataRoot.load_json("audio/people.json")
+	pv.facts = SoundFacts.new()
+	pv.ground_fn = func(_at: Vector3) -> Array: return [VoxelPalette.Surface.SOIL, VoxelTerrainField.Mat.DIRT, 0.0]
+	var got := {}
+	for k: StringName in [&"", &"damp", &"mud", &"snow", &"slush", &"?"]:
+		pv.facts.lies = k
+		got[k] = [pv.ground_at(Vector3.ZERO), pv._damp_db(pv.ground_at(Vector3.ZERO)) < 0.0]
+	pv.ground_fn = func(_at: Vector3) -> Array: return [VoxelPalette.Surface.STONE, VoxelTerrainField.Mat.COBBLE, 0.0]
+	pv.facts.lies = &"mud"
+	_gate("UF8", got == {&"": ["dirt", false], &"damp": ["dirt", true], &"mud": ["mud", false], &"snow": ["snow", false], &"slush": ["mud", false], &"?": ["dirt", false]}
+		and pv.ground_at(Vector3.ZERO) == "stone", "the step goes by what lies on the ground", got)
+	pv.free()
 
 
 func _frames(n: int) -> void:
