@@ -16,7 +16,7 @@ extends SceneTree
 const Rig := preload("res://world/dungeons/tests/ws8b_barrow_rig.gd")
 const DT := 1.0 / 60.0
 const SHUNS := {"shuns": {"keep_m": 3.0, "nerve_s": 5.0, "dash_s": 3.0, "rage_s": 5.0}}
-const TINDER := {"shuns": {"keep_m": 3.0, "nerve_s": 5.0, "dash_s": 3.0, "rage_s": 5.0}, "catches": {"keep_m": 4.0, "back_mps": 2.2, "again_s": 12.0}}
+const TINDER := {"shuns": {"keep_m": 3.0, "nerve_s": 5.0, "dash_s": 3.0, "rage_s": 5.0}, "catches": {"keep_m": 4.0, "back_mps": 2.2, "again_s": 12.0, "thrown_m": 0.9}}
 const SEEKS := {"seeks": {"from_m": 14.0, "near_m": 1.1, "lose_s": 1.0}}
 
 var _pass := 0
