@@ -15,7 +15,7 @@ const STEP_TRIGGERS := [
 	{"step": "flagon", "facts": ["at_flagon", "spoke"]},
 	{"step": "ask", "facts": ["heard", "yes"]},
 	{"step": "aldric", "facts": ["aldric"]},
-	{"step": "crag", "facts": ["gorm"]},
+	{"step": "crag", "facts": ["gorm", "crag"]},
 	{"step": "wagon", "facts": ["tally"]},
 	{"step": "barrow", "facts": ["met"]},
 	{"step": "clear", "facts": ["sent"]},

@@ -47,6 +47,7 @@ func _until(la: RealmLauncher, scene_id: String) -> void:
 
 func _run() -> void:
 	await _frames(2)
+	RoomsSwitch.new_journeys = RoomsSwitch.OLD       # the Flagon as a room behind its door; the hall's own: test_room_upstairs
 	var tmp := OS.get_user_data_dir().path_join("martas_room")
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var la := FD.make_launcher(self, tmp, "mr")
