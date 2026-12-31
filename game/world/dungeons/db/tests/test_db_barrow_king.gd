@@ -367,6 +367,9 @@ func _his_people(most: int) -> Dictionary:
 
 # ------------------------------------------------------------------ BK5
 
+var planted_paper_guard := false      # a guard that stops nothing: what is blocked hurts as if there were none
+
+
 func _duel(style: String, cfg: Dictionary) -> Dictionary:
 	var pl := DbBarrow.plan_for(int(world.place.seed), String(world.place.found.hall))
 	vs.site_dungeon_roster = {source = "region_plan", plans_by_site_id = {pl.site_id: pl}, slots_by_site_id = {pl.site_id: HERE}, near_by_site_id = {pl.site_id: {}}}
@@ -387,7 +390,9 @@ func _duel(style: String, cfg: Dictionary) -> Dictionary:
 	var how := {}
 	bl.best.enemy_attack_resolved.connect(func(ev: Dictionary) -> void:
 		if String(ev.attacker_id) == bl.boss_id:
-			how[String(ev.result)] = int(how.get(String(ev.result), 0)) + 1)
+			how[String(ev.result)] = int(how.get(String(ev.result), 0)) + 1
+		if planted_paper_guard and String(ev.result) in ["blocked", "guard_break"]:
+			bot.hero.vitals.hp = maxf(0.0, bot.hero.vitals.hp - float(ev.damage)))
 	if style != "stranger":
 		vs.submit_sim_command(0, &"site_dungeon_progress", {site_id = pl.site_id, action = "boss_learn", arg = "record"})
 	bot.hero.global_position = _by_the_door(-1.0)
@@ -430,13 +435,22 @@ func _duels(_seed_v: int) -> void:
 	var cfg := DelveBotRun.config()
 	var band: Array = cfg.duels.seconds
 	var seen := {}
+	var up := cfg.duplicate(true)            # who only guards has his guard up before the blow comes; who raises it at the sign is the row after
+	up.duels.styles["guard"] = up.duels.styles["guard_up"]
 	for style: String in ["parry", "dodge", "guard"]:
-		var r := _duel(style, cfg)
+		var r := _duel(style, up if style == "guard" else cfg)
 		for q: String in r.cues:
 			seen[q] = true
 		_ok(bool(r.won) and answered_by(style, r.how) and int(r.phase) == 2 and (r.cues as Array).has("tell_heavy") and float(r.secs) >= float(band[0]) and float(r.secs) <= float(band[1]),
 			"BK5 beaten by one whose answer is the %s: %.0f s, %d%% of his health left, %d of his kit used, through all three phases" % [style, float(r.secs), int(100.0 * float(r.hero)), int(r.used)],
 			"boss %d%%, phase %d, his blows %s, %s" % [int(100.0 * float(r.boss)), int(r.phase), str(r.how), String(r.weapon)])
+	var late := _duel("guard", cfg)
+	_ok(bool(late.won) and int(late.phase) == 2 and int(late.how.get("parried", 0)) > 0 and int(late.how.get("parried", 0)) >= int(late.how.get("blocked", 0)),
+		"BK5 and by one who raises his guard only at the sign, half a second after it: %.0f s, no more blocks than parries" % float(late.secs), str(late.how))
+	planted_paper_guard = true
+	var paper := _duel("guard", up)
+	planted_paper_guard = false
+	_ok(not (bool(paper.won) and answered_by("guard", paper.how) and int(paper.phase) == 2), "BF5 planted: a guard that stops nothing does not beat him, and the row would be red", "won %s, %s, boss %d%%" % [paper.won, str(paper.how), int(100.0 * float(paper.boss))])
 	_ok(seen.has("tell_heavy") and seen.has("tell_sweep") and seen.has("dark"), "BK5 the blow to be parried, the sweep no guard holds and the dark all came", str(seen.keys()))
 	_ok(not answered_by("dodge", {parried = 6, blocked = 1, dodged = 2}), "BF5 planted: a dodger who mostly parried is not one")
 	var s := _duel("stranger", cfg)
