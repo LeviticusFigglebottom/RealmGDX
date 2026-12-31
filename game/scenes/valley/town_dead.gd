@@ -127,7 +127,7 @@ func died(r: Dictionary) -> void:
 	f["corpse_t"] = LIES_ON
 	bodies[a.key] = f
 	_tf.rows.erase(a.eid)
-	_tf._alarm(rec, a)
+	_tf._alarm(rec, a, true)
 	_home(a)
 
 

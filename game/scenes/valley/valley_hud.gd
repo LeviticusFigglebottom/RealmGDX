@@ -312,6 +312,10 @@ func vitals_opacity() -> float:
 	return _vitals_alpha
 
 
+func words_shown() -> String:                    # as they stand on the screen, without the first key's cap
+	return _prompt_lbl.text if _prompt_lbl != null and is_prompt_visible() else ""
+
+
 func is_prompt_visible() -> bool:
 	return _prompt_panel != null and _prompt_panel.visible
 
@@ -485,13 +489,14 @@ func clear_prompt() -> void:
 
 
 var _prompt_epoch := 0
+var _seat_words := ""        # the sit key's by a bench, beside a prompt another system has put up (the barrel's by the Flagon's tables)
 
 ## Splits "[@interact] Talk to Marta" into the key cap (the key or pad button bound now) and the words.
 func _apply_prompt(raw: String) -> void:
 	_prompt_text = raw.strip_edges()
 	if _prompt_lbl != null:
 		var key := ""
-		var words := _prompt_text
+		var words := _prompt_text + ("   " + _seat_words if _seat_words != "" and _manual_prompt_active and _prompt_text != "" else "")
 		if words.begins_with("["):
 			var close := words.find("]")
 			if close > 1:
@@ -1125,6 +1130,17 @@ func show_alone(msg: String, secs := ALONE_S) -> void:
 	_sync_ambient_visibility()
 
 
+## Another journey stands here (a save was loaded): what was still to be said of the one left behind is not said.
+func forget_toasts() -> void:
+	_toasts_waiting.clear()
+	_place_words.clear()
+	_place_says = ""
+	_said_in_fight.clear()
+	_status_toast_timer = 0.0
+	_toast_keep_s = 0.0
+	_alone_s = 0.0
+
+
 ## Takes back a line that is no longer so ("Saving ...", once it is saved), for what is said next to stand in its place.
 ## `waiting_only`: what stands there may be read to its end, but it does not come again.
 func drop_toast(msg: String, waiting_only := false) -> void:
@@ -1596,6 +1612,10 @@ func _sync_prompt() -> void:
 	asked += 1
 	_ask_at = actor.global_position
 	_ask_yaw = _look_yaw(p, actor)
+	var seat := ValleySeats.key_words(p) if _manual_prompt_active and not _in_dungeon else ""
+	if seat != _seat_words:
+		_seat_words = seat
+		_apply_prompt(_prompt_text)
 	# Auto proximity prompt (<= 3.0 m) when no explicit manual prompt override is set
 	if actor.has_method(&"is_down") and bool(actor.call(&"is_down")):
 		if _prompt_text != "":

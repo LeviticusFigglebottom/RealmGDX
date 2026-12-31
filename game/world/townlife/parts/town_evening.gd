@@ -215,6 +215,10 @@ func _seat(lv: Node, tw: SettlementCrowd.Town) -> void:
 		taken[s["place"]] = true
 	var seats: Array = room.get("seats", [])
 	var stands: Array = room.get("stands", [])
+	var me := lv.get(&"player_actor") as RigActor
+	for i3 in (seats.size() if me != null and me.bench != null else 0):          # where he sits nobody comes and sits
+		if Vector2((seats[i3]["at"] as Vector3).x - me.bench.at.x, (seats[i3]["at"] as Vector3).z - me.bench.at.z).length() < InnRoom.APART_M:
+			taken["s%d" % i3] = true
 	for key2: String in want:
 		if seated.has(key2):
 			continue
