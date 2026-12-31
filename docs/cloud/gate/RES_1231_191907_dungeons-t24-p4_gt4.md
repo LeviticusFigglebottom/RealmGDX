@@ -1,6 +1,6 @@
-# Result 1231_191907_dungeons-t24-p4_gt4 (part, 19:35 UTC, 4 to come)
+# Result 1231_191907_dungeons-t24-p4_gt4 (part, 19:36 UTC, 3 to come)
 - branch: claude/prod-dungeons-trial24-p4; run on 3320c592; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 3 pass, 0 not green; SCRIPT ERROR 0
+- 4 pass, 0 not green; SCRIPT ERROR 0
 
 taken by GT4: the measurement (six duel2 runs) and test_db_bosses_unit. test_db_barrow_king: not begun, dropped; dungeons-t27 (GT3) takes its place.
 How many different fights there are in each row stands under each run when it ends.
@@ -10,6 +10,7 @@ How many different fights there are in each row stands under each run when it en
 | duel2 vary guard_up 0.5 | --games=out1n6 --readers=new --vary=1 --style=guard_up --more=read_tell:0.5;react_jitter_s:0.1 | PASS | 154 | 3.7 | 0 | - | 3320c592 |
 | duel2 vary guard_up 0.35 | --games=out1n6 --readers=new --vary=1 --style=guard_up --more=read_tell:0.35;react_jitter_s:0.1 | PASS | 184 | 3.7 | 0 | - | 3320c592 |
 | duel2 vary guard_up 0.2 | --games=out1n6 --readers=new --vary=1 --style=guard_up --more=read_tell:0.2;react_jitter_s:0.1 | PASS | 175 | 3.7 | 0 | - | 3320c592 |
+| duel2 vary plain_reader 0.5 | --games=out1n6 --readers=new --vary=1 --style=plain_reader --more=read_tell:0.5;react_jitter_s:0.1 | PASS | 169 | 3.7 | 0 | - | 3320c592 |
 
 duel2 vary guard_up 0.5, the lines asked for:
 ```
@@ -56,4 +57,19 @@ DUEL game out1n6 reader new seed 10: WON 56 s king 0% hero 65% phase 2 kit 1 kin
 TABLE game out1n6 reader new won 10 of 10
 ```
 
-To come: test_db_bosses_unit, duel2 vary plain_reader 0.5, duel2 vary plain_reader 0.35, duel2 vary dodge 0.5
+duel2 vary plain_reader 0.5, the lines asked for:
+```
+DUEL game out1n6 reader new seed 7: WON 38 s king 0% hero 67% phase 2 kit 2 king's { "hit": 3, "dodged": 5, "blocked": 4, "parried": 1 } hurt by { "king:": 31.6, "king:heavy": 7.4, "barrow_skeleton_1": 61.2, "king:sweep": 22.9 } n { "king:": 3, "king:heavy": 3, "barrow_skeleton_1": 9, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 1: WON 38 s king 0% hero 54% phase 2 kit 2 king's { "hit": 4, "blocked": 2, "dodged": 3, "parried": 1 } hurt by { "king:": 48.5, "king:heavy": 32.3, "barrow_skeleton_1": 55.6 } n { "king:": 4, "king:heavy": 2, "barrow_skeleton_1": 7 }
+DUEL game out1n6 reader new seed 2: WON 42 s king 0% hero 43% phase 2 kit 3 king's { "hit": 6, "parried": 2, "blocked": 2, "dodged": 2 } hurt by { "king:": 103.6, "king:heavy": 4.8, "barrow_skeleton_1": 59.1 } n { "king:": 6, "king:heavy": 2, "barrow_skeleton_1": 8 }
+DUEL game out1n6 reader new seed 3: WON 33 s king 0% hero 75% phase 2 kit 2 king's { "parried": 4, "hit": 4, "blocked": 2 } hurt by { "king:": 49.3, "king:heavy": 34.6, "barrow_skeleton_1": 31.7 } n { "king:": 3, "king:heavy": 3, "barrow_skeleton_1": 4 }
+DUEL game out1n6 reader new seed 4: WON 37 s king 0% hero 51% phase 2 kit 2 king's { "parried": 2, "hit": 6, "blocked": 1, "dodged": 3 } hurt by { "king:": 103.4, "king:heavy": 2.2, "barrow_skeleton_1": 33.9 } n { "king:": 6, "king:heavy": 1, "barrow_skeleton_1": 5 }
+DUEL game out1n6 reader new seed 5: WON 32 s king 0% hero 74% phase 2 kit 2 king's { "parried": 2, "hit": 4, "blocked": 3, "dodged": 2 } hurt by { "king:": 71.1, "king:heavy": 7.1, "barrow_skeleton_1": 37.9 } n { "king:": 4, "king:heavy": 3, "barrow_skeleton_1": 7 }
+DUEL game out1n6 reader new seed 6: WON 41 s king 0% hero 46% phase 2 kit 5 king's { "hit": 7, "blocked": 4, "dodged": 1, "parried": 1 } hurt by { "king:": 99.0, "king:heavy": 7.0, "barrow_skeleton_1": 74.6, "king:sweep": 23.3 } n { "king:": 7, "king:heavy": 3, "barrow_skeleton_1": 10, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 8: WON 51 s king 0% hero 19% phase 2 kit 5 king's { "parried": 3, "hit": 6, "blocked": 2, "dodged": 1 } hurt by { "king:": 68.1, "king:heavy": 64.5, "barrow_skeleton_1": 98.9 } n { "king:": 4, "king:heavy": 4, "barrow_skeleton_1": 13 }
+DUEL game out1n6 reader new seed 9: WON 52 s king 0% hero 60% phase 2 kit 4 king's { "hit": 4, "blocked": 5, "dodged": 3, "parried": 3 } hurt by { "king:": 67.5, "king:heavy": 9.8, "barrow_skeleton_1": 93.5 } n { "king:": 5, "king:heavy": 4, "barrow_skeleton_1": 14 }
+DUEL game out1n6 reader new seed 10: WON 46 s king 0% hero 42% phase 2 kit 4 king's { "hit": 5, "blocked": 4, "dodged": 2, "parried": 1 } hurt by { "king:": 85.7, "king:heavy": 7.1, "barrow_skeleton_1": 95.5 } n { "king:": 6, "king:heavy": 3, "barrow_skeleton_1": 12 }
+TABLE game out1n6 reader new won 10 of 10
+```
+
+To come: test_db_bosses_unit, duel2 vary plain_reader 0.35, duel2 vary dodge 0.5
