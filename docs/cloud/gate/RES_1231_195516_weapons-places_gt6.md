@@ -1,6 +1,6 @@
-# Result 1231_195516_weapons-places_gt6 (part, 1 to come, by GT6)
+# Result 1231_195516_weapons-places_gt6 (complete, by GT6)
 - branch: claude/prod-weapons-p8 @ 6906f475; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **0 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_room_lens_places, test_whole_or_gone, 19:56 UTC. **What is not named here is free.**
 
@@ -29,6 +29,7 @@ LENS delve: 20 ticks, ROOM 100 %, OUT 0 %, between 0.0 %, cut above the hips 0.0
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens_places [--fixed-fps 60] | 6906f475 | **FAIL** rc=4 | 327 | 5.3 | 0 |
+| test_whole_or_gone | 6906f475 | **FAIL** rc=6 | 185 | 3.5 | 0 |
 
 **test_room_lens_places [--fixed-fps 60]** @ 6906f475 (rc=4, 327 s)
 ```
@@ -36,4 +37,15 @@ LENS delve: 20 ticks, ROOM 100 %, OUT 0 %, between 0.0 %, cut above the hips 0.0
   [FAIL] RP3 :: cottage: a wall nearer than 0.8 m in 17 %
   [FAIL] RP2 :: home: 6 changes, his own eyes 5 %
   [FAIL] RP1 :: flagon: cut above the hips in 69 of 2266 ticks
+```
+
+**test_whole_or_gone** @ 6906f475 (rc=6, 185 s)
+```
+  [FAIL] WG8 :: a host without one: 193 ticks, the worst: 2.33 s on end, 38 % of it, down and back after 2.87 s, own view 0.00, faded 0.00, arm 1.31
+  [FAIL] WG5 :: a host without one: in the corner the view is his own 0.00, his hands false
+  [FAIL] WG7 :: the Flagon's upper floor, a host without one: 18 ticks, the worst: 0.42 s on end, looks round in the passage after 0.00 s, own view 0.00, faded 0.00, arm 4.00
+  [FAIL] WG8 :: a host with its own view: 193 ticks, the worst: 2.33 s on end, 38 % of it, down and back after 2.87 s, own view 0.00, faded 0.00, arm 1.31
+  [FAIL] WG5 :: a host with its own view: in the corner the view is his own 0.00, his hands false
+  [FAIL] WG7 :: the Flagon's upper floor, a host with its own view: 23 ticks, the worst: 0.50 s on end, looks round in the passage after 0.02 s, own view 0.00, faded 0.00, arm 3.25
+WHOLE OR GONE: 29 checks, 6 failed
 ```
