@@ -406,6 +406,13 @@ func _layout() -> void:
 		pos.x = mid.position.x
 	elif dock == DOCK_RIGHT:
 		pos.x = mid.end.x - sz.x
+	elif dock == DOCK_RIGHT_OF:
+		# Large text beside the pause column on a small canvas: the window needs more than is left of the screen. It
+		# goes over the column then, not off the far edge, where its Back and every switch stood out of the mouse's reach.
+		var needs := minf(panel.get_combined_minimum_size().x, safe.size.x)
+		if needs > sz.x and not planted_off_edge:
+			sz.x = needs
+			pos.x = safe.end.x - needs
 	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	panel.position = pos.round()
 	panel.size = sz.round()
@@ -416,6 +423,8 @@ func _layout() -> void:
 
 ## Where and how large _layout meant the window to be.
 var _laid := Rect2()
+## Tests only (test_mouse_business.gd): a window wider than its room runs off the screen, as it did.
+static var planted_off_edge := false
 var _shrink_queued := false
 
 

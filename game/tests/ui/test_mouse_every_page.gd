@@ -6,7 +6,7 @@ extends "res://tests/ui/test_every_place_page.gd"
 ##   godot --headless --path game --script res://tests/ui/test_mouse_every_page.gd   (exit = failures)
 ##   PLACE_ONLY="the atlas" walks only that page; PLACE_TEXT="1.75" only that row
 
-const Mouse := preload("res://polish/mouse_reach_audit.gd")
+const Mouse := preload("res://tests/ui/mouse_reach_audit.gd")
 const Specs := preload("res://ui/ledger/ledger_specs.gd")
 
 
@@ -95,6 +95,8 @@ func _page(what: String, how: Array, shut_all: Callable) -> void:
 	var said := String((out as Button).text) if out is Button else "nothing"
 	var why := await Mouse.click(h.vp, out)
 	await h.settle(4)
+	if what.contains("talk"):                       # the last word stands for two seconds, then the panel goes
+		await create_timer(2.5).timeout
 	h.ok(why == "" and (not is_instance_valid(page) or not page.is_visible_in_tree()), "%s: a click on '%s' puts it away%s" % [tag, said, " (%s)" % why if why != "" else ""])
 	shut_all.call()
 	if place == "valley":

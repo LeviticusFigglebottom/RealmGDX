@@ -774,9 +774,9 @@ func _held_roll(dt: float) -> void:
 		roll_said.emit(&"late", waited)
 
 
-## The body shakes its head, he gasps, and his breath's bar flashes (ValleyHud.refuse_stamina, by the noise).
+## His knees give for a tenth of a second, he gasps, and his breath's bar flashes and shakes (ValleyHud.refuse_stamina, by the noise).
 func _out_of_breath() -> void:
-	anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.25)
+	anim.sag()
 	noise.emit(&"winded", global_position)
 
 
@@ -835,7 +835,7 @@ func dodge_how() -> Dictionary:
 	var r: Dictionary = CombatData.dodge().get("roll", {}) as Dictionary
 	var k := burden()
 	if rival_at.is_finite() and k < float(r.get("step_under", 0.35)):
-		return {kind = &"quick", time = 0.0, far = far * lerpf(1.0, 0.75, smoothstep(0.0, 0.6, anim.dodge_dir.z))}      # (at his foe a shorter one: his feet keep up)
+		return {kind = &"quick", time = 0.0, far = far * lerpf(1.0, 0.68, smoothstep(0.0, 0.6, anim.dodge_dir.z))}      # (at his foe a shorter one: his feet keep up)
 	var time: Array = r.get("time", [0.58, 0.84])
 	var goes: Array = r.get("far", [1.55, 1.1])
 	return {kind = kind, time = lerpf(float(time[0]), float(time[1]), k), far = far * lerpf(float(goes[0]), float(goes[1]), k)}

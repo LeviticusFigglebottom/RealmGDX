@@ -316,6 +316,21 @@ func hit_react(from_dir: Vector3, strength: float) -> void:
 	event.emit(&"flinch", {strength = strength, local_dir = d.normalized()})
 
 
+## He would, and has no breath for it: for a tenth of a second his knees give and his head sinks, and he has himself again.
+const SAGS := Vector3(0.08, 0.13, 0.36)    # s: down by then, till then, up again by then
+const SAG_DEEP := 2.3                      # voxels
+var _sag_t := INF
+
+
+func sag() -> void:
+	_sag_t = 0.0
+
+
+## 0 .. 1: how far he sags now.
+func sagging() -> float:
+	return smoothstep(0.0, SAGS.x, _sag_t) * (1.0 - smoothstep(SAGS.y, SAGS.z, _sag_t)) if _sag_t < SAGS.z else 0.0
+
+
 ## A blow taken on the guard: the arms and trunk are driven back and come again (RigActor.receive_hit).
 func block_impact(strength: float) -> void:
 	_block_kick_v += clampf(strength, 0.2, 2.0) * 9.0
@@ -604,6 +619,18 @@ func evaluate(dt: float) -> Dictionary:
 		if hit.length() < 0.0005 and _hit_v.length() < 0.005:
 			hit = Vector3.ZERO
 			_hit_v = Vector3.ZERO
+	_sag_t += dt
+	var sags := sagging()
+	if sags > 0.0:
+		var bend := rad_to_deg(acos(1.0 - SAG_DEEP * sags / 6.0))      # (over his soles, as he squats)
+		_add(p, &"hips_offset", Vector3(0.0, -SAG_DEEP * sags * S, 0.0))
+		_add(p, &"torso", Vector3(20.0 * sags, 0.0, 0.0))
+		_add(p, &"head", Vector3(24.0 * sags, 0.0, 0.0))
+		for sfx: String in ["_r", "_l"]:
+			_add(p, StringName("upper_leg" + sfx), Vector3(-bend, 0.0, 0.0))
+			_add(p, StringName("lower_leg" + sfx), Vector3(2.0 * bend, 0.0, 0.0))
+			_add(p, StringName("foot" + sfx), Vector3(-bend, 0.0, 0.0))
+			_add(p, StringName("upper_arm" + sfx), Vector3(16.0 * sags, 0.0, 0.0))
 	var amp := style.t(&"hit_amp", 24.0) * 1.25
 	var hm := hit.length()
 	if hm > 0.0001:
@@ -1459,6 +1486,7 @@ func _dodge_layer(p: Dictionary, c: Dictionary) -> void:
 	if db.has("root_rot"):
 		p[&"root_rot"] = db.root_rot
 		p[&"root_pivot"] = db.root_pivot
+		p[&"cloak_rolls"] = Vector3(float(db.get("cloak_rolls", 0.0)), 0.0, 0.0)
 
 
 ## A step to the side (or a hop back) is two steps: the foot on that side goes out first, the other pushes, comes off the
@@ -3012,7 +3040,7 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 	var out := {}
 	for b in p:
 		var v: Vector3 = p[b]
-		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w" or b == &"foot_turn" or b == &"foot_lift" or b == &"cloak_heavy":
+		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w" or b == &"foot_turn" or b == &"foot_lift" or b == &"cloak_heavy" or b == &"cloak_rolls":
 			out[b] = v
 		elif b == &"root_rot":
 			out[b] = v
