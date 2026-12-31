@@ -1154,6 +1154,8 @@ const CALF := 2.6                          # ... a leg below it
 const CANTLE := Vector3(3.2, -2.2, -6.0)    # ... from a rider's hips: the upper edge of the saddle behind him
 const CLOAK_HEM := 11.0                    # ... no further out than this at its hem
 const CLOAK_PINNED := 2.0
+static var cloak_boarded := 0.4            # ... under a board on his back: more, and it came out through the shield's face
+static var cloak_through_board := false    # a planted fault: as it was (test_cloak_under_board)
 const CLOAK_OUT := 18.0                    # ... and its lower bone no further than this
 var cloak_heavy := 0.0                     # 0 .. 1: it hangs plumb and is not lifted far by what swings under it (GettingOn)
 const CLOAK_HEAVY := 5.0                   # voxels: no further out than this then
@@ -1242,7 +1244,9 @@ func _cloak_hangs(dt: float) -> void:
 		_rolled = lerpf(_rolled, cloak_rolls, 1.0 - exp(-CLOAK_ROLLS_K * dt))
 		if _rolled < 0.002:
 			_rolled = 0.0
-		var plumb := maxf(cloak_heavy, w) * (1.0 - _rolled)
+		var board := sockets.get(&"shield_back") as Node3D
+		var boarded := board != null and board.get_child_count() > 0 and not cloak_through_board
+		var plumb := maxf(cloak_heavy, w) * (1.0 - _rolled) if not boarded else 0.0      # (the board holds it to his back however he leans)
 		var want := d.lerp(Quaternion(Vector3.UP, up) * d, plumb)
 		want += (s.free as Vector3) * maxf(0.0, rest_d.dot(s.free) - want.dot(s.free)) * plumb
 		var turn := Basis(Quaternion(d.normalized(), want.normalized()))
@@ -1270,8 +1274,9 @@ func _cloak_hangs(dt: float) -> void:
 			hem = lerpf(hem, minf(hem, CLOAK_ROLLS_OFF * S), _rolled)
 			out = lerpf(out, minf(out, CLOAK_ROLLS_OFF * S), _rolled)
 		if _pinned:                                       # what is strapped over it holds it
-			hem = minf(hem, CLOAK_PINNED * S)
-			out = minf(out, CLOAK_PINNED * S)
+			var most := (cloak_boarded if boarded else CLOAK_PINNED) * S
+			hem = minf(hem, most)
+			out = minf(out, most)
 		var hangs := hung.basis * rest_d
 		var turn_in := Basis(Quaternion(hangs.normalized(), (hangs + (s.free as Vector3) * (hem - out)).normalized()))
 		var set_out := Transform3D(turn_in, at - turn_in * at) * hung
