@@ -1,4 +1,4 @@
-# Result 1231_192004_people-menu2-p4_gt5 (partial, 23:23 UTC, by GT5; 8 of 12)
+# Result 1231_192004_people-menu2-p4_gt5 (partial, 23:28 UTC, by GT5; 9 of 12)
 - taken by GT5, 2026-12-31 21:03 UTC
 - branch: claude/prod-people-p4-menu @ 6b2a4c5a (the newest commit of the branch; asked was 2acc5f7c, on which only test_life_family_home ran); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -12,8 +12,9 @@
 | test_rumours_journey | PASS | 559 | 4.8 | 0 | 1 |
 | test_onward_villages | PASS | 599 | 5.0 | 0 | 0 |
 | test_valley_mounts | PASS | 327 | 5.1 | 0 | 2 |
+| test_flagon_night_counts | **red** (exit 1) | 345 | 5.0 | 0 | 0 |
 
-Still to come: test_villains_hear_journey, test_flagon_night_counts, test_hamlet_play, test_hamlet_board
+Still to come: test_villains_hear_journey, test_hamlet_play, test_hamlet_board
 
 ### test_household_service: failing lines
 ```
@@ -31,6 +32,12 @@ SCRIPT ERROR: Invalid access to property or key 'step' on a base object of type 
 ```
 CHECK FAIL TA01 the pages hold the whole town once and go round; looking changes nothing [1223, 14, 1209, 24, 1200]
 TEST take_over_anyone FAIL (13 checks, 1 failed)
+```
+
+### test_flagon_night_counts: failing lines
+```
+  [FAIL] FN3 :: she speaks of the night, once, and knows him after a load -- [["Slept well? I should hope so. I looked at you twice last night, and I know that face: a hundred and twenty coppers you still owe me, and the bed doesn\'t come off it.", "Grain for the ovens, and read the board. Go on, the morning won\'t wait and neither will my bread."], "You have an honest face. Can you ask a man for money without starting a fight?", "You have an honest face. Can you ask a man for money without starting a fight?"]
+FLAGON NIGHT COUNTS: FAIL (5 checks, 1 failed)
 ```
 
 ## Notes
