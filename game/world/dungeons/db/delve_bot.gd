@@ -1907,6 +1907,14 @@ func _fight_on() -> void:
 						hero.face_yaw = atan2(at.x, at.z)
 						hero.rotation.y = hero.face_yaw
 			_defend(incoming)
+		elif bool(skill.get("guard_up", false)) and td < 3.5 and not _opening(foes, tgt):      # he stands behind his guard and drops it only to strike
+			if not _blocking:
+				hero.command(&"block", {"on": true, "dir": &""})
+				_blocking = hero.fsm.state == ActionFSM.State.BLOCK
+			hero.face_yaw = atan2((tgt.feet as Vector3).x - hero.global_position.x, (tgt.feet as Vector3).z - hero.global_position.z)
+			hero.rotation.y = hero.face_yaw
+			_tick(dt)
+			continue
 		elif _blocking:
 			hero.command(&"block", {"on": false, "dir": &""})
 			_blocking = false
@@ -2002,6 +2010,9 @@ static func reads(skill_p: float, shown_s: float, c: Dictionary) -> float:
 
 func _defend(id: String) -> void:
 	var a: Dictionary = _answer.get(id, {})
+	if _blocking and String(a.get("how", "block")) == "dodge" and bool(skill.get("guard_up", false)):
+		hero.command(&"block", {"on": false, "dir": &""})
+		_blocking = false
 	if String(a.get("how", "block")) == "dodge" and not _blocking:
 		var back := -Vector3(sin(hero.face_yaw), 0.0, cos(hero.face_yaw))
 		var from := _best().find(id) if _best() != null else {}

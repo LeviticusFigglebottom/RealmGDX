@@ -5,7 +5,8 @@ extends SceneTree
 ##        the others; the room his book lies in is come through before his and is not the entrance; the same seed, the same seat
 ##   BK2  he is the boss his row says, under a name of his own, at the first tier: its weight, and no false strokes
 ##   BK3  the faction's own save is byte for byte the same with him there as without; a state saved without him is taken
-##   BK4  he keeps his seat while a hero stands at the door, and rises when he comes in; those of his hall draw back
+##   BK4  he keeps his seat while a hero stands at the door, and rises when he comes in; those of his hall draw back;
+##        when he calls them they fight one at a time, the next some seconds after one has fallen
 ##   BK5  he is beaten by one who parries, one who dodges, one who guards; one who reads nothing falls to him
 ##   BK6  his fall is saved: hoard, his name in the history, his trophy; the place built again has his thing and not him
 ## Planted: BF1 a boss whose blows weigh nothing does not fell the stranger; BF2 counted into the faction, an older save is
@@ -333,6 +334,35 @@ func _his_seat() -> void:
 	var early := _watch(_by_the_door(1.2), 6.0)
 	world.fault = ""
 	_ok(not keeps_his_seat(early), "BF3 planted: one who keeps no seat is up with nobody in his hall", str(early).left(160))
+	var called := _his_people(-1)
+	_ok(int(called.first) == 1 and int(called.waiting) > 0 and int(called.after_fall) == 0 and int(called.soon) == 0 and int(called.later) == 1,
+		"BK4 he calls: one of his people comes, and when that one has fallen the next steps out some seconds later", str(called))
+	var crowd := _his_people(99)
+	_ok(int(crowd.first) > 1, "BF6 planted: with no number to hold them they all come at once", str(crowd))
+
+
+## He calls his people: how many fight at once, then when one has fallen, a second after that, and ten seconds after that.
+func _his_people(most: int) -> Dictionary:
+	world.mount(HERE, 0)
+	_watch(_by_the_door(-0.6), 4.0)
+	var bl := (world.site_dungeons as DbBarrow).boss_live()
+	if most > 0:
+		bl.plan["adds_out"] = most
+	bl._start_room(["adds"], 0)
+	var out := {first = bl._out_now()}
+	out["waiting"] = bl.add_ids.size() - int(out.first)
+	for id: String in bl.add_ids:
+		if not bool(bl.best.find(id).get("db_held", false)):
+			bl.best.find(id).alive = false
+			break
+	out["after_fall"] = bl._out_now()
+	var now := bl.best.sim_time
+	bl._add_tick(now)
+	bl._add_tick(now + 1.0)
+	out["soon"] = bl._out_now()
+	bl._add_tick(now + 10.0)
+	out["later"] = bl._out_now()
+	return out
 
 
 # ------------------------------------------------------------------ BK5
