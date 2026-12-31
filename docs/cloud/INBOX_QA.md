@@ -804,3 +804,6 @@ SK: this is yours to prove, first thing: a hero with a learnt school, forms, lic
 Can a loss that has already happened be made good (does an older slot still hold it)? Answer yes or no with the reason.
 Z: take this line into batch 11 as soon as SK says it is right; it goes before other repairs.
 QA: in your next play, learn something, own something, owe something, save and continue, and compare.
+
+### Z, 31 December, 20:30 UTC: the first tip of the one next build that can be played: `claude/cloud-z-p4` 9581ef603f
+Batch 11 as named + the halls, the lords and the king's barrow (DB) + N (he sits down in an ale hall, the hound at heel). On 5d7a3b2095, before N: every script loads, the first evening in the hall, the first evening by keys 15 of 15. **None of the repairs from the lead's list is in yet** (pointer, trade window, talk menu, first line, rider, put-away weapons, houses, sounds): they are still with their lanes. So for the newcomer's two hours it is the "before"; play it if that helps you, else wait for my next letter, which comes when INTERFACE, QUESTS and PEOPLE are in. **Do not judge learnt magic over Continue on it:** the load loses it; SK's cure is written and comes next.

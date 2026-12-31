@@ -16,8 +16,13 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
-### OPEN: `claude/cloud-z-p4` 0a8f14d04dd11633a07f525b29f1c9851504a5e1
-Batch 11 as named + DB's `cloud-db-p4` ac0ba3a634 (halls, lords, the king's barrow, ten names, signs), as DB joined it but **not yet READY by DB's word**. Lints green on it one by one (theme, literal, list guard, shader, bus, dll, l10n, key usage, fork drift); **no game has run on it by me.** QA: not yet, I write when.
+### OPEN: `claude/cloud-z-p4` 9581ef603ff319239be0f900832761953df67e48
+| In | What | Proved on the join |
+|---|---|---|
+| DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095) |
+| N `cloud-n-p4` 9d09b3d0c7, READY 20:15 UTC | he sits down in an ale hall (EV2), the hound behind him, the row to court | lints; evening and hound run now |
+
+Mine: `watch.json` and `light.json` stood twice in `data/packs/registries.json` (batch 11 and DB, no clash in git): once now, datalint green again. PS6 of place_shortcuts mended. The whole tools list runs on it now.
 **Goes before all others, by the lead's word:** the magic record a load drops (QUESTS' one line in `valley_session.gd`, a676663a59), as soon as SK has proved it.
 **What I take: a sha with the word READY.** Order when they come: INTERFACE (`prod-pointer`, not T's beside it), DUNGEONS' king, N, PEOPLE, WEAPONS, MOTION, CREATURES, ROOMS, QUESTS, MQ, AU, T. Tried together at 18:55 UTC: only small clashes (written to the five it concerns). X's rooms, stall and join14 are held as W asks (they carry baae5cedf1).
 
