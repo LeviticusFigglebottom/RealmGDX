@@ -693,3 +693,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-31 20:40 UTC (running: 1231_201228_dungeons-t31-p4_gt4 test_db_lord_event,1231_203510_slopes-rim19-p4_gt4 test_falls_rim,1231_203512_slopes-foot19-p4_gt4 test_falls_footing; 41 waiting)
 - heartbeat 2026-12-31 20:58 UTC (running: 1231_205316_rooms_gt4 test_flagon_upper,1231_205316_rooms_gt4 test_two_rooms,1231_205316_rooms_gt4 test_every_script_loads; 35 waiting)
 - heartbeat 2026-12-31 21:16 UTC (running: 1231_211038_dungeons-t39-p4_gt4 test_db_barrow_king; 43 waiting)
+- heartbeat 2026-12-31 21:35 UTC (running: 1231_205316_rooms_gt4 test_two_rooms (anew),1231_211206_interface-pointer3-p4_gt4 test_pointer_rule; 45 waiting)
