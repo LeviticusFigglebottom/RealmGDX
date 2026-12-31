@@ -1,6 +1,6 @@
-# Result 1231_192004_people-menu2-p4_gt6 (part, 2 to come, by GT6)
+# Result 1231_192004_people-menu2-p4_gt6 (part, 7 to come, by GT6)
 - branch: claude/prod-people-p4-menu @ 2acc5f7c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **4 pass, 1 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 1 name(s) not on the branch, not run.
 
@@ -11,7 +11,7 @@ test_talk_named and test_talk_scenes run on the newer 5ac03a81 (1231_192558_peop
 **test_talk_menu on 2acc5f7c: all 23 checks green** (443 s; 116 talks, 1043 pages).
 The "18 rows at most" in its summary is the planted page with the rule switched off; no real page passed six (MU1). The count leaves the planted page in, which reads worse than it is.
 
-**taken by GT6 besides, 21:11 UTC, on 601c9d04, the last commit the lane asked for (the branch is at d5184c24, WIP; the first rows are on 2acc5f7c):** test_save_roundtrip, test_ws3_dialogue_s09, test_z_e_rule, test_inn_town, test_n_known_e2e, test_n_rv_words_e2e. test_ws3_dialogue_s09 and test_z_e_rule ran there; the four others had not begun and run on the newer 6b2a4c5a (1231_212019). **Still free of this request:** n_family_e2e, n_country_family_e2e, n_weave_e2e, camp_days_e2e, we_house_e2e, sk_schools_live, sk_teachers_live, fallen_ruler_told, town_voices_live, errands_walked, pack_errands_e2e, we_poaching_e2e, we_horse_e2e, w_saved_for_live (written without test_, so that free lists still show them).
+**taken by GT6 besides, 21:11 UTC, on 601c9d04, the last commit the lane asked for (the branch is at d5184c24, WIP; the first rows are on 2acc5f7c):** test_save_roundtrip, test_ws3_dialogue_s09, test_z_e_rule, test_inn_town, test_n_known_e2e, test_n_rv_words_e2e. test_ws3_dialogue_s09 and test_z_e_rule ran there; the four others had not begun and run on the newer 6b2a4c5a (1231_212019). **taken by GT6 besides, 22:16 UTC, on 6b2a4c5a:** test_fallen_ruler_told, test_town_voices_live, test_sk_teachers_live, test_sk_schools_live, test_w_saved_for_live. **Still free of this request:** n_family_e2e, n_country_family_e2e, n_weave_e2e, camp_days_e2e, we_house_e2e, errands_walked, pack_errands_e2e, we_poaching_e2e, we_horse_e2e (written without test_, so that free lists still show them).
 
 **There is no test_save_roundtrip on 6b2a4c5a**, so nothing was run for that name. The suites about saves that are there: test_save_behind_play.gd test_save_long_war.gd test_save_memory.gd test_save_released_formats.gd test_save_scale_recovery_and_migration.gd test_saved_for.gd.
 
