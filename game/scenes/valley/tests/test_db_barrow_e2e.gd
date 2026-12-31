@@ -1,7 +1,8 @@
 extends SceneTree
 ## Cloud DB (docs/cloud/db/HOME_SITE.md): the great boss of the default game, from New Journey, by keys. The Title's own
 ## buttons; then W with the camera turned, the mouse for the blow and the guard, the dodge key, the quick item, and the
-## interact key where the HUD shows words. The region is off, as a player finds the game.
+## interact key where the HUD shows words. The country is there, as a player finds the game; the road to the mouth is
+## another test's (it lies beyond the first village): he is set down before the mouth and walks in under it.
 ##   BE1  E at the barrow's mouth by its words, and down
 ##   BE2  W through the halls to the room before his; the words name the bundle, E reads it: his weakness is learnt
 ##   BE3  the king keeps his seat until the hero is in his hall; then he rises, and the HUD has his name and his words
@@ -20,6 +21,9 @@ var _failed := 0
 var p: QP
 var lv: LivingValley
 var style := "parry"
+var dodges := 0
+var no_dodge: Array[String] = []      # the key was pressed and he did not roll: when, and what he was at
+var journey := 11                    # --journey=N: the seed of the journey he begins
 var how := {}
 var fell := 0
 var swings := 0
@@ -41,6 +45,8 @@ func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--style="):
 			style = a.trim_prefix("--style=")
+		if a.begins_with("--journey="):
+			journey = int(a.trim_prefix("--journey="))
 	_run.call_deferred()
 
 
@@ -143,6 +149,7 @@ func _walk_there(to: Vector3, stop: float, until: Callable) -> bool:
 				near = minf(near, d)
 				if since > 90:
 					good = false
+					print("    stood still at %s, %.1f m from %s (try %d, piece %d of %d); W held %s, window in front %s, %s, room %s" % [_me(), d, pts[i], _try, i, pts.size(), Input.is_action_pressed(&"move_forward"), root.has_focus(), str(lv.player_actor.fsm.state), lv.world.barrow.room_at(0, _me())])
 					break
 				p.look_at(pts[i])
 				await p.frames(1)
@@ -155,6 +162,23 @@ func _walk_there(to: Vector3, stop: float, until: Callable) -> bool:
 	return false
 
 
+## The first question of a new journey ("The Road In") stands open until it is answered, and no key moves him meanwhile: he knows
+## these roads. It comes some moments after he can walk; how many differs from one machine to the next.
+func _answer_the_road() -> void:
+	if DisplayServer.get_name() == "headless":         # only a game with a window asks of itself (ValleyArrival)
+		ValleyOrientation.of(lv).ask_road_choice()
+	for _i in 600:
+		if ValleyOrientation.is_asking(lv):
+			break
+		await p.frames(1)
+	print("    the road's question stood open: %s, after %d frames" % [ValleyOrientation.is_asking(lv), Engine.get_process_frames()])
+	for _i in 3:
+		if ValleyOrientation.is_asking(lv):
+			await p.key("2")
+			await p.frames(20)
+	_ok(not ValleyOrientation.is_asking(lv), "BE0 the road's first question is answered by its key, and he can go")
+
+
 ## Across the green to the barrow's arch and in under it, looking down its stair.
 func _to_the_mouth() -> String:
 	var w := lv.world
@@ -162,6 +186,8 @@ func _to_the_mouth() -> String:
 	var on := func(along: float) -> Vector3:
 		var at := w.barrow_pos + out * along
 		return Vector3(at.x, w.ground_y_at(at.x, at.z), at.z)
+	lv.player_actor.global_position = on.call(13.0) + Vector3(0.0, 0.1, 0.0)
+	await p.frames(90)
 	var by := await p.go(on.call(11.0), 1.2)
 	by += ", " + await p.go(on.call(4.0), 0.7, false)
 	p.look_at(on.call(0.0))
@@ -172,14 +198,15 @@ func _to_the_mouth() -> String:
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "")
 	p = QP.new(self, "db_barrow")
-	if not await p.boot():
+	if not await p.boot(false, "old_empire", journey):
 		_ok(false, "BE0 New Journey")
 		_end()
 		return
 	lv = p.v
+	await _answer_the_road()
 	var by := await _to_the_mouth()
 	var words := p.hud_prompt()
-	_ok(lv.world.region == null and words.contains("Hollowbone Barrow"), "BE1 at the barrow's mouth the HUD says what the key does", "%s, by %s" % [words, by])
+	_ok(words.contains("Hollowbone Barrow"), "BE1 at the barrow's mouth the HUD says what the key does", "%s, by %s" % [words, by])
 	await p.key("E")
 	await p.frames(30)
 	var here := lv.world.barrow
@@ -195,6 +222,18 @@ func _run() -> void:
 			rec.hold_t = 1.0e9
 			rec["wake_m"] = 0.0
 	_ok(true, "BE1 down in the barrow; %s sits in its hall" % String(bl.card.name))
+	var bare := _undressed()
+	if _drawn == 0 and DisplayServer.get_name() == "headless":
+		print("  [SKIP] BE1 the colours of what hangs in the barrow: nothing is drawn without a window")
+	else:
+		_ok(bare.is_empty() and _drawn > 0, "BE1 whatever hangs in the barrow is drawn in its own colours, not as bare white boards", "%d pieces, bare: %s" % [_drawn, bare])
+	if _drawn > 0:
+		var mats: Array = range(_one.get_surface_override_material_count()).map(func(i: int) -> Material: return _one.get_surface_override_material(i))
+		for i in mats.size():
+			_one.set_surface_override_material(i, null)
+		_ok(not _undressed().is_empty(), "BF0 planted: one piece hung before there was a material for it is found")
+		for i in mats.size():
+			_one.set_surface_override_material(i, mats[i])
 
 	var got_there := await _walk(bl.use_points()["record"], 0.8)
 	await p.frames(10)
@@ -205,7 +244,7 @@ func _run() -> void:
 		if _toasted("Learnt:"):
 			break
 		await p.frames(5)
-	_ok(got_there and words.contains("tally") and bl.known(lv.local_slot) and _toasted("Learnt:"), "BE2 in the room before his hall E reads what lies there", words)
+	_ok(got_there and words.contains("tally") and bl.known(lv.local_slot) and _toasted("Learnt:"), "BE2 in the room before his hall E reads what lies there", "%s (%.1f m from it, learnt %s)" % [words, _me().distance_to(bl.use_points()["record"]), bl.known(lv.local_slot)])
 	_ok(not here.words_at(bl.use_points()["record"] + Vector3(4.0, 0.0, 0.0)).contains("tally"), "BF1 planted: four metres from it there are no such words, and BE2 would fail")
 
 	var at0 := Vector3(king.cell)
@@ -230,7 +269,7 @@ func _run() -> void:
 	var secs := await _fight(bl)
 	await p.frames(240)
 	for _i in 40:                    # (the screen says one thing after the other, and a kill has several)
-		if bool((lv.get_meta(&"db_loot_last", {}) as Dictionary).get("boss", false)):
+		if bool((lv.get_meta(&"db_loot_last", {}) as Dictionary).get("boss", false)) and _toasted("You take", t0):
 			break
 		await p.frames(30)
 	_ok(bl.finished and not bool(king.alive) and fell == 0, "BE4 he is beaten by keys, by one whose answer is the %s, in %.0f s" % [style, secs],
@@ -351,6 +390,9 @@ func _fight(bl: DbBossLive) -> float:
 				Input.action_press(&"dodge")
 				await p.frames(2)
 				Input.action_release(&"dodge")
+				dodges += 1
+				if a.fsm.state != ActionFSM.State.DODGE:
+					no_dodge.append("%.1f s: %s, breath %.0f" % [_best().sim_time - t0, ActionFSM.State.keys()[a.fsm.state], a.vitals.stamina])
 			await p.frames(1)
 			continue
 		if guard:
@@ -386,7 +428,30 @@ func _fight(bl: DbBossLive) -> float:
 				await p.frames(8)
 			else:
 				await p.frames(1)
+	print("    the dodge key pressed %d times, no roll came of %d: %s" % [dodges, no_dodge.size(), no_dodge])
 	Engine.time_scale = 1.0
 	for x: StringName in [&"move_forward", &"block", &"dodge"]:
 		Input.action_release(x)
 	return _best().sim_time - t0
+
+
+## Drawn pieces of the barrow's own that no material was given to (they show as pale blanks).
+var _drawn := 0
+var _one: MeshInstance3D = null
+
+func _undressed() -> Array:
+	var out: Array = []
+	_drawn = 0
+	var db := lv.world.barrow
+	for part: Variant in [db.refuge, db.secret, db.traps]:
+		if not part is Node:
+			continue
+		for mi: MeshInstance3D in (part as Node).find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh is ArrayMesh and mi.material_override == null:
+				_drawn += 1
+				_one = mi
+				for i in mi.mesh.get_surface_count():
+					if mi.get_active_material(i) == null:
+						out.append(str((part as Node).get_path_to(mi)))
+						break
+	return out

@@ -5,7 +5,8 @@ extends SceneTree
 ##        the others; the room his book lies in is come through before his and is not the entrance; the same seed, the same seat
 ##   BK2  he is the boss his row says, under a name of his own, at the first tier: its weight, and no false strokes
 ##   BK3  the faction's own save is byte for byte the same with him there as without; a state saved without him is taken
-##   BK4  he keeps his seat while a hero stands at the door, and rises when he comes in; those of his hall draw back
+##   BK4  he keeps his seat while a hero stands at the door, and rises when he comes in; those of his hall draw back;
+##        when he calls them they fight one at a time, the next some seconds after one has fallen
 ##   BK5  he is beaten by one who parries, one who dodges, one who guards; one who reads nothing falls to him
 ##   BK6  his fall is saved: hoard, his name in the history, his trophy; the place built again has his thing and not him
 ## Planted: BF1 a boss whose blows weigh nothing does not fell the stranger; BF2 counted into the faction, an older save is
@@ -333,9 +334,42 @@ func _his_seat() -> void:
 	var early := _watch(_by_the_door(1.2), 6.0)
 	world.fault = ""
 	_ok(not keeps_his_seat(early), "BF3 planted: one who keeps no seat is up with nobody in his hall", str(early).left(160))
+	var called := _his_people(-1)
+	_ok(int(called.first) == 1 and int(called.waiting) > 0 and int(called.after_fall) == 0 and int(called.soon) == 0 and int(called.later) == 1,
+		"BK4 he calls: one of his people comes, and when that one has fallen the next steps out some seconds later", str(called))
+	var crowd := _his_people(99)
+	_ok(int(crowd.first) > 1, "BF6 planted: with no number to hold them they all come at once", str(crowd))
+
+
+## He calls his people: how many fight at once, then when one has fallen, a second after that, and ten seconds after that.
+func _his_people(most: int) -> Dictionary:
+	world.mount(HERE, 0)
+	_watch(_by_the_door(-0.6), 4.0)
+	var bl := (world.site_dungeons as DbBarrow).boss_live()
+	if most > 0:
+		bl.plan["adds_out"] = most
+	bl._start_room(["adds"], 0)
+	var out := {first = bl._out_now()}
+	out["waiting"] = bl.add_ids.size() - int(out.first)
+	for id: String in bl.add_ids:
+		if not bool(bl.best.find(id).get("db_held", false)):
+			bl.best.find(id).alive = false
+			break
+	out["after_fall"] = bl._out_now()
+	var now := bl.best.sim_time
+	bl._add_tick(now)
+	bl._add_tick(now + 1.0)
+	out["soon"] = bl._out_now()
+	bl._add_tick(now + 10.0)
+	out["later"] = bl._out_now()
+	return out
 
 
 # ------------------------------------------------------------------ BK5
+
+var most_out := 0                     # the most of his people who fought at once in the last duel
+var planted_paper_guard := false      # a guard that stops nothing: what is blocked hurts as if there were none
+
 
 func _duel(style: String, cfg: Dictionary) -> Dictionary:
 	var pl := DbBarrow.plan_for(int(world.place.seed), String(world.place.found.hall))
@@ -355,9 +389,13 @@ func _duel(style: String, cfg: Dictionary) -> Dictionary:
 	var bl := bot.boss_live()
 	var rec := bl.boss_rec()
 	var how := {}
+	most_out = 0
 	bl.best.enemy_attack_resolved.connect(func(ev: Dictionary) -> void:
+		most_out = maxi(most_out, bl._out_now())
 		if String(ev.attacker_id) == bl.boss_id:
-			how[String(ev.result)] = int(how.get(String(ev.result), 0)) + 1)
+			how[String(ev.result)] = int(how.get(String(ev.result), 0)) + 1
+		if planted_paper_guard and String(ev.result) in ["blocked", "guard_break"]:
+			bot.hero.vitals.hp = maxf(0.0, bot.hero.vitals.hp - float(ev.damage)))
 	if style != "stranger":
 		vs.submit_sim_command(0, &"site_dungeon_progress", {site_id = pl.site_id, action = "boss_learn", arg = "record"})
 	bot.hero.global_position = _by_the_door(-1.0)
@@ -400,13 +438,25 @@ func _duels(_seed_v: int) -> void:
 	var cfg := DelveBotRun.config()
 	var band: Array = cfg.duels.seconds
 	var seen := {}
+	var out_at_once: Array[int] = []
+	var up := cfg.duplicate(true)            # who only guards has his guard up before the blow comes; who raises it at the sign is the row after
+	up.duels.styles["guard"] = up.duels.styles["guard_up"]
 	for style: String in ["parry", "dodge", "guard"]:
-		var r := _duel(style, cfg)
+		var r := _duel(style, up if style == "guard" else cfg)
+		out_at_once.append(most_out)
 		for q: String in r.cues:
 			seen[q] = true
 		_ok(bool(r.won) and answered_by(style, r.how) and int(r.phase) == 2 and (r.cues as Array).has("tell_heavy") and float(r.secs) >= float(band[0]) and float(r.secs) <= float(band[1]),
 			"BK5 beaten by one whose answer is the %s: %.0f s, %d%% of his health left, %d of his kit used, through all three phases" % [style, float(r.secs), int(100.0 * float(r.hero)), int(r.used)],
 			"boss %d%%, phase %d, his blows %s, %s" % [int(100.0 * float(r.boss)), int(r.phase), str(r.how), String(r.weapon)])
+	_ok(out_at_once.max() <= 1 and out_at_once.max() > 0, "BK5 of his people never more than one fights at a time, though bones nobody broke get up again", str(out_at_once))
+	var late := _duel("guard", cfg)
+	_ok(bool(late.won) and int(late.phase) == 2 and int(late.how.get("parried", 0)) > 0 and int(late.how.get("parried", 0)) >= int(late.how.get("blocked", 0)),
+		"BK5 and by one who raises his guard only at the sign, half a second after it: %.0f s, no more blocks than parries" % float(late.secs), str(late.how))
+	planted_paper_guard = true
+	var paper := _duel("guard", up)
+	planted_paper_guard = false
+	_ok(not (bool(paper.won) and answered_by("guard", paper.how) and int(paper.phase) == 2), "BF5 planted: a guard that stops nothing does not beat him, and the row would be red", "won %s, %s, boss %d%%" % [paper.won, str(paper.how), int(100.0 * float(paper.boss))])
 	_ok(seen.has("tell_heavy") and seen.has("tell_sweep") and seen.has("dark"), "BK5 the blow to be parried, the sweep no guard holds and the dark all came", str(seen.keys()))
 	_ok(not answered_by("dodge", {parried = 6, blocked = 1, dodged = 2}), "BF5 planted: a dodger who mostly parried is not one")
 	var s := _duel("stranger", cfg)
