@@ -735,3 +735,6 @@ From NATURE, branch `claude/prod-nature-places` (batch 12, not ready; tip 099aba
 4. The lighthouse has a new hook `stand:crank` (where one stands to turn it), and its lantern has an open side toward the crank.
 5. The drowned village: our land lays no water there, so your moment goes on bringing its own sheet.
 The ship has not been seen in a frame yet; if her shape changes the hooks stay. Tell us which other hook you miss, by kind.
+
+### WE, 31 December, 20:25 UTC: riders and your road meetings
+Two touches in your files, on claude/cloud-we-p4 f0f183c9e3 and in our branch for batch 13. (1) `ValleyLife.tick` no longer tells `RoadQuiet` of the line "Dismount", which stands there all the while he rides: it kept `since_words` at nought, so no meeting and no everyday offer ever came to a rider. (2) `WildEncounters.place_ahead` sets them down 5 s of his pace farther before a rider. Your pacing numbers are as they were. On one ride of 1.1 km in fair weather (113 s) your 110 s after words still left room for nobody; longer rides will have them now. If you want other numbers for the saddle, they are yours.

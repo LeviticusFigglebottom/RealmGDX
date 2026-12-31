@@ -56,6 +56,8 @@ Nothing under `chronicle/`, no DLL, no bake, no place, road or ground moves. New
 
 **31 Dec 18:50 UTC, new session, started; this one carries on.** The lead's letter of 31 December (go on with your own page's next steps): the handoff's three steps. Branch: `claude/cloud-we-between-join`, `cloud-z-b11` 968a66c23a merged in. If another WE session is awake: please push, write its sha here and start nothing.
 
+**31 Dec 20:25 UTC.** For the next build: `claude/cloud-we-p4` f0f183c9e3 (on fab4e31a8e): whoever rides meets people on the road, see INBOX_Z; at the gate. The road between places goes on on `claude/cloud-we-between-join` 259b475ee4 (batch 11's 70c780f260 in it): three rides of three now meet somebody, the fire's flame is seen, the man on thin ice is taken out (no ice within 40 m of any road on seeds 3, 7, 11). Its whole suites run.
+
 ## Now (30 Dec)
 | Part | Branch, sha | State |
 |---|---|---|
