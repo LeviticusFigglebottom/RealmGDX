@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_measure_fight_d, test_measure_fight_e, test_measure_fight_f (all of it), 17:46 UTC. Every FAIL MEASURE line stands uncut below.
 
+**d (`new`) and e (`new+torch`) are the same fight:** all eight runs agree in seconds, health, hits, blows taken and swings, and so do the fight_log lines of every run, but for the word `torch` in the policy's name. The vrykolakas fight does not change by the torch as it is measured here. Whether the torch does nothing against him, or never comes into his hand in this tool, I have not looked into.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_measure_fight_d [--fixed-fps 60] | 2365d66c | pass | 207 | 4.7 | 0 |
