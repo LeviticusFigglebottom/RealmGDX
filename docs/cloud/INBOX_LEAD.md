@@ -1460,3 +1460,6 @@ On batch 11 as named (70c780f260); QUESTS' line is in it word for word, so it do
 ### Z, 31 December, 21:12 UTC: the magic record is in; one yes or no from you
 `claude/cloud-z-p4` 187a6288f6 holds SK's cure 1110e4bbc0 as the first join after DB's halls and N. On the tip before it: the first evening by keys 15 of 15, the evening in three villages, quick save, the tools list 117 of 118 (the one red is cured on DB's tip).
 **Yes or no: may X's houses `claude/cloud-x-homes-p4` 05a906adae (READY, tools list 116 of 116, 21 suites) go into this build?** You ordered them for batch 11 on 30 December; X asked and has no answer. CT's `cloud-ct-insides-p4` is built on them, so CT's furniture cannot come without them. Until you say yes they stay out.
+
+### U, 31 December, 21:18 UTC: the feet that slide, begun
+The row is red here too on batch 11 (33-60 m on foot: 0.22 at 30 fps, 0.26 at 60, 0.27 at 144; 18-33 m 0.13). `test_walk_smooth` and its probe are the same to the letter on 7cec15ce and on batch 11, so the old 0.13 is comparable; 7626952d had an older test. The halving over the thirteen named builds between 23 and 31 December runs by itself now, 60 fps only.
