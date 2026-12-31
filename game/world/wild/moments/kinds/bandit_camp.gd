@@ -7,6 +7,11 @@ extends PlaceMoment
 
 const POCKETS := 7
 const WANTS := 5
+const D := preload("res://world/pois/bodies/dg/dg_draw_b.gd")      # (its `role`: a dye by its own name)
+const COAT_K := 0.3333                    # the coat is drawn three times as large and set down small: a voxel of it is two fingers wide
+const COAT_UP := 0.42                     # its hem over the ground
+const KEG_K := 0.4
+const ARM_M := 1.15                       # the post stands so far to the side of the coat: from the front one sees the arm that it hangs from
 
 var coat := Vector3.INF                   # the post's foot; the coat hangs before it
 var angle := 0.0                          # how far it has turned
@@ -29,7 +34,7 @@ func ready() -> void:
 		_hang = way_out(at(0.0, half.y), doc["far_m"] if away else doc["out_m"], [0.45, -0.45, 0.8, -0.8, 0.2, -0.2])
 		var b := at(0.0, 0.0) - _hang
 		_back = Vector3(b.x, 0.0, b.z).normalized()
-		coat = _land(_hang + _back * 0.75)
+		coat = _land(_hang - _back.cross(Vector3.UP) * ARM_M + _back * 0.25)
 	_learns = false
 	stands_s = 0.0
 	_rest = 0.0
@@ -74,10 +79,11 @@ func before(p: Vector3) -> int:
 func _lay() -> void:
 	var face := atan2(-_back.x, -_back.z)
 	var how := String(end_row().get("stays", ""))
-	thing("post", coat, face, Vector2(0.6, 1.2), 3.2, _draw_post.bind(how), true, hash(how))
-	thing("keg", keg(), face, Vector2(0.9, 0.6), 1.3, _draw_keg.bind(how), false, hash(how))
+	var arm := _hang - coat
+	thing("post", coat, atan2(arm.x, arm.z), Vector2(0.7, 1.6), 3.2, _draw_post.bind(how), true, hash(how))
+	_low("keg", keg(), face, Vector2(1.1, 1.1), 2.8, _draw_keg.bind(how), hash(how), KEG_K)
 	_was = num("got") + (1000 if ended() != 0 else 0)
-	thing("coat", _land(_hang) + Vector3(0.0, 0.55, 0.0), angle, Vector2(0.8, 0.8), 2.2, _draw_coat.bind(num("got"), ended() != 0), false, _was)
+	_hang_coat()
 	for n: String in ["master", "lad"]:
 		no_folk(n)
 	if _night or int(end_row().get("alone", 0)) != 0:
@@ -89,46 +95,115 @@ func _lay() -> void:
 		folk("lad", doc["lad"], q, StandIns.yaw_to(q, stand()))
 
 
+## A thing drawn large and set down small.
+func _low(name: String, p: Vector3, turn: float, half_m: Vector2, high: float, draw: Callable, sig: int, k: float) -> void:
+	thing(name, p, turn, half_m, high, draw, false, sig).scale = Vector3.ONE * k
+
+
+func _hang_coat() -> void:
+	_low("coat", _land(_hang) + Vector3(0.0, COAT_UP, 0.0), angle, Vector2(2.3, 2.0), 7.2, _draw_coat.bind(num("got"), ended() != 0), _was, COAT_K)
+
+
+## A young tree with the bark off, dug in askew, and an arm on it. The rope from the arm turns with the coat.
 static func _draw_post(c: PoiCanvas, how: String) -> void:
-	box(c, "timber", Vector3(-0.09, 0.0, -0.09), Vector3(0.09, 2.7, 0.09))
-	bar(c, "timber", Vector3(0.0, 2.6, 0.0), Vector3(0.0, 2.75, 0.85), 1)
-	bar(c, "timber", Vector3(0.0, 2.0, 0.05), Vector3(0.0, 2.6, 0.5), 1)
+	bar(c, "deadwood", Vector3(0.0, -0.2, -0.3), Vector3(0.0, 2.95, 0.0), 1)
+	bar(c, "deadwood", Vector3(0.0, 2.7, -0.25), Vector3(0.0, 2.8, 1.3), 1)
+	bar(c, "deadwood", Vector3(0.0, 2.05, -0.05), Vector3(0.0, 2.7, 0.65), 1)
+	lump(c, "soil", Vector3(0.0, 0.0, -0.25), Vector3(0.42, 0.2, 0.42), 0.25)
 	if how == "loaf":                          # in a cloth, by the post
-		lump(c, "canvas", Vector3(0.3, 0.05, 0.5), Vector3(0.28, 0.08, 0.24), 0.1)
-		lump(c, "crop", Vector3(0.3, 0.18, 0.5), Vector3(0.2, 0.13, 0.15), 0.0)
+		lump(c, "canvas", Vector3(0.45, 0.04, 0.3), Vector3(0.3, 0.07, 0.26), 0.1)
+		lump(c, "crop", Vector3(0.45, 0.16, 0.3), Vector3(0.22, 0.13, 0.15), 0.0)
 
 
+## Staves, two hoops and a lid.
 static func _draw_keg(c: PoiCanvas, how: String) -> void:
-	c.disc("plank", c.cx, c.cz, 2.6, c.gy, c.gy)
-	c.disc("plank", c.cx, c.cz, 3.0, c.gy + 1, c.gy + 3)
-	c.disc("plank", c.cx, c.cz, 2.6, c.gy + 4, c.gy + 4)
+	D.role(c, "hoop", ["ashlar"])
+	for y in 15:
+		var rad := 5.6 + 1.5 * sin(PI * (float(y) + 0.5) / 15.0)
+		for k in range(-8, 9):
+			for i in range(-8, 9):
+				var d := Vector2(i, k).length()
+				if d > rad:
+					continue
+				var stave := int(floorf((atan2(float(i), float(k)) + PI) / TAU * 14.0))
+				var what := "hide" if stave % 2 == 0 else "plank"
+				if d > rad - 1.1 and (y == 3 or y == 11):
+					what = "hoop"
+				elif y == 14:
+					what = "plank" if posmod(i, 4) != 0 else "logwall"
+				c.fill(what, c.cx + i, c.gy + y, c.cz + k, c.cx + i, c.gy + y, c.cz + k)
 	if how == "sign":
-		box(c, "plank", Vector3(-0.35, 0.62, -0.1), Vector3(0.35, 1.05, 0.0))
-		box(c, "dark", Vector3(-0.25, 0.86, 0.0), Vector3(0.25, 0.9, 0.06))
-		box(c, "dark", Vector3(-0.25, 0.74, 0.0), Vector3(0.1, 0.78, 0.06))
+		box(c, "plank", Vector3(-0.8, 1.9, -0.2), Vector3(0.8, 2.75, 0.0))
+		for y2: float in [2.1, 2.35, 2.55]:
+			box(c, "bone", Vector3(-0.6, y2, 0.0), Vector3(0.6 if y2 > 2.2 else 0.1, y2 + 0.1, 0.13))
 
 
-## A big man's coat on a hoop, bells on its seams; a full pocket gapes, and there is something bright in it, the others are buttoned up.
+## How wide the coat is at a height (0 its hem, 1 its shoulders): to the side and to the front, in its own large metres.
+static func _girth(u: float) -> Vector2:
+	if u > 0.84:                               # the shoulders fall off to the neck
+		var v := (u - 0.84) / 0.16
+		return Vector2(lerpf(1.2, 0.42, v * v), lerpf(0.62, 0.36, v))
+	return Vector2(lerpf(1.32, 0.86, minf(u / 0.55, 1.0)) if u < 0.55 else lerpf(0.86, 1.2, (u - 0.55) / 0.29), lerpf(1.2, 0.72, minf(u / 0.55, 1.0)) if u < 0.55 else lerpf(0.72, 0.62, (u - 0.55) / 0.29))
+
+
+## A big man's long coat on a hanger, on a rope: a collar, sleeves that hang down empty, a red lining where it falls open, bells of brass
+## along the hem, the sleeves and the front. A pocket that is still full gapes, with something bright in it; an empty one is buttoned.
 static func _draw_coat(c: PoiCanvas, got: int, still: bool) -> void:
-	c.ring("cloth", c.cx, c.cz, 3.6, 2.4, c.gy, c.gy + 3)
-	c.ring("cloth", c.cx, c.cz, 3.0, 1.8, c.gy + 4, c.gy + 8)
-	c.disc("cloth", c.cx, c.cz, 2.4, c.gy + 9, c.gy + 10)
-	c.ring("dark", c.cx, c.cz, 2.0, 0.8, c.gy + 11, c.gy + 11)
-	bar(c, "rope", Vector3(0.0, 1.4, 0.0), Vector3(0.0, 2.1, 0.0), 1)
-	for q in 12:
-		var a := TAU * float(q) / 12.0
-		if q % 2 == 0:
-			lump(c, "straw", Vector3(sin(a) * 0.46, 0.0, cos(a) * 0.46), Vector3(0.07, 0.07, 0.07), 0.0)
+	D.role(c, "coat", ["woad"])
+	D.role(c, "lining", ["madder"])
+	D.role(c, "bell_hue", ["saffron"])
+	D.role(c, "flap", ["tunic"])
+	const TALL := 4.0
+	var rows := c.vn(TALL)
+	for y in rows:
+		var u := (float(y) + 0.5) / float(rows)
+		var g := _girth(u) / S
+		for k in range(-ceili(g.y), ceili(g.y) + 1):
+			for i in range(-ceili(g.x), ceili(g.x) + 1):
+				var e := Vector2(float(i) / g.x, float(k) / g.y).length()
+				if e > 1.0 or e < 0.74 and u < 0.95:
+					continue
+				var front := k > 0 and absf(float(i)) < 1.0 + 3.4 * maxf(0.45 - u, 0.0) + 3.0 * maxf(u - 0.8, 0.0) * 5.0
+				if front and e > 0.88:
+					continue                   # it falls open below, and at the neck
+				c.fill("lining" if e < 0.88 else "coat", c.cx + i, c.gy + y, c.cz + k, c.cx + i, c.gy + y, c.cz + k)
+	for s: float in [-1.0, 1.0]:                 # sleeves, and the collar's two ends
+		var a := Vector3(s * 1.12, TALL * 0.9, 0.0)
+		var b := Vector3(s * 1.78, TALL * 0.4, 0.12)
+		for q in 34:
+			var t := float(q) / 33.0
+			lump(c, "coat" if t < 0.88 else "lining", a.lerp(b, t) + Vector3(s * 0.12 * sin(t * PI), 0.0, 0.0), Vector3(0.27, 0.16, 0.29), 0.0)
+		for q in 3:
+			lump(c, "bell_hue", b + Vector3(s * 0.05 - 0.2 + 0.2 * float(q), -0.24, 0.06), Vector3(0.1, 0.12, 0.1), 0.0)
+		bar(c, "coat", Vector3(s * 0.42, TALL + 0.05, -0.1), Vector3(s * 0.2, TALL - 0.35, 0.5), 2)
+	bar(c, "deadwood", Vector3(-0.9, TALL - 0.16, 0.0), Vector3(0.9, TALL - 0.16, 0.0), 2)      # the hanger
+	bar(c, "rope", Vector3(0.0, TALL - 0.1, 0.0), Vector3(0.0, 7.1, 0.0), 2)
+	for q in 16:                               # bells at the hem
+		var a2 := TAU * (float(q) + 0.5) / 16.0
+		lump(c, "bell_hue", Vector3(sin(a2) * 1.28, 0.02 if q % 2 == 0 else 0.1, cos(a2) * 1.16), Vector3(0.12, 0.13, 0.12), 0.0)
+	for q in 4:                                # and down the front
+		var g2 := _girth(0.36 + 0.13 * float(q))
+		lump(c, "bell_hue", Vector3(0.26, TALL * (0.36 + 0.13 * float(q)), g2.y * 0.98), Vector3(0.1, 0.1, 0.09), 0.0)
 	for q in POCKETS:
-		var a := TAU * float(q) / float(POCKETS)
-		var p := Vector3(sin(a) * 0.44, 0.42, cos(a) * 0.44)
-		if got & (1 << q) != 0 or still:
-			lump(c, "dark", p, Vector3(0.09, 0.09, 0.09), 0.0)
+		var a3 := TAU * float(q) / float(POCKETS)
+		var full := got & (1 << q) == 0 and not still
+		var g3 := _girth(0.2)
+		var way := Vector3(sin(a3), 0.0, cos(a3))
+		var out_ := 1.0 / Vector2(way.x / g3.x, way.z / g3.y).length()
+		var side := Vector3(way.z, 0.0, -way.x)
+		for w in range(-2, 3):                 # a patch with a flap: closed it lies flat, open it stands off
+			for h in 6:
+				var at_ := way * (out_ + (0.06 if not full else 0.1 + 0.03 * float(h))) + side * 0.115 * float(w) + Vector3(0.0, 0.46 + 0.125 * float(h), 0.0)
+				var v := _vox(c, at_)
+				c.fill("hide" if full else "flap", int(v.x), int(v.y), int(v.z), int(v.x), int(v.y), int(v.z))
+		if full:
+			lump(c, "lamp", way * (out_ + 0.16) + Vector3(0.0, 1.24, 0.0), Vector3(0.2, 0.17, 0.2), 0.0)
 		else:
-			lump(c, "canvas", p + Vector3(0.0, -0.08, 0.0), Vector3(0.16, 0.12, 0.16), 0.0)
-			lump(c, "lamp", p + Vector3(sin(a) * 0.05, 0.12, cos(a) * 0.05), Vector3(0.09, 0.09, 0.09), 0.0)
-	if still:                                  # his mark in it
-		lump(c, "bone", Vector3(0.0, 0.95, 0.36), Vector3(0.12, 0.12, 0.06), 0.0)
+			lump(c, "bell_hue", way * (out_ + 0.13) + Vector3(0.0, 0.8, 0.0), Vector3(0.08, 0.08, 0.08), 0.0)
+	if still:                                  # his mark in it: a small white hand
+		lump(c, "bone", Vector3(-0.42, TALL * 0.72, 0.6), Vector3(0.15, 0.17, 0.1), 0.0)
+		for x: float in [-0.52, -0.42, -0.32]:
+			bar(c, "bone", Vector3(x, TALL * 0.72, 0.64), Vector3(x, TALL * 0.72 + 0.3, 0.64), 1)
 
 
 # ------------------------------------------------------------------ the key
@@ -197,7 +272,7 @@ func _grab() -> void:
 
 func _redraw() -> void:
 	_was = num("got")
-	thing("coat", _land(_hang) + Vector3(0.0, 0.55, 0.0), angle, Vector2(0.8, 0.8), 2.2, _draw_coat.bind(num("got"), false), false, _was)
+	_hang_coat()
 
 
 ## All its bells; the thing he had last goes back into its pocket.
@@ -229,7 +304,7 @@ func near(dt: float, p: Vector3) -> void:
 	if _night or pm._asking == self:
 		return
 	angle = wrapf(angle + turns * t, -PI, PI)
-	get_thing("coat").global_transform = Transform3D(Basis(Vector3.UP, angle), _land(_hang) + Vector3(0.0, 0.55 + 0.02 * sin(time * 2.0), 0.0))
+	get_thing("coat").global_transform = Transform3D(Basis(Vector3.UP, angle).scaled(Vector3.ONE * COAT_K), _land(_hang) + Vector3(0.0, COAT_UP, 0.0))
 	if not _learns:
 		return
 	_rest = maxf(_rest - t, 0.0)

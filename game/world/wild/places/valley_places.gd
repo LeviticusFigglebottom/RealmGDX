@@ -2594,7 +2594,7 @@ func _leave_goods(lv: Node, rec: Dictionary, out: Dictionary) -> void:
 
 
 ## A driven-off pack lies low: the valley's own wolves break off and do not start on anyone who walks by until the
-## pause is over (they still answer a blow); nor while a great story's meeting stands open beside the den (ValleyStories.keeps_peace). Read from the den's state every tick, so a save and a load keep it.
+## pause is over (they still answer a blow); nor while a great story's meeting stands open beside the den (ValleyStories.keeps_peace), or a place's moment keeps the peace there (PlaceMoments). Read from the den's state every tick, so a save and a load keep it.
 func _calm_pack(lv: Node) -> void:
 	var ce: Object = lv.get(&"combat_encounters")
 	if ce == null or not ce.has_method(&"set_wolves_lie_low"):
@@ -2602,7 +2602,7 @@ func _calm_pack(lv: Node) -> void:
 	for id: String in wn.ids:
 		if String(wn.rec(id).get("fight", "")) == "live_pack":
 			ce.call(&"set_wolves_lie_low", int(nest_state(lv, id).get("paused_until", -1)) > today(lv) or is_zero_approx(wn.rule("keep"))
-				or ValleyStories.keeps_peace(lv, pos_of(lv, id)))
+				or ValleyStories.keeps_peace(lv, pos_of(lv, id)) or moments.keeps_peace(pos_of(lv, id)))
 			if ce.has_method(&"set_wolves_wary"):
 				ce.call(&"set_wolves_wary", _rests_now(lv), _lure_of(lv))
 

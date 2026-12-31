@@ -59,6 +59,16 @@ func chose(_choice: String) -> void:
 	pass
 
 
+## A fire of its own that burns now: what hunts by night holds off from whoever stands at it, as from any fire (HungryNight). INF: none.
+func fire() -> Vector3:
+	return Vector3.INF
+
+
+## While it says so the wood's pack starts on nobody, as beside a great story's meeting (ValleyPlaces._calm_pack): it answers a blow all the same.
+func peace() -> bool:
+	return false
+
+
 # ------------------------------------------------------------------ what is kept
 
 func state() -> Dictionary:
@@ -169,7 +179,7 @@ func hook_at(name: String, x: float, z: float) -> Vector3:
 
 
 func spot() -> Vector3:
-	return pm.pl.plan_row(id)["pos"]
+	return pm.pl.plan_row(id).get("pos", (pm.pl.bodies.rows[id] as Dictionary)["pos"])      # (a den is in no plan of places)
 
 
 static func flat(a: Vector3, b: Vector3) -> float:

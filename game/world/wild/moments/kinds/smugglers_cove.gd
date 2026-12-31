@@ -8,7 +8,9 @@ extends PlaceMoment
 
 enum {WALKS, RESTS, TURNS, COUGHS, WAITS}
 
-const FLECKS := 18
+const D := preload("res://world/pois/bodies/dg/dg_draw_b.gd")      # (its `role`: a dye by its own name)
+const FLECKS := 26
+const FINE := 0.5                         # what is carried is drawn twice as large and set down small
 
 var carries := false
 var from := Vector3.INF                   # the path before the cleft
@@ -36,7 +38,11 @@ var _floor := INF
 func ready() -> void:
 	if from == Vector3.INF or _floor != floor_y:      # (its ground has come)
 		_floor = floor_y
-		from = at(0.0, half.y - 1.0)
+		var z := half.y - 1.0                  # on the path, clear of where the place's own card is opened
+		from = at(0.0, z)
+		while flat(from, spot()) < 4.2 and z < half.y + 9.0:
+			z += 0.5
+			from = at(0.0, z)
 		to = way_out(from, doc["up_m"], [0.0, 0.3, -0.3, 0.6, -0.6])
 		_long = flat(from, to)
 		_way = Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
@@ -78,13 +84,14 @@ func along(p: Vector3) -> float:
 func _put_things() -> void:
 	for n: String in ["man", "bet", "sits"]:
 		no_folk(n)
-	for n: String in ["load", "beam", "tin", "up_light"]:
+	for n: String in ["load", "beam", "tin", "cone", "up_light", "path_light", "path_tin"]:
 		gone(n)
 	no_host("hens")
 	var face := atan2(_way.x, _way.z)
 	for i in stones.size():
 		thing("stone%d" % i, stones[i] - Vector3(0.0, 0.08, 0.0), face + 0.5 * float(i), Vector2(1.0, 0.9), 1.9, func(c: PoiCanvas) -> void:
-			lump(c, "stone", Vector3(0.0, 0.6, 0.0), Vector3(0.72, 0.95, 0.55), 0.12)
+			D.role(c, "pale", ["drystone"])
+			lump(c, "pale", Vector3(0.0, 0.6, 0.0), Vector3(0.72, 0.95, 0.55), 0.12)
 			lump(c, "moss", Vector3(0.1, 1.3, 0.05), Vector3(0.4, 0.22, 0.36), 0.3), true)
 	if ended() != 0:
 		_kept()
@@ -100,6 +107,9 @@ func _put_things() -> void:
 	if num("over") == 0:
 		var p := _land(from + _right * -_beat * 1.7)
 		folk("bet", doc["bet"], p, StandIns.yaw_to(p, from))
+		var l := _land(from + _right * _beat * 0.8 - _way * 1.0)      # a small lantern in the grass, turned to the thing
+		thing("path_tin", l, face, Vector2(0.4, 0.4), 0.8, func(c: PoiCanvas) -> void: _tin(c, 0.0, 0.0, 0.0)).scale = Vector3.ONE * 0.65
+		lamp("path_light", l + Vector3(0.0, 0.5, 0.0) - _way * 0.35, "lamp", 1.6, 6.0)
 	else:
 		man = _land(to - _way * 2.4 + _right * _beat * 1.2)
 		man_yaw = atan2(_way.x, _way.z)
@@ -109,30 +119,64 @@ func _put_things() -> void:
 
 
 func _load(p: Vector3, turn: float) -> void:
-	thing("load", p, turn, Vector2(1.1, 0.8), 1.6, _draw_load.bind(String(tale_row().get("load", doc["load"]))))
+	thing("load", p, turn + PI, Vector2(2.6, 1.7), 3.4, _draw_load.bind(String(tale_row().get("load", doc["load"])))).scale = Vector3.ONE * FINE
 
 
+## Drawn twice as large (FINE): a barrel of staves with hoops round it, somebody looking out of it; a harpsichord; a crate.
 static func _draw_load(c: PoiCanvas, what: String) -> void:
 	match what:
 		"barrel":
-			c.disc("plank", c.cx, c.cz, 3.2, c.gy, c.gy + 1)
-			c.disc("plank", c.cx, c.cz, 3.8, c.gy + 2, c.gy + 6)
-			c.disc("plank", c.cx, c.cz, 3.2, c.gy + 7, c.gy + 8)
-			c.ring("iron", c.cx, c.cz, 4.0, 3.2, c.gy + 2, c.gy + 2)      # theme-lint: ok (a palette role)
-			c.ring("iron", c.cx, c.cz, 4.0, 3.2, c.gy + 6, c.gy + 6)      # theme-lint: ok (a palette role)
-			c.fill("bark", c.cx + 1, c.gy + 9, c.cz, c.cx + 1, c.gy + 11, c.cz)      # her stick looks out
+			for y in 19:
+				var band := y == 2 or y == 3 or y == 9 or y == 15 or y == 16
+				var rad := 6.6 + 1.2 * sin(PI * (float(y) + 0.5) / 19.0) + (0.5 if band else 0.0)
+				for k in range(-9, 10):
+					for i in range(-9, 10):
+						var d := Vector2(i, k).length()
+						if d > rad or y > 15 and d < rad - 1.6:
+							continue
+						var stave := int(floorf((atan2(float(i), float(k)) + PI) / TAU * 16.0))
+						var with := "plank" if stave % 2 == 0 else "hide"
+						if d > rad - 1.3 and band:
+							with = "iron"      # theme-lint: ok (a palette role)
+						elif d < rad - 1.1:
+							with = "dark"
+						c.fill(with, c.cx + i, c.gy + y, c.cz + k, c.cx + i, c.gy + y, c.cz + k)
+			lump(c, "bone", Vector3(0.0, 2.35, 0.0), Vector3(0.3, 0.28, 0.3), 0.0)                 # her cap, and her face under it
+			lump(c, "hide", Vector3(0.0, 2.2, 0.14), Vector3(0.24, 0.22, 0.22), 0.0)
+			for x: float in [-0.12, 0.1]:
+				box(c, "dark", Vector3(x, 2.25, 0.34), Vector3(x + 0.02, 2.27, 0.38))
+			bar(c, "bark", Vector3(0.55, 1.9, 0.1), Vector3(0.95, 3.0, 0.3), 1)                    # her stick
 		"harpsichord":
-			box(c, "timber", Vector3(-0.9, 0.55, -0.35), Vector3(0.9, 0.85, 0.35))
-			box(c, "bone", Vector3(-0.7, 0.72, 0.36), Vector3(0.7, 0.78, 0.5))
-			for x: float in [-0.8, 0.75]:
-				for z: float in [-0.3, 0.3]:
-					box(c, "timber", Vector3(x, 0.0, z - 0.04), Vector3(x + 0.08, 0.55, z + 0.04))
-			box(c, "canvas", Vector3(-0.92, 0.85, -0.37), Vector3(0.3, 0.93, 0.37))
+			for i in range(-15, 16):               # the long wing of it, narrower to one end
+				var z1 := 5.0 if i < -3 else 5.0 - 0.42 * float(i + 3)
+				c.fill("plank", c.cx + i, c.gy + 9, c.cz - 6, c.cx + i, c.gy + 12, c.cz + int(z1))
+				c.fill("dark", c.cx + i, c.gy + 12, c.cz - 5, c.cx + i, c.gy + 12, c.cz + int(z1) - 1)
+				if i % 2 == 0:
+					c.fill("web", c.cx + i, c.gy + 13, c.cz - 5, c.cx + i, c.gy + 13, c.cz + int(z1) - 1)
+			box(c, "straw", Vector3(-1.98, 1.1, -0.8), Vector3(-1.9, 1.62, 0.7))
+			for k in range(-6, 6):                 # the keys, at the broad end
+				c.fill("bone" if k % 3 != 0 else "dark", c.cx - 18, c.gy + 10, c.cz + k, c.cx - 16, c.gy + 10, c.cz + k)
+			for p: Vector2 in [Vector2(-1.8, -0.7), Vector2(-1.8, 0.55), Vector2(1.6, -0.7)]:
+				box(c, "timber", Vector3(p.x, 0.0, p.y), Vector3(p.x + 0.16, 1.12, p.y + 0.16))
+				lump(c, "timber", Vector3(p.x + 0.08, 0.7, p.y + 0.08), Vector3(0.16, 0.16, 0.16), 0.0)
+			for i in range(-12, 13):               # its lid, half up
+				bar(c, "plank", Vector3(0.125 * float(i), 1.62, -0.75), Vector3(0.125 * float(i), 2.6, -1.05), 1)
+			lump(c, "canvas", Vector3(1.2, 1.6, -0.3), Vector3(0.75, 0.16, 0.6), 0.3)
 		_:
-			box(c, "plank", Vector3(-0.5, 0.0, -0.35), Vector3(0.5, 0.5, 0.35))
-			box(c, "straw", Vector3(-0.42, 0.5, -0.28), Vector3(0.42, 0.6, 0.28))
-			for q in 4:
-				box(c, "accent", Vector3(-0.35 + 0.2 * float(q), 0.58, -0.05), Vector3(-0.25 + 0.2 * float(q), 0.72, 0.05))
+			for y in 4:
+				for s: float in [-0.68, 0.62]:
+					box(c, "plank" if y % 2 == 0 else "hide", Vector3(-1.0, 0.27 * float(y), s), Vector3(1.0, 0.27 * float(y) + 0.13, s + 0.06))
+				for s: float in [-1.06, 1.0]:
+					box(c, "plank" if y % 2 == 0 else "hide", Vector3(s, 0.27 * float(y), -0.62), Vector3(s + 0.06, 0.27 * float(y) + 0.13, 0.62))
+			for x: float in [-1.06, 0.94]:
+				for z: float in [-0.68, 0.56]:
+					box(c, "timber", Vector3(x, 0.0, z), Vector3(x + 0.12, 1.08, z + 0.12))
+			lump(c, "straw", Vector3(0.0, 0.78, 0.0), Vector3(0.95, 0.3, 0.58), 0.3)
+			for q in 8:
+				var at_ := Vector3(-0.72 + 0.48 * float(q % 4), 1.0, -0.26 + 0.5 * float(q / 4))
+				lump(c, "rust", at_, Vector3(0.15, 0.24, 0.15), 0.0)
+				bar(c, "rust", at_, at_ + Vector3(0.0, 0.36, 0.0), 1)
+				box(c, "bone", at_ + Vector3(0.0, 0.4, 0.0), at_ + Vector3(0.02, 0.42, 0.02))
 
 
 static func _draw_cart(c: PoiCanvas) -> void:
@@ -151,26 +195,45 @@ static func _draw_cart(c: PoiCanvas) -> void:
 
 # ------------------------------------------------------------------ his lantern
 
-## Points of light on the ground before him, as wide as he sees and as far.
+## His light on the ground before him, as wide as he sees and as far; points of it run along its two sides and close it at the end.
 func _light() -> void:
 	var rows: Array[Transform3D] = []
 	for i in FLECKS:
 		rows.append(Transform3D(Basis.IDENTITY, man))
 	many("beam", rows, Vector2(0.4, 0.4), 0.5, func(c: PoiCanvas) -> void:
-		c.fill("lamp", c.cx - 1, c.gy, c.cz - 1, c.cx, c.gy, c.cz)
-		c.fill("lamp", c.cx - 2, c.gy, c.cz, c.cx + 1, c.gy, c.cz))
+		c.disc("lamp", c.cx, c.cz, 1.6, c.gy, c.gy))
+	var s := SpotLight3D.new()                # the light itself, as wide as he sees
+	s.name = "cone"
+	s.light_color = pm.colour(self, "lamp")
+	s.light_energy = 7.0
+	s.spot_range = rule("beam_m") + 3.0
+	s.spot_angle = rule("beam_deg") * 0.5
+	s.spot_angle_attenuation = 0.35
+	s.spot_attenuation = 0.7
+	s.shadow_enabled = false
+	node.add_child(s)
+	_things["cone"] = s
 	_lay_light()
 
 
 func _lay_light() -> void:
+	if not has_thing("beam"):
+		return
 	var f := Vector3(sin(man_yaw), 0.0, cos(man_yaw))
 	var r := f.cross(Vector3.UP)
 	var wide := tan(deg_to_rad(rule("beam_deg") * 0.5))
 	for i in FLECKS:
-		var m := 2.0 + (rule("beam_m") - 2.0) * (float(i) + 0.5) / float(FLECKS)
-		var k := [-0.9, 0.35, 0.9, -0.35, 0.0][i % 5] as float
-		var q := _land(man + f * m + r * m * wide * k)
-		put_one("beam", i, Transform3D(Basis(Vector3.UP, float(i)).scaled(Vector3.ONE * (0.7 + 0.06 * m)), q + Vector3(0.0, 0.03, 0.0)))
+		var far := rule("beam_m")
+		var q := man
+		if i < 18:                             # the two sides
+			var m := 1.8 + (far * 0.87 - 1.8) * float(i / 2) / 8.0
+			q += (f + r * wide * (1.0 if i % 2 == 0 else -1.0)) * m
+		else:                                  # the end, an arc
+			q += f.rotated(Vector3.UP, deg_to_rad(rule("beam_deg")) * ((float(i) - 17.5) / 8.0 - 0.5)) * far
+		put_one("beam", i, Transform3D(Basis.IDENTITY.scaled(Vector3(0.8, 0.2, 0.8)), _land(q) + Vector3(0.0, 0.02, 0.0)))
+	var s := get_thing("cone") as SpotLight3D
+	if s != null:
+		s.look_at_from_position(man + f * 0.5 + Vector3(0.0, 1.5, 0.0), man + f * rule("beam_m") * 0.62 + Vector3(0.0, 0.1, 0.0))
 	lamp("tin", man + f * 1.1 + Vector3(0.0, 1.1, 0.0), "lamp", 1.7, 8.0)
 
 
@@ -322,7 +385,7 @@ func _hears(p: Vector3) -> void:
 func _carry(t: float, p: Vector3) -> void:
 	var n := get_thing("load")
 	var back := Vector3(looks().x, 0.0, looks().y)
-	n.global_transform = Transform3D(Basis(Vector3.UP, atan2(back.x, back.z)), p - back * 0.55 + Vector3(0.0, 0.62, 0.0))
+	n.global_transform = Transform3D(Basis(Vector3.UP, atan2(back.x, back.z)).scaled(Vector3.ONE * FINE), p - back * 0.55 + Vector3(0.0, 0.62, 0.0))
 	var step := flat(p, _was)
 	_was = p
 	_walked += minf(step, 1.0)
@@ -385,7 +448,7 @@ func _kept() -> void:
 	thing("stays", _land(to + _way * 1.4), face, Vector2(2.6, 1.3), 2.2, _draw_stays.bind(stays), false, hash(stays))
 	if stays in ["lantern", "gate", "board"] and _night:
 		lamp("up_light", _land(to + _way * 1.4) + Vector3(0.0, 1.5, 0.0), "lamp", 1.3, 7.0)
-	if end_row().has("sits") and not _night:
+	if stays.begins_with("bench") and end_row().has("sits") and not _night:
 		folk("sits", doc[String(end_row()["sits"])], _land(to + _way * 0.7 + _right * 1.9), face, "idle_look")
 	if stays == "board":
 		var rows: Array = []
@@ -395,6 +458,8 @@ func _kept() -> void:
 
 
 static func _draw_stays(c: PoiCanvas, what: String) -> void:
+	D.role(c, "stalk", ["tuft"])
+	D.role(c, "bloom", ["madder"])
 	match what:
 		"bench", "bench_paper":
 			box(c, "plank", Vector3(-0.9, 0.4, -0.2), Vector3(0.9, 0.5, 0.2))
@@ -404,14 +469,18 @@ static func _draw_stays(c: PoiCanvas, what: String) -> void:
 			for q in 8:                                                                          # beans
 				var x2 := -2.2 + 0.6 * float(q)
 				bar(c, "timber", Vector3(x2, 0.0, -0.9), Vector3(x2, 1.3, -0.9), 1)
-				lump(c, "leaf", Vector3(x2, 0.6, -0.9), Vector3(0.16, 0.6, 0.16), 0.4)
+				for b in 5:
+					lump(c, "stalk", Vector3(x2 + 0.08 * sin(float(b * 3 + q)), 0.2 + 0.24 * float(b), -0.9 + 0.1 * cos(float(b * 2 + q))), Vector3(0.2, 0.13, 0.2), 0.4)
+				lump(c, "bloom", Vector3(x2 + 0.12, 0.45 + 0.2 * float(q % 4), -0.72), Vector3(0.08, 0.08, 0.08), 0.0)
 			if what == "bench_paper":
 				box(c, "timber", Vector3(-0.06, 0.5, -0.5), Vector3(0.06, 1.5, -0.4))
 				box(c, "timber", Vector3(-0.4, 1.3, -0.4), Vector3(0.4, 1.9, -0.32))
 				box(c, "bone", Vector3(-0.3, 1.38, -0.32), Vector3(0.3, 1.82, -0.24))
 				box(c, "cloth", Vector3(0.08, 1.42, -0.24), Vector3(0.24, 1.56, -0.18))
 		"lantern", "hat":                                                                        # on the milestone
-			lump(c, "stone", Vector3(0.0, 0.35, 0.0), Vector3(0.34, 0.75, 0.26), 0.05)
+			D.role(c, "pale", ["drystone"])
+			box(c, "pale", Vector3(-0.28, 0.0, -0.2), Vector3(0.27, 0.95, 0.19))
+			box(c, "pale", Vector3(-0.2, 0.95, -0.14), Vector3(0.19, 1.05, 0.13))
 			if what == "hat":
 				c.disc("hide", c.cx, c.cz, 3.0, c.vy(1.1), c.vy(1.1))
 				c.disc("hide", c.cx, c.cz, 1.8, c.vy(1.1) + 1, c.vy(1.1) + 2)

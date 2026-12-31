@@ -254,6 +254,20 @@ func clear() -> void:
 	beacons.clear()
 
 
+const FIRE_M := 6.0                       # so near a moment's fire he stands at it
+const PEACE_M := 160.0                    # a pack at home so near is of that wood
+
+
+## Does he stand at a fire that some moment keeps?
+func at_a_fire(p: Vector3) -> bool:
+	return live.values().any(func(m: PlaceMoment) -> bool: return m.fire().is_finite() and PlaceMoment.flat(m.fire(), p) <= FIRE_M)
+
+
+## Does a moment keep the peace round `p` just now?
+func keeps_peace(p: Vector3) -> bool:
+	return live.values().any(func(m: PlaceMoment) -> bool: return PlaceMoment.flat(p, m.over(0.0, 0.0, 0.0)) <= PEACE_M and m.peace())
+
+
 # ------------------------------------------------------------------ lights that are seen from afar
 
 ## The beacon of a place, if it ended with one: {role, y_m, m}, {} for none.
