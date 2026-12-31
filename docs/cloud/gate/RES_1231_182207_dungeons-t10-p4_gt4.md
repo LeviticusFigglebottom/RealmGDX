@@ -1,6 +1,6 @@
-# Result 1231_182207_dungeons-t10-p4_gt4 (part, 18:28 UTC, 8 to come)
+# Result 1231_182207_dungeons-t10-p4_gt4 (part, 18:28 UTC, 7 to come)
 - branch: claude/prod-dungeons-trial10-p4; run on 57740100; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 0 pass, 1 not green; SCRIPT ERROR 0
+- 1 pass, 1 not green; SCRIPT ERROR 0
 
 **test_db_barrow_king, two reds, the same two and the same numbers as GT5 has on a5b071bf.** The causes below are READ from the code, not tried:
 - **BK4** (`later` 0, wanted 1): after the pause `_add_tick` calls `_start_room(["adds"])` with `most` = 1 and walks `add_ids` from the front. The one who has just fallen comes first, and his bones are whole (the test only sets `alive = false`), so `_bones_whole(rec)` gives HIM `rise_at` and counts him: n = 1, the loop breaks, and the one who waits stays held. If so it is the game's too: with one out at a time, a man felled and not broken rises again and again before the next steps out. Either the turn call (`_add_turn`) passes over the fallen, or the row allows for it.
@@ -11,6 +11,7 @@ test_valley_site_dungeon_mount is not mine and was free at 18:23 UTC.
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_db_barrow_king | - | RED (exit 1) | 221 | 3.9 | 0 | - | 57740100 |
+| pause3 99n6 | --games=99n6 | PASS | 217 | 3.7 | 0 | - | 57740100 |
 
 test_db_barrow_king, the failing lines:
 ```
@@ -54,4 +55,41 @@ test_db_barrow_king, the lines asked for:
 SUMMARY: 28/30 PASS, 2 FAIL
 ```
 
-To come: test_db_barrow_refuge, test_barrow_halls, pause3 99n6, pause3 1n6, pause3 1n4, pause3 1n3, pause3 1n2, pause3 1n1
+pause3 99n6, the lines asked for:
+```
+ROW game 99n6 style parry seed 7: WON 62 s phase 2 answered true { "parried": 8, "hit": 1 } cues ["phase", "tell_heavy", "phase", "phase", "dark", "breath", "tell_heavy", "tell_heavy", "dark", "breath"]
+ROW game 99n6 style parry seed 1: WON 46 s phase 2 answered true { "parried": 6 } cues ["phase", "tell_heavy", "phase", "phase", "dark", "breath", "tell_heavy", "breath", "dark"]
+ROW game 99n6 style parry seed 2: WON 55 s phase 2 answered true { "parried": 3, "hit": 1 } cues ["phase", "tell_heavy", "phase", "phase", "dark", "dark"]
+ROW game 99n6 style parry seed 3: WON 50 s phase 2 answered true { "parried": 6 } cues ["phase", "tell_heavy", "phase", "phase", "dark", "breath", "tell_heavy", "dark"]
+ROW game 99n6 style parry seed 4: WON 61 s phase 2 answered true { "parried": 4 } cues ["phase", "tell_heavy", "phase", "phase", "dark", "dark"]
+ROW game 99n6 style parry seed 5: WON 61 s phase 2 answered true { "parried": 4 } cues ["phase", "tell_heavy", "phase", "phase", "dark", "dark"]
+ROW game 99n6 style parry seed 6: WON 55 s phase 2 answered true { "parried": 4 } cues ["phase", "tell_heavy", "phase", "phase", "dark", "dark"]
+ROW game 99n6 style parry seed 8: WON 62 s phase 2 answered true { "parried": 4 } cues ["phase", "tell_heavy", "phase", "phase", "dark", "dark"]
+ROW game 99n6 style parry seed 9: WON 48 s phase 2 answered true { "parried": 5 } cues ["phase", "tell_heavy", "phase", "phase", "dark", "breath", "tell_heavy", "dark"]
+ROW game 99n6 style parry seed 10: WON 59 s phase 2 answered true { "parried": 4 } cues ["phase", "tell_heavy", "phase", "phase", "dark", "dark"]
+TABLE game 99n6 style parry: won 10, by its own answer 10 of 10, all blows { "parried": 48, "hit": 2 }
+ROW game 99n6 style dodge seed 7: dead 132 s phase 2 answered true { "dodged": 7 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark"]
+ROW game 99n6 style dodge seed 1: dead 143 s phase 2 answered true { "dodged": 8, "parried": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "tell_heavy"]
+ROW game 99n6 style dodge seed 2: dead 92 s phase 2 answered true { "dodged": 6, "hit": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark"]
+ROW game 99n6 style dodge seed 3: dead 105 s phase 2 answered true { "dodged": 7 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark"]
+ROW game 99n6 style dodge seed 4: dead 82 s phase 2 answered true { "dodged": 7 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "dark"]
+ROW game 99n6 style dodge seed 5: dead 109 s phase 2 answered true { "dodged": 6, "hit": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "dark", "dark"]
+ROW game 99n6 style dodge seed 6: dead 187 s phase 2 answered true { "dodged": 7 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "dark"]
+ROW game 99n6 style dodge seed 8: dead 116 s phase 2 answered true { "dodged": 8 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark"]
+ROW game 99n6 style dodge seed 9: dead 104 s phase 2 answered true { "dodged": 8 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "dark"]
+ROW game 99n6 style dodge seed 10: dead 134 s phase 2 answered true { "dodged": 6, "hit": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "dark"]
+TABLE game 99n6 style dodge: won 0, by its own answer 10 of 10, all blows { "dodged": 70, "parried": 1, "hit": 3 }
+ROW game 99n6 style guard seed 7: WON 29 s phase 2 answered false { "parried": 5, "missed": 1, "blocked": 2 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "tell_heavy", "breath"]
+ROW game 99n6 style guard seed 1: WON 29 s phase 2 answered false { "parried": 4, "missed": 1, "blocked": 2, "hit": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "tell_heavy", "breath"]
+ROW game 99n6 style guard seed 2: WON 31 s phase 2 answered false { "parried": 6, "missed": 2, "hit": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "tell_sweep", "phase", "dark", "breath", "breath", "breath", "tell_heavy"]
+ROW game 99n6 style guard seed 3: WON 32 s phase 2 answered false { "parried": 5, "missed": 1, "blocked": 3, "guard_break": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "tell_heavy", "breath", "breath"]
+ROW game 99n6 style guard seed 4: WON 32 s phase 2 answered false { "parried": 5, "missed": 1, "blocked": 3, "guard_break": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "tell_heavy", "breath", "breath"]
+ROW game 99n6 style guard seed 5: WON 33 s phase 2 answered false { "parried": 5, "missed": 1, "blocked": 3, "guard_break": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "tell_heavy", "breath", "breath"]
+ROW game 99n6 style guard seed 6: WON 34 s phase 2 answered false { "parried": 5, "missed": 1, "blocked": 2, "guard_break": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "tell_heavy", "breath", "breath"]
+ROW game 99n6 style guard seed 8: WON 32 s phase 2 answered false { "parried": 5, "missed": 1, "blocked": 3, "guard_break": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "tell_heavy", "breath", "breath"]
+ROW game 99n6 style guard seed 9: WON 32 s phase 2 answered false { "parried": 4, "missed": 1, "blocked": 3, "guard_break": 1, "hit": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "tell_heavy", "breath", "breath", "breath", "tell_heavy"]
+ROW game 99n6 style guard seed 10: WON 32 s phase 2 answered false { "parried": 5, "missed": 1, "blocked": 3, "guard_break": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "tell_heavy", "breath", "breath"]
+TABLE game 99n6 style guard: won 10, by its own answer 0 of 10, all blows { "parried": 49, "missed": 11, "blocked": 24, "hit": 3, "guard_break": 7 }
+```
+
+To come: test_db_barrow_refuge, test_barrow_halls, pause3 1n6, pause3 1n4, pause3 1n3, pause3 1n2, pause3 1n1
