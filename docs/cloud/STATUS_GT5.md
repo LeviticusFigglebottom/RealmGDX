@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-**30 December, 08:40 UTC: GT5 is alive, its queue is empty, it looks every three minutes** (until six hours pass without a request; the last came at 08:43 UTC). Session began 29 December 15:26 UTC. No claim of mine is open.
+**31 December, 17:50 UTC: GT5 started (new session).** Building the toolchain; takes requests whose name ends in -p4 first.
 
 ## HANDOFF 30 December
 GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<request>_gt5.md`; the reasons stand at the top or under Notes there.
@@ -30,7 +30,7 @@ GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<re
 
 **(e) Who waits for me**: nobody.
 
-Heartbeat: 2026-12-30 22:00 UTC; running: test_dg_bot_e2e; 1 jobs queued or running
+Heartbeat: 2026-12-31 17:50 UTC; running: toolchain build; 0 jobs queued or running
 
 ## HANDOFF 25 December (pause, the owner's word)
 Written 20:35 UTC, brought up to date 22:07 UTC; GT5 has stopped, nothing is running or claimed. The next session starts from docs/cloud/STATE_1225.md. GT5 is a test runner: it owns no game code and has no unfinished work of its own. Every verdict of the day is in `gate/RES_<request>_gt5.md`; the reasons behind the reds are under "Notes" there and, in the order they were found, in the Log below.
