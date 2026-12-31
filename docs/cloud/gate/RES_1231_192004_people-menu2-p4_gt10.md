@@ -8,6 +8,8 @@ Run on the branch's tip d5184c24d7 (the request names 2acc5f7cea; GT3 and GT6 al
 test_town_services_gate: stopped by me at about 32 minutes, in the second of its four seeds (it cannot end within 45 minutes beside another game). rc=-15 is that stop; its red rows stood before it.
 It runs again on 6b2a4c5aec a seed at a time (GATE_BOOTS); seed 5 was green in all three places on d5184c24d7.
 Rows marked (base) are the same suite on claude/prod-people-p4 4904c836a7, the branch without the new talk menu, to say whose a red is.
+22:55 UTC: rows not begun go to c91375b291. test_first_evening_keys there is GT7's (1231_224201_people-menu7-p4); mine was red once in FE7 on d5184c24d7, and green on claude/prod-people-p4 4904c836a7.
+test_town_services_gate, seed 6: the same 11 rows red twice (d5184c24d7 and 6b2a4c5aec), from the gaol of the second place on; the healer, the watch and all of the first place are green before it. From there every service door offers only "go in" and "leave".
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
