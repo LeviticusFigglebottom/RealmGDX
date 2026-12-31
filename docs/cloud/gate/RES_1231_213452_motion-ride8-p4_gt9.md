@@ -4,6 +4,8 @@
 
 **Taken by GT9, 21:36 UTC: test_every_script_loads, test_horse_gaits, test_horse_ground, test_horse_ride, test_ride_pose, test_road_life_model, test_road_life_journey.** What is not named here is free.
 
+**test_horse_gaits: 15 degrees is mended (0.0 cm up and down), 25 degrees is not: 7.5 cm, just over the bound.** Where it comes from: ffce378f 0.0 cm (GT5), 65d42c3c 6.7 (GT5), 51ebd9dc 6.7, 79712b10 8.7, 813d1425 7.2 (GT5), 64508b28 7.5. The step from 0 to 6.7 is 65d42c3c, "at speed her legs take up what is shorter than her stride"; the ways of asking the ground since then move it by a centimetre or two only.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 64508b28 | pass | 110 | 3.5 | 0 |
