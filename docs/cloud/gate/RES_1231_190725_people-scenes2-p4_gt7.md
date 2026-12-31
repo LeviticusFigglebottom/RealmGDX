@@ -1,7 +1,12 @@
 # RES 1231_190725_people-scenes2-p4_gt7
-- **FINAL**, GT7, 2026-12-31 20:06 UTC. claude/prod-people-p4 86cf38b46. **Taken by GT7, 19:24 UTC: test_talk_scenes.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2026-12-31 20:07 UTC. claude/prod-people-p4 86cf38b46. **Taken by GT7, 19:24 UTC: test_talk_scenes.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+
+**Why the click on Leave still finds nothing (TS6, TS9): the test's page is 2 by 2, and `root.size` cannot change that.** A headless root window has size (0, 0) whatever is written to `root.size`; its visible area is 1600 by 900 all the same, from the project's stretch base. When the valley starts, `valley_hud.gd:202` turns `content_scale_mode` off because the window has no size, and the area falls to 2 by 2.
+Mend for the test, before the click: `root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS`, then a few frames. A copy with that runs here as "mended copy, content scaling on at the click". The rows "probe" set `root.size` and prove only that it does nothing.
+
+`test_talk_named:mended copy` (v.ai_director.residents for v.world.residents in line 206) is green: TN1 to TN7.
 
 ## Red
 - `test_talk_scenes` rc 1, 123 s, 0 SCRIPT ERROR, peak 6158 MB, 1 beside at start
