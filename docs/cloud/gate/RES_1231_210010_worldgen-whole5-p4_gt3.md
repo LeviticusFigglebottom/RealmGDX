@@ -1,4 +1,4 @@
-# Result 1231_210010_worldgen-whole5-p4_gt3 (FINAL, 21:14 UTC, by GT3)
+# Result 1231_210010_worldgen-whole5-p4_gt3 (FINAL, 21:25 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try23-p4 @ 322841181; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **The code is that of 2a7903037d but for one deleted tool: the rows of RES_1231_204009_worldgen-whole4-p4_gt3 stand for this commit too** (old_empire 1 to 4 green; free_cities and frontier_colonies end there).
@@ -31,7 +31,8 @@ By reading, not tried: **P9 is the echo of TW11** (it asks for exactly one scrap
 | frontier_colonies | 2 red | country 3, hamlet_4: five stalls, six wanted; country 1, Fenothas: landing without a jetty |
 | free_cities | 3 red, 2 planted | country 4, hamlet_5: two gaps of 7.5 m in the wall; country 1, Wilowyn: a tower of the old wall alone; country 4, Pellaven: two gates 18 m apart |
 
-Still to come: test_quarter_things, test_settlement_placement, test_hamlets_whole, test_house_trades, test_settlement_people.
+
+**What was left of this request is not run: 1231_212351_worldgen-whole6-p4 takes its place.**
 
 2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
