@@ -156,9 +156,11 @@ func _one(drive: String) -> void:
 	if key == "marta_quillfeather":              # the boy first: her page is his line's till he has answered
 		var t0 := await _open(key)
 		_ok("OP3", not _ids(t0).has(TalkScenes.KEPT + TownKin.OWNER), "with the boy in the hill she speaks of no slate", _ids(t0))
+		for row: String in ["who", "look", "go"]:
+			t0.choose(TalkScenes.ROW + row)
+			await _frames(2)
 		t0.close()
-		ValleyOrientation.of(v)._fact("heard")
-		ValleyOrientation.of(v)._fact("yes")
+		_ok("OP3", l.fact(s, "yes") > 0, "he has said that he goes", l.facts(s))
 		await _frames(60)
 	var t := await _open(key)
 	_ok("OP3", _ids(t).has(TalkScenes.KEPT + TownKin.OWNER) and String(t.last_response.get("scene", "")) == "", "the row is on the page, and they do not begin with it", [_ids(t), _said(t)])

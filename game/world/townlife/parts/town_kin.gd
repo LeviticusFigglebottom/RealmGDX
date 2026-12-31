@@ -575,7 +575,7 @@ func _in_their_talk(lv: Node, rec: Dictionary) -> void:
 	ts.own(OWNER, self)
 	var slot := TownLife._slot(lv)
 	var own: Dictionary = (doc()["own"] as Dictionary)[String(rec["kind"])]
-	if ts.running(slot, String(rec["key"])) == String(own["scene"]) and not bool(lv.call(&"_is_any_modal_open")):
+	if ts.running(slot, String(rec["key"])) == String(own["scene"]) and not (is_instance_valid(ValleyTalk.of(lv).panel) and ValleyTalk.of(lv).panel.visible):
 		ts.finish(slot, String(own["scene"]))      # he walked off in the middle of it: they have beds and bread to sell him, and the row waits
 	var node := "" if String(rec["state"]) in ["done", "over"] else ("start" if String(rec["state"]) == "due" else "again")
 	var now := ts.kept(slot, String(rec["key"])).any(func(r: Dictionary) -> bool: return String(r["id"]) == TalkScenes.KEPT + OWNER)

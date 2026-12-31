@@ -21,7 +21,7 @@
     "war": {
       "title": "A Land at War",
       "body": "You are {name}. You passed the toll-gates of more than one lord to reach Belorgard, and no two flew the same banner. {hook}",
-      "act": "Walk in",
+      "act": "Go on",
       "hint": "A recruiting serjeant stands by the training yard with a drum and a roll; the war is close, and he is short of hands. {horse}"
     },
     "takeover": {

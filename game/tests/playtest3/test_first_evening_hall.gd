@@ -43,6 +43,27 @@ func _shot(name: String) -> void:
 	root.get_texture().get_image().save_jpg(shots.path_join(name + ".jpg"), 0.9)
 
 
+## The driver waits for a state, never for a time: up to `most_s` of play for `is_so`; when it does not come the run ends here, with
+## the word for what was missing and a picture, for everything after it would film something else.
+func _until(what: String, is_so: Callable, most_s := 30.0) -> bool:
+	var t0: float = p.sim_s
+	while not bool(is_so.call()):
+		if p.sim_s - t0 > most_s:
+			await _shot("stuck")
+			_ok("STOP", false, "the driver waits for: " + what, [p.goal(), p.panel(), p.hud_prompt(), p.v.player_actor.global_position, _line().current_step_id(0)])
+			print("EVENING IN THE HALL: stopped, %d/%d passed" % [_n - _fails, _n])
+			OS.remove_logger(p.trap)
+			quit(1)
+			await create_timer(60.0).timeout
+			return false
+		await process_frame
+	return true
+
+
+func _asking() -> bool:
+	return ValleyOrientation.is_asking(p.v)
+
+
 func _in_hall() -> bool:
 	return bool(p.v.world.landscape.call(&"in_tavern", p.v.player_actor.global_position))
 
@@ -57,8 +78,13 @@ func _saved_and_back(after: String) -> void:
 	var was: Vector3 = p.v.player_actor.global_position
 	await p.key("F5")
 	await p.frames(40)
+	var before: int = p.v.get_instance_id()
 	await p.key("F9")
-	await p.frames(300)
+	await p.frames(30)
+	await _until("the valley after the load", func() -> bool:
+		var w: Variant = (p.j["launcher"] as RealmLauncher).active_world
+		return w is LivingValley and bool((w as LivingValley).get(&"_ready_done")) and FlagonHall.of(w as LivingValley) != null and (before != 0), 60.0)
+	await p.frames(120)
 	p.v = (p.j["launcher"] as RealmLauncher).active_world as LivingValley
 	var now: Vector3 = p.v.player_actor.global_position
 	_ok("EH4", FlagonDoor.of(p.v).own_hall() and _in_hall() and _line().current_step_id(0) == step and now.distance_to(was) < 1.5,
@@ -89,7 +115,7 @@ func _talk_marta(want: Array) -> Dictionary:
 	var t := ValleyTalk.of(p.v)
 	out["how"] = await p.go(a.pos, 2.2, false)
 	p.look_at(a.pos)
-	for _i in 150:
+	for _i in 600:
 		if t.is_open():
 			break
 		await process_frame
@@ -116,12 +142,14 @@ func _talk_marta(want: Array) -> Dictionary:
 		out.scene = String(out.scene) + ("S" if ids.any(func(x: String) -> bool: return x.begins_with(TalkScenes.ROW)) else "-")
 		print("INFO she says '%s' | %s" % [str(t.panel.get(&"_text").text).left(400), menu.map(func(m: Dictionary) -> String: return String(m.get("label", "")))])
 		await _shot("marta_" + id)
+		var was: int = str(t.panel.get(&"_text").text).hash()
 		var k := ids.find(TalkScenes.ROW + id)
 		if k < 0:
 			out["missing"] = id
 			break
 		await p.key(str(k + 1))
 		out.took.append(id)
+		await _until("her answer to '%s'" % id, func() -> bool: return not t.is_open() or str(t.panel.get(&"_text").text).hash() != was, 5.0)
 	await p.frames(30)
 	print("INFO last '%s'" % str(t.panel.get(&"_text").text).left(400))
 	await _shot("marta_last")
@@ -149,14 +177,20 @@ func _go() -> void:
 			shots = a.trim_prefix("shots=")
 	QP.FD.rooms = RoomsSwitch.NEW_JOURNEYS
 	p = QP.new(self, "evening_hall")
+	ValleyArrival.ask_without_window = true          # the same evening with a window and without
 	var booted: bool = await p.boot_clicks("guided", 1)
 	if not booted:
 		_ok("EH1", false, "New Journey by its buttons", p.boot_info)
 		quit(1)
 		return
 	FlagonDoor.one_verb = true
-	await p.frames(200)
 	p.stop_on_prompt = false
+	await _until("the arrival's card", _asking, 60.0)
+	await p.frames(30)
+	await _shot("arrival_card")
+	await p.key("ENTER")
+	await _until("the arrival's card to close", func() -> bool: return not _asking())
+	await p.frames(90)
 	print("INFO the goal outside: %s | cards %s | prompt %s | step %s" % [p.goal(), p.card_ids(), p.hud_prompt(), _line().current_step_id(0)])
 	p.close_all()
 	await _shot("outside")
@@ -166,8 +200,13 @@ func _go() -> void:
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
 	var way := await _along_the_street(door + od * 2.0)
+	await _until("he stands before the Flagon's door", func() -> bool: return p.v.player_actor.global_position.distance_to(door + od * 2.0) < 2.5, 1.0)
+	p.look_at(door)
+	await p.frames(20)
+	await _shot("door")
 	var way_in: String = await p.go(door - od * 1.6, 0.5, false)
-	await p.frames(30)
+	await _until("he is in the hall", _in_hall, 1.0)
+	await _until("the arrival is counted", func() -> bool: return _line().fact(0, "at_flagon") == 1, 5.0)
 	_ok("EH1", goal.contains("Flagon") and way == "keys" and way_in == "keys" and _in_hall() and ((p.j["launcher"] as RealmLauncher).active_world as Node).get_instance_id() == valley_id,
 		"by W through the open door into the hall, in the same valley", [goal, way, way_in, p.hud_prompt()])
 	_ok("EH1", _line().current_step_id(0) == "flagon" and _line().fact(0, "at_flagon") == 1, "the arrival is counted", [_line().current_step_id(0), p.goal()])
@@ -180,7 +219,8 @@ func _go() -> void:
 	_ok("EH2", bool(m.open) and bool(m.get("by_itself", false)) and not m.has("missing") and String(m.scene) == "SSS" and int(m.most) <= 7,
 		"she calls and her talk opens by itself, on her scene's rows alone; the number keys take him through it", m)
 	_ok("EH2", _line().fact(0, "yes") == 1 and _line().current_step_id(0) == "aldric" and bool(m.get("closed", false)), "he has said that he will go", _line().facts(0))
-	await p.frames(60)
+	await _until("the pop-up", func() -> bool: return ValleyOrientation.of(p.v).told_text() != "", 10.0)
+	await p.frames(20)
 	var pop := String(ValleyOrientation.of(p.v).told_text())
 	await _shot("pop_up")
 	var ent := (p.v.session as ValleySession).quest_log.get_entry(0, "orient_wilkin")
@@ -213,12 +253,17 @@ func _go() -> void:
 		if want == "":
 			break
 		rq._card.choice_selected.emit(want)
+		var was: int = p.tick()
+		await _until("the hours to pass after '%s'" % want, func() -> bool: return p.tick() > was, 20.0)
 		await p.frames(120)
 		if want != "wait_dusk":
 			break
+	await _until("the morning", func() -> bool: return posmod(p.tick(), 1440) >= 6 * 60 and posmod(p.tick(), 1440) < 9 * 60 and p.v.player_actor.global_position.y > -50.0, 20.0)
 	await p.close_all()
-	await p.frames(60)
+	await p.frames(90)
 	await _shot("morning")
+	var fh := FlagonHall.of(p.v)
+	_ok("EH5", not fh.has_rooms() or p.v.player_actor.global_position.distance_to(fh.bedside()) < 1.0, "he wakes in his room, beside the bed", [p.v.player_actor.global_position, fh.bedside() if fh.has_rooms() else Vector3.ZERO])
 	_ok("EH5", p.tick() - t0 >= 300 and _line().current_step_id(0) == "aldric" and p.goal() == WilkinLine.words("aim.aldric"), "the bed at the bar, a night, and Ser Aldric in the morning", [asked, p.tick() - t0, p.clock_str(), _line().current_step_id(0), p.goal()])
 	await _saved_and_back("the first night")
 	print("INFO engine errors: %d %s" % [p.trap.count, p.trap.lines.slice(0, 12)])
