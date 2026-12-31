@@ -147,6 +147,7 @@ func _walk_there(to: Vector3, stop: float, until: Callable) -> bool:
 				near = minf(near, d)
 				if since > 90:
 					good = false
+					print("    stood still at %s, %.1f m from %s (try %d, piece %d of %d); W held %s, window in front %s, %s, room %s" % [_me(), d, pts[i], _try, i, pts.size(), Input.is_action_pressed(&"move_forward"), root.has_focus(), str(lv.player_actor.fsm.state), lv.world.barrow.room_at(0, _me())])
 					break
 				p.look_at(pts[i])
 				await p.frames(1)
@@ -201,6 +202,8 @@ func _run() -> void:
 			rec.hold_t = 1.0e9
 			rec["wake_m"] = 0.0
 	_ok(true, "BE1 down in the barrow; %s sits in its hall" % String(bl.card.name))
+	var bare := _undressed()
+	_ok(bare.is_empty(), "BE1 whatever hangs in the barrow is drawn in its own colours, not as bare white boards", str(bare))
 
 	var got_there := await _walk(bl.use_points()["record"], 0.8)
 	await p.frames(10)
@@ -396,3 +399,19 @@ func _fight(bl: DbBossLive) -> float:
 	for x: StringName in [&"move_forward", &"block", &"dodge"]:
 		Input.action_release(x)
 	return _best().sim_time - t0
+
+
+## Drawn pieces of the barrow's own that no material was given to (they show as pale blanks).
+func _undressed() -> Array:
+	var out: Array = []
+	var db := lv.world.barrow
+	for part: Variant in [db.refuge, db.secret, db.traps]:
+		if not part is Node:
+			continue
+		for mi: MeshInstance3D in (part as Node).find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh is ArrayMesh and mi.material_override == null:
+				for i in mi.mesh.get_surface_count():
+					if mi.get_active_material(i) == null:
+						out.append(str((part as Node).get_path_to(mi)))
+						break
+	return out
