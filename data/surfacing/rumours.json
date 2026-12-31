@@ -142,9 +142,15 @@
     "journal_body": {"true": "{Teller} said {claim}. It was so: {truth}.", "exaggerated": "{Teller} said {claim}. It is less than that: {truth}.", "false": "{Teller} said {claim}. Not so: {truth}."},
     "mark": {"true": "{Name}: as told", "exaggerated": "{Name}: less than told", "false": "{Name}: not as told", "faded": "{Name}: an old rumour"}
   },
-  "told": {
+  "answer": {
+    "doc": "What whoever told him of a place says when he comes back from it, by how it was (ValleyRumours.was_there), once.",
+    "true": ["You went, then. So it's true? I'd half hoped I had it wrong.", "It was as I said? Then I'll stop saying 'they say'.", "You've been to look. That's more than any of us did.", "So it's so. I shan't sleep better for knowing it."],
+    "exaggerated": ["Not as bad as I told you? It was worse when it was told to me.", "Smaller than I said? They always are, once somebody's been to look.", "So I made too much of it. I had help."],
+    "false": ["Nothing in it? Then somebody owes me the ale I gave him for that story.", "Not so at all? And I told four people. I'll have to find them again.", "I sent you all that way for nothing. I'm sorry. I believed it myself."]
+   },
+   "told": {
     "journal_title": "Heard: {name}",
-    "toast": "Rumour marked on your map: {mark}",
+    "toast_first": "It is marked on your map, where they say it is.",
     "retell": ["As I told you: {claim}. {Way}.", "Still what I said: {claim}. {Way}.", "I've only the one, and you've had it: {claim}.", "You had it from me already. They say {claim}."],
     "retell_doc": "retell: the same teller again. retell_other: somebody else, of a rumour the player holds already (it is on the map, so the way is not said again).",
     "retell_other": [

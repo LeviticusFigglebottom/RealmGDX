@@ -18,7 +18,7 @@ const SUB_NAME := "rumours"
 const META := &"rumour_log"
 const SCHEMA_VERSION := 1
 const STATES: Array[String] = ["open", "true", "exaggerated", "false", "faded"]
-const INT_FIELDS: Array[String] = ["claim_level", "day", "tick", "resolved_day"]
+const INT_FIELDS: Array[String] = ["claim_level", "day", "tick", "resolved_day", "answered"]
 
 var _slots: Dictionary = {}
 
@@ -91,6 +91,21 @@ func known_subjects(s: int) -> Dictionary:
 func told_today(s: int, teller_id: String, day: int) -> int:
 	var t: Array = (slot(s)["told"] as Dictionary).get(teller_id, [-1, 0])
 	return int(t[1]) if int(t[0]) == day else 0
+
+
+## Is the newest rumour of slot `s` the only one there has ever been?
+func first_ever(s: int) -> bool:
+	return int(slot(s)["seq"]) <= 2      # (the number the next one gets)
+
+
+## The newest rumour of `teller_id` that he has been to see within `days`, and of which they have not heard from him yet; {}: none.
+func to_answer(s: int, teller_id: String, day: int, days: int) -> Dictionary:
+	var best := {}
+	for r: Dictionary in (slot(s)["rumours"] as Dictionary).values():
+		if String(r.get("teller_id", "")) == teller_id and String(r["state"]) in ["true", "exaggerated", "false"] and int(r.get("answered", 0)) == 0 \
+				and day - int(r.get("resolved_day", day)) <= days and (best.is_empty() or int(r.get("resolved_day", 0)) >= int(best.get("resolved_day", 0))):
+			best = r
+	return best
 
 
 func add(s: int, row: Dictionary, day: int, told_keep: int) -> String:
