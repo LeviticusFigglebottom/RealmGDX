@@ -1,4 +1,4 @@
-# Result 1231_174211_dungeons-lords-p4_gt3 (final, 18:33 UTC, by GT3)
+# Result 1231_174211_dungeons-lords-p4_gt3 (final, 18:34 UTC, by GT3)
 - branch: claude/prod-dungeons-trial-p4 @ 141b356d2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 ```
@@ -8,6 +8,20 @@ TABLE thorn_queen { "old/dodge": 5, "new/dodge": 5, "out1/dodge": 5, "out2/dodge
 TABLE sapper_captain { "old/dodge": 5, "new/dodge": 5, "out1/dodge": 5, "out2/dodge": 5 }
 TABLE cult_hierophant { "old/dodge": 4, "new/dodge": 4, "out1/dodge": 4, "out2/dodge": 4 }
 ```
+
+**No rule changes who wins: four of these five lords are beaten 5 of 5 by the good dodger under all four, the hierophant 4 of 5 under all four** (he falls in hall 0 each time). What the rule changes is the length and how much of him is left (mean over five halls: seconds, health left):
+
+| lord | old | new | out1 | out2 |
+|---|---|---|---|---|
+| barrow_king | 69 s, 72 % | 100 s, 68 % | 74 s, 62 % | 100 s, 68 % |
+| grey_lady | 51 s, 83 % | 64 s, 83 % | 53 s, 81 % | 64 s, 83 % |
+| thorn_queen | 61 s, 76 % | 65 s, 75 % | 58 s, 66 % | 65 s, 75 % |
+| sapper_captain | 45 s, 92 % | 66 s, 89 % | 48 s, 93 % | 66 s, 89 % |
+| cult_hierophant | 77 s, 75 % | 96 s, 73 % | 85 s, 72 % | 96 s, 73 % |
+
+**`new` and `out2` are the same fights, line for line, in all 25 pairs:** every lord here has an escort of [1, 2], so a limit of two at once never bites. In this tool only out1 is a rule of its own.
+
+**No measure for the king of the first barrow:** here he is 5 of 5 also under the rules (`new`) under which duel2's king beats every dodger 10 of 10 on the preview. This tool's king has two at most, that one three rowers.
 
 **Every line, whole, of the runs that have ended:**
 
