@@ -1267,7 +1267,7 @@ const POP_AFTER_S := 0.6                 # and none comes in the same breath as 
 
 ## Paragraphs that somebody has just said to his face, or that he has said himself: the aim and the journal keep them, and no card
 ## says it a second time. A card is for what nobody tells him: a leader dead, a letter read, a term run out, a night slept.
-const SAID_TO_HIM: Array[String] = ["yes", "no", "let_go", "aldric", "met_first", "sent", "home", "howe"]
+const SAID_TO_HIM: Array[String] = []
 
 func _on_told(p_slot: int, para: String) -> void:
 	var l := line()

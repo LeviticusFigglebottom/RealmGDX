@@ -223,7 +223,7 @@ func talk_to(npc: int) -> Dictionary:
 	if resp.is_empty():
 		resp = svc.call(&"choose", pid, npc, "open")
 	first.opened(talking_key, _here())
-	BarkLabel.hush(talking_key.hash())          # what was called over the lane is on the page now
+	pass
 	var out := _show(resp, true)
 	_start_hold()
 	return out
@@ -251,7 +251,7 @@ func talk_to_placed(key: String) -> Dictionary:
 	talking = npc
 	talking_key = key
 	first.opened(key, (p["body"] as Node3D).global_position)
-	BarkLabel.hush(key.hash())
+	pass
 	return _show(resp, true)
 
 
