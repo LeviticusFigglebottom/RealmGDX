@@ -10,6 +10,7 @@ extends SceneTree
 ##   WA9  what is said to help against the dead man does help
 ##   WA10 who knows how beats the dead man without a fight: at first light he lets him be and goes home; under a roof he does not follow, he
 ##        knocks there; by day he lies in his grave, where fire ends him and an edge wakes him; and a dog whines before he comes
+##   WA14 his knock and the dog are read on the screen, whatever else has just been heard, and again at the next door
 ##   WA5  every art the data names is told in words and in sound: a line that speaks of it, a caption where it is heard
 ## godot --headless --path game --script res://ai/tests/test_wild_arts.gd
 
@@ -76,6 +77,7 @@ func _run() -> void:
 	_water()
 	_talk_of_it()
 	_told()
+	_read_on_screen()
 	_how_many()
 	_gets_away()
 	_by_knowing()
@@ -232,6 +234,45 @@ func _told() -> void:
 			var row: Dictionary = v._monster(sp).get(String(heard.get(art, "")), {})
 			_ok((said or art == "sign") and (not heard.has(art) or String(row.get("caption", "")) != ""), "WA5 %s: %s is %s" % [sp, art, "heard" if art == "sign" else "spoken of and heard" if heard.has(art) else "spoken of"])
 			_ok(CreatureLibrary.has(sp) and (art != "calls" or MonsterLook.clips(sp).has(String(arts[sp].calls.shows))) and (art != "knocks" or MonsterLook.clips(sp).has("knock")), "WA5 %s has the clip for it" % sp)
+
+
+## WA14: from the call to the line on the screen, by the way the game itself takes.
+func _read_on_screen() -> void:
+	var prefs := ClientPrefsStore.new(false)
+	prefs.set_pref(0, "accessibility.bark_captions", true)
+	var bank := SoundBank.new()
+	root.add_child(bank)
+	bank.bind_prefs(prefs, 0)
+	var strip := CaptionStrip.new()
+	root.add_child(strip)
+	strip.bind(bank, 0, prefs)
+	var read: Array = []
+	strip.caption_displayed.connect(func(r: Dictionary) -> void: read.append(str(r)))
+	for planted: bool in [false, true]:
+		var v := CreatureVoices.new(1)
+		v._ear = Vector3.ZERO
+		v.now = 1000.0
+		v.play = func(cue: StringName, p: Vector3, db: float, reach: float, pitch: float, caption: String) -> void:
+			bank.play_3d(cue, p, SoundBank.BUS_SFX, 1, 0, pitch, db, reach, caption)
+		if planted:
+			for how: String in ["dog", "knock"]:
+				(v._monster("vrykolakas")[how] as Dictionary).erase("always")
+		read.clear()
+		var seen := []
+		for door in 2:
+			for how: String in ["sign", "dog", "knock"]:
+				v.now += 5.0
+				strip.clear_captions()
+				read.clear()
+				v.warning("vrykolakas", Vector3(0, 0, -30), how)
+				var text := String((v._monster("vrykolakas")[how] as Dictionary).caption)
+				seen.append(read.any(func(r: String) -> bool: return r.contains(text)))
+		if planted:
+			_ok(seen[0] and not seen[1] and not seen[2], "WA14 planted, one caption like another: five seconds after a bird nobody reads of the dog or the knock %s" % [seen])
+		else:
+			_ok(seen[1] and seen[2] and seen[4] and seen[5], "WA14 the dog and the knock are read at each door, thirty metres off, five seconds after a bird %s" % [seen])
+	strip.queue_free()
+	bank.queue_free()
 
 
 func _how_many() -> void:
