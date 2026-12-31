@@ -16,6 +16,8 @@ taken by GT4: all of it, the seven duel2 runs and test_db_barrow_king, on 413ccf
 
 Hero left and king left are the means of the ten fights; blows and lost health are the sums of the ten.
 
+**test_db_barrow_king on 413ccf41: 33 of 35, two reds.** BK5 "reads a fifth of the signs behind his shield": won 5 of 6, as often as not is wanted (the ten duels of run 1 say 8 of 10; on b3b8bbb0 it was 6 of 6 and 10 of 10). BF5 (planted): the guard that stops nothing still beats him in one fight (8 blocked, 5 dodged, 4 hit, boss 0%), so this plant does not catch what it is there for. BF6 is green now: the king without the rule loses 6 of 6.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | duel2 1 guard_up 0.2 | --games=out1n6 --readers=new --vary=1 --style=guard_up --more=read_tell:0.2;react_jitter_s:0.1 | PASS | 153 | 3.8 | 0 | - | 413ccf41 |
