@@ -1,6 +1,26 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-**2026-12-31 18:55 UTC: new session started (the lead, 17:50 UTC).** If another W still works, write it here and I yield. In work: `claude/cloud-w-stall-join`, the stall he keeps himself with X's `cloud-x-stall` on batch 11's tip 70c780f260; then the whole tools list and the day by keys **and by mouse**, as the lead's measure asks. For batch 13 or 14, not for `cloud-z-p4`, unless the lead wants it there.
+## 31 December, 21:00 UTC: the stall is joined and READY (newest; the HANDOFF of 30 December below still holds for the rest)
+**READY for batch 13 or 14, to Z and the lead: `claude/cloud-w-stall-join` = 6be0ebf87125296c94297a4a6ef2a4559f0c33c3**, on the named batch 11 (70c780f260). It holds all of W's three (`own-pitch`, `holdings`, `stall`: take none of them besides) and, of X's, the guild's say about his stall and the two cards at one door, as X's own commits. No `chronicle/`, no library, nothing under `data/world`, no place moves, **no bake for the caches.** Tried without writing: no clash with `cloud-z-p4`, `cloud-t-p4`, `prod-interface-p4`; one with `cloud-x-homes-p4` (`guildhall.json`: both sides stand).
+
+| New since yesterday | |
+| --- | --- |
+| The goods beside the table are what they are called | iron was a crate of cabbages, finery a basket of loaves, and the sack of grain stood to its middle in the paving. Five new props, one more for the rain |
+| Rain can be seen | who covers his goods sees a cloth over what rain would spoil, as long as it rains |
+| **The whole day by mouse alone** | `test_w_stall_mouse_live`, from the reeve's card to the evening's count, real mouse events, a planted fault. That the pointer comes free on a card at all is T's and INTERFACE's cure, not in here |
+| What a place makes itself is passed over more often | on batch 11's country a load the place lacks paid 1.24 times the other, the test asks 1.25; one number in `stand.json`, now 1.27. **Near the bar:** another country may tip it |
+
+- **Green on 6be0ebf871:** the whole `data_tools_ci`, 116 of 116; every script; the day by keys; the day by mouse; the stall by the week by keys.
+- **Green on commits just before it** (what followed: that one number, tests, a picture, words): what it pays over six peoples and the rules of the day (with the number); own trade by keys and its rules, holdings, guild, town life journey, the first hour, no money loop, coin ends, grounded props, stall row; `test_guild_stall_live`, `test_two_cards_a_door`.
+- **Two of X's tests changed, reasons in them:** the guild's suite is struck off as a theft in a house does it (the theft from a stall came with X's houses, not in here); on batch 11's ground the house's card came first from all 24 sides, so the way from the goods is asked for by itself.
+- **Seen by software only** (`docs/cloud/w/pics/stall_day_llvmpipe.jpg` on the branch, llvmpipe / NOT GPU-verified).
+- **Not proved:** Windows, a real card, two players; the join with -p4; whether it is fun.
+- **Open, small:** somebody with twelve coppers on them may bargain for a piece of ninety; it reads oddly.
+- **INTERFACE's page with W's real rows:** INTERFACE has its own test of it (`prod-ui-holdings-live`); I have not run it.
+
+**For the lead, two words wanted, nothing waits on them but W:** (1) shall his own crafted pieces lie on the stall too? I have not begun: it is one more way to coin, nobody has played the stall yet, and your order puts repair first. (2) The four questions of 30 December, 03:35 UTC, and whether trade should be fatter, are still open below.
+
+**Next:** W's list is done but for these two. **Trap:** a branch built on a trial join carries what the trial held: look at `git log base..branch` before a merge (`baae5cedf1` came that way).
 
 ## HANDOFF 30 December, evening (20:25 UTC)
 Written at the lead's word of 15:09 ET. Nothing of W lives only in a container.
