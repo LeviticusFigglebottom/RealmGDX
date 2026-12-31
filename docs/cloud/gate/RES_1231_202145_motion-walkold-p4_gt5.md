@@ -59,3 +59,6 @@ Still to come: test_walk_smooth_crowds_60_old_second
 ```
   [FAIL] crowds@60 Belorgard on foot 33-60 m feet -- the standing foot moves at 0.26 of the body's speed, 0 frames a foot jumps
 ```
+
+## Notes
+- Old side, first run (fab4e31a): one row red, Belorgard on foot 33-60 m feet: the standing foot moves at 0.26 of the body's speed (0.25 allowed), 0 frames a foot jumps. The nearer rows: 0.00, 0.00 and 0.13. So that row is at its bound on the old build already.
