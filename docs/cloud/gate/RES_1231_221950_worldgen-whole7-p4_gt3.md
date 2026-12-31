@@ -1,7 +1,7 @@
-# Result 1231_221950_worldgen-whole7-p4_gt3 (part, 5 to come, 22:32 UTC, by GT3)
+# Result 1231_221950_worldgen-whole7-p4_gt3 (part, 4 to come, 22:36 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try28-p4 @ 2e0049350; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_hamlets_whole, test_settlement_placement, test_towns_whole_only_free_cities_1_free_cities_2_free_cities_3_free_cities_4, test_towns_whole_only_frontier_colonies_1_frontier_colonies_2_frontier_colonies_3_frontier_colonies_4, test_towns_whole_only_shattered_provinces_1_shattered_provinces_2_shattered_provinces_3_shattered_provinces_4.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_hamlets_whole, test_towns_whole_only_free_cities_1_free_cities_2_free_cities_3_free_cities_4, test_towns_whole_only_frontier_colonies_1_frontier_colonies_2_frontier_colonies_3_frontier_colonies_4, test_towns_whole_only_shattered_provinces_1_shattered_provinces_2_shattered_provinces_3_shattered_provinces_4.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Plan: `claude/cloud-gt3-plans`, docs/cloud/gate/files/plans_1231_221950_a.tar.gz (old_empire:1:5).**
 
@@ -18,11 +18,12 @@ dark_age 1 to 4:
 - `test_towns_whole: FAIL (1)`
 
 
-2 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
+3 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | PASS | 121 | 3.0 | 1 |
+| test_settlement_placement | PASS | 296 | 3.3 | 2 |
 | test_towns_whole_only_dark_age_1_dark_age_2_dark_age_3_dark_age_4 | **red** | 388 | 3.4 | 2 |
 | test_towns_whole_only_old_empire_1_old_empire_2_old_empire_3_old_empire_4 | **red** | 372 | 3.3 | 2 |
 | zz_plan_dump.old_empire_1_5 | PASS | 101 | 3.2 | 2 |
