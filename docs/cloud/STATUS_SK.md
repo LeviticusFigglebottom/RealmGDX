@@ -2,6 +2,9 @@
 
 **2026-12-31 17:55 UTC: new SK session started.** Read: the lead's order of 31 December (the javelin first) and the handoff below. The javelin's sha 8729b8354d joins `cloud-z-b11` fab4e31a8e without a clash; branch for it: `claude/cloud-sk-people-p4`. Now: the toolchain, PH17's planted throw made steady, then `test_sk_people_harm`, `test_throwing` and the neighbours on that join. After it `claude/cloud-sk-magic12` on the same tip.
 
+**2026-12-31 19:20 UTC, TO Z AND THE LEAD: the javelin is proved.** `claude/cloud-sk-b11-lints` ac048ec714f611fd6fa807cae474e00e20d11caa (batch 11's tip + the javelin + PH17 mended + the four data gates' cures) is **READY**: `test_sk_people_harm` 26/26 twice on it. The neighbours ran on cc211a482f (only that test, two tables and a comment differ): INBOX_Z, 18:35 UTC.
+**Batch 12, `claude/cloud-sk-magic12` ed7c244256b9c70254f0a4b9b9f5e8ba1dc3dd3a, on the same: NOT READY.** Green on it: soaked 6/6, perks_felt 8/8, rain, no_will, grit 12/12, grit_keys, wilds 6/6, pouch, house_burns, points, tree_page, book, trees_live, config_menu_offer, taken_by_the_watch 25/25, throwing, first hour, every script loads. Red, being read: `test_sk_lore` LORE4 to 11 (no choice card after sleeping at home), `test_sk_lore_keys` LORE35 (`medicine.bind_mult` has no row).
+
 ## HANDOFF 30 December, evening (20:20 UTC; stopped at the lead's word)
 
 | Part | Branch, full sha | Base | State |
