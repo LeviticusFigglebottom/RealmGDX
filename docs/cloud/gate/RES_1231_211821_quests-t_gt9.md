@@ -4,6 +4,8 @@
 
 **Taken by GT9, 21:20 UTC: test_first_half, test_howe_keeper, test_wagon_and_boy.** What is not named here is free.
 
+**test_howe_keeper: 22 of 22 checks green; the red is one SCRIPT ERROR in the test itself, line 250.** It calls `TalkScenes.open` in the old shape; the function wants five now (slot, person_key, npc, pid, speaker: dialogue/talk_scenes.gd:192). The call returns nothing, so what `_spoken` was to look at there was not looked at. No fault of the game seen.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_howe_keeper | 1bcd17c0 | **FAIL** rc=99 | 106 | 4.3 | 1 |
