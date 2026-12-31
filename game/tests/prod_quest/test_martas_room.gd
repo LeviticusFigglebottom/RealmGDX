@@ -112,22 +112,29 @@ func _run() -> void:
 	var c1 := v.session.surfaces.coin_of(0)
 	var had := int(v.session.surfaces.player_state(0).get("rest_count", 0))
 	var ids4 := _ids(talk.last_response) if not r1.is_empty() else []
-	talk.panel.choice_selected.emit(npc, FlagonRoom.ASK)
+	var ask4 := _bed_row(ids4)
+	talk.panel.choice_selected.emit(npc, ask4)
 	await _frames(3)
 	_ok("MR6", not _ids(talk.last_response).has(FlagonRoom.TAKE) and _text(talk.panel).contains("from dusk"), "in the village by day she says from when", _text(talk.panel).left(200))
 	ValleyOrientation.pass_minutes(v, posmod(19 * 60 - ValleyOrientation.visible_minute(v), 1440))
 	await _frames(3)
-	talk.panel.choice_selected.emit(npc, FlagonRoom.ASK)
+	talk.panel.choice_selected.emit(npc, _bed_row(_ids(talk.last_response)))
 	await _frames(3)
 	var ids4b := _ids(talk.last_response)
 	talk.panel.choice_selected.emit(npc, FlagonRoom.TAKE)
 	await _frames(20)
-	_ok("MR4", ids4.has(FlagonRoom.ASK) and ids4b == [FlagonRoom.TAKE, FlagonRoom.NOT_NOW] and int(v.session.surfaces.player_state(0).get("rest_count", 0)) == had + 1
+	_ok("MR4", ask4 != "" and ids4b == [FlagonRoom.TAKE, FlagonRoom.NOT_NOW] and int(v.session.surfaces.player_state(0).get("rest_count", 0)) == had + 1
 		and v.session.surfaces.coin_of(0) == c1 - rate and not talk.is_open(), "in the village the same word and the same night", [npc, ids4, ids4b, c1, v.session.surfaces.coin_of(0)])
 	la.queue_free()
 	await _frames(4)
 	print("MARTAS ROOM: %s (%d checks, %d failed)" % ["PASS" if _failed == 0 else "FAIL", _passed + _failed, _failed])
 	quit(1 if _failed > 0 else 0)
+
+
+## The one row that asks for a bed: her usual menu's, or the one on the page of a story of hers. "" when there is none, or two.
+func _bed_row(ids: Array) -> String:
+	var rows := ids.filter(func(x: Variant) -> bool: return String(x) in [FlagonRoom.ASK, TalkScenes.ROW + "bed"])
+	return String(rows[0]) if rows.size() == 1 else ""
 
 
 func _paid(l: OrientationLine, slot: int) -> int:

@@ -278,6 +278,7 @@ func _played() -> void:
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var la := FD.make_launcher(self, tmp, "ts")
 	await _frames(3)
+	TownKin.planted_nobody = true                 # nobody of his own past is here: the debt at the Flagon would stand before the example
 	FD.wizard_journey(la, "old_empire", 11, 0, "market_craft")
 	await _frames(4)
 	var v := la.active_world as LivingValley
