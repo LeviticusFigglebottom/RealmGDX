@@ -1,6 +1,6 @@
-# Result 1231_192004_people-menu2-p4_gt6 (part, 4 to come, by GT6)
+# Result 1231_192004_people-menu2-p4_gt6 (part, 3 to come, by GT6)
 - branch: claude/prod-people-p4-menu @ 2acc5f7c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 4 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **4 pass, 5 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 1 name(s) not on the branch, not run.
 
@@ -41,6 +41,7 @@ What had not begun runs on the newer c91375b2 (1231_224201_people-menu7-p4).
 | test_n_known_e2e | 6b2a4c5a | **FAIL** rc=1 | 437 | 5.6 | 0 |
 | test_n_rv_words_e2e | 6b2a4c5a | **FAIL** rc=2 | 367 | 5.0 | 0 |
 | test_fallen_ruler_told | 6b2a4c5a | **FAIL** rc=1 | 213 | 5.1 | 0 |
+| test_town_voices_live | c91375b2 | **FAIL** rc=1 | 716 | 5.7 | 0 |
 
 **test_save_roundtrip** @ 6b2a4c5a (rc=-2, 0 s)
 ```
@@ -104,4 +105,13 @@ CHECK FAIL FR02 somebody brings it up unasked [0, 10, ""]
 CHECK FAIL FR03 asked for news, a person tells it by name 10
 CHECK FAIL FR05 F5, F9: the same memory [[{ "what": "heir", "line": "heir.died", "days": 40, "ago": "a month ago", "event": 648518346341391856, "realm": "the Empire of Osuric", "ruler": "Petra of Ashomere", "old_ruler": "Odo of Selothas", "conqueror": "", "home": true }, { "what": "fallen", "line": "fallen", "days": 318, "ago": "last year", "event": 648518346341390880, "realm": "the Principality of Uliador", "ruler": "", "old_ruler": "Delia of Yrenfell", "conqueror": "the Empire of Osuric", "home": false }], [{ "what": "heir", "line": "heir.died", "days": 40, "ago": "a month ago", "event": 648
 TEST fallen_ruler_told FAIL (6 checks, 3 failed)
+```
+
+**test_town_voices_live** @ c91375b2 (rc=1, 716 s)
+```
+FAIL TV1 in 3 places each says a thing of their own, once a day  [["Draunbrook day 0: Sigurd of Morormund: ", "Draunbrook day 0: Ceita Balross: ", "Draunbrook day 0: Fingal Achdhu: ", "Draunbrook day 0: Petra of Kelaemund: ", "Draunbrook day 0: Torquil Kinmore: "]]
+FAIL TV2 one in three names something one can go and see  [["Draunbrook day 0: 2 of 20", "Draunbrook day 1: 1 of 20", "Ithenholt day 0: 3 of 20", "Ithenholt day 1: 4 of 20", "Fenothas day 0: 3 of 20", "Fenothas day 1: 6 of 20"]]
+FAIL TV4 after F5 and F9 they still have something to say  [0]
+TOWN VOICES: 3 FAILED
+SUMMARY 7/10
 ```
