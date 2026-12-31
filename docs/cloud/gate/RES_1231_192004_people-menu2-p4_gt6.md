@@ -26,6 +26,8 @@ The kinds and ranks are read in the code; what everybody said stands whole below
 
 **test_n_rv_words_e2e on 6b2a4c5a: only GOSSIP is red (two rows), theft, night and court are green; it was green on 30 December.** The test presses "Tell me about someone" (`topic:people`) and wants a line about a real person of the town and others to ask about. The new menu has taken that row off the page on purpose (test_talk_menu MU3 calls it an error if it shows), and asks by name instead, for people he has heard of. So the test is behind the rule; its two rows want to go by a `people:` row now. What is gone with it: a newcomer who has heard of nobody can no longer be told about somebody by asking. Whether that is meant is yours to say.
 
+**test_fallen_ruler_told on 6b2a4c5a: 3 of 6, three red; green on 160fd36d and 6cde8006.** A month after the realm's ruler died nobody of ten greeted brings it up (FR02), the same loss as KN3 and KN4 above: one thing only is said, and this is never the one. FR03: asked for news, nobody tells it either; but the test presses `topic:rumours` on the first page, and in the new menu that row can stand behind "questions", so this may be the test's (it does not say whether the row was there). FR05 hangs on FR03: the town's memory itself is the same before and after F9.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_talk_menu | 2acc5f7c | pass | 443 | 5.7 | 0 |
