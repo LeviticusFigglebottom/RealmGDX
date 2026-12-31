@@ -145,7 +145,7 @@ static func take(tm: TalkMenu, ctx: Dictionary, id: String, offers: Array) -> Di
 			cost = sf.room_rate(FlagonRoom.INN_ID, int(ctx["slot"]))
 			for r: Dictionary in menu:
 				if String(r["id"]) == FlagonRoom.TAKE:
-					r["label"] = FlagonRoom.take_label(cost)
+					r["label"] = FlagonRoom.take_label(cost, FlagonRoom.wake_at(posmod(int(ctx.get("now", _now(ctx["session"]))), 1440)))
 		"fine":
 			var dl: ValleyDeeds = (ctx["session"] as Object).get(&"deeds")
 			t["was"] = int(dl.arrest_choice(int(ctx["slot"]), "open").get("fine", 0))          # (the sheet's, which the watch asks)

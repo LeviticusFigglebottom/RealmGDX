@@ -405,7 +405,7 @@ func own_work(slot: int, giver: String) -> Dictionary:
 	if q.is_empty():
 		return {}
 	var n := _notice(q, "errand", false, int(session.active_settlement_id))
-	n["ask"] = n["offer"]
+	n.merge(errand_book().asked_aloud(giver, String(n["quest_id"])))
 	n["clock"] = ValleyErrands.giver_word("days").replace("{n}", str(int(n["days_remaining"])))
 	return n
 
@@ -452,6 +452,7 @@ func hook_quest(slot: int, giver_id: int, giver_name: String = "", settlement_id
 			mine[String(q.quest_id)] = true
 	for n: Dictionary in rows:
 		if mine.has(String(n.quest_id)) and not bool(n.accepted):
+			n["spoken"] = String((session.quest_director.get_quest(String(n.quest_id)).get("surfaces", {}) as Dictionary).get("giver_offer", ""))
 			return n
 	for n: Dictionary in rows:
 		if not bool(n.accepted):

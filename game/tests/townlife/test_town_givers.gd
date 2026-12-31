@@ -192,7 +192,10 @@ func _work() -> void:
 	for g: String in GIVERS:
 		var first: Dictionary = book._giver_rows(g)[0]
 		var said := await _meet(book.stands_for(g))
-		var asked := said.contains(String(first["offer"]).substr(0, 40)) and _ids().has("hook:accept")
+		var opened := said.contains(String(first["first"])) and _ids().has("hook:ask")
+		await _press("hook:ask")                 # (what it is about, then on asking the work itself: the talk's menu of 31 Dec)
+		said = _talk().panel.speech_text()
+		var asked := opened and said.contains(String(first["offer"]).trim_prefix("\"").substr(0, 40)) and _ids().has("hook:accept")
 		var took := await _press("hook:accept")
 		var e := _entry(String(first["id"]))
 		_gate("GV2-" + g, asked and took and String(e.get("status", "")) == "active" and String(e.get("giver_name", "")) != "", "%s asks for '%s'; taken, it is in the journal under their name" % [e.get("giver_name", g), first["title"]],

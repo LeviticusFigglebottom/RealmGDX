@@ -16,6 +16,10 @@ extends SceneTree
 ##   MU13 in the country a question comes back the next day, and its answer is another
 ##   MU12 greetings are whole sentences, and none comes twice within eight
 ##   MU11 the Flagon's own room goes by the same rule
+##   MU16 the first talk of a new journey, with each of the town: every name in every row was said to him, stands in his journal, or is
+##        the town's or the speaker's own; and what is between people is asked only of what somebody told him
+##   MU17 work is asked for as people ask: what it is about, one row that asks, then the work itself with its days in plain words, taken
+##        or not; no title read aloud, no brackets, never two rows for one errand
 ##   godot --headless --path game --script res://tests/people_p4/test_talk_menu.gd -- [out=PATH] [part=inn|town|country]
 
 const LC := preload("res://tests/life/life_country.gd")
@@ -164,6 +168,8 @@ func _meet(talk: ResidentTalk, npc: int, who: String, day: int, heard: Dictionar
 	for o: Dictionary in r["menu"]:
 		var id := String(o["id"])
 		if ACTS.any(func(a: String) -> bool: return id.begins_with(a)) and not seen.has(id) and not (id == "stories:ask" and talk.menus()._was_asked(talk.menu_ctx(), id, {})):
+			if seen.has("hook:ask") and id in ["hook:accept", "hook:later", "errand:ask"]:
+				continue                         # (one errand at a time, and taken once it is told: MU17)
 			_wrong("MU5", [who, id, seen.keys()])
 	for guard in 30:
 		if not talk.is_open():
@@ -334,8 +340,103 @@ func _town() -> void:
 	_ok("MU15", String(pn.call(&"speech_text")).split("\n").size() == now_said.size(), "on another page only what is said now stands there", [pn.call(&"speech_text"), now_said])
 	talk.close()
 	hellos.clear()
+	await _strangers(talk, folk)
+	await _work(talk, dl)
 	_saved(talk)
 	_planted(talk, dl)
+
+
+## MU16. The names are gathered here from what stood on the panel, not from the menu's own book.
+func _strangers(talk: ResidentTalk, folk: Array) -> void:
+	var seen: Array = []
+	var wrong := await _first_talks(talk, folk, seen)
+	_ok("MU16", seen.size() >= 12 and wrong.is_empty(), "a new journey, the first talk with each of them: no name without a source", [seen.size(), wrong.slice(0, 6)])
+	_write({"first_talks": seen})
+	TalkMenu.planted = "names"
+	for f: Array in folk:                    # (planted: what the menu would show had it no rule, with somebody asked about whom he never heard of)
+		talk.menus()._of(0)["names"].clear()
+	var bad_ones := await _first_talks(talk, folk, [])
+	TalkMenu.planted = ""
+	_ok("MU16", not bad_ones.is_empty(), "planted: strangers' names pass, and it is red", bad_ones.slice(0, 3))
+
+
+func _first_talks(talk: ResidentTalk, folk: Array, seen: Array) -> Array:
+	var wrong: Array = []
+	var svc := talk._service()
+	var pid := talk._player_person()
+	for f: Array in folk:
+		talk.close()
+		talk.menus().from_dict(0, {})
+		(svc.get(&"memories") as Dictionary).erase(pid)
+		(svc.get(&"sessions") as Dictionary).clear()
+		talk.talking_key = ""
+		var r := talk.talk_to(int(f[1]))
+		if r.is_empty() or bool(r.get("closed", false)):
+			continue
+		var ctx := talk.menu_ctx()
+		var known: Array = TalkMenu.names_in("to %s and %s" % [TalkMenu._bare(String((ctx["store"] as Object).call(&"display_name", int(f[1])))), ctx.get("place_name", "")])
+		for e: Dictionary in ((ctx["log"] as Object).call(&"get_entries", 0, "active") if ctx.get("log", null) != null else []):
+			known.append_array(TalkMenu.names_in("%s. %s" % [e.get("title", ""), " ".join(PackedStringArray(e.get("notes", [e.get("objective", "")])))]))
+		var told: Array = said(r)
+		for t: String in told:
+			known.append_array(TalkMenu.names_in(t))
+		var rows: Array = []
+		var reached := _reach(talk, "first")
+		for id: String in reached:
+			rows.append(reached[id])
+			if id.begins_with("menu:where:"):
+				continue                         # (a way to a door: what one passes, and the sign over it)
+			for w: String in TalkMenu.names_in(String(reached[id])):
+				if not known.has(w) and not TalkMenu._title(w):
+					wrong.append([f[0], reached[id], w])
+					break
+			if id == "matters:folk" and not told.any(func(t: String) -> bool: return TalkMenu.names_in(String(reached[id])).all(func(w: String) -> bool: return TalkMenu.names_in(t).has(w))):
+				wrong.append([f[0], reached[id], "nobody told him of it"])
+		seen.append({"who": f[0], "said": told, "rows": rows})
+		if not seen[-1]["said"].is_empty() and TalkMenu.planted == "":
+			print("    first: ", seen[-1])
+		talk.close()
+		await process_frame
+	return wrong
+
+
+## MU17.
+func _work(talk: ResidentTalk, dl: ValleyDeeds) -> void:
+	var asked := 0
+	var wrong: Array = []
+	var words: Array = []
+	for k: String in KEYS:
+		talk.close()
+		talk.talking_key = ""
+		var r := talk.talk_to(dl.person_by_key(k))
+		if r.is_empty() or not ids(r["menu"]).has("hook:ask"):
+			continue
+		asked += 1
+		var on: Array = ids(r["page"])
+		var first: Array = said(r)
+		if on.has("hook:accept") or on.has("errand:ask") or on.has("hook:later") or not on.has("hook:ask"):
+			wrong.append([k, on])
+		r = talk.choose("hook:ask")
+		var terms: Array = said(r)
+		words.append([k, first, terms])
+		if ids(r["page"]) != ["hook:accept", "hook:later", "farewell"]:
+			wrong.append([k, ids(r["page"])])
+		for t: String in first + terms:
+			if t.contains("(") or t.contains("\"") or RegEx.create_from_string("[0-9]").search(t) != null or t.contains("days to do it in") or t.contains("{"):
+				wrong.append([k, t])
+		if terms.size() != 1 or terms[0].length() < 30:
+			wrong.append([k, terms])
+		r = talk.choose("hook:later")
+		if ids(r["menu"]).has("errand:ask") and not ids(r["page"]).has("errand:ask"):
+			wrong.append([k, "the other errand is out of reach", ids(r["page"])])
+		if ids(r["page"]).has("hook:ask") or ids(r["page"]).has("hook:accept") or said(r) == []:
+			wrong.append([k, "later", ids(r["page"])])
+	talk.close()
+	_ok("MU17", asked >= 3 and wrong.is_empty(), "work is asked for in two steps and in plain words", [asked, wrong.slice(0, 5)])
+	_write({"work": words})
+	for w: Array in words:
+		print("    ", w)
+	await process_frame
 
 
 func _greeted(where: String) -> void:

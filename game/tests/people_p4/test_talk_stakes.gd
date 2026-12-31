@@ -80,7 +80,7 @@ func _bed() -> void:
 	talk.choose("stake:bed")
 	TalkStakes.planted = ""
 	var less := sf.room_rate(FlagonRoom.INN_ID, slot)
-	_ok("TS2", less < rate and less >= rate / 2 and _row(FlagonRoom.TAKE).contains(str(less)) and _row("stake:bed") == "", "won: the lower price on the row and at the counter", [rate, less, _row(FlagonRoom.TAKE), _said()])
+	_ok("TS2", less < rate and less >= rate / 2 and _row(FlagonRoom.TAKE).contains(str(less)) and RegEx.create_from_string("[0-9]{2}:[0-9]{2}").search(_row(FlagonRoom.TAKE)) != null and _row("stake:bed") == "", "won: the lower price on the row and at the counter", [rate, less, _row(FlagonRoom.TAKE), _said()])
 	var again := TalkMenu.new()
 	again.from_dict(slot, JSON.parse_string(JSON.stringify(TalkMenu.register(v.session).to_dict(slot))))
 	_ok("TS2", JSON.stringify(again.tries(slot)) == JSON.stringify(_tries()) and not _tries().is_empty(), "and it is saved", _tries())

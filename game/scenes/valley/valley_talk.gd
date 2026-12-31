@@ -147,6 +147,20 @@ func _below() -> bool:
 	return host is LivingValley and bool(host.get(&"_in_dungeon"))
 
 
+static var planted_one_body := false      # tests only: as if whoever fights or drills had no body but his own
+
+
+## The body that is drawn for `a` while the encounters or the town's fighters show him, {} when his own is.
+func _stand_in(a: ValleyResidents.Agent) -> Dictionary:
+	if a == null or not a.hidden_as_duelist or planted_one_body or not host is LivingValley:
+		return {}
+	var row: Dictionary = (host as LivingValley).town_fighters().rows.get(a.eid, {})
+	var ce := (host as LivingValley).combat_encounters
+	var f: Dictionary = row.get("f", {}) if not row.is_empty() else (ce._targets_by_id.get("duelist_ser_aldric", {}) if ce != null and is_instance_valid(ce) and bool(a.act.get("duelist", false)) else {})
+	var actor: Variant = f.get("actor", null)
+	return f if actor is EncounterActor and is_instance_valid(actor) and (actor as EncounterActor).visible and (actor as EncounterActor).rig != null else {}
+
+
 ## Where he is to be spoken to: where his body stands. Ser Aldric in the yard is the encounters' duelist, and a bout moves
 ## him: measured to his post he could not be spoken to from beside him.
 func _stands_at(a: ValleyResidents.Agent) -> Vector3:
@@ -302,7 +316,9 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 			if String((menu[i] as Dictionary).get("id", "")) == "farewell" or String((menu[i] as Dictionary).get("id", "")).begins_with("attitude:"):
 				at = i
 				break
+		menu.insert(at, {"id": "hook:later", "label": ScreenWords.w("valley.talk.not_now")})
 		menu.insert(at, {"id": "hook:accept", "label": ScreenWords.w(ACCEPT_LABEL)})
+		menu.insert(at, {"id": "hook:ask", "label": String((_offer[npc] as Dictionary).get("reply", ScreenWords.w("valley.talk.what_do_you_need")))})
 		out["menu"] = menu
 	if _ask.has(npc):
 		out["menu"] = _ask_rows(out.get("menu", []), npc)
@@ -521,6 +537,9 @@ func _speaker_rig(npc: int) -> VoxelRig:
 		return _mounts().master_rig as VoxelRig
 	var r := _residents()
 	var a := r.agent(_resident_key(npc)) if r != null else null
+	var other := _stand_in(a)
+	if not other.is_empty():
+		return (other["actor"] as EncounterActor).rig as VoxelRig
 	return a.rig as VoxelRig if a != null and a.rig != null and is_instance_valid(a.rig) else null
 
 
@@ -555,8 +574,8 @@ func _hook_quest(npc: int) -> Dictionary:
 	return (s.get(&"quest_board") as ValleyQuestBoard).hook_quest(player_slot, 0, _giver_name(npc))
 
 
-## The giver's request hook (the grammar's `request.hook`, in their voice) and the work itself, by its board title
-## and clock. One hook line per conversation, as DialogueService allows.
+## The giver's request hook (the grammar's `request.hook`, in their voice), once in a conversation. The work itself is told when he
+## asks (_hook_terms).
 func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 	var lines: Array = resp.get("lines", [])
 	var has_hook := false
@@ -570,20 +589,53 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 		var t: String = svc.get(&"grammar").call(&"realise", "request.hook", c, svc.call(&"_seed", npc, "hook", 0), {"quirk_tics": false, "memory": svc.call(&"memory", pid)})
 		if t.strip_edges() != "":
 			lines.append({"who": npc, "text": t, "kind": "hook"})
-	if n.has("ask"):              # their own work, in their own words, not a notice's
-		lines.append({"who": npc, "text": "%s (%s.)" % [n["ask"], n["clock"]], "kind": "request"})
-		resp["lines"] = lines
-		return
-	var where := String(n.get("settlement_name", ""))
-	var days := int(n.get("days_said", n.get("days_remaining", 0)))      # cloud PR: -1, it hangs until somebody goes
-	var cb: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
-	cb["board"] = {"title": String(n.title), "where": (" in " + where) if where != "" and not bool(n.get("local", false)) else "",
-		"left": "" if String(n.get("clock", "")) == "" or days < 0 else (ScreenWords.w("valley.talk.less_than_a_day_left") if days <= 0 else (ScreenWords.w("valley.talk.a_day_left") if days == 1 else ScreenWords.w("valley.talk.days_left", {"days": VoiceWords.count(days, "day")})))}
-	var work := String(svc.get(&"grammar").call(&"realise", "request.board", cb, svc.call(&"_seed", npc, "board", 0), {"transforms": false, "memory": svc.call(&"memory", pid)}))
-	if String(n.get("way_words", "")) != "":
-		work += " " + String(n["way_words"])      # how it is done from here today (QuestWays)
-	lines.append({"who": npc, "text": work, "kind": "request"})
+	if String(n.get("first", "")) != "":              # their own work, and what it is about in one sentence of theirs: the rest when he asks (_hook_terms)
+		if not _ask.has(npc):
+			lines = lines.filter(func(x: Dictionary) -> bool: return String(x.get("kind", "")) != "hook")
+		lines.append({"who": npc, "text": String(n["first"]), "kind": "hook"})
 	resp["lines"] = lines
+
+
+## He asked what it is: the work as they would tell it, and by when in words of their own.
+func _hook_terms(npc: int) -> Dictionary:
+	var n: Dictionary = _offer[npc]
+	var svc := _service()
+	var pid := _player_person()
+	var cb: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	cb["board"] = {"objective": String(n.get("objective", ""))}
+	var say := func(symbol: String) -> String:
+		return String(svc.get(&"grammar").call(&"realise", symbol, cb, svc.call(&"_seed", npc, "board", 0), {"transforms": false, "memory": svc.call(&"memory", pid)}))
+	var parts: Array = []
+	if n.has("ask"):
+		parts.append(ValleyErrandTalk._bare(String(n["ask"])))
+	elif String(n.get("spoken", "")) != "":      # it is their own trouble: what happened, and what they want done
+		parts.append(String(n["spoken"]))
+		parts.append(String(n["objective"]))
+	else:
+		parts.append(say.call("request.board"))
+	parts.append(String(n.get("way_words", "")))      # how it is done from here today (QuestWays)
+	var days := int(n.get("days_said", n.get("days_remaining", 0)))      # cloud PR: -1, it hangs until somebody goes
+	if days >= 0 and String(n.get("clock", "")) != "":
+		cb["board"]["days"] = VoiceWords.count(days, "day")
+		parts.append(say.call("request.by." + ("today" if days == 0 else "tomorrow" if days == 1 else "days" if days < 4 else "week" if days < 8 else "later")))
+	return _hook_answer(npc, TalkMenu.spoken(" ".join(PackedStringArray(parts.filter(func(t: String) -> bool: return t.strip_edges() != "")))), "asked")
+
+
+## Not now. It stays theirs to ask another time.
+func _hook_later(npc: int) -> Dictionary:
+	_offer.erase(npc)
+	if _ask.has(npc):
+		return _regard_choice("regard:no")
+	return _hook_answer(npc, ScreenWords.w("valley.talk.another_time"), "later")
+
+
+func _hook_answer(npc: int, text: String, outcome: String) -> Dictionary:
+	var svc := _service()
+	var pid := _player_person()
+	var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": [{"who": npc, "text": text, "kind": "request"}],
+		"menu": svc.call(&"_menu", pid, npc, c, sess), "closed": false, "outcome": outcome}
 
 
 ## mount-b: one of Maud's topics. "heard" adds what the town is saying (the service's own rumours); "trade" closes
@@ -705,6 +757,10 @@ func _scene_choice(choice: String) -> Dictionary:
 	if choice.begins_with("regard:"): return _regard_choice(choice)  # cloud X rank: his answer to what they asked
 	if choice == "hook:turn_in":
 		return _turn_in(talking)
+	if choice == "hook:ask" and _offer.has(talking):
+		return _hook_terms(talking)
+	if choice == "hook:later" and _offer.has(talking):
+		return _hook_later(talking)
 	if choice != "hook:accept":
 		return {}
 	var npc := talking
@@ -725,8 +781,7 @@ func _scene_choice(choice: String) -> Dictionary:
 	var hud: Variant = host.get(&"hud")
 	if bool(res.get("ok", false)):
 		_offer.erase(npc)
-		var clock := String(res.get("clock", ""))
-		lines.append({"who": npc, "text": ScreenWords.w("valley.talk.then_its_yours_mind_the_clock", {"clock": (clock.left(1).to_upper() + clock.substr(1)).trim_suffix(".")}) if clock != "" else ScreenWords.w("valley.talk.then_its_yours"), "kind": "request"})
+		lines.append({"who": npc, "text": ScreenWords.w("valley.talk.then_its_yours"), "kind": "request"})
 		if hud != null and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
 			hud.call(&"show_toast", ScreenWords.w("valley.talk.written_in_your_journal", {"title": String(res.get("title", ""))}))
 	else:
@@ -851,6 +906,7 @@ func _speaker() -> Dictionary:
 	var yaw := 0.0
 	var turn := ValleyResidents.HEAD_YAW_MAX
 	var feet := Vector3.ZERO
+	var skip: Array[RID] = []
 	var put := scenes().placed(player_slot, talking_key) if talking < 0 and scenes() != null else {}
 	if not put.is_empty():
 		rig = put["rig"]
@@ -865,12 +921,21 @@ func _speaker() -> Dictionary:
 		yaw = ResidentTalk.yaw_toward(feet, me.global_position)
 	else:
 		var a := r.agent(talking_key) if r != null else null
-		if a == null or a.rig == null or not a.drawn:
+		var other := _stand_in(a)
+		if a == null or other.is_empty() and (a.rig == null or not a.drawn):
 			return {}
 		rig = a.rig
 		feet = a.pos
-		yaw = a.yaw if a.seated else ResidentTalk.yaw_toward(a.pos, me.global_position)
-		if not a.seated:
+		if not other.is_empty():         # Ser Aldric in the yard: it is this body one looks at
+			var actor := other["actor"] as EncounterActor
+			rig = actor.rig as VoxelRig
+			feet = actor.global_position
+			skip.append(actor.get_rid())
+			if other.get("collider", null) is CollisionObject3D:
+				skip.append((other["collider"] as CollisionObject3D).get_rid())
+		yaw = a.yaw
+		if not a.seated and held_key == a.key:
+			yaw = ResidentTalk.yaw_toward(feet, me.global_position)
 			turn = PI                    # they turn on their feet (_hold_tick)
 	if rig == null or not rig.visible:
 		return {}
@@ -879,7 +944,7 @@ func _speaker() -> Dictionary:
 		for o: ValleyResidents.Agent in r.agents:
 			if o.key != talking_key and o.drawn and o.rig != null and o.pos.distance_to(feet) < 5.0:
 				others.append(TalkLens.face_of(o.rig))
-	return {"face": TalkLens.face_of(rig), "yaw": yaw, "turn": turn, "others": others, "skip": [] as Array[RID]}
+	return {"face": TalkLens.face_of(rig), "yaw": yaw, "turn": turn, "others": others, "skip": skip}
 
 
 func _speaker_looks(yaw: float) -> void:
@@ -932,7 +997,8 @@ func _hold_begin() -> bool:
 	var a := r.agent(held_key) if r != null else null
 	if a == null:
 		return false
-	if r.external_hold.has(a.eid) and _talk_slots(r, a.eid).is_empty():
+	var held: Variant = r.external_hold.get(a.eid, null)
+	if held != null and not (held is Dictionary and (held as Dictionary).has("talk")):      # ({"talk": {}}: a room keeps them there to be spoken to)
 		return false                 # the bucket crew or the watch has them: they are not ours to stop
 	if not r.external_hold.has(a.eid):
 		r.external_hold[a.eid] = {"talk": {}}
@@ -964,6 +1030,9 @@ func _hold_tick(dt: float) -> void:
 		return
 	var want := _stand_yaw(a.pos, p.global_position)
 	a.yaw = wrapf(ValleyResidents._turn(a.yaw, want, FACE_TURN_RAD_S * dt), -PI, PI)
+	var other := _stand_in(a)
+	if not other.is_empty() and String(other.get("state", "")) == "idle":
+		other["yaw"] = wrapf(ValleyResidents._turn(float(other["yaw"]), want, FACE_TURN_RAD_S * dt), -PI, PI)
 
 
 func _hold_end() -> void:

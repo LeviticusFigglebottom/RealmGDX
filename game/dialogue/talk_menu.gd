@@ -36,6 +36,7 @@ const MOST_NAMES := 2                 # people one is asked about at a time: tho
 const KEEP_DAYS := 2                  # a line kept back is told within these days, or it is old
 const MOST_KEPT := 4
 const NAMES_MAX := 300
+const SETS_MAX := 60                 # so many sentences with several names in them are remembered
 const UNKNOWN := {"class": "question", "order": 5}
 const ABOUT := "topic:self"
 const GREETED := "greeted"
@@ -261,6 +262,10 @@ func _questions(ctx: Dictionary, offered: Array) -> Array:
 func _holds(ctx: Dictionary, now: Dictionary, r: Dictionary, ru: Dictionary) -> bool:
 	var id := String(r["id"])
 	var cls := String(ru["class"])
+	if ru.has("after") and String(now.get("chose", "")) != String(ru["after"]):
+		return false
+	if ru.has("not_with") and (now["offers"] as Array).any(func(o: Dictionary) -> bool: return String(o["id"]) == String(ru["not_with"])):
+		return false
 	if cls == "stake":
 		return _at_stake(ctx, id) and not _was_asked(ctx, id, {})
 	var kid := _is_kid(ctx)
@@ -284,7 +289,9 @@ func _holds(ctx: Dictionary, now: Dictionary, r: Dictionary, ru: Dictionary) -> 
 		return false
 	if id == "topic:rumours" and not _has_news(ctx):
 		return false
-	return planted == "names" or strangers_in(ctx, String(r.get("label", ""))).is_empty()
+	if planted == "names":
+		return true
+	return strangers_in(ctx, String(r.get("label", ""))).is_empty() and (not bool(ru.get("together", false)) or _heard_together(ctx, String(r.get("label", ""))))
 
 
 ## The service's own news, or what the town has to tell besides (`ctx["more_news"]`), which is one answer a day.
@@ -321,6 +328,7 @@ func choose(ctx: Dictionary, choice: String) -> Dictionary:
 		return {}
 	var ru := rule(choice)
 	now["last"] = choice
+	now["chose"] = choice
 	if choice.begins_with(TalkStakes.PREFIX):
 		return TalkStakes.take(self, ctx, choice, now["offers"])
 	if not choice.begins_with(PREFIX):
@@ -437,6 +445,10 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 			pieces.append(back)
 	(me["kept"] as Dictionary).erase(who)
 	pieces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
+	var tie := greets.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "personal_tie")
+	if not tie.is_empty() and int(said.get(GREETED, -1)) != day and _words(tie) + (_words(pieces[0]["lines"]) if not pieces.is_empty() else 0) > int(sf["most_words"]):
+		greets = tie                     # what he is to them comes before anything they want: the rest is said the next time
+		pieces.push_front({"kind": "personal_tie", "lines": [], "day": day, "rank": 0})
 	var one: Array = pieces[0]["lines"] if not pieces.is_empty() else []
 	var rest: Array = pieces.slice(1).filter(func(p: Dictionary) -> bool: return not (sf["everyday"] as Array).has(String(p["kind"])))
 	if not rest.is_empty():
@@ -517,13 +529,37 @@ func _one_of(ctx: Dictionary, list: String) -> String:
 	return String(all[at % all.size()])
 
 
+## `text` as it is said and not written: whole numbers under a hundred in words.
+static func spoken(text: String) -> String:
+	var ones: Array = doc()["numbers"]
+	var tens: Array = doc()["tens"]
+	var parts := text.split(" ")
+	for i in parts.size():
+		var bare := parts[i].rstrip(".,;:!?")
+		if not bare.is_valid_int() or bare.length() > 2:
+			continue
+		var n := int(bare)
+		var w: String = ones[n] if n < 20 else String(tens[n / 10]) + ("" if n % 10 == 0 else "-" + String(ones[n % 10]))
+		var start := i == 0 or parts[i - 1].right(1) in [".", "!", "?"]
+		parts[i] = (w.left(1).to_upper() + w.substr(1) if start else w) + parts[i].substr(bare.length())
+	return " ".join(parts)
+
+
 # ------------------------------------------------------------------ whom he knows of
 
 ## He has heard or read `text`: the people named in it can be asked about. `how`: "told" or "read"; `by` who said it, or what it stood in.
 func heard(slot: int, text: String, how := "told", by := "", day := 0) -> void:
 	var me := _of(slot)
 	var names: Dictionary = me["names"]
-	for w: String in names_in(text):
+	var here := names_in(text)
+	if how != "met" and here.size() > 1:
+		var sets: Array = me.get_or_add("sets", [])
+		here.sort()
+		if not sets.has(here):
+			sets.append(here)
+			if sets.size() > SETS_MAX:
+				sets.pop_front()
+	for w: String in here:
 		if not names.has(w):
 			while names.size() >= NAMES_MAX:
 				names.erase(names.keys()[0])
@@ -563,6 +599,13 @@ func strangers_in(ctx: Dictionary, label: String) -> Array:
 		if not names.has(w) and not String(ctx.get("place_name", "")).split(" ").has(w) and not _title(w):
 			out.append(w)
 	return out
+
+
+## Whether somebody has spoken of all those named in `label` in one breath: what is between three people is asked by one who was told
+## that there is something.
+func _heard_together(ctx: Dictionary, label: String) -> bool:
+	var need := names_in(label).filter(func(w: String) -> bool: return not _title(w) and not String(ctx.get("place_name", "")).split(" ").has(w))
+	return need.size() < 2 or (_of(int(ctx["slot"])).get("sets", []) as Array).any(func(s: Array) -> bool: return need.all(func(w: String) -> bool: return s.has(w)))
 
 
 static func _title(w: String) -> bool:
@@ -877,6 +920,8 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 			me[k] = _ints(dd[k])
 	if dd.get("lately") is Array:
 		me["lately"] = _ints(dd["lately"])
+	if dd.get("sets") is Array:
+		me["sets"] = (dd["sets"] as Array).filter(func(x: Variant) -> bool: return x is Array)
 	me["seq"] = int(dd.get("seq", 0))
 	me["today"] = int(dd.get("today", -1))
 	return {"ok": true, "error": ""}

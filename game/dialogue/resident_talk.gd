@@ -437,7 +437,7 @@ func _tick_lens() -> void:
 	if lens == null:
 		lens = TalkLens.new()
 		add_child(lens)
-	(sp.others as Array).append_array(_bodies_by(sp.face, me))
+	(sp.others as Array).append_array(_bodies_by(sp.face, me).filter(func(f: Vector3) -> bool: return f.distance_to(sp.face) > 0.2))      # (not the speaker's own)
 	var face: Vector3 = sp.face
 	var mine := TalkLens.face_of((me as RigActor).rig) if me is RigActor and (me as RigActor).rig != null else me.global_position + Vector3(0.0, 1.5, 0.0)
 	var speaker_changed := _shot_key == "" or _shot_speaker_key != talking_key

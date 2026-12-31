@@ -58,8 +58,8 @@ static func _words(id: String, rate := 0, have := 0, wake := "") -> String:
 
 
 ## "I'll take it" at another price (TalkStakes).
-static func take_label(rate: int) -> String:
-	return _words("take", rate)
+static func take_label(rate: int, wake: String) -> String:
+	return _words("take", rate, 0, wake)
 
 
 ## The hour a night begun at `minute` of the day ends ("07:00").
