@@ -6,7 +6,7 @@ if [ -z "$HUB_BG" ] && tr '\0' ' ' < /proc/$PPID/cmdline | grep -q run_new.py; t
 fi
 exec 9>/home/user/w/hub.lock; flock 9
 cd /home/user/w/hub || exit 1
-m="$1"; shift; git add -- "$@"
+m="$1"; shift; for f in "$@"; do case "$f" in *RES_*) sed -i -E "1s/\((final|closed)\)/(FINAL)/" "$f";; esac; done; git add -- "$@"
 ci() { # commit whatever has changed, a page may be rewritten while we wait
   git add -u; git diff --cached --quiet && return
   printf '%s\n\n<the attribution lines of your own session>\n' "$m" |

@@ -11,7 +11,7 @@ n=a.res or a.req+'_gt4'
 named=set()
 whole=[]
 for f in subprocess.run(['git','-C',R,'ls-tree','--name-only','origin/claude/cloud-hub','docs/cloud/gate/'],capture_output=True,text=True).stdout.split():
-    if '/RES_'+a.req in f and not f.endswith('_gt4.md'): named|=set(re.findall(r'\btest_\w+',re.sub(r'(?m)(Free|free:|are free).*','',subprocess.run(['git','-C',R,'show','origin/claude/cloud-hub:'+f],capture_output=True,text=True).stdout)))
+    if '/RES_'+a.req in f and not f.endswith('_gt4.md'): named|=set(re.findall(r'\btest_\w+',re.sub(r'(?m)(FREE|Free|free:|are free).*','',subprocess.run(['git','-C',R,'show','origin/claude/cloud-hub:'+f],capture_output=True,text=True).stdout)))
 if subprocess.run(['git','-C',R,'cat-file','-e',f'origin/claude/cloud-hub:docs/cloud/gate/RES_{n}.md'],stderr=subprocess.DEVNULL).returncode==0: raise SystemExit('already claimed: '+n)
 for f in subprocess.run(['git','-C',R,'ls-tree','--name-only','origin/claude/cloud-hub','docs/cloud/gate/'],capture_output=True,text=True).stdout.split():
     if '/RES_'+a.req in f and not f.endswith('_gt4.md'):
@@ -37,7 +37,7 @@ def job(i,s):
     if m: j.update(suite=m[1],args=['set='+m[2]])
     return j
 open(W+'/jobs.jsonl','a').write(''.join(json.dumps(job(i,s))+'\n' for i,s in enumerate(su)))
-if tree not in open(W+'/tc_queue').read().split(): open(W+'/tc_queue','a').write(tree+'\n')
+if not os.environ.get("NOIMP") and tree not in open(W+'/tc_queue').read().split(): open(W+'/tc_queue','a').write(tree+'\n')
 for s in su:
     if s not in('data_tools','overhaul') and len(subprocess.run(['git','-C',f'{W}/{tree}','ls-files',f'game/**/{s}.gd',f'game/{s}.gd'],capture_output=True,text=True).stdout.split())!=1: print('no single file for',s)
 subprocess.run([W+'/bin/sizes.py'],stdout=subprocess.DEVNULL); import time; time.sleep(4); subprocess.run([W+'/bin/show',a.req])

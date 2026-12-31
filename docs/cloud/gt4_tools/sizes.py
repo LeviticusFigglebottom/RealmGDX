@@ -9,8 +9,8 @@ D={(r['req'],r['label']) for r in R}|{(x['req'],x['label']) for x in map(json.lo
 o=[]
 for l in open(W+'jobs.jsonl').read().splitlines():
     j=json.loads(l)
-    if (j['req'],j['label']) not in D and ('mem' not in j or j.get('auto')) and j['suite'] not in('data_tools','overhaul'):
-        j['mem']=round(P[j['suite']]+0.5,1) if P.get(j['suite'],0)>0.4 else 4.7; j['auto']=1
+    if j.get('mem')!=99 and (j['req'],j['label']) not in D and ('mem' not in j or j.get('auto')) and j['suite'] not in('data_tools','overhaul'):
+        j['mem']=round(P[j['suite']]+0.2,1) if P.get(j['suite'],0)>0.4 else 4.0; j['auto']=1
         print(j['label'],j['mem'])
     o.append(json.dumps(j))
 open(W+'jobs.jsonl.new','w').write('\n'.join(o)+'\n'); os.replace(W+'jobs.jsonl.new',W+'jobs.jsonl')

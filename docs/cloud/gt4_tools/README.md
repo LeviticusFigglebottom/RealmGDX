@@ -16,3 +16,14 @@ Traps: a suite that starts a second game (test_region_close) needs 10 GB and lea
 - `imp.sh TREE PRIO`: holds the jobs of that prio and lower until TREE is imported, then lets them go.
 - For a core list shared by many: `core.py` (part 2 of 6: change the numbers and the sha), `helpers.py` (drops rows that another runner names), `redo.py ROW` (once more, and on the old build), `red.py old|new|open "text" ROW` (writes the red at the top of the page and drops its repeats), `olds SUITE` (what the hub knows of a suite's reds: ask it first).
 - Only scripts differ between two shas? Copy `game/.godot` and `game/bin/*.so` from an imported tree and touch `.go`: no import.
+
+## 31 December
+- **The box allows 13.35 GB, not the 15 it shows** (`dmesg | grep limit`). `run_new.py` now counts what each game really uses and keeps to 12.3; at most three beside each other.
+- `borrow.py FROM TO`: gives a new checkout the import of an old one in seconds and mends the list of classes. It refuses where an imported asset or native source differs. `OWNLIB=1` after `cloud_linux_toolchain.sh --no-import`, where only the native library or baked `.res` files differ.
+- `follow.py OLD NEW PRIO BASE [more suites]`: a lane has asked anew before you began: what waits moves to the newer request.
+- `NOIMP=1 take.py ...` when you borrow: else the import loop takes the tree at the same moment and leaves half an import.
+- `restart.sh`: after `hold.py on 0`; the runner cannot be restarted while games run, it loses them. `clean.sh`: finished checkouts go (2 GB each).
+- `dueltable.py`: the dungeons lane's table out of duel2's DUEL lines.
+- A run stopped with SIGTERM is dropped and never published; one stopped with SIGKILL goes again with 2.5 GB more.
+- Prio under 0.01 is not overtaken by smaller jobs. Never put `timeout` before `hub`: cut off, it leaves a lock and a half rebase.
+- Never start a second game by hand beside the runner: a hung smoke game cost two long suites.

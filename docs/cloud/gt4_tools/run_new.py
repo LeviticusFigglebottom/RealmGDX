@@ -2,8 +2,8 @@
 """GT4 job runner: jobs.jsonl in, results.jsonl out; renders and pushes each RES file as rows end."""
 import json,os,re,signal,subprocess,time,glob,datetime
 W='/home/user/w'; HUB=W+'/hub/docs/cloud'; GODOT='/home/user/.cache/realmgdx-cloud/godot/godot'
-MAXJ=4; MAXM=12.9
-BIG={'test_tree_felling':5.8,'test_overhaul_p6b_live_combat':5.6,'test_every_script_loads':2.6,'test_site_dungeon_play':5.2,'test_z_first_hour':5,'test_town_three_days':5}
+MAXJ=3; MAXM=12.3     # the cgroup allows 13.35 GB, all told
+BIG={'test_hamlet_board':6,'test_tree_felling':5.8,'test_overhaul_p6b_live_combat':5.6,'test_every_script_loads':2.6,'test_site_dungeon_play':5.2,'test_z_first_hour':5,'test_town_three_days':5}
 SMALL='test_soles test_saddle_fight test_overhaul_p6a_weapons test_bow_draw_pose test_projectile_aim test_windup_pose_face test_weapon_fit test_arm_clear test_hand_grip test_shoulder_attach test_cover test_anim_events test_at_ease test_data_packs test_panel_models'.split()
 def rd(p):
     for k in range(25):
@@ -15,7 +15,7 @@ def key(j): return j['req']+'|'+j['label']
 over={}
 def busy():
     return subprocess.run(['pgrep','-f','headless --path .*--import$'],stdout=subprocess.DEVNULL).returncode==0
-def mem(j): return over.get(key(j)) or j.get('mem') or BIG.get(j['suite']) or (0.6 if j['suite'] in SMALL else 3.8)
+def mem(j): return over.get(key(j)) or j.get('mem') or BIG.get(j['suite']) or (0.6 if j['suite'] in SMALL else 4.1)
 def find(tree,s):
     return subprocess.run(['git','-C',f'{W}/{tree}','ls-files',f'game/**/{s}.gd',f'game/{s}.gd'],capture_output=True,text=True).stdout.split()
 def cmdof(j):
@@ -61,7 +61,7 @@ def render(req):
     if os.path.exists(f'{W}/req/{req}.note'): note=open(f'{W}/req/{req}.note').read().strip()+'\n\n'
     final=not todo and not m.get('hold')
     ok=sum(r['verdict']=='PASS' for r in res)
-    o=f"# Result {m.get('name',req)} ({'final' if final else f'part, {now} UTC, {len(todo)} to come'})\n- branch: {m['branch']}; run on {', '.join(sorted({r['tree'] for r in res}) or [m['tree']])}; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)\n- {ok} pass, {len(res)-ok} not green; SCRIPT ERROR {sum(r['se'] for r in res)}\n\n{note}"
+    o=f"# Result {m.get('name',req)} ({'final' if final else f'part, {now} UTC, {len(todo)} to come'})\n- branch: {m['branch']}; run on {', '.join(sorted({r['tree'] for r in res}) or [m['tree']])}; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)\n- {ok} pass, {len(res)-ok} not green; SCRIPT ERROR {sum(r['se'] for r in res)}\n\n{note}"
     if res:
         o+='| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |\n|---|---|---|---|---|---|---|---|\n'
         for r in res: o+=f"| {r['label']} | {r.get('with','-')} | {r['verdict']} | {r['secs']} | {r['peak']} | {r['se']} | {r['leak']} | {r['tree']} |\n"
@@ -86,6 +86,7 @@ while True:
             os.killpg(p.pid,signal.SIGKILL); p.wait(); rc='timeout'
         if rc==-9 and key(j) not in over:
             over[key(j)]=min(mem(j)+2.5,9); del run[k]; print(time.strftime('%H:%M'),'memory kill, again',k,flush=True); continue
+        if rc==-15: del run[k]; print(time.strftime('%H:%M'),'stopped by hand, no verdict',k,flush=True); open(W+'/drop.jsonl','a').write(json.dumps(dict(req=j['req'],label=j['label']))+'\n'); jobs=[x for x in jobs if key(x)!=k]; continue
         if rc is not None: finish(j,rc,time.time()-t0,pk,log); del run[k]; ch.add(j['req'])
     waiting=sorted([j for j in jobs if key(j) not in run and key(j) not in FOREIGN and os.path.exists(f"{W}/{j['tree']}/.go")],key=lambda j:j.get('prio',5))
     for j in waiting:
@@ -94,7 +95,9 @@ while True:
         if any(a.get('alone') for a in act): break
         if j.get('alone') and act: break
         if len(act)>=MAXJ: break
-        if sum(max(mem(a),0) for a in act)+mem(j)>MAXM-(4.5 if busy() else 0): continue
+        if sum(max(mem(a),0) for a in fg)+sum(max(mem(x[1]),x[4]+0.2) for x in run.values())+mem(j)>MAXM-(4.5 if busy() else 0):
+            if j.get('prio',5)<0.01 and mem(j)<50: break      # what the lead wants first is not overtaken by smaller ones
+            continue
         c,w=cmdof(j); j['with']=w; log=f"{W}/logs/{j['req']}__{j['label']}.log"
         if c is None:
             open(log,'w').write(w); finish(j,'none: '+w,0,0,log); ch.add(j['req']); continue
