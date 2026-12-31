@@ -2,7 +2,7 @@
 - branch: claude/prod-pointer; run on 07ce3e49; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 2 pass, 1 not green; SCRIPT ERROR 0
 
-**test_roll_key: two rows red with two other games beside it on a slow box (270 s here, 116 to 143 s elsewhere).** It taps keys in real time, so this is no verdict yet: it runs again alone.
+**test_roll_key: GREEN, 13 of 13, alone on the box (199 s).** The RED in the table below is its first run, with two other games beside it: both RL3 rows failed there by the frame rate of a loaded box, not by the roll.
 Read from the code: the two reds are RL3, the new "three frames, the hitch, three frames". Each drawn frame now counts for at most 0.067 s towards ROLL_TAP_S = 0.2, so six frames stay a tap only where a frame takes less than about 33 ms on the mean (the hitch's own counted at 0.067, less still). A box that draws slower than that fails RL3 by the test's own clock, whatever the roll does. Drawing at a fixed 60 for RL3, as RL2 does, would take the box out of it.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
