@@ -2525,6 +2525,10 @@ func _exchange_open() -> bool:
 	return valley_gear != null and is_instance_valid(valley_gear) and valley_gear.is_exchange_open()
 
 
+## Tests only (test_mouse_every_card.gd): a card leaves the pointer caught, as it did until 31 December.
+static var planted_card_keeps_pointer := false
+
+
 func sync_modal_input_state(recapture_mouse := true) -> void:
 	var pause_open := pause_menu != null and pause_menu.visible
 	var valley_overlay_open := hud != null and hud.is_any_overlay_open()
@@ -2543,6 +2547,7 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 	var talk_open := hud_orchestrator != null and hud_orchestrator.is_dialogue_open()  # WS3: the talk panel
 	var choice_open := ValleyOrientation.is_asking(self)  # prod-first-look: the start choice
 	var exchange_open := _exchange_open()
+	var card_open := hud_orchestrator != null and hud_orchestrator.is_interaction_card_open()
 	var anvil_on := ValleyAnvil.is_on(self)               # cloud W: at the anvil his keys are the work's
 	var any_modal := anvil_on or on_the_road or exchange_open or pause_open or valley_overlay_open or station_open or encounter_open or wild_open or orch_modal_open or talk_open or choice_open
 
@@ -2599,6 +2604,7 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 		mo.set_reason(&"console", self, hud_orchestrator != null and hud_orchestrator.is_dev_console_open())
 		mo.set_reason(&"dialogue", self, talk_open)
 		mo.set_reason(&"road_choice", self, choice_open)
+		mo.set_reason(&"interaction_card", self, card_open and not planted_card_keeps_pointer)      # every shared card: a waystone, a trade, a rest, a court
 
 
 func _close_activity_station_if_open() -> void:
