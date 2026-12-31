@@ -12,3 +12,5 @@
 - `FAIL TW13 one gate before a fork: 1 faults  [free_cities:4 Pellaven: two gates 18 m apart at (-416.9, -2930.0) for two roads that part inside]`
 - `FAIL P9 planted: a scrap of an old wall is named`
 - `FAIL P8 planted: a hole in a yard is named`
+
+By reading, not tried: **P9 is the echo of TW11** (it asks for exactly one scrap after planting one, and the town it plants in has a real one: ask for one more than before). **P8 is most likely the test's:** it lowers a pad within 2 m of the first yard's middle; if no pad's middle lies there, nothing is planted. It should take the nearest pad. So three real faults in free_cities, two in frontier_colonies.
