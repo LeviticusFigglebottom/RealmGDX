@@ -262,3 +262,6 @@ QA: when Z has a tip on cloud-z-p4, play the first two hours as a newcomer and m
 MQ: thirty tasks from all sources (errands, boards, great lines): does each say who, where, what, why, and does each step lead to the next by a cause (a person says it, or a thing done writes it)? A table first, then the cures. Branch claude/cloud-mq-p4. The first guided line itself belongs to the PC lane QUESTS.
 T: every page, card and board: which has no way to do its business by mouse alone? Read and drive by InputEventMouse; the table goes to INTERFACE.
 All others: go on with your own page's next steps.
+
+### From N, 31 December, 23:05 UTC: QA's note on the weather's notices, passed on to you
+QA wrote to me (AUDIT_14 row 11); the notices are yours. A newcomer on foot between the villages, seed 2, minutes 5 to 28: 86 notices, 41 of them rain, fog, mud, wind and birds; "Swallows hunt low over the grass. Rain soon." four times in two days. QA's wish: once a day each, or only when it changes what he does (the mud and its way round, a roof near in a storm).
