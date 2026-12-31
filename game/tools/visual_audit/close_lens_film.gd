@@ -337,8 +337,9 @@ func _count(name: String) -> void:
 			s["notes"] = PackedStringArray()
 		if (s["notes"] as PackedStringArray).size() < 80:
 			var mid := _pc.actor.global_position - _from
-			s["notes"].append("%d %s at %.1f/%.1f/%.1f yaw %.0f %s arm %.2f of %.2f hips %.2f/%.2f own %.1f mix %.1f" % [s.n, kind, mid.x, mid.y, mid.z, rad_to_deg(_pc.cam_yaw),
-				"R" if _pc._in_room else "O", _pc.cam_hit_distance, _pc.room_lens.room_m, x, y, _pc.own_view_t, _pc._mix])
+			s["notes"].append("%d %s at %.1f/%.1f/%.1f yaw %.0f %s arm %.2f of %.2f hips %.2f/%.2f own %.1f mix %.1f, pitch %.2f of %.2f, fov %.0f of +%.0f, belt %.2f of %.2f up, lens %.2f up, %.2f off" % [s.n, kind, mid.x, mid.y, mid.z, rad_to_deg(_pc.cam_yaw),
+				"R" if _pc._in_room else "O", _pc.cam_hit_distance, _pc.room_lens.room_m, x, y, _pc.own_view_t, _pc._mix, cam.global_rotation.x, _pc.cam_pitch, cam.fov, _pc.room_lens.fov_add,
+				(_pc.actor.rig.bones[&"torso"] as Node3D).global_position.y - _pc.actor.global_position.y, _pc.room_lens._belt_y, cam.global_position.y - _pc.actor.global_position.y, -(cam.global_transform.affine_inverse() * (_pc.actor.rig.bones[&"torso"] as Node3D).global_position).z])
 	s["kind"] = kind
 	var state := 1 if is_out else (0 if there else int(s.was))
 	s.changes += int(state != int(s.was) and int(s.was) >= 0)

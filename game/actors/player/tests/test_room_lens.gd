@@ -157,8 +157,13 @@ func _run() -> void:
 	await physics_frame
 	var was: Vector3 = pc.room_lens.lens
 	pc.room_lens.lens = far_off + Vector3(0.5, 1.3, 0)
+	pc.room_lens._last = far_off
 	_ok("RL9", pc.room_lens._is_leaf(space, Vector3.BACK, 2.2), "the leaf of a door on its wall gives way")
 	_ok("RL9", not pc.room_lens._is_leaf(space, Vector3.FORWARD, 2.2), "a wall as thin does not")
+	pc.room_lens.lens = far_off + Vector3(2.0, 1.3, 0)
+	_ok("RL9", not pc.room_lens._is_leaf(space, Vector3.FORWARD, 2.2), "nor does it beside its end, as at a doorway")
+	_ok("RL8", not pc.room_lens._faces_away(space, far_off + Vector3(2.0, 1.3, -1.0), Vector3.FORWARD, PI - 1.0, 1.4) \
+		and pc.room_lens._faces_away(space, far_off + Vector3(2.0, 1.3, -1.0), Vector3.FORWARD, PI - 0.3, 1.4), "into a wall only with the view square from it")
 	pc.room_lens.lens = was
 	things.queue_free()
 	await _done(pc)

@@ -48,6 +48,7 @@ const SIDES: Array[float] = [-0.6, -0.28, 0.28, 0.6]     # beside him, for each 
 const LEAF_M := 0.16              # what is no thicker is a leaf, a board, a lamp
 const LEAF_NEAR_M := 2.2
 const LEAF_WIDE_M := 1.05          # ... and ends within so much
+const LEAF_HIGH_M := 2.25
 const LEAF_ALONE_M := 0.10        # hung on a wall (a door) it has one end only: then no thicker than this
 static var on := true             # (false: the lens of before; tests and films)
 static var _cut_mats: Array = []
@@ -130,8 +131,8 @@ func _ray(space: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3) -> float:
 	return a.distance_to(h["position"]) if not h.is_empty() else INF
 
 
-## How far along `way` from `from` the lens may stand. Sets `thin`-things passed in `past` (their distances).
-func _free(space: PhysicsDirectSpaceState3D, from: Vector3, way: Vector3, past: Array) -> float:
+## How far along `way` from `from` the lens may stand (`deep_in`: up to the far face of the wall behind it, _faces_away). Sets `thin`-things passed in `past` (their distances).
+func _free(space: PhysicsDirectSpaceState3D, from: Vector3, way: Vector3, past: Array, deep_in := false) -> float:
 	var at := 0.0
 	for _i in 4:
 		var h := _ray(space, from + way * at, from + way * reach)
@@ -146,7 +147,9 @@ func _free(space: PhysicsDirectSpaceState3D, from: Vector3, way: Vector3, past: 
 			if at >= reach:
 				return reach
 			continue
-		return maxf(h - WALL_CLEAR_M, minf(NEAR_M, h + deep - SLAB_IN_M))
+		if deep_in and deep > SLAB_IN_M + 0.05:
+			return maxf(h - WALL_CLEAR_M, minf(NEAR_M, h + deep - SLAB_IN_M))
+		return maxf(h - WALL_CLEAR_M, 0.0)
 	return maxf(at, 0.0)
 
 
@@ -200,6 +203,10 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	for look in LOOKS:
 		var a := _free(space, from, _way(yaw + look, up, side, slant), past if look == 0.0 else [])
 		got = minf(got, a + absf(look) * TURN_ROOM)
+	var tight := got < LEAST_M
+	if tight and _faces_away(space, from, _way(yaw, up, side, slant), yaw, tan(half) * aspect):
+		# his back to a wall and the view square from it: into its thickness, whose face is not drawn from there
+		got = maxf(got, _free(space, from, _way(yaw, up, side, slant), [], true))
 	# a door's jamb or a pillar close beside the lens fills a third of the picture: nearer to him it stands before that
 	var right := Basis(Vector3.UP, yaw).x * _want_side
 	var full := _way(yaw, up, _want_side, slant)
@@ -214,18 +221,18 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	_beside = move_toward(_beside, 1.0 if beside else 0.0, 3.0 * dt) if not snap else float(beside)
 	# the other shoulder, when there is more room behind it
 	var there := _free(space, from, _way(yaw, up, -_want_side, slant), []) if got < 0.95 and signf(side) == _want_side and absf(side) > 0.5 else 0.0
-	var over_there := there > got + 0.5
+	var over_there := there > got + (0.25 if tight else 0.5)
 	if not over_there and beside and absf(side) > 0.25 and signf(side) == _want_side:
 		# over the shoulder that has air beside it
 		var other := from + _way(yaw, up, -_want_side, slant) * arm * size
 		over_there = _ray(space, other, other - right * (BESIDE_M + 0.35)) == INF and _ray(space, from, other) == INF
 	_side_t = _side_t + dt if over_there else 0.0
-	if _side_t > 0.4 or snap and over_there:
+	if _side_t > (0.12 if tight else 0.4) or snap and over_there:
 		_want_side = -_want_side
 		_side_t = 0.0
 	# between two walls (a passage, a stair between its walls) near the middle, or the one beside the lens fills the picture
 	var narrow := _ray(space, _head, _head + right * PASSAGE_M) < INF and _ray(space, _head, _head - right * PASSAGE_M) < INF
-	_narrow = move_toward(_narrow, float(narrow), 4.0 * dt) if not snap else float(narrow)
+	_narrow = move_toward(_narrow, float(narrow), 5.0 * dt) if not snap else float(narrow)
 	var to_side := _want_side * minf(lerpf(1.0, IN_PASSAGE, _beside), lerpf(1.0, BETWEEN, _narrow))
 	side = move_toward(side, to_side, 4.5 * dt) if not snap else to_side
 	# the state
@@ -287,6 +294,18 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 			wall_way = -(w["normal"] as Vector3) if (w["normal"] as Vector3).dot(way) < 0.0 else w["normal"]
 
 
+## Whether the wall behind him is so square behind the view that no ray of the picture goes out past it: a lens in its thickness then
+## sees nothing but the room (aslant it saw the garden along the wall). `wide`: half the picture's width at one metre.
+func _faces_away(space: PhysicsDirectSpaceState3D, from: Vector3, way: Vector3, yaw: float, wide: float) -> bool:
+	_q.from = from
+	_q.to = from + way * NEAR_M
+	var h := space.intersect_ray(_q)
+	if h.is_empty() or absf((h["normal"] as Vector3).y) > 0.5:
+		return false
+	var n := ((h["normal"] as Vector3) * Vector3(1, 0, 1)).normalized()
+	return acos(clampf(absf(n.dot(Vector3(sin(yaw), 0.0, cos(yaw)))), 0.0, 1.0)) + atan(wide) < 1.5
+
+
 ## Whether what stands along `way_to` before the lens is a door's leaf, a board, a lamp: thin, and with an end near. A house's wall is
 ## neither, however thin it is (it faded, and the garden stood in the room).
 func _is_leaf(space: PhysicsDirectSpaceState3D, way_to: Vector3, far: float) -> bool:
@@ -308,7 +327,13 @@ func _is_leaf(space: PhysicsDirectSpaceState3D, way_to: Vector3, far: float) -> 
 	var ends := 0
 	for s: float in [1.0, -1.0]:
 		ends += int(_ray(space, at + across * s * LEAF_WIDE_M + n * 0.1, at + across * s * LEAF_WIDE_M - n * 0.5) == INF)
-	return ends == 2 or ends == 1 and deep <= LEAF_ALONE_M
+	return ends == 2 or ends == 1 and deep <= LEAF_ALONE_M and _over_it(space, at, n)
+
+
+## Air over a thing at a door's height: a leaf has it, a wall beside a doorway goes on to the ceiling.
+func _over_it(space: PhysicsDirectSpaceState3D, at: Vector3, n: Vector3) -> bool:
+	var top := Vector3(at.x, _last.y + LEAF_HIGH_M, at.z)
+	return _ray(space, top + n * 0.1, top - n * 0.5) == INF
 
 
 ## No higher than this may a lens at `at` look for his belt to stay in the picture (rad; `half`: half its angle).
