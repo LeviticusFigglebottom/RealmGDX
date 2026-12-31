@@ -1,7 +1,5 @@
-# Result 1231_174210_dungeons-king-p4_gt3 (part, 1 to come, 18:18 UTC, by GT3)
+# Result 1231_174210_dungeons-king-p4_gt3 (final, 18:21 UTC, by GT3)
 - branch: claude/prod-dungeons-trial-p4 @ 141b356d2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: roost.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 TABLE game out1 reader new won 10 of 10   [duel2_dodge_out1]
@@ -138,7 +136,36 @@ DUEL game out2 reader new seed 10: dead 20 s king 21% hero 0% phase 2 kit 2 king
 TABLE game out2 reader new won 0 of 10
 ```
 
-8 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+roost
+```
+ROOST tier 3 levels 3 ok false ["UNREACHABLE_ROOM:L0R01", "UNREACHABLE_ROOM:L0R02", "UNREACHABLE_ROOM:L0R03", "UNREACHABLE_ROOM:L0R04", "UNREACHABLE_ROOM:L0R05", "UNREACHABLE_HERO_ROOM:(396, 40, 268)", "UNREACHABLE_LINK:K01@(416, 40, 414)", "UNREACHABLE_POINT:key:lock1@(952, 24, 80)", "UNREACHABLE_POINT:lock:lock1@(495, 40, 202)", "UNREACHABLE_POINT:reward:0@(157, 40, 199)", "UNREACHABLE_POINT:secret:sec0@(315, 40, 190)", "UNREACHABLE_POINT:set_piece:L0R04@(908, 24, 396)", "UNREACHABLE_POINT:trap:trap1@(469, 40, 202)", "STAIR_FOOT_UNREACHABLE:L0E00:s1", "STAIR_TOP_UNREACHABLE:L0E00:s1", "STAIR_FOOT_UNREACHABLE:L0E05:s1", "STAIR_TOP_UNREACHABLE:L0E05:s1"]
+  room { &"id": "L0R04", &"lo": (816, 24, 304), &"hi": (1000, 92, 488), &"floor_y": 24, &"shape": "blob", &"role": "set_piece", &"purpose": "burnt_army", &"zone": 0, &"depth": 1, &"kind": "set_piece", &"exits": [(816, 24, 396), (908, 24, 304)], &"centre": (908, 24, 396) }
+  point { &"kind": "set_piece", &"purpose": "burnt_army", &"pos": (908, 24, 396), &"room": "L0R04" } origin (0, 0, 0)
+  y-14 ###############################
+  y-10 ###############################
+  y-6 ###############################
+  y-3 ###############################
+  y-2 ###############################
+  y-1 ###############################
+  y+0 ...............................
+  y+1 ...............................
+  y+2 ...............................
+  y+3 ...............................
+  y+4 ...............................
+  y+8 ...............................
+  y+16 ...............................
+ROOST tier 4 levels 3 ok false ["UNREACHABLE_ROOM:L0R01", "UNREACHABLE_ROOM:L0R02", "UNREACHABLE_ROOM:L0R03", "UNREACHABLE_ROOM:L0R04", "UNREACHABLE_ROOM:L0R05", "UNREACHABLE_ROOM:L0R06", "UNREACHABLE_ROOM:L0R07", "UNREACHABLE_ROOM:L0R08", "UNREACHABLE_ROOM:L0R09", "UNREACHABLE_ROOM:L0R10", "UNREACHABLE_HERO_ROOM:(395, 40, 652)", "UNREACHABLE_LINK:K01@(418, 40, 697)", "UNREACHABLE_LINK:K03@(397, 40, 398)", "UNREACHABLE_POINT:key:lock1@(128, 24, 843)", "UNREACHABLE_POINT:lock:lock1@(497, 40, 397)", "UNREACHABLE_POINT:mech:m_collapse0@(397, 40, 398)", "UNREACHABLE_POINT:reward:1@(363, 24, 187)", "UNREACHABLE_POINT:secret:sec1@(396, 40, 315)", "UNREACHABLE_POINT:set_piece:L0R06@(780, 24, 396)", "UNREACHABLE_POINT:trap:trap2@(396, 40, 574)", "UNREACHABLE_POINT:trap:trap4@(652, 24, 728)", "UNREACHABLE_POINT:trap:trap5@(471, 40, 397)", "STAIR_FOOT_UNREACHABLE:L0E03:s1", "STAIR_TOP_UNREACHABLE:L0E03:s1", "STAIR_FOOT_UNREACHABLE:L0E04:s1", "STAIR_TOP_UNREACHABLE:L0E04:s1"]
+  room { &"id": "L0R04", &"lo": (305, 40, 560), &"hi": (485, 103, 744), &"floor_y": 40, &"shape": "blob", &"role": "stair_down", &"purpose": "lower_roost", &"zone": 1, &"depth": 5, &"kind": "hero_room", &"exits": [(396, 40, 560), (305, 40, 652)], &"centre": (395, 40, 652) }
+  point {  } origin (0, 0, 0)
+ROOST tier 5 levels 3 ok false ["UNREACHABLE_ROOM:L0R01", "UNREACHABLE_ROOM:L0R02", "UNREACHABLE_ROOM:L0R03", "UNREACHABLE_ROOM:L0R04", "UNREACHABLE_ROOM:L0R05", "UNREACHABLE_ROOM:L0R06", "UNREACHABLE_ROOM:L0R07", "UNREACHABLE_ROOM:L0R08", "UNREACHABLE_ROOM:L0R09", "UNREACHABLE_ROOM:L0R10", "UNREACHABLE_ROOM:L0R11", "UNREACHABLE_ROOM:L0R12", "UNREACHABLE_HERO_ROOM:(138, 40, 396)", "UNREACHABLE_LINK:K01@(150, 40, 344)", "UNREACHABLE_LINK:K04@(396, 40, 397)", "UNREACHABLE_POINT:key:lock1@(141, 24, 908)", "UNREACHABLE_POINT:lock:lock1@(495, 40, 141)", "UNREACHABLE_POINT:mech:m_collapse1@(396, 40, 397)", "UNREACHABLE_POINT:reward:7@(908, 24, 142)", "UNREACHABLE_POINT:reward:8@(653, 24, 907)", "UNREACHABLE_POINT:reward:9@(873, 24, 847)", "UNREACHABLE_POINT:trap:trap0@(660, 24, 217)", "UNREACHABLE_POINT:trap:trap1@(212, 40, 396)", "UNREACHABLE_POINT:trap:trap6@(583, 24, 654)", "UNREACHABLE_POINT:trap:trap8@(396, 40, 320)", "UNREACHABLE_POINT:trap:trap9@(846, 24, 469)", "STAIR_FOOT_UNREACHABLE:L0E08:s1", "STAIR_TOP_UNREACHABLE:L0E08:s1"]
+  room { &"id": "L0R04", &"lo": (306, 24, 566), &"hi": (486, 87, 742), &"floor_y": 24, &"shape": "blob", &"role": "room", &"purpose": "servants_warren", &"zone": 0, &"depth": 1, &"kind": "room", &"exits": [(397, 24, 742), (486, 24, 654)], &"centre": (396, 24, 654) }
+  point {  } origin (0, 0, 0)
+ROOST tier 6 levels 3 ok false ["UNREACHABLE_ROOM:L0R01", "UNREACHABLE_ROOM:L0R02", "UNREACHABLE_ROOM:L0R03", "UNREACHABLE_ROOM:L0R04", "UNREACHABLE_ROOM:L0R05", "UNREACHABLE_ROOM:L0R06", "UNREACHABLE_ROOM:L0R07", "UNREACHABLE_ROOM:L0R08", "UNREACHABLE_ROOM:L0R09", "UNREACHABLE_ROOM:L0R10", "UNREACHABLE_ROOM:L0R11", "UNREACHABLE_ROOM:L0R12", "UNREACHABLE_HERO_ROOM:(138, 40, 396)", "UNREACHABLE_LINK:K01@(150, 40, 344)", "UNREACHABLE_POINT:key:lock1@(141, 24, 908)", "UNREACHABLE_POINT:key:lock2@(908, 24, 142)", "UNREACHABLE_POINT:lock:lock1@(846, 24, 495)", "UNREACHABLE_POINT:lock:lock2@(238, 40, 396)", "UNREACHABLE_POINT:reward:7@(653, 24, 907)", "UNREACHABLE_POINT:reward:8@(858, 24, 854)", "UNREACHABLE_POINT:trap:trap4@(583, 24, 654)", "UNREACHABLE_POINT:trap:trap7@(846, 24, 469)", "UNREACHABLE_POINT:trap:trap9@(397, 24, 728)", "STAIR_FOOT_UNREACHABLE:L0E08:s1", "STAIR_TOP_UNREACHABLE:L0E08:s1"]
+  room { &"id": "L0R04", &"lo": (306, 24, 566), &"hi": (486, 87, 742), &"floor_y": 24, &"shape": "blob", &"role": "room", &"purpose": "servants_warren", &"zone": 0, &"depth": 1, &"kind": "room", &"exits": [(397, 24, 742), (486, 24, 654)], &"centre": (396, 24, 654) }
+  point {  } origin (0, 0, 0)
+```
+
+9 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -150,3 +177,4 @@ TABLE game out2 reader new won 0 of 10
 | duel2_guard_out2 | PASS | 83 | 3.7 | 2 |
 | duel2_stranger_out1 | PASS | 71 | 3.7 | 2 |
 | duel2_stranger_out2 | PASS | 69 | 3.7 | 2 |
+| roost | PASS | 87 | 3.9 | 0 |
