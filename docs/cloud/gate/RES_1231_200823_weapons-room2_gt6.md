@@ -4,6 +4,30 @@
 
 taken by GT6: suites test_room_lens, test_room_lens_places, 20:09 UTC. **What is not named here is free.**
 
+**test_room_lens on e33b01d5, whole output (3 red; 6 on 6906f475):**
+```
+  [PASS] RL1 :: a small house, a host without one: 1525 ticks, his own eyes 0 %, 0 changes (0 while he looks round) 
+  [PASS] RL2 :: a small house, a host without one: cut in 0 ticks 
+  [PASS] RL2 :: a small house, a host without one: in the middle of the picture in 0 of 1525 ticks
+  [PASS] RL3 :: a small house, a host without one: at most 0.33 m in a tick (looks round at the door again after 1.37 s)
+  [PASS] RL1 :: a small house, a host with its own view: 1525 ticks, his own eyes 0 %, 0 changes (0 while he looks round) 
+  [PASS] RL2 :: a small house, a host with its own view: cut in 0 ticks 
+  [PASS] RL2 :: a small house, a host with its own view: in the middle of the picture in 0 of 1525 ticks
+  [PASS] RL3 :: a small house, a host with its own view: at most 0.33 m in a tick (looks round at the door again after 1.37 s)
+  [PASS] RL4 :: his back to the wall: arm 0.77, his own view 0.0, cut 0 
+  [PASS] RL4 :: the lens 0.76 m from his breast
+  [PASS] RL5 :: a post 1.1 m behind him: arm 2.69
+       in the niche: his own view 0.0, arm 4.00, changes 0
+  [PASS] RL6 :: into the niche and out: 0 changes, now 0.0
+  [PASS] RL1 :: the Flagon's upper floor: 2605 ticks, his own eyes 0 %, 0 changes (0 while he looks round) 
+  [FAIL] RL2 :: the Flagon's upper floor: cut in 32 ticks looks round in the passage after 0.00 s (hips -1.01, crown -0.78, arm 4.00)
+  [FAIL] RL2 :: the Flagon's upper floor: in the middle of the picture in 2575 of 2605 ticks
+  [FAIL] RL3 :: the Flagon's upper floor: at most 1.89 m in a tick (looks round in the landing after 2.92 s)
+       planted: a small house: 1506 ticks, his own eyes 58 %, 9 changes (8 while he looks round) looks round at the corner by the post after 0.72 s: in the picture; looks round at the corner by the post after 1.48 s: his eyes; to the end wall after 0.37 s: in the picture; looks round at the end wall after 1.63 s: his eyes; looks round at the end wall after 4.32 s: in the picture; looks round at the other corner after
+  [PASS] RL7 :: planted: the lens of before is seen to change or to cut him
+ROOM LENS: 17 checks, 3 failed
+```
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens | e33b01d5 | **FAIL** rc=3 | 189 | 3.6 | 0 |
