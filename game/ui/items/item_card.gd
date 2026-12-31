@@ -13,7 +13,7 @@ const BY_HAND := {"sew": "items.item_card.sewn_by_hand", "carve": "items.item_ca
 const BAND_WORDS := {"crude": "items.item_card.rough_work", "common": "items.item_card.plain_work", "fine": "items.item_card.fine_work", "masterwork": "items.item_card.a_masters_work"}
 
 
-## opts: {rival: ItemModel (what is worn in its place), count, price: String, note: String, slot: int}
+## opts: {rival: ItemModel (what is worn in its place), count, price: String, why: String (the price in a line), note: String, slot: int}
 static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> void:
 	var slot := int(opts.get("slot", 0))
 	var head := Page.line(GearCatalog.title(it) + (" (%d)" % int(opts["count"]) if int(opts.get("count", 1)) > 1 else ""), "HeadingLabel")
@@ -22,6 +22,8 @@ static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> vo
 	box.add_child(Page.line(kind_line(it), "SubtitleLabel"))
 	if String(opts.get("price", "")) != "":
 		box.add_child(Page.line(String(opts["price"])))
+	if String(opts.get("why", "")) != "":
+		box.add_child(Page.line(String(opts["why"]), "SubtitleLabel"))
 	box.add_child(HSeparator.new())
 	var rival: ItemModel = opts.get("rival", null)
 	var other := {}

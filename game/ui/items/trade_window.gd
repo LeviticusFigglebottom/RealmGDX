@@ -1,0 +1,719 @@
+extends ExchangeWindow
+## The one window every seller trades in. What they have stands on the left, what I have on the right, by kind, by name and
+## in the order I ask for; the thing looked at turns in the middle, set against what I wear, with its price and why it is
+## that. A press lays one on the counter and a press on the counter takes it back; the counter says who owes whom, and one
+## button makes the deal. What was sold can be had back for the same coin until I leave. Looking never moves anything.
+
+const UiArtT := preload("res://ui/kit/ui_art.gd")
+const Row := preload("res://ui/items/trade_row.gd")
+const Stage := preload("res://ui/items/thing_stage.gd")
+
+const KINDS := {
+	"all": [], "weapons": [&"weapon"], "armour": [&"shield", &"armour"], "clothes": [&"clothing"],  # theme-lint: ok (item kind token)
+	"food": [&"food", &"potion"], "other": [&"tool", &"curio"],  # theme-lint: ok (item kind token)
+}
+const SORTS: Array[String] = ["kind", "name", "price", "weight"]
+const LOW := 640.0                    # a canvas lower than this has no room for the picture
+
+var tab := "all"
+var sort := "kind"
+var find := ""
+var give: Array[int] = []             # ledger ids on the counter
+var take: Array[ItemModel] = []       # things of theirs on the counter
+var _their_rows: Array[Dictionary] = []      # {key, items, price, row}
+var _my_rows: Array[Dictionary] = []
+var _tabs: Page.WordRow
+var _find: LineEdit
+var _sort_btn: Button
+var _stage: Control
+var _picture: TextureRect
+var _stage_box: Control
+var _tray_give: HFlowContainer
+var _tray_take: HFlowContainer
+var _balance: Label
+var _purse_hdr: Label
+var _pack_hdr: Label
+var _ask: HBoxContainer               # "how many?", in the place of the balance while it is asked
+var _ask_n: SpinBox
+var _ask_of := {}
+
+
+func _build() -> void:
+	win = UiWindow.new()
+	win.name = "Window"
+	win.configure({realm_material = MATERIAL, max_size = Vector2(1480, 800), dock = UiWindow.DOCK_CENTER, scrim_alpha = 0.45, text_scale = text_scale, reserve_subtitle = true})
+	add_child(win)
+	win.close_requested.connect(close)
+	var body_box := win.content()
+	var bar := Page.WordRow.new()
+	bar.name = "Bar"
+	bar.separation = 12
+	body_box.add_child(bar)
+	_tabs = Page.WordRow.new()
+	_tabs.name = "Kinds"
+	_tabs.separation = 6
+	_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(_tabs)
+	var tools := HBoxContainer.new()
+	tools.add_theme_constant_override(&"separation", 8)
+	bar.add_child(tools)
+	_find = LineEdit.new()
+	_find.name = "Find"
+	_find.placeholder_text = ScreenWords.w("items.trade_window.find")
+	_find.custom_minimum_size = Vector2(150, 0)
+	_find.clear_button_enabled = true
+	_find.text_changed.connect(func(t: String) -> void:
+		find = t.strip_edges().to_lower()
+		_relist())
+	_find.text_submitted.connect(func(_t: String) -> void: _first().grab_focus())
+	tools.add_child(_find)
+	_sort_btn = Button.new()
+	_sort_btn.name = "Sort"
+	_sort_btn.pressed.connect(func() -> void:
+		sort = SORTS[(SORTS.find(sort) + 1) % SORTS.size()]
+		_relist())
+	tools.add_child(_sort_btn)
+
+	var row := HBoxContainer.new()
+	row.name = "Columns"
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override(&"separation", 14)
+	body_box.add_child(row)
+	_theirs = _side(row, &"Theirs", 1)
+	_their_hdr = _theirs.get_meta(&"hdr")
+	_purse_hdr = _theirs.get_meta(&"sub")
+	row.add_child(_middle())
+	_mine = _side(row, &"Mine", 1)
+	(_mine.get_meta(&"hdr") as Label).text = ScreenWords.w("items.exchange_window.your_pack")
+	_pack_hdr = _mine.get_meta(&"sub")
+	PadNav.attach(win, {on_close = _back, preferred = _first, on_tab = _step_tab})
+
+
+func _side(row: Control, p_name: String, _c: int) -> GridContainer:
+	var v := VBoxContainer.new()
+	v.name = p_name
+	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_stretch_ratio = 1.1
+	v.add_theme_constant_override(&"separation", 3)
+	row.add_child(v)
+	var h := Label.new()
+	h.theme_type_variation = &"SectionLabel"
+	v.add_child(h)
+	var sub := Label.new()
+	sub.theme_type_variation = &"SubtitleLabel"
+	sub.clip_text = true
+	sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	v.add_child(sub)
+	var well: Dictionary = Page.well(p_name + String(&"Well"), "InnerRecessPanel", 2)
+	(well["panel"] as Control).custom_minimum_size = Vector2(230, 0)
+	v.add_child(well["panel"])
+	var g := GridContainer.new()
+	g.columns = 1
+	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_theme_constant_override(&"v_separation", 2)
+	(well["list"] as VBoxContainer).add_child(g)
+	g.set_meta(&"hdr", h)
+	g.set_meta(&"sub", sub)
+	# A thing carried across lands on the counter, as a press on it does.
+	(well["panel"] as Control).set_drag_forwarding(Callable(), _can_drop, _dropped)
+	return g
+
+
+func _middle() -> Control:
+	var v := VBoxContainer.new()
+	v.name = "Middle"
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override(&"separation", 8)
+	var leaf := PanelContainer.new()
+	leaf.name = "Tag"
+	leaf.theme_type_variation = &"LeafPanel"
+	leaf.custom_minimum_size = Vector2(290, 0)
+	leaf.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	leaf.theme = Page.tag_theme(MATERIAL, false, null, text_scale)
+	leaf.clip_contents = true
+	v.add_child(leaf)
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override(&"separation", 4)
+	leaf.add_child(inner)
+	_stage_box = PanelContainer.new()
+	_stage_box.name = "Picture"
+	(_stage_box as PanelContainer).add_theme_stylebox_override(&"panel", _ground())
+	_stage_box.custom_minimum_size = Vector2(0, 168)
+	inner.add_child(_stage_box)
+	_stage = Stage.new()
+	_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_stage_box.add_child(_stage)
+	_picture = TextureRect.new()
+	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage_box.add_child(_picture)
+	var sc := ScrollContainer.new()
+	sc.name = "TagScroll"
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	inner.add_child(sc)
+	_card = VBoxContainer.new()
+	_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_card.add_theme_constant_override(&"separation", 3)
+	sc.add_child(_card)
+
+	var tray := PanelContainer.new()
+	tray.name = "Counter"
+	tray.theme_type_variation = &"InnerRecessPanel"
+	tray.set_drag_forwarding(Callable(), _can_drop, _dropped)
+	v.add_child(tray)
+	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override(&"separation", 4)
+	tray.add_child(tv)
+	var piles := HBoxContainer.new()
+	piles.add_theme_constant_override(&"separation", 12)
+	tv.add_child(piles)
+	_tray_take = _pile(piles, ScreenWords.w("items.trade_window.you_take"))
+	_tray_give = _pile(piles, ScreenWords.w("items.trade_window.you_give"))
+	_balance = Label.new()
+	_balance.name = "Balance"
+	_balance.theme_type_variation = &"HeadingLabel"
+	_balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_balance.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tv.add_child(_balance)
+	_ask = HBoxContainer.new()
+	_ask.name = "HowMany"
+	_ask.alignment = BoxContainer.ALIGNMENT_CENTER
+	_ask.add_theme_constant_override(&"separation", 8)
+	_ask.visible = false
+	tv.add_child(_ask)
+	_line = Label.new()
+	_line.name = "Says"
+	_line.theme_type_variation = &"SubtitleLabel"
+	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tv.add_child(_line)
+	_acts = Page.WordRow.new()
+	_acts.name = "Acts"
+	_acts.separation = 8
+	v.add_child(_acts)
+	return v
+
+
+static func _ground() -> StyleBox:
+	var b := StyleBoxFlat.new()
+	b.bg_color = (UiArtT.palette(MATERIAL)["ground"] as Color).darkened(0.35)
+	b.set_border_width_all(1)
+	b.border_color = Color(UiArtT.accent(MATERIAL), 0.5)
+	b.set_content_margin_all(4)
+	return b
+
+
+func _pile(row: Control, title: String) -> HFlowContainer:
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override(&"separation", 2)
+	row.add_child(v)
+	var h := Label.new()
+	h.theme_type_variation = &"SectionLabel"
+	h.text = title
+	v.add_child(h)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.custom_minimum_size = Vector2(0, 64)
+	v.add_child(sc)
+	var f := HFlowContainer.new()
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	f.add_theme_constant_override(&"h_separation", 4)
+	f.add_theme_constant_override(&"v_separation", 4)
+	sc.add_child(f)
+	return f
+
+
+func _fit_cols() -> void:
+	if _stage_box != null and is_inside_tree():
+		_stage_box.visible = Metrics.canvas_size(get_viewport()).y / maxf(1.0, text_scale) > LOW
+
+
+func _first() -> Control:
+	for r: Dictionary in _their_rows + _my_rows:
+		if is_instance_valid(r["row"]):
+			return r["row"]
+	return win.close_button
+
+
+## The back key takes the question away first, then what is typed, then the window.
+func _back() -> void:
+	if _ask.visible:
+		_shut_ask()
+	else:
+		close()
+
+
+# ------------------------------------------------------------------------------------------- the two lists
+
+func refresh() -> void:
+	var k: Dictionary = ItemSources.doc()["keepers"][shop.keeper]
+	win.set_title(String(k["title"]).substr(0, 1).to_upper() + String(k["title"]).substr(1), session.settlement_name(shop.place))
+	_their_hdr.text = ScreenWords.w("items.exchange_window.for_sale")
+	if _line.text == "":
+		_line.text = String(k["says"])
+	give = give.filter(func(i: int) -> bool: return gear.item(i) != null)
+	take = take.filter(func(it: ItemModel) -> bool: return it in shop.stock)
+	if _pick != null and not (_pick in shop.stock) and gear.item(_pick.item_id) == null:
+		_pick = null
+	_relist()
+
+
+func _relist() -> void:
+	var keep := _focus if _find == null or not _find.has_focus() else ""
+	_socks.clear()
+	for g: GridContainer in [_theirs, _mine]:
+		for c in g.get_children():
+			g.remove_child(c)
+			c.queue_free()
+	var all_theirs := _their_piles()
+	var all_mine := _my_piles()
+	_draw_tabs(all_theirs, all_mine)
+	_their_rows = _show(_theirs, all_theirs, ScreenWords.w("items.exchange_window.nothing_more"))
+	_my_rows = _show(_mine, all_mine, ScreenWords.w("items.trade_window.nothing_of_that_kind"))
+	_sort_btn.text = ScreenWords.w({"kind": "items.trade_window.by_kind", "name": "items.trade_window.by_name", "price": "items.trade_window.by_price", "weight": "items.trade_window.by_weight"}[sort])
+	if keep != "":
+		var to: Control = _socks[keep] if _socks.has(keep) else _first()
+		if to.is_inside_tree():
+			to.grab_focus()
+	_touch()
+
+
+## Alike things at one price are one line. The key names the first of them by its place on the boards.
+func _their_piles() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var at := {}
+	for i in shop.stock.size():
+		var it := shop.stock[i]
+		var key := PlayerGear.stack_key(it)
+		var cost := shop.ask(it)
+		if key != "":
+			key += "|%d|%s" % [cost, shop.was_mine(it)]
+			if at.has(key):
+				((out[int(at[key])])["items"] as Array).append(it)
+				continue
+			at[key] = out.size()
+		out.append({"key": "their:%d" % i, "items": [it], "price": cost, "no": ""})
+	return out
+
+
+func _my_piles() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for st: Dictionary in gear.stacks():
+		var its: Array = (st["ids"] as Array).map(func(i: int) -> ItemModel: return gear.item(i))
+		var no := shop.refuses(its[0], true)
+		out.append({"key": "mine:%d" % (its[0] as ItemModel).item_id, "items": its, "price": shop.pays(its[0]) if no == "" else 0, "no": no})
+	return out
+
+
+func _in_tab(it: ItemModel, id: String) -> bool:
+	if id == "back":
+		return shop.was_mine(it)
+	return id == "all" or GearCatalog.kind(it) in (KINDS[id] as Array)
+
+
+func _draw_tabs(a: Array[Dictionary], b: Array[Dictionary]) -> void:
+	var here: Array[String] = ["all"]
+	for id: String in KINDS.keys() + ["back"]:
+		if id != "all" and (a + b).any(func(p: Dictionary) -> bool: return _in_tab(p["items"][0], id)):
+			here.append(id)
+	if not tab in here:
+		tab = "all"
+	if _tabs.get_meta(&"here", []) != here:
+		_tabs.set_meta(&"here", here)
+		for c in _tabs.get_children():
+			_tabs.remove_child(c)
+			c.queue_free()
+		for id: String in here:
+			var t := Button.new()
+			t.name = "Kind_" + id
+			t.text = ScreenWords.w({"all": "items.trade_window.all", "weapons": "items.trade_window.weapons", "armour": "items.trade_window.armour", "clothes": "items.trade_window.clothes",  # theme-lint: ok (key of a word)
+				"food": "items.trade_window.food", "other": "items.trade_window.other", "back": "items.trade_window.sold_to_him"}[id])
+			t.pressed.connect(func() -> void: _to_tab(id))
+			_tabs.add_child(t)
+	for c in _tabs.get_children():
+		(c as Button).theme_type_variation = &"PrimaryButton" if String(c.name) == "Kind_" + tab else &""
+
+
+func _to_tab(id: String) -> void:
+	tab = id
+	_focus = ""
+	_relist()
+
+
+func _step_tab(d: int) -> void:
+	var here: Array = _tabs.get_meta(&"here", ["all"])
+	_to_tab(here[wrapi(here.find(tab) + d, 0, here.size())])
+	_first().grab_focus()
+
+
+func _show(g: GridContainer, piles: Array[Dictionary], bare: String) -> Array[Dictionary]:
+	var out := piles.filter(func(p: Dictionary) -> bool:
+		return _in_tab(p["items"][0], tab) and (find == "" or GearCatalog.title(p["items"][0]).to_lower().contains(find)))
+	var kinds: Array = GearCatalog.doc()["words"]["kinds"].keys()
+	var rank := func(p: Dictionary) -> Array:
+		var it: ItemModel = p["items"][0]
+		var nm := GearCatalog.title(it).to_lower()
+		match sort:
+			"name": return [nm, 0]
+			"price": return [-int(p["price"]), nm]
+			"weight": return [-it.effective_weight_kg(), nm]
+		return [kinds.find(String(GearCatalog.kind(it))), nm]
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
+		var a: Array = rank.call(x)
+		var b: Array = rank.call(y)
+		return a[0] < b[0] if a[0] != b[0] else (a[1] < b[1] if a[1] != b[1] else String(x["key"]) < String(y["key"])))
+	for p: Dictionary in out:
+		var it: ItemModel = p["items"][0]
+		var key := String(p["key"])
+		var mine := key.begins_with("mine")
+		var r := Row.new(key, text_scale)
+		r.show_item(it)
+		r.tooltip_text = ""
+		r.words = GearCatalog.title(it)
+		r.price = str(p["price"]) if String(p["no"]) == "" else ""
+		r.weight = ScreenWords.w("items.trade_window.kilos", {"n": _kg(it.effective_weight_kg())})
+		r.worn = mine and gear.slot_of(it.item_id) != ""
+		r.quiet = String(p["no"]) != ""
+		p["row"] = r
+		_socks[key] = r
+		r.focus_entered.connect(func() -> void:
+			_focus = key
+			_choose(it, mine))
+		r.mouse_entered.connect(func() -> void: _choose(it, mine))
+		r.pressed.connect(func() -> void: lay(key, 1))
+		r.asked.connect(func(what: StringName, _s: ItemSocket) -> void:
+			if what == &"drop":
+				strike()
+			else:
+				ask_how_many(key))
+		g.add_child(r)
+	if out.is_empty():
+		g.add_child(Page.empty_state(Page.line(bare, "SubtitleLabel")))
+	return out
+
+
+static func _kg(v: float) -> String:
+	return "%.1f" % v if v < 10.0 and absf(v - roundf(v)) > 0.05 else "%.0f" % v
+
+
+func _pile_of(key: String) -> Dictionary:
+	for p: Dictionary in _my_rows if key.begins_with("mine") else _their_rows:
+		if String(p["key"]) == key:
+			return p
+	return {}
+
+
+func _on_counter(it: ItemModel) -> bool:
+	return it in take or it.item_id in give and gear.item(it.item_id) == it
+
+
+func _loose(p: Dictionary) -> Array:
+	return (p["items"] as Array).filter(func(it: ItemModel) -> bool: return not _on_counter(it))
+
+
+# ------------------------------------------------------------------------------------------- the counter
+
+## Lays `n` of a line on the counter. A thing he will not have stays where it is, and he says why.
+func lay(key: String, n := 1) -> int:
+	var p := _pile_of(key)
+	if p.is_empty():
+		return 0
+	_choose(p["items"][0], key.begins_with("mine"))
+	if String(p["no"]) != "":
+		_say(String(p["no"]))
+		return 0
+	var loose := _loose(p)
+	for i in mini(n, loose.size()):
+		if key.begins_with("mine"):
+			give.append((loose[i] as ItemModel).item_id)
+		else:
+			take.append(loose[i])
+	_touch()
+	return mini(n, loose.size())
+
+
+func lift(it: ItemModel, all := false) -> void:
+	var alike := func(o: ItemModel) -> bool: return o == it or (all and PlayerGear.stack_key(o) != "" and PlayerGear.stack_key(o) == PlayerGear.stack_key(it))
+	if it in take:
+		take = take.filter(func(o: ItemModel) -> bool: return not alike.call(o))
+	else:
+		give = give.filter(func(i: int) -> bool: return not alike.call(gear.item(i)))
+	_touch()
+
+
+func clear_counter() -> void:
+	give.clear()
+	take.clear()
+	_touch()
+
+
+## What a man would call the lumber in his pack: arms and armour he neither wears nor has to hand, worth no more than what
+## he wears in their place. It is only laid on the counter; the deal is his to make.
+func spare_things() -> Array[int]:
+	var out: Array[int] = []
+	for p: Dictionary in _my_piles():
+		for it: ItemModel in p["items"]:
+			if String(p["no"]) != "" or not GearCatalog.kind(it) in [&"weapon", &"shield", &"armour"] or it.promoted or it.custom_name != "":  # theme-lint: ok (item kind token)
+				continue
+			if gear.slot_of(it.item_id) != "" or gear.quick_cell_of(it.item_id) != 0 or it.item_id in give:
+				continue
+			var worn := gear.rival_of(it)
+			if worn != null and worn != it and GearCatalog.price_cp(it) <= GearCatalog.price_cp(worn):
+				out.append(it.item_id)
+	return out
+
+
+func strike() -> Dictionary:
+	if give.is_empty() and take.is_empty():
+		return {"ok": false}
+	var r := shop.deal(give.duplicate(), take.duplicate())
+	if not bool(r["ok"]):
+		_say(String(r["error"]))
+		_draw_balance()
+		return r
+	give.clear()
+	take.clear()
+	var net := int(r["net_cp"])
+	_line.text = GearCatalog.word("sold") % VoiceWords.money(net) if net > 0 and int(r["cost_cp"]) == 0 else (GearCatalog.word("bought") % VoiceWords.money(-net) if net < 0 and int(r["get_cp"]) == 0 else ScreenWords.w("items.trade_window.done"))
+	changed.emit()
+	refresh()
+	return r
+
+
+## (The one thing looked at, bought or sold by itself: what the old window's button did.)
+func act() -> Dictionary:
+	if _pick == null:
+		return {"ok": false}
+	give.assign([_pick.item_id] if _pick_mine else [])
+	take.assign([] if _pick_mine else [_pick])
+	return strike()
+
+
+func verb() -> String:
+	return ScreenWords.w("items.trade_window.deal")
+
+
+func ask_how_many(key: String) -> void:
+	var p := _pile_of(key)
+	var n := _loose(p).size() if not p.is_empty() else 0
+	if n < 2 or String(p["no"]) != "":
+		lay(key, 1)
+		return
+	_ask_of = {"key": key}
+	for c in _ask.get_children():
+		_ask.remove_child(c)
+		c.queue_free()
+	var l := Label.new()
+	l.text = ScreenWords.w("items.trade_window.how_many", {"n": n})
+	_ask.add_child(l)
+	for step: Array in [[&"Fewer", "-", -1], [&"More", "+", 1]]:
+		var b := Button.new()
+		b.name = step[0]
+		b.text = step[1]
+		b.custom_minimum_size = Vector2(40, 0)
+		b.pressed.connect(func() -> void: _ask_n.value += int(step[2]))
+		_ask.add_child(b)
+		if step[0] == &"Fewer":
+			_ask_n = SpinBox.new()
+			_ask_n.name = "Count"
+			_ask_n.min_value = 1
+			_ask_n.max_value = n
+			_ask_n.value = 1
+			_ask_n.get_line_edit().text_submitted.connect(func(_t: String) -> void: _asked_done.call_deferred())
+			_ask.add_child(_ask_n)
+	var every := Button.new()
+	every.name = "All"
+	every.text = ScreenWords.w("items.trade_window.all_of_them")
+	every.pressed.connect(func() -> void:
+		_ask_n.value = n
+		_asked_done())
+	_ask.add_child(every)
+	var ok := Button.new()
+	ok.name = "LayDown"
+	ok.text = ScreenWords.w("items.trade_window.lay_down")
+	ok.theme_type_variation = &"PrimaryButton"
+	ok.pressed.connect(_asked_done)
+	_ask.add_child(ok)
+	_ask.visible = true
+	_balance.visible = false
+	_line.visible = false
+	(_ask.get_node("More") as Button).grab_focus.call_deferred()
+
+
+func _asked_done() -> void:
+	if not _ask.visible:
+		return
+	var n := int(_ask_n.value)
+	_shut_ask()
+	lay(String(_ask_of["key"]), n)
+
+
+func _shut_ask() -> void:
+	_ask.visible = false
+	_balance.visible = true
+	_line.visible = true
+	var key := String(_ask_of.get("key", ""))
+	if _socks.has(key):
+		(_socks[key] as Control).grab_focus()
+
+
+## Everything the counter changes, with the lists left standing where they were scrolled.
+func _touch() -> void:
+	for p: Dictionary in _their_rows + _my_rows:
+		var r: Row = p["row"]
+		var n := _loose(p).size()
+		if r.left != n:
+			r.left = n
+			r.queue_redraw()
+	for f: HFlowContainer in [_tray_give, _tray_take]:
+		for c in f.get_children():
+			f.remove_child(c)
+			c.queue_free()
+	var mine: Array[ItemModel] = []
+	for i in give:
+		mine.append(gear.item(i))
+	_fill_pile(_tray_give, mine, true)
+	_fill_pile(_tray_take, take, false)
+	_draw_card()
+	_draw_acts()
+	_draw_balance()
+	_fit_cols()
+
+
+func _fill_pile(f: HFlowContainer, things: Array[ItemModel], mine: bool) -> void:
+	var at := {}
+	for it: ItemModel in things:
+		var key := PlayerGear.stack_key(it)
+		if key != "" and at.has(key):
+			(at[key] as ItemSocket).count += 1
+			continue
+		var s := ItemSocket.new("tray:%d" % f.get_child_count(), 56.0)
+		s.show_item(it)
+		s.name = "Laid%d" % f.get_child_count()
+		if key != "":
+			at[key] = s
+		s.pressed.connect(func() -> void: lift(it))
+		s.asked.connect(func(_w: StringName, _s: ItemSocket) -> void: lift(it, true))
+		s.mouse_entered.connect(func() -> void: _choose(it, mine))
+		s.focus_entered.connect(func() -> void: _choose(it, mine))
+		f.add_child(s)
+
+
+func _draw_balance() -> void:
+	var purse := session.purse.coin(slot)
+	var led := gear.ledger
+	var kg := float(led.slot_state(slot).get("encumbrance_kg", 0.0))
+	var after := kg
+	for it: ItemModel in take:
+		after += it.effective_weight_kg()
+	for i in give:
+		after -= gear.item(i).effective_weight_kg()
+	_purse_hdr.text = ScreenWords.w("items.trade_window.his_purse", {"money": VoiceWords.money(maxi(0, shop.day_purse() - shop.paid_today()))})
+	_pack_hdr.text = ScreenWords.w("items.trade_window.my_purse", {"money": VoiceWords.money(purse), "kg": _kg(maxf(0.0, after)), "most": _kg(ItemLedger.CARRY_CAPACITY_KG)})
+	var b := _acts.get_node_or_null("ActButton") as Button
+	if give.is_empty() and take.is_empty():
+		_balance.text = ScreenWords.w("items.trade_window.bare_counter")
+		if b != null:
+			b.disabled = true
+		return
+	var o := shop.offer(give, take)
+	var net := int(o["net_cp"]) if o.has("net_cp") else 0
+	if net > 0:
+		_balance.text = ScreenWords.w("items.trade_window.he_pays", {"money": VoiceWords.money(net)})
+	elif net < 0:
+		_balance.text = ScreenWords.w("items.trade_window.you_pay", {"money": VoiceWords.money(-net)})
+	else:
+		_balance.text = ScreenWords.w("items.trade_window.even")
+	if b != null:
+		b.disabled = not bool(o["ok"])
+	if String(o.get("error", "")) != "":
+		_line.text = String(o["error"])
+		_line.set_meta(&"complaint", true)
+	elif _line.has_meta(&"complaint"):
+		_line.remove_meta(&"complaint")
+		_line.text = ScreenWords.w("items.trade_window.fair")
+
+
+func _draw_acts() -> void:
+	if _acts.get_child_count() == 0:
+		var b := Button.new()
+		b.name = "ActButton"
+		b.theme_type_variation = &"PrimaryButton"
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.text = verb()
+		b.pressed.connect(func() -> void: strike())
+		_acts.add_child(b)
+		var c := Button.new()
+		c.name = "ClearButton"
+		c.text = ScreenWords.w("items.trade_window.take_back")
+		c.pressed.connect(clear_counter)
+		_acts.add_child(c)
+		var j := Button.new()
+		j.name = "SpareButton"
+		j.text = ScreenWords.w("items.trade_window.spare")
+		j.pressed.connect(func() -> void:
+			give.append_array(spare_things())
+			_line.text = ScreenWords.w("items.trade_window.spare_said")
+			_touch())
+		_acts.add_child(j)
+	(_acts.get_node("ClearButton") as Button).disabled = give.is_empty() and take.is_empty()
+	(_acts.get_node("SpareButton") as Button).disabled = spare_things().is_empty()
+
+
+func _choose(it: ItemModel, mine: bool) -> void:
+	if it == _pick:
+		return
+	_pick = it
+	_pick_mine = mine
+	for key: String in _socks:
+		var s: ItemSocket = _socks[key]
+		if is_instance_valid(s) and s.chosen != (s.item == it):
+			s.chosen = s.item == it
+			s.queue_redraw()
+	_draw_card()
+
+
+func _say(line: String) -> void:
+	if line != "":
+		_line.text = line
+
+
+func _draw_card() -> void:
+	for c in _card.get_children():
+		_card.remove_child(c)
+		c.queue_free()
+	var modelled: bool = _stage.call(&"shows", _pick)
+	_stage.visible = modelled
+	_picture.visible = not modelled
+	_picture.texture = GearIcon.tex(GearIcon.key_of(_pick)) if _pick != null else null
+	_stage.call(&"show_thing", _pick)
+	if _pick == null:
+		_card.add_child(Page.empty_state(Page.line(ScreenWords.w("items.trade_window.look"), "SubtitleLabel")))
+		return
+	var note := ""
+	var price := ""
+	if _pick_mine:
+		var no := shop.refuses(_pick, true)
+		price = GearCatalog.word("gives") % VoiceWords.money(shop.pays(_pick)) if no == "" else ""
+		note = no if no != "" else shop.why(_pick, true)
+	else:
+		price = ScreenWords.w("items.trade_window.he_asks", {"money": VoiceWords.money(shop.ask(_pick))})
+		note = shop.why(_pick, false)
+	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "why": note, "ledger": gear.ledger})
+
+
+func _can_drop(_at: Vector2, data: Variant) -> bool:
+	return data is Dictionary and String((data as Dictionary).get("kind", "")) == "thing" and String((data as Dictionary)["from"]).contains(":")
+
+
+func _dropped(_at: Vector2, data: Variant) -> void:
+	var from := String((data as Dictionary)["from"])
+	if from.begins_with("tray"):
+		lift(((data as Dictionary)["socket"] as ItemSocket).item)
+	else:
+		lay(from, 1)

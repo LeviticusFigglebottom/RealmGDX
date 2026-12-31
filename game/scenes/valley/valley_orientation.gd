@@ -1115,10 +1115,32 @@ func _sync_card() -> void:
 	_beat_sig = sig
 	var l := line()
 	if l != null and l.has_slot(slot):
-		ov.call(&"set_quest_beat", slot, {} if bool(b.get("hidden", false)) else b)
+		# The step is told once, on the journal's card (owner, 31 Dec: no card stands in the corner); the aim line and the
+		# mark on the compass stay. The offer has its own panel and the journal.
+		ov.call(&"set_quest_beat", slot, {})
+		_tell_step(l, b)
 		# The valley starts with the arrival beats off the card (LivingValley._bind_hud_orchestrator); while the line
 		# owns the card it is shown, and it goes quiet again when the line ends.
 		ov.call(&"set_suppressed_reason", &"live_clean_start", not l.is_active(slot) or ValleyArrival.is_arriving(host))
+
+
+var _told_step := ""
+
+
+func _tell_step(l: OrientationLine, b: Dictionary) -> void:
+	var sid := String(b.get("step_id", ""))
+	if sid == "" or sid == "offer":
+		return
+	var step := "%s|%s" % [sid, b.get("lesson", "")]
+	if step == _told_step:
+		return
+	var fresh := _told_step == "" and int(b.get("step_index", 0)) == 0
+	var read_before := _told_step == "" and not fresh          # a saved journey opened again: he has read it
+	_told_step = step
+	var orch: Variant = host.get(&"hud_orchestrator")
+	if read_before or orch == null or not is_instance_valid(orch):
+		return
+	(orch as WorldHudOrchestrator).tell_task(String(b.get("title", "")), String(b.get("card", b.get("body", ""))), goal_line(), &"begun" if fresh else &"moved")
 
 
 func _wire_ui() -> void:
