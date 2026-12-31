@@ -352,7 +352,7 @@ func _play_menu_foley(action: StringName = &"button_click") -> Dictionary:
 		return {"ok": false, "source": "none"}
 	var was_muted := AudioServer.is_bus_mute(0)
 	var s_val := schema_config.active_seed if schema_config != null else 42
-	var rec := sound_bank.play_ui(action, s_val, player_slot, SoundBank.BUS_SFX, 0.0, 1.0)
+	var rec := sound_bank.play_ui(WorldAudioBridge.UI_FOLEY_CUES.get(action, action), s_val, player_slot, SoundBank.BUS_SFX, 0.0, 1.0)
 	if was_muted or DisplayServer.get_name() == "headless":
 		AudioServer.set_bus_mute(0, true)
 	if bool(rec.get("ok", false)) or rec.has("resolved_name"):
@@ -420,6 +420,7 @@ func ensure_initialized() -> void:
 
 	# 2. Build live UiSkin themes ("neutral" for menu chrome + active theme skin)
 	_load_graphics_settings()
+	GraphicsQuality.apply_preset(GraphicsQuality.chosen(prefs_store, player_slot))      # the title is drawn as he chose, like the valley
 	_rebuild_themes()
 
 	# 3. Build scene hierarchy
@@ -697,7 +698,7 @@ func select_theme(theme_id: String) -> Dictionary:
 	}
 
 
-## Whether New Journey has the page part `id` ("experience", "origin") under the chosen setting: a setting with a town of
+## Whether New Journey has the page part `id` ("experience", "origin", "world": the game's worlds and what becomes of them) under the chosen setting: a setting with a town of
 ## its own lists what it has ("new_journey:<id>" in its structures/town.json `offers`).
 func _setting_has(id: String) -> bool:
 	return ThemeTown.offers_in(active_theme_id, "new_journey:" + id)
@@ -1482,24 +1483,8 @@ func load_credits_markdown() -> String:
 # ------------------------------------------------------------------------------
 
 func _load_graphics_settings() -> void:
-	if prefs_store != null and prefs_store.has_pref("display.render_distance"):
-		var rd := int(prefs_store.get_pref(player_slot, "display.render_distance"))
-		if rd <= 128:
-			graphics_settings["quality"] = "Low"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["shadow_quality"] = "Low"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["foliage_density"] = "Low"  # l10n: ok (a value the settings file keeps)
-		elif rd <= 192:
-			graphics_settings["quality"] = "Medium"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["shadow_quality"] = "Medium"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["foliage_density"] = "Medium"  # l10n: ok (a value the settings file keeps)
-		elif rd <= 320:
-			graphics_settings["quality"] = "High"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["shadow_quality"] = "High"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["foliage_density"] = "High"  # l10n: ok (a value the settings file keeps)
-		else:
-			graphics_settings["quality"] = "Ultra"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["shadow_quality"] = "High"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["foliage_density"] = "Ultra"  # l10n: ok (a value the settings file keeps)
+	if prefs_store != null:
+		_say_quality(GraphicsQuality.preset_name(GraphicsQuality.chosen(prefs_store, player_slot)))
 	var cur_fps := Engine.max_fps
 	if cur_fps in FPS_CAP_VALUES:
 		graphics_settings["fps_cap"] = cur_fps  # l10n: ok (a value the settings file keeps)
@@ -1528,30 +1513,18 @@ func _apply_graphics_settings() -> void:
 			elif gq_scr.has_method(&"set_quality_tier"):
 				gq_scr.call(&"set_quality_tier", q_tier)
 
+func _say_quality(label: String) -> void:
+	graphics_settings["quality"] = label  # l10n: ok (a value the settings file keeps)
+	graphics_settings["shadow_quality"] = "High" if label == "Ultra" else label  # l10n: ok (a value the settings file keeps)
+	graphics_settings["foliage_density"] = label  # l10n: ok (a value the settings file keeps)
+
+
 func set_graphics_quality_preset(preset_label: String) -> void:
 	if not (preset_label in GRAPHICS_QUALITY_OPTIONS):
 		return
-	graphics_settings["quality"] = preset_label  # l10n: ok (a value the settings file keeps)
-	var rd_target := 256
-	match preset_label:
-		"Low":
-			graphics_settings["shadow_quality"] = "Low"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["foliage_density"] = "Low"  # l10n: ok (a value the settings file keeps)
-			rd_target = 128
-		"Medium":
-			graphics_settings["shadow_quality"] = "Medium"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["foliage_density"] = "Medium"  # l10n: ok (a value the settings file keeps)
-			rd_target = 192
-		"High":
-			graphics_settings["shadow_quality"] = "High"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["foliage_density"] = "High"  # l10n: ok (a value the settings file keeps)
-			rd_target = 256
-		"Ultra":
-			graphics_settings["shadow_quality"] = "High"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["foliage_density"] = "Ultra"  # l10n: ok (a value the settings file keeps)
-			rd_target = 384
-	if prefs_store != null and prefs_store.has_pref("display.render_distance"):
-		prefs_store.set_pref(player_slot, "display.render_distance", rd_target, true, is_host_caller)
+	_say_quality(preset_label)
+	if prefs_store != null and prefs_store.has_pref(GraphicsQuality.KEY):
+		prefs_store.set_pref(player_slot, GraphicsQuality.KEY, preset_label.to_lower(), true, is_host_caller)
 	_apply_graphics_settings()
 
 
@@ -1672,7 +1645,7 @@ func _on_settings_pref_changed(key: String, value: Variant) -> void:
 	prefs_changed.emit(player_slot, key, value)
 	if key == "accessibility.text_size":
 		_rebuild_themes()
-	elif key == "display.render_distance":
+	elif key == GraphicsQuality.KEY:
 		_load_graphics_settings()
 	elif key == "accessibility.motion_reduction" and _backdrop != null and is_instance_valid(_backdrop):
 		_backdrop.set("motion_scale", 0.0 if bool(value) else 1.0)
@@ -2529,7 +2502,10 @@ func _preset_picture(pid: String) -> Texture2D:
 func _build_realm_page() -> void:
 	_build_experience_row()
 
-	_wizard_body.add_child(_label(ScreenWords.w("menu.the_world_it_happens_in"), &"SectionLabel"))
+	var worlds: Array = schema_config.preset_order.filter(func(p: String) -> bool:      # a pack for another setting; the game's own worlds, where the setting has them
+		return PackPresets.fits(p, active_theme_id) and (_setting_has("world") or schema_config.pack_presets.has(p)))
+	if not worlds.is_empty():
+		_wizard_body.add_child(_label(ScreenWords.w("menu.the_world_it_happens_in"), &"SectionLabel"))
 	var grid := GridContainer.new()
 	grid.name = "RealmCards"
 	grid.columns = 3
@@ -2543,9 +2519,8 @@ func _build_realm_page() -> void:
 	grid.add_theme_constant_override(&"v_separation", 12)
 	_wizard_body.add_child(grid)
 
-	for pid: String in schema_config.preset_order:
-		if not PackPresets.fits(pid, active_theme_id):      # a pack for another setting
-			continue
+	grid.visible = not worlds.is_empty()
+	for pid: String in worlds:
 		var card := PanelContainer.new()
 		card.name = "RealmCard_%s" % pid
 		card.theme_type_variation = &"CardPanel"
@@ -2640,7 +2615,8 @@ func _build_realm_page() -> void:
 	_preset_forecast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	seed_row.add_child(_preset_forecast_lbl)
 	_wizard_body.add_child(_custom_line())
-	_wizard_body.add_child(_forecast_line())
+	if _setting_has("world"):
+		_wizard_body.add_child(_forecast_line())
 
 	_build_setting_row()
 	_sync_preset_cards()
@@ -2764,8 +2740,8 @@ func _update_preset_forecast_label(run_live := false) -> void:
 	var preset_lbl := realm_name()
 	_sync_custom_line()
 	if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl) and not _on_origin_page():
-		_wizard_status_lbl.text = ScreenWords.w("menu.seed", {"preset_lbl": preset_lbl, "active_seed": int(schema_config.active_seed)})
-	if _preset_forecast_lbl == null or not is_instance_valid(_preset_forecast_lbl):
+		_wizard_status_lbl.text = ScreenWords.w("menu.seed", {"preset_lbl": preset_lbl if _setting_has("world") else String(theme_registry.get_pack(active_theme_id).get("name", active_theme_id)), "active_seed": int(schema_config.active_seed)})
+	if _preset_forecast_lbl == null or not is_instance_valid(_preset_forecast_lbl) or not _setting_has("world"):
 		return
 	var fc := schema_config.run_forecast(schema_config.active_seed, 0) if run_live else schema_config.get_last_forecast()
 	if fc.is_empty():
@@ -3038,12 +3014,12 @@ func _build_experience_row() -> void:
 	var hint := _label("", &"SubtitleLabel", true)
 	hint.name = "ExperiencePitch"
 	hint.text = ScreenWords.w("menu.choose_one_or_leave_it_you") if experience_id == "" \
-		else ScreenWords.w("menu.press_it_again_to_decide_when", {"label": String(JourneyExperiences.find(experience_id).get("label", ""))})
+		else ScreenWords.w("menu.press_it_again_to_decide_when", {"label": ScreenWords.row("new_game.way.%s.name" % experience_id, String(JourneyExperiences.find(experience_id).get("label", "")))})
 	_wizard_body.add_child(hint)
 	_wizard_body.add_child(row)
 	for e: Dictionary in exps:
 		var eid := String(e["id"])
-		row.add_child(CardButton.build("Experience_%s" % eid, String(e.get("label", eid)), [String(e.get("pitch", ""))], {
+		row.add_child(CardButton.build("Experience_%s" % eid, ScreenWords.row("new_game.way.%s.name" % eid, String(e.get("label", eid))), [ScreenWords.row("new_game.way.%s.line" % eid, String(e.get("pitch", "")))], {
 			"selected": eid == experience_id, "text_scale": _effective_text_scale(),
 			"on_press": func() -> void:
 				_play_menu_foley(&"button_click")
@@ -3231,7 +3207,7 @@ func _folk_group_row(town: Array) -> Control:
 			continue
 		var b := Button.new()
 		b.name = "Folk_%s" % gid
-		b.text = String(g["label"])
+		b.text = ScreenWords.row("new_game.folk." + gid, String(g["label"]))
 		b.toggle_mode = true
 		b.focus_mode = Control.FOCUS_ALL
 		b.set_pressed_no_signal(gid == _folk_group)

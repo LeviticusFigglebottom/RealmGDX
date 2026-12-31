@@ -34,6 +34,11 @@
       "doc": "Perspective, vertical field of view, and first-person camera bob (GAPS G-33, docs/RIG.md)."
     },
     {
+      "id": "graphics",
+      "label": "Graphics",
+      "doc": "How finely the world is drawn: one preset for the whole picture."
+    },
+    {
       "id": "display",
       "label": "Display",
       "doc": "Client draw distance, window mode, vertical sync, and overall UI scale."
@@ -347,6 +352,22 @@
       "scope": "per_player",
       "per_player": true,
       "doc": "When true, lock_on toggles the target lock; when false the lock holds only while lock_on is held (COMBAT_CONTROLS_AUDIT_SPEC 2.5, 7.3)."
+    },
+    {
+      "key": "graphics.quality",
+      "type": "enum",
+      "default": "auto",
+      "values": [
+        "auto",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ],
+      "group": "graphics",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Preset for the whole picture. auto = nothing chosen yet: High, or Medium on a card with less than 6 GB of memory (GraphicsQuality.chosen)."
     },
     {
       "key": "display.render_distance",

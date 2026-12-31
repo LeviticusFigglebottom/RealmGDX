@@ -9,6 +9,7 @@ extends Node3D
 
 const LAIRS_PER_TICK := 1              # a new lair builds its crowds: one a tick is enough
 const TRIES := 14
+const AT_ONCE_M := 60.0
 
 var world: Object = null
 var world_seed := 1
@@ -33,6 +34,7 @@ var _towns: Array = []
 var _biomes: Dictionary = {}
 var _wait := 0.0
 var _torn := false
+var _models := {}                      # species -> the worker that makes its models (-1: they are made)
 
 
 func setup(p_world: Object, opts: Dictionary = {}) -> void:
@@ -68,6 +70,20 @@ static func for_plan(p_world: Object, seed_v: int, p_knobs: Dictionary) -> WildM
 	return m
 
 
+## Where in the country a lair lies, of the whole country.
+func all_lairs() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if not enabled():
+		return out
+	var n := ceili((world.get(&"world_bounds") as Rect2).size.x * 0.5 / float(_doc["cell_m"]))
+	for cz in range(-n, n + 1):
+		for cx in range(-n, n + 1):
+			var l := plan(cx, cz)
+			if not l.is_empty():
+				out.append(l["at"])
+	return out
+
+
 ## The share of cells with a lair in them (knob monsters.pressure).
 func chance() -> float:
 	return float((_doc.get("chance", {}) as Dictionary).get(String(knobs.get("monsters.pressure", "low")), 0.42))
@@ -75,6 +91,10 @@ func chance() -> float:
 
 func teardown() -> void:
 	_torn = true
+	for sp: String in _models:
+		if int(_models[sp]) >= 0:
+			WorkerThreadPool.wait_for_task_completion(int(_models[sp]))
+	_models.clear()
 	for id: int in lairs.keys():
 		_drop(id)
 	for b: Variant in visitors.values():
@@ -130,13 +150,26 @@ func tick(dt: float, points: Array) -> void:
 				var pl := plan(cx + dx, cz + dz)
 				if pl.is_empty() or (bool(pl.night_only) and not is_night() and not has_grave(String(pl.species))) or kept_in(String(pl.species)):
 					continue
-				if Vector2(p.x - float(pl.at.x), p.z - float(pl.at.y)).length() > reach:
+				var far := Vector2(p.x - float(pl.at.x), p.z - float(pl.at.y)).length()
+				var ready := models_of(String(pl.species), far < AT_ONCE_M)       # asked while its lair is still too far to be raised
+				if far > reach or not ready:
 					continue
 				if _raise(id, pl):
 					built += 1
 
 
 const OPEN_WOODS := 0.12               # of RegionDesign.woods, 0..1
+## Whether the models of `species` are made. The first asking has a worker make them: the first lair of a kind made them in the frame it was
+## raised in (17 ms). Without a display nothing is drawn and nobody waits. `now`: he is so near that nothing may be seen to appear.
+func models_of(species: String, now := false) -> bool:
+	if not visuals:
+		return true
+	if not _models.has(species):
+		_models[species] = WorkerThreadPool.add_task(DungeonBestiary.warm.bind([{"species": species}]), false, "a lair's models")
+	if int(_models[species]) >= 0 and (now or WorkerThreadPool.is_task_completed(int(_models[species]))):
+		WorkerThreadPool.wait_for_task_completion(int(_models[species]))
+		_models[species] = -1
+	return int(_models[species]) < 0
 
 
 ## Whether the sky keeps `species` at home now.
@@ -355,6 +388,9 @@ func _data() -> MonsterData:
 
 func _raise(id: int, pl: Dictionary) -> bool:
 	var at: Vector2 = pl.at
+	var rg := world.get(&"region") as RegionPager
+	if is_instance_valid(rg) and not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(at) and not rg.collision_live(at.x, at.y):
+		return false                      # nor is its rock: none is set down where a wall will stand
 	if not bool(world.call(&"is_walkable", Vector3(at.x, float(world.call(&"ground_y_at", at.x, at.y)), at.y))):
 		return false                      # its ground is not in yet
 	var cur := RealmRng.Cursor.new(world_seed, id, RealmRng.STREAM_MON_SPAWN, 5000)

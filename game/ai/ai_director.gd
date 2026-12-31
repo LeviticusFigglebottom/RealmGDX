@@ -111,6 +111,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 
 	var culture := String(world.get(&"culture_id")) if world != null else "hearthfolk"
 	if visuals:
+		AiVoxelModels.warm()
 		rigs = CrowdRigFactory.new(bool(opts.get("threaded_rigs", true)), StringName(culture))
 	var common := {
 		"rigs": rigs,
@@ -158,7 +159,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		rf.setup(des as RegionDesign, rlook as RegionBiomeLook, world_seed)
 		region_fauna = RegionFaunaView.new()
 		add_child(region_fauna)
-		region_fauna.setup(rf, {"visuals": visuals, "soil_fn": _soil_for_prints, "ground_fn": Callable(world, &"ground_y_at"),
+		region_fauna.setup(rf, {"visuals": visuals, "soil_fn": _soil_for_prints, "creatures": roadside_travellers.creatures() if roadside_travellers != null else [], "ground_fn": Callable(world, &"ground_y_at"),
 			"hour_fn": func() -> float: return clock.hour_f() if clock != null else 12.0, "weather_fn": _fauna_weather})
 	if bool(opts.get("ai_residents", true)):
 		residents = ValleyResidents.new()
@@ -293,18 +294,21 @@ func _fauna_weather() -> Dictionary:
 		"season_t": float(posmod(int((ws as Object).get(&"day")), maxi(1, int((ws as Object).get(&"season_days"))))) / float(maxi(1, int((ws as Object).get(&"season_days")))) if bool((ws as Object).get(&"knob_seasons")) else 0.5}
 
 
-## The barrow's beasts (the valley world's DungeonBestiary, when it has one), for their fight calls.
+## Who fights near the listener, for their calls: the lairs of the wilds, and the beasts of the dungeon he stands in (a
+## site's own level, else the barrow). One does not silence the other.
 func _barrow_fighters() -> Array:
-	var wm: Variant = wild if wild != null else world.get(&"wild_monsters") if world != null and is_instance_valid(world) else null
-	if wm != null and is_instance_valid(wm) and not (wm as WildMonsters).all().is_empty():
-		var rows: Array = []
+	var rows: Array = []
+	var here := world != null and is_instance_valid(world)
+	var wm: Variant = wild if wild != null else world.get(&"wild_monsters") if here else null
+	if wm != null and is_instance_valid(wm):
 		for w: Variant in (wm as WildMonsters).all():
 			rows.append_array((w as WildBestiary).get_lock_on_candidates())
-		return rows
-	var b: Variant = world.get(&"dungeon_bestiary") if world != null and is_instance_valid(world) else null
-	if b != null and is_instance_valid(b) and b is DungeonBestiary:
-		return (b as DungeonBestiary).get_lock_on_candidates()
-	return []
+	if here:
+		var ear := _listener()
+		var b: Variant = world.call(&"bestiary_at", ear["pos"]) if not ear.is_empty() and world.has_method(&"bestiary_at") else world.get(&"dungeon_bestiary")
+		if b is DungeonBestiary and is_instance_valid(b):
+			rows.append_array((b as DungeonBestiary).get_lock_on_candidates())
+	return rows
 
 
 ## The soundscape's diurnal layers and their captions ("[Crickets chirp...]") follow this clock, which follows the
@@ -462,6 +466,29 @@ func _sound_bank() -> SoundBank:
 	return valley.get(&"sound_bank") as SoundBank if is_instance_valid(valley) else null
 
 
+## After hours that passed behind a card, a call a frame before the card goes, and not all in the first frame he sees (some
+## 100 ms): the sky the people go by, then everybody where the new hour has them; in that order, as `tick` does it (else they are
+## put in their places twice). False when no hour jumped, or all is done. The next tick finds it done.
+func settle_hour() -> bool:
+	if _torn_down or clock == null or residents == null:
+		return false
+	clock.advance(0.0)
+	if not clock.jumped():
+		_sky_settled = false
+		return false
+	if weather_life != null and not _sky_settled:
+		_sky_settled = true
+		weather_life.tick(0.0)
+		return true
+	_sky_settled = false
+	clock.consume_jump()
+	residents.settle()
+	return true
+
+
+var _sky_settled := false
+
+
 func tick(dt: float, in_dungeon: bool = false) -> void:
 	if _torn_down or clock == null:
 		return
@@ -494,9 +521,10 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		pts.append(a.global_position)
 		threats.append({"pos": a.global_position, "gait": WildlifeHerds.gait_of(a), "scent": weather_life.scent() if weather_life != null else 1.0})
 		var sit_v: Variant = a.get(&"sitting")
-		if sit_v is StringName and (sit_v as StringName) != &"":
+		var on := a.get(&"bench") as BenchSeat          # (his from the moment he goes to it)
+		if on != null or sit_v is StringName and (sit_v as StringName) != &"":
 			var slot_v: Variant = a.get(&"slot")
-			sitters.append({"slot": int(slot_v) if (slot_v is int) else sitters.size(), "pos": a.global_position})
+			sitters.append({"slot": int(slot_v) if (slot_v is int) else sitters.size(), "pos": on.at if on != null else a.global_position})
 	# The red stags of the combat encounters read each slot's own gait from the target rows the valley hands the
 	# encounter; this is the fallback for a caller that hands it none.
 	if combat != null and is_instance_valid(combat) and not threats.is_empty() and &"player_gait" in combat:

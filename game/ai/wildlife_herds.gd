@@ -127,6 +127,8 @@ func setup(p_world: Object, opts: Dictionary = {}) -> void:
 		_flee[String(a["id"])] = a["flee_m"]
 	var rg: Variant = world.get(&"region") if world != null else null
 	streamed = rg != null
+	if rg is RegionPager:
+		(rg as RegionPager).rock_shown.connect(_rock_came)
 	_place_all(opts.get("landmarks", {}) as Dictionary)
 
 
@@ -187,6 +189,8 @@ func _place_ok(p: Vector2, species := "", edges := true) -> bool:
 		if p.distance_to(k["c"] as Vector2) < float(k["r"]):
 			return false
 	if HandBars.barred(p, false):          # lane DG: no beast stands in a wall a player set
+		return false
+	if not (species in ["birds", "crow"]) and _rock(p):
 		return false
 	if world != null:
 		var ls: Variant = world.get(&"landscape")
@@ -835,9 +839,39 @@ func _leave_town(a: Animal) -> void:
 	a.t = 0.0                    # nowhere level to go: looks again in two seconds
 
 
+func _rock(p: Vector2) -> bool:
+	return world != null and world.has_method(&"rock_at") and bool(world.call(&"rock_at", p.x, p.y))
+
+
+## A block's rock has come in (RegionPager.rock_shown): what grazed there stands beside it now, or is gone where there is no room.
+func _rock_came(rect: Rect2) -> void:
+	for a: Animal in animals.duplicate():
+		if a.species in ["birds", "crow"] or not rect.has_point(a.pos) or not _rock(a.pos):
+			continue
+		var to := Vector2.INF
+		for k in 14 * 8:
+			var q := a.pos + Vector2.RIGHT.rotated(TAU * float(k & 7) / 8.0) * float((k >> 3) + 1)
+			if not _rock(q) and _place_ok(q, a.species):
+				to = q
+				break
+		if to == Vector2.INF:
+			animals.erase(a)
+			continue
+		a.pos = to
+		a.home = to
+		a.walk_to = Vector2.INF
+		a.y = _ground(to.x, to.y)
+
+
 ## One step to `to` on the way to `goal`, round the walls and pits hands have made (lane DG). False once it has come no
 ## further for a second.
 func _go(a: Animal, to: Vector2, goal: Vector2, dt: float) -> bool:
+	if a.lift <= 1.5 and not (a.species in ["birds", "crow"]):
+		var past := WalkRound.by_rock(a.pos, to)
+		if past != to:
+			a.pushed += dt * (1.0 if past == a.pos else 0.25)
+			a.pos = past
+			return a.pushed < 1.0
 	if a.lift > 1.5 or a.species in ["birds", "crow"] and a.state == FLEE or not HandBars.about(a.pos):
 		a.pos = to
 		return true

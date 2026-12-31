@@ -7,7 +7,7 @@ extends SceneTree
 ##        (0.75 m between them) the hand may be, in at most one wind-up of eight
 ##        A low wide wind-up is told by the limb that starts it: where the body names it (`tells`, by clip, tools/creatures/
 ##        make_monsters.py), one of the named must be unhidden and in the picture at every moment, instead of the head
-##   BC7  what is named has come at least TOLD_M from where it was, and it is printed which part told; planted: the basilisk
+##   BC10 what is named has come at least TOLD_M from where it was, and it is printed which part told; planted: the basilisk
 ##        with nothing named but his head, which the hero hides
 ##   BC2  planted: with the lens of a man's size (`_big` held at 0) the same look finds them hidden
 ##   BC3  before a man the view is what it was: boom, shoulder and turn unchanged
@@ -15,6 +15,13 @@ extends SceneTree
 ##   BC5  when he is gone, or down, the lens goes back
 ##   BC6  a giant's head: locked on him the view steps back and tilts up, and it is out of the picture in at most one look of
 ##        five; planted: with the lens of a man's size it is out far more often
+##   BC7  the hero himself stands in the picture (head and hips), to one side of the middle and not at its very edge, the lens
+##        no further off the line than 45 degrees, locked and free, at a sword's length, at 5 m and at 8 m, open and hall;
+##        planted: with a shoulder of 4.5 m he is out of it
+##   BC9  locked at 1.7 m and at 3 m: the crest, both men's soles and the head of the weapon stand in the picture as the blow
+##        is raised and as it lands (the Warden: overhead, thrust, great sweep; the other lords' bodies: raised), and the
+##        middle of the picture lies between his breast and a hand over his crest; planted: the old tilt loses some of them
+##   BC8  unlocked, breast to breast: as he winds up the lens slides out a little, over a third of a second, and comes back after
 ## godot --headless --path game --script res://actors/player/tests/test_big_foe_camera.gd [-- --table | only=ogre,dire_boar]
 
 const DT := 1.0 / 60.0
@@ -117,6 +124,63 @@ func _where(pc: PlayerController, p: Vector3) -> Vector2:
 	return Vector2(l.x / (k * 16.0 / 9.0), l.y / k).snappedf(0.01)
 
 
+## BC7: where he stands in the picture before a foe of the Warden's size, `gap` m off; what is wrong with it.
+func _hero_seen(pc: PlayerController, feet: Vector3, gap: float, locked: bool) -> String:
+	var foe := feet + Vector3(0.0, 0.0, gap)
+	_row = {"id": "boss", "encounter_id": "boss", "pos": foe, "feet": foe, "point": foe + Vector3(0.0, 1.4, 0.0), "height": 2.4, "radius": 0.5,
+		"valid": true, "state": "stalk", "kind": "boss", "name": "boss", "hostile": true, "aggro": true, "node": null}
+	pc.lock.clear()
+	if locked:
+		pc.lock.target_id = "boss"
+		pc.lock.set(&"_current", _row)
+	_settle(pc, 0.0, PlayerController.TP_INITIAL_PITCH, 200, false)
+	var head := (pc.actor.rig.bones[&"head"] as Node3D).global_position
+	var hips := (pc.actor.rig.bones[&"hips"] as Node3D).global_position
+	var a := _where(pc, head)
+	var b := _where(pc, hips)
+	var at := _where(pc, foe + Vector3(0.0, 2.2, 0.0))
+	var line := pc.cam.global_basis.z * Vector3(1.0, 0.0, 1.0)
+	var off := rad_to_deg(line.angle_to(Vector3(0.0, 0.0, -1.0)))
+	var said := "%s %.1f m: he at %s, the foe's head at %s, %.0f degrees off" % ["locked" if locked else "free", gap, a, at, off]
+	var good := maxf(absf(a.x), absf(b.x)) < 0.85 and absf(a.x) > 0.12 and absf(a.y) < 0.98 and absf(b.y) < 0.98 and off <= 45.0 and absf(at.x) < 0.95 and absf(at.y) < 0.98
+	return said if good else "WRONG " + said
+
+
+## BC9: what is out of the locked picture before figure `f`, or where its middle lies when that is wrong.
+func _framed(pc: PlayerController, f: Figure, height: float, radius: float, feet: Vector3) -> Array[String]:
+	var out: Array[String] = []
+	var has: Dictionary = (f.spec.get("life", {}) as Dictionary).get("points", {})
+	var warden := f.mo.clips.has("great_sweep")
+	var strokes: Array = ["overhead", "thrust", "great_sweep"] if warden else ["rear", "rear2"]
+	for gap: float in [1.7, 3.0]:
+		var foe := feet + Vector3(0.0, 0.0, gap + radius)
+		_row = {"id": "boss", "encounter_id": "boss", "pos": foe, "feet": foe, "point": foe + Vector3(0.0, height * 0.6, 0.0), "height": height, "radius": radius,
+			"valid": true, "state": "windup", "kind": "boss", "name": "boss", "hostile": true, "aggro": true, "node": null}
+		pc.lock.target_id = "boss"
+		pc.lock.set(&"_current", _row)
+		_settle(pc, 0.0, PlayerController.TP_INITIAL_PITCH, 200, false)
+		var side := pc.cam.global_basis.x * 0.3
+		var asked := {"his soles": foe, "the hero's soles": feet, "the hero's left sole": feet - side, "the hero's right sole": feet + side, "his crest": foe + Vector3(0.0, height * 0.97, 0.0)}
+		for clip: String in strokes:
+			if not f.mo.clips.has(clip):
+				continue
+			for t: float in ([0.5, VaultWardenBody.LANDS] if warden else [1.0]):
+				for what: String in (["visor", "halberd_edge", "halberd_tip"] if warden else ["head", "weapon_r", "weapon_l"]):
+					if what == "head" or has.has(what):
+						asked["%s %s at %.1f" % [clip, what, t]] = foe + Basis(Vector3.UP, PI) * f.at(clip, t, what)
+		for k: String in asked:
+			var at := _where(pc, asked[k])
+			if absf(at.x) > 1.0 or absf(at.y) > 1.0:
+				out.append("%.1f m %s %s" % [gap, k, at])
+		var crest := _where(pc, asked["his crest"])
+		var breast := _where(pc, foe + Vector3(0.0, height * 0.55, 0.0))
+		var belt := _where(pc, feet + Vector3(0.0, 0.95, 0.0))      # (the middle lies on him: his crest a quarter below the edge, his chest over the middle, the hero's belt under it)
+		if breast.y < 0.0 or crest.y < 0.3 or crest.y > 0.65 or absf(crest.x) > 0.35 or belt.y > 0.1:
+			out.append("%.1f m the middle: breast %s crest %s belt %s" % [gap, breast, crest, belt])
+	pc.lock.clear()
+	return out
+
+
 ## Every wind-up of one figure from one spot. {looks, hidden, out, worst}
 func _look(pc: PlayerController, f: Figure, height: float, radius: float, feet: Vector3, small := false) -> Dictionary:
 	var out := {looks = 0, hidden = 0, near = 0, near_out = 0, up_out = 0, winds = 0, flicker = 0, out = 0, worst = "", told = {}}
@@ -187,18 +251,18 @@ func _look(pc: PlayerController, f: Figure, height: float, radius: float, feet: 
 	return out
 
 
-## BC7: what a body names has moved, one of the named told every wind-up, and (planted) a name the hero hides does not pass.
+## BC10: what a body names has moved, one of the named told every wind-up, and (planted) a name the hero hides does not pass.
 func _names_its_tell(pc: PlayerController, f: Figure, h: float, r: float, feet: Vector3, id: String, got: Dictionary) -> void:
 	for clip: String in (f.spec["tells"] as Dictionary):
 		for part: String in f.spec["tells"][clip]:
 			var gone := f.at(clip, 1.0, part).distance_to(f.at("stand", 0.0, part))
-			_ok("BC7", f.mo.names.has(part) and (part in ["head", "jaw"] or gone >= TOLD_M), "%s %s: %s has come %.2f m" % [id, clip, part, gone])
-	_ok("BC7", not (got.told as Dictionary).is_empty(), "%s is told by %s" % [id, str(got.told)])
+			_ok("BC10", f.mo.names.has(part) and (part in ["head", "jaw"] or gone >= TOLD_M), "%s %s: %s has come %.2f m" % [id, clip, part, gone])
+	_ok("BC10", not (got.told as Dictionary).is_empty(), "%s is told by %s" % [id, str(got.told)])
 	if id == "boss_basilisk":
 		f.told = {"rear2": ["head"]}
 		var bad := _look(pc, f, h, r, feet)
 		f.told = {}
-		_ok("BC7", int(bad.hidden) > 0, "planted: nothing named but his head: hidden %d of %d" % [bad.hidden, bad.looks])
+		_ok("BC10", int(bad.hidden) > 0, "planted: nothing named but his head: hidden %d of %d" % [bad.hidden, bad.looks])
 
 
 ## One wind-up of a body that names what tells it: the first of the named that is unhidden and in the picture is it.
@@ -309,6 +373,53 @@ func _run() -> void:
 		_ok("BC6", giants > 0 and up_bad.is_empty() and up_was > up_out * 2, "%d giants, locked: the head outside %d times, with the lens of a man's size %d times; too often: %s" % [giants, up_out, up_was, str(up_bad)])
 	_ok("BC1", seen >= 20 or not _only.is_empty(), "%d big figures looked at in all" % seen)
 	_ok("BC2", planted + planted_near > seen / 4, "planted: the head or the arm hidden from a sword's length in %d, the arm chest to chest in %d, of %d" % [planted, planted_near, seen])
+	# ---------------------------------------------------------------- the hero himself
+	for indoors: bool in [false, true]:
+		pc.enter_interior(InteriorView.new() if indoors else null)
+		for locked: bool in [true, false]:
+			for gap: float in ([2.2, 5.0, 8.0] if locked else [2.2]):       # (free, one further off is not before him)
+				var seen_at := _hero_seen(pc, feet, gap, locked)
+				_ok("BC7", not seen_at.begins_with("WRONG"), ("hall, " if indoors else "open, ") + seen_at)
+	for indoors: bool in [false, true]:
+		pc.enter_interior(InteriorView.new() if indoors else null)
+		var lords := 0
+		var lost: Array[String] = []
+		for id: String in figs:
+			var st := MonsterLook.stature(id)
+			var h := float(st.get("height", 1.7))
+			var r := clampf(float(st.get("radius", 0.4)), 0.22, 2.2)
+			if h > PlayerController.GIANT_M or InteriorView.bigness({"height": h, "radius": r}) < 0.95 or not _only.is_empty() and not id in _only:
+				continue
+			lords += 1
+			var f := Figure.new(id, 1.0)
+			var wrong := _framed(pc, f, h, r, feet)
+			if not wrong.is_empty():
+				lost.append("%s (%.1f m): %s" % [id, h, str(wrong)])
+			if id == "vault_warden":
+				var f0 := pc.cam.fov
+				print("       the Warden, %s: the hero's soles %s, his %s, crest %s, arm %.1f m, lens %.1f m up, fov %.0f" % ["hall" if indoors else "open", _where(pc, feet), _where(pc, _row["feet"]), _where(pc, (_row["feet"] as Vector3) + Vector3.UP * h), pc.cam_hit_distance, pc.cam.global_position.y - feet.y, f0])
+				PlayerController.big_frame = false
+				var was := _framed(pc, f, h, r, feet)
+				PlayerController.big_frame = true
+				_ok("BC9", was.size() >= 2, "planted, the old tilt, %s: %s" % ["hall" if indoors else "open", str(was)])
+		_ok("BC9", lost.is_empty() and (lords > 0 or not _only.is_empty()), "%d lords, %s, locked: outside or out of the middle %s" % [lords, "hall" if indoors else "open", str(lost)])
+	pc.enter_interior(null)
+	var shoulder := PlayerController.BIG_SHOULDER_M
+	PlayerController.BIG_SHOULDER_M = 6.0
+	var far_out := _hero_seen(pc, feet, 5.0, true)
+	_ok("BC7", far_out.begins_with("WRONG"), "planted: a shoulder of 6 m is told: %s (shoulder %.2f, room found %s)" % [far_out, pc._lock_shoulder(), pc.lock_tight])
+	PlayerController.BIG_SHOULDER_M = shoulder
+	_hero_seen(pc, feet, 1.4, false)
+	var calm := absf(pc._fight_turn)
+	_row["state"] = "windup"
+	_settle(pc, 0.0, PlayerController.TP_INITIAL_PITCH, 12, false)
+	var early := absf(pc._fight_turn)
+	_settle(pc, 0.0, PlayerController.TP_INITIAL_PITCH, 40, false)
+	var drawn := absf(pc._fight_turn)
+	_row["state"] = "recover"
+	_settle(pc, 0.0, PlayerController.TP_INITIAL_PITCH, 60, false)
+	_ok("BC8", absf(drawn - calm - PlayerController.BIG_SLIDE) < 0.01 and early < drawn - 0.05 and absf(absf(pc._fight_turn) - calm) < 0.01, "%.2f rad, %.2f after a fifth of a second, %.2f drawn back, %.2f after the blow" % [calm, early, drawn, absf(pc._fight_turn)])
+	pc.lock.clear()
 	# ---------------------------------------------------------------- a man
 	pc.enter_interior(null)
 	_row = {"id": "boss", "encounter_id": "boss", "feet": feet + Vector3(0, 0, 1.6), "pos": feet + Vector3(0, 0, 1.6), "point": feet + Vector3(0, 1.1, 1.6), "height": 1.8, "radius": 0.35, "valid": true, "hostile": true, "aggro": true, "node": null}

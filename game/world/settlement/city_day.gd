@@ -83,7 +83,7 @@ static func context(rec: Dictionary, cast: Dictionary, shops: Dictionary, seed: 
 		if String(r0.get("work", "")) != "":
 			kept[String(r0["work"])] = true
 	for r0: Dictionary in cast.get("residents", []):
-		var hb := String(r0.get("home", ""))
+		var hb := String(r0.get("laid_home", r0.get("home", "")))      # (who has wed out of it: SettlementPeople.rehouse)
 		if shops.has(hb) and not kept.has(hb) and String(r0.get("work", "")) == "" and String(r0.get("age_band", "")) in ["adult", "elder"] \
 				and not bool(r0.get("lodger", false)) and not r0.has("watch"):
 			kept[hb] = true

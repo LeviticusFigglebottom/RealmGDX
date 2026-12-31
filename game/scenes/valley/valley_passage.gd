@@ -27,6 +27,8 @@ var _over := false
 var _waking := false               # the hours are over and `_done` has run or is running
 var _save := Callable()            # the save the wake asked for, still being read
 var _paused := false               # this passage paused the tree (and gives it back)
+## Tests only: the card goes with the wake itself, as before, and what the hour asks for falls in the first frames he sees.
+static var planted_no_settling := false
 ## Tools and tests: frames of work and the longest of them.
 var frames := 0
 var max_frame_usec := 0
@@ -133,7 +135,9 @@ func _process(_dt: float) -> void:
 	var clock: Variant = _move.get("clock")
 	var us0 := Time.get_ticks_usec()
 	if _waking:
-		if not _save.is_valid():
+		if not planted_no_settling and _host.has_method(&"wake_settles") and bool(_host.call(&"wake_settles")):
+			pass                           # a piece a frame of what the new hour and place ask for, while nobody sees it
+		elif not _save.is_valid():
 			_finish()
 		elif _game_session().read_ahead(BUDGET_US):
 			_write_save()
@@ -151,7 +155,8 @@ func _process(_dt: float) -> void:
 	max_frame_usec = maxi(max_frame_usec, Time.get_ticks_usec() - us0)
 
 
-## The hours have passed: the sky is set and the host carries on with `_done`. The tree stays paused until `_finish`.
+## The hours have passed: the sky is set and the host carries on with `_done`. The tree stays paused until `_finish`, which
+## comes when the host has settled (`wake_settles`) and a save the wake asked for has been read.
 func _end() -> void:
 	if _over or _waking:
 		return
@@ -159,7 +164,7 @@ func _end() -> void:
 	_let_saves_be()
 	ValleyOrientation.end_minutes(_host, _move)
 	_done.call()
-	if not _save.is_valid():
+	if planted_no_settling and not _save.is_valid():
 		_finish()
 
 

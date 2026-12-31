@@ -1601,6 +1601,8 @@ func _build_bubble() -> void:
 	if _resolved_knobs.is_empty():
 		_resolve_world_knobs()
 	bubble.setup(self, region, registry, _validated_overrides)
+	if mview != null:
+		mview.watch_magic(bubble.magic)      # his spell is seen to fly and to burst, as in the valley: also on the bench it did not get past
 	arrival_director = bubble.arrival_director
 	arrival_director.place = String(interior_entry.get("place", ""))
 	bubble.doors = _doors
@@ -1842,6 +1844,8 @@ func _blp_talk_hud() -> void:
 	add_child(hud)
 	panel.bottom_px = get_viewport().get_visible_rect().size.y - hud.bars_top    # never over the bars
 	panel.sits_low = true                                                       # which leave for the talk (hud.dialogue_open)
+	if FlagonDoor.launcher_of(self) != null:
+		bubble.taken_out.connect(_taken_out)
 	bubble.caption.connect(func(t: String, k: String) -> void:
 		# "(Pip: sing)" is a cue for the figure, which acts it; only what reads as prose goes into the log.
 		if not (k == "tell" and t.begins_with("(")):
@@ -2890,7 +2894,7 @@ func _on_lock_on_missed(_sl: int) -> void:
 		return
 	_lock_miss_ms = now_ms
 	if sound_bank != null:
-		sound_bank.play_ui(&"ui_refuse", 0x5EED, local_slot)
+		sound_bank.play_ui(&"ui_click", 0x5EED, local_slot)
 
 
 var _inn_spike_frames := 0
@@ -3283,13 +3287,16 @@ const PROP_BIAS_DEG := -30.0         # the hearth, the well and the thatch, and 
 
 ## Everything E / T can reach from where the hero stands, as InteractPick candidates; each carries the result
 ## interaction() returns for it ("out"). The strongbox keeps its hard priority (bias_deg).
+## Who bars the door on a killer, runs, kneels by the dead, calls the watch or fights has no "Hail and well met" for him.
+const NOT_FOR_A_TALK: Array[StringName] = [&"hold", &"out", &"flee", &"kneel", &"calls", &"fight"]
+
 func interaction_candidates() -> Array:
 	var out: Array = []
 	var a := pc.actor
 	var feet := a.global_position
 	for id: int in bubble.npcs:
 		var n: RigActor = bubble.npcs[id]
-		if not n.is_present() or n.is_down():
+		if not n.is_present() or n.is_down() or n.mode in NOT_FOR_A_TALK:
 			continue
 		out.append({"id": "npc:%d" % id, "pos": n.global_position, "reach": 3.0, "fixed": false,
 			"out": {kind = "npc", id = id, name = bubble.store.first_name(id)}})
@@ -3531,7 +3538,12 @@ func _room_choice(choice: String) -> void:
 
 
 ## `to_room`: he has taken Marta's room: the way out leads through the night (RealmLauncher.leave_interior).
-func action_leave_interior(to_room: bool = false) -> Dictionary:
+func _taken_out(slot: int, guard: String) -> void:
+	if slot == local_slot:
+		action_leave_interior(false, {"taken": guard})
+
+
+func action_leave_interior(to_room: bool = false, more := {}) -> Dictionary:
 	if not is_interior():
 		return {"ok": false, "reason": "not_an_interior"}
 	var launcher := FlagonDoor.launcher_of(self)
@@ -3540,7 +3552,7 @@ func action_leave_interior(to_room: bool = false) -> Dictionary:
 	if panel != null and panel.visible:
 		panel.close()
 	launcher.call_deferred(&"leave_interior_veiled" if launcher.has_method(&"leave_interior_veiled") else &"leave_interior",
-		{"slot": local_slot, "interior_elapsed_min": interior_elapsed_minutes(), "to_room": to_room})  # P1 perf: behind the loading card
+		{"slot": local_slot, "interior_elapsed_min": interior_elapsed_minutes(), "to_room": to_room}.merged(more))  # P1 perf: behind the loading card
 	return {"ok": true, "deferred": true, "elapsed_min": interior_elapsed_minutes()}
 
 

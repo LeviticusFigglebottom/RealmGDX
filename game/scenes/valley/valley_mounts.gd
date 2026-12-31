@@ -555,7 +555,7 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 				if under == int(VoxelPalette.Surface.SOIL) or under == int(VoxelPalette.Surface.GRASS):
 					if snow >= ValleyWeRoads.SNOW_FELT:
 						s = int(VoxelPalette.Surface.MUD) if WeatherActs.thaws(sess) else int(VoxelPalette.Surface.GRASS)
-					elif under == int(VoxelPalette.Surface.SOIL) and wsim != null and wsim.ground_soak_bps > 0 and wsim.systems_weather_enabled and not wsim.surface_precipitation_blocked and wsim.knob_consequences > 0.0 and WeatherActs.mud01(wsim) >= ValleyWeRoads.MUD_FELT:
+					elif under == int(VoxelPalette.Surface.SOIL) and wsim != null and wsim.ground_soak_bps > 0 and wsim.systems_weather_enabled and not wsim.surface_precipitation_blocked and wsim.knob_consequences > 0.0 and WeatherActs.mire01(wsim) > 0.0:
 						s = int(VoxelPalette.Surface.MUD)
 					else:
 						s = under
@@ -568,8 +568,8 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 	_last_surface = s
 	match s:
 		VoxelPalette.Surface.GRASS, VoxelPalette.Surface.LEAF, VoxelPalette.Surface.SOIL:
-			if snow >= ValleyWeRoads.SNOW_FELT:
-				return &"turf"                       # cloud WE: lying snow takes the ring out of a hoof
+			if snow >= ValleyWeRoads.SNOW_FELT or WeatherActs.lies(sess) == WeatherActs.LIES_DAMP:
+				return &"turf"                       # cloud WE: lying snow and wet earth take the ring out of a hoof
 			return &"dirt" if on_road or s == VoxelPalette.Surface.SOIL else &"turf"
 		VoxelPalette.Surface.STONE, VoxelPalette.Surface.METAL, VoxelPalette.Surface.GLASS, VoxelPalette.Surface.PANE:
 			return &"stone"
@@ -577,6 +577,8 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 			return &"wood"
 		VoxelPalette.Surface.SEEP:
 			return &"water"
+		VoxelPalette.Surface.MUD:
+			return &"mud"
 	return &"dirt"
 
 

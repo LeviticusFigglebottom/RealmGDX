@@ -110,10 +110,16 @@ func _march(gate: String) -> void:
 	var got := await _pledge()
 	_ok(gate, "MARCH: the muster rail takes the pledge", got.begins_with("march:") and got != "march:0", got)
 	await _flagon("sleep")
-	await _close_cards()
-	await _hours_until(func() -> bool: return _wc().card_kind() == "march", 3)
-	_ok(gate, "MARCH: at 08:00 the host asks him to fall in", _wc().card_kind() == "march", _card_text().left(300))
-	await _click("march_now")
+	if _wc().card_kind() != "march":            # he slept past eight: the host's card is what he wakes to
+		await _close_cards()
+	var field := ValleyBattle.of(v)
+	await _hours_until(func() -> bool: return _wc().card_kind() == "march" or field.is_active(), 3)
+	# Two realms of a dark age can lie so near that the hosts meet at his own door as they set out: he stands in it, pledged, unasked.
+	var door := field.is_active() and _wc().card_kind() != "march"
+	_ok(gate, "MARCH: at 08:00 the host asks him to fall in, or the hosts meet at his door and he, pledged, is in it", _wc().card_kind() == "march" or (door and int(field.marching.get(v.local_slot, 0)) == int(field.battle.get("ours", -1))), "at the door %s; hour %d, card '%s', waiting %s, told %s, marching %s; %s" % [str(door), _hour(), _wc().card_kind(), str(_wc().pending()),
+		str(_wc().log_lines.map(func(l: Dictionary) -> String: return String(l.kind))), str(ValleyBattle.of(v).marching), _card_text().left(300)])
+	if not door:
+		await _click("march_now")
 	var vb := ValleyBattle.of(v)
 	for _i in 2400:
 		await _frames(1)
@@ -134,7 +140,7 @@ func _journey_old() -> void:
 	# is the world's to say (2026-12-23: the history has coups and longer sieges now, and no great crown of these worlds is winning one).
 	var older := func(ch: Object, r: Dictionary) -> bool:
 		var ws: Array = ch.call(&"war_terms", int(r.ruler))
-		return ws.size() == 1 and int(ws[0].won) + int(ws[0].lost) > 0 and int(ch.call(&"get_tick")) - int(ws[0].since) > 2880 \
+		return ws.size() == 1 and _card_words(r).contains("It is at war with") and int(ws[0].won) + int(ws[0].lost) > 0 and int(ch.call(&"get_tick")) - int(ws[0].since) > 2880 \
 			and (ws[0].terms as Array).any(func(t: Dictionary) -> bool: return bool(t.ok) and (String(t.token).contains("_tribute") or String(t.token).contains("white")))
 	var preset := "daggerfall_classic"
 	var crown := "beset"

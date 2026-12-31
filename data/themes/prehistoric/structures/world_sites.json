@@ -69,7 +69,34 @@
    "facing": [1, 0, 0],
    "spot": [4.4, 0.4],
    "reach": 3.0,
+   "uses": ["acts"],
+   "no_work": {"has": ["killed_one"]},
+   "acts": [
+    {
+     "id": "blood_price",
+     "when": {"has": ["killed_one"]},
+     "text": "Lay {take} before the lodge, and stand there",
+     "hint": "It is what is asked for a life. It is not what a life is worth.",
+     "short": "Four hides are asked for a life. The ring has them, for flint or poles.",
+     "take": [{"mammoth_hide": 4}],
+     "flags": ["blood_paid"],
+     "unflags": ["killed_one", "struck_one"],
+     "line": "{keeper} covers the hides with ochre, one after another. \"Now you may stay,\" she says. \"Do not take it for more than that.\""
+    },
+    {
+     "id": "sorry",
+     "when": {"has": ["struck_one"], "not": ["killed_one"]},
+     "text": "Give {take} to the one you struck",
+     "hint": "She will see that it gets there, and who it is from.",
+     "short": "You carry nothing to say it with.",
+     "take": [{"smoked_meat": 1}, {"river_fish": 1}],
+     "unflags": ["struck_one"],
+     "line": "\"I will carry it over,\" says {keeper}. \"You will say the words yourself. Tonight, before you eat.\""
+    }
+   ],
    "says": [
+    {"when": {"has": ["killed_one"]}, "text": "{keeper} is standing. She has not put the spear down. \"Say what you came to say from there,\" she says."},
+    {"when": {"has": ["struck_one"]}, "text": "{keeper} looks at your hands before she looks at you. \"We hit deer here,\" she says. \"There are plenty of deer.\""},
     {"when": {"days": {"robbed_racks": 1}, "not": ["made_good"]}, "text": "{keeper} does not ask you to sit."},
     {
      "when": {"has": ["fed_outcasts"], "until": {"fed_outcasts": 1}},
@@ -188,6 +215,18 @@
    "keeper": "Bone-Seer Kael",
    "keeper_role": "drum-speaker",
    "prompt": "Listen to {keeper} at the totems",
+   "uses": ["acts"],
+   "acts": [
+    {
+     "id": "give_teeth",
+     "when": {"has": ["took_teeth"], "not": ["teeth_given"]},
+     "text": "Give the wolf's teeth to the drum",
+     "hint": "He has been looking at your hand since you came.",
+     "give": {"amber": 1},
+     "flags": ["teeth_given"],
+     "line": "{keeper} ties them under the drumskin and strikes it once. Something in it growls. He unties a string of amber from his own neck, and will not hear a word about it."
+    }
+   ],
    "person": "kael_seer",
    "facing": [0, 0, 1],
    "spot": [0.0, 3.8],
@@ -345,6 +384,10 @@
    "reach": 3.0,
    "prompts": [{"when": {"not": ["met:long_hearth"]}, "text": "Ask {keeper} for a place by the fire"}],
    "says": [
+    {
+     "when": {"has": ["killed_one"]},
+     "text": "{keeper} fills a bowl and puts it down at arm's length. \"I feed whoever comes,\" she says. \"That was settled long before you.\" Nobody sits on your side of the fire."
+    },
     {
      "when": {"not": ["ate", "slept"]},
      "text": "{keeper} looks you up and down and moves a log with her foot. \"A walker, and thin. There are guest furs along that side. The first night is a guest's. Put something in the pot if you have it, and eat.\""
@@ -935,8 +978,169 @@
    "lines": {
     "greet": "Flat stones, laid close, with one great one on top, and moss over the joins. Whatever is under there is meant for later."
    }
+  },
+  {
+   "id": "spear_stone",
+   "type": "knapping_stone",
+   "stands_at": "forge_yard",
+   "use": "look",
+   "uses": ["acts"],
+   "name": "The Knapping Stone",
+   "prompt": "Look over the points on the stone",
+   "acts": [
+    {
+     "id": "take_spears",
+     "when": {"not": ["has_spears"]},
+     "text": "Take the long spear and three throwing-spears",
+     "hint": "One to keep hold of, three to let go of. Toro lends them to anybody who will use them.",
+     "gear": [
+      ["wpn.polearm.spear", {"plain": true, "name": "flint-tipped spear", "quick": true}],
+      ["wpn.thrown.javelin", {"plain": true, "name": "throwing-spear", "quick": true}],
+      ["wpn.thrown.javelin", {"plain": true, "name": "throwing-spear"}],
+      ["wpn.thrown.javelin", {"plain": true, "name": "throwing-spear"}]
+     ],
+     "flags": ["has_spears"],
+     "line": "The shafts are smoother than your hands. From behind the stone Toro says, to nobody, \"They pull a little to the left.\""
+    },
+    {
+     "id": "another_spear",
+     "when": {"has": ["has_spears"]},
+     "text": "Take another throwing-spear for {take}",
+     "hint": "Look in the grass first. They do not go far on their own.",
+     "short": "A new point costs a flint core, and you carry none.",
+     "take": [{"flint": 1}],
+     "gear": [["wpn.thrown.javelin", {"plain": true, "name": "throwing-spear"}]],
+     "line": "He turns your core over twice before he puts it down. Then he gives you the spear he was going to keep."
+    }
+   ],
+   "says": [
+    {
+     "when": {"has": ["felled:stag"], "until": {"felled:stag": 2}},
+     "text": "Somebody has scratched a deer on the edge of the stone, lying down. The points beside it are new."
+    },
+    {
+     "when": {"has": ["has_spears"]},
+     "text": "Flakes, and points sorted by size on a hide. There is a gap where your spears used to lean."
+    }
+   ],
+   "lines": {
+    "greet": "Flakes, and points sorted by size on a hide. Four spears lean against the stone, three light and one long. Nobody is guarding them. That is how you know they are for you."
+   }
+  },
+  {
+   "id": "deer_hollow",
+   "type": "lean_shelter",
+   "offset": [138.0, 92.0],
+   "use": "look",
+   "name": "The Hunters' Lean-To",
+   "prompt": "Look out from the hunters' lean-to",
+   "facing": [1, 0, 0],
+   "spot": [2.4, 0.0],
+   "reach": 3.4,
+   "found": {"m": 18.0, "line": "You have found the deer hollow. Somebody's fathers built a lean-to here, to sit in and be quiet."},
+   "says": [
+    {
+     "when": {"has": ["felled:stag"], "until": {"felled:stag": 1}},
+     "text": "The grass is pressed flat where it fell. The others have not gone far. They never do, Torak says, and he does not say it happily."
+    },
+    {
+     "when": {"weather": ["rain", "storm", "snow", "blizzard", "fog"]},
+     "text": "You hear them before you see them: a cough, a hoof on stone. In weather like this they stand with their backs to it, and so can you."
+    }
+   ],
+   "lines": {
+    "greet": "From here you see the whole hollow and nothing in it sees you. There are notches in the post, five and five and five. Go down on your belly. Hold the throw until your arm shakes, and then let it go."
+   }
+  },
+  {
+   "id": "wolf_stones",
+   "type": "cold_ring",
+   "offset": [118.0, 136.0],
+   "use": "look",
+   "name": "Where the Wolves Lie Up",
+   "prompt": "Look at the trodden ground",
+   "facing": [0, 0, 1],
+   "spot": [0.0, 2.0],
+   "reach": 3.0,
+   "found": {"m": 13.0, "line": "You have found where the wolves lie up. The ground is trodden hard, and there is a smell you will know again."},
+   "says": [
+    {
+     "when": {"has": ["wolves_dead"], "until": {"wolves_dead": 4}},
+     "text": "Nothing has lain here tonight. A crow walks about in the middle of it as if it had been left the place."
+    }
+   ],
+   "lines": {
+    "greet": "Stones that somebody once had a fire in. Now there is gnawed bone in the ash, and grey hair on everything. One of the bones is from a basket-handle."
+   }
+  },
+  {
+   "id": "old_stones",
+   "type": "standing_stones_or_fairy_ring",
+   "stands_at": "standing_stones",
+   "use": "look",
+   "uses": ["acts"],
+   "name": "The Stones That Were Here Before",
+   "prompt": "Walk round the old stones",
+   "found": {"m": 16.0, "line": "You have found the old stones. Nobody in the camp put them up, and nobody in the camp says so."},
+   "acts": [
+    {
+     "id": "leave_meat",
+     "when": {"not": ["fed_stones"]},
+     "text": "Leave {take} at the foot of the tallest",
+     "hint": "Somebody has, before you. There is a bowl.",
+     "short": "You carry nothing that anybody would eat.",
+     "take": [{"smoked_meat": 1}, {"river_fish": 1}],
+     "flags": ["fed_stones"],
+     "line": "You put it in the bowl and step back. Nothing happens, for quite a long time, and it is oddly good to stand there."
+    }
+   ],
+   "says": [
+    {
+     "when": {"days": {"fed_stones": 1}},
+     "text": "The bowl is empty, and it has been set straight. There are no tracks."
+    },
+    {
+     "when": {"has": ["fed_stones"]},
+     "text": "They lean toward one another like people who have stopped talking because you came. What you left is still in the bowl."
+    }
+   ],
+   "lines": {
+    "greet": "They lean toward one another like people who have stopped talking because you came. The tops are weathered. Whoever set them up was dead before the first mother walked here from the ice."
+   }
   }
  ],
+ "quarry": {
+  "back_days": 4,
+  "kinds": {
+   "stag": {
+    "names": {"stag_hart": "The Old Stag", "stag_buck": "Red Stag", "stag_yearling": "Young Stag"},
+    "prompt": "Cut up the stag",
+    "give": {"smoked_meat": 3},
+    "minutes": 90,
+    "flags": ["brought_meat"],
+    "lines": [
+     "You open it as you were shown, and thank it as you were shown. A small fire, a long smoke, and there are three bundles to carry.",
+     "It goes faster this time. You leave the liver on a stone for whoever watched you. Three bundles.",
+     "Your arms are red to the elbow, and the crows are already discussing you. Three bundles."
+    ]
+   },
+   "wolf": {
+    "names": {"wolf_alpha": "The Grey Mother", "wolf_stalker": "Lean Wolf", "wolf_runner": "Young Wolf"},
+    "prompt": "Take the wolf's long teeth",
+    "minutes": 15,
+    "flags": ["took_teeth"],
+    "lines": [
+     "They come out with a flint and some bad words. The rest you leave where it lies.",
+     "It looks smaller now. You take the teeth and do not look at the rest of it.",
+     "Another set. They click together in your hand like knucklebones."
+    ],
+    "all": {
+     "flags": ["wolves_dead"],
+     "line": "It is quiet under the trees. You wait for the answer from the other side, and none comes."
+    }
+   }
+  }
+ },
  "again": [
   "{keeper} nods at you.",
   "{keeper} makes room.",

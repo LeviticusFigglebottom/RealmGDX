@@ -13,6 +13,7 @@ extends RefCounted
 signal response(player_id: int, resp: Dictionary)
 signal outcome(player_id: int, npc_id: int, what: String)   # "combat" (the Bubble starts a fight), "jailed", "fined"
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const E := preload("res://people/people_enums.gd")
 const R := preload("res://people/people_rng.gd")
 const D := preload("res://people/people_data.gd")
@@ -63,6 +64,7 @@ var attitude_seq := 0
 var arrest_fine_fn: Callable = Callable()
 ## (player_id, cause) -> String: the charges that fine is for, from the same sheet. Unset: the warrant's own crime.
 var arrest_charge_fn: Callable = Callable()
+var arrest_life := false                  # with the two above: a life stands on the sheet, and no coin answers it here
 ## (player_id, npc) -> what this one could tell of the player's crimes, for a host that keeps a charge sheet (the
 ## valley's law): {bribe: {events, price, label, grave, victim}, threaten: {events, label, ...}}, a verb left out when
 ## it has nothing to be about. With it Bribe and Threaten are about that knowledge (_silence). Unset or {}: as ever.
@@ -215,7 +217,7 @@ func _feel_of_news(npc: int, ev: Dictionary, c: Dictionary) -> String:
 func _label(c: Dictionary, symbol: String, fallback: String) -> String:
 	if not grammar.has_symbol(symbol):
 		return fallback
-	return grammar.realise(symbol, c, 1, {"transforms": false})
+	return ScreenWords.row("dialogue.choice." + symbol.trim_prefix("menu."), grammar.realise(symbol, c, 1, {"transforms": false}))
 
 
 # ---------------------------------------------------------------- open
@@ -913,7 +915,9 @@ func _topic_prices(player_id: int, npc: int, c: Dictionary, lines: Array) -> voi
 		var f := Ctx.fact(store, npc, r, player_id, grammar)
 		c.price = {"good": f.good, "delta_pct": "sharply"}
 		if f.has("cause"):
-			c.price.cause = f.cause
+			var why := Ctx.price_cause(grammar, String((f.cause as Dictionary).get("kind", "")), String((f.cause as Dictionary).get("place", "")))
+			if not why.is_empty():
+				c.price.cause = (f.cause as Dictionary).merged(why, true)
 		_line(lines, npc, _say(c, "prices.up", _seed(npc, "prices", int(r.event)), player_id), "topic")
 		return
 	c.price = {"good": "drink", "delta_pct": 0}
@@ -930,7 +934,9 @@ func _topic_prices_live(player_id: int, npc: int, c: Dictionary, lines: Array, l
 		"delta_pct": "%d%%" % absi(delta), "cheap_good": String(live.get("cheap_good", "")),
 		"dear_place": String(live.get("dear_place", ""))}
 	if String(g.get("cause_kind", "")) != "":
-		c.price.cause = {"kind": String(g.cause_kind), "place": String(g.get("cause_place", ""))}
+		var cause := Ctx.price_cause(grammar, String(g.cause_kind), String(g.get("cause_place", "")), delta >= 10 or (delta > -10 and String(g.get("band", "fair")) != "glut"))
+		if not cause.is_empty():
+			c.price.cause = cause
 	var band := String(g.get("band", "fair"))
 	var sym := "prices.stable"
 	if delta >= 10:
@@ -1275,7 +1281,12 @@ func _arrest_open(player_id: int, npc: int, sess: Dictionary, goal: Dictionary) 
 	if charge != "" and not String((lines.back() as Dictionary).text if not lines.is_empty() else "").contains(charge):
 		_line(lines, npc, _say(c, "threat.charge", _seed(npc, "charge", int(goal.cause)), player_id, {"transforms": false}), "threat", "stern")
 	var menu: Array = []
-	menu.append({"id": "arrest:pay", "label": "Pay the fine (%d %s)" % [fine, coin_word]})
+	# A life is not bought off at a guard's hand. In the valley the charge sheet says so (arrest_life) and the card shows the row shut;
+	# Marta's old room has no sheet: there the warrant's own deed decides, and the row is not offered.
+	var life := arrest_life if arrest_fine_fn.is_valid() else int((store.events.get(int(goal.cause), {}) as Dictionary).get("deed_kind", -1)) == E.deed_kind(&"Kill")
+	sess.arrest["life"] = life
+	if not life or arrest_fine_fn.is_valid():
+		menu.append({"id": "arrest:pay", "label": "Pay the fine (%d %s)" % [fine, coin_word]})
 	menu.append({"id": "arrest:jail", "label": "Go quietly"})
 	menu.append({"id": "arrest:resist", "label": "Resist"})
 	sess.turn = 1
@@ -1291,6 +1302,8 @@ func arrest_fine(cause: int) -> int:
 func _arrest_choice(player_id: int, npc: int, arg: String, c: Dictionary, sess: Dictionary, lines: Array) -> Dictionary:
 	var ar: Dictionary = sess.get("arrest", {})
 	var fine := int(ar.get("fine", 10))
+	if arg == "pay" and bool(ar.get("life", false)):
+		return _resp(player_id, npc, lines, [{"id": "arrest:jail", "label": "Go quietly"}, {"id": "arrest:resist", "label": "Resist"}])
 	match arg:
 		"pay":
 			if int(store.persons[player_id].wealth) < fine * E.FX_ONE:

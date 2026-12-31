@@ -1493,7 +1493,13 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 					return _refusal("no_hide", ScreenWords.w("valley.road_encounters.you_have_no_hide_or_pelt_to_2"))
 				good_name = String(pick["id"]).replace("_", " ")
 				worth = float(pick["value"])
-				price_roll = maxi(1, roundi(worth * HIDE_PRICE_CP * float(roll) / 29.0))      # the day's haggling, a sixth either way
+				var by: Dictionary = WildHunt.doc()["buyer"]      # cloud W: each hide lowers the next as at the hunting buyer's, and by morning half is forgotten
+				var today := int(_session.chronicle.call(&"get_tick")) / 1440 if _session != null and _session.chronicle != null else 0
+				var sold: Array = slot_rec.get("hides_sold", [today, 0])
+				var lately := int(sold[1]) >> clampi(today - int(sold[0]), 0, 20)
+				price_roll = maxi(1, roundi(worth * HIDE_PRICE_CP * float(roll) / 29.0      # the day's haggling, a sixth either way
+					* (1.0 - minf(float(by["fall_most"]), float(by["fall_per_sale"]) * float(lately)))))
+				slot_rec["hides_sold"] = [today, lately + 1]
 			else:
 				if pelts_have <= 0:
 					pelts_have = 2      # the bare node's own trap line (no journey is bound)

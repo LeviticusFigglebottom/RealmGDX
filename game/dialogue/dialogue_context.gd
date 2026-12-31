@@ -282,6 +282,23 @@ static func days_ago_key(days: int) -> String:
 const KIND_ALIAS := {"event.CaravanLost": "situation.caravan_missing", "event.SiegeBegun": "situation.siege"}
 
 
+## Causes that bring a price down; every other one drives it up.
+const CHEAPENS: Array[String] = ["event.Harvest", "event.OreStrike", "injector.ore_strike", "event.CaravanRecovered", "event.Peace", "event.Relief"]
+
+
+## What moved a price, as the haggle lines ask for it (`price.cause`): the event under the name its words go by. {} for a
+## kind the theme has no word for, so that nobody says "ever since caravanlost at Belorgard".
+## `dear`: whether the good is dear (or cheap): a lost caravan is no reason for cheap iron, nor a good harvest for dear bread.
+static func price_cause(grammar: Object, kind: String, place: String, dear := true) -> Dictionary:
+	var k := String(KIND_ALIAS.get(kind, kind))
+	if dear == (k in CHEAPENS):
+		return {}
+	var named := grammar == null or bool(grammar.call(&"has_word", k))      # a noun of its own ("war at ..."); else only the phrase made for it
+	if not named and not bool(grammar.call(&"names_kind", "prices.cause_phrase", k)):
+		return {}
+	return {"kind": k, "place": place, "named": named}
+
+
 ## News nobody says "poor souls" to.
 const GLAD: Array[String] = ["event.Feast", "event.Peace", "event.Married", "event.Birth", "event.MarriagePact", "event.CaravanRecovered",
 	"event.PlagueEnded", "event.SiteCleared", "event.OreStrike", "event.Reconciled", "event.Rebuilt", "event.Harvest", "event.AmbitionFulfilled"]
@@ -307,10 +324,12 @@ static func fact(store: Object, holder: int, row: Dictionary, viewer: int, gramm
 		if int(ev.flags) & int(pair[0]):
 			flags.append(pair[1])
 	var sub := String(store.token(int(ev.subkind)))
+	var named: Dictionary = store.names.get(int(ev.id), {})      # somebody the town has no person for (ValleyDeeds.record `whom`)
+	var whom := String(named.get("name", "")) if not named.has("news") else ""
 	var f := {
 		"event": int(ev.id), "kind": kind, "subkind": sub,
 		"victim": _who(store, holder, victim, viewer) if victim != 0 else String(store.names.get(int(ev.id), {}).get("name", "some poor soul")),
-		"target": _who(store, holder, target, viewer) if target != 0 else String(place.get("name", "the place")),
+		"target": _who(store, holder, target, viewer) if target != 0 else (whom if whom != "" else String(place.get("name", "the place"))),
 		"place": String(place.get("name", "these parts")), "place_role": String(place.get("role", "")),
 		"age_days": age_days, "hops": int(row.get("hops", 0)), "confidence": int(row.get("confidence", 255)),
 		"distortion": int(row.get("distortion", 0)), "source": store.first_name(int(row.get("source", 0))) if int(row.get("source", 0)) != 0 else "someone",

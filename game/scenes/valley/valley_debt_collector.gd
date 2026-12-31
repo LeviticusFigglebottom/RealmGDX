@@ -21,8 +21,33 @@ static func word(key: String, args: Dictionary = {}) -> String:
 	return VoiceWords.fill(String((cfg().get("words", {}) as Dictionary).get(key, "")), args)
 
 
-## The slot's debts themselves, not a copy.
+## The slot's debts that somebody is out for, or was: the clerk's and those of the towns' banks (TownBank.called; cloud X). The
+## records themselves, not a copy. One of a town's has `sid` and `owed`, one of the clerk's `branch_id` and `bounty_coin`.
 static func debts(s: ValleySession, slot: int) -> Array:
+	return clerks(s, slot) + TownBank.called(s, slot)
+
+
+static func is_town(d: Dictionary) -> bool:
+	return d.has("sid")
+
+
+static func id_of(d: Dictionary) -> int:
+	return 100000 + absi(hash(String(d["sid"]))) % 900000 if is_town(d) else int(d.get("loan_id", 0))
+
+
+## The town whose house he owes.
+static func place_of(s: ValleySession, d: Dictionary) -> String:
+	return s.settlement_name(String(d["sid"]).trim_prefix("s").to_int() if is_town(d) else int(d.get("branch_id", 0)))
+
+
+## Whether a loan of the clerk's is open, on its day or past it.
+static func owes_clerk(s: ValleySession, slot: int) -> bool:
+	if s == null or s.hub_m8 == null or s.hub_m8.civic == null:
+		return false
+	return ((s.hub_m8.civic.bank_slots.get(slot, {}) as Dictionary).get("loans", []) as Array).any(func(l: Dictionary) -> bool: return String(l.get("status", "")) != "repaid")
+
+
+static func clerks(s: ValleySession, slot: int) -> Array:
 	if s == null or s.hub_m8 == null or s.hub_m8.civic == null:
 		return []
 	return (s.hub_m8.civic.bank_slots.get(slot, {}) as Dictionary).get("debt_situations", [])
@@ -44,6 +69,8 @@ static func begin(s: ValleySession, d: Dictionary) -> void:
 
 static func owed(d: Dictionary) -> int:
 	var c: Dictionary = d.get("call", {})
+	if is_town(d):                       # the house's own book is right to the copper: what he paid is off it already
+		return maxi(0, int(d["owed"]))
 	return maxi(0, int(d.get("bounty_coin", 0)) + int(c.get("extra", 0)) - int(c.get("paid", 0)))
 
 
@@ -71,9 +98,9 @@ static func overdue(s: ValleySession, slot: int) -> Array:
 
 
 ## His name: one of the counting house's people, the same for one debt.
-static func name_of(s: ValleySession, d: Dictionary) -> String:
+static func name_of(s: Object, d: Dictionary) -> String:
 	var names: Array = cfg().get("names", [""])
-	return String(names[posmod(int(s.world_seed) + int(d.get("loan_id", 0)), names.size())])
+	return String(names[posmod(int(s.get(&"world_seed")) + id_of(d), names.size())])
 
 
 ## The body the arrivals' view draws: {} when he is not out.
@@ -81,8 +108,8 @@ static func walker(s: ValleySession, slot: int) -> Dictionary:
 	var d := calling(s, slot)
 	if d.is_empty() or planted_nobody:
 		return {}
-	return {"id": "debt:%d" % int(d.get("loan_id", 0)), "role": "debt", "name": name_of(s, d), "road": String(cfg().get("road", "east_caravan_highroad")),
-		"phase": "stay", "stand": Vector2.INF, "seed": int(d.get("loan_id", 0)) * 31 + 7, "sex": "m"}
+	return {"id": "debt:%d" % id_of(d), "role": "debt", "name": name_of(s, d), "road": String(cfg().get("road", "east_caravan_highroad")),
+		"phase": "stay", "stand": Vector2.INF, "seed": id_of(d) * 31 + 7, "sex": "m"}
 
 
 static func card(s: ValleySession, slot: int) -> Dictionary:
@@ -93,7 +120,7 @@ static func card(s: ValleySession, slot: int) -> Dictionary:
 	var due := owed(d)
 	var purse := s.surfaces.coin_of(slot)
 	var part := part_of(d, purse)
-	var place := s.settlement_name(int(d.get("branch_id", 0)))
+	var place := place_of(s, d)
 	var again := int(c.paid) > 0 or bool(c.asked)
 	var choices: Array = [
 		{"id": "pay", "text": word("pay", {"sum": due}), "enabled": purse >= due, "hint": word("pay_hint") if purse >= due else word("pay_short", {"sum": purse})},
@@ -144,13 +171,18 @@ static func act(s: ValleySession, slot: int, choice: String) -> Dictionary:
 				return {"ok": false, "text": word("pay_short", {"sum": purse})}
 			_take(s, slot, part)
 			c["paid"] = int(c.paid) + part
+			if is_town(d):
+				d["owed"] = int(d["owed"]) - part
 			_wait(c, now, int(cfg().get("part_days", 3)))
 			return {"ok": true, "outcome": "part", "text": word("said_part", {"sum": part, "rest": owed(d), "days": int(cfg().get("part_days", 3))})}
 		"time":
 			if bool(c.asked):
 				return {"ok": false, "text": ""}
 			c["asked"] = true
-			c["extra"] = int(c.extra) + time_price(d)
+			var price := time_price(d)
+			c["extra"] = int(c.extra) + price
+			if is_town(d):
+				d["owed"] = int(d["owed"]) + price
 			_wait(c, now, int(cfg().get("time_days", 2)))
 			return {"ok": true, "outcome": "time", "text": word("said_time", {"sum": owed(d), "days": int(cfg().get("time_days", 2))})}
 		"refuse":
@@ -174,6 +206,9 @@ static func _take(s: ValleySession, slot: int, sum: int) -> void:
 ## Paid: the loan is closed, and the price on his head for it comes down.
 static func _settle(s: ValleySession, slot: int, d: Dictionary) -> void:
 	(d["call"] as Dictionary)["stage"] = "settled"
+	if is_town(d):
+		TownBank.strike(s, slot, String(d["sid"]))
+		return
 	var bs: Dictionary = s.hub_m8.civic.bank_slots.get(slot, {})
 	for l: Dictionary in bs.get("loans", []):
 		if int(l.get("loan_id", -1)) == int(d.get("loan_id", 0)):

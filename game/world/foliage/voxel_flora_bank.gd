@@ -572,12 +572,14 @@ static func boxes_of(arr: Array, run: int) -> Array:
 
 ## Ground cover sits on the ground: faces that look down are never seen, so they are dropped (fewer triangles,
 ## and an open mesh the camera sweep does not count as a solid).
-static func _strip_bottoms(arr: Array) -> void:
+## `above`: how high up they go; the underside of a stone a man looks up at stays, or he sees the sky through it.
+static func _strip_bottoms(arr: Array, above := INF) -> void:
 	var nr: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
 	var keep := PackedInt32Array()
 	for t in range(0, ix.size(), 3):
-		if nr[ix[t]].y > -0.5:
+		if nr[ix[t]].y > -0.5 or vv[ix[t]].y > above:
 			keep.append(ix[t])
 			keep.append(ix[t + 1])
 			keep.append(ix[t + 2])
