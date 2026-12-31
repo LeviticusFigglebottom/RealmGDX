@@ -1,6 +1,6 @@
-# Result 1231_223820_dungeons-t41-p4_gt4 (part, 23:07 UTC, 1 to come)
+# Result 1231_223820_dungeons-t41-p4_gt4 (FINAL)
 - branch: claude/prod-dungeons-p4; run on 53499d82; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 1 pass, 1 not green; SCRIPT ERROR 0
+- 2 pass, 1 not green; SCRIPT ERROR 0
 
 taken by GT4: test_barrow_end, test_barrow_mouth, test_every_script_loads. Both runs of test_db_barrow_e2e: superseded by 1231_225052_dungeons-t42-p4 (GT3), not run here.
 
@@ -10,6 +10,7 @@ taken by GT4: test_barrow_end, test_barrow_mouth, test_every_script_loads. Both 
 |---|---|---|---|---|---|---|---|
 | test_barrow_end | - | RED (exit 1) | 324 | 4.8 | 0 | - | 53499d82 |
 | test_barrow_mouth | - | PASS | 385 | 4.8 | 0 | - | 53499d82 |
+| test_every_script_loads | - | PASS | 197 | 3.3 | 0 | - | 53499d82 |
 
 test_barrow_end, the failing lines:
 ```
@@ -17,5 +18,3 @@ test_barrow_end, the failing lines:
   [FAIL] BE2 chest, stone, between, way out, 34 m from it: ["[@interact] Open the chest", "", "", "[@interact] Climb back up", ""]
 SUMMARY test_barrow_end: 9 passed, 2 failed
 ```
-
-To come: test_every_script_loads
