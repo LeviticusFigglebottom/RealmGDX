@@ -58,13 +58,18 @@ static func _has(laid: PackedFloat32Array, ls: PackedFloat32Array, m: int) -> bo
 	return false
 
 
-## Whether one walks twelve metres on from here, straight in some direction and over no step, and is not in the water there.
+## Whether one walks on from here, straight in some direction, over no step and not into the water: twelve metres, on an islet (its landings end in
+## its middle, ten to seventeen metres from its shores) half the way back to the water.
 static func leads_on(d: RegionDesign, at: Vector2) -> bool:
+	var room := d.great_edge(at.x, at.y)
+	if room < 4.0:
+		return false
+	var far := clampi(int(room * 0.5), 2, 12)
 	for q in 16:
 		var way := Vector2.RIGHT.rotated(TAU * float(q) / 16.0)
 		var was := d.design_height(at.x, at.y)
-		var good := d.great_edge(at.x + way.x * 12.0, at.y + way.y * 12.0) > 4.0
-		for m in range(1, 13):
+		var good := d.great_edge(at.x + way.x * float(far), at.y + way.y * float(far)) > 1.5
+		for m in range(1, far + 1):
 			var h := d.design_height(at.x + way.x * float(m), at.y + way.y * float(m))
 			good = good and absf(h - was) <= 1.0
 			was = h
