@@ -90,6 +90,7 @@ class Plan extends DungeonPlan:
 	var lairs: Dictionary = {}           # species -> room id
 	var roster: Array = []               # occupant lines of this site (DungeonOccupants.ROSTER when empty)
 	var burrows: Array = []              # {lo, hi, n, home}
+	var refuge: Dictionary = {}          # the chamber somebody can shut himself in (BarrowHalls.dig_refuge); never written out
 	var lair_lights: Array = []          # {pos, color, energy, range}, voxel coordinates
 
 	func _init() -> void:
@@ -1621,6 +1622,8 @@ static func build(plan: Plan, world: Object = null, origin := Vector3i.ZERO) -> 
 
 	# Pass 7: Dark / Gore pass (strictly confined to dark_anchors bounding boxes!).
 	_apply_dark_anchors(b, k, plan)
+	if not plan.lairs.is_empty():
+		BarrowHalls.dig_refuge(b, plan)          # last: nothing of the place is laid otherwise for it
 
 	var vhash := _voxel_hash(b.volume.get_data())
 

@@ -14,6 +14,7 @@ extends ValleySiteDungeons
 ## Saved where every site dungeon is (SiteDungeonSave, DUNG "site_dungeons", under the id home_site.json gives): a save
 ## from before this has no row for it and finds the boss on his seat.
 
+const REFUGE := preload("res://world/dungeons/db/db_barrow_refuge.gd")
 const DATA := "dungeons/db/home_site.json"
 const TEXT := "dungeons/home_site.json"
 const HERE := 0
@@ -25,6 +26,7 @@ static var _rules_lock := Mutex.new()        # (the worker that builds the place
 var things: DbBarrowThings = null
 var traps: DbBarrowTraps = null
 var secret: DbBarrowSecret = null
+var refuge: REFUGE = null           # the chamber with a door off one of the first halls
 var found := {}                      # survey's answer
 
 
@@ -107,6 +109,7 @@ static func survey(built: Dictionary, reach: Dictionary, others: Array) -> Dicti
 	out["rest"] = _rest(rooms[hall], reach, out.seat)
 	out["traps"] = DbBarrowTraps.survey(p, rooms, reach, others)
 	out["secret"] = DbBarrowSecret.survey(p, rooms, reach)
+	out["refuge"] = REFUGE.survey(p, reach)
 	return out
 
 
@@ -300,6 +303,9 @@ func stand(root: Node3D, best: DungeonBestiary, built: Dictionary, off: Vector3,
 	if not (found.get("secret", {}) as Dictionary).is_empty():
 		secret = DbBarrowSecret.new()
 		secret.setup(self, root, found.secret, visuals)
+	if not (found.get("refuge", {}) as Dictionary).is_empty():
+		refuge = REFUGE.new()
+		refuge.setup(self, root, found.refuge, visuals)
 	hush()
 	found.erase("floor")
 
@@ -338,7 +344,8 @@ func nearest_use(slot: int, w: Vector3, _player_slot := 0, _in_fight := false, _
 		if d <= POINT_REACH_M and d < bd:
 			bd = d
 			best = {kind = "b", id = "b|" + String(id), pos = pts[id]}
-	for more: Array in [["t", traps.use_points(w) if traps != null and is_instance_valid(traps) else {}], ["n", secret.use_points(w, _slot_here()) if secret != null and is_instance_valid(secret) else {}]]:
+	for more: Array in [["t", traps.use_points(w) if traps != null and is_instance_valid(traps) else {}], ["n", secret.use_points(w, _slot_here()) if secret != null and is_instance_valid(secret) else {}],
+			["r", refuge.use_points(w) if refuge != null and is_instance_valid(refuge) else {}]]:
 		var here: Dictionary = more[1]
 		for id: String in here:
 			var d := ((here[id] as Dictionary).pos as Vector3).distance_to(w)
@@ -360,6 +367,7 @@ func words_at(w: Vector3) -> String:
 	match String(u.get("kind", "")):
 		"t": return traps.prompt(String(u.id).substr(2), _slot_here())
 		"n": return secret.prompt(String(u.id).substr(2))
+		"r": return refuge.prompt(String(u.id).substr(2))
 	return use_prompt(HERE, u)
 
 
@@ -372,6 +380,7 @@ func interact(lv: Node, w: Vector3, player_slot: int) -> bool:
 	match String(u.kind):
 		"t": res = {text = traps.use(String(u.id).substr(2), player_slot)}
 		"n": res = {text = secret.use(String(u.id).substr(2), player_slot, lv)}
+		"r": res = {text = refuge.use(String(u.id).substr(2), player_slot)}
 		_: res = use_point(HERE, String(u.id), player_slot, room_at(HERE, w))
 	var hud: Variant = lv.get(&"hud") if lv != null else null
 	if hud is Object and is_instance_valid(hud) and String(res.get("text", "")) != "":
