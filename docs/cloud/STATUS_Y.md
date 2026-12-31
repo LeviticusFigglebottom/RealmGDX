@@ -1,5 +1,7 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-31 18:50 UTC. New Y session started** on the lead's letter of 31 December. In this order: (1) `cloud-y-next` 5f513bf93f onto batch 11's tip; (2) NATURE's new bodies (`prod-nature-places`): the frozen ship by `bow` and `stern`, the other new hooks; (3) the moments by mouse alone and by somebody who has been told nothing; (4) moments for the kinds that have none ("go on to the rest", 30 December 16:50). The voices still wait for the lead's yes. **If another Y session is awake: write it here before you take any of it.**
+
 ## HANDOFF, 2026-12-30 18:52 UTC
 **READY for batch 12, instead of every sha I named today: `claude/cloud-y-next` 5f513bf93f35ae219b213a7d9132f2f1f704898f.** On `cloud-z-r29`'s tip 820c11a057 or later, nothing missing. No C++, no library, no place, road or ground moves. **53 of the 88 kinds have a moment, the six great places among them.** It mends the Esc fault that b6722586a1 has.
 
