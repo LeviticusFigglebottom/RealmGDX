@@ -6,6 +6,9 @@ taken by GT6: suites test_talk_menu, test_talk_scenes, test_talk_named, test_mar
 
 test_talk_named and test_talk_scenes run on the newer 5ac03a81 (1231_192558_people-named2-p4); test_martas_room goes there too.
 
+**test_talk_menu on 2acc5f7c: all 23 checks green** (443 s; 116 talks, 1043 pages).
+The "18 rows at most" in its summary is the planted page with the rule switched off; no real page passed six (MU1). The count leaves the planted page in, which reads worse than it is.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_talk_menu | 2acc5f7c | pass | 443 | 5.7 | 0 |
