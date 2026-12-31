@@ -1,8 +1,10 @@
-# Result 1231_175443_creatures_gt6 (part, 2 to come, by GT6)
+# Result 1231_175443_creatures_gt6 (part, 3 to come, by GT6)
 - branch: claude/prod-creatures-p4 @ e8b0d16f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **1 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_creatures, test_beast_hunt, test_getting_on, test_every_script_loads, 17:57 UTC. **What is not named here is free.**
+
+**test_creatures, 1320 of 1323, three rows red.** FLOOR: the dead horse's body lies 38 mm in the ground, the dead mule's right ear 53 mm. BAKED: 41 bakes are stale on this commit, the horse and the mule among them (the whole list is in the row below). The same suite runs on the base fab4e31a now, to tell what of this is new.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
