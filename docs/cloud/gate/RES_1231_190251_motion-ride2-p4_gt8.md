@@ -36,3 +36,5 @@ NO_SUCH_SUITE
 
 test_walk_smooth goes on the newer sha, 1231_191922_motion-ride3-p4.
 
+**test_swim: no such suite on 65d42c3c** (rc 98 is "not found", no red). test_every_script_loads and test_creatures of this request are free.
+
