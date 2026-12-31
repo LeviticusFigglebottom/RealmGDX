@@ -3,6 +3,27 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
+## In short
+Both lists are through: **all eleven lords fall to the dodger in 5 of 5 halls under every one of the four rules** (220 duels). So the count of wins cannot tell the rules apart; seconds, health left and blows taken can:
+
+- **`out2` is the same duel as `new`, line for line, in 55 of 55 pairs (lord and hall).** The limit of two called ones at a time changes nothing for these lords; I have not looked into why.
+- `out1` does bite: it equals `new` in only 17 of 55 pairs.
+
+Mean over five halls: seconds / hero health left % / kit used / taken
+| lord | old | new | out1 | out2 |
+|---|---|---|---|---|
+| rat_king | 67 / 83 / 0.0 / 41 | 74 / 74 / 0.0 / 45 | 63 / 78 / 0.0 / 39 | 74 / 74 / 0.0 / 45 |
+| den_mother | 60 / 64 / 0.6 / 34 | 60 / 75 / 0.8 / 33 | 58 / 75 / 0.2 / 31 | 60 / 75 / 0.8 / 33 |
+| bog_hag | 56 / 70 / 0.2 / 29 | 58 / 67 / 0.4 / 30 | 56 / 66 / 0.2 / 27 | 58 / 67 / 0.4 / 30 |
+| hive_queen | 59 / 63 / 0.0 / 36 | 58 / 81 / 0.6 / 34 | 48 / 75 / 0.2 / 28 | 58 / 81 / 0.6 / 34 |
+| gaoler | 54 / 80 / 0.2 / 33 | 86 / 79 / 0.4 / 62 | 53 / 78 / 0.2 / 31 | 86 / 79 / 0.4 / 62 |
+| blight_source | 51 / 86 / 0.2 / 24 | 55 / 76 / 0.0 / 27 | 49 / 82 / 0.0 / 21 | 55 / 76 / 0.0 / 27 |
+| day_keeper | 53 / 81 / 0.0 / 29 | 54 / 89 / 0.0 / 29 | 51 / 88 / 0.0 / 26 | 54 / 89 / 0.0 / 29 |
+| bandit_captain | 45 / 86 / 0.0 / 28 | 45 / 84 / 0.0 / 28 | 44 / 90 / 0.0 / 26 | 45 / 84 / 0.0 / 28 |
+| house_founder | 78 / 96 / 0.0 / 22 | 88 / 96 / 0.0 / 27 | 48 / 94 / 0.0 / 22 | 88 / 96 / 0.0 / 27 |
+| smuggler_queen | 36 / 61 / 0.4 / 20 | 37 / 59 / 0.4 / 20 | 33 / 63 / 0.2 / 17 | 37 / 59 / 0.4 / 20 |
+| goblin_warchief | 49 / 68 / 0.0 / 27 | 59 / 68 / 0.0 / 28 | 45 / 85 / 0.0 / 25 | 59 / 68 / 0.0 / 28 |
+
 ## Lines of the tool
 
 `lords2:--only=blight_source,day_keeper,bandit_captain,house_founder,smuggler_queen,goblin_warchief --games=old,new,out1,out2 --style=dodge --halls=5`
