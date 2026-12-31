@@ -1,0 +1,10 @@
+# Result 1231_224201_people-menu7-p4_gt10 (part, 6 to come, by GT10)
+- branch: claude/prod-people-p4-menu @ c91375b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 suites green, 0 red at the first run, 6 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+**Taken by GT10, 22:54 UTC: test_talk_named, test_life_regard, test_take_over_servant, test_take_over_lord, test_opening, test_valley_memory_journey.** What is not named here is free.
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+
+
