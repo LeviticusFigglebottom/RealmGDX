@@ -57,6 +57,7 @@ func _go() -> void:
 		ValleyDeedsPresenter.planted_cry_in_notice = planted
 		v.hud.forget_toasts()
 		v.hud._status_toast_lbl.text = ""
+		v.hud._update_said(9.0)                  # what the theft itself made them cry is over
 		pr._cry_over(int(who["id"]), "Maelis", "Hey! That's not yours!")
 		if planted:
 			h.ok(_notices().contains("not yours"), "OE4 planted: the cry is a notice again")
