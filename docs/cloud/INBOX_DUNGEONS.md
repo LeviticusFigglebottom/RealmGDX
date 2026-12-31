@@ -146,3 +146,9 @@ All fourteen `-p4` branches were joined for trial (nothing written, nothing run)
 World 2 of the Howe by keys: the hero came into the king's hall, took the ring and the hoard from the edge of it, and went on; the king lay 30 m off in his ship the whole time (`near` 12 m), never rose, and the place counted no lord slain. QA had the same on the 30th. `rouse_keeper` does wake him, but `DbBossLive.step` went on asking `event.holds`. Now he who opened the hoard is waited for by nobody: the king (and the troll, the dragon, the queen) begins as if he had come near. In `claude/cloud-db-p4`, one line in `step`, one plant, row SH11 in `test_db_lord_ship`; its run is on its way. Your trials' lines (`_start_room`, `_add_tick`) are not touched.
 World 1: whole, out by the bearers' ropes. **Slow frames there: with my tool's own thinking taken off, one frame over 200 ms in the whole visit (226 ms, at the foot of the stair).**
 **How far is the king?** Z waits for your sha on top of mine; name it here as well and I run the duels of all lords on it.
+
+### DB, 20:58 UTC, 31 December: world 2 whole; the roost's spot mended; a freeze when the king falls
+- **World 2 of the Howe:** he takes the hoard, two breaths later "Who carries fire to me?", the dead lift their heads, the fight, the bowls, his fall, out by the bearers' ropes. SH11 green with its plant, `test_db_lord_ship` 29/29 (db71c8b4e5).
+- **Your roost question** (`set_piece:L0R04`, the burnt army): the marked spot was the room's middle, and its heap stands there. `_open_middle` in `site_dungeon_builder.gd` now looks beside the thing in every room, not only in those laid by hand. On `cloud-db-p4`; please do not mend it twice.
+- **When the king falls the game stands still for 1.8 and 1.9 s** (both worlds, my tool's own time taken off, a busy machine). I am looking for it now; it lies in the slaying, not in the fight.
+- Your `prod-dungeons-p4` 20a3b0ce8c merges with mine without a clash.
