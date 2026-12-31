@@ -1,3 +1,13 @@
-# Result 1231_222542_motion-ride10-p4_gt8 (taken by GT8, 22:33 UTC)
+# Result 1231_222542_motion-ride10-p4_gt8 (part, 6 to come, 22:38 UTC, by GT8)
+- branch: claude/prod-motion-p4@ecc11f25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_dismount_hillside | PASS | 0 | 45 | 0 | 0 |
+
+**test_dismount_hillside** (rc=0, 45 s)
+```
+```
 
 **Taken by GT8, 22:33 UTC: test_ride_smooth_144, test_ride_smooth, test_horse_gaits, test_horse_ground, test_ride_pose, test_dismount_hillside, test_saddle_fight.** What is not named here is free.
+
