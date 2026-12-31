@@ -7,6 +7,7 @@ extends SceneTree
 ##   GB3  a board lies on him as it did after what hung under it is taken and hung again, and wherever he put it away:
 ##        sitting, in the saddle or at a run
 ##   GB4  and it is on his back: never further off him than BOARD, whatever hangs there beside it
+##   GB5  planted: what hung under it stays in his sculpture, and the board floats off him: seen
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_gear_on_back.gd [-- only=a,b state=run table=1 plant=1]
 ## plant=1: a crossbow is laid like a sword, on edge, its lath straight out of his back. Must fail.
 ## plant=2: what hangs under a board stays in his sculpture when it is gone. GB3 must fail.
@@ -183,6 +184,17 @@ func _again() -> void:
 		_ok("GB3", _apart(over, board.transform) < 0.01, "%s hung under it: %.1f cm from where a board laid over it hangs" % [back, _apart(over, board.transform) * 100.0])
 		ArmsWorn.hang(a.rig, [], a.weapon)
 		_ok("GB3", _apart(first, board.transform) < 0.01, "%s taken from under it: %.1f cm from where it hung" % [back, _apart(first, board.transform) * 100.0])
+	if GearSeat.on_a_copy:                 # planted, last of all (it spoils his sculpture)
+		GearSeat.on_a_copy = false
+		ArmsWorn.hang(a.rig, [GearHolds.make("crossbow")], a.weapon)
+		for i in 3:
+			put.call(false)
+			put.call(true)
+		ArmsWorn.hang(a.rig, [], a.weapon)
+		GearSeat.on_a_copy = true
+		put.call(false)
+		put.call(true)
+		_ok("GB5", _apart(first, board.transform) > 0.03, "planted (laid into his own sculpture): the board stays %.1f cm from where it hung" % (_apart(first, board.transform) * 100.0))
 	_get_off(a)
 	a.free()
 
