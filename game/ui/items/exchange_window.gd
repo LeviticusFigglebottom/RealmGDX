@@ -31,6 +31,11 @@ var _acts: Page.WordRow
 var _their_hdr: Label
 var _pick: ItemModel
 var _pick_mine := false
+## A ware he pressed in a shop stays the chosen one until it is dealt or he presses another. The pointer looks at what it
+## passes over only while nothing is pressed: on its way to "Buy" it chose every ware between, and bought the last.
+var _pressed := false
+## Tests only (test_mouse_business.gd): passing over a ware chooses it, as it did.
+static var planted_passing_chooses := false
 var _focus := ""
 var _socks := {}
 var text_scale := 1.0
@@ -125,6 +130,10 @@ func _side(row: Control, p_name: String, cols: int) -> GridContainer:
 	g.add_theme_constant_override(&"h_separation", 6)
 	g.add_theme_constant_override(&"v_separation", 6)
 	(well["list"] as VBoxContainer).add_child(g)
+	# The whole heap takes what is let go over it: an empty chest has no thing on which one could.
+	var mine := p_name == ScreenWords.w("items.exchange_window.mine")
+	for box: Control in [well["panel"], well["scroll"]]:
+		box.set_drag_forwarding(Callable(), _heap_takes.bind(mine), _heap_given)
 	g.set_meta(&"hdr", h)
 	return g
 
@@ -230,6 +239,8 @@ func refresh() -> void:
 		_theirs.columns = _cols
 	if _pick != null and not (_pick in their_things()) and gear.item(_pick.item_id) == null:
 		_pick = null
+	if _pick == null:
+		_pressed = false
 	_draw_card()
 	_draw_acts()
 	_fit_cols()
@@ -250,19 +261,27 @@ func _add(g: GridContainer, key: String, it: ItemModel) -> ItemSocket:
 		if it != null:
 			_choose(it, key.begins_with("mine")))
 	k.mouse_entered.connect(func() -> void:
-		if it != null:
+		if it != null and (not _pressed or planted_passing_chooses):
 			_choose(it, key.begins_with("mine")))
 	k.asked.connect(func(_what: StringName, _s: ItemSocket) -> void:
 		if it != null:
 			_choose(it, key.begins_with("mine"))
 			act())
 	k.accepts = func(data: Dictionary) -> bool: return String(data["from"]).begins_with("mine") != key.begins_with("mine")
-	k.given.connect(func(data: Dictionary, _s: ItemSocket) -> void:
-		var src: ItemSocket = data["socket"]
-		_choose(src.item, String(data["from"]).begins_with("mine"))
-		act())
+	k.given.connect(func(data: Dictionary, _s: ItemSocket) -> void: _heap_given(Vector2.ZERO, data))
 	g.add_child(k)
 	return k
+
+
+func _heap_takes(_at: Vector2, data: Variant, mine: bool) -> bool:
+	return data is Dictionary and (data as Dictionary).get("socket") is ItemSocket and ((data as Dictionary)["socket"] as ItemSocket).item != null \
+		and String((data as Dictionary).get("from", "")).begins_with("mine") != mine
+
+
+func _heap_given(_at: Vector2, data: Variant) -> void:
+	var src: ItemSocket = (data as Dictionary)["socket"]
+	_choose(src.item, String((data as Dictionary)["from"]).begins_with("mine"))
+	act()
 
 
 func _choose(it: ItemModel, mine: bool) -> void:
@@ -283,6 +302,7 @@ func _choose(it: ItemModel, mine: bool) -> void:
 ## A press on a thing already looked at does what the button says; from a body, one press takes.
 func _act_or_pick(it: ItemModel, mine: bool) -> void:
 	_choose(it, mine)
+	_pressed = shop != null
 	if shop == null:
 		act()
 
