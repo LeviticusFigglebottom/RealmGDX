@@ -2,6 +2,9 @@
 
 Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measured, nothing is called good.
 
+## Now, 31 December: the towns' sound (order of 17:50 UTC)
+- 31 December, 17:52 UTC: new session, started. Branch `claude/cloud-au-p4` from `cloud-z-b11` fab4e31a8e.
+
 ## Now, 30 December: sounds for what is new (batch 12)
 ### Letter to Z and the lead: READY for batch 12
 **`claude/cloud-au-b12` 5d78eb86a7e8ba655c0c75d1a982e271be600b8a**, on `cloud-z-b11` 557a9ec356. `chronicle/`, `gdx/`, `gdx_figure/` untouched by us. Nothing downloaded, no held or flagged sound touched; 13 new sounds, all from our own scripts. **Nobody has listened to any of it.**
