@@ -268,9 +268,13 @@ func _sat(rec: Dictionary, bad: PackedStringArray) -> void:
 		print("NOTE %s: no bench, he stands" % rec["name"])
 		return
 	var pc: RigActor = v.player_actor
-	for _i in 420:
+	var saw := PackedStringArray()                      # what became of the way to it, told when he does not sit
+	for i in 420:
 		if pc.bench != null and pc.bench.phase == BenchSeat.SITS:
 			break
+		var now := "%s, waits for %s, at %s" % ["no seat" if pc.bench == null else "phase %d to %s" % [pc.bench.phase, pc.bench.spot.snappedf(0.01)], ev._sit_in, pc.global_position.snappedf(0.5)]
+		if saw.is_empty() or not saw[-1].ends_with(now):
+			saw.append("%d: %s" % [i, now])
 		await physics_frame
 	var s: Dictionary = seats[seats.size() - 1]
 	var off := Vector2(pc.global_position.x - (s["at"] as Vector3).x, pc.global_position.z - (s["at"] as Vector3).z).length()
@@ -278,6 +282,7 @@ func _sat(rec: Dictionary, bad: PackedStringArray) -> void:
 	print("NOTE %s: he sits %s, %.2f m from his seat (%.2f high), %.2f over the floor" % [rec["name"], pc.on_seat(), off, float(s["h"]), up])
 	if not pc.on_seat() or off > 0.15 or absf(angle_difference(pc.rotation.y, float(s["yaw"]))) > 0.2:
 		bad.append("%s: he does not sit on his seat (%s, %.2f m off)" % [rec["name"], pc.on_seat(), off])
+		print("NOTE %s: %s; card %s, state %d, room of %s" % [rec["name"], "; ".join(saw), str(D.card_ids()), pc.fsm.state, ev._room_of])
 	for key: String in ev.seated:
 		if (ev.seated[key]["pos"] as Vector3).distance_to(pc.global_position) < 0.5:
 			bad.append("%s: he sits in %s's lap" % [rec["name"], ev.seated[key]["name"]])
