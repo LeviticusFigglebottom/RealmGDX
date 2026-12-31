@@ -2,6 +2,8 @@
 - branch: claude/prod-slopes-probe2; run on 4c6cce54; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
 
+A probe, no judgement: test_probe_mats prints its FAIL-LIST lines and always ends with exit 1 (`quit(1)`), so "RED" below means nothing. Every line of it is under "the lines asked for".
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_probe_mats | --fixed-fps 60 | RED (exit 1) | 182 | 3.4 | 0 | - | 4c6cce54 |
