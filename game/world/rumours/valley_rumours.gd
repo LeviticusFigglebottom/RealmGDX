@@ -835,6 +835,9 @@ func _talk_choice(talk: Object, choice: String) -> Dictionary:
 			var r := tell(host, teller)
 			if not r.is_empty():
 				lines.append({"who": npc, "text": String(r["line"]), "kind": "rumour"})
+		var claim := ValleyMatters.claim_news(host, String(talk.get(&"talking_key")))      # who wants the realm's chair: after this he can ask what others think of them
+		if claim != "":
+			lines.append({"who": npc, "text": claim, "kind": "rumour"})
 		# cloud DB: what the town says of its bosses (a weakness heard is learnt; a dragon's raids; how one ended)
 		var sess := _session(host)
 		var bl := DbBossTalk.tell(sess, _slot(host), int(sess.get(&"active_settlement_id")) if sess != null else 0,

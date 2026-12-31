@@ -1,7 +1,7 @@
 {
   "doc": "voice_lint baseline (tools/voice_lint/voice_lint.py): findings per file and rule. It can only go down: run `shrink` after a fix. Written by the tool; do not edit by hand.",
-  "total": 299,
-  "by_rule": {"V01": 116, "V02": 92, "V03": 8, "V04": 79, "V05": 0, "V06": 4, "V07": 0},
+  "total": 298,
+  "by_rule": {"V01": 116, "V02": 92, "V03": 8, "V04": 78, "V05": 0, "V06": 4, "V07": 0},
   "files": {
     "data/l10n/ui_en.json": {"V01": 1},
     "data/themes/fantasy/dialogue/barks.json": {"V01": 1, "V04": 3},
@@ -19,7 +19,6 @@
     "game/crime/disguise_sim.gd": {"V04": 1},
     "game/crime/trial_sim.gd": {"V04": 3},
     "game/depth/enchanting_crafts.gd": {"V02": 1},
-    "game/dialogue/dialogue_service.gd": {"V04": 1},
     "game/livelihoods/estates/manor_estate_sim.gd": {"V02": 1, "V03": 1, "V04": 2},
     "game/livelihoods/livelihoods_session.gd": {"V04": 3},
     "game/livelihoods/mining/mining_foundry_sim.gd": {"V01": 1, "V02": 6, "V03": 2, "V04": 3},
@@ -74,7 +73,6 @@
     "game/crime/disguise_sim.gd": {"V04:cp": 1},
     "game/crime/trial_sim.gd": {"V04:cp": 3},
     "game/depth/enchanting_crafts.gd": {"V02:affinity=%": 1},
-    "game/dialogue/dialogue_service.gd": {"V04:10 crowns": 1},
     "game/livelihoods/estates/manor_estate_sim.gd": {"V02:NoticeFeed": 1, "V03:°C": 1, "V04:0 coin": 1, "V04:cp": 1},
     "game/livelihoods/livelihoods_session.gd": {"V04:cp": 3},
     "game/livelihoods/mining/mining_foundry_sim.gd": {"V01:LOWER GALLERY FLOODED": 1, "V02:CraftGuildSim": 2, "V02:pump=%": 1, "V02:q=%": 2, "V02:rem=%": 1, "V03:°C": 2, "V04:cp": 3},

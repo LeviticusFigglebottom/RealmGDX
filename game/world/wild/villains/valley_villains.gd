@@ -308,6 +308,8 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	if spot == "" or (spot == "word" and VillainEars.word(_roll(lv), int(lv.get(&"local_slot"))).is_empty()):
 		return false
 	_ctx = {"spot": spot, "vid": String(t.get("vid", "")), "board_i": 0}
+	if spot == "board":
+		ValleyMatters.claim_heard(lv)      # the post has the name of whoever wants the realm's chair
 	_present(lv)
 	return true
 

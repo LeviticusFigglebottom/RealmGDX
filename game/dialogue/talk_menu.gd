@@ -28,6 +28,9 @@ const BYE := "farewell"
 const COMMON: Array[String] = ["topic:work", "topic:why", "topic:rumours", "topic:town", "topic:your_deeds", "topic:people", "topic:self",
 	"topic:prices", "topic:reasons", "topic:road", "topic:ruler", "topic:smalltalk"]
 const NEWS := "topic:rumours"
+## Questions other lanes let anybody ask, on any day: they do not push aside what somebody has for him today. By the beginning of the id.
+const STANDING: Array[String] = ["weather:", "below:", "teach:", "tutor:", "school:", "rumours:", "horse:word", "friends:", "family:court",
+	"raised:", "hamlet:life", "maud:", "matters:claim", "saved_for:"]
 ## Trades of which a place has one or two, so that "Who is the smith here?" is a question.
 const TRADES: Array[String] = ["blacksmith", "smith", "tavernkeep", "innkeeper", "weaver", "priest", "matron", "baker", "stablemaster", "clerk",
 	"thatcher", "broker", "bard"]
@@ -46,6 +49,7 @@ static func shape(menu: Array) -> Dictionary:
 	var own: Array = []
 	var common := {}
 	var press: Array = []
+	var standing: Array = []
 	for r: Dictionary in menu:
 		var id := _id(r)
 		if id == BYE:
@@ -54,12 +58,19 @@ static func shape(menu: Array) -> Dictionary:
 			press.append(r)
 		elif id in COMMON:
 			common[id] = r
+		elif STANDING.any(func(p: String) -> bool: return id.begins_with(p)):
+			standing.append(r)
 		else:
 			own.append(r)
 	if not common.has(NEWS):
 		return {}                        # not the everyday menu: an enemy's, an arrest, a page of one matter
 	var front: Array = own.slice(0, FRONT - 1)
 	var rest: Array = own.slice(FRONT - 1)
+	for r: Dictionary in standing:
+		if front.size() < 2:
+			front.append(r)
+		else:
+			rest.append(r)
 	for id: String in COMMON:
 		if common.has(id):
 			var due := id in [NEWS, "topic:work", "topic:why"]      # news always; the others fill a page that is nearly empty

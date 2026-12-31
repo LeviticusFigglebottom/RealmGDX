@@ -361,6 +361,8 @@ func _show(resp: Dictionary, opening: bool) -> Dictionary:
 		out = SiteAfterLive.talk_decorate(self, out, opening)   # cloud DB life after: the town's news of a changed site
 	last_response = out
 	history.append(out)
+	if _service() != null and _store() != null:                # whom any lane's line has named to him he can ask about
+		TalkMenu.note_names(_store(), _service().call(&"memory", _player_person()), out.get("lines", []))
 	var who := int(out.get("npc", 0))
 	if who != 0:
 		SaidGestures.fit(out.get("lines", []), who, _speaker_rig(who))

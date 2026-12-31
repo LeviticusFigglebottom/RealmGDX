@@ -1375,6 +1375,7 @@ $godotSuites = @(
     @{ Name = "test_ws3_talk"; Script = "res://tests/slice_ws3/test_ws3_talk.gd" },
     # Cloud U: the everyday talk menu is short, asks after nobody he has never heard of, and its doors take the mouse (~1 min).
     @{ Name = "test_talk_menu"; Script = "res://tests/talk/test_talk_menu.gd" },
+    @{ Name = "test_talk_menu_live"; Script = "res://tests/talk/test_talk_menu_live.gd" },
     @{ Name = "test_ws3_dialogue_s09"; Script = "res://tests/slice_ws3/test_ws3_dialogue_s09.gd" },
     @{ Name = "test_ws3_bribe_kept"; Script = "res://tests/slice_ws3/test_ws3_bribe_kept.gd" },
     # Cloud MQ: a fine paid, or a quiet going, in the talk panel counts as on the card (about 1.5 min).

@@ -1554,8 +1554,10 @@ static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool
 		elif not t.cur.is_empty() and not vm._folk_said.has(_folk_key(t, key)) and TownMatters.side_of(String(t.cur["id"]), key) == "":
 			var nth: int = vm._folk_said.size() + t.count      # not the same words from two mouths running
 			vm._folk_said[_folk_key(t, key)] = true
-			t.cur["told"] = true
 			var says: Array = (TownMatters.data()["words"] as Dictionary)["folk_open3" if TownMatters.sides(String(t.cur["id"])).size() == 3 else "folk_open"]
+			if not bool(t.cur.get("told", false)):             # whoever tells him first says who they are
+				says = says.filter(func(w: String) -> bool: return TownMatters.sides(String(t.cur["id"])).all(func(x: String) -> bool: return w.contains("{%s}" % x)))
+			t.cur["told"] = true
 			var ls: Array = out.get("lines", [])
 			ls.append({"who": npc, "text": String(says[posmod(nth, says.size())]).format(_folk_args(t, key)), "kind": "matters"})
 			out["lines"] = ls
@@ -1604,12 +1606,13 @@ static func _with_rows(lv: Node, menu_in: Array, key: String, about: bool) -> Ar
 		elif not (t.ev["said"] as Dictionary).has(str(slot)):
 			rows.append({"id": PREFIX + "event:side:" + es, "label": TownMatters.word("side_row_event")})
 	var cl := claimant(_session(lv))
-	if not cl.is_empty() and (t.cur.is_empty() or String(t.cur["id"]) != "usurper") and not about:      # the wanted board has it: whoever is asked knows it
+	if not cl.is_empty() and (t.cur.is_empty() or String(t.cur["id"]) != "usurper") and not about and knows_claim(lv, int(cl["person"])):      # whoever is asked knows it; he asks once he has heard of them
 		rows.append({"id": PREFIX + "claim", "label": TownMatters.word("claim_row", cl)})
 	if not t.cur.is_empty():
 		var m := TownMatters.matter(String(t.cur["id"]))
+		var aware := about or planted_all_known or bool(t.cur.get("told", false)) or int(t.cur["heard"]) > 0 or t.task_of(slot) != "" or (t.cur["said"] as Dictionary).has(str(slot))
 		for s: String in TownMatters.sides(String(t.cur["id"])):
-			if String((m[s] as Dictionary)["key"]) != key:
+			if String((m[s] as Dictionary)["key"]) != key or not aware:      # nobody has told him that these are at odds: he does not ask after it
 				continue
 			if not about:
 				var rest: Array[String] = []
@@ -1622,7 +1625,7 @@ static func _with_rows(lv: Node, menu_in: Array, key: String, about: bool) -> Ar
 				rows.append({"id": PREFIX + "side:" + s, "label": TownMatters.word("side_row")})
 			if work_refused(lv, s) == "":
 				rows.append({"id": PREFIX + "work:" + s, "label": String(((m["work"] as Dictionary)[s] as Dictionary)["label"]).format(t.cur.get("args", {}))})
-		if TownMatters.side_of(String(t.cur["id"]), key) == "" and not about:
+		if TownMatters.side_of(String(t.cur["id"]), key) == "" and not about and aware:
 			rows.append({"id": PREFIX + "folk", "label": word3("folk_row", String(t.cur["id"]))})
 		var task := t.task_of(slot)
 		if task != "" and not (t.cur["worked"] as Dictionary).has(str(slot)) and not (key in t.names_on(slot)) and not (key in t.asked(slot)) \
@@ -1771,6 +1774,43 @@ static func stall_row(lv: Node, key: String) -> Dictionary:
 
 
 ## What `key` says of the claimant on the wanted board: he would welcome it or he fears it, the same as long as it lasts.
+static var planted_all_known := false      # op_lint: static ok, tests only: he asks after people nobody has told him of, as it was
+
+
+## Has this player heard of whoever wants the realm's chair: read it at the wanted post, or been told? (Kept with whom he has heard of,
+## DialogueMemory.heard_of; the Chronicle's own numbers stand there negated.)
+static func knows_claim(lv: Node, person: int) -> bool:
+	var mem := _his_memory(lv)
+	return planted_all_known or (mem != null and (mem.get(&"heard_of") as Dictionary).has(-person))
+
+
+static func _his_memory(lv: Node) -> Object:
+	var s := _session(lv)
+	if s == null or s.deeds == null or s.deeds.dialogue == null:
+		return null
+	return s.deeds.dialogue.call(&"memory", s.deeds.person_of(_slot(lv))) as Object
+
+
+## The wanted post has been read: he knows of them now.
+static func claim_heard(lv: Node) -> void:
+	var cl := claimant(_session(lv))
+	var mem := _his_memory(lv)
+	if not cl.is_empty() and mem != null:
+		(mem.get(&"heard_of") as Dictionary)[-int(cl["person"])] = true
+
+
+## Asked for news, whoever he asks first tells him of it ("" when there is none or he has heard).
+static func claim_news(lv: Node, key: String) -> String:
+	var s := _session(lv)
+	var cl := claimant(s)
+	var t := _tm(lv)
+	if cl.is_empty() or t == null or knows_claim(lv, int(cl["person"])) or (not t.cur.is_empty() and String(t.cur["id"]) == "usurper"):
+		return ""
+	claim_heard(lv)
+	var ws: Array = (TownMatters.data()["words"] as Dictionary)["claim_news"]
+	return String(ws[RealmRng.draw_int_range(s.world_seed, RealmRng.hash_string("claim:" + key) & 0x7fffffff, RealmRng.STREAM_QST_COMPLICATION, int(cl["person"]) & 0x7fffffff, 5, 0, ws.size() - 1)]).format(cl)
+
+
 static func claim_text(lv: Node, key: String) -> String:
 	var s := _session(lv)
 	var cl := claimant(s)

@@ -128,7 +128,7 @@ func penalty(symbol: String, index: int, _ctx: Dictionary) -> float:
 
 func to_dict() -> Dictionary:
 	return {"player_id": player_id, "said": said.duplicate(true), "last_talk": last_talk.duplicate(), "first_talk": first_talk.duplicate(), "recent": recent.duplicate(),
-		"town": town.duplicate(), "town_day": town_day, "spoken": spoken.duplicate(), "heard_of": heard_of.keys()}
+		"town": town.duplicate(), "town_day": town_day, "spoken": spoken.duplicate(), "heard_of": heard_of.keys().map(func(id: int) -> String: return str(id))}
 
 
 static func from_dict(d: Dictionary) -> Object:
@@ -140,6 +140,6 @@ static func from_dict(d: Dictionary) -> Object:
 	m.town = d.get("town", {}).duplicate()
 	m.town_day = int(d.get("town_day", -1))
 	m.spoken = d.get("spoken", {}).duplicate()
-	for id: Variant in d.get("heard_of", []):
-		m.heard_of[int(id)] = true
+	for id: Variant in d.get("heard_of", []):      # as text: a person's number is longer than a JSON number holds
+		m.heard_of[int(String(id))] = true
 	return m
