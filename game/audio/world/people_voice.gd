@@ -121,7 +121,7 @@ func _read_manifest() -> void:
 
 
 static func _first(cue: String) -> int:
-	return 0 if cue.begins_with("pe_hit") or cue.begins_with("pe_weight") else (1 if cue.begins_with("pe_step") or cue.begins_with("pe_land") or cue.begins_with("pe_run") else 2)
+	return 0 if cue.begins_with("pe_hit") or cue.begins_with("pe_weight") or cue.begins_with("pe_murmur") else (1 if cue.begins_with("pe_step") or cue.begins_with("pe_land") or cue.begins_with("pe_run") else 2)
 
 
 # ------------------------------------------------------------------ the files, on the loader's threads

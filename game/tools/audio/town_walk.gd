@@ -23,6 +23,7 @@ var v: LivingValley
 var rec: WorldRecorder
 var out: FileAccess
 var marks: Array = []
+var carried := 0
 var town: SettlementCrowd.Town = null
 var _t := 0.0
 var _look := 0.0
@@ -65,6 +66,14 @@ func _run() -> void:
 		return
 	LJ.stand(v, way[0][1])
 	await p.idle(12.0)                                  # the town wakes, the fades have run, the files are read
+	var pv := WorldSound.of(v).layer(&"people")
+	for i in 60:                                        # (on a slow machine that takes more frames than there are yet)
+		if bool(pv.call(&"is_loaded")):
+			break
+		await p.idle(1.0)
+	if town != null:
+		way = _round()
+	print("WALK way: %d places" % way.size())
 	out = FileAccess.open(_base() + ".jsonl", FileAccess.WRITE)
 	rec = WorldRecorder.new()
 	rec.start(20.0)
@@ -75,11 +84,10 @@ func _run() -> void:
 		i += 1
 		var to: Array = way[i % way.size()]
 		_mark(String(to[0]))
-		await p.walk_keys(to[1], 2.0, minf(70.0, _secs - _t))
-		await p.close_all()
+		await _go(to[1])
 		if _t < _secs and i % 2 == 0:
 			_mark(String(to[0]) + ", standing")
-			await p.idle(minf(8.0, _secs - _t))
+			await p.idle(minf(6.0, _secs - _t))
 		if not talked and _t > _secs * 0.35:
 			talked = await _talk()
 	process_frame.disconnect(_frame)
@@ -89,7 +97,7 @@ func _run() -> void:
 	var f := FileAccess.open(_base() + "_marks.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(marks, " "))
 	f.close()
-	print("WALK %s: %.0f s recorded, lost %d, error %d; talked %s; script errors %d %s" % [args["town"], pcm.size() / _rate, rec.lost, err, talked, p.trap.count, str(p.trap.lines.slice(0, 6))])
+	print("WALK %s: %.0f s recorded, lost %d, error %d; talked %s; carried %d times; script errors %d %s" % [args["town"], pcm.size() / _rate, rec.lost, err, talked, carried, p.trap.count, str(p.trap.lines.slice(0, 6))])
 	await p.finish()
 	g.free()
 	quit(0)
@@ -138,17 +146,89 @@ func _way_big() -> Array:
 			town = tw
 	var at: Vector2 = town.rec["pos"]
 	print("WALK big: %s '%s', %s, %d houses" % [town.rec.get("id"), town.rec.get("name", ""), town.rec.get("tier"), (town.rec["buildings"] as Array).size()])
-	var rows: Array = [["its middle", Vector3(at.x + 3.0, 0, at.y + 3.0)]]
-	var streets: Array = (town.rec.get("streets", []) as Array).duplicate()
-	streets.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["points"] as PackedVector2Array).size() > (b["points"] as PackedVector2Array).size())
-	for st: Dictionary in streets.slice(0, 5):
-		var pts: PackedVector2Array = st["points"]
-		for k: float in [0.25, 0.75]:
-			var q := pts[int(k * (pts.size() - 1))]
-			if q.distance_to(at) < 90.0:
-				rows.append(["a street", Vector3(q.x, 0, q.y)])
-		rows.append(["its middle", Vector3(at.x + 3.0, 0, at.y - 3.0)])
+	return [["its middle", Vector3(at.x + 3.0, 0, at.y + 3.0)]]
+
+
+## A round through the big town, once it is awake and its streets are known: from its middle to the corner farthest from
+## all before it within 80 m, and so on, past the middle each third time.
+func _round() -> Array:
+	var at: Vector2 = town.rec["pos"]
+	var middle := ["its middle", Vector3(at.x + 3.0, 0, at.y + 3.0)]
+	var rows: Array = [middle]
+	var been := [at]
+	for i in 12:
+		var best := Vector2.INF
+		var far := 0.0
+		for q: Vector2 in town.nodes:
+			var least := INF
+			for w: Vector2 in been:
+				least = minf(least, w.distance_to(q))
+			if q.distance_to(at) < 80.0 and least > far and not _streets(at, q).size() < 2:
+				far = least
+				best = q
+		if not best.is_finite():
+			break
+		been.append(best)
+		rows.append(["a street", Vector3(best.x, 0, best.y)])
+		if i % 3 == 2:
+			rows.append(middle)
 	return rows
+
+
+## By the ways its people walk, with the move keys; where he hangs on a corner the harness carries him to the next bend at
+## walking pace (`carried` counts those).
+func _go(to: Vector3) -> void:
+	var here := _here()
+	var there := Vector2(to.x, to.z)
+	var pts: PackedVector2Array = v.ai_director.residents.nav.plain_path(here, there) if town == null else _streets(here, there)
+	for q: Vector2 in pts:
+		if _t >= _secs:
+			return
+		if q.distance_to(_here()) < 1.5:
+			continue
+		var at := Vector3(q.x, 0, q.y)
+		var left: float = await p.walk_keys(at, 1.2, 4.0 + q.distance_to(_here()))
+		if p.panel() != "":
+			await p.close_all()
+		if left > 2.5:
+			carried += 1
+			await LJ.walk_to(self, v, at, 0.5)
+
+
+## The way over the town's own graph of streets, the nodes from the one nearest `a` to the one nearest `b`.
+func _streets(a: Vector2, b: Vector2) -> PackedVector2Array:
+	var from := _node(a)
+	var to := _node(b)
+	var dist := {from: 0.0}
+	var prev := {}
+	var open := [from]
+	while not open.is_empty():
+		var best: int = open[0]
+		for n: int in open:
+			best = n if float(dist[n]) < float(dist[best]) else best
+		open.erase(best)
+		if best == to:
+			break
+		for n: int in town.adj[best]:
+			var d := float(dist[best]) + town.nodes[best].distance_to(town.nodes[n])
+			if d < float(dist.get(n, INF)):
+				dist[n] = d
+				prev[n] = best
+				if not open.has(n):
+					open.append(n)
+	var out_ := PackedVector2Array([town.nodes[to]])
+	while prev.has(to):
+		to = prev[to]
+		out_.insert(0, town.nodes[to])
+	return out_
+
+
+func _node(q: Vector2) -> int:
+	var best := 0
+	for i in town.nodes.size():
+		if town.nodes[i].distance_squared_to(q) < town.nodes[best].distance_squared_to(q):
+			best = i
+	return best
 
 
 ## He talks with whoever stands nearest: the real key, some seconds, and out again.
@@ -234,10 +314,28 @@ func _frame() -> void:
 			row["body"] = least <= BODY_M
 		on.append(row)
 	var near := 0
+	var stand: Array = []                              # of those within 10 m who stand: how far from him, how far from the next who stands
 	for a: Object in folk:
-		near += int(_flat(a).distance_to(_here()) <= 10.0)
+		if _flat(a).distance_to(_here()) > 10.0:
+			continue
+		near += 1
+		if float(a.get(&"speed_now")) > 0.25:
+			continue
+		var next := INF
+		for b: Object in folk:
+			if b != a and float(b.get(&"speed_now")) <= 0.25:
+				next = minf(next, _flat(a).distance_to(_flat(b)))
+		stand.append([snappedf(_flat(a).distance_to(_here()), 0.1), snappedf(minf(next, 99.0), 0.1)])
 	out.store_line(JSON.stringify({"t": snappedf(_t, 0.01), "h": snappedf(g.facts.hour, 0.01) if g.facts != null else 0.0, "talk": v.hud_orchestrator.is_dialogue_open(),
-		"pos": [snappedf(_here().x, 0.1), snappedf(_here().y, 0.1)], "folk": folk.size(), "near": near, "town": snappedf(g.facts.town_near, 0.01) if g.facts != null else 0.0, "on": on}))
+		"pos": [snappedf(_here().x, 0.1), snappedf(_here().y, 0.1)], "folk": folk.size(), "near": near, "stand": stand, "asked": _asked(), "town": snappedf(g.facts.town_near, 0.01) if g.facts != null else 0.0, "on": on}))
+
+
+## What the people's layer wants of its murmurs now, for whoever asks why one is not heard: [cue, dB, how much of it is there, his distance's part].
+func _asked() -> Array:
+	var pv := WorldSound.of(v).layer(&"people") if WorldSound.of(v) != null else null
+	if pv == null or pv.get(&"_murmurs") == null:
+		return []
+	return (pv.get(&"_murmurs") as Array).map(func(l: Dictionary) -> Array: return [l["want"], snappedf(float(l["want_db"]), 0.1), snappedf(float(l["lin"]), 0.001), snappedf(float(l["near"]), 0.01)])
 
 
 ## What a cue is, for the count: "voice" is every made-up throat, alone or by the dozen.

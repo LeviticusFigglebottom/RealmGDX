@@ -135,6 +135,11 @@ func _manifest() -> void:
 	for v: Variant in (c["works"] as Dictionary).values():
 		if v is Array:
 			need.append(String(v[0]))
+	for row: Array in c["town"]["murmur"]:
+		need.append(String(row[1]))
+	for k: String in ["market", "inn", "council"]:
+		need.append(String(c["crowd"][k]["cue"]))
+	_check(["murmur_few", "murmur_some"].all(func(m: String) -> bool: return Voice._first("pe_" + m) == 0), "the murmurs are read first: a town is met in the first minute")
 	for k: String in (c["doors"]["ways"] as Dictionary).values() + (c["doors"]["out"] as Dictionary).values():
 		need.append("pe_door_" + k)
 	for k: String in (c["host"]["horn"] as Dictionary).values():
