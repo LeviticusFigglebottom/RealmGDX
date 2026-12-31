@@ -46,7 +46,15 @@ func _run() -> void:
 	a.carrier = hb
 	hb.rider = a
 	hb.mode = &"ridden"
-	for i in 90:
+	# (no window: his figure is asked for and his skeleton stood in for, as test_cloak_statures does)
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 60000 and not a.rig._full:
+		await process_frame
+		if a.rig.figure != null:
+			a.rig._use_full(true)
+	if not a.rig._skeleton.is_valid():
+		a.rig._skeleton = root.get_world_3d().space
+	for i in 60:
 		await process_frame
 	var got := {}
 	for dead: bool in [false, true]:
@@ -55,6 +63,7 @@ func _run() -> void:
 			got["%s%s" % [gait, " as it was" if dead else ""]] = await _ride(hb, a, gait)
 	for k: String in got:
 		print("       %s: %s" % [k, got[k]])
+	_ok("CR0", got.trot.seen > 100 and got.gallop.seen > 100, "the cloak was laid in %d and %d ticks" % [got.trot.seen, got.gallop.seen])
 	for gait: String in ["halt", "trot"]:
 		_ok("CR1", got[gait].laid and got[gait].top < HANGS, "%s: its upper half %.2f rad from the plumb line" % [gait, got[gait].top])
 	_ok("CR2", got.trot.swing > 0.02 and got.trot.jump < 0.03, "trot: the hem swings %.3f m, at most %.3f m in a tick" % [got.trot.swing, got.trot.jump])
@@ -74,7 +83,7 @@ func _ride(hb: HorseBody, a: RigActor, gait: String) -> Dictionary:
 	hb.place(Vector3(0.0, 0.0, 3.0), 0.0)
 	hb.speed = MountData.gait_speed(StringName(gait)) if gait != "halt" else 0.0
 	hb.sprint_t = 5.0
-	var r := {laid = false, top = 0.0, hem = 0.0, swing = 0.0, jump = 0.0, into = 0.0, v = 0.0}
+	var r := {laid = false, top = 0.0, hem = 0.0, swing = 0.0, seen = 0, jump = 0.0, into = 0.0, v = 0.0}
 	var lo := INF
 	var hi := -INF
 	var was := INF
@@ -83,6 +92,7 @@ func _ride(hb: HorseBody, a: RigActor, gait: String) -> Dictionary:
 		a.move_dir = Vector3(0, 0, 1) if gait != "halt" else Vector3.ZERO
 		a.sprint = gait in ["canter", "gallop"]
 		await process_frame
+		a.rig._use_full(true)
 		a.rig.sync_skin(1.0 / 60.0)
 		if i < 80 or a.rig._cloak_a.size() != 3:
 			continue
@@ -99,6 +109,7 @@ func _ride(hb: HorseBody, a: RigActor, gait: String) -> Dictionary:
 		var hem: Vector3 = a.rig.global_transform * (a.rig._cloak_links[2] * (a.rig._sway[VoxelRig.CLOAK_LOW] as Dictionary).tip)
 		var croup := hb.global_position.y + 24.6 / 16.0
 		r.into = maxf(r.into, croup - hem.y)
+	r.seen = n
 	r.top /= maxf(1.0, n)
 	r.hem /= maxf(1.0, n)
 	r.swing = hi - lo
