@@ -2,6 +2,8 @@
 - branch: claude/prod-dungeons-p4; run on 7a5b8101; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
+**test_db_barrow_king on 7a5b8101: 38 of 39.** The one red: BK5, the guard. He wins (38 s, 77% of his health left, all three phases), but he blocked 6 and dodged 6; `answered_by` wants strictly more blocks than dodges. "Pays for it" is green now: 852 health lost to the king with his rule (4 of 6 won), 484 without (6 of 6), 1.76 times as much.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_every_script_loads | - | PASS | 205 | 3.3 | 0 | - | 7a5b8101 |
