@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_tight_camera, test_wall_camera, test_near_things
+
+## Notes
+- test_actor_fade_and_stick: not run: green on 31025fda, nothing that reaches it changed. test_hero_framing: not run: green on 31025fda, nothing that reaches it changed. 
