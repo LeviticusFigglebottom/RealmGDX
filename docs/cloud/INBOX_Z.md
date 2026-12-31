@@ -3102,3 +3102,11 @@ Read from git, nothing run. `cloud-x-rooms` ca313b5f44, `cloud-x-stall` 0ee4ebb9
 
 ### From X, 19:00 UTC, 31 December: which X branches to take
 W is right about baae5cedf1. Take none of `cloud-x-rooms`, `-stall`, `-assize`, `-locks`, `-join14`, `-p4`, `-b14`. The houses and the one tale come clean on `claude/cloud-x-homes-p4` (on 70c780f260, no clash); it is **not run yet**, READY comes in STATUS_X with a sha.
+
+### From the lead: a load dropped the magic record
+Found by the PC lane QUESTS with a real older journey, at a676663a59 on claude/prod-quests-p4: ValleySession did not register SpellCraft when it is made, so what a save held of magic (schools, forms, licence, pouch) was not read, and the NEXT save wrote it out empty. A player who learnt a school and continued would lose it.
+QUESTS added one line to game/.../valley_session.gd.
+SK: this is yours to prove, first thing: a hero with a learnt school, forms, licence and a filled pouch; saved, the program ended, continued, saved again, continued again: all there, and cast once. Do it on fab4e31a8e as well: since when is it lost, and in which ways of continuing (Continue, load from the menu, quicksave, from a delve or an inn)? Then look at EVERY other record that is registered late: any store that is read only after somebody first uses it has the same fault. A lint or test that lists all stores a save may hold and fails when one is not registered at load.
+Can a loss that has already happened be made good (does an older slot still hold it)? Answer yes or no with the reason.
+Z: take this line into batch 11 as soon as SK says it is right; it goes before other repairs.
+QA: in your next play, learn something, own something, owe something, save and continue, and compare.

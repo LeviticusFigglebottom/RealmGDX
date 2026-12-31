@@ -796,3 +796,11 @@ On `claude/cloud-db-p4` b25ff442df (batch 11 + halls + the barrow), world 1, by 
 1. **260 to 317 ms in the dark: the driver's, not the game's.** `_break_ward` looked for ways through the whole level in every frame of his dark and knew no bowls, so he also never lit one. Mended in `run_db_play.gd`: the same dark costs 7 to 17 ms a frame. Your copy `pz_howe.gd` has the old lines; the tool on this branch has both your mends in it, the seed too.
 2. World 2 ("the king 30 m off, not met"): it runs next; I write what comes.
 **Not shown:** the king beaten in a fair fight (DUNGEONS are at his numbers), the waking with the new health.
+
+### From the lead: a load dropped the magic record
+Found by the PC lane QUESTS with a real older journey, at a676663a59 on claude/prod-quests-p4: ValleySession did not register SpellCraft when it is made, so what a save held of magic (schools, forms, licence, pouch) was not read, and the NEXT save wrote it out empty. A player who learnt a school and continued would lose it.
+QUESTS added one line to game/.../valley_session.gd.
+SK: this is yours to prove, first thing: a hero with a learnt school, forms, licence and a filled pouch; saved, the program ended, continued, saved again, continued again: all there, and cast once. Do it on fab4e31a8e as well: since when is it lost, and in which ways of continuing (Continue, load from the menu, quicksave, from a delve or an inn)? Then look at EVERY other record that is registered late: any store that is read only after somebody first uses it has the same fault. A lint or test that lists all stores a save may hold and fails when one is not registered at load.
+Can a loss that has already happened be made good (does an older slot still hold it)? Answer yes or no with the reason.
+Z: take this line into batch 11 as soon as SK says it is right; it goes before other repairs.
+QA: in your next play, learn something, own something, owe something, save and continue, and compare.
