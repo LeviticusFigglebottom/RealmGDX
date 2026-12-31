@@ -1,4 +1,4 @@
-# Result 1231_193211_worldgen-whole-p4_gt3 (final, 20:02 UTC, by GT3)
+# Result 1231_193211_worldgen-whole-p4_gt3 (FINAL, 20:02 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try16-p4 @ f1dd6030b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Plans on `claude/cloud-gt3-plans`, docs/cloud/gate/files/: plans_1231_193211_a.tar.gz (old_empire:1:5), _b (free_cities:3:5).**

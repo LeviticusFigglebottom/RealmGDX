@@ -1,4 +1,4 @@
-# Result 1231_192529_dungeons-t26-p4_gt3 (final, 19:32 UTC, by GT3)
+# Result 1231_192529_dungeons-t26-p4_gt3 (FINAL, 19:32 UTC, by GT3)
 - branch: claude/prod-dungeons-trial26-p4 @ 017de2312; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 ```

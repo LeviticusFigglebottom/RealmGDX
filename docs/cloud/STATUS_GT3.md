@@ -1393,3 +1393,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 20:44 UTC: GT3 takes of 1231_204319_people-dead-p4 (601c9d04): test_town_dead. Results in RES_1231_204319_people-dead-p4_gt3.md.
 - 2026-12-31 20:45 UTC: heartbeat (running: 1231_204009_worldgen-whole4-p4_gt3 zz_plan_dump.free_cities_3_5, 1231_204009_worldgen-whole4-p4_gt3 test_towns_whole_only_old_empire_1_old_empire_2_old_empire_3_old_empire_4, 1231_204319_people-dead-p4_gt3 test_town_dead; 13 waiting)
 - 2026-12-31 20:53 UTC: GT3 takes the rest of 1231_204009_worldgen-whole4-p4 as small jobs beside others.
+- 2026-12-31 20:57 UTC: GT3 has read the lead's order of 21:00 UTC: first list first, FINAL in the head line from now on and in today's finished pages.

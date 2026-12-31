@@ -1,4 +1,4 @@
-# Result 1231_191820_worldgen-looks-p4_gt3 (final, 19:27 UTC, by GT3)
+# Result 1231_191820_worldgen-looks-p4_gt3 (FINAL, 19:27 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try15-p4 @ 13e1e3474; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 ```

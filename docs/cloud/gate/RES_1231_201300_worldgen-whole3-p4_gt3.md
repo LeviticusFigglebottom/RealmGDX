@@ -1,4 +1,4 @@
-# Result 1231_201300_worldgen-whole3-p4_gt3 (final, 20:38 UTC, by GT3)
+# Result 1231_201300_worldgen-whole3-p4_gt3 (FINAL, 20:38 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try19-p4 @ 25cb59c47; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_every_script_loads is green: the parts under THEN may run.** Free: test_towns_whole for free_cities, frontier_colonies, dark_age, shattered_provinces; test_settlement_placement, test_hamlets_whole, test_house_trades, test_settlement_people, test_quarter_things.

@@ -1,4 +1,4 @@
-# Result 1231_175819_dungeons-refuge-p4_gt3 (final, 18:34 UTC, by GT3)
+# Result 1231_175819_dungeons-refuge-p4_gt3 (FINAL, 18:34 UTC, by GT3)
 - branch: claude/prod-dungeons-trial3-p4 @ e97fa1a4f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **GT6 named test_db_barrow_refuge, test_barrow_halls and test_db_barrow_king seven seconds before me: they are GT6's, not run here.** Mine: test_db_barrow_traps, test_db_boss_duels. test_every_script_loads is free.

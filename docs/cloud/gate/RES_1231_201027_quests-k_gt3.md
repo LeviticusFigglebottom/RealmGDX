@@ -1,4 +1,4 @@
-# Result 1231_201027_quests-k_gt3 (final, 20:27 UTC, by GT3)
+# Result 1231_201027_quests-k_gt3 (FINAL, 20:27 UTC, by GT3)
 - branch: claude/prod-quests-p4 @ acf206cf9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_orientation_live on acf206cf96: 6 rows red. By the probe all six are the test's own, not the game's. (This corrects my first reading, which put Maud on the game.)**
