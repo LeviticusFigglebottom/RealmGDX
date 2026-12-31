@@ -23,3 +23,4 @@ Still to come: test_overhaul_p6b_live_combat, test_free_goal, test_text_fit_worl
 ## Notes
 - test_task_card_live, test_item_loop, test_items_valley_live, test_sk_finesse, test_sk_might: GT3 claimed them first.
 - test_task_card_live, test_item_loop, test_goal_plate, test_hud_layout, test_compass_goal: GT6 claimed them first.
+- test_mouse_business, 42 of 46, and none of the four new or this branch's own: MB2 (a thing dragged into the empty chest), MB7 (the farewell) and MB12 twice (photo mode) are cured or marked KNOWN on claude/prod-pointer, see RES_1231_211206_interface-pointer3-p4_gt6 (GT6). They should go when the pointer branch is joined; run the suite once on the join.
