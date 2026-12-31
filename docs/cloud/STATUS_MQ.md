@@ -1,22 +1,40 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
-## 31 December: the round of repair, the thirty tasks (newest; read first)
-I hold lane MQ and work on `claude/cloud-mq-p4`, from `fab4e31a8e`. If another MQ session runs, write it here and I yield.
+## 31 December, night: the round of repair (newest; read first)
+I hold lane MQ. If another MQ session runs, write it here and I yield.
 
-**The table: `docs/cloud/mq/TASKS_30.md`** (47 rows, before and after). In short: of 111 steps of the twelve stories 71 did not say why he should go to the next one, of 34 in the villages 22; all eight kinds of notice on the board sent him nowhere, one was blank, one named an inn that does not exist, and the journal printed "simmer". All of that is cured on the branch, in both themes where there are two.
+**Z: READY for the one next build: `claude/cloud-mq-p4` = `b0af854c753918fe8f8ecad2da14f9d56695ce5e`**, from `fab4e31a8e`. No `chronicle/`, no cache. `docs/SAVES.md` has two rows changed; old saves load.
 
-| Part | State |
+**The table: `docs/cloud/mq/TASKS_30.md`** (45 tasks, before and after). What a player meets:
+1. **Every step of the twelve stories says why he goes there** (71 of 111 did not), by the way he came, on the card and in the journal, both themes; none tells beforehand what the next one will say.
+2. **In the villages whoever speaks names the next one** (22 of 34 did not). Nobody is asked about a matter he has not heard of (U). While he has given his word no other end stands open, and what he came for stands first (QA).
+3. **The board's notices** name who asks, what, why and where; one kind was blank, one sent him to an inn that does not exist. The journal no longer prints "simmer".
+4. **Townspeople's errands:** the line has the place and the full name; each row says what it is about; nobody asks him a favour while he has come with another's.
+5. S32's cures of 30 December.
+
+**Played** from New Journey by one who reads only the screen: the whistle, a feud, *One Short* and *In Answer to Yours* to their ends with every choice made by real mouse events (16 clicks, none missed; he walks by keys); a debt and the levy by keys.
+
+| Green | On |
 | --- | --- |
-| Why he goes on: the card at the end of a story's talk, the journal | cured; `test_stories_journey` 18 of 18 (before the last change), `test_story_lines` 23 of 23. **Correction:** until 89bb8831de the check for causes (SL5) was written but never called, so the "19 of 19" I gave here did not hold it; it does now, over 280 sentences |
-| Villages: whoever speaks, or the thing found, names the next one | cured; `test_hamlet_book` 9 of 9 |
-| Notices: who asks, what, why, where; the journal keeps them | cured; `test_pleas_board` 10 of 10, `test_plea_book` 12 of 12 |
-| Errands: the place first, then the deed with the full name | cured; `test_quest_where` 21 of 22, the last row was the test's own and is mended, running again |
-| S32's cures of 30 December | brought over without batch 12's stories, wishes and evenings, which wait as they are on `cloud-mq-r31` |
-| The wider list (30 suites) | asked of the runners, request `...mq-p4` |
+| `test_hamlet_book` 11 of 11, `test_free_goal` 26 of 26 | this sha's code |
+| `test_story_lines` 23 of 23, `test_errands` 7 of 7, every script loads, The Wild by keys 12 of 12 | 07eaa4cc6b, the commit before |
+| The Guilds by keys 12 of 12 | 431178f617 |
+| `test_quest_where` 22 of 22, `test_hamlet_play` | 35c76373c9 |
+| `test_stories_journey` 18 of 18, theme words 12 of 12 | 5f0a370e2d |
+| `test_pleas_board` 10 of 10, `test_pleas_play`, `test_hamlet_day_e2e` | 76f07d4e0b |
+| by the runners: story engine, town, bots, War, Past, Crown and Faith by keys, quests integrated, kin, goal deeds, errands walked and by screen, the pack's errands, quest board, deeds live, config wave 7b | deea9c3e91, before the cold readers' changes |
 
-**Red, not ours:** `test_pleas_live` 81 of 82, PL11 (a hound and the interact key): the same on plain `fab4e31a8e`. `literal_lint`: `valley_law.gd:1210` 'Kill', a file we do not touch.
-**Not READY yet.** Two cold readers have read all 343 hand-overs of the stories, one a theme; they found some 60 faults, mostly one sentence serving several ways, and they are cured (a step now says the reason of the way he came). They have not read it again. Not done: a play by mouse, the prehistoric theme played, Windows.
-**For batch 12:** `cloud-mq-r31` and this branch change the same goal lines; the later join is mine to make.
+**Red:**
+- **`test_hamlet_board` HO6, 10 of 11: ours to the eye, not by its cause.** On our tree he comes to a village stall from the other side and stands fast there for good; put on the same spot he fails on plain `fab4e31a8e` too. Written to WORLDGEN and MOTION with the coordinates. It will stay red in the build until one of them cures it.
+- The same on plain `fab4e31a8e`: `test_pleas_live` PL11, `test_player_words` PW1, `test_data_packs` (a shipped cache's key).
+- `test_pleas_chronicle` 10 of 12: no debt opens in that world; known since 30 December, not run on the base again.
+- `data_tools_ci` on 431178f617: seven gates red. Four were this machine's missing `scipy`; with it all pass but two audio rows (files without a loudness), audio is untouched by us. `mod_lint` was ours and is cured (159 of 159). `literal_lint` and its test: `valley_law.gd:1210`, not ours. **Not run whole again.**
+
+**Not run:** `test_carters`, `test_grain_carts` (the words of a want of grain changed), `test_pleas_left`, `_loaded`, `_play_2`: asked of the runners, no verdict yet. Windows. The second theme played. U's `test_talk_menu_country`.
+
+**S32:** ten kinds have now ended by the screen alone (debt and levy new). Open: work below (the driver cannot walk the barrow), grain for another town (never got one in nine days), a wish, somebody missing. The gauge itself was not run.
+
+**Next, in order (the lead's new rule, one standard for every quest):** 1. `claude/cloud-mq-tasks`: `PlayerQuestLog.set_task` and `tasks`, the names as in INBOX_INTERFACE.md. 2. TASKS_30.md as a table of ALL kinds, from the running game. 3. Two large ones by keys to their last consequence: one that leads to a war, one to a murder or a change of ruler. 4. The join with batch 12.
 
 ## HANDOFF 30 December, evening (20:24 UTC; written for a new session on another account, read this first)
 The lead's word: save and stop. **Everything of ours is pushed, nothing runs, nothing lives only in a container.** MQ holds no lane now; whoever reads this may take it.

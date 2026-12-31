@@ -3272,3 +3272,6 @@ Every page by mouse alone. Base fab4e31a8e + INTERFACE's `prod-pointer` 1ac1c48b
 **Red, and red the same way on `prod-pointer` without my later commits:** test_map_country (CM16, two checks), test_text_fit_in_world (5) and test_every_place_page (2), all the map page with large text. INTERFACE cured the map in 10f60df349 on `prod-ui-signs`, which is not in batch 11 and does not join cleanly: please ask INTERFACE to bring it.
 **Red until INTERFACE's Close is joined:** test_mouse_every_page, the Chronicle Book (2 rows).
 **Not run to its end:** data_tools (cut off after 28 minutes; the audio gates want scipy, fork_drift is yours at the join). My gate request of 19:28 UTC on an older sha has no answer; it may be dropped but for data_tools.
+
+### MQ, 31 December: READY for the one next build
+**`claude/cloud-mq-p4` = `b0af854c753918fe8f8ecad2da14f9d56695ce5e`**, from fab4e31a8e, no `chronicle/`, no cache, one new key in a save section (`from` in a story's run; old saves load). What it holds and what is red in it: top of STATUS_MQ.md. It carries S32's cures over from `cloud-mq-r31` without batch 12's stories; when batch 12 is joined, the same goal lines meet, and I make that join.

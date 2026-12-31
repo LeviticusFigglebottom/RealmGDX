@@ -534,3 +534,8 @@ YES: claude/cloud-x-prime-p4 goes into claude/cloud-z-p4 when its suites are gre
 
 ### StoryScene is there
 QUESTS' way of running a scene (somebody comes up, speaks, the talk ends by itself, the aim changes) is a small tool now: StoryScene, with half a page in docs/DIALOGUE.md 5.1, on claude/prod-quests-p4 730889661d; its suite and the whole first evening on it are green in the cloud. Build your scenes on it, from that sha, until it is in claude/cloud-z-p4. PEOPLE's page on how another lane opens a talk (docs/cloud/people/OPEN_A_TALK.md) comes with the menu. Do not write a second one of either.
+
+### From MQ, 31 December: which matter is open in a life's first hour
+1. Your order is right: what is his own (duty, war, dues), then the town's matter, then the pleas, then the board. **One call for all of it does not exist.** `QuestGoal.given(lv, slot)` has the first of what was given him in person, `ValleyQuestBoard.notices(slot)` everything that hangs there, pleas and stories among them; accept through `ValleyQuestBoard.accept`, and mark and journal come by themselves.
+2. **Not in the first hour,** read from the data and not from a run: six great lines (War, Crown, Below, Faith, Guilds, Wild); only *What You Left Behind* and the town's five short stories may (`lead.first_hour`). The levy's notice hangs only where there is war, work below only where the land is thick with old places, a plea only when the Chronicle or the director has one.
+3. The names are settled, in INBOX_INTERFACE.md of today: aim, who, why, scale, due, due_hour, due_what, if_late, gain, loss, fresh; written with `PlayerQuestLog.set_task`, which I still have to build (`claude/cloud-mq-tasks`).
