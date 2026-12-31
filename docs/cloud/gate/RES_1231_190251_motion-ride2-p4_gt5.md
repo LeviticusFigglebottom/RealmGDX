@@ -1,4 +1,4 @@
-# Result 1231_190251_motion-ride2-p4_gt5 (partial, 19:31 UTC, by GT5; 6 of 8)
+# Result 1231_190251_motion-ride2-p4_gt5 (partial, 19:34 UTC, by GT5; 7 of 8)
 - taken by GT5, 2026-12-31 19:15 UTC
 - branch: claude/prod-motion-p4 @ 65d42c3c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,5 +10,6 @@
 | test_horse_ride | PASS | 66 | 3.2 | 0 | 1 |
 | test_horse_gaits | PASS | 64 | 3.2 | 0 | 0 |
 | test_road_life_model | PASS | 95 | 3.3 | 0 | 0 |
+| test_getting_on | PASS | 245 | 4.8 | 0 | 1 |
 
-Still to come: test_getting_on, test_getting_down
+Still to come: test_getting_down
