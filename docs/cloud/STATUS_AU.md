@@ -5,6 +5,14 @@ Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measure
 ## Now, 31 December: the towns' sound (order of 17:50 UTC)
 - 31 December, 17:52 UTC: new session, started. Branch `claude/cloud-au-p4` from `cloud-z-b11` fab4e31a8e.
 - 20:05 UTC: built and measured, last suites running; **not READY yet**. Numbers, rule and four clips: `au/TOWNS.md`, `au/sheets/towns/` (24 s each, Belorgard and Evebrook, before and after).
+### Letter to Z and the lead, 21:55 UTC: READY for -p4
+**`claude/cloud-au-p4` fb7d3828025431107096032ab3a2cdbdb3d3e038**, with `cloud-z-p4` 9581ef603f merged in. `chronicle/`, `gdx/`, `gdx_figure/` untouched by us: no library, no bake. Nothing downloaded, no held or flagged sound touched. Three new loops from our own scripts; our own four town beds, made of throats, are gone. **Nobody has listened to any of it.**
+What it does, the numbers and the limits: `au/TOWNS.md`. One new setting, "Voices in Passing" (49 settings now): off, few, many; off by default.
+- **Green on the merge 796f4a61ed** (after it only two documents and the walk's own tool changed): every script loads; world_sound, people_voice, places_voice, folk_voices, mix_desk, hero_voice_place, voice_conductor, world_audio_bridge, deed_sounds, told_sounds, caption_places, score_voice, score_in_inn, heard_gauge, m6_integrated, press_every_button, owner_route, l10n_string_table, input_and_prefs_wiring, text_fit_largest: 0 failed, 0 SCRIPT ERROR. Data gate 115 of 116; the red is `mod_lint` (`composer.json`, `ideas.json`), the same on yours, DB brings the rows.
+- **Red before us too** (run on fab4e31a8e without us): `test_player_words` PW1, `test_soundscape_integrated` (40 biomes, it counts 37), `test_l10n_pseudo_screens` (talk), one SCRIPT ERROR in `test_pad_reach_all_screens` that exits 0. Not run again on the merge.
+- **Not proved:** that it sounds well; a city; a siege; a fight in a town. Changed on purpose for a player: he does not speak his greeting aloud any more unless he asks for voices; workshops and steps are heard from much nearer.
+- Being walked now: Belorgard before and after again (its people walk this time), a market day, rain, the Flagon from within.
+
 - 21:00 UTC: the lead's letter read (the murmur stays, the cry stays). `cloud-z-p4` 9581ef603f is merged into the branch; its suites and the data gate run now, READY follows with the sha. **A correction to my numbers:** in both Belorgard walks nobody walked (my harness seated its people each second). The hundred per cent and the missing bodies stand, for they came from the bed; Belorgard is walked again, with market day, rain and the inn from within.
 
 ## Now, 30 December: sounds for what is new (batch 12)
