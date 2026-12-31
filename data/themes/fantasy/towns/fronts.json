@@ -1,0 +1,147 @@
+{
+ "format": "realm-town-fronts",
+ "schema_version": 1,
+ "doc": "Cloud CT (docs/cloud/ct/BUILDINGS.md section 4): what stands before a business's door in a country town, so that one knows from the street what is to be had, whatever house is behind it (TownFronts, game/world/townlife/parts/town_fronts.gd). kinds: `sign` a post with the trade's own thing (it stays), `front` a counter, a bench or a yard (it is carried in when the house shuts). half: half width and depth of a front in metres. poor: the front of a trade in a place of wealth 0, for the kinds of poor_for. Voxel models: tools/ai_props/aip_fronts.py. A kind that is not here has a house that speaks for itself.",
+ "rules": {
+  "draw_m": 170.0,
+  "sign_side_m": 1.35,
+  "sign_out_m": 0.5,
+  "front_gap_m": 0.95,
+  "front_out_m": 0.4,
+  "half": [
+   1.25,
+   0.65
+  ]
+ },
+ "own_sign_doc": "Houses that hang their own trade's sign over the street (CultureHalls, meta.sign): no second one is set before them.",
+ "own_sign": {
+  "bank": ["bank_house", "argentaria", "money_court"],
+  "general_shop": ["general_store", "clan_store", "fjord_store", "taberna", "stilt_store", "spice_store", "trade_tent", "canopy_store", "burrow_store", "hold_store"],
+  "stable": ["stable_yard", "clan_stable", "horse_lines"]
+ },
+ "poor": "front_poor",
+ "poor_for": [
+  "general_shop",
+  "cookshop",
+  "bakery",
+  "apothecary",
+  "tailor",
+  "pawnbroker"
+ ],
+ "kinds": {
+  "general_shop": {
+   "sign": "sign_shop",
+   "front": "front_goods"
+  },
+  "inn": {
+   "sign": "sign_inn",
+   "front": "front_hay"
+  },
+  "tavern": {
+   "sign": "sign_tavern",
+   "front": "front_barrels"
+  },
+  "smith": {
+   "sign": "sign_smith",
+   "front": "front_smith"
+  },
+  "cookshop": {
+   "sign": "sign_cookshop",
+   "front": "front_food"
+  },
+  "bakery": {
+   "sign": "sign_bakery",
+   "front": "front_bread"
+  },
+  "apothecary": {
+   "sign": "sign_apothecary",
+   "front": "front_herbs"
+  },
+  "alchemist": {
+   "sign": "sign_alchemist",
+   "front": "front_glass"
+  },
+  "armourer": {
+   "sign": "sign_armourer",
+   "front": "front_arms"
+  },
+  "bowyer": {
+   "sign": "sign_bowyer",
+   "front": "front_bows"
+  },
+  "tailor": {
+   "sign": "sign_tailor",
+   "front": "front_cloth"
+  },
+  "brewery": {
+   "sign": "sign_brewery",
+   "front": "front_barrels"
+  },
+  "bank": {
+   "sign": "sign_bank"
+  },
+  "money_changer": {
+   "sign": "sign_bank",
+   "front": "front_coin"
+  },
+  "pawnbroker": {
+   "sign": "sign_pawnbroker",
+   "front": "front_pawn"
+  },
+  "market_hall": {
+   "sign": "sign_shop",
+   "front": "front_crates"
+  },
+  "stable": {
+   "sign": "sign_stable",
+   "front": "front_hay"
+  },
+  "hospital": {
+   "sign": "sign_hospital",
+   "front": "front_herbs"
+  },
+  "bathhouse": {
+   "sign": "sign_bathhouse"
+  },
+  "gaming_house": {
+   "sign": "sign_gaming_house"
+  },
+  "library": {
+   "sign": "sign_library"
+  },
+  "guildhall": {
+   "sign": "sign_guildhall"
+  },
+  "barracks": {
+   "sign": "sign_barracks",
+   "front": "front_arms"
+  },
+  "warehouse": {
+   "front": "front_crates"
+  },
+  "wharf": {
+   "front": "front_nets"
+  },
+  "tannery": {
+   "sign": "sign_tannery",
+   "front": "front_hides"
+  },
+  "potter": {
+   "sign": "sign_potter",
+   "front": "front_pots"
+  },
+  "glassblower": {
+   "front": "front_glass"
+  },
+  "cooper": {
+   "sign": "sign_cooper",
+   "front": "front_barrels"
+  },
+  "goldsmith": {
+   "sign": "sign_goldsmith"
+  },
+  "slum_lodging": {
+   "sign": "sign_inn"
+  }
+ }
+}

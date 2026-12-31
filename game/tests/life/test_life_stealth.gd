@@ -10,7 +10,7 @@ extends "res://tests/life/test_fix_crime.gd"
 ##   SL4  the eye never lies: at every step it said SEEN when a deed would have had a witness, and only then
 ##   SL5  the eye is on the HUD only while he crouches, and is explained once
 ##   SL6  a fire undoes the dark: beside one he is seen from as far as by day
-##   SL7  creeping is heard from less far than walking, running from farther
+##   SL7  creeping is heard from less far than walking, running from farther, and he really goes; PLANTED: a run no louder
 ##   SL8  PLANTED FAULT: with the dark ignored he does not come past; with the crouch ignored neither
 ##   SL9  the crag's men too: crouched by night they let him nearer than upright
 ##   CR12 zero script errors, zero orphan nodes
@@ -224,24 +224,37 @@ func _live() -> void:
 			break
 	_gate("SL6", dark < 0.7 and by_fire == 1.0, "beside a fire the dark hides him no more", "%.2f in the dark, %.2f by a fire (%d fires)" % [dark, by_fire, spots.size()])
 
-	LJ.stand(v, _g + _n * OFF_M)
-	await _frames(10)
-	var up := ValleyStealth.noise(v)
-	Input.action_press(&"crouch")
-	await _frames(20)
-	var low := ValleyStealth.noise(v)
-	Input.action_release(&"crouch")
-	await _frames(10)
-	Input.action_press(&"sprint")
-	Input.action_press(&"move_forward")
-	await _frames(60)
-	var run := ValleyStealth.noise(v)
-	Input.action_release(&"move_forward")
-	Input.action_release(&"sprint")
-	await _frames(20)
-	_gate("SL7", low < up and up < run, "crouched he is heard from less far, at a run from farther", "%.1f %.1f %.1f" % [low, up, run])
+	var low := await _heard([&"crouch"])
+	var up := await _heard([])
+	var run := await _heard([&"sprint"])
+	ValleyStealth.planted_soft_run = true
+	var soft := await _heard([&"sprint"])
+	ValleyStealth.planted_soft_run = false
+	_gate("SL7", low[0] < up[0] and up[0] < run[0] and low[1] > 0.5 and up[1] > low[1] and run[1] > up[1] and soft[0] == up[0],
+		"creeping he is heard from less far than walking, at a run from farther, and he really goes; PLANTED: a soft run is caught",
+		"heard %.1f %.1f %.1f, gone %.1f %.1f %.1f m, planted %.1f" % [low[0], up[0], run[0], low[1], up[1], run[1], soft[0]])
 	v.ai_director.residents.external_hold.erase(_watchman().eid)
 	await _crag()
+
+
+## How far he is heard, going forward for a second with `keys` held, along the line before the watchman that he has walked by the keys
+## already (SL1). He was set down facing a house once, ran against it and was no louder than a walk: so how far he goes is asked too.
+func _heard(keys: Array) -> Array:
+	var side := Vector3(-_n.z, 0.0, _n.x)
+	LJ.stand(v, _g + _n * OFF_M - side * HALF_WAY_M, _g + _n * OFF_M + side * HALF_WAY_M)
+	v.player_ctrl.cam_yaw = atan2(-side.x, -side.z)
+	for k: StringName in keys:
+		Input.action_press(k)
+	await _frames(20)
+	var from := v.player_actor.global_position
+	Input.action_press(&"move_forward")
+	await _frames(60)
+	var out := [ValleyStealth.noise(v), Vector2(v.player_actor.global_position.x - from.x, v.player_actor.global_position.z - from.z).length()]
+	Input.action_release(&"move_forward")
+	for k: StringName in keys:
+		Input.action_release(k)
+	await _frames(20)
+	return out
 
 
 ## The nearest the crag's men let him come before one notices, by night: walked in from thirty metres.

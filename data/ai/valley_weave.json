@@ -36,11 +36,14 @@
     "moved_in_toast": "{spouse} carries the last bundle in. Your family lives in {house} now.",
     "moved_in_notice": "{player} and {spouse} have made their home in {house} south of Belorgard.",
     "moved_in_town_notice": "{player} and {spouse} have made their home in {house}, here in Belorgard.",
+    "moved_in_country_notice": "{player} and {spouse} have made their home in {house}, in {town}.",
+    "moved_out_country_toast": "{house} is locked against your family. {spouse} sleeps under the old roof again until the upkeep is paid.",
     "moved_out_toast": "{house} is locked against your family. {spouse} has gone to the Flagon until the upkeep is paid.",
     "moved_back_toast": "{spouse} has the hearth lit again. Your family is back in {house}.",
     "child_home_notice": "A child, {child}, is born to {player} and {spouse} in {house}.",
     "door_spouse": "{spouse} meets you at the door.",
     "door_spouse_out": "{spouse} is out just now.",
+    "door_child": "{children} runs out to meet you.",
     "door_children": "{children} run out to meet you."
   },
   "remarks": {

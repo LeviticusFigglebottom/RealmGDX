@@ -47,6 +47,7 @@
     "body": "body",
     "head": "head"
   },
+  "voice": {"kin": "bat", "pitch": 1.0},
   "clips": {
     "fly": {
       "cycle_s": 0.18,

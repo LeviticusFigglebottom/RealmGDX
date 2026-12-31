@@ -68,6 +68,23 @@ static func on(valley: Object) -> WeWeatherLife:
 	return (d as AiDirector).weather_life if d is AiDirector and is_instance_valid(d) else null
 
 
+## The town's lit room `p` is in ("" out of doors): the Flagon's hall and the council's.
+static func room_of(valley: Object, p: Vector3) -> String:
+	if planted_fog_within or not valley is Node or not is_instance_valid(valley):
+		return ""
+	var w: Variant = valley.get(&"world")
+	if not w is Node or not is_instance_valid(w):
+		return ""
+	var land: Variant = (w as Node).get(&"landscape")
+	if land is Object and is_instance_valid(land) and (land as Object).has_method(&"in_tavern") and bool((land as Object).call(&"in_tavern", p)):
+		return "hall"
+	var council := CouncilRoom.of(w as Node)
+	return "council" if council != null and council.holds(p) else ""
+
+
+static var planted_fog_within := false      # tests only (test_killing_in_the_hall KH10): the fog goes through the walls
+
+
 func bind(p_director: AiDirector) -> void:
 	director = p_director
 	hamlet = HamletSky.new()
@@ -296,7 +313,7 @@ func sign_line(key: String, room: int) -> String:
 	var a := r.agent(key) if r != null else null
 	if a == null or director.gate == null or a.age == CHILD:
 		return ""
-	var c := WeatherActs.coming(_valley(), SIGN_H)
+	var c := coming_said(_valley(), SIGN_H)
 	var rows: Dictionary = (doc().get("signs", {}) as Dictionary).get(String(c.get("state", "")), {})
 	if rows.is_empty():
 		return ""
@@ -314,12 +331,18 @@ func sign_line(key: String, room: int) -> String:
 	return String(director.gate.line_memory().pick(director.gate.memory_slot, "ambient", pool, {"speaker": a.eid, "quiet_when_spent": true}).get("text", ""))
 
 
+## WeatherActs.coming as people name it: rain that will fall half ice is "sleet" to them, and they say it before anything else.
+static func coming_said(from: Variant, hours: int) -> Dictionary:
+	var sl := WeatherActs.sleet_in_h(from, hours)
+	return {"state": "sleet", "in_hours": sl} if sl > 0.0 else WeatherActs.coming(from, hours)
+
+
 ## The answer to "What will the weather do?": what truly comes, with the rough hour. `old`: with a knee of their own.
 func answer(npc: int, old := false) -> String:
 	var v := _valley()
-	var c := WeatherActs.coming(v, 12)
+	var c := coming_said(v, 12)
 	var pick := npc + (director.clock.day() if director != null and director.clock != null else 0)
-	var pool: Array = ((doc().get("holds", {}) as Dictionary).get(WeatherActs.state(v), []) if c.is_empty() \
+	var pool: Array = ((doc().get("holds", {}) as Dictionary).get("sleet" if WeatherActs.sleet(v) and WeatherActs.state(v) == "rain" else WeatherActs.state(v), []) if c.is_empty() \
 		else (doc().get("answers", {}) as Dictionary).get(String(c["state"]), [])) as Array
 	if pool.is_empty():
 		return ""
@@ -335,7 +358,7 @@ func answer(npc: int, old := false) -> String:
 	var knee: Array = doc().get("knee", [])
 	var ws := WeatherActs.sim_of(v)
 	var dry: Array = doc().get("drought", [])
-	if ws != null and ws.dry_spell and not dry.is_empty() and not (String(c.get("state", "")) in ["rain", "storm"]):
+	if ws != null and ws.dry_spell and not dry.is_empty() and not (String(c.get("state", "")) in ["rain", "storm", "sleet"]):
 		return String(dry[posmod(pick, dry.size())]) + t
 	return (String(knee[posmod(pick, knee.size())]) if old and not knee.is_empty() else "") + t
 
@@ -376,6 +399,7 @@ func talk_weather() -> String:
 		"heatwave": return "heat"
 		"blizzard": return "snow"
 		"sandstorm": return "wind"
+		"rain": return "sleet" if WeatherActs.sleet(_valley()) else "rain"
 	return WeatherActs.state(_valley())
 
 

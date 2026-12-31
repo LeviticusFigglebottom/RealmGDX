@@ -19,7 +19,14 @@ var _entries: Array = [null]  # index 0 = air; entries are [Color linear, sway, 
 
 ## Surface kinds (UV.y in the mesh). shaders/voxel.gdshader holds the matching table:
 ## how rough and shiny each is, and how it takes rain (porous things darken, hard things gloss).
-enum Surface { MATTE, LEAF, STONE, WOOD, METAL, GLASS, SOIL, CLOTH, SKIN, MUD, GRASS, HANG, SEEP, PANE }
+enum Surface { MATTE, LEAF, STONE, WOOD, METAL, GLASS, SOIL, CLOTH, SKIN, MUD, GRASS, HANG, SEEP, PANE, WATER }
+## Every group called after water is living water (voxel.gdshader, WATER), whatever its builder asked for: painted still, it was the one
+## dead thing in a square. Not these: a mark in paper, a stone gutter, a log.
+const NOT_WATER: Array[StringName] = [&"watermark_gold", &"water_gutter", &"ice_breakwater_log"]  # theme-lint: ok (a palette group's name)
+## And the waters that go by another name.
+const ALSO_WATER: Array[StringName] = [&"kitglint", &"baltic_surf", &"bath_foam", &"brine_clear", &"brine_jade", &"brine_rose", &"brine_turquoise", &"deep_river",
+	&"deepsea", &"foam", &"harbour_deep", &"river_dark", &"river_deep", &"river_foam", &"river_mid", &"river_night", &"sea_deep", &"sea_foam", &"sluice_foam",
+	&"storm_sea", &"stream", &"stream_glint", &"teal_caustic"]
 const HANG_SWAY := 0.95       # the sway every hanging strand group uses (voxel.gdshader: sway_hang_root)
 const SURFACE := {
 	&"grass": Surface.GRASS, &"tuft": Surface.GRASS, &"crop": Surface.GRASS, &"fern": Surface.LEAF,
@@ -307,13 +314,17 @@ func _add(name: StringName, hexes: Array, sway := 0.0, glow := false) -> void:
 		if _entries.size() >= 256:
 			push_warning("VoxelPalette: 255-id cap reached while adding %s" % name)
 			break
-		_entries.append([Color.html(h).srgb_to_linear(), sway, glow, SURFACE.get(name, Surface.MATTE)])
+		_entries.append([Color.html(h).srgb_to_linear(), sway, glow, Surface.WATER if is_water(name) else SURFACE.get(name, Surface.MATTE)])
 		ids.append(_entries.size() - 1)
 	if not ids.is_empty():
 		groups[name] = ids
 
 
 ## Adds a custom group (for M4/M5 biome and culture palettes, staying within the 255-id volume cap).
+static func is_water(name: StringName) -> bool:
+	return (String(name).contains("water") or name in ALSO_WATER) and not name in NOT_WATER
+
+
 func register_group(name: StringName, hexes: Array, sway := 0.0, glow := false, surface := -1) -> Array[int]:
 	if name == &"":
 		return []
@@ -323,6 +334,8 @@ func register_group(name: StringName, hexes: Array, sway := 0.0, glow := false, 
 			existing.append(int(v))
 		return existing
 	var surf: int = surface if surface >= 0 else int(SURFACE.get(name, Surface.MATTE))
+	if is_water(name) and not glow:
+		surf = Surface.WATER
 	var ids: Array[int] = []
 	for h in hexes:
 		if _entries.size() >= 256:
@@ -443,15 +456,25 @@ func apply_to(volume: VoxelVolume) -> void:
 
 ## The group a part is made of in the active theme (structures/material_roles.json: "metal" for bands, hinges and
 ## lantern caps), and what stands in where this palette has no such group. No planner names a metal of its own.
+## It only reads: many workers build with one palette, and two of them first at once would both have filled its dictionary.
 func made_of(part: StringName) -> StringName:
-	if not _roles.has(part):
-		var got := StringName()
-		for g: Variant in ThemeData.table(ROLES_REL).get("roles", {}).get(String(part), []):
-			if groups.has(StringName(String(g))):
-				got = StringName(String(g))
-				break
-		_roles[part] = got if got != &"" else (groups.keys()[0] if not groups.is_empty() else &"")
-	return _roles[part]
+	return _roles[part] if _roles.has(part) else _role(part)
+
+
+## Looks every part up once. Whoever hands the palette to many tasks calls this first (VoxelCraft, HamletStamper); without it
+## made_of looks its part up each time.
+func settle_roles() -> void:
+	var made := {}
+	for part: Variant in ThemeData.table(ROLES_REL).get("roles", {}):
+		made[StringName(String(part))] = _role(StringName(String(part)))
+	_roles = made
+
+
+func _role(part: StringName) -> StringName:
+	for g: Variant in ThemeData.table(ROLES_REL).get("roles", {}).get(String(part), []):
+		if groups.has(StringName(String(g))):
+			return StringName(String(g))
+	return groups.keys()[0] if not groups.is_empty() else &""
 
 
 ## A group's second colour, or its only one: a biome's ground may have a single shade (asking for the second ended a wall half built).

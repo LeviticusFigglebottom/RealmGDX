@@ -35,10 +35,26 @@ static func coarse_of(desc: Dictionary) -> Dictionary:
 	return {&"torso": RigPhysique.mesh_box(desc.parts[&"torso"]), &"hips": RigPhysique.mesh_box(desc.parts[&"hips"])}
 
 
-## Behind every camera and without a shadow that might fall before one: not drawn, so not moved either. Whoever poses him
-## may take his time (`overlooked`); the frame somebody turns round, he goes on.
-func _nobody_sees() -> bool:
-	return not _casts and is_inside_tree() and get_viewport() == get_tree().root and FigureModel.out_of_sight(get_tree(), global_position)
+func _init() -> void:
+	may_rest = true
+
+
+func _throws_shadow() -> bool:
+	return _casts
+
+
+## What he is owed when he is to be posed now, in seconds; 0 when nobody sees him and he was not long ago (ValleyResidents.OVERLOOKED_S).
+## The frame he comes into sight he is posed, with all he is owed.
+var _owed := 0.0
+
+
+func pose_due(dt: float) -> float:
+	_owed += dt
+	if _owed < ValleyResidents.OVERLOOKED_S and nobody_sees():
+		return 0.0
+	var s := _owed
+	_owed = 0.0
+	return s
 
 
 ## Comes into the picture and goes out of it (a doorway, the far edge of who is drawn) over COME_S instead of in one

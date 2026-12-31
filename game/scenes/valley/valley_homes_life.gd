@@ -229,6 +229,7 @@ func go_in(lv: Node, bid: int) -> bool:
 	var site := String(h.house_by_bid(bid).get("site", ""))
 	if not room.step(lv, site, true):
 		return false
+	WorldSound.tell(lv, "door:open", Vector3.INF)   # cloud AU
 	last_result = {"ok": true, "text": ""}
 	_say(lv, ValleyWeave.town_door_greeting(lv, _slot(lv), site))
 	return true
@@ -335,6 +336,7 @@ func knock(lv: Node, bid: int) -> Dictionary:
 	var key: String = {"with": "go_in", "out": "go_in_empty", "asleep": "go_in_night"}[st]
 	_card_kind = "knock"
 	_card_bid = bid
+	WorldSound.tell(lv, "door:knock", Vector3.INF)   # cloud AU
 	_ensure_card(lv)
 	return _card.present({"title": String(h.house_by_bid(bid).get("label", "")), "subtitle": HomeVisits.word("sub_night" if st == "asleep" else "sub_out"),
 		"body": ValleyHomes.word("held_with", {"holder": h.holder_name(bid)}) if st == "with" else HomeVisits.word("night" if st == "asleep" else "nobody"),

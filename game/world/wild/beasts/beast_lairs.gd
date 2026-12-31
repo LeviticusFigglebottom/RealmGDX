@@ -94,6 +94,8 @@ func _keep(lv: Node, vp: ValleyPlaces, wm: WildMonsters, id: String) -> void:
 			who.append(i)
 	if who == u["who"]:
 		return
+	if who.any(func(i: int) -> bool: return not wm.models_of(String(form["beasts"][i]["species"]))):
+		return                                                 # a worker makes them; till then the place shows its own
 	if lair != null:
 		wm.drop_home(lair_id(id))
 		u["lair"] = null

@@ -61,12 +61,11 @@ func _play() -> void:
 	# M1
 	_next_start([])
 	var own := StoryEngine.line_ids()
-	var files: Array = Array(DirAccess.get_files_at(DataRoot.path("stories/lines"))).filter(func(f: String) -> bool: return f.ends_with(".json")).map(func(f: String) -> String: return f.get_basename())
-	files.sort()
-	_gate("M1", files.size() >= 12 and Array(own) == files and not own.has(line_id), "without the mod the game's own lines, one for each file", [own, files])
+	var shipped := Array(DirAccess.get_files_at(DataRoot.path("stories/lines"))).filter(func(f: String) -> bool: return f.ends_with(".json")).map(func(f: String) -> String: return f.get_basename())      # the game's lines grow
+	_gate("M1", own.size() == shipped.size() and own.all(func(id: String) -> bool: return shipped.has(id)) and own.size() >= 12 and not own.has(line_id), "without the mod the game's own %d lines, a file each" % shipped.size(), own)
 	_next_start([PACK])
 	var with_it := StoryEngine.line_ids()
-	_gate("M1", with_it.size() == files.size() + 1 and with_it.has(line_id) and StoryEngine.refused.is_empty(), "with it one more", [with_it, StoryEngine.refused])
+	_gate("M1", with_it.size() == own.size() + 1 and with_it.has(line_id) and StoryEngine.refused.is_empty(), "with it one more", [with_it, StoryEngine.refused])
 
 	# M2
 	var bad: Dictionary = StoryEngine.line(line_id).duplicate(true)

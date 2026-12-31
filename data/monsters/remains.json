@@ -1,0 +1,56 @@
+{
+ "_doc": "What is left where a thing without flesh died: it goes out or sinks away, and this marks the place, where its loot is found. A species names its kind (data/creatures/<id>.json `remains`, given in tools/creatures/make_monsters.py). `strew`: n pieces of one sort anyhow within `out` metres: size lo..hi [x, y, z] in metres, `tip` degrees off level, colours, `glow` at first and `cools` to what in `cool_s`, `wet`. `set`: single pieces where they are put: at [x, y, z] metres, size, turn [x, y, z] degrees, colour. What is strewn runs out over the ground from where the thing stood, unless it `falls` (or, a leaf, falls and `drifts`); `even`: one colour, one height, so that the pieces run together into one pool or one stain; `heap`: how high they are piled in the middle, metres. `big` makes the set pieces and the rings that much larger. `from` is how high what falls comes down from, as a part of its height.",
+ "kinds": {
+  "ash": {"from": 0.35, "cool_s": 26.0, "strew": [
+   {"n": 12, "out": 0.46, "lo": [0.45, 0.012, 0.39], "hi": [0.85, 0.012, 0.73], "tip": 0, "even": true, "colors": ["#2f2b28"]},
+   {"n": 12, "out": 0.32, "lo": [0.3, 0.03, 0.26], "hi": [0.6, 0.03, 0.52], "tip": 0, "even": true, "colors": ["#5f5a54"]},
+   {"n": 9, "out": 0.2, "lo": [0.24, 0.06, 0.21], "hi": [0.46, 0.06, 0.4], "tip": 0, "even": true, "colors": ["#777169"]},
+   {"n": 5, "out": 0.1, "lo": [0.16, 0.09, 0.14], "hi": [0.3, 0.09, 0.26], "tip": 0, "even": true, "colors": ["#8b857b"]},
+   {"n": 34, "out": 0.8, "lo": [0.03, 0.008, 0.03], "hi": [0.09, 0.012, 0.07], "tip": 6, "colors": ["#77716a", "#8a847b", "#5a554f"]},
+   {"n": 7, "out": 0.34, "lo": [0.05, 0.06, 0.12], "hi": [0.09, 0.1, 0.3], "tip": 12, "colors": ["#1d1917", "#2a2421", "#34291f"]},
+   {"n": 24, "out": 0.42, "lo": [0.025, 0.06, 0.025], "hi": [0.055, 0.12, 0.06], "tip": 20, "falls": true, "colors": ["#ff7a1c", "#ff5310", "#ffab3a"], "glow": 3.2, "cools": 0.12}]},
+  "wet": {"from": 0.4, "strew": [
+   {"n": 20, "out": 0.5, "lo": [0.4, 0.012, 0.36], "hi": [0.95, 0.012, 0.85], "tip": 0, "even": true, "colors": ["#1f3134"], "wet": 1.0},
+   {"n": 22, "out": 0.6, "lo": [0.018, 0.34, 0.018], "hi": [0.032, 0.82, 0.03], "tip": 24, "stand": true, "colors": ["#5d7034", "#6f7c3a", "#49602f", "#86803f"]},
+   {"n": 14, "out": 0.72, "lo": [0.03, 0.014, 0.3], "hi": [0.05, 0.02, 0.62], "tip": 4, "colors": ["#5d7034", "#6b6a34"]},
+   {"n": 7, "out": 0.5, "lo": [0.06, 0.04, 0.06], "hi": [0.13, 0.07, 0.15], "tip": 12, "colors": ["#6b6e6a", "#565a58"], "wet": 0.7}]},
+  "leaves": {"from": 0.95, "strew": [
+   {"n": 64, "falls": true, "drifts": true, "out": 1.15, "lo": [0.05, 0.008, 0.08], "hi": [0.11, 0.013, 0.17], "tip": 16, "colors": ["#8c6124", "#a5762c", "#6d4a20", "#7d7a34", "#98522a"]},
+   {"n": 10, "out": 0.8, "lo": [0.012, 0.012, 0.2], "hi": [0.024, 0.024, 0.5], "tip": 5, "colors": ["#4f3e2b", "#64523a"]}]},
+  "lamp": {"from": 0.3, "big": 1.45, "cool_s": 16.0, "set": [
+   {"at": [0.0, 0.055, 0.0], "size": [0.3, 0.11, 0.2], "turn": [0, 25, 6], "color": "#a87a2e"},
+   {"at": [0.0, 0.115, 0.0], "size": [0.17, 0.04, 0.12], "turn": [0, 25, 6], "color": "#8a6224"},
+   {"at": [0.18, 0.09, -0.085], "size": [0.05, 0.2, 0.05], "turn": [62, 115, 0], "color": "#b5852f"},
+   {"at": [0.25, 0.135, -0.118], "size": [0.028, 0.028, 0.028], "turn": [0, 0, 0], "color": "#ffb85a", "glow": 2.6, "cools": 0.0},
+   {"at": [-0.17, 0.085, 0.078], "size": [0.025, 0.12, 0.025], "turn": [0, 25, 38], "color": "#a87a2e"},
+   {"at": [-0.05, 0.03, 0.36], "size": [0.13, 0.05, 0.13], "turn": [14, 0, 8], "color": "#8a6224"},
+   {"at": [-0.05, 0.065, 0.36], "size": [0.035, 0.05, 0.035], "turn": [14, 0, 8], "color": "#b5852f"}],
+   "rings": [{"at": [-0.46, 0.03, -0.18], "r": 0.17, "n": 12, "thick": 0.05, "tall": 0.075, "tip": 5, "color": "#b08434"},
+             {"at": [0.44, 0.03, 0.3], "r": 0.13, "n": 10, "thick": 0.04, "tall": 0.06, "tip": 9, "color": "#9a702b"}],
+   "strew": [{"n": 18, "out": 0.5, "lo": [0.4, 0.014, 0.34], "hi": [0.85, 0.014, 0.73], "tip": 0, "even": true, "colors": ["#ab9263"]},
+             {"n": 12, "out": 0.3, "lo": [0.26, 0.032, 0.22], "hi": [0.6, 0.032, 0.52], "tip": 0, "even": true, "colors": ["#b79e6e"]},
+             {"n": 22, "out": 0.8, "lo": [0.05, 0.01, 0.05], "hi": [0.14, 0.014, 0.12], "tip": 3, "colors": ["#b39a6a", "#a48b5c", "#c2a978"]}]},
+  "glass": {"from": 0.5, "cool_s": 18.0, "strew": [
+   {"falls": true, "n": 14, "out": 0.24, "lo": [0.03, 0.008, 0.04], "hi": [0.08, 0.014, 0.12], "tip": 20, "colors": ["#a9c4c2", "#8fb0b4", "#c4d6cf"], "wet": 1.0},
+   {"falls": true, "n": 9, "out": 0.2, "lo": [0.02, 0.02, 0.02], "hi": [0.045, 0.04, 0.05], "tip": 40, "colors": ["#9fe0d0", "#c8f0dc"], "glow": 2.4, "cools": 0.1},
+   {"n": 12, "out": 0.3, "lo": [0.06, 0.008, 0.06], "hi": [0.15, 0.014, 0.14], "tip": 4, "colors": ["#3b4442", "#48524e"]}]},
+  "shroud": {"from": 0.4, "strew": [
+   {"n": 9, "out": 0.42, "lo": [0.34, 0.02, 0.3], "hi": [0.62, 0.02, 0.5], "tip": 0, "even": true, "colors": ["#a3a297"]},
+   {"n": 22, "out": 0.4, "lo": [0.05, 0.035, 0.3], "hi": [0.1, 0.06, 0.62], "tip": 5, "heap": 0.06, "colors": ["#b7b6aa", "#a8a79b", "#96958a", "#c2c1b5"]},
+   {"n": 5, "out": 0.5, "lo": [0.035, 0.01, 0.035], "hi": [0.04, 0.012, 0.04], "tip": 6, "falls": true, "colors": ["#8a6f38", "#6f5c34"]}]},
+  "shards": {"from": 0.5, "cool_s": 30.0, "strew": [
+   {"falls": true, "n": 22, "out": 0.6, "lo": [0.04, 0.04, 0.12], "hi": [0.1, 0.09, 0.34], "tip": 16, "colors": ["#7c86c8", "#9aa6dd", "#626bab"], "glow": 0.9, "cools": 0.06},
+   {"falls": true, "n": 9, "out": 0.42, "lo": [0.05, 0.16, 0.05], "hi": [0.1, 0.36, 0.09], "tip": 34, "stand": true, "colors": ["#8d98d6", "#aab4e6"], "glow": 1.1, "cools": 0.08},
+   {"falls": true, "n": 24, "out": 0.75, "lo": [0.015, 0.01, 0.02], "hi": [0.04, 0.02, 0.06], "tip": 20, "colors": ["#b9c1ea", "#7c86c8"]}]},
+  "slime": {"from": 0.4, "strew": [
+   {"n": 16, "out": 0.45, "lo": [0.34, 0.02, 0.3], "hi": [0.8, 0.02, 0.7], "tip": 0, "even": true, "colors": ["#5f7f2c"], "wet": 1.0},
+   {"n": 16, "out": 0.5, "lo": [0.08, 0.04, 0.08], "hi": [0.26, 0.09, 0.24], "tip": 0, "heap": 0.05, "colors": ["#86a845", "#749838"], "wet": 1.0},
+   {"n": 6, "out": 0.4, "lo": [0.03, 0.03, 0.16], "hi": [0.045, 0.045, 0.32], "tip": 8, "heap": 0.05, "colors": ["#a59c80", "#8c846c"]}]},
+  "crows": {"from": 1.0, "strew": [
+   {"falls": true, "drifts": true, "n": 30, "out": 0.9, "lo": [0.025, 0.006, 0.12], "hi": [0.045, 0.01, 0.24], "tip": 12, "colors": ["#17181c", "#22242b", "#1b1f2a"]}],
+   "birds": {"n": 4, "out": 0.6, "long": 0.34, "wing": 0.36, "color": "#191a1f", "beak": "#4b4a46"}},
+  "bats": {"from": 1.0, "strew": [
+   {"falls": true, "drifts": true, "n": 12, "out": 0.8, "lo": [0.03, 0.006, 0.05], "hi": [0.06, 0.01, 0.09], "tip": 14, "colors": ["#3a2c26", "#4a382f"]}],
+   "birds": {"n": 6, "out": 0.65, "long": 0.17, "wing": 0.3, "color": "#3b2b25", "beak": "#5a443a"}}
+ }
+}

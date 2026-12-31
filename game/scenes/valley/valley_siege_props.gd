@@ -199,20 +199,25 @@ static func camp_tent(parent: Node3D, at: Vector3, yaw: float, nm: String = "Ten
 	return _model(parent, "camp_tent", at, yaw, nm)
 
 
-## A standing figure in kit (the same body the war band and the battle use: NpcAssembler look on an EncounterActor),
-## placed at `at` facing `yaw`; no collider, no brain. Tick it with `encounter_tick` to keep its idle pose.
-static func figure(parent: Node3D, nm: String, look_seed: int, gear_kit: String, archetype: String, tier: String, shield: String,
-		at: Vector3, yaw: float) -> EncounterActor:
-	var style := ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
-	var look: NpcLook = NpcAssembler.look_for({
+## Who `figure` stands there, as its rig is built from. Nothing here touches the tree: a worker may do it.
+static func figure_desc(look_seed: int, gear_kit: String) -> Dictionary:
+	return NpcAssembler.build_rig_desc(NpcAssembler.look_for({
 		person_seed = look_seed, lineage_seed = look_seed / 3, culture = &"hearthfolk", role = &"guard",
 		gear_kit = StringName(gear_kit), wealth = &"common", sex = &"f" if (look_seed & 3) == 1 else &"m", age_band = &"adult",
-	}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
+	}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"}))
+
+
+## A standing figure in kit (the same body the war band and the battle use: NpcAssembler look on an EncounterActor),
+## placed at `at` facing `yaw`; no collider, no brain. Tick it with `encounter_tick` to keep its idle pose.
+## `desc`: figure_desc's answer, when a worker has made it already.
+static func figure(parent: Node3D, nm: String, look_seed: int, gear_kit: String, archetype: String, tier: String, shield: String,
+		at: Vector3, yaw: float, desc := {}) -> EncounterActor:
+	var style := ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	var actor := EncounterActor.new()
 	actor.name = nm
 	actor.encounter_id = nm
 	parent.add_child(actor)
-	actor.setup_fighter(NpcAssembler.build_rig_desc(look), style, archetype, tier, shield, AiData.key_id("figure:" + nm))
+	actor.setup_fighter(desc if not desc.is_empty() else figure_desc(look_seed, gear_kit), style, archetype, tier, shield, AiData.key_id("figure:" + nm))
 	actor.collision_layer = 0
 	actor.place(at, yaw)
 	actor.at_peace(true, true)                           # the captain, the serjeant, a levy: they stand, they do not fight
