@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_mouse_every_page, test_mouse_capture_modals, 21:39 UTC. **What is not named here is free.**
 
+**test_mouse_every_page (valley) on de4f8f32: 500 of 500, all green.** Every page of the valley, at normal and at the largest text, is opened, used and put away by the mouse alone; the Chronicle Book too.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_mouse_every_page | de4f8f32 | pass | 694 | 5.0 | 0 |
