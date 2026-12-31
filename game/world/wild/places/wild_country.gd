@@ -80,6 +80,7 @@ class RegionTerrain extends CountryTerrain:
 		d = p_design
 		hamlet_places = p_hamlets
 		monsters = p_monsters
+		fronts = not (d is RegionDesign and RegionSwitch.first((d as RegionDesign).country_rev))      # by the journey's own number, whoever asks: the woods kept clear of a den turned to the road, while the den lay as ever, with trees in it
 	func height(x: float, z: float) -> float:
 		return float(d.call(&"sample_height", x, z))
 	func heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFloat64Array:      # many at once: the native sampler's own way
