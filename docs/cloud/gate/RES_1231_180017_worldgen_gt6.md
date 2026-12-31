@@ -4,6 +4,10 @@
 
 taken by GT6: test_house_trades; test_towns_whole only=dark_age:1..4; test_towns_whole only=shattered_provinces:1..4, 18:03 UTC. **All else is free**, the other three town parts and every_script_loads too.
 
+**test_house_trades: HT4 and HT5 red, the rest green** (old_empire:1, whole output below; the suite is new, there is no older run to compare).
+- **HT4**: the wood carver is too frequent in five towns, in Fenothas the scribe as well. There: 11 wood carvers where the test lets 8 be (`most` 10, 69 homes), 7 scribes where it lets 6 be (`most` 14). The wood carver stands in the list `any`, so every quarter can draw it; that may be why it is the same trade in all five (read in the table, not tried).
+- **HT5**: every lived-in house has its keeper (the list of empty ones is empty). Red is the second half of the row: in 29 of 158 homes (18 %) nobody works at the house's own trade, 10 % is allowed.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_house_trades | b7847016 | **FAIL** rc=1 | 146 | 3.4 | 0 |
