@@ -77,7 +77,22 @@ yes = it said so; no = it did not; part = a newcomer could not have used it.
 
 Rows 34 to 45, the cure they share: the card at the end of a talk used to say `"Look for Orin. At the forge, tomorrow."`, in the mouth of whoever had just spoken, even a man he had fought. It now says why first: *"Letters haven't stopped them. Hand might: that is who the king leaves such things to, at the granary."*, then who, where and when. The same sentence stands in the journal, and the goal line names the deed. Both themes.
 
+## Played, not only read
+`game/tests/errands/screen_errand.gd` is somebody who reads nothing but the screen; with `mouse=1` he does all his choosing by real mouse events through the window (he still walks and speaks to people by keys).
+| Task | How | Ended | Clicks, missed |
+|---|---|---|---|
+| The Sergeant's Whistle | mouse | yes, at once | 3, 0 |
+| A feud, from the board | mouse | yes, both heard and one supper | 2, 0 |
+| One Short, from the board | mouse | yes, five steps | 5, 0 |
+| A debt, from the board | keys | yes | |
+| Any sword | keys | yes, he signs | |
+| What the Stone Says | keys | **not played to its end**: he finds the asker and goes down, and the driver cannot walk the barrow | |
+| Grain for another town | keys | **never got one** in that world in nine days | |
+
+**The play found what the reading had not.** Before the smith he had four rows, none of which said "whistle" ("Pay what he owes for the buckle", "Say that the captain has sent for it"), and the smith began at once with an errand of his own. The player stood before the right man for four days. Now every row of the ten errands says what it is about, and nobody asks him a favour while he has come with somebody else's business (`test_errands` ER7, planted).
+
 ## Not cured, and whose
 - **What a notice's title is about** ("Ruts in the Mud", "The Ledger") comes from the Chronicle's words and does not always fit the notice under it. MQ, with batch 12's stories.
 - **The crowded talk menus, and questions about people he has never heard of,** are not in this table: they belong to no task, and the order of 17:50 does not give them to me.
-- **Nobody has played the tasks with a mouse on this branch.** Two cold readers read every hand-over of the stories once (343, each theme); what they found is cured, and not read again.
+- **Two cold readings of the stories' hand-overs** (343 in each theme, then the six worst stories again): about 60 faults, then 14, nearly all one sentence that was untrue on one of several ways to a step. All cured; the last 14 cures have been read by nobody but me.
+- The second theme has been read and checked, **not played**.
