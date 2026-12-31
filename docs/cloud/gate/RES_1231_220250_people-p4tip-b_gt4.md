@@ -1,4 +1,4 @@
-# Result 1231_220250_people-p4tip-b_gt4 (final)
+# Result 1231_220250_people-p4tip-b_gt4 (FINAL)
 - branch: claude/prod-people-p4; run on 4904c836; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 2
 
