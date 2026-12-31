@@ -4,6 +4,8 @@
 
 taken by GT6, 21:10 UTC: test_tall_foe_in_hall, test_lock_choice, test_lock_sight, on fb4f15ba, the branch's newest commit. test_room_lens, test_whole_or_gone and test_room_lens_places are superseded by 1231_204953_weapons-room5 (GT9 and GT6).
 
+**test_tall_foe_in_hall on fb4f15ba: 1 of 7, 6 red, and every number is the same as on 1973f33f** (GT5, 1231_192012_weapons-p8e): 10 and 8 of 24 pictures not whole, 309 and 322 of 1238 ticks, 1.60 and 1.38 s on end, 100 % ceiling. So the lens under a roof has changed nothing where he faces a tall foe in a hall; it seems not to be at work there (not looked into: the lock, perhaps). What is cut in the worst pictures are the soles, his and the foe's. TF3 is the one a player would mind: at worst the whole picture is ceiling.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_tall_foe_in_hall | fb4f15ba | **FAIL** rc=6 | 50 | 3.6 | 0 |
