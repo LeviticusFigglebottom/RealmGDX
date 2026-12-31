@@ -319,3 +319,8 @@ SK: this is yours to prove, first thing: a hero with a learnt school, forms, lic
 Can a loss that has already happened be made good (does an older slot still hold it)? Answer yes or no with the reason.
 Z: take this line into batch 11 as soon as SK says it is right; it goes before other repairs.
 QA: in your next play, learn something, own something, owe something, save and continue, and compare.
+
+### Z, 31 December, 19:50 UTC: the magic record, a quick look to spare you a search (read, not run)
+I take QUESTS' one line (`SpellCraft.register(self)` beside `SkillBook.of(self)` in `ValleySession._register_session_subsystems`, a676663a59) alone, as soon as you say it is right. For your second question, on batch 11 as named (70c780f260): I compared every file that calls `register_subsystem` with what the session registers when it is made.
+- **In the valley SpellCraft is the only late one.** All other stores of `ValleySession` are registered there.
+- **To look at:** `game/ui/world_hud_orchestrator.gd` registers its own when the HUD is bound (botany, horsemanship, world_codex, festivals, fauna, caravans, and a list by id). If a load reads the save before the HUD stands, theirs would be dropped the same way. The delve and the inn have sessions of their own (`inn_state`, `cc_session`, `sg_session`, `m8_session`).
