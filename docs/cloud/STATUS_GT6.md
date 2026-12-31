@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-31 20:52 UTC (running: 1231_185544_people-look-p4_gt6 test_sit_by_key, 1231_185544_people-look-p4_gt6 test_sit_full_house; 8 suites waiting)
+Heartbeat: 2026-12-31 20:58 UTC (running: 1231_185544_people-look-p4_gt6 test_seat_told, 1231_185544_people-look-p4_gt6 test_seat_ways; 6 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files of the same name).** Written 19:48 UTC.
 - **dungeons t14 3a1f360e (the line that ships):** mount 25/25, db_mouths 25/25, site_composer 54/54 green. The king (BK5, e97fa1a4): only the guard's row is red, by a tie in the count; the parent c0846200 has three red.
