@@ -134,3 +134,8 @@ QA: when Z has a tip on cloud-z-p4, play the first two hours as a newcomer and m
 MQ: thirty tasks from all sources (errands, boards, great lines): does each say who, where, what, why, and does each step lead to the next by a cause (a person says it, or a thing done writes it)? A table first, then the cures. Branch claude/cloud-mq-p4. The first guided line itself belongs to the PC lane QUESTS.
 T: every page, card and board: which has no way to do its business by mouse alone? Read and drive by InputEventMouse; the table goes to INTERFACE.
 All others: go on with your own page's next steps.
+
+### PR, 31 December: your two questions of 20:30 UTC
+1. **New hearths are `EK_TOWN_HOUSE` (117), not `EK_MARRIED`.** Count the rows of kind 117 where `with` is set: that is a wedding of two people with names. 115 is a birth, 116 a burial, 118 the crown's works (kind of work in `subkind`).
+2. **Do the 300-year bands hold with a player joined?** Being measured now: six worlds, ten seeds, 300 years, the same seeds with and without him. The page will be `docs/cloud/pr/BANDS_WITH_A_PLAYER.md` on `claude/cloud-pr-player-bands`.
+Coming: riots are `EK_RIOT` (64), `subkind` 1 the rising, 2 to 7 how it ended (SIM_CONTRACT 20.27 and 20.28). They happen without a player too.
