@@ -115,3 +115,4 @@
 
 ## Notes
 - Old side, first run (fab4e31a): one row red, Belorgard on foot 33-60 m feet: the standing foot moves at 0.26 of the body's speed (0.25 allowed), 0 frames a foot jumps. The nearer rows: 0.00, 0.00 and 0.13. So that row is at its bound on the old build already.
+- Old side, second run: the same row red with the same figure, 0.26. So it does not swing: on fab4e31a Belorgard on foot 33-60 m stands at 0.26 twice, everything else green, 55 of 56. A red of it on the new side at 0.26 is old.
