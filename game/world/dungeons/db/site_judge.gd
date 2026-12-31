@@ -55,6 +55,10 @@ static func apply(plan: Dictionary, J: Dictionary = {}, TH: Dictionary = {}) -> 
 	var r := row(String(plan.get("kind", "")), J)
 	if r.is_empty() or not plan.has("mission"):
 		return
+	if String(plan.get("other_lord", "")) != "":          # another than the kind's own (LordDeal), and his own way to end it
+		r = r.duplicate()
+		r["boss"] = String(plan.other_lord)
+		r["choice"] = {"ending": ""}
 	var mission: Dictionary = plan.mission
 	_own_boss(plan, r, TH)
 	var boss := String((mission.get("boss", {}) as Dictionary).get("room", ""))

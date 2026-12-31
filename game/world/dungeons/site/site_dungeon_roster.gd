@@ -178,6 +178,7 @@ static func from_region_plan(region_plan: Dictionary, knobs: Dictionary, kinds: 
 	var rows := rows_of(region_plan, roster)
 	LordHalls.choose(rows, int(region_plan.get("country_rev", RegionSwitch.number())), int(region_plan.get("seed", 0)))
 	SiteMade.choose(rows, region_plan, int(region_plan.get("country_rev", RegionSwitch.number())))
+	LordDeal.choose(rows, region_plan, int(region_plan.get("country_rev", RegionSwitch.number())))
 	_add_all(out, rows, plan_knobs, int(region_plan.get("seed", 0)))
 	out.digest = digest(out)
 	return out

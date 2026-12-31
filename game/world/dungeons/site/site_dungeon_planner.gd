@@ -269,6 +269,8 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 	_purposes(p, K, R.fork(K_PURPOSE), TH)
 	_occupants(p, K, TH, R.fork(K_OCCUPANTS), RU)
 	LordHalls.call_in(p, record)
+	if record.has("other_lord"):
+		p["other_lord"] = String(record.other_lord)      # (LordDeal: his kind's own lives elsewhere in this world)
 	SiteJudge.apply(p, {}, TH)   # cloud DB play judge: the kind's own boss, its moment, choice and way out (JUDGE.md)
 	p["rev"] = SitePuzzles.REV   # cloud DB: which riddles it has is said by this mark; a kept plan without one keeps those it had
 	SiteOwn.give(p, seed)
