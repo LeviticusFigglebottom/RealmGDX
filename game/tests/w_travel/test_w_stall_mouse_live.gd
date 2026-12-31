@@ -33,11 +33,23 @@ func _button(id: String) -> Button:
 	return null
 
 
+## Headless the window is 2 x 2 whatever it is told, and a mouse outside it is over nothing: the picture is stretched to the game's own
+## size (the game sets its own scale when it begins, so it is asked for at each press).
+func _window() -> void:
+	if root.get_visible_rect().size.is_equal_approx(Vector2(1600, 900)):
+		return
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+	root.content_scale_size = Vector2i(1600, 900)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	await p.frames(3)
+
+
 ## The pointer goes to the row `id` and presses it. "" when that is what was under it.
 func _point(id: String) -> String:
 	var b := _button(id)
 	if b == null or b.disabled:
 		return "no such row"
+	await _window()
 	var box := b.get_parent()
 	while box != null and not (box is ScrollContainer):
 		box = box.get_parent()
@@ -58,7 +70,7 @@ func _point(id: String) -> String:
 	await p.frames(2)
 	var over := root.gui_get_hovered_control()
 	if over != b and (over == null or not b.is_ancestor_of(over)):
-		return "%s lies over it at %s" % [str(over), str(at)]
+		return "%s lies over it at %s (window %s, pointer mode %d)" % [str(over), str(at), str(root.get_visible_rect()), Input.mouse_mode]
 	_mouse(at, MOUSE_BUTTON_LEFT, true)
 	await p.frames(1)
 	_mouse(at, MOUSE_BUTTON_LEFT, false)
@@ -74,10 +86,6 @@ func _click(id: String) -> bool:
 
 
 func _run() -> void:
-	# Headless the window is 2 x 2 whatever it is told, and a mouse outside it is over nothing: the picture is stretched to the game's own size.
-	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
-	root.content_scale_size = Vector2i(1600, 900)
-	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	p = QP.new(self, "stall_mouse")
 	var b: Dictionary = await p.boot("trade")
 	if not bool(b.get("ok", false)):

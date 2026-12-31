@@ -39,7 +39,7 @@
   "bands": {"keen": [11600, 14600], "even": [9000, 11000], "cool": [7400, 9000]},
   "tells": {"keen": 3, "even": 5, "cool": 3},
   "tells_lack": {"keen": 6, "even": 4, "cool": 1},
-  "tells_plenty": {"keen": 1, "even": 3, "cool": 6},
+  "tells_plenty": {"keen": 1, "even": 3, "cool": 9},
   "lack_from_bp": 12000,
   "plenty_to_bp": 8500,
   "firm_bp": 1000,
