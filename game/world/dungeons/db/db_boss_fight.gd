@@ -47,8 +47,24 @@ func phase_at(frac: float) -> int:
 ## Its health is now `frac` of the whole: the phases it passed into, in order, each
 ## {phase, room: [actions it starts (less the ones the arena drops)], reel_s}. Phases never go back.
 func on_hp(frac: float) -> Array:
+	return _on_to(phase_at(frac))
+
+
+## A deed done in his hall ({"down": pillars that lie}): a phase with a `deed` begins when so much of it is done, whatever his health. One part at a
+## time: with two pillars down in his first the middle is still fought (CREATURES played it, 30 December: its words were never said).
+func on_deed(done: Dictionary) -> Array:
+	return _on_to(phase + 1) if deed_done(done) else []
+
+
+## Has what is done brought him to his next part?
+func deed_done(done: Dictionary) -> bool:
+	var ph := phases()
+	var d: Dictionary = (ph[phase + 1] as Dictionary).get("deed", {}) if phase + 1 < ph.size() else {}
+	return not d.is_empty() and d.keys().all(func(k: String) -> bool: return int(done.get(k, 0)) >= int(d[k]))
+
+
+func _on_to(to: int) -> Array:
 	var out: Array = []
-	var to := phase_at(frac)
 	while phase < to:
 		phase += 1
 		var room: Array = []
@@ -79,6 +95,7 @@ func opening_room() -> Array:
 ##   cone_deg             it lands only this wide about the line he committed to (0: all round): step off the line
 ##   reach_add_m          how much further (or less) than the body's own reach: step back from a short one
 ##   commit_s             he turns after the hero until this long before it lands, then the line stands
+##   shown                the name its body and its light know it by, when that is another's ("sweep": low and all round)
 ##   big                  a stroke worth a warning: its tell is longer for one who knows the weakness
 func stroke(n: int) -> Dictionary:
 	var order: Array = phase_row().get("strokes", [])
@@ -106,8 +123,8 @@ func shape(id: String) -> Dictionary:
 		guard_break = gb, gaze = not named and id == "gaze", read = String(st.get("read", "dodge" if gb else "")),
 		parry_reel_k = float(st.get("parry_reel_k", 1.0)), cone_deg = float(st.get("cone_deg", 0.0)),
 		reach_add_m = float(st.get("reach_add_m", 0.0)), commit_s = float(st.get("commit_s", 0.45)),
-		windup_k = float(st.get("windup_k", 1.0)), big = bool(st.get("big", not named and not st.is_empty())),
-		tell_min_s = float(st.get("tell_min_s", 0.0))}
+		low = bool(st.get("low", false)), windup_k = float(st.get("windup_k", 1.0)), big = bool(st.get("big", not named and not st.is_empty())),
+		tell_min_s = float(st.get("tell_min_s", 0.0)), shown = String(st.get("shown", ""))}
 
 
 ## The `n`th wind-up of the fight (1 = the first), its base length `base_s` (the body's own), the striker's knowledge:
@@ -118,7 +135,8 @@ func shape(id: String) -> Dictionary:
 ## (`feints` false).
 ## `maimed`: his false stroke has cost him an arm that is not whole yet (rec.maimed_s, the bodies' own doing): he has
 ## nothing but the plain blow.
-func windup(n: int, base_s: float, known: bool, maimed := false) -> Dictionary:
+## `instead`: what he strikes with this time, whatever his turn is ("plain": the plain blow; "": as his turn is).
+func windup(n: int, base_s: float, known: bool, maimed := false, instead := "") -> Dictionary:
 	var row := phase_row()
 	var every := maxi(1, int(row.get("every", R.get("signature_every", 3))))
 	var id := String(stroke(n).get("id", ""))
@@ -126,6 +144,8 @@ func windup(n: int, base_s: float, known: bool, maimed := false) -> Dictionary:
 		id = String(row.get("sig", ""))
 		if String(row.get("sig2", "")) != "" and (n / every) % 2 == 0:
 			id = String(row.get("sig2", ""))       # the phase's two signatures take turns
+	if instead != "":
+		id = "" if instead == "plain" else instead
 	if maimed:
 		id = ""
 	var out := shape(id)
@@ -136,7 +156,8 @@ func windup(n: int, base_s: float, known: bool, maimed := false) -> Dictionary:
 		s -= float(((R.get("room", {}) as Dictionary).get("dark", {}) as Dictionary).get("windup_less_s", 0.0))
 	s += tell_add_s
 	var band: Array = R.get("tell_s", [0.45, 2.6])
-	s = clampf(s, maxf(float(band[0]), float(out.tell_min_s)), float(band[1]))
+	var least := maxf(float(band[0]), float(R.get("tell_dark_min_s", 0.55))) if dark else float(band[0])
+	s = clampf(s, maxf(least, float(out.tell_min_s)), float(band[1]))
 	out["into"] = {}
 	out["turns_s"] = 0.0
 	var fe: Dictionary = row.get("feint", {})

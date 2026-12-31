@@ -2338,6 +2338,8 @@ func _build_embedded_dungeon() -> void:
 	dungeon_bestiary.guests = barrow.guests(d_found, d_seed, d_pre_best.get("monster_data", null))   # cloud DB: the king, beside the faction
 	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled, _barrow_roster)
 	DungeonBarrowSave.bind(session, dungeon_bestiary)  # WS8b: a loaded (or carried-over) faction state
+	if build_visuals_enabled and _dungeon_pre_mesh.size() > 1 and _dungeon_pre_mesh[1] is Array and not (_dungeon_pre_mesh[1] as Array).is_empty():
+		dungeon_view = InteriorView.new()          # before the barrow's own things stand: they are drawn with its material
 	barrow.stand(_dungeon_root, dungeon_bestiary, dungeon_built, d_off, d_seed, build_visuals_enabled)
 	LoadTrace.add("dungeon.bestiary", lt)
 	lt = Time.get_ticks_usec()
@@ -2372,7 +2374,8 @@ func _build_embedded_dungeon() -> void:
 			cs.shape = sh
 			d_col_body.add_child(cs)
 	if want_vis and d_vis_holder != null and not vis_meshes.is_empty():
-		dungeon_view = InteriorView.new()
+		if dungeon_view == null:
+			dungeon_view = InteriorView.new()
 		for vi in vis_meshes.size():
 			if vis_meshes[vi] == null:
 				continue

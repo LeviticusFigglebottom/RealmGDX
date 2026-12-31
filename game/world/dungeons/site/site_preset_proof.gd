@@ -60,8 +60,20 @@ static func plan_faults(p: Dictionary) -> Array:
 		v.append("BOSS:%s is not %s" % [String(DbBossBook.pick(p).get("id", "")), String(D.get("boss_id", ""))])
 	var cat := SiteLootCatalog.get_default()
 	var relic := cat.relic_of(String(p.preset))
+	var made := bool(D.get("made", false))                  # (a composed place takes its find from the kind's own, and shows early what its frame shows)
+	if made:                                                # no two rooms by one name, and a floor's name is a name, for the stair says it
+		var said := {}
+		for L: Dictionary in D.levels:
+			if String(L.name) == "" or String(L.name).length() > 32:
+				v.append("FLOOR_NAME:%s" % String(L.name).left(24))
+			for nm: String in L.rooms:
+				var l := String(((L.rooms as Dictionary)[nm] as Dictionary).label)
+				if said.has(l):
+					v.append("TWO_ROOMS_ALIKE:%s" % l)
+				said[l] = true
 	if relic == "":
-		v.append("NO_RELIC")
+		if not made:
+			v.append("NO_RELIC")
 	else:
 		var m := SiteLootRoller.manifest(p, 1, cat)
 		var has := false
@@ -71,9 +83,9 @@ static func plan_faults(p: Dictionary) -> Array:
 			v.append("RELIC_NOT_IN_HOARD")
 		v.append_array(SiteLootRoller.violations(m, cat))
 	v.append_array(crowded(p))
-	if (((p.levels as Array)[0] as Dictionary).get("views", []) as Array).is_empty():
+	if (((p.levels as Array)[0] as Dictionary).get("views", []) as Array).is_empty() and not made:
 		v.append("NO_VIEW")
-	if int((p.mission.boss as Dictionary).level) != 0:
+	if int((p.mission.boss as Dictionary).level) != 0 and not made:
 		v.append("END_NOT_BY_THE_BEGINNING")
 	for L: Dictionary in p.levels:
 		var fr := SiteFurnish.level(p, int(L.index))
@@ -410,17 +422,40 @@ static func _walled(a: Vector3i, b: Vector3i, full: Callable) -> bool:
 ## The end from the beginning: from somewhere a hero can stand in the first room, his eye meets the middle of the boss's
 ## room with nothing solid between (iron bars are looked past only where they leave a gap).
 static func view_faults(p: Dictionary, built: Array) -> Array:
-	return [] if sight(p, built[0]) > 0 else ["NO_SIGHT: the boss's room is not seen from the way in"]
+	var sees: Array = SitePreset.of(p).get("sees", [])
+	if sees.size() == 2:
+		var nm := SitePreset.names(p)
+		return [] if sight(p, built[0], String(nm[sees[0]]), String(nm[sees[1]])) > 0 else ["NO_SIGHT: %s is not seen from %s" % [sees[1], sees[0]]]
+	if sight(p, built[0]) > 0:
+		return []
+	var spine: Array = p.mission.spine            # or from the room after the first, through a window laid out for it
+	for v: Dictionary in ((p.levels as Array)[0] as Dictionary).get("views", []):
+		if spine.size() > 1 and String(v.from) == String(spine[1]) and String(v.to) == String(p.mission.boss.room) and sight(p, built[0], String(v.from)) > 0:
+			return []
+	return ["NO_SIGHT: the boss's room is not seen from the way in"]
 
 
-## How many of the places tried in the first room see the boss's place (his chest, over the dais).
-static func sight(p: Dictionary, b: Dictionary) -> int:
+## How many of the places tried in the first room (or in `rid`) see the boss's place (his chest, over the dais).
+static func sight(p: Dictionary, b: Dictionary, rid := "", to := "") -> int:
 	var L: Dictionary = (p.levels as Array)[0]
-	var a: Dictionary = L.rooms[String(L.entry)]
+	var a: Dictionary = L.rooms[rid if rid != "" else String(L.entry)]
 	var o: Vector3i = b.get("origin", Vector3i.ZERO)
-	if not (b.mission_points as Dictionary).has("boss"):
+	var at := Vector3.ZERO
+	if to != "" and to != String(p.mission.boss.room):          # (the far side of that room, a third of the way up it: one looks into a shaft, not at its floor)
+		var T: Dictionary = L.rooms[to]
+		var tl := Vector3(T.lo as Vector3i)
+		var th := Vector3(T.hi as Vector3i)
+		at = (tl + th) * 0.5
+		at.y = int(T.floor_y) + (th.y - int(T.floor_y)) / 3.0
+		var way := at - (Vector3(a.lo as Vector3i) + Vector3(a.hi as Vector3i)) * 0.5
+		if absf(way.x) > absf(way.z):
+			at.x = th.x - 10.0 if way.x > 0.0 else tl.x + 10.0
+		else:
+			at.z = th.z - 10.0 if way.z > 0.0 else tl.z + 10.0
+	elif (b.mission_points as Dictionary).has("boss"):
+		at = Vector3(((b.mission_points as Dictionary)["boss"] as Dictionary).pos as Vector3i - o) + Vector3(0.5, 16.0, 0.5)
+	else:
 		return 0
-	var at := Vector3(((b.mission_points as Dictionary)["boss"] as Dictionary).pos as Vector3i - o) + Vector3(0.5, 16.0, 0.5)
 	var vol: VoxelVolume = b.volume
 	var sol := PackedByteArray()
 	sol.resize(256)
@@ -435,9 +470,12 @@ static func sight(p: Dictionary, b: Dictionary) -> int:
 	var fy := int(a.floor_y)
 	for z in range(lo.z + 6, hi.z - 5, 5):
 		for x in range(lo.x + 6, hi.x - 5, 5):
-			if sol[d[x + sz.x * (z + sz.z * (fy - 1))]] == 0 or sol[d[x + sz.x * (z + sz.z * fy)]] == 1 or sol[d[x + sz.x * (z + sz.z * (fy + 12))]] == 1:
+			var up := 0                                        # (a floor may be a step higher here)
+			while up < DungeonSpace.STEP and sol[d[x + sz.x * (z + sz.z * (fy + up))]] == 1:
+				up += 1
+			if sol[d[x + sz.x * (z + sz.z * (fy + up - 1))]] == 0 or sol[d[x + sz.x * (z + sz.z * (fy + up))]] == 1 or sol[d[x + sz.x * (z + sz.z * (fy + up + 12))]] == 1:
 				continue
-			var from := Vector3(x + 0.5, fy + EYE + 0.5, z + 0.5)
+			var from := Vector3(x + 0.5, fy + up + EYE + 0.5, z + 0.5)
 			var steps := int(from.distance_to(at) * 2.0)
 			var clear := true
 			for k in range(0, steps):
@@ -506,7 +544,7 @@ static func play(p: Dictionary, built: Array) -> Dictionary:
 	for lk2: Dictionary in p.mission.locks:
 		if not save.is_lock_open(site, String(lk2.id)):
 			why.append("lock %s never opened" % String(lk2.id))
-	if not ((reach.get(0, {}) as Dictionary).get("points", {}) as Dictionary).has("boss"):
+	if not ((reach.get(int((p.mission.boss as Dictionary).level), {}) as Dictionary).get("points", {}) as Dictionary).has("boss"):
 		why.append("the boss was never reached")
 	for z: Dictionary in (SiteLive.site(p).puzzles as Dictionary).puzzles:
 		if not save.is_puzzle_solved(site, String(z.id)):
@@ -587,6 +625,28 @@ static func link_toward(p: Dictionary, save: SiteDungeonSave, site: String, here
 			by[nb[0]] = first
 			q.append(nb[0])
 	return ""
+
+
+## A door that opens from its deep side is a short way back only if a body gets through it both ways once it stands open: every other
+## door shut, from the room on either side to the other.
+static func shortcut_faults(p: Dictionary, built: Array) -> Array:
+	var out: Array = []
+	for li in built.size():
+		var b: Dictionary = built[li]
+		for e: Dictionary in ((p.levels as Array)[li] as Dictionary).edges:
+			if String(e.kind) != "oneway":
+				continue
+			var closed := {}
+			for bl: Dictionary in b.get("blockers", []):
+				if String(bl.id) != "oneway:" + String(e.id):
+					closed[String(bl.id)] = true
+			closed["-"] = true
+			for way: Array in [[String(e.a), String(e.b)], [String(e.b), String(e.a)]]:
+				var c := b.duplicate()
+				c["entrance_pos"] = (b.rooms[way[0]] as Dictionary).centre
+				if int((SiteDungeonWalk.lint(c, p, li, {closed = closed}).reached_rooms as Dictionary).get(way[1], 0)) == 0:
+					out.append("L%d SHORTCUT_BLOCKED:%s:%s>%s" % [li, String(e.id), way[0], way[1]])
+	return out
 
 
 static func _join(adj: Dictionary, a: String, b: String, link: String) -> void:
