@@ -2,7 +2,7 @@ extends "res://tests/wild/test_place_moments_stage.gd"
 ## Pictures of the places' moments (docs/cloud/y/MOMENTS.md), on the stage: before anybody came, half way through and after its end, from
 ## three quarters and from a man's eyes at the first thing to do. Needs a display.
 ##   xvfb-run -a -s "-screen 0 960x540x24" godot --rendering-driver opengl3 --fixed-fps 60 --path game --script res://tests/wild/tools/moment_shots.gd \
-##     -- kinds=tor [tale=0] [seed=101] [hour=] [last=<hour of the third pictures>] [noload=1: half way as it stands, not after a load] [out=<dir>]
+##     -- kinds=tor [tale=0] [seed=101] [hour=] [last=<hour of the third pictures>] [noload=1: half way as it stands, not after a load] [ends=a,b] [out=<dir>]
 ## A picture from Mesa's llvmpipe is NOT GPU-verified: say so where you show it.
 
 var cam: Camera3D = null
@@ -34,6 +34,9 @@ func _run() -> void:
 	lv.ai_director = Rigs.new()
 	_floor()
 	for kind: String in String(a.get("kinds", "tor")).split(","):
+		if a.has("ends"):
+			await _ends_shown(kind, a, out)
+			continue
 		var how: GDScript = load("res://tests/wild/moments/%s.gd" % kind)
 		var m := await _set_up(kind, int(a.get("tale", 0)), int(a.get("seed", 101)))
 		if m == null:
@@ -56,6 +59,17 @@ func _run() -> void:
 	quit()
 
 
+## `ends=a,b`: only what stands there for good after each of these ends, seen by somebody who comes back.
+func _ends_shown(kind: String, a: Dictionary, out: String) -> void:
+	for e: String in String(a["ends"]).split(","):
+		var m := await _set_up(kind, int(a.get("tale", 0)), int(a.get("seed", 101)))
+		await to_hour(p, float(a.get("hour", 10.0)))
+		m.end(e)
+		pl.card = {}
+		m = await _reload()
+		await _shots(m, out.path_join("%s_%s" % [kind, e]))
+
+
 func _floor() -> void:
 	var mi := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
@@ -76,7 +90,7 @@ func _shots(m: PlaceMoment, name: String) -> void:
 	rig.set_hour(h, true)
 	lv.world.overworld.set_night(rig.get_night_factor(), true)
 	pl.bodies.tend([lv.player_actor.global_position] as Array[Vector3], h, ValleyPlaces.darkness(h))
-	for i in 240:                                    # what its moment changed on the body is grown on a worker: until that stands
+	for i in 3000:                                   # what its moment changed on the body is grown on a worker: until that stands
 		pl.bodies.tend([lv.player_actor.global_position] as Array[Vector3], h, ValleyPlaces.darkness(h))
 		pl.moments.tick(lv, FRAME)
 		(lv.ai_director as Rigs).rigs.begin_frame()
