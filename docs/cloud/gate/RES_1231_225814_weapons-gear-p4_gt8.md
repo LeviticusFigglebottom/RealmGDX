@@ -22,3 +22,5 @@
 
 **Taken by GT8, 23:07 UTC: test_gear_on_back, test_arms_worn, test_gear_between_ticks, test_at_ease, test_shot_as_drawn, test_every_script_loads.** What is not named here is free.
 
+**test_at_ease: 6 rows red on d70c71d6; whole green on 261547bb (GT8, 19:03 UTC).** Five of them are the sitting man (robe and small): what hangs on his back no longer touches him ("off him inf cm" for a recurve bow, alone or over the board; 19.5 cm for a heater shield). It fits this commit's "a bow on the back of one who sits on the ground lies aslant, as a board does": either the row must be asked aslant too, or the things stand off him. The sixth: robe, crossbow, standing, he puts it away: the right hand jumps 14.2 cm in one tick (tick 159).
+
