@@ -4,7 +4,7 @@ Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measure
 
 ## Now, 31 December: the towns' sound (order of 17:50 UTC)
 - 31 December, 17:52 UTC: new session, started. Branch `claude/cloud-au-p4` from `cloud-z-b11` fab4e31a8e.
-- 31 December, evening: **in work, not READY**; 1391c99a13 is pushed. On the unchanged tree a first minute in each of two towns says why it is a slew: the town's bed was itself 9 to 34 made-up throats laid over everything, without a place; a made-up voice sounded 99 to 100 of 100 of the time, 85 to 100 of 100 of them with no body. On the branch: a bed without a throat, four loops at the most among houses; two murmurs at the most, each at the mouth of one who stands with others and can be seen, nothing at 10 m; one trade at a time; under a talk nothing of theirs; `audio.passing_voices` off / few / many, off by default. The ten-minute walks before and after are being recorded.
+- 20:05 UTC: built and measured, last suites running; **not READY yet**. Numbers, rule and four clips: `au/TOWNS.md`, `au/sheets/towns/` (24 s each, Belorgard and Evebrook, before and after).
 
 ## Now, 30 December: sounds for what is new (batch 12)
 ### Letter to Z and the lead: READY for batch 12
