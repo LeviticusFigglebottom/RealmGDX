@@ -1,4 +1,4 @@
-# Result 1231_192012_weapons-p8e_gt5 (partial, 20:39 UTC, by GT5; 6 of 12)
+# Result 1231_192012_weapons-p8e_gt5 (partial, 20:40 UTC, by GT5; 7 of 12)
 - taken by GT5, 2026-12-31 19:25 UTC
 - branch: claude/prod-weapons-p8 @ 1973f33f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,8 +10,9 @@
 | test_wall_camera | PASS | 77 | 3.4 | 0 | 0 |
 | test_near_things | PASS | 145 | 3.8 | 0 | 0 |
 | test_tall_foe_in_hall | **red** (exit 6) | 62 | 3.4 | 0 | 0 |
+| test_lock_choice | PASS | 64 | 3.4 | 0 | 0 |
 
-Still to come: test_big_foe_camera, test_lock_choice, test_lock_sight, test_camera_lock_mouse, test_hero_framing, test_actor_fade_and_stick, test_combat_blow_order
+Still to come: test_big_foe_camera, test_lock_sight, test_camera_lock_mouse, test_hero_framing, test_actor_fade_and_stick, test_combat_blow_order
 
 ### test_whole_or_gone: failing lines
 ```
