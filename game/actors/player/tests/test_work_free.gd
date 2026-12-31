@@ -7,6 +7,8 @@ extends SceneTree
 ##       lips since 30 December, evening: before there was the slanting end of a box and a drop, no ground anybody walks on. The two shapes
 ##       measured at the falls (ground of 58 and of 61 degrees against upright rock, 90 and 94) stand beside them as rows, not as the plant: as two plain faces they hold nobody, with
 ##       it or without. The plant that counts is on the real rock: test_falls_footing.gd, FF1.
+##       Until 31 December a townsman was out when he was 0.9 m aside: on the way along the notch its end wall stops him at 0.78 m, standing
+##       on the level ground behind the lip. Now he is out when he stands on ground he can walk on, as a player is, and 0.9 m aside is not enough.
 ##       A townsman who runs up the steep face (RigActor._step_up; MOTION's to cure) is not out by that: CLIMBED.
 ##       What the row asked before (until 30 December, midday): that a player gets out on EACH of three fixed ways, jumping. Two of them led
 ##       into the high wall and into the closed end: he had a floor there to jump from, was held by nothing and had only to turn round,
@@ -73,7 +75,8 @@ func _behind(at: Vector3, low_deg: float, lip: float) -> void:
 	_box(at + Vector3(-lip / tan(deg_to_rad(low_deg)) - 3.0, lip - 0.5, 0.0), Vector3(6.0, 1.0, 4.0))
 
 
-## Lets a man go at every place, walking at `dirs` and jumping, for `ticks`: [how far he got aside, how much higher he stood or hung at the end]
+## Lets a man go at every place, walking at `dirs` and jumping, for `ticks`: [how far he got aside, how much higher he came, how he ended, how often he
+## worked himself free, the ticks on end he stood on ground he can walk on]. `told`: that last is asked, and in his last second he jumps no more.
 func _go(at: PackedVector3Array, dirs: PackedVector3Array, ticks: int, player := false, drawn := false, told := false) -> Array:
 	var men: Array[RigActor] = []
 	assert(at.size() == dirs.size())
@@ -103,7 +106,7 @@ func _go(at: PackedVector3Array, dirs: PackedVector3Array, ticks: int, player :=
 			var a := men[i]
 			a.move_dir = dirs[i] if t > 10 else Vector3.ZERO
 			a.face_yaw = atan2(dirs[i].x, dirs[i].z)
-			a.want_jump = t > 10 and t % 25 == 0
+			a.want_jump = t > 10 and t % 25 == 0 and (not told or t < ticks - 60)
 			a.tick(1.0 / 60.0)
 			if drawn and i == 0:
 				a.global_position.y += 0.03
@@ -120,7 +123,7 @@ func _go(at: PackedVector3Array, dirs: PackedVector3Array, ticks: int, player :=
 		freed.append(men[i].freed)
 		men[i].free()
 	await physics_frame
-	return [far, high, how, freed]
+	return [far, high, how, freed, stood]
 
 
 ## Whether he stands on ground he can walk on from, away from `rest`: level under his middle, and half a metre on it goes on somewhere.
@@ -231,9 +234,12 @@ func _void_under(p: Vector3) -> bool:
 	return root.world_3d.direct_space_state.intersect_shape(q, 1).is_empty()
 
 
-## How fast a player is said to have fallen who hung three seconds in a cleft and then drops a hand's breadth onto a floor.
-func _lands_with(held_by_it: bool) -> float:
-	_notch(Vector3(0, 40, 0), 66.0, 7.0)
+## How fast a player is said to have fallen who hung three seconds in a cleft and then drops a metre onto a floor. `hung` false: who only drops it.
+func _lands_with(held_by_it: bool, hung := true) -> float:
+	if hung:
+		_notch(Vector3(0, 40, 0), 66.0, 7.0)
+	else:
+		_box(Vector3(0, 40.3, 0), Vector3(6, 1, 6))
 	await physics_frame
 	RigActor.works_free = held_by_it
 	var a := RigWorld.spawn_actor(_host, Vector3(0, 40.8, 0), 0.0, _mat, _mat, RigParts.villager(), &"blade", 7850)
@@ -249,10 +255,10 @@ func _lands_with(held_by_it: bool) -> float:
 	for c: Node in _host.get_children():
 		if c != a:
 			c.free()
-	_box(a.global_position + Vector3.DOWN * 0.65, Vector3(6, 1, 6))
+	_box(a.global_position + Vector3.DOWN * 1.5, Vector3(6, 1, 6))
 	await physics_frame
 	told.clear()
-	for _t in 40:
+	for _t in 60:
 		a.tick(1.0 / 60.0)
 		await physics_frame
 	a.free()
@@ -336,7 +342,7 @@ func _notches() -> void:
 			ways.append(d)
 	for player: bool in [true, false]:
 		RigActor.works_free = false
-		var bare: Array = await _go(at, ways, 240, player)
+		var bare: Array = await _go(at, ways, 240, player, false, not player)
 		RigActor.works_free = true
 		var got: Array = await _go(at, ways, 240, player, false, not player)
 		var who := "a player" if player else "a townsman"
@@ -344,11 +350,14 @@ func _notches() -> void:
 		var was: PackedFloat32Array = bare[0]
 		var up: PackedFloat32Array = got[1]
 		var ran := range(9).filter(func(i: int) -> bool: return up[i] > CLIMBED)
-		var low := range(9).filter(func(i: int) -> bool: return out[i] > 0.9 and up[i] <= CLIMBED).size()
+		var stood: PackedInt32Array = got[4]
+		var low := range(9).filter(func(i: int) -> bool: return stood[i] >= 6 and up[i] <= CLIMBED).size()
 		if not player:
-			_ok(low == 9, "WF1 %s gets out of %d of 9 notches on his own way %s; up the steep face he ran, which is no way out, at %s" % [who, low, out.slice(0, 9), ran])
+			_ok(low == 9, "WF1 %s gets out of %d of 9 notches on his own way: ticks he stood behind the lip %s, aside %s; up the steep face he ran, which is no way out, at %s" % [who, low, stood.slice(0, 9), out.slice(0, 9), ran])
+			var held := range(9).filter(func(i: int) -> bool: return (bare[4] as PackedInt32Array)[i] < 6).size()
+			_ok(held > 0, "WF1 planted: without it a townsman stays in %d of the 9" % held)
 		for i in 9:
-			if not player and (out[i] <= 0.9 or up[i] > CLIMBED):
+			if not player and (stood[i] < 6 or up[i] > CLIMBED):
 				print("FAIL-LIST ", who, " notch ", i / 3, " way ", i % 3, ": ", (got[2] as Array)[i])
 		var more := range(9, 12).filter(func(i: int) -> bool: return out[i] > maxf(was[i], 0.9) or (got[1] as PackedFloat32Array)[i] > maxf((bare[1] as PackedFloat32Array)[i], 0.0) + 0.7)
 		var climbs := range(9, 12).filter(func(i: int) -> bool: return up[i] > CLIMBED)
@@ -372,8 +381,9 @@ func _notches() -> void:
 	# WF6
 	var soft: float = await _lands_with(true)
 	var hard: float = await _lands_with(false)
-	_ok(soft >= 0.0 and soft < 4.0, "WF6 a player who hung for three seconds and drops 0.15 m lands with %.1f m/s" % soft)
-	_ok(hard > 6.0, "WF6 planted: without it he lands with %.1f m/s" % hard)
+	var fair: float = await _lands_with(true, false)
+	_ok(fair > 2.0 and soft > 0.0 and soft < fair + 1.0, "WF6 a player who hung for three seconds and drops a metre lands with %.1f m/s; who only drops it, with %.1f" % [soft, fair])
+	_ok(hard > fair + 3.0, "WF6 planted: without it he lands with %.1f m/s" % hard)
 	# WF1, planted: a lip of 1.0 m is 0.58 m over his feet as he hangs, a hand less than a jump, and without a floor he has none
 	_notch(Vector3(0, 40, 0), 66.0, 1.0)
 	_behind(Vector3(0, 40, 0), 66.0, 1.0)

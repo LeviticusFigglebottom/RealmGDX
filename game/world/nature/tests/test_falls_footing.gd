@@ -5,9 +5,13 @@ extends SceneTree
 ##   FF1 nobody is stuck: every place leads out of the box, or where that measure finds no way (a notch between two steep faces) the game's
 ##       own man is put down there and works himself out, walking and jumping each way (planted: a pit with walls higher than a jump;
 ##       and a man who does not work himself free of a notch, RigActor._work_free)
+##       The survey lets him down through every floor there is, so it put him into the rock too: its faces hold from outside only, and within
+##       a bed he hung between them. The two places held on 30 December lay there, a metre and a third under the bed's top. FF4 has them.
 ##   FF2 the way up from the pool's bank to the stream above is there (planted: no jump and no step)
 ##   FF3 the rock is there to be stood on: feet rest on its beds, not in them (planted: without its body)
-## godot --headless --path game --script res://world/nature/tests/test_falls_footing.gd
+##   FF4 a place within the rock, to which no way leads, is one a man does not get into: from eight sides, walking and jumping (planted: without
+##       the rock's body)
+## godot --headless --fixed-fps 60 --path game --script res://world/nature/tests/test_falls_footing.gd
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 const FallsRock := preload("res://world/nature/falls_rock.gd")
@@ -108,7 +112,11 @@ func _goes(a: int, ka: int, b: int, kb: int) -> bool:
 	if yb > most:
 		return false
 	var y := maxf(ya, yb) + 0.04
-	return _free(Vector3(pa.x, y, pa.y)) and _free(Vector3(pb.x, y, pb.y)) and _free(Vector3((pa.x + pb.x) * 0.5, y, (pa.y + pb.y) * 0.5))
+	if not _free(Vector3(pa.x, y, pa.y)) or not _free(Vector3(pb.x, y, pb.y)):
+		return false
+	var q := _q(Vector3(pa.x, y, pa.y))             # (the whole way, not its middle only: with steps of 0.75 m he came through the rock's skin)
+	q.motion = Vector3(pb.x - pa.x, 0.0, pb.y - pa.y)
+	return space.cast_motion(q)[0] >= 1.0
 
 
 ## Every place from which one of `goals` (cell * 8 + floor) is reached.
@@ -140,29 +148,107 @@ func _reach(goals: PackedInt32Array) -> Dictionary:
 	return got
 
 
+## Whether he is within the rock: over him is its skin, and from beneath it is not there (the beds' faces hold from outside only).
+func _within(p: Vector3) -> bool:
+	var mid := p + Vector3.UP * (body.height * 0.5)
+	var sky := Vector3(p.x, 60.0, p.z)
+	return not space.intersect_ray(PhysicsRayQueryParameters3D.create(sky, mid, 1)).is_empty() and space.intersect_ray(PhysicsRayQueryParameters3D.create(mid, sky, 1)).is_empty()
+
+
+## Every place a man gets to: let down out of the open sky, and from there on foot, jumping, falling, swimming.
+func _entered() -> Dictionary:
+	var got := {}
+	var open := PackedInt32Array()
+	for c in floors.size():
+		for k in (floors[c] as PackedFloat32Array).size():
+			var p := Vector3(_at(c).x, (floors[c] as PackedFloat32Array)[k], _at(c).y)
+			var up := _q(p + Vector3.UP * 0.1)
+			up.motion = Vector3.UP * 45.0
+			if not _within(p) and space.cast_motion(up)[0] >= 1.0:
+				got[c * 8 + k] = true
+				open.append(c * 8 + k)
+	var n := 0
+	while n < open.size():
+		var a := open[n] >> 3
+		var ka := open[n] & 7
+		n += 1
+		for far: int in [1, 3]:
+			for dj in range(-1, 2):
+				for di in range(-1, 2):
+					var i := a % wide + di * far
+					var j := int(floorf(float(a) / float(wide))) + dj * far
+					if (di == 0 and dj == 0) or i < 0 or j < 0 or i >= wide or j >= wide:
+						continue
+					var b := j * wide + i
+					for kb in (floors[b] as PackedFloat32Array).size():
+						if not got.has(b * 8 + kb) and _goes(a, ka, b, kb):
+							got[b * 8 + kb] = true
+							open.append(b * 8 + kb)
+	return got
+
+
+## Of these places, those a man gets into who comes at them from outside: from eight sides, walking and jumping, two seconds and a half.
+func _broken_into(places: PackedVector3Array) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var mat := StandardMaterial3D.new()
+	for p in places:
+		var men: Array[RigActor] = []
+		for turn in 8:
+			var d := Vector3.RIGHT.rotated(Vector3.UP, TAU * float(turn) / 8.0) * 1.6
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x + d.x, 60.0, p.z + d.z), Vector3(p.x + d.x, -12.0, p.z + d.z), 1))
+			if hit.is_empty():
+				continue
+			var a := RigWorld.spawn_actor(world, (hit["position"] as Vector3) + Vector3.UP * 0.4, 0.0, mat, mat, RigParts.villager(), &"blade", 7950 + turn)
+			a.standalone = false
+			a.collision_layer = 0
+			men.append(a)
+		var got := false
+		for i in 150:
+			for a in men:
+				var to := Vector3(p.x - a.global_position.x, 0.0, p.z - a.global_position.z)
+				a.move_dir = to.normalized() if to.length() > 0.1 else Vector3.ZERO
+				a.want_jump = i % 20 == 10
+				a.tick(1.0 / 60.0)
+				got = got or a.global_position.distance_to(p) < 0.4
+			await physics_frame
+		for a in men:
+			a.queue_free()
+		await physics_frame
+		if got:
+			out.append(p)
+	return out
+
+
 func _edge(c: int) -> bool:
 	var i := c % wide
 	var j := int(floorf(float(c) / float(wide)))
 	return i < 2 or j < 2 or i >= wide - 2 or j >= wide - 2
 
 
-func _stuck() -> PackedVector3Array:
+## [the places from which no way leads out, those of them within the rock, where no way leads in]
+func _stuck() -> Array[PackedVector3Array]:
 	var goals := PackedInt32Array()
 	for c in floors.size():
 		if _edge(c):
 			for k in (floors[c] as PackedFloat32Array).size():
 				goals.append(c * 8 + k)
 	var got := _reach(goals)
+	var there := _entered()
 	var out := PackedVector3Array()
+	var shut := PackedVector3Array()
 	for c in floors.size():
 		for k in (floors[c] as PackedFloat32Array).size():
 			if not got.has(c * 8 + k):
-				out.append(Vector3(_at(c).x, (floors[c] as PackedFloat32Array)[k], _at(c).y))
-	return out
+				var p := Vector3(_at(c).x, (floors[c] as PackedFloat32Array)[k], _at(c).y)
+				if there.has(c * 8 + k) or not _within(p):
+					out.append(p)
+				else:
+					shut.append(p)
+	return [out, shut]
 
 
 ## Of these places, those the man himself does not get a metre and a quarter away from.
-func _held(places: PackedVector3Array) -> PackedVector3Array:
+func _held(places: PackedVector3Array, tell := false) -> PackedVector3Array:
 	var out := PackedVector3Array()
 	var mat := StandardMaterial3D.new()
 	for p in places:
@@ -193,7 +279,7 @@ func _held(places: PackedVector3Array) -> PackedVector3Array:
 				break
 		if not free:
 			out.append(p)
-			if RigActor.works_free and out.size() < 4:
+			if tell and out.size() < 4:
 				print("FAIL-LIST ", p, how)
 	return out
 
@@ -233,10 +319,14 @@ func _run() -> void:
 	var places := 0
 	for hs: PackedFloat32Array in floors:
 		places += hs.size()
-	var doubt := _stuck()
-	var stuck := await _held(doubt)
+	var both := _stuck()
+	var doubt := both[0]
+	var shut := both[1]
+	print("     in doubt %s; within the rock %s" % [doubt, shut])
+	var stuck := await _held(doubt, true)
 	for p in stuck:
 		print("     held at %s" % p)
+	var into := await _broken_into(shut)
 	RigActor.works_free = false
 	var wedged := await _held(doubt)
 	RigActor.works_free = true
@@ -260,9 +350,10 @@ func _run() -> void:
 		rock.collision_layer = 0
 	for _i in 3:
 		await physics_frame
+	var bare := await _broken_into(shut)
 	_survey()
 	var pitted := PackedVector3Array()
-	for p in _stuck():
+	for p in _stuck()[0]:
 		if Vector2(p.x + 60.0, p.z + 152.0).length() < 1.0:
 			pitted.append(p)
 	var caught := await _held(pitted)
@@ -270,6 +361,7 @@ func _run() -> void:
 	_ok(wedged.size() > stuck.size(), "FF1 planted, he does not work himself free: %d of them hold him, %d with it %s" % [wedged.size(), stuck.size(), wedged.slice(0, 12)])
 	_ok(way[1] > 0 and way[1] * 10 > way[0] * 9, "FF2 %d of %d places at the pool get up to the stream; planted, no jump: %d" % [way[1], way[0], lame[1]])
 	_ok(is_instance_valid(rock) and stood > 500 and on_rock == 0, "FF3 %d places on the rock itself; planted, its body gone: %d" % [stood, on_rock])
+	_ok(into.is_empty() and (shut.is_empty() or bare.size() > 0), "FF4 %d places lie within the rock itself, where no way leads; men who come at them from outside get into %d %s; planted, the rock's body gone: into %d" % [shut.size(), into.size(), into, bare.size()])
 	await Lib.close(self, lv)
 	print("test_falls_footing: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(1 if fails > 0 else 0)

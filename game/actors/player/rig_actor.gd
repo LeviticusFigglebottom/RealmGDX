@@ -1711,9 +1711,10 @@ func _work_free(vy: float, dt: float) -> void:
 	if _firm_under(global_position, firm, WEDGE_ROOM + WEDGE_LIFT[-1]):
 		_wedge_at = Vector3.INF
 		return
-	for lift: float in WEDGE_LIFT:
+	for step_up: float in WEDGE_LIFT:
+		var lift := minf(step_up, most)                                  # (a lip a finger under the most he may was refused: he had sunk by that much)
 		var up := Vector3.UP * lift
-		if lift > most + 0.001 or test_move(global_transform, up, null, 0.001):
+		if lift < 0.05 or test_move(global_transform, up, null, 0.001):
 			break
 		for k in 16:
 			var dir := Vector3.RIGHT.rotated(Vector3.UP, TAU * float(k) / 16.0)
@@ -1734,6 +1735,8 @@ func _work_free(vy: float, dt: float) -> void:
 		if not _wedge_way.is_empty():
 			freed += 1
 			return                                                   # the lowest lip that serves
+		if lift >= most:
+			break
 
 
 ## Whether there is ground to stand on under his middle: on a lip's edge his round foot holds as well, with him over the notch yet.

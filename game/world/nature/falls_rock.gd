@@ -17,21 +17,9 @@ const HALF := 256.0
 ## showed a hand's breadth of dark front each, and looked like holes.)
 const KEEP: Array[Rect2] = [Rect2(-140, -240, 120, 58), Rect2(-140, -158, 120, 60), Rect2(-140, -240, 24, 140), Rect2(-48, -240, 30, 140), Rect2(-91, -240, 12.5, 140), Rect2(-95, -240, 20, 57)]
 
-## Notches between two faces in which a man was held (test_falls_footing): where his feet came to rest. A fallen stone is wedged in each.
-const NOTCHES: Array[Vector4] = [Vector4(-68.92, 11.34, -174.51, 0.45), Vector4(-66.38, 2.62, -163.95, 0.55)]      # (w: half the stone's width)
-
-
 ## Whether this ground has it.
 static func stands_in(f: F) -> bool:
 	return is_instance_valid(f) and f.land_rev >= F.SPRAY_REV and F.grown_cliff
-
-
-## The stone in notch `k` of `all`, half sunk in both faces, its top a palm over where his feet hung.
-static func wedge(buf: RockBody.Buf, shapes: Array, k: int, all: Array[Vector4] = NOTCHES) -> void:
-	var n := all[k]
-	var half := Vector3(n.w, n.w * lerpf(0.7, 0.95, RockBody._h(k, 9, SEED)), n.w * lerpf(0.75, 1.0, RockBody._h(k, 10, SEED)))
-	var tip := Vector3(RockBody._h(k, 6, SEED) - 0.5, RockBody._h(k, 7, SEED) * TAU, RockBody._h(k, 8, SEED) - 0.5) * Vector3(0.12, 1.0, 0.12)
-	RockBody._stone(buf, shapes, Transform3D(Basis.from_euler(tip), Vector3(n.x, n.y - half.y + 0.12, n.z)), half, RockBody._cut(half, 0.9, k * 7, 23, SEED), false)
 
 
 ## The height of the ground's nodes at (x, z), between them (m).
@@ -94,8 +82,6 @@ static func build(nodes: PackedFloat32Array) -> Dictionary:
 		var tip := Vector3(RockBody._h(k, 3, SEED) - 0.5, 0.0, RockBody._h(k, 4, SEED) - 0.5) * 0.22
 		var xf := Transform3D(Basis.from_euler(tip) * Basis(Vector3.UP, (RockBody._h(k, 5, SEED) - 0.5) * 1.2), Vector3(sx, (top + foot) * 0.5, sz))
 		RockBody._stone(buf, shapes, xf, half, RockBody._cut(half, 0.66, k * 7, 11, SEED), false)
-	for k in NOTCHES.size():
-		wedge(buf, shapes, k)
 	var beds := v.duplicate()                                    # (without the stones laid on them: `_joined` writes into it)
 	var tops := _tops(nodes, v)
 	var trees: Array = []

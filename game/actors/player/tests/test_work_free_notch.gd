@@ -19,10 +19,10 @@ func _rows() -> void:
 		for wait: float in [0.5, 0.9]:
 			_wait = wait
 			_again = again
-			var got: Array = await _go(at, ways, 240, false)
-			var out: PackedFloat32Array = got[0]
-			print("FAIL-LIST a townsman, wait %.2f, again %.2f: out of %d of 9, not out: %s" % [wait, again, range(9).filter(func(i: int) -> bool: return out[i] > 0.9).size(),
-				range(9).filter(func(i: int) -> bool: return out[i] <= 0.9).map(func(i: int) -> String: return "%d/%d %s" % [i / 3, i % 3, (got[2] as Array)[i]])])
+			var got: Array = await _go(at, ways, 240, false, false, true)
+			var out: PackedInt32Array = got[4]
+			print("FAIL-LIST a townsman, wait %.2f, again %.2f: out of %d of 9, not out: %s" % [wait, again, range(9).filter(func(i: int) -> bool: return out[i] >= 6).size(),
+				range(9).filter(func(i: int) -> bool: return out[i] < 6).map(func(i: int) -> String: return "%d/%d %s" % [i / 3, i % 3, (got[2] as Array)[i]])])
 	_wait = 0.0
 	_again = 0.0
 	for c: Node in _host.get_children():
