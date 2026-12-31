@@ -17,6 +17,7 @@ const Crag := preload("res://world/pois/bodies/poi_crag.gd")
 const Water := preload("res://world/pois/bodies/poi_water.gd")
 const Roof := preload("res://world/pois/bodies/poi_roof.gd")
 const Gem := preload("res://world/pois/bodies/poi_gem.gd")
+const Finds := preload("res://world/pois/bodies/poi_finds.gd")
 const RockBody := preload("res://world/nature/rock_body.gd")
 const DIR := "surfacing/bodies/"
 const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "u", "we"]
@@ -538,7 +539,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		lo = minf(lo, v)
 		hi = maxf(hi, v)
 	var deep := clampf(maxf(DEEP_MIN_M, float(r.get("deep", 0.0))) - lo, DEEP_MIN_M, DEEP_MAX_M + float(r.get("deep", 0.0)))
-	var bank := clampf(-lo * 1.7 + (0.75 if OwnGround.of(kind) else 0.0), 0.0, BANK_M) if not open and lo < -0.2 and String(r.get("ground", "level")) not in CROSSINGS else 0.0
+	var bank := clampf(-lo * 1.7 + (0.75 if OwnGround.of(kind) else 0.0), 0.0, BANK_M) if not open and lo < -0.2 and String(r.get("ground", "level")) not in CROSSINGS and not bool(r.get("no_bank", false)) else 0.0
 	var c := PoiCanvas.new(style, half_of(kind) + Vector2.ONE * bank, float(r.get("height", 6.0)) + (hi if open else 0.0), deep, int(spec["seed"]), String(spec["state"]), String(spec["gore"]))
 	c.coursed = true
 	c.lived = String(spec["state"]) in ["intact", "occupied"]
@@ -558,7 +559,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		c.set_meta(PoiWorked.META, true)
 	scr.call(&"draw", c, spec)
 	OldRitesMarks.lay(c, spec)                                   # cloud SK: what an old rite left on it, at the kind's own hooks
-	PoiFinds.lay(c, spec)                                        # what waits here for its first finder
+	Finds.lay(c, spec)                                        # what waits here for its first finder
 	var passes: Array = r.get("passes", ["state", "land"])
 	if "state" in passes:
 		PoiSetpieceGrammar._state_pass(c, spec)

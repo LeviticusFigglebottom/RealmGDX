@@ -6,6 +6,7 @@ extends SceneTree
 ##   FI4  the same looks catch a form left out and a thing that stays after it was found
 ## Run: godot --headless --path game --script res://tests/wild/test_place_finds.gd [-- kinds=windmill,tor]
 
+const Finds := preload("res://world/pois/bodies/poi_finds.gd")
 const WORDS: Array[String] = ["box", "pole", "lathe", "lying", "loop"]
 const REACH_M := 1.6
 
@@ -53,7 +54,7 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("kinds="):
 			only = a.trim_prefix("kinds=").split(",", false)
-	var forms: Dictionary = PoiStyle._json(PoiFinds.FORMS)["finds"]
+	var forms: Dictionary = PoiStyle._json(Finds.FORMS)["finds"]
 	var roles: Dictionary = PoiStyle.rules()["roles"]
 	var bad := PackedStringArray()
 	var used := {}
@@ -61,7 +62,7 @@ func _run() -> void:
 	var stay := PackedStringArray()
 	var n := 0
 	for kind: String in PoiBody.rows():
-		var firsts := PoiFinds.of(kind)
+		var firsts := Finds.of(kind)
 		for one: Array in firsts:
 			used[one[1]] = true
 			var w := _wrong(forms.get(one[1], {}), roles)
@@ -78,7 +79,7 @@ func _run() -> void:
 			var at: Vector3 = (g["xf"] as Transform3D).origin
 			var from := Vector3.INF
 			for h: Dictionary in c.hooks:                      # the nearest thing one does or finds somebody at
-				if Vector2((h["pos"] as Vector3).x - at.x, (h["pos"] as Vector3).z - at.z).length() < Vector2(from.x - at.x, from.z - at.z).length():
+				if (h["pos"] as Vector3).distance_to(at) < from.distance_to(at):
 					from = h["pos"]
 			var s := PoiBody.spot_of(kind)
 			var near := minf(Vector2(from.x - at.x, from.z - at.z).length(), Vector2(s.x - at.x, s.y - at.z).length())

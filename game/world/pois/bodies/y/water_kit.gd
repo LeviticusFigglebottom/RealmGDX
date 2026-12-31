@@ -439,6 +439,9 @@ static func thing(c: PoiCanvas, spec: Dictionary, what: String, at: Vector2, n: 
 	var d := Vector2(cos(a), sin(a))
 	match what:
 		"wall":                                                                        # a length of dry wall, broken down at one end
+			if PoiFine.on(c):
+				PoiFine.put(c, "dry_wall", Vector3(at.x, float(vy_foot(c, spec, at) - c.gy) * PoiCanvas.S, at.y), PoiFine.stood(-a), {"long": 2.7, "h": 0.55 + 0.6 * big})
+				return
 			for q in 22:
 				var o := at + d * (float(q) - 10.5) * 0.125
 				var hh := int((0.55 + 1.3 * big) * 8.0 * pow(1.0 - float(q) / 26.0, 0.8) + 2.0 * c.h(q / 3, n))

@@ -26,7 +26,7 @@ const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const MAT := {"ground": -1, "moss": -1, "accent": -1, "snow": -1, "soil": F.Mat.SOIL, "stain": F.Mat.SOIL, "path": F.Mat.DIRT, "sand": F.Mat.SAND, "ash": F.Mat.DIRT, "char": F.Mat.SOIL, "water": F.Mat.WET}
 const NONE := 255
 ## The kinds whose own ground is a skin so far; `all` for the rest as well.
-const KINDS: Array[String] = ["shepherd_hut", "waterhole", "windmill"]      # theme-lint: ok (kind ids)
+const KINDS: Array[String] = ["shepherd_hut", "waterhole", "windmill", "fishing_weir"]      # theme-lint: ok (kind ids)
 ## Whose steps are the form itself, cut by hand or standing rock (the lead with the bodies' lanes, 25 December): they stay.
 const STEPS: Array[String] = ["tor", "natural_arch", "slot_canyon", "cliff_dwellings", "chalk_figure", "termite_cathedral", "peat_cuttings",      # theme-lint: ok (kind ids)
 	"obsidian_quarry", "waterfall_grotto", "hot_spring", "plague_pit", "salt_pans", "bog_body_site"]

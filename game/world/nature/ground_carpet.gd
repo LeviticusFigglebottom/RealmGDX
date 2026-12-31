@@ -1463,6 +1463,15 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float, trees 
 					ok = false
 			if skin > OwnGround.GONE:                          # (no trunk stands there, but grass does, kept short: _shorter)
 				ok = true
+			# Where the corn is kept off (round a rick, along a gate or a garden) it has been cut: its stubble stands there, and no bare yellow floor.
+			if not ok and hab == "wheat" and mat == F.Mat.STUBBLE and not _winter:
+				if not rects.any(func(q: Rect2) -> bool: return q.grow(-1.0).has_point(Vector2(x, z))):
+					for more2 in 4:
+						var bx := x + (NatureDesign.h2(gi, gj, sal + 40 + more2) - 0.5) * step
+						var bz := z + (NatureDesign.h2(gi, gj, sal + 44 + more2) - 0.5) * step
+						if fld.cell_m(int(floor((bx - fld.x0) * F.INV_CELL)), int(floor((bz - fld.z0) * F.INV_CELL))) >> 2 == F.Mat.STUBBLE:
+							_put(out, "stubble", bx, fld.surface_at(bx, bz) - 0.012, bz, NatureDesign.h2(gi, gj, sal + 48 + more2) * TAU, 1.0, lerpf(0.6, 0.95, rnd), Color.WHITE, rnd)
+				continue
 			if not ok or (skin <= OwnGround.GONE and not bare.is_empty() and NaturePlaces.in_bare(bare, x, z)):
 				continue
 			# The foot stands on the lowest ground under it; over a real step the plant keeps back and small.

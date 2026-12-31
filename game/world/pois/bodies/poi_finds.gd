@@ -1,4 +1,3 @@
-class_name PoiFinds
 extends RefCounted
 ## What a place gives its first finder (an act's `first`, data/surfacing/wild_places.json) lies there to be seen until he has it: beside the
 ## thing its deed is done at, on whatever is there to lay it on, else on the ground. Its forms are data (surfacing/bodies/_finds.json), carved
