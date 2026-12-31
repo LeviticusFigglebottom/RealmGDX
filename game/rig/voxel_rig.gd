@@ -1431,7 +1431,7 @@ static func ride_drape(touch: PackedVector2Array, lens: Array, slant: float) -> 
 	var p := Vector2.ZERO
 	for i in lens.size():
 		var long := float(lens[i])
-		var goes := slant * RIDE_SHARES[i]
+		var goes: float = slant * RIDE_SHARES[i]
 		for t in touch:
 			var under := t.x - p.x
 			if under > 0.02:
