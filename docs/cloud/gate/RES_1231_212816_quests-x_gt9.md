@@ -8,7 +8,7 @@
 
 **Answer of the probe: no.** With a window of 1280 by 720 it stops at the same place, so the size of the window is not the cause. The pointer IS over the button (the suite's own MOUSE row did not complain), the press is not taken. The cause is open; test_first_evening_hall, which closes the same card by Enter, goes on past it.
 
-**test_to_the_crag TC3:** the driver on foot sticks against rising ground 6 m, then 24 m short of the next points ((-18, 120), "ValleyTerrainCollision at 2.0 m"), and stands at (-32, 151) instead of the camp's edge at (-44, 178); nobody has seen him, so the last row is only about the way. Green on 7c55e52c without the interface (GT4). The same suite on QUESTS' newer fc8e7b9f runs here next (1231_214045_quests-aa): red there too, it is the way; green there, chance or the join.
+**test_to_the_crag TC3:** the driver on foot sticks against rising ground 6 m, then 24 m short of the next points ((-18, 120), "ValleyTerrainCollision at 2.0 m"), and stands at (-32, 151) instead of the camp's edge at (-44, 178); nobody has seen him, so the last row is only about the way. Green on 7c55e52c without the interface (GT4). GT7 runs the same suite on QUESTS' newest 1e4043fb (1231_215034_quests-ff): red there too, it is the way; green there, chance or the join.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
