@@ -1667,7 +1667,10 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 	# walks to the fire wedged at the stair foot and the door (gate_run G3: 0 throws in 90 s; 1 throw in 10 s
 	# with the reference step).
 	var player := slot >= 0 or step_over
-	if not player and steps_known and _barred(before, flat.normalized() * maxf(flat.length() * dt, 3.0 * S), reach):
+	# A player's shortest step is a voxel. On the floor he may also slide along what he meets aslant (_step_over): there the heights are
+	# tried; straight at a wall, or in the air, no step of his gets past what bars the shortest (tests/perf/test_wall_step.gd).
+	var ahead := flat.normalized()
+	if steps_known and (not player or not was_floor or get_wall_normal().dot(ahead) < -HEAD_ON) and _barred(before, ahead * (S if player else maxf(flat.length() * dt, 3.0 * S)), reach):
 		return
 	for h in range(1, reach + 1):
 		var up := Vector3(0, h * S, 0)
@@ -1723,6 +1726,7 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 ## move is pushed out by; and who stands IN something is pushed out of it by a tried move, further than that, so for him it is false.
 ## It bars no step that a tried move finds clear (test_brawl_cost). False: the heights are tried.
 const STEP_PUSHED := 0.01
+const HEAD_ON := 0.7                  # (cosine) so straight at a wall that no slide along it is tried
 static var barred_in := 0.03
 static var steps_known := true        # (false: every height is tried, as it was: the tests hold the two against each other)
 var _bar_ask: PhysicsShapeQueryParameters3D = null
