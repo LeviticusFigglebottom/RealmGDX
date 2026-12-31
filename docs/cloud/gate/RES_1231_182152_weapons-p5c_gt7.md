@@ -1,5 +1,5 @@
 # RES 1231_182152_weapons-p5c_gt7
-- **in work, 1 to go**, GT7, 2026-12-31 19:12 UTC. claude/prod-weapons-p4 6333e78fd. **Taken by GT7, 18:23 UTC: test_gear_on_back, test_gear_between_ticks, test_arms_worn, test_at_ease, test_bow_on_his_back, test_shoulder_closed, test_climb_out, test_weapon_fit, test_every_script_loads.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-31 19:14 UTC. claude/prod-weapons-p4 6333e78fd. **Taken by GT7, 18:23 UTC: test_gear_on_back, test_gear_between_ticks, test_arms_worn, test_at_ease, test_bow_on_his_back, test_shoulder_closed, test_climb_out, test_weapon_fit, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **4 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
@@ -150,7 +150,7 @@
 - `test_bow_on_his_back` rc 2, 163 s, 0 SCRIPT ERROR, peak 4766 MB, 1 beside at start
     - [FAIL] BB1 the shortbow lies at most 4.7 degrees off the shot (with the crossbow hung on him)
     - [FAIL] BB2 the shortbow: he stands as with nothing hung on him, at most 6.2 degrees elsewhere (upper_arm_r, with the crossbow)
-    - base fab4e31a8: still to run
+    - base fab4e31a8: RED too (rc 2): [FAIL] BB1 the shortbow lies at most 4.7 degrees off the shot (with the crossbow hung on him) // [FAIL] BB2 the shortbow: he stands as with nothing hung on him, at most 6.2 degrees elsewhere (upper_arm_r, with the crossbow) 167 s
 - `test_at_ease` rc 1, 183 s, 0 SCRIPT ERROR, peak 3562 MB, 1 beside at start
     - [FAIL] robe, crossbow : stand, he puts away: the right hand does not jump -- 14.4 cm in a tick (tick 158, reach 0.65)
     - base fab4e31a8: green 197 s
