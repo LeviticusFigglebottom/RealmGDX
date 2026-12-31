@@ -1,8 +1,54 @@
-# Result 1231_200522_dungeons-t30-p4_gt4 (part, 20:10 UTC, 2 to come)
+# Result 1231_200522_dungeons-t30-p4_gt4 (part, 20:12 UTC, 2 to come)
 - branch: claude/prod-dungeons-trial30-p4; run on b3b8bbb0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 3 pass, 0 not green; SCRIPT ERROR 0
 
 taken by GT4: the four duel2 runs a to d, and test_db_barrow_king. test_db_barrow_refuge and test_db_barrow_e2e are free.
+
+| run | won | different fights of 10 | seconds, mean | hero left, mean | hurt by (health lost, all ten) |
+|---|---|---|---|---|---|
+| a guard_up 0.2 | 10 of 10 | 10 | 44 | 64% | king: 598, barrow_skeleton_2 232, barrow_skeleton_1 219, king:heavy 128, king:sweep 73, barrow_skeleton_3 8 |
+| b guard_up 0.35 | 10 of 10 | 10 | 43 | 61% | king: 584, barrow_skeleton_2 200, barrow_skeleton_1 187, king:heavy 168, king:sweep 47, barrow_skeleton_3 34 |
+| c guard_up 0.5 | 10 of 10 | 10 | 39 | 62% | king: 405, barrow_skeleton_1 211, barrow_skeleton_2 161, king:heavy 121, king:sweep 24 |
+
+Run (a), the BLOW lines of its first two fights, each closed by its DUEL line:
+```
+BLOW 3.95 blocked  shown 0.75 lost 1, hero state 4 breath 94 reel 0.90 recover, step 1.73
+BLOW 5.65 blocked  shown 0.75 lost 1, hero state 4 breath 94 reel 0.90 recover, step 1.49
+BLOW 8.05 guard_break sweep shown 1.43 lost 0, hero state 8 breath 75 reel 0.10 recover, step 1.49
+BLOW 8.90 hit  shown 0.70 lost 15, hero state 7 breath 83 reel 0.90 recover, step 1.49
+BLOW 10.55 blocked  shown 0.75 lost 1, hero state 4 breath 92 reel 0.90 recover, step 1.49
+BLOW 13.10 blocked heavy shown 1.57 lost 2, hero state 4 breath 89 reel 0.90 recover, step 1.49
+BLOW 17.55 guard_break sweep shown 1.34 lost 0, hero state 8 breath 72 reel 0.10 recover, step 1.49
+BLOW 18.40 hit  shown 0.70 lost 17, hero state 7 breath 81 reel 0.90 recover, step 1.49
+BLOW 22.55 guard_break sweep shown 1.34 lost 0, hero state 8 breath 71 reel 0.10 recover, step 1.96
+BLOW 24.80 blocked  shown 0.70 lost 1, hero state 4 breath 80 reel 0.90 recover, step 1.98
+BLOW 27.90 guard_break  shown 0.70 lost 0, hero state 8 breath 58 reel 0.10 recover, step 1.92
+BLOW 28.70 hit  shown 0.70 lost 17, hero state 7 breath 66 reel 0.90 recover, step 1.57
+BLOW 30.30 blocked  shown 0.70 lost 1, hero state 4 breath 72 reel 0.90 recover, step 1.49
+BLOW 31.90 blocked  shown 0.70 lost 1, hero state 4 breath 76 reel 0.90 recover, step 1.49
+BLOW 38.25 dodged sweep shown 1.30 lost 0, hero state 5 breath 82 reel 0.90 recover, step 2.00
+BLOW 39.90 blocked  shown 0.70 lost 2, hero state 4 breath 82 reel 0.90 recover, step 1.49
+BLOW 41.50 blocked  shown 0.70 lost 2, hero state 4 breath 85 reel 0.90 recover, step 1.49
+BLOW 43.60 hit sweep shown 1.16 lost 26, hero state 7 breath 82 reel 0.90 recover, step 1.49
+BLOW 45.20 blocked  shown 0.70 lost 2, hero state 4 breath 80 reel 0.90 recover, step 1.49
+DUEL game out1n6 reader new seed 7: WON 44 s king 0% hero 48% phase 2 kit 2 king's { "blocked": 10, "guard_break": 4, "hit": 4, "dodged": 1 } hurt by { "king:": 61.4, "king:heavy": 2.3, "barrow_skeleton_1": 28.3, "barrow_skeleton_2": 24.6, "king:sweep": 26.4 } n { "king:": 12, "king:heavy": 1, "barrow_skeleton_1": 5, "barrow_skeleton_2": 3, "king:sweep": 1 }
+BLOW 4.05 blocked  shown 0.75 lost 1, hero state 4 breath 94 reel 0.90 recover, step 1.65
+BLOW 5.75 blocked  shown 0.75 lost 1, hero state 4 breath 94 reel 0.90 recover, step 1.49
+BLOW 8.15 guard_break sweep shown 1.43 lost 0, hero state 8 breath 75 reel 0.10 recover, step 1.49
+BLOW 9.00 hit  shown 0.70 lost 15, hero state 7 breath 84 reel 0.90 recover, step 1.49
+BLOW 10.65 blocked  shown 0.75 lost 1, hero state 4 breath 92 reel 0.90 recover, step 1.49
+BLOW 13.20 blocked heavy shown 1.57 lost 2, hero state 4 breath 90 reel 0.90 recover, step 1.49
+BLOW 17.55 dodged sweep shown 1.34 lost 0, hero state 5 breath 82 reel 0.90 recover, step 1.49
+BLOW 21.10 hit  shown 0.70 lost 18, hero state 7 breath 89 reel 0.90 recover, step 2.00
+BLOW 25.05 dodged sweep shown 1.34 lost 0, hero state 5 breath 82 reel 0.90 recover, step 1.80
+BLOW 26.70 blocked  shown 0.70 lost 1, hero state 4 breath 84 reel 0.90 recover, step 1.49
+BLOW 28.30 blocked  shown 0.70 lost 1, hero state 4 breath 88 reel 0.90 recover, step 1.49
+BLOW 30.55 dodged sweep shown 1.34 lost 0, hero state 5 breath 82 reel 0.90 recover, step 1.49
+BLOW 36.20 blocked  shown 0.70 lost 2, hero state 4 breath 88 reel 0.90 recover, step 2.00
+BLOW 37.80 blocked  shown 0.70 lost 2, hero state 4 breath 87 reel 0.90 recover, step 1.49
+BLOW 41.40 dodged sweep shown 1.16 lost 0, hero state 5 breath 82 reel 0.90 recover, step 1.97
+DUEL game out1n6 reader new seed 1: WON 40 s king 0% hero 64% phase 2 kit 1 king's { "blocked": 8, "guard_break": 1, "hit": 2, "dodged": 4 } hurt by { "king:": 42.5, "king:heavy": 2.1, "barrow_skeleton_1": 17.5, "barrow_skeleton_2": 19.8 } n { "king:": 9, "king:heavy": 1, "barrow_skeleton_1": 3, "barrow_skeleton_2": 4 }
+```
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
