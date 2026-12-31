@@ -8,6 +8,10 @@ taken by GT6: suites test_martas_room, test_own_past, 21:46 UTC. **What is not n
 
 **With the new row pressed, test_martas_room is green on 76dd2bb5 (7 of 7):** `scene:row:bed` leads to "take it" and "not now" at seven in the evening, 7 coppers are paid (123 to 116) and he sleeps. The game's side is right. The lane's own test says so too on 6d6fbaf1 (RES_1231_215741_quests-gg_gt6).
 
+**test_own_past on 76dd2bb5: 4 red (702 s).** The four other pasts (kin, vow, rival, heirloom) are green.
+- **OP3, three times, `drive.debt`: one cause, and it is the test's.** Line by line it presses `who`, `look`, `go`; at that hour the row is `go_late` (wilkin_marta.json:89), so he never says yes (`{"heard": 1, "spoke": 1}`), and her page stays the boy's in the two rows after it. test_first_evening_hall:374, test_to_the_crag:21 and test_own_life_unasked:65 already ask `WilkinLine.is_late(...)`; the same here should do. So this run does not say yet whether the debt stands on her page once he has said yes: that was the fault on 13edd001.
+- **OP8, new:** a journey begun without the creator: nobody of the walked town claims the debt (the list is empty, good), but `ValleyOpening.partner_key` still names `marta_quillfeather` where nobody (0) is asked for. Either somebody still holds Marta for his creditor, or the row is stricter than the game needs; not traced.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_martas_room | 76dd2bb5 | **FAIL** rc=1 | 138 | 6.2 | 0 |
