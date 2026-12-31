@@ -2,7 +2,19 @@
 - branch: claude/prod-dungeons-trial33-p4; run on 413ccf41; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 7 pass, 0 not green; SCRIPT ERROR 0
 
-taken by GT4: all of it, the seven duel2 runs and test_db_barrow_king. The table comes when they have ended.
+taken by GT4: all of it, the seven duel2 runs and test_db_barrow_king, on 413ccf41.
+
+| run | won | different fights | hero left | king left | dodged | parried | blocked | hit | guard broken | lost to plain | heavy | sweep | his people |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 guard_up 0.2 | 8 of 10 | 10 | 36% | 3% | 13 | 10 | 82 | 43 | 35 | 810 | 100 | 455 | 477 |
+| 2 guard_up 0.35 | 9 of 10 | 10 | 49% | 2% | 22 | 10 | 83 | 28 | 20 | 476 | 77 | 376 | 418 |
+| 3 guard_up 0.5 | 10 of 10 | 10 | 60% | 0% | 31 | 8 | 87 | 17 | 8 | 329 | 37 | 213 | 337 |
+| 4 guard_up 0.2 press 0.6 | 9 of 10 | 10 | 47% | 0% | 15 | 7 | 85 | 38 | 32 | 726 | 48 | 452 | 423 |
+| 5 guard_up 0.2 press 0.2 | 10 of 10 | 10 | 63% | 0% | 9 | 15 | 63 | 21 | 12 | 370 | 77 | 190 | 380 |
+| 6 dodge 0.35 one press | 5 of 10 | 10 | 25% | 6% | 62 | 0 | 0 | 60 | 0 | 760 | 231 | 139 | 875 |
+| 7 plain_reader 0.35 | 6 of 10 | 10 | 18% | 6% | 19 | 18 | 18 | 74 | 0 | 995 | 399 | 94 | 801 |
+
+Hero left and king left are the means of the ten fights; blows and lost health are the sums of the ten.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
