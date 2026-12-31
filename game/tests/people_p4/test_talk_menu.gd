@@ -11,6 +11,7 @@ extends SceneTree
 ##   MU8  the table knows every row
 ##   MU9  what he has heard and asked is the same after a save and a load; an old journey (nothing saved) opens
 ##   MU10 planted: without the rule the pages are what they were (MU1, MU2 red); strangers' names; an answer asked twice
+##   MU12 greetings are whole sentences, and none comes twice within eight
 ##   MU11 the Flagon's own room goes by the same rule
 ##   godot --headless --path game --script res://tests/people_p4/test_talk_menu.gd -- [out=PATH] [part=inn|town|country]
 
@@ -26,6 +27,7 @@ var bad := {}                # gate -> what was wrong, the first few
 var met := 0
 var pages := 0
 var most := 0
+var hellos: Array = []       # the plain greetings, in the order he heard them
 var longest: Array = []      # the page with the most to read (for whoever draws the panel)
 
 
@@ -140,6 +142,7 @@ func _meet(talk: ResidentTalk, npc: int, who: String, day: int, heard: Dictionar
 	met += 1
 	var rec := {"who": who, "day": day, "opens": said(r), "page": (r["page"] as Array).map(func(x: Dictionary) -> String: return String(x["label"])), "asked": []}
 	var kinds: Array = (r["lines"] as Array).map(func(l: Dictionary) -> String: return String(l["kind"]))
+	_hello(r)
 	var other := {}
 	for k: String in kinds:
 		if not (k in ["greet", "personal_tie"]):
@@ -189,6 +192,23 @@ func _meet(talk: ResidentTalk, npc: int, who: String, day: int, heard: Dictionar
 	_write(rec)
 	talk.close()
 	await process_frame
+
+
+func _hello(r: Dictionary) -> void:
+	for l: Dictionary in r.get("lines", []):
+		if String(l["kind"]) == "greet" and not l.has("regard") and not bool(l.get("by_name", false)):
+			hellos.append(String(l["text"]))
+
+
+## What is wrong with the greetings: one of one or two words, or one heard again within the last eight.
+func _judge_hellos() -> Array:
+	var wrong: Array = []
+	for i in hellos.size():
+		if hellos.slice(maxi(i - 8, 0), i).has(hellos[i]):
+			wrong.append(["again", hellos[i]])
+		elif String(hellos[i]).split(" ", false).size() < 3 and not (TalkWords.doc()["again_today"]["any"] as Array).has(hellos[i]):
+			wrong.append(["no sentence", hellos[i]])
+	return wrong
 
 
 func _run() -> void:
@@ -276,9 +296,26 @@ func _town() -> void:
 	for g: Array in [["MU1", "six rows at most, the way out last (town)"], ["MU2", "nobody he has not heard of (town)"], ["MU3", "nothing about nothing (town)"],
 			["MU4", "an answer once a day (town)"], ["MU5", "everything that does something is reached (town)"], ["MU6", "a greeting and one thing (town)"]]:
 		_gate(g[0], g[1])
+	_greeted("town")
 	_ways(talk, dl.person_by_key("orin_forge"), "inn")
+	TalkWords.planted_glue = true
+	for n in 2:
+		for f: Array in folk:
+			talk.talking_key = ""
+			_hello(talk.talk_to(int(f[1])))
+			talk.close()
+	TalkWords.planted_glue = false
+	_ok("MU10", not _judge_hellos().is_empty(), "planted: the old greetings, and MU12 is red", _judge_hellos().slice(0, 4))
+	hellos.clear()
 	_saved(talk)
 	_planted(talk, dl)
+
+
+func _greeted(where: String) -> void:
+	var all := {}
+	for h: String in hellos:
+		all[h] = true
+	_ok("MU12", hellos.size() > 5 and _judge_hellos().is_empty(), "greetings are sentences, and none comes twice within eight (%s)" % where, [hellos.size(), all.size(), _judge_hellos().slice(0, 5)])
 
 
 func _country() -> void:
@@ -301,6 +338,7 @@ func _country() -> void:
 				talk.talking_key = by[k]
 				await _meet(talk, id, "%s %s" % [by[k], k], n * 0, heard)
 		_ways(talk, talk._person_for({"key": by.values()[0]}), "", by.values()[0])
+	_greeted("country")
 	for g: Array in [["MU1", "six rows at most (country)"], ["MU2", "nobody he has not heard of (country)"], ["MU3", "nothing about nothing (country)"],
 			["MU4", "an answer once a day (country)"], ["MU5", "everything that does something is reached (country)"], ["MU6", "a greeting and one thing (country)"]]:
 		_gate(g[0], g[1])

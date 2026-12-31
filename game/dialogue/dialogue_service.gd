@@ -506,6 +506,25 @@ func resume(player_id: int, npc: int) -> Array:
 	return _menu(player_id, npc, _ctx(player_id, npc, sess), sess)
 
 
+## Whether `npc`, who cannot stand him, agreed to hear him out today (TalkStakes); person -> day.
+var hearing: Dictionary = {}
+
+
+func hears(player_id: int, npc: int) -> bool:
+	return int(hearing.get(_key(player_id, npc), -1)) == store.day_of(store.tick)
+
+
+## The chance, and what it is made of, that `npc` gives way to `verb`: the one sum there is (attitude_p, silence_p).
+func odds(player_id: int, npc: int, verb: String, silence := false) -> Dictionary:
+	var c := _ctx(player_id, npc, sessions.get(_key(player_id, npc), {}))
+	var st := _stake(player_id, npc, verb, sessions.get(_key(player_id, npc), {})) if silence else {}
+	var extra := {}
+	if verb == "bribe" and not st.is_empty():
+		extra = {"r": minf(float(st.price) / maxf(float(store.persons[npc].wealth) / 65536.0 / 30.0, 0.5), 4.0)}
+	return {"p": silence_p(verb, player_id, npc, c, st) if silence and not st.is_empty() else attitude_p(verb, player_id, npc, c, extra),
+		"terms": attitude_terms(verb, player_id, npc, c, extra)}
+
+
 ## Whether `npc` is a guard who has come to take this player: no other matter stands before that.
 func takes_him(player_id: int, npc: int) -> bool:
 	var goal: Dictionary = store.goals_of(npc)
@@ -516,7 +535,7 @@ func takes_him(player_id: int, npc: int) -> bool:
 
 func _menu(player_id: int, npc: int, c: Dictionary, sess: Dictionary) -> Array:
 	var m: Array = []
-	var hostile := int(c.rel.opinion) <= -70
+	var hostile := int(c.rel.opinion) <= -70 and not hears(player_id, npc)
 	if not hostile:
 		m.append({"id": "topic:rumours", "label": _label(c, "menu.rumours", "Rumours?")})
 		m.append({"id": "topic:people", "label": _label(c, "menu.people", "People")})
@@ -1052,22 +1071,30 @@ func _topic_why(player_id: int, npc: int, c: Dictionary, sess: Dictionary, lines
 
 ## p(success) = clamp(0.5 + score/200, 0.03, 0.97) / dialogue.persuasion_difficulty (attitudes.json doc).
 func attitude_score(verb: String, player_id: int, npc: int, c: Dictionary, extra: Dictionary = {}) -> float:
+	var score := 0.0
+	for t: Array in attitude_terms(verb, player_id, npc, c, extra):
+		score += float(t[1])
+	return score
+
+
+## What the score of `verb` is made of: [["offset", -35], ["speech", 13.5], ["opinion", 9] ...], the table's own terms.
+func attitude_terms(verb: String, player_id: int, _npc: int, c: Dictionary, extra: Dictionary = {}) -> Array:
 	var spec: Dictionary = {}
 	for v: Dictionary in attitudes.get("verbs", []):
 		if String(v.id) == verb:
 			spec = v
 	if spec.is_empty():
-		return 0.0
+		return []
 	var pl: Dictionary = store.persons[player_id]
 	var vars := {"speech": speech_of(player_id), "presence": float(pl.attributes[3]), "might": float(pl.attributes[0]),
 		"wits": float(pl.attributes[2]), "opinion": float(c.rel.opinion), "fame": float(c.listener.fame),
 		"infamy": float(c.listener.infamy), "armed": bool(c.listener.armed), "party_size": 0.0,
 		"familiarity": float(c.rel.familiarity), "r": float(extra.get("r", 1.0)),
 		"bribe_against_liege": String(c.speaker.role) in ["role.guard", "role.soldier"]}   # he is sworn to the lord whose law it is
-	var score := float(spec.score.get("offset", 0))
+	var out: Array = [["offset", float(spec.score.get("offset", 0))]]
 	for term: Dictionary in spec.score.get("terms", []):
-		score += _term(String(term.from), vars, c) * float(term.w)
-	return score
+		out.append([String(term.from), _term(String(term.from), vars, c) * float(term.w)])
+	return out
 
 
 ## The attitude verbs' "speech" (0..100): what anybody has (30), and the player's charm on top (SkillBook, learnt by talking).

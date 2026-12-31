@@ -42,6 +42,7 @@
   "rumours:tales": {"class": "service", "order": 2, "group": "goods"},
   "rumours:other_side": {"class": "service", "order": 2, "group": "goods"},
 
+  "stake:": {"class": "stake", "order": 3},
   "attitude:": {"class": "stake", "order": 0},
 
   "friends:ask": {"class": "heart", "order": 0, "liked": true},
@@ -122,7 +123,6 @@
  "go_on_kid": ["What?", "Ask me something hard."],
  "never_mind": ["Then I'll get on.", "As you like.", "Suit yourself.", "Well, you know where I am.", "That was easy.", "Another time, then."],
  "where_to": ["Where do you want to go?", "Lost? It happens. Where to?", "Tell me what you're after.", "What are you looking for?"],
- "again": ["You again.", "Did you forget something?", "Still here?", "Yes?", "Back already?", "What is it now?", "Here you are again.", "Did it work out?", "Was there something else?", "Twice in one day."],
  "ways": {
   "doc": "The way somewhere (TalkWays). {past}: what he passes, {side}: left or right, {dir}: a point of the compass. nouns: the places he is sent to, as they stand on the map. types: a settlement's houses that are one. seen / zones: what everybody knows and he can see.",
   "here": ["You're standing in front of it.", "Here. Turn round.", "That's it there. You've as good as found it."],

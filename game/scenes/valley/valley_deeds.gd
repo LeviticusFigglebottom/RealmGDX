@@ -1222,11 +1222,14 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 		sheet = law.charges_here(slot)
 		if not sheet.is_empty():
 			fine = maxi(1, law.fine_due(slot, sheet))
+	var let_off := TalkStakes.fine(session, slot, int(g.cause), fine)
+	var pleaded := let_off != fine
+	fine = let_off
 	var sheet_fine := fine
 	var words := law.charge_words(slot, sheet) if law != null and not sheet.is_empty() else ""
 	if words == "":                              # no sheet: the warrant's own crime
 		words = Judge.charge_word(store, store.event(int(g.cause)))
-	dialogue.arrest_fine_fn = (func(_p: int, _c: int) -> int: return sheet_fine) if not sheet.is_empty() else Callable()
+	dialogue.arrest_fine_fn = (func(_p: int, _c: int) -> int: return sheet_fine) if not sheet.is_empty() or pleaded else Callable()
 	dialogue.arrest_charge_fn = func(_p: int, _c: int) -> String: return words
 	var life := law != null and law.past_fining(slot, sheet)
 	dialogue.arrest_life = life

@@ -1,0 +1,189 @@
+{
+ "schema_version": 1,
+ "id": "dialogue.talk_stakes",
+ "doc": "Persuasion where something is at stake (TalkStakes). odds: the word for the REAL chance, from that many in a hundred on. reasons: what the words are for a term of the sum (data/dialogue/attitudes.json, `from`), as it speaks for him and as it speaks against him; {she}: she, he or they; even: what the term is worth with nobody in particular, so that only what is out of the common is named. stakes: say, the hero's words, one per meeting; won and lost, the answer; then, the plain line of what changed. Every word is a whole sentence.",
+ "odds": [
+  [
+   "likely",
+   65
+  ],
+  [
+   "even",
+   35
+  ],
+  [
+   "unlikely",
+   0
+  ]
+ ],
+ "reasons": {
+  "opinion": {
+   "even": 0,
+   "for": "{she} likes you",
+   "against": "{she} doesn't like you"
+  },
+  "speech": {
+   "even": 13.5,
+   "for": "you've a way with words",
+   "against": ""
+  },
+  "presence": {
+   "even": 17.5,
+   "for": "you look like somebody",
+   "against": "you don't look like much"
+  },
+  "fame * 100": {
+   "even": 0,
+   "for": "{she}'s heard of you",
+   "against": ""
+  },
+  "honest": {
+   "even": 0,
+   "for": "",
+   "against": "{she} is honest"
+  },
+  "fickle": {
+   "even": 0,
+   "for": "{she} is easily talked round",
+   "against": ""
+  },
+  "hot": {
+   "even": 0,
+   "for": "",
+   "against": "{she} has a temper"
+  },
+  "has:speaker.quirks:vanity ? 30 : 0": {
+   "even": 0,
+   "for": "{she} likes a kind word",
+   "against": ""
+  },
+  "listener.morph.rot ? 20 : 0": {
+   "even": 0,
+   "for": "",
+   "against": "{she} has seen your hand"
+  },
+  "listener.morph.glow ? pious : 0": {
+   "even": 0,
+   "for": "the gods have marked you",
+   "against": ""
+  },
+  "conversation.strikes * 15": {
+   "even": 0,
+   "for": "",
+   "against": "{she} has heard enough"
+  },
+  "might": {
+   "even": 17.5,
+   "for": "you look strong",
+   "against": "you don't look strong"
+  },
+  "infamy * 100": {
+   "even": 0,
+   "for": "{she} knows what's said of you",
+   "against": ""
+  },
+  "armed ? 20 : 0": {
+   "even": 0,
+   "for": "you carry a weapon",
+   "against": ""
+  },
+  "timid": {
+   "even": 0,
+   "for": "{she} is easily frightened",
+   "against": ""
+  },
+  "bold": {
+   "even": 0,
+   "for": "",
+   "against": "{she} isn't easily frightened"
+  },
+  "speaker.role in [role.guard, role.soldier] ? -20 : 0": {
+   "even": 0,
+   "for": "",
+   "against": "{she} is of the watch"
+  },
+  "greedy": {
+   "even": 0,
+   "for": "{she} likes money",
+   "against": ""
+  },
+  "log2(r) * 18": {
+   "even": 0,
+   "for": "it's a good deal of money",
+   "against": "it's very little money"
+  },
+  "loyal * (bribe_against_liege ? 1 : 0)": {
+   "even": 0,
+   "for": "",
+   "against": "{she} is sworn"
+  }
+ },
+ "nothing": {
+  "first": "{she} doesn't know you",
+  "known": "it could go either way"
+ },
+ "stakes": {
+  "bed": {
+   "order": 4,
+   "off_bp": 2500,
+   "say": [
+    "Could you do it for a little less?",
+    "It's a small room, and I'm a quiet guest.",
+    "I'll be gone before you're up. What about a bit off?"
+   ],
+   "won": [
+    "I might. {cost}. Don't tell the carters.",
+    "Go on, then. {cost}, and you fold the blanket.",
+    "For {cost}, and I never said it."
+   ],
+   "lost": [
+    "I'd do it for nothing, if the roof were paid for.",
+    "If I did it for you I'd have to do it for the carters. Have you seen the carters?",
+    "It's the same bed for everybody, and it's the same price."
+   ],
+   "then_won": "The room is {cost} tonight.",
+   "then_lost": "The price stays as it is tonight."
+  },
+  "hear": {
+   "order": 3,
+   "say": [
+    "One sentence. That's all I ask.",
+    "I know what you think of me. Hear me anyway.",
+    "Don't turn away. I'll be quick."
+   ],
+   "won": [
+    "One. I'm counting.",
+    "Be quick, then. I've better people to dislike.",
+    "Say it. I'm not promising to listen."
+   ],
+   "lost": [
+    "That was it.",
+    "No.",
+    "I've heard you. I heard you the last time, too."
+   ],
+   "then_won": "",
+   "then_lost": "{Name} won't hear you today."
+  },
+  "fine": {
+   "order": 3,
+   "off_bp": 5000,
+   "say": [
+    "I was wrong, and I know it. Could it be less?",
+    "I'll pay. I can't pay all of that.",
+    "It was stupid. You've seen worse, and you know you have."
+   ],
+   "won": [
+    "You've a mother somewhere, I suppose. Half. Before I think about it.",
+    "Half, and I don't see you again this month.",
+    "I had a cousin like you. Half, then, for his sake."
+   ],
+   "lost": [
+    "They all say that. It's in the book, and the book says what it says.",
+    "Tell it to the wall. It's a good listener.",
+    "If I halved it for everybody who was sorry, I'd be paying you."
+   ],
+   "then_won": "The fine is {cost} now.",
+   "then_lost": "The fine stands."
+  }
+ }
+}

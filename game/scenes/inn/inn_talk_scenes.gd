@@ -128,7 +128,7 @@ func menu_ctx(npc: int) -> Dictionary:
 	var s: Variant = v.get(&"session") if v != null else null
 	return {"slot": _slot(), "npc": npc, "key": key_of(npc), "place": "belorgard", "place_name": String((st.get(&"settlement_info") as Dictionary).get("name", "")), "store": st,        # theme-lint: ok (the hub's id in a save)
 		"svc": _svc(), "pid": _pid(), "trade": TalkMenu.trade(st, npc) if npc > 0 else "", "world": null, "rec": {}, "folk": [], "session": s if s is ValleySession else null,
-		"log": (s as Object).get(&"quest_log") if s is ValleySession else null, "hero": Vector3.ZERO}
+		"log": (s as Object).get(&"quest_log") if s is ValleySession else null, "hero": Vector3.ZERO, "working": npc > 0 and TalkMenu.trade(st, npc) == "innkeeper", "outside": false}
 
 
 ## What the panel shows of all that is offered.
@@ -140,7 +140,7 @@ func page(resp: Dictionary, opening: bool) -> Dictionary:
 ## The page's own rows; {} when the choice is somebody else's to answer.
 func turn_page(npc: int, choice: String, offered: Dictionary) -> Dictionary:
 	var said := menus().choose(menu_ctx(npc), choice) if npc > 0 else {}
-	return offered.merged({"lines": said["lines"], "turned": true}, true) if not said.is_empty() else {}
+	return offered.merged({"lines": said["lines"], "menu": said.get("menu", offered.get("menu", [])), "closed": bool(said.get("closed", false)), "turned": true}, true) if not said.is_empty() else {}
 
 
 # ------------------------------------------------------------------ who speaks first

@@ -153,6 +153,16 @@ func menu_ctx() -> Dictionary:
 	return super.menu_ctx().merged({"more_news": (b.get("said", {}) as Dictionary).size() < (b.get("lines", []) as Array).size()})
 
 
+func _asleep(key: String) -> bool:
+	var a := crowd().agent(key) if crowd() != null else null
+	return a != null and a.place_kind == "home" and a.phase == &"indoors" and TalkWords.is_late({"store": _store()})
+
+
+func _at_work(key: String) -> bool:
+	var a := crowd().agent(key) if crowd() != null else null
+	return a != null and (a.place_kind == "work" or (a.stall >= 0 and a.place_kind == "centre"))
+
+
 func _place_rec() -> Dictionary:
 	var sc := crowd()
 	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):

@@ -540,6 +540,8 @@ func _turn_page(choice: String) -> Dictionary:
 		return {}
 	var out := last_response.duplicate(true)
 	out["lines"] = said["lines"]
+	out["menu"] = said.get("menu", out.get("menu", []))              # what was won may change what is offered (TalkStakes)
+	out["closed"] = bool(said.get("closed", false))
 	return _put(out, false)
 
 
@@ -565,7 +567,17 @@ func menu_ctx() -> Dictionary:
 	var key := talking_key if talking_key != "" else _resident_key(talking)
 	return {"slot": player_slot, "npc": talking, "key": key, "place": _place_id(), "place_name": String((st.get(&"settlement_info") as Dictionary).get("name", "")) if st != null else "", "store": st,
 		"svc": _service(), "pid": _player_person(), "trade": TalkMenu.trade(st, talking) if talking > 0 else "", "world": h, "rec": _place_rec(), "folk": _candidates(),
-		"session": s if s is ValleySession else null, "log": (s as Object).get(&"quest_log") if s is ValleySession else null, "hero": _here()}
+		"session": s if s is ValleySession else null, "log": (s as Object).get(&"quest_log") if s is ValleySession else null, "hero": _here(), "working": _at_work(key), "outside": true, "asleep": _asleep(key)}
+
+
+## Whether he has roused them from bed.
+func _asleep(_key: String) -> bool:
+	return false
+
+
+## Whether they are at their work now: what they say of it is true then (TalkWords).
+func _at_work(_key: String) -> bool:
+	return false
 
 
 ## The town whose people these are; its record where it is a settlement of the country.

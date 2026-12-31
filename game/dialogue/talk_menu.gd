@@ -24,6 +24,8 @@ const PREFIX := "menu:"
 const QUESTIONS := "menu:questions"
 const BACK := "menu:back"
 const MORE := "menu:more"
+const SORRY := "menu:sorry"
+const STRANGE := "menu:strange"
 const WHO := "menu:who"
 const WHERE := "menu:where"
 const GROUP := "menu:group:"
@@ -35,6 +37,8 @@ const KEEP_DAYS := 2                  # a line kept back is told within these da
 const MOST_KEPT := 4
 const NAMES_MAX := 300
 const UNKNOWN := {"class": "question", "order": 5}
+const ABOUT := "topic:self"
+const GREETED := "greeted"
 const LIKED := 25                     # -100 to 100: from here on it is liking
 
 static var _doc: Dictionary = {}
@@ -92,7 +96,15 @@ func page(ctx: Dictionary, resp: Dictionary, opening: bool) -> Dictionary:
 	_read_log(ctx)
 	_met(ctx)
 	if opening and planted != "all" and not bool(resp.get("closed", false)) and String(resp.get("scene", "")) == "":
-		out["lines"] = _first_words(ctx, resp.get("lines", []))
+		var g := TalkWords.grief(ctx)
+		now["grief"] = {} if (resp.get("lines", []) as Array).any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) in ["threat", "arrest"]) else g
+		if not (now["grief"] as Dictionary).is_empty():
+			out["lines"] = [_of_grief(ctx, g, "his" if bool(g["his"]) else "opens")]
+		else:
+			out["lines"] = _first_words(ctx, resp.get("lines", []))
+	elif String(now.get("last", "")) == ABOUT and not opening:
+		out["lines"] = _about(ctx, resp.get("lines", []))
+	now["last"] = ""
 	_note_said(ctx, out.get("lines", []))
 	var menu: Array = resp.get("menu", [])
 	if planted == "all" or bool(resp.get("closed", false)) or String(resp.get("scene", "")) != "" or menu.is_empty() or int(ctx["npc"]) <= 0:
@@ -121,7 +133,19 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 			(by[ru["class"]] as Array).append(_worded(ctx, now, r, ru))
 	if not (by["answer"] as Array).is_empty():
 		now["view"] = "first"
-		return (by["answer"] as Array).map(_plain) + ([] if ids.any(func(i: String) -> bool: return i.begins_with("arrest:")) else [_bye(menu)])
+		return ((by["answer"] as Array) + TalkStakes.rows(self, ctx, menu)).map(_plain) + ([] if ids.any(func(i: String) -> bool: return i.begins_with("arrest:")) else [_bye(menu)])
+	var grief: Dictionary = now.get("grief", {})
+	if not grief.is_empty():                         # one who mourns is asked nothing, sold nothing and talked into nothing
+		if bool(grief["his"]):
+			return [{"id": "farewell", "label": ScreenWords.w("talk.menu.i_go")}]
+		(by["matter"] as Array).sort_custom(_before)
+		var his: Array = (by["matter"] as Array).slice(0, MOST_MATTERS)
+		if not _was_asked(ctx, SORRY, {}):
+			his.append({"id": SORRY, "label": ScreenWords.w("talk.menu.sorry", {"dead": (ctx["store"] as Object).call(&"first_name", int(grief["dead"]))})})
+		return his.map(_plain) + [{"id": "farewell", "label": ScreenWords.w("talk.menu.in_peace")}]
+	if bool(ctx.get("asleep", false)):               # and one who was asleep only what cannot wait
+		by["question"] = []
+	(by["stake"] as Array).append_array(TalkStakes.rows(self, ctx, menu))
 	for k: String in by:
 		(by[k] as Array).sort_custom(_before)
 	var over: Array = (by["matter"] as Array).slice(MOST_MATTERS) + (by["stake"] as Array).slice(MOST_STAKES)
@@ -142,7 +166,7 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 		if not to.is_empty():
 			return _paged(now, to, "talk.menu.back")
 		now["view"] = "first"
-	var asks: Array = over + _questions(ctx, by["question"])
+	var asks: Array = over + (_questions(ctx, by["question"]) if not bool(ctx.get("asleep", false)) else [])
 	if view == QUESTIONS and asks.size() > 0:
 		return _paged(now, asks, "talk.menu.back")
 	now["view"] = "first"
@@ -219,7 +243,7 @@ func _questions(ctx: Dictionary, offered: Array) -> Array:
 			news = true
 		out.append(r)
 	var n := 100
-	for r: Dictionary in _people(ctx) + _who_row(ctx) + (TalkWays.first_row(ctx) if not _is_kid(ctx) else []):
+	for r: Dictionary in _people(ctx) + _who_row(ctx) + (TalkWays.first_row(ctx) if not _is_kid(ctx) else _kid_row(ctx)):
 		var ru := rule(String(r["id"]))
 		n += 1
 		out.append(r.merged({"order": int(ru.get("order", 5)), "at": n, "group": "", "news": false}))
@@ -232,7 +256,7 @@ func _holds(ctx: Dictionary, now: Dictionary, r: Dictionary, ru: Dictionary) -> 
 	var id := String(r["id"])
 	var cls := String(ru["class"])
 	if cls == "stake":
-		return _at_stake(ctx, id)
+		return _at_stake(ctx, id) and not _was_asked(ctx, _stake_key(id, r), {})
 	var kid := _is_kid(ctx)
 	if cls in ["matter", "answer"]:
 		return true
@@ -264,13 +288,22 @@ func _has_news(ctx: Dictionary) -> bool:
 
 
 ## The row as the page says it: its own words, else the table's; a row that answers a line which was not said now names what it is about.
-func _worded(_ctx: Dictionary, now: Dictionary, r: Dictionary, ru: Dictionary) -> Dictionary:
+func _worded(ctx: Dictionary, now: Dictionary, r: Dictionary, ru: Dictionary) -> Dictionary:
 	var label := String(r.get("label", ""))
 	if ru.has("say"):
 		label = ScreenWords.w(String(ru["say"]))
+	if String(r["id"]) == ABOUT and _is_kid(ctx):
+		label = ScreenWords.w("talk.menu.doing_here")
+	if String(ru["class"]) == "stake":
+		label += " " + TalkStakes.odds_words(ctx, String(r["id"]).trim_prefix("attitude:"), true)
 	if ru.has("tied") and not (ru["tied"] as Array).any(func(k: String) -> bool: return (now.get("kinds", []) as Array).has(k)):
 		label = ScreenWords.w(String(ru["else"]))
 	return {"id": r["id"], "label": label, "order": int(ru.get("order", 5)), "at": (now["offers"] as Array).find(r), "group": String(ru.get("group", "")), "news": bool(ru.get("news", false))}
+
+
+## One try a day at what it is about (the row's own words name it).
+static func _stake_key(id: String, r: Dictionary) -> String:
+	return "%s|%d" % [id, String(r.get("label", "")).hash()]
 
 
 func _at_stake(ctx: Dictionary, id: String) -> bool:
@@ -286,7 +319,13 @@ func choose(ctx: Dictionary, choice: String) -> Dictionary:
 	if now.is_empty() or String(now["key"]) != _who(ctx):
 		return {}
 	var ru := rule(choice)
+	now["last"] = choice
+	if choice.begins_with(TalkStakes.PREFIX):
+		return TalkStakes.take(self, ctx, choice, now["offers"])
 	if not choice.begins_with(PREFIX):
+		for r: Dictionary in now["offers"]:
+			if String(r["id"]) == choice and String(ru.get("class", "")) == "stake":
+				_mark_asked(ctx, _stake_key(choice, r), {})
 		if String(ru.get("class", "")) == "question" or choice.begins_with("people:"):
 			_mark_asked(ctx, choice, ru)
 			now["follow"] = "news" if bool(ru.get("news", false)) else ""
@@ -314,6 +353,13 @@ func choose(ctx: Dictionary, choice: String) -> Dictionary:
 			now["view"] = WHERE
 			now["skip"] = 0
 			lines = [_one_of(ctx, "where_to")]
+		SORRY:
+			_mark_asked(ctx, SORRY, {})
+			lines = [_of_grief(ctx, now["grief"], "sorry")]
+			(ctx["svc"] as Object).call(&"_converse", int(ctx["pid"]), int(ctx["npc"]), 6, 30)
+		STRANGE:
+			_mark_asked(ctx, STRANGE, {})
+			lines = [_next(ctx, "strange", TalkWords.doc()["strange"])]
 		WHO:
 			_mark_asked(ctx, WHO, {})
 			lines = _whom_to_know(ctx)
@@ -393,14 +439,50 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 		me["kept"][who] = rest.slice(0, MOST_KEPT).map(func(p: Dictionary) -> Dictionary:                # (without whose it is: a save in JSON does not hold a Person's number)
 			return {"kind": p["kind"], "day": p["day"], "rank": p["rank"], "lines": (p["lines"] as Array).map(func(l: Dictionary) -> Dictionary:
 				return {"text": String(l["text"]), "kind": String(l["kind"]), "feel": String(l.get("feel", ""))})})
-	var again := greets.any(func(l: Dictionary) -> bool: return int(said.get(str(String(l["text"]).hash()), -1)) == day)
+	var again := int(said.get(GREETED, -1)) == day
+	if one.is_empty() or not again:
+		greets = _greeting(ctx, greets, again)
 	if again and one.is_empty():
-		var w: Dictionary = (greets[0] as Dictionary).duplicate()
-		w["text"] = _one_of(ctx, "again")
-		greets = [w]
+		pass
 	elif again or (not one.is_empty() and _words(greets) + _words(one) > int(sf["most_words"])):
 		greets = greets.filter(func(l: Dictionary) -> bool: return bool(l.get("by_name", false)) and not again)
 	return greets.slice(0, 1) + one if not greets.is_empty() or not one.is_empty() else lines.slice(0, 1)
+
+
+## The plain greeting in whole sentences (TalkWords). One that knows who he is (by name, by his standing) or is meant coldly stays.
+func _greeting(ctx: Dictionary, greets: Array, again: bool) -> Array:
+	if greets.is_empty() or int(ctx["npc"]) <= 0 or TalkWords.planted_glue:
+		return greets
+	var g: Dictionary = greets[0]
+	var pid := int(ctx["pid"])
+	if String(g["kind"]) != "greet" or bool(g.get("by_name", false)) or (g.has("regard") and not again) or int((ctx["store"] as Object).call(&"opinion", int(ctx["npc"]), pid)) < TalkWords.COLD:
+		return greets
+	var from := TalkWords.greeting(ctx, bool((ctx["svc"] as Object).call(&"is_first_meeting", pid, int(ctx["npc"]))), again)
+	var w := g.duplicate()
+	w["text"] = _next(ctx, String(from[0]), from[1])
+	return [w]
+
+
+## The next of `all`; one count for the journey and list, so that two neighbours do not say the same.
+func _next(ctx: Dictionary, list: String, all: Array) -> String:
+	var turn: Dictionary = _of(int(ctx["slot"]))["turn"]
+	var at := int(turn.get(list, posmod(("%s|%s" % [list, ctx.get("place", "")]).hash(), all.size())))
+	turn[list] = (at + 1) % all.size()
+	return String(all[at % all.size()])
+
+
+## What they say of themselves: one thing a day, deeper each time. The valley's own people (P_NOTABLE) have words of their own.
+func _about(ctx: Dictionary, lines: Array) -> Array:
+	var own: Array = lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "topic")
+	if own.is_empty() or TalkWords.planted_glue or (int(((ctx["store"] as Object).get(&"persons") as Dictionary)[int(ctx["npc"])].flags) & PeopleEnums.P_NOTABLE) != 0:
+		return lines
+	var turn: Dictionary = _of(int(ctx["slot"]))["turn"]
+	var k := "about|" + _who(ctx)
+	var n := int(turn.get(k, 0))
+	turn[k] = n + 1
+	var l: Dictionary = (own[0] as Dictionary).duplicate()
+	l["text"] = TalkWords.about(ctx, n, own)
+	return [l]
 
 
 static func _words(lines: Array) -> int:
@@ -549,6 +631,15 @@ func _who_row(ctx: Dictionary) -> Array:
 	return [{"id": WHO, "label": ScreenWords.w("talk.menu.who")}]
 
 
+func _kid_row(ctx: Dictionary) -> Array:
+	return [] if _was_asked(ctx, STRANGE, {}) else [{"id": STRANGE, "label": ScreenWords.w("talk.menu.strange")}]
+
+
+func _of_grief(ctx: Dictionary, g: Dictionary, list: String) -> Dictionary:
+	var text := _next(ctx, "grief|" + list, TalkWords.doc()["grief"][list])
+	return {"who": int(ctx["npc"]), "text": text.format({"dead": (ctx["store"] as Object).call(&"first_name", int(g["dead"]))}), "kind": "grave", "feel": "stern" if list == "his" else "grief"}
+
+
 func _to_know(ctx: Dictionary) -> Array:
 	var st: Object = ctx["store"]
 	var order: Array = doc()["who"]["order"]
@@ -671,6 +762,7 @@ func _note_said(ctx: Dictionary, lines: Array) -> void:
 				if (all[w] as Dictionary).is_empty():
 					all.erase(w)
 	var said: Dictionary = me["said"].get_or_add(_who(ctx), {})
+	said[GREETED] = day
 	for l: Dictionary in lines:
 		said[str(String(l.get("text", "")).hash())] = day
 		heard(slot, String(l.get("text", "")), "told", _speaker(ctx), day)
@@ -695,8 +787,13 @@ func _read_log(ctx: Dictionary) -> void:
 
 func _of(slot: int) -> Dictionary:
 	if not _slots.has(slot):
-		_slots[slot] = {"names": {}, "asked": {}, "said": {}, "kept": {}, "turn": {}, "log": {}, "seq": 0, "today": -1}
+		_slots[slot] = {"names": {}, "asked": {}, "said": {}, "kept": {}, "turn": {}, "log": {}, "tries": {}, "seq": 0, "today": -1}
 	return _slots[slot]
+
+
+## What he tried to talk somebody into (TalkStakes).
+func tries(slot: int) -> Dictionary:
+	return _of(slot)["tries"]
 
 
 func save_chunk_tag() -> String:
@@ -750,7 +847,7 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	if int(dd.get("schema_version", 0)) != SCHEMA_VERSION:
 		return {"ok": false, "error": "PLYR[%d].talk_menu: bad schema" % si}
 	var me := _of(si)
-	for k: String in ["names", "asked", "said", "kept", "turn", "log"]:
+	for k: String in ["names", "asked", "said", "kept", "turn", "log", "tries"]:
 		if dd.get(k) is Dictionary:
 			me[k] = _ints(dd[k])
 	me["seq"] = int(dd.get("seq", 0))

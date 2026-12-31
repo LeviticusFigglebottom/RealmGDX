@@ -174,6 +174,16 @@ func _person_for(cand: Dictionary) -> int:
 	return _add_generated(cand)
 
 
+func _asleep(key: String) -> bool:
+	var a := _residents().agent(key) if _residents() != null else null
+	return a != null and a.activity == "asleep"
+
+
+func _at_work(key: String) -> bool:
+	var a := _residents().agent(key) if _residents() != null else null
+	return a != null and a.phase == ValleyResidents.PH_AT and (TalkWords.doc()["at_work"] as Array).has(a.activity)
+
+
 ## A drawn resident with no row in valley_cast.json joins Belorgard's people under the name their bark caption
 ## shows. Deterministic per world seed and resident key (RealmRng), so the same baker has the same quirk every run.
 func _add_generated(cand: Dictionary) -> int:
