@@ -33,7 +33,8 @@ func _part() -> void:
 		if o.told_text() != "" and not told.has(o.told_text()):
 			told.append(o.told_text())
 	var road_rows := v.session.quest_log.get_entries(0, "active").filter(func(e: Dictionary) -> bool: return String(e["quest_id"]).begins_with(OrientationLine.QUEST_PREFIX))
-	u.check(l.status(0) == OrientationLine.ST_WAITING and v.hud.goal_text() == "" and told.is_empty() and road_rows.is_empty(), "OU1 no road, no card, no aim (New Journey's road: %s)" % road,
+	var goal: String = v.hud.goal_text()              # "find work in town" may stand there: the town's word to anybody, and no aim of this line
+	u.check(l.status(0) == OrientationLine.ST_WAITING and l.current_step_id(0) == "" and goal in ["", UiPanelModel.shared_strings().tr_key("hud.goal.free")] and told.is_empty() and road_rows.is_empty(), "OU1 no road, no card, no aim (New Journey's road: %s)" % road,
 		[l.status(0), l.current_step_id(0), v.hud.goal_text(), told, road_rows.map(func(e: Dictionary) -> String: return String(e["quest_id"]))])
 
 	var talk := ValleyTalk.of(v)
@@ -71,7 +72,12 @@ func _part() -> void:
 	l.from_dict(0, {})
 	l.offer(0, "blade")
 	l.wait_for_him(0)
-	u.check(ts.first_keys(0).has(MARTA), "OU4 planted: she would call to a stranger", ts.first_keys(0))
+	await _frames(40)
+	u.check(not ts.first_keys(0).has(MARTA), "OU4 the open world: she calls to no newcomer either", ts.first_keys(0))
+	l.from_dict(0, {})
+	l.offer(0, "blade")
+	l.begin(0)
+	u.check(ts.first_keys(0).has(MARTA) != l.is_resident(0), "OU4 planted: on the guided road she calls to a stranger, and never to a neighbour", [ts.first_keys(0), l.is_resident(0)])
 	await _leave()
 
 

@@ -367,7 +367,7 @@ func tick(dt: float) -> void:
 		return
 	if l.read_anew.erase(slot):      # asked at every reading and not in _boot: a quick load reads it into the session that runs
 		_pops.clear()
-		_kept.clear()
+		story().fresh()
 		_wire_line(l)
 		l.settle_old(slot)
 		_offer_stable(l.fact(slot, "watch") > 0 and l.fact(slot, "crag") > 0)
@@ -513,11 +513,11 @@ func way_words() -> Dictionary:
 		return ThemeLife.arrival(host)      # B5: the theme's own first words
 	var j: Dictionary = s.get(&"journey") as Dictionary if s != null and s.get(&"journey") is Dictionary else {}
 	var exp: Dictionary = j.get("experience", {}) as Dictionary if j.get("experience") is Dictionary else {}
-	if String(exp.get("id", "")) == "":
+	if j.is_empty():
 		return {}
 	var ways: Dictionary = LineT.data().get("offer_ways", {}) as Dictionary
 	var place := takeover_info()
-	var id := String(exp["id"])
+	var id := String(exp.get("id", "guided"))         # nothing chosen: a newcomer's beginning, told like any other
 	if not place.is_empty():
 		id = "takeover_guided" if String(exp.get("road", "")) == "guided" else "takeover"
 	if not (ways.get(id) is Dictionary):
@@ -1001,33 +1001,22 @@ func _tick_talks(l: OrientationLine) -> void:
 	var ts := scenes()
 	if ts == null or _poll_n % POLL_FRAMES != 0:
 		return
-	if _talks_ref == null or _talks_ref.get_ref() != ts:
-		_talks_ref = weakref(ts)
-		ts.call(&"own", "wilkin", self)
-		if not ts.is_connected(&"row_said", _on_row_said):
-			ts.connect(&"row_said", _on_row_said)
 	_keep(ts, "wilkin_course", l.yard_open(slot) and not l.in_course(slot) and not l.is_gone(LineT.ALDRIC) and not _axe_row(l), LineT.ALDRIC, "wilkin_aldric_course")
 	_keep(ts, "wilkin_buyer", WilkinLine.is_up(l.facts(slot)) and l.fact(slot, "pours") <= 0 and l.buyer_known(), ValleyWilkin.KEY, "wilkin_buyer")
 	l.see_the_howe(slot)
 	if not l.is_open(slot):
 		return
-	_heard_from(String(ts.call(&"running", slot, LineT.MARTA)))
-	_heard_from(String(ts.call(&"running", slot, ValleyWilkin.KEY)))
-	if String(ts.call(&"running", slot, LineT.ALDRIC)) == "wilkin_aldric":      # his first words are the whole of it: heard is heard, however the talk ends
-		_fact("aldric")
-		if not bool(host.call(&"_is_any_modal_open")):
-			ts.call(&"finish", slot, "wilkin_aldric")
+	story().tick([LineT.MARTA, ValleyWilkin.KEY, LineT.ALDRIC])
+	if String(ts.call(&"running", slot, LineT.ALDRIC)) == "wilkin_aldric" and (is_asking(host) or not bool(host.call(&"_is_any_modal_open"))):
+		story().overtaken(["wilkin_aldric"])        # his first words are the whole of it, however the talk ends
 	var f := l.facts(slot)
 	var found: bool = WilkinLine.has(f, "tally") or WilkinLine.has(f, "met")
 	if WilkinLine.has(f, "crag") or found:
-		for id: String in MARTA_SCENES:
-			ts.call(&"finish", slot, id)
+		story().overtaken(MARTA_SCENES)
 	if found:
-		for id: String in ["wilkin_marta_crag", "wilkin_aldric", "wilkin_aldric_again"]:
-			ts.call(&"finish", slot, id)
+		story().overtaken(["wilkin_marta_crag", "wilkin_aldric", "wilkin_aldric_again"])
 	if WilkinLine.has(f, "sent"):
-		for id: String in [ASKS, "wilkin_marta_found", AFTER_ALL, "wilkin_maud"]:
-			ts.call(&"finish", slot, id)
+		story().overtaken([ASKS, "wilkin_marta_found", AFTER_ALL, "wilkin_maud"])
 	# The guided line is the guided beginning's. Anybody else, neighbour or newcomer, is asked for nothing: he may ask her what ails her.
 	var may_ask: bool = not guided(l) and not l.is_gone(LineT.MARTA) and not ["yes", "no", "crag", "tally", "met", "sent"].any(func(k: String) -> bool: return WilkinLine.has(f, k))
 	_keep(ts, "wilkin_neighbour", may_ask and l.is_resident(slot), LineT.MARTA, "wilkin_marta_neighbour")
@@ -1056,40 +1045,35 @@ func aldric_in() -> bool:
 	return a != null and FlagonDoor.of(host).hall_box().has_point(a.get(&"pos"))
 
 
-var _talks_ref: WeakRef = null
-var _kept := {}
+var _story: StoryScene = null
 
-func _keep(ts: Object, id: String, on: bool, who: String, scene: String) -> void:
-	if bool(_kept.get(id, false)) == on and _kept.has(id):
-		return
-	_kept[id] = on
-	if on:
-		ts.call(&"keep_row", slot, who, id, WilkinLine.words("keep." + id), scene, "start")
-	else:
-		ts.call(&"drop_row", slot, id)
+func story() -> StoryScene:
+	if _story == null:
+		_story = StoryScene.new(host, "wilkin", self, slot)
+		_story.heard.connect(_heard_from)
+	return _story
 
 
-## `answered`: he has said something in it. Who opens a talk and leaves by Escape has met Marta, or found the boy; he has not heard
-## Ser Aldric out, nor come home to her with him.
+func _keep(_ts: Object, id: String, on: bool, who: String, scene: String) -> void:
+	story().keep(id, on, who, WilkinLine.words("keep." + id), scene)
+
+
+## `answered`: he has said something in it. Who opens a talk and leaves by Escape has met Marta, found the boy, or heard Ser Aldric; he
+## has not come home to her with him.
 func _heard_from(scene: String, answered := false) -> void:
 	if scene.begins_with("wilkin_marta") and scene != ASKS:
 		line().marta_learns(slot, LineT.MARTA_KNOWS)
 		_fact("spoke")
 	elif scene == ValleyWilkin.SCENE:
 		_fact("met")
-	elif not answered:
-		return
 	elif scene == "wilkin_aldric":
 		_fact("aldric")
+	elif not answered:
+		return
 	elif scene == "wilkin_home_marta" or scene == "wilkin_fire" and line().is_gone(LineT.MARTA) and line().fact(slot, "sent") > 0:
 		_fact("home")                                     # told, by her or, where she is dead, by himself
 	elif scene == "wilkin_maud":
 		_fact("maud")
-
-
-func _on_row_said(p_slot: int, scene: String, _row: String) -> void:
-	if p_slot == slot and line() != null:
-		_heard_from(scene, true)
 
 
 ## What a talk asks before it shows a row, and the names in its sentences.
@@ -1284,8 +1268,13 @@ func _on_told(p_slot: int, para: String) -> void:
 	var l := line()
 	if p_slot == slot and l != null:
 		var first := para == "howe" or (l.state(slot).get("told", []) as Array).size() == 1
-		_pops.append({"kind": &"begun" if first else (&"done" if para == "home" else (&"lost" if para == "sergeant" else &"moved")), "title": l.say("howe.title" if para == "howe" else "wilkin.title"), "body": _walked_names(l.say("para." + para)), "aim": l.say("aim.howe") if para == "howe" else _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))})
-		_pop_s = 0.0
+		tell_card({"kind": &"begun" if first else (&"done" if para == "home" else (&"lost" if para == "sergeant" else &"moved")), "title": l.say("howe.title" if para == "howe" else "wilkin.title"), "body": _walked_names(l.say("para." + para)), "aim": l.say("aim.howe") if para == "howe" else _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))})
+
+
+## A card for whoever has something to tell (StoryScene.tell): {kind, title, body, aim}. They come one after another.
+func tell_card(card: Dictionary) -> void:
+	_pops.append(card)
+	_pop_s = 0.0
 
 
 ## What the pop-up on the screen says, "" while none is up.

@@ -278,7 +278,7 @@ func _run() -> void:
 	t2.close()
 	await _frames(40)
 	_ok("OL10", to_him == "aldric" and _line().current_step_id(s) == "crag" and ts.running(s, "ser_aldric") == "", "Ser Aldric has said it: left without an answer, the aim is the crag all the same", [to_him, _line().facts(s)])
-	(_line()._slots[s]["facts"] as Dictionary).erase("aldric")
+	(_line()._slots[s]["facts"] as Dictionary).erase("aldric")          # as if he had never gone to him
 	await _frames(40)
 	var asked_again := _line().current_step_id(s)
 	_stand(_line().place_pos("crag") + Vector3(0.0, 0.0, -50.0), _line().place_pos("crag"))
