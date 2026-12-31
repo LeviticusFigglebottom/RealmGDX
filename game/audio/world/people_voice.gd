@@ -896,26 +896,27 @@ func _crowd(f: SoundFacts) -> void:
 	var mode: Dictionary = (t.get("voices", {}) as Dictionary).get(passing(), {})
 	var busy_talk := f.talking or (ws != null and ws.conductor != null and ws.conductor.dialogue_busy())
 	var most := int(mode.get("murmurs", 0)) if f.place in [SoundFacts.OPEN, SoundFacts.TOWN] and not busy_talk else 0
-	var groups := groups_near(f.pos) if most > 0 else ([] as Array[Dictionary])
-	var mid := float(t.get("near_m", 5.0))
-	for i in _murmurs.size():
-		var l := _murmurs[i]
+	var chosen := _one_near_one_afar(groups_near(f.pos)) if most > 0 else ([] as Array[Dictionary])
+	for l: Dictionary in _murmurs:
 		l["want"] = ""
-		if i >= most:
-			continue
-		var g := _group_for(l, groups, 0.0 if i == 0 else mid, mid if i == 0 else float(t.get("gone_m", 10.0)), _murmurs[1 - i]["who"])
-		if g.is_empty():
-			continue
-		if l["who"] != g["who"] and float(l["lin"]) > 0.0:      # it was another's: that one ends first, no voice walks from mouth to mouth
-			continue
+	for g: Dictionary in chosen.slice(0, most):
+		var l: Dictionary = g["l"]
+		if l.is_empty():                                  # a new one: by a voice that is free. None is: that one ends first, no murmur walks from mouth to mouth
+			for free: Dictionary in _murmurs:
+				if free["who"] == null and float(free["lin"]) <= 0.0:
+					l = free
+					break
+			if l.is_empty():
+				continue
 		l["who"] = g["who"]
+		var afar := float(t.get("afar_db", 0.0)) if float(g["d"]) >= float(t.get("near_m", 5.0)) else 0.0
 		for row: Array in t.get("murmur", []):
 			if int(g["n"]) >= int(row[0]):
 				l["want"] = String(row[1])
-				l["want_db"] = float(row[2]) + (float(t.get("afar_db", -4.0)) if i == 1 else 0.0)
+				l["want_db"] = float(row[2]) + afar
 		if f.market_day and int(g["n"]) >= int((c.get("market", {}) as Dictionary).get("min", 8)) and f.hour >= float(c["market"].get("from", 8)) and f.hour < float(c["market"].get("until", 16)):
 			l["want"] = String(c["market"]["cue"])
-			l["want_db"] = float(c["market"]["db"]) + (float(t.get("afar_db", -4.0)) if i == 1 else 0.0)
+			l["want_db"] = float(c["market"]["db"]) + afar
 		l["want_db"] = float(l["want_db"]) + float(c.get("night_db", -8.0)) * f.night
 	if not mode.has("every_s") or busy_talk or ears.folk_n < 2 or now < _voice_at:
 		return
@@ -962,16 +963,30 @@ func groups_near(at: Vector3) -> Array[Dictionary]:
 	return out
 
 
-## The group a murmur belongs to: the one it had, as long as that stands within its ring; else the nearest in the ring that
-## is not the other murmur's and that he could see.
-func _group_for(l: Dictionary, groups: Array[Dictionary], from: float, to: float, other: Variant) -> Dictionary:
-	for g: Dictionary in groups:                      # (a little slack, or it would come and go at the edge)
-		if is_same(l["who"], g["who"]) and float(g["d"]) >= from - 1.0 and float(g["d"]) < to + (1.0 if from <= 0.0 else 0.0):
-			return g if _in_sight(g["pos"]) else {}
+## Of `groups` (nearest first) one within near_m and one beyond it, each such that he could see it. A group whose murmur sounds
+## keeps it, from afar to near and away again, at the mouth it began at. Each gets "l": its murmur's entry, or {}.
+func _one_near_one_afar(groups: Array[Dictionary]) -> Array[Dictionary]:
+	var mid := float(_town_cfg().get("near_m", 5.0))
 	for g: Dictionary in groups:
-		if float(g["d"]) >= from and float(g["d"]) < to and not is_same(g["who"], other) and _in_sight(g["pos"]):
-			return g
-	return {}
+		g["l"] = {}
+		for l: Dictionary in _murmurs:
+			var who: Variant = l["who"]
+			if who != null and (is_same(who, g["who"]) or (g["with"] as Array).any(func(b: Object) -> bool: return is_same(b, who))):
+				g["l"] = l
+				g["who"] = who
+				g["d"] = ((who as Object).get(&"pos") as Vector3).distance_to(facts.pos)
+				g["pos"] = (who as Object).get(&"pos")
+				break
+	var out: Array[Dictionary] = []
+	var full := [false, false]
+	for held: bool in [true, false]:
+		for g: Dictionary in groups:
+			var ring := 0 if float(g["d"]) < mid else 1
+			if ((g["l"] as Dictionary).is_empty() == held) or full[ring] or not _in_sight(g["pos"]):
+				continue
+			full[ring] = true
+			out.append(g)
+	return out
 
 
 ## Could he see who stands at `at`? One ray from head to head past the walls; a crown of leaves hides nobody.

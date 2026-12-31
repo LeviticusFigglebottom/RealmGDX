@@ -342,7 +342,7 @@ func _asked() -> Array:
 static func kind_of(cue: String, bus: String) -> String:
 	if bus == "Music":
 		return "music"
-	for row: Array in [["pl_town_air", "bed"], ["pl_town", "voice"], ["pe_crowd", "voice"], ["pe_babble", "voice"], ["pe_laugh", "voice"], ["vo_", "voice"],
+	for row: Array in [["pl_town_air", "bed"], ["pl_town", "voice"], ["pe_crowd", "voice"], ["pe_murmur", "voice"], ["pe_babble", "voice"], ["pe_laugh", "voice"], ["vo_", "voice"],
 			["pe_tool", "work"], ["pe_step", "step"], ["pe_run", "step"], ["pe_land", "step"], ["pe_gear", "step"], ["pe_door", "door"],
 			["pe_bell", "bell"], ["pe_toll", "bell"], ["pl_hearth", "fire"], ["pl_", "bed"]]:
 		if cue.begins_with(row[0]):
