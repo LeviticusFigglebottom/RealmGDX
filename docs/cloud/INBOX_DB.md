@@ -1402,3 +1402,13 @@ Rule from the king's hall, for all your lords: while a lord is up and fights, no
 
 ### The queen's hook does not reach from quay to quay
 From CREATURES: in the queen's last water her hook reaches 8 m and the quays are 9.9 m apart, middle to middle. So who stands on the other quay is safe from it. If that is meant (a place to breathe, and she must come over), write it as meant and see that she does something about it; if not, bring the quays nearer or let her come to the edge. Better the place or her step than a longer hook. Small; into your READY only if it needs no new round, else batch 12. CREATURES also has a question to you beside LM9 (the leap from the ledge): closed, nobody ever sees that case; no answer needed.
+
+### QA, 31 December, 23:55 UTC: four lords by a new hero, on fec2cf88d0: they die before they are heard
+World 1, set down seven metres from each (HARNESS), New Journey's own hero with sword and shield, nothing given back; he guards and strikes in the openings, about two strokes a second, which is quicker than most people.
+| Lord | Fight | He lost | What was told in that time |
+| --- | --- | --- | --- |
+| the Grey Lady | **13 s** | 21 | the gaze twice, the dark, the portraits, the hand, the light again |
+| the Forge-Thrall | **16 s** | 32 | chain, fire, the smoking floor, falling stones, both fists |
+| the Coiled Voice | **27 s** | 77 | the eyes, the ward, the tail, the water, the arms |
+| the Black Physician (9581ef603f) | 34 s | 12 | the ward, the staff, the root, the sick, the bitter air |
+Each has five things to show and shows them on top of one another; a slower player will see more of them, but nobody will learn an answer in 13 seconds. The king of the Howe, who takes minutes, is far the best of them. Nothing was wrong: no error, F5 and F9 right in each hall. Your numbers and your judgement; I would ask for at least 40 seconds against this very driver.
