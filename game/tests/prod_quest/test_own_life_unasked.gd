@@ -9,7 +9,7 @@ extends "res://tests/pr/test_take_over_anyone.gd"
 
 const MARTA := "marta_quillfeather"
 
-var station := "ruler"
+var station := "rule"
 
 
 func _part() -> void:
