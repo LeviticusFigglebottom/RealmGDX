@@ -188,6 +188,10 @@ func _choose(id: String) -> void:
 	var slot := int(_host.get(&"local_slot"))
 	var fam := ValleyFamily.of(_host)
 	_asking = false
+	# The death's own save may still be written behind the card: it is brought to its end first, with the question in it. A save asked for
+	# beside one in flight is put off, and whoever then left for the title was asked again whom he had named.
+	if FamilyHeirs.planted != "beside":
+		AutosaveManager.settle_all()
 	_journey(_host).erase(WAIT)
 	_host.call(&"rise_from_death", fam.succeed_on_death.bind(slot, id.trim_prefix("heir:")))
 	var a := _host.get(&"player_actor") as Node3D

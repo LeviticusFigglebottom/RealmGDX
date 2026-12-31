@@ -143,6 +143,7 @@ func _run() -> void:
 	var b2 := _child(fam, slot, "Hale")
 	print("    staged: two children in the family %s" % str([b1, b2]).left(300))
 	_gate("PH0", (fam.state(slot).get("children", []) as Array).size() == 2, "two children in the family (staged)")
+	FamilyHeirs.planted = OS.get_environment("N_HEIRS_PLANT")      # "beside" (the choice is saved beside a save in flight, and lost): PH2 and PH3 red
 	down = await _to_camp_and_fall()
 	# Since lane N's heirs (docs/cloud/n/reach/heirs.md) two grown children are a question, and he answers it by key: before the last card, not instead of it.
 	var asked := false
