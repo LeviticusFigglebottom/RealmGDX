@@ -9194,6 +9194,7 @@
     "valley.road_dead.alone": "Nobody else was near. The road is empty.",
     "valley.road_dead.took": "You take {money} from the body of {name}.",
     "valley.road_dead.took_ware": "You take {ware} from what {name} was carrying.",
+    "valley.road_dead.far_end": "the far end of the valley",
     "valley.road_dead.grave": "Read the marker",
     "valley.road_dead.grave_says": "Loose stones, and a name scratched on the flat one: {name}, killed on the way to {to}.",
     "valley.road_dead.told_1": "\"Have you heard? {name} was killed, on the way to {to}. One who was there got away and tells everybody what the killer looks like.\"",

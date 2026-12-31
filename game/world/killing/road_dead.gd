@@ -9,6 +9,8 @@ extends RefCounted
 ##           first of them has got to `town` (a settlement id as text, "0" for home) with it; `told`: and has told it there
 ##   fallen  {key: {name, pos, yaw, day, searched, sid, i, id, role, kind, to, tick}}     who still lies there (the shape TownDead reads, and
 ##           what their face is made from)
+##   turns   {group: n}       Belorgard's own carts and walkers (RoadTraffic) go the same way every day: how often others have come in place of
+##           those who were struck down there. Their parties are "valley:<group>:<turn>".
 ##   graves  [{name, to, pos, yaw, tick}]                                      the cairns by the wayside
 
 const DAY := 1440
@@ -19,6 +21,7 @@ static var planted_walk_again := false      # op_lint: static ok, tests only (te
 var broken: Dictionary = {}
 var fallen: Dictionary = {}
 var graves: Array = []
+var turns: Dictionary = {}
 
 
 static func rules() -> Dictionary:
@@ -29,10 +32,36 @@ func clear() -> void:
 	broken = {}
 	fallen = {}
 	graves = []
+	turns = {}
 
 
 func is_empty() -> bool:
-	return broken.is_empty() and fallen.is_empty() and graves.is_empty()
+	return broken.is_empty() and fallen.is_empty() and graves.is_empty() and turns.is_empty()
+
+
+# ------------------------------------------------------------------ Belorgard's own road folk
+
+const VALLEY := "valley:"
+
+
+func valley_sid(group: int) -> String:
+	return "%s%d:%d" % [VALLEY, group, int(turns.get(str(group), 0))]
+
+
+## Groups whose people are struck down or scattered, and who are not yet followed by others at `now`: {group: true}.
+func valley_gone(now: int) -> Dictionary:
+	var out := {}
+	for sid: String in broken:
+		if not sid.begins_with(VALLEY) or not has(sid):
+			continue
+		var group := sid.get_slice(":", 1)
+		if sid != valley_sid(int(group)):
+			continue
+		if now - int((broken[sid] as Dictionary)["tick"]) >= int(rules()["others_days"]) * DAY:
+			turns[group] = int(turns.get(group, 0)) + 1
+		else:
+			out[int(group)] = true
+	return out
 
 
 ## Is party `sid` no party any more?
@@ -125,7 +154,7 @@ static func words(key: String, with := {}) -> String:
 # ------------------------------------------------------------------ the save (LandDead's `road`)
 
 func to_save() -> Dictionary:
-	return {"broken": broken.duplicate(true), "fallen": fallen.duplicate(true), "graves": graves.duplicate(true)}
+	return {"broken": broken.duplicate(true), "fallen": fallen.duplicate(true), "graves": graves.duplicate(true), "turns": turns.duplicate()}
 
 
 ## A row that is no row is left out.
@@ -151,6 +180,8 @@ func from_save(src: Dictionary) -> void:
 			fallen[String(key)] = {"name": String(f.get("name", "")), "pos": _pos(f["pos"]), "yaw": float(f.get("yaw", 0.0)), "day": int(f.get("day", 0)), "searched": bool(f.get("searched", false)),
 				"sid": String(f["sid"]), "i": int(f.get("i", 0)), "id": str(f.get("id", "0")), "role": String(f.get("role", "commoner")), "kind": String(f.get("kind", "")),
 				"to": String(f.get("to", "")), "tick": int(f.get("tick", 0))}
+	for k: Variant in _dict(src, "turns"):
+		turns[str(k)] = int(src["turns"][k])
 	for g: Variant in _list(src, "graves"):
 		if g is Dictionary and _pos((g as Dictionary).get("pos")).size() == 3:
 			graves.append({"name": String(g.get("name", "")), "to": String(g.get("to", "")), "pos": _pos(g["pos"]), "yaw": float(g.get("yaw", 0.0)), "tick": int(g.get("tick", 0))})

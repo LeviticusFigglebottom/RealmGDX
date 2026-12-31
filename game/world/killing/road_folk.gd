@@ -13,10 +13,13 @@ const KEY := "road_"
 
 var life: RoadLife = null
 var view: RoadLifeView = null
+var traffic: RoadTraffic = null        # Belorgard's own carts and walkers, read in the same shape (_read_traffic)
 var book: RoadDead = null
 var hero := Vector3.ZERO
 var refs: Dictionary = {}              # key -> {sid, i, p: the party's record, body: RoadLifeView.Body or null}
 var gone: Dictionary = {}              # key -> true
+var scattered: Dictionary = {}         # sid -> its record: a group of `traffic` that is no party any more, but still in sight (RoadLife.broken for the others)
+var _own: Dictionary = {}              # sid -> RoadLifeView.Body that stands for a group of `traffic`: the group's own arrays, nothing is copied
 var _was: Dictionary = {}              # key -> where they were in the last tick
 
 
@@ -49,6 +52,7 @@ static func make(rl: RoadLife, b: RoadDead, lv: LivingValley) -> RoadFolk:
 	f.life = rl
 	f.view = rl.view
 	f.book = b
+	f.traffic = lv.ai_director.traffic
 	f.clock = lv.ai_director.clock
 	f._rigs = rl.view._rigs
 	f.world = lv.world
@@ -69,6 +73,12 @@ func teardown() -> void:
 	refs.clear()
 	if life != null:
 		life.stopped.clear()
+	if traffic != null and is_instance_valid(traffic):
+		traffic.struck.clear()
+		for g: RoadTraffic.Group in traffic.groups:
+			g.led.clear()
+	traffic = null
+	_own.clear()
 	life = null
 	view = null
 	super.teardown()
@@ -91,17 +101,18 @@ func ground_at(p: Vector2) -> float:
 ## Before TownFighters looks: who is near him, and where they are.
 func read(at: Vector3) -> void:
 	hero = at
+	_read_traffic(at)
 	for key: String in refs.keys():
 		var b: RoadLifeView.Body = refs[key]["body"]
-		if b != null and view._bodies.get(refs[key]["sid"]) != b:
+		if b != null and _body(refs[key]["sid"]) != b:
 			refs[key]["body"] = null
 			b = null
 		if external_hold.has(by_key[key].eid) or book.fallen.has(key):
 			continue
 		if b == null or not gone.has(key) and by_key[key].pos.distance_to(at) > NEAR_M + 15.0:
 			_forget(key)
-	for sid: String in view._bodies:
-		var b: RoadLifeView.Body = view._bodies[sid]
+	for sid: String in view._bodies.keys() + _own.keys():
+		var b := _body(sid)
 		if b.ghost or b.pos.distance_to(at) > NEAR_M + 15.0 or b.walkers.size() < b.rigs.size():
 			continue
 		for i in b.rigs.size():
@@ -120,6 +131,68 @@ func read(at: Vector3) -> void:
 		if b != null and not external_hold.has(a.eid) and not gone.has(a.key):
 			refs[a.key]["p"] = b.party
 			_read(a, b, int(refs[a.key]["i"]))
+
+
+func _body(sid: String) -> RoadLifeView.Body:
+	return _own.get(sid) if sid.begins_with(RoadDead.VALLEY) else view._bodies.get(sid)
+
+
+const KINDS := {"cart": "carter", "mule_train": "carter", "pilgrim": "pilgrim", "hunter": "hunter"}
+
+## The drawn groups of Belorgard's own traffic near him, each as a Body whose people, legs and `led` are the group's.
+func _read_traffic(at: Vector3) -> void:
+	if traffic == null or not is_instance_valid(traffic):
+		_own.clear()
+		return
+	var seen := {}
+	for g: RoadTraffic.Group in traffic.groups:
+		if not g.drawn or g.rigs.is_empty() or g.rigs.size() < g.people or g.pos.distance_to(at) > NEAR_M + 15.0:
+			continue
+		var sid := book.valley_sid(g.id)
+		seen[sid] = true
+		var b: RoadLifeView.Body = _own.get(sid)
+		if b == null or b.walkers != g.walkers:
+			b = RoadLifeView.Body.new()
+			b.sid = sid
+			b.rigs = g.rigs
+			b.looks = g.looks
+			b.anims = g.anims
+			b.walkers = g.walkers
+			b.led = g.led
+			b.party = {"sid": sid, "id": g.id, "kind": String(KINDS.get(g.type, "traveller")), "role": String(traffic._person_role(g)), "names": g.names, "road": g.road,
+				"people": g.people, "state": "moving", "rides": false}
+			_own[sid] = b
+		b.party["s"] = g.s
+		b.party["to"] = _bound_for(g)
+		b.party["pos"] = g.pos
+		b.pos = g.pos
+		b.yaw = g.yaw
+	for sid: String in _own.keys():
+		if not seen.has(sid):
+			_own.erase(sid)
+
+
+## Inbound to the town; outbound to the nearest town of the country past the road's end, or as far as the valley goes.
+func _bound_for(g: RoadTraffic.Group) -> String:
+	var lv := world.get_parent() as LivingValley if world is Node else null
+	if lv == null:
+		lv = get_parent() as LivingValley
+	if g.s_dir < 0.0 and lv != null:
+		return lv.session.settlement_name()
+	var end: Vector2 = traffic.road_point(g.road, float((traffic.roads[g.road] as Dictionary)["s1"]))["p"]
+	var best := ""
+	var bd := INF
+	var dz := SettlementServices.design_of(lv) if lv != null else null
+	for rec: Dictionary in dz.settlement_recs if dz != null else []:
+		var d := (rec["pos"] as Vector2).distance_to(end)
+		if d < bd and int(rec.get("settlement_id", 0)) != 0:
+			bd = d
+			best = SettlementServices.place_name(rec)
+	return best if best != "" else RoadDead.words("far_end")
+
+
+func _group_of(sid: String) -> int:
+	return sid.get_slice(":", 1).to_int() if sid.begins_with(RoadDead.VALLEY) else 0
 
 
 func _take(key: String, sid: String, i: int, p: Dictionary, b: RoadLifeView.Body) -> void:
@@ -164,11 +237,17 @@ func _read(a: Agent, b: RoadLifeView.Body, i: int) -> void:
 ## After TownFighters has moved whom it holds: their figures do as they do, and the parties they belong to stand.
 func write(dt: float) -> void:
 	life.stopped.clear()
+	if traffic != null and is_instance_valid(traffic):
+		traffic.struck.clear()
+		for sid: String in scattered:
+			traffic.struck[_group_of(sid)] = true
 	for a: Agent in agents:
 		var r: Dictionary = refs[a.key]
 		var b: RoadLifeView.Body = r["body"]
 		var held := external_hold.has(a.eid)
-		if held:
+		if held and String(r["sid"]).begins_with(RoadDead.VALLEY):
+			traffic.struck[_group_of(r["sid"])] = true
+		elif held:
 			life.stopped[String(r["sid"])] = true
 		if b == null:
 			continue
@@ -236,6 +315,12 @@ func away_from_him(a: Agent) -> Vector2:
 
 func _look_person(a: Agent) -> Dictionary:
 	var r: Dictionary = refs[a.key]
+	if String(r["sid"]).begins_with(RoadDead.VALLEY) and traffic != null:
+		var g := RoadTraffic.Group.new()       # (also for one who lies there after a load: the same face)
+		g.id = _group_of(r["sid"])
+		g.turn = String(r["sid"]).get_slice(":", 2).to_int()
+		g.type = {"carter": "cart", "pilgrim": "pilgrim", "hunter": "hunter"}.get(String((r["p"] as Dictionary).get("kind", "")), "traveller")
+		return traffic._look_person(g, int(r["i"]))
 	var b := RoadLifeView.Body.new()
 	b.party = r["p"]
 	return view._look_person(b, int(r["i"]))

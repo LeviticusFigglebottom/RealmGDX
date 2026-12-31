@@ -102,7 +102,7 @@ func tick(dt: float) -> void:
 	if rl == null or rl.view == null or not is_instance_valid(rl.view) or rl.view._rigs == null:
 		return
 	if folk == null:
-		if rl.view.body_count() == 0 and book().fallen.is_empty():
+		if rl.view.body_count() == 0 and book().fallen.is_empty() and not _traffic_near(lv):
 			return
 		folk = RoadFolk.make(rl, book(), lv)
 		lv.add_child(folk)
@@ -110,6 +110,25 @@ func tick(dt: float) -> void:
 	super.tick(dt)
 	_scatter(rl)
 	folk.write(dt)
+
+
+func _traffic_near(lv: LivingValley) -> bool:
+	var tr: RoadTraffic = lv.ai_director.traffic if lv.ai_director != null else null
+	return tr != null and tr.groups.any(func(g: RoadTraffic.Group) -> bool: return g.drawn and g.dist < RoadFolk.NEAR_M)
+
+
+## Those of Belorgard's own who were struck down go no road for some days, then others go in their place.
+func _keep_traffic(lv: LivingValley) -> void:
+	var tr: RoadTraffic = lv.ai_director.traffic if lv.ai_director != null else null
+	if tr == null:
+		return
+	tr.gone = book().valley_gone(TownMemory.tick_of(lv.session))
+	for group: String in book().turns:
+		tr.others(int(group), int(book().turns[group]))
+
+
+func is_broken(sid: String) -> bool:
+	return folk.scattered.has(sid) if sid.begins_with(RoadDead.VALLEY) else life().broken.has(sid)
 
 
 func _leave() -> void:
@@ -135,16 +154,17 @@ func _leave() -> void:
 func _scatter(rl: RoadLife) -> void:
 	for a: ValleyResidents.Agent in folk.agents.duplicate():
 		var sid := String(folk.refs[a.key]["sid"])
-		if folk.gone.has(a.key) or not rl.broken.has(sid):
+		if folk.gone.has(a.key) or not is_broken(sid):
 			continue
 		if folk.refs[a.key]["body"] == null:
 			_got_away(a)
 		elif not rows.has(a.eid) and not runs.has(a.eid) and not planted_strolls_on:
 			_flee(a)
-	for sid: String in rl.broken.keys():
-		var p: Dictionary = rl.broken[sid]
-		if folk.company(sid).is_empty() and (_unseen(p["pos"]) or (p["pos"] as Vector3).distance_to(folk.hero) > GONE_M):
-			rl.broken.erase(sid)
+	for all: Dictionary in [rl.broken, folk.scattered]:
+		for sid: String in all.keys():
+			var p: Dictionary = all[sid]
+			if folk.company(sid).is_empty() and (_unseen(p["pos"]) or (p["pos"] as Vector3).distance_to(folk.hero) > GONE_M):
+				all.erase(sid)
 
 
 func _flee(a: ValleyResidents.Agent) -> void:
@@ -154,7 +174,7 @@ func _flee(a: ValleyResidents.Agent) -> void:
 func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> void:
 	var a: ValleyResidents.Agent = x["a"]
 	super._run_on(x, res, hero, dt)
-	if runs.has(a.eid) or not life().broken.has(_sid(a)) or rows.has(a.eid):
+	if runs.has(a.eid) or not is_broken(_sid(a)) or rows.has(a.eid):
 		return
 	if _is_away(a):
 		_got_away(a)
@@ -176,7 +196,7 @@ func _got_away(a: ValleyResidents.Agent) -> void:
 
 func _step_out(r: Dictionary, indoors: bool) -> void:
 	var a: ValleyResidents.Agent = r["a"]
-	if not life().broken.has(_sid(a)):
+	if not is_broken(_sid(a)):
 		super._step_out(r, false)              # a fright, and nothing came of it: back among the others
 	elif not _is_away(a):
 		_run_home(r, WALK_MPS if float((r["f"] as Dictionary).get("way_mps", FLEE_MPS)) < 2.0 else FLEE_MPS)
@@ -264,7 +284,7 @@ func on_hit(hit: Dictionary) -> void:
 	if r.is_empty():
 		return
 	var a: ValleyResidents.Agent = r["a"]
-	var first := not life().broken.has(_sid(a))
+	var first := not is_broken(_sid(a))
 	if first:
 		_break_up(a)
 	r["guard"] = stands(a)                   # who strikes back is asked there as of the watch
@@ -315,7 +335,7 @@ func _break_up(a: ValleyResidents.Agent) -> void:
 	if b != null:
 		row["pos"] = b.pos
 		row["yaw"] = b.yaw
-	rl.broken[sid] = row
+	(folk.scattered if sid.begins_with(RoadDead.VALLEY) else rl.broken)[sid] = row
 	for i in range(rl._near.size() - 1, -1, -1):
 		if String(rl._near[i]["sid"]) == sid:
 			rl._near[i] = row
@@ -415,6 +435,7 @@ func _keep_book(lv: LivingValley, dt: float) -> void:
 		return
 	_book_s = BOOK_EVERY_S
 	var b := book()
+	_keep_traffic(lv)
 	if planted_tells_dead:
 		for d: Dictionary in b.broken.values():
 			if (d["away"] as Dictionary).is_empty():
