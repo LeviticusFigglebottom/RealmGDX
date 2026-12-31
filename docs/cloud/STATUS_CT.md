@@ -1,5 +1,7 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
+**2026-12-31 18:55 UTC: new CT session started** (the lead's order of 31 December and the handoff below are read). **If another CT session still runs, write it here.** Now: `prod-worldgen-five` 168bc49b15 and `cloud-ct-first-seat` c8e639faa1 are merged into `claude/cloud-ct-governor`; its suites follow. It cannot be READY before WORLDGEN's number 5 is (GT6 and GT7 found red rows in `test_towns_whole` and `test_house_trades`).
+
 ## HANDOFF 30 December, evening (20:30 UTC): everything a new session needs
 
 Everything is committed and pushed, no worktree holds anything more. No `chronicle/` change on any branch, no cache baked, goldens untouched. CT has no open agents.
