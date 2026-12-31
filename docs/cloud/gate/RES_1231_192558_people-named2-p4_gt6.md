@@ -1,8 +1,10 @@
-# Result 1231_192558_people-named2-p4_gt6 (part, 2 to come, by GT6)
+# Result 1231_192558_people-named2-p4_gt6 (part, 3 to come, by GT6)
 - branch: claude/prod-people-p4-menu @ 5ac03a81; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
+- **0 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
 
 taken by GT6: suites test_talk_named, test_look_choices, test_talk_scenes, 19:27 UTC. **What is not named here is free.**
+
+**test_look_choices does not compile on 5ac03a81, nor can it on 6b746f89 (the same file):** line 68, `var two := v.world.residents.agents.filter(...)` has no type to infer. Cure: `var two: Array = ...`. With that one word changed in my own tree (nothing pushed) it runs now: the row "line 68 mended".
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
