@@ -51,6 +51,8 @@ BLOW 41.40 dodged sweep shown 1.16 lost 0, hero state 5 breath 82 reel 0.90 reco
 DUEL game out1n6 reader new seed 1: WON 40 s king 0% hero 64% phase 2 kit 1 king's { "blocked": 8, "guard_break": 1, "hit": 2, "dodged": 4 } hurt by { "king:": 42.5, "king:heavy": 2.1, "barrow_skeleton_1": 17.5, "barrow_skeleton_2": 19.8 } n { "king:": 9, "king:heavy": 1, "barrow_skeleton_1": 3, "barrow_skeleton_2": 4 }
 ```
 
+**test_db_barrow_king on b3b8bbb0: 32 of 35. The three reds say one thing, the same as the duels above: a raised guard still beats him.** "One who reads a fifth of the signs behind his shield" wins 6 of 6 (as often as not is wanted); the king who strikes at a standing guard as at anybody (BF6, planted) is beaten 6 of 6 as well, so here the new rule and the old one give the same; and BF5's planted paper guard, that stops nothing, wins too, so that plant catches nothing. The rest of BK5 is green, the guard's row too (6 blocked, 2 parried).
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | duel2 a guard_up 0.2 | --games=out1n6 --readers=new --vary=1 --style=guard_up --more=read_tell:0.2;react_jitter_s:0.1 --log=1 | PASS | 151 | 3.7 | 0 | - | b3b8bbb0 |
