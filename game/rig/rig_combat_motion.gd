@@ -228,6 +228,7 @@ static func _roll(d: Vector3, u: float) -> Dictionary:
 		root_rot = (Basis(Vector3(d.z, 0.0, -d.x).normalized(), TAU * round) * Basis(Vector3.UP, face + slant)).get_euler(),
 		root_pivot = Vector3(0.0, 0.5, 0.0),
 		arms_tuck = maxf(tuck, squat * 0.6),
+		cloak_rolls = smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.62, 0.84, u)),
 		pose = {hips_offset = Vector3.ZERO,
 			torso = Vector3(46.0 * tuck + 30.0 * squat + 22.0 * up, -14.0 * tuck, 0.0), head = Vector3(32.0 * tuck - 14.0 * up, 0.0, 0.0),
 			upper_leg_l = Vector3(thigh - 86.0 * up, 0.0, 6.0 * tuck), lower_leg_l = Vector3(shin + 92.0 * up, 0.0, 0.0), foot_l = Vector3(sole - 6.0 * up, 0.0, 0.0),

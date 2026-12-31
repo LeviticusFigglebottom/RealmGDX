@@ -774,9 +774,9 @@ func _held_roll(dt: float) -> void:
 		roll_said.emit(&"late", waited)
 
 
-## The body shakes its head, he gasps, and his breath's bar flashes (ValleyHud.refuse_stamina, by the noise).
+## His knees give for a tenth of a second, he gasps, and his breath's bar flashes and shakes (ValleyHud.refuse_stamina, by the noise).
 func _out_of_breath() -> void:
-	anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.25)
+	anim.sag()
 	noise.emit(&"winded", global_position)
 
 
