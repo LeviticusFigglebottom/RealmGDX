@@ -23,9 +23,13 @@ const LITTER := {"axial": [&"bone", &"dcobble", &"rag"], "lattice": [&"bone", &"
 static func first(b: RefCounted) -> void:
 	for id: String in b.room_ids:
 		var rm: Dictionary = b.rooms[id]
+		if bool((rm.r as Dictionary).get("bare", false)):      # laid out by hand, and it says it dresses itself
+			continue
 		var big := int(rm.hx) * int(rm.hz) >= 1000
 		var grand := String(rm.role) == "boss" or (b.set_piece_rooms as Dictionary).has(id)
 		var entry := String(rm.role) in ["entrance", "stair_up", "stair_down"]
+		if (rm.feats as Dictionary).has("his_altar"):
+			V.his_altar(b, rm)                       # (before anything else takes the floor between it and him)
 		match String(b.style):
 			"axial":
 				if grand:
@@ -70,6 +74,8 @@ static func first(b: RefCounted) -> void:
 static func dress(b: RefCounted) -> void:
 	for id: String in b.room_ids:
 		var rm: Dictionary = b.rooms[id]
+		if bool((rm.r as Dictionary).get("bare", false)):      # laid out by hand, and it says it dresses itself
+			continue
 		var big := int(rm.hx) * int(rm.hz) >= 1000
 		var grand := String(rm.role) == "boss" or (b.set_piece_rooms as Dictionary).has(id)
 		match String(b.style):

@@ -110,7 +110,7 @@ func _walk(tag: String, opener: Callable) -> void:
 	if pad_too:
 		var r: Dictionary = await Host.Reach.reach(win, h.vp, EXEMPT)
 		var un: Array = r["unreachable"]
-		h.ok(r["start"] != null and un.is_empty(), "%s%s: %d things on it, all reached by the d-pad%s" % [h.row_tag, tag, (r["interactive"] as Array).size(),
+		h.ok(r["start"] != "" and un.is_empty(), "%s%s: %d things on it, all reached by the d-pad%s" % [h.row_tag, tag, (r["interactive"] as Array).size(),
 			" MISSED " + String(r["unreachable_names"]) if not un.is_empty() else ""])
 	await h.pad(JOY_BUTTON_B)
 	await h.settle(2)

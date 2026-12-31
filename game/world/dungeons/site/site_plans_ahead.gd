@@ -12,7 +12,7 @@ static var slow_ms := 0                # tests: the worker takes this much longe
 
 
 static func key_of(region_plan: Dictionary, knobs: Dictionary, overrides: Dictionary) -> String:
-	return str([region_plan.get("seed", 0), region_plan.get("sites", []), region_plan.get("hamlets", []), knobs, overrides, ThemeData.active_id()]).md5_text()
+	return str([region_plan.get("seed", 0), region_plan.get("sites", []), region_plan.get("hamlets", []), knobs, overrides, ThemeData.active_id(), region_plan.get("country_rev", RegionSwitch.number())]).md5_text()
 
 
 static func start(region_plan: Dictionary, overrides: Dictionary) -> void:
@@ -21,7 +21,7 @@ static func start(region_plan: Dictionary, overrides: Dictionary) -> void:
 		return
 	var knobs := DungeonRoster.resolve_knobs(overrides)
 	var part := {"seed": region_plan.get("seed", 0), "sites": (region_plan.get("sites", []) as Array).duplicate(true),
-		"hamlets": (region_plan.get("hamlets", []) as Array).duplicate(true)}
+		"hamlets": (region_plan.get("hamlets", []) as Array).duplicate(true), "country_rev": region_plan.get("country_rev", RegionSwitch.number())}
 	var ov := overrides.duplicate(true)
 	_key = key_of(region_plan, knobs, overrides)
 	var box := {}

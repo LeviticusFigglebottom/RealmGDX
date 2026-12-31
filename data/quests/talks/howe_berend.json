@@ -1,0 +1,21 @@
+{
+  "_doc": "Berend, who lights the lamps of the Lamplit Howe: met once, alive, in the room of the horses, before the stair to the king. Owner: game/world/dungeons/db/howe_keeper.gd. {given}: the king's name in this journey.",
+  "id": "howe_berend",
+  "who": "howe_berend",
+  "owner": "howe_keeper",
+  "starts_when": ["still_up"],
+  "speaks_first": {"how": "calls_then_opens", "within_m": 6.0, "opens_m": 2.5},
+  "nodes": {
+    "start": {
+      "says": ["Was that you? I saw the light come in under the door. All four, and in the right order. Who taught you that?"],
+      "again": ["You're still about, then."],
+      "rows": [
+        {"id": "who", "say": "Who are you?", "answer": ["Berend. I light the lamps. My father did it, and his mother before him. There's nobody after me."]},
+        {"id": "why", "say": "Why keep a dead man in light?", "after": ["who"], "answer": ["Because he lies still in it. Put it out and he sits up. The other night he put it out himself."]},
+        {"id": "oil", "say": "That oil was stolen. A boy nearly died for it.", "when": ["oil_known"], "do": "told_oil", "answer": ["I knew it was too cheap. I didn't ask.", "Is he alive? Then tell him it was me, and that I'm sorry."]},
+        {"id": "stop", "say": "How do I stop him?", "do": "teach", "once": false, "answer": ["When he puts out the four in his hall, light them again, the smallest first. He can't bear it. You can cut him down then.", "Or say his name to him. It's {given}. My father said it every night, and he'd lie back like a child."]},
+        {"id": "home", "say": "Go home, old man.", "answer": ["When it's lit again. Not before."]}
+      ]
+    }
+  }
+}

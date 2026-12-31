@@ -754,7 +754,7 @@ def test_exported_exe_smoke_script_exists_and_clean() -> None:
         "--check-boot",
         "REALM_LAUNCHER_BOOT_CHECK",
         "input=([1-9]\\d*)/\\1",
-        "prefs=46",
+        "prefs=47",
         "--quit-after",
         "valley",
         "inn",
