@@ -6,6 +6,7 @@
   "court": {
     "ages": ["adult", "elder"],
     "min_opinion_pm": -150,
+    "known_from": 30,
     "not_looking_share": 0.2,
     "initial_approval_min": 10,
     "initial_approval_max": 40,
@@ -203,7 +204,7 @@
     "follow": "Tell %s to follow",
     "vows": "Say your vows",
     "not_yet": "Not yet",
-    "court_row": "Court %s",
+    "court_row": "Tell %s you would like to walk out together",
     "court_walk": "Walk out with %s a while",
     "court_gift": "Give %s (%d copper)",
     "court_propose": "Ask %s to marry you",

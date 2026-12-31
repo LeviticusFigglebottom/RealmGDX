@@ -319,6 +319,7 @@ func _gate_court(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	# Find someone who will be courted: walk up, talk, look for the row.
 	var tried := 0
 	var early := 0
+	var second := 0
 	var planted := 0
 	for a: ValleyResidents.Agent in lv.ai_director.residents.agents:
 		if a.age != "adult" or a.key in ["children", "night_watch", "baker"] or a.key == "marta_quillfeather":
@@ -330,9 +331,18 @@ func _gate_court(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 		var svc: Object = lv.session.deeds.dialogue
 		for sess: Dictionary in (svc.get(&"sessions") as Dictionary).values():
 			sess["first_meeting"] = false
+		ValleyFamily.planted = "at_once"
 		planted += int(_has_row(vf.decorate_talk(talk, {"menu": [{"id": "farewell", "label": "Farewell"}]}, talk.talking, false), "family:court"))
+		ValleyFamily.planted = ""
 		await _bye(lv)
-		if not await _talk_to(lv, a.key):      # courting is offered from the second talk on (AUDIT_6 no. 6)
+		var again := 0
+		while again < 6 and await _talk_to(lv, a.key):      # courting is offered once they know each other a little (court.known_from), not at the second talk
+			again += 1
+			second += int(again == 1 and _has_row(talk.last_response, "family:court"))
+			if _has_row(talk.last_response, "family:court"):
+				break
+			await _bye(lv)
+		if not talk.is_open():
 			continue
 		var resp: Dictionary = talk.last_response
 		if not _has_row(resp, "family:court"):
@@ -347,7 +357,7 @@ func _gate_court(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 		_suitor_key = a.key
 		_suitor_id = talk.talking
 		break
-	_ok("COURT", "nobody is to be courted in the first talk they ever have", tried > 0 and early == 0, "early=%d of %d" % [early, tried])
+	_ok("COURT", "nobody is to be courted in the first talk, nor the second", tried > 0 and early == 0 and second == 0, "first=%d, second=%d of %d" % [early, second, tried])
 	_ok("COURT", "planted: had they met before, that same talk would offer it", planted > 0, "%d of %d" % [planted, tried])
 	_ok("COURT", "a resident's talk offers to court them", _suitor_key != "", "tried=%d key=%s" % [tried, _suitor_key])
 	if _suitor_key == "":
