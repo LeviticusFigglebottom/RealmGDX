@@ -1520,7 +1520,6 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	_grip_r = _hands_posed and (pose[&"gear_ik"] as Vector3).y > 0.02
 	_grip_pole = pose.get(&"grip_pole", GRIP_POLE)
 	_aim = pose.get(&"aim", Vector3.ZERO)
-	_string_w = 0.0
 	if _hands_posed:
 		_in_gear_ik = true
 		_gear_ik(pose[&"gear_ik"])
@@ -1934,8 +1933,6 @@ func _arm_off_back() -> void:
 				if deep > 0.0:
 					want = maxf(want, deep / maxf(sh.distance_to(p), 0.2))
 			want *= 1.0 - (reaching.x if sfx == "_r" else reaching.y)
-			if sfx == "_r":
-				want *= 1.0 - clampf(_string_w, 0.0, 1.0)       # (the arm on a drawn string stands on the arrow's line: it was turned 6 degrees off it by a crossbow behind him)
 			if want < 0.004:
 				break
 			var right := _body.global_basis.x.normalized() if arm.is_inside_tree() else Vector3.RIGHT
