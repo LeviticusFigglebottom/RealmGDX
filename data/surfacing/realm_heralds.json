@@ -24,6 +24,10 @@
     "battle": "Battle by {valley}",
     "battle_end": "The field by {valley}"
   },
+  "spans": {
+    "day": "1 day",
+    "days": "{n} days"
+  },
   "dist": {
     "few": "a few minutes' walk",
     "quarter": "a quarter of an hour's walk",
@@ -34,11 +38,11 @@
     "days": "{n} days' walk"
   },
   "lines": {
-    "war_new": "Hear ye! {realm} is at war with {enemy}, declared {date}. {enemy} holds {enemy_settlements} towns and {enemy_pop} souls; {realm} holds {realm_settlements} and {realm_pop}.",
-    "war_ongoing": "Hear ye! {realm} has been at war with {enemy} these {days} days, since {date}. {enemy} holds {enemy_settlements} towns and {enemy_pop} souls; {realm} holds {realm_settlements} and {realm_pop}.",
-    "peace": "Hear ye! The war between {realm} and {enemy} is over after {days} days. The recruiter's table comes down.",
+    "war_new": "Hear ye! {realm} is at war with {enemy}, declared {date}.{why} Towns: {enemy_settlements} of theirs, {realm_settlements} of ours.",
+    "war_ongoing": "Hear ye! {realm} has been at war with {enemy} for {days}, since {date}.{why} Towns: {enemy_settlements} of theirs, {realm_settlements} of ours.",
+    "peace": "Hear ye! The war between {realm} and {enemy} is over after {days}. The recruiter's table comes down.",
     "new_ruler": "Hear ye! {old} is no more. {ruler} rules {realm} from {capital}; the herald reads the name and the banners change.",
-    "ruler_recent": "Hear ye! {ruler} has ruled {realm} since {date}, {days} days, from {capital}.",
+    "ruler_recent": "Hear ye! {ruler} has ruled {realm} since {date}, {days}, from {capital}.",
     "crisis": "Hear ye! {claimant} claims the chair of {realm} against {ruler}, since {date}. Rival proclamations on the same board.",
     "siege": "{place} is besieged by {troops} men of {enemy} under {leader}, {dist} from {valley}.",
     "army_near": "A host of {troops} men of {owner} under {leader} marches on {goal}, {dist} from {valley}.",
@@ -47,7 +51,7 @@
     "levy_nobody_known": "none of them from the stalls and workshops",
     "levy_stayed": "{names} were called too and stay at their stalls: a town that must eat keeps its market.",
     "levy_stayed_one": "{names} was called too and stays at the stall: a town that must eat keeps its market.",
-    "levy_return": "The levy of {realm} is home after {days} days. {returned}",
+    "levy_return": "The levy of {realm} is home after {days}. {returned}",
     "levy_return_whole": "{names} came back whole.",
     "levy_return_hurt": "{names} came back hurt.",
     "levy_return_fell": "{names} did not come back.",
@@ -57,7 +61,7 @@
     "refugees_fighting": "There is fighting on the roads, and people from {place} have not waited for it. They come to {valley}, {dist} away, with what they could carry.",
     "refugees_wild": "People from {place} have left their farms to the woods. They come to {valley}, {dist} away, and want walls and company at night.",
     "refugees_famine": "Hungry folk from {place}, where the granaries are empty, beg at {valley}'s gate.",
-    "battle_open": "{realm}'s host of {troops} under {leader} meets {enemy_troops} of {enemy} under {enemy_leader} by {valley}. Slice of {troops} vs {enemy_troops}: {n} vs {m} here.",
+    "battle_open": "{realm}'s host of {troops} under {leader} meets {enemy_troops} of {enemy} under {enemy_leader} by {valley}.",
     "battle_won": "{realm} holds the field by {valley}: of our {n}, {lost} fell or fled; of their {m}, {their_lost}. {enemy} falls back with {enemy_after} of {enemy_troops}; {realm}'s host is {after} of {troops}.",
     "battle_lost": "{enemy} holds the field by {valley}: of our {n}, {lost} fell or fled; of their {m}, {their_lost}. {realm}'s host falls back with {after} of {troops}; {enemy} keeps {enemy_after} of {enemy_troops}.",
     "battle_undecided": "The fight by {valley} is broken off: of our {n}, {lost} fell or fled; of their {m}, {their_lost}. {realm}'s host is {after} of {troops}, {enemy}'s {enemy_after} of {enemy_troops}.",

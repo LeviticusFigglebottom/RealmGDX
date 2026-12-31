@@ -9,7 +9,9 @@ extends "res://tests/war/test_war_campaign_journey.gd"
 ##   SM4  what has changed in the town while it lasts can be read: prices, stalls, faces gone, the road
 ##   SM5  the war ends by terms he chooses, somebody tells him, and the board has it
 ##   SM6  a week later who went is back or named as fallen
-##   PLANT the same words with the reason taken out: SM2 and SM3 would fail
+##   SM7  the goal line speaks of the war; SM8 no scouts before the march; SM9 his town has one name in it; SM10 the foe's host that
+##        goes home after the peace frightens nobody
+##   -- --planted: the reason, the goal and the one name taken out: SM2, SM3, SM7 and SM9 must fail
 ## HARNESS: the days to the embassy are passed by the Chronicle (nobody waits a year for this row), autosave off.
 ## Run: godot --headless --path game --script res://tests/war/test_war_small_matter.gd        (exit = failures)
 
@@ -23,6 +25,10 @@ var _heard_before: Dictionary = {}
 
 func _run() -> void:
 	print("== a war that a small matter leads to ==")
+	if "--planted" in OS.get_cmdline_user_args():
+		ValleyFirstHour.planted_no_crown = true
+		RealmWatch.planted_two_names = true
+		ValleyWarCampaign.planted_no_tribute = true
 	await _journey_small()
 	print("war_campaign_journey: %d/%d checks pass" % [_checks - _fails, _checks])
 	quit(1 if _fails > 0 else 0)
@@ -99,7 +105,7 @@ func _folk(words: Array) -> Array:
 	var hit: Array = []
 	for k: String in v.ai_director.residents.by_key:
 		var npc: int = v.session.deeds.person_by_key(k)
-		if npc == 0:
+		if npc == 0 or RealmWatch.register(v.session).absent_keys.has(k):       # who is with the levy is not there to be asked
 			continue
 		var r: Dictionary = talk.talk_to(npc)
 		if r.is_empty() or not talk.is_open():
@@ -148,7 +154,8 @@ func _journey_small() -> void:
 	_ok("SM1", "told by a person, with who, how much, by when, and what may come of a no", bool(came.ok) and text.contains(String(asked[0].ruler_name)) and text.contains("%d coin" % int(asked[0].coin))
 		and text.contains("days from now") and text.contains("host"), String(came.detail))
 	var got := await _click("send_home:")
-	await _frames(30)
+	await _frames(200)
+	var early := v.hud.goal_text()
 	_screen("2 sent home (%s)" % got)
 	if not _yes("SM2", "a war comes of it", int(_pol().get("wars", 0)) == 1, "wars %s" % str(_pol().get("wars"))):
 		await _quit_journey()
@@ -161,6 +168,11 @@ func _journey_small() -> void:
 	await _click("stand")
 	await _frames(20)
 	_screen("4 to arms")
+	await _frames(60)
+	_ok("SM7", "and not before the herald is heard", not early.contains(ValleyFirstHour.short_realm(String(asked[0].realm_name))) and not early.to_lower().contains("war"), early)
+	var goal_word := String(p.v.hud.goal_text())
+	_ok("SM7", "the goal line speaks of the war, and of the hour it marches", goal_word.contains(ValleyFirstHour.short_realm(String(asked[0].realm_name))) and goal_word.contains("08:00"), goal_word)
+	_ok("SM8", "no scouts before the hosts have marched", _told("warning").is_empty(), str(_told("warning")))
 	await _table()
 	_screen("5 the map table")
 	await _click("war_stands")
@@ -173,7 +185,7 @@ func _journey_small() -> void:
 	var said := await _folk(["war", "host", "levy", "tribute", "herald"])
 	for x: Array in said.slice(0, 24):
 		print("  says %s: %s" % [x[0], String(x[1]).left(260)])
-	_ok("SM3", "the board says why", (war.board as Array).any(why), str((war.board as Array).filter(func(t: String) -> bool: return t.to_lower().contains("war"))).left(700))
+	_ok("SM3", "the board's own word of the war says why", (war.board as Array).any(func(t: String) -> bool: return t.begins_with("War with") and why.call(t)), str((war.board as Array).filter(func(t: String) -> bool: return t.to_lower().contains("war"))).left(700))
 	_ok("SM3", "somebody of the town can say why", said.any(func(x: Array) -> bool: return why.call(String(x[1]))), "%d sentences about the war" % said.size())
 	var waited := await _hours_until(func() -> bool: return not _told("battle").is_empty() or ValleyBattle.of(v).is_active() or not ValleyBattle.of(v).history.is_empty(), 40)
 	var t_end := Time.get_ticks_msec() + 200000
@@ -210,6 +222,12 @@ func _journey_small() -> void:
 	var moved := (before.prices as Dictionary).keys().filter(func(g: String) -> bool: return int(before.prices[g]) != int(war.prices[g]) or int(before.prices[g]) != int(during.prices[g]))
 	_ok("SM4", "the war can be read in the town: prices, faces gone, or the road", not moved.is_empty() and (not (war.away as Array).is_empty() or not (during.away as Array).is_empty() or str(war.road) != str(before.road)),
 		"prices moved: %s; away %s; road %s then %s" % [str(moved), str(during.away), str(before.road), str(war.road)])
+	var twin := String(((ch.call(&"get_settlements") as Array).filter(func(t: Dictionary) -> bool: return int(t.id) == v.session.active_settlement_id)[0] as Dictionary).name)
+	var two := _heard_before.keys().filter(func(t: String) -> bool: return twin != v.session.settlement_name() and t.contains(twin))
+	_ok("SM9", "his own town has one name in all that is told of the war", two.is_empty(), "%s: %s" % [twin, str(two).left(500)])
+	var foe := String(asked[0].realm_name)
+	var frights := _heard_before.keys().filter(func(t: String) -> bool: return t.contains("marches on") and t.to_lower().contains(foe.to_lower()))
+	_ok("SM10", "after the peace nobody cries out the host that goes home", frights.is_empty(), str(frights).left(400))
 	await _quit_journey()
 
 
