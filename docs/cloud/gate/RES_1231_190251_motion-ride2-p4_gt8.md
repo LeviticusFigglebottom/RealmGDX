@@ -1,4 +1,4 @@
-# Result 1231_190251_motion-ride2-p4_gt8 (part, 3 to come, 19:44 UTC, by GT8)
+# Result 1231_190251_motion-ride2-p4_gt8 (part, 1 to come, 19:47 UTC, by GT8)
 - branch: claude/prod-motion-p4@65d42c3c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,8 @@
 | test_saddle_fight | PASS | 0 | 64 | 0 | 0 |
 | test_saddle_pass | PASS | 0 | 109 | 0 | 0 |
 | test_swim | **FAIL** | 98 | 0 | 0 | 0 |
+| test_swim_and_needs | PASS | 0 | 63 | 0 | 0 |
+| test_valley_mounts | **FAIL** | 1 | 347 | 0 | 2 |
 
 **test_dismount_hillside** (rc=0, 55 s)
 ```
@@ -36,6 +38,26 @@ ROADLIFE JOURNEY: 24/24 passed
 NO_SUCH_SUITE
 (tail)
 NO_SUCH_SUITE
+```
+
+**test_swim_and_needs** (rc=0, 63 s)
+```
+SWIM_AND_NEEDS_TESTS: passed=36 failed=0 digest=c3a61e48e49d631683963f422d8370ce6caad79fe066249aec8ca166b03c5762
+```
+
+**test_valley_mounts** (rc=1, 347 s)
+```
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 138.1 us, idle 2.0 us, live average 130.0 us
+SUMMARY 111/112
+(tail)
+region settlement hamlet_1 "Fenunmere" at (-320, -520): timber, green round timber_yard, 13 buildings, fenfolk, mixed_forest
+region settlement hamlet_2 "Evilmund" at (500, 180): iron, street round forge_yard, 28 buildings, clanfolk, fen
+region settlement hamlet_3 "Belofell" at (140, -560): fish, cross round well_square, 27 buildings, clanfolk, mixed_forest
+  [PASS] SAVE :: a quick save with her stabled loads back stabled —  { "owned": true, "horse_id": "bramble", "name": "Bramble", "state": "stabled", "pos": (18.79456, 2.25, 44.57004), "stamina": 67.2 }
+  [PASS] ORPHANS :: no orphan nodes after both valleys are freed — orphans=0
+SUMMARY 111/112
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **Taken by GT8, 19:16 UTC: test_dismount_hillside, test_saddle_fight, test_saddle_pass, test_horse_river, test_valley_mounts, test_road_life_journey, test_walk_smooth, test_swim.** What is not named here is free.
