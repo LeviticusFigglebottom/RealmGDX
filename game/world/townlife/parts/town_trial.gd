@@ -42,6 +42,7 @@ static var planted_deaf := false    # tests: what is said at the bench weighs no
 var _wait := 0.0
 var _read := {}                     # {of, at, rows}
 var _houses := {}
+var _rulers := {}                   # person id -> name: the whole roll of the realm is read for one
 var _bodies: StandIns = null
 var _drawn := ""
 var _folk: Array = []               # whoever stood accused, where they are about (folk_now, once a second)
@@ -222,12 +223,18 @@ func words(lv: Node, c: Dictionary, text: String, more := {}) -> String:
 	var p := accused(lv, c)
 	var he: Array = d[{"f": "she", "m": "he"}.get(String(p["sex"]), "they")]
 	var left := int(c["bench"]) - TownLife.today(lv)
-	var a := {"who": p["call"], "he": he[0], "him": he[1], "his": he[2], "town": TownRiot._town_name(lv, int(c["sid"])), "ruler": TownRiot._ruler(lv, c), "day": _PlayerWords.day_words(int(c["bench"])),
+	var a := {"who": p["call"], "he": he[0], "him": he[1], "his": he[2], "town": TownRiot._town_name(lv, int(c["sid"])), "ruler": _ruler(lv, c), "day": _PlayerWords.day_words(int(c["bench"])),
 		"in": String((d["in"] as Dictionary)["today" if left <= 0 else ("one" if left == 1 else "more")]).format({"n": TownRiot.many(left)}), "house": house(lv, int(c["sid"])), "wit": String(book(lv).get("wit_name", "")).get_slice(" ", 0),
 		"asker": String(book(lv).get("asker", "")), "to": TownRiot._town_name(lv, int(c["to"])) if int(c["to"]) != 0 else "", "wage": str(int(d["wage"]))}
 	a["He"] = String(he[0]).left(1).to_upper() + String(he[0]).substr(1)
 	a.merge(more, true)
 	return StoryEngine.begin_well(text, a).format(a)
+
+
+func _ruler(lv: Node, c: Dictionary) -> String:
+	if not _rulers.has(int(c["ruler"])):
+		_rulers[int(c["ruler"])] = TownRiot._ruler(lv, c)
+	return String(_rulers[int(c["ruler"])])
 
 
 ## Where the bench of the town `sid` sits, in words.
@@ -421,7 +428,7 @@ func _into_journal(lv: Node, c: Dictionary, b: Dictionary) -> void:
 	var full := " ".join([j["cause_against" if against else "cause"], j["late"], j["stakes"]].map(func(t: String) -> String: return words(lv, c, t)))
 	var title := words(lv, c, String(doc()["title_against" if against else "title"]))
 	if ql.accept_quest(TownLife._slot(lv), {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": PART, "settlement_id": int(c["sid"]), "settlement_name": TownRiot._town_name(lv, int(c["sid"])),
-			"giver_name": String(b.get("asker", "")) if not against else TownRiot._ruler(lv, c), "player_linked": true, "surfaces": {"title": title, "objective": _goal(lv, c, b), "journal_full": full},
+			"giver_name": String(b.get("asker", "")) if not against else _ruler(lv, c), "player_linked": true, "surfaces": {"title": title, "objective": _goal(lv, c, b), "journal_full": full},
 			"clock": {"clock_kind": "standard", "days_remaining": maxi(0, int(c["bench"]) - TownLife.today(lv))}}, ValleyRumours._tick(lv)):
 		ql.pin_quest(TownLife._slot(lv), qid)            # what he has just said yes to
 		return

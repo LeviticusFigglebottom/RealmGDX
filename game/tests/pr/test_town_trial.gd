@@ -15,7 +15,7 @@ extends "res://tests/pr/test_town_riot.gd"
 ##   -- way=fine: he pays the clerk before the day       -- way=nothing: he says yes and does not come: the Chronicle judges by its own weight, and he is told
 ##   godot --headless --path game --script res://tests/pr/test_town_trial.gd [-- only=pure|journey way=for|against|fine|nothing preset=dark_age seed=N years=50]   (exit = failures)
 
-const SEED := "82"
+const SEED := "23"
 
 
 func _go() -> void:
@@ -61,7 +61,8 @@ func _judged() -> void:
 	var thief: int = TownTrial.weigh(85, "opened", false, 1, true, 0.7)["sum"]
 	u.check(bad.is_empty() and known < thief, "TB2 let go, fined and sent away, each by what is said; with nobody there by the Chronicle's own scale; a known man weighs more than a thief", [bad.map(func(r: Array) -> Array: return [r, TownTrial.weigh(r[0], r[1], r[2], r[3], r[4], r[5])]), known, thief])
 	TownTrial.planted_deaf = true
-	u.check((pass_.call() as Array).size() == 7, "TB2 PLANTED: a bench that hears nobody is caught", pass_.call())
+	var turned := t.filter(func(r: Array) -> bool: return r[6] != (4 if r[0] >= 70 else (3 if r[0] >= 53 else 2)))      # those where a word turned it
+	u.check(turned.size() == 6 and pass_.call() == turned, "TB2 PLANTED: a bench that hears nobody is caught", pass_.call())
 	TownTrial.planted_deaf = false
 
 
