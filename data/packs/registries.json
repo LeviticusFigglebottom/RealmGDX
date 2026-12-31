@@ -5004,6 +5004,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.house_fill",
+   "match": "themes/*/towns/house_fill.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.home_words",
    "match": "themes/*/towns/home_words.json",
    "collections": []
