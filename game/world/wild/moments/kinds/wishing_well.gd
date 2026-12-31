@@ -5,10 +5,13 @@ extends PlaceMoment
 ## Kept: `wished` (somebody has been there), `heard` (he has leant over), `seen` (how often he was seen with it), `missed` (how often it was
 ## the wrong thing), `given` (it is done, all but the last word). An evening that a load cuts off begins again.
 
+const Kit := preload("res://world/pois/bodies/y/water_kit.gd")
+
 enum {NOBODY, COMES, WISHES, GOES}
 
 var mode := NOBODY
 var way: Array[Vector3] = []              # from the well out on to the path, and home
+var ear := Vector3.INF                    # where one leans over
 var s := 0.0                              # so far along it they are
 var carries := -1                         # which of the three he has
 var laid := -1                            # which of them lies on the path
@@ -30,6 +33,7 @@ func ready() -> void:
 		_floor = floor_y
 		var door := at(0.0, half.y + 1.0)
 		way = [hook_at("act:ritual", 0.0, 3.0), door, way_out(door, doc["home_m"])]
+		ear = _by_the_kerb()
 		_lies = [_room(-1.35), _room(1.5), _room(2.9)]
 	mode = NOBODY
 	carries = -1
@@ -38,6 +42,23 @@ func ready() -> void:
 	_rested = false
 	_on = in_hours()
 	_lay()
+
+
+## Where he leans over: at the front of the kerb, unless that is so near the place's own spot that its card would be in the way (or this in the
+## way of the card); then to one side of it, where nothing stands.
+func _by_the_kerb() -> Vector3:
+	var h := hook("act:ritual")
+	var clear := rule("clear_m")
+	if h.is_empty() or flat(way[0], spot()) >= clear:
+		return way[0]
+	var in_ := Vector3(sin(float(h["yaw"])), 0.0, cos(float(h["yaw"])))
+	var well := way[0] + in_ * rule("kerb_m")
+	for a: float in [1.6, -1.6, 1.3, -1.3, 2.1, -2.1]:
+		var off := -in_.rotated(Vector3.UP, a)
+		var p := foot(well + off * (rule("kerb_m") + 0.1))
+		if flat(p, spot()) >= clear and absf(p.y - way[0].y) < 0.35 and way_cost(p, off, 0.5) < 1.0 and way_cost(p, off.rotated(Vector3.UP, 1.2 * signf(a)), 0.5) < 1.0:
+			return p
+	return way[0]
 
 
 ## A clear place just outside the body, as near as may be to that angle from its front.
@@ -113,77 +134,119 @@ func _lay() -> void:
 		gone("lantern")
 	if ended() != 0:
 		var what := String(end_row().get("stays", ""))
-		thing("stays", foot(way[0] - _across() * 1.3), yaw, Vector2(1.2, 1.0), 4.4, func(c: PoiCanvas) -> void:
+		var n := thing("stays", foot(way[0] - _across() * 1.3 * (1.0 if flat(ear, way[0] - _across() * 1.3) > 1.0 else -1.0)), yaw, Vector2(3.0, 2.4), 13.0 if what == "kite" else 3.0, func(c: PoiCanvas) -> void:
 			_draw_stays(c, what), false, hash(what))
+		n.scale = Vector3.ONE * 0.38
 
 
 func _small(name: String, p: Vector3, what: String) -> void:
-	var n := thing(name, p, yaw + 0.4, Vector2(1.4, 1.2), 1.6, func(c: PoiCanvas) -> void:
+	var n := thing(name, p, yaw + 0.4, Vector2(2.6, 2.4), 2.4, func(c: PoiCanvas) -> void:
 		_draw_small(c, what), false, hash(what))
-	n.scale = Vector3.ONE * 0.6
+	n.scale = Vector3.ONE * 0.3
 
 
 static func _draw_small(c: PoiCanvas, what: String) -> void:
+	Kit.role(c, "red", "madder")
+	Kit.role(c, "wax", "woad")
 	match what:
 		"kite":
-			_kite(c, Vector3(0.0, 0.12, 0.0), true)
+			_kite(c, Vector3(0.0, 0.1, 0.0), true)
 		"hoop":
-			c.ring("rust", c.cx, c.cz, 5.6, 4.4, c.gy, c.gy)
+			c.ring("rust", c.cx, c.cz, 11.6, 10.4, c.gy, c.gy + 1)
 		"cap":
-			lump(c, "accent", Vector3(0.0, 0.1, 0.0), Vector3(0.34, 0.24, 0.3), 0.05)
-			box(c, "accent", Vector3(-0.2, 0.0, 0.25), Vector3(0.2, 0.05, 0.5))
-		"sealed":
-			box(c, "bone", Vector3(-0.45, 0.0, -0.3), Vector3(0.45, 0.05, 0.3))
-			box(c, "crystal", Vector3(-0.08, 0.12, -0.08), Vector3(0.08, 0.14, 0.08))
-		"page":
-			for q in 3:
-				box(c, "canvas", Vector3(-0.35 + 0.1 * float(q), 0.12 * float(q), -0.3), Vector3(0.25 + 0.1 * float(q), 0.12 * float(q) + 0.02, 0.25))
+			for q in 6:
+				var t := float(q) / 5.0
+				c.disc("red", c.cx, c.cz, 6.4 * sqrt(1.0 - t * t * 0.95), c.gy + q, c.gy + q)
+			box(c, "red", Vector3(-0.55, 0.0, 0.7), Vector3(0.55, 0.05, 1.15))
+			box(c, "red", Vector3(-0.35, 0.0, 1.15), Vector3(0.35, 0.05, 1.3))
+			box(c, "straw", Vector3(-0.06, 0.75, -0.06), Vector3(0.06, 0.8, 0.06))
+		"sealed":                              # folded, with a round of wax on it
+			box(c, "bone", Vector3(-1.0, 0.0, -0.65), Vector3(1.0, 0.1, 0.65))
+			for q in 15:
+				var t := float(q) / 14.0
+				for x: float in [-1.0 + t, 1.0 - t]:
+					box(c, "canvas", Vector3(x, 0.14, -0.65 + 0.75 * t), Vector3(x + 0.05, 0.15, -0.6 + 0.75 * t))
+			c.disc("wax", c.cx, c.cz + 1, 2.4, c.gy + 1, c.gy + 2)
+		"page":                                # torn on one side, with the moon on it
+			for z in 11:
+				box(c, "canvas", Vector3(-0.6 + 0.06 * float(z * 5 % 3), 0.02 * float(z % 2), -0.7 + 0.125 * float(z)), Vector3(0.6, 0.03, -0.6 + 0.125 * float(z)))
+			for q in 4:
+				c.disc("dark" if q % 2 == 0 else "straw", c.cx - 2 + 3 * (q % 2), c.cz - 3 + 5 * (q / 2), 1.2, c.gy + 1, c.gy + 1)
 		"bill":
-			box(c, "canvas", Vector3(-0.2, 0.0, -0.45), Vector3(0.2, 0.05, 0.45))
-			for q in 3:
-				box(c, "rust", Vector3(-0.14, 0.12, -0.3 + 0.25 * float(q)), Vector3(0.1, 0.13, -0.28 + 0.25 * float(q)))
-		"jug":
-			lump(c, "rust", Vector3(0.0, 0.3, 0.0), Vector3(0.3, 0.32, 0.3), 0.05)
-			box(c, "rust", Vector3(-0.12, 0.6, -0.12), Vector3(0.12, 0.78, 0.12))
-		"stool":
-			c.disc("plank", c.cx, c.cz, 3.0, c.gy + 4, c.gy + 4)
+			box(c, "canvas", Vector3(-0.42, 0.0, -1.1), Vector3(0.42, 0.05, 1.1))
+			for q in 4:
+				var z := -0.85 + 0.5 * float(q)
+				box(c, "dark", Vector3(-0.3, 0.13, z), Vector3(0.0 + 0.12 * float(q * 2 % 3), 0.14, z + 0.01))
+			box(c, PoiCanvas.METAL, Vector3(0.7, 0.0, -0.2), Vector3(0.75, 0.05, 0.5))      # and one of the nails
+		"jug":                                 # on its side
+			lump(c, "rust", Vector3(0.0, 0.5, -0.2), Vector3(0.52, 0.52, 0.66), 0.0)
+			c.taper("rust", _vox(c, Vector3(0.0, 0.5, 0.3)), _vox(c, Vector3(0.0, 0.5, 0.9)), 2.2, 2.6)
+			c.disc("dark", c.cx, c.vk(1.05), 0.6, c.vy(0.4), c.vy(0.6))
+			for q in 7:
+				var a := PI * float(q) / 6.0
+				lump(c, "rust", Vector3(0.0, 1.0 + 0.22 * sin(a), 0.1 + 0.4 * cos(a)), Vector3(0.09, 0.09, 0.09), 0.0)
+		"stool":                               # one leg shorter than the others
+			c.disc("plank", c.cx, c.cz, 6.4, c.gy + 9, c.gy + 10)
 			for q in 3:
 				var a := TAU * float(q) / 3.0
-				bar(c, "timber", Vector3(sin(a) * 0.35, 0.0, cos(a) * 0.35), Vector3(sin(a) * 0.15, 0.5, cos(a) * 0.15))
+				bar(c, "timber", Vector3(sin(a) * 0.75, 0.0, cos(a) * 0.75), Vector3(sin(a) * 0.35, 1.15, cos(a) * 0.35), 2)
 		"hat":
-			c.disc("straw", c.cx, c.cz, 4.4, c.gy, c.gy)
-			lump(c, "straw", Vector3(0.0, 0.2, 0.0), Vector3(0.28, 0.24, 0.28), 0.0)
+			c.disc("straw", c.cx, c.cz, 10.0, c.gy, c.gy)
+			c.cone("straw", c.cx, c.cz, c.gy + 1, 5, 5.2, 4.2)
+			c.disc("red", c.cx, c.cz, 5.6, c.gy + 1, c.gy + 1)
+			box(c, "dark", Vector3(0.7, 0.0, -0.9), Vector3(1.0, 0.05, -0.6))      # something has been eating it
 
 
+## Twice as large as it is: two sticks, and between them the cloth, and a tail with bows.
 static func _kite(c: PoiCanvas, at_: Vector3, lies_down: bool) -> void:
-	for q in range(-6, 7):
-		var w := (6 - absi(q)) * (0.5 if q < 0 else 0.8)
+	for q in range(-12, 8):
+		var w := (float(12 + q) / 13.0 if q < 1 else float(8 - q) / 7.0) * 0.85
 		var o := float(q) * S
 		if lies_down:
-			box(c, "accent", at_ + Vector3(-w * S, 0.0, o), at_ + Vector3(w * S, 0.02, o + 0.02))
+			box(c, "red", at_ + Vector3(-w, 0.0, o), at_ + Vector3(w, 0.02, o))
 		else:
-			box(c, "accent", at_ + Vector3(-w * S, o, 0.0), at_ + Vector3(w * S, o + 0.02, 0.02))
-	if lies_down:
-		bar(c, "rope", at_ + Vector3(0.0, -0.1, -0.7), at_ + Vector3(0.6, -0.1, -1.0))
+			box(c, "red", at_ + Vector3(-w, o, 0.0), at_ + Vector3(w, o, 0.02))
+	var up := Vector3(0.0, 0.13, 0.0) if lies_down else Vector3(0.0, 0.0, 0.13)
+	var long := Vector3(0.0, 0.0, 1.0) if lies_down else Vector3(0.0, 1.0, 0.0)
+	bar(c, "bone", at_ + up - long * 1.5, at_ + up + long * 0.9)
+	bar(c, "bone", at_ + up - Vector3(0.85, 0.0, 0.0), at_ + up + Vector3(0.85, 0.0, 0.0))
+	var was := at_ - long * 1.5 - (Vector3(0.0, 0.1, 0.0) if lies_down else Vector3.ZERO)
+	for q in 5:
+		var to := was - long * (0.12 if lies_down else 0.34) + Vector3((0.34 if q % 2 == 0 else -0.2), 0.0, 0.0)
+		bar(c, "rope", was, to)
+		box(c, "canvas" if q % 2 == 0 else "red", to - Vector3(0.14, 0.0, 0.0), to + Vector3(0.14, 0.02, 0.02))
+		was = to
 
 
 static func _draw_stays(c: PoiCanvas, what: String) -> void:
+	Kit.role(c, "red", "madder")
+	Kit.role(c, "wax", "woad")
 	match what:
 		"kite":                                # tied to a peg, and it stands
-			box(c, "timber", Vector3(-0.4, 0.0, 0.0), Vector3(-0.35, 0.4, 0.05))
-			bar(c, "rope", Vector3(-0.38, 0.4, 0.0), Vector3(0.1, 2.7, 0.0))
-			_kite(c, Vector3(0.1, 3.3, 0.0), false)
+			box(c, "timber", Vector3(-1.2, 0.0, 0.0), Vector3(-1.1, 0.9, 0.1))
+			bar(c, "rope", Vector3(-1.15, 0.8, 0.0), Vector3(-0.7, 4.6, 0.0))
+			bar(c, "rope", Vector3(-0.7, 4.6, 0.0), Vector3(0.4, 10.2, 0.0))
+			_kite(c, Vector3(0.4, 10.6, 0.0), false)
 		"sealed":                              # in a crack of a stone from the kerb
-			lump(c, "stone", Vector3(0.0, 0.2, 0.0), Vector3(0.5, 0.36, 0.34), 0.1)
-			box(c, "bone", Vector3(-0.15, 0.5, 0.0), Vector3(0.2, 0.85, 0.05))
-			box(c, "crystal", Vector3(0.0, 0.62, 0.12), Vector3(0.05, 0.7, 0.14))
+			lump(c, "stone", Vector3(0.0, 0.45, 0.0), Vector3(1.3, 0.8, 0.85), 0.12)
+			box(c, "bone", Vector3(-0.5, 1.1, 0.1), Vector3(0.55, 2.0, 0.2))
+			for q in 9:
+				var t := float(q) / 8.0
+				for x: float in [-0.5 + 0.5 * t, 0.55 - 0.5 * t]:
+					box(c, "canvas", Vector3(x, 2.0 - 0.45 * t, 0.26), Vector3(x, 2.0 - 0.45 * t, 0.27))
+			lump(c, "wax", Vector3(0.02, 1.52, 0.28), Vector3(0.18, 0.18, 0.1), 0.0)
 		"cups", "three":
-			lump(c, "stone", Vector3(0.0, 0.15, 0.0), Vector3(0.8, 0.26, 0.42), 0.05)
+			lump(c, "stone", Vector3(0.0, 0.3, 0.0), Vector3(2.1, 0.65, 1.0), 0.08)
+			c.disc("stone2", c.cx, c.cz, 7.0, c.vy(0.95), c.vy(0.95))
 			for q in (2 if what == "cups" else 3):
-				var x := -0.45 + 0.4 * float(q)
-				box(c, "rust", Vector3(x, 0.42, -0.08), Vector3(x + 0.16, 0.62, 0.1))
-			if what == "three":
-				lump(c, "bone", Vector3(0.62, 0.48, 0.15), Vector3(0.09, 0.1, 0.09), 0.0)
+				var x := -0.75 + 0.62 * float(q)
+				var z := 0.15 if q < 2 else -0.45
+				c.ring("rust", c.vi(x), c.vk(z), 1.7, 0.0, c.vy(1.05), c.vy(1.15))
+				c.ring("rust", c.vi(x), c.vk(z), 1.4, 0.0, c.vy(1.25), c.vy(1.5))
+			if what == "three":                    # an egg, an onion
+				lump(c, "bone", Vector3(1.05, 1.18, -0.3), Vector3(0.16, 0.2, 0.16), 0.0)
+				lump(c, "hide", Vector3(1.05, 1.16, 0.25), Vector3(0.19, 0.16, 0.19), 0.0)
+				box(c, "straw", Vector3(1.04, 1.3, 0.24), Vector3(1.06, 1.5, 0.26))
 
 
 # ------------------------------------------------------------------ the key
@@ -192,8 +255,8 @@ func spots() -> Array:
 	if ended() != 0:
 		return []
 	if num("given") != 0:
-		return [{"key": "last", "at": way[0], "reach": 1.7, "text": word("last")}]
-	var out: Array = [{"key": "lean", "at": way[0], "reach": 1.7, "text": word("lean")}]
+		return [{"key": "last", "at": ear, "reach": 1.7, "text": word("last")}]
+	var out: Array = [{"key": "lean", "at": ear, "reach": 1.6, "text": word("lean")}]
 	if num("heard") == 0:
 		return out
 	for i in 3:

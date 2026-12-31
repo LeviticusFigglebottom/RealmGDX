@@ -58,3 +58,23 @@ static func after(t: Variant, p: Variant, m: PlaceMoment) -> bool:
 	await p.frames(5)
 	t._gate("WH6", m.has_thing("sits") and m.spots().is_empty(), "what he chose is at her door", String(m.end_row()["sits"]))
 	return m.has_thing("sits") and not m.has_thing("in")
+
+
+## For the picture tool: the kettle, each of the seven ages, and what stays after each end.
+static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	await t.do(p, m, "look")
+	await p.close_all()
+	var up := Vector3(0.0, 1.6, 0.0)
+	var to: float = StandIns.yaw_to(m.pot, m.her_place()) + 0.6
+	var from := Vector3(sin(to), 0.0, cos(to))
+	await t.view(m, "yard", m.pot + Vector3(1.5, 0.0, 6.0).rotated(Vector3.UP, m.yaw) + up, m.pot + up * 0.5)
+	for n in 7:
+		m.put("age", n + 1)
+		m._put_in()
+		await t.view(m, "age%d" % n, m.pot + from * 2.4 + up, m.pot + Vector3(0.0, 1.0 if not m.in_it() else 1.25, 0.0), 50.0)
+	for e: String in ["one", "other"]:
+		m = await t._set_up(m.kind, m.tale, 101)
+		await t.to_hour(p, HOUR)
+		m.end(e)
+		var n_: Node3D = m.get_thing("sits")
+		await t.view(m, "after_" + e, n_.global_position + Vector3(0.6, 1.5, 2.6).rotated(Vector3.UP, m.yaw), n_.global_position + Vector3(0.0, 0.3, 0.0))

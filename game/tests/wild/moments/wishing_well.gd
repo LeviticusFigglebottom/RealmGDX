@@ -99,3 +99,18 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
 	return m.has_thing("stays") and not m.has_thing("thing0") and m.spots().is_empty()
+
+
+## For the picture tool: the three things about the well, each near by, the lantern on the path, and what stays after each end.
+static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	await _hear(t, p, m)
+	for i in 3:
+		await t.view(m, "thing%d" % i, m._lies[i] + Vector3(0.4, 1.7, 2.3).rotated(Vector3.UP, m.yaw), m._lies[i])
+	await t.until(p, func() -> bool: return m.mode == m.GOES and m.s > 16.0, 60.0)
+	await t.view(m, "lantern", m.on_way(m.s + 9.0) + Vector3(0.0, 1.7, 0.0) + m._across() * 3.0, m.they() + Vector3(0.0, 0.8, 0.0))
+	for e: String in ["one", "other"]:
+		m = await t._set_up(m.kind, m.tale, 101)
+		await t.to_hour(p, 12.0)
+		m.end(e)
+		var at: Vector3 = m.get_thing("stays").global_position
+		await t.view(m, "after_" + e, at + (Vector3(0.6, 1.7, 7.5) if m.tale == 0 else Vector3(0.5, 1.5, 2.4)).rotated(Vector3.UP, m.yaw), at + Vector3(0.0, 2.2 if m.tale == 0 else 0.4, 0.0))
