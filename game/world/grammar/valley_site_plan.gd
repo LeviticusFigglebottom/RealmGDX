@@ -183,6 +183,8 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 		_prop("tree_ring_" + String(tr[0]), "tree_ring", tr[1], 0, int(tr[3]), 1.5)
 		sites[-1]["over_road"] = true
 		town_trees.append({"pos": (tr[1] as Vector2).snapped(Vector2(0.25, 0.25)), "variant": String(tr[2])})
+		if String(tr[0]) == "nw":
+			town_trees[-1]["k"] = 0.55       # kept short: full grown, its crown stood in the Flagon's upper room (2.5 m from the wall)
 	# The middle of the square: a fountain with a lantern, ringed by flagstones (it was 30 m of bare setts).
 	_prop("market_fountain", "market_fountain", F.SQUARE_C, 0, 74, 2.75, F.Mat.FLAG)
 	sites[-1]["over_road"] = true
