@@ -153,6 +153,9 @@ func _journey_small() -> void:
 	var text := String(came.text)
 	_ok("SM1", "told by a person, with who, how much, by when, and what may come of a no", bool(came.ok) and text.contains(String(asked[0].ruler_name)) and text.contains("%d coin" % int(asked[0].coin))
 		and text.contains("days from now") and text.contains("host"), String(came.detail))
+	await _click("embassy_later")
+	came = await _again()
+	var eve := await _town("on the eve, the envoy waiting")
 	var got := await _click("send_home:")
 	await _frames(200)
 	var early := v.hud.goal_text()
@@ -217,11 +220,14 @@ func _journey_small() -> void:
 	var after := await _town("a week after the peace")
 	var left := (after.away as Array).filter(func(a: String) -> bool: return a.ends_with(":levy"))
 	_ok("SM6", "nobody of the town is still away with a levy that went home", left.is_empty(), "before %s, war %s, battle %s, after %s" % [str(before.away), str(war.away), str(during.away), str(after.away)])
-	for x: Array in (await _folk(["war", "peace", "levy", "tribute", "fell"])).slice(0, 16):
+	var end := await _folk(["war", "peace", "levy", "tribute", "fell", "died", "dead"])
+	for x: Array in end.slice(0, 24):
 		print("  says %s: %s" % [x[0], String(x[1]).left(260)])
-	var moved := (before.prices as Dictionary).keys().filter(func(g: String) -> bool: return int(before.prices[g]) != int(war.prices[g]) or int(before.prices[g]) != int(during.prices[g]))
-	_ok("SM4", "the war can be read in the town: prices, faces gone, or the road", not moved.is_empty() and (not (war.away as Array).is_empty() or not (during.away as Array).is_empty() or str(war.road) != str(before.road)),
-		"prices moved: %s; away %s; road %s then %s" % [str(moved), str(during.away), str(before.road), str(war.road)])
+	var stale := end.filter(func(x: Array) -> bool: return String(x[1]).contains("drafting for the levy") or String(x[1]).contains("in bed"))
+	_ok("SM6", "a week after the peace nobody is drafted, and who fell did not die in bed", stale.is_empty() and not end.is_empty(), str(stale).left(400))
+	var moved := (eve.prices as Dictionary).keys().filter(func(g: String) -> bool: return int(eve.prices[g]) != int(war.prices[g]) or int(eve.prices[g]) != int(during.prices[g]))
+	_ok("SM4", "the war can be read in the town: prices, faces gone, or the road", not moved.is_empty() and (not (war.away as Array).is_empty() or not (during.away as Array).is_empty() or str(war.road) != str(eve.road)),
+		"prices moved: %s; away %s; road %s then %s" % [str(moved), str(during.away), str(eve.road), str(war.road)])
 	var twin := String(((ch.call(&"get_settlements") as Array).filter(func(t: Dictionary) -> bool: return int(t.id) == v.session.active_settlement_id)[0] as Dictionary).name)
 	var two := _heard_before.keys().filter(func(t: String) -> bool: return twin != v.session.settlement_name() and t.contains(twin))
 	_ok("SM9", "his own town has one name in all that is told of the war", two.is_empty(), "%s: %s" % [twin, str(two).left(500)])
@@ -234,6 +240,13 @@ func _journey_small() -> void:
 func _yes(gate: String, label: String, cond: bool, detail := "") -> bool:
 	_ok(gate, label, cond, detail)
 	return cond
+
+
+## The envoy let wait asks again after a day (the living clock's day: the market settles its prices, which the days run by the Chronicle do not).
+func _again() -> Dictionary:
+	v.living_clock.advance_minutes(1445)
+	await _frames(40)
+	return await _hear_person("embassy", "Hear the envoy")
 
 
 func _me_small() -> int:

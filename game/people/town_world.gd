@@ -337,7 +337,9 @@ static func hope(w: Dictionary, id: int) -> String:
 ## The laws people speak of, each only while the world keeps it.
 static func policies(policy: Dictionary, w: Dictionary) -> Array:
 	var out: Array = []
-	if int(policy.get("army_troops", 0)) > 0:
+	# A host still under arms after the peace drafts nobody: only a war or a muster does (cloud W, WAR_PLAYED.md).
+	var drafts: bool = int(policy.get("wars", 0)) > 0 or (policy.get("directives", []) as Array).any(func(d: Dictionary) -> bool: return String(d.get("kind_token", "")) == "muster")
+	if int(policy.get("army_troops", 0)) > 0 and drafts:
 		out.append("conscription")      # RealmWatch: Belorgard's own march with the realm's host
 	if float(policy.get("tax_rate", 0.0)) >= HARD_TAX:
 		out.append("tolls")
