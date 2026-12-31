@@ -32,7 +32,7 @@
    "heard": "She's got a new cat, up there. My brother says that it's the old one, only that it isn't old. We asked him what he'd been given to drink. Nothing, he says. But there was trout."},
   {"id": "other", "title": "As he was this morning", "sits": "white",
    "text": "You have been round and round, and in the end you lift out the one that she put in. \"That's the one I put in,\" says the witch. He looks about for her with his one eye until he has her. Then he climbs up on her, which takes him three goes, and turns round twice, and folds himself into the place between her arm and her apron. In nineteen years he has worn a hollow there. \"Well,\" she says after a while. \"The other one wouldn't have known where that was.\" She does not move for an hour. You have to see to the fire.",
-   "win": {"item": "white_whisker", "count": 1, "boon": "warm_bones", "boon_days": 6},
+   "win": {"item": "cat_whisker", "count": 1, "boon": "warm_bones", "boon_days": 6},
    "after": "On the witch's step a white cat with one eye lies in the sun. There is a dish of butter beside it.",
    "heard": "She came in for butter. *Butter*, her! It was for the cat, she said, and he was nineteen, and there was nothing wrong with nineteen. She looked at me as if I'd said that there was."}
  ],
@@ -99,7 +99,7 @@
  ],
  "items": {
   "witchs_trout": {"name": "a trout, for the rent", "desc": "There were two. He looked at you for some time and then pushed the smaller one across.", "value": 7},
-  "white_whisker": {"name": "a white whisker", "desc": "It lay on her sleeve. Nineteen years old, and it still turns toward butter.", "value": 8},
+  "cat_whisker": {"name": "a white whisker", "desc": "It lay on her sleeve. Nineteen years old, and it still turns toward butter.", "value": 8},
   "jobsts_crust": {"name": "the heel of Jobst's last loaf", "desc": "It crackles now and then in your pack. There is caraway in it, and you are not to say where you have that from.", "value": 9},
   "red_grain": {"name": "three grains of the old red", "desc": "Small, and nearly red. Everybody had said that there was none left, and everybody had only asked everybody else.", "value": 14},
   "witchs_pipe": {"name": "a witch's pipe", "desc": "Bitten through on the left by teeth that she has not got yet.", "value": 12},
