@@ -262,7 +262,7 @@ func _told() -> void:
 
 ## WA14: from the call to the line on the screen, by the way the game itself takes.
 func _read_on_screen() -> void:
-	var prefs := ClientPrefsStore.new(false)
+	var prefs := ClientPrefsStore.new(true)
 	prefs.set_pref(0, "accessibility.bark_captions", true)
 	var bank := SoundBank.new()
 	root.add_child(bank)
