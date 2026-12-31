@@ -99,6 +99,8 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(String(o["out"]).path_join("way_%s.png" % kind))
 		root.disable_3d = true
+		var by := root.get_camera_3d()
+		print("  taken by %s at %s, looking %s; ours %s; bodies %s" % [by, by.global_position.snappedf(0.1), (-by.global_basis.z).snappedf(0.01), by == cam, (e["nodes"] as Array).map(func(n: Variant) -> Variant: return (n as Node).get_child_count() if is_instance_valid(n) else "gone")])
 		var f := wm._fire
 		if f != null:
 			print("  the fire at %s, ground there %.2f, seen %s; tick %s" % [f.global_position.snappedf(0.01), v.world.ground_y_at(f.global_position.x, f.global_position.z), f.is_visible_in_tree(), e.get("state")])
