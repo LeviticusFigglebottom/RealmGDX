@@ -1,4 +1,4 @@
-# Result 1231_193338_dungeons-t27-p4_gt3 (final, 20:07 UTC, by GT3)
+# Result 1231_193338_dungeons-t27-p4_gt3 (final, 20:08 UTC, by GT3)
 - branch: claude/prod-dungeons-trial27-p4 @ 371af4103; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 ```
@@ -12,7 +12,13 @@
 - The last room seen is "The bearers' hoard" (21:23), then the silver locket, one more skeleton, and nothing more is known to him.
 - Frames of 1.9 to 2.8 s stand in the log every few seconds down there (HITCH lines; two other jobs beside, 4 cores: numbers, no verdict).
 
-The room not seen, and what stands between, comes from a second walk with a probe at the moment he gives up (MY_COPY_run_db_play_probe: the same tool, printing more, nothing else changed). It runs now.
+**The room not seen is L1R05, the secret chamber ("name": secret, depth 11), and nothing else is shut to him.** Every other room of the level is seen and reached whole; all three locks are open, all three riddles solved. Both clues to it (clue:sec0:plan, clue:sec0:tell) were read; `secrets_opened` is empty. So 14 of 15 is no fault: the bot does not search the wall.
+
+**Why he "stands not knowing" is the king, and there are two causes, one of the game and one of the tool:**
+1. **The king never wakes, though the hero is in his hall** (L1R03, all 5,060 cells of it reached). `engaged` false, awake false, 410 of 410 health, in his seat at voxel (560, 33, 79). In this hall he sits still by `LordEvent.holds` until somebody comes within `arrival.near` of the seat (9 m unless the hall says otherwise). The hero took the grave-hoard some 15 to 20 m from him (from the ten-minute marks, not to the metre), and left. **So a player too can empty the king's hoard, and go, without the king lifting his head.** If that is not meant, taking the hoard should wake him, whatever the distance.
+2. **The tool does not go to him:** he sits 9 voxels above the floor (home at y 24, seat at y 33). `_seek_foe` asks whether the cell under his feet is in the flood of cells one can walk to, and the seat is not, so he is passed over and the walk ends. It should take the nearest reached cell to him, as `_near_key` does for the stairs.
+
+(The probe's walk ended the same as the first: same rooms, same end. By reading the code and the state; no cure was tried.)
 
 **Every line, whole, of the runs that have ended:**
 

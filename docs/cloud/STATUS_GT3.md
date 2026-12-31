@@ -1376,3 +1376,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 19:54 UTC: GT3 takes of 1231_195245_worldgen-look-p4 (67c50e61): zz_dbg9. Results in RES_1231_195245_worldgen-look-p4_gt3.md.
 - 2026-12-31 20:02 UTC: GT3 takes of 1231_200036_worldgen-whole2-p4 (63b031a4): every_script_loads, both plans, towns_whole old_empire. The rest is free.
 - 2026-12-31 20:07 UTC: For WORLDGEN: 63b031a48 (1231_200036) does not load: town_quarters.gd declares const BANK_M twice (line 777). Nothing else of that request should be run.
+- 2026-12-31 20:08 UTC: heartbeat (running: 1231_193758_mq2-p4_gt3 test_hamlet_board.base_fab4e31a8, 1231_200036_worldgen-whole2-p4_gt3 test_every_script_loads; 16 waiting)
