@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_roll_key, test_trade_window, test_mouse_every_page, test_mouse_every_page_inn, 20:31 UTC. **What is not named here is free.**
 
+**For INTERFACE: T's mouse cures (`claude/cloud-t-p4` fc313bc5) are not in fd14ed76.** Those of map wheel, farewell and photo mode that were red on 76ae232f and green at T (RES_1231_190343_interface-trade_gt6) will most likely be red here again until it is joined.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 
