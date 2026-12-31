@@ -3589,22 +3589,6 @@
    "collections": []
   },
   {
-   "id": "themes.dungeons.composer",
-   "match": "themes/*/dungeons/composer.json",
-   "collections": []
-  },
-  {
-   "id": "themes.dungeons.ideas",
-   "match": "themes/*/dungeons/ideas.json",
-   "collections": [
-    {
-     "path": "ideas",
-     "kind": "map",
-     "required": []
-    }
-   ]
-  },
-  {
    "id": "themes.dungeons.boss_sounds",
    "match": "themes/*/dungeons/boss_sounds.json",
    "collections": []
@@ -3732,6 +3716,22 @@
    "collections": [
     {
      "path": "rhythms",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.composer",
+   "match": "themes/*/dungeons/composer.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.ideas",
+   "match": "themes/*/dungeons/ideas.json",
+   "collections": [
+    {
+     "path": "ideas",
      "kind": "map",
      "required": []
     }
