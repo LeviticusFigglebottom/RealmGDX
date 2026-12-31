@@ -1,6 +1,6 @@
-# Result 1231_211140_weapons-room6_gt9 (part, 2 to come, by GT9)
+# Result 1231_211140_weapons-room6_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-weapons-p8 @ d22897e2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 21:13 UTC: test_room_lens, test_whole_or_gone, test_tight_camera, test_wall_camera, test_big_foe_camera.** What is not named here is free.
 
@@ -9,8 +9,18 @@
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens | d22897e2 | pass | 180 | 3.6 | 0 |
+| test_whole_or_gone | d22897e2 | **FAIL** rc=4 | 170 | 3.6 | 0 |
 | test_tight_camera | d22897e2 | **FAIL** rc=3 | 102 | 3.6 | 0 |
 | test_wall_camera | d22897e2 | pass | 52 | 3.6 | 0 |
+
+**test_whole_or_gone** @ d22897e2 (rc=4, 170 s)
+```
+  [FAIL] WG8 :: a host without one: 153 ticks, the worst: 2.45 s on end, 38 % of it, down and back after 2.80 s, own view 0.00, faded 0.00, arm 1.43
+  [FAIL] WG8 :: the Flagon's upper floor, a host without one: 48 ticks, the worst: 0.73 s on end, 38 % of it, to the passage after 1.77 s, own view 0.00, faded 0.00, arm 1.99
+  [FAIL] WG8 :: a host with its own view: 146 ticks, the worst: 2.45 s on end, 38 % of it, down and back after 2.80 s, own view 0.00, faded 0.00, arm 1.43
+  [FAIL] WG8 :: the Flagon's upper floor, a host with its own view: 27 ticks, the worst: 0.67 s on end, 35 % of it, to the merchant's room after 1.12 s, own view 0.00, faded 0.00, arm 1.67
+WHOLE OR GONE: 29 checks, 4 failed
+```
 
 **test_tight_camera** @ d22897e2 (rc=3, 102 s)
 ```
