@@ -1,1 +1,20 @@
-# Result 1231_215741_quests-gg_gt3 (taken by GT3, 21:59 UTC: test_take_over_lord test_take_over_servant test_take_over_anyone)
+# Result 1231_215741_quests-gg_gt3 (part, 2 to come, 22:03 UTC, by GT3)
+- branch: claude/prod-quests-p4 @ 6d6fbaf1a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: test_take_over_anyone, test_take_over_servant.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+**test_take_over_lord: Wilkin is passed over now and the lord meets his four people; TA09 is still red, for one reason only: `_card_words()` is " {  } | {  } | {  } ".** It reads `way_offer()`, `beat()` and `way_words()`, and since 0e5e60fb18 the offer is not put to one who takes over a life (valley_orientation.gd:402). `words.contains(who["name"])` cannot come true any more. The name does stand on the page of the menu where he is chosen ("You live as Juta of Selilmar, noble of Pellaemund, aged 68 ..."), so the row could ask there.
+
+**One thing a player loses with that page,** if it is nowhere else: on the base it told the lord "Your word carries at the War Council Table: taxes, peace, the levies and the town walls. The Realm Ledger (\) shows your realm. Your mare Bramble is stabled with Maud Harrow, at the edge of town." (`offer_takeover.skip_hint`). By the logs of this suite nothing says it now. Is it said on another way?
+
+0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_take_over_lord | **red** | 161 | 4.5 | 2 |
+
+test_take_over_lord:
+```
+CHECK FAIL TA09 a lord to the evening ["Juta of Selilmar", "my lady", 4]
+TEST take_over_anyone FAIL (1 checks, 1 failed)
+```
