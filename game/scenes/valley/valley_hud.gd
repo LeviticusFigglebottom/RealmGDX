@@ -1040,7 +1040,7 @@ func _update_said(dt: float) -> void:
 		var pt := Vector2.ZERO
 		if cam != null and not cam.is_position_behind(p):
 			pt = cam.unproject_position(p)
-			seen = Rect2(Vector2.ZERO, room).grow(-20.0).has_point(pt)
+			seen = pt.x > 20.0 and pt.y > 20.0 and pt.x < room.x - 20.0 and pt.y < room.y - 20.0
 		l.text = String(d["text"]) if seen else "%s: %s" % [d["who"], d["text"]]
 		l.reset_size()
 		var sz := l.get_combined_minimum_size()
@@ -1379,6 +1379,11 @@ const ASIDE_S := 5.0
 var _aside_s := 0.0
 var _said_in_fight := {}                 # what this fight has said: the same line never comes twice while it lasts
 static var planted_fight_again := false  # tests only
+
+
+## A place's name or a foe's bar stands close under the compass now.
+func under_compass_taken() -> bool:
+	return (_location_banner != null and _location_banner.visible) or (_target_panel != null and _target_panel.visible)
 
 
 func in_the_thick() -> bool:
