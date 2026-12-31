@@ -4,6 +4,8 @@
 
 **Taken by GT9, 21:10 UTC: test_first_evening_keys, all ten runs, one after another beside other games.**
 
+**FE3 comes and goes: red in run_03.** The lens was set once more in the FIRST conversation (Marta's: [1, 0, 0]), not in the two guests'. The tally is in the rows below; one more green run of the same suite on the same commit stands in 1231_200857_people-p4tip_gt9. Two games run at a time beside it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_first_evening_keys (run_01) | 4904c836 | pass | 253 | 6.5 | 0 |
