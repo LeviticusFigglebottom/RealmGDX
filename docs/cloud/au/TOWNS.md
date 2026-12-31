@@ -45,9 +45,9 @@ By the move keys, the same way at the same minutes (ten in the morning to noon, 
 | clicks | 1 | 0 | 0 | 0 |
 | looks against the order | 6615 | 4253 | 0 | 3 |
 
-Under the numbers: "others' steps" and "without beds and music" count his own steps too where they last. After, the three looks against the order are the inn's murmur 10.8 to 11.6 m from its guests as he walked away: mended since (it now ends with the distance), held by a test, **not walked again**.
+His own steps are in "without beds and music", and now and then in "others' steps" (a step sounds on where he has already left). After, the three looks against the order are the inn's murmur 10.8 to 11.6 m from its guests as he walked away: mended since (it now ends with the distance), held by a test, **not walked again**.
 
-**What to know:** in Evebrook one or two people more or less stand about between two runs, so a second or two differs; a workshop's stroke was heard in few looks there, before as after. No city was walked (memory of this machine), no rain, no market day, no siege, no inn from within.
+**What to know:** two runs are not the same to the second, for its people do not stand alike twice; a workshop's stroke was heard in few looks there, before as after. No city was walked (memory of this machine), no rain, no market day, no siege, no inn from within.
 
 ## Four clips for the owner's ear, 24 s each
 | Clip | What |
