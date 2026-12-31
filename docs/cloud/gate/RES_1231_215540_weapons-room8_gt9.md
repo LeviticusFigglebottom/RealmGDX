@@ -6,6 +6,8 @@
 
 **test_whole_or_gone went back again: WG2 is new.** On 7126e1a2 (room7) two rows were red, both WG8 at 0.45 s; here WG8 is 0.47 s and WG2 is red four times: he is drawn, faded 0.85 and own view 0.38, while the lens is 0.29 m (looking round on the stair) and 0.35 m (looking round in the passage) from the line of his body, where 0.5 m is asked; 21 and 18 ticks.
 
+**test_room_lens too: green on 7126e1a2 (room7), five rows red here.** In the small house the view goes over to his own eyes 37 to 39 % of the time and changes seven times (three are allowed), and with his back to the wall it is his own view where he should be in the picture (RL4). Room7 stands better than room8 in both suites.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_whole_or_gone | b9f840b9 | **FAIL** rc=6 | 166 | 3.5 | 0 |
