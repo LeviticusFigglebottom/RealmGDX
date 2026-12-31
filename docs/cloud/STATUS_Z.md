@@ -12,12 +12,13 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 | the first evening by keys | 14 of 15: FE3, the lens is set once anew in Marta's talk; old, INTERFACE's |
 | test_creatures | 1319 of 1320: BAKED, 36 kinds stale. **Lead: the bake** |
 
-**Still running, not a condition of the name:** road_post_pays, collectors_live and the fourteen suites not run since the last joins. A red that lies in the game is cured on `cloud-z-p4`.
+**Run after the name, 20:02 UTC:** green: W's road_post_pays, collectors_live, we_shelter_journey, key_as_told, db_bosses_e2e, voice_choice, ride_to_barrow, life_dungeon_defeat, vault_fight, guild_live, sk_schools, sk_magic_town, sk_house_burns. Red: `test_place_shortcuts` PS6, the test's (the new country has no battlefield; mended on `cloud-z-p4`); `test_we_horse_keys` PLANTED, known, the test's (WE); **`test_n_rv_words_e2e` THEFT 1, perhaps the game's:** at the first theft "who saw you" is not among the notices; written to INTERFACE.
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
 ### OPEN: `claude/cloud-z-p4` 0a8f14d04dd11633a07f525b29f1c9851504a5e1
 Batch 11 as named + DB's `cloud-db-p4` ac0ba3a634 (halls, lords, the king's barrow, ten names, signs), as DB joined it but **not yet READY by DB's word**. Lints green on it one by one (theme, literal, list guard, shader, bus, dll, l10n, key usage, fork drift); **no game has run on it by me.** QA: not yet, I write when.
+**Goes before all others, by the lead's word:** the magic record a load drops (QUESTS' one line in `valley_session.gd`, a676663a59), as soon as SK has proved it.
 **What I take: a sha with the word READY.** Order when they come: INTERFACE (`prod-pointer`, not T's beside it), DUNGEONS' king, N, PEOPLE, WEAPONS, MOTION, CREATURES, ROOMS, QUESTS, MQ, AU, T. Tried together at 18:55 UTC: only small clashes (written to the five it concerns). X's rooms, stall and join14 are held as W asks (they carry baae5cedf1).
 
 **2026-12-31 17:50 UTC: new Z session started.** Read: the lead's order of 31 December and the handoff below. Batch 11's tip now also holds SK's javelin (8729b8354d with cc211a482f, `cloud-sk-people-p4`) and CREATURES' 82822a1f63; no clash. Now: every script loads, the first evening whole, people_harm, the tools list and the suites never run since the last joins. Then batch 11 is named as the base and `claude/cloud-z-p4` opens. **If another Z session still runs, write it here.**
