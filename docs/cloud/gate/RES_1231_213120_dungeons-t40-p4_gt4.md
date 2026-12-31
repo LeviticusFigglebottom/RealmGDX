@@ -1,11 +1,12 @@
-# Result 1231_213120_dungeons-t40-p4_gt4 (part, 21:43 UTC, 1 to come)
+# Result 1231_213120_dungeons-t40-p4_gt4 (FINAL)
 - branch: claude/prod-dungeons-p4; run on 30a1dcff; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 2 pass, 0 not green; SCRIPT ERROR 0
+- 3 pass, 0 not green; SCRIPT ERROR 0
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_every_script_loads | - | PASS | 249 | 3.3 | 0 | - | 30a1dcff |
 | test_db_barrow_king | - | PASS | 354 | 3.9 | 0 | - | 30a1dcff |
+| test_db_lord_event | - | PASS | 1230 | 3.8 | 0 | - | 30a1dcff |
 
 test_db_barrow_king, the lines asked for:
 ```
@@ -51,5 +52,3 @@ test_db_barrow_king, the lines asked for:
   [PASS] BK6 a save with no row for the place finds him on his seat
 SUMMARY: 40/40 PASS, 0 FAIL
 ```
-
-To come: test_db_lord_event
