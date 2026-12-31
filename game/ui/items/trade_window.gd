@@ -384,7 +384,11 @@ func _show(g: GridContainer, piles: Array[Dictionary], bare: String) -> Array[Di
 		r.focus_entered.connect(func() -> void:
 			_focus = key
 			_choose(it, mine))
-		r.mouse_entered.connect(func() -> void: _choose(it, mine))
+		r.mouse_entered.connect(func() -> void:
+			_choose(it, mine)
+			if planted_passing_chooses and not (give.is_empty() and take.is_empty()):      # tests only
+				give.assign([it.item_id] if mine else [])
+				take.assign([] if mine else [it]))
 		r.pressed.connect(func() -> void: lay(key, 1))
 		r.asked.connect(func(what: StringName, _s: ItemSocket) -> void:
 			if what == &"drop":

@@ -137,14 +137,10 @@ func _counter() -> void:
 		g.ledger.remove_item(0, i)
 
 
-func _at(c: Control) -> Vector2:
-	return Mouse.seen_rect(c).get_center()
-
-
 func _click(c: Control, shift := false) -> void:
-	if not await Mouse.bring(root, c):
-		u.check(false, "the wheel brings it up", c)
-	await Mouse.click(root, _at(c), MOUSE_BUTTON_LEFT, shift)
+	var why: String = await Mouse.click(root, c, shift)
+	if why != "":
+		u.check(false, "the pointer gets hold of it: " + why, c)
 	await _frames()
 
 
@@ -174,7 +170,7 @@ func _window() -> void:
 	var thing: ItemModel = their[0]["items"][0]
 	await _click(first)
 	u.check(tw.take == _things([thing]), "TW1 one click lays one on the counter", tw.take.size())
-	Mouse.motion(root, _at(second))
+	await Mouse.glide(root, Mouse.seen_part(second, root).get_center())
 	await _frames()
 	if planted:
 		tw.take.assign([tw._pick])
