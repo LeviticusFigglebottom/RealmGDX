@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/life/count_lives.gd -- --seeds=4 --towns=3
 
 const PF := preload("res://tests/pr/pr_first_seeds.gd")
+var ages := {}      # role -> the age of the one a way to begin would take (the first of the list)
 const ROLES := ["ruler", "heir", "noble", "official", "priest", "merchant", "artisan", "guard", "beggar"]
 
 
@@ -52,6 +53,7 @@ func _go() -> void:
 		print("  .. ", p)
 	for role2: String in ROLES:
 		print("LIFE %-9s %s" % [role2, JSON.stringify(sum.get(role2, {}))])
+	print("AGES ", JSON.stringify(ages))
 	quit(0)
 
 
@@ -65,6 +67,8 @@ func _note(sum: Dictionary, role: String, p: String, ch: Object, c: Dictionary, 
 		if yes:
 			_add(sum, role, k)
 	a.call("lives", true)
+	a.call("first_of_role_over_60", int(c.get("age", 0)) > 60)
+	(ages.get_or_add(role, []) as Array).append(int(c.get("age", 0)))
 	var sp := int(c.get("spouse", 0))
 	a.call("spouse", who.has(sp))
 	a.call("spouse_here", who.has(sp) and int(who[sp]["residence"]) == int(st["id"]))
