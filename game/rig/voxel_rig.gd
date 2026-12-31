@@ -1171,7 +1171,7 @@ const CLOAK_TURNS_TO := 2.0                 # m/s: who runs does not wait for a 
 ## his next step is on its way, and freely once he stands. Where it meets him it swings out once more, a little.
 const CLOAK_SWINGS := [7.0, 6.2, 5.4]      # 1/s
 const CLOAK_DAMPS := 0.45
-const CLOAK_BACK_IN := Vector2(9.0, 0.40)  # rad/s: standing, going
+const CLOAK_BACK_IN := Vector2(9.0, 0.36)  # rad/s: standing, going
 const CLOAK_FREE := 0.10                   # m: from so far under its hem a foot begins to bear on it
 const CLOAK_MEETS := 0.75                  # so much of its pace it keeps then
 static var cloak_stiff := false            # a planted fault: one straight board that comes in slowly (test_cloak_falls)
@@ -1182,7 +1182,7 @@ const CLOAK_FLARES := Vector2(0.5, 0.16)  # for each rad his pace slants it, and
 ## that: stretched from the shoulders to what stands out furthest, and hanging on from there. So no link hangs steeper than the one
 ## under it, and between two of them it bends no more than CLOAK_BENDS.
 const CLOAK_BENDS := 0.30                  # rad
-const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.05), Vector2(2.8, 0.28), Vector2(5.0, 0.44)]      # m/s -> rad
+const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.02), Vector2(2.8, 0.28), Vector2(5.0, 0.44)]      # m/s -> rad
 ## In the saddle he is carried faster than he runs: at a trot it hangs down over her croup and swings as he rises, from the canter on the
 ## pace takes it, and at the gallop it streams.
 const RIDE_SLANTS := [Vector2(0.0, 0.0), Vector2(6.6, 0.06), Vector2(8.4, 0.30), Vector2(11.0, 0.72)]
