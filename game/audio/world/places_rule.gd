@@ -10,6 +10,7 @@ const X_HOUR := 0
 const X_NIGHT := 1
 const X_GUST := 3
 const X_SHUT := 8
+const X_TOWN := 9
 const X_HUSH := 15
 const X_SWELL := 17
 const X_EBB := 18
@@ -172,6 +173,12 @@ func call_level(id: String, x: PackedFloat64Array, season: String, weather: Stri
 	return g * r.kind.level(x, season, weather) if g > 0.0 and r.kind != null else g
 
 
+## So many loops may sound at once; among houses fewer, for a quiet bed.
+func most(x: PackedFloat64Array) -> int:
+	var n := int(rule.get("max_loops", 10))
+	return mini(n, int(rule.get("town_loops", n))) if x[X_TOWN] >= float(rule.get("town_from", 0.75)) else n
+
+
 ## The loops one would hear: layer -> amplitude, the loudest `max_loops` of those above the floor.
 func heard(place: String, x: PackedFloat64Array, season: String, weather: String) -> Dictionary:
 	var under := is_under(place)
@@ -183,7 +190,7 @@ func heard(place: String, x: PackedFloat64Array, season: String, weather: String
 			rows.append([g, key])
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
 	var out: Dictionary = {}
-	for i in mini(rows.size(), int(rule.get("max_loops", 10))):
+	for i in mini(rows.size(), most(x)):
 		out[rows[i][1]] = rows[i][0]
 	return out
 

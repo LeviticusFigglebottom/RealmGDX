@@ -2,6 +2,7 @@
   "_doc": "The mix desk (game/audio/world/mix_desk.gd): who gives way to whom. A state that holds asks each bus for an offset in dB; of several states the deepest offset wins, they do not add up. `in_s` and `out_s` are the times to go there and to come back. Order of importance: speech, danger, what the player did, the world, music.",
   "states": {
     "speech": {"offsets_db": {"Music": -8.0, "Ambience": -5.0, "SFX": -3.0}, "in_s": 0.18, "out_s": 1.2, "hold_s": 0.5},
+    "talk": {"offsets_db": {"Music": -10.0, "Ambience": -14.0, "SFX": -8.0}, "in_s": 0.25, "out_s": 1.5, "hold_s": 0.5},
     "danger": {"offsets_db": {"Ambience": -4.0}, "in_s": 0.4, "out_s": 6.0, "hold_s": 2.0},
     "alarm": {"offsets_db": {"Music": -12.0, "Ambience": -3.0}, "in_s": 0.25, "out_s": 4.0, "hold_s": 0.0},
     "paused": {"offsets_db": {"Ambience": -8.0, "SFX": -12.0, "Music": -4.0}, "in_s": 0.25, "out_s": 0.5, "hold_s": 0.0},

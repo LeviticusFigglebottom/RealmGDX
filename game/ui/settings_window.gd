@@ -62,6 +62,7 @@ const PREF_LABELS := {
 	"audio.sfx_volume": "settings.sound_effects_volume",
 	"audio.voice_volume": "settings.audio_voice",
 	"audio.ambience_volume": "settings.world_ambience_volume",
+	"audio.passing_voices": "settings.voices_in_passing",
 	"input.mouse_sensitivity": "settings.input_sensitivity",
 	"input.invert_y": "settings.invert_look_up_and_down",
 	"input.gamepad_deadzone": "settings.controller_stick_deadzone",
@@ -111,6 +112,7 @@ const PREF_DOCS := {
 	"audio.sfx_volume": "settings.footsteps_steel_hearths_and_the",
 	"audio.voice_volume": "settings.spoken_dialogue_and_the_voices",
 	"audio.ambience_volume": "settings.wind_rain_birdsong_and_room",
+	"audio.passing_voices": "settings.a_murmur_without_words_from",
 	"input.mouse_sensitivity": "settings.how_quickly_the_view_turns_when",
 	"input.invert_y": "settings.push_forward_to_look_down_for",
 	"input.gamepad_deadzone": "settings.ignores_slight_thumbstick_drift",
@@ -169,6 +171,8 @@ const ENUM_LABELS := {
 	"directional": "settings.directional",
 	"low": "settings.low",
 	"full": "settings.full",
+	"few": "settings.few",
+	"many": "settings.many",
 }
 const QUALITY_PRESETS: Array[String] = ["Low", "Medium", "High", "Ultra"]  # l10n: ok (ids; the list asks settings.quality.* / settings.fps.*)
 const FPS_CAP_VALUES: Array[int] = [0, 30, 60, 90, 120, 144]

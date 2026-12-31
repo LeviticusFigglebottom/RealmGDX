@@ -31,6 +31,7 @@ const _PREF_EXISTING_LABELS := {
 	"audio.sfx_volume": "settings.audio_sfx",
 	"audio.voice_volume": "settings.audio_voice",
 	"audio.ambience_volume": "settings.audio_ambience",
+	"audio.passing_voices": "settings.voices_in_passing",
 	"input.mouse_sensitivity": "settings.input_sensitivity",
 	"input.invert_y": "settings.input_invert_y",
 	"input.gamepad_deadzone": "settings.input_deadzone",

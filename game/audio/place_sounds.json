@@ -519,48 +519,15 @@
    "bytes": 159565
   },
   {
-   "name": "pl_town_day",
+   "name": "pl_town_air",
    "kind": "amb",
-   "seconds": 25.125,
-   "prompt": "a town at work, heard whole from afar",
+   "seconds": 28.725,
+   "prompt": "the quiet air between a town's houses",
    "category": "place",
    "covers": [],
    "ext": "ogg",
    "generator": "tools/audio_synth/place_sounds.py",
-   "bytes": 87756
-  },
-  {
-   "name": "pl_town_market",
-   "kind": "amb",
-   "seconds": 20.4,
-   "prompt": "a market day heard whole from afar",
-   "category": "place",
-   "covers": [],
-   "ext": "ogg",
-   "generator": "tools/audio_synth/place_sounds.py",
-   "bytes": 78235
-  },
-  {
-   "name": "pl_town_evening",
-   "kind": "amb",
-   "seconds": 23.55,
-   "prompt": "a town in the evening, few voices",
-   "category": "place",
-   "covers": [],
-   "ext": "ogg",
-   "generator": "tools/audio_synth/place_sounds.py",
-   "bytes": 79324
-  },
-  {
-   "name": "pl_town_night",
-   "kind": "amb",
-   "seconds": 19.05,
-   "prompt": "a town asleep",
-   "category": "place",
-   "covers": [],
-   "ext": "ogg",
-   "generator": "tools/audio_synth/place_sounds.py",
-   "bytes": 70572
+   "bytes": 102876
   },
   {
    "name": "pl_town_siege",

@@ -36,6 +36,7 @@ class Folk extends RefCounted:              # as much of an agent as the layer l
 	var age := "adult"
 	var act := {}
 	var cycle_main := true
+	var drawn := true
 
 
 func _initialize() -> void:
@@ -67,6 +68,7 @@ func _run() -> void:
 	_steps()
 	_blows()
 	_hands_follow_the_pose()
+	_one_trade()
 	_others_feet()
 	_doors()
 	_crowds()
@@ -133,6 +135,11 @@ func _manifest() -> void:
 	for v: Variant in (c["works"] as Dictionary).values():
 		if v is Array:
 			need.append(String(v[0]))
+	for row: Array in c["town"]["murmur"]:
+		need.append(String(row[1]))
+	for k: String in ["market", "inn", "council"]:
+		need.append(String(c["crowd"][k]["cue"]))
+	_check(["murmur_few", "murmur_some"].all(func(m: String) -> bool: return Voice._first("pe_" + m) == 0), "the murmurs are read first: a town is met in the first minute")
 	for k: String in (c["doors"]["ways"] as Dictionary).values() + (c["doors"]["out"] as Dictionary).values():
 		need.append("pe_door_" + k)
 	for k: String in (c["host"]["horn"] as Dictionary).values():
@@ -380,6 +387,58 @@ func _offsets(kind: StringName, row: Dictionary, truth: Array[float], clock: flo
 	return out
 
 
+## Out of doors one trade at a time, the one he passes.
+func _one_trade() -> void:
+	_quiet()
+	f.pos = Vector3.ZERO
+	f.place = SoundFacts.TOWN
+	pv._bouts.clear()
+	var smith := Folk.new()
+	smith.eid = 71
+	smith.pose_kind = &"hammer"
+	smith.pos = Vector3(6, 0, 0)
+	var sweeper := Folk.new()
+	sweeper.eid = 72
+	sweeper.pose_kind = &"sweep"
+	sweeper.pos = Vector3(9, 0, 0)
+	pv.ears.folk = [smith, sweeper]
+	pv.ears.works = [{"id": "w1", "kind": "weaver", "pos": Vector3(12, 1, 0), "n": 1}, {"id": "w2", "kind": "sawmill", "pos": Vector3(30, 1, 0), "n": 2}]
+	var heard := func(seconds: float) -> Dictionary:
+		pv.said.clear()
+		for i in roundi(seconds * 60.0):
+			smith.t += 1.0 / 60.0
+			sweeper.t += 1.0 / 60.0
+			pv.tick(1.0 / 60.0, f)
+		var by := {}
+		for r: Dictionary in pv.said:
+			by[r["base"]] = int(by.get(r["base"], 0)) + 1
+		return by
+	var at_smith: Dictionary = heard.call(20.0)
+	_check(at_smith.keys() == ["pe_tool_anvil"], "beside the smith only his hammer: %s" % [at_smith])
+	f.pos = Vector3(8.8, 0, 0)                              # nearer to the sweeper by more than two metres
+	var between: Dictionary = heard.call(5.0)
+	f.pos = Vector3(7.8, 0, 0)
+	_check(between.keys() == ["pe_tool_sweep"] and (heard.call(5.0) as Dictionary).keys() == ["pe_tool_sweep"], "a little nearer to the other it does not change back: %s" % [between])
+	f.pos = Vector3(14, 0, 0)
+	var weaver: Dictionary = heard.call(40.0)
+	_check(weaver.keys() == ["pe_tool_loom"], "farther on the weaver's loom, and it alone: %s" % [weaver])
+	f.pos = Vector3(60, 0, 0)
+	_check((heard.call(30.0) as Dictionary).is_empty(), "thirty metres from the saw it is not heard")
+	f.pos = Vector3(10.5, 0, 0)                             # planted: with everybody's work at once two or three are heard, and it is caught
+	pv._bouts.clear()
+	var all := {}
+	for k: String in ["hand:71", "hand:72", "house:w1"]:
+		pv._trade = k
+		pv._bouts["w1"] = 0.0
+		pv._work_behind_walls()
+		all[k] = pv._queue.size()
+	_check(int(all["house:w1"]) > int(all["hand:72"]), "planted: whose turn it is decides, not who works: %s" % [all])
+	pv._queue.clear()
+	pv.ears.works = []
+	pv.ears.folk = []
+	f.pos = Vector3.ZERO
+
+
 func _others_feet() -> void:
 	_quiet()
 	pv.ears.folk = []
@@ -396,7 +455,7 @@ func _others_feet() -> void:
 		if r["cls"] == &"step":
 			who[r["key"]] = int(who.get(r["key"], 0)) + 1
 	var guard := pv.said.filter(func(r: Dictionary) -> bool: return String(r["base"]).ends_with("_heavy"))
-	_check(who.size() == 5 and int(who.values().max()) <= 9 and int(who.values().min()) >= 5, "of eight walkers the nearest five are heard, at 1.4 m/s about two steps a second: %s" % [who])
+	_check(who.size() == 2 and int(who.values().max()) <= 9 and int(who.values().min()) >= 5, "of eight walkers the nearest two are heard, at 1.4 m/s about two steps a second: %s" % [who])
 	_check(guard.size() > 3 and pv.said.any(func(r: Dictionary) -> bool: return r["base"] == "pe_gear_mail"), "the one with the spear steps heavily, in mail")
 	for a: Folk in pv.ears.folk:
 		a.speed_now = 0.0
@@ -426,35 +485,118 @@ func _doors() -> void:
 	f.dungeon_kind = ""
 
 
+## A street of people: `rows` is [x, how many stand together there, walking].
+func _street(rows: Array) -> void:
+	pv.ears.folk = []
+	for row: Array in rows:
+		for i in int(row[1]):
+			var a := Folk.new()
+			a.eid = 200 + pv.ears.folk.size() * 3
+			a.pos = Vector3(float(row[0]), 0, 0.3 * i)
+			a.speed_now = 1.4 if row.size() > 2 else 0.0
+			pv.ears.folk.append(a)
+	pv.ears.folk.sort_custom(func(p: Folk, q: Folk) -> bool: return p.pos.length() < q.pos.length())
+	pv.ears.folk_n = pv.ears.folk.size()
+	pv.ears.folk_wide = pv.ears.folk.size()
+
+
+## The murmurs that sound now: [cue, metres from him, dB with his distance in it].
+func _murmur() -> Array:
+	var out: Array = []
+	for l: Dictionary in pv._murmurs:
+		if float(l["lin"]) * float(l["near"]) > 0.0002:
+			out.append([String(l["cue"]), ((l["who"] as Object).get(&"pos") as Vector3).distance_to(f.pos), linear_to_db(float(l["lin"]) * float(l["near"]))])
+	return out
+
+
 func _crowds() -> void:
-	var got := {}
 	f.hour = 11.0
-	for n: int in [1, 3, 10, 30, 100]:
+	f.pos = Vector3.ZERO
+	f.place = SoundFacts.TOWN
+	bank.bind_prefs(ClientPrefsStore.new())
+	_check(pv.passing() == "off", "made-up voices in passing are off until he asks for them")
+	_quiet()
+	_street([[3.0, 1]])
+	_go(6.0)
+	_check(_murmur().is_empty(), "one alone murmurs nothing")
+	_street([[3.0, 3], [7.0, 4], [8.5, 3], [30.0, 40]])
+	_go(6.0)
+	var m := _murmur()
+	_check(m.size() == 2 and float(m[0][1]) < 5.0 and float(m[1][1]) >= 5.0 and float(m[1][1]) <= 10.0 and float(m[0][2]) > float(m[1][2]) + 3.0, "of four groups two are heard, one near and one afar, that one softer: %s" % [m])
+	_check(pv._murmurs.all(func(l: Dictionary) -> bool: return (l["player"] as Node3D).global_position.distance_to(((l["who"] as Object).get(&"pos") as Vector3) + Vector3.UP * 1.55) < 0.01), "each at the mouth of one of them")
+	_check(pv._murmurs.all(func(l: Dictionary) -> bool: return (l["player"] as AudioStreamPlayer3D).max_db <= -6.0), "and held down, though his lens stand beside that mouth")
+	# He walks up to a pair, past it and away: one murmur all the way, from the same mouth, louder and softer without a break.
+	_street([])
+	_go(6.0)
+	_street([[0.0, 2]])
+	var mouths := {}
+	var holes := 0
+	var tops: Array[float] = []
+	for i in 160:
+		f.pos = Vector3(-9.0 + 0.1125 * i, 0, 0)
+		pv.ears.folk.sort_custom(func(p: Folk, q: Folk) -> bool: return p.pos.distance_to(f.pos) < q.pos.distance_to(f.pos))
+		_go(0.08)
+		var now_ := _murmur()
+		if now_.is_empty() and i > 25 and i < 140:
+			holes += 1
+		for l: Dictionary in pv._murmurs:
+			if l["who"] != null:
+				mouths[(l["who"] as Folk).eid] = true
+		tops.append(float(now_[0][2]) if not now_.is_empty() else -80.0)
+	_check(holes == 0 and mouths.size() == 1 and tops[80] > tops[14] + 6.0 and tops[80] > tops[148] + 6.0, "he walks by a pair: one murmur from one mouth, without a hole (%d holes, %d mouths, %.0f / %.0f / %.0f dB)" % [holes, mouths.size(), tops[14], tops[80], tops[148]])
+	f.pos = Vector3.ZERO
+	_street([[11.0, 30], [30.0, 40]])
+	_go(6.0)
+	_check(_murmur().is_empty(), "past ten metres nothing, however many they are")
+	var at_edge := Voice.near_gain(10.0, 2.5, 10.0)
+	_check(at_edge == 0.0 and Voice.near_gain(2.0, 2.5, 10.0) == 1.0 and Voice.near_gain(6.0, 2.5, 10.0) < 0.6, "it fades on the way there")
+	_street([[3.0, 5, true]])
+	_go(6.0)
+	_check(_murmur().is_empty(), "who walks by does not stand and murmur")
+	_street([[3.0, 5]])
+	for a: Folk in pv.ears.folk:
+		a.drawn = false
+	_go(6.0)
+	_check(_murmur().is_empty(), "whom nobody draws nobody hears")
+	# Planted: the old way, a murmur in the middle of everybody within 55 metres.
+	var middle := Vector3(15, 0, 0)
+	_check(pv.ears.folk.all(func(a: Folk) -> bool: return a.pos.distance_to(middle) > 2.2), "planted: a murmur in the middle of all stands at nobody's mouth, and the measure of the walk says so")
+	# Under a talk.
+	_street([[3.0, 3], [7.0, 3]])
+	_go(6.0)
+	_check(_murmur().size() == 2, "they murmur again")
+	pv.later(0.3, &"tool", "pe_tool_anvil", Vector3(3, 0, 0))
+	f.talking = true
+	_go(0.5)
+	_check(_murmur().is_empty() and pv._queue.is_empty(), "a talk opens: within half a second no murmur, and no stroke on its way")
+	var n0 := pv.said.size()
+	for c: StringName in [&"step", &"tool", &"work", &"voice", &"door"]:
+		pv.play(c, "pe_tool_anvil", Vector3(2, 0, 0), {"key": "talk"})
+	_go(8.0)
+	_check(pv.said.size() == n0 and int(pv.refused["talk"]) >= 5, "and while it is open nothing of theirs begins")
+	pv.play(&"bell", "pe_bell_small", Vector3(2, 0, 0))
+	_go(0.2)
+	_check(pv.said.size() == n0 + 1, "a bell still rings")
+	f.talking = false
+	# A few syllables, only for him who wants them.
+	var syl := {}
+	for mode: String in ["off", "few", "many"]:
+		bank._prefs.set_pref(0, "audio.passing_voices", mode)
 		_quiet()
 		pv._throat.clear()
-		pv.ears.folk = []
-		for i in mini(n, 90):
-			var a := Folk.new()
-			a.eid = 200 + i * 3
-			a.pos = Vector3(2.0 + 0.1 * i, 0, 1)
-			pv.ears.folk.append(a)
-		pv.ears.folk_n = n
-		pv.ears.folk_wide = n
-		pv.ears.folk_at = Vector3(3, 0, 1)
-		_go(20.0)
-		got[n] = [String(pv._loops[0]["cue"]), pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] == &"voice").size(), linear_to_db(maxf(float(pv._loops[0]["lin"]), 0.0001))]
-	_check(got[1][0] == "" and got[1][1] == 0, "one alone says nothing")
-	_check(got[3][0] == "" and got[3][1] >= 2 and got[3][1] <= 10, "three: now and then a few syllables (%d in 20 s)" % got[3][1])
-	_check(got[10][0] == "pe_crowd_10" and got[30][0] == "pe_crowd_30" and got[100][0] == "pe_crowd_100" and got[10][2] < got[30][2] and got[30][2] < got[100][2], "ten, thirty, a hundred: another loop each and louder: %s" % [got])
+		pv._voice_at = 0.0
+		_go(120.0, 0.05)
+		syl[mode] = pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] == &"voice").size()
+	_check(syl["off"] == 0 and syl["few"] >= 2 and syl["few"] <= 9 and syl["many"] > syl["few"], "syllables in two minutes: %s" % [syl])
+	bank._prefs.set_pref(0, "audio.passing_voices", "off")
 	f.market_day = true
+	_street([[4.0, 9]])
 	_go(8.0)
-	_check(String(pv._loops[0]["cue"]) == "pe_crowd_market", "on market day it is the market")
+	_check(_murmur().size() == 1 and _murmur()[0][0] == "pe_crowd_market", "on market day, by nine who stand together, it is the market: %s" % [_murmur()])
 	f.market_day = false
-	pv.ears.folk = []
-	pv.ears.folk_n = 0
-	pv.ears.folk_wide = 0
+	_street([])
 	_go(8.0)
-	_check(String(pv._loops[0]["cue"]) == "" and pv.voices() == 0, "all gone: silence (%s, %d)" % [pv._loops[0]["cue"], pv.voices()])
+	_check(_murmur().is_empty() and pv.voices() == 0, "all gone: silence (%d)" % pv.voices())
 	# No throat twice within again_s, whoever asks.
 	pv._throat.clear()
 	var last := {}
@@ -480,7 +622,16 @@ func _crowds() -> void:
 	pv.ears.inn = {"pos": Vector3(4, 0, 4), "n": 9}
 	f.hour = 20.0
 	_go(6.0)
-	_check(String(pv._loops[1]["cue"]) == "pe_crowd_inn", "the inn in the evening")
+	_check(String(pv._loops[1]["cue"]) == "", "in the street before it the inn's room is not heard")
+	f.place = SoundFacts.INSIDE
+	_go(6.0)
+	_check(String(pv._loops[1]["cue"]) == "pe_crowd_inn", "in the inn in the evening it is")
+	var in_it := float(pv._loops[1]["near"])
+	f.pos = Vector3(16, 0, 4)
+	_go(0.05)
+	_check(in_it == 1.0 and float(pv._loops[1]["near"]) == 0.0, "twelve metres from its guests it is gone at once, not when it has faded")
+	f.pos = Vector3.ZERO
+	f.place = SoundFacts.OPEN
 	pv.ears.inn = {}
 	pv.ears.battle = {"pos": Vector3(30, 0, 0), "n": 25, "culture": "imperial"}
 	_go(8.0)
@@ -554,6 +705,26 @@ func _bells() -> void:
 	f.hour = 0.1
 	_go(3.0)
 	_check(pv.said.is_empty(), "no bell strikes in the night")
+	f.hour = 11.9
+	_go(0.5)
+	f.talking = true
+	f.hour = 12.1
+	_go(3.0)
+	_check(pv.said.is_empty() and pv._queue.is_empty(), "no hour is struck into a talk")
+	f.talking = false
+	pv.ears.towns[0]["bell"] = Vector3(4, 8, 0)             # right under it
+	_quiet()
+	f.hour = 14.9
+	_go(0.5)
+	f.hour = 15.1
+	_go(1.0)
+	var hour_top: float = pv._far.slice(Voice.FAR_PLAYERS).filter(func(q: AudioStreamPlayer3D) -> bool: return q.stream != null).map(func(q: AudioStreamPlayer3D) -> float: return q.max_db).min()
+	pv._queue.clear()
+	pv.ring("alarm", pv.ears.towns[0])
+	_go(1.0)
+	var call_top: float = pv._far.slice(Voice.FAR_PLAYERS).map(func(q: AudioStreamPlayer3D) -> float: return q.max_db).max()
+	_check(hour_top <= -9.0 and call_top >= 3.0, "right under the bell the hour is held down (%.0f dB), a call for help is not (%.0f dB)" % [hour_top, call_top])
+	_quiet()
 	f.hour = 14.0
 	_go(0.3)
 

@@ -221,12 +221,24 @@ func _make(kind: StringName, text: String, n: int) -> Dictionary:
 
 func _sound(job: Dictionary) -> void:
 	WorkerThreadPool.wait_for_task_completion(int(job.task))        # (it is done: this gives the task back)
+	if not _wanted(job.kind):
+		return
 	if _player != null and _player.is_inside_tree():
 		_player.stream = (job.out as Array)[0]
 		_player.bus = bus_of(job.kind)
 		_player.volume_db = float(LEVEL_DB.get(job.kind, -6.0))
 		_follow()
 		_player.play()
+
+
+## Breath and pain are always heard. Words without words (his greeting) only when the player wants made-up voices at all
+## (audio.passing_voices); else the caption alone says them. Where no SoundBank is, nobody has been asked.
+func _wanted(kind: StringName) -> bool:
+	if kind in BREATH:
+		return true
+	if (sound_bank == null or not is_instance_valid(sound_bank)) and actor != null:
+		sound_bank = _find_bank()
+	return sound_bank == null or not is_instance_valid(sound_bank) or sound_bank.passing_voices(slot) != "off"
 
 
 ## Speaks a bark in the character's voice. `text` empty: the kind's own line. Returns the bark row.

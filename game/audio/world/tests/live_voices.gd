@@ -69,6 +69,7 @@ func _run() -> void:
 		quit(1)
 		return
 	s = ws.layer(&"score") as ScoreVoice
+	v.sound_bank._prefs.set_pref(0, "audio.passing_voices", "many")      # off by default: here they are asked for
 	v.set_live_weather("clear")
 	await p.idle(2.0)
 	v.ai_director.gate.said.connect(_on_said)
