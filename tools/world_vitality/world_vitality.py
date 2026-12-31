@@ -16,6 +16,7 @@ Each figure is checked against the bands in BANDS (docs/VISION.md section 4.2). 
 misses a band in more seeds than BANDS["seed_tolerance"] allows.
 
   python3 tools/world_vitality/world_vitality.py --cli chronicle/build/linux/chronicle_cli --out docs/WORLD_VITALITY.md
+  python3 tools/world_vitality/world_vitality.py --player ...    # the same soak while somebody who does nothing lives in the world
 """
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ import re
 import statistics
 import subprocess
 import sys
+import threading
 
 PRESETS = ["old_empire", "dark_age", "frontier_colonies", "free_cities", "shattered_provinces", "daggerfall_classic"]
 CHECKPOINTS = [10, 50, 100, 200, 300]
@@ -82,6 +84,28 @@ STANDING_PROBES = ["player", "ruler", "claimant"]
 # year 100, and population moves by no more than butterfly_max_pop. A plot that overturns a ruler (or is crushed) is a
 # big cause in the same way.
 BIG_PROBES = ["ruler", "claimant"]
+# --player: somebody joins at the start, lives in the first town to the end and does nothing. A joined player alone switches on the
+# live hazards of the roads, the days of his own town and the elections (World::live_player), which a soak without one never sees.
+# He has slot 1, for the probes' own player is slot 0 and leaves at year 6. A player's body does not age, so he is there to the end.
+STANDING_SCRIPT = "y0 1 join s1\n"
+_RE_STANDING = re.compile(r"^\s+slot 1 person \S+ active\b", re.M)
+_RE_LOST = re.compile(r"caravans lost (\d+)")
+_RE_PEOPLED = re.compile(r"^towns with people at year \d+: (\d+)$", re.M)
+
+
+def with_player(probe: str | None) -> list[str]:
+    """The arguments of a probe's run (None: the untouched one) with the standing player in the world."""
+    args, script = list(PROBES.get(probe, [])), STANDING_SCRIPT
+    if args[:1] == ["--players"]:                    # the CLI takes one script: his line goes before the probe's own
+        with open(args[1], encoding="utf-8") as fh:
+            script += fh.read()
+        args = []
+    path = os.path.join(tempfile.gettempdir(), "world_vitality_with_player_%s_%d.txt" % (probe or "base", os.getpid()))
+    if not os.path.exists(path):
+        with open(path + ".%d" % threading.get_ident(), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(script)
+        os.replace(fh.name, path)
+    return args + ["--players", path]
 
 BANDS = {
     "seed_tolerance": 1,          # a preset may miss a band in at most this many seeds
@@ -135,19 +159,23 @@ _RE_REALM = re.compile(r"^\s{2}(.+?)\s{2,}settlements\s+(\d+)\s+pop\s+(\d+).*?ru
 SETS: list[str] = []          # --set key=value knobs for every run (e.g. world.generator=v2)
 
 
-def run_cli(cli: str, root: str, preset: str, seed: int, years: int, probe: str | None) -> dict:
+def run_cli(cli: str, root: str, preset: str, seed: int, years: int, probe: str | None, player: bool = False) -> dict:
     cmd = [cli, "--preset", os.path.join(root, "data/config/presets", preset + ".json"), "--seed", str(seed),
            "--years", str(years), "--quiet", "--summary", "--prices", "all", "--threads", "2"]
     for kv in SETS:
         cmd += ["--set", kv]
-    if probe:
+    if player:
+        cmd += with_player(probe)
+    elif probe:
         cmd += PROBES[probe]
-    else:
+    if not probe:
         cmd += ["--realms-every"]       # per-decade realm sizes for the per-realm rise measure (output only)
     cp = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
     if cp.returncode != 0 or "--- summary at year" not in cp.stdout:
         raise RuntimeError("chronicle_cli failed (%d): %s" % (cp.returncode, " ".join(cmd)))
     out = cp.stdout
+    if player and not _RE_STANDING.search(out):
+        raise RuntimeError("--player: nobody was in the world at the end: " + " ".join(cmd))
     rec = {"pop": 0, "events": 0, "wars": 0, "fallen": 0, "successions": 0, "realms": {}, "rulers": {}, "decades": {}}
     pairs = glut = towns_tools = floor_tools = 0
     dear: dict = {}
@@ -185,6 +213,8 @@ def run_cli(cli: str, root: str, preset: str, seed: int, years: int, probe: str 
         if r and int(r[2]) > 0:
             rec["realms"][r[1].strip()] = int(r[2])
             rec["rulers"][r[1].strip()] = r[4]
+    lost, peopled = _RE_LOST.search(out), _RE_PEOPLED.findall(out)
+    rec["lost"], rec["peopled"] = int(lost[1]) if lost else 0, int(peopled[-1]) if peopled else 0
     rec["glut_share"] = glut / pairs if pairs else 0.0
     rec["ceiling_share"] = sum(d[0] for d in dear.values()) / pairs if pairs else 0.0
     rec["ceiling_by_good"] = {g: d[0] / d[1] for g, d in dear.items()}
@@ -373,6 +403,23 @@ def ceiling(report: dict, presets: list, cps: list) -> list:
     return out
 
 
+def toll(pairs: dict, presets: list, year: int) -> list:
+    """--player: what the standing player's world has by `year` beside the same seed's without him. pairs: {preset: [(without, with)]}.
+    Raises when no figure of any world differs: then he never reached the world, and the soak above it was the old one."""
+    def fig(r: dict) -> list:
+        return [r["turns"].get("famines", 0), r["lost"], r["peopled"], r["pop"]]
+    if all(fig(a) == fig(b) for p in presets for a, b in pairs[p]):
+        raise RuntimeError("--player changed nothing: the worlds with and without a player are the same")
+    out = ["", "## With a player who does nothing", "",
+           "Every figure above is of worlds in which somebody joined at the start, lives in the first town and does nothing. Here beside the same seeds without him, sums over the seeds by year %d." % year, "",
+           "| Preset | Famines without / with | Caravans lost without / with | Towns with people without / with | People without / with |",
+           "| --- | ---: | ---: | ---: | ---: |"]
+    for p in presets:
+        a, b = ([sum(v) for v in zip(*(fig(pair[i]) for pair in pairs[p]))] for i in (0, 1))
+        out.append("| `%s` | %s |" % (p, " | ".join("%d / %d" % x for x in zip(a, b))))
+    return out
+
+
 def render_json(path: str, out: str | None) -> int:
     """Re-renders the Rise and fall table from an earlier --json (rows from before 2026-12-21 lack the turns)."""
     with open(path, encoding="utf-8") as fh:
@@ -402,6 +449,7 @@ def main() -> int:
     ap.add_argument("--set", action="append", default=[], help="knob=value for every run (repeatable)")
     ap.add_argument("--no-probes", action="store_true", help="base runs only (no small causes); for the Rise and fall table")
     ap.add_argument("--render-json", default=None, help="only re-render the Rise and fall table from an earlier --json")
+    ap.add_argument("--player", action="store_true", help="somebody joins at the start of every run and does nothing; adds a table beside the same seeds without him")
     a = ap.parse_args()
     if a.render_json:
         return render_json(a.render_json, a.out)
@@ -420,7 +468,9 @@ def main() -> int:
                         jobs.append((p, s, y, pr))
     res: dict = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as ex:
-        futs = {ex.submit(run_cli, a.cli, a.root, *j): j for j in jobs}
+        futs = {ex.submit(run_cli, a.cli, a.root, *j, player=a.player): j for j in jobs}
+        if a.player:
+            futs.update({ex.submit(run_cli, a.cli, a.root, p, s, cps[-1], None): (p, s, "without") for p in presets for s in seeds})
         for f in concurrent.futures.as_completed(futs):
             res[futs[f]] = f.result()
     report: dict = {}
@@ -556,6 +606,9 @@ def main() -> int:
                 _reach("player"), _reach("ruler"), _reach("claimant")))
     lines += ceiling({p: opening.get(p, []) + report[p] for p in presets}, presets, cps)
     lines += rise_and_fall(report, presets, cps)
+    if a.player:
+        pairs = {p: [(res[(p, s, "without")], res[(p, s, cps[-1], None)]) for s in seeds] for p in presets}
+        lines += toll(pairs, presets, cps[-1])
     lines += ["", "## Verdict", ""]
     bad = 0
     for p in presets:
@@ -572,7 +625,10 @@ def main() -> int:
             fh.write(txt)
     if a.json:
         with open(a.json, "w", encoding="utf-8", newline="\n") as fh:
-            json.dump({"bands": BANDS, "report": report, "opening": opening, "misses": misses}, fh, indent=1)
+            d = {"bands": BANDS, "report": report, "opening": opening, "misses": misses}
+            if a.player:
+                d["player"] = {p: [[{k: r[k] for k in ("pop", "lost", "peopled", "turns")} for r in pair] for pair in pairs[p]] for p in presets}
+            json.dump(d, fh, indent=1)
     return 1 if (a.strict and bad) else 0
 
 
