@@ -16,4 +16,4 @@ THEN
 - game/tests/playtest3/test_flagon_own_hall.gd, game/tests/z/test_z_first_hour.gd
 - tools/ci/data_tools_ci.sh
 (21:12 UTC: a newer sha than first asked; nobody had begun.) Green here on this code before the last merge of cloud-z-p4: test_house_fill (29 kinds), test_homes_enter, test_life_house_inside, test_own_rooms (these three some commits earlier), op_lint, theme_lint, list guard.
-**CT runs himself (21:15 UTC): every_script_loads, test_two_rooms, test_town_tables_live.** The rest is free.
+**CLOSED by CT, 22:35 UTC: the lead has looked, the houses are rebuilt first. Please run nothing of this.**
