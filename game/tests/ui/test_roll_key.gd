@@ -66,9 +66,12 @@ func _press(secs: float, hitch := 0.0) -> int:
 	var f0 := Engine.get_process_frames()
 	_key(KEY_SHIFT, true)
 	await process_frame
-	if hitch > 0.0:
-		OS.delay_msec(int(hitch * 1000.0))
+	if hitch > 0.0:                 # a tap of six frames at 60: three, the hitch, three
 		await process_frame
+		await process_frame
+		OS.delay_msec(int(hitch * 1000.0))
+		for _i in 3:
+			await process_frame
 	while Time.get_ticks_msec() - t0 < int(secs * 1000.0):
 		await process_frame
 	_key(KEY_SHIFT, false)

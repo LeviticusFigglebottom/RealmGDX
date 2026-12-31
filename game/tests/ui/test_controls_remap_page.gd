@@ -244,8 +244,8 @@ func _r9_chords() -> void:
 	await u.up("KEY_ALT")
 	await u.frames(2)
 	var txt := String(page.call(&"prompt_text"))
-	u.ok(waiting and bool(page.call(&"is_prompt_open")) and txt.find("Dodge") >= 0,
-		"R9 a modifier waits for a chord, then alone binds itself: Alt clashes with Dodge ('%s')" % txt)
+	u.ok(waiting and bool(page.call(&"is_prompt_open")) and txt.find("Roll") >= 0,
+		"R9 a modifier waits for a chord, then alone binds itself: Alt clashes with Roll ('%s')" % txt)
 	await u.tap("KEY_ESCAPE")
 
 
