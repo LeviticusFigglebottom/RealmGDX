@@ -6,6 +6,8 @@ taken by GT6: suites test_roll_key, test_trade_window, test_mouse_every_page, te
 
 **For INTERFACE: T's mouse cures (`claude/cloud-t-p4` fc313bc5) are not in fd14ed76.** The farewell and the photo mode, red on 76ae232f and on 7e57acbe (the map's wheel is green on 7e57acbe) and green at T (RES_1231_190343_interface-trade_gt6) will most likely be red here again until it is joined.
 
+**test_mouse_every_page on fd14ed76: 39 red, against 76ae232f nothing new and four cured:** both shops (smith and market) at the largest text can now be used and closed by mouse. The six at normal text size are the same as before (Farewell; the start choice; the photo mode twice; deaf marks on the map; the codex' 'Windmill'); T says all six pages are whole at normal size on `claude/cloud-t-p4`. The other 33 are the largest text (1.75): the hub's and ledger's pages, the Chronicle Book and Settings.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_trade_window | fd14ed76 | pass | 60 | 3.4 | 2 |
