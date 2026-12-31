@@ -34,6 +34,9 @@ LENS delve: 16610 ticks, ROOM 99 %, OUT 0 %, between 1.0 %, cut above the hips 0
   [PASS] RP3 :: delve: a wall nearer than 0.8 m in 1 % 
 ```
 
+**What the places say: seven of the eight cut places named have the hips at -1.00 to -1.04, a hair below the lower edge** (the same as the soles in test_tall_foe_in_hall, -1.01), with the arm at 0.56 to 0.96 m. Only one is truly cut: the Flagon at 14.1/0.6/-0.5, hips -1.30, arm 0.64. So a little more tilt or height while the arm is short should cure most of RP1 at once, in the cottage, the Flagon and the delve alike. The places named are samples, not every tick.
+In the home the changes come at two spots, (-5.4, 8.7) and (-4.7, 8.5), where the arm falls to 0.32 and 0.14 m.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_tall_foe_in_hall | 7126e1a2 | **FAIL** rc=4 | 48 | 3.6 | 0 |
