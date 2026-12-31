@@ -1,7 +1,5 @@
-# Result 1231_203444_worldgen-look3-p4_gt3 (part, 1 to come, 20:36 UTC, by GT3)
+# Result 1231_203444_worldgen-look3-p4_gt3 (final, 20:38 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try21-p4 @ 214ee943b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: MY_COPY_zz_dbg9.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 
@@ -22,10 +20,11 @@ ERROR: Failed to load script "res://world/settlement/tools/zz_dbg9.gd" with erro
    at: load (modules/gdscript/gdscript_resource_format.cpp:50)
 ```
 
-0 pass, 1 not; SCRIPT ERROR lines 1; leaks at exit: none
+1 pass, 1 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| MY_COPY_zz_dbg9 | PASS | 108 | 3.3 | 1 |
 | zz_dbg9 | **red** | 2 | 0 | 2 |
 
 zz_dbg9:
