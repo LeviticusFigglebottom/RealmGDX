@@ -188,7 +188,34 @@ func nearest(pos: Vector3, fwd: Vector3) -> Dictionary:
 	return best
 
 
-## The interact key: talk to whoever is in reach. True when it was used (a conversation opened, or one is open:
+## The key on somebody the prompt names: a talk with `key` and nobody else (no second search: whoever walks between, and whichever
+## way his body stands while the lens looks at them, it is them). He turns to them. True when a talk opened or one is open.
+func use_key(key: String) -> bool:
+	if is_open():
+		return true
+	for c: Dictionary in _candidates():
+		if String(c["key"]) != key:
+			continue
+		var id := _person_for(c)
+		if id == 0:
+			return false
+		talking_key = key
+		if talk_to(id).is_empty():
+			return false
+		var me := _player_body()
+		if me != null and me.get(&"face_yaw") != null and not bool(me.call(&"is_riding") if me.has_method(&"is_riding") else false):
+			me.set(&"face_yaw", yaw_toward(me.global_position, c["pos"]))
+		return true
+	return false
+
+
+## Whether `key` still stands where the key of `pos` reaches them.
+func reaches(key: String, pos: Vector3) -> bool:
+	return _candidates().any(func(c: Dictionary) -> bool: return String(c["key"]) == key and absf((c["pos"] as Vector3).y - pos.y) <= 2.5 \
+		and Vector2((c["pos"] as Vector3).x - pos.x, (c["pos"] as Vector3).z - pos.z).length() <= TALK_REACH_M)
+
+
+## By the look given, without a prompt (tools, tests): talk to whoever is in reach. True when it was used (a conversation opened, or one is open:
 ## the key does nothing more then); false when nobody is there, so the scene's other interactions run.
 func try_interact(pos: Vector3, fwd: Vector3) -> bool:
 	if is_open():
