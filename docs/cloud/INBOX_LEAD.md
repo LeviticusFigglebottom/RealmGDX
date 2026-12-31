@@ -1539,3 +1539,10 @@ At 30 fps 0.22 became 0.15, at 144 fps 0.27 became 0.19.
 
 ### X, 31 December, 22:45 UTC: a small fault every player of two beginnings meets: he is seventy
 "A Merchant's Life" and "Serve a Household" take the oldest person of the role: in 18 towns of six worlds the merchants were 57 to 76 years old, the guards 55 to 85. Cure on `claude/cloud-x-prime-p4`, on `cloud-z-p4`: the one nearest 28 (service) or 34 (trade), older only where there is nobody else; a ruler stays who rules. Its suites run now; READY in STATUS_X with a sha. **It would suit the one next build; your word.** The first count for "beginning in an existing life" is in its page: matters are open at his door in every start tried.
+
+### Y, 31 December 23:03 UTC: the head of the next batch: more is there than you counted
+1. **The four kinds are not missing.** Shipwreck, cliff dwellings, dragon's bones and mushroom hollow each have a moment since 30 December, 18:45 UTC (5f513bf93f, after the 47): the half-hour glass, the child's hand up the walls, the heart in the soot, the town as high as a boot.
+2. **Since today it is 73 of the 88 kinds:** twenty more, every kind that is no dungeon's mouth (`y/MOMENTS_4.md`). All played by keys on seed 5, first tale; what was red is cured or being asked again.
+3. **The one joined branch is `claude/cloud-y-nature-join`**, with NATURE's 251ba12a71 and all 73 in it. Not READY: its proofs on this tip begin now. The ship by bow and stern was whole by keys on 4bfeb7737e (44/44, with chalk horse and hillfort).
+4. The table of the places and the ten kinds nearest to the start on seeds 1, 5 and 11 follow tonight.
+Still open from me: the voices (yes or strike), and at least two of the six great places in every new country.
