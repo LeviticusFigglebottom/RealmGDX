@@ -1178,6 +1178,8 @@ static func build_straight_stair(st: _BuildState, g_y: int, u_y: int, foot_x: in
 		dir_x: int, wall_x0: int, wall_x1: int, wall_z0: int, wall_z1: int,
 		from_floor := &"ground", to_floor := &"upper", going := STAIR_GOING,
 		cut_deck := true, upper_balustrade := true, stone_stair := false) -> Dictionary:
+	if is_instance_valid(st.host.pieces):
+		st.host.pieces.foot(Vector3i(foot_x - dir_x * 8, g_y, z_lo + 8))
 	var rise_total := u_y - g_y
 	var n_risers := ceili(float(rise_total) / float(STAIR_RISER))
 	var riser := float(rise_total) / float(n_risers)
@@ -2980,6 +2982,7 @@ static func _build_anatomy_theatre(st: _BuildState) -> void:
 	var g_y := 4
 	var u_y := 40
 	var wall_top := 80
+	var thin := int(st.plan.get("rooms", 0)) >= 1              # the gallery one board thick but where the lamps hang: 2.2 m under it
 
 	st.paint_path(mid_x - 14, 106, mid_x + 14, st.lot.z - 2, st.mats.cobble)
 
@@ -3001,7 +3004,7 @@ static func _build_anatomy_theatre(st: _BuildState) -> void:
 				var ldz := absi(lz - 62)
 				var in_well := maxi(ldx, ldz) <= 18 and ldx + ldz <= 27
 				if not in_well:
-					st.fill_timber_box(Vector3i(lx, u_y - 2, lz), Vector3i(lx, u_y - 1, lz), false, tim_g)
+					st.fill_timber_box(Vector3i(lx, u_y - (1 if thin and not (absi(ldx - 24) <= 1 and ldz <= 1) else 2), lz), Vector3i(lx, u_y - 1, lz), false, tim_g)
 					st.put_g(lx, u_y - 1, lz, st.mats.plank, -1)
 					# 2F Ceiling Ring Deck (wall_top - 1 .. wall_top, leaves central skylight well open!)
 					st.fill_timber_box(Vector3i(lx, wall_top - 1, lz), Vector3i(lx, wall_top, lz), false, tim_g)

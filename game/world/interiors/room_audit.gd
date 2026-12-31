@@ -1,7 +1,7 @@
 class_name RoomAudit
 extends RefCounted
 ## What a room is like to be in, read from its finished voxels and nothing else, so that every builder's rooms answer alike
-## (docs/ROOMS.md). A voxel is 1/16 m. Pure: it can run on a worker.
+##. A voxel is 1/16 m. Pure: it can run on a worker.
 ##
 ##   var a := RoomAudit.new(vol, solid)               solid: 1 for each palette id a body meets (solid_of)
 ##   a.stand_in(door, out_dir)                        the ground floor, from its front door
@@ -17,7 +17,8 @@ const LINTEL_DEEP := 8           # ... no deeper than 0.5 m along the way
 const STEP := 4
 const WAY := 16                  # 1.0 m
 const WAY_PUBLIC := 24           # 1.5 m
-const THROUGH := 12              # behind a yard the way leads through the house's own door, and is as wide as that lets one: 0.75 m
+const THROUGH := 12              # behind a yard the way leads through the house's own door, and is as wide as that lets one: 0.75 m; so to a stair
+const STAIR := "stair"           # the place before a stair's foot (RoomPieces.foot)
 const DOOR_DEEP := 24            # the clear space inside the door: 1.5 m deep, as wide as the doorway
 const DOOR_DEEP_PUBLIC := 32     # 2 m where the public comes in
 const REACH := 13                # a thing is used from 0.8 m
@@ -340,8 +341,18 @@ func _moved_here(p: Vector3i) -> bool:
 	return false
 
 
-## [the lowest air over the way to `points`, where]: the way is the shortest one a body has.
+## [the lowest air over the way to `points`, where]: the way is the shortest one a body has with
+## headroom all along, else with a lintel's, else any.
 func head_to(points: Array) -> Array:
+	var out3 := [0, Vector2i.ZERO]
+	for least: int in [HEADROOM, 32, 0]:
+		out3 = _head_to(points, least)
+		if int(out3[0]) > 0:
+			return out3
+	return out3
+
+
+func _head_to(points: Array, least: int) -> Array:
 	var c := cover(9)
 	var start := -1
 	var goal := {}
@@ -373,7 +384,8 @@ func head_to(points: Array) -> Array:
 			return _lowest(way)
 		for d: int in [1, -1, sz.x, -sz.x]:
 			var j := i + d
-			if j >= 0 and j < c.size() and c[j] == 1 and not from.has(j):
+			if j >= 0 and j < c.size() and c[j] == 1 and not from.has(j) \
+					and (high[j] >= least or (door.x - j % sz.x) * out.x + (door.z - j / sz.x) * out.y <= 10):
 				from[j] = i
 				q2.append(j)
 	return [0, Vector2i.ZERO]
@@ -478,7 +490,7 @@ func report(uses: Array, public: bool) -> Dictionary:
 			continue
 		var staff := bool(u.get("staff", false))
 		var w := way_to(u["at"])
-		if w < (THROUGH if yard else (WAY if staff else need)):
+		if w < (THROUGH if yard or String(u["kind"]) == STAIR else (WAY if staff else need)):
 			say.call("way", "%s %d" % [u["kind"], w])
 		var hd := head_to(u["at"])
 		if int(hd[0]) > 0 and int(hd[0]) < HEADROOM:

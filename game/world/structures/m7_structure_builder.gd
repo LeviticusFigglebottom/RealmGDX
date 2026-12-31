@@ -1055,6 +1055,8 @@ class BuildState:
 static func build_boxed_stair(st: BuildState, x0: int, x1: int, z0: int, z1: int, rz0: int, rz1: int,
 		g_y: int, u_y: int, foot_x: int, z_lo: int, dir_x: int,
 		from_floor := &"ground", to_floor := &"upper", going := STAIR_GOING) -> Dictionary:
+	if is_instance_valid(st.host.pieces):
+		st.host.pieces.foot(Vector3i(foot_x - dir_x * 8, g_y, z_lo + 8))
 	var rise_total := u_y - g_y
 	var n_risers := ceili(float(rise_total) / float(STAIR_RISER))
 	var riser := float(rise_total) / float(n_risers)
@@ -1627,6 +1629,9 @@ static func rug(st: BuildState, x0: int, y_floor: int, z0: int, w: int, d: int, 
 
 ## Compact H4-compliant hanging lantern attached to ceiling `ceiling_p` (bottom = ceiling_p.y - drop - 4 >= floor + 32!).
 static func hanging_lantern(st: BuildState, ceiling_p: Vector3i, drop := 1, cold := false) -> void:
+	while drop >= 0 and int(st.plan.get("rooms", 0)) >= 1 and RoomFit.low(st.vol, ceiling_p - Vector3i(0, drop + 5, 0)):
+		drop -= 1
+	st.host.open(&"lantern")
 	var lamp_g: StringName = &"coldlamp" if (cold or st.prof.is_underground) else st.mats.lamp
 	for k in range(0, drop + 1):
 		st.put_w(ceiling_p - Vector3i(0, k, 0), st.pal.groups[&"iron"][0])
@@ -1640,6 +1645,7 @@ static func hanging_lantern(st: BuildState, ceiling_p: Vector3i, drop := 1, cold
 					st.put_w(Vector3i(ceiling_p.x + dx, y, ceiling_p.z + dz), st.pal.groups[&"iron"][1 if cap else 0])
 				elif dx == 0 and dz == 0:
 					st.put_w(Vector3i(ceiling_p.x, y, ceiling_p.z), st.pal.groups[lamp_g][0])
+	st.host.close()
 	st.add_light(Vector3(ceiling_p.x + 0.5, y0 + 2.0, ceiling_p.z + 0.5), &"COLD" if (cold or st.prof.is_underground) else &"LAMP", 1.2, 5.8)
 
 

@@ -96,6 +96,18 @@ func road() -> String:
 	return " | ".join(said)
 
 
+## The realm's own watch asks by the curfew's law whoever is abroad after the bell ("Which have you?", RealmLawLife): he pays its fine, as who
+## has no light does. Left unanswered the card lay before every stall and door until he was asked again a week later.
+func horn() -> void:
+	var ids: PackedStringArray = c.D.card_ids()
+	if "light" in ids and "walk" in ids:
+		for id: String in ["light", "pay", "home"]:
+			if await c.D.click(id):
+				say("THE REALM'S CURFEW: he answers '%s'" % id)
+				break
+		await c.seconds(0.5)
+
+
 ## One theft at a stall of `rec`: the one with most (or, `quiet`, fewest) people about.
 func steal(rec: Dictionary, quiet := false) -> bool:
 	var eyes: Array = c.life().towns_of(c.v).observers(c.v.session.deeds.ensure())
@@ -108,6 +120,9 @@ func steal(rec: Dictionary, quiet := false) -> bool:
 	for r: Array in rows.slice(0, 5 if quiet else 14):
 		var seq: int = c.v.session.deeds.next_seq()
 		await c.walk_and_press(r[2]["pos"], 1.0)
+		if "walk" in c.D.card_ids():
+			await horn()
+			await c.walk_and_press(r[2]["pos"], 1.0)
 		var ids := Array(c.D.card_ids())
 		var ok: bool = await c.D.click("steal")
 		await c.D.frames(6)
@@ -229,6 +244,7 @@ func _run() -> void:
 			continue
 		tried += 1
 		await c.D.go_to(b)
+		await horn()
 		await c.D.press(&"interact")
 		await c.D.frames(3)
 		if "act:break_in" in c.D.card_ids():
@@ -268,6 +284,7 @@ func _run() -> void:
 	var n7 := told.size()
 	while waited < 200.0 and night.mode != "card":
 		await c.seconds(0.5)
+		await horn()
 		waited += 0.5
 		if waited > 120.0 and waited < 120.6 and night.mode == "":
 			await c.go(at_square)

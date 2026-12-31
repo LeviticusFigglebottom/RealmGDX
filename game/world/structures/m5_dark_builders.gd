@@ -326,7 +326,7 @@ static func build_cult_lodge(st: M5StructureBuilder._BuildState) -> void:
 
 	# Rear dark cult sanctuary (lz=36..68):
 	# West wall: M5Ops.altar_stone (facing +X, shifted south to lz=55 so north corridor to stair foot is 10+ vox wide!)
-	st.place_op(&"altar_stone", Vector3i(x0 + 9, g_y, 55), {facing = Vector3i(1, 0, 0)})
+	st.place_op(&"altar_stone", Vector3i(x0 + 9, g_y, 57 if int(st.plan.get("rooms", 0)) >= 1 else 55), {facing = Vector3i(1, 0, 0)})
 	M5StructureBuilder.wall_banner(st, x0 + 24, u_y - 4, part_z - 1, 3, 16, &"rug", &"gold")
 	M5StructureBuilder.wall_banner(st, x1 - 24, u_y - 4, part_z - 1, 3, 16, &"rug", &"gold")
 	# East wall: STYLE C5 interrogation alcove (idle wooden restraint rack, iron chains & brazier!)
