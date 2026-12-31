@@ -1,6 +1,6 @@
-# Result 1231_192004_people-menu2-p4_gt6 (part, 3 to come, by GT6)
+# Result 1231_192004_people-menu2-p4_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-people-p4-menu @ 2acc5f7c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **4 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 1 name(s) not on the branch, not run.
 
@@ -22,8 +22,16 @@ The "18 rows at most" in its summary is the planted page with the rule switched 
 | test_save_roundtrip | 6b2a4c5a | **NOT RUN** | 0 |  | 0 |
 | test_ws3_dialogue_s09 | 601c9d04 | pass | 46 | 3.3 | 0 |
 | test_z_e_rule | 601c9d04 | pass | 345 | 5.2 | 0 |
+| test_inn_town | 6b2a4c5a | **FAIL** rc=1 | 175 | 6.0 | 0 |
 
 **test_save_roundtrip** @ 6b2a4c5a (rc=-2, 0 s)
 ```
 no such suite on this commit
+```
+
+**test_inn_town** @ 6b2a4c5a (rc=1, 175 s)
+```
+CHECK FAIL IT2 no other town and no other lord [[], false, true, "New in town? Then you\'ve not been told what anything costs. Come here first. / Bloody hell, I\'ll save you asking. A chief who loses a fight isn\'t chief. It keeps them honest. / ...Seven. Always seven. / I\'m an innkeeper. / I\'m just ordinary. Painfully ordinary. / I get up earlier than I need to. That\'s how badly I want a cellar that stays dry. / We follow Yvain of Rosemar. There\'s no paper about it. / Long live Yvain of Rosemar! Free ale on their name day. Gods, I love them. / They look twice at anyone who mutters. Don\'t
+CHECK ok   IT7 0 SCRIPT ERROR []
+TEST inn_town FAIL (8 checks, 1 failed)
 ```
