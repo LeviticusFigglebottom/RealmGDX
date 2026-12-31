@@ -1,5 +1,5 @@
 extends RefCounted
-## What of an open page can be done with the mouse alone (docs/cloud/t/MOUSE_ONLY.md). The twin of pad_reach_audit.gd.
+## What of an open page can be done with the mouse alone (docs/cloud/t/MOUSE_ONLY.md). The twin of polish/pad_reach_audit.gd (it stands with the tests: the mouse has no action names of its own, input_lint).
 ## Real InputEventMouse events pushed through the viewport the page stands on; no function of the page is called.
 ##
 ## reach(root, vp) goes to every control under `root` that can be worked (PadReachAudit.is_interactive, and controls
@@ -15,7 +15,7 @@ extends RefCounted
 
 const Pad := preload("res://polish/pad_reach_audit.gd")
 const KeycapT := preload("res://ui/kit/ui_keycap.gd")
-const WHEEL_MOST := 120
+const WHEEL_MOST := 600           # the smith's list at the largest text wants some 430 turns
 const CLIP_LEAST := 6.0           # this much of a control must be in view to be hit
 
 
@@ -29,7 +29,12 @@ static func move(vp: Viewport, at: Vector2, mask := 0) -> void:
 	e.position = at
 	e.global_position = at
 	e.button_mask = mask
+	e.relative = at - (_last.get(vp.get_instance_id(), at) as Vector2)
+	_last[vp.get_instance_id()] = at
 	vp.push_input(e, true)
+
+
+static var _last := {}            # the last place the engine was told, by viewport
 
 
 static func button(vp: Viewport, at: Vector2, down: bool, which := MOUSE_BUTTON_LEFT) -> void:
@@ -69,32 +74,62 @@ static func wheel_to(c: Control, vp: Viewport) -> String:
 		if p is ScrollContainer:
 			boxes.insert(0, p as ScrollContainer)
 		p = p.get_parent()
-	for box: ScrollContainer in boxes:
-		for _i in WHEEL_MOST:
-			if not is_instance_valid(c) or not is_instance_valid(box):
+	# First each box is brought into view in the one round it, then the thing itself, from the outermost inward again: a
+	# thing far down an inner box stands far below everything until that box has been turned.
+	for pass_n in 2:
+		for i in boxes.size():
+			if not is_instance_valid(c) or not boxes.all(func(b: Variant) -> bool: return is_instance_valid(b)):
 				return "went away under the wheel"
-			var room := box.get_global_rect()
-			var r := c.get_global_rect()
-			if room.grow(1.0).encloses(r) or (r.position.y <= room.position.y + 1.0 and r.end.y >= room.end.y - 1.0):
-				break
-			var part := seen_part(box, vp)
-			if not part.has_area():
-				return "its scroll box is off screen"
-			var at := _wheel_spot(box, part, vp)
-			var side := r.end.x > room.end.x + 1.0 and r.position.x > room.position.x
-			var up := r.position.y < room.position.y
-			var before := Vector2i(box.scroll_horizontal, box.scroll_vertical)
-			var which := MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN
-			if r.position.y >= room.position.y - 1.0 and r.end.y <= room.end.y + 1.0:      # beside, not above or below
-				which = MOUSE_BUTTON_WHEEL_DOWN if side else MOUSE_BUTTON_WHEEL_UP
-			button(vp, at, true, which)
-			button(vp, at, false, which)
-			await _frames(vp)
-			if is_instance_valid(box) and Vector2i(box.scroll_horizontal, box.scroll_vertical) == before:
-				break
+			var goal: Control = c if pass_n == 1 or i == boxes.size() - 1 else boxes[i + 1]
+			var why := await _bring(goal, boxes[i], vp)
+			if why != "":
+				return why
 	if not is_instance_valid(c):
 		return "went away under the wheel"
-	return "" if _in_view(c, vp) else ("the wheel does not bring it into view" if not boxes.is_empty() else "off screen")
+	return "" if _in_view(c, vp) else ("the wheel does not bring it into view" if not boxes.is_empty() else "off screen, at %s" % str(c.get_global_rect()))
+
+
+## Turns the wheel over `box` until `c` stands in it, or as much of it as goes.
+static func _bring(c: Control, box: ScrollContainer, vp: Viewport) -> String:
+	for _i in WHEEL_MOST:
+		if not is_instance_valid(c) or not is_instance_valid(box):
+			return "went away under the wheel"
+		var room := box.get_global_rect()
+		var r := c.get_global_rect()
+		if room.grow(1.0).encloses(r) or (r.position.y <= room.position.y + 1.0 and r.end.y >= room.end.y - 1.0):
+			return ""
+		var part := seen_part(box, vp)
+		if not part.has_area():
+			return ""                      # the box round it has to move first: the second pass
+		var at := _wheel_spot(box, part, vp)
+		var side := r.end.x > room.end.x + 1.0 and r.position.x > room.position.x
+		var up := r.position.y < room.position.y
+		var before := _stand(at, vp)
+		var which := MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN
+		if r.position.y >= room.position.y - 1.0 and r.end.y <= room.end.y + 1.0:      # beside, not above or below
+			which = MOUSE_BUTTON_WHEEL_DOWN if side else MOUSE_BUTTON_WHEEL_UP
+		var gap := absf((r.position.y - room.position.y) if up else (r.end.y - room.end.y))
+		button(vp, at, true, which)
+		button(vp, at, false, which)
+		await _frames(vp)
+		if _stand(at, vp) == before or not is_instance_valid(c):
+			return ""                      # neither this box nor one inside it under the pointer goes on
+		var now := c.get_global_rect()
+		if (now.position.y > room.end.y and up) or (now.end.y < room.position.y and not up and gap > 0.0):
+			return ""                      # past it: the step is longer than the box is high
+	return ""
+
+
+## How far every scroll box under the pointer has been turned: a box inside another takes the wheel first, up to its end.
+static func _stand(at: Vector2, vp: Viewport) -> Array:
+	move(vp, at)
+	var out: Array = []
+	var n: Node = vp.gui_get_hovered_control()
+	while n != null and n != vp:
+		if n is ScrollContainer:
+			out.append([n.get_instance_id(), (n as ScrollContainer).scroll_horizontal, (n as ScrollContainer).scroll_vertical])
+		n = n.get_parent()
+	return out
 
 
 static func _wheel_spot(box: ScrollContainer, part: Rect2, vp: Viewport) -> Vector2:
@@ -131,6 +166,8 @@ static func hold_of(c: Control, vp: Viewport) -> Dictionary:
 	var why := await wheel_to(c, vp)
 	if why != "":
 		return {"why": why, "at": Vector2.INF}
+	if not is_instance_valid(c):
+		return {"why": "went away under the wheel", "at": Vector2.INF}
 	if c.mouse_filter == Control.MOUSE_FILTER_IGNORE:
 		return {"why": "takes no mouse", "at": Vector2.INF}
 	var s := await _spot(c, vp)
@@ -183,8 +220,12 @@ static func reach(root: Control, vp: Viewport) -> Dictionary:
 	var all := workable_under(root)
 	var missed: Array = []
 	var held := 0
+	var gone := 0                 # written away while the pointer was at them: neither held nor missed, but said
 	for c: Control in all:
-		if not is_instance_valid(c) or not c.is_visible_in_tree() or c.get_parent() is SpinBox:
+		if not is_instance_valid(c):
+			gone += 1
+			continue
+		if not c.is_visible_in_tree() or c.get_parent() is SpinBox:
 			continue
 		var h := await hold_of(c, vp)
 		if not is_instance_valid(c):
@@ -192,13 +233,20 @@ static func reach(root: Control, vp: Viewport) -> Dictionary:
 		var why := String(h["why"])
 		if why == "" and c is BaseButton and not (c is OptionButton or c is MenuButton) and (c as BaseButton).action_mode == BaseButton.ACTION_MODE_BUTTON_RELEASE:
 			if not await _feels(c as BaseButton, h["at"], vp):
-				why = "deaf"
+				# A page may shift once as the pointer comes (a line of words goes from row to row): he aims again, once.
+				var again := await hold_of(c, vp) if is_instance_valid(c) else {"why": "went away", "at": Vector2.INF}
+				if not is_instance_valid(c):
+					continue
+				if String(again["why"]) != "" or not await _feels(c as BaseButton, again["at"], vp):
+					why = "deaf"
 		if not is_instance_valid(c):
 			continue
 		if why == "":
 			held += 1
 		else:
 			missed.append({"name": Pad.names([c], root), "why": why})
+	if gone > 0:
+		print("  INFO %d things were written away while the pointer was on the page" % gone)
 	return {"all": all.size(), "held": held, "missed": missed, "key_only": key_only(root)}
 
 
@@ -298,7 +346,7 @@ static func find_button(root: Node, what: String) -> BaseButton:
 
 ## The page's own way out for the hand: a button that says so. Null when it has none.
 static func way_out(root: Node) -> BaseButton:
-	for word: String in ["Close", "Leave", "Farewell", "Resume", "Back", "Done"]:
+	for word: String in ["Close", "Leave", "Farewell", "Resume", "Back", "Done", "Later"]:
 		var b := find_button(root, word)
 		if b != null:
 			return b
