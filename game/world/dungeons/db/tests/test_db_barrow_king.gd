@@ -368,6 +368,8 @@ func _his_people(most: int) -> Dictionary:
 # ------------------------------------------------------------------ BK5
 
 var most_out := 0                     # the most of his people who fought at once in the last duel
+var lost_health := 0.0               # what the king's own blows have cost the hero in all duels so far
+var shield_words: Array[int] = []    # how often the king spoke of a broken shield, a duel
 var planted_paper_guard := false      # a guard that stops nothing: what is blocked hurts as if there were none
 
 
@@ -394,8 +396,10 @@ func _duel(style: String, cfg: Dictionary) -> Dictionary:
 		most_out = maxi(most_out, bl._out_now())
 		if String(ev.attacker_id) == bl.boss_id:
 			how[String(ev.result)] = int(how.get(String(ev.result), 0)) + 1
+		if String(ev.attacker_id) == bl.boss_id:
+			lost_health += float(ev.get("hp_lost", 0.0))
 		if planted_paper_guard and String(ev.result) in ["blocked", "guard_break"]:
-			bot.hero.vitals.hp = maxf(0.0, bot.hero.vitals.hp - float(ev.damage)))
+			bot.hero.vitals.hp = maxf(0.0, bot.hero.vitals.hp - float(ev.damage) / (float(rec.get("guard_k", 1.0)) if String(ev.result) == "blocked" else 1.0)))      # (the damage told is what the guard's share left)
 	if style != "stranger":
 		vs.submit_sim_command(0, &"site_dungeon_progress", {site_id = pl.site_id, action = "boss_learn", arg = "record"})
 	bot.hero.global_position = _by_the_door(-1.0)
@@ -416,6 +420,7 @@ func _duel(style: String, cfg: Dictionary) -> Dictionary:
 				break
 			bot._tick(dt)
 		bot._fight()
+	shield_words.append(bl.lines.count(DbBossBook.line(bl.card, "shield")))
 	var ai: MonsterAI = rec.ai
 	var out := {won = bl.finished and not bot.hero.is_down(), fell = bot.hero.is_down(), secs = (bot.boss_done_at if bot.boss_done_at > 0.0 else bot.t) - t0, hero = bot._frac(), boss = ai.hp / ai.max_hp,
 		phase = bl.fight.phase, how = how, used = int(bot.out.supplies_used), cues = bl.cues.map(func(q: Array) -> String: return String(q[0])),
@@ -457,6 +462,36 @@ func _duels(_seed_v: int) -> void:
 	var paper := _duel("guard", up)
 	planted_paper_guard = false
 	_ok(not (bool(paper.won) and answered_by("guard", paper.how) and int(paper.phase) == 2), "BF5 planted: a guard that stops nothing does not beat him, and the row would be red", "won %s, %s, boss %d%%" % [paper.won, str(paper.how), int(100.0 * float(paper.boss))])
+	# a shield is a good help and not the whole answer: a poor reader who only stands behind it does not nearly always win
+	var poor := cfg.duplicate(true)
+	poor.duels.styles["guard"] = {"guard_up": true, "read_tell": 0.2, "react_jitter_s": 0.1}
+	var kr := DbBossBook.def_of("barrow_king")
+	var rule: Dictionary = kr.get("shield", {})
+	var won := [0, 0]
+	var cost := [0.0, 0.0]
+	for with: int in [1, 0]:
+		if with == 0:
+			kr.erase("shield")                # planted: he strikes at a standing guard as at anybody
+		for n: int in [7, 1, 2, 3, 4, 5]:
+			poor.duels["seed"] = n
+			poor.duels.styles.guard["swing_gap_s"] = 0.07 * (n * 3 % 7)
+			var had := lost_health
+			won[with] += int(bool(_duel("guard", poor).won))
+			cost[with] += lost_health - had
+	kr["shield"] = rule
+	poor.duels.styles.guard.merge({"parry_share": 0.35, "dodge_share": 0.25}, true)      # the same man, who also parries and rolls
+	var mixed := 0
+	var before := lost_health
+	for n: int in [7, 1, 2, 3, 4, 5]:
+		poor.duels["seed"] = n
+		poor.duels.styles.guard["swing_gap_s"] = 0.07 * (n * 3 % 7)
+		mixed += int(bool(_duel("guard", poor).won))
+	var mix_cost := lost_health - before
+	_ok(mixed >= int(won[1]) and mix_cost <= float(cost[1]), "BK5 the same man who also parries and rolls does no worse than behind the shield alone", "%d won and %.0f lost against %d and %.0f" % [mixed, mix_cost, won[1], cost[1]])
+	_ok(shield_words.max() == 1, "BK5 when he first breaks a shield the king has a word for it, once a fight", str(shield_words))
+	var dear := func(with: float) -> bool: return with >= float(cost[0]) * 1.4
+	_ok(bool(dear.call(cost[1])) and int(won[1]) >= 3, "BK5 whoever reads a fifth of the signs and stands behind his shield pays for it, and can still win", "%.0f health lost to the king himself in 6 fights and %d won; %.0f and %d where the king takes no heed of the guard" % [cost[1], won[1], cost[0], won[0]])
+	_ok(not bool(dear.call(cost[0])), "BF5 planted: against a king who takes no heed of the guard the row would be red")
 	_ok(seen.has("tell_heavy") and seen.has("tell_sweep") and seen.has("dark"), "BK5 the blow to be parried, the sweep no guard holds and the dark all came", str(seen.keys()))
 	_ok(not answered_by("dodge", {parried = 6, blocked = 1, dodged = 2}), "BF5 planted: a dodger who mostly parried is not one")
 	var s := _duel("stranger", cfg)
