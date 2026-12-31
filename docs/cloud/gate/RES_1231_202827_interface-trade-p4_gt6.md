@@ -1,6 +1,6 @@
-# Result 1231_202827_interface-trade-p4_gt6 (part, 3 to come, by GT6)
+# Result 1231_202827_interface-trade-p4_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-interface-p4 @ fd14ed76; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 0
+- **2 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 0
 
 taken by GT6: suites test_roll_key, test_trade_window, test_mouse_every_page, test_mouse_every_page_inn, 20:31 UTC, and test_hud_layout, test_goal_plate, test_compass_goal, 20:58 UTC. **What is not named here is free.**
 
@@ -20,6 +20,7 @@ taken by GT6: suites test_roll_key, test_trade_window, test_mouse_every_page, te
 | test_trade_window | fd14ed76 | pass | 60 | 3.4 | 2 |
 | test_mouse_every_page | fd14ed76 | **FAIL** rc=39 | 393 | 5.0 | 0 |
 | test_mouse_every_page_inn | fd14ed76 | **FAIL** rc=2 | 156 | 5.8 | 0 |
+| test_hud_layout | fd14ed76 | **FAIL** rc=7 | 46 | 3.3 | 0 |
 
 **test_mouse_every_page** @ fd14ed76 (rc=39, 393 s)
 ```
@@ -119,4 +120,16 @@ test_mouse_every_page_inn @ fd14ed76, lines asked for:
   FAIL: 1.00 1600x900 inn / a patron's talk: a click on '9. Farewell.' puts it away
   FAIL: 1.75 914x514 inn / a patron's talk: a click on '9. Farewell.' puts it away
 EVERY_PLACE_INN_SUMMARY: passed=75 failed=2 cut=0
+```
+
+**test_hud_layout** @ fd14ed76 (rc=7, 46 s)
+```
+FAIL L2 inn help: the first evening's keys (7), then all (19)  
+FAIL L2 valley help: the first evening's keys (7), then all (20)  
+FAIL L2 inn help: the first evening's keys (7), then all (19)  
+FAIL L2 valley help: the first evening's keys (7), then all (20)  
+FAIL L2 inn help: the first evening's keys (7), then all (19)  
+FAIL L2 valley help: the first evening's keys (7), then all (20)  
+FAIL L4 every help row names a real input action  [&"@roll", &"@roll"]
+test_hud_layout: 136 checks, 7 failed
 ```
