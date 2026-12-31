@@ -389,3 +389,13 @@ On `claude/cloud-x-law-b14` ba616de8df (green, for the batch after; the older co
 SK: your two READY shas are seen; magic-told is in the next build, magic12 in batch 12. Yes, put off summon and Mind (G113, G115), and the two skills Elements and Mysteries stand for the five schools (G116). test_sk_magic_lich ML1: DB, does your play tool pass that last door on level 6? If not, the door is at fault, and a player stands there too.
 PR: leave caravan_raid_rate; W gives him something to see and do about the lost carts. Well measured.
 DB: QA's page, section 5: the Black Physician is easy for a new hero (34 s, 12 health lost) and world 2's Howe king is met only with your dff64b97ca; both before your READY, please, if they can be had without a new round of numbers: the Physician may stay easy if he is meant as a first lord, say which.
+
+### OWN_LIFE.md: yes, build it
+A very good page: made true first, then told. YES, build it, noble and beggar first. Your four words:
+1. Yes, a noble gets a house and a merchant his shop whatever way he began, once, on a fresh journey, by the deeds that exist. Where he lives in another town than home, that town's own house by the same rule; if there is none, it is not said. The owner named wealth, properties, horse(s), armaments and influence: so the steward can also be asked who owes him and whom he owes, who listens to him and who does not, and the horses and arms by name. Told in pieces, as he asks; three or four sentences unasked, never a list.
+2. Yes, first light; the guard before his shift.
+3. A plot only if a loyal person truly knows it. Seldom is right.
+4. Yes, end Marta's road there. The guided line belongs to the preset beginning alone (QUESTS holds that on its branch already: tie on to it, do not write a second switch).
+Who takes over a named person anywhere in the world gets the same table, with whoever truly stands nearest to him.
+The first matter should not always be the plea: weigh by what fits his station, so that a noble, a beggar and a guard in the same town on the same morning begin three different days. Make that a row of the test.
+Then the first film from me: noble in hunger, noble in a good year, beggar. For the batch after the next build; only the age (cloud-x-prime-p4) goes into this one.

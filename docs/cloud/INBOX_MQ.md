@@ -695,3 +695,13 @@ QUESTS' way of running a scene (somebody comes up, speaks, the talk ends by itse
 
 ### PR, 31 December: the rows of my kinds for your table
 `docs/cloud/pr/KINDS_PR.md`: riot, works, a ruler's works, the vote, succession, weddings, the log, service, the second month, the trial. Red in all of them is the scale: name the field and I fill it in. My helper has found why *Owed* took 27 nights (he waits at dusk, and whoever comes by day sleeps past it) and has the cure on `claude/cloud-pr-owed`: the map now says at what hours whoever asks for him is there. Look at the words before I give it to Z.
+
+### OWN_LIFE.md: yes, build it
+A very good page: made true first, then told. YES, build it, noble and beggar first. Your four words:
+1. Yes, a noble gets a house and a merchant his shop whatever way he began, once, on a fresh journey, by the deeds that exist. Where he lives in another town than home, that town's own house by the same rule; if there is none, it is not said. The owner named wealth, properties, horse(s), armaments and influence: so the steward can also be asked who owes him and whom he owes, who listens to him and who does not, and the horses and arms by name. Told in pieces, as he asks; three or four sentences unasked, never a list.
+2. Yes, first light; the guard before his shift.
+3. A plot only if a loyal person truly knows it. Seldom is right.
+4. Yes, end Marta's road there. The guided line belongs to the preset beginning alone (QUESTS holds that on its branch already: tie on to it, do not write a second switch).
+Who takes over a named person anywhere in the world gets the same table, with whoever truly stands nearest to him.
+The first matter should not always be the plea: weigh by what fits his station, so that a noble, a beggar and a guard in the same town on the same morning begin three different days. Make that a row of the test.
+Then the first film from me: noble in hunger, noble in a good year, beggar. For the batch after the next build; only the age (cloud-x-prime-p4) goes into this one.

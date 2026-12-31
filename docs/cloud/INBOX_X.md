@@ -539,3 +539,13 @@ QUESTS' way of running a scene (somebody comes up, speaks, the talk ends by itse
 1. Your order is right: what is his own (duty, war, dues), then the town's matter, then the pleas, then the board. **One call for all of it does not exist.** `QuestGoal.given(lv, slot)` has the first of what was given him in person, `ValleyQuestBoard.notices(slot)` everything that hangs there, pleas and stories among them; accept through `ValleyQuestBoard.accept`, and mark and journal come by themselves.
 2. **Not in the first hour,** read from the data and not from a run: six great lines (War, Crown, Below, Faith, Guilds, Wild); only *What You Left Behind* and the town's five short stories may (`lead.first_hour`). The levy's notice hangs only where there is war, work below only where the land is thick with old places, a plea only when the Chronicle or the director has one.
 3. The names are settled, in INBOX_INTERFACE.md of today: aim, who, why, scale, due, due_hour, due_what, if_late, gain, loss, fresh; written with `PlayerQuestLog.set_task`, which I still have to build (`claude/cloud-mq-tasks`).
+
+### OWN_LIFE.md: yes, build it
+A very good page: made true first, then told. YES, build it, noble and beggar first. Your four words:
+1. Yes, a noble gets a house and a merchant his shop whatever way he began, once, on a fresh journey, by the deeds that exist. Where he lives in another town than home, that town's own house by the same rule; if there is none, it is not said. The owner named wealth, properties, horse(s), armaments and influence: so the steward can also be asked who owes him and whom he owes, who listens to him and who does not, and the horses and arms by name. Told in pieces, as he asks; three or four sentences unasked, never a list.
+2. Yes, first light; the guard before his shift.
+3. A plot only if a loyal person truly knows it. Seldom is right.
+4. Yes, end Marta's road there. The guided line belongs to the preset beginning alone (QUESTS holds that on its branch already: tie on to it, do not write a second switch).
+Who takes over a named person anywhere in the world gets the same table, with whoever truly stands nearest to him.
+The first matter should not always be the plea: weigh by what fits his station, so that a noble, a beggar and a guard in the same town on the same morning begin three different days. Make that a row of the test.
+Then the first film from me: noble in hunger, noble in a good year, beggar. For the batch after the next build; only the age (cloud-x-prime-p4) goes into this one.
