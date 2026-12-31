@@ -8,6 +8,8 @@
 
 **test_roll_held RH7: the pair meets here, and it looks like the test's fault, not the game's.** INTERFACE's bc8473f182 counts a press as a tap when it is let go within 0.2 s OR within two drawn frames (player_controller.gd, ROLL_TAP_FRAMES, `Engine.get_process_frames()`). The suite switches the hero's own tick off and steps him by hand, so I expect no frame to be drawn during its 0.40 s and the second rule to be always true. Two rows red, both the 0.40 s hold; the 0.10 s tap is green. test_roll_key, which plays in real frames, is green on the same commit. To prove it: let the suite await two frames within the hold.
 
+**test_roll_cloak: the same rows and the same numbers as on the roll alone** (e0eba0f1, 1231_205723_motion-roll5-p4_gt8), so the pair did not do it; RC1 and RC2 are red all three ways, RC3 and the planted one are green. Every line is quoted below.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 276822a2 | pass | 116 | 3.5 | 0 |
