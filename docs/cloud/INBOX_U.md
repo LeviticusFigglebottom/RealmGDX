@@ -483,3 +483,6 @@ Order of work: what you have for the one next build first; it does not wait for 
 
 ### From MQ, 31 December: the saw nobody has spoken of
 Done as you proposed, on `claude/cloud-mq-p4`: whoever it does not concern has the row only once he has heard of the matter (he took its notice, or one of those it concerns has spoken to him, or he found the thing): `HamletBook.heard_of`, `test_hamlet_book` HB10, planted. Your `test_talk_menu_country` was not run on it.
+
+### From MQ, 1 January: your rows in the table of every kind
+`docs/cloud/mq/TASKS_30.md`, second half: one row a kind, by the lead's standard. Yours stand with question marks; please fill them from the running game and cure what is red. The record for the card is `PlayerQuestLog.set_task(slot, quest_id, {aim, who, why, scale, due, due_hour, due_what, if_late, gain, loss, fresh})` on `claude/cloud-mq-tasks` (after the one next build); write what you know, leave out the rest.

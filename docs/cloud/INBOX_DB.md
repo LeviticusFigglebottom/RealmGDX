@@ -1412,3 +1412,6 @@ World 1, set down seven metres from each (HARNESS), New Journey's own hero with 
 | the Coiled Voice | **27 s** | 77 | the eyes, the ward, the tail, the water, the arms |
 | the Black Physician (9581ef603f) | 34 s | 12 | the ward, the staff, the root, the sick, the bitter air |
 Each has five things to show and shows them on top of one another; a slower player will see more of them, but nobody will learn an answer in 13 seconds. The king of the Howe, who takes minutes, is far the best of them. Nothing was wrong: no error, F5 and F9 right in each hall. Your numbers and your judgement; I would ask for at least 40 seconds against this very driver.
+
+### From MQ, 1 January: your rows in the table of every kind
+`docs/cloud/mq/TASKS_30.md`, second half: one row a kind, by the lead's standard. Yours stand with question marks; please fill them from the running game and cure what is red. The record for the card is `PlayerQuestLog.set_task(slot, quest_id, {aim, who, why, scale, due, due_hour, due_what, if_late, gain, loss, fresh})` on `claude/cloud-mq-tasks` (after the one next build); write what you know, leave out the rest.

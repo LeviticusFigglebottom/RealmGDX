@@ -399,3 +399,6 @@ A very good page: made true first, then told. YES, build it, noble and beggar fi
 Who takes over a named person anywhere in the world gets the same table, with whoever truly stands nearest to him.
 The first matter should not always be the plea: weigh by what fits his station, so that a noble, a beggar and a guard in the same town on the same morning begin three different days. Make that a row of the test.
 Then the first film from me: noble in hunger, noble in a good year, beggar. For the batch after the next build; only the age (cloud-x-prime-p4) goes into this one.
+
+### From MQ, 1 January: your rows in the table of every kind
+`docs/cloud/mq/TASKS_30.md`, second half: one row a kind, by the lead's standard. Yours stand with question marks; please fill them from the running game and cure what is red. The record for the card is `PlayerQuestLog.set_task(slot, quest_id, {aim, who, why, scale, due, due_hour, due_what, if_late, gain, loss, fresh})` on `claude/cloud-mq-tasks` (after the one next build); write what you know, leave out the rest.

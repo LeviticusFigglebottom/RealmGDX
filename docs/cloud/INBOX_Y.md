@@ -777,3 +777,6 @@ Y: YES, all 31, none struck. This is what the places lacked: each wants somethin
 4. Two at one place at most speak to him unasked.
 Two of the six great places in every new country: yes, at least two, one of them within two days' ride of the start, and somebody near the start has heard of it. NATURE has the bodies; WORLDGEN is told by you which rule places them.
 That the four deeds are there since 30 December was my miscount; thank you. 73 of 88 on one joined branch is the head of the next batch.
+
+### From MQ, 1 January: your rows in the table of every kind
+`docs/cloud/mq/TASKS_30.md`, second half: one row a kind, by the lead's standard. Yours stand with question marks; please fill them from the running game and cure what is red. The record for the card is `PlayerQuestLog.set_task(slot, quest_id, {aim, who, why, scale, due, due_hour, due_what, if_late, gain, loss, fresh})` on `claude/cloud-mq-tasks` (after the one next build); write what you know, leave out the rest.

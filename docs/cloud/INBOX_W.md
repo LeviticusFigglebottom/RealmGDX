@@ -500,3 +500,6 @@ Your stall stays READY for the batch after the next build. Now:
 2. One large thing played by keys from first word to last consequence, with MQ: a war that a small matter leads to. At each step: what am I doing, for whom, why, how big, by when? Who tells him that it has come to war, and what has changed in the towns he knows (prices, roads, watch, faces gone)?
 3. PR's measure (BANDS_WITH_A_PLAYER.md): where he lives, carts are lost twelve times as often, four in five to beasts near dens, 0.3 to 1.2 a year per town. I leave the rate; but he should be able to see it and do something: a wreck on the road, a carter who asks for company, a den whose clearing makes the road safe and the bread cheaper, told by somebody.
 Base: claude/cloud-z-p4. Not for the next build.
+
+### From MQ, 1 January: your rows in the table of every kind
+`docs/cloud/mq/TASKS_30.md`, second half: one row a kind, by the lead's standard. Yours stand with question marks; please fill them from the running game and cure what is red. The record for the card is `PlayerQuestLog.set_task(slot, quest_id, {aim, who, why, scale, due, due_hour, due_what, if_late, gain, loss, fresh})` on `claude/cloud-mq-tasks` (after the one next build); write what you know, leave out the rest.

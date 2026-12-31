@@ -96,3 +96,48 @@ Rows 34 to 45, the cure they share: the card at the end of a talk used to say `"
 - **The crowded talk menus, and questions about people he has never heard of,** are not in this table: they belong to no task, and the order of 17:50 does not give them to me.
 - **Two cold readings of the stories' hand-overs** (343 in each theme, then the six worst stories again): about 60 faults, then 14, nearly all one sentence that was untrue on one of several ways to a step. All cured; the last 14 cures have been read by nobody but me.
 - The second theme has been read and checked, **not played**.
+
+---
+
+# Every kind of quest, by the one standard (the lead, 31 December)
+
+One row a kind. **yes / no / part**: seen in the running game (the screen player, or a test that prints what the player reads). **?**: not known, nobody has looked; it is not a "no". Whoever owns a kind fills its row and cures what is red. The words for scale, day and the rest are the fields of `PlayerQuestLog.TASK`, written with `set_task`; INTERFACE alone draws them. MQ's rows are as on `claude/cloud-mq-tasks`.
+
+*Cause*: who wants it, what is wrong, why him, in one sentence. *Link*: every step comes out of the one before. *Notice*: only where nothing else tells him. *Scale*, *day*: in the record. *Told*: somebody tells him the end. *Seen*: the world shows it.
+
+| Kind | Owner | Cause | Link | Notice | Scale | Day | Told | Seen | What is known, and how |
+|---|---|---|---|---|---|---|---|---|---|
+| A townsman's errand (10) | MQ | yes | yes | yes | yes | yes | yes | **no** | One played by mouse. Three days later somebody says what came of it; nothing in the town changes to look at |
+| One person's own work (9) | MQ | yes | yes | yes | yes | yes | yes | **no** | As above |
+| The town's own work (7 goods) | MQ | part | yes | yes | yes | yes | part | **no** | Played by keys. "The town" wants it, no person; the store is fuller, and nobody says so |
+| A notice: debt, feud, somebody missing, wagons, band, wolves, lost thing, mill | MQ | yes | yes | yes | yes | yes | yes | ? | Debt by keys, feud by mouse. Told on the card and a week later; what stands there to be seen was not looked at in play |
+| Grain for another town | MQ, W | yes | yes | ? | yes | yes | ? | ? | Read on the board only; the screen player got none in nine days |
+| A village's matter (7) | MQ | yes | yes | yes | yes | yes | yes | yes | By keys in `test_hamlet_play`; the village looks different afterwards and keeps a thing of his |
+| A small errand to a village (8) | MQ | yes | yes | yes | yes | yes | yes | **no** | By keys in `test_hamlet_board` |
+| The town's short stories (5) | MQ | yes | yes | yes | yes | yes | yes | yes | *One Short* and *In Answer to Yours* by mouse |
+| The great lines (7) | MQ | yes | yes | **cured** | yes | part | yes | yes | *War* and *Crown* from the screen alone, below. A day only where a step has a clock |
+| Small into large (rule 6) | MQ, PR | **no** | | | | | | | Nothing of mine grows by a cause: the great lines come one after another by a gap of days |
+| The guided road | QUESTS | ? | ? | ? | ? | ? | ? | ? | |
+| The word of the caller from his past; the master's work of the day | PR | ? | ? | ? | **no** | **no** | ? | ? | Neither stands in the journal, so neither has a record |
+| Matters of the town, offices, council, succession, weddings | PR | ? | ? | ? | ? | ? | ? | ? | |
+| Work below | PR, DB | yes | yes | ? | yes | part | ? | ? | Taken and begun by keys; the driver cannot walk the barrow. "I'll go myself by noon" is not in the record yet |
+| Dungeon tasks, lords, bosses | DB | ? | ? | ? | ? | ? | ? | ? | |
+| Any sword, and the service after it | U | yes | ? | ? | yes | n/a | ? | ? | Signed by keys, not served |
+| Rumours, killings, plots | U | ? | ? | ? | ? | ? | ? | ? | |
+| War, raids, sieges, caravans, trade | W | ? | ? | ? | ? | ? | ? | ? | |
+| Villains; places he is told of | Y | ? | ? | ? | ? | ? | ? | ? | |
+| Life, guild, property, a hand, a house | X, N | ? | ? | ? | ? | ? | ? | ? | |
+
+## Two large ones, from the first word to nine days after
+Played by `screen_errand.gd -- kind=line:war` (seed 11, old_empire) and `kind=line:crown` (seed 5, dark_age), `mouse=1`. **Begun by hand,** as if the asker had just spoken: from a new journey they come weeks in. Every step was found from the line under the sky; what stands here is where a newcomer would not have known what he does or why.
+
+**The War** (muster, camp, march, the night before the battle; ended as *The Gate in the Night*)
+1. **He held the line on the south road, slept on the field, and the story was over. Nobody said why.** In that world his own town had really fallen that night, and a story that the world ends was closed in the journal without a word. *Cured:* it is told to him on a card, with what happened (`test_story_engine` SE5c, planted).
+2. The rumour then said that the town fell "after the bread ran out". It had not been besieged. *Cured:* a sentence that is true on all three ways to that end.
+3. From the first day after, the line sends him to a village's cut nets while his town is held by the enemy. **Not cured:** his own great matter leaves no goal behind.
+
+**The Crown** (the petition, the king's hand, the claimant's camp, the cage, the yard; ended as *The Iron Hand*)
+1. **He drew on the king's hand twice, and next day Wendel said: "You stood with Gisla, didn't you? Very wise."** *Cured:* a sentence that does not say what he did.
+2. He lost the fight at the cage at eight in the morning, and the next word he read was at half past six in the evening, after he had come to: that he is asked for in the yard, by the one he had just fought. **Not cured:** nobody says that she let him live, or why.
+3. The end came with a lost fight, as before; the card told him.
+4. Nine days on, two of three talks with Wendel spoke of it. Nothing else he met did.
