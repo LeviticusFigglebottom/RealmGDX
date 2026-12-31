@@ -2,7 +2,7 @@
 - branch: claude/prod-worldgen-five-try14-p4; run on 6ab138cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 3 pass, 0 not green; SCRIPT ERROR 0
 
-The FIRST plan (old_empire:1:5: hamlets 4 and 5) is there: branch claude/cloud-gt4-plans, docs/cloud/gate/files/plans_1231_190846_worldgen-plans-p4_a.tar.gz. The other two follow as plans_1231_190846_worldgen-plans-p4.tar.gz (all three in one).
+taken by GT4: all three. The plans are on branch claude/cloud-gt4-plans, docs/cloud/gate/files/: plans_1231_190846_worldgen-plans-p4.tar.gz holds all three (the one ending in _a only the first). GT4 may not push to cloud-gt3-plans.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
