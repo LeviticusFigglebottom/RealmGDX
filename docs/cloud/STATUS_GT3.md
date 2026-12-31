@@ -1420,3 +1420,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 22:20 UTC: GT3 takes of 1231_221950_worldgen-whole7-p4 (2e004935): every_script_loads, the plan, towns_whole old_empire, dark_age, free_cities. The rest is free once the load check is green.
 - 2026-12-31 22:21 UTC: GT3 takes of 1231_222030_quests-jj (7d644c98): test_orientation_live, test_first_evening_hall, test_wagon_and_boy. Results in RES_1231_222030_quests-jj_gt3.md.
 - 2026-12-31 22:26 UTC: heartbeat (running: 1231_220843_db-king-p4_gt3 test_db_boss_duels, 1231_221950_worldgen-whole7-p4_gt3 test_towns_whole_only_old_empire_1_old_empire_2_old_empire_3_old_empire_4, 1231_221950_worldgen-whole7-p4_gt3 test_towns_whole_only_dark_age_1_dark_age_2_dark_age_3_dark_age_4; 14 waiting)
+- 2026-12-31 22:26 UTC: GT3 takes of 1231_222505_creatures-p4 (6d8e9d5e): test_probe_ledge. Results in RES_1231_222505_creatures-p4_gt3.md.
