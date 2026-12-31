@@ -4,6 +4,12 @@
 
 taken by GT6: suites test_room_lens_places, test_whole_or_gone, test_room_lens, test_tight_camera, test_wall_camera, 23:36 UTC. **What is not named here is free.**
 
+**test_room_lens_places on 0a094f28: 16 of 20, 4 red, and all of them small.**
+- RP1 (cut above the hips) is green in all four places for the first time: 0 ticks in the cottage, the home and the Flagon, 5 of 2642 in the delve. RP3 (walls) and RP5 green.
+- RP4, in or behind a wall: 3, 5 and 1 single ticks in cottage, home and Flagon (16, 42 and 0 on 31025fda, where the delve had 23; it has none now).
+- RP2, home: 6 changes for 5.
+**What no row judges: his own eyes have come back.** Share of the walk in first person: home 42 % (22 % on 31025fda), cottage 19 % (7 %), the Flagon 9 % (0 %), delve 6 % (1 %, on a longer walk). That is the price of "not drawn with it a hand from his body". In a house a player would be in his own eyes for nearly half of the time; if that is not wanted, a row for the share is.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens_places [--fixed-fps 60] | 0a094f28 | **FAIL** rc=4 | 381 | 5.3 | 0 |
