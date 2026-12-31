@@ -1247,6 +1247,11 @@ func _on_told(p_slot: int, para: String) -> void:
 		_pop_s = 0.0
 
 
+## What the pop-up on the screen says, "" while none is up.
+func told_text() -> String:
+	return String(_choice.get_meta(&"pop")) if _choice != null and _choice.has_meta(&"pop") else ""
+
+
 ## The next one, when nothing else has his eyes or his hands.
 func _tick_pop(dt: float) -> void:
 	_pop_s += dt
@@ -1259,7 +1264,7 @@ func _tick_pop(dt: float) -> void:
 		return
 	var p: Dictionary = _pops.pop_front()
 	_show_card({"title": p["title"], "body": p["body"], "told": WilkinLine.words("go_on"), "told_hint": p["aim"]})
-	_choice.set_meta(&"pop", true)
+	_choice.set_meta(&"pop", String(p["body"]))
 	_pop_s = 0.0
 	var orch: Object = host.get(&"hud_orchestrator")
 	if orch.has_method(&"play_ui_foley"):

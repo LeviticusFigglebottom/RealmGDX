@@ -2,10 +2,12 @@ extends SceneTree
 ## 29 December: the first evening in the town's own Flagon, by keys, from New Journey to the first morning.
 ##   EH1  New Journey by the title's own buttons: the goal names the Flagon; W takes him through the open door into the hall,
 ##        the arrival is counted, and it is the same valley: no card, no second scene
-##   EH2  E opens Marta's talk at her bar, the number keys go through every row she has, Esc ends it; the goal has moved on
+##   EH2  Marta calls to him by herself, her talk opens on her own scene and holds its rows only (six at most); by the number keys he
+##        hears of Wilkin, says that he will go, and the pop-up, the journal and the aim follow
 ##   EH3  E at the dice and at the singer's barrel opens their cards, in the hall
 ##   EH4  F5 and F9 in the hall after each step: he stands in the hall, the step is the one he had, the hall is his still
-##   EH5  the bed is asked for at the bar; the night passes, and in the morning the errand is what is asked of him
+##   EH5  the bed is asked for at the bar; the night passes, and in the morning the aim is Ser Aldric in his yard
+## With a window it keeps a picture of each moment: -- shots=<folder>
 ##   godot --headless --path game --script res://tests/playtest3/test_first_evening_hall.gd
 
 const QP := preload("res://tests/gauges/fun_qa_lib.gd")
@@ -13,6 +15,7 @@ const QP := preload("res://tests/gauges/fun_qa_lib.gd")
 var _fails := 0
 var _n := 0
 var p: Object
+var shots := ""
 
 
 func _ok(id: String, cond: bool, what: String, detail: Variant = "") -> void:
@@ -30,6 +33,14 @@ func _process(dt: float) -> bool:
 	if p != null:
 		p.sim_s += dt
 	return false
+
+
+## A picture of this moment, when there is a window to take it from.
+func _shot(name: String) -> void:
+	if shots == "" or DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_jpg(shots.path_join(name + ".jpg"), 0.9)
 
 
 func _in_hall() -> bool:
@@ -68,50 +79,56 @@ func _use(at: Vector3, stop: float) -> String:
 	return got
 
 
-func _talk_marta() -> Dictionary:
+## Up to her, and her own scene through by the number keys: `want` in this order, as each is on the page. {how, called, by_itself, pages, said}
+func _talk_marta(want: Array) -> Dictionary:
 	var a: ValleyResidents.Agent = p.v.ai_director.residents.agent("marta_quillfeather")
-	var out := {"open": false, "asked": [], "escs": 0}
+	var out := {"open": false, "pages": [], "most": 0, "scene": "", "took": []}
 	if a == null:
 		out["why"] = "no Marta"
 		return out
-	out["how"] = await p.go(a.pos, 1.5, false)
-	p.look_at(a.pos)
-	await p.frames(6)
-	out["prompt"] = p.hud_prompt()
-	await p.key("E")
 	var t := ValleyTalk.of(p.v)
-	for _i in 60:
+	out["how"] = await p.go(a.pos, 2.2, false)
+	p.look_at(a.pos)
+	for _i in 150:
 		if t.is_open():
 			break
 		await process_frame
+	out["prompt"] = p.hud_prompt()
+	await _shot("marta_calls")
+	out["by_itself"] = t.is_open()
+	if not t.is_open():
+		out["how"] = await p.go(a.pos, 1.5, false)
+		p.look_at(a.pos)
+		await p.frames(20)
+		await p.key("E")
+		await p.frames(40)
 	out.open = t.is_open() and t.talking_key == "marta_quillfeather"
 	if not out.open:
 		out["why"] = [t.talking_key, p.panel(), a.phase, a.pos]
 		await p.close_all()
 		return out
-	var asked := {}
-	for _turn in 24:
-		await p.frames(20)
-		if not t.is_open():
-			break
+	for id: String in want:
+		await p.frames(30)
 		var menu: Array = t.panel.get(&"_menu")
-		var pick := -1
-		for i in mini(9, menu.size()):
-			var id := String((menu[i] as Dictionary).get("id", ""))
-			if asked.has(id) or id == "farewell" or id == FlagonRoom.TAKE or id.begins_with("attitude:") or id.contains("threat"):
-				continue
-			pick = i
-			asked[id] = true
+		var ids := menu.map(func(m: Dictionary) -> String: return String(m.get("id", "")))
+		out.pages.append(ids)
+		out.most = maxi(int(out.most), ids.size())
+		out.scene = String(out.scene) + ("S" if ids.any(func(x: String) -> bool: return x.begins_with(TalkScenes.ROW)) else "-")
+		print("INFO she says '%s' | %s" % [str(t.panel.get(&"_text").text).left(400), menu.map(func(m: Dictionary) -> String: return String(m.get("label", "")))])
+		await _shot("marta_" + id)
+		var k := ids.find(TalkScenes.ROW + id)
+		if k < 0:
+			out["missing"] = id
 			break
-		if pick < 0:
-			break
-		await p.key(str(pick + 1))
-	out.asked = asked.keys()
-	while t.is_open() and int(out.escs) < 2:
-		await p.key("ESC")
-		out.escs += 1
-		await p.frames(20)
-		print("INFO after Esc %d: open %s, rows %s, says '%s'" % [out.escs, t.is_open(), (t.panel.get(&"_menu") as Array).map(func(m: Dictionary) -> String: return String(m.get("id", ""))), str(t.panel.get(&"_text").text).right(160)])
+		await p.key(str(k + 1))
+		out.took.append(id)
+	await p.frames(30)
+	print("INFO last '%s'" % str(t.panel.get(&"_text").text).left(400))
+	await _shot("marta_last")
+	for _i in 3:
+		if t.is_open():
+			await p.key("ESC")
+			await p.frames(20)
 	out["closed"] = not t.is_open()
 	return out
 
@@ -127,6 +144,9 @@ func _along_the_street(to: Vector3) -> String:
 
 
 func _go() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("shots="):
+			shots = a.trim_prefix("shots=")
 	QP.FD.rooms = RoomsSwitch.NEW_JOURNEYS
 	p = QP.new(self, "evening_hall")
 	var booted: bool = await p.boot_clicks("guided", 1)
@@ -139,6 +159,7 @@ func _go() -> void:
 	p.stop_on_prompt = false
 	print("INFO the goal outside: %s | cards %s | prompt %s | step %s" % [p.goal(), p.card_ids(), p.hud_prompt(), _line().current_step_id(0)])
 	p.close_all()
+	await _shot("outside")
 	var goal := String(p.v.hud.goal_text())      # (the line may be folded away while the evening's card says the same)
 	var valley_id: int = p.v.get_instance_id()
 	var e := FlagonDoor.of(p.v).entry()
@@ -149,18 +170,24 @@ func _go() -> void:
 	await p.frames(30)
 	_ok("EH1", goal.contains("Flagon") and way == "keys" and way_in == "keys" and _in_hall() and ((p.j["launcher"] as RealmLauncher).active_world as Node).get_instance_id() == valley_id,
 		"by W through the open door into the hall, in the same valley", [goal, way, way_in, p.hud_prompt()])
-	_ok("EH1", _line().current_step_id(0) == "welcome", "the arrival is counted: Marta is next", [_line().current_step_id(0), p.goal()])
-	var words := ValleyOrientation.of(p.v)
-	var card := _line().beat(0)
-	var told := "%s | %s | %s" % [words.goal_line(), card.get("body", ""), card.get("hint_resolved", "")]
-	_ok("EH1", words.goal_line().contains("Speak with Marta") and not told.contains("Go in"), "inside, nobody tells him to go in", told)
+	_ok("EH1", _line().current_step_id(0) == "flagon" and _line().fact(0, "at_flagon") == 1, "the arrival is counted", [_line().current_step_id(0), p.goal()])
+	await _shot("hall")
 	await _saved_and_back("coming in")
 
-	var m := await _talk_marta()
+	var late := WilkinLine.is_late(posmod(p.tick(), 1440))
+	var m := await _talk_marta(["who", "look", "go_late" if late else "go"])
 	print("INFO marta: ", m)
-	_ok("EH2", bool(m.open) and bool(m.get("closed", false)) and (m.asked as Array).size() > 2, "E opens Marta's talk, the number keys go through it, Esc ends it", m)
-	_ok("EH2", _line().current_step_id(0) == "rest", "she has welcomed him: the goal is the night", [_line().current_step_id(0), p.goal()])
-	await _saved_and_back("Marta's welcome")
+	_ok("EH2", bool(m.open) and bool(m.get("by_itself", false)) and not m.has("missing") and String(m.scene) == "SSS" and int(m.most) <= 7,
+		"she calls and her talk opens by itself, on her scene's rows alone; the number keys take him through it", m)
+	_ok("EH2", _line().fact(0, "yes") == 1 and _line().current_step_id(0) == "aldric" and bool(m.get("closed", false)), "he has said that he will go", _line().facts(0))
+	await p.frames(60)
+	var pop := String(ValleyOrientation.of(p.v).told_text())
+	await _shot("pop_up")
+	var ent := (p.v.session as ValleySession).quest_log.get_entry(0, "orient_wilkin")
+	_ok("EH2", pop.contains("Wilkin") and String(ent.get("status", "")) == "active" and p.goal() == WilkinLine.words("aim.aldric_night" if late else "aim.aldric"),
+		"the pop-up tells it, the journal has it, and the aim says what is next", [pop, ent.get("status", ""), p.goal()])
+	await p.close_all()
+	await _saved_and_back("Marta's talk")
 
 	var fam := ValleyFamily.of(p.v)
 	for g: Array in [["dice", fam.table_pos], ["songs", fam.stage_pos]]:
@@ -191,7 +218,8 @@ func _go() -> void:
 			break
 	await p.close_all()
 	await p.frames(60)
-	_ok("EH5", p.tick() - t0 >= 300 and _line().current_step_id(0) == "errand", "the bed at the bar, a night, and the errand in the morning", [asked, p.tick() - t0, p.clock_str(), _line().current_step_id(0), p.goal()])
+	await _shot("morning")
+	_ok("EH5", p.tick() - t0 >= 300 and _line().current_step_id(0) == "aldric" and p.goal() == WilkinLine.words("aim.aldric"), "the bed at the bar, a night, and Ser Aldric in the morning", [asked, p.tick() - t0, p.clock_str(), _line().current_step_id(0), p.goal()])
 	await _saved_and_back("the first night")
 	print("INFO engine errors: %d %s" % [p.trap.count, p.trap.lines.slice(0, 12)])
 	print("EVENING IN THE HALL: %d/%d passed" % [_n - _fails, _n])
