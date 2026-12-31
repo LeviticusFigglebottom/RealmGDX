@@ -28,6 +28,7 @@ const ROLES := {
 	"fur": ["#6a5442", "#7a6350", "#5a4636"],  # theme-lint: ok (house stuff)
 	"cat": ["#3a3532", "#46403c"],  # theme-lint: ok (house stuff)
 	"apple": ["#8e2f22", "#7d6a2a"],  # theme-lint: ok (house stuff)
+	"drape": ["#5a1d1b", "#64211e"],  # theme-lint: ok (house stuff)
 	"walnut": ["#4a2f1f", "#543724"],  # theme-lint: ok (house stuff)
 }
 const KINDS := {"straw": 7.0, "ticking": 7.0, "cabin": 2.0, "lime": 2.0, "rose": 2.0, "thatch": 7.0, "fur": 7.0, "cat": 7.0, "apple": 8.0}
@@ -448,7 +449,7 @@ func _partitions() -> void:
 	var land := _style("landing")
 	_wall(Vector3(-51.5, 0, 0), Z, -X, N0, F0, [Rect2(-8.5, Y0, 24.0, 39.0)], land)
 	_gable()
-	var hall := {"lime": "lime", "dado": "board", "high": 13.0, "posts": [-46.0, -20.0, 24.0, 44.0]}
+	var hall := {"lime": "lime", "dado": "board", "high": 13.0, "posts": [-46.0, -20.0, 24.0, 44.5]}
 	var way := {"n": [] as Array[Rect2], "s": [] as Array[Rect2]}
 	for d: String in DOORS:
 		var q: Array = DOORS[d]
@@ -546,11 +547,13 @@ func _doors() -> void:
 		var zc := float(int(q[2])) + into
 		for x: float in [float(q[0]) - 1.2, float(q[1]) + 1.2]:
 			k.bar("beam", Vector3(x, Y0, zc), Vector3(x, Y0 + DOOR_H + 0.4, zc), X, 2.3, 0.9, {"segs": 3, "no_ends": true})
-		k.bar("beam", Vector3(float(q[0]) - 3.0, Y0 + DOOR_H + 1.2, zc), Vector3(float(q[1]) + 3.0, Y0 + DOOR_H + 1.2, zc), U, 2.4, 1.1)
+		k.bar("beam", Vector3(float(q[0]) - 3.0, Y0 + DOOR_H + 1.0, zc), Vector3(float(q[1]) + 3.0, Y0 + DOOR_H + 1.0, zc), U, 2.4, 1.3)
 		var x0 := float(int(q[1]) + 1 if int(q[4]) > 0 else int(q[0]) - 16) - 0.4
 		var zl := zc + into * 2.9
 		for b in 4:
 			k.bar("bar", Vector3(x0 + 2.0 + 4.0 * float(b), Y0 + 1.0, zl), Vector3(x0 + 2.0 + 4.0 * float(b), Y0 + DOOR_H - 1.0, zl), Z * into, 1.92, 0.55, {"segs": 3, "strips": 3, "edge": 0.22})
+		for side: float in [-1.0, 1.0]:                            # no day between its boards
+			k.plain("dark", Vector3(x0 + 0.3, Y0 + 1.2, zl + side * 0.1), Vector3(x0 + 15.7, Y0 + 1.2, zl + side * 0.1), Vector3(x0 + 15.7, Y0 + DOOR_H - 1.2, zl + side * 0.1), Vector3(x0 + 0.3, Y0 + DOOR_H - 1.2, zl + side * 0.1), Z * side)
 		for y: float in [67.0, 87.0]:
 			k.bar("wrought", Vector3(x0 + 0.6, y, zl + into * 0.7), Vector3(x0 + 14.0, y, zl + into * 0.7), Z * into, 0.65, 0.18)  # theme-lint: ok (a stuff to draw in)
 		var ring := x0 + (13.4 if int(q[4]) > 0 else 2.4)
@@ -632,10 +635,10 @@ func _bed(o: Vector3, u: Vector3, v: Vector3, long: float, wide: float, high: fl
 	var rest := U * (high + 0.75)
 	_lump("linen", c + u * 5.0 + rest + U * 0.6, (Vector3(2.7, 1.2, wide * 0.34) if absf(u.x) > 0.5 else Vector3(wide * 0.34, 1.2, 2.7)), 0.55, k.between(-0.08, 0.08), 1.02)
 	if made:
-		_spread(cover, o + u * 10.5 + rest, u, v, long - 11.4, wide, high * 0.42, k.rnd() * 9.0, 1.0, stripe)
-		_spread("linen", o + u * 8.6 + rest + U * 0.25, u, v, 3.4, wide, high * 0.3, k.rnd() * 9.0)
+		_spread(cover, o + u * 10.5 + rest + U * 0.65, u, v, long - 11.4, wide, high * 0.42, k.rnd() * 9.0, 1.0, stripe)
+		_spread("linen", o + u * 8.6 + rest + U * 0.9, u, v, 3.4, wide, high * 0.3, k.rnd() * 9.0)
 	else:                                                        # thrown back as he left it
-		_spread(cover, o + u * (long * 0.52) + rest, u, v, long * 0.44, wide, high * 0.5, k.rnd() * 9.0, 0.95, stripe)
+		_spread(cover, o + u * (long * 0.52) + rest + U * 0.65, u, v, long * 0.44, wide, high * 0.5, k.rnd() * 9.0, 0.95, stripe)
 		_lump(cover, c + u * (long * 0.5) + rest + U * 0.7, (Vector3(2.4, 1.6, wide * 0.42) if absf(u.x) > 0.5 else Vector3(wide * 0.42, 1.6, 2.4)), 0.7, 0.16, 0.9)
 
 
@@ -900,7 +903,7 @@ func _drovers() -> void:
 			_lump("ticking", o + Vector3(7.2, h + 0.8, 4.0), Vector3(4.4, 1.0, 2.6), 0.6, 0.1)
 			var cov: String = covers[b * 2 + lev]
 			if (b + lev) % 2 == 0:
-				_spread(cov, o + Vector3(1.0, h + 0.6, 9.0), Z, X, 17.4, 12.6, 3.0, float(b * 3 + lev), 0.95, "linen" if lev == 1 else "")
+				_spread(cov, o + Vector3(1.0, h + 1.3, 9.0), Z, X, 17.4, 12.6, 3.0, float(b * 3 + lev), 0.95, "linen" if lev == 1 else "")
 			else:                                                 # kicked to the foot
 				_lump(cov, o + Vector3(7.0, h + 1.3, 21.0), Vector3(5.8, 2.0, 4.2), 0.8, 0.2, 0.9)
 				_lump(cov, o + Vector3(8.6, h + 0.8, 15.4), Vector3(3.4, 1.1, 3.0), 0.9, 0.6, 0.85)
@@ -1067,7 +1070,7 @@ func _merchant() -> void:
 				k.fm.tri((a - U * 3.4) * FineCraft.S, (b - U * 3.4) * FineCraft.S, low * FineCraft.S, (e[2] as Vector3) * side, k.col("weld", 0.1, 0.8), k.col("weld", 0.1, 0.8), k.col("weld", 0.1, 0.8), Vector3.ZERO, FineCraft.CLOTH, Vector2.ZERO)
 	for cu: Array in [[Vector3(-44.6, 94.0, 58.0), Z, 3.2], [Vector3(-19.8, 94.0, 58.0), Z, 2.8], [Vector3(-44.6, 94.0, 34.0), -Z, 3.2], [Vector3(-19.8, 94.0, 34.0), -Z, 2.8]]:
 		for way: float in [1.0, -1.0]:                             # heavy cloth: it has an inside, and no light comes through
-			k.hung("madder", (cu[0] as Vector3) - (cu[1] as Vector3) * (0.0 if way > 0.0 else 0.2), (cu[1] as Vector3) * way, 24.0, float(cu[2]), 0.3, k.rnd() * 7.0)
+			k.hung("drape", (cu[0] as Vector3) - (cu[1] as Vector3) * (0.0 if way > 0.0 else 0.2), (cu[1] as Vector3) * way, 24.0, float(cu[2]), 0.3, k.rnd() * 7.0)
 	# the table by the window: bolts, a pair of scales, shears, his book of who took what
 	_desk(Vector3(18.5, Y0, 65.0), X, Z, 8.8, 6.8, 13.0, "walnut")
 	var bolts := ["woad", "madder", "weld", "moss", "plum", "linen"]
@@ -1127,7 +1130,7 @@ func _bolt(c: Vector3, u: Vector3, role: String, long: float, r: float) -> void:
 ## What is let to the hero: nothing in it is anybody's, and all of it is clean. The bed has a wall on three sides.
 func _guest() -> void:
 	_bed(Vector3(77.8, Y0, -8.0), Z, X, 32.4, 13.4, 10.0, "board", "moss", "linen", 7.0)
-	_spread("fur", Vector3(78.6, 71.6, 13.0), Z, X, 9.0, 12.0, 3.6, 2.2, 1.0)
+	_spread("fur", Vector3(78.6, 72.4, 13.0), Z, X, 9.0, 12.0, 3.6, 2.2, 1.0)
 	for c: Array in [[Vector3(72.4, 95.4, 18.8), 2.6], [Vector3(90.0, 95.4, 18.8), 1.4]]:      # the alcove's curtain, drawn aside
 		k.hung("woad", c[0], Z, 32.0, float(c[1]), 0.3, k.rnd() * 5.0)
 	k.rod("wrought", [Vector3(69.0, 95.6, 19.2), Vector3(91.0, 95.6, 19.2)], 0.3, 6)  # theme-lint: ok (a stuff to draw in)
@@ -1152,17 +1155,17 @@ func _guest() -> void:
 	_basin(Vector3(87.2, 72.0, 48.6), "jar", 3.0)
 	_jug(Vector3(87.6, 72.0, 55.2), "jar", 0.95)
 	k.hung("linen", Vector3(83.4, 70.8, 46.0), -X, 7.4, 1.8, 0.1, 1.4)
-	k.block("bar", Vector3(E0 - 0.2, 0, 0), Z, U, -X, 45.4, 80.0, 52.0, 89.0, 0.6, 0.4, 0.4)
-	k.block("linen", Vector3(E0 - 0.8, 0, 0), Z, U, -X, 46.3, 80.9, 51.1, 88.1, 0.12, 0.1, 0.1, 0.95)
+	k.block("bar", Vector3(E0 - 0.2, 0, 0), Z, U, -X, 51.0, 80.0, 57.6, 89.0, 0.6, 0.4, 0.4)
+	k.block("linen", Vector3(E0 - 0.8, 0, 0), Z, U, -X, 51.9, 80.9, 56.7, 88.1, 0.12, 0.1, 0.1, 0.95)
 	var sew := E0 - 1.0                                           # a needlework: three flowers in a jar, a border of crosses
-	k.plain("woad", Vector3(sew, 81.9, 47.9), Vector3(sew, 81.9, 49.5), Vector3(sew, 83.3, 49.8), Vector3(sew, 83.3, 47.6), -X, 0.2)
-	for fl: Array in [[47.6, 85.6, "madder"], [48.7, 86.6, "weld"], [49.8, 85.4, "madder"]]:
-		k.rod("moss", [Vector3(sew, 83.3, 48.7), Vector3(sew, float(fl[1]), float(fl[0]))], 0.13, 4)
+	k.plain("woad", Vector3(sew, 81.9, 53.5), Vector3(sew, 81.9, 55.1), Vector3(sew, 83.3, 55.4), Vector3(sew, 83.3, 53.2), -X, 0.2)
+	for fl: Array in [[53.2, 85.6, "madder"], [54.3, 86.6, "weld"], [55.4, 85.4, "madder"]]:
+		k.rod("moss", [Vector3(sew, 83.3, 54.3), Vector3(sew, float(fl[1]), float(fl[0]))], 0.13, 4)
 		k.turned(String(fl[2]), Vector3(sew, float(fl[1]), float(fl[0])), -X, [Vector2(0.62, 0.0), Vector2(0.62, 0.08), Vector2(0.0, 0.1)], 6)
 		k.turned("weld" if fl[2] == "madder" else "russet", Vector3(sew - 0.1, float(fl[1]), float(fl[0])), -X, [Vector2(0.24, 0.0), Vector2(0.0, 0.06)], 5)
 	for st in 8:
 		for ey: float in [81.3, 87.6]:
-			k.plain("madder", Vector3(sew, ey, 46.6 + 0.55 * float(st)), Vector3(sew, ey, 46.9 + 0.55 * float(st)), Vector3(sew, ey + 0.3, 46.9 + 0.55 * float(st)), Vector3(sew, ey + 0.3, 46.6 + 0.55 * float(st)), -X, 0.2)
+			k.plain("madder", Vector3(sew, ey, 52.2 + 0.55 * float(st)), Vector3(sew, ey, 52.5 + 0.55 * float(st)), Vector3(sew, ey + 0.3, 52.5 + 0.55 * float(st)), Vector3(sew, ey + 0.3, 52.2 + 0.55 * float(st)), -X, 0.2)
 	# an empty chest with its key in it, pegs with nothing on them, a rack where a blade can lean
 	_chest(Vector3(35.0, Y0, 48.0), Z, X, 8.2, 4.2, 8.6, "table")
 	k.rod("plate", [Vector3(39.8, 65.6, 48.0), Vector3(41.4, 65.6, 48.0)], 0.18, 5)
