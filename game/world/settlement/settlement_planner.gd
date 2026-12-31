@@ -1505,6 +1505,9 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 		var jt: Dictionary = ((out["record"] as Dictionary).get("space", {}) as Dictionary).get("jetty", {})
 		if not jt.is_empty():
 			design.jetties.append(jt)
+		for tq: Dictionary in (out["record"] as Dictionary).get(TownQuarters.KEY, []):
+			if tq.has("jetty"):
+				design.jetties.append(tq["jetty"])
 		for st: Dictionary in out["sites"]:
 			design.sites.append(st)
 			design.site_pads.append_array(st["pads"])
@@ -1524,6 +1527,8 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 				if told.has(rec["trade"]):
 					rec["matter_told"] = true
 				told[rec["trade"]] = true
+		for rec1: Dictionary in recs:
+			HouseTrades.settle(rec1, design.seed_val)      # whose house each one is
 	return recs
 
 

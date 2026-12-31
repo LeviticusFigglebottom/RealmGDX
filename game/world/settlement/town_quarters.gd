@@ -22,6 +22,10 @@ const BACK := 1.7                      # half the back lane: two who meet with a
 const WIND := Vector2(0.866, -0.5)      # where the usual wind blows to (WeatherClimateSim: from 240 degrees)
 const APART := 22.0                    # two yards' rims: a row of houses to each, and their gardens between
 const MOST := 16
+const GREAT_N := 200                   # the houses of a great realm's capital: it has outgrown a wall, and keeps it (old_line)
+const OLD_SHARE := 0.5                 # what lies so near the middle lies within that wall,
+const OLD_ROW_M := 14.0                # ... with a row of houses and their yards to it,
+const OLD_HALF_M := 2.6                # ... and nobody builds against it
 const FEW := 6                         # fewer houses than that round a yard are no quarter
 const BRIDGE_M := 175.0                 # a bridge so near the middle is the town's own,
 const OVER_M := 34.0                    # ... and so far beyond it lies the yard of the quarter there,
@@ -52,7 +56,7 @@ static func pick(r: Dictionary, pf: Dictionary, tier: String, seat: String, cult
 	var size := "town" if tier == "town" else ("seat" if seat == "great" else "city")
 	var t := Quarter.table()
 	var row: Dictionary = t["sizes"][size]
-	var n := clampi(int(roundf(float(total) / PER)), 4, 14)      # by its houses, not by a number of quarters (the lead, 30 December)
+	var n := clampi(int(roundf(float(total) / PER)), 4, 14 if total < GREAT_N else 18)      # by its houses, not by a number of quarters (the lead, 30 December)
 	var kinds: Array = []
 	var add := func(k: Variant) -> void:
 		if kinds.size() < n and not kinds.has(k) and k != "homes" and k != "":      # who only lives there belongs to a quarter with a name
@@ -147,6 +151,49 @@ static func area(r: Dictionary, qs: Array) -> float:
 		var h := half(r, q)
 		out += (h.x + 3.0) * (h.y + 3.0) * 4.0
 	return out
+
+
+## The first wall of a great capital, round what lies about its middle; every yard is wholly within it or without. Its line is nobody's ground
+## from now on (SettlementCity._ring_of raises it when the houses stand). Empty where it would hold nearly all of the town.
+static func old_line(b: SettlementCity.Build, qs: Array, closes: Array, middle: Rect2, reach: float) -> PackedVector2Array:
+	var g := b.g
+	var yards: Array[PackedVector2Array] = []
+	for q: Dictionary in qs:
+		if q.has("rect") and not q.has("by"):
+			yards.append(q["poly"])
+	for cp: Dictionary in closes:
+		yards.append(cp["rim"] if cp.has("rim") else _corners(cp["rect"]))
+	var pts := _corners(middle)
+	var within := {}
+	for i in yards.size():
+		if SettlementCity.poly_mid(yards[i]).distance_to(g.c) < reach * OLD_SHARE:
+			within[i] = true
+			pts.append_array(yards[i])
+	var line := PackedVector2Array()
+	for _more in yards.size() + 1:
+		line = SettlementCity.hull(g, pts, OLD_ROW_M)
+		var cut := -1
+		for i2 in yards.size():
+			if cut < 0 and not within.has(i2) and not Geometry2D.intersect_polygons(line, grown(yards[i2], OLD_HALF_M + 2.0)).is_empty():
+				cut = i2
+		if cut < 0:
+			break
+		within[cut] = true
+		pts.append_array(yards[cut])
+	if within.size() * 4 > yards.size() * 3:
+		return PackedVector2Array()
+	for k in line.size():
+		var a := line[k]
+		var c := line[(k + 1) % line.size()]
+		var n := maxi(1, int(ceilf(a.distance_to(c) / OLD_HALF_M)))
+		for s in n:
+			var p := a.lerp(c, float(s) / float(n))
+			g.take(Rect2(p - Vector2(OLD_HALF_M, OLD_HALF_M), Vector2(OLD_HALF_M, OLD_HALF_M) * 2.0))
+	return line
+
+
+static func _corners(rc: Rect2) -> PackedVector2Array:
+	return PackedVector2Array([rc.position, Vector2(rc.end.x, rc.position.y), rc.end, Vector2(rc.position.x, rc.end.y)])
 
 
 ## The first of its common things that is no work of the shore; what it is laid out for.
@@ -339,7 +386,7 @@ static func outline(form: String, h: Vector2, s: int, key: int) -> PackedVector2
 		"court":                            # behind an arch: deep and square
 			rows = [[-1.0, -1.0], [j.call(0, 0.12), -1.0], [1.0, 1.0], [-j.call(1, 0.12), 1.0]]
 		"quay":                             # a strip on the bank
-			rows = [[-1.1, -0.8], [1.1, -j.call(0, 0.3)], [1.1, 0.8], [-1.1, j.call(1, 0.3)]]
+			rows = [[-1.1, -1.0], [1.1, -j.call(0, 0.1)], [1.1, 1.0], [-1.1, j.call(1, 0.1)]]
 		"green":                            # grass with the ways round it
 			rows = [[-0.75, -1.0], [0.4, -1.1], [1.0, -0.45], [1.05, 0.5], [0.3, 1.0], [-0.8, 0.95], [-1.1, 0.0]]
 		"steps":                            # up a slope, narrower at the top
@@ -472,7 +519,18 @@ static func ways(b: SettlementCity.Build, qs: Array, sq_rect: Rect2) -> Array:
 			continue
 		var poly: PackedVector2Array = q["poly"]
 		var round := grown(poly, -LANE)
-		round.append(round[0])
+		if String(ground_of(b.r, q["kind"]).get("form", "")) == "quay":      # no lane between a quay and its water: there the crane stands
+			var off := _off_water(g.cx.design, SettlementCity.poly_mid(poly))
+			var wet := 0
+			for k0 in round.size():
+				if (round[k0] + round[(k0 + 1) % round.size()]).dot(off) < (round[wet] + round[(wet + 1) % round.size()]).dot(off):
+					wet = k0
+			var land := PackedVector2Array()
+			for k1 in round.size():
+				land.append(round[(wet + 1 + k1) % round.size()])
+			round = land
+		else:
+			round.append(round[0])
 		var st := SettlementCity._lane(round, LANE, 1)
 		st["ring_arc"] = true
 		st["round"] = String(q["id"])
@@ -579,8 +637,8 @@ static func edge_kind(tier: String, seat: String, wealth: int, s: int, ent: int)
 
 
 ## The town's edge where it has no wall: the line an old one had, a ditch or its gardens, round all that belongs inside, with its gates.
-static func edge(b: SettlementCity.Build, ms: Array, kind: String) -> Dictionary:
-	var pts := PackedVector2Array()
+static func edge(b: SettlementCity.Build, ms: Array, kind: String, qs: Array) -> Dictionary:
+	var pts := within(b, qs.filter(func(q: Dictionary) -> bool: return not OUTSIDE.has(String(q["kind"]))))
 	for h: Dictionary in b.buildings:
 		if String(h.get("quarter_kind", "")) in OUTSIDE or String(h.get("district", "")) == "outside":
 			continue
@@ -661,6 +719,16 @@ static func gardens(b: SettlementCity.Build, qs: Array, line: PackedVector2Array
 	return out
 
 
+## From every quay a jetty out to where a boat floats, and its way down to it, before anybody builds across it.
+static func jetties(b: SettlementCity.Build, qs: Array, gy: float) -> void:
+	for q: Dictionary in qs:
+		if q.has("rect") and not q.has("by") and String(ground_of(b.r, q["kind"]).get("form", "")) == "quay":
+			var mid := SettlementCity.poly_mid(q["poly"])
+			q["jetty"] = Quarter.jetty(b, {"poly": q["poly"], "open": -_off_water(b.g.cx.design, mid)}, gy)
+			if not (q["jetty"] as Dictionary).is_empty():
+				q["jetty"]["id"] = "%s_%s_jetty" % [b.sid, q["id"]]
+
+
 ## The homes round each yard, up to nine houses with its works; how many were raised.
 static func homes(b: SettlementCity.Build, qs: Array, most: int, trade: Dictionary, spread: float) -> int:
 	var made := 0
@@ -695,7 +763,9 @@ static func furnish(b: SettlementCity.Build, qs: Array, pieces: Array, gy: float
 				continue
 			if stood == "":
 				var mid: Vector2 = SettlementCity.poly_mid(q["poly"])
-				if not st.can(String(t), mid, dir, 0.3, 0.5):
+				if String(ground_of(b.r, q["kind"]).get("form", "")) == "quay":      # its jib over the bank
+					mid = _at_the_edge(st, String(t), mid, dir)
+				if not mid.is_finite() or not st.can(String(t), mid, dir, 0.3, 0.5):
 					mid = MarketPlace._open_middle(st, String(t), dir)
 				if mid.is_finite():
 					st.put(String(t), mid, dir, "quarter")
@@ -706,6 +776,45 @@ static func furnish(b: SettlementCity.Build, qs: Array, pieces: Array, gy: float
 		pieces.append_array(st.pieces)
 
 
+## On a quay, near its middle, as far to the water as a thing of this kind can stand.
+static func _at_the_edge(st: MarketPlace.Stand, type: String, mid: Vector2, dir: Vector2) -> Vector2:
+	var x := Vector2(dir.y, -dir.x)
+	for step in 40:
+		var out := mid + x * (float(step + 1 >> 1) * 0.5 * (1.0 if step % 2 == 0 else -1.0))
+		var y := 8.0
+		while y > -3.0:
+			if st.can(type, out + dir * y, dir, 0.3, 0.3):
+				return out + dir * y
+			y -= 0.25
+	return Vector2.INF
+
+
+## What a town's wall goes round besides its houses: every quarter's yard, and at a quay the water itself, so that the wall ends at the bank to
+## either side of the landing and never stands between it and the boats.
+static func within(b: SettlementCity.Build, qs: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for q: Dictionary in qs:
+		if not q.has("poly") or q.has("by"):
+			continue
+		var poly: PackedVector2Array = q["poly"]
+		out.append_array(poly)
+		if String(ground_of(b.r, q["kind"]).get("form", "")) != "quay":
+			continue
+		var mid := SettlementCity.poly_mid(poly)
+		var to := -_off_water(b.g.cx.design, mid)
+		var x := Vector2(to.y, -to.x)
+		for p: Vector2 in poly:
+			if (p - mid).dot(to) <= 0.0:
+				continue
+			for aside: float in [0.0, 5.0]:
+				var a := p + x * signf((p - mid).dot(x)) * aside
+				for k in 40:
+					if VillageShape.water_m(b.g.cx.design, a + to * float(k)) < -1.5:
+						out.append(a + to * float(k))
+						break
+	return out
+
+
 ## Who belongs to which, and the quarters as the record has them.
 static func record(b: SettlementCity.Build, qs: Array, pf: Dictionary) -> Array:
 	var out: Array = []
@@ -713,6 +822,8 @@ static func record(b: SettlementCity.Build, qs: Array, pf: Dictionary) -> Array:
 		if q.has("rect"):
 			out.append({"id": q["id"], "kind": q["kind"], "label": q.get("label", ""), "people": String(pf["culture"]), "common": q.get("common_at", {}), "rect": q["rect"], "why": q.get("why", ""), "gate_at": q.get("gate_at", []), "gate": q.get("gate", false), "ground": q.get("mat", ""),
 				"poly": q.get("poly", PackedVector2Array()), "by": String(q.get("by", "")), "works": q["works"], "houses": []})
+			if not (q.get("jetty", {}) as Dictionary).is_empty():
+				out[-1]["jetty"] = q["jetty"]
 	var near: Array = []                   # who stands in the quarter or on its lane first, then the nearest houses, up to its nine
 	for h: Dictionary in b.buildings:
 		var d0 := INF

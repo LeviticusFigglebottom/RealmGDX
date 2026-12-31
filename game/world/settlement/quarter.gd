@@ -120,6 +120,7 @@ static func types(r: Dictionary) -> Array:
 	var kinds: Array = (q.get("kinds", {}) as Dictionary).values()
 	for people: Dictionary in (q.get("peoples", {}) as Dictionary).values():
 		kinds.append_array(people.values())
+	kinds.append_array((r.get("town_grounds", {}) as Dictionary).values().filter(func(g: Variant) -> bool: return g is Dictionary))      # (a town's quarters have things of their own: the quay's crane)
 	for k: Dictionary in kinds:
 		for thing: String in k.get("common", []):             # what is grown like a house stands like one (CultureForms)
 			if CultureForms.THING_SIZES.has(StringName(thing)):
@@ -403,16 +404,39 @@ static func lay(g: SettlementCity.Ground, r: Dictionary, ru: Dictionary, tier: S
 static func _even(g: SettlementCity.Ground, place: Dictionary) -> void:
 	var mid := SettlementCity.poly_mid(place["poly"])
 	var y0 := g.cx.lay_y(mid)
+	var steps := g.cx.design.country_rev >= RegionSwitch.QUARTERED      # a bank of broken rock is no yard's edge either: laid land runs smoothly past it
 	for key: String in ["poly", "edge"]:
 		var pts: PackedVector2Array = place[key]
 		for i in pts.size():
 			var arm := pts[i] - mid
 			var t := 1.0
-			while t > 0.55 and absf(g.cx.lay_y(mid + arm * t) - y0) > arm.length() * t * RegionSites.WAY_GRADE * 0.8 + 0.25:
+			while t > 0.55 and (absf(g.cx.lay_y(mid + arm * t) - y0) > arm.length() * t * RegionSites.WAY_GRADE * 0.8 + 0.25 or steps and _step_m(g, mid + arm * t) > OFF_LAND_M * 0.85):
 				t -= 0.05
+			if steps and _step_m(g, mid + arm * t) > OFF_LAND_M * 0.85:      # rock right through the arm: in as far as good ground goes, or where it breaks least
+				var least := INF
+				var kept := t
+				var u := 1.0
+				while u > 0.25:
+					var off := _step_m(g, mid + arm * u)
+					if off <= OFF_LAND_M * 0.85 and u < kept:
+						t = u
+						break
+					if off < least:
+						least = off
+						t = u
+					u -= 0.05
 			pts[i] = mid + arm * t
 		place[key] = pts
 	_boxed(place)
+
+
+## How far the land breaks away from what is laid there, within a stride of `p`.
+static func _step_m(g: SettlementCity.Ground, p: Vector2) -> float:
+	var y := g.cx.lay_y(p)
+	var most := 0.0
+	for o: Vector2 in [Vector2.ZERO, Vector2(1.25, 0), Vector2(-1.25, 0), Vector2(0, 1.25), Vector2(0, -1.25)]:
+		most = maxf(most, absf(g.cx.design.design_height(p.x + o.x, p.y + o.y) - y))
+	return most
 
 
 ## A village that is more than its common and its road has a lane behind: from the ground's rim over dry land no road crosses, along the
@@ -974,11 +998,12 @@ static func _run(b: SettlementCity.Build, from: Vector2, away: Vector2, most: fl
 	var cx := b.g.cx
 	var got := 0.0
 	var last := cx.lay_y(from)
+	var steps := cx.design.country_rev >= RegionSwitch.QUARTERED
 	while got < most:
 		var p := from + away * (got + 1.5)
 		var hl := Vector2(STRIP_M * 0.5, 1.5)
 		var y := cx.lay_y(p)
-		if absf(y - last) > 0.55 or VillageShape.water_m(cx.design, p) < SHORE_M + 3.0 or is_wet(cx.design, p, STRIP_M * 0.5 + 2.0) or SettlementPlanner.poly_dist(p, own) < 2.5 \
+		if absf(y - last) > 0.55 or steps and _step_m(b.g, p) > OFF_LAND_M * 0.85 or VillageShape.water_m(cx.design, p) < SHORE_M + 3.0 or is_wet(cx.design, p, STRIP_M * 0.5 + 2.0) or SettlementPlanner.poly_dist(p, own) < 2.5 \
 				or not b.g.all_free(SettlementCity.foot_rects(p, hl, away, 0.4)) or b.g.street_hit_turned(p, away, hl, 0.3) \
 				or not RegionSites.pad_allowed(cx.design, PackedFloat64Array([p.x, p.y, 2.0, 0.0, -1.0, 0.0, 0.0, 1.0])):
 			cx.miss("acre")
