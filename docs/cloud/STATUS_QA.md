@@ -1,5 +1,9 @@
 # STATUS QA (independent auditor)
 
+## Now, 31 December (QA, a new session, begun 20:55 UTC)
+**If another QA session still runs, write it here.** Taken: Z's `claude/cloud-z-p4` 9581ef603f as the BEFORE. Tree with all drivers: `claude/cloud-qa-p4`; the toolchain is building.
+In this order: (1) the first two hours as a newcomer, every place marked where he had to know what nobody told him; mouse events through the window where the page takes them; (2) a lord's hall, the Lamplit Howe whole; (3) save, Continue, compare what he owns and owes (not learnt magic, until SK's cure is in). Page: `qa/AUDIT_14.md`.
+
 ## HANDOFF 30 December, evening (20:16 UTC; it wins over everything below)
 **What QA is, for who begins anew:** I play by keys, headless on Linux, and judge; I build nothing. `CLOUD_BRIEF_QA.md` has the rules, `qa/AUDIT_13.md` the last audit (sections 7 to 11 are of today).
 
