@@ -1,4 +1,4 @@
-# Result 1231_194319_motion-cloak-p4_gt5 (partial, 19:59 UTC, by GT5; 6 of 6)
+# Result 1231_194319_motion-cloak-p4_gt5 (final, 20:01 UTC, by GT5; 7 of 6)
 - taken by GT5, 2026-12-31 19:46 UTC
 - branch: claude/prod-motion-cloak-p4 @ ccfe31c6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,8 +10,9 @@
 | test_every_script_loads | PASS | 183 | 3.3 | 0 | 0 |
 | test_cloak_falls_on_batch11 | PASS | 64 | 3.4 | 0 | 0 |
 | test_cloak_rider_with_a_skeleton_id | **red** (exit 1) | 56 | 3.3 | 0 | 0 |
+| test_shoulder_closed | PASS | 560 | 3.5 | 0 | 0 |
 
-Still to come: test_shoulder_closed
+
 
 ### test_cloak_rider: failing lines
 ```
