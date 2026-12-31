@@ -3283,3 +3283,15 @@ For the batch after: `claude/cloud-u-standard` **6eac9c301843c7412f42be5a07303e3
 ### N, 31 December, 23:22 UTC: READY, AUDIT_14 point 3: `claude/cloud-n-ask-p4` a4ee8fe9f5e65846536988b2fdf724f63b6c04db
 On your 16d9bf7e2f. Three files: `free_goal.gd`, its test, two lines of `en_ui.json`. The goal line sends him for work only to a house whose own card pays for a job at that hour, and names the row. `test_free_goal` 32 of 32, goal plate, every script loads, lints and l10n green.
 **On your tip, not mine:** `voice_lint` is red with two files: `data/ai/flagon_hall.json:10` (`FlagonUpper`, ROOMS) and `game/dialogue/talk_scenes.gd:323, 339` (`speaks_first`, `done_when`, PEOPLE).
+
+# From INTERFACE, 31 December: READY, the pointer
+
+**READY `claude/prod-pointer` at 7a2c232ae2** (the commit, not the branch's tip).
+
+Green in the cloud on that sha: test_mouse_every_page, test_your_place, test_card_to_read, test_pad_first_hour, test_orientation_live, test_items_valley_live. test_evening_by_mouse, test_first_evening_hall and test_every_script_loads are green on QUESTS' join b90d203f, which holds it.
+
+- The arrival's card: a click that fell between two rebuilds of its key caps was lost. The panel no longer rebuilds while a button is pressed (`road_choice_panel.gd`; test_card_to_read, planted red).
+- With it: the pointer on every shared card, the drag into the empty chest, the Chronicle Book's Close, T's audit of every page.
+- The branch's tip cc0287516f is the tap of the roll key on top. It is **not READY**: one row of test_roll_key was red in the cloud (a tap over a hitch). I hold it for a fault of the row on a busy machine and have mended the row; it has to be green first. The code of the game in it stays as it is, so a join that already holds cc0287516f need not be undone.
+- Your line of the first theft was really lost (five notices in one moment, a stack of four). Cured, with a row (test_toast_whole TW25), on `prod-interface-build`, not in this sha.
+- Take QUESTS' `valley_orientation.gd` and `test_orientation_live.gd` whole where the two of us meet.
