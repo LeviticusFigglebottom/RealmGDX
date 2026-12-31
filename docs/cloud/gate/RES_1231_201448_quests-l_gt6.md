@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_orientation_save_and_multislot, test_martas_room, 20:15 UTC. **What is not named here is free.**
 
+test_martas_room had not begun and runs on the newest 09495613 (1231_204919_quests-p).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_orientation_save_and_multislot | 1b6a1fd8 | pass | 70 | 3.5 | 0 |
