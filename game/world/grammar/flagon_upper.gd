@@ -106,6 +106,10 @@ static func body(p: Object) -> void:
 		for pz: int in b:
 			fill.call(oak, -35, 60, pz, -34, 96, pz)
 	fill.call(pl, 26, 60, -56, 40, 64, -26)
+	fill.call(pl, -13, 60, -60, 12, 65, -57)                      # their boots in a row, the stockings over them
+	fill.call(pl, 33, 60, -20, 39, 67, -14)                       # sacks
+	fill.call(pl, 28, 60, -18, 33, 65, -13)
+	fill.call(pl, -30, 68, -15, -1, 88, -12)                      # what hangs on their pegs
 	fill.call(oak, -30, 60, -58, -21, 69, -49)
 	for s: Array in [[-25, -43], [-14, -53]]:
 		p.call(&"drum", &"trunk", int(s[0]), int(s[1]), 60, 66, 2.6)
@@ -114,6 +118,9 @@ static func body(p: Object) -> void:
 	fill.call(oak, 64, 60, -68, 91, 72, -58)
 	fill.call(oak, 73, 60, -55, 81, 67, -48)
 	fill.call(pl, 82, 60, -36, 91, 68, -20)
+	fill.call(pl, 45, 65, -35, 47, 88, -26)                       # her coat
+	fill.call(pl, 81, 82, -17, 89, 91, -12)                       # her hat
+	fill.call(pl, 84, 71, -52, 91, 86, -38)                       # the ship on its board
 	# the merchant: the great bed, a table of cloth, his chair, the travelling chest
 	fill.call(oak, -48, 60, 34, -16, 70, 58)
 	for bp: Array in [[-48, 34], [-48, 57], [-18, 34], [-18, 57]]:
@@ -876,8 +883,8 @@ func _passage() -> void:
 	_sconce(Vector3(-20.0, 89.0, 15.4), -Z)
 	_sconce(Vector3(38.0, 89.0, -8.4), Z)
 	# boots put out to be cleaned; the drovers' are not
-	_boots(Vector3(11.0, Y0, 12.4), -Z, "leather", false)
-	_boots(Vector3(-2.0, Y0, -6.4), Z, "brown")
+	_boots(Vector3(11.0, Y0, 13.7), X, "leather", false)          # along the wall: nobody falls over them
+	_boots(Vector3(-2.0, Y0, -6.7), -X, "brown", false)
 	# at the end: a chest with a cloth and a bowl of dried petals, over it a picture of the harbour
 	k.block("bar", Vector3(66.4, 0, 0), Z, U, -X, -2.0, 80.0, 9.0, 90.0, 0.6, 0.6, 0.3)
 	k.plain("sky", Vector3(65.7, 85.0, -0.8), Vector3(65.7, 85.0, 7.8), Vector3(65.7, 88.8, 7.8), Vector3(65.7, 88.8, -0.8), -X)
@@ -1004,11 +1011,12 @@ func _marta() -> void:
 		_lump("leather", Vector3(86.4, 70.3, sh), Vector3(1.3, 0.5, 0.55), 0.9, 0.1, 1.2, 4, 8)
 		k.turned("leather", Vector3(87.1, 70.2, sh), U, [Vector2(0.5, 0.0), Vector2(0.55, 0.9), Vector2(0.4, 0.9), Vector2(0.0, 0.3)], 7, 0.05, 0.3, 1.2)
 	# her coat and hat on the pegs, a sword she has no use for over the door's side
-	_pegs(Vector3(45.0, 88.0, -34.0), Vector3(45.0, 88.0, -18.0), X, 4)
-	k.hung("woad", Vector3(46.6, 88.2, -28.0), X, 23.0, 4.2, 0.1, 3.1)
+	_pegs(Vector3(45.0, 88.0, -36.0), Vector3(45.0, 88.0, -24.0), X, 3)
+	k.hung("woad", Vector3(46.6, 88.2, -30.0), X, 23.0, 4.2, 0.1, 3.1)
 	for bt in 4:
-		k.turned("bell", Vector3(49.2, 82.0 - 3.0 * float(bt), -27.4), X, [Vector2(0.35, 0.0), Vector2(0.0, 0.3)], 6)
-	k.turned("cat", Vector3(47.2, 89.4, -20.2), Vector3(1, 0.5, 0).normalized(), [Vector2(3.4, 0.0), Vector2(3.6, 0.6), Vector2(1.9, 0.7), Vector2(1.7, 2.4), Vector2(0.0, 2.8)], 12)
+		k.turned("bell", Vector3(49.2, 82.0 - 3.0 * float(bt), -29.4), X, [Vector2(0.35, 0.0), Vector2(0.0, 0.3)], 6)
+	_pegs(Vector3(82.0, 86.6, -11.6), Vector3(88.0, 86.6, -11.6), -Z, 1)
+	k.turned("cat", Vector3(85.0, 86.4, -13.4), Vector3(0, 0.5, -1).normalized(), [Vector2(3.4, 0.0), Vector2(3.6, 0.6), Vector2(1.9, 0.7), Vector2(1.7, 2.4), Vector2(0.0, 2.8)], 12)
 	# the ship herself, small, in a cradle by the east window's head
 	_ship(Vector3(86.6, 73.2, -45.0))
 	k.bar("board", Vector3(89.4, 72.4, -52.0), Vector3(89.4, 72.4, -38.0), U, 2.0, 0.5)

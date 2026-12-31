@@ -154,8 +154,8 @@ func _run() -> void:
 		var gy3 := _ray_y(vw, sp2.x, sp2.y, floor_y + want + 1.0)
 		# On the 34 degree ramp the capsule's foot sphere touches it uphill of the centre: stand it 0.15 m higher.
 		_ok(absf(gy3 - floor_y - want) < 0.3 and _fits(vw, sp2.x, gy3 + 0.15, sp2.y), "stair at local z %.1f: ramp %.2f m up (expected %.2f), the hero stands" % [lz, gy3 - floor_y, want])
-	var loft: Vector2 = at.call(0.0, 1.0)
-	var gy4 := _ray_y(vw, loft.x, loft.y, floor_y + 6.5)
+	var loft: Vector2 = at.call(0.0, 0.25)          # the passage upstairs, clear of its walls, from under its ceiling
+	var gy4 := _ray_y(vw, loft.x, loft.y, floor_y + 5.9)
 	_ok(absf(gy4 - floor_y - 3.69) < 0.1, "loft floor %.2f m over the taproom" % (gy4 - floor_y))
 	_ok(_fits(vw, loft.x, gy4, loft.y), "a hero stands in the loft under the roof")
 	# 4. lights
