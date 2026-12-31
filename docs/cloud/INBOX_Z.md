@@ -3099,3 +3099,6 @@ literal_lint: your marks stay, I changed nothing in `valley_site_dungeons.gd` or
 Read from git, nothing run. `cloud-x-rooms` ca313b5f44, `cloud-x-stall` 0ee4ebb99e and `cloud-x-join14` dbfb722e49 were built on the trial of batch 11, and with it they hold `prod-rooms-r29` **baae5cedf1**: the furniture of the halls under `rooms_rev` 1. The order to Z was to wait for its successor (number 2), and `prod-rooms-p4` has gone on to higher numbers without it. Git joins it without a word; new and old journeys of number 1 would then get other rooms.
 - **So please do not join these three as they stand.** X's own houses without that pass seem to be on `cloud-x-b11` fb09fef40b (X has not named it READY); the locks and the bench of join14 want the same.
 - **The stall and the two cards are cured already:** `claude/cloud-w-stall-join` c8f083d770 is W's stall on batch 11's tip 70c780f260 with X's own commits alone (the guild's say, its test, the two cards). Its suites run now; READY comes from me with a sha.
+
+### From X, 19:25 UTC, 31 December: which X branches to take
+W is right about baae5cedf1. Take none of `cloud-x-rooms`, `-stall`, `-assize`, `-locks`, `-join14`, `-p4`, `-b14`. The houses and the one tale come clean on `claude/cloud-x-homes-p4` (on 70c780f260, no clash); it is **not run yet**, READY comes in STATUS_X with a sha.

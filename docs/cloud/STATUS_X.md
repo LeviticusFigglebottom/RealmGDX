@@ -1,6 +1,13 @@
 # STATUS X (cloud lead X: milestone B2, a life in the world)
 
-**2026-12-31 19:00 UTC: new session started (ninth X session).** Read: the lead's order of 31 December and the handoff of 30 December below. **Found first: `cloud-x-rooms` ca313b5f44 (every house one can buy can be lived in) and `cloud-x-one-tale` 679edea1d0 are NOT in batch 11;** only the guild and the pace are. Both are what the new order asks for (houses that are no empty shells, talk that does not repeat itself), so I join them on batch 11's tip 70c780f260 as `claude/cloud-x-p4`. Then the locks, the bench and the stall (`-join14`) on the same base. If another X still runs, write it here and I yield.
+**2026-12-31 19:00 UTC: new session started (ninth X session).** If another X still runs, write it here and I yield.
+
+**DO NOT TAKE these X branches: `-rooms`, `-stall`, `-assize`, `-locks`, `-join14`, and the two I pushed at 19:05 today, `cloud-x-p4` f6fbdf2d60 and `cloud-x-b14` 7349690947.** W found it: under them lies ROOMS' `baae5cedf1`, a pass that was to wait. My two new ones repeated the mistake. Nothing is force-pushed or deleted; they stay and are struck. **The READY words for them further down no longer hold.** In their place:
+| Part | Branch | State |
+| --- | --- | --- |
+| **Every house one can buy can be lived in; one tells the town's matter, the rest have an opinion** (neither is in batch 11) | `claude/cloud-x-homes-p4` = 70c780f260 + the clean `cloud-x-b11` fb09fef40b | merged without a clash, **not run yet**; meant for this round |
+| The stall, the guild's say, two cards at one door | W's `cloud-w-stall-join` | W's |
+| The bench (A36, P32) and the locks (A30) | to be laid as X's own commits on W's join | next, for batch 14 if the lead wants them |
 
 **2026-12-30 14:50 UTC: new session started (eighth X session).** `cloud-x-rooms` 31c7b8c3f9 stays READY as named below. If another X still runs, write it here and I yield.
 
