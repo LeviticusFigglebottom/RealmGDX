@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-30 22:30 UTC (running: nothing; 0 suites waiting)
+Heartbeat: 2026-12-31 17:44 UTC (new session, 31 December; toolchain building; nothing claimed yet)
 
 **29 December, new session (goes before everything below).**
 - **The audit of the ten commits (fed5ee5c against 86ae5988):** gem-d and gem-h whole, 21 suites: **no row red on fed5ee5c that is not red on 86ae5988 as well.** The one red, test_town_life_journey, is the test's (`f1d0b415` mends it, one line, in neither tree); green with it.
@@ -240,3 +240,4 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-25 20:09 UTC: **worldgen-twenty (FOR WORLDGEN, Z AND THE LEAD): 20 countries, nothing differs** (0e188984 against 26718368, 8,031 things, no script error). Batch 10 has its word. RES_1225_193804_worldgen-twenty.
 - 2026-12-25 20:18 UTC: **the twenty once more (OLD 9a202aef1b, NEW 2671836802) run in four strands; the journeys carry number 2 by themselves** (first row ["old_empire", 104729, "", 2]). Word about 20:32 UTC. The first twenty (OLD 0e188984) were all number 0 and hold for those only. RES_1225_201200_worldgen-twenty-again.
 - 2026-12-25 20:30 UTC: **THE TWENTY ONCE MORE (FOR WORLDGEN, Z AND THE LEAD): 20 countries of number 2, nothing differs** (begun on 9a202aef1b, read by 2671836802; 9,388 things; every journey row ends in 2; no script error). With the first twenty (number 0, begun on 0e188984) both kinds of journey keep their country in batch 10. RES_1225_201200_worldgen-twenty-again.
+- 2026-12-31 17:44 UTC: new GT6 session started (INBOX 31 December read); toolchain building, then the -p4 requests first.
