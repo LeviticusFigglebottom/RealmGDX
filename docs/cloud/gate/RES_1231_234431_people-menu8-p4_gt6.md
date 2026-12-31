@@ -6,6 +6,10 @@ taken by GT6: suites test_valley_memory_journey, 23:45 UTC. **What is not named 
 
 Besides, not asked for: test_n_known_e2e, test_fallen_ruler_told and test_town_voices_live, the three that showed the silent towns on 6b2a4c5a and c91375b2 (RES_1231_192004_people-menu2-p4_gt6). This commit gives what people remember of the day a rank of its own (`memory`, 9).
 
+**test_valley_memory_journey on 7aeca291: 10 of 11, MJ3 red alone**: "Find the year in the Chronicle" does not open the book at the leaf where the same event stands under its year. MJ7 and MJ8, where the townspeople speak of the place, are green with the new menu.
+**MJ3 is old and no branch's of tonight:** the same row on 9ea60e94 (25 December), 6cde8006 and e7710a3f; from the carved stone the book opens at another year than the stone's event. A player sees it.
+**MJ8 ("the next day it is put right without him, and the town speaks") was red on c91375b2 (GT10, 1231_224201) and is green here:** the rank of `memory` works for this case.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_valley_memory_journey [--fixed-fps 60] | 7aeca291 | **FAIL** rc=1 | 409 | 5.3 | 0 |
