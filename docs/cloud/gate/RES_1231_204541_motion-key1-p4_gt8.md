@@ -1,4 +1,4 @@
-# Result 1231_204541_motion-key1-p4_gt8 (FINAL, 21:23 UTC, by GT8)
+# Result 1231_204541_motion-key1-p4_gt8 (FINAL, 21:31 UTC, by GT8)
 - branch: claude/prod-motion-trial-p4@357f9305; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -278,4 +278,6 @@ ROLL_KEY_SUMMARY: passed=4 failed=0 cut=0
 ```
 
 **Taken by GT8, 20:46 UTC: test_roll_key.** What is not named here is free.
+
+**The question of the request: test_roll_key is green in all three runs on 357f9305 (twice as it is, once with --fixed-fps 60), and in all three without the roll on 7e57acbe (1231_204542_motion-key2-p4).** The red GT7 saw did not come back here in six runs, two to three games beside each other. So it is neither the pair as such nor the frame rate; a busy box is left as the likely cause, not shown.
 
