@@ -4,6 +4,16 @@
 
 taken by GT6: suites test_measure_fight_f, 22:37 UTC. **What is not named here is free.**
 
+Counted from the RESULT lines of the same run, 30 fights each (the FAIL MEASURE lines stand whole below):
+
+| policy | won | ran | lost | mean s of the won | mean health left when won |
+|---|---|---|---|---|---|
+| new@v | 0 | 29 | 1 | - | - |
+| new+torch@v | 6 | 23 | 1 | 24.1 | 34 |
+| new+grave@v | 25 | 2 | 3 | 10.3 | 33 |
+
+Unlike on 2365d66c, where `new+torch` was the same fight as `new` blow for blow, the torch changes it here. 946 s for the 90 fights: the clock of a runner should be 1500 s at least.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_measure_fight_f [--fixed-fps 60] | fd93a3b1 | pass | 946 | 4.9 | 0 |
