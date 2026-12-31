@@ -1,6 +1,6 @@
-# Result 1231_190846_worldgen-plans-p4_gt4 (part, 19:22 UTC, 3 to come)
+# Result 1231_190846_worldgen-plans-p4_gt4 (part, 19:22 UTC, 2 to come)
 - branch: claude/prod-worldgen-five-try14-p4; run on 6ab138cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 2 pass, 0 not green; SCRIPT ERROR 0
+- 3 pass, 0 not green; SCRIPT ERROR 0
 
 The FIRST plan (old_empire:1:5: hamlets 4 and 5) is there: branch claude/cloud-gt4-plans, docs/cloud/gate/files/plans_1231_190846_worldgen-plans-p4_a.tar.gz. The other two follow as plans_1231_190846_worldgen-plans-p4.tar.gz (all three in one).
 
@@ -8,6 +8,7 @@ The FIRST plan (old_empire:1:5: hamlets 4 and 5) is there: branch claude/cloud-g
 |---|---|---|---|---|---|---|---|
 | zz_plan_dump old_empire:1:5 | old_empire:1:5 | PASS | 196 | 3.2 | 0 | - | 6ab138cb |
 | zz_plan_dump old_empire:3:5 | old_empire:3:5 | PASS | 346 | 3.2 | 0 | - | 6ab138cb |
+| zz_plan_dump free_cities:3:5 | free_cities:3:5 | PASS | 293 | 3.2 | 0 | - | 6ab138cb |
 
 zz_plan_dump old_empire:1:5, the lines asked for:
 ```
@@ -29,4 +30,14 @@ DUMP old_empire:3:5 settlement_hamlet_5 Ulormund city of clanfolk, 200 houses, 1
 TIME 248051 ms
 ```
 
-To come: zz_plan_dump free_cities:3:5, zz_dbg7, zz_dbg6
+zz_plan_dump free_cities:3:5, the lines asked for:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  misses { "taken": 2130, "street": 250, "door": 9, "outline": 71, "row": 67 }
+DUMP free_cities:3:5 settlement_hamlet_4 Varunmar town of clanfolk, 73 houses, 6 quarters, ruled by -, river 273 m, water 999 m, walls 0, wealth 3
+  misses { "taken": 3836, "door": 27, "street": 387, "row": 272, "outline": 71, "wall_house": 2 }
+DUMP free_cities:3:5 settlement_hamlet_5 Fenedor city of imperial, 287 houses, 15 quarters, ruled by realm, river 226 m, water 999 m, walls 365, wealth 3
+TIME 214020 ms
+```
+
+To come: zz_dbg7, zz_dbg6
