@@ -941,6 +941,7 @@ func _start_room(actions: Array, striker: int) -> void:
 					var rec := best.find(id)
 					if household.has(id) and not rec.is_empty() and _bones_whole(rec):
 						rec.rise_at = now + DungeonBestiary.STIR_S      # felled, and nobody broke his bones: he comes again
+						_called[id] = rec.rise_at
 						rec.hurt_by_slot = striker
 						n += 1
 						continue
@@ -993,7 +994,29 @@ var _next_add := -1.0                     # -1: nobody is to come; 0: when one w
 var _add_for := 0
 var _add_turn := false                    # the next of those who wait, not a call for all of them
 
+## Bones nobody broke stand up again of themselves (DungeonBestiary): he too waits until none of the others is out and the breath
+## between two of them is over, or two would fight at once where one may.
+var _called := {}                         # id: when he whom a call raised will stand
+
+func _risers_wait(now: float) -> void:
+	if _adds_out() >= add_ids.size():
+		return
+	var pause := float(plan.get("next_add_s", DbBossBook.rules().get("next_add_s", 6.0)))
+	var room_left := _adds_out() - _out_now() - int(_next_add >= 0.0)
+	for id: String in add_ids:
+		var rec := best.find(id)
+		if rec.is_empty() or bool(rec.alive) or float(rec.rise_at) < 0.0 or float(rec.rise_at) >= DungeonBestiary.DORMANT_AT:
+			continue
+		if float(rec.rise_at) == float(_called.get(id, -1.0)):
+			continue
+		if room_left <= 0:
+			rec.rise_at = maxf(float(rec.rise_at), now + pause)
+		elif float(rec.rise_at) <= now + DungeonBestiary.STIR_S:
+			room_left -= 1
+
+
 func _add_tick(now: float) -> void:
+	_risers_wait(now)
 	if _next_add < 0.0:
 		return
 	if _out_now() >= _adds_out():
