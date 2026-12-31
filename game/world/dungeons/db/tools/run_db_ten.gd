@@ -38,6 +38,15 @@ func _run() -> void:
 				pairs["of"] = int(pairs.get("of", 0)) + 1
 				if same.size() * 2 > COLS.size():
 					pairs["twins"] = int(pairs.get("twins", 0)) + 1
+		# what he meets twice in one world, wherever on the road it lies: the lord, and what a kind always brings (its moment, its other end, its way out)
+		for what: String in ["lord", "kind"]:
+			var by := {}
+			for i in rows.size():
+				(by.get_or_add(String(rows[i].key.end[0]) if what == "lord" else String(rows[i].kind), []) as Array).append(i + 1)
+			for id: String in by:
+				if (by[id] as Array).size() > 1:
+					print("TEN_TWICE world %s: %s %s at the places %s on the road" % [w, what, id, str(by[id])])
+					pairs[what + "_twice"] = int(pairs.get(what + "_twice", 0)) + 1
 	print("TEN_SUM " + JSON.stringify(pairs))
 	quit(0)
 
