@@ -30,3 +30,4 @@
 
 ## Notes
 - test_whole_or_gone, 4 of 11 red: WG4 in both hosts (leaps of 1.76 and 1.73 m, 0.45 allowed) and WG5 in both hosts (the view is his own, his hands are not shown). WG1, WG2, WG3 and the planted WG6 are green. The suite is new on this commit: there is no base row for it.
+- **test_tight_camera, 2 of 37 red (TC2: 0.9 m shaft indoors, he came or went 8 times; 1.5 m shaft in the open, once): the commit's own stricter line shows it.** With the test file of the commit before (last row) the same game code is green, 37 of 37. The new line also counts him as gone at fade 0.97, so what it counts now is the fade going to and fro under a still camera.
