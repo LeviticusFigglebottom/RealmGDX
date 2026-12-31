@@ -91,7 +91,7 @@ func page(ctx: Dictionary, resp: Dictionary, opening: bool) -> Dictionary:
 		_now[slot] = now
 	_read_log(ctx)
 	_met(ctx)
-	if opening and not bool(resp.get("closed", false)) and String(resp.get("scene", "")) == "":
+	if opening and planted != "all" and not bool(resp.get("closed", false)) and String(resp.get("scene", "")) == "":
 		out["lines"] = _first_words(ctx, resp.get("lines", []))
 	_note_said(ctx, out.get("lines", []))
 	var menu: Array = resp.get("menu", [])
@@ -240,9 +240,15 @@ func _holds(ctx: Dictionary, now: Dictionary, r: Dictionary, ru: Dictionary) -> 
 		return false
 	if _was_asked(ctx, id, ru):
 		return false
-	if id == "topic:rumours" and not bool((ctx["svc"] as Object).call(&"has_news", int(ctx["pid"]), int(ctx["npc"]))):
+	if id == "topic:rumours" and not _has_news(ctx):
 		return false
 	return planted == "names" or strangers_in(ctx, String(r.get("label", ""))).is_empty()
+
+
+## The service's own news, or what the town has to tell besides (`ctx["more_news"]`), which is one answer a day.
+func _has_news(ctx: Dictionary) -> bool:
+	return bool((ctx["svc"] as Object).call(&"has_news", int(ctx["pid"]), int(ctx["npc"]))) \
+		or (bool(ctx.get("more_news", false)) and int((_of(int(ctx["slot"]))["asked"].get(_who(ctx), {}) as Dictionary).get("topic:rumours", -1)) != _day(ctx))
 
 
 ## The row as the page says it: its own words, else the table's; a row that answers a line which was not said now names what it is about.
@@ -319,6 +325,24 @@ func view(slot: int) -> String:
 	return String((_now.get(slot, {}) as Dictionary).get("view", ""))
 
 
+## The same rule for a card one speaks through (a companion's): `choices` as InteractionCardPresenter takes them, the last the way
+## out. At most MOST: what cannot be done now, and what does not fit, stands behind "Something else" (`more`: that page).
+static func card(choices: Array, more: bool) -> Array:
+	if choices.size() <= MOST or planted == "all":
+		return choices
+	var out_row: Dictionary = choices.back()
+	var rest := choices.slice(0, -1)
+	rest = rest.filter(func(c: Dictionary) -> bool: return bool(c.get("enabled", true))) + rest.filter(func(c: Dictionary) -> bool: return not bool(c.get("enabled", true)))
+	var first := rest.slice(0, MOST - 2)
+	if not more:
+		return first + [{"id": CARD_MORE, "text": ScreenWords.w("talk.menu.more"), "hint": "", "enabled": true}, out_row]
+	return rest.slice(MOST - 2) + [{"id": CARD_BACK, "text": ScreenWords.w("talk.menu.back"), "hint": "", "enabled": true}]
+
+
+const CARD_MORE := "card:more"
+const CARD_BACK := "card:back"
+
+
 # ------------------------------------------------------------------ what is said as the talk opens
 
 ## A greeting, and the most pressing thing beside it. What is left waits (kept), unless it is made anew every time.
@@ -345,13 +369,18 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 		pieces.append({"kind": k, "lines": [l], "day": day, "rank": int(rank.get(k, 50))})
 	for k: Dictionary in (me["kept"] as Dictionary).get(who, []):
 		if day - int(k["day"]) <= KEEP_DAYS and int(k["day"]) <= day:
-			pieces.append(k)
+			var back := k.duplicate(true)
+			for l: Dictionary in back["lines"]:
+				l["who"] = int(ctx["npc"])
+			pieces.append(back)
 	(me["kept"] as Dictionary).erase(who)
 	pieces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
 	var one: Array = pieces[0]["lines"] if not pieces.is_empty() else []
 	var rest: Array = pieces.slice(1).filter(func(p: Dictionary) -> bool: return not (sf["everyday"] as Array).has(String(p["kind"])))
 	if not rest.is_empty():
-		me["kept"][who] = rest.slice(0, MOST_KEPT)
+		me["kept"][who] = rest.slice(0, MOST_KEPT).map(func(p: Dictionary) -> Dictionary:                # (without whose it is: a save in JSON does not hold a Person's number)
+			return {"kind": p["kind"], "day": p["day"], "rank": p["rank"], "lines": (p["lines"] as Array).map(func(l: Dictionary) -> Dictionary:
+				return {"text": String(l["text"]), "kind": String(l["kind"]), "feel": String(l.get("feel", ""))})})
 	var again := greets.any(func(l: Dictionary) -> bool: return int(said.get(str(String(l["text"]).hash()), -1)) == day)
 	if again and one.is_empty():
 		var w: Dictionary = (greets[0] as Dictionary).duplicate()
@@ -482,9 +511,13 @@ func _people(ctx: Dictionary) -> Array:
 
 func _asked_of(ctx: Dictionary, id: int, how: Dictionary) -> String:
 	var st: Object = ctx["store"]
+	var names: Dictionary = _of(int(ctx["slot"]))["names"]
+	var first := String(st.call(&"first_name", id))
 	var full := _bare(String(st.call(&"display_name", id)))
+	if String(how["how"]) != "met" and Array(full.split(" ", false)).any(func(w: String) -> bool: return w[0] != w[0].to_lower() and not names.has(w)):
+		full = first                    # he heard "Orin", and no more
 	var she := int((st.get(&"persons") as Dictionary)[id].sex) == 0
-	var a := {"who": full, "first": String(st.call(&"first_name", id)), "by": String(how.get("by", "")).get_slice(" ", 0)}
+	var a := {"who": full, "first": first, "by": String(how.get("by", "")).get_slice(" ", 0)}
 	var k := "met"
 	if String(how["how"]) == "read":
 		k = "read"
@@ -590,20 +623,16 @@ func _asked_key(ctx: Dictionary, ru: Dictionary) -> String:
 
 
 func _was_asked(ctx: Dictionary, id: String, ru: Dictionary) -> bool:
-	return planted != "twice" and int((_of(int(ctx["slot"]))["asked"].get(_asked_key(ctx, ru), {}) as Dictionary).get(id, -1)) == _day(ctx)
+	return planted != "twice" and id != "topic:rumours" and int((_of(int(ctx["slot"]))["asked"].get(_asked_key(ctx, ru), {}) as Dictionary).get(id, -1)) == _day(ctx)
 
 
 func _mark_asked(ctx: Dictionary, id: String, ru: Dictionary) -> void:
-	if String(ru.get("once", "day")) == "stay" or id == "topic:rumours":               # (the news is asked for till it is told)
+	if String(ru.get("once", "day")) == "stay" or (id == "topic:rumours" and bool((ctx["svc"] as Object).call(&"has_news", int(ctx["pid"]), int(ctx["npc"])))):      # (the news is asked for till it is told)
 		return
 	var asked: Dictionary = _of(int(ctx["slot"]))["asked"]
 	var k := _asked_key(ctx, ru)
 	var day := _day(ctx)
-	var row: Dictionary = asked.get_or_add(k, {})
-	for old: String in row.keys():
-		if int(row[old]) != day:
-			row.erase(old)
-	row[id] = day
+	(asked.get_or_add(k, {}) as Dictionary)[id] = day
 
 
 func _met(ctx: Dictionary) -> void:
@@ -617,10 +646,19 @@ func _note_said(ctx: Dictionary, lines: Array) -> void:
 		return
 	var slot := int(ctx["slot"])
 	var day := _day(ctx)
-	var said: Dictionary = _of(slot)["said"].get_or_add(_who(ctx), {})
-	for old: String in said.keys():
-		if int(said[old]) != day:
-			said.erase(old)
+	var me := _of(slot)
+	if int(me["today"]) != day:                 # what was asked and said on another day is let go
+		me["today"] = day
+		for k: String in ["said", "asked"]:
+			var all: Dictionary = me[k]
+			for w: String in all.keys():
+				all[w] = (all[w] as Dictionary).duplicate()
+				for old: String in (all[w] as Dictionary).keys():
+					if int(all[w][old]) != day:
+						(all[w] as Dictionary).erase(old)
+				if (all[w] as Dictionary).is_empty():
+					all.erase(w)
+	var said: Dictionary = me["said"].get_or_add(_who(ctx), {})
 	for l: Dictionary in lines:
 		said[str(String(l.get("text", "")).hash())] = day
 		heard(slot, String(l.get("text", "")), "told", _speaker(ctx), day)
@@ -645,7 +683,7 @@ func _read_log(ctx: Dictionary) -> void:
 
 func _of(slot: int) -> Dictionary:
 	if not _slots.has(slot):
-		_slots[slot] = {"names": {}, "asked": {}, "said": {}, "kept": {}, "turn": {}, "log": {}, "seq": 0}
+		_slots[slot] = {"names": {}, "asked": {}, "said": {}, "kept": {}, "turn": {}, "log": {}, "seq": 0, "today": -1}
 	return _slots[slot]
 
 
@@ -704,4 +742,5 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 		if dd.get(k) is Dictionary:
 			me[k] = _ints(dd[k])
 	me["seq"] = int(dd.get("seq", 0))
+	me["today"] = int(dd.get("today", -1))
 	return {"ok": true, "error": ""}

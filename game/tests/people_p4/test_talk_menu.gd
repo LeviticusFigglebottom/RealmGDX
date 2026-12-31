@@ -25,6 +25,7 @@ var bad := {}                # gate -> what was wrong, the first few
 var met := 0
 var pages := 0
 var most := 0
+var longest: Array = []      # the page with the most to read (for whoever draws the panel)
 
 
 func _initialize() -> void:
@@ -68,6 +69,9 @@ func _judge(talk: ResidentTalk, who: String) -> void:
 		return
 	pages += 1
 	most = maxi(most, rows.size())
+	var words := said(talk.last_response) + rows.map(func(r: Dictionary) -> String: return "[%s]" % r["label"])
+	if " ".join(PackedStringArray(words)).length() > " ".join(PackedStringArray(longest)).length() and who != "planted":
+		longest = words
 	var i := ids(rows)
 	if rows.size() > 6 or not (i[-1] in ["farewell", "menu:back", "topic:menu", "family:back"]):
 		_wrong("MU1", [who, i])
@@ -161,6 +165,9 @@ func _meet(talk: ResidentTalk, npc: int, who: String, day: int, heard: Dictionar
 				q = id
 				rec["asked"].append([x["label"]])
 				break
+		if q == "" and ids(talk.last_response["page"]).has("topic:menu"):
+			talk.choose("topic:menu")                    # (a page of its own: back to the questions)
+			continue
 		if q == "":
 			if ids(talk.last_response["page"]).has("menu:more") and guard < 20:
 				talk.choose("menu:more")
@@ -196,6 +203,7 @@ func _run() -> void:
 		await _country()
 	_ok("MU8", TalkMenu.register(c.v.session).unknown.is_empty(), "the table knows every row", TalkMenu.register(c.v.session).unknown)
 	print("TALK MENU: %s (%d checks, %d failed; %d talks, %d pages, %d rows at most)" % ["PASS" if _failed == 0 else "FAIL", _passed + _failed, _failed, met, pages, most])
+	print("THE LONGEST PAGE: ", longest)
 	await c.end("TALK MENU")
 	quit(1 if _failed > 0 else 0)
 
@@ -300,8 +308,8 @@ func _planted(talk: ResidentTalk, dl: ValleyDeeds) -> void:
 	TalkMenu.planted = "twice"
 	talk.talk_to(dl.person_by_key("wendel_marsh"))
 	talk.choose("topic:self")
-	talk.choose("menu:questions")
-	_ok("MU10", ids(talk.last_response["page"]).has("topic:self"), "planted: a question answered stands there again", ids(talk.last_response["page"]))
+	var again := _reach(talk, "planted")
+	_ok("MU10", again.has("topic:self"), "planted: a question answered stands there again", again.keys())
 	talk.close()
 	TalkMenu.planted = ""
 	bad.clear()

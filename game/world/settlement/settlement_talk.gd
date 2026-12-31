@@ -147,6 +147,12 @@ func _place_id() -> String:
 	return _cur
 
 
+## The place's own talk has something he has not heard yet (the pool of _decorate).
+func menu_ctx() -> Dictionary:
+	var b := _book()
+	return super.menu_ctx().merged({"more_news": (b.get("said", {}) as Dictionary).size() < (b.get("lines", []) as Array).size()})
+
+
 func _place_rec() -> Dictionary:
 	var sc := crowd()
 	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):
