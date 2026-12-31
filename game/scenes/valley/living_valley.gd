@@ -4016,6 +4016,9 @@ var last_interact_target := {}
 ## the player's own spot), from the one rule the key acts by (key_use).
 func interact_prompt() -> String:
 	if _in_dungeon:
+		var someone := ValleyTalk.of(self).nearest(player_actor.global_position, interact_forward()) if player_actor != null else {}
+		if not someone.is_empty():
+			return ScreenWords.raw("talk.scene.answer" if ValleyTalk.of(self).first.calling(String(someone["key"])) != "" else "valley.living.talk_to", {"name": String(someone["name"])})
 		var lying := valley_gear.candidate(player_actor.global_position, interact_forward()) if valley_gear != null and player_actor != null else {}
 		return ScreenWords.raw("valley.living.take_up", {"name": String(lying["name"])}) if not lying.is_empty() else site_dungeon_prompt()
 	return ValleySeats.with_seat(self, ValleyThiefLife.with_steal(self, String(key_use().get("words", ""))))      # cloud X stealth: "[T] Lift something" beside it
@@ -4065,7 +4068,8 @@ func pick_words(t: Dictionary) -> String:
 				return ScreenWords.raw("valley.living.take_a_bed_at_the_inn") if String(sp.get("seller", "")) == "" else ScreenWords.raw("valley.living.ask_for_a_bed", {"seller": String(sp["seller"])})
 			return ScreenWords.raw("valley.living.trade") if String(sp.get("seller", "")) == "" else ScreenWords.raw("valley.living.trade_with", {"seller": String(sp["seller"])})
 		"talk", "settlement_talk":
-			return ScreenWords.raw("valley.living.talk_to", {"name": String(t.get("name", "them"))})
+			var calls: ResidentTalk = ValleyTalk.of(self) if String(t["kind"]) == "talk" else SettlementTalk.of(self)
+			return ScreenWords.raw("talk.scene.answer" if calls.first.calling(String(t.get("key", ""))) != "" else "valley.living.talk_to", {"name": String(t.get("name", "them"))})
 		"gear_heap":
 			return ScreenWords.raw("valley.living.take_up", {"name": String(t.get("name", ScreenWords.w("valley.living.your_things")))})
 		"beast_down":
@@ -4227,6 +4231,8 @@ func action_context_interact() -> void:
 	if hud != null:
 		hud.ask_prompt_now()               # the words asked anew in the moment of the key
 	if _in_dungeon:
+		if ValleyTalk.of(self).is_open() or ValleyTalk.of(self).interact_from_player():      # somebody a story has put down here
+			return
 		if valley_gear != null and not valley_gear.candidate(pos, interact_forward()).is_empty():   # what he laid down below
 			valley_gear.take_heap(String(valley_gear.candidate(pos, interact_forward())["ref"]))
 		elif not site_dungeon_interact() and at_way_out(pos):  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
