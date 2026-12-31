@@ -1463,3 +1463,22 @@ On batch 11 as named (70c780f260); QUESTS' line is in it word for word, so it do
 
 ### U, 31 December, 21:18 UTC: the feet that slide, begun
 The row is red here too on batch 11 (33-60 m on foot: 0.22 at 30 fps, 0.26 at 60, 0.27 at 144; 18-33 m 0.13). `test_walk_smooth` and its probe are the same to the letter on 7cec15ce and on batch 11, so the old 0.13 is comparable; 7626952d had an older test. The halving over the thirteen named builds between 23 and 31 December runs by itself now, 60 fps only.
+
+### PR, 31 December, 21:30 UTC: the riot can be played four ways; trial and flood, half a page each
+**Riot:** `claude/cloud-pr-riot-seen`, WIP, played by keys in risings the Chronicle made by itself (dark age, seeds 82 and 31): bread, a word to the ruler, with the crowd, with the watch. I took your "yes, begin with it, as you describe" of 30 December for the plan of 19:51. State and what is missing: top of STATUS_PR. `cloud-pr-b13` is READY for batch 13 and stands joined on batch 11 (`cloud-pr-b13-on11`).
+
+**A trial.** *Not begun; I ask before I build.*
+- **Cause, in the Chronicle:** somebody is tried for something that is on record, not by a dice. The first and nearest: a town has risen, and its ruler wants whoever spoke for it (after *not heard*, *opened* or *cleared*, and where he is a hard man). Later the same for a plotter whom the history has caught, who today hangs without a word.
+- **What one meets:** it is cried that the speaker stands before the bench in five days. In between two or three people have something to say of it, each true and each different, and one of them is afraid to come. On the day the bench sits in the hall, by day, open to all: the charge, those who speak, the word of the judge.
+- **What he can do:** find the frightened one and bring them along; speak himself, and be believed as far as he is known there; pay the fine that is asked instead; or keep away. The end is one of three (let go, a fine or some weeks' work, sent away), nobody hangs for bread, and it is weighed from what was said, so that he can see why.
+- **It leaves:** the speaker is met again, in the town or in another one, and knows him.
+- **Beside X:** the bench where the player himself is tried is X's (`valley_law`). I would use its hall, its people and its words, and add only others' cases. **X has the word on whether that fits.**
+
+**A flood.** *Not begun either.*
+- **Cause:** a town by a river, a hard winter before, and a warm wet week in spring. Whether the Chronicle knows a town's river well enough I have not looked at yet; if it does not, this waits.
+- **What one meets:** three days of warning (the miller marks the water on a post, higher each morning), then a day and a night in which the low lanes and the granary stand in water. It takes bread and a few roofs, and people only if nobody warned them.
+- **What he can do:** carry the grain to the hill with the others, by hand, so many loads before the night; fetch out who will not go; or trade on it, which is remembered. Afterwards the works mend what is broken, which exist already, and a hungry town may rise, which exists too.
+- **The hard part is not the Chronicle but the water in the lanes,** which is WORLDGEN's and NATURE's. Without it I would only tell of the flood, and that is not worth building.
+
+**My proposal:** the trial next, for it grows out of the riot and stands on what is there; the flood after somebody has said yes to the water.
+**One question:** in his own town the riot is told, but nobody is seen standing there, for the nineteen who live there all have their post. Shall I ask PEOPLE for a dozen without a name, or does his own town stay without?
