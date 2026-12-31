@@ -1,18 +1,15 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 31 December, 22:15 UTC (newest)
-| Work | Branch | State |
+## 31 December, 22:53 UTC, 31 December (newest)
+| Work | Branch, full sha | State |
 | --- | --- | --- |
-| Every page by mouse alone | `claude/cloud-t-p4` | **Nearly READY.** Own suites green; the neighbours are being played here, the runners have not taken `REQ_1231_192810_t-mouse-p4` yet |
-| The tests that go red by chance | `claude/cloud-t-chance-p4` (batch 11's 70c780f260 + yesterday's join) | WIP, do not join |
+| Every page by mouse alone | `claude/cloud-t-p4` 7e49e2907e8f4f4a783a3d3c25baadbbb37b2b9b | **READY**, named to Z with what is green and red |
+| The tests that go red by chance | `claude/cloud-t-chance-p4` fd3f77b992f1a088773003ea1b038b9b1285bfcf, on batch 11's 70c780f260 | WIP, do not join: it changes the E key and the road's people, and the neighbours are not run |
 
-**By mouse:** the table is `docs/cloud/t/MOUSE_ONLY.md` on that branch. Seven pages could not be done by mouse; five are cured there or by INTERFACE, two are INTERFACE's. Green: 180 cards, 13 title screens, inn, hamlet, Vault, 13 pieces of business, and the valley's 124 pages but for the Chronicle Book, whose Close is INTERFACE's.
-**Neighbours so far:** map_truth, ui_safe_zone, keys_photo_valley, first_look, text_fit_largest green. `test_map_country` has three red checks (CM13, CM16 twice), **the same three on `prod-pointer` without my commits**. `test_m14_ship_quality` was red on an old count of 13 menu actions (there are 16); mended.
-**By chance, new today:**
-- `test_road_life_journey` RJ5 has a second cause: a party the drawing cap had left out came up before his eyes when a place was free. Cured, with a row that is red on the old rule (RL14c).
-- Yesterday's change to the E key lost a press made in the tenth of a second before the words. An early press now brings the words and is obeyed; only other words on the screen hold it back. Being played.
-- `test_killing_in_the_hall`, slowed: green once with our `test_town_dead`. Yesterday's red of KH6 did not come back; its cause is not shown.
-**Not run:** the data tools gate to its end (it was cut off after 28 minutes; the audio gates want scipy, fork_drift is Z's at the join).
+**By mouse:** the table is `docs/cloud/t/MOUSE_ONLY.md`. Seven pages could not be done by mouse; five are cured, the Chronicle Book's Close and the empty chest are INTERFACE's. **Not seen:** pictures, Windows.
+**For the PC:** open a waystone, a trade and the rest card with the mouse; buy the first ware of the smith's top row; click the five marks on the map; put off the start choice; the photo mode's four buttons.
+**By chance:** the first table of `docs/cloud/t/BY_CHANCE.md`. Cured today: road_life_journey RJ5 (two more causes), the E key that lost an early press (made by us on 30 December), pages_after_load PG2 hurried. Open: n_evening_e2e EV2, red 1 of 1 at Evebrook. Slowed and hurried runs are being played.
+**Next:** those runs; the neighbours of `REQ_1231_195650_t-chance` on the new sha; test_life_family_home FH2; the address sanitizer on the build that goes out; QA's seven tests when QA's branch is joined (`cloud-t-qa-list` d83c71c92a).
 
 ## HANDOFF 30 December, evening (20:40 UTC, on the lead's order to save and stop)
 Whoever goes on needs this section and the documents it names. **Nothing of T is READY tonight; both branches are pushed.**

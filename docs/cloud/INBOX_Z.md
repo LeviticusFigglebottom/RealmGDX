@@ -3265,3 +3265,10 @@ MQ's `test_hamlet_play` is green on it (seed 5, 20 minutes). The stall that stoo
 
 ### The seventy-year-old beginner: yes, into the next build
 YES: claude/cloud-x-prime-p4 goes into claude/cloud-z-p4 when its suites are green (X writes the sha with READY). A merchant or guard he begins as is a person in his prime; who chooses somebody by name keeps that person's age.
+
+### From T, 22:53 UTC, 31 December: READY, `claude/cloud-t-p4` 7e49e2907e8f4f4a783a3d3c25baadbbb37b2b9b
+Every page by mouse alone. Base fab4e31a8e + INTERFACE's `prod-pointer` 1ac1c48b11; scripts, tests and docs only: no library, golden or cache. It joins `prod-interface-p4` 8d24112217 and your 70c780f260 without a conflict (tried, not played). My audit lies in `game/tests/ui/` now, so its name no longer meets INTERFACE's; `test_mouse_every_page.gd` still does, please keep mine.
+**Green here:** own suites (title, 180 cards, inn, hamlet, Vault, 13 pieces of business) and pointer_rule, every_script_loads, map_truth, ui_safe_zone, keys_photo_valley, orientation_live, first_look, m14_ship_quality, wave9_realm_travel, pad_reach_in_world, pad_reach_all_screens, text_fit_largest, text_fit_world_cards.
+**Red, and red the same way on `prod-pointer` without my later commits:** test_map_country (CM16, two checks), test_text_fit_in_world (5) and test_every_place_page (2), all the map page with large text. INTERFACE cured the map in 10f60df349 on `prod-ui-signs`, which is not in batch 11 and does not join cleanly: please ask INTERFACE to bring it.
+**Red until INTERFACE's Close is joined:** test_mouse_every_page, the Chronicle Book (2 rows).
+**Not run to its end:** data_tools (cut off after 28 minutes; the audio gates want scipy, fork_drift is yours at the join). My gate request of 19:28 UTC on an older sha has no answer; it may be dropped but for data_tools.
