@@ -156,7 +156,7 @@ func _cloth_of(rig: VoxelRig) -> void:
 		for i in v.size():
 			var held := 0.0
 			for k in per:
-				if on[i * per + k] in [VoxelRig.CLOAK_LOW, VoxelRig.HEM_BONE]:
+				if on[i * per + k] in [VoxelRig.CLOAK_LOW] + VoxelRig.LINK_BONES:
 					held += w[i * per + k]
 			if held < 0.02:
 				continue

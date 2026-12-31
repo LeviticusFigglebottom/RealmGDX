@@ -102,7 +102,7 @@ func _step(a: RigActor) -> void:
 
 func _hem(a: RigActor) -> float:
 	var s: Dictionary = a.rig._sway[VoxelRig.CLOAK_LOW]
-	return (a.rig.global_transform * (a.rig._hem_was * (s.tip as Vector3))).y
+	return (a.rig.global_transform * (a.rig._links_were[1] * (s.tip as Vector3))).y
 
 
 func _roll(a: RigActor, way: Vector3) -> Dictionary:
