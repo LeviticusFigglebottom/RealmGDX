@@ -1,4 +1,4 @@
-# Result 1231_191450_motion-roll3-p4_gt5 (partial, 22:47 UTC, by GT5; 5 of 6)
+# Result 1231_191450_motion-roll3-p4_gt5 (partial, 22:47 UTC, by GT5; 5 of 7)
 - taken by GT5, 2026-12-31 19:46 UTC
 - branch: claude/prod-motion-roll-p4 @ 622eedda; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,7 +10,7 @@
 | test_aldric_sweep | PASS | 279 | 4.5 | 0 | 0 |
 | test_n_fights_e2e | **no end** (cut at 4200 s) | 4200 | 5.5 | 0 | 0 |
 
-Still to come: test_n_fights_e2e_part_crag
+Still to come: test_n_fights_e2e_part_crag_on_batch11, test_n_fights_e2e_part_crag
 
 ### test_n_fights_e2e: failing lines
 ```
