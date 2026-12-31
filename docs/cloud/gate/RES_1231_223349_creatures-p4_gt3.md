@@ -1,26 +1,16 @@
-# Result 1231_223349_creatures-p4_gt3 (part, 1 to come, 22:50 UTC, by GT3)
+# Result 1231_223349_creatures-p4_gt3 (FINAL, 23:31 UTC, by GT3)
 - branch: claude/prod-creatures-measure @ fd93a3b12; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_measure_fight_e.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Every FAIL MEASURE line, uncut:**
 
-0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+```
+FAIL MEASURE wild:vrykolakas new@v: { "win": 15, "loss": 13, "ran": 2 } | win of 1 18s hp28 hit8 took2 swings9; win of 1 23s hp23 hit8 took2 swings12; win of 1 12s hp4 hit8 took3 swings5; win of 1 17s hp2 hit8 took3 swings8; win of 1 12s hp4 hit8 took3 swings6; win of 1 13s hp30 hit8 took2 swings6; loss of 1 18s hp0 hit6 took2 swings9; loss of 1 16s hp0 hit7 took2 swings8; win of 1 18s hp28 hit8 took2 swings8; loss of 1 21s hp0 hit7 took2 swings11; loss of 1 18s hp0 hit5 took2 swings9; win of 1 10s hp2 hit8 took3 swings4; loss of 1 12s hp0 hit6 took2 swings6; win of 1 17s hp30 hit8 took2 swings9; win of 1 19s hp25 hit8 took2 swings10; loss of 1 15s hp0 hit7 took2 swings7; win of 1 17s hp27 hit8 took2 swings9; ran of 1 7s hp3 hit4 took3 swings3; win of 1 24s hp24 hit8 took2 swings12; loss of 1 19s hp0 hit7 took2 swings10; win of 1 12s hp1 hit8 took3 swings5; loss of 1 11s hp0 hit6 took2 swings5; loss of 1 11s hp0 hit7 took2 swings5; loss of 1 13s hp0 hit7 took2 swings6; ran of 1 9s hp0 hit5 took3 swings4; loss of 1 18s hp0 hit7 took2 swings9; win of 1 12s hp1 hit8 took3 swings5; loss of 1 21s hp0 hit7 took2 swings11; loss of 1 13s hp0 hit6 took2 swings6; win of 1 14s hp2 hit8 took3 swings7
+FAIL MEASURE wild:vrykolakas new+torch@v: { "win": 15, "ran": 5, "loss": 10 } | win of 1 24s hp1 hit8 took3 swings5; win of 1 24s hp30 hit8 took2 swings6; win of 1 25s hp0 hit8 took3 swings6; win of 1 20s hp34 hit8 took2 swings5; ran of 1 22s hp2 hit5 took3 swings5; loss of 1 28s hp0 hit7 took3 swings8; ran of 1 23s hp2 hit5 took3 swings5; win of 1 23s hp32 hit8 took2 swings5; win of 1 25s hp33 hit7 took2 swings5; win of 1 24s hp4 hit8 took3 swings6; loss of 1 24s hp0 hit6 took2 swings6; loss of 1 28s hp0 hit7 took2 swings8; win of 1 21s hp65 hit7 took1 swings3; win of 1 18s hp67 hit7 took1 swings3; ran of 1 22s hp1 hit5 took3 swings5; win of 1 29s hp30 hit8 took2 swings8; ran of 1 20s hp4 hit4 took3 swings4; loss of 1 28s hp0 hit7 took2 swings8; loss of 1 32s hp0 hit7 took2 swings10; win of 1 25s hp64 hit7 took1 swings6; win of 1 20s hp7 hit8 took3 swings4; win of 1 22s hp2 hit8 took3 swings5; loss of 1 20s hp0 hit5 took2 swings4; loss of 1 28s hp0 hit7 took2 swings8; loss of 1 23s hp0 hit5 took2 swings5; ran of 1 35s hp23 hit4 took2 swings12; loss of 1 23s hp0 hit6 took2 swings5; win of 1 22s hp4 hit8 took3 swings5; win of 1 22s hp36 hit8 took2 swings4; loss of 1 28s hp0 hit7 took2 swings8
+FAIL MEASURE wild:vrykolakas new+grave@v: { "win": 30 } | win of 1 10s hp34 hit6 took2 swings4; win of 1 9s hp33 hit6 took2 swings3; win of 1 10s hp32 hit6 took2 swings4; win of 1 11s hp33 hit6 took2 swings4; win of 1 11s hp31 hit6 took2 swings4; win of 1 8s hp34 hit6 took2 swings3; win of 1 10s hp37 hit6 took2 swings4; win of 1 9s hp34 hit6 took2 swings3; win of 1 9s hp36 hit6 took2 swings3; win of 1 11s hp65 hit6 took1 swings5; win of 1 12s hp31 hit6 took2 swings5; win of 1 11s hp62 hit6 took1 swings5; win of 1 9s hp5 hit6 took3 swings3; win of 1 8s hp98 hit5 took0 swings2; win of 1 13s hp62 hit6 took1 swings6; win of 1 9s hp37 hit6 took2 swings3; win of 1 11s hp33 hit6 took2 swings4; win of 1 11s hp33 hit6 took2 swings4; win of 1 9s hp33 hit6 took2 swings3; win of 1 9s hp34 hit6 took2 swings3; win of 1 14s hp63 hit6 took1 swings6; win of 1 11s hp65 hit6 took1 swings5; win of 1 8s hp37 hit6 took2 swings3; win of 1 9s hp35 hit6 took2 swings3; win of 1 11s hp32 hit6 took2 swings4; win of 1 11s hp31 hit6 took2 swings4; win of 1 18s hp62 hit6 took1 swings8; win of 1 10s hp65 hit5 took1 swings3; win of 1 9s hp4 hit6 took3 swings3; win of 1 15s hp62 hit6 took1 swings6
+```
+
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_measure_fight_e
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
-| test_measure_fight_e | **red** | 253 | 4.7 | 2 |
-
-test_measure_fight_e:
-```
-region settlement hamlet_2 "Evunric" at (120, 460): stone, green round shrine_close, 28 buildings, hearthfolk, temperate_meadow
-region settlement hamlet_3 "Feniwyn" at (220, -640): cloth, scatter round fold, 7 buildings, fenfolk, highland_moor
-fight_log: boot 10337 ms, enc=wild:vrykolakas policies=new@v,new+torch@v,new+grave@v runs=30 seed=7 frames=false
-fight_log: open ground at (42.0, 2.25, -72.0), unevenness 0.1
-fight_log: RESULT new@v run 0: win in 17.7 s, hero hp 28, hits 8 (ripostes 0), taken 2 (caught mid-swing 0), blocks 5, parries 0, guard breaks 0, staggers dealt 0, enemy swings 9
-fight_log: RESULT new@v run 1: win in 22.8 s, hero hp 24, hits 8 (ripostes 0), taken 2 (caught mid-swing 0), blocks 8, parries 0, guard breaks 0, staggers dealt 0, enemy swings 12
-fight_log: RESULT new@v run 2: win in 12.0 s, hero hp 4, hits 8 (ripostes 0), taken 3 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
-fight_log: RESULT new@v run 3: win in 16.7 s, hero hp 2, hits 8 (ripostes 0), taken 3 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 8
-fight_log: RESULT new@v run 4: win in 12.1 s, hero hp 4, hits 8 (ripostes 0), taken 3 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 6
-fight_log: RESULT new@v run 5: win in 13.4 s, hero hp 30, hits 8 (ripostes 0), taken 2 (caught mid-swing 0), blocks 4, parries 0, guard breaks 0, staggers dealt 0, enemy swings 6
-fight_log: RESULT new@v run 6: loss in 17.7 s, hero hp 0, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 5, parries 0, guard breaks 0, staggers dealt 0, enemy swings 9
-fight_log: RESULT new@v run 7: loss in 16.5 s, hero hp 0, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 4, parries 0, guard breaks 0, staggers dealt 0, enemy swings 8
-```
+| test_measure_fight_e | PASS | 1210 | 4.9 | 2 |
