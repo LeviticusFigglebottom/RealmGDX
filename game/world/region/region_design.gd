@@ -2479,16 +2479,31 @@ func _basins(x: float, z: float, h: float, o: PackedFloat64Array) -> float:
 const DRAIN_BY := 2.1                  # of its first ground, so far round a town or a city its people have drained the land
 const DRAIN_R := -20.0                 # a pad that levels as good as nothing (its reach is 6 m), but where it lies no pool begins (_pool_centre)
 
-## The pools round a town or a city (number 5 on) are drained: streets, yards and gardens stood in them.
+## The pools and mires round a town or a city (number 5 on) are drained: streets, yards and gardens stood in them.
 func _drain_pools() -> void:
-	if country_rev < RegionSwitch.TOWNED or _lfk[K_POOL_MAX] <= 0.0:
+	if country_rev < RegionSwitch.TOWNED:
 		return
 	var pc := _lfk[K_POOL_CELL]
+	var mc := _lfk[K_MIRE_CELL]
 	for h: Dictionary in hamlets:
 		if not h.has("founded_on"):
 			continue
 		var c: Vector2 = h["pos"]
 		var far := float(h["radius_m"]) * DRAIN_BY
+		if _lfk[K_MIRE_MAX] > 0.0:                 # a mire is wide: also one whose middle lies farther out
+			var wide := far + mc * 0.3
+			for mj in range(int(floorf((float(c.y) - wide) / mc)), int(floorf((float(c.y) + wide) / mc)) + 1):
+				for mi in range(int(floorf((float(c.x) - wide) / mc)), int(floorf((float(c.x) + wide) / mc)) + 1):
+					if _hash2(mi, mj, seed_val + 511) >= _lfk[K_MIRE_MAX]:
+						continue
+					var mx := (float(mi) + 0.3 + 0.4 * _hash2(mi, mj, seed_val + 513)) * mc
+					var mz := (float(mj) + 0.3 + 0.4 * _hash2(mi, mj, seed_val + 515)) * mc
+					var ex := mx - float(c.x)
+					var ez := mz - float(c.y)
+					if ex * ex + ez * ez < wide * wide and _pool_centre(mx, mz)[3] > 0.0:
+						_pads.append_array(PackedFloat64Array([mx, mz, DRAIN_R, float(h["ground_y"])]))
+		if _lfk[K_POOL_MAX] <= 0.0:
+			continue
 		for jj in range(int(floorf((float(c.y) - far) / pc)), int(floorf((float(c.y) + far) / pc)) + 1):
 			for ii in range(int(floorf((float(c.x) - far) / pc)), int(floorf((float(c.x) + far) / pc)) + 1):
 				if _hash2(ii, jj, seed_val + 495) >= _lfk[K_POOL_MAX]:

@@ -2375,7 +2375,7 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 			var p2: Vector2 = corners[i2][0]
 			var e1 := (p2 - (corners[(i2 + n - 1) % n][0] as Vector2)).normalized()
 			var e2 := ((corners[(i2 + 1) % n][0] as Vector2) - p2).normalized()
-			if old_wall and not plan_p.any(func(q5: Dictionary) -> bool: return (q5["pos"] as Vector2).distance_to(p2) < SCRAP_BY_M):
+			if old_wall and not out.any(func(q5: Dictionary) -> bool: return String(q5["side"]) != "corner" and (q5["pos"] as Vector2).distance_to(p2) < SCRAP_BY_M):
 				continue                                   # no tower of the old wall where nothing of the wall is left
 			if gates.any(func(q3: Dictionary) -> bool: return (q3["pos"] as Vector2).distance_to(p2) < 9.0) or tw_at.any(func(q4: Vector2) -> bool: return q4.distance_to(p2) < 7.0):
 				continue

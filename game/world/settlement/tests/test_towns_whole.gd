@@ -161,6 +161,21 @@ static func pools(d: RegionDesign, rec: Dictionary) -> Array:
 			if d.water_at(p.x, p.y) > d.sample_height(p.x, p.y) and not SettlementCity._open_water(d, p, 2.5):
 				out.append("%s: %s stands by a pool in the town at %s" % [rec["name"], b["id"], p.snappedf(0.1)])
 				break
+	var ground: PackedVector2Array = rec.get("own_ground", PackedVector2Array())      # nor stands one in a garden or by a street
+	if ground.size() > 2:
+		var box := Rect2(ground[0], Vector2.ZERO)
+		for v2 in ground:
+			box = box.expand(v2)
+		var wet := 0
+		var at := Vector2.ZERO
+		for i in int(box.size.x / 3.0) + 1:
+			for j in int(box.size.y / 3.0) + 1:
+				var p2 := box.position + Vector2(i, j) * 3.0
+				if Geometry2D.is_point_in_polygon(p2, ground) and d.water_at(p2.x, p2.y) > d.sample_height(p2.x, p2.y) and not SettlementCity._open_water(d, p2, 6.0):
+					wet += 1
+					at = p2
+		if wet > 0:
+			out.append("%s: a pool within the wall, %d m2 of it, at %s" % [rec["name"], wet * 9, at.snappedf(0.1)])
 	for q: Dictionary in rec.get(TownQuarters.KEY, []):
 		if q.has("jetty") and (q.get("bank", PackedVector2Array()) as PackedVector2Array).size() < 6:
 			out.append("%s: %d m of the %s are paved to the water" % [rec["name"], (q.get("bank", PackedVector2Array()) as PackedVector2Array).size(), q["kind"]])
@@ -319,7 +334,7 @@ func _planted(d: RegionDesign, rec: Dictionary) -> void:
 	parts.pop_back()
 	var r9 := rec.duplicate()
 	r9["walls"] = (rec["walls"] as Array) + [{"type": "wall_ashlar", "pos": rec["pos"], "dir": Vector2(0, 1), "gate": false, "side": "ward", "ring": 2}]
-	_ok("P9", scraps(r9).size() == 1, "planted: a scrap of an old wall is named")
+	_ok("P9", scraps(r9).size() == scraps(rec).size() + 1, "planted: a scrap of an old wall is named")
 	var pool := Vector2.INF
 	for k7 in 6000:                                  # any pool of the open country
 		var at7 := (rec["pos"] as Vector2) + Vector2(170.0 + float(k7) * 0.1, 0.0).rotated(float(k7) * 0.61)
@@ -357,9 +372,10 @@ func _planted(d: RegionDesign, rec: Dictionary) -> void:
 	var yards := (rec[TownQuarters.KEY] as Array).filter(func(q: Dictionary) -> bool: return (q["poly"] as PackedVector2Array).size() > 2 and String(q["by"]) == "")
 	var mid := SettlementCity.poly_mid(yards[0]["poly"])
 	var was := d.site_pads.duplicate()
-	for i in range(0, d.site_pads.size(), RegionPageField.PAD_N):
-		if Vector2(d.site_pads[i], d.site_pads[i + 1]).distance_to(mid) < 2.0:
-			d.site_pads[i + 3] -= 0.5
-	_ok("P8", holes(d, rec).size() > 0, "planted: a hole in a yard is named")
+	var holes_were := holes(d, rec).size()
+	d.site_pads.append_array([mid.x, mid.y, 0.8, snappedf(d.sample_height(mid.x, mid.y), 0.25) - 0.5, -1.0, 0.0, 0.0, 0.5])      # laid last, as whatever digs one is
+	d.index_site_pads()
+	_ok("P8", holes(d, rec).size() > holes_were, "planted: a hole in a yard is named")
 	d.site_pads = was
+	d.index_site_pads()
 	_ok("P4", straight(r5).size() > 0, "planted: a way like a ruler is named")
