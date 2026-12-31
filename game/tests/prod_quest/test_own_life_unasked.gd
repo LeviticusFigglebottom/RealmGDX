@@ -33,8 +33,9 @@ func _part() -> void:
 		if o.told_text() != "" and not told.has(o.told_text()):
 			told.append(o.told_text())
 	var road_rows := v.session.quest_log.get_entries(0, "active").filter(func(e: Dictionary) -> bool: return String(e["quest_id"]).begins_with(OrientationLine.QUEST_PREFIX))
-	var goal: String = v.hud.goal_text()              # "find work in town" may stand there: the town's word to anybody, and no aim of this line
-	u.check(l.status(0) == OrientationLine.ST_WAITING and l.current_step_id(0) == "" and goal in ["", UiPanelModel.shared_strings().tr_key("hud.goal.free")] and told.is_empty() and road_rows.is_empty(), "OU1 no road, no card, no aim (New Journey's road: %s)" % road,
+	var goal: String = v.hud.goal_text()
+	var work := String(preload("res://scenes/valley/free_goal.gd").read(v)["words"])        # what a stranger would be told here
+	u.check(l.status(0) == OrientationLine.ST_WAITING and l.current_step_id(0) == "" and goal == "" and work != "" and told.is_empty() and road_rows.is_empty(), "OU1 no road, no card, no aim (New Journey's road: %s)" % road,
 		[l.status(0), l.current_step_id(0), v.hud.goal_text(), told, road_rows.map(func(e: Dictionary) -> String: return String(e["quest_id"]))])
 
 	var talk := ValleyTalk.of(v)

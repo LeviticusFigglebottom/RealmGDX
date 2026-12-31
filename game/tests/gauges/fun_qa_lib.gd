@@ -616,6 +616,7 @@ func fresh_prompt(fresh_min := 120) -> String:
 
 
 var stop_on_prompt := false
+var stop_on_word := ""               # the walk ends where the key's words say this
 var _stopped_for := ""
 
 
@@ -640,6 +641,9 @@ func walk_keys(to: Vector3, stop := 1.5, max_s := 60.0, sprint := false) -> floa
 			break
 		if stop_on_prompt and (fresh_prompt() != "" or foe_stops()):
 			_stopped_for = fresh_prompt() if fresh_prompt() != "" else "a foe"
+			break
+		if stop_on_word != "" and hud_prompt().contains(stop_on_word):
+			_stopped_for = stop_on_word
 			break
 		look_at(to)
 		await tree.physics_frame

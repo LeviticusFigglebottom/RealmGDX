@@ -84,25 +84,38 @@ func _go() -> void:
 	# ---- the crag
 	var camp := ValleyWagon.of(v).root.global_position
 	var from := v.player_actor.global_position
-	var shot := 0
-	var seen := false
-	var t0: float = p.sim_s
-	while p.sim_s - t0 < 180.0:
+	# He rides at it, sprint held, until the key's own words tell him to rein in; he reads them for a second, obeys, and stands.
+	var ce: Object = v.combat_encounters
+	var nearest := func() -> float: return (ce.call(&"awareness_rows", v.player_actor.global_position) as Array).filter(func(r: Dictionary) -> bool: return not bool(r["wolf"])).map(func(r: Dictionary) -> float: return float(r["dist"]) - float(r["notice_m"])).min()
+	p.stop_on_word = "Rein in at the bandit camp"
+	var word_m := -1.0
+	var pace := 0.0
+	for shot in 12:
 		var me := v.player_actor.global_position
-		var left := Vector2(camp.x - me.x, camp.z - me.z).length()
-		if left < 42.0 or v.is_in_fight():            # nearer, by day and on a horse, the one in the tower sees him
+		if v.is_in_fight() or Vector2(camp.x - me.x, camp.z - me.z).length() < 10.0:
 			break
-		var step := me + (camp - me).normalized() * minf(25.0, left - 38.0)
-		await p.go(step, 3.0, false)
-		shot += 1
-		if shot % 2 == 1:
-			await _shot("way_%d" % shot)
-	seen = v.is_in_fight()
+		await p.go(me + (camp - me).normalized() * minf(40.0, (camp - me).length()), 3.0, true)
+		if p.hud_prompt().contains(p.stop_on_word):
+			word_m = nearest.call()
+			pace = (mo.bodies[0]["bramble"] as HorseBody).speed
+			break
+		await _shot("way_%d" % shot)
+	p.stop_on_word = ""
+	await _shot("rein_in")
+	Input.action_press(&"move_forward")          # a second to read it, still riding on
+	await p.frames(60)
+	Input.action_release(&"move_forward")
+	await p.key("E")
+	await _until("Bramble stands", func() -> bool: return absf((mo.bodies[0]["bramble"] as HorseBody).speed) < 0.2, 8.0)
+	await p.frames(60)
+	var stands_m: float = nearest.call()
+	var seen := v.is_in_fight()
 	p.look_at(camp)
 	await p.frames(30)
 	await _shot("the_camp")
 	var now := v.player_actor.global_position
-	_ok("TC3", now.distance_to(camp) < 45.0 and not seen and p.goal() == _line().aim(0, posmod(p.tick(), 1440)), "he is at the edge of their camp, and nobody has seen him yet", [from, now, camp, seen, p.goal(), p.how])
+	print("INFO the word came %.0f m before anybody could see him, at %.1f m/s; he stands %.0f m before it, %.0f m from the wagon" % [word_m, pace, stands_m, now.distance_to(camp)])
+	_ok("TC3", word_m > 0.0 and pace > 5.0 and stands_m > 3.0 and not seen and mo.is_mounted(0) and p.goal() == _line().aim(0, posmod(p.tick(), 1440)), "the words to rein in come in time, and nobody has seen him", [from, now, camp, word_m, pace, stands_m, seen, p.goal(), p.how])
 	print("INFO engine errors: %d %s" % [p.trap.count, p.trap.lines.slice(0, 12)])
 	print("TO THE CRAG: %d/%d passed" % [_n - _fails, _n])
 	OS.remove_logger(p.trap)

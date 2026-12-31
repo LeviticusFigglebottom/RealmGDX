@@ -593,7 +593,7 @@ func goal() -> String:
 		# A merchant has work of his own (cloud PR): his shop, not the notice board.
 		var vl := ValleyLife.of(host)
 		var shop := TownOwn.start_shop(vl.provider("townlife"), host) if vl != null else {}
-		g = UiPanelModel.shared_strings().tr_key("hud.goal.shop", {"shop": String(shop["name"])}) if not shop.is_empty() else String(FreeGoal.read(host)["words"])
+		g = UiPanelModel.shared_strings().tr_key("hud.goal.shop", {"shop": String(shop["name"])}) if not shop.is_empty() else ("" if o != null and not o.takeover_info().is_empty() else String(FreeGoal.read(host)["words"]))      # "find work" is a stranger's: whoever lives here has a life
 	return whole(g, int((_r("goal", {}) as Dictionary).get("max_chars", 96)))
 
 
