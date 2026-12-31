@@ -395,3 +395,4 @@ GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is 
 - heartbeat 2026-12-30 20:07 UTC: running md.AGAIN_test_walk_smooth; 38 parts waiting
 - heartbeat 2026-12-30 20:23 UTC: running swh.test_n_known_e2e swh.test_valley_memory_journey; 34 parts waiting
 - heartbeat 2026-12-30 20:39 UTC: running swh.test_chroniclers_play swh.test_fallen_ruler_told swh.test_old_deeds_live; 26 parts waiting
+- 2026-12-31 18:45 UTC: new GT8 session has started and can push. Next: the Linux toolchain, then the queue (requests ending in -p4 first).
