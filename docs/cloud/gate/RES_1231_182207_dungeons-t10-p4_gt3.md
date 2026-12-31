@@ -1,7 +1,5 @@
-# Result 1231_182207_dungeons-t10-p4_gt3 (part, 1 to come, 18:37 UTC, by GT3)
+# Result 1231_182207_dungeons-t10-p4_gt3 (final, 18:40 UTC, by GT3)
 - branch: claude/prod-dungeons-trial10-p4 @ 577401005; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_every_script_loads.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 
@@ -27,8 +25,14 @@ LATER 4 me (8175.603, 2.509446, -17.8789) hud '[@interact] Read a grave-warden's
 LATER 5 me (8175.603, 2.509446, -17.8789) hud '[@interact] Read a grave-warden's tally, wrapped in oilcloth' words '[@interact] Read a grave-warden's tally, wrapped in oilcloth' toasts [{ "at": "d1 15:09", "played": 9, "text": "The thread goes slack. Whatever hangs up there no longer knows where you walk." }, { "at": "d1 15:14", "played": 14, "text": "The web holds you a moment, then tears." }]
 ```
 
-1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+test_every_script_loads
+```
+
+```
+
+2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | a_be2 | PASS | 164 | 4.6 | 1 |
+| test_every_script_loads | PASS | 135 | 3.3 | 1 |
