@@ -2,7 +2,7 @@
  "format": "realm.town_riot",
  "schema_version": 1,
  "doc": "Cloud PR (SIM_CONTRACT 20.27, 20.28): a town that has risen for bread, as one hears of it and meets it (game/world/townlife/parts/town_riot.gd). {town}: its name; {who}: whoever speaks for the crowd, by the first name; {ruler}: the ruler's; {from}: the town a cart would come from; {days}: in words. here_*: said in that town; there_*: said in the next ones; board: on its own board. end_*: how it came out, for `after_days`; end_*_you: when it was the player's doing. crew: who stands there (RiotCrew). food: `sacks` of grain, one at a time, end it; a sack bought there costs `dear` hundredths of the stall's price; `measures` a sack in the Chronicle. word: what he can answer for, in coppers.",
- "crew": {"hours": [[8, 18]], "people": [10, 14], "watch": 3, "ages": ["adult", "youth", "elder"], "spared": ["siege", "plague"]},
+ "crew": {"hours": [[7, 18]], "from_m": 60.0, "people": [10, 14], "watch": 3, "ages": ["adult", "youth", "elder"], "spared": ["siege", "plague"]},
  "near_m": 3500, "after_days": 21, "reach_m": 3.0,
  "food": {"sacks": 6, "measures": 40, "dear": 200},
  "word": {"pledges": [0, 100, 400]},
@@ -21,7 +21,12 @@
   "I've two at home who ask me what's for supper. I said I'd go and see.",
   "It's in there. We carried it in ourselves, in autumn. Now there's a lock on it, and it's not enough, they say. Not enough for whom?",
   "Speak to {who}. {who} has the words for it. The rest of us have only come.",
-  "We've been told that somebody's been told."
+  "We've been told that somebody's been told.",
+  "My feet hurt. It's a comfort, in a way. It's something else than the other thing.",
+  "I've brought a sack. Empty. One wants to be ready.",
+  "If I go home now, my neighbour has stood longer than I have.",
+  "I've never been one for standing in front of things. And look at me.",
+  "It's not against anybody. It's only for bread."
  ],
  "watch": [
   "That's my aunt, there, in the second row. She hasn't said good morning to me since Tuesday.",

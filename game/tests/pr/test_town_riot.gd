@@ -113,10 +113,15 @@ func standing(sid: int) -> Array:
 	return TownRiot.there(town(sid)) if town(sid) != null else []
 
 
+## How many of them the day leaves there: who is on the road to a market or the next place is not among them (WorksCrew.today).
+func called_out(sid: int) -> int:
+	return WorksCrew.today(town(sid).working, town(sid).day).size()
+
+
 func to_speaker(sid: int) -> void:
 	for _i in 1500:
 		await physics_frame
-		if standing(sid).size() >= 6:
+		if standing(sid).size() >= called_out(sid):
 			break
 	var a := TownRiot._speaker(town(sid))
 	if a == null:
@@ -200,15 +205,24 @@ func _played() -> void:
 	var mark := MapKnowledge.of(v.session).mark_of(TownLife._slot(v), "%s:%d" % [TownRiot.PART, int(f["r"]["id"])])
 	print("NOTE told: %s" % there_)
 	u.check(there_.contains(String(rec["name"])) and twice == "" and not mark.is_empty() and not there_.contains("{"), "TR3 told once in the next place, and marked on the map", [there_, twice, mark])
+	await hour_to(9.0)
+	LJ.dry_sky(v)
+	var here := Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z)      # he comes to it by the road: where its day is known, and it is not yet out of doors
+	var far := float(rec.get("radius", 0.0)) + SettlementCrowd.LIVE_M + TownCity.NEAR_M * 0.5
+	if here.distance_to(c) > far:
+		var by := c + (here - c).normalized() * far
+		LJ.stand(v, Vector3(by.x, 0, by.y))
+		await D.frames(150)
+	print("NOTE from afar: live %s, crew %d" % [town(sid).live, (town(sid).working.get("who", {}) as Dictionary).size()])
 	LJ.stand(v, Vector3(c.x, 0, c.y))
 	var live := await wait_live(sid)
 	LJ.dry_sky(v)
-	await hour_to(9.0)
 	await to_speaker(sid)
 	var tw := town(sid)
 	var says := standing(sid).map(func(a: SettlementCrowd.Agent) -> String: return TownRiot.talk_line(v, a))
 	print("NOTE they say: %s" % str(says))
-	u.check(live and says.size() >= 6 and says.all(func(s: String) -> bool: return s != "" and not s.contains("{")), "TR3b %d stand there, and each has a word" % says.size(), [says.size(), (tw.working.get("who", {}) as Dictionary).size(), TownLife.hour_of(v), tw.sick.keys()])
+	u.check(live and says.size() == called_out(sid) and says.size() >= 6 and says.all(func(s: String) -> bool: return s != "" and not s.contains("{")), "TR3b %d stand there, and each has a word" % says.size(), [says.size(), called_out(sid), (tw.working.get("who", {}) as Dictionary).size(), TownLife.hour_of(v), tw.sick.keys(),
+		tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return (tw.working["who"] as Dictionary).has(String(a.r["id"])) and not standing(sid).has(a)).map(func(a: SettlementCrowd.Agent) -> Array: return [a.key, a.phase, a.place_kind, a.age, a.ill])])
 	if TownRiot._speaker(tw) == null:
 		return
 	# ---- the key

@@ -33,19 +33,25 @@ static func of(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int, see
 	return out
 
 
+## Who goes: whoever lives nearest to it, `from_m` for one step; who has a trade half a step later. (By lot alone eleven of fourteen in a
+## city were still on their way there at half past nine: one walks at one's own pace, and the hours go by faster.)
 static func people(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int, seed: int) -> Dictionary:
 	var ru := rules()
 	var ent := RealmRng.hash_string(String(rec["id"])) % 100000
+	var by: Vector2 = place(rec)["at"]
+	var homes := {}
+	for b: Dictionary in rec.get("buildings", []):
+		homes[String(b["id"])] = b["pos"]
 	var guard: Array = []
 	var can: Array = []
 	var residents: Array = cast.get("residents", [])
 	for ri in residents.size():
 		var r: Dictionary = residents[ri]
-		var draw := RealmRng.draw_f01(seed, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, WorksCrew.LOT, eid & 0x7FFFFFFF)
+		var draw := (homes.get(String(r.get("home", "")), by) as Vector2).distance_to(by) / float(ru["from_m"]) + 0.3 * RealmRng.draw_f01(seed, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, WorksCrew.LOT, eid & 0x7FFFFFFF)
 		if r.has("watch"):
 			guard.append([draw, String(r["id"])])
 		elif String(r.get("age_band", "")) in (ru["ages"] as Array) and not r.has("visitor") and String(r.get("role", "")) != "innkeep" and int(r.get("person", 0)) == 0:
-			can.append([draw + (0.0 if CityDay.work_of(r, ctx) == "" else 1.0), String(r["id"])])      # who has a trade comes when there are too few without
+			can.append([draw + (0.0 if CityDay.work_of(r, ctx) == "" else 0.5), String(r["id"])])      # who has a trade comes when there are too few without
 	guard.sort()
 	can.sort()
 	var n: Array = ru["people"]

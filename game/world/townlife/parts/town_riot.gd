@@ -3,7 +3,7 @@ extends RefCounted
 ## Cloud PR (the lead, 30 December; SIM_CONTRACT 20.27, 20.28): a hungry town whose ruler sent nothing has risen, and stands before its granary
 ## for three days. The Chronicle makes it (EK_RIOT) and ends it by itself; here one hears of it, meets it, and can make an end of it.
 ##   told    in the town itself and in the next ones, by whoever is spoken with, once each; on the town's board; on the map
-##   met     from eight to six its people before the door and three of the watch between (RiotCrew, SettlementCrowd.set_to_work)
+##   met     from seven to six its people before the door and three of the watch between (RiotCrew, SettlementCrowd.set_to_work)
 ##   bread   sacks of grain out of his pack, or bought there dear, one at a time by the key; with the last they go home
 ##   word    he carries it to the ruler, and may answer for some of the price: whether a cart sets out is the Chronicle's to say, and a real cart
 ##   side    with the crowd to the door, or with the watch before it: blows with fists and staves, till one side sits on the ground. Nobody dies of
