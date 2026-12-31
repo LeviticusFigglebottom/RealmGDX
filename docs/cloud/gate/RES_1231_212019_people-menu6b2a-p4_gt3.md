@@ -1,7 +1,7 @@
-# Result 1231_212019_people-menu6b2a-p4_gt3 (part, 2 to come, 21:41 UTC, by GT3)
+# Result 1231_212019_people-menu6b2a-p4_gt3 (part, 1 to come, 21:45 UTC, by GT3)
 - branch: claude/prod-people-p4-menu @ 6b2a4c5ae; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_life_friends, test_valley_matters.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_life_friends.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_life_companions, 4 rows red: the test is behind the new card, the game is whole.** On the base fab4e31a8e all 11 rows are green; here the companion's card is folded: ["talk", "gear", "follow", "hold", "card:more", "leave"], and behind `card:more` lie ["camp", "dismiss", "card:back"]. The test presses "camp" and "dismiss" on the first page.
 
@@ -13,7 +13,7 @@
 
 test_every_card 4407 of 4407; test_country_companion 7 of 7.
 
-2 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: MY_COPY_test_life_companions_opens_more, test_country_companion, test_every_card, test_life_companions
+3 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: MY_COPY_test_life_companions_opens_more, test_country_companion, test_every_card, test_life_companions
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -21,6 +21,7 @@ test_every_card 4407 of 4407; test_country_companion 7 of 7.
 | test_country_companion | PASS | 342 | 4.9 | 1 |
 | test_every_card | PASS | 540 | 4.8 | 0 |
 | test_life_companions | **red** | 185 | 4.9 | 1 |
+| test_valley_matters | PASS | 232 | 4.9 | 2 |
 
 MY_COPY_test_life_companions_opens_more:
 ```
