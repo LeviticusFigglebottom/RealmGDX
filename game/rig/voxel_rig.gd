@@ -1367,14 +1367,14 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 	for i in [1, 2]:                                   # the hem is late, and flies
 		a[i] = minf(a[i] + _hem_turn * [0.0, 0.35, 0.8][i], a[i - 1] + bends) if not cloak_shelf else a[i]
 	if astride and not cloak_astride_dead:             # what would hang down into her croup lies on it
+		var beats := smoothstep(RIDE_STREAMS.x, RIDE_STREAMS.y, _cloak_goes) * (1.0 - maxf(cloak_heavy, float(_pinned)))
+		_rides_t = fposmod(_rides_t + dt * RIDE_BEATS, TAU * 10.0)
+		for i in [1, 2]:                               # (before the croup is asked: it never beats down into her)
+			a[i] += float(RIDE_FLUTTERS[i]) * beats * (0.35 + 0.65 * sin(_rides_t - 1.3 * i) + 0.25 * sin(_rides_t * 1.7 - 2.1 * i))
 		var croup := (trunk.affine_inverse() * drawn_bone(0).origin - at).dot(down) + CROUP * S * _cloak_size().y
 		var low := cos(a[0]) * float(lens[0]) + cos(a[1]) * float(lens[1])
 		a[2] = maxf(a[2], acos(clampf((croup - low) / float(lens[2]), 0.0, 1.0)))
 		a[1] = maxf(a[1], a[2] - RIDE_BENDS)
-		var beats := smoothstep(RIDE_STREAMS.x, RIDE_STREAMS.y, _cloak_goes) * (1.0 - maxf(cloak_heavy, float(_pinned)))
-		_rides_t = fposmod(_rides_t + dt * RIDE_BEATS, TAU * 10.0)
-		for i in [1, 2]:                               # (never down into her: up from where it lies)
-			a[i] += float(RIDE_FLUTTERS[i]) * beats * (0.35 + 0.65 * sin(_rides_t - 1.3 * i) + 0.25 * sin(_rides_t * 1.7 - 2.1 * i))
 	var close := maxf(cloak_heavy * CLOAK_HEAVY, 0.0)
 	for i in 3:
 		a[i] = minf(a[i], CLOAK_MOST if not astride else 1.45)
