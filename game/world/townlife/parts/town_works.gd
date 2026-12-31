@@ -191,7 +191,7 @@ func _page(tl: TownLife, lv: Node, sid: String, said: String, worked: bool) -> v
 	var work := String(tw.working["work"])
 	var who := at_it(tw)
 	var enough := done_today(lv) >= int(h["most"])
-	var a := {"who": String((who[0] as SettlementCrowd.Agent).name).get_slice(" ", 0) if not who.is_empty() else "", "coin": TownYear.age_words(int(h["coin"]))}
+	var a := {"who": String((who[0] as SettlementCrowd.Agent).name).get_slice(" ", 0) if not who.is_empty() else "", "coin": TownYear.age_words(int(h["coin"]))}      # theme-lint: ok (keys of year.json `hand`)
 	var body := said
 	if said == "":
 		body = String((h["enough" if enough else "seen"] as Dictionary)[work])

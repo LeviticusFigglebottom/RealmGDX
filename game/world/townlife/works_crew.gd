@@ -126,7 +126,7 @@ static func _of(rec: Dictionary, ok: Callable) -> Array:
 static func _burnt(rec: Dictionary, eid: int) -> Dictionary:
 	var l := _of(rec, func(b: Dictionary) -> bool: return String(b.get("role", "")) == "ruin")
 	if l.is_empty():
-		l = _of(rec, func(b: Dictionary) -> bool: return not String(b.get("role", "")) in ["work", "inn", "landmark"])
+		l = _of(rec, func(b: Dictionary) -> bool: return not String(b.get("role", "")) in ["work", "inn", "landmark"])      # theme-lint: ok (the building role every planner writes)
 	return l[posmod(eid, l.size())] if not l.is_empty() else {}
 
 
