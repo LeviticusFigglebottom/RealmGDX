@@ -1,7 +1,5 @@
-# Result 1231_201228_dungeons-t31-p4_gt3 (part, 1 to come, 20:30 UTC, by GT3)
+# Result 1231_201228_dungeons-t31-p4_gt3 (final, 20:31 UTC, by GT3)
 - branch: claude/prod-dungeons-trial32-p4 @ ab1db4b0a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: B7_dodge_tell0.2_one_press.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 TABLE game out1n6 reader new won 10 of 10   [A1_dodge]
@@ -10,12 +8,14 @@ TABLE game out1n6 reader new won 7 of 10   [A3_dodge_tell0.35]
 TABLE game out1n6 reader new won 0 of 10   [A4_dodge_tell0.2]
 TABLE game out1n6 reader new won 8 of 10   [A5_dodge_tell0.5_one_press]
 TABLE game out1n6 reader new won 4 of 10   [A6_dodge_tell0.35_one_press]
+TABLE game out1n6 reader new won 0 of 10   [A7_dodge_tell0.2_one_press]
 TABLE game out1n6 reader new won 10 of 10   [B1_dodge]
 TABLE game out1n6 reader new won 10 of 10   [B2_dodge_tell0.5]
 TABLE game out1n6 reader new won 6 of 10   [B3_dodge_tell0.35]
 TABLE game out1n6 reader new won 3 of 10   [B4_dodge_tell0.2]
 TABLE game out1n6 reader new won 10 of 10   [B5_dodge_tell0.5_one_press]
 TABLE game out1n6 reader new won 5 of 10   [B6_dodge_tell0.35_one_press]
+TABLE game out1n6 reader new won 0 of 10   [B7_dodge_tell0.2_one_press]
 ```
 
 **Rows 8 and 9 are not run: t33 answered them (GT4), and t34 takes the place of what is left here, also of test_hoard_wakes.**
@@ -113,6 +113,21 @@ DUEL game out1n6 reader new seed 10: dead 48 s king 12% hero 0% phase 2 kit 5 ki
 TABLE game out1n6 reader new won 4 of 10
 ```
 
+A7_dodge_tell0.2_one_press
+```
+DUEL game out1n6 reader new seed 7: dead 37 s king 28% hero 0% phase 2 kit 5 king's { "hit": 12, "missed": 1, "dodged": 1, "downed": 1 } hurt by { "king:": 161.2, "king:heavy": 65.1, "barrow_skeleton_1": 7.9, "barrow_skeleton_2": 15.8 } n { "king:": 10, "king:heavy": 3, "barrow_skeleton_1": 1, "barrow_skeleton_2": 2 }
+DUEL game out1n6 reader new seed 1: dead 40 s king 30% hero 0% phase 2 kit 5 king's { "hit": 8, "dodged": 4 } hurt by { "king:": 79.8, "king:heavy": 53.2, "barrow_skeleton_1": 92.3, "king:sweep": 24.4 } n { "king:": 5, "king:heavy": 2, "barrow_skeleton_1": 11, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 2: dead 37 s king 41% hero 0% phase 1 kit 5 king's { "hit": 9, "dodged": 3 } hurt by { "king:": 112.0, "king:heavy": 57.4, "barrow_skeleton_1": 80.7 } n { "king:": 7, "king:heavy": 2, "barrow_skeleton_1": 9 }
+DUEL game out1n6 reader new seed 3: dead 38 s king 24% hero 0% phase 2 kit 5 king's { "dodged": 3, "hit": 9 } hurt by { "king:heavy": 57.3, "king:": 99.5, "barrow_skeleton_1": 68.8, "king:sweep": 24.4 } n { "king:heavy": 2, "king:": 6, "barrow_skeleton_1": 9, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 4: dead 40 s king 12% hero 0% phase 2 kit 5 king's { "dodged": 3, "hit": 10 } hurt by { "king:": 133.4, "king:heavy": 30.0, "barrow_skeleton_1": 64.3, "king:sweep": 22.4 } n { "king:": 8, "king:heavy": 1, "barrow_skeleton_1": 8, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 5: dead 36 s king 34% hero 0% phase 1 kit 5 king's { "dodged": 4, "hit": 8, "downed": 1 } hurt by { "king:heavy": 55.5, "king:": 96.3, "barrow_skeleton_1": 74.8, "king:sweep": 23.5 } n { "king:heavy": 2, "king:": 6, "barrow_skeleton_1": 8, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 6: dead 36 s king 34% hero 0% phase 1 kit 5 king's { "hit": 9, "dodged": 3 } hurt by { "king:": 97.8, "king:heavy": 57.0, "barrow_skeleton_1": 71.9, "king:sweep": 23.3 } n { "king:": 6, "king:heavy": 2, "barrow_skeleton_1": 9, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 8: dead 40 s king 20% hero 0% phase 2 kit 5 king's { "hit": 8, "dodged": 4, "downed": 1 } hurt by { "king:": 95.4, "king:heavy": 60.0, "barrow_skeleton_1": 72.3, "king:sweep": 22.4 } n { "king:": 6, "king:heavy": 2, "barrow_skeleton_1": 9, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 9: dead 31 s king 41% hero 0% phase 1 kit 5 king's { "hit": 9, "dodged": 2, "downed": 1 } hurt by { "king:": 124.5, "king:heavy": 38.4, "barrow_skeleton_1": 64.9, "king:sweep": 22.4 } n { "king:": 7, "king:heavy": 2, "barrow_skeleton_1": 8, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 10: dead 46 s king 4% hero 0% phase 2 kit 5 king's { "hit": 7, "dodged": 4 } hurt by { "king:": 96.4, "king:heavy": 26.8, "barrow_skeleton_1": 127.0 } n { "king:": 6, "king:heavy": 1, "barrow_skeleton_1": 16 }
+TABLE game out1n6 reader new won 0 of 10
+```
+
 B1_dodge
 ```
 DUEL game out1n6 reader new seed 7: WON 48 s king 0% hero 74% phase 2 kit 1 king's { "dodged": 12, "blocked": 2, "guard_break": 1, "hit": 2 } hurt by { "king:": 38.8, "king:sweep": 13.7, "king:heavy": 2.5, "barrow_skeleton_1": 16.3 } n { "king:": 3, "king:sweep": 1, "king:heavy": 1, "barrow_skeleton_1": 2 }
@@ -203,7 +218,22 @@ DUEL game out1n6 reader new seed 10: dead 48 s king 8% hero 0% phase 2 kit 5 kin
 TABLE game out1n6 reader new won 5 of 10
 ```
 
-13 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+B7_dodge_tell0.2_one_press
+```
+DUEL game out1n6 reader new seed 7: dead 34 s king 36% hero 0% phase 1 kit 5 king's { "hit": 12, "missed": 1, "dodged": 1 } hurt by { "king:": 143.4, "king:heavy": 85.1, "barrow_skeleton_1": 16.0, "barrow_skeleton_2": 5.6 } n { "king:": 9, "king:heavy": 3, "barrow_skeleton_1": 2, "barrow_skeleton_2": 1 }
+DUEL game out1n6 reader new seed 1: dead 42 s king 28% hero 0% phase 2 kit 5 king's { "hit": 8, "dodged": 4 } hurt by { "king:": 79.8, "king:heavy": 53.2, "barrow_skeleton_1": 92.3, "king:sweep": 24.4 } n { "king:": 5, "king:heavy": 2, "barrow_skeleton_1": 11, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 2: dead 40 s king 25% hero 0% phase 2 kit 5 king's { "hit": 9, "dodged": 3 } hurt by { "king:": 112.0, "king:heavy": 57.4, "barrow_skeleton_1": 80.6 } n { "king:": 7, "king:heavy": 2, "barrow_skeleton_1": 10 }
+DUEL game out1n6 reader new seed 3: dead 39 s king 28% hero 0% phase 2 kit 5 king's { "dodged": 3, "hit": 9 } hurt by { "king:heavy": 57.3, "king:": 99.5, "barrow_skeleton_1": 68.8, "king:sweep": 24.4 } n { "king:heavy": 2, "king:": 6, "barrow_skeleton_1": 9, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 4: dead 40 s king 8% hero 0% phase 2 kit 5 king's { "dodged": 3, "hit": 10 } hurt by { "king:": 133.4, "king:heavy": 30.0, "barrow_skeleton_1": 64.3, "king:sweep": 22.4 } n { "king:": 8, "king:heavy": 1, "barrow_skeleton_1": 8, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 5: dead 40 s king 10% hero 0% phase 2 kit 5 king's { "dodged": 4, "hit": 9 } hurt by { "king:heavy": 55.5, "king:": 101.3, "barrow_skeleton_1": 69.8, "king:sweep": 23.5 } n { "king:heavy": 2, "king:": 6, "barrow_skeleton_1": 9, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 6: dead 45 s king 2% hero 0% phase 2 kit 5 king's { "hit": 8, "dodged": 2 } hurt by { "king:": 98.9, "king:heavy": 27.3, "barrow_skeleton_1": 100.4, "king:sweep": 23.3 } n { "king:": 6, "king:heavy": 1, "barrow_skeleton_1": 13, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 8: dead 40 s king 16% hero 0% phase 2 kit 5 king's { "hit": 8, "dodged": 4, "downed": 1 } hurt by { "king:": 95.4, "king:heavy": 60.0, "barrow_skeleton_1": 72.3, "king:sweep": 22.4 } n { "king:": 6, "king:heavy": 2, "barrow_skeleton_1": 9, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 9: dead 31 s king 33% hero 0% phase 1 kit 5 king's { "hit": 9, "dodged": 2, "downed": 1 } hurt by { "king:": 124.5, "king:heavy": 54.4, "barrow_skeleton_1": 48.9, "king:sweep": 22.4 } n { "king:": 7, "king:heavy": 2, "barrow_skeleton_1": 6, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 10: dead 47 s king 4% hero 0% phase 2 kit 5 king's { "hit": 7, "dodged": 4 } hurt by { "king:": 96.4, "king:heavy": 26.8, "barrow_skeleton_1": 127.0 } n { "king:": 6, "king:heavy": 1, "barrow_skeleton_1": 16 }
+TABLE game out1n6 reader new won 0 of 10
+```
+
+14 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -220,3 +250,4 @@ TABLE game out1n6 reader new won 5 of 10
 | B4_dodge_tell0.2 | PASS | 71 | 3.8 | 2 |
 | B5_dodge_tell0.5_one_press | PASS | 70 | 3.8 | 2 |
 | B6_dodge_tell0.35_one_press | PASS | 71 | 3.8 | 2 |
+| B7_dodge_tell0.2_one_press | PASS | 62 | 3.8 | 2 |
