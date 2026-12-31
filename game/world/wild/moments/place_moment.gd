@@ -349,6 +349,8 @@ func many(name: String, at_all: Array[Transform3D], half_m: Vector2, high: float
 
 
 func put_one(name: String, i: int, x: Transform3D) -> void:
+	if i < 0 or i >= (_many.get(name, []) as Array).size():      # it went in this very frame (an end, a load), and its owner is not done moving it
+		return
 	_many[name][i] = x
 	var n := _things.get(name) as MultiMeshInstance3D
 	if n != null and n.multimesh != null:
