@@ -1,4 +1,4 @@
-# Result 1231_200040_motion-cloak4-p4_gt8 (final, 20:35 UTC, by GT8)
+# Result 1231_200040_motion-cloak4-p4_gt8 (FINAL, 20:56 UTC, by GT8)
 - branch: claude/prod-motion-cloak-p4@ef7ea4c0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
