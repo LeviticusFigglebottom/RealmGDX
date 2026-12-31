@@ -1,4 +1,4 @@
-# Result 1231_192004_people-menu2-p4_gt5 (partial, 23:05 UTC, by GT5; 5 of 12)
+# Result 1231_192004_people-menu2-p4_gt5 (partial, 23:15 UTC, by GT5; 6 of 12)
 - taken by GT5, 2026-12-31 21:03 UTC
 - branch: claude/prod-people-p4-menu @ 6b2a4c5a (the newest commit of the branch; asked was 2acc5f7c, on which only test_life_family_home ran); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -9,8 +9,9 @@
 | test_household_service_on_the_asked_2acc5f7c | **red** (exit -15) | 696 | 4.8 | 1 | 0 |
 | test_town_penance | PASS | 367 | 5.0 | 0 | 0 |
 | test_take_over_anyone | **red** (exit 1) | 356 | 4.8 | 0 | 0 |
+| test_rumours_journey | PASS | 559 | 4.8 | 0 | 1 |
 
-Still to come: test_rumours_journey, test_onward_villages, test_villains_hear_journey, test_valley_mounts, test_flagon_night_counts, test_hamlet_play, test_hamlet_board
+Still to come: test_onward_villages, test_villains_hear_journey, test_valley_mounts, test_flagon_night_counts, test_hamlet_play, test_hamlet_board
 
 ### test_household_service: failing lines
 ```
