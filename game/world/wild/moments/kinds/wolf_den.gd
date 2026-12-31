@@ -42,6 +42,7 @@ func ready() -> void:
 	_dark = in_hours()
 	no_host("pack")
 	gone("eyes")
+	gone("worn")
 	thing("stone", stone - Vector3(0.0, 0.05, 0.0), _face(), Vector2(1.2, 0.9), 0.7, func(c: PoiCanvas) -> void: _draw_stone(c), true)
 	_who_sits()
 	if ended() != 0:
@@ -181,11 +182,12 @@ func _set_there() -> void:
 			host_of("sixth", "wolf", [{"pos": there, "yaw": StandIns.yaw_to(there, stone), "clip": "alert", "scale": 0.55}], 70.0)
 			thing("bed", _land(there + _side() * 0.55), atan2(-_side().x, -_side().z), Vector2(2.2, 2.2), 1.8, func(c: PoiCanvas) -> void: _draw_snare(c, true)).scale = Vector3.ONE * 0.5
 		"old":
-			host_of("sixth", "carrion_hound", [{"pos": there, "yaw": StandIns.yaw_to(there, stone), "clip": "rest", "coat": 2, "scale": 0.95, "tint": Color(float(doc["pale"][0]), float(doc["pale"][1]), float(doc["pale"][2]))}], 70.0)
+			host_of("sixth", "dog", [{"pos": there, "yaw": StandIns.yaw_to(there, stone), "clip": "lie", "scale": 1.3, "tint": Color(float(doc["pale"][0]), float(doc["pale"][1]), float(doc["pale"][2]))}], 70.0)
 			_leaves(0)
 		"man":
 			folk("sixth", doc["man"], there, StandIns.yaw_to(there, stone), "kneel")
-			thing("bed", _land(there + way_of(empty_n) * 0.9), 0.0, Vector2(2.2, 1.8), 1.4, func(c: PoiCanvas) -> void: _draw_skin(c)).scale = Vector3.ONE * 0.5
+			thing("bed", _land(there + _side() * 0.5), StandIns.yaw_to(there, stone), Vector2(2.2, 1.8), 1.4, func(c: PoiCanvas) -> void: _draw_bow(c)).scale = Vector3.ONE * 0.5
+			thing("worn", there, StandIns.yaw_to(there, stone), Vector2(1.6, 2.2), 3.6, func(c: PoiCanvas) -> void: _draw_worn(c)).scale = Vector3.ONE * 0.5
 
 
 func _side() -> Vector3:
@@ -247,6 +249,10 @@ static func _draw_skin(c: PoiCanvas) -> void:
 	for x: float in [-0.75, 0.75]:
 		for z: float in [-1.0, 1.0]:
 			bar(c, "pelt", Vector3(x, 0.08, z * 0.3), Vector3(x + 0.15, 0.08, z * 0.95), 1)
+	_draw_bow(c)
+
+
+static func _draw_bow(c: PoiCanvas) -> void:
 	var was := Vector3(-1.3, 0.1, 1.25)
 	for q in 9:
 		var u := float(q) / 8.0
@@ -254,6 +260,24 @@ static func _draw_skin(c: PoiCanvas) -> void:
 		bar(c, "straw", was, now, 1)
 		was = now
 	bar(c, "web", Vector3(-1.3, 0.1, 1.25), Vector3(1.3, 0.1, 1.25), 1)
+
+
+## Drawn twice as large, over a man on his knees: the skin down his back, its head on his, with ears, and its teeth over his brow.
+static func _draw_worn(c: PoiCanvas) -> void:
+	D.role(c, "pelt", ["ash"])
+	for q in 9:                                # down the back, wider below
+		var u := float(q) / 8.0
+		lump(c, "pelt", Vector3(0.0, 1.95 - 1.75 * u, -0.45 - 0.55 * u), Vector3(0.62 + 0.3 * u, 0.24, 0.24), 0.15)
+	for s: float in [-1.0, 1.0]:
+		for q in 5:                            # over the shoulders
+			lump(c, "pelt", Vector3(s * 0.62, 1.75 - 0.2 * float(q), -0.3 + 0.12 * float(q)), Vector3(0.2, 0.2, 0.26), 0.1)
+		bar(c, "pelt", Vector3(s * 0.32, 2.65, -0.1), Vector3(s * 0.38, 3.0, -0.12), 1)
+		box(c, "dark", Vector3(s * 0.24 - 0.06, 2.5, 0.42), Vector3(s * 0.24 + 0.06, 2.62, 0.52))
+	lump(c, "pelt", Vector3(0.0, 2.42, 0.0), Vector3(0.52, 0.36, 0.56), 0.0)
+	lump(c, "pelt", Vector3(0.0, 2.38, 0.72), Vector3(0.24, 0.18, 0.4), 0.0)
+	lump(c, "dark", Vector3(0.0, 2.44, 1.1), Vector3(0.1, 0.1, 0.1), 0.0)
+	for x: float in [-0.2, -0.07, 0.07, 0.2]:
+		box(c, "bone", Vector3(x - 0.02, 2.06, 0.86), Vector3(x + 0.02, 2.2, 0.9))
 
 
 ## The five that answer: grey shapes, and their eyes. Each comes into sight when it has been heard.
