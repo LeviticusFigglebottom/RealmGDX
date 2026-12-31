@@ -1,9 +1,10 @@
-# Result 1231_233250_motion-ride11-p4_gt5 (partial, 23:39 UTC, by GT5; 1 of 7)
+# Result 1231_233250_motion-ride11-p4_gt5 (partial, 23:41 UTC, by GT5; 2 of 7)
 - taken by GT5, 2026-12-31 23:33 UTC
 - branch: claude/prod-motion-p4 @ 5ce86cf6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_ride_smooth_144 | PASS | 241 | 3.4 | 0 | 0 |
+| test_ride_smooth | PASS | 57 | 3.4 | 0 | 0 |
 
-Still to come: test_ride_smooth, test_horse_gaits, test_horse_ground, test_ride_pose, test_dismount_hillside, test_saddle_fight
+Still to come: test_horse_gaits, test_horse_ground, test_ride_pose, test_dismount_hillside, test_saddle_fight
