@@ -1363,3 +1363,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 19:13 UTC: heartbeat (running: 1231_190846_worldgen-plans-p4_gt3 zz_dbg6, 1231_190846_worldgen-plans-p4_gt3 zz_dbg7; 25 waiting)
 - 2026-12-31 19:18 UTC: GT3 takes of 1231_191820_worldgen-looks-p4 (13e1e347): zz_dbg8. Results in RES_1231_191820_worldgen-looks-p4_gt3.md.
 - 2026-12-31 19:21 UTC: GT3 takes of 1231_192004_people-menu2-p4 (2acc5f7c): test_missing_woman test_valley_matters test_life_friends test_life_companions test_country_companion test_every_card. Results in RES_1231_192004_people-menu2-p4_gt3.md.
+- 2026-12-31 19:23 UTC: GT3 takes of 1231_192242_dungeons-t25-p4 (8d736ffb): test_db_barrow_e2e. Results in RES_1231_192242_dungeons-t25-p4_gt3.md.
