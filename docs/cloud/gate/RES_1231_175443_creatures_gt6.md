@@ -1,6 +1,6 @@
-# Result 1231_175443_creatures_gt6 (part, 1 to come, by GT6)
+# Result 1231_175443_creatures_gt6 (complete, by GT6)
 - branch: claude/prod-creatures-p4 @ e8b0d16f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **3 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_creatures, test_beast_hunt, test_getting_on, test_every_script_loads, 17:57 UTC. **What is not named here is free.**
 
@@ -12,6 +12,7 @@ taken by GT6: suites test_creatures, test_beast_hunt, test_getting_on, test_ever
 | test_beast_hunt | e8b0d16f | pass | 98 | 4.3 | 0 |
 | test_getting_on | e8b0d16f | pass | 173 | 5.1 | 0 |
 | test_every_script_loads | e8b0d16f | pass | 161 | 3.3 | 0 |
+| test_creatures (base) | fab4e31a | **FAIL** rc=1 | 205 | 3.5 | 0 |
 
 **test_creatures** @ e8b0d16f (rc=3, 209 s)
 ```
@@ -19,4 +20,18 @@ taken by GT6: suites test_creatures, test_beast_hunt, test_getting_on, test_ever
   [FAIL] FLOOR :: mule: no part of it is in the ground - lowest -53.2 mm ["dead: ear_r 53 mm"]
   [FAIL] BAKED :: every creature is baked from its present data - 141 baked, stale ["bat", "black_dog", "blight_hound", "boar", "brown_bear", "brown_bear_young", "carrion_hound", "cat", "cave_bear", "cow", "deer", "dire_boar", "dog", "fox", "goat", "horse", "horse+riding_tack", "hyena_spirit", "jaguar", "kelpie", "lion", "lynx", "lynx_young", "mammoth", "mammoth_revenant", "mammoth_young", "marsh_kelpie", "moor_hound", "mule", "mule+cart_harness", "mule+pack_load", "otter", "pig", "rat", "sheep", "skeleton_risen", "stag", "were_jaguar", "wild_boar", "wild_boar_young", "wolf"] (run tools/creatu
 SUMMARY 1320/1323
+```
+
+**test_creatures (base)** @ fab4e31a (rc=1, 205 s)
+```
+  [FAIL] BAKED :: every creature is baked from its present data - 146 baked, stale ["bat", "black_dog", "blight_hound", "boar", "brown_bear", "brown_bear_young", "carrion_hound", "cat", "cave_bear", "cow", "deer", "dire_boar", "dog", "fox", "goat", "hyena_spirit", "jaguar", "kelpie", "lion", "lynx", "lynx_young", "mammoth", "mammoth_revenant", "mammoth_young", "marsh_kelpie", "moor_hound", "otter", "pig", "rat", "sheep", "skeleton_risen", "stag", "were_jaguar", "wild_boar", "wild_boar_young", "wolf"] (run tools/creatures/bake_creatures.gd)
+SUMMARY 1318/1319
+```
+
+test_creatures (base) @ fab4e31a, lines asked for:
+```
+  [PASS] FLOOR :: horse: no part of it is in the ground - lowest -20.4 mm []
+  [PASS] FLOOR :: mule: no part of it is in the ground - lowest -18.7 mm []
+  [PASS] BAKED :: no number too long to be read back alike by every build - [] (tools/creatures/tidy.py rounds them)
+  [FAIL] BAKED :: every creature is baked from its present data - 146 baked, stale ["bat", "black_dog", "blight_hound", "boar", "brown_bear", "brown_bear_young", "carrion_hound", "cat", "cave_bear", "cow", "deer", "dire_boar", "dog", "fox", "goat", "hyena_spirit", "jaguar", "kelpie", "lion", "lynx", "lynx_young", "mammoth", "mammoth_revenant", "mammoth_young", "marsh_kelpie", "moor_hound", "otter", "pig", "rat", "sheep", "skeleton_risen", "stag", "were_jaguar", "wild_boar", "wild_boar_young", "wolf"] (run tools/creatures/bake_creatures.gd)
 ```
