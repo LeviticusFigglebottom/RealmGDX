@@ -4,6 +4,28 @@
 
 taken by GT6: suites test_room_lens_places, test_whole_or_gone, 19:56 UTC. **What is not named here is free.**
 
+**test_room_lens_places on 6906f475: 8 of 12 green, 4 red** (headless, --fixed-fps 60):
+- cottage RP1: cut above the hips in 91 of 1311 ticks (6.9 %, 0.5 % is allowed); RP3: a wall nearer than 0.8 m before the lens in 17 % of the ticks (10 % allowed).
+- the Flagon RP1: cut above the hips in 69 of 2266 ticks (3.0 %).
+- home RP2: 6 changes between him and his own eyes, 5 are allowed.
+
+**The three green rows of the delve prove nothing:** "Actor1001 fell under the level at (8206.28, -4.06, 525.53)", then "delve: 1 places to stand, far <null>, tight <null>, up <null>, down <null>", and 20 ticks in all. He never walked there; the test wants a floor under his first step and a least number of ticks.
+
+The LENS lines, whole:
+```
+LENS cottage: 475 ticks, ROOM 100 %, OUT 0 %, between 0.0 %, cut above the hips 10.5 %, 0 changes; nearest wall before the lens 0.00 m, nearer than 0.8 m 19.4 %
+LENS cottage: 798 ticks, ROOM 86 %, OUT 12 %, between 1.6 %, cut above the hips 8.8 %, 1 changes; nearest wall before the lens 0.00 m, nearer than 0.8 m 23.9 %
+LENS cottage: 1311 ticks, ROOM 91 %, OUT 8 %, between 1.0 %, cut above the hips 6.9 %, 2 changes; nearest wall before the lens 0.00 m, nearer than 0.8 m 17.3 %
+LENS home: 627 ticks, ROOM 78 %, OUT 6 %, between 15.6 %, cut above the hips 2.1 %, 2 changes; nearest wall before the lens 0.05 m, nearer than 0.8 m 2.6 %
+LENS home: 1247 ticks, ROOM 79 %, OUT 10 %, between 10.9 %, cut above the hips 1.1 %, 4 changes; nearest wall before the lens 0.05 m, nearer than 0.8 m 1.3 %
+LENS home: 4447 ticks, ROOM 91 %, OUT 5 %, between 3.8 %, cut above the hips 0.3 %, 6 changes; nearest wall before the lens 0.05 m, nearer than 0.8 m 0.4 %
+LENS flagon: 706 ticks, ROOM 91 %, OUT 3 %, between 5.9 %, cut above the hips 0.6 %, 2 changes; nearest wall before the lens 0.05 m, nearer than 0.8 m 0.6 %
+LENS flagon: 1160 ticks, ROOM 94 %, OUT 2 %, between 3.6 %, cut above the hips 5.9 %, 2 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 8.2 %
+LENS flagon: 2266 ticks, ROOM 97 %, OUT 1 %, between 1.9 %, cut above the hips 3.0 %, 2 changes; nearest wall before the lens 0.01 m, nearer than 0.8 m 5.9 %
+delve: 1 places to stand, far <null>, tight <null> (inf), up <null>, down <null>
+LENS delve: 20 ticks, ROOM 100 %, OUT 0 %, between 0.0 %, cut above the hips 0.0 %, 0 changes; nearest wall before the lens inf m, nearer than 0.8 m 0.0 %
+```
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens_places [--fixed-fps 60] | 6906f475 | **FAIL** rc=4 | 327 | 5.3 | 0 |
