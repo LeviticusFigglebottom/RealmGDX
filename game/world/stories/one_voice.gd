@@ -7,6 +7,8 @@ extends RefCounted
 ##   another day while a line is open                                                         one of the two, whichever comes first
 ##   no line open                                                                             as each bounds itself
 ## and one mouth says one of them: spoken() keeps a townsman from piling the town's talk, a quarrel and a thread on one greeting.
+## Before all of them goes the journey's own first line: while it is his (OrientationLine.holds_others, which says why) none of the
+## three comes, nor the plot's man (PlotLife).
 ## Nothing of its own is kept: each day is read off what the three have saved. What is held back comes another day.
 
 ## Tests only: everybody speaks whenever he likes, as before.
@@ -19,9 +21,16 @@ static func may(lv: Node, who: String) -> bool:
 	if planted_crowd or e == null:
 		return true
 	var slot := int(lv.get(&"local_slot"))
+	if held(lv):
+		return false
 	if e.story_day(slot):
 		return false
 	return e.active_count(slot) == 0 or not came(lv, "onward" if who == "matters" else "matters")
+
+
+## Has he still his first worry, so that nobody else brings him one?
+static func held(lv: Node) -> bool:
+	return not planted_crowd and OrientationLine.holds(lv.get(&"session"), int(lv.get(&"local_slot")))
 
 
 ## Has `who` come to him today already?

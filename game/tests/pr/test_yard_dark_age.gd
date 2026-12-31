@@ -115,17 +115,14 @@ func _run() -> void:
 		ori.choose("begin")
 	await _both(20)
 	await _until_hour(9)
-	for sid: String in ["arrival", "welcome", "rest", "errand"]:
-		if l.current_step_id(0) == sid:
-			for c: String in l.needs(0, sid):
-				l.set_fact(0, c, 99)
+	ori.take_course(true)
 	await _both(20)
 	var own := _hand()
 	for c: String in ["guard", "parry", "light", "heavy", "bow"]:
-		l.set_fact(0, c, 99)
-	var beat := l.beat(0)
-	_ok("YD1", l.current_step_id(0) == "yard" and l.next_lesson(0) == "throw" and not l.needs(0, "yard").has("spell") and String(beat["body"]).contains("Spells are a crime here"),
-		"the last lesson is the javelin, and why", [l.current_step_id(0), l.next_lesson(0), beat["body"]])
+		l.record(0, c, 99)
+	var teach := LineT.lesson_text("throw", "teach", l.flavour(0))
+	_ok("YD1", l.in_course(0) and l.next_lesson(0) == "throw" and not l.needs(0, "yard").has("spell") and teach.contains("Spells are a crime here"),
+		"the last lesson is the javelin, and why", [l.in_course(0), l.next_lesson(0), teach])
 	var g := v.valley_gear.gear
 	var lent := g.ledger.list_items(0).filter(func(it: ItemModel) -> bool: return it.craft_spec.has(ValleyGear.LOAN_KEY)).map(func(it: ItemModel) -> String: return it.base_id)
 	_ok("YD2", lent.count("wpn.thrown.javelin") == 2 and not lent.has("wpn.blunt.staff"), "two javelins lent, no staff", lent)
@@ -142,7 +139,7 @@ func _run() -> void:
 	await _both(2)
 	v.player_actor.command(&"attack_release", {})
 	await _both(150)
-	_ok("YD3", took == "practice javelin" and l.current_step_id(0) == "road", "thrown at the straw man, the yard is learnt", [took, l.current_step_id(0), v.last_projectile_fired.get("variant", "nothing flew")])
+	_ok("YD3", took == "practice javelin" and not l.yard_open(0), "thrown at the straw man, the yard is learnt", [took, l.next_lesson(0), v.last_projectile_fired.get("variant", "nothing flew")])
 	var kept: Array = g.ledger.list_items(0)
 	for h: Dictionary in g.heaps():
 		kept.append_array(h["items"])

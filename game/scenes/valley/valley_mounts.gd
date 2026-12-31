@@ -30,6 +30,7 @@ const HungLanternT := preload("res://rendering/hung_lantern.gd")
 const TICK_S := 0.2
 const STABLE_REACH_M := 2.8
 const STABLE_NEAR_M := 30.0
+const LENT := "lent"                 # Maud's, on loan (the first line: until Wilkin is home): ridden and kept like his own
 const TAKEN := "taken"               # cloud WE: how a horse came that is somebody else's
 
 var host: Node = null
@@ -690,7 +691,12 @@ func set_quest_offer(slot: int, enabled: bool, text: String = "") -> void:
 func grant_horse(slot: int, horse_id: String = "bramble", how: String = "earned") -> Dictionary:
 	if MountData.horse(horse_id).is_empty():
 		return {"ok": false, "horse_id": horse_id, "error": "unknown_horse"}
-	if (owned.get(slot, {}) as Dictionary).has(horse_id):
+	var had := String((owned.get(slot, {}) as Dictionary).get(horse_id, ""))
+	if had == LENT and how != LENT:                      # what was on loan is his now, where she stands
+		owned[slot][horse_id] = how
+		mount_acquired.emit(slot, horse_id, how)
+		return {"ok": true, "horse_id": horse_id, "error": ""}
+	if had != "":
 		return {"ok": true, "horse_id": horse_id, "error": "already_owned"}
 	if not owned.has(slot):
 		owned[slot] = {}
@@ -705,6 +711,22 @@ func grant_horse(slot: int, horse_id: String = "bramble", how: String = "earned"
 	return {"ok": true, "horse_id": horse_id, "error": ""}
 
 
+func is_lent(slot: int, horse_id: String = "bramble") -> bool:
+	return String((owned.get(slot, {}) as Dictionary).get(horse_id, "")) == LENT
+
+
+## The loan is over: she stands in her stall again. False while he sits on her, and when she is no loan.
+func take_back(slot: int, horse_id: String = "bramble") -> bool:
+	if not is_lent(slot, horse_id) or String(riding.get(slot, "")) == horse_id:
+		return false
+	(owned[slot] as Dictionary).erase(horse_id)
+	var hb := body(slot, horse_id)
+	if hb != null:
+		hb.owner_slot = -1
+		_stall(hb)
+	return true
+
+
 ## Buys the horse with the one purse: ValleySurfaces is debited, then every mirror is reconciled (ValleyPurse) and
 ## the player's Person wealth follows (ValleyDeeds.reconcile_purse).
 func buy_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
@@ -712,7 +734,7 @@ func buy_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 	var sess := _session()
 	if sess == null or sess.surfaces == null or not sess.surfaces.has_player(slot):
 		return {"ok": false, "paid": 0, "purse": -1, "error": "no_purse"}
-	if (owned.get(slot, {}) as Dictionary).has(horse_id):
+	if (owned.get(slot, {}) as Dictionary).has(horse_id) and not is_lent(slot, horse_id):
 		return {"ok": false, "paid": 0, "purse": sess.surfaces.coin_of(slot), "error": "already_owned"}
 	if sess.purse != null:
 		sess.purse.reconcile(slot)
@@ -1674,7 +1696,7 @@ func card_choices(slot: int) -> Array:
 	var out: Array = []
 	var awake := master_awake()
 	var shut := closed_line(true)
-	if not (owned.get(slot, {}) as Dictionary).has(hid):
+	if not (owned.get(slot, {}) as Dictionary).has(hid) or is_lent(slot, hid):
 		var sess := _session()
 		var have := sess.surfaces.coin_of(slot) if (sess != null and sess.surfaces != null and sess.surfaces.has_player(slot)) else 0
 		out.append({"id": "buy", "text": ScreenWords.w("valley.mounts.buy", {"hname": hname, "money": VoiceWords.money(price)}),

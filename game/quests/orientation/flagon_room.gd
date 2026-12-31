@@ -52,7 +52,9 @@ static func answer(resp: Dictionary, choice: String, menu: Array, rate: int, hav
 
 
 ## Her words are data (quests/data/orientation.json `room`).
-static func _words(id: String, rate := 0, have := 0, wake := "") -> String:
+static func _words(id: String, rate := -1, have := 0, wake := "") -> String:
+	if rate == 0 and id in ["offer", "take"]:      # he looks for her boy, or has brought him home
+		return WilkinLine.words("room_" + id, {"wake": wake})
 	var d: Dictionary = OrientationLine.data().get("room", {})
 	return String(d.get(id, "")).format({"rate": rate, "wake": wake, "have": String(d.get("nothing", "")) if have <= 0 else str(have)})
 

@@ -338,7 +338,7 @@ var met := {}                     # system -> played minute it was first offered
 const STILL_MPS := 0.3            # slower than this he stands
 var _still_at := Vector2.INF
 var _still_s := 0.0
-var shown_round := false          # he asked to be shown the valley (ValleyOrientation.choose "begin")
+var shown_round := false          # he began as a newcomer (ValleyOrientation._apply_journey_road)
 
 
 ## Only the first hour of a player being shown the valley is paced; one who set the road aside goes his own way.

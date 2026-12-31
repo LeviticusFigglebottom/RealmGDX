@@ -2518,6 +2518,11 @@ func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
 	var id := String(f["id"])
 	if forced_id == "":
 		var every: Dictionary = _brain.enemy(id).get("every", {})      # a blow that comes each so-manieth time (Ser Aldric's sweep)
+		if String(f.get("teach", "")) == "roll":
+			forced_id = "sweep"
+			every = {}
+		elif f.get("teach", "") != "":
+			every = {}
 		var ready := int(f.get("met", 0)) >= int(_brain.enemy(id).get("every_after_met", 0))
 		for e: String in every:
 			if ready and (int(f.get("swings", 0)) + 1) % maxi(1, int(every[e])) == 0:
@@ -2537,7 +2542,7 @@ func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
 	if String(f["kind"]) != "wolf":
 		f["guard_break"] = bool(a.get("guard_break", false))
 	f["attack_heavy"] = bool(a.get("guard_break", false)) or aid == "overhead_chop"
-	if forced_id == "":
+	if forced_id == "" and String(f.get("teach", "")) == "":
 		_brain_react(f)
 	SkFoeActs.bare_hands(f)                          # cloud SK acts: a man whose weapon was taken
 
@@ -3141,7 +3146,7 @@ func _step_aside(f: Dictionary, dir: Vector3) -> void:
 ## Is the bout over without his yielding? The man he fights is down, the time is up, or the hero has gone.
 func _spar_over(f: Dictionary, rows: Array, dt: float) -> void:
 	f["spar_t"] = float(f.get("spar_t", 0.0)) + dt
-	var why := "time" if float(f["spar_t"]) >= SPAR_MAX_S else ""
+	var why := "time" if float(f["spar_t"]) >= SPAR_MAX_S else ("lesson" if String(f.get("teach", "")) == "over" else "")
 	var near := INF
 	for r: Dictionary in rows:
 		if bool(r.get("ally", false)):
@@ -3890,6 +3895,32 @@ func interact_with(interactable_id: String, loadout: WeaponLoadoutController, ta
 	return {"ok": false, "error": "unknown_interactable:%s" % interactable_id}
 
 
+## Ser Aldric teaches one thing at a time (ValleyOrientation, the first line's lesson), in a bout like any other of his: "block" he
+## strikes plain blows a guard holds, "roll" only the wide cut that none does, "open" he stands off balance and is there to be
+## hit, "over" he has done. "" when no bout is on.
+func teach(what: String) -> bool:
+	var f: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
+	if f.is_empty() or not bool(f.get("spar_active", false)):
+		return false
+	f["teach"] = what
+	f["spar_t"] = 0.0
+	f["said_sweep"] = true                  # the lesson has its own words for it
+	if what == "open":
+		_stagger_target(f, OPEN_S)
+	elif what != "over" and _brain != null and f.has("brain_ready") and not (String(f["state"]) in ["windup", "active"]):
+		_brain_select_attack(f, "")
+	return true
+
+
+const OPEN_S := 6.0
+
+
+## What Ser Aldric is doing in his bout, for the lesson: {state, attack}.
+func duelist_at() -> Dictionary:
+	var f: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
+	return {"state": String(f.get("state", "")), "attack": String(f.get("attack_id", "")), "spar": bool(f.get("spar_active", false))}
+
+
 func start_sparring_duel() -> Dictionary:
 	var duelist: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
 	if duelist.is_empty():
@@ -3901,6 +3932,7 @@ func start_sparring_duel() -> Dictionary:
 	duelist["hp"] = float(duelist["max_hp"])
 	duelist["poise"] = float(duelist["max_poise"])
 	duelist["spar_active"] = true
+	duelist["teach"] = ""
 	duelist["said_press"] = false
 	duelist["said_sweep"] = false
 	duelist["swings"] = 0

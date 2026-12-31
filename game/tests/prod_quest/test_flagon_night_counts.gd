@@ -1,18 +1,16 @@
 extends SceneTree
 ## A night paid for at the Flagon counts for the first evening (QA, 2026-12-22): he reached her door, was taken in, and slept.
 ## New Journey by the wizard's buttons; the night by the keys: E at the door, the card's "Sit until dusk" and "Sleep", F5 and F9.
-##   FN1  the first evening, "Rest at the Tavern" at the door: next morning the card shows the market, no word of Marta's welcome;
-##        the journal has the evening's three steps as done, none as gone another way
+##   FN1  the first evening, "Rest at the Tavern" at the door: next morning the bed is found and closed in the journal, and the aim
+##        is to ask Marta what is wrong
 ##   FN2  the same after F5 and F9, and after the title and Continue
 ##   FN3  Marta next day, before and after a load: not as to a new face, and she speaks of the night; the second talk is her own
-##   FN4  a night slept elsewhere is no welcome: the step is passed over, not done, and she greets a stranger
-##   FN5  planted: the call as it was (the night alone) leaves her welcome undone; the words of a stranger are told apart
+##   FN4  a night slept elsewhere is no welcome: he has not been under her roof, and she greets a stranger
+##   FN5  planted: the call as it was (the night alone) does not pass FN1; the words of a stranger are told apart
 ##   godot --headless --path game --script res://tests/prod_quest/test_flagon_night_counts.gd
 
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const LineT := preload("res://quests/orientation/orientation_line.gd")
-const EVENING: Array[String] = ["arrival", "welcome", "rest"]
-
 var _passed := 0
 var _failed := 0
 var la: RealmLauncher
@@ -50,20 +48,13 @@ func _line() -> OrientationLine:
 	return LineT.of(v.session)
 
 
-func _beat() -> Dictionary:
-	return v.hud_orchestrator.onboarding_overlay.get_current_beat(0)
-
-
-## The card at the market's step, with nothing on it of a welcome still to come; the evening's steps done, not passed over.
-func _at_the_market() -> Array:
-	var b := _beat()
-	var st := _line().state(0)
-	var words := "%s %s %s" % [b.get("title", ""), b.get("body", ""), b.get("hint_resolved", "")]
-	var ok: bool = _line().current_step_id(0) == "errand" and String(b.get("step_id", "")) == "errand" and not words.to_lower().contains("welcome")
-	for sid: String in EVENING:
-		ok = ok and sid in (st["done"] as Array) and not (sid in (st["set_aside"] as Array)) \
-			and String(v.session.quest_log.get_entry(0, LineT.QUEST_PREFIX + sid).get("outcome_note", "")) != String(LineT.data()["pass_outcome"])
-	return [ok, _line().current_step_id(0), st["done"], st["set_aside"], b.get("title", "")]
+## The bed is found and closed, he has seen Marta watch her door, and nobody sends him to look for a bed again.
+func _in_the_morning() -> Array:
+	var l := _line()
+	var bed := v.session.quest_log.get_entry(0, "orient_bed")
+	var aim := l.aim(0, 7 * 60)
+	return [l.current_step_id(0) == "ask" and l.fact(0, "at_flagon") > 0 and l.fact(0, "watch") > 0 and String(bed.get("status", "")) == "completed"
+		and l.entry_id(0) == "orient_wilkin" and aim == WilkinLine.words("aim.ask"), l.current_step_id(0), l.facts(0), bed.get("status", ""), aim]
 
 
 func _marta_says() -> Array[String]:
@@ -108,7 +99,7 @@ func _new_journey(tag: String) -> bool:
 	if v != null:
 		ValleyOrientation.pass_minutes(v, posmod(19 * 60 - ValleyOrientation.visible_minute(v), 1440))
 		await _frames(6)
-	return _line().current_step_id(0) == "arrival"
+	return _line().current_step_id(0) == "flagon"
 
 
 func _run() -> void:
@@ -137,14 +128,14 @@ func _run() -> void:
 		asked = asked and v.hud_orchestrator.is_interaction_card_open()
 	var pressed := _press_card("sleep")
 	await _frames(60)
-	var m := _at_the_market()
+	var m := _in_the_morning()
 	_ok("FN1", said.to_lower().contains("rest at the tavern") and asked and pressed and v.session.surfaces.coin_of(0) < coin0 and bool(m[0]),
-		"a night taken at the door: in the morning the market, her welcome done", [said, asked, pressed, m])
+		"a night taken at the door: in the morning it is Marta who wants something", [said, asked, pressed, m])
 	# ---- FN2 the load
 	await _key(KEY_F5)
 	await _key(KEY_F9)
 	await _frames(60)
-	var m2 := _at_the_market()
+	var m2 := _in_the_morning()
 	var path := v.quick_save_path()
 	# ---- FN3 her words
 	var first := await _marta_says()
@@ -164,7 +155,7 @@ func _run() -> void:
 	la.load_world_from_save(path)
 	await _frames(90)
 	v = la.active_world as LivingValley
-	var m3 := _at_the_market()
+	var m3 := _in_the_morning()
 	_ok("FN2", bool(m2[0]) and bool(m3[0]), "the same after F9 and after Continue", [m2, m3])
 	la.queue_free()
 	await _frames(6)
@@ -183,12 +174,11 @@ func _run() -> void:
 		v.session.surfaces.flush()
 		ValleyOrientation.after_rest(v, before)
 		await _frames(60)
-		var st := _line().state(0)
 		var hers := await _marta_says()
-		_ok("FN4", int(v.session.surfaces.player_state(0).get("rest_count", 0)) == before + 1 and _line().current_step_id(0) == "errand" and "welcome" in (st["set_aside"] as Array)
-			and not ("welcome" in (st["done"] as Array)) and not (hers[0] in guest), "a bed elsewhere is a night, not her welcome",
-			[int(v.session.surfaces.player_state(0).get("rest_count", 0)) - before, _line().current_step_id(0), st["done"], st["set_aside"], hers[0]])
-		_ok("FN5", not bool(_at_the_market()[0]) and bool(stranger.call(hers[0])), "planted: the night alone does not pass FN1, and a stranger's words are told apart", hers[0])
+		_ok("FN4", int(v.session.surfaces.player_state(0).get("rest_count", 0)) == before + 1 and _line().fact(0, "watch") == 0 and _line().current_step_id(0) in ["flagon", "ask"]
+			and not (hers[0] in guest), "a bed elsewhere is a night, not hers",
+			[int(v.session.surfaces.player_state(0).get("rest_count", 0)) - before, _line().current_step_id(0), _line().facts(0), hers[0]])
+		_ok("FN5", not bool(_in_the_morning()[0]) and bool(stranger.call(hers[0])), "planted: the night alone does not pass FN1, and a stranger's words are told apart", hers[0])
 	la.queue_free()
 	await _frames(4)
 	print("FLAGON NIGHT COUNTS: %s (%d checks, %d failed)" % ["PASS" if _failed == 0 else "FAIL", _passed + _failed, _failed])

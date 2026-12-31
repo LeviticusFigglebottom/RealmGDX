@@ -1,0 +1,81 @@
+{
+ "id": "wilkin_marta_crag",
+ "who": "marta_quillfeather",
+ "owner": "wilkin",
+ "starts_when": [
+  "yes == false",
+  "no == false",
+  "over == false",
+  "found == false",
+  "sent == false",
+  "crag == true"
+ ],
+ "speaks_first": {
+  "within_m": 5.0,
+  "how": "calls_then_opens"
+ },
+ "nodes": {
+  "start": {
+   "says": [
+    {
+     "when": [
+      "watch == true"
+     ],
+     "say": "I'm sorry. I look up every time that door goes, and it's never him."
+    },
+    {
+     "when": [
+      "watch == false"
+     ],
+     "say": "Wilkin? ... No. I'm sorry, I took you for somebody else. Come in and sit down. I'm Marta, this is my house."
+    }
+   ],
+   "again": [
+    "You're back. Sit down."
+   ],
+   "rows": [
+    {
+     "id": "who",
+     "say": "Who are you waiting for?",
+     "do": "heard",
+     "answer": [
+      "Wilkin. My sister's boy. He's sixteen. He had our wagon, with oil and salt from {town}. They say the crag is empty now, and that you had a hand in it. Was there a boy?"
+     ]
+    },
+    {
+     "id": "bed",
+     "say": "I need a bed.",
+     "service": "flagon:room",
+     "done_when": "roomed",
+     "then": [
+      "Forgive me if I watch the door."
+     ]
+    },
+    {
+     "id": "no_boy",
+     "say": "I saw no boy. There was a wagon.",
+     "after": [
+      "who"
+     ],
+     "do": "yes",
+     "ends": true,
+     "answer": [
+      "Then look in it. Please. I've been telling myself for two days that he's only slow."
+     ]
+    },
+    {
+     "id": "no",
+     "say": "I'm sorry. It isn't my business.",
+     "after": [
+      "who"
+     ],
+     "do": "no",
+     "ends": true,
+     "answer": [
+      "No. Why should it be. The bed is {rate}."
+     ]
+    }
+   ]
+  }
+ }
+}

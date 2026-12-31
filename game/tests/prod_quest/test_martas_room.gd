@@ -102,8 +102,8 @@ func _run() -> void:
 	await _frames(60)
 	var hour := v.atmosphere_rig.get_hour()
 	var l := LineT.of(v.session)
-	_ok("MR2", absf(hour - 7.0) < 0.2 and v.session.surfaces.coin_of(0) == coin0 - rate + _paid(l, 0) and l.current_step_id(0) == "errand",
-		"taken inside: he comes out at seven, the price paid once, the card at the market", [hour, coin0, rate, v.session.surfaces.coin_of(0), l.current_step_id(0)])
+	_ok("MR2", absf(hour - 7.0) < 0.2 and v.session.surfaces.coin_of(0) == coin0 - rate + _paid(l, 0) and l.current_step_id(0) == "ask",
+		"taken inside: he comes out at seven, the price paid once, and Marta watches her door", [hour, coin0, rate, v.session.surfaces.coin_of(0), l.current_step_id(0)])
 	# in the village
 	var npc: int = v.session.deeds.person_by_key("marta_quillfeather")
 	var talk := ValleyTalk.of(v)

@@ -5,7 +5,7 @@ extends SceneTree
 ##   DQ1  the errands in hand: none stays open that nobody can end; where one way is left it can be walked to its end
 ##   DQ2  the errands done, their thanks still to come: paid by the house, not to the killer; the dead send no words
 ##   DQ3  an heir asks for no favour that was the dead one's, and hears no answer meant for them
-##   DQ5  The Road In: with its giver dead a step has words of its own and no keepsake from the dead; the yard and the road still
+##   DQ5  The first line: it leads past its dead to its end, with no keepsake from their hands; the yard and the road still
 ##        end; the stable has a new keeper within DAYS days, who is a woman of the house; an heir teaches nobody in Ser Aldric's name
 ##   DQ6  work in hand from the guild, the temple or the yard: a deputy or the heir settles it, and the days nobody held the post do
 ##        not count against him
@@ -245,16 +245,15 @@ func _who_may_not_die() -> void:
 	l.begin(0)
 	var seen := {}
 	var bad: Array = []
-	for sid: String in OrientationLine.step_ids():
+	for f: String in ["spoke", "yes", "aldric", "gorm", "tally", "met", "sent", "home"]:
 		var at := l.current_step_id(0)
 		var g := _guarded(s)
 		seen[at] = g
-		if at == "" or g.keys() != (["marta_quillfeather"] if at in ["arrival", "welcome", "rest"] else []):
+		if at == "" or g.keys() != (["marta_quillfeather"] if at in ["flagon", "ask"] else []):
 			bad.append([at, g])
-		for c: String in l.needs(0, at):
-			l.record(0, c, int(l.needs(0, at)[c]))
+		l.set_fact(0, f)
 	print("INFO who may not die, by step of the road: ", seen)
-	_ok("DQ7", bad.is_empty() and seen.size() == OrientationLine.step_ids().size(), "the innkeeper till the first night is over, and nobody else for the road", bad)
+	_ok("DQ7", bad.is_empty() and seen.size() == WilkinLine.STEPS.size(), "the innkeeper until he has answered her, and nobody else for the first line", bad)
 
 	bad = []
 	for r: Dictionary in _world().quest_board.errand_book().rows():
@@ -284,19 +283,21 @@ func _road() -> void:
 	l.offer(0, "blade", "", 0, 0)
 	l.begin(0)
 	var bad: Array = []
-	for sid: String in OrientationLine.step_ids():
-		var d := OrientationLine.step_def(sid)
-		if d.has("giver_key") and String(d["giver_key"]) != "ser_aldric" or sid == "yard":
-			var key := String(d["giver_key"])
-			var plain := l.step_body(0, sid)
-			if int(st.person_by_key(StringName(key))) == 0:
-				st.add_person({"key": key, "name": "Maud Harrow", "first": "Maud", "role": "role.herder", "age_band": "adult", "sex": "f", "wealth": 40, "home": st.venue, "location": st.venue})
-			if l.giver_gone(sid):
-				bad.append([sid, "gone before the death"])
-			_kill(s, key, false)
-			if not l.giver_gone(sid) or l.step_body(0, sid) == plain or not l.step_body(0, sid).contains("is dead"):
-				bad.append([sid, "the words are the old ones", l.step_body(0, sid)])
-	_ok("DQ5", bad.is_empty(), "each step whose giver died says so", bad)
+	for f: String in ["at_flagon", "spoke", "heard", "yes"]:
+		l.set_fact(0, f)
+	if int(st.person_by_key(&"maud_harrow")) == 0:
+		st.add_person({"key": "maud_harrow", "name": "Maud Harrow", "first": "Maud", "role": "role.herder", "age_band": "adult", "sex": "f", "wealth": 40, "home": st.venue, "location": st.venue})
+	if l.current_step_id(0) != "aldric" or l.giver_gone("yard"):
+		bad.append(["gone before the death", l.current_step_id(0)])
+	for key: String in ["ser_aldric", "maud_harrow", "marta_quillfeather"]:
+		_kill(s, key, false)
+	if l.current_step_id(0) != "crag" or not l.giver_gone("yard"):
+		bad.append(["he is sent to the dead", l.current_step_id(0)])
+	for f: String in ["gorm", "crag", "tally", "met", "sent"]:
+		l.set_fact(0, f)
+	if l.current_step_id(0) != "home" or String(WilkinLine.PLACE["home"]) != "flagon":
+		bad.append(["the way home", l.current_step_id(0)])
+	_ok("DQ5", bad.is_empty(), "the first line leads past its dead to the end", bad)
 	for _d in DAYS + 1:
 		s.deeds.advance_days(1)
 	var h := TownLives.holder(st.lives, "maud_harrow")

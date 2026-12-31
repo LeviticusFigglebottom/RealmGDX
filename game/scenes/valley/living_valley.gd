@@ -4990,7 +4990,7 @@ const STAFF_BLOW_HALF_ARC_COS := 0.7071
 
 ## Whether the lesson on the straw men is open (CombatEncounters.pupil_fn).
 func _at_the_straw() -> bool:
-	return ValleyOrientation.of(self).step_now() == "straw"
+	return ValleyOrientation.of(self).at_the_straw()
 
 
 func staff_blow_wanted(heavy: bool) -> bool:
@@ -6463,7 +6463,7 @@ func _on_spar_completed(spar_info: Dictionary) -> void:
 	var how := String(spar_info.get("result", "player_victory"))
 	if how != "player_victory":
 		_bout_lost = how == "hero_down"
-		if hud != null:
+		if hud != null and how != "lesson":           # his own words end that one
 			hud.show_toast({"hero_down": ScreenWords.w("valley.living.ser_aldric_steps_back_and"),
 				"time": ScreenWords.w("valley.living.ser_aldric_lowers_his_blade"),
 				"left": ScreenWords.w("valley.living.ser_aldric_lets_you_go_another")}.get(how, ""))

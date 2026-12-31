@@ -70,7 +70,7 @@ func _go() -> void:
 		v.session.journey["experience"] = {"id": "sandbox", "road": "sandbox"}
 		var chosen := String(o.way_words().get("body", ""))
 		v.session.journey["experience"] = had
-		got[p] = {"card": String(o.road_offer().get("body", "")), "seen": o.world_seen(), "chosen": chosen, "first": lines.map(func(l: Dictionary) -> String: return "%s: %s" % [l.get("kind", ""), l.get("text", "")]),
+		got[p] = {"card": String(o.way_offer().get("body", "")), "seen": o.world_seen(), "chosen": chosen, "first": lines.map(func(l: Dictionary) -> String: return "%s: %s" % [l.get("kind", ""), l.get("text", "")]),
 			"refugees": rc.refugees.map(func(g: Dictionary) -> String: return "%s from %s" % [", ".join(PackedStringArray(g["names"])), g["place"]]), "hunger": hunger, "wolf": [wolf0, float(ce._wolves[0]["attack_damage"])],
 			"day": WildEncounters.rate_of(v.session), "world": st.settlement_info.get("world", {}), "date": String(v.session.chronicle.call(&"get_date"))}
 		var ch: Object = v.session.chronicle

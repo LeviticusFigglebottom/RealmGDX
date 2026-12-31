@@ -1,0 +1,31 @@
+{
+ "id": "wilkin_aldric_course",
+ "who": "ser_aldric",
+ "owner": "wilkin",
+ "nodes": {
+  "start": {
+   "says": [
+    "From the beginning? Good. Most people come to me after they've been hurt."
+   ],
+   "rows": [
+    {
+     "id": "yes",
+     "say": "I'm ready.",
+     "do": "course",
+     "ends": true,
+     "answer": [
+      "Then take these. They're blunt, and they're mine."
+     ]
+    },
+    {
+     "id": "later",
+     "say": "Another day.",
+     "ends": true,
+     "answer": [
+      "The straw men aren't going anywhere."
+     ]
+    }
+   ]
+  }
+ }
+}

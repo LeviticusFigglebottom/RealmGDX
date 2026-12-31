@@ -371,6 +371,8 @@ func _is_family(npc: int) -> bool:
 ## a word for one that lies there, a shift for the watch. Nothing in the journey's first hour, and nothing beside a hook
 ## the speaker already has.
 func _regard_ask(resp: Dictionary, npc: int) -> void:
+	if OrientationLine.holds(_session(), player_slot):
+		return
 	var fh := host.get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour
 	if fh != null and fh.played_min() < int(ValleyFirstHour.rules().get("first_hour_min", 60)):
 		return

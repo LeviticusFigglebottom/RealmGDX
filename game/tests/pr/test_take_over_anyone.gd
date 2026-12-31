@@ -214,7 +214,7 @@ func _to_hour(h: float) -> void:
 func _card_words() -> String:
 	var o := ValleyOrientation.of(v)
 	var l := o.line()
-	return "%s | %s | %s" % [str(o.road_offer()), str(l.beat(v.local_slot)), str(o.way_words())]
+	return "%s | %s | %s" % [str(o.way_offer()), str(l.beat(v.local_slot)), str(o.way_words())]
 
 
 func _leave() -> void:

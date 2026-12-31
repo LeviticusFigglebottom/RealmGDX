@@ -62,8 +62,8 @@ static func needs(s: ValleySession, key: String) -> String:
 	var line := OrientationLine.of(s)
 	if key == EVENING_KEY and line != null and not line.is_gone(key):
 		for slot: int in line.slot_ids():
-			if line.is_active(slot) and bool(OrientationLine.step_def(line.current_step_id(slot)).get("evening", false)):
-				var title := String(s.quest_log.get_entry(slot, OrientationLine.QUEST_PREFIX + line.current_step_id(slot)).get("title", ""))
+			if line.is_active(slot) and line.current_step_id(slot) in WilkinLine.EVENING:
+				var title := String(s.quest_log.get_entry(slot, line.entry_id(slot)).get("title", ""))
 				return title if title != "" else line.current_step_id(slot)
 	var name := s.deeds.store.first_name(s.deeds.person_by_key(key)) as String
 	for slot: int in s.quest_log.slot_ids():
@@ -85,8 +85,8 @@ static func all_needed(s: ValleySession) -> Dictionary:
 	return out
 
 
-## The steps of the first evening (`evening` in orientation.json) want the one who keeps the house; the yard, the road, the stable and the barrow go on or are
-## closed with words when their giver is dead (OrientationLine.giver_gone), and so do the townspeople's errands (ValleyErrands).
+## The steps of the first evening (WilkinLine.EVENING) want the one who keeps the house; from the yard on the line goes on without its givers
+## (WilkinLine.step_of), and so do the townspeople's errands (ValleyErrands).
 const EVENING_KEY := "marta_quillfeather"
 
 
