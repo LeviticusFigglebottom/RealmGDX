@@ -1,4 +1,4 @@
-# Result 1231_184253_quests-a_gt6 (complete, by GT6)
+# Result 1231_184253_quests-a_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-quests-p4 @ ea5f3dfb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **4 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
