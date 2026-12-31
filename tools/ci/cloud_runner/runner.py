@@ -3,12 +3,12 @@
 import json,os,re,subprocess,threading,time,tempfile,shutil,signal
 H='/home/user/gt6'; HUB='/home/user/hub'; REPO='/home/user/RealmGDX'
 CACHE='/home/user/.cache/realmgdx-cloud'; G=CACHE+'/godot/godot'
-MAXJ=4; MEM=12.6; DEF=4.6
+MAXJ=4; MEM=13.0; DEF=5.6
 lk=threading.Lock(); running={}; tries={}; skipped={}; foreign=set()   # foreign: begun by an earlier runner that only drains
 def need(j):
     try: k=json.load(open(H+'/state/mem.json')).get(j['suite'])
     except Exception: k=None
-    return min(max(j.get('mem',0), max(k+0.3,1.0) if k is not None else DEF),12)
+    return min(max(j.get('mem',0), max(k+0.3,1.0) if k is not None else (1.0 if j.get('mem') else DEF)),12)
 def oomkilled():
     return set(re.findall(r'Killed process (\d+)',subprocess.run(['dmesg'],capture_output=True,text=True).stdout))
 def learn(suite,gb):
@@ -17,7 +17,10 @@ def learn(suite,gb):
         try: d=json.load(open(f))
         except Exception: d={}
         d[suite]=max(d.get(suite,0),round(gb,1)); json.dump(d,open(f,'w'))
-def availgb(): return int(re.search(r'MemAvailable:\s+(\d+)',open('/proc/meminfo').read())[1])/1e6
+CG='/sys/fs/cgroup/memory'+next((l.split(':')[2].strip() for l in open('/proc/self/cgroup') if ':memory:' in l),'')
+def availgb():       # what is free under the container's own limit (14.3 GB here), not the machine's
+    try: return min((int(open(CG+'/memory.limit_in_bytes').read())-int(re.search(r'^total_rss (\d+)',open(CG+'/memory.stat').read(),re.M)[1]))/1e9, int(re.search(r'MemAvailable:\s+(\d+)',open('/proc/meminfo').read())[1])/1e6)
+    except Exception: return int(re.search(r'MemAvailable:\s+(\d+)',open('/proc/meminfo').read())[1])/1e6
 def utc(): return time.strftime('%Y-%m-%d %H:%M UTC',time.gmtime())
 def rd(f):
     try: return [json.loads(l) for l in open(f) if l.strip()]
@@ -108,7 +111,7 @@ def render(req):
     done=[j for j in js if j['id'] in rs]; todo=len(js)-len(done)
     f=HUB+'/docs/cloud/gate/RES_%s.md'%req
     base=H+'/state/base_'+req+'.md'          # what another session had written: kept
-    head=open(base).read().rstrip()+'\n\n---\n\n## Carried on by the new GT6 session, %s\n'%js[0].get('since','') if os.path.exists(base) else '# Result %s (%s, by GT6)\n'%(req,'part, %d to come'%todo if todo else 'complete')
+    head=open(base).read().rstrip()+'\n\n---\n\n## Carried on by the new GT6 session, %s\n'%js[0].get('since','') if os.path.exists(base) else '# Result %s (%s, by GT6)\n'%(req,'part, %d to come'%todo if todo else 'FINAL, complete')
     red=[j for j in done if rs[j['id']]['rc'] not in (0,-2)]; miss=[j for j in done if rs[j['id']]['rc']==-2]
     se=0; rows=[]; blocks=[]; leaks=0; rowfile=[]
     for j in done:
@@ -126,7 +129,7 @@ def render(req):
             blocks.append('**%s** @ %s (rc=%d, %d s)\n```\n%s\n```\n'%(nm,j['commit'][:8],r['rc'],r['secs'],'\n'.join(san(x)[:600] for x in b)))
         if j.get('show'):
             b=[l for l in L if re.search(j['show'],l)][:2500]
-            blocks.append('%s @ %s, lines asked for:\n```\n%s\n```\n'%(nm,j['commit'][:8],'\n'.join(san(x)[:9000] for x in b) or '(none printed)'))
+            blocks.append('%s @ %s, lines asked for:\n```\n%s\n```\n'%(nm,j['commit'][:8],'\n'.join(san(x)[:400000] for x in b) or '(none printed)'))
         if j.get('rows'):
             rowfile+=[san(l) for l in L if l.startswith(('BOT_ROW','BOT_SUMMARY'))]
     note=''

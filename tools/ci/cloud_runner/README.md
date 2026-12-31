@@ -24,3 +24,11 @@ Added on 24 and 25 December:
 - `core.py`, `bite.py`: how the core list was split and taken in bites; the shas in them are of that day.
 
 What not to do: start Godot beside the runner (it does not count that memory); `grep pattern $(ls something)` where nothing may match (it waits on stdin for ever); push anywhere on the hub but your STATUS and `gate/RES_*`.
+
+Added on 31 December 2026:
+- `silent.sh` (started by `watch.sh`): one line for a game whose log ends in a SCRIPT ERROR and has stood still for four minutes. A test that dies inside an `await` never quits by itself.
+- `part.sh` pulls first, refuses a request that is not there and a suite another RES names. `SHA=<commit>` before it takes a newer commit than the one asked.
+- `runner.py`: free memory is read from the container's own limit (14.3 GB here; the machine shows 16), an unknown suite counts as 5.6 GB, a finished RES says FINAL in its head line, a job may carry its own `cmd`.
+- `plans.sh NUMBER file...`: worldgen's plan files from /tmp/plans to claude/cloud-gt6-plans.
+- `free.sh` and the date patterns in `watch.sh` hold the days of this session: change them.
+- Look at the lanes' newer requests before a claim gets old: `move.py` takes rows not begun to the newer commit. A suite that was killed for memory counts as begun there; move it by hand.
