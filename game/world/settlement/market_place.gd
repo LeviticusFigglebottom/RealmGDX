@@ -93,6 +93,10 @@ static func space(g: SettlementCity.Ground, tier: String, sh: Dictionary, r: Dic
 				deep = minf(maxf(deep, sqrt(WEDGE_M2 / tan(half_a))), wide * 2.0)
 				if g.cx.design.country_rev >= RegionSwitch.TOWNED and tan(half_a) > 1.0:      # a blunt one is wide at its far side only: as deep as leaves the row its length between the two ways, before its carts
 					deep = maxf(deep, minf(ROW_BACK_M + (float(ru["stalls_least"]) * 4.4 + 7.0 / cos(half_a)) / (2.0 * tan(half_a)), wide))
+				elif g.cx.design.country_rev >= RegionSwitch.TOWNED:      # else its two rows, one before the other, have room for that many between them
+					var in_row := func(from_far: float) -> int: return maxi(int(floorf((2.0 * tan(half_a) * (deep - from_far) - 7.0 / cos(half_a)) / 4.4 - 0.5)), 0)
+					while int(in_row.call(5.2)) + int(in_row.call(14.6)) < int(ru["stalls_least"]) and deep < wide * 1.3:
+						deep += 1.0
 			var pa := _cut_at(wedge[0][2], g.c, deep / cos(half_a))
 			var pb := _cut_at(wedge[1][2], g.c, deep / cos(half_a))
 			var poly := pa.duplicate()

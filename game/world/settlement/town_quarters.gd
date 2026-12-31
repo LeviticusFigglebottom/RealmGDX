@@ -204,6 +204,9 @@ static func thing(q: Dictionary) -> String:
 	return "village_well"
 
 
+const QUAY_WATER_M := 50.0             # a landing's middle lies no farther than this from its water
+const INLAND: Array[String] = ["stores", "craft", "posting_yard", "farmyard"]      # what a town has in a landing's stead
+
 static func half(r: Dictionary, q: Dictionary) -> Vector2:
 	var ru := ground_of(r, q["kind"])
 	var a: Array = ru.get("half", ground_of(r, "")["half"])
@@ -257,6 +260,24 @@ static func lay(b: SettlementCity.Build, qs: Array, laid: Dictionary, districts:
 		for relief: float in [2.5, 4.0]:
 			if at.is_empty():
 				at = _site(g, half(b.r, q2), String(ru.get("form", "court")), aim[0], taken, relief, s, ent * 64 + n)
+		if String(ru.get("form", "")) == "quay" and not at.is_empty() and VillageShape.water_m(cx.design, at["pos"]) > QUAY_WATER_M:
+			# The river lies out of a jetty's reach of the town: its boats land elsewhere, and what they bring is kept here.
+			for k5: String in INLAND:
+				if qs.any(func(o5: Dictionary) -> bool: return String(o5["kind"]) == k5) or not ground_of(b.r, k5).has("half"):
+					continue
+				var kept := {"id": q2["id"], "works": q2["works"]}
+				q2.clear()
+				q2.merge(Quarter.kind_of(b.r, k5, culture))
+				q2.merge(kept, true)
+				ru = ground_of(b.r, k5)
+				if ru.has("common"):
+					q2["common"] = ru["common"]
+				aim = _aim(g, ru["aim"], taken, reach, arms, first)
+				at = {}
+				for relief2: float in [2.5, 4.0]:
+					if at.is_empty():
+						at = _site(g, half(b.r, q2), String(ru.get("form", "court")), aim[0], taken, relief2, s, ent * 64 + n)
+				break
 		if at.is_empty():
 			cx.miss("quarter_" + String(q2["kind"]))
 			continue
