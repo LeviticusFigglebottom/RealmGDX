@@ -1,7 +1,7 @@
-# Result 1231_195036_dungeons-t29-p4_gt3 (part, 2 to come, 19:55 UTC, by GT3)
+# Result 1231_195036_dungeons-t29-p4_gt3 (part, 1 to come, 19:56 UTC, by GT3)
 - branch: claude/prod-dungeons-trial29-p4 @ a7cc01131; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: g_plain_reader_tell0.35, test_db_barrow_king.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_db_barrow_king.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 TABLE game out1n6 reader new won 10 of 10   [a_guard_up_tell0.2]
@@ -10,7 +10,40 @@ TABLE game out1n6 reader new won 10 of 10   [c_guard_up_tell0.5]
 TABLE game out1n6 reader new won 10 of 10   [d_guard_up_tell0.2_held1]
 TABLE game out1n6 reader new won 10 of 10   [e_guard_up_tell0.35_held1]
 TABLE game out1n6 reader new won 8 of 10   [f_dodge_tell0.35]
+TABLE game out1n6 reader new won 9 of 10   [g_plain_reader_tell0.35]
 ```
+
+**The shield still wins: 10 of 10 in all five rows (a to e), and with as much health left as before the rule (t23: 55 to 60 %). `held:1` changes nothing either.** The dodger at 0.35 wins 8 of 10 as before, the plain reader 9 of 10.
+
+| run | won | different fights | seconds | king left | hero left |
+|---|---|---|---|---|---|
+| a_guard_up_tell0.2 | 10 of 10 | 10 | 45 (39 to 55) | 0 % | 64 % |
+| b_guard_up_tell0.35 | 10 of 10 | 10 | 43 (36 to 51) | 0 % | 67 % |
+| c_guard_up_tell0.5 | 10 of 10 | 10 | 40 (33 to 48) | 0 % | 68 % |
+| d_guard_up_tell0.2_held1 | 10 of 10 | 10 | 50 (37 to 69) | 0 % | 64 % |
+| e_guard_up_tell0.35_held1 | 10 of 10 | 10 | 48 (40 to 59) | 0 % | 68 % |
+| f_dodge_tell0.35 | 8 of 10 | 10 | 42 (34 to 48) | 4 % | 39 % |
+| g_plain_reader_tell0.35 | 9 of 10 | 10 | 45 (34 to 53) | 2 % | 30 % |
+
+Per ten fights what became of the king's blows, and per fight what the hero lost to whom:
+
+| run | blocked | guard broken | dodged | hit | parried | lost to his plain blows | to his heavy | to his sweep | to his people |
+|---|---|---|---|---|---|---|---|---|---|
+| a 0.2 | 99 | 32 | 17 | 20 | 5 | 41 | 4 | 7 | 43 |
+| b 0.35 | 94 | 17 | 23 | 20 | 7 | 36 | 9 | 9 | 34 |
+| c 0.5 | 92 | 7 | 31 | 18 | 4 | 35 | 8 | 7 | 37 |
+| d 0.2, held 1 | 85 | 52 | 30 | 21 | 4 | 28 | 8 | 15 | 42 |
+| e 0.35, held 1 | 75 | 31 | 42 | 21 | 6 | 21 | 9 | 23 | 44 |
+| f dodge 0.35 | 1 | 1 | 58 | 64 | 0 | 84 | 28 | 7 | 71 |
+| g plain reader 0.35 | 20 | 0 | 14 | 61 | 23 | 80 | 29 | 11 | 85 |
+
+**Where it stays cheap (from the counts, nothing tried):**
+- He who stands behind the shield takes two of the king's blows past his guard per fight, the dodger six. Eight to ten blows a fight end on the shield.
+- **The broken guard costs next to nothing:** with `held:1` it breaks 52 times in ten fights and not one more blow lands (21 against 20). So the plain blow that should follow does not reach him; look at whether it is begun at all, and whether he is still in reach when it falls.
+- **The sweep is stepped away from more often than it hits**, by one who reads a fifth of the signs as well as by one who reads half.
+- With `held:1` the king trades plain blows for sweeps, and the sum he does comes out the same (51 against 52 a fight).
+
+What would bite, then, is either the blow after the break landing, or the blocked blows themselves costing more (breath or health); the number of sweeps does not.
 
 **Every line, whole, of the runs that have ended:**
 
@@ -104,7 +137,22 @@ DUEL game out1n6 reader new seed 10: WON 47 s king 0% hero 15% phase 2 kit 5 kin
 TABLE game out1n6 reader new won 8 of 10
 ```
 
-6 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+g_plain_reader_tell0.35
+```
+DUEL game out1n6 reader new seed 7: WON 49 s king 0% hero 35% phase 2 kit 5 king's { "hit": 5, "dodged": 1, "blocked": 3, "parried": 2 } hurt by { "king:": 51.6, "king:heavy": 4.8, "barrow_skeleton_1": 112.5, "king:sweep": 46.2 } n { "king:": 4, "king:heavy": 2, "barrow_skeleton_1": 14, "king:sweep": 2 }
+DUEL game out1n6 reader new seed 1: dead 40 s king 19% hero 0% phase 2 kit 5 king's { "hit": 10, "blocked": 1, "dodged": 3, "downed": 1 } hurt by { "king:": 131.2, "king:heavy": 46.4, "barrow_skeleton_1": 15.7, "king:sweep": 22.5, "barrow_skeleton_2": 34.1 } n { "king:": 8, "king:heavy": 3, "barrow_skeleton_1": 2, "king:sweep": 1, "barrow_skeleton_2": 5 }
+DUEL game out1n6 reader new seed 2: WON 47 s king 0% hero 6% phase 2 kit 5 king's { "hit": 8, "parried": 2, "blocked": 2, "dodged": 1 } hurt by { "king:": 120.6, "king:heavy": 34.8, "barrow_skeleton_1": 88.7 } n { "king:": 7, "king:heavy": 3, "barrow_skeleton_1": 11 }
+DUEL game out1n6 reader new seed 3: WON 34 s king 0% hero 48% phase 2 kit 4 king's { "parried": 3, "hit": 6, "blocked": 1 } hurt by { "king:": 69.5, "king:heavy": 62.1, "barrow_skeleton_1": 50.6 } n { "king:": 4, "king:heavy": 3, "barrow_skeleton_1": 7 }
+DUEL game out1n6 reader new seed 4: WON 43 s king 0% hero 45% phase 2 kit 2 king's { "parried": 4, "hit": 4, "blocked": 1, "dodged": 2 } hurt by { "king:": 67.1, "king:heavy": 2.2, "barrow_skeleton_1": 76.3 } n { "king:": 4, "king:heavy": 1, "barrow_skeleton_1": 11 }
+DUEL game out1n6 reader new seed 5: WON 34 s king 0% hero 58% phase 2 kit 2 king's { "parried": 4, "hit": 4, "blocked": 2 } hurt by { "king:": 50.5, "king:heavy": 34.8, "barrow_skeleton_1": 23.3, "barrow_skeleton_2": 24.3 } n { "king:": 3, "king:heavy": 3, "barrow_skeleton_1": 3, "barrow_skeleton_2": 3 }
+DUEL game out1n6 reader new seed 6: WON 53 s king 0% hero 22% phase 2 kit 5 king's { "hit": 6, "dodged": 3, "parried": 1, "blocked": 1 } hurt by { "king:": 77.4, "king:heavy": 29.7, "barrow_skeleton_1": 121.7 } n { "king:": 5, "king:heavy": 2, "barrow_skeleton_1": 16 }
+DUEL game out1n6 reader new seed 8: WON 50 s king 0% hero 52% phase 2 kit 5 king's { "hit": 4, "parried": 3, "blocked": 3, "dodged": 1 } hurt by { "king:": 50.4, "king:heavy": 4.7, "king:sweep": 22.8, "barrow_skeleton_1": 121.1 } n { "king:": 4, "king:heavy": 2, "king:sweep": 1, "barrow_skeleton_1": 15 }
+DUEL game out1n6 reader new seed 9: WON 49 s king 0% hero 3% phase 2 kit 5 king's { "hit": 7, "blocked": 4, "dodged": 1, "parried": 2 } hurt by { "king:": 102.7, "king:heavy": 7.3, "barrow_skeleton_1": 113.9, "king:sweep": 23.3 } n { "king:": 7, "king:heavy": 3, "barrow_skeleton_1": 15, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 10: WON 48 s king 0% hero 34% phase 2 kit 5 king's { "hit": 7, "parried": 2, "missed": 1, "dodged": 2, "blocked": 2 } hurt by { "king:": 84.0, "king:heavy": 61.8, "barrow_skeleton_1": 8.2, "barrow_skeleton_2": 62.8 } n { "king:": 5, "king:heavy": 4, "barrow_skeleton_1": 1, "barrow_skeleton_2": 8 }
+TABLE game out1n6 reader new won 9 of 10
+```
+
+7 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -114,3 +162,4 @@ TABLE game out1n6 reader new won 8 of 10
 | d_guard_up_tell0.2_held1 | PASS | 81 | 3.7 | 2 |
 | e_guard_up_tell0.35_held1 | PASS | 81 | 3.7 | 2 |
 | f_dodge_tell0.35 | PASS | 76 | 3.7 | 2 |
+| g_plain_reader_tell0.35 | PASS | 73 | 3.7 | 2 |
