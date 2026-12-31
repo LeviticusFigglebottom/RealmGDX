@@ -45,3 +45,8 @@ They expect to lie in `/home/user/w` of a cloud box, the repository in `/home/us
 - `bist.sh <tree> <suite[:args]> <sha>...`: any suite on one commit after the other.
 - A copy that was mended here gets a name of its own (`MY_COPY_not_the_commit`): `seen.py` reads `test_x.TAG` as a verdict of the commit.
 - `pip install scipy` before data_tools.
+
+## Added on 31 December
+- `toolreq.py` (start once): for requests that run a tool: every `res/<req>/LINES` holds a pattern, the matching lines of all its runs go whole into NOTE.md, TABLE lines also while a run goes on.
+- `twin.sh <from> <to>`: a tree that differs from an imported one by scripts only takes over its import and libraries; it refuses otherwise.
+- The hub worktree is best made sparse (`git sparse-checkout set docs/cloud`), with its ABSOLUTE path. Change the session line in say.sh and saveloop.sh to your own.

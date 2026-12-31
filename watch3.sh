@@ -3,7 +3,7 @@
 cd /home/user/w; H=origin/claude/cloud-hub; touch watch3.seen
 ih=$(git -C hub rev-parse $H:docs/cloud/INBOX_GT3.md); qh=$(git -C hub rev-parse $H:docs/cloud/gate/QUEUE.md); n=$(cat watch.n 2>/dev/null || echo 0)
 while true; do
-  python3 leftall.py 1230_104 2>/dev/null | cut -c1-600 | while read -r l; do k=$(awk '{print $1,$4}' <<<"$l"); grep -qxF "$k" watch3.seen || { echo "$k" >> watch3.seen; echo "FREE $l"; }; done
+  python3 leftall.py 1230_23 2>/dev/null | cut -c1-600 | while read -r l; do k=$(awk '{print $1,$4}' <<<"$l"); grep -qxF "$k" watch3.seen || { echo "$k" >> watch3.seen; echo "FREE $l"; }; done
   a=$(git -C hub rev-parse $H:docs/cloud/INBOX_GT3.md); [ "$a" != "$ih" ] && echo "INBOX_GT3 changed" && ih=$a
   a=$(git -C hub rev-parse $H:docs/cloud/gate/QUEUE.md); [ "$a" != "$qh" ] && echo "QUEUE.md changed" && qh=$a
   if [ -f runner.log ]; then tail -n +$((n+1)) runner.log | grep -vE "'verdict': 'PASS'.*'se': 0," | cut -c1-260; n=$(wc -l < runner.log); echo $n > watch.n; pgrep -f 'python3 runner.py' >/dev/null || echo "RUNNER DEAD"; fi
