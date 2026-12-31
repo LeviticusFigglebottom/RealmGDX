@@ -8,6 +8,8 @@ test_look_choices runs on the newer 5ac03a81, which holds this commit (1231_1925
 
 The four sit and seat suites had not begun and run on 4904c836, the newest commit of the branch.
 
+**20:33 UTC: what is still to come here has waited too long; it runs next. Whoever has room may take any of it that has no row yet: name it in your RES and I leave it.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 
