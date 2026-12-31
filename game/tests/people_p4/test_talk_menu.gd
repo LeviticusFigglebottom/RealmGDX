@@ -11,7 +11,8 @@ extends SceneTree
 ##   MU8  the table knows every row
 ##   MU9  what he has heard and asked is the same after a save and a load; an old journey (nothing saved) opens
 ##   MU10 planted: without the rule the pages are what they were (MU1, MU2 red); strangers' names; an answer asked twice
-##   godot --headless --path game --script res://tests/people_p4/test_talk_menu.gd -- [out=PATH] [part=town|country]
+##   MU11 the Flagon's own room goes by the same rule
+##   godot --headless --path game --script res://tests/people_p4/test_talk_menu.gd -- [out=PATH] [part=inn|town|country]
 
 const LC := preload("res://tests/life/life_country.gd")
 const KEYS := ["marta_quillfeather", "orin_forge", "maelis_coin", "vela_loom", "tessa_road", "wendel_marsh", "harl_tenpenny", "odile_vane", "ser_aldric", "torwald_reed", "rowan_ash", "edyth_barrow"]
@@ -193,10 +194,16 @@ func _meet(talk: ResidentTalk, npc: int, who: String, day: int, heard: Dictionar
 func _run() -> void:
 	if _arg("out") != "":
 		out = FileAccess.open(_arg("out"), FileAccess.WRITE)
+	var part := _arg("part")
+	if part == "" or part == "inn":
+		await _inn()
+	if part == "inn":
+		print("TALK MENU: %s (%d checks, %d failed)" % ["PASS" if _failed == 0 else "FAIL", _passed + _failed, _failed])
+		quit(1 if _failed > 0 else 0)
+		return
 	c = LC.new()
 	if not await c.boot_seed(self, "talk_menu", 1, {}):
 		_ok("MU1", false, "setup: a journey")
-	var part := _arg("part")
 	if part != "country":
 		await _town()
 	if part != "town":
@@ -206,6 +213,41 @@ func _run() -> void:
 	print("THE LONGEST PAGE: ", longest)
 	await c.end("TALK MENU")
 	quit(1 if _failed > 0 else 0)
+
+
+## The Flagon's own room: everybody in it, their pages turned by the panel's own buttons.
+func _inn() -> void:
+	var sc: Node = load("res://scenes/inn/inn_evening.tscn").instantiate()
+	sc.call(&"apply_session_config", {"via": "door", "interior": "sunken_flagon", "interior_minute": 1200, "interior_day_tick": 0, "local_place": "Belorgard"})
+	root.add_child(sc)
+	for _i in 60:
+		await process_frame
+	var n := 0
+	var turned := 0
+	var wrong: Array = []
+	for id: int in sc.bubble.npcs:
+		sc.panel.close()
+		sc.call(&"talk_to", id)
+		await process_frame
+		for step in 3:
+			var rows: Array = sc.panel.choice_buttons().map(func(b: Button) -> String: return String(b.get_meta(&"choice_id")))
+			if rows.is_empty():
+				break
+			n += 1
+			_write({"who": "inn %s" % sc.bubble.store.display_name(id), "day": 0, "opens": [sc.panel.speech_text()], "page": sc.panel.choice_buttons().map(func(b: Button) -> String: return b.text), "asked": []})
+			if rows.size() > 6 or not (rows[-1] in ["farewell", "menu:back"]) or rows.has("attitude:charm") or rows.has("topic:smalltalk"):
+				wrong.append([sc.bubble.store.display_name(id), rows])
+			var next: String = ["menu:questions", "topic:self", "menu:back"][step]
+			var at := rows.find(next)
+			if at < 0:
+				break
+			sc.panel.choice_buttons()[at].pressed.emit()
+			turned += 1
+			await process_frame
+	_ok("MU11", n >= 12 and turned >= 6 and wrong.is_empty(), "in the Flagon's room the same page", [n, turned, wrong])
+	sc.queue_free()
+	await process_frame
+	await process_frame
 
 
 func _town() -> void:
