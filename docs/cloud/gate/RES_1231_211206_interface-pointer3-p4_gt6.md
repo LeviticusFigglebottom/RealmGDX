@@ -6,6 +6,11 @@ taken by GT6: suites test_mouse_business, test_mouse_every_page, test_roll_key, 
 
 **test_mouse_business on bc8473f1: all 59 green, no KNOWN left.** The five deeds that failed by mouse on 76ae232f are all settled: a thing dragged into the empty chest, the map's wheel, the farewell, and in the photo mode the drag and the way out.
 
+**test_mouse_every_page (valley) on bc8473f1: 498 of 500, 2 red (39 on fd14ed76).** All pages at normal and at the largest text are whole by mouse but one.
+- **New: the Chronicle Book cannot be put away by mouse, at either text size.** The page has 7 things now and none that leads out ("a click on 'nothing' ... not there"); on fd14ed76 it had 8, 'Close' among them, and at normal size a click on it closed the book. So its Close has gone missing, or lost the name or shape by which the audit knows a way out (MouseReachAudit.way_out); not traced which.
+
+**test_roll_key: green** (136 s, no fixed frame rate).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_mouse_business | bc8473f1 | pass | 179 | 4.9 | 0 |
