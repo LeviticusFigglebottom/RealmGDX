@@ -1,7 +1,5 @@
-# Result 1231_175412_dungeons-players-p4_gt3 (part, 1 to come, 18:01 UTC, by GT3)
+# Result 1231_175412_dungeons-players-p4_gt3 (final, 18:05 UTC, by GT3)
 - branch: claude/prod-dungeons-trial2-p4 @ 7cd5331a7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: site_film.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 TABLE game out1 reader new won 10 of 10   [duel2_plain_reader]
@@ -149,7 +147,7 @@ SCRIPT ERROR: Invalid cast: could not convert value to 'Array'.
               [0] _run (res://world/dungeons/db/tools/roost.gd:16)
 ```
 
-4 pass, 1 not; SCRIPT ERROR lines 1; leaks at exit: none
+4 pass, 2 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -158,8 +156,25 @@ SCRIPT ERROR: Invalid cast: could not convert value to 'Array'.
 | duel2_steps_out | PASS | 86 | 3.7 | 2 |
 | duel2_stranger | PASS | 77 | 3.7 | 2 |
 | roost | **red** | 80 | 3.6 | 2 |
+| site_film | **killed (memory?)** | 214 | 5.4 | 2 |
 
 roost:
 ```
 SCRIPT ERROR: Invalid cast: could not convert value to 'Array'.
+```
+
+site_film:
+```
+FILM lord 22 8.9 s: , at (552.4951, 20.0, 232.1622), engaged true, hold 0.0
+FILM lord 23 9.3 s: , at (563.6996, 20.0, 242.9336), engaged true, hold 0.0
+FILM lord 24 9.7 s: , at (563.5599, 20.0, 249.0754), engaged true, hold 0.7
+FILM lord 25 10.1 s: , at (564.7389, 20.0, 252.2202), engaged true, hold 0.0
+FILM lord 26 10.5 s: , at (562.108, 20.0, 254.0221), engaged true, hold 0.0
+FILM lord 27 10.9 s: , at (557.8063, 20.0, 251.0295), engaged true, hold 0.6
+FILM DARK light: dark false, 1748 frames, middle 4.2 ms, 99th 7.1, worst 133.8; script middle 64.8, worst 130.7; physics worst 5.3; foes awake 1
+FILM DARK called: dark false, 1716 frames, middle 4.5 ms, 99th 9.1, worst 15.2; script middle 11.0, worst 14.0; physics worst 6.9; foes awake 1
+FILM DARK dark: dark true, 1532 frames, middle 5.0 ms, 99th 8.7, worst 12.1; script middle 7.3, worst 24.8; physics worst 7.6; foes awake 1
+FILM DARK dark_blows: dark false, 1521 frames, middle 5.0 ms, 99th 9.5, worst 22.5; script middle 8.0, worst 20.7; physics worst 8.8; foes awake 1
+FILM DARK dark_ended: dark true, 1597 frames, middle 4.7 ms, 99th 8.9, worst 42.4; script middle 7.9, worst 38.3; physics worst 5.9; foes awake 1
+FILM done
 ```
