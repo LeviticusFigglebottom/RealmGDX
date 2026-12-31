@@ -1,6 +1,6 @@
-# Result 1231_192004_people-menu2-p4_gt10 (part, 10 to come, by GT10)
+# Result 1231_192004_people-menu2-p4_gt10 (part, 9 to come, by GT10)
 - branch: claude/prod-people-p4-menu @ d5184c24; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 suites green, 5 red at the first run, 10 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 4
+- **5 suites green, 5 red at the first run, 9 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 5
 
 Run on the branch's tip d5184c24d7 (the request names 2acc5f7cea; GT3 and GT6 already answer on newer commits).
 **Taken by GT10, 20:58 UTC: test_first_evening_keys, test_town_services_gate, test_town_givers, test_life_friends, test_life_companions, test_life_regard, test_life_regard_station, test_life_silence, test_valley_matters_3, test_pad_pages, test_text_fit_inn_talk, test_text_fit_world_cards, test_orientation_live, test_pleas_left.** What is not named here is free.
@@ -19,6 +19,7 @@ It runs again on 6b2a4c5aec a seed at a time (GATE_BOOTS); seed 5 was green in a
 | test_valley_matters_3 | 6b2a4c5a | pass | 217 | 4.9 | 0 |
 | test_pad_pages | 6b2a4c5a | pass | 130 | 4.7 | 0 |
 | test_text_fit_inn_talk | 6b2a4c5a | **FAIL** rc=2 | 68 | 5.2 | 0 |
+| test_orientation_live | 6b2a4c5a | pass | 357 | 5.8 | 0 |
 
 **test_first_evening_keys** @ d5184c24 (rc=1, 307 s)
 ```
