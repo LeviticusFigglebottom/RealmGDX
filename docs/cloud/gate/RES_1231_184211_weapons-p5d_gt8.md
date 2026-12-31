@@ -1,4 +1,4 @@
-# Result 1231_184211_weapons-p5d_gt8 (part, 2 to come, 19:29 UTC, by GT8)
+# Result 1231_184211_weapons-p5d_gt8 (part, 1 to come, 19:29 UTC, by GT8)
 - branch: claude/prod-weapons-p4@261547bb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_arms_worn | PASS | 0 | 47 | 0 | 0 |
 | test_at_ease | PASS | 0 | 270 | 0 | 0 |
 | test_bow_on_his_back | **FAIL** | 2 | 269 | 0 | 1 |
+| test_gear_between_ticks | **FAIL** | 1 | 88 | 0 | 0 |
 
 **test_arms_worn** (rc=0, 47 s)
 ```
@@ -28,6 +29,18 @@
 BOW ON HIS BACK: 20 of 22
 WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_gear_between_ticks** (rc=1, 88 s)
+```
+  [FAIL] GT1 :: is dressed anew as he runs, arms_back: 4.3 cm off (Weapon_bastard_longsword)
+  [FAIL] GT1 :: is dressed anew as he runs, shield_back: 4.3 cm off (Shield_heater_shield)
+  [FAIL] GT1 :: is dressed anew as he runs, arms_hip: 4.3 cm off (Scabbard)
+  [FAIL] GT1 :: is dressed anew as he runs, stow_hip: 4.3 cm off (Weapon_arming_sword)
+  [FAIL] GT1 :: seen through his own eyes and back, arms_back: 4.2 cm off (Weapon_great_dane_axe)
+  [FAIL] GT1 :: seen through his own eyes and back, shield_back: 4.2 cm off (Shield_heater_shield)
+  [FAIL] GT1 :: seen through his own eyes and back, arms_hip: 4.2 cm off (Scabbard)
+  [FAIL] GT1 :: seen through his own eyes and back, stow_hip: 4.2 cm off (Weapon_arming_sword)
 ```
 
 **Taken by GT8, 18:46 UTC: test_gear_on_back, test_arms_worn, test_bow_on_his_back, test_at_ease, test_gear_between_ticks.** What is not named here is free.
