@@ -13,8 +13,8 @@ import re
 def wide(o):
     try: L=open(f"{R}/logs/{o['id']}.log",errors='replace').read().splitlines()
     except Exception: return o['fails']
-    f=[l.strip()[:420] for l in L if (re.search(r'\bFAIL(ED)?\b|\bBAD\b',l) and not re.search(r'\b0 (FAIL|failed)|FAIL(S|ED)?[:=]? 0\b',l,re.I)) or l.startswith('SCRIPT ERROR') or 'Parse Error' in l]
-    return f[:14]
+    f=[l.strip()[:420] for l in L if (re.search(r'\bFAIL(ED)?\b|\bBAD\b|CHECK FAIL',l) and not re.search(r'\b0 (FAIL|failed)|FAIL(S|ED)?[:=]? 0\b',l,re.I)) or l.startswith('SCRIPT ERROR') or 'Parse Error' in l]
+    return f[:40]
 SHA={'b9y':'8858bd92','b9z':'9ea60e94','b9l':'6535d6f3','b9k':'63154ca6','b7':'b9474058','b9':'dca0b2f0','sw1':'d7bfed25','sw0':'d7bfed25','sw2':'4d04747b','sw20':'4d04747b','n5':'51f024dd','n5b':'c51d725a','pl3':'b39e1a4d','pl3b':'a3cfded7','pl3c':'85539dd1','pl3d':'5ab9c11b'}
 def sh(o,d): return f" [{SHA[o['tree']]}]" if d.get('shas') and o['tree'] in SHA else ''
 def bad(o): return o['rc']!=0 or o['se']
@@ -28,9 +28,25 @@ for q,d in D.items():
     v2=lambda v:[o for o in v if not (o['rc'] in(-9,137) and any(not bad(x) for x in v))]
     red=[s for s,v in by.items() if any(bad(o) for o in v2(v)) and not (d.get('lastcounts') and not bad(v[-1]))]; green=[s for s in by if s not in red]
     st='FINAL' if left[q]==0 else f'in work, {left[q]} to go'
-    out=[f'# RES {q}',f'- **{st}**, GT7, {now}. {d["what"]}','- Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch\'s own sources.',f'- **{len(green)+d.get("oldgreen",0)} green, {len(red)} red.** SCRIPT ERROR lines: {sum(o["se"] for o in own)}. Orphan or leak lines: {sum(1 for o in own if o["orph"])} suites.']
+    out=[f'# RES {q}'+(' (FINAL)' if left[q]==0 else ''),f'- **{st}**, GT7, {now}. {d["what"]}','- Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch\'s own sources.',f'- **{len(green)+d.get("oldgreen",0)} green, {len(red)} red.** SCRIPT ERROR lines: {sum(o["se"] for o in own)}. Orphan or leak lines: {sum(1 for o in own if o["orph"])} suites.']
     p=f'{R}/notes/{q}.md'
     if os.path.exists(p): out+=['',open(p).read().rstrip()]
+    tl=[]
+    for f in sorted(glob.glob(f"{R}/jobs/*.run")+glob.glob(f"{R}/jobs/*.done")):
+        try: j=json.load(open(f))
+        except Exception: continue
+        if j['req']!=q or '/tools/' not in str(j.get('script','')): continue
+        try: L=open(f"{R}/logs/{j['id']}.log",errors='replace').read().splitlines()
+        except Exception: continue
+        T=[l[:300] for l in L if l.startswith(('TABLE','ROOST','SUMS'))]; U=[l[:300] for l in L if l.startswith('DUEL')]
+        tl+=['',f"`{j['suite']}`"+(' (still running)' if f.endswith('.run') else ''),'```',*T,*(['',*U] if f.endswith('.done') else []),'```']
+    for su in d.get('quote',[]):          # suites whose every row the lane asks for
+        for o in [x for x in rs if x['suite']==su]:
+            try: L=open(f"{R}/logs/{o['id']}.log",errors='replace').read().splitlines()
+            except Exception: continue
+            L=[l.rstrip()[:4000] for l in L if l.strip() and not l.startswith(('Godot Engine','WARNING','   at:'))]
+            tl+=['',f"`{su}`{' (base)' if o['id'].endswith('_base') else ''}, every line:",'```',*L[:260],'```']
+    if tl: out+=['','## Lines asked for']+tl
     out+=['','## Red']
     for s in red:
         for o in by[s]:
@@ -40,7 +56,7 @@ for q,d in D.items():
         if d.get('base'): out.append(f"    - {d['base']}: "+('; '.join(vd(b)+f" {b['secs']} s" for b in bb[s]) if bb[s] else 'still to run'))
     if not red: out.append('none')
     TS=json.load(open(R+'/shas.json')); out+=['','## Green','| suite | commit | verdict | s | peak GB | orphan or leak lines |','|---|---|---|---|---|---|']
-    out+=[f"| {s.replace(':',' -- ')} | {TS.get(by[s][-1]['tree'],'?')} | pass | {by[s][-1]['secs']} | {by[s][-1]['peak']/1000:.1f} | {'yes' if any(o['orph'] for o in by[s]) else '0'} |" for s in green] or ['none yet']
+    out+=[f"| {s.replace(":"," -- ")} | {TS.get(by[s][-1]['tree'],'?')} | pass | {by[s][-1]['secs']} | {by[s][-1]['peak']/1000:.1f} | {'yes' if any(o['orph'] for o in by[s]) else '0'} |" for s in green] or ['none yet']
     if d.get('tail'): out+=['',d['tail']]
     open(f'{H}/gate/RES_{q}.md','w').write('\n'.join(out)+'\n')
     if left[q]: status.append(f'{q}: {len(green)} green, {len(red)} red, {left[q]} to go')

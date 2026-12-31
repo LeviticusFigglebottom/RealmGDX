@@ -58,3 +58,22 @@ Traps found on 29 and 30 December
 - `w.sh` looks at the hub every 30 s while three jobs or fewer wait. With 100 s others had claimed everything first.
 - A probe is a copy of the test that prints one line more, run beside it (`zz_...`), removed after. It settled the frozen guard (GIVE_UP_M), the two of fifty blows and the troll's bone list.
 - Check a folder variable for being empty before `cp ... $D/`.
+
+## 31 December
+| script | what it does |
+|---|---|
+| `who.sh`, `d.sh WAKE [WIDTH] [N]` | what nobody names yet of the requests of 31 December and later; the digest of a wake |
+| `base.py REQ TREE suite...` | queues the base run of a red by hand |
+| `newtree.sh TREE COMMIT` | a checkout with its import seeded, without a claim |
+| `C=<sha> grab.sh ...` | runs a part on another commit than the request names; `BASE=<tree>` gives every red its base run |
+| `quote` in `desc.json` | suites whose every line goes into the answer; tools under `/tools/` give their TABLE, ROOST, SUMS and DUEL lines by themselves |
+
+`run.py` reserves the memory of the last three minutes for a suite older than five, not its highest ever; lets smaller suites pass one that does not fit (40 minutes at most); ends a suite that has been silent for ten minutes after a SCRIPT ERROR. `w.sh` wakes on STALLED: jobs wait, nothing runs.
+
+Traps
+- Memory seeds read from old result tables: some have seconds where others have GB. Take only numbers with a decimal point under 9, or the queue stands still.
+- An import (2.9 GB) beside two journeys kills one of them: `build.sh` waits for 9 GB free.
+- **Headless, a mouse test's page is 2 by 2** once the valley runs (`valley_hud.gd` turns `content_scale_mode` off); `root.size` cannot be set headless. Put `content_scale_mode` back to CANVAS_ITEMS before the click, move the mouse first (6 px), fetch the button after that, scroll it into sight.
+- In a joined tree "Cannot infer the type of X" often means that the function called there is gone, not that a type is missing.
+- A branch with "plant" in its name wants red.
+- Do not write what a base run says before it has got to that row.

@@ -3,7 +3,7 @@
 cd /home/user/hub/docs/cloud/gate; python3 - "$@" <<'P'
 import glob,re,sys,time
 pat=re.compile(sys.argv[1] if len(sys.argv)>1 else r'weapons|motion|playtest|country|look|worldgen|nature|perf|slopes|bod|people|creatures|join|switch|cloud')
-for f in sorted(glob.glob('REQ_1224_1[7-9]*')+glob.glob('REQ_1224_2*')+glob.glob('REQ_1225*')):
+for f in sorted(glob.glob('REQ_1231*')+glob.glob('REQ_0*')):
     n=f[4:-3]
     if not pat.search(n): continue
     s=set(re.findall(r'\btest_\w+',open(f).read())); t={}

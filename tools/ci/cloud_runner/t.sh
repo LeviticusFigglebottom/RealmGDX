@@ -9,5 +9,5 @@ for l in sys.stdin:
   bad=o['rc']!=0 or o['se']; print(o['end'],o['tree'],o['suite'],o['rc'],o['secs'],'s',o['peak'],'MB', 'SE%d'%o['se'] if o['se'] else '','BASE' if o['id'].endswith('_base') else '')
   if bad: print('\n'.join('      '+x[:420] for x in (o['fails'] or o['tail'])[:7]))"
 echo $m > seen_n; diff inbox_seen ../hub/docs/cloud/INBOX_GT7.md | grep '^>'; cp ../hub/docs/cloud/INBOX_GT7.md inbox_seen
-for r in $(ls ../hub/docs/cloud/gate | grep '^REQ_12[23]' | grep -vxFf req_seen); do echo NEW $r; sed -n 2,8p ../hub/docs/cloud/gate/$r | cut -c1-420; echo $r >> req_seen; done; ./parts.sh | grep -v 'unnamed: - ' | tail -4
+for r in $(ls ../hub/docs/cloud/gate | grep '^REQ_[01]' | grep -vxFf req_seen); do echo "NEW $r $(grep -m1 suites: ../hub/docs/cloud/gate/$r | cut -c1-120)"; echo $r >> req_seen; done;
 diff /home/user/gt7/queue_seen /home/user/hub/docs/cloud/gate/QUEUE.md | grep '^>'; cp /home/user/hub/docs/cloud/gate/QUEUE.md /home/user/gt7/queue_seen

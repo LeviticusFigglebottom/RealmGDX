@@ -2,7 +2,7 @@
 # requests from the last 6 hours, at least 15 minutes old, with suites nobody names (what I have already looked at stands in free_seen)
 import glob,re,time,os,calendar
 G='/home/user/hub/docs/cloud/gate/'; now=time.time(); seen=open('/home/user/gt7/free_seen').read().split() if os.path.exists('/home/user/gt7/free_seen') else []
-for f in sorted(glob.glob(G+'REQ_122[5-9]_*')+glob.glob(G+'REQ_123*')):
+for f in sorted(glob.glob(G+'REQ_1231*')+glob.glob(G+'REQ_0*')):
     n=os.path.basename(f)[4:-3]; m=re.match(r'(\d\d)(\d\d)_(\d\d)(\d\d)(\d\d)',n)
     if not m or n in seen: continue
     age=now-calendar.timegm((2026,int(m[1]),int(m[2]),int(m[3]),int(m[4]),int(m[5])))

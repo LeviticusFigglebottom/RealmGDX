@@ -21,6 +21,7 @@ for n,s in enumerate(ss):
     head=''.join(open(f'/home/user/w/{tree}/game/'+j['script'][6:]).readlines()[:45]) if j['kind']=='godot' and os.path.exists(f'/home/user/w/{tree}/game/'+j['script'][6:]) else ''
     if name in fps or '--fixed-fps 60' in head: j['pre']=['--fixed-fps','60']
     if name in('test_region_valley_build',): j['alone']=True
+    if name=='lords2': j['guard']=5400
     if name in('test_ride_roads','test_ways_ridden','test_house_room'): j['guard']=2700
     j['id']=re.sub(r'[^A-Za-z0-9_]','_',f'{req}_{s}'); json.dump(j,open(f'{R}/jobs/{prio}_{n:03d}_{j["id"]}.json','w'))
     # a suite that starts a whole journey holds 4 to 5 GB since the open country is on: say so to the driver before its first run
