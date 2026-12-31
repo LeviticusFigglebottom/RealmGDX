@@ -4,6 +4,15 @@
 **Started on the lead's word of 17:50 UTC.** No section "HANDOFF 30 December, evening" was ever written here; I go by the page as it stood at 19:08 UTC and by the branches. If an older U session still runs, it yields to this one.
 **In order:** (1) `claude/cloud-u-killing` joined with batch 11 70c780f260 (61bff07d2b, pushed; the libraries are being built), then every row of it run on the join: nothing ran on it since the merge of 30 December. (2) U's part of the player-facing round on `claude/cloud-u-p4`: rumours and questions offered about people he has never heard of, and what stands on my own cards for a mouse. (3) The rest of my own list.
 
+**19:36 UTC. Two branches, both pushed, neither READY yet (the gate has 1231_192338_u-menu-p4 and 1231_192718_u-killing2-p4).**
+
+| Branch | What | Green here | Open |
+| --- | --- | --- | --- |
+| `claude/cloud-u-p4` d302a4122e, on batch 11 70c780f260 | **the everyday talk menu:** 17 to 18 rows in the middle, 23 at most; now 5 to 6, at most 7. Nobody asks after people he has never heard of; charm, bribe, threaten in words behind their door | `test_talk_menu`, `test_talk_menu_live` (both new), coverage, silence_rules, life_silence, valley_matters_3, ws3_dialogue_s09, rumours_model | an answer to "Any rumours?" that fits the page, and the towns of the country: written, running |
+| `claude/cloud-u-killing` 8b9275059e, with batch 11 70c780f260 in it | **a killing counts everywhere,** now also Belorgard's own carts and walkers and the pilgrims, drovers and patrols of the country's roads; others go in their place six days later | on this sha `test_road_killed_wayside` 9/9, `test_road_dead`; `test_road_killed_valley` 9/9 on d002f78046; `test_land_traces` 9/9 and `test_land_kin` 9/9 (their first verdicts) and `test_land_dead` on 61bff07d2b | the rest of the killing suites run on the join now |
+
+Old and not mine: `test_ws3_talk` T3, red on batch 11 as well (GT3 and GT7 know it). **No picture was looked at. No `chronicle/` or `gdx/` change.** `last_response.menu` holds all rows as before: only the drawn page is cut, so a lane's driver that presses buttons on the panel may have to open "Ask about something else..." first.
+
 ## 30 December, 16:47 UTC: new U session (this one counts; kept true)
 **Started on the lead's order of 16:50 UTC.** Base: `claude/cloud-z-b11` 8a95bb499c with PEOPLE's `claude/prod-people-b11` 98edbccd38 merged on top. In order: (1) QA's letter of 16:18, the warden's breath; (2) "a killing counts everywhere", batch 12: first the half page to the lead, then the building. Branches: `claude/cloud-u-breath`, `claude/cloud-u-killing`. If an older U session still runs, it yields to this one.
 
