@@ -116,3 +116,36 @@ If he cannot be got onto the top in this body (ask `way`, `steps`, `inside`), th
 Read `MOMENTS.md`, "As built", then `place_moment.gd` whole, then one kind near yours (stealth: `hunting_lodge`; many small things: `mushroom_hollow`; carried: `frozen_ship`; beside live beasts: `bone_pit`). Three files a kind and its name in `_moments.json`.
 **Voice:** the lines are the player's; short, exact, dry and kind; somebody in particular says them; one odd true detail instead of three adjectives; no word that a system would say, no key named, no exclamation for its own sake; no modern word, no real place or god. Read `mushroom_hollow.json`, `toll_bridge.json` and `oracle_cave.json` aloud first. Every `heard` is a different townsperson with a life, who has it third-hand and slightly wrong. An `after` is what one sees, not what one feels.
 **Never:** a wait that cannot end; a spot inside a wall or in deep water; a thing solid where he stands; a number the player must guess; a rule that needs sound; a tale in which children come to harm.
+
+---
+
+# As built (31 December, `claude/cloud-y-nature-join`)
+
+All twenty are built, each in three tales, each played by keys on seed 5 in its first tale. What differs from the design:
+
+| kind | what is otherwise |
+|---|---|
+| wolf den | old Hedda sits at the stone by her fire and counts wolves; the five who answer show their eyes, so that the gap is seen and not only heard. The valley's own pack leaves her fire alone, and him until that night is over |
+| monster lair | a stump, the tax cart, a trunk over a pit; it stands opposite him, paws for two seconds, then its line is fixed and dust marks it |
+| wreckers' light | the fixed light is Maren with a lamp on the rock, not the hut's window (that looks inland); from the second mistake he is told how many paces, and to which side |
+| smugglers' cove | it begins on the path before the cleft; three stones; the beam's edge is a row of bright points |
+| sulphur vent | the mouth with the rag; 6, 7.2 and 9 seconds, all three every 36; dark is in, red is out |
+| mirage pool | a boat of its own with a red and a white side; in the second tale the mother's opinion has a weight and is not to be seen |
+| witch's hut | one round is one age; four stones round the kettle show the quarters |
+| fairy ring | the game is on its own round before the ring; whoever has it is warm AND sits lower, the liars are only warm |
+| wishing well | he is seen as far as their lantern shines; a spoilt wish costs no day, they turn back |
+| waterfall grotto | three sentences, and the place moves each time; the first two may lie in the shallow pool |
+| bandit camp | a ring puts the last thing back; the coat hangs before the camp, farther off once the camp is cleared |
+| glass garden | eight glasses of its own; the second end is walked: his last note stays open or comes to rest |
+| spore shrine | every tale has its own sign for the thread that is sought; by day a breath of dust shows them for seven minutes |
+| haunted manor | on the grass before the lit window; three couples, four partners, the lord; Anselm, Hanne, nobody (each to be found out from the four sentences: the file's `doc`) |
+| ice shrine | a splinter says its word when it is taken up and is water after 45 seconds; a wrong one slides off the step at once |
+| mirage shrine | he sleeps on the pilgrims' blanket and is woken within six minutes of the shrine's coming; the bowl can be read as long as it stands |
+| resonance spire | the sand lies on its own round; each right mark draws its half of the picture |
+| upward falls | four stages, 5 to 7 m; two stones missed, and the next comes up before his eyes; whatever goes wrong he is let down at a walk |
+| hanging tree | the ropes hang from the bough of a second, broken tree; after a wrong cut the shadows lie otherwise |
+| skyshard isle | he throws as far as the mark is off; only the side, by the rag, is the riddle; drift 3 m at the most |
+
+**New in the engine:** `fine` (drawn large, set down small: a voxel is 1/8 m, and a coat of voxels at true size is a totem), `fire` and `peace` (beasts keep from a moment's fire, or for a night), `clear_of_spot` and `moment_room.gd` (a first thing to do keeps 3.5 m and more off the place's own spot, or the place's own card can never be opened), `StandIns.seat` and `step_aside`.
+**For whoever builds more:** people are `folk`, never drawn; at night whatever must be seen has a little light of its own; `hook_at` and `at` look down from 2.4 m and under a low roof answer with the ceiling: there take the hook's own `pos`.
+**What only pictures showed** (llvmpipe): dancers like gravestones, ropes like hammers, a mark that could not be seen from the edge, a boat with clay in it, steam that never stopped. No test had a word to say about any of them.

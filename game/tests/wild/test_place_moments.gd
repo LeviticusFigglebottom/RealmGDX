@@ -17,7 +17,8 @@ extends "res://tests/wild/test_place_worth.gd"
 ##   PM6  the day after, or the one after that, the next town speaks of it (which of the two is told)
 ##   PM7  planted: before, neither the card nor the town says any of that
 ##   PM8  no SCRIPT ERROR; the moment costs a frame little (the worst `near` and `spots` of a frame, told)
-## Env: Y_MOMENTS=<kind,kind> (default tor), Y_TALE=<0..2> (default: whichever comes), Y_NO_TOWN=1 leaves PM6 out (said), Y_COUNTRY_SEED (5), Y_SKIP=<n>: a borrowed
+## Env: Y_MOMENTS=<kind,kind> (default tor), Y_TALE=<0..2> (default: whichever comes), Y_NO_TOWN=1 leaves PM6 out (said), Y_COUNTRY_SEED (5), Y_NEAR=1: the one nearest
+## to the start, also in the home valley, Y_SKIP=<n>: a borrowed
 ## place is not the first free one but so many on: other ground
 ## Run: godot --headless --path game --script res://tests/wild/test_place_moments.gd   (some minutes)
 
@@ -44,6 +45,11 @@ func _run() -> void:
 	var todo: Array = []
 	for k: String in kinds:
 		var own: Array = pl.country_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]) == k and PoiBody.stands(r))
+		if OS.get_environment("Y_NEAR") != "":            # where he meets it first: the home valley's own, and its dens
+			own = (pl.plan_list + ValleyPlaces.nest_bodies(pl.wn, pl.nest_list)).filter(func(r: Dictionary) -> bool: return String(r["poi"]) == k and pl.bodies.rows.has(String(r["id"])))
+			own.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return PlaceMoment.flat(x["pos"], v.player_actor.global_position) < PlaceMoment.flat(y["pos"], v.player_actor.global_position))
+			if not own.is_empty():
+				print("  %s: the nearest, %s at %s" % [k, own[0]["id"], own[0]["pos"]])
 		if own.is_empty() and not free.is_empty():
 			var r: Dictionary = free.pop_front()
 			print("  %s: none in this country; the place of the %s wears it" % [k, r["poi"]])
