@@ -9,6 +9,8 @@
 
 **Of t10 I run be2.gd and test_every_script_loads. king_film (c, d) and test_db_barrow_e2e had not begun: they run on t11, RES_1231_183223_dungeons-t11-p4_gt3.**
 
+**a, be2.gd: BE2 is well on this commit.** He gets there (0.61 m from the bundle), E's words "Read a grave-warden's tally, wrapped in oilcloth" stand on the HUD at once and in all six looks after it, and stay.
+
 **Every line, whole, of the runs that have ended:**
 
 a_be2
