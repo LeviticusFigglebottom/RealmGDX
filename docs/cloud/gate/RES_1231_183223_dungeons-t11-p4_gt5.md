@@ -1,4 +1,4 @@
-# Result 1231_183223_dungeons-t11-p4_gt5 (partial, 18:41 UTC, by GT5; 5 of 6)
+# Result 1231_183223_dungeons-t11-p4_gt5 (final, 18:42 UTC, by GT5; 6 of 6)
 - taken by GT5, 2026-12-31 18:32 UTC; taken: test_db_barrow_king, test_db_barrow_e2e and part b (duel2.gd, four styles); parts a (pause3), c and d (king_film) are FREE
 - claude/prod-dungeons-trial11-p4 @ b21b8d14; Godot 4.8-beta5 Linux headless (no GPU)
 
@@ -9,8 +9,9 @@
 | duel2_half_the_signs | exit 0 | 151 | 3.7 | 0 | 0 |
 | duel2_a_third_of_the_signs | exit 0 | 143 | 3.7 | 0 | 0 |
 | test_db_barrow_e2e | **red** (exit 1) | 289 | 4.9 | 0 | 1 |
+| duel2_steps_out | exit 0 | 153 | 3.7 | 0 | 0 |
 
-Still to come: duel2_steps_out
+
 
 ### duel2_dodge: 22 lines
 ```
@@ -152,6 +153,32 @@ SUMMARY: 9/11 PASS, 2 FAIL
   [FAIL] BE3 the HUD has his name and his words -- The dead along the walls draw back. He will have you to himself first.
   [FAIL] BE4 the hoard is his, and the HUD says what is in it -- The mound-king's grave-hoard, laid round the bier. / You take The Mound-King's Ring, A Sword That Has Killed, 12 cp, a pot of grave dust. / Year 100: The notches are old and somebody counted them. Who
 SUMMARY: 9/11 PASS, 2 FAIL
+```
+
+### duel2_steps_out: 22 lines
+```
+DUEL game out1n6 reader new seed 7: WON 36 s king 0% hero 67% phase 2 kit 2 king's { "hit": 4, "dodged": 4, "guard_break": 1, "parried": 2 } hurt by { "king:": 67.9, "king:sweep": 30.0, "barrow_skeleton_1": 24.1 } n { "king:": 3, "king:sweep": 1, "barrow_skeleton_1": 3 }
+DUEL game out1n6 reader new seed 1: WON 32 s king 0% hero 17% phase 2 kit 2 king's { "hit": 5, "dodged": 3, "parried": 1 } hurt by { "king:": 85.2, "barrow_skeleton_1": 57.7, "king:heavy": 30.0 } n { "king:": 4, "barrow_skeleton_1": 6, "king:heavy": 1 }
+DUEL game out1n6 reader new seed 2: WON 30 s king 0% hero 58% phase 2 kit 2 king's { "hit": 4, "dodged": 2, "parried": 1 } hurt by { "king:": 89.6, "barrow_skeleton_1": 41.6 } n { "king:": 4, "barrow_skeleton_1": 4 }
+DUEL game out1n6 reader new seed 3: dead 36 s king 29% hero 0% phase 2 kit 2 king's { "dodged": 3, "hit": 4, "missed": 1, "guard_break": 1, "parried": 2 } hurt by { "king:": 42.8, "king:heavy": 60.0, "barrow_skeleton_1": 43.1, "barrow_skeleton_2": 44.3 } n { "king:": 2, "king:heavy": 2, "barrow_skeleton_1": 4, "barrow_skeleton_2": 5 }
+DUEL game out1n6 reader new seed 4: WON 36 s king 0% hero 61% phase 2 kit 2 king's { "dodged": 6, "hit": 4, "parried": 1 } hurt by { "king:heavy": 26.7, "king:": 52.6, "barrow_skeleton_1": 49.6 } n { "king:heavy": 1, "king:": 3, "barrow_skeleton_1": 5 }
+DUEL game out1n6 reader new seed 5: WON 45 s king 0% hero 26% phase 2 kit 2 king's { "dodged": 8, "hit": 4, "blocked": 1, "parried": 2 } hurt by { "king:": 76.1, "barrow_skeleton_1": 57.0, "king:heavy": 30.0 } n { "king:": 4, "barrow_skeleton_1": 6, "king:heavy": 1 }
+DUEL game out1n6 reader new seed 6: WON 33 s king 0% hero 64% phase 2 kit 2 king's { "hit": 4, "dodged": 2, "parried": 4 } hurt by { "king:": 93.7, "barrow_skeleton_1": 31.9 } n { "king:": 4, "barrow_skeleton_1": 4 }
+DUEL game out1n6 reader new seed 8: WON 34 s king 0% hero 51% phase 2 kit 1 king's { "dodged": 4, "hit": 3, "guard_break": 1, "parried": 2 } hurt by { "king:": 60.0, "barrow_skeleton_1": 33.9 } n { "king:": 3, "barrow_skeleton_1": 3 }
+DUEL game out1n6 reader new seed 9: WON 38 s king 0% hero 20% phase 2 kit 2 king's { "hit": 5, "dodged": 4, "parried": 1 } hurt by { "king:": 102.6, "barrow_skeleton_1": 67.1 } n { "king:": 5, "barrow_skeleton_1": 6 }
+DUEL game out1n6 reader new seed 10: WON 34 s king 0% hero 26% phase 2 kit 2 king's { "hit": 6, "dodged": 3, "parried": 2 } hurt by { "king:": 100.9, "barrow_skeleton_1": 33.0, "king:heavy": 30.0 } n { "king:": 5, "barrow_skeleton_1": 3, "king:heavy": 1 }
+TABLE game out1n6 reader new won 9 of 10
+DUEL game out1n3 reader new seed 7: WON 36 s king 0% hero 67% phase 2 kit 2 king's { "hit": 4, "dodged": 4, "guard_break": 1, "parried": 2 } hurt by { "king:": 67.9, "king:sweep": 30.0, "barrow_skeleton_1": 24.1 } n { "king:": 3, "king:sweep": 1, "barrow_skeleton_1": 3 }
+DUEL game out1n3 reader new seed 1: WON 32 s king 0% hero 17% phase 2 kit 2 king's { "hit": 5, "dodged": 3, "parried": 1 } hurt by { "king:": 85.2, "barrow_skeleton_1": 57.7, "king:heavy": 30.0 } n { "king:": 4, "barrow_skeleton_1": 6, "king:heavy": 1 }
+DUEL game out1n3 reader new seed 2: WON 30 s king 0% hero 58% phase 2 kit 2 king's { "hit": 4, "dodged": 2, "parried": 1 } hurt by { "king:": 89.6, "barrow_skeleton_1": 41.6 } n { "king:": 4, "barrow_skeleton_1": 4 }
+DUEL game out1n3 reader new seed 3: dead 32 s king 25% hero 0% phase 2 kit 2 king's { "dodged": 3, "hit": 4, "missed": 1, "guard_break": 1, "parried": 1, "downed": 1 } hurt by { "king:": 61.6, "king:heavy": 60.0, "barrow_skeleton_1": 43.1, "barrow_skeleton_2": 25.5 } n { "king:": 3, "king:heavy": 2, "barrow_skeleton_1": 4, "barrow_skeleton_2": 2 }
+DUEL game out1n3 reader new seed 4: WON 36 s king 0% hero 61% phase 2 kit 2 king's { "dodged": 6, "hit": 4, "parried": 1 } hurt by { "king:heavy": 26.7, "king:": 52.6, "barrow_skeleton_1": 49.6 } n { "king:heavy": 1, "king:": 3, "barrow_skeleton_1": 5 }
+DUEL game out1n3 reader new seed 5: WON 45 s king 0% hero 26% phase 2 kit 2 king's { "dodged": 8, "hit": 4, "blocked": 1, "parried": 2 } hurt by { "king:": 76.1, "barrow_skeleton_1": 57.0, "king:heavy": 30.0 } n { "king:": 4, "barrow_skeleton_1": 6, "king:heavy": 1 }
+DUEL game out1n3 reader new seed 6: WON 33 s king 0% hero 64% phase 2 kit 2 king's { "hit": 4, "dodged": 2, "parried": 4 } hurt by { "king:": 93.7, "barrow_skeleton_1": 31.9 } n { "king:": 4, "barrow_skeleton_1": 4 }
+DUEL game out1n3 reader new seed 8: WON 34 s king 0% hero 51% phase 2 kit 1 king's { "dodged": 4, "hit": 3, "guard_break": 1, "parried": 2 } hurt by { "king:": 60.0, "barrow_skeleton_1": 33.9 } n { "king:": 3, "barrow_skeleton_1": 3 }
+DUEL game out1n3 reader new seed 9: WON 38 s king 0% hero 20% phase 2 kit 2 king's { "hit": 5, "dodged": 4, "parried": 1 } hurt by { "king:": 102.6, "barrow_skeleton_1": 67.1 } n { "king:": 5, "barrow_skeleton_1": 6 }
+DUEL game out1n3 reader new seed 10: WON 34 s king 0% hero 26% phase 2 kit 2 king's { "hit": 6, "dodged": 3, "parried": 2 } hurt by { "king:": 100.9, "barrow_skeleton_1": 33.0, "king:heavy": 30.0 } n { "king:": 5, "barrow_skeleton_1": 3, "king:heavy": 1 }
+TABLE game out1n3 reader new won 9 of 10
 ```
 
 ## Notes
