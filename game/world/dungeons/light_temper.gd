@@ -96,6 +96,9 @@ static func struck(host: Object, slot: int, res: Dictionary, dir: Vector3) -> bo
 	var light := (world as Object).get(&"light_here") as LightHere
 	if light == null or not light.carries(slot):
 		return false
+	var hand := (host as Node).get_node_or_null(WeHandLight.NODE_NAME) as WeHandLight
+	if hand != null and hand.lit != 0 and hand._burns_as != "torch":
+		return false                          # (a lantern keeps its flame to itself)
 	var sf := SpellField.of(host as Node)
 	var id := String(res.get("target_id", ""))
 	for row: Dictionary in sf._rows(hero.global_position, NEAR_M):
