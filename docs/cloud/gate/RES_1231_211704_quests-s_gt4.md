@@ -1,6 +1,8 @@
-# Result 1231_211704_quests-s_gt4 (part, 21:31 UTC, 1 to come)
+# Result 1231_211704_quests-s_gt4 (part, 21:32 UTC, 1 to come)
 - branch: claude/prod-quests-p4; run on 7c55e52c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
+
+**test_talk_scenes on 7c55e52c: 22 of 30, eight reds, not new ones:** seven are TS6, on Marta's page: this branch's own scene `wilkin_marta` (rows who, bed, farewell) stands there where the test expects its example scene, and the 2 by 2 window of a headless game takes no click on Leave. RES_1231_204919_quests-p_gt7 has said both, with more. The eighth is TS7, on the page of Wilkin ("boy"); not looked into.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
