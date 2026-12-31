@@ -199,7 +199,7 @@ func _ship_identity(pad_list: Array) -> String:
 ## Every ground number has files of its own: a journey on ground 3 and a new one on ground 4 are open in one build, and with one key for both
 ## the second read the first one's cells.
 func _rev_key() -> String:
-	return ("|ground %d" % land_rev if land_rev >= SLOPES_REV else "|stepped") + ("" if grown_cliff or land_rev < SPRAY_REV else "|cliff in blocks")
+	return ("|ground %d" % land_rev if land_rev >= SLOPES_REV else "|stepped") + ("" if grown_cliff or land_rev < SPRAY_REV else "|cliff in blocks") + ("" if rock_foot else "|loose foot")
 
 
 func _cache_path(pad_list: Array) -> String:
@@ -1301,6 +1301,8 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					mb = Mat.ROCK * 4 + 2                 # one shelf of stone: what is moss on it and what is wet the shader draws (falls_at), these lay there in squares
 				if by_cliff and grown_cliff and x > -95.0 and x < -74.5 and z > ValleyLandscapeBuilder.FALLS_LIP_Z + 1.0 and z < ValleyLandscapeBuilder.FALLS_POOL_Z + 1.5 and (mb >> 2) != Mat.WET:
 					mb = Mat.ROCK * 4 + 2                 # one stone down to the pool's bed: a square of silt and moss stood in the wall. (WET is the same stone to the eye: voxel_terrain.gdshader, falls_rock)
+				elif by_cliff and grown_cliff and rock_foot and (mb >> 2) in LOOSE and z > ValleyLandscapeBuilder.FALLS_LIP_Z + 1.0 and z < ValleyLandscapeBuilder.FALLS_POOL_Z + 1.2 + 2.0 * ValleyLandscapeBuilder._vnoise(x * 0.5 + 2.0, z * 0.5, 6321):
+					mb = Mat.ROCK * 4 + 2                 # ... and beside the sheet to both sides: the pool's gravel and silt went up the cliff's foot there, pale, with a saw's edge
 				if by_cliff and grown_cliff and h > water_level + 0.4 and (river > 0.6 or _beside_sheet(x, z)) and slope > _turf_holds(x, z, river, s):
 					mb = Mat.ROCK * 4 + 2                 # too steep for turf
 				elif by_cliff and grown_cliff and river > 1.0 and h > water_level + 1.5 and (mb >> 2) in [Mat.ROCK, Mat.SCREE, Mat.SAND, Mat.SOIL, Mat.GRAVEL, Mat.WET, Mat.LUSH, Mat.MOSS]:
@@ -1403,6 +1405,8 @@ static func _turf_holds(x: float, z: float, river: float, s: int) -> float:
 ## the pool. Rounded cell by cell its face was a comb of ribs a hand wide wherever it does not run along the axes. Toward the slopes beside
 ## it the blocks stand singly, as shoulders out of the turf and rubble at the foot, some with turf on them.
 static var grown_cliff := true           # false: the cliff in blocks, as it was before it had a body of rock (tests)
+static var rock_foot := true             # false: the pool's gravel and silt lie on the cliff's foot (tests)
+const LOOSE: Array[int] = [Mat.GRAVEL, Mat.SAND, Mat.SILT, Mat.SOIL, Mat.MUD, Mat.SCREE]
 const CLIFF_C := Vector2(-82.0, -173.0)
 const CLIFF_HALF := Vector2(34.0, 14.0)
 const RIFFLE_C := Vector2(-84.0, -215.0)      # the stream above the falls, from near the border to the lip's water

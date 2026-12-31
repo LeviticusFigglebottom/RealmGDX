@@ -12,7 +12,7 @@ extends SceneTree
 ##       Planted: water told only to the river's line, and only to a metre within it; a level 0.2 m too high
 ##   FR5 where the beds go into the ground at the cliff's foot something has fallen (FallsRock._rubble): two thirds of that seam has a stone
 ##       within 0.8 m, every stone lies on the ground, none stands in the sheet's way. Planted: every eighth stone only; all of them a metre up
-##   FR7 no soft shore lies on the rock round the pool, from the cliff's foot to the shelf. Planted: the rule as it was for the cliff in blocks
+##   FR7 the cliff's foot is rock down into the pool: no gravel and no silt lies on it out of the water. Planted: the ground as it was
 ## What the row was before (until 30 December): more than 60 places where turf lies LEVEL with wet rock, three quarters of them dressed, and in
 ## FR2 more than 30 things new in ground 4. Its numbers: the cliff in blocks 113 places, 113 dressed, 74 new things (green); the grown rock
 ## 0 places, 0 things (red), for there turf and rock lie in one slope and no such place is left. So the line is now every border between turf
@@ -225,18 +225,14 @@ func _fallen(nodes: PackedFloat32Array, tops: PackedFloat32Array, stones: Array,
 	return [float(near) / maxf(float(seam), 1.0), off, wet, seam]
 
 
-## Places (half metres) at the pool's edge, on rock or what fell from it, where the shore's soft skin may lie.
-func _soft(lv: LivingValley, f: VoxelTerrainField) -> int:
+func _loose(f: VoxelTerrainField) -> int:
 	var n := 0
-	for j in 33:                              # to z -150.5: from there the shelf goes over into the river's own bank, raggedly
-		for i in 94:
-			var x := ValleyLandscapeBuilder.WATERFALL_CENTER.x - 23.5 + float(i) * 0.5
-			var z := ValleyLandscapeBuilder.FALLS_POOL_Z + 0.25 + float(j) * 0.5
-			var up := f.surface_at(x, z) - f.water_level
-			if up > -1.0 and up < 2.0 and f.cell_m(int(floor((x - f.x0) * 4.0)), int(floor((z - f.z0) * 4.0))) >> 2 in [F.Mat.ROCK, F.Mat.WET, F.Mat.GRAVEL, F.Mat.SCREE] and lv.world.overworld._shore_bare(x, z) == false:
-				if F.grown_cliff and n < 6:
-					print("FAIL-LIST soft shore at (%.2f, %.2f), %.2f m over the water" % [x, z, up])
-				n += 1
+	for j in 24:
+		for i in 220:
+			var x := ValleyLandscapeBuilder.WATERFALL_CENTER.x - 27.4 + float(i) * 0.25
+			var z := ValleyLandscapeBuilder.FALLS_POOL_Z - 4.875 + float(j) * 0.25
+			var m := f.cell_m(int(floor((x - f.x0) * 4.0)), int(floor((z - f.z0) * 4.0))) >> 2
+			n += int(m in F.LOOSE and f.surface_at(x, z) > f.water_level + 0.1)
 	return n
 
 
@@ -264,12 +260,13 @@ func _run() -> void:
 			_share(line, things), _per_m(line, things), _share(line, second), _per_m(line, second), _share(line, one_side), _per_m(line, one_side)])
 	_ok(f.land_rev >= F.SPRAY_REV and not line.is_empty() and _dressed(line, things), "FR1 %d of %d places on the line between turf and bare rock have something over them, %.1f things to the metre" % [dressed, line.size(), _per_m(line, things)])
 	_ok(not _dressed(line, PackedVector3Array()) and not _dressed(line, second) and not _dressed(line, one_side), "FR1 planted: nothing laid, every second thing, one half of the line: each is told")
-	var soft := _soft(lv, f)
-	var were := F.grown_cliff
-	F.grown_cliff = false
-	var soft_was := _soft(lv, f)
-	F.grown_cliff = were
-	_ok(soft_was > 20 and (soft == 0 or not were), "FR7 the shore's skin lies on %d places of the pool's rock; planted, the rule for the cliff in blocks: %d" % [soft, soft_was])
+	var loose := _loose(f)
+	F.rock_foot = false
+	var was := ValleyLandscapeBuilder.new()
+	was.prepare(1)
+	var loose_was := _loose(was.voxel_field)
+	F.rock_foot = true
+	_ok(loose == 0 and loose_was > 20, "FR7 %d places of gravel or silt on the cliff's foot over the water; planted, as it was: %d" % [loose, loose_was])
 	var rev := f.land_rev
 	f.land_rev = 3
 	var old := _laid(f)

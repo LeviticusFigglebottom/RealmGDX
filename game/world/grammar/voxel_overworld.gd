@@ -3723,11 +3723,8 @@ static func cliff_bare(f: VoxelTerrainField, x: float, z: float) -> bool:
 
 
 ## Where the shore's skin does not lie: along what is built, and round the plunge pool, whose own bank is stone (F._pool_bank): in soft green
-## patches it hung over the steps there, torn at its edge. Between the cliff's foot and that bank lay a last piece of it, a pale smooth cloth
-## with a saw's edge on the wet rock beside the pool.
+## patches it hung over the steps there, torn at its edge.
 func _shore_bare(x: float, z: float) -> bool:
-	if F.grown_cliff and field.land_rev >= F.SPRAY_REV and z > FALLS_FOOT_Z and z < FALLS_FOOT_Z + 5.0 and absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 24.0:
-		return true
 	return _mill_channel(x, z) or cliff_bare(field, x, z) or (field.land_rev >= F.SPRAY_REV and F.stone_at(x, z, 0.3) > -1000) or (field.land_rev >= F.SPRAY_REV and F._pool_shore(x, z + 5.0 * (ValleyLandscapeBuilder._vnoise(x * 0.35, z * 0.35, 6203) - 0.5)))
 
 
