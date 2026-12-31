@@ -50,3 +50,7 @@ They expect to lie in `/home/user/w` of a cloud box, the repository in `/home/us
 - `toolreq.py` (start once): for requests that run a tool: every `res/<req>/LINES` holds a pattern, the matching lines of all its runs go whole into NOTE.md, TABLE lines also while a run goes on.
 - `twin.sh <from> <to>`: a tree that differs from an imported one by scripts only takes over its import and libraries; it refuses otherwise.
 - The hub worktree is best made sparse (`git sparse-checkout set docs/cloud`), with its ABSOLUTE path. Change the session line in say.sh and saveloop.sh to your own.
+- `follow.sh <tree> <branch> <req_gt3>...`: the waiting jobs of a fast lane go to the newest commit of its branch, reqs.json with them.
+- `duelsum.py <req_gt3>`: runs of duel2 as a table: won, how many of the ten fights differ, seconds, what is left of king and hero.
+- `NOADD=1 partreq.sh ...` claims without queueing (for tools whose jobs are written by hand). `core_peaks.json` holds measured memory of tools the guard does not know.
+- A tool that is not a suite often hangs after a SCRIPT ERROR; find it with `pgrep -f`, its cwd is `<tree>/game`.
