@@ -1,6 +1,6 @@
-# Result 1231_192004_people-menu2-p4_gt6 (part, 3 to come, by GT6)
+# Result 1231_192004_people-menu2-p4_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-people-p4-menu @ 2acc5f7c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 5 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
+- **4 pass, 6 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 1 name(s) not on the branch, not run.
 
@@ -46,6 +46,7 @@ TV7 passes with nine empty strings ("9 told", ["", "", ...]); look whether it st
 | test_n_rv_words_e2e | 6b2a4c5a | **FAIL** rc=2 | 367 | 5.0 | 0 |
 | test_fallen_ruler_told | 6b2a4c5a | **FAIL** rc=1 | 213 | 5.1 | 0 |
 | test_town_voices_live | c91375b2 | **FAIL** rc=1 | 716 | 5.7 | 0 |
+| test_sk_teachers_live | c91375b2 | **FAIL** rc=1 | 440 | 5.4 | 0 |
 
 **test_save_roundtrip** @ 6b2a4c5a (rc=-2, 0 s)
 ```
@@ -118,4 +119,13 @@ FAIL TV2 one in three names something one can go and see  [["Draunbrook day 0: 2
 FAIL TV4 after F5 and F9 they still have something to say  [0]
 TOWN VOICES: 3 FAILED
 SUMMARY 7/10
+```
+
+**test_sk_teachers_live** @ c91375b2 (rc=1, 440 s)
+```
+FAIL TL1 the smith is met on foot, asked by a row in his talk, and teaches for coin and two hours  [[{ "met": true, "row": "", "card": false, "at": 947 }, {  }, "[]", 500, 10, 0, ""]]
+FAIL TL2 once a day of one person, in his words; another still teaches; after dawn he does again  [[{ "met": true, "row": "", "card": false, "at": 947 }, true, "", { "met": true, "row": "", "card": false, "at": 952 }, false, "full", { "met": true, "row": "", "card": false, "at": 488 }, false]]
+FAIL TL3 one he dislikes is sent away in words, a friend pays half  [{ "hated": { "body": "", "learn": {  }, "facts": "[]", "clicked": false }, "friend": { "body": "", "learn": {  }, "facts": "[]", "clicked": false } }]
+FAIL TL4 nor one the watch is asking after
+FAIL TL6 every lesson has its person, met on foot and asked by the key; the next one stands in for one the war has called away  [wrong [["smithing", { "met": true, "row": "", "card": false, "at": 672 }, "\"Clean hands, then clean cloth, then the clever part. Most who die of a cut die of skipping to the clever part.\""], ["trade", { "met": true, "row": "", "card": false, "at": 965 }, "\"Clean hands, then clean cloth, then the clever part. Most who die of a cut die of skipping to the clever part.\""], ["charm", { "met": true, "row": "", "card": false, "at": 972 }, "\"Clean hands, then clean clot
 ```
