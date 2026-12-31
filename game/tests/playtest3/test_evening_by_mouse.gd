@@ -6,4 +6,6 @@ extends "res://tests/playtest3/test_first_evening_hall.gd"
 
 func _go() -> void:
 	mouse = true
+	if DisplayServer.get_name() == "headless":
+		root.size = Vector2i(1600, 900)             # (a window without a screen is two by two, and nothing in it can be hit)
 	await super()
