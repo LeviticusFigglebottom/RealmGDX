@@ -12,3 +12,6 @@
   [FAIL] DF7 :: eyes on one foe, light, ahead_left: quick, 1.54 m, lowest sole -0.018, slides 0.025, ends 0.22
 DODGE FEET: FAIL (69 of 71)
 ```
+
+## Notes
+- test_dodge_feet: 69 of 71 (68 on 12b71c79): DF6, the roll to the left, is mended. The two DF7 rows left (eyes on one foe, light, ahead and ahead_left) are the same as before to the millimetre, lowest sole and slide; the lane may weigh the bound.
