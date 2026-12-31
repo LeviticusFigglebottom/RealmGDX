@@ -49,10 +49,10 @@ func _run() -> void:
 	var p := await _open(tell)
 	u.check(p.buttons.size() == 1 and p.buttons[0].size.y < 90.0, "CR1 one plaque, one row high", p.buttons.map(func(b: Button) -> Vector2: return b.size))
 	await _enter()
-	await Mouse.click(sv, p.buttons[0], false)
+	await Mouse.click(sv, p.buttons[0])
 	u.check(got.is_empty(), "CR2 in the first moment neither a key nor a click sends it off", got)
 	await create_timer(0.6).timeout
-	var why: String = await Mouse.click(sv, p.buttons[0], false)
+	var why: String = await Mouse.click(sv, p.buttons[0])
 	await process_frame
 	u.check(why == "" and got == (["told"] as Array[String]), "CR1 a click on the plaque closes the card", [why, got])
 	p.queue_free()
@@ -64,7 +64,7 @@ func _run() -> void:
 	for i in 2:
 		p = await _open({"title": "The road", "body": "Which way?", "begin": "Go on", "skip": "Stay"})
 		await create_timer(0.6).timeout
-		await Mouse.click(sv, p.buttons[i], false)
+		await Mouse.click(sv, p.buttons[i])
 		u.check(got == ([["begin", "skip"][i]] as Array[String]), "CR3 a question answers the click on plaque %d" % (i + 1), got)
 		p.queue_free()
 	for planted: bool in [false, true]:
