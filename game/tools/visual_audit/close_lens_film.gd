@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --path game --fixed-fps 60 --script res://tools/visual_audit/close_lens_film.gd -- out=C:/dir kinds=tavern_hall,cottage,flagon [view=tp|fp] [old=1] [every=6]
 ## `delve=1`: after the Flagon the first rooms and corridors of that delve of the valley (its level).
 ## `home=cottage_nw`: before it that house of the walked town (homes.json). `brief=1`: fewer ways, quicker looks round.
+## It counts every tick and says so at the end (LENS ...). `pics=0`: only counts (headless).
 ## `flagon`: the Flagon of the valley itself, by its own door. The others: the prefabs the country draws, by daylight.
 
 const CELL := 0.3
@@ -36,6 +37,7 @@ func _run() -> void:
 			await _valley()
 		else:
 			await _prefab(kind)
+	_tell()
 	print("film done, %d pictures" % _n)
 	OS.kill(OS.get_process_id())
 
@@ -143,6 +145,7 @@ func _valley() -> void:
 			for i in 90:
 				await physics_frame
 			await _walk("home", lv.player_actor.global_position, -out)
+			_tell()
 			_shot = 0
 			lv.world.teleport_player(lv.player_actor, (e["outside"] as Vector3) + Vector3.UP * 0.1)
 			for i in 90:
@@ -288,12 +291,49 @@ func _along(name: String, way: PackedVector3Array, quiet := false) -> void:
 	a.command(&"move", {"dir": Vector3.ZERO, "sprint": false})
 
 
+var _sum := {}
+
+
+## Of every tick: ROOM, his own eyes (OUT), on the way from one to the other, cut above the hips; how often it changed; the wall nearest the lens.
+func _count(name: String) -> void:
+	if not _sum.has(name):
+		_sum[name] = {"n": 0, "room": 0, "out": 0, "between": 0, "cut": 0, "changes": 0, "was": -1, "near": INF, "bare": 0}
+	var s: Dictionary = _sum[name]
+	var cam := _pc.cam
+	var is_out := _pc.own_view_t >= 1.0
+	var there := _pc.own_view_t <= 0.0 and _pc.actor.rig.fade < 0.5
+	s.n += 1
+	s["out" if is_out else ("room" if there else "between")] += 1
+	if there:
+		var hips := cam.global_transform.affine_inverse() * (_pc.actor.rig.bones[&"torso"] as Node3D).global_position
+		var half := tan(deg_to_rad(cam.fov) * 0.5) * maxf(-hips.z, 0.01)
+		s.cut += int(hips.z > 0.0 or absf(hips.y) > half or absf(hips.x) > half * 16.0 / 9.0)
+	var state := 1 if is_out else (0 if there else int(s.was))
+	s.changes += int(state != int(s.was) and int(s.was) >= 0)
+	s.was = state
+	var q := PhysicsRayQueryParameters3D.create(cam.global_position, cam.global_position - cam.global_basis.z * 6.0, 1, [_pc.actor.get_rid()])
+	var h := root.get_world_3d().direct_space_state.intersect_ray(q)
+	if not h.is_empty():
+		var d := cam.global_position.distance_to(h["position"])
+		s.near = minf(s.near, d)
+		s.bare += int(d < 0.8)
+
+
+func _tell() -> void:
+	for name: String in _sum:
+		var s: Dictionary = _sum[name]
+		var n := maxf(s.n, 1) / 100.0
+		print("LENS %s: %d ticks, ROOM %.0f %%, OUT %.0f %%, between %.1f %%, cut above the hips %.1f %%, %d changes; nearest wall before the lens %.2f m, nearer than 0.8 m %.1f %%" % [
+			name, s.n, s.room / n, s.out / n, s.between / n, s.cut / n, s.changes, s.near, s.bare / n])
+
+
 func _film(name: String, ticks: int) -> void:
 	for i in ticks:
 		await physics_frame
 		await process_frame
 		_shot += 1
-		if _shot % int(_args.every) == 0:
+		_count(name)
+		if _shot % int(_args.every) == 0 and String(_args.get("pics", "1")) == "1":
 			await RenderingServer.frame_post_draw
 			var im := root.get_texture().get_image()
 			im.resize(640, 360, Image.INTERPOLATE_BILINEAR)

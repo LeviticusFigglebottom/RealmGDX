@@ -2208,6 +2208,97 @@ func _set_hero_fade(to: float) -> void:
 	actor.rig.set_fade(to, HERO_ASKS + actor.slot)
 
 
+## The hand-over to his own eye, as far as own_view_t says.
+func _to_his_eye(drawn: Transform3D, shake_off: Vector3, kick_rot: Vector3) -> void:
+	if own_view_t > 0.0:
+		var k := smoothstep(0.0, 1.0, own_view_t)
+		var head_b: Node3D = actor.rig.bones[&"head"]
+		var eye_b := drawn * head_b.global_transform * FP_EYE
+		var cb_own := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0))       # the aim itself, without the view's walk
+		if vm != null and vm.visible and not motion_reduction:
+			cb_own = cb_own * Basis.from_euler(vm.view_sway())
+		var from := cam.global_transform
+		cam.global_transform = Transform3D(from.basis.orthonormalized().slerp(cb_own * Basis.from_euler(kick_rot), k), from.origin.lerp(eye_b + cb_own * shake_off, k))
+		cam.fov = lerpf(cam.fov, maxf(30.0, clampf(fov_deg + current_fov_offset, 30.0, 120.0) - _fov_punch), k)
+
+
+var room_lens := RoomLens.new()           # the lens under a roof (RoomLens)
+var _in_room := false                # it is that one's picture now
+var _mix := 0.0                      # 1 -> 0: from the picture of the other lens to this one's
+var _mix_from := Transform3D.IDENTITY
+var _mix_last := Transform3D.IDENTITY
+const MIX_S := 0.35
+
+
+## From one lens to the other in MIX_S: from where the picture was taken, seen from him, to where it is taken now.
+func _mix_lens(in_room: bool, feet: Vector3, dt: float, snap: bool) -> void:
+	if in_room != _in_room:
+		_in_room = in_room
+		_mix = 1.0 if not snap and own_view_t <= 0.0 else 0.0
+		_mix_from = _mix_last
+	_mix = maxf(0.0, _mix - dt / MIX_S)
+	if _mix > 0.0:
+		var k := smoothstep(0.0, 1.0, _mix)
+		var now := cam.global_transform
+		cam.global_transform = Transform3D(now.basis.orthonormalized().slerp(_mix_from.basis, k), now.origin.lerp(feet + _mix_from.origin, k))
+	_mix_last = Transform3D(cam.global_basis.orthonormalized(), cam.global_position - feet)
+
+
+## Whether the picture is RoomLens's: third person under a roof, nobody locked, nothing aimed, no foe before him.
+func _room_takes_it(feet: Vector3) -> bool:
+	if not RoomLens.on or not whole_or_gone or is_locked() or ranged_aiming or not (tp_profile == &"explore" or tp_profile == &"tight") \
+			or _big > 0.0 or _group.has("facing") or _own_view_barred() or actor.is_swimming or actor.rig == null:
+		return false
+	return room_lens.under_roof(actor.get_world_3d().direct_space_state, feet, _sight_exclude())
+
+
+func _room_view(body: Transform3D, drawn: Transform3D, shake_off: Vector3, kick_rot: Vector3, dt: float, snap: bool) -> void:
+	if _recentre_t > 0.0 and dt > 0.0:
+		var k_re := clampf(dt / _recentre_t, 0.0, 1.0)
+		cam_yaw = lerp_angle(cam_yaw, _recentre_yaw, k_re)
+		_recentre_t = maxf(0.0, _recentre_t - dt)
+	_int_walk_off = 0.0
+	_fight_turn = 0.0
+	cam_pitch = clampf(cam_pitch, TP_PITCH_MIN, TP_PITCH_MAX)
+	body_scale = clampf(absf(actor.rig.scale.y), 0.5, 2.5)
+	var angle := _effective_cam_fov()
+	if not _in_room:
+		room_lens.reset()
+	var head := drawn * (actor.rig.bones[&"head"] as Node3D).global_position
+	var hips := drawn * (actor.rig.bones[&"torso"] as Node3D).global_position
+	room_lens.step(actor.get_world_3d().direct_space_state, body.origin, head, hips, cam_yaw, cam_pitch, angle, _lock_aspect(), body_scale, _sight_exclude(),
+		0.0 if snap else dt)
+	own_view_t = float(room_lens.out) if snap else move_toward(own_view_t, float(room_lens.out), dt / INTERIOR_OWN_BLEND_S)
+	_tp_head_hidden = room_lens.out
+	cam_hit_distance = room_lens.arm
+	tp_target_distance = room_lens.arm
+	# the other lens goes on from here
+	_tp_smooth_dist = room_lens.arm
+	_tp_dist_goal_cur = room_lens.arm
+	_tp_pivot_pos = body.origin + Vector3(0.0, _tp_pivot_h_cur, 0.0)
+	_tp_pivot_init = true
+	_yaw_before = cam_yaw
+	_cam_root.global_transform = Transform3D(room_lens.basis, room_lens.lens)
+	cam.transform = Transform3D(Basis.from_euler(kick_rot), shake_off)
+	cam.fov = maxf(30.0, angle + room_lens.fov_add - _fov_punch)
+	_mix_lens(true, body.origin, dt, snap)
+	_to_his_eye(drawn, shake_off, kick_rot)
+	if interior != null:
+		interior.own_view(cam.global_position + cam.global_transform.basis.z.normalized() * 0.9 + Vector3(0.0, 0.25, 0.0), own_view_t)
+	var mask := (0xFFFFF & ~OWN_VIEW_HIDE if own_view_t > 0.5 else 0xFFFFF) & ~ViewModel.VM_LAYER
+	if cam.cull_mask != mask:
+		cam.cull_mask = mask
+	_hero_goes = own_view_t > 0.0
+	_set_hero_fade(0.0 if own_view_t >= 1.0 else smoothstep(0.0, 0.5, own_view_t))
+	_set_near()
+
+
+func _set_near() -> void:
+	var near_now := FP_NEAR if own_view_t > 0.5 else TP_NEAR
+	if not is_equal_approx(cam.near, near_now):
+		cam.near = near_now
+
+
 ## Places the camera: the eye inside the hidden head (1st person), or the spring arm (3rd person): smoothed
 ## pivot, sub-profile blend, probe pull-in on world collision, delayed recovery, and a last check that the
 ## lens itself is clear.
@@ -2277,6 +2368,11 @@ func update_camera(dt: float = -1.0) -> void:
 	else:
 		_track_open(body.origin, maxf(eff_dt, 0.0))
 	_big = _big_want if snap else move_toward(_big, _big_want, BIG_RATE * eff_dt)
+	if _room_takes_it(body.origin):
+		_room_view(body, drawn, shake_off, kick_rot, eff_dt, snap)
+		return
+	if _in_room:
+		RoomLens.give_way(Vector3.ZERO, 0.0)
 	var prof: Dictionary = TP_PROFILES[tp_profile]
 	var want_pivot_h := float(prof["pivot"]) + (tp_height - TP_PIVOT_HEIGHT)
 	var want_dist := tp_distance if (tp_profile == &"explore" or tp_profile == &"tight") else float(prof["distance"])
@@ -2579,20 +2675,10 @@ func update_camera(dt: float = -1.0) -> void:
 		cam.global_transform = _seat_camera(space, excl)
 		cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)
 		cam_hit_distance = cam.global_position.distance_to(pivot)
-	if own_view_t > 0.0:
-		var k := smoothstep(0.0, 1.0, own_view_t)
-		var head_b: Node3D = actor.rig.bones[&"head"]
-		var eye_b := drawn * head_b.global_transform * FP_EYE
-		var cb_own := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0))       # the aim itself, without the view's walk
-		if vm != null and vm.visible and not motion_reduction:
-			cb_own = cb_own * Basis.from_euler(vm.view_sway())
-		var from := cam.global_transform
-		cam.global_transform = Transform3D(from.basis.orthonormalized().slerp(cb_own * Basis.from_euler(kick_rot), k), from.origin.lerp(eye_b + cb_own * shake_off, k))
-		cam.fov = lerpf(cam.fov, maxf(30.0, clampf(fov_deg + current_fov_offset, 30.0, 120.0) - _fov_punch), k)
+	_mix_lens(false, body.origin, eff_dt, snap)
+	_to_his_eye(drawn, shake_off, kick_rot)
 	if interior != null:
 		# (the light stands a little behind his eye: at the lens itself a pillar a hand off burned white)
 		interior.own_view(cam.global_position + cam.global_transform.basis.z.normalized() * 0.9 + Vector3(0.0, 0.25, 0.0), own_view_t)
 	_show_whole(body.origin, eff_dt, snap)
-	var near_now := FP_NEAR if own_view_t > 0.5 else TP_NEAR
-	if not is_equal_approx(cam.near, near_now):
-		cam.near = near_now
+	_set_near()

@@ -1,0 +1,235 @@
+class_name RoomLens
+extends RefCounted
+## The third-person lens under a roof, when nobody fights: two states and no third.
+##   ROOM  over his shoulder: he stands in the left or right third, never cut above the belt, the lens as wide as the room asks, the view
+##         tipped a little down. The lens hangs on one straight line from his head, back and to the side. Where a wall is nearer than
+##         NEAR_M behind him it goes on into the wall's own thickness: from inside stone its faces are not drawn, and the room is seen.
+##         A post, a rail or a lamp on that line does not move it: it gives way in the picture (cuts()).
+##   OUT   his own eyes, his body gone, his hands up.
+## OUT comes only when ROOM has not been possible for OUT_S on end, ROOM again only when there has been room for BACK_S and he has gone
+## BACK_M from where it failed: who stands and looks round sees no change.
+## PlayerController asks step() once a frame and draws what stands here; the test is tests/test_room_lens.gd.
+
+const ARM_M := 2.7                # as far as the lens goes
+const NEAR_M := 1.0               # nearer than this it goes into the wall behind it
+const LEAST_M := 0.58             # ROOM can be held with so much
+const HOLD_M := 0.55              # so near it stays for OUT_S, before his own eyes take over
+const BACK_FROM_M := 1.0
+const OUT_S := 0.35
+const BACK_S := 1.2
+const BACK_M := 0.6
+const WALL_CLEAR_M := 0.14
+const SLAB_M := 0.6               # looked so deep into a wall
+const SLAB_IN_M := 0.07           # and stays this far from its other side
+const THIN_M := 0.32              # what is no thicker, with free air on both sides of it, is a thin thing
+const THIN_ROUND_M := 0.34
+const OVER_HEAD_M := 0.15
+const THIRD := 0.37               # of half the picture's width: he stands this far from its middle
+const BELT_AT := -0.92            # of half the picture's height
+const CROWN_AT := 0.90
+const TURN_ROOM := 3.0            # m a rad: so early the lens comes in for what it turns toward
+const LOOKS: Array[float] = [0.0, 0.12, -0.12, 0.3, -0.3, 0.6, -0.6]
+const IN_RATE := 9.0
+const LET_OUT_RATE := 2.2
+const LET_OUT_WAIT_S := 0.3
+const WIDER_FAR := 6.0            # degrees on the hero's angle: with a long arm, and with the shortest
+const WIDER_NEAR := 18.0
+const ROOF_M := 7.0
+const ASK_EVERY := 6
+
+static var on := true             # (false: the lens of before; tests and films)
+static var _cut_mats: Array = []
+
+var out := false                  # his own eyes
+var arm := ARM_M
+var side := 1.0                   # -1 .. 1, on its way from one shoulder to the other
+var fov_add := WIDER_FAR
+var basis := Basis.IDENTITY
+var lens := Vector3.ZERO
+var changes := 0
+var roofed := false
+var thin := false                 # a thin thing is between the lens and him
+
+var _init_ := false
+var _want_side := 1.0
+var _side_t := 0.0
+var _bad_t := 0.0
+var _good_t := 0.0
+var _clear_t := 0.0
+var _out_at := Vector3.ZERO
+var _head := Vector3.ZERO         # over the ground he stands on, smoothed
+var _belt_y := 0.93
+var _crown_y := 1.72
+var _roof_n := 0
+var _roof_ask := 0
+var _cut := 0.0
+var _q := PhysicsRayQueryParameters3D.new()
+
+
+## `m` (a house's own material, shaders/voxel.gdshader) gives way where a thin thing stands between the lens and him.
+static func cuts(m: ShaderMaterial) -> void:
+	_cut_mats = _cut_mats.filter(func(w: WeakRef) -> bool: return w.get_ref() != null)
+	_cut_mats.append(weakref(m))
+
+
+func reset() -> void:
+	_init_ = false
+	out = false
+	_bad_t = 0.0
+	_good_t = 0.0
+	give_way(Vector3.ZERO, 0.0)
+
+
+## Whether he is under a roof with walls about him (asked every few frames; it takes two answers to go in and four to come out).
+func under_roof(space: PhysicsDirectSpaceState3D, feet: Vector3, excl: Array[RID]) -> bool:
+	_roof_ask -= 1
+	if _roof_ask > 0:
+		return roofed
+	_roof_ask = ASK_EVERY
+	_q.exclude = excl
+	var from := feet + Vector3(0.0, 1.4, 0.0)
+	var yes := _ray(space, from, from + Vector3(0.0, ROOF_M, 0.0)) < INF
+	if yes:
+		var n := 0
+		for i in 8:
+			n += int(_ray(space, from, from + Vector3(sin(i * TAU / 8.0), 0.0, cos(i * TAU / 8.0)) * 9.0) < INF)
+		yes = n >= 5
+	_roof_n = clampi(_roof_n + (1 if yes else -1), 0, 4)
+	if _roof_n >= 2 and yes and not roofed or _roof_n == 4:
+		roofed = true
+		_roof_n = 4
+	elif _roof_n == 0:
+		roofed = false
+	return roofed
+
+
+func _ray(space: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3) -> float:
+	_q.from = a
+	_q.to = b
+	_q.collision_mask = 1
+	var h := space.intersect_ray(_q)
+	return a.distance_to(h["position"]) if not h.is_empty() else INF
+
+
+## How far along `way` from `from` the lens may stand. Sets `thin`-things passed in `past` (their distances).
+func _free(space: PhysicsDirectSpaceState3D, from: Vector3, way: Vector3, past: Array) -> float:
+	var at := 0.0
+	for _i in 4:
+		var h := _ray(space, from + way * at, from + way * ARM_M)
+		if h == INF:
+			return ARM_M
+		h += at
+		var t := _ray(space, from + way * (h + SLAB_M), from + way * h)
+		var deep := SLAB_M if t == INF or t > SLAB_M - 0.03 else SLAB_M - t
+		if deep <= THIN_M and _is_thin(space, from + way * h, way, deep):
+			past.append(h)
+			at = h + deep + 0.03
+			if at >= ARM_M:
+				return ARM_M
+			continue
+		return maxf(h - WALL_CLEAR_M, minf(NEAR_M, h + deep - SLAB_IN_M))
+	return maxf(at, 0.0)
+
+
+func _is_thin(space: PhysicsDirectSpaceState3D, at: Vector3, way: Vector3, deep: float) -> bool:
+	var across := way.cross(Vector3.UP).normalized()
+	for e: Vector3 in [across, across.cross(way).normalized()]:
+		var free := true
+		for s: float in [THIN_ROUND_M, -THIN_ROUND_M]:
+			free = free and _ray(space, at + e * s - way * 0.12, at + e * s + way * (deep + 0.12)) == INF
+		if free:
+			return true
+	return false
+
+
+func _way(yaw: float, up: float, s: float, slant: float) -> Vector3:
+	var b := Basis(Vector3.UP, yaw)
+	return ((b.z + b.x * s * slant) * cos(up) + Vector3.UP * sin(up)).normalized()
+
+
+## `head`, `hips`: his bones where they are drawn. `angle`: the hero's own vertical angle of view (degrees), `aspect` of the picture.
+func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: Vector3, yaw: float, pitch: float, angle: float,
+		aspect: float, size: float, excl: Array[RID], dt: float) -> void:
+	var snap := not _init_ or dt <= 0.0 or feet.distance_to(_last) > 3.0
+	if snap:
+		out = false
+	_last = feet
+	_init_ = true
+	_q.exclude = excl
+	var soft := func(rate: float) -> float: return 1.0 if snap else 1.0 - exp(-rate * dt)
+	var over := head - feet
+	var tall: float = feet.y + over.y - 0.1 * size
+	_head = Vector3(feet.x, clampf(lerpf(_head.y, tall, soft.call(9.0)), tall - 0.5, tall + 0.5), feet.z)
+	_belt_y = lerpf(_belt_y, hips.y - feet.y, soft.call(6.0))
+	_crown_y = lerpf(_crown_y, over.y + 0.24 * size, soft.call(6.0))
+	var half := deg_to_rad(angle + fov_add) * 0.5
+	var slant := THIRD * tan(half) * aspect
+	var up := clampf(-pitch * 0.9, -0.15, 1.0)
+	var from := _head + Vector3(0.0, OVER_HEAD_M * size, 0.0)
+	var past := []
+	var got := ARM_M
+	for look in LOOKS:
+		var a := _free(space, from, _way(yaw + look, up, side, slant), past if look == 0.0 else [])
+		got = minf(got, a + absf(look) * TURN_ROOM)
+	# the other shoulder, when there is more room behind it
+	var there := _free(space, from, _way(yaw, up, -_want_side, slant), []) if got < 1.3 and signf(side) == _want_side and absf(side) > 0.9 else 0.0
+	_side_t = _side_t + dt if there > got + 0.4 else 0.0
+	if _side_t > 0.25 or snap and there > got + 0.4:
+		_want_side = -_want_side
+		_side_t = 0.0
+	side = move_toward(side, _want_side, 2.4 * dt) if not snap else _want_side
+	# the state
+	_bad_t = _bad_t + dt if got < LEAST_M else 0.0
+	_good_t = _good_t + dt if got >= BACK_FROM_M else 0.0
+	if not out and (_bad_t >= OUT_S or snap and got < LEAST_M):
+		out = true
+		_out_at = feet
+		_good_t = 0.0
+		changes += 1
+	elif out and _good_t >= BACK_S and feet.distance_to(_out_at) >= BACK_M:
+		out = false
+		arm = got
+		changes += 1
+	elif out and got < LEAST_M:
+		_out_at = feet                  # (room is counted from the last place that had none)
+	got = maxf(got, HOLD_M)
+	if snap:
+		arm = got
+	elif got < arm:
+		_clear_t = 0.0
+		arm = maxf(got, lerpf(arm, got, soft.call(IN_RATE * 2.5)))
+	else:
+		_clear_t += dt
+		if _clear_t > LET_OUT_WAIT_S:
+			arm = lerpf(arm, got, soft.call(LET_OUT_RATE))
+	fov_add = lerpf(fov_add, lerpf(WIDER_NEAR, WIDER_FAR, smoothstep(0.6, 1.9, arm)), soft.call(5.0))
+	var way := _way(yaw, up, side, slant)
+	lens = from + way * arm * size
+	half = deg_to_rad(angle + fov_add) * 0.5
+	var depth := maxf(Vector2(lens.x - feet.x, lens.z - feet.z).dot(Vector2(sin(yaw), cos(yaw))), 0.2)
+	var k := tan(half)
+	var belt := atan2(feet.y + _belt_y - lens.y, depth) + atan(-BELT_AT * k)
+	var crown := atan2(feet.y + _crown_y - lens.y, depth) - atan(CROWN_AT * k)
+	var p := minf(maxf(pitch + 0.06, crown), belt)
+	basis = Basis.from_euler(Vector3(p, yaw, 0.0))
+	thin = past.any(func(d: float) -> bool: return d < arm)
+	_cut = move_toward(_cut, 1.0 if thin and not out else 0.0, 6.0 * dt)
+	give_way(feet + Vector3(0.0, 1.2 * size, 0.0), _cut)
+
+
+var _last := Vector3.ZERO
+
+
+static var _given := 0.0
+
+static func give_way(chest: Vector3, how_far: float) -> void:
+	if how_far <= 0.0 and _given <= 0.0:
+		return
+	_given = how_far
+	for w: WeakRef in _cut_mats:
+		var m := w.get_ref() as ShaderMaterial
+		if m != null:
+			m.set_shader_parameter(&"canopy_cut", how_far)
+			m.set_shader_parameter(&"canopy_hero", chest)
+			m.set_shader_parameter(&"canopy_radius", Vector2(0.45, 0.7))
+			m.set_shader_parameter(&"canopy_trunk_m", -10000.0)

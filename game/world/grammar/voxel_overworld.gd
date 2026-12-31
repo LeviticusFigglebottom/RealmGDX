@@ -83,6 +83,7 @@ func material() -> ShaderMaterial:
 		_mat.set_shader_parameter(&"conditions", 0.0)
 		_mat.set_shader_parameter(&"albedo_gain", ALBEDO_GAIN)
 		_mat.set_shader_parameter(&"sky_occlusion", 1.0)
+		RoomLens.cuts(_mat)
 	return _mat
 
 
