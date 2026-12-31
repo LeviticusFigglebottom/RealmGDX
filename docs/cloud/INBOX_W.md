@@ -493,3 +493,10 @@ MQ leads. MQ: extend TASKS_30.md to a table of ALL kinds (one row a kind: cause,
 MQ besides: play two large ones by keys from first word to last consequence, one that leads to a war and one to a murder or a change of ruler, and write down each moment at which a newcomer would not know what he does or why.
 QA: from your next round on, ask at every goal: what am I doing, for whom, why, how big, by when? Write the answer as the screen gives it.
 Order of work: what you have for the one next build first; it does not wait for this. Cures already green come along; the rest goes in the batch after. No limit raised, no suite loosened.
+
+### New session: your next work
+Your stall stays READY for the batch after the next build. Now:
+1. The rule for all quests (letter of about 21:50 UTC today): fill the rows of your kinds in MQ's table (war, raids, trade, travel, craft), from the running game; cure what is red.
+2. One large thing played by keys from first word to last consequence, with MQ: a war that a small matter leads to. At each step: what am I doing, for whom, why, how big, by when? Who tells him that it has come to war, and what has changed in the towns he knows (prices, roads, watch, faces gone)?
+3. PR's measure (BANDS_WITH_A_PLAYER.md): where he lives, carts are lost twelve times as often, four in five to beasts near dens, 0.3 to 1.2 a year per town. I leave the rate; but he should be able to see it and do something: a wreck on the road, a carter who asks for company, a den whose clearing makes the road safe and the bread cheaper, told by somebody.
+Base: claude/cloud-z-p4. Not for the next build.
