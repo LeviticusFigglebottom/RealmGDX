@@ -1,7 +1,7 @@
-# Result 1231_201228_dungeons-t31-p4_gt3 (part, 17 to come, 20:23 UTC, by GT3)
+# Result 1231_201228_dungeons-t31-p4_gt3 (part, 15 to come, 20:24 UTC, by GT3)
 - branch: claude/prod-dungeons-trial32-p4 @ ab1db4b0a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: A2_dodge_tell0.5, A3_dodge_tell0.35, A4_dodge_tell0.2, A5_dodge_tell0.5_one_press, A6_dodge_tell0.35_one_press, A7_dodge_tell0.2_one_press, A8_guard_up_tell0.2, A9_guard_up_tell0.2_through0.9, B2_dodge_tell0.5, B3_dodge_tell0.35, B4_dodge_tell0.2, B5_dodge_tell0.5_one_press, B6_dodge_tell0.35_one_press, B7_dodge_tell0.2_one_press, B8_guard_up_tell0.2, B9_guard_up_tell0.2_through0.9, test_hoard_wakes.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: A3_dodge_tell0.35, A4_dodge_tell0.2, A5_dodge_tell0.5_one_press, A6_dodge_tell0.35_one_press, A7_dodge_tell0.2_one_press, A8_guard_up_tell0.2, A9_guard_up_tell0.2_through0.9, B3_dodge_tell0.35, B4_dodge_tell0.2, B5_dodge_tell0.5_one_press, B6_dodge_tell0.35_one_press, B7_dodge_tell0.2_one_press, B8_guard_up_tell0.2, B9_guard_up_tell0.2_through0.9, test_hoard_wakes.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 TABLE game out1n6 reader new won 10 of 10   [A1_dodge]
@@ -40,9 +40,11 @@ DUEL game out1n6 reader new seed 10: WON 36 s king 0% hero 74% phase 2 kit 0 kin
 TABLE game out1n6 reader new won 10 of 10
 ```
 
-2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+4 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | A1_dodge | PASS | 74 | 3.7 | 1 |
+| A2_dodge_tell0.5 | PASS | 71 | 3.7 | 1 |
 | B1_dodge | PASS | 72 | 3.8 | 2 |
+| B2_dodge_tell0.5 | PASS | 74 | 3.8 | 2 |
