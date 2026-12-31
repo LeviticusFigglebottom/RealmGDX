@@ -1,17 +1,18 @@
-# Result 1231_212019_people-menu6b2a-p4_gt3 (part, 4 to come, 21:36 UTC, by GT3)
+# Result 1231_212019_people-menu6b2a-p4_gt3 (part, 3 to come, 21:40 UTC, by GT3)
 - branch: claude/prod-people-p4-menu @ 6b2a4c5ae; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: MY_COPY_test_life_companions_opens_more, test_every_card, test_life_friends, test_valley_matters.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: MY_COPY_test_life_companions_opens_more, test_life_friends, test_valley_matters.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_life_companions: 4 rows red here (LC6 camp, LC7 a weapon handed over, LC8 saved with it, LC10 parting); on the base fab4e31a8e all 11 are green. So it comes from this branch.** On f7ba0d61a5 it was two (LC6, LC10).
 
 What the log shows: the companion's card has ["talk", "gear", "follow", "hold", "card:more", "leave"]. "camp" and the parting are no longer on its first page: `card:more` (talk_menu.gd) has folded them away. Either the test must open "more" first, or they are lost. A copy of the test that opens "more" runs now.
 
-1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_country_companion, test_life_companions
+2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_country_companion, test_every_card, test_life_companions
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_country_companion | PASS | 342 | 4.9 | 1 |
+| test_every_card | PASS | 540 | 4.8 | 0 |
 | test_life_companions | **red** | 185 | 4.9 | 1 |
 
 test_life_companions:
