@@ -44,7 +44,7 @@ func _go() -> void:
 		var found: Array = []
 		for e: Dictionary in ch.call(&"events_since", n0, 0.0, false):
 			if (int(e["tick"]) - t0) / 1440 > opens and int(e["kind"]) == TownRiot.KIND and int(e.get("subkind", 0)) == TownRiot.ROSE and near.has(int(e["place"])):
-				found.append([(int(e["tick"]) - t0) / 1440, near[int(e["place"])]])
-		print("SEED %s %d near=%s opens on day %d rises=%s" % [opt["preset"], sd, near.values(), opens, found])
+				found.append([(int(e["tick"]) - t0) / 1440 - opens, "HOME" if int(e["place"]) == home else near[int(e["place"])]])
+		print("SEED %s %d near=%s opens on day %d, so many days later rises=%s" % [opt["preset"], sd, near.values(), opens, found])
 		await process_frame
 	quit(0)

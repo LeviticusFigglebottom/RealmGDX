@@ -8,6 +8,10 @@ extends "res://tests/pr/test_town_works.gd"
 ##   TR3 told once in the next place, and it is on the map; who stands there says something of it
 ##   TR4 by the key: sacks out of his pack and bought there; with the last the Chronicle has its end by him, and they go home
 ##   TR5 F5 and F9: nobody stands there, and they speak of it as his doing
+##   -- only=home: the player's own town has risen (a seed where it does):
+##   TR6 he is told so; from seven to six ten to fourteen of its own people stand before the granary, three more in the watch's coat between, on free
+##       ground, an arm's length apart, none with the name of one of the town's cast; in the evening nobody
+##   TR7 the way he takes (way=) by the key, and TR8 F5, F9 and what is said of it, as above
 ##   -- way=stand|clear: TR4 is the side he takes, in blows by the key (wants a place with a watch: a town)
 ##   -- way=word: TR4 is the word to the ruler instead: what the card promised is on the road
 ##   godot --headless --path game --script res://tests/pr/test_town_riot.gd [-- only=laid|journey way=bread|word preset=dark_age seed=82; 31 for the sides]   (exit = failures)
@@ -21,10 +25,12 @@ func _go() -> void:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		if kv.size() == 2:
 			opt[kv[0]] = kv[1]
-	if opt["only"] != "journey":
+	if not opt["only"] in ["journey", "home"]:
 		_events()
 		_laid_out()
-	if opt["only"] != "laid":
+	if opt["only"] == "home":
+		await _at_home()
+	elif opt["only"] != "laid":
 		await _played()
 	if launcher != null and is_instance_valid(launcher):
 		(launcher as Node).queue_free()
@@ -140,16 +146,8 @@ func body() -> String:
 	return String((ValleyLife.of(v).provider("townlife") as TownLife).last_card.get("body", ""))
 
 
-## He takes a side by the key, and strikes by the key till nobody of the other side stands.
-func _side_by_blows(sid: int, prompt: String) -> void:
-	var stood := standing(sid).size()
-	await D.click("%s:%s" % [TownRiot.PART, opt["way"]])
-	await D.frames(10)
-	var f: Dictionary = riot().fight.duplicate()
-	if f.is_empty():
-		u.check(false, "TR4 it comes to blows", [prompt, D.card_ids(), stood])
-		return
-	var shown := standing(sid).size()
+## The attack key at the nearest foe who still stands, till the fight is over.
+func _strike_till_over(f: Dictionary) -> void:
 	var enc: ValleyCombatEncounters = v.combat_encounters
 	for _i in 9000:
 		await physics_frame
@@ -166,6 +164,20 @@ func _side_by_blows(sid: int, prompt: String) -> void:
 			LJ.face(v, best["pos"])
 			if v.player_actor.global_position.distance_to(best["pos"]) < 2.2:
 				await D.press(&"attack")
+
+
+## He takes a side by the key, and strikes by the key till nobody of the other side stands.
+func _side_by_blows(sid: int, prompt: String) -> void:
+	var stood := standing(sid).size()
+	await D.click("%s:%s" % [TownRiot.PART, opt["way"]])
+	await D.frames(10)
+	var f: Dictionary = riot().fight.duplicate()
+	if f.is_empty():
+		u.check(false, "TR4 it comes to blows", [prompt, D.card_ids(), stood])
+		return
+	var shown := standing(sid).size()
+	var enc: ValleyCombatEncounters = v.combat_encounters
+	await _strike_till_over(f)
 	var r3 := riot().of_town(v, sid)
 	print("NOTE end: %s" % riot().last_end)
 	u.check(stood - shown == (f["foes"] as Array).size() and riot().fight.is_empty() and r3["end"] == ("opened" if String(opt["way"]) == "stand" else "cleared") and (r3["by"] as Array).has(TownRiot.person_of(v))
@@ -291,3 +303,117 @@ func _played() -> void:
 	print("NOTE after: %s" % after)
 	var kind := "end_%s_you" % {"word": "heard", "bread": "given", "stand": "opened", "clear": "cleared"}[String(opt["way"])]
 	u.check(left == 0 and standing(sid).is_empty() and town(sid).working.is_empty() and (TownRiot.doc()[kind] as Array).has(after), "TR5 they have gone home, F5 and F9 leave it so, and it is spoken of as his doing", [left, standing(sid).size(), after])
+
+
+# ------------------------------------------------------------------ his own town
+
+func _arrive() -> bool:
+	D = TD.new(self, "town_riot")
+	var j := await _begin(String(opt["preset"]), int(opt["seed"]), int(opt["years"]))
+	D.v = v
+	if not bool(j.get("ok", false)) or v == null or v.world.region == null:
+		return false
+	v.world.arrival_timeout_s = 300.0
+	v.session.game_session.config_overrides["travel.encounter_rate"] = 0.0
+	var orient := ValleyOrientation.of(v)
+	if orient != null:
+		orient.choose("skip")
+	await D.frames(20)
+	LJ.dry_sky(v)
+	return true
+
+
+func _before(f: Dictionary) -> void:
+	var away: Vector2 = RiotHome.place(v.ai_director.nav)["face"]
+	var at: Vector2 = f["pos"]
+	LJ.stand(v, Vector3(at.x + away.x * 1.2, 0, at.y + away.y * 1.2), Vector3(at.x, 0, at.y))
+	await D.frames(40)
+	LJ.face(v, Vector3(at.x, 0, at.y))
+	await D.frames(10)
+
+
+func _at_home() -> void:
+	if not await _arrive():
+		u.check(false, "TR6 New Journey lays the valley")
+		return
+	await hour_to(7.0)
+	var home := int(v.session.active_settlement_id)
+	var days := 0
+	while not TownRiot.lasts(riot().of_town(v, home)) and days < 240:
+		ValleyOrientation.pass_minutes(v, 1440)
+		await D.frames(2)
+		days += 1
+	var r := riot().of_town(v, home)
+	if not TownRiot.lasts(r):
+		u.check(false, "TR6 his own town rises within 240 days", opt)
+		return
+	print("NOTE after %d days his own town rises: %s" % [days, str(r)])
+	var told := riot().word_of(v, home, Vector2.ZERO, 0)
+	await hour_to(20.0)
+	riot().look(v)
+	var eve := riot().folk_at(v, TownLife.VALLEY_SID).size()
+	await hour_to(10.0)
+	LJ.dry_sky(v)
+	await D.frames(90)
+	var folk := riot().folk_at(v, TownLife.VALLEY_SID)
+	var cast := v.ai_director.residents.agents.map(func(a: ValleyResidents.Agent) -> String: return a.speaker.get_slice(" ", 0))
+	var near := INF
+	var stuck := 0
+	var known := 0
+	for i in folk.size():
+		stuck += int(v.ai_director.nav.box_index_at(folk[i]["pos"], 0.3) >= 0)
+		known += int(cast.has(TownRiot.first(folk[i])))
+		for k in i:
+			near = minf(near, (folk[i]["pos"] as Vector2).distance_to(folk[k]["pos"]))
+	var guard := folk.filter(func(f: Dictionary) -> bool: return bool(f["watch"])).size()
+	print("NOTE %s" % str(folk.map(func(f: Dictionary) -> String: return "%s (%s%s)" % [f["name"], f["age"], ", watch" if bool(f["watch"]) else ""])))
+	u.check((TownRiot.doc()["here"] as Array).has(told) and eve == 0 and guard == 3 and folk.size() >= 13 and near > 0.7 and stuck == 0 and known == 0, "TR6 told, and %d of the town stand there by day" % folk.size(), [told, eve, guard, near, stuck, known])
+	if folk.is_empty():
+		return
+	# ---- another of them says a word; the speaker has the page
+	var last: Dictionary = folk[-1]
+	await _before(last)
+	var p1 := v.interact_prompt()
+	await D.press(&"interact")
+	await D.frames(6)
+	var b1 := body()
+	await D.click("leave")
+	await D.frames(10)
+	await _before(riot().voice(v, TownLife.VALLEY_SID))
+	var prompt := v.interact_prompt()
+	await D.press(&"interact")
+	await D.frames(6)
+	var ids := Array(D.card_ids())
+	print("NOTE card: %s | %s | %s" % [b1, body(), str(ids)])
+	u.check(p1.contains("Speak with") and b1 != "" and prompt.contains(TownRiot.first(riot().voice(v, TownLife.VALLEY_SID))) and ids.has("riot:food") and ids.has("riot:stand"), "TR7a one says a word, the speaker has more", [p1, b1, prompt, ids])
+	v.session.surfaces.credit_goods(TownLife._slot(v), &"grain", 6)
+	if String(opt["way"]) in ["stand", "clear"]:
+		await _blows_at_home(folk.size())
+	else:
+		for _k in 6:
+			await D.click("riot:food")
+			await D.frames(6)
+		await D.click("leave")
+	r = riot().of_town(v, home)
+	var want: String = {"bread": "given", "stand": "opened", "clear": "cleared"}[String(opt["way"])]
+	await D.frames(120)
+	u.check(r["end"] == want and (r["by"] as Array).has(TownRiot.person_of(v)) and riot().folk_at(v, TownLife.VALLEY_SID).is_empty(), "TR7 ended by him, and they have gone home", r)
+	await D.press(&"quick_save")
+	await D.frames(120)
+	await D.press(&"quick_load")
+	await D.frames(200)
+	var after := riot().word_of(v, home, Vector2.ZERO, 0)
+	print("NOTE after: %s" % after)
+	u.check((TownRiot.doc()["end_%s_you" % want] as Array).has(after) and riot().folk_at(v, TownLife.VALLEY_SID).is_empty(), "TR8 F5 and F9 leave it so, and it is spoken of as his doing", after)
+
+
+func _blows_at_home(were: int) -> void:
+	await D.click("riot:" + String(opt["way"]))
+	await D.frames(10)
+	var f: Dictionary = riot().fight.duplicate()
+	if f.is_empty():
+		u.check(false, "TR7 it comes to blows", D.card_ids())
+		return
+	var shown := riot().folk_at(v, TownLife.VALLEY_SID).size()
+	await _strike_till_over(f)
+	u.check(were - shown == (f["foes"] as Array).size(), "TR7b who fights is not in the crowd as well", [were, shown, f["foes"]])
