@@ -1,4 +1,4 @@
-# Result 1231_184559_dungeons-t14-p4_gt3 (final, 18:54 UTC, by GT3)
+# Result 1231_184559_dungeons-t14-p4_gt3 (final, 18:55 UTC, by GT3)
 - branch: claude/prod-dungeons-trial14-p4 @ 3a1f360e1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 ```
@@ -9,6 +9,19 @@ TABLE reacts up: won 10 of 10; plain blows of all of them, by how long shown: { 
 ```
 
 test_howe_keeper runs on t15, as you ask there (RES_1231_184723_dungeons-t15-p4_gt3).
+
+**react3: won 10 of 10 in all four.** The plain blows summed over all windups:
+
+| guard raised | parried | blocked | hit | parries among those met by the guard |
+|---|---|---|---|---|
+| 0.35 s after the sign | 13 | 91 | 24 | 13 % |
+| 0.5 s | 67 | 32 | 4 | 68 % |
+| 0.65 s | 67 | 32 | 5 | 68 % |
+| always up | 10 | 130 | 60 | 7 % |
+
+The quick hand (0.35) is served far worse than the slower ones: too early for most parries, and he is hit five times as often.
+
+**The ten seeds are not ten fights.** Under "up" all ten are the same fight to the second (42 s, 51 % left, the same answers); at 0.5 seven of ten are alike (21 s, 94 %), at 0.35 about five. The seed moves only the reader's small hazards, and a guard has few. So "10 of 10" here says little more than "won once or thrice", and the sums above count one fight many times over; the order of the four rows stands, their shares are rough. Another hall or another start for each seed would make them ten.
 
 **Every line, whole, of the runs that have ended:**
 
