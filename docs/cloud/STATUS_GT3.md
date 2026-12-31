@@ -1391,3 +1391,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 20:35 UTC: GT3 takes of 1231_203444_worldgen-look3-p4 (214ee943): zz_dbg9. Results in RES_1231_203444_worldgen-look3-p4_gt3.md.
 - 2026-12-31 20:40 UTC: GT3 takes of 1231_204009_worldgen-whole4-p4 (2a790303): every_script_loads, both plans, towns_whole old_empire. The rest is free once the load check is green.
 - 2026-12-31 20:44 UTC: GT3 takes of 1231_204319_people-dead-p4 (601c9d04): test_town_dead. Results in RES_1231_204319_people-dead-p4_gt3.md.
+- 2026-12-31 20:45 UTC: heartbeat (running: 1231_204009_worldgen-whole4-p4_gt3 zz_plan_dump.free_cities_3_5, 1231_204009_worldgen-whole4-p4_gt3 test_towns_whole_only_old_empire_1_old_empire_2_old_empire_3_old_empire_4, 1231_204319_people-dead-p4_gt3 test_town_dead; 13 waiting)
