@@ -1,6 +1,10 @@
-# Result 1231_215034_quests-ff_gt4 (part, 22:00 UTC, 2 to come)
+# Result 1231_215034_quests-ff_gt4 (part, 22:01 UTC, 2 to come)
 - branch: claude/prod-quests-p4; run on 1e4043fb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
+
+**test_own_life_unasked on 1e4043fb: four of six.**
+- **OU1:** the first line leaves her alone (waiting, nothing told, no road in the journal), but the plate at the top shows the aim of one who has none: "Find work in town: the notice board by the market cross, or ask at the Flagon." (`hud.goal.free`, free_goal.gd:24), to a noble of 68. The row wants no aim at all. Either FreeGoal keeps silent for one who has a life here, or the row lets that line stand; the lane's to say.
+- **OU4 (planted, a stranger):** Marta ought to call; `first_keys` names `wilkin` alone. The row begins the line anew (`from_dict(0, {})`, `offer`, `wait_for_him`) after OU3 has said yes, so what the scenes remember of OU3 may still stand; read, not tried.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
