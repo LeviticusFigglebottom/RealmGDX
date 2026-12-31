@@ -1,7 +1,5 @@
-# Result 1231_210010_worldgen-whole5-p4_gt3 (part, 5 to come, 21:13 UTC, by GT3)
+# Result 1231_210010_worldgen-whole5-p4_gt3 (FINAL, 21:14 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try23-p4 @ 322841181; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_hamlets_whole, test_house_trades, test_quarter_things, test_settlement_people, test_settlement_placement.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **The code is that of 2a7903037d but for one deleted tool: the rows of RES_1231_204009_worldgen-whole4-p4_gt3 stand for this commit too** (old_empire 1 to 4 green; free_cities and frontier_colonies end there).
 
@@ -20,6 +18,20 @@ By reading, not tried: **P9 is the echo of TW11** (it asks for exactly one scrap
 
 **dark_age 1 to 4:**
 - `FAIL TW5 nobody looks out of the town from the market: 1 faults  [dark_age:2 Elorthas: the way to the gate at (-753.3, -1564.0) is straight (4.4 m aside at most, 100 m long)]`
+
+**shattered_provinces 1 to 4: PASS.**
+
+**All twenty countries of test_towns_whole are through:**
+
+| people | verdict | real faults |
+|---|---|---|
+| old_empire | PASS | |
+| shattered_provinces | PASS | |
+| dark_age | 1 red | country 2, Elorthas: straight way to the gate (-753.3, -1564.0) |
+| frontier_colonies | 2 red | country 3, hamlet_4: five stalls, six wanted; country 1, Fenothas: landing without a jetty |
+| free_cities | 3 red, 2 planted | country 4, hamlet_5: two gaps of 7.5 m in the wall; country 1, Wilowyn: a tower of the old wall alone; country 4, Pellaven: two gates 18 m apart |
+
+Still to come: test_quarter_things, test_settlement_placement, test_hamlets_whole, test_house_trades, test_settlement_people.
 
 2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
