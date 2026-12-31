@@ -2,7 +2,7 @@
 - branch: claude/prod-quests-esc-trial; run on 2d8746b2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 0 not green; SCRIPT ERROR 0
 
-Taken by GT4. Every DBG line is copied below.
+**All green on 2d8746b2, and Escape closes the talk within the push itself:** before it "open true", straight after `push_input` "handled true open false vis false", and so it stays for sixty frames; "goes on where it stood" is right too. So the red of 76dd2bb5 and 6d6fbaf1 (still open three frames later) does not come here. Whether it is mended since or comes and goes is not told by one run. Every DBG line is below.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
