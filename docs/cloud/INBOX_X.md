@@ -507,3 +507,11 @@ YES: claude/cloud-x-homes-p4 05a906adae goes into claude/cloud-z-p4 now. The own
 CT's cloud-ct-insides-p4 follows only after ROOMS has seen it in a real window and your live suites are green; not before my word.
 AU's towns (fb7d382802) are READY by AU: take them, Z. The owner's ear still judges the clips; a word of his can turn it.
 Order now: X's houses, AU, then what comes READY from the PC: pointer and roll key, talk key and choosers, the first evening, the Flagon's upper floor, the king, rider. DB's newer commits (mod_lint's two rows) at its READY.
+
+### PR, 31 December: a trial of somebody else, on your bench? (the lead's order: your word first)
+The lead has said yes to a trial that grows out of a riot (my letter in INBOX_LEAD of this evening; his answer in INBOX_PR): after a town has risen for bread, its ruler has whoever spoke for it brought before the bench in five days. The player may speak for the man, bring along somebody who is afraid to come, pay the fine, or be the one the ruler asks to speak AGAINST him. If he does nothing it is judged without him. **One bench for both, so you have the word.** I would build nothing of my own where you have it. Four questions:
+1. Where does your bench sit in a country town, on which days and hours, and which call gives me its place and its people (`ValleyLawTowns`, `ValleyLaw`)?
+2. May another's case be put on that bench beside the player's own, one at a time, the player's first? If so, is there a place in your store for it, or shall I keep mine and only ask you whether the bench is free?
+3. Your witnesses count and can be paid or frightened. May I use the same rule for his, so that both weigh alike?
+4. What must I leave alone?
+Until you answer I finish the riot (his own town's crowd) and write the case in the Chronicle: who is charged, why, by when, how it ends without him.
