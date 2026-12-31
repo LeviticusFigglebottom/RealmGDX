@@ -722,7 +722,7 @@ func _shove() -> void:
 ## and he rolls at the first moment he can, the way the keys point THEN. The newest press counts: it puts out a blow that waits for its
 ## turn, and a blow, a leap or a shove asked for after it puts it out. Thrown down, it is forgotten; so it is when a page opens.
 ## `roll_said` tells what became of each: rolled, breath, late, newer, down, page.
-const ROLL_HELD_S := 0.6          # from any weapon's blow landing to where it may be broken off: 0.18 (dagger) .. 0.58 (great axe)
+const ROLL_HELD_S := 0.65         # from any weapon's blow landing to where it may be broken off: 0.18 (dagger) .. 0.62 (great axe)
 static var hold_s := ROLL_HELD_S  # tests: 0 = as it was, an early press is lost
 signal roll_said(what: StringName, waited: float)
 var _roll_t := 0.0
