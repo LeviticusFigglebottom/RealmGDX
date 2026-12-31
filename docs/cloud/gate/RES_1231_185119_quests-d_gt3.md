@@ -1,1 +1,3 @@
-# Result 1231_185119_quests-d_gt3 (taken by GT3, 18:53 UTC: test_orientation_live test_first_evening_keys)
+# Result 1231_185119_quests-d_gt3 (FINAL, closed: nothing run here)
+
+Superseded by 1231_220719_quests-hh: test_first_evening_keys, test_compass_goal and test_your_place run there, on the newer commit (RES_1231_220719_quests-hh_gt3).

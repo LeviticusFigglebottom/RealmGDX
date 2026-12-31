@@ -1415,3 +1415,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 22:06 UTC: GT3 takes of 1231_220549_worldgen-look6-p4 (95e9614c): zz_dbg9. Results in RES_1231_220549_worldgen-look6-p4_gt3.md.
 - 2026-12-31 22:07 UTC: heartbeat (running: 1231_212351_worldgen-whole6-p4_gt3 test_towns_whole_only_shattered_provinces_1_shattered_provinces_2_shattered_provinces_3_shattered_provinces_4, 1231_220409_creatures-p4_gt3 test_creatures, 1231_220409_creatures-p4_gt3 test_lord_rooms; 25 waiting)
 - 2026-12-31 22:07 UTC: GT3 takes of 1231_220719_quests-hh (e44b3e04): test_take_over_lord test_take_over_servant test_take_over_anyone test_your_place test_first_evening. Results in RES_1231_220719_quests-hh_gt3.md.
+- 2026-12-31 22:08 UTC: GT3: quests-b, -d and -i are closed; what was left runs on e44b3e04c8 under quests-hh.
