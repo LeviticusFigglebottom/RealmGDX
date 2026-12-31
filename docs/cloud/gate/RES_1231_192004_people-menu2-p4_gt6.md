@@ -24,6 +24,8 @@ The "18 rows at most" in its summary is the planted page with the rule switched 
 - KN1, KN2 after F5 and F9: whoever has greeted him that day does not greet him again but tells news. That is the new rule's intent, and nobody takes him for a stranger; the rows ask for a second greeting and should ask only that.
 The kinds and ranks are read in the code; what everybody said stands whole below (the SAYS lines).
 
+**test_n_rv_words_e2e on 6b2a4c5a: only GOSSIP is red (two rows), theft, night and court are green; it was green on 30 December.** The test presses "Tell me about someone" (`topic:people`) and wants a line about a real person of the town and others to ask about. The new menu has taken that row off the page on purpose (test_talk_menu MU3 calls it an error if it shows), and asks by name instead, for people he has heard of. So the test is behind the rule; its two rows want to go by a `people:` row now. What is gone with it: a newcomer who has heard of nobody can no longer be told about somebody by asking. Whether that is meant is yours to say.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_talk_menu | 2acc5f7c | pass | 443 | 5.7 | 0 |
