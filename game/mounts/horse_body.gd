@@ -759,34 +759,24 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 
 
 var _lie := Vector2.ZERO
-var _under := PackedFloat32Array()    # the ground at each of those places, as last asked
-var _under_at := Vector2.INF
-var _under_odd := 0
 var _eased_y := INF
 
 
 ## HorseTerrain.stance, for her: (height, pitch) of the ground all along under her at (x, z); `mid`: under her middle.
-## Every other place is asked in every other tick: a question costs as much as the rest of a leg, and in one tick she goes a hand's breadth.
 func _stands_at(x: float, z: float, sh: float, ch: float, mid: float) -> Vector2:
 	var sum := 0.0
 	var turn := 0.0
 	var long := 0.0
 	var draft := MountData.swim_draft_m
 	var half := HorseTerrain.under(BODY_HALF, speed) if all_under else BODY_HALF
-	var anew := _under.size() != HorseTerrain.UNDER or not all_under or _under_at.distance_squared_to(Vector2(x, z)) > 0.16
-	if anew:
-		_under.resize(HorseTerrain.UNDER)
-	# (what was asked a tick ago was asked a step further back: on a hill it has risen with her since)
-	var risen := 0.0 if anew else tan(clampf(_pitch, -0.7, 0.7)) * (Vector2(x, z) - _under_at).dot(Vector2(sh, ch))
-	_under_at = Vector2(x, z)
-	_under_odd = 1 - _under_odd
 	for i in HorseTerrain.UNDER:
+		if i * 2 == HorseTerrain.UNDER - 1:
+			sum += mid
+			continue
+		if not all_under and i > 0 and i < HorseTerrain.UNDER - 1:      # (as it was: her two ends told her pitch)
+			continue
 		var s := half * (2.0 * float(i) / float(HorseTerrain.UNDER - 1) - 1.0)
-		if anew or (i & 1) == _under_odd:
-			_under[i] = _step_vf.surface_at(x + sh * s, z + ch * s) if _step_vf != null else terrain.foot_y(x + sh * s, z + ch * s, draft)
-		else:
-			_under[i] += risen
-		var g := _under[i]
+		var g := _step_vf.surface_at(x + sh * s, z + ch * s) if _step_vf != null else terrain.foot_y(x + sh * s, z + ch * s, draft)
 		if all_under:
 			g = clampf(g, mid - HorseTerrain.UNDER_MOST, mid + HorseTerrain.UNDER_MOST)
 		sum += g

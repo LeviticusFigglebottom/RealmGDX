@@ -1022,7 +1022,7 @@ func _gate_perf(_sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 	hb.place(vm.stable_anchor() + Vector3(-6.0, 0.0, 14.0), PI)
 	# Best of three batches: the box is shared by several agents, a batch can lose the CPU for a while.
 	var ridden := INF
-	var middle := INF                       # (all six places asked in every tick: beside it, in the same run)
+	var middle := INF                       # (the ground asked under her two ends alone, as before 31 December: beside it, in the same run)
 	var idle := INF
 	for _b in 3:
 		HorseBody.all_under = false
@@ -1042,7 +1042,7 @@ func _gate_perf(_sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 		for _i in 300:
 			hb.tick(1.0 / 60.0)
 		idle = minf(idle, float(Time.get_ticks_usec() - t_i) / 300.0)
-	print("    live average %.1f us/tick over %d ticks (riding, calling, standing); ridden gallop %.1f us (six places asked every tick: %.1f); idle %.1f us" % [live, hb.ticks, ridden, middle, idle])
+	print("    live average %.1f us/tick over %d ticks (riding, calling, standing); ridden gallop %.1f us (asked under her two ends alone: %.1f); idle %.1f us" % [live, hb.ticks, ridden, middle, idle])
 	var per := ridden
 	_ok("PERF", "a ridden horse tick costs under 100 us in the valley, a standing one under 10 us", per < 100.0 and idle < 10.0, "ridden %.1f us, idle %.1f us, live average %.1f us" % [per, idle, live])
 	var anim := INF

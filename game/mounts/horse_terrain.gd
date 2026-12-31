@@ -261,7 +261,7 @@ func foot_y(x: float, z: float, swim_draft_m: float) -> float:
 ## Where a beast stands that is `half` metres long before and behind her middle: (the height under her middle, her pitch in rad, up is +),
 ## of the ground all along under her. A road climbs in steps of a quarter of a metre: asked under her middle alone each of them threw
 ## her and her rider up in a twentieth of a second. `h`: (x, z) -> height.
-const UNDER := 6
+const UNDER := 5                   # places, the third under her middle (known already where her height is asked)
 const UNDER_MOST := 0.6            # m from the ground under her middle: a hole or a wall's top under one end is not where she stands
 
 
@@ -278,7 +278,7 @@ static func stance(h: Callable, x: float, z: float, yaw: float, half: float) -> 
 	var long := 0.0
 	for i in UNDER:
 		var s := half * (2.0 * float(i) / float(UNDER - 1) - 1.0)
-		var g := clampf(float(h.call(x + sin(yaw) * s, z + cos(yaw) * s)), mid - UNDER_MOST, mid + UNDER_MOST)
+		var g := mid if s == 0.0 else clampf(float(h.call(x + sin(yaw) * s, z + cos(yaw) * s)), mid - UNDER_MOST, mid + UNDER_MOST)
 		sum += g
 		turn += g * s
 		long += s * s
