@@ -1,12 +1,13 @@
-# Result 1231_214957_people-givers-run-it-FIVE-times_gt10 (part, 4 to come, by GT10)
+# Result 1231_214957_people-givers-run-it-FIVE-times_gt10 (part, 3 to come, by GT10)
 - branch: claude/prod-people-p4 @ 4904c836; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 suites green, 0 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 suites green, 0 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 22:17 UTC: test_town_givers, test_town_givers, test_town_givers, test_town_givers, test_town_givers.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_town_givers (run1) | 4904c836 | pass | 285 | 5.2 | 0 |
+| test_town_givers (run2) | 4904c836 | pass | 281 | 5.1 | 0 |
 
 test_town_givers (run1) @ 4904c836, lines asked for:
 ```
