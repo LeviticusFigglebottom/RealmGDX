@@ -242,6 +242,7 @@ func _talk(key: StringName) -> Dictionary:
 		var at: Vector3 = (inn.get(&"_shot") as Dictionary).get("at", Vector3.INF)
 		if last != Vector3.INF and at.distance_to(last) > 0.05:
 			out.shots += 1
+			print("INFO the lens went from %s to %s; speaking: %s at %s, he at %s; asked %s" % [last, at, panel.get(&"npc"), _npc(key).global_position, (inn.get(&"pc") as PlayerController).actor.global_position, asked.keys()])
 		last = at
 		out.rows.append(String(panel.call(&"speech_text")).right(160))
 		var menu: Array = panel.get(&"_menu")

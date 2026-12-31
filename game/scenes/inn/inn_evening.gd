@@ -1824,6 +1824,10 @@ func _blp_talk_hud() -> void:
 	panel.bind_input(input_binder, local_slot)
 	add_child(panel)
 	panel.choice_selected.connect(func(npc: int, choice: String) -> void:
+		var turned := talk_scenes.turn_page(npc, choice, _offered)      # the page's own rows (TalkMenu)
+		if not turned.is_empty():
+			_show_talk(turned)
+			return
 		if _scene_choice(npc, choice):              # a story's own rows (TalkScenes)
 			return
 		if choice == ValleyStories.ASK_ID:          # cloud MQ: "Anyone need a hand?" of the innkeeper in her own house
@@ -3553,11 +3557,16 @@ func _usual_talk(resp: Dictionary) -> Dictionary:
 	return _with_room(ValleyStories.inn_decorate(self, ValleyErrandTalk.inn_decorate(self, ValleyWaysDown.inn_decorate(self, resp))))
 
 
+var _offered: Dictionary = {}          # what the talk now offers, all of it; the page shows what TalkMenu makes of it
+
+
 ## Whatever is shown on the talk's page comes through here: a scene's rows stand in place of the usual ones while it runs.
 func _show_talk(resp: Dictionary) -> void:
+	var opening := not panel.visible or talk_npc != int(resp.get("npc", talk_npc))
 	talk_npc = int(resp.get("npc", talk_npc))
 	panel.text_scale = float(world_hud.text_scale) if world_hud != null else 1.0
-	panel.show_response(talk_scenes.dress(resp))
+	_offered = resp if bool(resp.get("turned", false)) else talk_scenes.dress(resp)
+	panel.show_response(talk_scenes.page(_offered, opening))
 
 
 ## Speak to somebody of the room: on their scene when one is theirs, else as usual.
@@ -3595,6 +3604,9 @@ func _scene_choice(npc: int, choice: String) -> bool:
 			_room_choice(ask)
 		else:
 			panel.choice_selected.emit(npc, ask)
+	elif resp.has("after"):
+		resp["menu"] = resp["after"]
+		_say_scene(resp)
 	elif bool(resp.get("scene_over", false)) and npc > 0:
 		_say_scene(_usual_talk(resp))
 	else:

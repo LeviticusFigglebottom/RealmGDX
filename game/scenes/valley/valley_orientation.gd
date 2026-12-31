@@ -391,6 +391,7 @@ func tick(_dt: float) -> void:
 		l.step_now[slot] = now
 		l.sync_objective(slot, posmod(vm, 1440))
 	_sync_card()
+	_behind_talk()
 	if _choice != null and not l.offer_pending(slot) and not _choice.is_told():
 		_close_road_choice()      # answered elsewhere (the journal, the card)
 
@@ -1219,6 +1220,17 @@ func ask_road_choice() -> bool:
 static func is_asking(valley: Node) -> bool:
 	var o := valley.get_node_or_null(NODE_NAME) as ValleyOrientation
 	return o != null and o._choice != null and is_instance_valid(o._choice) and not o._choice.is_queued_for_deletion()
+
+
+## A card to read or a question of the road's stands aside while somebody speaks with him, and comes back after.
+func _behind_talk() -> void:
+	if not is_asking(host):
+		return
+	var talk := ValleyTalk.of(host).is_open()
+	var layer := _choice.get_parent() as CanvasLayer
+	if layer.visible == talk:
+		layer.visible = not talk
+		_choice.set_process_input(not talk)
 
 
 func _on_road_choice(id: String) -> void:

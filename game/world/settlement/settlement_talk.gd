@@ -143,6 +143,34 @@ func _store() -> Object:
 	return _book().get("store", null) as Object
 
 
+func _place_id() -> String:
+	return _cur
+
+
+## The place's own talk has something he has not heard yet (the pool of _decorate).
+func menu_ctx() -> Dictionary:
+	var b := _book()
+	return super.menu_ctx().merged({"more_news": (b.get("said", {}) as Dictionary).size() < (b.get("lines", []) as Array).size()})
+
+
+func _asleep(key: String) -> bool:
+	var a := crowd().agent(key) if crowd() != null else null
+	return a != null and a.place_kind == "home" and a.phase == &"indoors" and TalkWords.is_late({"now": _journey_now()})
+
+
+func _at_work(key: String) -> bool:
+	var a := crowd().agent(key) if crowd() != null else null
+	return a != null and (a.place_kind == "work" or (a.stall >= 0 and a.place_kind == "centre"))
+
+
+func _place_rec() -> Dictionary:
+	var sc := crowd()
+	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):
+		if String(t.rec["id"]) == _cur:
+			return t.rec
+	return {}
+
+
 func _service() -> Object:
 	var svc := _book().get("dialogue", null) as Object
 	var we := WeWeatherLife.on(host)
@@ -569,7 +597,7 @@ func _speaker() -> Dictionary:
 		if o.key != talking_key and o.rig != null and o.pos.distance_to(a.pos) < 5.0:
 			others.append(TalkLens.face_of(o.rig))
 	return {"face": TalkLens.face_of(a.rig), "yaw": ResidentTalk.yaw_toward(a.pos, me.global_position),
-		"turn": SettlementCrowd.HEAD_YAW_MAX, "others": others, "skip": [] as Array[RID]}
+		"turn": SettlementCrowd.HEAD_YAW_MAX if sc.sits(a) else PI, "others": others, "skip": [] as Array[RID]}
 
 
 func _speaker_rig(npc: int) -> VoxelRig:
@@ -596,7 +624,9 @@ func _hold_tick(dt: float) -> void:
 	var p := _player_body()
 	if a == null or p == null:
 		return
-	var want := ResidentTalk.yaw_toward(a.pos, p.global_position)
+	if sc.sits(a):
+		return                       # the head comes round, the bench does not
+	var want := _stand_yaw(a.pos, p.global_position)
 	a.yaw = wrapf(ValleyResidents._turn(a.yaw, want, FACE_TURN_RAD_S * dt), -PI, PI)
 
 

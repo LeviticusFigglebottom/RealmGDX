@@ -125,6 +125,8 @@ func _open_card(v: LivingValley, cid: String, want: String) -> bool:
 		return false
 	await LJ.press(self, v, &"interact")
 	if not (want in LJ.card_ids(v)):
+		LJ.press_card(v, "card:more")
+	if not (want in LJ.card_ids(v)):
 		print("  (%s: the card has %s; E would use %s now; he stands %.1f m off)" % [cid, str(LJ.card_ids(v)), str(v.interact_target().get("id", "nothing")), v.player_actor.global_position.distance_to(a.global_position)])
 	return want in LJ.card_ids(v)
 
@@ -345,6 +347,9 @@ func _run() -> void:
 	# LC10: parting ways on the card: words, the body walks off, the band lets them go, they wait in town again.
 	var cid10 := String(_party_ids(v)[_party_ids(v).size() - 1])
 	var n10 := life.spoken.size()
+	if not v.session.deeds.arrest_goal(slot).is_empty():
+		print("  (the watch has come again: %s)" % str(v.session.deeds.arrest_choice(slot, "open")).left(500))
+	await _answer_watch(v, slot)      # (seen once in two runs of 31 Dec: a guard stood there again after the quick load, and his card lay over hers)
 	var card10 := await _open_card(v, cid10, "dismiss")
 	LJ.press_card(v, "dismiss")
 	# Timing, not a fixed frame count: the walking-off body is counted a few frames after the press (it is freed after

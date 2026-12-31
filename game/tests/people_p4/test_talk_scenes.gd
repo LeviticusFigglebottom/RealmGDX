@@ -333,7 +333,7 @@ func _played() -> void:
 	talk.talk_to(npc)
 	talk.choose("scene:row:yes")
 	r = talk.last_response
-	_ok("TS6", _said(r).contains("Bless you") and _ids(r).has("farewell") and _ids(r).size() >= 4 and talk.is_open(), "after the end: her last word, and the usual menu", r)
+	_ok("TS6", _said(r).contains("Bless you") and _ids(r).back() == "farewell" and not _ids(r).any(func(i: String) -> bool: return i.begins_with("topic:") or i.begins_with("menu:")) and talk.is_open(), "after the end: her last word, what the scene still had to sell, goodbye, and no small talk", r)
 	talk.close()
 
 	# TS10
@@ -388,8 +388,8 @@ func _played() -> void:
 	await _secs(0.8)
 	var opened := talk.is_open()
 	r = talk.last_response
-	_ok("TS8", page and quiet == "" and seen and called == "You there!" and prompt.contains("Answer") and not away and opened and _said(r) == "Come and hear this.",
-		"a page open: nobody calls; then she calls, waits while he looks away, opens when he faces her, and does not say it twice", [page, quiet, seen, called, prompt, away, opened, _said(r)])
+	_ok("TS8", page and quiet == "" and seen and called == "You there!" and prompt.contains("Answer") and not away and opened and _said(r) == "You there! Come and hear this.",
+		"a page open: nobody calls; then she calls, waits while he looks away, opens when he faces her, and what she called stands on the page", [page, quiet, seen, called, prompt, away, opened, _said(r)])
 	talk.choose("farewell")
 	await _secs(2.0)
 	_ok("TS8", not talk.is_open() and v.interact_prompt().contains("Talk to"), "left: it does not open again by itself in this visit", v.interact_prompt())
