@@ -1,4 +1,4 @@
-# Result 1231_204527_dungeons-t37-p4_gt4 (part, 20:57 UTC, 3 to come)
+# Result 1231_204527_dungeons-t37-p4_gt4 (part, 20:58 UTC, 3 to come)
 - branch: claude/prod-dungeons-trial37-p4; run on 80673112; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 9 pass, 0 not green; SCRIPT ERROR 0
 
@@ -14,8 +14,8 @@ K1 as he stands; K2 through:1.0; K3 through:1.0;held:1.
 | K3 | GUARD | 0.2 | 12 of 30 | 30 | 20% | 9% | 4.3 | 69 | 41 | 171 | 132 | 106 | 2037 | 293 | 2704 | 1359 |
 | K3 | MIXTURE | 0.2 | 19 of 30 | 30 | 29% | 4% | 3.7 | 90 | 45 | 158 | 115 | 84 | 1721 | 331 | 2338 | 1263 |
 | K1 | GUARD | 0.35 | 28 of 30 | 30 | 55% | 1% | 2.3 | 68 | 26 | 258 | 90 | 49 | 1553 | 234 | 936 | 1286 |
-| K1 | MIXTURE | 0.35 | 29 of 29 (running) | 29 | 62% | 0% | 1.2 | 73 | 50 | 195 | 59 | 32 | 1054 | 161 | 520 | 859 |
-| K2 | GUARD | 0.35 | 23 of 24 (running) | 24 | 53% | 1% | 2.0 | 59 | 20 | 204 | 61 | 28 | 1003 | 165 | 927 | 885 |
+| K1 | MIXTURE | 0.35 | 30 of 30 | 30 | 62% | 0% | 1.2 | 76 | 53 | 202 | 61 | 34 | 1098 | 163 | 532 | 900 |
+| K2 | GUARD | 0.35 | 28 of 30 | 30 | 50% | 1% | 2.3 | 71 | 27 | 255 | 84 | 40 | 1388 | 203 | 1259 | 1190 |
 
 Hero left, king left and draughts are means of the thirty fights; blows and lost health are sums.
 
