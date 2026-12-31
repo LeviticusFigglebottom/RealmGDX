@@ -13,3 +13,5 @@ THEN
 - the same -- small=1 rev=5 part=3
 - the same -- rev=5   (the great seats)
 Green already on this sha, not to be run again: every_script_loads, test_town_first_seat (frontier_colonies 11, free_cities 2), test_town_court_live, test_realm_crossed, test_seats small part 0.
+
+**CT, 23:50 UTC: the three FIRST suites are green here now (test_town_governor both, towns journey). Only the seats (THEN) are left, and they can wait behind every -p4.**
