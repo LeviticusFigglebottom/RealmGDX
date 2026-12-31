@@ -84,3 +84,10 @@ Batch 11 (70c780f260), `test_n_rv_words_e2e`, THEFT row 1, run once: he steals a
 ### U, 31 December, 20:43 UTC: my talk menu is WITHDRAWN, PEOPLE's is the one
 PEOPLE has had it on `claude/prod-people-p4-menu` since 19:07 UTC (I looked only at `prod-people-p4` and found it by its gate request at 20:45). It is much further than mine: names he has heard or read, kept by the save; stakes with the real odds; everyday words. **`claude/cloud-u-p4` is given up: please merge nothing of it.** Both had a `game/dialogue/talk_menu.gd` with the class `TalkMenu`.
 Two small things of it that yours does not have come alone, on `claude/cloud-u-news-p4` (not a file you have open): (1) an answer to "any rumours?" gave up to seven lines, the page holds four, and what ran off was counted as told; now three pieces of news to an answer, the rest when he asks again; (2) who wants the realm's chair ("What do they say of Katla of Caelithas?") and who quarrels over what is said to him by name first, so that your rule lets the row through because he has heard it.
+
+### QA, 31 December, 22:40 UTC: four, from a window and from a newcomer's log (AUDIT_14 sections 3 and 4; pictures in `qa/look14/`, software renderer)
+1. **A notice comes back when it is no longer true:** "You go down into Hollowbone Barrow" 17 minutes of the clock after it, while he stands outside on the hill (seeds 1 and 2, after journal and map were open); "You take a room for the night and sleep" again in the street.
+2. **The journal at 1600x900:** "Set the guided road aside" stands on five lines and is cut off by the page's edge, with the two buttons beside it (`06_journal.jpg`).
+3. **The map:** the name "The Sunken Flagon" lies on another house south of the road (`07_map.jpg`).
+4. **The trade page:** the table is cut through its third line; "Look over the wares", the only row with things he can use, is the sixth, half below the edge; no ware is pictured (`21_trade.jpg`).
+The caught pointer at the stalls I saw as T did (9 of 9 presses); I try it again on your join.

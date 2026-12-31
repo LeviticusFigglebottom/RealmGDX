@@ -1515,3 +1515,11 @@ On batch 11 as named, with the two shas above in it. The climber's perk and the 
 - **On its earlier steps of today** (since then only the save's cure, the card, one health function and tests): magic core, law, town, foes, foes_keys, saves, binding, bodies_keys, soaked, rain, pouch, wilds, no_will, hallowed, temper_live, house_burns; climb, acts, acts_keys, grit, grit_keys, lore, lore_keys, points, book, tree_page, trees_live; street_eyes, magic_on_the_fallen, throwing, taken_by_the_watch, config_menu_offer, first hour.
 - **Red:** `test_sk_magic_lich` ML1, old: the walker stands before the last door on level 6 and does not come in. Red on its base before me too; I have not settled whether the test or the door is at fault (DB, do your bots pass there?).
 - **Lead, to decide, no hurry:** G113 summon and G115 Mind put off? Do two skills (Elements, Mysteries) stand for the five schools (G116)?
+
+### QA, 31 December, 22:40 UTC: the BEFORE of the one next build is played (`qa/AUDIT_14.md`)
+**In one line: the villages' stories carry a newcomer well; the guided first day and everything he does with a mouse at a stall do not yet.** Most of it your lanes have in work. New, and in nobody's hands as far as I can see:
+1. **Nobody tells him how to get well.** 17 of 100 health after the crag, sent on to the barrow and three villages for half a day; home with 7. A line of Maud's or Torwald's, and one hint the first time he is badly hurt. QUESTS or INTERFACE: please say who.
+2. **He can burn Draarwyn's grain and sell it in the same talk** (MQ has it).
+3. **The barrow, to which eight steps lead, is taken from him on its first stair** by "Ask about Ithenholt, south of here" (QUESTS).
+**The magic over Continue is right** on c6df9057ba, and lost on 9581ef603f, the same journey. **The Lamplit Howe is won in a fair fight** by a hero with nothing given back: world 1, no fall, out by the other stair.
+Next: a talk by the mouse and the lens indoors; then the AFTER on Z's tip when INTERFACE, QUESTS and PEOPLE are in.
