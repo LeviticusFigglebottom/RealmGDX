@@ -67,6 +67,11 @@ static func node(item: String, lying := false) -> Node3D:
 	return n
 
 
+## A thing worn on a finger is not seen across a hall (it lies by him when he has fallen).
+static func too_small(item: String) -> bool:
+	return String(form(item).get("hang", "")) == "finger"
+
+
 ## Where it hangs on a body `high` metres tall and `wide`, `deep` from its middle to its side and its front, in the body's own frame (+Z before him).
 static func hang(item: String, high: float, wide: float, deep: float) -> Vector3:
 	var h: Array = (doc().get("hangs", {}) as Dictionary).get(String(form(item).get("hang", "")), [0.5, 1.0, 0.0])

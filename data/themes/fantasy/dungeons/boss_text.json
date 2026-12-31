@@ -4,7 +4,9 @@
  "theme": "fantasy",
  "doc": "The words of the boss fights (data/dungeons/db/bosses.json, by boss id): names, the lines a fight says (intro, each phase, each signature wind-up and its answer once the weakness is known, the room's actions), where the weakness is learnt (rumour, book, survivor), the other ways out and what the towns say after; `fallen`: what the screen says of his people, what the nearest town says and what stands on the slayer's page once he is slain. `cues` names the sound and the look each phase's tell wants (the PC draws and voices them; docs/cloud/db/BOSSES.md). Tokens: {name} the boss's name, {given} its given name, {body} the body the plan fielded (lower case), {place} the dungeon, {near} the town, {cost} a price. Read by game/world/dungeons/db/db_boss_book.gd; DbBossBook.lint finds every boss without its lines.",
  "generic": {"reads": {"parry": "Meet it: a blow like that can be turned.", "dodge": "No guard will hold that. Get clear.", "turn": "Turn your face away.", "hide": "Get behind something that will stand it.",
-      "turned": "It was a feint!"}, 
+      "turned": "It was a feint!"},
+  "short": {"parry": "Meet it!", "dodge": "Get clear!", "turn": "Look away!", "hide": "Take cover!"},
+  "feint_lesson": "{name} feints: one blow begins, and another falls. Watch until it is on its way.",
   "title_unnamed": "the {body} of {place}",
   "known_intro": "You remember what you were told: {known}",
   "record_prompt": "[@interact] Read {what}",
@@ -54,8 +56,8 @@
  "bosses": {
   "blight_source": {
    "names": [
-    "Osric Vane",
-    "Physician Maud Harrow",
+    "Emeric Strood",
+    "Physician Ibb Tansley",
     "Aldous Crake",
     "Sister Ivetta"
    ],
@@ -233,7 +235,7 @@
    "names": [
     "Aldous",
     "Reynard",
-    "Isolde",
+    "Adelisa",
     "Marguerite",
     "Godfrey",
     "Ermengarde"
@@ -355,14 +357,15 @@
    "slain": "{name} goes down across the bellows. The forge gives one long breath and dies with it."
   },
   "barrow_king": {
-   "names": ["Hrodgar", "Eadwulf", "Osric", "Wigmund", "Aelfhere", "Beornoth"],
+   "names": ["Hrodgar", "Eadwulf", "Oswin", "Wigmund", "Aelfhere", "Beornoth"],
    "epithets": ["the Barrow-King", "the Ring-Giver", "the Oath-Keeper", "Under-Lord"],
    "intro": "{name} rises from the high seat, the grave-gold still on his brow. \"Who comes to my hall unbidden?\"",
    "phases": ["", "\"Rise, my hearth-men. Rise and hold the hall!\" The niches in the walls are full of moving bones.", "{name} pinches out the grave-candles with his fingers. \"In the dark I am king still.\""],
    "tells": {"heavy": "{name} lifts the old blade high over his head with both hands.", "sweep": "{name} drags the blade back low along the flagstones: it will sweep."},
    "answer": {"heavy": "His ring hand is open now: strike before it falls.", "sweep": "Step in under it; the old oath-ring leaves his left side bare."},
    "cues": [{"sound": "iron_scrape_on_stone", "visual": "frost_creeping_from_feet"}, {"sound": "horn_call_muffled", "visual": "niche_dust_bursts"}, {"sound": "candle_hiss_out", "visual": "eyes_kindle_blue"}],
-   "weakness": {
+   "hall": {"calls": "Along the walls the dead men lift their heads. The oars come down on the stone, all together.", "groans": "Over the ship the old mast groans, and leans."},
+      "weakness": {
     "record": "The grave-warden's tally says: \"He was burned once and did not rise for a hundred years. And mark this: when he lifts his blade his ring hand opens, and he is open with it.\"",
     "survivor": "\"He let me live to tell it. Fire, he hates fire. And watch his hand, the one with the ring: when it opens, go in.\"",
     "rumour": "",
@@ -399,7 +402,7 @@
    "slain": "{name} comes apart in a slither of bone and dust, and the pages it held blow out across the floor."
   },
   "bandit_captain": {
-   "names": ["Garret", "Black Wat", "Corvin", "Haskel", "Roderick", "Osric"],
+   "names": ["Garret", "Black Wat", "Colman", "Haskel", "Roderick", "Radulf"],
    "epithets": ["One-Ear", "the Knife", "Halfhand", "of the Crooked Road", "Redcap"],
    "intro": "{name} kicks a stool out of the way. \"Well. You've come a long way to die in my house.\"",
    "phases": ["", "{name} puts two fingers to the mouth and whistles: the side doors bang open.", "{name} kicks the lamp over into the straw. \"If I burn, you burn.\""],
@@ -424,7 +427,7 @@
    "slain": "{name} goes down on the bad knee, and does not get up."
   },
   "smuggler_queen": {
-   "names": ["Sabine", "Ysolde", "Marta", "Ondine", "Kestrel"],
+   "names": ["Sabine", "Ysolde", "Nerys", "Ondine", "Petrel"],
    "epithets": ["of the Low Tide", "Salt-Hand", "the Lantern", "No-Name"],
    "intro": "{name} sets down the ledger. \"You're not the watch. That's worse for you, or better. Shall we see which?\"",
    "phases": ["", "{name} hauls on the sluice chain and the sea comes in across the floor.", "\"Lads! Earn your share!\" Her crew come out of the dark with hooks."],
@@ -450,6 +453,7 @@
     "greets": "{name} does not get up. \"You're not the watch. That's worse for you, or better. Sit, or don't. The tide turns either way.\"",
     "phases": ["", "The sand has run through. Black water comes in across the floor, and {name} knows to the finger how high.", "The floor is gone. {name} is on the quay already, her chain in both hands. \"Up here, or under. Choose.\""],
     "tells": {"chain": "{name} flicks the hook-chain round once, low: it will take your feet.", "cutlass": "{name} reverses the cutlass and steps in close.", "hook": "{name} swings the hook over her head, and looks at the boards you stand on."},
+    "signs": {"hook": "Off the boards!"},
     "answer": {"chain": "From a step up it goes under your feet.", "cutlass": "She steps in blind on her bad eye side: meet her there.", "hook": "Off the boards! It will stick in the wood, and she will not let go of it."},
     "cues": [{"sound": "chain_rattle_whirl", "visual": "glass_turned"}, {"sound": "sluice_gate_groan", "visual": "water_sheet_across_floor"}, {"sound": "sluice_gate_groan", "visual": "floor_under_water"}],
     "sticks": "The hook bites into the wood, and she hangs on to it.",
@@ -514,6 +518,7 @@
     "intro": "One of the pillars breathes out.",
     "phases": ["", "The {body} looks at the hole in the roof, and at its hands. It will not strike at the stone again. But it still cannot stop once it runs.", "The {body} puts both arms round a pillar and tears it out of the floor. The roof there groans, and holds, for now."],
     "tells": {"fists": "The {body} raises both fists over its head.", "swing": "The {body} turns at the hips, one arm out behind it.", "charge": "The {body} lowers its head and scrapes the floor with one foot.", "club": "The {body} swings the pillar back, low, the length of a cart along the floor."},
+    "signs": {"charge": "Step aside!"},
     "answer": {"fists": "Off the line, and let the pillar behind you have it.", "swing": "Meet it with your shield, or put a pillar between you.", "charge": "Stand before a pillar, and at the last do not be there.", "club": "Out of its reach, and then away from what the blow throws up."},
     "cues": [{"sound": "deep_grunt_breath", "visual": "pillar_unfolds"}, {"sound": "pillar_crack", "visual": "daylight_through_roof"}, {"sound": "roof_tremble", "visual": "pillar_torn_out"}],
     "arrives": "",
@@ -800,7 +805,7 @@
    "slain": "The {body} falls, and the hum dies with it."
   },
   "gaoler": {
-   "names": ["Harl", "Mother Crane", "Dunstan", "Grieve"],
+   "names": ["Crask", "Mother Crane", "Dunstan", "Grieve"],
    "epithets": ["the Turnkey", "Keeper of the Pit", "the Long Key"],
    "intro": "{name} jangles the great ring of keys. \"Another one for the pit. Go easy, and I'll give you a cell with a window.\"",
    "phases": ["", "{name} rings the alarm-chain: the turnkeys come running.", "{name} kicks the brazier into the pit; the cells go dark."],
@@ -889,7 +894,7 @@
    "slain": "{name} withers into a heap of dry thorns."
   },
   "sapper_captain": {
-   "names": ["Captain Brann", "Captain Edda", "Captain Joss", "Captain Vell"],
+   "names": ["Captain Brann", "Captain Edda", "Captain Joss", "Captain Stroud"],
    "epithets": ["of the Old Siege", "the Mole", "Who Never Surrendered"],
    "intro": "{name} looks up from a map nailed to the timbers. \"The war's over? No one told me. No one tells sappers anything.\"",
    "phases": ["", "{name} puts a match to a fuse: the tunnel roof is coming down.", "\"Up, lads! Up and at them!\" His sappers come at you from the side galleries."],
@@ -911,7 +916,7 @@
    "slain": "{name} falls among the tunnel props, and the old siege ends with him."
   },
   "cult_hierophant": {
-   "names": ["Brother Aulus", "Sister Merrow", "the Hierophant Tavin", "Mother Ysra"],
+   "names": ["Brother Aulus", "Sister Avice", "the Hierophant Tavin", "Mother Ysra"],
    "epithets": ["the Voice Below", "Keeper of the Rite", "the Unblinking"],
    "intro": "{name} spreads both arms before the altar. \"You come at the hour of the rite. That is no accident.\"",
    "phases": ["", "{name} chants and the standing stones round the room kindle: a ward closes about the altar.", "{name} calls the faithful from the cells and snuffs the sanctuary lamps."],
@@ -932,6 +937,6 @@
     "page": "{name} is dead across the altar in {place}. The rite was not finished, and nothing came."},
    "slain": "{name} falls across the altar, and the rite is broken."
   },
-    "vault_warden": {"title": "the Vault Warden", "intro": "The stone cracks along his shoulders. {name} steps down off his plinth and brings the halberd round.", "phases": ["", "{name} lets the great shield fall. Both hands go to the haft."], "tells": {"overhead": "{name} raises the halberd straight up over his crest.", "left_cut": "{name} draws the halberd back past his left shoulder.", "right_cut": "{name} draws the halberd back past his right shoulder.", "thrust": "{name} levels the point at your chest and sinks behind it.", "great_sweep": "{name} turns his whole back into it, the blade low and far behind him."}, "answer": {"overhead": "Step aside from it: it cannot turn once it falls.", "left_cut": "Catch it on your guard.", "right_cut": "Catch it on your guard.", "thrust": "One step off its line and it finds nothing.", "great_sweep": "No guard holds that. Get back out of its reach."}, "cues": [{"sound": "stone_grind_step", "visual": "dust_from_joints"}, {"sound": "shield_falls_on_flagstones", "visual": "visor_burns_amber"}], "weakness": {"rumour": "\"He is slow in the light, that one. Set the vault's braziers burning before you wake him, and strike while his arm is still going up.\"", "known": "he is slower where the braziers burn, and open while his arm goes up."}, "endings": {}, "fallen": {"people": "", "town": "They say the old warden of {place} went down on one knee to you. He never did that for the king. The king was very short about it.", "page": "The warden of {place} gave up the seal, on one knee. The vault has a new keeper."}, "slain": "{name} goes down on one knee and holds out his iron seal. The vault is yours."}
+    "vault_warden": {"title": "the Vault Warden", "intro": "The stone cracks along his shoulders. {name} steps down off his plinth and brings the halberd round.", "phases": ["", "{name} lets the great shield fall. Both hands go to the haft."], "tells": {"overhead": "{name} raises the halberd straight up over his crest.", "left_cut": "{name} draws the halberd back past his left shoulder.", "right_cut": "{name} draws the halberd back past his right shoulder.", "thrust": "{name} levels the point at your chest and sinks behind it.", "great_sweep": "{name} turns his whole back into it, the blade low and far behind him."}, "signs": {"thrust": "Step aside!", "great_sweep": "Get back!"}, "answer": {"overhead": "Step aside from it: it cannot turn once it falls.", "left_cut": "Catch it on your guard.", "right_cut": "Catch it on your guard.", "thrust": "One step off its line and it finds nothing.", "great_sweep": "No guard holds that. Get back out of its reach."}, "cues": [{"sound": "stone_grind_step", "visual": "dust_from_joints"}, {"sound": "shield_falls_on_flagstones", "visual": "visor_burns_amber"}], "weakness": {"rumour": "\"He is slow in the light, that one. Set the vault's braziers burning before you wake him, and strike while his arm is still going up.\"", "known": "he is slower where the braziers burn, and open while his arm goes up."}, "endings": {}, "fallen": {"people": "", "town": "They say the old warden of {place} went down on one knee to you. He never did that for the king. The king was very short about it.", "page": "The warden of {place} gave up the seal, on one knee. The vault has a new keeper."}, "slain": "{name} goes down on one knee and holds out his iron seal. The vault is yours."}
   }
 }

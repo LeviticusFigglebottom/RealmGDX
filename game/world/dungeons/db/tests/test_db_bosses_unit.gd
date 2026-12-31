@@ -144,6 +144,7 @@ func _initialize() -> void:
 		"phase_1_threshold": func(d: Dictionary, _t: Dictionary) -> void: d.bosses[0].phases[1]["at"] = 1.5,
 		"text_no_tell": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.barrow_king.tells as Dictionary).erase("sweep"),
 		"text_no_weakness_line": func(_d: Dictionary, t: Dictionary) -> void: t.bosses.barrow_king.weakness["record"] = "",
+		"namesake": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.blight_source.names as Array).append("Physician Maud Harrow"),
 		"named_without_names": func(_d: Dictionary, t: Dictionary) -> void: t.bosses.barrow_king["names"] = [],
 		"text_ending_rest_no_prompt": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.barrow_king.endings.rest as Dictionary).erase("prompt"),
 		"text_cues_count": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.barrow_king.cues as Array).pop_back(),
@@ -399,7 +400,7 @@ func _initialize() -> void:
 	var bg2 := fnt.windup(6, 0.6, false)
 	_ok([dk1, dk2, bg1, bg2].all(func(w: Dictionary) -> bool: return (w.into as Dictionary).is_empty()), "BU14 none in the dark, none where the place is for beginners")
 	# ---------------------------------------------------------------- BU42: learn, use, change
-	var lords := (DbBossBook.data().bosses as Array).filter(func(b: Dictionary) -> bool: return b.has("hall"))
+	var lords := (DbBossBook.data().bosses as Array).filter(func(b: Dictionary) -> bool: return b.has("hall") and (b.hall as Dictionary).has("phases"))      # (the barrow king fights in his hall by his own parts)
 	var odd: Array = []
 	for b: Dictionary in lords:
 		odd.append_array(DbBossBook.learn_use_change(b))

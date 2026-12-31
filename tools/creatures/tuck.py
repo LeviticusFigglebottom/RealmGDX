@@ -158,7 +158,7 @@ EVENTS = ("pillar", "rise", "scrape", "charge", "tear", "to_stone", "glide", "la
 
 
 # what he does of himself: this is how tall and wide he is
-OWN = ("stand", "walk", "run", "rest", "idle", "notice", "signature", "rear", "strike", "rear2", "strike2", "blow", "feint", "gaze", "breath", "mend", "hurt", "reel", "dead", "fly")
+OWN = ("stand", "walk", "run", "guard", "guard_walk", "guard_side", "rest", "idle", "notice", "signature", "rear", "strike", "rear2", "strike2", "blow", "feint", "gaze", "breath", "mend", "hurt", "reel", "dead", "fly")
 
 
 def needs(spec):
