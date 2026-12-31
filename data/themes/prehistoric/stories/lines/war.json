@@ -38,7 +38,7 @@
       "title": "Band Meat",
       "body": "{recruit} has been fighting a strip of dried meat with a flint and losing. \"Fourteen days of this. They say {enemy}'s lot eat worse. Can't see how.\" Raw palms from the throwing pole, a scratched message-stick in the shirt that nobody at this fire can read. \"The old spear drills again at dusk. Anyone who wants to live, the old spear says. The rest of us are throwing knucklebones for a dead man's boots.\"",
       "task": "spend the day in camp with {recruit}",
-      "journal": "The band camps at the spear ground. {recruit} shares your fire and your meat.",
+      "journal": "You put your hand on the rock. {sergeant} wants the band in camp at the spear ground, and {recruit} has kept you half a fire.",
       "choices": {
         "drill": {"text": "Drill at dusk with the old spear.",
                   "hint": "A week of aching. Steadier in the line when it counts. Nobody at the fire gets to know you.",
@@ -55,8 +55,8 @@
     "march": {
       "title": "The Camp by the Trail",
       "body": "Three days of trail dust. {sergeant} works the band like a dog works reindeer. At a gatherers' camp by {village} the word comes down from the war leader: strip it. The nut store, the goat, the hut poles for firewood. A woman stands by her fire holding a digging stick she has never once swung at a person. {sergeant} looks at you. \"Orders. Unless you'd like to tell the war leader the band eats moss.\"",
-      "task": "speak to {sergeant} about the gatherers' camp",
-      "journal": "The band has come as far as {village}. There is an order to strip a gatherers' camp there.",
+      "task": "hear today's order from {sergeant}",
+      "journal": "The band marches on {enemy}, by way of {village}. {sergeant} leads your ten, and hands on the orders.",
       "choices": {
         "strip": {"text": "Take everything. The war leader said.",
                   "hint": "The band eats tonight. The camp does not eat this winter, and the trail remembers.",
@@ -78,7 +78,7 @@
       "title": "The Night Before",
       "body": "Fires along the south trail; theirs on the far ridge, and more of them. {captain} has scratched the ground in the ash with a stick and drinks something from a skin that is not water. \"At first light {foe} comes down that slope, and we hold this trail or we don't. I need a line that doesn't break when the horns blow.\" The war leader studies you like a beast at a trading. \"Will yours?\"",
       "task": "tell {captain} how you will fight",
-      "journal": "The bands face each other on the south trail. {captain} wants a line that holds.",
+      "journal": "{sergeant} says that the bands will meet on the south trail, past {village}. The night before, {captain} asks every ten how they mean to stand.",
       "choices": {
         "hold": {"text": "Stand in the line and hold.",
                  "hint": "Drill, a good hide coat, a friend beside you and hired spears on the flank all make it likelier. Lose, and everyone runs.",
@@ -98,8 +98,8 @@
     "won": {
       "title": "The Trail Held",
       "body": "They broke on the second rush. {captain} is alive, bloody to the elbow, grinning like a fool. \"You held. Kneel down; get up a leader of ten.\" Then, quieter: \"Forty of theirs tied in the hollow. We can't feed them, and I won't send them back to {foe} to fight us again. See to it before we walk on their palisade.\" A digging stick leans on a sledge. Nobody explains the digging stick.",
-      "task": "tell {captain} what becomes of the captives",
-      "journal": "The trail held. {captain} made you a leader of ten, and gave you the captives to see to.",
+      "task": "hear what {captain} wants now that the trail is held",
+      "journal": "The trail held, and your ten with it. {captain} is asking for whoever kept the line.",
       "choices": {
         "obey": {"text": "See to it. Quietly.",
                  "hint": "The captives never reach {enemy}. Neither will any mercy you might want later.",
@@ -118,7 +118,7 @@
       "title": "Outside Their Palisade",
       "body": "Five days outside their ring of stakes on the hill. Under a white hide, {foe} comes out to talk: alone, thin, very calm. \"Your war leader wants to rush us. You'll lose half your people in the ditch, then do things among our huts your songs leave out.\" A glance at the red stripe on your arm. \"Or you carry terms back to your chief. Ours are honest. Yours, I'm told, are not.\"",
       "task": "hear {foe}'s terms",
-      "journal": "Outside {enemy}'s palisade, {foe} has come out under a white hide to talk.",
+      "journal": "You go on with the band to {enemy}'s palisade, and sit down outside it. {foe} leads inside, and would sooner talk than starve.",
       "choices": {
         "storm": {"text": "Tell {foe} the answer is the ditch.",
                   "hint": "Their hill falls and burns, and a lot of your friends with it. Lose, and you run home with them on your heels.",
@@ -139,7 +139,7 @@
       "title": "The Rout",
       "body": "{recruit} comes over the stone crossing on a stranger's shoulder, one leg wrapped in a hide that used to be someone's. \"They broke us. Just like that. A line, and then...\" A shrug that hurts. \"They're three days behind. {home} hasn't a stake worth the name. Someone has to get the meat onto the racks. And someone,\" a grin with no joy in it, \"has to carry me.\"",
       "task": "help {recruit}, who has a bad leg",
-      "journal": "The band broke. {recruit} is at the stone crossing with a bad leg, and {enemy} are three days behind.",
+      "journal": "Your side broke and ran for home. {recruit} is somewhere behind with a bad leg, and has to come over the stone crossing.",
       "choices": {
         "carry": {"text": "Carry {recruit} home on your back.",
                   "hint": "Slow. Your friend lives; you reach {home} with the raiders close behind and the meat still out.",
@@ -161,7 +161,7 @@
       "title": "Behind the Drying Racks",
       "body": "{sergeant} is counting meat strips with a flint, notching the rack post. \"Eleven days of meat. Twelve if we stop feeding the dogs. Fifteen if we eat them.\" Enemy fires ring the meadows. \"Someone at the chief's fire wants to talk terms. Someone else wants to slip out at night and burn their stores. And somebody,\" the flint stops, \"has been asking the watch which part of the stakes is weakest.\"",
       "task": "ask {sergeant} how the camp can hold out",
-      "journal": "{home} is ringed. {sergeant} counts the meat behind the drying racks.",
+      "journal": "{enemy} have come after you, as far as {home}. {sergeant} has taken over the drying racks, and wants everybody who can count or carry.",
       "choices": {
         "sally": {"text": "Lead the night raid on their stores.",
                   "hint": "Burn their meat and they must talk. Fail, and the stakes are open behind you. Drill and friends help; full racks help more.",
@@ -179,7 +179,7 @@
       "title": "The Old Spear Finds People",
       "body": "You get as far as the stone crossing. {sergeant} is sitting on a boulder eating a crab apple, spear across both knees. \"Told you. I find people.\" Another bite. \"The war leader wants you cast out into the cold, for the look of it. I want you back in the line, because I'm short. You want to go home. We can't all have what we want.\"",
       "task": "answer {sergeant} for running away",
-      "journal": "You ran. {sergeant} was waiting at the stone crossing.",
+      "journal": "You ran. {sergeant} once said that people can be found, and every trail home goes over the stone crossing.",
       "choices": {
         "fight": {"text": "Take up your spear. Get past {sergeant}.",
                   "hint": "Win and you're free, and hunted. Lose and you're dragged back to the stakes with a thong for a collar.",
@@ -200,7 +200,7 @@
       "title": "The Peace Fire",
       "body": "{envoy} has ochre on both wrists and a face like a shut bag. \"They give back the south trail berry grounds and a child to foster. We give up the meadow claim and a child to foster. Nobody wins. That is how you know it's a peace.\" The talking stick is held out, not to you. \"I need a spear-carrier to stand at the fire and say the band wants this. Or say it doesn't, and we all go on dying. Which are you?\"",
       "task": "speak for the spears before {envoy}",
-      "journal": "{envoy} has terms with {enemy} at the chief's fire, and needs a spear-carrier's voice.",
+      "journal": "There is to be talk of peace, at the chief's fire. {envoy} won't begin without a spear-carrier, and you are the one they sent.",
       "choices": {
         "back": {"text": "Say it at the fire: the band wants peace.",
                  "hint": "The war leaders will call you soft to your face. The chief still has to be persuaded.",
@@ -221,7 +221,7 @@
       "title": "The Chief's Hand",
       "body": "{ruler} hears the terms twice, then looks at the smoke hole for a long while. \"Those meadows were my grandmother's. I'm to give them away because a spear-carrier is tired?\" The voice cracks; anger or grief, it's hard to tell. \"Tell me why I shouldn't cast the go-between out and beat the drum again. Tell me what my people get for our dead.\"",
       "task": "speak to {ruler} about the peace",
-      "journal": "{ruler} holds the chief's staff and the last word on the peace with {enemy}.",
+      "journal": "You have spoken for the terms, and {envoy} carries them. They are worth nothing until {ruler} lays the chief's staff on them.",
       "choices": {
         "truth": {"text": "Tell {ruler} who is still alive because of it.",
                   "hint": "A chief's pride against a spear-carrier's word. Friends in the line, mercy shown and an oath sworn all count. Fail, and the war goes on.",
@@ -238,7 +238,7 @@
       "title": "The War Leader's Stripe",
       "body": "{sergeant} drops a war leader's red cord on the drum. \"{captain}'s finished. Dead, or near enough, it doesn't matter to the cord.\" A spit. \"The chief says it goes to whoever the spears will follow. Spears say you. I say you're green as spring moss. But the spears are right more often than I am, and I'd rather not lead. Leading's how you end up on the drum.\"",
       "task": "take the war leader's cord from {sergeant}, or not",
-      "journal": "{captain} is gone. {sergeant} has the war leader's cord at the spear ground, and holds it out to you.",
+      "journal": "{captain} is gone, and the spears have been saying your name. {sergeant} has the war leader's cord.",
       "choices": {
         "wall": {"text": "Take the cord. Walk on their palisade.",
                  "hint": "Your orders now, your dead too. The band goes back south to finish it.",

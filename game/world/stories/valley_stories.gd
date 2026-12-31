@@ -371,10 +371,14 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 		(hud as Object).set(&"goal_point", point)
 
 
-## Where to go next, said by the one he spoke to. A place says nothing (the den in the hills): then it is only told.
-static func next_words(spoke: Dictionary, next: Dictionary, where: String, when: String) -> String:
-	var id := "next_meeting_told" if String(spoke.get("kind", "")) == "site" else ("next_meeting_self" if spoke.get("name", "") == next.get("name", "") else "next_meeting")
-	return StoryEngine.word(id, {"speaker": String(spoke.get("name", "")), "who": String(next.get("name", "")), "where": where.left(1).to_upper() + where.substr(1), "when": when})
+## Where to go next, and because of what: the stage's journal sentence says who sends him or which deed of his leads there (`why`), then who,
+## where and when. The one he spoke to does not say it: half of them would never have ("Look for ...", said the man he had just fought).
+static func next_words(why: String, next: Dictionary, where: String, when: String) -> String:
+	var way := StoryEngine.word("next_meeting", {"who": String(next.get("name", "")), "where": where.left(1).to_upper() + where.substr(1), "when": when})
+	return way if why == "" or planted_no_cause else why + "\n\n" + way
+
+
+static var planted_no_cause := false      # tests: as it was, the next one's name and place, and no reason to go there
 
 
 ## A meeting he has waited for is told once when its day and hour come: while the guided road holds the goal line nothing
@@ -849,11 +853,9 @@ func choose(lv: Node, id: String) -> Dictionary:
 			# play: the one who spoke says where to go next, and when (the next meeting may wait days)
 			var nst := e.stage_of(nrun)
 			var ncast: Dictionary = (nrun["cast"] as Dictionary).get(String(nst.get("who", "")), {})
-			var was: Dictionary = ((StoryEngine.line(line_id).get("stages", {}) as Dictionary).get(String(res.get("stage", "")), {}) as Dictionary)
-			var spk: Dictionary = (nrun["cast"] as Dictionary).get(String(was.get("who", "")), {})
 			var where := StoryEngine.where_of(nst)
 			var wait_left := maxi(0, e.due_day(nrun) - e.day)
-			var j := next_words(spk, ncast, where, when_words(wait_left))
+			var j := next_words(e.fmt(slot, nrun, String(nst.get("journal", ""))), ncast, where, when_words(wait_left))
 			var ways: Array = [_choice("close", StoryEngine.word("leave"))]
 			var al: Dictionary = nst.get("along", {})
 			if not al.is_empty() and wait_left > 0:

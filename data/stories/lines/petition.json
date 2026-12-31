@@ -126,7 +126,7 @@
       "title": "The Register",
       "body": "{clerk} finds the place at once, which is the worst of it. A finger goes along the line. \"'Begs to be let off forty loads.' And here, in the capital's hand: 'Forty loads. Granted.'\" The finger stops. \"Somebody was tired. One word. It happens. It can be put right: one sends it back with a covering letter, and in seven years...\" {clerk} doesn't finish, and shuts the book very gently.",
       "task": "ask {clerk} to look up the old petition",
-      "journal": "{clerk} keeps the register at the realm hall door, and can see the mistake as well as anybody.",
+      "journal": "{writer} says that there's a register of what was asked. {clerk} keeps it, at the door of the realm hall.",
       "choices": [
         {
           "id": "say",
@@ -177,7 +177,7 @@
       "title": "What to Pack",
       "body": "{kin} has a bag on the table with two shirts in it, and is taking one of them out again. \"One shirt is for a day,\" says {kin}. \"Two is for a week. If I put in the winter coat, then I know something.\" The coat is on its hook. \"It was about the boy, that letter. The slope came down on him at the quarry, with the last load. He was nine. We never asked them for money. We asked them to stop wanting it.\"",
       "task": "ask {kin} what the family means to do",
-      "journal": "{kin} is packing for {writer}, at the back-lane cottage, and can't decide about the coat.",
+      "journal": "{writer}'s family are packing, and {writer} is not to notice. {kin} is at it now, in the back-lane cottage.",
       "choices": [
         {
           "id": "try",
@@ -214,7 +214,7 @@
       "title": "Forty Loads, in the Grass",
       "body": "The quarry is a bowl of wind with one old hand in it. {mason} hears you out and walks off, so you follow. Behind the second face the grass is long, and under the grass there are corners. \"Forty loads,\" says {mason}. \"Cut, squared, and marked for {realm}. We had it all ready, that winter, and then we waited for the wagons.\" A boot scrapes the moss off a crown cut in the stone. \"I expect they forgot. It's a big country. I haven't liked to sell them.\"",
       "task": "ask {mason} what became of the forty loads",
-      "journal": "{mason} is still at the quarry, up the north road, and may know what became of the forty loads of seven years ago.",
+      "journal": "You have heard that the forty loads were cut, seven years ago. {mason} is still up at the quarry, and would know what became of them.",
       "choices": [
         {
           "id": "rub",
@@ -255,7 +255,7 @@
       "title": "The One Who Carries It Out",
       "body": "{officer} has six soldiers and an empty wagon, and has sat down on the bank to take both boots off. \"From the town? Good. Is it to be the stone, or the other thing?\" There is a sheaf of papers, tied with string. \"I've eleven of these this month. One is about a river. I'm to arrest it.\" A long look at the road. \"I don't write them. I bring back what it says, and somebody counts it, and it's right or it isn't.\"",
       "task": "speak to {officer} about the order",
-      "journal": "The soldiers who bring the order to {home} have stopped on the east highroad. {officer} leads them.",
+      "journal": "You have found the stone. {officer} brings the order for it, and has stopped with the soldiers on the east highroad.",
       "choices": [
         {
           "id": "ask",
@@ -317,7 +317,7 @@
       "title": "In Their Voice",
       "body": "There is one candle behind the granary, and {clerk} holds it so that it lights neither of you. The sheet is good and the seal is real. \"It has to sound like them,\" says {clerk}. \"Don't be clear, whatever you do. If it's clear, they'll know.\"",
       "task": "tell {clerk} what to write",
-      "journal": "{clerk} will be behind the granary at dusk with a clean sheet and the seal. You are to bring the words.",
+      "journal": "{clerk} has left you a clean sheet, and will be behind the granary at dusk with the seal. You are to bring the words.",
       "choices": [
         {
           "id": "plain",
@@ -361,7 +361,7 @@
       "title": "Who Will Carry?",
       "body": "You ask them at dusk, because by day everybody has a reason. {writer} stands beside you and looks at the ground. Forty loads, four carts, the whole of the night and the next. Somebody at the back says that the capital never did anything for them. Somebody else says that {writer} sat up with their mother, the winter she died, and that this isn't the capital.",
       "task": "help {writer} ask the town to carry the stone",
-      "journal": "At dusk the town will be on the green. Somebody has to ask it to carry forty loads of stone down from the quarry.",
+      "journal": "You said that people could carry it. At dusk the town will be on the green, and somebody has to ask them.",
       "choices": [
         {
           "id": "first",
