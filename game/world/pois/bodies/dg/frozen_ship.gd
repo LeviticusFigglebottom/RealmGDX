@@ -237,7 +237,7 @@ static func _crew(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: D
 				o.box("lamp", Vector3(side * 0.7 - 0.07, ICE + 0.42, z - 0.07), Vector3(side * 0.7 + 0.07, ICE + 0.7, z + 0.07))
 			if c.r01() > 0.12 + gone * 0.2:
 				if D.used(spec, "mo_home"):                       # they were brought to land, each has his cairn
-					c.r01()                                      # (as many draws as for a man: the rest of her stays as it was)
+					o.c.r01()                                    # (as many draws as for a man, from the same canvas: the rest of her stays as it was)
 				else:
 					_rower(o, spec, Vector3(x, ICE + 0.42, z), side, q)
 			if c.r01() > 0.1 + gone * 0.35:
