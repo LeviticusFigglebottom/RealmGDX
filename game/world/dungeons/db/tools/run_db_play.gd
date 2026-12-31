@@ -25,6 +25,7 @@ var last_progress := 0
 var _doing := ""
 var whole := false                # --whole
 var style := "guard"               # --style=: "guard" waits behind his guard for the opening, "swing" strikes whenever nothing is on its way
+var _ward_again := 0               # frames_below from which he looks for a way to the ward's stone or bowl again
 var _let_be: Dictionary = {}       # foe id -> frames_below until which he leaves it (he cannot get at it)
 var out := {fights = 0, falls = 0, killed_by = [], found = [], no_words = 0, step_fallbacks = 0, lost_s = 0.0, prompts = {}, puzzles_seen = 0, secrets = 0,
 	drinks = 0, swings = 0, guards = 0, way_out = false, out_by_mouth = false, moment = "", toasts = 0, ended = ""}
@@ -60,7 +61,7 @@ func _new_journey(tag: String) -> bool:
 	await _idle(3)
 	var spin := menu.find_child("SeedSpin", true, false)
 	if spin is SpinBox:
-		(spin as SpinBox).value = 1
+		(spin as SpinBox).value = int(_arg("seed", "1")) if _arg("place") != "" else 1      # (a place that stands in the journey is asked of the world named)
 	await _idle(2)
 	var qb := menu.find_child("WizardQuickBeginButton", true, false) as Button
 	if qb == null:
@@ -676,18 +677,26 @@ func _fight() -> bool:
 	return true
 
 
-## A boss behind his ward: the nearest stone that holds it, by W and E. True when he went for one.
+## A boss behind his ward: the nearest stone that holds it, or in his dark the bowl whose turn it is (the smallest that is cold, LordBowls),
+## by W and E. True when he went for one. The ways are looked for only when there is something to go to, and not again at once: asked in
+## every frame of a lord's dark they cost a third of a second each, and it was the tool, not the game (QA, 30 December).
 func _break_ward() -> bool:
 	var bl := bot.boss_live()
 	if bl == null or bl.fight == null or not bl.fight.warded or not bl.engaged or bl.finished:
 		return false
+	var pts: Dictionary = bl.use_points()
+	var ids: Array = pts.keys().filter(func(k: String) -> bool: return k.begins_with("anchor:"))
+	if ids.is_empty():
+		ids = pts.keys().filter(func(k: String) -> bool: return k.begins_with("bowl:"))
+		ids.sort_custom(func(x: String, y: String) -> bool: return int(x.get_slice(":", 1)) < int(y.get_slice(":", 1)))
+		ids = ids.slice(0, 1)
+	if ids.is_empty() or frames_below < _ward_again:
+		return false
+	_ward_again = frames_below + 45
 	var fl := bot._flood_from(bot._key_of(_me()))
 	var goal := Vector3i(-999, -999, -999)
 	var bd := INF
-	var pts: Dictionary = bl.use_points()
-	for id: String in pts.keys():
-		if not id.begins_with("anchor:"):
-			continue
+	for id: String in ids:
 		var g := bot._key_of(pts[id] as Vector3)
 		if (fl.dist as Dictionary).has(g) and float(fl.dist[g]) < bd:
 			bd = float(fl.dist[g])

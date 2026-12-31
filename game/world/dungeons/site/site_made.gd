@@ -10,7 +10,7 @@ const FROM := 3                          # RegionSwitch: the first country numbe
 const IDEAS := {"bearers_fire": 1}      # idea -> which of its places (the ones finished and looked at; undermining and pumps wait for theirs)
 ## The one that stands in every new journey, and the mouths it takes, the likeliest first, where none leads to its kind. None with
 ## the mouth inside a body of its own: what stands over it would tell of another place.
-const INSTEAD := {"bearers_fire": ["crypt", "cave_mouth", "monster_lair", "sinkhole", "ice_cave", "sacrificial_altar", "abandoned_mine", "sunken_temple"]}
+const INSTEAD := {"bearers_fire": ["crypt", "cave_mouth", "monster_lair", "sinkhole", "ice_cave", "sacrificial_altar", "abandoned_mine", "sunken_temple"]}      # theme-lint: ok (kinds of mouth, the plan's ids)
 
 static var planted_nobody := false       # (test: none is placed)
 

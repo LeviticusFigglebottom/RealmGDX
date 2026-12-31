@@ -67,7 +67,7 @@ func _rope(a: Vector3, b: Vector3) -> Node3D:
 	var m := BoxMesh.new()
 	m.size = Vector3(1.6 * S, 1.6 * S, a.distance_to(b))
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.42, 0.33, 0.21)
+	mat.albedo_color = Color(0.42, 0.33, 0.21)      # theme-lint: ok (rope and wood of the load)
 	mat.roughness = 1.0
 	m.material = mat
 	var mi := MeshInstance3D.new()
