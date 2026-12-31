@@ -186,6 +186,19 @@ static func resolve_opening_tie(chronicle: Object, settlement_id: int, person_id
 	}
 
 
+## The tie of a past made in the creator: with the one of the walked town its words name (`own` in the theme's towns/kin.json), so
+## that the creator, the opening card, the journal and the talk tell of one person and one sum. {} for a kind the theme has none for.
+static func own_town_tie(preset_id: String, character_name: String) -> Dictionary:
+	var kind := String((_Opening.preset(preset_id).get("tie", {}) as Dictionary).get("kind", ""))
+	var v: Variant = ThemeData.load_json("towns/kin.json")
+	var o: Dictionary = ((v as Dictionary).get("own", {}) as Dictionary).get(kind, {}) if v is Dictionary else {}
+	if o.is_empty():
+		return {}
+	return {"preset": preset_id, "kind": kind, "partner_id": 0, "partner_key": String(o["key"]), "partner_name": String(o["name"]),
+		"partner_role": String(o["role"]), "source": "own_town", "sum_cp": int(o.get("sum", 0)),
+		"hook": ScreenWords.w("quest.past.hook." + kind), "background_id": preset_id, "background_title": "", "character_name": character_name}
+
+
 static func _anchor_day_of_year(anchor: Dictionary) -> int:
 	# Same rule as CalendarSeasonHud._anchor_to_day_of_year, so the HUD's countdown agrees with the start date.
 	if anchor.has("year_frac"):

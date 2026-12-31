@@ -1,0 +1,98 @@
+{
+ "id": "past_teacher",
+ "doc": "The creator's vow: the one who taught him his letters.",
+ "who": "odile_vane",
+ "owner": "past",
+ "starts_when": [
+  "raised == true"
+ ],
+ "nodes": {
+  "start": {
+   "says": [
+    "Stand in the light. Yes. {name}. I taught you your letters, and you held the pen like a spade.",
+    "You can do something for me with them. My eyes are going, and the board at the granary has my name on it for sacks I never had. Would you read it, and tell me the number?"
+   ],
+   "again": [
+    "Mind the step. You never did."
+   ],
+   "rows": [
+    {
+     "id": "accept",
+     "say": "I'll read it for you.",
+     "do": "accept",
+     "answer": [
+      "The board by the granary door. My name, and the number beside it."
+     ],
+     "ends": true
+    },
+    {
+     "id": "refuse",
+     "say": "Ask somebody else.",
+     "do": "refuse",
+     "answer": [
+      "Then I taught you less than I thought."
+     ],
+     "ends": true
+    },
+    {
+     "id": "vow",
+     "say": "I made a promise at a grave.",
+     "answer": [
+      "Then keep it.",
+      "And if it can't be kept, come and tell me. We'll find something the dead would put up with."
+     ]
+    }
+   ]
+  },
+  "again": {
+   "says": [
+    "Mind the step. You never did."
+   ],
+   "rows": [
+    {
+     "id": "report",
+     "say": "It says two sacks. The two has been a one.",
+     "when": [
+      "found == true"
+     ],
+     "do": "report",
+     "answer": [
+      "I knew it. So something stayed in that head.",
+      "Take {gift}, and buy yourself ink."
+     ],
+     "ends": true
+    },
+    {
+     "id": "accept",
+     "say": "I'll read it for you.",
+     "when": [
+      "taken == false"
+     ],
+     "do": "accept",
+     "answer": [
+      "The board by the granary door. My name, and the number beside it."
+     ],
+     "ends": true
+    },
+    {
+     "id": "remind",
+     "say": "Where was that again?",
+     "when": [
+      "taken == true",
+      "found == false"
+     ],
+     "answer": [
+      "The board by the granary door. My name, and the number beside it."
+     ],
+     "once": false
+    },
+    {
+     "id": "later_then",
+     "say": "Another time.",
+     "ends": true,
+     "once": false
+    }
+   ]
+  }
+ }
+}

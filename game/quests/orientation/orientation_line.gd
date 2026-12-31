@@ -819,6 +819,10 @@ func bed_words(slot: int) -> String:
 	var drive := String((_slots.get(slot, {}) as Dictionary).get("drive", ""))
 	if drive == "resident":
 		return say("bed.resident")
+	var j: Variant = session.get(&"journey") if session != null else null
+	var tie: Variant = (j as Dictionary).get("opening") if j is Dictionary else null
+	if tie is Dictionary and String((tie as Dictionary).get("partner_key", "")) != "":
+		return (say("bed.text") + " " + String((tie as Dictionary).get("hook", ""))).strip_edges()      # his past, in the creator's own words
 	return (say("bed.text") + " " + String((data().get("drive_lines", {}) as Dictionary).get(drive, ""))).strip_edges()
 
 
