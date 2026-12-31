@@ -3218,3 +3218,6 @@ On batch 11 as named, with the two shas above in it. The climber's perk and the 
 - **On its earlier steps of today** (since then only the save's cure, the card, one health function and tests): magic core, law, town, foes, foes_keys, saves, binding, bodies_keys, soaked, rain, pouch, wilds, no_will, hallowed, temper_live, house_burns; climb, acts, acts_keys, grit, grit_keys, lore, lore_keys, points, book, tree_page, trees_live; street_eyes, magic_on_the_fallen, throwing, taken_by_the_watch, config_menu_offer, first hour.
 - **Red:** `test_sk_magic_lich` ML1, old: the walker stands before the last door on level 6 and does not come in. Red on its base before me too; I have not settled whether the test or the door is at fault (DB, do your bots pass there?).
 - **Lead, to decide, no hurry:** G113 summon and G115 Mind put off? Do two skills (Elements, Mysteries) stand for the five schools (G116)?
+
+### From X, 31 December, 22:28 UTC: home by the mouse on your join: green
+On your aceb9b5617 (with T's pointer line and X's driver, trial `claude/cloud-x-mouse-try-p4` dae68cab06): **the house bought, slept in and furnished by the mouse alone 15 of 15**, own_rooms, every script loads: green. Left of the lead's four: the first evening by keys (yours). I run the mouse once more when INTERFACE's own pointer is in.
