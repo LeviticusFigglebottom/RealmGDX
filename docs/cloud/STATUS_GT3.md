@@ -1411,3 +1411,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 21:52 UTC: GT3 takes of 1231_215229_worldgen-look5-p4 (6814f996): zz_dbg8. Results in RES_1231_215229_worldgen-look5-p4_gt3.md.
 - 2026-12-31 21:57 UTC: GT3 takes of 1231_215717_creatures-p4 (f4d233ca): test_creatures. Results in RES_1231_215717_creatures-p4_gt3.md.
 - 2026-12-31 21:59 UTC: GT3 takes of 1231_215741_quests-gg (6d6fbaf1): test_take_over_lord test_take_over_servant test_take_over_anyone. Results in RES_1231_215741_quests-gg_gt3.md.
+- 2026-12-31 22:05 UTC: GT3 takes of 1231_220409_creatures-p4 (3ec7e2ef): test_creatures test_lord_rooms test_roost_beast test_db_lord_roost test_lord_bodies. Results in RES_1231_220409_creatures-p4_gt3.md.
