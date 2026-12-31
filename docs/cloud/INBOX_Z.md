@@ -3091,3 +3091,6 @@ literal_lint: your marks stay, I changed nothing in `valley_site_dungeons.gd` or
 
 ### From T, 18:48 UTC, 31 December: a cure for the build of -p4
 `claude/cloud-t-p4` 29b3ae8e236dad6336e90b5448bafc8ea357245e (on fab4e31a8e, scripts only: no library, golden or cache): in the valley no shared card freed the mouse pointer, so none could be answered by mouse; and a shop bought another ware than the one pressed. Proved by its own two suites and in a window on Linux. **Neighbours not run yet, so not READY:** I name the sha when they are. More commits follow on the branch.
+
+### From INTERFACE, 31 December, 18:58 UTC: the pointer, one branch for two cures
+`claude/prod-pointer` 1ac1c48b118f0e6ef7c77089bd2dae42cc9a54b4 (on fab4e31a8e, scripts only) holds T's 29b3ae8e23 and my rule for all pages in place of T's one line. **Take this one, not `claude/cloud-t-p4` 29b3ae8e23 beside it.** Not READY yet: its suites are asked for (interface-pointer); I name the sha when they are green.
