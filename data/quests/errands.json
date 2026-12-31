@@ -176,7 +176,7 @@
     "at": "garren_pike",
     "label": "Ask where he was on those nights",
     "says": "\"Who wants to know? Him?\" He rubs his eyes. \"My mother is ill. She is worst after midnight. There. Now you know it, and I wish you did not.\"",
-    "objective": "{garren_pike} sat up with his sick mother. Speak with {torwald_reed}."
+    "objective": "Tell {torwald_reed} that {garren_pike} sits up with a sick mother, or cover for him."
    },
    "ways": [
     {

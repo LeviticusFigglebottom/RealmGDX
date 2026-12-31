@@ -673,6 +673,21 @@ static func away(hours: Array) -> bool:
 	return hours.size() == 1 and int(hours[0][0]) == 0 and int(hours[0][1]) == 24
 
 
+## Every text of a matter that gives the mark `k`: [[who says it ("trace": the thing outside), the words]].
+static func _telling(m: Dictionary, k: String) -> Array:
+	var out: Array = []
+	for role: String in m["says"]:
+		for r: Dictionary in m["says"][role]:
+			if k in r.get("marks", []):
+				out.append([role, r["say"]])
+	if k in (m["trace"] as Dictionary)["marks"]:
+		out.append([TRACE, m["trace"]["say"]])
+	for w: Dictionary in m["ways"]:
+		if k in w.get("marks", []):
+			out.append([w["at"], w.get("say", "")])
+	return out
+
+
 # ------------------------------------------------------------------ the data's faults
 
 static func validate(d: Dictionary, props: Array = []) -> Array[String]:
@@ -750,6 +765,11 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 				errs.append("%s: too long for the goal line: %s" % [id, step["why"]])
 			if String(step["who"]) != TRACE and not String(step["why"]).contains("{%s}" % String(step["who"])):
 				errs.append("%s: the goal line does not say whom to speak with: %s" % [id, step["why"]])
+			var last := String((step.get("if", [""]) as Array).back())
+			for t: Array in _telling(m, last) if last != "" else []:      # whoever or whatever leads there names whom he goes to next, or the place
+				var next := "{place}" if String(step["who"]) == TRACE else "{%s}" % String(step["who"])
+				if String(t[0]) != String(step["who"]) and not String(t[1]).contains(next):
+					errs.append("%s: nobody sends him to %s after '%s': %s" % [id, step["who"], last, String(t[1]).left(60)])
 		if not (m["goal"] as Array).any(func(r: Dictionary) -> bool: return String((people.get(String(r["who"]), {}) as Dictionary).get("in", "")) == "other"):
 			errs.append("%s: no step leads into the neighbour village" % id)
 		var looks := {}

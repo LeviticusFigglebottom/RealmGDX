@@ -239,6 +239,8 @@ func quest_of(r: Dictionary) -> Dictionary:
 	var giver := String(r.get("giver", ""))
 	var who := _name_of(stands_for(giver))
 	var offer := _said(giver, away(giver), String(r.get("offer", "")))
+	if r.has("ways"):                                   # a resident's errand: the journal keeps why they asked, in their words
+		offer = named(String(r.get("ask", "")))
 	var objective := String(r.get("objective", "")).replace(_name_of(giver), who) if who != "" else String(r.get("objective", ""))
 	return {
 		"quest_id": quest_id_of(String(r["id"])), "giver_name": who, "state": "active", "state_token": "open", "quest_kind": QUEST_KIND,

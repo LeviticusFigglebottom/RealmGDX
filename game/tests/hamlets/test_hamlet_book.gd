@@ -359,6 +359,7 @@ func _planted(d: Dictionary, props: Array) -> void:
 		"one end only": func(m: Dictionary) -> void: m["ways"] = (m["ways"] as Array).filter(func(w: Dictionary) -> bool: return not w.has("end")).slice(0, 1) + [(m["ways"] as Array).filter(func(w: Dictionary) -> bool: return w.has("end"))[0]],
 		"no step next door": func(m: Dictionary) -> void: m["goal"] = (m["goal"] as Array).filter(func(r: Dictionary) -> bool: return String((m["people"].get(String(r["who"]), {}) as Dictionary).get("in", "")) != "other"),
 		"a mark nobody gives": func(m: Dictionary) -> void: (m["goal"][0] as Dictionary)["if"] = ["nobody_says"],
+		"nobody sends him on": func(m: Dictionary) -> void: m["trace"]["say"] = "Turf has been cut here and laid back. Under it is rye.",
 		"a prop nobody made": func(m: Dictionary) -> void: (m["sight"][0] as Array)[0] = "no_such_thing",
 		"the village as it was": func(m: Dictionary) -> void: (m["ends"].values()[0] as Dictionary)["look"] = m["sight"],
 		"a price not told": func(m: Dictionary) -> void:

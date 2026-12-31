@@ -577,7 +577,7 @@ func goal() -> String:
 			var qid := String(e.get("quest_id", ""))
 			if ValleyErrands.is_errand_quest(qid) and (s as Object).get(&"quest_board") is ValleyQuestBoard:
 				var now := ((s as Object).get(&"quest_board") as ValleyQuestBoard).errand_book().line_now(slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX))
-				obj = now if now != "" else obj
+				obj = _QuestGoal.Where.said(host, slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX), now if now != "" else obj)
 			if obj == "":
 				obj = String(e.get("title", "")).strip_edges()
 			if obj != "" and (g == "" or String(e.get("quest_id", "")) == pin):

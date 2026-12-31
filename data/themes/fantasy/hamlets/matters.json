@@ -310,7 +310,7 @@
       0
      ]
     ],
-    "say": "Turf has been cut here and laid back, by somebody in a hurry, and the crows have had it open again. Under it is rye, a cartload of it, and between the grains stand long black horns. Two crows lie dead on top. A third is walking in a circle, very carefully, as if the ground might leave.",
+    "say": "Turf has been cut here and laid back, by somebody in a hurry, and the crows have had it open again. Under it is rye, a cartload of it, and between the grains stand long black horns. Two crows lie dead on top. A third is walking in a circle, very carefully, as if the ground might leave. Whoever dug this had the key to the granary, and {keeper} has it.",
     "marks": [
      "found"
     ]
@@ -725,7 +725,7 @@
    "says": {
     "fisher": [
      {
-      "say": "\"Three nights, three nets. Not torn. Cut, and by a hand that knows which cord carries the others.\" {fisher} has a knife in the belt that isn't for fish. \"They tell me it was {other}. I'd like it to be {other}. It would be so much simpler.\"",
+      "say": "\"Three nights, three nets. Not torn. Cut, and by a hand that knows which cord carries the others.\" {fisher} has a knife in the belt that isn't for fish. \"They tell me it was {other}. I'd like it to be {other}. It would be so much simpler.\" {fisher} looks along the water. \"{elder} lives nearest, and says nothing was heard. Three nights! {elder} never sleeps.\"",
       "marks": [
        "cut"
       ]
@@ -736,7 +736,7 @@
       "if": [
        "found"
       ],
-      "say": "{elder} looks at your boots, and the earth on them, and knows. \"The storm in the autumn. My youngest took a boat out that wasn't ours, to show that he could. The nets brought up a boot first. Then the rest. I buried what there was, and I told them he'd gone to his uncle's, because the boat was {fisher}'s. Every time they cast there I think: what will it bring up today?\"",
+      "say": "{elder} looks at your boots, and the earth on them, and knows. \"The storm in the autumn. My youngest took a boat out that wasn't ours, to show that he could. The nets brought up a boot first. Then the rest. I buried what there was, and I told them he'd gone to his uncle's, because the boat was {fisher}'s. Every time they cast there I think: what will it bring up today?\" {elder} rubs at the earth on your sleeve. \"There's {finder}, over in {other}, who walks the bank every morning. If the boat's anywhere, ask there.\"",
       "marks": [
        "owned"
       ]
@@ -776,7 +776,7 @@
       0
      ]
     ],
-    "say": "A grave without a name, dug shallow and kept very neat. On it lies a coil of cut net, folded the way you'd fold a shirt, and one boot. It's a small boot. Somebody has greased the leather.",
+    "say": "A grave without a name, dug shallow and kept very neat. On it lies a coil of cut net, folded the way you'd fold a shirt, and one boot. It's a small boot. Somebody has greased the leather. It's the way {elder} has with things.",
     "marks": [
      "found"
     ]
@@ -1636,13 +1636,13 @@
       "if": [
        "found"
       ],
-      "say": "{quarrier} listens until you've finished with the old graves. \"The best stone in the whole hill, and it lies under the fever year. My mother's down there. We struck one block, one, and it rang like a bell, and I went home and couldn't eat.\" A nod at the heap. \"So I cut the bad face again. And I knew it. You needn't say it.\"",
+      "say": "{quarrier} listens until you've finished with the old graves. \"The best stone in the whole hill, and it lies under the fever year. My mother's down there. We struck one block, one, and it rang like a bell, and I went home and couldn't eat.\" A nod at the heap. \"So I cut the bad face again. And I knew it. You needn't say it.\" Then, not looking up: \"{mason} built with it, over there. Was there anybody under it? Nobody'll tell me.\"",
       "marks": [
        "owned"
       ]
      },
      {
-      "say": "\"Stone for a gable, over in {other}. It stood four days.\" {quarrier} hasn't touched the heap. \"I don't know what they expect. Am I to put it back in the hill?\"",
+      "say": "\"Stone for a gable, over in {other}. It stood four days.\" {quarrier} hasn't touched the heap. \"I don't know what they expect. Am I to put it back in the hill?\" Then, more quietly: \"Ask {hewer}, who hauled it. {hewer} said something about it at the time, and I didn't listen.\"",
       "marks": [
        "returned"
       ]
@@ -1658,7 +1658,7 @@
     ],
     "mason": [
      {
-      "say": "\"It came down at supper. My brother was sitting where he always sits.\" {mason} is picking slates out of the rubble and doesn't stop. \"He'll live, they tell me. They say it as if I ought to clap. That stone split like old bread, and somebody who cut it knew that.\"",
+      "say": "\"It came down at supper. My brother was sitting where he always sits.\" {mason} is picking slates out of the rubble and doesn't stop. \"He'll live, they tell me. They say it as if I ought to clap. That stone split like old bread, and somebody who cut it knew that.\" One slate goes on the pile. \"You may ask {quarrier} what's to be done about it. I don't trust myself to.\"",
       "marks": [
        "hurt"
       ]
@@ -1690,7 +1690,7 @@
       0
      ]
     ],
-    "say": "The turf has been rolled back here and one block struck out, clean as cheese. The stone rings under your knuckles. In the wall of the cut you can see how the ground was filled, long ago and all at once, and what it was filled with. Somebody has put flowers in the hole. They're a week old.",
+    "say": "The turf has been rolled back here and one block struck out, clean as cheese. The stone rings under your knuckles. In the wall of the cut you can see how the ground was filled, long ago and all at once, and what it was filled with. Somebody has put flowers in the hole. They're a week old. {quarrier} is the only one here who cuts stone.",
     "marks": [
      "found"
     ]
@@ -1710,7 +1710,7 @@
      "marks": [
       "willing"
      ],
-     "say": "\"With what? With that?\" {quarrier} looks at the heap and then toward the hill. \"There's the one good block. And there's the front step of this house, that rings too. My grandfather laid it. There's a front step at every house here.\" A pause. \"They'll set the dogs on me. Will you go first?\""
+     "say": "\"With what? With that?\" {quarrier} looks at the heap and then toward the hill. \"There's the one good block. And there's the front step of this house, that rings too. My grandfather laid it. There's a front step at every house here.\" A pause. \"They'll set the dogs on me. Will you go first?\" The nod goes toward {other}. \"It's {mason} who has to say yes.\""
     },
     {
      "id": "let",
@@ -2138,13 +2138,13 @@
       "if": [
        "found"
       ],
-      "say": "{smith} sees the red thread in your fingers and puts the hammer down for the first time today. \"That's my father's hair. There's a lock with every bag, so I'll know they still have him. Eleven blades, they said, and he walks home. I've made nine.\" {smith} wipes both hands, and goes on wiping them. \"I know what they do with them. I'm not stupid. I hammer all night, so they hear me at it. I'm as slow as I dare to be.\"",
+      "say": "{smith} sees the red thread in your fingers and puts the hammer down for the first time today. \"That's my father's hair. There's a lock with every bag, so I'll know they still have him. Eleven blades, they said, and he walks home. I've made nine.\" {smith} wipes both hands, and goes on wiping them. \"I know what they do with them. I'm not stupid. I hammer all night, so they hear me at it. I'm as slow as I dare to be.\" The hammer is picked up again. \"{host}, in {other}, has been robbed with one. I haven't dared to ask.\"",
       "marks": [
        "owned"
       ]
      },
      {
-      "say": "\"Horseshoes.\" The answer is there before the question. \"A large order. At night you see the colour of the iron better, any smith'll tell you that.\" It's true, too. There isn't a single horseshoe in sight.",
+      "say": "\"Horseshoes.\" The answer is there before the question. \"A large order. At night you see the colour of the iron better, any smith'll tell you that.\" It's true, too. There isn't a single horseshoe in sight. Behind the wall somebody laughs, not kindly. That's {neighbour}, who lives next door.",
       "marks": [
        "shoes"
       ]
@@ -2186,7 +2186,7 @@
       20
      ]
     ],
-    "say": "A flat stone with a hollow under it. In the hollow are a bag of coins, a strip of leather with eleven notches, nine of them crossed through, and a lock of grey hair tied with red thread. The grass has been trodden flat by people who stood here and waited, and weren't in any hurry.",
+    "say": "A flat stone with a hollow under it. In the hollow are a bag of coins, a strip of leather with eleven notches, nine of them crossed through, and a lock of grey hair tied with red thread. The grass has been trodden flat by people who stood here and waited, and weren't in any hurry. There was thread like it in the smithy, by {smith}'s window.",
     "marks": [
      "found"
     ]
@@ -2629,7 +2629,7 @@
       "say": "\"So {weaver} told you.\" {shepherd} breathes out. \"I didn't ask, that night. You hear a flock in the lane at three in the morning, and somebody crying who doesn't want to be heard. You open the gate. What would you do, ask for a paper?\""
      },
      {
-      "say": "\"They came in with the fog. Sheep do that.\" {shepherd} stands so that you can't see the fold, or thinks so. \"I've told everybody. If somebody misses eleven sheep, somebody can come and say it.\"",
+      "say": "\"They came in with the fog. Sheep do that.\" {shepherd} stands so that you can't see the fold, or thinks so. \"I've told everybody. If somebody misses eleven sheep, somebody can come and say it.\" A look down the lane. \"{lender} says it every evening. Go and listen to {lender}, if you've the time.\"",
       "marks": [
        "fog"
       ]
@@ -3057,7 +3057,7 @@
       ]
      },
      {
-      "say": "\"It came by itself. The mule walked in at dawn and stood before my door, so I ask you, whose is it?\" {trader} is ticking off a list. \"Some of it spoils. Should I let it rot, out of respect? Respect for whom?\"",
+      "say": "\"It came by itself. The mule walked in at dawn and stood before my door, so I ask you, whose is it?\" {trader} is ticking off a list. \"Some of it spoils. Should I let it rot, out of respect? Respect for whom?\" The pen stops. \"{porter} washed the cart. There was nothing to see. You can ask {porter}.\"",
       "marks": [
        "goods"
       ]
@@ -3114,7 +3114,7 @@
       40
      ]
     ],
-    "say": "He's sitting with his back against a stone, as if he were having a rest. He's been dead for three days. The wheel must've gone over the leg, and he tied it up himself, and very nearly got it right. In his coat are a bill for the whole load, to be paid in {other}, and a wooden horse, not quite finished. He'd got as far as the ears.",
+    "say": "He's sitting with his back against a stone, as if he were having a rest. He's been dead for three days. The wheel must've gone over the leg, and he tied it up himself, and very nearly got it right. In his coat are a bill for the whole load, to be paid in {other}, and a wooden horse, not quite finished. He'd got as far as the ears. It's the load that {trader} is unpacking.",
     "marks": [
      "found"
     ]
@@ -3149,7 +3149,7 @@
      "marks": [
       "told"
      ],
-     "say": "{waiting} sets the one bowl into the other, very carefully, and stands there with them. \"Did he sing?\" You don't know what to say to that. \"No. No, how could you know.\" Then, much later: \"There was a load. It was for all of us here, for the winter. Half of it would do, if somebody's got it. Half would do. I don't want any trouble.\""
+     "say": "{waiting} sets the one bowl into the other, very carefully, and stands there with them. \"Did he sing?\" You don't know what to say to that. \"No. No, how could you know.\" Then, much later: \"There was a load. It was for all of us here, for the winter. Half of it would do, if somebody's got it. Half would do. I don't want any trouble.\" You have seen that load. It stands behind {trader}, half unpacked."
     },
     {
      "id": "send",
