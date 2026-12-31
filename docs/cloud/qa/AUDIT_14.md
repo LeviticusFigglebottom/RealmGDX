@@ -11,6 +11,8 @@ Tree: Z's `claude/cloud-z-p4` 9581ef603f, all drivers on `claude/cloud-qa-p4`; t
 **The save that 9581ef603f had emptied, opened with the cure:** schools and shapes are back, the licence is not, and nothing told him so. Written to SK 22:05, cured 22:20 (45ad2aef66), **played on fec2cf88d0: right.** 14 s after Continue, in the saddle by Fenothas, one card says what he knows again, what is gone if he had it, and that an older save is read whole.
 **Not shown there:** a cast after it (my hero had no staff; SK's own test casts), a debt or a bounty (I made none). The game's errors: none.
 
+**A journey of the owner's build** (e7710a3ffb, `claude/cloud-qa-r29b`; seed 1, his horse, places used, a notice taken) opened on fec2cf88d0, played ten minutes with nine F5 and F9, up and down the horse, all pages, saved, title, Continue: only the clock and how many people stand about differ. No error.
+
 ## 2. The Lamplit Howe by a mortal player
 DB's play tool on 9581ef603f, `--place=bearers_fire --tier=1`, no health given back.
 - **World 1: whole, in a fair fight, no fall.** 1560 m by the road from Marta's rumour, three riddles of three, the king beaten, 51 of 100 health left after it, one bandage, out by the bearers' ropes, up at the mouth. 4.7 minutes below. He guards and strikes in the openings.
@@ -54,4 +56,4 @@ Pictures in `qa/look14/`.
 - **The lens indoors, six ways round in the full hall** (`hall_evening.jpg`): the hero whole each time, never half a body; who stands before the lens is thinned out. The hall itself is the best picture of this round.
 
 ## 5. A lord's hall
-The Black Physician (world 1, set down in his hall, no health given): 34 s, two phases read well, he lost 12 health. Loot, save and F9 in the hall right. **Easy for a new hero.** Words of the workshop: "Steel Arming Sword (Slew Physician Ibb Tansley the Black Physician at the Unhallowed Gall of Ithenholt, yr 100) is spoken of as a masterpiece"; and in the middle of the fight "Delia of Osiagard is asking for you: outside the Flagon." (DB, INTERFACE)
+The Black Physician (world 1, set down in his hall, no health given): 34 s, two phases read well, he lost 12 health. Loot, save and F9 in the hall right. **Easy for a new hero.** On fec2cf88d0 the Grey Lady falls in 13 s, the Forge-Thrall in 16, the Coiled Voice in 27, each telling five things in that time (the table is in INBOX_DB). Words of the workshop: "Steel Arming Sword (Slew Physician Ibb Tansley the Black Physician at the Unhallowed Gall of Ithenholt, yr 100) is spoken of as a masterpiece"; and in the middle of the fight "Delia of Osiagard is asking for you: outside the Flagon." (DB, INTERFACE)
