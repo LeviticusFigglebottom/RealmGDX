@@ -1396,3 +1396,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 20:57 UTC: GT3 has read the lead's order of 21:00 UTC: first list first, FINAL in the head line from now on and in today's finished pages.
 - 2026-12-31 20:58 UTC: GT3 takes of 1231_205316_rooms (f80293d9): test_valley_ground test_country_plants. Results in RES_1231_205316_rooms_gt3.md.
 - 2026-12-31 20:58 UTC: GT3 takes of 1231_202827_interface-trade-p4 (fd14ed76): test_task_card_live test_item_loop test_items_valley_live test_sk_finesse test_sk_might test_sk_magic_tutor test_orientation_live test_z_first_hour. Results in RES_1231_202827_interface-trade-p4_gt3.md.
+- 2026-12-31 21:00 UTC: GT3 takes 1231_210010_worldgen-whole5-p4 whole; the town lists that run on 2a790303 count for it (same code).
