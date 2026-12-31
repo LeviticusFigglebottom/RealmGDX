@@ -729,22 +729,61 @@ func dodge(dir: Vector3) -> bool:
 	var local := global_transform.basis.inverse() * dir
 	var was_dir := anim.dodge_dir
 	anim.dodge_dir = Vector3(local.x, 0.0, local.z).normalized()   # before the FSM's dodge_start beat reads it
-	if not fsm.dodge():
+	var how := dodge_how()
+	var was_kind := anim.dodge_as
+	anim.dodge_as = how.kind
+	if not fsm.dodge(float(how.time)):
 		anim.dodge_dir = was_dir
+		anim.dodge_as = was_kind
 		return false
 	vitals.spend(dodge_cost)
 	# The hop covers 4.2 x 1.6 x 0.42 / 2 = 1.41 m; a table scales it to its roll or step distance.
-	var dodge_speed := 4.2
-	if fsm.tuned_dodge_distance() > 0.0:
-		dodge_speed = fsm.tuned_dodge_distance() / 0.336
-	_dodge_v = Vector3(dir.x, 0, dir.z).normalized() * dodge_speed
+	_dodge_far = float(how.far)
+	_dodge_v = Vector3(dir.x, 0, dir.z).normalized() * _dodge_far / (0.336 if how.kind != &"roll" else ROLL_SHARE * float(how.time))
 	var hits := KinematicCollision3D.new()
 	_dodge_from = global_position
-	_dodge_room = hits.get_travel().length() if is_inside_tree() and test_move(global_transform.translated(Vector3.UP * 0.1), _dodge_v * 0.336, hits) else INF
+	_dodge_room = hits.get_travel().length() if is_inside_tree() and test_move(global_transform.translated(Vector3.UP * 0.1), _dodge_v.normalized() * _dodge_far, hits) else INF
 	noise.emit(&"dodge", global_position)
 	# The dodge's body (RigCombatMotion): a roll toward the dodge in third person, a sidestep or hop-back in first.
 	anim.begin_dodge(Vector3(local.x, 0.0, local.z))
 	return true
+
+
+var _dodge_far := 1.41
+var bears_kg := -1.0              # what he wears and carries on him, kg (its host tells it); under 0: asked of whoever knows how he swims in it
+const ROLL_SHARE := 0.735         # of a roll's time at its full speed: what _roll_pace comes to
+
+
+## How he gets out of a blow's way now: {kind, time, far (m)}. In the third person's table a roll, over the shoulder: the more he bears the
+## shorter it goes and the longer it takes (data/combat/movesets.json, dodge.roll); with his eyes on one foe and little on him a quick
+## step. The first person's table has its step; nobody is turned head over heels behind his own eyes.
+func dodge_how() -> Dictionary:
+	var kind := anim.table_dodge()
+	var far := fsm.tuned_dodge_distance()
+	if kind != &"roll":
+		return {kind = kind, time = 0.0, far = far if far > 0.0 else 4.2 * 0.336}
+	var r: Dictionary = CombatData.dodge().get("roll", {}) as Dictionary
+	var k := burden()
+	if rival_at.is_finite() and k < float(r.get("step_under", 0.35)):
+		return {kind = &"quick", time = 0.0, far = far}
+	var time: Array = r.get("time", [0.58, 0.84])
+	var goes: Array = r.get("far", [1.55, 1.1])
+	return {kind = kind, time = lerpf(float(time[0]), float(time[1]), k), far = far * lerpf(float(goes[0]), float(goes[1]), k)}
+
+
+## How heavy he is in what he wears: 0 a shirt and a sword .. 1 full plate.
+func burden() -> float:
+	var r: Dictionary = CombatData.dodge().get("roll", {}) as Dictionary
+	var kg: Array = r.get("kg", [6.0, 34.0])
+	var has := bears_kg
+	if has < 0.0 and slot >= 0 and swim_controller != null:
+		has = float(swim_controller.state_of(SwimController.actor_key(slot, actor_id)).get("armour_mass_kg", 0.0))
+	return float(r.get("others", 0.4)) if has < 0.0 and slot < 0 else clampf((maxf(has, 0.0) - float(kg[0])) / (float(kg[1]) - float(kg[0])), 0.0, 1.0)
+
+
+## A roll's pace over its time (0..1): off at once, as far as his back on the floor bears him, and up onto his feet.
+static func _roll_pace(u: float) -> float:
+	return smoothstep(0.0, 0.10, u) * (1.0 - smoothstep(0.60, 0.97, u))
 
 
 ## One simulation step (public so hosts and tests can step deterministically).
@@ -931,7 +970,12 @@ func _move(dt: float) -> void:
 		want *= ground_pace
 	# Dodge: a quick hop along the chosen direction, decaying.
 	if fsm.state == ActionFSM.State.DODGE:
-		want = _dodge_v * (1.0 - clampf(fsm.state_t / 0.42, 0.0, 1.0)) * 1.6
+		if anim.dodge_as == &"roll":
+			var u := clampf(fsm.state_t / fsm.dodge_time(), 0.0, 1.0)
+			want = (_dodge_v * _roll_pace(u)).lerp(want, smoothstep(0.80, 1.0, u))      # (up out of it into his next step)
+			anim.dodge_dir = (global_basis.orthonormalized().inverse() * _dodge_v).normalized()      # (he may be turned to his foe meanwhile)
+		else:
+			want = _dodge_v * (1.0 - clampf(fsm.state_t / 0.42, 0.0, 1.0)) * 1.6
 	# Distinct ground accel vs crisp foot-plant decel vs weighty air control.
 	var accel := AIR_CONTROL
 	if on_floor:
@@ -1020,7 +1064,7 @@ func _move(dt: float) -> void:
 		_slip_out(before, want, dt)
 	if not is_swimming:
 		_fall_guard(before)
-	if fsm.state == ActionFSM.State.DODGE:   # how far it has carried him and how far it will: his feet are set by it
+	if fsm.state == ActionFSM.State.DODGE and anim.dodge_as != &"roll":   # how far it has carried him and how far it will: his feet are set by it
 		var along := _dodge_v.normalized()
 		var wide := maxf(rig.scale.y, 0.01)
 		anim.dodge_gone += (global_position - before).dot(along) / wide
@@ -1261,11 +1305,13 @@ const ROLL_CLEAR := {&"foot_l": 0.09, &"foot_r": 0.09, &"lower_leg_l": 0.08, &"l
 
 
 func _roll_on_floor() -> void:
-	var deep := 0.0
+	var deep := -INF
 	var inv := rig.global_transform.affine_inverse()
 	for b: StringName in ROLL_CLEAR:
 		deep = maxf(deep, float(ROLL_CLEAR[b]) - (inv * (rig.bones[b] as Node3D).global_position).y)
-	rig.raise_body(deep)
+	# ... and through the whole of it something of him is on it: he goes round over his back, he does not somersault through the air.
+	var u := clampf(fsm.clip_t / fsm.dodge_time(), 0.0, 1.0)
+	rig.raise_body(maxf(deep, 0.0) if deep > 0.0 else deep * smoothstep(0.04, 0.16, u) * (1.0 - smoothstep(0.86, 1.0, u)))
 
 
 ## Each fist on its rung (or round the rope), where LineClimb says that hand is; it comes a hand's breadth off on its way.

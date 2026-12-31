@@ -202,6 +202,7 @@ var _fell := false
 var _beat_windup_id := -1     # swing_id whose windup_full beat went out
 var _beat_heavy_id := -1
 var _dodge_kind := &"hop"
+var dodge_as := &""                 # what this one is (RigActor.dodge_how): roll, quick, step, hop; &"" the table's
 var dodge_gone := 0.0                # m this dodge has carried him, and what is still to come (RigActor._move)
 var dodge_left := 0.0
 var dodge_steps := true              # false: the legs as the keys have them, soles in the ground (negative control)
@@ -330,6 +331,10 @@ func begin_dodge(local_dir: Vector3) -> void:
 
 ## &"roll" (third-person table), &"step" (first-person table) or &"hop" (no table).
 func dodge_kind() -> StringName:
+	return dodge_as if dodge_as != &"" else table_dodge()
+
+
+func table_dodge() -> StringName:
 	if fsm != null and fsm.tuning.has("dodge"):
 		return StringName(String((fsm.tuning["dodge"] as Dictionary).get("kind", "hop")))
 	return &"hop"
@@ -1439,7 +1444,7 @@ func _tele_hold(c: Dictionary) -> float:
 
 ## A third-person roll or a first-person step (RigCombatMotion.dodge_body) instead of the old hop clip.
 func _dodge_layer(p: Dictionary, c: Dictionary) -> void:
-	var u := clampf(fsm.clip_t / maxf(float(c.get("length", 0.42)), 0.01), 0.0, 1.0)
+	var u := clampf(fsm.clip_t / maxf(fsm.dodge_time(), 0.01), 0.0, 1.0)
 	var db := RigCombatMotion.dodge_body(_dodge_kind, dodge_dir, u)
 	var pose: Dictionary = db.get("pose", {})
 	for b in pose:
@@ -1462,7 +1467,7 @@ const DODGE_LIFT := 0.10               # m a foot comes off the ground on its wa
 func _dodge_legs(p: Dictionary) -> void:
 	if p.has(&"root_rot"):
 		return                                 # (the roll has its legs under it by its own keys)
-	var u := clampf(fsm.clip_t / maxf(float(style.clip(&"dodge").get("length", 0.42)), 0.01), 0.0, 1.0)
+	var u := clampf(fsm.clip_t / maxf(fsm.dodge_time(), 0.01), 0.0, 1.0)
 	var lead := _dodge_foot(0, smoothstep(0.02, 0.50, u), clampf((u - 0.02) / 0.54, 0.0, 1.0), 0.0)
 	var after := _dodge_foot(1, smoothstep(0.12, 0.74, u), clampf((u - 0.10) / 0.70, 0.0, 1.0), 30.0 * smoothstep(0.0, 0.2, u))
 	var left := dodge_dir.x >= 0.0
