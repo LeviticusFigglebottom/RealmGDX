@@ -1,1 +1,12 @@
-# Result 1231_212351_worldgen-whole6-p4_gt3 (taken by GT3, 21:24 UTC: test_every_script_loads, both plans, test_towns_whole old_empire 1 to 4. The other four lists of test_towns_whole and the other suites are free, once the load check is green)
+# Result 1231_212351_worldgen-whole6-p4_gt3 (part, 11 to come, 21:33 UTC, by GT3)
+- branch: claude/prod-worldgen-five-try25-p4 @ 93eada620; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: test_hamlets_whole, test_house_trades, test_quarter_things, test_settlement_people, test_settlement_placement, test_towns_whole_only_dark_age_1_dark_age_2_dark_age_3_dark_age_4, test_towns_whole_only_free_cities_1_free_cities_2_free_cities_3_free_cities_4, test_towns_whole_only_frontier_colonies_1_frontier_colonies_2_frontier_colonies_3_frontier_colonies_4, test_towns_whole_only_old_empire_1_old_empire_2_old_empire_3_old_empire_4, test_towns_whole_only_shattered_provinces_1_shattered_provinces_2_shattered_provinces_3_shattered_provinces_4, zz_plan_dump.old_empire_1_5.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+**Taken whole by GT3**, as small jobs beside the lead's first list; whoever has an empty box may take any list of test_towns_whole, please name it.
+
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_every_script_loads | PASS | 137 | 3.0 | 2 |
