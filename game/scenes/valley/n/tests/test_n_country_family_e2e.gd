@@ -135,7 +135,7 @@ func _play() -> void:
 		if not await speak(a.key):
 			continue
 		second += int(rows().has("family:court"))
-		for _t in 5:                          # once they know each other a little, not at the second talk
+		for _t in (5 if free else 2):         # once they know each other a little, not at the second talk (who is wed: three talks will do)
 			if rows().has("family:court") or not await speak(a.key):
 				break
 		var offered := rows().has("family:court")
