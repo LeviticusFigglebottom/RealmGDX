@@ -228,6 +228,8 @@ def leap(spec):
     opens = dict(between(push, glide["pose"], .6), **between(laid, level, .12, "wing"))
     air = dict(glide["pose"], **wings)
     brakes = dict(between(glide["pose"], land[2]["pose"], .8), **between(wings, land[3]["pose"], .2, "wing"))
+    # it rears back to brake, and the torn wing trails behind it: held up from the shoulder, or its tip goes through the floor of the sink
+    brakes["wing0_l"] = [round(x + y, 2) for x, y in zip(six(brakes["wing0_l"]), (12, 0, 20, 0, 0, 0))]
     sits = [dict(land[i]["pose"], **between(laid, level, .3, "wing")) for i in (3, 4)]
     feet = lies["feet"]
     crawl = {n: [v[0] * 1.3, v[1] + (.0 if n[0] == "h" else .2 * u), v[2] + (2.2 * u if n[0] == "f" else .6 * u)] for n, v in feet.items()}
