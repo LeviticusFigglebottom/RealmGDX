@@ -257,7 +257,20 @@ func _walk(name: String, at: Vector3, ahead: Vector3, from := Vector3.INF) -> vo
 			low = c
 	print("%s: %d places to stand, far %s, tight %s (%.2f), up %s, down %s" % [name, got.size(), far, tight, least, top, low])
 	var brief := _args.has("brief")
-	for to: Variant in ([tight, top if top != null else far] if brief else [far, tight, top, low]):
+	var before: Variant = null                 # three metres and a half into the room (the bar), then the stair's foot, then its head
+	var foot: Variant = null
+	if brief and top != null:
+		var c: Variant = top
+		while c != null:
+			if absf(float(got[c][0]) - at.y) < 0.1:
+				foot = c
+				break
+			c = got[c][1]
+	for c: Vector3i in got:
+		var p := Vector3(at.x + c.x * CELL, got[c][0], at.z + c.z * CELL)
+		if absf(p.y - at.y) < 0.3 and (before == null or p.distance_to(at + ahead * 3.5) < Vector3(at.x + before.x * CELL, got[before][0], at.z + before.z * CELL).distance_to(at + ahead * 3.5)):
+			before = c
+	for to: Variant in (([before, foot, top] if top != null else [tight, far]) if brief else [far, tight, top, low]):
 		if to == null:
 			continue
 		var here: Vector3 = a.global_position

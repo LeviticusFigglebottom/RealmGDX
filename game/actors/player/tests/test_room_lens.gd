@@ -2,7 +2,7 @@ extends "res://actors/player/tests/test_whole_or_gone.gd"
 ## The third-person lens under a roof (RoomLens): two steady states, ROOM and OUT.
 ##   RL1  he goes round a small house (4.4 by 5 m, a chimney, a table, a post, a stair) and round the Flagon's upper floor (passage, four small
 ##        rooms): at most CHANGES changes, and none while he stands and looks round once ROOM or OUT is settled there
-##   RL2  while he is in the picture his hips and crown are, and he stands in the left or right third (but while the lens changes shoulders)
+##   RL2  while he is in the picture his hips and crown are, and with a short arm he stands to the left or right (but while the lens changes shoulders)
 ##   RL3  the lens moves evenly: at most LEAP_M in a tick
 ##   RL4  with his back to a wall he is still in the picture, and between him and the lens is no stone but what is no thicker than a post
 ##   RL5  a post behind him does not move the lens
@@ -41,7 +41,7 @@ func _look(pc: PlayerController, was: Vector3, own: float, where: String) -> voi
 		if y.call(hips) < -1.0 or y.call(head) > 1.0 or hips.z > 0.0:
 			_s.cut += 1
 			_s.cut_at = "%s (hips %.2f, crown %.2f, arm %.2f)" % [where, y.call(hips), y.call(head), pc.cam_hit_distance]
-		if absf(head.x / (k * 16.0 / 9.0 * maxf(-head.z, 0.01))) < 0.2:
+		if pc.cam_hit_distance < 2.4 and absf(head.x / (k * 16.0 / 9.0 * maxf(-head.z, 0.01))) < 0.2:
 			_s.middle += 1
 	if was.is_finite() and own <= 0.0 and pc.own_view_t <= 0.0:
 		var d := was.distance_to(pc.cam.global_position)

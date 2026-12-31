@@ -2265,6 +2265,7 @@ func _room_view(body: Transform3D, drawn: Transform3D, shake_off: Vector3, kick_
 	var angle := _effective_cam_fov()
 	if not _in_room:
 		room_lens.reset()
+	room_lens.reach = tp_distance * (interior.boom / TP_DISTANCE if interior != null else 1.0)
 	var head := drawn * (actor.rig.bones[&"head"] as Node3D).global_position
 	var hips := drawn * (actor.rig.bones[&"torso"] as Node3D).global_position
 	room_lens.step(actor.get_world_3d().direct_space_state, body.origin, head, hips, cam_yaw, cam_pitch, angle, _lock_aspect(), body_scale, _sight_exclude(),

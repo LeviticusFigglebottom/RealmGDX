@@ -3,13 +3,16 @@ extends RefCounted
 ##   ROOM  over his shoulder: he stands in the left or right third, never cut above the belt, the lens as wide as the room asks, the view
 ##         tipped a little down. The lens hangs on one straight line from his head, back and to the side. Where a wall is nearer than
 ##         NEAR_M behind him it goes on into the wall's own thickness: from inside stone its faces are not drawn, and the room is seen.
-##         A post, a rail or a lamp on that line does not move it: it gives way in the picture (cuts()).
+##         A post, a rail or a lamp on that line does not move it: it gives way in the picture (cuts()), and so does a door's open leaf
+##         that stands before one side of it. In a hall, where there is room for the whole arm, it is the open's own lens: behind him.
 ##   OUT   his own eyes, his body gone, his hands up.
 ## OUT comes only when ROOM has not been possible for OUT_S on end, ROOM again only when there has been room for BACK_S and he has gone
 ## BACK_M from where it failed: who stands and looks round sees no change.
 ## PlayerController asks step() once a frame and draws what stands here; the test is tests/test_room_lens.gd.
 
-const ARM_M := 2.7                # as far as the lens goes
+const ARM_M := 4.0                # as far as the lens goes (the arm of the open)
+const HALL_FROM_M := 2.5          # with so much room it begins to go behind him ...
+const HALL_M := 3.5               # ... and is there, as in the open
 const NEAR_M := 1.0               # nearer than this it goes into the wall behind it
 const BESIDE_M := 0.45
 const IN_PASSAGE := 0.62
@@ -38,6 +41,9 @@ const WIDER_NEAR := 18.0
 const ROOF_M := 7.0
 const ASK_EVERY := 6
 
+const SIDES: Array[float] = [-0.6, -0.28, 0.28, 0.6]     # beside him, for each metre of the lens's distance
+const LEAF_M := 0.16              # what is no thicker is a leaf, a board, a lamp
+const LEAF_NEAR_M := 2.2
 static var on := true             # (false: the lens of before; tests and films)
 static var _cut_mats: Array = []
 
@@ -52,6 +58,9 @@ var roofed := false
 var room_m := ARM_M              # what the last look round found
 var thin := false                 # a thin thing is between the lens and him
 
+var reach := ARM_M                # the arm asked for (the wheel, a host's shorter boom)
+var _hall := 0.0
+var _sides := [0.0, 0.0, 0.0, 0.0]
 var _init_ := false
 var _want_side := 1.0
 var _side_t := 0.0
@@ -118,17 +127,17 @@ func _ray(space: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3) -> float:
 func _free(space: PhysicsDirectSpaceState3D, from: Vector3, way: Vector3, past: Array) -> float:
 	var at := 0.0
 	for _i in 4:
-		var h := _ray(space, from + way * at, from + way * ARM_M)
+		var h := _ray(space, from + way * at, from + way * reach)
 		if h == INF:
-			return ARM_M
+			return reach
 		h += at
 		var t := _ray(space, from + way * (h + SLAB_M), from + way * h)
 		var deep := SLAB_M if t == INF or t > SLAB_M - 0.03 else SLAB_M - t
 		if deep <= THIN_M and _is_thin(space, from + way * h, way, deep):
 			past.append(h)
 			at = h + deep + 0.03
-			if at >= ARM_M:
-				return ARM_M
+			if at >= reach:
+				return reach
 			continue
 		return maxf(h - WALL_CLEAR_M, minf(NEAR_M, h + deep - SLAB_IN_M))
 	return maxf(at, 0.0)
@@ -166,18 +175,24 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	_belt_y = lerpf(_belt_y, hips.y - feet.y, soft.call(6.0))
 	_crown_y = lerpf(_crown_y, over.y + 0.24 * size, soft.call(6.0))
 	var half := deg_to_rad(angle + fov_add) * 0.5
-	var slant := THIRD * tan(half) * aspect
+	var third := THIRD * tan(half) * aspect
 	var up := clampf(-pitch * 0.9, -0.15, 1.0)
+	# How much of a hall it is: what is free straight behind him and over his shoulder, whichever the lens has now.
 	var from := _head + Vector3(0.0, OVER_HEAD_M * size, 0.0)
+	var wide := minf(_free(space, from, _way(yaw, up, 0.0, 0.0), []), _free(space, from, _way(yaw, up, _want_side, third), []))
+	var hall := smoothstep(minf(HALL_FROM_M, reach * 0.65), minf(HALL_M, reach * 0.9), wide)
+	_hall = hall if snap else move_toward(_hall, hall, 1.2 * dt)
+	var slant := third * (1.0 - _hall)
+	from.y = _head.y + lerpf(OVER_HEAD_M, 0.0, _hall) * size
 	var past := []
-	var got := ARM_M
+	var got := reach
 	for look in LOOKS:
 		var a := _free(space, from, _way(yaw + look, up, side, slant), past if look == 0.0 else [])
 		got = minf(got, a + absf(look) * TURN_ROOM)
 	# a door's jamb or a pillar close beside the lens fills a third of the picture: nearer to him it stands before that
 	var right := Basis(Vector3.UP, yaw).x * _want_side
 	var full := _way(yaw, up, _want_side, slant)
-	var beside := _ray(space, from + full * got * size, from + full * got * size + right * BESIDE_M) < INF or got > NEAR_M and _ray(space, from, from + full * got * size) < INF
+	var beside := _ray(space, from + full * got * size, from + full * got * size + right * BESIDE_M) < INF or got > NEAR_M and past.is_empty() and _ray(space, from, from + full * got * size) < INF
 	if beside and got > NEAR_M:
 		for part: float in [0.85, 0.7, 0.55]:
 			var a := maxf(got * part, NEAR_M)
@@ -224,7 +239,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		_clear_t += dt
 		if _clear_t > LET_OUT_WAIT_S:
 			arm = lerpf(arm, got, soft.call(LET_OUT_RATE))
-	fov_add = lerpf(fov_add, lerpf(WIDER_NEAR, WIDER_FAR, smoothstep(0.6, 1.9, arm)), soft.call(5.0))
+	fov_add = lerpf(fov_add, lerpf(WIDER_NEAR, WIDER_FAR, smoothstep(0.6, 1.9, arm)), soft.call(5.0)) * (1.0 - smoothstep(0.7, 1.0, _hall))
 	var way := _way(yaw, up, side, slant)
 	lens = from + way * arm * size
 	half = deg_to_rad(angle + fov_add) * 0.5
@@ -232,11 +247,27 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	var k := tan(half)
 	var belt := atan2(feet.y + _belt_y - lens.y, depth) + atan(-BELT_AT * k)
 	var crown := atan2(feet.y + _crown_y - lens.y, depth) - atan(CROWN_AT * k)
-	var p := minf(maxf(pitch + 0.06, crown), belt)
+	var p := minf(maxf(pitch + lerpf(0.06, 0.10, _hall), crown), belt)
 	basis = Basis.from_euler(Vector3(p, yaw, 0.0))
 	thin = past.any(func(d: float) -> bool: return d < arm)
-	_cut = move_toward(_cut, 1.0 if thin and not out else 0.0, 6.0 * dt)
-	give_way(feet + Vector3(0.0, 1.2 * size, 0.0), _cut)
+	# What is between the lens and him gives way (a lamp has no body to ask for); and a leaf, a post, a lamp's chain that stands near the
+	# lens before one side of the picture: looked for toward four places beside him.
+	_cut = move_toward(_cut, 0.0 if out else 1.0, 5.0 * dt) if not snap else float(not out)
+	var chest := feet + Vector3(0.0, 1.2 * size, 0.0)
+	var foes: Array[Vector4] = []
+	for i in 4:
+		var to := chest + Basis(Vector3.UP, yaw).x * SIDES[i] * maxf(depth, 1.0)
+		var way_to := to - lens
+		var far := way_to.length()
+		way_to /= maxf(far, 0.01)
+		var h := _ray(space, lens, lens + way_to * minf(far - 0.6, LEAF_NEAR_M)) if far > 1.4 else INF
+		var is_leaf := false
+		if h < INF:
+			var t := _ray(space, lens + way_to * (h + 0.4), lens + way_to * h)
+			is_leaf = t != INF and 0.4 - t <= LEAF_M and 0.4 - t > 0.005
+		_sides[i] = move_toward(_sides[i], 1.0 if is_leaf and not out else 0.0, 5.0 * dt)
+		foes.append(Vector4(to.x, to.y, to.z, _sides[i]))
+	give_way(chest, _cut, foes)
 
 
 var _last := Vector3.ZERO
@@ -244,7 +275,7 @@ var _last := Vector3.ZERO
 
 static var _given := 0.0
 
-static func give_way(chest: Vector3, how_far: float) -> void:
+static func give_way(chest: Vector3, how_far: float, sides: Array[Vector4] = []) -> void:
 	if how_far <= 0.0 and _given <= 0.0:
 		return
 	_given = how_far
@@ -253,5 +284,7 @@ static func give_way(chest: Vector3, how_far: float) -> void:
 		if m != null:
 			m.set_shader_parameter(&"canopy_cut", how_far)
 			m.set_shader_parameter(&"canopy_hero", chest)
-			m.set_shader_parameter(&"canopy_radius", Vector2(0.45, 0.7))
+			m.set_shader_parameter(&"canopy_radius", Vector2(0.3, 0.5))
+			if not sides.is_empty():
+				m.set_shader_parameter(&"canopy_foes", sides)
 			m.set_shader_parameter(&"canopy_trunk_m", -10000.0)

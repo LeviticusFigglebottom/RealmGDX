@@ -165,6 +165,7 @@ func glow_material() -> ShaderMaterial:
 		_glow = ShaderMaterial.new()
 		_glow.shader = load("res://shaders/voxel_glow.gdshader")
 		_glow.set_shader_parameter(&"day", 1.0 - night_t)
+		RoomLens.cuts(_glow)
 	return _glow
 
 
