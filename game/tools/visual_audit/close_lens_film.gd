@@ -5,6 +5,7 @@ extends SceneTree
 ## `delve=1`: after the Flagon the first rooms and corridors of that delve of the valley (its level).
 ## `home=cottage_nw`: before it that house of the walked town (homes.json). `brief=1`: fewer ways, quicker looks round.
 ## `hour=20.5`: the Flagon at that hour, with its guests.
+## `most=500`: no more ticks than that in a place (the Flagon has three times as many).
 ## It counts every tick and says so at the end (LENS ...). `pics=0`: only counts (headless).
 ## `flagon`: the Flagon of the valley itself, by its own door. The others: the prefabs the country draws, by daylight.
 
@@ -300,6 +301,8 @@ func _walk(name: String, at: Vector3, ahead: Vector3, from := Vector3.INF) -> vo
 func _along(name: String, way: PackedVector3Array, quiet := false) -> void:
 	var a := _pc.actor
 	for p in way:
+		if _args.has("most") and _shot > int(_args.most) * (3 if name == "flagon" else 1):
+			break
 		for i in 60:
 			var d := Vector3(p.x - a.global_position.x, 0, p.z - a.global_position.z)
 			if d.length() < 0.2:
@@ -333,6 +336,14 @@ static func in_a_wall(space: PhysicsDirectSpaceState3D, from: Vector3, lens: Vec
 		for k: float in [0.35, -0.35]:
 			ends += int((ray.call(at + e * k - way * 0.1, at + e * k + way * 0.4) as Dictionary).is_empty())
 		if ends == 2:
+			return false
+	return true
+
+
+## Neither from his eyes nor from over his head is there a clear line to the lens.
+static func past_a_wall(pc: PlayerController) -> bool:
+	for up: float in [1.6, 1.8]:
+		if not in_a_wall(pc.actor.get_world_3d().direct_space_state, pc.actor.global_position + Vector3(0.0, up * pc.body_scale, 0.0), pc.cam.global_position, [pc.actor.get_rid()]):
 			return false
 	return true
 
@@ -371,8 +382,7 @@ func _count(name: String) -> void:
 				"R" if _pc._in_room else "O", _pc.cam_hit_distance, _pc.room_lens.room_m, x, y, _pc.own_view_t, _pc._mix, cam.global_rotation.x, _pc.cam_pitch, cam.fov, _pc.room_lens.fov_add,
 				(_pc.actor.rig.bones[&"torso"] as Node3D).global_position.y - _pc.actor.global_position.y, _pc.room_lens._belt_y, cam.global_position.y - _pc.actor.global_position.y, -(cam.global_transform.affine_inverse() * (_pc.actor.rig.bones[&"torso"] as Node3D).global_position).z])
 	s["kind"] = kind
-	var over := _pc.actor.global_position + Vector3(0.0, 1.6 * _pc.body_scale, 0.0)
-	if in_a_wall(root.get_world_3d().direct_space_state, over, cam.global_position, [_pc.actor.get_rid()]):
+	if past_a_wall(_pc):
 		s.wall += 1
 		if String(s.wall_at).length() < 400:
 			var w := _pc.actor.global_position - _from
@@ -411,6 +421,8 @@ func _tell() -> void:
 
 func _film(name: String, ticks: int) -> void:
 	for i in ticks:
+		if _args.has("most") and _shot > int(_args.most) * (3 if name == "flagon" else 1):
+			return
 		await physics_frame
 		await process_frame
 		_shot += 1

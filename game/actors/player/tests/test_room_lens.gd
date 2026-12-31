@@ -35,7 +35,7 @@ func _look(pc: PlayerController, was: Vector3, own: float, where: String) -> voi
 		if "looks round" in where:
 			_s.turning += 1
 	_s.was = state
-	if Film.in_a_wall(pc.actor.get_world_3d().direct_space_state, pc.actor.global_position + Vector3(0, 1.6, 0), pc.cam.global_position, [pc.actor.get_rid()]):
+	if Film.past_a_wall(pc):
 		_s.wall += 1
 		if String(_s.wall_at).length() < 300:
 			_s.wall_at += "%s arm %.2f own %.1f mix %.1f; " % [where, pc.cam_hit_distance, pc.own_view_t, pc._mix]

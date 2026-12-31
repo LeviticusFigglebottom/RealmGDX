@@ -14,11 +14,11 @@ const ARM_M := 4.0                # as far as the lens goes (the arm of the open
 const HALL_FROM_M := 2.5          # with so much room it begins to go behind him ...
 const HALL_M := 3.5               # ... and is there, as in the open
 const NEAR_M := 1.0
-const RAISES: Array[float] = [0.35, 0.7, 1.0]      # rad: so much steeper over him, when neither shoulder has room
-const UP_MOST := 1.15
+const RAISES: Array[float] = [0.35, 0.7, 1.0, 1.2]      # rad: so much steeper over him, when neither shoulder has room
+const UP_MOST := 1.3
 const RAISE_RATE := 6.0
-const GONE_M := 0.56               # with the lens nearer than this to his body he is not drawn, until it is BACK_AT_M off again; and it counts as no room
-const BACK_AT_M := 0.64
+const GONE_M := 0.51               # with the lens nearer than this to his body he is not drawn, until it is BACK_AT_M off again; and it counts as no room
+const BACK_AT_M := 0.55
 const BESIDE_M := 0.45
 const IN_MOST_MPS := 18.0         # no quicker than this it comes in
 const IN_PASSAGE := 0.8
@@ -27,9 +27,9 @@ const BETWEEN := 0.35
 const LEAST_M := 0.58             # with less it looks for another place
 const HOLD_M := 0.42              # with less in every place ROOM is not held, and after OUT_S his own eyes take over
 const TOUCH_M := 0.12             # (nearer than this it does not come to his head; he is not drawn then, PlayerController)
-const BACK_FROM_M := 1.0
+const BACK_FROM_M := 0.85
 const OUT_S := 0.35
-const BACK_S := 1.2
+const BACK_S := 1.0
 const BACK_M := 0.6
 const WALL_CLEAR_M := 0.14
 const SLAB_M := 0.6               # looked so deep into a wall
@@ -58,6 +58,7 @@ const LEAF_ALONE_M := 0.10        # hung on a wall (a door) it has one end only:
 static var on := true             # (false: the lens of before; tests and films)
 static var into_walls := false    # (true: a planted fault, test_room_lens)
 static var _cut_mats: Array = []
+static var _cut_lock := Mutex.new()       # (houses are drawn by workers)
 
 var out := false                  # his own eyes
 var arm := ARM_M
@@ -96,8 +97,11 @@ var _q := PhysicsRayQueryParameters3D.new()
 
 ## `m` (a house's own material, shaders/voxel.gdshader) gives way where a thin thing stands between the lens and him.
 static func cuts(m: ShaderMaterial) -> void:
-	_cut_mats = _cut_mats.filter(func(w: WeakRef) -> bool: return w.get_ref() != null)
-	_cut_mats.append(weakref(m))
+	_cut_lock.lock()
+	var live := _cut_mats.filter(func(w: WeakRef) -> bool: return is_instance_valid(w.get_ref()))
+	live.append(weakref(m))
+	_cut_mats = live
+	_cut_lock.unlock()
 
 
 func reset() -> void:
@@ -269,7 +273,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		var best := got
 		for r: float in RAISES:
 			var a := _free(space, from, _way(yaw, minf(level + r, maxf(UP_MOST, level)), _want_side, slant), [])
-			if a > best + 0.05 and best < LEAST_M + 0.12:
+			if a > best + 0.05 and best < LEAST_M + 0.22:
 				best = a
 				_want_raise = r
 	_raise = _want_raise if snap else move_toward(_raise, _want_raise, RAISE_RATE * dt)
@@ -287,7 +291,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	var to_side := _want_side * minf(lerpf(1.0, IN_PASSAGE, _beside), lerpf(1.0, BETWEEN, _narrow))
 	side = move_toward(side, to_side, 4.5 * dt) if not snap else to_side
 	# the state
-	_bad_t = _bad_t + dt * (1.0 if got > 0.25 else 2.0) if got < HOLD_M or at_his_head else 0.0
+	_bad_t = _bad_t + dt * (1.0 if got > 0.25 else 2.0) if got < HOLD_M or at_his_head and got < 0.75 else 0.0
 	_good_t = _good_t + dt if got >= BACK_FROM_M else 0.0
 	if not out and (_bad_t >= OUT_S or snap and got < HOLD_M):
 		out = true
@@ -309,7 +313,9 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		arm = maxf(got, maxf(arm - IN_MOST_MPS * dt, lerpf(arm, got, soft.call(IN_RATE * 2.5))))
 	else:
 		_clear_t += dt
-		if _clear_t > LET_OUT_WAIT_S:
+		if at_his_head:
+			arm = lerpf(arm, got, soft.call(LET_OUT_RATE * 3.0))
+		elif _clear_t > LET_OUT_WAIT_S:
 			arm = lerpf(arm, got, soft.call(LET_OUT_RATE))
 	fov_add = lerpf(fov_add, lerpf(WIDER_NEAR, WIDER_FAR, smoothstep(0.6, 1.9, arm)) * (1.0 - _hall), soft.call(5.0))
 	up = minf(level + _raise, maxf(UP_MOST, level))
@@ -392,7 +398,10 @@ static func give_way(chest: Vector3, how_far: float, sides: Array[Vector4] = [])
 	if how_far <= 0.0 and _given <= 0.0:
 		return
 	_given = how_far
-	for w: WeakRef in _cut_mats:
+	_cut_lock.lock()
+	var all := _cut_mats
+	_cut_lock.unlock()
+	for w: WeakRef in all:
 		var m := w.get_ref() as ShaderMaterial
 		if m != null:
 			m.set_shader_parameter(&"canopy_cut", how_far)
