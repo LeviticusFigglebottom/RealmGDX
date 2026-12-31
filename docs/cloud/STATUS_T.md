@@ -1,15 +1,28 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 31 December, 22:53 UTC, 31 December (newest)
+## HANDOFF 31 December, 23:50 UTC (newest)
 | Work | Branch, full sha | State |
 | --- | --- | --- |
-| Every page by mouse alone | `claude/cloud-t-p4` 7e49e2907e8f4f4a783a3d3c25baadbbb37b2b9b | **READY**, named to Z with what is green and red |
-| The tests that go red by chance | `claude/cloud-t-chance-p4` fd3f77b992f1a088773003ea1b038b9b1285bfcf, on batch 11's 70c780f260 | WIP, do not join: it changes the E key and the road's people, and the neighbours are not run |
+| Every page by mouse alone | `claude/cloud-t-p4` 7e49e2907e8f4f4a783a3d3c25baadbbb37b2b9b | **READY.** Z joins it right behind INTERFACE's `prod-pointer` |
+| The tests that go red by chance | `claude/cloud-t-chance-p4` 44b41db201954eaf875e5d5f52b1561902136a46, on batch 11's 70c780f260 | WIP, do not join yet: it changes the E key and the road's people; the neighbours are being played |
 
-**By mouse:** the table is `docs/cloud/t/MOUSE_ONLY.md`. Seven pages could not be done by mouse; five are cured, the Chronicle Book's Close and the empty chest are INTERFACE's. **Not seen:** pictures, Windows.
-**For the PC:** open a waystone, a trade and the rest card with the mouse; buy the first ware of the smith's top row; click the five marks on the map; put off the start choice; the photo mode's four buttons.
-**By chance:** the first table of `docs/cloud/t/BY_CHANCE.md`. Cured today: road_life_journey RJ5 (two more causes), the E key that lost an early press (made by us on 30 December), pages_after_load PG2 hurried. Open: n_evening_e2e EV2, red 1 of 1 at Evebrook. Slowed and hurried runs are being played.
-**Next:** those runs; the neighbours of `REQ_1231_195650_t-chance` on the new sha; test_life_family_home FH2; the address sanitizer on the build that goes out; QA's seven tests when QA's branch is joined (`cloud-t-qa-list` d83c71c92a).
+No library, golden or cache changes on either.
+
+**1. By mouse.** The table is `docs/cloud/t/MOUSE_ONLY.md`: seven pages could not be done by mouse; five are cured, the Chronicle Book's Close and the empty chest are INTERFACE's. What is green, what is red and why stands in INBOX_Z. **Not seen:** pictures, Windows.
+**For the PC, with the mouse:** a waystone, a trade and the rest card; the first ware of the smith's top row; the five marks on the map; putting off the start choice; the photo mode's four buttons.
+
+**2. By chance.** The first table of `docs/cloud/t/BY_CHANCE.md` goes before the older ones there.
+- Cured: road_life_journey RJ5 (green in all three ways); the E key that lost a press made just before the words came up (our own fault of 30 December); pages_after_load PG2 hurried; first_evening slowed is green.
+- **test_n_evening_e2e EV2 is no chance:** red every time on plain batch 11. Lane N has a letter.
+- Open: road_life_journey RJ21 hurried, killing_in_the_hall KH6 (green once slowed, yesterday's red not explained), life_family_home FH2.
+
+**Next, in order**
+1. The neighbours of the E key's change (list: `REQ_1231_195650_t-chance`), then READY for the branch.
+2. RJ21 hurried, FH2, and ten runs of the rows that have one.
+3. The address sanitizer on the build that goes out (`tools/ci/sanitizer_run.sh`, on `cloud-t-heap`).
+4. QA's seven tests when QA's branch is joined: `cloud-t-qa-list` d83c71c92af3368f3be9d971a832c866dd1d10c7.
+
+**Traps:** two games at most on this box, 4 to 5 GB each, the hamlet alone; a third gets one of them killed (exit 137, no verdict). A test of the mouse wants the screen without its container (`text_fit_host.gd`, `for_mouse`), or nothing is ever under the pointer.
 
 ## HANDOFF 30 December, evening (20:40 UTC, on the lead's order to save and stop)
 Whoever goes on needs this section and the documents it names. **Nothing of T is READY tonight; both branches are pushed.**
