@@ -1,6 +1,6 @@
-# Result 1231_192004_people-menu2-p4_gt10 (part, 6 to come, by GT10)
+# Result 1231_192004_people-menu2-p4_gt10 (part, 5 to come, by GT10)
 - branch: claude/prod-people-p4-menu @ d5184c24; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 suites green, 9 red at the first run, 6 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 11
+- **7 suites green, 9 red at the first run, 5 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 12
 
 Run on the branch's tip d5184c24d7 (the request names 2acc5f7cea; GT3 and GT6 already answer on newer commits).
 **Taken by GT10, 20:58 UTC: test_first_evening_keys, test_town_services_gate, test_town_givers, test_life_friends, test_life_companions, test_life_regard, test_life_regard_station, test_life_silence, test_valley_matters_3, test_pad_pages, test_text_fit_inn_talk, test_text_fit_world_cards, test_orientation_live, test_pleas_left.** What is not named here is free.
@@ -32,6 +32,7 @@ test_town_services_gate, seed 6: the same 11 rows red twice (d5184c24d7 and 6b2a
 | test_life_silence (once more) | 6b2a4c5a | **FAIL** rc=1 | 235 | 5.0 | 0 |
 | test_text_fit_inn_talk (once more) | 6b2a4c5a | **FAIL** rc=1 | 80 | 5.4 | 0 |
 | test_pleas_left (once more) | 6b2a4c5a | **FAIL** rc=1 | 478 | 5.2 | 0 |
+| test_life_silence (base) | 4904c836 | **FAIL** rc=1 | 245 | 5.0 | 0 |
 
 **test_first_evening_keys** @ d5184c24 (rc=1, 307 s)
 ```
@@ -122,4 +123,10 @@ FAIL LS4 paid at last: the charge stands, the assize card and the trial count wi
 ```
 FAIL LF2 the end of what he left, from a townsman -- [[], [], 0]
 PASS LF3 0 SCRIPT ERROR -- []
+```
+
+**test_life_silence (base)** @ 4904c836 (rc=1, 245 s)
+```
+FAIL LS4 paid at last: the charge stands, the assize card and the trial count without what she will not say  [You've dropped this. Oh, it's mine? So it is. / Dain will say nothing of what you took from his stall and the bribe you offered. The charge stands, with one witness fewer. | The assize sits under the scales of the waystone. Ser Aldric of Belorgard hears whoever gives themselves up. | Bounty on you: 54 coppers | Charges: theft (16), bribery (16), theft (22) | Witnesses: 0 saw it, 5 heard it said | Will not speak: 2 others who know | Casting licence: you hold none | deaf court 7, court 5 | Ser Aldric of Belorgard hears 0 eyewitnesses and 5 who heard it said of theft and bribery. Verdict: guilty, a fine and two hours in the stocks. You pay 27 coppers.]
+FAIL LS5 a frightened keeper says nothing while it lasts; worn off, the theft is charged  [cowed true, held ["Theft/stall(22)"], 8520 min later ["Threaten/silence(16)"]]
 ```
