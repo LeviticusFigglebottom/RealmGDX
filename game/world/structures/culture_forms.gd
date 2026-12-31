@@ -135,7 +135,7 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary, told: RoomPieces =
 		var fire_now := _fire_piece(f.pieces)            # (the fitting may have moved the hearth: its smoke goes with it)
 		if fire.x > -9999 and fire_now.x > -9999 and f.hearth.x >= 0:
 			f.hearth += Vector3i(fire_now.x - fire.x, 0, fire_now.z - fire.z)
-	var filled_with: Array = HouseFill.fill(f, String(t)) if f.rooms >= RoomsSwitch.LIVED_IN else []
+	var filled_with: Array = HouseFill.fill(f, String(t), bool((ctx.get("home", {}) as Dictionary).get("own", false))) if f.rooms >= RoomsSwitch.LIVED_IN else []      # a house for sale is bare: its buyer furnishes it
 	if f.smoke.x < 0 and f.hearth.x >= 0:
 		f._smoke_hole(f.hearth.x, f.hearth.z)
 	var cut := 0

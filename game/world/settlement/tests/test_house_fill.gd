@@ -6,6 +6,7 @@ extends SceneTree
 ##   HF4  no piece in the door's way, in the fire, in a wall or in another piece: what stood there before still stands, voxel for voxel
 ##   HF5  twice the same; and with an older number not a voxel is another than before
 ##   HF7  where a floor over the first had no way up there is one now: walked by a body from the door, and things stand up there
+##   HF8  a house for sale gets none of it but the stairs: furnishing it is the buyer's (OwnRoom, lane X)
 ##   HF6  the site carries the number for these kinds alone, and only in a journey that has it
 ##   planted: a cupboard in the doorway is seen
 ##   godot --headless --path game --script res://world/settlement/tests/test_house_fill.gd -- [part=0 of=1] [kinds=villa]
@@ -148,9 +149,11 @@ func _run() -> void:
 				gone += 1
 		_ok("HF4", gone <= (6000 * (rows[kind].get("floors", []) as Array).size() if through else 0) and da.size() == db.size(), "%s: all that stood there stands there" % kind, gone)
 		if i % 5 == 0:
+			var mine := craft.grow_structure(kind, sd, {"culture": "hearthfolk", "biome": "temperate_meadow", "wealth": wealth, "rooms": RoomsSwitch.LIVED_IN, "home": {"own": true, "household": 2}})
+			_ok("HF8", ((mine["meta"] as Dictionary).get("filled", []) as Array).all(func(s2: Array) -> bool: return String(s2[0]) == "stairs"), "%s: one for sale is bare" % kind, (mine["meta"] as Dictionary).get("filled", []))
 			_ok("HF5", (_grow(kind, sd, wealth, RoomsSwitch.LIVED_IN)["vol"] as VoxelVolume).get_data() == db, "%s: twice the same" % kind)
 			_ok("HF5", (_grow(kind, sd, wealth, RoomsSwitch.UPPER_FLOOR)["vol"] as VoxelVolume).get_data() == da, "%s: with the number before it is as it was" % kind)
-		if not planted and int(was_m.get("clear", 0)) >= CLEAR:
+		if not planted and (rows[kind].get("floors", []) as Array).is_empty() and int(was_m.get("clear", 0)) >= CLEAR:
 			planted = true
 			var fd: Array = b["meta"]["front_door"]
 			var vol: VoxelVolume = b["vol"]
