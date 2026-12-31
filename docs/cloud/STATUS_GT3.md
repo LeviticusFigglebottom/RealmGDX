@@ -1427,3 +1427,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 22:36 UTC: GT3 takes of 1231_223529_quests-nn (2d8746b2): test_esc_probe. Results in RES_1231_223529_quests-nn_gt3.md.
 - 2026-12-31 22:36 UTC: GT3 takes of 1231_223532_quests-mm (2d8746b2): test_orientation_live. Results in RES_1231_223532_quests-mm_gt3.md.
 - 2026-12-31 22:37 UTC: GT3 takes of 1231_223707_people-base-takeover (fab4e31a): test_take_over_anyone. Results in RES_1231_223707_people-base-takeover_gt3.md.
+- 2026-12-31 22:39 UTC: GT3 takes of 1231_223820_dungeons-t41-p4 (53499d82): test_db_barrow_e2e test_db_barrow_king. Results in RES_1231_223820_dungeons-t41-p4_gt3.md.
