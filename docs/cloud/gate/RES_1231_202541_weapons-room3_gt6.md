@@ -1,6 +1,6 @@
-# Result 1231_202541_weapons-room3_gt6 (part, 1 to come, by GT6)
+# Result 1231_202541_weapons-room3_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-weapons-p8 @ 95d85273; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_room_lens, test_room_lens_places, test_whole_or_gone, 20:28 UTC. **What is not named here is free.**
 
@@ -15,7 +15,17 @@ test_room_lens_places had not begun and runs on the newest fb4f15ba (1231_204953
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens | 95d85273 | pass | 189 | 3.6 | 0 |
+| test_room_lens_places [--fixed-fps 60] | fb4f15ba | **FAIL** rc=5 | 662 | 5.3 | 0 |
 | test_whole_or_gone | 95d85273 | **FAIL** rc=6 | 178 | 3.6 | 0 |
+
+**test_room_lens_places [--fixed-fps 60]** @ fb4f15ba (rc=5, 662 s)
+```
+  [FAIL] RP1 :: cottage: cut above the hips in 74 of 1338 ticks
+  [FAIL] RP3 :: cottage: a wall nearer than 0.8 m in 12 %
+  [FAIL] RP2 :: home: 6 changes, his own eyes 5 %
+  [FAIL] RP1 :: flagon: cut above the hips in 65 of 2266 ticks
+  [FAIL] RP1 :: delve: cut above the hips in 98 of 16610 ticks
+```
 
 **test_whole_or_gone** @ 95d85273 (rc=6, 178 s)
 ```
