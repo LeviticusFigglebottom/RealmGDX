@@ -1538,6 +1538,7 @@ $godotSuites = @(
     @{ Name = "test_whole_or_gone"; Script = "res://actors/player/tests/test_whole_or_gone.gd" },
     @{ Name = "test_lock_choice"; Script = "res://actors/player/tests/test_lock_choice.gd" },
     @{ Name = "test_room_lens"; Script = "res://actors/player/tests/test_room_lens.gd" },
+    @{ Name = "test_room_lens_places"; Script = "res://actors/player/tests/test_room_lens_places.gd" },
     @{ Name = "test_tall_foe_in_hall"; Script = "res://actors/player/tests/test_tall_foe_in_hall.gd" },
     @{ Name = "test_wall_camera"; Script = "res://actors/player/tests/test_wall_camera.gd" },
     @{ Name = "test_hero_framing"; Script = "res://actors/player/tests/test_hero_framing.gd" },

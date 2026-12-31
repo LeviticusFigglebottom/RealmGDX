@@ -204,9 +204,9 @@ func _look(pc: PlayerController, was: Vector3, own_was: float, where: String) ->
 					_note("WG3", 1.0, "%s, %s" % [g.name, says])
 	_ticks += 1
 	_owned += int(own > 0.0 or rig.fade >= 0.5)
-	var hips := pc.cam.global_transform.affine_inverse() * (rig.bones[&"torso"] as Node3D).global_position
-	var half := tan(deg_to_rad(pc.cam.fov) * 0.5) * maxf(-hips.z, 0.01)
-	_long("WG7", rig.fade < 0.5 and own <= 0.0 and (hips.z > 0.0 or absf(hips.y) > half or absf(hips.x) > half * 16.0 / 9.0), CUT_S, says)
+	var belt := pc.cam.global_transform.affine_inverse() * (rig.bones[&"torso"] as Node3D).global_position
+	var half := tan(deg_to_rad(pc.cam.fov) * 0.5) * maxf(-belt.z, 0.01)
+	_long("WG7", rig.fade < 0.5 and own <= 0.0 and (belt.z > 0.0 or absf(belt.y) > half or absf(belt.x) > half * 16.0 / 9.0), CUT_S, says)
 	var stone := _share(pc) if own <= 0.0 else 0.0
 	_long("WG8", stone > WALL_SHARE, WALL_S, "%.0f %% of it, %s" % [stone * 100.0, says])
 	if was.is_finite() and own <= 0.0 and own_was <= 0.0 and rig.fade < 0.5:

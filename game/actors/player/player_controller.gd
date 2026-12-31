@@ -2222,6 +2222,7 @@ func _to_his_eye(drawn: Transform3D, shake_off: Vector3, kick_rot: Vector3) -> v
 		cam.fov = lerpf(cam.fov, maxf(30.0, clampf(fov_deg + current_fov_offset, 30.0, 120.0) - _fov_punch), k)
 
 
+const RoomLens := preload("res://actors/player/room_lens.gd")
 var room_lens := RoomLens.new()           # the lens under a roof (RoomLens)
 var _in_room := false                # it is that one's picture now
 var _mix := 0.0                      # 1 -> 0: from the picture of the other lens to this one's

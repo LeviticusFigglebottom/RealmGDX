@@ -10,6 +10,7 @@ extends "res://actors/player/tests/test_whole_or_gone.gd"
 ##   RL7  planted (RoomLens.on false): RL1 or RL2 is red
 ## Run: godot --headless --path game --script res://actors/player/tests/test_room_lens.gd   (exit = failed checks)
 
+const RoomLens := preload("res://actors/player/room_lens.gd")
 const CHANGES := 3
 const STEP_M := 0.45
 var _s := {}

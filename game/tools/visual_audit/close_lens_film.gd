@@ -271,6 +271,7 @@ func _walk(name: String, at: Vector3, ahead: Vector3, from := Vector3.INF) -> vo
 		for i in slow:                                         # looks round there
 			_pc.cam_yaw += TAU / slow
 			await _film(name, 1)
+		_tell()
 
 
 func _along(name: String, way: PackedVector3Array, quiet := false) -> void:

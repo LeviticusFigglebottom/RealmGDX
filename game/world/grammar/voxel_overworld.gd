@@ -14,6 +14,7 @@ const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const PostRail := preload("res://world/grammar/post_rail.gd")
 const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 const _Shipped := preload("res://core/shipped_cache.gd")
+const RoomLens := preload("res://actors/player/room_lens.gd")
 const CELL_M := 64.0
 const ALBEDO_GAIN := 0.5
 

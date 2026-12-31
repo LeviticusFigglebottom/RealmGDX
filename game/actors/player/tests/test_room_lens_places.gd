@@ -1,0 +1,34 @@
+extends "res://tools/visual_audit/close_lens_film.gd"
+## The lens under a roof in the rooms the game has: a cottage of the country, the healer's house of the walked town, the Flagon with its upper
+## floor, the first rooms of a delve. He goes in, into the tightest corner, to the far end, up the stair, and looks round in each.
+##   RP1  above the hips he is never cut (at most CUT of the ticks: a step of the stair may take him for a moment)
+##   RP2  the picture changes between him and his own eyes at most CHANGES times in a place
+##   RP3  no more than BARE of the ticks show a wall nearer than 0.8 m before the lens
+## Run: godot --headless --path game --fixed-fps 60 --script res://actors/player/tests/test_room_lens_places.gd   (exit = failed checks)
+
+const CUT := 0.005
+const CHANGES := 5
+const BARE := 0.10
+
+
+func _run() -> void:
+	_args.merge({"pics": "0", "home": "cottage_nw", "delve": "1", "view": "tp"}, true)
+	root.size = Vector2i(960, 540)
+	await _prefab("cottage")
+	_shot = 0
+	await _valley()
+	_tell()
+	var bad := 0
+	for name: String in ["cottage", "home", "flagon", "delve"]:
+		var s: Dictionary = _sum.get(name, {})
+		if s.is_empty():
+			print("  [FAIL] RP0 :: %s was not seen" % name)
+			bad += 1
+			continue
+		var n := maxf(s.n, 1)
+		for row: Array in [["RP1", s.cut / n <= CUT, "cut above the hips in %d of %d ticks" % [s.cut, s.n]], ["RP2", s.changes <= CHANGES, "%d changes, his own eyes %.0f %%" % [s.changes, 100.0 * s.out / n]],
+				["RP3", s.bare / n <= BARE, "a wall nearer than 0.8 m in %.0f %%" % (100.0 * s.bare / n)]]:
+			print("  [%s] %s :: %s: %s" % ["PASS" if row[1] else "FAIL", row[0], name, row[2]])
+			bad += int(not row[1])
+	print("ROOM LENS PLACES: %d failed" % bad)
+	quit(bad)

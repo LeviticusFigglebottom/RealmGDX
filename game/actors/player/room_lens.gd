@@ -1,4 +1,3 @@
-class_name RoomLens
 extends RefCounted
 ## The third-person lens under a roof, when nobody fights: two states and no third.
 ##   ROOM  over his shoulder: he stands in the left or right third, never cut above the belt, the lens as wide as the room asks, the view
