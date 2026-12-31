@@ -11,6 +11,7 @@ extends SceneTree
 ##   MU8  the table knows every row
 ##   MU9  what he has heard and asked is the same after a save and a load; an old journey (nothing saved) opens
 ##   MU10 planted: without the rule the pages are what they were (MU1, MU2 red); strangers' names; an answer asked twice
+##   MU13 in the country a question comes back the next day, and its answer is another
 ##   MU12 greetings are whole sentences, and none comes twice within eight
 ##   MU11 the Flagon's own room goes by the same rule
 ##   godot --headless --path game --script res://tests/people_p4/test_talk_menu.gd -- [out=PATH] [part=inn|town|country]
@@ -298,6 +299,7 @@ func _town() -> void:
 		_gate(g[0], g[1])
 	_greeted("town")
 	_ways(talk, dl.person_by_key("orin_forge"), "inn")
+	hellos.clear()
 	TalkWords.planted_glue = true
 	for n in 2:
 		for f: Array in folk:
@@ -339,6 +341,22 @@ func _country() -> void:
 				await _meet(talk, id, "%s %s" % [by[k], k], n * 0, heard)
 		_ways(talk, talk._person_for({"key": by.values()[0]}), "", by.values()[0])
 	_greeted("country")
+	var one := ""
+	for a: SettlementCrowd.Agent in talk.crowd().drawn_agents():
+		if one == "" and a.age == "adult" and not talk._asleep(a.key) and talk._person_for({"key": a.key}) != 0:
+			one = a.key
+	var asked := [one]
+	for n in 2:
+		talk.talking_key = one
+		talk.talk_to(talk._person_for({"key": one}))
+		asked.append(_reach(talk, "country").has("topic:self"))
+		talk.choose("topic:self")
+		asked.append_array(said(talk.last_response))
+		asked.append(_reach(talk, "country").has("topic:self"))
+		talk.close()
+		if n == 0:
+			await c.pass_to_hour(9.0)
+	_ok("MU13", asked.size() == 7 and asked[1] and not asked[3] and asked[4] and asked[2] != asked[5], "in the country too: asked today, asked again tomorrow, and it is another answer", asked)
 	for g: Array in [["MU1", "six rows at most (country)"], ["MU2", "nobody he has not heard of (country)"], ["MU3", "nothing about nothing (country)"],
 			["MU4", "an answer once a day (country)"], ["MU5", "everything that does something is reached (country)"], ["MU6", "a greeting and one thing (country)"]]:
 		_gate(g[0], g[1])

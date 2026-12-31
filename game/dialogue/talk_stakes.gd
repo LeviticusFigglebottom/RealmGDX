@@ -29,13 +29,12 @@ static func doc() -> Dictionary:
 ## What is at stake with this one now, of the kinds above.
 static func open(tm: TalkMenu, ctx: Dictionary, offers: Array) -> Array:
 	var ids := offers.map(func(r: Dictionary) -> String: return String(r["id"]))
-	var svc: Object = ctx["svc"]
 	var out: Array = []
 	if ids.has(FlagonRoom.TAKE) and ctx.get("session") != null:
 		out.append("bed")
 	if ids.has("arrest:pay") and ctx.get("session") != null and ctx.get("world") != null and not bool((_talk(ctx).get("arrest", {}) as Dictionary).get("life", false)):
 		out.append("fine")
-	if not ids.has("topic:self") and not ids.any(func(i: String) -> bool: return i.begins_with("arrest:")) and _hates(ctx) and not bool(svc.call(&"hears", int(ctx["pid"]), int(ctx["npc"]))):
+	elif deaf(ctx):
 		out.append("hear")
 	if planted == "always":
 		return ["hear"]
@@ -45,6 +44,11 @@ static func open(tm: TalkMenu, ctx: Dictionary, offers: Array) -> Array:
 ## The service's record of the talk going on.
 static func _talk(ctx: Dictionary) -> Dictionary:
 	return ((ctx["svc"] as Object).get(&"sessions") as Dictionary).get("%d:%d" % [int(ctx["pid"]), int(ctx["npc"])], {})
+
+
+## They cannot stand him, and have not agreed to hear him: he may ask them nothing. What they sell and what was agreed stays.
+static func deaf(ctx: Dictionary) -> bool:
+	return int(ctx["npc"]) > 0 and _hates(ctx) and not bool((ctx["svc"] as Object).call(&"hears", int(ctx["pid"]), int(ctx["npc"])))
 
 
 static func _hates(ctx: Dictionary) -> bool:
@@ -106,7 +110,7 @@ static func reason(ctx: Dictionary, word: String, terms: Array) -> String:
 		most = absf(v)
 		best = String(r[side])
 	if best == "":
-		var first := not bool(((ctx["svc"] as Object).call(&"memory", int(ctx["pid"])) as Object).call(&"met_before", int(ctx["npc"]), TalkMenu._day(ctx)))
+		var first := not bool(((ctx["svc"] as Object).call(&"memory", int(ctx["pid"])) as Object).call(&"met_before", int(ctx["npc"]), TalkMenu._their_day(ctx)))
 		best = String(doc()["nothing"]["first" if first else "known"])
 	return best.format({"she": _she(ctx)})
 
@@ -154,7 +158,8 @@ static func take(tm: TalkMenu, ctx: Dictionary, id: String, offers: Array) -> Di
 			tm.tries(int(ctx["slot"]))[_key(ctx, kind)] = t
 			closed = not ok
 			if ok:
-				(svc.get(&"hearing") as Dictionary)["%d:%d" % [int(ctx["pid"]), npc]] = int(t["day"])
+				var s: Object = ctx.get("session")
+				(svc.get(&"hearing") as Dictionary)["%d:%d" % [int(ctx["pid"]), npc]] = func() -> bool: return s == null or _now(s) / 1440 == int(t["day"])
 				menu = svc.call(&"resume", int(ctx["pid"]), npc)
 	var words := {"cost": VoiceWords.money(cost), "Name": String((ctx["store"] as Object).call(&"first_name", npc))}
 	words["cost"] = String(words["cost"])

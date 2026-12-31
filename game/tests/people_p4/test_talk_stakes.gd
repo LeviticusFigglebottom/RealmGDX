@@ -49,9 +49,16 @@ func _said() -> Array:
 
 
 func _hour(h: int) -> void:
-	var now := int(v.session.chronicle.call(&"get_tick")) % 1440 / 60
-	dl.advance_minutes(posmod(h - now, 24) * 60)
-	await process_frame
+	v.set_process(true)
+	for _i in 24:
+		if ValleyOrientation.visible_minute(v) % 1440 / 60 == h:
+			break
+		ValleyLawLife.pass_minutes(v, 60)
+		for _f in 3:
+			await process_frame
+	for _i in 60:
+		await process_frame
+	v.set_process(false)
 
 
 func _tries() -> Dictionary:
@@ -176,7 +183,7 @@ func _guard() -> void:
 	law.charge_known(slot)
 	var full := law.fine_due(slot, law.charges_here(slot))
 	v.deeds_presenter.open_arrest()
-	var ids: PackedStringArray = v.deeds_presenter._card.call(&"choice_ids")
+	var ids: PackedStringArray = (v.hud_orchestrator.interaction_card as Object).call(&"choice_ids")
 	_ok("TS6", ids.has("stake:fine") and ids.find("stake:fine") < ids.find("arrest:resist"), "the card at his arrest has the row", ids)
 	v.deeds_presenter.close_card()
 	talk.talk_to(int(g.get("guard", 0)))
@@ -283,6 +290,7 @@ func _go() -> void:
 	TalkStakes.planted = "dice"
 	var other := a != _throws()
 	TalkStakes.planted = ""
+	await _asleep()
 	_ok("TS4", same and other and a.min() < a.max(), "the throw stands; planted: thrown anew it does not", a)
 	var fair := true
 	for p: float in [0.2, 0.5, 0.8]:
@@ -292,12 +300,12 @@ func _go() -> void:
 		fair = fair and absf(won / 2000.0 - p) < 0.04
 	_ok("TS4", fair, "over 2000 people it falls as often as the chance says")
 	_hated()
+	await _hour(10)
 	var g := _theft()
 	_ok("TS6", not g.is_empty(), "setup: the watch wants him", g)
 	_silence()
 	_guard()
 	_grief()
-	await _asleep()
 	var numbers := rows_seen.filter(func(l: String) -> bool: return l.contains("%") or (l.begins_with("(Persuade)") and RegEx.create_from_string("[0-9]").search(l) != null))
 	_ok("TS8", numbers.is_empty() and rows_seen.any(func(l: String) -> bool: return l.contains("likely:") or l.contains("even:")), "a word and a reason, no number", rows_seen)
 	v.set_process(true)

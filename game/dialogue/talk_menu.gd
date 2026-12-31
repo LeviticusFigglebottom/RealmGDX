@@ -39,6 +39,7 @@ const NAMES_MAX := 300
 const UNKNOWN := {"class": "question", "order": 5}
 const ABOUT := "topic:self"
 const GREETED := "greeted"
+const LATELY := 16                    # so many greetings he remembers
 const LIKED := 25                     # -100 to 100: from here on it is liking
 
 static var _doc: Dictionary = {}
@@ -143,8 +144,10 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 		if not _was_asked(ctx, SORRY, {}):
 			his.append({"id": SORRY, "label": ScreenWords.w("talk.menu.sorry", {"dead": (ctx["store"] as Object).call(&"first_name", int(grief["dead"]))})})
 		return his.map(_plain) + [{"id": "farewell", "label": ScreenWords.w("talk.menu.in_peace")}]
-	if bool(ctx.get("asleep", false)):               # and one who was asleep only what cannot wait
+	var quiet := bool(ctx.get("asleep", false)) or TalkStakes.deaf(ctx)        # one who was asleep, or cannot stand him, answers no questions
+	if quiet:
 		by["question"] = []
+		by["heart"] = []
 	(by["stake"] as Array).append_array(TalkStakes.rows(self, ctx, menu))
 	for k: String in by:
 		(by[k] as Array).sort_custom(_before)
@@ -166,7 +169,7 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 		if not to.is_empty():
 			return _paged(now, to, "talk.menu.back")
 		now["view"] = "first"
-	var asks: Array = over + (_questions(ctx, by["question"]) if not bool(ctx.get("asleep", false)) else [])
+	var asks: Array = over + (_questions(ctx, by["question"]) if not quiet else [])
 	if view == QUESTIONS and asks.size() > 0:
 		return _paged(now, asks, "talk.menu.back")
 	now["view"] = "first"
@@ -463,18 +466,29 @@ func _greeting(ctx: Dictionary, greets: Array, again: bool) -> Array:
 	return [w]
 
 
-## The next of `all`; one count for the journey and list, so that two neighbours do not say the same.
+## The next of `all`; one count for the journey and list, and none he has heard lately (a sentence can stand in two lists), so that
+## two neighbours do not say the same.
 func _next(ctx: Dictionary, list: String, all: Array) -> String:
-	var turn: Dictionary = _of(int(ctx["slot"]))["turn"]
+	var me := _of(int(ctx["slot"]))
+	var turn: Dictionary = me["turn"]
+	var late: Array = me["lately"]
 	var at := int(turn.get(list, posmod(("%s|%s" % [list, ctx.get("place", "")]).hash(), all.size())))
+	for i in all.size():
+		if not late.has(String(all[(at + i) % all.size()]).hash()):
+			at += i
+			break
 	turn[list] = (at + 1) % all.size()
-	return String(all[at % all.size()])
+	var out := String(all[at % all.size()])
+	late.append(out.hash())
+	while late.size() > LATELY:
+		late.pop_front()
+	return out
 
 
-## What they say of themselves: one thing a day, deeper each time. The valley's own people (P_NOTABLE) have words of their own.
+## What they say of themselves: one thing a day, deeper each time. The valley's own people have words of their own.
 func _about(ctx: Dictionary, lines: Array) -> Array:
 	var own: Array = lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "topic")
-	if own.is_empty() or TalkWords.planted_glue or (int(((ctx["store"] as Object).get(&"persons") as Dictionary)[int(ctx["npc"])].flags) & PeopleEnums.P_NOTABLE) != 0:
+	if own.is_empty() or TalkWords.planted_glue or (String(ctx.get("place", "")) == "belorgard" and ValleyNames.hand_first_names().has(String((ctx["store"] as Object).call(&"first_name", int(ctx["npc"]))))):        # theme-lint: ok (the hub's id in a save)
 		return lines
 	var turn: Dictionary = _of(int(ctx["slot"]))["turn"]
 	var k := "about|" + _who(ctx)
@@ -695,7 +709,7 @@ static func _is_kid(ctx: Dictionary) -> bool:
 ## Both like the other well enough. What the hero feels nobody but the player knows: he has talked with them on another day already.
 func _like_each_other(ctx: Dictionary) -> bool:
 	var mem: Object = (ctx["svc"] as Object).call(&"memory", int(ctx["pid"]))
-	return int((ctx["store"] as Object).call(&"opinion", int(ctx["npc"]), int(ctx["pid"]))) / 10 >= LIKED and bool(mem.call(&"met_before", int(ctx["npc"]), _day(ctx)))
+	return int((ctx["store"] as Object).call(&"opinion", int(ctx["npc"]), int(ctx["pid"]))) / 10 >= LIKED and bool(mem.call(&"met_before", int(ctx["npc"]), _their_day(ctx)))
 
 
 ## Whether they, or he, are promised to somebody else.
@@ -716,7 +730,17 @@ func _who(ctx: Dictionary) -> String:
 	return "%s|%s" % [ctx.get("place", ""), ctx.get("key", "") if String(ctx.get("key", "")) != "" else str(ctx["npc"])]
 
 
+## The journey's day (`now`, its minutes): the people of a place in the country keep no clock of their own.
 static func _day(ctx: Dictionary) -> int:
+	return floori(now_of(ctx) / 1440.0)
+
+
+static func now_of(ctx: Dictionary) -> int:
+	return int(ctx["now"]) if ctx.has("now") else int((ctx["store"] as Object).get(&"tick"))
+
+
+## The day their own memory of talks is kept in.
+static func _their_day(ctx: Dictionary) -> int:
 	var st: Object = ctx["store"]
 	return int(st.call(&"day_of", int(st.get(&"tick"))))
 
@@ -787,7 +811,7 @@ func _read_log(ctx: Dictionary) -> void:
 
 func _of(slot: int) -> Dictionary:
 	if not _slots.has(slot):
-		_slots[slot] = {"names": {}, "asked": {}, "said": {}, "kept": {}, "turn": {}, "log": {}, "tries": {}, "seq": 0, "today": -1}
+		_slots[slot] = {"names": {}, "asked": {}, "said": {}, "kept": {}, "turn": {}, "log": {}, "tries": {}, "lately": [], "seq": 0, "today": -1}
 	return _slots[slot]
 
 
@@ -850,6 +874,8 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	for k: String in ["names", "asked", "said", "kept", "turn", "log", "tries"]:
 		if dd.get(k) is Dictionary:
 			me[k] = _ints(dd[k])
+	if dd.get("lately") is Array:
+		me["lately"] = _ints(dd["lately"])
 	me["seq"] = int(dd.get("seq", 0))
 	me["today"] = int(dd.get("today", -1))
 	return {"ok": true, "error": ""}

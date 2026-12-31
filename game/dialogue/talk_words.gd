@@ -71,7 +71,7 @@ static func _he_did_it(st: Object, npc: int, dead: int, pid: int) -> bool:
 
 
 static func is_late(ctx: Dictionary) -> bool:
-	var h := posmod(int((ctx["store"] as Object).get(&"tick")), 1440) / 60
+	var h := posmod(TalkMenu.now_of(ctx), 1440) / 60
 	return h >= LATE[0] or h < LATE[1]
 
 

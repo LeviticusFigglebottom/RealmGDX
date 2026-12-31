@@ -567,7 +567,16 @@ func menu_ctx() -> Dictionary:
 	var key := talking_key if talking_key != "" else _resident_key(talking)
 	return {"slot": player_slot, "npc": talking, "key": key, "place": _place_id(), "place_name": String((st.get(&"settlement_info") as Dictionary).get("name", "")) if st != null else "", "store": st,
 		"svc": _service(), "pid": _player_person(), "trade": TalkMenu.trade(st, talking) if talking > 0 else "", "world": h, "rec": _place_rec(), "folk": _candidates(),
-		"session": s if s is ValleySession else null, "log": (s as Object).get(&"quest_log") if s is ValleySession else null, "hero": _here(), "working": _at_work(key), "outside": true, "asleep": _asleep(key)}
+		"session": s if s is ValleySession else null, "log": (s as Object).get(&"quest_log") if s is ValleySession else null, "hero": _here(), "working": _at_work(key), "outside": true, "asleep": _asleep(key), "now": _journey_now()}
+
+
+## The journey's own minute, as the sky shows it.
+func _journey_now() -> int:
+	var h := host_node()
+	var s: Variant = h.get(&"session") if h != null and is_instance_valid(h) else null
+	if s is ValleySession and (s as ValleySession).chronicle != null:
+		return ValleyOrientation.visible_minute(h)
+	return int(_store().get(&"tick")) if _store() != null else 0
 
 
 ## Whether he has roused them from bed.

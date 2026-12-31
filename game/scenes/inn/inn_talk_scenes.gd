@@ -128,7 +128,8 @@ func menu_ctx(npc: int) -> Dictionary:
 	var s: Variant = v.get(&"session") if v != null else null
 	return {"slot": _slot(), "npc": npc, "key": key_of(npc), "place": "belorgard", "place_name": String((st.get(&"settlement_info") as Dictionary).get("name", "")), "store": st,        # theme-lint: ok (the hub's id in a save)
 		"svc": _svc(), "pid": _pid(), "trade": TalkMenu.trade(st, npc) if npc > 0 else "", "world": null, "rec": {}, "folk": [], "session": s if s is ValleySession else null,
-		"log": (s as Object).get(&"quest_log") if s is ValleySession else null, "hero": Vector3.ZERO, "working": npc > 0 and TalkMenu.trade(st, npc) == "innkeeper", "outside": false}
+		"log": (s as Object).get(&"quest_log") if s is ValleySession else null, "hero": Vector3.ZERO, "working": npc > 0 and TalkMenu.trade(st, npc) == "innkeeper", "outside": false,
+		"now": TalkStakes._now(s as Object) if s is ValleySession else int(st.get(&"tick"))}
 
 
 ## What the panel shows of all that is offered.

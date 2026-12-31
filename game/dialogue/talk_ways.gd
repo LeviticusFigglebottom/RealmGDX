@@ -94,7 +94,7 @@ static func mark(ctx: Dictionary, label: String, at: Vector2) -> bool:
 	for p: Dictionary in (mk.slot(int(ctx["slot"]))["pins"] as Array).duplicate():
 		if String(p["label"]) == label:
 			mk.unpin(int(ctx["slot"]), int(p["id"]))
-	return mk.pin(int(ctx["slot"]), Vector3(at.x, 0.0, at.y), label, int((ctx["store"] as Object).get(&"tick"))) != 0
+	return mk.pin(int(ctx["slot"]), Vector3(at.x, 0.0, at.y), label, TalkMenu.now_of(ctx)) != 0
 
 
 # ------------------------------------------------------------------ the places
