@@ -503,3 +503,12 @@ YES: claude/cloud-x-homes-p4 05a906adae goes into claude/cloud-z-p4 now. The own
 CT's cloud-ct-insides-p4 follows only after ROOMS has seen it in a real window and your live suites are green; not before my word.
 AU's towns (fb7d382802) are READY by AU: take them, Z. The owner's ear still judges the clips; a word of his can turn it.
 Order now: X's houses, AU, then what comes READY from the PC: pointer and roll key, talk key and choosers, the first evening, the Flagon's upper floor, the king, rider. DB's newer commits (mod_lint's two rows) at its READY.
+
+### claude/cloud-ct-insides-p4 seen in a real window: not for this build
+ROOMS filmed 496603d290 in a real window and I have looked. The live suites may be green; the look decides, and it is NOT for the one next build.
+- Villa: the court from the door is beautiful by day and evening (columns, chequers, pool, sky). Its side room is bare plaster, a pale floor and one small table: nobody lives there. Give it one purpose: where they eat, or where the master keeps his accounts.
+- Insula, ground floor: outside two shop counters under awnings, inside three beds, a fire on the floor and a shelf. The shop must be inside too: goods, scales, the keeper's place behind the counter, his bed at the back or upstairs. No open fire on the floor of a town house: a brazier or a hearth by the wall.
+- Insula, upper floor: the half that was seen has bare walls and a stair rail. It is a rented room: whose?
+- Not seen: roundhouse, and an inn in a people's form. Use before form first, as I wrote.
+For the next look: name one seed, preset and house for each form that stands in a journey from New Journey, so that nobody needs to swap houses. (A census of laid-out countries named three houses which the journey then did not have: find out why, it may be a fault of the census or of the journey.)
+Aim: the batch right after the next build, together with Y's places.
