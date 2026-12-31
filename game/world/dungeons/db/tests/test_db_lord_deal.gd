@@ -8,7 +8,7 @@ extends SceneTree
 ##   LD5  planted: without the rule the lords come back
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_deal.gd [-- --worlds=N]
 
-const Play := preload("res://world/dungeons/site/site_dungeon_play.gd")
+const Play := preload("res://world/dungeons/tests/test_site_dungeon_play.gd")
 const WORLDS := 12
 const GONE := 5
 
