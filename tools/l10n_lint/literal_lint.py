@@ -42,7 +42,7 @@ SINK_SET = re.compile(r"(?:\b(?:text|tooltip_text|placeholder_text|dialog_text|t
 SINK_CALL = re.compile(r"\b(?:add_item|set_tab_title|set_item_text|set_text|\w*(?:toast|notice|prompt|caption|banner|hint)\w*)\($", re.I)
 QUIET_CALL = re.compile(r"(?:\b(?:print\w*|push_error|push_warning|assert|printerr|fail|get_node\w*|find_child\w*|has_node|add_user_signal|has_method|connect|"
                         r"emit_signal|has_signal|set_meta|get_meta|has_meta|remove_meta|is_in_group|add_to_group|load|preload|load_json|load_font|create_from_string|compile|"
-                        r"begins_with|ends_with|contains|containsn|find|rfind|findn|split|get_slice|get_slice_count|trim_prefix|trim_suffix|has|erase|keys_with_prefix|_gate|_ok|_check|log\w*|_log\w*|"
+                        r"begins_with|ends_with|contains|containsn|find|rfind|findn|split|get_slice|get_slice_count|trim_prefix|trim_suffix|has|erase|keys_with_prefix|_gate|_ok|_check|log\w*|_log\w*|_?lap|"
                         r"has_theme_\w+|get_theme_\w+|add_theme_\w+|has_action|get_child|NodePath|StringName|is_class|get_nodes_in_group|w|wp|raw|t|tp|tr_key|tr_plural|"
                         r"get_environment|has_environment|set_state|add_state|play|has_feature|Color|html|color|from_string|match|matchn|repl)|LoadTrace\.\w+|\bRealmRng\.\w+|(?:FileAccess|DirAccess|DataRoot|DataPacks|OS|InputMap|Input|Engine|ClassDB|ProjectSettings|TranslationServer|RenderingServer)\.\w+)\($")
 NAME_SET = re.compile(r"\b(?:name|theme_type_variation|format|schema|script|bus|animation)\s*:?=\s*&?$")

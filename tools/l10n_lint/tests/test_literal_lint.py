@@ -38,6 +38,7 @@ def test_what_no_player_reads_is_left_alone():
            '\t# lbl.text = "Not Code"\n'
            '\tpush_error("Shop: no such ware %s" % id)\n'
            '\tprint("A line for the log")\n'
+           '\t_lap(ms, "who stands")\n'
            '\tlbl.name = "BackButton"\n'
            '\tlbl.text = L10n.w("menu.back")\n'
            '\tif kind == "Low Road" or kind in ["High Road", "Sea Road"]:\n'
