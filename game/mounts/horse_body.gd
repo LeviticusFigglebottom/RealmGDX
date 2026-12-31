@@ -776,12 +776,16 @@ func _stands_at(x: float, z: float, sh: float, ch: float, mid: float) -> Vector2
 	var anew := _under.size() != HorseTerrain.UNDER or not all_under or _under_at.distance_squared_to(Vector2(x, z)) > 0.16
 	if anew:
 		_under.resize(HorseTerrain.UNDER)
+	# (what was asked a tick ago was asked a step further back: on a hill it has risen with her since)
+	var risen := 0.0 if anew else tan(clampf(_pitch, -0.7, 0.7)) * (Vector2(x, z) - _under_at).dot(Vector2(sh, ch))
 	_under_at = Vector2(x, z)
 	_under_odd = 1 - _under_odd
 	for i in HorseTerrain.UNDER:
 		var s := half * (2.0 * float(i) / float(HorseTerrain.UNDER - 1) - 1.0)
 		if anew or (i & 1) == _under_odd:
 			_under[i] = _step_vf.surface_at(x + sh * s, z + ch * s) if _step_vf != null else terrain.foot_y(x + sh * s, z + ch * s, draft)
+		else:
+			_under[i] += risen
 		var g := _under[i]
 		if all_under:
 			g = clampf(g, mid - HorseTerrain.UNDER_MOST, mid + HorseTerrain.UNDER_MOST)
