@@ -2,9 +2,9 @@
   "id": "riding_tack",
   "doc": "Bramble's saddle and bridle: a wine cloth with a gold-stitched hem under a brown leather saddle, girth, stirrups, a bridle with a browband and reins to the pommel. Wraps follow the body they are put on, so the same tack (or barding) fits any horse-shaped species with parts `torso` and `head`.",
   "parts": [
-    {"name": "cloth", "mat": "cloth", "wrap": "torso", "s": [-4.4, 4.6], "grow": 0.22, "sides": [7, 0, 1, 2, 6], "cut": {"2": [0, 0.62], "6": [0.38, 1]}},
-    {"name": "girth", "mat": "strap", "wrap": "torso", "s": [0.4, 2.2], "grow": 0.2, "sides": [2, 3, 4, 5, 6]},
-    {"name": "seat", "mat": "leather", "bone": "body", "c": 0.5, "rings": [
+    {"name": "cloth", "smooth": 2, "mat": "cloth", "wrap": "torso", "s": [-4.4, 4.6], "grow": 0.22, "sides": [7, 0, 1, 2, 6], "cut": {"2": [0, 0.62], "6": [0.38, 1]}},
+    {"name": "girth", "smooth": 2, "mat": "strap", "wrap": "torso", "s": [0.4, 2.2], "grow": 0.2, "sides": [2, 3, 4, 5, 6]},
+    {"name": "seat", "mat": "leather", "bone": "body", "c": 0.7, "rings": [
       {"s": -5.4, "v": 26.3, "w": 2.3, "h": 1.4},
       {"s": -4.4, "v": 26.6, "w": 2.6, "h": 1.95},
       {"s": -3.2, "v": 26.4, "w": 2.6, "h": 1.7},

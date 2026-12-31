@@ -1369,7 +1369,7 @@ func use_interact_target(t: Dictionary) -> bool:
 		ValleyUplandPlace.SPEC_KIND:
 			return upland_place.open(String(t.get("ref", "")))
 		"talk":
-			return HamletTalk.of(self).talk_to_key(String(t.get("key", "")))
+			return HamletTalk.of(self).use_key(String(t["key"]))
 		"station":
 			return hamlet_stations != null and is_instance_valid(hamlet_stations) \
 				and bool(hamlet_stations.open_station(String(t.get("site_id", "")), local_slot).get("ok", false))

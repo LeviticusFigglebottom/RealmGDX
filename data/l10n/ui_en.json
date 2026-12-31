@@ -421,6 +421,7 @@
     "prefs.audio.sfx_volume": "Sound Effects Volume",
     "prefs.audio.voice_volume": "Voice & Bark Volume",
     "prefs.audio.ambience_volume": "Ambience Volume",
+    "prefs.audio.passing_voices": "Voices in Passing",
     "prefs.input.mouse_sensitivity": "Mouse Look Sensitivity",
     "prefs.input.invert_y": "Invert Vertical Look",
     "prefs.input.gamepad_deadzone": "Gamepad Stick Deadzone",

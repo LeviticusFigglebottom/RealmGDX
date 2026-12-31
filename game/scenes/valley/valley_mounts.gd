@@ -111,6 +111,9 @@ const MASTER_KEY := "maud_harrow"
 static var _stable_boxes: Array[AABB] = []
 
 
+static var planted_saddle_speaks := false      # tests only: the saddle's line counted as words, as it was
+
+
 static func of(p_host: Node) -> ValleyMounts:
 	var n := p_host.get_node_or_null(NODE_NAME)
 	if n is ValleyMounts:
@@ -1562,6 +1565,12 @@ func _place_beside() -> String:
 func _passing(slot: int) -> bool:
 	var hb := body(slot, String(riding[slot]))
 	return hb != null and absf(hb.speed) > PASSING_MPS
+
+
+## Whether `text` is the saddle's own line, which stands there for as long as he rides with nothing beside him. It is nobody's words: taken for
+## words, it kept every meeting off the road of whoever rode (RoadQuiet, ValleyLife.tick).
+static func is_saddle_words(text: String) -> bool:
+	return not planted_saddle_speaks and text == "[@interact] " + MountData.prompt("dismount")
 
 
 ## The prompt the local player should read now ("" none): "[@interact] Dismount", "[@interact] Mount Bramble".

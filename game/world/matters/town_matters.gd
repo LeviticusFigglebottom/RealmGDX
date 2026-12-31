@@ -32,6 +32,7 @@ var cur: Dictionary = {}          # {id, began, decide, lean, talked_day, heard,
 var rest_until := -1
 var count := 0                    # matters begun so far (which talk, which matter next)
 var named: Dictionary = {}         # {slot: [store event ids somebody of the town has named to him]} (ValleyNamed)
+var claim_told := {}              # {slot as text: [person as text]}: who wants the realm's chair and has been named to him (ValleyMatters.claim_news)
 var came := {}                    # {slot: the last day a quarrel or a runner of the town's came to him of itself} (OneVoice)
 var news: Dictionary = {}         # {slot: [{kind: "asks"|"sits"|"ends"|"after"|"word", id, day, won}]}: what somebody still has to come and tell him
 var past: Array = []              # newest last: {id, day, won, said, worked, told: {slot: [sides]}, text, args}
@@ -656,7 +657,7 @@ func on_leave_slot(_slot: int) -> void:
 
 
 func save_shared_dict() -> Dictionary:
-	return {"schema_version": SCHEMA_VERSION, "ev": ev.duplicate(true), "ev_seen": ev_seen.duplicate(), "ev_days": ev_days.duplicate(), "talk_day": talk_day, "first_day": first_day, "ev_index": ev_index, "lost": lost.duplicate(true), "seat": seat, "seat_until": seat_until, "named": _as_text(named), "came": came.duplicate(),
+	return {"schema_version": SCHEMA_VERSION, "ev": ev.duplicate(true), "ev_seen": ev_seen.duplicate(), "ev_days": ev_days.duplicate(), "talk_day": talk_day, "first_day": first_day, "ev_index": ev_index, "lost": lost.duplicate(true), "seat": seat, "seat_until": seat_until, "named": _as_text(named), "came": came.duplicate(), "claim_told": claim_told.duplicate(true),
 		"day": day, "seed": str(seed_v), "cur": cur.duplicate(true), "rest_until": rest_until, "count": count, "past": past.duplicate(true), "news": news.duplicate(true)}
 
 
@@ -673,6 +674,10 @@ func load_shared_dict(d_in: Variant) -> Dictionary:
 		ev = {}
 	ev_seen = d.get("ev_seen", []) if d.get("ev_seen") is Array else []
 	ev_days = d.get("ev_days", {}) if d.get("ev_days") is Dictionary else {}
+	claim_told = {}
+	var told: Variant = (d_in as Dictionary).get("claim_told")      # (as they were written: person numbers are text)
+	for k: Variant in told if told is Dictionary else {}:
+		claim_told[str(k)] = (told[k] as Array).map(func(p: Variant) -> String: return str(p)) if told[k] is Array else []
 	talk_day = int(d.get("talk_day", -1))
 	first_day = int(d.get("first_day", 0))
 	ev_index = int(d.get("ev_index", -1))

@@ -240,7 +240,7 @@ func tick(lv: Node, dt: float) -> void:
 				ms.append_array(wild.place_edges_m(lv, places, pos))
 			quiet.ahead(ms)
 		var hud: Variant = lv.get(&"hud")
-		if hud is ValleyHUD and (hud as ValleyHUD).is_prompt_visible():
+		if hud is ValleyHUD and (hud as ValleyHUD).is_prompt_visible() and not ValleyMounts.is_saddle_words((hud as ValleyHUD).prompt_text()):
 			quiet.heard(_passing(lv, (hud as ValleyHUD).prompt_text()))
 	for p: Object in _tick_list:
 		p.call(&"on_valley_tick", lv, dt)

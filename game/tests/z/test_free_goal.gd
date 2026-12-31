@@ -11,6 +11,8 @@ extends SceneTree
 ##   GL3b nobody is named there before he has been told; asked about the town, a keeper tells, and the line names who it is while
 ##        that door is open
 ##   GL3c at two in the night it names no house whose door is shut; planted: the day's words at that hour are found
+##   GL8  who is sent to a house for work finds it on that house's card, a row he can press, at ten, at half past four and at nine in the
+##        evening; when no house pays for any, the line says so (QA audit 14, 3); planted: work promised by the kind of house is found out
 ##   GL5  planted: a line that knows only home is found out in the town
 ##   GL7  the journal's Active page says the same, and not that nothing is to be done; planted, it does
 ##   GL6  back home it is home's again, and the mark is gone
@@ -21,6 +23,7 @@ const LJ := preload("res://tests/life/life_journey.gd")
 const FreeGoal := preload("res://scenes/valley/free_goal.gd")
 const PLATE_HOLDS := 150             # letters in the plate's four lines (test_goal_plate.gd)
 const LONG_WHO := "Bertha van Rietveen"
+const BENCH := "the bench by the mill"
 
 var checks := 0
 var fails := 0
@@ -57,6 +60,16 @@ static func _objectives(v: Variant, out: Array) -> void:
 			_objectives(x, out)
 
 
+## The goal lines of rows whose deed is a "why": `rows`' own, or those under `under` in each.
+static func _deeds(rows: Array, under: String, a: Dictionary, words: Dictionary) -> Array:
+	var out: Array = []
+	for r: Dictionary in rows:
+		for g: Dictionary in ((r.get(under, []) as Array) if under != "" else [r]):
+			if g.has("why"):
+				out.append(String(words["objective"]).format(a.merged({"why": _filled(String(g["why"]))})))
+	return out
+
+
 static func _jsons(dir: String, out: Array) -> void:
 	for f: String in DirAccess.get_files_at(dir):
 		if f.ends_with(".json"):
@@ -75,6 +88,7 @@ static func _bad(goals: Array, cut: Callable) -> Array:
 func _goals() -> void:
 	var cap := int((ValleyFirstHour.rules()["goal"] as Dictionary)["max_chars"])
 	var goals: Array = []
+	var dumb: Array = []
 	var files: Array = []
 	_jsons(ProjectSettings.globalize_path("res://../data"), files)
 	for f: String in files:
@@ -83,16 +97,25 @@ func _goals() -> void:
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(f))
 		if f.contains("stories/lines/") and d is Dictionary:
 			for st: Dictionary in ((d as Dictionary)["stages"] as Dictionary).values():
-				goals.append(StoryEngine.word("journal.line", {"title": d["title"], "who": LONG_WHO, "where": "the bench by the mill", "when": "", "why": _filled(String(st.get("journal", "")))}))
+				var deed := _filled(String(st.get("task", "")))        # (the other theme's file has the words it changes, and every task)
+				goals.append(StoryEngine.goal_words(String(d["title"]), deed, "by %s, after dark, in 3 days" % BENCH, _filled(String(st.get("journal", "")))))
+				if deed.length() < 8:
+					dumb.append("%s: %s" % [f.get_file(), st.get("title", "")])
 		elif d is Dictionary:
 			var o: Array = []
 			_objectives(d, o)
+			if f.ends_with("hamlets/matters.json"):
+				o.append_array(_deeds(d["matters"], "goal", {"where": LONG_WHO, "way": ", north-west of here", "when": ", before seven in the evening"}, d["words"]))
+				o.append_array(_deeds(d["errands"], "", {"village": LONG_WHO, "way": ", north-west of here", "when": ", after seven in the morning"}, {"objective": d["words"]["errand_objective"]}))
+			elif f.ends_with("pleas/pleas.json"):
+				o.append_array(_deeds((d["kinds"] as Dictionary).values(), "goal", {"who": LONG_WHO, "where": "by the wayside shrine"}, PleaBook.data()["words"]))
 			goals.append_array(o.filter(func(s: String) -> bool: return s.length() > cap))
 	var lost := goals.filter(func(g: String) -> bool: return ValleyFirstHour.whole(g, cap) != g)
-	var blind := lost.filter(func(g: String) -> bool: return g.contains("the bench by the mill") and not (ValleyFirstHour.whole(g, cap).contains(LONG_WHO) and ValleyFirstHour.whole(g, cap).contains("the bench by the mill")))
-	_gate("GL1", blind.is_empty(), "a story's line keeps who and where", blind)
+	var blind := lost.filter(func(g: String) -> bool: return g.contains(BENCH) and not ValleyFirstHour.whole(g, cap).contains("%s, after dark, in 3 days." % BENCH))
+	_gate("GL1", blind.is_empty(), "a story's line keeps the deed, the place and the hour", blind)
+	_gate("GL1", dumb.is_empty(), "every meeting of a story has its deed in both themes", dumb)
 	for g: String in lost:
-		if not g.contains("the bench by the mill"):
+		if not g.contains(BENCH):
 			print("  shortened: %s | %s" % [ValleyFirstHour.whole(g, cap), g.substr(ValleyFirstHour.whole(g, cap).length())])
 	var bad := _bad(goals, func(g: String) -> String: return ValleyFirstHour.whole(g, cap))
 	_gate("GL1", goals.size() > 80 and bad.is_empty(), "%d goals of the data are said to a sentence's end" % goals.size(), bad)
@@ -120,6 +143,38 @@ func _told(v: LivingValley, tl: TownLife, e: Dictionary, fh: ValleyFirstHour) ->
 	var open := tl.is_open_now(v, b)
 	var g := fh.goal()
 	_gate("GL3b", (g.contains(String(b["keeper"])) and g.contains(String(b["name"])) and g.contains("looking for help")) == open, "told of it, the line names him while his door is open (%s)" % ("open" if open else "shut"), g)
+
+
+## At three hours of the day: the line's promise, held against the card of the house it names. The promises that are not kept, and how many were made.
+func _work(v: LivingValley, tl: TownLife, e: Dictionary, fh: ValleyFirstHour) -> Array:
+	var broken := PackedStringArray()
+	var made := 0
+	for h: float in [10.0, 16.5, 21.0]:
+		v.living_clock.advance_minutes(posmod(roundi(h * 60.0) - ValleyOrientation.visible_minute(v), 1440))
+		v.atmosphere_rig.set_hour(h, true)
+		v.living_clock.flush_jobs()
+		for i in 60:
+			await process_frame
+		var g := fh.goal()
+		print("  %s at %.1f: %s" % [e["town"]["name"], TownLife.hour_of(v), g])
+		var said := FreeGoal.read(v)
+		if not g.contains("willing hands"):
+			var pays := (e["businesses"] as Array).filter(func(b: Dictionary) -> bool: return not FreeGoal.paid_job(tl, v, b).is_empty())
+			if not pays.is_empty() and not g.contains("looking for help"):
+				broken.append("%.1f: there is work at %s, and the line says: %s" % [h, pays[0]["name"], g])
+			continue
+		made += 1
+		var b2: Dictionary = (e["businesses"] as Array).filter(func(x: Dictionary) -> bool: return String(x["name"]) == String(said["house"]) and (said["at"] as Vector3).is_equal_approx(x["pos"]))[0]
+		tl.open_card(v, b2)
+		await process_frame
+		var card: Object = v.hud_orchestrator.interaction_card
+		var rows: Array = tl._card._ids.filter(func(id: String) -> bool:
+			var btn := card.call(&"choice_button", id) as Button
+			return id.begins_with("act:") and btn != null and not btn.disabled and String(said["job"]) != "" and btn.text.contains(String(said["job"])))
+		tl.choose(v, "leave")
+		if rows.is_empty():
+			broken.append("%.1f: %s has no such row, and the line says: %s" % [h, b2["name"], g])
+	return [broken, made]
 
 
 ## Two in the night.
@@ -182,6 +237,20 @@ func _run() -> void:
 		if not closer:
 			print("  named: %s" % str(named.map(func(r: Dictionary) -> String: return r["town"]["name"])))
 		_gate("GL4", closer and g.contains(way) and String(there["words"]) == g, "on the road to %s: who wants somebody, and the way" % t["name"], g)
+	var kept := 0
+	for e8: Dictionary in rows.slice(0, 3):
+		await _stand(v, D, e8["town"]["centre"])
+		var w8: Array = await _work(v, tl, e8, fh)
+		kept += int(w8[1])
+		_gate("GL8", (w8[0] as PackedStringArray).is_empty(), "%s: who is sent for work finds it on the card, and none is kept from him" % e8["town"]["name"], w8[0])
+	_gate("GL8", kept > 0, "work was promised", kept)
+	FreeGoal.fault = "by_kind"
+	var found := 0
+	for e9: Dictionary in rows.slice(0, 3):
+		await _stand(v, D, e9["town"]["centre"])
+		found += (await _work(v, tl, e9, fh))[0].size()
+	_gate("GL8", found > 0, "planted: work promised by the kind of house is found out", found)
+	FreeGoal.fault = "no_villages"
 	await _stand(v, D, rows[0]["town"]["centre"])
 	await _night(v, tl, rows[0], fh)
 	FreeGoal.fault = "nowhere"
