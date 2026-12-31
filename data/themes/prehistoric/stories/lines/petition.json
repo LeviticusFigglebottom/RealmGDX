@@ -6,6 +6,7 @@
  "summary": "Seven winters ago somebody in {home} asked {realm} to let the camp off forty sleds of flint. The answer has come, and it is the wrong one.",
  "lead": {
   "notice": {
+   "matter": "{writer} asked the Great Fire to let us off the flint, and they want it by the third day.",
    "title": "An answer has come from the Great Fire",
    "text": "It hangs on the tall stone, for all to feel. Those who know knots have gone quiet. Ask {writer}, on the dancing ground.",
    "objective": "Hear what {writer} has to say, on the dancing ground."

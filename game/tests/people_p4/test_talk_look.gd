@@ -102,6 +102,39 @@ func _run() -> void:
 	var turned := await _look("orin_forge", 20.0, 130.0)
 	talk._residents().external_hold.erase(a.eid)
 	_ok("TL3", _good(kept) and _good(held) and _good(turned), "one a room keeps turns to him; round one whom others hold goes the lens", [kept, held, turned])
+	# a quarrel that has hold of her waits while he talks with her; planted: it goes on
+	var waits: Array = []
+	for planted: bool in [false, true]:
+		ValleyTalk.planted_no_way = planted
+		talk._residents().external_hold[a.eid] = {"matters": true}
+		talk.talking_key = "orin_forge"
+		talk.talk_to(talk._person_for({"key": "orin_forge"}))
+		await process_frame
+		waits.append((talk._residents().external_hold.get(a.eid, {}) as Dictionary).keys())
+		talk.close()
+		talk._residents().external_hold.erase(a.eid)
+		await process_frame
+	ValleyTalk.planted_no_way = false
+	_ok("TL5", waits == [["talk"], ["matters"]], "a quarrel lets go of whom he talks with; planted: it does not", waits)
+	# the road's card stands aside while somebody speaks
+	var o := ValleyOrientation.of(v)
+	o._choice = RoadChoicePanel.new()
+	o._choice.configure({"title": "The Road In", "told": "Walk in"})
+	var layer := CanvasLayer.new()
+	o.add_child(layer)
+	layer.add_child(o._choice)
+	var shows := [layer.visible]
+	talk.talking_key = "orin_forge"
+	talk.talk_to(talk._person_for({"key": "orin_forge"}))
+	for _i in 10:
+		await process_frame
+	shows.append(layer.visible)
+	talk.close()
+	for _i in 10:
+		await process_frame
+	shows.append(layer.visible)
+	o._close_road_choice()
+	_ok("TL6", shows == [true, false, true], "a card goes while somebody speaks with him, and comes back after", shows)
 	ValleyTalk.planted_one_body = true
 	var plain := await _look("ser_aldric", 0.0)
 	ValleyTalk.planted_one_body = false

@@ -347,6 +347,9 @@ func _run() -> void:
 	# LC10: parting ways on the card: words, the body walks off, the band lets them go, they wait in town again.
 	var cid10 := String(_party_ids(v)[_party_ids(v).size() - 1])
 	var n10 := life.spoken.size()
+	if not v.session.deeds.arrest_goal(slot).is_empty():
+		print("  (the watch has come again: %s)" % str(v.session.deeds.arrest_choice(slot, "open")).left(500))
+	await _answer_watch(v, slot)      # (seen once in two runs of 31 Dec: a guard stood there again after the quick load, and his card lay over hers)
 	var card10 := await _open_card(v, cid10, "dismiss")
 	LJ.press_card(v, "dismiss")
 	# Timing, not a fixed frame count: the walking-off body is counted a few frames after the press (it is freed after

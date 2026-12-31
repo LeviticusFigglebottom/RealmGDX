@@ -29,7 +29,7 @@
  },
  "first_temper": {
   "timid": ["Oh. I d-didn't hear you coming.", "I haven't got anything. I'm only saying.", "You won't stand so close, will you?"],
-  "hot": ["What?", "If that's another question about the bridge, no.", "I've been asked nicely all day and I'm sick of it. Go on, then."],
+  "hot": ["What is it now?", "If that's another question about the bridge, no.", "I've been asked nicely all day and I'm sick of it. Go on, then."],
   "merry": ["Now here's a face I don't owe money to!", "Come here, you'll like this. What's got four legs and can't walk? That table. I made it.", "Good day! Say something, I've been on my own since breakfast."],
   "greedy": ["Talking's free. Today.", "Before you ask, no, I don't lend.", "You've good boots. What did they cost you?"],
   "pious": ["The Light on you. And on your boots, they need it.", "I said a prayer for whoever came next, and that's you.", "Good day. There's always room on the bench, if you've nothing to do."],

@@ -678,7 +678,7 @@ func _people(ctx: Dictionary) -> Array:
 		var how := knows_of(ctx, id)
 		if how.is_empty() or _was_asked(ctx, "people:%d" % id, {}) or (_at_home(ctx) and int(how["seq"]) == 0):
 			continue
-		if (st.call(&"rel", int(ctx["npc"]), id) as Dictionary).is_empty():
+		if (st.call(&"rel", int(ctx["npc"]), id) as Dictionary).is_empty() and not (_at_home(ctx) and _his_own(ctx, id)):
 			continue
 		found.append([int(how["seq"]) + (0 if String(how["how"]) == "met" else 100000), id, how])
 	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])

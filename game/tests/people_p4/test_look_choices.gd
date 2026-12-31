@@ -151,7 +151,8 @@ func _bench() -> void:
 func _piece() -> void:
 	var a := v.player_actor
 	var room := ValleyHouseRoom.new()
-	var f := {"door": a.global_position + Vector3(0.0, 0.0, 4.0), "out": Vector3(0.0, 0.0, 1.0), "side": Vector3(-1.0, 0.0, 0.0), "w": 6.0, "d": 9.0}
+	var f := {"door": a.global_position + Vector3(0.0, 0.0, 4.0), "out": Vector3(0.0, 0.0, 1.0), "side": Vector3(-1.0, 0.0, 0.0), "w": 6.0, "d": 9.0,
+		"centre": Vector2(a.global_position.x, a.global_position.z - 0.5), "half": Vector2(3.0, 4.5), "looks": []}
 	var spots := []
 	for planted: bool in [false, true]:
 		KeyChoice.planted_body = planted

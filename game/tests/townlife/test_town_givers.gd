@@ -127,6 +127,7 @@ func _meet(key: String) -> String:
 				if _talk().is_open() and _talk()._resident_key(_talk().talking) == key:
 					return " | ".join(PackedStringArray((_talk().last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l.get("text", "")))))
 				print("  the key by %s: open %s, with '%s', said %s" % [key, _talk().is_open(), _talk().talking_key, str(_talk().last_response.get("lines", [])).left(200)])
+				print("  target %s; modal %s; manual %s; person %d; reach %s; not now %s" % [str(v.last_interact_target).left(160), v._is_any_modal_open(), v.hud.prompt_is_manual(), _talk()._person_for(_talk()._candidates().filter(func(c: Dictionary) -> bool: return String(c["key"]) == key)[0]) if _talk()._candidates().any(func(c: Dictionary) -> bool: return String(c["key"]) == key) else -1, _talk().reaches(key, v.player_actor.global_position), _talk()._not_now()])
 				await _bye()
 				await D.frames(20)
 		if _h % 4 == 0:

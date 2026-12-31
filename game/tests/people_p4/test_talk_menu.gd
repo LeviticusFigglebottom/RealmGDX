@@ -19,6 +19,8 @@ extends SceneTree
 ##   MU16 the first talk of a new journey, with each of the town: every name in every row was said to him, stands in his journal, or is
 ##        the town's or the speaker's own; and what is between people is asked only of what somebody told him
 ##   MU18 one who took over a person of the town: nobody speaks to him as to a stranger, and he can ask by name about his own at once
+##   MU19 whoever speaks of another's trouble says first what is wrong, then where to go; planted: only the place
+##   MU20 one past, one teacher: the resident of the tie names the one the first card names
 ##   MU17 work is asked for as people ask: what it is about, one row that asks, then the work itself with its days in plain words, taken
 ##        or not; no title read aloud, no brackets, never two rows for one errand
 ##   godot --headless --path game --script res://tests/people_p4/test_talk_menu.gd -- [out=PATH] [part=inn|town|country]
@@ -343,6 +345,8 @@ func _town() -> void:
 	hellos.clear()
 	await _strangers(talk, folk)
 	await _of_the_town(talk, folk)
+	_what_is_wrong(talk)
+	_one_teacher(talk)
 	await _work(talk, dl)
 	_saved(talk)
 	_planted(talk, dl)
@@ -438,6 +442,62 @@ func _of_the_town(talk: ResidentTalk, folk: Array) -> void:
 	st.set(&"rels", was)
 	_ok("MU18", results[0][0] >= 3 and results[0][1] == 0, "one of the town: known to all, and asks by name about his brother from the first moment", results[0])
 	_ok("MU18", results[1][1] > 0, "planted: without the mark he is a stranger to them", results[1])
+
+
+## MU19. Every kind of trouble of the Chronicle, every story's notice, every job below; and the board as it hangs now.
+func _what_is_wrong(talk: ValleyTalk) -> void:
+	var bare: Array = []
+	for d: Dictionary in DataRoot.load_json("quests/situation_kinds.json")["kinds"]:
+		var k := String(d["id"])
+		for q: Dictionary in [{"quest_id": "q", "situation_kind": k}, {"quest_id": "q2", "situation_kind": k, "giver_name": "Orin Forge", "subject_names": ["Wat Reed"], "good_name": "salt", "origin_name": "Halafell", "settlement_name": "Belorgard"}]:
+			var t := ValleyQuestBoard.matter_of(q, "")
+			if t == "" or t.contains("{") or not t.ends_with("."):
+				bare.append([k, t])
+	for f: String in ["beams", "count", "drum", "halls", "petition"]:
+		if String(DataRoot.load_json("stories/lines/%s.json" % f)["lead"]["notice"].get("matter", "")) == "":
+			bare.append(f)
+	for j: Dictionary in ThemeData.table("quests/ways_down.json")["jobs"]:
+		if String((j["notice"] as Dictionary).get("matter", "")) == "":
+			bare.append(j["id"])
+	var npc: int = c.v.session.deeds.person_by_key("torwald_reed")
+	var told: Array = []
+	var planted := 0
+	for n: Dictionary in ValleyOrientation.of(c.v)._session().quest_board.notices(c.v.local_slot):
+		if String(n["source"]) == ValleyHamlets.NAME:            # (its aim says why itself)
+			continue
+		var m := String(n.get("matter", ""))
+		talk._offer[npc] = n
+		var said_now := String((talk._hook_terms(npc)["lines"] as Array)[0]["text"])
+		told.append(said_now)
+		if m == "" or not said_now.begins_with(TalkMenu.spoken(m)):
+			bare.append([n["quest_id"], said_now])
+		n["matter"] = ""
+		planted += int(not String((talk._hook_terms(npc)["lines"] as Array)[0]["text"]).begins_with(TalkMenu.spoken(m)))
+		talk._offer.erase(npc)
+	for t: String in told:
+		print("    ", t)
+	_ok("MU19", bare.is_empty() and not told.is_empty() and planted == told.size(), "what is wrong comes first, for every kind of trouble; planted: without it only the way there is left", [told.size(), planted, bare.slice(0, 6)])
+
+
+## MU20.
+func _one_teacher(talk: ValleyTalk) -> void:
+	var o := ValleyOpening.of(c.v)
+	var st: Object = talk._store()
+	var npc: int = c.v.session.deeds.person_by_key("edyth_barrow")
+	var journey: Dictionary = c.v.session.journey
+	var was: Variant = journey.get("opening")
+	var said_so := {}
+	for kind: String in ["mentor", "kin", "debt_owed", "debt_due", "rival", "heirloom"]:
+		for who: String in ["Delia of Osiagard", String(st.call(&"display_name", npc))]:
+			journey["opening"] = {"kind": kind, "partner_name": who}
+			var r := o._beside({"npc": npc, "personal_tie": {"kind": kind, "partner": npc}, "lines": [{"who": npc, "kind": "personal_tie", "text": "I taught you once."}]})
+			said_so[kind + "|" + who.get_slice(" ", 0)] = String(r["lines"][0]["text"])
+	if was == null:
+		journey.erase("opening")
+	else:
+		journey["opening"] = was
+	var good := said_so.keys().all(func(k: String) -> bool: return said_so[k].contains("Delia") if k.ends_with("|Delia") else said_so[k] == "I taught you once.")
+	_ok("MU20", good, "whoever knows him beside the one of his card names that one, and claims nothing of theirs", said_so)
 
 
 ## MU17.

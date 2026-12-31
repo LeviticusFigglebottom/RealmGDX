@@ -602,7 +602,7 @@ func _hook_terms(npc: int) -> Dictionary:
 	var svc := _service()
 	var pid := _player_person()
 	var cb: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
-	cb["board"] = {"objective": String(n.get("objective", ""))}
+	cb["board"] = {"objective": String(n.get("objective", "")).replace(" here to the board", " to the board")}      # (the notice says "here"; he stands elsewhere)
 	var say := func(symbol: String) -> String:
 		return String(svc.get(&"grammar").call(&"realise", symbol, cb, svc.call(&"_seed", npc, "board", 0), {"transforms": false, "memory": svc.call(&"memory", pid)}))
 	var parts: Array = []
@@ -611,7 +611,8 @@ func _hook_terms(npc: int) -> Dictionary:
 	elif String(n.get("spoken", "")) != "":      # it is their own trouble: what happened, and what they want done
 		parts.append(String(n["spoken"]))
 		parts.append(String(n["objective"]))
-	else:
+	else:                                                # somebody else's: what is wrong, and only then where to go
+		parts.append(String(n.get("matter", "")))
 		parts.append(say.call("request.board"))
 	parts.append(String(n.get("way_words", "")))      # how it is done from here today (QuestWays)
 	var days := int(n.get("days_said", n.get("days_remaining", 0)))      # cloud PR: -1, it hangs until somebody goes
@@ -992,12 +993,19 @@ static func _talk_slots(r: ValleyResidents, eid: int) -> Dictionary:
 	return {}
 
 
+const GIVES_WAY := ["matters", "habits"]      # who holds a resident only to say something (ValleyMatters, ValleyHabits), and lets go of itself when he is taken
+static var planted_no_way := false            # tests only: a quarrel goes on in the middle of his talk
+
+
 func _hold_begin() -> bool:
 	var r := _residents()
 	var a := r.agent(held_key) if r != null else null
 	if a == null:
 		return false
 	var held: Variant = r.external_hold.get(a.eid, null)
+	if held is Dictionary and GIVES_WAY.any(func(k: String) -> bool: return (held as Dictionary).has(k)) and not planted_no_way:
+		r.external_hold.erase(a.eid)      # whoever talks with him is busy: their quarrel waits for another hour
+		held = null
 	if held != null and not (held is Dictionary and (held as Dictionary).has("talk")):      # ({"talk": {}}: a room keeps them there to be spoken to)
 		return false                 # the bucket crew or the watch has them: they are not ours to stop
 	if not r.external_hold.has(a.eid):
