@@ -24,3 +24,6 @@ Still to come: test_cloak_falls_on_batch11, test_cloak_statures, test_shoulder_c
   [FAIL] CF7 mail+cloak, walk: it slants 17 degrees, its last link 2 more than its first; the hem swings 109 mm
   [FAIL] CF1 mail+cloak, run, phase 2: 30 mm in a frame, 1 times back; ; it is 0.96 m long, pushed 0.77 m down, 0.12 out (0.15 rad), slant 0.32, links [0.2401124984026, 0.28011250495911, 0.28011250495911]
 ```
+
+## Notes
+- **test_cloak_rider, 4 red: the test measured nothing here (every figure 0 or -inf), so it is no verdict on the cloak.** Without a renderer the rig has no skeleton id, and _cloak_hangs goes back at once (voxel_rig.gd 1263: not _skeleton.is_valid()). test_cloak_falls gives it one in its line 119: a.rig._skeleton = root.get_world_3d().space. The same line is wanted here after the rider is dressed. Its green rows CR4 and PLANT are empty for the same reason. It runs again in a copy with that line.
