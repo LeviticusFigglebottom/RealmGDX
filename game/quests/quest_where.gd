@@ -36,6 +36,9 @@ static func of(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 			return {"at": {"pos": to} if ValleyWorld.in_dungeon(to) else _ground(lv, to)}
 	if String(e.get("quest_kind", "")) == ThemeLife.QUEST_KIND:
 		return _theme_work(lv, s, slot)
+	if qid.begins_with(RoadDen.QUEST):
+		var den := RoadDen.quest_at(lv, slot, qid)
+		return {"at": _ground(lv, den)} if den != Vector3.INF else {"at": {}, "why": "away"}
 	if qid.begins_with(HamletBook.QUEST):
 		return ValleyHamlets.quest_at(lv, slot, qid)
 	if qid.begins_with(WATCH_PROMISE):
