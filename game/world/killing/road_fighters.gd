@@ -399,11 +399,21 @@ func _say_who_tells(sid: String) -> void:
 	var away: Dictionary = row["away"]
 	var text := RoadDead.words("alone")
 	if not away.is_empty():
-		var with := {"name": away.values()[0], "town": _town_name(int(String(row["town"])))}
+		var with := {"name": away.values()[0], "town": _town_name(int(String(row["town"]))), "when": by_when(TownMemory.tick_of(valley().session), int(row["due"]))}
 		if away.size() > 1:
 			with["count"] = VoiceWords.count(away.size() - 1, RoadDead.words("other"))
 		text = RoadDead.words("runs" if away.size() == 1 else "run", with)
 	valley().hud.show_toast(text)
+
+
+## When it is known there, in words: he can be there first, and has to know how long he has.
+static func by_when(now: int, due: int) -> String:
+	if due - now <= 75:
+		return RoadDead.words("within_the_hour")
+	@warning_ignore("integer_division")
+	if due / RoadDead.DAY > now / RoadDead.DAY:
+		return RoadDead.words("by_tomorrow")
+	return RoadDead.words("before_evening" if posmod(due, RoadDead.DAY) <= 18 * RoadDead.HOUR else "before_midnight")
 
 
 func _town_name(sid: int) -> String:

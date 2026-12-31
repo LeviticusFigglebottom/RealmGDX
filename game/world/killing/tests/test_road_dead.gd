@@ -5,6 +5,7 @@ extends SceneTree
 ##   RD3  the word: only where somebody got away, not before its time, and once
 ##   RD4  the body is taken up in its time (a lone one a day later), a cairn stays
 ##   RD5  the road speaks of it: at once where one got away, else from the next morning, and not for ever; nobody tells of their own party
+##   RD7  when it is known in town, in words
 ##   RD6  an older save of LandDead without the part loads, and an empty book writes nothing
 ## Run: godot --headless --path game --script res://world/killing/tests/test_road_dead.gd
 
@@ -69,5 +70,8 @@ func _run() -> void:
 	_gate("RD4", b.fallen.is_empty() and b.graves.size() == 2, "a day later for the other")
 	saved.erase("road")
 	_gate("RD6", bool(back.load_shared_dict(saved)["ok"]) and back.road.is_empty() and not LandDead.new().save_shared_dict().has("road"), "an older save has none, and an empty book writes nothing")
+	# from ten in the morning, and once from ten at night
+	var said := [[600, 660], [600, 900], [600, 1300], [600, DAY + 60], [1320, DAY + 20]].map(func(x: Array) -> String: return RoadFighters.by_when(3 * DAY + int(x[0]), 3 * DAY + int(x[1])))
+	_gate("RD7", said == ["Within the hour", "Before evening", "Before midnight", "By tomorrow", "By tomorrow"], "how long he has is said as the book knows it", str(said))
 	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)
