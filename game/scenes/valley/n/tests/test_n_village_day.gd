@@ -161,7 +161,7 @@ func _run() -> void:
 					for x0: Dictionary in rows:
 						if x0["phase"] != "indoors" and c.has(x0["kind"]):
 							var a0 := sc.agent(x0["key"])
-							print("      abroad at %d: %s, %s, %.1f h from the inn, %s: %s" % [h, a0.r["role"], a0.age, float((tw.ctx["inn_h"] as Dictionary).get(x0["key"], -1.0)), "lantern" if x0["key"] == tw.ctx["lantern"] else str((tw.ctx["regulars"] as Array).has(x0["key"])),
+							print("      abroad at %d: %s, %s, %.1f h from the inn, %s: %s" % [h, a0.r["role"], a0.age, float((tw.ctx["way_h"] as Dictionary).get(x0["key"], -1.0)), "lantern" if x0["key"] == tw.ctx["lantern"] else str((tw.ctx["regulars"] as Array).has(x0["key"])),
 								str(range(18, 24).map(func(h0: int) -> String: return "%s" % a0.spots[a0.hours[h0]]["kind"]))])
 			print("NOTE   by the hour: %s" % " ".join(by))
 			if String(tw.rec.get("tier", "")) == "village":

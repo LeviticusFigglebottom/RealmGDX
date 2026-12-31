@@ -94,6 +94,8 @@ func speak(key: String) -> bool:
 			var side := Vector3(1.1, 0, 0).rotated(Vector3.UP, t * 1.3)
 			await D.run_to(at + side, at, 0.2)
 			await D.frames(8)
+			if v.hud.prompt_text().contains("Enter "):      # (the key is a door's there: whoever reads that steps to their other side)
+				continue
 			await D.press(&"interact")
 			await D.frames(10)
 			if talk().is_open() and talk().talking_key == key:
@@ -225,6 +227,33 @@ func _wedding(slot: int) -> void:
 	LJ.stand(v, (wp["pos"] as Vector3) + Vector3(14, 0, 3))
 	await D.frames(1500)                                  # they walk there on their own feet
 	var there := hh.here(slot)
+	if not home:
+		var kept := hh.guests(slot).filter(func(k3: String) -> bool: return hh._called_away(town(rec), k3, HouseholdDay.sec("wedding")))
+		ValleyHousehold.planted_called = true
+		var was := hh._guests.duplicate(true)
+		hh._guests.clear()
+		var asked := hh.guests(slot)
+		ValleyHousehold.planted_called = false
+		hh._guests = was
+		var busy := asked.filter(func(k4: String) -> bool: return hh._called_away(town(rec), k4, HouseholdDay.sec("wedding")))
+		_ok("HW1", kept.is_empty(), "nobody is asked whom a matter of the village keeps elsewhere that morning", "%d asked; planted, as it was: %d of them could not come" % [hh.guests(slot).size(), busy.size()])
+	for _i in 6:                                          # who of those asked is where, while they come
+		var told := PackedStringArray()
+		for k: String in hh.guests(slot):
+			var g := seen(k)
+			told.append("%s %s%s %.0f m" % [String(g.get("name", k)).get_slice(" ", 0), "stands" if bool(g.get("still", false)) else ("walks" if bool(g.get("out", false)) else "indoors"), " " + String(g.get("kind", "")),
+				Vector2((g.get("pos", Vector3.ZERO) as Vector3).x - (wp["pos"] as Vector3).x, (g.get("pos", Vector3.ZERO) as Vector3).z - (wp["pos"] as Vector3).z).length()])
+		print("NOTE the wedding at %.2f h: %d there; %s" % [TownLife.hour_of(v), there.size(), ", ".join(told)])
+		if _i == 0 and not home:
+			var tw2 := town(rec)
+			for k2: String in hh.guests(slot):
+				var b2: SettlementCrowd.Agent = tw2.by_key.get(k2)
+				if b2 != null and b2.place_kind != "wedding":
+					print("NOTE   %s: bidden %s, called %s, asked %s; by_hour %s hours %s, drawn %s synced %s held %s sky %s" % [b2.name, tw2.bidden.get(k2, []), tw2.called.get(k2, []), tw2.asked.get(k2, []), b2.spots[b2.by_hour[10]]["kind"], b2.spots[b2.hours[10]]["kind"], b2.drawn, b2.synced, b2.held, SettlementTalk.crowd_of(v).sky_asks])
+		if there.size() >= 6:
+			break
+		await D.frames(600)
+		there = hh.here(slot)
 	var open := false
 	for side: Vector3 in [Vector3(1.6, 0, 0), Vector3(-1.6, 0, 0), Vector3(0, 0, 1.6), Vector3(0, 0, -1.6), Vector3(5.5, 0, 0), Vector3(-5.5, 0, 0), Vector3(0, 0, 5.5), Vector3(0, 0, -5.5)]:
 		await shut()
