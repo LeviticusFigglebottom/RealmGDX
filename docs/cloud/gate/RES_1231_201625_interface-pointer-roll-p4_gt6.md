@@ -6,7 +6,7 @@ taken by GT6: suites test_roll_key, test_pointer_rule, test_mouse_business, test
 
 test_roll_key had not begun and runs on fd14ed76 instead, which holds this commit (1231_202827_interface-trade-p4).
 
-**test_mouse_business: 4 red, nothing new.** They are among the five of 76ae232f (RES_1231_190343_interface-trade_gt6); T's branch fc313bc5, which is not in this commit, has the wheel, the farewell and the photo mode cured. The failing lines stand below.
+**test_mouse_business: 4 red, nothing new.** They are among the five of 76ae232f (RES_1231_190343_interface-trade_gt6); T's branch fc313bc5, which is not in this commit, has the farewell and the photo mode cured. The wheel, red on 76ae232f, is green here. The failing lines stand below.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
