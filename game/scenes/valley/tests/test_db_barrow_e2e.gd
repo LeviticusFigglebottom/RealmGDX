@@ -22,6 +22,7 @@ var _failed := 0
 var p: QP
 var lv: LivingValley
 var style := "parry"
+var wall := false                    # (a film: he holds his guard up against what no guard holds)
 var dodges := 0
 var no_dodge: Array[String] = []      # the key was pressed and he did not roll: when, and what he was at
 var journey := 11                    # --journey=N: the seed of the journey he begins
@@ -386,7 +387,7 @@ func _fight(bl: DbBossLive, until := Callable()) -> float:
 		if not tell.is_empty():
 			var left := float(tell.left)
 			p.look_at(tell.feet as Vector3)
-			var dodge := bool(tell.heavy) or style in ["dodge", "name"]
+			var dodge := not wall and (bool(tell.heavy) or style in ["dodge", "name"])
 			if not dodge and style == "guard" and not guard:
 				Input.action_press(&"block")
 				guard = true
@@ -489,6 +490,7 @@ func _speak_his_name(bl: DbBossLive, king: Dictionary) -> void:
 	var hp0 := (king.ai as MonsterAI).hp
 	await p.key("E", 2)
 	await p.frames(50)
+	seen.stone = int(p.hud_prompt().contains("stone"))
 	_ok(words.contains("Speak his name and lay him to rest (his hoard stays his)") and not bl.finished and (king.ai as MonsterAI).hp >= hp0 - 0.01,
 		"BN1 when he stands open the HUD offers it and says what it costs, and a tap of E does nothing", "%s, he has %.0f" % [words, (king.ai as MonsterAI).hp])
 	var said := false
@@ -520,7 +522,7 @@ func _speak_his_name(bl: DbBossLive, king: Dictionary) -> void:
 	var hp := lv.player_actor.hp
 	await p.frames(240)
 	_ok(said and ring and filled > DbNameHold.HOLD_S * 0.7, "BN2 E held while he stands open says it, and a ring fills round the key", "try %d, held %.2f s, ring %s, health %.0f, he had %.0f" % [tries, filled, ring, hp, (king.ai as MonsterAI).hp])
-	_ok(seen.shut == 0 and seen.open > 0, "BN5 the words never came up while he was on his guard", str(seen))
+	_ok(seen.shut == 0 and seen.open > 0 and int(seen.get("stone", 1)) == 0, "BN5 the words never came up while he was on his guard, nor the stone's behind him", str(seen))
 	var long := bl.lines.filter(func(q: String) -> bool: return q.length() > LONGEST and not q.begins_with("You speak his name"))
 	_ok(not bl.lines.is_empty() and long.is_empty(), "BN6 nothing said over the fight is longer than one line of %d letters" % LONGEST, str(long if not long.is_empty() else bl.lines))
 	_ok(String((DbBossBook.text().bosses.barrow_king.phases as Array)[1]).length() > LONGEST, "BF6 planted: the words the other barrow kings have would be too long here")

@@ -334,7 +334,7 @@ func nearest_use(slot: int, w: Vector3, _player_slot := 0, _in_fight := false, _
 				bd = d
 				best = {kind = String(more[0]), id = "%s|%s" % [more[0], id], pos = (here[id] as Dictionary).pos}
 	if best.is_empty() and not last.is_empty():
-		var end: Variant = world.get(&"barrow_end")
+		var end: Variant = world.get(&"barrow_end")      # theme-lint: ok (the name of a member)
 		if not (end is BarrowEnd and is_instance_valid(end) and (end as BarrowEnd).use_at(w) != ""):
 			return last
 	return best

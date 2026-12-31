@@ -86,4 +86,4 @@ func _draw_ring() -> void:
 		var c := _ring.size * 0.5
 		var r := maxf(_ring.size.x, _ring.size.y) * 0.5 + 5.0
 		_ring.draw_arc(c, r, 0.0, TAU, 40, Color(0.0, 0.0, 0.0, 0.55), 5.0, true)
-		_ring.draw_arc(c, r, -PI * 0.5, -PI * 0.5 + TAU * clampf(held_s / HOLD_S, 0.0, 1.0), 40, Color("#f2d48a"), 3.0, true))
+		_ring.draw_arc(c, r, -PI * 0.5, -PI * 0.5 + TAU * clampf(held_s / HOLD_S, 0.0, 1.0), 40, Color(String((DbBarrow.text().get("lord", {}) as Dictionary).get("ring", "white"))), 3.0, true))
