@@ -155,6 +155,8 @@
   "woke_sky": {"rain": "It is raining.", "storm": "There is a storm on the roof.", "snow": "It has snowed, or is about to.", "blizzard": "The snow is flying past the window sideways.", "fog": "There is no street outside, only fog.", "clear": "The sky is clear.", "overcast": "The sky is grey."},
   "sell": "Sell",
   "sell_hint": "Offer your goods.",
+  "wares": "Plain goods at the door: {goods}",
+  "wares_hint": "What every market trades in, at today's price here.",
   "leave": "Leave",
   "back": "Back",
   "buy_row": "{item} — {price} {money}",

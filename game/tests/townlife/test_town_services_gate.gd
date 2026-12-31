@@ -148,6 +148,9 @@ func _door(rec: Dictionary, duty: String, again := true) -> Dictionary:
 		await c.D.go_to(biz)
 		await c.D.press(&"interact")
 		await c.D.frames(3)
+		if "evening:counter" in c.D.card_ids():        # from this side the key opens the wares sold at the same door: its row leads in
+			await c.D.click("evening:counter")
+			await c.D.frames(3)
 		if c.tl().card_open() and String(c.tl().last_card.get("title", "")).contains(String(biz["name"])):
 			if not c.tl().is_open_now(c.v, biz):
 				await c.D.click("leave")
