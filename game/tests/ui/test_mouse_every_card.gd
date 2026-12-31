@@ -4,7 +4,7 @@ extends "res://tests/ui/test_every_card.gd"
 ##   cursor   the pointer is free while the card stands (MouseCaptureOwner)
 ##   reach    the pointer gets hold of every button that can be taken, the wheel turned to it (MouseReachAudit)
 ##   out      a click puts the card away and the hero walks again
-##   PF       planted: a button under a clear sheet, one that takes no mouse and one off the screen are caught
+##   PF       planted: a button under a clear sheet, one that takes no mouse, one off the screen and one that steps away are caught
 ##   godot --headless --path game --script res://tests/ui/test_mouse_every_card.gd   (exit = failures)
 
 const Mouse := preload("res://tests/ui/mouse_reach_audit.gd")
@@ -31,7 +31,7 @@ func _run() -> void:
 		for c: Array in _cards():
 			if only == "" or String(c[0]).contains(only):
 				await _walk(String(c[0]), c[1])
-	if only == "":
+	if only in ["", "planted"]:
 		MouseCaptureOwner.planted_deaf = true
 		ValleyRest.of(v).open_wait()
 		await h.settle(3)
@@ -39,7 +39,7 @@ func _run() -> void:
 		MouseCaptureOwner.planted_deaf = false
 		await _put_away()
 		await planted(h)
-		h.ok(walked.size() >= 60, "ALL %d different cards were opened and tried" % walked.size())
+		h.ok(only != "" or walked.size() >= 60, "ALL %d different cards were opened and tried" % walked.size())
 	quit(await h.finish("MOUSE_EVERY_CARD_SUMMARY"))
 
 
@@ -124,5 +124,13 @@ static func planted(host: Host) -> void:
 	box.scroll_vertical = 0
 	await host.settle(2)
 	host.ok(await Mouse.wheel_to(last, host.vp) != "", "PF4 planted: a list the wheel cannot turn is caught")
+	# A button that steps from under the pointer each time it comes is not saved by aiming twice.
+	var shy := made[0]
+	var home := shy.position
+	shy.mouse_entered.connect(func() -> void: shy.position = home + Vector2(0, 160))
+	shy.mouse_exited.connect(func() -> void: shy.position = home)
+	page.size = Vector2(600, 60)
+	var r2: Dictionary = await Mouse.reach(page, host.vp)
+	host.ok((r2["missed"] as Array).any(func(m: Dictionary) -> bool: return String(m["name"]).begins_with("Sound")), "PF5 planted: a button that steps away from the pointer is caught (%s)" % Mouse.summary(r2["missed"], 2))
 	page.queue_free()
 	await host.settle(2)

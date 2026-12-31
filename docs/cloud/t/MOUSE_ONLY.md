@@ -28,15 +28,23 @@ everything that can be worked, the wheel turned to it; does a click put the page
 
 | Suite | What | Result |
 | --- | --- | --- |
-| `test_mouse_title_screens` | Title, New Journey, Advanced, Load, Credits, Codex, Co-op, Settings, Mods, creator | RES_TITLE |
-| `test_mouse_every_card` | every lane's card, 1600x900 and the largest text on 914x514 | RES_CARDS |
-| `test_mouse_every_page` | 124 valley windows: hub, ledger, stations, meetings, sites, waystones, shops, chest, talk, rest, start choice, photo mode, Settings | RES_VALLEY |
-| `test_mouse_every_page_hamlet`, `_inn`, `_vault` | their stations, tables, talks, pause menus, the altar and its seals | RES_PLACES |
-| `test_mouse_business` | thirteen pieces of business from beginning to end, the pointer moved as a hand moves it | RES_BUSINESS |
+| `test_mouse_title_screens` | Title, New Journey, Advanced, Load, Credits, Codex, Co-op, Settings, Mods, creator | 40 of 40 |
+| `test_mouse_every_card` | every lane's card, 1600x900 and the largest text on 914x514 | 180 different cards, each at both sizes: 1458 of 1458 |
+| `test_mouse_every_page` | 124 valley windows: hub, ledger, stations, meetings, sites, waystones, shops, chest, talk, rest, start choice, photo mode, Settings | whole at normal text but for the Chronicle Book (row 6), which stays red until INTERFACE's Close is joined; section 4 for the largest |
+| `test_mouse_every_page_hamlet`, `_inn`, `_vault` | their stations, tables, talks, pause menus, the altar and its seals | inn: all green; Vault: 91 of 91; hamlet: HAMLET |
+| `test_mouse_business` | thirteen pieces of business from beginning to end, the pointer moved as a hand moves it | 56 rows green on the cures |
 | `mouse_window_probe.gd` (by hand, needs a display) | the system's own pointer over seven kinds of page | free on 7 of 7 with the cure, on 4 of 7 before |
 
 **Not seen:** pictures, Windows, a second screen, a pad and a mouse together. A page is "whole" here when everything on it can
 be clicked; whether a newcomer understands it is QA's question.
 
 ## 4. The largest text on the smallest screen (1.75 on 914x514)
-RES_LARGE
+- **Settings opened from the pause menu ran off the right edge:** Back and every switch stood at x 996 of 914. Nobody could
+  leave it or set anything by mouse. Cured in `ui_window.gd`: the window goes over the pause column instead.
+- **Lists that are very long there, for INTERFACE to judge:** the smith's patterns are 12,400 px high in a window of 80 px
+  one can see, some 430 turns of the wheel; Settings, Controls some 290. Reached, but nobody will do it. Tabs by kind, or
+  one scroll box instead of three inside each other, would help.
+- **Settings, Controls:** the line that explains a row stands below it there and goes with the pointer, so the page shifts
+  by its height once as he comes to the next row. He has to aim twice. Small; INTERFACE.
+- Everything else is whole. The wheel turns the inner list first and the page only when the list is at its end: right, but
+  with three boxes one has to hold the pointer beside the list to move the page.

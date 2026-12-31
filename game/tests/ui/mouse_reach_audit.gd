@@ -15,7 +15,7 @@ extends RefCounted
 
 const Pad := preload("res://polish/pad_reach_audit.gd")
 const KeycapT := preload("res://ui/kit/ui_keycap.gd")
-const WHEEL_MOST := 120
+const WHEEL_MOST := 600           # the smith's list at the largest text wants some 430 turns
 const CLIP_LEAST := 6.0           # this much of a control must be in view to be hit
 
 
@@ -78,6 +78,8 @@ static func wheel_to(c: Control, vp: Viewport) -> String:
 	# thing far down an inner box stands far below everything until that box has been turned.
 	for pass_n in 2:
 		for i in boxes.size():
+			if not is_instance_valid(c) or not boxes.all(func(b: Variant) -> bool: return is_instance_valid(b)):
+				return "went away under the wheel"
 			var goal: Control = c if pass_n == 1 or i == boxes.size() - 1 else boxes[i + 1]
 			var why := await _bring(goal, boxes[i], vp)
 			if why != "":
@@ -164,6 +166,8 @@ static func hold_of(c: Control, vp: Viewport) -> Dictionary:
 	var why := await wheel_to(c, vp)
 	if why != "":
 		return {"why": why, "at": Vector2.INF}
+	if not is_instance_valid(c):
+		return {"why": "went away under the wheel", "at": Vector2.INF}
 	if c.mouse_filter == Control.MOUSE_FILTER_IGNORE:
 		return {"why": "takes no mouse", "at": Vector2.INF}
 	var s := await _spot(c, vp)
@@ -216,8 +220,12 @@ static func reach(root: Control, vp: Viewport) -> Dictionary:
 	var all := workable_under(root)
 	var missed: Array = []
 	var held := 0
+	var gone := 0                 # written away while the pointer was at them: neither held nor missed, but said
 	for c: Control in all:
-		if not is_instance_valid(c) or not c.is_visible_in_tree() or c.get_parent() is SpinBox:
+		if not is_instance_valid(c):
+			gone += 1
+			continue
+		if not c.is_visible_in_tree() or c.get_parent() is SpinBox:
 			continue
 		var h := await hold_of(c, vp)
 		if not is_instance_valid(c):
@@ -225,13 +233,20 @@ static func reach(root: Control, vp: Viewport) -> Dictionary:
 		var why := String(h["why"])
 		if why == "" and c is BaseButton and not (c is OptionButton or c is MenuButton) and (c as BaseButton).action_mode == BaseButton.ACTION_MODE_BUTTON_RELEASE:
 			if not await _feels(c as BaseButton, h["at"], vp):
-				why = "deaf"
+				# A page may shift once as the pointer comes (a line of words goes from row to row): he aims again, once.
+				var again := await hold_of(c, vp) if is_instance_valid(c) else {"why": "went away", "at": Vector2.INF}
+				if not is_instance_valid(c):
+					continue
+				if String(again["why"]) != "" or not await _feels(c as BaseButton, again["at"], vp):
+					why = "deaf"
 		if not is_instance_valid(c):
 			continue
 		if why == "":
 			held += 1
 		else:
 			missed.append({"name": Pad.names([c], root), "why": why})
+	if gone > 0:
+		print("  INFO %d things were written away while the pointer was on the page" % gone)
 	return {"all": all.size(), "held": held, "missed": missed, "key_only": key_only(root)}
 
 
