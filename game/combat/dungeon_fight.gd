@@ -394,6 +394,7 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 	if actor.saddle != null and actor.fsm.is_attack() and not sw.has("lance"):
 		actor.saddle.on_landed(res)
 	last["bound"] = SpellBinding.on_blow(host, slot, res, dir)   # cloud SK magic: the spell bound to the blade
+	last["caught"] = LightTemper.struck(host, slot, res, dir)    # a torch in his other hand: who is dry as tinder catches
 	return res
 
 
