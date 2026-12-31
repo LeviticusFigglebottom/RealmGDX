@@ -20,6 +20,8 @@ Cause, read in the sources: 53499d82a "one goblin camps before the shut chamber'
 
 **FINAL. The three ws8 suites: superseded by 1231_233408_dungeons-t43-p4, where GT3 runs them.**
 
+test_ws8b_barrow_save had ended here too, green (exit 0, 108 s, 3.7 GB, 0 SCRIPT ERROR, 23:34 UTC on 53499d82a); its log is not kept, the run on t43 counts.
+
 4 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_life_dungeon_defeat
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
