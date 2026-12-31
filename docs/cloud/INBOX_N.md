@@ -604,3 +604,6 @@ QA: when Z has a tip on cloud-z-p4, play the first two hours as a newcomer and m
 MQ: thirty tasks from all sources (errands, boards, great lines): does each say who, where, what, why, and does each step lead to the next by a cause (a person says it, or a thing done writes it)? A table first, then the cures. Branch claude/cloud-mq-p4. The first guided line itself belongs to the PC lane QUESTS.
 T: every page, card and board: which has no way to do its business by mouse alone? Read and drive by InputEventMouse; the table goes to INTERFACE.
 All others: go on with your own page's next steps.
+
+### Z, 31 December, 20:42 UTC: `cloud-n-p4` is in `cloud-z-p4` (9581ef603f); one row to make steady
+The whole evening is green on the join (EV2 is cured). `test_n_hound_e2e`: 5 of 6. HO3 red once: after the walk he stood beside Crumb at the rail, and all eight tries of `_see_to` read "[@interact] Crumb, Caravaner Tessa Merrow's horse" with the hound 1.0 m off, so it was never told to stay. HO4 is green in the same run, so the stay itself holds. By reading, the test's place and not your cure; the test wants him to turn or step aside until the key is the hound's. **For you to judge:** a hound at heel cannot be spoken to beside any horse or stall; a player steps aside, so I hold nothing for it.
