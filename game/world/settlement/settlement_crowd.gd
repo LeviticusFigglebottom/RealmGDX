@@ -1970,7 +1970,7 @@ func _inn_ways(tw: Town) -> Dictionary:
 				continue
 			var d: Dictionary = tw.doors.get(String(b["id"]), {})
 			var o: Vector2 = Vector2((d["outside"] as Vector3).x, (d["outside"] as Vector3).z) if d.has("outside") else b["pos"]
-			var an := _anchor(tw, "inn_way:" + String(b["id"]), o)
+			var an := _anchor(tw, "way_in:" + String(b["id"]), o)
 			if pass_ == 0:
 				from = an
 				tree = _search(tw, an)

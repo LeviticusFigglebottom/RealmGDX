@@ -163,16 +163,22 @@ func _deed() -> void:
 		if not ValleyManorDues.waiting(manor(), slot).is_empty():
 			dues = true
 			break
-	await hour_to(11.0)
+	# The count waits two days for him and then settles itself (ValleyManorDues): how long it has left is told, and he does not come on its last hours.
+	var due := func() -> int: return int(((manor().meta[eid] as Dictionary).get("dues", {}) as Dictionary).get("until", 0)) - manor().now_tick()
+	var found := int(due.call())
+	if found > 1440 + 120:
+		await hour_to(11.0)
 	await at_deed(h)
 	await D.click("home_estate")
 	await D.frames(6)
+	var left := int(due.call())
 	var before := int((manor().sim.estates[eid] as Dictionary)["treasury_cp"])
 	var row := "desk_dues:forgive" if ids().has("desk_dues:forgive") else "desk_dues:chest"
+	var count := str((manor().meta[eid] as Dictionary).get("dues", {}))
 	var answered_it: bool = await D.click(row)
 	await D.frames(6)
 	var after := int((manor().sim.estates[eid] as Dictionary)["treasury_cp"])
-	_ok("WI2", hired and served and dues and answered_it and after > before, "somebody in service, and the week's count answered at his own table", str([deed_rows, served, dues, row, before, after]))
+	_ok("WI2", hired and served and dues and answered_it and after > before, "somebody in service, and the week's count answered at his own table", str([deed_rows, served, dues, row, before, after, "found with %d minutes left, answered with %d; the count %s; the desk: %s; then %s, estate %s of %s" % [found, left, count, TownDesk.of(v).last_result, (manor().meta[eid] as Dictionary).get("dues", {}), eid, manor().estates_of(slot)]]))
 	await shut()
 	await reload()
 	var eid2 := manor().estate_here(slot)

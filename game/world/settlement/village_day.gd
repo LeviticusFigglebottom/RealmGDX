@@ -120,12 +120,12 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int, more := {}) ->
 		home_at[String(b3["id"])] = b3["pos"]
 		if String(b3["id"]) == String(ctx["tap"]):
 			inn_at = b3["pos"]
-	ctx["inn_h"] = {}
+	ctx["way_h"] = {}
 	for ri3 in residents.size():
 		var r3: Dictionary = residents[ri3]
 		if String(r3.get("age_band", "")) != "child" and String(r3.get("role", "")) != "innkeep" and not r3.has("visitor") and String(ctx["tap"]) != "":
 			var far: float = float((more.get("ways", {}) as Dictionary).get(String(r3["home"]), (home_at.get(String(r3["home"]), inn_at) as Vector2).distance_to(inn_at) * LANES)) / maxf(float(more.get("mpm", 4.32)) * float((more.get("paces", {}) as Dictionary).get(String(r3.get("age_band", "adult")), 1.0)), 0.01) / 60.0 if inn_at.is_finite() else 0.0
-			ctx["inn_h"][String(r3["id"])] = far
+			ctx["way_h"][String(r3["id"])] = far
 			sits.append([int(far > LONG_H and planted != "last_far"), _f(ctx, ri3, 8), String(r3["id"])])
 	sits.sort()
 	ctx["regulars"] = sits.slice(0, int(_r("evening")["regulars"])).map(func(s2: Array) -> String: return String(s2[2]))
@@ -191,7 +191,7 @@ static func _give_lantern(ctx: Dictionary, rec: Dictionary, residents: Array) ->
 		var r: Dictionary = residents[ri]
 		if String(r.get("age_band", "")) == "adult" and String(r.get("work", "")) == "" and String(r.get("role", "")) != "innkeep" and int(r.get("person", 0)) == 0 and not r.has("visitor") \
 				and not (ctx["sellers"] as Dictionary).has(String(r["id"])) and not String(r["id"]) in (ctx["regulars"] as Array) and not (ctx["water"] as Dictionary).has(String(r["id"])):
-			var u := _f(ctx, ri, 21) + (floorf(float((ctx["inn_h"] as Dictionary).get(String(r["id"]), 0.0)) / NEAR_H) if planted != "last_far" else 0.0)      # he goes home at two: one of those who live nearest
+			var u := _f(ctx, ri, 21) + (floorf(float((ctx["way_h"] as Dictionary).get(String(r["id"]), 0.0)) / NEAR_H) if planted != "last_far" else 0.0)      # he goes home at two: one of those who live nearest
 			if u < best:
 				best = u
 				ctx["lantern"] = String(r["id"])
@@ -343,7 +343,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 			u = 0.0 if regular < 2 else minf(u, float(ta["p"]) * 0.99)
 		# The last table: some of those who sit there stay on when the rest go home.
 		var last := int(ta["late_until"]) if String(ctx["tap"]) != "" and u < float(ta["p"]) * float(ta["late_p"]) and not CityDay._any(st, ta["late_spared"] as Array) else int(ta["until"])
-		var far_h := float((ctx["inn_h"] as Dictionary).get(id, 0.0)) if planted != "last_far" else 0.0
+		var far_h := float((ctx["way_h"] as Dictionary).get(id, 0.0)) if planted != "last_far" else 0.0
 		if far_h > LONG_H:
 			last = mini(int(ta["until"]), floori(float(ta["until"]) + LONG_H - far_h))
 			if float(last) < float(ta["from"]) + far_h + 1.0:

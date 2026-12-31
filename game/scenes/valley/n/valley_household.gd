@@ -333,7 +333,7 @@ func guests(slot: int) -> Array:
 				hh = String(r["household"])
 		for r2: Dictionary in tw.cast["residents"]:
 			var k := String(r2["id"])
-			if k == String(wed["key"]) or r2.has("visitor") or r2.has("watch") or String(r2.get("role", "")) == "innkeep" or (String(r2.get("age_band", "")) == "child" and String(r2["household"]) != hh):
+			if k == String(wed["key"]) or r2.has("visitor") or r2.has("watch") or String(r2.get("role", "")) == "innkeep" or _called_away(tw, k, w) or (String(r2.get("age_band", "")) == "child" and String(r2["household"]) != hh):
 				continue
 			var draw := HouseholdDay.draw(fam._seed(), k, int(wed["betrothed_day"]), 1, 0, 999)
 			rows.append([(3000 if String(r2["household"]) == hh else 0) + (1500 if mem != null and mem.knows(slot, sid, String(r2["name"])) >= 0 else 0) + draw, k])
@@ -353,6 +353,16 @@ func guests(slot: int) -> Array:
 			rows.append([(3000 if kin else 0) + op * 2 + (int(store.call(&"opinion", p, int(wed["npc_id"]))) if p != 0 else 0) + HouseholdDay.draw(fam._seed(), a.key, int(wed["betrothed_day"]), 1, 0, 300), a.key])
 	_guests[id] = HouseholdDay.pick_guests(rows, int(w["least"]), int(w["most"]))
 	return _guests[id]
+
+
+## Tests only: whoever a matter keeps elsewhere that morning is asked all the same, as it was.
+static var planted_called := false
+
+
+## Whether a matter of the town (SettlementCrowd.call_out) has them elsewhere in the wedding's hours: it goes before a wedding, so they are not
+## asked, and somebody comes who can.
+func _called_away(tw: SettlementCrowd.Town, key: String, w: Dictionary) -> bool:
+	return not planted_called and (tw.called.get(key, []) as Array).any(func(c: Array) -> bool: return int(c[0]) < int(w["until"]) and int(c[1]) > int(w["from"]))
 
 
 func _name_of(sid: int, key: String) -> String:

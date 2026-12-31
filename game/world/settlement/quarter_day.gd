@@ -31,6 +31,7 @@ static func land_of(design: Variant) -> Callable:
 
 
 static func _beasts(rec: Dictionary, seed_v: int, land: Callable) -> Array:
+	# signal_fit: ok (`land` is valid only where SettlementAnimals has land_of, and there its plan takes the land as a third)
 	return (SettlementAnimals as GDScript).call(&"plan", rec, seed_v, land) if land.is_valid() else []
 
 
@@ -303,7 +304,9 @@ static func _ring(ctx: Dictionary, rec: Dictionary, at: Vector2, face: Vector2, 
 			var p := at + d * r
 			if behind and d.dot(f) > -0.15 or not _free(rec, p):
 				continue
-			if (out + ctx["parts"]).any(func(o: Dictionary) -> bool: return o.has("pt") and (o["pt"] as Vector2).distance_to(p) < float(ru["apart_m"])):
+			var others: Array = out.duplicate()              # (typed: a worker lays the day, op_lint)
+			others.append_array(ctx["parts"] as Array)
+			if others.any(func(o: Dictionary) -> bool: return o.has("pt") and (o["pt"] as Vector2).distance_to(p) < float(ru["apart_m"])):
 				continue
 			out.append({"pt": p, "apt": p, "yaw": atan2(-d.x, -d.y)})
 			if out.size() >= n:
@@ -458,7 +461,7 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 	var ev: Dictionary = ru["evening"]
 	if tied or float(pa["len"]) > float(ev["most_m"]) or String(pa["tap"]) == "" or String(ctx["tap"]) != "" or CityDay._any(st, ev["spared"] as Array):
 		return                                            # it sits in its own inn, or nowhere tonight
-	var always: bool = String(r.get("work", "")) != "" and (ctx.get("trades", {}) as Dictionary).get(String(r["work"]), "") in (ev["always"] as Array)
+	var always: bool = String(r.get("work", "")) != "" and (ev["always"] as Array).has(String((ctx.get("trades", {}) as Dictionary).get(String(r["work"]), "")))
 	var u := _lot(ctx, ri, 8, lot)
 	if u < (float(ev["trade_p"]) if always else float(ev["p"])):
 		var late := _lot(ctx, ri, 9, lot) < float(ev["late_p"])

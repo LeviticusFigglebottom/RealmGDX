@@ -750,13 +750,14 @@ func _week(eid: int) -> Dictionary:
 	# Wages from the player's purse when it can pay (the sim took them from the treasury: hand them back).
 	var wages := int(rep.get("wages_cp", 0))
 	var wage_from := ScreenWords.w("valley.manor.none_due")
+	var by_purse := wages > 0 and purse_move(owner, -wages)
 	if wages > 0:
-		if purse_move(owner, -wages):
+		if by_purse:
 			est["treasury_cp"] = int(est["treasury_cp"]) + wages
 			wage_from = ScreenWords.w("valley.manor.paid_from_your_purse")
 		else:
 			wage_from = ScreenWords.w("valley.manor.your_purse_was_short_paid_from")
-	var net := int(rep.get("net_income_cp", 0)) + produce_cp + (wages if wage_from == "paid from your purse" else 0)
+	var net := int(rep.get("net_income_cp", 0)) + produce_cp + (wages if by_purse else 0)      # (never by the words shown: they are translated)
 	m["weeks"] = int(m["weeks"]) + 1
 	var stw := sim.get_active_retainer_by_role(eid, "steward")
 	var who := word("sheet_steward", {"name": String(stw.get("name", ""))}) if not stw.is_empty() else word("sheet_nobody")
