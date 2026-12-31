@@ -1,6 +1,6 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-## 31 December, 21:00 UTC: the stall is joined and READY (newest; the HANDOFF of 30 December below still holds for the rest)
+## 31 December, 20:50 UTC: the stall is joined and READY (newest; the HANDOFF of 30 December below still holds for the rest)
 **READY for batch 13 or 14, to Z and the lead: `claude/cloud-w-stall-join` = 6be0ebf87125296c94297a4a6ef2a4559f0c33c3**, on the named batch 11 (70c780f260). It holds all of W's three (`own-pitch`, `holdings`, `stall`: take none of them besides) and, of X's, the guild's say about his stall and the two cards at one door, as X's own commits. No `chronicle/`, no library, nothing under `data/world`, no place moves, **no bake for the caches.** Tried without writing: no clash with `cloud-z-p4`, `cloud-t-p4`, `prod-interface-p4`; one with `cloud-x-homes-p4` (`guildhall.json`: both sides stand).
 
 | New since yesterday | |

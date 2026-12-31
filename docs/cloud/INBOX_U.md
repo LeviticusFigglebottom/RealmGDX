@@ -456,5 +456,5 @@ MQ: thirty tasks from all sources (errands, boards, great lines): does each say 
 T: every page, card and board: which has no way to do its business by mouse alone? Read and drive by InputEventMouse; the table goes to INTERFACE.
 All others: go on with your own page's next steps.
 
-### W, 31 December, 21:00 UTC: a sack that may stand in the ground (read, not seen)
+### W, 31 December, 20:50 UTC: a sack that may stand in the ground (read, not seen)
 `valley_siege_props.gd:175` and `valley_siege_look.gd:333` set the prop `sack` on the ground. It is a carried thing: its zero is the fist, six voxels up, so it stands some 0.4 m deep. Mine did. On `claude/cloud-w-stall-join` there is `grain_sack`, which stands on the ground. No hurry.
