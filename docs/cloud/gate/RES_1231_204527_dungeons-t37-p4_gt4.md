@@ -8,8 +8,8 @@ K1 as he stands; K2 through:1.0; K3 through:1.0;held:1.
 | king | man | R | won | different fights | hero left | king left | draughts | dodged | parried | blocked | hit | guard broken | plain | heavy | sweep | his people |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | K1 | GUARD | 0.2 | 28 of 30 | 30 | 45% | 1% | 3.5 | 54 | 25 | 270 | 117 | 85 | 2102 | 301 | 1315 | 1493 |
-| K1 | MIXTURE | 0.2 | 25 of 25 (running) | 25 | 57% | 0% | 2.1 | 61 | 36 | 185 | 72 | 43 | 1389 | 125 | 609 | 949 |
-| K2 | GUARD | 0.2 | 17 of 24 (running) | 23 | 31% | 6% | 3.6 | 33 | 21 | 200 | 93 | 60 | 1587 | 236 | 1580 | 1016 |
+| K1 | MIXTURE | 0.2 | 30 of 30 | 30 | 56% | 0% | 2.2 | 70 | 43 | 219 | 89 | 55 | 1710 | 139 | 780 | 1155 |
+| K2 | GUARD | 0.2 | 21 of 30 | 29 | 30% | 6% | 3.7 | 42 | 28 | 249 | 119 | 76 | 2036 | 272 | 1955 | 1303 |
 
 Hero left, king left and draughts are means of the thirty fights; blows and lost health are sums.
 
