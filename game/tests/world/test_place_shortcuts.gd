@@ -220,6 +220,7 @@ func _battles(wild: ValleyPlaces) -> Array:
 	for p: Dictionary in rows:
 		wild.body_state(String(p["id"]), lv)
 	wild.plan_list = own
+	wild._sync_plan_index()                     # its tables again, for the planted row spoils them by hand
 	if wild.lore_asked != read:
 		bad.append(["the bodies' states read the lore", wild.lore_asked - read])
 	return [rows.size(), bad, of_one, wild._years.size()]
