@@ -1,4 +1,4 @@
-# Result 1231_221950_worldgen-whole7-p4_gt3 (part, 3 to come, 22:37 UTC, by GT3)
+# Result 1231_221950_worldgen-whole7-p4_gt3 (part, 3 to come, 22:38 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try28-p4 @ 2e0049350; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_hamlets_whole, test_towns_whole_only_frontier_colonies_1_frontier_colonies_2_frontier_colonies_3_frontier_colonies_4, test_towns_whole_only_shattered_provinces_1_shattered_provinces_2_shattered_provinces_3_shattered_provinces_4.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -17,6 +17,11 @@ dark_age 1 to 4:
 - `FAIL TW5 nobody looks out of the town from the market: 1 faults  [dark_age:2 Elorthas: the way to the gate at (-753.3, -1564.0) is straight (4.4 m aside at most, 100 m long)]`
 - `test_towns_whole: FAIL (1)`
 
+free_cities 1 to 4:
+- `FAIL TW14 a town's ground is told as drained: 1 faults  [free_cities:4 Ashebrook: a pool of the wet land may be painted at (422.7, -500.0)]`
+- `test_towns_whole: FAIL (1)`
+
+test_settlement_placement: green.
 
 3 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
 
