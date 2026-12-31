@@ -145,7 +145,7 @@
       "body": "{smith} reads by a stub of tallow, mouth moving. Then the ledger goes down flat. \"Guild dues, this column. Knife's rent, that one. Same hand. Same box.\" A thick finger slides down. \"And here. 'The reeve, for patience.' Paid by the guild on the first. Paid by the Knife on the second.\" One laugh, without any fun in it. \"One purse. They just charge us twice for the pleasure of being robbed.\"",
       "task": "decide with {smith} who sees the ledger",
       "journal": "You have the ledger. {smith} has paid for every line in it, and can read.",
-    "because": {"g6": "The back lane is yours, and so is the ledger that {boss} was carrying. {smith} has paid for every line in it, and can read."},
+    "because": {"g6": "The back lane is yours. {boss} got hold of the ledger after all, and you have taken it off them. {smith} has paid for every line in it, and can read.", "g8": "You have {reeve}'s copy of both books, the guild's and the Knife's. {smith}, in the back lane, pays them both, and can read."},
       "choices": [
         {"id": "master", "text": "Take it to the guild master.", "hint": "The guild survives by cutting off the Knife. Prices will climb.",
           "result": "{smith} wraps the book in sacking. \"Count your fingers after.\"", "next": "g9"},
@@ -165,8 +165,8 @@
       "title": "The Lock-Up",
       "body": "The lock-up behind the road-watch smells of old straw. {reeve} sits outside your bars on an upturned bucket. \"I'm not wicked. I'm tired. My roof leaks. My daughter wants a dowry.\" A sigh. \"Everyone pays me. The guild on the first, the Knife on the second. I keep a copy of both books, for when they turn on me.\" A look at your purse. \"You could pay me on the third.\"",
       "task": "talk your way out of {reeve}'s lock-up",
-      "journal": "{reeve} has put you in the lock-up behind the road-watch, and is in no hurry to say what for.",
-    "because": {"g1": "{reeve} doesn't care to hear about the Knife. You're the one in the lock-up now, and nobody will say what for.", "g4": "{reeve} doesn't care to hear about the Knife. You're the one in the lock-up now, and nobody will say what for."},
+      "journal": "{reeve}, the reeve, has put you in the lock-up behind the road-watch, and is in no hurry to say what for.",
+    "because": {"g1": "{reeve}, the reeve, has let {pip} go and locked you up instead, and won't say what for.", "g4": "{reeve}, the reeve, doesn't care to hear about the Knife. You're the one in the lock-up now, and nobody will say what for."},
       "choices": [
         {"id": "bribe", "text": "Pay up. Out, with the copy.", "hint": "A bribe on your name, and the reeve's copy in your hand.", "cost": 60,
           "result": "{reeve} counts it twice, unlocks the door, and hands you a damp book. \"I never saw you. I never see anybody.\"",
@@ -240,6 +240,7 @@
       "body": "The green is full. {smith} stands on a cart with the ledger open, reading names and sums in a flat voice until people stop talking. Weavers. Bakers. {pip}, on a wall, mouthing the numbers. At the back, {boss}'s lads, very still. \"One purse,\" says {smith}. \"So one answer. We stop paying. All of us, same day. They can't break every door.\" A look at you. \"Can they?\"",
       "task": "stand by {smith} when the ledger is read out",
       "journal": "{smith} is going to read the ledger out on the green, every name and every sum, and wants you beside the cart.",
+    "because": {"g11": "{lord} will give a charter, if the lanes ask for it out loud. {smith} is to read the ledger out on the green, and wants you beside the cart."},
       "choices": [
         {"id": "commune", "text": "Climb up on the cart too.", "hint": "The lanes run themselves. The Knife's men will remember your face.",
           "result": "You climb up. A baker climbs up. Then it's a crowd.", "next": "end:commune",

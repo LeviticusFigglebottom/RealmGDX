@@ -111,6 +111,7 @@
       "body": "{farmer}'s new patch at the wood's edge has come up black. Rot from the root. A stalk held out like proof. \"First good soil in years, and it goes like this. My man says it's the wood's curse. I say it's damp.\" A jaw working. \"I don't care which. Tell me what to do. Burn the whole slope and dig it, or go crawling to the wood-people. I'll do either. I won't do nothing.\"",
       "task": "look at the new patch with {farmer}",
       "journal": "The water is quiet again, and {farmer} wants to show you the first patch at the wood's edge, and what has come up in it.",
+    "because": {"w11": "The water is down, and {farmer} still has to be told what to do about the slope. You are wanted at the patch by the wood's edge."},
       "choices": {
         "plough": {"text": "Cut it all. Dig it all.", "hint": "Fields for every family. The springs pay later.",
                    "result": "\"Right,\" says {farmer}. \"Right.\" It sounds as if the other answer was the one hoped for."},
@@ -166,6 +167,7 @@
       "body": "The weir is a brown river and the fish traps are gone in it. Baskets float past. {speaker} is knee-deep, hauling a child's goat by the horns. \"It doesn't hate you,\" {speaker} shouts over the water. \"It's not that clever. It's just downhill.\" The goat is shoved at you. \"Dig, or don't. The next rain's tomorrow.\"",
       "task": "help {speaker} dig against the flood",
       "journal": "The rain came, {buyer}'s logs held, and the water went over at the weir. {speaker} is down there, digging.",
+    "because": {"w9": "It rained, the new logs jammed, and the water went over at the weir, as you were told it would. {speaker} is down there, digging."},
       "choices": {
         "dig": {"text": "Dig. All night.", "hint": "Save the weir if you can. A burned hill makes it harder.",
                 "result": "You dig with an antler pick, then a flat stone, then your hands.", "check": {"won": "Toward dawn the water drops by the width of a thumb. {speaker} sits down in it and laughs.", "lost": "Toward dawn the weir gives a sort of sigh, and leans, and goes."}},

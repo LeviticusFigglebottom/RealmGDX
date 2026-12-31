@@ -110,7 +110,7 @@ func _causes() -> void:
 	_gate("SL5", idle.is_empty() and n > 150, "%d steps, each with the one or the deed that leads there" % n, idle)
 	var e := StoryEngine.new()
 	var why := func(from: String) -> String: return e.why_of({"line": "guilds", "stage": "g7", "from": from})
-	_gate("SL6", String(why.call("g6/won")).contains("was carrying") and String(why.call("g5/crack")) == String(StoryEngine.line("guilds")["stages"]["g7"]["journal"]) and why.call("") == why.call("g5/crack"),
+	_gate("SL6", String(why.call("g6/won")).contains("taken it off them") and String(why.call("g5/crack")) == String(StoryEngine.line("guilds")["stages"]["g7"]["journal"]) and why.call("") == why.call("g5/crack"),
 		"why he goes on is said by the answer that led there; a save without it hears the step's own", [why.call("g6/won"), why.call("")])
 	_caught("SL6", "a reason for a way that leads elsewhere", func(d: Dictionary) -> void: d["stages"]["s3"]["because"] = {"s7": "You said so."}, "does not lead there")
 	var past := StoryEngine.line("past")

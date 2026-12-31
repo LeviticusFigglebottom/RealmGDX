@@ -118,7 +118,7 @@
       "body": "{smith} reads by a stub of fat lamp, mouth moving. Then the tally sticks go down flat. \"The Ring's share, these notches. The Knife's cut, those. Same hand. Same cache.\" A thick finger slides down. \"And here. 'The watch-elder, for looking away.' Fed by the Ring at new moon. Fed by the Knife the day after.\" One laugh, without any fun in it. \"One pouch. They just take from us twice for the pleasure of being robbed.\"",
       "task": "decide with {smith} who sees the tally sticks",
       "journal": "You have the tally sticks. {smith} has given for every notch in them, and can read them.",
-    "because": {"g6": "The back path is yours, and so are the tally sticks that {boss} was carrying. {smith} has given for every notch in them, and can read them."},
+    "because": {"g6": "The back path is yours. {boss} got hold of the tally sticks after all, and you have taken them off them. {smith} has given for every notch, and can read them.", "g8": "You have {reeve}'s copy of both tallies, the Ring's and the Knife's. {smith}, on the back path, gives to them both, and can read them."},
       "choices": {
         "master": {"text": "Take them to the head trader.", "hint": "The Ring survives by cutting off the Knife. Prices will climb.",
                    "result": "{smith} wraps the sticks in hide. \"Count your fingers after.\""},
@@ -137,8 +137,8 @@
       "title": "The Pit",
       "body": "The holding pit behind the trail watch smells of old bracken. {reeve} sits on the poles over your head on an upturned basket. \"I'm not wicked. I'm tired. My roof leaks. My daughter needs a bride-gift.\" A sigh. \"Everyone feeds me. The Ring at new moon, the Knife the day after. I keep a copy of both tallies, for when they turn on me.\" A look at your pouch. \"You could feed me on the third day.\"",
       "task": "talk your way out of {reeve}'s pit",
-      "journal": "{reeve} has put you in the pit by the trail-watch, and is in no hurry to say what for.",
-    "because": {"g1": "{reeve} doesn't care to hear about the Knife. You're the one in the pit now, and nobody will say what for.", "g4": "{reeve} doesn't care to hear about the Knife. You're the one in the pit now, and nobody will say what for."},
+      "journal": "{reeve}, the watch-elder, has put you in the pit by the trail-watch, and is in no hurry to say what for.",
+    "because": {"g1": "{reeve}, the watch-elder, has let {pip} go and put you in the pit instead, and won't say what for.", "g4": "{reeve}, the watch-elder, doesn't care to hear about the Knife. You're the one in the pit now, and nobody will say what for."},
       "choices": {
         "bribe": {"text": "Pay up. Out, with the copy.", "hint": "A bribe on your name, and the watch-elder's copy in your hand.",
                   "result": "{reeve} counts the shells twice, lifts the poles, and hands you a damp bundle of sticks. \"I never saw you. I never see anybody.\""},
@@ -196,6 +196,7 @@
       "body": "The dancing ground is full. {smith} stands on a log with the tally sticks, reading names and counts in a flat voice until people stop talking. Weavers. Hide-scrapers. {pip}, on a woodpile, mouthing the numbers. At the back, {boss}'s lot, very still. \"One pouch,\" says {smith}. \"So one answer. We stop giving. All of us, same day. They can't break every hut.\" A look at you. \"Can they?\"",
       "task": "stand by {smith} when the tally sticks are read out",
       "journal": "{smith} is going to read the tally sticks out on the dancing ground, every name and every notch, and wants you close by.",
+    "because": {"g11": "{lord} will give their word on it, if the back paths ask for it out loud. {smith} is to read the tally sticks out on the dancing ground, and wants you close by."},
       "choices": {
         "commune": {"text": "Climb up on the log too.", "hint": "The back paths run themselves. The Knife's lot will remember your face.",
                     "result": "You climb up. A hide-scraper climbs up. Then it's a crowd."},

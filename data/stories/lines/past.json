@@ -183,8 +183,8 @@
       "act": 3, "at": "south_road", "hours": "dusk", "who": "hunter",
       "title": "The south road at dusk",
       "body": "You meant to slip away. {hunter} is sitting on a milestone on the south road, bandaged and patient. \"Thought so. You run the same way you walk.\" They do not draw. \"I'm tired. You're tired. Here's my last offer: you go, you stay gone, and I tell my people the name's dead. Or you go back to {home} and take what's coming. I'm not chasing anybody else down this road.\"",
-      "task": "tell {hunter} whether you leave for good",
-      "journal": "You mean to be gone by dusk, down the south road. {elder} has seen {hunter} go out by it, not an hour ago.",
+      "task": "get past {hunter}, down the south road",
+      "journal": "You mean to be gone by dusk. The south road is the only way out, and {hunter} may have thought of that too.",
     "because": {"s7/lost": "You lost, and there's no staying in {home} after that. The south road is the way out, and {hunter} knows it as well as you do.", "adapt": "{home} has fallen, and the south road is the one way left to you. {hunter} is on it already."},
       "choices": [
         {"id": "gone", "text": "I'm gone. Tell them I'm dead.", "next": "end:gone", "hint": "{home} will tell stories about you. You will not be there to correct them.", "result": "{hunter} gets up off the milestone, stiffly. \"Dead of what?\" You think about it. \"Fever,\" says {hunter}. \"Nobody asks about fever.\""},

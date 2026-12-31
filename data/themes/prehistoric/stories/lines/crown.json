@@ -91,7 +91,7 @@
       "title": "The Back Hut",
       "body": "A boy of maybe twelve, in a cage of lashed poles outside the back hut. Acorn crumbs down the shirt. \"Carried cakes to the stones,\" {hand} says. \"Tomorrow the boy goes past the stakes with no fire and no hide, and no one in {home} will carry so much as a crumb to {claimant} again.\" Quietly: \"It's not cruelty. It's counting. One boy, against a war. You think I'm a monster. Show me the cheaper count.\"",
       "task": "speak to {hand} about the one who was caught",
-      "journal": "{hand} has had the path to {claimant}'s camp watched since you went up it, and has caught somebody on it, with food.",
+      "journal": "{hand}, who does the hard things for {king}, has had the path to {claimant}'s camp watched, and has caught somebody on it, with food.",
       "choices": {
         "allow": {"text": "Let it happen. One boy against a war.",
                   "hint": "The hills go hungry and the camp learns fear. You will be standing at the stakes when it happens.",
@@ -112,7 +112,7 @@
       "body": "{claimant} walks the trail with you, out of earshot of the camp. \"The feast at the lodge. The back flap, a friend inside, us in the night. {king} taken alive.\" A beat. \"Probably alive. Hunters get excited.\" {claimant} stops. \"I'll be honest because you'll find out anyway: a living old chief is a painted pole for the next fool to rally round. I'd rather not. I'd also rather win.\"",
       "task": "hear what {claimant} means to do",
       "journal": "{claimant} knows now that you can be talked to, and means to do something soon. It will only be told out on the deepwood trail.",
-    "because": {"cage": "You broke {hand}'s cage, and {claimant} has heard of it. They want to see you, out on the deepwood trail.", "raid": "{farmer} would sooner have {claimant} than any of them. You'll find {claimant} on the deepwood trail, and they mean to do something soon.", "green": "You carry the camp's word to {claimant}, who is out on the deepwood trail, and means to do something soon."},
+    "because": {"cage": "You broke {hand}'s cage, and {claimant} has heard of it. They want to see you, out on the deepwood trail.", "raid": "{farmer} says to fetch {claimant}, then, if they're so ready to come. {claimant} is on the deepwood trail, and means to do something soon.", "green": "You carry the camp's word to {claimant}, who is out on the deepwood trail, and means to do something soon."},
       "choices": {
         "agree": {"text": "\"Then let's win.\"",
                   "hint": "You're in the rising. Whatever happens to {king} happens with your hands on the flap.",
@@ -228,8 +228,8 @@
     "last": {
       "title": "The Last Flap",
       "body": "{king} sits alone in the lodge in a plain tunic, the antler headdress on a mat like a bowl nobody wants to scrape. \"I never wanted it. You know that. But I'm not sure the others would be kinder. Only quicker.\" A small laugh. \"You've been everywhere this moon. The hills, the racks, the dancing ground. So tell me honestly: do I keep it, give it away, or hand it to someone who scares me?\"",
-      "task": "give {king} your honest answer",
-      "journal": "{king} is still in the seat, for now, and has sent everybody out of the lodge but you.",
+      "task": "tell {king} honestly what to do with the staff",
+      "journal": "{king} still has the staff, for now, and wants to see you alone in the lodge, to ask what should become of it.",
       "choices": {
         "keep": {"text": "\"Keep it. Lead badly, but lead.\"",
                  "hint": "A gentle chief, a weak clan. The raiders will keep coming, and the hills keep growling.",

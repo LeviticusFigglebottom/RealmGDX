@@ -188,8 +188,8 @@
       "act": 3, "at": "green", "who": "farmer",
       "title": "Bread Riot",
       "body": "{farmer} has a bandaged hand and a loaf nobody paid for. 'We went. You weren't there. Somebody threw the first stone, and then everyone was throwing. The door held. A man didn't.' Smoke hangs over the granary roof. 'The saint was at the front, arms out, shouting at us to stop. Nobody stopped.' A long breath. 'It isn't finished. Come to the granary or don't, but it isn't finished.'",
-      "task": "ask {farmer} what is left to do after the riot",
-      "journal": "They went to the granary without you, and it came to stones. {farmer} was there, and is on the green.",
+      "task": "ask {farmer} what happened at the granary",
+      "journal": "They went to the granary without you, and it went badly. {farmer} was there, and is on the green.",
       "choices": [
         {"id": "go", "text": "To the granary.", "hint": "Late, and the town is angry.",
          "result": "{farmer} falls in beside you without being asked.",
@@ -205,6 +205,7 @@
       "body": "Everyone is here. The faithful with baskets, and some with axes. {cleric} in the old robes. {doubter} with the slate. {merchant} behind the door, shouting about contracts. {zealot} stands between the crowd and the door, barefoot, and looks at you as if you were the one who decides. Perhaps you are. The town is hungry, and somebody has to be right about heaven by suppertime.",
       "task": "decide what is to be done with {zealot}",
       "journal": "The whole town is going to the granary, with {zealot} in front. {merchant} won't open it, and somebody will have to say what happens.",
+    "because": {"f7b": "They are going back to the granary, with {zealot} in front. The door held once. You said you'd be there, and somebody will have to say what happens."},
       "choices": [
         {"id": "church", "text": "Kneel. Let {zealot} lead them.",
          "hint": "Bread, and a hard new rule: fast days, public confession. The old faith loses its shrine.",

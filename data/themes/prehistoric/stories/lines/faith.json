@@ -146,8 +146,8 @@
     "f7b": {
       "title": "Hunger Riot",
       "body": "{farmer} has a bound hand and a strip of meat nobody traded for. 'We went. You weren't there. Somebody threw the first stone, and then everyone was throwing. The door held. A man didn't.' Smoke hangs over the store roof. 'The dreamer was at the front, arms out, shouting at us to stop. Nobody stopped.' A long breath. 'It isn't finished. Come to the store or don't, but it isn't finished.'",
-      "task": "ask {farmer} what is left to do after the riot",
-      "journal": "They went to the winter store without you, and it came to stones. {farmer} was there, and is on the dancing ground.",
+      "task": "ask {farmer} what happened at the winter store",
+      "journal": "They went to the winter store without you, and it went badly. {farmer} was there, and is on the dancing ground.",
       "choices": {
         "go": {"text": "To the winter store.", "hint": "Late, and the camp is angry.",
                "result": "{farmer} falls in beside you without being asked."},
@@ -160,6 +160,7 @@
       "body": "Everyone is here. The followers with bags, and some with axes. {cleric} in the old painted furs. {doubter} with a pouch of pebbles. {merchant} behind the door, shouting about promises. {zealot} stands between the crowd and the door, barefoot, and looks at you as if you were the one who decides. Perhaps you are. The camp is hungry, and somebody has to be right about the spirits by suppertime.",
       "task": "decide what is to be done with {zealot}",
       "journal": "The whole camp is going to the winter store, with {zealot} in front. {merchant} won't open it, and somebody will have to say what happens.",
+    "because": {"f7b": "They are going back to the winter store, with {zealot} in front. It held once. You said you'd be there, and somebody will have to say what happens."},
       "choices": {
         "church": {"text": "Kneel. Let {zealot} lead them.",
                    "hint": "Meat, and a hard new rule: hungry days, sins spoken at the fire. The old drum loses its stone.",

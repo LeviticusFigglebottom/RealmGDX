@@ -217,7 +217,7 @@
       "body": "{sergeant} is counting sacks with a knife, notching the door frame. \"Eleven days of bread. Twelve if we stop feeding the dogs. Fifteen if we eat them.\" Enemy fires ring the fields. \"Someone in the hall wants to talk terms. Someone else wants to sally at night and burn their stores. And somebody,\" the knife stops, \"has been asking the watch which gate is weakest.\"",
       "task": "ask {sergeant} how the town can hold out",
       "journal": "{enemy} has come after you, as far as {home}. {sergeant} has taken over the granary, and wants everybody who can count or carry.",
-    "because": {"hunted": "The road was lost while you were gone, and {enemy} is before {home}. {sergeant} has taken over the granary, and has work for you."},
+    "because": {"hunted": "{sergeant} brings you back to {home}, with {enemy} camped before it. {sergeant} has taken over the granary, and has work for you."},
       "choices": [
         {"id": "sally", "text": "Lead the night sally on their stores.",
          "hint": "Burn their bread and they must talk. Fail, and the gate is open behind you. Drill and friends help; full granaries help more.",
@@ -242,6 +242,7 @@
       "body": "You get as far as the stone bridge. {sergeant} is sitting on the parapet eating an apple, sword across both knees. \"Told you. I find people.\" Another bite. \"The captain wants you hanged, for the look of it. I want you back in the line, because I'm short. You want to go home. We can't all have what we want.\"",
       "task": "answer {sergeant} for running away",
       "journal": "You ran. The army hangs people for that, and {sergeant} is good at finding them. The stone bridge is the way home.",
+    "because": {"lost": "You left {recruit} and ran. The army hangs people for that. {sergeant} is good at finding them, and hasn't let you get far."},
       "choices": [
         {"id": "fight", "text": "Draw. Get past {sergeant}.", "harm": true,
          "hint": "Win and you're free, and wanted. Lose and you're dragged back to the wall with a rope-burn for a collar.",

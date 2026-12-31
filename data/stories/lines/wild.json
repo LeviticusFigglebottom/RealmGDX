@@ -137,6 +137,7 @@
       "body": "{farmer}'s new strip at the wood's edge has come up black. Rot from the root. A stalk held out like evidence. \"First good soil in years, and it goes like this. My wife says it's the wood's curse. I say it's damp.\" A jaw working. \"I don't care which. Tell me what to do. Burn the whole slope and plough it, or go crawling to the woodfolk. I'll do either. I won't do nothing.\"",
       "task": "look at the new strip with {farmer}",
       "journal": "The water is quiet again, and {farmer} wants to show you the first strip at the wood's edge, and what has come up in it.",
+    "because": {"w11": "The water is down, and {farmer} still has to be told what to do about the slope. You are wanted at the strip by the wood's edge."},
       "choices": [
         {"id": "plough", "text": "Cut it all. Plough it all.", "hint": "Fields for every family. The springs pay later.",
           "result": "\"Right,\" says {farmer}. \"Right.\" It sounds as if the other answer was the one hoped for.", "next": "w9",
@@ -203,6 +204,7 @@
       "body": "The mill race is a brown river and the mill is standing in it. Sacks float out the door. {speaker} is knee-deep, hauling a child's goat by the horns. \"It doesn't hate you,\" {speaker} shouts over the water. \"It's not that clever. It's just downhill.\" The goat is shoved at you. \"Dig, or don't. The next rain's tomorrow.\"",
       "task": "help {speaker} dig against the flood",
       "journal": "The rain came, {buyer}'s logs held, and the water went over at the mill. {speaker} is down there, digging.",
+    "because": {"w9": "It rained, the new logs jammed, and the water went over at the mill, as you were told it would. {speaker} is down there, digging."},
       "choices": [
         {"id": "dig", "text": "Dig. All night.", "hint": "Save the mill if you can. A burned hill makes it harder.",
           "check": {"base": 0.4, "vars": {"burned": -0.2, "spared": 0.1, "miner_owes": 0.2}, "win": "w7", "lose": "end:revenge", "won": "Toward dawn the water drops by the width of a thumb. {speaker} sits down in it and laughs.", "lost": "Toward dawn the wheel gives a sort of sigh, and leans, and goes."},

@@ -164,7 +164,7 @@
       "body": "{sergeant} is counting meat strips with a flint, notching the rack post. \"Eleven days of meat. Twelve if we stop feeding the dogs. Fifteen if we eat them.\" Enemy fires ring the meadows. \"Someone at the chief's fire wants to talk terms. Someone else wants to slip out at night and burn their stores. And somebody,\" the flint stops, \"has been asking the watch which part of the stakes is weakest.\"",
       "task": "ask {sergeant} how the camp can hold out",
       "journal": "{enemy} have come after you, as far as {home}. {sergeant} has taken over the drying racks, and wants everybody who can count or carry.",
-    "because": {"hunted": "The trail was lost while you were gone, and {enemy} are before {home}. {sergeant} has taken over the drying racks, and has work for you."},
+    "because": {"hunted": "{sergeant} brings you back to {home}, with {enemy} camped before it. {sergeant} has taken over the drying racks, and has work for you."},
       "choices": {
         "sally": {"text": "Lead the night raid on their stores.",
                   "hint": "Burn their meat and they must talk. Fail, and the stakes are open behind you. Drill and friends help; full racks help more.",
@@ -183,6 +183,7 @@
       "body": "You get as far as the stone crossing. {sergeant} is sitting on a boulder eating a crab apple, spear across both knees. \"Told you. I find people.\" Another bite. \"The war leader wants you cast out into the cold, for the look of it. I want you back in the line, because I'm short. You want to go home. We can't all have what we want.\"",
       "task": "answer {sergeant} for running away",
       "journal": "You ran. The band casts people out for that, and {sergeant} is good at finding them. The stone crossing is the way home.",
+    "because": {"lost": "You left {recruit} and ran. The band casts people out for that. {sergeant} is good at finding them, and hasn't let you get far."},
       "choices": {
         "fight": {"text": "Take up your spear. Get past {sergeant}.",
                   "hint": "Win and you're free, and hunted. Lose and you're dragged back to the stakes with a thong for a collar.",

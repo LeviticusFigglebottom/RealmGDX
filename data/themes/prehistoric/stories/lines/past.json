@@ -194,8 +194,8 @@
     "s10": {
       "title": "The south trail at dusk",
       "body": "You meant to slip away. {hunter} is sitting on a marker stone on the south trail, bandaged and patient. \"Thought so. You run the same way you walk.\" They do not lift a spear. \"I'm tired. You're tired. Here's my last offer: you go, you stay gone, and I tell my people the name's dead. Or you go back to {home} and take what's coming. I'm not chasing anybody else down this trail.\"",
-      "task": "tell {hunter} whether you leave for good",
-      "journal": "You mean to be gone by dusk, down the south trail. {elder} has seen {hunter} go out by it, not long ago.",
+      "task": "get past {hunter}, down the south trail",
+      "journal": "You mean to be gone by dusk. The south trail is the only way out, and {hunter} may have thought of that too.",
     "because": {"s7/lost": "You lost, and there's no staying in {home} after that. The south trail is the way out, and {hunter} knows it as well as you do.", "adapt": "{home} has fallen, and the south trail is the one way left to you. {hunter} is on it already."},
       "choices": {
         "gone": {"text": "I'm gone. Tell them I'm dead.", "hint": "{home} will tell stories about you. You will not be there to put them right.", "result": "{hunter} gets up off the stone, stiffly. \"Dead of what?\" You think about it. \"Fever,\" says {hunter}. \"Nobody asks about fever.\""},
