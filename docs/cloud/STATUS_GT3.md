@@ -1404,3 +1404,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 21:24 UTC: For NATURE: test_country_plants is red on plain fab4e31a8e too (seed 1; seed 2 alike on the rooms branch): trees and rocks stand on country_pack_earths in journeys of 24 December. RES_1231_205316_rooms_gt3.
 - 2026-12-31 21:24 UTC: GT3 takes of 1231_212351_worldgen-whole6-p4 (93eada62): every_script_loads, both plans, towns_whole old_empire. The rest is free once the load check is green.
 - 2026-12-31 21:30 UTC: heartbeat (running: 1231_212019_people-menu6b2a-p4_gt3 test_life_companions; 31 waiting)
+- 2026-12-31 21:32 UTC: GT3 takes of 1231_213120_interface-trade2-p4 (2aac040f): test_task_card_live test_items_valley_live test_every_script_loads. Results in RES_1231_213120_interface-trade2-p4_gt3.md.
