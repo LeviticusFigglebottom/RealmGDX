@@ -1,11 +1,13 @@
-# Result 1231_201027_quests-k_gt3 (part, 1 to come, 20:18 UTC, by GT3)
+# Result 1231_201027_quests-k_gt3 (part, 2 to come, 20:20 UTC, by GT3)
 - branch: claude/prod-quests-p4 @ acf206cf9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: MY_COPY_test_orientation_live_probe.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: MY_COPY_mended_test_orientation_live, MY_COPY_test_orientation_live_probe.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**test_orientation_live on acf206cf96: 6 rows red. First reading; a probe runs now to prove it.**
-- **OL10 at Maud, OL3 and OL6 look like one fault of the game's: Maud never opens her own scene** (wilkin_maud), only the ordinary menu of 16 rows, so she does not lend Bramble, and at home there is no Bramble to give.
-- **OL8, three times "saved and read", looks like the test's:** it compares `facts.hash()`, and the hash of a Dictionary depends on the order of its keys (tried here: {a,b} and {b,a} are equal, their hashes are not). Compare the dictionaries themselves.
+**test_orientation_live on acf206cf96: 6 rows red. By the probe all six are the test's own, not the game's. (This corrects my first reading, which put Maud on the game.)**
+- **OL10 at Maud, OL3, OL6: the test speaks to nobody.** `person_by_key("maud_harrow")` is 0 there: Maud joins Belorgard's people only on the first talk, through `ValleyTalk.maud_person()`, which `ValleyMounts.talk_to_master` calls for a player. So `talk_to(0)` opens an ordinary menu. All five conditions of wilkin_maud hold at that moment (yes true; maud, over, sent, own_horse false). Without Bramble lent, OL6 falls with it.
+- **OL8, three times: the same facts in another order.** Before the save { spoke, heard, yes }, after it { heard, spoke, yes }, all 1, all whole numbers; `Dictionary.hash()` depends on the order of the keys. Compare the dictionaries.
+
+MY_COPY_mended_test_orientation_live (the id by `maud_person()` for Maud, and `facts(s)` in place of `facts(s).hash()`; nothing else) runs now and will say whether the line is whole.
 
 0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
