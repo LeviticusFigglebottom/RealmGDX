@@ -5,6 +5,7 @@ extends SceneTree
 ##   RF2  a journey from before it has none, and its barrow is the same voxel for voxel; in a new one nobody lives otherwise for it
 ##   RF3  the door is a wall for bodies and for the dwellers' ways until it is opened; opened, it is no wall; it is saved and loaded
 ##   RF4  who stands before it is offered the key there; a voice behind it takes prompt and key over
+##   RF6  somebody lives between that door and the way out: he who shut himself in has a reason
 ##   RF5  the way back is clear once nobody lives in the halls between it and the way out, and not before
 ## Planted: RP1 a chamber whose doorway was never cut is not walked into.
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_barrow_refuge.gd
@@ -38,6 +39,10 @@ func _place(seed_v: int, theme: StringName) -> Dictionary:
 	return {seed = seed_v, built = built, lint = w, reach = w.reach, pre = pre, found = DbBarrow.survey(built, w.reach, pre.layout.occupants)}
 
 
+static func _on_the_way(who: Array, u: Dictionary) -> int:
+	return who.filter(func(o: Dictionary) -> bool: return (u.back as Array).has(String(o.room_id))).size()
+
+
 func _homes(p: Dictionary) -> Array:
 	return (p.pre.layout.occupants as Array).map(func(o: Dictionary) -> String: return "%s@%s" % [o.id, o.cell])
 
@@ -51,6 +56,8 @@ func _run() -> void:
 	var unclean: Array = []
 	var wrong: Array = []
 	var moved: Array = []
+	var unkept: Array = []
+	var empty_before := 0
 	var hosts := {}
 	var sizes := {}
 	var many := 0
@@ -74,11 +81,19 @@ func _run() -> void:
 				RegionSwitch.play(RegionSwitch.MOUTHS)
 				var q := _place(sd, th)
 				RegionSwitch.play(RegionSwitch.GROUNDED)
-				if _homes(p) != _homes(q) or p.found.seat != q.found.seat:
+				var a := _homes(p)
+				var b := _homes(q)
+				var other := range(a.size()).filter(func(i: int) -> bool: return a[i] != b[i]) if a.size() == b.size() else range(99)
+				if other.size() > 1 or other.size() == 1 and not String(a[other[0]]).contains("goblin") or p.found.seat != q.found.seat:
 					moved.append(sd)
+				empty_before += int(_on_the_way(q.pre.layout.occupants, u) == 0)
+			if _on_the_way(p.pre.layout.occupants, u) == 0:
+				unkept.append([th, sd, u.host])
 	_ok(none.is_empty(), "RF1 every barrow of %d has its chamber, and its floor is walked to" % many, "none %s; hosts %s; sizes %s" % [none, hosts, sizes])
 	_ok(unclean.is_empty() and wrong.is_empty(), "RF1 the place walks clean, and the king is never on the way to it", "%s %s" % [unclean, wrong])
-	_ok(moved.is_empty(), "RF2 nobody lives otherwise for it, nor does the king sit elsewhere", str(moved))
+	_ok(moved.is_empty(), "RF2 nobody lives otherwise for it but one of the goblins, nor does the king sit elsewhere", str(moved))
+	_ok(unkept.is_empty(), "RF6 somebody lives between his door and the way out", "nobody in %s" % str(unkept))
+	_ok(empty_before > 0, "RP6 planted: where nobody was moved for it RF6 is red", "%d of %d" % [empty_before, SEEDS.size()])
 	_old(home, theme)
 	_planted(home, theme)
 	_live(vs, home, theme)

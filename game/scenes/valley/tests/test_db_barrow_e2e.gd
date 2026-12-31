@@ -484,7 +484,7 @@ func _speak_his_name(bl: DbBossLive, king: Dictionary) -> void:
 		seen.open += int(shown and bl.stands_open())
 		seen.shut += int(shown and not bl.stands_open() and was[0] == false)
 		was[0] = shown
-		return shown and bl.stands_open() and hold._hears(bl)
+		return shown and bl.stands_open() and _best().cell_to_world(bl.boss_rec().cell).distance_to(_me()) <= DbNameHold.HEAR_M
 	await _fight(bl, look)
 	var words := p.hud_prompt()
 	var hp0 := (king.ai as MonsterAI).hp

@@ -243,6 +243,11 @@ func _his_row(seed_v: int) -> void:
 	rec.reel_kind = "staggered"
 	rec.reel_t = 0.9
 	var open: bool = there.call()
+	rec.reel_kind = ""
+	bl.turns_until = bl.best.sim_time + 1.0
+	open = open and bool(there.call())           # (and between two parts of the fight, while he strikes at nobody)
+	bl.turns_until = -1.0
+	rec.reel_kind = "staggered"
 	var near := bl.best.cell_to_world(rec.cell) + Vector3(1.0, 0.0, 0.0)
 	var alone := String(world.site_dungeons.nearest_use(HERE, near).get("id", ""))
 	_ok(not on_guard and open and alone == "b|end:rest", "BK2 his name can be spoken to him only while he stands open", "on guard %s, open %s, the key there: %s" % [on_guard, open, alone])

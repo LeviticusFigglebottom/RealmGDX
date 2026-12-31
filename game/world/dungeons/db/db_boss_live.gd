@@ -1518,7 +1518,7 @@ func _may_end(ending: String) -> bool:
 ## Thrown out of his guard: broken, parried, or between two parts of the fight.
 func stands_open() -> bool:
 	var rec := boss_rec()
-	return engaged and not finished and not rec.is_empty() and bool(rec.alive) and String(rec.reel_kind) == "staggered" and float(rec.reel_t) > 0.0
+	return engaged and not finished and not rec.is_empty() and bool(rec.alive) and float(rec.reel_t) > 0.0 and (String(rec.reel_kind) == "staggered" or best.sim_time < turns_until)
 
 
 ## The phase from which an ending stands open in this hall; -1 where the hall says nothing.
