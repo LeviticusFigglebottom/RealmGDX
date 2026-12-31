@@ -5,6 +5,7 @@
 
 test_valley_errands: no file of that name (as on 6b2a4c5ae).
 **test_talk_menu: every row green, but two SCRIPT ERRORs in the game's code that 6b2a4c5ae did not have:** `DialogueService._open` (dialogue_service.gd:285) reads key '0' of a Dictionary that lacks it, and right after it `DialoguePanel.show_response` (dialogue_panel.gd:593) gets an answer without `npc`. The way there: a choice in the inn (inn_bubble.gd:923, the command bus).
+Line 285 is `store.persons[npc]` with npc = 0: a talk was opened with nobody. dialogue_service.gd itself is unchanged since 6b2a4c5ae, so it is the caller that passes 0 now.
 
 ## Red
 - `test_talk_menu` rc 0, 434 s, 2 SCRIPT ERROR, peak 5702 MB, 1 beside at start
