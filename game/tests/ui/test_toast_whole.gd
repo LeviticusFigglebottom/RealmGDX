@@ -16,6 +16,7 @@ extends SceneTree
 ##   TW22 a cry never waits: it is there at once, what stood unread comes again after it, a second cry on its heels is not kept
 ##   TW23 a line that is true only for a while and is no longer so when its turn comes is not said; planted, it is
 ##   TW24 what a cry pushes aside comes back once at most, and not at all when it has stood for two seconds; planted, it comes every time
+##   TW26 a line that has stood and stepped back does not come when the world's clock has gone on (QA: "You go down into ..." out on the hill)
 ##   TW25 four lines in one moment (a first theft): none is lost, and a hint gives way before what has happened; planted, one is lost
 ##   TW5 planted: without the waiting the long line is never seen again
 ## godot --headless --path game --script res://tests/ui/test_toast_whole.gd
@@ -316,6 +317,25 @@ func _run() -> void:
 		else:
 			_ok(there and _all(p).contains(eye), "TW25 four lines in one moment: who saw him stays, the hint gives way and comes after", str(p))
 	HudT.planted_fourth_lost = false
+	for case: String in ["at once", "later", "planted"]:
+		HudT.planted_long_ago = case == "planted"
+		var minute := [100]
+		hud.world_clock = func() -> int: return minute[0]
+		hud.forget_toasts()
+		hud.show_toast("You go down into the barrow.")
+		hud.tick_hud_effects(0.3)
+		hud.show_alone("You have come to the hill.", 3.0)         # it stands to itself; the first steps back
+		if case != "at once":
+			minute[0] = 117
+		var seen := []
+		for _i in 60:
+			hud.tick_hud_effects(0.25)
+			if hud._status_toast_timer > 0.0 and not seen.has(hud._status_toast_lbl.text):
+				seen.append(hud._status_toast_lbl.text)
+		var again := seen.any(func(l: String) -> bool: return l.contains("go down"))
+		_ok(again == (case != "later"), "TW26 a line that had to step back, %s: %s" % [case, "it is told" if case != "later" else "seventeen minutes of the clock on it is no news"], str(seen))
+	HudT.planted_long_ago = false
+	hud.world_clock = Callable()
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()
 	quit(0 if _bad == 0 else 1)

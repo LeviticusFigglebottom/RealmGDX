@@ -69,10 +69,16 @@ static func work_words(s: String) -> String:
 	return line.substr(0, 1).to_upper() + line.substr(1)
 
 
+static var planted_wide := false      # tests only: as it was
+
+
 static func _cell(text: String, grow: bool, small := false) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL if grow else Control.SIZE_SHRINK_END
+	if grow and not planted_wide:         # the words give way, not the page: a card as wide as its longest line pushed the list beside it about
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(84, 0)
 	if small:
 		l.theme_type_variation = &"SubtitleLabel"
 		l.custom_minimum_size = Vector2(64, 0)

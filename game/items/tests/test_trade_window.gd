@@ -10,6 +10,7 @@ extends SceneTree
 ##   TW3  kinds, search and order; every row says its price
 ##   TW4  the deal by its button; "clear" clears; Esc closes
 ##   TW5  the spare gear is laid down, never what he wears, has on the bar or is better than what he wears
+##   TW11 the list does not move under the pointer because the card beside it is wider for one thing than for another
 ##   PLANT (TRADE_PLANT=1) the old window's fault, looking is choosing: TW1 must go red
 ##   godot --headless --path game --script res://items/tests/test_trade_window.gd
 
@@ -383,6 +384,15 @@ func _small_glass() -> void:
 			var why: String = await Mouse.click(vp, c, false)
 			u.check(why == "", "TW9 the pointer gets hold of %s at %.2f" % [nm, ts], why)
 			await _frames()
+		for planted: bool in ([false, true] if ts > 1.0 else [false]):
+			ItemCard.planted_wide = planted
+			var widths := {}
+			for r: Dictionary in tw._their_rows:
+				tw._point_at(r["row"], r["items"][0], false)
+				await _frames(3)
+				widths[roundi((tw._theirs.get_parent_control() as Control).size.x)] = true
+			u.check((widths.size() == 1) != planted, "TW11 %s at %.2f" % ["planted: the card pushes the list about" if planted else "the list keeps its width whatever the pointer is on", ts], widths.keys())
+		ItemCard.planted_wide = false
 		await press.call(tw._their_rows[0]["row"])
 		await _frames(4)
 		for c: Control in [tw.win.close_button, tw._acts.get_node("ActButton"), tw._acts.get_node("ClearButton"), tw._balance, tw._side_btn, tw.win.panel]:

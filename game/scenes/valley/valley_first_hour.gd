@@ -27,11 +27,13 @@ extends Node
 const NODE_NAME := "ValleyFirstHour"
 const DATA_REL := "ui/first_hour.json"
 const NoticeBarT := preload("res://ui/notice_toast_bar.gd")
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _QuestGoal := preload("res://quests/quest_goal.gd")
 const FreeGoal := preload("res://scenes/valley/free_goal.gd")
 const GOAL_EVERY_S := 0.5
 ## Tests only (test_z_first_hour --planted): true lets every notice through at once, as before cloud Z.
 static var planted_no_pacing := false
+static var planted_in_a_fight := false      # tests only: it is told in the middle of one
 static var _rules: Dictionary = {}
 static var _common: Dictionary = {}
 
@@ -206,6 +208,9 @@ static func _in_window(log: Array, now: int, span: int) -> int:
 func may_show(text: String, kind: String) -> bool:
 	if planted_no_pacing:
 		return true
+	var h := _hud()
+	if h != null and h.in_the_thick() and not planted_in_a_fight:
+		return false                 # nobody asks for him while blades are out: it is told after
 	var now := now_min()
 	if kind in (_r("hold_until_first_morning", []) as Array) and not first_morning():
 		return false
@@ -395,11 +400,12 @@ func may_meet(system: String, who := "") -> bool:
 	var key := system if who == "" else system + "#" + who
 	if met.has(key) or (met.has(system) and (who == "" or _welcomed())):
 		return true
-	if not met.is_empty() and bool(ns.get("one_before_welcome", false)) and not _welcomed():
+	var systems := met.keys().filter(func(k: String) -> bool: return not k.begins_with("hint:"))
+	if not systems.is_empty() and bool(ns.get("one_before_welcome", false)) and not _welcomed():
 		return false
 	var gap := int(ns.get("gap_min", 10))
 	var now := played_min()
-	for s: String in met:
+	for s: String in systems:
 		if now - int(met[s]) < gap:
 			return false
 	return true
@@ -518,6 +524,47 @@ func tick(dt: float) -> void:
 		_learn(g)
 		h.set_goal(g)
 	_release()
+	_hurt_hint(h)
+
+
+## The first time he comes out of a fight badly hurt, once in a journey: what mends him, by what he really carries.
+const HURT_SHARE := 0.35
+const HURT_KEY := "hint:hurt"
+
+
+func _hurt_hint(h: ValleyHUD) -> void:
+	if met.has(HURT_KEY) or h.in_the_thick() or not h.is_visible_in_tree():
+		return
+	var a: Variant = host.get(&"player_actor")
+	if not (a is RigActor) or not is_instance_valid(a) or (a as RigActor).vitals == null:
+		return
+	var v := (a as RigActor).vitals
+	if v.hp <= 0.0 or v.hp > v.max_hp * HURT_SHARE:
+		return
+	met[HURT_KEY] = played_min()
+	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
+	if o != null and o.line() != null:
+		o.line().set_first_met(int(host.get(&"local_slot")), met)
+	var line := hurt_words(PlayerGear.of(host.get(&"session"), int(host.get(&"local_slot"))))
+	h.show_toast(line, 8.0)
+	h.note_hint(line)
+
+
+## What of his mends most and where it is: on the quick bar by its key, in the pack by the pack's; with nothing, who does it.
+static func hurt_words(gear: PlayerGear) -> String:
+	if gear != null:
+		var c := QuickBar.first_use(gear, true)
+		var on_bar := gear.item(int(gear.quick(c).get("item_id", 0))) if c > 0 else null
+		if _mends(on_bar):
+			return ScreenWords.w("valley.first_hour.hurt_on_the_bar", {"thing": GearCatalog.title(on_bar).to_lower(), "key": "[@%s]" % QuickBar.action_of(c)})
+		for it: ItemModel in gear.ledger.list_items(gear.slot):
+			if _mends(it):
+				return ScreenWords.w("valley.first_hour.hurt_in_the_pack", {"thing": GearCatalog.title(it).to_lower()})
+	return ScreenWords.w("valley.first_hour.hurt_with_nothing")
+
+
+static func _mends(it: ItemModel) -> bool:
+	return it != null and GearCatalog.use_of(it) in ["bind", "drink"] and float(GearCatalog.thing_row(it.base_id).get("heal", 0.0)) > 0.0
 
 
 ## Lets out the first waiting feedback-line notice the gate allows now; lets go the stale ones.
