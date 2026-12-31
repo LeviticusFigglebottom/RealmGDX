@@ -22,7 +22,7 @@ The "18 rows at most" in its summary is the planted page with the rule switched 
 - **KN3, mostly a loss: a house of the village burns, and one of the three counted speaks of it.** (Two more do say something of it, a curfew "for the fire" and "Fire in town", but as `news`, which the row does not count.) Others the same hour offer the feast's thanks or the witch's paper.
   What the neighbours say of the day comes as `place` ("I was on the roof with a wet sack"), rank 70, behind `news` (32), `deed` (9) and all else; and `place` is among the `everyday` kinds, which are not kept for the next talk, so it is lost and not only later. A rank of its own for what befell him or a house today, before `news`, would bring both back.
 - KN1, KN2 after F5 and F9: whoever has greeted him that day does not greet him again but tells news. That is the new rule's intent, and nobody takes him for a stranger; the rows ask for a second greeting and should ask only that.
-The kinds and ranks are read in the code and in the suite's SAYS lines (whole in no RES; on request).
+The kinds and ranks are read in the code; what everybody said stands whole below (the SAYS lines).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -51,5 +51,34 @@ TEST inn_town FAIL (8 checks, 1 failed)
   [FAIL] KN4 :: of 5 neighbours asked the same day 0 have heard, no two in the same words -- []
   [FAIL] KN1 :: nor after F5 and F9 -- [["news", "They say the Unhallowed Gall of Belabrook is a blight heart, a hold, and a fair fight for one who knows a blade. Old hands take a mace or a hammer there: what walks below breaks sooner than it bleeds."]]
   [FAIL] KN2 :: after F5 and F9 the same one knows him -- [["news", "They say the Unhallowed Gall of Belabrook is a blight heart, a hold, and a fair fight for one who knows a blade. Old hands take a mace or a hammer there: what walks below breaks sooner than it bleeds."]]
+  [FAIL] KN3 :: a house of Beloias burns, and the same day most of the 3 asked who have no trouble of their own speak of it, each in other words -- ["I was on the roof with a wet sack. Me! Thrandkel saw it, you can ask."]
+```
+
+test_n_known_e2e @ 6b2a4c5a, lines asked for:
+```
+  [PASS] KN4 :: the pond has beaten him and Osric Wade had him out -- at (-54.2, 0.0, 25.8), { "outcome": &"rescued", "victor": &"water", "hours": 4, "hp": 0.5, "coin_taken": 0, "wound": &"", "wound_chance": 0.25, "text": "Osric Wade saw you go under and had you out with a boathook. He would 
+SAYS ser_aldric | You walk like somebody who slept in a ditch. I've done it. It was a good ditch. / I mean to surprise the watch. Somebody has to warn them.
+SAYS children_0 | I'm hiding. Don't look at me. / You came by the road, then. I'd fear the ditch before the wolf. The ditch has had four of us.
+SAYS marta_quillfeather | Hold on — I know your face well enough. You still owe me a hundred and twenty coppers from last we met, and I mean to collect.
+SAYS children_1 | Have you got a dog? You could have a dog. / Before you hear it wrong. My cousin went to see the capital. He writes that he's nearly there. That was in spring, friend.
+SAYS wendel_marsh | Don't mind me, I'm only thinking. / You can walk faster than I can. Would you carry something for me?
+  [FAIL] KN4 :: of 5 neighbours asked the same day 0 have heard, no two in the same words -- []
+SAYS Dagna of Selostead | [remember] You again, and welcome. I'd get up, but I drank your health and it went to my knees.
+  [PASS] KN1 :: the same evening, one he stood a drink does not greet a stranger -- [["remember", "You again, and welcome. I\'d get up, but I drank your health and it went to my knees."]]
+SAYS Dagna of Selostead | [news] They say the Unhallowed Gall of Belabrook is a blight heart, a hold, and a fair fight for one who knows a blade. Old hands take a mace or a hammer there: what walks below breaks sooner than it bleeds.
+  [FAIL] KN1 :: nor after F5 and F9 -- [["news", "They say the Unhallowed Gall of Belabrook is a blight heart, a hold, and a fair fight for one who knows a blade. Old hands take a mace or a hammer there: what walks below breaks sooner than it bleeds."]]
+SAYS Mila Applewhite | [news] There were ten left below at Karrow Deep when they shut the gate. The tally says so. Nobody in Belabrook likes to be asked about the tally.
+  [PASS] KN2 :: one he has never met speaks to him as to a stranger -- settlement_hamlet_1_p57
+SAYS Mila Applewhite | [news] They say the Unhallowed Gall of Belabrook is a blight heart, a hold, and a fair fight for one who knows a blade. Old hands take a mace or a hammer there: what walks below breaks sooner than it bleeds.
+  [FAIL] KN2 :: after F5 and F9 the same one knows him -- [["news", "They say the Unhallowed Gall of Belabrook is a blight heart, a hold, and a fair fight for one who knows a blade. Old hands take a mace or a hammer there: what walks below breaks sooner than it bleeds."]]
+SAYS Gudrid Ormling | [greet] You're new here, or I'm going blind. / [news] They say Collier Earth, by Beloias, is a beast's nest, a hold, and a fair fight for one who knows a blade.
+SAYS Vigmund Steinung | [news] By order of Ivo of Osuias, for the fire: nobody is to be out of doors in Beloias from 21:00 until 06:00. The curfew stands for 4 nights and ends at 06:00 on day 24 of Ciderfall. Whoever has work or rank to show may pass; anybody else pays the watch.
+SAYS Toki Sigling | [deed] "My youngest ate the heel of a new loaf and talked to the wall until morning. The wall answered, too, if you ask the child. Emeric took the bread out of my hand and barred the door, and not a word since. But I don't sleep now. Two nights running there was a handcart, going out by the school of stumps."
+SAYS Emeric of Ithoven | [deed] "It's shut because I shut it. The rye's resting. Rye does that." Emeric doesn't look at the sacks by the door. "The harvest was good, stranger. You may tell that to anybody who asks."
+SAYS Leofric of Galarmund | [greet] I thought you'd come about the roof. / [news] Thanks to all who came to the feast.
+SAYS Gudrid Ormling | [news] Fire in town. All hands to the well.
+SAYS Katla of Rosiawyn | [greet] We don't bite. Well, the geese do. / [news] Nobody asks the hedge-witch for her paper any more. She says she never had one.
+SAYS Ragnkel Einung | [greet] You're standing where I was going to stand. / [place] I was on the roof with a wet sack. Me! Thrandkel saw it, you can ask.
+SAYS Aldric of Elaestead | [place] I lay them on the counter and say nothing. That is all. They were sealed in Evebrook, and every shopkeeper from here to there knows the seal.
   [FAIL] KN3 :: a house of Beloias burns, and the same day most of the 3 asked who have no trouble of their own speak of it, each in other words -- ["I was on the roof with a wet sack. Me! Thrandkel saw it, you can ask."]
 ```
