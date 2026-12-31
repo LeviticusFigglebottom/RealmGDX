@@ -1002,6 +1002,14 @@ func _in_sight(at: Vector3) -> bool:
 ## Every frame: a murmur is at its body's mouth, and as loud as he is near; at `gone_m` it is nothing.
 func _follow_murmurs() -> void:
 	var t := _town_cfg()
+	var c: Dictionary = cfg.get("crowd", {})
+	var room: Dictionary = _loops[1]                    # a room's murmur goes the same way: he is out of it before it has faded by itself
+	room["near"] = 1.0
+	for k: String in ["inn", "council"]:
+		var row: Dictionary = c.get(k, {})
+		if String(room["cue"]) != "" and String(room["cue"]) == String(row.get("cue", "")):
+			var within := float(row.get("within_m", 10.0))
+			room["near"] = near_gain((room["player"] as Node3D).global_position.distance_to(facts.pos), within * 0.6, within)
 	for l: Dictionary in _murmurs:
 		if not is_instance_valid(l["who"]):
 			l["who"] = null

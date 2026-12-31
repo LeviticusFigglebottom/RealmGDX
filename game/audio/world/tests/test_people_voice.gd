@@ -626,6 +626,11 @@ func _crowds() -> void:
 	f.place = SoundFacts.INSIDE
 	_go(6.0)
 	_check(String(pv._loops[1]["cue"]) == "pe_crowd_inn", "in the inn in the evening it is")
+	var in_it := float(pv._loops[1]["near"])
+	f.pos = Vector3(16, 0, 4)
+	_go(0.05)
+	_check(in_it == 1.0 and float(pv._loops[1]["near"]) == 0.0, "twelve metres from its guests it is gone at once, not when it has faded")
+	f.pos = Vector3.ZERO
 	f.place = SoundFacts.OPEN
 	pv.ears.inn = {}
 	pv.ears.battle = {"pos": Vector3(30, 0, 0), "n": 25, "culture": "imperial"}
