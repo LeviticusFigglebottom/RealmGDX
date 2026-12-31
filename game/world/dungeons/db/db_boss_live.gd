@@ -531,6 +531,9 @@ func step() -> void:
 	if rec.has("windup_at") and float(rec.windup_at) != _last_windup_at and float(rec.hold_t) > 0.0:
 		_last_windup_at = float(rec.windup_at)
 		swing_n += 1
+		if _floor_at >= 0.0:                   # he has had enough for this part: what he still owes comes now, not at its turn
+			var every := maxi(1, int(fight.phase_row().get("every", DbBossBook.rules().get("signature_every", 3))))
+			swing_n = ceili(float(swing_n) / every) * every
 		var striker := int(who.get("slot", 0))
 		var was_dark := fight.dark
 		fight.dark = was_dark and SiteLoot.spare_k(_session(), striker, "dark") > 0.0       # (one who sees in the dark has his whole tell)
@@ -553,6 +556,7 @@ func step() -> void:
 		lessons.unlearnt(rec, striker)
 		if String(w.stroke) != "":
 			_tell_stroke(String(w.stroke), String(w.read), striker)
+		_owes_on = String(w.sig) != ""
 		if String(w.sig) != "":
 			lessons.begins(String(w.sig), String(w.read), striker)
 			_cue(fight.phase, "tell_" + String(w.sig))
@@ -580,6 +584,7 @@ func step() -> void:
 	if event != null:
 		event.tick(rec, who, now)
 	_apart(rec, now)
+	_heard_out(rec, now)
 	BossCaster.tick(self, rec, who, now)              # cloud SK magic: the one spell of a boss that has one
 	_room_tick(rec, now)
 
@@ -629,6 +634,52 @@ func _was_met(ev: Dictionary) -> void:
 				act.fsm.stagger(float(s.arm_s))
 		_:
 			_held_in_row = 0
+
+
+## Nobody learns an answer from a lord who falls before he has shown what he can do (QA, 31 December: four lords fell to a new hero in 13 to 34 s).
+## A part of the fight does not end before its great blow has been shown `heard` times (rules; by part, the last number for all later ones): once to
+## learn it, once to use it. Till then his health stops at a step on the way to the part's end, a step a showing, so that every opening pays; and
+## at a step the great blow is what comes next. What the room does to him counts always. The lords who have a hall to fight with keep
+## this by their own moves (LordEvent.owes).
+var _part_n := -1
+var _part_from := 1.0
+var _shown_n := 0
+var _owes_on := false                    # a great blow is on its way
+var _floor_at := -1.0                    # since when he stands at such a step
+var _let_go := false
+const FLOOR_AT_MOST_S := 9.0             # (it does not come, whatever the reason: nobody hews at one who cannot be hurt)
+static var planted_unheard := false      # tests only: his health alone ends a part, as before
+
+func _heard_out(rec: Dictionary, now: float) -> void:
+	var shows: Array = DbBossBook.rules().get("heard", [])
+	if event != null or hosted or planted_unheard or shows.is_empty():
+		return
+	var ai := rec.ai as MonsterAI
+	if _part_n != fight.phase:
+		_part_n = fight.phase
+		_part_from = ai.hp / maxf(ai.max_hp, 1.0)
+		_shown_n = 0
+		_owes_on = false
+		_floor_at = -1.0
+		_let_go = false
+	if _owes_on and float(rec.hold_t) <= 0.0:
+		_owes_on = false
+		_shown_n += 1
+	var want := int(shows[mini(fight.phase, shows.size() - 1)])
+	if _let_go or _shown_n >= want or String(fight.phase_row().get("sig", "")) == "" or rec.has("maimed_s"):      # (who has lost the arm he strikes it with owes nothing)
+		rec.erase("hp_floor")
+		_floor_at = -1.0
+		return
+	var phs := fight.phases()
+	var ends := float((phs[fight.phase + 1] as Dictionary).at) + 0.004 if fight.phase + 1 < phs.size() else 0.02
+	var least := ai.max_hp * (ends + maxf(0.0, _part_from - ends) * float(want - 1 - _shown_n) / float(want))
+	rec["hp_floor"] = minf(least, ai.hp)
+	if ai.hp > least + 0.5:
+		_floor_at = -1.0
+	elif _floor_at < 0.0:
+		_floor_at = now
+	elif now - _floor_at > FLOOR_AT_MOST_S:
+		_let_go = true
 
 
 ## Two blows from two sides never land closer together than `blows_apart_s`: the later one is held back, and shown as much longer.
