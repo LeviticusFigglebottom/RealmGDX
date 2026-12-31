@@ -1,7 +1,7 @@
-# Result 1231_190855_dungeons-t22-p4_gt3 (part, 2 to come, 19:17 UTC, by GT3)
+# Result 1231_190855_dungeons-t22-p4_gt3 (part, 1 to come, 19:18 UTC, by GT3)
 - branch: claude/prod-dungeons-trial22-p4 @ e5aff6f9d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_db_barrow_e2e_dodge_journey1, trial_tide_cage.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_db_barrow_e2e_dodge_journey1.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 
@@ -29,8 +29,17 @@ test_db_barrow_e2e_default
 SUMMARY: 12/12 PASS, 0 FAIL
 ```
 
-1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_db_barrow_e2e_default | PASS | 176 | 4.8 | 1 |
+| trial_tide_cage | **red** | 104 | 3.3 | 1 |
+
+trial_tide_cage:
+```
+  [FAIL] CT1 going up both stand on it in every tick, and he walks about in it -- { &"gap": [-0.01722240447998, 0.00211107730865], &"off": 0, &"shake": 0.00585103034973, &"smooth": 0.0, &"ticks": 152 }
+  [FAIL] CT2 saved halfway: it stands where it stood with both in it, and goes on to the top -- from 3.41, { &"gap": [-0.0197606086731, 0.00934267044067], &"off": 0, &"shake": 0.0085334777832, &"smooth": 0.0, &"ticks": 168 }
+  [FAIL] CT3 and down again -- { &"gap": [0.00038981437683, 0.02949333190918], &"off": 0, &"shake": 0.008544921875, &"smooth": 0.0, &"ticks": 320 }
+SUMMARY: 10/13 PASS, 3 FAIL
+```
