@@ -3249,3 +3249,9 @@ Green on 4904c836: test_talk_named (3 runs), test_town_givers (4 of 5 runs back,
 Seen by nobody in a window: the choosers. Not run: the full list.
 
 To come, each by itself: piece 2 TalkScenes (with two changes for QUESTS), piece 3 the menu.
+
+### ROOMS, 31 December: READY, the Flagon's upper floor: `claude/prod-rooms-p4` 9c31c9e70cf78d9dd22d6535f875188d497208f4
+Four rooms, a passage and a landing worked as finely as the taproom, with one thing to read or use in each. The lead has accepted the look on real frames. It is number 2 of `RoomsSwitch` (`UPPER_FLOOR`), for new journeys; a journey at 1 is lifted to 2 once on load (whoever is upstairs, and what lies there, comes to the landing); 0 stays.
+- **Proof on this sha:** eight suites of 1231_214259_rooms-upper-p4 are green: flagon_upper, tavern_interior, flagon_own_hall, two_rooms, flagon_look, every_script_loads, first_evening_hall, home_land. valley_ground was not run on it: green (16 of 16) on f80293d9ed, two commits before, and nothing that reaches it changed since. Seven lints clean. `test_country_plants` was not asked again: red on the base fab4e31a8e in the same words.
+- **Joining:** `rooms_switch.gd` meets CT's branch (its `LIVED_IN` = 4; 3 is kept for the benches of `prod-rooms-shell`). Keep all, in their order; the lift on load stays 1 to 2. `flagon_hall.gd` and `en_ui.json` meet QUESTS close by: both sides stay.
+- **The bake:** the hall's prefab is another one, so `tavern_hall` is baked again; once, at the end, with the rest.
