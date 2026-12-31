@@ -32,6 +32,8 @@ const TALK_MIN := 110              # what the way to the ruler and back takes of
 var _wait := 0.0
 var _read := {}
 var last_end := ""
+var _left: StandIns = null         # what stays to be seen of a granary that was opened
+var _left_of := ""
 var fight := {}                    # {sid, way, foes: [fighter ids], keys, at, fall}; a save in the middle of it keeps the town as it stood before
 
 
@@ -182,7 +184,8 @@ static func talk_line(lv: Node, a: SettlementCrowd.Agent) -> String:
 	var r := me.of_town(lv, sid)
 	if lasts(r) and a.place_kind == WorksCrew.KIND and String(a.town.working.get("work", "")) == RiotCrew.RISEN:
 		var on_watch := (a.town.working["watch"] as Array).has(String(a.r["id"]))
-		return fill(lv, r, _pick(doc()["watch" if on_watch else "crowd"], a.eid), {"who": speaker(a.town)})
+		var row: Array = (a.town.working["who"] as Dictionary).keys().filter(func(id: String) -> bool: return (a.town.working["watch"] as Array).has(id) == on_watch)
+		return fill(lv, r, _pick(doc()["watch" if on_watch else "crowd"], 0 if a == _speaker(a.town) else row.find(String(a.r["id"]))), {"who": speaker(a.town)})      # neighbours do not say the same
 	return me.word_of(lv, sid, a.town.rec["pos"], a.eid)
 
 
@@ -208,6 +211,8 @@ func look(lv: Node) -> void:
 	var sc := SettlementTalk.crowd_of(lv)
 	if sc == null or _ch(lv) == null or RiotCrew.rules().is_empty():
 		return
+	if StandIns.shown():
+		_draw_left(lv, sc)
 	for tw: SettlementCrowd.Town in sc.towns:
 		if tw.day.is_empty() or not (CityDay.has_day(tw.rec) or VillageDay.has_day(tw.rec)):
 			continue
@@ -218,6 +223,35 @@ func look(lv: Node) -> void:
 			sc.set_to_work(tw.idx, RiotCrew.of(tw.rec, tw.cast, tw.ctx, int(r["id"]), sc.seed_val))
 		elif want == "" and has.begins_with("riot:"):
 			sc.set_to_work(tw.idx, {})
+
+
+## Beside the door of a granary that was opened lie its old planks, for as long as it is spoken of; those of the nearest place.
+func _draw_left(lv: Node, sc: SettlementCrowd) -> void:
+	var body := lv.get(&"player_actor") as Node3D
+	if body == null or not body.is_inside_tree():
+		return
+	var me := Vector2(body.global_position.x, body.global_position.z)
+	var k: Dictionary = doc()["left"]
+	var best: SettlementCrowd.Town = null
+	for tw: SettlementCrowd.Town in sc.towns:
+		if me.distance_to(tw.rec["pos"]) < (me.distance_to(best.rec["pos"]) if best != null else float(k["draw_m"])) and String(of_town(lv, int(tw.rec.get("settlement_id", 0))).get("end", "")) == "opened":
+			best = tw
+	var key := String(best.rec["id"]) if best != null else ""
+	if key == _left_of and (key == "" or is_instance_valid(_left)):
+		return
+	_left_of = key
+	if _left != null and is_instance_valid(_left):
+		_left.queue_free()
+	_left = null
+	if best == null:
+		return
+	_left = StandIns.make(lv, "TownRiotLeft")
+	var pl := RiotCrew.place(best.rec)
+	var out: Vector2 = pl["face"]
+	var side := Vector2(-out.y, out.x)
+	for i in int(k["n"]):
+		var p: Vector2 = (pl["at"] as Vector2) + out * (0.7 + 0.35 * i) + side * (1.9 + 0.2 * i)
+		_left.prop(String(k["model"]), StandIns.low_ground(lv.get(&"world"), Vector3(p.x, 0.0, p.y), 0.5), atan2(side.x, side.y) + 0.35 * i)
 
 
 static func there(tw: SettlementCrowd.Town) -> Array:
@@ -291,9 +325,14 @@ static func dear(lv: Node) -> int:
 	return maxi(1, int((lv.get(&"session") as Object).get(&"surfaces").call(&"buy_price", &"grain")) * int((doc()["food"] as Dictionary)["dear"]) / 100)
 
 
+## A small number in words; TownYear.age_words has none for one (nobody of that age is spoken of in years).
+static func many(n: int) -> String:
+	return String(doc()["one"]) if n == 1 else (TownYear.age_words(n) if n >= 2 and n < 100 else str(n))
+
+
 static func days_words(n: int) -> String:
 	var d: Dictionary = doc()["days"]
-	return String(d["one" if n <= 1 else "more"]).format({"n": TownYear.age_words(n)})
+	return String(d["one" if n <= 1 else "more"]).format({"n": many(n)})
 
 
 func page(tl: TownLife, lv: Node, sid: String, said: String) -> void:
@@ -312,7 +351,7 @@ func page(tl: TownLife, lv: Node, sid: String, said: String) -> void:
 		var have := _have(lv)
 		var price := dear(lv)
 		var money := TownLife.money_of(lv.get(&"session"), TownLife._slot(lv))
-		choices.append({"id": PART + ":food", "text": String(d["row_food"]), "enabled": have > 0, "hint": String(d["hint_food" if have > 0 else "none_food"]).format({"have": TownYear.age_words(have) if have < 100 else str(have), "left": TownYear.age_words(left)})})
+		choices.append({"id": PART + ":food", "text": String(d["row_food"]), "enabled": have > 0, "hint": String(d["hint_food" if have > 0 else "none_food"]).format({"have": many(have), "left": many(left)})})
 		choices.append({"id": PART + ":buy", "text": String(d["row_buy"]), "enabled": money >= price, "hint": String(d["hint_buy" if money >= price else "word_short"]).format({"price": price, "sum": price})})
 		choices.append({"id": PART + ":word", "text": fill(lv, r, String(d["row_word"])), "enabled": true, "hint": String(d["hint_word"])})
 		if not _side(tw, true).is_empty():                    # a village has no watch, and so no sides
@@ -389,7 +428,7 @@ func _give(t: TownLife, lv: Node, sid: String, r: Dictionary, who: String, price
 	b["given"] = n
 	var pool: Array = d["gave"]
 	var text := String(d["gave_last"]) if n >= need else String(pool[(n - 1) % pool.size()])
-	text = fill(lv, r, text, {"who": who, "left": TownYear.age_words(need - n)})
+	text = fill(lv, r, text, {"who": who, "left": many(need - n)})
 	if n >= need:
 		_ended(lv, int(r["sid"]))
 	page(t, lv, sid, text)

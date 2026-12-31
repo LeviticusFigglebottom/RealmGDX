@@ -10,9 +10,9 @@ extends "res://tests/pr/test_town_works.gd"
 ##   TR5 F5 and F9: nobody stands there, and they speak of it as his doing
 ##   -- way=stand|clear: TR4 is the side he takes, in blows by the key (wants a place with a watch: a town)
 ##   -- way=word: TR4 is the word to the ruler instead: what the card promised is on the road
-##   godot --headless --path game --script res://tests/pr/test_town_riot.gd [-- only=laid|journey way=bread|word preset=dark_age seed=3]   (exit = failures)
+##   godot --headless --path game --script res://tests/pr/test_town_riot.gd [-- only=laid|journey way=bread|word preset=dark_age seed=82; 31 for the sides]   (exit = failures)
 
-var opt := {"only": "", "way": "bread", "preset": "dark_age", "seed": "3", "years": "50"}
+var opt := {"only": "", "way": "bread", "preset": "dark_age", "seed": "82", "years": "50"}
 
 
 func _go() -> void:
@@ -182,7 +182,7 @@ func _played() -> void:
 	await hour_to(7.0)
 	var f := _near_riot()
 	var days := 0
-	while f.is_empty() and days < 900:
+	while f.is_empty() and days < 240:
 		ValleyOrientation.pass_minutes(v, 1440)
 		await D.frames(2)
 		days += 1
@@ -244,12 +244,14 @@ func _played() -> void:
 	elif String(opt["way"]) in ["stand", "clear"]:
 		await _side_by_blows(sid, prompt)
 	else:
+		var said: Array = []
 		for k in 6:
 			await D.click(TownRiot.PART + (":food" if k < 4 else ":buy"))
 			await D.frames(6)
+			said.append(body())
 			print("NOTE card: %s" % body())
 		var r2 := riot().of_town(v, sid)
-		u.check(prompt.begins_with("[") and g0 - v.session.surfaces.goods_of(slot, &"grain") == 4 and purse() < p0 and r2["end"] == "given" and (r2["by"] as Array).has(TownRiot.person_of(v)), "TR4 four sacks of his own and two bought: it is over, by him",
+		u.check(prompt.begins_with("[") and g0 - v.session.surfaces.goods_of(slot, &"grain") == 4 and purse() < p0 and r2["end"] == "given" and (r2["by"] as Array).has(TownRiot.person_of(v)) and String(said[4]).to_lower().contains("one more") and not str(said).contains("{"), "TR4 four sacks of his own and two bought: it is over, by him",
 			[prompt, g0, v.session.surfaces.goods_of(slot, &"grain"), purse() - p0, r2])
 	await D.click("leave")
 	await D.frames(400)
