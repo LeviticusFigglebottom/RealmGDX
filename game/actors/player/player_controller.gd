@@ -204,8 +204,7 @@ const ROLL_TAP_FRAME_S := 0.067    # a drawn frame counts for no more than this:
 const ROLL_TAP_FRAMES := 2         # or within so many drawn frames, whichever is longer: where the game stutters a tap is no run
 var _run_key_t := -1.0             # how long the run key has been down (< 0: up, or no roll will come of it)
 var _run_key_frame := 0            # the drawn frame it went down in
-var _run_key_seen := 0             # the drawn frame last counted, and what it may still add
-var _run_key_left := 0.0
+var _run_key_seen := 0             # the drawn frame last counted
 var _run_by_key := false           # it was a key or a mouse button, not the pad's stick
 var _tapped := {}                 # pressed since the last poll: a key pressed and let go within one slow frame still counts
 var _raw_hold_prev := {}
@@ -1075,6 +1074,7 @@ func _note_tap(event: InputEvent) -> void:
 			if a == &"sprint":
 				_run_by_key = not event is InputEventJoypadButton
 				_run_key_frame = Engine.get_process_frames()
+				_run_key_seen = _run_key_frame
 
 
 func _strength(a: StringName) -> float:
@@ -1093,7 +1093,7 @@ func _edge(a: StringName) -> bool:
 
 ## True on the tick the run key comes up again after a tap. The tap is timed by the clock of the polls, so a press that began
 ## and ended between two of them counts as well.
-func _run_key_tapped(dt: float) -> bool:
+func _run_key_tapped() -> bool:
 	if input_binder != null and input_binder.is_toggle_mode(slot, "sprint") or not input_enabled or actor.saddle != null or actor.is_swimming:
 		_run_key_t = -1.0
 		return false
@@ -1102,12 +1102,9 @@ func _run_key_tapped(dt: float) -> bool:
 		if _tapped.has(&"sprint"):
 			_run_key_t = 0.0 if _run_by_key else -1.0
 		elif _run_key_t >= 0.0:
-			if Engine.get_process_frames() != _run_key_seen:
-				_run_key_seen = Engine.get_process_frames()
-				_run_key_left = ROLL_TAP_FRAME_S
-			var add := minf(dt, _run_key_left)
-			_run_key_left -= add
-			_run_key_t += add
+			# By the drawn frames' own time and not by physics ticks: after a hitch the ticks missed are made up in the next frames.
+			_run_key_t += float(Engine.get_process_frames() - _run_key_seen) * minf(get_process_delta_time(), ROLL_TAP_FRAME_S)
+			_run_key_seen = Engine.get_process_frames()
 		return false
 	var roll := _run_key_t >= 0.0 and (_run_key_t <= ROLL_TAP_S or Engine.get_process_frames() - _run_key_frame <= ROLL_TAP_FRAMES)
 	_run_key_t = -1.0
@@ -1292,7 +1289,7 @@ func poll(dt: float) -> void:
 	var eff_attack := attack_active or _heavy_hold_t > 0.0
 
 	var shove_edge := _edge(&"shove")
-	var dodge_edge := _edge(&"dodge") or _run_key_tapped(dt)
+	var dodge_edge := _edge(&"dodge") or _run_key_tapped()
 	var jump_edge := _edge(&"jump")
 	# (while the view swings by itself, forward is where it swings to: or she would turn round to where he looked before)
 	var way_yaw := cam_yaw + (_swing_by * (1.0 - smoothstep(0.0, _swing_s, _swing_t)) if swinging() else 0.0)
