@@ -4,7 +4,7 @@ extends "res://tests/ui/test_pad_reach_all_screens.gd"
 ## pointer gets hold of everything on each, and each is reached and left by clicks (MouseReachAudit).
 ##   godot --headless --path game --script res://tests/ui/test_mouse_title_screens.gd   (exit = failures)
 
-const Mouse := preload("res://polish/mouse_reach_audit.gd")
+const Mouse := preload("res://tests/ui/mouse_reach_audit.gd")
 
 
 func _look(tag: String, screen: Control) -> void:

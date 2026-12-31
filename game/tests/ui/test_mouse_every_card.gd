@@ -7,7 +7,7 @@ extends "res://tests/ui/test_every_card.gd"
 ##   PF       planted: a button under a clear sheet, one that takes no mouse and one off the screen are caught
 ##   godot --headless --path game --script res://tests/ui/test_mouse_every_card.gd   (exit = failures)
 
-const Mouse := preload("res://polish/mouse_reach_audit.gd")
+const Mouse := preload("res://tests/ui/mouse_reach_audit.gd")
 const TWO_SCREENS := [{"text": 1.0, "canvas": Vector2i(1600, 900)}, {"text": 1.75, "canvas": Vector2i.ZERO}]
 
 

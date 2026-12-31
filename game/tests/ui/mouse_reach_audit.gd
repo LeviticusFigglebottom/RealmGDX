@@ -1,5 +1,5 @@
 extends RefCounted
-## What of an open page can be done with the mouse alone (docs/cloud/t/MOUSE_ONLY.md). The twin of pad_reach_audit.gd.
+## What of an open page can be done with the mouse alone (docs/cloud/t/MOUSE_ONLY.md). The twin of polish/pad_reach_audit.gd (it stands with the tests: the mouse has no action names of its own, input_lint).
 ## Real InputEventMouse events pushed through the viewport the page stands on; no function of the page is called.
 ##
 ## reach(root, vp) goes to every control under `root` that can be worked (PadReachAudit.is_interactive, and controls

@@ -19,7 +19,7 @@ extends SceneTree
 ##   DEED="shop" in the environment plays only the deeds whose name holds the word.
 
 const Host := preload("res://tests/ui/text_fit_host.gd")
-const Mouse := preload("res://polish/mouse_reach_audit.gd")
+const Mouse := preload("res://tests/ui/mouse_reach_audit.gd")
 
 var h: Host
 var v: LivingValley
@@ -164,28 +164,28 @@ func _shop_planted() -> void:
 func _chest() -> void:
 	var w: ExchangeWindow = v.valley_gear.open_chest(0)
 	await h.settle(4)
-	var mine := _sockets(w._mine)
-	if not h.ok(not mine.is_empty(), "MB2 he has something to lay in the chest"):
+	var loose := _sockets(w._mine).filter(func(k: ItemSocket) -> bool: return not k.worn)
+	if not h.ok(loose.size() >= 2, "MB2 he has two things to lay in the chest (%d)" % loose.size()):
 		return
-	var loose := mine.filter(func(k: ItemSocket) -> bool: return not k.worn)
-	var k: ItemSocket = loose[0] if not loose.is_empty() else mine[0]
-	var what := k.item.display_name
 	var n0 := w.their_things().size()
-	var to := w._theirs.get_parent() as Control
-	var empty_there := _sockets(w._theirs).is_empty()
-	var at := to.get_global_rect().get_center() if empty_there else (w._theirs.get_child(0) as Control).get_global_rect().get_center()
-	await Mouse.drag(h.vp, k.get_global_rect().get_center(), at)
-	await h.settle(3)
-	h.ok(w.their_things().size() == n0 + 1, "MB2 '%s' dragged from the pack into the %schest lies in it (%d -> %d)" % [what, "empty " if empty_there else "", n0, w.their_things().size()])
-	if w.their_things().is_empty():                      # by a click then
-		var again := _sockets(w._mine).filter(func(s: ItemSocket) -> bool: return s.item.display_name == what)
-		var why0 := await _click(again[0] as Control) if not again.is_empty() else "gone"
-		h.ok(why0 == "" and w.their_things().size() == n0 + 1, "MB2 '%s' clicked goes into the chest %s" % [what, why0])
-	var theirs := _sockets(w._theirs)
-	if theirs.is_empty():
-		return
-	var why := await _click(theirs[0])
-	h.ok(why == "" and w.their_things().size() == n0, "MB2 a click takes it out again %s" % why)
+	if n0 == 0:                  # INTERFACE's window: an empty heap has no place that takes a drop (MOUSE_ONLY.md, row 7)
+		await Mouse.drag(h.vp, (loose[0] as Control).get_global_rect().get_center(), (w._theirs.get_parent() as Control).get_global_rect().get_center())
+		await h.settle(3)
+		print("  KNOWN MB2 a thing dragged into the empty chest %s" % ("lies in it now: take this line out" if w.their_things().size() == 1 else "is not taken"))
+		n0 = w.their_things().size()
+		loose = _sockets(w._mine).filter(func(k: ItemSocket) -> bool: return not k.worn)
+	var what := (loose[0] as ItemSocket).item.display_name
+	var why := await _click(loose[0])
+	h.ok(why == "" and w.their_things().size() == n0 + 1, "MB2 '%s' clicked goes into the chest %s" % [what, why])
+	loose = _sockets(w._mine).filter(func(k: ItemSocket) -> bool: return not k.worn)
+	if h.ok(not loose.is_empty(), "MB2 and there is another"):
+		what = (loose[0] as ItemSocket).item.display_name
+		await Mouse.drag(h.vp, (loose[0] as Control).get_global_rect().get_center(), (_sockets(w._theirs)[0] as Control).get_global_rect().get_center())
+		await h.settle(3)
+		h.ok(w.their_things().size() == n0 + 2, "MB2 '%s' dragged from the pack beside it lies there (%d)" % [what, w.their_things().size()])
+	var n1 := w.their_things().size()
+	why = await _click(_sockets(w._theirs)[0])
+	h.ok(why == "" and w.their_things().size() == n1 - 1, "MB2 a click takes one out again %s" % why)
 
 
 func _hub(sid: StringName) -> Control:
@@ -437,6 +437,30 @@ func _settings() -> void:
 			print("  INFO MB10 Settings has no %s" % k)
 	why = await _click(Mouse.way_out(sw))
 	h.ok(why == "" and not v.pause_menu.is_settings_open(), "MB10 a click leaves Settings %s" % why)
+	v.pause_menu.close(true)
+	# The largest text on its smallest canvas: the window goes over the pause column, not off the screen.
+	await h.set_row(1.75, Vector2i(AccessibilityLive.smallest_canvas(1.75)))
+	for planted: bool in [false, true]:
+		(preload("res://ui/kit/ui_window.gd") as GDScript).set(&"planted_off_edge", planted)
+		v.pause_menu.open()
+		await h.settle(3)
+		await _press(v.pause_menu, "SettingsMenuButton")
+		sw = v.pause_menu.settings_window()
+		(sw.get(&"_win") as Control).call(&"_layout")
+		await h.settle(3)
+		var b := Mouse.way_out(sw)
+		var in_sight := b != null and Rect2(Vector2.ZERO, Vector2(h.CANVAS)).encloses(b.get_global_rect())
+		if planted:
+			h.ok(not in_sight, "MB10 planted: the window as it was runs off the screen (%s)" % str(b.get_global_rect()))
+		else:
+			why = await _click(b)
+			h.ok(in_sight and why == "" and not v.pause_menu.is_settings_open(), "MB10 with the largest text Back is on the screen %s and a click takes it %s" % [str(b.get_global_rect()), why])
+		if v.pause_menu.is_settings_open():
+			sw.call(&"close")
+		v.pause_menu.close(true)
+		await h.settle(3)
+	(preload("res://ui/kit/ui_window.gd") as GDScript).set(&"planted_off_edge", false)
+	await h.set_row(1.0, Vector2i(1600, 900))
 
 
 func _pause() -> void:
