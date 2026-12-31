@@ -1,12 +1,13 @@
-# Result 1231_213827_interface-trade3-p4_gt5 (partial, 22:22 UTC, by GT5; 1 of 2)
+# Result 1231_213827_interface-trade3-p4_gt5 (FINAL, 22:31 UTC, by GT5; 2 of 2)
 - taken by GT5, 2026-12-31 21:45 UTC
 - branch: claude/prod-interface-p4 @ 8b06cc71; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_mouse_every_page | **red** (exit 1) | 1022 | 4.8 | 0 | 1 |
+| test_mouse_every_card | PASS | 527 | 4.9 | 0 | 1 |
 
-Still to come: test_mouse_every_card
+
 
 ### test_mouse_every_page: failing lines
 ```
