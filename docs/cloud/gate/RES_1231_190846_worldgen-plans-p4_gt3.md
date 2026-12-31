@@ -1,7 +1,5 @@
-# Result 1231_190846_worldgen-plans-p4_gt3 (part, 1 to come, 19:15 UTC, by GT3)
+# Result 1231_190846_worldgen-plans-p4_gt3 (final, 19:16 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try14-p4 @ 6ab138cb7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: zz_dbg7.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 
@@ -69,11 +67,17 @@ DUMP old_empire:3:5 settlement_hamlet_5 Ulormund city of clanfolk, 200 houses, 1
 TIME 83943 ms
 ```
 
-4 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+4 pass, 1 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | zz_dbg6 | PASS | 97 | 3.2 | 2 |
+| zz_dbg7 | **red** | 209 | 3.3 | 2 |
 | zz_plan_dump.free_cities_3_5 | PASS | 124 | 3.3 | 2 |
 | zz_plan_dump.old_empire_1_5 | PASS | 109 | 3.2 | 1 |
 | zz_plan_dump.old_empire_3_5 | PASS | 120 | 3.2 | 2 |
+
+zz_dbg7:
+```
+SCRIPT ERROR: Invalid access to property or key 'town_quarters' on a base object of type 'Dictionary'.
+```
