@@ -15,6 +15,7 @@ const OwnRoom := preload("res://world/grammar/own_room.gd")
 const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const FlagonLook := preload("res://world/grammar/flagon_look.gd")
+const FlagonUpper := preload("res://world/grammar/flagon_upper.gd")
 const Fine := preload("res://world/nature/fine_flora.gd")
 const FineMesh := preload("res://world/nature/fine_mesh.gd")
 const PlantMeshes := preload("res://world/nature/plant_meshes.gd")
@@ -322,6 +323,7 @@ func _finish(p: Pen, _with_collision := true) -> Dictionary:
 		_add_surface(made, (p.fine.get(&"lit") as FineMesh).result()["arrays"], 1)
 		made["cast"] = p.fine.call(&"caster")
 		made["panes"] = p.fine.get(&"panes")
+		made["panes_up"] = p.fine.get(&"panes_up")
 	made.merge({"col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol, "hung": _hung_points(p),
 		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"], "fine": bool(f.get("fine", false))})})
 	if not p.waters.is_empty():
@@ -3100,6 +3102,7 @@ const TAVERN_HALF := Vector2(6.0, 4.5)
 ## west wall up to the sleeping loft (two beds, a chest, a rug). Front is +Z; the door is in the middle of it.
 func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
 	var fitted := rooms >= 1
+	var upper := rooms >= RoomsSwitch.UPPER_FLOOR
 	var p := Pen.new(pal, 208, 192, 176, sd)
 	# Pen z runs -88..87; the hall's ground walls are x -96..95, z -72..71, the upper front wall jetties to 77.
 	var pl := p.one(&"plank", 0)
@@ -3143,6 +3146,8 @@ func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
 	_tavern_frame(p, 60, 103, true)
 	for w2: Array in [[0, -70], [0, -26], [0, 18], [0, 62], [1, -20], [2, -20], [3, -60], [3, 72]]:
 		_tavern_window(p, int(w2[0]), int(w2[1]), 70, 92, true)
+	if upper:                                   # the drovers' room has one of its own
+		_tavern_window(p, 3, 33, 70, 92, true)
 	p.box(&"oak", -96, 104, -72, 95, 107, -69)
 	p.box(&"oak", -96, 104, 74, 95, 107, 77)
 	for gx0: int in [-96, 92]:                   # and under the gables: the sky stood in a strip over the loft's side walls
@@ -3243,23 +3248,27 @@ func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
 	p.box(&"oak", -92, 60, 30, -75, 75, 31)
 	for rx in range(-90, -76, 4):
 		p.box(&"oak", rx, 60, 30, rx, 74, 30)
-	# ---- the loft: two beds, a chest, a rug, a candle
-	for bx: int in [24, 58]:
-		p.slab(&"oak", bx, 60, -66, bx + 26, 65, -38, 6)
-		p.slab(&"canvas", bx + 1, 66, -65, bx + 25, 68, -39, 3)
-		p.fill(p.one(&"paint", bx / 24), bx + 1, 69, -52, bx + 25, 69, -39)
-		p.fill(p.one(&"canvas", 2), bx + 6, 69, -64, bx + 20, 71, -59)
-		p.box(&"oak", bx, 60, -68, bx + 26, 76, -67)
-	p.slab(&"plank", -60, 60, -66, -42, 69, -58, 3)
-	p.fill(p.one(&"iron", 0), -60, 66, -66, -42, 66, -58)
-	p.fill(p.one(&"paint", 1), -24, 60, -10, 20, 60, 30)
-	p.fill(p.one(&"paint", 0), -20, 60, -6, 16, 60, 26)
-	p.slab(&"plank", 0, 60, -66, 10, 72, -58, 4)
-	p.fill(p.one(&"lamp", 0), 4, 73, -63, 5, 75, -62)
-	p.light(p.cx + 5, 76 + p.gy, p.cz - 60, Color(1.0, 0.74, 0.44), 1.0, 7.0)
+	# ---- the floor over it: four rooms on a passage (FlagonUpper); in older journeys a loft with two beds, a chest, a rug, a candle
+	if upper:
+		FlagonUpper.body(p)
+		FlagonUpper.lights(p)
+	else:
+		for bx: int in [24, 58]:
+			p.slab(&"oak", bx, 60, -66, bx + 26, 65, -38, 6)
+			p.slab(&"canvas", bx + 1, 66, -65, bx + 25, 68, -39, 3)
+			p.fill(p.one(&"paint", bx / 24), bx + 1, 69, -52, bx + 25, 69, -39)
+			p.fill(p.one(&"canvas", 2), bx + 6, 69, -64, bx + 20, 71, -59)
+			p.box(&"oak", bx, 60, -68, bx + 26, 76, -67)
+		p.slab(&"plank", -60, 60, -66, -42, 69, -58, 3)
+		p.fill(p.one(&"iron", 0), -60, 66, -66, -42, 66, -58)
+		p.fill(p.one(&"paint", 1), -24, 60, -10, 20, 60, 30)
+		p.fill(p.one(&"paint", 0), -20, 60, -6, 16, 60, 26)
+		p.slab(&"plank", 0, 60, -66, 10, 72, -58, 4)
+		p.fill(p.one(&"lamp", 0), 4, 73, -63, 5, 75, -62)
+		p.light(p.cx + 5, 76 + p.gy, p.cz - 60, Color(1.0, 0.74, 0.44), 1.0, 7.0)
 	p.hook("tavern_door", 0, 74)
 	if fitted:
-		FlagonLook.dress(p, TAVERN_TABLES)
+		FlagonLook.dress(p, TAVERN_TABLES, upper)
 	var out := _finish(p)
 	out["top"] = _chimney_top(p.vol, Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S)
 	# The stair is a ramp for the capsule and the camera (its voxel steps are 0.25 m, a wall to a capsule): two
