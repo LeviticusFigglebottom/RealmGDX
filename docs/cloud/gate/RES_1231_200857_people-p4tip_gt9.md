@@ -1,6 +1,6 @@
-# Result 1231_200857_people-p4tip_gt9 (part, 2 to come, by GT9)
+# Result 1231_200857_people-p4tip_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-people-p4 @ 4904c836; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 0
+- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 1
 
 **Taken by GT9, 21:00 UTC: test_talk_named, test_look_choices, test_first_evening_keys.** What is not named here is free.
 
@@ -8,6 +8,7 @@
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_talk_named | 4904c836 | pass | 325 | 5.7 | 0 |
 | test_look_choices | 4904c836 | **FAIL** rc=99 | 139 | 4.7 | 2 |
 
 **test_look_choices** @ 4904c836 (rc=99, 139 s)
