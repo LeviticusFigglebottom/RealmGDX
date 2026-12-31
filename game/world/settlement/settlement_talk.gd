@@ -264,6 +264,11 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 		return resp
 	var ag := crowd().agent(talking_key) if crowd() != null else null
 	var child := ag != null and ag.age == "child"
+	var risen := TownRiot.talk_line(host, ag) if opening else ""      # cloud PR: a hungry town stands before its granary, here or near by
+	if risen != "":
+		lines.append({"who": npc, "text": risen, "kind": "place", "place": _cur})
+		resp["lines"] = lines
+		return resp
 	if opening and ag != null:
 		lines = _greeting(npc, ag, b, lines)
 		resp["lines"] = lines

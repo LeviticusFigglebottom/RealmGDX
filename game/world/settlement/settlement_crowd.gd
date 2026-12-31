@@ -1659,7 +1659,8 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 		var wst: Array = tw.working["stands"]
 		var wto: Array = tw.working["tools"]
 		var wp: Vector2 = wst[int(id) % wst.size()]
-		return {"anchor": "works:" + String(tw.working["id"]), "apt": wat + (tw.working["face"] as Vector2) * 2.6, "pt": wp, "yaw": atan2(wat.x - wp.x, wat.y - wp.y), "indoors": false,
+		var wya: Array = tw.working.get("yaws", [])                # a crowd before a door: the watch looks the other way (RiotCrew)
+		return {"anchor": "works:" + String(tw.working["id"]), "apt": wat + (tw.working["face"] as Vector2) * 2.6, "pt": wp, "yaw": float(wya[int(id)]) if int(id) < wya.size() else atan2(wat.x - wp.x, wat.y - wp.y), "indoors": false,
 			"kind": kind, "tool": StringName(String(wto[int(id) % wto.size()]))}
 	if kind == "lost":                      # nowhere to be met: out of the picture where he is, never on the square
 		var lb: Dictionary = bmap.get(id, {})

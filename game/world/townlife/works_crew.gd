@@ -60,8 +60,10 @@ static func hands(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int, 
 ## troubles, nor in the hours of a curfew; and not who has gone to a market or to the next place that day.
 static func today(crew: Dictionary, st: Dictionary) -> Dictionary:
 	var out := {}
-	if crew.is_empty() or bool(st.get("feast", false)) or bool(st.get("rest", false)) \
-			or (st.get("crises", []) as Array).any(func(c: Variant) -> bool: return String(c) in (rules()["spared"] as Array)):
+	var risen := String(crew.get("work", "")) == RiotCrew.RISEN      # hunger keeps no feast (RiotCrew)
+	var spared: Array = (RiotCrew.rules() if risen else rules()).get("spared", [])
+	if crew.is_empty() or (not risen and (bool(st.get("feast", false)) or bool(st.get("rest", false)))) \
+			or (st.get("crises", []) as Array).any(func(c: Variant) -> bool: return String(c) in spared):
 		return out
 	var away: Dictionary = (st.get("absent", {}) as Dictionary).merged(NeighbourWalk.gone(st))
 	for id: String in crew["who"]:

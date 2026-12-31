@@ -1,0 +1,238 @@
+extends "res://tests/pr/test_town_works.gd"
+## Cloud PR gate: a hungry town stands before its granary (RiotCrew, TownRiot; SIM_CONTRACT 20.27, 20.28).
+## The near country's places, without a window:
+##   TR1 ten to fourteen before the door of every place, an arm's length apart and clear of the houses, the watch between; all of them there at
+##       ten and at five, nobody at seven in the evening; a feast does not send them home, a plague does
+##   TR2 what the Chronicle's events say of it: lasting, ended, by whom, forgotten; PLANTED: another town's end does not end it
+## A real journey (a rising the Chronicle itself makes in the near country):
+##   TR3 told once in the next place, and it is on the map; who stands there says something of it
+##   TR4 by the key: sacks out of his pack and bought there; with the last the Chronicle has its end by him, and they go home
+##   TR5 F5 and F9: nobody stands there, and they speak of it as his doing
+##   -- way=word: TR4 is the word to the ruler instead: what the card promised is on the road
+##   godot --headless --path game --script res://tests/pr/test_town_riot.gd [-- only=laid|journey way=bread|word preset=dark_age seed=1]   (exit = failures)
+
+var opt := {"only": "", "way": "bread", "preset": "dark_age", "seed": "1", "years": "50"}
+
+
+func _go() -> void:
+	u = U.new("town_riot")
+	for a in OS.get_cmdline_user_args():
+		var kv := a.trim_prefix("--").split("=", true, 1)
+		if kv.size() == 2:
+			opt[kv[0]] = kv[1]
+	if opt["only"] != "journey":
+		_events()
+		_laid_out()
+	if opt["only"] != "laid":
+		await _played()
+	if launcher != null and is_instance_valid(launcher):
+		(launcher as Node).queue_free()
+	await process_frame
+	await process_frame
+	quit(u.finish())
+
+
+func _laid_out() -> void:
+	var dz: RegionDesign = (Cost.lay("old_empire", 1, 0) as Dictionary)["design"]
+	var w := FakeWorld.new()
+	var rg := FakeRegion.new()
+	rg.design = dz
+	w.region = rg
+	root.add_child(w)
+	clock = ValleyClock.new()
+	sc = SettlementCrowd.new()
+	root.add_child(sc)
+	sc.setup(w, clock, dz, {"visuals": false, "world_seed": 1})
+	var bad: Array = []
+	var n := 0
+	for tw: SettlementCrowd.Town in sc.towns:
+		if not (CityDay.has_day(tw.rec) or VillageDay.has_day(tw.rec)):
+			continue
+		n += 1
+		sc._wake(tw)
+		give(tw)
+		var crew := RiotCrew.of(tw.rec, tw.cast, tw.ctx, 500 + n, sc.seed_val)
+		var st: Array = crew["stands"]
+		var near := INF
+		for i in st.size():
+			for k in i:
+				near = minf(near, (st[i] as Vector2).distance_to(st[k]))
+		var shut := st.filter(func(p: Vector2) -> bool: return not WorksCrew._free(tw.rec, p, 0.3) and not st.slice(0, (crew["watch"] as Array).size()).has(p))
+		sc.set_to_work(tw.idx, crew)
+		var all := (crew["who"] as Dictionary).size()
+		var ten := at(tw, 10.0).size()
+		var five := at(tw, 17.0).size()
+		var eve := at(tw, 19.0).size()
+		give(tw, {"feast": true, "rest": true})
+		var feast := at(tw, 10.0).size()
+		give(tw, {"crises": ["plague"]})
+		var sick := at(tw, 10.0).size()
+		sc.set_to_work(tw.idx, {})
+		give(tw)
+		var row := [tw.rec["name"], tw.rec.get("tier", "?"), all, (crew["watch"] as Array).size(), snappedf(near, 0.01), shut.size(), ten, five, eve, feast, sick, at(tw, 10.0).size()]
+		print("NOTE %s" % str(row))
+		if all < 8 or near < 0.7 or not shut.is_empty() or ten != all or five != all or eve != 0 or feast != all or sick != 0 or not at(tw, 10.0).is_empty():
+			bad.append(row)
+	u.check(n >= 3 and bad.is_empty(), "TR1 in %d places they stand before the granary, in its hours, and go home after" % n, bad)
+	sc.queue_free()
+	sc = null
+	w.free()
+
+
+func _events() -> void:
+	var ev := func(id: int, day: int, step: int, place: int, who: Array, p1 := 0) -> Dictionary:
+		return {"id": id, "kind": TownRiot.KIND, "subkind": step, "place": place, "tick": day * 1440 + 5, "payload0": 230, "payload1": p1,
+			"actors": who.map(func(p: int) -> Dictionary: return {"id": p, "type": TownRiot.T_PERSON, "role": 0}) + [{"id": 9, "type": 5, "role": 0}]}
+	var evs := [ev.call(1, 100, 1, 7, [70], 1), ev.call(2, 101, 1, 8, [70], 2), ev.call(3, 102, 5, 7, [70, 55])]
+	var a := TownRiot.rows(evs, 102)
+	var by: Array = a.filter(func(r: Dictionary) -> bool: return r["sid"] == 7)
+	var other: Array = a.filter(func(r: Dictionary) -> bool: return r["sid"] == 8)
+	u.check(a.size() == 2 and by[0]["end"] == "given" and (by[0]["by"] as Array).has(55) and by[0]["why"] == "purse" and TownRiot.lasts(other[0]) and other[0]["ruler"] == 70,
+		"TR2 the end of one town's rising is its own", a)
+	u.check(TownRiot.rows(evs, 140).is_empty() and TownRiot.rows(evs, 110).size() == 1, "TR2b after three weeks nobody speaks of it, and one without an end is not for ever", TownRiot.rows(evs, 110))
+
+
+# ------------------------------------------------------------------ a journey
+
+func riot() -> TownRiot:
+	return TownRiot.part_of(v)
+
+
+func _near_riot() -> Dictionary:
+	for rec: Dictionary in v.world.region.design.settlement_recs:
+		var r := riot().of_town(v, int(rec["settlement_id"]))
+		if TownRiot.lasts(r) and TownLife.today(v) <= int(r["day"]) + 1 and (CityDay.has_day(rec) or VillageDay.has_day(rec)):
+			return {"rec": rec, "r": r}
+	return {}
+
+
+func standing(sid: int) -> Array:
+	return TownRiot.there(town(sid)) if town(sid) != null else []
+
+
+func to_speaker(sid: int) -> void:
+	for _i in 1500:
+		await physics_frame
+		if standing(sid).size() >= 6:
+			break
+	var a := TownRiot._speaker(town(sid))
+	if a == null:
+		return
+	var away: Vector2 = town(sid).working["face"]
+	LJ.stand(v, Vector3(a.pos2.x + away.x * 1.4, 0, a.pos2.y + away.y * 1.4), Vector3(a.pos2.x, 0, a.pos2.y))
+	await D.frames(30)
+	a = TownRiot._speaker(town(sid))
+	LJ.face(v, Vector3(a.pos2.x, 0, a.pos2.y))
+	await D.frames(10)
+
+
+func body() -> String:
+	return String((ValleyLife.of(v).provider("townlife") as TownLife).last_card.get("body", ""))
+
+
+func _played() -> void:
+	D = TD.new(self, "town_riot")
+	var j := await _begin(String(opt["preset"]), int(opt["seed"]), int(opt["years"]))
+	D.v = v
+	if not bool(j.get("ok", false)) or v == null or v.world.region == null:
+		u.check(false, "TR3 New Journey lays the country", str(j.get("error", "")))
+		return
+	v.world.arrival_timeout_s = 300.0
+	v.session.game_session.config_overrides["travel.encounter_rate"] = 0.0
+	var orient := ValleyOrientation.of(v)
+	if orient != null:
+		orient.choose("skip")
+	await D.frames(20)
+	LJ.dry_sky(v)
+	await hour_to(7.0)
+	var f := _near_riot()
+	var days := 0
+	while f.is_empty() and days < 900:
+		ValleyOrientation.pass_minutes(v, 1440)
+		await D.frames(2)
+		days += 1
+		f = _near_riot()
+	if f.is_empty():
+		u.check(false, "TR3 a place of the near country rises within %d days" % days, [opt, riot().risings(v).size()])
+		return
+	var rec: Dictionary = f["rec"]
+	var sid := int(rec["settlement_id"])
+	var c: Vector2 = rec["pos"]
+	print("NOTE after %d days: %s (%s) rises, %s" % [days, rec["name"], rec.get("tier", "?"), str(f["r"])])
+	# ---- told, in the nearest other place and in its own words
+	var there_ := riot().word_of(v, 0, c, 1)
+	var twice := riot().word_of(v, 0, c, 2)
+	var mark := MapKnowledge.of(v.session).mark_of(TownLife._slot(v), "%s:%d" % [TownRiot.PART, int(f["r"]["id"])])
+	print("NOTE told: %s" % there_)
+	u.check(there_.contains(String(rec["name"])) and twice == "" and not mark.is_empty() and not there_.contains("{"), "TR3 told once in the next place, and marked on the map", [there_, twice, mark])
+	LJ.stand(v, Vector3(c.x, 0, c.y))
+	var live := await wait_live(sid)
+	LJ.dry_sky(v)
+	await hour_to(9.0)
+	await to_speaker(sid)
+	var tw := town(sid)
+	var says := standing(sid).map(func(a: SettlementCrowd.Agent) -> String: return TownRiot.talk_line(v, a))
+	print("NOTE they say: %s" % str(says))
+	u.check(live and says.size() >= 8 and says.all(func(s: String) -> bool: return s != "" and not s.contains("{")), "TR3b %d stand there, and each has a word" % says.size(), [says.size(), (tw.working.get("who", {}) as Dictionary).size(), TownLife.hour_of(v), tw.sick.keys()])
+	if TownRiot._speaker(tw) == null:
+		return
+	# ---- the key
+	var slot := TownLife._slot(v)
+	var ch: Object = v.session.chronicle
+	v.session.surfaces.credit_goods(slot, &"grain", 4)      # four from his pack; the purse for the other two and the word
+	v.session.surfaces.credit_coin(slot, 600)
+	var prompt := v.interact_prompt()
+	await D.press(&"interact")
+	await D.frames(6)
+	print("NOTE card: %s" % body())
+	var p0 := purse()
+	var g0: int = v.session.surfaces.goods_of(slot, &"grain")
+	if String(opt["way"]) == "word":
+		await D.click(TownRiot.PART + ":word")
+		await D.frames(6)
+		var cp := -1
+		for want: int in [0, 100, 400]:
+			if cp < 0 and int((ch.call(&"riot_state", sid, want) as Dictionary).get("load", 0)) > 0:
+				cp = want
+		var st: Dictionary = ch.call(&"riot_state", sid, maxi(cp, 0))
+		print("NOTE card: %s | %s" % [body(), str(D.card_ids())])
+		if cp < 0:
+			u.check(false, "TR4 a cart would leave for one of the sums", st)
+			return
+		await D.click("%s:say%d" % [TownRiot.PART, cp])
+		await D.frames(6)
+		print("NOTE card: %s" % body())
+		var carts := (ch.call(&"get_parties") as Array).filter(func(p: Dictionary) -> bool: return int(p.get("goal", p.get("dest", 0))) == sid)
+		var r1 := riot().of_town(v, sid)
+		u.check(prompt.contains(TownRiot.speaker(tw) if TownRiot.speaker(tw) != "" else "Speak") and purse() - p0 == -cp and r1["end"] == "heard" and (r1["by"] as Array).has(TownRiot.person_of(v)) and not carts.is_empty(),
+			"TR4 the word: %d coppers, and the cart is on the road" % cp, [prompt, purse() - p0, r1, carts.size()])
+	else:
+		for k in 6:
+			await D.click(TownRiot.PART + (":bread" if k < 4 else ":buy"))
+			await D.frames(6)
+			print("NOTE card: %s" % body())
+		var r2 := riot().of_town(v, sid)
+		u.check(prompt.begins_with("[") and g0 - v.session.surfaces.goods_of(slot, &"grain") == 4 and purse() < p0 and r2["end"] == "given" and (r2["by"] as Array).has(TownRiot.person_of(v)), "TR4 four sacks of his own and two bought: it is over, by him",
+			[prompt, g0, v.session.surfaces.goods_of(slot, &"grain"), purse() - p0, r2])
+	await D.click("leave")
+	await D.frames(400)
+	var left := standing(sid).size()
+	# ---- F5, F9
+	await D.press(&"quick_save")
+	await D.frames(120)
+	await D.press(&"quick_load")
+	await D.frames(5)
+	for _i in 18000:
+		await physics_frame
+		var w: Variant = launcher.get(&"active_world")
+		if not (w is LivingValley) or (w as LivingValley).world == null or (w as LivingValley).world.region == null:
+			continue
+		v = w
+		D.v = v
+		if town(sid) != null and town(sid).live and not town(sid).ctx.is_empty() and not v.world.is_held(v.player_actor):
+			break
+	await D.frames(200)
+	var after := riot().word_of(v, sid, c, 0)
+	print("NOTE after: %s" % after)
+	var kind := "end_%s_you" % ("heard" if String(opt["way"]) == "word" else "given")
+	u.check(left == 0 and standing(sid).is_empty() and town(sid).working.is_empty() and (TownRiot.doc()[kind] as Array).has(after), "TR5 they have gone home, F5 and F9 leave it so, and it is spoken of as his doing", [left, standing(sid).size(), after])
