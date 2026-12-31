@@ -5,7 +5,7 @@
 taken by GT6: suites test_take_over_anyone, 22:40 UTC. **What is not named here is free.**
 
 **On the base fab4e31a test_take_over_anyone is red as well: TA01, 12 of 13 green, no other row.** The same five numbers as on the quests branch (GT3, 1231_220719_quests-hh): [1223, 14, 1209, 24, 1200]. So TA01 is no branch's of tonight.
-**What the numbers say** (corrected 23:06 UTC; my first reading, "51 pages, never turned", was wrong): 1223 people, all counted right (14 named, 1209 common), on 102 pages of 12. "Next" had the focus and Enter was pressed 102 times, yet only two pages were ever seen, 24 people, and at the end the list says "These are 13 to 24". So **the page turns once by Enter and then no further**: either "Next" loses the focus when the page is laid out anew, or Enter goes to and fro between the first two. By keys alone he would then choose among 24 of 1223; whether a click goes on, this suite does not ask. Not traced.
+**What the numbers say** (corrected 23:06 UTC; my first reading, "51 pages, never turned", was wrong): 1223 people, all counted right (14 named, 1209 common), on 102 pages of 12. "Next" had the focus and Enter was pressed 102 times, yet only two pages were ever seen, 24 people, and at the end the list says "These are 13 to 24". So **the page turns once by Enter and then no further**: most likely "Next" loses the focus when the page is laid out anew (`turn_folk_page` calls `_rebuild_wizard_step_body`, main_menu.gd). To and fro between the first two it is not: 102 presses are even and would end on the first. So by keys alone he chooses among 24 of 1223; a click should go on, for the button turns one page each time (read, not tried).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
