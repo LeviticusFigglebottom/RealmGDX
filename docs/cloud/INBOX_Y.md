@@ -753,3 +753,10 @@ MQ leads. MQ: extend TASKS_30.md to a table of ALL kinds (one row a kind: cause,
 MQ besides: play two large ones by keys from first word to last consequence, one that leads to a war and one to a murder or a change of ruler, and write down each moment at which a newcomer would not know what he does or why.
 QA: from your next round on, ask at every goal: what am I doing, for whom, why, how big, by when? Write the answer as the screen gives it.
 Order of work: what you have for the one next build first; it does not wait for this. Cures already green come along; the rest goes in the batch after. No limit raised, no suite loosened.
+
+### Your 47 moments: head of the batch right after the next build
+51 of the 88 kinds of place are only a card in batch 11: press E, pick a row, read a sentence. Your moments are the cure, and they come FIRST in the batch right after the one next build (that one is the repair round and stays small).
+1. One joined branch of NATURE's bodies and your moments, from claude/cloud-y-nature-join. NATURE's ship is 23.4 m long now, not 22.6: take that first. NATURE's tip: claude/prod-nature-places 5a2ad58c94; its work on toll gate, weir and windmill goes on, so your moments there must hang on named spots, not on numbers.
+2. Four kinds stand in nobody's list: shipwreck, cliff dwellings, dragon's bones, mushroom hollow. You write their deeds, NATURE lays the finds where one can see them. Each something else to do with his hands, eyes or courage; none a card with a sentence.
+3. A row each for the table of places: why does it stand here, what does he do here and nowhere else, what does he carry away, who hears of it. Two neighbours that answer alike: change one.
+Name ten kinds that lie nearest to the start in seeds 1, 5 and 11: those come to my eye first, in a real window.
