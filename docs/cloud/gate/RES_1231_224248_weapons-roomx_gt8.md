@@ -1,9 +1,10 @@
-# Result 1231_224248_weapons-roomx_gt8 (part, 3 to come, 22:51 UTC, by GT8)
+# Result 1231_224248_weapons-roomx_gt8 (part, 2 to come, 22:56 UTC, by GT8)
 - branch: claude/prod-weapons-p8@aa85623f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_room_lens | **FAIL** | 2 | 186 | 0 | 0 |
+| test_room_lens_places | **FAIL** | 5 | 435 | 0 | 1 |
 | test_tall_foe_in_hall | **FAIL** | 2 | 55 | 0 | 0 |
 
 **test_room_lens** (rc=2, 186 s)
@@ -19,6 +20,15 @@
        planted: a small house: 1506 ticks, his own eyes 58 %, 9 changes (8 while he looks round) looks round at the corner by the post after 0.72 s: in the picture; looks round at the corner by the post after 1.48 s: his eyes; to the end wall after 0.37 s: in the picture; looks round at the end wall
   [PASS] RL7 :: planted: the lens of before is seen to change or to cut him
 ROOM LENS: 22 checks, 2 failed
+```
+
+**test_room_lens_places** (rc=5, 435 s)
+```
+  [FAIL] RP1 :: cottage: cut above the hips in 162 of 1310 ticks 381 cut at 4.4/0.0/-0.6 yaw 25 R arm 0.83 of 0.67 hips -0.41/-1.08 own 0.0 mix 0.0, pitch -0.09 of -0.15, fov 52 of +15, belt 0.96 of 0.96 up, lens 1.47 up, 0.83 off | 692 cut at -1.8/0.0/-3.6 yaw 537 R arm 0.55 of 0.25 hips 0.08/-1.00 own 0.0 mix 0.0, pitch -0.21 of -0.15, fov 52 of +7, belt 0.97 of 0.97 up, lens 1.39 up, 0.62 off | 812 cut at 0.3/0.0/0.0 yaw 964 R arm 0.69 of 0.73 hips -0.43/-1.01 own 0.0 mix 0.0, pitch -0.16 of -0.15, fov 52 of +12, belt 0.97 of 0.96 up, lens 1.45 up, 0.75 off | 1223 cut at -1.2/2.5/-2.4 yaw 954 R arm 0.95 of 0.92 hips -0.38/-1.01 own 0.0 mix 0.0, pitch -0.09 of -0.15, fov 52 of +14, belt 0.97 of 0.97 up, lens 1.49 up, 0.91 off
+  [FAIL] RP1 :: home: cut above the hips in 252 of 1018 ticks 42 cut at -0.2/0.2/0.8 yaw 153 R arm 0.65 of 0.30 hips 0.19/-1.00 own 0.0 mix 0.0, pitch -0.09 of -0.15, fov 52 of +14, belt 0.88 of 0.90 up, lens 1.29 up, 0.71 off | 172 cut at -2.7/0.5/1.3 yaw 92 R arm 0.92 of 0.77 hips 0.25/-1.01 own 0.0 mix 0.0, pitch -0.09 of -0.15, fov 52 of +10, belt 0.96 of 0.96 up, lens 1.49 up, 0.91 off | 249 cut at -2.7/0.5/1.3 yaw 231 R arm 0.78 of 0.42 hips -0.11/-1.07 own 0.0 mix 0.0, pitch -0.09 of -0.15, fov 52 of +13, belt 0.97 of 0.97 up, lens 1.48 up, 0.84 off | 349 cut at -0.8/0.0/-0.0 yaw 778 R arm 0.89 of 1.15 hips -0.28/-1.01 own 0.0 mix 0.0, pitch -0.09 of -0.15, fov 52 of +15, belt 0.93 of 0.95 up, lens 1.47 up, 0.93 off | 397 cut at -1.7/0.2/-0.1 yaw 848 R arm 0.85 of 0.65 hips -0.24/-1.03 own 0.0 mix 0.0, pitch -0.09 of -0.15, fov 52 of +10, belt 0.96 of 0.95 up, lens 1.47 up, 0.87 off | 573 cut at -0.1/0.0/0.0 yaw 1320 R arm 0.72 of 1.39 hips -0.29/-1.19 own 0.0 mix 0.0, pitch -0.09 of -0.15, fov 52 of +17, belt 0.93 of 0.94 up, lens 1.44 up, 0.77 off | 925 cut at -0.8/3.0/2.5 yaw 1070 R arm 0.91 of 0.90 hips 0.04/-1.00 own 0.0 mix 0.0, pitch -0.09 of -0.15, fov 52 of +16, belt 0.97 of 0.97 up, lens 1.49 up, 0.92 off
+  [FAIL] RP3 :: home: a wall nearer than 0.8 m in 19 % 283 out at -2.7/0.5/1.3 yaw 292 R arm 0.55 of 0.33 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15, fov 52 of +18, belt 0.94 of 0.95 up, lens 1.49 up, 0.16 off
+  [FAIL] RP1 :: flagon: cut above the hips in 243 of 1765 ticks 85 cut at 1.9/0.0/-0.6 yaw -59 R arm 0.62 of 0.97 hips 0.10/-1.02 own 0.0 mix 0.0, pitch -0.16 of -0.15, fov 52 of +14, belt 0.92 of 0.95 up, lens 1.43 up, 0.78 off | 90 cut at 2.4/0.0/-0.7 yaw -58 R arm 0.78 of 1.43 hips -0.29/-1.07 own 0.0 mix 0.0, pitch -0.09 of -0.15, fov 52 of +17, belt 0.95 of 0.95 up, lens 1.46 up, 0.84 off | 311 cut at 4.5/0.0/-2.1 yaw -89 R arm 0.92 of 0.84 hips -0.24/-1.01 own 0.0 mix 0.0, pitch -0.09 of -0.15, fov 52 of +10, belt 0.96 of 0.96 up, lens 1.49 up, 0.91 off | 434 cut at 4.5/0.0/-2.1 yaw 132 R arm 0.87 of 0.84 hips -0.20/-1.00 own 0.0 mix 0.0, pitch -0.09 of -0.15, fov 52 of +15, belt 0.96 of 0.96 up, lens 1.48 up, 0.90 off | 752 cut at -4.5/0.0/-3.1 yaw 214 R arm 0.56 of 0.97 hips 0.00/-1.00 own 0.0 mix 0.0, pitch -0.22 of -0.15, fov 52 of +7, belt 0.97 of 0.97 up, lens 1.40 up, 0.62 off | 1654 cut at 3.0/3.7/0.3 yaw 341 R arm 0.82 of 0.80 hips -0.11/-1.01 own 0.0 mix 0.0, pitch -0.08 of -0.15, fov 52 of +9, belt 0.97 of 0.96 up, lens 1.45 up, 0.84 off
+  [FAIL] RP1 :: delve: cut above the hips in 200 of 9497 ticks 1533 cut at -8218.9/7.7/121.2 yaw 12 R arm 0.89 of 0.84 hips -0.11/-1.01 own 0.0 mix 0.0, pitch -0.09 of -0.15, fov 52 of +12, belt 0.95 of 0.96 up, lens 1.48 up, 0.90 off | 9353 cut at -8218.9/7.7/121.2 yaw 372 R arm 0.87 of 0.81 hips -0.18/-1.02 own 0.0 mix 0.0, pitch -0.09 of -0.15, fov 52 of +12, belt 0.95 of 0.95 up, lens 1.47 up, 0.88 off
 ```
 
 **test_tall_foe_in_hall** (rc=2, 55 s)
@@ -39,4 +49,6 @@ TALL FOE IN HALL: 7 checks, 2 failed
 **Taken by GT8, 22:44 UTC: test_room_lens, test_whole_or_gone, test_room_lens_places, test_tight_camera, test_tall_foe_in_hall.** What is not named here is free.
 
 **test_room_lens: NEW red on aa85623f, green on d64432c0 (room9, the same box, an hour before).** RL2 in a small house: he stands in the middle of the picture in 193 (own view) and 165 (without) of 1525 ticks; on room9 111 and 91. So it came with this one commit, "into a wall only with the view square from it, the other shoulder first".
+
+**test_tall_foe_in_hall: the same two TF2 rows with the same numbers as on room9.**
 
