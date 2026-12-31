@@ -8,9 +8,11 @@ taken by GT6: test_house_trades; test_towns_whole for dark_age (1 to 4); test_to
 
 **test_towns_whole, dark_age:1 to 4, against b7847016 (try13):**
 - Cured: P5 bites (the bed moved away is named), TW8 (Zanodor's wall no longer runs through its landing).
-- **New: TW1, two gaps of 7.6 m in the wall of dark_age:3 hamlet_4 at (61, -1769) and (66, -1762).** hamlet_4 is in the same journey as Zanodor; if it is Zanodor, this may be the price of the TW8 cure (not looked into). Its stalls are named twice now.
+- **New: TW1, two gaps of 7.6 m in the wall of dark_age:3 hamlet_4 at (61, -1769) and (66, -1762).** hamlet_4 is Zanodor itself (its 6 faults are these four and the two holes), the town whose wall ran through the landing on try13: probably the price of that cure (the cause was not looked into). It has 195 houses now, 238 on try13. Its stalls are named twice now.
 - As before: TW1 stalls in no row (dark_age:2 hamlet_5, 3 stalls for 6; dark_age:3 hamlet_4), TW5 the straight way to the gate at Elorthas (2.1 m aside, 90 m long).
 - TW10 (no hole in a yard) did not exist on try13: 4 holes of 0.25 m, two in Wilowyn's inns, two in Zanodor's garrison.
+
+**test_towns_whole, shattered_provinces:1 to 4: one row red** (8 towns and cities). TW1: shattered_provinces:3 Zanodor (hamlet_5, the only town there with faults): the gate at (681, 2854) has no road or street through it, the nearest road is 23.3 m off its middle. This part did not run on try13.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
