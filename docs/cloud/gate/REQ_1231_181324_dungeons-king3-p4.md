@@ -1,0 +1,7 @@
+# Request 1231_181324_dungeons-king3-p4
+- lane: dungeons-king3-p4
+- branch: claude/prod-dungeons-trial9-p4
+- commit: a5b071bfd95170ddd463e0684f8dcdb74556078f
+- suites: test_db_barrow_king, test_site_composer, test_site_made, test_db_mouths, test_db_bosses_unit, test_db_lord_ship, test_valley_site_dungeon_mount
+
+Import first (new classes). test_db_barrow_king: every PASS and FAIL line. test_valley_site_dungeon_mount: its SM1 line whole. Then the tool, five runs, headless: (a) godot --headless --path game --script res://world/dungeons/db/tools/duel2.gd -- --readers=new --games=out1n6,out1n3,out1n1 --style=dodge --more=draughts:2  (b) godot --headless --path game --script res://world/dungeons/db/tools/duel2.gd -- --readers=new --games=out1n6,out1n3,out1n1 --style=guard --more=draughts:2  (c) godot --headless --path game --script res://world/dungeons/db/tools/duel2.gd -- --readers=new --games=out1n6,out1n3,out1n1 --style=plain_reader "--more=read_tell:0.5;draughts:2"  (d) godot --headless --path game --script res://world/dungeons/db/tools/duel2.gd -- --readers=new --games=out1n6,out1n3,out1n1 --style=plain_reader "--more=read_tell:0.35;draughts:2"  (e) godot --headless --path game --script res://world/dungeons/db/tools/duel2.gd -- --readers=new --games=out1n6,out1n3,out1n1 --style=steps_out. Mind the quotes. Every DUEL and TABLE line, each run under its own heading. This stands in for the suites of REQ 1231_180841_dungeons-king2-p4: what is not begun there need not be run.
