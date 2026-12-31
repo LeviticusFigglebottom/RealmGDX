@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_martas_room, test_orientation_card_moves_on, 21:19 UTC. **What is not named here is free.**
 
+**test_martas_room on 7c55e52c: 6 of 7, MR4 red, the same as on 09495613 to the last number.** In the village her page still has `scene:row:who` and `farewell` only; the row to ask for a room is not there, at three in the afternoon or at seven in the evening. The test sends the choice all the same, he pays 7 and sleeps. What it means for a player, and the question whether it is meant so, stands in RES_1231_201448_quests-l_gt6.md. The three later commits of the branch (up to 27736274) do not name it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_martas_room | 7c55e52c | **FAIL** rc=1 | 148 | 6.1 | 0 |
