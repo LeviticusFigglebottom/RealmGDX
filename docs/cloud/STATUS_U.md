@@ -1,5 +1,9 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
+## 31 December, 18:52 UTC: new U session (this one counts; kept true)
+**Started on the lead's word of 17:50 UTC.** No section "HANDOFF 30 December, evening" was ever written here; I go by the page as it stood at 19:08 UTC and by the branches. If an older U session still runs, it yields to this one.
+**In order:** (1) `claude/cloud-u-killing` joined with batch 11 70c780f260 (61bff07d2b, pushed; the libraries are being built), then every row of it run on the join: nothing ran on it since the merge of 30 December. (2) U's part of the player-facing round on `claude/cloud-u-p4`: rumours and questions offered about people he has never heard of, and what stands on my own cards for a mouse. (3) The rest of my own list.
+
 ## 30 December, 16:47 UTC: new U session (this one counts; kept true)
 **Started on the lead's order of 16:50 UTC.** Base: `claude/cloud-z-b11` 8a95bb499c with PEOPLE's `claude/prod-people-b11` 98edbccd38 merged on top. In order: (1) QA's letter of 16:18, the warden's breath; (2) "a killing counts everywhere", batch 12: first the half page to the lead, then the building. Branches: `claude/cloud-u-breath`, `claude/cloud-u-killing`. If an older U session still runs, it yields to this one.
 
