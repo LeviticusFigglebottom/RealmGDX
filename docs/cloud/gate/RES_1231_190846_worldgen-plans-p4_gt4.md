@@ -1,14 +1,17 @@
-# Result 1231_190846_worldgen-plans-p4_gt4 (part, 19:22 UTC, 2 to come)
+# Result 1231_190846_worldgen-plans-p4_gt4 (part, 19:27 UTC, 1 to come)
 - branch: claude/prod-worldgen-five-try14-p4; run on 6ab138cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 3 pass, 0 not green; SCRIPT ERROR 0
+- 3 pass, 1 not green; SCRIPT ERROR 1
 
 taken by GT4: all three. The plans are on branch claude/cloud-gt4-plans, docs/cloud/gate/files/: plans_1231_190846_worldgen-plans-p4.tar.gz holds all three (the one ending in _a only the first). GT4 may not push to cloud-gt3-plans.
+
+zz_dbg7 ("RED (exit -15)" below): it wrote its lines, then broke on a SCRIPT ERROR, "Invalid access to property or key town_quarters on a Dictionary", zz_dbg7.gd:46, and stood without quitting; GT4 ended it. Its whole output is below; what the tool was to print after line 46 is missing.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | zz_plan_dump old_empire:1:5 | old_empire:1:5 | PASS | 196 | 3.2 | 0 | - | 6ab138cb |
 | zz_plan_dump old_empire:3:5 | old_empire:3:5 | PASS | 346 | 3.2 | 0 | - | 6ab138cb |
 | zz_plan_dump free_cities:3:5 | free_cities:3:5 | PASS | 293 | 3.2 | 0 | - | 6ab138cb |
+| zz_dbg7 | - | RED (exit -15) | 655 | 3.3 | 1 | - | 6ab138cb |
 
 zz_plan_dump old_empire:1:5, the lines asked for:
 ```
@@ -40,4 +43,129 @@ DUMP free_cities:3:5 settlement_hamlet_5 Fenedor city of imperial, 287 houses, 1
 TIME 214020 ms
 ```
 
-To come: zz_dbg7, zz_dbg6
+zz_dbg7, the failing lines:
+```
+SCRIPT ERROR: Invalid access to property or key 'town_quarters' on a base object of type 'Dictionary'.
+```
+
+zz_dbg7, the lines asked for:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+P [1, 0] imperial ["wall hamlet_2: a road runs into it at (-324, 64)"]
+  C market_stall row (-454.25, 103.875) (-1.0, 0.0)
+  C market_stall row (-454.25, 108.25) (-1.0, 0.0)
+  C market_stall row (-454.25, 112.5) (-1.0, 0.0)
+  C market_stall row (-450.875, 103.875) (1.0, 0.0)
+  C market_stall row (-450.875, 108.25) (1.0, 0.0)
+  C market_stall row (-450.875, 112.5) (1.0, 0.0)
+  C market_cross heart (-463.0, 113.0) (-1.0, 0.0)
+  C roadside_well way (-467.25, 84.75) (0.0, -1.0)
+  C water_trough partner (-462.875, 84.75) (0.0, -1.0)
+  C bench wall:settlement_hamlet_2_b14 (-445.5, 101.375) (-1.0, 0.0)
+  C bench wall:settlement_hamlet_2_b15 (-472.75, 122.375) (0.0, -1.0)
+  C bench partner (-463.0, 116.875) (0.0, 1.0)
+  C bench partner (-463.0, 109.125) (0.0, -1.0)
+  C bench partner (-466.875, 113.0) (-1.0, 0.0)
+  C notice_board wall:settlement_hamlet_2_b6 (-445.5, 113.875) (-1.0, 0.0)
+  C crates partner (-454.25, 116.25) (-1.0, 0.0)
+  C lamp_imperial way (-449.375, 87.5) (0.557036, 0.830488)
+  C lamp_imperial way (-447.0, 123.375) (0.0, -1.0)
+  C market_fountain quarter (-412.75, 92.875) (0.0, -1.0)
+  C bench partner (-408.75, 92.875) (0.0, -1.0)
+  C lamp_post partner (-416.0, 92.875) (0.0, -1.0)
+  C water_trough quarter (-494.625, 161.125) (1.0, 0.0)
+  C hitching_rail partner (-494.625, 156.125) (1.0, 0.0)
+  C market_fountain quarter (-497.75, 30.375) (1.0, 0.0)
+  C woodpile quarter (-392.625, 39.875) (0.251957, 0.967739)
+  C barrels partner (-388.5, 38.875) (0.251957, 0.967739)
+  C crates partner (-396.5, 40.875) (0.251957, 0.967739)
+  C training_yard quarter (-392.875, 174.0) (-1.0, 0.0)
+  C roadside_well partner (-392.875, 176.875) (-1.0, 0.0)
+  C crates quarter (-430.125, 144.75) (-1.0, 0.0)
+  C handcart partner (-430.125, 148.75) (-1.0, 0.0)
+  C roadside_well quarter (-461.25, 60.125) (-1.0, 0.0)
+  C bout_ring quarter (-573.875, 141.5) (0.717279, 0.696786)
+  C notice_board partner (-569.75, 137.25) (0.717279, 0.696786)
+  C bench partner (-577.75, 145.5) (0.717279, 0.696786)
+  C market_fountain quarter (-524.0, 171.875) (-0.698842, -0.715276)
+  C roadside_well quarter (-367.75, 92.5) (0.0, -1.0)
+  C market_fountain quarter (-465.625, 148.125) (-1.0, 0.0)
+  W wall_ashlar run false (-322.193, 84.02007) (0.977675, 0.210121) 1.02796697616577
+  W wall_ashlar run false (-323.921, 92.06022) (0.977675, 0.210121) 1.02796697616577
+  W wall_ashlar run false (-333.3, 38.74112) (0.52094, -0.853593) 0.98563016255697
+  W wall_ashlar run false (-326.5694, 42.84875) (0.52094, -0.853593) 0.98563016255697
+  W wall_ashlar run false (-323.332, 48.90052) (0.999489, 0.031975) 0.99999964237213
+  W gate_ashlar gate true (-323.5782, 56.59658) (0.999489, 0.031976) 1.0
+  W wall_ashlar run false (-323.8244, 64.29264) (0.999489, 0.031975) 0.99999964237213
+  W wall_ashlar run false (-322.6406, 74.14529) (0.975811, -0.218616) 1.49995815753937
+  W tower_square corner false (-321.329, 80.0) (0.999991, -0.004349) 1.0
+  W tower_square corner false (-323.2041, 44.90257) (0.879763, -0.475412) 1.0
+  W tower_square corner false (-323.9523, 68.2906) (0.995566, -0.094069) 1.0
+  S { "points": [(-480.0, 80.0), (-412.5649, 80.0), (-330.1442, 80.0), (-319.5802, 56.72448)], "half_width": 2.8, "real": false, "ring": false, "level": 0 }
+  S { "points": [(-460.0625, 99.625), (-458.3746, 98.55218), (-456.6867, 97.47935), (-454.9988, 96.40652), (-453.3109, 95.3337), (-451.6399, 94.23486), (-449.9789, 93.12079), (-448.318, 92.00672), (-446.657, 90.89265), (-444.996, 89.77858), (-443.3351, 88.66451), (-441.6696, 87.55718), (-439.9988, 86.45779), (-438.3281, 85.3584), (-436.6574, 84.25901), (-434.9867, 83.15961), (-433.3159, 82.06023), (-431.6452, 80.96083), (-429.9663, 79.87427), (-428.2616, 78.82837), (-426.5569, 77.78247), (-424.8521, 76.73657), (-423.1474, 75.69068), (-421.4427, 74.64478), (-419.7379, 73.59888), (-418.0332, 72.55299), (-416.2957, 71.56368), (-414.5406, 70.60478), (-412.7854, 69.64588), (-411.0303, 68.68697), (-409.2751, 67.72807), (-407.52, 66.76917), (-405.7649, 65.81026), (-403.9815, 64.90923), (-402.1458, 64.11541), (-400.3101, 63.32158), (-398.4744, 62.52776), (-396.6386, 61.73394), (-394.8029, 60.940
+  R road_47 [(-382.5, 57.4375), (-372.125, 56.0625), (-361.875, 55.6875), (-351.875, 55.875), (-341.9375, 56.25), (-332.0625, 56.4375), (-322.0625, 56.625), (-311.6875, 57.1875), (-301.4375, 57.9375), (-291.75, 58.6875), (-283.0625, 59.25), (-275.75, 59.4375), (-269.875, 59.1875), (-265.125, 58.625)]
+P [2, 1] fenfolk ["hamlet_2 square: the stalls stand in no row", "hamlet_2 square: the stalls stand in no row"]
+  C market_stall row (-482.875, 451.125) (-0.94515, -0.326636)
+  C market_stall row (-480.75, 447.375) (-0.94515, -0.326636)
+  C market_stall row (-478.625, 443.5) (-0.94515, -0.326636)
+  C market_stall row (-479.75, 452.25) (0.94515, 0.326636)
+  C market_stall row (-477.625, 448.375) (0.94515, 0.326636)
+  C market_stall row (-475.5, 444.625) (0.94515, 0.326636)
+  C tree_ring heart (-487.0, 445.5) (-0.94515, -0.326636)
+  C village_well way (-505.25, 438.875) (0.927586, -0.373611)
+  C water_trough partner (-506.875, 434.75) (0.927586, -0.373611)
+  C bench partner (-489.125, 444.75) (-0.94515, -0.326636)
+  C bench partner (-485.75, 443.375) (0.491816, -0.870699)
+  C bench partner (-488.25, 447.625) (-0.491816, 0.870699)
+  C notice_board wall:settlement_hamlet_2_b0 (-469.75, 446.0) (-0.870697, -0.49182)
+  C lamp_fen way (-466.375, 433.375) (0.101477, 0.994838)
+  C market_fountain quarter (-535.0, 364.0) (0.994975, -0.100123)
+  C bench partner (-535.375, 360.125) (0.994975, -0.100123)
+  C lamp_post partner (-534.625, 367.125) (0.994975, -0.100123)
+  C water_trough quarter (-516.5, 444.25) (0.995851, -0.090996)
+  C hitching_rail partner (-517.0, 439.25) (0.995851, -0.090996)
+  C slag_heap quarter (-481.5, 382.0) (-0.982638, 0.185533)
+  C village_well quarter (-548.75, 406.125) (0.964764, -0.263117)
+  C roadside_campfire quarter (-487.875, 421.75) (0.101477, 0.994838)
+  C bench partner (-484.375, 421.375) (0.101477, 0.994838)
+  C flower_tubs quarter (-443.125, 408.5) (-0.045706, 0.998955)
+  C bench partner (-439.375, 408.625) (-0.045706, 0.998955)
+  C garden quarter (-557.0, 363.875) (0.994975, -0.100123)
+P [2, 3] canopy_kin ["prop hamlet_2: bench at (-529.8, 351.0) has its front to the wall of settlement_hamlet_2_b7", "prop hamlet_2: bench at (-544.2, 359.0) has its front to the wall of settlement_hamlet_2_b3", "hamlet_2 square: the stalls stand in no row", "hamlet_2 square: the stalls stand in no row"]
+  C market_stall row (-482.875, 451.125) (-0.94515, -0.326636)
+  C market_stall row (-480.75, 447.375) (-0.94515, -0.326636)
+  C market_stall row (-478.625, 443.5) (-0.94515, -0.326636)
+  C market_stall row (-479.75, 452.25) (0.94515, 0.326636)
+  C market_stall row (-477.625, 448.375) (0.94515, 0.326636)
+  C market_stall row (-475.5, 444.625) (0.94515, 0.326636)
+  C roadside_campfire heart (-487.0, 444.5) (-0.94515, -0.326636)
+  C roadside_well way (-505.25, 438.875) (0.927586, -0.373611)
+  C water_trough partner (-506.875, 434.75) (0.927586, -0.373611)
+  C bench partner (-485.625, 442.125) (0.491818, -0.870698)
+  C bench partner (-488.375, 446.875) (-0.491818, 0.870698)
+  C bench partner (-489.625, 443.625) (-0.94515, -0.326636)
+  C notice_board wall:settlement_hamlet_2_b0 (-466.75, 434.5) (0.101474, 0.994838)
+  C lamp_canopy way (-482.875, 464.125) (0.746353, -0.665551)
+  C market_fountain quarter (-535.125, 363.875) (0.994975, -0.100123)
+  C bench partner (-535.5, 360.0) (0.994975, -0.100123)
+  C lamp_post partner (-534.75, 367.0) (0.994975, -0.100123)
+  C water_trough quarter (-516.625, 444.375) (0.995851, -0.090997)
+  C hitching_rail partner (-517.125, 439.375) (0.995851, -0.090997)
+  C village_well quarter (-499.75, 405.5) (-0.945822, 0.324685)
+  C roadside_campfire quarter (-483.875, 425.875) (0.101476, 0.994838)
+  C tree_ring partner (-479.75, 425.5) (0.101476, 0.994838)
+  C flower_tubs quarter (-443.375, 412.5) (-0.045705, 0.998955)
+  C bench partner (-439.625, 412.625) (-0.045705, 0.998955)
+  C garden quarter (-509.125, 344.25) (-0.994618, 0.103606)
+  C woodpile quarter (-481.125, 372.375) (-0.994309, 0.106533)
+  C barrels partner (-480.625, 376.5) (-0.994309, 0.106533)
+  C crates partner (-481.5, 368.375) (-0.994309, 0.106533)
+J [2, "dark_age", "hamlet_5"] Halilmere imperial hamlet on ford [][][]
+  SP { "form": "yard", "green": false, "poly": [(-400.0, -3140.0), (-397.3595, -3143.005), (-394.6855, -3145.979), (-391.9693, -3148.916), (-390.5529, -3152.548), (-390.2669, -3156.524), (-390.6331, -3160.507), (-390.1993, -3164.469), (-388.9833, -3168.262), (-386.8916, -3171.666), (-384.5513, -3174.908), (-382.0025, -3177.989), (-378.8404, -3180.422), (-376.8554, -3181.365), (-389.1925, -3186.149), (-391.9569, -3185.509), (-395.979, -3183.409), (-398.5326, -3180.33), (-401.4025, -3177.293), (-404.0299, -3174.097), (-404.7471, -3170.111), (-405.8685, -3166.416), (-404.9053, -3162.201), (-404.4659, -3157.944), (-406.8253, -3154.677), (-408.3553, -3151.281), (-409.3907, -3147.67), (-411.7062, -3144.54)], "edge": [(-400.0, -3140.0), (-411.7062, -3144.54), (-409.3907, -3147.67), (-408.3553, -3151.281), (-406.8253, -3154.677), (-404.4659, -3157.944), (-404.9053, -3162.201), (-405.8685, -3166.
+SCRIPT ERROR: Invalid access to property or key 'town_quarters' on a base object of type 'Dictionary'.
+          at: _run (res://world/settlement/tools/zz_dbg7.gd:46)
+          GDScript backtrace (most recent call first):
+              [0] _run (res://world/settlement/tools/zz_dbg7.gd:46)
+```
+
+To come: zz_dbg6
