@@ -4189,13 +4189,15 @@ func use_interact_target(t: Dictionary) -> bool:
 	return false
 
 
-## The interact key as a player presses it: it does what the screen says at that instant, or nothing. The words are asked ten times
-## a second and somebody may walk into reach between two askings: his words come up with the press, and the next press is his.
+## The interact key as a player presses it: one asking in that instant, for the words and for the deed. The words are asked ten times
+## a second and somebody may walk into reach between two askings. Where the screen says something, the press is for that and not for
+## who has just stepped before it; where it says nothing yet, his words come up with the press and it is his: a press made in the
+## tenth of a second before the words is not lost.
 func press_interact() -> void:
 	action_context_interact(hud.prompt_text() if hud != null and not planted_unsaid else null)
 
 
-static var planted_unsaid := false        # tests only: the key acts on what the screen has not said yet, as before
+static var planted_unsaid := false        # tests only: the key acts by the world alone, whatever the screen says or does not say
 
 
 ## Whether the words on the screen are those of this act. The sit and the steal key's words may stand behind them; an hour or a
@@ -4207,12 +4209,10 @@ static func _says(on_screen: String, words: String) -> bool:
 
 
 ## key_use() held to the words the player has read: the act that says so now, or the one that said so and is still in reach though
-## somebody has stepped before it; {} when neither is there.
+## somebody has stepped before it; {} when neither is there. An empty screen holds it to nothing.
 func _use_said(u: Dictionary, on_screen: String) -> Dictionary:
-	if planted_old_reach or _says(on_screen, String(u.get("words", ""))):
+	if planted_old_reach or on_screen == "" or _says(on_screen, String(u.get("words", ""))):
 		return u
-	if on_screen == "":
-		return {}
 	var pos := player_actor.global_position
 	var fight := ValleyKeyGate.fight_on(self)
 	for t: Dictionary in interact_candidates():
@@ -4231,10 +4231,10 @@ func action_context_interact(on_screen: Variant = null) -> void:
 	if player_actor == null or world == null or player_actor.is_down():     # (the HUD shows no prompt then)
 		return
 	var pos := player_actor.global_position
-	if hud != null:
+	if hud != null and not planted_unsaid:
 		hud.ask_prompt_now()               # the words asked anew in the moment of the key
 	if _in_dungeon:
-		if on_screen is String and not hud.prompt_is_manual() and not _says(String(on_screen), hud.prompt_text()):
+		if on_screen is String and String(on_screen) != "" and not hud.prompt_is_manual() and not _says(String(on_screen), hud.prompt_text()):
 			return
 		if valley_gear != null and not valley_gear.candidate(pos, interact_forward()).is_empty():   # what he laid down below
 			valley_gear.take_heap(String(valley_gear.candidate(pos, interact_forward())["ref"]))

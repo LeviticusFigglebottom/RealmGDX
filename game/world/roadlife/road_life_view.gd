@@ -10,7 +10,6 @@ extends Node3D
 ## horse's own pace, its people and beasts walk to their places beside it (GroupWalk); they jump only out of sight. Hard caps: view.max_parties_drawn, max_people, max_animals, max_riders.
 
 const SHADOW_CASTERS := 1
-const ARRIVES_M := 40.0                   # farther than this in one frame he has not walked or ridden
 
 class Body extends RefCounted:
 	var sid := ""
@@ -46,6 +45,7 @@ var _bodies: Dictionary = {}              # sid -> Body
 var _waits: Dictionary = {}               # sid -> true: stands where he looks without a body, and gets none until he looks away
 var _eye := Vector3.INF                   # where he was at the last update, and which way he looked
 var _fwd := Vector3.ZERO
+var _arrives := false
 var _crowds: Dictionary = {}              # "species|outfit" -> CreatureCrowd
 var _root: Node3D = null
 
@@ -118,8 +118,15 @@ func update(dt: float, parties: Array, eye: Vector3, fwd: Vector3) -> void:
 		want_set[sid] = true
 	var c := {"drawn_parties": 0, "people": 0, "animals": 0, "riders": 0, "ghosts": 0, "deferred": 0, "built": int(counts["built"])}
 	var build_ring := float(_v.get("build_ring_m", 150.0))
-	# Who is there when he comes to a place (a journey begun or opened, a road taken at one go) was there before him.
-	var arrives := _eye == Vector3.INF or eye.distance_to(_eye) > ARRIVES_M
+	# Who is there when he comes to a place (a journey begun or opened, a road taken at one go) was there before him. Those
+	# of the place he left give up their places under the caps first.
+	var arrives := _eye == Vector3.INF or _arrives
+	_arrives = false
+	if arrives:
+		for sid: String in _bodies.keys():
+			if not want_set.has(sid):
+				_free(_bodies[sid])
+				_bodies.erase(sid)
 	_eye = eye
 	_fwd = fwd
 	# Who has no body where he looks gets none until he looks away: who came into being there, and who was left out by the
@@ -192,6 +199,11 @@ func body_count() -> int:
 
 func has_body(sid: String) -> bool:
 	return _bodies.has(sid) and (_bodies[sid] as Body).rigs.size() > 0
+
+
+## The next update is that of a place he has just come to (RoadLife says so with the list it has read there).
+func arrive() -> void:
+	_arrives = true
 
 
 ## Whether `sid` stands where he looks and is not to be seen yet.

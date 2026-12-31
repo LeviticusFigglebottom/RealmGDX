@@ -422,6 +422,20 @@ func _run() -> void:
 	crowded.update(0.1, left + [seventh], eye, -fwd)
 	_gate("RL14c", up == 0 and held and crowded._bodies.has("seventh"), "nor does one the caps had left out come up when a place is free",
 		"seen in %d frames of 6; once he looked away: %s" % [up, crowded._bodies.has("seventh")])
+	# He is carried to another place where six others are: they stand there at once, though the caps were full of the first six.
+	var there2: Array = []
+	for i in int(v["max_parties_drawn"]):
+		there2.append({"sid": "t%d" % i, "pos": Vector3(1000.0 + float(i) * 3.0, 0, 40), "people": 0})
+	crowded.arrive()
+	crowded.update(0.1, there2, Vector3(1000, 0, 0), fwd)
+	_gate("RL14d", there2.all(func(q: Dictionary) -> bool: return crowded._bodies.has(q["sid"]) and not crowded.waits(q["sid"])),
+		"who is there where he comes to is seen at once", str(crowded._bodies.keys()))
+	var untold := RoadLifeView.new()
+	untold._v = v
+	untold.update(0.1, six, eye, fwd)
+	untold.update(0.1, there2, Vector3(1000, 0, 0), fwd)
+	_gate("RL14dp", there2.any(func(q: Dictionary) -> bool: return untold.waits(q["sid"])), "planted fault caught: an arrival nobody tells the view of leaves them unseen")
+	untold.free()
 	crowded.free()
 	var many: Array = []
 	for i in 30:

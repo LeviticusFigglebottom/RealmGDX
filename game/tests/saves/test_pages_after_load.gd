@@ -58,6 +58,11 @@ func _show(host: PlayerScreensHost, sid: StringName, p: Object) -> PackedStringA
 	return _words(host.get_screen(sid), PackedStringArray())
 
 
+func _heard(host: PlayerScreensHost) -> Array:
+	return (host.get_screen(&"journal").call(&"get_rumour_notice_items") as Array).map(func(r: Dictionary) -> String:
+		return "%s | %s | %s" % [r.get("source", ""), r.get("title", ""), String(r.get("text", "")).left(90)])
+
+
 ## What the map says of the ways out of here, opened while the ground is dry and again while it is deep in mud.
 func _ways_told(v: LivingValley, host: PlayerScreensHost, p: Object) -> Array[String]:
 	var ws := v.session.weather_sim
@@ -126,8 +131,11 @@ func _run() -> void:
 	v.hud_orchestrator.process_mode = Node.PROCESS_MODE_ALWAYS
 	# --- each page's first opening, then the same page bound again while it is there
 	var first := {}
+	var heard: Array = []                       # the journal's lines at the first look, to name the one that came between
 	for sid: StringName in PlayerScreensHost.SCREEN_ORDER:
 		first[sid] = await _show(host, sid, p)
+		if sid == &"journal":
+			heard = _heard(host)
 	host.close()
 	await p.frames(4)
 	v._bind_hud_orchestrator()
@@ -142,6 +150,8 @@ func _run() -> void:
 				if again[i] != first[sid][i]:
 					why = "'%s' then '%s'" % [first[sid][i].left(80), again[i].left(80)]
 					break
+			if sid == &"journal":
+				why += "; came between: %s" % str(_heard(host).filter(func(t: String) -> bool: return not heard.has(t)))
 			differ.append("%s: %s" % [sid, why])
 	_ok(differ.is_empty() and first.size() == 10, "PG2 %d pages read the same on their first opening as bound anew %s" % [first.size(), str(differ)])
 	await _ways(v, host, p)

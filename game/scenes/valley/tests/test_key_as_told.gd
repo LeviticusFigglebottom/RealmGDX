@@ -11,8 +11,8 @@ extends SceneTree
 ##   KT5  all round the Flagon's door, the forge, the barrow's stair and every place of the valley that owns the key
 ##        itself (the muster yard, the stable, the jetties, the homestead, the board, the granary), 1 to 9 m out: wherever
 ##        the HUD is empty, E changes nothing (hour, purse, nights, windows, talk, saddle, above or below ground)
-##   KT5c a fighter who steps into reach right after an asking, the screen still empty: the press brings his words up and does
-##        nothing, the next press is his; PLANTED (planted_unsaid): the key without the screen's word begins the bout
+##   KT5c a fighter who steps into reach right after an asking, the screen still empty: the press brings his words up and is his;
+##        PLANTED (planted_unsaid): the key that does not ask for the words begins the bout under an empty screen
 ##   KT5d somebody steps before the forge whose words stand there: the press is the forge's, as the screen said; PLANTED the same
 ##   KT6  the smithy and the barrow still answer where their words stand; below, the words for the way up stand at the stair
 ##        and E takes it; four metres on there are no words and E does nothing
@@ -236,11 +236,11 @@ func _steps_in_between() -> void:
 		var first := _press_with_him_at(before_him)
 		LivingValley.planted_unsaid = false
 		var up := lv.hud.prompt_text().contains("Ser Aldric")
-		got[planted] = [empty, first, up, _press_with_him_at(before_him)]      # his words stand now: the second press
+		got[planted] = [empty, first, up]
 		await _settle(12)
-	_ok("KT5c", free and got[false] == [true, false, true, true], "a fighter steps into reach between two askings: the press brings his words, the next one is his",
-		"[screen empty, bout at the first press, his words up, bout at the next] %s" % str(got[false]))
-	_ok("KT5c", free and got[true][0] and got[true][1], "PLANTED FAULT: without the screen's word the first press begins the bout", str(got[true]))
+	_ok("KT5c", free and got[false] == [true, true, true], "a fighter steps into reach between two askings: his words come up with the press, and it is his",
+		"[screen empty, bout, his words up] %s" % str(got[false]))
+	_ok("KT5c", free and got[true] == [true, true, false], "PLANTED FAULT: a bout begins under an empty screen", str(got[true]))
 
 	var forge: Vector3 = lv.world.smithy_pos
 	var stood := false
@@ -298,7 +298,21 @@ func _sweep(places: Array, rings: Array[float], per_ring := 6) -> Dictionary:
 					continue
 				silent += 1
 				var s0 := _state()
-				await _key(KEY_E)
+				_press_now()
+				var came := _words()
+				await _settle(2)
+				if _state() != s0 and came != "":
+					# Somebody walked up in this very instant and his words came with the press: that is told. But a spot
+					# where the screen is empty again and again and the key does something is a fault: he stands there anew.
+					await _clear()
+					await _stand(c + Vector3(sin(a), 0.0, cos(a)) * r, c)
+					await _settle(18)
+					if _words() != "" or lv.pause_menu.visible or lv.hud_orchestrator.is_any_modal_open():
+						seen[came] = int(seen.get(came, 0)) + 1
+						continue
+					s0 = _state()
+					_press_now()
+					await _settle(2)
 				if _state() != s0:
 					bad.append("%.1f m from %s: %s -> %s" % [r, place[0], s0, _state()])
 					await _clear()

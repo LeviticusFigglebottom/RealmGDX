@@ -278,7 +278,7 @@ func _approach(v: LivingValley, rl: RoadLife, want: Callable, tries := 14) -> Di
 		var best: Dictionary = {}
 		var bd := INF
 		for q: Dictionary in rl.parties_near(v, pos, 450.0):
-			if not bool(want.call(q)):
+			if not bool(want.call(q)) or rl.view != null and rl.view.waits(String(q["sid"])):      # who waits to be seen is not there for him
 				continue
 			var d := (q["pos"] as Vector3).distance_to(pos)
 			if d < bd:
