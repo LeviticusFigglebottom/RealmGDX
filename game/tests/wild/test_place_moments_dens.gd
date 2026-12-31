@@ -1,12 +1,12 @@
 extends "res://tests/wild/test_place_moments.gd"
-## Cloud Y (docs/cloud/y/MOMENTS.md): the moments that stand beside a den with its own beasts alive in it (BeastLairs): the termites' and the bone
-## pit's. test_place_moments.gd lends their body to a place without beasts; here the den is one (this country's own, or lent to one of its
+## Cloud Y (docs/cloud/y/MOMENTS.md): the moments that stand beside a den with its own beasts alive in it (BeastLairs): the termites', the bone
+## pit's, the wolves' and the great boars'. test_place_moments.gd lends their body to a place without beasts; here the den is one (this country's own, or lent to one of its
 ## hunting grounds), monsters are on, and the moment is played by keys while its beasts are at home.
 ##   MD1  the den's beasts are live foes while he is at the moment, and the moment lives beside it
 ##   MD2  the whole of it played, not one of them has noticed him, and none of them has fallen
 ##   MD3  it ends; the den's own card says what became of it (planted: before, it says what people say), and the den's row is as it was
 ##   MD4  no SCRIPT ERROR
-## Env: Y_MOMENTS=<kind,kind> (default both), Y_COUNTRY_SEED (5)
+## Env: Y_MOMENTS=<kind,kind> (default all four), Y_COUNTRY_SEED (5)
 ## Run: godot --headless --path game --script res://tests/wild/test_place_moments_dens.gd   (some minutes)
 
 var _woke := 0
@@ -27,7 +27,7 @@ func _run() -> void:
 	pl.ensure_plan(v)
 	physics_frame.connect(_watch.bind(p))
 	var only := OS.get_environment("Y_MOMENTS").split(",", false)
-	for kind: String in (Array(only) if not only.is_empty() else ["termite_cathedral", "bone_pit"]):
+	for kind: String in (Array(only) if not only.is_empty() else ["termite_cathedral", "bone_pit", "wolf_den", "monster_lair"]):
 		await _by_den(p, kind)
 	_gate("MD4", p.trap.count == 0, "no SCRIPT ERROR", "%d %s" % [p.trap.count, str(p.trap.lines.slice(0, 6))])
 	_done(p)
