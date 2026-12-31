@@ -1,7 +1,7 @@
 # RES 1231_234026_motion-cloak9-p4_gt7
-- **in work, 6 to go**, GT7, 2026-12-31 23:47 UTC. claude/prod-motion-board-p4 5aae8f20a. **Taken by GT7, 23:41 UTC: test_roll_cloak, test_cloak_under_board, test_cloak_rider, test_cloak_falls, test_cloak_statures, test_shoulder_closed, test_every_script_loads.** What is not named here is not mine.
+- **in work, 5 to go**, GT7, 2026-12-31 23:49 UTC. claude/prod-motion-board-p4 5aae8f20a. **Taken by GT7, 23:41 UTC: test_roll_cloak, test_cloak_under_board, test_cloak_rider, test_cloak_falls, test_cloak_statures, test_shoulder_closed, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Lines asked for
 
@@ -25,7 +25,13 @@ ROLL_CLOAK_SUMMARY: passed=8 failed=0
 ```
 
 ## Red
-none
+- `test_cloak_falls` rc 1, 48 s, 0 SCRIPT ERROR, peak 3481 MB, 2 beside at start
+    - [FAIL] CF1 cloak, walk, phase 2: 28 mm in a frame, 0 times back; from 196 mm out it begins to fall after 0.07 s, hangs after 0.23 s, 24 mm out, and swings out again by 4 mm; it is 0.96 m long, pushed 0.95 m down, 0.25 out (0.26 rad), slant 0.04, links [0.26290172338486, 0.26895594596863, 0.26895594596863]
+    - [FAIL] CF7 cloak, walk: it slants 17 degrees, its last link 2 more than its first; the hem swings 105 mm
+    - [FAIL] CF8 cloak, from a walk: from 128 mm out it begins to fall after 0.07 s, hangs after 0.20 s, 7 mm out, and swings out again by 1 mm
+    - [FAIL] CF1 mail+cloak, walk, phase 2: 28 mm in a frame, 0 times back; from 196 mm out it begins to fall after 0.07 s, hangs after 0.23 s, 24 mm out, and swings out again by 4 mm; it is 0.96 m long, pushed 0.95 m down, 0.25 out (0.26 rad), slant 0.04, links [0.26290172338486, 0.26895594596863, 0.26895594596863]
+    - [FAIL] CF7 mail+cloak, walk: it slants 17 degrees, its last link 2 more than its first; the hem swings 105 mm
+    - [FAIL] CF8 mail+cloak, from a walk: from 128 mm out it begins to fall after 0.07 s, hangs after 0.20 s, 7 mm out, and swings out again by 1 mm
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
