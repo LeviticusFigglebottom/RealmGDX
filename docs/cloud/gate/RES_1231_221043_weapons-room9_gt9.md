@@ -4,6 +4,8 @@
 
 **Taken by GT9, 22:12 UTC: test_tight_camera, test_big_foe_camera, test_wall_camera, test_camera_lock_mouse.** What is not named here is free.
 
+**test_tight_camera: one row left of room8's four.** 0.9 m shaft, indoors, his face to the wall: his head is drawn 0.38 m before the lens, the same half-way state (own view 0.38). Room7 had none.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_tight_camera | d64432c0 | **FAIL** rc=1 | 99 | 3.5 | 0 |
