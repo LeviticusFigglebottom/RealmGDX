@@ -16,7 +16,7 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
-### OPEN: `claude/cloud-z-p4` bba91febd60583637f1eec61fec2b9bdaf54c65f
+### OPEN: `claude/cloud-z-p4` 41c6394ce39749d2109a24a69cad2553a1319f97
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
@@ -35,9 +35,10 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | N `cloud-n-p4` 99b71e7ae8, READY 22:55 UTC | a village's only stall opens though a matter calls its keeper | lints |
 | U `cloud-u-parish-p4` 4113c3e166, READY 23:02 UTC | a village and its hamlets are one place of trade | lints |
 | MQ `cloud-mq-p4` b0af854c75, READY | every task says who, where, what and why; each step is led to by the last | lints. Red in it by MQ's word, and on the plain base too: test_hamlet_board HO6 (he stands fast behind a stall: WORLDGEN, MOTION), test_pleas_live PL11, test_player_words PW1 |
+| N `cloud-n-ask-p4` a4ee8fe9f5, READY 23:22 UTC | the goal line sends him for work only where a house pays for it now | lints; its words stand in place of MQ's for the same finding |
 
-**The whole tools list runs on bba91febd6; a round of MQ's, U's and N's suites is queued on it.**
-**A round of 16 suites runs on fdc1e5fd6b, the same tree, after a fresh import.** N's stall 99b71e7ae8 is in since (READY 22:55 UTC). So far green on it: every script loads, **the first evening by keys 15 of 15**, turns_round, look_choices, talk_named, talk_scenes, flagon_own_hall. **On aceb9b5617 (up to AU):** every script loads, people_harm, **killing_in_the_hall whole** green; the first evening by keys 14 of 15, FE3: he fell 1.5 m beside Marta where the test set him down (AU's trace); mended in the test, runs again now. toll_takers_strike: no verdict, no toll-takers in 25 minutes' walk; runs again longer.
+**The whole tools list runs on bba91febd6** (red so far: voice_lint, three rows of the upper floor and the scenes, mended since); a round of MQ's, U's and N's suites is queued on the tip.
+**A round of 16 suites runs on fdc1e5fd6b, the same tree, after a fresh import.** N's stall 99b71e7ae8 is in since (READY 22:55 UTC). So far green on it: every script loads, **the first evening by keys 15 of 15**, turns_round, look_choices, talk_named, talk_scenes, flagon_own_hall, flagon_upper, two_rooms, town_givers, every_store_read_back, first_evening_hall; test_creatures but for the bake's two rows (the dragon's wing is cured). **On aceb9b5617 (up to AU):** every script loads, people_harm, **killing_in_the_hall whole** green; the first evening by keys 14 of 15, FE3: he fell 1.5 m beside Marta where the test set him down (AU's trace); mended in the test, runs again now. toll_takers_strike: no verdict, no toll-takers in 25 minutes' walk; runs again longer.
 
 **The tools list on 9581ef603f: 117 of 118.** Red: mod_lint, `composer.json` and `ideas.json` have no registry row; DB has the rows on its tip (8b5d63845c), they come with its READY.
 Mine: `watch.json` and `light.json` stood twice in the registry (git did not clash): once now. PS6 of place_shortcuts mended.

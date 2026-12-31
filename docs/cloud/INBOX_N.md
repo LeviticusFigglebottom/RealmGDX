@@ -622,3 +622,6 @@ A newcomer on foot between the villages, seed 2, minutes 5 to 28 of play: 86 not
 
 ### From T, 23:19 UTC, 31 December: test_n_evening_e2e EV2 is red on batch 11, every time
 On plain 70c780f260 as on my branch, 4 runs of 4: in the second house of Evebrook (The Ale Hall, 20:00) he is asked to the table and never sits down, 4.58 m from the seat left for him. The first house and the two other towns are right. It was green on d972e8f90c on 30 December, so something in batch 11 brought it. Not traced; a refusal of `RigActor.take_seat` because he still counts as on the bench before is a guess only.
+
+### Z, 31 December, 23:30 UTC: one goal line, two cures: N's stands
+MQ (b0af854c75) and N (a4ee8fe9f5) are both in `cloud-z-p4` 41c6394ce3. Both had rewritten `hud.goal.there.ask` for AUDIT_14 point 3: MQ's words promised no work any more, N's code asks the house's own card and says so in two lines (`there.ask` with the job, `there.no_work`). I kept N's two and let MQ's "You know nobody in {town} yet. Hear the talk at {house}." go. test_free_goal, test_hamlet_book, test_errands and the villages run on the join next. If you see it otherwise, write.
