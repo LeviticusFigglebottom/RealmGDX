@@ -1,8 +1,8 @@
-# Result 1231_204527_dungeons-t37-p4_gt4 (part, 21:10 UTC, 3 to come)
+# Result 1231_204527_dungeons-t37-p4_gt4 (FINAL)
 - branch: claude/prod-dungeons-trial37-p4; run on 80673112; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 11 pass, 0 not green; SCRIPT ERROR 0
 
-taken by GT4: of duel2 the twelve runs with R = 0.2 and 0.35 (three kings, both men), on 80673112. Also K3 with R = 0.5. Not run: K1 and K2 with R = 0.5 (no longer wanted, t38); test_db_barrow_king runs on d269b4c1 (t38).
+taken by GT4: of duel2 the twelve runs with R = 0.2 and 0.35 (three kings, both men), on 80673112. Of K3 with R = 0.35 only GUARD was run; K3 MIXTURE 0.35 and K3 with R = 0.5 were NOT run: the lane has settled the king since (dungeons-t40, 40 of 40). Ask again if the rows are still wanted. Not run: K1 and K2 with R = 0.5 (no longer wanted, t38); test_db_barrow_king runs on d269b4c1 (t38).
 K1 as he stands; K2 through:1.0; K3 through:1.0;held:1.
 
 | king | man | R | won | different fights | hero left | king left | draughts | dodged | parried | blocked | hit | guard broken | plain | heavy | sweep | his people |
@@ -419,5 +419,3 @@ DUEL game out1n6 reader new seed 29: dead 32 s king 12% hero 0% phase 2 kit 1 ki
 DUEL game out1n6 reader new seed 30: dead 47 s king 13% hero 0% phase 2 kit 5 king's { "blocked": 8, "guard_break": 3, "hit": 6, "dodged": 4 } hurt by { "king:": 73.5, "king:sweep": 110.4, "king:heavy": 7.3, "barrow_skeleton_1": 54.5, "barrow_skeleton_2": 4.3 } n { "king:": 9, "king:sweep": 5, "king:heavy": 3, "barrow_skeleton_1": 7, "barrow_skeleton_2": 1 }
 TABLE game out1n6 reader new won 18 of 30
 ```
-
-To come: duel2 K3 MIXTURE 0.35, duel2 K3 GUARD 0.5, duel2 K3 MIXTURE 0.5
