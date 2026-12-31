@@ -59,7 +59,7 @@ func _look_round(pc: PlayerController, facing: float, all_drawn := false) -> Dic
 				pc.cam_yaw = yaw
 				pc.cam_pitch = pitch
 				pc.update_camera(DT)
-				var drawn := all_drawn or (pc.cam.cull_mask & (p.rig.meshes[&"head"] as MeshInstance3D).layers) != 0
+				var drawn := all_drawn or (pc.cam.cull_mask & (p.rig.meshes[&"head"] as MeshInstance3D).layers) != 0 and p.rig.fade < 0.97
 				var d := pc.cam.global_position.distance_to(head.global_transform * Vector3(0.0, 0.18, 0.0))
 				if drawn and d < float(out.near):
 					out.near = d

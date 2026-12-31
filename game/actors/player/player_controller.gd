@@ -2094,11 +2094,54 @@ func _calm_eye(h: float, dt: float) -> float:
 	return lerpf(h, _wet_eye, w)
 
 
+## THE RULE, for every place he can be in (houses, halls, delves, the open): he is in the picture whole, or he is not in it.
+## (Where the arm had no room his head, trunk and arms were taken away and his hips and legs went on walking before the lens: the
+## owner, 30 December, "half of the player's body". Only at his own eye, looking down it, are legs without a trunk right.)
+## Nearer than HERO_WHOLE_M to the line of his body all of him begins to thin out, clothes, weapon and shield alike, and at
+## HERO_GONE_M, a hand before his skin, nothing of him is left; on the way to his eye he is gone from its first frames.
+const HERO_WHOLE_M := 0.95
+const HERO_GONE_M := 0.55
+const HERO_FADE_RATE := 14.0             # a second: gone in four frames when the lens leaps to him
+const HERO_ASKS := 1000                  # (VoxelRig.set_fade's asker: beside the faders of the other lenses, by slot)
+static var whole_or_gone := true         # (test_whole_or_gone plants false)
+var _squeezed_t := 0.0
+var _hero_fade := 0.0
+
+
+## How far he is gone for a lens at `lens`: his line goes from his feet by his hips to his head, as he stands, sits or stoops.
+func _hero_gone(lens: Vector3, feet: Vector3) -> float:
+	var hips := (actor.rig.bones[&"hips"] as Node3D).global_position
+	var head := (actor.rig.bones[&"head"] as Node3D).global_transform * Vector3(0.0, 0.15, 0.0)
+	var near := minf(Geometry3D.get_closest_point_to_segment(lens, feet, hips).distance_to(lens), Geometry3D.get_closest_point_to_segment(lens, hips, head).distance_to(lens))
+	return 1.0 - smoothstep(HERO_GONE_M, HERO_WHOLE_M, near / body_scale)
+
+
+func _show_whole(feet: Vector3, dt: float, snap: bool) -> void:
+	if not whole_or_gone or actor.rig == null:
+		return
+	var want := _hero_gone(cam.global_position, feet)
+	if own_view_t >= 1.0:
+		_set_hero_fade(0.0)
+		return
+	if own_view_t > 0.0:
+		want = 1.0
+	_set_hero_fade(want if snap or want >= 1.0 and _hero_gone(cam.global_position, feet) >= 1.0 else move_toward(_hero_fade, want, HERO_FADE_RATE * dt))
+
+
+func _set_hero_fade(to: float) -> void:
+	if to == _hero_fade and to == 0.0:
+		return
+	_hero_fade = to
+	actor.rig.set_fade(to, HERO_ASKS + actor.slot)
+
+
 ## Places the camera: the eye inside the hidden head (1st person), or the spring arm (3rd person): smoothed
 ## pivot, sub-profile blend, probe pull-in on world collision, delayed recovery, and a last check that the
 ## lens itself is clear.
 func update_camera(dt: float = -1.0) -> void:
 	if cam == null or not actor.is_inside_tree() or camera_override:
+		if camera_override and actor.rig != null:      # (another lens has him: a talk, a scene)
+			_set_hero_fade(0.0)
 		return
 	var eff_dt := dt if dt >= 0.0 else (get_process_delta_time() if is_inside_tree() else (1.0 / 60.0))
 	eff_dt = clampf(eff_dt, 0.0, 0.05)
@@ -2111,6 +2154,7 @@ func update_camera(dt: float = -1.0) -> void:
 	if interior != null and (view == &"fp" or camera_override):
 		interior.follow(body.origin, false, -1.0)
 	if view == &"fp":
+		_set_hero_fade(0.0)
 		# The 1st-person eye sits inside the (hidden) head, 2.5 voxels behind the neck rather than at the
 		# face: Barony-proportioned arms are short (shoulder to fist 6 voxels), so from the face the guard
 		# and every swing would pass a hand's width from the lens and fill the screen.
@@ -2170,7 +2214,7 @@ func update_camera(dt: float = -1.0) -> void:
 			want_pivot_h -= AIM_CROUCH_M * actor.anim.crouch_w      # crouched he is as far down the picture as he stands in it
 	elif tp_profile == &"locked":
 		want_shoulder = _lock_shoulder() * (_lock_side if lock_tight else lock.side_sign)
-	elif tp_profile == &"tight":
+	elif tp_profile == &"tight" and not whole_or_gone:
 		want_shoulder = 0.0
 	var on_him := tp_profile == &"explore" and not ranged_aiming and _group.has("facing")
 	if not on_him:
@@ -2183,7 +2227,7 @@ func update_camera(dt: float = -1.0) -> void:
 	_big_slide = slide if snap else move_toward(_big_slide, slide, BIG_SLIDE_RATE * eff_dt)
 	var turn := (lerpf(INTERIOR_FIGHT_TURN, BIG_TURN, _big) + _big_slide) * _fight_side
 	_fight_turn = turn if snap else move_toward(_fight_turn, turn, INTERIOR_FIGHT_RATE * (5.0 if ranged_aiming else 1.0) * eff_dt)
-	if inside and tp_profile != &"locked":
+	if (inside or _tp_blocked and whole_or_gone) and tp_profile != &"locked" and tp_profile != &"aim":
 		var near := 1.0 - smoothstep(INTERIOR_SIDE_FROM_M, INTERIOR_SIDE_AT_M, _tp_smooth_dist / body_scale)
 		want_shoulder = lerpf(want_shoulder, maxf(want_shoulder, INTERIOR_SIDE_M), near)
 		want_pivot_h = lerpf(want_pivot_h, maxf(want_pivot_h, INTERIOR_EYE_M), near)     # eye level, where the foe is
@@ -2374,14 +2418,14 @@ func update_camera(dt: float = -1.0) -> void:
 	# A boom this short would fill the frame with the back of the hero's head: hide head, chest and arms, and the view
 	# is his own. The lens comes in along its arm at shoulder height; it never climbs for lack of room.
 	var hide_at := TP_HEAD_SHOW_BOOM if _tp_head_hidden else TP_HEAD_HIDE_BOOM
-	if inside:      # a helmet a metre from the lens is a fifth of the frame: his own view from a little further out, and no flicker
+	if inside or whole_or_gone:      # a helmet a metre from the lens is a fifth of the frame: his own view from a little further out, and no flicker
 		hide_at = INTERIOR_OWN_VIEW_OFF_M if _tp_head_hidden else INTERIOR_OWN_VIEW_M
 	var hide_head := boom < hide_at * body_scale
 	# Before a big foe the arm's foot is high and well to one side: at a wall the arm is short and the lens still two metres from him.
 	# He was taken out of the picture then, and in a hall the view went into his head. What counts is how near the lens is to him.
 	var lens_off := (pivot + cb.z * boom).distance_to(body.origin + Vector3(0.0, 1.5 * body_scale, 0.0)) / body_scale
 	var clear_of_him := wall_view and _big > 0.0 and is_locked() and lens_off > (WALL_CLEAR_M if _tp_head_hidden else WALL_CLEAR_M - 0.2)
-	if inside:      # ... measured from the lens to his head, since the lens stands to one side of its arm's foot
+	if inside or whole_or_gone:      # ... measured from the lens to his head, since the lens stands to one side of its arm's foot
 		var head_at := body.origin + Vector3(0.0, 1.5 * body_scale, 0.0)
 		var from_head := pivot + cb.z * boom - head_at
 		# Judged on a distance that follows the lens in at once and out only smoothed over a quarter second: near a wall the
@@ -2398,7 +2442,10 @@ func update_camera(dt: float = -1.0) -> void:
 	# Indoors his own view is the game's first person (round eight): the lens goes on to his eye over a short blend and
 	# the view model (hands, weapon, shield rim) comes up; out again the same way. `view` stays third person, so the
 	# weapon's timing table does not change because he backed into a wall.
-	var want_own := 1.0 if (inside and hide_head and not _own_view_barred()) else 0.0
+	# In the open he may only be passing a post: his own view comes when the wall stays. Until then he fades (_whole_or_gone).
+	_squeezed_t = _squeezed_t + eff_dt if hide_head else 0.0
+	var room_for_him := inside or whole_or_gone and (_squeezed_t >= TP_TIGHT_SEC or own_view_t > 0.0)
+	var want_own := 1.0 if (room_for_him and hide_head and not _own_view_barred()) else 0.0
 	# Round ten (lead: no frame of a helmet a hand off the lens, none of a falling sword without him): into his own view
 	# is the short blend, his body gone and the hands up from its first frame; out of it, and in or out of a rest, is a
 	# cut, so the frame that shows him again is the frame the lens is back behind him.
@@ -2409,6 +2456,8 @@ func update_camera(dt: float = -1.0) -> void:
 		own_view_t = move_toward(own_view_t, want_own, eff_dt / INTERIOR_OWN_BLEND_S)
 	_seated_cam = seated_now
 	var hide_now := own_view_t > INTERIOR_OWN_HEAD_BACK if inside else hide_head
+	if whole_or_gone:               # at his own eye only the legs below it are left; anywhere else all of him goes or nothing
+		hide_now = own_view_t > 0.5
 	var mask := (0xFFFFF & ~OWN_VIEW_HIDE if hide_now else 0xFFFFF) & ~ViewModel.VM_LAYER
 	if cam.cull_mask != mask:
 		cam.cull_mask = mask
@@ -2458,6 +2507,7 @@ func update_camera(dt: float = -1.0) -> void:
 	if interior != null:
 		# (the light stands a little behind his eye: at the lens itself a pillar a hand off burned white)
 		interior.own_view(cam.global_position + cam.global_transform.basis.z.normalized() * 0.9 + Vector3(0.0, 0.25, 0.0), own_view_t)
+	_show_whole(body.origin, eff_dt, snap)
 	var near_now := FP_NEAR if own_view_t > 0.5 else TP_NEAR
 	if not is_equal_approx(cam.near, near_now):
 		cam.near = near_now

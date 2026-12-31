@@ -1,0 +1,264 @@
+extends SceneTree
+## The third-person lens in small rooms: the hero goes in by the door, to the far end, up the stair if there is one, into the tightest
+## corner, and looks round there; a picture every `every` ticks, as it is and (old=1) as it was before PlayerController's rule.
+##   godot --path game --fixed-fps 60 --script res://tools/visual_audit/close_lens_film.gd -- out=C:/dir kinds=tavern_hall,cottage,flagon [view=tp|fp] [old=1] [every=6]
+## `flagon`: the Flagon of the valley itself, by its own door. The others: the prefabs the country draws, by daylight.
+
+const CELL := 0.3
+const STEP := 0.42
+
+var _args := {"kinds": "tavern_hall", "view": "tp", "every": "6"}
+var _out := ""
+var _pc: PlayerController
+var _n := 0
+var _shot := 0
+var _host: Node3D
+
+
+func _initialize() -> void:
+	for s: String in OS.get_cmdline_user_args():
+		_args[s.get_slice("=", 0)] = s.substr(s.find("=") + 1)
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _run() -> void:
+	_out = String(_args.get("out", OS.get_user_data_dir()))
+	DirAccess.make_dir_recursive_absolute(_out)
+	root.size = Vector2i(960, 540)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	PlayerController.whole_or_gone = not _args.has("old")
+	for kind: String in String(_args.kinds).split(","):
+		_shot = 0
+		if kind == "flagon":
+			await _valley()
+		else:
+			await _prefab(kind)
+	print("film done, %d pictures" % _n)
+	OS.kill(OS.get_process_id())
+
+
+func _prefab(kind: String) -> void:
+	_host = Node3D.new()
+	root.add_child(_host)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.62, 0.72, 0.84)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.86, 0.86, 0.9)
+	env.ambient_light_energy = 0.6
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	var we := WorldEnvironment.new()
+	we.environment = env
+	_host.add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.rotation = Vector3(-0.75, 0.6, 0.0)
+	sun.shadow_enabled = true
+	_host.add_child(sun)
+	var ow := VoxelOverworld.new()
+	var part := {"kind": "prop" if kind == "tavern_hall" else "structure", "type": kind, "seed": 11 if kind == "tavern_hall" else 1, "rooms": 1}
+	if kind != "tavern_hall":
+		part["style"] = {"culture": "hearthfolk", "biome": "mixed_forest", "wealth": 1}
+	var pf: Dictionary = RegionSites.new().prefab(part)
+	var dw := SettlementDoors.doorway_of(pf)
+	if dw.is_empty() or pf.get("mesh") == null:
+		print("NO DOOR ", kind)
+		_host.queue_free()
+		return
+	var mi := MeshInstance3D.new()
+	mi.mesh = pf["mesh"]
+	for si in mi.mesh.get_surface_count():
+		mi.set_surface_override_material(si, ow.glow_material() if (mi.mesh as ArrayMesh).surface_get_name(si) == "glow" else ow.material())
+	_host.add_child(mi)
+	for l: Dictionary in pf.get("lights", []):
+		var ol := OmniLight3D.new()
+		ol.light_color = l["color"]
+		ol.light_energy = float(l["energy"])
+		ol.omni_range = float(l["range"])
+		ol.position = l["pos"]
+		_host.add_child(ol)
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var con := ConcavePolygonShape3D.new()
+	con.backface_collision = true
+	con.set_faces(pf["col"])
+	cs.shape = con
+	body.add_child(cs)
+	_host.add_child(body)
+	for i in 4:
+		await physics_frame
+	var n := (dw["n"] as Vector3).normalized()
+	var at: Vector3 = (dw["at"] as Vector3) - n * 0.6
+	at.y = _floor(at + Vector3.UP * 1.4)
+	_pc = RigWorld.spawn_player(_host, at + Vector3.UP * 0.05, atan2(-n.x, -n.z), RigBake.material(), RigBake.material(), null)
+	for i in 60:
+		await physics_frame
+	await _walk(kind, at, -n)
+	_pc.actor.queue_free()
+	_host.queue_free()
+	await process_frame
+
+
+func _valley() -> void:
+	var lv := (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate() as LivingValley
+	lv.valley_seed = 42
+	var tmp := OS.get_user_data_dir().path_join("close_lens")
+	DirAccess.make_dir_recursive_absolute(tmp)
+	lv.autosave_root = tmp
+	lv.prefs_dir = tmp
+	lv.enable_autosave = false
+	root.add_child(lv)
+	for i in 40:
+		await physics_frame
+	load("res://polish/graphics_quality.gd").call("apply_preset", "High", lv, root)
+	lv.set_live_weather("clear")
+	if lv.atmosphere_rig != null:
+		lv.atmosphere_rig.call("set_hour", 12.0, true)
+	_pc = lv.player_ctrl
+	var e: Dictionary = lv.world.landscape.tavern_entry
+	lv.world.teleport_player(lv.player_actor, (e["outside"] as Vector3) + Vector3.UP * 0.1)
+	for i in 7200:
+		var card := lv.get_node_or_null(^"ArrivalCard")
+		if not lv.world.is_held(lv.player_actor) and (card == null or not bool(card.veil.is_up())) and i > 60:
+			break
+		await physics_frame
+	for cl: Node in lv.find_children("*", "CanvasLayer", true, false):
+		(cl as CanvasLayer).visible = false
+	for i in 60:
+		await physics_frame
+	await _walk("flagon", e["inside"], -(e["out_dir"] as Vector3).normalized(), e["outside"])
+	lv.queue_free()
+	await process_frame
+
+
+func _floor(from: Vector3) -> float:
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 4.0, 1)
+	if _pc != null and is_instance_valid(_pc) and _pc.actor != null:
+		q.exclude = [_pc.actor.get_rid()]
+	var h := root.get_world_3d().direct_space_state.intersect_ray(q)
+	return (h["position"] as Vector3).y if not h.is_empty() else -INF
+
+
+## Where he can go from `at`: cell -> [floor, the cell he comes from, steps].
+func _flood(at: Vector3) -> Dictionary:
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.27
+	cap.height = 1.1
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = cap
+	q.collision_mask = 1
+	if _pc != null and _pc.actor != null:
+		q.exclude = [_pc.actor.get_rid()]
+	var space := root.get_world_3d().direct_space_state
+	var out := {Vector3i.ZERO: [at.y, null, 0]}
+	var todo: Array[Vector3i] = [Vector3i.ZERO]
+	while not todo.is_empty() and out.size() < 5000:
+		var c: Vector3i = todo.pop_front()
+		var y: float = out[c][0]
+		for w: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var p := Vector3(at.x + (c.x + w.x) * CELL, y + 0.9, at.z + (c.z + w.y) * CELL)
+			var fy := _floor(p)
+			if absf(fy - y) > STEP:
+				continue
+			var d := Vector3i(c.x + w.x, roundi((fy - at.y) / 1.5), c.z + w.y)
+			if out.has(d):
+				continue
+			q.transform = Transform3D(Basis.IDENTITY, Vector3(p.x, fy + STEP + 0.6, p.z))
+			if not space.intersect_shape(q, 1).is_empty():
+				continue
+			out[d] = [fy, c, int(out[c][2]) + 1]
+			todo.append(d)
+	return out
+
+
+func _way(got: Dictionary, to: Variant, at: Vector3) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var c: Variant = to
+	while c != null:
+		out.append(Vector3(at.x + (c as Vector3i).x * CELL, got[c][0], at.z + (c as Vector3i).z * CELL))
+		c = got[c][1]
+	out.reverse()
+	return out
+
+
+## How much room is about a place: the four nearest of twelve level rays.
+func _room(p: Vector3) -> float:
+	var ds: Array[float] = []
+	for i in 12:
+		var d := Vector3(sin(i * TAU / 12.0), 0, cos(i * TAU / 12.0)) * 6.0
+		var h := root.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.3, p + Vector3.UP * 1.3 + d, 1))
+		ds.append(6.0 if h.is_empty() else (p + Vector3.UP * 1.3).distance_to(h["position"]))
+	ds.sort()
+	return ds[0] + ds[1] + ds[2] + ds[3]
+
+
+func _walk(name: String, at: Vector3, ahead: Vector3, from := Vector3.INF) -> void:
+	var a := _pc.actor
+	a.anim.ready = false
+	_pc.set_view(StringName(String(_args.view)))
+	_pc.cam.make_current()
+	_pc.cam_yaw = atan2(ahead.x, ahead.z) + PI
+	_pc.cam_pitch = -0.15
+	await _film(name, 20)
+	if from.is_finite():
+		await _along(name, PackedVector3Array([from, at]))
+	var got := _flood(at)
+	var top: Variant = null
+	var far: Variant = null
+	var tight: Variant = null
+	var least := INF
+	for c: Vector3i in got:
+		var p := Vector3(at.x + c.x * CELL, got[c][0], at.z + c.z * CELL)
+		if absf(p.y - at.y) < 0.5 and (p - at).dot(ahead) > 0.5:
+			if far == null or int(got[c][2]) > int(got[far][2]):
+				far = c
+			if int(got[c][2]) > 4 and _room(p) < least:
+				least = _room(p)
+				tight = c
+		if got[c][0] > at.y + 1.8 and (top == null or int(got[c][2]) > int(got[top][2])):
+			top = c
+	print("%s: %d places to stand, far %s, tight %s (%.2f), up %s" % [name, got.size(), far, tight, least, top])
+	for to: Variant in [far, tight, top]:
+		if to == null:
+			continue
+		var here: Vector3 = a.global_position
+		var back := Vector3i(roundi((here.x - at.x) / CELL), roundi((here.y - at.y) / 1.5), roundi((here.z - at.z) / CELL))
+		if got.has(back) and back != Vector3i.ZERO:
+			var w := _way(got, back, at)
+			w.reverse()
+			await _along(name, w, back != Vector3i.ZERO and to != far)
+		await _along(name, _way(got, to, at))
+		for i in 200:                                          # looks round there
+			_pc.cam_yaw += TAU / 200.0
+			await _film(name, 1)
+
+
+func _along(name: String, way: PackedVector3Array, quiet := false) -> void:
+	var a := _pc.actor
+	for p in way:
+		for i in 60:
+			var d := Vector3(p.x - a.global_position.x, 0, p.z - a.global_position.z)
+			if d.length() < 0.2:
+				break
+			d = d.normalized()
+			_pc.cam_yaw = lerp_angle(_pc.cam_yaw, atan2(d.x, d.z) + PI, 0.06)
+			a.command(&"move", {"dir": d, "sprint": false})
+			if quiet:
+				await physics_frame
+				await process_frame
+			else:
+				await _film(name, 1)
+	a.command(&"move", {"dir": Vector3.ZERO, "sprint": false})
+
+
+func _film(name: String, ticks: int) -> void:
+	for i in ticks:
+		await physics_frame
+		await process_frame
+		_shot += 1
+		if _shot % int(_args.every) == 0:
+			await RenderingServer.frame_post_draw
+			var im := root.get_texture().get_image()
+			im.resize(640, 360, Image.INTERPOLATE_BILINEAR)
+			im.save_jpg("%s/%s_%04d.jpg" % [_out, name, _shot], 0.82)
+			_n += 1
