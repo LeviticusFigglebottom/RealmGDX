@@ -2268,6 +2268,8 @@ func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
 func _lord_fighting() -> DbBossLive:
 	var slot := site_dungeon_slot_here()
 	var boss: Variant = world.site_dungeons.state(slot).get("boss", null) if slot >= 0 else null
+	if boss == null and _in_dungeon and world.barrow != null:       # the barrow's king has the floor in his hall as any other
+		boss = world.barrow.boss_live()
 	if not boss is DbBossLive or not (boss as DbBossLive).engaged or (boss as DbBossLive).finished:
 		return null
 	return boss as DbBossLive if bool((boss as DbBossLive).boss_rec().get("alive", false)) else null      # (once he lies there, what he kept is told)

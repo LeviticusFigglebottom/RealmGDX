@@ -61,8 +61,46 @@ static func lay(built: Dictionary, plan: Dictionary, level: int) -> Array:
 		var piece := {id = "key0" if kind == "key" else "clue%d" % int(t[2]), kind = kind, n = int(t[2]), room = String(t[0])}
 		_put_piece(built, sp, piece, got[0], FOOT[kind])
 		(t[3].pieces as Array).append(piece)
+	_marks(built)
 	built["works"] = works
 	return works
+
+
+## The mark of a room's show piece (nothing lies or stands at it) is no reason to keep a riddle's board off the middle of the room, but where
+## one has been laid over it, it goes to the nearest open floor. `was` is where it stood: the dwellers keep clear of that, as ever.
+static func _marks(built: Dictionary) -> void:
+	var vol: VoxelVolume = built.volume
+	var o: Vector3i = built.get("origin", Vector3i.ZERO)
+	for id: String in (built.get("mission_points", {}) as Dictionary):
+		if not id.begins_with("set_piece:"):
+			continue
+		var mp: Dictionary = built.mission_points[id]
+		var c := (mp.pos as Vector3i) - o
+		if _open_floor(vol, c):
+			continue
+		var r: Dictionary = built.rooms[String(mp.room)]
+		var found := false
+		for d in range(6, 96, 3):
+			for k in 24:
+				var a := TAU * k / 24.0
+				var q := c + Vector3i(roundi(cos(a) * d), 0, roundi(sin(a) * d))
+				if not found and q.x > (r.lo as Vector3i).x - o.x and q.x < (r.hi as Vector3i).x - o.x and q.z > (r.lo as Vector3i).z - o.z and q.z < (r.hi as Vector3i).z - o.z and _open_floor(vol, q):
+					mp["was"] = mp.pos
+					mp["pos"] = q + o
+					found = true
+			if found:
+				break
+
+
+static func _open_floor(vol: VoxelVolume, q: Vector3i) -> bool:
+	for dz in range(-6, 7, 3):
+		for dx in range(-6, 7, 3):
+			if vol.get_voxel(q.x + dx, q.y - 1, q.z + dz) == 0:
+				return false
+			for y in range(q.y, q.y + 30, 3):
+				if vol.get_voxel(q.x + dx, y, q.z + dz) != 0:
+					return false
+	return true
 
 
 static func _space(built: Dictionary, plan: Dictionary, level: int, room: String, plans: Dictionary) -> Space:
