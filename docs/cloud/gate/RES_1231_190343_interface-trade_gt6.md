@@ -1,10 +1,10 @@
-# Result 1231_190343_interface-trade_gt6 (part, 1 to come, by GT6)
+# Result 1231_190343_interface-trade_gt6 (complete, by GT6)
 - branch: claude/prod-interface-p4 @ 76ae232f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_pointer_rule, test_trade_window, test_mouse_business, test_mouse_every_page, 19:12 UTC. **What is not named here is free.**
 
-**test_mouse_business: 41 green, 5 red.** By mouse alone these do not work here: a thing dragged into an empty chest (MB2; a click lays it in), the map's wheel (MB5: three notches bring 362 m to 299 m, the test asks for less than 290), leaving a talk by its last line (MB7: still open after four clicks), and in the photo mode turning by a drag and leaving at all (MB12, two rows). T has cured the photo mode on `claude/cloud-t-p4` 52e00dc245, which is not in this commit; the same suite runs there now, row "T".
+**test_mouse_business: 41 green, 5 red.** By mouse alone these do not work here: a thing dragged into an empty chest (MB2; a click lays it in), the map's wheel (MB5: three notches bring 362 m to 299 m, the test asks for less than 290), leaving a talk by its last line (MB7: still open after four clicks), and in the photo mode turning by a drag and leaving at all (MB12, two rows). T has cured the photo mode on `claude/cloud-t-p4` 52e00dc245, which is not in this commit; the same suite runs on the newer fc313bc5 of that branch, row "T".
 
 **test_mouse_every_page (valley): 43 red, 6 at normal text size and 37 at the largest (1.75).** All lines stand uncut below.
 - **At 1.00:** the farewell of a talk does not close it (the same as MB7 in test_mouse_business, so it is no chance); the start choice cannot be put away; the photo mode has nothing for the pointer and no way out (two rows); some of the map's marks are deaf (the errand's first); one entry of the codex, 'Windmill', is not brought into view by the wheel.
@@ -17,6 +17,7 @@ taken by GT6: suites test_pointer_rule, test_trade_window, test_mouse_business, 
 | test_trade_window | 76ae232f | pass | 48 | 3.4 | 0 |
 | test_mouse_business | 76ae232f | **FAIL** rc=5 | 165 | 4.7 | 0 |
 | test_mouse_every_page | 76ae232f | **FAIL** rc=43 | 347 | 5.2 | 0 |
+| test_mouse_business (T) | fc313bc5 | **NOT RUN** | 0 |  | 0 |
 
 **test_mouse_business** @ 76ae232f (rc=5, 165 s)
 ```
@@ -117,4 +118,15 @@ test_mouse_every_page @ 76ae232f, lines asked for:
   FAIL: 1.75 914x514 valley / settings / gameplay: the pointer gets hold of all 13 things: MISSED SettingsFrame/Window/Column/Content/SettingsPage_gameplay/@MarginContainer@9440/Rows/PrefRow_records_play_log/RowControl/Toggle 'Off' (the wheel does not bring it into view); SettingsFrame/Window/Column/Content/SettingsPage_gameplay/@MarginContainer@9440/Rows/PrefRow_save_autosave_on_dungeon_entry/RowControl/Toggle 'On' (the wheel does not bring it into view); SettingsFrame/Window/Column/Content/SettingsPage_gameplay/@MarginContainer@9440/Rows/PrefRow_save_autosave_on_sleep/RowControl/Toggle 'On' (the wheel does not bring it into view); SettingsFrame/Window/Column/Content/SettingsPage_gameplay/@MarginContainer@9440/Rows/PrefRow_save_autosave_on_travel/RowControl/Toggle 'On' (the wheel does not bring it into view); SettingsFrame/Window/Column/Content/SettingsPage_gameplay/@MarginContainer@9440/Rows/PrefRow_gameplay_quest_marks/RowControl/Toggle 'On' (the wheel does not bring it into view) (+3)
   FAIL: 1.75 914x514 valley / settings / gameplay: a click on 'Back' puts it away (off screen)
 EVERY_PLACE_VALLEY_SUMMARY: passed=457 failed=43 cut=0
+```
+
+**test_mouse_business (T)** @ fc313bc5 (rc=-1, 0 s)
+```
+worktree: fatal: invalid reference: fc313bc5064e94a7690a974a4940dae81f869e5e
+
+```
+
+test_mouse_business (T) @ fc313bc5, lines asked for:
+```
+(none printed)
 ```
