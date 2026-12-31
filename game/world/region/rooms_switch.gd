@@ -9,11 +9,12 @@ extends RefCounted
 ## Builders ask at(). A craft worker is told by its site instead (`site["rooms"]`, for_site()): the number is then in the prefab's key
 ## and in its file's name, and a house still growing when another journey is opened grows as it was asked for.
 ##
-## The environment's REALM_ROOMS wins over all of it, for tools and tests: "0" the first rooms, "1" the first pass, "2" the seats at their tables.
+## The environment's REALM_ROOMS wins over all of it, for tools and tests: "0" the first rooms, "1" the first pass, "3" the seats at their tables (2 is the upper floor of claude/prod-rooms-p4).
 
 const OLD := 0                     # as every published game had them; the first evening is in a room behind the Flagon's door
 const FIRST_PASS := 1              # the taproom of 29 December, and the first evening in the town's own hall
-const AT_TABLE := 2                # who sits at a table sits at it: benches 22 to 25 cm from the board's edge, the room gained behind them
+# 2 is taken: UPPER_FLOOR on claude/prod-rooms-p4, the rooms over the taproom. Merging, keep both, this one after it.
+const AT_TABLE := 3                # who sits at a table sits at it: benches 22 to 25 cm from the board's edge, the room gained behind them
 ## Raised by one whenever new journeys get other rooms; what a lower number means is never changed again.
 const NEW_JOURNEYS := AT_TABLE
 const KEY := "rooms_rev"
