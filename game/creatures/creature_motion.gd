@@ -102,6 +102,14 @@ func _init(spec: Dictionary) -> void:
 	solve()
 
 
+## Where each bone is at rest, in metres.
+func rest_m() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for i in local.size():
+		out.append(local[i] * S + (out[parent[i]] if parent[i] >= 0 else Vector3.ZERO))      # (a parent stands before its child)
+	return out
+
+
 func _add_leg(d: Dictionary) -> void:
 	var l := Leg.new()
 	l.name = String(d["name"])

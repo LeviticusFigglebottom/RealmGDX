@@ -388,6 +388,7 @@ folders) to a chunk.
 | `game/ui/models/realm_agrarian_model.gd` | `none:derived` | - | headless 30th UiPanelModel over the 9 Tier-2 rural estate, harvest & agricultural works simulations: `snapshot` reads `RealmAgrarianHub`, never saved separately |
 | `game/ui/models/realm_court_spectacle_model.gd` | `none:derived` | - | headless 31st UiPanelModel over the final 9 Tier-2 court luxury, sanctuary, fauna & civic spectacle simulations: `snapshot` reads `RealmCourtSpectacleHub`, never saved separately |
 | `game/ui/models/tactical_combat_model.gd` | `none:derived` | - | headless M9 directional combat/armour, bosses, lairs, dungeon puzzles, wildlife spoor & hardship scars panel model: `snapshot` reads live sims, never saved separately |
+| `game/core/game_session.gd` | `PLYR` | slot | `GameSession.Unclaimed`: not a store of its own: whatever part of a file, in any game chunk, belongs to a store nobody has registered, held as it came and written again as it came (6b) |
 | `game/core/notice_feed.gd` | `PLYR` | slot | per-slot surfacing queues, notice boards, and journal log (bounded since the walked valley's soak: newest 64 toasts, 32 notices a board, 48 waiting items a place, 200 journal lines) |
 | `game/core/save_game.gd` | `ENVELOPE` | - | unified RLMSAVE format-3 TLV envelope and format-2 Chronicle bridge |
 | `game/people/notables/notables_v2_sim.gd` | `NOTB` | mixed | shared notables ambitions/succession/elections sim (255) |
@@ -711,6 +712,20 @@ Each of these would change SIM_CONTRACT §15. None has been edited here.
    autosave also write a `KEYF` delta, or is a full snapshot per save enough?
 
 ---
+
+## 6b. A store that registers late (cloud SK, 2026-12-31)
+
+A load gives each part of a file to the store registered under its name. **Every store of the walked journey is registered in
+`ValleySession._register_session_subsystems`**; `test_every_store_read_back` SB0 reads the code for others and fails. Up to 31
+December `spell_craft` was not there: Continue passed its part over, and the next save wrote it out empty.
+
+What a file holds under a name nobody is registered by is no longer dropped: `GameSession.Unclaimed` stands in the store's place,
+is written again unchanged, and hands its part over when the store registers after all (`GameSession.unclaimed()` lists them). It goes
+with the next load or a new world. Chunks of the contract (the Chronicle's) are not touched by this.
+
+A save that has already lost its `spell_craft`: the schools and shapes of the spells he had written are given back at the load
+(`SpellCraft.mend_from_book`; the written spells stand in `valley_state`). What he had learnt and never written with, the licence, the
+pouch, debts and marks are not in such a file any more; an older file of the same journey still holds them and is read whole now.
 
 ## 7. Released formats (B9, cloud T, 2026-12-21)
 
