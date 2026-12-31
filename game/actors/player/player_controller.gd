@@ -2142,11 +2142,53 @@ func _hero_near(lens: Vector3, feet: Vector3) -> float:
 	return minf(Geometry3D.get_closest_point_to_segment(lens, feet, hips).distance_to(lens), Geometry3D.get_closest_point_to_segment(lens, hips, head).distance_to(lens)) / body_scale
 
 
+const CUT_NEAR_M := 2.4
+const BREAST_LOW := -0.78              # of half the picture's height: so low his breast may stand in it with a short arm
+const NEAR_TILT_MOST := 0.42           # rad the view may tip down for it
+const SIDE_CLEAR_M := 0.62             # m the lens keeps from a wall beside it, where there is more room on its other side
+var _near_tilt := 0.0
+var _side_push := 0.0
+
+
+func _breast_y(feet: Vector3) -> float:
+	return clampf((actor.rig.bones[&"torso"] as Node3D).global_position.y - feet.y + 0.22 * body_scale, 0.3, 1.6 * body_scale)
+
+
+## With a short arm in a small room the lens stands high over him: the view tips down until his breast is in it (rad, 0 or less).
+func _tip_down(lens: Vector3, pitch: float, feet: Vector3) -> float:
+	if not whole_or_gone or is_locked() or _seated_cam or tp_profile == &"aim" or not _tp_blocked or actor.rig == null:
+		return 0.0
+	var flat := maxf(Vector2(lens.x - feet.x, lens.z - feet.z).length(), 0.3)
+	var breast := atan2(feet.y + _breast_y(feet) - lens.y, flat) + atan(tan(deg_to_rad(cam.fov) * 0.5) * -BREAST_LOW)
+	return clampf(breast - pitch, -NEAR_TILT_MOST, 0.0)
+
+
+## A wall close beside the lens fills a third of the picture: the arm's foot steps away from it, as far as the other side has room.
+func _off_the_wall(space: PhysicsDirectSpaceState3D, lens: Vector3, side: Vector3, excl: Array[RID], dt: float, snap: bool) -> void:
+	var want := 0.0
+	if whole_or_gone and _tp_blocked and own_view_t <= 0.0 and not is_locked() and tp_profile != &"aim":
+		var free: Array[float] = []
+		for s: float in [1.0, -1.0]:
+			var h := space.intersect_ray(PhysicsRayQueryParameters3D.create(lens, lens + side * s * SIDE_CLEAR_M * 2.0, 1, excl))
+			free.append(SIDE_CLEAR_M * 2.0 if h.is_empty() else lens.distance_to(h["position"]))
+		if free[0] < SIDE_CLEAR_M or free[1] < SIDE_CLEAR_M:
+			want = clampf((free[0] - free[1]) * 0.5, -(SIDE_CLEAR_M - minf(free[0], free[1])), SIDE_CLEAR_M - minf(free[0], free[1]))
+		want = clampf(_side_push + want, -0.6, 0.6)
+	_side_push = want if snap else move_toward(_side_push, want, 1.2 * dt)
+
+
 func _show_whole(feet: Vector3, dt: float, snap: bool) -> void:
 	if not whole_or_gone or actor.rig == null:
 		return
 	var near := _hero_near(cam.global_position, feet)
-	_hero_goes = near < (HERO_BACK_M if _hero_goes else HERO_GO_M)
+	# Nor is the crown of his head in it by itself at the lower edge (the head of a stair): his breast stands in it, or he goes.
+	var cut := false
+	if near < CUT_NEAR_M and not is_locked() and not _seated_cam:
+		var breast := cam.global_transform.affine_inverse() * (feet + Vector3(0.0, _breast_y(feet), 0.0))
+		var half := tan(deg_to_rad(cam.fov) * 0.5) * maxf(-breast.z, 0.01)
+		var room := 1.0 if not _hero_goes else 0.94
+		cut = breast.z > -0.1 or absf(breast.y) > half * room or absf(breast.x) > half * _lock_aspect() * room
+	_hero_goes = cut or near < (HERO_BACK_M if _hero_goes else HERO_GO_M)
 	if own_view_t >= 1.0:
 		_set_hero_fade(0.0)
 		return
@@ -2263,6 +2305,8 @@ func update_camera(dt: float = -1.0) -> void:
 		if _own_view_barred():
 			side_cap = minf(side_cap, 0.35)
 		want_shoulder = minf(want_shoulder, maxf(0.0, side_cap)) if want_shoulder > 0.0 else maxf(want_shoulder, -side_cap)
+	if tp_profile != &"locked" and tp_profile != &"aim":
+		want_shoulder += _side_push
 	if inside:
 		want_dist = interior.boom * (want_dist / TP_DISTANCE)
 	if _big > 0.0 and (on_him or tp_profile == &"locked"):
@@ -2515,12 +2559,15 @@ func update_camera(dt: float = -1.0) -> void:
 	cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)
 	var tilt := _tilt_for(cam.global_position, cam_pitch + _tp_look_above_cur, body.origin)
 	_giant_tilt = tilt if snap else lerpf(_giant_tilt, tilt, 1.0 - exp(-GIANT_RATE * eff_dt))
+	var tip := _tip_down(cam.global_position, cam_pitch + _tp_look_above_cur, body.origin)
+	_near_tilt = tip if snap else lerpf(_near_tilt, tip, 1.0 - exp(-10.0 * eff_dt))
+	_off_the_wall(space, cam.global_position, cb.x, excl, eff_dt, snap)
 	var pan := _pan_for(cam.global_position, body.origin, atan2(cb.z.x, cb.z.z))
 	_wall_pan = pan if snap else lerpf(_wall_pan, pan, 1.0 - exp(-GIANT_RATE * eff_dt))
 	if absf(_wall_pan) > 0.0001:             # turned about the upright, not about the leaning arm's own axis: that laid the horizon aslant
-		cam.global_basis = Basis.from_euler(Vector3(cam_pitch + _tp_look_above_cur + _giant_tilt, atan2(cb.z.x, cb.z.z) + _wall_pan, 0.0)) * Basis.from_euler(kick_rot)
+		cam.global_basis = Basis.from_euler(Vector3(cam_pitch + _tp_look_above_cur + _giant_tilt + _near_tilt, atan2(cb.z.x, cb.z.z) + _wall_pan, 0.0)) * Basis.from_euler(kick_rot)
 	else:
-		cam.rotation = Vector3(_tp_look_above_cur + _giant_tilt, 0.0, 0.0) + kick_rot
+		cam.rotation = Vector3(_tp_look_above_cur + _giant_tilt + _near_tilt, 0.0, 0.0) + kick_rot
 	# Round ten: seated (a rest) the lens stands before him a quarter turned, level with his head, Dark Souls style; a
 	# wall behind the lens or between is the room's cut (InteriorView), not a reason to look down on him from above.
 	if _seated_cam:
