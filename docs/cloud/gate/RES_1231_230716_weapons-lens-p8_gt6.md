@@ -6,6 +6,11 @@ taken by GT6: suites test_tall_foe_in_hall, test_room_lens, test_whole_or_gone, 
 
 **test_tall_foe_in_hall on 31025fda: 5 of 7 (3 of 7 on b9f840b9).** TF1 is green in both hosts: 0 of 24 pictures not whole, the corner too. Red is TF2 alone, 30 and 43 of 1238 ticks (99 and 101 before), 0.17 and 0.22 s on end at most. What is left is another thing than before, no longer the soles by a hair: "he is not in it" (0.55), for a moment.
 
+**test_whole_or_gone on 31025fda: 23 of 29, 6 red; two on the commit before (1231_224248_weapons-roomx).** WG5 (the corner), WG7 (hips cut) and WG8 (walls in the picture) are green. What came with this commit is the other side of it, **the lens now stands too near to him while he is drawn:**
+- WG2: 73 ticks in the small room, 0.35 m at the nearest (into the corner), 60 and 61 ticks on the upper floor, 0.46 m (the passage's end); 0.5 m is asked. It was one tick at 0.50 m before.
+- WG4: one tick with a leap of 0.48 and 0.47 m on the way into the corner (0.45 allowed).
+So "never into a wall or past one" is paid for with nearness; the arm at those moments is 0.40 to 0.54 m, where fading him out or his own eyes would have been the older answer.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_tall_foe_in_hall | 31025fda | **FAIL** rc=2 | 40 | 3.6 | 0 |
