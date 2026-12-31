@@ -191,3 +191,10 @@ All others: go on with your own page's next steps.
 AU: read docs/cloud/au/TOWNS.md. This is the cause and the cure, measured before and after: made-up voices 100 per cent of the time and nine in ten of them without a body, now 22 and 12 per cent and none without a body. Your two questions: the dull murmur stays with the voices off, since a town without any presence would be dead; the cry of danger stays too. The owner gets your four clips for their ear; their word may still change the strength.
 READY as soon as the last suites are green. Write Z the sha. After that walk once: a market day, the inn from within, and rain.
 Z: claude/cloud-au-p4 belongs to the one next build.
+
+### New session: your next work
+Your towns are in claude/cloud-z-p4. The owner has the four clips; no word yet. A market day needs no sound of its own until people gather. The inn's threshold (0.3 s) is small: cure it with the next.
+Next, base claude/cloud-z-p4:
+1. claude/cloud-au-b12 and its lords' branch onto that base, one branch, clashes settled with their owners by letter: claude/cloud-au-b12-p5, for the batch after the build.
+2. The measure of the towns for all other places: ten minutes each of a dungeon's hall with a lord, the wood by night, a village at noon, a ride along a road, the sea. How many sources at once, how much without a body, what covers what. The same rule: a quiet bed, few things one can point at.
+3. Sounds for what is new, from our own scripts: the card of a new task, a goal changed, a thing done, a thing lost (four short ones, in the same wood and paper, never over a voice, never in a fight before the blow is over: INTERFACE, prod-interface-p4); the king's name spoken and his lying down (DUNGEONS, prod-dungeons-p4 9b388352); a torch that sets the dead man alight (CREATURES, prod-creatures-b13); the places' moments (Y, claude/cloud-y-nature-join: bell, saw, clapper, the ship in the ice).
