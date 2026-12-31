@@ -1,6 +1,6 @@
-# Result 1231_202827_interface-trade-p4_gt6 (part, 1 to come, by GT6)
+# Result 1231_202827_interface-trade-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-interface-p4 @ fd14ed76; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 0
+- **3 pass, 5 red, 0 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 0
 
 taken by GT6: suites test_roll_key, test_trade_window, test_mouse_every_page, test_mouse_every_page_inn, 20:31 UTC, and test_hud_layout, test_goal_plate, test_compass_goal, 20:58 UTC. **What is not named here is free.**
 
@@ -29,6 +29,7 @@ taken by GT6: suites test_roll_key, test_trade_window, test_mouse_every_page, te
 | test_hud_layout | fd14ed76 | **FAIL** rc=7 | 46 | 3.3 | 0 |
 | test_goal_plate | fd14ed76 | pass | 50 | 3.3 | 0 |
 | test_compass_goal | fd14ed76 | **FAIL** rc=1 | 177 | 4.7 | 0 |
+| test_compass_goal (again) | fd14ed76 | **FAIL** rc=1 | 191 | 4.8 | 0 |
 
 **test_mouse_every_page** @ fd14ed76 (rc=39, 393 s)
 ```
@@ -143,6 +144,20 @@ test_hud_layout: 136 checks, 7 failed
 ```
 
 **test_compass_goal** @ fd14ed76 (rc=1, 177 s)
+```
+CHECK FAIL CG12: the card open, no goal line; the card hidden, the line [false, { "card": false, "folded": false, "line": false, "suppressed": false, "overlay": false, "talk": false, "page": false, "pause": false, "stopped": false, "runs": true, "down": false, "overlay_off": false, "world": "valley", "same": true, "beat": false, "hour": 15.0 }, "Go into the Flagon and be welcomed by Marta Quillfeather."]
+CHECK FAIL CG12: another quest followed: the line tells that one 
+TEST compass_goal FAIL (44 checks, 2 failed)
+```
+
+**test_compass_goal (again)** @ fd14ed76 (rc=1, 191 s)
+```
+CHECK FAIL CG12: the card open, no goal line; the card hidden, the line [false, { "card": false, "folded": false, "line": false, "suppressed": false, "overlay": false, "talk": false, "page": false, "pause": false, "stopped": false, "runs": true, "down": false, "overlay_off": false, "world": "valley", "same": true, "beat": false, "hour": 15.0 }, "Go into the Flagon and be welcomed by Marta Quillfeather."]
+CHECK FAIL CG12: another quest followed: the line tells that one 
+TEST compass_goal FAIL (44 checks, 2 failed)
+```
+
+test_compass_goal (again) @ fd14ed76, lines asked for:
 ```
 CHECK FAIL CG12: the card open, no goal line; the card hidden, the line [false, { "card": false, "folded": false, "line": false, "suppressed": false, "overlay": false, "talk": false, "page": false, "pause": false, "stopped": false, "runs": true, "down": false, "overlay_off": false, "world": "valley", "same": true, "beat": false, "hour": 15.0 }, "Go into the Flagon and be welcomed by Marta Quillfeather."]
 CHECK FAIL CG12: another quest followed: the line tells that one 
