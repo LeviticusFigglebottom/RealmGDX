@@ -1,9 +1,11 @@
 # RES 1231_215034_quests-ff_gt7
-- **in work, 2 to go**, GT7, 2026-12-31 22:07 UTC. claude/prod-quests-p4 1e4043fb0. **Taken by GT7, 21:51 UTC: test_orientation_live, test_to_the_crag, test_orientation_line, test_guided_road_laws.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2026-12-31 22:09 UTC. claude/prod-quests-p4 1e4043fb0. **Taken by GT7, 21:51 UTC: test_orientation_live, test_to_the_crag, test_orientation_line, test_guided_road_laws.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **test_orientation_live OL10, the two rows of the evening after a refusal:** in the first the aim still stands at Aldric 40 frames after he has said it (his word is noted, aldric 1, and the step is not yet the crag, or the talk still counts as running); in the second the aim already is the crag where the test expects Aldric again. That fits a step that comes later than the 40 frames the test waits; not proven. A copy with 240 frames there runs here.
+**test_to_the_crag TC3: they have seen him.** The row's values are [from, now, camp, seen, goal, how], and `seen` (is_in_fight) is true; he stands about 30 m from the camp, within the 45 m asked, and the goal is right. He rides ("Dismount" is his prompt) and halts twice at the slope on the way. So the open question is why the camp notices him at 30 m, not the way there; on 7c55e52ce GT4 has it green. GT9's red on a02e8c498 has the same values, `seen` true too.
+**test_first_look FL03 and FL04 are red on this commit as well** (1231_214550_quests-cc_gt7), green on plain fab4e31a8.
 
 ## Red
 - `test_orientation_live` rc 1, 251 s, 0 SCRIPT ERROR, peak 5067 MB, 1 beside at start
