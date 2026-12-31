@@ -4,6 +4,8 @@
 
 **Taken by GT9, 21:57 UTC: test_whole_or_gone, test_room_lens, test_tight_camera, test_big_foe_camera, test_wall_camera.** What is not named here is free.
 
+**test_whole_or_gone went back again: WG2 is new.** On 7126e1a2 (room7) two rows were red, both WG8 at 0.45 s; here WG8 is 0.47 s and WG2 is red four times: he is drawn, faded 0.85 and own view 0.38, while the lens is 0.29 m (looking round on the stair) and 0.35 m (looking round in the passage) from the line of his body, where 0.5 m is asked; 21 and 18 ticks.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_whole_or_gone | b9f840b9 | **FAIL** rc=6 | 166 | 3.5 | 0 |
