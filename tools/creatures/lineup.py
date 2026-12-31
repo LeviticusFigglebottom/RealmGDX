@@ -25,11 +25,11 @@ def shot(a):
     names = sp.split("+")
     spec = pymodel.load(names[0], names[1:])
     m = pymodel.Mesh(spec)
-    d = m.arrays()
+    d = pymodel.rounded(m)
     tex = pymodel.paint(m, coat or next(iter(spec.get("coats", {"": 0}))))
     M = pymodel.Motion(spec).pose(clip, ph)
     b = d["bk"][:, 0].astype(int)
-    v = np.einsum("nij,nj->ni", M[b][:, :, :3], d["v"]) + M[b][:, :, 3]
+    v = pymodel.posed(m, d, M)
     lo, hi = np.percentile(v, 1, axis=0), np.percentile(v, 99, axis=0)
     if face:
         hb = pymodel.Motion(spec).ix.get("head", 0)
@@ -46,7 +46,7 @@ def shot(a):
         dist = span * fit / 2 / math.tan(math.radians(fov) / 2) + (0 if metres else (hi[2] - lo[2]) / 2)
         y = math.radians(yaw)
         eye = at + np.array([math.sin(y) * dist, dist * .10, math.cos(y) * dist])
-        im = preview.render(d, tex, M, eye, at, fov, w, h)
+        im = preview.render(dict(d, v=v), tex, None, eye, at, fov, w, h)
         ImageDraw.Draw(im).text((6, 4), label, fill=(20, 20, 20))
         out.append(im)
     return out, "%s: %d tris, %d bones, atlas %d, %.2f m high, lowest %.2f" % (sp, len(d["i"]), len(M), m.size, hi[1], v[:, 1].min())

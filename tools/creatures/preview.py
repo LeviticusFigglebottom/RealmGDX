@@ -28,12 +28,13 @@ def look(eye, at):
 
 
 def render(d, tex, pose, eye, at, fov, w, h):
+    """`pose` None: d["v"] already stands as it is to be drawn."""
     ss = 2
     W, H = w * ss, h * ss
     img = np.empty((H, W, 3), np.float32)
     img[:] = (0.62, 0.70, 0.77)
     z = np.full((H, W), 1e9, np.float32)
-    M = np.array(pose, np.float32).reshape(-1, 3, 4)
+    M = np.tile(np.eye(3, 4), (int(d["bk"][:, 0].max()) + 1, 1, 1)) if pose is None else np.array(pose, np.float32).reshape(-1, 3, 4)
     bone = d["bk"][:, 0].astype(int)
     kind = d["bk"][:, 1].astype(int)
     v = np.einsum("nij,nj->ni", M[bone][:, :, :3], d["v"]) + M[bone][:, :, 3]
