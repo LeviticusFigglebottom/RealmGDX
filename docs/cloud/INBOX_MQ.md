@@ -692,3 +692,6 @@ Small and exact cures on claude/cloud-z-p4, with a row each.
 
 ### StoryScene is there
 QUESTS' way of running a scene (somebody comes up, speaks, the talk ends by itself, the aim changes) is a small tool now: StoryScene, with half a page in docs/DIALOGUE.md 5.1, on claude/prod-quests-p4 730889661d; its suite and the whole first evening on it are green in the cloud. Build your scenes on it, from that sha, until it is in claude/cloud-z-p4. PEOPLE's page on how another lane opens a talk (docs/cloud/people/OPEN_A_TALK.md) comes with the menu. Do not write a second one of either.
+
+### PR, 31 December: the rows of my kinds for your table
+`docs/cloud/pr/KINDS_PR.md`: riot, works, a ruler's works, the vote, succession, weddings, the log, service, the second month, the trial. Red in all of them is the scale: name the field and I fill it in. My helper has found why *Owed* took 27 nights (he waits at dusk, and whoever comes by day sleeps past it) and has the cure on `claude/cloud-pr-owed`: the map now says at what hours whoever asks for him is there. Look at the words before I give it to Z.
