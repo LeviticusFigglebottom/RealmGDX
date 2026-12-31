@@ -41,6 +41,8 @@ static func _roll_to(t: Variant, p: Variant, m: PlaceMoment, k: int) -> void:
 
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	var first: Vector3 = m.spots()[0]["at"]
+	t._gate("RS0", m.flat(first, m.spot()) >= 3.5, "the place's own card can be opened: the first thing to do lies aside from its spot", "%.1f m" % m.flat(first, m.spot()))
 	await t.do(p, m, "look")
 	await p.close_all()
 	var bad := _pretty(m)
@@ -71,3 +73,28 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 static func after(_t: Variant, p: Variant, m: PlaceMoment) -> bool:
 	await p.frames(10)
 	return m.lies("grains").size() == m.GRAINS and _off(m, 0) < 0.15 and _off(m, 1) < 0.15
+
+
+## What it looks like while it goes on (tools/moment_shots.gd, play=1).
+static func pictures(t: Variant, p: Variant, m: PlaceMoment, name: String) -> void:
+	m.put("met", 1)
+	await _stand(t, p, m, _pretty(m)[1])
+	p.look_at(m.mid_)
+	await t.snap(m, name + "_flower")
+	await _stand(t, p, m, m.pair()[0])
+	p.look_at(m.mid_)
+	await t.snap(m, name + "_half")
+	m.put("stone", int(m.pair()[0]) + 1)
+	m._stone_at = m.mark(m.pair()[0])
+	m._lay_stone()
+	await _stand(t, p, m, m.pair()[1])
+	p.look_at(m.mid_)
+	await t.snap(m, name + "_whole")
+	var s: Vector3 = m._slate_at()
+	var d: Vector3 = (m.mid_ - s).normalized()
+	await t.snap(m, name + "_slate", s - d * 1.7 + Vector3(0.0, 1.75, 0.0), s + d * 1.5 + Vector3(0.0, 0.3, 0.0))
+
+
+## Where what stays is to be seen (tools/moment_shots.gd, ends=).
+static func lasting(m: PlaceMoment) -> Vector3:
+	return m.mid_

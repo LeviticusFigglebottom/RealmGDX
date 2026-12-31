@@ -12,6 +12,7 @@ const Body := preload("res://world/pois/bodies/sk/inverted_waterfall.gd")
 const K := preload("res://world/pois/bodies/sk/shapes.gd")
 const FULL := 4
 const OUT_M := 1.9                        # so far from the pool's middle he hangs
+const IN_AT := 0.87                       # he goes in from the side, so far round from the front: before it lies the place's own spot
 const ARM_M := 1.45                       # ... and so far from him what he wants
 const RISE_MPS := 1.1
 
@@ -85,7 +86,7 @@ func ready() -> void:
 	_side = K.side(spec)
 	_high = float(w["high"])
 	_pr = float(w["pr"])
-	_base = at(0.0, OUT_M)
+	_base = by_pool(OUT_M)
 	_stage_m = (_high - 2.2 - 1.9) / float(FULL)
 	stones = FULL
 	_letting = false
@@ -95,30 +96,46 @@ func ready() -> void:
 	gone("arms")
 	var row := end_row()
 	if ended() == 0:
-		thing("pile", foot(at(-1.5 * _side, _pr + 1.2)), yaw, Vector2(0.9, 0.7), 0.8, func(c: PoiCanvas) -> void:
-			for q in 7:
-				lump(c, "stone2" if q % 2 == 0 else "stone", Vector3(-0.45 + 0.3 * float(q % 4), 0.14 + 0.2 * float(q / 4), 0.12 * sin(float(q) * 2.1)), Vector3(0.18, 0.14, 0.16), 0.05))
+		fine("pile", by_pool(_pr + 1.3, -0.24), yaw, 3.0, Vector2(0.8, 0.6), 0.8, func(c: PoiCanvas) -> void:
+			for q in 9:
+				_draw_stone(c, Vector3(-1.4 + 0.92 * float(q % 4) + 0.5 * float(q / 4), 0.34 + 0.62 * float(q / 4), 0.5 * sin(float(q) * 2.1)), q))
 	else:
-		thing("basket", _base.lerp(at(0.0, 0.0), 0.75) + Vector3(0.0, 1.0, 0.0), yaw, Vector2(0.6, 0.6), _high - 2.6, func(c: PoiCanvas) -> void:
-			c.ring("straw", c.cx, c.cz, 3.4, 2.4, c.gy, c.gy + 3)
-			c.disc("straw", c.cx, c.cz, 3.0, c.gy, c.gy)
-			for x: float in [-0.35, 0.35]:
-				bar(c, "rope", Vector3(x, 0.4, 0.0), Vector3(0.0, 1.0, 0.0), 1)
-			bar(c, "rope", Vector3(0.0, 1.0, 0.0), Vector3(0.0, _high - 3.0, 0.0), 1), false, roundi(_high * 10.0))
+		var by := _base.lerp(at(0.0, 0.0), 0.45) + Vector3(0.0, 1.0, 0.0)
+		fine("basket", by, yaw, 3.0, Vector2(0.45, 0.45), 0.8, func(c: PoiCanvas) -> void:
+			for j in 9:
+				c.ring("straw" if j % 3 != 2 else "bark", c.cx, c.cz, 7.4 + 0.25 * float(j), 5.8 + 0.25 * float(j), c.gy + j, c.gy + j)
+			c.disc("straw", c.cx, c.cz, 7.0, c.gy, c.gy)
+			for x: float in [-1.1, 1.1]:
+				bar(c, "rope", Vector3(x, 1.0, 0.0), Vector3(0.0, 2.3, 0.0), 1))
+		thing("rope", by + Vector3(0.0, 0.72, 0.0), yaw, Vector2(0.3, 0.3), _high - 3.6, func(c: PoiCanvas) -> void:
+			bar(c, "rope", Vector3.ZERO, Vector3(0.0, _high - 3.8, 0.0), 1), false, roundi(_high * 10.0)).scale = Vector3(0.35, 1.0, 0.35)
 	if ended() == 0 and num("got") == 0 or String(row.get("hangs", "")) != "":
 		_hang(String(tale_row().get("prize", doc["prize"])))
 	if ended() == 0 or String(row.get("stays", "")) != "":
-		folk("teller", tale_row().get("who", doc["who"]), _who_at(), yaw + PI - 0.7 * _side, "idle_look", String(tale_row().get("holds", "")))
+		folk("teller", tale_row().get("who", doc["who"]), _who_at(), in_yaw() + 0.5 * _side, "idle_look", String(tale_row().get("holds", "")))
 	if row.has("second"):                    # somebody who was not down here before
-		folk("second", tale_row()["who_up"], _who_at() + Vector3(0.75, 0.0, 0.35).rotated(Vector3.UP, yaw), yaw + PI - 0.7 * _side, "idle_look")
+		folk("second", tale_row()["who_up"], _who_at() + Vector3(0.85, 0.0, 0.0).rotated(Vector3.UP, in_yaw()), in_yaw() + 0.5 * _side, "idle_look")
 
 
 func _who_at() -> Vector3:
-	return foot(at(2.0 * _side, _pr + 1.9))
+	return by_pool(_pr + 1.9, 0.4)
 
 
 func bank() -> Vector3:
-	return foot(at(0.0, _pr + 1.6))
+	return by_pool(_pr + 1.6)
+
+
+## A point round the pool, so far from its middle and so far round from where he goes in.
+func by_pool(r: float, more := 0.0) -> Vector3:
+	return at(-sin(IN_AT + more) * r * _side, cos(IN_AT + more) * r)
+
+
+func in_yaw() -> float:                   # the way he looks as he walks in
+	return atan2(_mid().x - bank().x, _mid().z - bank().z)
+
+
+func _mid() -> Vector3:
+	return over(0.0, 0.0, 0.0)
 
 
 # ------------------------------------------------------------------ what hangs there
@@ -130,7 +147,7 @@ func goal_stage() -> int:
 ## The way he has to look for it, out of the water: to one side, never right before him as he walks in.
 func goal_yaw() -> float:
 	var s := 1.0 if draw01("side", false) < 0.5 else -1.0
-	return yaw + PI + s * (1.0 + 1.1 * draw01("turn", false))
+	return in_yaw() + s * (1.0 + 1.1 * draw01("turn", false))
 
 
 func goal_at() -> Vector3:
@@ -142,31 +159,46 @@ func goal_at() -> Vector3:
 func _hang(what: String) -> void:
 	var p := goal_at()
 	var up := maxf(_high - 1.2 - (p.y - floor_y), 1.0)
-	thing("root", p, goal_yaw() + PI, Vector2(0.7, 0.6), up + 0.3, func(c: PoiCanvas) -> void:
-		bar(c, "bark", Vector3(0.0, 0.45, -0.3), Vector3(0.12, up * 0.5, -0.36), 2)
-		bar(c, "bark", Vector3(0.12, up * 0.5, -0.36), Vector3(0.0, up, -0.3), 2)
-		bar(c, "bark", Vector3(-0.3, 0.3, -0.2), Vector3(0.3, 0.42, -0.3), 1)
-		lump(c, "leaf", Vector3(0.1, up * 0.55, -0.36), Vector3(0.3, 0.2, 0.2), 0.5), false, roundi(up * 8.0))
+	thing("root", p, goal_yaw() + PI, Vector2(0.7, 0.6) * 2.0, (up + 0.3) * 2.0, func(c: PoiCanvas) -> void:      # (twice as large, set down half)
+		var from := Vector3(0.05, 0.5, -0.3)
+		for q in 6:
+			var t := float(q + 1) / 6.0
+			var to := Vector3(0.05 + 0.16 * sin(t * 5.0), 0.5 + (up - 0.5) * t, -0.3 + 0.1 * sin(t * 7.0))
+			bar(c, "bark", from * 2.0, to * 2.0, 2 + q / 2)
+			if q % 2 == 1:
+				lump(c, "leaf", to * 2.0 + Vector3(0.2, 0.0, 0.1), Vector3(0.4, 0.26, 0.4), 0.5)
+			from = to
+		bar(c, "bark", Vector3(0.05, 0.5, -0.3) * 2.0, Vector3(-0.28, 0.3, -0.12) * 2.0, 1)
+		bar(c, "bark", Vector3(0.05, 0.5, -0.3) * 2.0, Vector3(0.3, 0.34, -0.1) * 2.0, 1), false, roundi(up * 8.0)).scale = Vector3.ONE * 0.5
 	if what == "man":
 		folk("up", tale_row()["who_up"], p - Vector3(0.0, 1.15, 0.0) - Vector3(sin(goal_yaw()), 0.0, cos(goal_yaw())) * -0.35, goal_yaw() + PI, "sit")
-		thing("perch", p - Vector3(0.0, 0.85, 0.0) + Vector3(sin(goal_yaw()), 0.0, cos(goal_yaw())) * 0.45, goal_yaw() + PI, Vector2(0.9, 0.4), 0.5, func(c: PoiCanvas) -> void:
-			bar(c, "bark", Vector3(-0.7, 0.12, 0.0), Vector3(0.7, 0.2, 0.0), 3))
+		thing("perch", p + Vector3(sin(goal_yaw()) * 0.45, -0.98, cos(goal_yaw()) * 0.45), goal_yaw() + PI, Vector2(0.9, 0.4) * 2.0, 0.8, func(c: PoiCanvas) -> void:
+			bar(c, "bark", Vector3(-0.8, 0.1, 0.1) * 2.0, Vector3(0.1, 0.02, 0.0) * 2.0, 2)
+			bar(c, "bark", Vector3(0.1, 0.02, 0.0) * 2.0, Vector3(0.8, 0.12, -0.1) * 2.0, 2)).scale = Vector3.ONE * 0.5
 		return
-	thing("prize", p, goal_yaw() + PI, Vector2(0.5, 0.5), 0.7, func(c: PoiCanvas) -> void:
+	fine("prize", p, goal_yaw() + PI, 5.0, Vector2(0.34, 0.34), 0.6, func(c: PoiCanvas) -> void:
 		_draw_prize(c, what))
 
 
-func _draw_prize(c: PoiCanvas, what: String) -> void:
+func _draw_prize(c: PoiCanvas, what: String) -> void:      # five times as large as it is
 	match what:
 		"bottle":
-			box(c, "glow", Vector3(-0.12, 0.0, -0.06), Vector3(0.06, 0.32, 0.1))
-			box(c, "glow", Vector3(-0.06, 0.32, 0.0), Vector3(0.0, 0.5, 0.05))
-			box(c, "bone", Vector3(-0.06, 0.06, 0.12), Vector3(0.0, 0.26, 0.13))
+			c.disc("glow", c.cx, c.cz, 4.0, c.gy, c.gy + 10)
+			c.disc("glow", c.cx, c.cz, 3.0, c.gy + 11, c.gy + 11)
+			c.disc("glow", c.cx, c.cz, 1.8, c.gy + 12, c.gy + 16)
+			c.disc("bark", c.cx, c.cz, 1.6, c.gy + 17, c.gy + 18)
+			box(c, "bone", Vector3(-0.25, 0.25, 0.48), Vector3(0.25, 1.05, 0.56))
+			for y: float in [0.45, 0.65, 0.85]:
+				box(c, "dark", Vector3(-0.18, y, 0.6), Vector3(0.18, y, 0.62))
 		"hat":
-			c.disc("stone", c.cx, c.cz, 3.0, c.gy + 1, c.gy + 1)
-			c.disc("stone", c.cx, c.cz, 1.8, c.gy + 2, c.gy + 4)
-			c.ring("dark", c.cx, c.cz, 2.0, 1.4, c.gy + 2, c.gy + 2)
-			bar(c, "accent", Vector3(0.22, 0.3, 0.0), Vector3(0.4, 0.62, -0.1), 1)
+			K.role(c, "grey", ["tombstone", "drystone"])
+			c.disc("grey", c.cx, c.cz, 9.6, c.gy, c.gy)
+			c.ring("grey", c.cx, c.cz, 10.6, 8.8, c.gy + 1, c.gy + 1)
+			c.disc("grey", c.cx, c.cz, 5.6, c.gy + 1, c.gy + 8)
+			c.disc("grey", c.cx, c.cz, 4.6, c.gy + 9, c.gy + 9)
+			c.ring("dark", c.cx, c.cz, 6.1, 4.8, c.gy + 1, c.gy + 3)
+			bar(c, "accent", Vector3(0.75, 0.3, 0.1), Vector3(1.05, 1.9, -0.4), 1)
+			bar(c, "bone", Vector3(0.75, 0.3, 0.0), Vector3(1.0, 1.7, -0.6), 1)
 
 
 # ------------------------------------------------------------------ the key
@@ -208,7 +240,7 @@ func spots() -> Array:
 	if not _aloft:
 		if num("met") == 0:
 			return [{"key": "look", "at": _who_at().lerp(bank(), 0.4), "reach": 2.2, "text": word("look")}]
-		return [{"key": "take", "at": foot(at(0.0, _pr + 1.1)), "reach": 1.8, "text": word("take")}]
+		return [{"key": "take", "at": by_pool(_pr + 1.1), "reach": 1.8, "text": word("take")}]
 	var here := _base + Vector3(0.0, _y, 0.0)
 	if _letting:
 		return []
@@ -309,9 +341,15 @@ func _leave() -> void:
 func _carry_stones() -> void:
 	gone("arms")
 	if stones > 0:
-		thing("arms", _arms_at(), 0.0, Vector2(0.5, 0.5), 0.7, func(c: PoiCanvas) -> void:
+		fine("arms", _arms_at(), 0.0, 3.0, Vector2(0.4, 0.4), 0.7, func(c: PoiCanvas) -> void:
 			for q in stones:
-				lump(c, "stone2" if q % 2 == 0 else "stone", Vector3(-0.13 + 0.26 * float(q % 2), 0.12 + 0.2 * float(q / 2), 0.0), Vector3(0.14, 0.11, 0.13), 0.05), false, stones)
+				_draw_stone(c, Vector3(-0.42 + 0.84 * float(q % 2), 0.4 + 0.66 * float(q / 2), 0.0), q), stones)
+
+
+## A grey stone out of the river, three times as large as it is: smooth, with a white band.
+static func _draw_stone(c: PoiCanvas, p: Vector3, q: int) -> void:
+	lump(c, "stone2" if q % 2 == 0 else "grey", p, Vector3(0.5, 0.36, 0.42), 0.0)
+	lump(c, "bone", p + Vector3(0.12, 0.0, 0.0), Vector3(0.07, 0.38, 0.44), 0.0)
 
 
 func _arms_at() -> Vector3:
@@ -352,7 +390,7 @@ func near(dt: float, p: Vector3) -> void:
 	else:
 		bear(here - p)
 	if has_thing("arms"):
-		get_thing("arms").global_transform = Transform3D(Basis(Vector3.UP, atan2(l.x, l.y)), _arms_at())
+		get_thing("arms").global_transform = Transform3D(Basis(Vector3.UP, atan2(l.x, l.y)).scaled(Vector3.ONE / 3.0), _arms_at())
 	if _letting:
 		if _y <= 0.02:
 			var had := num("got") != 0
@@ -393,8 +431,8 @@ func _pass_by() -> void:
 		_float = time
 		var l := looks()
 		_float_a = atan2(l.x, l.y) + ([0.75, -0.75][_missed % 2] as float if _missed < 2 else 0.0)
-		thing("float", float_at(), 0.0, Vector2(0.4, 0.4), 0.5, func(c: PoiCanvas) -> void:
-			lump(c, "stone2", Vector3(0.0, 0.2, 0.0), Vector3(0.2, 0.16, 0.18), 0.05))
+		fine("float", float_at(), 0.0, 3.0, Vector2(0.3, 0.3), 0.5, func(c: PoiCanvas) -> void:
+			_draw_stone(c, Vector3(0.0, 0.6, 0.0), 0))
 	var f := get_thing("float")
 	f.global_position = float_at()
 	f.rotation.y = time * 0.7

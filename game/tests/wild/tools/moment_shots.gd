@@ -3,6 +3,8 @@ extends "res://tests/wild/test_place_moments_stage.gd"
 ## three quarters and from a man's eyes at the first thing to do. Needs a display.
 ##   xvfb-run -a -s "-screen 0 960x540x24" godot --rendering-driver opengl3 --fixed-fps 60 --path game --script res://tests/wild/tools/moment_shots.gd \
 ##     -- kinds=tor [tale=0] [seed=101] [hour=] [last=<hour of the third pictures>] [noload=1: half way as it stands, not after a load] [ends=a,b] [out=<dir>]
+##        (ends: also what the walkthrough's `lasting(m)` points at)
+##        [play=1: only what the walkthrough's own `pictures(t, p, m, name)` shows of it while it goes on; it calls `snap`]
 ## A picture from Mesa's llvmpipe is NOT GPU-verified: say so where you show it.
 
 var cam: Camera3D = null
@@ -38,6 +40,13 @@ func _run() -> void:
 			await _ends_shown(kind, a, out)
 			continue
 		var how: GDScript = load("res://tests/wild/moments/%s.gd" % kind)
+		if a.has("play"):
+			for ts: String in String(a.get("tale", "0,1,2")).split(","):
+				var mp := await _set_up(kind, int(ts), int(a.get("seed", 101)))
+				await to_hour(p, float(a.get("hour", how.get_script_constant_map().get("HOUR", 10.0))))
+				await _shots_of_people(mp)
+				await how.call(&"pictures", self, p, mp, out.path_join("%s_t%s" % [kind, ts]))
+			continue
 		var m := await _set_up(kind, int(a.get("tale", 0)), int(a.get("seed", 101)))
 		if m == null:
 			print("FAIL no moment lives at ", kind)
@@ -68,6 +77,10 @@ func _ends_shown(kind: String, a: Dictionary, out: String) -> void:
 		pl.card = {}
 		m = await _reload()
 		await _shots(m, out.path_join("%s_%s" % [kind, e]))
+		var how: GDScript = load("res://tests/wild/moments/%s.gd" % kind)
+		if _has(how, "lasting"):                                   # (what stays lies aside from the body: the walkthrough says where)
+			var to: Vector3 = how.call(&"lasting", m)
+			await _shot(60.0, to + Vector3(1.5, 3.0, 6.0).rotated(Vector3.UP, m.yaw), to + Vector3(0.0, 0.5, 0.0), out.path_join("%s_%s_lasting.jpg" % [kind, e]))
 
 
 func _floor() -> void:
@@ -106,6 +119,25 @@ func _shots(m: PlaceMoment, name: String) -> void:
 	var at_: Vector3 = ss[0]["at"] if not ss.is_empty() else lv.player_actor.global_position
 	var back := Vector3(1.2, 0.0, 3.2).rotated(Vector3.UP, m.yaw)
 	await _shot(65.0, at_ + back + Vector3(0, 1.75, 0), at_ + Vector3(0, 0.9, 0), name + "_eye.jpg")
+
+
+## The hour's light, and the people who stand there built; the moment's own time stands still.
+func _shots_of_people(_m: PlaceMoment) -> void:
+	var h := ValleyPlaces.hour(lv)
+	rig.set_hour(h, true)
+	lv.world.overworld.set_night(rig.get_night_factor(), true)
+	for i in 60:
+		(lv.ai_director as Rigs).rigs.begin_frame()
+		await process_frame
+		OS.delay_msec(4)
+
+
+## One picture out of the middle of it, as it is just now; without `from` over the shoulder of whoever stands there, the way he looks.
+func snap(m: PlaceMoment, file: String, from := Vector3.INF, to := Vector3.INF, fov := 65.0) -> void:
+	await _shots_of_people(m)
+	var l := m.looks()
+	var eye := m.me() + Vector3(-l.x * 1.9, 2.1, -l.y * 1.9)
+	await _shot(fov, from if from.is_finite() else eye, to if to.is_finite() else eye + Vector3(l.x * 5.0, -1.6, l.y * 5.0), file + ".jpg")
 
 
 func _shot(fov: float, at: Vector3, to: Vector3, path: String) -> void:

@@ -22,6 +22,8 @@ static func _afloat(t: Variant, p: Variant, m: PlaceMoment) -> bool:
 
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	var first: Vector3 = m.spots()[0]["at"]
+	t._gate("MP0", m.flat(first, m.spot()) >= 3.5, "the place's own card can be opened: the first thing to do lies aside from its spot", "%.1f m" % m.flat(first, m.spot()))
 	await t.do(p, m, "look")
 	await p.close_all()
 	await t.do(p, m, "stand")
@@ -79,3 +81,27 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
 	return m.has_thing("damp") and m.flat(m.get_thing("boat").global_position, m.at(0.0, 0.0)) > 10.0
+
+
+## What it looks like while it goes on (tools/moment_shots.gd, play=1).
+static func pictures(t: Variant, p: Variant, m: PlaceMoment, name: String) -> void:
+	m.put("met", 1)
+	await t.to_hour(p, 13.0)
+	await p.walk_keys(_along(m, 0.0), 0.2, 30.0)
+	p.look_at(m._boat + Vector3(0.0, 0.0, -9.0).rotated(Vector3.UP, m.yaw))
+	await t.snap(m, name + "_dry")
+	m._lift()
+	await p.frames(30)
+	await t.snap(m, name + "_level")
+	for n in 2:
+		await t.until(p, func() -> bool: return m._n == n + 1, 12.0)
+		await p.frames(100)
+		await t.snap(m, name + "_shift%d" % (n + 1))
+		await t.snap(m, name + "_shift%d_far" % (n + 1), m._boat + Vector3(3.0, 3.0, 8.0).rotated(Vector3.UP, m.yaw), m._boat, 50.0)
+		await p.walk_keys(_along(m, m.wants_x()), 0.2, 3.0)
+		p.look_at(m._boat + Vector3(0.0, 0.0, -9.0).rotated(Vector3.UP, m.yaw))
+
+
+## Where what stays is to be seen (tools/moment_shots.gd, ends=).
+static func lasting(m: PlaceMoment) -> Vector3:
+	return m._boat
