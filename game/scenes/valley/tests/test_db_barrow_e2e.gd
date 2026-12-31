@@ -1,7 +1,8 @@
 extends SceneTree
 ## Cloud DB (docs/cloud/db/HOME_SITE.md): the great boss of the default game, from New Journey, by keys. The Title's own
 ## buttons; then W with the camera turned, the mouse for the blow and the guard, the dodge key, the quick item, and the
-## interact key where the HUD shows words. The region is off, as a player finds the game.
+## interact key where the HUD shows words. The country is there, as a player finds the game; the road to the mouth is
+## another test's (it lies beyond the first village): he is set down before the mouth and walks in under it.
 ##   BE1  E at the barrow's mouth by its words, and down
 ##   BE2  W through the halls to the room before his; the words name the bundle, E reads it: his weakness is learnt
 ##   BE3  the king keeps his seat until the hero is in his hall; then he rises, and the HUD has his name and his words
@@ -162,6 +163,8 @@ func _to_the_mouth() -> String:
 	var on := func(along: float) -> Vector3:
 		var at := w.barrow_pos + out * along
 		return Vector3(at.x, w.ground_y_at(at.x, at.z), at.z)
+	lv.player_actor.global_position = on.call(13.0) + Vector3(0.0, 0.1, 0.0)
+	await p.frames(90)
 	var by := await p.go(on.call(11.0), 1.2)
 	by += ", " + await p.go(on.call(4.0), 0.7, false)
 	p.look_at(on.call(0.0))
@@ -179,7 +182,7 @@ func _run() -> void:
 	lv = p.v
 	var by := await _to_the_mouth()
 	var words := p.hud_prompt()
-	_ok(lv.world.region == null and words.contains("Hollowbone Barrow"), "BE1 at the barrow's mouth the HUD says what the key does", "%s, by %s" % [words, by])
+	_ok(words.contains("Hollowbone Barrow"), "BE1 at the barrow's mouth the HUD says what the key does", "%s, by %s" % [words, by])
 	await p.key("E")
 	await p.frames(30)
 	var here := lv.world.barrow
