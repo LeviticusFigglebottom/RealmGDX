@@ -224,3 +224,6 @@ SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
 SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
 SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
 ```
+
+## Notes
+- **No verdict: f5cf7c7c does not compile** (the lane says so too, 1231_203336_motion-walkrider-p4, and calls this request void). The run hung and was ended by hand after 18 minutes. GT8 has test_cloak_rider on a26c1266 (motion-cloak8-p4).
