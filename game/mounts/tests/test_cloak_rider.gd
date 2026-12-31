@@ -1,0 +1,106 @@
+extends SceneTree
+## A rider's cloak: at the trot it hangs down behind him, breaks over the saddle and swings as he rises; at the gallop it streams. (Seen in
+## a film of 31 December: it stood out behind him like a board at a mere trot.)
+##   CR1  halted and trotting its upper half hangs: no further out than HANGS
+##   CR2  at the trot its hem swings, and never jumps
+##   CR3  at the gallop it streams, clearly further out than at the trot
+##   CR4  its hem lies on her croup and does not go into it
+##   PLANT  as it was (cloak_astride_dead): CR3 or CR4 is red
+##   godot --headless --fixed-fps 60 --path game --script res://mounts/tests/test_cloak_rider.gd
+
+const Smooth := preload("res://mounts/tests/test_ride_smooth.gd")
+const Sheet := preload("res://tools/motion/stand_sheet.gd")
+const HANGS := 0.62                 # rad
+const INTO := 0.04                  # m
+var _p := 0
+var _f := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _ok(gate: String, ok: bool, what: String) -> void:
+	print("  [%s] %s %s" % ["PASS" if ok else "FAIL", gate, what])
+	_p += int(ok)
+	_f += int(not ok)
+
+
+func _run() -> void:
+	VoxelRig.by_hand = true
+	var stage := Node3D.new()
+	root.add_child(stage)
+	var g := Smooth.Made.new()
+	var hb := HorseBody.new()
+	stage.add_child(hb)
+	hb.setup("bramble", g, true)
+	hb.place(Vector3.ZERO, 0.0)
+	var a: RigActor = Sheet.dressed(stage, Sheet.PEOPLE["owner"].merged({worn = ["cloak"], shield = ""}, true))
+	a.slot = 0
+	a.collision_layer = 0
+	a.collision_mask = 0
+	var eye := Camera3D.new()
+	hb.add_child(eye)
+	eye.position = Vector3(3.0, 1.6, 0.0)
+	eye.make_current()
+	a.carrier = hb
+	hb.rider = a
+	hb.mode = &"ridden"
+	for i in 90:
+		await process_frame
+	var got := {}
+	for dead: bool in [false, true]:
+		VoxelRig.cloak_astride_dead = dead
+		for gait: String in ["halt", "trot", "canter", "gallop"]:
+			got["%s%s" % [gait, " as it was" if dead else ""]] = await _ride(hb, a, gait)
+	for k: String in got:
+		print("       %s: %s" % [k, got[k]])
+	for gait: String in ["halt", "trot"]:
+		_ok("CR1", got[gait].laid and got[gait].top < HANGS, "%s: its upper half %.2f rad from the plumb line" % [gait, got[gait].top])
+	_ok("CR2", got.trot.swing > 0.02 and got.trot.jump < 0.03, "trot: the hem swings %.3f m, at most %.3f m in a tick" % [got.trot.swing, got.trot.jump])
+	_ok("CR3", got.gallop.hem > got.trot.hem + 0.12 and got.gallop.top > got.trot.top + 0.2, "gallop: the hem %.2f m out, %.2f at the trot; its upper half %.2f and %.2f rad" % [got.gallop.hem, got.trot.hem, got.gallop.top, got.trot.top])
+	for gait: String in ["halt", "trot", "canter", "gallop"]:
+		_ok("CR4", got[gait].into < INTO, "%s: the hem %.3f m into her croup at most" % [gait, got[gait].into])
+	_ok("PLANT", got["gallop as it was"].top < got["trot as it was"].top + 0.2 or got["trot as it was"].into >= INTO, "as it was it neither streams nor lies on her")
+	print("CLOAK_RIDER_SUMMARY: passed=%d failed=%d" % [_p, _f])
+	stage.queue_free()
+	await process_frame
+	quit(1 if _f > 0 else 0)
+
+
+func _ride(hb: HorseBody, a: RigActor, gait: String) -> Dictionary:
+	hb.winded = gait == "canter"
+	hb.stamina = 45.0 if gait == "canter" else 100.0
+	hb.place(Vector3(0.0, 0.0, 3.0), 0.0)
+	hb.speed = MountData.gait_speed(StringName(gait)) if gait != "halt" else 0.0
+	hb.sprint_t = 5.0
+	var r := {laid = false, top = 0.0, hem = 0.0, swing = 0.0, jump = 0.0, into = 0.0, v = 0.0}
+	var lo := INF
+	var hi := -INF
+	var was := INF
+	var n := 0
+	for i in 200:
+		a.move_dir = Vector3(0, 0, 1) if gait != "halt" else Vector3.ZERO
+		a.sprint = gait in ["canter", "gallop"]
+		await process_frame
+		a.rig.sync_skin(1.0 / 60.0)
+		if i < 80 or a.rig._cloak_a.size() != 3:
+			continue
+		r.laid = a.rig._cloak_laid
+		n += 1
+		r.top += a.rig._cloak_a[0]
+		var out: float = a.rig._cloak_off.x
+		r.hem += out
+		lo = minf(lo, out)
+		hi = maxf(hi, out)
+		r.jump = maxf(r.jump, absf(out - was)) if was != INF else 0.0
+		was = out
+		# her croup, as drawn: under the hem
+		var hem: Vector3 = a.rig.global_transform * (a.rig._cloak_links[2] * (a.rig._sway[VoxelRig.CLOAK_LOW] as Dictionary).tip)
+		var croup := hb.global_position.y + 24.6 / 16.0
+		r.into = maxf(r.into, croup - hem.y)
+	r.top /= maxf(1.0, n)
+	r.hem /= maxf(1.0, n)
+	r.swing = hi - lo
+	r.v = hb.speed
+	return r

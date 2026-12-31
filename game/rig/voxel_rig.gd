@@ -1183,6 +1183,14 @@ const CLOAK_FLARES := Vector2(0.5, 0.16)  # for each rad his pace slants it, and
 ## under it, and between two of them it bends no more than CLOAK_BENDS.
 const CLOAK_BENDS := 0.30                  # rad
 const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.05), Vector2(2.8, 0.28), Vector2(5.0, 0.44)]      # m/s -> rad
+## In the saddle he is carried faster than he runs: at a trot it hangs down over her croup and swings as he rises, from the canter on the
+## pace takes it, and at the gallop it streams.
+const RIDE_SLANTS := [Vector2(0.0, 0.0), Vector2(6.6, 0.06), Vector2(8.4, 0.30), Vector2(11.0, 0.72)]
+const RIDE_STREAMS := Vector2(6.6, 10.5)   # m/s
+const RIDE_SWINGS := 0.05                  # s: so far its hem is thrown by each m/s he goes down or up
+const CROUP := 5.5                         # voxels under his hips her croup is: what is left of the cloak lies on it
+const RIDE_BENDS := 0.8                    # rad: it breaks over the saddle
+static var cloak_astride_dead := false     # a planted fault: in the saddle it neither streams nor swings nor lies on her (test_cloak_rider)
 const CLOAK_SLANT_K := 16.0                # 1/s ...
 const CLOAK_SLANT_MOST := 2.5              # ... and rad/s
 const CLOAK_LEFT := Vector2(0.07, 0.6)     # rad for each m/s2 with which he gets going, and at most: his cloak stays behind
@@ -1225,8 +1233,11 @@ var _flaps_t := 0.0
 
 
 func _cloak_air(dt: float, vy: float) -> void:
-	var held := maxf(cloak_heavy, 1.0 if astride or _pinned or cloak_board else 0.0)
+	var streams := smoothstep(RIDE_STREAMS.x, RIDE_STREAMS.y, _cloak_goes) if astride and not cloak_astride_dead else 0.0
+	var held := maxf(cloak_heavy, 1.0 if _pinned or cloak_board else 1.0 - streams if astride else 0.0)
 	var want := LIFT_M * (smoothstep(LIFT_AT.x, LIFT_AT.y, -vy) - 0.35 * smoothstep(LIFT_AT.x, LIFT_AT.y, vy)) * (1.0 - held)
+	if astride and not cloak_astride_dead:
+		want = clampf(-vy * RIDE_SWINGS, -0.08, 0.08) * (1.0 - maxf(cloak_heavy, float(_pinned)))
 	var n := maxi(1, ceili(minf(dt, 0.1) * 120.0))
 	var h := minf(dt, 0.1) / n
 	for i in n:
@@ -1289,11 +1300,12 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 		_cloak_air(dt, (global_position.y - _cloak_at.y) / dt if gone < 1.0 else 0.0)
 		_cloak_at = global_position
 	var slants := 0.0
-	if not (astride or cloak_flaps or cloak_bare):
-		for i in range(1, CLOAK_SLANTS.size()):
-			var slow: Vector2 = CLOAK_SLANTS[i - 1]
-			var fast: Vector2 = CLOAK_SLANTS[i]
-			slants += (fast.y - slow.y) * clampf((_cloak_goes / _cloak_size().y - slow.x) / (fast.x - slow.x), 0.0, 1.0)
+	if not (astride and cloak_astride_dead or cloak_flaps or cloak_bare):
+		var paces: Array = RIDE_SLANTS if astride else CLOAK_SLANTS
+		for i in range(1, paces.size()):
+			var slow: Vector2 = paces[i - 1]
+			var fast: Vector2 = paces[i]
+			slants += (fast.y - slow.y) * clampf((_cloak_goes / (1.0 if astride else _cloak_size().y) - slow.x) / (fast.x - slow.x), 0.0, 1.0)
 		slants += clampf(_cloak_gains * CLOAK_LEFT.x, 0.0, CLOAK_LEFT.y) * minf(_cloak_goes / 5.0 + 0.2, 0.65)
 	var first := _cloak_off.x < 0.0 or _cloak_a.size() != 3
 	if dt > 0.0:
@@ -1345,9 +1357,14 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 		_cloak_a = a.duplicate()
 	for i in [1, 2]:                                   # the hem is late, and flies
 		a[i] = minf(a[i] + _hem_turn * [0.0, 0.35, 0.8][i], a[i - 1] + CLOAK_BENDS) if not cloak_shelf else a[i]
+	if astride and not cloak_astride_dead:             # what would hang down into her croup lies on it
+		var croup := (trunk.affine_inverse() * drawn_bone(0).origin - at).dot(down) + CROUP * S * _cloak_size().y
+		var low := cos(a[0]) * float(lens[0]) + cos(a[1]) * float(lens[1])
+		a[2] = maxf(a[2], acos(clampf((croup - low) / float(lens[2]), 0.0, 1.0)))
+		a[1] = maxf(a[1], a[2] - RIDE_BENDS)
 	var close := maxf(cloak_heavy * CLOAK_HEAVY, 0.0)
 	for i in 3:
-		a[i] = minf(a[i], CLOAK_MOST)
+		a[i] = minf(a[i], CLOAK_MOST if not astride else 1.45)
 		if close > 0.0:
 			a[i] = lerpf(a[i], minf(a[i], back + CLOAK_HEAVY * S / long), cloak_heavy)
 		if _pinned:                                       # what is strapped over it holds it, and below that it hangs free
