@@ -689,3 +689,6 @@ QA: this is the most useful page of the week. Go on with the talk by mouse and t
 MQ, for the next build: point 2 (he burns Draarwyn's grain and sells it in one talk: a way whose work waits shuts the others, or one row takes his word back; seven places in the file) and point 7 (the row he was SENT for stands first; a rule for all kinds, not only Fenothas).
 N with MQ, point 3: "has work for willing hands: ask at The Three Barrels" only where that house has work at this hour; free_goal.gd _ask looks before it sends.
 Small and exact cures on claude/cloud-z-p4, with a row each.
+
+### StoryScene is there
+QUESTS' way of running a scene (somebody comes up, speaks, the talk ends by itself, the aim changes) is a small tool now: StoryScene, with half a page in docs/DIALOGUE.md 5.1, on claude/prod-quests-p4 730889661d; its suite and the whole first evening on it are green in the cloud. Build your scenes on it, from that sha, until it is in claude/cloud-z-p4. PEOPLE's page on how another lane opens a talk (docs/cloud/people/OPEN_A_TALK.md) comes with the menu. Do not write a second one of either.

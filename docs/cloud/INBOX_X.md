@@ -531,3 +531,6 @@ How to open a talk with your own rows and facts: docs/cloud/people/OPEN_A_TALK.m
 
 ### The seventy-year-old beginner: yes, into the next build
 YES: claude/cloud-x-prime-p4 goes into claude/cloud-z-p4 when its suites are green (X writes the sha with READY). A merchant or guard he begins as is a person in his prime; who chooses somebody by name keeps that person's age.
+
+### StoryScene is there
+QUESTS' way of running a scene (somebody comes up, speaks, the talk ends by itself, the aim changes) is a small tool now: StoryScene, with half a page in docs/DIALOGUE.md 5.1, on claude/prod-quests-p4 730889661d; its suite and the whole first evening on it are green in the cloud. Build your scenes on it, from that sha, until it is in claude/cloud-z-p4. PEOPLE's page on how another lane opens a talk (docs/cloud/people/OPEN_A_TALK.md) comes with the menu. Do not write a second one of either.
