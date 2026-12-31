@@ -1,7 +1,7 @@
-# RES 1231_234026_motion-cloak9-p4_gt7
-- **in work, 1 to go**, GT7, 2026-12-31 23:55 UTC. claude/prod-motion-board-p4 5aae8f20a. **Taken by GT7, 23:41 UTC: test_roll_cloak, test_cloak_under_board, test_cloak_rider, test_cloak_falls, test_cloak_statures, test_shoulder_closed, test_every_script_loads.** What is not named here is not mine.
+# RES 1231_234026_motion-cloak9-p4_gt7 (FINAL)
+- **FINAL**, GT7, 2026-12-31 23:57 UTC. claude/prod-motion-board-p4 5aae8f20a. **Taken by GT7, 23:41 UTC: test_roll_cloak, test_cloak_under_board, test_cloak_rider, test_cloak_falls, test_cloak_statures, test_shoulder_closed, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **3 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **4 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Lines asked for
 
@@ -160,3 +160,4 @@ CLOAK_RIDER_SUMMARY: passed=6 failed=6
 | test_roll_cloak | 5aae8f20a | pass | 40 | 3.5 | 0 |
 | test_cloak_statures | 5aae8f20a | pass | 70 | 3.6 | 0 |
 | test_every_script_loads | 5aae8f20a | pass | 111 | 3.4 | 0 |
+| test_shoulder_closed | 5aae8f20a | pass | 337 | 3.6 | 0 |
