@@ -12,6 +12,6 @@ Tree: Z's `claude/cloud-z-p4` 9581ef603f, all drivers on `claude/cloud-qa-p4`; t
 
 ## 2. The Lamplit Howe by a mortal player
 DB's play tool on 9581ef603f, `--place=bearers_fire --tier=1`, no health given back.
-- **World 1: whole, in a fair fight, no fall.** 1560 m by the road from Marta's rumour, three riddles of three, the king beaten with 47 of 100 health left and one bandage, out by the bearers' ropes, up at the mouth. 4.7 minutes below. He guards and strikes in the openings.
+- **World 1: whole, in a fair fight, no fall.** 1560 m by the road from Marta's rumour, three riddles of three, the king beaten, 51 of 100 health left after it, one bandage, out by the bearers' ropes, up at the mouth. 4.7 minutes below. He guards and strikes in the openings.
 - **World 2: the king is not met** ("28 m off"); DB's own find, cured in dff64b97ca, which is not in this sha. To be played again when it is.
 - Not judged: the waking after a fall there (nobody fell); how it looks.
