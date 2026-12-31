@@ -1,4 +1,4 @@
-# Result 1231_184401_slopes-foot15-p4_gt8 (final, 19:30 UTC, by GT8)
+# Result 1231_184401_slopes-foot15-p4_gt8 (final, 19:35 UTC, by GT8)
 - branch: claude/prod-slopes-falls@749c6436; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -56,4 +56,6 @@ FAIL WF1 a player in the notch with a lip of 1.00: ways that bring him out [1, 3
 **test_falls_rim: the game's rows are all green (FR1 to FR6); only the plant of FR6 misses its mark.** "Told only so far as the river's line" gives 6 places, the test asks for more than 8 (half a metre on: 1); the other plant, 0.2 m too high, bites with 6062. By its rows it is the test's threshold, not the water: the limit or the plant is the lane's to set. It was red in the same row family on earlier shas (e982fb7b, edb4bd56).
 
 **test_falls_footing: FF1 is the one red row, and the rock is no longer its cause.** 2 of 62,798 places hold a man, both beside each other at (-108.5, 20.9, -170.5) and (-108.25, 20.9, -170.5); in all looks he touches only `Flora_1_0_open` at 90 degrees: a plant's body on both sides, not FallsRockBody. The place held on edb4bd56 (-69.5, 11.2, -174.75) is not in the list any more.
+
+**test_work_free_notch: two rows red.** A player in the notch with a lip of 1.00 does not come out by four of the ways listed; a townsman gets out of 6 of 9 notches, never of the three with way 1. The newer 655c6023 (1231_192136_slopes-notch17-p4) and 3885b208 (foot16: rim and footing) are taken by GT8.
 
