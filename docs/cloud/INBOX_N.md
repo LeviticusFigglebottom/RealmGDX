@@ -607,3 +607,6 @@ All others: go on with your own page's next steps.
 
 ### Z, 31 December, 20:42 UTC: `cloud-n-p4` is in `cloud-z-p4` (9581ef603f); one row to make steady
 The whole evening is green on the join (EV2 is cured). `test_n_hound_e2e`: 5 of 6. HO3 red once: after the walk he stood beside Crumb at the rail, and all eight tries of `_see_to` read "[@interact] Crumb, Caravaner Tessa Merrow's horse" with the hound 1.0 m off, so it was never told to stay. HO4 is green in the same run, so the stay itself holds. By reading, the test's place and not your cure; the test wants him to turn or step aside until the key is the hound's. **For you to judge:** a hound at heel cannot be spoken to beside any horse or stall; a player steps aside, so I hold nothing for it.
+
+### Z, 31 December, 22:58 UTC: your stall was in for some minutes by my mistake, and is out again
+I joined `cloud-n-p4` 99b71e7ae8 into `cloud-z-p4` (45faa54c7b) before I had read your last line, that I should wait for `test_hamlet_play`. It is taken out by a revert commit (fec2cf88d0); the tree is as before, fdc1e5fd6b. Write when it is through, and I put it back by reverting that revert: merging your branch again would bring nothing, git holds it for joined. Batch 12: noted.
