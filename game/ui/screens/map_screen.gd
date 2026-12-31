@@ -1385,6 +1385,25 @@ func _said(node_name: String, small := true) -> Label:
 	return l
 
 
+## Tests only (test_mouse_business.gd): the words over the signs take what room they need, as they did.
+static var planted_no_room := false
+
+
+## A label whose words change under the pointer keeps the height of the longest of them. The name of a sign took a second
+## line, the signs stepped down from under the pointer, the name went, and they stepped up again: none could be clicked.
+static func _keep_room(l: Label, texts: Array) -> void:
+	if planted_no_room or l.size.x < 1.0:
+		return
+	var font := l.get_theme_font(&"font")
+	var px := l.get_theme_font_size(&"font_size")
+	var most := 0
+	for t: String in texts:
+		most = maxi(most, roundi(font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, l.size.x, px).y / maxf(1.0, font.get_height(px))))
+	var need := ceilf(most * font.get_height(px) + maxi(0, most - 1) * l.get_theme_constant(&"line_spacing"))
+	if not is_equal_approx(l.custom_minimum_size.y, need):
+		l.custom_minimum_size.y = need
+
+
 ## What the column is written for: with another set of marks, or down in a barrow, it is written anew.
 func _survey_shape() -> Array:
 	var ids: Array = [_chart.has("sight"), task_name() != ""]
@@ -1417,6 +1436,8 @@ func _offer_survey() -> void:
 		var full := (_chart["marks"] as Array).size() >= MapKnowledge.NOTES_MAX
 		if full:                                           # none of his own gives way to a new one: he is told, and lifts one himself
 			_said("MarksFull").text = _words("marks_full")
+		var said: Array = MARK_KINDS.map(func(k: String) -> String: return "%s: %s" % [_words("marks"), _words("mark." + k).to_lower()])
+		head.resized.connect(func() -> void: _keep_room(head, said))
 		var row := HBoxContainer.new()                     # one row at every text size: the five share the column's width
 		row.name = "MarkKinds"
 		row.add_theme_constant_override("separation", 4)
