@@ -54,3 +54,7 @@ They expect to lie in `/home/user/w` of a cloud box, the repository in `/home/us
 - `duelsum.py <req_gt3>`: runs of duel2 as a table: won, how many of the ten fights differ, seconds, what is left of king and hero.
 - `NOADD=1 partreq.sh ...` claims without queueing (for tools whose jobs are written by hand). `core_peaks.json` holds measured memory of tools the guard does not know.
 - A tool that is not a suite often hangs after a SCRIPT ERROR; find it with `pgrep -f`, its cwd is `<tree>/game`.
+- `whole.sh <req> <number>`: the first step of a worldgen-whole request on tree wg14 (load check, both plans, towns of old_empire); `planspub.sh` publishes the plans as they end. `look.sh <req> <tool>`: one short look of worldgen on tree wg17.
+- `dueltable.py <req_gt3>`: runs of duel2 named <Tree><number>_<what> as one table, trees side by side.
+- push.py sends a page only once it has a result; a page to be closed without one goes out by hand with say.sh.
+- The runner passes over a big job for ever while small ones fit: move the others to q_hold until it has begun.
