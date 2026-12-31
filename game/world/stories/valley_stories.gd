@@ -373,8 +373,8 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 
 ## Where to go next, and because of what: the stage's journal sentence says who sends him or which deed of his leads there (`why`), then who,
 ## where and when. The one he spoke to does not say it: half of them would never have ("Look for ...", said the man he had just fought).
-static func next_words(why: String, next: Dictionary, where: String, when: String) -> String:
-	var way := StoryEngine.word("next_meeting", {"who": String(next.get("name", "")), "where": where.left(1).to_upper() + where.substr(1), "when": when})
+static func next_words(why: String, next: Dictionary, where: String) -> String:
+	var way := StoryEngine.word("next_meeting", {"who": String(next.get("name", "")), "where": where})
 	return way if why == "" or planted_no_cause else why + "\n\n" + way
 
 
@@ -853,9 +853,8 @@ func choose(lv: Node, id: String) -> Dictionary:
 			# play: the one who spoke says where to go next, and when (the next meeting may wait days)
 			var nst := e.stage_of(nrun)
 			var ncast: Dictionary = (nrun["cast"] as Dictionary).get(String(nst.get("who", "")), {})
-			var where := StoryEngine.where_of(nst)
 			var wait_left := maxi(0, e.due_day(nrun) - e.day)
-			var j := next_words(e.fmt(slot, nrun, String(nst.get("journal", ""))), ncast, where, when_words(wait_left))
+			var j := next_words(e.fmt(slot, nrun, String(nst.get("journal", ""))), ncast, StoryEngine.spot_of(nst, wait_left))
 			var ways: Array = [_choice("close", StoryEngine.word("leave"))]
 			var al: Dictionary = nst.get("along", {})
 			if not al.is_empty() and wait_left > 0:

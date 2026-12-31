@@ -146,7 +146,7 @@ func whom_to_see(slot: int, qid: String) -> String:
 	if run.is_empty() or not (String(run["state"]) in ["open", "asked"]):
 		return ""
 	var p: Dictionary = run["people"][String((run_def(run)["first"] as Array)[0])]
-	return word("see", {"who": p["name"], "where": StoryEngine.word("anchors.%s.name" % String(p["at"]))})
+	return word("see", {"who": p["name"], "where": StoryEngine.word("anchors.%s.spot" % String(p["at"]))})
 
 
 ## What the board says of a run and the journal keeps of it: who wants what, and why, in the words of the one who asks; "" when it is over.
@@ -256,7 +256,7 @@ static func args(run: Dictionary) -> Dictionary:
 	out["Item"] = String(out.get("item", "")).left(1).to_upper() + String(out.get("item", "")).substr(1)
 	for role: String in (run["people"] as Dictionary):
 		out[role] = String(run["people"][role]["name"]).get_slice(" of ", 0)       # "Ivo of Quenendor" is Ivo to whoever speaks of him
-		out["where_" + role] = StoryEngine.word("anchors.%s.name" % String(run["people"][role]["at"]))
+		out["where_" + role] = StoryEngine.word("anchors.%s.spot" % String(run["people"][role]["at"]))
 	for m: String in (run["money"] as Dictionary):
 		out[m] = VoiceWords.money(int(run["money"][m]))
 	return out

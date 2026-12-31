@@ -94,8 +94,9 @@ const SPOTS_REL := "quests/spots.json"
 static var planted_no_spot := false      # tests: as it was, the errand's sentence with a first name in it, and no word of who that is or where
 
 
-## The errand's sentence with whom it leads to now and where they stand: "Orin Forge, at the forge: get Garren's whistle back from Orin."
-## A newcomer knows neither the first name nor the place. The sentence alone when nobody can be met now (the line then says from when).
+## The errand's sentence with where it leads to now, and the one who is there by their full name: "At the forge: get Garren's whistle back
+## from Orin Hartley." A newcomer knows neither the first name nor the place. The sentence alone when nobody can be met now (the line then
+## says from when).
 static func said(lv: Node, slot: int, id: String, task: String) -> String:
 	var s := lv.get(&"session") as ValleySession
 	var a := _nearest(lv, _keys(s, slot, id)) if s != null else null
@@ -103,8 +104,15 @@ static func said(lv: Node, slot: int, id: String, task: String) -> String:
 	var spot := String((doc.get("zones", {}) as Dictionary).get(a.zone, "")) if a != null else ""
 	if spot == "" or planted_no_spot or task == "":
 		return task
-	var name_first := a.speaker.split(" ").has(task.get_slice(" ", 0))
-	return String(doc["line"]).format({"who": a.speaker, "where": spot, "task": task if name_first else task[0].to_lower() + task.substr(1)})
+	var named := task
+	if not task.contains(a.speaker):
+		for part: String in a.speaker.split(" "):              # "Orin", or "Aldric" of Ser Aldric: whatever the sentence calls them by
+			var i := task.find(part)
+			if i >= 0 and part.length() > 2:
+				named = task.left(i) + a.speaker + task.substr(i + part.length())
+				break
+	var first := named.get_slice(" ", 0)
+	return String(doc["line"]).format({"where": spot.left(1).to_upper() + spot.substr(1), "task": named if a.speaker.split(" ").has(first) else first.to_lower() + named.substr(first.length())})
 
 
 ## The work of a theme's own days: where its good is to be had until he carries enough, then the nearest place it can be ended at.

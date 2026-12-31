@@ -258,7 +258,7 @@ func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int
 			at = spot(lv, run, role)
 			var def: Dictionary = PleaBook.run_def(run)["people"][role]
 			s.quest_log.set_objective(slot, qid, PleaBook.word("objective" if bool(def.get("always", false)) or by_day(lv) else "objective_day",
-				{"who": who, "where": StoryEngine.word("anchors.%s.name" % String(run["people"][role]["at"])), "why": PleaBook.fill(run, String(g["why"]))}))
+				{"who": who, "where": StoryEngine.word("anchors.%s.spot" % String(run["people"][role]["at"])), "why": PleaBook.fill(run, String(g["why"]))}))
 			words = PleaBook.word("pin", {"who": who, "title": run["title"]})
 	elif st == "open":
 		var first := PleaBook.present(run)
@@ -272,7 +272,7 @@ func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int
 		words = PleaBook.word("pin_after", {"who": who, "title": run["title"]})
 		if not bool(run.get("told", 0)):
 			run["told"] = 1
-			ValleyFirstHour.tell(lv, PleaBook.word("after_told", {"who": who, "where": StoryEngine.word("anchors.%s.name" % String(a["at"]))}), "story")
+			ValleyFirstHour.tell(lv, PleaBook.word("after_told", {"who": who, "where": StoryEngine.word("anchors.%s.spot" % String(a["at"]))}), "story")
 	var m := mk.mark_of(slot, id)
 	if at == Vector3.INF:
 		if not m.is_empty() and String(m.get("state", "")) != "faded":

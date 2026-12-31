@@ -15,7 +15,7 @@ extends SceneTree
 ##   QW11 the town's own work: the line says what to buy and where, then where to hand it in; the mark goes to a stall that sells it,
 ##        and what no kept stall deals in is behind one counter. Planted: any stall, the notice's own sentence, and not to be had
 ##   QW12 a step before a kept counter the key trades; planted: a bare board
-##   QW13 the line of a resident's errand says who that is and where they stand now, before what he is to do; the journal keeps why it
+##   QW13 the line of a resident's errand says where that is now, what he is to do there, and with whom, by their full name; the journal keeps why it
 ##        was asked. Planted, the sentence alone, with a first name in it
 ##   QW14 the board's notice of every kind of plea names whoever asks, no inn or door that is not here, and no word of the builders'; the
 ##        journal keeps the same words. Planted, the Chronicle's own notice
@@ -113,6 +113,7 @@ func _errands(book: ValleyErrands) -> Array:
 func _said(book: ValleyErrands) -> Array:
 	var wrong: Array = []
 	var met := 0
+	var spots: Array = ((ThemeData.table(Where.SPOTS_REL) as Dictionary)["zones"] as Dictionary).values().map(func(z: String) -> String: return z.left(1).to_upper() + z.substr(1))
 	for r: Dictionary in book.asked_rows():
 		var id := String(r["id"])
 		var qid := ValleyErrands.quest_id_of(id)
@@ -129,7 +130,8 @@ func _said(book: ValleyErrands) -> Array:
 				continue                                 # at home: the line says from when they are out (QW12)
 			met += 1
 			print("     ", line)
-			if not who.any(func(n: String) -> bool: return line.begins_with(n + ", ")) or line.get_slice(": ", 0).get_slice(", ", 1).length() < 5 or not line.to_lower().ends_with(task.to_lower()):
+			var spot: String = line.get_slice(": ", 0)
+			if not who.any(func(n: String) -> bool: return line.contains(n)) or not (spot in spots) or not line.get_slice(": ", 1).begins_with(task.get_slice(" ", 0).to_lower()):
 				wrong.append([id, line])
 	Where.planted_no_spot = true
 	var bare: String = Where.said(v, 0, "the_whistle", "Get it back.")

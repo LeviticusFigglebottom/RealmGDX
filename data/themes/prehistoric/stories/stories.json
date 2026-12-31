@@ -16,7 +16,7 @@
   "days": "{days} days",
   "act": "{title}",
   "since": "Since you last spoke: {text}",
-  "next_meeting": "Next: {who}. {where}{when}. It is in your memory-cord and scratched on your map-hide.",
+  "next_meeting": "Next: {who}, {where}. It is in your memory-cord and scratched on your map-hide.",
   "when": {
     "always": ", day or night",
     "one": ", after the next sleep",

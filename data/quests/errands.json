@@ -73,7 +73,7 @@
    "title": "A Slate at the Flagon",
    "hook": "\"You have an honest face. Can you ask a man for money without starting a fight?\"",
    "ask": "\"{garren_pike} has a slate here as long as his arm. Eighteen, it comes to. I cannot ask him, he is the watch. You can. Or shut it some other way. I only want it wiped.\"",
-   "objective": "Get {garren_pike}'s slate at the Flagon settled: ask him for it, or pay it yourself.",
+   "objective": "Get {garren_pike}'s slate at the Flagon settled. Ask him for the money, or pay it yourself.",
    "days": 8,
    "goal": {},
    "reward": {},
