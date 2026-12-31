@@ -30,6 +30,10 @@ The kinds and ranks are read in the code; what everybody said stands whole below
 
 What had not begun runs on the newer c91375b2 (1231_224201_people-menu7-p4).
 
+**test_town_voices_live on c91375b2: 7 of 10, TV1, TV2 and TV4 red; green on 6cde8006.** He speaks with twenty people in each of three places on two days: **73 of the 120 talks bring nothing of the person's own** (the printed sentence is empty: scholars, priests, merchants and nearly all children), and only 19 of 120 name something one can go and see, where 40 are asked for. TV4: after F5 and F9 nobody of those asked has anything to say.
+**It is the fourth suite with the same finding on this branch** (n_known KN3 and KN4, fallen_ruler FR02 and FR03, this one): the page is short now, and what makes a place sound lived in has gone with it. How much is the ranking, how much is marked told without being said (`_tell_fate`, above) and how much is kept for a next talk that never comes, I have not separated.
+TV7 passes with nine empty strings ("9 told", ["", "", ...]); look whether it still tests anything.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_talk_menu | 2acc5f7c | pass | 443 | 5.7 | 0 |
