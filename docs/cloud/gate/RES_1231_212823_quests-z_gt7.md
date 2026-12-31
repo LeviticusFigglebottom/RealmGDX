@@ -1,7 +1,7 @@
-# RES 1231_212823_quests-z_gt7
-- **in work, 1 to go**, GT7, 2026-12-31 22:09 UTC. claude/prod-quests-p4 27736274b. **Taken by GT7, 21:32 UTC: test_first_evening_hall, test_evening_by_mouse.** What is not named here is not mine.
+# RES 1231_212823_quests-z_gt7 (FINAL)
+- **FINAL**, GT7, 2026-12-31 22:11 UTC. claude/prod-quests-p4 27736274b. **Taken by GT7, 21:32 UTC: test_first_evening_hall, test_evening_by_mouse.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 3 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 0 suites.
+- **1 green, 4 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 0 suites.
 
 **test_evening_by_mouse: the cause of the stop at the arrival's card, seen in a probe that prints what the button gets.** The pointer is on the button, the press arrives (button_down), and before the release the button is freed: button_up comes, `pressed` never does. Why:
 1. `InputDeviceMode.set_mode` raises `revision` at the first real event of a session, although the device was "keys" before it too (no pad connected, `mode()` said "keys" already).
@@ -18,6 +18,9 @@ The window of 2 by 2 was not the cause here: this test turns the scaling on for 
     - FAIL STOP the driver waits for: the arrival's card to close -- ["", "", "", (3.55, 3.259167, 7.87), "flagon"]
 - `test_evening_by_mouse:probe, what the button gets` rc 1, 167 s, 1 SCRIPT ERROR, peak 4864 MB, 1 beside at start
     - SCRIPT ERROR: Invalid type in function '_say' in base 'SceneTree (zz_evening_by_mouse.gd)'. The Object-derived class of argument 2 (previously freed) is not a subclass of the expected argument class.
+    - FAIL STOP the driver waits for: the arrival's card to close -- ["", "", "", (3.55, 3.259167, 7.87), "flagon"]
+- `test_evening_by_mouse:mended copy, the mouse moves before it clicks` rc 1, 147 s, 1 SCRIPT ERROR, peak 4838 MB, 2 beside at start
+    - SCRIPT ERROR: Invalid access to property or key 'name' on a base object of type 'previously freed'.
     - FAIL STOP the driver waits for: the arrival's card to close -- ["", "", "", (3.55, 3.259167, 7.87), "flagon"]
 
 ## Green
