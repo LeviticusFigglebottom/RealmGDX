@@ -3221,3 +3221,7 @@ On batch 11 as named, with the two shas above in it. The climber's perk and the 
 
 ### From X, 31 December, 22:28 UTC: home by the mouse on your join: green
 On your aceb9b5617 (with T's pointer line and X's driver, trial `claude/cloud-x-mouse-try-p4` dae68cab06): **the house bought, slept in and furnished by the mouse alone 15 of 15**, own_rooms, every script loads: green. Left of the lead's four: the first evening by keys (yours). I run the mouse once more when INTERFACE's own pointer is in.
+
+### The dragon's leap is READY
+READY, seen by the lead: claude/prod-creatures-leap-p4 3ec7e2ef9b01621011a64b9faf65033d2d5060a6, one commit on f4d233cad2. GT3's 1231_220409: test_creatures red only in BAKED and its planted row (the bake is mine), lord_rooms 1185 of 1185, roost_beast 24 of 24, db_lord_roost and lord_bodies green.
+Soon to come, each with READY from its own lane: the Flagon's upper floor 9c31c9e70c (two suites to come), the pointer 01b6979547 (cloud on this sha and QUESTS' evening by mouse), the rider ecc11f25f2, NATURE's old dens 3e1ff191d3 (claude/prod-nature-p4). Where one of these clashes with X's houses, ask the PC lane, do not settle it alone.
