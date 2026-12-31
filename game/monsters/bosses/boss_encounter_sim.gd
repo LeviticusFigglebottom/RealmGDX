@@ -27,6 +27,8 @@ extends RefCounted
 ##
 ## Strictly MULTIPLAYER_READY: ZERO player singletons, ZERO raw RNG, ZERO `var_to_bytes`.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
+
 const SCHEMA_FORMAT := "realm-boss-encounter-sim/1"
 const SCHEMA_VERSION := 1
 const BPS_BASE := 10000
@@ -1595,9 +1597,7 @@ func claim_relic(
 	_surface_boss_triumph_notice(
 		b,
 		player_slot,
-		"%s claimed historical relic '%s' [%s] after slaying %s!" % [
-			String(sl["name"]), relic_name, affix_name, boss_name
-		]
+		ScreenWords.w("notice.relic_taken", {"by": String(sl["name"]), "relic": relic_name, "boss": boss_name})
 	)
 	if chronicle != null and chronicle.has_method(&"get_tick"):
 		current_tick = maxi(current_tick, int(chronicle.call(&"get_tick")))
@@ -2035,9 +2035,7 @@ func _finalize_boss_defeat(b: Dictionary, slayer_slot: int, chronicle: Object) -
 	_surface_boss_triumph_notice(
 		b,
 		slayer_slot,
-		"Triumph at %s! %s has been slain by %s!" % [
-			String(b["anchor_settlement_name"]), String(b["name"]), String(sl.get("name", "Hero"))
-		]
+		ScreenWords.w("notice.boss_fell", {"place": String(b["anchor_settlement_name"]), "boss": String(b["name"]), "by": String(sl.get("name", "Hero"))})
 	)
 	_log_event(bid, "boss_defeated", {
 		"slayer_slot": slayer_slot,
@@ -2082,8 +2080,11 @@ func _surface_boss_triumph_notice(b: Dictionary, _actor_slot: int, text: String)
 		return
 	var sid := int(b["anchor_settlement_id"])
 	for sl: int in notice_feed.slot_ids():
-		# Immediate on-screen triumph toast + journal entry via canonical `deed.Defeat` (`urgency: "now"`)
-		notice_feed.push_deed(sl, "Defeat", _make_notice_ctx(sid, 0.98, text, true))
+		# On-screen triumph toast + journal entry via canonical `deed.Defeat` (`urgency: "now"`). A boss killed live has had
+		# its end told by the fight itself (DbBossLive): the journal has it, and no second box comes up over the first.
+		var now := _make_notice_ctx(sid, 0.98, text, true)
+		now["told"] = String(b.get("live_key", "")) != ""
+		notice_feed.push_deed(sl, "Defeat", now)
 		# Settlement arrival news + Chronicle record via `event.FellInBattle` (`next_visit`) & `event.SiteCleared`
 		notice_feed.push_event(sl, "FellInBattle", _make_notice_ctx(sid, 0.95, text, true))
 		notice_feed.push_event(sl, "SiteCleared", _make_notice_ctx(sid, 0.95, text, true))

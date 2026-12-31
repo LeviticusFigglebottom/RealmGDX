@@ -220,6 +220,10 @@ static func title(it: ItemModel) -> String:
 	if not is_instance_valid(it):
 		return ""
 	var n := it.display_name.strip_edges()
+	if it.custom_name == "":               # "(Slew ..., yr 1)": the deed is told on its card (ItemCard.story), not in its name
+		var deed := n.find(" (Slew ")
+		if deed > 0:
+			n = n.left(deed)
 	return SpellBinding.titled(it, n.substr(0, 1).to_upper() + n.substr(1)) if n != "" else "Something"   # cloud SK magic: with the spell bound in it
 
 
