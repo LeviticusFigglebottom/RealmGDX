@@ -8,6 +8,8 @@ extends SceneTree
 ##   OB4  what the house sells is paid for once, on that page
 ##   OB5  the bed is still asked for on the first card, and the night passes
 ##   OB6  every inn of the world, villages too: at its door the key finds that house, by its own name and keeper, and no other
+##   OB7  at the dice, with a guest one step beside the table: whom he looks at has the key, and the table when he looks at that
+##   PLANTED (`plant=table_first`: the table has it from 30 degrees off, as it had): OB7 is red
 ##   PLANTED (`plant=drawn_house`: the name is drawn as it was; `plant=two_bars`: the second place beside the bar): OB1 and OB2 are red
 ##   godot --headless --path game --script res://tests/townlife/test_n_own_bar.gd [-- seed=1 plant=drawn_house]
 
@@ -113,6 +115,7 @@ func _the_house(when: String) -> void:
 
 func _go() -> void:
 	TownLife.planted = _arg("plant", "")
+	ValleyFamily.planted_table_first = _arg("plant", "") == "table_first"
 	QP.FD.rooms = RoomsSwitch.NEW_JOURNEYS
 	p = QP.new(self, "own_bar")
 	var booted: bool = await p.boot_clicks("guided", int(_arg("seed", "1")))
@@ -165,10 +168,52 @@ func _go() -> void:
 	await p.close_all()
 	_ok("OB5", p.tick() - t0 >= 300 and absf(TownLife.hour_of(p.v) - 7.0) < 0.6, "the bed is asked for on the first card, and he wakes at first light", [said, p.tick() - t0, p.clock_str()])
 	_every_inn()
+	await _beside_the_dice()
 	print("INFO engine errors: %d %s" % [p.trap.count, p.trap.lines.slice(0, 12)])
 	print("THE HOUSE'S OWN BAR: %d/%d passed" % [_n - _fails, _n])
 	OS.remove_logger(p.trap)
 	quit(1 if _fails > 0 else 0)
+
+
+## HARNESS: he and one guest are set down by the table, the guest held there; the look and E are his.
+func _beside_the_dice() -> void:
+	var fam := ValleyFamily.of(p.v)
+	var res: ValleyResidents = p.v.ai_director.residents
+	var tb := fam.table_pos
+	var mid: Vector3 = FlagonDoor.of(p.v).entry()["room_center"]
+	var who: ValleyResidents.Agent = null
+	for a: ValleyResidents.Agent in res.agents:
+		if a.key != "marta_quillfeather" and int(p.v.session.deeds.person_by_key(StringName(a.key))) != 0:
+			who = a
+			break
+	var way := Vector3(mid.x - tb.x, 0.0, mid.z - tb.z).normalized()
+	await p.teleport(tb + way * 1.35)
+	var me: Vector3 = p.v.player_actor.global_position
+	var to := Vector3(tb.x - me.x, 0.0, tb.z - me.z)
+	var got: Array = []
+	for side: float in [1.0, -1.0]:
+		var at := me + to.normalized().rotated(Vector3.UP, deg_to_rad(26.0 * side)) * (to.length() + 0.2)
+		res.external_hold[who.eid] = {"talk": {}}
+		who.pos = Vector3(at.x, me.y, at.z)
+		who.phase = ValleyResidents.PH_AT
+		p.look_at(who.pos)
+		await p.frames(70)
+		var words: String = p.hud_prompt()
+		await p.key("E")
+		await p.frames(30)
+		var talks := ValleyTalk.of(p.v).is_open() and ValleyTalk.of(p.v).talking_key == who.key
+		got.append([words, talks, p.panel()])
+		await p.close_all()
+		await p.frames(10)
+	_ok("OB7", got.all(func(g: Array) -> bool: return bool(g[1])), "he looks at the guest beside the table: E speaks with them", got)
+	p.look_at(tb)
+	await p.frames(70)
+	var said: String = p.hud_prompt()
+	await p.key("E")
+	await p.frames(20)
+	_ok("OB7", fam.card_open(), "he looks at the table: E opens the dice", [said, p.panel()])
+	await p.close_all()
+	res.external_hold.erase(who.eid)
 
 
 ## At the door of every inn and tavern of the world the nearest place of a house is that house's, and its words are its own.

@@ -34,7 +34,9 @@ var after: Dictionary = {}
 var loot_world: Dictionary = {}
 var loot_slots: Dictionary = {}      # player_slot (int) -> SiteLootBook slot row
 ## The plans of the sites that have a record (SiteKept): site_id -> {rev, plan}; written as "plans" only when there is one.
+## `away` true in a row: its kind's mod is off and another plan stands there (SiteKept.lay).
 var kept: Dictionary = {}
+var moved: Dictionary = {}           # site_id -> true: since this save was made its plan has given way to another, or come back (not saved)
 
 
 ## Registers the adapter on `session.game_session` (idempotent); null when the session has none.
@@ -307,6 +309,7 @@ func load_shared_dict(d: Variant) -> Dictionary:
 	var dd: Dictionary = d
 	loot_world = SiteLootBook.clean_world(dd.get("loot", {}))   # cloud DB loot
 	kept = {}
+	moved = {}
 	var ks: Variant = dd.get("plans", {})
 	if ks is Dictionary:
 		for id2: Variant in (ks as Dictionary).keys():
@@ -315,6 +318,8 @@ func load_shared_dict(d: Variant) -> Dictionary:
 				var kr := {"rev": int((k as Dictionary).get("rev", 1))}
 				if (k as Dictionary).get("plan") is String:
 					kr["plan"] = String(k.plan)
+				if (k as Dictionary).get("away") is bool and bool(k.away):
+					kr["away"] = true
 				kept[String(id2)] = kr
 	if dd.is_empty():
 		shared = {}

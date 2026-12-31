@@ -239,12 +239,14 @@ func choose(id: String) -> Dictionary:
 				return {"ok": false, "line": needs.say("short")}
 			needs.serve_stew(slot)
 			hero.vitals.hp = minf(hero.vitals.max_hp, hero.vitals.hp + num("stew_mends"))
+			WorldAudioBridge.told(_lv(), "hand.mug")
 			return {"ok": true, "line": ScreenWords.w("valley.hall.stew_eaten")}
 		"ale":
 			if not needs._charge(slot, int(num("ale_cp"))):
 				return {"ok": false, "line": needs.say("short")}
 			_lv().session.submit_sim_command(slot, &"needs_consume", {"kind": "drink", "amount": 40.0})
 			hero.vitals.stamina = minf(hero.vitals.max_stamina, hero.vitals.stamina + num("ale_wind"))
+			WorldAudioBridge.told(_lv(), "hand.drinks")
 			return {"ok": true, "line": ScreenWords.w("valley.hall.ale_drunk")}
 		"round":
 			if not needs._charge(slot, int(num("round_cp"))):

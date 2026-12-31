@@ -98,7 +98,7 @@ static func save_of(session: Object) -> SiteDungeonSave:
 ## Level `level` of `plan`, ready to mount: the built dict with the blocker ids in `opened` cleared, its walk lint
 ## (reach kept), occupants and lights, and (on the same worker) the collision faces per chunk and, with
 ## `want_vis`, the whole-volume mesh. Touches no node and no session state.
-static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool, slain: Array = [], delve: Dictionary = {}) -> Dictionary:
+static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool, slain: Array = [], delve: Dictionary = {}, tick := -1) -> Dictionary:
 	var built := SiteDungeonBuilder.build_level(plan, level)
 	SiteLive.site(plan)   # cloud DB: the rooms' furnishing, clues and puzzles, made here on the worker, not on the frame that first asks
 	var cleared := {}
@@ -107,6 +107,10 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 			cleared[String(id)] = true
 	SitePuzzlePieces.lay(built, plan, level)   # the puzzles' bells, levers and weights, before the walk is measured round them
 	SitePuzzleShapes.warm(built, plan)
+	# The volume is finished: its faces and meshes are made beside the walk and the occupants, which only read it too.
+	var shell := {}
+	var rounds: Array[PackedVector4Array] = rounds_of(built, local_off_of((built["volume"] as VoxelVolume).get_size()))
+	var shell_task := WorkerThreadPool.add_task(ValleySiteDungeons._shell_of.bind(built["volume"], want_vis, shell, rounds), true, "site dungeon shell")   # l10n: ok (a task's name in the profiler)
 	var walk := SiteDungeonWalk.lint(built, plan, level, {keep_reach = true})
 	var reach: Dictionary = walk.get("reach", {})
 	# cloud DB: the journey's delve setting sizes the packs (and the party that goes down together); {} as before
@@ -114,6 +118,8 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	occ["occupants"] = DbBossBook.own_body(occ.get("occupants", []), plan)   # cloud DB: a boss with a figure of his own
 	var posts := SitePostsLive.lay(plan, level, built, reach, occ.get("occupants", []), delve)   # cloud DB: what this level asks him to decide (POSTS.md)
 	occ["occupants"] = posts.rows
+	if tick >= 0 and DungeonWatch.kept(plan):
+		occ["occupants"] = DungeonWatch.away(occ.get("occupants", []) as Array, int(plan.get("seed", 1)) * 31 + level, tick)   # those out for food
 	var fielded := field_roster(occ.get("occupants", []), slain)
 	var best_seed := (int(plan.get("seed", 1)) * 31 + level) & 0x7fffffff
 	var best_pre := DungeonBestiary.plan_data(built, reach, best_seed, fielded.roster) if not (fielded.roster as Array).is_empty() else {}
@@ -122,16 +128,8 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	var vol: VoxelVolume = built["volume"]
 	var sz := vol.get_size()
 	var off := local_off_of(sz)
-	var faces: Array = []
-	for cz in range(0, sz.z, CHUNK):
-		for cx in range(0, sz.x, CHUNK):
-			faces.append(vol.build_collision(Vector2i(cx, cz), Vector2i(mini(sz.x, cx + CHUNK), mini(sz.z, cz + CHUNK)), S, off))
-	var meshes: Array = []
 	if want_vis:
 		DungeonBestiary.warm(fielded.roster)       # the first sight of a species builds its model: 2.3 s in the frame
-		for cz in range(0, sz.z, VIS_CHUNK):
-			for cx in range(0, sz.x, VIS_CHUNK):
-				meshes.append(vis_mesh(vol, Vector2i(cx, cz), off))
 	# The level's pools and flooded runs: a water field of their own (the barrow's kind), so swimming, drowning and
 	# wet feet work there; drawn as the barrow's water is, dry columns sunk out of sight while meshing.
 	var wf: RefCounted = null
@@ -151,25 +149,50 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 				wf.set("levels", sunk)
 				wm = wf.call(&"build_liquid_mesh", 8)
 				wf.set("levels", wet)
+	WorkerThreadPool.wait_for_task_completion(shell_task)
 	return {
 		water_field = wf, water_mesh = wm,
 		built = built, level = level, cleared = cleared, local_off = off,
 		walk_ok = bool(walk.get("ok", false)),
 		reach_n = reach.size(), occupants = occ.get("occupants", []), occupants_ok = bool(occ.get("ok", false)),
-		lights = SiteDungeonLights.plan(built), faces = faces, meshes = meshes,
+		lights = SiteDungeonLights.plan(built), faces = shell.faces, meshes = shell.meshes,
 		reach = reach, roster = fielded.roster, pack_bodies = fielded.pack_bodies, best_seed = best_seed, best_pre = best_pre,
 		delve = delve, posts = posts,
 	}
 
 
+## The collision faces per chunk and, with `want_vis`, the drawn pieces of a finished level, into `out`.
+static func _shell_of(vol: VoxelVolume, want_vis: bool, out: Dictionary, rounds: Array[PackedVector4Array]) -> void:
+	var sz := vol.get_size()
+	var off := local_off_of(sz)
+	var faces: Array = []
+	for cz in range(0, sz.z, CHUNK):
+		for cx in range(0, sz.x, CHUNK):
+			faces.append(vol.build_collision(Vector2i(cx, cz), Vector2i(mini(sz.x, cx + CHUNK), mini(sz.z, cz + CHUNK)), S, off))
+	var meshes: Array = []
+	if want_vis:
+		for cz in range(0, sz.z, VIS_CHUNK):
+			for cx in range(0, sz.x, VIS_CHUNK):
+				meshes.append(vis_mesh(vol, Vector2i(cx, cz), off, null, rounds))
+	out["faces"] = faces
+	out["meshes"] = meshes
+
+
 ## The drawn piece of the level whose first column is `at` (VIS_CHUNK a side), null when it is empty. What sways (roots, moss,
 ## webs) is one surface with the stone: indoors both wear the same material (_dress_mesh), and each piece was drawn in two calls.
 ## With `glows` given, what glows goes there instead of into the piece (glow_piece).
-static func vis_mesh(vol: VoxelVolume, at: Vector2i, off: Vector3, glows: MeshKit.Batch = null) -> ArrayMesh:
+static func vis_mesh(vol: VoxelVolume, at: Vector2i, off: Vector3, glows: MeshKit.Batch = null, rounds: Array[PackedVector4Array] = []) -> ArrayMesh:
 	var sz := vol.get_size()
 	var bt := MeshKit.Batch.new()
 	var recs: Array = vol.mesh_surfaces(at, Vector2i(mini(sz.x, at.x + VIS_CHUNK), mini(sz.z, at.y + VIS_CHUNK)), S, off, true)
+	var near: Array[PackedVector4Array] = []               # most pieces hold no stretch of a round wall
+	var at0 := (Vector2(at) + Vector2(off.x, off.z)) * S
+	for r: PackedVector4Array in rounds:
+		if Rect2(at0, Vector2.ONE * VIS_CHUNK * S).intersects(Rect2(r[0].x - r[0].z, r[0].y - r[0].w, 2.0 * r[0].z, 2.0 * r[0].w).grow(2.0 * S)):
+			near.append(r)
 	for rec: Array in recs:
+		if not near.is_empty():
+			_even_ring(rec[0] as Array, vol, off, near)
 		bt.add_arrays(rec[0] as Array, Transform3D.IDENTITY, bool(rec[1]))
 	if is_instance_valid(glows):
 		bt.move_glow_to(glows)
@@ -307,9 +330,10 @@ func prefetch(slot: int, level := -1) -> bool:
 	var opened := open_ids(save, String(site.site_id))
 	var want_vis := bool(world.get(&"build_visuals_enabled"))
 	var delve := DelveLive.profile_for_world(world)   # cloud DB: the journey's delve setting, read on the main thread
+	var tick := _tick()
 	var out: Array = [{}]
 	var task := WorkerThreadPool.add_task(func() -> void:
-		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain, delve),
+		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain, delve, tick),
 		true, "site dungeon level")
 	jobs[lv] = {level = lv, plan = plan, task = task, out = out, slain = slain, steps = null, ctx = {}, ready = false}
 	return true
@@ -518,13 +542,15 @@ func _assembly(slot: int, prep: Dictionary, ctx: Dictionary) -> Array:
 		if not (faces[i] as PackedVector3Array).is_empty():
 			steps.append(["shape", _as_shape.bind(body, i, faces[i])])
 	var meshes: Array = prep.get("meshes", [])
+	var rounds := rounds_of(prep.built, prep.local_off)
+	var wide := ((prep.built as Dictionary).volume as VoxelVolume).get_size().x
 	if not meshes.is_empty():
 		var vis := Node3D.new()
 		vis.name = "DungeonVisuals"
 		n.add_child(vis)
 		for i2 in meshes.size():
 			if meshes[i2] != null:
-				steps.append(["mesh", func() -> void: vis.add_child(_vis_node(i2, meshes[i2], world.get(&"dungeon_view")))])
+				steps.append(["mesh", func() -> void: vis.add_child(mark_rounds(_vis_node(i2, meshes[i2], world.get(&"dungeon_view")), i2, wide, rounds, prep.local_off))])
 		steps.append(["dressing", _as_dressing.bind(vis, prep)])
 		if prep.get("water_mesh", null) != null:
 			steps.append(["water", _as_water.bind(n, prep)])
@@ -595,6 +621,9 @@ func _as_occupants(slot: int, n: Node3D, prep: Dictionary, ctx: Dictionary) -> v
 	DelveNumbers.dweller_band(best.occupants, int(here_plan.get("tier", 1)), "site_%s#0" % SiteDungeonSave.pack_key(DbBossBook.boss_pack(here_plan)))
 	DelveNumbers.sense_floor(best.occupants)    # cloud DB: a body without sight feels who stands by it
 	DelveNumbers.weapon_floor(best.occupants)   # cloud DB: a haunting feels steel a little (site_rules weapon_floor)
+	best.light_here = _light()
+	if _tick() >= 0 and DungeonWatch.kept(here_plan):
+		DungeonWatch.on_the_hour(best, prep.built as Dictionary, int(here_plan.get("seed", 1)) * 31 + int(prep.level), _tick(), DungeonWatch.keepers(prep.occupants as Array))
 	best.combat_hit.connect(_on_site_hit.bind(slot))
 	ctx.bestiary = best
 
@@ -628,6 +657,8 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 	if view is InteriorView:
 		(view as InteriorView).blocks[slot] = _whole_things(built, off, root.transform * Transform3D(Basis.IDENTITY, rel), works)
 	slots[slot]["lines"] = _put_ladders(n, built, off)
+	if _light() != null:
+		_light().set_group("d%d" % slot, rule_lights(prep.lights, off, ValleyWorld.dungeon_origin(slot)))
 	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
 	var boss := DbBossLive.make(self, slot, prep, site, ctx.bestiary, world.get(&"session"))
 	if boss != null:
@@ -664,6 +695,7 @@ static func _put_ladders(n: Node3D, built: Dictionary, off: Vector3) -> Array:
 	var out: Array = []
 	for l: Dictionary in built.get("ladders", []):
 		var c := ClimbLine.put(n, ((l.foot as Vector3) + off) * S, ((l.top as Vector3) + off) * S, -(l.face as Vector3), &"ladder", float(l.w) * S, float(l.rung))
+		c.stuff = StringName(String(l.get("stuff", "iron")))      # (SiteDungeonBuilder._rungs lays them of iron)
 		c.top_out = bool(l.down)                    # a shaft down is entered over its edge; one that leads up ends in the dark
 		if float((l.foot as Vector3).y) < 0.0:
 			_put_well(n, built, off, l)
@@ -725,6 +757,125 @@ static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
 	mi.name = "Vis_%d" % i
 	mi.mesh = mesh
 	_dress_mesh(mi, view)
+	return mi
+
+
+## The round rooms of a level: [[middle x, z, half x, half z], [floor, ceiling, 1 with eight sides, 0]] each, in the mesh's metres.
+static func rounds_of(built: Dictionary, off: Vector3) -> Array[PackedVector4Array]:
+	var out: Array[PackedVector4Array] = []
+	for r: Dictionary in (built.get("rooms", {}) as Dictionary).values():
+		var shape := String(r.get("shape", ""))
+		if not (shape in ["round", "tower", "octagon"]):
+			continue
+		var lo := (Vector3(r.lo as Vector3i) + off) * S
+		var hi := (Vector3(r.hi as Vector3i) + off) * S
+		out.append(PackedVector4Array([Vector4((lo.x + hi.x) * 0.5, (lo.z + hi.z) * 0.5, (hi.x - lo.x) * 0.5, (hi.z - lo.z) * 0.5),
+			Vector4((float(r.floor_y) + off.y) * S, hi.y, 1.0 if shape == "octagon" else 0.0, 0.0)]))
+	return out
+
+
+## Whether an upright face with its middle at `p` and facing `n` belongs to the ring of round room `r` (as interior_cut.gdshader has it).
+static func on_ring(p: Vector3, n: Vector3, r: PackedVector4Array) -> bool:
+	if p.y < r[1].x or p.y > r[1].y:
+		return false
+	var d := Vector2(p.x - r[0].x, p.z - r[0].y)
+	var h := Vector2(r[0].z, r[0].w)
+	if absf(d.x) > h.x + 2.0 * S or absf(d.y) > h.y + 2.0 * S:
+		return false
+	var past := 0.0
+	var g := Vector2.ZERO
+	if r[1].z > 0.5:
+		if (absf(n.x) > 0.5 and absf(d.x) > h.x - 0.5 * S) or (absf(n.z) > 0.5 and absf(d.y) > h.y - 0.5 * S):
+			return false
+		g = Vector2(signf(d.x), signf(d.y)) / h
+		past = (absf(d.x) / h.x + absf(d.y) / h.y - 1.42) / g.length()
+	else:
+		g = d / (h * h)
+		var q := (d / h).length()
+		past = (q - 1.0) * q / maxf(g.length(), 0.001)
+	return absf(past) <= 1.6 * S and Vector2(n.x, n.z).dot(g) <= 0.0
+
+
+static func _full(vol: VoxelVolume, v: Vector3i) -> bool:
+	return vol.get_voxel(v.x, v.y, v.z) != 0
+
+
+## The mesher's corner shading (AO_LEVEL in gdx/src/voxel_volume.cpp) darkens the inner end of every step of a round wall: ribs, whatever the
+## light. On the ring's own faces the next step is taken out of it again; what floor, ceiling and things beside give stays.
+const CORNER_SHADE: Array[float] = [0.5, 0.68, 0.84, 1.0]
+static func _even_ring(a: Array, vol: VoxelVolume, off: Vector3, rounds: Array[PackedVector4Array]) -> void:
+	var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var ns: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var cs: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var uv2: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var hit := false
+	for t in range(0, ix.size() - 2, 3):                  # by triangle: half a face spans it all, its other half may lie anywhere in the list
+		var c0 := cs[ix[t]].g
+		if c0 == cs[ix[t + 1]].g and c0 == cs[ix[t + 2]].g:
+			continue
+		var n := ns[ix[t]]
+		if absf(n.y) > 0.5:
+			continue
+		var lo := vs[ix[t]]
+		var hi := lo
+		for k in range(1, 3):
+			lo = lo.min(vs[ix[t + k]])
+			hi = hi.max(vs[ix[t + k]])
+		if (hi - lo).length_squared() > 2.5 * S * S:      # (run together by the mesher: evenly shaded)
+			continue
+		var mid := (lo + hi) * 0.5
+		var here := false
+		for r: PackedVector4Array in rounds:
+			here = here or on_ring(mid, n, r)
+		if not here:
+			continue
+		var front := Vector3i((mid / S - off + n * 0.5).floor())
+		for k2 in 3:
+			var v := ix[t + k2]                           # (the corner may be other faces' too: a mended one is a new corner)
+			var d := vs[v] - mid
+			var along := Vector3i(0, 0, int(signf(d.z))) if absf(n.x) > 0.5 else Vector3i(int(signf(d.x)), 0, 0)
+			var up := Vector3i(0, int(signf(d.y)), 0)
+			var a1 := int(_full(vol, front + along))
+			var a2 := int(_full(vol, front + up) or front.y + up.y < 0)
+			var ac := int(_full(vol, front + along + up) or front.y + up.y < 0)
+			if a1 == 0 and (ac == 0 or a2 == 1):
+				continue
+			var gain := CORNER_SHADE[1 if a2 == 1 else 3] / CORNER_SHADE[0 if a1 + a2 == 2 else 3 - a1 - a2 - ac]
+			var c := cs[v]
+			ix[t + k2] = vs.size()
+			vs.append(vs[v])
+			ns.append(n)
+			cs.append(Color(c.r * gain, c.g * gain, c.b * gain, c.a))
+			uv.append(uv[v])
+			uv2.append(uv2[v])
+			hit = true
+	if hit:
+		a[Mesh.ARRAY_VERTEX] = vs
+		a[Mesh.ARRAY_NORMAL] = ns
+		a[Mesh.ARRAY_COLOR] = cs
+		a[Mesh.ARRAY_TEX_UV] = uv
+		a[Mesh.ARRAY_TEX_UV2] = uv2
+		a[Mesh.ARRAY_INDEX] = ix
+
+
+## Tells drawn piece `i` of a level `wide` voxels across which round rooms' walls it holds (interior_cut.gdshader, round_a and round_b).
+static func mark_rounds(mi: MeshInstance3D, i: int, wide: int, rounds: Array[PackedVector4Array], off: Vector3) -> MeshInstance3D:
+	var row := ceili(float(wide) / VIS_CHUNK)
+	var x0 := (float(posmod(i, row) * VIS_CHUNK) + off.x) * S
+	var z0 := (float(floori(float(i) / float(row)) * VIS_CHUNK) + off.z) * S
+	var w := VIS_CHUNK * S
+	var n := 0
+	for r: PackedVector4Array in rounds:
+		var a := r[0]
+		if a.x + a.z < x0 or a.x - a.z > x0 + w or a.y + a.w < z0 or a.y - a.w > z0 + w:
+			continue
+		if n == 2:
+			break
+		mi.set_instance_shader_parameter(&"round_a" if n == 0 else &"round_b", a)
+		mi.set_instance_shader_parameter(&"round_a_up" if n == 0 else &"round_b_up", r[1])
+		n += 1
 	return mi
 
 
@@ -808,6 +959,18 @@ func unmount(slot: int) -> void:
 		for rb: AABB in st.get("view_rooms", []):
 			(view as InteriorView).rooms.erase(rb)
 	slots.erase(slot)
+	if _light() != null:
+		_light().drop_group("d%d" % slot)
+
+
+## The level's lights as the rules know them (LightHere): a fire is 1, the soft light that keeps a room from being black
+## next to nothing, so that who stands between two fires stands in the dark.
+static func rule_lights(lights: Array, off: Vector3, origin: Vector3) -> Array:
+	var out: Array = []
+	for l: Dictionary in lights:
+		var soft := String(l.kind) == "fill" or String(l.kind) == "way"
+		out.append({pos = origin + ((l.pos as Vector3) + off) * S, reach_m = float(l.range), strength = 0.12 if soft else clampf(float(l.energy) / 3.0, 0.15, 1.0)})
+	return out
 
 
 ## Nobody is left in slot `slot` (its player went out, or was carried out from below): a deeper level is put away, so the
@@ -828,6 +991,29 @@ func clear() -> void:
 	_let_be.clear()
 	for s: Variant in slots.keys():
 		unmount(int(s))
+
+
+## How bright it is where, for the rules; null in a world that does not keep it (the proof bots').
+func _light() -> LightHere:
+	return world.get(&"light_here") as LightHere if is_instance_valid(world) else null
+
+
+## The world's minute; -1 where there is no world's time (some tests).
+func _tick() -> int:
+	var se: Variant = world.get(&"session") if is_instance_valid(world) else null
+	return int((se as ValleySession).chronicle.call(&"get_tick")) if se is ValleySession and (se as ValleySession).chronicle != null else -1
+
+
+## At a bell the watch changes in the levels that stand (DungeonWatch).
+func change_watch() -> void:
+	var tick := _tick()
+	if tick < 0:
+		return
+	for s: Variant in slots:
+		var st: Dictionary = slots[s]
+		var b: Variant = st.get("bestiary", null)
+		if b is DungeonBestiary and is_instance_valid(b) and DungeonWatch.kept(st.plan as Dictionary):
+			DungeonWatch.on_the_hour(b as DungeonBestiary, st.built as Dictionary, int((st.plan as Dictionary).get("seed", 1)) * 31 + int(st.level), tick, DungeonWatch.keepers(st.occupants as Array))
 
 
 func has_site(slot: int) -> bool:
@@ -1353,6 +1539,8 @@ func sync_blockers(slot: int) -> Array:
 						for cx in range(floori(float(lo.x - 1) / CHUNK), floori(float(hi.x) / CHUNK) + 1):
 							chunks[Vector2i(maxi(cx, 0), maxi(cz, 0))] = true
 	if not done.is_empty():
+		if _light() != null:
+			_light().walls_changed("d%d" % slot)
 		_rebuild_chunks(slot, chunks.keys())
 	return done
 
@@ -1397,12 +1585,12 @@ func _rebuild_chunks(slot: int, chunks: Array) -> void:
 			continue
 		var i := v.y * vis_row + v.x
 		var mi := vis.get_node_or_null(NodePath("Vis_%d" % i)) as MeshInstance3D
-		var m := vis_mesh(vol, v * VIS_CHUNK, off)
+		var m := vis_mesh(vol, v * VIS_CHUNK, off, null, rounds_of(st.built, off))
 		if m == null:
 			if mi != null:
 				mi.queue_free()
 		elif mi == null:
-			vis.add_child(_vis_node(i, m, world.get(&"dungeon_view")))
+			vis.add_child(mark_rounds(_vis_node(i, m, world.get(&"dungeon_view")), i, sz.x, rounds_of(st.built, off), off))
 		else:
 			mi.mesh = m
 			_dress_mesh(mi, world.get(&"dungeon_view"))

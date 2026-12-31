@@ -58,6 +58,17 @@ func _is_held(q: Vector2, rad: float) -> bool:
 	return false
 
 
+## Is a piece of dead ground within so many metres of a settlement's edge that its people would look on it (data `far_from_homes`)?
+func _too_near_homes(kind: String, q: Vector2, rad: float) -> bool:
+	var way := float((data.get("far_from_homes", {}) as Dictionary).get(kind, 0.0))
+	if way <= 0.0 or not bool(snow.get(&"late")):          # an older journey keeps the pieces it was begun with
+		return false
+	for rec: Dictionary in design.settlement_recs:
+		if (rec["pos"] as Vector2).distance_to(q) < float(rec.get("radius", 0.0)) + way + rad:
+			return true
+	return false
+
+
 static func _draw(w: Dictionary, u: float) -> String:
 	var ks := w.keys()
 	ks.sort()
@@ -110,6 +121,8 @@ func _choose(i: int, j: int) -> Dictionary:
 		var kind := _draw(table, fposmod(u + 0.382 * float(t), 1.0))
 		var rad := float((data["radius"] as Dictionary).get(kind, 4.0))
 		var q := p
+		if _too_near_homes(kind, q, rad):
+			continue
 		if _is_held(q, rad) or roadside.spot_refusal(q, rad) != "" or not _even(q, rad):
 			continue
 		return {"kind": kind, "pos": q, "yaw": NatureDesign.h2(i, j, nature.sd + 8603) * TAU, "radius": rad, "key": int(g["key"]), "biome": id, "dress": _dress(id, q)}

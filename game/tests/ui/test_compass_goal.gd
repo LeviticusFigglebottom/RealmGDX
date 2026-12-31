@@ -19,6 +19,8 @@ extends SceneTree
 ##   CG13 the window of the map, journal, inventory, market and crafting pages fits the screen at its first opening (a real window only)
 ##   CG15 the banner over the goal and the mark of a locked foe stand on their places, talk over a head and the prompt's side too, at four sizes (a real window only)
 ##   CG16 the banner hangs 30 to 40 cm over a head, small or tall; CG17 the key goes to the person the step asks for
+##   CG20 one mark leads: before a riddle the paces stand under its stone, the way out is a small sign, named to him who looks
+##        towards it; no letter of the sky stands under a mark; planted: a stone that does not lead
 ##   CG18 with no quest followed, the mark is the way to a story that asks for him (ValleyHUD.goal_point)
 ##   CG14 every side of the sky the guided day names is the true one
 ## The planted fault (`-- --planted`) turns the ribbon's north a few degrees: CG1 must fail;
@@ -160,6 +162,39 @@ func _sides_of_the_sky() -> void:
 	u.check(named >= 15 and wrong.is_empty(), "CG14: %d words for a side of the sky, all true" % named, wrong)
 
 
+func _one_mark_leads() -> void:
+	var r := ((v.hud.get(&"_compass_ribbon") as Object).get_script() as GDScript).new() as Control
+	root.add_child(r)
+	var mark := func(deg: float, more: Dictionary) -> Dictionary: return {"bearing": deg_to_rad(deg), "dist_m": 40.0, "level": 0, "out": false, "leads": false}.merged(more, true)
+	var shown := func(goal: Dictionary, pin: Dictionary, look_deg: float) -> Array:
+		r.call(&"set_goals", goal, pin)
+		r.call(&"set_heading", deg_to_rad(-look_deg), [])
+		r.queue_redraw()
+		await _frames(3)
+		return [(r.get(&"said") as Array).duplicate(), (r.get(&"letters") as Dictionary).duplicate()]
+	var out: Dictionary = mark.call(270.0, {"out": true, "dist_m": 12.0})
+	var stone: Dictionary = mark.call(315.0, {"leads": true})
+	var at_stone: Array = await shown.call(out, stone, 315.0)
+	u.check(at_stone[0] == ["40 paces"] and not (at_stone[1] as Dictionary).has("NW") and (at_stone[1] as Dictionary).has("N"), "CG20: he looks at the stone: its paces alone, and no letter under it", at_stone)
+	r.call(&"apply", 1.0, ValleyHUD.INK_DARK_PLACE, ValleyHUD.GILT_DARK_PLACE)      # as the HUD dresses it below ground
+	await shown.call(out, stone, 315.0)
+	u.check(r.get(&"pin_ink") == ValleyHUD.GILT, "CG20: below ground the stone is drawn in the task's gilt", r.get(&"pin_ink"))
+	(r.get_script() as GDScript).set(&"planted_blue_task", true)
+	await shown.call(out, stone, 315.0)
+	u.check(r.get(&"pin_ink") == ValleyHUD.GILT_DARK_PLACE, "CG20 planted: in the dark place's steel, as before", r.get(&"pin_ink"))
+	(r.get_script() as GDScript).set(&"planted_blue_task", false)
+	var at_out: Array = await shown.call(out, stone, 270.0)
+	u.check(at_out[0] == ["Way out, 12 paces"] and not (at_out[1] as Dictionary).has("W"), "CG20: he looks towards the way out: it is named", at_out)
+	var between: Array = await shown.call(out, stone, 285.0)
+	u.check(between[0] == ["40 paces"], "CG20: beside it, it is a small sign without a word", between)
+	var quest: Dictionary = mark.call(300.0, {"dist_m": 70.0})
+	var both: Array = await shown.call(quest, stone, 300.0)
+	u.check(both[0] == ["40 paces"], "CG20: his quest is down here too: the stone before him leads", both)
+	var not_leading: Array = await shown.call(quest, mark.call(315.0, {}), 300.0)
+	u.check(not_leading[0] == ["70 paces"], "CG20 planted: a stone that does not lead gives the paces to the quest", not_leading)
+	r.queue_free()
+
+
 func _go() -> void:
 	u = U.new("compass_goal")
 	var tmp := OS.get_user_data_dir().path_join("compass_goal")
@@ -282,6 +317,7 @@ func _go() -> void:
 	var over := int(_look()["level"])
 	_put(Vector2(-20, -12))
 	u.check(under == -1 and over == 1 and int(_look()["level"]) == 0, "CG5: the level sign: below, above, none", [under, over])
+	await _one_mark_leads()
 
 	# CG6
 	_put(STANDS[0])

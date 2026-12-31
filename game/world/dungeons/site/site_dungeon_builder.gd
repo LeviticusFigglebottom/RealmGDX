@@ -140,7 +140,7 @@ class _B extends RefCounted:
 	var edges: Array = []
 	var anchors := {torches = [], braziers = [], fungus = [], lamps = [], candles = [], hearth = [], doors = [],
 		water = [], drips = [], skeletons = [], seeps = [], roosts = [], rats = [], webs = [], flies = [], bugs = [],
-		cold = [], steam = [], stained = [], lava = [], sky = []}
+		cold = [], steam = [], stained = [], lava = [], sky = [], crater = []}
 	var doors: Array = []
 	var stairs: Array = []
 	var link_points := {}
@@ -243,7 +243,7 @@ class _B extends RefCounted:
 			if c != "":
 				kind_natural = false
 		culture = String(breach.get("culture", "")) if layer == "breach" else String(builder.get("culture", ""))
-		natural = kind_natural or style in ["organic", "burrow", "den", "terraced", "hollow_stone", "rootwork"] or (culture == "" and style != "drift")
+		natural = kind_natural or style in ["organic", "burrow", "den", "terraced", "hollow_stone", "rootwork", "roost"] or (culture == "" and style != "drift")
 		var stone: StringName = SiteDungeonBuilder.STONE_GROUP.get(String(amb.get("stone", "cobble")), &"dcobble")
 		rock_g = &"drock"
 		if fluid == "lava" or lkind.contains("lava") or stone == &"sbasalt":
@@ -271,7 +271,7 @@ class _B extends RefCounted:
 		if natural:
 			wall_g = rock_g if style != "burrow" else &"ddirt"
 			wall_pat = "rough" if style != "burrow" else "dirt"
-			floor_g = &"ddirt" if style in ["burrow", "den", "organic", "rootwork"] else rock_g
+			floor_g = &"ddirt" if style in ["burrow", "den", "organic", "rootwork", "roost"] else rock_g
 			floor_pat = "dirt" if floor_g == &"ddirt" else "rock"
 			ceil_g = wall_g
 			trim_g = rock_g
@@ -436,6 +436,8 @@ class _B extends RefCounted:
 				_plan_steps(rooms[id])
 			if bool(plan.get("snug", false)):          # laid out before rooms were as wide as a fight (SiteKept): it keeps to its walls
 				rooms[id]["clear"] = mini(int(rooms[id].clear), mini(int(rooms[id].hx), int(rooms[id].hz)) - 2)
+			if (rooms[id].tags as Array).has("roost"):
+				rooms[id]["clear"] = DungeonSpace.ROOST_R + 6
 		edges = (L.edges as Array).duplicate()
 		edges.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a.id) < String(b.id))
 		for v: Dictionary in L.get("views", []):              # the floor a laid-out level is looked through stays bare
@@ -513,6 +515,8 @@ class _B extends RefCounted:
 	## No standing surface near a room's floor (rubble slopes, the dais, props) under less than 32 of headroom: a
 	## low ceiling over one is cut back (only the rock between 26 and 32 above it).
 	func _headroom_guard(rm: Dictionary, d: PackedByteArray, sol: PackedByteArray) -> void:
+		if (rm.tags as Array).has("roost"):
+			return                                # nothing in it hangs that low
 		var lo: Vector3i = rm.lo
 		var hi: Vector3i = rm.hi
 		var fy := int(rm.fy)
@@ -576,6 +580,9 @@ class _B extends RefCounted:
 		var fy := int(rm.fy)
 		var ch := hi.y - fy
 		var shape := String(rm.shape)
+		if (rm.tags as Array).has("roost"):
+			SiteDressingRoost.carve(self, rm)
+			return
 		if bool(rm.blobby):
 			_carve_blob(rm)
 		elif shape in ["round", "tower", "octagon"]:
@@ -1306,7 +1313,7 @@ class _B extends RefCounted:
 	func _rect_free(rm: Dictionary, r: Rect2i) -> bool:
 		var cr := int(rm.get("clear", 0))
 		if cr > 0:
-			var c: Vector2i = rm.c
+			var c: Vector2i = rm.get("clear_c", rm.c)          # (a roost's open floor lies to one side of its middle)
 			var dx := maxi(0, maxi(r.position.x - c.x, c.x - (r.end.x - 1)))
 			var dz := maxi(0, maxi(r.position.y - c.y, c.y - (r.end.y - 1)))
 			if dx * dx + dz * dz < cr * cr:
@@ -2019,6 +2026,7 @@ class _B extends RefCounted:
 			"channel_grid": _style_channel()
 			"burrow", "rootwork": _style_burrow()
 			"den": _style_den()
+			"roost": SiteDressingRoost.furnish(self)
 		if runes:
 			for id: String in room_ids:
 				_rune_band(rooms[id])
@@ -3493,12 +3501,13 @@ class _B extends RefCounted:
 		var c: Vector2i = rm.c
 		var fy := int(rm.fy)
 		# a low dais (2 high: one step) round the clear centre; the boss stands on it
+		var low_floor: bool = (rm.tags as Array).has("roost")       # (a dragon lies on the bare rock)
 		for dz in range(-9, 10):
 			for dx in range(-9, 10):
 				var x := c.x + dx
 				var z := c.y + dz
 				var d2 := dx * dx + dz * dz
-				if d2 <= 81 and air(x, fy, z) and air(x, fy + 1, z) and solid(x, fy - 1, z):
+				if d2 <= 81 and not low_floor and air(x, fy, z) and air(x, fy + 1, z) and solid(x, fy - 1, z):
 					var g := trim_g if d2 > 56 else floor_g
 					put(x, fy, z, g)
 					put(x, fy + 1, z, g)
@@ -3531,7 +3540,7 @@ class _B extends RefCounted:
 				continue
 			match cause:
 				"delving":
-					if style != "drift":
+					if style != "drift" and not (rm.tags as Array).has("roost"):
 						var ax := 0 if int(rm.hx) >= int(rm.hz) else 2
 						_frames(rm.lo, Vector3i(rm.hi.x, mini(int(rm.top), int(rm.fy) + 44), rm.hi.z), ax, 18, rm)
 				"collapse":

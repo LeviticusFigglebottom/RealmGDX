@@ -153,6 +153,11 @@ func _stands_at(a: ValleyResidents.Agent) -> Vector3:
 	return a.pos
 
 
+## A walked resident as one of Belorgard's people, talked with or not: their id (0: no real name, or no book).
+func enter(a: ValleyResidents.Agent) -> int:
+	return _person_for({"key": a.key, "name": a.speaker, "role": String(a.person.get("role", "")), "age": a.age})
+
+
 func _person_for(cand: Dictionary) -> int:
 	var d := _deeds()
 	if d == null:

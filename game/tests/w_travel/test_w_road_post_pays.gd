@@ -5,9 +5,12 @@ extends "res://tests/w_travel/probe_w_road_post.gd"
 ##   RP1  who does what the post says clears at most ERRAND a day on the mean, after bed and board, in each of the six
 ##   RP2  the home's board: a good that near land gives cheaply stands nowhere at the ceiling, and bread in want still may
 ##   RP3  a town under siege: the post says that, and names no load for it; planted: it names one, as before
-##   RPp  planted "far" (the home knows nothing of its neighbours): Free Cities is over ERRAND again
+##   RPp  planted "far" (the home knows nothing of its neighbours): the same ten days in Free Cities clear FAR more a day, and one day
+##        brings three errands. Held against the cured run and not against ERRAND: how much the old fault pays hangs on where the towns
+##        lie (85 to 96 on batch 10's country, 69 on batch 11's), that it pays much more does not.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_road_post_pays.gd   (exit = failures)
 const ERRAND := 75
+const FAR := 30
 
 ## The journey's session, with an enemy before one town.
 class Beset extends ValleySession:
@@ -72,6 +75,7 @@ func _run() -> void:
 		was = play("post", 10)
 		shut()
 	LandWorth.planted_far = false
-	_ok("RPp", float(was["clear"]) > ERRAND, "planted: the home knows nothing of its neighbours", was)
+	var now: Dictionary = got.get("free_cities", {"clear": 9999.0})
+	_ok("RPp", float(was["clear"]) > float(now["clear"]) + FAR and int(was.get("best", 0)) > ERRAND * 3, "planted: the home knows nothing of its neighbours", [was, "cured", now])
 	print("W_ROAD_POST: %d failed" % _bad)
 	quit(_bad)

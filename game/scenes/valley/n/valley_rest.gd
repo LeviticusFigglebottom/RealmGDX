@@ -76,9 +76,12 @@ func _session() -> ValleySession:
 	return s as ValleySession if s is ValleySession else null
 
 
-func _toast(text: String) -> void:
+func _toast(text: String, only_now := false) -> void:
 	last_line = text
 	var hud: Variant = host.get(&"hud") if host != null else null
+	if only_now and hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast_now"):
+		(hud as Object).call(&"show_toast_now", text)
+		return
 	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
 		(hud as Object).call(&"show_toast", text)
 
@@ -217,6 +220,9 @@ func card_spec() -> Dictionary:
 		for o: Dictionary in wait_options(now):
 			choices.append(_wait_choice(o, false))
 		choices.append_array(_meeting_choice(now))
+	for c: Dictionary in choices:            # a row that names a moment (dusk, a meeting, the end of the rain) keeps it: see choose
+		if c.has("minutes") and String(c["id"]) != "wait_hour":
+			c["till"] = now + int(c["minutes"])
 	choices.append({"id": "leave", "text": word("leave"), "enabled": true})
 	return {"title": title, "subtitle": "", "body": body, "facts": facts, "choices": choices}
 
@@ -278,7 +284,8 @@ func choose(id: String) -> Dictionary:
 		return ValleyShelter.of(host).make_fire(host)
 	for c: Dictionary in card_choices:
 		if String(c["id"]) == id and c.has("minutes"):
-			return wait(int(c["minutes"]))
+			# The sky goes on while the card stands open: "until dusk" is dusk, not dusk and as long as he looked at the card.
+			return wait(maxi(1, int(c["till"]) - ValleyOrientation.visible_minute(host)) if c.has("till") else int(c["minutes"]))
 	return {"ok": false, "error": "unknown_choice"}
 
 
@@ -313,7 +320,7 @@ func wait_indoors(minutes: int) -> Dictionary:
 
 func _waited(m: int) -> void:
 	var now := ValleyOrientation.visible_minute(host)
-	_toast(word("waited", {"h": m / 60, "m": m % 60, "now": clock_text(now)}) if m % 60 != 0 else word("waited_h", {"h": m / 60, "now": clock_text(now)}))
+	_toast(word("waited", {"h": m / 60, "m": m % 60, "now": clock_text(now)}) if m % 60 != 0 else word("waited_h", {"h": m / 60, "now": clock_text(now)}), true)
 	var hud: Variant = host.get(&"hud")
 	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"refresh") and host.has_method(&"current_camera_label"):
 		(hud as Object).call(&"refresh", _session(), host.get(&"world"), host.call(&"current_camera_label"), bool(host.get("_in_dungeon")))

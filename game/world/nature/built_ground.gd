@@ -18,7 +18,11 @@ func setup(plan: Object, field: VoxelTerrainField) -> void:
 	_field = field
 	if plan == null:
 		return
+	for p: Vector2 in (load("res://world/grammar/voxel_overworld.gd") as GDScript).call(&"rail_spots", plan.get(&"runs"), field):
+		_piece(p)
 	for run: Dictionary in plan.get(&"runs"):
+		if String(run["type"]) == "rail":
+			continue                          # it stands in few places of its trail
 		var pts: PackedVector2Array = run["pts"]
 		for i in pts.size():
 			_piece(pts[i])

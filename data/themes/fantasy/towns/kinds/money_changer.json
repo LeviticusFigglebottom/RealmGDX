@@ -76,7 +76,7 @@
     "lose_text": "Two of your coins have been clipped at the rim. The assayer cuts them through with shears and hands back the halves as scrap."}
   },
   {
-   "id": "pass_clipped",
+   "id": "pass_clipped", "cheat": true,
    "label": "Pass a clipped coin across the bench at full weight",
    "hint": "A shaved coin spends like a whole one if nobody weighs it. A busy bench weighs less carefully. Caught, and it goes in the town's book as a cheat.",
    "once_per_day": true,

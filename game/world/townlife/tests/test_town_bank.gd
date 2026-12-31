@@ -90,11 +90,21 @@ func _debts(cfg: Dictionary) -> void:
 	_ok(int(d["late_new"]) == 1 and int(d["owed"]) == owed + step and int(d["friend"]) == int(cfg["late_friend"]), "a day late: one late week, the debt grows, the house sours")
 	d = TownBank.settle_debt(rec, cfg, "s1", due + 1)
 	_ok(int(d["late_new"]) == 0, "the same late week is not charged twice")
-	d = TownBank.settle_debt(rec, cfg, "s1", due + int(cfg["default_days"]))
-	_ok(bool(d["defaulted"]) and bool(((rec["debts"] as Dictionary)["s1"] as Dictionary)["deed"]), "default_days late: gone to the law")
+	# Cloud X: no debt goes to the law by itself. He is told once, then somebody comes; only a person refused, or missed, ends there.
+	var debt: Dictionary = (rec["debts"] as Dictionary)["s1"]
+	_ok(TownBank.step(rec, cfg, "s1", due - 2) == "" and TownBank.step(rec, cfg, "s1", due - 1) == "remind", "the day before it is due he is told")
+	_ok(TownBank.step(rec, cfg, "s1", due + 300) == "remind", "untold, he is told first, however late it is")
+	debt["told"] = due + 300
+	_ok(TownBank.step(rec, cfg, "s1", due + 300) == "" and TownBank.step(rec, cfg, "s1", due + 301) == "send", "and nobody comes on the day he was told")
+	debt["told"] = due - 1
+	_ok(TownBank.step(rec, cfg, "s1", due + int(cfg["call_after"]) - 1) == "" and TownBank.step(rec, cfg, "s1", due + int(cfg["call_after"])) == "send", "told in time, he has call_after days more")
+	d = TownBank.settle_debt(rec, cfg, "s1", due + 28)
 	_ok(int(d["owed"]) <= 50 * int(cfg["late_cap_bp"]) / 10000, "a late debt is capped at late_cap_bp of what was lent")
+	debt["call"] = {"stage": "due", "from": 0, "until": 0, "paid": 0, "asked": false, "extra": 0}
+	var stands := int(debt["owed"])
 	d = TownBank.settle_debt(rec, cfg, "s1", due + 400)
-	_ok(not bool(d["defaulted"]), "the law hears of a default once")
+	_ok(int(d["owed"]) == stands and TownBank.step(rec, cfg, "s1", due + 400) == "", "once somebody is out for it, it stands still, and nobody else is sent")
+	debt["deed"] = true
 	r = TownBank.borrow(rec, cfg, "s2", "s2:bank", 10, lim, 500)
 	_ok(not bool(r["ok"]) and String(r["why"]) == "credit_refused", "a defaulter is refused at every house")
 	var left := int(d["owed"])
@@ -362,8 +372,9 @@ class FakeTl extends RefCounted:
 		main_text = text
 		page = {}
 		return {}
-	func _toast(_lv: Node, _t: String) -> void:
-		pass
+	var said: Array = []
+	func _toast(_lv: Node, t: String) -> void:
+		said.append(t)
 
 
 func _has_choice(id: String, tl: FakeTl) -> bool:
@@ -401,17 +412,37 @@ func _world() -> void:
 	_ok(not bool(r["ok"]) and s.surfaces.money == 195, "the same house will not cash its own letter")
 	r = bank.choose(tl, lv, b2, "bank:cash:" + nid)
 	_ok(bool(r["ok"]) and s.surfaces.money == 295, "another town's house pays the letter")
+	var hall := {"bid": "s2:guildhall", "kind": "guildhall", "sid": "s2", "name": "The Hall", "keeper": "G", "wealth": 1}
+	_ok(bank.extra_choices(tl, lv, hall, {}).is_empty(), "a guildhall has no row for one who carries no letter")
+	bank.choose(tl, lv, b1, "bank:write:50")
+	var nid2 := String(((TownBank.rec_of(lv)["notes"] as Array)[0] as Dictionary)["id"])
+	var row := bank.extra_choices(tl, lv, hall, {})
+	bank.choose(tl, lv, hall, "bank:note")
+	_ok(row.size() == 1 and String((row[0] as Dictionary)["text"]) != "" and _has_choice("bank:cash:" + nid2, tl) and not _has_choice("bank:write:50", tl) and not str(tl.page).contains("{fee}"), "with one it cashes it, and writes none")
+	r = bank.choose(tl, lv, hall, "bank:cash:" + nid2)
+	_ok(bool(r["ok"]) and s.surfaces.money == 292, "the letter is worth its sum there")
+	s.surfaces.money = 295
 	r = bank.choose(tl, lv, b2, "bank:cash:forged-1-1")
 	_ok(not bool(r["ok"]) and s.surfaces.money == 295, "fault: a forged letter pays nothing")
 	r = bank.choose(tl, lv, b1, "bank:borrow:20")
 	_ok(bool(r["ok"]) and s.surfaces.money == 315, "borrow 20 on a stranger's name")
-	s.chronicle.t = 1440 * 60
+	_ok(String(r["text"]).contains("House One") and String(r["text"]).contains("Town s1") and String(r["text"]).contains("in 14 days") and not String(r["text"]).contains("{"), "the lender says where and by when: %s" % r["text"])
+	r = bank.choose(tl, lv, b2, "bank:borrow:20")
+	_ok(not bool(r["ok"]) and s.surfaces.money == 315, "another house lends nothing to who owes this one")
+	s.chronicle.t = 1440 * 60 + 120
 	bank.tick(tl, lv, 0.1)
-	_ok(tl.laws == ["Theft"] and int((tl.states["s1:bank"] as Dictionary)["friend"]) < 0, "a debt long unpaid goes to the law on the frame and sours the house")
+	_ok(tl.said.is_empty(), "nobody knocks at two in the morning")
+	s.chronicle.t = 1440 * 60 + 600
 	bank.tick(tl, lv, 0.1)
-	_ok(tl.laws.size() == 1, "the law hears of it once")
+	_ok(tl.laws.is_empty() and int((tl.states["s1:bank"] as Dictionary)["friend"]) < 0 and tl.said.any(func(x: String) -> bool: return x.contains("note from K of House One in Town s1")), "long unpaid: the house sours, and a note finds him first")
+	_ok(TownBank.called(s, 0).is_empty(), "nobody is out for it yet")
+	s.chronicle.t += 1440
+	bank.tick(tl, lv, 0.1)
+	bank.tick(tl, lv, 0.1)
+	_ok(tl.laws.is_empty() and TownBank.called(s, 0).size() == 1, "the next day somebody sets out, once, and the law has heard nothing")
 	r = bank.choose(tl, lv, b1, "bank:repay:all")
 	_ok(bool(r["ok"]) and not (TownBank.rec_of(lv)["debts"] as Dictionary).has("s1"), "the debt repaid")
+	s.chronicle.t = 1440 * 60
 	var act := (TownCatalog.kind("bank")["acts"] as Array)[1] as Dictionary
 	r = bank.handle(tl, lv, b1, act, {"day": 60})
 	_ok(bool(r["ok"]) and (r["effects"] as Array) == [{"coin": -20}], "a venture's stake is paid through the effects")  # theme-lint: ok (effect key)

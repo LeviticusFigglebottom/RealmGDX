@@ -31,6 +31,38 @@ func _ok(c: bool, what: String) -> void:
 		fails += 1
 
 
+## No stack of rock ends in a point: over every land that has them, how many tops fall away by more than 31 degrees all round within two
+## metres. Planted: the ground of a journey begun before ground 4, which has them and keeps them.
+func _spikes() -> void:
+	for id: String in ["karst", "highland_moor", "alpine"]:
+		var d := _design([id])
+		var lf: Array = (JSON.parse_string(FileAccess.get_file_as_string(DataRoot.path("themes/fantasy/lands/landforms.json"))) as Dictionary)["biomes"][id]["tor"]
+		var got := [[0, 0], [0, 0]]
+		for turn_ in 2:
+			d.broken_sides = turn_ == 0
+			var at := func(x: float, z: float) -> float: return d._lf_shape(RegionDesign.LF_TOR, x, z, float(lf[0]), float(lf[1]))
+			for j in 250:
+				for i in 250:
+					var x := 300.0 + i * 1.5
+					var z := -200.0 + j * 1.5
+					var h: float = at.call(x, z)
+					if h < 0.8:
+						continue
+					var top := true
+					var fall := 0.0
+					for k in 8:
+						var u := Vector2.from_angle(TAU * k / 8.0)
+						if float(at.call(x + u.x * 1.5, z + u.y * 1.5)) > h:
+							top = false
+							break
+						fall += (h - float(at.call(x + u.x * 2.0, z + u.y * 2.0))) / 8.0
+					if top:
+						got[turn_][0] += 1
+						got[turn_][1] += int(fall > 1.2)
+		d.broken_sides = true
+		_ok(got[0][0] > 4 and got[0][1] == 0 and got[1][1] > 0, "%s: %d tops of tors, %d of them spikes; planted, the older ground: %d tops, %d spikes" % [id, got[0][0], got[0][1], got[1][0], got[1][1]])
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -233,6 +265,7 @@ func _moor(d: RegionDesign) -> void:
 		if v[D.O_LF + 1] < -0.5:
 			hollow += 1
 	_ok(tor * 200 > n and hollow * 50 > n, "highland moor: tors stand on %.1f%% of the ground, hollows lie on %.1f%%" % [float(tor) * 100.0 / n, float(hollow) * 100.0 / n])
+	_spikes()
 
 
 func _fen(d: RegionDesign) -> void:

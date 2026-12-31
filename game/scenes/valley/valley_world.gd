@@ -154,6 +154,7 @@ var players: Array[RigActor] = []    # All player slots (zero player singletons!
 var villagers: Array[Dictionary] = []
 var caravan_nodes: Array[Dictionary] = []
 var dungeon_built: Dictionary = {}
+var light_here := LightHere.new()    # how bright it is at a place, for the rules (who sees whom, what shuns a flame)
 var dungeon_walk_report: Dictionary = {}
 var dungeon_view: InteriorView = null          # how the third-person camera looks into the barrow
 var barrow_end: BarrowEnd = null          # the hero's chest, his stone and the way out of the barrow
@@ -210,6 +211,8 @@ var _hold_pin: _ArrivalPin = null
 
 func _ready() -> void:
 	process_physics_priority = 10
+	light_here.daylight = _daylight_at
+	light_here.solid = _stone_at
 	_init_materials()
 
 
@@ -350,11 +353,15 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
 		var settle_in := SettlementPlanner.journey_inputs(session, rplan, RegionLay.key_of(world_seed_val, settlement_id))
-		if session != null:
-			settle_in["country_rev"] = session.country_rev
 		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
 		if session != null:
 			SitePlansAhead.start(rplan, preload("res://core/journey_knobs.gd").overrides_of(session))
+		if session != null:
+			settle_in["country_rev"] = session.country_rev
+			var kept := RegionLay.register(session)
+			var said := kept.said(RegionLay.key_of(world_seed_val, settlement_id), "places") if kept != null else ""
+			if said != "":
+				settle_in["places"] = RegionLay.rows_of(said)
 		region.prepare(landscape, world_seed_val, rplan, settle_in)
 		world_bounds = region.bounds()
 	# Every player's camera sees to the end of the far ring with the region on (the sky's green ground showed past
@@ -363,6 +370,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	if region != null:
 		_adopt_plan_roster()             # PLACES.md: the session's hamlets are the plan's settlements, by plan id
 	hamlet_places = _region_hamlet_places(opts) if region != null else ([] as Array[Dictionary])
+	if region != null and session != null and hamlet_idx == 0:
+		ValleyPlaces.grow_country(landscape, region, hamlet_places, session, self, world_seed_val, settlement_id)
 	SettlementReasons.bind(session, self if region != null else null)   # cloud F: work points into this country (region on only)
 
 	_stage("prepare_field")
@@ -424,6 +433,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		overworld.built_ground = built
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": ground_seed, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
+		overworld.built_waters.session_fn = get.bind(&"session")
 		if region != null:
 			region.focus_fn = _region_focus_points
 			region.priority_fn = held_points
@@ -895,6 +905,11 @@ func is_walkable(pos: Vector3) -> bool:
 	return hr.y - hr.x <= 1.0
 
 
+## Rock that stands over the ground there (RegionPager.rock_at): no body moved without physics goes in.
+func rock_at(x: float, z: float) -> bool:
+	return region != null and region.rock_at(x, z)
+
+
 func get_landmarks() -> Dictionary:
 	return landscape.landmarks.duplicate(true) if landscape != null else {}
 
@@ -918,6 +933,8 @@ func get_district_at(pos: Vector3, prev: String = "") -> String:
 				for r: Variant in roster:
 					if nm == "" and sid != 0 and r is Dictionary and int((r as Dictionary).get("settlement_id", 0)) == sid:
 						nm = String((r as Dictionary).get("name", ""))
+				if h.has("of"):                          # an outlying hamlet of a village: "Draunbrook Mill"
+					nm = String(SettlementPlanner.record_at(region.design.settlement_recs, RegionPlaces.hamlet_pos(h)).get("name", nm))
 				hs.append({"pos": RegionPlaces.hamlet_pos(h), "radius_m": float(h.get("radius_m", 0.0)), "name": nm})
 			_region_names = RegionNames.new()
 			_region_names.setup(region.design, region.seed_val, hs)
@@ -1805,7 +1822,9 @@ func restore_place(d: Dictionary, host_hamlet_idx: int) -> Dictionary:
 			return {"ok": false, "pos": pos, "in_dungeon": true, "why": "no dungeon stands in this world"}
 		if dungeon_slot_at(pos) != 0 and ensure_dungeon(dungeon_slot_at(pos)) == null:      # ENTRANCES.md: a roster dungeon
 			return {"ok": false, "pos": pos, "in_dungeon": true, "why": "no dungeon stands in that slot of this world"}
-		if not dungeon_stand_ok(pos):             # saved where the level had floor before it changed its shape
+		var save: SiteDungeonSave = ValleySiteDungeons.save_of(session)
+		var other: bool = save != null and site_dungeons != null and save.moved.has(String(site_dungeons.site_for_slot(dungeon_slot_at(pos)).get("site_id", "")))
+		if other or not dungeon_stand_ok(pos):    # saved where the level had floor before it changed its shape, or in another level (a mod's)
 			return {"ok": true, "pos": dungeon_entry(dungeon_slot_at(pos)).origin, "in_dungeon": true, "why": "the level has changed there: at its entrance"}
 		return {"ok": true, "pos": pos, "in_dungeon": true, "why": ""}
 	if region == null:
@@ -1968,6 +1987,44 @@ func _drawn_ground_at(x: float, z: float) -> float:
 	return landscape.sample_grid_height(x, z) if is_instance_valid(landscape) and _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)) else -INF
 
 
+## What the sky gives a place: nothing under the ground, the hour's light above it (the moon leaves a little).
+func _daylight_at(p: Vector3) -> float:
+	if in_dungeon(p):
+		return 0.0
+	var tod := fposmod(float(int(session.chronicle.call(&"get_tick"))) / 60.0, 24.0) if session != null and session.chronicle != null else 12.0
+	return maxf(0.08, clampf((sin((tod - 6.0) / 12.0 * PI) + 0.08) / 0.35, 0.0, 1.0))
+
+
+## Whether stone or earth stands at a place (a wall between a light and who looks).
+func _stone_at(p: Vector3) -> bool:
+	if not in_dungeon(p):
+		return ground_can_be_at(p.x, p.z) and p.y < ground_y_at(p.x, p.z)
+	var ds := dungeon_slot_at(p)
+	var built := dungeon_built
+	var c := Vector3.ZERO
+	if site_dungeons != null and site_dungeons.has_site(ds):
+		built = site_dungeons.state(ds).built
+		c = site_dungeons.world_cell(ds, p)
+	elif ds == 0 and not dungeon_built.is_empty():
+		c = (p - DUNGEON_WORLD_OFFSET) / S - (dungeon_built.get("local_off", Vector3.ZERO) as Vector3)
+	else:
+		return false
+	var v := Vector3i(c.floor())
+	var vol := built.volume as VoxelVolume
+	var sz := vol.get_size()
+	return v.x < 0 or v.y < 0 or v.z < 0 or v.x >= sz.x or v.y >= sz.y or v.z >= sz.z or vol.get_voxel(v.x, v.y, v.z) != 0
+
+
+func _barrow_lights(off: Vector3) -> Array:
+	var out: Array = []
+	for v: Variant in (dungeon_built.get("anchors", {}) as Dictionary).get("torches", []):
+		if v is Vector3:
+			out.append({pos = DUNGEON_WORLD_OFFSET + ((v as Vector3) + off) * S, reach_m = 9.0, strength = 1.0})
+	for l: Dictionary in (dungeon_built["plan"] as DungeonGrammar.Plan).lair_lights:
+		out.append({pos = DUNGEON_WORLD_OFFSET + ((l.pos as Vector3) + off) * S, reach_m = float(l.range) * 1.4, strength = clampf(float(l.energy) / 3.0, 0.1, 1.0)})
+	return out
+
+
 ## Unified water surface query across the entire Valley River, Millpond & Flooded Reliquary dungeon!
 func query_water_y(w_pos: Vector3) -> float:
 	var wx := w_pos.x
@@ -2013,7 +2070,12 @@ func natural_water_y(w_pos: Vector3) -> float:
 	if not w_pos.is_finite():
 		return -INF
 	var wx := w_pos.x
-	if wx >= DUNGEON_WORLD_OFFSET.x - DUNGEON_SLOT_M * 0.5:
+	var below := wx >= DUNGEON_WORLD_OFFSET.x - DUNGEON_SLOT_M * 0.5
+	if overworld != null and overworld.built_waters != null and not below:
+		var basin := overworld.built_waters.level_at(w_pos)
+		if basin > -INF:
+			return basin
+	if below:
 		var dslot := dungeon_slot_at(w_pos)
 		if site_dungeons != null and site_dungeons.has_site(dslot):
 			var swf: Variant = site_dungeons.state(dslot).get("water_field", null)   # a site level's own pools
@@ -2133,12 +2195,24 @@ func _draw_levels() -> void:
 				vis.visible = seen.has(dungeon_slot_at((ch as Node3D).global_position))
 
 
+var _watch_t := 0.0
+
+## At a bell the watch changes in the dungeons that keep one (DungeonWatch.kept). The barrow of the home does not.
+func _change_watch() -> void:
+	if site_dungeons != null:
+		site_dungeons.change_watch()
+
+
 func _process(dt: float) -> void:
 	_sim_time += dt
 	_draw_levels()
 	_clear_fight(dt)
 	if site_dungeons != null:
 		site_dungeons.advance(SITE_LEVEL_BUDGET_US)      # a prefetched site level is assembled a little a frame
+	_watch_t += dt
+	if _watch_t >= 2.0:
+		_watch_t = 0.0
+		_change_watch()
 	if granary_mesh != null:
 		granary_mesh.poll()
 
@@ -2253,10 +2327,12 @@ func _build_embedded_dungeon() -> void:
 	var dsz := dvol.get_size()
 	var d_off := Vector3(-float(dsz.x) * 0.5, 0.0, -float(dsz.z) * 0.5)
 	dungeon_built["local_off"] = d_off
+	light_here.set_group("d0", _barrow_lights(d_off))
 	# WS8: the barrow's occupants (M5 bestiary) on the walkable flood; see world/dungeons/dungeon_bestiary.gd.
 	dungeon_bestiary = DungeonBestiary.new()
 	_dungeon_root.add_child(dungeon_bestiary)
 	dungeon_bestiary.pre_planned = d_pre_best
+	dungeon_bestiary.light_here = light_here
 	barrow = DbBarrow.new(self)
 	dungeon_bestiary.guests = barrow.guests(d_found, d_seed, d_pre_best.get("monster_data", null))   # cloud DB: the king, beside the faction
 	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled, _barrow_roster)
@@ -2719,6 +2795,7 @@ func _build_environment() -> void:
 	sun.light_color = Color(1.0, 0.92, 0.78)
 	sun.light_energy = 1.48
 	sun.shadow_enabled = true
+	sun.add_to_group(FigureModel.SUNS)
 	sun.directional_shadow_max_distance = 160.0
 	sun.shadow_bias = 0.04
 	_env_root.add_child(sun)

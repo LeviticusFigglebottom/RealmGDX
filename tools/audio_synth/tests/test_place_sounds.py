@@ -74,7 +74,7 @@ NEAREST = 0.75        # apart(): see place_mix. The nearest pair measured is abo
 
 @pytest.mark.parametrize("places", [BIOMES, KINDS], ids=["biomes", "dungeons"])
 def test_no_two_places_sound_the_same(places):
-    assert len(places) == (37 if places is BIOMES else 27)
+    assert len(places) == (40 if places is BIOMES else 30)
     near = min((m.apart(v), pair, v) for pair, v in m.likeness(D, places).items())
     assert near[0] > NEAREST, near
 
