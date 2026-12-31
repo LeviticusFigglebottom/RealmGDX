@@ -1151,8 +1151,7 @@ func _after_chronicle_deed(ck: String) -> void:
 			ab.call(&"on_fire_event", &"ignite", g, player_slot)
 	if s != null and valley.has_method(&"_poll_active_notice_bar"):
 		valley.call(&"_poll_active_notice_bar", int(s.chronicle.call(&"get_tick")) * 1000)
-	if valley.has_method(&"_refresh_orchestrator_context"):
-		valley.call(&"_refresh_orchestrator_context")
+	_pages_due = true      # the pages and the HUD take the news on a tick to come, as after midnight: 0.15 s of it lay on the last blow of a fight
 	if s != null and valley.has_method(&"request_valley_autosave"):
 		valley.call(&"request_valley_autosave", AutosaveManager.TRIGGER_DEED_MAJOR, ScreenWords.w("valley.deeds_presenter.deed", {"ck": ck, "s": s.settlement_name()}), false)
 
