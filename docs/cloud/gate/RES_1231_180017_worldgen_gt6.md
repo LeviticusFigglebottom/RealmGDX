@@ -1,6 +1,6 @@
-# Result 1231_180017_worldgen_gt6 (part, 1 to come, by GT6)
+# Result 1231_180017_worldgen_gt6 (complete, by GT6)
 - branch: claude/prod-worldgen-five-try13 @ b7847016; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: test_house_trades; test_towns_whole only=dark_age:1..4; test_towns_whole only=shattered_provinces:1..4, 18:03 UTC. **All else is free**, the other three town parts and every_script_loads too.
 
@@ -13,6 +13,8 @@ taken by GT6: test_house_trades; test_towns_whole only=dark_age:1..4; test_towns
 - TW1: market stalls in no row (dark_age:2 hamlet_5, dark_age:3 hamlet_4); hamlet_5 has 3 stalls, 6 are the least.
 - TW5: dark_age:2 Elorthas, the way to the gate at (-760.4, -1559.8) is straight, 2.1 m aside at most over 90 m (5 m are asked).
 - TW8: dark_age:3 Zanodor, its wall runs through the landing.
+
+Dropped 18:50 UTC, not begun: test_towns_whole for shattered_provinces; it runs on 6ab138cb instead (1231_184803_worldgen).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
