@@ -1380,11 +1380,23 @@ func _own_interact_target(slot: int) -> Dictionary:
 		if dc <= STABLE_REACH_M and _means_rail(a, best, best_d, dc):
 			best_d = dc
 			best = {"kind": "card", "distance_m": dc}
-		if master_awake():
+		if master_here():
 			var dm := Vector2(a.global_position.x - master_pos.x, a.global_position.z - master_pos.z).length()
-			if dm <= ResidentTalk.TALK_REACH_M and absf(a.global_position.y - master_pos.y) < 2.5 and dm + 0.5 < best_d and not _past_her(a, best):
+			if dm <= ResidentTalk.TALK_REACH_M and absf(a.global_position.y - master_pos.y) < 2.5 \
+					and (dm + 0.5 < best_d or String(best.get("kind", "")) == "card" and _has_to_say(slot)) and not _past_her(a, best):
 				best = {"kind": "maud", "distance_m": dm}
 	return best
+
+
+## She is up and in her yard, in the home town.
+func master_here() -> bool:
+	return not stable.is_empty() and not AwayTown.is_away(host) and master_awake()
+
+
+## Has a story words for him from Maud? Then the key beside her is for her, and the rail's business waits.
+func _has_to_say(slot: int) -> bool:
+	var ts := TalkScenes.of(host.get(&"session")) if host != null and host.get(&"session") is ValleySession else null
+	return ts != null and ts.speaks(slot, MASTER_KEY)
 
 
 ## Rail or horse, with both in reach: what he looks at (InteractPick, the whole game's rule for the key). By the nearer of the two alone

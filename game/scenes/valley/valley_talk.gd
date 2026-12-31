@@ -143,6 +143,19 @@ func _candidates() -> Array:
 	return out
 
 
+## Maud is in nobody's book of residents and speaks through the stable's key; but what she has to say she calls to him as others do.
+func first_folk() -> Array:
+	var out := _candidates()
+	var m := _mounts() as ValleyMounts
+	if not _below() and m != null and m.master_here():
+		out.append({"key": ValleyMounts.MASTER_KEY, "name": ScreenWords.w("valley.talk.maud_harrow"), "pos": m.stablemaster_pos(), "role": "", "age": 0, "activity": ""})
+	return out
+
+
+func _person_of_first(who: Dictionary) -> int:
+	return maud_person() if String(who["key"]) == ValleyMounts.MASTER_KEY else super(who)
+
+
 func _below() -> bool:
 	return host is LivingValley and bool(host.get(&"_in_dungeon"))
 

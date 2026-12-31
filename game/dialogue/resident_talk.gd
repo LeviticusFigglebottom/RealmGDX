@@ -271,7 +271,7 @@ func _scene_owns(choice: String) -> Dictionary:
 	var sc := scenes()
 	if sc == null or talking_key == "":
 		return {}
-	if choice == "farewell" and (talking < 0 or sc.running(player_slot, talking_key) != ""):
+	if choice == "farewell" and (talking < 0 or last_response.has("after") or sc.running(player_slot, talking_key) != ""):
 		var bye := {"npc": talking, "player": _player_person(), "speaker": _speaker_name(talking), "lines": [], "menu": [], "closed": true, "outcome": ""}
 		close()                            # she keeps her place in it: nothing is said over his shoulder
 		return bye
@@ -314,11 +314,15 @@ func first_sees(pos: Vector3) -> bool:
 	return me.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
+func _person_of_first(who: Dictionary) -> int:
+	return _person_for(who)
+
+
 func first_open(who: Dictionary) -> void:
 	if bool(who.get("placed", false)):
 		talk_to_placed(String(who["key"]))
 		return
-	var id := _person_for(who)
+	var id := _person_of_first(who)
 	if id != 0:
 		talking_key = String(who["key"])
 		talk_to(id)
@@ -329,7 +333,7 @@ func first_call(who: Dictionary, text: String) -> void:
 	var sc := scenes()
 	var body: Node3D = sc.placed(player_slot, String(who["key"])).get("body", null) if bool(who.get("placed", false)) else null
 	var at: Vector3 = who["pos"]
-	var id := _person_for(who) if body == null else 0
+	var id := _person_of_first(who) if body == null else 0
 	var rig := _speaker_rig(id) if id != 0 else null
 	if rig != null and is_instance_valid(rig):
 		rig.say([[text, String(FacePlay.mood_of(text, 0))]])

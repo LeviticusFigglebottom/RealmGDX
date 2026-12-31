@@ -33,6 +33,7 @@ func _run() -> void:
 
 func _try(sd: int) -> Dictionary:
 	var p := EYES.new(self, "half")
+	process_frame.connect(p._frame)                 # its own seconds run from here on
 	var tmp := OS.get_user_data_dir().path_join("first_half")
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var la: RealmLauncher = FD.make_launcher(self, tmp, "half")
@@ -57,8 +58,6 @@ func _try(sd: int) -> Dictionary:
 	var goal: Vector3 = door.call(&"outside") if door != null else boy.spot(v)
 	var a := v.player_actor
 	var out := {"seed": sd, "form": "door" if door != null else "open", "hp0": roundi(a.hp), "fights": [], "end": "out of time"}
-	var tree := self
-	tree.process_frame.connect(p._frame)
 	var t0: float = p.sim_s
 	var stuck := 0
 	while p.sim_s - t0 < float(opt.max_s):
@@ -90,7 +89,7 @@ func _try(sd: int) -> Dictionary:
 			break
 	out["hp"] = roundi(a.hp)
 	out["s"] = roundi(p.sim_s - t0)
-	tree.process_frame.disconnect(p._frame)
+	process_frame.disconnect(p._frame)
 	la.queue_free()
 	await process_frame
 	await process_frame
