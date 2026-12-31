@@ -1013,7 +1013,22 @@
   "witchs_pipe": {"name": "Witch's pipe", "desc": "Bitten through on the left by teeth that she has not got yet."},
   "witchs_trout": {"name": "Trout, for the rent", "desc": "There were two. He looked at you for some time and then pushed the smaller one across."},
   "woodpile_cup": {"name": "Soup cup from behind a woodpile", "desc": "For eleven years it was full at four and empty at five, and each of them thought that the other one did not know."},
-  "worried_acorn": {"name": "Acorn from a worried oak", "desc": "It is much heavier than the others. Everything has been put in, to be on the safe side."}
+  "worried_acorn": {"name": "Acorn from a worried oak", "desc": "It is much heavier than the others. Everything has been put in, to be on the safe side."},
+  "acorn_cup": {"name": "Cup of an acorn", "desc": "It has never quite touched the table that it stands on."},
+  "answer_cover": {"name": "Cover of a letter", "desc": "Addressed in a hand that nobody knows. It is warm on the inside, and dated the day after tomorrow."},
+  "bell_sliver": {"name": "Sliver off a bell", "desc": "Flicked with a fingernail, it can be heard in one parish, a small one."},
+  "damp_ribbon": {"name": "Ribbon from a wedding", "desc": "White once, and damp. It has gone with every coat you have tried it on."},
+  "far_house_key": {"name": "Key of a house that was carried away", "desc": "As long as a hand. It fits a door eleven miles from where it was put down."},
+  "gentlemans_stick": {"name": "Gentleman's stick", "desc": "It has a silver knob, and expects to be carried on the left."},
+  "isle_crust": {"name": "Crust of a loaf from the sky", "desc": "A bit burnt underneath. It weighs less at noon than in the evening."},
+  "leather_cup": {"name": "Leather cup, damp", "desc": "It was dry for sixty years. Now it is a little damp every morning, whatever one does."},
+  "mates_whistle": {"name": "Mate's whistle", "desc": "It has one note, and that is the note for getting up."},
+  "root_whistle": {"name": "Whistle cut from a root", "desc": "The root had never been in the ground. Whatever one plays on it comes out a little higher."},
+  "sand_lash": {"name": "Eyelash of sand", "desc": "Seven grains that keep together. In the hand they turn to whoever is speaking."},
+  "saucer_scale": {"name": "Fish scale as large as a saucer", "desc": "Green as a bottle. There is no water within nineteen days that it could have come from."},
+  "under_cheese": {"name": "Small cheese from underneath", "desc": "The holes are on the outside. It keeps for ever, because nobody knows which way up to put it."},
+  "vent_button": {"name": "Button that has been to the bottom", "desc": "Off a uniform, and quite black. Somebody threw it down there on purpose, and it has been thrown back."},
+  "warm_scale": {"name": "Scale the colour of an ember", "desc": "As large as a lentil. In winter one always knows which pocket it is in."}
  },
  "instance_grammar": {
   "victim_belongings": [

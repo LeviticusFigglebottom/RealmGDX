@@ -2694,7 +2694,22 @@
   "witchs_pipe": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Bitten through on the left by teeth that she has not got yet.", "stack": 20, "unique": true},
   "witchs_trout": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "There were two. He looked at you for some time and then pushed the smaller one across.", "stack": 20, "unique": true},
   "woodpile_cup": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "For eleven years it was full at four and empty at five, and each of them thought that the other one did not know.", "stack": 20, "unique": true},
-  "worried_acorn": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It is much heavier than the others. Everything has been put in, to be on the safe side.", "stack": 20, "unique": true}
+  "worried_acorn": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It is much heavier than the others. Everything has been put in, to be on the safe side.", "stack": 20, "unique": true},
+  "acorn_cup": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "It has never quite touched the table that it stands on.", "stack": 20, "unique": true},
+  "answer_cover": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Addressed in a hand that nobody knows. It is warm on the inside, and dated the day after tomorrow.", "stack": 20, "unique": true},
+  "bell_sliver": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "Flicked with a fingernail, it can be heard in one parish, a small one.", "stack": 20, "unique": true},
+  "damp_ribbon": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "White once, and damp. It has gone with every coat you have tried it on.", "stack": 20, "unique": true},
+  "far_house_key": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "As long as a hand. It fits a door eleven miles from where it was put down.", "stack": 20, "unique": true},
+  "gentlemans_stick": {"tags": ["luxury"], "value": 17.0, "uses": ["trophy"], "doc": "It has a silver knob, and expects to be carried on the left.", "stack": 20, "unique": true},
+  "isle_crust": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "A bit burnt underneath. It weighs less at noon than in the evening.", "stack": 20, "unique": true},
+  "leather_cup": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "It was dry for sixty years. Now it is a little damp every morning, whatever one does.", "stack": 20, "unique": true},
+  "mates_whistle": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "It has one note, and that is the note for getting up.", "stack": 20, "unique": true},
+  "root_whistle": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "The root had never been in the ground. Whatever one plays on it comes out a little higher.", "stack": 20, "unique": true},
+  "sand_lash": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "Seven grains that keep together. In the hand they turn to whoever is speaking.", "stack": 20, "unique": true},
+  "saucer_scale": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Green as a bottle. There is no water within nineteen days that it could have come from.", "stack": 20, "unique": true},
+  "under_cheese": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "The holes are on the outside. It keeps for ever, because nobody knows which way up to put it.", "stack": 20, "unique": true},
+  "vent_button": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Off a uniform, and quite black. Somebody threw it down there on purpose, and it has been thrown back.", "stack": 20, "unique": true},
+  "warm_scale": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "As large as a lentil. In winter one always knows which pocket it is in.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

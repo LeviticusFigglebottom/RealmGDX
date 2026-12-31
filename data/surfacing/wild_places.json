@@ -840,7 +840,22 @@
   "witchs_pipe": "a witch's pipe",
   "witchs_trout": "a trout, for the rent",
   "woodpile_cup": "a soup cup from behind a woodpile",
-  "worried_acorn": "an acorn from a worried oak"
+  "worried_acorn": "an acorn from a worried oak",
+  "acorn_cup": "the cup of an acorn",
+  "answer_cover": "the cover of a letter",
+  "bell_sliver": "a sliver off a bell",
+  "damp_ribbon": "a ribbon from a wedding",
+  "far_house_key": "the key of a house that was carried away",
+  "gentlemans_stick": "a gentleman's stick",
+  "isle_crust": "the crust of a loaf from the sky",
+  "leather_cup": "a leather cup, damp",
+  "mates_whistle": "a mate's whistle",
+  "root_whistle": "a whistle cut from a root",
+  "sand_lash": "an eyelash of sand",
+  "saucer_scale": "a fish scale as large as a saucer",
+  "under_cheese": "a small cheese from underneath",
+  "vent_button": "a button that has been to the bottom",
+  "warm_scale": "a scale the colour of an ember"
  },
  "templates": {
   "shrine": {
