@@ -97,7 +97,9 @@ func page(ctx: Dictionary, resp: Dictionary, opening: bool) -> Dictionary:
 	var menu: Array = resp.get("menu", [])
 	if planted == "all" or bool(resp.get("closed", false)) or String(resp.get("scene", "")) != "" or menu.is_empty() or int(ctx["npc"]) <= 0:
 		return out
-	now["offers"] = menu
+	if _own_page(menu).size() != 1:                      # (a page with nothing on it but the way back is none: what was offered before still is)
+		now["offers"] = menu
+	menu = now["offers"]
 	now["kinds"] = (out.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l.get("kind", ""))) if opening else now.get("kinds", [])
 	out["menu"] = _rows(ctx, now, menu)
 	return out
@@ -105,8 +107,9 @@ func page(ctx: Dictionary, resp: Dictionary, opening: bool) -> Dictionary:
 
 func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 	var ids := menu.map(func(r: Dictionary) -> String: return String(r["id"]))
-	if ids.has("topic:menu") or ids.has("family:back"):                        # a page of its own, with its own way back
-		return menu.filter(func(r: Dictionary) -> bool: return String(r["id"]) != "farewell")
+	var own := _own_page(menu)
+	if own.size() > 1:
+		return own
 	var by := {"matter": [], "service": [], "stake": [], "heart": [], "question": [], "answer": []}
 	for r: Dictionary in menu:
 		var id := String(r["id"])
@@ -149,6 +152,15 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 	elif asks.size() > 1:
 		first.append({"id": QUESTIONS, "label": ScreenWords.w("talk.menu.questions")})
 	return first.map(_plain) + [_bye(menu)]
+
+
+## A page of the host's own, which has its own way back (the work somebody offers, a courting): its rows and that one last, without
+## what the helpers put on every page. [] when `menu` is none.
+static func _own_page(menu: Array) -> Array:
+	var back := menu.filter(func(r: Dictionary) -> bool: return String(r["id"]) in ["topic:menu", "family:back"])
+	if back.is_empty():
+		return []
+	return menu.filter(func(r: Dictionary) -> bool: return not (String(rule(String(r["id"])).get("class", "")) in ["question", "service", "stake", "heart", "page", "gone"])).map(_plain) + [_plain(back[0])]
 
 
 ## At most MOST rows with the way out; what does not fit comes after "Something else".
