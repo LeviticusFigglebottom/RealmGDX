@@ -650,6 +650,7 @@ func _know(st: Dictionary, r: Dictionary) -> void:
 
 ## Tests only, the planted fault: nobody notices who died.
 static var planted_undying := false
+static var planted_all_at_once := false       # tests: as it was, whoever he came to see for another asked him something of their own first
 static var planted_nobodys := false           # tests: as it was, a notice nobody gives was everybody's own work
 static var planted_no_stock := false          # tests: as it was, it asked for what no stall has
 static var planted_notice_line := false      # tests: as it was, the notice's own sentence on the goal line
@@ -696,6 +697,8 @@ func asks(slot: int, key: String) -> Dictionary:
 			open += 1
 		elif st.is_empty() and String(r["giver"]) == key and people_of(r).all(_as_ever):
 			out = r
+	if not planted_all_at_once and not sayings(slot, key).is_empty():
+		return {}                                        # he has come with somebody else's business: one thing at a time
 	return out if open < MAX_ASKED else {}
 
 

@@ -57,6 +57,9 @@ func _fault(s: ValleySession, r: Dictionary) -> String:
 	return ""
 
 
+const Reader := preload("res://tests/errands/screen_reader.gd")
+
+
 func _initialize() -> void:
 	var s := _world()
 	var book := s.quest_board.errand_book()
@@ -75,6 +78,23 @@ func _initialize() -> void:
 	mute["ways"][1]["after"]["text"] = ""
 	var caught := [one, stranger, mute].map(func(r: Dictionary) -> String: return _fault(s, r))
 	_ok("ER1", rows.size() == 10 and givers.size() == 10 and bad.is_empty() and not caught.has(""), "ten errands of ten people, all sound; three planted faults caught", [rows.size(), bad, caught])
+
+	# ER7: before whoever he goes to for another, each row says which errand it belongs to, and nobody asks him something of their own first
+	var dumb: Array = []
+	for r: Dictionary in rows:
+		for row: Dictionary in (([r["step"]] if r.has("step") else []) + (r["ways"] as Array)):
+			var about := "%s %s %s" % [r["title"], r["objective"], r.get("step", {}).get("objective", "")]
+			if Reader.shared(RegEx.create_from_string("\\{[a-z_]+\\}").sub(String(row["label"]), "", true), RegEx.create_from_string("\\{[a-z_]+\\}").sub(about, "", true)) == 0:
+				dumb.append([r["id"], row["label"]])
+	book.take_asked(0, "the_whistle")
+	var his := book.asks(0, "orin_forge")
+	ValleyErrands.planted_all_at_once = true
+	var both := book.asks(0, "orin_forge")
+	ValleyErrands.planted_all_at_once = false
+	_ok("ER7", dumb.is_empty() and his.is_empty() and not both.is_empty() and Reader.shared("Say that the captain has sent for it", "Get back the whistle") == 0,
+		"every row says what it is about, and one thing at a time; planted: he asks for his rose while one has come for the whistle", [dumb, his.get("id", ""), both.get("id", "")])
+	s = _world()
+	book = s.quest_board.errand_book()
 
 	var ended := 0
 	var wrong: Array = []

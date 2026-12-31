@@ -2,7 +2,7 @@ extends SceneTree
 ## One errand, taken and followed by somebody who knows nothing but the screen (SPEC_LEDGER S32; the lead, 30 December). A journey
 ## from New Journey by keys; he gets an errand of the kind `kind`, and from then on he reads only: the line under the sky, the mark
 ## on the compass, the journal's page, the prompt, the rows of a card or a talk. Every step is printed with the game's clock.
-##   godot --headless --path game --script res://tests/errands/screen_errand.gd -- kind=town [seed=11] [preset=dark_age] [max_min=14] [pick=0]
+##   godot --headless --path game --script res://tests/errands/screen_errand.gd -- kind=town [seed=11] [preset=dark_age] [max_min=14] [pick=0] [mouse=1]
 ##   kind   town | shortage | story[:line] | hamlet | wish | plea[:situation kind] | asked[:errand] | giver:<resident> | muster | below
 ##   pick   which of the ways open to him he takes, when several are as good (0: the first)
 ## What of the code it uses beyond the screen: which notice is of which kind, to get one of the kind; the errand's state, to know
@@ -20,6 +20,7 @@ var told := ""                   # all he has been told of it: the notice, the j
 var pressed := {}
 var stands := {}                 # line -> [first tick, times he went for it]
 var losses: Array[String] = []
+var clicks := [0, 0]              # mouse=1: buttons the pointer pressed, buttons it did not reach
 var t_took := 0
 
 
@@ -35,6 +36,68 @@ func _initialize() -> void:
 		if a.contains("="):
 			opt[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
 	_run.call_deferred()
+
+
+## A row of the card on the screen.
+func _choose(id: String) -> void:
+	var card: Control = p.v.hud_orchestrator.interaction_card
+	for i in (card.call(&"choice_ids") as PackedStringArray).size():
+		var b := card.call(&"choice_button_at", i) as Button
+		if b != null and String(b.get_meta(&"choice_id", "")) == id and not b.disabled:
+			await _click(b)
+			return
+
+
+## mouse=1: the pointer goes to the button through the window and the left button is pressed there, after the wheel where it is not in
+## sight. What the mouse cannot reach is not done for him: it is written down, and he goes on without. Else as the other plays do.
+func _click(b: Button) -> void:
+	if String(opt.get("mouse", "0")) != "1":
+		b.pressed.emit()
+		return
+	if root.size.x < 1280:                    # headless the window is 64 dots wide, and nothing in it could be pointed at
+		root.size = Vector2i(1280, 720)
+		await p.frames(6)
+	var hit := [0]
+	var name_ := b.text if b.text != "" else p.screen_words(b)
+	var count := func() -> void: hit[0] += 1
+	b.pressed.connect(count)
+	for _i in 40:
+		var box := b.get_parent()
+		while box != null and not (box is ScrollContainer):
+			box = box.get_parent()
+		var mid := _on_screen(b, b.size * 0.5)
+		if box == null or Rect2(_on_screen(box as Control, Vector2.ZERO), _on_screen(box as Control, (box as Control).size) - _on_screen(box as Control, Vector2.ZERO)).has_point(mid):
+			break
+		var by := _on_screen(box as Control, (box as Control).size * 0.5)
+		await _mouse(by, MOUSE_BUTTON_WHEEL_DOWN if mid.y > by.y else MOUSE_BUTTON_WHEEL_UP)
+	var at := _on_screen(b, b.size * 0.5)
+	var seen := Rect2(Vector2.ZERO, Vector2(root.size)).has_point(at)
+	await _mouse(at, MOUSE_BUTTON_LEFT)
+	if is_instance_valid(b) and b.pressed.is_connected(count):
+		b.pressed.disconnect(count)
+	clicks[0 if hit[0] == 1 else 1] += 1
+	if hit[0] != 1:
+		_lost("the mouse at %s %s '%s' and it was pressed %d times; under it: %s" % [at, "on" if seen else "outside the window for", name_.replace("\n", " ").left(60), hit[0], root.gui_get_hovered_control()])
+
+
+static func _on_screen(c: Control, local: Vector2) -> Vector2:
+	return c.get_viewport().get_final_transform() * (c.get_global_transform_with_canvas() * local)
+
+
+func _mouse(at: Vector2, button: MouseButton) -> void:
+	var mv := InputEventMouseMotion.new()
+	mv.position = at
+	mv.global_position = at
+	Input.parse_input_event(mv)
+	await p.frames(2)
+	for down: bool in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = button
+		ev.pressed = down
+		ev.position = at
+		ev.global_position = at
+		Input.parse_input_event(ev)
+		await p.frames(2)
 
 
 ## For the test that plays one of them (test_errands_by_screen.gd).
@@ -68,6 +131,8 @@ func _run() -> void:
 			code = 0 if await _follow() else 1
 	var how := "NEVER GOT" if code == 3 else ("ENDED" if code == 0 else ("LATE" if String(_entry().get("status", "active")) != "active" else "LOST"))
 	print("ERRAND %s %s '%s' seed %s %s: %d min of the clock, status %s, '%s'" % [opt.kind, how, title, opt.seed, opt.preset, p.chron() - t_took, _entry().get("status", "-") if qid != "" else "-", String(_entry().get("outcome_note", "")).left(200) if qid != "" else ""])
+	if String(opt.get("mouse", "0")) == "1":
+		print("MOUSE pressed %d, did not reach %d" % clicks)
 	for g: String in stands:
 		print("  stood %5d min, gone for %d times: %s" % [stands[g][1], stands[g][2], g])
 	for l: String in losses:
@@ -127,7 +192,7 @@ func _get_from_board(kind: String, of_kind: String) -> bool:
 			var before := {}
 			for e: Dictionary in p.v.session.quest_log.get_entries(p.v.local_slot, "active"):
 				before[String(e["quest_id"])] = true
-			await p.press_card("accept:" + String(n["quest_id"]))
+			await _choose("accept:" + String(n["quest_id"]))
 			await p.frames(8)
 			var says := p.screen_words(p.card()) if p.card_open() else ""
 			qid = String(n["quest_id"])
@@ -158,7 +223,7 @@ func _get_in_talk(kind: String, of_kind: String) -> bool:
 			for b: Button in pn.choice_buttons():
 				if String(b.get_meta(&"choice_id", "")).begins_with(want) and not b.disabled:
 					var lb := b.text
-					b.pressed.emit()
+					await _click(b)
 					await p.frames(14)
 					_say("he says '%s'" % lb, pn.speech_text() if pn.visible else "")
 					told += " " + (pn.speech_text() if pn.visible else "")
@@ -377,9 +442,9 @@ func _answer(g: String) -> void:
 		_say("reads", says)
 		_say("chooses '%s' [%s] of %s" % [String(best[1]).replace("\n", " ").left(120), best[0], str(words)])
 		if best[2] is Button:
-			(best[2] as Button).pressed.emit()
+			await _click(best[2] as Button)
 		else:
-			await p.press_card(String(best[0]))
+			await _choose(String(best[0]))
 		await p.frames(14)
 		if String(_entry().get("status", "")) != "active":
 			_say("and it is over", String(_entry().get("outcome_note", "")))
