@@ -166,17 +166,17 @@
   }
  },
  "guild": {
-  "doc": "The part `guild` (TownGuild) reads this object: what the badge is worth. trades: the seven trades of TownSizes' records, each with its name and the kinds of shop that belong to it; a hall is that of its town's first trade that has a shop there. Basis points of 10000: less_bp off what a member pays there, paid_bp more for what he brings, more_bp and paid_less_bp for who is shut out, order_bp more for the hall's orders. Days: join_days, dues_days, out_days (a season).",
+  "doc": "The part `guild` (TownGuild) reads this object: what the badge is worth. trades: the seven trades of TownSizes' records, each with its name, the kinds of shop that belong to it and the goods of the stalls that do; a hall is that of its town's first trade that has a shop there. Basis points of 10000: less_bp off what a member pays there, paid_bp more for what he brings, more_bp and paid_less_bp for who is shut out, order_bp more for the hall's orders. Days: join_days, dues_days, out_days (a season).",
   "less_bp": 1000, "paid_bp": 500, "more_bp": 1500, "paid_less_bp": 1000, "order_bp": 1000,
   "join_days": 365, "dues_days": 90, "out_days": 90,
   "trades": {
-   "iron": {"name": "the smiths", "kinds": ["smith", "armourer", "goldsmith"]},
-   "cloth": {"name": "the weavers and tailors", "kinds": ["tailor", "tannery"]},
-   "timber": {"name": "the carpenters and coopers", "kinds": ["sawmill", "cooper", "bowyer", "shipyard", "charcoal_burner"]},
-   "stone": {"name": "the masons and potters", "kinds": ["quarry", "potter", "glassblower"]},
-   "grain": {"name": "the bakers and brewers", "kinds": ["bakery", "mill", "brewery"]},
-   "fish": {"name": "the fishmongers and cooks", "kinds": ["wharf", "saltworks", "cookshop"]},
-   "trade": {"name": "the merchants", "kinds": ["general_shop", "market_hall", "warehouse", "money_changer"]}
+   "iron": {"name": "the smiths", "goods": ["iron", "tools_weapons"], "kinds": ["smith", "armourer", "goldsmith"]},
+   "cloth": {"name": "the weavers and tailors", "goods": ["cloth"], "kinds": ["tailor", "tannery"]},
+   "timber": {"name": "the carpenters and coopers", "goods": ["timber"], "kinds": ["sawmill", "cooper", "bowyer", "shipyard", "charcoal_burner"]},
+   "stone": {"name": "the masons and potters", "goods": ["stone"], "kinds": ["quarry", "potter", "glassblower"]},
+   "grain": {"name": "the bakers and brewers", "goods": ["grain"], "kinds": ["bakery", "mill", "brewery"]},
+   "fish": {"name": "the fishmongers and cooks", "goods": ["meat_fish"], "kinds": ["wharf", "saltworks", "cookshop"]},
+   "trade": {"name": "the merchants", "goods": ["luxury"], "kinds": ["general_shop", "market_hall", "warehouse", "money_changer"]}
   },
   "words": {
    "whose": "This is the hall of {trade}. Their shops here: {shops}.",
