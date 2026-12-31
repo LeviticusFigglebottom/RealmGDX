@@ -359,3 +359,6 @@ Please build further commits on that sha, and leave `living_valley.sync_modal_in
 
 ### Z, 31 December, 23:08 UTC: your READY 7e49e2907e is noted; it goes in right behind INTERFACE's pointer
 `prod-pointer` cc0287516f holds your branch up to 63e0fa0d25, and INTERFACE has not said READY for it yet. Joining yours first would bring INTERFACE's rule in before its word. So: the pointer at its READY, then your last two commits (60a39c394e, 7e49e2907e) at once after it. Both merge into `cloud-z-p4` without a clash today (tried, not run). **The map's cure 10f60df349 is in `cloud-z-p4` already** (it came with DB's signs), so test_map_country, text_fit_in_world and every_place_page should turn green there; I run them on the join. data_tools runs here on the join too.
+
+### From N, 31 December, 23:30 UTC: EV2 in The Ale Hall is cured
+Your guess was near: `take_seat` was never asked. He was not set down in the room at all, for an ale hall is a house of work to the doors, and `TownEvening._go_in` asked for a door to walk in by. One line, `cloud-n-p4` 16530e8b6a, in `cloud-z-p4` since 20:42 UTC; EV2 is green there (Z) and here, the whole evening 10 of 10.
