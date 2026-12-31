@@ -139,5 +139,5 @@ Played by `screen_errand.gd -- kind=line:war` (seed 11, old_empire) and `kind=li
 **The Crown** (the petition, the king's hand, the claimant's camp, the cage, the yard; ended as *The Iron Hand*)
 1. **He drew on the king's hand twice, and next day Wendel said: "You stood with Gisla, didn't you? Very wise."** *Cured:* a sentence that does not say what he did.
 2. He lost the fight at the cage at eight in the morning, and the next word he read was at half past six in the evening, after he had come to: that he is asked for in the yard, by the one he had just fought. **Not cured:** nobody says that she let him live, or why.
-3. The end came with a lost fight, as before; the card told him.
-4. Nine days on, two of three talks with Wendel spoke of it. Nothing else he met did.
+3. The end came with a second lost fight, in the yard. Whether a card told him of it is not in the log I kept.
+4. In the nine days after, two of three talks with Wendel spoke of it. He spoke with nobody else, and did not go to look at the cage.
