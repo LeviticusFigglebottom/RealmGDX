@@ -5,6 +5,9 @@ extends PlaceMoment
 ## Kept: `met`, `line` (how many lines he has walked), `fails`, `own` (his three notes: 1 and three digits).
 ## A line that a load cuts off begins again in the middle.
 
+const Shades := preload("res://world/pois/bodies/sk/shapes.gd")
+const K := 0.3                            # how finely it is drawn
+
 enum {WAITS, PLAYS, WALKS}
 const N := 8
 const HIGH: Array[float] = [2.7, 2.35, 2.05, 1.8, 1.55, 1.3, 1.05, 0.75]
@@ -59,7 +62,7 @@ func _room() -> Vector3:
 			var way := PoiBody.turn(Vector2(sin(a), cos(a)), yaw)
 			var c := at(0.0, half.y) + Vector3(way.x, 0.0, way.y) * float(m)
 			c.y = PlaceMoments.ground(lv, c)
-			var bad := absf(a) * 0.2
+			var bad := absf(a) * 0.2 + (0.0 if flat(c, spot()) >= OWN_SPOT_M else 20.0)      # (there the key opens the place's card)
 			for q in 8:
 				bad += way_cost(c, Vector3(sin(TAU * float(q) / 8.0), 0.0, cos(TAU * float(q) / 8.0)), rule("ring_m") + 0.5)
 			if bad < least:
@@ -98,71 +101,142 @@ func own_notes() -> String:
 func _lay() -> void:
 	for i in N:
 		var n := i
-		thing("glass%d" % i, glass_at(i), yaw + float(_seat[i]) * 1.9, Vector2(0.8, 0.8), 3.0, func(c: PoiCanvas) -> void:
-			_draw_glass(c, n, "dark", "crystal"), false, i)
-	var all: Array[Transform3D] = []
-	for i in N:
-		all.append(_glow(i))
-	many("gleam", all, Vector2(0.5, 0.5), 1.4, func(c: PoiCanvas) -> void:
-		lump(c, "lamp", Vector3(0.0, 0.6, 0.0), Vector3(0.12, 0.55, 0.12), 0.0))
+		var turned := StandIns.yaw_to(glass_at(i), mid_) + 0.25 * sin(float(i) * 2.1)      # broadside to the middle, so that its shape is seen from there
+		_fine("glass%d" % i, glass_at(i), turned, Vector2(1.0, 0.25), HIGH[i] + 0.2, func(c: PoiCanvas) -> void:
+			_glassy(c, "glass")
+			_glassy(c, "thin")
+			_glassy(c, "wet")
+			_draw_glass(c, n, "glass", "thin", "wet"), i)
+		var lit := _fine("lit%d" % i, glass_at(i), turned, Vector2(1.0, 0.25), HIGH[i] + 0.2, func(c: PoiCanvas) -> void:
+			_glassy(c, "lit", true)
+			_glassy(c, "gills", true)
+			_glassy(c, "thin")
+			_draw_glass(c, n, "gills", "lit", "thin"), i)
+		lit.scale = Vector3(1.0, 1.0, 1.35) * K
+		_glow(i)
 	gone("note")
 	var who: Dictionary = tale_row().get("who", doc["who"])
+	var over_ := ended() != 0
 	var aside := foot(mid_ + (pt(0, 1.0) - mid_).rotated(Vector3.UP, -PI / 8.0 + 0.9) * (rule("ring_m") + 1.7))
-	if not who.is_empty() and ended() == 0:
-		folk("who", who, aside, StandIns.yaw_to(aside, mid_), String(doc["does"]), String(tale_row().get("holds", "")))
+	if not who.is_empty() and not over_:
+		folk("who", who, aside, StandIns.yaw_to(aside, mid_), String(tale_row().get("does", doc["does"])), String(tale_row().get("holds", "")))
 	if tale == 0:                          # her stool, and afterwards a row of them
-		for q in (4 if ended() != 0 and String(end_row()["id"]) == "rest" else 1):
-			thing("stool%d" % q, foot(mid_ + (aside - mid_).rotated(Vector3.UP, 0.18 + 0.22 * float(q))), yaw, Vector2(0.4, 0.4), 0.8, func(c: PoiCanvas) -> void:
-				box(c, "plank", Vector3(-0.22, 0.4, -0.18), Vector3(0.22, 0.46, 0.18))
-				for x: float in [-0.2, 0.14]:
-					box(c, "timber", Vector3(x, 0.0, -0.1), Vector3(x + 0.06, 0.4, 0.1)))
+		for q in (5 if over_ and String(end_row()["id"]) == "rest" else (0 if over_ else 1)):
+			var at_q := foot(mid_ + (aside - mid_).rotated(Vector3.UP, 0.24 * float(q)))
+			_fine("stool%d" % q, at_q, StandIns.yaw_to(at_q, mid_), Vector2(0.35, 0.35), 0.7, func(c: PoiCanvas) -> void:
+				_box(c, "plank", Vector3(-0.24, 0.4, -0.2), Vector3(0.24, 0.44, 0.18))
+				for x: float in [-0.19, 0.16]:
+					for z: float in [-0.16, 0.12]:
+						_bar(c, "timber", Vector3(x * 1.15, 0.0, z * 1.15), Vector3(x, 0.4, z)))
 	if int(rule("bird")) == 1:
-		beast("songbird", glass_at(0) + Vector3(0.0, HIGH[0], 0.0), StandIns.yaw_to(glass_at(0), mid_), "perch")
-	if tale == 2 and ended() != 0:
+		beast("songbird", glass_at(0) + Vector3(0.0, HIGH[0] - 0.02, 0.0), StandIns.yaw_to(glass_at(0), mid_), "perch", 1.5)
+	if tale == 2 and over_:
 		if String(end_row()["id"]) == "rest":
-			thing("drinker", mid_, yaw, Vector2(0.4, 0.4), 1.2, func(c: PoiCanvas) -> void:
-				lump(c, "stone", Vector3(0.0, 0.16, 0.0), Vector3(0.3, 0.24, 0.26), 0.1)
-				box(c, "crystal", Vector3(-0.03, 0.4, -0.03), Vector3(0.03, 0.62, 0.03))
-				c.ring("crystal", c.cx, c.cz, 1.6, 0.6, c.vy(0.62), c.vy(0.82)))
+			_fine("drinker", mid_, yaw, Vector2(0.45, 0.45), 1.1, func(c: PoiCanvas) -> void:
+				_glassy(c, "thin")
+				_lump(c, "stone", Vector3(0.0, 0.2, 0.0), Vector3(0.34, 0.3, 0.3), 0.15)
+				_box(c, "thin", Vector3(-0.09, 0.51, -0.09), Vector3(0.09, 0.51, 0.09))
+				_box(c, "thin", Vector3(-0.005, 0.52, -0.005), Vector3(0.005, 0.7, 0.005))
+				for q in 6:
+					c.ring("thin", c.cx, c.cz, 1.6 + 0.35 * float(q), 0.7 + 0.35 * float(q) if q > 0 else 0.0, c.vy(0.7 / K) + q, c.vy(0.7 / K) + q))
 		else:
-			thing("pipe", glass_at(0).move_toward(mid_, 0.45), StandIns.yaw_to(glass_at(0), mid_), Vector2(0.6, 0.6), 2.2, func(c: PoiCanvas) -> void:
-				bar(c, "rust", Vector3(0.0, 0.0, 0.3), Vector3(0.0, 1.9, -0.35)))
+			_fine("pipe", glass_at(0).move_toward(mid_, 0.3), StandIns.yaw_to(glass_at(0), mid_), Vector2(0.4, 0.5), 2.0, func(c: PoiCanvas) -> void:
+				_bar(c, "rust", Vector3(0.0, 0.0, 0.34), Vector3(0.0, 1.8, -0.14))
+				_bar(c, "timber", Vector3(0.0, 1.2, 0.02), Vector3(0.0, 1.55, -0.07), 2))
 
 
-## The light in a glass: there when it gleams or stays bright, else too small to be seen.
-func _glow(i: int) -> Transform3D:
+## A glass that gleams or stays bright is seen in its light, else in its own dark.
+func _glow(i: int) -> void:
 	var on := _gleam == i or _bright.has(i)
-	return Transform3D(Basis.IDENTITY.scaled(Vector3(1.0, HIGH[i] / 1.3, 1.0) if on else Vector3.ONE * 0.001), glass_at(i))
+	(get_thing("lit%d" % i) as Node3D).visible = on
+	(get_thing("glass%d" % i) as Node3D).visible = not on
 
 
-## Each has its own shape, by which one can call it.
-static func _draw_glass(c: PoiCanvas, i: int, glass: String, rim: String) -> void:
-	var h := HIGH[i]
-	var w := 0.16 + 0.03 * h
+## Its outline: from where to where it reaches on both sides of its foot, at the part `t` of its height (metres; two of them round a gap).
+static func _reach(i: int, t: float) -> Array[Vector2]:
+	var blade := (0.5 + 0.7 * sin(PI * minf(t * 1.1 + 0.12, 1.0))) * (1.0 - 0.95 * pow(t, 3.0))
 	match i:
+		1:                                 # it has lost its tip: broken off aslant
+			var w := 0.25 * (0.6 + 0.6 * sin(PI * minf(t * 0.8 + 0.12, 1.0)))
+			return [Vector2(-w, w if t < 0.78 else lerpf(w, -w, (t - 0.78) / 0.22))]
 		2:                                 # it leans
-			bar(c, glass, Vector3(-0.25, 0.0, 0.0), Vector3(0.35, h, 0.0), 2)
-			bar(c, rim, Vector3(-0.1, 0.0, 0.0), Vector3(0.5, h, 0.0), 1)
+			var x := -0.42 + 1.2 * pow(t, 1.25)
+			return [Vector2(x - 0.17 * blade, x + 0.17 * blade)]
 		3:                                 # forked
-			bar(c, glass, Vector3(0.0, 0.0, 0.0), Vector3(0.0, h * 0.5, 0.0), 2)
-			for s: float in [-1.0, 1.0]:
-				bar(c, glass, Vector3(0.0, h * 0.45, 0.0), Vector3(0.42 * s, h, 0.0), 1)
-				bar(c, rim, Vector3(0.36 * s, h * 0.8, 0.0), Vector3(0.44 * s, h, 0.0), 1)
-		4:                                 # broad
-			box(c, glass, Vector3(-0.5, 0.0, -0.06), Vector3(0.5, h * 0.9, 0.06))
-			box(c, rim, Vector3(-0.42, h * 0.9, -0.06), Vector3(0.42, h, 0.06))
+			if t < 0.4:
+				return [Vector2(-0.15, 0.15)]
+			var u := (t - 0.4) / 0.6
+			var off := 0.1 + 0.42 * pow(u, 0.75)
+			var w3 := 0.14 * (1.0 - 0.85 * u * u)
+			return [Vector2(-off - w3, -off + w3), Vector2(off - w3, off + w3)]
+		4:                                 # broad, as a fan is
+			var w4 := 0.1 + 0.62 * smoothstep(0.05, 0.62, t) if t < 0.62 else 0.72 * sqrt(maxf(1.0 - pow((t - 0.62) / 0.38, 2.0), 0.0))
+			return [Vector2(-w4, w4)]
 		5:                                 # with a hole in it
-			box(c, glass, Vector3(-0.32, 0.0, -0.06), Vector3(0.32, h, 0.06))
-			box(c, rim, Vector3(-0.32, h, -0.06), Vector3(0.32, h + 0.05, 0.06))
-			c.clear(c.vi(-0.13), c.vy(h * 0.5), c.vk(-0.1), c.vi(0.13), c.vy(h * 0.76), c.vk(0.1))
-		_:
-			for q in 5:
-				var t := float(q) / 5.0
-				box(c, glass, Vector3(-w * (1.0 - 0.7 * t), h * t, -0.08), Vector3(w * (1.0 - 0.7 * t), h * (t + 0.2), 0.08))
-			if i != 1:                     # (the second has lost its tip)
-				box(c, rim, Vector3(-0.05, h * 0.8, -0.05), Vector3(0.05, h, 0.05))
-			else:
-				box(c, glass, Vector3(-w, h * 0.7, -0.1), Vector3(w * 0.4, h * 0.86, 0.1))
+			var d := absf(t - 0.64)
+			var w5 := maxf(0.4 * sqrt(maxf(1.0 - pow(d / 0.36, 2.0), 0.0)), 0.1 if t < 0.4 else 0.0)
+			if d >= 0.2:
+				return [Vector2(-w5, w5)]
+			var hole := 0.23 * sqrt(1.0 - pow(d / 0.2, 2.0))
+			return [Vector2(-w5, -hole), Vector2(hole, w5)]
+		6:                                 # short and stout
+			var w6 := 0.27 * sqrt(maxf(1.0 - pow(t, 3.0), 0.0))
+			return [Vector2(-w6, w6)]
+		7:                                 # the smallest: a stalk with a drop on it
+			var w7 := 0.05 if t < 0.55 else 0.15 * sqrt(maxf(1.0 - pow((t - 0.78) / 0.23, 2.0), 0.0))
+			return [Vector2(-w7, w7)]
+	var x0 := 0.3 * pow(t, 3.0)              # the tallest: one blade, a little bowed
+	return [Vector2(x0 - 0.2 * blade, x0 + 0.2 * blade)]
+
+
+## Dark where it is thick, green at the rim where it is thin, and a gleam that runs up through it.
+static func _draw_glass(c: PoiCanvas, i: int, thick_: String, rim: String, vein: String) -> void:
+	var n := c.vn(HIGH[i] / K)
+	var rims := c.ids(rim)
+	for q in n + 1:
+		var t := float(q) / float(n)
+		var deep := 2 if t < 0.35 else (1 if t < 0.8 else 0)
+		for r: Vector2 in _reach(i, t):
+			if r.y - r.x < 0.004 and t > 0.05:
+				continue
+			var a := c.vi(r.x / K)
+			var b := c.vi(r.y / K)
+			var edge := maxi(1, int(float(b - a) * 0.22))
+			for x in range(a, b + 1):
+				var from := mini(x - a, b - x)          # how far in from its rim
+				var d := mini(deep, from)
+				var id_v := rims[mini((from + q / 9) % 2, rims.size() - 1)]
+				if from >= edge and t < 0.93:
+					var streak := posmod(x - a - int(float(q) * 0.45), maxi(b - a, 6))
+					id_v = c.shade(vein, x, q / 7) if streak == 0 or (streak == 1 and q % 5 < 3) else c.shade(thick_, x / 3, q / 8)
+				c.fill_id(id_v, x, c.gy + q, c.cz - d, x, c.gy + q, c.cz + d)
+
+
+## Drawn at 1/K of its size and set down K times as large: a voxel is then a finger, not a hand. In metres of the thing itself.
+static func _box(c: PoiCanvas, role: String, a: Vector3, b: Vector3) -> void:
+	box(c, role, a / K, b / K)
+
+
+static func _bar(c: PoiCanvas, role: String, a: Vector3, b: Vector3, thick := 1) -> void:
+	bar(c, role, a / K, b / K, thick)
+
+
+static func _lump(c: PoiCanvas, role: String, p: Vector3, r: Vector3, rough := 0.1) -> void:
+	lump(c, role, p / K, r / K, rough)
+
+
+func _fine(name: String, p: Vector3, turn_yaw: float, half_m: Vector2, high: float, draw: Callable, sig := 0) -> Node3D:
+	var n := thing(name, p, turn_yaw, half_m / K, high / K, draw, false, sig)
+	n.scale = Vector3.ONE * K
+	return n
+
+
+## A shade that the styles have no role for (_sk_shades.json), as glass.
+static func _glassy(c: PoiCanvas, id_c: String, lit := false) -> void:
+	c.roles = c.roles.duplicate()
+	c.pal.register_group(StringName("mo_" + id_c), ((PoiStyle._json(Shades.SHADES)["groups"] as Dictionary)[id_c] as Array), 0.0, lit, -1 if lit else VoxelPalette.Surface.GLASS)
+	c.roles[id_c] = StringName("mo_" + id_c)
+	c.pal.apply_to(c.vol)
 
 
 # ------------------------------------------------------------------ the key
@@ -239,9 +313,9 @@ func _shine(i: int) -> void:
 	_gleam = i
 	for q: int in [was, i]:
 		if q >= 0:
-			put_one("gleam", q, _glow(q))
+			_glow(q)
 	if i >= 0:
-		lamp("note", glass_at(i) + Vector3(0.0, HIGH[i] * 0.6, 0.0), "lamp", 1.6, 5.0)
+		lamp("note", glass_at(i).move_toward(mid_, 0.5) + Vector3(0.0, HIGH[i] * 0.6, 0.0), "crystal", 1.8, 5.0)
 	else:
 		gone("note")
 
@@ -252,7 +326,7 @@ func _dark() -> void:
 	gone("note")
 	walked = ""
 	for i in N:
-		put_one("gleam", i, _glow(i))
+		_glow(i)
 
 
 ## Which glass he is at, and what comes of it when it is another than before.

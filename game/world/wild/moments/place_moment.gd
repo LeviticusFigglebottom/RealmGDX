@@ -182,6 +182,21 @@ func spot() -> Vector3:
 	return pm.pl.plan_row(id).get("pos", (pm.pl.bodies.rows[id] as Dictionary)["pos"])      # (a den is in no plan of places)
 
 
+## The first of `places` that lies clear of the place's own spot, where the key opens its card (worldgen may have set that elsewhere than the
+## body has it); else the one farthest from it. A moment's first thing to do stands there, or the card could not be opened.
+const OWN_SPOT_M := 3.7
+
+
+func clear_of_spot(places: Array[Vector3]) -> Vector3:
+	var best := places[0]
+	for p in places:
+		if flat(p, spot()) >= OWN_SPOT_M:
+			return p
+		if flat(p, spot()) > flat(best, spot()):
+			best = p
+	return best
+
+
 static func flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 

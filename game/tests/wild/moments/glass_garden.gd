@@ -27,6 +27,7 @@ static func _song(m: PlaceMoment, line: int) -> String:
 
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	t._gate("GG9", PlaceMoment.flat(m.spots()[0]["at"], m.spot()) >= 3.5, "the first thing to do leaves the place's own spot its own key", "%.1f m" % PlaceMoment.flat(m.spots()[0]["at"], m.spot()))
 	await t.do(p, m, "listen")
 	await p.close_all()
 	var s := _song(m, 0)
@@ -58,3 +59,21 @@ static func after(t: Variant, p: Variant, m: PlaceMoment) -> bool:
 	await p.walk_keys(m.mid_, 5.0, 25.0)
 	var plays: bool = await t.until(p, func() -> bool: return m.mode == m.PLAYS and m._seq.ends_with(m.own_notes()), 60.0)
 	return plays and m.own_notes().ends_with("20") and m.pm.said.has(m.word("evening"))
+
+
+## What the picture tool shows of it (moment_shots.gd, views=1).
+static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	var eye: Vector3 = m.mid_ + Vector3(0.0, 1.65, 0.0)
+	await t.view(m, "ring", m.mid_ + Vector3(sin(m.yaw), 0.0, cos(m.yaw)) * 8.5 + Vector3(0.0, 3.2, 0.0), m.mid_ + Vector3(0.0, 0.9, 0.0))
+	for q in 2:
+		await t.view(m, "middle%d" % q, eye, eye + Vector3(sin(m.yaw + PI * float(q)), -0.2, cos(m.yaw + PI * float(q))), 95.0)
+	await wrong(t, p, m)
+	await _line(t, p, m, _song(m, 0).left(3))
+	await t.view(m, "three_bright", m.mid_ + Vector3(sin(m.yaw), 0.0, cos(m.yaw)) * 8.5 + Vector3(0.0, 3.2, 0.0), m.mid_ + Vector3(0.0, 0.9, 0.0))
+	for e: String in ["rest", "open"]:
+		m.state().clear()
+		m.state()[PlaceMoments.TALE] = m.tale
+		m.put("own", 1520 if e == "rest" else 1267)
+		m.end(e)
+		m.pm.pl.card = {}
+		await t.view(m, "after_" + e, m.mid_ + Vector3(sin(m.yaw), 0.0, cos(m.yaw)) * 6.0 + Vector3(0.0, 2.2, 0.0), m.mid_ + Vector3(0.0, 0.7, 0.0))

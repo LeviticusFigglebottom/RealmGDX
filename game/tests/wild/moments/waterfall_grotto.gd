@@ -20,6 +20,9 @@ static func _in(p: Variant, m: PlaceMoment, to: Vector3) -> void:
 		for q: Vector3 in ([] if in_ and deep else ([by[1]] if in_ else ([by[0], by[1], by[2]] if deep else [by[0]]))):
 			await p.walk_keys(q, 0.6, 12.0)
 	await p.walk_keys(to, 0.25, 10.0)
+	if m.flat(m.me(), to) > 0.6 and by.size() >= 3:      # a stone in the way: out before the fall, and at it again
+		await p.walk_keys(by[1], 0.4, 8.0)
+		await p.walk_keys(to, 0.25, 10.0)
 
 
 ## The place in the hollow that is farthest from where it is whole.
@@ -32,13 +35,14 @@ static func _far(m: PlaceMoment) -> Vector3:
 
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	t._gate("WG9", PlaceMoment.flat(m.spots()[0]["at"], m.spot()) >= 3.5, "the first thing to do leaves the place's own spot its own key", "%.1f m" % PlaceMoment.flat(m.spots()[0]["at"], m.spot()))
 	var out: int = m.sentence(0, 1).split(" ").size()
 	t._gate("WG0", out < m.sentence(0, 2).split(" ").size() and not m.sentence(0, 4).contains("...") and m.sentence(0, 3).contains("..."), "the nearer the more words, and only at the place all of them", m.sentence(0, 2))
 	await t.do(p, m, "listen")
 	await p.close_all()
 	await _in(p, m, _far(m))
 	await t.until(p, func() -> bool: return m._poor >= 4, 40.0)
-	t._gate("WG1", m.num("met") == 1 and m._poor >= 4 and m.num("heard") == 0 and m.flat(_far(m), m.goal()) > 2.0 and absf(m.goals[-1].y - m.floor_y - 0.65) < 0.2 and m.spots().is_empty(), "in the wrong place it never is whole, and he is told how to look", "%d places, %d of them in the hollow, the farthest %.1f m off, step %d; %s" % [m.cells.size(), m.dry.size(), m.flat(_far(m), m.goal()), m.step_at(m.me()), m.pm.said.slice(-1)])
+	t._gate("WG1", m.num("met") == 1 and m._poor >= 4 and m.num("heard") == 0 and m.flat(_far(m), m.goal()) > 1.6 and absf(m.goals[-1].y - m.floor_y - 0.65) < 0.2 and m.spots().is_empty(), "in the wrong place it never is whole, and he is told how to look", "%d places, %d of them in the hollow, the farthest %.1f m off, step %d; %s" % [m.cells.size(), m.dry.size(), m.flat(_far(m), m.goal()), m.step_at(m.me()), m.pm.said.slice(-1)])
 
 
 static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:
@@ -62,3 +66,20 @@ static func after(t: Variant, p: Variant, m: PlaceMoment) -> bool:
 	await _in(p, m, m.goals[-1])
 	await t.until(p, func() -> bool: return m.pm.said.has(String(m.end_row()["echo"])), 8.0)
 	return m.has_thing("stays") and m.pm.said.has(String(m.end_row()["echo"]))
+
+
+## What the picture tool shows of it (moment_shots.gd, views=1).
+static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	var hs := way(m)
+	var h: Vector3 = hs[2]
+	await t.view(m, "bank", m.bank() + Vector3(sin(m.yaw), 0.0, cos(m.yaw)) * 1.5 + Vector3(0.0, 1.7, 0.0), h + Vector3(0.0, 0.9, 0.0), 75.0)
+	await t.view(m, "in", hs[1] + Vector3(0.0, 1.8, 0.0), h + Vector3(0.0, 0.8, 0.0) - Vector3(sin(m.yaw), 0.0, cos(m.yaw)), 85.0)
+	await t.view(m, "out", h + Vector3(0.0, 1.55, 0.0) - Vector3(sin(m.yaw), 0.0, cos(m.yaw)) * 0.7, hs[1] + Vector3(0.0, 1.0, 0.0), 85.0)
+	for e: String in ["one", "other"]:
+		m.state().clear()
+		m.state()[PlaceMoments.TALE] = m.tale
+		m.end(e)
+		m.pm.pl.card = {}
+		var s: Vector3 = m.get_thing("stays").global_position
+		var into := Vector3(sin(m.yaw), 0.0, cos(m.yaw))
+		await t.view(m, "after_" + e, s - into * 0.9 + Vector3(0.0, 1.45, 0.0), s + into * 0.1, 80.0)

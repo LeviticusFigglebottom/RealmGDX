@@ -6,6 +6,7 @@ const HOUR := 11.0
 
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	t._gate("IS9", PlaceMoment.flat(m.spots()[0]["at"], m.spot()) >= 3.5, "the first thing to do leaves the place's own spot its own key", "%.1f m" % PlaceMoment.flat(m.spots()[0]["at"], m.spot()))
 	await t.do(p, m, "look")
 	await p.close_all()
 	var out := true
@@ -37,7 +38,7 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 			await t.do(p, m, "take%d" % i)
 		for i: int in trip:
 			await t.do(p, m, "lay")
-	var six: bool = t.card_words(p).contains(m.row(6)) and (m.tale != 2 or m.has_thing("sitter"))
+	var six: bool = t.card_words(p).contains(m.row(6)) and (m.tale != 2 or m.folks.has_person("sitter"))
 	t._gate("IS4", six and m.ended() == 0, "six lie fast, and he is asked about the seventh", t.card_words(p).left(120))
 	await p.press_card("one")
 	await p.frames(6)
@@ -45,4 +46,24 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
-	return m.laid() == 7 and m.spots().is_empty() and m.lies("hollows").size() == 7 and (m.tale != 2 or m.has_thing("scythe") and not m.has_thing("sitter"))
+	return m.laid() == 7 and m.spots().is_empty() and m.lies("hollows").size() == 7 and (m.tale != 2 or m.has_thing("scythe") and not m.folks.has_person("sitter"))
+
+
+## What the picture tool shows of it (moment_shots.gd, views=1).
+static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	var s: Vector3 = m.step_m()
+	var o: Vector3 = m._out(0.0)
+	await t.view(m, "strewn", s - o * 3.0 + Vector3(0.0, 2.2, 0.0), s + o * 5.0, 75.0)
+	await t.do(p, m, "look")
+	await p.close_all()
+	await t.view(m, "word", m.at_word[0] - o * 1.6 + Vector3(0.0, 1.6, 0.0), m.at_word[0] + Vector3(0.0, 0.3, 0.0))
+	m.put("laid", 6)
+	m.again()
+	await t.view(m, "six", s + o * 1.9 + Vector3(-0.8, 1.6, 0.0), s + Vector3(0.0, 0.2, 0.0))
+	await t.view(m, "beside", s - o * 0.9 + m._out(-1.57) * 1.4 + Vector3(0.0, 1.65, 0.0), m.beside() + Vector3(0.0, 0.8, 0.0))
+	for e: String in ["lay", "keep"]:
+		m.state().clear()
+		m.state()[PlaceMoments.TALE] = m.tale
+		m.end(e)
+		m.pm.pl.card = {}
+		await t.view(m, "after_" + e, s + o * 5.0 + m._out(-1.57) * 1.5 + Vector3(0.0, 1.9, 0.0), s + Vector3(0.0, 0.4, 0.0))

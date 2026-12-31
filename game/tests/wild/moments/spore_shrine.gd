@@ -10,6 +10,7 @@ static func _stand(t: Variant, p: Variant, m: PlaceMoment, i: int) -> bool:
 
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	t._gate("SS9", PlaceMoment.flat(m.spots()[0]["at"], m.spot()) >= 3.5, "the first thing to do leaves the place's own spot its own key", "%.1f m" % PlaceMoment.flat(m.spots()[0]["at"], m.spot()))
 	await t.do(p, m, "look")
 	await p.close_all()
 	var i: int = (m.who() + 2) % 7
@@ -58,3 +59,23 @@ static func after(t: Variant, p: Variant, m: PlaceMoment) -> bool:
 	await t.to_hour(p, 22.0)
 	await p.frames(20)
 	return m.flat(m.paths[m.who()][m.SEGS], m.end_at(m.DARK)) < 1.2 and m.burns(m.DARK) > 1.0 and m._awake
+
+
+## What the picture tool shows of it (moment_shots.gd, views=1).
+static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	await t.do(p, m, "look")
+	await p.close_all()
+	var o: Vector3 = m._way(m._out)
+	await t.view(m, "threads", m.hub - o * 0.5 + Vector3(0.0, 1.75, 0.0), m.hub + o * 4.5, 90.0)
+	await t.view(m, "above", m.hub - o * 4.0 + Vector3(0.0, 6.5, 0.0), m.hub + o * 4.5, 75.0)
+	for q: int in [(m.who() + 2) % 7, m.who()]:
+		await _stand(t, p, m, q)
+		await t.view(m, "stood%d" % int(q == m.who()), m.hub - o * 3.0 + Vector3(0.0, 4.0, 0.0), m.hub + o * 4.5, 80.0)
+	for e: String in ["one", "other"]:
+		m.state().clear()
+		m.state()[PlaceMoments.TALE] = m.tale
+		m.end(e)
+		m.pm.pl.card = {}
+		await p.frames(20)
+		await t.view(m, "after_" + e, m.hub - o * 3.0 + Vector3(0.0, 4.0, 0.0), m.hub + o * 4.5, 80.0)
+		await t.view(m, "small_" + e, m.end_at(m.DARK) + (m.hub - m.end_at(m.DARK)).normalized() * 3.4 + o * 1.2 + Vector3(0.0, 1.7, 0.0), m.end_at(m.DARK) + Vector3(0.0, 0.6, 0.0))

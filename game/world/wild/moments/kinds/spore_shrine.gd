@@ -4,6 +4,7 @@ extends PlaceMoment
 ## does otherwise (tale: `sign`). That one he takes up and lays over to a small tree that gets nothing. In the third tale it ends at him.
 ## Kept: `met`, `wrong` (how many threads he has taken up that were not it).
 
+const K := 0.45                           # how finely it is drawn
 const N := 7
 const SEGS := 13
 const DARK := 7                           # the small one that gets nothing, after the seven
@@ -49,7 +50,7 @@ func his() -> bool:                       # it ends at him, wherever he stands
 
 ## The evenest half round before the shrine, and where each thread runs in it.
 func _room() -> void:
-	hub = at(0.0, half.y + 1.3)
+	hub = clear_of_spot([at(0.0, half.y + 1.3), at(0.0, half.y + 3.0), at(0.0, half.y + 5.0), at(0.0, half.y + 7.0)])
 	var least := INF
 	for a: float in [0.0, 0.3, -0.3, 0.6, -0.6]:
 		var bad := absf(a) * 0.5
@@ -143,18 +144,23 @@ func _lay() -> void:
 		var how := "small" if i == DARK else _looks(i)
 		if how != "":
 			var n := i
-			thing("end%d" % i, end_at(i), _out + float(i) * 1.3, Vector2(1.3, 1.3), 4.4, func(c: PoiCanvas) -> void:
-				_draw_end(c, how, n), false, hash(how) + i)
+			_fine("end%d" % i, end_at(i), _out + float(i) * 1.3, Vector2(1.4, 1.4), 4.4, func(c: PoiCanvas) -> void:
+				_draw_end(c, how, n), hash(how) + i)
 	pm.pl.bodies.elsewhere["%s/person:keeper" % id] = Time.get_ticks_msec() + 1500
-	var beside := end_at(DARK).move_toward(hub, 1.0) if over_ and int(end_row().get("sits", 0)) == 1 else hub + _way(_out + PI * 0.5) * 1.9
-	folk("keeper", doc["keeper"], foot(beside), StandIns.yaw_to(beside, hub + _way(_out) * 4.0), "idle_look", "staff")
+	var beside := end_at(DARK).move_toward(hub, 0.5) + _way(_out) * 0.95 if over_ and int(end_row().get("sits", 0)) == 1 else hub + _way(_out + PI * 0.5) * 1.9
+	folk("keeper", doc["keeper"], foot(beside), StandIns.yaw_to(beside, hub + _way(_out) * 4.0), "sit" if over_ and int(end_row().get("sits", 0)) == 1 else "idle_look", "" if over_ and int(end_row().get("sits", 0)) == 1 else "staff")
 	if over_ and int(end_row().get("sits", 0)) == 1:
-		thing("shoes", foot(beside + _way(_out) * 0.6), _out, Vector2(0.4, 0.4), 0.4, func(c: PoiCanvas) -> void:
-			for x: float in [-0.2, 0.06]:
-				box(c, "cloth", Vector3(x, 0.0, -0.16), Vector3(x + 0.12, 0.08, 0.16)))
+		_fine("shoes", foot(beside + _way(_out) * 0.7), _out + 0.4, Vector2(0.3, 0.3), 0.3, func(c: PoiCanvas) -> void:
+			for x: float in [-0.14, 0.04]:
+				_box(c, "cloth", Vector3(x, 0.0, -0.13), Vector3(x + 0.09, 0.04, 0.13))
+				_box(c, "accent", Vector3(x, 0.06, 0.0), Vector3(x + 0.09, 0.08, 0.13)))
+		_fine("seat", foot(beside), _out, Vector2(0.45, 0.45), 0.7, func(c: PoiCanvas) -> void:
+			_lump(c, "stone", Vector3(0.0, 0.14, 0.0), Vector3(0.32, 0.28, 0.28), 0.2))
 	if over_ and int(end_row().get("loop", 0)) == 1:
-		thing("loop", clear_of_others(who()), _out, Vector2(0.6, 0.6), 0.5, func(c: PoiCanvas) -> void:
-			c.ring("crystal", c.cx, c.cz, 3.0, 2.0, c.gy, c.gy))
+		_fine("loop", clear_of_others(who()), _out, Vector2(0.5, 0.5), 0.4, func(c: PoiCanvas) -> void:
+			for q in 40:                       # one turn of it, over and under itself
+				var a := TAU * float(q) / 40.0
+				_box(c, "crystal", Vector3(sin(a) * 0.3, 0.05 + 0.06 * sin(a * 0.5), cos(a) * 0.3), Vector3(sin(a) * 0.3, 0.05 + 0.06 * sin(a * 0.5), cos(a) * 0.3)))
 	_threads()
 
 
@@ -175,14 +181,20 @@ func _threads() -> void:
 		lights.append(_light(q))
 	many("lights", lights, Vector2(0.4, 0.4), 0.5, func(c: PoiCanvas) -> void:
 		lump(c, "lamp", Vector3(0.0, 0.08, 0.0), Vector3(0.12, 0.12, 0.12), 0.0))
+	var held: Array[Transform3D] = []      # the thread under his foot, from end to end
+	for q in SEGS * 2:
+		held.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * SMALL), hub))
+	many("held", held, Vector2(0.3, 0.6), 0.4, func(c: PoiCanvas) -> void:
+		box(c, "ember", Vector3(0.0, 0.0, -0.5), Vector3(0.0, 0.0, 0.5)))
 	var fires: Array[Transform3D] = []
 	for i in N + 1:
 		fires.append(_burn(i))
-	many("burning", fires, Vector2(0.7, 0.7), 1.0, func(c: PoiCanvas) -> void:
-		for q in 9:
+	many("burning", fires, Vector2(0.8, 0.8), 1.1, func(c: PoiCanvas) -> void:
+		for q in 16:                       # motes over a dome, a metre across
 			var a := float(q) * 2.4
-			var r := 0.12 * sqrt(float(q)) + 0.05
-			box(c, "lamp", Vector3(sin(a) * r, 0.1 + 0.07 * float(q % 6), cos(a) * r), Vector3(sin(a) * r, 0.12 + 0.07 * float(q % 6), cos(a) * r)))
+			var up := 1.0 - float(q) / 16.0
+			var r := 0.55 * sqrt(1.0 - up * up)
+			box(c, "lamp", Vector3(sin(a) * r, up * 0.5, cos(a) * r), Vector3(sin(a) * r, up * 0.5, cos(a) * r)))
 	if ended() != 0 and int(end_row().get("hairs", 0)) == 1:
 		var hairs: Array[Transform3D] = []
 		for i in N:
@@ -199,6 +211,18 @@ func _seg(a: Vector3, b: Vector3, thick := 0.45) -> Transform3D:
 	return Transform3D(Basis.looking_at(d.normalized()) * Basis.from_scale(Vector3(thick, thick, d.length() / 1.1)), (a + b) * 0.5)
 
 
+## Which one he stands on is seen: it glows red under his foot, from the altar to its end.
+func _show_held() -> void:
+	for q in SEGS * 2:
+		var n := q / SEGS
+		var k := q % SEGS
+		var x := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * SMALL), hub)
+		if n < on.size():
+			var up := Vector3(0.0, 0.03, 0.0)
+			x = _seg(paths[on[n]][k] + up, paths[on[n]][k + 1] + up, 0.7)
+		put_one("held", q, x)
+
+
 ## The lights go outward along their thread; along one that is closed nothing goes.
 func _light(q: int) -> Transform3D:
 	var i := q / 3
@@ -206,7 +230,7 @@ func _light(q: int) -> Transform3D:
 		return Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * SMALL), hub)
 	var t := fposmod(time * 0.13 + float(q % 3) / 3.0 + float(i) * 0.17, 1.0) * (float(SEGS) - 0.01)
 	var k := int(t)
-	return Transform3D(Basis.IDENTITY, paths[i][k].lerp(paths[i][k + 1], t - float(k)))
+	return Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.5), paths[i][k].lerp(paths[i][k + 1], t - float(k)))
 
 
 ## How bright a thing burns just now.
@@ -226,67 +250,94 @@ func burns(i: int) -> float:
 
 func _burn(i: int) -> Transform3D:
 	var k := burns(i) if _awake else 0.0
-	return Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * maxf(k * (0.9 if i != DARK else 0.7), SMALL)), end_at(i) + Vector3(0.0, _high("small" if i == DARK else _looks(i)), 0.0))
+	var on_it := _high("small" if i == DARK else _looks(i))
+	return Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * maxf(k * on_it.y, SMALL)), end_at(i) + Vector3(0.0, on_it.x, 0.0))
 
 
-static func _high(how: String) -> float:
+## Where the light sits on it, and how wide: over the leaves, not within them.
+static func _high(how: String) -> Vector2:
 	match how:
 		"stone":
-			return 0.95
+			return Vector2(0.95, 0.9)
 		"stump":
-			return 0.65
+			return Vector2(0.6, 1.0)
 		"small":
-			return 0.8
+			return Vector2(0.7, 0.6)
 		"thorn":
-			return 1.5
+			return Vector2(1.45, 1.4)
+		"birch":
+			return Vector2(3.1, 1.3)
+		"willow":
+			return Vector2(2.55, 1.8)
+		"pine":
+			return Vector2(2.35, 1.5)
 		"oak":
-			return 2.9
-	return 2.3
+			return Vector2(3.2, 1.9)
+	return Vector2(2.65, 1.45)
 
 
 static func _draw_end(c: PoiCanvas, how: String, n: int) -> void:
 	match how:
 		"stone":
-			lump(c, "stone", Vector3(0.0, 0.4, 0.0), Vector3(0.6, 0.6, 0.5), 0.2)
-			lump(c, "moss", Vector3(0.0, 0.92, 0.0), Vector3(0.45, 0.12, 0.4), 0.2)
+			_lump(c, "stone", Vector3(0.0, 0.4, 0.0), Vector3(0.6, 0.6, 0.5), 0.2)
+			_lump(c, "moss", Vector3(0.0, 0.92, 0.0), Vector3(0.45, 0.12, 0.4), 0.2)
 		"stump":
-			c.disc("bark", c.cx, c.cz, 5.4, c.gy, c.vy(0.5))
-			c.disc("bone", c.cx, c.cz, 4.4, c.vy(0.5) + 1, c.vy(0.5) + 1)
-			c.disc("timber", c.cx, c.cz, 1.6, c.vy(0.5) + 1, c.vy(0.5) + 1)
+			c.disc("bark", c.cx, c.cz, 0.66 / K * PoiCanvas.INV, c.gy, c.vy(0.5 / K))
+			for q in 5:                      # its years
+				c.disc("bone" if q % 2 == 0 else "timber", c.cx, c.cz, (0.58 - 0.12 * float(q)) / K * PoiCanvas.INV, c.vy(0.5 / K) + 1, c.vy(0.5 / K) + 1)
 		"small":
-			box(c, "bark", Vector3(-0.03, 0.0, -0.03), Vector3(0.03, 0.8, 0.03))
+			_box(c, "bark", Vector3(-0.03, 0.0, -0.03), Vector3(0.03, 0.8, 0.03))
 			for q in 4:
 				var a := float(q) * 1.7
-				bar(c, "leaf", Vector3(0.0, 0.45 + 0.1 * float(q), 0.0), Vector3(sin(a) * 0.3, 0.6 + 0.1 * float(q), cos(a) * 0.3))
+				_bar(c, "leaf", Vector3(0.0, 0.45 + 0.1 * float(q), 0.0), Vector3(sin(a) * 0.3, 0.6 + 0.1 * float(q), cos(a) * 0.3))
 		"thorn":
-			bar(c, "bark", Vector3(0.0, 0.0, 0.0), Vector3(0.2, 1.1, 0.0), 1)
-			lump(c, "leaf", Vector3(0.3, 1.4, 0.0), Vector3(0.8, 0.45, 0.6), 0.4)
+			_bar(c, "bark", Vector3(0.0, 0.0, 0.0), Vector3(0.2, 1.1, 0.0), 1)
+			_lump(c, "leaf", Vector3(0.3, 1.4, 0.0), Vector3(0.8, 0.45, 0.6), 0.4)
 		"birch":
-			box(c, "bone", Vector3(-0.08, 0.0, -0.08), Vector3(0.08, 2.4, 0.08))
+			_box(c, "bone", Vector3(-0.08, 0.0, -0.08), Vector3(0.08, 2.4, 0.08))
 			for q in 4:
-				box(c, "dark", Vector3(-0.08, 0.4 + 0.5 * float(q), 0.08), Vector3(0.02, 0.44 + 0.5 * float(q), 0.08))
-			lump(c, "leaf", Vector3(0.0, 2.9, 0.0), Vector3(0.6, 1.0, 0.6), 0.35)
+				_box(c, "dark", Vector3(-0.08, 0.4 + 0.5 * float(q), 0.08), Vector3(0.02, 0.44 + 0.5 * float(q), 0.08))
+			_lump(c, "leaf", Vector3(0.0, 2.9, 0.0), Vector3(0.6, 1.0, 0.6), 0.35)
 		"pine":
-			bar(c, "bark", Vector3(0.0, 0.0, 0.0), Vector3(-0.4, 1.5, 0.0), 2)
-			bar(c, "bark", Vector3(-0.4, 1.5, 0.0), Vector3(0.1, 2.6, 0.0), 1)
+			_bar(c, "bark", Vector3(0.0, 0.0, 0.0), Vector3(-0.4, 1.5, 0.0), 2)
+			_bar(c, "bark", Vector3(-0.4, 1.5, 0.0), Vector3(0.1, 2.6, 0.0), 1)
 			for q in 3:
-				lump(c, "moss", Vector3(-0.2 + 0.15 * float(q), 2.2 + 0.6 * float(q), 0.0), Vector3(0.9 - 0.24 * float(q), 0.2, 0.8 - 0.2 * float(q)), 0.25)
+				_lump(c, "moss", Vector3(-0.2 + 0.15 * float(q), 2.2 + 0.6 * float(q), 0.0), Vector3(0.9 - 0.24 * float(q), 0.2, 0.8 - 0.2 * float(q)), 0.25)
 		"willow":
-			box(c, "bark", Vector3(-0.16, 0.0, -0.16), Vector3(0.16, 2.0, 0.16))
-			lump(c, "leaf", Vector3(0.0, 2.5, 0.0), Vector3(1.0, 0.5, 1.0), 0.3)
+			_box(c, "bark", Vector3(-0.16, 0.0, -0.16), Vector3(0.16, 2.0, 0.16))
+			_lump(c, "leaf", Vector3(0.0, 2.5, 0.0), Vector3(1.0, 0.5, 1.0), 0.3)
 			for q in 12:
 				var a := TAU * float(q) / 12.0
 				var x := Vector3(sin(a) * 1.0, 2.3, cos(a) * 1.0)
-				bar(c, "leaf", x, Vector3(x.x, 1.2 + 0.3 * float(q % 3), x.z))
+				_bar(c, "leaf", x, Vector3(x.x, 1.2 + 0.3 * float(q % 3), x.z))
 		"oak":
-			box(c, "bark", Vector3(-0.3, 0.0, -0.3), Vector3(0.3, 2.3, 0.3))
-			bar(c, "bark", Vector3(0.0, 2.0, 0.0), Vector3(1.0, 2.9, 0.2), 1)
-			bar(c, "bark", Vector3(0.0, 2.0, 0.0), Vector3(-0.9, 3.0, -0.3), 1)
+			_box(c, "bark", Vector3(-0.3, 0.0, -0.3), Vector3(0.3, 2.3, 0.3))
+			_bar(c, "bark", Vector3(0.0, 2.0, 0.0), Vector3(1.0, 2.9, 0.2), 1)
+			_bar(c, "bark", Vector3(0.0, 2.0, 0.0), Vector3(-0.9, 3.0, -0.3), 1)
 			for q in 5:
-				lump(c, "leaf", Vector3(sin(float(q) * 1.26) * 0.7, 3.2 + 0.15 * float(q % 2), cos(float(q) * 1.26) * 0.7), Vector3(0.5, 0.4, 0.5), 0.45)
+				_lump(c, "leaf", Vector3(sin(float(q) * 1.26) * 0.7, 3.2 + 0.15 * float(q % 2), cos(float(q) * 1.26) * 0.7), Vector3(0.5, 0.4, 0.5), 0.45)
 		_:
-			box(c, "bark", Vector3(-0.1, 0.0, -0.1), Vector3(0.1, 1.9, 0.1))
-			lump(c, "leaf", Vector3(0.0, 2.5, 0.0), Vector3(0.75, 0.75, 0.75), 0.35 + 0.02 * float(n))
+			_box(c, "bark", Vector3(-0.1, 0.0, -0.1), Vector3(0.1, 1.9, 0.1))
+			_lump(c, "leaf", Vector3(0.0, 2.5, 0.0), Vector3(0.75, 0.75, 0.75), 0.35 + 0.02 * float(n))
+
+## Drawn at 1/K of its size and set down K times as large: a voxel is then a finger, not a hand. In metres of the thing itself.
+static func _box(c: PoiCanvas, role: String, a: Vector3, b: Vector3) -> void:
+	box(c, role, a / K, b / K)
+
+
+static func _bar(c: PoiCanvas, role: String, a: Vector3, b: Vector3, thick := 1) -> void:
+	bar(c, role, a / K, b / K, thick)
+
+
+static func _lump(c: PoiCanvas, role: String, p: Vector3, r: Vector3, rough := 0.1) -> void:
+	lump(c, role, p / K, r / K, rough)
+
+
+func _fine(name: String, p: Vector3, turn_yaw: float, half_m: Vector2, high: float, draw: Callable, sig := 0) -> Node3D:
+	var n := thing(name, p, turn_yaw, half_m / K, high / K, draw, false, sig)
+	n.scale = Vector3.ONE * K
+	return n
+
 
 
 # ------------------------------------------------------------------ the key
@@ -376,6 +427,7 @@ func _tread(p: Vector3, d: float) -> void:
 	if now != on:
 		on = now
 		stood = 0.0
+		_show_held()
 		for i in N + 1:
 			put_one("burning", i, _burn(i))
 		return
@@ -423,6 +475,7 @@ func _follow(p: Vector3, d: float) -> void:
 
 
 func _show_all() -> void:
+	_show_held()
 	for i in N:
 		for k in SEGS:
 			put_one("threads", i * SEGS + k, _seg(paths[i][k], paths[i][k + 1]))
