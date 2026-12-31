@@ -473,11 +473,11 @@ func _step(slot: int, job: Dictionary) -> bool:
 	var st: Array = steps.pop_front()
 	var t := Time.get_ticks_usec()
 	(st[1] as Callable).call()
-	_note(String(st[0]), t)
+	_log_step(String(st[0]), t)
 	return true
 
 
-func _note(what: String, since_us: int) -> void:
+func _log_step(what: String, since_us: int) -> void:
 	var ms := (Time.get_ticks_usec() - since_us) / 1000.0
 	var r: Array = step_ms.get_or_add(what, [0, 0.0, 0.0])
 	r[0] += 1
@@ -576,7 +576,7 @@ func mount(slot: int, root: Node3D, rel: Vector3, level := -1) -> Node3D:
 			_pending.erase(slot)
 		var t := Time.get_ticks_usec()
 		_commit(slot, root, rel, (job.out as Array)[0] as Dictionary, job.ctx as Dictionary)
-		_note("commit", t)
+		_log_step("commit", t)
 		sync_blockers(slot)                 # what was opened since the worker began it
 	var st: Dictionary = slots.get(slot, {})
 	var n: Variant = st.get("node", null)
@@ -686,19 +686,19 @@ func _as_occupants(slot: int, n: Node3D, prep: Dictionary, ctx: Dictionary) -> v
 	best.delve = prep.get("delve", {})   # cloud DB: the setting's wits, damage and tells (DelveWits)
 	best.setup(prep.built, prep.reach, int(prep.best_seed), ValleyWorld.dungeon_origin(slot), prep.local_off, not (prep.get("meshes", []) as Array).is_empty(), prep.roster)
 	for what: String in best.took:
-		_note("occupants: " + what, Time.get_ticks_usec() - int(best.took[what]))
-	_note("occupants: setup, all", t)
+		_log_step("occupants: " + what, Time.get_ticks_usec() - int(best.took[what]))
+	_log_step("occupants: setup, all", t)
 	t = Time.get_ticks_usec()
 	var here_plan: Dictionary = site_for_slot(slot).get("plan", {})
-	_note("occupants: the plan", t)
+	_log_step("occupants: the plan", t)
 	t = Time.get_ticks_usec()
 	DelveNumbers.dweller_band(best.occupants, int(here_plan.get("tier", 1)), "site_%s#0" % SiteDungeonSave.pack_key(DbBossBook.boss_pack(here_plan)))
 	DelveNumbers.sense_floor(best.occupants)    # cloud DB: a body without sight feels who stands by it
 	DelveNumbers.weapon_floor(best.occupants)   # cloud DB: a haunting feels steel a little (site_rules weapon_floor)
-	_note("occupants: numbers", t)
+	_log_step("occupants: numbers", t)
 	t = Time.get_ticks_usec()
 	SceneParts.seat(best, here_plan, prep.built)   # cloud DB: what they see and hear, and their part in a scene (SENSES.md)
-	_note("occupants: seats", t)
+	_log_step("occupants: seats", t)
 	best.set_meta(&"scene_fell", _on_site_hit.bind(slot))
 	best.light_here = _light()
 	if _tick() >= 0 and DungeonWatch.kept(here_plan):
@@ -712,12 +712,12 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 	var site := site_for_slot(slot)
 	var t := Time.get_ticks_usec()
 	unmount(slot)
-	_note("commit: the old one away", t)
+	_log_step("commit: the old one away", t)
 	t = Time.get_ticks_usec()
 	var n: Node3D = ctx.node
 	n.position = rel
 	root.add_child(n)
-	_note("commit: into the tree", t)
+	_log_step("commit: into the tree", t)
 	t = Time.get_ticks_usec()
 	var off: Vector3 = prep.local_off
 	var view: Variant = world.get(&"dungeon_view")
@@ -746,14 +746,14 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 		n.add_child(late)
 	if _light() != null:
 		_light().set_group("d%d" % slot, rule_lights(prep.lights, off, ValleyWorld.dungeon_origin(slot)))
-	_note("commit: riddles, ladders", t)
+	_log_step("commit: riddles, ladders", t)
 	t = Time.get_ticks_usec()
 	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
 	var boss := DbBossLive.make(self, slot, prep, site, ctx.bestiary, world.get(&"session"))
 	if boss != null:
 		n.add_child(boss)
 		slots[slot]["boss"] = boss
-	_note("commit: the lord", t)
+	_log_step("commit: the lord", t)
 	t = Time.get_ticks_usec()
 	var scenes := SiteScenes.make(prep, ctx.bestiary)       # who stood where, doing what, before he came
 	if scenes != null:
@@ -763,7 +763,7 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 	if posts != null:
 		slots[slot]["posts"] = posts
 		n.add_child(posts)
-	_note("commit: scenes, things, posts", t)
+	_log_step("commit: scenes, things, posts", t)
 
 
 ## What the lens lets go whole when it stands before him: the pillars and the things of the puzzles, with what hangs on them.
