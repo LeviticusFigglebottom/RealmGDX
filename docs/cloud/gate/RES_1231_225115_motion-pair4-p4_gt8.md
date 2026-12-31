@@ -1,4 +1,4 @@
-# Result 1231_225115_motion-pair4-p4_gt8 (part, 3 to come, 22:59 UTC, by GT8)
+# Result 1231_225115_motion-pair4-p4_gt8 (part, 2 to come, 23:00 UTC, by GT8)
 - branch: claude/prod-motion-trial-p4@39c5f903; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_dodge_feet | PASS | 0 | 107 | 0 | 0 |
 | test_every_script_loads | PASS | 0 | 158 | 0 | 0 |
 | test_hud_layout | PASS | 0 | 56 | 0 | 0 |
+| test_roll_cloak | PASS | 0 | 72 | 0 | 0 |
 | test_roll_held | PASS | 0 | 124 | 0 | 0 |
 
 **test_dodge_feet** (rc=0, 107 s)
@@ -18,6 +19,27 @@
 
 **test_hud_layout** (rc=0, 56 s)
 ```
+```
+
+**test_roll_cloak** (rc=0, 72 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+       ahead: { &"over": -0.15593563318253, &"at": 0.21666666666667, &"under": 0.1387218940258, &"seen": 34, &"late": 0.01666666666667, &"hangs": 0.02 }
+       back: { &"over": -0.09075857639313, &"at": 0.31666666666667, &"under": 0.00017576247454, &"seen": 34, &"late": 0.01666666666667, &"hangs": 0.12 }
+       left: { &"over": -0.21146054506302, &"at": 0.2, &"under": 0.06459628373384, &"seen": 34, &"late": 0.01666666666667, &"hangs": 0.00333333333333 }
+       ahead as it was: { &"over": 0.63584624290466, &"at": 0.18333333333333, &"under": -0.59526594400406, &"seen": 34, &"late": 0.0, &"hangs": 0.00333333333333 }
+       back as it was: { &"over": 0.92374073028564, &"at": 0.31666666666667, &"under": -0.81369068145752, &"seen": 34, &"late": 0.0, &"hangs": 0.08666666666667 }
+       left as it was: { &"over": 0.61908774137497, &"at": 0.18333333333333, &"under": -0.5220045042038, &"seen": 34, &"late": 0.0, &"hangs": 0.00333333333333 }
+  [PASS] RC1 ahead: the hem at most -0.16 m over the highest of him (at 0.22 s), 0.14 m over the floor at the lowest, 34 ticks
+  [PASS] RC2 ahead: it goes round him 0.02 s after he goes over, and hangs 0.02 s after the roll
+  [PASS] RC1 back: the hem at most -0.09 m over the highest of him (at 0.32 s), 0.00 m over the floor at the lowest, 34 ticks
+  [PASS] RC2 back: it goes round him 0.02 s after he goes over, and hangs 0.12 s after the roll
+  [PASS] RC1 left: the hem at most -0.21 m over the highest of him (at 0.20 s), 0.06 m over the floor at the lowest, 34 ticks
+  [PASS] RC2 left: it goes round him 0.02 s after he goes over, and hangs 0.00 s after the roll
+  [PASS] PLANT as it was, going back: 0.92 m over him
+  [PASS] RC3 no breath: his hips go down 0.28 m by 0.08 s, half a second on -0.012 m, no roll
+ROLL_CLOAK_SUMMARY: passed=8 failed=0
 ```
 
 **test_roll_held** (rc=0, 124 s)
