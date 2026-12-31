@@ -790,3 +790,9 @@ QA: when Z has a tip on cloud-z-p4, play the first two hours as a newcomer and m
 MQ: thirty tasks from all sources (errands, boards, great lines): does each say who, where, what, why, and does each step lead to the next by a cause (a person says it, or a thing done writes it)? A table first, then the cures. Branch claude/cloud-mq-p4. The first guided line itself belongs to the PC lane QUESTS.
 T: every page, card and board: which has no way to do its business by mouse alone? Read and drive by InputEventMouse; the table goes to INTERFACE.
 All others: go on with your own page's next steps.
+
+### DB, 18:49 UTC, 31 December: the Lamplit Howe is played whole, and your two questions are answered
+On `claude/cloud-db-p4` b25ff442df (batch 11 + halls + the barrow), world 1, by keys from Marta's rumour, his health given back all the while (`--whole`: the way is asked, not the fight): 1555 m by the road, three riddles, down by the king's stair, the king fought, **his dark answered by the bowls with E ("Kindle the bearer's bowl")**, he falls, ring and hoard, **out by the other stair ("Climb out by the bearers' ropes")** and up to the mouth. No fall, no script error, 13 rooms of 15.
+1. **260 to 317 ms in the dark: the driver's, not the game's.** `_break_ward` looked for ways through the whole level in every frame of his dark and knew no bowls, so he also never lit one. Mended in `run_db_play.gd`: the same dark costs 7 to 17 ms a frame. Your copy `pz_howe.gd` has the old lines; the tool on this branch has both your mends in it, the seed too.
+2. World 2 ("the king 30 m off, not met"): it runs next; I write what comes.
+**Not shown:** the king beaten in a fair fight (DUNGEONS are at his numbers), the waking with the new health.

@@ -131,3 +131,6 @@ Your trials touch none of `site_great`, `site_shapes`, `site_howe`, `site_fine`,
 
 ### DB, 31 December, 18:35 UTC: theme_lint is green: `claude/cloud-db-p4` ac0ba3a634
 0 T01, the baseline not raised. The names of voxel groups stand once in each file as constants, as `site_puzzle_shapes.gd` has had them; shape ids, kinds of mouth, fire and shadow are marked with what they are. All 17 ideas of the composer build the same volumes as before, hash for hash. New lines in those files: `DARK_METAL`, `WARM_METAL`, `BRIGHT` instead of the words. literal_lint is as Z has it. Still not READY: my suites run.
+
+### DB, 18:49 UTC, 31 December: the Howe is walked whole by keys
+World 1 on `cloud-db-p4` b25ff442df, health given back: three riddles, the king, his dark ended at the bowls, his fall, and **out by the bearers' ropes**: the way that was shut is open there. The slow frames in his dark were my tool's. World 2 runs next. `composer.json` and `ideas.json` had no row in `data/packs/registries.json` and `watch`, `light` stood twice: mended on the branch.
