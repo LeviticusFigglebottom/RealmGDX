@@ -1,10 +1,11 @@
-# Result 1231_184211_weapons-p5d_gt8 (part, 3 to come, 19:03 UTC, by GT8)
+# Result 1231_184211_weapons-p5d_gt8 (part, 2 to come, 19:28 UTC, by GT8)
 - branch: claude/prod-weapons-p4@261547bb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_arms_worn | PASS | 0 | 47 | 0 | 0 |
 | test_at_ease | PASS | 0 | 270 | 0 | 0 |
+| test_bow_on_his_back | **FAIL** | 2 | 269 | 0 | 1 |
 
 **test_arms_worn** (rc=0, 47 s)
 ```
@@ -12,6 +13,21 @@
 
 **test_at_ease** (rc=0, 270 s)
 ```
+```
+
+**test_bow_on_his_back** (rc=2, 269 s)
+```
+  [FAIL] BB1 the shortbow lies at most 4.7 degrees off the shot (with the crossbow hung on him)
+  [FAIL] BB2 the shortbow: he stands as with nothing hung on him, at most 6.2 degrees elsewhere (upper_arm_r, with the crossbow)
+(tail)
+       planted, the knife held, the longbow hung on him: 33 degrees astray
+       planted, the knife held, the shortbow hung on him: 32 degrees astray
+  [PASS] BB2 the knife: he stands as with nothing hung on him, at most 0.8 degrees elsewhere (torso, with the longbow)
+  [PASS] BB3 planted, the first bow found on him: astray in 11 holds
+  [PASS] BB5 the left arm was let off for a hilt at his hip in 2 of 56 looks, a quarter at most
+BOW ON HIS BACK: 20 of 22
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **Taken by GT8, 18:46 UTC: test_gear_on_back, test_arms_worn, test_bow_on_his_back, test_at_ease, test_gear_between_ticks.** What is not named here is free.
