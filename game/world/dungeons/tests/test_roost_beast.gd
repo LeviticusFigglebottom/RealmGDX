@@ -120,7 +120,7 @@ func _one(p: Dictionary, n: int, built: Dictionary, reach: Dictionary, kind: Str
 			fell = b.cell_to_world(rec.cell).distance_to(hero.global_position)
 			hero.global_position = b.cell_to_world(rec.cell) + Vector3(sin(float(rec.yaw)), 0.0, cos(float(rec.yaw))) * 9.0
 	var up := seen.find("notice")
-	var fly := seen.find("fly")
+	var fly := maxi(seen.find("leap"), seen.find("fly"))      # (the fly of old, while its bake has no leap)
 	var says := seen.find("signature")
 	var blow := seen.size()
 	for c: String in ["rear", "rear2", "strike", "strike2"]:

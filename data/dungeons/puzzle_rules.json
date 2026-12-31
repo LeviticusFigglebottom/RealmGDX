@@ -24,6 +24,7 @@
   "models": {
     "doc": "Every model the solver knows, with its logic verbs. A family of the theme names one model.",
     "pools": ["fill", "drain", "pour", "reset"],
+    "train": ["light", "pull", "reset"],
     "flip_ring": ["light", "reset"],
     "balance": ["put", "take", "reset"],
     "beam": ["turn", "reset"],

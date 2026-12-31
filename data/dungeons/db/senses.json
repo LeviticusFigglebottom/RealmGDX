@@ -1,0 +1,84 @@
+{
+ "format": "realm-dungeon-senses",
+ "schema_version": 1,
+ "doc": "Who of a site dungeon sees, hears and calls whom, and the two parts of a scene that are played by the bodies' own step (docs/cloud/db/SENSES.md). Read by game/world/dungeons/db/site_sense.gd and scene_parts.gd. Only for a place whose plan says `senses` or that has a scene in it; every other keeps the senses it had. Distances in metres, times in seconds. Words: the theme's dungeons/senses_text.json.",
+ "sense": {
+  "doc": "see_m: how far it sees a hero in the open before it, by his gait; he carries no light: times dark_k; out of the corner of its eye: times side_k; behind its back nothing. hear_m: how far it hears him by the way sound goes, round corners and through open doors, never through a shut one. lose_s: neither seen nor heard so long, it goes to where it last knew him, looks about and goes home.",
+  "see_m": {
+   "sneak": 8.0,
+   "walk": 16.0,
+   "run": 18.0,
+   "sprint": 18.0
+  },
+  "hear_m": {
+   "sneak": 1.6,
+   "walk": 7.5,
+   "run": 12.0,
+   "sprint": 16.0
+  },
+  "dark_k": 0.7,
+  "side_k": 0.45,
+  "front": 0.35,
+  "side": -0.2,
+  "at_odds_k": 0.45,
+  "lose_s": 2.5,
+  "every_s": 0.25
+ },
+ "alarm": {
+  "doc": "Whoever finds him calls: its own party comes at once, others within call_m of way through open doors after the sound has reached them, at most `most` of them, by the delve setting. Nobody calls again, nor who was called, for again_s.",
+  "call_m": {
+   "lantern_lit": 0.0,
+   "wayfarer": 14.0,
+   "old_blood": 20.0,
+   "no_quarter": 28.0
+  },
+  "most": {
+   "lantern_lit": 0,
+   "wayfarer": 2,
+   "old_blood": 3,
+   "no_quarter": 5
+  },
+  "folk": [
+   "outlaw_band",
+   "cult",
+   "goblinkin",
+   "giant",
+   "troll",
+   "horse_folk",
+   "hag",
+   "trickster_fey"
+  ],
+  "hollow": [
+   "restless_dead",
+   "barrow_lord",
+   "arch_undead",
+   "haunting",
+   "elemental",
+   "construct",
+   "ooze",
+   "hunger_spirit",
+   "lure_light",
+   "mimic",
+   "plant_horror",
+   "wild_guardian"
+  ],
+  "again_s": 40.0,
+  "after_s": 0.8,
+  "sound_mps": 14.0
+ },
+ "waits": {
+  "doc": "A pack whose scene says `waits` stands still and knows of nobody until he is so far into the room (`deep`, a share of its depth) or so near to one of them (`near_m`); a sound first, warn_s before they come. A scene's own numbers win.",
+  "deep": 0.5,
+  "near_m": 1.4,
+  "warn_s": 0.9
+ },
+ "odds": {
+  "doc": "Two packs of one room whose scenes say `odds`: \"a\" and \"b\" fight each other while he is within watch_m. blow_every: seconds between a body's blows; blow_share: of the other's health a blow takes. Who falls to the other gives him nothing, and counts as fallen.",
+  "watch_m": 26.0,
+  "blow_every": [
+   1.5,
+   2.6
+  ],
+  "blow_share": 0.07
+ }
+}
