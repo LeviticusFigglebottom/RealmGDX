@@ -1441,3 +1441,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 23:20 UTC: heartbeat (running: 1231_223349_creatures-p4_gt3 test_measure_fight_e, 1231_225457_worldgen-whole8-p4_gt3 test_settlement_placement, 1231_223707_people-base-takeover_gt3 test_take_over_anyone; 22 waiting)
 - 2026-12-31 23:21 UTC: GT3 takes of 1231_232121_interface-trade5-p4 (cce2f211): test_hurt_and_fight test_one_event_one_notice. Results in RES_1231_232121_interface-trade5-p4_gt3.md.
 - 2026-12-31 23:22 UTC: GT3 takes of 1231_232129_interface-notices2-p4 (cce2f211): test_z_first_hour test_free_goal test_task_card_live. Results in RES_1231_232129_interface-notices2-p4_gt3.md.
+- 2026-12-31 23:25 UTC: GT3 takes of 1231_232535_worldgen-look8-p4 (0110af47): zz_dbg9. Results in RES_1231_232535_worldgen-look8-p4_gt3.md.
