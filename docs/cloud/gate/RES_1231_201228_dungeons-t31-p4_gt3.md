@@ -1,7 +1,7 @@
-# Result 1231_201228_dungeons-t31-p4_gt3 (part, 3 to come, 20:28 UTC, by GT3)
+# Result 1231_201228_dungeons-t31-p4_gt3 (part, 2 to come, 20:29 UTC, by GT3)
 - branch: claude/prod-dungeons-trial32-p4 @ ab1db4b0a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: A7_dodge_tell0.2_one_press, B6_dodge_tell0.35_one_press, B7_dodge_tell0.2_one_press.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: A7_dodge_tell0.2_one_press, B7_dodge_tell0.2_one_press.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 TABLE game out1n6 reader new won 10 of 10   [A1_dodge]
@@ -15,6 +15,7 @@ TABLE game out1n6 reader new won 10 of 10   [B2_dodge_tell0.5]
 TABLE game out1n6 reader new won 6 of 10   [B3_dodge_tell0.35]
 TABLE game out1n6 reader new won 3 of 10   [B4_dodge_tell0.2]
 TABLE game out1n6 reader new won 10 of 10   [B5_dodge_tell0.5_one_press]
+TABLE game out1n6 reader new won 5 of 10   [B6_dodge_tell0.35_one_press]
 ```
 
 **Rows 8 and 9 are not run: t33 answered them (GT4), and t34 takes the place of what is left here, also of test_hoard_wakes.**
@@ -187,7 +188,22 @@ DUEL game out1n6 reader new seed 10: WON 48 s king 0% hero 56% phase 2 kit 4 kin
 TABLE game out1n6 reader new won 10 of 10
 ```
 
-11 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+B6_dodge_tell0.35_one_press
+```
+DUEL game out1n6 reader new seed 7: WON 41 s king 0% hero 58% phase 2 kit 3 king's { "hit": 4, "dodged": 7 } hurt by { "king:": 45.4, "king:heavy": 27.9, "barrow_skeleton_1": 79.6 } n { "king:": 3, "king:heavy": 1, "barrow_skeleton_1": 10 }
+DUEL game out1n6 reader new seed 1: WON 39 s king 0% hero 55% phase 2 kit 2 king's { "hit": 5, "dodged": 7 } hurt by { "king:": 62.1, "barrow_skeleton_1": 48.6, "king:sweep": 24.4 } n { "king:": 4, "barrow_skeleton_1": 6, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 2: dead 48 s king 24% hero 0% phase 2 kit 5 king's { "hit": 7, "dodged": 7, "downed": 1 } hurt by { "king:": 82.1, "barrow_skeleton_1": 112.4, "king:sweep": 22.4, "king:heavy": 33.1 } n { "king:": 5, "barrow_skeleton_1": 14, "king:sweep": 1, "king:heavy": 2 }
+DUEL game out1n6 reader new seed 3: WON 40 s king 0% hero 47% phase 2 kit 3 king's { "dodged": 8, "hit": 5 } hurt by { "king:": 91.6, "barrow_skeleton_1": 72.3 } n { "king:": 5, "barrow_skeleton_1": 9 }
+DUEL game out1n6 reader new seed 4: WON 34 s king 0% hero 51% phase 2 kit 1 king's { "dodged": 6, "hit": 4 } hurt by { "king:": 62.3, "barrow_skeleton_1": 32.0 } n { "king:": 4, "barrow_skeleton_1": 4 }
+DUEL game out1n6 reader new seed 5: WON 41 s king 0% hero 43% phase 2 kit 5 king's { "dodged": 5, "hit": 7 } hurt by { "king:heavy": 26.0, "king:": 85.3, "barrow_skeleton_1": 72.4, "king:sweep": 23.5 } n { "king:heavy": 1, "king:": 5, "barrow_skeleton_1": 9, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 6: dead 48 s king 4% hero 0% phase 2 kit 5 king's { "hit": 7, "dodged": 5 } hurt by { "king:": 98.9, "king:heavy": 27.3, "barrow_skeleton_1": 123.8 } n { "king:": 6, "king:heavy": 1, "barrow_skeleton_1": 16 }
+DUEL game out1n6 reader new seed 8: dead 53 s king 1% hero 0% phase 2 kit 5 king's { "hit": 6, "dodged": 8 } hurt by { "king:": 68.9, "barrow_skeleton_1": 129.0, "king:sweep": 22.4, "king:heavy": 30.0 } n { "king:": 4, "barrow_skeleton_1": 17, "king:sweep": 1, "king:heavy": 1 }
+DUEL game out1n6 reader new seed 9: dead 36 s king 23% hero 0% phase 2 kit 5 king's { "hit": 8, "dodged": 4 } hurt by { "king:": 81.3, "king:heavy": 60.0, "barrow_skeleton_1": 86.5, "king:sweep": 22.4 } n { "king:": 5, "king:heavy": 2, "barrow_skeleton_1": 11, "king:sweep": 1 }
+DUEL game out1n6 reader new seed 10: dead 48 s king 8% hero 0% phase 2 kit 5 king's { "hit": 7, "dodged": 5 } hurt by { "king:": 81.7, "king:heavy": 26.8, "barrow_skeleton_1": 118.0, "king:sweep": 23.5 } n { "king:": 5, "king:heavy": 1, "barrow_skeleton_1": 15, "king:sweep": 1 }
+TABLE game out1n6 reader new won 5 of 10
+```
+
+12 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -202,3 +218,4 @@ TABLE game out1n6 reader new won 10 of 10
 | B3_dodge_tell0.35 | PASS | 71 | 3.8 | 2 |
 | B4_dodge_tell0.2 | PASS | 71 | 3.8 | 2 |
 | B5_dodge_tell0.5_one_press | PASS | 70 | 3.8 | 2 |
+| B6_dodge_tell0.35_one_press | PASS | 71 | 3.8 | 2 |
