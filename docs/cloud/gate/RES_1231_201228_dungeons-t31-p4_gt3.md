@@ -1,4 +1,4 @@
-# Result 1231_201228_dungeons-t31-p4_gt3 (final, 20:31 UTC, by GT3)
+# Result 1231_201228_dungeons-t31-p4_gt3 (final, 20:32 UTC, by GT3)
 - branch: claude/prod-dungeons-trial32-p4 @ ab1db4b0a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 ```
@@ -18,8 +18,30 @@ TABLE game out1n6 reader new won 5 of 10   [B6_dodge_tell0.35_one_press]
 TABLE game out1n6 reader new won 0 of 10   [B7_dodge_tell0.2_one_press]
 ```
 
-**Rows 8 and 9 are not run: t33 answered them (GT4), and t34 takes the place of what is left here, also of test_hoard_wakes.**
+**Seven of the nine rows, both trees (A trial31, B the same with the held roll). Rows 8 and 9, the shield, are not run: GT4's answer to t33 has them, and t34 takes the place of what is left here, test_hoard_wakes too.**
 
+| run | tree | won | different | s | hero left | king left | dodged | hit | guard broken | parried | blocked | lost to plain | heavy | sweep | his people |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1_dodge | A | 10 of 10 | 10 | 55 | 69 % | 0 % | 166 | 18 | 6 | 0 | 7 | 31 | 5 | 8 | 19 |
+| 1_dodge | B | 10 of 10 | 10 | 44 | 78 % | 0 % | 128 | 14 | 4 | 1 | 8 | 26 | 1 | 6 | 17 |
+| 2_dodge_tell0.5 | A | 10 of 10 | 10 | 42 | 56 % | 0 % | 82 | 44 | 1 | 1 | 1 | 62 | 21 | 1 | 57 |
+| 2_dodge_tell0.5 | B | 10 of 10 | 10 | 38 | 55 % | 0 % | 72 | 47 | 1 | 0 | 0 | 67 | 17 | 4 | 46 |
+| 3_dodge_tell0.35 | A | 7 of 10 | 10 | 41 | 38 % | 7 % | 56 | 65 | 1 | 0 | 1 | 85 | 28 | 8 | 69 |
+| 3_dodge_tell0.35 | B | 6 of 10 | 10 | 41 | 30 % | 10 % | 56 | 67 | 2 | 0 | 1 | 87 | 31 | 12 | 70 |
+| 4_dodge_tell0.2 | A | 0 of 10 | 10 | 42 | 0 % | 20 % | 35 | 88 | 0 | 0 | 1 | 108 | 51 | 11 | 79 |
+| 4_dodge_tell0.2 | B | 3 of 10 | 10 | 42 | 8 % | 18 % | 37 | 88 | 0 | 0 | 1 | 106 | 51 | 11 | 74 |
+| 5_dodge_tell0.5_one_press | A | 8 of 10 | 10 | 47 | 39 % | 2 % | 80 | 56 | 0 | 0 | 0 | 70 | 23 | 16 | 81 |
+| 5_dodge_tell0.5_one_press | B | 10 of 10 | 10 | 43 | 51 % | 0 % | 76 | 48 | 0 | 0 | 0 | 60 | 23 | 9 | 73 |
+| 6_dodge_tell0.35_one_press | A | 4 of 10 | 10 | 43 | 21 % | 12 % | 59 | 68 | 0 | 0 | 0 | 85 | 29 | 19 | 92 |
+| 6_dodge_tell0.35_one_press | B | 5 of 10 | 10 | 43 | 25 % | 6 % | 62 | 60 | 0 | 0 | 0 | 76 | 23 | 14 | 87 |
+| 7_dodge_tell0.2_one_press | A | 0 of 10 | 10 | 38 | 0 % | 27 % | 31 | 89 | 0 | 0 | 0 | 110 | 50 | 16 | 74 |
+| 7_dodge_tell0.2_one_press | B | 0 of 10 | 10 | 40 | 0 % | 19 % | 30 | 89 | 0 | 0 | 0 | 108 | 51 | 16 | 75 |
+
+(won to king left: per ten fights and mean; dodged to blocked: sums of the king's blows over ten fights; lost: health per fight)
+
+- **The held roll helps a little, if at all, and changes no picture:** summed over the seven rows B wins 44 of 70, A 39 of 70; in row 3 it is B who wins one less. The largest steps are 0 to 3 of 10 (row 4) and 8 to 10 (row 5): with ten fights a row either can be chance.
+- **One press costs the dodger more than the held roll gives back:** at 0.35 he wins 7 and 6 with as many presses as he likes, 4 and 5 with one.
+- **What decides is the eye:** 10, 10, 6 to 7, 0 to 3 of 10 for all signs, 0.5, 0.35, 0.2.
 
 **Every line, whole, of the runs that have ended:**
 
