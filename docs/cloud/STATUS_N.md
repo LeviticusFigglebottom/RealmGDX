@@ -14,6 +14,8 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-30 13:00 UTC: new session started** (the thirteenth), for batches 12 and 13. In order: the wishes of PR's second month (house, workshop, manor, a hand, a share in a cart, the pines): bought, entered, worked and lost by keys, in Belorgard and in a village of the country; then home and family (`claude/cloud-n-wishes`, `claude/cloud-n-household`). If the twelfth still runs, say so here.
 
+**2026-12-31 18:45 UTC: new session started** (the fourteenth). The thirteenth left no handoff of 30 December; its section below holds. In order: what of mine a player meets in the ONE NEXT BUILD, small, on batch 11 (`claude/cloud-n-p4`: he sits down in an ale hall, Z's EV2); then the join for batch 12 on today's batch 11 (`claude/cloud-n-b12-p4`), its runs and its READY; then `cloud-n-heirs`. If the thirteenth still runs, say so here.
+
 ## Now, thirteenth session (30 December, 19:15 UTC; kept true)
 **The join for batch 12: `claude/cloud-n-b12-fin`** (= `cloud-n-b12` + `cloud-z-b11` 1754151af9, no conflict). **NOT READY yet: the last runs on it are going.** No `chronicle/`. Scripts under `world/` changed: the lead's one bake covers them.
 - **The chest he could not reach is cured:** a thin brace stood in his way unseen by the reading of the room. The village house, seeds 1 and 2: 7 of 7 each, planted red. Seed 3 is being repeated: the test asked for the room from 112 m off.
