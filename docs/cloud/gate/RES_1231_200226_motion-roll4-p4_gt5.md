@@ -1,12 +1,13 @@
-# Result 1231_200226_motion-roll4-p4_gt5 (partial, 20:28 UTC, by GT5; 1 of 2)
+# Result 1231_200226_motion-roll4-p4_gt5 (final, 20:31 UTC, by GT5; 2 of 2)
 - taken by GT5, 2026-12-31 20:03 UTC
 - branch: claude/prod-motion-roll-p4 @ aaebddb3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_dodge_feet | PASS | 103 | 3.3 | 0 | 0 |
+| test_roll_held | PASS | 157 | 3.3 | 0 | 0 |
 
-Still to come: test_roll_held
+
 
 ### test_dodge_feet: 72 lines
 ```
@@ -82,4 +83,23 @@ Still to come: test_roll_held
   [PASS] DF4 :: against a wall 0.7 m off: a foot -0.12 m past its face
   [PASS] DF5 :: planted, without the steps the lowest sole is -0.068 m
 DODGE FEET: PASS (71 of 71)
+```
+
+### test_roll_held: 15 lines
+```
+  [PASS] [RH1] arming_sword: 15 presses from the blow landing on, 15 rolls; the longest waited 0.35 s
+  [PASS] [RH1] great_dane_axe: 23 presses from the blow landing on, 23 rolls; the longest waited 0.62 s
+  [PASS] [RH1] ash_spear: 18 presses from the blow landing on, 18 rolls; the longest waited 0.43 s
+  [PASS] [RH1] rondel_dagger: 10 presses from the blow landing on, 10 rolls; the longest waited 0.18 s
+  [PASS] [RH1] spell_staff: 12 presses from the blow landing on, 12 rolls; the longest waited 0.40 s
+  [PASS] [RH1] bastard_longsword: 19 presses from the blow landing on, 19 rolls; the longest waited 0.48 s
+  [PASS] [PLANT] as it was 76 of these presses did nothing
+  [PASS] [RH2] pressed going left, the keys to the right when he may: he goes 1.00 to the right
+  [PASS] [RH3] a blow waits, then the roll is pressed: 1 roll, 0 further blows
+  [PASS] [RH3] a roll waits, then a blow is pressed: 0 rolls, 1 further blow
+  [PASS] [RH4] thrown down while the roll waits: 0 rolls, [[&"down", 0.03333333333333]]
+  [PASS] [RH4] a page while the roll waits: 0 rolls, [[&"page", 0.03333333333333]]
+  [PASS] [RH5] 2 breath left: 0 rolls, the gasp 1 times, [[&"breath", 0.0]]
+  [PASS] [RH6] presses that did nothing, too early: 45 of 104 as it was, 1 of 104 now; rolls 32, 53
+ROLL_HELD_SUMMARY: passed=14 failed=0
 ```
