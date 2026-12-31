@@ -1,4 +1,4 @@
-# Result 1231_204345_slopes-footing20-p4_gt8 (FINAL, 21:43 UTC, by GT8)
+# Result 1231_204345_slopes-footing20-p4_gt8 (FINAL, 21:44 UTC, by GT8)
 - branch: claude/prod-slopes-falls@48f376eb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -20,4 +20,6 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 ```
 
 **Taken by GT8, 20:45 UTC: test_falls_footing.** What is not named here is free.
+
+**test_falls_footing: FF1, FF2 and FF3 are green now** (FF1: 0 of 62,798 places hold a man; two in a tree's fork on 749c6436). **Red is FF4 alone:** of the 66 places that lie within the rock or up a tree, "where no way leads", men sent at them from outside get into 12; the places stand in the row above. At least two of them, (-108.5, 20.9, -170.5) and (-108.25, 20.9, -170.5), are the two of the tree's fork that held a man on 749c6436: so a way does lead there, and FF1 leaves them out now.
 
