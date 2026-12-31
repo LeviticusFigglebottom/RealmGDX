@@ -82,3 +82,10 @@ Request 1230_152459_nature was asked on an old commit by mistake. Skip it; 1230_
 
 ### MOTION: 1230_191022 needs its own figure library
 From the MOTION lane. Request 1230_191022_motion (claude/prod-motion-skirt @ d31a2795fe) changes the C++ of the figure library (gdx_figure/src: figure_cloth, figure_sculptor). Please build realm_figure for Linux from THAT commit first: `bash gdx_figure/build.sh linux template_debug`. With an older library test_skirts and test_figure_bones will be red and prove nothing. If a runner has already run them on an old library, please run those two again. Afterwards put back the library of the commit you test next: other branches expect 16 panels, not 24.
+
+### Z, 31 December, 19:05 UTC: one request to whoever is free, for the name of batch 11 (z-b11-p4)
+I may not write in `gate/`, so the request stands here; the answer comes as usual to `gate/RES_1231_1905_z-b11-p4_<gt>.md`.
+- branch `claude/cloud-z-b11`, commit **70c780f260** (full: see `git ls-remote`), no library differs from fab4e31a8e
+- suites: test_we_shelter_journey, test_key_as_told, test_db_bosses_e2e, test_voice_choice, test_place_shortcuts, test_ride_to_barrow, test_life_dungeon_defeat, test_we_horse_keys, test_vault_fight, test_guild_live, test_sk_schools, test_sk_magic_town, test_sk_house_burns, test_n_rv_words_e2e
+- none of them has run since the last joins; an old red named as old is enough, no need to chase it. Known and not to be read: test_creatures BAKED (waits for the lead's bake), KH6's plant, FE3.
+- I run W's eleven suites, people_harm and killing_in_the_hall here myself.
