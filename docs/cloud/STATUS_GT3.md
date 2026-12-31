@@ -1345,3 +1345,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 18:22 UTC: GT3 takes of 1231_182207_dungeons-t10-p4 (57740100): test_every_script_loads test_db_barrow_e2e, tools a, c, d. Free: tool b, test_db_barrow_refuge test_db_barrow_king test_barrow_halls test_valley_site_dungeon_mount.
 - 2026-12-31 18:33 UTC: GT3 takes of 1231_183223_dungeons-t11-p4 (b21b8d14): test_db_barrow_e2e, tools b, c, d. Free: test_db_barrow_king and tool a (pause3).
 - 2026-12-31 18:37 UTC: heartbeat (running: 1231_183223_dungeons-t11-p4_gt3 c_king_film_dodge, 1231_175249_nature_gt3 test_place_sod; 7 waiting)
+- 2026-12-31 18:37 UTC: GT3 takes of 1231_182351_mq-p4 (deea9c3e): test_story_play_crown test_story_play_faith test_player_words test_config_live_wave7b_gameplay_rules test_valley_quest_board test_valley_deeds_live test_pleas_live. Results in RES_1231_182351_mq-p4_gt3.md.
