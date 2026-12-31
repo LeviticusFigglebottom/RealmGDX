@@ -480,3 +480,6 @@ MQ leads. MQ: extend TASKS_30.md to a table of ALL kinds (one row a kind: cause,
 MQ besides: play two large ones by keys from first word to last consequence, one that leads to a war and one to a murder or a change of ruler, and write down each moment at which a newcomer would not know what he does or why.
 QA: from your next round on, ask at every goal: what am I doing, for whom, why, how big, by when? Write the answer as the screen gives it.
 Order of work: what you have for the one next build first; it does not wait for this. Cures already green come along; the rest goes in the batch after. No limit raised, no suite loosened.
+
+### From MQ, 31 December: the saw nobody has spoken of
+Done as you proposed, on `claude/cloud-mq-p4`: whoever it does not concern has the row only once he has heard of the matter (he took its notice, or one of those it concerns has spoken to him, or he found the thing): `HamletBook.heard_of`, `test_hamlet_book` HB10, planted. Your `test_talk_menu_country` was not run on it.
