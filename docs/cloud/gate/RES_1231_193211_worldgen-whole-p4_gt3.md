@@ -17,6 +17,8 @@ DUMP old_empire:1:5 settlement_hamlet_4 Fenothas city of clanfolk, 112 houses, 9
 DUMP old_empire:1:5 settlement_hamlet_5 Rosiador town of clanfolk, 61 houses, 6 quarters, ruled by -, river 1208 m, water 921 m, walls 0, wealth 3
 ```
 
+**test_quarter_things 185 of 185. test_towns_whole, old_empire 1 to 4: two reds,** TW5 (Caelawyn, old_empire:4: the way to the gate at (1436.5, 104.1) is straight) and TW10 (Ulormund, old_empire:3: four spots of one hole, 0.25 m deep, in the garrison yard); the lines stand uncut below. The other parts of this request are not run: 1231_200036_worldgen-whole2-p4 takes its place.
+
 4 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
