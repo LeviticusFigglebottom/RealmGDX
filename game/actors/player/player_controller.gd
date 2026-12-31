@@ -205,6 +205,7 @@ var _run_key_t := -1.0             # how long the run key has been down (< 0: up
 var _run_key_frame := 0            # the drawn frame it went down in
 var _run_key_down := 0             # when it went down and how long until it came up, by the clock and not by the ticks between
 var _run_key_held := -1.0
+static var planted_reads_late := false      # tests only: the press lasts until the frame that reads its end, as it was
 var _looks := [-1, 0, 0]           # this drawn frame, when it began, and when the one before began (usec)
 var _run_by_key := false           # it was a key or a mouse button, not the pad's stick
 var _tapped := {}                 # pressed since the last poll: a key pressed and let go within one slow frame still counts
@@ -1076,6 +1077,8 @@ func _note_tap(event: InputEvent) -> void:
 	_look()
 	if event.is_action_released(&"sprint") and _run_key_down > 0:
 		_run_key_held = (float(maxi(_looks[2], _run_key_down)) + float(Time.get_ticks_usec())) * 0.5e-6 - float(_run_key_down) * 1e-6
+		if planted_reads_late:
+			_run_key_held = float(Time.get_ticks_usec() - _run_key_down) * 1e-6
 	if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
 		return
 	for a: StringName in TAPS:
