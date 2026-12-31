@@ -53,6 +53,7 @@ func _point(id: String) -> String:
 			_mouse(room.get_center(), turn, false)
 			await p.frames(1)
 	var at := b.get_global_rect().get_center()
+	root.notification(Node.NOTIFICATION_VP_MOUSE_ENTER)          # headless the window never hears that the pointer is over it
 	_mouse(at)
 	await p.frames(2)
 	var over := root.gui_get_hovered_control()
@@ -73,6 +74,10 @@ func _click(id: String) -> bool:
 
 
 func _run() -> void:
+	# Headless the window is 2 x 2 whatever it is told, and a mouse outside it is over nothing: the picture is stretched to the game's own size.
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+	root.content_scale_size = Vector2i(1600, 900)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	p = QP.new(self, "stall_mouse")
 	var b: Dictionary = await p.boot("trade")
 	if not bool(b.get("ok", false)):
