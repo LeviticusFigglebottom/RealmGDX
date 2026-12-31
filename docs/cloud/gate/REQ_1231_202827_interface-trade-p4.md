@@ -1,0 +1,5 @@
+# Request 1231_202827_interface-trade-p4
+- lane: interface-trade-p4
+- branch: claude/prod-interface-p4
+- commit: fd14ed76d5829a84a3c97cd3ea8fd7d293e17e3b
+- suites: test_trade_window test_task_card_live test_roll_key test_pointer_rule test_mouse_every_page test_mouse_every_page_inn test_mouse_business test_item_loop test_items_valley_live test_w_no_money_loop test_sk_finesse test_sk_might test_sk_magic_tutor test_goal_plate test_free_goal test_z_first_hour test_hud_layout test_orientation_live test_compass_goal test_onboarding_card_height test_text_fit_world_cards test_talk_menu test_ws3_valley_talk_live test_overhaul_p6b_live_combat test_quests_integrated test_every_script_loads
