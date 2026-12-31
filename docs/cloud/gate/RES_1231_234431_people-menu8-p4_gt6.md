@@ -14,6 +14,8 @@ Besides, not asked for: test_n_known_e2e, test_fallen_ruler_told and test_town_v
 KN1 and KN2 ask for a second greeting on the same day, which the menu does not want: the test's.
 Where: `game/world/settlement/settlement_talk.gd:319` appends the line of the voices (voices.json, the fire is line 976) with `"kind": "place"` whatever it is about; valley_hamlets.gd:588 and 620 do the same for the hamlets. A line that tells of something of that day would take `memory` there.
 
+**test_fallen_ruler_told on 7aeca291: FR02, FR03 and FR05 red, as on 6b2a4c5a.** Nobody of those greeted brings up the ruler who died a month ago, and asked for news nobody tells it. `_tell_fate` in dialogue_service.gd still marks it told while the line is being made (the likely cause written in RES_1231_192004_people-menu2-p4_gt6; read, not tried).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_valley_memory_journey [--fixed-fps 60] | 7aeca291 | **FAIL** rc=1 | 409 | 5.3 | 0 |
