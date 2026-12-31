@@ -374,10 +374,14 @@ func _run() -> void:
 			_hold(a, lane)
 			thrown.append(await _throw_again(a, far))
 		LivingValley.planted_first_look = true
-		_alone(a)
-		_give_back(a)
-		_hold(a, lane)
-		var went := await _throw_again(a, 6.0)
+		var went: Array = []
+		for _i in 4:                                # near half a second the old rule was right already: such a throw says nothing, he throws again
+			_alone(a)
+			_give_back(a)
+			_hold(a, lane)
+			went = await _throw_again(a, 6.0)
+			if float(went[1]) <= 0.4:
+				break
 		LivingValley.planted_first_look = false
 		ok("PH17", thrown.all(func(t: Array) -> bool: return bool(t[0]) and float(t[1]) < 0.5) and not bool(went[0]),
 			"a javelin let go within half a second meets him at 3, 6, 12 and 20 m; PLANTED: by the look at the press it goes past", [lane, thrown, went])
