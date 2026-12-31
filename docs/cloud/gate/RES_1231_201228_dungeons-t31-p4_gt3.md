@@ -1,7 +1,7 @@
-# Result 1231_201228_dungeons-t31-p4_gt3 (part, 2 to come, 20:29 UTC, by GT3)
+# Result 1231_201228_dungeons-t31-p4_gt3 (part, 1 to come, 20:30 UTC, by GT3)
 - branch: claude/prod-dungeons-trial32-p4 @ ab1db4b0a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: A7_dodge_tell0.2_one_press, B7_dodge_tell0.2_one_press.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: B7_dodge_tell0.2_one_press.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 TABLE game out1n6 reader new won 10 of 10   [A1_dodge]
@@ -203,7 +203,7 @@ DUEL game out1n6 reader new seed 10: dead 48 s king 8% hero 0% phase 2 kit 5 kin
 TABLE game out1n6 reader new won 5 of 10
 ```
 
-12 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+13 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -213,6 +213,7 @@ TABLE game out1n6 reader new won 5 of 10
 | A4_dodge_tell0.2 | PASS | 70 | 3.7 | 2 |
 | A5_dodge_tell0.5_one_press | PASS | 72 | 3.7 | 1 |
 | A6_dodge_tell0.35_one_press | PASS | 71 | 3.7 | 2 |
+| A7_dodge_tell0.2_one_press | PASS | 65 | 3.7 | 2 |
 | B1_dodge | PASS | 72 | 3.8 | 2 |
 | B2_dodge_tell0.5 | PASS | 74 | 3.8 | 2 |
 | B3_dodge_tell0.35 | PASS | 71 | 3.8 | 2 |
