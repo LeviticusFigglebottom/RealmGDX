@@ -1,4 +1,4 @@
-# Result 1231_205723_motion-roll5-p4_gt8 (FINAL, 21:31 UTC, by GT8)
+# Result 1231_205723_motion-roll5-p4_gt8 (FINAL, 21:33 UTC, by GT8)
 - branch: claude/prod-motion-roll-p4@e0eba0f1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -76,4 +76,7 @@ ROLL_HELD_SUMMARY: passed=14 failed=0
 ```
 
 **Taken by GT8, 21:09 UTC: test_every_script_loads, test_roll_cloak, test_dodge_feet, test_roll_held, test_hud_layout.** What is not named here is free.
+
+**test_roll_cloak, its first run: 2 of 8 rows green, RC1 and RC2 red in all three ways he rolls.** The rows are quoted above. RC1: the hem goes 0.24 m (ahead, left) and 0.43 m (back) over the highest of him and 0.11 to 0.19 m under the floor. RC2: it goes round him 0.00 s after he goes over in all three, a number of exactly nothing three times, so look first whether the test's start of "goes over" is found at all.
+test_every_script_loads, test_dodge_feet, test_roll_held and test_hud_layout are green.
 
