@@ -1,4 +1,4 @@
-# Result 1231_182207_dungeons-t10-p4_gt4 (part, 18:34 UTC, 2 to come)
+# Result 1231_182207_dungeons-t10-p4_gt4 (final)
 - branch: claude/prod-dungeons-trial10-p4; run on 57740100; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 3 pass, 1 not green; SCRIPT ERROR 0
 
@@ -9,6 +9,8 @@
 test_valley_site_dungeon_mount is not mine and was free at 18:23 UTC.
 
 The lane has mended BK4 on b21b8d14 (1231_183223). pause3 on this commit is measured WITH that fault; 1n3, 1n2 and 1n1 are left out here and run on b21b8d14.
+
+test_db_barrow_refuge: killed for memory after 16 minutes without a line (a game of GT4's own beside it, not the suite): no verdict; it runs on 3a1f360e (1231_184559). test_barrow_halls: not begun, dropped on the lane's word.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -169,5 +171,3 @@ ROW game 1n4 style guard seed 9: WON 21 s phase 2 answered false { "parried": 3,
 ROW game 1n4 style guard seed 10: WON 21 s phase 2 answered false { "parried": 3, "blocked": 3, "guard_break": 1 } cues ["phase", "tell_heavy", "phase", "tell_heavy", "phase", "dark", "breath", "breath", "breath", "tell_heavy"]
 TABLE game 1n4 style guard: won 10, by its own answer 0 of 10, all blows { "parried": 31, "blocked": 30, "guard_break": 8, "hit": 2 }
 ```
-
-To come: test_db_barrow_refuge, test_barrow_halls
