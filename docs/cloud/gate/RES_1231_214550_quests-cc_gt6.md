@@ -1,6 +1,6 @@
-# Result 1231_214550_quests-cc_gt6 (part, 2 to come, by GT6)
+# Result 1231_214550_quests-cc_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-quests-p4 @ 76dd2bb5; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_martas_room, test_own_past, 21:46 UTC. **What is not named here is free.**
 
@@ -9,9 +9,23 @@ taken by GT6: suites test_martas_room, test_own_past, 21:46 UTC. **What is not n
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_martas_room | 76dd2bb5 | **FAIL** rc=1 | 138 | 6.2 | 0 |
+| test_martas_room (presses_the_new_row) | 76dd2bb5 | pass | 159 | 6.2 | 0 |
 
 **test_martas_room** @ 76dd2bb5 (rc=1, 138 s)
 ```
   [FAIL] MR4 :: in the village the same word and the same night -- [72057594037927937, ["scene:row:who", "scene:row:bed", "farewell"], ["scene:row:who", "scene:row:bed", "farewell"], 123, 116]
 MARTAS ROOM: FAIL (7 checks, 1 failed)
+```
+
+test_martas_room (presses_the_new_row) @ 76dd2bb5, lines asked for:
+```
+  [PASS] MR6 :: at three in the afternoon she lets no room, at seven in the evening she does -- 901
+  [PASS] MR1 :: her word about the room: price, hour, and a way back -- ["Marta Quillfeather |  | [1]–[9] choose · [Esc] leave | Leave | Hold up, stranger — I know that face. A hundred and twenty coppers you still owe on my slate from last winter, and I have not rubbed a mark off.\nMy cousin went to see the capital. He writes that he\'s nearly there. That was in spring.\nMarta hums tunelessly.\nUnder the eaves. 7 coppers, and I\'ll have you up at 07:00. Mind the third stair; it has opinions. | 1. About my slate. | 2. I\'ll take it (7 coppers, wake at 07:00) | 3. Not tonight | ", "Marta Quillfeather |  | [1]–[9] choose · [Esc] leave | My cousin went to see the capital. He writes that he\'s nearly there. That was in spring.\nMarta hums tunelessly.\nUnder the eaves. 7 coppers, and I\'ll have you up at 07:00. Mind the third stair; it has opinions.\nSuit yourself. It\'ll keep. | 1. About my slate. | 2. Heard any rumours? | 3. Tell me about someone. | 4. Tell me about yourself. | 5. Small talk. | 6. What do you make of the rulers here? | 7. How\'s trade? | 8. Have you a room for the night? | 9. (Charm) | (Bribe) | (Threaten) | Anyone need a hand? | Farewell. | "]
+  [PASS] MR5 :: planted: a guest sells no room -- ["attitude:charm", "farewell"]
+  [PASS] MR3 :: too light a purse: she says so -- Under the eaves, 7 copper. You've 6, love. Come back when your purse is heavier.
+  [PASS] MR2 :: taken inside: he comes out at seven, the price paid once, and Marta watches her door -- [7.04085187676768, 130, 7, 123, "ask"]
+       GT6 page after asking: ["scene:row:who", "scene:row:bed", "farewell"]
+  [PASS] MR6 :: in the village by day she says from when -- Marta Quillfeather |  | [1]–[9] choose · [Esc] leave | I'm sorry. I look up every time that door goes, and it's never him.
+       GT6 page after asking: ["flagon:room_take", "flagon:room_no"]
+  [PASS] MR4 :: in the village the same word and the same night -- [72057594037927937, ["scene:row:who", "scene:row:bed", "farewell"], ["flagon:room_take", "flagon:room_no"], 123, 116]
 ```
