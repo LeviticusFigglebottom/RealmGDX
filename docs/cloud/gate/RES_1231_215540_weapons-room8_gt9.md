@@ -1,6 +1,6 @@
-# Result 1231_215540_weapons-room8_gt9 (part, 2 to come, by GT9)
+# Result 1231_215540_weapons-room8_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-weapons-p8 @ b9f840b9; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 21:57 UTC: test_whole_or_gone, test_room_lens, test_tight_camera, test_big_foe_camera, test_wall_camera.** What is not named here is free.
 
@@ -12,6 +12,7 @@
 |---|---|---|---|---|---|
 | test_whole_or_gone | b9f840b9 | **FAIL** rc=6 | 166 | 3.5 | 0 |
 | test_room_lens | b9f840b9 | **FAIL** rc=5 | 176 | 3.5 | 0 |
+| test_tight_camera | b9f840b9 | **FAIL** rc=4 | 96 | 3.5 | 0 |
 | test_wall_camera | b9f840b9 | pass | 46 | 3.6 | 0 |
 
 **test_whole_or_gone** @ b9f840b9 (rc=6, 166 s)
@@ -33,4 +34,13 @@ WHOLE OR GONE: 29 checks, 6 failed
   [FAIL] RL4 :: his back to the wall: arm 0.50, his own view 1.0, cut 0 
   [FAIL] RL1 :: the Flagon's upper floor: 2467 ticks, his own eyes 13 %, 4 changes (2 while he looks round) looks round in the passage after 1.08 s: his eyes; to the drovers' room after 0.23 s: in the picture; looks round in the passage's end after 2.47 s: his eyes; to Marta's room after 0.40 s: in the picture; 
 ROOM LENS: 17 checks, 5 failed
+```
+
+**test_tight_camera** @ b9f840b9 (rc=4, 96 s)
+```
+  [FAIL] TC1 :: 1.5 m shaft, open, his back: nearest drawn head 0.42 m (yaw 0 pitch -0.9 arm 0.63 his own view 0.38), not drawn in 24 of 24 looks
+  [FAIL] TC1 :: 1.5 m shaft, open, his face: nearest drawn head 0.32 m (yaw 0 pitch -0.9 arm 0.62 his own view 0.38), not drawn in 24 of 24 looks
+  [FAIL] TC1 :: 1.5 m shaft, indoors, his back: nearest drawn head 0.40 m (yaw 0 pitch -0.3 arm 0.54 his own view 0.38), not drawn in 16 of 24 looks
+  [FAIL] TC1 :: 1.5 m shaft, indoors, his face: nearest drawn head 0.34 m (yaw 0 pitch -0.3 arm 0.58 his own view 0.38), not drawn in 16 of 24 looks
+TIGHT CAMERA: 37 checks, 4 failed
 ```
