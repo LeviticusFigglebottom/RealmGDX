@@ -516,7 +516,7 @@ func _try_remark(slot: int) -> void:
 		remark_log.pop_front()
 	last_remark = "%s: %s" % [best.speaker, text]
 	if res.gate != null:
-		res.gate.say(best.speaker, text, {"speaker_pos": best.pos, "listener_pos": p, "listener_forward": -a.global_transform.basis.z,
+		res.gate.say(best.speaker, text, {"speaker_pos": best.pos, "listener_pos": p, "listener_forward": a.global_transform.basis.z,
 			"priority": AmbientBarkGate.PRIORITY_BARK, "head_node": best.rig if (best.drawn and best.rig != null) else null,
 			"head_height": best.rig.height if best.rig != null else 1.7})
 
