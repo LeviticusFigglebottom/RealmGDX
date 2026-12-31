@@ -171,8 +171,9 @@ func _run() -> void:
 
 	await _days(1)
 	var quiet := _journal("place on the square costs")
-	var goods: Array = ((TownGuild.cfg()["trades"] as Dictionary)[trade] as Dictionary)["goods"]
-	_guild().stall_robbed(c.tl(), c.v, sid, goods)                      # STAGED: seen stealing from a stall of the trade
+	# STAGED: struck off as TownGuild.after_act writes it for a theft in a house of the trade. (A theft from a stall reaches the guild with cloud X's
+	# houses, `stall_robbed`; this suite must stand without them.)
+	TownGuild._put(c.v.session, _slot(), sid, trade, {"until": -1, "out": int(TownLife.today(c.v)) + TownGuild.num("out_days", 90), "told": true})
 	await _days(2)
 	e = _stall()
 	c.gate("GS5", quiet == 0 and int(e.get("rent", 0)) == more and _journal("costs %d " % more) == 1, "struck off, the rent goes up, and he is told once",

@@ -51,7 +51,10 @@ func _run() -> void:
 			break
 		await p.frames(1)
 	await p.frames(12)
-	for g: String in ["cloth", "iron", "luxury"]:
+	for g: StringName in [&"grain", &"cloth", &"iron", &"luxury"]:
+		p.v.session.surfaces.credit_goods(p.v.local_slot, g, 4)
+	p.v.session.purse.reconcile(p.v.local_slot)
+	for g: String in ["grain", "cloth", "iron", "luxury"]:
 		tl.choose(p.v, "stand:add:" + g)
 	tl.choose(p.v, "stand:ask:cloth")
 	await p.frames(6)
@@ -74,6 +77,13 @@ func _run() -> void:
 	var side := Vector3(out.z, 0.0, -out.x)
 	await _from(at + out * 6.0 + side * 3.0 + Vector3(0, 2.6, 0), at + Vector3(0, 0.8, 0), "from_the_square")
 	await _from(at + side * 7.0 + Vector3(0, 2.4, 0) + out, at + out + Vector3(0, 0.8, 0), "from_the_side")
+	var ws := WeatherActs.sim_of(p.v)                # HARNESS: it rains, and he has covered what it would spoil
+	ws.weather_state = "rain"
+	ws.precipitation_bps = 6000
+	TownStand.record(p.v.session, p.v.local_slot)["t"]["covered"] = true
+	await p.frames(6)
+	print("  under a cloth: ", TownStand.covered_now(TownStand.record(p.v.session, p.v.local_slot)["t"], WeatherActs.rain01(p.v) > 0.0))
+	await _from(at + out * 6.0 + side * 3.0 + Vector3(0, 2.6, 0), at + Vector3(0, 0.8, 0), "in_the_rain")
 	var sc := (tl.handlers["stand"] as TownStand).comers
 	print("  comers ", sc.people if sc != null else [])
 	quit(0)

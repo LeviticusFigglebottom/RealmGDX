@@ -251,6 +251,11 @@ func _events() -> void:
 	StallDay.answer(wet, "cover")
 	StallDay.next(wet, _board(4), true)
 	_ok("SD7", wet["who"].get("event", "") != "rain" and bool(wet["covered"]), "and asked about once")
+	_ok("SD7", TownStand.covered_now(wet, true).size() > 0 and TownStand.covered_now(wet, false).is_empty() and TownStand.covered_now(_open(4, _load(_board(4), "dear")), true).is_empty(),
+		"what rain spoils lies under a cloth while it rains, and only when he has covered it", str(TownStand.covered_now(wet, true)))
+	for g: String in StallDay.cfg("stand")["goods"]:
+		var m := AiVoxelModels.model(String(StallDay.cfg("stand")["goods"][g]))
+		_ok("SD7", String(m.get("stance", "")) == "ground", "what stands for %s beside the table stands on the ground" % g, str(m.get("stance")))
 	var spoilt := _force("", {})
 	spoilt["who"] = {"event": "rain"}
 	StallDay.answer(spoilt, "open")

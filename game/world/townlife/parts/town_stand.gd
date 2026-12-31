@@ -646,10 +646,18 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 	_draw(lv, r)
 
 
+## The goods that lie under a cloth now: he has covered them, it still rains, and it would spoil them.
+static func covered_now(t: Dictionary, raining: bool) -> Array:
+	if not raining or not bool(t.get("covered", false)):
+		return []
+	return (t["rows"] as Array).filter(func(q: Dictionary) -> bool: return int(q["n"]) > 0 and q["good"] in (StallDay.cfg("rain").get("spoils", []) as Array)).map(func(q: Dictionary) -> String: return q["good"])
+
+
 ## The table with what lies on it, and the people on their way to it.
 func _draw(lv: Node, r: Dictionary) -> void:
 	var laid: Array = [] if r.is_empty() else (r["t"]["rows"] as Array).filter(func(q: Dictionary) -> bool: return int(q["n"]) > 0).map(func(q: Dictionary) -> String: return q["good"])
-	var key := "" if r.is_empty() else "%d:%s:%s" % [lv.get_instance_id(), str(r["at"]), ",".join(PackedStringArray(laid))]
+	var under: Array = [] if r.is_empty() else covered_now(r["t"], WeatherActs.rain01(lv) > 0.0)
+	var key := "" if r.is_empty() else "%d:%s:%s:%s" % [lv.get_instance_id(), str(r["at"]), ",".join(PackedStringArray(laid)), ",".join(PackedStringArray(under))]
 	if key != _drawn:
 		_drawn = key
 		look = {}
@@ -671,6 +679,8 @@ func _draw(lv: Node, r: Dictionary) -> void:
 				for i in mini(laid.size(), where.size()):
 					look[laid[i]] = StandIns.low_ground(lv.get(&"world"), at + (where[i] as Vector3))
 					si.prop(String((sc.get("goods", {}) as Dictionary).get(laid[i], sc.get("other", ""))), look[laid[i]], yaw)
+					if laid[i] in under:
+						si.prop(String(sc.get("cover", "")), look[laid[i]], yaw)
 			if StandIns.shown():
 				comers = StallComers.of(lv)
 				comers.begin(at, out)

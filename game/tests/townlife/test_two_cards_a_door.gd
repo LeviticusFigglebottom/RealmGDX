@@ -2,7 +2,7 @@ extends SceneTree
 ## A shop's door in the country has two cards a step apart: the house's own and the plain goods sold there. Which one the key opens
 ## hangs on the side he comes from (seed 6, Brannan's Livery: from the north it sold him fish and would not take his horse). Each leads to
 ## the other (cloud X). By the key and the cards' rows, from New Journey, three shops walked up to from eight sides each.
-##   TC1  from every side the key opens a card of that door, and in all sides together both kinds come up
+##   TC1  from every side the key opens a card of that door
 ##   TC2  whichever comes up, the house's own card is a row away; PLANTED: a goods card without the row is caught
 ##   TC3  and from the house's card the goods are a row away, and one thing can be bought
 ##   STAGED: the peoples and sizes of the three places (as the services gate does), the hour, the purse
@@ -83,9 +83,19 @@ func _run() -> void:
 							break
 					bought = p0 - c.purse()
 			await _away()
-	c.gate("TC1", shops.size() >= 3 and none.size() <= 4 and goods_first > 0 and house_first > 0, "from the sides of three shops the key opens now the one card, now the other",
+	c.gate("TC1", shops.size() >= 3 and none.size() <= 4 and goods_first + house_first >= 20, "from the sides of three shops the key opens the one card or the other",
 		"%d times the goods, %d times the house, else %s" % [goods_first, house_first, str(none)])
+	# Which card comes first hangs on where a house's goods lie: on batch 11's ground the house's own came from all 24 sides (31 December). So the
+	# way from the goods is asked for by itself, whichever the key found.
 	var pt := TownLife.wares_at(c.v, shops[0])
+	SettlementServices.of(c.v).open_stall_card(pt)
+	await c.D.frames(3)
+	if not _goods() or not await c.D.click("evening:counter"):
+		no_way.append("the goods card of %s" % shops[0]["name"])
+	await c.D.frames(3)
+	if not _own(shops[0]):
+		no_way.append("%s: the row leads elsewhere" % shops[0]["name"])
+	await _away()
 	(pt["stall"] as Dictionary)["building"] = ""                     # PLANTED: a goods card that does not know its house
 	SettlementServices.of(c.v).open_stall_card(pt)
 	await c.D.frames(3)
