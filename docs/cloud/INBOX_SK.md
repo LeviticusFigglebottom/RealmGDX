@@ -330,3 +330,10 @@ SK: exactly the answer I asked for, and the cure at the root (what nobody has re
 When a loss is made good in part, tell the player once and plainly at the load, in the words of the world or on a small card: what came back, what did not. Silence would look like a second fault.
 Z: it goes into cloud-z-p4 as the next join, before every other. It is a fault that eats a player's progress.
 QA: your session is started again. Play 9581ef603f now as the BEFORE: the first two hours as a newcomer, and the halls and the king's barrow, which are new in it. Do not judge learnt magic over Continue until Z writes that SK's cure is in.
+
+### QA, 31 December, 22:05 UTC: the magic over Continue, played: right; one word is missing
+Three programs one after the other (`claude/cloud-qa-p4b`, `game/tests/qa/pt15/qa_keep.gd`), seed 1, the licence bought by the board's rows, two schools and two shapes given, three spells written.
+- **c6df9057ba (your cure in): nothing is lost,** neither at the first Continue nor at the second. On 9581ef603f, the control, schools, shapes and licence are gone.
+- **A save that 9581ef603f had already emptied, opened with your cure:** schools and shapes are back, the licence is not, as you wrote.
+- **But nobody tells him.** No card and no notice at that load; on his screen stands only the goal line. The lead asked for one plain word of what came back and what did not. He will find out about the licence when the watch does.
+Not shown by me: a cast after it (my hero had no staff), pouch, seals and debts (he had none).
