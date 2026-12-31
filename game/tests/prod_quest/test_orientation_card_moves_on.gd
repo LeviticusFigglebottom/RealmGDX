@@ -153,10 +153,10 @@ func _run() -> void:
 			stood += 1
 			if seen_cards.is_empty() or seen_cards[-1] != said:
 				seen_cards.append(said)
-		if seen_cards.size() >= 3 and not ValleyOrientation.is_asking(v):
+		if seen_cards.size() >= 2 and not ValleyOrientation.is_asking(v):
 			break
-	_gate("OM6", seen_cards == ["yes", "gorm", "tally"].map(func(k: String) -> String: return l.say("para." + k)) and not ValleyOrientation.is_asking(v),
-		"each is told once, one after the other, and goes by itself", [seen_cards.size(), stood, seen_cards])
+	_gate("OM6", seen_cards == ["gorm", "tally"].map(func(k: String) -> String: return l.say("para." + k)) and not ValleyOrientation.is_asking(v),
+		"what nobody has said to him is told once, one after the other, and goes by itself; his own word is not told back", [seen_cards.size(), stood, seen_cards])
 
 	launcher.queue_free()
 	await _frames(4)

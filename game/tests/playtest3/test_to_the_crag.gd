@@ -122,17 +122,10 @@ func _go() -> void:
 	quit(1 if _fails > 0 else 0)
 
 
-## The card a task is told on, read and sent away; nothing when none comes.
+## Nobody's words are told him a second time on a card.
 func _read_card(name: String) -> void:
-	for _i in 240:
-		if ValleyOrientation.of(p.v).told_text() != "":
-			break
+	var said := ""
+	for _i in 120:
 		await process_frame
-	if ValleyOrientation.of(p.v).told_text() == "":
-		return
-	await p.frames(30)
-	print("INFO card: '%s'" % ValleyOrientation.of(p.v).told_text())
-	await _shot(name)
-	await _put_away()
-	await _until("the card to close", func() -> bool: return ValleyOrientation.of(p.v).told_text() == "" and not _asking())
-	await p.frames(40)
+		said += ValleyOrientation.of(p.v).told_text()
+	_ok("TC5", said == "", "no card repeats the talk (%s)" % name, said)

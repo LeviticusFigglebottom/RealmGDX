@@ -19,6 +19,13 @@ static var _all_hidden := false
 
 
 ## One label per speaker: a new bark replaces the previous one (pass speaker 0 to skip that).
+## What this speaker has over their head goes at once: they are speaking to him now.
+static func hush(speaker: int) -> void:
+	if _by_speaker.has(speaker) and is_instance_valid(_by_speaker[speaker]):
+		(_by_speaker[speaker] as Node).queue_free()
+	_by_speaker.erase(speaker)
+
+
 static func spawn(parent: Node, at: Vector3, txt: String, duration: float = 3.5, priority: int = 20, speaker: int = 0) -> Label3D:
 	if speaker != 0 and _by_speaker.has(speaker) and is_instance_valid(_by_speaker[speaker]):
 		(_by_speaker[speaker] as Node).queue_free()

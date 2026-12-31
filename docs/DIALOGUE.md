@@ -121,7 +121,7 @@ Then **transforms** decorate the realised line, so personality shows even in sho
 
 ### 5.1 A quest's scene (`StoryScene`)
 
-How a quest speaks: somebody has something to say, says it, the talk ends by itself, and one card tells what is new. "Wilkin's
+How a quest speaks: somebody has something to say, says it, the talk ends by itself, and a card tells only what nobody said. "Wilkin's
 Wagon" is built this way (`valley_orientation.gd`, `data/quests/talks/wilkin_*.json`); any quest can be.
 
 1. **Write the talk as a file**, `data/quests/talks/<scene>.json`: `id`, `who` (the person's key), `owner` (the quest's name),
@@ -137,8 +137,8 @@ Wagon" is built this way (`valley_orientation.gd`, `data/quests/talks/wilkin_*.j
    and `st.tick([people])`. `st.heard` fires when a scene is opened, and again when he answers. **What he has heard counts, not how
    the talk closed**: a goal set only by a row stands still for whoever pressed Escape.
 5. **The card**: `StoryScene.tell(valley, title, what_is_new, next_aim, kind)`, kind `begun`, `moved`, `done` or `lost`. It waits
-   until no talk, page or fight has his eyes. Use it where nothing else tells him (a leader is dead, a letter is read, the term has
-   run out) and once at a beginning and an end; not after every sentence somebody has just said to him.
+   until no talk, page or fight has his eyes. It is only for what nobody tells him: a leader is dead, a letter is read, the term has
+   run out. What somebody has just said to his face is never told a second time; the aim on the screen and the journal keep it.
 6. **Every way round**: he finds it before he is asked, the person is dead, he says no, he goes without asking, the term runs out.
    Each needs its own words or its `overtaken`, and an end that somebody tells and that can be seen in the town.
 

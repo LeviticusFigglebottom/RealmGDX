@@ -1,7 +1,7 @@
 class_name StoryScene
 extends RefCounted
-## One quest's scenes on the walked valley, in one hand: somebody has something to say, says it, the talk ends by itself, and the card
-## under the compass tells what is new. The words are files (data/quests/talks/<scene>.json, TalkScenes); this holds the four things that
+## One quest's scenes on the walked valley, in one hand: somebody has something to say, says it, the talk ends by itself, and a card
+## tells what nobody has said to him. The words are files (data/quests/talks/<scene>.json, TalkScenes); this holds the four things that
 ## every quest did for itself. How a quest uses it: docs/DIALOGUE.md, "A quest's scene".
 ##
 ##   var st := StoryScene.new(valley, "millrace", self)              # self answers talk_fact and talk_act (TalkScenes.Owner)
@@ -91,8 +91,8 @@ func _on_row(p_slot: int, scene: String, _row: String) -> void:
 
 
 ## The card of a task that begins, moves on, is done or is lost: its name, what is new in plain words, and what he does next. It waits by
-## itself until no talk, page or fight has his eyes. Only where nothing else has told him: what somebody has just said to his face needs
-## no second telling beyond this one card. False when there is no valley to show it in.
+## itself until no talk, page or fight has his eyes. Only for what nobody tells him: what somebody has just said to his face is never told
+## a second time. False when there is no valley to show it in.
 static func tell(p_valley: Node, title: String, paragraph: String, aim := "", kind: StringName = &"moved") -> bool:
 	var o := p_valley.get_node_or_null(ValleyOrientation.NODE_NAME) as ValleyOrientation if p_valley != null else null
 	if o == null or title.strip_edges() == "" or paragraph.strip_edges() == "" or not kind in KINDS:

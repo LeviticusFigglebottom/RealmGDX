@@ -377,17 +377,15 @@ func _go() -> void:
 		"she calls and her talk opens by itself, on her scene's rows alone; the number keys take him through it", m)
 	_ok("EH2", String(m.words).begins_with("Wilkin?") and m.get("after", []) == [FlagonRoom.ASK, "farewell"], "her call stands on the page too, and after his promise there is a bed and a goodbye", [m.get("called", ""), m.get("words", ""), m.get("after", [])])
 	_ok("EH2", _line().fact(0, "yes") == 1 and _line().current_step_id(0) == "aldric" and bool(m.get("closed", false)), "he has said that he will go", _line().facts(0))
-	await _until("the pop-up", func() -> bool: return ValleyOrientation.of(p.v).told_text() != "", 10.0)
-	await p.frames(20)
-	var pop := String(ValleyOrientation.of(p.v).told_text())
-	await _shot("pop_up")
-	await _put_away()                                # read; the aim is on the screen when the card is not
-	await _until("the pop-up to close", func() -> bool: return ValleyOrientation.of(p.v).told_text() == "" and not _asking())
+	var pop := ""                                    # she has just said it: no card says it a second time
+	for _i in 180:
+		await process_frame
+		pop += String(ValleyOrientation.of(p.v).told_text())
 	await _until("the aim on the screen", func() -> bool: return p.goal() != "", 10.0)
 	await _shot("aim")
 	var ent := (p.v.session as ValleySession).quest_log.get_entry(0, "orient_wilkin")
-	_ok("EH2", pop.contains("Wilkin") and String(ent.get("status", "")) == "active" and p.goal() == WilkinLine.words("aim.aldric_night" if late else "aim.aldric"),
-		"the pop-up tells it, the journal has it, and the aim says what is next", [pop, ent.get("status", ""), p.goal()])
+	_ok("EH2", pop == "" and String(ent.get("status", "")) == "active" and p.goal() == WilkinLine.words("aim.aldric_night" if late else "aim.aldric"),
+		"no card tells it a second time, the journal has it, and the aim says what is next", [pop, ent.get("status", ""), p.goal()])
 	await p.close_all()
 	await _saved_and_back("Marta's talk")
 

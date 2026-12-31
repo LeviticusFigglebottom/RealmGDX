@@ -1265,9 +1265,13 @@ func _quiet_card() -> void:
 const POP_S := 12.0                      # a pop-up nobody answers goes by itself; the journal keeps it
 const POP_AFTER_S := 0.6                 # and none comes in the same breath as what it speaks of
 
+## Paragraphs that somebody has just said to his face, or that he has said himself: the aim and the journal keep them, and no card
+## says it a second time. A card is for what nobody tells him: a leader dead, a letter read, a term run out, a night slept.
+const SAID_TO_HIM: Array[String] = ["yes", "no", "let_go", "aldric", "met_first", "sent", "home", "howe"]
+
 func _on_told(p_slot: int, para: String) -> void:
 	var l := line()
-	if p_slot == slot and l != null:
+	if p_slot == slot and l != null and not para in SAID_TO_HIM:
 		var first := para == "howe" or (l.state(slot).get("told", []) as Array).size() == 1
 		tell_card({"kind": &"begun" if first else (&"done" if para == "home" else (&"lost" if para == "sergeant" else &"moved")), "title": l.say("howe.title" if para == "howe" else "wilkin.title"), "body": _walked_names(l.say("para." + para)), "aim": l.say("aim.howe") if para == "howe" else _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))})
 
