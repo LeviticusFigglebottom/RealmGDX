@@ -28,7 +28,7 @@ const BYE := "farewell"
 const COMMON: Array[String] = ["topic:work", "topic:why", "topic:rumours", "topic:town", "topic:your_deeds", "topic:people", "topic:self",
 	"topic:prices", "topic:reasons", "topic:road", "topic:ruler", "topic:smalltalk"]
 const NEWS := "topic:rumours"
-## Questions other lanes let anybody ask, on any day: they do not push aside what somebody has for him today. By the beginning of the id.
+## Questions other lanes let anybody ask, on any day: they stand behind the door, after what one asks a stranger. By the beginning of the id.
 const STANDING: Array[String] = ["weather:", "below:", "teach:", "tutor:", "school:", "rumours:", "horse:word", "friends:", "family:court",
 	"raised:", "hamlet:life", "maud:", "matters:claim", "saved_for:"]
 ## Trades of which a place has one or two, so that "Who is the smith here?" is a question.
@@ -66,11 +66,6 @@ static func shape(menu: Array) -> Dictionary:
 		return {}                        # not the everyday menu: an enemy's, an arrest, a page of one matter
 	var front: Array = own.slice(0, FRONT - 1)
 	var rest: Array = own.slice(FRONT - 1)
-	for r: Dictionary in standing:
-		if front.size() < 2:
-			front.append(r)
-		else:
-			rest.append(r)
 	for id: String in COMMON:
 		if common.has(id):
 			var due := id in [NEWS, "topic:work", "topic:why"]      # news always; the others fill a page that is nearly empty
@@ -78,6 +73,7 @@ static func shape(menu: Array) -> Dictionary:
 				front.append(common[id])
 			else:
 				rest.append(common[id])
+	rest.append_array(standing)
 	if rest.size() == 1 and press.is_empty():
 		front.append(rest.pop_back())    # a door with one thing behind it is no shorter than the thing
 	if not rest.is_empty() or not press.is_empty():

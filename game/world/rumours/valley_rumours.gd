@@ -831,17 +831,24 @@ func _talk_choice(talk: Object, choice: String) -> Dictionary:
 		var resp: Dictionary = svc.call(&"choose", pid, npc, choice)
 		lines = (resp.get("lines", []) as Array).duplicate(true)
 		menu = resp.get("menu", [])
+		# No more than he can take in, and than the page holds (DialoguePanel.MAX_LINES): three pieces of news to an answer, one of them at
+		# least from here. What finds no room is not told yet; he hears it when he asks again.
+		var room := maxi(1, NEWS_MOST - lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "rumour").size())
+		if planted_all_at_once:
+			room = 9
 		if not teller.is_empty():
 			var r := tell(host, teller)
 			if not r.is_empty():
 				lines.append({"who": npc, "text": String(r["line"]), "kind": "rumour"})
-		var claim := ValleyMatters.claim_news(host, String(talk.get(&"talking_key")))      # who wants the realm's chair: after this he can ask what others think of them
+				room -= 1
+		var claim := ValleyMatters.claim_news(host, String(talk.get(&"talking_key"))) if room > 0 else ""      # who wants the realm's chair: after this he can ask what others think of them
 		if claim != "":
 			lines.append({"who": npc, "text": claim, "kind": "rumour"})
+			room -= 1
 		# cloud DB: what the town says of its bosses (a weakness heard is learnt; a dragon's raids; how one ended)
 		var sess := _session(host)
 		var bl := DbBossTalk.tell(sess, _slot(host), int(sess.get(&"active_settlement_id")) if sess != null else 0,
-			String(teller.get("id", "talk:%d" % npc))) if sess != null else {}
+			String(teller.get("id", "talk:%d" % npc))) if sess != null and room > 0 else {}
 		if not bl.is_empty() and String(bl.text) != "":
 			lines.append({"who": npc, "text": String(bl.text), "kind": "rumour", "boss_site": String(bl.site_id)})
 		return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": lines, "menu": menu, "closed": bool(resp.get("closed", false)), "outcome": "rumour"}
@@ -884,6 +891,8 @@ static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionar
 
 
 const OTHER_BOOK := "other_side"
+const NEWS_MOST := 3
+static var planted_all_at_once := false      # op_lint: static ok, tests only (test_talk_menu_live TL5): everything there is, in one breath
 
 
 ## Cloud MQ G025: the row that sells the other side's book of these years (ChroniclerShelf.offer). {} when there is none.

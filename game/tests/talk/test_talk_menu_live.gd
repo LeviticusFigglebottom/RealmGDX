@@ -5,6 +5,7 @@ extends SceneTree
 ##   TL2  no row is lost behind the doors
 ##   TL3  no row names somebody of the town he has neither met nor heard of; planted, everybody known to him: such rows stand there
 ##   TL4  who wants the realm's chair: no row before he has heard of them; whoever is asked for news tells him, and the next can be asked
+##   TL5  asked for news, nobody says more in one breath than the page holds
 ##   godot --headless --fixed-fps 60 --path game --script res://tests/talk/test_talk_menu_live.gd     (MENU_PROBE=1 prints every page)
 
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -80,9 +81,27 @@ func _run() -> void:
 		var berta := talk._person_for({"key": "wendel_marsh"})
 		var ask := func(id: int) -> bool: return (talk.talk_to(id)["menu"] as Array).any(func(m: Dictionary) -> bool: return String(m["id"]) == "matters:claim")
 		var before: bool = ask.call(orin)
-		var news := " ".join((talk.choose("topic:rumours")["lines"] as Array).map(func(l: Dictionary) -> String: return String(l["text"])))
+		var news := ""
+		for _i in 3:                          # no more to an answer than the page holds: he may have to ask again
+			news += " ".join((talk.choose("topic:rumours")["lines"] as Array).map(func(l: Dictionary) -> String: return String(l["text"]))) + " "
 		var after: bool = ask.call(berta)
 		_gate("TL4", not before and news.contains(String(claim["who"])) and after, "told when he asks for news, asked about after that", [before, after, news])
+	# TL5: asked for news three times each, by one who has heard nothing yet.
+	var most := func(who: Array) -> int:
+		(v.session.deeds.dialogue.get(&"memories") as Dictionary).erase(pid)
+		var n := 0
+		for key: String in who:
+			st.call(&"set_rel", talk._person_for({"key": key}), pid, 500, 100, 0)      # HARNESS: they like him, and so have more to tell
+			talk.talk_to(talk._person_for({"key": key}))
+			for _i in 3:
+				n = maxi(n, (talk.choose("topic:rumours")["lines"] as Array).filter(func(l: Dictionary) -> bool: return String(l["text"]) != "").size())
+		return n
+	var said: int = most.call(["marta_quillfeather", "maelis_coin", "rowan_ash", "berta_lowe"])
+	_gate("TL5", said >= 2 and said <= DialoguePanel.MAX_LINES, "an answer to \"any rumours?\" fits the page: nothing told is lost", said)
+	ValleyRumours.planted_all_at_once = true
+	var flood: int = most.call(["harl_tenpenny", "tessa_road", "dain_copper", "vela_loom"])
+	ValleyRumours.planted_all_at_once = false
+	_gate("TL5", flood > DialoguePanel.MAX_LINES, "planted: all of it in one breath runs off the page", flood)
 	ValleyMatters.planted_all_known = true
 	var known := 0
 	for a: ValleyResidents.Agent in (v.ai_director.residents as ValleyResidents).agents:
