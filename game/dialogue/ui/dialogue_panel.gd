@@ -625,7 +625,6 @@ func show_response(resp: Dictionary) -> void:
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.theme_type_variation = "FlatChoiceButton"
-		b.add_theme_font_override("font", SkinLib.load_font("res://fonts/EBGaramond-Regular.ttf"))      # whole sentences: ordinary letters, not the title's small capitals
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_mode = Control.FOCUS_ALL
 		b.set_meta(&"choice_id", String(m.id))

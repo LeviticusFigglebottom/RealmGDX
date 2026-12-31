@@ -512,7 +512,7 @@ func tick(dt: float) -> void:
 		return
 	_goal_t = GOAL_EVERY_S
 	_watch_arrival()
-	h.set_goal_on_card(_card_tells_goal() or _task_is_told() or ValleyKeyGate.fight_on(host) == &"boss" or _goal_is_above())
+	h.set_goal_on_card(_card_tells_goal() or ValleyKeyGate.fight_on(host) == &"boss" or _goal_is_above())
 	var g := goal()
 	if g != h.goal_text():
 		_learn(g)
@@ -535,12 +535,6 @@ func _release() -> void:
 
 
 ## The corner card is open on the very step the goal line would name.
-## While the journal's pop-up tells of a task the old aim beside it would say something else: it waits until the card is gone.
-func _task_is_told() -> bool:
-	var orch: Variant = host.get(&"hud_orchestrator")
-	return orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).task_card != null and not (orch as WorldHudOrchestrator).task_card.current().is_empty()
-
-
 func _card_tells_goal() -> bool:
 	var orch: Variant = host.get(&"hud_orchestrator")
 	var ov: Variant = (orch as Object).get(&"onboarding_overlay") if is_instance_valid(orch) else null
