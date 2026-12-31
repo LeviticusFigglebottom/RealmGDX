@@ -5055,16 +5055,43 @@ func _note_press(fsm: ActionFSM, dt: float) -> void:
 	if fsm.swing_id != _press_id:
 		_press_id = fsm.swing_id
 		_press_t = 0.0
+		_press_turned = false
 		var ray := _player_aim_ray()
 		_press_lens = (ray["origin"] as Vector3) - player_actor.global_position
 		_press_fwd = (ray["forward"] as Vector3).normalized()
 		_press_hand = _hand_turn()
-	elif fsm.charging and _throwing_now() and (_press_t >= QUICK_SHOT_S or player_ctrl == null or player_ctrl.view == &"fp"):
+	elif fsm.charging and _throwing_now():
 		var now := _player_aim_ray()
-		_press_lens = (now["origin"] as Vector3) - player_actor.global_position
-		_press_fwd = (now["forward"] as Vector3).normalized()
-		_press_hand = _hand_turn()
+		if _press_t >= QUICK_SHOT_S or player_ctrl == null or player_ctrl.view == &"fp" or _aims_again(now):
+			_press_lens = (now["origin"] as Vector3) - player_actor.global_position
+			_press_fwd = (now["forward"] as Vector3).normalized()
+			_press_hand = _hand_turn()
 	_press_t += dt
+
+
+## He has laid the crosshair on again while he holds the throw back: it goes by that look, however soon he lets go. So it is as long
+## as the crosshair lies on somebody (from afar the lens's slide is two degrees and no more), and from his first real turn on.
+## (Let go before half a second was over it went by his look at the press, which the lens had since left, and by his own
+## correction on top of it: past a man who stood still, SK's PH17.)
+var _press_turned := false
+static var planted_first_look := false      # tests only: as it was
+
+func _aims_again(now: Dictionary) -> bool:
+	if planted_first_look:
+		return false
+	_press_turned = _press_turned or rad_to_deg((_hand_turn() - _press_hand).length()) >= QUICK_SHOT_TURN_DEG
+	return _press_turned or _on_somebody(now)
+
+
+## Does the crosshair lie on a body, a townsman's or a beast's too?
+func _on_somebody(ray: Dictionary) -> bool:
+	if not player_actor.is_inside_tree():
+		return false
+	var origin: Vector3 = ray["origin"]
+	var fwd := (ray["forward"] as Vector3).normalized()
+	var chest := player_actor.global_position + Vector3(0.0, 1.20, 0.0)
+	var ap := AimSolver.aim_point(player_actor.get_world_3d().direct_space_state, origin, fwd, _player_shot_exclude(), chest)
+	return _is_body(ap["collider"]) or not _bare_body_on(origin + fwd * maxf(0.0, (chest - origin).dot(fwd)), ap["point"]).is_empty()
 
 
 func _throwing_now() -> bool:
