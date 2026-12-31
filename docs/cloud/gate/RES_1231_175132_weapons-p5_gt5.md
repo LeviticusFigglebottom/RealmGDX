@@ -134,3 +134,6 @@
   [FAIL] GB1 :: dane_and_heater, gallop, arms_hip arming_sword: 9.3 cm off at the nearest (tick 95)
 GEAR ON BACK: 832 checks, 124 failed
 ```
+
+## Notes
+- **test_gear_on_back: 124 of 832 rows red (708 green), no SCRIPT ERROR; all 124 lines are above.** The commit adds only the test and its registration to fab4e31a, so the numbers are batch 11's own. Most of the reds are the arming sword at the hip while he rides (about 9 to 10 cm off) and the long weapons on the back while he runs, sneaks, swims or walks backwards (up to 60 cm off).
