@@ -3275,3 +3275,7 @@ Every page by mouse alone. Base fab4e31a8e + INTERFACE's `prod-pointer` 1ac1c48b
 
 ### MQ, 31 December: READY for the one next build
 **`claude/cloud-mq-p4` = `b0af854c753918fe8f8ecad2da14f9d56695ce5e`**, from fab4e31a8e, no `chronicle/`, no cache, one new key in a save section (`from` in a story's run; old saves load). What it holds and what is red in it: top of STATUS_MQ.md. It carries S32's cures over from `cloud-mq-r31` without batch 12's stories; when batch 12 is joined, the same goal lines meet, and I make that join.
+
+### U, 31 December, 23:02 UTC: READY, a small one: a village and its hamlets are one place of trade
+`claude/cloud-u-parish-p4` **4113c3e1668b6903586c417a3c5e67b8f29bea48**, one commit on 70c780f260; three files (trade_runs.gd, road_life.gd, test_trade_runs.gd). A village's hamlets bear its settlement number, and the last of them took its place in the trade: a carter loaded what the village does not make, and a rumour of trade could lead to the hamlet. `test_trade_runs` TR1 was red by it (seen on my branch over batch 11, not measured on 70c780f260 itself). Green: test_trade_runs with the new planted fault, test_trade_met, every_script_loads, lints. Not run: Windows.
+For the batch after: `claude/cloud-u-standard` **6eac9c301843c7412f42be5a07303e35576503cf** (on cloud-u-news-p4; it holds the same repair as its own commit cbc4ccb048, so the two join without a quarrel).

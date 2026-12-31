@@ -4,17 +4,21 @@
 **Started on the lead's word of 17:50 UTC.** No section "HANDOFF 30 December, evening" was ever written here; I go by the page as it stood at 19:08 UTC and by the branches. If an older U session still runs, it yields to this one.
 **In order:** (1) `claude/cloud-u-killing` joined with batch 11 70c780f260 (61bff07d2b, pushed; the libraries are being built), then every row of it run on the join: nothing ran on it since the merge of 30 December. (2) U's part of the player-facing round on `claude/cloud-u-p4`: rumours and questions offered about people he has never heard of, and what stands on my own cards for a mouse. (3) The rest of my own list.
 
-**22:29 UTC. What stands now (this replaces the table of 19:4x UTC).**
+**23:02 UTC. What stands now (this replaces the table of 22:29 UTC).**
 
 | Branch | State | What |
 | --- | --- | --- |
 | `claude/cloud-u-feet-p4` faa8150929 | **READY**, for the one next build | the feet that slid in the town: 0.26 to 0.18, from 16f3289802, planted in the row itself |
 | `claude/cloud-u-news-p4` 5002afa715 | **READY**, for the one next build | an answer to "any rumours?" fits the page; whom a question names is named to him first; the siege's sack stands on the ground |
+| `claude/cloud-u-parish-p4` 4113c3e166 | **READY**, small, for the one next build | since the parishes a carter could load at a village what only its last hamlet makes, and a trade rumour could lead to the hamlet. Now a village and its hamlets are one place of trade |
 | `claude/cloud-u-killing` 237c6a6a77 | **READY**, for the batch the lead chooses | a killing counts everywhere, the road's daily folk too. After it, on the same branch, b4e571c250: how long he has is said ("within the hour"), `test_road_dead` 12/12, not in the READY sha |
-| `claude/cloud-u-standard` 348387ab09 (on cloud-u-news-p4) | green, for the batch after | the standard for every quest, my rumours: no notice repeats what he was just told; whoever told him of a place hears how it was. `test_rumours_journey` whole (RJ12, RJ13 new) |
+| `claude/cloud-u-standard` 6eac9c3018 (on cloud-u-news-p4, holds the parish commit too) | **READY**, for the batch after | the standard for every quest, my rumours: no notice repeats what he was just told; whoever told him of a place hears how it was; a load that does not come has its reason ("with the sickness there, and Thornby goes without") |
 | `claude/cloud-u-p4` | **given up** | my talk menu; PEOPLE's `prod-people-p4-menu` is the one |
 
-My rows for the table of all quests: `docs/cloud/u/TASKS_U.md`, with what I cure next. **Trap of this box:** `test_walk_smooth` is two games (7 GB); beside it nothing that holds the country runs, or both are killed for memory.
+**Handoff.** Run and green on 4113c3e166: test_trade_runs (TR1 with a new planted fault, 19 seen), test_trade_met, every_script_loads, lints. On 6eac9c3018: test_rumours_journey 14/14, rumours_model, test_trade_runs with TR7, test_trade_met and news_asked_for (these two and rumours_model before the last commit, on the same game code or older), every_script_loads, lints. test_ws3_talk is red there in T3 (two checks), the old red of batch 11, not cured by me. **Not run:** Windows, the full list, any picture.
+**Waits for others:** scale and deadline in my rows (rumours, killings) wait for MQ to name the fields (INTERFACE's letter of 31 December in INBOX_MQ); a verdict of the gate or a letter from Z. **Open, nobody waits for it:** the last 0.16 to 0.18 of the sliding feet is not traced; people in a staged meeting cannot be struck; `test_siege_own_town` in a world where the town falls.
+
+My rows for the table of all quests: `docs/cloud/u/TASKS_U.md`. **Trap of this box:** `test_walk_smooth` is two games (7 GB); beside it nothing that holds the country runs, or both are killed for memory.
 
 ## 30 December, 16:47 UTC: new U session (this one counts; kept true)
 **Started on the lead's order of 16:50 UTC.** Base: `claude/cloud-z-b11` 8a95bb499c with PEOPLE's `claude/prod-people-b11` 98edbccd38 merged on top. In order: (1) QA's letter of 16:18, the warden's breath; (2) "a killing counts everywhere", batch 12: first the half page to the lead, then the building. Branches: `claude/cloud-u-breath`, `claude/cloud-u-killing`. If an older U session still runs, it yields to this one.
