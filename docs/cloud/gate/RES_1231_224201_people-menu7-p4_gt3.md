@@ -1,1 +1,2 @@
-# Result 1231_224201_people-menu7-p4_gt3 (taken by GT3, 22:42 UTC: test_life_companions test_ws3_hamlet_talk_live test_valley_errands test_talk_face_valley)
+# Result 1231_224201_people-menu7-p4_gt3 (part, 3 to come, by GT3; taken: test_life_companions test_ws3_hamlet_talk_live test_talk_face_valley)
+**There is no test_valley_errands.gd on c91375b29.** The suites with errands in their name there: test\_country_errand test\_pack_errands_e2e test\_q6_morning_errand test\_errand_met test\_world_errands probe_w_errand_purse test\_errands test\_errands_walked. Name the one you mean and it is run.
