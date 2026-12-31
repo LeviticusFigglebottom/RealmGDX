@@ -673,6 +673,15 @@ static func away(hours: Array) -> bool:
 	return hours.size() == 1 and int(hours[0][0]) == 0 and int(hours[0][1]) == 24
 
 
+static var planted_all_know := false      # tests: as it was, a stranger's first talk in the village had a question about it
+
+
+## Does he know that there is a matter at all? He took its notice, or one of those it concerns has spoken to him, or he found the thing. Before
+## that nobody else is asked about it (U, 31 December: twelve people, three of them children, were to be asked about a saw he had never heard of).
+static func heard_of(run: Dictionary) -> bool:
+	return planted_all_know or String(run.get("state", "")) == "asked" or not (run.get("marks", []) as Array).is_empty()
+
+
 ## Every text of a matter that gives the mark `k`: [[who says it ("trace": the thing outside), the words]].
 static func _telling(m: Dictionary, k: String) -> Array:
 	var out: Array = []

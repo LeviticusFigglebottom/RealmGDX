@@ -396,7 +396,7 @@
    "goal": [
     {
      "who": "keeper",
-     "why": "tell {keeper} to burn the rye, or to thresh {other}'s barley",
+     "why": "tell {keeper} what is to be done with the rye",
      "if": [
       "warned",
       "found"
@@ -3205,7 +3205,7 @@
    "goal": [
     {
      "who": "trader",
-     "why": "tell {trader} what is to become of {other}'s winter goods",
+     "why": "tell {trader} where the winter goods belong",
      "if": [
       "found",
       "told"

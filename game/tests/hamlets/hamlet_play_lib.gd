@@ -189,7 +189,9 @@ func talk_with(aid: String, tries := 14) -> bool:
 			else:
 				await idle(1.0)
 			continue
-		await _leg(a.pos, 1.4, Time.get_ticks_msec(), 25.0)
+		if await _leg(a.pos, 1.4, Time.get_ticks_msec(), 25.0) > 4.0:      # a house corner between them: round by the lane, as anybody would (HO6)
+			await travel(a.pos, 3.0, 60.0, true)
+			await _leg(a.pos, 1.4, Time.get_ticks_msec(), 10.0)
 		look_at(a.pos)
 		await frames(20)
 		await key(KEY_E)

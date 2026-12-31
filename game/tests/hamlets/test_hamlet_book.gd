@@ -11,6 +11,7 @@ extends SceneTree
 ##   HB7  the work of his own hands: every matter has some, no two the same; begun, half done and saved, done to the last piece, it comes to
 ##        the same end as the way it belongs to; the village speaks of it from an hour after, and one it is about does not say it
 ##   HB8  saved and read back it is the same; one of a matter that is no more is let go
+##   HB10 nobody is asked about a matter he has not heard of (HamletBook.heard_of; planted: they were)
 ##   HB9  planted: a run whose marks are taken away has no way to that end
 ## godot --headless --path game --script res://tests/hamlets/test_hamlet_book.gd
 
@@ -96,6 +97,7 @@ func _run() -> void:
 	var trades: Array = (SettlementPlanner.rules()["trades"] as Array).map(func(t: Dictionary) -> String: return t["id"])
 	var none: Array = trades.filter(func(t: String) -> bool: return HamletBook.matter_of_trade(t).is_empty())
 	_gate("HB1", errs.is_empty() and none.is_empty() and props.size() > 50, "%d matters without a fault, one for each of %d trades" % [(d["matters"] as Array).size(), trades.size()], str(errs) + str(none) + str(props.size()))
+	_heard()
 	_planted(d, props)
 	var all := {}
 	var whole := 0
@@ -341,6 +343,16 @@ func _saved(all: Dictionary) -> void:
 
 
 ## Each fault once, in a copy of the data.
+func _heard() -> void:
+	var fresh := {"state": "posted", "marks": []}
+	var before := HamletBook.heard_of(fresh)
+	HamletBook.planted_all_know = true
+	var old := HamletBook.heard_of(fresh)
+	HamletBook.planted_all_know = false
+	_gate("HB10", not before and old and HamletBook.heard_of({"state": "asked", "marks": []}) and HamletBook.heard_of({"state": "seen", "marks": ["met_smith"]}),
+		"others are asked about a matter only once he has heard of it; planted: at once", str([before, old]))
+
+
 func _planted(d: Dictionary, props: Array) -> void:
 	var missed: Array = []
 	var spoil := {
