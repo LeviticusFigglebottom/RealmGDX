@@ -8,6 +8,8 @@ taken by GT6: test_towns_whole for shattered_provinces (1 to 4) and for dark_age
 - **Cured: Zanodor's gate at (681, 2854) has its road.** No fault in that town any more.
 - **New, the only red: shattered_provinces:4 Ashebrook (hamlet_5), a gap of 1.4 m in the wall at (-315, -2629);** the town had no fault on try14. All other rows are green, TW10 to TW12 too.
 
+**test_towns_whole, dark_age:1 to 4 on 25cb59c4: one red row left (four on f1dd6030).** Cured: Halilmere's stalls (TW1), all three holes in the yards (TW10), the landings paved to the water in Halilmere and Zanodor (TW12). Left: TW5, Elorthas (dark_age:2), the way to the gate at (-760.4, -1559.8), 2.1 m aside at most over 90 m; it has not moved by a hair since try13, so no cure has reached this way so far.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_towns_whole -- only=shattered_provinces:1,shattered_provinces:2,shattered_provinces:3,shattered_provinces:4 | 25cb59c4 | **FAIL** rc=1 | 421 | 3.6 | 0 |
