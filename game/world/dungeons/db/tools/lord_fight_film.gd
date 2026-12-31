@@ -146,8 +146,6 @@ func _rope(bl: DbBossLive, a: RigActor, pc: PlayerController) -> void:
 	bl.engaged = true
 	ev._free()
 	rec.awake = true
-	bl._phases(bl.fight.on_hp(0.3), 0)
-	(rec.ai as MonsterAI).hp = (rec.ai as MonsterAI).max_hp * 0.3
 	var part := 0
 	for nm: String in ["he_stays", "he_steps_aside", "swing", "drawn_up", "slain_there"]:
 		part += 1
@@ -157,11 +155,14 @@ func _rope(bl: DbBossLive, a: RigActor, pc: PlayerController) -> void:
 		var on := -1.0                       # since when the part is seen
 		var done := -1.0
 		var aside := Vector3.ZERO
+		if nm == "swing":                     # the last water; her hook before that, from the floor to a quay: between two quays it is too far for it
+			bl._phases(bl.fight.on_hp(0.3), 0)
+			(rec.ai as MonsterAI).hp = (rec.ai as MonsterAI).max_hp * 0.3
 		if nm == "drawn_up":
 			(rec.ai as MonsterAI).hp = (rec.ai as MonsterAI).max_hp * 0.14
 		if nm == "slain_there":
 			ev._hung = -1.0
-		while t < 60.0 and (done < 0.0 or t - done < 0.5) and eyes.size() < 36:
+		while t < 25.0 and (done < 0.0 or t - done < 0.5) and eyes.size() < 36:
 			await process_frame
 			t += 1.0 / 30.0
 			a.vitals.hp = maxf(a.vitals.hp, a.vitals.max_hp * 0.6)
@@ -183,7 +184,15 @@ func _rope(bl: DbBossLive, a: RigActor, pc: PlayerController) -> void:
 				Input.action_release(k)
 			if nm.begins_with("he_") and on < 0.0:
 				ev._hook_at = minf(ev._hook_at, bl.best.sim_time)
-				(rec.ai as MonsterAI).hp = maxf((rec.ai as MonsterAI).hp, (rec.ai as MonsterAI).max_hp * 0.3)
+				(rec.ai as MonsterAI).hp = (rec.ai as MonsterAI).max_hp
+				if his != "" and ev._own == "" and float(rec.hold_t) <= 0.0:      # she on the floor of her hall, five metres off, towards its middle
+					var q := ev._middle(his)
+					var mid_of := ((ev._hall_box()[0] as Vector3) + (ev._hall_box()[1] as Vector3)) * 0.5
+					var on_floor := q + ((mid_of - q) * Vector3(1, 0, 1)).normalized() * 84.0
+					rec.cell = Vector3(on_floor.x, ev.pieces._floor, on_floor.z)
+					rec.reel_t = 0.0
+				if int(t * 30.0) % 150 == 0:
+					print("LORD FILM rope %s waits: phase %d, his quay %s, %.1f m, own '%s', hold %.1f, reel %.1f, clip %s, reaches %s" % [nm, bl.fight.phase, his, her.distance_to(a.global_position), ev._own, float(rec.hold_t), float(rec.reel_t), clip, ev._hook_reaches(rec, {actor = a, slot = 0})])
 			var seen: bool = {"he_stays": ev._own == "hook", "he_steps_aside": ev._own == "hook", "swing": not ev._rope.is_empty(), "drawn_up": clip == "pulled_up", "slain_there": clip == "hangs"}[nm]
 			if seen and on < 0.0:
 				on = t
@@ -201,8 +210,8 @@ func _rope(bl: DbBossLive, a: RigActor, pc: PlayerController) -> void:
 				continue
 			await RenderingServer.frame_post_draw
 			eyes.append(_small())
-			var mid := (her + a.global_position) * 0.5 + Vector3(0, 1.2, 0)
-			var off := to.normalized().cross(Vector3.UP) * (2.5 + to.length() * 0.75) + Vector3(0, 1.4, 0)
+			var mid := her + Vector3(0, 1.2, 0) + to.normalized() * -minf(to.length() * 0.3, 1.6)      # her, and the line on its way to him
+			var off := _open_side(bl.best, mid, to.normalized().cross(Vector3.UP))
 			if off.length() > 1.6:
 				var hid: Array = _lv.find_children("*", "CanvasLayer", true, false).filter(func(n: Node) -> bool: return (n as CanvasLayer).visible)
 				for n: Node in hid:
@@ -222,6 +231,16 @@ func _rope(bl: DbBossLive, a: RigActor, pc: PlayerController) -> void:
 		print("LORD FILM rope %s: %d pictures, seen %s, she %s, clip %s" % [nm, eyes.size(), on >= 0.0, "alive" if bool(rec.alive) else "slain", LordEvent.clip_of(rec)])
 	for k: StringName in _KEYS:
 		Input.action_release(k)
+
+
+## From where beside her the lens sees her: the furthest place on either hand with no stone between, never over the hall's roof.
+func _open_side(best: DungeonBestiary, mid: Vector3, hand: Vector3) -> Vector3:
+	for far: float in [5.5, 4.5, 3.5, 2.6, 1.8]:
+		for k: float in [1.0, -1.0]:
+			var off := hand * far * k + Vector3(0, 0.5, 0)
+			if not best.wall_between(best.world_to_cell(mid - Vector3(0, 1.2, 0)), best.world_to_cell(mid + off * 1.1 - Vector3(0, 1.2, 0))):
+				return off
+	return Vector3.ZERO
 
 
 func _small() -> Image:
