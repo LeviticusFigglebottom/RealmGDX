@@ -2752,7 +2752,8 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 		sid = active_settlement_id
 	var days := int(opts.get("advance_days", 3))
 	var ev_before := int(chronicle.call(&"event_count"))
-	var hash_before := String(chronicle.call(&"state_hash"))
+	var told := not bool(opts.get("caller_syncs", false))      # the fingerprints are for tools and tests, and cost 30 ms each: not in a blow's frame
+	var hash_before := String(chronicle.call(&"state_hash")) if told else ""
 	var pb_before := price_board(sid)
 	var map_before := valley_map.map_state_hash()
 
@@ -2818,7 +2819,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 	if days > 0:
 		chronicle.call(&"advance_days", days)
 		advance_world_days(days)
-	if bool(opts.get("caller_syncs", false)):
+	if not told:
 		valley_map.sync_from_chronicle(chronicle, structure_states)      # ValleyDeeds runs the Chronicle on until it has taken the deed in, and syncs then
 	else:
 		sync_deed(sid)
@@ -2936,6 +2937,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 					"traced": true,
 				})
 
+	var hash_after := String(chronicle.call(&"state_hash")) if told else ""
 	var rec := {
 		"ok": true,
 		"deed": deed_kind,
@@ -2945,8 +2947,8 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 		"tick": int(chronicle.call(&"get_tick")),
 		"date": String(chronicle.call(&"get_date")),
 		"state_hash_before": hash_before,
-		"state_hash_after": String(chronicle.call(&"state_hash")),
-		"diverged": String(chronicle.call(&"state_hash")) != hash_before,
+		"state_hash_after": hash_after,
+		"diverged": hash_after != hash_before,
 		"prices_before": pb_before,
 		"prices_after": pb_after,
 		"map_hash_before": map_before,
@@ -2955,6 +2957,9 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 		"companion_reactions": companion_reactions,
 		"crime_record": crime_record,
 	}
+	if not told:
+		for k: String in ["state_hash_before", "state_hash_after", "diverged"]:      # not asked for: not claimed either
+			rec.erase(k)
 	if deed_kind != "none":
 		deed_history.append({
 			"deed": deed_kind,
