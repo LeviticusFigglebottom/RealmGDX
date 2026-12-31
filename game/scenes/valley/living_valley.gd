@@ -3599,8 +3599,10 @@ func action_rest_tavern() -> Dictionary:
 			hud.show_toast(fighting)
 		return {"ok": false, "error": "fight"}
 	var rests_before := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
-	session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
-	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
+	var hall := FlagonHall.of(self)
+	if not (hall.has_rooms() and hall.has_key()):               # Marta gave him the key before: the night is paid for
+		session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1, quiet = hall.has_rooms()})
+	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8, inn_id = &"sunken_flagon"})
 	session.surfaces.flush()
 	var rests_after := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	if rests_after <= rests_before:  # cloud X: no room was paid for, so no night passed; say so instead of a sleep
@@ -3613,10 +3615,11 @@ func action_rest_tavern() -> Dictionary:
 
 
 func _wake_at_tavern(rests_before: int, out: Dictionary) -> void:
+	FlagonHall.of(self).wake_in_his_room()
 	ValleyNeeds.of(self).after_sleep(local_slot, rests_before)  # lane N needs: the night drained as sleep, then rested
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
-		var bed := RealmLawLife.bed_line(self)   # cloud U laws: guest right, by name
+		var bed := RealmLawLife.bed_line(self) if not FlagonHall.of(self).has_rooms() else ""   # cloud U laws: guest right, by name
 		hud.show_toast(ScreenWords.w("valley.living.you_take_a_room_for_the_night") + (" " + bed if bed != "" else ""))
 	out.merge(request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, ScreenWords.w("valley.living.tavern_rest", {"session": session.settlement_name()}), true))
 
@@ -3980,7 +3983,16 @@ func _cands_offered(out: Array) -> Array:
 	if ThemeTown.on():                               # B5: a theme with a town of its own names what is offered in it
 		out = out.filter(func(c: Dictionary) -> bool: return ThemeTown.offers(String(c["id"])) \
 			and not (tsites != null and String(c["kind"]) == "talk" and tsites.keeps(String(c.get("key", "")))))
+	if not planted_bout_first and out.any(_has_to_say):      # Ser Aldric in his yard: first what he has to say, then a bout
+		out = out.filter(func(c: Dictionary) -> bool: return String(c["id"]) != "combat:duelist_ser_aldric")
 	return out
+
+
+static var planted_bout_first := false     # tests: the bout goes before his words
+
+
+func _has_to_say(c: Dictionary) -> bool:
+	return String(c["kind"]) == "talk" and String(c.get("key", "")) == OrientationLine.ALDRIC and TalkScenes.of(session) != null and TalkScenes.of(session).speaks(local_slot, OrientationLine.ALDRIC)
 
 
 ## What E would do is worked out afresh once a day (the first asking after a midnight takes some 60 ms, the next 1):
@@ -5051,7 +5063,7 @@ const STAFF_BLOW_HALF_ARC_COS := 0.7071
 
 ## Whether the lesson on the straw men is open (CombatEncounters.pupil_fn).
 func _at_the_straw() -> bool:
-	return ValleyOrientation.of(self).step_now() == "straw"
+	return ValleyOrientation.of(self).at_the_straw()
 
 
 func staff_blow_wanted(heavy: bool) -> bool:
@@ -6557,7 +6569,7 @@ func _on_spar_completed(spar_info: Dictionary) -> void:
 	var how := String(spar_info.get("result", "player_victory"))
 	if how != "player_victory":
 		_bout_lost = how == "hero_down"
-		if hud != null:
+		if hud != null and how != "lesson":           # his own words end that one
 			hud.show_toast({"hero_down": ScreenWords.w("valley.living.ser_aldric_steps_back_and"),
 				"time": ScreenWords.w("valley.living.ser_aldric_lowers_his_blade"),
 				"left": ScreenWords.w("valley.living.ser_aldric_lets_you_go_another")}.get(how, ""))

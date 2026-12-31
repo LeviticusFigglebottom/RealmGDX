@@ -1,7 +1,7 @@
 class_name JourneyExperiences
 extends RefCounted
 ## docs/VISION.md P2: the ways to begin a journey (data/config/experiences.json). An experience sets the road the
-## opening takes ("guided": The Road In, ending with your own mare; "sandbox": set aside from the start), optionally
+## opening takes ("guided": the first line, WilkinLine; "sandbox": nothing is asked), optionally
 ## the world preset, and optionally whose life the player takes over where they begin (a standing group:
 ## the highest-standing resident of that group, SpawnPicker.takeover_candidates order). Pure data and lookups; the
 ## New Journey menu applies it and the valley reads `road` from the journey (ValleyOrientation).
