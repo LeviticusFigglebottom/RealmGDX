@@ -14,3 +14,6 @@ Still to come: test_household_service_on_the_asked_2acc5f7c, test_take_over_anyo
 CHECK FAIL HS02 his superior gives the day's work [22, "There\'s work up on the board that nobody has taken. Hear what Goodman Tull has to say, on the green. It can\'t wait longer than two days. "]
 SCRIPT ERROR: Invalid access to property or key 'step' on a base object of type 'Dictionary'.
 ```
+
+## Notes
+- **test_household_service on 6b2a4c5a: red at HS02, then it hangs.** He asks his superior for the day's work (duty:ask) and is told of work on the board instead ('There's work up on the board that nobody has taken. Hear what Goodman Tull has to say'), so no task is written and line 161 reads a step that is not there (SCRIPT ERROR); the suite never closes and was ended by hand after 26 minutes. The last commit says 'work is asked for in two steps'; either the test must take the second step, or the superior's own work has lost its place to the board's. It runs once on 2acc5f7c to see since when.
