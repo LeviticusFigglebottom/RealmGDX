@@ -14,7 +14,7 @@ extends RefCounted
 ## Acquire: within 15 m of the hero, inside +/-35 degrees of the camera's flat forward, with a clear line
 ## on world collision (layer 1) from the camera. Score = angle in degrees + 2 x metres; lowest wins; ties
 ## go to the smaller id, never to chance. Before the score comes what he does (rank()): who fights this hero now, then who fights
-## another, then who only stands, sleeps or has not seen him, then the peaceful. One who fights him is taken up to 50 degrees off.
+## another, then who only stands, sleeps or has not seen him, then the peaceful. One who fights him is taken up to 44 degrees off.
 ## The button pressed on one who only stands goes over to one who fights, instead of letting go. A row with `bystander` (a townsman, a guest) is locked only when the button asks
 ## for it: the lock never goes over to one from a foe that fell, a flick away from a foe never finds one,
 ## and no shot is drawn onto one. Break: beyond 20 m, no line of sight for 1.5 s, target invalid
@@ -28,7 +28,7 @@ const ACQUIRE_HALF_ANGLE_DEG := 35.0
 const BREAK_RANGE_M := 20.0
 const LOS_BREAK_SEC := 1.5
 const RETARGET_RANGE_M := 8.0
-const FIGHTS_HALF_ANGLE_DEG := 50.0
+const FIGHTS_HALF_ANGLE_DEG := 44.0
 const SWITCH_STANDS_DEG := 30.0   # a flick finds one who only stands as if he stood so much further round
 const FELL_HOLD_SEC := 0.55       # P3: the view stays on a foe that falls this long before it turns to the next one
 const SWITCH_FLICK_PX := 120.0

@@ -96,13 +96,14 @@ func _run() -> void:
 		var name := "a host with its own view" if view else "a host without one"
 		pc.enter_interior(InteriorView.new() if view else null)
 		var wrong := _table(pc, at)
-		_ok("TF1", wrong.is_empty(), "%s: %d of 24 not whole: %s" % [name, wrong.size(), wrong[0] if not wrong.is_empty() else ""])
+		_ok("TF1", wrong.is_empty(), "%s: %d of 24 not whole: %s" % [name, wrong.size(), " | ".join(wrong)])
 		var ticks := 0
 		var bad := 0
 		var run := 0
 		var longest := 0
 		var what := ""
 		var most := 0.0
+		var where := ""
 		for i in 1500:
 			var t := i * DT
 			var here := at + Vector3(sin(t * 0.43) * 2.7, 0, sin(t * 0.29 + 1.0) * 5.0)
@@ -127,10 +128,13 @@ func _run() -> void:
 			var h := pc.actor.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(far, far + ahead.normalized() * 14.0, 1))
 			if not h.is_empty():
 				to_end = far.distance_to(h["position"])
-			var line := tan(atan2(at.y + HIGH - far.y, to_end) - pc.cam.global_rotation.x) / tan(half)      # where the far wall meets the ceiling
-			most = maxf(most, clampf((1.0 - line) * 0.5, 0.0, 1.0))
+			var over := atan2(at.y + HIGH - far.y, to_end) - pc.cam.global_rotation.x      # how far over the middle the far wall meets the ceiling
+			var share := clampf((1.0 - tan(over) / tan(half)) * 0.5, 0.0, 1.0) if over < 1.5 else 0.0      # (over 1.5 rad: behind the lens)
+			if share > most:
+				most = share
+				where = "lens %.2f, %.2f up, %.2f from the wall before it, pitch %.2f, fov %.0f, he at %s, the foe at %s" % [far.x - at.x, far.y - at.y, to_end, pc.cam.global_rotation.x, pc.cam.fov, (here - at).snappedf(0.1), (foe - at).snappedf(0.1)]
 		_ok("TF2", bad * 50 <= ticks and longest * DT <= OUT_S, "%s: %d of %d ticks, at most %.2f s on end (%s)" % [name, bad, ticks, longest * DT, what])
-		_ok("TF3", most <= CEILING, "%s: at most %.0f %% ceiling" % [name, most * 100.0])
+		_ok("TF3", most <= CEILING, "%s: at most %.0f %% ceiling (%s)" % [name, most * 100.0, where])
 	PlayerController.both_whole = false
 	var old := _table(pc, at)
 	_ok("TF4", old.size() >= 2, "planted: %d of 24 not whole" % old.size())

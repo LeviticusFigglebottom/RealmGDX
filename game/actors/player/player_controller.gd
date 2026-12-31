@@ -1712,18 +1712,23 @@ func _tilt_for(lens: Vector3, pitch: float, feet: Vector3) -> float:
 	var raised := atan2(_foe_at.y + _foe_h * lerpf(BIG_RAISED_K, 1.0, smoothstep(TALL_ARMS_M, GIANT_M, _foe_h)) - lens.y, to_foe) - atan(half * BIG_RAISED_AT)
 	var breast := atan2(feet.y + (WALL_WAIST_M if wall_view and lock_tight else 1.1) * body_scale - lens.y, to_him) + atan(half) - GIANT_EDGE
 	var want := minf(maxf(minf(crest, minf(soles, his_soles)), raised), maxf(breast, minf(soles, his_soles)))
+	want = pitch + (want - pitch) * _big
+	_tilt_haste = 0.0
 	if both_whole:
 		# Both whole before raised arms: from the ground under both to the crest, where the height of the picture holds it (_wall_wider).
 		var under := minf(atan2(feet.y - lens.y, to_him), atan2(_foe_at.y - lens.y, to_foe)) + atan(half) - BOTH_EDGE
 		var over := atan2(_foe_at.y + _foe_h - lens.y, to_foe) - atan(half) + BOTH_EDGE
-		want = clampf(want, over, under) if over <= under else (under + over) * 0.5
-	return (want - pitch) * _big
+		var held := clampf(want, over, under) if over <= under else (under + over) * 0.5
+		want = lerpf(want, held, smoothstep(0.0, 0.25, _big))      # (one of 2.1 m is only half a big foe, and has soles and a crest all the same)
+		_tilt_haste = smoothstep(0.0, BOTH_EDGE, absf(pitch + _giant_tilt - held) - BOTH_EDGE * 0.5) if over <= under else 1.0
+	return want - pitch
 
 
 ## The hero from his soles and the big foe to his crest: neither is cut by the picture's edge (the king's hall: both stood cut off
 ## at the knee under a picture half full of ceiling, for the sake of arms he might raise). (false: planted, test_tall_foe_in_hall.)
 static var both_whole := true
-const BOTH_EDGE := 0.03                    # rad kept free at the upper and the lower edge
+const BOTH_EDGE := 0.06                    # rad kept free at the upper and the lower edge
+var _tilt_haste := 0.0                     # 1: the view does not hold both now and follows quicker
 
 
 ## By how much the picture is widened at a wall (degrees) so that he, down to his waist, and the big foe's crest both go into its height.
@@ -1733,7 +1738,7 @@ func _wall_wider(feet: Vector3) -> float:
 	var lens := cam.global_position
 	var low := atan2(feet.y + (0.0 if both_whole else WALL_WAIST_M * body_scale) - lens.y, maxf(Vector2(feet.x - lens.x, feet.z - lens.z).length(), 0.3))
 	var top := atan2(_foe_at.y + _foe_h - lens.y, maxf(Vector2(_foe_at.x - lens.x, _foe_at.z - lens.z).length(), 0.5))
-	return clampf(rad_to_deg(top - low + 2.0 * GIANT_EDGE) - (tp_fov_deg + tp_fov_offset + (LOCK_ROOM_FOV_ADD if lock_tight else 0.0)), 0.0, WALL_WIDER_DEG) * _big
+	return clampf(rad_to_deg(top - low + 2.0 * GIANT_EDGE) - (tp_fov_deg + tp_fov_offset + (LOCK_ROOM_FOV_ADD if lock_tight else 0.0)), 0.0, WALL_WIDER_DEG) * (smoothstep(0.0, 0.25, _big) if both_whole else _big)
 
 
 ## At a wall the arm runs along it, and the view turns back from it so that both he and the big foe stand in the picture (rad; `yaw`: the arm's).
@@ -2231,6 +2236,15 @@ var _mix_last := Transform3D.IDENTITY
 const MIX_S := 0.35
 
 
+## Whether what stands between `from` and `to` is a wall (thicker than a post): behind that the lens would show its far face.
+func _wall_between(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, excl: Array[RID]) -> bool:
+	var a := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1, excl))
+	if a.is_empty():
+		return false
+	var b := space.intersect_ray(PhysicsRayQueryParameters3D.create(to, from, 1, excl))
+	return b.is_empty() or (a["position"] as Vector3).distance_to(b["position"]) > RoomLens.THIN_M
+
+
 ## From one lens to the other in MIX_S: from where the picture was taken, seen from him, to where it is taken now.
 func _mix_lens(in_room: bool, feet: Vector3, dt: float, snap: bool) -> void:
 	if in_room != _in_room:
@@ -2241,7 +2255,19 @@ func _mix_lens(in_room: bool, feet: Vector3, dt: float, snap: bool) -> void:
 	if _mix > 0.0:
 		var k := smoothstep(0.0, 1.0, _mix)
 		var now := cam.global_transform
-		cam.global_transform = Transform3D(now.basis.orthonormalized().slerp(_mix_from.basis, k), now.origin.lerp(feet + _mix_from.origin, k))
+		var at := now.origin.lerp(feet + _mix_from.origin, k)
+		if in_room:
+			# on the way too it is on his side of the wall, and shows him down to the belt
+			var from := feet + Vector3(0.0, 1.55 * body_scale, 0.0)
+			var h := actor.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, at, 1, _sight_exclude()))
+			if not h.is_empty() and _wall_between(actor.get_world_3d().direct_space_state, from, at, _sight_exclude()):
+				at = from + (at - from).normalized() * minf(from.distance_to(h["position"]) + RoomLens.SLAB_M * (1.0 - k), from.distance_to(at))
+		var to := now.basis.orthonormalized().slerp(_mix_from.basis, k)
+		if in_room and not room_lens.out:
+			var e := to.get_euler()
+			e.x = minf(e.x, room_lens.belt_pitch(at, feet, e.y, deg_to_rad(cam.fov) * 0.5))
+			to = Basis.from_euler(e)
+		cam.global_transform = Transform3D(to, at)
 	_mix_last = Transform3D(cam.global_basis.orthonormalized(), cam.global_position - feet)
 
 
@@ -2559,7 +2585,7 @@ func update_camera(dt: float = -1.0) -> void:
 		# A post slid between them: the lens stood free a tick ago. It comes in over some frames, not in one, unless it would
 		# stand in stone meanwhile.
 		_tp_guard_query.transform = Transform3D(Basis.IDENTITY, pivot + cb.z * pull)
-		if space.intersect_shape(_tp_guard_query, 1).is_empty():
+		if space.intersect_shape(_tp_guard_query, 1).is_empty() and not _wall_between(space, pivot, pivot + cb.z * pull, excl):
 			raw_dist = pull
 	if snap or raw_dist <= _tp_smooth_dist:
 		_tp_smooth_dist = raw_dist
@@ -2661,7 +2687,7 @@ func update_camera(dt: float = -1.0) -> void:
 	cam.global_position += Vector3(0.0, _tp_lift_cur, 0.0)
 	cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)
 	var tilt := _tilt_for(cam.global_position, cam_pitch + _tp_look_above_cur, body.origin)
-	_giant_tilt = tilt if snap else lerpf(_giant_tilt, tilt, 1.0 - exp(-GIANT_RATE * eff_dt))
+	_giant_tilt = tilt if snap else lerpf(_giant_tilt, tilt, 1.0 - exp(-GIANT_RATE * (1.0 + 2.0 * _tilt_haste) * eff_dt))
 	var tip := _tip_down(cam.global_position, cam_pitch + _tp_look_above_cur, body.origin)
 	_near_tilt = tip if snap else lerpf(_near_tilt, tip, 1.0 - exp(-10.0 * eff_dt))
 	_off_the_wall(space, cam.global_position, cb.x, excl, eff_dt, snap)

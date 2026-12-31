@@ -15,7 +15,8 @@ const HALL_FROM_M := 2.5          # with so much room it begins to go behind him
 const HALL_M := 3.5               # ... and is there, as in the open
 const NEAR_M := 1.0               # nearer than this it goes into the wall behind it
 const BESIDE_M := 0.45
-const IN_PASSAGE := 0.62
+const IN_MOST_MPS := 18.0         # no quicker than this it comes in
+const IN_PASSAGE := 0.8
 const LEAST_M := 0.58             # ROOM can be held with so much
 const HOLD_M := 0.55              # so near it stays for OUT_S, before his own eyes take over
 const BACK_FROM_M := 1.0
@@ -179,7 +180,11 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	var up := clampf(-pitch * 0.9, -0.15, 1.0)
 	# How much of a hall it is: what is free straight behind him and over his shoulder, whichever the lens has now.
 	var from := _head + Vector3(0.0, OVER_HEAD_M * size, 0.0)
+	# (and as free to both sides of that: through a doorway behind him it is no hall)
 	var wide := minf(_free(space, from, _way(yaw, up, 0.0, 0.0), []), _free(space, from, _way(yaw, up, _want_side, third), []))
+	for turned: float in [-0.5, 0.5]:
+		if wide > HALL_FROM_M:
+			wide = minf(wide, _free(space, from, _way(yaw + turned, up, 0.0, 0.0), []))
 	var hall := smoothstep(minf(HALL_FROM_M, reach * 0.65), minf(HALL_M, reach * 0.9), wide)
 	_hall = hall if snap else move_toward(_hall, hall, 1.2 * dt)
 	var slant := third * (1.0 - _hall)
@@ -234,7 +239,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		arm = got
 	elif got < arm:
 		_clear_t = 0.0
-		arm = maxf(got, lerpf(arm, got, soft.call(IN_RATE * 2.5)))
+		arm = maxf(got, maxf(arm - IN_MOST_MPS * dt, lerpf(arm, got, soft.call(IN_RATE * 2.5))))
 	else:
 		_clear_t += dt
 		if _clear_t > LET_OUT_WAIT_S:
@@ -268,6 +273,12 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		_sides[i] = move_toward(_sides[i], 1.0 if is_leaf and not out else 0.0, 5.0 * dt)
 		foes.append(Vector4(to.x, to.y, to.z, _sides[i]))
 	give_way(chest, _cut, foes)
+
+
+## No higher than this may a lens at `at` look for his belt to stay in the picture (rad; `half`: half its angle).
+func belt_pitch(at: Vector3, feet: Vector3, yaw: float, half: float) -> float:
+	var depth := maxf(Vector2(at.x - feet.x, at.z - feet.z).dot(Vector2(sin(yaw), cos(yaw))), 0.2)
+	return atan2(feet.y + _belt_y - at.y, depth) + atan(-BELT_AT * tan(half))
 
 
 var _last := Vector3.ZERO

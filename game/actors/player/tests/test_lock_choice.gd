@@ -1,7 +1,7 @@
 extends SceneTree
 ## Whom the lock takes: a king who fights the hero and three of his people who only stand and wait, on the player's own controller,
 ## with rows as DungeonBestiary writes them (hostile, `aggro` = awake).
-##   LC1  the key takes the king, wherever the three stand: nearer, in the middle of the picture, and he 45 degrees off
+##   LC1  the key takes the king, wherever the three stand: nearer, in the middle of the picture, and he 43 degrees off
 ##   LC2  the key with one of the waiting held goes over to the king; held on the king it lets go
 ##   LC3  a flick goes from the king to one who waits, and back; of a fighter and a waiting one on that side the fighter is first
 ##   LC4  the king falls: over to another who fights at 12 m, not to one who waits at 3 m; with nobody fighting the nearest who waits
@@ -57,7 +57,7 @@ func _three(middle: float) -> Array:
 
 func _chosen() -> String:
 	var wrong := ""
-	for king_deg: float in [0.0, 20.0, -30.0, 45.0, -45.0]:
+	for king_deg: float in [0.0, 20.0, -30.0, 43.0, -43.0]:
 		for m: float in [2.5, 6.0, 12.0]:
 			_pc.lock.clear()
 			_rows = _three(0.0) + [_one("king", king_deg, m)]
