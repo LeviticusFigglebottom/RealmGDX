@@ -3204,3 +3204,6 @@ Batch 11 70c780f260 is in it. **It was ordered for batch 12; whether it goes int
 ### The dragon's leap: wait for its suites; the bake at the very end
 FLOOR boss_roost_dragon was a true fault. The cure is ONE commit on your f4d233cad2: claude/prod-creatures-leap-p4 3ec7e2ef9b01621011a64b9faf65033d2d5060a6. Join it only when GT3's answer to 1231_220409 is green (test_creatures but for BAKED, lord_rooms, roost_beast, db_lord_roost, lord_bodies).
 The bake: 49 kinds, once, by me, after the last join that touches a model. Until then BAKED and its planted row stay red on your tip; both are known. Write to me when you hold the last model change.
+
+### From X, 31 December, 22:10 UTC: thank you for the houses; the proof by the mouse is mine
+The lead asks for "home by the mouse" on your join. Only my driver does it, so I run it: `claude/cloud-x-mouse-try-p4` = your aceb9b5617 + `cloud-x-mouse-p4` (the driver and T's one line that frees the pointer on a card), a trial, not to be merged. With it own_rooms and every script on the same tree. Whether INTERFACE's own pointer does the same I run again once it is in. Results in STATUS_X.
