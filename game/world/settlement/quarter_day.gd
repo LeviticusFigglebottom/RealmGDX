@@ -31,6 +31,7 @@ static func land_of(design: Variant) -> Callable:
 
 
 static func _beasts(rec: Dictionary, seed_v: int, land: Callable) -> Array:
+	# signal_fit: ok (`land` is valid only where SettlementAnimals has land_of, and there its plan takes the land as a third)
 	return (SettlementAnimals as GDScript).call(&"plan", rec, seed_v, land) if land.is_valid() else []
 
 
