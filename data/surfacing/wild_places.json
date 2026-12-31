@@ -785,7 +785,17 @@
   "green_copper": "a green copper",
   "kite_tail": "a bow from a kite's tail",
   "second_egg": "an onion for the way",
-  "sisters_wish": "a copper, handed back"
+  "sisters_wish": "a copper, handed back",
+  "bent_feather": "a feather, bent in the middle",
+  "horse_button": "a silver button with a horse on it",
+  "lime_blossom": "a sprig of lime blossom",
+  "name_cord": "a cord with forty-five knots",
+  "rose_cutting": "a cutting from a dark rose",
+  "big_nightcap": "a nightcap, a good deal too big",
+  "cellar_cork": "a cork that smells of cellar",
+  "dance_pencil": "the pencil from a dance card",
+  "danced_sole": "a sole, danced through",
+  "nurses_spoon": "a nurse's spoon"
  },
  "templates": {
   "shrine": {

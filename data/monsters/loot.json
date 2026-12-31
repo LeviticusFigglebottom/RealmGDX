@@ -2639,7 +2639,17 @@
   "green_copper": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "Somebody has wished with it already. It has been paid out again, for an egg.", "stack": 20, "unique": true},
   "kite_tail": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It was tied to the kerb for you, or for the well. It pulls a little, as soon as there is wind.", "stack": 20, "unique": true},
   "second_egg": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "He had two. He looked for a long time before he decided which was the better one, and that is the one you have.", "stack": 20, "unique": true},
-  "sisters_wish": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "The one about his sister. She has said sorry, and so it was over.", "stack": 20, "unique": true}
+  "sisters_wish": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "The one about his sister. She has said sorry, and so it was over.", "stack": 20, "unique": true},
+  "bent_feather": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "He gave it to you to remember him by, since people never do. It throws a shadow with a hat on.", "stack": 20, "unique": true},
+  "horse_button": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "The judge was looking out of the window. You have looked.", "stack": 20, "unique": true},
+  "lime_blossom": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "From an evening on which nothing happened. It still smells of it.", "stack": 20, "unique": true},
+  "name_cord": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "One for each. He had it in his pocket for thirty-one years, and the last knot is yours.", "stack": 20, "unique": true},
+  "rose_cutting": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Five eyes. Three go into the ground and two stay out, and one has to say good evening.", "stack": 20, "unique": true},
+  "big_nightcap": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "Knitted by somebody who could not see how large your head was, and hoped for the best.", "stack": 20, "unique": true},
+  "cellar_cork": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "\"Do you smell it as well?\" it says on the paper round it. \"Please be frank.\"", "stack": 20, "unique": true},
+  "dance_pencil": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "On a thread. It has written twelve lines, and the last of them took a hundred years.", "stack": 20, "unique": true},
+  "danced_sole": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "Yours. One can put a finger through it. You are told that you were very much in demand.", "stack": 20, "unique": true},
+  "nurses_spoon": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "She gave it to you herself, and closed your hand over it. She does not want to have it about her any more.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

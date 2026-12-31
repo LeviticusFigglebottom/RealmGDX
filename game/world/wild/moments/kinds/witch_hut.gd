@@ -37,7 +37,7 @@ func how() -> String:
 
 
 func in_it() -> bool:                     # it is she who sits in the kettle
-	return String(tale_row().get("in", doc["in"])) == "witch"
+	return String(tale_row().get("in", doc["in"])) == "herself"
 
 
 func her_place() -> Vector3:              # outside the round, on the side of her door
@@ -79,7 +79,7 @@ func _marks() -> void:
 
 func _put_in() -> void:
 	var what := String(tale_row().get("in", doc["in"]))
-	if what == "witch" and num("met") == 0:
+	if what == "herself" and num("met") == 0:
 		return
 	var n := age()
 	var t := thing("in", pot + RIM, StandIns.yaw_to(pot, her_place()) + 0.6, Vector2(1.2, 1.2), 2.4, func(c: PoiCanvas) -> void:
@@ -91,7 +91,7 @@ static func _draw_in(c: PoiCanvas, what: String, n: int) -> void:
 	match what:
 		"cat": _draw_cat(c, n)
 		"loaf": _draw_loaf(c, n)
-		"witch": _draw_her(c, n)
+		"herself": _draw_her(c, n)
 
 
 static func _draw_kettle(c: PoiCanvas) -> void:

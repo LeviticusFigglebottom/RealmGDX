@@ -1,5 +1,5 @@
 {
- "doc": "The witch's hut: once round the kettle with the sun makes what is in it older by one of its seven ages (0 to 6), once round against the sun younger. out_m: so far before the body the kettle stands; round_m: how near he must go round for it to count. in: what is in it (cat, loaf, witch); start: the age it has at first; want: the age she means (which way he is told to go, when he has taken out the wrong one twice); takes: for each age the end that lifting it out comes to, \"\" is the wrong one. An end's sits: what is at her door from then on. age0 to age6: what he sees when it has just become that. He takes out nothing before he has been round once.",
+ "doc": "The witch's hut: once round the kettle with the sun makes what is in it older by one of its seven ages (0 to 6), once round against the sun younger. out_m: so far before the body the kettle stands; round_m: how near he must go round for it to count. in: what is in it (cat, loaf, herself); start: the age it has at first; want: the age she means (which way he is told to go, when he has taken out the wrong one twice); takes: for each age the end that lifting it out comes to, \"\" is the wrong one. An end's sits: what is at her door from then on. age0 to age6: what he sees when it has just become that. He takes out nothing before he has been round once.",
  "out_m": [5.0, 7.0, 9.5], "round_m": 4.0, "in": "cat", "start": 5, "want": 2, "takes": ["", "", "one", "", "", "other", ""],
  "she": {"role": "commoner", "sex": "f", "age_band": "elder", "wealth": "poor"},
  "young": {"role": "commoner", "sex": "f", "age_band": "young", "wealth": "poor"},
@@ -61,14 +61,14 @@
      "text": "It is so hot that you have to throw it from one hand to the other. She breaks it over her knee. For a time nobody says anything, and the hens stand in a row. Then the witch stops chewing. \"*Caraway*,\" she says. \"Thirty years I asked him what was in it. Across the counter. And he looked me in the face and said, flour, and salt, and getting up early.\" She laughs until she has to hold on to the kettle, and lets go of it again rather quickly. \"That's all right, then,\" says the witch. \"I'd been thinking that it was *talent*.\"",
      "win": {"item": "jobsts_crust", "count": 1, "boon": "warm_bones", "boon_days": 7},
      "after": "On a bench at the witch's door lies half a loaf under a cloth. It is still warm. It will be until somebody eats it, and that will not be long.",
-     "heard": "There's caraway in it! In old Jobst's loaf! His widow says that she's always known, and he'd made her swear. Eight years she's been a widow with that. She came out of the shop and told the whole queue, and she looks ten years younger."},
+     "heard": "There's caraway in it! In old Jobst's loaf! His widow says that she's always known, and he'd made her swear. Eight years she's been a widow with that. She came out of the shop and told the whole street, and she looks ten years younger."},
     "other": {"title": "The old red", "sits": "corn",
      "text": "\"That isn't a loaf,\" says the witch. \"That's.\" And then she does not say what it is, and pushes it about in the hollow of her hand. The grains are small, and nearly red. \"Nobody's grown that since the wet year. They all said that it was gone. He must have had a sack of it behind the oven, the old miser, and never a word.\" You draw the furrow with the ladle, by the door, as long as a man, and she drops them in one by one and counts. \"In August,\" says the witch, \"somebody will have to learn how to bake.\" She thinks about who that might be. \"Poor hens,\" she says.",
      "win": {"item": "red_grain", "count": 1, "boon": "deep_roots", "boon_days": 7},
      "after": "At the witch's door there is a strip of red corn, as long as a man. Somebody has spoken to the hens.",
      "heard": "The old one's growing corn, up there. My father went to have a look. It's *red*, he says, like the corn his grandfather had. He stood there with his mouth open so long that she put three grains in it."}}},
   {"said": "People say that the witch was young once. Those who have it from their grandmothers say, more than once.",
-   "in": "witch", "start": 5, "want": 2, "takes": ["", "one", "one", "one", "other", "other", ""],
+   "in": "herself", "start": 5, "want": 2, "takes": ["", "one", "one", "one", "other", "other", ""],
    "words": {
     "look": "Greet the witch at her kettle", "take": "Give her your hand",  "ask": "Ask her",
     "met_title": "You decide",

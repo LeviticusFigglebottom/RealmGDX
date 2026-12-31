@@ -958,7 +958,17 @@
   "green_copper": {"name": "Green copper", "desc": "Somebody has wished with it already. It has been paid out again, for an egg."},
   "kite_tail": {"name": "Bow from a kite's tail", "desc": "It was tied to the kerb for you, or for the well. It pulls a little, as soon as there is wind."},
   "second_egg": {"name": "Onion for the way", "desc": "He had two. He looked for a long time before he decided which was the better one, and that is the one you have."},
-  "sisters_wish": {"name": "Copper, handed back", "desc": "The one about his sister. She has said sorry, and so it was over."}
+  "sisters_wish": {"name": "Copper, handed back", "desc": "The one about his sister. She has said sorry, and so it was over."},
+  "bent_feather": {"name": "Feather, bent in the middle", "desc": "He gave it to you to remember him by, since people never do. It throws a shadow with a hat on."},
+  "horse_button": {"name": "Silver button with a horse on it", "desc": "The judge was looking out of the window. You have looked."},
+  "lime_blossom": {"name": "Sprig of lime blossom", "desc": "From an evening on which nothing happened. It still smells of it."},
+  "name_cord": {"name": "Cord with forty-five knots", "desc": "One for each. He had it in his pocket for thirty-one years, and the last knot is yours."},
+  "rose_cutting": {"name": "Cutting from a dark rose", "desc": "Five eyes. Three go into the ground and two stay out, and one has to say good evening."},
+  "big_nightcap": {"name": "Nightcap, a good deal too big", "desc": "Knitted by somebody who could not see how large your head was, and hoped for the best."},
+  "cellar_cork": {"name": "Cork that smells of cellar", "desc": "\"Do you smell it as well?\" it says on the paper round it. \"Please be frank.\""},
+  "dance_pencil": {"name": "Pencil from a dance card", "desc": "On a thread. It has written twelve lines, and the last of them took a hundred years."},
+  "danced_sole": {"name": "Sole, danced through", "desc": "Yours. One can put a finger through it. You are told that you were very much in demand."},
+  "nurses_spoon": {"name": "Nurse's spoon", "desc": "She gave it to you herself, and closed your hand over it. She does not want to have it about her any more."}
  },
  "instance_grammar": {
   "victim_belongings": [

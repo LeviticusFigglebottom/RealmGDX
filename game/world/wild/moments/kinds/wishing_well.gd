@@ -132,7 +132,7 @@ static func _draw_small(c: PoiCanvas, what: String) -> void:
 		"cap":
 			lump(c, "accent", Vector3(0.0, 0.1, 0.0), Vector3(0.34, 0.24, 0.3), 0.05)
 			box(c, "accent", Vector3(-0.2, 0.0, 0.25), Vector3(0.2, 0.05, 0.5))
-		"letter":
+		"sealed":
 			box(c, "bone", Vector3(-0.45, 0.0, -0.3), Vector3(0.45, 0.05, 0.3))
 			box(c, "crystal", Vector3(-0.08, 0.12, -0.08), Vector3(0.08, 0.14, 0.08))
 		"page":
@@ -173,7 +173,7 @@ static func _draw_stays(c: PoiCanvas, what: String) -> void:
 			box(c, "timber", Vector3(-0.4, 0.0, 0.0), Vector3(-0.35, 0.4, 0.05))
 			bar(c, "rope", Vector3(-0.38, 0.4, 0.0), Vector3(0.1, 2.7, 0.0))
 			_kite(c, Vector3(0.1, 3.3, 0.0), false)
-		"letter":                              # in a crack of a stone from the kerb
+		"sealed":                              # in a crack of a stone from the kerb
 			lump(c, "stone", Vector3(0.0, 0.2, 0.0), Vector3(0.5, 0.36, 0.34), 0.1)
 			box(c, "bone", Vector3(-0.15, 0.5, 0.0), Vector3(0.2, 0.85, 0.05))
 			box(c, "crystal", Vector3(0.0, 0.62, 0.12), Vector3(0.05, 0.7, 0.14))
@@ -293,7 +293,7 @@ func near(dt: float, p: Vector3) -> void:
 			if s <= 0.0:
 				mode = WISHES
 				_left = 4.0
-				cue("coin", way[0], 0.0)
+				cue("drops", way[0], 0.0)
 				if num("wished") == 0:
 					say("wishes")
 		WISHES:
