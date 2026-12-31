@@ -28,6 +28,8 @@ taken by GT6: suites test_room_lens, test_room_lens_places, 20:09 UTC. **What is
 ROOM LENS: 17 checks, 3 failed
 ```
 
+Against 6906f475: the small house is wholly green (never in the middle, 0.33 m a tick at most). **All three reds are the Flagon's upper floor:** in the middle in 2575 of 2605 ticks as before, although the same rule holds in the house (0 of 1525), so the shift to the shoulder seems not to act there at all; cut in 32 ticks (23 before); and **new: the lens leaps 1.89 m in a tick on the landing** (0.31 m at most before).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens | e33b01d5 | **FAIL** rc=3 | 189 | 3.6 | 0 |
