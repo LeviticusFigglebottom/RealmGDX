@@ -1,6 +1,6 @@
-# Result 1231_180017_worldgen_gt6 (part, 2 to come, by GT6)
+# Result 1231_180017_worldgen_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-worldgen-five-try13 @ b7847016; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: test_house_trades; test_towns_whole only=dark_age:1..4; test_towns_whole only=shattered_provinces:1..4, 18:03 UTC. **All else is free**, the other three town parts and every_script_loads too.
 
@@ -11,6 +11,7 @@ taken by GT6: test_house_trades; test_towns_whole only=dark_age:1..4; test_towns
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_house_trades | b7847016 | **FAIL** rc=1 | 146 | 3.4 | 0 |
+| test_towns_whole -- only=dark_age:1,dark_age:2,dark_age:3,dark_age:4 | b7847016 | **FAIL** rc=1 | 476 | 3.6 | 0 |
 
 **test_house_trades** @ b7847016 (rc=1, 146 s)
 ```
@@ -33,4 +34,51 @@ PASS HT6 old_empire:1: twice the same
 PASS P1 planted: a town of seamstresses is seen
 PASS HT6 a country of number 3 has none
 test_house_trades: FAIL (2)
+```
+
+**test_towns_whole -- only=dark_age:1,dark_age:2,dark_age:3,dark_age:4** @ b7847016 (rc=1, 476 s)
+```
+FAIL TW1 nothing askew, open or loose: 3 faults  [dark_age:2 hamlet_5 square: the stalls stand in no row; dark_age:2 hamlet_5 square: 3 stalls, 6 are the least for a town; dark_age:3 hamlet_4 square: the stalls stand in no row]
+FAIL TW5 nobody looks out of the town from the market: 1 faults  [dark_age:2 Elorthas: the way to the gate at (-760.4, -1559.8) is straight (2.1 m aside at most, 90 m long)]
+FAIL TW8 yards whole, quays with crane and jetty: 1 faults  [dark_age:3 Zanodor: its wall runs through landing]
+FAIL P5 planted: a bed forty metres from its house is named
+test_towns_whole: FAIL (4)
+```
+
+test_towns_whole -- only=dark_age:1,dark_age:2,dark_age:3,dark_age:4 @ b7847016, lines asked for:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+     dark_age:1 town Ashilwyn: mill, 71 houses, 5 quarters, 0 gates, 0 faults
+     dark_age:1 city Wilowyn: harbour, 163 houses, 12 quarters, 5 gates, 0 faults
+     dark_age:2 town Elorthas: shrine, 69 houses, 6 quarters, 3 gates, 1 faults
+     dark_age:2 town Halilmere: ford, 72 houses, 6 quarters, 3 gates, 2 faults
+     dark_age:3 city Zanodor: harbour, 238 houses, 15 quarters, 4 gates, 2 faults
+     dark_age:3 town Yrestead: mill, 59 houses, 5 quarters, 2 gates, 0 faults
+     dark_age:4 town Wilaethas: mill, 71 houses, 6 quarters, 2 gates, 0 faults
+     dark_age:4 city Eliador: ford, 112 houses, 9 quarters, 2 gates, 0 faults
+PASS TW0 8 towns and cities in 4 journeys
+FAIL TW1 nothing askew, open or loose: 3 faults  [dark_age:2 hamlet_5 square: the stalls stand in no row; dark_age:2 hamlet_5 square: 3 stalls, 6 are the least for a town; dark_age:3 hamlet_4 square: the stalls stand in no row]
+PASS TW2 no twin gates: 0 faults
+PASS TW3 the wall ends at the water in a tower: 0 faults
+PASS TW4 no quarter of a handful: 0 faults
+FAIL TW5 nobody looks out of the town from the market: 1 faults  [dark_age:2 Elorthas: the way to the gate at (-760.4, -1559.8) is straight (2.1 m aside at most, 90 m long)]
+PASS TW6 no suburb in a row: 0 faults
+FAIL TW8 yards whole, quays with crane and jetty: 1 faults  [dark_age:3 Zanodor: its wall runs through landing]
+PASS TW9 somebody makes whatever stands there: 0 faults
+PASS TW7 of the clans' homes 228 of 306 inside are tall, 0 of 21 outside
+PASS P1 planted: a second gate beside the first is named
+PASS P2 planted: a gate turned off its road is named
+PASS P3 planted: a wall's end without its tower is named
+FAIL P5 planted: a bed forty metres from its house is named
+PASS P6 planted: a wall over the market is named
+ERROR: VoxelCraft.build_prop: nobody makes a 'harbour_crane', a camp fire stands in its place
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] build_prop (res://world/grammar/voxel_craft.gd:974)
+       [1] unmade (res://world/settlement/tests/test_towns_whole.gd:145)
+       [2] _planted (res://world/settlement/tests/test_towns_whole.gd:254)
+       [3] _run (res://world/settlement/tests/test_towns_whole.gd:209)
+PASS P7 planted: a crane asked for as a prop is named
+PASS P4 planted: a way like a ruler is named
+test_towns_whole: FAIL (4)
 ```
