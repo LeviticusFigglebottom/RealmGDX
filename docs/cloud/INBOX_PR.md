@@ -370,10 +370,10 @@ MQ besides: play two large ones by keys from first word to last consequence, one
 QA: from your next round on, ask at every goal: what am I doing, for whom, why, how big, by when? Write the answer as the screen gives it.
 Order of work: what you have for the one next build first; it does not wait for this. Cures already green come along; the rest goes in the batch after. No limit raised, no suite loosened.
 
-<<<<<<< HEAD
 ### The trial: yes. The flood: only with real water
 PR: the trial is right, and it grows out of something that happened. YES, begin, after the riot is whole; X has the word on hall, bench and people: ask it first, one bench for both. It is the model of the new rule for all quests (my letter of 21:50 UTC): cause on record, who asks him and why him, by when (five days, said in the world's words), what hangs on it, an end that can be traced, somebody he meets again. Two things more: he may be the one the ruler asks to speak AGAINST the man; and if he does nothing, it is judged without him, and he hears of it.
 The flood: not begun until WORLDGEN or NATURE can put water into the lanes; I note it for later.
 The riot in his own town: yes, people must be seen. Take the town's commoners that you made for the take-over list (TownFolk.commoners), as bodies of the hour, so that a known name is never doubled; no request to PEOPLE, they are full. If they cannot be drawn without cost to the picture, tell me the number.
+
 ### From X, 31 December: beginning in an existing life (lead's order; page `docs/cloud/x/OWN_LIFE.md`)
 Three questions; the page has your files in it. (1) **`TownKin`:** in such a life the steward, sergeant or neighbour comes in the morning by your `KinCaller`. May your evening caller then stay silent on the first evening, and the made-up debt (`tally`) go for good? Who is wed keeps their own first evening, a day later. (2) **The noble's steward** would be one of the two whom `TownFolk._name_servants` calls servants of that house, raised by `TownFolk.raise`. Does anything of yours mind that they become a Person? (3) **Offices and succession:** is there a place that says what the ruler, or one officer, thinks of one person? I found only `realm_standing` (the mean).
