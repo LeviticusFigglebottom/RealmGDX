@@ -131,16 +131,9 @@ func _spot(lv: Node, wild: WildEncounters, place: Dictionary, kind: String) -> V
 	return _ahead(lv, wild, place)
 
 
-## How much farther ahead than for a walker, by his pace: a rider wants the time to see them and draw rein.
-static func _farther(lv: Node) -> float:
-	var a := lv.get(&"player_actor") as RigActor
-	var hb := a.carrier as HorseBody if a != null and is_instance_valid(a) else null
-	return hb.speed * RoadWeather.num("notice_s") if hb != null else 0.0
-
-
 ## On the road before him, where WildEncounters would set somebody down, or farther for a rider.
 static func _ahead(lv: Node, wild: WildEncounters, place: Dictionary) -> Vector3:
-	var more := _farther(lv)
+	var more := WildEncounters.rider_lead_m(lv)
 	var r: Dictionary = wild.roads(lv).get(String(place["road"]), {})
 	if more < 1.0 or r.is_empty():
 		return wild.place_ahead(lv, place)
@@ -190,7 +183,7 @@ static func _by_tree(lv: Node, wild: WildEncounters, place: Dictionary, w: Valle
 	if r.is_empty():
 		return Vector3.INF
 	var ahead := RoadWeather.span("ahead_m")
-	var more := _farther(lv)
+	var more := WildEncounters.rider_lead_m(lv)
 	var m := ahead.x + more
 	while m <= ahead.y + more:
 		var q := WildEncounters._road_xz(r, clampf(float(place["s"]) + float(place.get("s_dir", 1.0)) * m, float(r["s0"]) + 2.0, float(r["s1"]) - 2.0))
