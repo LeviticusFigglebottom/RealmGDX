@@ -37,6 +37,16 @@ fight_log: RESULT new+grave@v run 27: win in 10.8 s, hero hp 58, hits 6 (riposte
 fight_log: RESULT new+grave@v run 28: ran in 6.5 s, hero hp 25, hits 4 (ripostes 0), taken 2 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 2
 ```
 
+Counted from the RESULT lines of those 89 (the FAIL MEASURE lines are printed only at the end and were lost):
+
+| policy | won | ran | lost | mean s of the won | mean health left when won |
+|---|---|---|---|---|---|
+| new@v (30) | 0 | 29 | 1 | - | - |
+| new+torch@v (30) | 1 | 28 | 1 | 20.8 | 20 |
+| new+grave@v (29) | 8 | 11 | 10 | 14.6 | 28 |
+
+Beside it `_f`, the weaker of the two (230 health for 300, RES_1231_223351): the torch 6 won, the grave 25 won and 3 lost. `new@v` is the same in both, blow for blow.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 
