@@ -8,10 +8,13 @@ extends RefCounted
 ##   - Walking stands the body on the ground one physics frame at a time along a straight line at a run (7 m/s) and
 ##     sets its facing (QA's run_to); the move keys are not used; walls are not checked. It waits for ground still
 ##     coming in, as a walking player must.
-##   - A card's choice is a Button.pressed emit (a click).
+##   - A card's choice is a Button.pressed emit (a click). With MOUSE=1 in the environment it is a real click instead: the wheel
+##     turned to the row, the pointer moved there as a hand moves it, pressed and let go (MouseReachAudit). A row the pointer
+##     cannot have, or a card that leaves the pointer caught, stands in `mouse_bad`.
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const Mouse := preload("res://polish/mouse_reach_audit.gd")
 const RUN_MPS := 7.0
 ## The country the towns' journeys walk: these New Journey rules, set as the rules panel sets them, with
 ## REALM_REGION=1 (a suite sets it in _initialize, before the boot).
@@ -23,6 +26,9 @@ var launcher: RealmLauncher = null
 var v: LivingValley = null
 var tmp := ""
 var held_frames := 0   # frames spent waiting for ground (wait_ground)
+var by_mouse := OS.get_environment("MOUSE") == "1"
+var mouse_clicks := 0
+var mouse_bad: PackedStringArray = []
 
 
 func _init(p_tree: SceneTree, p_tag: String) -> void:
@@ -182,10 +188,31 @@ func click(id: String) -> bool:
 	if b == null and id == "leave" and c != null and bool(c.call(&"is_open")):
 		b = c.call(&"choice_button", "close") as Button      # the card of one with a request of his own is shut by that word
 	var ok := b != null and not b.disabled
-	if ok:
+	if ok and by_mouse:
+		ok = await _by_mouse(b, id)
+	elif ok:
 		b.pressed.emit()
 	await frames(3)
 	return ok
+
+
+## The row pressed with the pointer alone. What is in the way is kept with the row's words.
+func _by_mouse(b: Button, id: String) -> bool:
+	await frames(2)                                        # the card lays itself out, and the scene lets the pointer go
+	if MouseCaptureOwner.of(v, v.local_slot).desired_mode() != Input.MOUSE_MODE_VISIBLE:
+		mouse_bad.append("%s: the card leaves the pointer caught" % id)
+		return false
+	var fired := [false]
+	var on := func() -> void: fired[0] = true
+	b.pressed.connect(on)
+	var why: String = await Mouse.click(v.get_viewport(), b)
+	if is_instance_valid(b) and b.pressed.is_connected(on):
+		b.pressed.disconnect(on)
+	if not bool(fired[0]):
+		mouse_bad.append("%s '%s': %s" % [id, b.text if is_instance_valid(b) else "gone", why if why != "" else "clicked, and nothing was pressed"])
+		return false
+	mouse_clicks += 1
+	return true
 
 
 func prompt() -> String:
