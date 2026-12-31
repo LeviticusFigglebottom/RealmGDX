@@ -135,7 +135,17 @@ func _dog() -> void:
 			eye.y = _y(eye.x, eye.z) + 1.65
 			if not _clear_way(stand + way * 11.0, stand + way) or not _clear_way(Vector3(eye.x, eye.y - 1.6, eye.z), stand + out * 0.4):
 				continue
-			lv.world.teleport_player(lv.player_actor, stand + out * 14.0 + side * (24.0 if a <= 0.0 else -24.0))
+			var he := Vector3.INF                        # who hears it: out of his sight all the way (he strikes at 15 m), within hearing of the door
+			for turn: float in [PI / 2.0, -PI / 2.0, 1.9, -1.9, 2.3, -2.3]:
+				var p := stand + way.rotated(Vector3.UP, turn) * 24.0
+				p.y = _y(p.x, p.z)
+				if lv.world.is_walkable(p) and _clear_way(p, p + Vector3(0.5, 0.0, 0.0)):
+					he = p + Vector3.UP * 0.1
+					break
+			if not he.is_finite():
+				continue
+			ValleyNightLife.planted_blind_watch = true              # the watchman's own card is another film's
+			lv.world.teleport_player(lv.player_actor, he)
 			lv.ai_director.set_hour(23.0)
 			lv.atmosphere_rig.set_hour(23.0, true)
 			await _frames(300)
@@ -153,6 +163,7 @@ func _dog() -> void:
 			for n: Variant in layers:
 				if is_instance_valid(n):
 					(n as CanvasLayer).visible = true
+			var hp := lv.player_actor.hp
 			var shown := 0
 			var t0 := Time.get_ticks_msec()
 			cam.fov = 58.0
@@ -170,7 +181,7 @@ func _dog() -> void:
 				print("LAND dog_%d: %.1f s, he is %.1f m from the door, heard %s, captions %s" % [shown, (Time.get_ticks_msec() - t0) / 1000.0, at.distance_to(stand), heard,
 						lv.ai_director.voices.said.filter(func(q: Dictionary) -> bool: return q.species == "vrykolakas").map(func(q: Dictionary) -> String: return "%s: %s" % [q.kind, q.caption])])
 				shown += 1
-			print("LAND dog: %d of 5 seen, awake %s" % [shown, b.occupants[0].awake])
+			print("LAND dog: %d of 5 seen, awake %s; the one who hears it %.0f m from the door, his life %.0f of %.0f" % [shown, b.occupants[0].awake, lv.player_actor.global_position.distance_to(stand), lv.player_actor.hp, hp])
 			wild.send_away(b)
 			return
 	print("LAND dog: none of %d houses with a clear way to its door" % doors.size())
