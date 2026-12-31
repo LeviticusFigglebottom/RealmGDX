@@ -264,7 +264,7 @@ static func _mast(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: D
 	if great(spec):
 		hv = c.rrange(6.2, 9.7) if stands else hv
 		yard = 3.5
-	f.bar("timber", foot, foot + Vector3(0.0, 2.8, 0.0), 0.34)
+	f.bar("timber", foot, foot + Vector3(0.0, hv if great(spec) else 2.8, 0.0), 0.34)      # the great ship's mast is one tree, solid to its top
 	o.bar("timber", foot, foot + Vector3(0.0, hv, 0.0), 0.3)
 	var y := foot.y + hv * 0.86
 	if stands:
