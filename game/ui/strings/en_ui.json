@@ -8985,6 +8985,7 @@
     "valley.causal_ripples.settlement": "Settlement {sid}",
     "valley.causal_ripples.renowned_work": "Renowned Work",
     "valley.causal_ripples.word_of_your_work_spreads_is": "Word of your work spreads: {item_name} is spoken of as a masterpiece.",
+    "valley.causal_ripples.it_will_be_told_of": "This one will be told of: {item_name}.",
     "valley.causal_ripples.crafted": "Crafted",
     "valley.causal_ripples.heirloom": "Heirloom {item_id}",
     "valley.causal_ripples.recorded_work": "Recorded {sub_label} work ({act_label}).",

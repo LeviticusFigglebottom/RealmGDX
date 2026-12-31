@@ -57,7 +57,7 @@
   "blight_source": {
    "names": [
     "Emeric Strood",
-    "Physician Ibb Tansley",
+    "Ibb Tansley",
     "Aldous Crake",
     "Sister Ivetta"
    ],
@@ -297,7 +297,7 @@
   "forge_thrall": {
    "names": [
     "Grumm",
-    "Old Bellows",
+    "Old Tongs",
     "Hobb Ironback",
     "Durgha",
     "Mother Slag"
@@ -827,7 +827,7 @@
    "slain": "{name} goes down, and the key ring rolls away across the stones."
   },
   "grey_lady": {
-   "names": ["Lady Elswyth", "Mistress Rowena", "Lady Ismay", "Dame Cecily"],
+   "names": ["Elswyth", "Mistress Rowena", "Ismay", "Dame Cecily"],
    "epithets": ["the Grey Lady", "Who Waits", "of the Long Gallery"],
    "intro": "A woman in grey stands at the window that looks out on nothing. \"Is it you? At last? No. No, it is not you.\"",
    "phases": ["", "{name} weeps, and the candles go out one by one.", "\"Stay with me!\" The portraits on the walls step down out of their frames."],
@@ -872,7 +872,7 @@
    "slain": "The {body} shatters like a frozen pond."
   },
   "thorn_queen": {
-   "names": ["Briar", "Queen Hollin", "Lady Sloe", "the Thorn-Mother"],
+   "names": ["Briar", "Queen Hollin", "Hazel", "the Thorn-Mother"],
    "epithets": ["of the Hollow Hill", "Who Asks Riddles", "the Green Lady"],
    "intro": "Roots part like a curtain. {name} sits in a chair of living thorn. \"A guest. Will you play, or will you bleed?\"",
    "phases": ["", "{name} laughs, and her children come out of the roots.", "The light of the hollow goes out like a blown candle; only her eyes remain."],

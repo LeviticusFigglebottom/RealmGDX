@@ -145,6 +145,7 @@ func _initialize() -> void:
 		"text_no_tell": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.barrow_king.tells as Dictionary).erase("sweep"),
 		"text_no_weakness_line": func(_d: Dictionary, t: Dictionary) -> void: t.bosses.barrow_king.weakness["record"] = "",
 		"namesake": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.blight_source.names as Array).append("Physician Maud Harrow"),
+		"said_twice": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.blight_source.names as Array).append("Physician Ibb Tansley"),
 		"named_without_names": func(_d: Dictionary, t: Dictionary) -> void: t.bosses.barrow_king["names"] = [],
 		"text_ending_rest_no_prompt": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.barrow_king.endings.rest as Dictionary).erase("prompt"),
 		"text_cues_count": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.barrow_king.cues as Array).pop_back(),
