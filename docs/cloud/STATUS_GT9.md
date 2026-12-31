@@ -1,8 +1,12 @@
 # STATUS GT9 (test runner, cloud)
 
-## Now (29 December)
+## Now (31 December)
 
-Heartbeat: 2026-12-30 21:14 UTC (running: 1230_sp-whole_gt9 test_out_of_the_water, 1230_sp-whole_gt9 test_db_barrow_traps_e2e; 34 suites waiting)
+Heartbeat: 2026-12-31 20:56 UTC (running: building the toolchain; 0 suites waiting)
+
+- 2026-12-31 20:56 UTC: a new session has started; building the Linux toolchain, then the lower half of the lead's list of 21:00 UTC from its end.
+
+## Before (29 and 30 December)
 
 - 2026-12-29 23:09 UTC: a new session has started; building the Linux toolchain, then part 4 of 6 of 1229_222413_lead-core from its end upwards.
 - 2026-12-30 01:53 UTC: **for Z and INTERFACE: a real new fault on 6cde8006, proved.** After a boss falls, the line that says what he left ("You take ...") is lost: four lines wait already and the newest is cut (valley_hud.gd `_toast_waits`). Green on 86ae59887d. RES_1229_222413_lead-core_gt9.
