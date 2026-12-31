@@ -21,25 +21,38 @@ var shades := {}                      # role -> Array of linear Colors
 var uneven := 0.0                     # how far a turned thing is from round: the hand that cut it
 var tint := Callable()                # (point, colour) -> colour: soot, wear and damp, by the place
 var panes: Array = []                 # where the day comes in: [middle, way into the room, half width, half height] (RoomDaylight)
-var _cast := Vector2i.ZERO            # the run of fm.ix that throws the room's shadows (casts())
+var panes_up: Array = []              # the same of the floor over it
+var _cast: Array[Vector2i] = []        # the runs of fm.ix that throw the room's shadows (casts())
+var _shade := PackedVector3Array()     # and corners that throw them and are never drawn (shade())
 var _k := 0
 
 
 func set_roles(roles: Dictionary, p_kinds: Dictionary) -> void:
+	kinds = {}
+	add_roles(roles, p_kinds)
+
+
+## More stuffs beside those it has.
+func add_roles(roles: Dictionary, p_kinds: Dictionary) -> void:
 	for role: String in roles:
 		var cs: Array[Color] = []
 		for hx: String in roles[role]:
 			cs.append(Color(hx).srgb_to_linear())
 		shades[role] = cs
-	kinds = p_kinds
+	kinds = kinds.merged(p_kinds, true)
 
 
 ## What is drawn between casts(true) and casts(false) throws the shadows of the room's own lamps.
 func casts(from_here: bool) -> void:
 	if from_here:
-		_cast.x = fm.ix.size()
+		_cast.append(Vector2i(fm.ix.size(), fm.ix.size()))
 	else:
-		_cast.y = fm.ix.size()
+		_cast[-1].y = fm.ix.size()
+
+
+## Four corners that keep a lamp's light back from both sides and are not drawn: a floor between two rooms.
+func shade(a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	_shade.append_array(PackedVector3Array([a * S, b * S, c * S, a * S, c * S, d * S, a * S, c * S, b * S, a * S, d * S, c * S]))
 
 
 ## That part as a soup of its own, [corners, indices]: only places, no colours.
@@ -47,12 +60,16 @@ func caster() -> Array:
 	var new_of := {}
 	var v := PackedVector3Array()
 	var ix := PackedInt32Array()
-	for i in range(_cast.x, _cast.y):
-		var at := fm.ix[i]
-		if not new_of.has(at):
-			new_of[at] = v.size()
-			v.append(fm.v[at])
-		ix.append(int(new_of[at]))
+	for run: Vector2i in _cast:
+		for i in range(run.x, run.y):
+			var at := fm.ix[i]
+			if not new_of.has(at):
+				new_of[at] = v.size()
+				v.append(fm.v[at])
+			ix.append(int(new_of[at]))
+	for q: Vector3 in _shade:
+		ix.append(v.size())
+		v.append(q)
 	return [v, ix]
 
 

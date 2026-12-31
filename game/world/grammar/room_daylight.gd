@@ -20,7 +20,8 @@ var share := 0.0                      # how much day there is in the room, 0 to 
 
 
 ## `panes`: [the middle of the opening, the way into the room, half its width, half its height], in the prefab's voxels.
-func set_up(panes: Array, casters: int) -> void:
+## `floor_m`: how high the room's floor lies over the prefab's.
+func set_up(panes: Array, casters: int, floor_m := 0.0) -> void:
 	var mid := Vector3.ZERO
 	for p: Array in panes:
 		var sp := SpotLight3D.new()
@@ -43,9 +44,9 @@ func set_up(panes: Array, casters: int) -> void:
 		add_child(sp)
 		_spots.append(sp)
 		_box = _box.expand(at) if _box.has_volume() or _spots.size() > 1 else AABB(at, Vector3.ZERO)
-	_box = AABB(Vector3(_box.position.x, -0.5, _box.position.z), Vector3(_box.size.x, 4.0, _box.size.z))
+	_box = AABB(Vector3(_box.position.x, floor_m - 0.5, _box.position.z), Vector3(_box.size.x, 4.0, _box.size.z))
 	_bounce = OmniLight3D.new()
-	_bounce.position = Vector3(mid.x * 0.4, 1.7, mid.z * 0.4)
+	_bounce.position = Vector3(mid.x * 0.4, floor_m + 1.7, mid.z * 0.4)
 	_bounce.omni_range = 9.0
 	_bounce.omni_attenuation = 0.55
 	_bounce.light_specular = 0.0
