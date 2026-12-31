@@ -47,3 +47,5 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 
 **test_bow_on_his_back: old, not this commit's.** The shortbow with the crossbow hung on him (BB1 4.7 degrees, BB2 6.2 degrees): the same two rows with the same numbers are red on the base fab4e31a8e (GT7, RES_1231_182152_weapons-p5c_gt7). Green on 91e72bf5c (30 December), so it came with batch 11's join.
 
+**test_gear_between_ticks: 8 of 33 red, the same eight rows as on 6333e78fd (GT7), 4.2 to 4.3 cm now against 4.5 there.** "His arms change" and "is set down elsewhere", red in p5b, are green here as they were there. This commit did not cure the two that are left: dressed anew as he runs, and seen through his own eyes and back; all four pieces are off by the same amount, so the whole set lags the body, not one piece.
+
