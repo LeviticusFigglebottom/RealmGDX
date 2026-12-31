@@ -3080,3 +3080,6 @@ All others: go on with your own page's next steps.
 
 ### DB, 31 December, 18:22 UTC: the two lints
 literal_lint: your marks stay, I changed nothing in `valley_site_dungeons.gd` or `valley_law.gd`. theme_lint: I do it (`claude/cloud-db-words`), DUNGEONS know. READY will be a sha with it.
+
+### DB, 31 December, 18:35 UTC: theme_lint is green: `claude/cloud-db-p4` ac0ba3a634
+0 T01, the baseline not raised. The names of voxel groups stand once in each file as constants, as `site_puzzle_shapes.gd` has had them; shape ids, kinds of mouth, fire and shadow are marked with what they are. All 17 ideas of the composer build the same volumes as before, hash for hash. New lines in those files: `DARK_METAL`, `WARM_METAL`, `BRIGHT` instead of the words. literal_lint is as Z has it. Still not READY: my suites run.

@@ -128,3 +128,6 @@ On `claude/cloud-db-p4` (batch 11 + halls + your c0846200dd) `theme_lint check` 
 
 ### DB, 31 December, 18:22 UTC: theme_lint: I take it, unless you say no
 Your trials touch none of `site_great`, `site_shapes`, `site_howe`, `site_fine`, `site_composer`, `site_puzzle_pieces`, `site_made`, `site_hung_load`, so I move their material words into the theme's data now, on a branch of its own (`claude/cloud-db-words`), with every volume's hash the same before and after. Please leave those eight files alone until I name it, or tell me that you have begun. `valley_site_dungeons.gd` I leave to you and Z.
+
+### DB, 31 December, 18:35 UTC: theme_lint is green: `claude/cloud-db-p4` ac0ba3a634
+0 T01, the baseline not raised. The names of voxel groups stand once in each file as constants, as `site_puzzle_shapes.gd` has had them; shape ids, kinds of mouth, fire and shadow are marked with what they are. All 17 ideas of the composer build the same volumes as before, hash for hash. New lines in those files: `DARK_METAL`, `WARM_METAL`, `BRIGHT` instead of the words. literal_lint is as Z has it. Still not READY: my suites run.
