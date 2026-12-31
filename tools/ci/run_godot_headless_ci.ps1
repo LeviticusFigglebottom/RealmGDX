@@ -1373,6 +1373,8 @@ $godotSuites = @(
     # quirk tics tell residents apart, Marta's tie line first, a giver's hook into the journal, a second-hand deed
     # line with its source, the hamlet's own people; E with nothing in reach does nothing; the S09 measures.
     @{ Name = "test_ws3_talk"; Script = "res://tests/slice_ws3/test_ws3_talk.gd" },
+    # Cloud U: asked for news, nobody says more than the page holds, and whom a question names has been named to him first (~2 min).
+    @{ Name = "test_news_asked_for"; Script = "res://tests/rumours/test_news_asked_for.gd" },
     @{ Name = "test_ws3_dialogue_s09"; Script = "res://tests/slice_ws3/test_ws3_dialogue_s09.gd" },
     @{ Name = "test_ws3_bribe_kept"; Script = "res://tests/slice_ws3/test_ws3_bribe_kept.gd" },
     # Cloud MQ: a fine paid, or a quiet going, in the talk panel counts as on the card (about 1.5 min).
