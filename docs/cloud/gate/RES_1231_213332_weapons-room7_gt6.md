@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_tall_foe_in_hall, test_room_lens_places, 21:34 UTC. **What is not named here is free.**
 
+**test_tall_foe_in_hall on 7126e1a2: 3 of 7, and nearly there:** 1 of 24 pictures not whole in each host (4 and 3 on d22897e2), both times the same place: the corner, 1.5 m from a foe of 2.5 m, the arm 0.1 and 0.3 m. Without a view of his own he is still not in that picture at all. TF2: 122 and 119 of 1238 ticks (129 and 141), only the soles, a hair over the edge (-1.01, -1.02); that row alone would go green with the lens a finger higher or the bound at -1.03. TF3 (ceiling) stays green at 13 %.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_tall_foe_in_hall | 7126e1a2 | **FAIL** rc=4 | 48 | 3.6 | 0 |
