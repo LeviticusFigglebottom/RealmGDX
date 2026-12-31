@@ -16,7 +16,9 @@ const HALL_M := 3.5               # ... and is there, as in the open
 const NEAR_M := 1.0
 const RAISES: Array[float] = [0.35, 0.7, 1.0]      # rad: so much steeper over him, when neither shoulder has room
 const UP_MOST := 1.15
-const RAISE_RATE := 3.0
+const RAISE_RATE := 6.0
+const GONE_M := 0.5                # with the lens nearer than this he is not drawn, until it is BACK_AT_M off again
+const BACK_AT_M := 0.58
 const BESIDE_M := 0.45
 const IN_MOST_MPS := 18.0         # no quicker than this it comes in
 const IN_PASSAGE := 0.8
@@ -71,6 +73,7 @@ var thin := false                 # a thin thing is between the lens and him
 var reach := ARM_M                # the arm asked for (the wheel, a host's shorter boom)
 var _hall := 0.0
 var _raise := 0.0
+var at_his_head := false
 var _want_raise := 0.0
 var _sides := [0.0, 0.0, 0.0, 0.0]
 var _init_ := false
@@ -164,6 +167,26 @@ func _free(space: PhysicsDirectSpaceState3D, from: Vector3, way: Vector3, past: 
 	return before if before >= 0.0 else maxf(at, 0.0)
 
 
+## No further than this from `from`, of `far`, before a wall. (What is thin all the same, or has its end just there, _free has seen coming: for
+## that the lens does not leap.)
+func _to_wall(space: PhysicsDirectSpaceState3D, from: Vector3, way: Vector3, far: float) -> float:
+	_q.from = from
+	_q.to = from + way * (far + 0.08)
+	_q.collision_mask = 1
+	var hit := space.intersect_ray(_q)
+	if hit.is_empty():
+		return far
+	var at: Vector3 = hit["position"]
+	var h := from.distance_to(at)
+	var t := _ray(space, at + way, at)
+	if t < INF and 1.0 - t <= 0.33:
+		var side := way.cross(Vector3.UP).normalized()
+		for e: Vector3 in [side, side.cross(way).normalized()]:
+			if _ray(space, at + e * 0.35 - way * 0.1, at + e * 0.35 + way * 0.4) == INF and _ray(space, at - e * 0.35 - way * 0.1, at - e * 0.35 + way * 0.4) == INF:
+				return far
+	return h - 0.08
+
+
 func _is_thin(space: PhysicsDirectSpaceState3D, at: Vector3, way: Vector3, deep: float) -> bool:
 	var across := way.cross(Vector3.UP).normalized()
 	for e: Vector3 in [across, across.cross(way).normalized()]:
@@ -215,6 +238,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	var level := up
 	var here := _free(space, from, _way(yaw, level, _want_side, slant), []) if _want_raise > 0.0 else 0.0
 	up = minf(level + _raise, maxf(UP_MOST, level))
+	slant /= maxf(cos(_raise), 0.55)      # (seen from above he goes to the middle)
 	var past := []
 	var got := reach
 	for look in LOOKS:
@@ -292,11 +316,13 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	var way := _way(yaw, up, side, slant)
 	if not into_walls:                    # (it has gone on to the side since it was asked)
 		var on_way := []
-		arm = clampf(_free(space, from, way, on_way) / size, TOUCH_M, arm)
+		_free(space, from, way, on_way)
+		arm = clampf(_to_wall(space, from, way, arm * size) / size, TOUCH_M, arm)
 		for d: Vector2 in on_way:         # not in a post either: before it, or on its way out past it
 			if arm * size > d.x - 0.08 and arm * size < d.x + d.y + 0.06:
 				arm = (d.x + d.y + 0.07 if got * size > d.x + d.y + 0.1 and got > arm else maxf(d.x - 0.1, TOUCH_M)) / size
 	lens = from + way * arm * size
+	at_his_head = arm * size < (BACK_AT_M if at_his_head else GONE_M)
 	half = deg_to_rad(angle + fov_add) * 0.5
 	var depth := maxf(minf(Vector2(lens.x - feet.x, lens.z - feet.z).dot(Vector2(sin(yaw), cos(yaw))), Vector2(lens.x - hips.x, lens.z - hips.z).dot(Vector2(sin(yaw), cos(yaw)))), 0.2)
 	var k := tan(half)

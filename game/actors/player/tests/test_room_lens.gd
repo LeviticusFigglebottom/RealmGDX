@@ -20,7 +20,7 @@ var _s := {}
 
 
 func _reset() -> void:
-	_s = {"ticks": 0, "out": 0, "changes": 0, "turning": 0, "cut": 0, "wall": 0, "wall_at": "", "middle": 0, "leap": 0.0, "where": "", "cut_at": "", "leap_at": "", "was": -1}
+	_s = {"ticks": 0, "out": 0, "changes": 0, "turning": 0, "cut": 0, "wall": 0, "wall_at": "", "middle": 0, "mid_at": "", "leap": 0.0, "where": "", "cut_at": "", "leap_at": "", "was": -1}
 
 
 func _look(pc: PlayerController, was: Vector3, own: float, where: String) -> void:
@@ -50,11 +50,13 @@ func _look(pc: PlayerController, was: Vector3, own: float, where: String) -> voi
 			_s.cut_at = "%s (hips %.2f, crown %.2f, arm %.2f)" % [where, y.call(hips), y.call(head), pc.cam_hit_distance]
 		if pc.cam_hit_distance < 2.4 and absf(head.x / (k * 16.0 / 9.0 * maxf(-head.z, 0.01))) < 0.2:
 			_s.middle += 1
+			if int(_s.middle) % 40 == 1 and String(_s.mid_at).length() < 400:
+				_s.mid_at += "%s arm %.2f raised %.2f side %.2f narrow %.1f; " % [where, pc.cam_hit_distance, pc.room_lens._raise, pc.room_lens.side, pc.room_lens._narrow]
 	if was.is_finite() and own <= 0.0 and pc.own_view_t <= 0.0:
 		var d := was.distance_to(pc.cam.global_position)
 		if d > float(_s.leap):
 			_s.leap = d
-			_s.leap_at = where
+			_s.leap_at = "%s, arm %.2f of %.2f, raised %.2f, side %.2f, by %s" % [where, pc.cam_hit_distance, pc.room_lens.room_m, pc.room_lens._raise, pc.room_lens.side, (pc.cam.global_position - was).snappedf(0.01)]
 
 
 func _cottage(at: Vector3, into: Node3D, floor_too := false) -> void:
@@ -99,7 +101,7 @@ func _judge(name: String, planted := false) -> int:
 		return bad
 	_ok("RL1", _s.changes <= CHANGES and _s.turning <= 1, says)
 	_ok("RL2", _s.cut == 0, "%s: cut in %d ticks %s" % [name, _s.cut, _s.cut_at])
-	_ok("RL2", _s.middle * 10 <= _s.ticks, "%s: in the middle of the picture in %d of %d ticks" % [name, _s.middle, _s.ticks])
+	_ok("RL2", _s.middle * 10 <= _s.ticks, "%s: in the middle of the picture in %d of %d ticks %s" % [name, _s.middle, _s.ticks, _s.mid_at])
 	_ok("RL8", _s.wall == 0, "%s: in or behind a wall in %d of %d ticks %s" % [name, _s.wall, _s.ticks, _s.wall_at])
 	_ok("RL3", _s.leap <= STEP_M, "%s: at most %.2f m in a tick (%s)" % [name, _s.leap, _s.leap_at])
 	return bad

@@ -2325,7 +2325,7 @@ func _room_view(body: Transform3D, drawn: Transform3D, shake_off: Vector3, kick_
 	if cam.cull_mask != mask:
 		cam.cull_mask = mask
 	_hero_goes = own_view_t > 0.0
-	_set_hero_fade(0.0 if own_view_t >= 1.0 else maxf(smoothstep(0.0, 0.25, own_view_t), 1.0 - smoothstep(0.26, 0.38, room_lens.arm)))      # (gone before the lens sets out for his eye)
+	_set_hero_fade(0.0 if own_view_t >= 1.0 else maxf(smoothstep(0.0, 0.25, own_view_t), float(room_lens.at_his_head)))      # (gone before the lens sets out for his eye)
 	_set_near()
 
 
