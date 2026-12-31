@@ -237,14 +237,26 @@ func _look(v: LivingValley, at: Vector3, toward: bool) -> void:
 	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI
 
 
+## A real mouse: it moves there, presses and lets go. What lay under it is told.
+var _under := ""
+
 func _click(b: Control) -> void:
+	var vp := b.get_viewport()
+	var at := b.get_global_transform_with_canvas() * (b.size * 0.5)
+	var m := InputEventMouseMotion.new()
+	m.position = at
+	m.global_position = at
+	vp.push_input(m, true)
+	await _frames(2)
+	var h := vp.gui_get_hovered_control()
+	_under = "%s of %s, mouse mode %d, at %s in %s" % [str(h.get_path()).right(90) if h != null else "nothing", b.name, Input.mouse_mode, at, vp.get_visible_rect().size]
 	for down: bool in [true, false]:
 		var e := InputEventMouseButton.new()
 		e.button_index = MOUSE_BUTTON_LEFT
 		e.pressed = down
-		e.position = b.get_global_rect().get_center()
-		e.global_position = e.position
-		b.get_viewport().push_input(e, true)
+		e.position = at
+		e.global_position = at
+		vp.push_input(e, true)
 		await _frames(2)
 
 
@@ -293,7 +305,7 @@ func _played() -> void:
 	_ok("TS6", shut and _said(r).contains("You came back") and _ids(r)[0] == "how_long_sure", "Escape leaves at once, and it goes on where it stood", [shut, _said(r), _ids(r)])
 	await _frames(4)
 	await _click(leave)
-	_ok("TS6", not talk.is_open(), "a click on Leave leaves", "")
+	_ok("TS6", not talk.is_open(), "a click on Leave leaves", _under)
 	ValleyOrientation.pass_minutes(v, posmod(19 * 60 - ValleyOrientation.visible_minute(v), 1440))
 	await _frames(4)
 	talk.talk_to(npc)
@@ -310,7 +322,7 @@ func _played() -> void:
 	talk.choose("scene:row:weather")
 	r = talk.last_response
 	_ok("TS6", _ids(r).has("farewell") and _ids(r).size() >= 4 and not _ids(r).has("yes") and talk.is_open(), "her story gone in mid-talk: the usual menu", _ids(r))
-	talk.choose("topic:rumor")
+	talk.choose("topic:rumours")
 	_ok("TS6", _said(talk.last_response) != "", "and she talks", _said(talk.last_response))
 	talk.close()
 	ts.own("example", o)
@@ -425,7 +437,7 @@ func _inn(la: RealmLauncher, v: LivingValley, ts: TalkScenes, o: Owner) -> void:
 	inn.panel.choice_selected.emit(marta, "scene:row:yes")
 	await _frames(3)
 	var usual := _ids({"menu": inn.panel._menu})
-	_ok("TS9", left and usual.has(FlagonRoom.ASK) and usual.has("farewell") and not usual.has("yes"), "the mouse leaves; after the end: her usual menu, the bed in it", [left, usual])
+	_ok("TS9", left and usual.has(FlagonRoom.ASK) and usual.has("farewell") and not usual.has("yes"), "the mouse leaves; after the end: her usual menu, the bed in it", [left, _under, usual])
 	inn.panel.close()
 	await _wilkin(inn, ts)
 	# she calls across her own room
