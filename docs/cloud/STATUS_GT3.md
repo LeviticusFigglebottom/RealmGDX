@@ -1424,3 +1424,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 22:32 UTC: GT3 takes of 1231_223212_creatures-p4 (80234dd9): test_probe_knock. Results in RES_1231_223212_creatures-p4_gt3.md.
 - 2026-12-31 22:34 UTC: GT3 takes of 1231_223346_creatures-p4 (fd93a3b1): test_measure_fight_d. Results in RES_1231_223346_creatures-p4_gt3.md.
 - 2026-12-31 22:34 UTC: GT3 takes of 1231_223349_creatures-p4 (fd93a3b1): test_measure_fight_e. Results in RES_1231_223349_creatures-p4_gt3.md.
+- 2026-12-31 22:36 UTC: GT3 takes of 1231_223529_quests-nn (2d8746b2): test_esc_probe. Results in RES_1231_223529_quests-nn_gt3.md.
