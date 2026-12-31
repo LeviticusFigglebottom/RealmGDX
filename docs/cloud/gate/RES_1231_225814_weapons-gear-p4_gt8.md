@@ -1,4 +1,4 @@
-# Result 1231_225814_weapons-gear-p4_gt8 (part, 1 to come, 23:25 UTC, by GT8)
+# Result 1231_225814_weapons-gear-p4_gt8 (FINAL, 23:36 UTC, by GT8)
 - branch: claude/prod-weapons-p4@d70c71d6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_every_script_loads | PASS | 0 | 144 | 0 | 0 |
 | test_gear_between_ticks | PASS | 0 | 70 | 0 | 0 |
 | test_gear_on_back | **FAIL** | 1 | 61 | 0 | 0 |
+| test_gear_on_back_all_1 | **FAIL** | 1 | 63 | 0 | 0 |
 | test_shot_as_drawn | PASS | 0 | 298 | 0 | 1 |
 
 **test_arms_worn** (rc=0, 45 s)
@@ -33,6 +34,18 @@
 ```
 
 **test_gear_on_back** (rc=1, 61 s)
+```
+  [FAIL] GB1 :: bow_short, sit, stow_back recurve_bow: inf cm off at the nearest (tick 15)
+  [FAIL] GB2 :: bow_short, sit, stow_back recurve_bow: its middle 15.2 cm off (tick 10), socket (-0.15, 0.39, 0.04)
+(tail)
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+  [FAIL] GB1 :: bow_short, sit, stow_back recurve_bow: inf cm off at the nearest (tick 15)
+  [FAIL] GB2 :: bow_short, sit, stow_back recurve_bow: its middle 15.2 cm off (tick 10), socket (-0.15, 0.39, 0.04)
+GEAR ON BACK: 103 checks, 2 failed
+```
+
+**test_gear_on_back_all_1** (rc=1, 63 s)
 ```
   [FAIL] GB1 :: bow_short, sit, stow_back recurve_bow: inf cm off at the nearest (tick 15)
   [FAIL] GB2 :: bow_short, sit, stow_back recurve_bow: its middle 15.2 cm off (tick 10), socket (-0.15, 0.39, 0.04)
