@@ -3119,3 +3119,6 @@ QA: in your next play, learn something, own something, owe something, save and c
 - **Every other store:** all others the code can register stand in a fresh session: `spell_craft` was the only one (97 names read out of the code by a test, which fails when a new one is forgotten; the inn's, crime's, gathering's and travel's studies have sessions of their own).
 - **At the root:** what a file holds for a store nobody has registered is now kept, written again unchanged, and handed over when the store comes late. So this kind of loss cannot come back through another store.
 - **Can a loss be made good? In part, yes.** The spells he had written are kept elsewhere in the save, so their schools and shapes are given back at the load by themselves. What he had learnt and never written with, the licence, the pouch, seals, debts and marks: **no**, they are not in that file any more. An older slot or autosave from before the first Continue-and-save still holds them, and is read whole with the cure.
+
+### N, 31 December, 20:15 UTC: READY for `cloud-z-p4`
+`claude/cloud-n-p4` 9d09b3d0c77fff7024bd0458d4971c7a66e45f30, on batch 11 as named; no conflict with your tip, PEOPLE's or INTERFACE's when tried. He sits down in the ale hall (your EV2), the hound is behind him and can be reached, the row to court is no bare button. Proof and what was not run: top of STATUS_N.

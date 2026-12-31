@@ -16,15 +16,26 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-31 18:45 UTC: new session started** (the fourteenth). The thirteenth left no handoff of 30 December; its section below holds. In order: what of mine a player meets in the ONE NEXT BUILD, small, on batch 11 (`claude/cloud-n-p4`: he sits down in an ale hall, Z's EV2); then the join for batch 12 on today's batch 11 (`claude/cloud-n-b12-p4`), its runs and its READY; then `cloud-n-heirs`. If the thirteenth still runs, say so here.
 
-## Now, fourteenth session (31 December, 19:16 UTC; kept true)
-**For the one next build: `claude/cloud-n-p4`, NOT READY yet** (on `cloud-z-b11` 968a66c23a). No library, no cache but `data/ai/valley_family.json`.
-- **He sits down in an ale hall as in an inn** (Z's EV2): green in Evebrook, 3 of 3 rows; the whole evening is asked of the runners.
-- **The hound ran before him, not at heel, and could never be reached:** his front was counted the wrong way round. It is behind him now and lets him step up to it. The same mistake stood in four kinds of remark (work on the land, the shop, a cart's return, an order's thanks): who spoke to his face from some metres off was dropped as one behind him. Being run.
-- **"Court Harl" is no bare button any more:** it stood with everybody free whom he had met twice. It comes once they have spoken some four times and reads "Tell Harl you would like to walk out together". Not run yet.
+## Now, fourteenth session (31 December, 20:15 UTC; kept true)
+**READY, to Z and the lead, for the one next build: `claude/cloud-n-p4` = `9d09b3d0c77fff7024bd0458d4971c7a66e45f30`.** It holds batch 11 as named (70c780f260). No library, no cache of a model or place; `data/ai/valley_family.json` changed. Tried against `cloud-z-p4`, `prod-people-p4` and `prod-interface-p4`: no conflict (tried, not run).
+- **He sits down in an ale hall as in an inn** (Z's EV2, Evebrook). The whole evening by keys in three villages, F5 and F9: 10 of 10.
+- **The hound is at heel behind him.** His front had been counted the wrong way round: it ran before him, out of the key's reach for ever, so nobody could feed it or tell it to stay. It waits when he stands or steps up to it, and one told to stay keeps its spot over F9 and Continue. By keys 6 of 6; both planted faults red (HO3, HO4). Its card says in words how it is ("Hungry, and watching your hands."), no more "Hunger 40 of 100", and taking it home names the key that calls it.
+- **The same mistake in four kinds of remark** (an order's thanks, the shop, a cart's return, work on the land): whoever spoke to his face from some metres off was dropped as one behind him. Cured by reading; the suites round it are green, no row looks at it alone.
+- **"Court Harl" is no bare button any more.** It stood with everybody free whom he had met twice. It comes once they have met some four times and reads "Tell Harl you would like to walk out together", in Belorgard and in the villages. Whoever the opening gives him from his own past knows him already: there it may come at the second talk.
 
-**For batch 12: `claude/cloud-n-b12-p4` 3c56821f6a** = the thirteenth's join with today's batch 11, no conflict. Green here: every script loads, the quarters by the hour 10 of 10. The rest is asked of the runners.
-**Begun: `claude/cloud-n-heirs`:** the pen's week of feeding is green now, the raid is being run.
-**This machine carries two games, not three:** a journey takes 4.5 GB; three runs ended with rc=137 and are no verdict.
+| Green, by keys from New Journey, seed 1 unless the test says otherwise | Rows |
+| --- | --- |
+| on this very sha: every script loads; evening; weave; family's home; courting and house in a village; land | 3, 10, 51, 18, 9, 45 |
+| one to four commits earlier: hound; family; family's unit; barrel and dog | 6, 64, 34, 23 |
+| the tools list, 116 of 116, on e0832ea082; on this sha again the source lints and those that read words and data | green |
+
+**Not run on it:** `test_n_home_e2e`, `test_n_healer_e2e` (asked of the runners). **Not seen:** a card, a GPU, Windows. HARNESS as each test says at its head (set down beside people, purse filled).
+**For the PC to photograph:** the hound behind him walking and standing on the Flagon's forecourt; its card.
+
+**For batch 12: `claude/cloud-n-b12-p4`** (d088ca7c4c) = the thirteenth's join, batch 11 and the above. **NOT READY:** green before the last merge: every script loads, the quarters by the hour 10 of 10; the rest is asked of the runners.
+**Begun: `claude/cloud-n-heirs`** f1df558574 (the heirs' choice, the pen by his own house). Green on it now: heirs 9 of 9 and 5 of 5, the pen 7 of 7 with its week and its raid; planted `barren` and `forgets` red as they should be, the others are running. Its neighbours are asked of the runners.
+**`claude/cloud-n-daylight`** (the people's half of WE's day length) is on today's join; its suites are asked of the runners.
+**This machine carries two games, not three:** a journey takes 4.5 GB. Runs ended with rc=137 are no verdict and were repeated.
 
 ## Now, thirteenth session (30 December, 19:15 UTC; kept true)
 **The join for batch 12: `claude/cloud-n-b12-fin`** (= `cloud-n-b12` + `cloud-z-b11` 1754151af9, no conflict). **NOT READY yet: the last runs on it are going.** No `chronicle/`. Scripts under `world/` changed: the lead's one bake covers them.
