@@ -217,6 +217,7 @@ $godotSuites = @(
     @{ Name = "test_town_year"; Script = "res://tests/pr/test_town_year.gd" },
     @{ Name = "test_town_works"; Script = "res://tests/pr/test_town_works.gd" },
     @{ Name = "test_town_riot"; Script = "res://tests/pr/test_town_riot.gd" },
+    @{ Name = "test_town_trial"; Script = "res://tests/pr/test_town_trial.gd" },
     @{ Name = "test_town_sights_walk"; Script = "res://tests/pr/test_town_sights_walk.gd" },
     @{ Name = "test_town_sights_walk_dark"; Script = "res://tests/pr/test_town_sights_walk_dark.gd" },
     @{ Name = "test_own_story"; Script = "res://tests/pr/test_own_story.gd" },

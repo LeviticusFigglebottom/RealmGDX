@@ -1729,7 +1729,7 @@ Dictionary Chronicle::riot_state(int64_t settlement_id, int64_t pledge_cp) const
     const auto [hid, mi] = chr::riot_voice(w, (chr::EntityId)settlement_id, st.rose, w.event(st.rose).tick);
     if (hid) {
         const chr::Person p = w.member_person(hid, mi);
-        if (p.id) { Dictionary v; v["id"] = (int64_t)p.id; v["name"] = S(theme::person_name(w, p)); v["age"] = (int64_t)w.age_years(p.birth_tick); v["sex"] = (int64_t)p.sex; d["voice"] = v; }
+        if (p.id) { Dictionary v; v["id"] = (int64_t)p.id; v["name"] = S(theme::given_name(p.name_seed)); v["age"] = (int64_t)w.age_years(p.birth_tick); v["sex"] = (int64_t)p.sex; d["voice"] = v; }
     }
     return d;
 }

@@ -328,6 +328,7 @@ func open_court(lv: Node) -> Dictionary:
 		]
 		choices.append_array(ValleyHuntingLaw.of(lv).court_rows(lv, slot))   # cloud WE: the village was hungry
 	choices.append_array(ValleyNightLife.of(lv).court_choices(lv))      # somebody he saw in the night (cloud X night)
+	choices.append_array(TownTrial.court_choices(lv, not charges.is_empty()))      # whoever spoke for a risen town (cloud PR), after his own
 	MagicLaw.on_court_card(lv, slot, facts, choices)   # cloud SK magic: the casting licence
 	return _present(lv, "court", {"title": ScreenWords.w("valley.law_life.the_assize"), "subtitle": ScreenWords.w("valley.law_life.s_court", {"session": lw.here_name()}), "body": body, "facts": facts,
 		"choices": choices, "realm_material": "manuscript"})
@@ -449,6 +450,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 				var pl := String(lw.pay_posted(slot).get("line", ""))
 				_say(lv, pl)
 				open_verdict(lv, ScreenWords.w("valley.law_life.the_clerks_roll"), pl, false)
+				return
+			if id == TownTrial.ROW:       # cloud PR
+				TownTrial.open_bench(lv)
 				return
 			if id == "report_night":
 				open_verdict(lv, ScreenWords.w("valley.law_life.the_clerks_roll"), ValleyNightLife.of(lv).report_at_court(lv), false)

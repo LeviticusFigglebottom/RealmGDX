@@ -27,6 +27,8 @@ static func of(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 		return _errand(lv, s, slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX))
 	if qid.begins_with(HamletBook.QUEST):
 		return ValleyHamlets.quest_at(lv, slot, qid)
+	if qid.begins_with(TownTrial.QUEST):
+		return {"at": TownTrial.where(lv, qid)}
 	if qid.begins_with(WATCH_PROMISE):
 		var at: Variant = ValleyGroundedProps.use_point_of(lv, PATROL)
 		return {"at": {"pos": at}} if at is Vector3 else {}

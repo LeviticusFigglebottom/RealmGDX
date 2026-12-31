@@ -8,17 +8,22 @@ extends RefCounted
 const RISEN := "riot"              # the crew's `work`
 
 
+## Whether `working` is people who stand before a door, and nobody at the crown's works.
+static func is_crowd(working: Dictionary) -> bool:
+	return String(working.get("work", "")) in [RISEN, TownTrial.BENCH]
+
+
 static func rules() -> Dictionary:
 	return (ThemeData.table("towns/riot.json") as Dictionary).get("crew", {})
 
 
-## The crew of the rising `eid` in the town `rec`; {} where the theme has no words for it.
-static func of(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int, seed: int) -> Dictionary:
+## The crew of the rising `eid` in the town `rec`; {} where the theme has no words for it. `but`: nobody of this first name, whoever speaks for them has it.
+static func of(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int, seed: int, but := "") -> Dictionary:
 	var ru := rules()
 	if ru.is_empty():
 		return {}
 	var pl := place(rec)
-	var folk := people(rec, cast, ctx, eid, seed)
+	var folk := people(rec, cast, ctx, eid, seed, but)
 	var guard: Array = folk["watch"]
 	var crowd: Array = folk["crowd"]
 	var out := {"id": "riot:%d" % eid, "work": RISEN, "at": pl["at"], "face": pl["face"], "stands": [], "yaws": [], "tools": [""], "who": {}, "watch": [], "speaker": ""}
@@ -35,7 +40,7 @@ static func of(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int, see
 
 ## Who goes: whoever lives nearest to it, `from_m` for one step; who has a trade half a step later. (By lot alone eleven of fourteen in a
 ## city were still on their way there at half past nine: one walks at one's own pace, and the hours go by faster.)
-static func people(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int, seed: int) -> Dictionary:
+static func people(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int, seed: int, but := "") -> Dictionary:
 	var ru := rules()
 	var ent := RealmRng.hash_string(String(rec["id"])) % 100000
 	var by: Vector2 = place(rec)["at"]
@@ -50,7 +55,8 @@ static func people(rec: Dictionary, cast: Dictionary, ctx: Dictionary, eid: int,
 		var draw := (homes.get(String(r.get("home", "")), by) as Vector2).distance_to(by) / float(ru["from_m"]) + 0.3 * RealmRng.draw_f01(seed, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, WorksCrew.LOT, eid & 0x7FFFFFFF)
 		if r.has("watch"):
 			guard.append([draw, String(r["id"])])
-		elif String(r.get("age_band", "")) in (ru["ages"] as Array) and not r.has("visitor") and String(r.get("role", "")) != "innkeep" and int(r.get("person", 0)) == 0:
+		elif String(r.get("age_band", "")) in (ru["ages"] as Array) and not r.has("visitor") and String(r.get("role", "")) != "innkeep" and int(r.get("person", 0)) == 0 \
+				and (but == "" or String(r.get("name", "")).get_slice(" ", 0) != but):
 			can.append([draw + (0.0 if CityDay.work_of(r, ctx) == "" else 0.5), String(r["id"])])      # who has a trade comes when there are too few without
 	guard.sort()
 	can.sort()

@@ -12,6 +12,7 @@ extends RefCounted
 ## The Chronicle decides everything (submit_riot, riot_state); what is kept here is only what he has been told and how many sacks he has given:
 ## TownLifeLog part "riot" {told: {key: day}, id, given}. With an older library nobody rises and nobody says anything.
 ## In the player's own town the cast by name keeps its posts, and others of its people stand there (RiotHome).
+## Whoever speaks for them is the Chronicle's own (riot_state.voice, SIM_CONTRACT 20.30), one body more, who may stand before the bench for it afterwards (TownTrial).
 
 const PART := "riot"
 const DATA_SUB := "towns/riot.json"
@@ -34,6 +35,9 @@ var _read := {}
 var last_end := ""
 var _home := {}                     # {id, folk, up}: who stands before the own town's granary (RiotHome), and whether it is their hour
 var _bodies: StandIns = null
+var _voices := {}                   # rising id -> the Chronicle's voice of it, {} where the library has none
+var _voice_body: StandIns = null    # whoever speaks for them in a country town, the nearest
+var _voice_of := ""
 var _left: StandIns = null         # what stays to be seen of a granary that was opened
 var _left_of := ""
 var fight := {}                    # {sid, way, foes: [fighter ids], keys, at, fall}; a save in the middle of it keeps the town as it stood before
@@ -187,7 +191,7 @@ static func talk_line(lv: Node, a: SettlementCrowd.Agent) -> String:
 	if lasts(r) and a.place_kind == WorksCrew.KIND and String(a.town.working.get("work", "")) == RiotCrew.RISEN:
 		var on_watch := (a.town.working["watch"] as Array).has(String(a.r["id"]))
 		var row: Array = (a.town.working["who"] as Dictionary).keys().filter(func(id: String) -> bool: return (a.town.working["watch"] as Array).has(id) == on_watch)
-		return fill(lv, r, _pick(doc()["watch" if on_watch else "crowd"], 0 if a == _speaker(a.town) else row.find(String(a.r["id"]))), {"who": speaker(a.town)})      # neighbours do not say the same
+		return fill(lv, r, _pick(doc()["watch" if on_watch else "crowd"], row.find(String(a.r["id"]))), {"who": first(me.voice(lv, TownCity.sid_of(a.town)))})      # neighbours do not say the same
 	return me.word_of(lv, sid, a.town.rec["pos"], a.eid)
 
 
@@ -216,6 +220,7 @@ func look(lv: Node) -> void:
 	_look_home(lv)
 	if StandIns.shown():
 		_draw_left(lv, sc)
+		_draw_voice(lv, sc)
 	for tw: SettlementCrowd.Town in sc.towns:
 		if tw.day.is_empty() or not (CityDay.has_day(tw.rec) or VillageDay.has_day(tw.rec)):
 			continue
@@ -223,7 +228,7 @@ func look(lv: Node) -> void:
 		var want := "riot:%d" % int(r["id"]) if lasts(r) else ""
 		var has := String(tw.working.get("id", ""))
 		if want != "" and has != want:
-			sc.set_to_work(tw.idx, RiotCrew.of(tw.rec, tw.cast, tw.ctx, int(r["id"]), sc.seed_val))
+			sc.set_to_work(tw.idx, RiotCrew.of(tw.rec, tw.cast, tw.ctx, int(r["id"]), sc.seed_val, String(own_voice(lv, r).get("name", "")).get_slice(" ", 0)))
 		elif want == "" and has.begins_with("riot:"):
 			sc.set_to_work(tw.idx, {})
 
@@ -235,7 +240,7 @@ func _look_home(lv: Node) -> void:
 	if not lasts(r):
 		_home = {}
 	elif int(_home.get("id", 0)) != int(r["id"]) or (_home["folk"] as Array).is_empty():
-		_home = {"id": int(r["id"]), "folk": RiotHome.folk(lv, int(r["sid"]), int(r["id"]))}
+		_home = {"id": int(r["id"]), "folk": RiotHome.folk(lv, int(r["sid"]), int(r["id"]), own_voice(lv, r))}
 	var up := not _home.is_empty() and (RiotCrew.rules()["hours"] as Array).any(func(h: Array) -> bool: return hr >= float(h[0]) and hr < float(h[1]))
 	if not _home.is_empty():
 		_home["up"] = up
@@ -257,11 +262,51 @@ func folk_at(lv: Node, sid: String) -> Array:
 	var tw := _town(lv, sid)
 	if tw == null:
 		return []
-	return there(tw).map(func(a: SettlementCrowd.Agent) -> Dictionary:
+	var out := there(tw).map(func(a: SettlementCrowd.Agent) -> Dictionary:
 		return {"key": a.key, "name": a.name, "watch": (tw.working["watch"] as Array).has(String(a.r["id"])), "age": a.age, "pos": a.pos2, "speaks": String(a.r["id"]) == String(tw.working["speaker"])})
+	var own := own_voice(lv, of_town(lv, _sid(lv, sid)))
+	if not own.is_empty() and out.any(func(f: Dictionary) -> bool: return not bool(f["watch"])):      # one body more, before the others, for as long as they are there
+		for f: Dictionary in out:
+			f["speaks"] = false
+		var pl := RiotCrew.place(tw.rec)
+		var o: Vector2 = pl["face"]
+		out.append(own.merged({"watch": false, "speaks": true, "own": true, "pos": (pl["at"] as Vector2) + o * 2.75, "yaw": atan2(-o.x, -o.y)}))
+	return out
 
 
-## Whoever speaks for them: whom the crew has for it while he is there, else the first of the crowd; {} when nobody is.
+## The Chronicle's own voice of the rising `r`: {id, key, name, age, sex, seed}, and `call` where a first name would be somebody else's of the town's cast. {} without one.
+func own_voice(lv: Node, r: Dictionary) -> Dictionary:
+	if not lasts(r):
+		return {}
+	var id := int(r["id"])
+	if not _voices.has(id) or _cast(lv, int(r["sid"])).is_empty():
+		var vo: Dictionary = (_ch(lv).call(&"riot_state", int(r["sid"]), 0) as Dictionary).get("voice", {})
+		_voices[id] = {} if vo.is_empty() else as_person(lv, int(r["sid"]), int(vo["id"]), String(vo["name"]), int(vo["age"]), int(vo["sex"]))
+	return _voices[id]
+
+
+## Somebody of the Chronicle's as these parts draw and call them. `sex`: 1 a woman.
+static func as_person(lv: Node, sid: int, id: int, name_: String, age: int, sex: int) -> Dictionary:
+	return {"id": id, "key": "riot_home:%d" % id, "name": name_, "call": call_name(lv, sid, name_), "age": "elder" if age >= 60 else ("youth" if age < 20 else "adult"), "sex": TownFolk.sex_by_name(name_, "f" if sex == 1 else "m"), "seed": id % 1000003 + 1}
+
+
+## What one calls them there: the first name, or the whole of it where somebody of the town's cast has the same first name.
+static func call_name(lv: Node, sid: int, full: String) -> String:
+	var one := full.get_slice(" ", 0)
+	return full if _cast(lv, sid).any(func(n: String) -> bool: return n.get_slice(" ", 0) == one) else one
+
+
+## The names of the town's cast; [] where nobody has come near it yet.
+static func _cast(lv: Node, sid: int) -> Array:
+	if sid == _sid(lv, TownLife.VALLEY_SID):
+		var ai: Variant = lv.get(&"ai_director")
+		var res: Variant = (ai as Object).get(&"residents") if ai is Object and is_instance_valid(ai) else null
+		return (res as ValleyResidents).agents.map(func(a: ValleyResidents.Agent) -> String: return a.speaker) if res is ValleyResidents else []
+	var tw := _town(lv, "s%d" % sid)
+	return (tw.cast.get("residents", []) as Array).map(func(x: Dictionary) -> String: return String(x["name"])) if tw != null else []
+
+
+## Whoever speaks for them: the Chronicle's own, else whom the crew has for it while he is there, else the first of the crowd; {} when nobody is there.
 func voice(lv: Node, sid: String) -> Dictionary:
 	var l := folk_at(lv, sid).filter(func(f: Dictionary) -> bool: return not bool(f["watch"]))
 	for f: Dictionary in l:
@@ -271,7 +316,7 @@ func voice(lv: Node, sid: String) -> Dictionary:
 
 
 static func first(f: Dictionary) -> String:
-	return String(f.get("name", "")).get_slice(" ", 0)
+	return String(f.get("call", String(f.get("name", "")).get_slice(" ", 0)))
 
 
 static func _sid(lv: Node, sid: String) -> int:
@@ -307,22 +352,32 @@ func _draw_left(lv: Node, sc: SettlementCrowd) -> void:
 		_left.prop(String(k["model"]), StandIns.low_ground(lv.get(&"world"), Vector3(p.x, 0.0, p.y), 0.5), atan2(side.x, side.y) + 0.35 * i)
 
 
+## Whoever speaks for the nearest risen town of the country, drawn beside its crew.
+func _draw_voice(lv: Node, sc: SettlementCrowd) -> void:
+	var body := lv.get(&"player_actor") as Node3D
+	var best := {}
+	var far := float((doc()["left"] as Dictionary)["draw_m"])
+	for tw: SettlementCrowd.Town in sc.towns if body != null and body.is_inside_tree() else []:
+		var d := Vector2(body.global_position.x, body.global_position.z).distance_to(tw.rec["pos"])
+		if d < far and String(tw.working.get("work", "")) == RiotCrew.RISEN:
+			var f := voice(lv, TownCity.sid_of(tw))
+			if bool(f.get("own", false)):
+				far = d
+				best = f
+	var key := String(best.get("key", ""))
+	if key == _voice_of and (key == "" or is_instance_valid(_voice_body)):
+		return
+	_voice_of = key
+	if _voice_body != null and is_instance_valid(_voice_body):
+		_voice_body.queue_free()
+	_voice_body = null
+	if key != "":
+		_voice_body = StandIns.make(lv, "TownRiotVoice")
+		_voice_body.person(key, RiotHome.person(best), StandIns.low_ground(lv.get(&"world"), Vector3((best["pos"] as Vector2).x, 0.0, (best["pos"] as Vector2).y)), float(best["yaw"]), &"talk")
+
+
 static func there(tw: SettlementCrowd.Town) -> Array:
 	return tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.place_kind == WorksCrew.KIND and a.phase == SettlementCrowd.PH_AT and not a.in_arms) if tw.live and String(tw.working.get("work", "")) == RiotCrew.RISEN else []
-
-
-## Whoever speaks for them: the first of the crowd who is there; "" when nobody is.
-static func speaker(tw: SettlementCrowd.Town) -> String:
-	var a := _speaker(tw)
-	return a.name.get_slice(" ", 0) if a != null else ""
-
-
-static func _speaker(tw: SettlementCrowd.Town) -> SettlementCrowd.Agent:
-	var l := there(tw).filter(func(a: SettlementCrowd.Agent) -> bool: return not (tw.working["watch"] as Array).has(String(a.r["id"])))
-	for a: SettlementCrowd.Agent in l:
-		if String(a.r["id"]) == String(tw.working["speaker"]):
-			return a
-	return l[0] if not l.is_empty() else null
 
 
 # ------------------------------------------------------------------ the key
@@ -345,9 +400,9 @@ func part_candidates(_tl: Object, lv: Node, pos: Vector3) -> Array:
 		var at: Vector2 = near["f"]["pos"]
 		return [{"id": String(near["f"]["key"]), "pos": Vector3(at.x, pos.y, at.y), "reach": reach, "bias_deg": 0.0}]
 	for tw: SettlementCrowd.Town in sc.towns:
-		var a := _speaker(tw)
-		if a != null and a.pos2.distance_to(Vector2(pos.x, pos.z)) <= reach:
-			return [{"id": TownCity.sid_of(tw), "pos": Vector3(a.pos2.x, pos.y, a.pos2.y), "reach": reach, "bias_deg": 0.0}]
+		var f := voice(lv, TownCity.sid_of(tw)) if String(tw.working.get("work", "")) == RiotCrew.RISEN else {}
+		if not f.is_empty() and (f["pos"] as Vector2).distance_to(Vector2(pos.x, pos.z)) <= reach:
+			return [{"id": TownCity.sid_of(tw), "pos": Vector3((f["pos"] as Vector2).x, pos.y, (f["pos"] as Vector2).y), "reach": reach, "bias_deg": 0.0}]
 	return []
 
 
@@ -421,6 +476,7 @@ func page(tl: TownLife, lv: Node, sid: String, said: String) -> void:
 	if not lasts(r) or who == "":
 		body = said if said != "" else String(d["over"])
 	else:
+		book(lv)["seen"] = str(int(r["id"]))                  # he was there: they may ask him to say so (TownTrial)
 		if said == "":
 			body = "%s\n\n%s" % [d["body"], (d["why"] as Dictionary)[r["why"]]]
 		var left := int((d["food"] as Dictionary)["sacks"]) - given(lv, r)
@@ -538,7 +594,7 @@ func _ended(lv: Node, sid: int) -> void:
 
 ## Those who stand there at `sid`: the watch, or the crowd's grown ones who are no elders.
 func _side(lv: Node, sid: String, watch: bool) -> Array:
-	return folk_at(lv, sid).filter(func(f: Dictionary) -> bool: return bool(f["watch"]) == watch and (watch or String(f["age"]) == "adult"))
+	return folk_at(lv, sid).filter(func(f: Dictionary) -> bool: return bool(f["watch"]) == watch and not bool(f.get("own", false)) and (watch or String(f["age"]) == "adult"))
 
 
 ## He is out of the crowd's own picture while he stands in a fighting body, or back in it.

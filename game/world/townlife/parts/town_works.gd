@@ -71,7 +71,7 @@ func look(lv: Node) -> void:
 	var today := TownLife.today(lv)
 	var rows := _works(ch)
 	for tw: SettlementCrowd.Town in sc.towns:
-		if String(tw.working.get("work", "")) == RiotCrew.RISEN:      # nobody mends anything while they stand before the granary
+		if RiotCrew.is_crowd(tw.working):      # nobody mends anything while they stand before the granary, or before the bench
 			continue
 		if tw.day.is_empty() or not (CityDay.has_day(tw.rec) or VillageDay.has_day(tw.rec)):
 			continue
@@ -117,7 +117,7 @@ func _draw(lv: Node, sc: SettlementCrowd) -> void:
 	var at := Vector2((body as Node3D).global_position.x, (body as Node3D).global_position.z)
 	var best: SettlementCrowd.Town = null
 	for tw: SettlementCrowd.Town in sc.towns:
-		if tw.working.has("at") and String(tw.working["work"]) != RiotCrew.RISEN and at.distance_to(tw.working["at"]) < (at.distance_to(best.working["at"]) if best != null else DRAW_M):
+		if tw.working.has("at") and not RiotCrew.is_crowd(tw.working) and at.distance_to(tw.working["at"]) < (at.distance_to(best.working["at"]) if best != null else DRAW_M):
 			best = tw
 	var w: Object = lv.get(&"world")
 	var key := "%s|%d" % [best.working["id"], w.get_instance_id()] if best != null else ""
@@ -146,7 +146,7 @@ static func _hand() -> Dictionary:
 static func _near(lv: Node, pos: Vector3, reach: float) -> SettlementCrowd.Town:
 	var sc := SettlementTalk.crowd_of(lv)
 	for tw: SettlementCrowd.Town in sc.towns if sc != null else []:
-		if tw.live and tw.working.has("at") and String(tw.working["work"]) != RiotCrew.RISEN and Vector2(pos.x, pos.z).distance_to(tw.working["at"]) <= reach and not at_it(tw).is_empty():
+		if tw.live and tw.working.has("at") and not RiotCrew.is_crowd(tw.working) and Vector2(pos.x, pos.z).distance_to(tw.working["at"]) <= reach and not at_it(tw).is_empty():
 			return tw
 	return null
 

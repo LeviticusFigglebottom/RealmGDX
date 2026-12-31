@@ -8,6 +8,7 @@ extends SceneTree
 const JK := preload("res://core/journey_knobs.gd")
 const JS := preload("res://scenes/valley/journey_start.gd")
 const F := preload("res://tests/pr/pr_first_seeds.gd")
+const TRIAL := 97                  # EK_TRIAL
 
 
 func _initialize() -> void:
@@ -45,6 +46,10 @@ func _go() -> void:
 		for e: Dictionary in ch.call(&"events_since", n0, 0.0, false):
 			if (int(e["tick"]) - t0) / 1440 > opens and int(e["kind"]) == TownRiot.KIND and int(e.get("subkind", 0)) == TownRiot.ROSE and near.has(int(e["place"])):
 				found.append([(int(e["tick"]) - t0) / 1440 - opens, "HOME" if int(e["place"]) == home else near[int(e["place"])]])
-		print("SEED %s %d near=%s opens on day %d, so many days later rises=%s" % [opt["preset"], sd, near.values(), opens, found])
+		var tried: Array = []                          # and where whoever spoke for it is called before the bench (EK_TRIAL; the ruler must be a hard man), and how it ends left alone
+		for e: Dictionary in ch.call(&"events_since", n0, 0.0, false):
+			if (int(e["tick"]) - t0) / 1440 > opens and int(e["kind"]) == TRIAL and near.has(int(e["place"])):
+				tried.append([(int(e["tick"]) - t0) / 1440 - opens, "HOME" if int(e["place"]) == home else near[int(e["place"])], ["", "called", "let go", "fined", "sent away"][int(e.get("subkind", 0))]])
+		print("SEED %s %d near=%s opens on day %d, so many days later rises=%s trials=%s" % [opt["preset"], sd, near.values(), opens, found, tried])
 		await process_frame
 	quit(0)

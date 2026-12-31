@@ -10,8 +10,9 @@ const POSES: Array[StringName] = [&"idle_look", &"idle_look", &"lean_rest", &"ta
 const LOT := 0x5758
 
 
-## [{key, name, age, sex, watch, seed, pos (Vector2), yaw, pose}], the watch first; [] while the streets are not known yet.
-static func folk(lv: Node, sid: int, eid: int) -> Array:
+## [{key, name, age, sex, watch, seed, pos (Vector2), yaw, pose}], the speaker first, then the watch; [] while the streets are not known yet.
+## `voice` (TownRiot.own_voice): whoever speaks for them stands before the others, `speaks` and `own`.
+static func folk(lv: Node, sid: int, eid: int, voice := {}) -> Array:
 	var s: Object = lv.get(&"session")
 	var ai: Variant = lv.get(&"ai_director")
 	var nav: Variant = (ai as Object).get(&"nav") if ai is Object and is_instance_valid(ai) else null
@@ -25,7 +26,7 @@ static func folk(lv: Node, sid: int, eid: int) -> Array:
 	var can: Array = []
 	for c: Dictionary in TownFolk.commoners(s.get(&"chronicle"), sid, []):
 		var first := String(c["name"]).get_slice(" ", 0)
-		if int(c["age"]) < 16 or taken.has(first):
+		if int(c["age"]) < 16 or taken.has(first) or int(c["id"]) == int(voice.get("id", 0)) or first == String(voice.get("name", "")).get_slice(" ", 0):
 			continue
 		taken[first] = true                           # and no two of one name among them
 		can.append([RealmRng.draw_f01(int(s.get(&"world_seed")) if s.get(&"world_seed") != null else 1, int(c["id"]) & 0x7FFFFFFF, RealmRng.STREAM_PPL_SCHEDULE, LOT, eid & 0x7FFFFFFF), int(c["id"]), c])
@@ -34,6 +35,11 @@ static func folk(lv: Node, sid: int, eid: int) -> Array:
 	var n: Array = ru["people"]
 	var want := int(n[0]) + posmod(eid, int(n[1]) - int(n[0]) + 1)
 	var out: Array = []
+	var free: Array = pl["crowd"]
+	if not voice.is_empty() and not free.is_empty():
+		var o: Vector2 = pl["face"]
+		out.append(voice.merged({"watch": false, "speaks": true, "own": true, "pos": free[0], "yaw": atan2(-o.x, -o.y), "pose": &"talk"}))
+		pl["crowd"] = free.slice(1)
 	for part: Array in [[pl["watch"], true, int(ru["watch"])], [pl["crowd"], false, want]]:
 		for k in mini((part[0] as Array).size(), int(part[2])):
 			var i := can.find_custom(func(x: Array) -> bool: return not bool(part[1]) or int((x[2] as Dictionary)["age"]) < 55)

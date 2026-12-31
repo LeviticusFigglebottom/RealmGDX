@@ -5014,6 +5014,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.trial",
+   "match": "themes/*/towns/trial.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.fair",
    "match": "themes/*/towns/fair.json",
    "collections": []

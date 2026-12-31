@@ -131,15 +131,20 @@ func to_speaker(sid: int) -> void:
 		await physics_frame
 		if standing(sid).size() >= called_out(sid):
 			break
-	var a := TownRiot._speaker(town(sid))
-	if a == null:
+	var f := voice(sid)
+	if f.is_empty():
 		return
 	var away: Vector2 = town(sid).working["face"]
-	LJ.stand(v, Vector3(a.pos2.x + away.x * 1.4, 0, a.pos2.y + away.y * 1.4), Vector3(a.pos2.x, 0, a.pos2.y))
+	var at: Vector2 = f["pos"]
+	LJ.stand(v, Vector3(at.x - away.y * 1.3, 0, at.y + away.x * 1.3), Vector3(at.x, 0, at.y))      # from the side, between the crowd and the watch
 	await D.frames(30)
-	a = TownRiot._speaker(town(sid))
-	LJ.face(v, Vector3(a.pos2.x, 0, a.pos2.y))
+	at = voice(sid)["pos"]
+	LJ.face(v, Vector3(at.x, 0, at.y))
 	await D.frames(10)
+
+
+func voice(sid: int) -> Dictionary:
+	return riot().voice(v, "s%d" % sid)
 
 
 func body() -> String:
@@ -237,17 +242,21 @@ func _played() -> void:
 	print("NOTE they say: %s" % str(says))
 	u.check(live and says.size() == called_out(sid) and says.size() >= 6 and says.all(func(s: String) -> bool: return s != "" and not s.contains("{")), "TR3b %d stand there, and each has a word" % says.size(), [says.size(), called_out(sid), (tw.working.get("who", {}) as Dictionary).size(), TownLife.hour_of(v), tw.sick.keys(),
 		tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return (tw.working["who"] as Dictionary).has(String(a.r["id"])) and not standing(sid).has(a)).map(func(a: SettlementCrowd.Agent) -> Array: return [a.key, a.phase, a.place_kind, a.age, a.ill])])
-	if TownRiot._speaker(tw) == null:
+	if voice(sid).is_empty():
 		return
+	var own: Dictionary = (v.session.chronicle.call(&"riot_state", sid, 0) as Dictionary).get("voice", {})
+	var one := String(own.get("name", "-")).get_slice(" ", 0)
+	u.check(int(voice(sid).get("id", 0)) == int(own.get("id", -1)) and standing(sid).all(func(a: SettlementCrowd.Agent) -> bool: return a.name.get_slice(" ", 0) != one), "TR3c who speaks for them is the Chronicle's own, %s, and no other there has the name" % one, [voice(sid), own])
 	# ---- the key
 	var slot := TownLife._slot(v)
 	var ch: Object = v.session.chronicle
 	v.session.surfaces.credit_goods(slot, &"grain", 4)      # four from his pack; the purse for the other two and the word
 	v.session.surfaces.credit_coin(slot, 600)
+	var own_name := TownRiot.first(voice(sid))
 	var prompt := v.interact_prompt()
 	await D.press(&"interact")
 	await D.frames(6)
-	print("NOTE card: %s" % body())
+	print("NOTE %s | card: %s" % [prompt, body()])
 	var p0 := purse()
 	var g0: int = v.session.surfaces.goods_of(slot, &"grain")
 	if String(opt["way"]) == "word":
@@ -267,7 +276,7 @@ func _played() -> void:
 		print("NOTE card: %s" % body())
 		var carts := (ch.call(&"get_parties") as Array).filter(func(p: Dictionary) -> bool: return int(p.get("goal", p.get("dest", 0))) == sid)
 		var r1 := riot().of_town(v, sid)
-		u.check(prompt.contains(TownRiot.speaker(tw) if TownRiot.speaker(tw) != "" else "Speak") and purse() - p0 == -cp and r1["end"] == "heard" and (r1["by"] as Array).has(TownRiot.person_of(v)) and not carts.is_empty(),
+		u.check(prompt.contains(own_name) and purse() - p0 == -cp and r1["end"] == "heard" and (r1["by"] as Array).has(TownRiot.person_of(v)) and not carts.is_empty(),
 			"TR4 the word: %d coppers, and the cart is on the road" % cp, [prompt, purse() - p0, r1, carts.size()])
 	elif String(opt["way"]) in ["stand", "clear"]:
 		await _side_by_blows(sid, prompt)
@@ -279,7 +288,7 @@ func _played() -> void:
 			said.append(body())
 			print("NOTE card: %s" % body())
 		var r2 := riot().of_town(v, sid)
-		u.check(prompt.begins_with("[") and g0 - v.session.surfaces.goods_of(slot, &"grain") == 4 and purse() < p0 and r2["end"] == "given" and (r2["by"] as Array).has(TownRiot.person_of(v)) and String(said[4]).to_lower().contains("one more") and not str(said).contains("{"), "TR4 four sacks of his own and two bought: it is over, by him",
+		u.check(prompt.begins_with("[") and prompt.contains(own_name) and g0 - v.session.surfaces.goods_of(slot, &"grain") == 4 and purse() < p0 and r2["end"] == "given" and (r2["by"] as Array).has(TownRiot.person_of(v)) and String(said[4]).to_lower().contains("one more") and not str(said).contains("{"), "TR4 four sacks of his own and two bought: it is over, by him",
 			[prompt, g0, v.session.surfaces.goods_of(slot, &"grain"), purse() - p0, r2])
 	await D.click("leave")
 	await D.frames(400)
