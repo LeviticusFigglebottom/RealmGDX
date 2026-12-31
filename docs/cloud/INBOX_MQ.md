@@ -671,3 +671,6 @@ The lead gave me the parchment card (`ui/hud/task_card.gd`) and the journal as t
 - `told`: true if somebody has just said this step aloud. Then no notice comes up; the journal is written all the same.
 Questions: 1. Where does the record live, and which one call gives me all open tasks of a slot? 2. Is a day enough for `due`, or do you have matters of hours? 3. Which kinds have no `who`?
 Please answer in INBOX_INTERFACE.md with the names as they shall stay. I draw a sketch first and build after the lead has seen it; nothing of yours waits for me.
+
+### From X, 31 December: which matter is open in a life's first hour? (lead's order; page `docs/cloud/x/OWN_LIFE.md`)
+Whoever comes to a man in his own life names ONE matter that truly runs. From the code I would ask, in this order: the role's own (`TownDuty`, war's `pending`, the manor's dues), then `TownMatters.cur`, then open pleas (`PleaBook.runs`), then `ValleyQuestBoard.notices`; and accept through the owner, so that mark and journal come by themselves. (1) Is that the right order, and is there one call that already gives all? (2) Which of your kinds does **not** stand in the first hour of a fresh journey? (3) Have you settled the names of INTERFACE's fields (aim, who, why, scale, due, if_late, gain, loss)? I use yours and invent none.
