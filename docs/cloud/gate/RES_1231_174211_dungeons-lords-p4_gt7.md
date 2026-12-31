@@ -1,17 +1,139 @@
 # RES 1231_174211_dungeons-lords-p4_gt7
-- **in work, 1 to go**, GT7, 2026-12-31 18:10 UTC. claude/prod-dungeons-trial-p4 141b356d2. **Taken by GT7, 17:45 UTC: lords2:--only=blight_source,day_keeper,bandit_captain,house_founder,smuggler_queen,goblin_warchief, --games=old,new,out1,out2, --style=dodge, --halls=5, lords2:--only=rat_king,den_mother,bog_hag,hive_queen,gaoler, --games=old,new,out1,out2, --style=dodge, --halls=5.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-31 18:12 UTC. claude/prod-dungeons-trial-p4 141b356d2. **Taken by GT7, 17:45 UTC: lords2:--only=blight_source,day_keeper,bandit_captain,house_founder,smuggler_queen,goblin_warchief, --games=old,new,out1,out2, --style=dodge, --halls=5, lords2:--only=rat_king,den_mother,bog_hag,hive_queen,gaoler, --games=old,new,out1,out2, --style=dodge, --halls=5.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **2 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Lines of the tool
 
-`lords2:--only=blight_source,day_keeper,bandit_captain,house_founder,smuggler_queen,goblin_warchief --games=old,new,out1,out2 --style=dodge --halls=5` (still running)
+`lords2:--only=blight_source,day_keeper,bandit_captain,house_founder,smuggler_queen,goblin_warchief --games=old,new,out1,out2 --style=dodge --halls=5`
 ```
 TABLE blight_source { "old/dodge": 5, "new/dodge": 5, "out1/dodge": 5, "out2/dodge": 5 }
 TABLE day_keeper { "old/dodge": 5, "new/dodge": 5, "out1/dodge": 5, "out2/dodge": 5 }
 TABLE bandit_captain { "old/dodge": 5, "new/dodge": 5, "out1/dodge": 5, "out2/dodge": 5 }
 TABLE house_founder { "old/dodge": 5, "new/dodge": 5, "out1/dodge": 5, "out2/dodge": 5 }
 TABLE smuggler_queen { "old/dodge": 5, "new/dodge": 5, "out1/dodge": 5, "out2/dodge": 5 }
+TABLE goblin_warchief { "old/dodge": 5, "new/dodge": 5, "out1/dodge": 5, "out2/dodge": 5 }
+
+DUEL blight_source old/dodge hall 0 escort [1, 2]: won 41 s boss 0% hero 91% kit 0 taken 15
+DUEL blight_source new/dodge hall 0 escort [1, 2]: won 43 s boss 0% hero 91% kit 0 taken 16
+DUEL blight_source out1/dodge hall 0 escort [1, 2]: won 44 s boss 0% hero 76% kit 0 taken 17
+DUEL blight_source out2/dodge hall 0 escort [1, 2]: won 43 s boss 0% hero 91% kit 0 taken 16
+DUEL blight_source old/dodge hall 1 escort [1, 2]: won 51 s boss 0% hero 73% kit 0 taken 21
+DUEL blight_source new/dodge hall 1 escort [1, 2]: won 51 s boss 0% hero 73% kit 0 taken 21
+DUEL blight_source out1/dodge hall 1 escort [1, 2]: won 47 s boss 0% hero 91% kit 0 taken 18
+DUEL blight_source out2/dodge hall 1 escort [1, 2]: won 51 s boss 0% hero 73% kit 0 taken 21
+DUEL blight_source old/dodge hall 2 escort [1, 2]: won 56 s boss 0% hero 91% kit 0 taken 28
+DUEL blight_source new/dodge hall 2 escort [1, 2]: won 58 s boss 0% hero 84% kit 0 taken 30
+DUEL blight_source out1/dodge hall 2 escort [1, 2]: won 51 s boss 0% hero 100% kit 0 taken 23
+DUEL blight_source out2/dodge hall 2 escort [1, 2]: won 58 s boss 0% hero 84% kit 0 taken 30
+DUEL blight_source old/dodge hall 3 escort [1, 2]: won 48 s boss 0% hero 82% kit 1 taken 22
+DUEL blight_source new/dodge hall 3 escort [1, 2]: won 48 s boss 0% hero 56% kit 0 taken 22
+DUEL blight_source out1/dodge hall 3 escort [1, 2]: won 48 s boss 0% hero 56% kit 0 taken 22
+DUEL blight_source out2/dodge hall 3 escort [1, 2]: won 48 s boss 0% hero 56% kit 0 taken 22
+DUEL blight_source old/dodge hall 4 escort [1, 2]: won 60 s boss 0% hero 91% kit 0 taken 34
+DUEL blight_source new/dodge hall 4 escort [1, 2]: won 73 s boss 0% hero 77% kit 0 taken 44
+DUEL blight_source out1/dodge hall 4 escort [1, 2]: won 55 s boss 0% hero 89% kit 0 taken 25
+DUEL blight_source out2/dodge hall 4 escort [1, 2]: won 73 s boss 0% hero 77% kit 0 taken 44
+DUEL day_keeper old/dodge hall 0 escort [1, 2]: won 50 s boss 0% hero 62% kit 0 taken 25
+DUEL day_keeper new/dodge hall 0 escort [1, 2]: won 53 s boss 0% hero 78% kit 0 taken 25
+DUEL day_keeper out1/dodge hall 0 escort [1, 2]: won 55 s boss 0% hero 83% kit 0 taken 24
+DUEL day_keeper out2/dodge hall 0 escort [1, 2]: won 53 s boss 0% hero 78% kit 0 taken 25
+DUEL day_keeper old/dodge hall 1 escort [1, 2]: won 54 s boss 0% hero 54% kit 0 taken 33
+DUEL day_keeper new/dodge hall 1 escort [1, 2]: won 56 s boss 0% hero 78% kit 0 taken 35
+DUEL day_keeper out1/dodge hall 1 escort [1, 2]: won 52 s boss 0% hero 84% kit 0 taken 29
+DUEL day_keeper out2/dodge hall 1 escort [1, 2]: won 56 s boss 0% hero 78% kit 0 taken 35
+DUEL day_keeper old/dodge hall 2 escort [1, 2]: won 54 s boss 0% hero 100% kit 0 taken 29
+DUEL day_keeper new/dodge hall 2 escort [1, 2]: won 54 s boss 0% hero 100% kit 0 taken 29
+DUEL day_keeper out1/dodge hall 2 escort [1, 2]: won 53 s boss 0% hero 100% kit 0 taken 28
+DUEL day_keeper out2/dodge hall 2 escort [1, 2]: won 54 s boss 0% hero 100% kit 0 taken 29
+DUEL day_keeper old/dodge hall 3 escort [1, 2]: won 50 s boss 0% hero 90% kit 0 taken 27
+DUEL day_keeper new/dodge hall 3 escort [1, 2]: won 50 s boss 0% hero 90% kit 0 taken 27
+DUEL day_keeper out1/dodge hall 3 escort [1, 2]: won 50 s boss 0% hero 90% kit 0 taken 27
+DUEL day_keeper out2/dodge hall 3 escort [1, 2]: won 50 s boss 0% hero 90% kit 0 taken 27
+DUEL day_keeper old/dodge hall 4 escort [1, 2]: won 56 s boss 0% hero 100% kit 0 taken 29
+DUEL day_keeper new/dodge hall 4 escort [1, 2]: won 56 s boss 0% hero 100% kit 0 taken 29
+DUEL day_keeper out1/dodge hall 4 escort [1, 2]: won 46 s boss 0% hero 83% kit 0 taken 22
+DUEL day_keeper out2/dodge hall 4 escort [1, 2]: won 56 s boss 0% hero 100% kit 0 taken 29
+DUEL bandit_captain old/dodge hall 0 escort [1, 2]: won 47 s boss 0% hero 89% kit 0 taken 29
+DUEL bandit_captain new/dodge hall 0 escort [1, 2]: won 51 s boss 0% hero 80% kit 0 taken 33
+DUEL bandit_captain out1/dodge hall 0 escort [1, 2]: won 41 s boss 0% hero 83% kit 0 taken 25
+DUEL bandit_captain out2/dodge hall 0 escort [1, 2]: won 51 s boss 0% hero 80% kit 0 taken 33
+DUEL bandit_captain old/dodge hall 1 escort [1, 2]: won 46 s boss 0% hero 86% kit 0 taken 31
+DUEL bandit_captain new/dodge hall 1 escort [1, 2]: won 43 s boss 0% hero 89% kit 0 taken 27
+DUEL bandit_captain out1/dodge hall 1 escort [1, 2]: won 44 s boss 0% hero 82% kit 0 taken 25
+DUEL bandit_captain out2/dodge hall 1 escort [1, 2]: won 43 s boss 0% hero 89% kit 0 taken 27
+DUEL bandit_captain old/dodge hall 2 escort [1, 2]: won 53 s boss 0% hero 90% kit 0 taken 33
+DUEL bandit_captain new/dodge hall 2 escort [1, 2]: won 53 s boss 0% hero 90% kit 0 taken 33
+DUEL bandit_captain out1/dodge hall 2 escort [1, 2]: won 48 s boss 0% hero 89% kit 0 taken 28
+DUEL bandit_captain out2/dodge hall 2 escort [1, 2]: won 53 s boss 0% hero 90% kit 0 taken 33
+DUEL bandit_captain old/dodge hall 3 escort [1, 2]: won 45 s boss 0% hero 98% kit 0 taken 27
+DUEL bandit_captain new/dodge hall 3 escort [1, 2]: won 44 s boss 0% hero 98% kit 0 taken 27
+DUEL bandit_captain out1/dodge hall 3 escort [1, 2]: won 44 s boss 0% hero 98% kit 0 taken 27
+DUEL bandit_captain out2/dodge hall 3 escort [1, 2]: won 44 s boss 0% hero 98% kit 0 taken 27
+DUEL bandit_captain old/dodge hall 4 escort [1, 2]: won 34 s boss 0% hero 65% kit 0 taken 22
+DUEL bandit_captain new/dodge hall 4 escort [1, 2]: won 34 s boss 0% hero 65% kit 0 taken 20
+DUEL bandit_captain out1/dodge hall 4 escort [1, 2]: won 44 s boss 0% hero 100% kit 0 taken 25
+DUEL bandit_captain out2/dodge hall 4 escort [1, 2]: won 34 s boss 0% hero 65% kit 0 taken 20
+DUEL house_founder old/dodge hall 0 escort [1, 2]: won 193 s boss 0% hero 100% kit 0 taken 11
+DUEL house_founder new/dodge hall 0 escort [1, 2]: won 193 s boss 0% hero 100% kit 0 taken 11
+DUEL house_founder out1/dodge hall 0 escort [1, 2]: won 52 s boss 0% hero 97% kit 0 taken 20
+DUEL house_founder out2/dodge hall 0 escort [1, 2]: won 193 s boss 0% hero 100% kit 0 taken 11
+DUEL house_founder old/dodge hall 1 escort [1, 2]: won 47 s boss 0% hero 100% kit 0 taken 26
+DUEL house_founder new/dodge hall 1 escort [1, 2]: won 62 s boss 0% hero 94% kit 0 taken 35
+DUEL house_founder out1/dodge hall 1 escort [1, 2]: won 62 s boss 0% hero 94% kit 0 taken 35
+DUEL house_founder out2/dodge hall 1 escort [1, 2]: won 62 s boss 0% hero 94% kit 0 taken 35
+DUEL house_founder old/dodge hall 2 escort [1, 2]: won 47 s boss 0% hero 100% kit 0 taken 24
+DUEL house_founder new/dodge hall 2 escort [1, 2]: won 47 s boss 0% hero 95% kit 0 taken 21
+DUEL house_founder out1/dodge hall 2 escort [1, 2]: won 41 s boss 0% hero 100% kit 0 taken 16
+DUEL house_founder out2/dodge hall 2 escort [1, 2]: won 47 s boss 0% hero 95% kit 0 taken 21
+DUEL house_founder old/dodge hall 3 escort [1, 2]: won 44 s boss 0% hero 100% kit 0 taken 20
+DUEL house_founder new/dodge hall 3 escort [1, 2]: won 44 s boss 0% hero 100% kit 0 taken 20
+DUEL house_founder out1/dodge hall 3 escort [1, 2]: won 44 s boss 0% hero 100% kit 0 taken 20
+DUEL house_founder out2/dodge hall 3 escort [1, 2]: won 44 s boss 0% hero 100% kit 0 taken 20
+DUEL house_founder old/dodge hall 4 escort [1, 2]: won 60 s boss 0% hero 82% kit 0 taken 28
+DUEL house_founder new/dodge hall 4 escort [1, 2]: won 95 s boss 0% hero 93% kit 0 taken 46
+DUEL house_founder out1/dodge hall 4 escort [1, 2]: won 41 s boss 0% hero 80% kit 0 taken 17
+DUEL house_founder out2/dodge hall 4 escort [1, 2]: won 95 s boss 0% hero 93% kit 0 taken 46
+DUEL smuggler_queen old/dodge hall 0 escort [1, 2]: won 48 s boss 0% hero 63% kit 1 taken 29
+DUEL smuggler_queen new/dodge hall 0 escort [1, 2]: won 48 s boss 0% hero 63% kit 1 taken 29
+DUEL smuggler_queen out1/dodge hall 0 escort [1, 2]: won 35 s boss 0% hero 74% kit 0 taken 18
+DUEL smuggler_queen out2/dodge hall 0 escort [1, 2]: won 48 s boss 0% hero 63% kit 1 taken 29
+DUEL smuggler_queen old/dodge hall 1 escort [1, 2]: won 35 s boss 0% hero 54% kit 0 taken 17
+DUEL smuggler_queen new/dodge hall 1 escort [1, 2]: won 35 s boss 0% hero 54% kit 0 taken 17
+DUEL smuggler_queen out1/dodge hall 1 escort [1, 2]: won 35 s boss 0% hero 54% kit 0 taken 17
+DUEL smuggler_queen out2/dodge hall 1 escort [1, 2]: won 35 s boss 0% hero 54% kit 0 taken 17
+DUEL smuggler_queen old/dodge hall 2 escort [1, 2]: won 33 s boss 0% hero 63% kit 0 taken 18
+DUEL smuggler_queen new/dodge hall 2 escort [1, 2]: won 39 s boss 0% hero 54% kit 0 taken 22
+DUEL smuggler_queen out1/dodge hall 2 escort [1, 2]: won 33 s boss 0% hero 63% kit 0 taken 18
+DUEL smuggler_queen out2/dodge hall 2 escort [1, 2]: won 39 s boss 0% hero 54% kit 0 taken 22
+DUEL smuggler_queen old/dodge hall 3 escort [1, 2]: won 26 s boss 0% hero 69% kit 0 taken 14
+DUEL smuggler_queen new/dodge hall 3 escort [1, 2]: won 26 s boss 0% hero 69% kit 0 taken 14
+DUEL smuggler_queen out1/dodge hall 3 escort [1, 2]: won 26 s boss 0% hero 69% kit 0 taken 14
+DUEL smuggler_queen out2/dodge hall 3 escort [1, 2]: won 26 s boss 0% hero 69% kit 0 taken 14
+DUEL smuggler_queen old/dodge hall 4 escort [1, 2]: won 36 s boss 0% hero 56% kit 1 taken 20
+DUEL smuggler_queen new/dodge hall 4 escort [1, 2]: won 36 s boss 0% hero 56% kit 1 taken 20
+DUEL smuggler_queen out1/dodge hall 4 escort [1, 2]: won 36 s boss 0% hero 56% kit 1 taken 20
+DUEL smuggler_queen out2/dodge hall 4 escort [1, 2]: won 36 s boss 0% hero 56% kit 1 taken 20
+DUEL goblin_warchief old/dodge hall 0 escort [1, 2]: won 45 s boss 0% hero 60% kit 0 taken 25
+DUEL goblin_warchief new/dodge hall 0 escort [1, 2]: won 45 s boss 0% hero 76% kit 0 taken 19
+DUEL goblin_warchief out1/dodge hall 0 escort [1, 2]: won 44 s boss 0% hero 76% kit 0 taken 23
+DUEL goblin_warchief out2/dodge hall 0 escort [1, 2]: won 45 s boss 0% hero 76% kit 0 taken 19
+DUEL goblin_warchief old/dodge hall 1 escort [1, 2]: won 39 s boss 0% hero 67% kit 0 taken 22
+DUEL goblin_warchief new/dodge hall 1 escort [1, 2]: won 40 s boss 0% hero 67% kit 0 taken 23
+DUEL goblin_warchief out1/dodge hall 1 escort [1, 2]: won 40 s boss 0% hero 67% kit 0 taken 23
+DUEL goblin_warchief out2/dodge hall 1 escort [1, 2]: won 40 s boss 0% hero 67% kit 0 taken 23
+DUEL goblin_warchief old/dodge hall 2 escort [1, 2]: won 57 s boss 0% hero 68% kit 0 taken 28
+DUEL goblin_warchief new/dodge hall 2 escort [1, 2]: won 86 s boss 0% hero 66% kit 0 taken 31
+DUEL goblin_warchief out1/dodge hall 2 escort [1, 2]: won 45 s boss 0% hero 98% kit 0 taken 26
+DUEL goblin_warchief out2/dodge hall 2 escort [1, 2]: won 86 s boss 0% hero 66% kit 0 taken 31
+DUEL goblin_warchief old/dodge hall 3 escort [1, 2]: won 55 s boss 0% hero 82% kit 0 taken 31
+DUEL goblin_warchief new/dodge hall 3 escort [1, 2]: won 55 s boss 0% hero 82% kit 0 taken 31
+DUEL goblin_warchief out1/dodge hall 3 escort [1, 2]: won 55 s boss 0% hero 82% kit 0 taken 31
+DUEL goblin_warchief out2/dodge hall 3 escort [1, 2]: won 55 s boss 0% hero 82% kit 0 taken 31
+DUEL goblin_warchief old/dodge hall 4 escort [1, 2]: won 47 s boss 0% hero 61% kit 0 taken 28
+DUEL goblin_warchief new/dodge hall 4 escort [1, 2]: won 68 s boss 0% hero 50% kit 0 taken 38
+DUEL goblin_warchief out1/dodge hall 4 escort [1, 2]: won 40 s boss 0% hero 100% kit 0 taken 22
+DUEL goblin_warchief out2/dodge hall 4 escort [1, 2]: won 68 s boss 0% hero 50% kit 0 taken 38
 ```
 
 `lords2:--only=rat_king,den_mother,bog_hag,hive_queen,gaoler --games=old,new,out1,out2 --style=dodge --halls=5`
@@ -131,3 +253,4 @@ none
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
 | lords2 -- --only=rat_king,den_mother,bog_hag,hive_queen,gaoler --games=old,new,out1,out2 --style=dodge --halls=5 | 141b356d2 | pass | 716 | 4.0 | 0 |
+| lords2 -- --only=blight_source,day_keeper,bandit_captain,house_founder,smuggler_queen,goblin_warchief --games=old,new,out1,out2 --style=dodge --halls=5 | 141b356d2 | pass | 923 | 5.0 | 0 |
