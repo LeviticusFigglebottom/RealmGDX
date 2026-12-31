@@ -51,6 +51,7 @@ func _run() -> void:
 		quit(1)
 		return
 	v = p.v
+	v._mount_ai_stack(true)                             # headless boots without the first town's bodies, and a sound would stand beside nobody
 	v.sound_bank.enforce_cue_cooldown_in_headless = true
 	g.host = v
 	v.set_live_weather("clear")
