@@ -1057,7 +1057,7 @@
   }
  },
  "bells": {
-  "doc": "houses: buildings that carry a bell, best first. hours: which hours are struck and how (count: the hour's number; three: three strokes thrice, the village's). patterns: [bell or toll (a leathered clapper), pitch of each stroke, seconds after it, rounds, seconds between rounds]. No two alike (test).",
+  "doc": "houses: buildings that carry a bell, best first. hours: which hours are struck and how (count: the hour's number; three: three strokes thrice, the village's). patterns: [bell or toll (a leathered clapper), pitch of each stroke, seconds after it, rounds, seconds between rounds]. No two alike (test). hour_top_db: a bell that only tells the hour is never louder than this at his ear, right under it as well; one that calls is.",
   "houses": [
    "cathedral",
    "temple",
@@ -1090,6 +1090,7 @@
   },
   "home_size": "small",
   "height_m": 11.0,
+  "hour_top_db": -9.0,
   "hours": {
    "small": {
     "6": "three",

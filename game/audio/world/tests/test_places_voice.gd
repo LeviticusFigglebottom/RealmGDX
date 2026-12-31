@@ -331,6 +331,32 @@ func _play() -> void:
 	await _go(0.5)
 	_check(layer.place == "under:hollowbone", "Hollowbone is not any barrow")
 
+	# Among houses: a quiet bed of a few, and no throat in it.
+	f.place = SoundFacts.TOWN
+	f.biome = "temperate_meadow"
+	f.town_near = 1.0
+	f.town_people = 180
+	f.hour = 10.0
+	await _go(3.0)
+	await _ready_streams()
+	await _go(16.0)
+	var bed: Dictionary = layer.row()["loops"]
+	_check(bed.size() <= 4 and bed.has("town_air"), "in a town at ten in the morning the bed is %s" % bed)
+	_check(not PlacesRule.new().doc["layers"].values().any(func(r: Dictionary) -> bool: return String(r["cue"]) in ["pl_town_day", "pl_town_market", "pl_town_evening", "pl_town_night"]), "no layer is a town's talk without a talker")
+	layer.rule.rule["town_loops"] = 10
+	await _go(16.0)
+	_check((layer.row()["loops"] as Dictionary).size() > 4, "planted: without the town's own cap the meadow sings in the market place: %s" % layer.row()["loops"])
+	layer.rule.rule["town_loops"] = 4
+	f.town_near = 0.0
+	f.talking = true
+	heard.clear()
+	await _go(40.0)
+	_check(_songs() == 0, "under a talk no bird begins")
+	f.talking = false
+	await _go(60.0)
+	_check(_songs() > 0, "and after it they do")
+	f.town_people = 0
+
 	# What it costs.
 	f.place = SoundFacts.OPEN
 	f.biome = "jungle"

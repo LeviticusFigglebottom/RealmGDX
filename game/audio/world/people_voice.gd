@@ -249,7 +249,7 @@ func play(c: StringName, base: String, pos: Vector3, opt := {}) -> Dictionary:
 	var out: Dictionary
 	var st: AudioStream = _streams[cue]
 	if bool(k.get("far", false)):
-		out = _play_far(c, cue, st, pos, db, pitch, d, reach, float(k.get("unit", 10.0)), slot, shut_in)
+		out = _play_far(c, cue, st, pos, db, pitch, d, reach, float(k.get("unit", 10.0)), slot, shut_in, float(opt.get("top_db", 3.0)))
 	elif bank != null:
 		var unit_db := 20.0 * log(float(k.get("unit", 2.5)) / 2.5) / log(10.0)
 		out = bank.play_3d(StringName(cue), pos, SoundBank.BUS_SFX, 0, slot, pitch, db + unit_db, reach)
@@ -322,7 +322,7 @@ func voices() -> int:
 	return n
 
 
-func _play_far(c: StringName, cue: String, st: AudioStream, pos: Vector3, db: float, pitch: float, d: float, reach: float, unit: float, slot: int, shut_in: bool) -> Dictionary:
+func _play_far(c: StringName, cue: String, st: AudioStream, pos: Vector3, db: float, pitch: float, d: float, reach: float, unit: float, slot: int, shut_in: bool, top_db := 3.0) -> Dictionary:
 	var idx := _far_player(c == &"bell", pitch)
 	if idx < 0:
 		refused["voices"] += 1
@@ -334,6 +334,7 @@ func _play_far(c: StringName, cue: String, st: AudioStream, pos: Vector3, db: fl
 	p.volume_db = clampf(db, -80.0, 12.0)
 	p.pitch_scale = clampf(pitch, 0.25, 4.0)
 	p.unit_size = unit
+	p.max_db = top_db                                # so loud at the most, right beside it
 	p.max_distance = reach
 	p.attenuation_filter_cutoff_hz = cut_hz(d, reach, shut_in)
 	if p.is_inside_tree():
@@ -1164,7 +1165,7 @@ func ring(pattern: String, t: Dictionary, count := 0) -> bool:
 	var at: Vector3 = t["bell"]
 	var way := facts.pos.distance_to(at) / float(cfg.get("speed_of_sound", 343.0))
 	for s: Array in strokes:
-		later(way + float(s[0]), &"bell", "pe_%s_%s" % [row[0], t["size"]], at, {"pitch": s[1]})
+		later(way + float(s[0]), &"bell", "pe_%s_%s" % [row[0], t["size"]], at, {"pitch": s[1], "top_db": float(b.get("hour_top_db", -9.0)) if hour else 3.0})
 	if not hour:
 		caption("bell_" + pattern, at, way)
 		if pattern in ["alarm", "siege"]:

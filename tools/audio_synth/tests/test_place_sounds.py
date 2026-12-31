@@ -129,7 +129,7 @@ def test_the_loudest_weather_does_not_clip():
         for p in BIOMES:
             x = m.facts(D, {"hour": 14.0, "wind": 1.0, "rain": 0.95 if w in ("storm", "blizzard") else 0.0, "temp": -5.0 if w == "blizzard" else 25.0,
                             "woods": 1.0, "town": 1.0, "people": 300}, 3.0) | {"gust": 1.3}
-            top[p, w] = sum(g * float(np.max(np.abs(m.sound(D["layers"][n]["cue"])))) for n, g in m.heard(D, m.gains(D, p, x, "summer", w)).items())
+            top[p, w] = sum(g * float(np.max(np.abs(m.sound(D["layers"][n]["cue"])))) for n, g in m.heard(D, m.gains(D, p, x, "summer", w), x["town"]).items())
     worst = max(top, key=top.get)                     # where all peaks together would be highest: that one is mixed and measured
     for p, w in (worst, ("jungle", "storm"), ("coastal_cliffs", "storm")):
         rain = 0.95 if w in ("storm", "blizzard") else 0.0
