@@ -1,4 +1,4 @@
-# Result 1231_202600_slopes-mats2-p4_gt4 (final)
+# Result 1231_202600_slopes-mats2-p4_gt4 (FINAL)
 - branch: claude/prod-slopes-probe2; run on 4c6cce54; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
 

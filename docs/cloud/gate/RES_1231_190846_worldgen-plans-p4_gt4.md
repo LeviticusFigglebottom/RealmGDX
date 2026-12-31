@@ -1,4 +1,4 @@
-# Result 1231_190846_worldgen-plans-p4_gt4 (final)
+# Result 1231_190846_worldgen-plans-p4_gt4 (FINAL)
 - branch: claude/prod-worldgen-five-try14-p4; run on 6ab138cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 4 pass, 1 not green; SCRIPT ERROR 1
 

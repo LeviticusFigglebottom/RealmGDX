@@ -1,4 +1,4 @@
-# Result 1231_185245_dungeons-t16-p4_gt4 (final)
+# Result 1231_185245_dungeons-t16-p4_gt4 (FINAL)
 - branch: claude/prod-dungeons-trial16-p4; run on 8e309001; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 2 pass, 0 not green; SCRIPT ERROR 0
 

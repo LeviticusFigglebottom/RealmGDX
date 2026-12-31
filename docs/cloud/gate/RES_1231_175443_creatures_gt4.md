@@ -1,4 +1,4 @@
-# Result 1231_175443_creatures_gt4 (final)
+# Result 1231_175443_creatures_gt4 (FINAL)
 - branch: claude/prod-creatures-p4; run on e8b0d16f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 0 not green; SCRIPT ERROR 0
 
