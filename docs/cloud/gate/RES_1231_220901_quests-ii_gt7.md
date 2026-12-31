@@ -1,7 +1,10 @@
 # RES 1231_220901_quests-ii_gt7 (FINAL)
-- **FINAL**, GT7, 2026-12-31 22:23 UTC. claude/prod-quests-p4 a741b1bf1. **Taken by GT7, 22:13 UTC: test_to_the_crag, test_talk_scenes.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-31 22:24 UTC. claude/prod-quests-p4 a741b1bf1. **Taken by GT7, 22:13 UTC: test_to_the_crag, test_talk_scenes.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+**test_to_the_crag is green on a741b1bf1** (251 s); on 1e4043fb0 they had seen him at TC3.
+**test_talk_scenes: one row red of the seven of 094956133,** TS6 "Escape leaves at once": the page did not shut (first value false); where it goes on is right.
 
 ## Red
 - `test_talk_scenes` rc 1, 127 s, 0 SCRIPT ERROR, peak 6014 MB, 1 beside at start

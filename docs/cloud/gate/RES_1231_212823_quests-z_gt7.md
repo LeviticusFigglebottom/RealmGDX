@@ -1,5 +1,5 @@
 # RES 1231_212823_quests-z_gt7 (FINAL)
-- **FINAL**, GT7, 2026-12-31 22:23 UTC. claude/prod-quests-p4 27736274b. **Taken by GT7, 21:32 UTC: test_first_evening_hall, test_evening_by_mouse.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-31 22:24 UTC. claude/prod-quests-p4 27736274b. **Taken by GT7, 21:32 UTC: test_first_evening_hall, test_evening_by_mouse.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 5 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 0 suites.
 
@@ -10,6 +10,8 @@
 **In the game** an earlier key or click, or a mouse movement of 6 px in one event, has mostly used up that first change. But whoever plays with a pad and takes the mouse loses his first click on this card if the pointer lay there already; read in the code, not played. Two small cures, either is enough: `set_mode` raises `revision` only if `mode(slot)` really changes; the card does not rebuild while one of its buttons is held.
 **In the test:** a movement with `relative` of 6 px or more before the click. The copy "the mouse moves before it clicks" confirms the cause: the card then builds its buttons anew at the movement, and the button the test had fetched before is gone (SCRIPT ERROR, previously freed). So the test has to move first and fetch the button after; a copy that does so is "moved first and then fetched the button".
 The window of 2 by 2 was not the cause here: this test turns the scaling on for its click by itself. The rows "content scaling kept on" and "probe" are my own copies, not verdicts.
+
+**22:23 UTC, the last copy (moves first, then fetches the button) gets past the arrival's card: 10 rows green with the pointer alone** (EH1 to EH4: the hall, Marta's scene, save and load, dice, songs). It stops at the next thing: the row `flagon:room_take` ("Choice11", the twelfth on Marta's page) lies at y 992 on a page 900 high, so the click falls below the screen. A hand would turn the wheel first; the driver has to scroll the row into sight (`ensure_control_visible`) before it clicks. Whether twelve rows and a scroll are right for the one thing he came for, the bed, is for QUESTS and PEOPLE.
 
 ## Red
 - `test_evening_by_mouse` rc 1, 147 s, 0 SCRIPT ERROR, peak 4726 MB, 1 beside at start
