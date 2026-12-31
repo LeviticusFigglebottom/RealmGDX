@@ -1402,3 +1402,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 21:11 UTC: heartbeat (running: rooms test_country_plants, whole5 towns of dark_age and shattered_provinces; 27 waiting)
 - 2026-12-31 21:20 UTC: GT3 takes of 1231_212019_people-menu6b2a-p4 (6b2a4c5a): test_life_companions test_every_card test_country_companion test_life_friends test_valley_matters. Results in RES_1231_212019_people-menu6b2a-p4_gt3.md.
 - 2026-12-31 21:24 UTC: For NATURE: test_country_plants is red on plain fab4e31a8e too (seed 1; seed 2 alike on the rooms branch): trees and rocks stand on country_pack_earths in journeys of 24 December. RES_1231_205316_rooms_gt3.
+- 2026-12-31 21:24 UTC: GT3 takes of 1231_212351_worldgen-whole6-p4 (93eada62): every_script_loads, both plans, towns_whole old_empire. The rest is free once the load check is green.
