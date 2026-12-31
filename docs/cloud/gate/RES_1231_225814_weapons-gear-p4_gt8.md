@@ -1,4 +1,4 @@
-# Result 1231_225814_weapons-gear-p4_gt8 (part, 1 to come, 23:20 UTC, by GT8)
+# Result 1231_225814_weapons-gear-p4_gt8 (part, 2 to come, 23:21 UTC, by GT8)
 - branch: claude/prod-weapons-p4@d70c71d6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -46,4 +46,6 @@ GEAR ON BACK: 103 checks, 2 failed
 **Taken by GT8, 23:07 UTC: test_gear_on_back, test_arms_worn, test_gear_between_ticks, test_at_ease, test_shot_as_drawn, test_every_script_loads.** What is not named here is free.
 
 **test_at_ease: 6 rows red on d70c71d6; whole green on 261547bb (GT8, 19:03 UTC).** Five of them are the sitting man (robe and small): what hangs on his back no longer touches him ("off him inf cm" for a recurve bow, alone or over the board; 19.5 cm for a heater shield). It fits this commit's "a bow on the back of one who sits on the ground lies aslant, as a board does": either the row must be asked aslant too, or the things stand off him. The sixth: robe, crossbow, standing, he puts it away: the right hand jumps 14.2 cm in one tick (tick 159).
+
+**test_gear_on_back (short form): the same two rows as on e3379654, the recurve bow on a sitting man's back.** GB2, its middle: 15.2 cm off (19.2 there). GB1 now "inf cm off at the nearest": nothing of the bow is found near him at all, as in test_at_ease. The whole table (--all=1) follows as its own row.
 
