@@ -1340,3 +1340,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 18:01 UTC: GT3 takes of 1231_175819_dungeons-refuge-p4 (e97fa1a4): test_db_barrow_refuge test_db_barrow_king test_barrow_halls test_db_barrow_traps. Results in RES_1231_175819_dungeons-refuge-p4_gt3.md.
 - 2026-12-31 18:05 UTC: GT3 takes of 1231_180446_nature (4bfeb773): test_dg_bodies_b. Results in RES_1231_180446_nature_gt3.md.
 - 2026-12-31 18:07 UTC: GT3 takes 1231_180618_dungeons-middling-p4 whole (4f2c7540): duel2 a to e.
+- 2026-12-31 18:11 UTC: GT3 takes 1231_181045_dungeons-film-p4, both commits.
