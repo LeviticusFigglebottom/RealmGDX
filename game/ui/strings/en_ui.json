@@ -3231,6 +3231,8 @@
     "notice.a_life_saved": "A life saved",
     "notice.mercy_shown": "Mercy shown",
     "notice.a_fight_won": "A fight won",
+    "notice.lord_down": "{hero} has brought down {lord}, at {place}.",
+    "notice.lord_relic": "{hero} now holds {relic}.",
     "notice.a_fight_lost": "A fight lost",
     "notice.a_new_companion": "A new companion",
     "notice.fire_fought": "Fire fought",

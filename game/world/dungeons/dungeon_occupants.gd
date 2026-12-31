@@ -259,8 +259,9 @@ static func _post_a_guard(occupants: Array, refuge: Dictionary, cells_by_room: D
 	var bd := INF
 	for q: Vector3i in cells_by_room.get(StringName(host), cells_by_room.get(host, [])):
 		var d := Vector2(q.x - door.x, q.z - door.z).length()
-		if d >= float(GUARD_VOX[0]) and d <= float(GUARD_VOX[1]) and Vector3(q).distance_to(Vector3(ent)) >= ENTRANCE_CLEAR_VOX and d < bd:
-			bd = d
+		var near_ent := maxf(0.0, 96.0 - Vector3(q).distance_to(Vector3(ent)))      # (nobody is to be met at the foot of the stair if there is room)
+		if d >= float(GUARD_VOX[0]) and d <= float(GUARD_VOX[1]) and Vector3(q).distance_to(Vector3(ent)) >= ENTRANCE_CLEAR_VOX and d + near_ent * 4.0 < bd:
+			bd = d + near_ent * 4.0
 			best = q
 	if best.x < 0:
 		return

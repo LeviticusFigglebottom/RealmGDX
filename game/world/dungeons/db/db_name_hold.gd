@@ -81,10 +81,10 @@ func _draw_ring() -> void:
 	_ring.name = "NameRing"
 	_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	(cap as Control).add_child(_ring)
-	_ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var ring := _ring                          # (it is drawn once more after it has been let go)
 	ring.draw.connect(func() -> void:
 		var c := ring.size * 0.5
-		var r := maxf(ring.size.x, ring.size.y) * 0.5 + 5.0
-		ring.draw_arc(c, r, 0.0, TAU, 40, Color(0.0, 0.0, 0.0, 0.55), 5.0, true)
-		ring.draw_arc(c, r, -PI * 0.5, -PI * 0.5 + TAU * clampf(held_s / HOLD_S, 0.0, 1.0), 40, Color(String((DbBarrow.text().get("lord", {}) as Dictionary).get("ring", "white"))), 3.0, true))
+		var r := maxf(ring.size.x, ring.size.y) * 0.5 + 6.0
+		ring.draw_arc(c, r, 0.0, TAU, 40, Color(0.0, 0.0, 0.0, 0.7), 6.0, true)
+		ring.draw_arc(c, r, -PI * 0.5, -PI * 0.5 + TAU * clampf(held_s / HOLD_S, 0.0, 1.0), 40, Color(String((DbBarrow.text().get("lord", {}) as Dictionary).get("ring", "white"))), 3.5, true))

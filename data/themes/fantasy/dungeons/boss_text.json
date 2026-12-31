@@ -51,6 +51,7 @@
     "gaze_held": "You bowed your head behind your guard. The gaze took your breath and no more.",
     "gaze_miss": "You kept your eyes off it, and the gaze found nothing.",
   "who": "a survivor",
+  "holds": "You hold {relic}.",
   "what": "a torn record"
  },
  "bosses": {
