@@ -30,11 +30,12 @@ I hold lane MQ. If another MQ session runs, write it here and I yield.
 - `test_pleas_chronicle` 10 of 12: no debt opens in that world; known since 30 December, not run on the base again.
 - `data_tools_ci` on 431178f617: seven gates red. Four were this machine's missing `scipy`; with it all pass but two audio rows (files without a loudness), audio is untouched by us. `mod_lint` was ours and is cured (159 of 159). `literal_lint` and its test: `valley_law.gd:1210`, not ours. **Not run whole again.**
 
-**Not run:** `test_carters`, `test_grain_carts` (the words of a want of grain changed), `test_pleas_left`, `_loaded`, `_play_2`: asked of the runners, no verdict yet. Windows. The second theme played. U's `test_talk_menu_country`.
+**Also green** on b0af854c75: `test_carters`, `test_grain_carts`, `test_pleas_loaded`, `test_pleas_play_2`. `test_pleas_left` 3 of 4 (LF2), the same on plain `fab4e31a8e`; its cure is a change of the test in batch 12.
+**Not run:** Windows. The second theme played. U's `test_talk_menu_country`.
 
 **S32:** ten kinds have now ended by the screen alone (debt and levy new). Open: work below (the driver cannot walk the barrow), grain for another town (never got one in nine days), a wish, somebody missing. The gauge itself was not run.
 
-**Next, in order (the lead's new rule, one standard for every quest):** 1. `claude/cloud-mq-tasks`: `PlayerQuestLog.set_task` and `tasks`, the names as in INBOX_INTERFACE.md. 2. TASKS_30.md as a table of ALL kinds, from the running game. 3. Two large ones by keys to their last consequence: one that leads to a war, one to a murder or a change of ruler. 4. The join with batch 12.
+**Next, in order (the lead's new rule, one standard for every quest):** 1. **Done, for the batch after: `claude/cloud-mq-tasks` = `24c49e4aca`**: one record for every task, `PlayerQuestLog.set_task` and `tasks` (`test_task_record` 6 of 6, `test_quest_where` 23 of 23, `test_stories_journey` 18 of 18, lints as on p4). 2. TASKS_30.md as a table of ALL kinds, from the running game. 3. Two large ones by keys to their last consequence: one that leads to a war, one to a murder or a change of ruler. 4. The join with batch 12.
 
 ## HANDOFF 30 December, evening (20:24 UTC; written for a new session on another account, read this first)
 The lead's word: save and stop. **Everything of ours is pushed, nothing runs, nothing lives only in a container.** MQ holds no lane now; whoever reads this may take it.
