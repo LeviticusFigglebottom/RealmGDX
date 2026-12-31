@@ -16,6 +16,7 @@ extends SceneTree
 ##   TW22 a cry never waits: it is there at once, what stood unread comes again after it, a second cry on its heels is not kept
 ##   TW23 a line that is true only for a while and is no longer so when its turn comes is not said; planted, it is
 ##   TW24 what a cry pushes aside comes back once at most, and not at all when it has stood for two seconds; planted, it comes every time
+##   TW25 four lines in one moment (a first theft): none is lost, and a hint gives way before what has happened; planted, one is lost
 ##   TW5 planted: without the waiting the long line is never seen again
 ## godot --headless --path game --script res://tests/ui/test_toast_whole.gd
 
@@ -296,6 +297,25 @@ func _run() -> void:
 		_ok(_all(p).contains("gate") == planted and _all(p).contains("bell"), "TW24 %s" % ("planted: what has stood for two seconds comes again" if planted else "what has stood for two seconds does not come again; what has not does"), str(p))
 	HudT.planted_comes_back = false
 	hud.set_blade(false, 99.0)
+	for planted: bool in [false, true]:
+		HudT.planted_fourth_lost = planted
+		hud.forget_toasts()
+		hud.set_blade(false, 99.0)
+		hud._status_toast_timer = 0.0
+		var saw := "Maelis saw you. The cry reaches Sergeant Pike of the watch, who will come for you."
+		var eye := "The eye shows whether you are seen. Shut: by nobody."
+		hud.show_toast(saw)
+		hud.show_toast(eye, 7.0)
+		hud.note_hint(eye)
+		hud.show_toast("Sergeant Pike of the watch is asking after you.")
+		hud.show_toast("Harl: Thief! Stop, thief!")
+		var there := hud._status_toast_lbl.text.contains("Maelis saw you")
+		p = await _panels(hud)
+		if planted:
+			_ok(not there and not _all(p).contains("Maelis saw you"), "TW25 planted, as it was: the line that matters is pushed off for good", str(p))
+		else:
+			_ok(there and _all(p).contains(eye), "TW25 four lines in one moment: who saw him stays, the hint gives way and comes after", str(p))
+	HudT.planted_fourth_lost = false
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()
 	quit(0 if _bad == 0 else 1)

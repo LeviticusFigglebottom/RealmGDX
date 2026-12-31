@@ -90,6 +90,7 @@ var selected := -1
 
 var _root: PanelContainer
 var _row: HBoxContainer
+static var planted_old_head := false   # tests only: the head is measured as it stood before
 var _column: VBoxContainer
 var _head: Container
 var _body: HBoxContainer
@@ -461,6 +462,10 @@ func _fit() -> void:
 	_choice_scroll.custom_minimum_size = Vector2(choice_w, one_line)
 	_more.visible = false
 	_root.custom_minimum_size = Vector2(w, 0.0)
+	# The head is as high as its last layout; laid out at this width first, or the list pays for lines the head no longer has.
+	if not planted_old_head:
+		_head.size.x = inner_w - side
+		_head.notification(Container.NOTIFICATION_SORT_CHILDREN)
 	var head_h: float = _column.get_combined_minimum_size().y - one_line
 	var words_h: float = float(_text.get_content_height())
 	if words_h <= 1.0:

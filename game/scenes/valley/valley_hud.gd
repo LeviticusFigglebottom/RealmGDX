@@ -1256,9 +1256,12 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 			toasts_stacked += 1
 			var lines := Array(_status_toast_lbl.text.split("\n"))
 			lines.push_front(text)
-			var top := lines.slice(0, TOAST_STACK)
-			while top.size() > 1 and _toast_rows("\n".join(PackedStringArray(top))) > TOAST_LINES:
-				var off := String(top.pop_back())
+			var top := lines
+			if planted_fourth_lost:
+				top = lines.slice(0, TOAST_STACK)
+			while top.size() > TOAST_STACK or top.size() > 1 and _toast_rows("\n".join(PackedStringArray(top))) > TOAST_LINES:
+				var h := top.find(_hint) if _hint != "" else -1          # what teaches gives way before what has happened
+				var off := String(top.pop_at(h)) if h > 0 else String(top.pop_back())
 				if not planted_cut:
 					_steps_back(off)
 			text = "\n".join(PackedStringArray(top))
@@ -1346,6 +1349,7 @@ static var planted_late := false       # tests only: it waits its turn like any 
 ## What can be seen of a place (a web across the way, a husk under the roof), said the common way right after this: with a blade at work it
 ## steps back for whatever happens, and is told after that.
 var _hint := ""
+static var planted_fourth_lost := false # tests only: a fourth line pushes the oldest off for good
 static var planted_hint_stays := false # tests only: it holds the panel until it is read, and his own deed waits behind it
 
 

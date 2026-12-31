@@ -215,3 +215,4 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if not bool(th.get("eye_told", false)):
 		th["eye_told"] = true
 		(hud as ValleyHUD).show_toast(word("eye_first"), 7.0)
+		(hud as ValleyHUD).note_hint(word("eye_first"))

@@ -103,7 +103,7 @@ func _go() -> void:
 	_shut()
 	await h.settle(6)
 	var line := ValleyOrientation.of(v)
-	var beat := line.card_beat()
+	var beat: Dictionary = line.card_beat()
 	print("  INFO the line: %s" % str(beat.get("step_id", "none")))
 	await _clear()
 

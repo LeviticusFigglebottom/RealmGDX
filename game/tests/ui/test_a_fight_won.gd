@@ -41,7 +41,7 @@ func _initialize() -> void:
 		u.check(all.contains("Beornoth Under-Lord fell at the Hollowbone Barrow, by the hand of Wynn Ashby."), "FW2 who fell, where, and by whom", all)
 		u.check(all.contains("Wynn Ashby carries the ") and not all.contains("[") and not all.contains("Traveller") and not all.contains("{"), "FW2 no handle, no name in brackets", all)
 	var data := CraftingData.new()
-	var it := GearMaker.make(data, "wpn.arming_sword", GearMaker.context(null, 1000))
+	var it := GearMaker.make(data, "wpn.short.dagger", GearMaker.context(null, 1000))
 	var plain := GearCatalog.title(it)
 	it.record_slay(data, "Beornoth Under-Lord", 10, 1, 1000, "Traveller 0", "the Hollowbone Barrow")
 	u.check(it.display_name.contains("(Slew "), "FW4 the record itself keeps the deed in the name", it.display_name)

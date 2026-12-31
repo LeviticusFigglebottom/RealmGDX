@@ -223,7 +223,7 @@ static func title(it: ItemModel) -> String:
 	if it.custom_name == "":               # "(Slew ..., yr 1)": the deed is told on its card (ItemCard.story), not in its name
 		var deed := n.find(" (Slew ")
 		if deed > 0:
-			n = n.left(deed)
+			n = n.left(deed).to_lower()          # (the naming that added the deed set every word in capitals)
 	return SpellBinding.titled(it, n.substr(0, 1).to_upper() + n.substr(1)) if n != "" else "Something"   # cloud SK magic: with the spell bound in it
 
 
