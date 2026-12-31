@@ -4,6 +4,7 @@ extends SceneTree
 ## jobs: [{"id", "species", "outfits": [], "coat", "poses": [[clip, phase], ...]}]. Writes <id>.json and <id>.png.
 
 func _initialize() -> void:
+	quit(1)                                # what fails below ends the run, red; without this Godot would idle on for ever
 	var out := ""
 	var jobs: Array = []
 	for s: String in OS.get_cmdline_user_args():
