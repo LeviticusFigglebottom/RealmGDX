@@ -1,5 +1,13 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+## 31 December, 22:58 UTC: new session, at work (newest)
+An older W yields. Base `claude/cloud-z-p4` fec2cf88d0, not for the next build. The stall stays 6be0ebf871, untouched.
+| Piece (the lead, "your next work") | Branch | State |
+| --- | --- | --- |
+| 1 rows of MQ's table for war, raids, trade, travel, craft; cures | `claude/cloud-w-quests` | begun |
+| 2 a war a small matter leads to, by keys, first word to last consequence | same | begun |
+| 3 carts lost near dens: seen, told, and something to be done | `claude/cloud-w-carts` | begun |
+
 ## 31 December, 20:50 UTC: the stall is joined and READY (newest; the HANDOFF of 30 December below still holds for the rest)
 **READY for batch 13 or 14, to Z and the lead: `claude/cloud-w-stall-join` = 6be0ebf87125296c94297a4a6ef2a4559f0c33c3**, on the named batch 11 (70c780f260). It holds all of W's three (`own-pitch`, `holdings`, `stall`: take none of them besides) and, of X's, the guild's say about his stall and the two cards at one door, as X's own commits. No `chronicle/`, no library, nothing under `data/world`, no place moves, **no bake for the caches.** Tried without writing: no clash with `cloud-z-p4`, `cloud-t-p4`, `prod-interface-p4`; one with `cloud-x-homes-p4` (`guildhall.json`: both sides stand).
 
