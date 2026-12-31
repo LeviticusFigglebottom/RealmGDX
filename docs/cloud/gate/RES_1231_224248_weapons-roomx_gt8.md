@@ -1,4 +1,4 @@
-# Result 1231_224248_weapons-roomx_gt8 (part, 1 to come, 23:05 UTC, by GT8)
+# Result 1231_224248_weapons-roomx_gt8 (part, 1 to come, 23:06 UTC, by GT8)
 - branch: claude/prod-weapons-p8@aa85623f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -61,4 +61,6 @@ TALL FOE IN HALL: 7 checks, 2 failed
 **test_tall_foe_in_hall: the same two TF2 rows with the same numbers as on room9.**
 
 **test_room_lens_places: the same five rows red, and worse than on room9 in every place.** RP1, cut above the hips: cottage 162 of 1310 ticks (82 there), flagon 243 of 1765 (95 of 1895), home 252 of 1018 (129 of 1091), delve 200 of 9497 (123 of 16,582). RP3, home: a wall nearer than 0.8 m in 19 % (15 %). Together with test_room_lens: this step went the wrong way.
+
+**test_tight_camera: 3 red (TC1), one on room9 (GT9).** In the shafts his head comes to 0.43 to 0.49 m before the lens and is not drawn in 15 to 19 of 24 looks, where it was 2 of 24 on room9.
 
