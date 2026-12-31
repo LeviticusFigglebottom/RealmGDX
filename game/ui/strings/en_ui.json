@@ -2385,7 +2385,7 @@
     "hud.goal.at_home_till": "{who} is at home now, and out again from {from} o'clock.",
     "hud.goal.way_out": "Way out, {far}",
     "hud.goal.free": "Find work in town: the notice board by the market cross, or ask at the Flagon.",
-    "hud.goal.there.ask": "{town} has work for willing hands: ask at {house}.",
+    "hud.goal.there.ask": "You know nobody in {town} yet. Hear the talk at {house}.",
     "hud.goal.there.road": "{town} lies {way} of here. Ask there for work.",
     "hud.goal.there.road_wants": "{who} of {town}, {way} of here, is looking for help: at {house}.",
     "hud.goal.there.shut": "{town} is asleep. Ask for work in the morning.",

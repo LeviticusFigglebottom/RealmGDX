@@ -581,7 +581,8 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 	var menu: Array = (resp.get("menu", []) as Array).duplicate()
 	var narrow: bool = not menu.any(func(m: Dictionary) -> bool: return String(m.get("id", "")) == "topic:smalltalk")
 	var lines: Array = resp.get("lines", [])
-	var rows: Array = []
+	var rows: Array = []                                  # what he came for, then what this one knows of
+	var asks: Array = []
 	var day := today(lv)
 	for run: Dictionary in _runs_here(b, slot, rec_id):
 		var role := HamletBook.role_of(run, key)
@@ -595,7 +596,7 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 			if role != "" and (int(run["people"][role]["far"]) == 0 or not (run["marks"] as Array).is_empty()):
 				rows.append_array(_way_rows(run, role))
 			if (role != "" and HamletBook.has_news(run, role) and (int(run["people"][role]["far"]) == 0 or String(run["state"]) == "asked")) or (role == "" and String(run["id"]) == rec_id and HamletBook.heard_of(run)):
-				rows.append({"id": ASK + String(run["hid"]), "label": HamletBook.word("ask", HamletBook.args(run))})
+				(asks if role == "" else rows).append({"id": ASK + String(run["hid"]), "label": HamletBook.word("ask", HamletBook.args(run))})
 		elif opening and HamletBook.over(run):
 			vh._speaks_of_it(lv, run, rec_id, key, day, lines, int(resp.get("npc", 0)))
 	var kept: Dictionary = (b.posts(slot).get("minds", {}) as Dictionary).get(rec_id, {})
@@ -606,6 +607,7 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 	for e: Dictionary in b.errands(slot):
 		if String(e["state"]) == "taken" and String(e["key"]) == key:
 			rows.append({"id": ERRAND + String(e["id"]), "label": HamletBook.errand_text(e, "label")})
+	rows.append_array(asks)
 	resp["lines"] = lines
 	if rows.is_empty() or narrow:                         # a narrower talk (who they know, an arrest) has no room for a row of ours
 		return resp

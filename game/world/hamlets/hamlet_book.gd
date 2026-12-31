@@ -346,7 +346,10 @@ static func ways(run: Dictionary, role: String) -> Array:
 	var out: Array = []
 	if not open(run) or (role != TRACE and not has(run, "met_" + role)):
 		return out
+	var busy := not planted_both_ends and not (run.get(HANDS, {}) as Dictionary).is_empty()      # he has given his word and the work waits: no other end beside it (QA AUDIT_14: he burnt the grain and sold it in one talk)
 	for w: Dictionary in def(run)["ways"]:
+		if busy and w.has("end"):
+			continue
 		if String(w["at"]) == role and fits(run, w) and String(w["id"]) != String((run.get(HANDS, {}) as Dictionary).get("way", "")):
 			out.append({"id": String(w["id"]), "label": fill(run, String(w["label"])), "cost": int((run["money"] as Dictionary).get(String(w.get("cost", "")), 0)),
 				"pay": int((run["money"] as Dictionary).get(String(w.get("pay", "")), 0)), "hours": int(w.get("hours", 0)), "end": String(w.get("end", "")), "hands": w.has(HANDS)})
@@ -673,6 +676,7 @@ static func away(hours: Array) -> bool:
 	return hours.size() == 1 and int(hours[0][0]) == 0 and int(hours[0][1]) == 24
 
 
+static var planted_both_ends := false     # tests: as it was, the other ends stood open while his own work waited
 static var planted_all_know := false      # tests: as it was, a stranger's first talk in the village had a question about it
 
 

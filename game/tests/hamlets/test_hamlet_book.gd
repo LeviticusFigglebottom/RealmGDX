@@ -223,6 +223,7 @@ func _after_all(run: Dictionary, b: HamletBook, wrong: Array) -> void:
 func _work(d: RegionDesign, casts: Dictionary) -> void:
 	var bad: Array = []
 	var done := 0
+	var two := 0
 	for m: Dictionary in HamletBook.data()["matters"]:
 		var rec: Dictionary = (d.settlement_recs[0] as Dictionary).duplicate()
 		rec["trade"] = m["trade"]
@@ -247,6 +248,12 @@ func _work(d: RegionDesign, casts: Dictionary) -> void:
 					bad.append(HamletBook.objective(run))
 				if String(HamletBook.goal(run)["who"]) != HamletBook.HANDS or over != "" or HamletBook.ways(run, String(w["at"])).any(func(x: Dictionary) -> bool: return x["id"] == w["id"]):
 					bad.append("%s: not in hand at piece %d" % [m["id"], i])
+				var beside := func() -> bool: return ((run["people"] as Dictionary).keys() + [HamletBook.TRACE]).any(func(r: String) -> bool: return HamletBook.ways(run, r).any(func(x: Dictionary) -> bool: return x["end"] != ""))
+				if beside.call():
+					bad.append("%s: another end stands open while his work waits" % m["id"])
+				HamletBook.planted_both_ends = true
+				two += int(beside.call())
+				HamletBook.planted_both_ends = false
 				if i == 1:
 					run = PleaBook._whole(JSON.parse_string(JSON.stringify(run)))
 				var got := HamletBook.lend_a_hand(run, 5)
@@ -269,6 +276,7 @@ func _work(d: RegionDesign, casts: Dictionary) -> void:
 	var nm := String(HamletBook.args(about)[(about["people"] as Dictionary).keys()[0]])
 	if not HamletBook.names_them(about, String(one["key"]), nm + " did it.") or HamletBook.names_them(about, "somebody", nm + " did it."):
 		bad.append("who speaks of themselves as of another is not found")
+	_gate("HB7", two > 0, "planted: he can sell the grain he is burning", str(two))
 	_gate("HB7", bad.is_empty() and done >= 7, "%d ways are done by his own hands, piece by piece, saved half way, to the same end; the village speaks of every end the same evening" % done, str(bad))
 
 
