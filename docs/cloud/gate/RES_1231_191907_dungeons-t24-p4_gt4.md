@@ -3,7 +3,15 @@
 - 6 pass, 0 not green; SCRIPT ERROR 0
 
 taken by GT4: the measurement (six duel2 runs) and test_db_bosses_unit. test_db_barrow_king: not begun, dropped; dungeons-t27 (GT3) takes its place.
-How many different fights there are in each row stands under each run when it ends.
+
+| run (3320c592, out1n6, --vary=1) | won | different fights of 10 |
+|---|---|---|
+| dodge 0.5 | 10 of 10 | 10 |
+| guard_up 0.2 | 10 of 10 | 10 |
+| guard_up 0.35 | 10 of 10 | 10 |
+| guard_up 0.5 | 10 of 10 | 10 |
+| plain_reader 0.35 | 9 of 10 | 10 |
+| plain_reader 0.5 | 10 of 10 | 10 |
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
