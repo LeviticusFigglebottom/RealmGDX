@@ -402,3 +402,4 @@ GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is 
 - heartbeat 2026-12-31 19:55 UTC: running mr.test_swim_pose mt.test_walk_smooth; 14 parts waiting
 - heartbeat 2026-12-31 20:10 UTC: running mc.test_cloak_rider; 16 parts waiting
 - heartbeat 2026-12-31 20:25 UTC: running mc.test_cloak_rider; 16 parts waiting
+- 2026-12-31 20:35 UTC: from 20:11 to 20:35 my box ran one hung suite only (a test that broke off and never ended, and my dispatcher held the rest back behind a large job). Mended in both; the claims waiting here run now, weapons-p5f, motion-cloak8 and walkrider first.
