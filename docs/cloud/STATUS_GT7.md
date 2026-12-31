@@ -4,7 +4,26 @@
 
 **29 December, 15:25 UTC: new GT7 session has started and can push. Next: the Linux toolchain, then the queue.**
 
-## HANDOFF 30 Dec (written 07:40, refreshed 12:20 UTC; the session is still up and looks at the queue every three minutes)
+## HANDOFF 31 Dec, midnight UTC (the session is still up; claims stand in the RES files, the last heartbeat in the log)
+GT7 only runs tests and holds no game code. Every verdict is pushed as it comes; the page of a request says FINAL in its head line when it is done.
+
+**(a) Branch:** `claude/cloud-gt7-driver` 0a35b5b19f89ebedd0ca461dbf37bc039f18d23c: the runner's scripts and a README with the traps up to today. Nothing to merge.
+
+**(b) What stands, by lane (each told in its RES file)**
+- **QUESTS:** 730889661 is green in all seven suites of quests-kk. With b05e8f0a7 the whole first evening goes through by the mouse alone, 16 of 16, once the bed's row (the twelfth, y 992 on a page 900 high) is scrolled into sight. The planted commit 1ce424673 is caught by both suites.
+- **INTERFACE:** the arrival's card lost the first click (its buttons were built anew between press and release); found here, mended by the lane in 01b697954. Open on cce2f2115: the hub's map page at 914x514, scale 1.75, its Close cannot be reached by mouse. test_roll_key on 0bd5f5fa6: 15 of 15.
+- **PEOPLE:** open on 6b2a4c5ae: test_life_regard RG3, RG12, RG15 (no greeting out of what they know of him; green on plain fab4e31a8). On c91375b29 two SCRIPT ERRORs of the game in test_talk_menu: a talk opened with person 0 (dialogue_service.gd:285). 7aeca2914 is being run.
+- **DUNGEONS:** eleven lords who call people fall to the dodger in 5 of 5 halls under every rule; the rule `out2` changes nothing, 55 duels of 55 the same as `new`.
+- **MQ:** hamlet_board HO6 came once in two runs on the branch; hamlet_play and hamlet_day_e2e green; carters, grain_carts and three pleas wait last in my queue and are free.
+- **SLOPES** 6ff91099f: test_great_water_dry, four worlds of twenty red (landings one cannot walk on from, one road in the water). **MOTION:** the cloak under the board (5aae8f20a) is WIP and red in CB1, CB2, CF, CR.
+
+**(c) Next steps:** the lead's order in INBOX_GT7 (21:00 UTC), the newest request of each lane first; superseded ones get a line and stop.
+**(d) Traps:** README of the driver branch, "31 December".
+**(e) Who waits for GT7:** only for what is claimed and open.
+
+<!-- end of handoff -->
+
+## Older: HANDOFF 30 Dec (written 07:40, refreshed 12:20 UTC; the session is still up and looks at the queue every three minutes)
 GT7 only runs tests and holds no game code. Every verdict is pushed; nothing waits, no claim is open.
 
 **(a) Branch:** `claude/cloud-gt7-driver` bae4724ee5232576f5902a278d9b68b543d47fbc: the runner's scripts and README with its traps. Nothing to merge.
