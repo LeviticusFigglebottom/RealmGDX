@@ -9,7 +9,7 @@ extends SceneTree
 ##       a bed he hung between them. The two places held on 30 December lay there, a metre and a third under the bed's top. FF4 has them.
 ##   FF2 the way up from the pool's bank to the stream above is there (planted: no jump and no step)
 ##   FF3 the rock is there to be stood on: feet rest on its beds, not in them (planted: without its body)
-##   FF4 a place within the rock or up in the fork of a tree, to which no way leads, is one a man does not get into: from eight sides, walking and jumping (planted: without
+##   FF4 a place within the rock or up in the fork of a tree, to which no way leads, is one a man does not get into: from eight sides, from the ground or the rock there, walking and jumping (planted: without
 ##       the rock's body)
 ## godot --headless --fixed-fps 60 --path game --script res://world/nature/tests/test_falls_footing.gd
 
@@ -208,7 +208,11 @@ func _broken_into(places: PackedVector3Array) -> PackedVector3Array:
 		var men: Array[RigActor] = []
 		for turn in 8:
 			var d := Vector3.RIGHT.rotated(Vector3.UP, TAU * float(turn) / 8.0) * 1.6
-			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x + d.x, 60.0, p.z + d.z), Vector3(p.x + d.x, -12.0, p.z + d.z), 1))
+			var down := PhysicsRayQueryParameters3D.create(Vector3(p.x + d.x, 60.0, p.z + d.z), Vector3(p.x + d.x, -12.0, p.z + d.z), 1)
+			var hit := space.intersect_ray(down)
+			while not hit.is_empty() and String((hit["collider"] as Node).name).begins_with("Flora_"):      # he comes over the ground: put down on the crown he was in the fork at once
+				down.exclude = down.exclude + [hit["rid"]]
+				hit = space.intersect_ray(down)
 			if hit.is_empty():
 				continue
 			var a := RigWorld.spawn_actor(world, (hit["position"] as Vector3) + Vector3.UP * 0.4, 0.0, mat, mat, RigParts.villager(), &"blade", 7950 + turn)
