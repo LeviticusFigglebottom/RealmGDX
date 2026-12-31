@@ -123,6 +123,7 @@ func _hall() -> void:
 		"SH2 only out of his ship does he strike", "first wind-up after %.1f s, at %s" % [float(struck_at[0]), str(rec.cell)])
 	_circles(bl)
 	_mast(bl)
+	_robbed()
 	bl = _mount()
 	_put(bl, _far(bl, 230.0))
 	bl.engaged = true
@@ -131,7 +132,6 @@ func _hall() -> void:
 	_tick(bl, 12.0, func() -> bool: return bl.event.arriving == "")
 	_ok(bl.event.arriving == "" and not bl.boss_rec().has("lies"), "SH2 struck where he lies he gets up as well")
 	_people(bl)
-	_robbed()
 
 
 func _robbed() -> void:
