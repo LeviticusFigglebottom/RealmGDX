@@ -2,6 +2,8 @@
 
 **2026-12-31 18:55 UTC: new session started (ninth X session).** If another X still runs, write it here and I yield.
 
+**21:55 UTC: the lead's order "beginning in an existing life" is taken, first in line.** Branch `claude/cloud-x-own-life` on `cloud-z-p4` f4d233cad2, nothing built. In work: the design page and its table, sent before anything is built. Meanwhile the bench, the locks and the services gate finish by themselves.
+
 ## READY for the one next build, 31 December, 21:00 UTC: `claude/cloud-x-homes-p4` 05a906adae74aa3b7d909177bf7b263c91f08769
 On batch 11 as named (70c780f260); clean of ROOMS' baae5cedf1; no clash with `cloud-z-p4` 9581ef603f. Scripts and data only: no `chronicle/`, nothing under `data/world`, no place moves, no bake, no library.
 - **Every house one can buy can be lived in.** On batch 11 a house bought in the country is a card at its door. Now: in by the door, his own bed, chest and fire, a floor to furnish. **One tells the town's matter, the rest have an opinion** (nineteen recited the same eight sentences). A country town's curfew is kept.
@@ -16,7 +18,7 @@ On batch 11 as named (70c780f260); clean of ROOMS' baae5cedf1; no clash with `cl
 | --- | --- | --- |
 | **Every house one can buy can be lived in; one tells the town's matter, the rest have an opinion** (neither is in batch 11) | `claude/cloud-x-homes-p4` = 70c780f260 + the clean `cloud-x-b11` fb09fef40b | **READY, above** |
 | The stall, the guild's say, two cards at one door | W's `cloud-w-stall-join` 6be0ebf871 | W's, READY, accepted by the lead for the batch after |
-| **X's journeys by the mouse alone** (`MOUSE=1` for `town_drive.gd`: the pointer led to each row and clicked, in a view of 1600x900) | `claude/cloud-x-mouse-p4`, on the houses and T's pointer cure | the house journey 15 of 15; the guild, the law and the thief's day are running; WIP |
+| **X's journeys by the mouse alone** (`MOUSE=1` for `town_drive.gd`: the pointer led to each row and clicked, in a view of 1600x900) | `claude/cloud-x-mouse-p4`, on the houses and T's pointer cure | **green by real mouse events: the house 15 of 15, the guild 9 of 9 (30 rows), the law in the country 17 of 17, the thief's day whole.** To be laid on `cloud-z-p4` when INTERFACE's pointer is in |
 | The bench (A36, P32) and the locks (A30) | `claude/cloud-x-law-b14` ba616de8df: X's own commits on W's 6be0ebf871 | merged, its suites are waiting here and at the gate; for batch 14 if the lead wants them |
 
 **2026-12-30 14:50 UTC: new session started (eighth X session).** `cloud-x-rooms` 31c7b8c3f9 stays READY as named below. If another X still runs, write it here and I yield.
