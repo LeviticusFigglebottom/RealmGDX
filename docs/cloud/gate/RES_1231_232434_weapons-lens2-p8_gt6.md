@@ -4,6 +4,9 @@
 
 taken by GT6: suites test_whole_or_gone, test_room_lens, test_tight_camera, test_near_things, test_wall_camera, test_room_lens_places, 23:26 UTC. **What is not named here is free.**
 
+**test_tight_camera on 0ab33d31: 31 of 37, 6 red** (1 on d64432c0, 3 on roomx). One thing in all of them: **his head is drawn with the lens too near to it.** 0.40, 0.42 and 0.46 m in three rows, and 0.50 in two that miss CLEAR_M (0.5 m) by the rounding; the arm is 0.53 to 0.60 m each time and his own view 0.00. It is WG2 of test_whole_or_gone again (31025fda: 0.35 m), here in the 1.5 m shaft, open and indoors. TC2: in the open shaft he comes or goes once under a still camera.
+On d64432c0 his own view had begun to take over at such an arm (0.38 at 0.58 m); here it stays at 0.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_tight_camera | 0ab33d31 | **FAIL** rc=6 | 102 | 3.5 | 0 |
