@@ -590,6 +590,7 @@
    "name": "Vrykolakas",
    "plural": "Vrykolakes",
    "collective": "household",
+   "first": "He cannot abide fire. My father stood him off till cockcrow, a torch in one hand and his axe in the other. Set him alight and he backs away like any man.",
    "blurb": "A dead man who would not go to dust. He has swollen tight as a drum, and he walks home at night with the knocker off his own front door in his fist.",
    "rumours": [
     "He knocks once. A living man knocks twice. That is all you need to know to sleep here.",
@@ -600,7 +601,6 @@
     "He may not come in under a roof. Get behind a door, any door, and let him knock.",
     "When the sky goes grey he walks home, whatever he was about. You need only last that long.",
     "By day he lies where we put him, and he cannot help it. Take fire to him there, and he will not get up again.",
-    "He does not like a lit torch near his face. It will not hold him for long, but it holds him.",
     "Listen for the dogs. They whine and go quiet, and you never hear him walk."
    ]
   },

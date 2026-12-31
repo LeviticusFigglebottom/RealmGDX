@@ -104,6 +104,7 @@ func pick_subject(seed: int, teller: Dictionary, subjects: Array, known: Diction
 			continue
 		if String(sb.get("source", "")) == "heard":
 			w *= float(row.get("heard_bonus", 1.0))
+		w *= float(sb.get("press", 1.0))    # (what could cost him his life is on everybody's tongue)
 		w *= 1.0 + (reach - d) / reach      # nearer things are talked of more
 		cands.append(sb)
 		weights.append(w)
@@ -240,7 +241,7 @@ func compose(seed: int, teller: Dictionary, subjects: Array, known: Dictionary, 
 	if sb.is_empty():
 		return {}
 	var kind := String(teller.get("kind", "townsfolk"))
-	var hon := honesty(seed, teller, sb, day) if not bool(teller.get("honest", false)) else String(HONESTY[0])      # lane N: at the inn's table the others would laugh
+	var hon := honesty(seed, teller, sb, day) if not (bool(teller.get("honest", false)) or bool(sb.get("plain", false))) else String(HONESTY[0])      # lane N: at the inn's table the others would laugh
 	var c := claim_of(seed, teller, sb, hon, day)
 	var name := String(sb.get("name", ""))
 	var text := claim_text(String(c["topic"]), int(c["level"]), name)
