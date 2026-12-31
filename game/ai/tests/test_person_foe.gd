@@ -163,9 +163,12 @@ func _run() -> void:
 		if not has_line:
 			continue
 		var pts: PackedVector3Array = qn.line.points
-		for h: Vector3 in ([lh] if m[0] == "chain" else [lh, rh]):
+		var thrown := String(m[0]) == "hook" and float(m[1]) > qn.line.LANDS + 0.08      # out of her open right hand
+		for h: Vector3 in ([lh] if m[0] == "chain" or thrown else [lh, rh]):
 			if not Array(pts).any(func(p: Vector3) -> bool: return p.distance_to(h) < 0.03):
 				off.append("%s %.2f: not in the fist" % m)
+		if thrown and Array(pts).any(func(p: Vector3) -> bool: return p.distance_to(rh) < 0.03):
+			off.append("%s %.2f: still in the hand that threw it" % m)
 		if Array(pts).any(func(p: Vector3) -> bool: return not p.is_finite() or p.y < 0.0):
 			off.append("%s %.2f: under the floor" % m)
 		tips["%s %.2f" % m] = pts[pts.size() - 1] - feet
