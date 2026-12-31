@@ -1,4 +1,4 @@
-# Result 1231_212323_quests-w_gt8 (FINAL, 22:32 UTC, by GT8)
+# Result 1231_212323_quests-w_gt8 (FINAL, 22:33 UTC, by GT8)
 - branch: claude/prod-quests-perf-trial1-p4@3726d4e5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -39,4 +39,6 @@
 ```
 
 **Taken by GT8, 21:31 UTC: test_wagon_and_boy, test_orientation_line, test_orientation_card_moves_on, test_orientation_save_and_multislot, test_orientation_live, test_own_past.** What is not named here is free.
+
+**test_own_past: the same four rows red (OP3 three, OP8 one) as on 76dd2bb5, and cured on a741b1bf** (all green there, GT6, RES_1231_220901_quests-ii_gt6). This trial 3726d4e5 is older than the cure; nothing of perf's join shows in it. The other five suites are green, so the join with perf brings nothing red here.
 
