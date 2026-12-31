@@ -1,6 +1,6 @@
-# Result 1231_191907_dungeons-t24-p4_gt4 (part, 19:39 UTC, 1 to come)
+# Result 1231_191907_dungeons-t24-p4_gt4 (final)
 - branch: claude/prod-dungeons-trial24-p4; run on 3320c592; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 6 pass, 0 not green; SCRIPT ERROR 0
+- 7 pass, 0 not green; SCRIPT ERROR 0
 
 taken by GT4: the measurement (six duel2 runs) and test_db_bosses_unit. test_db_barrow_king: not begun, dropped; dungeons-t27 (GT3) takes its place.
 
@@ -21,6 +21,7 @@ taken by GT4: the measurement (six duel2 runs) and test_db_bosses_unit. test_db_
 | duel2 vary plain_reader 0.5 | --games=out1n6 --readers=new --vary=1 --style=plain_reader --more=read_tell:0.5;react_jitter_s:0.1 | PASS | 169 | 3.7 | 0 | - | 3320c592 |
 | duel2 vary plain_reader 0.35 | --games=out1n6 --readers=new --vary=1 --style=plain_reader --more=read_tell:0.35;react_jitter_s:0.1 | PASS | 172 | 3.7 | 0 | - | 3320c592 |
 | duel2 vary dodge 0.5 | --games=out1n6 --readers=new --vary=1 --style=dodge --more=read_tell:0.5;react_jitter_s:0.1 | PASS | 169 | 3.7 | 0 | - | 3320c592 |
+| test_db_bosses_unit | - | PASS | 109 | 3.3 | 0 | - | 3320c592 |
 
 duel2 vary guard_up 0.5, the lines asked for:
 ```
@@ -111,5 +112,3 @@ DUEL game out1n6 reader new seed 9: WON 41 s king 0% hero 71% phase 2 kit 1 king
 DUEL game out1n6 reader new seed 10: WON 43 s king 0% hero 57% phase 2 kit 4 king's { "hit": 5, "dodged": 8 } hurt by { "king:": 65.2, "barrow_skeleton_1": 23.4, "barrow_skeleton_2": 55.8, "king:heavy": 29.7 } n { "king:": 4, "barrow_skeleton_1": 3, "barrow_skeleton_2": 7, "king:heavy": 1 }
 TABLE game out1n6 reader new won 10 of 10
 ```
-
-To come: test_db_bosses_unit
