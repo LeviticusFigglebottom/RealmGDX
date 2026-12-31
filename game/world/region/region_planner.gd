@@ -3679,9 +3679,9 @@ func _winding(pts: PackedVector2Array, from_start: bool, node: int, next: int) -
 	var out := _swung(fine, by, far_m)
 	# The gate may stand on the bend's far flank, itself aside: from the square to it the way is a ruler again. It swings back before the gate then.
 	var gate_m := far_m * GATE_AT
-	if absf(by) > BENT_M and _past_gate(out, far_m) < BENT_M:      # (or the way's own bend takes the swing back: then to the other side)
+	if absf(by) > BENT_M and _past_gate(out, far_m) < BENT_M + 0.5:      # (or the way's own bend takes the swing back: then to the other side)
 		for other: Array in [[by, gate_m], [-by, far_m], [-by, gate_m], [by * 1.6, gate_m], [-by * 1.6, gate_m]]:
-			if _past_gate(out, far_m) >= BENT_M + 1.0:      # (its corners are rounded yet, which takes some of it)
+			if _past_gate(out, far_m) >= BENT_M + 0.5:
 				break
 			var one := _swung(fine, other[0], other[1])
 			if _past_gate(one, far_m) > _past_gate(out, far_m):
@@ -3692,7 +3692,9 @@ func _winding(pts: PackedVector2Array, from_start: bool, node: int, next: int) -
 
 
 ## ... seen from the square to wherever the gate may stand: a small town's is nearer, a grown one's farther out.
-static func _past_gate(way: PackedVector2Array, far_m: float) -> float:
+## Measured on the way as it will be, its corners rounded: that takes more than a metre off a sharp bend.
+func _past_gate(raw: PackedVector2Array, far_m: float) -> float:
+	var way := _round_corners(raw, [], [])
 	return minf(_aside(way, far_m * GATE_AT), _aside(way, far_m * GATE_OUT))
 
 
