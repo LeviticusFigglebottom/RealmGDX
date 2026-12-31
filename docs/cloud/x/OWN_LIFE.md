@@ -6,6 +6,7 @@ X, 31 December 2026. Read in the code of `cloud-z-p4` f4d233cad2 and counted; no
 - Whoever takes over somebody **walks in from the south lane like a stranger**, the lord of the town too (`ValleyArrival`). Then the panel, one hint, and in the evening one caller (PR's `TownKin`: the one he is wed to, else a neighbour with a debt that is made up).
 - **A noble owns next to nothing one could tell him of.** From the first day he has a purse by his rank (ruler 400, noble 220, guard 40, beggar 1 crown), clothes and arms, Bramble the mare (ruler, heir, noble, merchant). **No house, no land, no servant, no debt**; a shop only by "A Merchant's Life", and there a smith gets the general shop. "You keep your household" on the card is not true.
 - **True and there to be told:** ruler, heir, realm, its wars and since when, treasury (to a ruler), the town's bread, prices, plague, fire, siege, the last sixty days' troubles with their cause, what ruler and officers think of him, whom he is wed to, who gives a guard his work.
+- **He is old.** "A Merchant's Life" takes the oldest merchant of the town, "Serve a Household" the oldest guard: in 18 towns the merchants were 57 to 76, the guards 55 to 85; a guard of 81 is what a player gets in the Dark Age, seed 2. A fault of today, not of this plan: cured by itself on `claude/cloud-x-prime-p4` (somebody in the strength of their years where the town has one).
 - **Most mornings nothing is wrong.** Counted over the six worlds, 4 seeds each, 3 towns each, on the menu's first morning (`game/tests/life/count_lives.gd`):
 
 | | found in 72 towns | wed (in the town) | realm at war | trouble in 60 days | bread under 30 days | none of these, no famine |
@@ -60,7 +61,7 @@ Used: PEOPLE's `TalkScenes` (one scene, the person set into it), PR's `KinCaller
 **First lessons:** hints at first need (first foe near: block, roll). I look first for what QUESTS and INTERFACE have, and add only a rule that they come to him too.
 
 ## 6. Order and proof
-1. Count by a running valley: which matters are open in the first hour, for each life, six worlds. If a life has none in more than one start of ten, MQ and I say so here before words are written.
+1. Count by a running valley what is open in the first hour. **Done for three worlds (old_empire, dark_age, free_cities), seed 2, a guard and a ruler each: there is no want of matters.** On arrival each of the six had one plea open (a feud, a caravan, a debt, a lost thing), a story of the town, a village's work and two errands on the board; by seven the next morning also the town's own matter (the guild seat, the watch's pay) in all six; the ruler of the Old Empire had terms of war waiting. The guard had his sergeant, but no round yet at ten. So the quiet morning is quiet in the realm and not at his door, and the choice of ONE matter is the work, not the finding (`game/tests/life/count_matters.gd`).
 2. Noble and beggar, three seeds, a good year and a year of hunger or war. By keys and by mouse, New Journey to the matter's end and to his no; F5 and F9 in the middle of the talk.
 3. Ruler, merchant, smith, guard, priest; then the second theme.
 
