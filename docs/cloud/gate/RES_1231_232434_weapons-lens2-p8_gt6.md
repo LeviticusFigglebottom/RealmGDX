@@ -1,6 +1,6 @@
-# Result 1231_232434_weapons-lens2-p8_gt6 (part, 5 to come, by GT6)
+# Result 1231_232434_weapons-lens2-p8_gt6 (part, 4 to come, by GT6)
 - branch: claude/prod-weapons-p8 @ 0ab33d31; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 2 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_whole_or_gone, test_room_lens, test_tight_camera, test_near_things, test_wall_camera, test_room_lens_places, 23:26 UTC. **What is not named here is free.**
 
@@ -9,7 +9,17 @@ On d64432c0 his own view had begun to take over at such an arm (0.38 at 0.58 m);
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_whole_or_gone | 0ab33d31 | **FAIL** rc=4 | 172 | 3.5 | 0 |
 | test_tight_camera | 0ab33d31 | **FAIL** rc=6 | 102 | 3.5 | 0 |
+
+**test_whole_or_gone** @ 0ab33d31 (rc=4, 172 s)
+```
+  [FAIL] WG2 :: a host without one: 12 ticks, the worst: 0.49 m, into the corner after 0.40 s, own view 0.00, faded 0.00, arm 0.50
+  [FAIL] WG2 :: the Flagon's upper floor, a host without one: 53 ticks, the worst: 0.47 m, looks round in the passage's end after 1.52 s, own view 0.00, faded 0.00, arm 0.55
+  [FAIL] WG2 :: a host with its own view: 12 ticks, the worst: 0.49 m, into the corner after 0.40 s, own view 0.00, faded 0.00, arm 0.50
+  [FAIL] WG2 :: the Flagon's upper floor, a host with its own view: 54 ticks, the worst: 0.46 m, looks round in the passage's end after 1.52 s, own view 0.00, faded 0.00, arm 0.55
+WHOLE OR GONE: 29 checks, 4 failed
+```
 
 **test_tight_camera** @ 0ab33d31 (rc=6, 102 s)
 ```
