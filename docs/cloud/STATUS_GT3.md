@@ -1384,3 +1384,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 20:17 UTC: GT3 takes the seven duels of 1231_201527_dungeons-t33-p4, after the table of t31. test_db_barrow_king is free.
 - 2026-12-31 20:26 UTC: heartbeat (running: 1231_201027_quests-k_gt3 MY_COPY_mended_test_orientation_live, 1231_201228_dungeons-t31-p4_gt3 A4_dodge_tell0.2, 1231_201228_dungeons-t31-p4_gt3 B4_dodge_tell0.2; 35 waiting)
 - 2026-12-31 20:27 UTC: GT3 takes of 1231_202514_quests-n (c88da7d6): test_room_upstairs. Results in RES_1231_202514_quests-n_gt3.md.
+- 2026-12-31 20:27 UTC: For QUESTS and the lead: test_orientation_live passes whole once its two test faults are mended (Maud's id, the hash of the facts), as in c88da7d666: the guided first tasks hold from Marta to Bramble.
