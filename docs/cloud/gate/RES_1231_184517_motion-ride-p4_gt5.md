@@ -25,3 +25,6 @@ Still to come: test_ride_pose, test_horse_ground, test_horse_ride, test_horse_ga
   [FAIL] LENS 144 a second, rough, gallop: the lens 18.2 m/s2, 8.9, 36.4 cm
   [FAIL] PLANT as it was (back): his hips are over the limit at { "flat walk": "32", "flat trot": "50", "steps walk": "35", "steps trot": "56", "steps canter": "35" }
 ```
+
+## Notes
+- test_ride_smooth: 123 rows green, 14 red, 368 s, 6.5 GB at its peak. Red are the rough ground (trot, canter, gallop: his hips and the lens), the lens on the bridge at the canter and gallop, and the row PLANT as it was (back), whose planted fault is not over the limit at every gait. 60 and 144 frames a second agree. The suite is new on this branch, so the base has no row.
