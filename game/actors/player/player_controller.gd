@@ -2097,35 +2097,38 @@ func _calm_eye(h: float, dt: float) -> float:
 ## THE RULE, for every place he can be in (houses, halls, delves, the open): he is in the picture whole, or he is not in it.
 ## (Where the arm had no room his head, trunk and arms were taken away and his hips and legs went on walking before the lens: the
 ## owner, 30 December, "half of the player's body". Only at his own eye, looking down it, are legs without a trunk right.)
-## Nearer than HERO_WHOLE_M to the line of his body all of him begins to thin out, clothes, weapon and shield alike, and at
-## HERO_GONE_M, a hand before his skin, nothing of him is left; on the way to his eye he is gone from its first frames.
-const HERO_WHOLE_M := 0.95
-const HERO_GONE_M := 0.55
-const HERO_FADE_RATE := 14.0             # a second: gone in four frames when the lens leaps to him
+## Nearer than HERO_GO_M to the line of his body all of him goes in a few frames, clothes, weapon and shield alike, and he is back
+## past HERO_BACK_M: never half dissolved for as long as the lens stands there. At HERO_GONE_M, a hand before his skin, he is
+## gone at once. On the way to his own eye he is gone from its first frames.
+const HERO_GO_M := 0.72
+const HERO_BACK_M := 0.92
+const HERO_GONE_M := 0.52
+const HERO_FADE_RATE := 9.0             # a second
+var _hero_goes := false
+const PULL_MPS := 18.0                   # the lens comes in for a door's post or a stair's side no faster, where it does not stand in stone
 const HERO_ASKS := 1000                  # (VoxelRig.set_fade's asker: beside the faders of the other lenses, by slot)
 static var whole_or_gone := true         # (test_whole_or_gone plants false)
 var _squeezed_t := 0.0
 var _hero_fade := 0.0
 
 
-## How far he is gone for a lens at `lens`: his line goes from his feet by his hips to his head, as he stands, sits or stoops.
-func _hero_gone(lens: Vector3, feet: Vector3) -> float:
+## How near `lens` is to the line of his body: from his feet by his hips to his head, as he stands, sits or stoops (his size 1).
+func _hero_near(lens: Vector3, feet: Vector3) -> float:
 	var hips := (actor.rig.bones[&"hips"] as Node3D).global_position
 	var head := (actor.rig.bones[&"head"] as Node3D).global_transform * Vector3(0.0, 0.15, 0.0)
-	var near := minf(Geometry3D.get_closest_point_to_segment(lens, feet, hips).distance_to(lens), Geometry3D.get_closest_point_to_segment(lens, hips, head).distance_to(lens))
-	return 1.0 - smoothstep(HERO_GONE_M, HERO_WHOLE_M, near / body_scale)
+	return minf(Geometry3D.get_closest_point_to_segment(lens, feet, hips).distance_to(lens), Geometry3D.get_closest_point_to_segment(lens, hips, head).distance_to(lens)) / body_scale
 
 
 func _show_whole(feet: Vector3, dt: float, snap: bool) -> void:
 	if not whole_or_gone or actor.rig == null:
 		return
-	var want := _hero_gone(cam.global_position, feet)
+	var near := _hero_near(cam.global_position, feet)
+	_hero_goes = near < (HERO_BACK_M if _hero_goes else HERO_GO_M)
 	if own_view_t >= 1.0:
 		_set_hero_fade(0.0)
 		return
-	if own_view_t > 0.0:
-		want = 1.0
-	_set_hero_fade(want if snap or want >= 1.0 and _hero_gone(cam.global_position, feet) >= 1.0 else move_toward(_hero_fade, want, HERO_FADE_RATE * dt))
+	var want := 1.0 if _hero_goes or own_view_t > 0.0 else 0.0
+	_set_hero_fade(want if snap or near < HERO_GONE_M else move_toward(_hero_fade, want, HERO_FADE_RATE * dt))
 
 
 func _set_hero_fade(to: float) -> void:
@@ -2381,6 +2384,13 @@ func update_camera(dt: float = -1.0) -> void:
 
 	# Pull-in is immediate. Letting out waits until the path has been clear for a moment, then eases, so the
 	# camera does not pump in and out while the hero walks past posts and trunks.
+	var pull := _tp_smooth_dist - PULL_MPS * eff_dt
+	if whole_or_gone and not snap and not _tp_pivot_jumped and raw_dist < pull:
+		# A post slid between them: the lens stood free a tick ago. It comes in over some frames, not in one, unless it would
+		# stand in stone meanwhile.
+		_tp_guard_query.transform = Transform3D(Basis.IDENTITY, pivot + cb.z * pull)
+		if space.intersect_shape(_tp_guard_query, 1).is_empty():
+			raw_dist = pull
 	if snap or raw_dist <= _tp_smooth_dist:
 		_tp_smooth_dist = raw_dist
 		if hit:

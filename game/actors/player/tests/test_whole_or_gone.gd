@@ -115,6 +115,7 @@ func _go(pc: PlayerController, dir: Vector3, turn: float, secs: float, where: St
 		pc.actor.command(&"move", {"dir": dir, "sprint": false})
 		await physics_frame
 		pc.update_camera(DT)
+		pc._update_vm(DT)
 		_look(pc, lens, own, "%s after %.2f s" % [where, i * DT])
 
 
