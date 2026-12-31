@@ -2,6 +2,7 @@ extends SceneTree
 ## The third-person lens in small rooms: the hero goes in by the door, to the far end, up the stair if there is one, into the tightest
 ## corner, and looks round there; a picture every `every` ticks, as it is and (old=1) as it was before PlayerController's rule.
 ##   godot --path game --fixed-fps 60 --script res://tools/visual_audit/close_lens_film.gd -- out=C:/dir kinds=tavern_hall,cottage,flagon [view=tp|fp] [old=1] [every=6]
+## `delve=1`: after the Flagon the first rooms and corridors of that delve of the valley (its level).
 ## `flagon`: the Flagon of the valley itself, by its own door. The others: the prefabs the country draws, by daylight.
 
 const CELL := 0.3
@@ -127,6 +128,17 @@ func _valley() -> void:
 	for i in 60:
 		await physics_frame
 	await _walk("flagon", e["inside"], -(e["out_dir"] as Vector3).normalized(), e["outside"])
+	if _args.has("delve"):
+		_shot = 0
+		var into := lv.world.dungeon_entry(int(_args.delve))
+		lv.world.teleport_player(lv.player_actor, into.origin)
+		for i in 7200:
+			if i > 60 and not lv.world.is_held(lv.player_actor):
+				break
+			await physics_frame
+		for i in 120:
+			await physics_frame
+		await _walk("delve", lv.player_actor.global_position, into.basis.z)
 	lv.queue_free()
 	await process_frame
 
@@ -204,6 +216,7 @@ func _walk(name: String, at: Vector3, ahead: Vector3, from := Vector3.INF) -> vo
 		await _along(name, PackedVector3Array([from, at]))
 	var got := _flood(at)
 	var top: Variant = null
+	var low: Variant = null
 	var far: Variant = null
 	var tight: Variant = null
 	var least := INF
@@ -217,8 +230,10 @@ func _walk(name: String, at: Vector3, ahead: Vector3, from := Vector3.INF) -> vo
 				tight = c
 		if got[c][0] > at.y + 1.8 and (top == null or int(got[c][2]) > int(got[top][2])):
 			top = c
-	print("%s: %d places to stand, far %s, tight %s (%.2f), up %s" % [name, got.size(), far, tight, least, top])
-	for to: Variant in [far, tight, top]:
+		if got[c][0] < at.y - 1.8 and (low == null or int(got[c][2]) > int(got[low][2])):
+			low = c
+	print("%s: %d places to stand, far %s, tight %s (%.2f), up %s, down %s" % [name, got.size(), far, tight, least, top, low])
+	for to: Variant in [far, tight, top, low]:
 		if to == null:
 			continue
 		var here: Vector3 = a.global_position
