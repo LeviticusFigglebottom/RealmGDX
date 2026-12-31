@@ -1,7 +1,7 @@
 # RES 1231_203247_motion-pair2-p4_gt7
-- **in work, 2 to go**, GT7, 2026-12-31 20:39 UTC. claude/prod-motion-trial-p4 357f93059. **Taken by GT7, 20:34 UTC: test_roll_held, test_dodge_feet, test_roll_key, test_every_script_loads.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-31 20:41 UTC. claude/prod-motion-trial-p4 357f93059. **Taken by GT7, 20:34 UTC: test_roll_held, test_dodge_feet, test_roll_key, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **3 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Lines asked for
 
@@ -40,10 +40,12 @@ ROLL_HELD_SUMMARY: passed=18 failed=0
 ```
 
 ## Red
-none
+- `test_roll_key` rc 1, 127 s, 0 SCRIPT ERROR, peak 4545 MB, 2 beside at start
+    - FAIL: RL1 Shift tapped: he rolls
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
 | test_roll_held | 357f93059 | pass | 80 | 3.4 | 0 |
 | test_dodge_feet | 357f93059 | pass | 84 | 3.4 | 0 |
+| test_every_script_loads | 357f93059 | pass | 111 | 3.4 | 0 |
