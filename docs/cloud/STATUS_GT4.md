@@ -689,3 +689,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-31 19:15 UTC (running: 1231_190105_dungeons-t21-p4_gt4 test_barrow_halls,1231_190105_dungeons-t21-p4_gt4 test_db_barrow_refuge,1231_190846_worldgen-plans-p4_gt4 zz_plan_dump free_cities35; 21 waiting)
 - heartbeat 2026-12-31 19:45 UTC (running: 1231_190105_dungeons-t21-p4_gt4 test_db_barrow_refuge,1231_193758_mq2-p4_gt4 test_hamlet_board on plain fab4e31a,1231_194048_quests-i_gt4 test_every_script_loads; 18 waiting)
 - heartbeat 2026-12-31 20:04 UTC (running: 1231_190105_dungeons-t21-p4_gt4 test_db_barrow_refuge,1231_193758_mq2-p4_gt4 test_hamlet_board on plain fab4e31a; 18 waiting)
+- heartbeat 2026-12-31 20:22 UTC (running: 1231_201527_dungeons-t33-p4_gt4 duel2 5 guard_up 0.2 press 0.2,1231_201527_dungeons-t33-p4_gt4 duel2 6 dodge 0.35 one press,1231_201527_dungeons-t33-p4_gt4 duel2 7 plain_reader 0.35; 18 waiting)
