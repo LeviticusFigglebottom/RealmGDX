@@ -2,7 +2,7 @@ extends SceneTree
 ## Cloud CT (the lead, 31 December: "many town buildings and upper floors are empty shells"), a probe, no test: what a player finds
 ## behind each door, floor by floor, read from the grown voxels alone. For every kind of building a place can raise: how much floor he
 ## reaches from the front door, how much he sees overhead or by a stair and cannot reach, and how much of it has something on it.
-##   godot --headless --path game --script res://world/settlement/tools/house_floors.gd -- [part=0 of=1] [kinds=a,b] [seeds=1]
+##   godot --headless --path game --script res://world/settlement/tools/house_floors.gd -- [part=0 of=1] [kinds=a,b] [seeds=1] [rooms=4]
 ## One line a building: FLOORS {kind, people, door, floors: [{y, reach, shut, things}]}; square metres, y in metres over the ground.
 ## `things`: floor covered by what stands lower than the ceiling (a table, a bed, a chest), so walls are not counted.
 
@@ -23,7 +23,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var opt := {"part": "0", "of": "1", "kinds": "", "seeds": "1"}
+	var opt := {"part": "0", "of": "1", "kinds": "", "seeds": "1", "rooms": "4"}
 	for a: String in OS.get_cmdline_user_args():
 		opt[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	var kinds: Array = []
@@ -45,17 +45,18 @@ func _run() -> void:
 		if i % int(opt["of"]) != int(opt["part"]):
 			continue
 		for s in int(opt["seeds"]):
-			_one(kinds[i], 101 + 13 * s, 1 + s % 3)
+			_one(kinds[i], 101 + 13 * s, 1 + s % 3, int(opt["rooms"]))
 		await process_frame
 	quit(0)
 
 
-func _one(kind: String, sd: int, wealth: int) -> void:
-	var g := craft.grow_structure(kind, sd, {"culture": "hearthfolk", "biome": "temperate_meadow", "wealth": wealth, "rooms": 1})
+func _one(kind: String, sd: int, wealth: int, rooms: int) -> void:
+	var t0 := Time.get_ticks_msec()
+	var g := craft.grow_structure(kind, sd, {"culture": "hearthfolk", "biome": "temperate_meadow", "wealth": wealth, "rooms": rooms})
 	if g.is_empty() or not g.has("vol"):
 		print("FLOORS ", JSON.stringify({"kind": kind, "error": "not raised"}))
 		return
-	print("FLOORS ", JSON.stringify({"kind": kind, "seed": sd, "wealth": wealth}.merged(floors(g["vol"], g["meta"]))))
+	print("FLOORS ", JSON.stringify({"kind": kind, "seed": sd, "wealth": wealth, "ms": Time.get_ticks_msec() - t0, "set": (g["meta"].get("filled", []) as Array).map(func(a: Array) -> String: return a[0])}.merged(floors(g["vol"], g["meta"]))))
 
 
 ## {door: found, floors: [...]}

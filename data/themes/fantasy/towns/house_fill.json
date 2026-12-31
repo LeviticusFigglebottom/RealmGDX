@@ -1,0 +1,99 @@
+{
+ "doc": "Cloud CT (docs/cloud/ct/INSIDES.md): what stands in the peoples' own houses, for journeys whose rooms are RoomsSwitch.LIVED_IN or later (HouseFill, game/world/interiors/house_fill.gd). kinds: a form of CultureForms.LOT_SIZES and its pieces, the first that finds a place first, of stores a second time, until the share of the floor is taken; a piece is one of HouseFill.SIZES. share_by_wealth: how much of the floor things may take, by wealth 0 to 3. A form without a row keeps the room its builder drew.",
+ "share_by_wealth": [0.09, 0.13, 0.15, 0.17],
+ "kinds": {
+  "boat_longhouse": {
+   "pieces": ["table", "bed", "arms", "barrels", "loom", "shelf", "bench", "chest", "sacks"]
+  },
+  "stave_hall": {
+   "pieces": ["candles", "bench", "bench", "shelf", "chest", "bench", "jars"]
+  },
+  "court_house": {
+   "pieces": ["cushions", "jars", "low_table", "bed", "chest", "shelf", "cushions", "desk"]
+  },
+  "dome_house": {
+   "pieces": ["cushions", "jars", "shelf", "chest", "low_table", "sacks"]
+  },
+  "wind_house": {
+   "pieces": ["jars", "cushions", "desk", "shelf", "bed", "chest"]
+  },
+  "dome_temple": {
+   "pieces": ["candles", "cushions", "cushions", "shelf", "jars", "candles", "chest"]
+  },
+  "stilt_house": {
+   "pieces": ["bed", "barrels", "shelf", "washstand", "crates", "bench", "sacks"]
+  },
+  "stilt_long": {
+   "pieces": ["table", "barrels", "bed", "shelf", "crates", "bench", "loom", "sacks"]
+  },
+  "eel_house": {
+   "pieces": ["candles", "bench", "barrels", "shelf", "bench", "chest"]
+  },
+  "tree_house": {
+   "pieces": ["bed", "jars", "shelf", "sacks", "cushions", "chest"]
+  },
+  "saddle_house": {
+   "pieces": ["low_table", "bed", "jars", "shelf", "arms", "cushions", "sacks"]
+  },
+  "spirit_house": {
+   "pieces": ["candles", "cushions", "jars", "chest"]
+  },
+  "hold_house": {
+   "pieces": ["shelf", "bed", "crates", "table", "barrels", "chest", "arms"]
+  },
+  "vent_house": {
+   "pieces": ["shelf", "desk", "bed", "crates", "table", "barrels", "arms"]
+  },
+  "hold_hall": {
+   "pieces": ["table", "arms", "bench", "shelf", "candles", "barrels", "chest"]
+  },
+  "villa": {
+   "pieces": ["table", "cupboard", "jars", "bed", "desk", "chest", "shelf", "jars", "washstand", "bed", "cradle", "loom"]
+  },
+  "insula": {
+   "pieces": ["table", "bed", "shelf", "bed", "jars", "crates", "washstand", "chest", "sacks"]
+  },
+  "podium_temple": {
+   "pieces": ["candles", "jars", "candles", "chest"]
+  },
+  "roundhouse": {
+   "pieces": ["loom", "bed", "bench", "sacks", "shelf", "table", "arms", "barrels", "cradle"]
+  },
+  "blackhouse": {
+   "pieces": ["bed", "bench", "loom", "shelf", "sacks", "barrels", "chest"]
+  },
+  "broch": {
+   "pieces": ["table", "arms", "bed", "shelf", "barrels", "chest", "bench"]
+  },
+  "water_court": {
+   "pieces": ["low_table", "cushions", "desk", "jars", "cupboard", "shelf", "cushions", "candles", "chest", "bed", "jars"]
+  },
+  "yurt": {
+   "pieces": ["chest", "cushions", "bed", "sacks", "shelf", "jars"]
+  },
+  "yurt_great": {
+   "pieces": ["low_table", "chest", "cushions", "arms", "bed", "shelf", "cushions", "jars", "chest"]
+  },
+  "wagon_tent": {
+   "pieces": ["chest", "sacks", "jars"]
+  },
+  "khan_tent": {
+   "pieces": ["low_table", "arms", "cushions", "chest", "cushions", "candles", "jars", "shelf", "chest"]
+  },
+  "polder_hall": {
+   "pieces": ["table", "shelf", "desk", "bench", "arms", "barrels", "cupboard"]
+  },
+  "village_hall": {
+   "pieces": ["table", "shelf", "bench", "desk", "barrels", "cupboard"]
+  },
+  "burrow": {
+   "pieces": ["shelf", "bed", "barrels", "cupboard", "jars", "cradle", "sacks"]
+  },
+  "burrow_long": {
+   "pieces": ["table", "shelf", "bed", "barrels", "cupboard", "bed", "jars", "desk", "sacks"]
+  },
+  "hat_house": {
+   "pieces": ["shelf", "bed", "desk", "jars", "barrels", "sacks"]
+  }
+ }
+}

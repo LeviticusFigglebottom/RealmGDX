@@ -135,6 +135,7 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 		var fire_now := _fire_piece(f.pieces)            # (the fitting may have moved the hearth: its smoke goes with it)
 		if fire.x > -9999 and fire_now.x > -9999 and f.hearth.x >= 0:
 			f.hearth += Vector3i(fire_now.x - fire.x, 0, fire_now.z - fire.z)
+	var filled_with: Array = HouseFill.fill(f, String(t)) if f.rooms >= RoomsSwitch.LIVED_IN else []
 	if f.smoke.x < 0 and f.hearth.x >= 0:
 		f._smoke_hole(f.hearth.x, f.hearth.z)
 	var cut := 0
@@ -159,6 +160,8 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 		meta["keeps"] = f.keeps
 	if ctx.has("pieces") and not set_out.is_empty():
 		meta["fit"] = set_out
+	if not filled_with.is_empty():
+		meta["filled"] = filled_with
 	if not f.uses.is_empty():
 		meta["uses"] = f.uses
 	if not f.board.is_empty():
