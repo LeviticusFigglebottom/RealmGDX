@@ -217,7 +217,7 @@ func look(lv: Node) -> void:
 	if StandIns.shown():
 		_draw_left(lv, sc)
 	for tw: SettlementCrowd.Town in sc.towns:
-		if tw.day.is_empty() or not (CityDay.has_day(tw.rec) or VillageDay.has_day(tw.rec)):
+		if tw.day.is_empty() or tw.ctx.is_empty() or not (CityDay.has_day(tw.rec) or VillageDay.has_day(tw.rec)):
 			continue
 		var r := of_town(lv, int(tw.rec.get("settlement_id", 0)))
 		var want := "riot:%d" % int(r["id"]) if lasts(r) else ""

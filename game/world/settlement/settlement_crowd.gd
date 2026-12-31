@@ -1212,7 +1212,7 @@ func _plan(a: Agent, minute: float, budgeted: bool) -> Dictionary:
 		var was := a.hours_was[int(sky_since / 60.0)]
 		if since < SKY_WALK_MIN and was != cur:
 			return _walk_plan(a, was, cur, since - float(a.eid % (SKY_STAGGER_MIN + 1)), budgeted)
-	if a.opens != "" and _to_open(a, cur, a.hours[(h + 1) % 24]):      # his way is longer than the time from the hour on: he is off before it
+	if _goes_early(a, (h + 1) % 24, cur, a.hours[(h + 1) % 24]):      # his way is longer than the time from the hour on: he is off before it
 		var off := 60.0 * (h + 1) + sets_out(a, (h + 1) % 24, cur, a.hours[(h + 1) % 24], budgeted)
 		if m >= off:
 			return _walk_plan(a, cur, a.hours[(h + 1) % 24], m - off, budgeted)
@@ -1225,10 +1225,18 @@ func _plan(a: Agent, minute: float, budgeted: bool) -> Dictionary:
 	var before := a.hours[posmod(h0 - 1, 24)]
 	if h0 == int(CityDay.rules()["turn_h"]) and "lodging" in [String((a.spots[before] as Dictionary)["kind"]), String((a.spots[cur] as Dictionary)["kind"])]:
 		return {"entry": cur}      # he did not come from there tonight: yesterday was another day (NeighbourWalk)
-	var dep := float(h0 * 60) + (sets_out(a, h0, before, a.hours[h0], budgeted) if a.opens != "" and _to_open(a, before, a.hours[h0]) else float(a.stag[h0]))
+	var dep := float(h0 * 60) + (sets_out(a, h0, before, a.hours[h0], budgeted) if _goes_early(a, h0, before, a.hours[h0]) else float(a.stag[h0]))
 	if h0 > h:
 		dep -= 1440.0
 	return _walk_plan(a, a.hours[posmod(h0 - 1, 24)], cur, m - dep, budgeted)
+
+
+## Whether `a`, at entry `from` until hour `h`, sets out for `to` in good time and not at the stroke: to the house he opens, and to the crown's
+## works of a morning (some stood there at a quarter past ten who were wanted at eight). After an hour at home at noon he goes at his own minute.
+static func _goes_early(a: Agent, h: int, from: int, to: int) -> bool:
+	if String((a.spots[to] as Dictionary)["kind"]) == WorksCrew.KIND:
+		return from != to and a.hours[posmod(h - 2, 24)] == from
+	return a.opens != "" and _to_open(a, from, to)
 
 
 ## Whether going from entry `from` to `to` takes `a` to the house or the stall he opens.
