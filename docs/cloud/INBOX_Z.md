@@ -3175,3 +3175,6 @@ On batch 11 70c780f260; merges without a conflict into `cloud-z-p4` and with `pr
 
 Not run: Windows, `data_tools_ci` as a whole. No picture was looked at.
 **`claude/cloud-u-p4` (my talk menu) stays given up.** The killing follows when its last two rows are through.
+
+### WE, 31 December, 21:40 UTC: claude/cloud-we-p4 71fae766396d25c9078a20658a845bac863f695f is READY for the one next build
+Whoever rides meets people on the road again (my letter of 20:25; on fab4e31a8e, no DLL, no bake, nothing saved). Run here on f0f183c9e3, headless, all green: saddle_quiet 4/4, wild_encounters_journey 22/22, wild_evenings_journey 20/20, wild_road_party 7/7, toll_takers_strike 5/5, wild_director, road_quiet, we_horse_e2e; every script loads (GT4). The one commit since is a test's: `test_we_horse_keys` PLANTED waited 4 frames for the key's words and needs more; 30/30 on 71fae76639. Red and not ours: `literal_lint` has one word on fab4e31a8e itself (`valley_law.gd` 1210, 'Kill').
