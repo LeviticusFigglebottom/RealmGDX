@@ -1,10 +1,20 @@
-# Result 1231_215540_weapons-room8_gt9 (part, 5 to come, by GT9)
+# Result 1231_215540_weapons-room8_gt9 (part, 4 to come, by GT9)
 - branch: claude/prod-weapons-p8 @ b9f840b9; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 21:57 UTC: test_whole_or_gone, test_room_lens, test_tight_camera, test_big_foe_camera, test_wall_camera.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_whole_or_gone | b9f840b9 | **FAIL** rc=6 | 166 | 3.5 | 0 |
 
-
+**test_whole_or_gone** @ b9f840b9 (rc=6, 166 s)
+```
+  [FAIL] WG2 :: a host without one: 21 ticks, the worst: 0.29 m, looks round on the stair after 0.77 s, own view 0.38, faded 0.85, arm 0.50
+  [FAIL] WG2 :: the Flagon's upper floor, a host without one: 18 ticks, the worst: 0.35 m, looks round in the passage after 0.93 s, own view 0.38, faded 0.85, arm 0.60
+  [FAIL] WG8 :: the Flagon's upper floor, a host without one: 5 ticks, the worst: 0.47 s on end, 38 % of it, to the hero's room after 0.53 s, own view 0.00, faded 0.00, arm 1.57
+  [FAIL] WG2 :: a host with its own view: 21 ticks, the worst: 0.29 m, looks round on the stair after 0.77 s, own view 0.38, faded 0.85, arm 0.50
+  [FAIL] WG2 :: the Flagon's upper floor, a host with its own view: 18 ticks, the worst: 0.35 m, looks round in the passage after 0.95 s, own view 0.38, faded 0.85, arm 0.60
+  [FAIL] WG8 :: the Flagon's upper floor, a host with its own view: 4 ticks, the worst: 0.47 s on end, 38 % of it, to the hero's room after 0.53 s, own view 0.00, faded 0.00, arm 1.57
+WHOLE OR GONE: 29 checks, 6 failed
+```
