@@ -264,7 +264,17 @@ func _held_off(lv: Node, slot: int, n: Dictionary, kind: String) -> bool:
 	var by: Array = doc()["kinds"][kind]["held_by"]
 	if _is_lit(lv, slot) and String(n["lit"]["base"]) in by:
 		return true
-	return "fire" in by and bool(lv.get(&"_last_near_hearth"))
+	if not "fire" in by:
+		return false
+	var a := lv.get(&"player_actor") as Node3D
+	var ms := _moments(lv)
+	return bool(lv.get(&"_last_near_hearth")) or ms != null and a != null and ms.at_a_fire(a.global_position)
+
+
+## The places' moments: one may keep a fire, or the peace.
+static func _moments(lv: Node) -> PlaceMoments:
+	var pl := ValleyLife.of(lv).provider("places") as ValleyPlaces
+	return pl.moments if pl != null else null
 
 
 # ------------------------------------------------------------------ the road and the lamps
@@ -282,6 +292,9 @@ static func _busy(lv: Node, slot: int, pa: RigActor) -> bool:
 	if ce is Object and is_instance_valid(ce) and bool((ce as Object).call(&"is_player_in_combat", slot)):
 		return true
 	if not WildEncounters.road_party_of(lv, slot).is_empty():
+		return true
+	var ms := _moments(lv)
+	if ms != null and ms.keeps_peace(pa.global_position):
 		return true
 	var wild := ValleyLife.of(lv).provider("wild") as WildEncounters
 	var e: Dictionary = wild.live_of(slot) if wild != null else {}

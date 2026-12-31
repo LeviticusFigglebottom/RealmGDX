@@ -19,7 +19,17 @@ static func _is_by(t: Variant, p: Variant, m: PlaceMoment, a: float) -> void:
 	await t.until(p, func() -> bool: return m.man_way < 0.0 and m.man_does == m.WALKS and m.along(m.man) < a - 1.0, 70.0)
 
 
+## Nothing of it takes the key from the place's own spot.
+static func _clear(m: PlaceMoment) -> bool:
+	return m.spots().all(func(s: Dictionary) -> bool: return PlaceMoment.flat(s["at"], m.spot()) >= 3.5)
+
+
+static func _how_near(m: PlaceMoment) -> String:
+	return str(m.spots().map(func(s: Dictionary) -> String: return "%s %.1f m" % [s["key"], PlaceMoment.flat(s["at"], m.spot())]))
+
+
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	t._gate("SC0", _clear(m), "its key keeps clear of the spot where the place's own card is opened", _how_near(m))
 	await t.to_hour(p, 12.0)
 	await t.do(p, m, "take")
 	var by_day: bool = not m.carries and m.num("met") == 0
@@ -59,9 +69,30 @@ static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 
 static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	t._gate("SC0", _clear(m), "half way too its key keeps clear of the spot where the place's own card is opened", _how_near(m))
 	await t.do(p, m, "ride")
 	await p.press_card("one")
 
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
 	return m.has_thing("stays") and not m.has_thing("ride") and not m.has_thing("load") and m.spots().is_empty()
+
+
+## For moment_shots.gd: the load on the path; the way up, with the man's light on it, from a man's eyes and from above; what stays.
+static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	var up := Vector3(0.0, 1.65, 0.0)
+	await t.view(m, "load", m.from - m._way * 2.4 - m._right * 0.9 + up, m.from + Vector3(0.0, 0.6, 0.0))
+	await t.until(p, func() -> bool: return m.man_way < 0.0 and m.man_does == m.WALKS and m.along(m.man) < m._long * 0.62, 70.0)
+	await t.view(m, "comes", m.behind(0) - m._way * 1.0 - m._right * m._beat * 1.2 + up, m.man + Vector3(0.0, 0.6, 0.0))
+	await t.view(m, "above", m.from - m._way * 9.0 - m._right * m._beat * 6.0 + Vector3(0.0, 9.0, 0.0), m._land(m.from + m._way * m._long * 0.4))
+	await t.until(p, func() -> bool: return m.man_way > 0.0 and m.man_does == m.WALKS and m.along(m.man) > m._long * 0.3, 70.0)
+	await t.view(m, "goes", m.from + up, m.man + Vector3(0.0, 0.6, 0.0))
+	m.put("over", 1)
+	m.again()
+	await p.walk_keys(m._land(m.to - m._way * 5.0), 0.5, 40.0)
+	await t.view(m, "top", m.to - m._way * 5.0 - m._right * m._beat * 1.6 + up, m.to + Vector3(0.0, 0.7, 0.0))
+	await t.to_hour(p, 11.0)
+	for e in 2:
+		m.put("end", e + 1)
+		m.again()
+		await t.view(m, "after%d" % (e + 1), m.to - m._way * 3.6 + m._right * 0.8 + up, m.to + m._way * 1.4 + Vector3(0.0, 0.7, 0.0))

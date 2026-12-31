@@ -13,6 +13,8 @@ static func _throw(t: Variant, p: Variant, m: PlaceMoment, ok: Callable) -> bool
 
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	var first: Vector3 = m.spots()[0]["at"]
+	t._gate("SV0", m.flat(first, m.spot()) >= 3.5, "the place's own card can be opened: the first thing to do lies aside from its spot", "%.1f m" % m.flat(first, m.spot()))
 	await t.do(p, m, "look")
 	await p.close_all()
 	var one := await _throw(t, p, m, func() -> bool: return m.count() == 1)
@@ -47,3 +49,19 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 static func after(_t: Variant, p: Variant, m: PlaceMoment) -> bool:
 	await p.frames(5)
 	return m.has_thing("pebble") and m.breath(1) == Vector2.ZERO
+
+
+## What it looks like while it goes on (tools/moment_shots.gd, play=1).
+static func pictures(t: Variant, p: Variant, m: PlaceMoment, name: String) -> void:
+	m.put("met", 1)
+	await p.walk_keys(m.stand(), 0.2, 30.0)
+	p.look_at(m._mouths[1])
+	await t.until(p, func() -> bool: return m.breath(0).x == 0.0 and m.breath(1).x == 0.0 and m.breath(2).x == 0.0, 60.0)
+	await t.snap(m, name + "_rest")
+	await t.until(p, func() -> bool: return m.breath(0).x < 0.0 and m.breath(1).x < 0.0 and m.breath(2).x < 0.0 and m.breath(1).y > 0.4, 60.0)
+	await t.snap(m, name + "_in")
+	await t.until(p, func() -> bool: return m.count() == 3 and m.breath(1).y > (0.4 if m.breath(1).x > 0.0 else 0.0), 60.0)
+	await t.snap(m, name + "_out")
+	await p.key("E")
+	await p.frames(70)
+	await t.snap(m, name + "_hat", m.me() + Vector3(2.0, 1.8, 4.0), m.get_thing("hat").global_position if m.has_thing("hat") else m._mouths[1])

@@ -29,7 +29,17 @@ static func _middle(m: PlaceMoment) -> bool:
 	return absf(angle_difference(m.angle + TAU * float(q) / 7.0, to)) < 0.16
 
 
+## Nothing of it takes the key from the place's own spot.
+static func _clear(m: PlaceMoment) -> bool:
+	return m.spots().all(func(s: Dictionary) -> bool: return PlaceMoment.flat(s["at"], m.spot()) >= 3.5)
+
+
+static func _how_near(m: PlaceMoment) -> String:
+	return str(m.spots().map(func(s: Dictionary) -> String: return "%s %.1f m" % [s["key"], PlaceMoment.flat(s["at"], m.spot())]))
+
+
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	t._gate("BC0", _clear(m), "its key keeps clear of the spot where the place's own card is opened", _how_near(m))
 	await _take(t, p, m, false)
 	t._gate("BC1", m.num("rings") == 1 and m.count() == 0, "a hand in plain cloth, and all the bells ring", str(m.pm.said.slice(-1)))
 	await _take(t, p, m, true)
@@ -49,6 +59,7 @@ static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 
 static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	t._gate("BC0", _clear(m), "half way too its key keeps clear of the spot where the place's own card is opened", _how_near(m))
 	for tries in 20:
 		if m.count() >= m.WANTS:
 			break
@@ -61,3 +72,17 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
 	return m.has_thing("coat") and m.has_thing("post") and m.spots().is_empty()
+
+
+## For moment_shots.gd: the coat from the road, from where one stands before it, and as it stays.
+static func views(t: Variant, _p: Variant, m: PlaceMoment) -> void:
+	var up := Vector3(0.0, 1.65, 0.0)
+	var side: Vector3 = m._back.cross(Vector3.UP)
+	await t.view(m, "road", m._hang - m._back * 5.0 - side * 1.6 + up, m._hang + Vector3(0.0, 1.3, 0.0))
+	m.angle = atan2(-m._back.x, -m._back.z)
+	await t.view(m, "before", m._hang - m._back * 2.0 - side * 0.5 + up, m._hang + Vector3(0.0, 1.05, 0.0))
+	for e in 2:
+		m.put("got", 31)
+		m.put("end", e + 1)
+		m.again()
+		await t.view(m, "after%d" % (e + 1), m._hang - m._back * 4.0 - side * 1.2 + up, m._hang + Vector3(0.0, 1.1, 0.0))

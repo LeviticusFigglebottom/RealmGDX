@@ -1,8 +1,8 @@
 extends PlaceMoment
 ## The skyshard isle: down the chimney (MOMENTS_4.md 20). Out before it, on the land, lies something that a thing has to fall into, and the
-## thing is on top. He goes up the stair of stones, and lets it fly: it goes the way he looks, always equally far, and the wind takes it along
-## with it. So he chooses where he stands (nearer, farther) and which way he looks (how much to the other side of the wind). A rag on a pole
-## shows the wind; each miss is told by how much and to which side, as he sees it, and lies there for him to look at.
+## thing is on top. He goes up the stair of stones, and lets it fly the way he looks. How far is no riddle: he throws as far as it has to go.
+## To which side is: the wind takes it along, and he has to look as much to the other side. A rag on a pole shows the wind, and stands on that
+## edge from where one sees the mark; each miss is told by how much and to which side, as he sees it.
 ## Kept: `met`, `missed`, `hit` (it is in: he owes an answer).
 
 const Live := preload("res://world/pois/bodies/sk/live.gd")
@@ -35,6 +35,8 @@ func ready() -> void:
 	var to_isle := atan2(way.x, way.z)
 	thing("mark", mark_, to_isle + PI, Vector2(1.9, 1.9), 3.6, func(c: PoiCanvas) -> void:
 		_draw_mark(c, String(tale_row().get("mark", doc["mark"])), ended() != 0), String(tale_row().get("mark", doc["mark"])) != "earth", hash([tale, ended()]))
+	if String(tale_row().get("mark", "")) == "bell":
+		fine("bell", mark_ + Vector3(0.0, 0.28, 0.0), to_isle, 2.5, Vector2(1.2, 1.2), 1.6, _draw_bell)
 	match String(row.get("then", "")):
 		"smoke":
 			lamp("fire", mark_ + Vector3(0.0, 2.9, 0.0), "ember", 1.2, 5.0)
@@ -42,32 +44,44 @@ func ready() -> void:
 				var s := Live.steam(6.0, 0.7, "cloud")
 				get_thing("mark").add_child(s)
 				s.position.y = 2.7
-		"line":
-			var far := flat(mark_, _mid()) - 3.0
-			var up := _top - mark_.y
-			thing("line", mark_, to_isle, Vector2(0.3, far + 0.5), up + 0.5, func(c: PoiCanvas) -> void:
-				bar(c, "rope", Vector3(0.0, 0.7, 0.0), Vector3(0.0, up * 0.32, far * 0.5), 1)
-				bar(c, "rope", Vector3(0.0, up * 0.32, far * 0.5), Vector3(0.0, up, far), 1), false, roundi(up * 8.0))
+		"line":                                       # from the bell up to the edge, with a belly in it
+			var out := (_mid() - mark_).normalized()
+			var up := Vector3(0.0, 0.75, 0.0) + mark_
+			var end_ := mark_ + Vector3(out.x, 0.0, out.z) * (flat(mark_, _mid()) - 3.2)
+			end_.y = _top + 0.1
+			var bits: Array[Transform3D] = []
+			for q in 28:
+				var a := up.lerp(end_, float(q) / 28.0) - Vector3(0.0, 1.4 * sin(PI * float(q) / 28.0), 0.0)
+				var b := up.lerp(end_, float(q + 1) / 28.0) - Vector3(0.0, 1.4 * sin(PI * float(q + 1) / 28.0), 0.0)
+				bits.append(Transform3D(Basis.looking_at(b - a, Vector3.UP) * Basis.from_scale(Vector3(0.3, 0.3, a.distance_to(b))), a.lerp(b, 0.5)))
+			many("line", bits, Vector2(0.3, 0.7), 0.4, func(c: PoiCanvas) -> void:
+				c.fill("rope", c.cx, c.gy, c.vk(-0.5), c.cx, c.gy, c.vk(0.5)))
 		"tree", "tree_aside":
 			var p := mark_ + (Vector3(-1.5, 0.0, 0.6).rotated(Vector3.UP, to_isle) if String(row["then"]) == "tree_aside" else Vector3.ZERO)
-			thing("tree", foot(p), to_isle, Vector2(1.2, 1.2), 3.2, func(c: PoiCanvas) -> void:
-				bar(c, "bark", Vector3(0.0, 0.0, 0.0), Vector3(0.05, 1.3, 0.15), 1)
-				bar(c, "bark", Vector3(0.05, 1.3, 0.15), Vector3(0.1, 2.1, 0.5), 1)
-				lump(c, "leaf", Vector3(0.1, 2.2, 0.55), Vector3(0.45, 0.5, 0.45), 0.4)
-				lump(c, "leaf", Vector3(-0.2, 1.5, 0.3), Vector3(0.28, 0.24, 0.28), 0.4))
+			fine("tree", foot(p), to_isle, 3.0, Vector2(0.9, 1.1), 2.6, func(c: PoiCanvas) -> void:
+				bar(c, "bark", Vector3(0.0, 0.0, 0.0), Vector3(0.1, 3.0, 0.4), 2)
+				bar(c, "bark", Vector3(0.1, 3.0, 0.4), Vector3(0.3, 5.6, 1.5), 1)
+				for q in 6:                              # every branch of it reaches the same way: up, at the isle
+					var a := float(q) * 1.9
+					var from := Vector3(0.12, 2.0 + 0.6 * float(q), 0.3 + 0.2 * float(q))
+					var tip := from + Vector3(1.2 * cos(a), 1.3, 1.2 * sin(a) + 0.5)
+					bar(c, "bark", from, tip, 1)
+					lump(c, "leaf", tip, Vector3(0.7, 0.45, 0.7), 0.45)
+				lump(c, "leaf", Vector3(0.3, 5.9, 1.6), Vector3(0.7, 0.8, 0.7), 0.4))
 	folk("below", tale_row().get("who", doc["who"]), _who_at(), to_isle, "idle_look", String(tale_row().get("holds", "")))
 	var up_there: Variant = tale_row().get("up", doc.get("up"))
 	if up_there is Dictionary:
 		if int(row.get("down", 0)) != 0:
 			folk("up", up_there, foot(_who_at() + Vector3(0.9, 0.0, 0.2).rotated(Vector3.UP, to_isle)), to_isle, "idle_look")
 		else:
-			folk("up", up_there, _beside(0.5), atan2(mark_.x - _rim.x, mark_.z - _rim.z), "idle_look")
+			folk("up", up_there, _beside(0.55), atan2(mark_.x - _mid().x, mark_.z - _mid().z), "idle_look")
 	if ended() == 0:
-		thing("pole", _beside(-0.45), 0.0, Vector2(0.3, 0.3), 2.2, func(c: PoiCanvas) -> void:
-			box(c, "timber", Vector3(-0.04, 0.0, -0.04), Vector3(0.04, 2.0, 0.04)))
-		thing("rag", _beside(-0.45) + Vector3(0.0, 1.55, 0.0), 0.0, Vector2(0.3, 1.2), 0.6, func(c: PoiCanvas) -> void:
-			for q in 8:
-				box(c, "cloth", Vector3(0.04 * sin(float(q)), 0.02 + 0.02 * float(q), 0.06 + 0.12 * float(q)), Vector3(0.04 * sin(float(q)), 0.42 - 0.02 * float(q), 0.18 + 0.12 * float(q))))
+		fine("pole", _beside(-0.45), 0.0, 3.0, Vector2(0.2, 0.2), 2.6, func(c: PoiCanvas) -> void:
+			bar(c, "timber", Vector3.ZERO, Vector3(0.0, 7.4, 0.0), 2))
+		fine("rag", _beside(-0.45) + Vector3(0.0, 1.6, 0.0), 0.0, 2.0, Vector2(0.4, 2.0), 1.0, func(c: PoiCanvas) -> void:
+			for q in 30:
+				var x := 0.3 * sin(float(q) * 0.42) * float(q) / 30.0
+				c.fill("cloth" if q % 8 < 5 else "snow", c.vi(x), c.vy(0.05 + 0.012 * float(q)), c.vk(0.1) + q, c.vi(x), c.vy(1.45 - 0.02 * float(q)), c.vk(0.1) + q))
 		_turn_rag()
 
 
@@ -75,18 +89,18 @@ func _mid() -> Vector3:
 	return over(0.0, 0.0, 0.0)
 
 
-## On the turf near the head of the stair, so far round.
+## On the turf by the edge that lies over the mark, so far round: only from there one sees it.
 func _beside(a: float) -> Vector3:
-	var d := _rim - _mid()
+	var d := mark_ - _mid()
 	d.y = 0.0
-	var r := maxf(d.length() - 0.4, 2.0)
+	var r := maxf(flat(_rim, _mid()) + 0.45, 2.0)
 	var q := _mid() + d.normalized().rotated(Vector3.UP, a) * r
 	return Vector3(q.x, _top, q.z)
 
 
 func _who_at() -> Vector3:
 	var d := (_mid() - mark_).normalized()
-	return foot(mark_ + Vector3(d.z, 0.0, -d.x) * 2.3 + Vector3(d.x, 0.0, d.z) * 0.4)
+	return foot(mark_ + Vector3(d.z, 0.0, -d.x) * 2.8 + Vector3(d.x, 0.0, d.z) * 0.6)
 
 
 ## Out on the land before the isle, as far as a throw goes: even, dry, nothing in the way, and not under the stair.
@@ -121,11 +135,9 @@ func _draw_mark(c: PoiCanvas, what: String, over_: bool) -> void:
 			box(c, "lamp", Vector3(0.55, 0.6, 1.14), Vector3(0.85, 0.9, 1.18))
 			c.ring("stone", c.cx, c.cz, 5.4, 3.4, c.vy(1.3), c.vy(2.7))
 			c.disc("dark", c.cx, c.cz, 3.6, c.vy(2.5), c.vy(2.5))
-		"bell":                                           # on its head in the grass, in a cradle of beams
-			for q in 10:
-				var r := 3.0 + 4.4 * pow(float(q) / 9.0, 1.7)
-				c.ring("straw", c.cx, c.cz, r + 1.0, r - 1.0 if q > 1 else 0.0, c.vy(0.25) + q, c.vy(0.25) + q)
-			c.disc("dark", c.cx, c.cz, 5.6, c.vy(0.25) + 6, c.vy(0.25) + 6)
+		"bell":                                           # the cradle of beams she stands in (she herself: `_draw_bell`), and what one walks round
+			for q in 7:
+				c.disc("dark", c.cx, c.cz, 2.6 + 4.0 * pow(float(q) / 7.0, 1.6), c.vy(0.3) + q, c.vy(0.3) + q)
 			for s: float in [-0.7, 0.7]:
 				bar(c, "timber", Vector3(-1.2, 0.1, s), Vector3(1.2, 0.1, s), 2)
 				bar(c, "timber", Vector3(s, 0.25, -1.2), Vector3(s, 0.25, 1.2), 2)
@@ -135,8 +147,29 @@ func _draw_mark(c: PoiCanvas, what: String, over_: bool) -> void:
 			for q in 14:
 				var a := TAU * float(q) / 14.0
 				lump(c, "soil", Vector3(cos(a) * 1.6, 0.08, sin(a) * 1.6), Vector3(0.22, 0.14, 0.22), 0.3)
-			if not over_:
+			if not over_:                                 # a hazel rod with a wisp on it: from above one sees the earth badly
+				bar(c, "timber", Vector3(1.0, 0.0, 0.8), Vector3(1.0, 2.8, 0.8), 1)
+				lump(c, "straw", Vector3(1.0, 2.9, 0.8), Vector3(0.28, 0.4, 0.28), 0.2)
 				c.fill("char", c.cx - 1, c.gy, c.cz - 1, c.cx + 1, c.gy, c.cz + 1)
+
+
+## Two and a half times as large as she is: on her head, the mouth up, a thick lip, two bands.
+func _draw_bell(c: PoiCanvas) -> void:
+	const HIGH := 26
+	var metal := c.ids(PoiCanvas.BRIGHT)
+	var band := c.ids("bark")[0]
+	for q in HIGH:
+		var t := float(q) / float(HIGH - 1)
+		var r := 8.0 + 6.0 * smoothstep(0.0, 0.35, t) + 5.5 * pow(t, 5.0)
+		var one := band if q in [6, 7, 19] else metal[mini(q * metal.size() / HIGH, metal.size() - 1)]
+		var w := ceili(r)
+		for k in range(-w, w + 1):
+			for i in range(-w, w + 1):
+				var d := sqrt(float(i * i + k * k))
+				if d <= r and (d > r - 2.6 or q < 4):
+					c.fill_id(one, c.cx + i, c.gy + q, c.cz + k, c.cx + i, c.gy + q, c.cz + k)
+				elif d <= r and q == 17:
+					c.fill("dark", c.cx + i, c.gy + q, c.cz + k, c.cx + i, c.gy + q, c.cz + k)
 
 
 # ------------------------------------------------------------------ the throw
@@ -151,9 +184,11 @@ func drift() -> Vector3:
 	return Vector3(t.x, 0.0, t.y).normalized() * minf(float(w["mps"]), rule("most_mps")) * rule("drift")
 
 
-## Where it comes down, thrown from `p` along `look`.
+## Where it comes down, thrown from `p` along `look`: as far off as the mark is, and what the wind does. Along the throw that is little.
 func lands(p: Vector3, look: Vector2) -> Vector3:
-	var q := p + Vector3(look.x, 0.0, look.y) * rule("throw_m") + drift()
+	var f := Vector3(look.x, 0.0, look.y)
+	var d := drift()
+	var q := p + f * flat(p, mark_) + d - f * d.dot(f) * (1.0 - rule("along"))
 	return Vector3(q.x, PlaceMoments.ground(lv, q), q.z)
 
 
@@ -169,7 +204,7 @@ func _turn_rag() -> void:
 	var w := wind()
 	var t: Vector2 = w["to"]
 	r.rotation.y = atan2(t.x, t.y) + 0.12 * sin(time * 3.0)
-	r.scale = Vector3(1.0, 1.0, clampf(float(w["mps"]) / 4.0, 0.25, 1.0))
+	r.scale = Vector3(1.0, 1.0, clampf(float(w["mps"]) / 4.0, 0.25, 1.0)) / 2.0
 
 
 # ------------------------------------------------------------------ the key
@@ -202,22 +237,25 @@ func use(key: String) -> void:
 			_to = lands(me(), _look)
 			_flies = time
 			gone("last")
-			thing("flier", _from, 0.0, Vector2(0.4, 0.4), 0.6, _draw_flier)
+			fine("flier", _from, 0.0, 4.0, Vector2(0.35, 0.35), 0.5, _draw_flier)
 			cue("throw", _from, -2.0)
 		"answer":
 			_ask()
 
 
-func _draw_flier(c: PoiCanvas) -> void:
+func _draw_flier(c: PoiCanvas) -> void:      # four times as large as it is
 	match String(tale_row().get("mark", doc["mark"])):
 		"chimney":
-			lump(c, "straw", Vector3(0.0, 0.16, 0.0), Vector3(0.28, 0.16, 0.2), 0.05)
+			lump(c, "straw", Vector3(0.0, 0.5, 0.0), Vector3(1.1, 0.55, 0.75), 0.05)
+			for x: float in [-0.55, 0.0, 0.55]:
+				lump(c, "bone", Vector3(x, 1.0, 0.0), Vector3(0.1, 0.1, 0.45), 0.0)
 		"bell":
-			box(c, "dark", Vector3(-0.05, 0.0, -0.05), Vector3(0.05, 0.4, 0.05))
-			lump(c, "dark", Vector3(0.0, 0.12, 0.0), Vector3(0.16, 0.14, 0.16), 0.0)
+			bar(c, "dark", Vector3(0.0, 0.5, 0.0), Vector3(0.0, 1.9, 0.0), 1)
+			lump(c, "dark", Vector3(0.0, 0.45, 0.0), Vector3(0.5, 0.45, 0.5), 0.0)
 		_:
-			lump(c, "bark", Vector3(0.0, 0.14, 0.0), Vector3(0.14, 0.14, 0.14), 0.0)
-			lump(c, "straw", Vector3(0.0, 0.05, 0.0), Vector3(0.1, 0.12, 0.1), 0.0)
+			lump(c, "straw", Vector3(0.0, 0.5, 0.0), Vector3(0.42, 0.6, 0.42), 0.0)
+			lump(c, "bark", Vector3(0.0, 0.95, 0.0), Vector3(0.52, 0.3, 0.52), 0.1)
+			bar(c, "bark", Vector3(0.0, 1.2, 0.0), Vector3(0.1, 1.5, 0.0), 1)
 
 
 func _ask() -> void:
@@ -267,7 +305,7 @@ func near(dt: float, p: Vector3) -> void:
 	put("missed", mini(num("missed") + 1, 99))
 	cue("down", _to, 0.0, 1.0, 40.0)
 	if String(tale_row().get("mark", doc["mark"])) == "chimney":      # (the others come back to him by themselves)
-		thing("last", _to, 0.7, Vector2(0.4, 0.4), 0.6, _draw_flier)
+		fine("last", _to, 0.7, 4.0, Vector2(0.35, 0.35), 0.5, _draw_flier)
 	say("miss", {"how": how(_to)})
 	if num("missed") == 3:
 		say("third")
@@ -282,16 +320,14 @@ func _puff() -> void:
 			lump(c, "soil", Vector3(0.45 * cos(float(q) * 1.26), 0.2, 0.45 * sin(float(q) * 1.26)), Vector3(0.2, 0.14, 0.2), 0.3))
 
 
-## By how much it was out, and to which side, as he saw it.
+## By how much it was out, and to which side, as he sees it who looks at the mark.
 func how(at_: Vector3) -> String:
-	if (mark_.x - me().x) * _look.x + (mark_.z - me().z) * _look.y < 0.0:
+	var d := Vector2(mark_.x - me().x, mark_.z - me().z).normalized()
+	if d.dot(_look) < 0.35:
 		return word("behind")
 	var e := at_ - mark_
-	var f := e.x * _look.x + e.z * _look.y
-	var s := -e.x * _look.y + e.z * _look.x
-	var a := "" if absf(f) < 0.8 else word("far" if f > 0.0 else "short", {"n": _paces(f)})
-	var b := "" if absf(s) < 0.8 else word("to_right" if s > 0.0 else "to_left", {"n": _paces(s)})
-	return word("and", {"a": a, "b": b}) if a != "" and b != "" else a + b
+	var s := -e.x * d.y + e.z * d.x
+	return word("to_right" if s > 0.0 else "to_left", {"n": _paces(s)})
 
 
 func _paces(m: float) -> String:
