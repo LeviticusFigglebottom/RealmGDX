@@ -13,6 +13,8 @@ extends SceneTree
 ##   SB6  a session without the store: what the file holds is kept, handed over when the store comes late, and written again when it
 ##        never comes. PLANTED (planted_drop): as it was, the late store is empty and the file written after it has nothing
 ##   SB7  a save that has already lost it (as builds up to 31 December wrote it): the schools and shapes of his written spells are back
+##   SB8  ... and he is told once, on a card: what is back, what is not; its button closes it, and a continue after the next save is silent.
+##        After SB3's and SB4's loads, which lost nothing, there was no such card
 ## Run: godot --headless --path game --script res://tests/saves/test_every_store_read_back.gd
 
 const J := preload("res://tests/sk/sk_magic_journey.gd")
@@ -248,6 +250,7 @@ func _run() -> void:
 	DirAccess.copy_absolute(file2, two)
 	await _continue(file2)
 	var twice := _has()
+	var silent := ValleyMagicLife.of(v).step() != "mended"
 	await J.staff(self, v)
 	J.fill(v)
 	var own := ""
@@ -279,6 +282,20 @@ func _run() -> void:
 	var c := _craft()
 	_gate("SB7", c != null and c.has_method(&"mend_from_book") and c.knows(slot, "schools", "earth") and c.knows(slot, "forms", "ward") and c.knows(slot, "forms", "cone") and not c.knows(slot, "schools", "cold"),
 		"a save that had lost it: what his written spells need is back (a school he never wrote with is not)", c.to_dict(slot) if c != null else {})
+	var ml := ValleyMagicLife.of(v)
+	for _i in 600:
+		if ml.step() == "mended" and ml.card() != null:
+			break
+		await process_frame
+	var told := ml.step() == "mended" and ml.card() != null
+	var words := str(v.hud_orchestrator.interaction_card.get(&"_spec")) if told else ""
+	var shut := await J.click(self, v, "mended")
+	await _frames(60)
+	var gone_card := ml.card() == null
+	await _continue(await _save())
+	var again := ValleyMagicLife.of(v).step() == "mended"
+	_gate("SB8", silent and told and words.contains(ValleyMagicLife.school_name("earth")) and words.contains(c.word("mended", "licence")) and shut and gone_card and not again,
+		"he is told once what is back and what is not", [silent, told, shut, gone_card, again, words])
 	await LJ.finish(self, j)
 	print("every_store_read_back: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 8 else 0)
+	quit(1 if fails > 0 or checks < 9 else 0)

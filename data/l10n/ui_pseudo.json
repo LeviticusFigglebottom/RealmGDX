@@ -406,6 +406,7 @@
     "prefs.audio.sfx_volume": "[!!Söûñð Ëffëçts Völûmë ~~~~ ~~~!!]",
     "prefs.audio.voice_volume": "[!!Vöîçë & Bårk Völûmë ~~~~ ~~~!!]",
     "prefs.audio.ambience_volume": "[!!Åmßîëñçë Völûmë ~~~~ ~~!!]",
+    "prefs.audio.passing_voices": "[!!Vöîçës îñ Þåssîñg ~~~~ ~~!!]",
     "prefs.input.mouse_sensitivity": "[!!Möûsë Löök Sëñsîtîvîtÿ ~~~~ ~~~~!!]",
     "prefs.input.invert_y": "[!!Îñvërt Vërtîçål Löök ~~~~ ~~~!!]",
     "prefs.input.gamepad_deadzone": "[!!Gåmëþåð Stîçk Ðëåðzöñë ~~~~ ~~~~!!]",

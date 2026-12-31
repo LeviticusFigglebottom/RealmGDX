@@ -2289,6 +2289,20 @@
    ]
   },
   {
+   "id": "quests.talks",
+   "match": "quests/talks/*.json",
+   "document": {
+    "required": [
+     "id",
+     "who",
+     "owner",
+     "nodes"
+    ],
+    "id_field": "id"
+   },
+   "collections": []
+  },
+  {
    "id": "themes.quests.town_work",
    "match": "themes/*/quests/town_work.json",
    "collections": [

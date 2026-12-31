@@ -404,6 +404,7 @@ const TURN_MOST := 1.30           # no hip goes further round than this: past it
 const TURN_LIFT_M := 0.045
 const TURN_SINK_M := 0.012        # the knees give so much, or the straight legs draw both soles off the ground
 static var turns_feet := true     # a planted fault (test_turns_round)
+static var feet_lag_walking := false      # a planted fault (test_turns_round TR6): as it was
 var heading := NAN
 var _heading_was := NAN
 var _turn_rate := 0.0
@@ -463,8 +464,11 @@ func _turn_round(p: Dictionary, dt: float, dead: bool) -> void:
 				lag = move_toward(lag, 0.0, 0.05 * dt)
 			_foot_yaw[i] = heading + lag
 		_turn_w = move_toward(_turn_w, 1.0 if _turning else 0.0, dt * 5.0)
-	var r := angle_difference(heading, _foot_yaw[0])
-	var l := angle_difference(heading, _foot_yaw[1])
+	# Who walks sets each foot down by his step, along the way he goes (_step_legs). A lag laid on that at every pose was gone again in the
+	# frames between two poses (legs_on), and the standing foot of everybody far off jumped to and fro in every bend.
+	var stands := 1.0 if feet_lag_walking else 1.0 - leg_w
+	var r := angle_difference(heading, _foot_yaw[0]) * stands
+	var l := angle_difference(heading, _foot_yaw[1]) * stands
 	# Each foot where the stance has it, gone back round him by its own lag, and the one that steps lifted (VoxelRig._feet_stay).
 	if absf(r) + absf(l) > 0.001 or _turn_foot >= 0:
 		p[&"foot_turn"] = Vector3(r, l, 0.0)

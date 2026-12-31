@@ -17,6 +17,7 @@ signal struck(dist_m: float, dir: Vector3)
 
 const THINK_S := 0.2
 const STAY := 0.35                         # a loop that sounds stays until it is this part of the floor: no coming and going
+const STAY_LOUDER := 1.4                   # and counts for so much more when only a few may sound: two of a loudness do not take turns
 const LOOKS_S := 1.0                       # how often it looks for the world's other voices to take over from
 const MANIFEST := "res://audio/place_sounds.json"
 const CREATURES := "res://audio/creature_sounds.json"
@@ -168,10 +169,11 @@ func _consider(f: SoundFacts) -> void:
 		var whole := g * float((_own[key] as Array)[0])
 		if whole >= (floor_ * STAY if on.has(key) else floor_):
 			_wants[key] = g
-			rows.append([whole, key])
-	if rows.size() > loops.size():
+			rows.append([whole * (STAY_LOUDER if on.has(key) else 1.0), key])
+	var most := mini(loops.size(), rule.most(x))
+	if rows.size() > most:
 		rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
-		for i in range(loops.size(), rows.size()):
+		for i in range(most, rows.size()):
 			_wants.erase(rows[i][1])
 	for l: Loop in loops:
 		if l.layer == "":
@@ -326,6 +328,8 @@ static func _between(a: Variant, u: float) -> float:
 
 
 func _sing(dt: float, f: SoundFacts) -> void:
+	if f.talking:                                         # nobody sings into somebody's words
+		return
 	for i in range(singers.size() - 1, -1, -1):
 		var s := singers[i]
 		s.wait -= dt
