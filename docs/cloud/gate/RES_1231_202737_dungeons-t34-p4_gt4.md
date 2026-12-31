@@ -3,6 +3,9 @@
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
 taken by GT4: the whole table (thirteen runs of thirty fights, A = 8aa859bc, B = 59456d6b) and test_db_barrow_king on B. FREE: test_db_lord_event, test_db_barrow_refuge, test_db_barrow_e2e. The table grows here as the rows end.
+**test_db_barrow_king on B (59456d6b): 33 of 35, two reds.**
+- **BK5 "whoever reads a fifth of the signs and stands behind his shield pays for it":** 977 health lost in six fights with the king's rule, 800 without it: 1.22 times as much, the row wants 1.4 (won 5 of 6 with it, 6 of 6 without).
+- **BF5, planted, red for the third time, and I think by the plant itself (read from the code, not tried):** the paper guard takes `ev.damage` from the hero for every blocked blow. But `ev.damage` is the blow AFTER `dmg *= guard_k` (0.33, dungeon_bestiary.gd, `_blow`: `base["damage"] = dmg`), so a guard "that stops nothing" still stops two thirds of every plain blow. Dividing by guard_k in the plant for blocked blows (not for the guard breakers, which are not lessened), or setting guard_k to 1 while it is planted, would make it a paper guard.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
