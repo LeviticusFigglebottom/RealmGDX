@@ -1,10 +1,11 @@
-# Result 1231_221043_weapons-room9_gt8 (part, 2 to come, 22:34 UTC, by GT8)
+# Result 1231_221043_weapons-room9_gt8 (part, 1 to come, 22:36 UTC, by GT8)
 - branch: claude/prod-weapons-p8@d64432c0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_room_lens | PASS | 0 | 191 | 0 | 0 |
 | test_tall_foe_in_hall | **FAIL** | 2 | 50 | 0 | 0 |
+| test_whole_or_gone | **FAIL** | 2 | 177 | 0 | 0 |
 
 **test_room_lens** (rc=0, 191 s)
 ```
@@ -23,6 +24,21 @@
        corner, 3.0 m, 2.5 tall: { "soles": (0.19, -1.1), "his crest": (-0.86, 1.16) } (arm 0.3, lens 2.3 up, pitch -0.64, fov 75, tight true)
   [PASS] TF4 :: planted: 16 of 24 not whole
 TALL FOE IN HALL: 7 checks, 2 failed
+```
+
+**test_whole_or_gone** (rc=2, 177 s)
+```
+  [FAIL] WG8 :: the Flagon's upper floor, a host without one: 1 ticks, the worst: 0.42 s on end, 38 % of it, to the hero's room after 0.30 s, own view 0.00, faded 0.00, arm 0.95
+  [FAIL] WG8 :: the Flagon's upper floor, a host with its own view: 1 ticks, the worst: 0.42 s on end, 38 % of it, to the hero's room after 0.30 s, own view 0.00, faded 0.00, arm 0.95
+(tail)
+  [PASS] WG2 :: the Flagon's upper floor, a host with its own view: never
+  [PASS] WG3 :: the Flagon's upper floor, a host with its own view: never
+  [PASS] WG4 :: the Flagon's upper floor, a host with its own view: never
+  [PASS] WG7 :: the Flagon's upper floor, a host with its own view: never
+  [FAIL] WG8 :: the Flagon's upper floor, a host with its own view: 1 ticks, the worst: 0.42 s on end, 38 % of it, to the hero's room after 0.30 s, own view 0.00, faded 0.00, arm 0.95
+  [PASS] WG9 :: the Flagon's upper floor, a host with its own view: he is out of the picture 0 % of the time
+  [PASS] WG6 :: planted, the head's rule of before: [311, 1.0, "7 of 15 parts, his back in the corner after 1.18 s, own view 0.00, faded 0.00, arm 0.14"]
+WHOLE OR GONE: 29 checks, 2 failed
 ```
 
 **Taken by GT8, 22:12 UTC: test_room_lens, test_tall_foe_in_hall, test_whole_or_gone, test_room_lens_places.** What is not named here is free.
