@@ -16,3 +16,6 @@ Still to come: test_tight_camera, test_camera_lock_mouse, test_hero_framing, tes
   [FAIL] WG4 :: a host with its own view: 3 ticks, the worst: 1.76 m, down and back after 2.33 s, own view 0.00, faded 0.00, arm 1.59
   [FAIL] WG5 :: a host with its own view: in the corner the view is his own 1.00, his hands false
 ```
+
+## Notes
+- test_whole_or_gone, 4 of 11 red: WG4 in both hosts (leaps of 1.76 and 1.73 m, 0.45 allowed) and WG5 in both hosts (the view is his own, his hands are not shown). WG1, WG2, WG3 and the planted WG6 are green. The suite is new on this commit: there is no base row for it.
