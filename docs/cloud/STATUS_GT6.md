@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-31 22:08 UTC (running: 1231_215540_weapons-room8_gt6 test_room_lens_places, 1231_220250_people-p4tip-b_gt6 test_talk_named; 6 suites waiting)
+Heartbeat: 2026-12-31 22:22 UTC (running: 1231_220901_quests-ii_gt6 test_own_past, 1231_214259_rooms-upper-p4_gt6 test_first_evening_hall; 10 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files of the same name).** Written 19:48 UTC.
 - **dungeons t14 3a1f360e (the line that ships):** mount 25/25, db_mouths 25/25, site_composer 54/54 green. The king (BK5, e97fa1a4): only the guard's row is red, by a tie in the count; the parent c0846200 has three red.
