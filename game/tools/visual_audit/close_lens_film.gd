@@ -174,7 +174,7 @@ func _floor(from: Vector3) -> float:
 
 
 ## Where he can go from `at`: cell -> [floor, the cell he comes from, steps].
-func _flood(at: Vector3) -> Dictionary:
+func _flood(at: Vector3, ahead := Vector3.ZERO) -> Dictionary:
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.27
 	cap.height = 1.1
@@ -191,6 +191,8 @@ func _flood(at: Vector3) -> Dictionary:
 		var y: float = out[c][0]
 		for w: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var p := Vector3(at.x + (c.x + w.x) * CELL, y + 0.9, at.z + (c.z + w.y) * CELL)
+			if ahead != Vector3.ZERO and (p - at).dot(ahead) < -0.4:
+				continue                                  # not out at the door he came in by
 			var fy := _floor(p)
 			if absf(fy - y) > STEP:
 				continue
@@ -237,7 +239,7 @@ func _walk(name: String, at: Vector3, ahead: Vector3, from := Vector3.INF) -> vo
 	await _film(name, 20)
 	if from.is_finite():
 		await _along(name, PackedVector3Array([from, at]))
-	var got := _flood(at)
+	var got := _flood(at, ahead if name != "delve" else Vector3.ZERO)
 	var top: Variant = null
 	var low: Variant = null
 	var far: Variant = null
@@ -346,8 +348,8 @@ func _count(name: String) -> void:
 	var h := root.get_world_3d().direct_space_state.intersect_ray(q)
 	if not h.is_empty():
 		var d := cam.global_position.distance_to(h["position"])
-		s.near = minf(s.near, d)
-		s.bare += int(d < 0.8)
+		s.near = minf(s.near, d if not is_out else INF)
+		s.bare += int(d < 0.8 and not is_out)              # (with his own eyes he may look at a wall)
 
 
 func _tell() -> void:

@@ -2697,6 +2697,17 @@ func update_camera(dt: float = -1.0) -> void:
 		cam.global_basis = Basis.from_euler(Vector3(cam_pitch + _tp_look_above_cur + _giant_tilt + _near_tilt, atan2(cb.z.x, cb.z.z) + _wall_pan, 0.0)) * Basis.from_euler(kick_rot)
 	else:
 		cam.rotation = Vector3(_tp_look_above_cur + _giant_tilt + _near_tilt, 0.0, 0.0) + kick_rot
+	if both_whole and big_frame and is_locked() and _big > 0.0:
+		# The last word on his own soles: measured as the picture now stands (_tilt_for eases, and knows nothing of the pan).
+		var e := cam.global_basis.orthonormalized().get_euler()
+		var flat_way := Vector3(-sin(e.y), 0.0, -cos(e.y))
+		var half_now := deg_to_rad(cam.fov) * 0.5
+		var c := cam.global_position
+		var his := atan2(body.origin.y - c.y, maxf((body.origin - c).dot(flat_way), 0.3)) + half_now - BOTH_EDGE * 0.4
+		var crest_low := atan2(_foe_at.y + _foe_h - c.y, maxf((_foe_at - c).dot(flat_way), 0.5)) - half_now + BOTH_EDGE * 0.4
+		var held := maxf(minf(e.x, his), minf(crest_low, e.x))
+		if held < e.x:
+			cam.global_basis = Basis.from_euler(Vector3(lerpf(e.x, held, smoothstep(0.0, 0.25, _big)), e.y, e.z))
 	# Round ten: seated (a rest) the lens stands before him a quarter turned, level with his head, Dark Souls style; a
 	# wall behind the lens or between is the room's cut (InteriorView), not a reason to look down on him from above.
 	if _seated_cam:

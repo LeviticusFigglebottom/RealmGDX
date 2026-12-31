@@ -13,26 +13,25 @@ extends RefCounted
 const ARM_M := 4.0                # as far as the lens goes (the arm of the open)
 const HALL_FROM_M := 2.5          # with so much room it begins to go behind him ...
 const HALL_M := 3.5               # ... and is there, as in the open
-const NEAR_M := 1.0               # nearer than this it goes into the wall behind it
+const NEAR_M := 1.0               # nearer than this it makes no room for a jamb beside it
 const BESIDE_M := 0.45
 const IN_MOST_MPS := 18.0         # no quicker than this it comes in
 const IN_PASSAGE := 0.8
 const PASSAGE_M := 0.95
 const BETWEEN := 0.35
-const LEAST_M := 0.58             # ROOM can be held with so much
-const HOLD_M := 0.55              # so near it stays for OUT_S, before his own eyes take over
+const LEAST_M := 0.64             # ROOM can be held with so much
+const HOLD_M := 0.50              # so near it stays for OUT_S, before his own eyes take over
 const BACK_FROM_M := 1.0
 const OUT_S := 0.35
 const BACK_S := 1.2
 const BACK_M := 0.6
 const WALL_CLEAR_M := 0.14
 const SLAB_M := 0.6               # looked so deep into a wall
-const SLAB_IN_M := 0.07           # and stays this far from its other side
 const THIN_M := 0.32              # what is no thicker, with free air on both sides of it, is a thin thing
 const THIN_ROUND_M := 0.34
 const OVER_HEAD_M := 0.15
 const THIRD := 0.37               # of half the picture's width: he stands this far from its middle
-const BELT_AT := -0.92            # of half the picture's height
+const BELT_AT := -0.86            # of half the picture's height
 const CROWN_AT := 0.90
 const TURN_ROOM := 3.0            # m a rad: so early the lens comes in for what it turns toward
 const LOOKS: Array[float] = [0.0, 0.12, -0.12, 0.3, -0.3, 0.6, -0.6]
@@ -143,7 +142,7 @@ func _free(space: PhysicsDirectSpaceState3D, from: Vector3, way: Vector3, past: 
 			if at >= reach:
 				return reach
 			continue
-		return maxf(h - WALL_CLEAR_M, minf(NEAR_M, h + deep - SLAB_IN_M))
+		return maxf(h - WALL_CLEAR_M, 0.0)         # (never into the wall: from between its faces one saw the garden)
 	return maxf(at, 0.0)
 
 
@@ -222,7 +221,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		_side_t = 0.0
 	# between two walls (a passage, a stair between its walls) near the middle, or the one beside the lens fills the picture
 	var narrow := _ray(space, _head, _head + right * PASSAGE_M) < INF and _ray(space, _head, _head - right * PASSAGE_M) < INF
-	_narrow = move_toward(_narrow, float(narrow), 2.5 * dt) if not snap else float(narrow)
+	_narrow = move_toward(_narrow, float(narrow), 4.0 * dt) if not snap else float(narrow)
 	var to_side := _want_side * minf(lerpf(1.0, IN_PASSAGE, _beside), lerpf(1.0, BETWEEN, _narrow))
 	side = move_toward(side, to_side, 3.2 * dt) if not snap else to_side
 	# the state
@@ -254,7 +253,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	var way := _way(yaw, up, side, slant)
 	lens = from + way * arm * size
 	half = deg_to_rad(angle + fov_add) * 0.5
-	var depth := maxf(Vector2(lens.x - feet.x, lens.z - feet.z).dot(Vector2(sin(yaw), cos(yaw))), 0.2)
+	var depth := maxf(minf(Vector2(lens.x - feet.x, lens.z - feet.z).dot(Vector2(sin(yaw), cos(yaw))), Vector2(lens.x - hips.x, lens.z - hips.z).dot(Vector2(sin(yaw), cos(yaw)))), 0.2)
 	var k := tan(half)
 	var belt := atan2(feet.y + _belt_y - lens.y, depth) + atan(-BELT_AT * k)
 	var crown := atan2(feet.y + _crown_y - lens.y, depth) - atan(CROWN_AT * k)
