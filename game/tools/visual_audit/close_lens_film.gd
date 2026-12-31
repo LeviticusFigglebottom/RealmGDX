@@ -153,7 +153,6 @@ func _valley() -> void:
 	await _walk("flagon", e["inside"], -(e["out_dir"] as Vector3).normalized(), e["outside"])
 	if _args.has("delve"):
 		_shot = 0
-		_told = 0
 		lv.action_toggle_dungeon()
 		for i in 7200:
 			if i > 60 and not lv.world.is_held(lv.player_actor):
@@ -230,6 +229,7 @@ func _room(p: Vector3) -> float:
 func _walk(name: String, at: Vector3, ahead: Vector3, from := Vector3.INF) -> void:
 	var a := _pc.actor
 	a.anim.ready = false
+	_from = at
 	_pc.set_view(StringName(String(_args.view)))
 	_pc.cam.make_current()
 	_pc.cam_yaw = atan2(ahead.x, ahead.z) + PI
@@ -293,7 +293,7 @@ func _along(name: String, way: PackedVector3Array, quiet := false) -> void:
 
 
 var _sum := {}
-var _told := 0
+var _from := Vector3.ZERO
 
 
 ## Of every tick: ROOM, his own eyes (OUT), on the way from one to the other, cut above the hips; how often it changed; the wall nearest the lens.
@@ -308,17 +308,22 @@ func _count(name: String) -> void:
 	var kind: String = "out" if is_out else ("room" if there else "between")
 	s[kind] += 1
 	var y := 0.0
+	var x := 0.0
 	if there:
 		var hips := cam.global_transform.affine_inverse() * (_pc.actor.rig.bones[&"torso"] as Node3D).global_position
 		var half := tan(deg_to_rad(cam.fov) * 0.5) * maxf(-hips.z, 0.01)
 		y = hips.y / half
+		x = hips.x / (half * 16.0 / 9.0)
 		if hips.z > 0.0 or absf(hips.y) > half or absf(hips.x) > half * 16.0 / 9.0:
 			s.cut += 1
 			kind = "cut"
-	if kind != String(s.get("kind", "room")) and _told < 60:           # where it goes from one to another
-		_told += 1
-		print("   %s tick %d: %s at %s, yaw %.0f, %s lens, arm %.2f, hips %.2f, own %.2f, faded %.2f" % [name, s.n, kind, _pc.actor.global_position.snappedf(0.01),
-			rad_to_deg(_pc.cam_yaw), "the room's" if _pc._in_room else "the open's", _pc.cam_hit_distance, y, _pc.own_view_t, _pc.actor.rig.fade])
+	if kind != String(s.get("kind", "room")):           # where it goes from one to another
+		if not s.has("notes"):
+			s["notes"] = PackedStringArray()
+		if (s["notes"] as PackedStringArray).size() < 40:
+			var mid := _pc.actor.global_position - _from
+			s["notes"].append("%d %s at %.1f/%.1f/%.1f yaw %.0f %s arm %.2f of %.2f hips %.2f/%.2f own %.1f mix %.1f" % [s.n, kind, mid.x, mid.y, mid.z, rad_to_deg(_pc.cam_yaw),
+				"R" if _pc._in_room else "O", _pc.cam_hit_distance, _pc.room_lens.room_m, x, y, _pc.own_view_t, _pc._mix])
 	s["kind"] = kind
 	var state := 1 if is_out else (0 if there else int(s.was))
 	s.changes += int(state != int(s.was) and int(s.was) >= 0)

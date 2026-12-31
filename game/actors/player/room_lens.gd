@@ -11,6 +11,7 @@ extends RefCounted
 
 const ARM_M := 2.7                # as far as the lens goes
 const NEAR_M := 1.0               # nearer than this it goes into the wall behind it
+const BESIDE_M := 0.45
 const LEAST_M := 0.58             # ROOM can be held with so much
 const HOLD_M := 0.55              # so near it stays for OUT_S, before his own eyes take over
 const BACK_FROM_M := 1.0
@@ -47,6 +48,7 @@ var basis := Basis.IDENTITY
 var lens := Vector3.ZERO
 var changes := 0
 var roofed := false
+var room_m := ARM_M              # what the last look round found
 var thin := false                 # a thin thing is between the lens and him
 
 var _init_ := false
@@ -172,8 +174,16 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		got = minf(got, a + absf(look) * TURN_ROOM)
 	# the other shoulder, when there is more room behind it
 	var there := _free(space, from, _way(yaw, up, -_want_side, slant), []) if got < 0.95 and signf(side) == _want_side and absf(side) > 0.9 else 0.0
-	_side_t = _side_t + dt if there > got + 0.5 else 0.0
-	if _side_t > 0.4 or snap and there > got + 0.4:
+	var over_there := there > got + 0.5
+	if not over_there and absf(side) > 0.9 and signf(side) == _want_side:
+		# a wall close beside the lens would fill that side of the picture: over the shoulder that has air beside it
+		var right := Basis(Vector3.UP, yaw).x * _want_side
+		var here := from + _way(yaw, up, side, slant) * arm * size
+		if _ray(space, here, here + right * BESIDE_M) < INF:
+			var other := from + _way(yaw, up, -_want_side, slant) * arm * size
+			over_there = _ray(space, other, other - right * (BESIDE_M + 0.35)) == INF and _ray(space, from, other) == INF
+	_side_t = _side_t + dt if over_there else 0.0
+	if _side_t > 0.4 or snap and over_there:
 		_want_side = -_want_side
 		_side_t = 0.0
 	side = move_toward(side, _want_side, 3.2 * dt) if not snap else _want_side
@@ -191,6 +201,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		changes += 1
 	elif out and got < LEAST_M:
 		_out_at = feet                  # (room is counted from the last place that had none)
+	room_m = got
 	got = maxf(got, HOLD_M)
 	if snap:
 		arm = got

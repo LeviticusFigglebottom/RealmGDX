@@ -72,6 +72,7 @@ func _upper(at: Vector3, into: Node3D) -> void:
 	var u := 1.0 / 16.0
 	var box := func(x0: float, x1: float, z0: float, z1: float, y0 := 0.0, y1 := 41.0) -> void:
 		_wall(at + Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5) * u, Vector3(x1 - x0, y1 - y0, z1 - z0) * u, into)
+	box.call(-98.5, 97.5, -74.5, 79.5, -6.0, 0.0)          # its own boards, clear of the arena's ground
 	box.call(-98.5, -92.5, -74.5, 79.5, 0.0, 84.0)
 	box.call(91.5, 97.5, -74.5, 79.5)
 	box.call(-98.5, 97.5, -74.5, -68.5, 0.0, 84.0)
@@ -112,7 +113,9 @@ func _to(pc: PlayerController, mid: Vector3, to: Vector2, where: String) -> void
 func _upstairs(arena: Node3D, at: Vector3, mat: Material, glow: Material, view: bool) -> void:
 	var set_ := Node3D.new()
 	arena.add_child(set_)
+	at += Vector3.UP * 8.0
 	_upper(at, set_)
+	await physics_frame
 	var pc: PlayerController = RigWorld.spawn_player(arena, at + Vector3(-68, 0, -40) / 16.0, 0.0, mat, glow)
 	for i in 10:
 		await physics_frame
@@ -159,6 +162,7 @@ func _share(pc: PlayerController) -> float:
 		for iy in 5:
 			var way := pc.cam.global_basis.orthonormalized() * Vector3(((ix + 0.5) / 4.0 - 1.0) * k * 16.0 / 9.0, ((iy + 0.5) / 2.5 - 1.0) * k, -1.0).normalized()
 			var q := PhysicsRayQueryParameters3D.create(pc.cam.global_position, pc.cam.global_position + way * CLOSE_M, 1, [pc.actor.get_rid()])
+			q.hit_back_faces = false
 			n += int(not space.intersect_ray(q).is_empty())
 	return n / 40.0
 

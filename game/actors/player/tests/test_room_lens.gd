@@ -50,11 +50,13 @@ func _look(pc: PlayerController, was: Vector3, own: float, where: String) -> voi
 			_s.leap_at = where
 
 
-func _cottage(at: Vector3, into: Node3D) -> void:
+func _cottage(at: Vector3, into: Node3D, floor_too := false) -> void:
 	for sx: float in [-1.0, 1.0]:
 		_wall(at + Vector3(sx * 2.35, 1.3, 0), Vector3(0.3, 2.6, 5.6), into)
 		_wall(at + Vector3(0, 1.3, sx * 2.65), Vector3(5.0, 2.6, 0.3), into)
 	_wall(at + Vector3(0, 2.75, 0), Vector3(5.0, 0.3, 5.6), into)
+	if floor_too:
+		_wall(at + Vector3(0, -0.15, 0), Vector3(5.0, 0.3, 5.6), into)
 	_wall(at + Vector3(1.8, 1.3, -1.0), Vector3(0.8, 2.6, 1.4), into)            # the chimney
 	_wall(at + Vector3(0.2, 0.4, -0.2), Vector3(0.9, 0.8, 1.3), into)            # a table
 	_wall(at + Vector3(-0.9, 1.3, 1.0), Vector3(0.2, 2.6, 0.2), into)            # a post
@@ -152,8 +154,8 @@ func _run() -> void:
 	# a niche: nothing is free behind him or beside him, and it is thin all about (beyond is the open)
 	var niche := Node3D.new()
 	arena.add_child(niche)
-	var n := at + Vector3(12, 0, 0)
-	_cottage(n, niche)
+	var n := at + Vector3(12, 8, 0)
+	_cottage(n, niche, true)
 	for sx: float in [-1.0, 1.0]:
 		_wall(n + Vector3(sx * 0.42, 1.3, 2.1), Vector3(0.04, 2.6, 0.9), niche)
 	_wall(n + Vector3(0, 1.3, 2.42), Vector3(0.9, 2.6, 0.04), niche)
@@ -176,7 +178,7 @@ func _run() -> void:
 
 	var up := Node3D.new()
 	arena.add_child(up)
-	var u := at
+	var u := at + Vector3.UP * 8.0
 	set_.position.y = -60.0
 	_upper(u, up)
 	await physics_frame

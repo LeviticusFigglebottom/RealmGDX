@@ -30,5 +30,8 @@ func _run() -> void:
 				["RP3", s.bare / n <= BARE, "a wall nearer than 0.8 m in %.0f %%" % (100.0 * s.bare / n)]]:
 			print("  [%s] %s :: %s: %s" % ["PASS" if row[1] else "FAIL", row[0], name, row[2]])
 			bad += int(not row[1])
+		if s.has("notes"):
+			for i in range(0, (s["notes"] as PackedStringArray).size(), 4):
+				print("  LENS %s: %s" % [name, "; ".join((s["notes"] as PackedStringArray).slice(i, i + 4))])
 	print("ROOM LENS PLACES: %d failed" % bad)
 	quit(bad)
