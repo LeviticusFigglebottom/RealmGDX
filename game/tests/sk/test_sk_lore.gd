@@ -292,8 +292,19 @@ func _go_door(v: LivingValley, hs: Dictionary) -> void:
 	await physics_frame
 
 
-func _use(_v: LivingValley) -> void:
-	await _press(&"interact")
+## The use key; somebody who has walked up to him with a favour to ask (TownKin) has it first: he says no, and waits until they are gone.
+func _use(v: LivingValley) -> void:
+	for _i in 12:
+		await _press(&"interact")
+		await _frames(4)
+		var ids := LJ.card_ids(v)
+		if not (ids.has("pay") and ids.has("leave")):
+			return
+		print("INFO a caller has the key: %s, %s" % [LJ.prompt(v), ids])
+		if ids.has("refuse"):
+			await _card(v, "refuse")
+		await _card(v, "leave")
+		await _frames(300)
 
 
 func _card(v: LivingValley, id: String) -> bool:
