@@ -1,6 +1,22 @@
 {
- "doc": "What the Windows voxel libraries were built from (tools/dll_lint).",
+ "doc": "What the Windows libraries were built from (tools/dll_lint).",
  "libraries": {
+  "chronicle.windows.template_debug.x86_64.dll": {
+   "sources": "1c4dc212a0f2005e3c62df4ed6f6ea1a8e1bdaa8e72033625b3083abbf63f65c",
+   "library": "b25bfc92b356ba0311374aee1eb8355b5824a3fbf1d40255543224d07b161508"
+  },
+  "chronicle.windows.template_release.x86_64.dll": {
+   "sources": "1c4dc212a0f2005e3c62df4ed6f6ea1a8e1bdaa8e72033625b3083abbf63f65c",
+   "library": "54912a315471b09801e22643b0b72e3e0276cf7ffb4fa6a7c4371440f0d4e8bb"
+  },
+  "realm_figure.windows.template_debug.x86_64.dll": {
+   "sources": "1b6118c1661b202ef027103df8a85bac1ae09fb4de50b29062026ee62cdcda35",
+   "library": "116e17fea1e3832435482745737a5749d1c996306202f04f5168fac5295fd2a9"
+  },
+  "realm_figure.windows.template_release.x86_64.dll": {
+   "sources": "1b6118c1661b202ef027103df8a85bac1ae09fb4de50b29062026ee62cdcda35",
+   "library": "c6b21935c21d83a62e1738b5a33c0357dde601bea683a7c5766584389485f666"
+  },
   "realm_voxel.windows.template_debug.x86_64.dll": {
    "sources": "28d3d82e2b0413829ae38b5e77ab7630453334c5b5dd555a74f35fcf280da289",
    "library": "86cd6a5cc49b00d2230fb671facaa85585ca440becc1969da2cffbfe5cf22a53"

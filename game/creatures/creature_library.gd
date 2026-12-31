@@ -15,7 +15,8 @@ const MAX_CLIPS := 31            # a bit each in the shader's masks, and two in 
 static var use_baked := true
 static var _models: Dictionary = {}
 static var _specs: Dictionary = {}
-static var _lock := Mutex.new()
+static var _lock := Mutex.new()       # the two tables: held for a moment only, every frame asks spec_of
+static var _making := Mutex.new()     # one model is loaded or built at a time (seconds, for one that is not baked). Taken before _lock, never after
 static var built := 0                 # models built from JSON this run (telemetry, tests)
 
 
@@ -61,8 +62,11 @@ static func source_hash(spec: Dictionary) -> int:
 
 static func get_model(id: String, outfits: Array = []) -> CreatureModel:
 	var k := key_of(id, outfits)
-	_lock.lock()
-	var m: CreatureModel = _models.get(k)
+	var m := _made(k)
+	if is_instance_valid(m):
+		return m
+	_making.lock()
+	m = _made(k)                      # another may have made it meanwhile
 	if not is_instance_valid(m):
 		var spec := spec_of(id, outfits)
 		if spec.is_empty():
@@ -79,7 +83,16 @@ static func get_model(id: String, outfits: Array = []) -> CreatureModel:
 				m.source = src
 				built += 1
 			m.spec = spec
+			_lock.lock()
 			_models[k] = m
+			_lock.unlock()
+	_making.unlock()
+	return m
+
+
+static func _made(k: String) -> CreatureModel:
+	_lock.lock()
+	var m: CreatureModel = _models.get(k)
 	_lock.unlock()
 	return m
 

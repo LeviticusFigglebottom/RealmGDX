@@ -385,10 +385,14 @@ $godotSuites = @(
         @{ Name = "test_w_road_days_live"; Script = "res://tests/w_travel/test_w_road_days_live.gd" },
         @{ Name = "test_w_day_enough_live"; Script = "res://tests/w_travel/test_w_day_enough_live.gd" },
         @{ Name = "test_w_day_enough_winter_live"; Script = "res://tests/w_travel/test_w_day_enough_winter_live.gd" },
+        @{ Name = "test_w_saved_for_live"; Script = "res://tests/w_travel/test_w_saved_for_live.gd" },
         @{ Name = "test_w_trading_days_live"; Script = "res://tests/w_travel/test_w_trading_days_live.gd" },
         @{ Name = "test_road_ways"; Script = "res://world/region/tests/test_road_ways.gd" },
         @{ Name = "test_w_far_haggle_live"; Script = "res://tests/w_travel/test_w_far_haggle_live.gd" },
         @{ Name = "test_w_stall_row"; Script = "res://tests/w_travel/test_w_stall_row.gd" },
+        @{ Name = "test_w_coin_ends_live"; Script = "res://tests/w_travel/test_w_coin_ends_live.gd" },
+        @{ Name = "test_w_one_price"; Script = "res://tests/w_travel/test_w_one_price.gd" },
+        @{ Name = "test_w_road_post_pays"; Script = "res://tests/w_travel/test_w_road_post_pays.gd" },
         @{ Name = "test_w_prices_move"; Script = "res://tests/w_travel/test_w_prices_move.gd" },
         @{ Name = "test_w_duties_live"; Script = "res://tests/w_travel/test_w_duties_live.gd" },
     @{ Name = "test_w_travel_live"; Script = "res://tests/w_travel/test_w_travel_live.gd" },
@@ -624,6 +628,7 @@ $godotSuites = @(
     # Cloud T: the interact key does what the screen says and nothing where it says nothing (valley, Flagon, Vault; planted faults).
     @{ Name = "test_key_as_told"; Script = "res://scenes/valley/tests/test_key_as_told.gd" },
     @{ Name = "test_key_as_told_country"; Script = "res://scenes/valley/tests/test_key_as_told_country.gd" },
+    @{ Name = "test_inn_gone_guest"; Script = "res://scenes/inn/tests/test_inn_gone_guest.gd" },
     @{ Name = "test_inn_key_as_told"; Script = "res://scenes/inn/tests/test_inn_key_as_told.gd" },
     @{ Name = "test_hall_pages_by_keys"; Script = "res://scenes/inn/tests/test_hall_pages_by_keys.gd" },
     # Cloud T: the awareness eye (who sees him while he sneaks or does wrong), valley and Flagon.
@@ -1037,6 +1042,7 @@ $godotSuites = @(
     # Cloud CT, A110: the fair's rules (the four days, the rare things, the butts' and the ring's odds), pure.
     @{ Name = "test_town_fair"; Script = "res://world/townlife/tests/test_town_fair.gd" },
     @{ Name = "test_town_niches"; Script = "res://world/settlement/tests/test_town_niches.gd" },
+    @{ Name = "test_saved_for"; Script = "res://world/townlife/tests/test_saved_for.gd" },
     @{ Name = "test_road_days"; Script = "res://world/settlement/tests/test_road_days.gd" },
     @{ Name = "test_land_worth"; Script = "res://world/settlement/tests/test_land_worth.gd" },
     # Cloud CT, A51: the election day's rules (the days, the roll, who wins, once per election, the chair), pure.
@@ -1110,6 +1116,7 @@ $godotSuites = @(
     @{ Name = "test_w_bridges"; Script = "res://world/pois/bodies/w/tests/test_w_bridges.gd" },
     @{ Name = "test_place_bodies_walk"; Script = "res://tests/wild/test_place_bodies_walk.gd" },
     @{ Name = "test_place_bodies_stand"; Script = "res://tests/wild/test_place_bodies_stand.gd" },
+    @{ Name = "test_bodies_one_a_look"; Script = "res://tests/wild/test_bodies_one_a_look.gd" },
     # Lane creatures: the seven places of beasts (forms, walls, who is there by the hour), and the dens' grown beasts as live foes.
     @{ Name = "test_beast_places"; Script = "res://world/wild/beasts/tests/test_beast_places.gd" },
     @{ Name = "test_beast_lairs"; Script = "res://world/wild/beasts/tests/test_beast_lairs.gd" },
@@ -1519,6 +1526,7 @@ $godotSuites = @(
     @{ Name = "test_kept_ground_newer"; Script = "res://tests/saves/test_kept_ground_newer.gd" },
     @{ Name = "test_old_fences"; Script = "res://tests/saves/test_old_fences.gd" },
     @{ Name = "test_snow_cover"; Script = "res://world/grammar/tests/test_snow_cover.gd" },
+    @{ Name = "test_one_mark"; Script = "res://world/grammar/tests/test_one_mark.gd" },
     @{ Name = "test_no_lawn"; Script = "res://world/grammar/tests/test_no_lawn.gd" },
     @{ Name = "test_lay_work"; Script = "res://world/region/tests/test_lay_work.gd" },
     @{ Name = "test_pass_pages_kept"; Script = "res://world/region/tests/test_pass_pages_kept.gd" },
@@ -1832,6 +1840,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_crafting_integrated"; Script = "res://crafting/tests/test_crafting_integrated.gd" },
         @{ Name = "test_wheelwright_integrated"; Script = "res://crafting/wheelwrights/tests/test_wheelwright_integrated.gd" },
         @{ Name = "test_creature_voices"; Script = "res://creatures/tests/test_creature_voices.gd" },
+        @{ Name = "test_creature_model_turns"; Script = "res://creatures/tests/test_creature_model_turns.gd" },
         @{ Name = "test_creatures"; Script = "res://creatures/tests/test_creatures.gd" },
         @{ Name = "test_m7_craft_crime_integrated"; Script = "res://crime/tests/test_m7_craft_crime_integrated.gd" },
         @{ Name = "test_m13_depth_integrated"; Script = "res://depth/tests/test_m13_depth_integrated.gd" },

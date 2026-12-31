@@ -52,7 +52,7 @@ const AWAY_M := 15.0
 const RUN_MPS := 3.9
 const LOOK_BACK_S := 9.0
 const GET_UP_S := 0.18                # one after another they leave a hall with a dead man in it
-const KNEEL_M := 0.85
+const KNEEL_M := 0.62                 # off the middle of the body, at its side
 const KNEEL_OFF_HIM_M := 1.0
 const KNEELS_S := 60.0
 const WAS_THERE_S := 90.0             # who sat in the hall when it began may still be the one who comes back in, on his way home or not
@@ -101,6 +101,7 @@ var planted_sit_on := false           # tests only: they sit on by the dead
 const WAIT_FRAMES := 5                # a fist needs 0.12 s to land: after these the body is described at once
 var last_build_ms := 0.0              # tests and measuring: what the last change of bodies cost its frame
 var last_parts: Array = []            # measuring: [described beforehand, looking them over ms, the fighter ms, the face taken over ms]
+static var planted_unentered := false   # tests only (test_town_dead TD10): who was never talked with is in no book, as until 30 December
 static var planted_all_meant := false # tests only (test_struck_people): every blow counts as meant
 
 
@@ -164,6 +165,7 @@ func tick(dt: float) -> void:
 		_go_on(rows[e], res, hero)
 	for e: int in runs.keys():
 		_run_on(runs[e], res, hero, dt)
+	_round_the_kneeler()
 	StreetEyes.of(lv).tick(_t)
 
 
@@ -600,6 +602,8 @@ func _new_body(a: ValleyResidents.Agent, made: Dictionary) -> Dictionary:
 		return {}
 	var enc := _enc()
 	var res := _res()
+	if _pid(a) == 0 and not planted_unentered:       # never talked with: they are one of the town from the first blow, or nobody would bury them
+		ValleyTalk.of(valley()).enter(a)
 	var guard := _is_guard(a)
 	var most := GUARD_HP if guard else float(HP.get(a.age, 46.0))
 	var us := Time.get_ticks_usec()
@@ -864,6 +868,12 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 	var saw: Array = rec.get("witnesses", [])
 	var keeper := InnDeedsBridge.keeper(s)
 	var room := killing and _in_hall(victim.pos)
+	if not planted_keeper_walks:                      # nobody finishes a tune, a habit or a quarrel over a blow that falls beside them
+		for x: ValleyResidents.Agent in res.agents:
+			var h: Variant = res.external_hold.get(x.eid, null)
+			if h is Dictionary and ((h as Dictionary).has("habits") or (h as Dictionary).has("matters")) and (x.pos.distance_to(hero) <= SEEN_NEAR_M or room and _in_hall(x.pos)):
+				res.external_hold.erase(x.eid)
+				x.pose_kind = &""
 	var near: Array = res.agents.filter(func(x: ValleyResidents.Agent) -> bool:
 		return x != victim and x.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not rows.has(x.eid) \
 			and (_looks_on(x) or not runs.has(x.eid) and not res.external_hold.has(x.eid)) and not x.hidden_as_duelist and not _is_guard(x))
@@ -888,9 +898,11 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 					and (mourner == null or x.pos.distance_squared_to(victim.pos) < mourner.pos.distance_squared_to(victim.pos)):
 				mourner = x
 	var comes_back := mourner != null and (runs.has(mourner.eid) or not _in_hall(mourner.pos))      # out of doors by now, running or not
+	var lies: Dictionary = dead.bodies.get(victim.key, {})
+	var mid := TownDead.middle(lies) if not lies.is_empty() else victim.pos          # they lie a pace away from where their feet stood
 	if comes_back:
-		var back := _run(mourner, _beside(victim.pos, mourner.pos, hero), "kneel")
-		back["body"] = victim.pos
+		var back := _run(mourner, _beside(mid, victim.pos, mourner.pos, hero), "kneel")
+		back["body"] = mid
 	var hall := _in_hall(victim.pos) and not planted_sit_on
 	for x: ValleyResidents.Agent in near:
 		if comes_back and x == mourner:
@@ -920,8 +932,8 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 				_say(x, "helps", 2)
 				continue
 		if x == mourner:
-			var by := _run(x, _beside(victim.pos, x.pos, hero), "kneel")
-			by["body"] = victim.pos
+			var by := _run(x, _beside(mid, victim.pos, x.pos, hero), "kneel")
+			by["body"] = mid
 		elif not sent and _run_for_the_watch(x, int(rec.get("event", 0)), id):
 			sent = true
 		elif d <= SEEN_NEAR_M:
@@ -939,15 +951,46 @@ func _in_hall(at: Vector3) -> bool:
 	return land is Object and is_instance_valid(land) and (land as Object).has_method(&"in_tavern") and bool((land as Object).call(&"in_tavern", at))
 
 
-static func _beside(body: Vector3, from: Vector3, hero := Vector3.INF) -> Vector2:
-	var off := Vector2(from.x - body.x, from.z - body.z)
-	off = off.normalized() if off.length() > 0.05 else Vector2.RIGHT
-	var at := Vector2(body.x, body.z)
-	for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, PI]:       # not into him who stands over the dead
-		var to := at + off.rotated(turn) * KNEEL_M
-		if hero == Vector3.INF or to.distance_to(Vector2(hero.x, hero.z)) >= KNEEL_OFF_HIM_M:
-			return to
-	return at + off * KNEEL_M
+## A place at the side of one who lies there (`mid` the middle, `feet` where they stood): the mourner's own side if it is free, not in
+## a table and not in him who stands over the dead.
+func _beside(mid: Vector3, feet: Vector3, from: Vector3, hero := Vector3.INF) -> Vector2:
+	var at := Vector2(mid.x, mid.z)
+	var off := Vector2(from.x - mid.x, from.z - mid.z)
+	var along := Vector2(feet.x - mid.x, feet.z - mid.z)
+	var side := along.normalized().orthogonal() if along.length() > 0.3 else (off.normalized() if off.length() > 0.05 else Vector2.RIGHT)
+	if side.dot(off) < 0.0:
+		side = -side
+	var nav := _res().nav
+	var his := Vector2(hero.x, hero.z)
+	var far := at + side * KNEEL_M            # between tables, with him in the only gap: as far from him as may be, never inside him
+	for m: float in [KNEEL_M, KNEEL_M + 0.25]:
+		for turn: float in [0.0, 0.5, -0.5, PI, PI + 0.5, PI - 0.5, 1.0, -1.0, PI + 1.0, PI - 1.0, PI * 0.5, -PI * 0.5]:
+			var to := at + side.rotated(turn) * m
+			var free := nav == null or nav.box_index_at(to, 0.2) < 0
+			if free and (hero == Vector3.INF or to.distance_to(his) >= KNEEL_OFF_HIM_M):
+				return to
+			if hero != Vector3.INF and to.distance_to(his) > far.distance_to(his) and (free or far.distance_to(his) < 0.7):
+				far = to
+	return far
+
+
+## Who fights in the hall goes round one who kneels there, not through them.
+func _round_the_kneeler() -> void:
+	for x: Dictionary in runs.values():
+		var a: ValleyResidents.Agent = x["a"]
+		if String(x["what"]) != "kneel" or a.pose_kind != &"kneel" or planted_through_the_kneeler:
+			continue
+		for r: Dictionary in rows.values():
+			var f: Dictionary = r["f"]
+			var off := (f["pos"] as Vector3) - a.pos
+			off.y = 0.0
+			if String(f["state"]) != "floored" and off.length() < ROUND_M:
+				var out := off.normalized() if off.length() > 0.02 else Vector3(cos(a.yaw), 0.0, -sin(a.yaw))
+				f["pos"] = (f["pos"] as Vector3) + out * (ROUND_M - off.length())
+
+
+const ROUND_M := 0.6
+var planted_through_the_kneeler := false       # tests only: as until 30 December
 
 
 static var planted_kneels_walking := false      # op_lint: static ok, tests only (test_killing_in_the_hall KH6): as it was until 30 December
@@ -975,11 +1018,19 @@ func _empty_the_hall(dt: float) -> void:
 		if a.prop in CUPS and _in_hall(a.pos):       # nor does anybody stand there with one, the keeper as little as who walks out
 			a.prop = &""
 		if not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]) or rows.has(a.eid) or runs.has(a.eid) or a.hidden_as_duelist \
-				or res.external_hold.has(a.eid) or _is_guard(a) or _pid(a) == keeper and keeper != 0:
+				or res.external_hold.has(a.eid) or _is_guard(a):
+			continue
+		if _pid(a) == keeper and keeper != 0:      # held by a word with somebody when the blow fell, she heard no alarm: to her bar now, and she stays there
+			if _in_hall(a.pos) and not planted_keeper_walks and a.pos.distance_to(valley().player_actor.global_position) < BY_HER_BAR_M:
+				_run(a, res.places.anchor("inn_bar", "bar"), "bar")
+				return
 			continue
 		if _in_hall(a.pos) or _in_hall(Vector3(a.target.x, dead_floor_y(), a.target.y)):
 			_run(a, res.places.home(String(a.person.get("home", "")))["door"] as Vector2, "home")
 			return
+
+
+static var planted_keeper_walks := false      # op_lint: static ok, tests only (test_killing_in_the_hall KH3): as until 30 December
 
 
 func dead_floor_y() -> float:
@@ -1064,6 +1115,10 @@ func _get_away(a: ValleyResidents.Agent, from: Vector3) -> void:
 		if _res().nav != null and _res().nav.box_index_at(to, 0.4) >= 0:
 			continue
 		var d := to.distance_to(Vector2(from.x, from.z)) - absf(turn)
+		for y: Dictionary in runs.values():                    # nobody stops where another already stops
+			var end: PackedVector2Array = y["way"]
+			if y["a"] != a and not end.is_empty() and end[end.size() - 1].distance_to(to) < APART_M + 0.2:
+				d -= 1.5
 		if d > best_d:
 			best = to
 			best_d = d
@@ -1160,6 +1215,8 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 			res.back_to_day(a)
 		return
 	x["v"] = move_toward(float(x["v"]), float(x.get("mps", RUN_MPS)) * (0.8 if a.age == "elder" else 1.0), 7.0 * dt)
+	var stood := here
+	here = _behind_whom(x, here, way[int(x["i"])], dt)
 	var step := float(x["v"]) * dt
 	while step > 0.0 and int(x["i"]) < way.size():
 		var wp := way[int(x["i"])]
@@ -1173,8 +1230,91 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 			here += dir * step
 			step = 0.0
 			a.yaw = PathWalk.turn(a.yaw, atan2(dir.x, dir.y), dt)
-	a.pos = res.places.ground(here)
+	a.pos = res.places.ground(_round_whom(x, stood, here, dt))
 	a.speed_now = float(x["v"])
+
+
+const APART_M := 0.54                 # between two who run: shoulder at shoulder, a press and no queue, but nobody in the other
+const SQUEEZE_S := 1.5                # so long he lets others go first; then he pushes past them, so that no door stays shut by two
+const BODIES_M := 0.44                # nearer than this they stand in one another, however great the haste
+const STUCK_S := 3.0
+static var planted_through_each_other := false      # op_lint: static ok, tests only (test_killing_in_the_hall KH12): as it was until 30 December
+
+
+## Many run for one door: whoever has another close before him runs no faster than that one, waits while he is in his back, and steps
+## aside where there is room. Of two who are in each other's way the one with the shorter way left goes first. Where he is now.
+func _behind_whom(x: Dictionary, here: Vector2, wp: Vector2, dt: float) -> Vector2:
+	if planted_through_each_other:
+		return here
+	var a: ValleyResidents.Agent = x["a"]
+	var dir := (wp - here).normalized()
+	var left := _way_left(x, here)
+	var waits := false
+	var aside := Vector2.ZERO
+	for y: Dictionary in runs.values():
+		var b: ValleyResidents.Agent = y["a"]
+		var off := Vector2(b.pos.x, b.pos.z) - here
+		var d := off.length()
+		if b == a or d > APART_M + 0.4 or absf(b.pos.y - a.pos.y) > 1.0:
+			continue
+		var his := _way_left(y, here + off)
+		var first := his > left or his == left and b.eid > a.eid
+		if off.dot(dir) < -0.1 * d or first and d >= APART_M:
+			continue
+		if d < APART_M:
+			waits = waits or not first            # (who goes first does not stop for one who waits: he runs round him)
+			aside -= off / d if d > 0.02 else dir.orthogonal()
+		else:
+			x["v"] = minf(float(x["v"]), maxf(float(y["v"]), 0.8))
+	if not waits:
+		x["squeeze"] = 0.0
+		return _aside(here, aside, dt)
+	x["squeeze"] = float(x.get("squeeze", 0.0)) + dt
+	if float(x["squeeze"]) > SQUEEZE_S:
+		return here
+	x["v"] = 0.0
+	return _aside(here, aside, dt)
+
+
+## Whatever haste and pushing make of this step (`stood` -> `here`): it ends in nobody. Whoever would come nearer than two bodies are
+## thick slides round the other; only one who has been stuck so for long goes through, so that no door is ever shut for good.
+func _round_whom(x: Dictionary, stood: Vector2, here: Vector2, dt: float) -> Vector2:
+	if planted_through_each_other:
+		return here
+	var a: ValleyResidents.Agent = x["a"]
+	var to := here
+	for y: Dictionary in runs.values():
+		var b: ValleyResidents.Agent = y["a"]
+		var mid := Vector2(b.pos.x, b.pos.z)
+		var was := stood.distance_to(mid)
+		if b == a or absf(b.pos.y - a.pos.y) > 1.0 or to.distance_to(mid) >= minf(BODIES_M, was):
+			continue
+		var out := (stood - mid) / was if was > 0.02 else Vector2.RIGHT.rotated(float(a.eid % 7))
+		var side := signf(out.cross(here - mid))
+		to = mid + out.rotated((side if side != 0.0 else 1.0) * minf(1.6 * dt / BODIES_M, 0.2)) * minf(BODIES_M, maxf(was, 0.05) + 1.2 * dt)
+	if to == here:
+		x["stuck"] = maxf(float(x.get("stuck", 0.0)) - dt, 0.0)
+		return here
+	x["stuck"] = float(x.get("stuck", 0.0)) + dt
+	if float(x["stuck"]) > STUCK_S:
+		return here
+	var nav := _res().nav
+	return to if nav == null or nav.box_index_at(to, 0.2) < 0 else stood
+
+
+func _aside(here: Vector2, off: Vector2, dt: float) -> Vector2:
+	var to := here + off.limit_length(1.0) * 2.4 * dt
+	var nav := _res().nav
+	return to if nav == null or nav.box_index_at(to, 0.2) < 0 else here
+
+
+func _way_left(x: Dictionary, here: Vector2) -> float:
+	var way: PackedVector2Array = x["way"]
+	var m := 0.0
+	for i in range(int(x["i"]), way.size()):
+		m += here.distance_to(way[i])
+		here = way[i]
+	return m
 
 
 ## As _say, for somebody who stands in their own figure.

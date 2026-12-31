@@ -1,7 +1,7 @@
 extends SceneTree
 ## Lane prod-motion: the acts of a person among the foes (PersonActs): the chain, the rope that is stuck, the swing on it.
 ##   godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_person_acts.gd
-##   PA1  chain: she goes round once, low, on a foot that stays where it is
+##   PA1  chain: she goes round once, low, on a foot that stays where it is, and has come round to her front as the blow lands
 ##   PA2  hook_stuck: both fists on one line before her, the feet stand, the trunk goes back with every heave
 ##   PA3  swings_over: right fist over left, over her head's joint, both feet well off the ground, and down again at the end
 ##   PA4  no bone leaps from one tick to the next                                    (planted: the act laid on at once)
@@ -111,6 +111,11 @@ func _run() -> void:
 			lean = Vector2(minf(lean.x, back), maxf(lean.y, back))
 		match clip:
 			&"chain":
+				var front := Vector3.INF
+				for r: Dictionary in rows:
+					if front == Vector3.INF and float(r.ph) >= PersonActs.LANDS:
+						front = PersonActs.placed(Transform3D.IDENTITY, clip, float(r.ph)).basis.z
+				_ok("PA1", front.z > 0.95, "she looks where she aims as the blow lands (%.2f)" % front.z)
 				_ok("PA1", absf(absf(spun) - TAU) < 0.2 and _at(rows[0], &"head").y - low > 0.12 and slid < 0.12, "once round (%.2f rad), %.0f cm lower, the right foot within %.0f cm" % [spun, (_at(rows[0], &"head").y - low) * 1e2, slid * 1e2])
 			&"hook_stuck":
 				_ok("PA2", slid < 0.03 and gap < 0.35 and lean.y - lean.x > 0.25, "the foot within %.1f cm, the fists %.0f cm apart sideways at most, the trunk heaves by %.2f" % [slid * 1e2, gap * 1e2, lean.y - lean.x])
