@@ -144,6 +144,11 @@ func _run() -> void:
 			var lp := Vector2(ls[k], ls[k + 1])
 			if maxf(absf(lp.x), absf(lp.y)) <= d.half - 30.0 and not leads_on(d, lp + Vector2(ls[k + 2], ls[k + 3]) * ls[k + 4]):
 				dead.append([lp.round(), ls[k + 4]])
+				var ep := lp + Vector2(ls[k + 2], ls[k + 3]) * ls[k + 4]
+				print("FAIL-LIST %s: no way on from %s: %.1f m from the shore, ground %.1f, water %.1f; rays of 12 m, 45 degrees apart, shore and ground each second metre: %s" % [label, ep.round(), d.great_edge(ep.x, ep.y),
+					d.design_height(ep.x, ep.y), float(d.great_water["level"]), range(8).map(func(q: int) -> Array: return range(2, 13, 2).map(func(m: int) -> String:
+						var rp := ep + Vector2.RIGHT.rotated(TAU * float(q) / 8.0) * float(m)
+						return "%.0f/%.1f" % [d.great_edge(rp.x, rp.y), d.design_height(rp.x, rp.y)]))])
 		print("     landings laid %d, kept %d, ended sooner %d" % [laid.size() / 5, ls.size() / 5, range(4, ls.size(), 5).filter(func(m: int) -> bool: return not _has(laid, ls, m)).size()])
 		_ok(dead.is_empty(), "%s: from every landing's end one walks on %s" % [label, dead.slice(0, 6)])
 		_ok(steps.is_empty(), "%s: %d landings, none breaks off in a step %s" % [label, ls.size() / 5, steps.slice(0, 6)])

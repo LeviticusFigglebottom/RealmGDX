@@ -3,7 +3,7 @@ extends SceneTree
 ## ground behind it. GPU:
 ##   godot --path game --script res://world/region/tools/shore_frames.gd -- out=<dir> [seed=2] [climate=temperate] [forms=beach,cliff,marsh,fjord]
 ##       [views=near,hill,town] [hour=12] [quit_s=280]
-## Writes <climate>_s<seed>_<form>_<view>.png. "town": from the shore toward the nearest place, if one lies within 260 m.
+## Writes <climate>_s<seed>_<form>_<view>.jpg. "landing" among the forms: the one that rises highest and the shortest, from the foot and from the end. "town": from the shore toward the nearest place, if one lies within 260 m.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 
@@ -29,7 +29,8 @@ func _run() -> void:
 	root.size = Vector2i(1920, 1080)
 	var climate := String(args.get("climate", "temperate"))
 	var sd := int(args.get("seed", "2"))
-	var lv: LivingValley = await Lib.open(self, tmp, {"seed": sd, "overrides": {"world.climate": climate}, "great_water": "always"})
+	var lv: LivingValley = await Lib.open(self, tmp, {"seed": sd, "overrides": {"world.climate": climate}, "great_water": "always",
+		RegionSwitch.KEY: RegionSwitch.QUARTERED})      # (no country before this number has a sea)
 	var w := lv.world
 	var rg: RegionPager = w.region
 	if rg == null or rg.design.great_water.is_empty():
@@ -69,7 +70,7 @@ func _run() -> void:
 		for n: Node in root.find_children("*", "CanvasLayer", true, false):      # the arrival's page came up since
 			(n as CanvasLayer).visible = false
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("%s/%s_s%d_%s.png" % [out, climate, sd, s["name"]])
+		root.get_texture().get_image().save_jpg("%s/%s_s%d_%s.jpg" % [out, climate, sd, s["name"]], 0.9)
 		print("SH %s eye %s look %s, water at %.2f, fps %d" % [s["name"], eye, to, float(rg.design.great_water["level"]), int(Engine.get_frames_per_second())])
 	print("SH done")
 	quit(0)
@@ -88,6 +89,9 @@ static func shots(d: RegionDesign, forms: PackedStringArray, views: PackedString
 		return mouth + along * (float(gw["v0"]) + float(i) * GreatWater.STEP_M) + out_dir * land[i]
 	var list: Array = []
 	for form: String in forms:
+		if form == "landing":
+			list.append_array(_landings(d, gw["landings"]))
+			continue
 		var k := GreatWater.FORM_NAMES.find(form)
 		var best := -1
 		var best_n := 0
@@ -144,4 +148,31 @@ static func shots(d: RegionDesign, forms: PackedStringArray, views: PackedString
 				if c2.distance_to(s) < 260.0:
 					list.append({"name": form + "_town", "at": s - out_dir * 12.0, "look": c2, "h": 1.8, "y": d.sample_height(c2.x, c2.y) + 4.0})
 					break
+	return list
+
+
+static func _landings(d: RegionDesign, ls: PackedFloat32Array) -> Array:
+	var highest := -1
+	var shortest := -1
+	var top := -INF
+	for k in range(0, ls.size(), 5):
+		var foot := Vector2(ls[k], ls[k + 1])
+		if maxf(absf(foot.x), absf(foot.y)) > d.half - 90.0:
+			continue
+		var end := foot + Vector2(ls[k + 2], ls[k + 3]) * ls[k + 4]
+		var h := d.design_height(end.x, end.y)
+		if h > top:
+			top = h
+			highest = k
+		if shortest < 0 or ls[k + 4] < ls[shortest + 4]:
+			shortest = k
+	var list: Array = []
+	for pick: Array in [["high", highest], ["short", shortest]]:
+		var k: int = pick[1]
+		if k < 0:
+			continue
+		var foot := Vector2(ls[k], ls[k + 1])
+		var end := foot + Vector2(ls[k + 2], ls[k + 3]) * ls[k + 4]
+		list.append({"name": "landing_%s_up" % pick[0], "at": foot, "look": end, "h": 1.8, "y": d.design_height(end.x, end.y) + 1.0})
+		list.append({"name": "landing_%s_down" % pick[0], "at": end, "look": foot, "h": 1.8, "y": d.design_height(foot.x, foot.y)})
 	return list
