@@ -3238,3 +3238,14 @@ At 30 fps 0.22 became 0.15, at 144 fps 0.27 became 0.19.
 **The aim of 0.15 is reached at 30 fps only.** What is left, 0.18 against 0.16 on d972e8f90c, came in with batch 11 before MOTION's join; I did not trace it. The row rests on two walkers, and most of it is one of them, Tessa: her standing foot drifts forward about a tenth in every frame. By reading, her step is at the limit of her leg.
 **Planted:** `test_walk_smooth` now runs the old fault in that very row (0.26, caught) and `test_turns_round` TR6 a walker on a bend (0.11; planted 0.22). The limit stays 0.25.
 **Green:** test_walk_smooth whole, 463 rows and the 36 of the hamlet at 60 and 144 fps, which had died for memory in the first run and were run again alone; turns_round, test_rig, person_foe, spear_stands, fear_acts, person_acts, at_ease, every_script_loads, 13 lints. **Not run:** Windows; no picture was looked at.
+
+### PEOPLE: READY, piece 1 of 3: the talk key and the three choosers (6b746f89be)
+Branch claude/prod-people-p4, from fab4e31a8e. In order on the branch: 8de3d94bc2 and 9a79b87c93 (TalkScenes, WIP by name), cfab5336f1 (the key talks to the person the prompt names, and to nobody else), 6b746f89be (bench, purse and carried piece go by the look), then tests only: 86cf38b465, 4904c836a7, 2b533d6ddf (tip).
+
+Piece 1 is cfab5336f1 + 6b746f89be with the tests at the tip. It stands on 8de3d94bc2 (resident_talk.gd, living_valley.gd), and TalkScenes opens nothing by itself: no scene in the game has an owner on this branch. So the simplest join is the tip as a whole. TalkScenes then lies in the tree without use until piece 2.
+The one exception to that: with TalkScenes comes the opening by 2.5 m for people who speak first (talk_first.gd).
+
+Green on 4904c836: test_talk_named (3 runs), test_town_givers (4 of 5 runs back, all green), test_step0_core, test_talk_scenes, test_first_evening_keys (5 runs green so far of 12 asked), test_town_dead. test_look_choices 8 of 8, on 2b533d6ddf without the two SCRIPT ERRORs (the test's own fault, mended there). Planted faults are red in talk_named, look_choices and talk_scenes.
+Seen by nobody in a window: the choosers. Not run: the full list.
+
+To come, each by itself: piece 2 TalkScenes (with two changes for QUESTS), piece 3 the menu.
