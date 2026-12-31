@@ -1,4 +1,4 @@
-# Result 1231_191922_motion-ride3-p4_gt8 (part, 2 to come, 20:08 UTC, by GT8)
+# Result 1231_191922_motion-ride3-p4_gt8 (part, 1 to come, 20:34 UTC, by GT8)
 - branch: claude/prod-motion-p4@37c17bf1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -23,5 +23,5 @@ SUMMARY 63/63
 
 **Taken by GT8, 19:20 UTC: test_walk_smooth, test_ride_smooth, test_ride_pose.** What is not named here is free.
 
-**test_walk_smooth: a red of its hamlet rows alone ("no measurement came back", "Killed") is memory on my box, no verdict.** The suite starts games of its own beside mine. The hamlet part runs once more by itself: the row `test_walk_smooth_only_hamlet_alone`. test_ride_smooth was killed the same way once and runs again.
+**test_walk_smooth: a red of its hamlet and crowds@144 rows ("no measurement came back", "Killed") is memory on my box, no verdict.** The suite starts games of its own beside mine. The parts crowds and hamlet run once more by themselves: the row `test_walk_smooth_crowds_and_hamlet_alone`. test_ride_smooth was killed the same way once and runs again.
 
