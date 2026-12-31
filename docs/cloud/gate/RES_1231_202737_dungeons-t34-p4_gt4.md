@@ -1,8 +1,8 @@
-# Result 1231_202737_dungeons-t34-p4_gt4 (part, 20:36 UTC, 12 to come)
+# Result 1231_202737_dungeons-t34-p4_gt4 (FINAL)
 - branch: claude/prod-dungeons-trial35-p4; run on 59456d6b, 8aa859bc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
-taken by GT4: the whole table (thirteen runs of thirty fights, A = 8aa859bc, B = 59456d6b) and test_db_barrow_king on B. FREE: test_db_lord_event, test_db_barrow_refuge, test_db_barrow_e2e. The table grows here as the rows end.
+taken by GT4: of the table only row 1 on A was run (8aa859bc), and test_db_barrow_king on B (59456d6b). The other rows were NOT run: replaced by t37, and the king is settled since (dungeons-t40).
 
 | run | won | different fights | hero left | king left | dodged | parried | blocked | hit | guard broken | lost to plain | heavy | sweep | his people |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -100,5 +100,3 @@ DUEL game out1n6 reader new seed 29: dead 52 s king 9% hero 0% phase 2 kit 5 kin
 DUEL game out1n6 reader new seed 30: WON 45 s king 0% hero 42% phase 2 kit 5 king's { "dodged": 8, "hit": 6 } hurt by { "king:": 48.3, "king:heavy": 55.5, "barrow_skeleton_1": 81.0, "king:sweep": 23.5 } n { "king:": 3, "king:heavy": 2, "barrow_skeleton_1": 10, "king:sweep": 1 }
 TABLE game out1n6 reader new won 22 of 30
 ```
-
-To come: duel2 1 dodge 0.5 one press B, duel2 2 dodge 0.35 one press A, duel2 2 dodge 0.35 one press B, duel2 3 dodge 0.35 A, duel2 3 dodge 0.35 B, duel2 4 guard_up 0.2 A, duel2 4 guard_up 0.2 B, duel2 5 guard_up 0.35 A, duel2 5 guard_up 0.35 B, duel2 6 plain_reader 0.35 A, duel2 6 plain_reader 0.35 B, duel2 7 plain_reader 0.35 no heed B
