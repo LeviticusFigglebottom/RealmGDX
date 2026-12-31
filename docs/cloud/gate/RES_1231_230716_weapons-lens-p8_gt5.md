@@ -19,3 +19,4 @@ Still to come: test_wall_camera, test_near_things
 
 ## Notes
 - test_actor_fade_and_stick: not run: green on 31025fda, nothing that reaches it changed. test_hero_framing: not run: green on 31025fda, nothing that reaches it changed. 
+- test_tight_camera on 31025fda: 32 of 37; all five red are TC1 (the lens nearer than allowed to a head that is drawn: 0.23 to 0.50 m), with an arm of 0.28 to 0.58 m, in the 0.9 m shaft indoors and the 1.5 m shaft indoors and open; in three of the five the head was drawn in all 24 looks. TC2 is green everywhere: he no longer comes and goes under a still camera.
