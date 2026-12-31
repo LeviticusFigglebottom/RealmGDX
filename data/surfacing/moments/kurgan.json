@@ -1,12 +1,12 @@
 {
- "doc": "The kurgan, the last ride (docs/cloud/y/GREAT_SIX.md 2). The guardian is washed three times and looks at the first of nine border stones; with a hand laid on it he is expected, and within `hours` the lord comes out when he is within near_m of the goal. The ride: touch_m counts a stone, the lord goes mps, and where the tale `waits` slow_mps when far ahead and fast_mps when far behind; late_s: then it is broken off. stops: at these stones (0 to 8) the horse in front stands until he has come and put out his hand; empty 1: nobody is in its saddle; coat: the front horse's (0 bay, 1 chestnut, 2 black, 3 grey, 4 dun, 5 skewbald).",
+ "doc": "The kurgan, the last ride (docs/cloud/y/GREAT_SIX.md 2). The guardian is washed three times and looks at the first of nine border stones; with a hand laid on it he is expected, and within `hours` the lord comes out when he is within near_m of the goal. The ride: touch_m counts a stone (and wider_m more after each ride that late_s has ended), the lord goes mps, and where the tale `waits` slow_mps when far ahead and fast_mps when far behind; late_s: then it is broken off. stops: at these stones (0 to 8) the horse in front stands until he has come and put out his hand; empty 1: nobody is in its saddle; coat: the front horse's (0 bay, 1 chestnut, 2 black, 3 grey, 4 dun, 5 skewbald).",
  "live_m": 150.0,
  "hours": [
   21.0,
   4.0
  ],
  "near_m": 24.0,
- "touch_m": 7.0,
+ "touch_m": 7.0, "wider_m": 7.0,
  "mps": 8.0,
  "slow_mps": 5.8,
  "fast_mps": 10.0,
@@ -45,6 +45,7 @@
   "stirrup": "Hold the stirrup for him instead",
   "not_yet": "Not yet",
   "off": "He gives a click of his tongue, no more, and the night begins to move. There is a light on the first stone.",
+  "off_wide": "The night begins to move again. Round the first stone the light lies wider in the grass than before, as if near it would do.",
   "missed": "Not that one yet. You have left one out: to the {dir}, where the light is.",
   "half_way": "Four. You had forgotten that one can hear grass.",
   "homeward": "Nine! And now home, to the guardian. He has stopped being polite.",

@@ -19,6 +19,7 @@ var _on_s := 0.0
 var _hums: Array[int] = []                 # what sounds just now, as the sand has it
 var _where: Array[Vector2] = []            # each grain, in the sand's own metres; +y away from the slate
 var _goal: Array[Vector2] = []
+var _up_now := 0.0                         # which way is up in the picture: away from whoever stands there
 var _next := 0
 var _moves := 0.0                          # so long still
 var _held := 0.0                           # so long the whole picture has lain there
@@ -42,9 +43,12 @@ func ready() -> void:
 		put("stone", 1 + int((doc["first"] as Array)[0]))
 	_stone_at = mark(stone_on())
 	_over_m = 0.0
-	thing("sand", mid_, _up(), Vector2(3.3, 3.3), 0.3, func(c: PoiCanvas) -> void:
-		c.disc("sand", c.cx, c.cz, 23.0, c.gy, c.gy)
-		c.ring("rubble", c.cx, c.cz, 24.0, 23.0, c.gy, c.gy))
+	thing("sand", mid_, _up(), Vector2(3.1, 3.1) * 2.0, 0.6, func(c: PoiCanvas) -> void:
+		var one: int = c.ids("sand")[0]
+		for k in range(-46, 47):
+			var w := int(sqrt(46.0 * 46.0 - float(k * k)))
+			c.fill_id(one, c.cx - w, c.gy, c.cz + k, c.cx + w, c.gy, c.cz + k)
+		c.ring("rubble", c.cx, c.cz, 48.0, 45.6, c.gy, c.gy + 1)).scale = Vector3.ONE * 0.5
 	var row: Array[Transform3D] = []
 	for k in MARKS:
 		row.append(Transform3D(Basis(Vector3.UP, _angle(k)), mark(k) + Vector3(0.0, -0.05, 0.0)))
@@ -56,6 +60,7 @@ func ready() -> void:
 			_where.append(Vector2.ZERO)
 			_goal.append(Vector2.ZERO)
 	_hums = [stone_on()]
+	_up_now = _up()
 	_figure()
 	for i in GRAINS:
 		_where[i] = _goal[i]
@@ -64,14 +69,14 @@ func ready() -> void:
 	for i in GRAINS:
 		grains.append(_grain(i))
 	many("grains", grains, Vector2(0.3, 0.3), 0.4, func(c: PoiCanvas) -> void:
-		box(c, "dark", Vector3(-0.09, 0.0, -0.09), Vector3(0.09, 0.0, 0.09)))
+		c.disc("dark", c.cx, c.cz, 1.5, c.gy, c.gy))
 	_lay_stone()
 	if ended() == 0 or String(end_row().get("stays", "")) != "":
 		folk("listener", tale_row().get("who", doc["who"]), _who_at(), _up() if int(end_row().get("turned", 0)) == 0 else _up() - PI * 0.5, String(end_row().get("does", "idle_look")))
 	if ended() == 0:
-		thing("slate", _slate_at(), _up() + PI, Vector2(0.9, 0.6), 1.6, _draw_slate, false, tale)
+		fine("slate", _slate_at(), _up() + PI, 4.0, Vector2(0.75, 0.3), 1.6, _draw_slate, tale)
 	elif String(end_row().get("rim", "")) != "":
-		thing("at_rim", _slate_at(), _up() + PI, Vector2(0.9, 0.9), 2.0, func(c: PoiCanvas) -> void:
+		fine("at_rim", _slate_at(), _up() + PI, 3.0, Vector2(0.7, 0.8), 1.8, func(c: PoiCanvas) -> void:
 			_draw_rim(c, String(end_row()["rim"])))
 
 
@@ -152,7 +157,7 @@ func right_now() -> int:
 
 
 func strokes(half_no: int) -> Array:
-	return (tale_row().get("draws", doc["draws"]) as Array)[half_no]
+	return (end_row().get("draws", tale_row().get("draws", doc["draws"])) as Array)[half_no]
 
 
 ## Where every grain wants to lie, by what sounds.
@@ -175,9 +180,9 @@ func _figure() -> void:
 				g = pts[i] * 2.5 * Vector2(side, side)
 			else:                                         # rings and flowers, on this half of the sand
 				var a := PI * float(i) / float(per) + (PI * 0.5 if h == 0 else -PI * 0.5)
-				var r := 0.7 + 1.75 * absf(cos(float(petals) * a + 0.4 * float(key % 7)))
-				if i % 3 == 0:
-					r = 1.1 + 0.45 * float((key + i / 3) % 4)
+				var r := 1.55 + 0.85 * cos(float(petals * 2) * a)
+				if i % 4 == 0:
+					r = 0.45 + 0.2 * float(key % 3)
 				g = Vector2(sin(a + PI * 0.5), cos(a + PI * 0.5)) * r
 			_goal[h * per + i] = g
 	_base = _goal.duplicate()
@@ -204,8 +209,8 @@ static func _along(lines: Array, n: int) -> PackedVector2Array:
 
 
 func _grain(i: int) -> Transform3D:
-	var p := Vector3(-_where[i].x, 0.0, _where[i].y).rotated(Vector3.UP, _up())
-	return Transform3D(Basis(Vector3.UP, float(i) * 0.7), mid_ + p + Vector3(0.0, 0.04, 0.0))
+	var p := Vector3(-_where[i].x, 0.0, _where[i].y).rotated(Vector3.UP, _up_now)
+	return Transform3D(Basis(Vector3.UP, float(i) * 0.7).scaled(Vector3(0.38, 0.38, 0.38)), mid_ + p + Vector3(0.0, 0.045, 0.0))
 
 
 func _run_sand(dt: float) -> void:
@@ -225,7 +230,7 @@ func _look_after(p: Vector3) -> void:
 	var n := int(rule("eyes"))
 	if n == 0 or _moves > 0.0 or right_now() < 2 and ended() == 0:
 		return
-	var d := (p - mid_).rotated(Vector3.UP, -_up())
+	var d := (p - mid_).rotated(Vector3.UP, -_up_now)
 	var to := Vector2(-d.x, d.z).limit_length(4.0) * 0.045
 	for h in 2:
 		for i in n:
@@ -239,37 +244,45 @@ func _look_after(p: Vector3) -> void:
 # ------------------------------------------------------------------ what stands there
 
 func _lay_stone() -> void:
-	thing("stone", _stone_at, _over_m * 1.3, Vector2(0.6, 0.6), 1.0, func(c: PoiCanvas) -> void:
-		lump(c, "stone2", Vector3(0.0, 0.38, 0.0), Vector3(0.42, 0.4, 0.42), 0.12)
-		box(c, "glow", Vector3(-0.06, 0.72, -0.06), Vector3(0.06, 0.8, 0.06)))
+	fine("stone", _stone_at, _over_m * 1.3, 3.0, Vector2(0.5, 0.5), 0.9, func(c: PoiCanvas) -> void:
+		lump(c, "stone2", Vector3(0.0, 1.1, 0.0), Vector3(1.2, 1.12, 1.2), 0.1)
+		for q in 5:                                      # the vein that hums
+			lump(c, "glow", Vector3(1.15 * cos(float(q) * 0.5), 0.5 + 0.35 * float(q), 1.15 * sin(float(q) * 0.5)), Vector3(0.16, 0.2, 0.16), 0.0))
 
 
+## Four times as large as it is. What is on it is a third of the picture, as it will lie.
 func _draw_slate(c: PoiCanvas) -> void:
-	for x: float in [-0.45, 0.4]:
-		box(c, "timber", Vector3(x, 0.0, -0.1), Vector3(x + 0.05, 0.9, -0.05))
-	box(c, "dark", Vector3(-0.6, 0.6, 0.0), Vector3(0.6, 1.4, 0.06))
-	for l: Array in tale_row().get("slate", doc["slate"]):       # (what is on it: a third of the picture, as it will lie)
-		bar(c, "snow", Vector3(float(l[0]) * 0.5, 1.0 + float(l[1]) * 0.4, 0.13), Vector3(float(l[2]) * 0.5, 1.0 + float(l[3]) * 0.4, 0.13), 1)
+	for x: float in [-0.5, 0.5]:
+		bar(c, "timber", Vector3(x, 0.0, 0.1) * 4.0, Vector3(x * 0.75, 1.5, -0.12) * 4.0, 2)
+	bar(c, "timber", Vector3(-0.5, 0.5, 0.0) * 4.0, Vector3(0.5, 0.5, 0.0) * 4.0, 2)
+	box(c, "timber", Vector3(-0.66, 0.54, -0.02) * 4.0, Vector3(0.66, 1.52, 0.02) * 4.0)
+	box(c, "dark", Vector3(-0.6, 0.6, 0.03) * 4.0, Vector3(0.6, 1.46, 0.05) * 4.0)
+	for l: Array in tale_row().get("slate", doc["slate"]):
+		bar(c, "snow", Vector3(float(l[0]) * 0.5, 1.02 + float(l[1]) * 0.4, 0.085) * 4.0, Vector3(float(l[2]) * 0.5, 1.02 + float(l[3]) * 0.4, 0.085) * 4.0, 1)
 
 
-func _draw_rim(c: PoiCanvas, what: String) -> void:
+func _draw_rim(c: PoiCanvas, what: String) -> void:      # three times as large
 	match what:
 		"chair":
-			box(c, "timber", Vector3(-0.25, 0.4, -0.25), Vector3(0.25, 0.46, 0.25))
-			box(c, "timber", Vector3(-0.25, 0.46, -0.25), Vector3(0.25, 1.0, -0.2))
-			for x: float in [-0.25, 0.2]:
-				for z: float in [-0.25, 0.2]:
-					box(c, "timber", Vector3(x, 0.0, z), Vector3(x + 0.05, 0.4, z + 0.05))
+			box(c, "timber", Vector3(-0.72, 1.3, -0.72), Vector3(0.72, 1.42, 0.72))
+			for x: float in [-0.66, 0.66]:
+				bar(c, "timber", Vector3(x, 0.0, 0.62), Vector3(x, 1.3, 0.62), 1)
+				bar(c, "timber", Vector3(x, 0.0, -0.66), Vector3(x, 3.0, -0.8), 1)
+			for y: float in [2.0, 2.5, 3.0]:
+				box(c, "timber", Vector3(-0.66, y, -0.8), Vector3(0.66, y + 0.2, -0.76))
 		"spade":
-			bar(c, "timber", Vector3(0.0, 0.1, 0.0), Vector3(0.2, 1.3, 0.0), 1)
-			box(c, "rust", Vector3(-0.12, 0.0, -0.05), Vector3(0.12, 0.3, 0.05))
+			bar(c, "timber", Vector3(0.0, 0.7, 0.0), Vector3(0.3, 3.9, -0.4), 1)
+			box(c, "timber", Vector3(0.0, 3.9, -0.45), Vector3(0.6, 4.05, -0.35))
+			box(c, "rust", Vector3(-0.35, 0.0, -0.06), Vector3(0.35, 0.9, 0.06))
 		"bag":
-			lump(c, "canvas", Vector3(0.0, 0.3, 0.0), Vector3(0.35, 0.3, 0.25), 0.1)
-			bar(c, "rope", Vector3(-0.15, 0.6, 0.0), Vector3(0.15, 0.6, 0.0), 1)
+			lump(c, "canvas", Vector3(0.0, 0.85, 0.0), Vector3(0.9, 0.85, 0.75), 0.05)
+			c.disc("canvas", c.cx, c.cz, 2.6, c.vy(1.6), c.vy(1.95))
+			c.ring("rope", c.cx, c.cz, 3.4, 2.2, c.vy(1.62), c.vy(1.7))
 		"lid":
-			box(c, "timber", Vector3(-0.05, 0.0, -0.05), Vector3(0.05, 1.5, 0.05))
-			bar(c, "timber", Vector3(0.0, 1.5, 0.0), Vector3(0.0, 1.6, -0.6), 1)
-			c.disc("snow", c.cx, c.vk(-0.5), 3.0, c.vy(1.3), c.vy(1.3))
+			bar(c, "timber", Vector3(0.0, 0.0, 0.0), Vector3(0.0, 4.6, 0.0), 1)
+			bar(c, "timber", Vector3(0.0, 4.6, 0.0), Vector3(0.0, 4.9, -1.9), 1)
+			bar(c, "rope", Vector3(0.0, 4.9, -1.9), Vector3(0.0, 4.0, -1.9), 1)
+			lump(c, "snow", Vector3(0.0, 3.55, -1.9), Vector3(0.55, 0.55, 0.1), 0.0)
 
 
 # ------------------------------------------------------------------ the key
@@ -373,6 +386,12 @@ func near(dt: float, p: Vector3) -> void:
 func _change(now: Array[int]) -> void:
 	_hums = now
 	_held = 0.0
+	if _on >= 0:                              # it turns to him; no grain jumps for that, they run
+		var to := _angle(_on) + PI
+		for i in GRAINS:
+			var q := Vector3(-_where[i].x, 0.0, _where[i].y).rotated(Vector3.UP, _up_now - to)
+			_where[i] = Vector2(-q.x, q.z)
+		_up_now = to
 	_figure()
 	cue("sand", mid_, -4.0, 0.9 + 0.05 * float(now.size()))
 	var n := right_now()
@@ -412,4 +431,4 @@ func _roll(dt: float, p: Vector3) -> void:
 	_over_m += flat(was, q)
 	_stone_at = foot(q) if flat(was, q) > 0.01 else q
 	var s := get_thing("stone")
-	s.global_transform = Transform3D(Basis(Vector3.UP, atan2(ahead.x, ahead.y)) * Basis(Vector3.RIGHT, 0.35 * sin(_over_m * 2.4)), _stone_at)
+	s.global_transform = Transform3D((Basis(Vector3.UP, atan2(ahead.x, ahead.y)) * Basis(Vector3.RIGHT, 0.35 * sin(_over_m * 2.4))).scaled(Vector3.ONE / 3.0), _stone_at)

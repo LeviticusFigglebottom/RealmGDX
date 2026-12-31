@@ -304,6 +304,14 @@ func thing(name: String, p: Vector3, turn_yaw: float, half_m: Vector2, high: flo
 	return n
 
 
+## A small thing with small parts (a hat, a cup, a stone in the hand): drawn `k` times as large and set down as small as it is, so that a voxel
+## is a k-th of 1/8 m. `half_m`, `high` its true room; `draw` takes true metres times `k`. Whoever sets its transform later keeps its scale.
+func fine(name: String, p: Vector3, turn_yaw: float, k: float, half_m: Vector2, high: float, draw: Callable, sig := 0) -> Node3D:
+	var n := thing(name, p, turn_yaw, half_m * k, high * k, draw, false, hash([sig, k]))
+	n.scale = Vector3.ONE / k
+	return n
+
+
 func has_thing(name: String) -> bool:
 	return _things.has(name)
 

@@ -44,6 +44,8 @@ static func _catch(t: Variant, p: Variant, m: PlaceMoment) -> bool:
 
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	var first: Vector3 = m.spots()[0]["at"]
+	t._gate("IW0", m.flat(first, m.spot()) >= 3.5, "the place's own card can be opened: the first thing to do lies aside from its spot", "%.1f m" % m.flat(first, m.spot()))
 	await t.do(p, m, "look")
 	await p.close_all()
 	var goal: int = m.goal_stage()
@@ -136,10 +138,12 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	var there: bool = not t.spot_of(m, "reach").is_empty()
 	await p.key("E")
 	var from: float = m.me().y
+	var since: float = m.time                                    # by the game's own time: a slow machine makes a second out of three frames
 	await p.frames(12)
-	var slow: bool = from - m.me().y < 0.6
+	var mps: float = (from - m.me().y) / maxf(m.time - since, 0.01)
+	var slow: bool = mps < 1.4
 	await t.until(p, func() -> bool: return "one" in p.card_ids(), 20.0)
-	t._gate("IW5", there and m.num("got") == 1 and slow and not m._aloft, "level with it and looking at it he has it, and is let down at a walk")
+	t._gate("IW5", there and m.num("got") == 1 and slow and not m._aloft, "level with it and looking at it he has it, and is let down at a walk", "%.2f m a second; there %s, got %d, borne %s" % [mps, there, m.num("got"), m._aloft])
 	await p.close_all()
 	await t.until(p, func() -> bool: return p.v.player_actor.get(&"carrier") == null, 10.0)
 	await t.do(p, m, "answer")
@@ -148,3 +152,21 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
 	return m.has_thing("basket") and not m.has_thing("pile")
+
+
+## What it looks like while it goes on (tools/moment_shots.gd, play=1).
+static func pictures(t: Variant, p: Variant, m: PlaceMoment, name: String) -> void:
+	m.put("met", 1)
+	await t.snap(m, name + "_bank", m.bank() + Vector3(0.6, 1.8, -3.0).rotated(Vector3.UP, m.in_yaw()), m._base + Vector3(0.0, 1.6, 0.0))
+	await _in(t, p, m)
+	await _look(p, m, m.in_yaw())
+	await t.snap(m, name + "_in")
+	await _up_to(t, p, m, 1)
+	await t.until(p, func() -> bool: return m._float >= 0.0 and m.time - m._float > 2.0, 12.0)
+	await _look(p, m, m._float_a)
+	await t.snap(m, name + "_stone")
+	await _up_to(t, p, m, m.goal_stage())
+	await _look(p, m, m.goal_yaw())
+	await t.snap(m, name + "_there")
+	await t.snap(m, name + "_near", m.goal_at() - Vector3(sin(m.goal_yaw()), -0.2, cos(m.goal_yaw())) * 2.2, m.goal_at())
+	await t.snap(m, name + "_from_below", m.bank() + Vector3(1.5, 1.7, -2.0).rotated(Vector3.UP, m.in_yaw()), m.goal_at())

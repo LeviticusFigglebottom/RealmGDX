@@ -381,7 +381,7 @@ func _start() -> void:
 	_mark()
 	_lend()
 	sound("pe_horn_bone_2", lord_stands(), 2.0, 0.8, 90.0)
-	say("off")
+	say("off" if num("late") == 0 else "off_wide")
 
 
 ## Metres of the course behind him: those of the stones he has touched, and what he is nearer to the next.
@@ -416,7 +416,7 @@ func _race(dt: float, p: Vector3) -> void:
 	if time - began < 1.5:
 		return
 	# He.
-	if next < STONES and flat(p, _pts[next]) < rule("touch_m"):
+	if next < STONES and flat(p, _pts[next]) < touch_m():
 		next += 1
 		_wrong = -1
 		sound("pe_bell_small_1", p, -2.0, 0.8 + 0.05 * float(next))
@@ -427,7 +427,7 @@ func _race(dt: float, p: Vector3) -> void:
 			say("half_way")
 	elif next < STONES:
 		for i in range(next + 1, STONES):
-			if flat(p, _pts[i]) < rule("touch_m") and _wrong != i:
+			if flat(p, _pts[i]) < touch_m() and _wrong != i:
 				_wrong = i
 				say("missed", {"dir": pm.pl._dir_word(p, _pts[next])})
 	# The lord.
@@ -458,6 +458,7 @@ func _race(dt: float, p: Vector3) -> void:
 		_away()
 		end(how)
 	elif time - began > rule("late_s"):
+		put("late", mini(num("late") + 1, 4))
 		_break_off("late")
 
 
@@ -473,6 +474,11 @@ func _mark() -> void:
 	thing("mark", p + Vector3(0.0, 1.5 if next < STONES else 2.6, 0.0), 0.0, Vector2(0.4, 0.4), 0.7, func(c: PoiCanvas) -> void:
 		lump(c, "lamp", Vector3(0.0, 0.25, 0.0), Vector3(0.16, 0.2, 0.16), 0.1), false, next)
 	lamp("mark_glow", p + Vector3(0.0, 2.2, 0.0), "lamp", 1.6, 12.0)
+
+
+## So near a stone counts. After a ride that the night has ended he is not so strict: the land may be bad there, and nobody rides for ever.
+func touch_m() -> float:
+	return rule("touch_m") + rule("wider_m", 7.0) * float(num("late"))
 
 
 func _break_off(why: String) -> void:
