@@ -7,7 +7,7 @@ extends SceneTree
 ##   WG3  what he carries goes with him: weapon, shield, scabbard, strap
 ##   WG4  the lens does not leap: at most LEAP_M in a tick toward him or from him, the hand-over to his eye apart
 ##   WG5  in a corner that leaves no room the view is his own, with his hands, in every host
-##   WG7  he is not in it as the crown of a head at the lower edge: with him drawn his breast is in the picture, but for at most CUT_S
+##   WG7  he is not in it as a head and shoulders at the lower edge: with him drawn his hips are in the picture, but for at most CUT_S
 ##   WG8  a wall a hand off beside the lens does not fill it: nearer than CLOSE_M is at most WALL_SHARE of the picture, but for WALL_S
 ##   WG9  he is in it more than half the time on the Flagon's upper floor
 ##   WG6  planted (whole_or_gone false): WG1 is red without a view
@@ -204,9 +204,9 @@ func _look(pc: PlayerController, was: Vector3, own_was: float, where: String) ->
 					_note("WG3", 1.0, "%s, %s" % [g.name, says])
 	_ticks += 1
 	_owned += int(own > 0.0 or rig.fade >= 0.5)
-	var breast := pc.cam.global_transform.affine_inverse() * ((rig.bones[&"torso"] as Node3D).global_position + Vector3.UP * 0.2)
-	var half := tan(deg_to_rad(pc.cam.fov) * 0.5) * maxf(-breast.z, 0.01)
-	_long("WG7", rig.fade < 0.5 and own <= 0.0 and (breast.z > 0.0 or absf(breast.y) > half or absf(breast.x) > half * 16.0 / 9.0), CUT_S, says)
+	var hips := pc.cam.global_transform.affine_inverse() * (rig.bones[&"torso"] as Node3D).global_position
+	var half := tan(deg_to_rad(pc.cam.fov) * 0.5) * maxf(-hips.z, 0.01)
+	_long("WG7", rig.fade < 0.5 and own <= 0.0 and (hips.z > 0.0 or absf(hips.y) > half or absf(hips.x) > half * 16.0 / 9.0), CUT_S, says)
 	var stone := _share(pc) if own <= 0.0 else 0.0
 	_long("WG8", stone > WALL_SHARE, WALL_S, "%.0f %% of it, %s" % [stone * 100.0, says])
 	if was.is_finite() and own <= 0.0 and own_was <= 0.0 and rig.fade < 0.5:

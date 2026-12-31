@@ -2144,24 +2144,28 @@ func _hero_near(lens: Vector3, feet: Vector3) -> float:
 
 
 const CUT_NEAR_M := 2.4
-const BREAST_LOW := -0.78              # of half the picture's height: so low his breast may stand in it with a short arm
-const NEAR_TILT_MOST := 0.42           # rad the view may tip down for it
+const KNEE_LOW := -0.94                # of half the picture's height: so low his knees stand in it with a short arm
+const CROWN_HIGH := 0.92               # ... and so high his crown, which comes first
+const NEAR_TILT_MOST := 0.6            # rad the view may tip down for it
 const SIDE_CLEAR_M := 0.62             # m the lens keeps from a wall beside it, where there is more room on its other side
 var _near_tilt := 0.0
 var _side_push := 0.0
 
 
-func _breast_y(feet: Vector3) -> float:
-	return clampf((actor.rig.bones[&"torso"] as Node3D).global_position.y - feet.y + 0.22 * body_scale, 0.3, 1.6 * body_scale)
+func _hip_y(feet: Vector3) -> float:
+	return clampf((actor.rig.bones[&"torso"] as Node3D).global_position.y - feet.y, 0.2, 1.1 * body_scale)
 
 
-## With a short arm in a small room the lens stands high over him: the view tips down until his breast is in it (rad, 0 or less).
+## With a short arm in a small room the lens stands high over him: the view tips down until he is in it to the knees (rad, 0 or less).
 func _tip_down(lens: Vector3, pitch: float, feet: Vector3) -> float:
 	if not whole_or_gone or is_locked() or _seated_cam or tp_profile == &"aim" or not _tp_blocked or actor.rig == null:
 		return 0.0
 	var flat := maxf(Vector2(lens.x - feet.x, lens.z - feet.z).length(), 0.3)
-	var breast := atan2(feet.y + _breast_y(feet) - lens.y, flat) + atan(tan(deg_to_rad(cam.fov) * 0.5) * -BREAST_LOW)
-	return clampf(breast - pitch, -NEAR_TILT_MOST, 0.0)
+	var k := tan(deg_to_rad(cam.fov) * 0.5)
+	var hip := _hip_y(feet)
+	var knees := atan2(feet.y + hip * 0.55 - lens.y, flat) + atan(k * -KNEE_LOW)
+	var crown := atan2(feet.y + hip + 0.95 * body_scale - lens.y, flat) - atan(k * CROWN_HIGH)
+	return clampf(maxf(minf(knees, pitch), crown) - pitch, -NEAR_TILT_MOST, 0.0)
 
 
 ## A wall close beside the lens fills a third of the picture: the arm's foot steps away from it, as far as the other side has room.
@@ -2182,13 +2186,13 @@ func _show_whole(feet: Vector3, dt: float, snap: bool) -> void:
 	if not whole_or_gone or actor.rig == null:
 		return
 	var near := _hero_near(cam.global_position, feet)
-	# Nor is the crown of his head in it by itself at the lower edge (the head of a stair): his breast stands in it, or he goes.
+	# Nor is he in it as a head and shoulders at the lower edge (a small room, the head of a stair): from the crown to the hips, or he goes.
 	var cut := false
 	if near < CUT_NEAR_M and not is_locked() and not _seated_cam:
-		var breast := cam.global_transform.affine_inverse() * (feet + Vector3(0.0, _breast_y(feet), 0.0))
-		var half := tan(deg_to_rad(cam.fov) * 0.5) * maxf(-breast.z, 0.01)
+		var hips := cam.global_transform.affine_inverse() * (feet + Vector3(0.0, _hip_y(feet), 0.0))
+		var half := tan(deg_to_rad(cam.fov) * 0.5) * maxf(-hips.z, 0.01)
 		var room := 1.0 if not _hero_goes else 0.94
-		cut = breast.z > -0.1 or absf(breast.y) > half * room or absf(breast.x) > half * _lock_aspect() * room
+		cut = hips.z > -0.1 or absf(hips.y) > half * room or absf(hips.x) > half * _lock_aspect() * room
 	_hero_goes = cut or near < (HERO_BACK_M if _hero_goes else HERO_GO_M)
 	if own_view_t >= 1.0:
 		_set_hero_fade(0.0)
