@@ -168,6 +168,8 @@ $godotSuites = @(
     @{ Name = "test_craft_cache_roundtrip"; Script = "res://tests/world/test_craft_cache_roundtrip.gd" },
     # The walked town's named houses, furnished for who lives there: people, pieces, a walk to each, the same outside (about 40 s); then the player's body through all four doors.
     @{ Name = "test_homes_inside"; Script = "res://world/grammar/tests/test_homes_inside.gd" },
+    # Every kind of home of every people, grown for the player to own: a bed, a chest and a fire, each walked to (cloud X).
+    @{ Name = "test_own_rooms"; Script = "res://world/grammar/tests/test_own_rooms.gd" },
     @{ Name = "test_homes_enter"; Script = "res://tests/townlife/test_homes_enter.gd" },
     @{ Name = "test_day_clock"; Script = "res://tests/world/test_day_clock.gd" },
     # World track round three: road grade, Belorgard density, falls, field determinism; the walkable Flagon and its door contract; dry landmarks.
@@ -823,6 +825,8 @@ $godotSuites = @(
     @{ Name = "test_life_thief_country"; Script = "res://tests/life/test_life_thief_country.gd" },
     # Cloud X night (docs/cloud/x/night.md): a curfew that is kept (word, coin, heels), a thief met in the dark; F5/F9; planted faults (about 8 min).
     @{ Name = "test_life_curfew"; Script = "res://tests/life/test_life_curfew.gd" },
+    # The curfew of a town in the country, kept by its own watch (cloud X).
+    @{ Name = "test_curfew_country"; Script = "res://tests/life/test_curfew_country.gd" },
     # Cloud X night: a thief reported, held, judged by the reeve, in the stocks and away from the stall, back after; F5/F9; planted faults (about 6 min).
     @{ Name = "test_life_sentence"; Script = "res://tests/life/test_life_sentence.gd" },
     # Cloud SK with X: who sees a crime: close and facing always does, a low crate hides nobody who stands (seconds, no valley).
@@ -1191,6 +1195,7 @@ $godotSuites = @(
     @{ Name = "test_pleas_left"; Script = "res://tests/pleas/test_pleas_left.gd" },
     # The same, and the town's own work: ten seeds, two presets, no notice without an end, no empty board (about 2 min).
     @{ Name = "test_pleas_board"; Script = "res://tests/pleas/test_pleas_board.gd" },
+    @{ Name = "test_pleas_loaded"; Script = "res://tests/pleas/test_pleas_loaded.gd" },
     # Cloud MQ: the residents' ten errands: both ends of each, what comes of them days later, three planted faults (about half a minute).
     @{ Name = "test_errands"; Script = "res://tests/world/test_errands.gd" },
     # Cloud MQ: three different errands reached by keys in three days, one ended, named days later (about 5 min).
@@ -1286,6 +1291,7 @@ $godotSuites = @(
     @{ Name = "test_rooms_kinds_3"; Script = "res://tests/world/test_rooms_kinds_3.gd" },
     @{ Name = "test_rooms_kinds_4"; Script = "res://tests/world/test_rooms_kinds_4.gd" },
     @{ Name = "test_flagon_look"; Script = "res://tests/world/test_flagon_look.gd" },
+    @{ Name = "test_flagon_upper"; Script = "res://tests/world/test_flagon_upper.gd" },
     @{ Name = "test_round_walls"; Script = "res://tests/world/test_round_walls.gd" },
     @{ Name = "test_town_dead"; Script = "res://tests/playtest3/test_town_dead.gd" },
     @{ Name = "test_killing_in_the_hall"; Script = "res://tests/playtest3/test_killing_in_the_hall.gd" },
@@ -1294,6 +1300,9 @@ $godotSuites = @(
     @{ Name = "test_dead_in_quests"; Script = "res://tests/playtest3/test_dead_in_quests.gd" },
     @{ Name = "test_dead_teachers"; Script = "res://tests/playtest3/test_dead_teachers.gd" },
     @{ Name = "test_first_evening_keys"; Script = "res://tests/playtest3/test_first_evening_keys.gd" },
+    @{ Name = "test_talk_named"; Script = "res://tests/people_p4/test_talk_named.gd" },
+    @{ Name = "test_look_choices"; Script = "res://tests/people_p4/test_look_choices.gd" },
+    @{ Name = "test_talk_scenes"; Script = "res://tests/people_p4/test_talk_scenes.gd" },
     # A9: opens and shuts every page by keys, pad and mouse, rests, yields, sits, and walks after each (the inn, the valley).
     @{ Name = "test_keys_come_back"; Script = "res://tests/ui/test_keys_come_back.gd" },
     @{ Name = "test_keys_come_back_b"; Script = "res://tests/ui/test_keys_come_back_b.gd" },
@@ -2104,6 +2113,10 @@ if ($Profile -eq "full") {
         @{ Name = "test_town_crisis_unrest"; Script = "res://tests/townlife/test_town_crisis_unrest.gd" },
         # Cloud Y (G128): the same unrest, found on walking into the town: opened once, told by the first townsman, lived to its end (~20 min).
         @{ Name = "test_place_troubles_journey"; Script = "res://tests/wild/test_place_troubles_journey.gd" },
+        # Cloud MQ (S32): the town's own work, taken and ended by one who follows the screen alone (about 5 min).
+        @{ Name = "test_errands_by_screen"; Script = "res://tests/errands/test_errands_by_screen.gd" },
+        # Cloud MQ (S32): three errands done by one who knows only the goal line: its deed, its place, its hour (about 10 min).
+        @{ Name = "test_goal_deeds"; Script = "res://tests/stories/test_goal_deeds.gd" },
         # Cloud MQ (QA AUDIT_9): what sends a newcomer out: the road's last word, the board, the goal line, a small errand (about 15 min).
         @{ Name = "test_hamlet_board"; Script = "res://tests/hamlets/test_hamlet_board.gd" },
         # Cloud MQ: one hamlet's matter lived by keys from New Journey to a week after its end (about 20 min).

@@ -80,7 +80,7 @@ func _play(sd: int, want: Array) -> String:
 	var title := ""
 	var offer := ""
 	for ch: Dictionary in (p.card_spec() as Dictionary).get("choices", []):
-		if String(ch["id"]).begins_with("accept:") and bool(ch["enabled"]) and qid == "":
+		if String(ch["id"]).begins_with("accept:") and bool(ch["enabled"]) and qid == "" and String(ch["id"]).begins_with("accept:q_"):      # a plea: stories, villages and errands hang there too now, and have plays of their own
 			qid = String(ch["id"]).trim_prefix("accept:")
 			title = String(ch["text"]).trim_prefix("Take on: ")
 			offer = String(ch["hint"])

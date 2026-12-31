@@ -22,6 +22,17 @@ static func eyed(off: Vector3, face: Vector3) -> float:
 	return d * (minf(0.4 + 1.6 * ang, 2.2) if not planted_elbow else 1.25 - 0.45 * cos(ang))
 
 
+## Which way he looks in the scene `lv`, by the same rule as the prompt (its interact_forward: the lens, in third person too).
+static func look_in(lv: Object, body: Node3D) -> Vector3:
+	if lv != null and lv.has_method(&"interact_forward") and lv.get(&"player_actor") == body and not planted_body:
+		return lv.call(&"interact_forward")
+	var yaw := float(body.get(&"face_yaw"))
+	return Vector3(sin(yaw), 0.0, cos(yaw))
+
+
+static var planted_body := false       # tests only: by his body, as the seat, the purse and the carried piece went before
+
+
 ## Which way he looks: along the lens (`cam_yaw`, PlayerController), for walking by a row of levers his body looks down the
 ## row and he at the wall. Where the lens looks back at him it is his own front.
 static func looks(body: Node3D, cam_yaw: float) -> Vector3:

@@ -82,6 +82,8 @@ var home_land_seed: int = HOME_LAND
 var country_rev: int = RegionSwitch.for_new()
 ## Which rooms its houses have (RoomsSwitch): the same way.
 var rooms_rev: int = RoomsSwitch.for_new()
+## The save just read had the loft where the rooms over the taproom are now: true until its hero and his things are set down.
+var loft_gone := false
 ## What that ground wears in this world's climate (HomeLand): "" the temperate meadow it was made in, else a land's id. Decided when a
 ## journey is begun; a save without the field keeps the meadow it was played on.
 const HomeLandT := preload("res://world/region/home_land.gd")
@@ -795,6 +797,7 @@ func _register_session_subsystems() -> void:
 	ValleyHomesteadSave.register(self)  # lane N home: the slot's plot, plan, site and shop (TRVL, valley_homestead)
 	ValleyWorksSave.register(self)  # lane DG: what each slot has built piece by piece (TRVL, valley_works)
 	ValleyHamletSave.register(self)  # lane DG: the slot's place in the walked valley (TRVL, valley_hamlet)
+	TalkScenes.register(self)  # the talks a story owns: where each stands, the rows kept (PLYR, talk_scenes)
 	LineMemory.register(self)  # cloud X voice: the lines each slot's player heard today (PLYR, line_memory)
 
 
@@ -3555,6 +3558,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		lands_told = false
 		country_rev = RegionSwitch.UNSAID
 		rooms_rev = RoomsSwitch.OLD
+		loft_gone = false
 	if country_rev == RegionSwitch.UNSAID:
 		var lay := RegionLay.register(self)
 		country_rev = RegionSwitch.of_save(country_rev, lay != null and not lay.records.is_empty())
@@ -4194,7 +4198,9 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.site_plans_rev = SiteKept.rev_of(vs)
 		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
 		_session.country_rev = int(vs.get(RegionSwitch.KEY, RegionSwitch.UNSAID))
-		_session.rooms_rev = int(vs.get(RoomsSwitch.KEY, RoomsSwitch.OLD))      # a save from before the number
+		var had := int(vs.get(RoomsSwitch.KEY, RoomsSwitch.OLD))      # OLD: a save from before the number
+		_session.rooms_rev = RoomsSwitch.of_save(had)
+		_session.loft_gone = _session.rooms_rev != had
 		_session.home_land = HomeLandT.known(String(vs.get("home_land", "")))
 		_session.lands_told = vs.has("home_land")
 		_session.saved_ground_rev = int(vs.get("ground_rev", 0))
