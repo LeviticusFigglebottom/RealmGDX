@@ -218,7 +218,44 @@ static func _draw_leaves(c: PoiCanvas, what: int) -> void:
 		box(c, "cloth", Vector3(0.9, 0.1, -0.35), Vector3(1.4, 0.35, 0.35))
 
 
+## Drawn twice as large. A stake of fresh-cut wood; round it a ring trodden bare; the wire goes round it, and from it to the front (+z),
+## where somebody sits in the loop. Open, the loop lies empty.
+static func _draw_snare(c: PoiCanvas, holds: bool) -> void:
+	for k in range(-15, 16):
+		for i in range(-15, 16):
+			var d := Vector2(i, k).length()
+			var path_ := 9.5 + 0.8 * sin(atan2(float(i), float(k)) * 3.0)
+			if absf(d - path_) < 1.7 + 0.8 * VoxelVolume.value_noise(float(i) / 3.0, float(k) / 3.0, 5):
+				c.fill("rope", c.cx + i, c.gy, c.cz + k, c.cx + i, c.gy, c.cz + k)
+	box(c, "bone", Vector3(-0.12, 0.0, -0.12), Vector3(0.12, 0.95, 0.12))
+	box(c, "straw", Vector3(-0.12, 0.95, -0.12), Vector3(0.12, 1.1, 0.12))
+	c.ring("web", c.cx, c.cz, 2.4, 1.5, c.gy + 3, c.gy + 4)
+	bar(c, "web", Vector3(0.2, 0.5, 0.0), Vector3(0.0, 0.16, 0.9), 1)
+	if not holds:
+		c.ring("web", c.cx, c.vk(1.15), 2.6, 1.7, c.gy + 1, c.gy + 1)
+
+
 ## Drawn twice as large: a wolf's skin, its head and four legs flat on the ground, and a bow beside it.
+static func _draw_skin(c: PoiCanvas) -> void:
+	D.role(c, "pelt", ["ash"])
+	lump(c, "pelt", Vector3(0.0, 0.1, 0.0), Vector3(1.1, 0.16, 0.5), 0.15)
+	lump(c, "pelt", Vector3(1.3, 0.2, 0.0), Vector3(0.36, 0.26, 0.26), 0.0)
+	lump(c, "pelt", Vector3(1.65, 0.14, 0.0), Vector3(0.24, 0.14, 0.14), 0.0)
+	for z: float in [-0.16, 0.16]:
+		box(c, "dark", Vector3(1.2, 0.42, z - 0.05), Vector3(1.3, 0.58, z + 0.05))
+	bar(c, "pelt", Vector3(-1.0, 0.1, 0.0), Vector3(-1.7, 0.1, 0.2), 1)
+	for x: float in [-0.75, 0.75]:
+		for z: float in [-1.0, 1.0]:
+			bar(c, "pelt", Vector3(x, 0.08, z * 0.3), Vector3(x + 0.15, 0.08, z * 0.95), 1)
+	var was := Vector3(-1.3, 0.1, 1.25)
+	for q in 9:
+		var u := float(q) / 8.0
+		var now := Vector3(-1.3 + 2.6 * u, 0.1, 1.25 + 0.38 * sin(PI * u))
+		bar(c, "straw", was, now, 1)
+		was = now
+	bar(c, "web", Vector3(-1.3, 0.1, 1.25), Vector3(1.3, 0.1, 1.25), 1)
+
+
 ## The five that answer: grey shapes, and their eyes. Each comes into sight when it has been heard.
 func _lay_pack() -> void:
 	_pack = []
