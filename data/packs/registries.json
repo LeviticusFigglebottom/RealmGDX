@@ -5004,6 +5004,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.year",
+   "match": "themes/*/towns/year.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.fair",
    "match": "themes/*/towns/fair.json",
    "collections": []
