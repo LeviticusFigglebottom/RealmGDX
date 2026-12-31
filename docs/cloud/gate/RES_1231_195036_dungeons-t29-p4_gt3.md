@@ -43,7 +43,7 @@ Per ten fights what became of the king's blows, and per fight what the hero lost
 
 What would bite, then, is either the blow after the break landing, or the blocked blows themselves costing more (breath or health); the number of sweeps does not.
 
-test_db_barrow_king: its rows below; BF5 is red as on t28 (a guard that stops nothing beats him too).
+test_db_barrow_king: 32 of 35, the same three reds as on t28: a fifth of the signs behind his shield, 6 of 6; BF6 with it; and BF5, a guard that stops nothing beats him too. That last one is worth the first look: a paper guard should lose, and before t28 it did.
 
 **Every line, whole, of the runs that have ended:**
 
