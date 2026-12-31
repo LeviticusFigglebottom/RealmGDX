@@ -58,22 +58,25 @@ func _journey() -> void:
 	await _close_cards()
 	var t: Dictionary = free[0]
 	var text := await _to_town(int(t["id"]))
-	_ok("WORK", "the town's card names the price of each work, and roofs only where a house stands open", text.contains("%d coin from the treasury" % int(t["cost"])) and text.contains("Clean the well"), text.left(600))
+	_ok("WORK", "the town's card names the price of each work, and roofs only where a house stands open", text.contains("%d coin from the treasury" % [int(t["cost"])]) and text.contains("Clean the well"), text.left(600))
 	var t0 := _treasury()
 	var plant := OS.get_cmdline_user_args().has("plant")
 	if not plant:
 		await _click("works_well:")
 	text = await _wait_card()
 	var rows := _told_of(int(t["id"]))
-	_ok("WORK", "the treasury pays, and it is told in his name for eight days", _treasury() == t0 - int(t["cost"]) and rows.any(func(r: Dictionary) -> bool: return String(r["work"]) == "well" and int(r["payer"]) == desk.person_of(v.local_slot) and String(r["who"]) != ""
-		and int(r["last"]) - int(r["day"]) == 7) and text.contains("It is written down"), "treasury %d -> %d, %s: %s" % [t0, _treasury(), str(rows), text.left(200)])
+	var me := desk.person_of(v.local_slot)
+	var mine_now := rows.filter(func(r: Dictionary) -> bool: return String(r["work"]) == "well" and int(r["payer"]) == me and String(r["who"]) != "" and int(r["last"]) - int(r["day"]) == 7)
+	_ok("WORK", "the treasury pays, and it is told in his name for eight days", _treasury() == t0 - int(t["cost"]) and mine_now.size() == 1 and text.contains("It is written down"),
+		"treasury %d -> %d, %s: %s" % [t0, _treasury(), str(rows), text.left(200)])
 	await _close_cards()
 	await _press(&"quick_save")
 	await _frames(4)
 	await _press(&"quick_load")
 	await _frames(20)
 	text = await _to_town(int(t["id"]))
-	_ok("AGAIN", "after F5 and F9 the same town is refused, with when", text.contains("lately") and not _card_ids().any(func(i: String) -> bool: return i.begins_with("works_road:")) or (text.contains("lately") and await _click("works_road:") == ""), text.left(400))
+	var pressed := await _click("works_road:")                       # "" where no lit choice begins so
+	_ok("AGAIN", "after F5 and F9 the same town is refused, and the card says why", text.contains("seen to this town lately") and pressed == "", text.left(400))
 	await _close_cards()
 	var o: Dictionary = free[1]
 	await _to_town(int(o["id"]))

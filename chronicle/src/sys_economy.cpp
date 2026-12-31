@@ -1041,7 +1041,7 @@ void works_month(World& w, Tick t) {
 // A player who rules is not spent for (works_month leaves his realm out). He says which town and which work: eight days, for so many coin a head, out
 // of his own chest whatever lies in it. It helps the town as the other crowns' works do, its unrest eases, and its people of name know who paid. A
 // town has one work at a time and one of his in two months, so coin does not buy a town's heart by the week. No draw. Loops back: the chest is empty.
-constexpr i64 kOwnWorkLeast = 40, kOwnWorkMost = 400, kOwnWorkHeads = 8, kOwnWorkAgain = 60;
+constexpr i64 kOwnWorkLeast = 80, kOwnWorkMost = 1500, kOwnWorkHeads = 2, kOwnWorkAgain = 60;
 constexpr i32 kOwnWorkWarms = 25;
 u16 works_wanted(const World& w, EntityId sid) { return work_wanted(w, w.settlement(sid), w.tick); }
 fxl works_cost(const World& w, EntityId sid) { return fxl_from_int(std::clamp<i64>((i64)w.settlement(sid).population / kOwnWorkHeads, kOwnWorkLeast, kOwnWorkMost)); }

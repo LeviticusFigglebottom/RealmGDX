@@ -100,6 +100,15 @@
  "board_well": "By order of {who}: the well is being cleaned, {until}. Water from the brook. Whoever misses a shoe may ask.",
  "board_road": "By order of {who}: the road is being strewn, {until}. Whoever has a shovel is paid by the day.",
  "board_bridge": "By order of {who}: the bridge is being mended, {until}. On foot by the plank, one at a time.",
+ "own_works": [
+  "They're at {what}, out there. That's your coin, they say. My mother says thank you. She also says that it was about time.",
+  "It's you who's paying for {what}, isn't it? They've started. Three of them are working, and the rest are telling them how.",
+  "I went to look at {what}. One goes and looks, when the crown pays. You'll be asked to look as well. Say something kind."
+ ],
+ "own_done": [
+  "{what}'s done. We've all been. Somebody wanted to put your name on it, and then they couldn't agree on the spelling.",
+  "They've finished with {what}. It's good. I'm to tell you that there's something else, but not today."
+ ],
  "crew": {
   "hours": [[8, 12], [13, 17]],
   "people": [3, 5],
