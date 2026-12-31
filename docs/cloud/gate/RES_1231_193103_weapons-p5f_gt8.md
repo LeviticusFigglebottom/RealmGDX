@@ -1,4 +1,4 @@
-# Result 1231_193103_weapons-p5f_gt8 (part, 1 to come, 20:56 UTC, by GT8)
+# Result 1231_193103_weapons-p5f_gt8 (FINAL, 21:00 UTC, by GT8)
 - branch: claude/prod-weapons-p4@a807e7a7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_every_script_loads | PASS | 0 | 169 | 0 | 0 |
 | test_gear_between_ticks | PASS | 0 | 78 | 0 | 0 |
 | test_gear_on_back | **FAIL** | 1 | 184 | 0 | 0 |
+| test_shot_as_drawn | PASS | 0 | 295 | 0 | 1 |
 
 **test_arms_worn** (rc=0, 71 s)
 ```
@@ -93,6 +94,10 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
   [FAIL] GB1 :: dane_and_heater, stand, arms_back great_dane_axe: 6.2 cm off at the nearest (tick 0)
   [FAIL] GB1 :: dane_and_heater, back, arms_back great_dane_axe: 6.3 cm off at the nearest (tick 20)
   [FAIL] GB1 :: dane_and_heater, swim, arms_back great_dane_axe: 8.2 cm off at the nearest (tick 120)
+```
+
+**test_shot_as_drawn** (rc=0, 295 s)
+```
 ```
 
 **Taken by GT8, 19:34 UTC: test_gear_on_back, test_gear_between_ticks, test_bow_on_his_back, test_shot_as_drawn, test_arms_worn, test_every_script_loads.** What is not named here is free.
