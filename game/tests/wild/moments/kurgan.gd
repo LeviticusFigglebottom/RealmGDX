@@ -56,13 +56,11 @@ static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await _to(p, m._pts[0])
 
 
-static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
-	var a: Node3D = p.v.player_actor
-	var feet: bool = t.has_method("step") or a.get(&"carrier") == null and int(a.get(&"collision_layer")) != 0
-	t._gate("KU4", feet and m._lent == null and m.mode in [m.WAIT, m.COMES, m.MEET] and m.next == 0 and m.num("found") == 1, "a load in the middle of the ride: on his feet, the horse gone, and the night begins again")
-	await _meet(t, p, m)
-	await _up(t, p, m)
+## The nine, and whoever waits for a hand.
+static func _round(p: Variant, t: Variant, m: PlaceMoment) -> void:
 	for i in 9:
+		if m.mode != m.RACE:
+			return
 		if m._halt >= 0 and m.next > m._halt:            # the empty horse waits for a hand
 			await _to(p, m.lord_at(m.lord_s), 4.0)
 			await p.key("E")
@@ -73,6 +71,22 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 		if m._halt >= 0:
 			await _to(p, m.lord_at(m.lord_s), 4.0)
 			await p.key("E")
+
+
+static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	var a: Node3D = p.v.player_actor
+	var feet: bool = t.has_method("step") or a.get(&"carrier") == null and int(a.get(&"collision_layer")) != 0
+	t._gate("KU4", feet and m._lent == null and m.mode in [m.WAIT, m.COMES, m.MEET] and m.next == 0 and m.num("found") == 1, "a load in the middle of the ride: on his feet, the horse gone, and the night begins again")
+	await _meet(t, p, m)
+	for night in 3:                                       # on bad ground a ride may end late: the next one is less strict
+		await _up(t, p, m)
+		await _round(p, t, m)
+		if m.next == 9:
+			break
+		print("    ride %d: %d stones, %s" % [night + 1, m.next, "over" if m.mode != m.RACE else "still riding"])
+		await t.until(p, func() -> bool: return m.mode != m.RACE, 260.0)
+		await t.to_hour(p, 21.5)
+		await _meet(t, p, m)
 	t._gate("KU5", m.next == 9, "all nine, in their order", "next %d, the lord %s, %.0f s" % [m.next, "home" if m.lord_home else "at %.0f m" % m.lord_s, m.time - m.began])
 	await t.until(p, func() -> bool: return m.lord_home, 60.0)
 	await _to(p, m.goal(), 3.0)

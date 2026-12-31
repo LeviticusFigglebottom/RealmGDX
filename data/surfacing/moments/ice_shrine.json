@@ -1,0 +1,129 @@
+{
+ "doc": "The ice shrine: what the saint was saying when the cold caught her lies before her in seven splinters, the first word nearest to a step of ice, the last farthest out (first_m, and each apart_m farther). parts: the seven, in their order. He carries hands of them at once; what he took first he lays down first. In the hand one is water after melt_s, and has grown again where it lay (drips_s before that he is told). The right one freezes to the step, a wrong one slides off and lies where it was. {row}: what is on the step; {all}: the whole. Two ends: lay (the seventh too), keep (he keeps it). sitter 1: when six lie there somebody sits by the way; sits, scythe: what an end leaves of him.",
+ "first_m": 2.5,
+ "apart_m": 1.65,
+ "hands": 3,
+ "melt_s": 45.0,
+ "drips_s": 12.0,
+ "gone_m": 30.0,
+ "sitter": 0,
+ "sitter_look": {"role": "merchant", "sex": "m", "age_band": "elder", "wealth": "wealthy", "culture": "fenfolk"},
+ "parts": [
+  "Whatever comes,",
+  "do not let the fire go out",
+  "under the beans;",
+  "they want till morning,",
+  "and stir them now and then,",
+  "and the bay leaf",
+  "comes out before you eat."
+ ],
+ "cues": {"take": "pl_ice_crack_1", "fits": "pl_ice_crack_3", "slides": "pl_glass_ping_2", "melts": "pl_drip_1", "whole": "pl_crystal_chime_2"},
+ "said": "People say that the saint left a commandment, and that the brothers at the abbey have kept it for three hundred years, as far as they have got it.",
+ "words": {
+  "look": "Seven splinters stand out here in the snow, and each has a breath in it",
+  "take": "Take up the splinter",
+  "lay": "Lay down \"{w}\"",
+  "met_title": "In the middle of a sentence",
+  "met_text": "She had not finished. One sees it when one has stood here for a time: her mouth is open. It was so cold that day that the words froze as they left it, and fell. The first one fell before her feet, and each of the others a little farther out; for she was calling it after somebody who was already going. There they are still, seven splinters in the snow, with a white breath in each. Whoever takes one up hears what is in it. Before her is a step of ice with seven notches. The words want to lie there side by side, in the order in which she said them: the right one freezes fast, the wrong one slides off. One ought not to hold them for too long. They are only ice. Of the beginning the brothers down at the abbey have a copy. *Do not let the fire go out*, it says there. They have kept one in for three hundred years, and have fallen out twice over what it means.",
+  "says": "You close your hand on it, and somebody says, quite near: \"{w}\"",
+  "full": "Three are as many as one can hold. They are very cold, and they are all talking.",
+  "fits": "It freezes fast. \"{row}\"",
+  "slides": "It does not hold. It slides off the step, and there it stands again where you had it from.",
+  "slides2": "It slides off again. She was calling it after somebody, outwards: what stands nearest to the step she said first, and what stands farthest out she said last. And what you took up first you lay down first.",
+  "drips": "It is beginning to run down into your sleeve.",
+  "melts": "\"{w}\" has turned to water in your hand. Out there in the snow it is growing again.",
+  "ask_title": "The last of it",
+  "ask_text": "Six of them lie fast. \"{row}\" The seventh is in your hand, and has begun to drip.",
+  "one": "Lay it down",
+  "other": "Close your hand on it"
+ },
+ "ends": [
+  {
+   "id": "lay",
+   "title": "The bay leaf",
+   "text": "She says it all at once, like somebody who has had a long time to think about it: \"{all}\" And then she shuts her mouth, which nobody has seen her do for three hundred years, and smiles. You take it down to the abbey yourself. Eleven old men are sitting there round a great fire with nothing over it, in two parties. You tell them. For a while one hears only the fire. Then the eldest gets up, and unlocks the chest with the three locks, and takes out the holy vessel, that nobody has ever been able to explain, and turns it the other way up. \"It's got a *handle*,\" he says. \"I always said that it had a handle.\"",
+   "win": {"item": "saints_bay_leaf", "count": 1, "boon": "frost_ward", "boon_days": 7},
+   "after": "The saint in the ice has shut her mouth, and smiles. Before her in the snow are seven hollows. On Fridays somebody brings up a small bowl and sets it on the step. It is always beans.",
+   "heard": "The brothers let people in to the holy fire now! One's given a spoon at the door. I'd always thought that it would smell of incense. It smells of *Saturday*."
+  },
+  {
+   "id": "keep",
+   "title": "And the bay leaf",
+   "text": "You close your hand on it. It runs out between your fingers, and what it said nobody has heard but you. She stands there with her mouth open, as before; only it looks now as if she were about to laugh. On Sunday the brothers come up and read what is on the step. That the fire was meant for beans is a blow, and they bear it. But then it says, \"and the bay leaf\", and there it stops. And the bay leaf *what?* By the evening they are no longer two parties. They have not been so happy since the founding, and they will find it out, if it takes them another three hundred years. You could tell them. You look at their faces, and ask whether there are any more of the beans.",
+   "win": {"item": "saints_bay_leaf", "count": 1, "boon": "patience", "boon_days": 7},
+   "after": "The saint in the ice has stopped in the middle of a sentence, and it looks as if she meant to. On the step before her lie six words. Beside it the brothers have planted a bay tree, and it is not at all happy.",
+   "heard": "My nephew's with the brothers. They cook now! And there's no more quarrelling, he says. It's all about some leaf, and whether it goes in or comes out. They've written to the bishop."
+  }
+ ],
+ "tales": [
+  {},
+  {
+   "parts": ["And another thing:", "you have never", "once in thirty years", "shut the door", "behind you,", "and now look:", "there's a draught."],
+   "said": "People say that the saint was the gentlest of women, and never raised her voice. It is in the legend. The legend is by her husband.",
+   "words": {
+    "met_text": "She had not finished. One sees it when one has stood here for a time: her mouth is open, and one of her hands is not folded quite so much as the other. It was so cold that day that the words froze as they left her, and fell. The first one fell before her feet, and each of the others a little farther out; for she was calling it after somebody who was already going. There they are still, seven splinters in the snow, with a white breath in each. Whoever takes one up hears what is in it. Before her is a step of ice with seven notches. The words want to lie there side by side, in the order in which she said them: the right one freezes fast, the wrong one slides off. One ought not to hold them for too long. They are only ice. In the legend it says that it was a prayer, and that her husband had just gone out for wood."
+   },
+   "ends": {
+    "lay": {
+     "title": "Behind you",
+     "text": "She says it all at once: \"{all}\" It is not the voice that one had imagined. It goes out over your head and over the snow, and over three hundred years. Then it is quiet. And then, a good way off behind the white hill, where there is no house, somebody comes back a few steps, and sighs, and shuts a door. He does it very softly. One feels it at once. The wind that blows here day and night, and that everybody had taken for the weather, has stopped. She has shut her mouth. She smiles, as people smile who were right; but there is a little more to it than that.",
+     "win": {"item": "unused_latch", "count": 1, "boon": "warm_bones", "boon_days": 7},
+     "after": "The saint in the ice has shut her mouth, and smiles. Before her in the snow are seven hollows, and there is no wind here any more, in any weather. Married people come from a long way off, and look at her, and not at one another.",
+     "heard": "I've been up at the saint with my husband. One's supposed to think of something holy there. So we stood. And when we're home he goes into the house, and stops, and goes back, and *shuts the door*. He's not said one word about it. I've given him the bigger egg."
+    },
+    "keep": {
+     "title": "The last word",
+     "text": "You close your hand on it until it is water. \"And now look,\" it says on the step, and there it stops. So you have the last word in a quarrel of thirty years, and nobody ever had that before you. She looks at you. One would not believe how much reproach there is room for in ice. After a time somebody comes over the white hill, or it is only the drift. He stops before the step, with his hat in his hand, and reads, and looks: behind him, and up, and in the end at her. \"What?\" he says. \"What am I to look at?\" And he goes on looking. In thirty years he had never looked at her for so long. She would tell you so herself, if somebody had left her the words.",
+     "win": {"item": "unused_latch", "count": 1, "boon": "humble_heart", "boon_days": 7},
+     "after": "The saint in the ice has stopped in the middle of a sentence, and it looks as if she meant to. \"And now look,\" it says on the step. In the snow is a second line of footprints, and it does not lead away.",
+     "heard": "My aunt takes that for a commandment, up there at the saint's. *And now look!* So she looks. She's found her spectacles, and two moles, and that the neighbour's in love with the cooper. She says that it's the best sermon she was ever at."
+    }
+   }
+  },
+  {
+   "parts": [
+    "That was two hundred years ago.",
+    "By now the chair",
+    "has four hundred and eleven legs,",
+    "and each time",
+    "the joiner lays down his plane,",
+    "it is Death who says:",
+    "'It still wobbles.'"
+   ],
+   "sitter": 1,
+   "said": "People say that the saint was telling a joke when it caught her. Every child in these parts knows how it begins, and it has made them all a little nervous.",
+   "words": {
+    "met_text": "She had not finished. One sees it when one has stood here for a time: her mouth is open, and one of her eyebrows is up. How it begins every child here knows. *Death comes to a joiner, who is just making a chair. \"May I finish it?\" says the joiner. \"Of course,\" says Death, who is polite. \"I'll wait.\"* And there the cold caught her. The words froze as they left her mouth, and fell, the first before her feet and each of the others a little farther out. There they are still, seven splinters in the snow, with a white breath in each. Whoever takes one up hears what is in it. Before her is a step of ice with seven notches. The words want to lie there side by side, in the order in which she said them: the right one freezes fast, the wrong one slides off. One ought not to hold them for too long. They are only ice. But nobody here has heard the end of it for three hundred years.",
+    "slides2": "It slides off again. She was telling it outwards: what stands nearest to the step she said first, and what stands farthest out she said last. And what you took up first you lay down first.",
+    "ask_text": "Six of them lie fast. \"{row}\" The seventh is in your hand, and has begun to drip. And now you see that you are not alone. By the way sits somebody in a dark coat, with his hands between his knees, and there is a great deal of snow on his shoulders. He must have been sitting there the whole time. He is leaning forward a little."
+   },
+   "ends": {
+    "lay": {
+     "title": "It still wobbles",
+     "scythe": 1,
+     "text": "\"{all}\" It is quite still. Then the one by the way begins to shake. At first no sound comes out. He puts his hand over his eyes; he strikes his knee, and three hundred years of snow fall off him; and then he laughs, high and helpless, like somebody who has not had much practice. \"It still *wobbles*,\" he says, and is off again. He gets up, wipes his face, lifts his hat to her, and after thinking about it to you as well, and goes away down the hill. One can hear him as far as the wood. Only then do you see that he has left his scythe behind, and it comes to you what he was here for, three hundred years ago; and that she must have asked him whether he knew the one about the joiner. She is smiling. She has all the time in the world.",
+     "win": {"item": "joiners_shaving", "count": 1, "boon": "fey_luck", "boon_days": 7},
+     "after": "The saint in the ice smiles, with one eyebrow up. Against the step leans a scythe that somebody has left behind. Nobody has come back for it, and people hereabouts are getting very old.",
+     "heard": "Do you know the one about Death and the joiner? No, with the *end!* There's an end now! They told it to Grandfather on Tuesday. He'd been in bed since the spring, and we were all standing round him already. He laughed so much that he had to get up."
+    },
+    "keep": {
+     "title": "I'll wait",
+     "sits": 1,
+     "text": "You close your hand on it, and it is water. The one by the way goes on leaning forward for a moment. Then he leans back. \"It doesn't matter,\" he says. \"I'll wait.\" He is polite. You look at her with her eyebrow up, and at him with the snow on his shoulders, and at the scythe that is leaning beside him, and has rust on it. You count back three hundred years; and then you understand what he had come for, and why she had begun, just then, to tell him a joke. As long as it is not finished he cannot very well interrupt her. You shake the water out of your sleeve. It seems to you that the eyebrow has gone up a little higher.",
+     "win": {"item": "joiners_shaving", "count": 1, "boon": "patience", "boon_days": 7},
+     "after": "The saint in the ice has stopped in the middle of a joke, and it looks as if she meant to. On the step lie six words. By the way sits somebody with snow on his shoulders, and is in no hurry.",
+     "heard": "You know how it ends, don't you? I can see it by your face. No! Don't tell me. My grandmother's eighty-nine, and she says that on the day she hears the end of that one, she'll go. I'm to ask you to keep it to yourself."
+    }
+   }
+  }
+ ],
+ "items": {
+  "saints_bay_leaf": {
+   "name": "a bay leaf, three hundred years old",
+   "desc": "It has been in, and it has come out. One can still smell it, if one is hungry.",
+   "value": 10
+  },
+  "unused_latch": {"name": "a door latch", "desc": "It came over the hill with the wind. It is three hundred and thirty years old, and as good as new.", "value": 9},
+  "joiners_shaving": {"name": "a curl of wood shaving", "desc": "It fell out of the brim of his hat. It smells of beech, and it is from today.", "value": 12}
+ }
+}

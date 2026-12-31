@@ -9,7 +9,7 @@ extends PlaceMoment
 enum {WAIT, COMES, MEET, RACE, HOME}
 
 const STONES := 9
-const OUTS := [88.0, 78.0, 68.0, 58.0, 50.0, 44.0]      # how far out a stone may lie, the furthest first
+const OUTS := [88.0, 78.0, 68.0, 58.0, 50.0, 44.0, 36.0, 28.0]      # how far out a stone may lie, the furthest first
 const GOAL := Vector2(0.0, 15.5)                         # before the guardian: the ride begins and ends here
 
 var mode := WAIT
@@ -81,27 +81,56 @@ func _bearing(i: int) -> float:                          # of the nth stone, in 
 	return way * (0.62 + (TAU - 1.24) * float(i) / float(STONES - 1))
 
 
-func _stone_at(i: int, r: float) -> Vector3:
-	var b := _bearing(i)
+const ASIDE := [0, 1, -1, 2, -2]                          # so many eighths of the way to its neighbour it may stand aside
+
+
+## The nth stone `r` metres out; `aside`: an eighth of the way to its neighbour, so many times.
+func _stone_at(i: int, r: float, aside := 0) -> Vector3:
+	var b := _bearing(i) + float(aside) * (TAU - 1.24) / float(STONES - 1) / 8.0
 	var q := mid + PoiBody.turn(Vector2(sin(b), cos(b)) * r, yaw)
 	return Vector3(q.x, PlaceMoments.ground(lv, Vector3(q.x, floor_y, q.y)), q.y)
 
 
-## Can one ride from here to there: nothing steeper than a horse goes, and no water.
+## Can one ride from here to there: nothing steeper than a horse goes, no ledge, no rock, no water. Asked as she asks it herself
+## (HorseBody's refusals), a stride at a time: by three metres and a rise of one and a half a ledge passed, and she stood before it.
 func _rideable(a: Vector3, b: Vector3) -> bool:
 	var t := _terrain()
-	var n := maxi(int(flat(a, b) / 3.0), 1)
+	var n := maxi(int(flat(a, b) / 1.25), 1)
+	var by := flat(a, b) / float(n)
 	var was := PlaceMoments.ground(lv, a)
 	for i in range(1, n + 1):
 		var p := a.lerp(b, float(i) / float(n))
 		var g := PlaceMoments.ground(lv, p)
-		if absf(g - was) > 1.5:
+		if g - was > MountData.max_climb_tan * by * 0.9 or was - g > MountData.max_drop_m * 0.9:
 			return false
 		was = g
 		if t != null:
-			var w := t.water_y(Vector3(p.x, g, p.z))
-			if is_finite(w) and w > g + 0.3 or not t.inside(p.x, p.z):
+			if not t.inside(p.x, p.z) or t.rock(p.x, p.z):
 				return false
+			var w := t.water_y(Vector3(p.x, g, p.z))
+			if is_finite(w) and w > g + 0.3:
+				return false
+	return _nothing_between(a, b)
+
+
+## Does nothing solid stand in the straight way, as high as a horse's chest: a wall, a crag's foot, a house.
+func _nothing_between(a: Vector3, b: Vector3) -> bool:
+	var body := lv.get(&"player_actor") as Node3D
+	if body == null or not body.is_inside_tree():
+		return true
+	var up := Vector3(0.0, 1.3, 0.0)
+	var from := Vector3(a.x, PlaceMoments.ground(lv, a), a.z)
+	var n := maxi(int(flat(a, b) / 8.0), 1)
+	for i in range(1, n + 1):
+		var to := a.lerp(b, float(i) / float(n))
+		to.y = PlaceMoments.ground(lv, to)
+		var q := PhysicsRayQueryParameters3D.create(from + up, to + up, 1)
+		if body is CollisionObject3D:
+			q.exclude = [(body as CollisionObject3D).get_rid()]
+		var hit := body.get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.7:      # (a swell of the land is no wall)
+			return false
+		from = to
 	return true
 
 
@@ -117,12 +146,30 @@ func _set_stones() -> void:
 	for i in STONES:
 		if num("s%d" % i) == 0:
 			var best := float(OUTS[-1])
-			for r: float in OUTS:
-				if _rideable(was, _stone_at(i, r)):
-					best = r
+			var side := 0
+			for k: int in ASIDE:
+				var found := false
+				for r: float in OUTS:
+					if _rideable(was, _stone_at(i, r, k)) and (i < STONES - 1 or _rideable(_stone_at(i, r, k), goal())):      # (and home from the last)
+						best = r
+						side = k
+						found = true
+						break
+				if found:
 					break
-			put("s%d" % i, int(best))
-		_pts.append(_stone_at(i, float(num("s%d" % i))))
+				if k == int(ASIDE[-1]):                   # nowhere on that side of the hill: then a few steps on from the last one
+					best = 0.0
+					var near_by := _beside(was)
+					put("x%d" % i, roundi((near_by.x - mid.x) * 4.0))
+					put("z%d" % i, roundi((near_by.z - mid.y) * 4.0))
+			put("s%d" % i, int(best) if best > 0.0 else -1)
+			if side != 0:
+				put("a%d" % i, side)
+		if num("s%d" % i) == -1:
+			var q := Vector3(mid.x + 0.25 * float(num("x%d" % i)), floor_y, mid.y + 0.25 * float(num("z%d" % i)))
+			_pts.append(Vector3(q.x, PlaceMoments.ground(lv, q), q.z))
+		else:
+			_pts.append(_stone_at(i, float(num("s%d" % i)), num("a%d" % i)))
 		was = _pts[i]
 	_pts.append(goal())
 	_legs = PackedFloat32Array()
@@ -139,6 +186,28 @@ func _set_stones() -> void:
 		lump(c, "stone", Vector3(0.0, 0.5, 0.0), Vector3(0.3, 0.95, 0.2), 0.15)
 		box(c, "dark", Vector3(-0.12, 0.8, 0.14), Vector3(0.12, 0.86, 0.3))
 		box(c, "dark", Vector3(-0.02, 0.55, 0.14), Vector3(0.04, 1.05, 0.3)))
+
+
+## A place some strides from the last stone that one can ride to and from: rather towards home, and away from the stones that stand.
+func _beside(was: Vector3) -> Vector3:
+	var home := goal()
+	var best := was.lerp(home, 0.35)
+	var most := -INF
+	for m: float in [22.0, 15.0, 10.0]:
+		for q in 16:
+			var a := TAU * float(q) / 16.0
+			var p := was + Vector3(sin(a), 0.0, cos(a)) * m
+			p.y = PlaceMoments.ground(lv, p)
+			var clear := INF
+			for o in _pts:
+				clear = minf(clear, flat(o, p))
+			var worth := minf(clear, 14.0) - 0.05 * flat(p, home)
+			if worth > most and clear > 8.0 and flat(p, home) > 10.0 and _rideable(was, p) and _rideable(p, was):
+				most = worth
+				best = p
+		if most > -INF:
+			break
+	return best
 
 
 # ------------------------------------------------------------------ what he does
@@ -312,7 +381,7 @@ func _start() -> void:
 	_mark()
 	_lend()
 	sound("pe_horn_bone_2", lord_stands(), 2.0, 0.8, 90.0)
-	say("off")
+	say("off" if num("late") == 0 else "off_wide")
 
 
 ## Metres of the course behind him: those of the stones he has touched, and what he is nearer to the next.
@@ -347,7 +416,7 @@ func _race(dt: float, p: Vector3) -> void:
 	if time - began < 1.5:
 		return
 	# He.
-	if next < STONES and flat(p, _pts[next]) < rule("touch_m"):
+	if next < STONES and flat(p, _pts[next]) < touch_m():
 		next += 1
 		_wrong = -1
 		sound("pe_bell_small_1", p, -2.0, 0.8 + 0.05 * float(next))
@@ -358,7 +427,7 @@ func _race(dt: float, p: Vector3) -> void:
 			say("half_way")
 	elif next < STONES:
 		for i in range(next + 1, STONES):
-			if flat(p, _pts[i]) < rule("touch_m") and _wrong != i:
+			if flat(p, _pts[i]) < touch_m() and _wrong != i:
 				_wrong = i
 				say("missed", {"dir": pm.pl._dir_word(p, _pts[next])})
 	# The lord.
@@ -389,6 +458,7 @@ func _race(dt: float, p: Vector3) -> void:
 		_away()
 		end(how)
 	elif time - began > rule("late_s"):
+		put("late", mini(num("late") + 1, 4))
 		_break_off("late")
 
 
@@ -404,6 +474,11 @@ func _mark() -> void:
 	thing("mark", p + Vector3(0.0, 1.5 if next < STONES else 2.6, 0.0), 0.0, Vector2(0.4, 0.4), 0.7, func(c: PoiCanvas) -> void:
 		lump(c, "lamp", Vector3(0.0, 0.25, 0.0), Vector3(0.16, 0.2, 0.16), 0.1), false, next)
 	lamp("mark_glow", p + Vector3(0.0, 2.2, 0.0), "lamp", 1.6, 12.0)
+
+
+## So near a stone counts. After a ride that the night has ended he is not so strict: the land may be bad there, and nobody rides for ever.
+func touch_m() -> float:
+	return rule("touch_m") + rule("wider_m", 7.0) * float(num("late"))
 
 
 func _break_off(why: String) -> void:

@@ -17,7 +17,8 @@ extends "res://tests/wild/test_place_worth.gd"
 ##   PM6  the day after, or the one after that, the next town speaks of it (which of the two is told)
 ##   PM7  planted: before, neither the card nor the town says any of that
 ##   PM8  no SCRIPT ERROR; the moment costs a frame little (the worst `near` and `spots` of a frame, told)
-## Env: Y_MOMENTS=<kind,kind> (default tor), Y_TALE=<0..2> (default: whichever comes), Y_NO_TOWN=1 leaves PM6 out (said), Y_COUNTRY_SEED (5)
+## Env: Y_MOMENTS=<kind,kind> (default tor), Y_TALE=<0..2> (default: whichever comes), Y_NO_TOWN=1 leaves PM6 out (said), Y_COUNTRY_SEED (5), Y_SKIP=<n>: a borrowed
+## place is not the first free one but so many on: other ground
 ## Run: godot --headless --path game --script res://tests/wild/test_place_moments.gd   (some minutes)
 
 
@@ -37,6 +38,8 @@ func _run() -> void:
 	var only := OS.get_environment("Y_MOMENTS").split(",", false)
 	var kinds: Array = Array(only) if not only.is_empty() else ["tor"]
 	var free: Array = pl.country_list.filter(func(r: Dictionary) -> bool: return not String(r["poi"]).contains(":") and String(r["poi"]) not in kinds and PoiBody.stands(r))
+	for i in OS.get_environment("Y_SKIP").to_int():      # another ground than the first that is free
+		free.pop_front()
 	var wear := {}
 	var todo: Array = []
 	for k: String in kinds:

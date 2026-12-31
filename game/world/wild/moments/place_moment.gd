@@ -59,6 +59,16 @@ func chose(_choice: String) -> void:
 	pass
 
 
+## A fire of its own that burns now: what hunts by night holds off from whoever stands at it, as from any fire (HungryNight). INF: none.
+func fire() -> Vector3:
+	return Vector3.INF
+
+
+## While it says so the wood's pack starts on nobody, as beside a great story's meeting (ValleyPlaces._calm_pack): it answers a blow all the same.
+func peace() -> bool:
+	return false
+
+
 # ------------------------------------------------------------------ what is kept
 
 func state() -> Dictionary:
@@ -169,7 +179,22 @@ func hook_at(name: String, x: float, z: float) -> Vector3:
 
 
 func spot() -> Vector3:
-	return pm.pl.plan_row(id)["pos"]
+	return pm.pl.plan_row(id).get("pos", (pm.pl.bodies.rows[id] as Dictionary)["pos"])      # (a den is in no plan of places)
+
+
+## The first of `places` that lies clear of the place's own spot, where the key opens its card (worldgen may have set that elsewhere than the
+## body has it); else the one farthest from it. A moment's first thing to do stands there, or the card could not be opened.
+const OWN_SPOT_M := 3.7
+
+
+func clear_of_spot(places: Array[Vector3]) -> Vector3:
+	var best := places[0]
+	for p in places:
+		if flat(p, spot()) >= OWN_SPOT_M:
+			return p
+		if flat(p, spot()) > flat(best, spot()):
+			best = p
+	return best
 
 
 static func flat(a: Vector3, b: Vector3) -> float:
@@ -294,6 +319,14 @@ func thing(name: String, p: Vector3, turn_yaw: float, half_m: Vector2, high: flo
 	return n
 
 
+## A small thing with small parts (a hat, a cup, a stone in the hand): drawn `k` times as large and set down as small as it is, so that a voxel
+## is a k-th of 1/8 m. `half_m`, `high` its true room; `draw` takes true metres times `k`. Whoever sets its transform later keeps its scale.
+func fine(name: String, p: Vector3, turn_yaw: float, k: float, half_m: Vector2, high: float, draw: Callable, sig := 0) -> Node3D:
+	var n := thing(name, p, turn_yaw, half_m * k, high * k, draw, false, hash([sig, k]))
+	n.scale = Vector3.ONE / k
+	return n
+
+
 func has_thing(name: String) -> bool:
 	return _things.has(name)
 
@@ -349,6 +382,8 @@ func many(name: String, at_all: Array[Transform3D], half_m: Vector2, high: float
 
 
 func put_one(name: String, i: int, x: Transform3D) -> void:
+	if i < 0 or i >= (_many.get(name, []) as Array).size():      # it went in this very frame (an end, a load), and its owner is not done moving it
+		return
 	_many[name][i] = x
 	var n := _things.get(name) as MultiMeshInstance3D
 	if n != null and n.multimesh != null:
