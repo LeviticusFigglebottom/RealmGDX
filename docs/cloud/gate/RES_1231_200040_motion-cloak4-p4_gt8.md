@@ -1,4 +1,4 @@
-# Result 1231_200040_motion-cloak4-p4_gt8 (final, 20:34 UTC, by GT8)
+# Result 1231_200040_motion-cloak4-p4_gt8 (final, 20:35 UTC, by GT8)
 - branch: claude/prod-motion-cloak-p4@ef7ea4c0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -51,4 +51,6 @@ Terminated
 ```
 
 **Taken by GT8, 20:01 UTC: test_cloak_rider.** What is not named here is free.
+
+**test_cloak_rider broke off on ef7ea4c0: `Invalid access to property or key 'top'` at test_cloak_rider.gd:74** (_run, called from _ride:110); after it the test stood still and never ended, so I stopped it (rc 143 or 124 is that, not a clock). The newer a26c1266 (1231_203342_motion-cloak8-p4) runs next at GT8.
 
