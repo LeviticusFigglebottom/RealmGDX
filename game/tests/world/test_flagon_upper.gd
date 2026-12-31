@@ -7,7 +7,9 @@ extends SceneTree
 ## FU3. nothing is drawn where one walks and no body is. PLANTED: a bar across the passage is told;
 ## FU4. closed: from every room no look ends in the open but through glass, and none passes through an inner wall;
 ## FU5. day comes in at its nine windows and nowhere else, and each room has a light of its own at night;
-## FU6. older journeys keep their loft, to the voxel, and from the street the house differs by one window at the back.
+## FU6. older journeys keep their loft, to the voxel, and from the street the house differs by one window at the back;
+## FU7. the walls are covered: through no joint, and beside no board, does one see the bare wall, a pane behind the panels, or the attic.
+##      PLANTED: a board taken away is told.
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const Upper := preload("res://world/grammar/flagon_upper.gd")
@@ -52,6 +54,7 @@ func _run() -> void:
 	_ok(_in_the_way(v, free) == "", "FU3 nothing drawn stands in a way %s" % _in_the_way(v, free))
 	_ok(_in_the_way(PackedVector3Array([Vector3(1.0, 4.9, 0.2)]), free) != "", "FU3 PLANTED: a bar across the passage is told")
 	_closed(pf)
+	_covered(pf)
 	_day(pf)
 	_older(vol)
 	print("test_flagon_upper: %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))
@@ -173,6 +176,49 @@ func _closed(pf: Dictionary) -> void:
 				through += 1
 				where = "%s -> %s" % [r, p]
 	_ok(out == 0 and through == 0, "FU4 closed rooms (%d looks into nothing, %d through a wall) %s" % [out, through, where])
+
+
+func _covered(pf: Dictionary) -> void:
+	var faces := (pf["mesh"] as ArrayMesh).get_faces()
+	var said := _bare(faces)
+	_ok(said.is_empty(), "FU7 walls and ceilings are covered (%d) %s" % [said.size(), str(said.slice(0, 6))])
+	var less := PackedVector3Array()                             # the drovers' back wall without a hand's breadth of its boards
+	for i in range(0, faces.size(), 3):
+		var c := (faces[i] + faces[i + 1] + faces[i + 2]) / (3.0 * S)
+		if not (c.x > -30.0 and c.x < -20.0 and c.y > 70.0 and c.y < 99.0 and c.z > -68.47 and c.z < -67.0):
+			less.append_array([faces[i], faces[i + 1], faces[i + 2]])
+	_ok(_bare(less).size() > _bare(faces).size() + 10, "FU7 PLANTED: a board taken away is told")
+
+
+## Where a look from the middle of the three square rooms ends on or behind a wall's own plane, but for windows and the door.
+func _bare(faces: PackedVector3Array) -> Array[String]:
+	var mesh := TriangleMesh.new()
+	mesh.create_from_faces(faces)
+	var out: Array[String] = []
+	for r: String in ["drovers", "marta", "merchant"]:
+		var eye: Vector3 = IN_ROOM[r]
+		var b: Array = Upper.ROOMS[r]
+		var door: Array = Upper.DOORS[r]
+		for i in 9000:
+			var y := 0.9 - 1.8 * (float(i) + 0.5) / 9000.0
+			var a := float(i) * 2.39996
+			var h := mesh.intersect_ray(eye * S, Vector3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y)))
+			if h.is_empty():
+				continue                                          # FU4 tells it
+			var p: Vector3 = (h["position"] as Vector3) / S
+			if _door_line(eye, p, door) and (p.z > -14.0 if int(door[3]) < 0 else p.z < 21.0):
+				continue
+			if p.y > Upper.TOP + 0.85:
+				out.append("%s %s over the ceiling" % [r, p])
+			if p.y < 61.0 or p.y > 99.5 or minf(minf(p.x - float(b[0]), float(b[1]) - p.x), minf(p.z - float(b[2]), float(b[3]) - p.z)) > 0.04:
+				continue
+			var lit := false
+			for w: Array in Upper.PANES:
+				var d := (p - (w[1] as Vector3)).abs()
+				lit = lit or (w[0] == r and d.y < 12.6 and (d.x if absf((w[2] as Vector3).z) > 0.5 else d.z) < 9.0)
+			if not lit:
+				out.append("%s %s" % [r, p])
+	return out
 
 
 ## Whether the look from `a` to `b` goes out by the doorway `q`.

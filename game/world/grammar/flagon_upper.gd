@@ -43,7 +43,7 @@ const PANES := [["landing", Vector3(-70, 81.5, 73.5), Vector3.FORWARD], ["landin
 ## The doorways: [x from, x to, the wall's z on the passage's side, the way into the room, which way its leaf lies along the wall]. 16 wide.
 const DOORS := {"drovers": [4, 19, -9, -1, 1], "marta": [48, 63, -9, -1, 1], "merchant": [-8, 7, 16, 1, 1], "guest": [48, 63, 16, 1, -1]}
 ## Lamps and candles that give light: [place, energy, range].
-const LAMPS := [[Vector3(-64, 88, -20), 1.7, 4.0], [Vector3(-20, 86, 13), 1.1, 2.6], [Vector3(38, 86, -6), 1.1, 2.6], [Vector3(-26, 76, -52), 1.7, 3.6],
+const LAMPS := [[Vector3(-64, 96, -20), 1.7, 4.2], [Vector3(-20, 91, 13), 1.1, 2.6], [Vector3(38, 91, -6), 1.1, 2.6], [Vector3(-26, 76, -52), 1.7, 3.6],
 	[Vector3(84, 77, -60), 1.7, 3.6], [Vector3(20, 78, 62), 1.8, 3.8], [Vector3(66, 78, 64), 1.7, 3.8]]
 ## Where one stands to use each thing (voxels, x and z); test_flagon_upper walks to them.
 const USES := {"landing_top": Vector2i(-84, -52), "window_seat": Vector2i(-72, 54), "linen_press": Vector2i(-68, 46), "passage_end": Vector2i(56, 4),
@@ -97,6 +97,7 @@ static func body(p: Object) -> void:
 	fill.call(pl, -86, 60, 62, -54, 67, 73)
 	fill.call(oak, -62, 60, 34, -52, 93, 58)
 	fill.call(oak, -67, 60, -68, -53, 71, -61)
+	p.call(&"drum", &"trunk", -87, -63, 60, 65, 3.4)
 	# the drovers: two bunks over two, the pallet, a crate with their dice, two stools
 	for b: Array in [[-67, -41], [-39, -13]]:
 		fill.call(oak, -48, 60, int(b[0]), -34, 67, int(b[1]))
@@ -270,6 +271,10 @@ func _wall(o: Vector3, u: Vector3, n: Vector3, u0: float, u1: float, holes: Arra
 			var w := k.between(5.0, 7.6)
 			if u1 - x - w < 3.0:
 				w = u1 - x
+			for h: Rect2 in holes:                                  # a board is cut at an opening's edge, never left out over it
+				for edge: float in [h.position.x, h.end.x]:
+					if edge > x + 0.05 and edge < x + w:
+						w = edge - x
 			for run: Vector2 in _runs(x, x + w, Y0, v1, holes):
 				k.block(String(style["boards"]), o, u, U, n, x + 0.08, run.x, x + w - 0.08, run.y, k.between(0.2, 0.42), 0.22, k.rnd(), k.between(0.84, 1.06))
 			x += w
@@ -304,20 +309,24 @@ func _wall(o: Vector3, u: Vector3, n: Vector3, u0: float, u1: float, holes: Arra
 			k.quad(o + n * 0.1 + u * us[i - 1] + U * vs[j - 1], o + n * 0.1 + u * us[i] + U * vs[j - 1], o + n * 0.1 + u * us[i] + U * vs[j], o + n * 0.1 + u * us[i - 1] + U * vs[j], n,
 				face.call(us[i - 1], vs[j - 1]), face.call(us[i], vs[j - 1]), face.call(us[i], vs[j]), face.call(us[i - 1], vs[j]), FineCraft.STONE)
 	var foot := holes.filter(func(r: Rect2) -> bool: return r.position.y <= Y0 + 1.0)
+	var lights := holes.filter(func(r: Rect2) -> bool: return r.position.y > Y0 + 1.0 and r.position.y < high + 0.8)
 	for run2: Vector2 in _spans(u0, u1, foot):
 		if dado != "":
-			var x2 := run2.x
-			while x2 < run2.y - 0.1:
-				var w2 := float(style.get("panel", 5.6)) * k.between(0.95, 1.05)
-				if run2.y - x2 - w2 < 3.0:
-					w2 = run2.y - x2
-				if float(style.get("panel", 5.6)) > 8.0:         # framed panels
-					k.block(dado, o, u, U, n, x2, Y0, x2 + w2, high, 0.5, 0.1, 0.2, 0.86)
-					k.block(dado, o + n * 0.5, u, U, n, x2 + 1.8, Y0 + 2.8, x2 + w2 - 1.8, high - 1.8, 0.4, 0.5, k.rnd(), 1.08)
-				else:
-					k.block(dado, o, u, U, n, x2 + 0.06, Y0, x2 + w2 - 0.06, high, 0.35, 0.18, k.rnd(), k.between(0.88, 1.08))
-				x2 += w2
-			k.bar(dado, o + u * run2.x + U * (high + 0.4) + n * 0.6, o + u * run2.y + U * (high + 0.4) + n * 0.6, U, 0.95, 0.5, {"segs": 3, "no_ends": true})
+			var cuts: Array[float] = [run2.x, run2.y]              # the panels go lower under a window, its casings come down between
+			for w: Rect2 in lights:
+				for edge: float in [w.position.x - 0.6, w.end.x + 0.6]:
+					if edge > run2.x + 0.3 and edge < run2.y - 0.3:
+						cuts.append(edge)
+			cuts.sort()
+			for i2 in range(1, cuts.size()):
+				var mid2 := (cuts[i2] + cuts[i2 - 1]) * 0.5
+				var top := high
+				for w: Rect2 in lights:
+					if mid2 > w.position.x and mid2 < w.end.x:
+						top = w.position.y - 1.4
+				_panels(dado, o, u, n, cuts[i2 - 1], cuts[i2], top, float(style.get("panel", 5.6)))
+				if top == high:
+					k.bar(dado, o + u * cuts[i2 - 1] + U * (high + 0.4) + n * 0.6, o + u * cuts[i2] + U * (high + 0.4) + n * 0.6, U, 0.95, 0.5, {"segs": 3})
 		else:
 			k.bar("beam", o + u * run2.x + U * (Y0 + 1.2) + n * 0.4, o + u * run2.y + U * (Y0 + 1.2) + n * 0.4, n, 1.2, 0.8, {"segs": 4, "wob": 0.1, "no_ends": true})
 	for run3: Vector2 in _spans(u0, u1, holes.filter(func(r: Rect2) -> bool: return r.end.y > 96.0)):
@@ -326,6 +335,21 @@ func _wall(o: Vector3, u: Vector3, n: Vector3, u0: float, u1: float, holes: Arra
 		if pu < u0 + 1.0 or pu > u1 - 1.0 or holes.any(func(r: Rect2) -> bool: return pu > r.position.x - 1.5 and pu < r.end.x + 1.5):
 			continue
 		k.bar("beam", o + u * pu + U * (high if dado != "" else Y0) + n * 0.4, o + u * pu + U * v1 + n * 0.4, n, 1.6, 1.0, {"segs": 4, "wob": 0.16, "no_ends": true})
+
+
+## Panels from `a` to `b` along a wall, up to `top`: narrow boards, or framed ones where they are wide.
+func _panels(dado: String, o: Vector3, u: Vector3, n: Vector3, a: float, b: float, top: float, wide: float) -> void:
+	var x := a
+	while x < b - 0.1:
+		var w := wide * k.between(0.95, 1.05)
+		if b - x - w < 3.0:
+			w = b - x
+		if wide > 8.0 and w > 5.0:
+			k.block(dado, o, u, U, n, x, Y0, x + w, top, 0.5, 0.1, 0.2, 0.86)
+			k.block(dado, o + n * 0.5, u, U, n, x + 1.8, Y0 + 2.8, x + w - 1.8, top - 1.8, 0.4, 0.5, k.rnd(), 1.08)
+		else:
+			k.block(dado, o, u, U, n, x + 0.06, Y0, x + w - 0.06, top, 0.35, 0.18, k.rnd(), k.between(0.88, 1.08))
+		x += w
 
 
 ## The dark behind the joints of boards and panels, up to `v1`: without it one looks through them into the next room.
@@ -345,7 +369,7 @@ func _behind(o: Vector3, u: Vector3, n: Vector3, u0: float, u1: float, v1: float
 		for h: Rect2 in here + [Rect2(0.0, v1, 1.0, 1.0)]:
 			var top := minf(h.position.y, v1)
 			if top > low + 0.05:
-				k.plain("dark", o + u * at[i - 1] + U * low, o + u * at[i] + U * low, o + u * at[i] + U * top, o + u * at[i - 1] + U * top, n)
+				k.plain("dark", o + n * 0.06 + u * at[i - 1] + U * low, o + n * 0.06 + u * at[i] + U * low, o + n * 0.06 + u * at[i] + U * top, o + n * 0.06 + u * at[i - 1] + U * top, n)
 			low = maxf(low, h.end.y)
 
 
@@ -461,7 +485,20 @@ func _gable() -> void:
 		k.quad(Vector3(-51.6, TOP, z), Vector3(-51.6, TOP, z1), Vector3(-51.6, b, z1), Vector3(-51.6, a, z), -X, c, c, c, c, FineCraft.STONE)
 		z = z1
 	k.bar("beam", Vector3(-51.9, 101.0, N0), Vector3(-51.9, 101.0, F0), -X, 2.0, 1.2, {"segs": 6, "wob": 0.2, "no_ends": true})
+	var w := N0
+	while w < F0 - 0.1:                                           # the house's own end wall across from it
+		var w1 := minf(w + 7.1, F0)
+		var c2 := k.col("lime", 0.0, 0.76 + 0.1 * _soft(w * 0.1, 9.0))
+		k.quad(Vector3(W0 + 0.3, TOP - 0.4, w), Vector3(W0 + 0.3, TOP - 0.4, w1), Vector3(W0 + 0.3, _roof(w1), w1), Vector3(W0 + 0.3, _roof(w), w), X, c2, c2, c2, c2, FineCraft.STONE)
+		w = w1
+	k.bar("beam", Vector3(W0 + 0.6, 101.0, N0), Vector3(W0 + 0.6, 101.0, F0), X, 2.0, 1.2, {"segs": 6, "wob": 0.2, "no_ends": true})
+	for q: Array in [[N0, 1.0], [F0, -1.0]]:                      # and the low walls under the eaves
+		var ez := float(q[0]) + 0.3 * float(q[1])
+		var c3 := k.col("lime", 0.0, 0.74)
+		k.quad(Vector3(W0, TOP - 0.4, ez), Vector3(-51.5, TOP - 0.4, ez), Vector3(-51.5, _roof(ez) + 0.6, ez), Vector3(W0, _roof(ez) + 0.6, ez), Z * float(q[1]), c3, c3, c3, c3, FineCraft.STONE)
+		k.bar("beam", Vector3(W0, 101.0, ez + 0.4 * float(q[1])), Vector3(-51.5, 101.0, ez + 0.4 * float(q[1])), Z * float(q[1]), 2.0, 1.2, {"segs": 3, "wob": 0.2, "no_ends": true})
 	for zz: float in [-26.0, 2.5, 31.0]:
+		k.bar("beam", Vector3(W0 + 0.6, 102.0, zz), Vector3(W0 + 0.6, _roof(zz), zz), X, 1.6, 1.0, {"segs": 4, "wob": 0.2, "no_ends": true})
 		k.bar("beam", Vector3(-51.9, 102.0, zz), Vector3(-51.9, _roof(zz), zz), -X, 1.6, 1.0, {"segs": 4, "wob": 0.2, "no_ends": true})
 
 
@@ -472,6 +509,8 @@ static func _roof(z: float) -> float:
 
 func _ceilings() -> void:
 	for r: Array in [[-51.5, 66.5, -8.5, 15.5], [-48.5, 41.5, N0, -11.5], [44.5, E0, N0, -11.5], [-48.5, 27.5, 18.5, F0], [30.5, E0, 18.5, F0], [69.5, E0, -8.5, 18.5]]:
+		var over := TOP + 0.08                                    # just over the boards' faces, and a little into the walls
+		k.plain("dark", Vector3(float(r[0]) - 0.4, over, float(r[2]) - 0.4), Vector3(float(r[1]) + 0.4, over, float(r[2]) - 0.4), Vector3(float(r[1]) + 0.4, over, float(r[3]) + 0.4), Vector3(float(r[0]) - 0.4, over, float(r[3]) + 0.4), -U)
 		var z := float(r[2])
 		while z < float(r[3]) - 0.1:
 			var wide := k.between(5.6, 7.4)
@@ -612,9 +651,24 @@ func _chest(c: Vector3, u: Vector3, n: Vector3, hu: float, hn: float, high: floa
 			k.bar(wood, c + n * a * hn + U * (high - 0.2 - a * a * 1.0) - u * (hu + 0.4), c + n * a * hn + U * (high - 0.2 - a * a * 1.0) + u * (hu + 0.4), tilt, hn * 0.27, 0.5, {"strips": 3})
 		k.block(metal, c + n * (hn + 0.1), u, U, n, -0.9, high - 4.0, 0.9, high - 1.4, 0.3, 0.2, 0.4, 1.1)
 	for x: float in [-hu * 0.62, hu * 0.62]:
-		k.bar(metal, c + u * x + n * (hn + 0.12) + U * 0.8, c + u * x + n * (hn + 0.12) + U * (high - 1.4), n, 0.55, 0.14)
+		k.bar(metal, c + u * x + n * (hn + 0.12) + U * 0.8, c + u * x + n * (hn + 0.12) + U * (high - (0.9 if lid else 1.4)), n, 0.55, 0.14)
 		if lid:
-			k.bar(metal, c + u * x - n * hn * 0.9 + U * (high + 0.35), c + u * x + n * hn * 0.9 + U * (high + 0.35), U, 0.55, 0.16)
+			_strap(metal, c + u * x, n, hn, high, -1.0)
+	if lid:
+		_strap(metal, c, n, hn, high, 0.35)                      # the hasp, from the lid down into the lock
+		k.bar(metal, c + n * (hn + 0.62) + U * (high - 0.6), c + n * (hn + 0.62) + U * (high - 2.6), n, 0.4, 0.14)
+
+
+## An iron over a chest's round lid, from its front edge back to `last` (1 the front, -1 the back), bent as the lid is.
+func _strap(metal: String, c: Vector3, n: Vector3, hn: float, high: float, last: float) -> void:
+	var on := func(a: float) -> Vector3: return c + n * a * (hn + 0.45) + U * (high + 0.42 - a * a)
+	var front: Vector3 = on.call(1.0)
+	k.bar(metal, front - U * 1.5 + n * 0.12, front + U * 0.1 + n * 0.12, n, 0.55, 0.14)
+	var steps := maxi(2, roundi((1.0 - last) * 4.0))
+	for i in steps:
+		var a: Vector3 = on.call(lerpf(1.0, last, float(i) / float(steps)))
+		var b: Vector3 = on.call(lerpf(1.0, last, float(i + 1) / float(steps)))
+		k.bar(metal, a, b, U, 0.55, 0.14)
 
 
 ## A table on four legs, its top's upper face at `top`.
@@ -771,7 +825,7 @@ func _landing() -> void:
 		k.rod("cord", [Vector3(W0 + 0.8, 94.0 - 2.2 * float(a), -61.8 + 0.4 * float(a)), Vector3(W0 + 0.8, 94.0 - 2.2 * float(a), -46.4 - 0.4 * float(a))], 0.12, 4)
 	for fl in 4:
 		k.turned("cork", Vector3(W0 + 1.2, 79.4 + 1.2 * absf(float(fl) - 1.5), -58.6 + 3.2 * float(fl)), Z, [Vector2(0.0, 0.0), Vector2(0.8, 0.3), Vector2(0.8, 1.2), Vector2(0.0, 1.5)], 7)
-	_hang_lamp(Vector3(-64.0, 88.0, -20.0), 106.4)
+	_hang_lamp(Vector3(-64.0, 96.0, -20.0), 106.4)
 
 
 func _baluster(p: Vector3) -> void:
@@ -816,8 +870,8 @@ func _passage() -> void:
 				k.rod("weld", [o - U * 1.5 + n * 0.3, o + U * 1.5 + n * 0.3], 0.17, 4)
 			_:
 				k.turned("bell", o - U * 2.0 - n * 0.1, U, [Vector2(0.9, 0.0), Vector2(1.5, 1.2), Vector2(0.6, 2.6), Vector2(0.5, 3.6), Vector2(0.8, 3.8), Vector2(0.0, 3.8)], 8)
-	_sconce(Vector3(-20.0, 84.0, 15.4), -Z)
-	_sconce(Vector3(38.0, 84.0, -8.4), Z)
+	_sconce(Vector3(-20.0, 89.0, 15.4), -Z)
+	_sconce(Vector3(38.0, 89.0, -8.4), Z)
 	# boots put out to be cleaned; the drovers' are not
 	_boots(Vector3(11.0, Y0, 12.4), -Z, "leather", false)
 	_boots(Vector3(-2.0, Y0, -6.4), Z, "brown")
@@ -876,7 +930,7 @@ func _drovers() -> void:
 	_boots(Vector3(9.0, Y0, -58.8), Z, "leather")
 	# the pallet of the boy who goes with them, his bundle for a pillow, a wooden horse he cut himself
 	_lump("straw", Vector3(33.0, 62.6, -41.0), Vector3(7.4, 2.6, 15.2), 0.3, 0.0, 0.95, 5, 20)
-	_spread("moss", Vector3(26.4, 65.0, -45.0), Z, X, 18.0, 13.2, 2.6, 4.2, 1.0)
+	_spread("moss", Vector3(26.4, 65.9, -45.0), Z, X, 18.0, 13.2, 2.6, 4.2, 1.0)
 	_lump("madder", Vector3(33.4, 66.2, -52.0), Vector3(4.0, 1.7, 2.6), 0.8, 0.2)
 	k.rod("cord", [Vector3(33.4, 67.9, -54.4), Vector3(33.4, 68.0, -52.0), Vector3(33.4, 67.9, -49.6)], 0.2, 5)
 	_horse(Vector3(29.0, 70.0, -66.4), 1.0)
@@ -892,7 +946,7 @@ func _drovers() -> void:
 	# sacks and a yoke in the corner by the door
 	_lump("ticking", Vector3(36.0, 63.4, -17.0), Vector3(3.6, 3.6, 3.2), 0.7)
 	_lump("ticking", Vector3(30.8, 62.8, -15.2), Vector3(3.0, 2.8, 2.6), 0.7, 0.4)
-	k.bar("board", Vector3(40.6, 62.0, -22.0), Vector3(40.6, 84.0, -26.0), X, 1.5, 0.7, {"segs": 5, "wob": 0.7})
+	k.bar("board", Vector3(40.6, 62.0, -22.0), Vector3(40.6, 84.0, -26.0), X, 1.5, 0.7, {"segs": 5, "wob": 0.1})
 
 
 func _crate(c: Vector3, h: float, high: float) -> void:
@@ -917,7 +971,7 @@ func _horse(p: Vector3, s: float) -> void:
 func _marta() -> void:
 	# her bunk, a lee board on it from habit
 	_bed(Vector3(44.8, Y0, -68.0), Z, X, 31.0, 14.6, 9.6, "bar", "woad", "weld", 9.0)
-	k.bar("bar", Vector3(59.4, 71.4, -56.0), Vector3(59.4, 71.4, -45.0), U, 0.4, 1.8)
+	k.bar("bar", Vector3(60.2, 68.0, -57.0), Vector3(60.2, 68.0, -46.0), U, 0.4, 3.9)
 	k.bar("bar", Vector3(45.2, 88.4, -62.0), Vector3(45.2, 88.4, -44.0), X, 2.4, 0.4)      # her shelf over it, a rail along it
 	k.bar("board", Vector3(47.0, 86.0, -62.0), Vector3(47.0, 86.0, -44.0), U, 2.2, 0.5)
 	k.rod("bell", [Vector3(49.0, 87.8, -62.0), Vector3(49.0, 87.8, -44.0)], 0.2, 5)
@@ -1012,7 +1066,8 @@ func _merchant() -> void:
 				k.plain("weld" if posmod(j, 2) == 0 else "madder", a, b, b - U * 3.4, a - U * 3.4, (e[2] as Vector3) * side, 0.1, 0.9)
 				k.fm.tri((a - U * 3.4) * FineCraft.S, (b - U * 3.4) * FineCraft.S, low * FineCraft.S, (e[2] as Vector3) * side, k.col("weld", 0.1, 0.8), k.col("weld", 0.1, 0.8), k.col("weld", 0.1, 0.8), Vector3.ZERO, FineCraft.CLOTH, Vector2.ZERO)
 	for cu: Array in [[Vector3(-44.6, 94.0, 58.0), Z, 3.2], [Vector3(-19.8, 94.0, 58.0), Z, 2.8], [Vector3(-44.6, 94.0, 34.0), -Z, 3.2], [Vector3(-19.8, 94.0, 34.0), -Z, 2.8]]:
-		k.hung("madder", cu[0], cu[1], 24.0, float(cu[2]), 0.3, k.rnd() * 7.0)
+		for way: float in [1.0, -1.0]:                             # heavy cloth: it has an inside, and no light comes through
+			k.hung("madder", (cu[0] as Vector3) - (cu[1] as Vector3) * (0.0 if way > 0.0 else 0.2), (cu[1] as Vector3) * way, 24.0, float(cu[2]), 0.3, k.rnd() * 7.0)
 	# the table by the window: bolts, a pair of scales, shears, his book of who took what
 	_desk(Vector3(18.5, Y0, 65.0), X, Z, 8.8, 6.8, 13.0, "walnut")
 	var bolts := ["woad", "madder", "weld", "moss", "plum", "linen"]
@@ -1052,6 +1107,8 @@ func _merchant() -> void:
 	# a tall glass of bronze by the door, to see how a colour sits
 	k.block("walnut", Vector3(0, 0, 18.6), X, U, Z, -34.0, 72.0, -24.0, 92.0, 0.7, 0.4, 0.3)
 	k.block("plate", Vector3(0, 0, 19.3), X, U, Z, -33.0, 73.0, -25.0, 91.0, 0.12, 0.1, 0.1, 1.15)
+	for gl: Array in [[74.5, 2.6, 1.55], [79.0, 1.0, 1.45]]:      # the light along it
+		k.plain("plate", Vector3(-32.8, float(gl[0]), 19.45), Vector3(-25.2, float(gl[0]) + 9.0, 19.45), Vector3(-25.2, float(gl[0]) + 9.0 + float(gl[1]), 19.45), Vector3(-32.8, float(gl[0]) + float(gl[1]), 19.45), Z, 0.1, float(gl[2]))
 
 
 ## A roll of cloth lying along `u`, its end showing how it is wound.
@@ -1096,7 +1153,16 @@ func _guest() -> void:
 	_jug(Vector3(87.6, 72.0, 55.2), "jar", 0.95)
 	k.hung("linen", Vector3(83.4, 70.8, 46.0), -X, 7.4, 1.8, 0.1, 1.4)
 	k.block("bar", Vector3(E0 - 0.2, 0, 0), Z, U, -X, 45.4, 80.0, 52.0, 89.0, 0.6, 0.4, 0.4)
-	k.block("plate", Vector3(E0 - 0.8, 0, 0), Z, U, -X, 46.3, 80.9, 51.1, 88.1, 0.12, 0.1, 0.1, 1.15)
+	k.block("linen", Vector3(E0 - 0.8, 0, 0), Z, U, -X, 46.3, 80.9, 51.1, 88.1, 0.12, 0.1, 0.1, 0.95)
+	var sew := E0 - 1.0                                           # a needlework: three flowers in a jar, a border of crosses
+	k.plain("woad", Vector3(sew, 81.9, 47.9), Vector3(sew, 81.9, 49.5), Vector3(sew, 83.3, 49.8), Vector3(sew, 83.3, 47.6), -X, 0.2)
+	for fl: Array in [[47.6, 85.6, "madder"], [48.7, 86.6, "weld"], [49.8, 85.4, "madder"]]:
+		k.rod("moss", [Vector3(sew, 83.3, 48.7), Vector3(sew, float(fl[1]), float(fl[0]))], 0.13, 4)
+		k.turned(String(fl[2]), Vector3(sew, float(fl[1]), float(fl[0])), -X, [Vector2(0.62, 0.0), Vector2(0.62, 0.08), Vector2(0.0, 0.1)], 6)
+		k.turned("weld" if fl[2] == "madder" else "russet", Vector3(sew - 0.1, float(fl[1]), float(fl[0])), -X, [Vector2(0.24, 0.0), Vector2(0.0, 0.06)], 5)
+	for st in 8:
+		for ey: float in [81.3, 87.6]:
+			k.plain("madder", Vector3(sew, ey, 46.6 + 0.55 * float(st)), Vector3(sew, ey, 46.9 + 0.55 * float(st)), Vector3(sew, ey + 0.3, 46.9 + 0.55 * float(st)), Vector3(sew, ey + 0.3, 46.6 + 0.55 * float(st)), -X, 0.2)
 	# an empty chest with its key in it, pegs with nothing on them, a rack where a blade can lean
 	_chest(Vector3(35.0, Y0, 48.0), Z, X, 8.2, 4.2, 8.6, "table")
 	k.rod("plate", [Vector3(39.8, 65.6, 48.0), Vector3(41.4, 65.6, 48.0)], 0.18, 5)

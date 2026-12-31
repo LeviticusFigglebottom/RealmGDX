@@ -9,6 +9,7 @@ extends SceneTree
 ##   FH4  PLANTED: without the mark (a journey from before) the door leads into the old room as it did
 ##   FH5  the four who lived only in the old room are people of the town there, once each, and in the hall in the evening
 ##   FH9  two places at the tables stay free for the player at every hour, nobody sits, stands or is bound there; PLANTED: without the mark they fill
+##   FH10 upstairs each room has one thing to read or use, in reach of where one stands at it; the dice fall; PLANTED: a loft of before has none
 ##   godot --headless --path game --script res://tests/playtest3/test_flagon_own_hall.gd
 
 const E := preload("res://people/people_enums.gd")
@@ -182,6 +183,25 @@ func _run() -> void:
 	v.session.load_valley(path)
 	var signed: Array = hall.state().get("signed", [])
 	ok("FH7", bool(wrote["ok"]) and not bool(twice_signed["ok"]) and signed.size() == 1 and String(signed[0][1]) != "" and String(hall.card_spec("book")["body"]).contains(String(signed[0][1])), "his name stands in the book, once, after a save and a load", signed)
+	const UP := preload("res://world/grammar/flagon_upper.gd")
+	var stand := {"seat_book": "window_seat", "dice": "drovers_stool", "chart": "marta_desk", "accounts": "merchant_table", "letter": "guest_table"}
+	var hall_at := Transform3D.IDENTITY
+	for st: Dictionary in v.world.landscape.site_plan.sites:
+		if String(st["type"]) == "tavern_hall":
+			hall_at = Transform3D(Basis(Vector3.UP, float(int(st["rot"])) * PI * 0.5), Vector3((st["pos"] as Vector2).x, (e["room_center"] as Vector3).y, (st["pos"] as Vector2).y))
+	for id: String in stand:
+		var u: Vector2i = UP.USES[stand[id]]
+		var from := hall_at * (Vector3(u.x, 0.0, u.y) / 16.0)
+		from.y = FlagonRooms.at(hall, id).y - 0.7
+		var c := hall.interact_candidates(from).filter(func(x: Dictionary) -> bool: return String(x["ref"]) == id)
+		var spec := hall.card_spec(id)
+		ok("FH10", c.size() == 1 and (c[0]["pos"] as Vector3).distance_to(from) <= float(c[0]["reach"]) and not hall.prompt_for({"ref": id}).contains("valley.hall") and String(spec["body"]).length() > 40 and not String(spec["body"]).contains("valley.hall"),
+			"to read or use upstairs, in reach: " + id, [c.size(), hall.prompt_for({"ref": id})])
+	ok("FH10", bool(hall.choose(FlagonRooms.THROW)["ok"]), "the drovers' dice fall", FlagonRooms.throw_dice(hall))
+	var rev := v.session.rooms_rev
+	v.session.rooms_rev = RoomsSwitch.FIRST_PASS
+	ok("FH10", not FlagonRooms.at(hall, "chart").is_finite(), "PLANTED: a loft of before has none", "")
+	v.session.rooms_rev = rev
 	hall.open_card("cask")
 	ok("FH7", hall.card_open() and v._is_any_modal_open(), "the card opens and has the screen", "")
 	hall._on_choice("leave")
