@@ -26,6 +26,7 @@ static var _rules_lock := Mutex.new()        # (the worker that builds the place
 var things: DbBarrowThings = null
 var traps: DbBarrowTraps = null
 var secret: DbBarrowSecret = null
+var name_hold: DbNameHold = null
 var refuge: REFUGE = null           # the chamber with a door off one of the first halls
 var found := {}                      # survey's answer
 
@@ -106,7 +107,6 @@ static func survey(built: Dictionary, reach: Dictionary, others: Array) -> Dicti
 	var before := _room_before(p, hall)
 	var out := {hall = hall, before = before, rooms = rooms, floor = _floor_of([rooms[hall], rooms[before]], reach), seat = {}}
 	out["seat"] = _seat(p, rooms[hall], reach, others)
-	out["rest"] = _rest(rooms[hall], reach, out.seat)
 	out["traps"] = DbBarrowTraps.survey(p, rooms, reach, others)
 	out["secret"] = DbBarrowSecret.survey(p, rooms, reach)
 	out["refuge"] = REFUGE.survey(p, reach)
@@ -218,35 +218,6 @@ static func _seat(p: DungeonGrammar.Plan, r: Dictionary, reach: Dictionary, othe
 	return best
 
 
-## Where his name may be spoken to him: by his seat, but in a hall with a bier out of reach of the stone and the chest there,
-## whose words the key has for its own while he lives.
-static func _rest(r: Dictionary, reach: Dictionary, seat: Dictionary) -> Vector3i:
-	if seat.is_empty():
-		return Vector3i.ZERO
-	var home: Vector3i = seat.cell
-	var bier: Dictionary = r.get("bier", {})
-	if bier.is_empty():
-		return home
-	var off := (maxf(BarrowEnd.STONE_REACH_M, BarrowEnd.CHEST_REACH_M) + POINT_REACH_M + 0.2) * 16.0
-	var lo: Vector3i = r["lo"]
-	var hi: Vector3i = r["hi"]
-	var best := home
-	var bd := INF
-	for q_v: Variant in reach:
-		var q: Vector3i = q_v
-		if q.x < lo.x + 8 or q.x >= hi.x - 8 or q.z < lo.z + 8 or q.z >= hi.z - 8 or absi(q.y - int(r["floor_y"])) > 4:
-			continue
-		var s: Vector3i = bier["stone"]
-		var c: Vector3i = bier["chest"]
-		if Vector2(q.x - s.x, q.z - s.z).length() < off or Vector2(q.x - c.x, q.z - c.z).length() < off:
-			continue
-		var d := Vector3(q).distance_to(Vector3(home)) + float(posmod(q.x * 7 + q.z * 13, 97)) * 0.0001     # (ties: the same one each time)
-		if d < bd:
-			bd = d
-			best = q
-	return best
-
-
 # ------------------------------------------------------------------ on the main thread
 
 ## The body the bestiary is given beside the faction's own ([] when he is slain or gone, unless he is fielded dead for the
@@ -278,7 +249,7 @@ func stand(root: Node3D, best: DungeonBestiary, built: Dictionary, off: Vector3,
 	var session: Object = world.get(&"session")
 	var near := near_in(session)
 	var view := {volume = built["volume"], origin = built.get("origin", Vector3i.ZERO), entrance_pos = built["entrance_pos"], entry = String((built["plan"] as DungeonGrammar.Plan).entrance_room_id),
-		kind = String(pl.kind), rooms = found.rooms, mission_points = {"boss": {pos = found.seat.cell, room = hall}, "rest": {pos = found.rest, room = hall}}, link_points = {}}
+		kind = String(pl.kind), rooms = found.rooms, mission_points = {"boss": {pos = found.seat.cell, room = hall}}, link_points = {}}
 	var bodies := {}
 	for g: Dictionary in best.guests:
 		bodies[String(g.species)] = [[SiteDungeonSave.pack_key(DbBossBook.boss_pack(pl)), 1]]
@@ -295,6 +266,9 @@ func stand(root: Node3D, best: DungeonBestiary, built: Dictionary, off: Vector3,
 	if boss != null:
 		root.add_child(boss)
 		slots[HERE]["boss"] = boss
+		name_hold = DbNameHold.new()
+		name_hold.barrow = self
+		root.add_child(name_hold)
 	things = DbBarrowThings.new()
 	things.setup(self, root, visuals)
 	if not (found.get("traps", {}) as Dictionary).is_empty():
@@ -336,11 +310,18 @@ func nearest_use(slot: int, w: Vector3, _player_slot := 0, _in_fight := false, _
 	var best := {}
 	var bd := INF
 	var bl := boss_live()
+	if bl != null:
+		bl.name_hold = name_hold != null and is_instance_valid(name_hold) and name_hold.held
 	var pts := bl.use_points() if bl != null else {}
+	var last := {}                     # his name: whatever else the key could do here goes before it
 	var ids: Array = pts.keys()
 	ids.sort()
 	for id: Variant in ids:
 		var d := (pts[id] as Vector3).distance_to(w)
+		if String(id).begins_with("end:"):
+			if d <= DbNameHold.HEAR_M:
+				last = {kind = "b", id = "b|" + String(id), pos = pts[id]}
+			continue
 		if d <= POINT_REACH_M and d < bd:
 			bd = d
 			best = {kind = "b", id = "b|" + String(id), pos = pts[id]}
@@ -352,6 +333,10 @@ func nearest_use(slot: int, w: Vector3, _player_slot := 0, _in_fight := false, _
 			if d < bd:
 				bd = d
 				best = {kind = String(more[0]), id = "%s|%s" % [more[0], id], pos = (here[id] as Dictionary).pos}
+	if best.is_empty() and not last.is_empty():
+		var end: Variant = world.get(&"barrow_end")
+		if not (end is BarrowEnd and is_instance_valid(end) and (end as BarrowEnd).use_at(w) != ""):
+			return last
 	return best
 
 
@@ -376,13 +361,20 @@ func interact(lv: Node, w: Vector3, player_slot: int) -> bool:
 	var u := nearest_use(HERE, w)
 	if u.is_empty():
 		return false
+	if String(u.id).begins_with("b|end:"):
+		name_hold.begin(lv, String(u.id).substr(2), player_slot)
+		return true
 	var res := {}
 	match String(u.kind):
 		"t": res = {text = traps.use(String(u.id).substr(2), player_slot)}
 		"n": res = {text = secret.use(String(u.id).substr(2), player_slot, lv)}
 		"r": res = {text = refuge.use(String(u.id).substr(2), player_slot)}
 		_: res = use_point(HERE, String(u.id), player_slot, room_at(HERE, w))
+	tell(lv, res)
+	return true
+
+
+func tell(lv: Node, res: Dictionary) -> void:
 	var hud: Variant = lv.get(&"hud") if lv != null else null
 	if hud is Object and is_instance_valid(hud) and String(res.get("text", "")) != "":
 		(hud as Object).call(&"show_toast", String(res.text))
-	return true

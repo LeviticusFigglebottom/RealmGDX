@@ -144,6 +144,9 @@ static func card(plan: Dictionary, near: Dictionary = {}, D: Dictionary = {}, T:
 		return {}
 	var pk := boss_pack(plan)
 	var tx: Dictionary = (T if not T.is_empty() else text()).get("bosses", {}).get(String(def.id), {})
+	if String(plan.get("site_id", "")) == DbBarrow.site_id_of():      # what is said over a fight in Hollowbone is one line long
+		tx = tx.duplicate(true)
+		_over_words(tx, (DbBarrow.text().get("lord", {}) as Dictionary).get("words", {}) as Dictionary)
 	var needs := String((def.get("hall", {}) as Dictionary).get("needs", "-"))
 	if def.has("hall") and (LordPieces.has_kind(plan, needs) or LordBowls.of(plan).has(needs)):
 		def = in_hall(def)
@@ -172,6 +175,14 @@ static func card(plan: Dictionary, near: Dictionary = {}, D: Dictionary = {}, T:
 		region = bool(def.get("region", false)), name = nm, given = given, title = nm, body = body, place = place,
 		near = String(vals.near), site_id = String(plan.get("site_id", "")),
 	}
+
+
+static func _over_words(tx: Dictionary, own: Dictionary) -> void:
+	for k: Variant in own:
+		if own[k] is Dictionary and tx.get(k) is Dictionary:
+			_over_words(tx[k] as Dictionary, own[k] as Dictionary)
+		else:
+			tx[k] = own[k].duplicate(true) if own[k] is Dictionary or own[k] is Array else own[k]
 
 
 ## The boss `def` in the hall that was made for him: the hall's strokes and phases in place of his own; `event` is the rest (LordEvent).

@@ -233,27 +233,31 @@ func _his_row(seed_v: int) -> void:
 	var here := DbBarrow.plan_in(vs, DbBarrow.site_id_of())
 	_ok(here.seed == seed_v and DbBossBook.card(here, DbBarrow.near_in(vs)).name == bl.card.name, "BK2 the session knows the same place by its site id, and nobody else's",
 		str(DbBarrow.plan_in(vs, "elsewhere")))
-	var rest: Vector3i = bl.points["end:rest"].cell
-	_ok(in_his_way(world.place, rest) == 0 and Vector3(rest).distance_to(Vector3(rec.cell)) < 80.0 and in_his_way(world.place, world.place.found.seat.cell) > 0,
-		"BK2 where his name is spoken takes the key from neither the stone nor the chest (planted: at his seat it would)", "%.1f m from his seat" % (Vector3(rest).distance_to(Vector3(rec.cell)) / 16.0))
+	var there := func() -> bool: return bl.use_points().has("end:rest")
+	vs.submit_sim_command(0, &"site_dungeon_progress", {site_id = bl.site_id, action = "boss_learn", arg = "record"})
+	var was := [bl.engaged, rec.reel_kind, rec.reel_t]
+	bl.engaged = true
+	rec.reel_kind = ""
+	rec.reel_t = 0.0
+	var on_guard: bool = there.call()
+	rec.reel_kind = "staggered"
+	rec.reel_t = 0.9
+	var open: bool = there.call()
+	var near := bl.best.cell_to_world(rec.cell) + Vector3(1.0, 0.0, 0.0)
+	var alone := String(world.site_dungeons.nearest_use(HERE, near).get("id", ""))
+	_ok(not on_guard and open and alone == "b|end:rest", "BK2 his name can be spoken to him only while he stands open", "on guard %s, open %s, the key there: %s" % [on_guard, open, alone])
+	bl.points["planted"] = {kind = "record", cell = Vector3i(rec.cell)}
+	var by := String(world.site_dungeons.nearest_use(HERE, near).get("id", ""))
+	bl.points.erase("planted")
+	_ok(by == "b|planted", "BK2 anything else the key could do there goes before it (planted: a book at his feet)", by)
+	bl.engaged = was[0]
+	rec.reel_kind = was[1]
+	rec.reel_t = was[2]
 	world.fault = "nobody"
 	world.mount(HERE, 0)
 	var none := (world.site_dungeons as DbBarrow).boss_live()
 	_ok(none == null or none.boss_rec().is_empty(), "BF4 planted: without his row nobody stands there (BK2 would name it)")
 	world.fault = ""
-
-
-## The places before the stone and the chest where the key would be his: none, or the barrow's end cannot be read or opened.
-static func in_his_way(p: Dictionary, at: Vector3i) -> int:
-	var bier: Dictionary = (p.built.plan as DungeonGrammar.Plan).rooms[&"hero_room"].get("bier", {})
-	var n := 0
-	for q: Vector3i in p.reach:
-		if Vector3(q).distance_to(Vector3(at)) > DbBarrow.POINT_REACH_M * 16.0:
-			continue
-		for t: Array in [["stone", BarrowEnd.STONE_REACH_M], ["chest", BarrowEnd.CHEST_REACH_M]]:
-			var b: Vector3i = bier[t[0]]
-			n += int(Vector2(q.x - b.x, q.z - b.z).length() < float(t[1]) * 16.0)
-	return n
 
 
 func _own_save() -> void:

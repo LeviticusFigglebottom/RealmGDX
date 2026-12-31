@@ -506,7 +506,7 @@ func step() -> void:
 		rec.lurk = false                       # a boss does not hide on his ceiling from one who has come for him
 		rec.hurt_by_slot = int(who.slot)
 		var intro := _intro() if resumed == 0 else DbBossBook.line(card, "phases/%d" % resumed)
-		if known(int(who.slot)):
+		if known(int(who.slot)) and not hosted:      # (in the barrow his book lies a room before him, and one line is read as he comes)
 			intro += " " + DbBossBook.line(card, "known_intro", {"known": DbBossBook.line(card, "weakness/known")})
 		_say(intro)
 		_cue(resumed)
@@ -586,6 +586,7 @@ func step() -> void:
 
 ## What a raised guard does to him (his row's `shield`): blow upon blow held by it, and he takes the stroke no guard holds; a guard
 ## he has broken he does not wait for.
+var name_hold := false                 # the key is being held to speak his name (DbBarrow)
 var _held_in_row := 0
 var _follows := false
 var _presses := false
@@ -1403,14 +1404,12 @@ func _place_points(reach: Dictionary, settled: bool, sorted := {}, nearest := fa
 			points["record"] = {kind = "record", cell = c3}
 			avoid.append(c3)
 	var dais: Vector3i = ((built.get("mission_points", {}) as Dictionary).get("boss", {}) as Dictionary).get("pos", (rooms.get(String(card.room), {}) as Dictionary).get("centre", Vector3i.ZERO))
-	if (built.get("mission_points", {}) as Dictionary).has("rest"):
-		dais = (built.mission_points["rest"] as Dictionary).pos      # (a hall where other things have the key by his seat: DbBarrow)
 	var k := 0
 	for e: Variant in def.get("endings", []):
 		var ed: Dictionary = e
 		if String(ed.get("result", "")) == "sealed":
 			continue
-		if String(ed.get("kind", "")) in ["spare", "leave"]:
+		if String(ed.get("kind", "")) in ["spare", "leave"] or hosted:      # (in the barrow it is said to his face)
 			points["end:" + String(ed.id)] = {kind = "end", ending = String(ed.id), follow = true}
 		else:
 			points["end:" + String(ed.id)] = {kind = "end", ending = String(ed.id), cell = dais + Vector3i(k * 26, 0, 0)}
@@ -1503,14 +1502,23 @@ func use_points() -> Dictionary:
 
 
 ## In a hall that says when (`end_from`, the phase): not before he is brought so low, and only for one who knows his name.
-## In the barrow of every journey: for one who has read his name, whenever. Elsewhere, as it was.
+## In the barrow of every journey: for one who has read his name, and only while he stands open (or the key is being held:
+## DbNameHold). Elsewhere, as it was.
 func _may_end(ending: String) -> bool:
 	var from := _end_from()
 	if from < 0:
-		return not hosted or fight == null or not bool(fight.ending(ending).get("needs_known", false)) or known(_here_slot())
+		if not hosted or fight == null:
+			return true
+		return (stands_open() or name_hold) and (not bool(fight.ending(ending).get("needs_known", false)) or known(_here_slot()))
 	if fight == null or fight.phase < from:
 		return false
 	return not bool(fight.ending(ending).get("needs_known", false)) or known(_here_slot())
+
+
+## Thrown out of his guard: broken, parried, or between two parts of the fight.
+func stands_open() -> bool:
+	var rec := boss_rec()
+	return engaged and not finished and not rec.is_empty() and bool(rec.alive) and String(rec.reel_kind) == "staggered" and float(rec.reel_t) > 0.0
 
 
 ## The phase from which an ending stands open in this hall; -1 where the hall says nothing.

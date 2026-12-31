@@ -8,7 +8,7 @@ extends SceneTree
 ##   BE3  the king keeps his seat until the hero is in his hall; then he rises, and the HUD has his name and his words
 ##   BE4  he is fought and beaten by keys (--style=parry|dodge|guard, parry when not said); the HUD tells the hoard
 ##   BE5  E takes his ring where he lies
-##   BN0-BN4  --style=name: who has read his name says it to him, and he lies down
+##   BN0-BN6  --style=name: who has read his name says it to him when he stands open, and he lies down
 ##   BF1  planted: the same words asked for out of reach of the bundle are not there
 ##   BE6  the quick save holds it: Continue finds the hall without him, his ring gone, the hoard given once
 ## The lodgers of the side halls are held still (they have their own tests), and so is nobody of his.
@@ -352,7 +352,7 @@ var _seen_at := 0
 
 ## The king fought by keys: one answer of his own (style) to what a guard or a parry holds, the dodge to what they do not.
 ## Seconds it took.
-func _fight(bl: DbBossLive) -> float:
+func _fight(bl: DbBossLive, until := Callable()) -> float:
 	var a := lv.player_actor
 	var king := bl.boss_rec()
 	var t0 := _best().sim_time
@@ -361,6 +361,8 @@ func _fight(bl: DbBossLive) -> float:
 	var drinks := 0
 	while not bl.finished and _best().sim_time - t0 < 200.0:
 		_steady()
+		if until.is_valid() and bool(until.call()):
+			break
 		if a.downed_t >= 0.0 or not lv._in_dungeon:
 			fell += 1
 			break
@@ -384,7 +386,7 @@ func _fight(bl: DbBossLive) -> float:
 		if not tell.is_empty():
 			var left := float(tell.left)
 			p.look_at(tell.feet as Vector3)
-			var dodge := bool(tell.heavy) or style == "dodge"
+			var dodge := bool(tell.heavy) or style in ["dodge", "name"]
 			if not dodge and style == "guard" and not guard:
 				Input.action_press(&"block")
 				guard = true
@@ -467,31 +469,61 @@ func _undressed() -> Array:
 	return out
 
 
-## --style=name: he has read whose hall it is. He lets the sword be, goes to where the king can hear him, and says it.
+## --style=name: he has read whose hall it is. He fights till the king stands open, and says it to his face.
+const LONGEST := 60              # letters of a line that is said while somebody swings at him
+
 func _speak_his_name(bl: DbBossLive, king: Dictionary) -> void:
 	var t0 := p.toasts.size()
 	var purse := DbBossEnd.purse(lv.session, lv.local_slot)
-	var at: Vector3 = bl.use_points().get("end:rest", Vector3.INF)
-	_ok(at.is_finite(), "BN1 whoever has read his name may say it, from the moment he has risen", str(bl.use_points().keys()))
-	if not at.is_finite():
-		return
-	var there := await _walk(at, 0.8)
-	p.look_at(at)
-	await p.frames(6)
+	var hold: DbNameHold = lv.world.barrow.name_hold
+	var seen := {shut = 0, open = 0, runs = 0}
+	var was := [false]
+	var look := func() -> bool:
+		var shown := p.hud_prompt().contains("Speak his name")
+		seen.open += int(shown and bl.stands_open())
+		seen.shut += int(shown and not bl.stands_open() and was[0] == false)
+		was[0] = shown
+		return shown and bl.stands_open() and hold._hears(bl)
+	await _fight(bl, look)
 	var words := p.hud_prompt()
-	var hp := lv.player_actor.hp
+	var hp0 := (king.ai as MonsterAI).hp
+	await p.key("E", 2)
+	await p.frames(50)
+	_ok(words.contains("Speak his name and lay him to rest (his hoard stays his)") and not bl.finished and (king.ai as MonsterAI).hp >= hp0 - 0.01,
+		"BN1 when he stands open the HUD offers it and says what it costs, and a tap of E does nothing", "%s, he has %.0f" % [words, (king.ai as MonsterAI).hp])
 	var said := false
-	for _i in 3:
-		if words.contains("Speak his name"):
-			await p.key("E")
-			await p.frames(20)
-			said = bl.finished
-		if said:
+	var filled := 0.0
+	var ring := false
+	var tries := 0
+	while not said and tries < 8 and fell == 0:
+		tries += 1
+		await _fight(bl, look)
+		if not p.hud_prompt().contains("Speak his name"):
 			break
-		await p.frames(20)
-		words = p.hud_prompt()
+		var e := InputEventAction.new()
+		e.action = &"interact"
+		e.pressed = true
+		Input.parse_input_event(e)
+		var from := _best().sim_time
+		while not bl.finished and _best().sim_time - from < 1.0:
+			await p.frames(1)
+			filled = maxf(filled, hold.held_s)
+			ring = ring or hold._ring != null and is_instance_valid(hold._ring) and hold._ring.is_visible_in_tree()
+			if not hold.held and _best().sim_time - from > 0.1:
+				break
+		said = bl.finished
+		e = InputEventAction.new()
+		e.action = &"interact"
+		e.pressed = false
+		Input.parse_input_event(e)
+		await p.frames(3)
+	var hp := lv.player_actor.hp
 	await p.frames(240)
-	_ok(there and said, "BN2 the HUD offers it by those words, and E says it with the king still upon him", "%s, health %.0f, he had %.0f" % [words, hp, (king.ai as MonsterAI).hp])
+	_ok(said and ring and filled > DbNameHold.HOLD_S * 0.7, "BN2 E held while he stands open says it, and a ring fills round the key", "try %d, held %.2f s, ring %s, health %.0f, he had %.0f" % [tries, filled, ring, hp, (king.ai as MonsterAI).hp])
+	_ok(seen.shut == 0 and seen.open > 0, "BN5 the words never came up while he was on his guard", str(seen))
+	var long := bl.lines.filter(func(q: String) -> bool: return q.length() > LONGEST and not q.begins_with("You speak his name"))
+	_ok(not bl.lines.is_empty() and long.is_empty(), "BN6 nothing said over the fight is longer than one line of %d letters" % LONGEST, str(long if not long.is_empty() else bl.lines))
+	_ok(String((DbBossBook.text().bosses.barrow_king.phases as Array)[1]).length() > LONGEST, "BF6 planted: the words the other barrow kings have would be too long here")
 	var state := SiteDungeonSave.of(lv.session).site_state(DbBarrow.site_id_of())
 	var told := " / ".join(PackedStringArray(p.toasts.slice(t0).map(func(q: Dictionary) -> String: return String(q.text))))
 	_ok(int(state.get("boss_slain", 0)) == 0 and (state.get("boss_end", []) as Array).has("rest"), "BN3 he is laid to rest, and that is what the save knows", String(str(state)).left(400))
