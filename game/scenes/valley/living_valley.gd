@@ -3962,7 +3962,11 @@ func _cands_people(pos: Vector3, fwd: Vector3) -> Array:
 		if keeper == 0:
 			# Round ten: a stall nobody keeps (night, the evening at the Flagon, its keeper about the square) says so.
 			var shut := dp.shut_stall_near(pos)
-			if shut >= 0:
+			var behind := dp.keeper_behind(shut) if shut >= 0 else 0
+			if behind != 0:                    # kept, and he stands a step before the counter
+				out.append({"id": "deeds:stall:%d" % behind, "kind": "deeds_stall", "ref": behind,
+					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true})
+			elif shut >= 0:
 				out.append({"id": "deeds:stall_shut:%d" % shut, "kind": "deeds_stall_shut", "ref": shut,
 					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true,
 					# It only says "closed": anything that answers goes first, but not somebody at his elbow when he looks at the stall.
