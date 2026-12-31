@@ -9,7 +9,7 @@ extends PlaceMoment
 enum {WAIT, COMES, MEET, RACE, HOME}
 
 const STONES := 9
-const OUTS := [88.0, 78.0, 68.0, 58.0, 50.0, 44.0]      # how far out a stone may lie, the furthest first
+const OUTS := [88.0, 78.0, 68.0, 58.0, 50.0, 44.0, 36.0, 28.0]      # how far out a stone may lie, the furthest first
 const GOAL := Vector2(0.0, 15.5)                         # before the guardian: the ride begins and ends here
 
 var mode := WAIT
@@ -91,20 +91,24 @@ func _stone_at(i: int, r: float, aside := 0) -> Vector3:
 	return Vector3(q.x, PlaceMoments.ground(lv, Vector3(q.x, floor_y, q.y)), q.y)
 
 
-## Can one ride from here to there: nothing steeper than a horse goes, and no water.
+## Can one ride from here to there: nothing steeper than a horse goes, no ledge, no rock, no water. Asked as she asks it herself
+## (HorseBody's refusals), a stride at a time: by three metres and a rise of one and a half a ledge passed, and she stood before it.
 func _rideable(a: Vector3, b: Vector3) -> bool:
 	var t := _terrain()
-	var n := maxi(int(flat(a, b) / 3.0), 1)
+	var n := maxi(int(flat(a, b) / 1.25), 1)
+	var by := flat(a, b) / float(n)
 	var was := PlaceMoments.ground(lv, a)
 	for i in range(1, n + 1):
 		var p := a.lerp(b, float(i) / float(n))
 		var g := PlaceMoments.ground(lv, p)
-		if absf(g - was) > 1.5:
+		if g - was > MountData.max_climb_tan * by * 0.9 or was - g > MountData.max_drop_m * 0.9:
 			return false
 		was = g
 		if t != null:
+			if not t.inside(p.x, p.z) or t.rock(p.x, p.z):
+				return false
 			var w := t.water_y(Vector3(p.x, g, p.z))
-			if is_finite(w) and w > g + 0.3 or not t.inside(p.x, p.z):
+			if is_finite(w) and w > g + 0.3:
 				return false
 	return _nothing_between(a, b)
 
@@ -146,17 +150,26 @@ func _set_stones() -> void:
 			for k: int in ASIDE:
 				var found := false
 				for r: float in OUTS:
-					if _rideable(was, _stone_at(i, r, k)):
+					if _rideable(was, _stone_at(i, r, k)) and (i < STONES - 1 or _rideable(_stone_at(i, r, k), goal())):      # (and home from the last)
 						best = r
 						side = k
 						found = true
 						break
 				if found:
 					break
-			put("s%d" % i, int(best))
+				if k == int(ASIDE[-1]):                   # nowhere on that side of the hill: then a few steps on from the last one
+					best = 0.0
+					var near_by := _beside(was)
+					put("x%d" % i, roundi((near_by.x - mid.x) * 4.0))
+					put("z%d" % i, roundi((near_by.z - mid.y) * 4.0))
+			put("s%d" % i, int(best) if best > 0.0 else -1)
 			if side != 0:
 				put("a%d" % i, side)
-		_pts.append(_stone_at(i, float(num("s%d" % i)), num("a%d" % i)))
+		if num("s%d" % i) == -1:
+			var q := Vector3(mid.x + 0.25 * float(num("x%d" % i)), floor_y, mid.y + 0.25 * float(num("z%d" % i)))
+			_pts.append(Vector3(q.x, PlaceMoments.ground(lv, q), q.z))
+		else:
+			_pts.append(_stone_at(i, float(num("s%d" % i)), num("a%d" % i)))
 		was = _pts[i]
 	_pts.append(goal())
 	_legs = PackedFloat32Array()
@@ -173,6 +186,28 @@ func _set_stones() -> void:
 		lump(c, "stone", Vector3(0.0, 0.5, 0.0), Vector3(0.3, 0.95, 0.2), 0.15)
 		box(c, "dark", Vector3(-0.12, 0.8, 0.14), Vector3(0.12, 0.86, 0.3))
 		box(c, "dark", Vector3(-0.02, 0.55, 0.14), Vector3(0.04, 1.05, 0.3)))
+
+
+## A place some strides from the last stone that one can ride to and from: rather towards home, and away from the stones that stand.
+func _beside(was: Vector3) -> Vector3:
+	var home := goal()
+	var best := was.lerp(home, 0.35)
+	var most := -INF
+	for m: float in [22.0, 15.0, 10.0]:
+		for q in 16:
+			var a := TAU * float(q) / 16.0
+			var p := was + Vector3(sin(a), 0.0, cos(a)) * m
+			p.y = PlaceMoments.ground(lv, p)
+			var clear := INF
+			for o in _pts:
+				clear = minf(clear, flat(o, p))
+			var worth := minf(clear, 14.0) - 0.05 * flat(p, home)
+			if worth > most and clear > 8.0 and flat(p, home) > 10.0 and _rideable(was, p) and _rideable(p, was):
+				most = worth
+				best = p
+		if most > -INF:
+			break
+	return best
 
 
 # ------------------------------------------------------------------ what he does
