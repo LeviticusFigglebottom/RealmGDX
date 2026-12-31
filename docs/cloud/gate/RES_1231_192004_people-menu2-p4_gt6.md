@@ -17,6 +17,13 @@ The "18 rows at most" in its summary is the planted page with the rule switched 
 
 **test_inn_town on 6b2a4c5a: 7 of 8, the old red and no other.** IT2 has the same three values ([[], false, true]) as on 86ae5988 and fed5ee5c (RES of 29 December): no foreign name is said; what misses is the middle one, a word none of the regulars says. Not this branch's.
 
+**test_n_known_e2e on 6b2a4c5a: 3 of 7, four red; it passed whole on e7710a3f (30 December).** All four come from TalkMenu's rule "a greeting and one thing more" (`_first_words`, `said_first.rank` in data/dialogue/talk_menu.json). Two of them are a loss, two are the test's:
+- **KN4, a loss: he nearly drowned, Osric Wade had him out, and of five neighbours asked the same day nobody has a word about it.** They speak of a ditch, the watch, the slate, a cousin, an errand.
+- **KN3, mostly a loss: a house of the village burns, and one of the three counted speaks of it.** (Two more do say something of it, a curfew "for the fire" and "Fire in town", but as `news`, which the row does not count.) Others the same hour offer the feast's thanks or the witch's paper.
+  What the neighbours say of the day comes as `place` ("I was on the roof with a wet sack"), rank 70, behind `news` (32), `deed` (9) and all else; and `place` is among the `everyday` kinds, which are not kept for the next talk, so it is lost and not only later. A rank of its own for what befell him or a house today, before `news`, would bring both back.
+- KN1, KN2 after F5 and F9: whoever has greeted him that day does not greet him again but tells news. That is the new rule's intent, and nobody takes him for a stranger; the rows ask for a second greeting and should ask only that.
+The kinds and ranks are read in the code and in the suite's SAYS lines (whole in no RES; on request).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_talk_menu | 2acc5f7c | pass | 443 | 5.7 | 0 |
