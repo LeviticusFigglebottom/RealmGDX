@@ -597,7 +597,7 @@ func _speaker() -> Dictionary:
 		if o.key != talking_key and o.rig != null and o.pos.distance_to(a.pos) < 5.0:
 			others.append(TalkLens.face_of(o.rig))
 	return {"face": TalkLens.face_of(a.rig), "yaw": ResidentTalk.yaw_toward(a.pos, me.global_position),
-		"turn": SettlementCrowd.HEAD_YAW_MAX, "others": others, "skip": [] as Array[RID]}
+		"turn": SettlementCrowd.HEAD_YAW_MAX if sc.sits(a) else PI, "others": others, "skip": [] as Array[RID]}
 
 
 func _speaker_rig(npc: int) -> VoxelRig:
@@ -624,7 +624,9 @@ func _hold_tick(dt: float) -> void:
 	var p := _player_body()
 	if a == null or p == null:
 		return
-	var want := ResidentTalk.yaw_toward(a.pos, p.global_position)
+	if sc.sits(a):
+		return                       # the head comes round, the bench does not
+	var want := _stand_yaw(a.pos, p.global_position)
 	a.yaw = wrapf(ValleyResidents._turn(a.yaw, want, FACE_TURN_RAD_S * dt), -PI, PI)
 
 

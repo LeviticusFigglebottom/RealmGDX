@@ -89,6 +89,8 @@ static func rule(id: String) -> Dictionary:
 ## What the panel shows of `resp`: its lines and its page. `resp["menu"]` (all that is offered) is not touched.
 func page(ctx: Dictionary, resp: Dictionary, opening: bool) -> Dictionary:
 	var out := resp.duplicate()
+	if resp.has("after"):                                # a scene has just ended: its last page is its own
+		return out
 	var slot := int(ctx["slot"])
 	var now: Dictionary = _now.get(slot, {})
 	if opening or String(now.get("key", "")) != _who(ctx):

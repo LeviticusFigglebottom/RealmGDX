@@ -3600,6 +3600,9 @@ func _scene_choice(npc: int, choice: String) -> bool:
 			_room_choice(ask)
 		else:
 			panel.choice_selected.emit(npc, ask)
+	elif resp.has("after"):
+		resp["menu"] = resp["after"]
+		_say_scene(resp)
 	elif bool(resp.get("scene_over", false)) and npc > 0:
 		_say_scene(_usual_talk(resp))
 	else:

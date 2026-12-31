@@ -239,7 +239,7 @@ static func line(store: Object, grammar: Object, speaker: int, player: int, purp
 		return {}
 	ctx["town"] = town_ctx(store, speaker, matter, deed)
 	# a shout is said plainly: the voice picks the line (tags), no hedge or oath is wrapped round it
-	var opts := {"address": false, "quirk_tics": false, "transforms": purpose != "bark"}
+	var opts := {"address": false, "quirk_tics": false, "transforms": purpose != "bark" and not sym.begins_with("town.child.")}      # (nor does a child swear by heaven)
 	if memory != null:
 		opts["memory"] = memory
 	# A caption has room for so many characters (AmbientBarkGate max_chars): try a few draws for one that fits.

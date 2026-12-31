@@ -870,6 +870,8 @@ func _speaker() -> Dictionary:
 		rig = a.rig
 		feet = a.pos
 		yaw = a.yaw if a.seated else ResidentTalk.yaw_toward(a.pos, me.global_position)
+		if not a.seated:
+			turn = PI                    # they turn on their feet (_hold_tick)
 	if rig == null or not rig.visible:
 		return {}
 	var others: Array = []
@@ -960,7 +962,7 @@ func _hold_tick(dt: float) -> void:
 	var p := _player_body()
 	if p == null:
 		return
-	var want := ResidentTalk.yaw_toward(a.pos, p.global_position)
+	var want := _stand_yaw(a.pos, p.global_position)
 	a.yaw = wrapf(ValleyResidents._turn(a.yaw, want, FACE_TURN_RAD_S * dt), -PI, PI)
 
 

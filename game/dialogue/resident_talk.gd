@@ -248,7 +248,7 @@ func talk_to(npc: int) -> Dictionary:
 	var sc := scenes()
 	var resp: Dictionary = {}
 	if sc != null and sc.speaks(player_slot, talking_key) and not bool(svc.call(&"takes_him", pid, npc)):
-		resp = sc.open(player_slot, talking_key, npc, pid, _speaker_name(npc), first.calling(talking_key))
+		resp = sc.open(player_slot, talking_key, npc, pid, _speaker_name(npc))
 	if resp.is_empty():
 		resp = svc.call(&"choose", pid, npc, "open")
 	first.opened(talking_key, _here())
@@ -273,7 +273,7 @@ func talk_to_placed(key: String) -> Dictionary:
 	if p.is_empty():
 		return {}
 	var npc := TalkScenes.placed_id(key)
-	var resp := sc.open(player_slot, key, npc, _player_person(), String(p["name"]), first.calling(key))
+	var resp := sc.open(player_slot, key, npc, _player_person(), String(p["name"]))
 	if resp.is_empty():
 		return {}
 	talking = npc
@@ -317,6 +317,8 @@ func _scene_owns(choice: String) -> Dictionary:
 			own = own.duplicate(true)
 			own["lines"] = (own.get("lines", []) as Array) + (r["lines"] as Array)
 			r = own
+	elif r.has("after"):
+		r["menu"] = r["after"]
 	elif bool(r.get("scene_over", false)):
 		r["menu"] = _service().call(&"resume", _player_person(), npc) if npc > 0 and _service() != null else [TalkScenes._goodbye()]
 	return _show(r, false)
@@ -457,6 +459,9 @@ func _tick_lens() -> void:
 		lens.enter(_own_camera(), me)
 	_stood_in = _stood_in + get_process_delta_time() if TalkLens.in_the_way(shot.at, face, sp.others) else 0.0      # somebody has come and stands there
 	_speaker_looks(float(shot.face_yaw))
+	var who := _speaker_rig(talking)
+	if who != null:
+		who.glance(lens.global_position.lerp(mine, 0.25), 0.4)      # the eyes too: near the lens, a little to his side
 	var r := panel.panel_rect()
 	var h := lens.get_viewport().get_visible_rect().size.y
 	lens.frame(shot.at, face, float(shot.face_yaw), clampf(r.position.y / maxf(h, 1.0), 0.4, 0.9) if r.size.y > 1.0 else 0.57)
@@ -466,6 +471,11 @@ func _tick_lens() -> void:
 func _bodies_by(face: Vector3, me: Node3D) -> Array:
 	return get_tree().get_nodes_in_group(&"rig_actors").filter(func(n: Node) -> bool: return n != me and n is RigActor and (n as RigActor).rig != null \
 		and (n as RigActor).is_visible_in_tree() and (n as RigActor).global_position.distance_to(face) < 5.0).map(func(n: Node) -> Vector3: return TalkLens.face_of((n as RigActor).rig))
+
+
+## Where one who stands turns to while he talks: the way the picture has the face, which is at the lens and a little to the listener.
+func _stand_yaw(at: Vector3, listener: Vector3) -> float:
+	return float(shot["face_yaw"]) if shot.has("face_yaw") and _shot_speaker_key == held_key else ResidentTalk.yaw_toward(at, listener)
 
 
 func _start_hold() -> void:
@@ -530,7 +540,7 @@ static func play_lines(rig: VoxelRig, npc: int, lines: Array, feeling: int, to: 
 
 func _show(resp: Dictionary, opening: bool) -> Dictionary:
 	var out := resp.duplicate(true)
-	var staged := String(out.get("scene", "")) != "" or int(out.get("npc", 0)) < 0      # a scene's page is said alone, too
+	var staged := String(out.get("scene", "")) != "" or int(out.get("npc", 0)) < 0 or out.has("after")      # a scene's page is said alone, too
 	if opening and not staged:
 		_own_tic(out)
 	if not staged:

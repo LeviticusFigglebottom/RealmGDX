@@ -639,7 +639,7 @@ func show_response(resp: Dictionary) -> void:
 		var b := Button.new()
 		b.name = "Choice%d" % i
 		b.text = ("%d. " % i if i <= CHOICE_ACTIONS.size() else "") + VoiceWords.say(String(m.label))
-		b.tooltip_text = String(m.label)
+		# (No hint: a row breaks into as many lines as it needs and is always readable whole.)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.theme_type_variation = "FlatChoiceButton"

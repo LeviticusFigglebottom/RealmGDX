@@ -300,8 +300,8 @@ func _go() -> void:
 			won += int(TalkStakes.throw({"key": "somebody_%d" % i, "npc": 1, "store": dl.store, "session": v.session}, "bed") < p)
 		fair = fair and absf(won / 2000.0 - p) < 0.04
 	_ok("TS4", fair, "over 2000 people it falls as often as the chance says")
+	await _hour(10)                                  # (awake: one roused from bed answers no questions either)
 	_hated()
-	await _hour(10)
 	var g := _theft()
 	_ok("TS6", not g.is_empty(), "setup: the watch wants him", g)
 	_silence()
