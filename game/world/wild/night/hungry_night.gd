@@ -29,6 +29,7 @@ const DOC := "surfacing/hungry_night.json"
 const STREAM := RealmRng.STREAM_TRV_ENCOUNTER
 const SALT := 0x4E495445        # "NITE"
 const BURNS_ON := 0x7fffffff         # a lantern: until he puts it out
+const WON := "fought"                                   # how a night he won goes into the road's log, and what the watch pays for (WildEncounterLog.BOUNTY_TRACES)
 const LIGHT_ID := "hungry_night:light"
 const VISITOR := "hungry_night_%d"
 const PACK_R := 2.2                  # how far round their middle they are set down
@@ -495,7 +496,7 @@ func _over(lv: Node, slot: int, n: Dictionary, how: String, now: int, told := tr
 			"cast": {"species": String(doc()["kinds"][kind]["species"]), "count": (live["rows"] as Array).size()},
 			"vars": {"road": String(rn.get(String(live.get("road", "")), rn.get("", "the road")))}}
 		var rum := WildEncounterDirector.fill(_kw(kind, "rumour_fought" if how == "fought" else "rumour_seen"), e["vars"])
-		wild._trace(lv, slot, e, how, {"fought": "fought", "beaten": "beaten"}.get(how, "fled"), rum, 0, text)
+		wild._trace(lv, slot, e, how, {"fought": WON, "beaten": "beaten"}.get(how, "fled"), rum, 0, text)
 	if _packs.has(slot):
 		live["end"] = now
 	else:

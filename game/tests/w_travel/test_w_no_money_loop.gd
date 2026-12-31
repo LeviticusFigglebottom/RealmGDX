@@ -128,7 +128,7 @@ func _record_boards(days: int) -> void:
 		var row := {}
 		for sid in towns:
 			s._sync_market_prices_from_chronicle(sid)
-			row[sid] = {"mult": sf.market.price_mult_bp.duplicate(), "stock": sf.market.stock.duplicate()}
+			row[sid] = {"mult": sf.board_bp.duplicate(), "stock": sf.market.stock.duplicate()}
 		boards.append(row)
 		s.chronicle.call(&"advance_days", 1)
 
@@ -152,7 +152,6 @@ static func _all(ab: String) -> Dictionary:
 ## Nothing carried, no glut anywhere, a full merchant's purse, more coin than he can spend.
 func _fresh() -> void:
 	land.shared = land._new_shared()
-	land._written_bp.clear()
 	sf.markets.clear()
 	sf.market["merchant_coin"] = int(ValleyLand.cfg("market").get("purse_mean_cp", 2000))
 	for g: StringName in ValleySurfaces.BASE_PRICES:
@@ -171,6 +170,7 @@ func _go(d: int, sid: int) -> void:
 		return
 	var b: Dictionary = boards[mini(d, boards.size() - 1)][sid]
 	sf.market["price_mult_bp"] = (b["mult"] as Dictionary).duplicate()
+	sf.set_board()
 	sf.market["stock"] = (b["stock"] as Dictionary).duplicate()
 	land._apply_market()
 
@@ -506,7 +506,11 @@ func _craft(d: int, sid: int, brought := false) -> Dictionary:
 						else:
 							if plant == "strip":
 								(led.get_item(SLOT, iid).craft_profile as Dictionary).erase("w_station")
-							sold = bool(ItemTrade.open(s, SLOT, "smith" if st == "forge" else "market", sid).sell(iid).get("ok", false))
+							var shop := ItemTrade.open(s, SLOT, "smith" if st == "forge" else "market", sid)
+							if plant == "strip":          # and the keeper's day purse and his full rack forgotten (ItemTrade.DAY_PURSE), as before
+								shop._record().erase("paid")
+								shop._record().erase("makes")
+							sold = bool(shop.sell(iid).get("ok", false))
 						if not sold:
 							led.remove_item(SLOT, iid)
 							break
@@ -968,7 +972,7 @@ func _run() -> void:
 		boards = [{}]
 		for sid in towns:
 			s._sync_market_prices_from_chronicle(sid)
-			boards[0][sid] = {"mult": sf.market.price_mult_bp.duplicate(), "stock": sf.market.stock.duplicate()}
+			boards[0][sid] = {"mult": sf.board_bp.duplicate(), "stock": sf.market.stock.duplicate()}
 		var craft := _craft(0, home)
 		var craft_far := _craft(0, home, true)
 		var gear := _gear()

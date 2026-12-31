@@ -10,7 +10,7 @@ extends "res://scenes/valley/n/tests/test_n_wish_house_e2e.gd"
 ##   WI6 RIDE    he goes with the cart to the other town, and is paid there
 ##   WI7 WOOD    nobody sells it to a man without a roof there; with one he buys it, takes on a hand, finds what was felled, shoulders it, has the rest sold and empties the till;
 ##               the hand is met at the stack; F5 and F9; left alone it is let to somebody else
-##   WI8 SHOP    a frontage rented in the village, a hand taken on, a week's till, sold up
+##   WI8 SHOP    a frontage rented in the village, a hand taken on, a week's till, sold up; where none stands empty the card says so and offers none
 ## Planted: N_WISH_PLANT=paper (an estate without a house): WI1 red. =never_lost (debts have no end): WI4 red. =forgets, =anyone (the wood): WI7 red.
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_wishes_e2e.gd [-- seed=1 only=deed,cart,ride,wood,shop]
 
@@ -385,9 +385,19 @@ func _shop() -> void:
 	print("NOTE the frontage's card at %s: %s" % [host_b.get("name", "nobody"), str(ids())])
 	for id: String in ids():
 		if id.begins_with("own:open:"):
-			await D.click(id)
-			break
+			var why := LJ.hint_of(v, id)
+			if await D.click(id):                            # (the first trade the town still lets him open; one that is shut says why)
+				break
+			print("NOTE shut: %s, '%s'" % [id, why])
 	await D.frames(8)
+	print("NOTE then: %s" % words().left(300))
+	if found and not ids().any(func(i: String) -> bool: return i.begins_with("own:")):    # no house of the village stands empty for a trade: the card says so and offers none
+		var none := words()
+		await _page("back")
+		_ok("WI8", none.contains("No free frontage") and none.contains(String(rec["name"])) and (own()["owned"] as Dictionary).is_empty(),
+			"no frontage stands empty in this village: the card says so and offers no trade", none.left(200))
+		await shut()
+		return
 	var mine: Array = (own()["owned"] as Dictionary).keys()
 	var bid := String(mine[0]) if not mine.is_empty() else ""
 	var hire := ""

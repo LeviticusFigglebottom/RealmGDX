@@ -31,6 +31,7 @@ func _init() -> void:
 	pal.register_group(&"kitglint", ["#8fb0b4", "#a9c4c4"], 0.0, false, VoxelPalette.Surface.GLASS)
 	pal.register_group(&"kitpale", ["#a08a6a", "#8e7a5e", "#ae9a7c"], 0.0, false, VoxelPalette.Surface.WOOD)
 	pal.register_group(&"kitdark", ["#3a2716", "#2e1f12"], 0.0, false, VoxelPalette.Surface.WOOD)
+	pal.settle_roles()              # here, before the workers share it
 
 
 # ------------------------------------------------------------------ pen
@@ -228,14 +229,22 @@ static func merged_on() -> bool:
 	return _merged == 1
 
 
-## Marks in the meshes what lies under a roof, an awning or an upper floor (VoxelVolume.mark_cover): no snow falls there.
+## Told of every volume marked, on the thread that marks it (tests/test_one_mark.gd); nobody else sets it.
+static var mark_watch := Callable()      # op_lint: static ok, set by a test alone before anything is marked
+
+
+## Marks what lies under a roof, an awning or an upper floor (VoxelVolume.mark_cover): no snow falls there in the meshes made after it.
+## It WRITES the volume: whoever owns the volume calls it once, when it is grown and before anything meshes it. Never from the tasks of a
+## group that share it: eleven workers marking the title's village at once broke the heap (30 Dec).
 static func mark_cover(vol: VoxelVolume) -> void:
+	if mark_watch.is_valid():
+		mark_watch.call(vol)
 	if vol.has_method(&"mark_cover"):
 		vol.call(&"mark_cover")
 
 
+## Reads the volume only, so any number of threads may mesh one volume. The owner has marked it (mark_cover).
 static func mesh_of(vol: VoxelVolume, from: Vector2i, to: Vector2i, scale: float, offset: Vector3) -> ArrayMesh:
-	mark_cover(vol)
 	if merged_on():
 		return vol.call(&"build_mesh_merged", from, to, scale, offset)
 	return vol.build_mesh(from, to, scale, offset)
@@ -246,8 +255,8 @@ var surfaces_only := false
 
 
 func _drawn(vol: VoxelVolume, to: Vector2i, offset: Vector3) -> Dictionary:
+	mark_cover(vol)
 	if surfaces_only and vol.has_method(&"mesh_surfaces"):
-		mark_cover(vol)
 		return {"surfaces": vol.call(&"mesh_surfaces", Vector2i.ZERO, to, S, offset, merged_on())}
 	return {"mesh": mesh_of(vol, Vector2i.ZERO, to, S, offset)}
 
@@ -2981,6 +2990,7 @@ func mill_wheel(spec: Dictionary) -> ArrayMesh:
 			if d <= 3.2:
 				p.vol.fill_box(at, at + Vector3i(wid + 5, 0, 0), oak)
 	var off := Vector3(-float(wid + 6) * 0.5, -float(c) - 0.5, -float(c) - 0.5) * S
+	mark_cover(p.vol)
 	return mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 
 

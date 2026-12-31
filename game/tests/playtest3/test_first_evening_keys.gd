@@ -81,6 +81,38 @@ func _face(to: Vector3) -> void:
 	pc.cam_pitch = 0.0
 
 
+## Down at the middle of `body`, who lies there.
+func _look_down(body: RigActor) -> void:
+	var pc := inn.get(&"pc") as PlayerController
+	var at := body.global_position
+	for hb: Hurtbox in body._hurt_areas():
+		if hb.zone == &"torso":
+			at = hb.centre()
+	_face(at)
+	var eye := pc.actor.global_position + Vector3.UP * 1.5
+	pc.cam_pitch = -atan2(eye.y - at.y, maxf(Vector2(at.x - eye.x, at.z - eye.z).length(), 0.2))
+
+
+## Where a spell of his has a free way to `to`: round `n`, a little over two metres off, no wood and no other guest between.
+func _clear_line(a: RigActor, n: Node3D, to: Vector3) -> void:
+	var space := a.get_world_3d().direct_space_state
+	for ring: float in [2.4, 1.8]:
+		for k in 16:
+			var off := Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 16.0)
+			var at := _free_beside(a, Vector3(n.global_position.x, a.global_position.y, n.global_position.z), off, ring)
+			if Vector2(at.x - n.global_position.x, at.z - n.global_position.z).length() > ring + 0.8:
+				continue
+			var free := true
+			for side: float in [-0.12, 0.0, 0.12]:
+				var from := at + Vector3.UP * 1.4 + off.cross(Vector3.UP) * side
+				var q := PhysicsRayQueryParameters3D.create(from, to, 1 | RigActor.ACTOR_LAYER, [a.get_rid(), (n as CollisionObject3D).get_rid()])
+				free = free and space.intersect_ray(q).is_empty()
+			if free:
+				a.global_position = at
+				return
+	print("INFO nowhere has he a free way to ", n.get(&"key"))
+
+
 ## The free floor nearest to his own side, `stop` from `at`: no table or bench in the body, none between the two.
 func _free_beside(a: RigActor, at: Vector3, away: Vector3, stop: float) -> Vector3:
 	var space := a.get_world_3d().direct_space_state
@@ -91,14 +123,14 @@ func _free_beside(a: RigActor, at: Vector3, away: Vector3, stop: float) -> Vecto
 	q.shape = sh
 	q.exclude = [a.get_rid()]
 	q.collision_mask = a.collision_mask
-	for i in 16:
-		var to := at + away.rotated(Vector3.UP, TAU / 16.0 * float((i + 1) >> 1) * (1.0 if i % 2 == 0 else -1.0)) * stop
+	for i in 64:                       # his own distance first, then nearer, then farther: never into the wall
+		var to: Vector3 = at + away.rotated(Vector3.UP, TAU / 16.0 * float((i % 16 + 1) >> 1) * (1.0 if i % 2 == 0 else -1.0)) * stop * [1.0, 0.8, 1.25, 1.5][i / 16]
 		q.transform = Transform3D(Basis(), to + Vector3.UP * 0.95)
 		if space.intersect_shape(q, 1).is_empty():
 			print("INFO set down at turn %d" % i)
 			return to
-	print("INFO no free floor beside him")
-	return at + away * stop
+	print("INFO no free floor beside him: he stays where he is")
+	return a.global_position
 
 
 ## W held toward `to`; where a table stops him he is set down beside it, and the row says so.
@@ -315,6 +347,33 @@ func _go() -> void:
 	await _end()
 
 
+## Where `_walk` leaves him the bar may stand between them, or he in its wood: then he is put on her own side, on her floor, where a blade reaches.
+func _on_her_side(a: RigActor, her: Node3D) -> String:
+	var space := a.get_world_3d().direct_space_state
+	var sh := CapsuleShape3D.new()
+	sh.radius = 0.28
+	sh.height = 1.4
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = sh
+	q.exclude = [a.get_rid()]
+	q.collision_mask = a.collision_mask
+	var good := func(at: Vector3) -> bool:
+		q.transform = Transform3D(Basis(), at + Vector3.UP * 0.95)
+		var up := Vector3.UP * 1.0
+		return space.intersect_shape(q, 1).is_empty() and space.intersect_ray(PhysicsRayQueryParameters3D.create(at + up, her.global_position + up, 1)).is_empty()
+	var at := a.global_position
+	if absf(at.y - her.global_position.y) < 0.3 and bool(good.call(at)):
+		return "a free way"
+	for ring: float in [1.2, 1.0, 1.4, 0.8]:
+		for k in 24:
+			var to := her.global_position + Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 24.0) * ring + Vector3.UP * 0.05
+			if bool(good.call(to)):
+				a.global_position = to
+				a.velocity = Vector3.ZERO
+				return "put on her side, %.1f m" % ring
+	return "nowhere has he a free way to her"
+
+
 ## The first evening needs Marta: struck down, she lies there, and no further blow is her death (FE9).
 func _needed_here() -> void:
 	var her := _npc(&"marta")
@@ -322,7 +381,7 @@ func _needed_here() -> void:
 	var alive := func() -> bool: return (int((_bubble().get(&"store") as Object).get(&"persons")[int(her.get(&"actor_id"))].flags) & PeopleEnums.P_ALIVE) != 0
 	var said: Array = []
 	_bubble().connect(&"caption", func(t: String, _k: String) -> void: said.append(t))
-	print("INFO to Marta: ", await _walk(her.global_position, 1.3), "; she is needed for '", her.get(&"needed"), "'")
+	print("INFO to Marta: ", await _walk(her.global_position, 1.3), ", ", _on_her_side(pc.actor, her), "; she is needed for '", her.get(&"needed"), "'")
 	var down := false
 	var over := 0
 	for _i in 90:
@@ -330,6 +389,7 @@ func _needed_here() -> void:
 		pc.actor.vitals.stamina = pc.actor.vitals.max_stamina
 		if her.global_position.distance_to(pc.actor.global_position) > 1.6:
 			await _walk(her.global_position, 1.2)
+			_on_her_side(pc.actor, her)
 		_face(her.global_position)
 		if bool(her.call(&"is_down")):
 			down = true
@@ -635,9 +695,16 @@ func _round_the_table() -> void:
 
 ## Out, the journey as it was saved in her room by day (_stuck_save), and in by the door.
 func _back_in() -> bool:
-	await _leave()
-	await _key(KEY_F9)
-	await _frames(240)
+	var v := await _leave()
+	for _try in 4:                       # (F9 waits while a page is open, and outside the watch may be at him before the key)
+		if _try > 0 and ValleyLaw.of(v.session).bounty(0) == 0:      # (the journey read back knows no killing)
+			break
+		if _try > 0:
+			print("INFO F9 was not taken, he closes the page first: ", v._is_any_modal_open())
+			await _key(KEY_ESCAPE)
+		await _key(KEY_F9)
+		await _frames(240)
+		v = _launcher().active_world as LivingValley
 	return await _enter()
 
 
@@ -753,6 +820,8 @@ func _burnt_here() -> void:
 				var w: Dictionary = (b.get(&"magic") as MagicSystem).will_of(pc.actor.actor_id)
 				w["cur"] = float(w["max"])
 				await _walk(n.global_position, 2.5)
+				_clear_line(pc.actor, n, n.global_position + Vector3.UP * (0.3 if bool(n.call(&"is_down")) else 1.1))
+				await _frames(3)
 				_face(n.global_position)
 				if not bool(n.call(&"is_down")):
 					n.get(&"vitals").set(&"hp", 0.5)
@@ -908,6 +977,8 @@ func _killing() -> void:
 		if man.global_position.distance_to(pc.actor.global_position) > 1.6:
 			await _walk(man.global_position, 1.2)
 		_face(man.global_position)
+		if bool(man.call(&"is_down")):    # with others at him a cut is for one who lies there only when he looks down at them
+			_look_down(man as RigActor)
 		var id0 := pc.actor.fsm.swing_id
 		await _click()
 		swings += 1
