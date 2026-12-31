@@ -27,7 +27,7 @@ TABLE game out3 reader new won 0 of 10   [e_steps_out]
 | b, plain_reader, tell 0.5, two draughts | 9 | 2 | 1 |
 | c, plain_reader, tell 0.35, two draughts | 3 | 0 | 1 |
 | d, plain_reader, tell 0.2, two draughts | 0 | 0 | 0 |
-| e, steps_out | 10 | 5 | see TABLE |
+| e, steps_out | 10 | 5 | 0 |
 
 No cell is at the lead's 7 of 10. For the good dodger (a) the step from out2 to out3 is the whole way, 10 to 0, with the king at 32 % on average at the end; for the plain reader it is the step from out1 to out2 (tell 0.5) or his eye (out1: 9, 3, 0 for 0.5, 0.35, 0.2).
 
