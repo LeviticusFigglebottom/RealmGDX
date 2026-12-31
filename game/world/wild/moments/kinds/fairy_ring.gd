@@ -9,7 +9,9 @@ extends PlaceMoment
 enum {QUIET, BETWEEN, PLAYS, ASKS}
 
 const Room := preload("res://world/wild/moments/moment_room.gd")
+const Kit := preload("res://world/pois/bodies/y/water_kit.gd")
 const N := 12
+const F := 3.0                            # the small things are drawn so much larger than they are
 const SEAT_M := 0.42                      # so high over the grass they sit
 
 var mode := QUIET
@@ -55,8 +57,8 @@ func holder() -> int:                     # who has it now
 func _lay() -> void:
 	var caps: Array[Transform3D] = []
 	for i in N:
-		caps.append(Transform3D(Basis(Vector3.UP, float(i) * 1.7).scaled(Vector3.ONE * (0.55 + 0.05 * float(i % 3))), _seats[i]))
-	many("caps", caps, Vector2(0.6, 0.6), 0.9, func(c: PoiCanvas) -> void:
+		caps.append(Transform3D(Basis(Vector3.UP, float(i) * 1.7).scaled(Vector3.ONE * (0.6 + 0.07 * float(i % 3)) / F), _seats[i]))
+	many("caps", caps, Vector2(1.5, 1.5), 2.2, func(c: PoiCanvas) -> void:
 		_draw_cap(c))
 	if _on:
 		var none: Array[Transform3D] = []
@@ -65,9 +67,9 @@ func _lay() -> void:
 			none.append(_light(i, 0.0, true))
 		for i in 3:
 			three.append(_light(0, 0.0, false))
-		many("cool", none, Vector2(0.4, 0.4), 0.7, func(c: PoiCanvas) -> void:
+		many("cool", none, Vector2(0.8, 0.8), 2.1, func(c: PoiCanvas) -> void:
 			_draw_light(c, "crystal"))
-		many("warm", three, Vector2(0.4, 0.4), 0.7, func(c: PoiCanvas) -> void:
+		many("warm", three, Vector2(0.8, 0.8), 2.1, func(c: PoiCanvas) -> void:
 			_draw_light(c, "lamp"))
 		lamp("shine", mid_ + Vector3(0.0, 1.6, 0.0), "crystal", 0.9, 8.0)
 	else:
@@ -81,57 +83,90 @@ func _lay() -> void:
 
 
 func _small(name: String, p: Vector3, what: String) -> void:
-	var n := thing(name, p, yaw, Vector2(1.0, 1.0), 1.4, func(c: PoiCanvas) -> void:
+	var n := thing(name, p, yaw, Vector2(3.2, 2.4), 4.0, func(c: PoiCanvas) -> void:
 		_draw_small(c, what), false, hash(what))
-	n.scale = Vector3.ONE * 0.45
+	n.scale = Vector3.ONE * 0.5 / F
 
 
 ## The one that stayed.
 func _sit(p: Vector3) -> void:
-	thing("one", p + Vector3(0.0, 0.3, 0.0), yaw, Vector2(0.4, 0.4), 0.7, func(c: PoiCanvas) -> void:
-		_draw_light(c, "lamp"))
-	lamp("ones", p + Vector3(0.0, 0.6, 0.0), "lamp", 0.7, 3.5)
+	var n := thing("one", p + Vector3(0.0, 0.28, 0.0), yaw, Vector2(0.8, 0.8), 2.4, func(c: PoiCanvas) -> void:
+		_draw_light(c, PoiCanvas.BRIGHT)      # by day it burns too
+		c.flame(F * Vector3(0.0, 0.66, 0.0), 0.9))
+	n.scale = Vector3.ONE * 0.7 / F
+	lamp("ones", p + Vector3(0.25, 0.75, 0.55).rotated(Vector3.UP, yaw), "lamp", 0.9, 3.5)
 
 
 ## A light on its cap: `down` metres lower, or not to be seen.
 func _light(i: int, down: float, shown: bool) -> Transform3D:
 	var p := _seats[i] + Vector3(0.0, SEAT_M - down + 0.04 * sin(time * 2.1 + float(i)), 0.0)
-	return Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (0.9 if shown else 0.001)), p if shown else p - Vector3(0.0, 1.0, 0.0))
+	return Transform3D(Basis(Vector3.UP, TAU * float(i) / float(N) + PI).scaled(Vector3.ONE * (0.9 / F if shown else 0.001)), p if shown else p - Vector3(0.0, 1.0, 0.0))
 
 
 static func _draw_cap(c: PoiCanvas) -> void:
-	box(c, "bone", Vector3(-0.08, 0.0, -0.08), Vector3(0.08, 0.36, 0.08))
-	lump(c, "bone", Vector3(0.0, 0.5, 0.0), Vector3(0.42, 0.18, 0.42), 0.05)
+	c.taper("bone", _vox(c, F * Vector3(0.0, 0.0, 0.0)), _vox(c, F * Vector3(0.02, 0.4, 0.0)), F * 0.09 / S, F * 0.06 / S)
+	for q in 5:                                # a cap like a hat that has been sat on
+		var t := float(q) / 4.0
+		c.disc("bone", c.cx, c.cz, F * (0.4 - 0.26 * t * t) / S, c.vy(F * (0.4 + 0.2 * t)), c.vy(F * (0.4 + 0.2 * t)) + 1)
+	for q in 7:
+		var a := float(q) * 2.4
+		var r := 0.12 + 0.035 * float(q)
+		var y := 0.4 + 0.2 * sqrt(maxf(0.0, (0.4 - r) / 0.26))
+		lump(c, "hide", F * Vector3(sin(a) * r, y + 0.03, cos(a) * r), Vector3(0.12, 0.1, 0.12), 0.0)
 
 
 static func _draw_light(c: PoiCanvas, role: String) -> void:
-	lump(c, role, Vector3(0.0, 0.2, 0.0), Vector3(0.17, 0.2, 0.17), 0.0)
-	box(c, role, Vector3(-0.02, 0.44, -0.02), Vector3(0.02, 0.5, 0.02))
+	lump(c, role, F * Vector3(0.0, 0.2, 0.0), F * Vector3(0.17, 0.2, 0.17), 0.0)
+	c.taper(role, _vox(c, F * Vector3(0.0, 0.3, 0.0)), _vox(c, F * Vector3(0.0, 0.62, 0.0)), F * 0.13 / S, F * 0.015 / S)
+	for x: float in [-0.07, 0.07]:
+		box(c, "dark", F * Vector3(x, 0.2, 0.15), F * Vector3(x, 0.26, 0.17))
 
 
 static func _draw_small(c: PoiCanvas, what: String) -> void:
+	Kit.role(c, "shoe", "woad")
 	match what:
 		"slipper":
-			box(c, "accent", Vector3(-0.2, 0.0, -0.6), Vector3(0.2, 0.1, 0.6))
-			box(c, "accent", Vector3(-0.2, 0.12, 0.0), Vector3(0.2, 0.3, 0.6))
-			box(c, "dark", Vector3(-0.08, 0.12, 0.5), Vector3(0.05, 0.2, 0.6))      # through at the toe
+			_slipper(c, Vector3.ZERO)
 		"hour":
-			lump(c, "lamp", Vector3(0.0, 0.45, 0.0), Vector3(0.34, 0.45, 0.34), 0.0)
+			lump(c, "lamp", F * Vector3(0.0, 0.5, 0.0), F * Vector3(0.36, 0.5, 0.36), 0.0)
+			box(c, "plank", F * Vector3(-0.2, 0.4, 0.33), F * Vector3(0.2, 0.44, 0.38))      # and the bench in it
+			for x: float in [-0.16, 0.14]:
+				box(c, "plank", F * Vector3(x, 0.26, 0.31), F * Vector3(x + 0.03, 0.4, 0.36))
 		"laugh":
-			for q in 5:
-				var a := float(q) * 1.3
-				box(c, "lamp", Vector3(sin(a) * 0.4, 0.12 + 0.18 * float(q), cos(a) * 0.4), Vector3(sin(a) * 0.4 + 0.1, 0.2 + 0.18 * float(q), cos(a) * 0.4 + 0.1))
-			box(c, "straw", Vector3(-0.1, 0.0, -0.1), Vector3(0.1, 0.05, 0.1))
+			for q in 26:
+				var a := float(q) * 0.55
+				var r := 0.42 - 0.011 * float(q)
+				lump(c, "lamp" if q % 4 else "straw", F * Vector3(sin(a) * r, 0.08 + 0.04 * float(q), cos(a) * r), Vector3(0.13, 0.13, 0.13), 0.0)
 		"bench":
-			box(c, "plank", Vector3(-0.7, 0.4, -0.2), Vector3(0.7, 0.48, 0.2))
-			for x: float in [-0.6, 0.5]:
-				box(c, "timber", Vector3(x, 0.0, -0.15), Vector3(x + 0.1, 0.4, 0.15))
+			_draw_cap(c)
+			box(c, "plank", F * Vector3(0.6, 0.3, -0.45), F * Vector3(0.85, 0.35, 0.45))
+			box(c, "plank", F * Vector3(0.88, 0.5, -0.45), F * Vector3(0.92, 0.62, 0.45))
+			for z: float in [-0.38, 0.34]:
+				box(c, "timber", F * Vector3(0.62, 0.0, z), F * Vector3(0.68, 0.3, z + 0.05))
+				box(c, "timber", F * Vector3(0.86, 0.0, z), F * Vector3(0.91, 0.62, z + 0.05))
 		"cap_slipper":
 			_draw_cap(c)
-			box(c, "accent", Vector3(0.45, 0.0, -0.3), Vector3(0.75, 0.1, 0.5))
-			box(c, "accent", Vector3(0.45, 0.12, 0.1), Vector3(0.75, 0.24, 0.5))
+			_slipper(c, Vector3(0.72, 0.0, 0.1))
 		_:
 			_draw_cap(c)
+
+
+## For a left foot, with a heel, and through at the toe.
+static func _slipper(c: PoiCanvas, o: Vector3) -> void:
+	for q in 11:
+		var t := float(q) / 12.0
+		var z := -0.55 + 1.1 * t
+		var w := 0.13 + 0.09 * sin(t * PI * 0.9)
+		var y := 0.2 * maxf(0.0, 1.0 - t * 2.2)
+		box(c, "hide", F * (o + Vector3(-w, y, z)), F * (o + Vector3(w, y + 0.03, z + 0.08)))
+		if t < 0.6:                            # its sides, and open above
+			for x: float in [-w, w]:
+				box(c, "shoe", F * (o + Vector3(x, y + 0.04, z)), F * (o + Vector3(x, y + 0.2, z + 0.08)))
+	box(c, "shoe", F * (o + Vector3(-0.12, 0.2, -0.57)), F * (o + Vector3(0.12, 0.46, -0.54)))
+	box(c, "hide", F * (o + Vector3(-0.06, 0.0, -0.52)), F * (o + Vector3(0.06, 0.18, -0.42)))
+	lump(c, "shoe", F * (o + Vector3(0.0, 0.1, 0.3)), F * Vector3(0.23, 0.14, 0.3), 0.0)
+	lump(c, "straw", F * (o + Vector3(0.0, 0.25, 0.2)), F * Vector3(0.07, 0.05, 0.05), 0.0)
+	lump(c, "dark", F * (o + Vector3(0.06, 0.12, 0.54)), F * Vector3(0.05, 0.05, 0.05), 0.0)
 
 
 # ------------------------------------------------------------------ the key

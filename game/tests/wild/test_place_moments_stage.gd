@@ -9,6 +9,8 @@ extends SceneTree
 ##   PS4  a frame of it costs little: `near` and `spots` together, the mean over the play (microseconds)
 ##   PS5  no SCRIPT ERROR
 ##   PS7  every end of the tale, set directly (not walked to): its card, what it gives, what lies there for good after a load
+##   PS8  at the place's own spot the key is still the place's while the moment is open: its card can be opened (InteractPick itself, from eight
+##        sides, also when the body had to be laid a few steps aside); planted: a moment's spot laid on it is caught
 ##   PS6  everything it sets down is drawn; planted: one drawn outside its canvas is caught
 ## Args: kinds=<a,b> (default all), tales=<0,1,2>, seeds=<n> (default 1: so many builds of the body)
 ## Run: godot --headless --path game --script res://tests/wild/test_place_moments_stage.gd -- kinds=tor
@@ -356,6 +358,10 @@ func _play(kind: String, tale: int, key: int) -> void:
 		_gate("PS1 " + tag, false, "it lives when he is near")
 		return
 	await to_hour(p, float(consts.get("HOUR", 10.0)))
+	if tale == 0:
+		m = await _own_card(kind, m, tag)
+		if m == null:
+			return
 	if tale == 0:                                              # (walked about for a while and nothing touched)
 		await p.walk_keys(m.at(0.0, m.half.y + 2.0), 0.5, 10.0)
 		await p.frames(120)
@@ -387,6 +393,51 @@ func _play(kind: String, tale: int, key: int) -> void:
 	m = await _reload()
 	var lasts: bool = not _has(how, "after") or bool(await how.call(&"after", self, p, m))
 	_gate("PS2 " + tag, m != null and m.ended() == over and over != 0 and lasts, "after a load it is over still, and the place is another")
+
+
+## From how many of eight sides, a step and a half before the place's own spot and looking at it, the key is the place's, and whether it is so
+## from the side he comes from: [how many, from the front].
+func _own_sides(m: PlaceMoment, more: Array = []) -> Array:
+	var own := m.spot()
+	var n := 0
+	var front := false
+	for q in 8:
+		var d := Vector3(0.0, 0.0, 1.0).rotated(Vector3.UP, m.yaw + TAU * float(q) / 8.0)
+		var at := own + d * 1.5
+		var cs: Array = []
+		var at_thing := false
+		for h: Dictionary in pl.moments.candidates(at) + more:                  # as ValleyPlaces.candidates weighs them
+			var here := PlaceMoment.flat(h["pos"], at) <= maxf(ValleyPlaces.AT_THING_M, float(h["reach"]) * 0.7)
+			at_thing = at_thing or here
+			cs.append({"id": "moment", "pos": Vector3(h["pos"].x, at.y, h["pos"].z), "reach": float(h["reach"]), "fixed": true, "bias_deg": ValleyPlaces.MOMENT_DEG if here else -25.0})
+		if not at_thing:
+			cs.append({"id": "own", "pos": Vector3(own.x, at.y, own.z), "reach": 6.0, "fixed": true})
+		if String(InteractPick.choose(cs, at, -d).get("id", "")) == "own":
+			n += 1
+			front = front or q == 0
+	return [n, front]
+
+
+## The kinds that lay their things down by themselves (moment_room.gd) must keep clear of the place's own spot wherever the body has come to lie.
+func _own_card(kind: String, m: PlaceMoment, tag: String) -> PlaceMoment:
+	var got := _own_sides(m)
+	var planted := _own_sides(m, [{"pos": m.spot(), "reach": 2.4}])
+	var bad: Array[String] = []
+	if FileAccess.get_file_as_string("res://world/wild/moments/kinds/%s.gd" % kind).contains("moment_room.gd"):
+		var row: Dictionary = pl.plan_list[0]
+		for q in PoiBody.SHIFTS:
+			var d := Vector2.from_angle(TAU * float(q) / float(PoiBody.SHIFTS)) * PoiBody.SHIFT_M
+			pl.plan_list = [row.merged({"pos": Vector3(d.x, 0.0, d.y)}, true)]
+			pl.moments.drop("p1")
+			m = await moment(p, "p1")
+			var aside := _own_sides(m)
+			if int(aside[0]) < 5 or not bool(aside[1]):
+				bad.append("%d: %s" % [q, aside])
+		pl.plan_list = [row]
+		pl.moments.drop("p1")
+		m = await moment(p, "p1")
+	_gate("PS8 " + tag, int(got[0]) >= 5 and bool(got[1]) and bad.is_empty() and int(planted[0]) == 0, "at its own spot the place's card can still be opened", "%d sides of 8, front %s; laid aside: %s" % [got[0], got[1], bad])
+	return m
 
 
 ## Every end there is, also those the walkthrough does not come to. A quiet end (no title) has no card.

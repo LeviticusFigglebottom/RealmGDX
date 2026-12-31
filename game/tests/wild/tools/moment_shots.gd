@@ -3,10 +3,12 @@ extends "res://tests/wild/test_place_moments_stage.gd"
 ## three quarters and from a man's eyes at the first thing to do. Needs a display.
 ##   xvfb-run -a -s "-screen 0 960x540x24" godot --rendering-driver opengl3 --fixed-fps 60 --path game --script res://tests/wild/tools/moment_shots.gd \
 ##     -- kinds=tor [tale=0] [seed=101] [hour=] [last=<hour of the third pictures>] [noload=1: half way as it stands, not after a load] [ends=a,b] [out=<dir>]
+##        [views=1: the walkthrough's own pictures, `static func views(t, p, m)`, which stands him somewhere and calls t.view(m, name, from, to)]
 ## A picture from Mesa's llvmpipe is NOT GPU-verified: say so where you show it.
 
 var cam: Camera3D = null
 var rig: AtmosphereRig = null
+var out_dir := ""
 
 
 ## What StandIns asks for a person's body: the director's own factory, without a director.
@@ -20,6 +22,7 @@ func _run() -> void:
 		a[s.get_slice("=", 0)] = s.get_slice("=", 1)
 	var out := String(a.get("out", ProjectSettings.globalize_path("user://moments")))
 	DirAccess.make_dir_recursive_absolute(out)
+	out_dir = out
 	root.size = Vector2i(960, 540)
 	rig = AtmosphereRig.new()
 	root.add_child(rig)
@@ -43,6 +46,9 @@ func _run() -> void:
 			print("FAIL no moment lives at ", kind)
 			continue
 		await to_hour(p, float(a.get("hour", how.get_script_constant_map().get("HOUR", 10.0))))
+		if a.has("views"):
+			await how.call(&"views", self, p, m)
+			continue
 		await _shots(m, out.path_join(kind + "_1"))
 		await how.call(&"wrong", self, p, m)
 		pl.card = {}
@@ -85,7 +91,26 @@ func _floor() -> void:
 	lv.add_child(mi)
 
 
+## A picture of a walkthrough's own: `name` with its kind and tale before it.
+func view(m: PlaceMoment, name: String, from: Vector3, to: Vector3, fov := 65.0) -> void:
+	await _stands(m)
+	await _shot(fov, from, to, out_dir.path_join("%s_t%d_%s.jpg" % [m.kind, m.tale, name]))
+
+
 func _shots(m: PlaceMoment, name: String) -> void:
+	await _stands(m)
+	var tall := PoiBody.tall_m(m.kind)
+	var r := maxf(m.half.length(), tall * 0.8)
+	var mid3 := m.over(0.0, tall * 0.35, 0.0)
+	await _shot(45.0, mid3 + (Vector3(0.6, 0.4, 1.0).normalized() * r * 1.9).rotated(Vector3.UP, m.yaw), mid3, name + "_whole.jpg")
+	var ss := m.spots()
+	var at_: Vector3 = ss[0]["at"] if not ss.is_empty() else lv.player_actor.global_position
+	var back := Vector3(1.2, 0.0, 3.2).rotated(Vector3.UP, m.yaw)
+	await _shot(65.0, at_ + back + Vector3(0, 1.75, 0), at_ + Vector3(0, 0.9, 0), name + "_eye.jpg")
+
+
+## The hour in the sky, the body and the people grown.
+func _stands(m: PlaceMoment) -> void:
 	var h := ValleyPlaces.hour(lv)
 	rig.set_hour(h, true)
 	lv.world.overworld.set_night(rig.get_night_factor(), true)
@@ -98,14 +123,6 @@ func _shots(m: PlaceMoment, name: String) -> void:
 		if i >= 40 and pl.bodies.is_settled("p1") and pl.bodies._busy.is_empty():
 			break
 		OS.delay_msec(4)
-	var tall := PoiBody.tall_m(m.kind)
-	var r := maxf(m.half.length(), tall * 0.8)
-	var mid3 := m.over(0.0, tall * 0.35, 0.0)
-	await _shot(45.0, mid3 + (Vector3(0.6, 0.4, 1.0).normalized() * r * 1.9).rotated(Vector3.UP, m.yaw), mid3, name + "_whole.jpg")
-	var ss := m.spots()
-	var at_: Vector3 = ss[0]["at"] if not ss.is_empty() else lv.player_actor.global_position
-	var back := Vector3(1.2, 0.0, 3.2).rotated(Vector3.UP, m.yaw)
-	await _shot(65.0, at_ + back + Vector3(0, 1.75, 0), at_ + Vector3(0, 0.9, 0), name + "_eye.jpg")
 
 
 func _shot(fov: float, at: Vector3, to: Vector3, path: String) -> void:

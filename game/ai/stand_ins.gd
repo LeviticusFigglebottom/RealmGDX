@@ -72,6 +72,18 @@ func move_person(id: String, at: Vector3, yaw: float, mps: float) -> void:
 		rig.rotation.y = yaw
 
 
+## Whoever is moved goes sideways at so many metres a second (more than 0: to the left): people who dance look at one another, not where they go.
+func step_aside(id: String, mps: float) -> void:
+	if _people.has(id):
+		_people[id]["side"] = mps
+
+
+## They sit on what stands there, or get up again.
+func seat(id: String, on := true) -> void:
+	if _people.has(id):
+		_people[id]["sit"] = &"sit" if on else &""
+
+
 func drop_person(id: String) -> void:
 	var w: Dictionary = _people.get(id, {})
 	if w.is_empty():
@@ -235,8 +247,10 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 	if not rig.visible or (d > POSE_FAR_M and _tick % 3 != 0):
 		return
 	var mps := float(w.get("mps", 0.0))
-	(w["anim"] as RigAnimator).speed = mps
-	(w["anim"] as RigAnimator).local_vel = Vector3(0.0, 0.0, mps)
+	var side := float(w.get("side", 0.0))
+	(w["anim"] as RigAnimator).speed = maxf(absf(mps), absf(side))
+	(w["anim"] as RigAnimator).local_vel = Vector3(side, 0.0, mps)
+	(w["anim"] as RigAnimator).sit = w.get("sit", &"")
 	(w["anim"] as RigAnimator).heading = float(w["yaw"])
 	var due := rig.pose_due(float(w["owed"]))
 	w["owed"] = 0.0

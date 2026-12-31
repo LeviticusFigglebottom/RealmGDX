@@ -1,6 +1,6 @@
 {
  "doc": "The fairy ring: hunt the slipper by night. out_m: so far before the body its trodden place lies; ring_m: how wide the twelve sit; steps: how often it is passed on in a round, and up to five more; beat_s: how long each has it, for each round; look_s: so long after the bells stop one still sees who has it; duck_m: how much lower that one sits. need of rounds found and it is his. Liars (from the third round) are warm too, but do not duck. middle_m: so near the middle he must stay while it goes round; lost_m: so far off he has left them. prize: what it is (slipper, hour, laugh). An end's stays: what stands where he stood (slipper, bench, cap_slipper, or a cap), and on it sits the one light that stayed.",
- "hours": [20.0, 5.0], "out_m": [6.5, 8.5, 11.0], "ring_m": 3.8, "steps": 9, "beat_s": [0.7, 0.58, 0.5, 0.44, 0.4], "look_s": 0.9, "duck_m": 0.24, "need": 3, "rounds": 5, "middle_m": 1.9, "lost_m": 11.0, "prize": "slipper",
+ "hours": [20.0, 5.0], "out_m": [6.5, 8.5, 11.0], "ring_m": 3.8, "steps": 9, "beat_s": [0.7, 0.58, 0.5, 0.44, 0.4], "look_s": 0.9, "duck_m": 0.22, "need": 3, "rounds": 5, "middle_m": 1.9, "lost_m": 11.0, "prize": "slipper",
  "cues": {"bells": "pl_fey_bells_1", "step": "pl_glass_ping_1", "found": "pl_fey_bells_2", "laughs": "pl_laugh_far_1"},
  "said": "People say that they play at something out there by the ring, of a night, and that they are always one short.",
  "words": {
