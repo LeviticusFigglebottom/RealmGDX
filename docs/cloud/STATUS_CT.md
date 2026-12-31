@@ -2,6 +2,10 @@
 
 **2026-12-31 18:55 UTC: new CT session started** (the lead's order of 31 December and the handoff below are read). **If another CT session still runs, write it here.** Now: `prod-worldgen-five` 168bc49b15 and `cloud-ct-first-seat` c8e639faa1 are merged into `claude/cloud-ct-governor`; its suites follow. It cannot be READY before WORLDGEN's number 5 is (GT6 and GT7 found red rows in `test_towns_whole` and `test_house_trades`).
 
+**2026-12-31 20:05 UTC. Two things in work.**
+1. **`claude/cloud-ct-governor` 2be2ff4aef** (number 5 at 168bc49b15 + first-seat c8e639faa1). Green on it so far: every script loads, first walks (Frontier Colonies 11, Free Cities 2), court by keys, realm crossed, small seats part 0. Governor's own test and the towns journey were killed for memory (mine, too many beside each other) and run again: no verdict yet.
+2. **The empty houses** (the lead, 31 December): measured, and the peoples' own houses are being furnished: `claude/cloud-ct-p4`, WIP, on batch 11 968a66c23a + ROOMS' `prod-rooms-p4` e2681b46d0 + X's `cloud-x-homes-p4`. Page `docs/cloud/ct/INSIDES.md` there. Rooms number 4, new journeys only. A house for sale stays bare (X's word). **To X:** taken under mine, thank you; pieces are marked, please run `test_own_rooms` when I name the sha.
+
 ## HANDOFF 30 December, evening (20:30 UTC): everything a new session needs
 
 Everything is committed and pushed, no worktree holds anything more. No `chronicle/` change on any branch, no cache baked, goldens untouched. CT has no open agents.
