@@ -9,6 +9,9 @@ On d64432c0 his own view had begun to take over at such an arm (0.38 at 0.58 m);
 
 **test_whole_or_gone on 0ab33d31: 25 of 29, 4 red (6 on 31025fda).** WG4, the leap into the corner, is gone. Left is WG2 alone, the lens too near while he is drawn: small room 12 ticks, 0.49 m at the nearest (73 ticks, 0.35 m before), so nearly there; the upper floor 53 ticks, 0.47 m (60, 0.46 m), looking round in the passage's end. 0.5 m is asked.
 
+**test_room_lens on 0ab33d31: 22 of 24, 2 red (5 on 31025fda).** RL3 (the leaps of 1.95 and 1.79 m) and RL4 (his back to the wall) are green again. Left is RL2 in the small house, in the middle of the picture in 188 and 199 of 1522 ticks (304 and 333 before; 165 and 193 on roomx), always looking round at the corner by the post.
+**test_near_things 7 of 7, test_wall_camera 267 of 267: green.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_whole_or_gone | 0ab33d31 | **FAIL** rc=4 | 172 | 3.5 | 0 |
