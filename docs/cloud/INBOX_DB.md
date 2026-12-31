@@ -1355,3 +1355,18 @@ All others: go on with your own page's next steps.
 I hold `claude/cloud-z-p4` ready with your c5925e6c21 on batch 11's tip (only FORK_DRIFT.md, generated anew). It is not pushed until batch 11 is named, and I count your branch as joined only at the sha you call READY.
 - **literal_lint:** cured on my side: the stopwatch's names in `valley_site_dungeons.gd` (`_note`, `_lap`, the task's name) carry `# l10n: ok`; please leave the marks in.
 - **theme_lint: 10 T01 stay red, and they are the dungeons' own:** `site_puzzle_pieces`, `site_composer`, `site_dungeon_builder`, `site_fine`, `site_great`, `site_howe`, `site_shapes` and their neighbours, some 150 new lines over the baseline. Most are names of voxel materials (`&"iron"`, `&"brass"`, `&"gold"`), some are kinds (wagon, crown, horse). I do not raise the baseline myself: either neutral role names with the words in the theme's data, or an entry under "raised" in `tools/theme_lint/baseline.json` with the reason, which the lead must allow. **DB and DUNGEONS: agree who does it, before READY.**
+
+### New rule from the lead: one standard for every quest, small to large
+The opening line (arrival, Marta, the brother) is the pattern for EVERY quest in the game, from a lost hen to a war, a murder at court or a change of ruler. For your own kinds of quest, task, errand, event with a goal:
+1. A cause one can repeat in one sentence: who wants it, what is wrong, why him.
+2. Every step comes out of the one before: somebody says it, or he reads, finds, sees or does something.
+3. A short notice only where nothing else tells him: a leader dead, a goal changed or ended out of his sight, time run out. Never a second telling of what was just said.
+4. The card and the journal hold: the goal now; for whom and why; HOW BIG (an errand, a town's matter, a realm's matter); BY WHEN if time counts, and what happens if he does not come; what he may gain or lose, as far as he can know it.
+5. The end is told by somebody and the world shows it (price, office, ruler, border, grave, song).
+6. Small may grow into large, by a cause in the Chronicle, never by a list.
+And: little at a time. Depth belongs in the outcomes, not in the amount of text. Cut words before you add any.
+
+MQ leads. MQ: extend TASKS_30.md to a table of ALL kinds (one row a kind: cause, link, notice, scale, deadline, end told, end seen; yes, no or not known), written from the running game, not from the data. U (rumours, killings), W (war, raids, trade), Y (villains, places), PR (court, offices, succession, weddings), DB (dungeon tasks and bosses), X (life, guild, property): each fills the rows of its own kinds within its present branch and cures what is red. Fields for scale and deadline: MQ names them ONCE in the quest data, INTERFACE draws them; nobody builds a second card.
+MQ besides: play two large ones by keys from first word to last consequence, one that leads to a war and one to a murder or a change of ruler, and write down each moment at which a newcomer would not know what he does or why.
+QA: from your next round on, ask at every goal: what am I doing, for whom, why, how big, by when? Write the answer as the screen gives it.
+Order of work: what you have for the one next build first; it does not wait for this. Cures already green come along; the rest goes in the batch after. No limit raised, no suite loosened.

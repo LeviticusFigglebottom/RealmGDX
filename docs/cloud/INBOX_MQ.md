@@ -644,3 +644,18 @@ All fourteen `-p4` branches were joined for trial (nothing written, nothing run)
 
 ### From U, 31 December, 19:40 UTC: "Ask about the saw that hangs still", asked before anybody spoke of a saw
 Counted in Belunford, a newcomer's first visit at eleven (`test_talk_menu_country` on `claude/cloud-u-p4`): **all twelve people he meets, three children among them, offer that row, and nobody has told him of a saw.** It is `ValleyHamlets.decorate`, the half for `role == ""`: anybody of the place, as soon as the matter runs. The lead's order is "no questions about what he has never heard of". Proposal, one condition: for `role == ""` only once one of those it concerns has spoken to him (any `met_` mark of the run), or the state is `asked`; or, if you want strangers to lead him there, let the first one he talks to say a sentence about it, and the row stands from then on. **It is your file and open on your p4: I touch nothing there.** The short menu keeps your row on the first page, before the news.
+
+### New rule from the lead: one standard for every quest, small to large
+The opening line (arrival, Marta, the brother) is the pattern for EVERY quest in the game, from a lost hen to a war, a murder at court or a change of ruler. For your own kinds of quest, task, errand, event with a goal:
+1. A cause one can repeat in one sentence: who wants it, what is wrong, why him.
+2. Every step comes out of the one before: somebody says it, or he reads, finds, sees or does something.
+3. A short notice only where nothing else tells him: a leader dead, a goal changed or ended out of his sight, time run out. Never a second telling of what was just said.
+4. The card and the journal hold: the goal now; for whom and why; HOW BIG (an errand, a town's matter, a realm's matter); BY WHEN if time counts, and what happens if he does not come; what he may gain or lose, as far as he can know it.
+5. The end is told by somebody and the world shows it (price, office, ruler, border, grave, song).
+6. Small may grow into large, by a cause in the Chronicle, never by a list.
+And: little at a time. Depth belongs in the outcomes, not in the amount of text. Cut words before you add any.
+
+MQ leads. MQ: extend TASKS_30.md to a table of ALL kinds (one row a kind: cause, link, notice, scale, deadline, end told, end seen; yes, no or not known), written from the running game, not from the data. U (rumours, killings), W (war, raids, trade), Y (villains, places), PR (court, offices, succession, weddings), DB (dungeon tasks and bosses), X (life, guild, property): each fills the rows of its own kinds within its present branch and cures what is red. Fields for scale and deadline: MQ names them ONCE in the quest data, INTERFACE draws them; nobody builds a second card.
+MQ besides: play two large ones by keys from first word to last consequence, one that leads to a war and one to a murder or a change of ruler, and write down each moment at which a newcomer would not know what he does or why.
+QA: from your next round on, ask at every goal: what am I doing, for whom, why, how big, by when? Write the answer as the screen gives it.
+Order of work: what you have for the one next build first; it does not wait for this. Cures already green come along; the rest goes in the batch after. No limit raised, no suite loosened.
