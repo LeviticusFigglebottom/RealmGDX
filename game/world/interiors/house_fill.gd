@@ -292,6 +292,8 @@ func _read(from: Vector3i, only: bool) -> bool:
 			break
 	if start.x < 0:
 		return false
+	var low := PackedByteArray()                      # a bed one could step over: no way, but open to the eye
+	low.resize(nx * nz)
 	var at := PackedInt32Array()
 	at.resize(nx * nz)
 	at.fill(-999)
@@ -311,6 +313,7 @@ func _read(from: Vector3i, only: bool) -> bool:
 				continue
 			for y3: int in ways[m.x + nx * m.y]:
 				if absi(y3 - here) <= STEP and (absi(y3 - sy) <= STEP if only else true):
+					low[m.x + nx * m.y] = 1 if _on_a_thing(m, y3) else 0
 					at[m.x + nx * m.y] = y3
 					q.append(m)
 					break
@@ -326,9 +329,9 @@ func _read(from: Vector3i, only: bool) -> bool:
 	for z2 in nz:
 		for x2 in nx:
 			var i := x2 + nx * z2
-			stand[i] = 1 if at[i] > -999 else 0
+			stand[i] = 1 if at[i] > -999 and low[i] == 0 else 0
 			roofed[i] = 1 if at[i] > -999 and absi(at[i] - level) <= STEP and at[i] != sky[i] else 0      # (a throne one can climb is no open floor)
-			place[i] = 1 if at[i] == level and sky[i] != level else 0
+			place[i] = 1 if at[i] == level and sky[i] != level and low[i] == 0 else 0
 			if stand[i] == 0 and f.filled(x2 * E, level + 6, z2 * E) and f.filled(x2 * E, level + 9, z2 * E):
 				wall[i] = 1 if f.filled(x2 * E, level + 22, z2 * E) else 2      # 2: a window in it, or a low one
 	_walk = _sums(stand)
@@ -342,7 +345,7 @@ func _read(from: Vector3i, only: bool) -> bool:
 				if c3.x >= 0 and c3.x < nx and c3.y >= 0:
 					kept[c3.x + nx * c3.y] = 1
 		if f.hearth.x >= 0:
-			_keep(Vector2i(f.hearth.x, f.hearth.z) / E, FIRE)
+			_keep(Vector2i(f.hearth.x, f.hearth.z) / E, FIRE - 2)
 		for u: Array in f.uses:
 			for t: Array in u[1]:
 				_keep(Vector2i(int(t[0]), int(t[1])) / E, USE)
@@ -351,6 +354,8 @@ func _read(from: Vector3i, only: bool) -> bool:
 	kept_hard = kept.duplicate()                      # stairs may stand where a table may not
 	if not only:
 		_keep(Vector2i(int(d[0]), int(d[2])) / E, DOOR + 2)
+		if f.hearth.x >= 0:
+			_keep(Vector2i(f.hearth.x, f.hearth.z) / E, FIRE)
 	for ft: Array in feet:
 		if absi(int(ft[0]) - level) <= STEP:
 			_keep((ft[1] as Rect2i).get_center(), WIDE + FOOT)      # past its corners too: a body comes from the side
@@ -372,6 +377,17 @@ func _read(from: Vector3i, only: bool) -> bool:
 			if got[gx + nx * gz] == 1:
 				_must.append(Vector2i(gx, gz))
 	return true
+
+
+## A bed is low enough to be stepped on, and is no way all the same.
+func _on_a_thing(c: Vector2i, y: int) -> bool:
+	if not is_instance_valid(f.pieces):
+		return false
+	var i := int(f.pieces.owner.get(Vector3i(c.x * E, y - 1 + CultureForms.Y0, c.y * E), -1))
+	if i < 0:
+		return false
+	var kind := String(f.pieces.list[i]["kind"])
+	return kind not in RoomPieces.FLAT and kind != "stairs"
 
 
 func _keep(c: Vector2i, r: int) -> void:

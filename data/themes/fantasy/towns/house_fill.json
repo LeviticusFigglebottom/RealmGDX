@@ -30,7 +30,7 @@
    "pieces": ["candles", "bench", "barrels", "shelf", "bench", "chest", "lampstand"]
   },
   "saddle_house": {
-   "pieces": ["low_table", "bed", "jars", "shelf", "arms", "cushions", "sacks", "basket"]
+   "pieces": ["low_table", "bed", "jars", "shelf", "arms", "cushions", "sacks", "basket", "stool", "lampstand"]
   },
   "spirit_house": {
    "pieces": ["candles", "cushions", "jars", "chest", "lampstand"]
