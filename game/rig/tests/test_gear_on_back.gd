@@ -3,12 +3,18 @@ extends SceneTree
 ## and riding, for every long weapon and every shield, in shirt, mail, plate and cloak, on short and tall.
 ##   GB1  no thing on the back, and none at the hip, is further than GAP from the drawn body (skin, clothes, cloak) anywhere
 ##   GB2  nor does it hang by one end only: over the trunk its middle stands off no further than STANDS
-## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_gear_on_back.gd [-- only=a,b state=run table=1]
+##        (both from him or from what lies between, the bow under a board, the board under a crossbow)
+##   GB3  a board lies on him as it did after what hung under it is taken and hung again, and wherever he put it away:
+##        sitting, in the saddle or at a run
+##   GB4  and it is on his back: never further off him than BOARD, whatever hangs there beside it
+## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_gear_on_back.gd [-- only=a,b state=run table=1 plant=1]
+## plant=1: a crossbow is laid like a sword, on edge, its lath straight out of his back. Must fail.
 
 const Sheet := preload("res://tools/motion/stand_sheet.gd")
 const DT := 1.0 / 60.0
 const GAP := 0.06                  # m between a thing and the body, at the nearest place of the two
 const STANDS := 0.12               # m, the middle of what is before the trunk
+const BOARD := 0.20
 const CELL := 0.02
 const PLACES := {&"arms_back": 0, &"stow_back": 0, &"arms_back_l": 0, &"shield_back": 0, &"arms_hip": 1, &"stow_hip": 1, &"arms_hip_r": -1, &"buckler_belt": 1}
 
@@ -43,6 +49,7 @@ var _bad := 0
 var _only := PackedStringArray()
 var _states := PackedStringArray(STATES)
 var _table := false
+var _rows := false                 # rows=1: how far off it is at every height, for the tick a state ends on
 
 
 func _initialize() -> void:
@@ -51,6 +58,10 @@ func _initialize() -> void:
 			_only = a.substr(5).split(",")
 		elif a.begins_with("state="):
 			_states = a.substr(6).split(",")
+		elif a == "plant=1":
+			ArmsWorn.flat_crossbow = false
+		elif a == "rows=1":
+			_rows = true
 		elif a == "table=1":
 			_table = true
 	_run.call_deferred()
@@ -99,10 +110,66 @@ func _run() -> void:
 				_ok("GB1", w.gap <= GAP, "%s, %s, %s: %.1f cm off at the nearest (tick %d)" % [who, st, k, w.gap * 100.0, w.at])
 				if String(k).contains("back"):
 					_ok("GB2", w.mid <= STANDS, "%s, %s, %s: its middle %.1f cm off (tick %d), socket %s" % [who, st, k, w.mid * 100.0, w.mid_at, w.sock])
+				if String(k).begins_with("shield_back"):
+					_ok("GB4", w.off <= BOARD, "%s, %s, %s: its middle %.1f cm from his back" % [who, st, k, w.off * 100.0])
 		_get_off(a)
 		a.free()
+	if _only.is_empty() or "again" in _only:
+		await _again()
 	print("GEAR ON BACK: %d checks, %d failed" % [_n, _bad])
 	quit(1 if _bad > 0 else 0)
+
+
+## The board as it lies when it was put away standing, and after all else that may come before.
+func _again() -> void:
+	var a := Sheet.dressed(root, MAN.merged({shield = "heater_shield"}, true))
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 60000 and not a.rig._full:
+		await process_frame
+		if a.rig.figure != null:
+			a.rig._use_full(true)
+	a.rig.set_process(false)
+	if not a.rig._skeleton.is_valid():
+		a.rig._skeleton = root.get_world_3d().space
+	var board := a.rig.held(&"weapon_l")
+	var put := func(away: bool) -> void:
+		a.rig.stowed = away
+		a.anim.stowed = away
+		a.rig.sling(&"")
+	_enter(a, "stand")
+	put.call(true)
+	var first := board.transform
+	for st: String in ["run", "sit", "swim", "gallop"]:
+		put.call(false)
+		_enter(a, st)
+		for f in 90:
+			_step(a, st, f)
+			a.rig.sync_skin(DT)
+		put.call(true)
+		for f in 30:                       # (and what it leans now does not come into it when it is laid anew)
+			_step(a, st, 90 + f)
+			a.rig.sync_skin(DT)
+		put.call(false)
+		put.call(true)
+		_ok("GB3", _apart(first, board.transform) < 0.01, "put away while he is at \"%s\": %.1f cm from where it hung" % [st, _apart(first, board.transform) * 100.0])
+	_enter(a, "stand")
+	for back: String in ["great_dane_axe", "recurve_bow", "crossbow"]:
+		ArmsWorn.hang(a.rig, [GearHolds.make(back)], a.weapon)
+		var over := board.transform
+		put.call(false)
+		put.call(true)
+		_ok("GB3", _apart(over, board.transform) < 0.01, "%s hung under it: %.1f cm from where a board laid over it hangs" % [back, _apart(over, board.transform) * 100.0])
+		ArmsWorn.hang(a.rig, [], a.weapon)
+		_ok("GB3", _apart(first, board.transform) < 0.01, "%s taken from under it: %.1f cm from where it hung" % [back, _apart(first, board.transform) * 100.0])
+	_get_off(a)
+	a.free()
+
+
+func _apart(a: Transform3D, b: Transform3D) -> float:
+	var most := 0.0
+	for p: Vector3 in [Vector3.ZERO, Vector3(0.3, 0.0, 0.0), Vector3(0.0, 0.4, 0.0), Vector3(0.0, -0.4, 0.0)]:
+		most = maxf(most, (a * p).distance_to(b * p))
+	return most
 
 
 func _enter(a: RigActor, st: String) -> void:
@@ -260,7 +327,9 @@ func _thing(it: Node3D) -> PackedVector3Array:
 func _look(rig: VoxelRig, worst: Dictionary, f: int) -> void:
 	var body := PackedVector3Array()
 	var maps := {}
-	for place: StringName in PLACES:
+	var order: Array = PLACES.keys()
+	order.sort_custom(func(p: StringName, q: StringName) -> bool: return _lies(rig, p) < _lies(rig, q))
+	for place: StringName in order:
 		var at := rig.sockets.get(place) as Node3D
 		if at == null or at.get_child_count() == 0:
 			continue
@@ -279,16 +348,28 @@ func _look(rig: VoxelRig, worst: Dictionary, f: int) -> void:
 				var c := Vector2i(roundi((q.x if side == 0 else q.z) / CELL), roundi(q.y / CELL))
 				map[c] = maxf(map.get(c, -INF), out)
 			maps[side] = map
+			if side == 0:
+				maps["his back"] = map.duplicate()
 		for it: Node3D in at.get_children():
 			if it.is_queued_for_deletion():
 				continue
 			var x := at.transform * it.transform
 			var here := {}
+			var outer := {}
 			for p in _thing(it):
 				var q := x * p
 				var out := -q.z if side == 0 else q.x * side
 				var c := Vector2i(roundi((q.x if side == 0 else q.z) / CELL), roundi(q.y / CELL))
 				here[c] = minf(here.get(c, INF), out)
+				outer[c] = maxf(outer.get(c, -INF), out)
+			if _rows and f % 145 == 0 and f > 0:
+				var by := {}
+				for c: Vector2i in here:
+					if (maps[side] as Dictionary).has(c) and maps[side][c] > 0.0 and here[c] - maps[side][c] < (by.get(c.y, [INF]) as Array)[0]:
+						by[c.y] = [here[c] - maps[side][c], maps[side][c], c.x]
+				var ys: Array = by.keys()
+				ys.sort()
+				print("ROWS %s %s: %s" % [place, GearHolds.model(it), " ".join(ys.map(func(y: int) -> String: return "%d:%.0f(%.0f@%d)" % [y * 2, by[y][0] * 100.0, by[y][1] * 100.0, by[y][2] * 2]))])
 			var gaps := PackedFloat32Array()
 			var gap := INF
 			for c: Vector2i in here:
@@ -297,14 +378,32 @@ func _look(rig: VoxelRig, worst: Dictionary, f: int) -> void:
 					gap = minf(gap, d)
 					if side == 0 and c.y * CELL > 0.0:
 						gaps.append(d)
+			var far := PackedFloat32Array()
+			if side == 0:
+				for c: Vector2i in here:
+					var him: float = (maps["his back"] as Dictionary).get(c, -1.0)
+					if him > 0.0 and c.y * CELL > 0.0:
+						far.append(here[c] - him)
+				far.sort()
+				for c: Vector2i in outer:              # (what hangs over it lies on it)
+					maps[side][c] = maxf((maps[side] as Dictionary).get(c, -INF), outer[c])
 			gaps.sort()
 			var mid := gaps[gaps.size() / 2] if not gaps.is_empty() else 0.0
 			var key := "%s %s" % [place, it.get_meta(&"shield_kind", it.get_meta(&"archetype", it.name))]
-			var w: Dictionary = worst.get_or_add(key, {gap = -INF, at = 0, mid = -INF, mid_at = 0, sock = Vector3.ZERO})
+			var w: Dictionary = worst.get_or_add(key, {gap = -INF, at = 0, mid = -INF, mid_at = 0, off = -INF, sock = Vector3.ZERO})
 			if gap > w.gap:
 				w.gap = gap
 				w.at = f
+			w.off = maxf(w.off, far[far.size() / 2] if not far.is_empty() else 0.0)
 			if mid > w.mid:
 				w.mid = mid
 				w.mid_at = f
 				w.sock = (at.position - (at.get_meta(&"seat", at.position) as Vector3)).snappedf(0.01)
+
+
+## Which lies nearer to him.
+func _lies(rig: VoxelRig, place: StringName) -> int:
+	var at := rig.sockets.get(place) as Node3D
+	if at != null and at.get_children().any(func(n: Node) -> bool: return GearHolds.model(n) == "crossbow"):
+		return 10 if ArmsWorn.flat_crossbow else 0
+	return [&"arms_hip", &"stow_hip", &"arms_hip_r", &"buckler_belt", &"arms_back", &"stow_back", &"arms_back_l", &"shield_back"].find(place)

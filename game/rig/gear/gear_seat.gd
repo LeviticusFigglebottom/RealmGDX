@@ -336,7 +336,10 @@ static func _ends(it: Node3D) -> PackedVector3Array:
 	if not it.has_meta(&"ends") or it.get_meta(&"ends_as") != it.transform:
 		var box := ArmsWorn._box(it)
 		var c := box.get_center()
-		it.set_meta(&"ends", PackedVector3Array([it.transform * Vector3(c.x, box.position.y, c.z), it.transform * Vector3(c.x, box.end.y, c.z)]))
+		if ArmsWorn.lies_flat(it):
+			it.set_meta(&"ends", PackedVector3Array([it.transform * Vector3(c.x, c.y, box.position.z), it.transform * Vector3(c.x, c.y, box.end.z)]))
+		else:
+			it.set_meta(&"ends", PackedVector3Array([it.transform * Vector3(c.x, box.position.y, c.z), it.transform * Vector3(c.x, box.end.y, c.z)]))
 		it.set_meta(&"ends_as", it.transform)
 	return it.get_meta(&"ends")
 
