@@ -123,9 +123,8 @@ func _go() -> void:
 	for row: Array in [[Vector2i(1600, 900), 1.0], [Vector2i(AccessibilityLive.smallest_canvas(1.75)), 1.75]]:
 		await h.set_row(row[1], row[0])
 		(h.vp.get_parent() as Control).size = Vector2(row[0])
-		tc.set(&"text_scale", row[1])
-		tc.call(&"_build")
 		await h.settle(4)
+		h.ok(is_equal_approx(float(tc.get(&"text_scale")), row[1]), "TK7 it takes the letters' size from his settings")
 		var p := tc.get(&"panel") as Control
 		var r := p.get_global_rect()
 		var screen := Rect2(Vector2.ZERO, Metrics.canvas_size(h.vp))
@@ -135,8 +134,6 @@ func _go() -> void:
 		h.ok(tc.visible and screen.encloses(r) and whole, "TK7 %s at %.2f: %s stands whole on %s" % [str(row[0]), row[1], str(r), str(screen.size)])
 	await h.set_row(1.0, Vector2i(1600, 900))
 	(h.vp.get_parent() as Control).size = Vector2(1600, 900)
-	tc.set(&"text_scale", 1.0)
-	tc.call(&"_build")
 	await h.settle(3)
 
 	# TK5

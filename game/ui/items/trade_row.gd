@@ -9,6 +9,7 @@ var price := ""
 var weight := ""
 var left := 1                         # how many are still in this pile (0: all of them lie on the counter)
 var quiet := false                    # he will not take it
+var instead := ["", ""]               # said in place of the price: all on the counter, not wanted
 var scale_t := 1.0
 var _body: Font
 
@@ -31,7 +32,10 @@ func _draw() -> void:
 	if chosen or hot:
 		draw_rect(r, Color(ink.r, ink.g, ink.b, 0.17 if hot else 0.09))
 		draw_rect(r, Color(ink.r, ink.g, ink.b, 0.8 if hot else 0.35), false, 1.5)
-	var dim := 0.42 if quiet or left <= 0 else 1.0
+	var laid := left <= 0 and not quiet
+	if laid:                              # it lies on the counter: marked, not greyed like what he will not take
+		draw_rect(Rect2(r.position, Vector2(3.0, r.size.y)), Art.accent(MATERIAL))
+	var dim := 0.42 if quiet else 1.0
 	var box := Rect2(6.0, (size.y - px) * 0.5, px, px)
 	draw_style_box(Art.slice(MATERIAL + "/recess", {scale = 0.6}), box)
 	var t := GearIcon.tex(icon_key)
@@ -45,11 +49,16 @@ func _draw() -> void:
 	var col := Color(ink, dim)
 	var right := size.x - 10.0
 	var base := size.y * 0.5 + fs * 0.34
-	if price != "":
+	var word := String(instead[0]) if laid else (String(instead[1]) if quiet else "")
+	if word != "":
+		var w := _body.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x
+		draw_string(_body, Vector2(right - w, base), word, HORIZONTAL_ALIGNMENT_LEFT, -1, small, Art.accent(MATERIAL) if laid else Color(ink, 0.62))
+		right -= w + 10.0
+	elif price != "":
 		var w := _body.get_string_size(price, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		draw_string(_body, Vector2(right - w, base), price, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Art.accent(MATERIAL), dim))
 		right -= maxf(w, fs * 1.8) + 10.0
-	if weight != "" and size.x > 270.0:
+	if weight != "" and word == "" and size.x > 270.0:
 		var w := _body.get_string_size(weight, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x
 		draw_string(_body, Vector2(right - w, base), weight, HORIZONTAL_ALIGNMENT_LEFT, -1, small, Color(ink, 0.6 * dim))
 		right -= maxf(w, small * 2.6) + 8.0

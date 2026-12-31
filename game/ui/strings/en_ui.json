@@ -9581,6 +9581,8 @@
     "items.trade_window.how_many": "How many of {n}?",
     "items.trade_window.all_of_them": "All",
     "items.trade_window.lay_down": "Lay down",
+    "items.trade_window.on_counter": "on the counter",
+    "items.trade_window.not_wanted": "won't take it",
     "items.trade_window.look": "Look at a thing to see it here. A click lays it on the counter.",
     "items.trade_window.he_asks": "Price: {money}.",
     "task_card.begun": "A new task",

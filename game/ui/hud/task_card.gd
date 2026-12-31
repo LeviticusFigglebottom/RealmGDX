@@ -27,6 +27,7 @@ const KIND_WORDS := {&"begun": "task_card.begun", &"moved": "task_card.moved", &
 const CLOSE_ACTIONS: Array[StringName] = [&"menu_back", &"ui_cancel", &"pause"]
 
 var text_scale := 1.0
+var _letters := 1.0                  # the size drawn: his own, or the largest at which the whole text stands on a low screen
 var held := Callable()               # () -> bool: a fight, a talk or a page is on; unset: never
 var chime := Callable()              # () -> void
 var panel: PanelContainer = null
@@ -77,6 +78,12 @@ func forget() -> void:
 	_end()
 
 
+## The letters' size has changed under a card that is up.
+func redraw_card() -> void:
+	if visible:
+		_build()
+
+
 func close() -> void:
 	if not _now.is_empty():
 		_end()
@@ -123,11 +130,28 @@ func _raise() -> void:
 
 
 func _build() -> void:
+	_letters = text_scale
+	_write()
+	while _letters > 1.0 and _tall() > _room():
+		_letters = maxf(1.0, _letters - 0.125)
+		_write()
+	_lay.call_deferred()
+
+
+func _tall() -> float:
+	return panel.get_combined_minimum_size().y
+
+
+func _room() -> float:
+	return Metrics.safe_rect(Metrics.canvas_size(get_viewport())).size.y if is_inside_tree() else INF
+
+
+func _write() -> void:
 	_glyphs = KeyCap.glyph_stamp()
 	if panel != null:
 		remove_child(panel)
 		panel.queue_free()
-	theme = Art.theme("manuscript", text_scale)
+	theme = Art.theme("manuscript", _letters)
 	panel = PanelContainer.new()
 	panel.name = "Card"
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -156,10 +180,9 @@ func _build() -> void:
 		var caps: PackedStringArray = KeyCap.action_caps(part[0], pad)
 		if caps.is_empty():
 			continue
-		foot.add_child(KeyCap.new(caps[0], Metrics.text_scale(text_scale), 13.0))
+		foot.add_child(KeyCap.new(caps[0], Metrics.text_scale(_letters), 13.0))
 		foot.add_child(_line(ScreenWords.w(part[1]), &"SubtitleLabel", &"Word", false))
 	_lay()
-	_lay.call_deferred()
 
 
 func _line(words: String, kind: StringName, p_name: StringName, wraps := true) -> Label:
@@ -170,7 +193,7 @@ func _line(words: String, kind: StringName, p_name: StringName, wraps := true) -
 	if kind != &"":
 		l.theme_type_variation = kind
 	else:
-		l.add_theme_font_size_override(&"font_size", Metrics.font(20.0, text_scale, Metrics.FLOOR_BODY))
+		l.add_theme_font_size_override(&"font_size", Metrics.font(20.0, _letters, Metrics.FLOOR_BODY))
 	if wraps:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -185,7 +208,7 @@ func _lay() -> void:
 	var safe := Metrics.safe_rect(canvas)
 	var frame := HudLayout.frame(canvas)
 	var top := frame.position.y + TOP * frame.size.y / 836.0
-	var w := minf(WIDTH * Metrics.text_scale(text_scale), safe.size.x)
+	var w := minf(WIDTH * Metrics.text_scale(_letters), safe.size.x)
 	for _i in 6:
 		panel.custom_minimum_size.x = w
 		panel.size = Vector2(w, 0.0)
