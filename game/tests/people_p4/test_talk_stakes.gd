@@ -188,6 +188,7 @@ func _guard() -> void:
 	v.deeds_presenter.close_card()
 	talk.talk_to(int(g.get("guard", 0)))
 	var row := _row("stake:fine")
+	full = int(_row("arrest:pay").get_slice("(", 1))              # (what the talk asks: the days since may have added to it)
 	TalkStakes.planted = "won"
 	talk.choose("stake:fine")
 	TalkStakes.planted = ""

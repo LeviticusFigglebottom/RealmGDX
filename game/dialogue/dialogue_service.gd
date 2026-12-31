@@ -1055,8 +1055,15 @@ func _topic_why(player_id: int, npc: int, c: Dictionary, sess: Dictionary, lines
 	var lf: Dictionary = sess.get("last_fact", {})
 	var cause := int(lf.get("cause_event", 0))
 	var row: Dictionary = store.info_row(npc, cause)
-	if cause != 0 and not row.is_empty():
-		c.fact = Ctx.fact(store, npc, store.info_row(npc, int(lf.event)), player_id, grammar)
+	var known: Dictionary = Ctx.fact(store, npc, store.info_row(npc, int(lf.event)), player_id, grammar) if cause != 0 and not row.is_empty() else {}
+	var of: Dictionary = known.get("cause", {})
+	var who_and_whom := String(of.get("kind", "")).begins_with("deed.") and not [0, npc].has(int(of.get("agent_id", 0))) and int(of.get("victim_id", 0)) != 0
+	if not of.is_empty() and not who_and_whom:       # a thing nobody did to anybody by name: whole sentences for the kind, or nothing known
+		c.fact = known
+		var sym := "why.event" if grammar.has_symbol("why.event") and grammar.any_holds("why.event", c) else "why.guess.default"
+		_line(lines, npc, _say(c, sym, _seed(npc, "why", cause), player_id), "why")
+	elif not of.is_empty():
+		c.fact = known
 		_line(lines, npc, _say(c, "why.known", _seed(npc, "why", cause), player_id), "why")
 	else:
 		var g := "why.guess.default"

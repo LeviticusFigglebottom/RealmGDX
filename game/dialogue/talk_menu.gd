@@ -304,9 +304,9 @@ func _worded(ctx: Dictionary, now: Dictionary, r: Dictionary, ru: Dictionary) ->
 	return {"id": r["id"], "label": label, "order": int(ru.get("order", 5)), "at": (now["offers"] as Array).find(r), "group": String(ru.get("group", "")), "news": bool(ru.get("news", false))}
 
 
-## One try a day at what it is about (the row's own words name it).
+## One try a day at what it is about (the row's own words name it; not the price behind them, which moves with what they think of him).
 static func _stake_key(id: String, r: Dictionary) -> String:
-	return "%s|%d" % [id, String(r.get("label", "")).hash()]
+	return "%s|%d" % [id, String(r.get("label", "")).get_slice(" (", 0).hash()]
 
 
 func _at_stake(ctx: Dictionary, id: String) -> bool:

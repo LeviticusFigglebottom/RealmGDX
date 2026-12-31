@@ -34,6 +34,10 @@ var hellos: Array = []       # the plain greetings, in the order he heard them
 var longest: Array = []      # the page with the most to read (for whoever draws the panel)
 
 
+const TownTalk := preload("res://dialogue/town_talk.gd")
+var raw := RegEx.create_from_string("\\b(situation|event|deed|role|job|fact)\\.[A-Za-z_]+")
+
+
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
 	OS.set_environment("REALM_REGION", "1")
@@ -78,6 +82,9 @@ func _judge(talk: ResidentTalk, who: String) -> void:
 	var words := said(talk.last_response) + rows.map(func(r: Dictionary) -> String: return "[%s]" % r["label"])
 	if " ".join(PackedStringArray(words)).length() > " ".join(PackedStringArray(longest)).length() and who != "planted":
 		longest = words
+	for w: String in words:
+		if raw.search(w) != null:
+			_wrong("MU3", [who, "a name of the program's", w])
 	var i := ids(rows)
 	if rows.size() > 6 or not (i[-1] in ["farewell", "menu:back", "topic:menu", "family:back"]):
 		_wrong("MU1", [who, i])

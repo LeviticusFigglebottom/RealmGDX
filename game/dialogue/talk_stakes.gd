@@ -159,7 +159,8 @@ static func take(tm: TalkMenu, ctx: Dictionary, id: String, offers: Array) -> Di
 			closed = not ok
 			if ok:
 				var s: Object = ctx.get("session")
-				(svc.get(&"hearing") as Dictionary)["%d:%d" % [int(ctx["pid"]), npc]] = func() -> bool: return s == null or _now(s) / 1440 == int(t["day"])
+				var w: Variant = ctx.get("world")
+				(svc.get(&"hearing") as Dictionary)["%d:%d" % [int(ctx["pid"]), npc]] = func() -> bool: return s == null or (ValleyOrientation.visible_minute(w) if is_instance_valid(w) and w is LivingValley else _now(s)) / 1440 == int(t["day"])
 				menu = svc.call(&"resume", int(ctx["pid"]), npc)
 	var words := {"cost": VoiceWords.money(cost), "Name": String((ctx["store"] as Object).call(&"first_name", npc))}
 	words["cost"] = String(words["cost"])
