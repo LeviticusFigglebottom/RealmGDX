@@ -3692,9 +3692,10 @@ func _winding(pts: PackedVector2Array, from_start: bool, node: int, next: int) -
 
 
 const GATE_AT := 0.72                  # where the gate stands in the length of a way that winds
-const BENT_M := 4.5                    # so far off the straight line to it a way goes at the least
+const BENT_M := 4.5                    # so far off the straight line to it a way goes at the least,
+const OFF_SQUARE_M := 26.0             # ... past its square: a hook on the square itself hides no gate
 
-## How far a way goes aside of the straight line from its start to the place `far` along it.
+## How far a way goes aside of the straight line from its start to the place `far` along it, once off the square.
 static func _aside(way: PackedVector2Array, far: float) -> float:
 	var on := PackedVector2Array([way[0]])
 	var at := 0.0
@@ -3705,7 +3706,12 @@ static func _aside(way: PackedVector2Array, far: float) -> float:
 			break
 	var d := _unit(float(on[-1].x) - float(on[0].x), float(on[-1].y) - float(on[0].y))
 	var most := 0.0
-	for p in on:
+	at = 0.0
+	for i2 in range(1, on.size()):
+		var p := on[i2]
+		at += on[i2 - 1].distance_to(p)
+		if at < OFF_SQUARE_M:
+			continue
 		most = maxf(most, absf((float(p.x) - float(on[0].x)) * float(d.y) - (float(p.y) - float(on[0].y)) * float(d.x)))
 	return most
 

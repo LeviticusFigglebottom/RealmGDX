@@ -1643,11 +1643,7 @@ static func build_wall(b: Build, walls: Dictionary, tr: Dictionary, ms: Array, s
 	var wr: Dictionary = (tr.get("walls", {}) as Dictionary).get(String(walls.get("type", "none")), {})
 	var g := b.g
 	var pts := PackedVector2Array()
-	for q: Dictionary in b.buildings:
-		var h := SettlementPlanner.own_half(q)
-		var p: Vector2 = q["pos"]
-		for v: Vector2 in [Vector2(h.x, h.y), Vector2(-h.x, h.y), Vector2(h.x, -h.y), Vector2(-h.x, -h.y)]:
-			pts.append(p + SettlementPlanner.in_world(q, v))
+	pts.append_array(_house_points(b))
 	for rc: Rect2 in b.grounds:
 		for v2: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y)]:
 			pts.append(v2)
@@ -1661,6 +1657,16 @@ static func build_wall(b: Build, walls: Dictionary, tr: Dictionary, ms: Array, s
 		var end := way[way.size() - 1]
 		var out_at := _crossing(first_ring, PackedVector2Array([end, end + (m["dir"] as Vector2) * 60.0]))
 		return out_at.is_empty() or not b.house_on(end, out_at[0], float(m["half_width"])))
+	var forks: Array = _forks(b, first_ring) if g.cx.design.country_rev >= RegionSwitch.TOWNED else []
+	if not forks.is_empty():
+		for fk: Array in forks:                    # a croft or two beyond it is not built
+			for q4: Dictionary in fk[2]:
+				b.buildings.erase(q4)
+		pts = _house_points(b)
+		for rc4: Rect2 in b.grounds:
+			for v4: Vector2 in [rc4.position, rc4.end, Vector2(rc4.position.x, rc4.end.y), Vector2(rc4.end.x, rc4.position.y)]:
+				pts.append(v4)
+		pts.append_array(b.yards)
 	# The wall stands off every house: where a gate's straight wings would cut one, the whole ring steps out.
 	var poly := PackedVector2Array()
 	# First on the town's side of the roads that pass (keep_side); if no such ring clears the houses, the plain one.
@@ -1670,6 +1676,10 @@ static func build_wall(b: Build, walls: Dictionary, tr: Dictionary, ms: Array, s
 		poly = hull(g, pts, float(wr.get("margin_m", 7.0)) + float(tries[0]))
 		if bool(tries[1]):
 			poly = keep_side(g, poly, pts)
+		for fk2: Array in forks:
+			var parts := split_poly(poly, fk2[0], Vector2(-(fk2[1] as Vector2).y, (fk2[1] as Vector2).x))
+			if not parts.is_empty():
+				poly = parts[0] if Geometry2D.is_point_in_polygon(g.c, parts[0]) else parts[1]
 		var ring: Array = ring_corners(g, poly, wr, ms)[0]
 		var clear := true
 		for i in ring.size():
@@ -1694,6 +1704,74 @@ static func build_wall(b: Build, walls: Dictionary, tr: Dictionary, ms: Array, s
 		var ds: Array = b.buildings.map(func(x: Dictionary) -> float: return (x["pos"] as Vector2).distance_to(g.c))
 		ds.sort()
 		b.inner_r = float(ds[int(float(ds.size()) * 0.3)])
+	return out
+
+
+static func _house_points(b: Build) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for q: Dictionary in b.buildings:
+		var h := SettlementPlanner.own_half(q)
+		var p: Vector2 = q["pos"]
+		for v: Vector2 in [Vector2(h.x, h.y), Vector2(-h.x, h.y), Vector2(h.x, -h.y), Vector2(-h.x, -h.y)]:
+			pts.append(p + SettlementPlanner.in_world(q, v))
+	return pts
+
+
+const FORK_M := 34.0                   # roads that part so near inside the wall part outside it
+const FORK_IN_M := 9.0                 # ... which stands so far to the town's side of where they do
+const FORK_HOMES := 3                  # ... if no more homes than these stand beyond
+
+## Where two roads or more part just inside the ring, each to a gate of its own a stone's throw from the next, the wall between them
+## is a loose horseshoe. The ring comes in to before the fork instead, to one gate on the one road that leads on into the town:
+## [[the place on that road, its way out, the homes that stand beyond]].
+static func _forks(b: Build, poly: PackedVector2Array) -> Array:
+	var g := b.g
+	var out: Array = []
+	var seen: Array[Vector2] = []
+	var roads: Array = g.cx.design.plan.get("roads", []).filter(func(r: Dictionary) -> bool: return SettlementPlanner.poly_dist(g.c, r["points"]) < 260.0)
+	for rd: Dictionary in roads:
+		var own: PackedVector2Array = rd["points"]
+		for j: Vector2 in [own[0], own[own.size() - 1]]:
+			if j.distance_to(g.c) < 45.0 or not Geometry2D.is_point_in_polygon(j, poly) or seen.any(func(s1: Vector2) -> bool: return s1.distance_to(j) < 2.0):
+				continue
+			seen.append(j)
+			var goes_out := 0
+			var leads_in: Array[PackedVector2Array] = []
+			for rd2: Dictionary in roads:
+				var way: PackedVector2Array = rd2["points"]
+				if SettlementPlanner.poly_dist(j, way) > 1.0:
+					continue
+				var k := Build._along(way, j)
+				var from := SettlementPlanner._cut(way, k)
+				from.reverse()
+				var back := way.duplicate()
+				back.reverse()
+				var on := SettlementPlanner._cut(back, SettlementPlanner.poly_len(way) - k)
+				on.reverse()
+				for arm: PackedVector2Array in [from, on]:
+					if arm.size() < 2 or SettlementPlanner.poly_len(arm) < 6.0:
+						continue
+					if _crossing(poly, SettlementPlanner._cut(arm, FORK_M)).is_empty():
+						leads_in.append(arm)
+					else:
+						goes_out += 1
+			if goes_out < 2 or leads_in.size() != 1:
+				continue
+			var at: Vector2 = SettlementPlanner.poly_at(leads_in[0], FORK_IN_M)[0]
+			var d := -way_dir(leads_in[0], at)
+			if d.dot(at - g.c) < 0.0:
+				continue
+			var beyond: Array = b.buildings.filter(func(q: Dictionary) -> bool:
+				var h := SettlementPlanner.own_half(q)
+				var reach := ((q["pos"] as Vector2) - at).dot(d) + absf(SettlementPlanner.in_world(q, Vector2(h.x, 0)).dot(d)) + absf(SettlementPlanner.in_world(q, Vector2(0, h.y)).dot(d))
+				return reach > -2.4)
+			if beyond.size() > FORK_HOMES or beyond.any(func(q2: Dictionary) -> bool: return String(q2["role"]) != "home"):
+				continue
+			if b.grounds.any(func(rc: Rect2) -> bool: return [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y)].any(func(v: Vector2) -> bool: return (v - at).dot(d) > -2.0)):
+				continue
+			if Array(b.yards).any(func(v2: Vector2) -> bool: return (v2 - at).dot(d) > -2.0):
+				continue
+			out.append([at, d, beyond])
 	return out
 
 

@@ -12,6 +12,7 @@ extends SceneTree
 ##   TW10 no hole is dug in a quarter's yard: nowhere is it lower than all the ground three metres round it
 ##   TW11 no scraps of the old wall: every piece of it is part of a stretch or a gate, no tower stands alone
 ##   TW12 nobody's house or yard stands in a pool, and a quay is paved to its bank
+##   TW13 no two gates side by side for two roads that part just inside them
 ##   Planted, each named: a wall over the market, a second gate, a tower gone, a gate turned, a straight way, a crane asked for as a prop.
 ##   godot --headless --path game --script res://world/settlement/tests/test_towns_whole.gd [-- only=old_empire:1,dark_age:3]
 
@@ -166,6 +167,30 @@ static func pools(d: RegionDesign, rec: Dictionary) -> Array:
 	return out
 
 
+## Two gates a stone's throw apart on two roads that part just inside them: the wall between is a loose horseshoe.
+static func forks(d: RegionDesign, rec: Dictionary) -> Array:
+	var out: Array = []
+	var gates := _gates(rec)
+	for i in gates.size():
+		for j in range(i + 1, gates.size()):
+			var a: Vector2 = gates[i]["pos"]
+			var b: Vector2 = gates[j]["pos"]
+			if a.distance_to(b) > 36.0:
+				continue
+			for ra: Dictionary in d.plan["roads"]:
+				var wa: PackedVector2Array = ra["points"]
+				if SettlementPlanner.poly_dist(a, wa) > 2.0:
+					continue
+				for rb: Dictionary in d.plan["roads"]:
+					var wb: PackedVector2Array = rb["points"]
+					if rb["id"] == ra["id"] or SettlementPlanner.poly_dist(b, wb) > 2.0:
+						continue
+					for e: Vector2 in [wa[0], wa[wa.size() - 1]]:
+						if SettlementPlanner.poly_dist(e, wb) < 1.0 and e.distance_to(a) < 34.0 and e.distance_to(b) < 34.0 and e.distance_to(rec["pos"]) < minf(a.distance_to(rec["pos"]), b.distance_to(rec["pos"])):
+							out.append("%s: two gates %.0f m apart at %s for two roads that part inside" % [rec["name"], a.distance_to(b), a.snappedf(0.1)])
+	return out
+
+
 static func scraps(rec: Dictionary) -> Array:
 	var old: Array = (rec.get("walls", []) as Array).filter(func(w: Dictionary) -> bool: return int(w.get("ring", 1)) == 2)
 	var plain: Array = old.filter(func(w: Dictionary) -> bool: return not String(w["type"]).contains("tower") and not String(w["type"]).ends_with("post"))
@@ -208,7 +233,7 @@ func _run() -> void:
 		for sd in range(1, 5):
 			for p: String in PRESETS:
 				list.append("%s:%d" % [p, sd])
-	var bad := {"TW1": [], "TW2": [], "TW3": [], "TW4": [], "TW5": [], "TW6": [], "TW8": [], "TW9": [], "TW10": [], "TW11": [], "TW12": []}
+	var bad := {"TW1": [], "TW2": [], "TW3": [], "TW4": [], "TW5": [], "TW6": [], "TW8": [], "TW9": [], "TW10": [], "TW11": [], "TW12": [], "TW13": []}
 	var seen := 0
 	var high := [0, 0]
 	var low := [0, 0]
@@ -220,7 +245,7 @@ func _run() -> void:
 			if not ["town", "city", "metropolis", "capital"].has(String(rec["tier"])):
 				continue
 			seen += 1
-			var rows := {"TW1": SettlementAudit.faults(d, rec), "TW2": twins(rec), "TW3": bare_ends(d, rec), "TW4": small_quarters(rec, r), "TW5": straight(rec), "TW6": ruled(rec), "TW8": cut_yards(rec, r), "TW9": unmade(d, rec), "TW10": holes(d, rec), "TW11": scraps(rec), "TW12": pools(d, rec)}
+			var rows := {"TW1": SettlementAudit.faults(d, rec), "TW2": twins(rec), "TW3": bare_ends(d, rec), "TW4": small_quarters(rec, r), "TW5": straight(rec), "TW6": ruled(rec), "TW8": cut_yards(rec, r), "TW9": unmade(d, rec), "TW10": holes(d, rec), "TW11": scraps(rec), "TW12": pools(d, rec), "TW13": forks(d, rec)}
 			var n := 0
 			for k: String in rows:
 				for line: Variant in rows[k]:
@@ -237,7 +262,7 @@ func _run() -> void:
 			if sample.is_empty() and _gates(rec).size() > 0 and bare_ends(d, rec).is_empty() and not bare_ends(d, _towerless(rec)).is_empty():
 				sample = [d, rec]
 	_ok("TW0", seen >= list.size() * 3 / 2, "%d towns and cities in %d journeys" % [seen, list.size()])
-	var what := {"TW1": "nothing askew, open or loose", "TW2": "no twin gates", "TW3": "the wall ends at the water in a tower", "TW4": "no quarter of a handful", "TW5": "nobody looks out of the town from the market", "TW6": "no suburb in a row", "TW8": "yards whole, quays with crane and jetty", "TW9": "somebody makes whatever stands there", "TW10": "no hole in a yard", "TW11": "no scraps of the old wall", "TW12": "no pool by a house, quays paved to the bank"}
+	var what := {"TW1": "nothing askew, open or loose", "TW2": "no twin gates", "TW3": "the wall ends at the water in a tower", "TW4": "no quarter of a handful", "TW5": "nobody looks out of the town from the market", "TW6": "no suburb in a row", "TW8": "yards whole, quays with crane and jetty", "TW9": "somebody makes whatever stands there", "TW10": "no hole in a yard", "TW11": "no scraps of the old wall", "TW12": "no pool by a house, quays paved to the bank", "TW13": "one gate before a fork"}
 	for k2: String in bad:
 		_ok(k2, (bad[k2] as Array).is_empty(), "%s: %d faults" % [what[k2], (bad[k2] as Array).size()], "; ".join(PackedStringArray(bad[k2])))
 	if high[0] > 0:
@@ -309,6 +334,26 @@ func _planted(d: RegionDesign, rec: Dictionary) -> void:
 		_ok("P10", pools(d, r10).size() >= 1, "planted: a house in a pool is named")
 	else:
 		print("     no pool within 770 m to plant a house in")
+	var forked := false
+	for ra: Dictionary in d.plan["roads"]:           # any fork of three long roads, a gate on two of them
+		var j0: Vector2 = (ra["points"] as PackedVector2Array)[0]
+		var arms: Array = []
+		for rb: Dictionary in d.plan["roads"]:
+			var wb: PackedVector2Array = (rb["points"] as PackedVector2Array).duplicate()
+			if wb[wb.size() - 1].distance_to(j0) < 0.5:
+				wb.reverse()
+			if wb[0].distance_to(j0) < 0.5 and SettlementPlanner.poly_len(wb) > 60.0:
+				arms.append(wb)
+		if arms.size() < 3:
+			continue
+		var r11 := {"name": "planted", "pos": SettlementPlanner.poly_at(arms[2], 50.0)[0], "walls": [0, 1].map(func(k8: int) -> Dictionary: return {"gate": true, "side": "gate", "pos": SettlementPlanner.poly_at(arms[k8], 14.0)[0]})}
+		if (r11["walls"] as Array).any(func(w8: Dictionary) -> bool: return (w8["pos"] as Vector2).distance_to(r11["pos"]) <= j0.distance_to(r11["pos"])):
+			continue
+		forked = true
+		_ok("P11", forks(d, r11).size() > 0, "planted: two gates before a fork are named")
+		break
+	if not forked:
+		print("     no fork in this country to plant two gates at")
 	var yards := (rec[TownQuarters.KEY] as Array).filter(func(q: Dictionary) -> bool: return (q["poly"] as PackedVector2Array).size() > 2 and String(q["by"]) == "")
 	var mid := SettlementCity.poly_mid(yards[0]["poly"])
 	var was := d.site_pads.duplicate()
