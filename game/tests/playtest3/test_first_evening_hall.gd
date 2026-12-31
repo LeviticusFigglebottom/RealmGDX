@@ -115,10 +115,16 @@ func _talk_marta(want: Array) -> Dictionary:
 	var t := ValleyTalk.of(p.v)
 	out["how"] = await p.go(a.pos, 2.2, false)
 	p.look_at(a.pos)
+	var called := ""
 	for _i in 600:
 		if t.is_open():
 			break
+		if called == "" and t.first.calling("marta_quillfeather") != "":
+			called = t.first.calling("marta_quillfeather")
+			await p.frames(20)
+			await _shot("the_call")
 		await process_frame
+	print("INFO she called: '%s'" % called)
 	out["prompt"] = p.hud_prompt()
 	await _shot("marta_calls")
 	out["by_itself"] = t.is_open()
@@ -204,6 +210,8 @@ func _up_to_his_room(fh: FlagonHall) -> void:
 		await _until(String(w[0]), func() -> bool:
 			var me: Vector3 = p.v.player_actor.global_position
 			return Vector2(me.x - at.x, me.z - at.z).length() < 0.9 and absf(me.y - at.y) < 0.7, 1.0)
+		if String(w[0]) in ["the stair's foot", "the stair's head", "the passage"]:
+			await _shot(String(w[0]).replace("the ", "").replace("'", "").replace(" ", "_"))
 	p.look_at(fh.in_hall(FlagonHall.BED_AT))
 	await p.frames(45)
 
@@ -318,10 +326,15 @@ func _go() -> void:
 		await _take_row(t, id)
 		await p.frames(40)
 	await _shot("key")
+	var aldric_here: bool = ValleyOrientation.of(p.v).aldric_in()
 	print("INFO the key: '%s'" % str(t.panel.get(&"_text").text).left(300))
 	_ok("EH5", fh.has_key(), "Marta has given him the key", p.goal())
 	await p.key("ESC")
 	await _until("the talk to close", func() -> bool: return not t.is_open(), 5.0)
+	await p.frames(90)
+	await _shot("evening_aim")
+	print("INFO the evening's aim, Ser Aldric in the hall %s: '%s'" % [aldric_here, p.goal()])
+	_ok("EH5", not aldric_here or p.goal().contains("Ask him about the crag"), "with Ser Aldric at a table the aim does not send him to bed first", p.goal())
 	await _up_to_his_room(fh)
 	await _shot("room")
 	print("INFO by the bed: '%s'" % p.hud_prompt())

@@ -155,6 +155,22 @@ func _run() -> void:
 	_ok("OL1", m.missing == "" and m.scene == "wilkin_marta" and (m.first as Array).size() <= 7 and _line().current_step_id(s) == "aldric", "Marta's own scene, and he will go", [m, _line().facts(s)])
 	await _saved("after Marta")
 
+	# of an evening he sits in the Flagon: he speaks of the crag there, and shows nobody the axe
+	var o := ValleyOrientation.of(v)
+	var al: Object = v.ai_director.residents.agent("ser_aldric")
+	var yard: Vector3 = al.pos
+	var before := o.aldric_in()
+	al.pos = FlagonDoor.of(v).hall_box().get_center()
+	var inside := o.aldric_in()
+	var ta := ValleyTalk.of(v)
+	ta.talking_key = "ser_aldric"
+	ta.talk_to(_person("ser_aldric"))
+	var here: Array = (ta.last_response.get("menu", []) as Array).map(func(m3: Dictionary) -> String: return String(m3["id"]))
+	ta.close()
+	al.pos = yard
+	await _frames(40)
+	_ok("OL2", not before and inside and here.has(TalkScenes.ROW + "axe_tomorrow") and not here.has(TalkScenes.ROW + "axe"), "in the Flagon he speaks of the crag, and the axe waits for the yard", [before, inside, here])
+
 	await _escape("ser_aldric", "aldric")
 	var a := await _talk("ser_aldric", ["dead", "able"])
 	_ok("OL2", a.missing == "" and _line().current_step_id(s) == "crag", "Ser Aldric tells him of the crag", a)

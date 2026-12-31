@@ -807,6 +807,9 @@ func _has_key(slot: int) -> bool:
 	return sf != null and sf.has_player(slot) and bool((sf.player_state(slot).get("rented_room", {}) as Dictionary).get("active", false))
 
 
+## slot -> he and Ser Aldric are both in the Flagon this evening (ValleyOrientation says so each minute; not saved).
+var aldric_seen_in := {}
+
 ## The aim now, one short sentence; "" when the line asks nothing.
 func aim(slot: int, minute_of_day: int) -> String:
 	var k := WilkinLine.aim_key(_facts(slot), current_step_id(slot), minute_of_day)
@@ -814,6 +817,8 @@ func aim(slot: int, minute_of_day: int) -> String:
 		k = "aim.flagon_day"                             # he has a bed of his own
 	elif k == "aim.flagon" and _has_key(slot):
 		k = "aim.flagon_key"
+	elif k == "aim.aldric_night" and bool(aldric_seen_in.get(slot, false)):
+		k = "aim.aldric_in"
 	return say(k) if k != "" else ""
 
 

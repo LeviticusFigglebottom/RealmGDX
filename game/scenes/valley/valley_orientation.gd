@@ -376,6 +376,7 @@ func tick(dt: float) -> void:
 	var vm := visible_minute(host)
 	if vm != _objective_min:              # the aim's words follow the hour, in the journal too
 		_objective_min = vm
+		l.aldric_seen_in[slot] = aldric_in() and _in_the_hall()
 		l.sync_objective(slot, posmod(vm, 1440))
 		if l.see_the_week(slot, vm, on_the_way(l)):
 			_log("week", "sergeant")
@@ -1023,7 +1024,16 @@ func _tick_talks(l: OrientationLine) -> void:
 
 ## Does Ser Aldric still offer to show him what to do about the axe?
 func _axe_row(l: OrientationLine) -> bool:
-	return l.fact(slot, "aldric") > 0 and WilkinLine.taken_up(l.facts(slot)) and l.current_step_id(slot) == "crag" and l.fact(slot, "lesson") < 3 and not l.is_gone(LineT.ALDRIC)
+	return l.fact(slot, "aldric") > 0 and WilkinLine.taken_up(l.facts(slot)) and l.current_step_id(slot) == "crag" and l.fact(slot, "lesson") < 3 and not l.is_gone(LineT.ALDRIC) \
+		and not aldric_in()
+
+
+## Of an evening Ser Aldric sits in the Flagon. There one can speak with him, and nobody swings an axe.
+func aldric_in() -> bool:
+	var ai := host.get(&"ai_director") as Node
+	var rs: Object = ai.get(&"residents") if ai != null else null
+	var a: Object = rs.call(&"agent", LineT.ALDRIC) if rs != null else null
+	return a != null and FlagonDoor.of(host).hall_box().has_point(a.get(&"pos"))
 
 
 var _talks_ref: WeakRef = null
@@ -1080,6 +1090,7 @@ func talk_fact(p_slot: int, name: StringName, _person_key: String) -> Variant:
 		"way_clear": return ValleyWilkin.of(host) != null and ValleyWilkin.of(host).way_clear(host)
 		"late": return WilkinLine.is_late(visible_minute(host))
 		"lives_here": return l != null and l.is_resident(p_slot)
+		"aldric_in": return aldric_in()
 		"aldric_dead": return l != null and l.is_gone(LineT.ALDRIC)
 		"maud_dead": return mounts() == null or (mounts() as ValleyMounts).master_dead()
 		"own_horse": return mounts() != null and bool(mounts().call(&"owns_horse", p_slot))
@@ -1207,6 +1218,11 @@ func goal_line() -> String:
 	if l.in_course(slot) and _in_the_yard(l):
 		return LineT.lesson_text(l.next_lesson(slot), "label", l.flavour(slot))
 	return _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))
+
+
+func _in_the_hall() -> bool:
+	var pa := host.get(&"player_actor") as Node3D
+	return pa != null and FlagonDoor.of(host).hall_box().has_point(pa.global_position)
 
 
 const YARD_M := 14.0
