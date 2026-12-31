@@ -1,7 +1,5 @@
-# Result 1231_225457_worldgen-whole8-p4_gt3 (part, 3 to come, 23:40 UTC, by GT3)
+# Result 1231_225457_worldgen-whole8-p4_gt3 (FINAL, 23:44 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try30-p4 @ 5d93e0e7e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_hamlets_whole, test_towns_whole_only_frontier_colonies_1_frontier_colonies_2_frontier_colonies_3_frontier_colonies_4, test_towns_whole_only_shattered_provinces_1_shattered_provinces_2_shattered_provinces_3_shattered_provinces_4.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 
 **test_every_script_loads green.** Mine: all five lists of test_towns_whole, test_settlement_placement, test_hamlets_whole. Free: test_house_trades, test_settlement_people, test_quarter_things, test_biome_looks. Please name what you take.
@@ -19,6 +17,8 @@ dark_age 1 to 4:
 free_cities 1 to 4:
 - `test_towns_whole: PASS`
 
+
+**FINAL. frontier_colonies, shattered_provinces, test_hamlets_whole and the free ones: superseded by 1231_234411/12/13_worldgen-r91, r92, r93-p4. test_settlement_placement green.**
 
 5 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
