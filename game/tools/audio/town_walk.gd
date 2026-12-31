@@ -6,6 +6,7 @@ extends SceneTree
 ##   REALM_WORLD_SOUND=1 godot --headless --path game --script res://tools/audio/town_walk.gd -- town=home out=DIR [secs=600] [seed=11] [voices=few] [day=market] [weather=rain] [name=NAME]
 ##   town: home (Belorgard, the first town), big (the settlement of the country with the most houses) or inn (Belorgard's
 ##   Flagon in the evening, from within, and out of its door and in again)
+##   town=inn wants REALM_ROOMS=1, as a new journey has it: the hall that stands in the town
 ##   writes walk_<name>.wav, walk_<name>.jsonl (one row a look) and walk_<name>_marks.json (name: the town, if not given); tools/audio_synth/town_report.py sums them
 ##
 ## The clock runs as in play, twenty minutes in one, from ten in the morning, and for the last three tenths from half past
@@ -150,9 +151,10 @@ func _way_home() -> Array:
 ## The Flagon's hall: its middle, its corners, out of the door and in again.
 func _way_inn() -> Array:
 	var e := FlagonDoor.of(v).entry()
-	if not FlagonDoor.of(v).own_hall() or not e.has("room_center"):
+	if not FlagonDoor.of(v).own_hall():
+		print("WALK inn: the Flagon is a scene of its own in this journey (rooms %d, %s)" % [v.session.rooms_rev, e.get("source", "no door")])
 		return []
-	var mid: Vector3 = e["room_center"]
+	var mid: Vector3 = e.get("room_center", (e["door"] as Vector3) - (e["out_dir"] as Vector3).normalized() * 4.5)
 	var od := (e["out_dir"] as Vector3).normalized()
 	var side := od.cross(Vector3.UP)
 	return [["the hall's middle", mid], ["the hall, one side", mid + side * 2.0], ["the hall, at the door", (e["door"] as Vector3) - od * 1.5], ["outside its door", (e["door"] as Vector3) + od * 3.0],
