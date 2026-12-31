@@ -8,6 +8,8 @@ taken by GT6: suites test_roll_key, test_trade_window, test_mouse_every_page, te
 
 **test_mouse_every_page on fd14ed76: 39 red, against 76ae232f nothing new and four cured:** both shops (smith and market) at the largest text can now be used and closed by mouse. The six at normal text size are the same as before (Farewell; the start choice; the photo mode twice; deaf marks on the map; the codex' 'Windmill'); T says all six pages are whole at normal size on `claude/cloud-t-p4`. The other 33 are the largest text (1.75): the hub's and ledger's pages, the Chronicle Book and Settings.
 
+**test_trade_window ends green, but with two SCRIPT ERRORs in the test itself:** test_trade_window.gd:383 asks for the `name` of something already freed ("previously freed"), in a lambda, twice. What that lambda should have checked is not checked at those two places, so the green is weaker there. An `is_instance_valid` before the name would settle it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_trade_window | fd14ed76 | pass | 60 | 3.4 | 2 |
