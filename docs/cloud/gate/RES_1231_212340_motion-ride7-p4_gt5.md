@@ -12,3 +12,6 @@ Still to come: test_horse_ground, test_ride_smooth_144, test_ride_smooth, test_r
 ```
   [FAIL] HILL: 25 degrees, sprint held -- 7.7 m/s, 7.2 cm off the ground at worst
 ```
+
+## Notes
+- **test_horse_gaits HILL, 25 degrees at a held sprint, is not mended yet: 7.2 cm off the ground at worst (57 of 58).** The row over the day, the same suite: ffce378f 0.0 cm, 65d42c3c 6.7 cm (green, just under the bound), 79712b10 8.7 cm (GT's red on ride6), 813d1425 7.2 cm. So most of it came between ffce378f and 65d42c3c, before the change of the six places; the two later commits only move it over the bound and part of the way back. The 15 degree rows are 0.0 throughout.
