@@ -435,6 +435,7 @@ func _tick_lens() -> void:
 	if lens == null:
 		lens = TalkLens.new()
 		add_child(lens)
+	(sp.others as Array).append_array(_bodies_by(sp.face, me))
 	var face: Vector3 = sp.face
 	var mine := TalkLens.face_of((me as RigActor).rig) if me is RigActor and (me as RigActor).rig != null else me.global_position + Vector3(0.0, 1.5, 0.0)
 	var speaker_changed := _shot_key == "" or _shot_speaker_key != talking_key
@@ -459,6 +460,12 @@ func _tick_lens() -> void:
 	var r := panel.panel_rect()
 	var h := lens.get_viewport().get_visible_rect().size.y
 	lens.frame(shot.at, face, float(shot.face_yaw), clampf(r.position.y / maxf(h, 1.0), 0.4, 0.9) if r.size.y > 1.0 else 0.57)
+
+
+## The heads of those with a body of their own near `face` (a companion, a wayfarer): the places' own crowds are in _speaker()'s list.
+func _bodies_by(face: Vector3, me: Node3D) -> Array:
+	return get_tree().get_nodes_in_group(&"rig_actors").filter(func(n: Node) -> bool: return n != me and n is RigActor and (n as RigActor).rig != null \
+		and (n as RigActor).is_visible_in_tree() and (n as RigActor).global_position.distance_to(face) < 5.0).map(func(n: Node) -> Vector3: return TalkLens.face_of((n as RigActor).rig))
 
 
 func _start_hold() -> void:

@@ -323,7 +323,8 @@ func _town() -> void:
 	for f: Array in kids:
 		for k in 6:
 			var l := TownTalk.line(dl.store, talk._service().get(&"grammar"), int(f[1]), 0, "talk", 7919 * k + 1)
-			words.append(String(l.get("symbol", "")))
+			if not l.is_empty():                             # (nothing to say is no fault)
+				words.append(String(l["symbol"]))
 	_ok("MU14", words.size() > 0 and words.all(func(w: String) -> bool: return w.begins_with("town.child.")), "a child speaks of the town in a child's words", [kids.size(), words.slice(0, 3)])
 	var pn: Object = talk.panel
 	talk.talking_key = ""

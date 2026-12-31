@@ -941,7 +941,7 @@ func _join_prefix(p: String, line: String, names: Array = []) -> String:
 		return p + " " + _sentence_case(line)
 	if p.ends_with("-") or p.ends_with(":") or p.ends_with("*"):
 		return p + " " + line
-	if p.ends_with(","):
+	if p.ends_with(",") or p.ends_with(" but") or p.ends_with("I suppose"):       # ("Forgive me, but Harl ...": no second comma)
 		return p + " " + _lower_first(line, names)
 	return p + ", " + _lower_first(line, names)
 

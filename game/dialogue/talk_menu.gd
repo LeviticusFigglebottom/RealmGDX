@@ -94,6 +94,7 @@ func page(ctx: Dictionary, resp: Dictionary, opening: bool) -> Dictionary:
 	if opening or String(now.get("key", "")) != _who(ctx):
 		now = {"key": _who(ctx), "view": "first", "skip": 0, "follow": "", "offers": []}
 		_now[slot] = now
+	(ctx["svc"] as Object).set(&"journey_day", _day(ctx))
 	_read_log(ctx)
 	_met(ctx)
 	if opening and planted != "all" and not bool(resp.get("closed", false)) and String(resp.get("scene", "")) == "":
@@ -259,7 +260,7 @@ func _holds(ctx: Dictionary, now: Dictionary, r: Dictionary, ru: Dictionary) -> 
 	var id := String(r["id"])
 	var cls := String(ru["class"])
 	if cls == "stake":
-		return _at_stake(ctx, id) and not _was_asked(ctx, _stake_key(id, r), {})
+		return _at_stake(ctx, id) and not _was_asked(ctx, id, {})
 	var kid := _is_kid(ctx)
 	if cls in ["matter", "answer"]:
 		return true
@@ -304,11 +305,6 @@ func _worded(ctx: Dictionary, now: Dictionary, r: Dictionary, ru: Dictionary) ->
 	return {"id": r["id"], "label": label, "order": int(ru.get("order", 5)), "at": (now["offers"] as Array).find(r), "group": String(ru.get("group", "")), "news": bool(ru.get("news", false))}
 
 
-## One try a day at what it is about (the row's own words name it; not the price behind them, which moves with what they think of him).
-static func _stake_key(id: String, r: Dictionary) -> String:
-	return "%s|%d" % [id, String(r.get("label", "")).get_slice(" (", 0).hash()]
-
-
 func _at_stake(ctx: Dictionary, id: String) -> bool:
 	return (ctx["svc"] as Object).call(&"at_stake", int(ctx["pid"]), int(ctx["npc"]), id.trim_prefix("attitude:"))
 
@@ -328,7 +324,7 @@ func choose(ctx: Dictionary, choice: String) -> Dictionary:
 	if not choice.begins_with(PREFIX):
 		for r: Dictionary in now["offers"]:
 			if String(r["id"]) == choice and String(ru.get("class", "")) == "stake":
-				_mark_asked(ctx, _stake_key(choice, r), {})
+				_mark_asked(ctx, choice, {})
 		if String(ru.get("class", "")) == "question" or choice.begins_with("people:"):
 			_mark_asked(ctx, choice, ru)
 			now["follow"] = "news" if bool(ru.get("news", false)) else ""

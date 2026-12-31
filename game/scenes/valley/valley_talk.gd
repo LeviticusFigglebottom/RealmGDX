@@ -267,6 +267,9 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 			out["lines"] = lines
 		out["menu"] = _maud_menu(out.get("menu", []))
 		return ValleyTeachers.talk_decorate(self, out, npc)  # cloud SK: she teaches the saddle
+	if opening and (out.get("menu", []) as Array).any(func(r: Dictionary) -> bool: return String(r["id"]) == "arrest:jail"):
+		out.merge(_arrest_answer("open"), true)          # the fine and the charge are the sheet's from his first word, as on the card
+		return out
 	if opening and _resident_key(npc) == "marta_quillfeather":
 		out = ValleyOrientation.marta_opens(host, out, _store())
 	if opening:
@@ -642,11 +645,11 @@ func _arrest_answer(choice: String) -> Dictionary:
 	if d == null or dp == null or int(d.arrest_goal(player_slot).get("guard", 0)) != talking:
 		return {}
 	var npc := talking
-	var r := dp.arrest_act(choice)
+	var r: Dictionary = d.arrest_choice(player_slot, "open") if choice == "open" else dp.arrest_act(choice)
 	if not bool(r.get("ok", false)):
 		return {}
 	var lines: Array = (r["lines"] as Array).map(func(t: String) -> Dictionary: return {"who": npc, "text": t, "kind": "threat"})
-	return {"npc": npc, "player": _player_person(), "speaker": _giver_name(npc), "lines": lines, "menu": r["menu"], "closed": String(r["outcome"]) != "", "outcome": String(r["outcome"])}
+	return {"npc": npc, "player": _player_person(), "speaker": _giver_name(npc), "lines": lines, "menu": r["menu"], "closed": choice != "open" and String(r["outcome"]) != "", "outcome": String(r["outcome"])}
 
 
 func _town_life() -> Object:

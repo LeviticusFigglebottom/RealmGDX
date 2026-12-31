@@ -168,7 +168,7 @@ func _silence() -> void:
 		var after := _row("attitude:bribe")
 		talk.close()
 		talk.talk_to(id)
-		_ok("TS7", before.contains("[") and after == "" and _row("attitude:bribe") == "", "the witness: a word of the odds, and one try", [before, _said()])
+		_ok("TS7", before.contains("[") and after == "" and _row("attitude:bribe") == "", "the witness: a word of the odds, and one try", [before, after, _row("attitude:bribe"), _said()])
 		var real := TalkStakes.word_of(float((dl.dialogue.odds(dl.person_of(slot), id, "threaten", true) as Dictionary)["p"]))
 		_ok("TS8", real != "likely" and made_up.contains("[likely") , "planted: a made-up word is not the chance's", [real, made_up])
 		talk.close()

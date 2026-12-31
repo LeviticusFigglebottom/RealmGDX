@@ -148,7 +148,7 @@ static func take(tm: TalkMenu, ctx: Dictionary, id: String, offers: Array) -> Di
 					r["label"] = FlagonRoom.take_label(cost)
 		"fine":
 			var dl: ValleyDeeds = (ctx["session"] as Object).get(&"deeds")
-			t["was"] = int((_talk(ctx).get("arrest", {}) as Dictionary).get("fine", 0))
+			t["was"] = int(dl.arrest_choice(int(ctx["slot"]), "open").get("fine", 0))          # (the sheet's, which the watch asks)
 			t["cause"] = int(dl.arrest_goal(int(ctx["slot"])).get("cause", 0))
 			tm.tries(int(ctx["slot"]))[_key(ctx, kind)] = t
 			var r2 := dl.arrest_choice(int(ctx["slot"]), "open")
@@ -158,9 +158,7 @@ static func take(tm: TalkMenu, ctx: Dictionary, id: String, offers: Array) -> Di
 			tm.tries(int(ctx["slot"]))[_key(ctx, kind)] = t
 			closed = not ok
 			if ok:
-				var s: Object = ctx.get("session")
-				var w: Variant = ctx.get("world")
-				(svc.get(&"hearing") as Dictionary)["%d:%d" % [int(ctx["pid"]), npc]] = func() -> bool: return s == null or (ValleyOrientation.visible_minute(w) if is_instance_valid(w) and w is LivingValley else _now(s)) / 1440 == int(t["day"])
+				(svc.get(&"hearing") as Dictionary)["%d:%d" % [int(ctx["pid"]), npc]] = int(t["day"])
 				menu = svc.call(&"resume", int(ctx["pid"]), npc)
 	var words := {"cost": VoiceWords.money(cost), "Name": String((ctx["store"] as Object).call(&"first_name", npc))}
 	words["cost"] = String(words["cost"])

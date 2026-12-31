@@ -506,13 +506,13 @@ func resume(player_id: int, npc: int) -> Array:
 	return _menu(player_id, npc, _ctx(player_id, npc, sess), sess)
 
 
-## Whether `npc`, who cannot stand him, agreed to hear him out today (TalkStakes): whom -> whether that still holds.
+## Whether `npc`, who cannot stand him, agreed to hear him out (TalkStakes): whom -> the journey's day it was, and the day it is now (TalkMenu says so at every page).
 var hearing: Dictionary = {}
+var journey_day := -1
 
 
 func hears(player_id: int, npc: int) -> bool:
-	var k := _key(player_id, npc)
-	return hearing.has(k) and bool((hearing[k] as Callable).call())
+	return int(hearing.get(_key(player_id, npc), -2)) == journey_day
 
 
 ## The chance, and what it is made of, that `npc` gives way to `verb`: the one sum there is (attitude_p, silence_p).
