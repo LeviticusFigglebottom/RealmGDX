@@ -28,6 +28,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/ui/test_compass_goal.gd [-- --planted]   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const LineAt := preload("res://quests/tests/line_at.gd")
 const Goal := preload("res://quests/quest_goal.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
@@ -156,7 +157,7 @@ func _sides_of_the_sky() -> void:
 				var from := v.world.watchtower_pos if m.get_string(3).to_lower() == "crag" else Vector3.ZERO
 				var true_deg := rad_to_deg(atan2(p.x - from.x, -(p.z - from.z)))
 				if absf(wrapf(true_deg - float(side_deg[m.get_string(1).to_lower()]), -180.0, 180.0)) > 67.0:
-					wrong.append("%s (%.0f degrees): %s" % [step["id"], true_deg, t.left(70)])
+					wrong.append("%s (%.0f degrees): %s" % [place, true_deg, t.left(70)])
 	u.check(named >= 15 and wrong.is_empty(), "CG14: %d words for a side of the sky, all true" % named, wrong)
 
 

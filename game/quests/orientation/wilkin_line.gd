@@ -155,14 +155,14 @@ static func paragraph(f: Dictionary, fact: String) -> String:
 
 ## Which of the older road's steps a journey stood at, and what it is as far as Wilkin goes. Index into the eight steps of
 ## "The Road In" (arrival, welcome, rest, errand, yard, road, stable, barrow).
-static func from_the_road(i: int) -> Dictionary:
+static func from_the_road(i: int, walked := true) -> Dictionary:
 	if i <= 0:
 		return {}
 	if i == 1:
 		return {"at_flagon": 1}
 	if i <= 5:
 		return {"at_flagon": 1, "watch": 1}
-	return {"at_flagon": 1, "watch": 1, "gorm": 1, "crag": 1}
+	return {"at_flagon": 1, "watch": 1, "gorm": 1, "crag": 1} if walked else {"at_flagon": 1, "watch": 1}
 
 
 static func words(key: String, params := {}) -> String:

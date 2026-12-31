@@ -358,7 +358,9 @@ static func _from_the_road(st: Dictionary, old: Dictionary) -> void:
 	var i := int(old.get("step", 0))
 	st["line"] = LINE_FROM_ROAD
 	st["status"] = ST_ACTIVE
-	st["facts"] = WilkinLine.from_the_road(i)
+	# The road's sixth step was also passed over by who had only seen Hollowbone's door: then the men may still be on the crag
+	# (a real save of 30 December). Who lies dead there the valley says itself (ValleyOrientation._poll_facts).
+	st["facts"] = WilkinLine.from_the_road(i, "road" in (old.get("done", []) as Array))
 	if i == ROAD_YARD:                                    # in the middle of his lessons: they go on, for the asking
 		st["course"] = 1
 		for k: Variant in (old.get("progress", {}) as Dictionary):

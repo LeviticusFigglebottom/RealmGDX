@@ -78,6 +78,15 @@ func _run() -> void:
 
 	var by := at + Vector3(1.0 + 0.9, 0.0, 0.0)
 	by.y = float(v.world.ground_y_at(by.x, by.z)) + 0.1
+	v.action_select_weapon_slot(1)                 # nobody reads while one of the camp is on him (ValleyKeyGate)
+	for id: String in ValleyOrientation.CRAG_OUTLAWS:
+		for _k in 60:
+			var st: Dictionary = v.combat_encounters.get_target_status(id)
+			if not bool(st.get("alive", true)):
+				break
+			_face(v, (st["pos"] as Vector3) + Vector3(0.0, 0.0, 1.2), st["pos"])
+			v.action_perform_melee_swing(true)
+	await _frames(40)
 	_face(v, by, at)
 	await _physics(4)
 	var words := v.interact_prompt()
@@ -89,7 +98,7 @@ func _run() -> void:
 		(card.call(&"choice_button_at", 0) as Button).pressed.emit()
 	await _frames(20)
 	_ok(words.contains(WilkinLine.words("wagon.prompt")) and shown and l.fact(s, "tally") == 1 and l.current_step_id(s) == "barrow" and l.term_day(s) > 0 and l.status(s) == LineT.ST_ACTIVE,
-		"WB2 the key opens the tally, and with it the line begins: %s" % l.aim(s, 600), [words, shown, l.facts(s), l.current_step_id(s)])
+		"WB2 the key opens the tally, and with it the line begins: %s" % l.aim(s, 600), [words, shown, l.facts(s), l.current_step_id(s), ValleyKeyGate.fight_on(v), v.interact_target().get("id", "none"), v.player_actor.global_position - at, v.is_in_fight()])
 	await _physics(4)
 	_ok(not v.interact_prompt().contains(WilkinLine.words("wagon.prompt")), "WB3 read once, it asks no more", v.interact_prompt())
 
@@ -114,7 +123,7 @@ func _run() -> void:
 			rec.cell = best.world_to_cell(p.lerp(way_in, 0.5))
 			var seen := not boy.way_clear(v)
 			rec.cell = was
-			_ok(seen and boy.way_clear(v), "WB5 P: one on his way back stops him, and none does not", [seen, boy.way_clear(v)])
+			_ok(seen and boy.way_clear(v), "WB5 P: one on his way back stops him, and none does not", [seen, boy.way_clear(v), best.occupants.map(func(x: Dictionary) -> Array: return [x.get("kind", "?"), best.cell_to_world(x.cell).distance_to(p), x.awake, x.alive])])
 		else:
 			var held := not boy.way_clear(v)
 			for r2: Dictionary in best.occupants:

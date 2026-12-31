@@ -11,6 +11,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/slice_ws1/test_your_place.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
 
 var _tmp_root := ""
