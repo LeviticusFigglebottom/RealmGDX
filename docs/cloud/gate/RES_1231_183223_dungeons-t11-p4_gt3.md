@@ -1,4 +1,4 @@
-# Result 1231_183223_dungeons-t11-p4_gt3 (final, 18:41 UTC, by GT3)
+# Result 1231_183223_dungeons-t11-p4_gt3 (final, 18:42 UTC, by GT3)
 - branch: claude/prod-dungeons-trial11-p4 @ b21b8d146; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 ```
@@ -10,6 +10,12 @@
 - **BE3 "the HUD has his name and his words" is red, and it is the game's:** when he rises the only toast is the new "The dead along the walls draw back. He will have you to himself first." (`stand_back` in home_site.json). The words of his rising, which carry his name, ("... rises from the high seat, the grave-gold still on his brow. "Who comes to my hall unbidden?"") stood there on trial7 and trial8 and are now nowhere in the log, not later either.
 - **BE4 "the hoard is his, and the HUD says what is in it" is red as on trial8:** no toast names the hoard ("You take The Mound-King's Ring ..." is only in `db_loot_last`). On trial7 the row was green by luck; RES_1231_181045_dungeons-film-p4_gt3 says why.
 - One object is leaked at exit.
+
+**d, the same with --lock: he is beaten in 30 s, health 46 of 100; the same two rows red, 9 of 11.** Both runs start alike, so the lock is the only difference.
+- **Two of his people fight at once for three looks, 32.1 to 32.7 s (AT 106 to 108, phase 2, king at 36), with a limit of one.** It ends only because the king falls. In c it never happens.
+- **The lock takes the wrong one first:** from 0.3 s, when none of his people fights yet (AT: 0 of 3), to 11.1 s it holds barrow_skeleton_1, not the king; the king loses nothing until 11.7 s. Then it holds the king to his end at 33.3 s. Without the lock the king was down to 147 by 9.9 s.
+- The lens: every fifth LENS line is below, with what is locked.
+- One object leaked at exit here too.
 
 **Every line, whole, of the runs that have ended:**
 
