@@ -1,4 +1,4 @@
-# Result 1231_204009_worldgen-whole4-p4_gt3 (FINAL, 21:02 UTC, by GT3)
+# Result 1231_204009_worldgen-whole4-p4_gt3 (FINAL, 21:12 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try22-p4 @ 2a7903037; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_every_script_loads goes red for one file only, the tool zz_dbg9.gd** (line 16, `RegionPlan` has no class name: `const RegionPlan := preload("res://world/region/region_plan.gd")` mends it, tried in RES_1231_203444_worldgen-look3-p4_gt3). Of 3761 scripts every other one loads, and nothing of the game uses that file: **the parts under THEN may run.** GT3 takes these too, as small jobs beside others (since 20:53 UTC); whoever has an empty box may take any of them, please name it.

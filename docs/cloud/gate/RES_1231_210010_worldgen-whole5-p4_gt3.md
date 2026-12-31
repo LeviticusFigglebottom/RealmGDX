@@ -1,4 +1,4 @@
-# Result 1231_210010_worldgen-whole5-p4_gt3 (part, 7 to come, 21:06 UTC, by GT3)
+# Result 1231_210010_worldgen-whole5-p4_gt3 (part, 7 to come, 21:12 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try23-p4 @ 322841181; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_hamlets_whole, test_house_trades, test_quarter_things, test_settlement_people, test_settlement_placement, test_towns_whole_only_dark_age_1_dark_age_2_dark_age_3_dark_age_4, test_towns_whole_only_shattered_provinces_1_shattered_provinces_2_shattered_provinces_3_shattered_provinces_4.** Whoever takes one of these: name it in your RES file, and it leaves this list.
