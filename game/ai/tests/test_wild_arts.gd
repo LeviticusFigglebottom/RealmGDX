@@ -80,6 +80,7 @@ func _run() -> void:
 	_gets_away()
 	_by_knowing()
 	_torch()
+	_stone_at_his_head()
 	_signs()
 	_hero.queue_free()
 	_wild.teardown()
@@ -223,13 +224,13 @@ func _told() -> void:
 	var arts: Dictionary = (DataRoot.load_json("monsters/wilds.json") as Dictionary).arts
 	var words: Dictionary = ThemeData.table("monsters/species.json").species
 	var tells := {"calls": "calls you", "smoke": "wet leaves", "knocks": "one knock", "undone_by": "Throw water", "grave": "Take fire to him"}
-	var heard := {"calls": "call", "smoke": "smoke", "knocks": "knock", "grave": "dog"}
+	var heard := {"calls": "call", "smoke": "smoke", "knocks": "knock", "grave": "dog", "sign": "sign"}
 	var v := CreatureVoices.new(1)
 	for sp: String in arts:
 		for art: String in arts[sp]:
 			var said := (words[sp].rumours as Array).any(func(l: String) -> bool: return l.contains(String(tells.get(art, "no words for it"))))
 			var row: Dictionary = v._monster(sp).get(String(heard.get(art, "")), {})
-			_ok(said and (not heard.has(art) or String(row.get("caption", "")) != ""), "WA5 %s: %s is spoken of%s" % [sp, art, " and heard" if heard.has(art) else ""])
+			_ok((said or art == "sign") and (not heard.has(art) or String(row.get("caption", "")) != ""), "WA5 %s: %s is %s" % [sp, art, "heard" if art == "sign" else "spoken of and heard" if heard.has(art) else "spoken of"])
 			_ok(CreatureLibrary.has(sp) and (art != "calls" or MonsterLook.clips(sp).has(String(arts[sp].calls.shows))) and (art != "knocks" or MonsterLook.clips(sp).has("knock")), "WA5 %s has the clip for it" % sp)
 
 
@@ -309,6 +310,31 @@ class FakeLand extends Object:
 	var wild_monsters: Variant = null
 
 
+class FlatLand extends Object:
+	func ground_y_at(_x: float, _z: float) -> float:
+		return 2.0
+
+
+## By day he lies with his head to the stone.
+func _stone_at_his_head() -> void:
+	var land := FlatLand.new()
+	var m := CreatureMotion.new(CreatureLibrary.spec_of("vrykolakas"))
+	m.begin()
+	m.add(m.clips["rest"], 0.3)
+	m.solve()
+	var seen: Array = []
+	for off: float in [0.0, PI]:                       # PI: planted, the grave the wrong way round
+		for yaw: float in [0.0, 0.5, 2.3]:
+			var head := Basis(Vector3.UP, yaw) * (m.xf[m.names.find("head")].origin - m.xf[m.names.find("body")].origin)
+			var top := Vector3.ZERO                       # the stone at the head is all that stands high
+			for q: Array in GraveDress.lay_out(land, AT, yaw + off, 7):
+				if (q[0] as Transform3D).origin.y > top.y:
+					top = (q[0] as Transform3D).origin
+			seen.append(Vector2(head.x, head.z).normalized().dot(Vector2(top.x, top.z).normalized()))
+	_ok(seen.slice(0, 3).all(func(d: float) -> bool: return d > 0.9) and seen.slice(3).all(func(d: float) -> bool: return d < -0.9), "WA13 he lies with his head to the stone %s" % [seen])
+	land.free()
+
+
 func _torch() -> void:
 	var lv := FakeValley.new()
 	var land := FakeLand.new()
@@ -347,7 +373,8 @@ func _word_of(species: String, key: int, night: bool, planted: bool) -> Array:
 	var b := _band(species, 2, key)
 	b.by_day = not night
 	if planted:
-		b.arts = {}
+		b.arts = b.arts.duplicate()
+		b.arts.erase("sign")
 	var one := b.cell_to_world(b.occupants[0].cell)
 	var got := ["", 0.0]
 	var d := 60.0
@@ -363,6 +390,7 @@ func _word_of(species: String, key: int, night: bool, planted: bool) -> Array:
 ## WA11: whoever walks on hears of each of the lands' beasts at 30 m and more: going round them is the way past that costs nothing.
 func _signs() -> void:
 	var voices := CreatureVoices.new(1)
+	voices._ear = Vector3.ZERO
 	var heard := []
 	voices.play = func(cue: StringName, _p: Vector3, _db: float, reach: float, _pitch: float, caption: String) -> void: heard.append([cue, reach, caption])
 	var since: Dictionary = (DataRoot.load_json("monsters/wilds.json") as Dictionary).since

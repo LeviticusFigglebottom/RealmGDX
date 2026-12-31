@@ -3,10 +3,11 @@ extends SceneTree
 ## three of the harpy flock on a ledge against the sky, the dust devil on open ground, and each beside the body it must not be taken for.
 ##   godot --path game --script res://tools/creatures/land_beasts.gd -- out=<dir> [baked=0] [only=ledge,devil,beside,far]
 
-var _a := {"out": "user://land", "baked": "0", "only": "ledge,devil,near,beside,far,garden,coyote,dead,satyr,smoke"}
+var _a := {"out": "user://land", "baked": "0", "only": "ledge,devil,near,beside,far,garden,coyote,dead,grave,satyr,smoke,dog"}
 var lv: LivingValley = null
 var cam: Camera3D = null
 var crowds: Array[CreatureCrowd] = []
+var layers: Array = []                 # the screen's own, as they were before the pictures without them
 
 
 func _initialize() -> void:
@@ -112,6 +113,69 @@ func _eye_below(feet: Array, g: Vector3, d: Vector3, r: Vector3) -> Vector3:
 	return Vector3.INF
 
 
+## His night, as somebody 24 m off along the lane sees and hears it, with the captions on the screen: he comes, a dog whines, one knock, he goes on.
+func _dog() -> void:
+	var wild := lv.ai_director.wild
+	var hs := (ValleyLife.of(lv).provider("home_visits") as HomeVisits).homes(lv)
+	var doors: Array = hs.values().filter(func(h: Dictionary) -> bool: return h.has("door") and h.has("out"))
+	doors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a.door as Vector3).length() > (b.door as Vector3).length())
+	if wild == null or doors.is_empty():
+		print("LAND dog: no wild (%s) or no doors (%d)" % [wild, doors.size()])
+		return
+	for h: Dictionary in doors:                       # the outermost house with a way to its door
+		var door: Vector3 = h.door
+		var out := (h.out as Vector3).normalized()
+		var side := out.cross(Vector3.UP)
+		var stand := _floor(door.x + out.x * 0.9, door.z + out.z * 0.9)
+		for a: float in [0.0, 0.35, -0.35, 0.7, -0.7, 1.0, -1.0]:
+			var way := out.rotated(Vector3.UP, a)
+			var from := stand + way * 28.0             # (round what stands between he finds his way himself: only the end of it is filmed)
+			from.y = _y(from.x, from.z)
+			var eye := stand + out * 6.5 + side * (4.0 if a <= 0.0 else -4.0)
+			eye.y = _y(eye.x, eye.z) + 1.65
+			if not _clear_way(stand + way * 11.0, stand + way) or not _clear_way(Vector3(eye.x, eye.y - 1.6, eye.z), stand + out * 0.4):
+				continue
+			lv.world.teleport_player(lv.player_actor, stand + out * 14.0 + side * (24.0 if a <= 0.0 else -24.0))
+			lv.ai_director.set_hour(23.0)
+			lv.atmosphere_rig.set_hour(23.0, true)
+			await _frames(300)
+			var b := wild.raise_at("vrykolakas", 1, from, 77)
+			if b == null:
+				continue
+			b.at_home = func(_bid: String) -> bool: return true
+			b.stops = [[stand, door, "film_a"], [stand + way.rotated(Vector3.UP, 1.2) * 20.0, stand + way.rotated(Vector3.UP, 1.2) * 21.0, "film_b"]]
+			b.life = WildArts.round_of_doors.bind(b)
+			var heard := []
+			b.warned.connect(func(_sp: String, _at: Vector3, how: String) -> void: heard.append(how))
+			var bank := lv.audio_bridge._ensure_sound_bank()
+			if bank._prefs != null:
+				bank._prefs.set_pref(lv.local_slot, "accessibility.bark_captions", true)
+			for n: Variant in layers:
+				if is_instance_valid(n):
+					(n as CanvasLayer).visible = true
+			var shown := 0
+			var t0 := Time.get_ticks_msec()
+			cam.fov = 58.0
+			cam.global_position = eye
+			while Time.get_ticks_msec() - t0 < 75000 and shown < 5:
+				var at := b.cell_to_world(b.occupants[0].cell)
+				cam.look_at(at.lerp(door, 0.35) + Vector3.UP * 1.0)
+				await _frames(1)
+				var due: bool = [heard.has("dog"), at.distance_to(stand) < 13.0, at.distance_to(stand) < 1.2, heard.has("knock"), heard.has("knock") and at.distance_to(stand) > 4.0][shown]
+				if not due:
+					continue
+				await _frames(12)
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_png(String(_a.out).path_join("dog_%d.png" % shown))
+				print("LAND dog_%d: %.1f s, he is %.1f m from the door, heard %s, captions %s" % [shown, (Time.get_ticks_msec() - t0) / 1000.0, at.distance_to(stand), heard,
+						lv.ai_director.voices.said.filter(func(q: Dictionary) -> bool: return q.species == "vrykolakas").map(func(q: Dictionary) -> String: return "%s: %s" % [q.kind, q.caption])])
+				shown += 1
+			print("LAND dog: %d of 5 seen, awake %s" % [shown, b.occupants[0].awake])
+			wild.send_away(b)
+			return
+	print("LAND dog: none of %d houses with a clear way to its door" % doors.size())
+
+
 func _run() -> void:
 	CreatureLibrary.use_baked = _a.baked == "1"
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
@@ -130,6 +194,7 @@ func _run() -> void:
 	lv.session.weather_sim.precipitation_bps = 0
 	lv.ai_director.set_hour(16.5)
 	lv.atmosphere_rig.set_hour(16.5, true)
+	layers = root.find_children("*", "CanvasLayer", true, false).filter(func(n: Node) -> bool: return (n as CanvasLayer).visible)
 	for n: Node in root.find_children("*", "CanvasLayer", true, false):
 		(n as CanvasLayer).visible = false
 	cam = Camera3D.new()
@@ -225,6 +290,18 @@ func _run() -> void:
 			_put("vrykolakas", 0, m[0], m[1], on.call(Vector3.ZERO), 0.5)
 			await _shoot("dead_" + String(m[0]), on.call(Vector3(0.8, 0, m[2])) + Vector3.UP * 1.65, flat + Vector3.UP * 1.1, 50.0)
 			_clear()
+	if only.has("grave"):
+		var gr := GraveDress.make(lv.world, flat, 0.5, 7)
+		lv.add_child(gr)
+		for h: Array in [[23.0, "night"], [9.5, "day"]]:
+			lv.ai_director.set_hour(h[0])
+			lv.atmosphere_rig.set_hour(h[0], true)
+			if h[1] == "day":
+				_put("vrykolakas", 0, "rest", 0.3, on.call(Vector3.ZERO), 0.5)
+			await _shoot("grave_" + String(h[1]), on.call(Vector3(1.2, 0, 4.4)) + Vector3.UP * 1.65, flat + Vector3.UP * 0.3, 50.0)
+			await _shoot("grave_%s_far" % h[1], on.call(Vector3(-5.0, 0, 10.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 0.6, 50.0)
+		_clear()
+		gr.queue_free()
 	if only.has("satyr") or only.has("smoke"):
 		lv.ai_director.set_hour(17.5)
 		lv.atmosphere_rig.set_hour(17.5, true)
@@ -239,11 +316,17 @@ func _run() -> void:
 		await _shoot("outlaws", on.call(Vector3(0.3, 0, 7.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.1, 54.0)
 		var sm := WildSmoke.make(4.2, 20.0)
 		lv.add_child(sm)
-		sm.global_position = flat + Vector3.UP * 0.9
-		await _frames(260)
+		sm.global_position = flat
+		await _frames(12)
+		await _shoot("smoke_first", on.call(Vector3(0.3, 0, 7.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.1, 54.0)
+		await _frames(240)
 		await _shoot("smoke", on.call(Vector3(0.3, 0, 7.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.1, 54.0)
-		await _shoot("smoke_far", on.call(Vector3(0.3, 0, 13.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.1, 54.0)
+		await _shoot("smoke_far", on.call(Vector3(0.3, 0, 15.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.6, 54.0)
+		await _shoot("smoke_side", on.call(Vector3(15.0, 0, 0.3)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.6, 54.0)
+		sm.queue_free()
 		_clear()
+	if only.has("dog"):
+		await _dog()
 	print("LAND done")
 	lv.prepare_for_teardown()
 	root.remove_child(lv)

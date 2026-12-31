@@ -42,7 +42,7 @@ static func make(world: Object, at: Vector3, yaw: float, p_seed: int) -> GraveDr
 static func lay_out(world: Object, at: Vector3, yaw: float, p_seed: int) -> Array:
 	var out: Array = []
 	var cur := RealmRng.Cursor.new(p_seed, 0x67726176, RealmRng.STREAM_MON_SPAWN, 9200)
-	var turned := Basis(Vector3.UP, yaw)
+	var turned := Basis(Vector3.UP, yaw + PI)      # on his back his head is behind him: there stands the stone, and he climbs out at his feet
 	var ground := func(q: Vector3) -> Vector3:
 		var p := turned * q
 		return Vector3(p.x, float(world.call(&"ground_y_at", at.x + p.x, at.z + p.z)) - at.y, p.z)
