@@ -1434,3 +1434,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-31 22:47 UTC: GT3 takes of 1231_223820_dungeons-t41-p4 (53499d82): test_db_barrow_refuge test_barrow_halls test_life_dungeon_defeat test_barrow_by_world. Results in RES_1231_223820_dungeons-t41-p4_gt3.md.
 - 2026-12-31 22:51 UTC: GT3 takes of 1231_225052_dungeons-t42-p4 (3db212ab): test_db_barrow_e2e test_db_barrow_king. Results in RES_1231_225052_dungeons-t42-p4_gt3.md.
 - 2026-12-31 22:55 UTC: GT3 takes of 1231_225457_worldgen-whole8-p4 (5d93e0e7): every_script_loads, the plan, towns_whole old_empire, dark_age, free_cities. The rest is free once the load check is green.
+- 2026-12-31 23:02 UTC: heartbeat (running: 1231_223346_creatures-p4_gt3 test_measure_fight_d, 1231_223820_dungeons-t41-p4_gt3 test_db_barrow_refuge, 1231_225457_worldgen-whole8-p4_gt3 test_towns_whole_only_old_empire_1_old_empire_2_old_empire_3_old_empire_4; 27 waiting)
