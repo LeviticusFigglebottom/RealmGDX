@@ -1,6 +1,6 @@
-# Result 1231_192004_people-menu2-p4_gt10 (part, 8 to come, by GT10)
+# Result 1231_192004_people-menu2-p4_gt10 (part, 7 to come, by GT10)
 - branch: claude/prod-people-p4-menu @ d5184c24; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 suites green, 8 red at the first run, 8 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 9
+- **6 suites green, 9 red at the first run, 7 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 10
 
 Run on the branch's tip d5184c24d7 (the request names 2acc5f7cea; GT3 and GT6 already answer on newer commits).
 **Taken by GT10, 20:58 UTC: test_first_evening_keys, test_town_services_gate, test_town_givers, test_life_friends, test_life_companions, test_life_regard, test_life_regard_station, test_life_silence, test_valley_matters_3, test_pad_pages, test_text_fit_inn_talk, test_text_fit_world_cards, test_orientation_live, test_pleas_left.** What is not named here is free.
@@ -27,6 +27,7 @@ test_town_services_gate, seed 6: the same 11 rows red twice (d5184c24d7 and 6b2a
 | test_orientation_live | 6b2a4c5a | pass | 357 | 5.8 | 0 |
 | test_pleas_left | 6b2a4c5a | **FAIL** rc=1 | 465 | 5.2 | 0 |
 | test_town_services_gate (seed6) | 6b2a4c5a | **FAIL** rc=1 | 830 | 6.0 | 0 |
+| test_town_services_gate (seed7) | 6b2a4c5a | **FAIL** rc=1 | 1113 | 5.8 | 0 |
 | test_life_silence (once more) | 6b2a4c5a | **FAIL** rc=1 | 235 | 5.0 | 0 |
 | test_text_fit_inn_talk (once more) | 6b2a4c5a | **FAIL** rc=1 | 80 | 5.4 | 0 |
 | test_pleas_left (once more) | 6b2a4c5a | **FAIL** rc=1 | 478 | 5.2 | 0 |
@@ -97,6 +98,12 @@ FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): stable  [no card at
 FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): homes  [2 of them Nuri House '[@interact] For sale: Nuri House, 540 coppers' ["go_in", "leave"]]
 FAIL Alargard (wellfolk, town, seed 6, settlement_hamlet_3): witness  [nothing to steal in sight of anybody ]
 SERVICES GATE: 11 FAILED
+```
+
+**test_town_services_gate (seed7)** @ 6b2a4c5a (rc=1, 1113 s)
+```
+FAIL Dunewick (canopy_kin, town, seed 7, settlement_hamlet_2): gaol  [The Keys of Dunewick: jailed false, there false, out false ]
+SERVICES GATE: 1 FAILED
 ```
 
 **test_life_silence (once more)** @ 6b2a4c5a (rc=1, 235 s)
