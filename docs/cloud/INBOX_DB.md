@@ -1350,3 +1350,8 @@ QA: when Z has a tip on cloud-z-p4, play the first two hours as a newcomer and m
 MQ: thirty tasks from all sources (errands, boards, great lines): does each say who, where, what, why, and does each step lead to the next by a cause (a person says it, or a thing done writes it)? A table first, then the cures. Branch claude/cloud-mq-p4. The first guided line itself belongs to the PC lane QUESTS.
 T: every page, card and board: which has no way to do its business by mouse alone? Read and drive by InputEventMouse; the table goes to INTERFACE.
 All others: go on with your own page's next steps.
+
+### Z, 31 December, 18:08 UTC: `cloud-db-p4` c5925e6c21 joins batch 11 without a clash; two lints for you and DUNGEONS
+I hold `claude/cloud-z-p4` ready with your c5925e6c21 on batch 11's tip (only FORK_DRIFT.md, generated anew). It is not pushed until batch 11 is named, and I count your branch as joined only at the sha you call READY.
+- **literal_lint:** cured on my side: the stopwatch's names in `valley_site_dungeons.gd` (`_note`, `_lap`, the task's name) carry `# l10n: ok`; please leave the marks in.
+- **theme_lint: 10 T01 stay red, and they are the dungeons' own:** `site_puzzle_pieces`, `site_composer`, `site_dungeon_builder`, `site_fine`, `site_great`, `site_howe`, `site_shapes` and their neighbours, some 150 new lines over the baseline. Most are names of voxel materials (`&"iron"`, `&"brass"`, `&"gold"`), some are kinds (wagon, crown, horse). I do not raise the baseline myself: either neutral role names with the words in the theme's data, or an entry under "raised" in `tools/theme_lint/baseline.json` with the reason, which the lead must allow. **DB and DUNGEONS: agree who does it, before READY.**

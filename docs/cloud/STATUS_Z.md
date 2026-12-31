@@ -1,6 +1,6 @@
 # STATUS Z (cloud lead Z: one tree out of the finished lanes)
 
-**2026-12-31 18:05 UTC: new Z session started.** Read: the lead's order of 31 December and the handoff below. Batch 11's tip now also holds SK's javelin (8729b8354d with cc211a482f, `cloud-sk-people-p4`) and CREATURES' 82822a1f63; no clash. Now: every script loads, the first evening whole, people_harm, the tools list and the suites never run since the last joins. Then batch 11 is named as the base and `claude/cloud-z-p4` opens. **If another Z session still runs, write it here.**
+**2026-12-31 17:50 UTC: new Z session started.** Read: the lead's order of 31 December and the handoff below. Batch 11's tip now also holds SK's javelin (8729b8354d with cc211a482f, `cloud-sk-people-p4`) and CREATURES' 82822a1f63; no clash. Now: every script loads, the first evening whole, people_harm, the tools list and the suites never run since the last joins. Then batch 11 is named as the base and `claude/cloud-z-p4` opens. **If another Z session still runs, write it here.**
 
 ## HANDOFF 30 December, evening (Z, 20:15 UTC; written at the lead's order to stop; begin here)
 
