@@ -66,6 +66,68 @@ func _real(s: float) -> void:
 		await process_frame
 
 
+## `mouse`: he walks and says E by keys, and does everything on a page with the pointer (test_evening_by_mouse).
+var mouse := false
+var clicked: Array[String] = []
+
+## The pointer moves onto `b`, presses, lets go. What lies under it must be `b` itself, and the pointer free.
+func _click(b: Control) -> void:
+	var vp := b.get_viewport()
+	var w := get_root()
+	var was := w.content_scale_mode              # (without a screen the window is two by two, and every click falls beside it)
+	if DisplayServer.get_name() == "headless":
+		w.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	await p.frames(2)
+	var at := b.get_global_transform_with_canvas() * (b.size * 0.5)
+	await _pointer(vp, at)
+	var h := vp.gui_get_hovered_control()
+	if h != b or Input.mouse_mode != Input.MOUSE_MODE_VISIBLE and DisplayServer.get_name() != "headless":
+		_ok("MOUSE", false, "the pointer is free and on %s" % b.name, [h.get_path() if h != null else "nothing", Input.mouse_mode, at])
+	clicked.append(String(b.name))
+	await _press(vp, at)
+	w.content_scale_mode = was
+
+
+func _pointer(vp: Viewport, at: Vector2) -> void:
+	var m := InputEventMouseMotion.new()
+	m.position = at
+	m.global_position = at
+	vp.push_input(m, true)
+	await p.frames(2)
+
+
+func _press(vp: Viewport, at: Vector2) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = at
+		e.global_position = at
+		vp.push_input(e, true)
+		await p.frames(2)
+
+
+## Read and sent away: the road's card by its plaque, the journal's by a click anywhere, or Enter and Esc.
+func _put_away() -> void:
+	await _real(0.6)
+	if not mouse:
+		await p.key("ENTER" if _asking() else "ESC")
+	elif _asking():
+		await _click((ValleyOrientation.of(p.v).get(&"_choice") as RoadChoicePanel).buttons[0])
+	else:
+		clicked.append("the journal's card")
+		await _press(p.v.get_viewport(), Vector2(200, 200))
+
+
+func _leave_talk(t: ValleyTalk) -> void:
+	if not mouse:
+		await p.key("ESC")
+		return
+	var rows: Array = t.panel.call(&"choice_buttons")
+	var bye := rows.filter(func(b: Button) -> bool: return String(b.get_meta(&"choice_id", "")) == "farewell")
+	await _click(bye[0] if not bye.is_empty() else t.panel._leave)
+
+
 func _asking() -> bool:
 	return ValleyOrientation.is_asking(p.v)
 
@@ -176,7 +238,7 @@ func _talk_with(key: String, want: Array, tag: String) -> Dictionary:
 		if k < 0:
 			out["missing"] = id
 			break
-		await p.key(str(k + 1))
+		await _take_row(t, TalkScenes.ROW + id)
 		out.took.append(id)
 		await _until("her answer to '%s'" % id, func() -> bool: return not t.is_open() or str(t.panel.get(&"_text").text).hash() != was, 5.0)
 	await p.frames(30)
@@ -185,7 +247,7 @@ func _talk_with(key: String, want: Array, tag: String) -> Dictionary:
 	var after := _rows(t)
 	for _i in 3:
 		if t.is_open():
-			await p.key("ESC")
+			await _leave_talk(t)
 			await p.frames(20)
 	out["after"] = after
 	out["closed"] = not t.is_open()
@@ -203,6 +265,9 @@ func _take_row(t: ValleyTalk, id: String) -> void:
 		await p.frames(10)
 	await _until("the row " + id, func() -> bool: return _rows(t).has(id), 2.0)
 	var k := _rows(t).find(id)
+	if mouse:
+		await _click((t.panel.call(&"choice_buttons") as Array)[k])
+		return
 	if k < 9:
 		await p.key(str(k + 1))
 		return
@@ -217,7 +282,10 @@ func _take_row(t: ValleyTalk, id: String) -> void:
 ## A choice on the bar's card, by its own signal (the number keys are the card's own test's).
 func _pick_card(id: String) -> void:
 	await _until("the card's row " + id, func() -> bool: return (ValleyRest.of(p.v).choice_ids() as PackedStringArray).has(id), 2.0)
-	ValleyRest.of(p.v)._card.choice_selected.emit(id)
+	if mouse:
+		await _click(ValleyRest.of(p.v)._card.choice_button_at((ValleyRest.of(p.v).choice_ids() as PackedStringArray).find(id)))
+	else:
+		ValleyRest.of(p.v)._card.choice_selected.emit(id)
 	await p.frames(30)
 
 
@@ -269,8 +337,7 @@ func _begin() -> bool:
 	await _until("the arrival's card", _asking, 60.0)
 	await p.frames(30)
 	await _shot("arrival_card")
-	await _real(0.6)                                 # the card takes no key in its first third of a second, by the clock on the wall
-	await p.key("ENTER")
+	await _put_away()                                # (the card takes no key in its first third of a second, by the clock on the wall)
 	await _until("the arrival's card to close", func() -> bool: return not _asking())
 	await p.frames(90)
 	print("INFO the goal outside: %s | cards %s | prompt %s | step %s" % [p.goal(), p.card_ids(), p.hud_prompt(), _line().current_step_id(0)])
@@ -312,7 +379,7 @@ func _go() -> void:
 	await p.frames(20)
 	var pop := String(ValleyOrientation.of(p.v).told_text())
 	await _shot("pop_up")
-	await p.key("ENTER" if _asking() else "ESC")     # read; the aim is on the screen when the card is not
+	await _put_away()                                # read; the aim is on the screen when the card is not
 	await _until("the pop-up to close", func() -> bool: return ValleyOrientation.of(p.v).told_text() == "" and not _asking())
 	await _until("the aim on the screen", func() -> bool: return p.goal() != "", 10.0)
 	await _shot("aim")
@@ -363,7 +430,7 @@ func _go() -> void:
 	var aldric_here: bool = ValleyOrientation.of(p.v).aldric_in()
 	print("INFO the key: '%s'" % str(t.panel.get(&"_text").text).left(300))
 	_ok("EH5", fh.has_key(), "Marta has given him the key", p.goal())
-	await p.key("ESC")
+	await _leave_talk(t)
 	await _until("the talk to close", func() -> bool: return not t.is_open(), 5.0)
 	await p.frames(90)
 	await _shot("evening_aim")
@@ -382,6 +449,8 @@ func _go() -> void:
 	_ok("EH5", p.tick() - t0 >= 300 and _line().current_step_id(0) == "aldric" and p.goal() == WilkinLine.words("aim.aldric"), "the bed at the bar, a night, and Ser Aldric in the morning", [asked, p.tick() - t0, p.clock_str(), _line().current_step_id(0), p.goal()])
 	await _saved_and_back("the first night")
 	print("INFO engine errors: %d %s" % [p.trap.count, p.trap.lines.slice(0, 12)])
+	if mouse:
+		_ok("MOUSE", clicked.size() >= 8, "every page of the evening by the pointer", clicked)
 	print("EVENING IN THE HALL: %d/%d passed" % [_n - _fails, _n])
 	OS.remove_logger(p.trap)
 	quit(1 if _fails > 0 else 0)
