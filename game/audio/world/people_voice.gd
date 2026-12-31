@@ -1077,7 +1077,7 @@ func _fade_loops(dt: float) -> void:
 	for l: Dictionary in _loops:
 		var p: AudioStreamPlayer3D = l["player"]
 		var murmur: bool = l["near"] != 1.0 or l["who"] != null
-		if murmur and facts.talking:
+		if facts.talking and String(l["want"]) == "":      # a talk has opened: quickly
 			l["lin"] = move_toward(float(l["lin"]), 0.0, dt / maxf(float(_town_cfg().get("under_talk_s", 0.35)), 0.05) * float(l["top"]))
 		var same: bool = String(l["cue"]) == String(l["want"])
 		var to := db_to_linear(float(l["want_db"])) if same and String(l["want"]) != "" else 0.0

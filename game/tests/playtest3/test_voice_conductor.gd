@@ -6,7 +6,7 @@ extends SceneTree
 ##   VC2  SoundBank._voice_player enforces max_polyphony == 1 and stops prior stream cleanly; ambient barks obey VoiceConductor.
 ##   VC3  WorldSound + FolkVoices + PeopleVoice: rapid 5-patron inn bark burst paces to <= 1 non-urgent bark at a time,
 ##        while urgent alarms break through cleanly.
-##   VC4  Opening dialogue (facts.talking = true) silences FolkVoices, blocks PeopleVoice._someone_speaks, and ducks crowd loops -18 dB.
+##   VC4  Opening dialogue (facts.talking = true) silences FolkVoices, blocks PeopleVoice._someone_speaks, and silences every murmur.
 ##   VC5  Zero orphan nodes on teardown.
 ##
 ## Run:
@@ -111,6 +111,8 @@ func _test_live_soundbank_folk_people() -> void:
 	host.add_child(bank)
 	bank.setup()
 	bank._ensure_players()
+	bank.bind_prefs(ClientPrefsStore.new())
+	bank._prefs.set_pref(0, "audio.passing_voices", "many")      # (off by default since 31 December: then nobody could pile up)
 	_ok("VC2", "SoundBank._voice_player enforces max_polyphony == 1 (never 4 simultaneous synth voices)",
 		bank._voice_player != null and bank._voice_player.max_polyphony == 1,
 		"max_polyphony=%d" % (bank._voice_player.max_polyphony if bank._voice_player != null else -1))
@@ -165,27 +167,29 @@ func _test_live_soundbank_folk_people() -> void:
 	pv.ears.folk_at = Vector3(3.0, 0.0, 1.0)
 	pv.ears.inn = {"pos": Vector3(2.0, 0.0, 2.0), "n": 9}
 	f.talking = false
-	for _k in 60:
-		ws.facts = f
-		pv.call(&"tick", 0.05, f)
-		fv.tick(0.05, f)
-	var loop0_db_open := float((pv._loops[0] as Dictionary)["want_db"])
-	var loop1_db_open := float((pv._loops[1] as Dictionary)["want_db"])
+	var loops := func(where: StringName) -> Array:              # how loud the murmurs (or the room's) stand after three seconds there
+		f.place = where
+		for _k in 60:
+			ws.facts = f
+			pv.call(&"tick", 0.05, f)
+			fv.tick(0.05, f)
+		return (pv._loops as Array).map(func(l: Dictionary) -> float: return float(l["lin"]))
+	var room_open := float(loops.call(SoundFacts.INSIDE)[1])
+	var street_open := float(loops.call(SoundFacts.TOWN)[0])
 
 	f.talking = true
 	var pv_voices_before: int = (pv.said as Array).filter(func(r: Dictionary) -> bool: return r["cls"] == &"voice").size()
 	pv._voice_at = 0.0
-	for _k in 40:
-		ws.facts = f
-		pv.call(&"tick", 0.05, f)
-		fv.tick(0.05, f)
-	var loop0_db_talk := float((pv._loops[0] as Dictionary)["want_db"])
-	var loop1_db_talk := float((pv._loops[1] as Dictionary)["want_db"])
+	var street_talk := float(loops.call(SoundFacts.TOWN)[0])
 	var pv_voices_after: int = (pv.said as Array).filter(func(r: Dictionary) -> bool: return r["cls"] == &"voice").size()
+	f.talking = false
+	loops.call(SoundFacts.INSIDE)
+	f.talking = true
+	var room_talk := float(loops.call(SoundFacts.INSIDE)[1])
 	var fv_talk_blocked := not fv._ambient_utter({"id": 601, "people": "hearthfolk", "sex": "f", "age": "adult"}, "Hello.", Vector3(2.0, 1.5, 0.0), false)
-	_ok("VC4", "dialogue open silences FolkVoices, stops PeopleVoice babble, and ducks crowd loops -18 dB",
-		not fv.sounding() and fv_talk_blocked and pv_voices_after == pv_voices_before and loop0_db_talk <= loop0_db_open - 17.5 and loop1_db_talk <= loop1_db_open - 17.5,
-		"fv_sounding=%s blocked=%s pv_babble=%d->%d loop0=%.1f->%.1f loop1=%.1f->%.1f" % [fv.sounding(), fv_talk_blocked, pv_voices_before, pv_voices_after, loop0_db_open, loop0_db_talk, loop1_db_open, loop1_db_talk])
+	_ok("VC4", "dialogue open silences FolkVoices, stops PeopleVoice babble, and every murmur falls silent",
+		not fv.sounding() and fv_talk_blocked and pv_voices_after == pv_voices_before and street_open > 0.01 and room_open > 0.01 and street_talk == 0.0 and room_talk == 0.0,
+		"fv_sounding=%s blocked=%s pv_babble=%d->%d street=%.3f->%.3f room=%.3f->%.3f" % [fv.sounding(), fv_talk_blocked, pv_voices_before, pv_voices_after, street_open, street_talk, room_open, room_talk])
 
 	# VC5: the neighbours' babble. (Above, twelve people make a crowd loop, and with a loop nobody is picked out: nothing was asked there.)
 	var babble := func(talks: bool) -> int:
