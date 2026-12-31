@@ -1,6 +1,6 @@
-# Result 1231_230603_people-fe3-stays-SIX-times-p4_gt9 (part, 6 to come, by GT9)
+# Result 1231_230603_people-fe3-stays-SIX-times-p4_gt9 (part, 5 to come, by GT9)
 - branch: claude/prod-people-p4-stays @ 2621ee87; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 23:16 UTC: test_first_evening_keys, all six runs.**
 
@@ -8,5 +8,5 @@ How much six runs can say: before this cure FE3 was red in 1 of 11 runs on 4904c
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
-
+| test_first_evening_keys (run_1) | 2621ee87 | pass | 251 | 6.5 | 0 |
 
