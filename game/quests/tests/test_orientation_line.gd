@@ -93,7 +93,7 @@ func _initialize() -> void:
 	u.check(steps == ["flagon", "ask", "aldric", "crag", "wagon", "barrow", "clear", "home", ""], "WL02 it goes from the Flagon to Aldric, the crag, the barrow and home", steps)
 	u.check(one_entry and String(s.quest_log.get_entry(0, BED)["status"]) == "completed", "WL02 never two of its entries open at once, and the journal says the aim on the screen")
 	var e := s.quest_log.get_entry(0, ENTRY)
-	u.check(_pops == ["yes", "aldric", "gorm", "tally", "sent", "home"] and (e["notes"] as Array).size() == _pops.size() - 1 and String(e["status"]) == "completed",
+	u.check(_pops == ["yes", "aldric", "gorm", "tally", "sent", "home"] and (e["notes"] as Array) == _pops.map(func(p: String) -> String: return l.say("para." + p)) and String(e["status"]) == "completed",
 		"WL02 one entry grew by a paragraph with each thing learnt, and each was said once", [_pops, e.get("notes")])
 	s.purse.reconcile(0)
 	var got: Array = s.m9_world.item_ledger.list_items(0).slice(items0).map(func(it: ItemModel) -> String: return it.display_name)

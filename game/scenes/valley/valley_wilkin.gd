@@ -59,7 +59,8 @@ func way_clear(lv: Node) -> bool:
 	if b == null:
 		return true
 	var out := (lv.get(&"world") as ValleyWorld).dungeon_entrance_world()
-	var at := spot(lv)
+	# from where he stands: spot() would look for another place, away from the very man who bars the way
+	var at := root.global_position if root != null and is_instance_valid(root) else spot(lv)
 	for rec: Dictionary in b.occupants:
 		if not bool(rec.alive) or bool(rec.get("db_seated", false)):
 			continue

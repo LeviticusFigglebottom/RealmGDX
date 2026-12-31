@@ -89,6 +89,13 @@ func _run() -> void:
 	await _frames(40)
 	_face(v, by, at)
 	await _physics(4)
+	for _k in 6:                                  # what the dead let fall lies about the camp: it is taken up first
+		if v.interact_prompt().contains(WilkinLine.words("wagon.prompt")):
+			break
+		v.action_context_interact()
+		await _frames(10)
+		_face(v, by, at)
+		await _physics(4)
 	var words := v.interact_prompt()
 	v.action_context_interact()
 	await _frames(3)
@@ -115,7 +122,7 @@ func _run() -> void:
 		_ok(v.world.dungeon_stand_ok(p) and (door != null and ValleyWilkin.behind_door(v) or door == null and p.distance_to(way_in) > 2.0 and p.distance_to(way_in) < 14.0),
 			"WB4 a body fits where he stands, %.1f m from the way down" % p.distance_to(way_in), p)
 		var best: DungeonBestiary = v.world.dungeon_bestiary
-		var rec: Dictionary = best.occupants[0]
+		var rec: Dictionary = best.occupants.filter(func(x: Dictionary) -> bool: return bool(x.alive) and not bool(x.get("db_seated", false)))[0]      # not the king: he keeps his seat
 		var was: Variant = rec.cell
 		for r: Dictionary in best.occupants:
 			r.hold_t = 1e9

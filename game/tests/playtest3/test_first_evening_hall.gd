@@ -161,6 +161,53 @@ func _talk_marta(want: Array) -> Dictionary:
 	return out
 
 
+func _rows(t: ValleyTalk) -> Array:
+	return (t.panel.call(&"choice_buttons") as Array).map(func(b: Button) -> String: return String(b.get_meta(&"choice_id", "")))
+
+
+## A row of a talk as a player takes it: its number, or down to it by the arrow key and Enter where it has none.
+func _take_row(t: ValleyTalk, id: String) -> void:
+	if not _rows(t).has(id) and t.panel.has_method(&"reach"):
+		t.panel.call(&"reach", id)                    # an everyday menu of pages: through its doors
+		await p.frames(10)
+	await _until("the row " + id, func() -> bool: return _rows(t).has(id), 2.0)
+	var k := _rows(t).find(id)
+	if k < 9:
+		await p.key(str(k + 1))
+		return
+	for _i in _rows(t).size():
+		if int(t.panel.get(&"selected")) == k:
+			break
+		await p.key("DOWN")
+		await p.frames(3)
+	await p.key("ENTER")
+
+
+## A choice on the bar's card, by its own signal (the number keys are the card's own test's).
+func _pick_card(id: String) -> void:
+	await _until("the card's row " + id, func() -> bool: return (ValleyRest.of(p.v).choice_ids() as PackedStringArray).has(id), 2.0)
+	ValleyRest.of(p.v)._card.choice_selected.emit(id)
+	await p.frames(30)
+
+
+## Up the stair, along the passage and in at the last door, by W: the hall's own metres (FlagonUpper's voxels, sixteen to the metre).
+const UPSTAIRS := [["the stair's foot", Vector3(-84, 0, 44)], ["the stair's head", Vector3(-84, 60, -52)], ["the landing", Vector3(-66, 60, -46)], ["the passage", Vector3(-62, 60, 4)],
+	["his door", Vector3(56, 60, 4)], ["his room", Vector3(56, 60, 28)], ["his bed", Vector3(72, 60, 26)]]
+
+func _up_to_his_room(fh: FlagonHall) -> void:
+	for w: Array in UPSTAIRS:
+		var at := fh.in_hall((w[1] as Vector3) / 16.0)
+		if (w[1] as Vector3).y == 0.0:
+			await p.go(at, 0.5, false)
+		else:
+			await p.walk_keys(at, 0.35, 12.0, false)
+		await _until(String(w[0]), func() -> bool:
+			var me: Vector3 = p.v.player_actor.global_position
+			return Vector2(me.x - at.x, me.z - at.z).length() < 0.9 and absf(me.y - at.y) < 0.7, 1.0)
+	p.look_at(fh.in_hall(FlagonHall.BED_AT))
+	await p.frames(45)
+
+
 ## W held, and turned at the corners the town's own people turn at (a straight line leads into a house).
 func _along_the_street(to: Vector3) -> String:
 	var at: Vector3 = p.v.player_actor.global_position
@@ -223,6 +270,10 @@ func _go() -> void:
 	await p.frames(20)
 	var pop := String(ValleyOrientation.of(p.v).told_text())
 	await _shot("pop_up")
+	await p.key("ENTER")                             # read; the aim is on the screen when the card is not
+	await _until("the pop-up to close", func() -> bool: return not _asking())
+	await _until("the aim on the screen", func() -> bool: return p.goal() != "", 10.0)
+	await _shot("aim")
 	var ent := (p.v.session as ValleySession).quest_log.get_entry(0, "orient_wilkin")
 	_ok("EH2", pop.contains("Wilkin") and String(ent.get("status", "")) == "active" and p.goal() == WilkinLine.words("aim.aldric_night" if late else "aim.aldric"),
 		"the pop-up tells it, the journal has it, and the aim says what is next", [pop, ent.get("status", ""), p.goal()])
@@ -234,36 +285,53 @@ func _go() -> void:
 		var got := await _use(g[1], 1.1)
 		_ok("EH3", got.begins_with("card:") and _in_hall(), "E opens it in the hall: " + String(g[0]), got)
 
+	var fh := FlagonHall.of(p.v)
 	var bar := FlagonDoor.of(p.v).rest_point(Vector3.ZERO)
 	var t0: int = p.tick()
 	print("INFO to the bar: %s | '%s'" % [await p.go(bar, 0.5, false), p.hud_prompt()])
-	p.look_at(FlagonHall.of(p.v).at("bed"))
+	p.look_at(fh.at("bed"))
 	await p.frames(6)
-	var asked: Array = []
-	for _round in 3:                     # by day the wait for dusk is offered first, then the night
+	if posmod(p.tick(), 1440) < 18 * 60:             # beds are let from six: he waits there for the evening
 		await p.key("E")
+		await _until("the bar's card", func() -> bool: return ValleyRest.of(p.v).card_open(), 5.0)
+		await _shot("bar_card")
+		await _pick_card("wait_dusk")
+		await _until("the evening", func() -> bool: return posmod(p.tick(), 1440) >= 18 * 60, 30.0)
+		await p.close_all()
+		await p.frames(60)
+	await _until("Marta near the bar", func() -> bool: return p.hud_prompt().contains("Marta") or p.v.ai_director.residents.agent("marta_quillfeather").pos.distance_to(p.v.player_actor.global_position) < 6.0, 60.0)
+	var t := ValleyTalk.of(p.v)
+	for _k in 6:
+		if t.is_open():
+			break
+		await p.go(p.v.ai_director.residents.agent("marta_quillfeather").pos, 1.6, false)
+		p.look_at(p.v.ai_director.residents.agent("marta_quillfeather").pos)
 		await p.frames(20)
-		var rq := ValleyRest.of(p.v)
-		if not rq.card_open():
-			asked.append(p.panel())
-			break
-		var ids: PackedStringArray = rq.choice_ids()
-		asked.append(ids)
-		var want := "sleep" if ids.has("sleep") else ("night" if ids.has("night") else ("room" if ids.has("room") else ("wait_dusk" if ids.has("wait_dusk") else "")))
-		if want == "":
-			break
-		rq._card.choice_selected.emit(want)
-		var was: int = p.tick()
-		await _until("the hours to pass after '%s'" % want, func() -> bool: return p.tick() > was, 20.0)
-		await p.frames(120)
-		if want != "wait_dusk":
-			break
-	await _until("the morning", func() -> bool: return posmod(p.tick(), 1440) >= 6 * 60 and posmod(p.tick(), 1440) < 9 * 60 and p.v.player_actor.global_position.y > -50.0, 20.0)
+		await p.key("E")
+		await p.frames(40)
+		if not t.is_open():
+			await p.close_all()
+	await _until("Marta's talk", func() -> bool: return t.is_open() and t.talking_key == "marta_quillfeather", 1.0)
+	await _shot("room_asked")
+	for id: String in [FlagonRoom.ASK, FlagonRoom.TAKE]:
+		print("INFO the room: '%s' | %s" % [str(t.panel.get(&"_text").text).left(300), _rows(t)])
+		await _take_row(t, id)
+		await p.frames(40)
+	await _shot("key")
+	print("INFO the key: '%s'" % str(t.panel.get(&"_text").text).left(300))
+	_ok("EH5", fh.has_key(), "Marta has given him the key", p.goal())
+	await p.key("ESC")
+	await _until("the talk to close", func() -> bool: return not t.is_open(), 5.0)
+	await _up_to_his_room(fh)
+	await _shot("room")
+	print("INFO by the bed: '%s'" % p.hud_prompt())
+	await p.key("E")
+	await _until("the morning", func() -> bool: return posmod(p.tick(), 1440) >= 6 * 60 and posmod(p.tick(), 1440) < 9 * 60 and p.tick() - t0 >= 300, 30.0)
 	await p.close_all()
-	await p.frames(90)
+	await p.frames(120)
 	await _shot("morning")
-	var fh := FlagonHall.of(p.v)
-	_ok("EH5", not fh.has_rooms() or p.v.player_actor.global_position.distance_to(fh.bedside()) < 1.0, "he wakes in his room, beside the bed", [p.v.player_actor.global_position, fh.bedside() if fh.has_rooms() else Vector3.ZERO])
+	_ok("EH5", p.v.player_actor.global_position.distance_to(fh.bedside()) < 1.0, "he wakes in his room, beside the bed", [p.v.player_actor.global_position, fh.bedside()])
+	var asked := "the key and the bed upstairs"
 	_ok("EH5", p.tick() - t0 >= 300 and _line().current_step_id(0) == "aldric" and p.goal() == WilkinLine.words("aim.aldric"), "the bed at the bar, a night, and Ser Aldric in the morning", [asked, p.tick() - t0, p.clock_str(), _line().current_step_id(0), p.goal()])
 	await _saved_and_back("the first night")
 	print("INFO engine errors: %d %s" % [p.trap.count, p.trap.lines.slice(0, 12)])
