@@ -17,6 +17,7 @@ K1 as he stands; K2 through:1.0; K3 through:1.0;held:1.
 | K1 | MIXTURE | 0.35 | 30 of 30 | 30 | 62% | 0% | 1.2 | 76 | 53 | 202 | 61 | 34 | 1098 | 163 | 532 | 900 |
 | K2 | GUARD | 0.35 | 28 of 30 | 30 | 50% | 1% | 2.3 | 71 | 27 | 255 | 84 | 40 | 1388 | 203 | 1259 | 1190 |
 | K2 | MIXTURE | 0.35 | 30 of 30 | 30 | 62% | 0% | 1.4 | 78 | 59 | 204 | 57 | 33 | 1018 | 171 | 761 | 949 |
+| K3 | GUARD | 0.35 | 18 of 30 | 30 | 31% | 3% | 3.8 | 112 | 33 | 184 | 119 | 75 | 1827 | 246 | 2134 | 1490 |
 
 Hero left, king left and draughts are means of the thirty fights; blows and lost health are sums.
 
