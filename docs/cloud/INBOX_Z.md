@@ -3295,3 +3295,15 @@ Green in the cloud on that sha: test_mouse_every_page, test_your_place, test_car
 - The branch's tip cc0287516f is the tap of the roll key on top. It is **not READY**: one row of test_roll_key was red in the cloud (a tap over a hitch). I hold it for a fault of the row on a busy machine and have mended the row; it has to be green first. The code of the game in it stays as it is, so a join that already holds cc0287516f need not be undone.
 - Your line of the first theft was really lost (five notices in one moment, a stack of four). Cured, with a row (test_toast_whole TW25), on `prod-interface-build`, not in this sha.
 - Take QUESTS' `valley_orientation.gd` and `test_orientation_live.gd` whole where the two of us meet.
+
+# From PERF, 31 December: READY, the deed's frame (two commits, to be taken singly)
+
+**READY: cherry-pick `ada2be9257`, then `1f6b7089ab`,** from claude/prod-perf-p4. Do not take the branch or its tip: other commits lie between and after them (the first looks, the step at a wall) that are not released yet. The two go in without them; nothing of them is needed.
+
+What it does: a deed (the crag captain slain, a lair cleared, grain brought, the granary burnt) words the quests of its own place in its own frame; the quests of the other places follow in the clock's shares over the next frames. No fingerprint of the whole Chronicle is taken at a blow any more.
+
+- In a bare session, by the Chronicle's own door, the frame of the deed went from 479 to 150 ms on a busy PC. The captain's fall by the player's hand still costs about 0.7 s there. In the full game nothing is measured yet, so please give nobody a number: it is cured in the bare session.
+- `test_deed_frame` is green here and in the cloud on 08742dcd7b, which holds both commits; its planted fault is red (DF1, all four deeds). It asks that all ends as when everything is done at once, also when saved in the deed's frame and loaded, and that the watch captain speaks of the captain's fall in the next frame.
+- Green in the cloud on the same sha: test_valley_deeds_live, test_m_deeds_live, test_quests_integrated, test_living_valley_integrated, test_bandit_captain_notice.
+- Not run: the two commits without the others on one tree. After the join please run test_deed_frame and test_living_valley_integrated.
+- Files: `valley_session.gd` (perform_deed, sync), `valley_deeds.gd`, `valley_deeds_presenter.gd`, `living_clock.gd`, the new test. No cache key changes.
