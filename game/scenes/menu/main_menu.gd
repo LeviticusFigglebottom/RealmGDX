@@ -1154,7 +1154,7 @@ func _apply_experience(sid: int) -> void:
 	if experience_id == "":
 		return                  # no way chosen: the place's lives stay as the player leaves them
 	var exp := JourneyExperiences.find(experience_id)
-	var pid := int(crown["ruler"]) if not crown.is_empty() else JourneyExperiences.takeover_pick(exp, spawn_picker.takeover_candidates(watch_mode.ch, sid, player_slot))
+	var pid := int(crown["ruler"]) if not crown.is_empty() else JourneyExperiences.takeover_pick(exp, spawn_picker.takeover_everyone(watch_mode.ch, sid, player_slot))
 	if pid > 0:
 		spawn_picker.choose_takeover(watch_mode.ch, sid, player_slot, pid)
 	elif _taking_over():

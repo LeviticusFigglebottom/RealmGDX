@@ -127,8 +127,30 @@ func _go() -> void:
 	menu.prepare_spawn_picker()
 	var bg2 := menu.spawn_picker.get_selected_background(0)
 	var serve: Array = JourneyExperiences.data()["takeover_groups"]["serve"]
-	u.check(bool(bg2.get("takeover", false)) and _role_of(menu, int(bg2.get("adopt_person", 0))) in serve,
-		"X3: Serve a Household takes over %s (%s)" % [String(bg2.get("character_name", "")), _role_of(menu, int(bg2.get("adopt_person", 0)))])
+	u.check(bool(bg2.get("takeover", false)) and String(bg2.get("role", "")) in serve,      # (one of the common people may be taken: the Chronicle names them when the journey begins)
+		"X3: Serve a Household takes over %s (%s, %d)" % [String(bg2.get("character_name", "")), String(bg2.get("role", "")), int(bg2.get("age", 0))])
+	# X5: nobody begins a working life at seventy, in none of the six worlds; planted: as it was, somebody does
+	var old: Array = []
+	var was_old := 0
+	for p: String in menu.schema_config.preset_order.slice(0, 6):
+		menu.select_preset(p)
+		menu.set_world_seed(3)
+		for id: String in ["servant", "trade"]:
+			menu.select_experience(id)
+			menu.prepare_spawn_picker()
+			var place := int(menu.spawn_picker.get_slot_state(0).get("settlement_id", 0))
+			var folk: Array = menu.spawn_picker.takeover_everyone(menu.watch_mode.ch, place, 0)
+			var who: Dictionary = menu.spawn_picker.get_selected_background(0)
+			var most := int(((JourneyExperiences.data()["takeover_ages"] as Dictionary)[String(JourneyExperiences.find(id)["takeover"])] as Dictionary)["most"])
+			if not bool(who.get("takeover", false)) or int(who.get("age", 99)) > most or int(who.get("age", 0)) < 18:
+				old.append("%s %s: %s, %d" % [p, id, who.get("character_name", "?"), int(who.get("age", 0))])
+			JourneyExperiences.planted_oldest = true
+			var before := JourneyExperiences.takeover_pick(JourneyExperiences.find(id), folk)
+			JourneyExperiences.planted_oldest = false
+			was_old += folk.filter(func(c: Dictionary) -> bool: return int(c["id"]) == before and int(c["age"]) > most).size()
+	u.check(old.is_empty() and was_old > 6, "X5: a guard and a merchant begin in the strength of their years in six worlds; planted: %d of 12 were too old" % was_old, old)
+	menu.select_preset("old_empire")
+	menu.set_world_seed(9)
 	menu.select_experience("guided")
 	menu.prepare_spawn_picker()
 	u.check(not menu.spawn_picker.is_takeover(0), "X3: A Guided Beginning sets the take-over aside")
