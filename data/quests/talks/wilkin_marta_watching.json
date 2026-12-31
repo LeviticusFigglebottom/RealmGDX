@@ -59,6 +59,15 @@
      ]
     },
     {
+     "id": "bed",
+     "say": "I need a bed.",
+     "service": "flagon:room",
+     "done_when": "roomed",
+     "then": [
+      "Forgive me if I watch the door."
+     ]
+    },
+    {
      "id": "go",
      "say": "I'll go and look for him.",
      "after": [
