@@ -1054,7 +1054,7 @@ i8 fact_valence(const World& w, const Person& p, const Event& e) {
         return p.liege == e.actors[1].id ? (i8)-10 : 0;
     case EK_RIOT:                                // before the granary, and then what came of it
         if (!home) return 0;
-        return e.subkind == RIOT_UNHEARD ? (i8)-cl(45 - t[T_LOYAL] / 5) : e.subkind == RIOT_HEARD ? (i8)10 : e.subkind == RIOT_ROSE ? (i8)-15 : (i8)0;
+        return e.subkind == RIOT_UNHEARD ? (i8)-cl(45 - t[T_LOYAL] / 5) : e.subkind == RIOT_HEARD ? (i8)10 : e.subkind == RIOT_ROSE ? (i8)-15 : e.subkind >= RIOT_GIVEN ? (i8)-cl(30 - t[T_LOYAL] / 5) : (i8)0;
     case EK_RELIEF: return home ? (i8)cl(25 + t[T_LOYAL] / 5) : 0;   // bread in the worst week
     case EK_EXECUTION:
         if (p.liege && kin_of(p, w, e.actors[0].id) && vast_realm(w, p.liege)) return (i8)-90;

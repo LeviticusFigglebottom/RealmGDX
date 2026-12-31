@@ -410,8 +410,8 @@ std::string describe(const World& w, const Event& e) {
         break;
     }
     case EK_RIOT: {
-        static const char* kHow[] = {"is out in the street", "stands before its granary, and bread is at %lld in 100 of its price", "is heard, and goes home", "is not heard, and goes home", "has bread again, and goes home"};
-        char how[96]; std::snprintf(how, sizeof how, kHow[e.subkind <= RIOT_FED ? e.subkind : 0], (long long)e.payload[0]);
+        static const char* kHow[] = {"is out in the street", "stands before its granary, and bread is at %lld in 100 of its price", "is heard, and goes home", "is not heard, and goes home", "has bread again, and goes home", "is given bread by one who came by", "has broken open its granary", "is driven from its square by the watch"};
+        char how[96]; std::snprintf(how, sizeof how, kHow[e.subkind <= RIOT_CLEARED ? e.subkind : 0], (long long)e.payload[0]);
         std::snprintf(b, sizeof b, "RIOT      %s %s", town(w, e.place).c_str(), how); break;
     }
     case EK_RELIEF:

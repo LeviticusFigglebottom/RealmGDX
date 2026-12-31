@@ -184,7 +184,13 @@ enum Op : u16 {
     // A player's place (places.cpp, SIM_CONTRACT §20.19): target = the place (0 for PLA_FOUND), the journal entry's ext
     // carries {target, PlaceAction, its words...}. Never emitted by the simulation.
     OP_P_PLACE,
+    // A player at a town that has risen for bread (cloud PR; SIM_CONTRACT §20.28): target = the town, a0 = RiotWay,
+    // a1 = BREAD: whole units of grain he gives / WORD: copper pennies he answers for / CROWD, WATCH: 1 his side won, 0 it lost.
+    OP_P_RIOT,
 };
+// OP_P_RIOT ways and rejections (diagnostics reason = 700 + code). APPEND-ONLY.
+enum RiotWay : u8 { RWAY_NONE = 0, RWAY_BREAD = 1, RWAY_WORD = 2, RWAY_CROWD = 3, RWAY_WATCH = 4, RWAY_COUNT };
+enum RiotReject : u8 { RX_OK = 0, RX_NO_ACTOR = 1, RX_BAD_TOWN = 2, RX_BAD_WAY = 3, RX_BAD_AMOUNT = 4, RX_NO_RIOT = 5, RX_NO_CART = 6, RX_COUNT };
 // OP_P_PLACE actions and rejections (diagnostics reason = 600 + code). APPEND-ONLY.
 //   FOUND  {x, z, homes | hearth << 8 | fenced << 16, metres to the road, 5 words of name}
 //   STATE  {homes | hearth << 8 | fenced << 16, metres to the road}: what stands there now, counted in the Bubble
@@ -217,7 +223,8 @@ enum CaravanHazard : u8 { CH_NONE = 0, CH_WEATHER = 1, CH_WAR = 2, CH_BANDITS = 
 // EK_RIOT.subkind: a hungry town whose ruler sent nothing (riot_day, §20.27): it rises; and how it ends three days later. APPEND-ONLY.
 // payload of the rising = {the price of bread in hundredths of its base, RiotWhy: why nothing came}.
 enum RiotWhy : u8 { RW_PURSE = 1, RW_BARNS = 2, RW_UNTOLD = 3 };   // his purse was empty; no barn within reach had any, or no cart; the town was not yet so low that he heard
-enum RiotStep : u8 { RIOT_ROSE = 1, RIOT_HEARD = 2, RIOT_UNHEARD = 3, RIOT_FED = 4 };
+// GIVEN, OPENED and CLEARED are a player's doing (OP_P_RIOT; he is actors[3]): his bread, the granary broken open, the square emptied by the watch.
+enum RiotStep : u8 { RIOT_ROSE = 1, RIOT_HEARD = 2, RIOT_UNHEARD = 3, RIOT_FED = 4, RIOT_GIVEN = 5, RIOT_OPENED = 6, RIOT_CLEARED = 7 };
 enum ReliefStep : u8 { RELIEF_SENT = 1, RELIEF_CAME = 2 };          // EK_RELIEF.subkind. APPEND-ONLY.
 // What a lord holds against his ruler as his own wrong (grudge_of, §20.22). EK_PLOT_FORMED.payload[0] of a plot begun for it; the event it
 // comes from is the plot's first cause. APPEND-ONLY.

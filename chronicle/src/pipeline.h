@@ -245,6 +245,13 @@ const char* tax_outcome_token(u8 outcome);        // "paid" | "pleaded" | "refus
 // holders, nobles and officials sworn to it; the person excluded), of -1000..1000.
 struct TaxStanding { i32 ruler = 0, mean = 0, officers = 0; };
 TaxStanding tax_standing(const World& w, EntityId faction, EntityId person);
+// A town that has risen (sys_economy.cpp, OP_P_RIOT, §20.28). Diagnostics reason = 700 + RiotReject. riot_state is what the bindings show:
+// the rising (0: the town is quiet), and the cart that would leave tonight if the ruler were moved with `pledge_cp` on top of his purse (0: none).
+struct RiotState { EventId rose = 0; Tick since = 0, until = 0; EntityId ruler = 0, from = 0; i64 load = 0, days = 0; };
+RiotState riot_state(const World& w, EntityId town, i64 pledge_cp);
+RiotReject riot_check(const World& w, EntityId actor, EntityId town, i64 way, i64 amount);
+void apply_player_riot(World& w, const Command& c);
+const char* riot_reject_token(u8 reason);         // "no_riot" | "no_cart" | ...
 // Plots against a ruler (players.cpp, OP_P_PLOT, §20.12). plot_check is the whole validation rule, shared by the
 // applier and the bindings; the applier pushes {tick, slot, seq, 400 + PlotReject} to diagnostics.
 PlotReject plot_check(const World& w, EntityId actor, EntityId faction, u8 action, EntityId target, i64 amount);

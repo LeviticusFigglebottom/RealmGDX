@@ -1695,6 +1695,30 @@ Dictionary Chronicle::realm_standing(int64_t realm_id, int64_t person_id) const 
     return d;
 }
 
+// ---- a town that has risen for bread (OP_P_RIOT, SIM_CONTRACT §20.28) ----
+bool Chronicle::submit_riot(int64_t actor_id, int64_t slot, int64_t settlement_id, int64_t way, int64_t amount, int64_t client_seq) {
+    if (!ok() || slot < 0 || slot > 254) return false;
+    chr::PlayerCommand pc;
+    pc.actor_id = (chr::EntityId)actor_id; pc.slot = (chr::u8)slot; pc.client_seq = (chr::u32)client_seq;
+    pc.op = chr::OP_P_RIOT;
+    pc.args[0] = settlement_id; pc.args[1] = way; pc.args[2] = amount; pc.args[3] = 0;
+    ch_->submit_command(pc, next_arrival());
+    return true;
+}
+String Chronicle::riot_check(int64_t actor_id, int64_t settlement_id, int64_t way, int64_t amount) const {
+    if (!ok()) return "no_world";
+    return String(chr::riot_reject_token(chr::riot_check(ch_->world(), (chr::EntityId)actor_id, (chr::EntityId)settlement_id, way, amount)));
+}
+Dictionary Chronicle::riot_state(int64_t settlement_id, int64_t pledge_cp) const {
+    Dictionary d;
+    if (!ok()) return d;
+    const chr::RiotState st = chr::riot_state(ch_->world(), (chr::EntityId)settlement_id, pledge_cp);
+    if (!st.rose) return d;
+    d["rose"] = (int64_t)st.rose; d["since"] = (int64_t)st.since; d["until"] = (int64_t)st.until; d["ruler"] = (int64_t)st.ruler;
+    d["from"] = (int64_t)st.from; d["load"] = (int64_t)st.load; d["days"] = (int64_t)st.days;
+    return d;
+}
+
 // ---- a player's place (OP_P_PLACE, SIM_CONTRACT §20.19, chronicle/src/places.cpp) ----
 static std::vector<chr::i64> place_words(int64_t action, const PackedInt64Array& args, const String& name) {
     std::vector<chr::i64> v;
@@ -2131,6 +2155,10 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("submit_tax", "actor_id", "slot", "realm_id", "paid_cp", "outcome", "settlement_id", "client_seq"), &Chronicle::submit_tax);
     ClassDB::bind_method(D_METHOD("tax_rejections", "since_index"), &Chronicle::tax_rejections);
     ClassDB::bind_method(D_METHOD("realm_standing", "realm_id", "person_id"), &Chronicle::realm_standing);
+    // A town that has risen for bread (OP_P_RIOT, §20.28; cloud-pr-riot).
+    ClassDB::bind_method(D_METHOD("submit_riot", "actor_id", "slot", "settlement_id", "way", "amount", "client_seq"), &Chronicle::submit_riot);
+    ClassDB::bind_method(D_METHOD("riot_check", "actor_id", "settlement_id", "way", "amount"), &Chronicle::riot_check);
+    ClassDB::bind_method(D_METHOD("riot_state", "settlement_id", "pledge_cp"), &Chronicle::riot_state);
     // A player's place (OP_P_PLACE, §20.19; cloud-dg-hamlet).
     ClassDB::bind_method(D_METHOD("submit_place", "actor_id", "slot", "place_id", "action", "args", "name", "client_seq"), &Chronicle::submit_place);
     ClassDB::bind_method(D_METHOD("place_check", "actor_id", "place_id", "action", "args", "name"), &Chronicle::place_check);

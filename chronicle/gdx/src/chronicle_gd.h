@@ -73,6 +73,11 @@ public:
     bool submit_tax(int64_t actor_id, int64_t slot, int64_t realm_id, int64_t paid_cp, int64_t outcome, int64_t settlement_id, int64_t client_seq);
     Array tax_rejections(int64_t since_index) const;
     Dictionary realm_standing(int64_t realm_id, int64_t person_id) const;
+    // A town that has risen for bread (OP_P_RIOT, SIM_CONTRACT §20.28): way = RiotWay (1 bread, 2 a word to the ruler, 3 with the crowd, 4 with
+    // the watch). riot_state: {} while the town is quiet, else {rose, since, until, ruler, from, load, days: the cart that would leave tonight}.
+    bool submit_riot(int64_t actor_id, int64_t slot, int64_t settlement_id, int64_t way, int64_t amount, int64_t client_seq);
+    String riot_check(int64_t actor_id, int64_t settlement_id, int64_t way, int64_t amount) const;
+    Dictionary riot_state(int64_t settlement_id, int64_t pledge_cp) const;
     // A player's place (OP_P_PLACE, SIM_CONTRACT §20.19; chronicle/src/places.cpp). action = PlaceAction (1 found, 2 state,
     // 3 rename, 4 give); args = its words without the name (core_tokens.h). Journaled like every player command.
     bool submit_place(int64_t actor_id, int64_t slot, int64_t place_id, int64_t action, const PackedInt64Array& args, const String& name, int64_t client_seq);
