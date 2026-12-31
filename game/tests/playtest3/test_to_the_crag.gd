@@ -103,6 +103,7 @@ func _read_card(name: String) -> void:
 	await p.frames(30)
 	print("INFO card: '%s'" % ValleyOrientation.of(p.v).told_text())
 	await _shot(name)
+	await _real(0.6)
 	await p.key("ENTER" if _asking() else "ESC")
 	await _until("the card to close", func() -> bool: return ValleyOrientation.of(p.v).told_text() == "" and not _asking())
 	await p.frames(40)

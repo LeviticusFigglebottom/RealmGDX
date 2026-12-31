@@ -60,6 +60,12 @@ func _until(what: String, is_so: Callable, most_s := 30.0) -> bool:
 	return true
 
 
+func _real(s: float) -> void:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < int(s * 1000.0):
+		await process_frame
+
+
 func _asking() -> bool:
 	return ValleyOrientation.is_asking(p.v)
 
@@ -258,6 +264,7 @@ func _begin() -> bool:
 	await _until("the arrival's card", _asking, 60.0)
 	await p.frames(30)
 	await _shot("arrival_card")
+	await _real(0.6)                                 # the card takes no key in its first third of a second, by the clock on the wall
 	await p.key("ENTER")
 	await _until("the arrival's card to close", func() -> bool: return not _asking())
 	await p.frames(90)
@@ -365,7 +372,7 @@ func _go() -> void:
 	await p.close_all()
 	await p.frames(120)
 	await _shot("morning")
-	_ok("EH5", p.v.player_actor.global_position.distance_to(fh.bedside()) < 1.0, "he wakes in his room, beside the bed", [p.v.player_actor.global_position, fh.bedside()])
+	_ok("EH5", p.v.player_actor.global_position.distance_to(fh.bedside()) < 1.0 and not fh.has_key(), "he wakes in his room, beside the bed, and the key is given back: another night can be asked for", [p.v.player_actor.global_position, fh.bedside()])
 	var asked := "the key and the bed upstairs"
 	_ok("EH5", p.tick() - t0 >= 300 and _line().current_step_id(0) == "aldric" and p.goal() == WilkinLine.words("aim.aldric"), "the bed at the bar, a night, and Ser Aldric in the morning", [asked, p.tick() - t0, p.clock_str(), _line().current_step_id(0), p.goal()])
 	await _saved_and_back("the first night")

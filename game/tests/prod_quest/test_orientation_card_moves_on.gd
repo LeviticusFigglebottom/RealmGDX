@@ -128,7 +128,7 @@ func _run() -> void:
 	for id: String in had.keys():
 		if id.begins_with(LineT.QUEST_PREFIX):
 			had.erase(id)
-	while ValleyOrientation.is_asking(v) or not (o.get(&"_pops") as Array).is_empty():      # and what this evening told is told
+	while ValleyOrientation.is_asking(v) or o.told_text() != "" or not (o.get(&"_pops") as Array).is_empty():      # and what this evening told is told
 		await process_frame
 	ql.accept_quest(slot, {"quest_id": "orient_welcome", "quest_kind": "orientation", "state": "active", "surfaces": {"title": "A Cup at the Sunken Flagon", "objective": "x", "journal_full": "x"}}, 0)
 	var old: Dictionary = Sticks.road(1)
@@ -148,10 +148,9 @@ func _run() -> void:
 	var stood := 0
 	for _i in 6000:
 		await process_frame
-		var c: RoadChoicePanel = o.get(&"_choice")
-		if c != null and is_instance_valid(c):
+		var said := o.told_text()                 # the road's card, or the journal's where there is one
+		if said != "":
 			stood += 1
-			var said := String((c.get(&"_offer") as Dictionary).get("body", ""))
 			if seen_cards.is_empty() or seen_cards[-1] != said:
 				seen_cards.append(said)
 		if seen_cards.size() >= 3 and not ValleyOrientation.is_asking(v):

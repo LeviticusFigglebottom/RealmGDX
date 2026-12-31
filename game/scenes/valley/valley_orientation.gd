@@ -1094,7 +1094,9 @@ func talk_fact(p_slot: int, name: StringName, _person_key: String) -> Variant:
 		"aldric_dead": return l != null and l.is_gone(LineT.ALDRIC)
 		"maud_dead": return mounts() == null or (mounts() as ValleyMounts).master_dead()
 		"own_horse": return mounts() != null and bool(mounts().call(&"owns_horse", p_slot))
-		"roomed": return bool((((_session() as ValleySession).surfaces).player_state(p_slot).rented_room as Dictionary).get("active", false))
+		"roomed":                # he has her key and has not slept yet; where there is no room to walk up to, the bed can be asked for any night
+			var hall := FlagonHall.of(host)
+			return hall != null and hall.has_rooms() and hall.has_key()
 		"asks_today": return WilkinLine.taken_up(f) and not WilkinLine.has(f, "sent") and WilkinLine.has(f, "yes") \
 			and l.term_day(p_slot) - WilkinLine.DAYS + ASKS_FROM_DAY <= visible_minute(host) / 1440 and int(f.get("last_seen_day", 0)) < visible_minute(host) / 1440
 		"town": return market_town()
