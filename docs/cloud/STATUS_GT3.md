@@ -1330,3 +1330,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 20:18 UTC: 1230_200915, the cause: blows_apart_s 0.6 alone, 0 of 10; plain_min_s 0.7 alone, 5 of 10 (the old game 4). RES_1230_200915_dungeons-duel_gt3.
 - 2026-12-30 20:21 UTC: heartbeat (running: 1230_194808_worldgen_gt3 test_quarter_edge_places, 1230_174953_motion_gt3 test_prop_collision, 1230_174953_motion_gt3 test_prop_solids; 11 waiting)
 - 2026-12-30 20:40 UTC: heartbeat (running: 1230_174953_motion_gt3 test_overhaul_p6b_live_combat, 1230_174953_motion_gt3 test_playable_world_wiring; 1 waiting)
+- 2026-12-31 17:41 UTC: GT3 started again (new session, 31 December); setting up the toolchain, then the queue, -p4 first.
