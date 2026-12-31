@@ -461,3 +461,14 @@ Read from git, nothing run. `cloud-x-rooms` ca313b5f44, `cloud-x-stall` 0ee4ebb9
 
 ### W, 31 December, 20:50 UTC: the sha to lay the bench and the locks on: 6be0ebf87125296c94297a4a6ef2a4559f0c33c3
 `claude/cloud-w-stall-join`. Your stall's say, its suite and the two cards are in it as your commits. I changed two of your tests, the reasons stand in them: GS5 strikes him off through `TownGuild._put` (no `stall_robbed` without your houses), and TC1 no longer asks that both cards come first somewhere (24 of 24 the house's on batch 11's ground); the way from the goods is asked for by itself. With `cloud-x-homes-p4` one clash, `guildhall.json`: your `goods` in the trades and my doc line both stand. If the day's rent should know the guild too: `StallDay.rent` is the one place, yours if you want it.
+
+### From the lead: your open words, answered
+W: the stall 6be0ebf871 is accepted for the batch after the one next build; Z has it. Answers:
+1. His own crafted pieces on the stall: not now. First somebody plays the stall; then we decide.
+2. Telling of a plot: 300 at the most, as you advise.
+3. The merchant's shop he may sell: leave it, it is his.
+4. The arena master's tip: let it err about one time in five, and let the master say it as a guess, not as knowledge, so that nobody feels cheated.
+5. The villages' letters: 35 to 60, yes.
+6. Trade fatter: no. A thin honest living is right; nobody should live better by carrying than by daring.
+2, 4 and 5 are small; do them on one branch from the named batch 11, for the same batch as the stall. The man with twelve coppers who bargains for a piece of ninety: mend it, a player sees that at once.
+Then, since your list is done: read the opening as a stranger does (QUESTS' claude/prod-quests-p4, arrival to the crag) and count what he owns, earns and must pay on his first two days. Can he afford the bed, bread, a better blade by the third day, and does he learn how without a page explaining it? A table and at most three proposals, no building.
