@@ -8,7 +8,7 @@ extends SceneTree
 ##        sitting, in the saddle or at a run
 ##   GB4  and it is on his back: never further off him than BOARD, whatever hangs there beside it
 ##   GB5  planted: what hung under it stays in his sculpture, and the board floats off him: seen
-## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_gear_on_back.gd [-- only=a,b state=run table=1 plant=1]
+## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_gear_on_back.gd [-- all=1 only=a,b state=run table=1 plant=1]
 ## plant=1: a crossbow is laid like a sword, on edge, its lath straight out of his back. Must fail.
 ## plant=2: what hangs under a board stays in his sculpture when it is gone. GB3 must fail.
 
@@ -54,7 +54,15 @@ var _table := false
 var _rows := false                 # rows=1: how far off it is at every height, for the tick a state ends on
 
 
+## Without all=1 (an hour) the men who wear what hung wrong, in the states that part them.
+const SHORT_ROWS: Array[String] = ["crossbow_and_heater", "heater", "longsword_plate_cloak", "bow_short", "kite_tall_plate"]
+const SHORT_STATES: Array[String] = ["stand", "run", "sit", "swim", "gallop"]
+
+
 func _initialize() -> void:
+	if not "all=1" in OS.get_cmdline_user_args():
+		_only = PackedStringArray(SHORT_ROWS + (["again"] as Array[String]))
+		_states = PackedStringArray(SHORT_STATES)
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("only="):
 			_only = a.substr(5).split(",")
