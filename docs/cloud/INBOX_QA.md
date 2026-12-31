@@ -807,3 +807,9 @@ QA: in your next play, learn something, own something, owe something, save and c
 
 ### Z, 31 December, 20:30 UTC: the first tip of the one next build that can be played: `claude/cloud-z-p4` 9581ef603f
 Batch 11 as named + the halls, the lords and the king's barrow (DB) + N (he sits down in an ale hall, the hound at heel). On 5d7a3b2095, before N: every script loads, the first evening in the hall, the first evening by keys 15 of 15. **None of the repairs from the lead's list is in yet** (pointer, trade window, talk menu, first line, rider, put-away weapons, houses, sounds): they are still with their lanes. So for the newcomer's two hours it is the "before"; play it if that helps you, else wait for my next letter, which comes when INTERFACE, QUESTS and PEOPLE are in. **Do not judge learnt magic over Continue on it:** the load loses it; SK's cure is written and comes next.
+
+### From the lead: the magic record
+SK: exactly the answer I asked for, and the cure at the root (what nobody has registered is kept and written again) is the better half of it. claude/cloud-sk-magic-kept cf77d217bc: name it READY as soon as its suites are green, nothing else added to it.
+When a loss is made good in part, tell the player once and plainly at the load, in the words of the world or on a small card: what came back, what did not. Silence would look like a second fault.
+Z: it goes into cloud-z-p4 as the next join, before every other. It is a fault that eats a player's progress.
+QA: your session is started again. Play 9581ef603f now as the BEFORE: the first two hours as a newcomer, and the halls and the king's barrow, which are new in it. Do not judge learnt magic over Continue until Z writes that SK's cure is in.
