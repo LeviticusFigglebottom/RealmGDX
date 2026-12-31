@@ -363,19 +363,16 @@ func _crowd() -> void:
 
 
 func _baked() -> void:
-	var n := 0
-	var stale: Array = []
-	for id in CreatureSpec.species_ids():
-		for outfits: Array in [[]] + _outfits_of(id).map(func(o: Variant) -> Array: return [o]):
-			var key := CreatureLibrary.key_of(id, outfits)
-			var path := CreatureLibrary.baked_path(key)
-			var b := (ResourceLoader.load(path) as CreatureModel) if ResourceLoader.exists(path) else null
-			if b == null or b.source != CreatureLibrary.source_hash(CreatureLibrary.spec_of(id, outfits)):
-				stale.append(key)
-			else:
-				n += 1
+	var stale := CreatureLibrary.stale_bakes()
+	var n := CreatureSpec.species_ids().size()
 	_ok("BAKED", "no number too long to be read back alike by every build", _long_numbers().is_empty(), "%s (tools/creatures/tidy.py rounds them)" % str(_long_numbers()))
-	_ok("BAKED", "every creature is baked from its present data", stale.is_empty(), "%d baked, stale %s (run tools/creatures/bake_creatures.gd)" % [n, stale])
+	_ok("BAKED", "every creature is baked from its present data", stale.is_empty(), "%d kinds, stale %s (run tools/creatures/bake_creatures.gd)" % [n, stale])
+	var spec := CreatureLibrary.spec_of("horse").duplicate(true)
+	var fresh := not CreatureLibrary.stale_bakes(["horse"]).has("horse")
+	CreatureLibrary._specs["horse"] = spec
+	spec["size"] = float(spec.get("size", 1.0)) + 0.01
+	_ok("BAKED", "planted: one number changed in its data, and it is told", fresh and CreatureLibrary.stale_bakes(["horse"]).has("horse"), "")
+	CreatureLibrary.clear_cache()
 
 
 ## Files of data/creatures with a number of more than five decimals: read a last digit apart on another system, such a one
