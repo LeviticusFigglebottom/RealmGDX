@@ -4,7 +4,7 @@
 
 **Taken by GT9, 21:00 UTC: test_talk_named, test_look_choices, test_first_evening_keys.** What is not named here is free.
 
-**test_look_choices: 8 of 8 checks green; red only for two SCRIPT ERRORs, seen already on 5ac03a81 (GT6).** `ValleyHouseRoom.in_house` (valley_house_room.gd:76) reads `centre` of a house's entry that has none, asked by `spot()` from the test's `_piece` (line 159): a piece in a house without a room of its own. The game's line should answer with `get`, or the test ask only houses that have one.
+**test_look_choices: 8 of 8 checks green; red only for two SCRIPT ERRORs, seen already on 5ac03a81 (GT6).** The test's fault: `_piece` makes a house by hand (line 157: door, out, side, w, d) and asks `spot()`, whose `in_house` (valley_house_room.gd:76) wants `centre`, `half` and `looks` as well. `spot()` breaks off there, so LC4's green rests on a call that never ended. Cure: give the hand-made house those three.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
