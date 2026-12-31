@@ -1692,12 +1692,21 @@ func _present(notice: Dictionary) -> void:
 		"pet":
 			var p := pets(slot).get(_card_ref, {}) as Dictionary
 			title = word("pet_title") % String(p.get("name", ""))
-			body = word("pet_body") % [int(round(float(p.get("hunger", 0.0)))), int(round(float(p.get("loyalty", 0.0))))]
+			body = pet_says(p)
 		"wedding":
 			title = word("wedding_title")
 			body = word("wedding_body") % String(betrothed(slot).get("name", ""))
 	_card.present({"title": title, "subtitle": sub, "body": body, "facts": [{"k": ScreenWords.w("valley.companion_life.purse"), "v": VoiceWords.money(coin(slot))}],
 		"notice": notice, "choices": card_choices(slot), "show_hints": true, "realm_material": "forge_iron"})
+
+
+## How a pet is doing, in words: hunger by the marks its feeding and its sulking go by, then how it stands to him.
+static func pet_says(p: Dictionary) -> String:
+	var hunger := float(p.get("hunger", 0.0))
+	var loyal := float(p.get("loyalty", 0.0))
+	var pd := sec("pets")
+	var h := "pet_too_hungry" if hunger >= float(pd.get("sulk_hunger", 90.0)) else ("pet_hungry" if hunger >= 50.0 else ("pet_could_eat" if hunger >= float(pd.get("hungry_at", 10.0)) else "pet_fed"))
+	return word(h) + " " + word("pet_loyal" if loyal >= 85.0 else ("pet_yours" if loyal >= 40.0 else "pet_wary"))
 
 
 ## The card's choice (its buttons' signal, and the tests through the same function).
