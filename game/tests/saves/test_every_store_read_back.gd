@@ -60,10 +60,10 @@ func _in_code() -> Dictionary:
 			if not sub in ["tests", "tools", ".godot", "bin", "addons"]:
 				dirs.append(d.path_join(sub))
 		for f: String in DirAccess.get_files_at(d):
-			if not f.ends_with(".gd"):
+			if not f.ends_with(".gd") or f == "world_hud_orchestrator.gd":      # (the HUD registers with the developers' console, no save)
 				continue
 			var p := d.path_join(f)
-			var src := FileAccess.get_file_as_string(p)
+			var src := "\n".join(Array(FileAccess.get_file_as_string(p).split("\n")).filter(func(l: String) -> bool: return not l.strip_edges().begins_with("#")))
 			for m: RegExMatch in call_re.search_all(src):
 				var n := m.get_string(1)
 				if n.begins_with("\""):
@@ -99,14 +99,14 @@ func _has(ses: ValleySession = null) -> Dictionary:
 
 
 func _teach() -> void:
-	J.grant(v, 40, 900, ["heat", "water", "earth"], ["cone", "line"])
+	J.grant(v, 40, 900, ["cold", "earth"], ["cone", "ward"])
 	var c := _craft()
 	c.grant_licence(slot, 30)
 	for school: String in c.pouch_rules().get("from", {}):
 		if c.knows(slot, "schools", school):
 			c.gift_pouch(slot, school)
 	c.new_seal(slot, "heat")
-	for w: Array in [["heat", "cone"], ["earth", "line"]]:
+	for w: Array in [["heat", "cone"], ["earth", "ward"]]:
 		print("INFO written %s: %s" % [w, c.write(slot, w[0], w[1]).get("ok")])
 
 
@@ -137,13 +137,13 @@ func _ground() -> void:
 	if v == null:
 		return
 	var t := Time.get_ticks_msec() + 60000
-	while v.world.region != null and v.has_method(&"card_hold") and bool(v.get(&"_held_by_card")) and Time.get_ticks_msec() < t:
+	while v.world.region != null and v.card_hold() and Time.get_ticks_msec() < t:
 		await process_frame
 	for _i in 120:
 		await physics_frame
 
 
-## Parts of a file that hold something: "TAG/slot/store".
+## Parts of a file that hold something: "TAG/slot/store", and each of their fields that does: "TAG/slot/store.field".
 static func _full(path: String) -> Dictionary:
 	var out := {}
 	var env: Dictionary = SaveGame.load_file_with_recovery(path, "").get("envelope", {})
@@ -153,14 +153,22 @@ static func _full(path: String) -> Dictionary:
 		var ch: Dictionary = env["chunks_by_tag"][tag]
 		var secs: Dictionary = ch.get("decoded_sections", {})
 		for s: String in secs:
-			for n: String in (secs[s] as Dictionary if secs[s] is Dictionary else {}):
-				if secs[s][n] is Dictionary and not (secs[s][n] as Dictionary).is_empty():
-					out["%s/%s/%s" % [tag, s, n]] = true
+			if secs[s] is Dictionary:
+				_note(out, "%s/%s" % [tag, s], secs[s])
 		if ch.get("json") is Dictionary:
-			for n: String in ch["json"]:
-				if ch["json"][n] is Dictionary and not (ch["json"][n] as Dictionary).is_empty():
-					out["%s/-/%s" % [tag, n]] = true
+			_note(out, tag + "/-", ch["json"])
 	return out
+
+
+static func _note(out: Dictionary, at: String, stores: Dictionary) -> void:
+	for n: String in stores:
+		if not stores[n] is Dictionary or (stores[n] as Dictionary).is_empty():
+			continue
+		out["%s/%s" % [at, n]] = true
+		for k: String in stores[n]:
+			var x: Variant = stores[n][k]
+			if (x is Dictionary or x is Array) and not x.is_empty():
+				out["%s/%s.%s" % [at, n, k]] = true
 
 
 static func _drop(on: bool) -> void:
@@ -254,7 +262,7 @@ func _run() -> void:
 	var a := _full(one)
 	var b := _full(two)
 	var gone := a.keys().filter(func(k: String) -> bool: return not b.has(k))
-	_gate("SB5", a.size() > 30 and gone.is_empty(), "no part of the first file is empty in the second", [a.size(), b.size(), gone])
+	_gate("SB5", a.size() > 60 and gone.is_empty(), "no part of the first file is empty in the second", [a.size(), b.size(), gone])
 
 	var kept := _late(one, "kept")
 	_drop(true)
@@ -269,7 +277,7 @@ func _run() -> void:
 	var lost := await _save()
 	await _continue(lost)
 	var c := _craft()
-	_gate("SB7", c != null and c.has_method(&"mend_from_book") and c.knows(slot, "schools", "earth") and c.knows(slot, "forms", "line") and c.knows(slot, "forms", "cone") and not c.knows(slot, "schools", "water"),
+	_gate("SB7", c != null and c.has_method(&"mend_from_book") and c.knows(slot, "schools", "earth") and c.knows(slot, "forms", "ward") and c.knows(slot, "forms", "cone") and not c.knows(slot, "schools", "cold"),
 		"a save that had lost it: what his written spells need is back (a school he never wrote with is not)", c.to_dict(slot) if c != null else {})
 	await LJ.finish(self, j)
 	print("every_store_read_back: %d checks, %d failed" % [checks, fails])
