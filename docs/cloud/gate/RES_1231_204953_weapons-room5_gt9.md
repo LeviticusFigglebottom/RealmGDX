@@ -1,6 +1,6 @@
-# Result 1231_204953_weapons-room5_gt9 (part, 1 to come, by GT9)
+# Result 1231_204953_weapons-room5_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-weapons-p8 @ fb4f15ba; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 20:57 UTC: test_room_lens, test_whole_or_gone, test_canopy_fade.** What is not named here is free.
 
@@ -11,6 +11,7 @@
 | test_room_lens | fb4f15ba | **FAIL** rc=4 | 178 | 3.6 | 0 |
 | test_whole_or_gone | fb4f15ba | **FAIL** rc=1 | 172 | 3.6 | 0 |
 | test_canopy_fade | fb4f15ba | pass | 36 | 3.5 | 0 |
+| test_room_lens (middle_step) | 9536648a | pass | 179 | 3.6 | 0 |
 
 **test_room_lens** @ fb4f15ba (rc=4, 178 s)
 ```
