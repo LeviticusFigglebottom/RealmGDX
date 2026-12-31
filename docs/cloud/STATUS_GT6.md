@@ -2,6 +2,16 @@
 
 Heartbeat: 2026-12-31 19:41 UTC (running: 1231_192558_people-named2-p4_gt6 test_talk_scenes, 1231_193211_worldgen-whole-p4_gt6 test_towns_whole, 1231_192558_people-named2-p4_gt6 test_look_choices; 11 suites waiting)
 
+**31 December, session from 17:42 UTC (goes before everything below; details in the RES files of the same name).** Written 19:48 UTC.
+- **dungeons t14 3a1f360e (the line that ships):** mount 25/25, db_mouths 25/25, site_composer 54/54 green. The king (BK5, e97fa1a4): only the guard's row is red, by a tie in the count; the parent c0846200 has three red.
+- **db-halls-p4 c5925e6c:** db_mouths_walk, big_foe_camera green.
+- **creatures-p4 4fff098c:** the dead horse and mule lie on the ground now. BAKED: 41 stale, 36 of them on fab4e31a too; horse and mule are the new ones. The vrykolakas measure: `new+torch` is the same fight as `new`, blow for blow.
+- **mouse (interface-trade 76ae232f):** 5 of 46 deeds red, 43 rows of every page (6 at normal text size). T's fc313bc5 cures four of the five deeds; **a thing dragged into an empty chest is still not taken** (KNOWN in T's test).
+- **talk menu 2acc5f7c:** 23 of 23, never more than six rows. test_look_choices did not compile on 5ac03a81 (line 68); green with one word changed.
+- **quests 13edd001:** test_own_past red with `drive.debt` only (Marta is the creditor: her page and the debt's page get in each other's way).
+- **worldgen 6ab138cb:** house trades green; dark_age:3 Zanodor has two gaps in its wall, shattered_provinces:3 Zanodor a gate without a road. f1dd6030 is running.
+- Traps: the container may use 14.3 GB, not the machine's 16; games of the -p4 branches take 5 to 6.2 GB, so two at a time. Three kills for memory were this runner's own fault, no verdict was lost.
+
 **29 December, new session (goes before everything below).**
 - **The audit of the ten commits (fed5ee5c against 86ae5988):** gem-d and gem-h whole, 21 suites: **no row red on fed5ee5c that is not red on 86ae5988 as well.** The one red, test_town_life_journey, is the test's (`f1d0b415` mends it, one line, in neither tree); green with it.
 - Old reds seen again, the same on 86ae5988 and fed5ee5c, not to be chased in a lane's branch: test_rig stairs (y 0.509), test_vault_crypt_walk VK3, test_combat_sys (telegraphs of outlaw_caster), test_ws8b_valley_barrow L3, test_sk_finesse FIN4, test_inn_town IT2, test_overhaul_p6b_live_combat P6B-03, test_orientation_live OQ11.
