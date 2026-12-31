@@ -50,3 +50,5 @@ SUMMARY 63/63
 
 **test_ride_smooth, 60 a second: 2 of 67 red on ecc11f25,** rough ground at the gallop (31.7 m/s2 at the sharpest) and steps at the trot (25.4). At 60 it was green on ride2, ride3, ride4, ride6 and ride7 (7: 1231_212340); so it came with ride8, 9 or 10. ride8 had two rows red at 144 a second.
 
+**test_ride_smooth_144: the same two rows with the same numbers as on ride8 (1231_213452, GT5):** rough ground at the gallop 24.2 and at the trot 27.6 m/s2. Neither "her own hill is not cut off" nor the beasts' ground moved them. Of what GT8 took the rest is green: horse_gaits, horse_ground, ride_pose, dismount_hillside, saddle_fight. Free: test_walk_smooth, test_road_life_model, test_road_life_journey, test_every_script_loads.
+
