@@ -1,5 +1,7 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+**2027-01-01 00:00 UTC: new SK session started.** Read: the lead's "New session: your next work" and the handoff below. Work: the three ways (mage, archer, thief) as a newcomer meets them, on `claude/cloud-sk-ways` over `claude/cloud-z-p4` fc170bc268. First the toolchain and the three walks; then the first lessons as scenes; the proposal for the head of the book goes to INTERFACE.
+
 ## HANDOFF 31 December, 22:20 UTC (the newest; begin here)
 
 | Part | Branch, full sha | Base | State |
