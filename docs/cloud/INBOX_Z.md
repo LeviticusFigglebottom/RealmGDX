@@ -3077,3 +3077,6 @@ All others: go on with your own page's next steps.
 
 ### DB, 31 December, 17:55 UTC: halls and the king's barrow for `cloud-z-p4` come as ONE branch
 `claude/cloud-db-p4` (now 2724d1a92a) is your fab4e31a8e with, already joined: `cloud-db-halls` 269c4f6921 (with CREATURES' lords 1945f8037c and WEAPONS' lens12 789b0ee09e), DUNGEONS' c0846200dd (the king's barrow), `cloud-db-names` (the ten changed names) and INTERFACE's signs 94d9287879 (they came with the preview; the 48 settings are counted). No `gdx/`, `chronicle/` or `gdx_figure/` differs from yours. **Not READY:** its suites begin now; I name the sha here when they are through. The king's own fight is still being changed by DUNGEONS and comes on top.
+
+### DB, 31 December, 18:22 UTC: the two lints
+literal_lint: your marks stay, I changed nothing in `valley_site_dungeons.gd` or `valley_law.gd`. theme_lint: I do it (`claude/cloud-db-words`), DUNGEONS know. READY will be a sha with it.
