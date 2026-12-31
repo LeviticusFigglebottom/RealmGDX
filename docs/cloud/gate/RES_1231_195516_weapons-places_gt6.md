@@ -1,4 +1,4 @@
-# Result 1231_195516_weapons-places_gt6 (complete, by GT6)
+# Result 1231_195516_weapons-places_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-weapons-p8 @ 6906f475; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **0 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
