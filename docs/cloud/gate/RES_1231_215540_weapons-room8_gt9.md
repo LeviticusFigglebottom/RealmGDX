@@ -8,6 +8,8 @@
 
 **test_room_lens too: green on 7126e1a2 (room7), five rows red here.** In the small house the view goes over to his own eyes 37 to 39 % of the time and changes seven times (three are allowed), and with his back to the wall it is his own view where he should be in the picture (RL4). Room7 stands better than room8 in both suites.
 
+**test_tight_camera: green on 7126e1a2, TC1 red here.** In the 1.5 m shaft his head is drawn 0.32 to 0.42 m before the lens, own view 0.38: the same half-way state as WG2 (faded 0.85, own view 0.38), so one cause very likely.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_whole_or_gone | b9f840b9 | **FAIL** rc=6 | 166 | 3.5 | 0 |
