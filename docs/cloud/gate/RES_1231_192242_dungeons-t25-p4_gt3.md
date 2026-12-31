@@ -1,4 +1,4 @@
-# Result 1231_192242_dungeons-t25-p4_gt3 (part, 1 to come, 19:27 UTC, by GT3)
+# Result 1231_192242_dungeons-t25-p4_gt3 (part, 1 to come, 19:28 UTC, by GT3)
 - branch: claude/prod-dungeons-trial25-p4 @ 8d736ffbb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_db_barrow_e2e_style_name.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -6,6 +6,9 @@
 ```
 
 ```
+
+**dodge, journey 1: 13 of 13.** The dodge key: 17 presses, 7 without a roll: three in RECOVER (85, 74, 30 breath), WINDUP (6), IDLE with 7 breath, ACTIVE (60), and **one in IDLE with 68 breath at 27.4 s**: neither his breath nor what he was at explains that one.
+
 
 **Every line, whole, of the runs that have ended:**
 
