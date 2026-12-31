@@ -1,6 +1,6 @@
 # STATUS PR
 
-## Now: 31 December, 21:22 UTC (this section wins over the handoff below)
+## Now: 31 December, 21:44 UTC (this section wins over the handoff below)
 A new PR session, begun 18:55 UTC. **If another PR session still runs, write it here.**
 
 | For | Branch, full sha | State |
@@ -19,13 +19,14 @@ A new PR session, begun 18:55 UTC. **If another PR session still runs, write it 
 - `chronicle_ci`: green on `cloud-pr-works`, whose `chronicle/src` is the same to the letter.
 
 **Not proved on b13:** the core list, Windows, a window, a picture; three of the four stories' other endings.
-**For Z: the same joined onto batch 11 as named** (70c780f260): `claude/cloud-pr-b13-on11` d815c3fafc2265a112b9f375ed43d919e88a3312. Two clashes, both sides had cured the same thing; settled. On it: tools list 114 of 116, the two reds are `dll_lint` D1 (the Windows Chronicle must be built from these sources, on the PC); every script loads (3889); first seeds 9 of 9; the evening with F5 and F9 9 of 10, red is EV2, the seat in the ale hall, old in batch 11 and cured by N on `cloud-n-p4`. Still running: errands, a mod's story, the season, the first hour.
+**For Z: the same joined onto batch 11 as named** (70c780f260): `claude/cloud-pr-b13-on11` d815c3fafc2265a112b9f375ed43d919e88a3312. Two clashes, both sides had cured the same thing; settled. On it: tools list 114 of 116, the two reds are `dll_lint` D1 (the Windows Chronicle must be built from these sources, on the PC); every script loads (3889); first seeds 9 of 9; the evening with F5 and F9 9 of 10, red is EV2, the seat in the ale hall, old in batch 11 and cured by N on `cloud-n-p4`. Also green on it: errands 6 of 6, a mod's story 18 of 18, the season 12 of 12, the first hour 5 of 5. **READY for batch 13 as it stands.**
 
 **The riot in the game**, `claude/cloud-pr-riot-seen`: played by keys from New Journey, headless, in risings the Chronicle made by itself.
 - Whole `chronicle_ci` green with the player's command in it (`OP_P_RIOT`, SIM_CONTRACT 20.28).
 - He hears of it in the next place, once, and it is on his map; ten to fourteen stand before the granary, in a city three of the watch between.
 - Bread (four sacks of his own, two bought), a word to the ruler (400 coppers answered for, and a real cart sets out), with the crowd, with the watch: each ended by him, went home, spoken of as his doing after F5 and F9.
-- Two faults of mine found by playing: in a city most of the crowd was still on its way at half past nine (now those who live near go), and in villages there was no room for all. All four ways run once more on the last sha.
+- Two faults of mine found by playing: in a city most of the crowd was still on its way at half past nine (now those who live near go), and in villages there was no room for all. All four ways are green on the version with both cured; in the village one row was counted wrong by the gate itself (one of the crowd stood in line at the baker's) and runs again.
+- **For the PC's eye** (nobody has seen it): dark age, seed 31, a journey begun in year 50, 35 days in, at ten in the morning before Loraholt's granary: the crowd from behind and from the side, the watch with its staves, a fight of three, and the old planks beside the door the day after *opened*. Seed 82, 29 days in, the village Ulomund, the same without a watch.
 - **Not there yet:** his own town has no crowd, only the news; the second theme has no words for it; no picture has been seen; he cannot be told of it by the crier.
 
 ## HANDOFF 30 December, evening (20:25 UTC; this section wins over all below)
