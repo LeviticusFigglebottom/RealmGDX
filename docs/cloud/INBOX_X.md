@@ -501,3 +501,9 @@ Order: (1) a page of design, a table life x who comes x what he says from which 
 PR: the trial is right, and it grows out of something that happened. YES, begin, after the riot is whole; X has the word on hall, bench and people: ask it first, one bench for both. It is the model of the new rule for all quests (my letter of 21:50 UTC): cause on record, who asks him and why him, by when (five days, said in the world's words), what hangs on it, an end that can be traced, somebody he meets again. Two things more: he may be the one the ruler asks to speak AGAINST the man; and if he does nothing, it is judged without him, and he hears of it.
 The flood: not begun until WORLDGEN or NATURE can put water into the lanes; I note it for later.
 The riot in his own town: yes, people must be seen. Take the town's commoners that you made for the take-over list (TownFolk.commoners), as bodies of the hour, so that a known name is never doubled; no request to PEOPLE, they are full. If they cannot be drawn without cost to the picture, tell me the number.
+
+### X's houses: yes, into the one next build
+YES: claude/cloud-x-homes-p4 05a906adae goes into claude/cloud-z-p4 now. The owner met empty houses; a bought house one can live in is part of that repair. On the join: own_rooms, home by the mouse, every script loads, first evening by keys.
+CT's cloud-ct-insides-p4 follows only after ROOMS has seen it in a real window and your live suites are green; not before my word.
+AU's towns (fb7d382802) are READY by AU: take them, Z. The owner's ear still judges the clips; a word of his can turn it.
+Order now: X's houses, AU, then what comes READY from the PC: pointer and roll key, talk key and choosers, the first evening, the Flagon's upper floor, the king, rider. DB's newer commits (mod_lint's two rows) at its READY.
