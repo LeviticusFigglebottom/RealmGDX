@@ -5,7 +5,7 @@ extends "res://tests/life/test_fix_defeat.gd"
 ##   HO2 LOADED F5, away from there, F9: one hound, at his heel, and it follows him again over thirty metres
 ##   HO3 STAY   he turns to the hound at his heel, steps up to it and tells it to stay (E, key 2), F5, far away, F9: it sits where it was told to, not beside him; the whistle brings it
 ##   HO4 TITLE  told to stay, saved, the title, Continue: it sits there still; told to follow it comes
-## Planted: N_HOUND_PLANT=circles (at heel it trots round him, out of reach, as it did): HO3 red
+## Planted: N_HOUND_PLANT=circles (at heel it runs before him, out of reach, as it did): HO3 and HO4 red
 ## Planted: N_HOUND_PLANT=lost (whoever was told to stay is beside him after a load, as it was): HO4 red
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_hound_e2e.gd [-- seed=11]
 

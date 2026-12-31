@@ -44,7 +44,7 @@ reconcile, the causal ripples).
   the fall the heir takes up the road, standing by the Flagon's door. Without permadeath, or without an heir, a fall is
   what it was (getting up).
 - **Pets**: a stray hound and a stray cat wait on the Flagon's forecourt. Interact: take them home (`pet_adopt`).
-  Beside your pet: feed (2 copper, `pet_feed`), stay / follow. They follow at the player's heel, sulk (stay put) when
+  Beside your pet: feed (2 copper, `pet_feed`), stay / follow. They follow at the player's heel (behind him; until 31 December they ran before him, out of the key's reach), wait when he stands or steps up to them, keep the spot they were told to stay at over a load, sulk (stay put) when
   hunger reaches 90, and the whistle (`call_horse` action, the same key that calls the horse) calls them back.
 - **Dice table** (Flagon forecourt): stakes 5 / 10 / 25 copper (max wager 25 passed as the sim's table rule), four
   calls (high, low, seven, duel); a house limit of 100 copper and 8 rounds a night (round ids carry the valley day);

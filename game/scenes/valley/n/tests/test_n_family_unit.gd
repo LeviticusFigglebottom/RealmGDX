@@ -134,6 +134,14 @@ func _run() -> void:
 	var c0 := vf.coin(slot)
 	var kept := TownBank.norm(TownLifeLog.of(sess).part(slot, TownBank.PART))      # cloud X: what lies at a bank of the towns
 	TownBank.deposit(kept, TownBank.cfg_of({"kind": "bank"}), "s7", 90, 90, vf.day())
+	# The hound's card tells how it is in words: no "Hunger 40 of 100", and hunger, then trust, change them.
+	var tells := {}
+	for h: float in [0.0, 30.0, 60.0, 95.0]:
+		for l: float in [10.0, 60.0, 95.0]:
+			tells[ValleyFamily.pet_says({"hunger": h, "loyalty": l})] = true
+	var digits := tells.keys().filter(func(t: String) -> bool: return t.contains("0") or t.contains("%") or t.contains("pet_"))
+	_ok("PET", "its card says in words how it is: twelve states, twelve tellings, no figures", tells.size() == 12 and digits.is_empty(), str(digits))
+	_ok("PET", "taken home, he is told the key that calls it", ValleyFamily.word("toast_adopted").contains("[@call_horse]") and not InputPrompt.fill(ValleyFamily.word("toast_adopted")).contains("@"), InputPrompt.fill(ValleyFamily.word("toast_adopted")))
 	var heir := vf.heir_of(slot)
 	var rr := talk.choose("family:retire")
 	_ok("RETIRE", "the heir is the player now", String(rr.get("outcome", "")) == "succeeded" and int(vf.state(slot).get("generation", 1)) == 2

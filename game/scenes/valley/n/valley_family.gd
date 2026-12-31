@@ -743,7 +743,7 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 	var first := _first(npc)
 	if is_spouse(slot, npc):
 		row = {"id": "family:household", "label": word("household_row")}
-	elif not AwayTown.is_away(host) and not _strangers(slot, npc) and court_status(slot, npc)["ok"]:   # cloud Y: he courts where he can wed
+	elif not AwayTown.is_away(host) and _know_each_other(slot, npc) and court_status(slot, npc)["ok"]:   # cloud Y: he courts where he can wed
 		row = {"id": "family:court", "label": word("court_row") % first}
 	if row.is_empty():
 		return resp
@@ -761,7 +761,7 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 
 # ------------------------------------------------------------------ the country's towns (docs/cloud/n/reach/country_family.md)
 
-## Tests only: "couples": nobody asks who is wed already. "young": a grown son or daughter is asked, and answers as a child would. "stays": husband or
+## Tests only: "at_once": the row is there from the second talk, as it was. "couples": nobody asks who is wed already. "young": a grown son or daughter is asked, and answers as a child would. "stays": husband or
 ## wife stays in the old house whatever he buys in their town.
 static var planted := ""
 var _country_sid := 0          # the settlement whose crowd was last told where his husband or wife lives
@@ -877,7 +877,10 @@ func decorate_country(talk: SettlementTalk, resp: Dictionary, met: bool, opening
 		row = {"id": "family:household", "label": word("household_row")}
 	elif met and free_to_wed(tw.cast, a.r) and (state(slot).get("spouse", {}) as Dictionary).is_empty() and not ValleyHousehold.of(host).mourning(slot):
 		var id := int(ValleyLawLife.of(host).towns_of(host)._known(_store()).get(talk.talking_key, 0))
-		if id == 0 or bool(court_status(slot, id)["ok"]):
+		var sid := int(tw.rec.get("settlement_id", 0))
+		# (their own book of people does not count his talks: the towns' memory of him does, this one not yet)
+		var known := not _suitor(slot, id).is_empty() or planted == "at_once" or TownMemory.of(_session()).times(slot, sid, a.name) >= int(sec("court").get("known_times", 3))
+		if known and (id == 0 or bool(court_status(slot, id)["ok"])):
 			row = {"id": "family:court", "label": word("court_row") % a.name.get_slice(" ", 0)}
 	if row.is_empty():
 		return resp
@@ -916,6 +919,16 @@ func wedding_place(slot: int) -> Dictionary:
 
 ## Nobody is asked to walk out with him in the first talk they ever have (AUDIT_6 no. 6): from the second one on. A life
 ## taken up here has known them for years and counts as met.
+## Whether they have spoken together often enough that he may let them see he likes them (court.known_from), or he does so already. In a newcomer's
+## first hours nobody's talk has the row: it stood with everybody he met twice, one bare button more.
+func _know_each_other(slot: int, npc: int) -> bool:
+	if not _suitor(slot, npc).is_empty():
+		return true
+	var store: Object = _store()
+	return store != null and not _strangers(slot, npc) and (planted == "at_once"
+		or int((store.call(&"rel", npc, _player_person(slot)) as Dictionary).get("familiarity", 0)) >= int(sec("court").get("known_from", 30)))
+
+
 func _strangers(slot: int, npc: int) -> bool:
 	var s := _session()
 	var svc: Object = s.deeds.dialogue if s != null and s.deeds != null else null
@@ -1776,12 +1789,21 @@ func _present(notice: Dictionary) -> void:
 		"pet":
 			var p := pets(slot).get(_card_ref, {}) as Dictionary
 			title = word("pet_title") % String(p.get("name", ""))
-			body = word("pet_body") % [int(round(float(p.get("hunger", 0.0)))), int(round(float(p.get("loyalty", 0.0))))]
+			body = pet_says(p)
 		"wedding":
 			title = word("wedding_title")
 			body = ValleyHousehold.of(host).wedding_body(slot)
 	_card.present({"title": title, "subtitle": sub, "body": body, "facts": [{"k": ScreenWords.w("valley.companion_life.purse"), "v": VoiceWords.money(coin(slot))}],
 		"notice": notice, "choices": card_choices(slot), "show_hints": true, "realm_material": "forge_iron"})
+
+
+## How a pet is doing, in words: hunger by the marks its feeding and its sulking go by, then how it stands to him.
+static func pet_says(p: Dictionary) -> String:
+	var hunger := float(p.get("hunger", 0.0))
+	var loyal := float(p.get("loyalty", 0.0))
+	var pd := sec("pets")
+	var h := "pet_too_hungry" if hunger >= float(pd.get("sulk_hunger", 90.0)) else ("pet_hungry" if hunger >= 50.0 else ("pet_could_eat" if hunger >= float(pd.get("hungry_at", 10.0)) else "pet_fed"))
+	return word(h) + " " + word("pet_loyal" if loyal >= 85.0 else ("pet_yours" if loyal >= 40.0 else "pet_wary"))
 
 
 ## The card's choice (its buttons' signal, and the tests through the same function).
