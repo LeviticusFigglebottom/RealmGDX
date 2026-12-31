@@ -1,6 +1,12 @@
-# Result 1231_182207_dungeons-t10-p4_gt4 (part, 18:27 UTC, 8 to come)
+# Result 1231_182207_dungeons-t10-p4_gt4 (part, 18:28 UTC, 8 to come)
 - branch: claude/prod-dungeons-trial10-p4; run on 57740100; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
+
+**test_db_barrow_king, two reds, the same two and the same numbers as GT5 has on a5b071bf.** The causes below are READ from the code, not tried:
+- **BK4** (`later` 0, wanted 1): after the pause `_add_tick` calls `_start_room(["adds"])` with `most` = 1 and walks `add_ids` from the front. The one who has just fallen comes first, and his bones are whole (the test only sets `alive = false`), so `_bones_whole(rec)` gives HIM `rise_at` and counts him: n = 1, the loop breaks, and the one who waits stays held. If so it is the game's too: with one out at a time, a man felled and not broken rises again and again before the next steps out. Either the turn call (`_add_turn`) passes over the fallen, or the row allows for it.
+- **BK5, the guard** (21 s, won, all three phases): the row wants more blows blocked than parried; it was 3 and 3 (`answered_by` asks for strictly more). The fight itself was won, with 94% of his health left.
+
+test_valley_site_dungeon_mount is not mine and was free at 18:23 UTC.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
