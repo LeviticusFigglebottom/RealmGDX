@@ -25,7 +25,7 @@
     "many": ", in {days} sleeps"
   },
   "pin": {
-    "lead": "{who} asks for you ({title})",
+    "lead": "{who} asks for you{when} ({title})",
     "meet": "{who}{when} ({title})",
     "hands": "{task} ({title})",
     "after": "{who} has a word for you ({title})"

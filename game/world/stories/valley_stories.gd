@@ -351,9 +351,9 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 		if state == "lead" and StoryEngine.beside(line_id):
 			continue                    # it hangs on the board, and nobody runs after him with it
 		var where := anchor_pos(e.next_at(e.run_of(slot, line_id)))
-		# play: the pin says when, too; while the guided road holds the goal line nothing else on screen does (PLAY.md G12)
+		# play: the pin says when, too; while the guided road holds the goal line nothing else on screen does (PLAY.md G12), and a lead has no goal line at all
 		var words := StoryEngine.word("pin.lead" if state == "lead" else "pin.meet", {"who": String(j["who"]), "title": String(j["title"]),
-			"when": pin_when(e, e.run_of(slot, line_id)) if state == "active" else ""})
+			"when": pin_when(e, e.run_of(slot, line_id))})
 		if not StoryEngine.hands_of(e.run_of(slot, line_id)).is_empty():       # his own work lies there, and nobody waits
 			words = StoryEngine.word("pin.hands", {"task": String(j["task"]).left(1).to_upper() + String(j["task"]).substr(1), "title": String(j["title"])})
 		var m := mk.mark_of(slot, id)
