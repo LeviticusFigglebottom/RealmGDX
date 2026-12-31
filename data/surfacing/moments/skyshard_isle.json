@@ -52,7 +52,7 @@
     "ask_text": "In four parishes one hears her, and one can hear that one hears her: first the dogs, and then, very far away, another bell, which wants to know who that is. The hermit is sitting in the grass with the line in his hand. \"I had got used to it,\" he says. \"The quiet. I'd begun to think that it was wisdom. I think it was only quiet.\" He looks at the line. \"Ought I to ring the hours? Or only when I mean it?\"",
     "one": "\"The hours. People want to know when to eat.\"", "other": "\"Only when you mean it.\""},
    "ends": {
-    "one": {"title": "The hours", "then": "line",
+    "one": {"title": "The hours", "then": "line", "down": 0,
      "text": "\"People,\" says the hermit, as if he had come upon the word in an old book. Then he rings noon. It is nowhere near noon; up here one loses count. In four parishes they put down their spades and look at the sun, and then they go in to dinner after all, because it is the bell. Below, the woman is sitting on the ground with her back against it, and has her eyes shut, and hears it through her shirt. When you come past she gives you something, a sliver, that she once took off the rim to see whether she was sound all through.",
      "win": {"item": "bell_sliver", "count": 1, "boon": "clear_head", "boon_days": 6},
      "after": "Under the isle a bell stands on its head in the grass, and a line goes up from it. The hermit rings the hours. He has never yet been right, and four parishes live by it.",
