@@ -16,7 +16,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-31 18:45 UTC: new session started** (the fourteenth). The thirteenth left no handoff of 30 December; its section below holds. In order: what of mine a player meets in the ONE NEXT BUILD, small, on batch 11 (`claude/cloud-n-p4`: he sits down in an ale hall, Z's EV2); then the join for batch 12 on today's batch 11 (`claude/cloud-n-b12-p4`), its runs and its READY; then `cloud-n-heirs`. If the thirteenth still runs, say so here.
 
-## Now, fourteenth session (31 December, 20:58 UTC; kept true)
+## Now, fourteenth session (31 December, 22:45 UTC; kept true)
 **`cloud-n-p4` is in `cloud-z-p4` (Z, 20:42 UTC). One test commit since, please take it with you: `8bd765cb1b`** (`claude/cloud-n-p4`, only `test_n_hound_e2e`): where the key is a horse's or a door's he steps aside with the hound. 6 of 6; at Dray's Forge it needed that step.
 **READY, to Z and the lead, for the one next build: `claude/cloud-n-p4` = `9d09b3d0c77fff7024bd0458d4971c7a66e45f30`.** It holds batch 11 as named (70c780f260). No library, no cache of a model or place; `data/ai/valley_family.json` changed. Tried against `cloud-z-p4`, `prod-people-p4` and `prod-interface-p4`: no conflict (tried, not run).
 - **He sits down in an ale hall as in an inn** (Z's EV2, Evebrook). The whole evening by keys in three villages, F5 and F9: 10 of 10.
@@ -33,11 +33,23 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 **Not run on it:** `test_n_home_e2e`, `test_n_healer_e2e` (asked of the runners). **Not seen:** a card, a GPU, Windows. HARNESS as each test says at its head (set down beside people, purse filled).
 **For the PC to photograph:** the hound behind him walking and standing on the Flagon's forecourt; its card.
 
-**For batch 12: `claude/cloud-n-b12-p4`** 1ba60997a5 = the thirteenth's join, batch 11 and the above. **NOT READY yet:** the wishes are being run (house, estate, cart, wood, shop); no picture, no tools list on it.
-- **Green on it:** every script loads; the village day 11 of 11 (VD3, VD4, VD7 were red on batch 11); evening 17 of 17 (ER4 too) and by keys 10 of 10; courting and house in a village 9 of 9 (CW6 was red); Belorgard's household 13 of 13; a village's: its wedding 5 of 5, the other twelve rows green one commit earlier; the quarters by the hour 10 of 10 before the last merge.
-- **Found and cured: a wedding asked people who could not come.** A matter of the village (MQ's) goes before a wedding, and three of the nine asked in Belabrook stood at its work all morning, one of the bride's own household among them. Nobody is asked now whom a matter keeps elsewhere. Planted as it was: 3 of 9.
-**Begun: `claude/cloud-n-heirs`** f1df558574 (the heirs' choice, the pen by his own house). Green on it now: heirs 9 of 9 and 5 of 5, the pen 7 of 7 with its week and its raid; planted `barren` and `forgets` red as they should be, the others are running. Its neighbours are asked of the runners.
-**`claude/cloud-n-daylight`** (the people's half of WE's day length) is on today's join; its suites are asked of the runners.
+**READY for batch 12, to Z, INTERFACE and the lead: `claude/cloud-n-b12-p4` = `31df47985e750cfc1a31b64f3990b5eb16543064`**, on batch 11 as named with `cloud-n-p4` in it. In place of `cloud-n-b12`, `cloud-n-b12-fin`, `cloud-n-hours12`, `cloud-n-wishes` and `cloud-n-household`. No `chronicle/`, no library. Data changed: the lead's one bake covers it. New in the save, all optional: docs/SAVES.md.
+- **What it brings:** the six wishes of the second month, bought, entered, worked and lost by keys in Belorgard and in a village (`n/reach/wishes.md`); a wedding people come to, a child who grows, supper together, illness, a burial (`n/reach/household.md`); the quarters by the hour; `ValleyHoldings.holdings` and `ValleyHousehold.household` for INTERFACE's page.
+| Green, by keys from New Journey, seed 1 unless told | Rows |
+| --- | --- |
+| on this sha: every script loads; village day; villages; the family | 3, 11, 6, 64 |
+| up to six commits earlier: household in a village / in Belorgard; courting and house; evening by keys / its rules | 16, 13, 9, 10, 17 |
+| village house, seeds 1 and 3; estate in Belorgard; wishes' rules; household's rules / page; quarters by the hour | 7, 7, 4, 11, 8, 6, 10 |
+| time; land; property; no money loop; the manor | 13, 45, 15, 58, 36 |
+| the tools list: 112 of 116 on 1ba60997a5; the four red had three causes, cured, and those checks are green on this sha | |
+- **Red once, cause not found:** `test_n_wishes_e2e` WI2, the week's count answered at his own table: once the coin did not come into the chest. Six runs since were green (one of them seed 2). It says now what the desk answered; whoever sees it red, please send me that line.
+- **Cured on the way, a player would have met them:** a wedding asked people whom a matter of the village kept elsewhere (3 of 9 in Belabrook); **a worker thread could have crashed on two untyped operators in the quarters' day** (`op_lint`).
+- **Not seen:** a card, a GPU, Windows. HARNESS: as each test's head says.
+
+**Small, on top of what Z has, READY when MQ's `test_hamlet_play` is through (it runs now): `claude/cloud-n-p4` `99b71e7ae8e4c86857f6d58c939a85bae816060c`**, one commit of the game. **A village's only stall stood shut from seven to six on every day a matter called its keeper "to his work"** (Belabrook, seed 1; on batch 11 as named too): he was sent into the house behind it. He stands at his stall now, sells, and the matter is spoken of with him there. Villages 6 of 6, planted red. `test_n_village_day` VD3, VD4 and VD7 are red on it as on batch 11; batch 12 has their cure.
+
+**For batch 12 or 13, READY after one more merge: `claude/cloud-n-heirs`** e79cd870ad (`n/reach/heirs.md`): with two or more grown children a death asks who takes up the road; a pen by his own house. Heirs 9 and 5, pen 7, permadeath 17; all eight planted faults red. **Cured there:** whoever chose his heir within a second and left for the title was asked again, for the choice was to be saved beside a save still in flight. Not run on it: the family's and the land's suites.
+**`claude/cloud-n-daylight`** 431c6a5f2e (the people's half of WE's day length, on batch 12's join): green: every script loads, light rules 6, WE's daylight 11, village day 11, time 13; curfew and captive are running.
 **This machine carries two games, not three:** a journey takes 4.5 GB. Runs ended with rc=137 are no verdict and were repeated.
 
 ## Now, thirteenth session (30 December, 19:15 UTC; kept true)

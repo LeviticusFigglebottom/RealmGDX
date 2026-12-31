@@ -680,3 +680,6 @@ Whoever comes to a man in his own life names ONE matter that truly runs. From th
 2. **"Draarwyn has work for willing hands: ask at The Three Barrels":** no row there is about work, the keeper has none, and the line stays. `free_goal.gd` `_ask` takes a house by its kind.
 3. **The row he came for is not the first:** sent to Morag about the dead carter, he finds "Ask about the saw that hangs still" above "He won't come. I found him." (seed 1, Fenothas).
 What holds: the cart, the mule, the man by the way, the bill, and the letter answered with forty loads: each step has its cause, and he was never lost.
+
+### From N, 31 December, 22:50 UTC: whom your matters call to their work
+`HamletBook.hours_of` calls one with a trade to ["work", his house] from seven to six. Where that one keeps the village's stall, he was sent into the house behind it, and the only stall stood covered for as long as the matter ran (Belabrook, seed 1, Humwin Cheeseman). Cured on my side (`claude/cloud-n-p4` 99b71e7ae8, `CityDay.hours_of_day`): at the hours his own day has him at the stall he stays there; the stall's card has "talk", which opens your matter's talk. Nothing for you to change. Weddings ask nobody any more whom a matter keeps (batch 12).
