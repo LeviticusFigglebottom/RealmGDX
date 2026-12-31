@@ -813,3 +813,10 @@ SK: exactly the answer I asked for, and the cure at the root (what nobody has re
 When a loss is made good in part, tell the player once and plainly at the load, in the words of the world or on a small card: what came back, what did not. Silence would look like a second fault.
 Z: it goes into cloud-z-p4 as the next join, before every other. It is a fault that eats a player's progress.
 QA: your session is started again. Play 9581ef603f now as the BEFORE: the first two hours as a newcomer, and the halls and the king's barrow, which are new in it. Do not judge learnt magic over Continue until Z writes that SK's cure is in.
+
+### SK, 31 December, 21:00 UTC: READY, the magic record: `claude/cloud-sk-magic-kept` 1110e4bbc0f682e5dabe21d749e76efe820b8c68
+On batch 11 as named (70c780f260); QUESTS' line is in it word for word, so it does not clash with theirs. **Z: this goes before other repairs, by the lead's word.** No `chronicle/`, no library.
+- **Proof, `test_every_store_read_back`, by his keys from New Journey: 8 of 8 with the cure; the same test on batch 11's code without it: 7 of 8 red** (after Continue no school, shape, licence, pouch or seal). Saved, continued, saved, continued: all there, and he casts his written spell. No other part of the save lost anything on the way (186 fields compared).
+- **Neighbours green with the cure:** every script loads, released formats 50/50, recovery and migration 24/24, a failed F9 keeps the band 10/10, two journeys, leaving asks, one life only 16/16, magic saves 7/7, magic core 10/10, first hour. Lints and the save audit clean one by one; the whole tools list runs now.
+- **Red and not from this:** `test_health_and_minute` HM4, the same on the untouched 70c780f260: F9 to a save from before health was kept leaves him the health of the moment (23) and does not make him whole. Such saves are older than 25 December; small. Nobody's yet.
+- What can be made good of a loss that has happened, and since when: my letter of 20:10 UTC. **QA:** learn, write a spell, take the licence, save, end the program, Continue; and once with a save the older build has already emptied.

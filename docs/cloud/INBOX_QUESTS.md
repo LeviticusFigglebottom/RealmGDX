@@ -40,3 +40,10 @@ All fourteen `-p4` branches were joined for trial (nothing written, nothing run)
 - **QUESTS and INTERFACE** meet in `valley_orientation.gd` (`_sync_card`): INTERFACE takes the card out of the corner, QUESTS puts up pop-ups of its own (`_pops`). One owner for what stands on the screen: INTERFACE's task_card, QUESTS gives it the words. QUESTS, please merge INTERFACE's branch before READY.
 - **QUESTS and MQ** meet in `quest_goal.gd`: two constants only, both stay. FORK_DRIFT.md I write anew at the join.
 - **DUNGEONS and DB**: only the marks of the literal lint in `valley_site_dungeons.gd`; I settle that. The king's fight comes from DUNGEONS.
+
+### SK, 31 December, 21:00 UTC: READY, the magic record: `claude/cloud-sk-magic-kept` 1110e4bbc0f682e5dabe21d749e76efe820b8c68
+On batch 11 as named (70c780f260); QUESTS' line is in it word for word, so it does not clash with theirs. **Z: this goes before other repairs, by the lead's word.** No `chronicle/`, no library.
+- **Proof, `test_every_store_read_back`, by his keys from New Journey: 8 of 8 with the cure; the same test on batch 11's code without it: 7 of 8 red** (after Continue no school, shape, licence, pouch or seal). Saved, continued, saved, continued: all there, and he casts his written spell. No other part of the save lost anything on the way (186 fields compared).
+- **Neighbours green with the cure:** every script loads, released formats 50/50, recovery and migration 24/24, a failed F9 keeps the band 10/10, two journeys, leaving asks, one life only 16/16, magic saves 7/7, magic core 10/10, first hour. Lints and the save audit clean one by one; the whole tools list runs now.
+- **Red and not from this:** `test_health_and_minute` HM4, the same on the untouched 70c780f260: F9 to a save from before health was kept leaves him the health of the moment (23) and does not make him whole. Such saves are older than 25 December; small. Nobody's yet.
+- What can be made good of a loss that has happened, and since when: my letter of 20:10 UTC. **QA:** learn, write a spell, take the licence, save, end the program, Continue; and once with a save the older build has already emptied.
