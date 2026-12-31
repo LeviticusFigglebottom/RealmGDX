@@ -17,7 +17,7 @@ static func _watch(t: Variant, p: Variant, m: PlaceMoment) -> int:
 		if i % 3 == 0:                            # what one sees: which warm light sits lowest
 			var y := INF
 			for x: Transform3D in m.lies("warm"):
-				if x.basis.x.length() < 0.5:
+				if x.basis.x.length() < 0.05:
 					continue
 				for k in m.N:
 					if m.flat(x.origin, m._seats[k]) < 0.2 and x.origin.y - m._seats[k].y < y:
@@ -72,3 +72,24 @@ static func after(t: Variant, p: Variant, m: PlaceMoment) -> bool:
 	var over: float = m.flat(m.get_thing("one").global_position, m.mid_)
 	t._gate("FR5", over > 0.3 and not m.has_thing("cool"), "one has stayed, and moves over", "%.2f m" % over)
 	return m.has_thing("one") and m.has_thing("stays")
+
+
+## For the picture tool: from his own eyes in the middle, who has it, and in the third round with two who lie; the prize, and what stays.
+static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	await t.do(p, m, "middle")
+	await p.press_card("play")
+	var up := Vector3(0.0, 1.6, 0.0)
+	for r in 3:
+		await p.walk_keys(m.mid_, 0.3, 8.0)
+		await t.until(p, func() -> bool: return m.mode == m.PLAYS and m.step >= m.path.size() - 3, 30.0)
+		var at: Vector3 = m._seats[m.holder()]
+		if r != 1:
+			await t.view(m, "round%d" % (r + 1), m.mid_ + up - (at - m.mid_).normalized() * 1.2, at + Vector3(0.0, 0.3, 0.0), 75.0)
+			await t.view(m, "ring%d" % (r + 1), m.mid_ + Vector3(0.0, 3.4, 8.0).rotated(Vector3.UP, m.yaw), m.mid_)
+		await t.until(p, func() -> bool: return m.mode == m.ASKS and m._show <= 0.0, 20.0)
+		await t.do(p, m, "light%d" % (m.holder() if r == 0 else posmod(m.holder() + 5, 12)), 10.0)
+	for e: String in ["one", "other"]:
+		m = await t._set_up(m.kind, m.tale, 101)
+		await t.to_hour(p, 11.0)
+		m.end(e)
+		await t.view(m, "after_" + e, m.mid_ + Vector3(0.5, 1.3, 2.2).rotated(Vector3.UP, m.yaw), m.mid_ + Vector3(0.0, 0.2, 0.0))

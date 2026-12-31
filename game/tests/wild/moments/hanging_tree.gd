@@ -70,4 +70,19 @@ static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
 	var ropes := 0
 	for i in m.N:
 		ropes += 1 if m.has_thing("rope%d" % i) else 0
-	return ropes == 5 and m.has_thing("stays") and not m.has_thing("shade0")
+	return ropes == 5 and m.has_thing("grass") and not m.has_thing("shade0")
+
+
+## For the picture tool: from where he stands, near by, and what stays after each end.
+static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	await t.do(p, m, "look")
+	await p.close_all()
+	var up := Vector3(0.0, 1.7, 0.0)
+	await t.view(m, "stands", m.mid_ + m.out_ * 7.5 + m.across * 1.0 + up, m.mid_ + m.out_ * 1.2 + Vector3(0.0, 1.5, 0.0))
+	await t.view(m, "shadow", m.his_shade() + m.out_ * 2.4 + up, m.his_shade())
+	await t.view(m, "rope", m.under(2) + m.out_ * 1.7 + up, m.under(2) + Vector3(0.0, 2.4, 0.0))
+	for e: String in ["one", "other"]:
+		m = await t._set_up(m.kind, m.tale, 101)
+		await t.to_hour(p, 11.0 if e == "one" else HOUR)
+		m.end(e)
+		await t.view(m, "after_" + e, m.under(3) + m.out_ * 5.4 - m.across * 1.4 + up, m.under(3) + m.out_ * 1.2 + Vector3(0.0, 1.0, 0.0))
