@@ -1,11 +1,193 @@
-# Result 1231_204542_motion-key2-p4_gt8 (part, 2 to come, 21:26 UTC, by GT8)
+# Result 1231_204542_motion-key2-p4_gt8 (FINAL, 21:27 UTC, by GT8)
 - branch: claude/prod-pointer@7e57acbe; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_roll_key_as_it_is_first | PASS | 0 | 173 | 0 | 0 |
+| test_roll_key_as_it_is_second | PASS | 0 | 179 | 0 | 0 |
+| test_roll_key_fixed_fps_60 | PASS | 0 | 182 | 0 | 0 |
 
 **test_roll_key_as_it_is_first** (rc=0, 173 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+region settlement hamlet_1 "Gwynostead" at (-300, -580): timber, street round timber_yard, 9 buildings, fjordfolk, birch_hills
+region settlement hamlet_2 "Evunric" at (120, 460): stone, green round shrine_close, 28 buildings, hearthfolk, temperate_meadow
+region settlement hamlet_3 "Feniwyn" at (220, -640): cloth, scatter round fold, 7 buildings, fenfolk, highland_moor
+--- text 1.75 on (914, 514)
+  PASS: the game took text size 1.75 (HUD orchestrator, HUD, hub: [1.75, 1.75, 1.75])
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:60)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:62)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+  PASS: RL1 Shift tapped: he rolls
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:65)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:66)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:69)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:71)
+       [2] _rolled (res://tests/ui/test_roll_key.gd:55)
+       [3] settle (res://tests/ui/text_fit_host.gd:64)
+  PASS: RL1 Shift held: he runs, and lets go without a roll (true, false)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:75)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:77)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _tap (res://tests/ui/test_roll_key.gd:44)
+       [2] _rolls (res://tests/ui/test_roll_key.gd:79)
+       [3] _rolled (res://tests/ui/test_roll_key.gd:55)
+       [4] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _tap (res://tests/ui/test_roll_key.gd:46)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:81)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:83)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+  PASS: RL1 where the run is a switch, Alt rolls and Shift does not
+ROLL_KEY_SUMMARY: passed=4 failed=0 cut=0
+```
+
+**test_roll_key_as_it_is_second** (rc=0, 179 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+region settlement hamlet_1 "Gwynostead" at (-300, -580): timber, street round timber_yard, 9 buildings, fjordfolk, birch_hills
+region settlement hamlet_2 "Evunric" at (120, 460): stone, green round shrine_close, 28 buildings, hearthfolk, temperate_meadow
+region settlement hamlet_3 "Feniwyn" at (220, -640): cloth, scatter round fold, 7 buildings, fenfolk, highland_moor
+--- text 1.75 on (914, 514)
+  PASS: the game took text size 1.75 (HUD orchestrator, HUD, hub: [1.75, 1.75, 1.75])
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:60)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:62)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+  PASS: RL1 Shift tapped: he rolls
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:65)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:66)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:69)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:71)
+       [2] _rolled (res://tests/ui/test_roll_key.gd:55)
+       [3] settle (res://tests/ui/text_fit_host.gd:64)
+  PASS: RL1 Shift held: he runs, and lets go without a roll (true, false)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:75)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:77)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _tap (res://tests/ui/test_roll_key.gd:44)
+       [2] _rolls (res://tests/ui/test_roll_key.gd:79)
+       [3] _rolled (res://tests/ui/test_roll_key.gd:55)
+       [4] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _tap (res://tests/ui/test_roll_key.gd:46)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:81)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_roll_key.gd:40)
+       [1] _rolls (res://tests/ui/test_roll_key.gd:83)
+       [2] settle (res://tests/ui/text_fit_host.gd:64)
+  PASS: RL1 where the run is a switch, Alt rolls and Shift does not
+ROLL_KEY_SUMMARY: passed=4 failed=0 cut=0
+```
+
+**test_roll_key_fixed_fps_60** (rc=0, 182 s)
 ```
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 
