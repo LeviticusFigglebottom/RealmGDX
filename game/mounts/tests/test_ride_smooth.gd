@@ -20,7 +20,7 @@ const FOR_S := 2.6
 const PER_S := 1.0 / 30.0            # what an eye takes for one jerk
 ## [sharpest, all along] m/s2 of his hips and of the lens. Thrown up at 9.8 one leaves the saddle.
 const HIPS := Vector2(30.0, 11.0)
-const LENS := HIPS * 0.5             # (it goes over the same hill, at half his jolts)
+const LENS := Vector2(9.0, 3.0)      # (his eye rides on it)
 
 var _passed := 0
 var _failed := 0
@@ -102,8 +102,9 @@ func _run() -> void:
 					var row: Dictionary = JSON.parse_string(l.substr(4))
 					if row.hip_a >= HIPS.x or row.hip_rms >= HIPS.y:
 						red["%s %s" % [row.ground, row.gait]] = "%.0f" % row.hip_a
-			var must: String = {"post": "flat trot", "back": "flat trot", "ground": "steps walk"}[how]
-			_ok("PLANT", red.has(must), "as it was (%s): his hips are over the limit at %s" % [how, red])
+			# (at the gallop he neither rises nor does her back jolt: there it was the ground's steps)
+			for must: String in {"post": ["flat trot"], "back": ["flat trot"], "ground": ["steps walk", "steps gallop"]}[how]:
+				_ok("PLANT", red.has(must), "as it was (%s), %s: his hips are over the limit at %s" % [how, must, red])
 	print("== test_ride_smooth: %d passed, %d failed ==" % [_passed, _failed])
 	quit(mini(_failed, 100))
 
