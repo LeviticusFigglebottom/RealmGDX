@@ -18,3 +18,4 @@ THEN
 - game/tests/playtest3/test_flagon_own_hall.gd, game/tests/z/test_z_first_hour.gd
 - tools/ci/data_tools_ci.sh
 Green here on this sha's code: test_house_fill (31 kinds), op_lint, theme_lint, list guard, public_lint; test_own_rooms one small commit earlier.
+**CT runs himself (20:50 UTC): test_homes_enter, test_life_house_inside.** The rest is free.
