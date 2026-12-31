@@ -1,4 +1,4 @@
-# Result 1231_192012_weapons-p8e_gt5 (partial, 20:40 UTC, by GT5; 8 of 12)
+# Result 1231_192012_weapons-p8e_gt5 (partial, 20:41 UTC, by GT5; 9 of 12)
 - taken by GT5, 2026-12-31 19:25 UTC
 - branch: claude/prod-weapons-p8 @ 1973f33f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -12,8 +12,9 @@
 | test_tall_foe_in_hall | **red** (exit 6) | 62 | 3.4 | 0 | 0 |
 | test_lock_choice | PASS | 64 | 3.4 | 0 | 0 |
 | test_big_foe_camera | PASS | 104 | 3.4 | 0 | 0 |
+| test_camera_lock_mouse | **red** (exit 3) | 57 | 3.1 | 0 | 0 |
 
-Still to come: test_lock_sight, test_camera_lock_mouse, test_hero_framing, test_actor_fade_and_stick, test_combat_blow_order
+Still to come: test_lock_sight, test_hero_framing, test_actor_fade_and_stick, test_combat_blow_order
 
 ### test_whole_or_gone: failing lines
 ```
@@ -40,6 +41,25 @@ SCRIPT ERROR: Parse Error: There is already a variable named "hips" declared in 
   [FAIL] TF1 :: a host with its own view: 8 of 24 not whole: back to the end wall, 1.5 m, 2.1 tall: { "soles": (-0.31, -1.25), "his soles": (0.37, -1.05) } (arm 1.7, lens 2.6 up, pitch -0.37, fov 61, tight true)
   [FAIL] TF2 :: a host with its own view: 322 of 1238 ticks, at most 1.38 s on end ({ "soles": (0.25, -1.01) })
   [FAIL] TF3 :: a host with its own view: at most 100 % ceiling
+```
+
+### test_camera_lock_mouse: failing lines
+```
+    ok with the offset the hero sits left of centre (-0.40 m in camera space)
+    ok aim_ray() is the lens through the screen centre
+    ok interior: the lens stands 3.30 m behind him, 2.18 m up
+    ok interior: a wall 1 m at his back keeps the lens on his side of it (0.56 m back)
+    ok interior: against the wall the lens is at eye height, not under the ceiling (1.97 m up)
+    ok interior: it looks where the player looks, not down on his helmet (-0.33 against -0.24)
+    ok interior: his own view (head on no layer the lens draws) only with the lens under 1.0 m behind his head (round eleven, lead: was 0.8) (2.28 m, own view false)
+    ok interior: nothing stands between the lens and the foe
+    ok interior: the lock takes the foe with the lens against the wall
+    ok interior: 2.5 s on it still holds, the lens 80 degrees off their line and still inside the wall
+    ok interior: with room again it is behind him, 3.30 m back and 2.43 m up
+    ok interior: the foe on him stands 8.9 degrees clear of his head (it was hidden behind it)
+    ok interior: the view is turned 17 degrees and his aim 0.0; planted: the lens's own ray would miss by the first
+    ok interior: drawing a bow brings the lens back to his aim (0.0 degrees off)
+CAMERA, LOCK-ON, CURSOR: 63 checks, 3 failed
 ```
 
 ## Notes
