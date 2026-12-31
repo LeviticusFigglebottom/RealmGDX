@@ -1,7 +1,7 @@
-# Result 1231_194017_dungeons-t28-p4_gt3 (part, 3 to come, 19:45 UTC, by GT3)
+# Result 1231_194017_dungeons-t28-p4_gt3 (part, 2 to come, 19:46 UTC, by GT3)
 - branch: claude/prod-dungeons-trial28-p4 @ 234745188; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: guard_up_tell0.35, guard_up_tell0.5, test_db_barrow_king.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: guard_up_tell0.5, test_db_barrow_king.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 TABLE game out1n6 reader new won 10 of 10   [guard_up_tell0.2]
@@ -24,8 +24,9 @@ DUEL game out1n6 reader new seed 10: WON 56 s king 0% hero 65% phase 2 kit 1 kin
 TABLE game out1n6 reader new won 10 of 10
 ```
 
-1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | guard_up_tell0.2 | PASS | 76 | 3.7 | 1 |
+| guard_up_tell0.35 | PASS | 83 | 3.7 | 1 |
