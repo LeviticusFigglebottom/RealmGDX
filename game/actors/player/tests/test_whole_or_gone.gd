@@ -6,7 +6,7 @@ extends SceneTree
 ##   WG2  no tick has the lens within NEAR_M of the line of his body with him drawn
 ##   WG3  what he carries goes with him: weapon, shield, scabbard, strap
 ##   WG4  the lens does not leap: at most LEAP_M in a tick toward him or from him, the hand-over to his eye apart
-##   WG5  in a corner that leaves no room the view is his own, with his hands, in every host
+##   WG5  with his back in a corner he is in the picture from the crown to the hips (RoomLens), or the view is his own, with his hands
 ##   WG7  he is not in it as a head and shoulders at the lower edge: with him drawn his hips are in the picture, but for at most CUT_S
 ##   WG8  a wall a hand off beside the lens does not fill it: nearer than CLOSE_M is at most WALL_SHARE of the picture, but for WALL_S
 ##   WG9  he is in it more than half the time on the Flagon's upper floor
@@ -280,7 +280,7 @@ func _run() -> void:
 		var end := await _story(arena, at, arena.mat, arena.glow, view)
 		for id: String in ["WG1", "WG2", "WG3", "WG4", "WG7", "WG8"]:
 			_ok(id, not _bad.has(id), "%s: %s" % [name, "never" if not _bad.has(id) else "%d ticks, the worst: %s" % [_bad[id][0], _bad[id][2]]])
-		_ok("WG5", float(end[0]) >= 1.0 and bool(end[1]), "%s: in the corner the view is his own %.2f, his hands %s" % [name, end[0], end[1]])
+		_ok("WG5", float(end[0]) >= 1.0 and bool(end[1]) or float(end[0]) <= 0.0 and not _bad.has("WG7"), "%s: in the corner the view is his own %.2f, his hands %s" % [name, end[0], end[1]])
 		_ticks = 0
 		_owned = 0
 		await _upstairs(arena, at, arena.mat, arena.glow, view)

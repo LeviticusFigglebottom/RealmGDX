@@ -12,6 +12,7 @@ extends RefCounted
 const ARM_M := 2.7                # as far as the lens goes
 const NEAR_M := 1.0               # nearer than this it goes into the wall behind it
 const BESIDE_M := 0.45
+const IN_PASSAGE := 0.62
 const LEAST_M := 0.58             # ROOM can be held with so much
 const HOLD_M := 0.55              # so near it stays for OUT_S, before his own eyes take over
 const BACK_FROM_M := 1.0
@@ -54,6 +55,7 @@ var thin := false                 # a thin thing is between the lens and him
 var _init_ := false
 var _want_side := 1.0
 var _side_t := 0.0
+var _beside := 0.0
 var _bad_t := 0.0
 var _good_t := 0.0
 var _clear_t := 0.0
@@ -172,21 +174,31 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	for look in LOOKS:
 		var a := _free(space, from, _way(yaw + look, up, side, slant), past if look == 0.0 else [])
 		got = minf(got, a + absf(look) * TURN_ROOM)
+	# a door's jamb or a pillar close beside the lens fills a third of the picture: nearer to him it stands before that
+	var right := Basis(Vector3.UP, yaw).x * _want_side
+	var full := _way(yaw, up, _want_side, slant)
+	var beside := _ray(space, from + full * got * size, from + full * got * size + right * BESIDE_M) < INF or got > NEAR_M and _ray(space, from, from + full * got * size) < INF
+	if beside and got > NEAR_M:
+		for part: float in [0.85, 0.7, 0.55]:
+			var a := maxf(got * part, NEAR_M)
+			if _ray(space, from + full * a * size, from + full * a * size + right * BESIDE_M) == INF and _ray(space, from, from + full * a * size) == INF:
+				got = a
+				beside = false
+				break
+	_beside = move_toward(_beside, 1.0 if beside else 0.0, 3.0 * dt) if not snap else float(beside)
 	# the other shoulder, when there is more room behind it
-	var there := _free(space, from, _way(yaw, up, -_want_side, slant), []) if got < 0.95 and signf(side) == _want_side and absf(side) > 0.9 else 0.0
+	var there := _free(space, from, _way(yaw, up, -_want_side, slant), []) if got < 0.95 and signf(side) == _want_side and absf(side) > 0.5 else 0.0
 	var over_there := there > got + 0.5
-	if not over_there and absf(side) > 0.9 and signf(side) == _want_side:
-		# a wall close beside the lens would fill that side of the picture: over the shoulder that has air beside it
-		var right := Basis(Vector3.UP, yaw).x * _want_side
-		var here := from + _way(yaw, up, side, slant) * arm * size
-		if _ray(space, here, here + right * BESIDE_M) < INF:
-			var other := from + _way(yaw, up, -_want_side, slant) * arm * size
-			over_there = _ray(space, other, other - right * (BESIDE_M + 0.35)) == INF and _ray(space, from, other) == INF
+	if not over_there and beside and absf(side) > 0.5 and signf(side) == _want_side:
+		# over the shoulder that has air beside it
+		var other := from + _way(yaw, up, -_want_side, slant) * arm * size
+		over_there = _ray(space, other, other - right * (BESIDE_M + 0.35)) == INF and _ray(space, from, other) == INF
 	_side_t = _side_t + dt if over_there else 0.0
 	if _side_t > 0.4 or snap and over_there:
 		_want_side = -_want_side
 		_side_t = 0.0
-	side = move_toward(side, _want_side, 3.2 * dt) if not snap else _want_side
+	var to_side := _want_side * lerpf(1.0, IN_PASSAGE, _beside)        # (in a passage nearer to the middle, the wall is not in his face)
+	side = move_toward(side, to_side, 3.2 * dt) if not snap else to_side
 	# the state
 	_bad_t = _bad_t + dt if got < LEAST_M else 0.0
 	_good_t = _good_t + dt if got >= BACK_FROM_M else 0.0
