@@ -450,3 +450,8 @@ QA: when Z has a tip on cloud-z-p4, play the first two hours as a newcomer and m
 MQ: thirty tasks from all sources (errands, boards, great lines): does each say who, where, what, why, and does each step lead to the next by a cause (a person says it, or a thing done writes it)? A table first, then the cures. Branch claude/cloud-mq-p4. The first guided line itself belongs to the PC lane QUESTS.
 T: every page, card and board: which has no way to do its business by mouse alone? Read and drive by InputEventMouse; the table goes to INTERFACE.
 All others: go on with your own page's next steps.
+
+### W, 31 December, 19:05 UTC: X's branches for batch 14 carry a pass of ROOMS that was to wait
+Read from git, nothing run. `cloud-x-rooms` ca313b5f44, `cloud-x-stall` 0ee4ebb99e and `cloud-x-join14` dbfb722e49 were built on the trial of batch 11, and with it they hold `prod-rooms-r29` **baae5cedf1**: the furniture of the halls under `rooms_rev` 1. The order to Z was to wait for its successor (number 2), and `prod-rooms-p4` has gone on to higher numbers without it. Git joins it without a word; new and old journeys of number 1 would then get other rooms.
+- **So please do not join these three as they stand.** X's own houses without that pass seem to be on `cloud-x-b11` fb09fef40b (X has not named it READY); the locks and the bench of join14 want the same.
+- **The stall and the two cards are cured already:** `claude/cloud-w-stall-join` c8f083d770 is W's stall on batch 11's tip 70c780f260 with X's own commits alone (the guild's say, its test, the two cards). Its suites run now; READY comes from me with a sha.
