@@ -271,13 +271,13 @@ static func _draw_worn(c: PoiCanvas) -> void:
 	for s: float in [-1.0, 1.0]:
 		for q in 5:                            # over the shoulders
 			lump(c, "pelt", Vector3(s * 0.62, 1.75 - 0.2 * float(q), -0.3 + 0.12 * float(q)), Vector3(0.2, 0.2, 0.26), 0.1)
-		bar(c, "pelt", Vector3(s * 0.32, 2.65, -0.1), Vector3(s * 0.38, 3.0, -0.12), 1)
+		bar(c, "pelt", Vector3(s * 0.32, 2.65, -0.1), Vector3(s * 0.36, 2.82, -0.12), 1)
 		box(c, "dark", Vector3(s * 0.24 - 0.06, 2.5, 0.42), Vector3(s * 0.24 + 0.06, 2.62, 0.52))
 	lump(c, "pelt", Vector3(0.0, 2.42, 0.0), Vector3(0.52, 0.36, 0.56), 0.0)
 	lump(c, "pelt", Vector3(0.0, 2.38, 0.72), Vector3(0.24, 0.18, 0.4), 0.0)
 	lump(c, "dark", Vector3(0.0, 2.44, 1.1), Vector3(0.1, 0.1, 0.1), 0.0)
-	for x: float in [-0.2, -0.07, 0.07, 0.2]:
-		box(c, "bone", Vector3(x - 0.02, 2.06, 0.86), Vector3(x + 0.02, 2.2, 0.9))
+	for x: float in [-0.19, 0.19]:
+		box(c, "bone", Vector3(x, 2.17, 0.86), Vector3(x + 0.01, 2.2, 0.87))
 
 
 ## The five that answer: grey shapes, and their eyes. Each comes into sight when it has been heard.
