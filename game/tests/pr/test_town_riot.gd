@@ -1,7 +1,7 @@
 extends "res://tests/pr/test_town_works.gd"
 ## Cloud PR gate: a hungry town stands before its granary (RiotCrew, TownRiot; SIM_CONTRACT 20.27, 20.28).
 ## The near country's places, without a window:
-##   TR1 ten to fourteen before the door of every place, an arm's length apart and clear of the houses, the watch between; all of them there at
+##   TR1 ten to fourteen (all a small place has) before the door of every place, an arm's length apart and clear of the houses, the watch between; all of them there at
 ##       ten and at five, nobody at seven in the evening; a feast does not send them home, a plague does
 ##   TR2 what the Chronicle's events say of it: lasting, ended, by whom, forgotten; PLANTED: another town's end does not end it
 ## A real journey (a rising the Chronicle itself makes in the near country):
@@ -60,6 +60,8 @@ func _laid_out() -> void:
 		var shut := st.filter(func(p: Vector2) -> bool: return not WorksCrew._free(tw.rec, p, 0.3) and not st.slice(0, (crew["watch"] as Array).size()).has(p))
 		sc.set_to_work(tw.idx, crew)
 		var all := (crew["who"] as Dictionary).size()
+		var folk := RiotCrew.people(tw.rec, tw.cast, tw.ctx, 500 + n, sc.seed_val)
+		var free := (folk["crowd"] as Array).size() + (folk["watch"] as Array).size()      # a hamlet has no fourteen, and a village no watch
 		var ten := at(tw, 10.0).size()
 		var five := at(tw, 17.0).size()
 		var eve := at(tw, 19.0).size()
@@ -71,7 +73,7 @@ func _laid_out() -> void:
 		give(tw)
 		var row := [tw.rec["name"], tw.rec.get("tier", "?"), all, (crew["watch"] as Array).size(), snappedf(near, 0.01), shut.size(), ten, five, eve, feast, sick, at(tw, 10.0).size()]
 		print("NOTE %s" % str(row))
-		if all < 8 or near < 0.7 or not shut.is_empty() or ten != all or five != all or eve != 0 or feast != all or sick != 0 or not at(tw, 10.0).is_empty():
+		if all < 6 or all != free or near < 0.7 or not shut.is_empty() or ten != all or five != all or eve != 0 or feast != all or sick != 0 or not at(tw, 10.0).is_empty():
 			bad.append(row)
 	u.check(n >= 3 and bad.is_empty(), "TR1 in %d places they stand before the granary, in its hours, and go home after" % n, bad)
 	sc.queue_free()
@@ -173,7 +175,7 @@ func _played() -> void:
 	var tw := town(sid)
 	var says := standing(sid).map(func(a: SettlementCrowd.Agent) -> String: return TownRiot.talk_line(v, a))
 	print("NOTE they say: %s" % str(says))
-	u.check(live and says.size() >= 8 and says.all(func(s: String) -> bool: return s != "" and not s.contains("{")), "TR3b %d stand there, and each has a word" % says.size(), [says.size(), (tw.working.get("who", {}) as Dictionary).size(), TownLife.hour_of(v), tw.sick.keys()])
+	u.check(live and says.size() >= 6 and says.all(func(s: String) -> bool: return s != "" and not s.contains("{")), "TR3b %d stand there, and each has a word" % says.size(), [says.size(), (tw.working.get("who", {}) as Dictionary).size(), TownLife.hour_of(v), tw.sick.keys()])
 	if TownRiot._speaker(tw) == null:
 		return
 	# ---- the key
