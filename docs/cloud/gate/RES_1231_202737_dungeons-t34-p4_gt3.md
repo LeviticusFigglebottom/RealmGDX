@@ -1,0 +1,1 @@
+# Result 1231_202737_dungeons-t34-p4_gt3 (taken by GT3, 20:28 UTC: run_db_play.gd --place=bearers_fire --whole --seed=2 on B, and test_hoard_wakes. FREE: the whole table of duels on both trees, test_db_barrow_king, test_db_lord_event, test_db_barrow_refuge, test_db_barrow_e2e)
