@@ -458,6 +458,7 @@ func _taken_k(rec: Dictionary, dtype: String, striker: int) -> float:
 func _ready() -> void:
 	if best != null and not best.combat_hit.is_connected(on_hit):
 		best.combat_hit.connect(on_hit)
+		best.enemy_attack_resolved.connect(_was_met)
 	_learns_sounds()
 
 
@@ -531,7 +532,7 @@ func step() -> void:
 		var striker := int(who.get("slot", 0))
 		var was_dark := fight.dark
 		fight.dark = was_dark and SiteLoot.spare_k(_session(), striker, "dark") > 0.0       # (one who sees in the dark has his whole tell)
-		var w := fight.windup(swing_n, base_windup, known(striker), rec.has("maimed_s"))
+		var w := fight.windup(swing_n, base_windup, known(striker), rec.has("maimed_s"), _against_a_shield())
 		fight.dark = was_dark
 		if String(w.sig) == "" and String(w.stroke) == "":      # his everyday blow comes fast, never faster than one can see it
 			w.s = maxf(float(w.s), float(DbBossBook.rules().get("plain_min_s", 0.0)))
@@ -575,6 +576,31 @@ func step() -> void:
 	_apart(rec, now)
 	BossCaster.tick(self, rec, who, now)              # cloud SK magic: the one spell of a boss that has one
 	_room_tick(rec, now)
+
+
+## What a raised guard does to him (his row's `shield`): blow upon blow held by it, and he takes the stroke no guard holds; a guard
+## he has broken he does not wait for.
+var _held_in_row := 0
+
+func _against_a_shield() -> String:
+	var s: Dictionary = fight.def.get("shield", {})
+	return String(s.get("then", "")) if not s.is_empty() and _held_in_row >= int(s.get("held", 2)) else ""
+
+
+func _was_met(ev: Dictionary) -> void:
+	var s: Dictionary = fight.def.get("shield", {}) if fight != null else {}
+	if s.is_empty() or String(ev.get("attacker_id", "")) != boss_id:
+		return
+	match String(ev.get("result", "")):
+		"blocked":
+			_held_in_row += 1
+		"guard_break":
+			_held_in_row = 0
+			var rec := best.find(boss_id)
+			if not rec.is_empty() and String(rec.reel_kind) == "recover":
+				rec.reel_t = minf(float(rec.reel_t), float(s.get("follow_s", 0.1)))
+		"parried", "dodged", "missed":
+			_held_in_row = 0
 
 
 ## Two blows from two sides never land closer together than `blows_apart_s`: the later one is held back, and shown as much longer.
