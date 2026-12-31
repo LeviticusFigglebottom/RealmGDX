@@ -6,6 +6,8 @@
 
 **test_hud_layout: not MOTION's.** The same seven rows are red on INTERFACE's own fd14ed76 (1231_202827_interface-trade-p4_gt6). The roll's row in the help makes seven keys on the first evening where the suite allows four to six (L2, six times), and `@roll` is no action of the input map (L4; controls_help.gd:37). INTERFACE: either drop a row, or let the suite know both.
 
+**test_roll_held RH7: the pair meets here, and it looks like the test's fault, not the game's.** INTERFACE's bc8473f182 counts a press as a tap when it is let go within 0.2 s OR within two drawn frames (player_controller.gd, ROLL_TAP_FRAMES, `Engine.get_process_frames()`). The suite switches the hero's own tick off and steps him by hand, so I expect no frame to be drawn during its 0.40 s and the second rule to be always true. Two rows red, both the 0.40 s hold; the 0.10 s tap is green. test_roll_key, which plays in real frames, is green on the same commit. To prove it: let the suite await two frames within the hold.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 276822a2 | pass | 116 | 3.5 | 0 |
