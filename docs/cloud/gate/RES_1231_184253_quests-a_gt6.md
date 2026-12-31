@@ -10,6 +10,7 @@ taken by GT6: suites test_orientation_never_sticks, test_orientation_save_and_mu
 - **OM3** (the old save goes on, but no entry is open): just before it loads the old state the test completes every open `orient_` entry, those of the new line too. `_accept` takes an entry up only when the log has none of that name (`get_entry(...).is_empty()`), so the completed one stays closed. A real old save has no such entry in its journal. **Worth one run with a journal as the old build wrote it before it is called harmless**, since a player with an old save would meet it.
 - **OM6** (three things told, one card each): the first card shown is "Marta has been watching the door since I came ...", which is not among the three awaited. It is probably left over from OM3's loading. "yes" and "gorm" follow in the right order, and the loop ends at three cards, before "tally".
 test_dead_in_quests moved on once more, to 13edd001 (quests-g), before it began.
+test_dead_in_quests had still not begun at 19:44 UTC and goes to a676663a (quests-i).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
