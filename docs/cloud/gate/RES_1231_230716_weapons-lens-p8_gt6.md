@@ -1,6 +1,6 @@
-# Result 1231_230716_weapons-lens-p8_gt6 (part, 1 to come, by GT6)
+# Result 1231_230716_weapons-lens-p8_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-weapons-p8 @ 31025fda; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_tall_foe_in_hall, test_room_lens, test_whole_or_gone, test_room_lens_places, 23:09 UTC. **What is not named here is free.**
 
@@ -21,6 +21,7 @@ So "never into a wall or past one" is paid for with nearness; the arm at those m
 | test_tall_foe_in_hall | 31025fda | **FAIL** rc=2 | 40 | 3.6 | 0 |
 | test_room_lens | 31025fda | **FAIL** rc=5 | 211 | 3.6 | 0 |
 | test_whole_or_gone | 31025fda | **FAIL** rc=6 | 170 | 3.5 | 0 |
+| test_room_lens_places [--fixed-fps 60] | 31025fda | **FAIL** rc=4 | 563 | 5.3 | 0 |
 
 **test_tall_foe_in_hall** @ 31025fda (rc=2, 40 s)
 ```
@@ -48,4 +49,12 @@ ROOM LENS: 24 checks, 5 failed
   [FAIL] WG4 :: a host with its own view: 1 ticks, the worst: 0.47 m, into the corner after 0.00 s, own view 0.00, faded 0.00, arm 0.92
   [FAIL] WG2 :: the Flagon's upper floor, a host with its own view: 61 ticks, the worst: 0.46 m, looks round in the passage's end after 1.55 s, own view 0.00, faded 0.00, arm 0.54
 WHOLE OR GONE: 29 checks, 6 failed
+```
+
+**test_room_lens_places [--fixed-fps 60]** @ 31025fda (rc=4, 563 s)
+```
+  [FAIL] RP4 :: cottage: in or behind a wall in 16 ticks 332 at 4.4/0.0/-0.6 arm 2.06 own 0.0 mix 0.0 R; 333 at 4.4/0.0/-0.6 arm 2.06 own 0.0 mix 0.0 R; 480 at -0.0/0.0/0.0 arm 2.31 own 0.0 mix 0.0 R; 502 at -0.3/0.0/-0.7 arm 2.08 own 0.0 mix 0.0 R; 503 at -0.3/0.0/-0.7 arm 1.89 own 0.0 mix 0.0 R; 648 at -1.8/0.0/-3.6 arm 1.89 own 0.0 mix 0.0 R; 666 at -1.8/0.0/-3.6 arm 1.45 own 0.0 mix 0.0 R; 667 at -1.8/0.0/-3.6 arm 1.37 own 0.0 mix 0.0 R; 668 at -1.8/0.0/-3.6 arm 1.31 own 0.0 mix 0.0 R;  706 out at -1.8/0.0/-3.6 yaw 561 R arm 0.51 of 4.00 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15
+  [FAIL] RP4 :: home: in or behind a wall in 42 ticks 264 at -2.7/0.5/1.3 arm 0.98 own 0.0 mix 0.0 R; 265 at -2.7/0.5/1.3 arm 1.00 own 0.0 mix 0.0 R; 266 at -2.7/0.5/1.3 arm 1.01 own 0.0 mix 0.0 R; 267 at -2.7/0.5/1.3 arm 1.06 own 0.0 mix 0.0 R; 268 at -2.7/0.5/1.3 arm 1.10 own 0.0 mix 0.0 R; 310 at -2.7/0.5/1.3 arm 1.21 own 0.0 mix 0.0 R; 311 at -2.7/0.5/1.3 arm 1.21 own 0.0 mix 0.0 R; 312 at -2.7/0.5/1.3 arm 1.21 own 0.0 mix 0.0 R; 313 at -2.7/0.5/1.3 arm 1.07 own 0.0 mix 0.0 R;  497 out at -1.7/0.1/-0.1 yaw 915 R arm 0.25 of 0.41 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15, fov 62 
+  [FAIL] RP1 :: flagon: cut above the hips in 11 of 1911 ticks 872 cut at -4.5/0.0/-3.1 yaw 236 R arm 0.37 of 0.45 hips 0.01/-1.04 own 0.0 mix 0.0, pitch -0.81 of -0.15, fov 64 of +12, belt 0.96 of 0.96 up, lens 1.69 up, 0.62 off
+  [FAIL] RP4 :: delve: in or behind a wall in 23 ticks 1423 at -8220.3/7.6/121.2 arm 0.50 own 0.0 mix 0.0 O; 1424 at -8220.3/7.6/121.2 arm 0.50 own 0.0 mix 0.0 O; 1425 at -8220.3/7.6/121.2 arm 0.50 own 0.0 mix 0.0 O; 1426 at -8220.3/7.6/121.2 arm 0.50 own 0.0 mix 0.0 O; 1427 at -8220.3/7.6/121.2 arm 0.50 own 0.0 mix 0.0 O; 1428 at -8220.3/7.6/121.2 arm 0.50 own 0.0 mix 0.0 O; 1429 at -8220.3/7.5/121.2 arm 0.50 own 0.0 mix 0.0 O; 16491 at -8218.9/7.6/120.9 arm 0.98 own 0.0 mix 0.0 R;  1038 out at -33.5/0.0/-3.3 yaw 85 O arm 0.30 of 1.74 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15, fov 
 ```
