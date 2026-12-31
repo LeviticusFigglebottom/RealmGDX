@@ -117,8 +117,9 @@
     },
     "other": {
      "title": "Like a dog",
+     "sits": 0,
      "follows": 1,
-     "burning": [1.0, 0.7],
+     "burning": [0.0, 0.7],
      "text": "You leave it where it is. One ought not to be too proud to be given something in the dark. The keeper nods. She gives the small one a spoonful out of her own bowl; that will do until the spring, she says, there is always somebody who comes along after. When you go it goes with you as far as the last tree. There it stops, and lifts its end a little, which a thread really cannot do. That night you lie on the bare ground, in the rain, and in the morning you are dry down one side.",
      "win": {"item": "hair_of_light", "count": 1, "boon": "warm_bones", "boon_days": 7},
      "after": "By night seven threads run out from the spore shrine. Six of them end somewhere. The seventh lies in the grass by the way with its end a little raised, and when you come, it comes.",

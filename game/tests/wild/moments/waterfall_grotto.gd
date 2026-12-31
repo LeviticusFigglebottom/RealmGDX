@@ -81,4 +81,5 @@ static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
 		m.end(e)
 		m.pm.pl.card = {}
 		var s: Vector3 = m.get_thing("stays").global_position
-		await t.view(m, "after_" + e, s + (h - s).normalized() * 0.5 + Vector3(sin(m.yaw), 0.0, cos(m.yaw)) * 1.1 + Vector3(0.0, 1.5, 0.0), s)
+		var into := Vector3(sin(m.yaw), 0.0, cos(m.yaw))
+		await t.view(m, "after_" + e, s - into * 0.9 + Vector3(0.0, 1.45, 0.0), s + into * 0.1, 80.0)

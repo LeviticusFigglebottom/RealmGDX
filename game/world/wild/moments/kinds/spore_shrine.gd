@@ -50,7 +50,7 @@ func his() -> bool:                       # it ends at him, wherever he stands
 
 ## The evenest half round before the shrine, and where each thread runs in it.
 func _room() -> void:
-	hub = at(0.0, half.y + 1.3)
+	hub = clear_of_spot([at(0.0, half.y + 1.3), at(0.0, half.y + 3.0), at(0.0, half.y + 5.0), at(0.0, half.y + 7.0)])
 	var least := INF
 	for a: float in [0.0, 0.3, -0.3, 0.6, -0.6]:
 		var bad := absf(a) * 0.5
@@ -157,8 +157,10 @@ func _lay() -> void:
 		_fine("seat", foot(beside), _out, Vector2(0.45, 0.45), 0.7, func(c: PoiCanvas) -> void:
 			_lump(c, "stone", Vector3(0.0, 0.14, 0.0), Vector3(0.32, 0.28, 0.28), 0.2))
 	if over_ and int(end_row().get("loop", 0)) == 1:
-		thing("loop", clear_of_others(who()), _out, Vector2(0.6, 0.6), 0.5, func(c: PoiCanvas) -> void:
-			c.ring("crystal", c.cx, c.cz, 3.0, 2.0, c.gy, c.gy))
+		_fine("loop", clear_of_others(who()), _out, Vector2(0.5, 0.5), 0.4, func(c: PoiCanvas) -> void:
+			for q in 40:                       # one turn of it, over and under itself
+				var a := TAU * float(q) / 40.0
+				_box(c, "crystal", Vector3(sin(a) * 0.3, 0.05 + 0.06 * sin(a * 0.5), cos(a) * 0.3), Vector3(sin(a) * 0.3, 0.05 + 0.06 * sin(a * 0.5), cos(a) * 0.3)))
 	_threads()
 
 

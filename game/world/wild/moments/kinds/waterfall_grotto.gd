@@ -11,6 +11,7 @@ const WHOLE := 4
 var cells: PackedVector3Array = []        # where he can stand: in the hollow and about the foot of the fall
 var dry: PackedVector3Array = []          # ... and of those the ones in the hollow
 var goals: PackedVector3Array = []        # the place of each sentence
+var _bank := Vector3.INF
 var _floor := INF
 var _next := 0.0                          # when it is said again
 var _soon := 0.0                          # ... and not before that, however he moves
@@ -24,6 +25,7 @@ var _in := false                          # (afterwards) he stands at the place,
 func ready() -> void:
 	if cells.is_empty() or _floor != floor_y:      # (its ground has come)
 		_floor = floor_y
+		_bank = clear_of_spot([at(0.0, half.y + 2.2), at(3.8, half.y + 0.8), at(-3.8, half.y + 0.8), at(0.0, half.y + 4.6), at(5.2, half.y + 3.4), at(-5.2, half.y + 3.4), at(0.0, half.y + 7.5)])
 		_room()
 	_was = -1
 	_here = 0.0
@@ -35,7 +37,7 @@ func ready() -> void:
 # ------------------------------------------------------------------ where it is
 
 func bank() -> Vector3:                   # before the place, where one hears that there is something
-	return at(0.0, half.y + 2.2)
+	return _bank
 
 
 ## Even floor with room over his head, asked of the walls: in the hollow, and in the pool about the foot of the fall, where the hollow alone
@@ -72,7 +74,7 @@ func _room() -> void:
 			var h: float = y[g]
 			var q := over(l.x + float(g.x) * GRID, 0.0, l.y + float(g.y) * GRID)
 			cells.append(Vector3(q.x, h, q.z))
-			if g.y <= 2:
+			if g.y <= 0:                      # (well behind the water)
 				dry.append(cells[-1])
 		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var o := g + d
@@ -277,7 +279,9 @@ func near(dt: float, p: Vector3) -> void:
 			_next = time + rule("again_s")
 			tell(String(end_row().get("echo", "")))
 			cue("whole", goals[-1], -4.0)
-		_in = at_it
+			_in = true
+		elif not at_it:
+			_in = false
 		return
 	if num("met") == 0 or num("heard") >= wants():
 		return

@@ -11,6 +11,7 @@ const N := 7
 
 var at_word: Array[Vector3] = []          # where each stands
 var hand: Array = []                      # {i, left}: what he carries, the first taken first
+var _step := Vector3.INF
 var _floor := INF
 var _drip := false
 
@@ -18,6 +19,7 @@ var _drip := false
 func ready() -> void:
 	if at_word.is_empty() or _floor != floor_y:      # (its ground has come)
 		_floor = floor_y
+		_step = clear_of_spot([at(1.35, half.y + 2.3), at(-3.4, half.y + 1.2), at(3.8, half.y + 1.2), at(0.6, half.y + 4.8), at(5.2, half.y + 3.4), at(-5.2, half.y + 3.4), at(0.0, half.y + 7.5)])
 		_strew()
 	hand.clear()
 	_drip = false
@@ -27,7 +29,7 @@ func ready() -> void:
 # ------------------------------------------------------------------ where they are
 
 func step_m() -> Vector3:                 # the step, beside the way in
-	return at(1.35, half.y + 2.3)
+	return _step
 
 
 func beside() -> Vector3:                 # where somebody has been sitting the whole time
@@ -167,9 +169,10 @@ func _his_things(n: int) -> void:
 			_bar(c, "timber", Vector3(0.12, 0.0, 0.18), Vector3(-0.08, 1.95, -0.14), 1)
 			_bar(c, "timber", Vector3(0.05, 0.8, 0.05), Vector3(0.05, 0.85, 0.28), 1)
 			_bar(c, "timber", Vector3(0.0, 1.3, -0.04), Vector3(0.0, 1.35, 0.2), 1)
-			for q in 14:
-				var t := float(q) / 13.0
-				_box(c, "rust" if q % 3 == 0 else "stone", Vector3(-0.08 + 0.8 * t, 1.93 + 0.08 * sin(PI * t) - 0.3 * t * t, -0.14), Vector3(-0.02 + 0.8 * t, 1.99 + 0.02 * sin(PI * t) - 0.27 * t * t, -0.13)))
+			for q in 22:                       # the blade: broad at the heel, bowed, down to a point
+				var t := float(q) / 21.0
+				var top := 2.0 + 0.1 * sin(PI * t) - 0.42 * t * t
+				_box(c, "stone" if q % 5 != 0 else "rust", Vector3(-0.1 + 0.86 * t, top - 0.13 * (1.0 - t) - 0.02, -0.14), Vector3(-0.06 + 0.86 * t, top, -0.14)))
 	else:
 		gone("scythe")
 

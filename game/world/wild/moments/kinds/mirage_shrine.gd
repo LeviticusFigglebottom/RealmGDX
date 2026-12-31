@@ -9,6 +9,7 @@ extends PlaceMoment
 const K := 0.25                           # how finely it is drawn
 const WHAT: Array[String] = ["stalk", "pebble", "cup"]
 
+var _prints := Vector3.INF
 var _floor := INF
 var _bowl := Vector3.INF
 var _bowl_t := -9.0
@@ -17,6 +18,8 @@ var _next := 0.0
 
 
 func ready() -> void:
+	if _prints == Vector3.INF or _floor != floor_y:      # (its ground has come)
+		_prints = clear_of_spot([at(0.0, half.y + 1.9), at(3.2, half.y + 0.4), at(-2.6, half.y + 0.4), at(0.0, half.y + 4.4), at(5.2, half.y + 3.4), at(-5.2, half.y + 3.4), at(0.0, half.y + 7.5)])
 	_floor = floor_y
 	_bowl_t = -9.0
 	_had = int(there())
@@ -268,7 +271,7 @@ func spots() -> Array:
 	if ended() != 0:
 		return [{"key": "later", "at": bowl(), "reach": 1.3, "text": word("see")}] if stands() and num("read_on") != slot() + 1 else []
 	if num("met") == 0:
-		return [{"key": "look", "at": at(0.0, half.y + 1.9), "reach": 1.8, "text": word("look")}]
+		return [{"key": "look", "at": _prints, "reach": 1.8, "text": word("look")}]
 	var out: Array = []
 	if stands():
 		if num("step") >= 3 or answered():
