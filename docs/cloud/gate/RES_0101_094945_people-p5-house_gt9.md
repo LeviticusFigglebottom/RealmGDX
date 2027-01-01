@@ -8,7 +8,7 @@
 
 **test_n_family is not on the branch under that name;** test_n_family_unit runs instead, the one that is there beside the e2e.
 
-**test_n_family_e2e: CHILD "the spouse's talk has the family's row" is still red with this commit.** The topic itself answers (chosen by its id, she names the heir); it is not among the rows of her page. Why, I am asking with a copy of the test that prints her page (test_n_family_e2e_gt9); the answer comes here.
+**test_n_family_e2e: CHILD "the spouse's talk has the family's row" is still red with this commit.** The topic itself answers (chosen by its id, she names the heir); it is not among the rows of her page. **The cause, from a copy of the test that prints her page (test_n_family_e2e_gt9): her page is a scene, not the menu.** The suitor is Odile Vane, and at this talk the player's own past opens by itself: scene `past_teacher` ("I taught you your letters ... would you read it, and tell me the number?") with its rows accept, refuse, vow and goodbye. So TalkMenu and the new class `house` are not asked at all, and this red says nothing against them; MU21 shows that they work. Two ways out: the test says goodbye to the scene and talks to her again (by TS15 the matter is then one row of the usual page), or a scene of the past does not open by itself with the one he is wed to. That she speaks to her husband as to a former pupil come home is worth a look of its own.
 
 The eight DEATH rows and "the heir, the lineage, the children and the pet" are the known camp: he stands there and does not fall (GT6, RES_0101_022200). "The family's records come back the same" is new against ea4e952d, not against older runs in which he did not fall either (b4500646, 8d9df6db): before the save there are two children, after it one.
 
