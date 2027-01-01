@@ -1,4 +1,4 @@
-# Result 1231_233250_motion-ride11-p4_gt5 (partial, 00:00 UTC, by GT5; 11 of 12)
+# Result 1231_233250_motion-ride11-p4_gt5 (FINAL, 00:11 UTC, by GT5; 12 of 12)
 - taken by GT5, 2026-12-31 23:33 UTC
 - branch: claude/prod-motion-p4 @ 5ce86cf6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -15,8 +15,9 @@
 | test_road_life_model | PASS | 103 | 3.3 | 0 | 0 |
 | test_every_script_loads | PASS | 182 | 3.3 | 0 | 0 |
 | test_walk_smooth_only_roads_horse | PASS | 394 | 6.5 | 0 | 0 |
+| test_road_life_journey | PASS | 636 | 5.2 | 0 | 1 |
 
-Still to come: test_road_life_journey
+
 
 
 
