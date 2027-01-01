@@ -11,6 +11,7 @@ Rows marked (base) are the same suite on claude/prod-people-p4 4904c836a7, the b
 22:55 UTC: rows not begun go to c91375b291. test_first_evening_keys there is GT7's (1231_224201_people-menu7-p4); mine was red once in FE7 on d5184c24d7, and green on claude/prod-people-p4 4904c836a7.
 test_town_services_gate, seed 6: the same 11 rows red twice (d5184c24d7 and 6b2a4c5aec), from the gaol of the second place on; the healer, the watch and all of the first place are green before it. From there every service door offers only "go in" and "leave".
 **Whose reds (base = claude/prod-people-p4 4904c836a7, without the new menu):** the menu branch's own: test_text_fit_inn_talk TI2 (red twice, green on the base) and test_life_regard_station RS4 (the planted fault is no longer caught; green on the base). Not the menu's: test_pleas_left LF2 (known on fab4e31a8e) and test_life_silence LS4 (red on both; the base also has LS5, the menu branch also LS1).
+**test_town_services_gate, seed 6, is the menu branch's own:** on people-p4 4904c836a7 only one row is red (Ulilmund, witness: 1 of 2 said so); on d5184c24d7 and 6b2a4c5aec eleven are, from Ulilmund's gaol on, where the doors of gaol, court, healer, watch and stable offer only "go in" and "leave". It runs on the newest claude/prod-people-p4-join cf9840d265 now (0101_014231_people-join6-p4_gt10).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
