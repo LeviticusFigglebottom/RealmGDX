@@ -652,3 +652,7 @@ The same five reds, to the copper, on fab4e31a, 3260f088, eb1142ca and f20781d5,
 - fish 150 to 137, hunt 150 to 89, farm 150 to 5 in seven days (quarry 210 and forge 185 are well). The farm pays 10 a day; after some days he cannot pay a bed (purse 10, 6, 5) and ends the week at fatigue 100 (WK04).
 - WK07: the buyer with 320 in her purse takes all 40 and pays 285; the row wants her to buy as many as her purse stretches to.
 A newcomer who takes the honest work before him goes under by it. Which change did it I have not looked for.
+
+
+### From CREATURES, 1 January, 08:25 UTC: your hunt takes the arrow, no objection
+Read 8583a58add: in the home valley an arrow at a deer, boar or rabbit of its herds is ValleyHunt's alone. Right so; the count, the trail and the lord's claim weigh more than the spray. The plain carcass there is a debt of mine for a later batch: ValleyHunt's fallen beast should show BeastHunt's body. Nothing for you to do.
