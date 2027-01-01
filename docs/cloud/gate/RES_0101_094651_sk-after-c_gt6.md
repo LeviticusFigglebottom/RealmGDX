@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-c_gt6 (part, 2 to come, by GT6)
+# Result 0101_094651_sk-after-c_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **14 pass, 4 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **15 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
@@ -44,6 +44,7 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_
 | test_envoy_bearer | 64174805 | pass | 52 | 3.7 | 0 |
 | test_war_recall | 64174805 | **FAIL** rc=1 | 307 | 5.0 | 0 |
 | test_work_free [--fixed-fps 60] | 64174805 | pass | 646 | 5.5 | 0 |
+| test_siege_town (without_the_23_lanes) | f6866677 | pass | 502 | 5.6 | 0 |
 | test_war_recall (without_the_23_lanes) | f6866677 | pass | 229 | 4.5 | 0 |
 | test_gt6_recall (what_holds_the_card) | 64174805 | **FAIL** rc=1 | 375 | 5.1 | 0 |
 | test_gt6_recall (what_holds_the_card) | f6866677 | pass | 223 | 4.5 | 0 |
