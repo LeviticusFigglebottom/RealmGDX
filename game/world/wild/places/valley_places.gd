@@ -777,9 +777,10 @@ func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 	var home_land := LandOf.home(ses) if ses != null else LandOf.MEADOW
 	var vt := WildPlaces.ValleyTerrain.new(w.landscape)
 	_mouth_bodies = mouth_rows(d.get(&"entrances") if d != null and d.get(&"entrances") is Array else [])
-	bodies.set_rows((plan_list + nest_bodies(wn, nest_list)).filter(func(p: Dictionary) -> bool: return not bool(p.get("anchor", false)) and not _at_mouth(d, p["pos"])) + _mouth_bodies,
-		func(x: float, z: float) -> String: return PoiSetpiecePlan._culture(d as RegionDesign, Vector2(x, z), String(d.call(&"biome_at", x, z)), _seed(lv), hash(Vector2i(int(x), int(z)))) if d != null and not BASIN.has_point(Vector2(x, z)) else (home if home != "" else "hearthfolk"),
-		func(x: float, z: float) -> String: return String(d.call(&"biome_at", x, z)) if d != null and not BASIN.has_point(Vector2(x, z)) else _valley_biome(vt.district(x, z), home_land))
+	var people := func(x: float, z: float) -> String: return PoiSetpiecePlan._culture(d as RegionDesign, Vector2(x, z), String(d.call(&"biome_at", x, z)), _seed(lv), hash(Vector2i(int(x), int(z)))) if d != null and not BASIN.has_point(Vector2(x, z)) else (home if home != "" else "hearthfolk")
+	var land_at := func(x: float, z: float) -> String: return String(d.call(&"biome_at", x, z)) if d != null and not BASIN.has_point(Vector2(x, z)) else _valley_biome(vt.district(x, z), home_land)
+	bodies.set_rows((plan_list + nest_bodies(wn, nest_list)).filter(func(p: Dictionary) -> bool: return not bool(p.get("anchor", false)) and not _at_mouth(d, p["pos"])) + _mouth_bodies, people, land_at)
+	moments.set_built(plan_list, _seed(lv), people, land_at)
 
 
 ## The dens and nests whose record names a kind of place (`poi`) that has a body, as rows of the plan.
@@ -1995,7 +1996,7 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	choices = choices.slice(0, choices.size() - 1) + trade + choices.slice(choices.size() - 1)
 	choices = PlaceMagic.rows(lv, id, poi, choices)        # cloud SK magic: what is done at this place and nowhere else
 	var pride := TownPrides.told_at(lv, id)                # cloud CT: a town is proud of something that came from here, and here is where it is missing
-	var moment := PlaceMoments.card_line(poi, ctx["st"]) if PoiBody.stands(p) else ""
+	var moment := PlaceMoments.card_line(poi, ctx["st"]) if moments.may_live(p) else ""
 	var card := {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": (String(e.get("line", "")) + "\n" + PlaceWord.again(store(lv).slot(_slot(lv))["used"], wp, id, poi, int(ctx["day"]))).strip_edges() + ("\n" + moment if moment != "" else "") + ("\n" + pride if pride != "" else ""), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 	OldRites.on_card(lv, self, id, card)                  # cloud SK magic: the one thing done here and nowhere else

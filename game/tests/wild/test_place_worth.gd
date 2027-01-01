@@ -142,11 +142,12 @@ func _card_at(p: Variant, id: String, wear: Dictionary) -> String:
 	var at: Vector3 = pl.plan_row(id)["pos"]
 	var q := v.player_actor.global_position
 	if Vector2(q.x - at.x, q.z - at.z).length() > 45.0:
-		var yaw := float(pl.bodies.rows[id]["lie"]["yaw"])
+		var yaw := float(pl.moments.row_of(id)["lie"]["yaw"])
 		for more in 6:
 			if await _stand_near(p, at, yaw, 30.0):
 				break
-	await _up(p, pl, id)
+	if not pl.moments.built.has(id):                     # (the valley's own shrine and ring are no bodies)
+		await _up(p, pl, id)
 	var row_e := pl.wp.places[String(pl.plan_row(id)["poi"])] as Dictionary
 	var title := String(row_e["title"]).trim_prefix("the ")
 	var bare := String(row_e.get("template", "")) == "nest"      # a den's kind lent to a place: that card has no rows (a real den has its own card, test_place_moments_dens.gd)
@@ -161,6 +162,10 @@ func _card_at(p: Variant, id: String, wear: Dictionary) -> String:
 		if "leave" in p.card_ids():
 			await p.press_card("leave")
 		await p.close_all()
+	if pl.moments.built.has(id):                         # the shrine at home is the faith's house too, and its key opens that: what the place's card would say is asked of it
+		print("    the key there is another card's; the place's own, read and not opened: %s" % id)
+		var spec := pl._place_spec(v, id, {})
+		return "%s %s" % [spec["title"], spec["body"]]
 	return ""
 
 

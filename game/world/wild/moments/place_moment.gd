@@ -189,7 +189,7 @@ func _low_fences(a: Node3D, from: Vector3, way: Vector3, far: float) -> int:
 
 ## A named hook of the body (act:help, person:miller, smoke ...) in the world: {pos, yaw}, {} when it has none.
 func hook(name: String) -> Dictionary:
-	var hs: Array = pm.pl.bodies.hooks_of(id, name)
+	var hs: Array = pm.hooks_at(id, name)
 	return hs[0] if not hs.is_empty() else {}
 
 
@@ -200,7 +200,7 @@ func hook_at(name: String, x: float, z: float) -> Vector3:
 
 
 func spot() -> Vector3:
-	return pm.pl.plan_row(id).get("pos", (pm.pl.bodies.rows[id] as Dictionary)["pos"])      # (a den is in no plan of places)
+	return pm.pl.plan_row(id).get("pos", pm.row_of(id)["pos"])      # (a den is in no plan of places)
 
 
 ## The first of `places` that lies clear of the place's own spot, where the key opens its card (worldgen may have set that elsewhere than the

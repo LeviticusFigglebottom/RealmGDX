@@ -175,21 +175,71 @@ func tick(p_lv: Node, dt: float) -> void:
 func _look(p_lv: Node, at: Vector3) -> void:
 	for id: String in live.keys():
 		var m: PlaceMoment = live[id]
-		var r: Dictionary = pl.bodies.rows.get(id, {})
-		if m.lv != p_lv or r.is_empty() or String(r["kind"]) != m.kind or not pl.bodies.is_up(id) or PlaceMoment.flat(at, r["pos"]) > live_m(m.doc) + DROP_MORE_M:
+		var r := row_of(id)
+		if m.lv != p_lv or r.is_empty() or String(r["kind"]) != m.kind or not (built.has(id) or pl.bodies.is_up(id)) or PlaceMoment.flat(at, r["pos"]) > live_m(m.doc) + DROP_MORE_M:
 			drop(id)
-		elif absf(float(r["floor"]) - m.floor_y) > 0.05 and _is_solid(id):         # its ground came, and it was set down anew
+		elif absf(float(r["floor"]) - m.floor_y) > 0.05 and (built.has(id) or _is_solid(id)):         # its ground came, and it was set down anew
 			_lie(m, r)
 			m.again()
 	if live.size() >= LIVE_MOST:
 		return
-	for id: String in pl.bodies.rows:
-		var r: Dictionary = pl.bodies.rows[id]
-		if live.has(id) or doc_of(String(r["kind"])).is_empty() or PlaceMoment.flat(at, r["pos"]) > live_m(doc_of(String(r["kind"]))) or not pl.bodies.is_settled(id) or not _is_solid(id):
+	for id: String in pl.bodies.rows.keys() + built.keys():
+		var r := row_of(id)
+		if live.has(id) or doc_of(String(r["kind"])).is_empty() or PlaceMoment.flat(at, r["pos"]) > live_m(doc_of(String(r["kind"]))) or not (_ground_is_in(p_lv, r) if built.has(id) else pl.bodies.is_settled(id) and _is_solid(id)):
 			continue
 		_begin(p_lv, id, r)
 		if live.size() >= LIVE_MOST:
 			return
+
+
+## The valley's own hand-built places (its shrine, its ring of stones) have no body of the contract, and are the first he meets. `built` of
+## _moments.json says of those that can carry a moment where their middle, front and things are; the others have none, and their card
+## promises none. id -> a row as the bodies have them, with its own `half`, `hooks` and `rules`.
+var built: Dictionary = {}
+
+
+func set_built(plan: Array, world_key: int, culture_at: Callable, biome_at: Callable) -> void:
+	built = {}
+	var how: Dictionary = common_doc().get("built", {})
+	for p: Dictionary in plan:
+		if not bool(p.get("anchor", false)) or not how.has(String(p["id"])):
+			continue
+		var id := String(p["id"])
+		var h: Dictionary = how[id]
+		var at: Vector3 = p["pos"]
+		var yaw := deg_to_rad(float(h["front_deg"]))
+		var mid := Vector2(at.x + float(h["mid"][0]), at.z + float(h["mid"][1]))
+		built[id] = {"id": id, "kind": String(p["poi"]), "pos": at, "floor": at.y, "lie": {"mid": mid, "yaw": yaw}, "seed": PoiBodyStand.seed_of(world_key, id), "row": p,
+			"half": Vector2(float(h["half"][0]), float(h["half"][1])), "hooks": h.get("hooks", {}), "rules": h.get("rules", {}),
+			"culture": String(culture_at.call(at.x, at.z)), "biome": String(biome_at.call(at.x, at.z))}
+
+
+func row_of(id: String) -> Dictionary:
+	return built[id] if built.has(id) else pl.bodies.rows.get(id, {})
+
+
+## Can a moment of its kind live at this place of the plan?
+func may_live(p: Dictionary) -> bool:
+	return built.has(String(p["id"])) if bool(p.get("anchor", false)) else PoiBody.stands(p)
+
+
+## The hooks of a place by name, a body's own or those the valley's own places are told to have.
+func hooks_at(id: String, name: String) -> Array:
+	if not built.has(id):
+		return pl.bodies.hooks_of(id, name)
+	var r: Dictionary = built[id]
+	var h: Array = (r["hooks"] as Dictionary).get(name, [])
+	if h.is_empty():
+		return []
+	var yaw := float(r["lie"]["yaw"])
+	var q: Vector2 = (r["lie"]["mid"] as Vector2) + PoiBody.turn(Vector2(float(h[0]), float(h[2])), yaw)
+	return [{"kind": name, "pos": Vector3(q.x, float(r["floor"]) + float(h[1]), q.y), "yaw": yaw}]
+
+
+static func _ground_is_in(p_lv: Node, r: Dictionary) -> bool:
+	var w: Variant = p_lv.get(&"world")
+	var at: Vector3 = r["pos"]
+	return not (w is Object and (w as Object).has_method(&"ground_live_at")) or bool((w as Object).call(&"ground_live_at", at.x, at.z))
 
 
 var _stood: Dictionary = {}               # place id -> [its body's node, the physics frame it was first seen in]
@@ -214,7 +264,7 @@ func _begin(p_lv: Node, id: String, r: Dictionary) -> void:
 	m.lv = p_lv
 	m.id = id
 	m.kind = kind
-	m.doc = doc_of(kind)
+	m.doc = doc_of(kind) if not r.has("rules") else doc_of(kind).merged(r["rules"], true)
 	var st: Dictionary = pl.store(p_lv).place(id)
 	if not st.has(TALE):
 		st[TALE] = next_tale(pl.store(p_lv).places, pl.plan_list + ValleyPlaces.nest_bodies(pl.wn, pl.nest_list), kind)
@@ -233,7 +283,7 @@ func _lie(m: PlaceMoment, r: Dictionary) -> void:
 	m.mid = r["lie"]["mid"]
 	m.yaw = float(r["lie"]["yaw"])
 	m.floor_y = float(r["floor"])
-	m.half = PoiBody.half_of(m.kind)
+	m.half = r["half"] if r.has("half") else PoiBody.half_of(m.kind)
 
 
 ## How many places of this kind have a tale already: the next one's number.
@@ -297,8 +347,8 @@ func beacon_of(p_lv: Node, id: String, kind: String) -> Dictionary:
 ## A place that ended with a light has it by night, seen over the land from as far as its row says; as large to the eye at 600 m as at 60.
 func _tend_beacons(p_lv: Node, at: Vector3) -> void:
 	var dark := ValleyPlaces.darkness(ValleyPlaces.hour(p_lv))
-	for id: String in pl.bodies.rows:
-		var r: Dictionary = pl.bodies.rows[id]
+	for id: String in pl.bodies.rows.keys() + built.keys():
+		var r := row_of(id)
 		var b := beacon_of(p_lv, id, String(r["kind"]))
 		if b.is_empty():
 			continue
@@ -465,7 +515,7 @@ func sound(cue: String, p: Vector3, db: float, pitch: float, far: float) -> void
 
 ## The shades of the land and people a place lies in.
 func _style(m: PlaceMoment) -> Dictionary:
-	var r: Dictionary = pl.bodies.rows[m.id]
+	var r := row_of(m.id)
 	var key := "%s|%s" % [r["culture"], r["biome"]]
 	if not _styles.has(key):
 		_styles[key] = PoiStyle.make(String(r["culture"]), String(r["biome"]))
@@ -484,7 +534,7 @@ func shape(m: PlaceMoment, name: String, half_m: Vector2, high: float, draw: Cal
 	var shown: bool = pl.bodies.visuals
 	if not shown and not solid and not prove:
 		return n
-	var c := PoiCanvas.new(_style(m), half_m, high, 0.5, int((pl.bodies.rows[m.id] as Dictionary)["seed"]) ^ (hash(name) & 0xFFFF), "intact", "low")
+	var c := PoiCanvas.new(_style(m), half_m, high, 0.5, int(row_of(m.id)["seed"]) ^ (hash(name) & 0xFFFF), "intact", "low")
 	draw.call(c)
 	c.clear_border()
 	if prove:

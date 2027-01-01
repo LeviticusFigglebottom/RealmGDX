@@ -9,7 +9,8 @@ const LIGHT := "light"
 func ready() -> void:
 	var a := lamp_at()
 	if ended() != 0:
-		lamp("lit", a + Vector3(0.0, 1.7, 0.0), "lamp", 1.6, 8.0)
+		var flame := hook("flame")
+		lamp("lit", flame["pos"] if not flame.is_empty() else a + Vector3(0.0, 1.7, 0.0), "lamp", 1.6, 8.0)
 	if alone() or num("post") == 1:        # the wayside lamp stands when this land has no other shrine near
 		var p := post_at()
 		thing("post", p, yaw, Vector2(0.4, 0.4), 2.6, func(c: PoiCanvas) -> void:
@@ -35,7 +36,7 @@ func dark_one() -> Dictionary:
 	var best := {}
 	var least := rule("far_m")
 	for r: Dictionary in pm.pl.plan_list:
-		if String(r["poi"]) != kind or String(r["id"]) == id or not PoiBody.stands(r) or int((pm.pl.store(lv).places.get(String(r["id"]), {}) as Dictionary).get(PRE + END, 0)) != 0:
+		if String(r["poi"]) != kind or String(r["id"]) == id or not pm.may_live(r) or int((pm.pl.store(lv).places.get(String(r["id"]), {}) as Dictionary).get(PRE + END, 0)) != 0:
 			continue
 		var d := flat(r["pos"], spot())
 		if d < least:
@@ -95,7 +96,7 @@ func _burns() -> void:
 	var lit := 1
 	var all := 0
 	for r: Dictionary in pm.pl.plan_list:
-		if String(r["poi"]) == kind and PoiBody.stands(r):
+		if String(r["poi"]) == kind and pm.may_live(r):
 			all += 1
 			if String(r["id"]) != id and int((pm.pl.store(lv).places.get(String(r["id"]), {}) as Dictionary).get(PRE + END, 0)) != 0:
 				lit += 1

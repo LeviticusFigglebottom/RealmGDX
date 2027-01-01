@@ -19,6 +19,6 @@ func _run() -> void:
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return PlaceMoment.flat(a["pos"], me) < PlaceMoment.flat(b["pos"], me))
 	for r: Dictionary in rows.slice(0, 40):
 		var at: Vector3 = r["pos"]
-		print("NEAR seed %d: %5.0f m %-26s (%.0f, %.0f) %s" % [seed_n, PlaceMoment.flat(at, me), r["poi"], at.x, at.z, "moment" if String(r["poi"]) in PlaceMoments.kinds() else ("-" if PoiBody.has_body(String(r["poi"])) else "no body")])
+		print("NEAR seed %d: %5.0f m %-26s (%.0f, %.0f) %s" % [seed_n, PlaceMoment.flat(at, me), r["poi"], at.x, at.z, "moment" if String(r["poi"]) in PlaceMoments.kinds() and (bool(r.get("nest", false)) or pl.moments.may_live(r)) else ("-" if PoiBody.has_body(String(r["poi"])) else "no body")])
 	await p.finish()
 	quit(0)

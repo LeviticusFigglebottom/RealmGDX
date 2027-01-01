@@ -79,7 +79,7 @@ func _run() -> void:
 	for k: String in kinds:
 		var own: Array = pl.country_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]) == k and PoiBody.stands(r))
 		if OS.get_environment("Y_NEAR") != "":            # where he meets it first: the home valley's own (its dens and hunting grounds: test_place_moments_dens)
-			own = pl.plan_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]) == k and pl.bodies.rows.has(String(r["id"])))
+			own = pl.plan_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]) == k and not pl.moments.row_of(String(r["id"])).is_empty())
 			own.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return PlaceMoment.flat(x["pos"], v.player_actor.global_position) < PlaceMoment.flat(y["pos"], v.player_actor.global_position))
 			if not own.is_empty():
 				print("  %s: the nearest, %s at %s" % [k, own[0]["id"], own[0]["pos"]])
@@ -91,6 +91,10 @@ func _run() -> void:
 		if not own.is_empty():
 			todo.append([k, String(own[0]["id"])])
 	_dress(pl, v, wear)
+	var mute := pl.plan_list.filter(func(r: Dictionary) -> bool: return bool(r.get("anchor", false)) and PoiBody.has_body(String(r["poi"])))
+	var lying := mute.filter(func(r: Dictionary) -> bool: return String(pl._place_spec(v, String(r["id"]), {})["body"]).contains(PlaceMoments.card_line(String(r["poi"]), pl.store(v).place(String(r["id"])))) != pl.moments.may_live(r))
+	_gate("PM9", mute.size() >= 4 and lying.is_empty() and mute.any(func(r: Dictionary) -> bool: return pl.moments.may_live(r)) and not mute.all(func(r: Dictionary) -> bool: return pl.moments.may_live(r)),
+		"of the valley's own hand-built places those speak of a moment that have one, and no other", str(mute.map(func(r: Dictionary) -> String: return "%s %s" % [r["id"], pl.moments.may_live(r)])))
 	_gate("PM0", todo.size() == kinds.size(), "every kind asked for has a place in this country", "%d of %d" % [todo.size(), kinds.size()])
 	for t: Array in todo:
 		await _play(p, String(t[0]), String(t[1]), wear)
@@ -229,9 +233,10 @@ func _near_it(p: Variant, id: String, wear: Dictionary) -> PlaceMoment:
 	var q := v.player_actor.global_position
 	if Vector2(q.x - at.x, q.z - at.z).length() > 45.0:
 		for more in 6:
-			if await _stand_near(p, at, float(pl.bodies.rows[id]["lie"]["yaw"]), 30.0):
+			if await _stand_near(p, at, float(pl.moments.row_of(id)["lie"]["yaw"]), 30.0):
 				break
-	await _up(p, pl, id)
+	if not pl.moments.built.has(id):
+		await _up(p, pl, id)
 	return await moment(p, id)
 
 
