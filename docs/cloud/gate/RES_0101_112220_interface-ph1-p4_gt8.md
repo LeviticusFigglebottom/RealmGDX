@@ -1,4 +1,4 @@
-# Result 0101_112220_interface-ph1-p4_gt8 (FINAL, 11:36 UTC, by GT8)
+# Result 0101_112220_interface-ph1-p4_gt8 (FINAL, 11:37 UTC, by GT8)
 - branch: claude/prod-interface-p4@7e28e209; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -21,4 +21,6 @@ AWARENESS EYE: 16 passed, 1 failed
 ```
 
 **Taken by GT8, 11:28 UTC: test_awareness_eye.** What is not named here is free.
+
+**test_awareness_eye on 7e28e209: 16 of 17. AE6 is green with the new row; AE8 is red with the same numbers as on 66f4a3ca** (text 1.75: the box at y 656.0, 34 high, its place from 658.0, 1.5 px allowed), and the row's new print says no notice stands. So a notice is not the cause. I looked at the older sha for six frames: the box stays there, its middle 3 px above the middle of its place, while at 0.85 it is centred.
 
