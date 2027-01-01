@@ -265,7 +265,8 @@ func _run() -> void:
 		return false)
 	await p.frames(30)
 	_ok(went and kept and bl.engaged and not bool(king.get("db_seated", false)), "BE3 he keeps his seat until the hero stands in his hall, and then he rises")
-	_ok(_toasted(String(bl.card.name), t0), "BE3 the HUD has his name and his words", String((p.toasts.back() as Dictionary).text).left(120) if not p.toasts.is_empty() else "")
+	# (one line over a fight, the lead's rule of 31 December: he says his words; who he is the tally in the room before has said)
+	_ok(_toasted(String(bl.card.name), 0) and p.toasts.size() > t0 and String((p.toasts.back() as Dictionary).text).begins_with("\""), "BE3 the HUD has had his name, and now his words", String((p.toasts.back() as Dictionary).text).left(120) if not p.toasts.is_empty() else "")
 
 	t0 = p.toasts.size()
 	_best().enemy_attack_resolved.connect(func(ev: Dictionary) -> void:
