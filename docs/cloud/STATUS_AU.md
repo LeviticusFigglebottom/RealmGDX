@@ -3,13 +3,28 @@
 Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measured, nothing is called good.
 
 ## Now, 1 January: after the towns (INBOX "New session: your next work")
-- 31 December, 23:58 UTC: new session, started. The towns' sound is READY and in Z's hands already (`claude/cloud-au-p4`), so this session begins with step 1 of the newest letter: `cloud-au-b12` and its lords' branch onto `cloud-z-p4`, as `claude/cloud-au-b12-p5`.
-- 00:17 UTC: **step 1 joined, not run yet:** `claude/cloud-au-b12-p5` 6e1e79571208c78d3559cdaba1f4076efd169280 on `cloud-z-p4` 55760a88d4, with batch 12 and the lords' branch. The clash with DB (roofs now fall as single stones) is settled in the code, by letter to DB; gate request for 13 suites is in; the engine is still being built here.
-- **Step 3 made, measured, heard by nobody:** 27 files from our own scripts: the task card (4), the great places (20), the barrow king's rest, the dead man alight (2). Calls for Y and CREATURES on branches of their own (`cloud-au-calls-places`, `cloud-au-calls-kindles`), one line for INTERFACE by letter. Sheets: `au/sheets/task_card`, `au/sheets/places_moments`.
-- 01:15 UTC: **the engine runs here; the branch is 5568a7c836, with `cloud-z-p4` a171c94e63 in it (halls, lords and the king's barrow joined without a clash). Not READY yet.** Green so far: every script loads, people_voice (114 checks), places_voice, db_lord_sounds (new: the king's rest), deed_sounds (new: the task card) on 9f563f6d5c; lord_sounds, creature_voices by GT6 on 6e1e795712. `test_db_lord_event` was cut by my clock at 1500 s beside two other engines: no row red up to there, **not finished**. `signal_fit` is red with one fault that comes with `cloud-z-p4`, not ours (`valley_orientation.gd` calls `tell_task`, which INTERFACE brings).
-- 01:37 UTC: **found by the ride and cured: the rider's own footsteps on boards.** For the one next build as `claude/cloud-au-p4-rider` fd4aa5db02bc6fb8fff841d4be455c16501d8559, letter to Z; also in the branch for the batch after, now 9e52c071f501983d9393102178ca73612a1fab6a. Hamlet walked (10 minutes, nothing against the rule); sea, wood, hall and ride are running.
-- **The inn's threshold is cured** (asked for in the last letter): the street's two murmurs go out, then the room's comes; never three at once, held by a row in test_people_voice.
-- **Step 2 runs now:** `place_walk.gd`, ten minutes each: the king's hall, a wood by night, a village at noon, a ride, the sea; with a count of what covers what.
+**03:04 UTC. The three orders are built and measured; not READY yet, the gate has to answer. Nobody has listened to anything.**
+
+| Part | Branch, commit | State |
+| --- | --- | --- |
+| **For the one next build:** the rider's own footsteps on wooden boards, cured | `claude/cloud-au-p4-rider` fd4aa5db02bc6fb8fff841d4be455c16501d8559 | on `cloud-z-p4` eba0ed5446, two files. world_audio_bridge 90 of 90 on the other branch with the same two files; the gate (`au-rider-p4`) has it |
+| **For the batch after:** all of batch 12, the lords' branch, the new sounds, the walks' cures | `claude/cloud-au-b12-p5` da0f2322fe8ea69878a7e1e99400e031aa0e2645 | on `cloud-z-p4` a171c94e63. `chronicle/`, `gdx/`, `gdx_figure/` untouched by us |
+| Calls for Y's great places | `claude/cloud-au-calls-places` 15612847406b9d5893345c4055ee0b483d34a1e9 | one commit, **not run in the engine**; waits until Y's branch and the one above meet |
+| The dead man catches fire | `claude/cloud-au-calls-kindles` 09d377a808 | CREATURES takes it |
+
+**What was done**
+1. **Batch 12 and the lords' branch are one branch.** The clash with DB (a roof falls as single stones now) is settled: each stone has its own grit from its shadow on and is heard where it lands. Letter to DB.
+2. **Five places walked, ten minutes each: `au/PLACES_WALKED.md`.** Besides the rider's steps: in a village the wind covered 80 of 100 of the murmurs, now 46; a stag roared 8 m off without being there; drips and lapping are softer. The king's hall needs nothing. **There is no sea in any country; a lake's shore was walked.** The inn's threshold is cured.
+3. **31 new sound files, from our own scripts:** the task card's four, 20 for Y's great places, the barrow king's rest, the dead man alight (2), a pod of the blight (4, CREATURES' wish). Letters to INTERFACE (one line of theirs), Y, DUNGEONS, CREATURES. Sheets: `au/sheets/task_card`, `places_moments`, `blight_pod`, `places/12_hamlet_wind`.
+
+**Green:** on da0f2322fe places_voice (68 checks). On commits before it: every script loads, people_voice (114), deed_sounds, db_lord_sounds, world_audio_bridge (90); lord_sounds and creature_voices by GT6 on 6e1e795712. Python: place, town and lord sounds 425 of 425 on da0f2322fe; audio_audit 36 of 36 before the last sounds were added, heard_beside without a fault after them.
+**Not finished or red:**
+- `test_db_lord_event`: cut by my clock at 1500 s beside two other engines, no red row up to there.
+- `test_valley_mounts` 110 of 112 beside another engine: PERF (a tick of 191 us, 100 wanted) and SOUND (8 breaths in 7 strides, she was slowed in 31 ticks). I take both for the machine's load and **have not shown it**; it runs alone now.
+- `signal_fit`: one fault that comes with `cloud-z-p4` (`tell_task`, INTERFACE brings it).
+- The data gate as a whole has not run on the branch.
+**Next three steps:** the gate's answers, then READY to Z; the calls for Y when the trees meet; Belorgard walked once more, for its wind is 5 dB softer too.
+**For the lead:** that last point touches the clips the owner has. If the owner's word is that the towns are right as they are, the wind among houses can go back by one number (`town` in the winds' `by`, `places.json`).
 
 ## Now, 31 December: the towns' sound (order of 17:50 UTC)
 - 31 December, 17:52 UTC: new session, started. Branch `claude/cloud-au-p4` from `cloud-z-b11` fab4e31a8e.
