@@ -1730,6 +1730,8 @@ $godotSuites = @(
     @{ Name = "test_big_foe_camera"; Script = "res://actors/player/tests/test_big_foe_camera.gd" },
     @{ Name = "test_gear_on_back"; Script = "res://rig/tests/test_gear_on_back.gd" },
     @{ Name = "test_run_arms"; Script = "res://rig/tests/test_run_arms.gd" },
+    @{ Name = "test_first_lesson"; Script = "res://tests/prod_quest/test_first_lesson.gd" },
+    @{ Name = "test_field_wall"; Script = "res://world/grammar/tests/test_field_wall.gd" },
     @{ Name = "test_cloak_rider"; Script = "res://mounts/tests/test_cloak_rider.gd" },
     @{ Name = "test_work_free_barrow"; Script = "res://actors/player/tests/test_work_free_barrow.gd" },
     @{ Name = "test_work_free_crypt"; Script = "res://actors/player/tests/test_work_free_crypt.gd" },

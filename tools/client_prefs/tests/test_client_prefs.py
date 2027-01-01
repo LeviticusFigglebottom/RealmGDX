@@ -107,7 +107,7 @@ def test_real_schema_valid_and_zero_world_collisions():
     per_player = [p for p in prefs if p["scope"] == "per_player"]
     host = [p for p in prefs if p["scope"] == "host"]
     assert len(prefs) == 50      # + records.play_log (ledger A88), graphics.quality, gameplay.blow_marks, audio.passing_voices, gameplay.journal_detail
-    assert len(per_player) == 43
+    assert len(per_player) == 44
     assert len(host) == 6
     assert all(p["per_player"] is True for p in per_player)
     assert all(p["per_player"] is False for p in host)
