@@ -85,7 +85,14 @@ func _fit() -> void:
 	var w := _lbl.get_theme_font(&"font").get_string_size(_lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _px).x
 	var px := _px if w <= WORDS_W else maxi(int(_px * WORDS_W / w), Metrics.FLOOR_HUD_NUMBER)
 	_lbl.add_theme_font_size_override(&"font_size", px)
-	reset_size.call_deferred()
+	_shrink.call_deferred()
+
+
+## As small as its words, about its own middle: shrunk from its corner it stood some pixels above its place for good.
+func _shrink() -> void:
+	var mid := position + size * 0.5
+	reset_size()
+	position = mid - size * 0.5
 
 
 func words() -> String:
