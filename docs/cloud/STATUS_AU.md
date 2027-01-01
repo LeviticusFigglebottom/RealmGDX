@@ -11,6 +11,7 @@ Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measure
 | 3. Aim done, aim changed | two soft sounds of our own, `au/sheets/aim.ogg` (13 s). Never twice within ten seconds; waits for the end of a talk or a fight; silent where the card has sounded |
 
 Green, red and the base's own reds: the letter in `INBOX_SK.md`. **Not proved:** that any of it sounds well; the count in a city, a siege, rain, another country; the two sounds over a long evening with many tasks.
+**Stopped 13:06 UTC:** the three orders of 11:00 UTC are done, nothing runs, no letter is open.
 **For the lead:** outside the Flagon's open door the tune is louder than in the hall, because the lens stands behind him in the door. Shall the ear be his there and not the lens's? Left as it is.
 **Next for AU:** the steps of pleas, hamlets, matters and plots are silent until their lanes call it (letter in `INBOX_QUESTS.md`); a fall of his own without the common last cry, if the lead wants it; the owner's word on the clips.
 
