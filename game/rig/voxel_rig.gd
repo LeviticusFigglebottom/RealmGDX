@@ -444,7 +444,7 @@ func talk(secs: float) -> void:
 
 ## Says some lines one after another: [[the text, the mood it is said in], ...]. The mouth moves as long as they take, the
 ## face goes from one to the next with them and stays with the last for a while.
-func say(lines: Array) -> void:
+func say(lines: Array, stays := false) -> void:
 	_saying.clear()
 	_said_end()
 	for l: Array in lines:
@@ -461,7 +461,7 @@ func say(lines: Array) -> void:
 		if words != "":
 			at += int(speech_secs(words) * 1000.0)
 	_talk_ms = mini(at, Time.get_ticks_msec() + 12000)
-	_saying.append([at + 2600, &"rest"])
+	_saying.append([at + 2600, &"rest"] if not stays or not (_saying[-1][1] in FacePlay.GRAVE) else [at + 2600, _saying[-1][1]])
 
 
 func stop_talking() -> void:

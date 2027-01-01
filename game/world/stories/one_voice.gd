@@ -35,8 +35,13 @@ const ALONE_MIN := 2 * 1440              # so long the town leaves a newcomer al
 static func held(lv: Node) -> bool:
 	var l := OrientationLine.of(lv.get(&"session") as Object) if lv != null and lv.get(&"session") != null else null
 	var slot := int(lv.get(&"local_slot")) if lv != null else 0
-	if planted_crowd or l == null or not l.holds_others(slot):
+	if planted_crowd or l == null:
 		return false
+	var since := l.home_for(slot)
+	if not l.holds_others(slot):        # the day he brought Wilkin home one matter comes to him: none while a great line's caller is there
+		return since >= 0 and since < OrientationLine.HOME_DAY_MIN and ValleyStories.calling(lv) != ""
+	if since >= 0:
+		return true                     # just home: Marta's thanks have the evening
 	return WilkinLine.taken_up(l.facts(slot)) or int((lv.get(&"session") as Object).call(&"_current_chronicle_tick")) - int(l.state(slot).get("offered_tick", 0)) < ALONE_MIN
 
 

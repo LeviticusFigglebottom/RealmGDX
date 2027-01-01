@@ -1221,7 +1221,11 @@ func _next_seq_for_slot(chronicle: Object, player_slot: int, quest_log: _PlayerQ
 	return seq
 
 
-func submit_deed_for_slot(chronicle: Object, player_slot: int, action: String, params: Dictionary, quest_log: _PlayerQuestLog = null) -> Dictionary:
+static var planted_all_murder := false      # tests: as it was
+
+## `in_defence`: it was an open fight with an outlaw. He is told of no crime then ("Blood on your hands. You were seen." stood in the
+## corner after his first victory); who kills for a great line's sake is.
+func submit_deed_for_slot(chronicle: Object, player_slot: int, action: String, params: Dictionary, quest_log: _PlayerQuestLog = null, in_defence: bool = false) -> Dictionary:
 	if player_slot < 0:
 		return {"ok": false, "error": "Invalid negative player slot %d" % player_slot}
 	var row := _find_player_slot_row(chronicle, player_slot)
@@ -1243,7 +1247,7 @@ func submit_deed_for_slot(chronicle: Object, player_slot: int, action: String, p
 				_slot_actor_names[player_slot] = String(n.get("name", ""))
 				break
 		var mapped_deed := String(DEED_ACTION_TO_NOTICE.get(action, ""))
-		if notice_feed != null and not mapped_deed.is_empty() and notice_feed.has_slot(player_slot):
+		if (not in_defence or planted_all_murder) and notice_feed != null and not mapped_deed.is_empty() and notice_feed.has_slot(player_slot):
 			var tick := int(chronicle.get_tick())
 			var setl_id := int(params.get("place", params.get("target", 0)))
 			notice_feed.push_deed(player_slot, mapped_deed, {
@@ -1316,11 +1320,11 @@ func deed_escort_caravan(chronicle: Object, player_slot: int, caravan_id: int, q
 	}, quest_log)
 
 
-func deed_kill_bandit_captain(chronicle: Object, player_slot: int, settlement_id: int, target_id: int = 0, quest_log: _PlayerQuestLog = null) -> Dictionary:
+func deed_kill_bandit_captain(chronicle: Object, player_slot: int, settlement_id: int, target_id: int = 0, quest_log: _PlayerQuestLog = null, in_defence: bool = false) -> Dictionary:
 	var params := {"place": settlement_id}
 	if target_id != 0:
 		params["target"] = target_id
-	return submit_deed_for_slot(chronicle, player_slot, "DEED_KILL_BANDIT_CAPTAIN", params, quest_log)
+	return submit_deed_for_slot(chronicle, player_slot, "DEED_KILL_BANDIT_CAPTAIN", params, quest_log, in_defence)
 
 
 ## The den that hunts round the settlement is emptied (chronicle/src/lairs.cpp): it is empty in the history too, and the
