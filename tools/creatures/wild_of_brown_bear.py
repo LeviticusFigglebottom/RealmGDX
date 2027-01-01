@@ -169,13 +169,18 @@ def fight(k, up, hip):
     land = {**back, **bare, "body": [9, 0, 0, 0, -2.6, 4.4], "hind": [-6, 0, 0], "chest": [8, 0, 0], "neck1": [10, 0, 0], "neck2": [4, 0, 0], "head": [-16, 0, 0], "jaw": [26, 0, 0]}
     lf = {"fore_l": [.5, 0, 8.2], "fore_r": [-.5, 0, 8.6], **hind}
     k.once("strike", [(0, {**high, "body": about(k, hip, -71, -.3, .5)}, paws), (.34, reach, rf), (.55, land, lf), (.72, {**land, "body": [10, 0, 0, 0, -3.0, 4.2]}, lf), (1,)], .38)
-    # low on three legs, the right paw drawn far out behind the shoulder; and round with it
-    out = {**back, **bare, "body": [4, 8, 7, 1.2, -2.6, -1.4], "loin": [-2, 0, 0], "rib": [0, -7, 0], "chest": [0, -16, 4], "neck1": [12, 14, 0], "neck2": [2, 10, 0], "head": [-10, 10, -8], "jaw": [22, 0, 0]}
-    far = {"fore_l": [1.5, 0, 1.6], "fore_r": [-8.4, 4.0, -1.0, -10], "hind_l": [1.0, 0, 1.2], "hind_r": [-1.0, 0, -.8]}
-    k.once("rear2", [(0,), (.4, {**out, "body": [3, 4, 3, .8, -1.6, -.8], "chest": [0, -8, 2]}, {**far, "fore_r": [-4.6, 3.4, 1.6, 10]}), (.8, out, far), (1, {**out, "chest": [0, -18, 5]}, {**far, "fore_r": [-8.8, 4.4, -1.6, -10]})], .72)
-    mid = {**out, "body": [4, 4, 3, .4, -2.4, 2.0], "rib": [0, 0, 0], "chest": [2, 0, 0], "neck1": [12, 4, 0], "neck2": [2, 0, 0], "head": [-10, 0, 0], "jaw": [30, 0, 0]}
-    end = {**out, "body": [6, -8, -6, -1.0, -2.8, 3.4], "rib": [0, 9, 0], "chest": [2, 20, -4], "neck1": [12, -10, 0], "neck2": [2, -8, 0], "head": [-10, -8, 6], "jaw": [30, 0, 0]}
-    k.once("strike2", [(0, {**out, "chest": [0, -18, 5]}, {**far, "fore_r": [-8.8, 4.4, -1.6, -10]}), (.36, mid, {**far, "fore_r": [-4.6, 4.6, 8.4, 0]}), (.55, end, {**far, "fore_r": [4.4, 3.6, 11.5, 0]}), (.72, {**end, "chest": [2, 24, -4]}, {**far, "fore_r": [6.8, 2.2, 6.6, 0]}), (1,)], .44)
+    # the one paw: half up, the right laid back high beside its ear and the left held before the breast; and it falls slanting across. A blow
+    # that can be parried comes from above (the one language of all the foes); whom it strikes and when is as it was
+    out = {**up, **back, **bare, "body": about(k, hip, -46, -.8, .6, ), "chest": [-4, -14, 0], "neck1": [20, 10, 0], "neck2": [14, 8, 0], "head": [16, 8, -8], "jaw": [24, 0, 0]}
+    half2 = {**out, "body": about(k, hip, -26, -1.0, .2), "chest": [0, -6, 0], "jaw": [12, 0, 0]}
+    hf = {"fore_l": hang(k, half2, "fore_l", -2.0, 4.8, .8, 10), "fore_r": hang(k, half2, "fore_r", 1.5, 5.2, .6, -10), **hind}
+    far = {"fore_l": hang(k, out, "fore_l", -2.5, 5.2, .5, 20), "fore_r": hang(k, out, "fore_r", 10.0, 2.6, 2.4, -60), **hind}
+    k.once("rear2", [(0,), (.4, half2, hf), (.8, out, far), (1, {**out, "body": about(k, hip, -48, -.7, .5), "chest": [-4, -18, 0]}, far)], .72)
+    mid = {**out, "body": about(k, hip, -22, -1.4, 2.2), "chest": [6, 2, 0], "neck1": [18, 2, 0], "neck2": [6, 0, 0], "head": [2, 0, 0], "jaw": [32, 0, 0]}
+    mf = {"fore_l": hang(k, mid, "fore_l", -4.0, 5.4, .6, 0), "fore_r": hang(k, mid, "fore_r", 3.4, 9.0, .8, -20), **hind}
+    end = {**back, **bare, "body": [8, -8, -4, -.8, -2.6, 3.6], "hind": [-5, 0, 0], "rib": [0, 8, 0], "chest": [6, 16, -4], "neck1": [12, -10, 0], "neck2": [2, -8, 0], "head": [-12, -8, 6], "jaw": [30, 0, 0]}
+    ef = {"fore_l": [.8, 0, 3.6], "fore_r": [4.4, 1.6, 10.5, 0], **hind}
+    k.once("strike2", [(0, {**out, "body": about(k, hip, -48, -.7, .5), "chest": [-4, -18, 0]}, far), (.34, mid, mf), (.55, end, ef), (.72, {**end, "chest": [6, 20, -4]}, {**ef, "fore_r": [6.0, .4, 7.0, 0]}), (1,)], .44)
     # the false charge: stiff bounds, both fore feet down together, the head under the hump
     k.gait("charge", 2.3, .50, .30, 2.4, {"hind_l": 0.0, "hind_r": .05, "fore_l": .47, "fore_r": .50}, {**back, **bare, "body": [3, 0, 0, 0, -.9, 0], "chest": [4, 0, 0], "neck1": [20, 0, 0], "neck2": [8, 0, 0], "head": [-24, 0, 0], "jaw": [16, 0, 0]},
            [osc("body", "y", 1.5, .86), osc("body", "rx", 12, .52), osc("loin", "rx", -6, .90), osc("hind", "rx", -8, .90), osc("chest", "rx", 5, .60), osc("neck1", "rx", -10, .55), osc("head", "rx", -5, .5), osc("jaw", "rx", 5, .5)], tuck=34)

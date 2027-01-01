@@ -157,9 +157,11 @@ def serpent_clips(k, lift=(-40, -34, 10, 26), level=36, swim=False, attacks=("lu
     lunge_h = mix({n: [r(-10 + 12 * i / len(k.fore)), 0, 0] for i, n in enumerate(k.fore)}, {"head": [6, 0, 0], "jaw": [10, 0, 0], "body": [0, 0, 0, 0, 0, 4 * u]}, s_curve)
     lash_w = mix(base, {n: [0, 24, 0] for n in k.fore}, {n: [0, 20, 0] for n in k.aft}, {"head": [0, -40, 0], "jaw": [18, 0, 0]})
     lash_h = mix(low, {n: [0, -26, 0] for n in k.fore}, {n: [0, -30, 0] for n in k.aft}, {"head": [0, 50, 0], "jaw": [26, 0, 0]})
+    # the same lash for one that stands tall out of the water: drawn up and over to the side, and it falls slanting
+    fall_w = mix({n: [(-58, -26, -4, 4, 14)[min(i, 4)], 8 if i else 0, 0] for i, n in enumerate(k.fore)}, s_curve, {n: [0, 8, 0] for n in k.aft}, {"head": [56, -14, 0], "jaw": [26, 0, 0], "body": [0, 0, 0, 0, 0, -2 * u]})
     spew_w = mix(base, {n0: [-16, 0, 0], nz: [-16, 0, 0], "head": [34, 0, 0], "jaw": [4, 0, 0]})
     spew_h = mix(base, {n0: [18, 0, 0], nz: [10, 0, 0], "head": [-16, 0, 0], "jaw": [roar * 1.2, 0, 0]})
-    pairs = {"lunge": (lunge_w, lunge_h, .6, .32), "lash": (lash_w, lash_h, .7, .4), "spew": (spew_w, spew_h, .9, .55)}
+    pairs = {"lunge": (lunge_w, lunge_h, .6, .32), "lash": (lash_w, lash_h, .7, .4), "fall": (fall_w, lash_h, .7, .4), "spew": (spew_w, spew_h, .9, .55)}
     for i, a in enumerate(attacks):
         w, h, rs, ss = pairs[a]
         k.attack(i + 1, w, None, h, None, rs, ss)

@@ -394,8 +394,14 @@ def wreckers():
     for i in range(6):
         a = math.tau * i / 6
         k.tube("beacon_bar%d" % i, "iron", "hand_r", [[x + math.cos(a) * .5, y + math.sin(a) * .5, z - .4, .14, .14], [x + math.cos(a) * 1.5, y + math.sin(a) * 1.5, z + 1.2, .13, .13], [x + math.cos(a) * 1.4, y + math.sin(a) * 1.4, z + 3.4, .1, .1]])
-    return finish(k, {"gaffer": {"parts": ["rags"] + bl + hd + lan + gf}, "coatman": {"parts": lc + bl + crop + cp + ax, "colors": {"skin": "#8f6448"}}, "billwoman": {"parts": ["rags"] + bl + ["wet*"] + bk, "colors": {"hair": "#4a4a44", "hair_deep": "#2a2a26", "tunic": "#5f5348", "tunic_deep": "#392f27", "skin": "#b0917a"}},
+    finish(k, {"gaffer": {"parts": ["rags"] + bl + hd + lan + gf}, "coatman": {"parts": lc + bl + crop + cp + ax, "colors": {"skin": "#8f6448"}}, "billwoman": {"parts": ["rags"] + bl + ["wet*"] + bk, "colors": {"hair": "#4a4a44", "hair_deep": "#2a2a26", "tunic": "#5f5348", "tunic_deep": "#392f27", "skin": "#b0917a"}},
                       "keeper": {"parts": ["rags"] + bl + cl + crop + brd + ["beacon_*"], "colors": {"hair": "#c9c4b6", "hair_deep": "#928d80", "cloak": "#6b6a5c", "cloak_deep": "#3f3e35", "glow": "#ffdc8a"}}})
+    # the long gaff, the axe, the hook or the staff laid back over the right shoulder, and it falls slanting: a blow that can be parried
+    # comes from above (the one language of all the foes)
+    w = {"chest": [-8, -26, -6], "body": [-2, -10, 0, 0, -1.0, -1.0], "head": [4, 32, 0], "jaw": [10, 0, 0], "upper_arm_r": [-112, 24, -52], "lower_arm_r": [-58, 0, 0], "hand_r": [-34, 0, 0], "upper_arm_l": [-56, 0, 6], "lower_arm_l": [-34, 0, 0]}
+    h = {"chest": [18, 14, 0], "spine": [5, 4, 0], "body": [6, 6, 0, 0, -1.5, 2.2], "head": [-14, -18, 0], "jaw": [18, 0, 0], "upper_arm_r": [-66, 0, -12], "lower_arm_r": [-12, 0, 0], "hand_r": [58, 0, 0], "upper_arm_l": [14, 0, 14], "lower_arm_l": [-30, 0, 0]}
+    k.attack(2, w, {"leg_r": [0, 0, -1.8], "leg_l": [0, 0, 1.2]}, h, {"leg_r": [0, 0, 2.0], "leg_l": [0, 0, -.6]}, .5, .3)
+    return k
 
 
 def cultist(sid, doc, extra, looks, attacks=("cast", "chop"), **colors):

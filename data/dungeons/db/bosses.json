@@ -299,9 +299,9 @@
     "needs": "pillar",
     "arrival": {"up_s": 2.6, "again_s": 1.0, "near": 9.0, "to_s": 4.5, "first": "fists"},
     "strokes": {
-     "fists": {"read": "dodge", "guard_break": true, "windup_k": 1.25, "damage_k": 1.5, "cone_deg": 32.0, "commit_s": 0.45, "reach_add_m": 0.5, "big": true},
-     "swing": {"read": "parry", "parry_reel_k": 1.8, "windup_k": 1.05, "damage_k": 1.0, "cone_deg": 0.0, "commit_s": 0.4, "reach_add_m": 0.4},
-     "charge": {"read": "dodge", "guard_break": true, "windup_k": 1.45, "damage_k": 1.3, "cone_deg": 40.0, "commit_s": 0.45, "reach_add_m": 0.0, "big": true},
+     "fists": {"read": "dodge", "shown": "sweep", "guard_break": true, "windup_k": 1.25, "damage_k": 1.5, "cone_deg": 32.0, "commit_s": 0.45, "reach_add_m": 0.5, "big": true},
+     "swing": {"read": "parry", "shown": "heavy", "parry_reel_k": 1.8, "windup_k": 1.05, "damage_k": 1.0, "cone_deg": 0.0, "commit_s": 0.4, "reach_add_m": 0.4},
+     "charge": {"read": "dodge", "shown": "sweep", "guard_break": true, "windup_k": 1.45, "damage_k": 1.3, "cone_deg": 40.0, "commit_s": 0.45, "reach_add_m": 0.0, "big": true},
      "club": {"read": "dodge", "guard_break": true, "windup_k": 1.7, "damage_k": 1.3, "cone_deg": 170.0, "commit_s": 0.6, "reach_add_m": 2.4, "big": true, "shown": "sweep", "stones": 4}
     },
     "phases": [
@@ -445,8 +445,8 @@
     "arrival": {"near": 5.0, "shadow_s": 1.8, "again_s": 0.8, "lands_s": 1.4},
     "offer_s": 9.0,
     "strokes": {
-     "bite": {"read": "parry", "parry_reel_k": 1.6, "windup_k": 1.0, "damage_k": 1.0, "cone_deg": 34.0, "commit_s": 0.4, "reach_add_m": 0.6},
-     "tail": {"read": "dodge", "guard_break": true, "windup_k": 1.05, "damage_k": 1.2, "cone_deg": 0.0, "commit_s": 0.4, "reach_add_m": 0.0, "big": true},
+     "bite": {"read": "parry", "shown": "heavy", "parry_reel_k": 1.6, "windup_k": 1.0, "damage_k": 1.0, "cone_deg": 34.0, "commit_s": 0.4, "reach_add_m": 0.6},
+     "tail": {"read": "dodge", "shown": "sweep", "guard_break": true, "windup_k": 1.05, "damage_k": 1.2, "cone_deg": 0.0, "commit_s": 0.4, "reach_add_m": 0.0, "big": true},
      "breath": {"read": "hide", "guard_break": true, "windup_k": 1.9, "damage_k": 0.0, "cone_deg": 60.0, "commit_s": 0.5, "reach_add_m": 1.0, "big": true}
     },
     "phases": [

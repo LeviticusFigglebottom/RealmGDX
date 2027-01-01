@@ -4,8 +4,10 @@ extends SceneTree
 ##   LS2 PARRY and NO PARRY are told apart by the outline alone, 8 m off, from the front, at once: from a third of a second into the
 ##       wind-up on, and at its end; PARRY stands higher (planted: by turns they are often the very same picture)
 ##   LS3 one of the people too: over the head or from a side, and a false stroke turns him from the one into the other
-##   COUNT who else speaks that language: the lords with bodies of their own, stroke by stroke, and every ordinary foe's two blows,
-##       which a guard and a parry always hold (a table, nothing to pass)
+##   LS5 the one language of all the foes: what may be parried never comes low and wide, and what may not always does. The lords with
+##       bodies of their own, stroke by stroke (planted: one stroke shown as its opposite, one shown as the plain blow)
+##   LS6 the same of every ordinary foe's two blows, which a guard and a parry always hold (planted: a lord's low blow among them)
+##   LS7 the same of every blow of the valley's fighters (planted: the rules of Gorm's two blows swapped)
 ##   LS4 how often each is met (a table, nothing to pass)
 ## Run: godot --headless --path game --script res://creatures/tests/test_lord_strokes.gd
 
@@ -193,7 +195,9 @@ func _shape(arr: Array, m: CreatureMotion, clip: String, phase: float, up: Strin
 
 
 func _language() -> void:
-	var odd := 0
+	var odd := PackedStringArray()
+	var strokes := 0
+	var caught := [false, false]
 	for b: Dictionary in DbBossBook.data().get("bosses", []):
 		var id := String(b.get("body", ""))
 		if not CreatureLibrary.has(id) or not LordShow.is_lord(CreatureLibrary.spec_of(id)):
@@ -210,11 +214,18 @@ func _language() -> void:
 			var as_ := String(rows[st]).get_slice(" as ", 1) if String(rows[st]).contains(" as ") else st
 			var c: Array = LordShow.stroke(spec, as_, 0.0, "rear", 1.0, 0.2, 1.4, 0.2)
 			var sh := _shape(arr, m, String(c[0]), float(c[1]), "rear")
-			var wrong: bool = sh == "low and wide" and String(rows[st]).begins_with("parry") or sh == "above" and String(rows[st]).begins_with("dodge")
-			odd += int(wrong)
+			var wrong := _wrong(String(rows[st]), sh)
+			strokes += 1
+			if wrong:
+				odd.append("%s %s (%s, %s)" % [b.id, st, rows[st], sh])
+			elif st == "sweep":                       # planted: NO PARRY drawn as the heavy blow, and as the plain one
+				caught[0] = bool(caught[0]) or _wrong("dodge", _shape(arr, m, String(LordShow.stroke(spec, "heavy", 0.0, "rear", 1.0, 0.2, 1.4, 0.2)[0]), 1.0, "rear"))
+				var pl: Array = LordShow.stroke(spec, "", 0.0, "rear", 1.0, 0.2, 1.4, 0.2)
+				caught[1] = bool(caught[1]) or _wrong("dodge", _shape(arr, m, String(pl[0]), float(pl[1]), "rear"))
 			out.append("%s (%s) %s %s%s" % [st, rows[st], c[0], sh, " WRONG WAY" if wrong else ""])
 		print("COUNT lord %s: %s" % [b.id, "; ".join(out)])
-	print("COUNT lords' strokes that say the opposite: %d" % odd)
+	_ok("LS5 the lords: each stroke's picture says its rule", odd.is_empty() and strokes > 40, "%d strokes; not so: %s" % [strokes, ", ".join(odd)])
+	_ok("LS5 planted: NO PARRY drawn from above, and as the plain blow, are both seen", bool(caught[0]) and bool(caught[1]), str(caught))
 	var low := PackedStringArray()
 	var n := 0
 	for id: String in CreatureSpec.species_ids():
@@ -229,7 +240,51 @@ func _language() -> void:
 		for c: String in ["rear", "rear2"]:
 			if clips.has(c) and _shape(arr, m, c, 1.0, up) == "low and wide":
 				low.append("%s %s" % [id, c])
-	print("COUNT ordinary foes: %d bodies; a blow that may be parried and looks low and wide: %d: %s" % [n, low.size(), ", ".join(low)])
+	_ok("LS6 ordinary foes: no blow that may be parried comes low and wide", low.is_empty() and n > 90, "%d bodies; not so: %s" % [n, ", ".join(low)])
+	var lord := CreatureLibrary.spec_of("boss_thorn_queen")
+	_ok("LS6 planted: a lord's low blow among them is seen", _shape(CreatureMesh.new(lord).arrays({}), CreatureMotion.new(lord), "rear2", 1.0, "rear") == "low and wide")
+	_fighters()
+
+
+## Whether the picture `sh` denies the rule. A named stroke that is hidden from ("hide", "look away") has a picture of its own.
+static func _wrong(rule: String, sh: String) -> bool:
+	if rule.begins_with("parry"):
+		return sh != "above"
+	return rule.begins_with("dodge") and sh != "low and wide"
+
+
+const ABOVE := ["overhead", "slant"]
+const LOW := ["under", "low"]
+
+## The valley's fighters strike with the hero's own clips: the direction is the picture (test_windup_pose_face holds each to its look).
+static func _fighter_odd(e: Dictionary, ce: ValleyCombatEncounters) -> PackedStringArray:
+	var out := PackedStringArray()
+	for a: Dictionary in e.get("attacks", []):
+		if bool(a.get("projectile", false)):
+			continue
+		var breaks := bool(a.get("guard_break", false))
+		var dir := String(ce._attack_spec({"attack_id": a.id, "windup_sec": a.windup_s, "active_sec": a.active_s, "recover_sec": a.recover_s, "attack_damage": 1.0, "attack_poise": 1.0, "guard_break": breaks}).dir)
+		if breaks != (dir in LOW) or not breaks and String(a.get("arc", "")) == "wide" and not dir in ABOVE:
+			out.append("%s %s (%s, %s)" % [e.id, a.id, "no parry" if breaks else "parry", dir])
+	return out
+
+
+func _fighters() -> void:
+	var ce := ValleyCombatEncounters.new()
+	var odd := PackedStringArray()
+	var n := 0
+	var gorm := {}
+	for e: Dictionary in CombatData.file("ai/combat_enemies.json").get("enemies", []):
+		if e.get("attacks") is Array:
+			n += (e.attacks as Array).size()
+			odd.append_array(_fighter_odd(e, ce))
+			if String(e.id) == "bandit_cleaver":
+				gorm = e.duplicate(true)
+	_ok("LS7 the valley's fighters: each blow's picture says its rule", odd.is_empty() and n >= 10, "%d blows; not so: %s" % [n, ", ".join(odd)])
+	for a: Dictionary in gorm.get("attacks", []):
+		a["guard_break"] = not bool(a.get("guard_break", false))
+	_ok("LS7 planted: the rules of Gorm's two blows swapped, both are seen", _fighter_odd(gorm, ce).size() == 2)
+	ce.free()
 
 
 func _met() -> void:

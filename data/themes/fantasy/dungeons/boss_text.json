@@ -517,7 +517,7 @@
    "hall": {
     "intro": "One of the pillars breathes out.",
     "phases": ["", "The {body} looks at the hole in the roof, and at its hands. It will not strike at the stone again. But it still cannot stop once it runs.", "The {body} puts both arms round a pillar and tears it out of the floor. The roof there groans, and holds, for now."],
-    "tells": {"fists": "The {body} raises both fists over its head.", "swing": "The {body} turns at the hips, one arm out behind it.", "charge": "The {body} lowers its head and scrapes the floor with one foot.", "club": "The {body} swings the pillar back, low, the length of a cart along the floor."},
+    "tells": {"fists": "The {body} goes down low and draws both arms back, wide.", "swing": "The {body} lifts one arm high beside its head.", "charge": "The {body} lowers its head and scrapes the floor with one foot.", "club": "The {body} swings the pillar back, low, the length of a cart along the floor."},
     "signs": {"charge": "Step aside!"},
     "answer": {"fists": "Off the line, and let the pillar behind you have it.", "swing": "Meet it with your shield, or put a pillar between you.", "charge": "Stand before a pillar, and at the last do not be there.", "club": "Out of its reach, and then away from what the blow throws up."},
     "cues": [{"sound": "deep_grunt_breath", "visual": "pillar_unfolds"}, {"sound": "pillar_crack", "visual": "daylight_through_roof"}, {"sound": "roof_tremble", "visual": "pillar_torn_out"}],
@@ -761,7 +761,7 @@
    "hall": {
     "intro": "It goes dark, and then it does not. Something has passed between you and the sky.",
     "phases": ["", "{name} drops its head, spreads both wings, and is gone from the ground. The wind of it takes your breath.", "{name} comes down on its hoard and draws its tail round it. It will not leave it again."],
-    "tells": {"bite": "{name} draws its neck back in an S.", "tail": "{name} gathers its tail behind it like a whip.", "breath": "A light comes up in {given}'s chest, from below, scale by scale."},
+    "tells": {"bite": "{name} draws its neck up, high, in an S.", "tail": "{name} goes down low and gathers its tail behind it like a whip.", "breath": "A light comes up in {given}'s chest, from below, scale by scale."},
     "answer": {"bite": "Aside, or turn it with the shield: the neck lies long after.", "tail": "Under the left wing there is an old wound, unhealed: go in there as the tail goes round.", "breath": "Behind a stone. And when it has done breathing its head is low and its wound is bare."},
     "cues": [{"sound": "great_wings_over", "visual": "shadow_crosses"}, {"sound": "great_wings_over", "visual": "takes_wing"}, {"sound": "coin_slide_and_breath", "visual": "lies_on_hoard"}],
     "weakness": {

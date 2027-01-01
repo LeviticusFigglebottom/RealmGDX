@@ -80,7 +80,7 @@ def sea_serpent():
         k.tube("tooth%d_l" % i, "tooth", "head", [[1.45 - .14 * i, y - .7, z + 4.4 + i * 1.0, .2, .2], [1.5 - .14 * i, y - 2.0 + .1 * i, z + 4.5 + i * 1.0, .04, .04]])
     k.coats = {"deep": {}, "swell": {"colors": {"skin": "#6b7a80", "deep": "#414e54", "belly": "#c4c6b4", "fin": "#8a9a94"}}}
     k.look = {"rim": .4, "eye_shine": .9}
-    return serpent_clips(k, lift=(-52, -32, 0, 22, 26), level=36, stride=2.6, attacks=("lunge", "lash"))
+    return serpent_clips(k, lift=(-52, -32, 0, 22, 26), level=36, stride=2.6, attacks=("lunge", "fall"))
 
 
 def round_maw(k, s, rows=2, tooth="tooth"):
