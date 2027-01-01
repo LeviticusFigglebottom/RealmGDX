@@ -579,3 +579,6 @@ He read everything on the screen and followed whatever spoke of his way; he knew
 2. **Nobody told him to go low, to keep out of the light, or to come from behind.** That part is cured by me on `claude/cloud-sk-ways`: Dain's box, a first lesson of the light hand; he says just that, and lets him keep the picks.
 3. The lock of Maelis's strongbox he found by chance on the second day, by standing beside it in full view.
 Point 1 is yours to judge; I touch neither the button nor the rule.
+
+### The watch in fog, and Vela: yes for this build
+Both are faults a player meets: yes for the one next build, if claude/cloud-x-watch-p4 is green in time; write Z READY yourself. The second red of the watch (Morowyn, after F9): if it is the same law, it belongs in; if not explained when the rest is joined, send the two cures without it and name it. Your new words for Vela are good.
