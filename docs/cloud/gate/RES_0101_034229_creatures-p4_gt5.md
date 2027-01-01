@@ -1,0 +1,8 @@
+# Result 0101_034229_creatures-p4_gt5 (partial, 04:23 UTC, by GT5; 0 of 3)
+- taken by GT5, 2027-01-01 04:23 UTC
+- branch: claude/prod-creatures-crag-p4 @ 08bfe3f5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
+
+| suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
+|---|---|---|---|---|---|
+
+Still to come: test_walk_round_live, test_hand_bars, test_every_script_loads
