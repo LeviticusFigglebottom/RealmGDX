@@ -340,12 +340,12 @@ static func in_a_wall(space: PhysicsDirectSpaceState3D, from: Vector3, lens: Vec
 	return true
 
 
-## Neither from his eyes nor from over his head is there a clear line to the lens.
+## Neither from his eyes nor from over his head, nor from the place its own line begins, is there a clear line to the lens.
 static func past_a_wall(pc: PlayerController) -> bool:
 	for up: float in [1.6, 1.8]:
 		if not in_a_wall(pc.actor.get_world_3d().direct_space_state, pc.actor.global_position + Vector3(0.0, up * pc.body_scale, 0.0), pc.cam.global_position, [pc.actor.get_rid()]):
 			return false
-	return true
+	return not pc._in_room or in_a_wall(pc.actor.get_world_3d().direct_space_state, pc.room_lens.begins, pc.cam.global_position, [pc.actor.get_rid()])
 
 
 var _sum := {}
@@ -360,6 +360,8 @@ func _count(name: String) -> void:
 	var cam := _pc.cam
 	var is_out := _pc.own_view_t >= 1.0
 	var there := _pc.own_view_t <= 0.0 and _pc.actor.rig.fade < 0.5
+	if _pc.actor.is_down():               # (laid on the ground he has no belt to show)
+		return
 	s.n += 1
 	var kind: String = "out" if is_out else ("room" if there else "between")
 	s[kind] += 1
@@ -426,6 +428,7 @@ func _film(name: String, ticks: int) -> void:
 		await physics_frame
 		await process_frame
 		_shot += 1
+		_pc.actor.hp = maxf(_pc.actor.hp, 100.0)          # (the delve's own people do not end the walk)
 		_count(name)
 		if _shot % int(_args.every) == 0 and String(_args.get("pics", "1")) == "1":
 			await RenderingServer.frame_post_draw

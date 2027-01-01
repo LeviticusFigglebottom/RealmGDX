@@ -17,8 +17,8 @@ const NEAR_M := 1.0
 const RAISES: Array[float] = [0.35, 0.7, 1.0, 1.2]      # rad: so much steeper over him, when neither shoulder has room
 const UP_MOST := 1.3
 const RAISE_RATE := 6.0
-const GONE_M := 0.51               # with the lens nearer than this to his body he is not drawn, until it is BACK_AT_M off again; and it counts as no room
-const BACK_AT_M := 0.55
+const GONE_M := 0.53               # with the lens nearer than this to his body he is not drawn, until it is BACK_AT_M off again; and it counts as no room
+const BACK_AT_M := 0.57
 const BESIDE_M := 0.45
 const IN_MOST_MPS := 18.0         # no quicker than this it comes in
 const IN_PASSAGE := 0.8
@@ -75,6 +75,7 @@ var reach := ARM_M                # the arm asked for (the wheel, a host's short
 var _hall := 0.0
 var _raise := 0.0
 var at_his_head := false
+var begins := Vector3.ZERO         # where its line begins, over his head
 var _want_raise := 0.0
 var _sides := [0.0, 0.0, 0.0, 0.0]
 var _init_ := false
@@ -328,6 +329,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 			if arm * size > d.x - 0.08 and arm * size < d.x + d.y + 0.06:
 				arm = (d.x + d.y + 0.07 if got * size > d.x + d.y + 0.1 and got > arm else maxf(d.x - 0.1, TOUCH_M)) / size
 	lens = from + way * arm * size
+	begins = from
 	at_his_head = Geometry3D.get_closest_point_to_segment(lens, hips, head + Vector3(0.0, 0.15 * size, 0.0)).distance_to(lens) < (BACK_AT_M if at_his_head else GONE_M) * size
 	half = deg_to_rad(angle + fov_add) * 0.5
 	var depth := maxf(minf(Vector2(lens.x - feet.x, lens.z - feet.z).dot(Vector2(sin(yaw), cos(yaw))), Vector2(lens.x - hips.x, lens.z - hips.z).dot(Vector2(sin(yaw), cos(yaw)))), 0.2)
