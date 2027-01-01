@@ -12,7 +12,7 @@ test_sk_teachers_live is GT4's (named in the same minute).
 | test_sk_house_burns | ba75789d | pass | 233 | 5.4 | 0 |
 | test_talk_stays | ba75789d | pass | 331 | 6.0 | 0 |
 | test_one_truth | ba75789d | **FAIL** rc=1 | 171 | 4.8 | 0 |
-| test_one_truth_gt9 (what_holds_the_card) | ba75789d | **FAIL** rc=-15 | 22 | 3.4 | 0 |
+| test_one_truth_gt9 (what_holds_the_card) | ba75789d | **FAIL** rc=1 | 169 | 4.8 | 0 |
 
 **test_one_truth** @ ba75789d (rc=1, 171 s)
 ```
@@ -20,14 +20,18 @@ test_sk_teachers_live is GT4's (named in the same minute).
 TEST one_truth FAIL (1)
 ```
 
-**test_one_truth_gt9 (what_holds_the_card)** @ ba75789d (rc=-15, 22 s)
+**test_one_truth_gt9 (what_holds_the_card)** @ ba75789d (rc=1, 169 s)
 ```
-... last lines:
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
-
+  [FAIL] OT12 the line is his again, and a pop-up says what, why and for whom -- [[["tally_after_no"], "barrow", 0, "Find Wilkin in Hollowbone Barrow.", true], {  }]
+TEST one_truth FAIL (1)
 ```
 
 test_one_truth_gt9 (what_holds_the_card) @ ba75789d, lines asked for:
 ```
-(none printed)
+PROBE held valid true says true; obj LivingValley:<Node3D#1289698149937> method _task_card_waits; gap 0.0 now {  } waiting [{ "title": "Wilkin\'s Wagon", "paragraph": "Wilkin is not here. They sent him down Hollowbone Barrow on a rope, two nights ago. I told Marta that it is not my business, but nobody else knows where he is.", "aim": "Find Wilkin in Hollowbone Barrow.", "kind": &"moved" }] visible false in tree false processing true can_process true paused false
+PROBE host: modal true arriving false asking false pops [] pop_s 4.98530001587304 choice <null> talk 72057594037927946
+PROBE one by one: in_fight false modal true card_hold true on_the_road false downed -1.0 suppressed true [&"dialogue"] arriving false input_enabled false
+PROBE told signal: 2 ; orientation processing false can true
+  [FAIL] OT12 the line is his again, and a pop-up says what, why and for whom -- [[["tally_after_no"], "barrow", 0, "Find Wilkin in Hollowbone Barrow.", true], {  }]
+  [PASS] OT12 let go in the journal it lies, and nothing gives it back to him
 ```
