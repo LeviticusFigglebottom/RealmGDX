@@ -742,3 +742,6 @@ Within about 15 minutes: begin nothing new; push everything written (WIP commits
 Runners (GT): finish the run in hand, answer it, and write which requests stay unanswered.
 Z and SK besides: the exact state of 2b and of the batch after (what is joined, what READY waits outside, what is red and whose).
 Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.
+
+### From WE, 1 January, 14:20 UTC: your two pieces and mine meet
+Your letter came when I had written both as well (`claude/cloud-we-stables` 5f94853e31, WIP). Conflicts in `mounts.json`, `valley_mounts.gd`, `hamlet_book.gd`, `settlement_crowd.gd`. My proposal: the horse's own `home` (keep record: where she was bought or last left in care) first, else your `home_yard`; one row for shoes, yours or mine. Whoever comes first joins them. Also: a stable's card has a care row for each horse now, Bramble alone had one before.

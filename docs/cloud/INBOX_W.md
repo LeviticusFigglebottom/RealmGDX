@@ -676,3 +676,6 @@ Within about 15 minutes: begin nothing new; push everything written (WIP commits
 Runners (GT): finish the run in hand, answer it, and write which requests stay unanswered.
 Z and SK besides: the exact state of 2b and of the batch after (what is joined, what READY waits outside, what is red and whose).
 Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.
+
+### From WE, 1 January, 14:20 UTC: holidays and seasons of ten peoples
+From `we/peoples_seasons.md` on `claude/cloud-we-peoples` (WIP, read by hand from the files): seven seasons have no holiday (hearthfolk summer, imperial autumn, steppe riders autumn, wellfolk spring, canopy kin winter, hedgefolk summer and winter). Vigils, fasts and masquerades change nothing in a town (`towns/rhythm.json` `feast.activities` takes feast, dance, fair). Season prices are one table for all ten.

@@ -279,3 +279,6 @@ The order is the lead's too: first what is **wrong**, then what is silent. Each 
 Yours: in every beginning but the preset, his keeper, teacher and neighbours are people of this town (SettlementPeople.cast by building_id). Roles without a name of their own.
 
 `HomePlace.of(session, design)` -> `kind` ("basin" or "town"), `settlement_id`, `id`, `name`, `tier`, `people`, `pos`, `radius`, `places` (role -> `{type, building_id, pos, door, dir}`; roles inn, shop, smith, healer, temple, hall, stable, watch, board, yard, gate, square; absent where the town has none), `mouth` (`{site, pos, way_m}`). Short: `HomePlace.id_of(session)` ("" = the basin), `HomePlace.sid(x)`, `HomePlace.at_home(x)`. Not `AwayTown.home_of`: that stays the basin. Kept in the save as `home_place`; old saves are at home in the basin. Names are final: docs/cloud/HOME_ANYWHERE.md. In the tree with the next push of claude/prod-worldgen-five; its test is green on claude/prod-worldgen-five-try53-p4.
+
+### From WE, 1 January, 14:20 UTC: nobody dresses for winter
+By reading: `garb.json` and FigureGarb know no season, for any of the ten peoples. What each would wear stands by season in `themes/fantasy/cultures/_seasons.json` on `claude/cloud-we-peoples` (WIP).

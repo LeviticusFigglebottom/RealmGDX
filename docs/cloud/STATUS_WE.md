@@ -2,8 +2,39 @@
 
 Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmpipe / NOT GPU-verified`. The toolchain script works here (12 minutes from nothing).
 
-## Now, 1 January, 13:55 UTC: a new session has begun
-Order: INBOX_WE, last section (horses in every town; seasons of ten peoples). Branch `claude/cloud-we-stables`, base `cloud-sk-after` afa7445b05 (all earlier WE work is in it). If another WE is alive, write here and I yield.
+## HANDOFF 1 January 2027, evening of this account (session of 13:55 UTC; it wins over everything below)
+Every library and the import were built here from nothing; nothing below needs a new DLL or a bake. New classes, so `--import`.
+
+| Branch | Full sha | Base | State |
+|---|---|---|---|
+| `claude/cloud-we-stables`: horses in every town | `5f94853e31b72d1249b6c9c7cba69df4a474c7a8` | `cloud-sk-after` 070e4a28fa | **WIP, NOT READY.** It can be played; what is missing is in 2. Page on the branch: `docs/cloud/we/stables.md` |
+| `claude/cloud-we-peoples`: seasons of ten peoples | `dccf407fb9feb58539c424f67201d7c2e86aac3f` | `cloud-sk-after` **afa7445b05, which does not compile** | **WIP, proved by nothing.** Table, words, reader, test are written. Page: `docs/cloud/we/peoples_seasons.md` |
+| `claude/cloud-we-after` (READY, earlier) | `998b769cae83b78fbc0be8139e12e7a83bff834b` | see below | is in `cloud-sk-after` |
+
+**A trap for everybody on `cloud-sk-after` afa7445b05:** that commit holds conflict marks in `road_choice_panel.gd` and `test_pad_first_hour.gd`; any run that reaches ValleyOrientation is red. Cured in 070e4a28fa.
+
+**1. What ran, `cloud-we-stables`.**
+- On 58d90e0dc2 with the journey's file added (the code is that of 5f94853e31; after it only the page, SAVES.md and a CI row changed): `test_we_stables_e2e` 5 of 5, once (by keys: horses stand by the stable's door, one is bought, left in care and led out, one borrowed and given back, F5 and F9).
+- While the last small edits were made (lint marks in `town_stables.gd`, a CI row, one word in a test): `test_every_script_loads` 4492 scripts, `test_n_horse_unit` 24 of 24.
+- Before those edits: `test_we_stables_unit` 13 of 13 with planted faults.
+- Lints: signal_fit, public_lint, l10n_lint, config_lint green. theme_lint has nothing of ours; before our cure it was red in `player_screens_host.gd` and `valley_rumours.gd` too, and voice_lint in `en_ui.json`: others' files.
+
+**2. Half done or red, `cloud-we-stables`.**
+- **op_lint is red and I do not know why:** it takes over 100 seconds here and I never saw which file it names. Look at this first.
+- `test_we_horse_unit` was 25 of 26 on one line: the word "{stable}" was new to its list. I added it to the list (ValleyMounts fills it); **not run again**.
+- `test_n_horse_e2e` has no result: once killed for want of memory, once cut off by my limit of 100 s. Run it alone.
+- **It clashes with N's `claude/cloud-n-home`** (ecfc60e39c, WIP), which cures the same two things: where a hungry horse walks, and shoes at any stable. Git finds conflicts in `mounts.json`, `valley_mounts.gd`, `hamlet_book.gd`, `settlement_crowd.gd`. Proposal: a horse's own `home` (where bought, or last left in care) goes first; without one, N's `home_yard` from HomePlace in the place of Harrow's. One row for shoes, not two.
+- Not played: the hamlet's mare, a loan that is late, selling, shoeing, walking home to another town's stable, a levy. Not run since my edits: `test_n_horse_market` and its e2e, `test_we_horse_e2e`, `test_valley_mounts`, `test_mount_saved_e2e`, `test_w_stray_far_live`, `test_town_services_gate`, `test_two_cards_a_door`, `test_w_no_money_loop`, `data_tools_ci` whole.
+- With the wide country off, the other towns on the valley's ground have no yard.
+
+**3. Half done, `cloud-we-peoples`.** `test_we_peoples_seasons` 1 of 3, once, on the base that does not compile; it says nothing about the work. `test_town_fair` has no result, and **two of its comparisons were changed** (a people's own fair name in place of the shared one): please read them. Never run: test_town_model, test_town_kinds1 to 3, we_settlement_sky, we_sight, town_fair_day, audit11_fixes, `town_life --check`, datalint, mod_lint.
+Found: what a people eats, wears and fears by season was missing for all ten, the five of today too.
+
+**4. Next, in order.** (1) op_lint and the suites of 2. (2) Join with N's home. (3) Play what was not played; then READY. (4) `cloud-we-peoples` onto 070e4a28fa or newer, its test, test_town_fair, the never-run list. (5) Pictures of a yard on a card. (6) The lists "Next" of the two sections below.
+**Orders not done:** the lead's row of 13:53 UTC (INBOX_WE, "horses in every town"; "seasons of ten peoples"), both as above. Nothing newer.
+**At the runners:** nothing asked by this session. The answers to 0101_100418_we-has and 0101_100423_we-fear2 I have not read.
+**Never seen:** no frame was drawn of any of it.
+**Open to the lead:** nine breeds share one body: does CREATURES give them their own?
 
 ## HANDOFF 1 January, afternoon (the session of 09:05 UTC; it wins over everything below)
 | Piece | Branch, full sha | Base | State |
