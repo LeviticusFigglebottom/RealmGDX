@@ -1,6 +1,6 @@
-# Result 0101_013210_t-player-skills-p4_gt9 (part, 1 to come, by GT9)
+# Result 0101_013210_t-player-skills-p4_gt9 (FINAL, complete, by GT9)
 - branch: claude/cloud-t-as-player-p4 @ 3260f088; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 6 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **3 pass, 7 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT9, 02:05 UTC: test_life_permadeath, test_n_battle_rest_e2e, test_n_fix_barrel_dog, test_n_week_e2e, test_sk_acts, test_sk_finesse, test_sk_grit, test_sk_might, test_sk_presence, test_sk_reach_player, test_sk_wits.** What is not named here is free.
 
@@ -31,6 +31,7 @@ What was left of this list is GT4's and GT6's on f5452c6c (0101_023000_t-player2
 | test_n_fix_barrel_dog (AS_BEFORE=1) | 3260f088 | pass | 157 | 4.8 | 0 |
 | test_n_week_e2e (AS_BEFORE=1) | 3260f088 | **FAIL** rc=5 | 490 | 5.5 | 0 |
 | test_sk_acts (AS_BEFORE=1) | 3260f088 | **FAIL** rc=1 | 267 | 5.4 | 0 |
+| test_n_week_e2e (base_fab4e31a) | fab4e31a | **FAIL** rc=5 | 456 | 5.4 | 0 |
 
 **test_n_battle_rest_e2e** @ 3260f088 (rc=2, 173 s)
 ```
@@ -80,4 +81,13 @@ FAIL ACT8 saved and loaded, the acts are still his: the shove key throws again  
 ```
 FAIL ACT1 planted fault: without the perks the shove, the steal key, the cast key without a staff, the forge's card and the wall are as they always were  [bout true bare true shove {  } steal { "open": true, "tried": 1, "why": [""], "odds": 0.62324756675962 } blade true tide true will 74.0 -> 74.0 forge true ["make", "buy", "order:open", "mend:open", "works_tool", "mode:standard", "mode:deep", "leave"] wall 0.00]
 FAIL ACT7 forward and the jump key at a 1.4 m wall: he is on top of it (at its foot before)  [0.00 m from the top, before 0.00; pulled up 0]
+```
+
+**test_n_week_e2e (base_fab4e31a)** @ fab4e31a (rc=5, 456 s)
+```
+  [FAIL] WK01 :: a week by 'fish' leaves more than it began with -- 150 -> 135, and beasts for 0
+  [FAIL] WK07 :: two nights on she buys as many as her purse stretches to -- purse 320, sold 40 of 40 for 285: The buyer weighs it and counts out 285 for 40 Meat & Fish (about 7 each). "Meat & Fish again? Half the square is selling it today. It is 7 each now, and I will not go higher until the stalls clear."
+  [FAIL] WK01 :: a week by 'hunt' leaves more than it began with -- 150 -> 76, and beasts for 0
+  [FAIL] WK01 :: a week by 'farm' leaves more than it began with -- 150 -> 5, and beasts for 60
+  [FAIL] WK04 :: no need at its worst -- { "hunger": 26.0, "thirst": 9.18, "fatigue": 100.0 }
 ```
