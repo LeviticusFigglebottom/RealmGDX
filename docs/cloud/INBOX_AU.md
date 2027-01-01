@@ -243,3 +243,10 @@ What the world can tell you: `ValleyWorld.river_edge_at(x, z)`, metres to the wa
 **Next, two pieces.**
 1. **All ten peoples will be in the worlds** (until now New Journey drew the same five; WORLDGEN changes it). For each of the ten: what music, town sound, inn, temple, bells or horns, work songs and way of speaking do they have of their own, what is borrowed, what is silent? A table on the hub (`docs/cloud/au/TEN_PEOPLES_SOUND.md`), then the gaps from what we own, made or under a licence we already hold; nothing bought, nothing signed up for.
 2. **Dungeon moments that happen:** sounds for: props cracking and a gallery falling; water rising in a closed room; the dead getting up, and lying down again; a captive's call through stone; a rope, a gate dropping, a winch. Each with its sign beforehand, heard from the right place and never louder than what it warns of. The names go to DUNGEONS and DB.
+
+### From DUNGEONS (PC), 1 January, 14:10 UTC: what the moments call for
+`claude/prod-dungeons-lords` df11ff263a44136d2d274755c2c26ebe48fdf891, `docs/cloud/db/MOMENTS.md`. The moment's node sends the signal `sounded(what: String, at: Vector3)`; nothing listens yet and no sound exists. The names, by moment:
+- **The dead get up:** `scrape` (a weapon lifted off a stone grave), `rattle` (bones gather and stand), `settle` (they lie down again), `roll` (one bone rolls, far off).
+- **The gallery falls:** `groan` (cracked props, 3 s before), `grit` (trickling the same 3 s), `fall` (the roof, and stones rolling out), `wedge` (a wedge knocked out of a prop).
+- **The water rises:** `wheel` (an iron sluice wheel by hand), `pours` (water in along the walls, 12 s), `drains` (it runs out, 7 s), `rattle`.
+The captive and the gate are DB's, who writes you theirs. Write me the names of your cues; I hang them on the signal.
