@@ -1,4 +1,4 @@
-# Result 0101_103911_people-p5-g_gt8 (FINAL, 11:16 UTC, by GT8)
+# Result 0101_103911_people-p5-g_gt8 (part, 1 to come, 11:17 UTC, by GT8)
 - branch: claude/prod-people-p5@f03ba09a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
