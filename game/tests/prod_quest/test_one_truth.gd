@@ -170,6 +170,11 @@ func _run() -> void:
 	_ok("OT2", way.is_empty(), "asked on his way from the yard he speaks too", way)
 
 	# ---- he said no, and reads the tally all the same
+	print("  before OT12: talk %s '%s', modal %s, fight %s, hold %s, road %s, hushed %s, hour %.1f" % [ValleyTalk.of(v).is_open(), ValleyTalk.of(v).talking_key, v._is_any_modal_open(), v.is_in_fight(), v.card_hold(), v.on_the_road,
+		v.hud_orchestrator.is_hud_suppressed(), ValleyOrientation.visible_minute(v) / 60.0])
+	ValleyTalk.of(v).close()                 # (Ser Aldric may have spoken to him in the last row; over a talk a pop-up waits, test_task_card_live TK2)
+	_stand(l.place_pos("yard") + Vector3(0.0, 0.0, 14.0), l.place_pos("yard"))
+	await _frames(20)
 	var was := (l._slots[s] as Dictionary).duplicate(true)
 	l.set_fact(s, "no")
 	var heard: Array = []
@@ -182,7 +187,7 @@ func _run() -> void:
 		await _frames(1)
 	var card: Dictionary = v.hud_orchestrator.task_card.current()
 	_ok("OT12", again == [["tally_after_no"], "barrow", 0, WilkinLine.words("aim.barrow"), true] and String(card.get("paragraph", "")).contains("Marta") and String(card.get("aim", "")) == WilkinLine.words("aim.barrow"),
-		"the line is his again, and a pop-up says what, why and for whom", [again, card])
+		"the line is his again, and a pop-up says what, why and for whom", [again, card, v.is_in_fight(), v._is_any_modal_open(), v.card_hold(), ValleyTalk.of(v).is_open()])
 	l.let_go(s)
 	heard.clear()
 	l.set_fact(s, "met")
