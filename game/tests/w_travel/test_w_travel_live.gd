@@ -503,7 +503,7 @@ func _the_roads() -> void:
 		guard += 1
 		var h6 := posmod(ValleyOrientation.visible_minute(v), 1440)
 		print("    before the ferry: %02d:%02d, %s" % [h6 / 60, h6 % 60, String(rt.ferry_status(slot).get("why", ""))])
-	# The bed was not had (the night itself is test_night_in_the_hall's, T): he waits for the boat by the wait's own rule, as on the far shore.
+	# He has slept and wakes at five, and the boat runs from six: he waits for it by the wait's own rule, as on the far shore.
 	var dark := posmod(ValleyOrientation.visible_minute(v), 1440)
 	if dark < 7 * 60 or dark > 18 * 60:
 		ValleyOrientation.pass_minutes(v, posmod(9 * 60 - dark, 1440))
