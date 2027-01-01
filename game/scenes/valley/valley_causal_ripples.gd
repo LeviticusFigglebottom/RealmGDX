@@ -2010,7 +2010,7 @@ static func _on_legendary_item_promoted(
 		"importance": 0.90,
 		"player_caused": true,
 		"toast_when_override": true,
-		"text": ScreenWords.w("valley.causal_ripples.word_of_your_work_spreads_is", {"item_name": item_name}),
+		"text": ScreenWords.w("valley.causal_ripples.it_will_be_told_of" if source_op == "site_dungeon_slay" else "valley.causal_ripples.word_of_your_work_spreads_is", {"item_name": item_name}),      # (a blade that slew a lord is no masterpiece of his)
 	}
 	var pushed_art := _push_notice_event(session, slot, "ArtifactForged", notice_ctx)  # theme-lint: ok (canonical event lookup)
 	var pushed_craft := false

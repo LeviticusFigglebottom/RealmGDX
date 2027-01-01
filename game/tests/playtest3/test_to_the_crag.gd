@@ -102,10 +102,12 @@ func _go() -> void:
 			break
 		await _shot("way_%d" % shot)
 	p.stop_on_word = ""
-	await _shot("rein_in")
-	Input.action_press(&"move_forward")          # a second to read it, still riding on, and the key at full pace
+	Input.action_press(&"move_forward")          # a second to read it, still riding on, and the key while the words stand there
 	Input.action_press(&"sprint")
-	await p.frames(60)
+	await _shot("rein_in")
+	await p.idle(1.0)
+	await _until("the words to rein in stand there", func() -> bool: return p.hud_prompt().contains("Rein in at the bandit camp"), 4.0)
+	var told := p.hud_prompt()
 	await p.key("E")
 	Input.action_release(&"sprint")
 	Input.action_release(&"move_forward")
@@ -117,7 +119,7 @@ func _go() -> void:
 	await p.frames(30)
 	await _shot("the_camp")
 	var now := v.player_actor.global_position
-	print("INFO the word came %.0f m before anybody could see him, at %.1f m/s; he stands %.0f m before it, %.0f m from the wagon" % [word_m, pace, stands_m, now.distance_to(camp)])
+	print("INFO the key at '%s'; the word came %.0f m before anybody could see him, at %.1f m/s; he stands %.0f m before it, %.0f m from the wagon" % [told, word_m, pace, stands_m, now.distance_to(camp)])
 	_ok("TC3", word_m > 0.0 and pace > 5.0 and stands_m > 3.0 and not seen and mo.is_mounted(0) and p.goal() == _line().aim(0, posmod(p.tick(), 1440)), "the words to rein in come in time, and nobody has seen him", [from, now, camp, word_m, pace, stands_m, seen, p.goal(), p.how])
 	mo.refused.clear()
 	print("INFO at the word's stop: at %s, heading %.2f, room to get off %s" % [now, (mo.bodies[0]["bramble"] as HorseBody).heading, mo.dismount_spot(0) != Vector3.INF])

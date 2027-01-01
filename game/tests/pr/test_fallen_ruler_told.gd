@@ -78,6 +78,10 @@ var _last: Dictionary = {}
 func _ask(id: String) -> bool:
 	if not _on_page(id) and _on_page("menu:questions"):          # what is only asked stands on the second page (the talk's menu of 31 Dec)
 		await _ask("menu:questions")
+	for _n in 4:                                                 # and some on the page after
+		if _on_page(id) or not _on_page("menu:more") or id == "menu:more":
+			break
+		await _ask("menu:more")
 	var i := (ValleyTalk.of(v).last_response.get("page", []) as Array).find_custom(func(m: Dictionary) -> bool: return String(m.id) == id)
 	var btns: Array[Button] = ValleyTalk.of(v).panel.choice_buttons()
 	if i < 0 or i >= btns.size():
@@ -95,6 +99,10 @@ func _there_is_a_question(who: String) -> bool:
 	var news: bool = (talk._service() as DialogueService).has_news(talk._player_person(), talk.talking)
 	if not _on_page("topic:rumours") and _on_page("menu:questions"):
 		await _ask("menu:questions")
+	for _n in 4:
+		if _on_page("topic:rumours") or not _on_page("menu:more"):
+			break
+		await _ask("menu:more")
 	var there := _on_page("topic:rumours")
 	asks[0] += int(news)
 	asks[1] += int(news and there)

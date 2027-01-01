@@ -146,6 +146,7 @@ func interact_candidates(pos: Vector3) -> Array:
 	var out: Array = []
 	if _store() == null or _lv()._in_dungeon or AwayTown.is_away(host) or not FlagonDoor.of(host).own_hall():
 		return out
+	out.append_array(FlagonRooms.candidates(self, pos))
 	for id: String in AiData.load_doc("flagon_hall")["things"]:
 		var p := at(id)
 		if absf(p.y - pos.y) < 2.0 and Vector2(p.x - pos.x, p.z - pos.z).length() <= num("reach_m") + 0.5:
@@ -158,6 +159,8 @@ func interact_candidates(pos: Vector3) -> Array:
 
 
 func prompt_for(t: Dictionary) -> String:
+	if FlagonRooms.has(String(t.get("ref", ""))):
+		return FlagonRooms.prompt(String(t["ref"]))
 	match String(t.get("ref", "")):
 		"bed":
 			return "[@interact] " + ScreenWords.w("valley.hall.prompt_bed")
@@ -185,7 +188,7 @@ func interact(t: Dictionary) -> bool:
 # ------------------------------------------------------------------ the card
 
 func open_card(id: String) -> bool:
-	if not (id in ["kettle", "cask", "book"]):
+	if not (id in ["kettle", "cask", "book"] or FlagonRooms.has(id)):
 		return false
 	_open = id
 	if _card == null or not is_instance_valid(_card):
@@ -247,6 +250,8 @@ func company() -> Array:
 
 
 func card_spec(id: String) -> Dictionary:
+	if FlagonRooms.has(id):
+		return FlagonRooms.card(id)
 	var have := _coin()
 	var rows: Array = []
 	var title := ""
@@ -300,6 +305,8 @@ static func _line(i: int) -> String:
 # ------------------------------------------------------------------ what he does
 
 func choose(id: String) -> Dictionary:
+	if id == FlagonRooms.THROW:
+		return FlagonRooms.throw_dice(self)
 	for r: Dictionary in card_spec("cask" if id in ["ale", "round"] else ("book" if id == "sign" else "kettle"))["choices"]:
 		if String(r["id"]) == id and not bool(r["enabled"]):
 			return {"ok": false, "line": String(r["hint"])}

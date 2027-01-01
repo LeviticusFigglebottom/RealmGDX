@@ -806,6 +806,10 @@ func _test_material_audio_and_biome_ambience() -> void:
 	ma.play_surface(0, VoxelPalette.Surface.WOOD, &"land", Vector3(2, 0, 3))
 	ma.play_surface(1, VoxelPalette.Surface.STONE, &"step", Vector3(5, 0, 6))
 	ma.voice_bark(0, &"innkeeper", &"hearthfolk", "Mind the step.")
+	_check(bank.history_for_slot(0).size() == 2 and bank.captions_for_slot(0).size() == 1, "material.bark_only_written_by_default", "%d sounds, %d captions" % [bank.history_for_slot(0).size(), bank.captions_for_slot(0).size()])
+	prefs.set_pref(0, "audio.passing_voices", "few")      # (off by default since 31 December)
+	ma.voice_bark(0, &"innkeeper", &"hearthfolk", "Mind the step.")
+	prefs.set_pref(0, "audio.passing_voices", "off")
 
 	var h0 := bank.history_for_slot(0)
 	var h1 := bank.history_for_slot(1)

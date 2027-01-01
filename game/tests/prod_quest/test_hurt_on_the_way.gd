@@ -2,6 +2,7 @@ extends SceneTree
 ## The first line and what a man on it must be told, in the valley itself, headless:
 ##   HU1  badly hurt, he is sent neither to the crag nor into Hollowbone: the aim names who binds wounds and where a bed is
 ##   HU2  the compass leads there too
+##   CALL what somebody called to him over the lane goes when their talk opens
 ##   HU3  Maud, or Captain Torwald, says it to his face, one of them and once
 ##   HU4  mended, the aim is the line's own again; and sound, he hears nothing of it
 ##   HU5  the moment he is well the aim's place says so, for some seconds
@@ -94,9 +95,13 @@ func _run() -> void:
 		_ok("HU2", not to.is_empty() and (to["pos"] as Vector3).distance_to(town) < 90.0 and (to["pos"] as Vector3).distance_to(l.place_pos(WilkinLine.PLACE[sid])) > 50.0, "the compass leads into town", to)
 	_ok("HU3", due.call(ValleyMounts.MASTER_KEY) == "wilkin_hurt_maud" and due.call(ValleyOrientation.TORWALD) == "wilkin_hurt_torwald", "Maud and Torwald both would say it", [due.call(ValleyMounts.MASTER_KEY), due.call(ValleyOrientation.TORWALD)])
 	var talk := ValleyTalk.of(v)
+	talk.first_call({"key": ValleyOrientation.TORWALD, "pos": v.player_actor.global_position}, "You there!")
+	var over: Variant = BarkLabel._by_speaker.get(ValleyOrientation.TORWALD.hash())
+	_ok("CALL", is_instance_valid(over) and not (over as Node).is_queued_for_deletion(), "he calls out, and it stands over his head", over)
 	talk.talking_key = ValleyOrientation.TORWALD
 	var r: Dictionary = talk.talk_to(v.session.deeds.person_by_key(ValleyOrientation.TORWALD))
 	var said := " ".join((r.get("lines", []) as Array).map(func(x: Dictionary) -> String: return String(x["text"])))
+	_ok("CALL", not is_instance_valid(over) or (over as Node).is_queued_for_deletion(), "his talk opens, and what he called is gone from the air", over)
 	_ok("HU3", said.contains("Sit down before you fall down") and said.contains(o.healer()), "Captain Torwald: '%s'" % said, r)
 	await _frames(20)
 	talk.choose(TalkScenes.ROW + "will")

@@ -7,7 +7,10 @@ extends SceneTree
 ## FU3. nothing is drawn where one walks and no body is. PLANTED: a bar across the passage is told;
 ## FU4. closed: from every room no look ends in the open but through glass, and none passes through an inner wall;
 ## FU5. day comes in at its nine windows and nowhere else, and each room has a light of its own at night;
-## FU6. older journeys keep their loft, to the voxel, and from the street the house differs by one window at the back.
+## FU6. older journeys keep their loft, to the voxel, and from the street the house differs by one window at the back;
+## FU7. the walls are covered: through no joint, and beside no board, does one see the bare wall, a pane behind the panels, or the attic.
+##      PLANTED: a board taken away is told;
+## FU8. on Marta's bed and the great one the blanket lies over the sheet everywhere. PLANTED: at the head, where the sheet is turned back, sheet is told.
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const Upper := preload("res://world/grammar/flagon_upper.gd")
@@ -52,6 +55,8 @@ func _run() -> void:
 	_ok(_in_the_way(v, free) == "", "FU3 nothing drawn stands in a way %s" % _in_the_way(v, free))
 	_ok(_in_the_way(PackedVector3Array([Vector3(1.0, 4.9, 0.2)]), free) != "", "FU3 PLANTED: a bar across the passage is told")
 	_closed(pf)
+	_covered(pf)
+	_beds(pf)
 	_day(pf)
 	_older(vol)
 	print("test_flagon_upper: %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))
@@ -143,8 +148,13 @@ func _in_the_way(v: PackedVector3Array, free: Dictionary) -> String:
 			continue
 		var q := Vector2i(floori(p.x / S + 0.5), floori(p.z / S + 0.5))
 		if free.has(q):
-			said["(%.1f, %.1f, %.1f)" % [p.x, p.y, p.z]] = true
-	return " ".join(PackedStringArray(said.keys().slice(0, 14)))
+			var spot := Vector2i(floori(float(q.x) / 6.0) * 6, floori(float(q.y) / 6.0) * 6)      # told once a place, all of them
+			var h: Vector2 = said.get(spot, Vector2(INF, -INF))
+			said[spot] = Vector2(minf(h.x, p.y / S), maxf(h.y, p.y / S))
+	var out: PackedStringArray = []
+	for at: Vector2i in said:
+		out.append("(%d, %d; %d to %d)" % [at.x, at.y, roundi(said[at].x), roundi(said[at].y)])
+	return " ".join(out)
 
 
 func _closed(pf: Dictionary) -> void:
@@ -173,6 +183,90 @@ func _closed(pf: Dictionary) -> void:
 				through += 1
 				where = "%s -> %s" % [r, p]
 	_ok(out == 0 and through == 0, "FU4 closed rooms (%d looks into nothing, %d through a wall) %s" % [out, through, where])
+
+
+func _beds(pf: Dictionary) -> void:
+	var m: ArrayMesh = pf["mesh"]
+	var at := PackedVector3Array()
+	var of := PackedColorArray()                                 # one colour for each face
+	for i in m.get_surface_count():
+		var a := m.surface_get_arrays(i)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		for j in range(0, ix.size(), 3):
+			if v[ix[j]].y > 3.8:
+				at.append_array([v[ix[j]], v[ix[j + 1]], v[ix[j + 2]]])
+				of.append(c[ix[j]])
+	var mesh := TriangleMesh.new()
+	mesh.create_from_faces(at)
+	for bed: Array in [["Marta's", Vector3(44.8, 60.0, -68.0), Vector3.BACK, Vector3.RIGHT, 31.0, 14.6], ["the great bed", Vector3(-48.2, 60.0, 33.8), Vector3.RIGHT, Vector3.BACK, 32.0, 24.4]]:
+		var under := _pale(mesh, of, bed, 14.0, float(bed[4]) - 2.0)
+		_ok(under[0] == 0 and under[1] > 300, "FU8 %s: the blanket lies over the sheet (%d of %d looks from above find sheet)" % [bed[0], under[0], under[1]])
+		var head := _pale(mesh, of, bed, 3.0, 11.0)
+		_ok(head[0] > head[1] / 2, "FU8 PLANTED: at its head sheet is told (%d of %d)" % head)
+
+
+## [looks from above that end on something pale, looks] over a bed from `u0` to `u1` of its length.
+func _pale(mesh: TriangleMesh, of: PackedColorArray, bed: Array, u0: float, u1: float) -> Array:
+	var pale := 0
+	var all := 0
+	var u := u0
+	while u < u1:
+		var w := 3.2
+		while w < float(bed[5]) - 3.2:
+			var p := (bed[1] as Vector3) + (bed[2] as Vector3) * u + (bed[3] as Vector3) * w + Vector3.UP * 20.0
+			var h := mesh.intersect_ray(p * S, Vector3.DOWN)
+			if not h.is_empty():
+				var c := of[int(h["face_index"])]
+				all += 1
+				pale += 1 if c.r > c.b and c.b / c.r > 0.42 else 0          # linen and ticking; the dyed cloths are blue or have hardly any blue
+			w += 0.4
+		u += 0.4
+	return [pale, all]
+
+
+func _covered(pf: Dictionary) -> void:
+	var faces := (pf["mesh"] as ArrayMesh).get_faces()
+	var said := _bare(faces)
+	_ok(said.is_empty(), "FU7 walls and ceilings are covered (%d) %s" % [said.size(), str(said.slice(0, 6))])
+	var less := PackedVector3Array()                             # the drovers' back wall without a hand's breadth of its boards
+	for i in range(0, faces.size(), 3):
+		var c := (faces[i] + faces[i + 1] + faces[i + 2]) / (3.0 * S)
+		if not (c.x > -30.0 and c.x < -20.0 and c.y > 70.0 and c.y < 99.0 and c.z > -68.47 and c.z < -67.0):
+			less.append_array([faces[i], faces[i + 1], faces[i + 2]])
+	_ok(_bare(less).size() > _bare(faces).size() + 10, "FU7 PLANTED: a board taken away is told")
+
+
+## Where a look from the middle of the three square rooms ends on or behind a wall's own plane, but for windows and the door.
+func _bare(faces: PackedVector3Array) -> Array[String]:
+	var mesh := TriangleMesh.new()
+	mesh.create_from_faces(faces)
+	var out: Array[String] = []
+	for r: String in ["drovers", "marta", "merchant"]:
+		var eye: Vector3 = IN_ROOM[r]
+		var b: Array = Upper.ROOMS[r]
+		var door: Array = Upper.DOORS[r]
+		for i in 9000:
+			var y := 0.9 - 1.8 * (float(i) + 0.5) / 9000.0
+			var a := float(i) * 2.39996
+			var h := mesh.intersect_ray(eye * S, Vector3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y)))
+			if h.is_empty():
+				continue                                          # FU4 tells it
+			var p: Vector3 = (h["position"] as Vector3) / S
+			if _door_line(eye, p, door) and (p.z > -14.0 if int(door[3]) < 0 else p.z < 21.0):
+				continue
+			if p.y > Upper.TOP + 0.85:
+				out.append("%s %s over the ceiling" % [r, p])
+			if p.y < 61.0 or p.y > 99.5 or minf(minf(p.x - float(b[0]), float(b[1]) - p.x), minf(p.z - float(b[2]), float(b[3]) - p.z)) > 0.04:
+				continue
+			var lit := false
+			for w: Array in Upper.PANES:
+				var d := (p - (w[1] as Vector3)).abs()
+				lit = lit or (w[0] == r and d.y < 12.6 and (d.x if absf((w[2] as Vector3).z) > 0.5 else d.z) < 9.0)
+			if not lit:
+				out.append("%s %s" % [r, p])
+	return out
 
 
 ## Whether the look from `a` to `b` goes out by the doorway `q`.

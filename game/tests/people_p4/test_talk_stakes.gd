@@ -65,13 +65,18 @@ func _tries() -> Dictionary:
 	return TalkMenu.register(v.session).tries(slot)
 
 
+## A bed is asked for: by the row of her own scene while one runs with her, else by the room's.
+func _ask_bed() -> void:
+	talk.choose("scene:row:bed" if _row("scene:row:bed") != "" else String(FlagonRoom.ASK))
+
+
 func _bed() -> void:
 	var marta := dl.person_by_key("marta_quillfeather")
 	var sf := v.session.surfaces
 	ValleyManor.of(v.session).purse_move(slot, 500)
 	var rate := sf.room_rate(FlagonRoom.INN_ID, slot)
 	talk.talk_to(marta)
-	talk.choose(FlagonRoom.ASK)
+	_ask_bed()
 	var row := _row("stake:bed")
 	if row == "":
 		_ok("TS2", false, "setup: she lets a room", [_said(), talk.last_response["page"]])
@@ -89,14 +94,14 @@ func _bed() -> void:
 	_ok("TS2", sf.room_rate(FlagonRoom.INN_ID, slot) == rate, "tomorrow it is what it was", sf.room_rate(FlagonRoom.INN_ID, slot))
 	_tries().clear()
 	talk.talk_to(marta)
-	talk.choose(FlagonRoom.ASK)
+	_ask_bed()
 	TalkStakes.planted = "lost"
 	talk.choose("stake:bed")
 	TalkStakes.planted = ""
 	var gone := _row("stake:bed") == ""
 	talk.close()
 	talk.talk_to(marta)
-	talk.choose(FlagonRoom.ASK)
+	_ask_bed()
 	_ok("TS3", gone and _row("stake:bed") == "" and _row(FlagonRoom.TAKE).contains(str(rate)) and sf.room_rate(FlagonRoom.INN_ID, slot) == rate, "lost: no second try today, the price stands", [_said(), rate])
 	talk.close()
 	_tries().clear()

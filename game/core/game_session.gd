@@ -34,6 +34,56 @@ var notice_feed: NoticeFeed
 
 var _subsystems: Dictionary = {}       # name (String) -> subsystem Object
 var _subsystem_order: Array[String] = []
+
+
+## What a save held for a store nobody had registered when it was read. It stands in the store's place: it is written again as it
+## came, and handed over when the store registers after all. (Dropped, the next save wrote the store out empty: a player who
+## continued lost what he had learnt of magic, 31 December.)
+class Unclaimed:
+	extends RefCounted
+	var tag := ""
+	var section := ""
+	var shared: Variant = null
+	var by_slot: Dictionary = {}
+	var world: Variant = null
+
+	func save_chunk_tag() -> String:
+		return tag
+
+	func save_section_tag() -> String:
+		return section
+
+	func to_dict(slot: int = -1) -> Dictionary:
+		var d: Variant = world if slot < 0 else by_slot.get(slot)
+		return (d as Dictionary).duplicate(true) if d is Dictionary else {}
+
+	func save_shared_dict() -> Dictionary:
+		return (shared as Dictionary).duplicate(true) if shared is Dictionary else {}
+
+	func from_dict(a: Variant, b: Variant = null) -> void:
+		if a is int:
+			by_slot[a] = b
+		else:
+			world = a
+
+	func load_shared_dict(d: Variant) -> void:
+		shared = d
+
+	func hand_over(sub: Object) -> void:
+		if not sub.has_method(&"save_chunk_tag") or String(sub.call(&"save_chunk_tag")) != tag:
+			return
+		if shared != null and sub.has_method(&"load_shared_dict"):
+			sub.call(&"load_shared_dict", shared)
+		if not sub.has_method(&"from_dict"):
+			return
+		if world != null:
+			sub.call(&"from_dict", world)
+		for s: Variant in by_slot:
+			var res: Variant = sub.call(&"from_dict", int(s), by_slot[s])
+			if res is Dictionary and not bool((res as Dictionary).get("ok", true)):
+				push_warning("GameSession: %s" % str((res as Dictionary).get("error", "")))
+
+
 var _chronicle_ready: bool = false
 var _chronicle_threads: int = 0
 var _schema_cache: Dictionary = {}
@@ -128,6 +178,7 @@ func create_world(
 	config_overrides = overrides.duplicate(true)
 	ironman = bool(overrides.get("combat.permadeath", false))
 	_chronicle_ready = true
+	_forget_unclaimed()
 	if world_id == "" or world_id.begins_with("world-0000000000000000"):
 		world_id = "world-%s" % RealmRng.to_hex64(world_seed)
 
@@ -378,7 +429,17 @@ func register_subsystem(sub_name: String, sub: Object) -> void:
 		return
 	if not _subsystems.has(sub_name):
 		_subsystem_order.append(sub_name)
+	var kept: Object = _subsystems.get(sub_name)
 	_subsystems[sub_name] = sub
+	if sub is Unclaimed:
+		return
+	if kept is Unclaimed:
+		(kept as Unclaimed).hand_over(sub)
+	elif sub.has_method(&"save_section_tag"):      # a sectioned chunk goes by its section, whatever the store is called
+		var by_section := "%s/%s" % [sub.call(&"save_chunk_tag"), sub.call(&"save_section_tag")]
+		if _subsystems.get(by_section) is Unclaimed:
+			(_subsystems[by_section] as Unclaimed).hand_over(sub)
+			unregister_subsystem(by_section)
 
 
 func unregister_subsystem(sub_name: String) -> void:
@@ -387,7 +448,75 @@ func unregister_subsystem(sub_name: String) -> void:
 
 
 func get_subsystem(sub_name: String) -> Object:
-	return _subsystems.get(sub_name, null)
+	var sub: Object = _subsystems.get(sub_name)
+	return null if sub is Unclaimed else sub
+
+
+## Names of the stores whose part of the last loaded save nobody has asked for.
+func unclaimed() -> Array[String]:
+	var out: Array[String] = []
+	for sub_name: String in _subsystem_order:
+		if _subsystems[sub_name] is Unclaimed:
+			out.append(sub_name)
+	return out
+
+
+static var planted_drop := false      # tests only: as it was up to 31 December
+
+func _forget_unclaimed() -> void:
+	for sub_name: String in unclaimed():
+		unregister_subsystem(sub_name)
+
+
+## After a load: whatever the file holds under a name nobody is registered by is kept (Unclaimed); the last file's is let go.
+func _keep_unclaimed(chunks_by_tag: Dictionary) -> void:
+	_forget_unclaimed()
+	if planted_drop:
+		return
+	for tag: String in chunks_by_tag:
+		var spec := SaveGame.spec_of(tag)
+		if spec.is_empty() or bool(spec["contract"]):
+			continue
+		var chunk: Dictionary = chunks_by_tag[tag]
+		if not (spec["sections"] as Array).is_empty():
+			var there: Array[String] = []
+			for sub_name: String in _subsystem_order:
+				var sub: Object = _subsystems[sub_name]
+				if sub != null and sub.has_method(&"save_chunk_tag") and String(sub.call(&"save_chunk_tag")) == tag:
+					there.append(String(sub.call(&"save_section_tag")) if sub.has_method(&"save_section_tag") else sub_name.to_upper().substr(0, 4))
+			for stag: String in chunk.get("decoded_sections", {}):
+				if not stag in there:
+					_unclaimed_of("%s/%s" % [tag, stag], tag, stag).world = chunk["decoded_sections"][stag]
+		elif String(spec["scope"]) in ["slot", "mixed"]:
+			var secs: Dictionary = chunk.get("decoded_sections", {})
+			for sk: String in secs:
+				if not (secs[sk] is Dictionary):
+					continue
+				for sub_name: String in secs[sk]:
+					if _claimed(sub_name, tag):
+						continue
+					var u := _unclaimed_of(sub_name, tag)
+					if sk == str(SaveGame.SHARED_SECTION):
+						u.shared = secs[sk][sub_name]
+					else:
+						u.by_slot[sk.to_int()] = secs[sk][sub_name]
+		elif chunk.get("json") is Dictionary:
+			for sub_name: String in chunk["json"]:
+				if not _claimed(sub_name, tag):
+					_unclaimed_of(sub_name, tag).world = chunk["json"][sub_name]
+
+
+func _claimed(sub_name: String, tag: String) -> bool:
+	return tag == "PLYR" and sub_name == "notice_feed" or _subsystems.has(sub_name) and not (_subsystems[sub_name] is Unclaimed)
+
+
+func _unclaimed_of(sub_name: String, tag: String, section := "") -> Unclaimed:
+	if not _subsystems.has(sub_name):
+		var u := Unclaimed.new()
+		u.tag = tag
+		u.section = section
+		register_subsystem(sub_name, u)
+	return _subsystems[sub_name]
 
 
 ## Joins a player slot, registers with PlayerSlots, NoticeFeed, Chronicle (if ready), and all subsystems.
@@ -963,4 +1092,5 @@ func _load_from_file(path: String, opts: Dictionary = {}) -> Dictionary:
 	slots = staged_slots
 	bus.slots = slots
 	notice_feed = staged_feed
+	_keep_unclaimed(ctags)
 	return res
