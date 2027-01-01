@@ -1,7 +1,7 @@
-# RES 0101_001336_motion-pair5-p4_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 01:07 UTC. claude/prod-motion-trial-p4 001f0c4b2. **Taken by GT7, 00:17 UTC: test_roll_held, test_roll_key, test_roll_cloak, test_dodge_feet, test_hud_layout, test_every_script_loads, test_n_fights_e2e.** What is not named here is not mine.
+# RES 0101_001336_motion-pair5-p4_gt7 (FINAL)
+- **FINAL**, GT7, 2027-01-01 01:08 UTC. claude/prod-motion-trial-p4 001f0c4b2. **Taken by GT7, 00:17 UTC: test_roll_held, test_roll_key, test_roll_cloak, test_dodge_feet, test_hud_layout, test_every_script_loads, test_n_fights_e2e.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **8 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+- **9 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
 ## Lines asked for
 
@@ -374,3 +374,4 @@ none
 | test_every_script_loads | 001f0c4b2 | pass | 129 | 3.4 | 0 |
 | test_n_fights_e2e -- N_FIGHTS_ONLY=careful | 001f0c4b2 | pass | 2077 | 5.6 | yes |
 | test_n_fights_e2e -- N_FIGHTS_ONLY=crag | 001f0c4b2 | pass | 272 | 4.7 | 0 |
+| test_n_fights_e2e -- N_FIGHTS_ONLY=fall | 001f0c4b2 | pass | 2445 | 5.6 | yes |
