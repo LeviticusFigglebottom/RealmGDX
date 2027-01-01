@@ -1,9 +1,10 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 36 to come, 23:05 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 35 to come, 23:08 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_n_land_e2e | PASS | 0 | 216 | 0 | 2 |
+| test_n_needs_e2e | PASS | 0 | 219 | 0 | 1 |
 | test_plot_live | PASS | 0 | 151 | 0 | 0 |
 | test_we_road_ahead_e2e | PASS | 0 | 326 | 0 | 1 |
 | test_wild_hunt_journey | PASS | 0 | 526 | 0 | 1 |
@@ -11,6 +12,11 @@
 **test_n_land_e2e** (rc=0, 216 s)
 ```
 N_LAND_E2E_SUMMARY: passed=45 failed=0
+```
+
+**test_n_needs_e2e** (rc=0, 219 s)
+```
+N_NEEDS_E2E_SUMMARY: passed=16 failed=0 total=16
 ```
 
 **test_plot_live** (rc=0, 151 s)
