@@ -1,4 +1,4 @@
-# Result 0101_020749_interface-head2-p4_gt8 (part, 3 to come, 02:54 UTC, by GT8)
+# Result 0101_020749_interface-head2-p4_gt8 (part, 2 to come, 02:57 UTC, by GT8)
 - branch: claude/prod-interface-p4@10e9f343; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_hub_window_rule | PASS | 0 | 44 | 0 | 0 |
 | test_loot_by_hand | PASS | 0 | 124 | 0 | 0 |
 | test_pages_after_load | **FAIL** | 1 | 218 | 0 | 1 |
+| test_press_every_button | **FAIL** | 1 | 367 | 0 | 1 |
 | test_release_dev_gate | PASS | 0 | 167 | 0 | 0 |
 
 All 1 rows whole: `RES_0101_020749_interface-head2-p4_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
@@ -43,6 +44,21 @@ ok   PG4 the slate is Belunford's; Buy: coin 150 to 136, 1 off the stock
 ok   PG5 199 buttons on show, nobody listens to []
 ok   PG6 planted: another hamlet's slate on the page is told apart
 PAGES AFTER LOAD: FAIL (5/6)
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_press_every_button** (rc=1, 367 s)
+```
+FAIL PB3 593 buttons pressed in 52 windows without an engine error  [1 faults at presses, 0 on opening; []]
+SUMMARY 6/7  buttons 593  windows 52  faults 1
+(tail)
+PASS PB4 no window ran into its limit  [[]]
+SUMMARY 6/7  buttons 593  windows 52  faults 1
+region settlement hamlet_1 "Halafell" at (220, -600): fish, strand round well_square, 64 buildings, fenfolk, lakeland
+region settlement hamlet_2 "Belunford" at (500, 440): timber, street round timber_yard, 31 buildings, fenfolk, pine_upland
+region settlement hamlet_3 "Beliawyn" at (-340, 540): grain, green round green, 30 buildings, fenfolk, temperate_meadow
+PASS the button that ends the program, pressed last  []
 WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
 ```
