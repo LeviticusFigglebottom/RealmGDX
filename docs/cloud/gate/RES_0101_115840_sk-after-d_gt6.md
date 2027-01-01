@@ -9,6 +9,8 @@ taken by GT6: suites test_n_week_e2e, test_valley_memory_journey, test_n_month_e
 **On 070e4a28: test_n_week_e2e green whole (614 s), test_valley_memory_journey green whole (MJ3, red on older commits, with it); on c3bf45a3: test_n_hunt_e2e green.**
 **test_n_month_e2e on 070e4a28: 10 green, MO04 red: the work runs away. The last ten days bring 1501 coppers against 701 for the first ten** (wages of 169 already off; half as much again is allowed). It is the quarry: from day 21 on every quarry day earns 206 to 214, where it brought 61 on day 16 and the hunt and the farm 60 to 150; stone stands at 4 all month. The shop, the sleep, the steps, the promises (4 kept) and the two hands are in order. It was green on 6cde8006 (29 December), and red in this row in two joins before that. f6866677 is asked next (row "the_base").
 
+**test_n_month_e2e on f6866677, under the first join: four red, so the month is not this join's trouble, it is better off on it.** There MO04 is red as well (625, then 807, a quarter more is allowed without hands), and with it MO07 (no hand is ever hired), MO08 (no share in the cart) and MO10 (no stand of pines), which are all green on 070e4a28. The quarry's good days are there too, 178 and 186 coppers from day 24 on, where it paid some 50 before. What 070e4a28 adds is that he goes there nearly every other day, so MO04 goes from a little over to twice. For N: what makes a day's stone worth three to four times as much after three weeks, at the same price of 4?
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_week_e2e | 070e4a28 | pass | 614 | 6.0 | 0 |
