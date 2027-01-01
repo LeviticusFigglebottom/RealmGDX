@@ -444,10 +444,10 @@ func _who_the_goal_asks_for(rule: InteractPick, cands: Array, pos: Vector3, fwd:
 static var planted_goal_first := false     # tests: whoever is asked for has the key whichever way he looks, as it was
 
 
-## Whether he looks straight at a thing while whoever is asked for stands well to the side of his look: then the thing has the key. Before the
-## bed at the Flagon's bar every press went to Marta, 47 degrees off, until he had heard her out.
+## Whether he looks straight at a thing while whoever is asked for stands beside his look (by InteractPick's own LOOK_DEG): then the thing has the
+## key. Before the bed at the Flagon's bar every press went to Marta, 26 and 47 degrees off, until he had heard her out.
 static func _looks_past(asked: Dictionary, cands: Array, theirs: Array, pos: Vector3, fwd: Vector3) -> bool:
-	if float(asked["angle_deg"]) <= InteractPick.CENTRE_DEG or float(asked.get("bias_deg", 0.0)) >= InteractPick.HARD_DEG:
+	if float(asked["angle_deg"]) <= InteractPick.LOOK_DEG or float(asked.get("bias_deg", 0.0)) >= InteractPick.HARD_DEG:
 		return false
 	var others := cands.filter(func(c: Dictionary) -> bool: return not theirs.has(c))
 	return bool(InteractPick._looked_at(others, pos, Vector2(fwd.x, fwd.z).normalized()).get("fixed", false))
