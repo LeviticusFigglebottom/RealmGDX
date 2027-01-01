@@ -1,6 +1,6 @@
-# Result 0101_115409_interface-pm1-p4_gt9 (part, 1 to come, by GT9)
+# Result 0101_115409_interface-pm1-p4_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-interface-p4 @ afaa8731; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
+- **7 pass, 5 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
 
 **Taken by GT9, 12:01 UTC: test_every_script_loads, test_hero_page, test_hub_empty_states, test_m7_screens, test_msaa_told, test_screen_jargon_scrub, test_sk_points, test_sk_sheet_live, test_sk_tree_page, test_ten_screens_host.** What is not named here is free.
 
@@ -21,6 +21,7 @@
 | test_sk_tree_page | afaa8731 | pass | 181 | 5.5 | 0 |
 | test_ten_screens_host [--fixed-fps 30] | afaa8731 | **FAIL** rc=1 | 66 | 3.7 | 0 |
 | test_sk_sheet_live_gt9 (probe_what_stands_on_the_right) | afaa8731 | **FAIL** rc=1 | 165 | 4.8 | 0 |
+| test_ten_screens_host_gt9 (probe_which_condition) | afaa8731 | **FAIL** rc=1 | 64 | 3.7 | 0 |
 
 **test_msaa_told** @ afaa8731 (rc=1, 46 s)
 ```
@@ -128,4 +129,48 @@ GT9 focus 29 Skill_riding
 GT9 reached false tab overview focus Skill_riding:<Button#4300285740483>
 GT9 hand 
 GT9 the last one is no Label
+```
+
+**test_ten_screens_host_gt9 (probe_which_condition)** @ afaa8731 (rc=1, 64 s)
+```
+    [SKIN FAIL] screen=character skin=neutral got=neutral
+    [SKIN FAIL] screen=companions skin=neutral got=neutral
+    [SKIN FAIL] screen=market skin=neutral got=neutral
+    [SKIN FAIL] screen=council skin=neutral got=neutral
+    [SKIN FAIL] screen=crime skin=neutral got=neutral
+    [SKIN FAIL] screen=chronicle skin=neutral got=neutral
+    [SKIN FAIL] screen=journal skin=dark got=dark
+    [SKIN FAIL] screen=inventory skin=dark got=dark
+    [SKIN FAIL] screen=map skin=dark got=dark
+    [SKIN FAIL] screen=crafting skin=dark got=dark
+    [SKIN FAIL] screen=character skin=dark got=dark
+    [SKIN FAIL] screen=companions skin=dark got=dark
+    [SKIN FAIL] screen=market skin=dark got=dark
+    [SKIN FAIL] screen=council skin=dark got=dark
+    [SKIN FAIL] screen=crime skin=dark got=dark
+    [SKIN FAIL] screen=chronicle skin=dark got=dark
+    [SKIN FAIL] screen=journal skin=hearthfolk got=hearthfolk
+    [SKIN FAIL] screen=inventory skin=hearthfolk got=hearthfolk
+    [SKIN FAIL] screen=map skin=hearthfolk got=hearthfolk
+    [SKIN FAIL] screen=crafting skin=hearthfolk got=hearthfolk
+    [SKIN FAIL] screen=character skin=hearthfolk got=hearthfolk
+    [SKIN FAIL] screen=companions skin=hearthfolk got=hearthfolk
+    [SKIN FAIL] screen=market skin=hearthfolk got=hearthfolk
+    [SKIN FAIL] screen=council skin=hearthfolk got=hearthfolk
+    [SKIN FAIL] screen=crime skin=hearthfolk got=hearthfolk
+    [SKIN FAIL] screen=chronicle skin=hearthfolk got=hearthfolk
+    [SKIN FAIL] screen=journal skin=fjordfolk got=fjordfolk
+    [SKIN FAIL] screen=inventory skin=fjordfolk got=fjordfolk
+    [SKIN FAIL] screen=map skin=fjordfolk got=fjordfolk
+    [SKIN FAIL] screen=crafting skin=fjordfolk got=fjordfolk
+    [SKIN FAIL] screen=character skin=fjordfolk got=fjordfolk
+    [SKIN FAIL] screen=companions skin=fjordfolk got=fjordfolk
+    [SKIN FAIL] screen=market skin=fjordfolk got=fjordfolk
+    [SKIN FAIL] screen=council skin=fjordfolk got=fjordfolk
+    [SKIN FAIL] screen=crime skin=fjordfolk got=fjordfolk
+    [SKIN FAIL] screen=chronicle skin=fjordfolk got=fjordfolk
+    [SKIN FAIL] screen=journal skin=imperial got=imperial
+    [SKIN FAIL] screen=inventory skin=imperial got=imperial
+    [SKIN FAIL] screen=map skin=imperial got=imperial
+    [SKIN FAIL] screen=crafting skin=imperial got=imperial
 ```
