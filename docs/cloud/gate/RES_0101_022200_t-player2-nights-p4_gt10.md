@@ -1,6 +1,6 @@
-# Result 0101_022200_t-player2-nights-p4_gt10 (part, 2 to come, by GT10)
+# Result 0101_022200_t-player2-nights-p4_gt10 (part, 1 to come, by GT10)
 - branch: claude/cloud-t-as-player-p4 @ eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 suites green, 2 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 suites green, 2 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 02:24 UTC: test_bed_at_the_bar, test_n_time_e2e, test_n_waking_e2e, test_n_rv_words_e2e, test_n_battle_rest_e2e, test_n_week_e2e.** What is not named here is free.
 test_n_week_e2e and test_n_battle_rest_e2e of 0101_023000_t-player2-skills-p4 are answered here: f5452c6ccb differs from eb1142ca43 by tests only.
@@ -13,6 +13,7 @@ test_n_week_e2e and test_n_battle_rest_e2e of 0101_023000_t-player2-skills-p4 ar
 | test_n_rv_words_e2e | eb1142ca | pass | 243 | 5.2 | 0 |
 | test_n_battle_rest_e2e | eb1142ca | pass | 116 | 4.7 | 0 |
 | test_n_week_e2e | eb1142ca | **FAIL** rc=5 | 492 | 5.7 | 0 |
+| test_n_time_e2e (REALM_TEST_AS_BEFORE=1) | eb1142ca | pass | 239 | 5.1 | 0 |
 
 **test_n_time_e2e** @ eb1142ca (rc=1, 243 s)
 ```
