@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt9 (part, 38 to come, by GT9)
+# Result 0101_idle_sk-after-sweep_gt9 (part, 37 to come, by GT9)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **20 pass, 3 red, 38 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 7
+- **20 pass, 4 red, 37 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 8
 
 **Taken by GT9, 16:45 UTC, from the far end of GT3's list (RES_0101_idle_sk-after-sweep_gt3), 60 suites: test_zero_raw_rng_determinism, test_ws9b_casters, test_ws9_prop_baker, test_ws8_vault_hud, test_world_codex_integrated, test_work_free_sewer, test_work_free_crypt, test_work_free_barrow, test_wishes_play, test_wishes_live, test_wish_marks, test_wildlife_ecology_integrated, test_wilderness_expeditions_integrated, test_wild_keep_out, test_wild_hunt, test_wide_places, test_wide_far, test_whistle_town, test_wheelwright_integrated, test_we_way_meets_unit, test_we_signs_quiet, test_we_saddle_quiet, test_we_house_e2e, test_we_fire_journey, test_we_daylight, test_we_camp, test_way_floor, test_way_back, test_wave9_wilderness_sites, test_wave9_hamlet_events, test_wave8_valley_encounters, test_wave8_hud_perf_l10n, test_wave8_dungeon_hazards, test_wave7_valley_stations, test_wave7_hamlet_stations, test_wave7_dungeon_reliquary, test_wave10_dungeon_alcove, test_wave10_codex_and_guide, test_war_worlds_same, test_war_stay, test_war_preset_old, test_w_stall_pays, test_w_stall_mouse_live, test_w_road_post_pays, test_w_right_town, test_w_prices_move, test_w_one_price, test_w_deeds_felt, test_w_day_enough_live, test_w_coin_ends_live, test_w_brew_pays, test_voxel_threads, test_viticulture_integrated, test_valley_vitality, test_valley_save_behind_play, test_valley_m9_spell_composer_backend, test_valley_m8_m11_world_depth_e2e, test_valley_m7_craft_property_faction_e2e, test_valley_load_stress_long, test_valley_adaptive_music_backend.**
 
@@ -34,6 +34,7 @@
 | test_we_way_meets_unit | 070e4a28 | pass | 50 | 3.8 | 0 |
 | test_we_signs_quiet [--fixed-fps 60] | 070e4a28 | pass | 586 | 5.6 | 0 |
 | test_we_saddle_quiet [--fixed-fps 60] | 070e4a28 | pass | 183 | 5.3 | 0 |
+| test_we_house_e2e | 070e4a28 | **FAIL** rc=1 | 215 | 5.4 | 0 |
 | test_wish_marks -- find (prints_sound_places) | 070e4a28 | **FAIL** rc=1 | 295 | 5.5 | 0 |
 
 **test_world_codex_integrated** @ 070e4a28 (rc=1, 68 s)
@@ -47,6 +48,12 @@
 FAIL WM1 10 places, all on open ground  [["next_harvest { \"at\": \"terraces\", \"off\": [0.7, 2.7] }: on another line\'s mark", "sick_hall { \"at\": \"cottage\", \"off\": [-2.7, -0.7] }: on another line\'s mark", "marry_above { \"at\": \"flagon\", \"off\": [1.4, 2.4] }: on another line\'s mark", "kind_mule { \"at\": \"granary\", \"off\": [-2.7, -0.7], \"prop\": \"mule_stand\", \"prompt\": \"Look at the mule\", \"title\": \"It Likes {a}\", \"look\": \"{a}\\\'s own mule. It looks you over as if you owed it money. There is one carrot by its feet, half eaten. The other half is in the shape of {a}
 PASS WM5 0 SCRIPT ERROR  [[]]
 WISH MARKS: 5 checks, 1 failed
+```
+
+**test_we_house_e2e** @ 070e4a28 (rc=1, 215 s)
+```
+FAIL WH1 his house, and how good he is  [Fisher folk. I had blisters from the oar before I had teeth to complain with. Put me in a boat and I'll row you there yet. It comes easily. It didn't always, mind.]
+FAIL WH3 one lesson a day  ["You've learned enough for one day. I never thought I'd say that to anybody."]
 ```
 
 **test_wish_marks -- find (prints_sound_places)** @ 070e4a28 (rc=1, 295 s)
