@@ -1,6 +1,6 @@
-# Result 0101_081921_weapons-deep-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_081921_weapons-deep-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-weapons-p4 @ 18945d44; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 5 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites probe_deep_plant, test_gear_on_back, table_gear_on_back, 08:21 UTC. **What is not named here is free.**
 
@@ -30,6 +30,7 @@ Beside it two rows of GB1 say "**inf** cm off at the nearest" for the halberd (k
 | table_gear_on_back [--fixed-fps 60] | 18945d44 | **FAIL** rc=1 | 201 | 3.6 | 0 |
 | test_gt6_deep -- only=heater state=sit,gallop (where) [--fixed-fps 60] | 18945d44 | **FAIL** rc=1 | 38 | 3.6 | 0 |
 | test_gt6_deep -- only=longsword_plate_cloak state=swim (where) [--fixed-fps 60] | 18945d44 | pass | 38 | 3.6 | 0 |
+| test_gt6_deep -- only=heater,buckler,kite_cloak state=crouch,walk,sit (which_point) [--fixed-fps 60] | 18945d44 | **FAIL** rc=1 | 46 | 3.6 | 0 |
 
 **probe_deep_plant [--fixed-fps 60]** @ 18945d44 (rc=1, 36 s)
 ```
@@ -222,4 +223,95 @@ DEEP tick 205 shield_back 6 cm: at (-0.08, 1.22, 0.10) between [left right up do
 test_gt6_deep -- only=longsword_plate_cloak state=swim (where) [--fixed-fps 60] @ 18945d44, lines asked for:
 ```
 DEEP tick 80 arms_back 6 cm: at (0.08, 1.06, -0.30) between [left right up down front back] ["torso 20", "torso 18", "torso 8", "hips 14", "torso 6", "torso 22"] | hips y 0.89
+```
+
+**test_gt6_deep -- only=heater,buckler,kite_cloak state=crouch,walk,sit (which_point) [--fixed-fps 60]** @ 18945d44 (rc=1, 46 s)
+```
+  [FAIL] GB6 :: heater, crouch, shield_back heater_shield: 8.0 cm under his skin (tick 20)
+  [FAIL] GB6 :: heater, walk, shield_back heater_shield: 6.0 cm under his skin (tick 0)
+  [FAIL] GB6 :: heater, sit, shield_back heater_shield: 8.0 cm under his skin (tick 30)
+  [FAIL] GB6 :: kite_cloak, walk, shield_back kite_shield: 10.0 cm under his skin (tick 15)
+  [FAIL] GB2 :: kite_cloak, sit, shield_back kite_shield: its middle 12.8 cm off (tick 20), socket (0.39, 0.07, 0.04)
+  [FAIL] GB6 :: buckler, crouch, shield_back buckler: 6.0 cm under his skin (tick 0)
+  [FAIL] GB6 :: buckler, walk, shield_back buckler: 6.0 cm under his skin (tick 0)
+  [FAIL] GB6 :: buckler, sit, shield_back buckler: 6.0 cm under his skin (tick 0)
+GEAR ON BACK: 54 checks, 8 failed
+```
+
+test_gt6_deep -- only=heater,buckler,kite_cloak state=crouch,walk,sit (which_point) [--fixed-fps 60] @ 18945d44, lines asked for:
+```
+DEEP tick 20 shield_back 8 cm: its own point (0.05, 0.06, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 10", "hips 22", "torso 16", "hips 16", "torso 8", "torso 16"] | hips y 0.39
+DEEP tick 25 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 8", "torso 22", "torso 14", "hips 18", "torso 6", "torso 18"] | hips y 0.39
+DEEP tick 30 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 8", "torso 22", "torso 14", "hips 18", "torso 6", "torso 16"] | hips y 0.39
+DEEP tick 35 shield_back 8 cm: its own point (0.05, 0.06, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 10", "hips 20", "torso 16", "upper_leg_r 10", "torso 8", "torso 16"] | hips y 0.39
+DEEP tick 40 shield_back 8 cm: its own point (0.05, 0.06, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 10", "hips 10", "torso 18", "upper_leg_r 10", "torso 8", "torso 16"] | hips y 0.39
+DEEP tick 45 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 8", "torso 22", "torso 16", "upper_leg_r 12", "torso 6", "torso 16"] | hips y 0.39
+DEEP tick 50 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 8", "torso 22", "torso 16", "upper_leg_r 12", "torso 6", "torso 16"] | hips y 0.39
+DEEP tick 55 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 8", "torso 22", "torso 16", "upper_leg_r 12", "torso 6", "torso 16"] | hips y 0.39
+DEEP tick 60 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 8", "torso 22", "torso 16", "upper_leg_r 12", "torso 6", "torso 16"] | hips y 0.39
+DEEP tick 65 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 8", "torso 22", "torso 16", "upper_leg_r 12", "torso 6", "torso 16"] | hips y 0.39
+DEEP tick 70 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 8", "torso 22", "torso 16", "upper_leg_r 12", "torso 6", "torso 16"] | hips y 0.39
+DEEP tick 75 shield_back 8 cm: its own point (0.05, 0.06, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 10", "hips 10", "torso 16", "upper_leg_r 10", "torso 8", "torso 16"] | hips y 0.39
+DEEP tick 80 shield_back 8 cm: its own point (0.05, 0.06, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 10", "hips 16", "torso 16", "upper_leg_r 10", "torso 8", "torso 16"] | hips y 0.39
+DEEP tick 85 shield_back 8 cm: its own point (0.05, 0.06, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 10", "hips 22", "torso 16", "upper_leg_r 10", "torso 8", "torso 16"] | hips y 0.39
+DEEP tick 90 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 8", "torso 22", "torso 14", "upper_leg_r 12", "torso 6", "torso 18"] | hips y 0.38
+DEEP tick 95 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 8", "torso 22", "torso 14", "upper_leg_r 14", "torso 6", "torso 18"] | hips y 0.38
+DEEP tick 100 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 8", "torso 22", "torso 14", "upper_leg_r 14", "torso 6", "torso 18"] | hips y 0.38
+DEEP tick 105 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 10", "torso 16", "torso 8", "torso 6", "torso 6", "hips 10"] | hips y 0.38
+DEEP tick 110 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 8", "torso 22", "torso 14", "upper_leg_r 12", "torso 6", "torso 16"] | hips y 0.37
+DEEP tick 115 shield_back 8 cm: its own point (0.05, 0.06, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 10", "hips 10", "torso 14", "upper_leg_r 10", "torso 8", "torso 16"] | hips y 0.37
+DEEP tick 120 shield_back 8 cm: its own point (0.05, 0.06, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 10", "hips 18", "torso 14", "upper_leg_r 10", "torso 8", "torso 16"] | hips y 0.37
+DEEP tick 125 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 6", "torso 22", "torso 12", "upper_leg_r 14", "torso 6", "torso 18"] | hips y 0.36
+DEEP tick 130 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 6", "torso 22", "torso 10", "upper_leg_r 14", "torso 6", "torso 18"] | hips y 0.36
+DEEP tick 135 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 6", "torso 22", "torso 10", "hips 18", "torso 6", "torso 18"] | hips y 0.36
+DEEP tick 140 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 6", "torso 22", "torso 10", "hips 18", "torso 6", "torso 18"] | hips y 0.36
+DEEP tick 145 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 8", "torso 22", "torso 12", "upper_leg_r 12", "torso 6", "torso 16"] | hips y 0.35
+DEEP tick 0 shield_back 6 cm: its own point (0.05, 0.08, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 8", "torso 22", "torso 16", "upper_leg_r 12", "torso 6", "torso 18"] | hips y 0.44
+DEEP tick 20 shield_back 6 cm: its own point (0.02, 0.06, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 22", "torso 10", "torso 22", "hips 14", "torso 6", "torso 18"] | hips y 0.16
+DEEP tick 25 shield_back 6 cm: its own point (0.06, 0.0, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 18", "torso 20", "torso 16", "hips 20", "torso 6", "torso 18"] | hips y 0.13
+DEEP tick 30 shield_back 8 cm: its own point (0.02, 0.04, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 22", "torso 14", "torso 16", "hips 20", "torso 8", "torso 18"] | hips y 0.10
+DEEP tick 35 shield_back 6 cm: its own point (0.06, 0.06, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 20", "torso 12", "torso 10", "torso 20", "torso 6", "torso 18"] | hips y 0.09
+DEEP tick 40 shield_back 6 cm: its own point (0.06, 0.06, -0.03) of (-0.31, -0.49, -0.03)..(0.31, 0.35, 0.14), between [-x +x up down -z +z] ["torso 20", "torso 12", "torso 10", "torso 22", "torso 6", "torso 18"] | hips y 0.09
+DEEP tick 15 shield_back 10 cm: its own point (-0.2, -0.22, 0.08) of (-0.37, -0.7, -0.03)..(0.37, 0.49, 0.19), between [-x +x up down -z +z] ["torso 22", "torso 18", "torso 12", "lower_leg_l 18", "torso 10", "upper_leg_l 18"] | hips y 0.81
+DEEP tick 105 shield_back 6 cm: its own point (-0.26, -0.28, 0.06) of (-0.37, -0.7, -0.03)..(0.37, 0.49, 0.19), between [-x +x up down -z +z] ["torso 22", "torso 20", "torso 12", "lower_leg_l 8", "torso 6", "lower_leg_l 12"] | hips y 0.84
+DEEP tick 125 shield_back 6 cm: its own point (-0.24, -0.29, 0.06) of (-0.37, -0.7, -0.03)..(0.37, 0.49, 0.19), between [-x +x up down -z +z] ["torso 18", "torso 22", "torso 10", "lower_leg_r 20", "torso 6", "upper_leg_r 14"] | hips y 0.84
+DEEP tick 130 shield_back 6 cm: its own point (-0.23, -0.29, 0.07) of (-0.37, -0.7, -0.03)..(0.37, 0.49, 0.19), between [-x +x up down -z +z] ["torso 16", "torso 20", "torso 6", "lower_leg_r 6", "torso 8", "lower_leg_r 8"] | hips y 0.85
+DEEP tick 0 shield_back 6 cm: its own point (0.01, 0.03, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 18", "torso 8", "torso 22", "hips 14", "torso 6", "torso 20"] | hips y 0.72
+DEEP tick 5 shield_back 6 cm: its own point (0.01, 0.05, -0.01) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 16", "torso 16", "torso 18", "hips 18", "torso 6", "torso 20"] | hips y 0.50
+DEEP tick 10 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 16", "torso 18", "torso 18", "hips 20", "torso 6", "torso 18"] | hips y 0.43
+DEEP tick 15 shield_back 6 cm: its own point (0.01, 0.02, -0.01) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 12", "torso 18", "torso 14", "hips 14", "torso 6", "torso 20"] | hips y 0.40
+DEEP tick 20 shield_back 6 cm: its own point (0.01, 0.04, -0.01) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 12", "torso 18", "torso 14", "hips 16", "torso 6", "torso 20"] | hips y 0.39
+DEEP tick 25 shield_back 6 cm: its own point (0.01, 0.04, -0.01) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 18", "torso 12", "hips 16", "torso 6", "torso 20"] | hips y 0.39
+DEEP tick 30 shield_back 6 cm: its own point (0.01, 0.04, -0.01) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 18", "torso 12", "hips 16", "torso 6", "torso 20"] | hips y 0.39
+DEEP tick 35 shield_back 6 cm: its own point (0.01, 0.04, -0.01) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 18", "torso 12", "hips 16", "torso 6", "torso 20"] | hips y 0.39
+DEEP tick 40 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 16", "torso 20", "torso 16", "hips 22", "torso 6", "torso 18"] | hips y 0.39
+DEEP tick 45 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 16", "torso 20", "torso 16", "hips 20", "torso 6", "torso 18"] | hips y 0.39
+DEEP tick 50 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 16", "torso 20", "torso 16", "hips 20", "torso 6", "torso 18"] | hips y 0.39
+DEEP tick 55 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 16", "torso 20", "torso 16", "hips 20", "torso 6", "torso 18"] | hips y 0.39
+DEEP tick 60 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 16", "torso 20", "torso 16", "hips 20", "torso 6", "torso 18"] | hips y 0.39
+DEEP tick 65 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 16", "torso 20", "torso 16", "hips 20", "torso 6", "torso 18"] | hips y 0.39
+DEEP tick 70 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 20", "torso 16", "hips 20", "torso 6", "torso 18"] | hips y 0.39
+DEEP tick 75 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 20", "torso 16", "hips 22", "torso 6", "torso 18"] | hips y 0.39
+DEEP tick 80 shield_back 6 cm: its own point (0.01, 0.04, -0.01) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 16", "torso 16", "torso 12", "hips 16", "torso 6", "torso 20"] | hips y 0.39
+DEEP tick 85 shield_back 6 cm: its own point (0.01, 0.04, -0.01) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 16", "torso 16", "torso 12", "hips 16", "torso 6", "torso 20"] | hips y 0.39
+DEEP tick 90 shield_back 6 cm: its own point (0.01, 0.04, -0.01) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 16", "torso 12", "hips 16", "torso 6", "torso 20"] | hips y 0.38
+DEEP tick 95 shield_back 6 cm: its own point (0.01, 0.04, -0.01) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 16", "torso 12", "hips 16", "torso 6", "torso 20"] | hips y 0.38
+DEEP tick 100 shield_back 6 cm: its own point (0.01, -0.04, -0.01) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 16", "torso 14", "torso 12", "torso 6", "torso 18"] | hips y 0.38
+DEEP tick 105 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 16", "torso 20", "torso 14", "hips 20", "torso 6", "torso 18"] | hips y 0.38
+DEEP tick 110 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 20", "torso 14", "hips 20", "torso 6", "torso 18"] | hips y 0.37
+DEEP tick 115 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 20", "torso 14", "hips 22", "torso 6", "torso 18"] | hips y 0.37
+DEEP tick 120 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 20", "torso 14", "hips 20", "torso 6", "torso 18"] | hips y 0.37
+DEEP tick 125 shield_back 6 cm: its own point (0.01, 0.02, -0.01) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 16", "torso 16", "torso 12", "hips 14", "torso 6", "torso 20"] | hips y 0.36
+DEEP tick 130 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 20", "torso 14", "hips 20", "torso 6", "torso 18"] | hips y 0.36
+DEEP tick 135 shield_back 6 cm: its own point (0.01, 0.02, -0.01) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 16", "torso 12", "hips 14", "torso 6", "torso 20"] | hips y 0.36
+DEEP tick 140 shield_back 6 cm: its own point (0.01, -0.04, -0.01) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 16", "torso 14", "torso 12", "torso 6", "torso 18"] | hips y 0.36
+DEEP tick 145 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 20", "torso 10", "hips 20", "torso 6", "torso 18"] | hips y 0.35
+DEEP tick 0 shield_back 6 cm: its own point (0.01, 0.05, -0.01) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 16", "torso 12", "hips 18", "torso 6", "torso 20"] | hips y 0.44
+DEEP tick 5 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 18", "torso 16", "torso 18", "hips 18", "torso 6", "torso 18"] | hips y 0.69
+DEEP tick 50 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 16", "torso 16", "torso 18", "hips 18", "torso 6", "torso 18"] | hips y 0.84
+DEEP tick 55 shield_back 6 cm: its own point (-0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 20", "torso 16", "torso 16", "hips 20", "torso 6", "torso 18"] | hips y 0.83
+DEEP tick 95 shield_back 6 cm: its own point (-0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 20", "torso 14", "torso 18", "hips 18", "torso 6", "torso 18"] | hips y 0.86
+DEEP tick 0 shield_back 6 cm: its own point (0.01, 0.07, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 18", "torso 16", "torso 20", "hips 16", "torso 6", "torso 18"] | hips y 0.78
+DEEP tick 15 shield_back 6 cm: its own point (0.02, 0.08, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 18", "torso 18", "hips 16", "torso 6", "torso 18"] | hips y 0.23
+DEEP tick 30 shield_back 6 cm: its own point (0.02, 0.1, -0.02) of (-0.22, -0.22, -0.02)..(0.23, 0.22, 0.17), between [-x +x up down -z +z] ["torso 14", "torso 18", "torso 16", "hips 20", "torso 6", "torso 20"] | hips y 0.10
 ```
