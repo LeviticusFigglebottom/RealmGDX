@@ -14,6 +14,7 @@ extends RefCounted
 const L := preload("res://world/pois/bodies/y/land_shapes.gd")
 const Green := preload("res://world/pois/bodies/poi_green.gd")
 const Sod := preload("res://world/pois/bodies/poi_sod.gd")
+const GROWN := 2.6                       # how far the grass comes in over the white from its edges: one sees that it wants scouring, and that it has been
 const WAY_Z := 9.7                       # nothing of the hill stands before this at its middle: the way in
 
 ## The drawings, seen from the front: strokes [half width, x, y, x, y, ...], to 24 wide and 6.6 high, looking to +x.
@@ -137,7 +138,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var back := PoiBody.did(spec, "mo_sulks")
 	var away := PoiBody.did(spec, "mo_free") or PoiBody.did(spec, "mo_gone") and not home and not back
 	var kept := PoiBody.marked(spec, "tended") or home or back
-	var lost: float = 0.04 + 0.14 * float(spec["wear"]) + {"ruined": 0.16, "abandoned": 0.09}.get(String(spec["state"]), 0.0) as float
+	var lost: float = 0.12 + 0.2 * float(spec["wear"]) + {"ruined": 0.16, "abandoned": 0.09}.get(String(spec["state"]), 0.0) as float
 	var slip: bool = p["form"] == "slip"
 	var hs := PackedFloat32Array()
 	hs.resize(nx * nz)
@@ -378,7 +379,7 @@ static func cut_turf(c: PoiCanvas, spec: Dictionary, grid: Dictionary) -> Array:
 					var far_off := Vector2(x - hoof.x, z - hoof.z).length()
 					var bites := 0.0
 					if not (kept or h <= white_to or keen and far_off < 2.6):
-						bites = maxf(minf(float(m["lost"]), 0.3) - VoxelVolume.value_noise(x * 1.1, z * 0.9, c.seed_v + 3), 0.0) * 1.1      # the grass comes back from its edges
+						bites = maxf(minf(float(m["lost"]), 0.34) - VoxelVolume.value_noise(x * 1.1, z * 0.9, c.seed_v + 3), 0.0) * GROWN      # the grass comes back from its edges
 					d[k * wide + i] = _from_line(figure, x, up) + bites
 					at[k * wide + i] = Vector3(x, lies.x, z)
 					if not far and d[k * wide + i] < 0.2:

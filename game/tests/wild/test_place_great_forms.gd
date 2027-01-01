@@ -7,6 +7,8 @@ extends SceneTree
 ## Args: show prints the horse as one sees it from the front, seeds=<n> (5)
 ## Run: godot --headless --path game --script res://tests/wild/test_place_great_forms.gd
 
+const ChalkFigure := preload("res://world/pois/bodies/y/chalk_figure.gd")
+
 var checks := 0
 var fails := 0
 
@@ -30,16 +32,27 @@ static func _grow(kind: String, seed_v: int, did: Array) -> Dictionary:
 	return PoiBody.make(PoiBody.spec_of(kind, seed_v, "temperate_meadow" if kind == "chalk_figure" else "coastal_cliffs", "hearthfolk", {"marks": {"did": d}, "only_canvas": true, "wear": 0.6}), false)
 
 
-## What is chalk on the hill as one sees it from the front: column -> layer -> 1. The loose lumps at its foot are the same in every state.
+## What is chalk on the hill as one sees it from the front: column -> layer -> 1. The white is laid on the turf as a drawing (cut_turf), not in
+## voxels any more: asked as it is asked there, the grass that comes back from the edges too.
 static func _seen(m: Dictionary) -> Dictionary:
 	var c: PoiCanvas = m["canvas"]
-	var ids: Array = Array(c.pal.groups.get(&"chalkrock", []))
+	var f: Dictionary = c.get_meta(&"figure")
+	var hs: PackedFloat32Array = f["hs"]
+	var nx: int = f["nx"]
+	var nz: int = f["nz"]
 	var out := {}
-	for k in range(4, c.sz - 4, 2):
-		for i in range(4, c.sx - 4, 2):
-			var y := c.ground_at(i, k)
-			if y - 1 > c.gy and c.vol.get_voxel(i, y - 1, k) in ids:
-				out[Vector2i((i - c.cx) / 2, (y - c.gy) / 2)] = 1
+	for b in range(1, nz - 2):
+		for a in range(1, nx - 2):
+			var h := hs[b * nx + a]
+			if h < 0.3 or hs[(b - 1) * nx + a] <= hs[(b + 1) * nx + a] + 0.01:
+				continue
+			var x := float(4 + a * 2 + 1 - c.cx) * 0.125
+			var z := float(4 + b * 2 + 1 - c.cz) * 0.125
+			var bites := 0.0
+			if not (bool(f["kept"]) or h <= float(f["white"])):
+				bites = maxf(minf(float(f["lost"]), 0.34) - VoxelVolume.value_noise(x * 1.1, z * 0.9, c.seed_v + 3), 0.0) * ChalkFigure.GROWN
+			if ChalkFigure._from_line(f["figure"], x, h) + bites < 0.0:
+				out[Vector2i(a * 2 + 4 - c.cx, roundi(h * 8.0)) / 2] = 1
 	return out
 
 
