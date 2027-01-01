@@ -94,6 +94,7 @@ func _new_journey(tag: String) -> bool:
 	v = la.active_world as LivingValley
 	if v == null or v.session == null:
 		return false
+	LJ._read_on(self, la)               # (he reads the cards that only tell him something: they stood over F5 and the next key)
 	await _frames(30)
 	var o := ValleyOrientation.of(v)
 	if o.line().offer_pending(0):
@@ -143,11 +144,16 @@ func _run() -> void:
 	_ok("FN1", said.to_lower().contains("rest at the tavern") and asked and pressed and v.session.surfaces.coin_of(0) < coin0 and bool(m[0]),
 		"a night taken at the door: in the morning it is Marta who wants something", [said, asked, pressed, m])
 	# ---- FN2 the load
+	for _i in 300:
+		if not ValleyOrientation.is_asking(v):
+			break
+		await process_frame
 	await _key(KEY_F5)
 	await _key(KEY_F9)
 	await _frames(60)
 	var m2 := _in_the_morning()
 	var path := v.quick_save_path()
+	_ok("FN2", FileAccess.file_exists(path), "F5 in the morning has written the journey")
 	# ---- FN3 her words
 	var first := await _marta_says()
 	var second := await _marta_says()
