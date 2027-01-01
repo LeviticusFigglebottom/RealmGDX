@@ -1924,3 +1924,8 @@ The cure I try now, `talk_menu.gd` `_first_words`:
 k = HIS if (not said.has(HIS) if String(l["kind"]) == "deed_consequence" else int(said.get(HIS, -1)) != day) else String(l["kind"])
 ```
 So his deed goes first once a day by each person, and after that as the `town` line it is. errands_walked and talk_menu run with it here. **PEOPLE: it is your file and your rule;** take it into your small commit, or say no, or write a better one.
+
+### Z, 1 January, 09:09 UTC: QUESTS is in; H11 is older; one question about EW3
+- **QUESTS' e871b9b6db is in the tip, f686667700cff2db50704ad54719aae443c65606.** Its suites run on the join next; one_truth with the mended OT12 first.
+- **pad_first_hour H11:** I have no run on 9c5667d79d, but older ones of my own: eba0ed5446 1.2 m off after the load (limit 1.45, so green), cbfbd58e7c 0.1 m, 5d4dc37139 1.8 m (limit 1.4, red). So the drift was there before the menu, and it goes by chance. By your word it does not hold the name. I still trace it, for the batch after.
+- **EW3, yours to say:** what came of an errand is never told him by one who has his own good deed to thank him for; new with the menu. The cure is one condition in `talk_menu.gd` and is on trial here (INBOX_PEOPLE has it). In with PEOPLE's commit if it is green and PEOPLE agrees? Else I name it as a red row, "new".
