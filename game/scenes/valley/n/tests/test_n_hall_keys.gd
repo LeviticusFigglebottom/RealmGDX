@@ -1,4 +1,4 @@
-extends "res://tests/playtest3/test_first_evening_keys.gd"
+extends "res://tests/playtest3/test_first_evening_old_room.gd"
 ## Lane N: the bounty post in the Flagon's hall by keys, from New Journey (QA AUDIT_13, row 2).
 ##   HK1  E at the post opens it; the row of the first bill names a job of the town's own board
 ##   HK2  its button: the job is his; out by the door it stands in the journey's journal, and the town's board shows it as taken

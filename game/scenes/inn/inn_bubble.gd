@@ -1332,7 +1332,7 @@ func _tick_mourning() -> void:
 
 
 var book_mended: Array = []            # [who, doing what, when]: whom the pass above found wrongly in or out of the book
-static var planted_out_of_book := false      # op_lint: static ok, tests only (test_first_evening_keys FE10): as it was until 30 December
+static var planted_out_of_book := false      # op_lint: static ok, tests only (test_first_evening_old_room FE10): as it was until 30 December
 
 
 ## Who steps up to a man with a blade: the watch, and who has the heart for it. The innkeeper has her house to think of, and nobody young.
@@ -1340,7 +1340,7 @@ func _fences(n: RigActor) -> bool:
 	return n.guard or n.retaliate and n.key != &"marta" and not n.young
 
 
-## Tests only (test_first_evening_keys FE10): whoever fire or shock brings down is booked as killed, as it was until 29 December.
+## Tests only (test_first_evening_old_room FE10): whoever fire or shock brings down is booked as killed, as it was until 29 December.
 static var planted_lying_is_dead := false
 
 

@@ -6,8 +6,9 @@ extends SceneTree
 ##  Journey one, "guided" (the valley is shown):
 ##   ZA1  the journey begins at 15:00 with most stalls kept, the court sitting;
 ##   ZA2  the first goal is asked for by day; standing in the street with Marta does not welcome you to the Flagon;
-##   ZA3  at the Flagon's door the goal is met, and the HUD's words and E are the door's own, all along the step;
-##   ZA4  met in the street she answers there, and the aim sends him into no house; going in ends at her hall;
+##   ZA3  at the Flagon's open door the goal says to go in, no key is asked for anywhere on the step; in the hall the arrival is counted;
+##   ZA4  met in the street she answers there, and the aim sends him into no house; he walks in by the door, into her hall;
+##        (until 1 January ZA3 to ZA5 asked the old door for its words and its key: test_flagon_door still does)
 ##  Journey two, "sandbox":
 ##   ZB1  the wayfarers' waystone offers no trip and says why; its toast is one short line (no list of names);
 ##   ZB2  the hub's Map page: "Travel here" for another town is shut with the same words; the ledger's atlas too; the ferry says so;
@@ -25,7 +26,6 @@ extends SceneTree
 ##
 ##   godot --headless --path game --script res://tests/z/test_z_audit2.gd      (about 5 min)
 
-const FDoor := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const QP := preload("res://tests/qa/qa_play_common.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const QL := preload("res://tests/qa/qa_play_lib.gd")
@@ -38,7 +38,6 @@ var trap := QL.ErrorTrap.new()
 
 
 func _initialize() -> void:
-	FDoor.as_before()      # this suite asks for the words at the old Flagon's own door; new journeys have the open hall there (people, 29 December)
 	AudioServer.set_bus_mute(0, true)
 	OS.set_environment("REALM_REGION", "0")
 	OS.add_logger(trap)
@@ -164,9 +163,9 @@ func _first_evening() -> void:
 	var side := Vector3(-od.z, 0.0, od.x)
 	await _go(door + od * 6.0, door)
 	var far := "%s @6m '%s'" % [_step(), _words()]
-	await _go(door + od * 4.0, door)      # QA's first-timer stood here and it did not count
+	await _go(door + od * 4.0, door)
 	await p.frames(40)
-	_gate("ZA3", LineT.of(v.session).fact(v.local_slot, "at_flagon") > 0, "at the Flagon's door the arrival is counted", "%s -> at the door %s, goal '%s', %s" % [far, _step(), _goal(), p.clock()])
+	_gate("ZA3", FlagonDoor.of(v).own_hall() and LineT.of(v.session).fact(v.local_slot, "at_flagon") > 0 and _goal() == WilkinLine.words("aim.flagon_door"), "before the Flagon's open door the arrival is counted and the goal says to go in", "%s -> at the door %s, goal '%s', %s" % [far, _step(), _goal(), p.clock()])
 	var bad: Array = []
 	for along: float in [0.9, 1.3, 1.7]:
 		for across: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
@@ -175,9 +174,9 @@ func _first_evening() -> void:
 				v.player_actor.face_yaw = atan2(-od.x, -od.z) + off
 				v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 				await p.frames(2)
-				if _words() != "[@interact] Enter the Sunken Flagon":
+				if _words().containsn("sunken flagon") or _words().containsn("rest at"):
 					bad.append("%.1f/%.1f/%.1f '%s'" % [along, across, off, _words()])
-	_gate("ZA3", bad.is_empty(), "on the Flagon's step the words are the door's own", "%d of 45 other: %s" % [bad.size(), str(bad.slice(0, 6))])
+	_gate("ZA3", bad.is_empty(), "an open door asks for no key, anywhere on its step", "%d of 45 do: %s" % [bad.size(), str(bad.slice(0, 6))])
 	# Marta in the street: he waits (the wait key) until she is out and about, as QA met her at 09:22.
 	var said := ""
 	var talked := false
@@ -207,22 +206,30 @@ func _first_evening() -> void:
 	# The night went by while he waited for her, and the line passes the evening's steps then (playtest 2, "the first day's
 	# card never sticks"): so it is asked whether her word in the street was counted, not which step stands.
 	var counted := LineT.of(v.session).fact(v.local_slot, "at_flagon")
-	# (The Flagon's own step is met at its door, ZA3, before he looks for her: so the word in the street is asked what it says.)
 	var scene := String(ValleyTalk.of(v).last_response.get("scene", ""))
 	_gate("ZA4", talked and out_of_doors and counted == 1 and _step() == "ask" and not _goal().contains("Flagon"), "met in the street she answers there, and the aim sends him into no house",
 		"%s, talked %s ('%s'), counted %d, step %s, goal '%s', scene '%s'" % [p.clock(), talked, said, counted, _step(), _goal(), scene])
 	await p.close_all()
-	await _go(door + od * 1.4, door)
-	await p.press(&"interact")
-	for _i in 900:
-		await process_frame
-		if p.launcher.active_scene_id == "inn":
-			break
-	_gate("ZA4", p.launcher.active_scene_id == "inn", "E on the step goes into the Flagon", p.launcher.active_scene_id)
+	_gate("ZA4", await _walks_in(door, od), "W through the open door: he stands in the hall, in the same valley", [p.launcher.active_scene_id, v.player_actor.global_position])
 	await _finish_journey()
 
 
 # ------------------------------------------------------------------ journey two: the roads, the shrine, the words
+
+## W held straight for the hall, from two metres before the open door.
+func _walks_in(door: Vector3, od: Vector3) -> bool:
+	var v := p.v
+	await _go(door + od * 2.0, door)
+	v.player_ctrl.cam_yaw = atan2(od.x, od.z)
+	Input.action_press(&"move_forward")
+	for _i in 240:
+		await physics_frame
+		if (v.player_actor.global_position - door).dot(od) < -1.5 or v._is_any_modal_open():
+			break
+	Input.action_release(&"move_forward")
+	await p.frames(40)
+	return p.launcher.active_world == v and bool(v.world.landscape.call(&"in_tavern", v.player_actor.global_position))
+
 
 func _names_in(t: String) -> int:
 	return ValleyFirstHour.names_in(t).size()
@@ -441,9 +448,8 @@ func _late_goal() -> void:
 	_gate("ZA5", _step() == "flagon" and g != "" and not g.contains("before full dark") and obj == g, "after dark the goal asks for what can still be done", "%s '%s' | journal '%s'" % [p.clock(), g, obj])
 	var e := FlagonDoor.of(v).entry()
 	var od: Vector3 = (e["out_dir"] as Vector3).normalized()
-	await _go((e["door"] as Vector3) + od * 1.4, e["door"])
-	await p.frames(40)
-	_gate("ZA5", LineT.of(v.session).fact(v.local_slot, "at_flagon") > 0, "and is met at the door by night too", _goal())
+	var inside := await _walks_in(e["door"], od)
+	_gate("ZA5", inside and LineT.of(v.session).fact(v.local_slot, "at_flagon") > 0, "and is met in the hall by night too", _goal())
 	await _finish_journey()
 
 

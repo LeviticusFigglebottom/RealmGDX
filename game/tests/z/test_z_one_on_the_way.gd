@@ -7,13 +7,13 @@ extends SceneTree
 ##   OW2  after a quick save and a quick load it is still that one (the pacing was forgotten by a load)
 ##   OW3  after the welcome, and the gap, the next one comes up (the hound), and the story waits its own gap; the first
 ##        one still answers, and so do his fellows (companions are one system)
-##   OW6  by day, until the welcome, the Flagon's door has one verb, "Enter", as far out as it speaks; from dusk or once he is
-##        welcomed the bed is offered too
+##   OW6  in the hall a new journey has, the Flagon's door stands open and asks for no key, by day, at dusk and after the welcome: he walks
+##        in. The bed is asked for at the bar's end: by day, until Marta has welcomed him, no words for it stand there; from dusk or once
+##        he is welcomed they do. (Until 1 January this row read the old door, "Enter" and "Rest"; test_flagon_door still does.)
 ##   OW5  before the welcome he stops before a second companion: after a moment they answer, and passing by they still do not
 ##   OW4  planted: with the pacing off at least three come up, so the walk does reach them
 ##   godot --headless --path game --script res://tests/z/test_z_one_on_the_way.gd
 
-const FDoor := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 
 var _failed := 0
@@ -28,7 +28,6 @@ func _ok(id: String, cond: bool, what: String, detail: Variant = "") -> void:
 
 
 func _initialize() -> void:
-	FDoor.as_before()      # this suite asks for the words at the old Flagon's own door; new journeys have the open hall there (people, 29 December)
 	_go.call_deferred()
 
 
@@ -80,6 +79,20 @@ func _walk(only: Array = [], stops := false) -> Array:
 		if mine:
 			up.append(who)
 	return up
+
+
+## The words for a bed where he stands at the bar's end and looks at it, "" when there are none.
+func _bed_words() -> String:
+	LJ.stand(v, FlagonDoor.of(v).rest_point(Vector3.ZERO), FlagonHall.of(v).at("bed"))
+	var said := ""
+	for _i in 50:
+		await process_frame
+		if ValleyTalk.of(v).is_open():                     # Marta has called him over: her word first
+			ValleyTalk.of(v).close()
+			LJ.face(v, FlagonHall.of(v).at("bed"))
+		if v.hud.prompt_text().containsn(LJ.ScreenWordsT.w("valley.hall.prompt_bed")):
+			said = v.hud.prompt_text()
+	return said
 
 
 ## The words the Flagon's door has on the way to it, 3.4 m out to its step, and a metre to either side: verb -> how often.
@@ -137,20 +150,24 @@ func _go() -> void:
 	var again := await _walk()
 	_ok("OW2", again == up and _fh().pacing_systems(), "and the same one after a load", [again, _fh().met, saved, loaded])
 
-	# OW6: one verb at the Flagon's door until the welcome.
+	# OW6: the open door asks for no key; the bed is asked for at the bar.
+	var own := FlagonDoor.of(v).own_hall()
 	var verbs0 := await _verbs()
-	_ok("OW6", verbs0.keys() == ["enter"] and int(verbs0["enter"]) >= 6, "before the welcome the door says one thing, from as far as it speaks", verbs0)
+	var bed0 := await _bed_words()
+	_ok("OW6", own and verbs0.is_empty() and bed0 == "", "before the welcome the open door has no verb, and no bed is offered past Marta", [own, verbs0, bed0])
 
 	var h0 := v.atmosphere_rig.get_hour()
 	v.atmosphere_rig.set_hour(19.0, true)
 	var dusk := await _verbs()
+	var bed1 := await _bed_words()
 	v.atmosphere_rig.set_hour(h0, true)
-	_ok("OW6a", dusk.has("rest"), "from dusk, when rooms are let, a tired man may ask for a bed, welcomed or not", dusk)
+	_ok("OW6a", dusk.is_empty() and bed1 != "", "from dusk, when rooms are let, a tired man may ask for a bed, welcomed or not", [dusk, bed1])
 
 	o = v.get_node("ValleyOrientation") as ValleyOrientation
 	o.line().set_fact(0, "spoke")
 	var verbs1 := await _verbs()
-	_ok("OW6b", verbs1.has("enter") and verbs1.has("rest"), "after it a bed can be asked for at the step again (this is what OW6 would see)", verbs1)
+	var bed2 := await _bed_words()
+	_ok("OW6b", verbs1.is_empty() and bed2 != "", "after it a bed can be asked for by day again (this is what OW6 would see)", [verbs1, bed2])
 	var l := o.line()
 	_ok("OW3a", l.is_welcomed(0), "Marta has welcomed him", l.current_step_id(0))
 	var met := l.first_met(0)

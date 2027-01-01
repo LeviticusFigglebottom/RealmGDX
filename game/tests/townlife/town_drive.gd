@@ -196,6 +196,42 @@ func go_to(b: Dictionary) -> void:
 	await run_to(stand, p)
 
 
+## At the Flagon of a new journey the house answers at its bar (TownLife.asked_at_its_bar): he greets Marta once, stands at the bar's end
+## where the bed is let, and E opens ValleyRest's card. True when that card is up.
+func bar_card() -> bool:
+	var rq := ValleyRest.of(v)
+	for _i in 4:
+		if not await LJ.stand_for_rest(tree, v, 4):
+			continue
+		await press(&"interact")
+		await frames(4)
+		if rq.card_open():
+			return true
+		await press(&"ui_cancel")             # whoever stood nearer had the key
+		await frames(30)
+	return false
+
+
+## A row of the bar's card, by its own button's signal: "sleep", "wait_dusk", "house", "leave". False when it is not there or shut.
+func bar_row(id: String) -> bool:
+	var rq := ValleyRest.of(v)
+	if not rq.card_open() or not rq.card_choices.any(func(c: Dictionary) -> bool: return String(c["id"]) == id and bool(c.get("enabled", true))):
+		return false
+	rq._card.choice_selected.emit(id)
+	await frames(6)
+	return true
+
+
+## The page of business `b`, opened as a player does: E at its door, or at the Flagon's bar and there the row for the rest of the house.
+func open_house(b: Dictionary) -> bool:
+	var tl := ValleyLife.of(v).provider("townlife") as TownLife
+	if TownLife.asked_at_its_bar(v, b):
+		return await bar_card() and await bar_row("house") and tl.card_open()
+	await go_to(b)
+	await press(&"interact")
+	return tl.card_open() and String(tl._talk.get("bid", "")) == String(b["bid"])
+
+
 func card_ids() -> PackedStringArray:
 	return LJ.card_ids(v)
 

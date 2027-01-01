@@ -1403,6 +1403,8 @@ $godotSuites = @(
     @{ Name = "test_dead_in_quests"; Script = "res://tests/playtest3/test_dead_in_quests.gd" },
     @{ Name = "test_dead_teachers"; Script = "res://tests/playtest3/test_dead_teachers.gd" },
     @{ Name = "test_first_evening_keys"; Script = "res://tests/playtest3/test_first_evening_keys.gd" },
+    @{ Name = "test_first_evening_old_room"; Script = "res://tests/playtest3/test_first_evening_old_room.gd" },
+    @{ Name = "test_first_ten_minutes_hall"; Script = "res://tests/slice_ws2/test_first_ten_minutes_hall.gd" },
     @{ Name = "test_talk_named"; Script = "res://tests/people_p4/test_talk_named.gd" },
     @{ Name = "test_look_choices"; Script = "res://tests/people_p4/test_look_choices.gd" },
     @{ Name = "test_talk_scenes"; Script = "res://tests/people_p4/test_talk_scenes.gd" },

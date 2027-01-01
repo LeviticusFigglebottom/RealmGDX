@@ -328,6 +328,8 @@ func _night() -> int:
 		if _hour() < eve - 0.5 and _hour() > 5.0:
 			ValleyOrientation.pass_minutes(v, posmod(roundi(eve * 60.0) - ValleyOrientation.visible_minute(v), 1440))     # he waits for the evening (the wait's own rule)
 			await _frames(20)
+		if TownLife.asked_at_its_bar(v, b):                     # at home the Flagon lets its bed at the bar's end, and its supper is a row of that card
+			return await _night_at_the_bar(b, p0, day)
 		await D.go_to(b)
 		await D.press(&"interact")
 		await D.frames(3)
@@ -371,6 +373,31 @@ func _night() -> int:
 	if TownLife.today(v) == day and _hour() > 12.0:
 		return -1
 	return p0 - _purse()
+
+
+## Supper and the bed at the end of Marta's bar, in the hall a new journey has. Copper paid, -1 when he found no bed.
+func _night_at_the_bar(b: Dictionary, p0: int, day: int) -> int:
+	if await D.open_house(b):
+		await D.click("buy")
+		var food := _least(b, "eat")
+		if food[0] != "":
+			await D.click(food[0])
+		await D.click("back")
+		await D.click("leave")
+	if tl.card_open():
+		await D.press(&"ui_cancel")
+	var up: bool = await D.bar_card()
+	var ids := ValleyRest.of(v).choice_ids()
+	if not up or not await D.bar_row("sleep"):
+		print("    no bed at the bar: card %s %s, %.1f h, purse %d, '%s'" % [up, str(ids), _hour(), _purse(), v.interact_prompt()])
+		await D.press(&"ui_cancel")
+		return -1
+	for _i in 1200:
+		if TownLife.today(v) != day or _hour() < 12.0:
+			break
+		await _frames(1)
+	await D.frames(20)
+	return p0 - _purse() if TownLife.today(v) != day or _hour() < 12.0 else -1
 
 
 func _run() -> void:

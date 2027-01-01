@@ -40,6 +40,8 @@ func _biz_of_kind(tl: TownLife, v: LivingValley, kind: String) -> Dictionary:
 
 ## Walks to a business's door and faces it (player commands: the walk and the facing).
 func _go(_v: LivingValley, b: Dictionary) -> void:
+	if D.v.player_actor.global_position.y - float(FlagonDoor.of(D.v).entry().get("floor_y", -INF)) > 1.5:      # he woke upstairs: as the shared journeys do, set down in the taproom
+		await LJ.stand_for_rest(self, D.v, 1)
 	await D.go_to(b)
 
 
@@ -78,74 +80,49 @@ func _run() -> void:
 	_gate("TJ4", Array(ids).has("leave") and (not shut or not Array(ids).has("buy")), "interact opens its card%s" % (" (shut: nothing for sale)" if shut else ""), str(ids))
 	LJ.press_card(v, "leave")
 	await process_frame
-	# ---- a night's sleep (the inn's bed when the inn is in; else the Flagon's room by its door)
+	# ---- a night's sleep at the Flagon, in the hall a new journey has: its bed is let at the bar's end, and the rest of the house is a row
+	# of that card. (Until 1 January this walked to the old door, where the dice table has the key now.)
 	var inn := _biz_of_kind(tl, v, "inn")
+	var rq := ValleyRest.of(v)
+	var at_bar := not inn.is_empty() and TownLife.asked_at_its_bar(v, inn)
+	_gate("TJ5f", at_bar, "the town's inn is the Flagon, and it answers at its own bar", str(inn.get("name", "no inn")))
 	var t0 := TownLife.now_min(v)
 	var slept := false
-	if not inn.is_empty():
-		if not ValleyOrientation.may_sleep(v):      # by day the beds are shut and say when; then the wait key, until dusk
-			for i in 8:                     # whoever stands about the door may have the key: his card is shut, and a step aside
-				await _go(v, inn)
-				if i > 0:
-					var at: Vector3 = inn["pos"]
-					await D.run_to(at + (v.player_actor.global_position - at).rotated(Vector3.UP, 0.35 * i * (1 if i % 2 == 1 else -1)), at)
-				var words := LJ.prompt(v)
-				await D.press(&"interact")
-				await D.frames(2)
-				if tl.card_open() and String((tl._talk as Dictionary).get("bid", "")) == String(inn["bid"]):
-					break
-				print("  at the inn's door the key was: %s" % words)
-				await D.click("leave")
-				await D.frames(30)
-			var bed_row: Array = (tl.last_card["choices"] as Array).filter(func(c: Dictionary) -> bool: return String(c["id"]) == "beds")
-			_gate("TJ5a", bed_row.size() == 1 and not bool(bed_row[0]["enabled"]) and String(bed_row[0]["hint"]).contains("dusk"), "the inn's first page has a row for a bed, shut by day with the reason", str(bed_row))
+	if at_bar:
+		if not ValleyOrientation.may_sleep(v):      # by day the beds are shut and say when; then "until dusk" on the same card
+			var up: bool = await D.bar_card()
+			var day_card: Dictionary = rq.card_spec()
+			_gate("TJ5a", up and not rq.choice_ids().has("sleep") and String(day_card["body"]).contains(ValleyRest.clock_text(ValleyOrientation.SLEEP_FROM_HOUR * 60)),
+				"by day the bar lets no bed and says from when", "%s | %s" % [str(rq.choice_ids()), day_card["body"]])
+			var house: bool = await D.bar_row("house")
 			LJ.press_card(v, "buy")
 			await process_frame
-			var beds: Array = (tl.last_card["choices"] as Array).filter(func(c: Dictionary) -> bool: return (TownModel.row_of(inn, String(c["id"]).trim_prefix("buy:")).get("use", {}) as Dictionary).has("sleep"))
-			_gate("TJ5d", beds.is_empty(), "no bed stands among the wares", str(beds))
+			var wares: Array = tl.last_card.get("choices", []) as Array
+			var beds: Array = wares.filter(func(c: Dictionary) -> bool: return TownModel.sleeps(TownModel.row_of(inn, String(c["id"]).trim_prefix("buy:")).get("use", {})))
+			_gate("TJ5d", house and wares.any(func(c: Dictionary) -> bool: return String(c["id"]).begins_with("buy:")) and beds.is_empty(), "the rest of the house is a row away: its wares, and no bed among them", str(wares.map(func(c: Dictionary) -> String: return String(c["id"]))))
 			var by_day := tl.buy(v, inn, "common_bed")
 			_gate("TJ5e", not bool(by_day["ok"]) and String(by_day["text"]).contains("dusk"), "and by day (%.1f h) none is let by any way" % TownLife.hour_of(v), str(by_day))
 			LJ.press_card(v, "back")
 			await process_frame
 			LJ.press_card(v, "leave")
 			await process_frame
-			await D.press(&"rest_wait")
-			await process_frame
-			if ValleyRest.of(v).card_open():
-				ValleyRest.of(v)._card.choice_selected.emit("wait_dusk")
-			else:
-				_gate("TJ5w", false, "the wait key opens its card", LJ.prompt(v))
-			for _i in 6:
-				await process_frame
+			var waited: bool = await D.bar_card() and await D.bar_row("wait_dusk")
+			_gate("TJ5w", waited and ValleyOrientation.may_sleep(v), "the same card has him wait until dusk", "%.1f h" % TownLife.hour_of(v))
 		t0 = TownLife.now_min(v)
-		await _go(v, inn)
-		await D.press(&"interact")
-		for id: String in LJ.card_ids(v):
-			if id.begins_with("act:") and (id.contains("bed") or id.contains("room") or id.contains("sleep")):
-				slept = LJ.press_card(v, id)
+		var m_bed := _money(v)
+		var rate := int(s.surfaces.room_rate(&"sunken_flagon", slot))
+		var asked: bool = await D.bar_card()
+		var ids_bar := rq.choice_ids()
+		slept = asked and await D.bar_row("sleep")
+		_gate("TJ5b", slept, "after dusk the card has the bed", str(ids_bar))
+		for _i in 1200:
+			if TownLife.now_min(v) > t0 + 300.0:
 				break
-		var by_row := false
-		if not slept:
-			by_row = LJ.press_card(v, "beds")      # as the door's own words promise: "Take a room at"
 			await process_frame
-			var other: Array = Array(LJ.card_ids(v)).filter(func(i: String) -> bool: return i.begins_with("buy:") and not (TownModel.row_of(inn, i.substr(4)).get("use", {}) as Dictionary).has("sleep"))
-			_gate("TJ5b", by_row and other.is_empty(), "\"A bed for the night\" shows the beds and nothing else", str(LJ.card_ids(v)))
-			for id: String in LJ.card_ids(v):
-				if id.begins_with("buy:") and (TownModel.row_of(inn, id.substr(4)).get("use", {}) as Dictionary).has("sleep"):
-					slept = LJ.press_card(v, id)
-					break
-			await process_frame
-			var woke := TownLife.woke_words(v, inn)
-			_gate("TJ5c", slept and not tl.card_open() and woke != "" and not woke.contains("{"), "he wakes in his bed and not on the price list: %s" % woke, "card open" if tl.card_open() else "")
-		await process_frame
-		LJ.press_card(v, "back")
-		await process_frame
-		LJ.press_card(v, "leave")
-		await process_frame
-	for _i in 4:
-		await process_frame
+		await D.frames(30)
+		_gate("TJ5c", slept and not rq.card_open() and not tl.card_open() and _money(v) == m_bed - rate, "one night's price is paid (%d), and he wakes with no card open" % rate, "%d -> %d" % [m_bed, _money(v)])
 	var hour2 := TownLife.hour_of(v)
-	_gate("TJ5", slept and TownLife.now_min(v) > t0 + 300.0 and hour2 >= 6.5 and hour2 < 9.0, "a night's sleep: the player wakes at %.1f h" % hour2, "the inn's bed")
+	_gate("TJ5", slept and TownLife.now_min(v) > t0 + 300.0 and hour2 >= 6.5 and hour2 < 9.0, "a night's sleep: the player wakes at %.1f h" % hour2, "the bed at the bar")
 	# ---- morning: open; buy bread
 	if TownLife.hour_of(v) < 7.05:                              # first light may come a minute before the shutters go up
 		ValleyLawLife.pass_minutes(v, 10)
@@ -223,13 +200,18 @@ func _run() -> void:
 	# The journey opens on market day in the new worlds: its three visiting traders are test_town_market_day's.
 	mine = mine.filter(func(b: Dictionary) -> bool: return not (TownVisitors.cfg()["order"] as Array).has(String(b["kind"])))
 	for b: Dictionary in mine:
-		await _go(v, b)
 		tried.append(String(b["kind"]))
-		var p2 := LJ.prompt(v)
-		if not p2.contains(String(b["name"])):
-			print("  note: facing %s the HUD says %s" % [String(b["name"]), p2])
-			continue
-		await D.press(&"interact")
+		if TownLife.asked_at_its_bar(v, b):
+			if not await D.open_house(b):
+				print("  note: at the bar of %s the HUD says %s" % [String(b["name"]), LJ.prompt(v)])
+				continue
+		else:
+			await _go(v, b)
+			var p2 := LJ.prompt(v)
+			if not p2.contains(String(b["name"])):
+				print("  note: facing %s the HUD says %s" % [String(b["name"]), p2])
+				continue
+			await D.press(&"interact")
 		var cids := LJ.card_ids(v)
 		var did := false
 		for cid: String in cids:
