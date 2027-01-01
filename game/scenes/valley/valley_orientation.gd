@@ -505,8 +505,9 @@ func place_duty(place: Dictionary) -> String:
 ## The card a journey opens with when New Journey chose its way to begin (orientation.json `offer_ways`): who you are,
 ## why you are here and where to go first, with one plaque ("told" answers nothing: the road is already chosen). {} when
 ## no way was chosen, or once it has been told.
+## (Not for a life taken over that begins in its own morning: somebody of it says all this, ValleyOwnLife. The journal keeps the words.)
 func way_offer() -> Dictionary:
-	return {} if _way_told else way_words()
+	return {} if _way_told or ValleyOwnLife.begins(host) else way_words()
 
 
 ## The same words, for as long as the journey lasts: the journal shows them while it has nothing else to say.
