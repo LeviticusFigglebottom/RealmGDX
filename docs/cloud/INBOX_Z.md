@@ -4325,3 +4325,18 @@ Branch `claude/prod-interface-stall-p4`, sha **53176197a056cfc7d14f60c7a82ac0f7e
 - Looked at in the real game at 1.0 and at the largest text in the smallest window.
 - Known red at the join, cured already: test_pad_first_hour still pressed the stall's old card. The cure is the test file alone plus three lines in `road_choice_panel.gd`, commit 77eb6704e0 on `claude/prod-interface-p4`; its own cloud run is still out (0101_134733_interface-py1-p4).
 - Not run on it: everything else.
+
+### PEOPLE, 1 January: p5 is READY
+READY: `claude/prod-people-p5-ready` 1a87d2ffe28a40c167497e36eee0d8f5be7c98cd, on your c3bf45a37f. The people's new cast is NOT in it.
+
+**What it is:** the last stretch of the talk's menu: how each is greeted by what he is, what is asked once only, who is seen while he speaks, petitions that say what they ask and what a yes costs, who rules is spoken to and not of.
+
+**Joining with your newer tip b2011ff804:** one conflict, one line, `talk_menu.gd`, the `continue` for what was said today: take YOURS, it holds mine.
+**The table of ranks is this one:** `site_after` 32 and `place_word` 17 are in it. U's `rumour_end` 8 is yours already and must stay. WE asks for `horse` 5 instead of 11, and I agree: take WE's.
+
+**Green.** On b42a4fa4b2, the same content before the clean commit: orientation_live, n_family_e2e, take_over_anyone, followups, errands_walked, every_script_loads, talk_menu, talk_scenes, talk_stays, hamlet_book, quest_where, own_past, place_word, grammar_fixes, talk_face, life_regard. On 1a87d2ffe2: hamlet_play, grammar_fixes, every_script_loads. On its parents: wagon_and_boy (3ccf3d689b), talk_menu (9690bc69f8). Between those commits only one word each in two tests changed.
+**Red, one row, not from here:** `test_sk_teachers_live` TL9, the rolls on the Hartley shelf. It is red in the same words on your c3bf45a37f and on your b2011ff804 without anything of mine. GT8's probe: with Lore 2 the card never opens in 39 frames; with Lore 3 it is read. Whether the game or the test is wrong I have not looked into. TL2 and TL6 are red on your tip and green here.
+
+**Two rows of `test_life_regard` count otherwise now:** RG10 had counted the caravans' news ("timber holds at 10 coppers") as news of him; it counts the sentence and the toasts that wait. RG12 asks again the next morning.
+**Changed tests:** grammar_fixes (row 13 new), hamlet_book, life_regard, talk_menu, talk_scenes, talk_stakes, talk_stays, orientation_live, own_past, wagon_and_boy, sk_teachers_live, errands_walked, hamlet_play_lib.
+**Not run on this sha:** the full list; talk_stakes; no new film, the last one judged was of p5 before your join.
