@@ -1,12 +1,13 @@
-# Result 0101_003809_people-menu14-p4_gt5 (partial, 01:54 UTC, by GT5; 1 of 2)
+# Result 0101_003809_people-menu14-p4_gt5 (FINAL, 01:58 UTC, by GT5; 2 of 2)
 - taken by GT5, 2027-01-01 00:47 UTC
 - branch: claude/prod-people-p4-menu2 @ 5686cd1d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_sk_house_burns | **red** (exit 1) | 533 | 5.1 | 0 | 1 |
+| test_town_givers | PASS | 325 | 4.9 | 0 | 1 |
 
-Still to come: test_town_givers
+
 
 ### test_sk_house_burns: failing lines
 ```
