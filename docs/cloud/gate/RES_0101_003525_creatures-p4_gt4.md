@@ -1,8 +1,10 @@
-# Result 0101_003525_creatures-p4_gt4 (part, 00:42 UTC, 3 to come)
+# Result 0101_003525_creatures-p4_gt4 (FINAL)
 - branch: claude/prod-creatures-tells-p4; run on 8a0a1a52; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
 
 **test_lord_strokes on 8a0a1a52: 37 green, 3 red, and no SCRIPT ERROR at all (1,880 on 446bd15e): the clash of names is cured.** The three reds are the same as before, with the same numbers, all LS2 with "higher false": prism_drake (0.60, 0.59), rot_hulk (0.61, 0.57), draugr (0.52, 0.65): the two blows differ in outline, but the one to be parried does not stand higher. All lines asked for are below.
+
+test_lord_bodies, test_person_foe, test_every_script_loads: superseded by 0101_004421_creatures-p4, see there (4119b419).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -113,5 +115,3 @@ MET the seven: { "blight_source as plague_lord in blight": 7, "smuggler_queen as
 MET twelve worlds of country 4, 144 mouths: { "blight_source": 7, "naga_oracle": 11, "house_founder": 20, "grey_lady": 4, "forge_thrall": 5, "barrow_king": 19, "pillar_troll": 15, "bog_hag": 9, "roost_dragon": 12, "flood_spirit": 3, "bone_lich": 12, "smuggler_queen": 6, "thorn_queen": 5, "basilisk": 1, "rime_wight": 3, "goblin_warchief": 2, "singing_drake": 3, "cult_hierophant": 3, "gaoler": 1, "den_mother": 2, "deep_serpent": 1 }
 MET the seven: { "blight_source as plague_lord in blight": 7, "smuggler_queen as smugglers in smugglers_cove": 6, "singing_drake as prism_drake in geode": 3, "gaoler as bandit in oubliette": 1 }
 ```
-
-To come: test_lord_bodies, test_person_foe, test_every_script_loads
