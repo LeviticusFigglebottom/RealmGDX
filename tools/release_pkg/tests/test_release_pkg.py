@@ -365,6 +365,12 @@ def test_build_windows_release_script_exists_and_clean() -> None:
     assert "[switch]$SmokeTest" in content
     assert "test_exported_exe_smoke.ps1" in content
 
+    # One word in the pack and in the data folder: written before the export, taken away after it, and before the manifest.
+    page = (TOOLS_DIR.parent.parent / "game" / "scenes" / "first_page.gd").read_text(encoding="utf-8")
+    assert 'const STAMP := "data_stamp.txt"' in page
+    assert content.index("WriteAllText($packStamp") < content.index("--export-release $PresetName") < content.index("Remove-Item -LiteralPath $packStamp")
+    assert content.index('"data_stamp.txt"), $dataStamp') < content.index("Write-Sha256Manifest -StageDir")
+
     # HOW_TO_PLAY.txt and PLAY_REALMGDX.bat must be staged BEFORE Write-Sha256Manifest
     manifest_pos = content.index("Write-Sha256Manifest -StageDir")
     assert content.index("HOW_TO_PLAY.txt") < manifest_pos

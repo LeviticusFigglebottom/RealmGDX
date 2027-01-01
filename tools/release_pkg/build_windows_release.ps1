@@ -141,6 +141,19 @@ function Write-Sha256Manifest {
     return $lines.Count
 }
 
+# One word for a data folder: the hash of its files' names and hashes. It goes into the pack and beside the data, and the game's first page
+# compares the two (game/scenes/first_page.gd): a new build unpacked over an old one says so instead of falling.
+function Get-DataStamp {
+    param([string]$DataDir)
+    $dataRoot = (Resolve-Path -LiteralPath $DataDir).Path
+    $sum = (@(Get-ChildItem -LiteralPath $dataRoot -Recurse -File -Force |
+        Where-Object { $_.Name -ne "data_stamp.txt" -and $_.FullName -notmatch "__pycache__" -and $_.Extension -notin @(".pyc", ".tmp") } |
+        ForEach-Object { $_.FullName.Substring($dataRoot.Length + 1).Replace("\", "/") + " " + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }) |
+        Sort-Object) -join "`n"
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    return ([System.BitConverter]::ToString($sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($sum))) -replace "-", "").ToLowerInvariant()
+}
+
 function Test-Sha256Manifest {
     param(
         [string]$StageDir,
@@ -301,7 +314,10 @@ if ($LASTEXITCODE -ne 0) {
 
 $exePath = Join-Path $OutDir "RealmGDX.exe"
 $usualAppData = $env:APPDATA
+$dataStamp = Get-DataStamp -DataDir $dataDir
+$packStamp = Join-Path $gameDir "data_stamp.txt"
 try {
+    [System.IO.File]::WriteAllText($packStamp, $dataStamp)
     $env:APPDATA = $exportAppData
     if ($effectiveMode -eq "release") {
         & $godot --headless --path $gameDir --export-release $PresetName $exePath
@@ -309,6 +325,7 @@ try {
         & $godot --headless --path $gameDir --export-debug $PresetName $exePath
     }
 } finally {
+    Remove-Item -LiteralPath $packStamp -Force -ErrorAction SilentlyContinue
     $env:APPDATA = $usualAppData
     if ($exportAppData -ne $usualAppData) {
         Remove-Item -LiteralPath $exportAppData -Recurse -Force -ErrorAction SilentlyContinue
@@ -330,6 +347,11 @@ Copy-Item -LiteralPath $dataDir -Destination $stagedData -Recurse -Force
 Get-ChildItem -LiteralPath $stagedData -Recurse -Force -ErrorAction SilentlyContinue |
     Where-Object { $_.Name -eq "__pycache__" -or $_.Extension -in @(".pyc", ".tmp") } |
     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+
+if ((Get-DataStamp -DataDir $stagedData) -ne $dataStamp) {
+    throw "The data folder changed while the package was built; build it again."
+}
+[System.IO.File]::WriteAllText((Join-Path $stagedData "data_stamp.txt"), $dataStamp)
 
 # Ensure native C++ Chronicle and realm_voxel DLLs are present beside RealmGDX.exe
 $binDir = Join-Path $gameDir "bin"
@@ -379,6 +401,7 @@ $requiredStaged = @(
     "HOW_TO_PLAY.txt",
     "PLAY_REALMGDX.bat",
     "MANIFEST.sha256",
+    "data\data_stamp.txt",
     "data\config\schema.json",
     "data\config\client_prefs.json",
     "data\input\actions.json",

@@ -10,6 +10,8 @@ extends SceneTree
 ##   F7  the program told to end while the page reads (quit, a limit of frames): it ends by itself with 0, once the reading is done
 ##   F8  the ways a player has to leave keep nobody waiting: from the window's cross on the page, and from the menu's Quit behind it,
 ##       to the program's end at most five seconds
+##   F9  a data folder with another build's stamp, or none: the page says so and reads nothing; with the same stamp it goes on
+## plant=anystamp: the page does not compare (F9 red).
 ## plant=slow: the cross waits for the reading too (F8 red). plant=quit: that second program goes the engine's own way out before the page can wait (F6 red: it falls).
 ## plant=plain: read in the plain way, as the program's first scene was (F2 red).
 ## godot --headless --path game --script res://tests/perf/test_first_page.gd -- --saves-root=<dir> --prefs-dir=<dir> [only=F2: without the other programs]
@@ -67,6 +69,26 @@ func _close_me() -> void:
 		root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
 
 
+func _stamps() -> void:
+	var dir := ProjectSettings.globalize_path("user://first_page_stamps")
+	DirAccess.make_dir_recursive_absolute(dir.path_join("data"))
+	var got := []
+	for both: Array in [["one", "two"], ["one", ""], ["one", "one"], ["", "two"]]:
+		for i in 2:
+			var at := dir.path_join(["data_stamp.txt", "data/data_stamp.txt"][i])
+			DirAccess.remove_absolute(at)
+			if both[i] != "":
+				var f := FileAccess.open(at, FileAccess.WRITE)
+				f.store_string(both[i])
+				f.close()
+		var p: Node = (load(SCRIPT) as GDScript).new()
+		p.set(&"pack_stamp", dir.path_join("data_stamp.txt"))
+		p.set(&"data_dir", dir.path_join("data"))
+		got.append(not bool(p.call(&"_data_fits")) and not "plant=anystamp" in OS.get_cmdline_user_args())
+		p.free()
+	_say("F9", got == [true, true, false, false], "another stamp, none, the same, a game without one: refused %s" % [got])
+
+
 ## F6, F7, F8: programs of their own.
 func _programs() -> void:
 	var t0 := Time.get_ticks_msec()
@@ -115,6 +137,7 @@ func _run() -> void:
 
 	root.size = Vector2i(1600, 900)                  # a headless window has no size, and an event is turned by its size
 
+	_stamps()
 	var page := (load(PAGE) as PackedScene).instantiate()
 	root.add_child(page)
 	if "plant=plain" in OS.get_cmdline_user_args():

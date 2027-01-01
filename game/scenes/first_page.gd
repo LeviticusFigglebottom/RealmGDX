@@ -8,6 +8,9 @@ extends CanvasLayer
 const LAUNCHER := "res://scenes/launcher.tscn"
 const ALL_STAND := "res://core/workers_end.gd"
 const WORDS := "res://ui/strings/en_ui.json"
+## The package's build writes one word into the pack and the same into the data folder beside the game (build_windows_release.ps1). A new build
+## unpacked over an old one, or half of one, has two: the game would fall on it later without a word. From source there is none.
+const STAMP := "data_stamp.txt"
 const GROUND := Color(0.055, 0.045, 0.04)
 const INK := Color(0.93, 0.87, 0.74)
 const GOLD := Color(0.72, 0.55, 0.28)
@@ -17,6 +20,9 @@ var _light: ColorRect
 var _rule: ColorRect
 var _asked := false
 var _t := 0.0
+var pack_stamp := "res://" + STAMP
+var data_dir := ""             # (a test's own)
+var refused := false           # the data folder is another build's: said on the page, and nothing is read
 var _stands := 0               # the launcher is in: pictures of it this page has lain over
 
 
@@ -45,6 +51,22 @@ func _ready() -> void:
 	_light.size = Vector2(90, 2)
 	_rule.add_child(_light)
 	col.add_child(_line(String(said.get("menu.a_realm_that_remembers_what", "")), "res://fonts/EBGaramond-Italic.ttf", 20, Color(INK, 0.7)))
+	refused = not _data_fits()
+	if refused:
+		_rule.hide()
+		var why := String(said.get("menu.another_data_folder", "The data folder belongs to another version of the game."))      # l10n: ok (as above)
+		col.add_child(_line(why, "res://fonts/EBGaramond-Italic.ttf", 26, INK))
+		printerr("FIRST PAGE: ", why)
+		if DisplayServer.get_name() == "headless":
+			get_tree().quit(1)
+
+
+func _data_fits() -> bool:
+	if not FileAccess.file_exists(pack_stamp) or (data_dir == "" and OS.get_environment("REALM_DATA_DIR") != ""):
+		return true
+	var dir := data_dir if data_dir != "" else OS.get_executable_path().get_base_dir().path_join("data")
+	var at := dir.path_join(STAMP)
+	return FileAccess.file_exists(at) and FileAccess.get_file_as_string(at).strip_edges() == FileAccess.get_file_as_string(pack_stamp).strip_edges()
 
 
 func _line(words: String, font: String, px: int, ink: Color) -> Label:
@@ -85,6 +107,10 @@ func _process(dt: float) -> void:
 		_stands += 1
 		if _stands > 3:
 			queue_free()
+		return
+	if refused:
+		if Input.is_action_just_pressed(&"ui_cancel") or Input.is_action_just_pressed(&"ui_accept"):
+			get_tree().quit(1)
 		return
 	_t += minf(dt, 0.05)
 	_light.position.x = (RULE_W + 90.0) * fposmod(_t * 0.45, 1.0) - 90.0

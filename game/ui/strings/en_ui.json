@@ -4178,6 +4178,7 @@
     "menu.dec": "Dec",
     "menu.realm": "REALM",
     "menu.a_realm_that_remembers_what": "A realm that remembers what happened in it.",
+    "menu.another_data_folder": "The folder named data beside the game belongs to another version of it.\nUnpack the whole package into an empty folder and start the game from there.\nYour journeys are kept elsewhere and are safe.",
     "menu.new_journey": "New Journey",
     "menu.load_journey": "Load Journey",
     "menu.quit_2": "Quit",
