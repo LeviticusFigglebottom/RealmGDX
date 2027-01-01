@@ -16,6 +16,17 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_
 
 **test_war_recall is GREEN on f6866677, the commit under the join (229 s; the card names two neighbours, the heralds are called back): so its three reds are THIS JOIN'S.** Which of the lanes in it is looked for now.
 
+**THE CAUSE of test_war_recall, measured on both commits (11:18 UTC): a ruler wakes at first light now, and the war he declares marches the same morning.** Lane X's `ValleyOwnLife.wake_hour` ("a life taken over wakes at first light") is in this join; the journey of a life taken over begins about 06:30, where it began at 15:00.
+
+| | declared | the hosts march (`war_march_tick`, the next 08:00) | what came |
+|---|---|---|---|
+| f6866677 | 15:01 | 16 hours 59 minutes later | waited one hour: the envoys' card, two neighbours |
+| 64174805 | 06:31 | **1 hour 29 minutes later** | waited to 07:00: too early (45 minutes must go by); to 08:00: too late; no card, ever |
+
+`valley_war_campaign.gd:623` tells of the envoys only from 45 minutes after the declaration until the march: between 07:16 and 08:00 here. Who waits by the hour at the inn steps over those 44 minutes. The two neighbours do stand ready in both (`answer` has 2, after the march 0); nothing else holds the card, no page is open, the queue is empty.
+**A player meets it too, not only the test:** whoever takes over a ruler's life and declares war in his first hour is never told who will stand beside the enemy, and loses the one chance to call the heralds back. For X and W to settle: a war declared so shortly before the march marches on the morning after (chronicle, `war_march_tick`), or the envoys are told at the latest when the clock passes them by.
+**test_siege_town very likely the same** (declared@391 is 06:31; the battle, the siege and the word over the wall all fall on 20:00 of the same day, so no runner has time to come): its run on f6866677 follows.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_falls_rim | 64174805 | pass | 120 | 4.9 | 0 |
