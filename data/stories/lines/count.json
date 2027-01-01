@@ -606,11 +606,11 @@
         {
           "do": "proclaim",
           "title": "Said at the watch fire",
-          "text": "The count is sixty-two. Who can't fetch may be fetched for, by daylight. That has always been so. It has now been said."
+          "text": "The count is sixty-two. Who can't fetch may be fetched for, by daylight. That has always been so. It has now been said.", "short": "Who can't fetch a log may have it fetched."
         },
         {
           "do": "rumour",
-          "text": "They found the one from {home} in the deep wood, still holding the log."
+          "text": "They found the one from {home} in the deep wood, still holding the log.", "short": "The lost one of {home} was found in the deep wood."
         }
       ]
     },
@@ -675,11 +675,11 @@
         {
           "do": "proclaim",
           "title": "Said at the watch fire",
-          "text": "Sixty-three. The odd one is the stranger, and is to have a place."
+          "text": "Sixty-three. The odd one is the stranger, and is to have a place.", "short": "The count is sixty-three with the stranger in it."
         },
         {
           "do": "rumour",
-          "text": "At {home} a stranger laid a log for somebody else and went and stood in the dark. They broke all the rest in half."
+          "text": "At {home} a stranger laid a log for somebody else and went and stood in the dark. They broke all the rest in half.", "short": "A stranger laid a log at {home} for somebody else."
         },
         {
           "do": "song",
@@ -753,11 +753,11 @@
         {
           "do": "proclaim",
           "title": "Said at the watch fire",
-          "text": "The count is by name, with or without a log. Wood is to be fetched ten together, by daylight. {watch} has the rope."
+          "text": "The count is by name, with or without a log. Wood is to be fetched ten together, by daylight. {watch} has the rope.", "short": "The count goes by name, with or without a log."
         },
         {
           "do": "rumour",
-          "text": "They've stopped counting logs at {home}. They go round and look at everybody."
+          "text": "They've stopped counting logs at {home}. They go round and look at everybody.", "short": "They have stopped counting logs at {home}."
         }
       ]
     },
@@ -827,11 +827,11 @@
         {
           "do": "proclaim",
           "title": "Said at the watch fire",
-          "text": "One log, one name. {lost} is home, who went out after a goat. Nobody is to go out after goats."
+          "text": "One log, one name. {lost} is home, who went out after a goat. Nobody is to go out after goats.", "short": "{lost} is home after going out for a goat."
         },
         {
           "do": "rumour",
-          "text": "Somebody from {home} was out all night in the deep wood after a brown goat with a bell. They never got it."
+          "text": "Somebody from {home} was out all night in the deep wood after a brown goat with a bell. They never got it.", "short": "Somebody at {home} was out all night for a goat."
         }
       ]
     },
@@ -895,7 +895,7 @@
         },
         {
           "do": "rumour",
-          "text": "Somebody came home alive to {home}. It ought to have been a feast. They all went home early."
+          "text": "Somebody came home alive to {home}. It ought to have been a feast. They all went home early.", "short": "Somebody came home to {home}, and nobody feasted."
         }
       ]
     },
@@ -965,11 +965,11 @@
         {
           "do": "proclaim",
           "title": "Said at the watch fire",
-          "text": "{lost} is home. There is no wood. Whoever has a stick is to bring it, and there's singing."
+          "text": "{lost} is home. There is no wood. Whoever has a stick is to bring it, and there's singing.", "short": "{lost} is home, and there is no wood left."
         },
         {
           "do": "rumour",
-          "text": "There was a light over {home} that you could see for two days' walk. It was for somebody with a bad foot."
+          "text": "There was a light over {home} that you could see for two days' walk. It was for somebody with a bad foot.", "short": "A light at {home} was seen two days' walk away."
         },
         {
           "do": "song",
@@ -1029,11 +1029,11 @@
         {
           "do": "proclaim",
           "title": "Said at the watch fire",
-          "text": "A board has been put up for {lost}. One log is laid each evening for that number."
+          "text": "A board has been put up for {lost}. One log is laid each evening for that number.", "short": "A log is laid each evening for {lost}."
         },
         {
           "do": "rumour",
-          "text": "They put a board up at {home}, on the third dusk. The one who lives by the wood says it was still counting."
+          "text": "They put a board up at {home}, on the third dusk. The one who lives by the wood says it was still counting.", "short": "They put a board up at {home} on the third dusk."
         }
       ]
     },
@@ -1089,11 +1089,11 @@
         {
           "do": "proclaim",
           "title": "Said at the watch fire",
-          "text": "A board has been put up for {lost}. Whoever knows a thing is to say it, however small it is, and to say it that evening."
+          "text": "A board has been put up for {lost}. Whoever knows a thing is to say it, however small it is, and to say it that evening.", "short": "A board is up for {lost}, so say what you know."
         },
         {
           "do": "rumour",
-          "text": "They put a board up at {home}. It turned out that they'd all known a bit."
+          "text": "They put a board up at {home}. It turned out that they'd all known a bit.", "short": "{home} put a board up, and all had known a bit."
         }
       ]
     }

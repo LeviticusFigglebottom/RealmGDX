@@ -178,7 +178,7 @@
     "strike": {
      "text": "Go in now, before they do.",
      "hint": "You'd have the crossing, and the weir behind it. {across} is in your way, and you know by now who that is.",
-     "result": "{file}'s arm comes down, because you have gone. Everybody goes, because somebody has."
+     "result": "{file}'s arm comes down, because you have gone. Everybody goes, because somebody has.", "fight": {"won": "{across} lets go, and looks at both hands as if they belonged to somebody else.", "lost": "{across} gets you on the shoulder, hard, and says sorry."}
     },
     "run": {
      "text": "Go home, by the back of the row.",
@@ -309,10 +309,10 @@
    "effects": {
     "6": {
      "title": "Cried under the poles",
-     "text": "The crossing is held, and the weir with it. The row is to have a skin of berry-water."
+     "text": "The crossing is held, and the weir with it. The row is to have a skin of berry-water.", "short": "The crossing is held, and the weir with it."
     },
     "7": {
-     "text": "{home} has taken the stone crossing. The one who led the others will limp."
+     "text": "{home} has taken the stone crossing. The one who led the others will limp.", "short": "{home} has taken the stone crossing."
     },
     "8": {
      "text": "Who tied the knot and who holds the stone? There's nobody dancing over there alone."
@@ -347,10 +347,10 @@
    "effects": {
     "4": {
      "title": "Cried under the poles",
-     "text": "The crossing is lost for now. Foot-wraps may be fetched from the dancing ground."
+     "text": "The crossing is lost for now. Foot-wraps may be fetched from the dancing ground.", "short": "The crossing is lost for now."
     },
     "5": {
-     "text": "They stood at the crossing, {home}, and they were pushed off it. Nobody's dead. There's a great question about some foot-wraps."
+     "text": "They stood at the crossing, {home}, and they were pushed off it. Nobody's dead. There's a great question about some foot-wraps.", "short": "{home} lost the crossing, and nobody died."
     }
    }
   },
@@ -382,10 +382,10 @@
    "effects": {
     "5": {
      "title": "Cried under the poles",
-     "text": "The weir catches nothing. Nobody knows why. Whoever finds a trap is to say so to the chief, and will be asked where it was."
+     "text": "The weir catches nothing. Nobody knows why. Whoever finds a trap is to say so to the chief, and will be asked where it was.", "short": "The weir catches nothing, and nobody knows why."
     },
     "6": {
-     "text": "They stood in the row at the stone crossing, both sides of them, over a weir that had no trap in it."
+     "text": "They stood in the row at the stone crossing, both sides of them, over a weir that had no trap in it.", "short": "They stood at the crossing over a weir with no trap."
     }
    }
   },
@@ -417,10 +417,10 @@
    "effects": {
     "3": {
      "title": "Cried under the poles",
-     "text": "The crossing was not held. The row thanks everybody who came."
+     "text": "The crossing was not held. The row thanks everybody who came.", "short": "The crossing was not held."
     },
     "4": {
-     "text": "They stood nine in the line at {home}, and then they stood eight."
+     "text": "They stood nine in the line at {home}, and then they stood eight.", "short": "{home} had nine in the line, and then eight."
     }
    }
   },
@@ -452,10 +452,10 @@
    "effects": {
     "4": {
      "title": "Cried under the poles",
-     "text": "The weir is burnt. Fish will be dear. It is nobody's fault, and {file} is to come to the chief's lodge about it."
+     "text": "The weir is burnt. Fish will be dear. It is nobody's fault, and {file} is to come to the chief's lodge about it.", "short": "The weir is burnt, and fish will be dear."
     },
     "5": {
-     "text": "The weir by the stone crossing burnt down in the night. Both sides were there with water-skins."
+     "text": "The weir by the stone crossing burnt down in the night. Both sides were there with water-skins.", "short": "The weir by the stone crossing burnt down at night."
     },
     "6": {
      "text": "Whose is the trap that goes down to the sea? It isn't for you and it isn't for me."
@@ -490,10 +490,10 @@
    "effects": {
     "5": {
      "title": "Cried under the poles",
-     "text": "The weir fishes one day for each, and rests on the seventh. The one who stopped first has been fined for it."
+     "text": "The weir fishes one day for each, and rests on the seventh. The one who stopped first has been fined for it.", "short": "The weir fishes one day each and rests the seventh."
     },
     "6": {
-     "text": "They stopped, at the stone crossing. Somebody laid the thing down, and has been fined for it, and everybody has paid."
+     "text": "They stopped, at the stone crossing. Somebody laid the thing down, and has been fined for it, and everybody has paid.", "short": "The one who stopped at the crossing has been fined."
     }
    }
   },
@@ -525,10 +525,10 @@
    "effects": {
     "6": {
      "title": "Cried under the poles",
-     "text": "The weir fishes one day for each. As for the name that was wanted: count them yourself."
+     "text": "The weir fishes one day for each. As for the name that was wanted: count them yourself.", "short": "The weir is shared, one day for each."
     },
     "7": {
-     "text": "A chief sent to {home} for one name, and they sent him the whole town."
+     "text": "A chief sent to {home} for one name, and they sent him the whole town.", "short": "A chief asked {home} for a name and got them all."
     },
     "8": {
      "text": "Who was the first to lay it down? Tie it small, for it's all the ground."
@@ -563,10 +563,10 @@
    "effects": {
     "6": {
      "title": "Cried under the poles",
-     "text": "The weir fishes one day for each. No name is wanted any more."
+     "text": "The weir fishes one day for each. No name is wanted any more.", "short": "The weir is shared, and no name is wanted now."
     },
     "7": {
-     "text": "It was the chief's own man who threw the stone at the crossing. One doesn't say so. One says, mind your wrists."
+     "text": "It was the chief's own man who threw the stone at the crossing. One doesn't say so. One says, mind your wrists.", "short": "The chief's own man threw the stone at the crossing."
     }
    }
   },
@@ -598,10 +598,10 @@
    "effects": {
     "5": {
      "title": "Cried under the poles",
-     "text": "The weir fishes one day for each. {file} has laid down the row."
+     "text": "The weir fishes one day for each. {file} has laid down the row.", "short": "{file} has laid down the row."
     },
     "6": {
-     "text": "The weir's shared out by days, at {home}. It cost them the one who had led the row."
+     "text": "The weir's shared out by days, at {home}. It cost them the one who had led the row.", "short": "Sharing the weir cost {home} its row leader."
     }
    }
   },
@@ -633,10 +633,10 @@
    "effects": {
     "3": {
      "title": "Cried under the poles",
-     "text": "A great victory was won at the stone crossing. The row is thanked, all nine. The drum will be wanted again next summer."
+     "text": "A great victory was won at the stone crossing. The row is thanked, all nine. The drum will be wanted again next summer.", "short": "A great victory was won at the stone crossing."
     },
     "4": {
-     "text": "Forty against nine at the stone crossing! Or ninety. It depends which side of the water you ask."
+     "text": "Forty against nine at the stone crossing! Or ninety. It depends which side of the water you ask.", "short": "It was forty against nine at the crossing, they say."
     },
     "5": {
      "text": "Ninety there were, by the setting sun, and nine there were, and everyone won."
@@ -674,7 +674,7 @@
      "text": "The crossing was not held. The row wants a ninth."
     },
     "4": {
-     "text": "They went down to the stone crossing with eight, {home}. The others counted."
+     "text": "They went down to the stone crossing with eight, {home}. The others counted.", "short": "{home} went down to the stone crossing with eight."
     }
    }
   }

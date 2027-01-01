@@ -573,11 +573,11 @@
         {
           "do": "proclaim",
           "title": "In answer to yours",
-          "text": "{home} has delivered forty loads of stone, seven years early or seven years late. The count is right."
+          "text": "{home} has delivered forty loads of stone, seven years early or seven years late. The count is right.", "short": "{home} has delivered its forty loads of stone."
         },
         {
           "do": "rumour",
-          "text": "The forty loads were cut all along. They'd been lying in the grass for seven years, and nobody at the capital had come for them."
+          "text": "The forty loads were cut all along. They'd been lying in the grass for seven years, and nobody at the capital had come for them.", "short": "The forty loads lay in the grass for seven years."
         },
         {
           "do": "song",
@@ -644,11 +644,11 @@
         {
           "do": "proclaim",
           "title": "In answer to yours",
-          "text": "An error of one word has been found in the register of {home}. The one who found it is to come and explain it."
+          "text": "An error of one word has been found in the register of {home}. The one who found it is to come and explain it.", "short": "One word was wrong in the register of {home}."
         },
         {
           "do": "rumour",
-          "text": "It was one word left out, and the clerk said so to their faces. The wagon didn't go home empty."
+          "text": "It was one word left out, and the clerk said so to their faces. The wagon didn't go home empty.", "short": "The clerk told them one word had been left out."
         }
       ]
     },
@@ -712,11 +712,11 @@
         {
           "do": "proclaim",
           "title": "In answer to yours",
-          "text": "{home} has delivered forty loads of stone in two nights. No other town is to be told how."
+          "text": "{home} has delivered forty loads of stone in two nights. No other town is to be told how.", "short": "{home} gave forty loads of stone in two nights."
         },
         {
           "do": "rumour",
-          "text": "The whole of {home} went up to the quarry by night and carried the stone down in blankets."
+          "text": "The whole of {home} went up to the quarry by night and carried the stone down in blankets.", "short": "{home} fetched stone down by night in blankets."
         },
         {
           "do": "song",
@@ -780,11 +780,11 @@
         {
           "do": "proclaim",
           "title": "In answer to yours",
-          "text": "The forty loads of {home} are forgiven in perpetuity, whereas and notwithstanding."
+          "text": "The forty loads of {home} are forgiven in perpetuity, whereas and notwithstanding.", "short": "The forty loads of {home} are forgiven for ever."
         },
         {
           "do": "rumour",
-          "text": "There's a new order from the capital, and it lets {home} off for ever. Nobody can say when it came."
+          "text": "There's a new order from the capital, and it lets {home} off for ever. Nobody can say when it came.", "short": "A new order lets {home} off for ever."
         }
       ]
     },
@@ -852,11 +852,11 @@
         {
           "do": "proclaim",
           "title": "In answer to yours",
-          "text": "A false order was shown at {home}. The hand has been found. {home} pays for the paper."
+          "text": "A false order was shown at {home}. The hand has been found. {home} pays for the paper.", "short": "{home} has to pay for a false order."
         },
         {
           "do": "rumour",
-          "text": "They took {writer} for a forged order. Look who isn't saying anything."
+          "text": "They took {writer} for a forged order. Look who isn't saying anything.", "short": "They took {writer} for a forged order."
         }
       ]
     },
@@ -915,11 +915,11 @@
         {
           "do": "proclaim",
           "title": "In answer to yours",
-          "text": "The order touching {home} has been carried out. {home} owes nothing."
+          "text": "The order touching {home} has been carried out. {home} owes nothing.", "short": "The order is carried out, and {home} owes nothing."
         },
         {
           "do": "rumour",
-          "text": "{writer} went with the soldiers. {home} is square with the capital, and nobody will look at the green."
+          "text": "{writer} went with the soldiers. {home} is square with the capital, and nobody will look at the green.", "short": "{writer} went with the soldiers."
         }
       ]
     },
@@ -987,11 +987,11 @@
         {
           "do": "proclaim",
           "title": "In answer to yours",
-          "text": "{home} was found asleep. Nine sacks, two mules and a bell are held on account."
+          "text": "{home} was found asleep. Nine sacks, two mules and a bell are held on account.", "short": "{home} slept, and nine sacks and a bell are held."
         },
         {
           "do": "rumour",
-          "text": "{writer} is gone, and nobody saw it. The soldiers took nine sacks and the bell instead."
+          "text": "{writer} is gone, and nobody saw it. The soldiers took nine sacks and the bell instead.", "short": "{writer} is gone, and the soldiers took the bell."
         }
       ]
     },
@@ -1042,11 +1042,11 @@
         {
           "do": "proclaim",
           "title": "In answer to yours",
-          "text": "A paper touching {home} has been lost in the river, with great regret."
+          "text": "A paper touching {home} has been lost in the river, with great regret.", "short": "A paper touching {home} was lost in the river."
         },
         {
           "do": "rumour",
-          "text": "The order was lost in the river. The officer was sorry about it all the way to the inn."
+          "text": "The order was lost in the river. The officer was sorry about it all the way to the inn.", "short": "The officer's order was lost in the river."
         }
       ]
     },
@@ -1100,11 +1100,11 @@
         {
           "do": "proclaim",
           "title": "In answer to yours",
-          "text": "The order touching {home} has been carried out as it is written."
+          "text": "The order touching {home} has been carried out as it is written.", "short": "The order on {home} was carried out as written."
         },
         {
           "do": "rumour",
-          "text": "They read it out and they took {writer}, and that was all. It took less time than the market."
+          "text": "They read it out and they took {writer}, and that was all. It took less time than the market.", "short": "They read it out and they took {writer}."
         }
       ]
     }

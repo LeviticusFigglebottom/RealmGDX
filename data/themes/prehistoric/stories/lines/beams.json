@@ -358,10 +358,10 @@
    "effects": {
     "4": {
      "title": "Said at the first post",
-     "text": "The newest hut stands in the north wall. It is to be called the Gate, and the one who lives in it needn't stand watch, since they do it in their sleep."
+     "text": "The newest hut stands in the north wall. It is to be called the Gate, and the one who lives in it needn't stand watch, since they do it in their sleep.", "short": "The newest hut stands in the north wall."
     },
     "5": {
-     "text": "{home} closed its gap with a hut. The stranger said it, and then everybody had known it all along."
+     "text": "{home} closed its gap with a hut. The stranger said it, and then everybody had known it all along.", "short": "{home} closed its gap with a hut."
     },
     "6": {
      "text": "One for the door and two for the floor, and who's that walking? Count some more."
@@ -396,10 +396,10 @@
    "effects": {
     "4": {
      "title": "Said at the first post",
-     "text": "The north wall is closed, and the sled by the back hut is a sled again."
+     "text": "The north wall is closed, and the sled by the back hut is a sled again.", "short": "The north wall is closed at last."
     },
     "5": {
-     "text": "A wall and a roof in one day, in {home}. There was a roast on a hide."
+     "text": "A wall and a roof in one day, in {home}. There was a roast on a hide.", "short": "{home} put up a wall and a roof in one day."
     }
    }
   },
@@ -431,10 +431,10 @@
    "effects": {
     "4": {
      "title": "Said at the first post",
-     "text": "The north wall is closed. The next wood is for the family by the back hut, and there's a knot tied on it."
+     "text": "The north wall is closed. The next wood is for the family by the back hut, and there's a knot tied on it.", "short": "The next wood is for the family by the back hut."
     },
     "5": {
-     "text": "They cut the twelve beams for the wall. The sled by the back hut has frost on it."
+     "text": "They cut the twelve beams for the wall. The sled by the back hut has frost on it.", "short": "They cut all twelve beams for the wall."
     }
    }
   },
@@ -466,10 +466,10 @@
    "effects": {
     "5": {
      "title": "Said at the first post",
-     "text": "The north gap is to be stood in, two each night, until there's wood. The tally is by the first post."
+     "text": "The north gap is to be stood in, two each night, until there's wood. The tally is by the first post.", "short": "Two must stand in the north gap each night."
     },
     "6": {
-     "text": "They came through the dark at {home}, four of them, and there were people standing in the hole."
+     "text": "They came through the dark at {home}, four of them, and there were people standing in the hole.", "short": "{home} stood in its gap when four came by night."
     },
     "7": {
      "text": "What did you bring to the hole in the wall? A pot, and my mother, and that was all."
@@ -504,10 +504,10 @@
    "effects": {
     "3": {
      "title": "Said at the first post",
-     "text": "Nine dogs were lost in the night. Door-hides are to be tied at dusk until the wall is closed."
+     "text": "Nine dogs were lost in the night. Door-hides are to be tied at dusk until the wall is closed.", "short": "Nine dogs are lost, so tie your door-hides at dusk."
     },
     "4": {
-     "text": "They got in at {home}. There's a door there with marks on the inside."
+     "text": "They got in at {home}. There's a door there with marks on the inside.", "short": "They got in at {home} and left marks on a door."
     }
    }
   },
@@ -539,10 +539,10 @@
    "effects": {
     "5": {
      "title": "Said at the first post",
-     "text": "There will be no wood from {near} this winter. The wall is closed all the same."
+     "text": "There will be no wood from {near} this winter. The wall is closed all the same.", "short": "There will be no wood from {near} this winter."
     },
     "6": {
-     "text": "{near} say that {home} took eight of their trees. {home} says, what trees?"
+     "text": "{near} say that {home} took eight of their trees. {home} says, what trees?", "short": "{near} say {home} took eight of their trees."
     }
    }
   },
@@ -574,10 +574,10 @@
    "effects": {
     "2": {
      "title": "Said at the first post",
-     "text": "The beams have been cut. It was a day late, and everybody is sorry."
+     "text": "The beams have been cut. It was a day late, and everybody is sorry.", "short": "The beams were cut a day late."
     },
     "3": {
-     "text": "There were twelve beams at {home}, and nobody would say what for, until it was dark."
+     "text": "There were twelve beams at {home}, and nobody would say what for, until it was dark.", "short": "Nobody at {home} said what the beams were for."
     }
    }
   }

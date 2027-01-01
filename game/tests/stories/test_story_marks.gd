@@ -4,6 +4,8 @@ extends SceneTree
 ## shared record by code, one after another; he is set down beside each mark and turns to it.
 ##   MK1  no mark stands in a wall, a stall or a tree, on a slope, on a meeting place or on another line's mark
 ##   MK2  the HUD names it to a man who stands before it and looks at it; E opens its words
+##   MK4  what stands about a meeting while it waits ("sight": tents, a cage) stands on open ground too, and is there only as long as the
+##        meeting waits for him; planted: bare places. "find": a sound spot for each ("SIGHT ..."); "sights": only this
 ##   MK3  planted: a mark put inside a house is seen by MK1
 ##   godot --headless --path game --script res://tests/stories/test_story_marks.gd [-- find [only=line,line]]   (exit = failures)
 ##   find: for each line and place without a sound spot prints one that is ("OFF {...}"); only=: these lines alone, the others stay where they are
@@ -28,16 +30,16 @@ func _gate(id: String, ok: bool, what: String, detail: Variant = "") -> void:
 
 
 ## Why a mark of model `prop` cannot stand at `at`, "" when it can. `others`: the other lines' marks.
-func _fault(at: Vector3, prop: String, others: Array) -> String:
+func _fault(at: Vector3, prop: String, others: Array, widest := 1.2) -> String:
 	var size := AiVoxelModels.size_m(prop)
-	var half := clampf(maxf(size.x, size.z) * 0.5, 0.3, 1.2)
+	var half := clampf(maxf(size.x, size.z) * 0.5, 0.3, widest)
 	if p.v.ai_director.residents.nav.box_index_at(Vector2(at.x, at.z), half) >= 0:
 		return "in a house or a stall"
 	for a: String in StoryEngine.anchors().keys():
-		if SP._flat(ValleyStories.anchor_pos(a), at) < 2.1 + half * 0.5:
+		if SP._flat(ValleyStories.anchor_pos(a), at) < (2.1 + half * 0.5 if half <= 1.2 else 1.6 + half):
 			return "on the meeting place %s" % a
 	for o: Vector3 in others:
-		if SP._flat(o, at) < 2.3:
+		if SP._flat(o, at) < maxf(2.3, half + 0.6):
 			return "on another line's mark"
 	var ls: Object = p.v.world.landscape
 	var y := float(ls.ground_y_at(at.x, at.z))
@@ -80,6 +82,59 @@ func _before(at: Vector3, anchor: Vector3) -> String:
 	return pr
 
 
+const WHOLE := 2.5          # half the width of the widest of them (a lock-up is four metres): taken for what it is
+
+
+## MK4: each step's things, looked at where they stand.
+func _sights(e: StoryEngine, vs: ValleyStories, find: bool) -> void:
+	var bad: Array = []
+	var n := 0
+	var marks_: Array = []
+	for lid: String in StoryEngine.line_ids():
+		for m: Dictionary in (StoryEngine.line(lid)["endings"] as Dictionary).values():
+			if m.has("mark"):
+				var ma := ValleyStories.anchor_pos(String(m["mark"]["at"]))
+				marks_.append(Vector3(ma.x + float(m["mark"]["off"][0]), 0.0, ma.z + float(m["mark"]["off"][1])))
+	for lid: String in StoryEngine.line_ids():
+		for sid: String in (StoryEngine.line(lid)["stages"] as Dictionary):
+			var st: Dictionary = StoryEngine.line(lid)["stages"][sid]
+			var here: Array = []
+			if (st.get("sight", []) as Array).is_empty():
+				continue
+			var a := ValleyStories.anchor_pos(String(st["at"]))
+			LJ.stand(p.v, Vector3(a.x, p.v.world.landscape.ground_y_at(a.x, a.z), a.z))
+			await p.idle(0.8)
+			for g: Dictionary in st["sight"]:
+				n += 1
+				var at := Vector3(a.x + float(g["off"][0]), 0.0, a.z + float(g["off"][1]))
+				var why := _fault(at, String(g["prop"]), marks_ + here, WHOLE)
+				if find and why != "":
+					for r: float in [3.0, 3.6, 4.3, 5.0, 6.0, 7.0, 8.0]:
+						for i in 24:
+							var q := a + Vector3(cos(TAU * i / 24.0), 0.0, sin(TAU * i / 24.0)) * r
+							if why != "" and _fault(q, String(g["prop"]), marks_ + here, WHOLE) == "":
+								why = ""
+								at = q
+				if find:
+					print("SIGHT %s.%s %s [%.1f, %.1f] %s" % [lid, sid, g["prop"], at.x - a.x, at.z - a.z, why])
+				if why != "":
+					bad.append([lid, sid, g["prop"], why])
+				here.append(at)
+	# the Crown's cage: there while the step waits for him, gone with it
+	e._begin_run(ValleyStories.snapshot(p.v.session), 0, "crown", e.day)
+	var run := e.run_of(0, "crown")
+	run["state"] = "active"
+	e._enter(0, run, "cage", e.day - 2)
+	var shown := vs.sights(p.v).map(func(g: Dictionary) -> String: return String(g["prop"]))
+	ValleyStories.planted_bare = true
+	var bare := vs.sights(p.v).size()
+	ValleyStories.planted_bare = false
+	e.choose(0, "crown", "allow", {"purse": 0})
+	var later := vs.sights(p.v).filter(func(g: Dictionary) -> bool: return String(g["line"]) == "crown").size()
+	e.runs(0).erase("crown")
+	_gate("MK4", bad.is_empty() and n >= 7 and shown == ["lockup"] and bare == 0 and later == 0, "%d things stand about the meetings on open ground; the cage is there while the boy is in it; planted: bare places" % n, [bad, shown, bare, later])
+
+
 func _run() -> void:
 	p = SP.new(self, "marks")
 	if not await p.boot(11):
@@ -94,6 +149,12 @@ func _run() -> void:
 			only = a.trim_prefix("only=").split(",")
 	var e := StoryEngine.of(p.v.session)
 	var vs: ValleyStories = ValleyLife.of(p.v).provider(ValleyStories.NAME)
+	await _sights(e, vs, find)
+	if "sights" in OS.get_cmdline_user_args():
+		print("story_marks: %d/%d checks pass" % [checks - fails, checks])
+		await p.finish()
+		quit(fails)
+		return
 	var bad: Array[String] = []
 	var unseen: Array[String] = []
 	var spots := {}                                          # "line:anchor" -> Vector3

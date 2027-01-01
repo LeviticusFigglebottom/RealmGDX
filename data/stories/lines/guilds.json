@@ -4,7 +4,9 @@
   "scale": 1,
   "title": "The Guilds and the Knife",
   "summary": "Money, crime and who really runs {home}: the guild and the Knife turn out to be one purse, and the reeve is paid by both.",
-  "lead": {"priority": 45},
+  "lead": {"priority": 45, "goes_on": {"days": 30, "end": "guild_rules"}, "grows": [
+    {"of": "plea:debt", "say": "\"You settled it between {whom} and the one with the loom. They talk about that in the back lane.\" That explains why it was your purse."},
+    {"of": "errand:the_lost_knife", "say": "\"You had that knife off the highroad. The Knife wasn't pleased. It isn't that sort of knife. Still.\""}]},
   "hook": {"told": true, "call": "Something small and cold has just gone into your purse.", "town": ["Mind your purse by the fountain. The little ones have had a bad week. Dues are up.", "I pay the guild so I won't be robbed, and then I pay so the guild won't mind. Don't write that down.", "{pip} was crying behind the smokehouse. When I looked again it was only counting."]},
   "requires": [],
   "material": "forge_iron",
@@ -18,13 +20,25 @@
     "pip": {"rule": "figure:child", "label": "the cutpurse", "no_recast": true,
       "look": {"role": "child", "wealth": "poor"}, "pose": "idle_look"},
     "smith": {"rule": "honest_merchant", "fallback": "figure:townsfolk", "label": "the craftsman", "no_recast": true,
-      "look": {"role": "artisan", "wealth": "poor"}, "holds": "hammer"},
+      "look": {"role": "artisan", "wealth": "poor"}, "holds": "hammer",
+      "about": [
+        {"id": "second", "at": "green", "from": 10, "to": 12, "every": 1, "end": "commune", "say": "{smith} has a new hinge in one hand and a heel of bread in the other. \"The second came round, and nobody with it.\" A bite. \"I keep standing behind the door. You get used to a knock.\""}]},
     "master": {"rule": "merchant", "fallback": "figure:merchant", "label": "the guild master",
-      "look": {"role": "merchant", "wealth": "rich"}},
+      "look": {"role": "merchant", "wealth": "rich"},
+      "about": [
+        {"id": "lamps", "at": "fountain", "from": 10, "to": 12, "every": 1, "end": "guild_rules", "say": "{master} has stopped to look up at a lamp. It has the guild's mark on it. So has the next. \"You see? Lamps.\" A gloved finger counts them down the lane. \"Each house pays for its own, and a little for the hall's.\""},
+        {"id": "fined", "at": "fountain", "from": 10, "to": 12, "every": 1, "end": "justice", "say": "{master} bows to you, not as low as before. \"A dreadful business. I had no idea. I've paid a fine for having no idea.\" The hands are bare. \"One rises again, you know. I've been rising since breakfast.\""},
+        {"id": "friend", "at": "fountain", "from": 10, "to": 12, "every": 2, "after": "g3", "until": "g9", "say": "\"Ah, my capable friend.\" {master} has a ring for every finger and one to spare. \"I never see you in the back lane, of course. Nor you me. It's the light down there. One sees so little.\""},
+        {"id": "first", "at": "fountain", "from": 10, "to": 12, "every": 2, "until": "g3", "say": "{master} is telling two shopkeepers about the lamps that are coming to the back lane. They've heard about the lamps. \"Before winter,\" says {master}. One of them asks which."}]},
     "boss": {"rule": "criminal", "fallback": "figure:criminal", "label": "the Knife",
-      "look": {"role": "criminal", "wealth": "comfortable"}},
+      "look": {"role": "criminal", "wealth": "comfortable"},
+      "about": [
+        {"id": "gloves", "at": "green", "from": 13, "to": 15, "every": 1, "end": "knife_rules", "say": "{boss} has good gloves on, made for somebody with longer fingers. \"I go round by day now. My mother likes it better.\" A baker runs out with a loaf nobody asked for, and runs in again. \"See? Nobody shouted. It's a nice town.\""},
+        {"id": "eggs", "at": "green", "from": 13, "to": 15, "every": 2, "until": "g10", "say": "{boss} is carrying eggs home for an old woman, very carefully. \"My mother. She thinks I'm in barrels.\" The old woman says something about a haircut. Everybody else on the green has found something to look at."}]},
     "reeve": {"rule": "official", "fallback": "figure:official", "label": "the reeve",
-      "look": {"role": "official", "wealth": "comfortable"}},
+      "look": {"role": "official", "wealth": "comfortable"},
+      "about": [
+        {"id": "shutter", "at": "granary", "from": 14, "to": 16, "every": 2, "until": "g8", "say": "{reeve} is looking at a broken shutter as one looks at somebody else's baby. \"I'll write it down.\" It's a short word, whatever it is. \"There's a good deal of wind about, this time of year.\""}]},
     "lord": {"rule": "realm_ruler", "fallback": "figure:ruler", "label": "the lord",
       "look": {"role": "noble", "gear_kit": "noble", "wealth": "rich"}}
   },
@@ -131,7 +145,7 @@
     "because": {"g9": "{master} has set the Knife on you. {boss} is waiting in the back lane after dark, and it's better to go than to be fetched."},
       "choices": [
         {"id": "fight", "text": "Fight. Here.", "hint": "Win and the ledger is yours to read. Lose and you wake in the lock-up.",
-          "fight": {"role": "boss", "hp": 90, "damage": 13, "win": "g7", "lose": "g8"}},
+          "fight": {"role": "boss", "hp": 90, "damage": 13, "win": "g7", "lose": "g8", "won": "{boss} looks at the empty hand as if somebody had robbed it. The two shapes in the doorway have gone home. The ledger is lying in the mud.", "lost": "{boss} wipes the knife on your sleeve, not unkindly. \"A body costs money. The lock-up's free.\" Somebody whistles for the watch."}},
         {"id": "sword", "text": "I've done this for pay. Name a price.", "hidden": true, "needs": {"var": {"past": "sellsword"}},
           "hint": "Your old trade buys you a talk instead of a knife. You will owe the Knife.",
           "result": "{boss} looks at how you stand, and the knife goes away. \"Professional. Lovely. Come and see me properly.\"", "next": "g10"},
@@ -259,7 +273,7 @@
     "guild_rules": {
       "title": "The Scales Hold",
       "text": "{boss}'s lads are taken one by one, quietly, by the watch. The back lane gets lamps at last, with the guild's mark on every one. The second rent stops. The first rent goes up. \"Order,\" says {master}, \"is not cheap.\"",
-      "later": "A year later the lanes are safe and nobody in them can afford a new coat. The guild sets the price of bread, nails and rope. {pip} works for the guild now, carrying a ledger.",
+      "later": "A year later the lanes are safe and nobody in them can afford a new coat. The guild sets the price of bread, nails and rope. {pip} works for the guild now, carrying a ledger.", "later_short": "The lanes are safe, and nobody can afford a coat.",
       "after": {"at": "cottage", "who": "smith", "title": "One Rent",
         "body": "{smith} has a lamp over the door and no customers. \"You can see right down the lane now. You can see there's nobody in it.\" The dues paper is nailed up beside the hinge. \"One rent. That's what we asked for, isn't it? One rent. It's the size of two.\" A shrug. \"Nobody's kicked my door in, mind. I'm grateful. It says there that I'm grateful.\""},
       "town": ["Lamps in the lane, look. Lovely and bright. I can see exactly what I can't afford.", "One lot to pay instead of two. It comes to a bit more than the two did."],
@@ -269,14 +283,14 @@
         {"do": "mood", "by": 3},
         {"do": "mark", "key": "guilds.boss", "value": "master"},
         {"do": "nudge", "on": "master", "trait": "greedy", "by": 1},
-        {"do": "rumour", "text": "{master} cleaned the back lane. Everybody's paying for the soap."},
+        {"do": "rumour", "text": "{master} cleaned the back lane. Everybody's paying for the soap.", "short": "{master} cleaned the back lane, and everybody pays."},
         {"do": "song", "text": "Lamps in the lane and a lock on the door, and the price of a loaf is a penny more."}
       ]
     },
     "knife_rules": {
       "title": "The Knife Eats the Guild",
       "text": "The guild hall changes hands without a single paper signed. Goods come cheap: nobody asks from where. Every shop pays {boss} on the second, and nobody pays on the first. The streets are quiet, the way a held breath is quiet.",
-      "later": "A year later bread is cheap, the watch drinks free, and a weaver who said no is still missing. {boss} sends flowers to the widows. Everybody says how kind.",
+      "later": "A year later bread is cheap, the watch drinks free, and a weaver who said no is still missing. {boss} sends flowers to the widows. Everybody says how kind.", "later_short": "Bread is cheap, and a weaver who said no is missing.",
       "after": {"at": "flagon", "who": "boss", "title": "Your Usual Stool",
         "body": "{boss} has a chair now, with arms. \"Sit! You never have to ask which stool again.\" Somebody brings bread that nobody ordered. \"See that shop with the shutters up? The weaver said no to me, on the very first day. Said it ever so bravely.\" A fond sigh. \"I sent flowers to the house. My mother says it's the little things. You look thin. Eat.\""},
       "town": ["Everything's cheap. Nobody asks where from. You weren't going to ask, were you?", "The weaver's gone to live with a cousin, they say. Left the loom. Left the dinner."],
@@ -293,7 +307,7 @@
     "yours": {
       "title": "Your Purse Now",
       "text": "The book is yours, and so is the box. The guild bows. The Knife bows lower. Coin comes to you on the third of the month, after everyone else has been paid. You are, it turns out, who really runs {home}.",
-      "later": "A year later {you} is a name said quietly in the lanes. The watch keeps a bounty on you it never collects. Somebody you broke is saving up. You can tell by how politely they nod.",
+      "later": "A year later {you} is a name said quietly in the lanes. The watch keeps a bounty on you it never collects. Somebody you broke is saving up. You can tell by how politely they nod.", "later_short": "The watch has a price on {you} it never collects.",
       "after": {"at": "fountain", "who": "pip", "title": "The Third of the Month",
         "body": "{pip} falls in beside you, not too near. \"Your money's in the wall, where you said. I counted it. I didn't take any.\" A pause, with sums in it. \"The other kids used to say, watch out, the Knife's coming. Now they say, watch out, and it's you they mean.\" Small cold eyes, very level. \"I told them you had hold of my wrist once and it wasn't that bad. They said that was before.\""},
       "town": ["My dues are in. It's all there. You needn't count it. You can count it.", "My lad wants to be you when he's grown. I've told him you're a carter."],
@@ -311,7 +325,7 @@
     "justice": {
       "title": "The Lord's Justice",
       "text": "{lord} sits the assize in person, and is pleased with how it sounds. {boss} hangs at the crossroads, still joking. {reeve} goes in the very lock-up that used to be for rent. {master} pays a fine large enough to weep over, and is let go, and dines with the lord.",
-      "later": "A year later the watch is harder and faster to hang. The lanes are quieter and much less friendly. Children are told: steal, and you end at the crossroads, like {boss}.",
+      "later": "A year later the watch is harder and faster to hang. The lanes are quieter and much less friendly. Children are told: steal, and you end at the crossroads, like {boss}.", "later_short": "The lanes are quieter, and the watch hangs faster.",
       "after": {"at": "highroad", "who": "pip", "title": "The Clean Scarf",
         "body": "{pip} is sitting on the verge with both hands in plain sight. \"There's a mother. We all thought that was a joke.\" A nod toward the crossroads, not a look. \"She comes at noon with a clean scarf. She has to borrow a ladder.\" Small fingers are counted, all ten. \"They took a boy off our lane for a loaf, yesterday. The lord said to use the same rope. It's paid for.\""},
       "town": ["They're hanging quicker now. It was {boss} first, and we all cheered. I cheered.", "The watch won't take a bribe any more. They won't take an excuse, either. My neighbour had a good one."],
@@ -323,13 +337,13 @@
         {"do": "price", "by": 400},
         {"do": "renown", "by": 2},
         {"do": "mark", "key": "guilds.hanged", "value": true},
-        {"do": "proclaim", "title": "By the lord's justice", "text": "{boss} is hanged for theft and murder. {reeve} is put away for selling the law. Let {home} take note."}
+        {"do": "proclaim", "title": "By the lord's justice", "text": "{boss} is hanged for theft and murder. {reeve} is put away for selling the law. Let {home} take note.", "short": "{boss} is hanged and {reeve} is put away."}
       ]
     },
     "commune": {
       "title": "The Lanes Stand Up",
       "text": "On one day nobody in the back lane pays anybody. The guild threatens fines; the Knife threatens fire. Neither can break every door at once. {boss} leaves by the south road with three carts and a grudge. {master} lowers the dues and calls it charity.",
-      "later": "A year later the lanes keep a common box and elect their own collector, who is honest and very boring. Prices are down. {smith} has a new door, with two good hinges.",
+      "later": "A year later the lanes keep a common box and elect their own collector, who is honest and very boring. Prices are down. {smith} has a new door, with two good hinges.", "later_short": "The lanes now elect an honest collector.",
       "after": {"at": "cottage", "who": "smith", "title": "The Common Box",
         "body": "{smith} is looking at a wooden box as though it might bite. \"They voted me to hold it. I said I'd sooner have the Knife back.\" It rattles; it is not full. \"One wants a roof out of it. One wants a lawyer. We sat till midnight over who pays for the candle we were sitting by.\" The beginnings of a grin. \"Nobody hit anybody, though. I kept waiting for it.\""},
       "town": ["I put my own money in the box. Nobody came to the door for it. I stood there feeling daft.", "Prices are down, the Knife's gone, and we argue every night till the candle's out. It's wonderful."],

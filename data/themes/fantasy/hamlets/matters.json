@@ -3661,6 +3661,870 @@
    "arrive": "{village}: {trader} waves you over to buy candles, and tells you why they're cheap."
   },
   {
+   "id": "night_reaper",
+   "trade": "grain",
+   "title": "The field that reaps itself",
+   "about": "the north strip",
+   "people": {
+    "grower": {
+     "pick": [
+      "work"
+     ]
+    },
+    "watcher": {
+     "pick": [
+      "home"
+     ]
+    },
+    "reaper": {
+     "pick": [
+      "elder",
+      "home"
+     ],
+     "in": "other"
+    }
+   },
+   "sight": [
+    [
+     "scythe",
+     -2.5,
+     0.9,
+     10
+    ],
+    [
+     "scythe",
+     -3.3,
+     1.0,
+     60
+    ],
+    [
+     "jug_clay",
+     2.6,
+     0.8,
+     0
+    ],
+    [
+     "bench",
+     3.6,
+     1.1,
+     0
+    ]
+   ],
+   "overheard": [
+    [
+     "Who did the north strip?",
+     "Not me. I was asleep."
+    ],
+    [
+     "It's cut so clean.",
+     "That's what I don't like."
+    ]
+   ],
+   "hint": "The north strip? Done by morning. Nobody here did it, and nobody here could have. {grower} is ashamed of it, and {watcher} sat up for it.",
+   "learnt": {
+    "cut": "Somebody reaps {grower}'s wheat by night, three strips in four nights, and better than anybody in {village} can.",
+    "lantern": "{watcher} saw a lantern come down from {place} with nobody behind it, and go into the wheat.",
+    "found": "By {place} a scythe lies hidden, sharp as a razor, with a name burnt into it: {reaper}.",
+    "owned": "{reaper} reaped here for forty harvests, was sent home to rest in the spring, and can't sleep while the wheat stands.",
+    "sorry": "It was {grower} who sent {reaper} home, and meant it kindly."
+   },
+   "says": {
+    "grower": [
+     {
+      "if": [
+       "owned"
+      ],
+      "say": "\"{reaper}.\" {grower} says nothing for a while. \"Forty harvests. And in the spring I said, you've earned your rest. I thought that was kind. It's how my father used to say it.\" {grower} turns a scythe over and looks at the edge, which is bad. \"You should have seen that face. I did see it. I went on talking.\"",
+      "marks": [
+       "sorry"
+      ]
+     },
+     {
+      "say": "\"Three strips in four nights. Look at it! Not a stalk standing, not an ear on the ground, and the sheaves set up to the wind.\" {grower} looks like somebody who's been given a present by an enemy. \"I can't reap like that. Nobody here can, now. {watcher} sat up for it last night, with a pitchfork. Ask how that went.\"",
+      "marks": [
+       "cut"
+      ]
+     }
+    ],
+    "watcher": [
+     {
+      "say": "\"I had the pitchfork. I had it the whole time.\" {watcher} shows you how. \"Then a lantern came down from {place}, with nobody behind it, and went into the wheat, and then there was that sound. Swish. Swish. Like breathing. I wasn't brought up to put a fork into that.\" With dignity: \"So I went in and barred the door. As a soldier, I'd do it again.\"",
+      "marks": [
+       "lantern"
+      ]
+     }
+    ],
+    "reaper": [
+     {
+      "if": [
+       "found"
+      ],
+      "say": "{reaper} sees the whetstone in your hand, and holds out a palm for it. \"Mine.\" It goes into the apron like something coming home. \"They tell me to sit. So I sit. And from the chair I can see that wheat going over, and nobody there with an eye for it. Two more days and it's on the ground.\" {reaper} looks at the chair. \"I never could sleep at harvest. What should I do, lie there and listen to it? {grower} needn't know.\"",
+      "marks": [
+       "owned"
+      ]
+     },
+     {
+      "say": "\"Harvest? That's no business of mine. I'm resting.\" {reaper} says the word as other people say the name of an illness. There's chaff in both cuffs."
+     }
+    ]
+   },
+   "trace": {
+    "needs": [
+     "lantern"
+    ],
+    "name": "the hidden scythe",
+    "prop": [
+     [
+      "scythe",
+      0,
+      0,
+      30
+     ],
+     [
+      "lantern",
+      0.8,
+      0.4,
+      0
+     ],
+     [
+      "hand_stone",
+      -0.7,
+      0.3,
+      0
+     ]
+    ],
+    "say": "Under the hedge lies a scythe wrapped in a shirt, and the edge on it is like a line drawn with a pen. Beside it are a lantern with a hood, half an onion, and a whetstone worn as thin as a biscuit. The handle has been cut shorter, twice, for somebody who has got smaller. A name is burnt into it, the way people do who have worked in company: {reaper}. That's somebody in {other}. You put the whetstone in your pocket.",
+    "marks": [
+     "found"
+    ]
+   },
+   "ways": [
+    {
+     "id": "back",
+     "at": "grower",
+     "label": "Say it the other way round. Ask {reaper} back, by day.",
+     "if": [
+      "owned"
+     ],
+     "hours": 4,
+     "end": "back",
+     "say": "By evening the last strip is down. {grower} carries a stool out to the edge of the field and puts it where there's shade, and nobody is to say what it's for.",
+     "hands": {
+      "at": "here",
+      "n": 4,
+      "model": "basket",
+      "prompt": "[@interact] Bind a sheaf behind {reaper}",
+      "why": "bind the sheaves behind {reaper}",
+      "begin": "{grower} goes at once, without a hat. It's a long time before the two of them come back. They aren't talking, but they're walking in step. {reaper} looks at everybody's scythes, and winces, and then at you. \"You. Behind me. Bind.\"",
+      "steps": [
+       "Too loose. You're shown how, once.",
+       "{reaper} doesn't look round. {reaper} can hear whether it's right.",
+       "Somebody else has begun to swing like that, a little.",
+       "\"That'll stand,\" says {reaper}. You've been praised in halls, and it was less."
+      ]
+     }
+    },
+    {
+     "id": "supper",
+     "at": "watcher",
+     "label": "Leave the fork at home tonight. Put something to eat by the hedge.",
+     "if": [
+      "owned"
+     ],
+     "end": "quiet",
+     "say": "{watcher} considers it as a soldier. \"A supply post,\" {watcher} says at last, and goes in to cut bread. In the morning the bowl is washed, and another strip is down. Nobody in {village} says a word about it, except to everybody else."
+    },
+    {
+     "id": "blame",
+     "at": "grower",
+     "label": "It's people from {other}, after your corn. I'd put something in their way. ({pay})",
+     "if": [
+      "cut"
+     ],
+     "not": [
+      "owned"
+     ],
+     "pay": "hush",
+     "end": "line",
+     "say": "{grower} pays you, and looks relieved to have somebody to be angry with. By dusk a cord is strung through the wheat, tight, at the height of a shin."
+    }
+   ],
+   "goal": [
+    {
+     "who": "grower",
+     "why": "tell {grower} who reaps the wheat by night",
+     "if": [
+      "owned"
+     ]
+    },
+    {
+     "who": "reaper",
+     "why": "ask {reaper} whose whetstone that is",
+     "if": [
+      "found"
+     ]
+    },
+    {
+     "who": "trace",
+     "why": "see where the lantern comes from",
+     "if": [
+      "lantern"
+     ]
+    },
+    {
+     "who": "watcher",
+     "why": "ask {watcher} what was seen in the wheat",
+     "if": [
+      "cut"
+     ]
+    },
+    {
+     "who": "grower",
+     "why": "ask {grower} who cut the north strip"
+    }
+   ],
+   "ends": {
+    "back": {
+     "sum": "{reaper} of {other} reaps in {village} again, by day, and everybody is learning how.",
+     "price_bp": -800,
+     "look": [
+      [
+       "stool",
+       -2.5,
+       1.0,
+       0
+      ],
+      [
+       "sack",
+       2.6,
+       0.8,
+       0
+      ],
+      [
+       "sack",
+       3.3,
+       0.9,
+       40
+      ],
+      [
+       "scythe",
+       -3.4,
+       0.8,
+       20
+      ]
+     ],
+     "other_look": [
+      [
+       "sack",
+       2.8,
+       0.8,
+       0
+      ]
+     ],
+     "bark": [
+      "Was that loose?",
+      "It was loose."
+     ],
+     "folk": "{reaper} comes over at six and finds fault till noon. I've never been so well insulted. My corners are better, though.",
+     "other": "{reaper} sleeps like a stone now. We used to hear the chair creak all night.",
+     "road": "They've an old hand teaching the young ones to mow, in {village}. People stop on the road to watch. Then they're told to stand up straight.",
+     "week": {
+      "who": "grower",
+      "say": "\"{reaper} sat down yesterday. On the stool, by choice, for a quarter of an hour.\" {grower} says it very quietly, as one might speak of a deer. \"Here. That's what we'd have lost if it had gone over. Well, a part of it. {reaper} says I'm to tell you the third sheaf was loose.\"",
+      "give": 30
+     },
+     "greet": "Mind the corners!",
+     "eve": "{grower} asked. Out loud, in front of people. I didn't know where to look, so I bound sheaves.",
+     "regard": 20,
+     "keep": {
+      "name": "the stool at the field's edge",
+      "say": "A stool in the shade, with a good view of everybody's work. Somebody has burnt a name into the seat. Below it, in another hand: RESTING."
+     }
+    },
+    "quiet": {
+     "sum": "{village}'s wheat was reaped by night, and nobody there could say by whom.",
+     "price_bp": -400,
+     "look": [
+      [
+       "dish_stew",
+       -2.4,
+       0.9,
+       0
+      ],
+      [
+       "lantern",
+       -3.0,
+       1.1,
+       0
+      ],
+      [
+       "sack",
+       2.6,
+       0.8,
+       0
+      ]
+     ],
+     "other_look": [],
+     "bark": [
+      "Did you wash the bowl?",
+      "It was washed."
+     ],
+     "folk": "We've a ghost. It likes dumplings. We've stopped doing beans, it leaves the beans.",
+     "other": "{reaper} is out at night and comes home fed. At that age! We don't ask. We're all rather proud.",
+     "road": "{village} has its harvest in first of anybody, and they say they've done nothing. They look very pleased for people who've done nothing.",
+     "week": {
+      "who": "watcher",
+      "say": "\"The supply line held.\" {watcher} gives you something in a cloth, still warm. \"That was for the post. But the last strip's down, and last night nobody came. I sat up. I don't know why I'd hoped.\"",
+      "give": 20
+     },
+     "greet": "Sh. It's asleep, we think.",
+     "eve": "I put out a second spoon. I don't know what I was thinking of.",
+     "regard": 15,
+     "keep": {
+      "name": "the bowl by the hedge",
+      "say": "A bowl, upside down on a post, scrubbed clean. Under it lies a whetstone, worn as thin as a biscuit. It's for whoever needs it next, by the look of it."
+     }
+    },
+    "line": {
+     "sum": "A cord was strung in {village}'s wheat, on a stranger's word, and it caught {reaper} of {other}.",
+     "price_bp": 900,
+     "look": [
+      [
+       "scythe",
+       -2.5,
+       0.9,
+       90
+      ],
+      [
+       "patrol_barrier",
+       -4.0,
+       1.9,
+       0
+      ]
+     ],
+     "other_look": [
+      [
+       "bench",
+       2.8,
+       0.8,
+       0
+      ]
+     ],
+     "gone": [
+      "reaper"
+     ],
+     "bark": [
+      "Take that cord down.",
+      "I can't look at it."
+     ],
+     "folk": "It went through my head all day who it might be. It was {reaper}. Who taught me to hold a scythe, when I was so high.",
+     "other": "{reaper} lies with a leg in boards, facing the wall. We put the bed by the window, for the view. We've had to turn it round again.",
+     "road": "They caught their thief in {village}. Seventy years old, and stealing nothing. The wheat went over two days later.",
+     "week": {
+      "who": "grower",
+      "say": "\"You said people from {other}.\" {grower} isn't even angry. \"Well. It was. You weren't wrong, if one looks at it like that.\" A coin is held out to you, and it takes you a moment to see that it's one of yours. \"I don't want to have paid for it. Take it.\"",
+      "give": 5
+     },
+     "greet": "We don't want help, thanks.",
+     "eve": "{grower} ran out at the shout, and then came back for a door to carry somebody on.",
+     "regard": -20,
+     "keep": {
+      "name": "the cord",
+      "say": "Somebody has wound it up very neatly and hung it on a nail. It's good cord. Nobody has used it for anything."
+     }
+    },
+    "left": {
+     "sum": "{watcher} of {village} went out with the pitchfork after all, and found out who it was.",
+     "price_bp": 600,
+     "look": [
+      [
+       "rubble",
+       -3.0,
+       1.0,
+       0
+      ],
+      [
+       "scythe",
+       -2.4,
+       0.9,
+       90
+      ]
+     ],
+     "other_look": [
+      [
+       "bench",
+       2.8,
+       0.8,
+       0
+      ]
+     ],
+     "gone": [
+      "reaper"
+     ],
+     "bark": [
+      "It was dark.",
+      "I know it was dark."
+     ],
+     "folk": "{watcher} doesn't go out now. It was only the arm, thank heaven. But {watcher} says that the fork went in so easily.",
+     "other": "{reaper} came home with an arm in a sling and said, a fall. Then {watcher} came and stood at our door for an hour and couldn't knock.",
+     "road": "Half the wheat's on the ground in {village}. They had somebody who'd have got it in. They stuck a fork in.",
+     "week": {
+      "who": "watcher",
+      "say": "\"I called out,\" says {watcher}. \"I did call out first. I said, who's there, and the answer was, nobody. What should one do with that?\"",
+      "give": 0
+     },
+     "greet": "Nobody's reaping here."
+    }
+   },
+   "notice": {
+    "title": "Who has done our harvest?",
+    "offer": "Three strips in four nights, and a better job than ours. We'd like to thank whoever it was, or else we'd like to run. {grower}, {village}, {dir} of Belorgard."
+   },
+   "breath": "somebody reaps the wheat there by night, and nobody knows who",
+   "arrive": "{village}: {grower} stands before a field that's been reaped, and isn't glad."
+  },
+  {
+   "id": "seven_boxes",
+   "trade": "timber",
+   "title": "Seven boxes",
+   "about": "the seven boxes",
+   "people": {
+    "joiner": {
+     "pick": [
+      "work"
+     ]
+    },
+    "aunt": {
+     "pick": [
+      "home"
+     ]
+    },
+    "host": {
+     "pick": [
+      "inn",
+      "home"
+     ],
+     "in": "other"
+    }
+   },
+   "sight": [
+    [
+     "long_plank",
+     -2.6,
+     0.9,
+     0
+    ],
+    [
+     "long_plank",
+     -2.8,
+     1.5,
+     10
+    ],
+    [
+     "crate",
+     2.8,
+     0.9,
+     0
+    ],
+    [
+     "crate",
+     3.9,
+     1.0,
+     0
+    ]
+   ],
+   "overheard": [
+    [
+     "How tall are you?",
+     "Why do you ask?"
+    ],
+    [
+     "Good elm, that.",
+     "Too good, for a shelf."
+    ]
+   ],
+   "hint": "{joiner} is making seven boxes, and they aren't for apples. {aunt} has seen the list, and has gone round the street with a cord since.",
+   "learnt": {
+    "order": "Somebody has ordered seven coffins from {joiner}, paid in small coin, with the sizes and without a name. Nobody is dead.",
+    "sizes": "{aunt} says that one is for a child. Whoever brought the money came by way of {place}, and planks were carried there by night.",
+    "found": "By {place} stands a box with nine holes in the lid. Somebody has lain in it, eaten, and got out. The cup inside is from {host}'s house, in {other}.",
+    "owned": "{other} took bread in the hungry year, and now the mine wants seven of its children for it. The mine doesn't take the dead.",
+    "knows": "{joiner} has been told what the boxes are for, and that they need holes."
+   },
+   "says": {
+    "joiner": [
+     {
+      "if": [
+       "owned"
+      ],
+      "say": "\"Holes,\" says {joiner}, and sits down on number three. \"They want air-holes. And I was going to ask whether they'd like a moulding.\" For a while there's only the plane, going over the same piece. \"The little one. I made that one first, to have it behind me. I couldn't see the line for water.\"",
+      "marks": [
+       "knows"
+      ]
+     },
+     {
+      "say": "\"Seven. Paid in advance, in small coin, and no names.\" {joiner} runs a hand along a plank that doesn't need it. \"Good elm, it says, and seven sizes, to the inch. I asked who was dead. Nobody, said the one who brought it, not before Thursday. And ran.\" {joiner} nods up the lane. \"{aunt} has seen the list, and hasn't sat down since.\"",
+      "marks": [
+       "order"
+      ]
+     }
+    ],
+    "aunt": [
+     {
+      "say": "\"Number four is me.\" {aunt} has a knotted cord to prove it. \"To the inch! I've measured the whole street. Nobody will talk to me now. And number six is for a child. Whoever orders that ought to be...\" {aunt} doesn't say what. \"The one with the money came by way of {place}. They've been carrying planks out there at night. What for, if the boxes are made here?\"",
+      "marks": [
+       "sizes"
+      ]
+     }
+    ],
+    "host": [
+     {
+      "if": [
+       "found"
+      ],
+      "say": "{host} sees the cup, and shuts first the door and then the shutter. \"We took bread on paper, in the hungry year. To be paid in work, it said. It didn't say whose. Now they want seven for the mine, for five years, and they've picked them out themselves. The smallest is nine.\" The cup goes round and round. \"But they don't take the dead. They're very correct people. So on Thursday there'll be a fever here. If {joiner} gets done in time.\"",
+      "marks": [
+       "owned"
+      ]
+     },
+     {
+      "say": "\"Coffins? Here? We're all in the best of health.\" {host} counts something on seven fingers, and puts the hand away."
+     }
+    ]
+   },
+   "trace": {
+    "needs": [
+     "sizes"
+    ],
+    "name": "the box in the bushes",
+    "prop": [
+     [
+      "crate",
+      0,
+      0,
+      0
+     ],
+     [
+      "mug_wood",
+      0.9,
+      0.4,
+      0
+     ],
+     [
+      "bedroll",
+      -1.0,
+      0.2,
+      40
+     ]
+    ],
+    "say": "Behind the bushes stands a long box of rough planks, somebody's first try. There are nine small holes in the lid, where a face would be. Inside are straw, a wooden cup, and a crust with a bite out of it. The dead don't bite. On the inside of the lid somebody has scratched strokes, as if counting slowly, and then the words LET ME OUT NOW, and after that a laughing face. The cup has a house mark burnt into it. It's {host}'s, in {other}.",
+    "marks": [
+     "found"
+    ]
+   },
+   "ways": [
+    {
+     "id": "holes",
+     "at": "joiner",
+     "label": "Those boxes need holes. Give me an auger.",
+     "if": [
+      "owned"
+     ],
+     "hours": 3,
+     "end": "through",
+     "say": "On Thursday seven boxes go out of {other} on two carts, with a great deal of weeping, some of it real. The mine's man takes off his hat. A day's ride further on, on a hill with nobody on it, seven lids come off, and number six wants to do it again.",
+     "hands": {
+      "at": "here",
+      "n": 3,
+      "model": "crate",
+      "prompt": "[@interact] Bore the holes in this lid",
+      "why": "bore the air-holes in the lids",
+      "begin": "\"Small ones. Under the edge, where a fool would think it's worm.\" {joiner} gives you the finest auger, and takes one box away from you. \"Not the little one. I'll do that one.\"",
+      "steps": [
+       "Nine holes. You put your ear to them, and you don't know why.",
+       "Somebody has laid a blanket in this one, and a honey cake.",
+       "{joiner} lies down in the last, has the lid put on, and says from inside: \"You can sing in here.\""
+      ]
+     }
+    },
+    {
+     "id": "buy",
+     "at": "host",
+     "label": "How much bread was it? I'll pay it. ({cost})",
+     "if": [
+      "owned"
+     ],
+     "cost": "debt",
+     "end": "bought",
+     "say": "{host} looks for the paper for a long time, and reads it aloud, and stops. \"{cost}. That's all it ever was. We hadn't got it, so they never said the sum. They only said seven.\" The mine's man counts it on Thursday, and is very correct about it, and has nothing to take home."
+    },
+    {
+     "id": "talk",
+     "at": "aunt",
+     "label": "It isn't you. Somebody in {other} wants to get away from something. ({pay})",
+     "if": [
+      "found"
+     ],
+     "pay": "hush",
+     "end": "talked",
+     "say": "{aunt} has to sit down, and pays you out of pure relief. By evening the whole street has it. By noon the next day so has the mine's man, who'd only stopped for his dinner."
+    }
+   ],
+   "goal": [
+    {
+     "who": "joiner",
+     "why": "tell {joiner} what the boxes are for",
+     "if": [
+      "owned"
+     ]
+    },
+    {
+     "who": "host",
+     "why": "ask {host} about the cup in the box",
+     "if": [
+      "found"
+     ]
+    },
+    {
+     "who": "trace",
+     "why": "see what was carried there by night",
+     "if": [
+      "sizes"
+     ]
+    },
+    {
+     "who": "aunt",
+     "why": "ask {aunt} whose sizes are on the list",
+     "if": [
+      "order"
+     ]
+    },
+    {
+     "who": "joiner",
+     "why": "ask {joiner} who ordered seven coffins"
+    }
+   ],
+   "ends": {
+    "through": {
+     "sum": "Seven of {other} were carried past the mine's man in boxes from {village}, and got out again.",
+     "price_bp": -500,
+     "look": [
+      [
+       "bench",
+       -2.6,
+       0.9,
+       0
+      ],
+      [
+       "timber_stack",
+       -4.0,
+       1.4,
+       0
+      ],
+      [
+       "basket",
+       2.6,
+       0.8,
+       0
+      ]
+     ],
+     "other_look": [
+      [
+       "bench",
+       2.8,
+       0.8,
+       0
+      ]
+     ],
+     "bark": [
+      "Terrible fever, that.",
+      "Terrible. All seven."
+     ],
+     "folk": "We were all at the burying. I've never cried so well. {aunt} had to be held up, and then had to be told to stop.",
+     "other": "We've seven graves. They're very well kept. Sometimes a letter lies on one.",
+     "road": "Keep clear of {other}, they've had a fever there. Seven in one night, and the whole place was eating cake on the Friday.",
+     "week": {
+      "who": "joiner",
+      "say": "{joiner} looks up the lane and down it. \"Number six has grown. Number six says so. In a letter.\" It's shown to you from a distance, and put away again. \"They've sent the money back for the boxes. I can't take that. You bored half the holes, you take it.\"",
+      "give": 30
+     },
+     "greet": "Your health! No, really.",
+     "eve": "{joiner} has swept up every shaving and burnt it. I saw nothing. It smelt of elm.",
+     "regard": 25,
+     "keep": {
+      "name": "the eighth lid",
+      "say": "A coffin lid leans by the workshop, with nothing under it. There are nine holes in it, very neatly done, and a vine has been trained through them. People who know touch it as they go by."
+     }
+    },
+    "bought": {
+     "sum": "The bread of the hungry year was paid for, and nobody of {other} went to the mine.",
+     "price_bp": -700,
+     "look": [
+      [
+       "table",
+       -3.0,
+       1.3,
+       0
+      ],
+      [
+       "bench",
+       -3.0,
+       2.2,
+       0
+      ],
+      [
+       "long_plank",
+       2.8,
+       0.9,
+       0
+      ]
+     ],
+     "other_look": [
+      [
+       "sack",
+       2.8,
+       0.8,
+       0
+      ]
+     ],
+     "bark": [
+      "What's with the boxes?",
+      "They're cupboards now."
+     ],
+     "folk": "{joiner} has made cupboards of them. Seven, with good doors. I'm number four. I keep the sheets in it.",
+     "other": "We've nailed the paper up in the common room, with the sum on it. So that nobody ever has to ask again what it was.",
+     "road": "If you want a narrow cupboard, {village} makes them. There's a story to it, and they'll tell it to you whether you buy or not.",
+     "week": {
+      "who": "host",
+      "say": "\"We've been round the village with a hat,\" says {host}. \"Everybody put in something. It doesn't come to what you paid. But number six put in a tooth.\" The tooth is in there. It's a good one.",
+      "give": 25
+     },
+     "greet": "Seven times good day!",
+     "eve": "{joiner} put down the plane and laughed until the dog got up and left.",
+     "regard": 25,
+     "keep": {
+      "name": "the narrow cupboard",
+      "say": "It stands by the door, for anybody's use: gloves, string, a lost hat. On the inside of the door are seven pencil marks for height, with names, and the lowest has been moved up twice."
+     }
+    },
+    "talked": {
+     "sum": "The mine's man heard in {village} what the boxes were for, and took the seven from {other}.",
+     "price_bp": 700,
+     "look": [
+      [
+       "crate",
+       -2.7,
+       0.9,
+       0
+      ],
+      [
+       "crate",
+       -3.8,
+       1.0,
+       0
+      ],
+      [
+       "crate",
+       2.8,
+       0.9,
+       0
+      ],
+      [
+       "patrol_barrier",
+       -5.0,
+       2.0,
+       0
+      ]
+     ],
+     "other_look": [
+      [
+       "patrol_barrier",
+       3.2,
+       1.8,
+       0
+      ]
+     ],
+     "gone": [
+      "host"
+     ],
+     "bark": [
+      "Are those paid for?",
+      "Don't touch them."
+     ],
+     "folk": "I only said it to my sister. That's what everybody here says. We've a great many sisters.",
+     "other": "They went on Thursday, on foot. The little one waved. {host} walked behind the cart as far as the bridge, and then further, and hasn't come back.",
+     "road": "There's work at the mine, if you want some. No, you don't. I saw the last lot go in.",
+     "week": {
+      "who": "aunt",
+      "say": "\"I was so glad that it wasn't me.\" {aunt} has the knotted cord in one hand, and is undoing it, knot by knot. \"That's all I was. Glad. I told everybody how glad I was.\"",
+      "give": 0
+     },
+     "greet": "We've said enough here.",
+     "eve": "{aunt} has told it at every door, and now goes round again, asking people not to pass it on.",
+     "regard": -20,
+     "keep": {
+      "name": "the seven boxes",
+      "say": "They stand where they stood, paid for and not fetched. Solid elm. Somebody has started to bore a hole in one of the lids, and stopped half way."
+     }
+    },
+    "left": {
+     "sum": "The boxes of {village} were delivered without a hole in them, and weren't used.",
+     "price_bp": 500,
+     "look": [
+      [
+       "crate",
+       2.8,
+       0.9,
+       0
+      ],
+      [
+       "rubble",
+       -3.0,
+       1.0,
+       0
+      ]
+     ],
+     "other_look": [
+      [
+       "crate",
+       2.8,
+       0.9,
+       0
+      ],
+      [
+       "crate",
+       3.9,
+       1.0,
+       0
+      ]
+     ],
+     "gone": [
+      "host"
+     ],
+     "bark": [
+      "Beautiful work.",
+      "Nobody asked for holes."
+     ],
+     "folk": "{joiner} delivered them on the Wednesday, and was so proud of the lids. They fitted so well, you see. Not a breath got through.",
+     "other": "We stood round them and looked. There wasn't an auger in the place, and the mine's man was at the gate. So they went, all seven.",
+     "road": "Seven children went by me on the mine road, and behind them a fellow in a very clean collar. I gave them apples. I had only five.",
+     "week": {
+      "who": "joiner",
+      "say": "\"Nobody told me,\" says {joiner}. \"They were ashamed to tell me. And I was ashamed to ask twice.\" The plane is hanging on its nail. \"Ten minutes' work. I'd have had it done in ten minutes.\"",
+      "give": 0
+     },
+     "greet": "No boxes today."
+    }
+   },
+   "notice": {
+    "title": "Seven coffins, and nobody dead",
+    "offer": "Ordered, paid for, and no names. Everybody in {village} has begun to count. Somebody with steady nerves should ask who they're for: {joiner}, {village}, {dir} of Belorgard."
+   },
+   "breath": "somebody has ordered seven coffins there, and nobody is dead",
+   "arrive": "{village}: {joiner} is planing a lid, and somebody is measuring the street."
+  },
+  {
    "id": "cradle",
    "trade": "road",
    "road": true,

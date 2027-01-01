@@ -119,7 +119,7 @@ func _read() -> void:
 		_cache_key = ""
 		return
 	var without := _unfelt()
-	var key := "%d:%d:%d:%s:%s" % [ch.get_instance_id(), _now() / 60, int(session.get(&"active_settlement_id")), str(pins), str(without)]
+	var key := "%d:%d:%d:%s:%s" % [ch.get_instance_id(), _now() / 60, int(session.get(&"active_settlement_id")), str(pins), str(without + _by_story().values())]
 	if key == _cache_key:
 		return
 	var traits := {}
@@ -167,7 +167,21 @@ func laws_of(rid: int) -> Array:
 	if not laws.has(rid):
 		var forced: Array = pins.get(rid, pins.get(0, []) if rid == int(_cache["home"]) else [])
 		laws[rid] = RealmLaws.of(_seed(), row, forced)
+		var st := _by_story()
+		if not st.is_empty() and not planted_only_said and rid == int(_cache["home"]) and not (laws[rid] as Array).any(func(l: Dictionary) -> bool: return String(l["tag"]) == String(st["tag"])) \
+				and String(row["ruler"]).begins_with(String(st["ruler"])):
+			(laws[rid] as Array).append(RealmLaws.tell(row, String(st["tag"]), false).merged({"reason": st["reason"]}, true))
 	return laws[rid]
+
+
+static var planted_only_said := false      # tests: as it was, the curfew of "The Iron Hand" was proclaimed and nobody kept it
+
+
+## The law a great line's end has laid on the home realm (cloud MQ, "The Crown": whoever governs in the ruler's name has the lanes empty after
+## dark): {tag, ruler, reason}, {} without one. It goes with the ruler in whose name it was given.
+func _by_story() -> Dictionary:
+	var e := StoryEngine.of(session) if session != null and session.get(&"game_session") != null else null
+	return e.decree() if e != null else {}
 
 
 func here() -> Array:

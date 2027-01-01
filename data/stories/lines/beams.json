@@ -750,11 +750,11 @@
         {
           "do": "proclaim",
           "title": "Said at the first post",
-          "text": "The newest house stands in the north wall. It is to be called the Gate, and the one who lives in it needn't stand watch, since they do it in their sleep."
+          "text": "The newest house stands in the north wall. It is to be called the Gate, and the one who lives in it needn't stand watch, since they do it in their sleep.", "short": "The newest house stands in the north wall."
         },
         {
           "do": "rumour",
-          "text": "{home} closed its gap with a house. The stranger said it, and then everybody had known it all along."
+          "text": "{home} closed its gap with a house. The stranger said it, and then everybody had known it all along.", "short": "{home} closed its gap with a house."
         },
         {
           "do": "song",
@@ -818,11 +818,11 @@
         {
           "do": "proclaim",
           "title": "Said at the first post",
-          "text": "The north wall is closed, and the wagon by the back lane is a wagon again."
+          "text": "The north wall is closed, and the wagon by the back lane is a wagon again.", "short": "The north wall is closed at last."
         },
         {
           "do": "rumour",
-          "text": "A wall and a roof in one day, in {home}. There was a pie on a door."
+          "text": "A wall and a roof in one day, in {home}. There was a pie on a door.", "short": "{home} put up a wall and a roof in one day."
         }
       ]
     },
@@ -882,11 +882,11 @@
         {
           "do": "proclaim",
           "title": "Said at the first post",
-          "text": "The north wall is closed. The next timber is for the family by the back lane, and it's written down."
+          "text": "The north wall is closed. The next timber is for the family by the back lane, and it's written down.", "short": "The next timber is for the family by the back lane."
         },
         {
           "do": "rumour",
-          "text": "They cut the twelve beams for the wall. The wagon by the back lane has frost on it."
+          "text": "They cut the twelve beams for the wall. The wagon by the back lane has frost on it.", "short": "They cut all twelve beams for the wall."
         }
       ]
     },
@@ -950,11 +950,11 @@
         {
           "do": "proclaim",
           "title": "Said at the first post",
-          "text": "The north gap is to be stood in, two each night, until there's timber. The list is by the first post."
+          "text": "The north gap is to be stood in, two each night, until there's timber. The list is by the first post.", "short": "Two must stand in the north gap each night."
         },
         {
           "do": "rumour",
-          "text": "They came through the dark at {home}, four of them, and there were people standing in the hole."
+          "text": "They came through the dark at {home}, four of them, and there were people standing in the hole.", "short": "{home} stood in its gap when four came by night."
         },
         {
           "do": "song",
@@ -1014,11 +1014,11 @@
         {
           "do": "proclaim",
           "title": "Said at the first post",
-          "text": "Nine sheep were lost in the night. Doors are to be barred at dusk until the wall is closed."
+          "text": "Nine sheep were lost in the night. Doors are to be barred at dusk until the wall is closed.", "short": "Nine sheep are lost, so bar your doors at dusk."
         },
         {
           "do": "rumour",
-          "text": "They got in at {home}. There's a door there with marks on the inside."
+          "text": "They got in at {home}. There's a door there with marks on the inside.", "short": "They got in at {home} and left marks on a door."
         }
       ]
     },
@@ -1084,11 +1084,11 @@
         {
           "do": "proclaim",
           "title": "Said at the first post",
-          "text": "There will be no timber from {near} this year. The wall is closed all the same."
+          "text": "There will be no timber from {near} this year. The wall is closed all the same.", "short": "There will be no timber from {near} this year."
         },
         {
           "do": "rumour",
-          "text": "{near} say that {home} took eight of their trees. {home} says, what trees?"
+          "text": "{near} say that {home} took eight of their trees. {home} says, what trees?", "short": "{near} say {home} took eight of their trees."
         }
       ]
     },
@@ -1139,11 +1139,11 @@
         {
           "do": "proclaim",
           "title": "Said at the first post",
-          "text": "The beams have been cut. It was a day late, and everybody is sorry."
+          "text": "The beams have been cut. It was a day late, and everybody is sorry.", "short": "The beams were cut a day late."
         },
         {
           "do": "rumour",
-          "text": "There were twelve beams at {home}, and nobody would say what for, until it was dark."
+          "text": "There were twelve beams at {home}, and nobody would say what for, until it was dark.", "short": "Nobody at {home} said what the beams were for."
         }
       ]
     }

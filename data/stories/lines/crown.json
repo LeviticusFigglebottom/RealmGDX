@@ -4,26 +4,44 @@
   "scale": 2,
   "title": "The Crown",
   "summary": "A good king too weak to keep the riders off, a claimant with a real claim and a ready knife, and the king's hard hand who would make the realm safe by making it afraid. No clean side.",
-  "lead": {"priority": 20},
+  "lead": {"priority": 20, "goes_on": {"days": 30, "end": "iron"}, "grows": [
+    {"of": "plea:threat", "say": "It was you who saw to the band on the road. That was thieves. These are riders, and somebody sends them."},
+    {"of": "plea:threat_wolves", "say": "You're the one who saw to the wolves. These ones have horses."},
+    {"of": "village:eleven_sheep", "say": "You got to the bottom of eleven sheep, over in {there}. Good. I've a great many more to ask about."}]},
   "hook": {"call": "You there! Young knees! Here.", "town": ["Riders had the terrace flocks again. {elder} is at the Flagon with a paper about it, and won't be told to go home.", "My cousin's lost eleven sheep. The hall said it was sorry. You can't eat sorry.", "{elder}'s still on that bench. There's a queue to sign, and nobody to carry it."]},
-  "requires": ["realm"],
+  "requires": ["realm", "crowned"],
   "material": "forge_iron",
   "orphan": "torn",
   "args": {},
   "roles": {
     "king": {"rule": "realm_ruler", "fallback": "figure:ruler", "label": "the ruler",
-             "look": {"role": "noble", "gear_kit": "noble", "wealth": "rich"}, "pose": "idle_look", "holds": ""},
+             "look": {"role": "noble", "gear_kit": "noble", "wealth": "rich"}, "pose": "idle_look", "holds": "",
+      "about": [
+        {"id": "kept", "at": "green", "from": 13, "to": 15, "every": 1, "end": "old_king", "say": "{king} knows your face and is glad of it. \"I've written to them again. A firmer letter. I took out two of the 'humblys'.\" A pause. \"I put one back.\""},
+        {"id": "open", "at": "green", "from": 13, "to": 15, "every": 2, "until": "feast", "say": "{king} is feeding a heel of bread to the sparrows, and looks up as if caught. \"They were here before the hall, you know. Before any of us.\" It is good bread. A boy by the well is watching it go."}]},
     "claimant": {"rule": "claimant", "fallback": "figure:claimant", "label": "the claimant",
-                 "look": {"role": "noble", "gear_kit": "noble", "wealth": "comfortable"}, "pose": "idle_look", "holds": ""},
+                 "look": {"role": "noble", "gear_kit": "noble", "wealth": "comfortable"}, "pose": "idle_look", "holds": "",
+      "about": [
+        {"id": "crowned", "at": "green", "from": 10, "to": 12, "every": 1, "end": "crowned", "say": "{claimant} walks over the green alone, with a guard twenty steps behind who pretends to look at onions. \"I wanted to see if they'd still talk to me. They bow. You can't talk to the top of a hat.\""},
+        {"id": "hood", "at": "shrine", "from": 10, "to": 13, "every": 2, "after": "hills", "until": "feast", "say": "A hood, and under it {claimant}, with a coin for the shrine. \"I'm not here. If I were, this would be for my mother, and you'd be nobody I know.\" The coin goes down among the others. \"Go on. You make me look like company.\""}]},
     "hand": {"rule": "schemer", "fallback": "figure:official", "label": "the ruler's hand",
-             "look": {"role": "official", "gear_kit": "noble", "wealth": "rich"}, "pose": "idle_look", "holds": ""},
+             "look": {"role": "official", "gear_kit": "noble", "wealth": "rich"}, "pose": "idle_look", "holds": "",
+      "about": [
+        {"id": "iron", "at": "fountain", "from": 9, "to": 12, "every": 1, "end": "iron", "say": "{hand} has had a chair put out by the fountain. \"Sit, if you like. Nobody does. They all remember something on the stove.\" The list lies shut, under a cup. \"You're not on it. People never ask me that. They look at the cup.\""},
+        {"id": "knows", "at": "fountain", "from": 9, "to": 11, "every": 2, "after": "hand", "until": "hour", "say": "\"You again. Good shoes, for somebody who carries other people's paper.\" {hand} steps aside for a woman with a pail, and bows to her. She spills half of it."},
+        {"id": "first", "at": "fountain", "from": 9, "to": 11, "every": 2, "until": "hand", "say": "{hand} is counting the people on the square, lips moving. \"Forty-one. Yesterday it was forty-four.\" The eyes find you. \"You weren't one of them yesterday either. I do like to know.\""}]},
     "steward": {"rule": "loyal_noble", "fallback": "figure:scholar", "label": "the steward",
-                "look": {"role": "noble", "gear_kit": "noble", "wealth": "comfortable"}, "pose": "idle_look", "holds": ""},
+                "look": {"role": "noble", "gear_kit": "noble", "wealth": "comfortable"}, "pose": "idle_look", "holds": "",
+      "about": [
+        {"id": "council", "at": "hall", "from": 14, "to": 16, "every": 1, "end": "council", "say": "\"We sit tomorrow,\" says {steward}. \"We sat yesterday. I'd no idea how much of ruling was sitting.\" There's a new key on the ring. \"Ours. All five of us have one. It took nine days to agree on the teeth.\""},
+        {"id": "open", "at": "hall", "from": 14, "to": 16, "every": 2, "until": "council", "say": "{steward} has four keys, and three of them are for doors that are gone. \"People think a hall runs on orders. It runs on knowing which shutter sticks.\" A look back at the windows. \"Twenty years, and nobody has asked me which.\""}]},
     "elder": {"rule": "elder", "fallback": "figure:elder", "label": "the elder",
               "look": {"role": "farmer", "wealth": "poor"}, "pose": "idle_look", "holds": ""},
     "farmer": {"rule": "farmer", "fallback": "figure:farmer", "label": "the farmer",
-               "look": {"role": "farmer", "wealth": "poor"}, "pose": "idle_look", "holds": ""},
-    "raiders": {"rule": "enemy_realm", "fallback": "near_town", "label": "the raiders' realm"}
+               "look": {"role": "farmer", "wealth": "poor"}, "pose": "idle_look", "holds": "",
+      "about": [
+        {"id": "open", "at": "granary", "from": 8, "to": 11, "every": 2, "until": "raid", "say": "{farmer} stands by the granary with an empty halter. \"You get used to holding something.\" It goes on the rail, and comes off again. \"Third time since harvest. You'd think there'd be nothing left to take. They're very thorough.\""}]},
+    "raiders": {"rule": "realm_at_odds", "fallback": "figure:raiders", "label": "the raiders' realm"}
   },
   "start": "petition",
   "stages": {
@@ -73,6 +91,7 @@
     "hand": {
       "act": 1, "at": "granary", "hours": "day", "who": "hand", "wait_days": 0,
       "title": "The Hand at the Granary",
+      "sight": [{"prop": "stocks", "off": [-3.0, -1.5]}],
       "body": "{hand} is overseeing the tithe count. A man who shorted it is in the stocks nearby; the count has been perfect since first light. \"The raids. Yes.\" No heat in the voice, ever. \"{raiders} raids because {king} writes letters. {claimant} grows because {king} writes letters. I can end both. I need the claimant's camp, and I need {king} to stop flinching. You can help with one.\"",
       "task": "ask {hand} what can be done about the raids",
       "journal": "Letters haven't stopped {raiders}. {hand} might: that is who {king} leaves such things to, at the granary.",
@@ -122,6 +141,7 @@
     "hills": {
       "act": 1, "at": "stones", "who": "claimant", "wait_days": 1,
       "title": "The Camp at the Stones",
+      "sight": [{"prop": "watch_fire", "off": [-3.2, 1.5]}, {"prop": "camp_tent", "off": [-6.0, -3.0]}, {"prop": "camp_tent", "off": [-5.0, 6.0]}],
       "body": "{claimant} sits on a fallen stone, laughing at something a cook said, and waves you closer. \"From {king}? Let me guess. A pardon. Very kind.\" The laugh stays; the eyes don't. \"My grandmother's will named my line. The council tore it up to keep a gentle fool on the seat. Now {raiders} burns our fields and the fool writes letters. Sit. Eat. Then tell me which side of this fire you're on.\"",
       "task": "tell {claimant} whose side you're on",
       "journal": "{claimant} wants {king}'s seat, and camps at the standing stones. You have been sent there. What you say when you arrive is up to you.",
@@ -150,6 +170,7 @@
     "cage": {
       "act": 2, "at": "cottage", "who": "hand", "wait_days": 1,
       "title": "The Back-Lane Cottage",
+      "sight": [{"prop": "lockup", "off": [-0.9, -3.5]}],
       "body": "A boy of maybe twelve, in a cage outside the back-lane cottage. Bread crumbs down the shirt. \"Carried loaves to the stones,\" {hand} says. \"Tomorrow the boy hangs on the green, and no one in {home} will carry so much as a crust to {claimant} again.\" Quietly: \"It's not cruelty. It's arithmetic. One boy, against a war. You think I'm a monster. Show me the cheaper sum.\"",
       "task": "speak to {hand} about the one who was caught",
       "journal": "{hand}, who does the hard things for {king}, has had the path to {claimant}'s camp watched, and has caught somebody on it, with bread.",
@@ -169,7 +190,9 @@
         {"id": "break", "text": "Break the cage open. Now.",
          "hint": "You stand against {hand} in the open. Win and you run for the hills; lose and you're in {hand}'s pocket.",
          "result": "{hand} steps back, sighs, and draws a thin blade nobody saw.",
-         "fight": {"role": "hand", "hp": 85, "damage": 13, "win": "oath", "lose": "hour"}}
+         "fight": {"role": "hand", "hp": 85, "damage": 13, "win": "oath", "lose": "hour",
+            "won": "{hand} goes down on one knee and looks at the cut with interest. By then the boy is over the wall.",
+            "lost": "{hand} puts the blade to your throat, and takes it away again. \"They'd make a song of you. I've no use for songs.\" When you can stand, the cage is gone, and the boy with it."}}
       ]
     },
     "oath": {
@@ -209,7 +232,8 @@
     "raid": {
       "act": 2, "at": "terraces", "who": "farmer", "wait_days": 1,
       "title": "The Wheat Terraces",
-      "body": "Smoke on the terraces. {farmer} is beating out a fire with a wet sack while the {raiders} riders vanish over the ridge with somebody's cows. \"Oh, now you come.\" Spit. \"Three of them arguing over a chair in the hall. A ruler who writes. A claimant who talks. A hand who hangs. And not one of them here.\" A sack shoved at you. \"Make yourself useful or get off my field.\"",
+      "sight": [{"prop": "burnt_fence", "off": [-3.5, 3.5]}, {"prop": "pail", "off": [-2.4, -1.5]}],
+      "body": "Smoke on the terraces. {farmer} is beating out a fire with a wet sack while riders from {raiders} vanish over the ridge with somebody's cows. \"Oh, now you come.\" Spit. \"Three of them arguing over a chair in the hall. A ruler who writes. A claimant who talks. A hand who hangs. And not one of them here.\" A sack shoved at you. \"Make yourself useful or get off my field.\"",
       "task": "help {farmer} put out the fires",
       "journal": "The riders from {raiders} were quicker than you or {hand}, and there is smoke over the terraces. {farmer}'s fields are the first ones there.",
       "choices": [
@@ -218,10 +242,10 @@
          "result": "By dark the fire's out and you're the same colour as the field. {farmer} gives you bread. Grudgingly.",
          "next": "green", "set": {"town": 1}},
         {"id": "chase", "text": "Ride after the raiders with {hand}'s men.",
-         "hint": "{hand}'s riders want an example. They may hang the first {raiders} shepherd they find.",
+         "hint": "{hand}'s riders want an example. They may hang the first shepherd of {raiders} they find.",
          "result": "You catch three. {hand}'s men hang two before you can ask which ones were riders.",
          "next": "hour", "needs": {"var": {"rode": 1}}, "set": {"hard": 1},
-         "effects": [{"do": "rumour", "text": "{hand}'s riders hanged {raiders} men on the ridge. Not all of them were riders."}]},
+         "effects": [{"do": "rumour", "text": "{hand}'s riders hanged men of {raiders} on the ridge. Not all of them were riders.", "short": "{hand}'s riders hanged men on the ridge."}]},
         {"id": "argue", "text": "\"{claimant} would have come.\"",
          "hint": "{farmer} might believe it. You'll owe it to the field to find out.",
          "result": "\"Then fetch the claimant here,\" {farmer} says. \"I'll wait. I'm good at it.\"",
@@ -280,7 +304,7 @@
     "feast": {
       "act": 3, "at": "mill", "hours": "night", "who": "claimant", "wait_days": 1,
       "title": "The Night of the Feast",
-      "body": "Moon on the millrace. {claimant}'s people at the mill in dark cloaks, too many to be quiet. The hall's lights burn in the distance; {king} is toasting the harvest that {raiders} burned. {claimant} hands you a key. \"The back door. A friend opens it, then you hold it. What happens inside happens.\" Lower: \"If you'd stop it, now is when.\"",
+      "body": "Moon on the millrace. {claimant}'s people at the mill in dark cloaks, too many to be quiet. The hall's lights burn in the distance; {king} is toasting the harvest {raiders} burned. {claimant} hands you a key. \"The back door. A friend opens it, then you hold it. What happens inside happens.\" Lower: \"If you'd stop it, now is when.\"",
       "task": "meet {claimant} at the mill on the night of the feast",
       "journal": "{claimant} rises on the night of the feast. The people meet at the mill, and somebody has to hold the hall's back door: you.",
     "because": {"council": "If it's to be one crown, {claimant} means to take it, on the night of the feast. They are gathering at the mill, and want you there."},
@@ -310,6 +334,7 @@
       "body": "Guards on every door. {king} is 'resting'. {hand} stands in the training yard reading a list, crossing out a name now and then. \"Stand with me. In a year no hen goes missing in {realm}. Bread at one price. Riders hanged at the border.\" The pen pauses. \"Some people on this list will be unhappy. Fewer than the riders make unhappy. I've done that sum too.\"",
       "task": "tell {hand} whether you stand with them",
       "journal": "{hand} has doubled the guard, and it is said that {king} is 'resting'. You are asked for, at the training yard.",
+      "because": {"cage/lost": "{hand} beat you at the cage and let you live. That wasn't kindness: the dead get songs. Now {king} is 'resting', and you are asked for, at the training yard."},
       "choices": [
         {"id": "serve", "text": "Stand with {hand}. Order is order.",
          "hint": "Safe roads, steady bread, cages on the green. The songs will stop, and so will you, sometimes, at night.",
@@ -318,7 +343,9 @@
         {"id": "fight", "text": "Draw on {hand}, here, in the yard.",
          "hint": "Win and the hand's grip breaks; {king} has to choose. Lose and {hand} rules, and remembers.",
          "result": "{hand} folds the list carefully into a pocket before drawing.",
-         "fight": {"role": "hand", "hp": 100, "damage": 15, "win": "last", "lose": "end:iron"}},
+         "fight": {"role": "hand", "hp": 100, "damage": 15, "win": "last", "lose": "end:iron",
+            "won": "{hand} sits down against the wall, quite slowly, and the list falls open in the mud. The guards at the doors look at each other, and go home.",
+            "lost": "{hand} steps over you to pick up the list. \"Take them home. Somebody should be able to say how it went.\""}},
         {"id": "river", "text": "Get {king} out by water, the old way.",
          "hint": "Your old trade. {king} lives free to raise a banner, and the realm splits between the hand and the crown.",
          "result": "A flat boat, no lamp, a ruler in a borrowed coat, very seasick and very grateful.",
@@ -353,9 +380,10 @@
   },
   "endings": {
     "old_king": {
+      "month": "A month of it. {king} came out to see the terraces, and wept. It was kindly meant. It was still our wheat.",
       "title": "The Good King Kept",
       "text": "{king} rules on, kindly and badly. Nobody is hanged for bread. Nobody stops the riders either.",
-      "later": "A year on, the terraces are half sown and {raiders} riders water their horses at the stone bridge in daylight. {king} still writes letters. {claimant} still waits in the hills, and the waiting grows teeth.",
+      "later": "A year on, the terraces are half sown and riders from {raiders} water their horses at the stone bridge in daylight. {king} still writes letters. {claimant} still waits in the hills, and the waiting grows teeth.", "later_short": "Riders from {raiders} water horses at the bridge.",
       "after": {"at": "flagon", "who": "farmer", "title": "The Same Riders",
         "body": "{farmer} has a bandage and no cows. \"They came back. Watered their horses first. Very civil.\" A long drink. \"I heard you told {king} to keep the chair. Kind soul, {king}. Sent me a letter about the cows.\" The letter comes out, folded small. \"It's a good letter. I can't milk it.\""},
       "town": ["Heard you told {king} to keep the chair. Kind of you. Kind of {king}. The riders send their thanks.", "Flour's up again. It's the terraces. You can't grind what's been burned."],
@@ -365,14 +393,15 @@
         {"do": "mood", "by": 2},
         {"do": "price", "by": 700},
         {"do": "nudge", "on": "king", "trait": "kind", "by": 1},
-        {"do": "rumour", "text": "{raiders} riders were seen on the {home} terraces again. Nobody rode out."},
+        {"do": "rumour", "text": "Riders from {raiders} were seen on the {home} terraces again. Nobody rode out.", "short": "Riders from {raiders} are back on the terraces."},
         {"do": "song", "text": "A gentle hand upon the seal, / a hungry field, a burning wheel."}
       ]
     },
     "crowned": {
+      "month": "A month now, and not one rider on the ridge. {claimant} asked me my name last week. I gave my brother's.",
       "title": "The Crown in Blood",
       "text": "{king} dies in the hall in a nightshirt, still asking for someone to be reasonable. By morning {claimant}'s banner hangs over the door, and the people on the green don't know whether to cheer.",
-      "later": "A year on, the riders are gone: {claimant} burned two of {raiders}' villages to make the point. The terraces are sown. Nobody in {home} says the old ruler's name aloud, and a candle is left at the hall's back door every month by someone.",
+      "later": "A year on, the riders are gone: {claimant} burned two villages of {raiders} to make the point. The terraces are sown. Nobody in {home} says the old ruler's name aloud, and a candle is left at the hall's back door every month by someone.", "later_short": "{claimant} burned two villages of {raiders}.",
       "after": {"at": "hall", "who": "claimant", "title": "A Scrubbed Floor",
         "body": "{claimant} has had the hall floor scrubbed twice, and stands where the stain was. \"You haven't asked me for anything. Everyone else has.\" A ring turns on a finger; it is a size too large. \"I said I'd be better at this than {king}. I am. Four hangings signed before breakfast, and not one letter.\" Quieter: \"People ask who held the door. I say I don't recall. You're welcome.\""},
       "town": ["They say the back door of the hall was held open that night. Held, mind. Not broken. You didn't hear who?", "Flour's down a little, I'll give {claimant} that. My mother still won't walk past the hall."],
@@ -385,14 +414,16 @@
         {"do": "nudge", "on": "claimant", "trait": "bold", "by": 1},
         {"do": "mood", "by": -3},
         {"do": "price", "by": -300},
-        {"do": "proclaim", "title": "A new crown", "text": "{king} is dead. {claimant} holds the hall of {realm}, by right of blood and by the night of the feast."},
+        {"do": "proclaim", "title": "A new crown", "text": "{king} is dead. {claimant} holds the hall of {realm}, by right of blood and by the night of the feast.", "short": "{king} is dead and {claimant} rules {realm}."},
         {"do": "song", "text": "Who held the door, who held the key, / who wore the crown at the end of the feast? Not me."}
       ]
     },
     "iron": {
+      "month": "A month, and {hand}'s list has been read out twice. Flour's cheap. You can hear a cart three streets off.",
+      "decree": {"law": "curfew", "in_name_of": "king", "reason": "{hand} signs for {king} now, and wants the lanes empty after dark."},
       "title": "The Iron Hand",
       "text": "{hand} governs. {king} smiles at feasts and signs what is put in front of the seal. The riders hang at the border, and so do some others.",
-      "later": "A year on, no hen goes missing in {realm}. Bread costs the same every week. The cage still stands on the green, empty mostly, and children walk around it. The Flagon's porch is very quiet; songs got some people listed.",
+      "later": "A year on, no hen goes missing in {realm}. Bread costs the same every week. The cage still stands on the green, empty mostly, and children walk around it. The Flagon's porch is very quiet; songs got some people listed.", "later_short": "The Flagon is quiet, for songs got people listed.",
       "after": {"at": "green", "who": "elder", "title": "Lovely Weather",
         "body": "{elder} takes the long way round the cage. \"Seven days, and nobody's lost so much as a hen. I ought to be pleased.\" The stick taps a bar. \"The singer at the Flagon was asked in to explain a verse. Still explaining it, I suppose.\" A look at you, then at the hall windows. \"Lovely weather. If anyone asks, that's all I said.\""},
       "town": ["{hand} has it all in hand now. No, no, I'm glad of it. Very glad. Lovely cage.", "Bread's cheaper, and I've not lost a hen. I sleep badly, that's all. Don't write that down."],
@@ -404,14 +435,15 @@
         {"do": "nudge", "on": "hand", "trait": "ambitious", "by": 1},
         {"do": "nudge", "on": "king", "trait": "bold", "by": -2},
         {"do": "deed", "kind": "IMPRISON", "on": "claimant"},
-        {"do": "proclaim", "title": "By order of the hand", "text": "By the seal of {king}, through {hand}: one price for bread; curfew at dark; all who sheltered {claimant} will present themselves."},
-        {"do": "rumour", "text": "{hand} keeps a list. They say it gets longer after every feast."}
+        {"do": "proclaim", "title": "By order of the hand", "text": "By the seal of {king}, through {hand}: one price for bread; curfew at dark; all who sheltered {claimant} will present themselves.", "short": "Bread has one price, and curfew is at dark."},
+        {"do": "rumour", "text": "{hand} keeps a list. They say it gets longer after every feast.", "short": "{hand} keeps a list, and they say it gets longer."}
       ]
     },
     "council": {
+      "month": "A month, and the five have agreed on a bridge. Not on where. But on a bridge.",
       "title": "The Table of Five",
       "text": "{king} keeps the crown and the feasts. {steward}'s council keeps the realm, slowly, with minutes. {claimant} takes a seat and sulks magnificently. {hand} rides away with a pension and a look.",
-      "later": "A year on, nothing is quick and little is cruel. The council took four months to pay for riders, and then the riders came. {elder} complains about the minutes on the Flagon bench, and has read every one.",
+      "later": "A year on, nothing is quick and little is cruel. The council took four months to pay for riders, and then the riders came. {elder} complains about the minutes on the Flagon bench, and has read every one.", "later_short": "The council took four months to pay for riders.",
       "after": {"at": "flagon", "who": "elder", "title": "The First Minutes",
         "body": "{elder} has the council's first minutes, eleven pages, and has corrected them. \"Seven days they sat. Four on who sits where. Two on the riders. On the last one {claimant} and {steward} agreed about something, and it frightened them so badly they went home.\" The paper is folded with care. \"I've outlived quicker governments. Never a duller one. Keep it dull, I say.\""},
       "town": ["Five of them now, and they put it all on paper. I can't read it. I like knowing it's there.", "You got {king} to sign? Well. Nobody's been hanged and nobody's been quick. I could get used to it."],
@@ -424,14 +456,15 @@
         {"do": "nudge", "on": "steward", "trait": "loyal", "by": 1},
         {"do": "nudge", "on": "claimant", "trait": "loyal", "by": 1},
         {"do": "deed", "kind": "MEDIATE", "on": "claimant"},
-        {"do": "proclaim", "title": "A regency council", "text": "{king} keeps the crown of {realm}. A council of five, {steward} at its head, will govern in the crown's name."},
+        {"do": "proclaim", "title": "A regency council", "text": "{king} keeps the crown of {realm}. A council of five, {steward} at its head, will govern in the crown's name.", "short": "A council of five governs {realm} for the crown."},
         {"do": "song", "text": "Five chairs, one hat, and ink in three hues, / slow as the river and nobody's news."}
       ]
     },
     "torn": {
+      "month": "My cousin lives in the other half now. She hasn't moved.",
       "title": "The Realm Torn",
       "text": "Both sides draw. By morning there are two banners in {realm} and a lot of people who don't know which one their cousin follows.",
-      "later": "A year on, {realm} is two realms that both claim the name. The roads have tolls on both ends. {raiders} raids whichever half looks weaker that week. The green has a new grave every month and nobody agrees whose side the dead were on.",
+      "later": "A year on, {realm} is two realms that both claim the name. The roads have tolls on both ends. {raiders} raids whichever half looks weaker that week. The green has a new grave every month and nobody agrees whose side the dead were on.", "later_short": "{realm} is two realms that both claim the name.",
       "after": {"at": "highroad", "who": "farmer", "title": "Two Poles",
         "body": "There are two toll poles on the highroad now, forty paces apart, each with its own banner. {farmer} has paid both. \"First lot asked was I for the true crown. Second lot asked was I for the true crown. I said yes. I was right twice.\" The cart is half empty. \"My sister's boy stands at that pole. Mine stands at this one. They wave, when nobody's looking.\""},
       "town": ["Which crown are you for? Don't say. I don't want to have to know.", "It's two tolls to the east farms now. The flour pays both, and then we pay the flour."],
@@ -441,14 +474,15 @@
         {"do": "mood", "by": -12},
         {"do": "price", "by": 1500},
         {"do": "nudge", "on": "claimant", "trait": "bold", "by": 1},
-        {"do": "rumour", "text": "Two banners fly in {realm}. The roads between them are not safe."},
+        {"do": "rumour", "text": "Two banners fly in {realm}. The roads between them are not safe.", "short": "Two banners fly in {realm}. Its roads are unsafe."},
         {"do": "song", "text": "One crown, two heads, and a sword for each, / and a field in between that nobody reaps."}
       ]
     },
     "passed": {
+      "month": "A month since the hall changed hands. I went to complain about the old one, out of habit.",
       "title": "The Crown Passed Without You",
       "text": "The crown changed heads in a room you were never in. Everything you carried this month is suddenly a paper about someone else.",
-      "later": "A year on, the hall has a new seat and the same old riders. People ask what you did in the troubles. You tell them, and it sounds like a story about weather.",
+      "later": "A year on, the hall has a new seat and the same old riders. People ask what you did in the troubles. You tell them, and it sounds like a story about weather.", "later_short": "The hall has a new seat and the same old riders.",
       "after": {"at": "flagon", "who": "elder", "title": "Settled Elsewhere",
         "body": "\"So that's that,\" says {elder}. \"Old chair, new backside. We had it from a salt pedlar.\" A shrug. \"All those words you carried up and down the hill, and it was settled behind a door by whoever was standing nearest. Don't take it hard. I took a petition round for eleven years once. The ruler it was for had been dead for six.\""},
       "town": ["New ruler, I hear. Nobody asked me either.", "You carried a lot of paper up that hill, didn't you? What was in it?"],

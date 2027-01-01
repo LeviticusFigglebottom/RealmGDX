@@ -404,7 +404,6 @@ func _route_entry(player_slot: int, entry: Dictionary, ctx: Dictionary) -> Dicti
 	var player_caused := bool(ctx.get("player_caused", false))
 	var now_ms := int(ctx.get("now_ms", tick * 1000))
 	var text := extract_notice_line(entry, String(ctx.get("text", "")))
-
 	var short := String(ctx.get("short", entry.get("short", "")))      # the teller's own line for a list (the journal); kept only where there is one
 
 	if urgency == "background":
@@ -464,8 +463,8 @@ func _enqueue_toast(
 	text: String,
 	now_ms: int,
 	channels: Array,
-	told := false          # said already on a card of its own (the journal's pop-up): it is written down, no toast comes up
-	, short := ""
+	told := false,         # said already on a card of its own (the journal's pop-up): it is written down, no toast comes up
+	short := ""
 ) -> Dictionary:
 	var merge_key := "%s|%d|%s" % [entry_key, settlement_id, text]
 	var toasts: Array = st["toasts"]
@@ -508,6 +507,8 @@ func _enqueue_toast(
 		"last_ms": now_ms,
 		"channels": channels.duplicate(),
 	}
+	if short != "":
+		toast["short"] = short
 
 	if short != "":
 		toast["short"] = short
@@ -562,7 +563,7 @@ func _post_notice_board(st: Dictionary, settlement_id: int, entry_key: String, e
 		"text": text,
 	})
 	if short != "":
-		(boards[settlement_id] as Array)[-1]["short"] = short
+		((boards[settlement_id] as Array)[-1] as Dictionary)["short"] = short
 	_trim(boards[settlement_id], BOARD_KEEP)
 
 

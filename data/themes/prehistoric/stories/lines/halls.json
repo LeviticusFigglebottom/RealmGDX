@@ -320,10 +320,10 @@
       "effects": {
         "4": {
           "title": "The elders have heard",
-          "text": "In the matter of {matter} the elders find for {guild_a}. {guild_b} shall bear the cost."
+          "text": "In the matter of {matter} the elders find for {guild_a}. {guild_b} shall bear the cost.", "short": "The elders find for {guild_a} over {guild_b}."
         },
         "5": {
-          "text": "{guild_a} won before the elders. A stranger stood up at the hearing, and nobody talks of anything else."
+          "text": "{guild_a} won before the elders. A stranger stood up at the hearing, and nobody talks of anything else.", "short": "A stranger spoke up, and {guild_a} won."
         }
       },
       "town": {
@@ -351,10 +351,10 @@
       "effects": {
         "4": {
           "title": "The elders have heard",
-          "text": "In the matter of {matter} the elders find for {guild_b}. {guild_a} shall make it good."
+          "text": "In the matter of {matter} the elders find for {guild_b}. {guild_a} shall make it good.", "short": "The elders find for {guild_b} over {guild_a}."
         },
         "5": {
-          "text": "{guild_b} won before the elders. They sat down on the ground afterwards, all of them, as if their strings had been cut."
+          "text": "{guild_b} won before the elders. They sat down on the ground afterwards, all of them, as if their strings had been cut.", "short": "{guild_b} won and sat down on the ground."
         }
       },
       "town": {
@@ -382,10 +382,10 @@
       "effects": {
         "6": {
           "title": "The elders have heard",
-          "text": "In the matter of {matter} {guild_a} and {guild_b} have come to terms of their own, and the elders thank them for the quiet."
+          "text": "In the matter of {matter} {guild_a} and {guild_b} have come to terms of their own, and the elders thank them for the quiet.", "short": "{guild_a} and {guild_b} settled it themselves."
         },
         "7": {
-          "text": "{guild_a} and {guild_b} ate at one fire. A stranger brought nothing and got the thanks."
+          "text": "{guild_a} and {guild_b} ate at one fire. A stranger brought nothing and got the thanks.", "short": "{guild_a} and {guild_b} ate at one fire."
         },
         "8": {
           "text": "Oh, two fires burned in a one-fire camp, and neither would sit till the other sat down."
@@ -416,10 +416,10 @@
       "effects": {
         "7": {
           "title": "The elders have heard",
-          "text": "The elders find no fault between {guild_a} and {guild_b}. They would like a word with {hand}, who made the quarrel."
+          "text": "The elders find no fault between {guild_a} and {guild_b}. They would like a word with {hand}, who made the quarrel.", "short": "The elders say {hand} made the quarrel."
         },
         "8": {
-          "text": "It was {hand} behind it all along, feeding both fires so that they would hate each other."
+          "text": "It was {hand} behind it all along, feeding both fires so that they would hate each other.", "short": "{hand} fed both fires so that they would hate."
         },
         "9": {
           "text": "Who sold the stick to the one that was struck, and who sold the salve to the other?"
@@ -450,10 +450,10 @@
       "effects": {
         "3": {
           "title": "The elders have heard",
-          "text": "In the matter of {matter} the elders find {guild_a} and {guild_b} both at fault, and take a share from both."
+          "text": "In the matter of {matter} the elders find {guild_a} and {guild_b} both at fault, and take a share from both.", "short": "The elders take from both {guild_a} and {guild_b}."
         },
         "4": {
-          "text": "Both fires paid, and {hand} is taking them in. The stranger who was to speak had a cough."
+          "text": "Both fires paid, and {hand} is taking them in. The stranger who was to speak had a cough.", "short": "Both fires paid, and {hand} is taking them in."
         }
       },
       "town": {
@@ -481,10 +481,10 @@
       "effects": {
         "4": {
           "title": "The elders have heard",
-          "text": "In the matter of {matter} the elders find {guild_a} and {guild_b} both at fault. They thank the stranger for speaking."
+          "text": "In the matter of {matter} the elders find {guild_a} and {guild_b} both at fault. They thank the stranger for speaking.", "short": "The elders blame both {guild_a} and {guild_b}."
         },
         "5": {
-          "text": "A stranger stood up before the elders and told it straight. The elders said thank you, and took a share from both fires."
+          "text": "A stranger stood up before the elders and told it straight. The elders said thank you, and took a share from both fires.", "short": "A stranger told it straight, and both fires paid."
         }
       },
       "town": {
@@ -512,10 +512,10 @@
       "effects": {
         "2": {
           "title": "The elders have heard",
-          "text": "In the matter of {matter} the elders find {guild_a} and {guild_b} both at fault. There is an end of it."
+          "text": "In the matter of {matter} the elders find {guild_a} and {guild_b} both at fault. There is an end of it.", "short": "{guild_a} and {guild_b} are both at fault."
         },
         "3": {
-          "text": "The elders blamed both fires over {matter}. Somebody will do well out of that, and it won't be either of them."
+          "text": "The elders blamed both fires over {matter}. Somebody will do well out of that, and it won't be either of them.", "short": "The elders blamed both fires over {matter}."
         }
       },
       "town": {

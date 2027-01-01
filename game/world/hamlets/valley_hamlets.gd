@@ -437,7 +437,7 @@ static func _words_of_nearest(lv: Node, key: String) -> String:
 	if SettlementTalk.crowd_of(lv) == null or book(lv) == null:
 		return ""
 	for t: SettlementCrowd.Town in _calling(lv):
-		var m := HamletBook.matter_of_trade(String(t.rec["trade"]))
+		var m := HamletBook.matter_for(t.rec, int(_session(lv).get(&"world_seed")))
 		if not m.is_empty() and String(book(lv).run_of(_slot(lv), String(t.rec["hamlet_id"])).get("state", "posted")) == "posted":
 			return HamletBook.word(key, {"village": t.rec["name"], "dir": _dir(lv, HOME, t.rec["pos"]), "breath": m["breath"]})
 	return ""
@@ -472,7 +472,7 @@ const CALLED_REACH := 1.5      # so far out, in lengths of its own way from home
 ## The village that has called him and that he has not been to, or the one whose matter he has taken up; in the order in which they call. null: none.
 static func _called(lv: Node) -> SettlementCrowd.Town:
 	for t: SettlementCrowd.Town in _calling(lv):
-		if not HamletBook.matter_of_trade(String(t.rec["trade"])).is_empty() and String(book(lv).run_of(_slot(lv), String(t.rec["hamlet_id"])).get("state", "posted")) in ["posted", "asked"]:
+		if not HamletBook.matter_for(t.rec, int(_session(lv).get(&"world_seed"))).is_empty() and String(book(lv).run_of(_slot(lv), String(t.rec["hamlet_id"])).get("state", "posted")) in ["posted", "asked"]:
 			return t
 	return null
 
@@ -494,7 +494,7 @@ static func free_goal(lv: Node) -> String:
 		return _words_of_nearest(lv, "free_home")
 	var called := _called(lv)
 	if called != null and at.distance_to(HOME) < (called.rec["pos"] as Vector2).distance_to(HOME) * CALLED_REACH:      # who has set out for one is not turned to another on the way
-		return HamletBook.word("free_called", {"village": called.rec["name"], "dir": _dir(lv, at, called.rec["pos"]), "breath": HamletBook.matter_of_trade(String(called.rec["trade"]))["breath"]})
+		return HamletBook.word("free_called", {"village": called.rec["name"], "dir": _dir(lv, at, called.rec["pos"]), "breath": HamletBook.matter_for(called.rec, int(_session(lv).get(&"world_seed")))["breath"]})
 	var near := _by_nearness(lv, at)
 	if near.is_empty() or (near[0].rec["pos"] as Vector2).distance_to(at) > at.distance_to(HOME) * 3.0:
 		return ""

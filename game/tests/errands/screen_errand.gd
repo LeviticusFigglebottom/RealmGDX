@@ -4,6 +4,8 @@ extends SceneTree
 ## on the compass, the journal's page, the prompt, the rows of a card or a talk. Every step is printed with the game's clock.
 ##   godot --headless --path game --script res://tests/errands/screen_errand.gd -- kind=town [seed=11] [preset=dark_age] [max_min=14] [pick=0] [mouse=1]
 ##   kind   town | shortage | story[:line] | hamlet | wish | plea[:situation kind] | asked[:errand] | giver:<resident> | muster | below | line:<great line>
+##   then=<great line>  the errand done, he lives on: the great line that comes of it has to come to him by itself within eight days, its asker
+##          has to say that it is because of the errand, and he follows that one, too, to its end and nine days after (small grown into large)
 ##   pick   which of the ways open to him he takes, when several are as good (0: the first)
 ## What of the code it uses beyond the screen: which notice is of which kind, to get one of the kind; the errand's state, to know
 ## that it is over. Prints "ERRAND <kind> ENDED|LOST|LATE|NEVER GOT" and leaves with 0 when it ended, 1 when it did not, 3 when he got none.
@@ -130,7 +132,9 @@ func _run() -> void:
 			t_took = p.chron()
 			title = String(_entry().get("title", ""))
 			code = 0 if await _follow() else 1
-			if code == 0 and String(opt.kind).begins_with("line:"):
+			if code == 0 and opt.has("then"):
+				code = 0 if await _grown(String(opt.then)) else 1
+			if code == 0 and (String(opt.kind).begins_with("line:") or opt.has("then")):
 				await _afterwards()
 	var how := "NEVER GOT" if code == 3 else ("ENDED" if code == 0 else ("LATE" if String(_entry().get("status", "active")) != "active" else "LOST"))
 	print("ERRAND %s %s '%s' seed %s %s: %d min of the clock, status %s, '%s'" % [opt.kind, how, title, opt.seed, opt.preset, p.chron() - t_took, _entry().get("status", "-") if qid != "" else "-", String(_entry().get("outcome_note", "")).left(200) if qid != "" else ""])
@@ -300,6 +304,44 @@ func _follow_in_journal() -> bool:
 			return ok
 	_say("the journal did not open")
 	await p.close_all()
+	return false
+
+
+## Small into large, nothing by hand: the days pass, somebody asks for him, he goes there by the map's pin and says yes.
+func _grown(lid: String) -> bool:
+	var e := StoryEngine.of(p.v.session)
+	var name_ := String(StoryEngine.line(lid)["title"])
+	_say("THE SMALL MATTER IS DONE", str(ValleyStories.done_by(p.v.session)))
+	for d in 8:
+		await p.wait_for(["wait_dusk", "wait_dawn", "wait_hour"])
+		await p.to_daytime(8.5, 16.0)
+		var t := p.lead_named(name_)
+		var toast: Variant = p.v.hud.get(&"_status_toast_lbl")
+		_say("day %d after the small one: line '%s', lead '%s'" % [d + 1, p.goal(), String(e.slots[p.v.local_slot]["lead"])], "last told: " + (String(toast.text) if toast is Label else ""))
+		if t.is_empty():
+			continue
+		var at := Vector3(float(t["x"]), 0.0, float(t["z"]))
+		await p.go(at, 1.7)
+		await p.find_prompt(at, String(t["label"]).get_slice(" asks", 0))
+		await p.key(KEY_E)
+		await p.frames(12)
+		var him := e.why_him(p.v.local_slot, e.run_of(p.v.local_slot, lid))
+		var says := p.screen_words(p.card()) if p.card_open() else ""
+		_say("E on '%s'" % t["label"], says)
+		if him == "" or not says.contains(him.left(30)):
+			_lost("nobody says why it is him: '%s'" % him)
+			return false
+		title = name_
+		qid = "story:" + lid
+		told = String(StoryEngine.line(lid).get("summary", ""))
+		await _answer(p.goal())
+		await p.close_all()
+		await p.idle(1.5)
+		if _entry().is_empty():
+			_lost("he said yes and it stands nowhere in the journal")
+			return false
+		return await _follow()
+	_lost("eight days, and nothing came of it")
 	return false
 
 

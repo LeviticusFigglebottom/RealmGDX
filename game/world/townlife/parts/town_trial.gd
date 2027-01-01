@@ -145,9 +145,9 @@ static func weigh(base: int, how: String, wit: bool, side: int, there: bool, cre
 	var conf := int((doc()["sure"] as Dictionary)["confidence"])
 	var out: Array = [["deed", int(DEED[how])], ["ruler", base - int(DEED[how])]]
 	if wit:
-		out.append(["wit", -roundi(TrialSim._witness_weight({"hops": 0, "confidence": conf}))])
+		out.append(["wit", -roundi(TrialSim.witness_weight({"hops": 0, "confidence": conf}))])
 	if side != 0:
-		out.append(["you", roundi(TrialSim._witness_weight({"hops": 0 if there else 1, "confidence": conf, "credibility": cred})) * (1 if side == AGAINST else -1)])
+		out.append(["you", roundi(TrialSim.witness_weight({"hops": 0 if there else 1, "confidence": conf, "credibility": cred})) * (1 if side == AGAINST else -1)])
 	var sum := base
 	for r: Array in out.slice(2):
 		sum += 0 if planted_deaf else int(r[1])

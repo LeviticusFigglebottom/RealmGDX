@@ -104,7 +104,30 @@ static func snapshot(session: Object) -> Dictionary:
 			(own[sl] as Array).append_array(StoryCauses.past_rows(run))
 	return {"own": own, "news": StoryCauses.news(ch, int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY), "missing": lost, "hungry": TownWorld.is_hungry(TownWorld.JK.overrides_of(session)), "rules": TownWorld.JK.overrides_of(session), "guilds": guilds, "trade_master": master, "players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "tick": int(ch.call(&"get_tick")), "home": sid,  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
 		"home_name": home_name, "realm": realm, "realm_name": realm_name, "settlements": setl, "realms": realms,
-		"notables": ch.call(&"get_notables", 0), "sites": ch.call(&"get_sites", ""), "parties": ch.call(&"get_parties"), "past": past}
+		"done": done_by(session), "notables": ch.call(&"get_notables", 0), "sites": ch.call(&"get_sites", ""), "parties": ch.call(&"get_parties"), "past": past}
+
+
+## The small matters each slot has ended himself, out of which a great line may grow: {slot: [{of, end, day, there, whom}]}. A notice
+## of the board ("plea:<kind>"), a village's matter ("village:<matter>"), a resident's errand ("errand:<id>"). What others ended, and what he let be, is none.
+static func done_by(session: Object) -> Dictionary:
+	var out := {}
+	var qb: Object = session.get(&"quest_board") as Object
+	var eng := StoryEngine.of(session)
+	for slot: int in (eng.slots.keys() if eng != null else []):
+		var l: Array = []
+		for r: Dictionary in PleaBook.of(session).runs(slot).values():
+			if String(r.get("end", "")) != "" and int(r.get("end_day", -1)) >= 0:
+				var asks: Dictionary = (r["people"] as Dictionary).get(String((PleaBook.run_def(r).get("first", [""]) as Array)[0]), {})
+				l.append({"of": "plea:" + String(r["scene"]), "end": String(r["end"]), "day": int(r["end_day"]), "there": "", "whom": String(asks.get("name", "")).get_slice(" ", 0)})
+		for r: Dictionary in HamletBook.of(session).runs(slot).values():
+			if HamletBook.over(r) and String(r["end"]) != HamletBook.LEFT:
+				l.append({"of": "village:" + String(r["matter"]), "end": String(r["end"]), "day": int(r["end_day"]), "there": String(r["v"]["village"]), "whom": ""})
+		for k: String in (qb.get(&"asked_state") as Dictionary if qb != null else {}):
+			var st: Dictionary = qb.get(&"asked_state")[k]
+			if k.get_slice(":", 0).to_int() == slot and st.has("done") and st.has("way"):
+				l.append({"of": "errand:" + k.get_slice(":", 1), "end": String(st["way"]), "day": int(st["done"]), "there": "", "whom": ""})
+		out[slot] = l
+	return out
 
 
 ## The stories' lasting price term (StoryEngine.price_bp, within +-25%) on every good of the town's price board, after
@@ -608,6 +631,11 @@ func spots(lv: Node) -> Array:
 		used[at] = true
 		m["pos"] = anchor_pos(at)
 		out.append(m)
+	for m: Dictionary in e.about(int(lv.get(&"local_slot"))) if _fight.is_empty() else []:      # on business of their own, where nobody waits for him
+		if not used.has(String(m["at"])):
+			used[String(m["at"])] = true
+			m["pos"] = anchor_pos(String(m["at"]))
+			out.append(m)
 	if not e.songs.is_empty() or _sings_tonight(lv, e):
 		out.append({"line": "", "singer": true, "at": "singer", "pos": anchor_pos("singer"), "who": {"name": StoryEngine.word("singer.name")}})
 	return out
@@ -683,6 +711,10 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	for s: Dictionary in spots(lv):
 		var at: Vector3 = s["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > REACH_M * 3.0:
+			continue
+		if bool(s.get("about", false)):
+			out.append({"id": "%sabout:%s:%s" % [ID_PREFIX, s["line"], s["role"]], "line": String(s["line"]), "about": String(s["role"]), "pos": Vector3(at.x, pos.y, at.z),
+				"reach": REACH_M, "fixed": true, "person": true, "bias_deg": 0.0})
 			continue
 		out.append({"id": "%s%s" % [ID_PREFIX, String(s["line"]) if String(s["line"]) != "" else "singer"], "line": String(s["line"]),
 			"after": bool(s.get("after", false)), "singer": bool(s.get("singer", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true, "person": true,
@@ -770,6 +802,22 @@ func marks(lv: Node) -> Array:
 	return out
 
 
+## What stands about a meeting while it waits for him ("sight": the cage by the cottage, the tents at the stones): [{line, prop, pos, at}].
+func sights(lv: Node) -> Array:
+	var out: Array = []
+	var e := _engine(lv)
+	for s: Dictionary in spots(lv) if e != null and not planted_bare else []:
+		if String(s["line"]) == "" or bool(s.get("after", false)) or bool(s.get("about", false)):
+			continue
+		var a := anchor_pos(String(s["at"]))
+		for g: Dictionary in e.stage_of(e.run_of(int(lv.get(&"local_slot")), String(s["line"]))).get("sight", []):
+			out.append({"line": s["line"], "prop": String(g["prop"]), "at": String(s["at"]), "pos": Vector3(a.x + float(g["off"][0]), 0.0, a.z + float(g["off"][1]))})
+	return out
+
+
+static var planted_bare := false      # tests: as it was, a story's places were words only
+
+
 func _mark_of(lv: Node, line_id: String) -> Dictionary:
 	for m: Dictionary in marks(lv):
 		if String(m["line"]) == line_id:
@@ -794,6 +842,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 	if run.is_empty():
 		return ""
 	var st := e.stage_of(run) if not bool(t.get("after", false)) else {"who": StoryEngine.after_of(run, StoryEngine.word_waiting(run)).get("who", "")}
+	if t.has("about"):
+		st = {"who": t["about"]}
 	var p := String(st.get("prompt", ""))
 	if p == "":
 		var role := String(st.get("who", ""))
@@ -811,6 +861,13 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 		_ctx = {"singer": true}
 	elif bool(t.get("mark", false)):
 		_ctx = {"line": String(t["line"]), "mark": true}
+	elif t.has("about"):
+		_ctx = {}
+		for m: Dictionary in spots(lv):
+			if bool(m.get("about", false)) and String(m["line"]) == String(t["line"]) and String(m["role"]) == String(t["about"]):
+				_ctx = {"line": String(t["line"]), "about": m}
+		if not _ctx.has("about"):
+			return false                                # they have gone on meanwhile
 	else:
 		var line_id := String(t.get("line", ""))
 		if line_id == "":
@@ -858,6 +915,10 @@ func card_spec(lv: Node) -> Dictionary:
 		var mk := _mark_of(lv, line_id)
 		return {"title": String(mk.get("title", "")), "subtitle": String(mk.get("of", def.get("title", ""))), "body": String(mk.get("look", "")),
 			"choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
+	if _ctx.has("about"):
+		var ab: Dictionary = _ctx["about"]
+		return {"title": String(ab["who"]["name"]), "subtitle": String((((def.get("roles", {}) as Dictionary).get(String(ab["role"]), {})) as Dictionary).get("label", "")),
+			"body": String(ab["say"]), "choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
 	var which := String(_ctx.get("after", ""))
 	if which != "" and not run.is_empty():
 		var af := StoryEngine.after_of(run, which)
@@ -891,6 +952,9 @@ func card_spec(lv: Node) -> Dictionary:
 			since.append(String(n.get("text", "")))
 	if not since.is_empty():
 		body = StoryEngine.word("since", {"text": " ".join(since)}) + "\n\n" + body
+	var him := e.why_him(slot, run)
+	if him != "":
+		body = him + "\n\n" + body
 	if String(last_result.get("text", "")) != "" and String(last_result.get("line", "")) == line_id:
 		body = String(last_result["text"]) + "\n\n" + body
 	var choices: Array = []
@@ -1250,6 +1314,7 @@ func _apply_one(lv: Node, ef: Dictionary) -> bool:
 	var person := int(cast.get("ref", 0)) if String(cast.get("kind", "")) == "person" else 0
 	var tick := int(s.get(&"chronicle").call(&"get_tick")) if s != null and s.get(&"chronicle") != null else 0
 	var sid := int(s.get(&"active_settlement_id")) if s != null else 0
+	var brief := {"short": String(ef["short"])} if String(ef.get("short", "")) != "" else {}      # absent where nobody wrote one: the journal then makes its own
 	match String(ef.get("do", "")):
 		"purse":  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 			return _purse_move(lv, int(ef.get("by", 0)))
@@ -1286,13 +1351,13 @@ func _apply_one(lv: Node, ef: Dictionary) -> bool:
 		"rumour":
 			var ql: Object = s.get(&"quest_log")
 			return ql != null and bool(ql.call(&"record_rumor", slot, {"rumor_id": "story_r_%d_%d" % [tick, String(ef.get("text", "")).hash()], "settlement_id": sid,
-				"tick": tick, "text": String(ef.get("text", ""))}))
+				"tick": tick, "text": String(ef.get("text", ""))}.merged(brief)))
 		"notice":
 			var nf: Object = s.get(&"notice_feed")
 			if nf == null or not nf.has_method(&"push_notice"):
 				return false
 			nf.call(&"push_notice", slot, "event.Story", {"text": String(ef.get("text", "")), "settlement_id": sid, "player_settlement_id": sid,
-				"in_settlement": true, "tick": tick, "importance": 0.7})
+				"in_settlement": true, "tick": tick, "importance": 0.7}.merged(brief))
 			return true
 		"proclaim":
 			var bd: Variant = s.get(&"quest_board")
@@ -1301,7 +1366,7 @@ func _apply_one(lv: Node, ef: Dictionary) -> bool:
 			var procs: Array = (bd as Object).get(&"proclamations")
 			procs.push_front({"quest_id": "story:%d:%d" % [tick, String(ef.get("text", "")).hash()], "kind": "story", "source": NAME,
 				"title": String(ef.get("title", StoryEngine.word("proclaim_title"))), "text": String(ef.get("text", "")), "tick": tick,
-				"date": ChronicleFormat.format_calendar_tick(tick), "settlement_id": sid})
+				"date": ChronicleFormat.format_calendar_tick(tick), "settlement_id": sid}.merged(brief))
 			if procs.size() > ValleyQuestBoard.MAX_PROCLAMATIONS:
 				procs.resize(ValleyQuestBoard.MAX_PROCLAMATIONS)
 			return true
@@ -1459,7 +1524,7 @@ func _watch_fight(lv: Node) -> void:
 		_fight = {}
 		var r := e.fight_over(slot, line_id, won)
 		apply_effects(lv, r.get("effects", []))
-		last_result = {"line": line_id, "text": StoryEngine.word("fight.won" if won else "fight.lost")}
+		last_result = {"line": line_id, "text": String(r.get("text", ""))}
 		ValleyFirstHour.tell(lv, "%s: %s" % [String(StoryEngine.line(line_id).get("title", "")), String(last_result["text"])], "story")
 		sync(lv)
 
@@ -1473,7 +1538,10 @@ func _sync_bodies(lv: Node) -> void:
 	var sp := spots(lv)
 	var sig := ""
 	for s: Dictionary in sp:
-		sig += "%s:%s:%s|" % [String(s["line"]), String(s["at"]), String((s.get("who", {}) as Dictionary).get("name", ""))]
+		sig += "%s:%s:%s|" % [String(s["line"]) + String(s["role"] if s.has("about") else ""), String(s["at"]), String((s.get("who", {}) as Dictionary).get("name", ""))]
+	var about := sights(lv)
+	for g: Dictionary in about:
+		sig += "%s:%s|" % [g["line"], g["prop"]]
 	var left := marks(lv)
 	for m: Dictionary in left:
 		sig += "%s:%s|" % [m["line"], m["ending"]]
@@ -1501,14 +1569,14 @@ func _sync_bodies(lv: Node) -> void:
 			var lk: Dictionary = spec.get("look", {})
 			for k: String in lk.keys():
 				look[k] = StringName(String(lk[k])) if k in ["role", "gear_kit", "wealth", "sex", "age_band"] else lk[k]
-			si.person("story_" + String(s["line"]), look, at, yaw, StringName(String(spec.get("pose", "idle_look"))), StringName(String(spec.get("holds", ""))))
+			si.person("story_" + String(s["line"]) + ("_" + role if s.has("about") else ""), look, at, yaw, StringName(String(spec.get("pose", "idle_look"))), StringName(String(spec.get("holds", ""))))
 		else:
 			si.person("story_singer", {"role": &"commoner", "wealth": &"poor"}, at, yaw, &"idle_look", &"lute")
 	for w: Dictionary in work:
 		for q: Vector3 in w["pos"]:
 			var up := float((AiVoxelModels.model(w["model"]).get("origin", [0, 0, 0]) as Array)[1]) * AiVoxelModels.voxel_m(AiVoxelModels.model(w["model"]))
 			si.prop(String(w["model"]), StandIns.low_ground(world, q, 0.4) + Vector3(0.0, up, 0.0), fposmod(q.x * 1.7, TAU))
-	for m: Dictionary in left:
+	for m: Dictionary in about + left:
 		var model := String(m["prop"])
 		var lift := float((AiVoxelModels.model(model).get("origin", [0, 0, 0]) as Array)[1]) * AiVoxelModels.voxel_m(AiVoxelModels.model(model))   # a thing made to be held stands on the ground here
 		var at := StandIns.low_ground(world, m["pos"], 0.4)

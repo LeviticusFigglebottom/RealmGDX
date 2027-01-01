@@ -354,8 +354,7 @@
             "hp": 70,
             "damage": 10,
             "win": "end:held",
-            "lose": "end:broken"
-          }
+            "lose": "end:broken", "won": "{across} lets go, and looks at both hands as if they belonged to somebody else.", "lost": "{across} gets you on the shoulder, hard, and says sorry."}
         },
         {
           "id": "run",
@@ -593,11 +592,11 @@
         {
           "do": "proclaim",
           "title": "Cried under the poles",
-          "text": "The bridge is held, and the mill with it. The file is to have a barrel."
+          "text": "The bridge is held, and the mill with it. The file is to have a barrel.", "short": "The bridge is held, and the mill with it."
         },
         {
           "do": "rumour",
-          "text": "{home} has taken the stone bridge. The one who led the others will limp."
+          "text": "{home} has taken the stone bridge. The one who led the others will limp.", "short": "{home} has taken the stone bridge."
         },
         {
           "do": "song",
@@ -661,11 +660,11 @@
         {
           "do": "proclaim",
           "title": "Cried under the poles",
-          "text": "The bridge is lost until further notice. Shoes may be fetched from the green."
+          "text": "The bridge is lost until further notice. Shoes may be fetched from the green.", "short": "The bridge is lost until further notice."
         },
         {
           "do": "rumour",
-          "text": "They stood at the bridge, {home}, and they were pushed off it. Nobody's dead. There's a great question about some shoes."
+          "text": "They stood at the bridge, {home}, and they were pushed off it. Nobody's dead. There's a great question about some shoes.", "short": "{home} was pushed off the bridge, and nobody died."
         }
       ]
     },
@@ -730,11 +729,11 @@
         {
           "do": "proclaim",
           "title": "Cried under the poles",
-          "text": "The mill does not grind. Nobody knows why. Whoever finds a millstone is to say so to the lord, and will be asked where it was."
+          "text": "The mill does not grind. Nobody knows why. Whoever finds a millstone is to say so to the lord, and will be asked where it was.", "short": "The mill does not grind, and nobody knows why."
         },
         {
           "do": "rumour",
-          "text": "They stood in the line at the stone bridge, both files of them, over a mill that had no stone in it."
+          "text": "They stood in the line at the stone bridge, both files of them, over a mill that had no stone in it.", "short": "They stood at the bridge over a mill with no stone."
         }
       ]
     },
@@ -790,11 +789,11 @@
         {
           "do": "proclaim",
           "title": "Cried under the poles",
-          "text": "The bridge was not held. The file thanks everybody who came."
+          "text": "The bridge was not held. The file thanks everybody who came.", "short": "The bridge was not held."
         },
         {
           "do": "rumour",
-          "text": "They stood nine in the line at {home}, and then they stood eight."
+          "text": "They stood nine in the line at {home}, and then they stood eight.", "short": "{home} had nine in the line, and then eight."
         }
       ]
     },
@@ -855,11 +854,11 @@
         {
           "do": "proclaim",
           "title": "Cried under the poles",
-          "text": "The mill is burnt. Bread will be dear. It is nobody's fault, and {file} is to come to the hall about it."
+          "text": "The mill is burnt. Bread will be dear. It is nobody's fault, and {file} is to come to the hall about it.", "short": "The mill is burnt, and bread will be dear."
         },
         {
           "do": "rumour",
-          "text": "The mill by the stone bridge burnt down in the night. Both sides were there with buckets."
+          "text": "The mill by the stone bridge burnt down in the night. Both sides were there with buckets.", "short": "The mill by the stone bridge burnt down at night."
         },
         {
           "do": "song",
@@ -928,11 +927,11 @@
         {
           "do": "proclaim",
           "title": "Cried under the poles",
-          "text": "The mill grinds one day for each, and rests on the seventh. The one who stopped first has been fined for it."
+          "text": "The mill grinds one day for each, and rests on the seventh. The one who stopped first has been fined for it.", "short": "The mill grinds one day each and rests the seventh."
         },
         {
           "do": "rumour",
-          "text": "They stopped, at the stone bridge. Somebody laid the thing down, and has been fined for it, and everybody has paid."
+          "text": "They stopped, at the stone bridge. Somebody laid the thing down, and has been fined for it, and everybody has paid.", "short": "The one who stopped at the bridge has been fined."
         }
       ]
     },
@@ -1002,11 +1001,11 @@
         {
           "do": "proclaim",
           "title": "Cried under the poles",
-          "text": "The mill grinds one day for each. As for the name that was wanted: see the back."
+          "text": "The mill grinds one day for each. As for the name that was wanted: see the back.", "short": "The mill is shared, one day for each."
         },
         {
           "do": "rumour",
-          "text": "A lord sent to {home} for one name, and they sent him the whole town."
+          "text": "A lord sent to {home} for one name, and they sent him the whole town.", "short": "A lord asked {home} for one name and got them all."
         },
         {
           "do": "song",
@@ -1080,11 +1079,11 @@
         {
           "do": "proclaim",
           "title": "Cried under the poles",
-          "text": "The mill grinds one day for each. No name is wanted any more."
+          "text": "The mill grinds one day for each. No name is wanted any more.", "short": "The mill is shared, and no name is wanted now."
         },
         {
           "do": "rumour",
-          "text": "It was the lord's own man who threw the stone at the bridge. One doesn't say so. One says, mind your cuffs."
+          "text": "It was the lord's own man who threw the stone at the bridge. One doesn't say so. One says, mind your cuffs.", "short": "The lord's own man threw the stone at the bridge."
         }
       ]
     },
@@ -1150,11 +1149,11 @@
         {
           "do": "proclaim",
           "title": "Cried under the poles",
-          "text": "The mill grinds one day for each. {file} has laid down the file."
+          "text": "The mill grinds one day for each. {file} has laid down the file.", "short": "{file} has laid down the file."
         },
         {
           "do": "rumour",
-          "text": "The mill's shared out by days, at {home}. It cost them the one who had led the file."
+          "text": "The mill's shared out by days, at {home}. It cost them the one who had led the file.", "short": "Sharing the mill cost {home} its file leader."
         }
       ]
     },
@@ -1209,11 +1208,11 @@
         {
           "do": "proclaim",
           "title": "Cried under the poles",
-          "text": "A great victory was won at the stone bridge. The file is thanked, all nine. The drum will be wanted again next year."
+          "text": "A great victory was won at the stone bridge. The file is thanked, all nine. The drum will be wanted again next year.", "short": "A great victory was won at the stone bridge."
         },
         {
           "do": "rumour",
-          "text": "Forty against nine at the stone bridge! Or ninety. It depends which side of the water you ask."
+          "text": "Forty against nine at the stone bridge! Or ninety. It depends which side of the water you ask.", "short": "It was forty against nine at the bridge, they say."
         },
         {
           "do": "song",
@@ -1277,7 +1276,7 @@
         },
         {
           "do": "rumour",
-          "text": "They went down to the stone bridge with eight, {home}. The others counted."
+          "text": "They went down to the stone bridge with eight, {home}. The others counted.", "short": "{home} went down to the stone bridge with eight."
         }
       ]
     }

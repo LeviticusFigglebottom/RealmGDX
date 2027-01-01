@@ -296,10 +296,10 @@
    "effects": {
     "4": {
      "title": "In answer to yours",
-     "text": "{home} has given forty sleds of flint, seven winters early or seven winters late. The count is right."
+     "text": "{home} has given forty sleds of flint, seven winters early or seven winters late. The count is right.", "short": "{home} has given its forty sleds of flint."
     },
     "5": {
-     "text": "The forty sleds were dug all along. They'd been lying in the grass for seven winters, and nobody from the Great Fire had come for them."
+     "text": "The forty sleds were dug all along. They'd been lying in the grass for seven winters, and nobody from the Great Fire had come for them.", "short": "The forty sleds lay in the grass for seven winters."
     },
     "6": {
      "text": "Oh, forty stones lay down in the grass, and nobody came, and nobody came."
@@ -334,10 +334,10 @@
    "effects": {
     "4": {
      "title": "In answer to yours",
-     "text": "A knot was found missing in the strings of {home}. The one who found it is to come and explain it."
+     "text": "A knot was found missing in the strings of {home}. The one who found it is to come and explain it.", "short": "A knot was missing in the strings of {home}."
     },
     "5": {
-     "text": "It was one knot left out, and the keeper said so to their faces. The sled didn't go home empty."
+     "text": "It was one knot left out, and the keeper said so to their faces. The sled didn't go home empty.", "short": "The keeper told them one knot had been left out."
     }
    }
   },
@@ -369,10 +369,10 @@
    "effects": {
     "5": {
      "title": "In answer to yours",
-     "text": "{home} has given forty sleds of flint in two nights. No other camp is to be told how."
+     "text": "{home} has given forty sleds of flint in two nights. No other camp is to be told how.", "short": "{home} gave forty sleds of flint in two nights."
     },
     "6": {
-     "text": "The whole of {home} went up to the quarry by night and carried the flint down in hides."
+     "text": "The whole of {home} went up to the quarry by night and carried the flint down in hides.", "short": "{home} fetched flint down by night in hides."
     },
     "7": {
      "text": "Take the one end, neighbour, I'll take the other, and mind the slope, and mind your mother."
@@ -407,10 +407,10 @@
    "effects": {
     "4": {
      "title": "In answer to yours",
-     "text": "The forty sleds of {home} are forgiven for as long as the river, and her mother's mother."
+     "text": "The forty sleds of {home} are forgiven for as long as the river, and her mother's mother.", "short": "The forty sleds of {home} are forgiven for good."
     },
     "5": {
-     "text": "There's a new string from the Great Fire, and it lets {home} off for ever. Nobody can say when it came."
+     "text": "There's a new string from the Great Fire, and it lets {home} off for ever. Nobody can say when it came.", "short": "A new string lets {home} off for ever."
     }
    }
   },
@@ -442,10 +442,10 @@
    "effects": {
     "5": {
      "title": "In answer to yours",
-     "text": "A false string was shown at {home}. The hand has been found. {home} gives shells for it."
+     "text": "A false string was shown at {home}. The hand has been found. {home} gives shells for it.", "short": "{home} has to give shells for a false string."
     },
     "6": {
-     "text": "They took {writer} for a false string. Look who isn't saying anything."
+     "text": "They took {writer} for a false string. Look who isn't saying anything.", "short": "They took {writer} for a false string."
     }
    }
   },
@@ -477,10 +477,10 @@
    "effects": {
     "3": {
      "title": "In answer to yours",
-     "text": "It has been done with {home} as the string says. {home} owes nothing."
+     "text": "It has been done with {home} as the string says. {home} owes nothing.", "short": "The string is obeyed, and {home} owes nothing."
     },
     "4": {
-     "text": "{writer} went with the spears. {home} is even with the Great Fire, and nobody will look at the dancing ground."
+     "text": "{writer} went with the spears. {home} is even with the Great Fire, and nobody will look at the dancing ground.", "short": "{writer} went with the spears."
     }
    }
   },
@@ -512,10 +512,10 @@
    "effects": {
     "5": {
      "title": "In answer to yours",
-     "text": "{home} was found asleep. Nine baskets, two dogs and a drum are kept until it wakes."
+     "text": "{home} was found asleep. Nine baskets, two dogs and a drum are kept until it wakes.", "short": "{home} slept. Nine baskets and a drum are kept."
     },
     "6": {
-     "text": "{writer} is gone, and nobody saw it. The spears took nine baskets and the drum instead."
+     "text": "{writer} is gone, and nobody saw it. The spears took nine baskets and the drum instead.", "short": "{writer} is gone, and the spears took the drum."
     }
    }
   },
@@ -547,10 +547,10 @@
    "effects": {
     "2": {
      "title": "In answer to yours",
-     "text": "A string touching {home} has been lost in the river, with great sorrow."
+     "text": "A string touching {home} has been lost in the river, with great sorrow.", "short": "A string touching {home} was lost in the river."
     },
     "3": {
-     "text": "The string was lost in the river. The runner was sorry about it all the way to the long hearth."
+     "text": "The string was lost in the river. The runner was sorry about it all the way to the long hearth.", "short": "The runner's string was lost in the river."
     }
    }
   },
@@ -582,10 +582,10 @@
    "effects": {
     "2": {
      "title": "In answer to yours",
-     "text": "It has been done with {home} as the string says."
+     "text": "It has been done with {home} as the string says.", "short": "{home} was dealt with as the string says."
     },
     "3": {
-     "text": "They told it aloud and they took {writer}, and that was all. It took less time than a meal."
+     "text": "They told it aloud and they took {writer}, and that was all. It took less time than a meal.", "short": "They told it aloud and they took {writer}."
     }
    }
   }

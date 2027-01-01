@@ -684,11 +684,11 @@
         {
           "do": "proclaim",
           "title": "The council has heard",
-          "text": "In the matter of {matter} the council finds for {guild_a}. {guild_b} shall bear the cost."
+          "text": "In the matter of {matter} the council finds for {guild_a}. {guild_b} shall bear the cost.", "short": "The council finds for {guild_a} over {guild_b}."
         },
         {
           "do": "rumour",
-          "text": "{guild_a} won before the council. A stranger stood up at the hearing, and nobody talks of anything else."
+          "text": "{guild_a} won before the council. A stranger stood up at the hearing, and nobody talks of anything else.", "short": "A stranger spoke up, and {guild_a} won."
         }
       ]
     },
@@ -731,11 +731,11 @@
         {
           "do": "proclaim",
           "title": "The council has heard",
-          "text": "In the matter of {matter} the council finds for {guild_b}. {guild_a} shall make it good."
+          "text": "In the matter of {matter} the council finds for {guild_b}. {guild_a} shall make it good.", "short": "The council finds for {guild_b} over {guild_a}."
         },
         {
           "do": "rumour",
-          "text": "{guild_b} won before the council. They sat down in the street afterwards, all of them, as if their strings had been cut."
+          "text": "{guild_b} won before the council. They sat down in the street afterwards, all of them, as if their strings had been cut.", "short": "{guild_b} won and sat down in the street."
         }
       ]
     },
@@ -787,11 +787,11 @@
         {
           "do": "proclaim",
           "title": "The council has heard",
-          "text": "In the matter of {matter} {guild_a} and {guild_b} have come to terms of their own, and the council thanks them for its afternoon."
+          "text": "In the matter of {matter} {guild_a} and {guild_b} have come to terms of their own, and the council thanks them for its afternoon.", "short": "{guild_a} and {guild_b} settled it themselves."
         },
         {
           "do": "rumour",
-          "text": "{guild_a} and {guild_b} ate at one table. A stranger paid for nothing and got the credit."
+          "text": "{guild_a} and {guild_b} ate at one table. A stranger paid for nothing and got the credit.", "short": "{guild_a} and {guild_b} ate at one table."
         },
         {
           "do": "song",
@@ -851,11 +851,11 @@
         {
           "do": "proclaim",
           "title": "The council has heard",
-          "text": "The council finds no fault between {guild_a} and {guild_b}. It would like a word with {hand}, who made the quarrel."
+          "text": "The council finds no fault between {guild_a} and {guild_b}. It would like a word with {hand}, who made the quarrel.", "short": "The council says {hand} made the quarrel."
         },
         {
           "do": "rumour",
-          "text": "It was {hand} behind it all along, paying both halls to hate each other."
+          "text": "It was {hand} behind it all along, paying both halls to hate each other.", "short": "{hand} paid both halls to hate each other."
         },
         {
           "do": "song",
@@ -898,11 +898,11 @@
         {
           "do": "proclaim",
           "title": "The council has heard",
-          "text": "In the matter of {matter} the council finds {guild_a} and {guild_b} both at fault, and fines both."
+          "text": "In the matter of {matter} the council finds {guild_a} and {guild_b} both at fault, and fines both.", "short": "The council fines both {guild_a} and {guild_b}."
         },
         {
           "do": "rumour",
-          "text": "Both halls were fined, and {hand} is buying. The stranger who was to speak had a cough."
+          "text": "Both halls were fined, and {hand} is buying. The stranger who was to speak had a cough.", "short": "Both halls were fined, and {hand} is buying."
         }
       ]
     },
@@ -946,11 +946,11 @@
         {
           "do": "proclaim",
           "title": "The council has heard",
-          "text": "In the matter of {matter} the council finds {guild_a} and {guild_b} both at fault. It thanks the stranger for speaking."
+          "text": "In the matter of {matter} the council finds {guild_a} and {guild_b} both at fault. It thanks the stranger for speaking.", "short": "The council blames both {guild_a} and {guild_b}."
         },
         {
           "do": "rumour",
-          "text": "A stranger stood up before the council and told it straight. The council said thank you, and fined both halls."
+          "text": "A stranger stood up before the council and told it straight. The council said thank you, and fined both halls.", "short": "A stranger told it straight, and both halls paid."
         }
       ]
     },
@@ -984,11 +984,11 @@
         {
           "do": "proclaim",
           "title": "The council has heard",
-          "text": "In the matter of {matter} the council finds {guild_a} and {guild_b} both at fault. Neither may appeal."
+          "text": "In the matter of {matter} the council finds {guild_a} and {guild_b} both at fault. Neither may appeal.", "short": "{guild_a} and {guild_b} are both at fault."
         },
         {
           "do": "rumour",
-          "text": "The council blamed both halls over {matter}. Somebody will do well out of that, and it won't be either of them."
+          "text": "The council blamed both halls over {matter}. Somebody will do well out of that, and it won't be either of them.", "short": "The council blamed both halls over {matter}."
         }
       ]
     }

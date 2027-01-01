@@ -1,7 +1,7 @@
 class_name HamletBook
 extends RefCounted
 ## Cloud MQ, the hamlets of the near country (docs/cloud/mq/HAMLETS.md): the state and the rules of what is going on in each. Every
-## trade has one matter (themes/<theme>/hamlets/matters.json); no two hamlets of a country share a trade while trades last, so each has its own.
+## trade has one matter or more (themes/<theme>/hamlets/matters.json; `matter_for`: the world's draw); no two hamlets of a country share a trade while trades last, so each has its own.
 ##
 ##   begin(slot, ctx)        the run of a hamlet, made once, when he first rides in: its people out of the cast, the neighbour, the place
 ##   says / ways / take      what a person answers, what he can say or do before them, one of those done
@@ -58,6 +58,19 @@ static func matter(id: String) -> Dictionary:
 	return {}
 
 
+static var planted_first_only := false     # tests: as it was, every village of a trade in every world had the same matter
+
+
+## The matter of the village `rec` in the world `sd`: of those its trade has, the one this world's draw gives it (QA AUDIT_14: two worlds, one
+## story). {} when the trade has none. A run begun keeps its own (`run["matter"]`).
+static func matter_for(rec: Dictionary, sd: int) -> Dictionary:
+	var some: Array = (data()["matters"] as Array).filter(func(m: Dictionary) -> bool: return String(m["trade"]) == String(rec["trade"]))
+	if some.is_empty():
+		return {}
+	return some[RealmRng.draw_int_range(sd, RealmRng.hash_string("matter:" + String(rec["hamlet_id"])) & 0x7fffffff, RealmRng.STREAM_QST_TWIST, 62, 0, 0, some.size() - 1) if not planted_first_only else 0]
+
+
+## The first matter of a trade that is no village's own draw: the road's (RoadCompany.TRADE). {} when there is none.
 static func matter_of_trade(trade: String) -> Dictionary:
 	for m: Dictionary in data()["matters"]:
 		if String(m["trade"]) == trade:
@@ -192,7 +205,8 @@ func begin(slot: int, ctx: Dictionary) -> Dictionary:
 	var have := run_of(slot, hid)
 	if not have.is_empty():
 		return have
-	var m := matter_of_trade(String(ctx.get("trade", rec["trade"])))
+	# (the tests name one; the road's own matter goes by its trade: RoadCompany)
+	var m := matter(String(ctx["matter"])) if ctx.has("matter") else (matter_of_trade(String(ctx["trade"])) if ctx.has("trade") else matter_for(rec, int(ctx.get("seed", 1))))
 	var other: Dictionary = ctx.get("other", {})
 	var place: Dictionary = ctx.get("place", {})
 	if m.is_empty() or other.is_empty() or place.is_empty() or planted_nothing:
@@ -756,13 +770,13 @@ static func _telling(m: Dictionary, k: String) -> Array:
 
 static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 	var errs: Array[String] = []
-	var trades := {}
+	var trades := {}                      # the matters' names
 	var works := {}                       # no two villages ask for the same work
 	for m: Dictionary in d.get("matters", []):
 		var id := String(m.get("id", "?"))
-		if trades.has(String(m["trade"])):
-			errs.append("%s: %s has a matter already" % [id, m["trade"]])
-		trades[String(m["trade"])] = true
+		if trades.has(id):
+			errs.append("%s: there twice" % id)
+		trades[id] = true
 		var people: Dictionary = m["people"]
 		var ends: Dictionary = m["ends"]
 		if not people.values().any(func(p: Dictionary) -> bool: return String(p.get("in", "")) == "other"):

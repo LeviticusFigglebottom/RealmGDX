@@ -173,6 +173,8 @@ func _run() -> void:
 		d["lead"] = {"settles": {"days": 3, "end": "one"}}, "one alone")
 	_caught("SL4m", "dice that do not say which way they fell", func(d: Dictionary) -> void:
 		((d["stages"]["s2"]["choices"][1] as Dictionary)["check"] as Dictionary).erase("lost"), "the dice say nothing")
+	_caught("SL4q", "a line that grows out of nothing known", func(d: Dictionary) -> void: d["lead"] = {"priority": 5, "grows": [{"of": "weather:rain", "say": "You were out in it."}]}, "grows out of nothing known")
+	_caught("SL4r", "a law nobody knows", func(d: Dictionary) -> void: (d["endings"].values()[0] as Dictionary)["decree"] = {"law": "no_hats", "in_name_of": "a", "reason": "Because."}, "gives a law nobody knows")
 	_caught("SL4n", "a way to go along where there is nothing to wait for", func(d: Dictionary) -> void:
 		d["stages"]["s4"]["along"] = {"text": "Go", "note": "n"}, "nothing to wait for")
 	_caught("SL4q", "a meeting whose goal line says no deed", func(d: Dictionary) -> void:

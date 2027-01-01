@@ -22,6 +22,17 @@ extends SceneTree
 ##   SE10 whoever takes the first answer of the War and goes along every time is never gone longer than 28 hours behind
 ##        one card, and is met by somebody at the end of each; left alone, an evening on the way goes on without him
 ##        (planted: the three days' march of before)
+##   SE11 a small matter he ended himself (a notice, a village's matter, an errand) brings the great line that comes of it, with the reason
+##   SE12 a fight's end is told in its own words (why he was let live); SE13 a month on the town says how it has turned out, once
+##   SE19 the one-line `short` of a rumour, notice or proclamation: held to its length and its names, filled in, passed on; `later_short` a
+##        year after an ending the same; the notice feed keeps it, also in the save
+##   SE21 one great line at a time, and a week's rest after it, but for what he asks for or has brought about himself
+##   SE20 the people of a line are about the town on business of their own, at their hours, and the dead are not
+##   SE18 the Crown is offered only where somebody wears one
+##   SE17 the War is offered only while there is one
+##   SE16 the raiders of the Crown are a realm truly at odds with his own, or masterless men
+##   SE15 what he refused or put aside comes out without him ("goes_on")
+##   SE14 a law that an ending proclaims stands in the realm's law book
 ##   godot --headless --path game --script res://tests/stories/test_story_engine.gd   (exit = failures)
 
 const SL := preload("res://tests/stories/test_story_lines.gd")
@@ -84,6 +95,406 @@ func _play(e: StoryEngine, line_id: String, seq: Array, ctx := {"purse": 9999}) 
 		if not bool(last.get("ok", false)):
 			return last
 	return last
+
+
+## SE11: a small matter he ended brings the great line that comes of it, before its turn, and whoever asks says so at the first meeting only.
+func _grows(snap: Dictionary, d0: int) -> void:
+	var bad: Array = []
+	var n := 0
+	for lid: String in StoryEngine.line_ids():
+		var rows: Array = (StoryEngine.line(lid).get("lead", {}) as Dictionary).get("grows", [])
+		for i in rows.size():
+			if not StoryEngine.requires_met(snap, StoryEngine.line(lid)):
+				continue
+			n += 1
+			for planted: bool in [false, true]:
+				StoryEngine.planted_by_list = planted
+				var sn := snap.duplicate()
+				sn.erase("_by_id")
+				sn["done"] = {0: [{"of": String(rows[i]["of"]), "end": "x", "day": d0, "there": "Draarwyn", "whom": "Ada"}]}
+				var e := StoryEngine.new()
+				e.join(0)
+				e.advance(_at(snap, d0))
+				e.ask(0, _at(sn, d0))
+				var lead := String(e.slots[0]["lead"])
+				var say := e.why_him(0, e.run_of(0, lead)) if lead != "" else ""
+				if (lead == lid and say != "" and not say.contains("{")) == planted:
+					bad.append([planted, lid, rows[i]["of"], lead, say])
+				if not planted and lead == lid:
+					var back := StoryEngine.new()
+					back.from_dict(0, JSON.parse_string(JSON.stringify(e.to_dict(0))))
+					var run := e.run_of(0, lid)
+					run["stage"] = (StoryEngine.line(lid)["stages"] as Dictionary).keys()[1]
+					if back.why_him(0, back.run_of(0, lid)) != say or e.why_him(0, run) != "":
+						bad.append([lid, "not kept, or said twice"])
+	StoryEngine.planted_by_list = false
+	var old := snap.duplicate()
+	old["done"] = {0: [{"of": "plea:threat", "end": "slain", "day": d0 - StoryEngine.GROWN_DAYS - 1, "there": "", "whom": ""}]}
+	var eo := StoryEngine.new()
+	eo.join(0)
+	eo.advance(_at(old, d0))
+	_gate("SE11", bad.is_empty() and n >= 8 and eo._grown(old, 0, "crown", d0).is_empty(), "%d small matters bring the line that comes of them, and it is said why him; three weeks later none does; planted: by the list" % n, bad)
+
+
+## SE12: a fight's end is told in the writer's own words, and the next step knows that he lost.
+func _after_a_fight(snap: Dictionary) -> void:
+	var got: Array = []
+	for planted: bool in [false, true]:
+		StoryEngine.planted_mute_fight = planted
+		var e := StoryEngine.new()
+		e.join(0)
+		e.advance(snap)
+		e._begin_run(snap, 0, "crown", e.day)
+		var run := e.run_of(0, "crown")
+		run["state"] = "active"
+		e._enter(0, run, "cage", e.day - 2)
+		e.choose(0, "crown", "break", {"purse": 0})
+		var r := e.fight_over(0, "crown", false)
+		got.append([r.get("text", ""), StoryEngine.last_note(run), String(run["stage"]), e.fmt(0, run, e.why_of(run))])
+	StoryEngine.planted_mute_fight = false
+	var mute: Array = []
+	for lid: String in StoryEngine.line_ids():
+		for st: Dictionary in (StoryEngine.line(lid)["stages"] as Dictionary).values():
+			for c: Dictionary in st["choices"]:
+				if c.has("fight") and not lid.begins_with("fixture") and (String(c["fight"].get("won", "")) == "" or String(c["fight"].get("lost", "")) == ""):
+					mute.append([lid, c["id"]])
+	_gate("SE12", mute.is_empty() and String(got[0][0]).contains("songs") and got[0][0] == got[0][1] and got[0][2] == "hour" and String(got[0][3]).contains("let you live") and got[1][0] == StoryEngine.word("fight.lost"),
+		"a lost fight says why he was let live, and so does the next step; every great fight has its words; planted: the same words everywhere", [got, mute])
+
+
+## SE13: four weeks after the end somebody of the town says how it has turned out, once.
+func _a_month(snap: Dictionary, d0: int) -> void:
+	var bad: Array = []
+	for en: String in StoryEngine.line("crown")["endings"]:
+		var e := StoryEngine.new()
+		e.join(0)
+		e.advance(_at(snap, d0))
+		e._begin_run(snap, 0, "crown", d0)
+		e._finish(0, e.run_of(0, "crown"), en, d0)
+		e.drain(0)
+		e.slots[0]["next_lead_day"] = d0 + 900                   # no other line speaks between
+		var heard: Array = []
+		for d: int in [d0 + 20, d0 + StoryEngine.MONTH_DAYS, d0 + StoryEngine.MONTH_DAYS + 1, d0 + StoryEngine.MONTH_DAYS * 2]:
+			e.advance(_at(snap, d))
+			var t := e.town_line(0, snap)
+			heard.append(String(t.get("text", "")))
+			e.town_told(0, t)
+		if heard[0] != "" or heard[1] == "" or String(heard[1]).contains("{") or heard[2] != "" or heard[3] != "":
+			bad.append([en, heard])
+	_gate("SE13", bad.is_empty(), "a month on the town says how each of the six ends has turned out, once", bad)
+
+
+## SE21: when the next great line comes by itself after one has ended, or while one is his: [days until it comes]; planted: two days after.
+func _rest_after(snap: Dictionary, d0: int) -> void:
+	var wait := func(state: String, line_id: String, own_deed: bool, asks: bool, no_rest: bool) -> int:
+		StoryEngine.planted_no_rest = no_rest
+		var e := StoryEngine.new()
+		e.join(0)
+		e.advance(_at(snap, d0))
+		e.runs(0).clear()
+		e.slots[0].merge({"asked": true, "lead": "", "next_lead_day": d0 + StoryEngine.LEAD_GAP_DAYS}, true)
+		e._begin_run(snap, 0, line_id, d0)
+		e.run_of(0, line_id).merge({"state": state, "ending": "x", "ended": d0, "after": "met", "stage_day": d0 + 99}, true)
+		var n := -1
+		for i in range(1, 15):
+			var sn := _at(snap, d0 + i)
+			if own_deed:
+				sn["done"] = {0: [{"of": "village:hung_saw", "end": "x", "day": d0, "there": "Osundor", "whom": ""}]}
+			e.advance(sn)
+			if asks and i == 3:
+				e.ask(0, sn)
+			if String(e.slots[0]["lead"]) != "":
+				n = i
+				break
+		StoryEngine.planted_no_rest = false
+		return n
+	var got := [wait.call("done", "guilds", false, false, false), wait.call("active", "guilds", false, false, false), wait.call("done", "guilds", true, false, false),
+		wait.call("done", "guilds", false, true, false), wait.call("done", "past", false, false, false), wait.call("done", "guilds", false, false, true)]
+	_gate("SE21", got == [StoryEngine.REST_DAYS, -1, StoryEngine.LEAD_GAP_DAYS, 3, StoryEngine.LEAD_GAP_DAYS, StoryEngine.LEAD_GAP_DAYS],
+		"after a great line a week's rest, and none beside the one he is in; but at once what he brought about or asks for; after his own small past two days; planted: two days", got)
+
+
+## SE20: the king, his hand and the rest are met by chance too: at their hours, by what he knows of them, never where a meeting waits, never the
+## dead; planted: only at their marks.
+func _about_town(snap: Dictionary, d0: int) -> void:
+	var week := func(stage: String, been: Array, end: String, gone: String) -> Dictionary:
+		var e := StoryEngine.new()
+		e.join(0)
+		e.advance(_at(snap, d0))
+		e.runs(0).clear()
+		e.slots[0]["asked"] = true
+		e._begin_run(snap, 0, "crown", e.day)
+		var run := e.run_of(0, "crown")
+		for r: String in run["cast"]:                       # names of their own, so that nobody is taken for another
+			run["cast"][r] = {"kind": "figure", "ref": 0, "name": "N" + r, "rule": "figure:elder"}
+		var dead := 0
+		if gone != "":
+			dead = int((snap["notables"] as Array)[0]["id"])
+			run["cast"][gone] = {"kind": "person", "ref": dead, "name": "N" + gone, "rule": "schemer"}
+		run["state"] = "active" if end == "" else "done"
+		run["stage"] = stage
+		run["stage_day"] = d0 + 99                            # the meeting itself is a long way off
+		run["history"] = been.map(func(x: String) -> Array: return [d0, x, ""])
+		if end != "":
+			run.merge({"ending": end, "ended": d0, "after": "met"}, true)
+		var seen := {}
+		var there := _without(snap, dead) if dead != 0 else snap
+		for h in range(0, 24 * 7):
+			if h % 24 == 0:
+				e.advance(_at(there, d0 + h / 24))
+			e.now_min = (d0 * 24 + h) * 60
+			if e.run_of(0, "crown") != run and not e.run_of(0, "crown").is_empty():
+				run = e.run_of(0, "crown")
+			var now := e.about(0)
+			for a: Dictionary in now:
+				seen[a["role"]] = [a["at"], int(h) % 24, String(a["say"]).left(40), String(a["say"]).contains("{")]
+			if now.size() > StoryEngine.ABOUT_MAX:
+				seen["too many"] = now.size()
+		return seen
+	var first: Dictionary = week.call("king", ["petition"], "", "")
+	var knows: Dictionary = week.call("cage", ["petition", "king", "hand", "hills"], "", "")
+	var iron: Dictionary = week.call("hour", ["petition", "king", "hand", "hour"], "iron", "")
+	var kept: Dictionary = week.call("last", ["petition", "king"], "old_king", "")
+	var dead: Dictionary = week.call("last", ["petition", "king"], "old_king", "king")      # (in an open line the next of his kind takes his place: SE5a)
+	StoryEngine.planted_only_at_marks = true
+	var bare: Dictionary = week.call("king", ["petition"], "", "")
+	StoryEngine.planted_only_at_marks = false
+	var ok: bool = first.has_all(["hand", "king", "steward", "farmer"]) and not first.has("claimant") and knows.has_all(["hand", "claimant"]) and first["hand"][2] != knows["hand"][2] \
+		and iron.keys() == ["hand"] and iron["hand"][2] != first["hand"][2] and kept.keys() == ["king"] and dead.is_empty() and bare.is_empty() \
+		and [first, knows, iron].all(func(w: Dictionary) -> bool: return not w.has("too many") and w.values().all(func(a: Array) -> bool: return not a[3] and a[1] >= 8 and a[1] < 16))
+	var bad_def: Dictionary = StoryEngine.line("crown").duplicate(true)
+	bad_def["roles"]["hand"]["about"][0]["at"] = "nowhere"
+	var refused: bool = StoryEngine.validate_line(bad_def).size() == 1 and StoryEngine.validate_line(StoryEngine.line("crown")).is_empty()
+	_gate("SE20", ok and refused, "the king, his hand and the claimant are met about the town by chance, by what he knows of them; the dead are not; planted: only at their marks, and a place that is none", [refused, dead, bare, kept, iron, knows, first])
+
+
+## SE18: no question of a crown where nobody wears one (played on 1 January in a free city, whose clerk said "No crown here").
+func _crowned(snap: Dictionary) -> void:
+	var got := {}
+	for gov: String in ["monarchy", "chiefdom", "free_city", "council", "theocracy", "colony"]:
+		var sn: Dictionary = snap.duplicate(true)
+		sn.erase("_by_id")
+		StoryCast.realm_row(sn, int(sn["realm"]))["government"] = gov
+		StoryEngine.planted_any_rule = true
+		var old := StoryEngine.requires_met(sn, StoryEngine.line("crown"))
+		StoryEngine.planted_any_rule = false
+		got[gov] = [StoryEngine.requires_met(sn, StoryEngine.line("crown")), old]
+	_gate("SE18", got.values().all(func(g: Array) -> bool: return g[1]) and ["monarchy", "chiefdom"].all(func(g: String) -> bool: return got[g][0]) and ["free_city", "council", "theocracy", "colony"].all(func(g: String) -> bool: return not got[g][0]),
+		"the Crown is offered where somebody wears one; planted: everywhere", got)
+
+
+## What ValleyStories asks of the valley for a rumour, a notice and a proclamation.
+class Stand extends Node:
+	var session: Object
+	var local_slot := 0
+
+
+## SE19: a `short` too long or with a name nobody knows is refused, and the journal, the notices and the board get it with its names filled in.
+func _shorts(s: ValleySession, snap: Dictionary) -> void:
+	var errs: Array = []
+	var later_errs: Array = []
+	var edge := "{home}" + "x".repeat(StoryEngine.SHORT_MAX - StoryEngine.SHORT_NAME)
+	for sh: String in [edge, edge + "x", "{nobody} paid off an old debt."]:       # the last two are planted
+		var def: Dictionary = StoryEngine.line("past").duplicate(true)
+		(def["endings"]["reckoned"]["effects"] as Array).append({"do": "rumour", "text": "Someone in {home} paid.", "short": sh})
+		errs.append(StoryEngine.validate_line(def))
+		var dl: Dictionary = StoryEngine.line("past").duplicate(true)
+		dl["endings"]["reckoned"]["later_short"] = sh
+		later_errs.append(StoryEngine.validate_line(dl))
+	_gate("SE19a", (errs[0] as Array).is_empty() and (errs[1] as Array).size() == 1 and String(errs[1][0]).contains("short over") and (errs[2] as Array).size() == 1 and String(errs[2][0]).contains("{nobody}"),
+		"a short of just the length is sound; planted: one letter more, and an unknown name, are refused", errs)
+	_gate("SE19c", (later_errs[0] as Array).is_empty() and (later_errs[1] as Array).size() == 1 and String(later_errs[1][0]).contains("later_short over") and (later_errs[2] as Array).size() == 1 and String(later_errs[2][0]).contains("{nobody}"),
+		"the same of a later_short", later_errs)
+	var e := StoryEngine.new()
+	e.join(0)
+	e.advance(snap)
+	var run := e.run_of(0, "past")
+	var lv := Stand.new()
+	lv.session = s
+	s.quest_log.ensure_slot(0)
+	s.notice_feed.register_slot(0)
+	var effs: Array = []
+	for kind: String in ["rumour", "notice", "proclaim"]:
+		effs.append({"do": kind, "text": "SE19 %s: someone in {home} paid off an old debt." % kind, "short": "{home} is rid of a debt."})
+	effs.append({"do": "rumour", "text": "SE19 plain: someone in {home} paid."})      # planted: nobody wrote one
+	var want := e.fmt(0, run, "{home} is rid of a debt.")
+	var vs := ValleyStories.new()
+	var done := e._apply_pure(0, run, effs).map(func(ef: Dictionary) -> bool: return vs._apply_one(lv, ef))
+	var got: Array = []
+	for r: Dictionary in s.quest_log.get_rumors(0) + s.quest_board.proclamations:
+		if String(r["text"]).begins_with("SE19"):
+			got.append([String(r["text"]).get_slice(":", 0), r.get("short")])
+	s.notice_feed.flush_pending_toasts(0, 9000000000000000)
+	var noted := s.notice_feed.get_journal(0).filter(func(r: Dictionary) -> bool: return String(r["text"]).begins_with("SE19"))
+	lv.free()
+	_gate("SE19b", done == [true, true, true, true] and not want.contains("{") and got == [["SE19 rumour", want], ["SE19 plain", null], ["SE19 proclaim", want]],
+		"the journal and the board get the short with its names filled in; planted: where nobody wrote one there is none", got)
+	# a year after the end: the talk and the notice of it carry the line's later_short; planted: a line without one
+	var def0 := StoryEngine.line("past")
+	var bare: Dictionary = def0.duplicate(true)
+	(bare["endings"]["named"] as Dictionary).erase("later_short")
+	var year: Array = []
+	for d: Dictionary in [def0, bare]:
+		StoryEngine.inject(d)
+		var ey := StoryEngine.new()
+		ey.join(0)
+		ey.advance(snap)
+		var ry := ey.run_of(0, "past")
+		ey._finish(0, ry, "named", ey.day)
+		ey.drain(0)
+		ey.advance(_at(snap, int(ry["ended"]) + StoryEngine.LATER_DAYS))
+		var line_said := ey.fmt(0, ry, String(def0["endings"]["named"]["later_short"]))
+		for o: Dictionary in ey.drain(0).filter(func(x: Dictionary) -> bool: return String(x["line"]) == "past"):
+			for ef: Dictionary in o["effects"]:
+				year.append([ef["do"], ef.get("short") == line_said and not line_said.contains("{"), ef.has("short")])
+	StoryEngine.inject(def0)
+	_gate("SE19d", year == [["rumour", true, true], ["notice", true, true], ["rumour", false, false], ["notice", false, false]], "a year on the talk and the notice carry the later_short; planted: none written, none there", year)
+	# the notice feed: the journal's rows and the town's board keep it, told now or waiting for his next visit, also after a save
+	var kept: Array = []
+	for sh: String in ["A debt is paid.", ""]:       # planted: none given
+		var f := NoticeFeed.new()
+		f.register_slot(0)
+		var c := {"text": "Someone paid off an old debt.", "settlement_id": 7, "tick": 100}
+		if sh != "":
+			c["short"] = sh
+		f.push_notice(0, "event.Story", c)
+		f._route_entry(0, {"key": "event.Story", "urgency": "next_visit", "channels": ["notice_board"]}, c)
+		var g := NoticeFeed.new()
+		var back := g.from_dict(0, f.to_dict(0))
+		g.pop_arrival_digest(0, 7)
+		kept.append([back["ok"], g.get_journal(0).map(func(r: Dictionary) -> Variant: return r.get("short")), g.get_notice_board(0, 7).map(func(r: Dictionary) -> Variant: return r.get("short"))])
+	_gate("SE19e", noted.size() == 1 and noted[0].get("short") == want and kept == [[true, ["A debt is paid.", "A debt is paid."], ["A debt is paid.", "A debt is paid."]], [true, [null, null], [null, null]]],
+		"the notice feed keeps the short in the journal's rows and on the board, now or at the next visit, also after a save; planted: none given, none there", [noted.map(func(r: Dictionary) -> Variant: return r.get("short")), kept])
+
+
+## SE17: the War is offered while his realm is at war and at no other time (the lead, 1 January); a peace before he has signed takes the call back.
+func _war_waits(snap: Dictionary, d0: int) -> void:
+	var ours := int(snap["realm"])
+	var world := func(at_war: bool, d: int) -> Dictionary:
+		var sn: Dictionary = _at(snap.duplicate(true), d)
+		var foe := 0
+		for r: Dictionary in sn["realms"]:
+			r["at_war_with"] = []
+			if int(r["id"]) != ours and foe == 0:
+				foe = int(r["id"])
+		StoryCast.realm_row(sn, ours)["at_war_with"] = [foe] if at_war else []
+		return sn
+	var got: Array = []
+	for planted: bool in [false, true]:
+		StoryEngine.planted_old_call = planted
+		var e := StoryEngine.new()
+		e.join(0)
+		e.advance(world.call(false, d0))
+		for l: String in StoryEngine.line_ids():
+			if l != "war" and e.run_of(0, l).is_empty():
+				e.runs(0)[l] = {"line": l, "state": "refused", "stage": String(StoryEngine.line(l)["start"]), "cast": {}, "ended": d0 + 9999}
+		e.slots[0]["lead"] = ""
+		e.slots[0]["asked"] = true
+		e.advance(world.call(false, d0 + 3))
+		var quiet := String(e.slots[0]["lead"])
+		e.advance(world.call(true, d0 + 6))
+		var called := String(e.slots[0]["lead"])
+		e.advance(world.call(false, d0 + 7))
+		got.append([quiet, called, String(e.slots[0]["lead"]), e.run_of(0, "war").is_empty()])
+	StoryEngine.planted_old_call = false
+	_gate("SE17", got[0] == ["", "war", "", true] and got[1] == ["", "war", "war", false], "the War waits for a war, and a peace before he has signed takes the call back; planted: the levy goes on calling", got)
+
+
+## SE16: whom the petition names is truly at odds with his own realm, and where nobody is, no neighbour is blamed; planted: the nearest is.
+func _at_odds(snap: Dictionary) -> void:
+	var ours := int(snap["realm"])
+	var got: Array = []
+	for c: String in ["peace", "war", "claim", "planted"]:
+		StoryCast.planted_innocent = c == "planted"
+		var sn: Dictionary = snap.duplicate(true)
+		sn.erase("_by_id")
+		var foe := 0
+		for r: Dictionary in sn["realms"]:
+			r["at_war_with"] = []
+			r["claims"] = []
+			if int(r["id"]) != ours and foe == 0:
+				foe = int(r["id"])
+				if c == "claim":
+					r["claims"] = [ours]
+		if c == "war":
+			StoryCast.realm_row(sn, ours)["at_war_with"] = [foe]
+		var who := StoryCast.cast_role(sn, "crown", "raiders", StoryEngine.line("crown")["roles"]["raiders"], {})
+		got.append([c, int(who.get("ref", 0)) == foe, int(who.get("ref", 0)) != 0, String(who["name"])])
+	StoryCast.planted_innocent = false
+	_gate("SE16", not got[0][2] and got[0][3] == "the Scar" and got[1][1] and not got[2][2] and got[3][2], "the raiders are a realm at war with his own, or nobody's men, a claim sends nobody riding; planted: the nearest realm is blamed", got)
+
+
+## SE15: he says no to the Crown, or puts it aside half way: a month later the hand rules all the same, and the town feels it; not when the king has died.
+func _refused(snap: Dictionary, d0: int) -> void:
+	var got: Array = []
+	for how: String in ["refused", "left", "dead", "planted"]:
+		StoryEngine.planted_stands_still = how == "planted"
+		var e := StoryEngine.new()
+		e.join(0)
+		e.advance(_at(snap, d0))
+		e._begin_run(snap, 0, "crown", d0)
+		var run := e.run_of(0, "crown")
+		if how == "left":
+			run["state"] = "active"
+			e._enter(0, run, "hills", d0)
+		e.leave(0, "crown")
+		e.slots[0]["next_lead_day"] = d0 + 900
+		var then := _without(snap, int(run["cast"]["king"]["ref"])) if how == "dead" else snap
+		e.advance(_at(then, d0 + 29))
+		var early := String(run["state"])
+		e.advance(_at(then, d0 + 30))
+		var did: Array = []
+		for o: Dictionary in e.drain(0):
+			for ef: Dictionary in o["effects"]:
+				did.append(String(ef["do"]))
+		e.advance(_at(then, d0 + 31))
+		got.append([how, early, run["state"], run["ending"], e.decree().get("tag", ""), "proclaim" in did, e.untold(0).is_empty(), String(e.town_line(0, then).get("text", "")) != ""])
+	StoryEngine.planted_stands_still = false
+	# all four refused on one day: they come out one by one, never two within GOES_ON_GAP
+	var e4 := StoryEngine.new()
+	e4.join(0)
+	e4.advance(_at(snap, d0))
+	var four: Array = StoryEngine.line_ids().filter(func(l: String) -> bool: return not ((StoryEngine.line(l).get("lead", {}) as Dictionary).get("goes_on", {}) as Dictionary).is_empty())
+	for l: String in four:
+		e4._begin_run(snap, 0, l, d0)
+		e4.leave(0, l)
+	e4.slots[0]["next_lead_day"] = d0 + 900
+	e4.slots[0]["lead"] = ""
+	for d in range(1, 300):
+		e4.advance(_at(snap, d0 + d))
+	var when: Array = four.map(func(l: String) -> int: return int(e4.run_of(0, l)["ended"]) - d0 if String(e4.run_of(0, l)["state"]) == "done" else -1)
+	when.sort()
+	var apart := range(1, when.size()).all(func(i: int) -> bool: return int(when[i]) - int(when[i - 1]) >= StoryEngine.GOES_ON_GAP)
+	got.append([four, when, apart])
+	_gate("SE15", four.size() == 4 and int(when[0]) == 30 and apart and got[0] == ["refused", "refused", "done", "iron", "curfew", true, true, true] and got[1] == ["left", "left", "done", "iron", "curfew", true, true, true]
+		and got[2][2] == "refused" and got[3][2] == "refused", "what he refuses comes out without him a month later, and the town talks of it; planted: it never happens", got)
+
+
+## SE14: what the end proclaims is so: the realm's own law book keeps the curfew of "The Iron Hand", the guard and the crier with it, as long as the
+## ruler in whose name it is given rules.
+func _decree(s: ValleySession, snap: Dictionary, d0: int) -> void:
+	var b := RealmLawBook.of(s)
+	var e := StoryEngine.of(s)
+	var pins: Dictionary = b.pins.duplicate()
+	b.pins = {0: ["tolls"]}                                  # a realm that has no curfew of its own (this one's ruler is careful)
+	b._cache_key = ""
+	var was := b.stands("curfew")
+	var keep: Array = e.endings.duplicate(true)
+	var king := String(b.realm_row(b.home_realm()).get("ruler", ""))
+	var cast := e.cast_line(snap, "crown")
+	var got: Array = []
+	for c: Array in [[king, false], [king, true], ["Nobody of Nowhere", false]]:
+		RealmLawBook.planted_only_said = c[1]
+		e.endings = [{"line": "crown", "ending": "iron", "day": d0, "slot": 0, "names": {"king": c[0], "hand": String(cast["hand"]["name"])}, "set": 0}]
+		b._cache_key = ""
+		got.append([b.stands("curfew"), String(b.law("curfew").get("reason", ""))])
+	RealmLawBook.planted_only_said = false
+	e.endings = keep
+	b.pins = pins
+	b._cache_key = ""
+	var after := b.law("curfew")
+	_gate("SE14", not was and String(cast["king"]["name"]) == king and got[0][0] and String(got[0][1]).contains("signs for") and not got[1][0] and not got[2][0] and not String(after.get("reason", "")).contains("signs for"),
+		"the hand's curfew is law in the realm, with its reason; it goes with the ruler; planted: proclaimed and not kept", [was, king, cast["king"], got])
 
 
 func _run() -> void:
@@ -259,6 +670,18 @@ func _run() -> void:
 		told.append([ft["state"], int(ft.get("untold", 0)), StoryEngine.last_note(ft)])
 	StoryEngine.planted_untold_end = false
 	_gate("SE5c", told[0][0] == "done" and told[0][1] == 1 and String(told[0][2]).contains("fell") and told[1][1] == 0, "the town falls while he is with the levy: he is told so; planted: over without a word", told)
+
+	_grows(snap, d0)
+	_after_a_fight(snap)
+	_a_month(snap, d0)
+	_decree(s, snap, d0)
+	_refused(snap, d0)
+	_at_odds(snap)
+	_war_waits(snap, d0)
+	_crowned(snap)
+	_about_town(snap, d0)
+	_rest_after(snap, d0)
+	_shorts(s, snap)
 
 	# ---- SE6 endings change the world; bounded
 	var e4 := StoryEngine.new()

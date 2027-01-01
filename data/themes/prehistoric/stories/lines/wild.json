@@ -3,6 +3,7 @@
   "id": "wild",
   "_doc": "Prehistoric words for data/stories/lines/wild.json (StoryEngine.themed). Words only.",
   "title": "The Wild",
+  "lead": {"grows": {"0": {"say": "You were in {there}, where there was flint in the trees. So you know how a thing like this ends, if nobody talks."}, "1": {"say": "You settled where {whom}'s ground stops. Come and settle where mine does."}}},
   "summary": "The land's own side against the axe and the first fields: a sower needs ground, a trader needs logs, the wood needs nobody, and the land answers.",
   "args": {
     "stag": "the white stag",
@@ -11,9 +12,9 @@
   },
   "hook": {"call": "Come and look at this dirt.", "town": {"0": "Somebody pulls {farmer}'s stakes up every night, and stacks them. Neatly! That's what gets me.", "1": "There's a man been measuring the deepwood with a cord. The trees didn't like it. Don't ask me how I know.", "2": "{farmer} says it's a field. The wood-people say it's a wood. I say it's raining, and I went home."}},
   "roles": {
-    "farmer": {"label": "the sower"},
-    "speaker": {"label": "the one who speaks for the wood"},
-    "buyer": {"label": "the log trader"},
+    "farmer": {"label": "the sower", "about": {"sells": {"say": "{farmer} has seed to swap, this year, and keeps looking round for whoever's turn it is. \"Black soil. You push the stick in and it goes.\" A pause. \"The spring by the top patch has gone cloudy. It'll settle.\""}, "names": {"say": "\"Two in for one down,\" says {farmer}, with mud to the elbows and a bundle of saplings. \"I've planted more wood than seed since the moon turned. My youngest has given them names.\""}, "gate": {"say": "{farmer} is digging for the low terrace. It's under there. \"Found the fence yesterday,\" says {farmer}. \"Tied. My father always said to tie it.\""}, "seed": {"say": "{farmer} is swapping a hide for seed, and picks the split ones out of it. The other one lets it happen. \"Third summer,\" says {farmer}. \"I know most of them by now.\""}}},
+    "speaker": {"label": "the one who speaks for the wood", "about": {"running": {"say": "\"Still running,\" says {speaker}, of the river, and seems to think that covers it. Then, when you've nearly gone: \"The wolves say thanks. They don't. But somebody ought to.\" The stones are wet to the top."}, "knee": {"say": "{speaker} has been in to swap snares for salt, and stands at the crossing looking at the water. \"It came to my knee here, when I was half this high.\" The bank is a good way up. \"Nobody feeds you for remembering that.\""}}},
+    "buyer": {"label": "the log trader", "about": {"oak": {"say": "{buyer} raps on a hut's post, listens, and goes on to a drying rack. \"Pine. Pine. Oh, that's oak, that's wasted on herrings.\" The rack's owner puts an arm round it."}}},
     "miner": {"label": "the digger"},
     "land": {"label": "the old place of the wood"}
   },
@@ -84,7 +85,7 @@
       "choices": {
         "burn": {"text": "Burn the brush. Drive them off.", "hint": "Wolves gone, flint open. Fire on the hill is fire on the springs.",
                  "result": "The fire runs uphill faster than anyone likes. By morning the wolves are gone, and so is a lot else.",
-                 "effects": {"1": {"text": "Smoke on the quarry trail. They burned the hill for the wolves."}}},
+                 "effects": {"1": {"text": "Smoke on the quarry trail. They burned the hill for the wolves.", "short": "They burned the hill for the wolves."}}},
         "spare": {"text": "Leave the wolves. Move your dogs.", "hint": "More dogs lost, maybe worse. The wood stays whole.",
                   "result": "{miner} spits. \"Easy said by someone with all their dogs.\" But the dogs get moved."},
         "heal": {"text": "Let me see that bite.", "hint": "Your old craft. The arm heals clean, and the digger listens.",
@@ -182,56 +183,56 @@
     "kept": {
       "title": "The Wood Kept",
       "text": "The slope stays whole. {buyer} takes the promise to another valley, sulking. {farmer} sows the tired patches again and does not speak to you at the long hearth. In the deepwood, at night, the wolves start singing again.",
-      "later": "A year later logs are dear and seed is dearer; the springs run clear and the weir fills fat and slow. Half of {home} says you saved the valley. The other half says you starved it.",
+      "later": "A year later logs are dear and seed is dearer; the springs run clear and the weir fills fat and slow. Half of {home} says you saved the valley. The other half says you starved it.", "later_short": "Logs are dear, and the springs run clear.",
       "after": {"title": "Not Speaking to You",
         "body": "{farmer} keeps digging. \"Third sowing. It won't come to much.\" The stick hits a stone. \"My youngest went up to hear the wolves. Came back with eyes like full moons. I haven't seen that child so happy since the thin years started.\" Nothing for a while but the digging stick. \"So I'm not speaking to you. I just thought somebody should tell you that as well.\""},
       "town": {"0": "I've nothing against trees. I'd just like them shorter, and made of seed.", "1": "Did you hear the wolves? My little one was up at the flap till moonset. Food's dear, but still."},
       "mark": {"prop": "crate", "prompt": "Look at the stakes", "title": "Pulled Up Neatly", "look": "{farmer}'s stakes, all of them, pulled up and stacked at the trail head as neat as firewood. Winter's coming, and not one has been burned. There is a honeycomb on top."},
       "effects": {
-        "5": {"text": "Wolves on the deepwood trail again. Some folk are pleased about it."},
+        "5": {"text": "Wolves on the deepwood trail again. Some folk are pleased about it.", "short": "There are wolves on the deepwood trail again."},
         "6": {"text": "Not a tree fell and not a field grew, and the wolves came home, and the springs ran true."}
       }
     },
     "plough": {
       "title": "The Digging Stick Wins",
       "text": "The slope comes down. The logs go off to be canoes, the stumps are burned, and {farmer}'s children eat cakes from black soil. There are shells at the long hearth and fat in the broth. {speaker} is not seen at the camp again.",
-      "later": "A year later {home} is fat and loud. Three years later the first spring on the slope runs dry, then the second. The weir fills thinner every summer. Nobody can say exactly when it started.",
+      "later": "A year later {home} is fat and loud. Three years later the first spring on the slope runs dry, then the second. The weir fills thinner every summer. Nobody can say exactly when it started.", "later_short": "{home} is fat and loud, and the weir fills less.",
       "after": {"title": "Two Hundred and Six",
         "body": "{speaker} is sitting on a fresh stump, counting rings. \"Two hundred and six. This one was here before {home} was.\" A thumb on the sap. \"I went round the springs this morning. Forty-one, all running. They don't know yet.\" The thumb is wiped on a legging. \"It takes a while to reach the water. Winters, maybe. Come up and look at them now and then. I'd want to have seen it, if I were you.\""},
       "town": {"0": "There's meat in every pot, and a cake costs hardly a shell. You did right by us. I mean that.", "1": "The wood-people used to bring honey down at the full moon. I kept a place for them. Silly."},
       "mark": {"prop": "crate", "prompt": "Look at the logs", "title": "Two Hundred and Six", "look": "Logs, waiting to be dragged to the river. On the end of the biggest somebody has counted the rings, with a tick of charcoal for every tenth. A nest is still in the branches, with a wagtail sitting on it."},
-      "effects": {"6": {"text": "Good black soil up where the deepwood was. Plenty for everybody."}}
+      "effects": {"6": {"text": "Good black soil up where the deepwood was. Plenty for everybody.", "short": "There is good black soil where the deepwood was."}}
     },
     "covenant": {
       "title": "The Promise of the Slope",
       "text": "The rules are cut into a post at the trail head: one down, two in; nothing above the springs; nothing in the nesting moons. {farmer} gets two fields, not five. {buyer} gets half the canoes. And once a year, on the Green Day, {home} walks up into the deepwood and eats there, and looks.",
-      "later": "A year later the Green Day is the camp's favourite feast, mostly for the berry mash. The post at the trail head has been argued over, kicked, and painted again. Nobody has broken it. The springs run.",
+      "later": "A year later the Green Day is the camp's favourite feast, mostly for the berry mash. The post at the trail head has been argued over, kicked, and painted again. Nobody has broken it. The springs run.", "later_short": "The Green Day is the camp's favourite feast.",
       "after": {"title": "Is That a Tree or a Bush?",
         "body": "{farmer} and one of the wood-people are arguing at the post, and both turn on you. \"Is that a tree or a bush? If it's a bush it doesn't count.\" It is a very large bush. \"One down, two in, it says. It doesn't say how big a two.\" A sapling is waved. \"Seven sleeps we've had this rule, and I've been up here for six of them. I've never talked so much to wood-people in my life.\" The thought seems to arrive late. \"They've good honey.\""},
       "town": {"0": "One down, two in. I've planted six. My back says you're a monster.", "1": "It costs more, done your way. It's fair, though. I've been trying to be angry about it all day."},
       "mark": {"prop": "waycairn", "prompt": "Look at the painted post", "title": "By Another Hand", "look": "One tree lying down, two standing: that's the rule. Under it a dozen hands have been at it with ochre. A bush. A bush crossed out. A man beside a bush, for size. A taller man. Two red hands. It's settled, then."},
       "effects": {
-        "5": {"title": "The Promise of the Slope", "text": "On the deepwood slope: one tree down, two in. Nothing cut above the springs nor in the nesting moons. The Green Day is kept by all of {home}."},
+        "5": {"title": "The Promise of the Slope", "text": "On the deepwood slope: one tree down, two in. Nothing cut above the springs nor in the nesting moons. The Green Day is kept by all of {home}.", "short": "Whoever cuts a deepwood tree must plant two."},
         "6": {"text": "One down, two in, and none by the spring, and come the Green Day we go up and we sing."}
       }
     },
     "revenge": {
       "title": "The Land's Answer",
       "text": "The weir is gone: stakes on their sides in the mud and the weir-keeper sitting on one. The low terraces silt over. The water that came off the cut slope had nowhere else to go, and it went through {home}. {speaker} says nothing. There is no need.",
-      "later": "A year later the weir is a tangle the children dare each other into. Fish come in by sledge from the next valley, dear. The slope above it is bare and gullied, and every hard rain, people look up.",
+      "later": "A year later the weir is a tangle the children dare each other into. Fish come in by sledge from the next valley, dear. The slope above it is bare and gullied, and every hard rain, people look up.", "later_short": "The weir is a tangle, and fish come dear by sledge.",
       "after": {"title": "Only Rain",
         "body": "The weir stakes lie in the mud with a duck on them. {farmer} is digging for anything with a handle. \"Found the weir-keeper's good spear. Found somebody's goat.\" The stick goes in. \"I set those markers up on the slope myself. One by one. You can see from here where they were. I can't stop looking up.\" Another heave of mud. \"It's only rain, they say. It's only rain.\""},
-      "town": {"0": "That was my fish that went down the river. And my cousin's hut.", "1": "It costs so much because it's carried here. It's carried here because the weir's in the river. You were up there, weren't you?"},
+      "town": {"0": "That was my fish that went down the river. And my cousin's hut.", "1": "It costs so much because it's carried here. It's carried here because the weir's in the river. And the slope looked so tidy afterwards."},
       "mark": {"prop": "rubble", "prompt": "Look at the weir stakes", "title": "The Third Basket", "look": "The weir, in a tangle on the mud. A duck has laid in the third fish-basket. The weir-keeper comes down every day to look at the stakes, and goes home again so as not to disturb her."},
       "effects": {
-        "4": {"text": "The weir went under in one night. They say the wood did it. They say it quietly."},
+        "4": {"text": "The weir went under in one night. They say the wood did it. They say it quietly.", "short": "The wood put the weir under in one night, they say."},
         "5": {"text": "We cut the hill and the hill came down, and the weir went under, and half the camp."}
       }
     },
     "warden": {
       "title": "Keeper of the Wood",
       "text": "You come down from the stones different, and people can tell. Wood-people nod to you on the trail. {farmer} brings you quarrels with the slope; {buyer} brings you promises, and complaints. You say yes to some and no to more. Both sides blame you. That is the task.",
-      "later": "A year later the slope is cut a little, carefully, by your say-so. {stag} has been seen twice, once at the edge of the dancing ground. Children ask you if you talk to it. You tell them the truth: no. It talks to you.",
+      "later": "A year later the slope is cut a little, carefully, by your say-so. {stag} has been seen twice, once at the edge of the dancing ground. Children ask you if you talk to it. You tell them the truth: no. It talks to you.", "later_short": "{stag} was seen twice, once by the dancing ground.",
       "after": {"title": "One Log",
         "body": "{buyer} has walked all the way up here in the good boots. \"One log. I'm asking for one log. I was promised that I might ask.\" A notched stick is produced to prove it. \"Everyone says, go and see the keeper. The sower says it. The wood-people say it. My own haulers say it, and they pull their hoods back.\" A puzzled look, almost respectful. \"What in the world happened to you up there? You look just the same. Nearly.\""},
       "town": {"0": "My uncle wants to cut one pole, and he's scared to ask you. He's got his hood off ready and everything.", "1": "Does it talk to you, that stag? No. You're right. It's not my business. Wood's dear, that's all."},
@@ -244,7 +245,7 @@
     "reclaimed": {
       "title": "The Wood Walks In",
       "text": "{home} fell, and the people who could leave, left. Nobody cuts a slope for a camp that isn't there. By the next spring there are saplings in the terraces and fox-tracks on the dancing ground.",
-      "later": "A year later the deepwood has taken the first row of huts. {speaker} was seen on the old dancing ground, counting saplings, not smiling, not sad.",
+      "later": "A year later the deepwood has taken the first row of huts. {speaker} was seen on the old dancing ground, counting saplings, not smiling, not sad.", "later_short": "The deepwood has taken the first row of huts.",
       "after": {"title": "Acorns",
         "body": "{speaker} has a pouch full of acorns and is not planting them. \"No need. Jays do it.\" A look down the trail toward {home}, where there is no smoke. \"I wanted them off the slope. I never said off the earth.\" A fox crosses the path, in no hurry. \"Somebody down there used to leave a bone out for my dog. I never asked the name.\""},
       "town": {"0": "There's an ash tree in my hut. I thought I'd tell someone.", "1": "There was a fox on the dancing ground at noon. It looked at me as if I was late."},

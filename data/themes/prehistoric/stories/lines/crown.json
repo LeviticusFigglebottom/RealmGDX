@@ -3,15 +3,16 @@
   "id": "crown",
   "_doc": "Prehistoric words for data/stories/lines/crown.json (StoryEngine.themed). Words only.",
   "title": "The Chief's Staff",
+  "lead": {"grows": {"0": {"say": "It was you who saw to the band on the trail. That was thieves. These are raiders, and somebody sends them."}, "1": {"say": "You're the one who saw to the wolves. These ones carry spears."}, "2": {"say": "You got to the bottom of eleven goats, over in {there}. Good. I've a great many more to ask about."}}},
   "summary": "A kind chief too soft to keep the raiders off, a rival with a real claim and a ready flint, and the chief's hard hunter who would make the clan safe by making it afraid. No clean side.",
   "hook": {"call": "You there! Young knees! Here.", "town": {"0": "Raiders had the terrace goats again. {elder} is at the long hearth with a cord about it, and won't be told to go home.", "1": "My cousin's lost eleven goats. The chief said it was a pity. You can't eat pity.", "2": "{elder}'s still on that bench. Everybody's tied a knot, and nobody will carry it."}},
   "roles": {
-    "king": {"label": "the chief"},
-    "claimant": {"label": "the rival claimant"},
-    "hand": {"label": "the chief's hard hunter"},
-    "steward": {"label": "the fire-keeper"},
+    "king": {"label": "the chief", "about": {"kept": {"say": "{king} knows your face and is glad of it. \"I've sent them word again. Firmer words. I took out two of the kind ones.\" A pause. \"I put one back.\""}, "open": {"say": "{king} is feeding dried berries to the crows, and looks up as if caught. \"They were here before the lodge, you know. Before any of us.\" They are good berries. A child by the fire is watching them go."}}},
+    "claimant": {"label": "the rival claimant", "about": {"crowned": {"say": "{claimant} walks over the dancing ground alone, with a spearman twenty steps behind who pretends to look at fish. \"I wanted to see if they'd still talk to me. They look at the ground. You can't talk to the top of a head.\""}, "hood": {"say": "A hide pulled low, and under it {claimant}, with a shell for the spirit stone. \"I'm not here. If I were, this would be for my mother, and you'd be nobody I know.\" The shell goes down among the others. \"Go on. You make me look like company.\""}}},
+    "hand": {"label": "the chief's hard hunter", "about": {"iron": {"say": "{hand} has had a hide spread out by the spring. \"Sit, if you like. Nobody does. They all remember something on the fire.\" The tally stick lies under a bowl. \"You've no notch on it. People never ask me that. They look at the bowl.\""}, "knows": {"say": "\"You again. Good feet, for somebody who carries other people's knots.\" {hand} steps aside for a woman with a waterskin, and lowers the spear to her. She spills half of it."}, "first": {"say": "{hand} is counting the people at the spring, lips moving. \"Forty-one. Yesterday it was forty-four.\" The eyes find you. \"You weren't one of them yesterday either. I do like to know.\""}}},
+    "steward": {"label": "the fire-keeper", "about": {"council": {"say": "\"We sit tomorrow,\" says {steward}. \"We sat yesterday. I'd no idea how much of leading was sitting.\" There's a new bone on the cord. \"Ours. All five of us have one. It took nine sleeps to agree on the notches.\""}, "open": {"say": "{steward} has four fire-sticks, and three of them are for hearths that are gone. \"People think a lodge runs on orders. It runs on knowing which hide lets the wind in.\" A look back at the lodge. \"Twenty winters, and nobody has asked me which.\""}}},
     "elder": {"label": "the elder"},
-    "farmer": {"label": "the gatherer"},
+    "farmer": {"label": "the gatherer", "about": {"open": {"say": "{farmer} stands by the drying racks with an empty tether. \"You get used to holding something.\" It goes on the rack, and comes off again. \"Third time since the berry moon. You'd think there'd be nothing left to take. They're very thorough.\""}}},
     "raiders": {"label": "the raiding clan"}
   },
   "stages": {
@@ -52,6 +53,7 @@
     },
     "hand": {
       "title": "The Hunter at the Racks",
+      "sight": {"0": {"prop": "first_post"}},
       "body": "{hand} is watching the share-count at the drying racks. A man who kept back his share is tied to a post nearby; the count has been perfect since first light. \"The raids. Yes.\" No heat in the voice, ever. \"{raiders} raid because {king} sends words. {claimant} grows because {king} sends words. I can end both. I need the claimant's camp, and I need {king} to stop flinching. You can help with one.\"",
       "task": "ask {hand} what can be done about the raids",
       "journal": "Fair words haven't stopped {raiders}. {hand} might: that is who {king} leaves such things to, at the drying racks.",
@@ -92,6 +94,7 @@
     },
     "hills": {
       "title": "The Camp at the Stones",
+      "sight": {"0": {"prop": "watch_fire"}, "1": {"prop": "hut"}, "2": {"prop": "hut"}},
       "body": "{claimant} sits on a fallen stone, laughing at something a cook said, and waves you closer. \"From {king}? Let me guess. A welcome-gift. Very kind.\" The laugh stays; the eyes don't. \"My grandmother's grandmother held the staff, and the elders sang it to my line. Then they sang it to a gentle fool instead, because gentle is easy. Now {raiders} burn our camps and the fool sends words. Sit. Eat. Then tell me which side of this fire you're on.\"",
       "task": "tell {claimant} whose side you're on",
       "journal": "{claimant} wants {king}'s seat, and camps at the standing stones. You have been sent there. What you say when you arrive is up to you.",
@@ -114,6 +117,7 @@
     },
     "cage": {
       "title": "The Back Hut",
+      "sight": {"0": {"prop": "palisade"}},
       "body": "A boy of maybe twelve, in a cage of lashed poles outside the back hut. Acorn crumbs down the shirt. \"Carried cakes to the stones,\" {hand} says. \"Tomorrow the boy goes past the stakes with no fire and no hide, and no one in {home} will carry so much as a crumb to {claimant} again.\" Quietly: \"It's not cruelty. It's counting. One boy, against a war. You think I'm a monster. Show me the cheaper count.\"",
       "task": "speak to {hand} about the one who was caught",
       "journal": "{hand}, who does the hard things for {king}, has had the path to {claimant}'s camp watched, and has caught somebody on it, with food.",
@@ -129,7 +133,8 @@
                  "result": "Grey lips, no heartbeat you can find. {hand} looks a long time, then has the body given to the mother."},
         "break": {"text": "Break the cage open. Now.",
                   "hint": "You stand against {hand} in the open. Win and you run for the hills; lose and you're in {hand}'s pouch.",
-                  "result": "{hand} steps back, sighs, and draws a thin obsidian blade nobody saw."}
+                  "result": "{hand} steps back, sighs, and draws a thin obsidian blade nobody saw.",
+                  "fight": {"won": "{hand} goes down on one knee and looks at the cut with interest. By then the boy is past the stakes.", "lost": "{hand} puts the blade to your throat, and takes it away again. \"They'd make a song of you. I've no use for songs.\" When you can stand, the cage is gone, and the boy with it."}}
       }
     },
     "oath": {
@@ -160,7 +165,8 @@
     },
     "raid": {
       "title": "The Seed Terraces",
-      "body": "Smoke on the terraces. {farmer} is beating out a fire with a wet hide while the {raiders} raiders vanish over the ridge with somebody's goats. \"Oh, now you come.\" Spit. \"Three of them arguing over a staff in the lodge. A chief who sends words. A claimant who talks. A hunter who puts children out in the cold. And not one of them here.\" A hide shoved at you. \"Make yourself useful or get off my patch.\"",
+      "sight": {"0": {"prop": "burnt_snag"}, "1": {"prop": "waster"}},
+      "body": "Smoke on the terraces. {farmer} is beating out a fire with a wet hide while raiders from {raiders} vanish over the ridge with somebody's goats. \"Oh, now you come.\" Spit. \"Three of them arguing over a staff in the lodge. A chief who sends words. A claimant who talks. A hunter who puts children out in the cold. And not one of them here.\" A hide shoved at you. \"Make yourself useful or get off my patch.\"",
       "task": "help {farmer} put out the fires",
       "journal": "The raiders from {raiders} were quicker than you or {hand}, and there is smoke over the terraces. {farmer}'s patch is the first one there.",
       "choices": {
@@ -168,9 +174,9 @@
                  "hint": "A day lost to smoke. The terraces will speak for you when it matters.",
                  "result": "By dark the fire's out and you're the same colour as the ground. {farmer} gives you an acorn cake. Grudgingly."},
         "chase": {"text": "Run down the raiders with {hand}'s spears.",
-                  "hint": "{hand}'s spears want an example. They may kill the first {raiders} herder they find.",
+                  "hint": "{hand}'s spears want an example. They may kill the first herder of {raiders} they find.",
                   "result": "You catch three. {hand}'s spears kill two before you can ask which ones were raiders.",
-                  "effects": {"0": {"text": "{hand}'s spears killed {raiders} folk on the ridge. Not all of them were raiders."}}},
+                  "effects": {"0": {"text": "{hand}'s spears killed {raiders} folk on the ridge. Not all of them were raiders.", "short": "{hand}'s spears killed folk on the ridge."}}},
         "argue": {"text": "\"{claimant} would have come.\"",
                   "hint": "{farmer} might believe it. You'll owe it to the patch to find out.",
                   "result": "\"Then fetch the claimant here,\" {farmer} says. \"I'll wait. I'm good at it.\""}
@@ -216,7 +222,7 @@
     },
     "feast": {
       "title": "The Night of the Feast",
-      "body": "Moon on the weir. {claimant}'s people at the fish weir in dark hides, too many to be quiet. The lodge fire glows in the distance; {king} is singing the harvest that {raiders} burned. {claimant} hands you a short flint. \"The back flap. A friend cuts the lacing, then you hold it. What happens inside happens.\" Lower: \"If you'd stop it, now is when.\"",
+      "body": "Moon on the weir. {claimant}'s people at the fish weir in dark hides, too many to be quiet. The lodge fire glows in the distance; {king} is singing the harvest {raiders} burned. {claimant} hands you a short flint. \"The back flap. A friend cuts the lacing, then you hold it. What happens inside happens.\" Lower: \"If you'd stop it, now is when.\"",
       "task": "meet {claimant} at the weir on the night of the feast",
       "journal": "{claimant} rises on the night of the feast. The people meet at the weir, and somebody has to hold the lodge's back flap: you.",
     "because": {"council": "If it's to be one staff, {claimant} means to take it, on the night of the feast. They are gathering at the weir, and want you there."},
@@ -241,13 +247,15 @@
       "body": "Spears at every flap. {king} is 'resting'. {hand} stands on the spear ground with a tally stick, notching it now and then. \"Stand with me. In a year no goat goes missing among {realm}. Meat shared at one measure. Raiders staked out at the ridge.\" The flint pauses. \"Some people on this stick will be unhappy. Fewer than the raiders make unhappy. I've done that count too.\"",
       "task": "tell {hand} whether you stand with them",
       "journal": "{hand} has doubled the watchers, and it is said that {king} is 'resting'. You are asked for, at the spear ground.",
+      "because": {"cage/lost": "{hand} beat you at the cage and let you live. That wasn't kindness: the dead get songs. Now {king} is 'resting', and you are asked for, at the spear ground."},
       "choices": {
         "serve": {"text": "Stand with {hand}. Order is order.",
                   "hint": "Safe trails, steady meat, cages on the dancing ground. The songs will stop, and so will you, sometimes, at night.",
                   "result": "{hand} shows you the stick. Your notch isn't on it. Yet, you think, and then stop thinking it."},
         "fight": {"text": "Take up your spear against {hand}, here, on the ground.",
                   "hint": "Win and the hunter's grip breaks; {king} has to choose. Lose and {hand} rules, and remembers.",
-                  "result": "{hand} tucks the tally stick carefully into a belt before lifting a spear."},
+                  "result": "{hand} tucks the tally stick carefully into a belt before lifting a spear.",
+                  "fight": {"won": "{hand} sits down in the dust, quite slowly, and the stick rolls away. The spears at the flaps look at each other, and go home.", "lost": "{hand} steps over you to pick up the stick. \"Take them home. Somebody should be able to say how it went.\""}},
         "river": {"text": "Get {king} out by water, the old way.",
                   "hint": "Your old trade. {king} lives free to raise a painted pole, and the clan splits between the hunter and the chief.",
                   "result": "A hide boat, no fire, a chief in a borrowed cloak, very seasick and very grateful."}
@@ -276,74 +284,81 @@
   },
   "endings": {
     "old_king": {
+      "month": "A moon of it. {king} came out to see the terraces, and wept. It was kindly meant. It was still our ground.",
       "title": "The Kind Chief Kept",
       "text": "{king} leads on, kindly and badly. Nobody is put out in the cold for carrying food. Nobody stops the raiders either.",
-      "later": "A year on, the terraces are half planted and {raiders} raiders water their dogs at the stone crossing in daylight. {king} still sends words. {claimant} still waits in the hills, and the waiting grows teeth.",
+      "later": "A year on, the terraces are half planted and raiders from {raiders} water their dogs at the stone crossing in daylight. {king} still sends words. {claimant} still waits in the hills, and the waiting grows teeth.", "later_short": "Raiders from {raiders} water dogs at the crossing.",
       "after": {"title": "The Same Raiders",
         "body": "{farmer} has a wrapped arm and no goats. \"They came back. Watered their dogs first. Very polite.\" A long drink. \"I heard you told {king} to keep the staff. Kind soul, {king}. Sent a runner to tell me how sorry the lodge was about the goats.\" A pebble is turned over and over. \"He said it beautifully. I can't milk it.\""},
       "town": {"0": "Heard you told {king} to keep the staff. Kind of you. Kind of {king}. The raiders send their thanks.", "1": "A cake costs more shells again. It's the terraces. You can't grind what's been burned."},
       "mark": {"prop": "waster", "prompt": "Look at the bowl by the crossing", "title": "For Our Guests", "look": "Somebody has set out a bowl of water for the raiders' dogs, and painted a pair of antlers on it in ochre. It is meant as a joke. The bowl is empty. They have been and gone."},
       "effects": {
-        "4": {"text": "{raiders} raiders were seen on the {home} terraces again. Nobody went out."},
+        "4": {"text": "Raiders from {raiders} were seen on the {home} terraces again. Nobody went out.", "short": "Raiders from {raiders} are back on the terraces."},
         "5": {"text": "A gentle hand upon the staff, / a hungry patch, a raider's laugh."}
       }
     },
     "crowned": {
+      "month": "A moon now, and not one raider on the ridge. {claimant} asked me my name lately. I gave my brother's.",
       "title": "The Antlers in Blood",
       "text": "{king} dies in the lodge in a sleeping fur, still asking for someone to be reasonable. By morning {claimant}'s painted pole stands at the flap, and the people on the dancing ground don't know whether to cheer.",
-      "later": "A year on, the raiders are gone: {claimant} burned two of {raiders}' camps to make the point. The terraces are planted. Nobody in {home} says the old chief's name aloud, and a pinch of ochre is left at the lodge's back flap every moon by someone.",
+      "later": "A year on, the raiders are gone: {claimant} burned two camps of {raiders} to make the point. The terraces are planted. Nobody in {home} says the old chief's name aloud, and a pinch of ochre is left at the lodge's back flap every moon by someone.", "later_short": "{claimant} burned two camps of {raiders}.",
       "after": {"title": "New Rushes",
         "body": "{claimant} has had the lodge floor strewn with new rushes, twice, and stands where the stain was. \"You haven't asked me for anything. Everyone else has.\" The antlers sit a little too wide. \"I said I'd be better at this than {king}. I am. Four put out in the cold before the morning meal, and not one kind word.\" Quieter: \"People ask who held the flap. I say I don't recall. You're welcome.\""},
       "town": {"0": "They say the back flap of the lodge was held open that night. Held, mind. Not cut. You didn't hear who?", "1": "A cake costs less than it did, I'll give {claimant} that. My mother still won't walk past the lodge."},
       "mark": {"prop": "waycairn", "prompt": "Look at the stones by the back flap", "title": "Nobody's Stones", "look": "A few stones piled at the back of the lodge, and a pinch of ochre on top. No sign of whose. The guard says he doesn't know who leaves it. There is red on his thumb."},
       "effects": {
-        "7": {"title": "A new chief", "text": "{king} is dead. {claimant} holds the chief's staff of {realm}, by right of blood and by the night of the feast."},
+        "7": {"title": "A new chief", "text": "{king} is dead. {claimant} holds the chief's staff of {realm}, by right of blood and by the night of the feast.", "short": "{king} is dead and {claimant} leads {realm}."},
         "8": {"text": "Who held the flap, who held the flint, / who wears the antlers now? Not me. Take the hint."}
       }
     },
     "iron": {
+      "decree": {"reason": "{hand} speaks for {king} now, and wants nobody between the huts after dark."},
+      "month": "A moon, and {hand}'s stick has been read out twice. Meat's cheap. You can hear a dog three huts off.",
       "title": "The Hard Hand",
       "text": "{hand} leads. {king} smiles at feasts and presses a red hand to whatever is put in front of the staff. The raiders are staked out at the ridge, and so are some others.",
-      "later": "A year on, no goat goes missing among {realm}. Meat is shared at the same measure every week. The cage still stands on the dancing ground, empty mostly, and children walk around it. The long hearth is very quiet; songs got some people notched.",
+      "later": "A year on, no goat goes missing among {realm}. Meat is shared at the same measure every week. The cage still stands on the dancing ground, empty mostly, and children walk around it. The long hearth is very quiet; songs got some people notched.", "later_short": "The long hearth is quiet. Songs got people notched.",
       "after": {"title": "Fine Weather",
         "body": "{elder} takes the long way round the cage. \"Seven sleeps, and nobody's lost so much as a fish-hook. I ought to be pleased.\" The stick taps a bar. \"The story-singer was asked in to explain a verse. Still explaining it, I suppose.\" A look at you, then at the lodge flap. \"Fine weather. If anyone asks, that's all I said.\""},
       "town": {"0": "{hand} has it all in hand now. No, no, I'm glad of it. Very glad. Lovely cage.", "1": "Meat's shared out fair, and I've not lost a goat. I sleep badly, that's all. Don't tell anyone I said."},
       "mark": {"prop": "palisade", "prompt": "Look at the cage", "title": "Room at the Bottom", "look": "The cage stands open, with clean rushes in it. A knotted cord hangs from the bars, a knot for each name. {hand} ties a very even knot, and has left a good arm's length of cord."},
       "effects": {
-        "6": {"title": "By word of the hunter", "text": "By the staff of {king}, through {hand}: one measure for meat; every fire banked at dark; all who sheltered {claimant} will come forward."},
-        "7": {"text": "{hand} keeps a tally stick. They say it gets more notches after every feast."}
+        "6": {"title": "By word of the hunter", "text": "By the staff of {king}, through {hand}: one measure for meat; every fire banked at dark; all who sheltered {claimant} will come forward.", "short": "Meat has one measure, and fires are banked at dark."},
+        "7": {"text": "{hand} keeps a tally stick. They say it gets more notches after every feast.", "short": "They say {hand}'s tally stick gets more notches."}
       }
     },
     "council": {
+      "month": "A moon, and the five have agreed on a crossing. Not on where. But on a crossing.",
       "title": "The Circle of Five",
       "text": "{king} keeps the antlers and the feasts. {steward}'s circle keeps the clan, slowly, with a great deal of talk. {claimant} takes a place at the fire and sulks magnificently. {hand} walks away with a share of every hunt and a look.",
-      "later": "A year on, nothing is quick and little is cruel. The circle took four moons to send spears, and then the spears came. {elder} complains about the talking on the long hearth's bench, and has sat through all of it.",
+      "later": "A year on, nothing is quick and little is cruel. The circle took four moons to send spears, and then the spears came. {elder} complains about the talking on the long hearth's bench, and has sat through all of it.", "later_short": "The circle took four moons to send spears.",
       "after": {"title": "The First Circle",
         "body": "{elder} has been listening to the circle of five, and is hoarse from correcting it. \"Seven sleeps they sat. Four on who sits where. Two on the raiders. On the last one {claimant} and {steward} agreed about something, and it frightened them so badly they went home.\" The old knees are rubbed. \"I've outlived quicker chiefs. Never a duller lot. Keep it dull, I say.\""},
       "town": {"0": "Five of them round one fire now, and they talk till morning. I can't follow it. I like knowing they're at it.", "1": "You got {king} to share the staff? Well. Nobody's been put out in the cold and nobody's been quick. I could get used to it."},
       "mark": {"prop": "bench", "prompt": "Look at the five seats", "title": "Five Stones", "look": "Five seats round a dead fire, and a pile of pebbles by each, one for every time its owner spoke. {steward}'s pile has fallen over. {claimant}'s is one pebble, thrown."},
       "effects": {
-        "7": {"title": "A circle of elders", "text": "{king} keeps the antlers of {realm}. A circle of five, {steward} at its head, will lead in the chief's name."},
+        "7": {"title": "A circle of elders", "text": "{king} keeps the antlers of {realm}. A circle of five, {steward} at its head, will lead in the chief's name.", "short": "A circle of five leads {realm} for the chief."},
         "8": {"text": "Five mats, one staff, and ochre in three hues, / slow as the river and nobody's news."}
       }
     },
     "torn": {
+      "month": "My cousin's in the other half now. She hasn't moved.",
       "title": "The Clan Torn",
       "text": "Both sides take up spears. By morning there are two painted poles among {realm} and a lot of people who don't know which one their cousin follows.",
-      "later": "A year on, {realm} are two clans that both claim the name. The trails have watchers at both ends. {raiders} raid whichever half looks weaker that moon. The dancing ground has a new cairn every moon and nobody agrees whose side the dead were on.",
+      "later": "A year on, {realm} are two clans that both claim the name. The trails have watchers at both ends. {raiders} raid whichever half looks weaker that moon. The dancing ground has a new cairn every moon and nobody agrees whose side the dead were on.", "later_short": "{realm} are two clans that both claim the name.",
       "after": {"title": "Two Poles",
         "body": "There are two painted poles on the trail now, forty paces apart, with a guard at each. {farmer} has given a share at both. \"First lot asked was I for the true chief. Second lot asked was I for the true chief. I said yes. I was right twice.\" The pack is half empty. \"My sister's boy stands at that pole. Mine stands at this one. They wave, when nobody's looking.\""},
       "town": {"0": "Which chief are you for? Don't say. I don't want to have to know.", "1": "You give a share at both poles now to reach the east huts. The food pays twice, and then we pay for the food."},
       "mark": {"prop": "palisade", "prompt": "Look at the painted pole", "title": "For the True Chief", "look": "A pole across the trail, painted with fresh antlers for the true chief. You can see the other one from here. It has the same antlers, in ochre out of the same pot."},
       "effects": {
-        "4": {"text": "Two painted poles stand among {realm}. The trails between them are not safe."},
+        "4": {"text": "Two painted poles stand among {realm}. The trails between them are not safe.", "short": "Two painted poles stand among {realm} now."},
         "5": {"text": "One staff, two hands, and a spear for each, / and a patch in between that nobody reaps."}
       }
     },
     "passed": {
+      "month": "A moon since the staff changed hands. I went to complain about the old one, out of habit.",
       "title": "The Staff Passed Without You",
       "text": "The staff changed hands at a fire you were never at. Everything you carried this moon is suddenly a story about someone else.",
-      "later": "A year on, the lodge has a new chief and the same old raiders. People ask what you did in the troubles. You tell them, and it sounds like a story about weather.",
+      "later": "A year on, the lodge has a new chief and the same old raiders. People ask what you did in the troubles. You tell them, and it sounds like a story about weather.", "later_short": "The lodge has a new chief and the same old raiders.",
       "after": {"title": "Settled Elsewhere",
         "body": "\"So that's that,\" says {elder}. \"Old seat, new backside. We had it from a salt trader.\" A shrug. \"All those words you carried up and down the hill, and it was settled in the dark by whoever was sitting nearest. Don't take it hard. I carried a plea about for eleven winters once. The chief it was for had been under a cairn for six.\""},
       "town": {"0": "New chief, I hear. Nobody asked me either.", "1": "You carried a lot of words up that hill, didn't you? What were they?"},

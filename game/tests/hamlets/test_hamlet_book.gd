@@ -12,8 +12,9 @@ extends SceneTree
 ##        the same end as the way it belongs to; the village speaks of it from an hour after, and one it is about does not say it
 ##   HB8  saved and read back it is the same; one of a matter that is no more is let go
 ##   HB10 nobody is asked about a matter he has not heard of (HamletBook.heard_of; planted: they were)
+##   HB12 a trade with two matters has now the one, now the other, by the world
 ##   HB11 the journal's page of a matter grows with each thing he learns (HamletBook.learnt; planted: it said the same to the end)
-##   HB12 one who never comes round (`ever`): the next line each day, the last for good, kept in the save
+##   HB13 one who never comes round (`ever`): the next line each day, the last for good, kept in the save
 ##   HB9  planted: a run whose marks are taken away has no way to that end
 ## godot --headless --path game --script res://tests/hamlets/test_hamlet_book.gd
 
@@ -98,8 +99,8 @@ func _run() -> void:
 	var props: Array = (DataRoot.load_json("ai/voxel_props.json") as Dictionary).get("models", {}).keys()
 	var errs := HamletBook.validate(d, props)
 	var trades: Array = (SettlementPlanner.rules()["trades"] as Array).map(func(t: Dictionary) -> String: return t["id"])
-	var none: Array = trades.filter(func(t: String) -> bool: return HamletBook.matter_of_trade(t).is_empty())
-	_gate("HB1", errs.is_empty() and none.is_empty() and props.size() > 50, "%d matters without a fault, one for each of %d trades" % [(d["matters"] as Array).size(), trades.size()], str(errs) + str(none) + str(props.size()))
+	var none: Array = trades.filter(func(t: String) -> bool: return HamletBook.matter_for({"trade": t, "hamlet_id": "hamlet_1"}, 1).is_empty())
+	_gate("HB1", errs.is_empty() and none.is_empty() and props.size() > 50, "%d matters without a fault, one at least for each of %d trades" % [(d["matters"] as Array).size(), trades.size()], str(errs) + str(none) + str(props.size()))
 	_heard()
 	_planted(d, props)
 	var all := {}
@@ -140,11 +141,13 @@ func _run() -> void:
 	for rec: Dictionary in ds2.settlement_recs:
 		casts2[rec["id"]] = SettlementPeople.cast(rec, 2)
 	wrong = []
-	for t: String in trades + [RoadCompany.TRADE]:
+	for m: Dictionary in d["matters"]:
+		var t := String(m["id"])
 		var rec: Dictionary = (ds2.settlement_recs[0] as Dictionary).duplicate()
-		rec["trade"] = t
+		rec["trade"] = m["trade"]
 		var ctx := _ctx(ds2, casts2, ds2.settlement_recs[0], 2)
 		ctx["rec"] = rec
+		ctx["matter"] = t
 		var b := HamletBook.new()
 		var run := b.begin(0, ctx)
 		if run.is_empty():
@@ -156,13 +159,14 @@ func _run() -> void:
 			wrong.append("%s: whoever goes where the journal sends him never comes to an end by way of the neighbours" % run["matter"])
 		for e: String in ends:
 			_after_all(ends[e], b, wrong)
-	_gate("HB4", wrong.is_empty(), "all %d matters, and the one of the road: every end by word is reached, and every end has its look, its words here, next door and on the road, and a word a week later; the journal alone leads by way of the neighbours to one" % trades.size(), str(wrong))
-	_gate("HB12", evers >= 4, "%d ends leave somebody who never comes round: a line a day, the last of them for good" % evers)
+	_gate("HB4", wrong.is_empty(), "all %d matters, the one of the road among them: every end by word is reached, and every end has its look, its words here, next door and on the road, and a word a week later; the journal alone leads by way of the neighbours to one" % (d["matters"] as Array).size(), str(wrong))
+	_gate("HB13", evers >= 4, "%d ends leave somebody who never comes round: a line a day, the last of them for good" % evers)
 	_board(ds2, casts2)
 	_work(ds2, casts2)
 	_left(all.values()[0])
 	_saved(all)
 	_pages(all)
+	_other_worlds()
 	print("HAMLET BOOK: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)
@@ -258,6 +262,7 @@ func _work(d: RegionDesign, casts: Dictionary) -> void:
 		rec["trade"] = m["trade"]
 		var ctx := _ctx(d, casts, d.settlement_recs[0], 2)
 		ctx["rec"] = rec
+		ctx["matter"] = m["id"]
 		for w: Dictionary in m["ways"]:
 			if not w.has("hands"):
 				continue
@@ -388,6 +393,22 @@ func _heard() -> void:
 	HamletBook.planted_all_know = false
 	_gate("HB10", not before and old and HamletBook.heard_of({"state": "asked", "marks": []}) and HamletBook.heard_of({"state": "seen", "marks": ["met_smith"]}),
 		"others are asked about a matter only once he has heard of it; planted: at once", str([before, old]))
+
+
+## HB12: the same trade has another matter in another world (QA AUDIT_14: two worlds, one story); planted: everywhere the first.
+func _other_worlds() -> void:
+	var got: Array = []
+	for planted: bool in [false, true]:
+		HamletBook.planted_first_only = planted
+		for t: String in ["grain", "timber"]:
+			var seen := {}
+			for sd in range(1, 21):
+				var id := String(HamletBook.matter_for({"trade": t, "hamlet_id": "hamlet_2"}, sd)["id"])
+				seen[id] = int(seen.get(id, 0)) + 1
+			got.append(seen)
+	HamletBook.planted_first_only = false
+	var fair := func(s: Dictionary) -> bool: return s.size() == 2 and s.values().min() >= 4
+	_gate("HB12", fair.call(got[0]) and fair.call(got[1]) and got[2].size() == 1 and got[3].size() == 1, "in twenty worlds a grain village and a timber village have one story or the other; planted: always the first", str(got))
 
 
 ## HB11: the journal's page grows with what he learns, names who spoke of it, and says each thing in words.
