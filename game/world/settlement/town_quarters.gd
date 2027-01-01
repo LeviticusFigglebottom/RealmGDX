@@ -531,8 +531,9 @@ static func way_up(g: SettlementCity.Ground, cp: Dictionary) -> Dictionary:
 	for sg: Array in g.segs:
 		if int(sg[3]) != -2:
 			continue
-		for k in 9:                                # the street's own points too: the nearest one may lie behind the castle's corner
-			var q := (sg[0] as Vector2).lerp(sg[1], float(k) / 8.0)
+		var n := maxi(int((sg[0] as Vector2).distance_to(sg[1])), 1)
+		for k in n + 1:                            # metre by metre: the nearest point of it may lie behind the corner of the mound
+			var q := (sg[0] as Vector2).lerp(sg[1], float(k) / float(n))
 			if (q - foot).normalized().dot(up[1]) > 0.55 and (not to.is_finite() or q.distance_to(foot) < to.distance_to(foot)):
 				to = q
 	if not to.is_finite() or to.distance_to(foot) > UP_MOST_M or to.distance_to(foot) < 5.0:

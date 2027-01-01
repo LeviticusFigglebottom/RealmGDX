@@ -957,11 +957,13 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 			if not at.is_empty():
 				break
 		if mound > 0.0:
+			if at.is_empty():                              # made ground evens out more of a slope than a yard may have
+				at = _place_compound(g, cp2, districts, sq_rect, s, ent, float(rule0.get("relief_m", 2.5)) + mound, 2.0)
 			cp2["rule"] = rule0
 			if at.is_empty():                              # no room for it here: on the town's own level then
 				cx.miss("mound")
 				mound = 0.0
-				for more2: Variant in rule0.get("reliefs", []):
+				for more2: Variant in rule0.get("reliefs", [rule0.get("relief_m", 2.5)]):
 					at = _place_compound(g, cp2, districts, sq_rect, s, ent, float(more2), 2.0)
 					if not at.is_empty():
 						break
