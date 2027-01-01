@@ -80,17 +80,30 @@ func apply_slot(slot: int) -> Dictionary:
 	var pid := d.join_slot(slot, nm)
 	var preset := String(s.call(&"opening_preset_id")) if s.has_method(&"opening_preset_id") else ""
 	# Cloud PR: a journey in the life of someone who already lived here has no stranger's tie; the town knows them.
-	var op: Dictionary = KnownHere.apply(st, pid, s.get("journey"), int(s.get("active_settlement_id"))) if KnownHere.taken_over(s.get("journey")) else OpeningT.apply(st, pid, "preset" if preset != "" else "", preset)
+	var op: Dictionary = KnownHere.apply(st, pid, s.get("journey"), int(s.get("active_settlement_id"))) if KnownHere.taken_over(s.get("journey")) else OpeningT.apply(st, pid, "preset" if preset != "" else "", preset, _named_partner(s))
 	st.call(&"advance_ticks", 0)
 	d.adopt_purse(slot)                  # WS5c: the background's coin is the one purse in the valley, not a payment
 	op["person"] = pid
 	op["preset"] = preset
 	director.register_player(slot, pid, op)
+	if _named_partner(s) != "*":
+		(director._slots[slot] as Dictionary)["tie_line_delivered"] = true      # TownKin has their words
 	results[slot] = op
 	var known: Dictionary = (s as Object).get_meta(&"tie_partners") if (s as Object).has_meta(&"tie_partners") else {}
 	known[slot] = partner_key(slot)          # JourneyPurse.capture takes it along: the Flagon knows whose old pupil he is
 	(s as Object).set_meta(&"tie_partners", known)
 	return op
+
+
+## The one of the walked town the journey's own past is with (JourneyStart.own_town_tie); "*" for a journey without: drawn here.
+static func _named_partner(s: Object) -> String:
+	var j: Variant = s.get("journey")
+	var o: Variant = (j as Dictionary).get("opening") if j is Dictionary else null
+	if not (o is Dictionary):
+		return "*"
+	# The journey's own record names whom he owes, or who holds his compass, and TownKin brings them: nobody else claims the same.
+	var other := (j as Dictionary).has("kin") and String((o as Dictionary).get("kind", "")) in ["debt_owed", "heirloom"]
+	return String((o as Dictionary).get("partner_key", "" if other else "*"))
 
 
 func _process(_dt: float) -> void:

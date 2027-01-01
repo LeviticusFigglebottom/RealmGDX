@@ -346,6 +346,7 @@ func _run() -> void:
 	await _key(KEY_E)
 	await _frames(4)
 	var burnt := await _press("burn")
+	v.session.surfaces.credit_coin(v.local_slot, 5000)      # stand-in, as in FC6: the fine for it, or he sits in the cell and they wait outside
 	await _frames(10)
 	for _k in 3:
 		if _card_open():
@@ -359,14 +360,26 @@ func _run() -> void:
 		if lines.size() >= 2:
 			break
 		var n9 := life.spoken.size()
-		if not await _go_and_e(cid, "comp:card:"):
+		var there := await _go_and_e(cid, "comp:card:")
+		for _k in 4:                          # the watch has come about the fire: that is answered first, then he goes on to them
+			if not Array(LJ.card_ids(v)).any(func(x: String) -> bool: return x.begins_with("arrest:")):
+				break
+			if not LJ.press_card(v, "arrest:pay"):
+				LJ.press_card(v, "arrest:jail")
+			await _frames(60)
+			ValleyPassage.finish(v)            # (a sentence's hours go by behind a card of their own)
+			await _close()
+			n9 = life.spoken.size()
+			there = await _go_and_e(cid, "comp:card:")
+		if not there:
 			continue
 		var talk9 := _button("talk")
+		var ids9 := [LJ.card_ids(v), v.interact_target().get("id", ""), v.hud.prompt_text()]
 		await _press("talk")
 		await _close()
 		var said := _spoken_since(n9, ["talk"])
 		if said.is_empty():
-			print("  (%s said nothing: button %s, spoken %s)" % [cid, str(talk9), str(life.spoken.slice(n9))])
+			print("  (%s said nothing: button %s, on the card %s, spoken %s)" % [cid, str(talk9), str(ids9), str(life.spoken.slice(n9))])
 		if not said.is_empty():
 			lines[cid] = String(said[0]["line"])
 	var ks := lines.keys()

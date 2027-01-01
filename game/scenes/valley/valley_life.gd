@@ -53,6 +53,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("council_hall", TownCouncilHall.new())  # cloud CT, V91: the council's chamber under its hall (game/world/townlife/council_hall.gd)
 	add_provider("entering", PlaceTroubles.new())  # cloud Y (G128): what is wrong in a town, found on coming into it (game/world/wild/entering)
 	add_provider("factions", ValleyFactionHall.new())  # the realm's hall: join, rank, council, members' door
+	add_provider("fireside", ValleyFireside.new())  # who sits by the Flagon's fire because of what the hero did (valley_fireside.gd)
 	add_provider("habits", ValleyHabits.new())  # cloud MQ: quirks seen and heard of an evening (game/world/matters)
 	add_provider("hamlets", ValleyHamlets.new())  # cloud MQ: what is going on in each hamlet of the near country (game/world/hamlets)
 	add_provider("home_visits", HomeVisits.new())  # cloud CT, P50: the ordinary homes, knocked at and walked into (game/world/townlife/home_visits.gd)
@@ -90,6 +91,8 @@ func register_all(_lv: Node) -> void:
 	add_provider("wayside", WaysideLife.new())  # cloud U parts 2/3: life beside the road, animals crossing (game/world/wayside)
 	add_provider("ways_down", ValleyWaysDown.new())  # cloud PR: people who live by the old holes under the hills (game/world/ways_down)
 	add_provider("wild", WildEncounters.new())  # cloud Y part 1: encounters on the road and in the wild
+	add_provider("wilkin", ValleyWilkin.new())  # the first line: Marta's nephew under Hollowbone (valley_wilkin.gd)
+	add_provider("wilkin_wagon", ValleyWagon.new())  # the first line: the Flagon's wagon on the crag and what is written in it (valley_wagon.gd)
 
 
 func add_provider(name: String, p: Object) -> void:
@@ -240,7 +243,7 @@ func tick(lv: Node, dt: float) -> void:
 				ms.append_array(wild.place_edges_m(lv, places, pos))
 			quiet.ahead(ms)
 		var hud: Variant = lv.get(&"hud")
-		if hud is ValleyHUD and (hud as ValleyHUD).is_prompt_visible():
+		if hud is ValleyHUD and (hud as ValleyHUD).is_prompt_visible() and not ValleyMounts.is_saddle_words((hud as ValleyHUD).prompt_text()):
 			quiet.heard(_passing(lv, (hud as ValleyHUD).prompt_text()))
 	for p: Object in _tick_list:
 		p.call(&"on_valley_tick", lv, dt)

@@ -356,6 +356,7 @@ func _fit_cols() -> void:
 	for l: Label in [_purse_hdr, _pack_hdr]:
 		l.clip_text = not small
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if small else TextServer.AUTOWRAP_OFF
+		l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if small else TextServer.OVERRUN_TRIM_ELLIPSIS   # a wrapped line with the dots asks for no height of its own, and stood there as nothing
 	if win.subtitle_label != null:
 		win.subtitle_label.visible = not small or (shop.one_at_a_time() and not tight)
 	_side_btn.text = ScreenWords.w("items.exchange_window.for_sale" if showing_mine else "items.exchange_window.your_pack")
@@ -1002,7 +1003,7 @@ func _draw_card() -> void:
 			note = shop.withheld(_pick)
 	if shop.one_at_a_time() and small:      # the foot says it
 		price = ""
-	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "why": note, "ledger": gear.ledger, "head": _card if small else _head})
+	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "why": note, "ledger": gear.ledger, "head": _card if small else _head, "tight": small})
 
 
 func _can_drop(_at: Vector2, data: Variant) -> bool:

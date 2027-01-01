@@ -128,6 +128,11 @@ const STRAFE_TILT_MAX_DEG := 1.5
 const SPRINT_FOV_BOOST_DEG := 3.0
 const TP_FOLLOW_HORIZ_RATE := 18.0
 const TP_FOLLOW_VERT_RATE := 9.0
+## In the saddle it goes up and down slowly, and by itself as fast as she has been climbing: on a hill it does not stay behind.
+const RIDE_FOLLOW_VERT_RATE := 3.0
+const RIDE_CLIMB_RATE := 1.0
+var _ride_climb := 0.0             # m/s, eased
+var _ride_was_y := INF
 const TP_RECOVER_RATE := 4.0
 const SWIM_CAM_NEARER := 1.0      # m, over a swimmer at the surface
 const SWIM_CAM_DOWN := 0.22       # rad the lens looks further down on him
@@ -189,6 +194,8 @@ var input_enabled := true:
 		input_enabled = on
 		if not on:
 			_tapped.clear()
+			if actor != null and is_instance_valid(actor):
+				actor.forget_roll(&"page")
 			_swing_t = _swing_s          # a page is open (the tree may stand still from this frame on): no turn is left over
 var muted_actions: Dictionary = {}    # lane DG: actions another pair of hands has now (ValleyWorks while the tools are out): not read here
 var camera_override := false      # tools place the camera themselves
@@ -1635,6 +1642,12 @@ const BIG_SOLES_AT := -0.92
 const BIG_RAISED_AT := 0.94
 const BIG_RAISED_K := 1.5                 # what he lifts over his head stands so high (his height 1): the Warden's halberd 1.45
 static var big_frame := true              # (a variable for the plant in test_big_foe_camera only)
+const BIG_CREST_LOW := 0.4                # ... for one no taller than LOW_M (a broad low one's crest so high pushed the hero up over his belt)
+const LOW_M := 1.4
+const LOW_FULL_M := 1.8
+const TALL_M := 2.7                       # from here to GIANT_M the giant's rules come in: a step back ...
+const TALL_ARMS_M := 2.95                 # ... and, later, no arms raised half his height over him (the bone lich, 2.89 m, lost his hand)
+const TALL_BACK_K := 0.12
 const GIANT_M := 3.2
 const GIANT_FULL_M := 9.0
 const GIANT_BACK_K := 0.7                 # so much further at GIANT_FULL_M
@@ -1734,7 +1747,10 @@ func _size_up(feet: Vector3, rows: Array) -> void:
 
 
 func _giant_back() -> float:
-	return lerpf(1.0, 1.0 + GIANT_BACK_K, clampf((_foe_h - GIANT_M) / (GIANT_FULL_M - GIANT_M), 0.0, 1.0)) if is_locked() else 1.0
+	if not is_locked():
+		return 1.0
+	var tall := TALL_BACK_K * smoothstep(TALL_M, GIANT_M, _foe_h)
+	return 1.0 + maxf(tall, GIANT_BACK_K * clampf((_foe_h - GIANT_M) / (GIANT_FULL_M - GIANT_M), 0.0, 1.0))
 
 
 ## How far the locked view is to tilt (rad, up is more) from `pitch` at a lens at `lens`: 0 before a man.
@@ -1747,10 +1763,10 @@ func _tilt_for(lens: Vector3, pitch: float, feet: Vector3) -> float:
 	var to_foe := maxf((_foe_at - lens).dot(ahead), 0.5)
 	var to_him := maxf((feet - lens).dot(ahead), 0.3)
 	# (each: the pitch at which that point stands at that height of the picture)
-	var crest := atan2(_foe_at.y + _foe_h * 0.97 - lens.y, to_foe) - atan(half * BIG_CREST_AT)
+	var crest := atan2(_foe_at.y + _foe_h * 0.97 - lens.y, to_foe) - atan(half * lerpf(BIG_CREST_LOW, BIG_CREST_AT, smoothstep(LOW_M, LOW_FULL_M, _foe_h)))
 	var soles := atan2(feet.y - lens.y, to_him) - atan(half * BIG_SOLES_AT)
 	var his_soles := atan2(_foe_at.y - lens.y, to_foe) - atan(half * BIG_SOLES_AT)
-	var raised := atan2(_foe_at.y + _foe_h * (BIG_RAISED_K if _foe_h <= GIANT_M else 1.0) - lens.y, to_foe) - atan(half * BIG_RAISED_AT)
+	var raised := atan2(_foe_at.y + _foe_h * lerpf(BIG_RAISED_K, 1.0, smoothstep(TALL_ARMS_M, GIANT_M, _foe_h)) - lens.y, to_foe) - atan(half * BIG_RAISED_AT)
 	var breast := atan2(feet.y + 1.1 * body_scale - lens.y, to_him) + atan(half) - GIANT_EDGE
 	var want := minf(maxf(minf(crest, minf(soles, his_soles)), raised), maxf(breast, minf(soles, his_soles)))
 	return (want - pitch) * _big
@@ -1969,15 +1985,17 @@ func _room_cap(feet: Vector3, from: Vector3, want: Vector3) -> float:
 	return INF
 
 
-## In the water the head goes up and down with every stroke; the eye follows it slowly, so the horizon stays calm.
+## In the water the head goes up and down with every stroke, in the saddle with her every step; the eye follows it slowly, so the
+## horizon stays calm.
+const RIDE_EYE := 0.9
 var _wet_eye := INF
 var _swim_cam := 0.0
 func _calm_eye(h: float, dt: float) -> float:
-	var w := actor.anim.swim_w
+	var w := maxf(actor.anim.swim_w, actor.anim.ride_w * RIDE_EYE if actor.is_riding() else 0.0)
 	if w < 0.01 or _wet_eye == INF:
 		_wet_eye = h
 		return h
-	_wet_eye = lerpf(_wet_eye, h, 1.0 - exp(-(1.5 if motion_reduction else 4.0) * dt))
+	_wet_eye = lerpf(_wet_eye, h, 1.0 - exp(-(1.5 if motion_reduction else 2.5 if actor.is_riding() else 4.0) * dt))
 	return lerpf(h, _wet_eye, w)
 
 
@@ -2004,7 +2022,8 @@ func update_camera(dt: float = -1.0) -> void:
 		var cb_fp := Basis.from_euler(Vector3(cam_pitch, cam_yaw, cam_roll_rad))
 		var head: Node3D = actor.rig.bones[&"head"]
 		var eye := drawn * head.global_transform * FP_EYE
-		eye.y = _calm_eye(eye.y - body.origin.y, eff_dt) + body.origin.y
+		var calm := body.origin.y - actor.borne_bob
+		eye.y = _calm_eye(eye.y - calm, eff_dt) + calm
 		if eye_over_belt and not actor.is_down() and not actor.is_swimming:
 			# Thrown back by a blow, his head was so far behind his hips that he saw his own belt cut off at the waist.
 			var ahead := Vector3(-sin(cam_yaw), 0.0, -cos(cam_yaw))
@@ -2128,7 +2147,7 @@ func update_camera(dt: float = -1.0) -> void:
 	var cb := Basis.from_euler(Vector3(maxf(cam_pitch - SWIM_CAM_DOWN * wet, minf(cam_pitch, TP_PITCH_MIN)), cam_yaw + _int_walk_off + _fight_turn, 0.0))
 
 	# 3. Pivot: follows the head, tighter side to side than up and down (steps and landings do not bob).
-	var target_base := body.origin + Vector3(0.0, _tp_pivot_h_cur + actor.step_smooth + landing_dip_offset * 0.65, 0.0)
+	var target_base := body.origin + Vector3(0.0, _tp_pivot_h_cur - actor.borne_bob + actor.step_smooth + landing_dip_offset * 0.65, 0.0)
 	if snap or target_base.distance_to(_tp_pivot_pos) > 2.5:
 		_tp_pivot_jumped = _tp_pivot_init and not snap      # (a teleport: what held the last place's view lets go)
 		_tp_pivot_pos = target_base
@@ -2139,7 +2158,15 @@ func update_camera(dt: float = -1.0) -> void:
 		var kv := 1.0 - exp(-TP_FOLLOW_VERT_RATE * eff_dt)
 		_tp_pivot_pos.x = lerpf(_tp_pivot_pos.x, target_base.x, kh)
 		_tp_pivot_pos.z = lerpf(_tp_pivot_pos.z, target_base.z, kh)
+		if actor.is_riding() and eff_dt > 0.0:
+			var climbs := (target_base.y - _ride_was_y) / eff_dt if _ride_was_y != INF else 0.0
+			_ride_climb = lerpf(_ride_climb, clampf(climbs, -6.0, 6.0), 1.0 - exp(-RIDE_CLIMB_RATE * eff_dt))
+			_tp_pivot_pos.y += _ride_climb * eff_dt
+			kv = 1.0 - exp(-RIDE_FOLLOW_VERT_RATE * eff_dt)
 		_tp_pivot_pos.y = lerpf(_tp_pivot_pos.y, target_base.y, kv)
+	if not actor.is_riding() or snap:
+		_ride_climb = 0.0
+	_ride_was_y = target_base.y if actor.is_riding() else INF
 
 	var space := actor.get_world_3d().direct_space_state
 	var excl: Array[RID] = [actor.get_rid()]

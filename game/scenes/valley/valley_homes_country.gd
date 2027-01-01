@@ -75,6 +75,7 @@ static func _door(h: Dictionary, kit: Object) -> void:
 	h["out"] = d["out_dir"]
 	h["side"] = Vector3(-(h["out"] as Vector3).z, 0.0, (h["out"] as Vector3).x)
 	h["raised"] = String(d.get("source", "")) == "prefab"
+	h["inside"] = d if bool(h["raised"]) and not (d["room"] as Array).is_empty() else {}
 
 
 ## The doorways of `houses` as the grown houses have them (a house not grown yet keeps the plan's).

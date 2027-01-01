@@ -1,0 +1,98 @@
+{
+ "id": "past_rival",
+ "doc": "The creator's rival: they ran untaxed goods together.",
+ "who": "dain_copper",
+ "owner": "past",
+ "starts_when": [
+  "raised == true"
+ ],
+ "nodes": {
+  "start": {
+   "says": [
+    "{name}. Of all the roads there are.",
+    "I'm a broker now. I pay my tolls. People say good morning to me, and I'd like to keep it that way.",
+    "There's a bundle under the fishing jetty. We both know whose. I can't be seen near the water. Bring it up to me and we're quits. Or don't, and I'll tell the watch who tied it."
+   ],
+   "again": [
+    "Keep your voice down."
+   ],
+   "rows": [
+    {
+     "id": "accept",
+     "say": "I'll fetch it, and then we're quits.",
+     "do": "accept",
+     "answer": [
+      "Under the jetty, where the lines go down. Look behind you first."
+     ],
+     "ends": true
+    },
+    {
+     "id": "refuse",
+     "say": "Tell them, then.",
+     "do": "refuse",
+     "answer": [
+      "I will. I'll leave my own part out, naturally."
+     ],
+     "ends": true
+    },
+    {
+     "id": "what",
+     "say": "What's in it?",
+     "answer": [
+      "Cups. A bishop's, if you believe the man who sold them. I never did."
+     ]
+    }
+   ]
+  },
+  "again": {
+   "says": [
+    "Keep your voice down."
+   ],
+   "rows": [
+    {
+     "id": "report",
+     "say": "Here's your bundle.",
+     "when": [
+      "found == true"
+     ],
+     "do": "report",
+     "answer": [
+      "All there, and the knots are still mine.",
+      "{gift}. That's your half. We're quits, and I never saw you."
+     ],
+     "ends": true
+    },
+    {
+     "id": "accept",
+     "say": "I'll fetch it, and then we're quits.",
+     "when": [
+      "taken == false"
+     ],
+     "do": "accept",
+     "answer": [
+      "Under the jetty, where the lines go down. Look behind you first."
+     ],
+     "ends": true
+    },
+    {
+     "id": "remind",
+     "say": "Where was that again?",
+     "when": [
+      "taken == true",
+      "found == false"
+     ],
+     "answer": [
+      "Under the jetty, where the lines go down. Look behind you first."
+     ],
+     "once": false
+    },
+    {
+     "id": "later_then",
+     "say": "Another time.",
+     "ends": true,
+     "once": false
+    }
+   ]
+  }
+ }
+}

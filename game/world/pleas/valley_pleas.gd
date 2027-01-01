@@ -34,6 +34,8 @@ var _fights := 0                      # fights begun since the journey was opene
 var _bodies: StandIns = null
 var _body_sig := ""
 var _board_sig: Array = []
+## Tests only: the board he left counts as read after a load, as it did (SP, 30 December: the same minute reached twice).
+static var planted_deaf_load := false
 var _on_board: Dictionary = {}        # quest ids of the notices, as last read
 var _spots: Dictionary = {}           # "anchor:k" -> Vector3
 
@@ -90,7 +92,7 @@ func sync(lv: Node) -> void:
 	# The board is read when something can have changed on it: the Chronicle's hour, a quest more or less, a journal entry.
 	var dn: Object = s.quest_board.density
 	var sig := [_tick(s), s.quest_director._quests.size(), hash(dn.beat_engine._quests.values().map(func(q: Dictionary) -> String: return String(q["state"]))) if dn != null else 0,
-		rs.size(), s.quest_log.get_entries(slot, "active").size(), b.get_instance_id(), slot]
+		rs.size(), s.quest_log.get_entries(slot, "active").size(), b.get_instance_id(), slot, 0 if planted_deaf_load else b.loads]
 	if sig != _board_sig:
 		_board_sig = sig
 		_on_board.clear()
@@ -172,7 +174,7 @@ static func _ctx_of(s: ValleySession, q: Dictionary, day: int) -> Dictionary:
 			if int(sit.get("id", 0)) == int(q.get("situation_id", 0)):
 				out["subkind"] = int(sit.get("subkind", 0))
 	else:
-		var d: Dictionary = s.quest_board.density.beat_engine.drawn_names(int(q.get("situation_id", 0)))
+		var d: Dictionary = s.quest_board.density.beat_engine.drawn_names(int(q.get("situation_id", 0)), String(q.get("giver_name", "")))
 		out["names"].merge({"s0": d["s0"], "s1": d["s1"]})
 		out["item"] = String(d["item"])
 		if String(q.get("situation_kind", "")) == "caravan_missing":
@@ -256,7 +258,7 @@ func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int
 			at = spot(lv, run, role)
 			var def: Dictionary = PleaBook.run_def(run)["people"][role]
 			s.quest_log.set_objective(slot, qid, PleaBook.word("objective" if bool(def.get("always", false)) or by_day(lv) else "objective_day",
-				{"who": who, "where": StoryEngine.word("anchors.%s.name" % String(run["people"][role]["at"])), "why": PleaBook.fill(run, String(g["why"]))}))
+				{"who": who, "where": StoryEngine.word("anchors.%s.spot" % String(run["people"][role]["at"])), "why": PleaBook.fill(run, String(g["why"]))}))
 			words = PleaBook.word("pin", {"who": who, "title": run["title"]})
 	elif st == "open":
 		var first := PleaBook.present(run)
@@ -270,7 +272,7 @@ func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int
 		words = PleaBook.word("pin_after", {"who": who, "title": run["title"]})
 		if not bool(run.get("told", 0)):
 			run["told"] = 1
-			ValleyFirstHour.tell(lv, PleaBook.word("after_told", {"who": who, "where": StoryEngine.word("anchors.%s.name" % String(a["at"]))}), "story")
+			ValleyFirstHour.tell(lv, PleaBook.word("after_told", {"who": who, "where": StoryEngine.word("anchors.%s.spot" % String(a["at"]))}), "story")
 	var m := mk.mark_of(slot, id)
 	if at == Vector3.INF:
 		if not m.is_empty() and String(m.get("state", "")) != "faded":

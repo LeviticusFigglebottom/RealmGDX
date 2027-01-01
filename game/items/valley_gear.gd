@@ -566,6 +566,8 @@ func settle_heaps(settled: Callable) -> void:
 			continue
 		var place: Dictionary = (h["place"] as Dictionary).duplicate(true)
 		place["mm"] = _place(to)["mm"]
+		place.erase("turn")                      # it lies there now, it does not hang in what it was thrown into
+		place.erase("stuck")
 		for it: ItemModel in h["items"]:         # all up first: a heap keeps the place it was begun at
 			gear.take_up(it.item_id)
 		for it: ItemModel in h["items"]:

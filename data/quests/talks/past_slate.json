@@ -1,0 +1,99 @@
+{
+ "id": "past_slate",
+ "doc": "The creator's debt: what he drank at the Flagon last winter.",
+ "who": "marta_quillfeather",
+ "owner": "past",
+ "starts_when": [
+  "raised == true"
+ ],
+ "nodes": {
+  "start": {
+   "says": [
+    {
+     "when": [
+      "boy_home == true"
+     ],
+     "say": "The boy's home, so I can be a landlady again."
+    },
+    "I didn't like to say it before, but I knew you when you came in.",
+    "You drank here last winter, and it's on the slate: {sum}."
+   ],
+   "again": [
+    "It's still {sum}. The slate says what it said."
+   ],
+   "rows": [
+    {
+     "id": "pay",
+     "say": "Here it is, all of it.",
+     "when": [
+      "can_pay == true"
+     ],
+     "do": "pay",
+     "answer": [
+      "Counted twice, and all there. That's more than I can say for most who drink here.",
+      "There. Wiped. You're a stranger again, and a welcome one."
+     ],
+     "ends": true
+    },
+    {
+     "id": "later",
+     "say": "You'll have it when I have it.",
+     "do": "later",
+     "answer": [
+      "It's waited since the snow. It can wait a bit longer. Only don't make me ask in front of people."
+     ],
+     "ends": true
+    },
+    {
+     "id": "refuse",
+     "say": "I owe you nothing.",
+     "do": "refuse",
+     "answer": [
+      "Then it stays up there on the slate, and you can look at it while you drink."
+     ],
+     "ends": true
+    },
+    {
+     "id": "how",
+     "say": "How did it come to that much?",
+     "answer": [
+      "You stood a round. Then you stood another, because nobody had thanked you for the first."
+     ]
+    }
+   ]
+  },
+  "again": {
+   "says": [
+    "It's still {sum}. The slate says what it said."
+   ],
+   "rows": [
+    {
+     "id": "pay",
+     "say": "Here it is, all of it.",
+     "when": [
+      "can_pay == true"
+     ],
+     "do": "pay",
+     "answer": [
+      "Counted twice, and all there. That's more than I can say for most who drink here.",
+      "There. Wiped. You're a stranger again, and a welcome one."
+     ],
+     "ends": true
+    },
+    {
+     "id": "how",
+     "say": "How did it come to that much?",
+     "answer": [
+      "You stood a round. Then you stood another, because nobody had thanked you for the first."
+     ]
+    },
+    {
+     "id": "later_then",
+     "say": "Another time.",
+     "ends": true,
+     "once": false
+    }
+   ]
+  }
+ }
+}

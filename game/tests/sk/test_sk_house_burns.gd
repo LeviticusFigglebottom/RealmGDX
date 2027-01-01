@@ -4,7 +4,7 @@ extends SceneTree
 ##   HB0  New Journey; a cottage stands near enough to be awake for fire
 ##   HB1  Flame at its thatch: it catches within MOST casts (a wall of daub does not: QA aimed at the wall)
 ##   HB3  somebody of the town sees it and comes with a bucket (whoever is about is brought to within 15 m, after the house was awake: in
-##        play they pass by). SK_ONCE=1 plants the old crew (ValleyFireCrew.planted_once): nobody comes, HB3 is red
+##        play they pass by). SK_ALL_BUSY=1: HB4 takes one from his work. SK_ONCE=1 plants the old crew (ValleyFireCrew.planted_once): nobody comes, HB3 is red
 ##   HB4  who stands in the fire is burnt: a body that is hurt, alight and running, no Assault beside the Arson, nobody dead of it.
 ##        SK_AFAR=1 plants it off (TownFighters.planted_afar): HB4 is red
 ##   HB2  it is Arson in the book, and the town comes with water
@@ -97,6 +97,7 @@ func _run() -> void:
 		if burns > 0.0:
 			lit += 1
 			ValleyFireCrew.planted_once = OS.get_environment("SK_ONCE") == "1"
+			ValleyFireCrew.planted_walks_on = OS.get_environment("SK_WALKS_ON") == "1"
 			var near := 0
 			var res := v.ai_director.residents
 			for a: ValleyResidents.Agent in res.agents:
@@ -112,14 +113,33 @@ func _run() -> void:
 						came[rid] = true
 				if site.fire.throws > 0:
 					break
+				if _i % 15 == 14:
+					var doing := {}
+					for rid: int in site.fire.responders:
+						var what := "%s, bold %s" % [site.fire.responders[rid].state, site.fire.responders[rid].bold]
+						doing[what] = int(doing.get(what, 0)) + 1
+					print("INFO no bucket after %.0f s: %d fires %s, burning %.0f, they %s; the house's own clock %.1f s, its fires from each of them: %s m" % [float(_i + 1) * 0.5, site.watch.fires.size(),
+						site.watch.fires.values().map(func(f: Dictionary) -> Vector3: return (f.pos as Vector3).snappedf(0.1)), site.burning_estimate(), doing, site.fire._t,
+						site.fire.responders.keys().map(func(rid: int) -> float:
+							var q := site.actors.position_of(rid)
+							return snappedf(site.watch.fires.values().map(func(f: Dictionary) -> float: return q.distance_to(f.pos)).reduce(func(a: float, b: float) -> float: return minf(a, b), 999.0), 0.1))])
 			ok("HB3", near > 0 and not came.is_empty() and site.fire.throws > 0, "the town comes with water", ["about", near, "came", came.size(), "buckets", site.fire.throws, "called", site.fire.responders.size()])
 			TownFighters.planted_afar = OS.get_environment("SK_AFAR") == "1"
 			var tf := v.town_fighters()
+			print("INFO of those called, burnt so far: %s; the fires stand at %s" % [site.fire.responders.keys().map(func(rid: int) -> String:
+				var x := tf.by_eid(rid)
+				return "%s %s bold %s %s%s" % [x.key if x != null else "?", x.age if x != null else "?", site.fire.responders[rid].bold, site.fire.responders[rid].state, " BURNT" if tf.rows.has(rid) else ""]), site.watch.fires.values().map(func(f: Dictionary) -> Vector3: return (f.pos as Vector3).snappedf(0.1))])
+			print("INFO in bodies that can be hurt: %s" % [tf.rows.values().map(func(r: Dictionary) -> String: return "%s %s" % [(r["a"] as ValleyResidents.Agent).key, (r["f"] as Dictionary).get("hp")])])
 			var victim: ValleyResidents.Agent = null
 			for rid: int in site.fire.responders:
 				var x := tf.by_eid(rid)
-				if x != null and x.age != "child" and not tf.rows.has(rid) and StringName(str(site.fire.responders[rid].state)) == &"idle":
+				if OS.get_environment("SK_ALL_BUSY") != "1" and x != null and x.age != "child" and not tf.rows.has(rid) and StringName(str(site.fire.responders[rid].state)) == &"idle":
 					victim = x
+			for burnt: bool in [false, true]:         # nobody idle: one of those at work is taken from it; all burnt already: one of them, and the row asks the same of him
+				for rid: int in (site.fire.responders.keys() if not burnt else tf.rows.keys()) if victim == null else []:
+					var x := tf.by_eid(rid)
+					if x != null and x.age != "child" and tf.rows.has(rid) == burnt:
+						victim = x
 			if victim == null:
 				ok("HB4", false, "somebody idle is near", site.fire.responders)
 			else:
@@ -130,6 +150,8 @@ func _run() -> void:
 					if tf.rows.has(victim.eid):
 						hurt = true
 						break
+					if site.fire.responders.has(victim.eid):
+						site.fire.responders[victim.eid]["state"] = &"idle"
 					victim.pos = site.to_world(hot)           # he stands in it
 					sp.set_resident_position(victim.eid, victim.pos)
 					await _physics(3)
@@ -143,6 +165,7 @@ func _run() -> void:
 				await _physics(60)
 				waited += 1
 			await _physics(600)
+			print("INFO by the end, in bodies that can be hurt: %s; buckets %d" % [tf.rows.values().map(func(r: Dictionary) -> String: return "%s %s %s" % [(r["a"] as ValleyResidents.Agent).key, (r["f"] as Dictionary).get("hp"), (r["f"] as Dictionary).get("state")]), site.fire.throws])
 			var seen_by: Array = site.watch.fires.values().map(func(f: Dictionary) -> Variant: return f.get("seen_by"))
 			ok("HB2", _arson() > n, "it is Arson in the book, after %d s" % waited, [_arson() - n, "burning", site.burning_estimate(), "seen by", seen_by, "crew", site.fire.mode, "deeds", sp.deed_log.map(func(d: Dictionary) -> String: return "%s by %s" % [d.get("kind_name"), d.get("agent")])])
 			break

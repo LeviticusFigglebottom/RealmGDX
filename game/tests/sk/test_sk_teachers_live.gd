@@ -125,6 +125,14 @@ func _ask(key: String, skill: String, tries := 60) -> Dictionary:
 						row = btn.text
 						btn.pressed.emit()
 						break
+				var put := talk.panel.choice_buttons().filter(func(btn: Button) -> bool: return String(btn.get_meta(&"choice_id", "")) in ["scene:row:later", "scene:row:refuse"])
+				if row == "" and not put.is_empty():          # a matter of their own comes first (Marta's slate): put off, as a player does, and asked again
+					(put[0] as Button).pressed.emit()
+					await J.frames(self, 5)
+					talk.close()
+					await J.frames(self, 10)
+					out["met"] = false
+					continue
 			elif _pick(_spec(), ValleyTeachers.ASK + skill).size() > 0:      # the healer's own card has the key
 				out["met"] = true
 				row = String(_pick(_spec(), ValleyTeachers.ASK + skill)["text"])
@@ -193,6 +201,9 @@ func _smith() -> void:
 	_regard(_npc("marta_quillfeather"), 0)
 	var level := b.level(slot, "charm")
 	var other := await _ask("marta_quillfeather", "charm")
+	_regard(_npc("marta_quillfeather"), 0)        # (put off over her slate she thinks a little less of him; this row is about the day, not that)
+	_t()._show_lesson(v)
+	print("INFO her lesson: %s, '%s', %s coppers" % [_pick(_spec(), "learn"), _spec().get("body", ""), _coin()])
 	var second := await _click("learn")
 	b.note_taught(slot, _day(), "somebody")
 	var third := SkillTeachers.check(b, slot, SkillTeachers.row_of("riding"), {"key": "x", "level": 70, "regard": 0, "wanted": false, "day": _day(), "coin": 999, "goods": 0})

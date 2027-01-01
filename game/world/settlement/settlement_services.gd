@@ -589,7 +589,8 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 	if _at_stall(pt) != "":              # cloud X: who stands at it all day can be spoken to, as at the home market (ValleyMatters)
 		choices.append({"id": "talk", "text": TownMatters.word("stall_talk", {"who": seller.get_slice(" ", 0)}), "enabled": true, "hint": TownMatters.word("stall_talk_hint")})
 	if seller != "" and ll != null:      # cloud X roles: a deed the town's own people see and its watch answers
-		choices.append({"id": "steal", "text": word("steal") % seller.get_slice(" ", 0), "enabled": true, "hint": word("steal_hint")})
+		var away: bool = not ll.towns_of(host).minds_stall(pt)      # the words say what will happen: under the seller's eyes it is always seen
+		choices.append({"id": "steal", "text": word("steal_away" if away else "steal") % seller.get_slice(" ", 0), "enabled": true, "hint": word("steal_away_hint" if away else "steal_hint")})
 	if ValleyDeedsPresenter.stall_straight and host is LivingValley and host.get(&"valley_gear") is ValleyGear and sf.exchange == null and String(meets["manner"]) != "refuse" and shut == "":
 		return _open_counter(pt, mid, goods, choices, String(meets["line"]), keeper)
 	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
@@ -626,6 +627,10 @@ func _open_counter(pt: Dictionary, mid: StringName, goods: Array, rows: Array, l
 				others.append({"id": id, "text": ScreenWords.w("items.stall." + id, {"name": first}), "deal": id == "haggle"})
 			else:                          # they have settled their price for today: that is what he says
 				said = String(c.get("hint", ""))
+	var steal_says := ""                  # the row's own words: they tell whether the seller has an eye on him
+	for c: Dictionary in rows:
+		if String(c["id"]) == "steal":
+			steal_says = String(c["text"])
 	var shop := StallTrade.at(_session() as ValleySession, slot, goods, first, Callable(), Callable(), mid) as StallTrade
 	shop.says = said
 	shop.others = others
@@ -654,7 +659,7 @@ func _open_counter(pt: Dictionary, mid: StringName, goods: Array, rows: Array, l
 		if id == "steal":                # first who sees him and what it may cost, then the deed
 			var eyes := (host as LivingValley).deeds_presenter
 			_ensure_card()
-			_card.present(_with_material(ValleyDeedsPresenter.steal_question(host as LivingValley, eyes, first, 0)))
+			_card.present(_with_material(ValleyDeedsPresenter.steal_question(host as LivingValley, eyes, first, 0, steal_says)))
 			_sync_modal()
 			return
 		if keeper != 0:

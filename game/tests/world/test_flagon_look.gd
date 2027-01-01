@@ -41,7 +41,7 @@ func _run() -> void:
 	var t0 := Time.get_ticks_msec()
 	var old: Dictionary = Craft.new().build_prop("tavern_hall", 11, RoomsSwitch.OLD)
 	var t1 := Time.get_ticks_msec()
-	var pf: Dictionary = Craft.new().build_prop("tavern_hall", 11, RoomsSwitch.FIRST_PASS)
+	var pf: Dictionary = Craft.new().build_prop("tavern_hall", 11, RoomsSwitch.UPPER_FLOOR)
 	print("  built in %d ms, the older one in %d ms (on a worker, while the valley loads)" % [Time.get_ticks_msec() - t1, t1 - t0])
 	_ok(_worked(old).is_empty() and not (old["flames"] as Array).any(func(f: Dictionary) -> bool: return bool(f["fine"])) \
 			and not (old["lights"] as Array).any(func(l: Dictionary) -> bool: return bool(l.get("casts", false))), "FL1 the older rooms are as they were")
@@ -203,7 +203,7 @@ func _ware() -> void:
 	var before := {}
 	for n: String in TableWare.NAMES:
 		before[n] = AiVoxelModels.mesh(n)
-	RoomsSwitch.play(RoomsSwitch.FIRST_PASS)
+	RoomsSwitch.play(RoomsSwitch.UPPER_FLOOR)
 	var off: Array[String] = []
 	for n: String in TableWare.NAMES:
 		var was := (before[n] as ArrayMesh).get_aabb()

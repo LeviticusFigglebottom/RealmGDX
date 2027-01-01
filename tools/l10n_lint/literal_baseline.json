@@ -1,7 +1,7 @@
 {
  "format": "realm-l10n-literal-baseline/1",
  "doc": "Player-facing literals still in code, per file (literal_lint.py). A count can only fall: move the words to game/ui/strings/en_ui.json, then run shrink.",
- "total": 793,
+ "total": 789,
  "files": {
   "game/combat/chivalry/chivalric_order_sim.gd": 4,
   "game/combat/feel/combat_feel_director.gd": 4,
@@ -39,7 +39,6 @@
   "game/livelihoods/viticulture/viticulture_sim.gd": 7,
   "game/magic/academy/arcane_academy_sim.gd": 3,
   "game/magic/m9_caster_law_morph.gd": 8,
-  "game/monsters/bosses/boss_encounter_sim.gd": 3,
   "game/people/medicine/plague_medicine_sim.gd": 5,
   "game/people/retinue/companion_retinue_sim.gd": 9,
   "game/people/underworld/underworld_heist_sim.gd": 1,
@@ -85,7 +84,6 @@
   "game/scenes/valley/valley_sim_command_router.gd": 13,
   "game/scenes/valley/valley_site_draw.gd": 1,
   "game/scenes/valley/valley_site_dungeon_fx.gd": 5,
-  "game/scenes/valley/valley_site_dungeons.gd": 1,
   "game/scenes/valley/valley_travel_places.gd": 2,
   "game/scenes/valley/valley_world.gd": 22,
   "game/stealth/heists/lockpick_trap_stealth_sim.gd": 16,

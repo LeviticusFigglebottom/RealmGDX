@@ -629,7 +629,7 @@ func _plan_trade(lv: Node) -> void:
 		return
 	var s: Object = lv.get(&"session")
 	var home := _town_sid(lv)
-	for r: Dictionary in dz.settlement_recs:
+	for r: Dictionary in dz.settlement_recs + TradeRuns.parishes(dz.settlement_recs):      # the village last, as its whole parish: not a hamlet that bears its name
 		_places_by_name[String(r.get("name", ""))] = r
 	_trade_pairs = TradeRuns.pairs(dz.settlement_recs, {"settlement_id": home, "name": String(s.call(&"settlement_name", home)), "pos": Vector2.ZERO} if s != null and s.has_method(&"settlement_name") else {})
 	for p: Dictionary in _trade_pairs:

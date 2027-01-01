@@ -20,6 +20,8 @@ extends RefCounted
 ## [NEEDS PC GPU REVIEW] the mesh, materials and lights of a site level were written blind (headless, llvmpipe at
 ## most); collision, walk lint, play and banners are checked headless (test_valley_site_dungeon_mount).
 
+const SiteFine := preload("res://world/dungeons/site/site_fine.gd")
+const SiteMovers := preload("res://world/dungeons/site/site_movers.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const S := 1.0 / 16.0
 const CHUNK := 32               # one collision shape a chunk: its tree is built on the main thread, a chunk a step
@@ -54,6 +56,10 @@ func _init(p_world: Node3D) -> void:
 
 # ------------------------------------------------------------------ roster
 
+## Tools and tests only: {site_id: plan} that stand in the roster for the journey's own, also after a load (SiteFilm).
+static var on_trial: Dictionary = {}
+
+
 ## The region roster of site dungeon plans (session.site_dungeon_roster, built once from the region plan). {} when
 ## the region is off or the session has no roster.
 func roster() -> Dictionary:
@@ -64,6 +70,13 @@ func roster() -> Dictionary:
 		return {}
 	var have: Variant = session.get(&"site_dungeon_roster")
 	if have is Dictionary and String((have as Dictionary).get("source", "")) == "region_plan" and (have as Dictionary).has("plans_by_site_id"):
+		if not on_trial.is_empty():
+			var plans: Dictionary = (have as Dictionary).plans_by_site_id
+			var was: Dictionary = (have as Dictionary).get("after_base", {})      # (life after lays its own copy over a plan: then the trial is what lies under it, or each asking made a new copy)
+			for tid: String in on_trial:
+				if not (was.has(tid) and is_same(was[tid], on_trial[tid])):
+					was.erase(tid)
+					plans[tid] = on_trial[tid]
 		return SiteAfterLive.overlay_roster(session, have as Dictionary)   # cloud DB life after: plans as they stand now
 	var design: Variant = (world.get(&"region") as Object).get(&"design")
 	var rplan: Variant = (design as Object).get(&"plan") if design is Object else null
@@ -99,37 +112,71 @@ static func save_of(session: Object) -> SiteDungeonSave:
 ## (reach kept), occupants and lights, and (on the same worker) the collision faces per chunk and, with
 ## `want_vis`, the whole-volume mesh. Touches no node and no session state.
 static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool, slain: Array = [], delve: Dictionary = {}, tick := -1) -> Dictionary:
+	var ms := {_at = Time.get_ticks_usec()}
 	var built := SiteDungeonBuilder.build_level(plan, level)
+	_lap(ms, "stone")
 	SiteLive.site(plan)   # cloud DB: the rooms' furnishing, clues and puzzles, made here on the worker, not on the frame that first asks
+	_lap(ms, "furnish")
 	var cleared := {}
 	for id: Variant in opened:
 		if clear_blocker(built, String(id)):
 			cleared[String(id)] = true
 	SitePuzzlePieces.lay(built, plan, level)   # the puzzles' bells, levers and weights, before the walk is measured round them
 	SitePuzzleShapes.warm(built, plan)
-	# The volume is finished: its faces and meshes are made beside the walk and the occupants, which only read it too.
+	_lap(ms, "puzzles")
+	# The volume is finished: its collision and, where nothing is drawn finer than its voxels, its meshes are made beside the walk and the
+	# occupants, which only read it too. SiteFine takes voxels out while the meshes are made: then they wait until nobody reads any more.
 	var shell := {}
+	var own_things := not (built.get("fine", []) as Array).is_empty()
 	var rounds: Array[PackedVector4Array] = rounds_of(built, local_off_of((built["volume"] as VoxelVolume).get_size()))
-	var shell_task := WorkerThreadPool.add_task(ValleySiteDungeons._shell_of.bind(built["volume"], want_vis, shell, rounds), true, "site dungeon shell")   # l10n: ok (a task's name in the profiler)
+	var shell_task := WorkerThreadPool.add_task(ValleySiteDungeons._shell_of.bind(built["volume"], want_vis and not own_things, shell, rounds), true, "site dungeon shell")   # l10n: ok (a task's name in the profiler)
 	var walk := SiteDungeonWalk.lint(built, plan, level, {keep_reach = true})
+	_lap(ms, "walk")
 	var reach: Dictionary = walk.get("reach", {})
 	# cloud DB: the journey's delve setting sizes the packs (and the party that goes down together); {} as before
 	var occ := SiteDungeonOccupants.plan(DelveNumbers.packs_for(plan, delve, int(delve.get("players", 1))) if not delve.is_empty() else plan, level, built, reach)
 	occ["occupants"] = DbBossBook.own_body(occ.get("occupants", []), plan)   # cloud DB: a boss with a figure of his own
 	var posts := SitePostsLive.lay(plan, level, built, reach, occ.get("occupants", []), delve)   # cloud DB: what this level asks him to decide (POSTS.md)
 	occ["occupants"] = posts.rows
+	var room_cells: Dictionary = posts.get("cells", {})       # the floor sorted into rooms: over a second for a large level, so never on the frame
+	posts.erase("cells")
+	if room_cells.is_empty() and not reach.is_empty():
+		var rids: Array = (built.get("rooms", {}) as Dictionary).keys()
+		rids.sort()
+		room_cells = SiteDungeonOccupants._cells_by_room(built.get("rooms", {}), rids, reach, built.get("origin", Vector3i.ZERO))
+	var near_cells := DbBossLive.near_cells(plan, built, level, room_cells)
 	if tick >= 0 and DungeonWatch.kept(plan):
 		occ["occupants"] = DungeonWatch.away(occ.get("occupants", []) as Array, int(plan.get("seed", 1)) * 31 + level, tick)   # those out for food
 	var fielded := field_roster(occ.get("occupants", []), slain)
+	_lap(ms, "who stands")      # l10n: ok (a stopwatch's or a task's name, never shown)
 	var best_seed := (int(plan.get("seed", 1)) * 31 + level) & 0x7fffffff
 	var best_pre := DungeonBestiary.plan_data(built, reach, best_seed, fielded.roster) if not (fielded.roster as Array).is_empty() else {}
 	if not best_pre.is_empty():
 		best_pre["layout"] = layout_of(occ.get("occupants", []), slain, best_pre["monster_data"])
+	_lap(ms, "their ways")      # l10n: ok (a stopwatch's or a task's name, never shown)
 	var vol: VoxelVolume = built["volume"]
 	var sz := vol.get_size()
 	var off := local_off_of(sz)
+	if own_things:
+		WorkerThreadPool.wait_for_task_completion(shell_task)
+	var fines: Array = []
+	var movers: Array = []                             # what of a room's own things can move (SiteMovers)
 	if want_vis:
+		var under := SiteFine.hide(built)              # what is drawn finer than its voxels is not drawn twice
 		DungeonBestiary.warm(fielded.roster)       # the first sight of a species builds its model: 2.3 s in the frame
+		if own_things:
+			shell["meshes"] = _meshes_of(vol, rounds)
+		SiteFine.show_again(built, under)
+		_lap(ms, "meshes")
+		for f: RefCounted in built.get("fine", []):
+			var mv: Dictionary = f.get("mover")
+			if mv.is_empty():
+				fines.append(f.call(&"mesh", off))
+			else:
+				movers.append(mv.merged({mesh = f.call(&"mesh", -(mv.at as Vector3)), at = ((mv.at as Vector3) + off) * S}, true))
+	for f2: RefCounted in built.get("fine", []):
+		f2.call(&"done")
+	_lap(ms, "fine")
 	# The level's pools and flooded runs: a water field of their own (the barrow's kind), so swimming, drowning and
 	# wet feet work there; drawn as the barrow's water is, dry columns sunk out of sight while meshing.
 	var wf: RefCounted = null
@@ -149,16 +196,25 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 				wf.set("levels", sunk)
 				wm = wf.call(&"build_liquid_mesh", 8)
 				wf.set("levels", wet)
-	WorkerThreadPool.wait_for_task_completion(shell_task)
+	_lap(ms, "water")
+	if not own_things:
+		WorkerThreadPool.wait_for_task_completion(shell_task)
 	return {
 		water_field = wf, water_mesh = wm,
 		built = built, level = level, cleared = cleared, local_off = off,
 		walk_ok = bool(walk.get("ok", false)),
 		reach_n = reach.size(), occupants = occ.get("occupants", []), occupants_ok = bool(occ.get("ok", false)),
-		lights = SiteDungeonLights.plan(built), faces = shell.faces, meshes = shell.meshes,
+		lights = SiteDungeonLights.plan(built), faces = shell.faces, meshes = shell.meshes, fines = fines, movers = movers,
 		reach = reach, roster = fielded.roster, pack_bodies = fielded.pack_bodies, best_seed = best_seed, best_pre = best_pre,
-		delve = delve, posts = posts,
+		delve = delve, posts = posts, room_cells = room_cells, near_cells = near_cells, ms = ms,
 	}
+
+
+## What each part of a level's build took its worker, for the tools (`ms` of what prepare gives).
+static func _lap(ms: Dictionary, what: String) -> void:
+	var now := Time.get_ticks_usec()
+	ms[what] = (now - int(ms._at)) / 1000.0
+	ms._at = now
 
 
 ## The collision faces per chunk and, with `want_vis`, the drawn pieces of a finished level, into `out`.
@@ -169,13 +225,18 @@ static func _shell_of(vol: VoxelVolume, want_vis: bool, out: Dictionary, rounds:
 	for cz in range(0, sz.z, CHUNK):
 		for cx in range(0, sz.x, CHUNK):
 			faces.append(vol.build_collision(Vector2i(cx, cz), Vector2i(mini(sz.x, cx + CHUNK), mini(sz.z, cz + CHUNK)), S, off))
-	var meshes: Array = []
-	if want_vis:
-		for cz in range(0, sz.z, VIS_CHUNK):
-			for cx in range(0, sz.x, VIS_CHUNK):
-				meshes.append(vis_mesh(vol, Vector2i(cx, cz), off, null, rounds))
 	out["faces"] = faces
-	out["meshes"] = meshes
+	out["meshes"] = _meshes_of(vol, rounds) if want_vis else []
+
+
+static func _meshes_of(vol: VoxelVolume, rounds: Array[PackedVector4Array]) -> Array:
+	var sz := vol.get_size()
+	var off := local_off_of(sz)
+	var meshes: Array = []
+	for cz in range(0, sz.z, VIS_CHUNK):
+		for cx in range(0, sz.x, VIS_CHUNK):
+			meshes.append(vis_mesh(vol, Vector2i(cx, cz), off, null, rounds))
+	return meshes
 
 
 ## The drawn piece of the level whose first column is `at` (VIS_CHUNK a side), null when it is empty. What sways (roots, moss,
@@ -318,7 +379,7 @@ func prefetch(slot: int, level := -1) -> bool:
 	if slots.has(slot) and int(slots[slot].level) == lv:
 		return true
 	var save := save_of(world.get(&"session"))
-	var slain: Array = (save.site_state(String(site.site_id)).get("packs_slain", []) as Array).duplicate() if save != null else []
+	var slain: Array = save.fallen_of(String(site.site_id)) if save != null else []
 	slain = SiteTrophy.with_alone(slain, save, String(site.site_id), site.plan)
 	var jobs: Dictionary = _pending.get_or_add(slot, {})
 	if jobs.has(lv):
@@ -334,7 +395,7 @@ func prefetch(slot: int, level := -1) -> bool:
 	var out: Array = [{}]
 	var task := WorkerThreadPool.add_task(func() -> void:
 		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain, delve, tick),
-		true, "site dungeon level")
+		true, "site dungeon level")      # l10n: ok (a stopwatch's or a task's name, never shown)
 	jobs[lv] = {level = lv, plan = plan, task = task, out = out, slain = slain, steps = null, ctx = {}, ready = false}
 	return true
 
@@ -515,7 +576,7 @@ func mount(slot: int, root: Node3D, rel: Vector3, level := -1) -> Node3D:
 			_pending.erase(slot)
 		var t := Time.get_ticks_usec()
 		_commit(slot, root, rel, (job.out as Array)[0] as Dictionary, job.ctx as Dictionary)
-		_note("commit", t)
+		_note("commit", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
 		sync_blockers(slot)                 # what was opened since the worker began it
 	var st: Dictionary = slots.get(slot, {})
 	var n: Variant = st.get("node", null)
@@ -551,6 +612,12 @@ func _assembly(slot: int, prep: Dictionary, ctx: Dictionary) -> Array:
 		for i2 in meshes.size():
 			if meshes[i2] != null:
 				steps.append(["mesh", func() -> void: vis.add_child(mark_rounds(_vis_node(i2, meshes[i2], world.get(&"dungeon_view")), i2, wide, rounds, prep.local_off))])
+		var fines: Array = prep.get("fines", [])
+		for i3 in fines.size():
+			if fines[i3] != null:
+				steps.append(["mesh", _as_fine.bind(vis, i3, fines[i3])])
+		if not (prep.get("movers", []) as Array).is_empty():
+			steps.append(["movers", _as_movers.bind(vis, prep.movers)])
 		steps.append(["dressing", _as_dressing.bind(vis, prep)])
 		if prep.get("water_mesh", null) != null:
 			steps.append(["water", _as_water.bind(n, prep)])
@@ -615,12 +682,24 @@ func _as_occupants(slot: int, n: Node3D, prep: Dictionary, ctx: Dictionary) -> v
 	var best := DungeonBestiary.new()
 	n.add_child(best)
 	best.pre_planned = prep.get("best_pre", {})
+	var t := Time.get_ticks_usec()
 	best.delve = prep.get("delve", {})   # cloud DB: the setting's wits, damage and tells (DelveWits)
 	best.setup(prep.built, prep.reach, int(prep.best_seed), ValleyWorld.dungeon_origin(slot), prep.local_off, not (prep.get("meshes", []) as Array).is_empty(), prep.roster)
+	for what: String in best.took:
+		_note("occupants: " + what, Time.get_ticks_usec() - int(best.took[what]))      # l10n: ok (a stopwatch's or a task's name, never shown)
+	_note("occupants: setup, all", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
+	t = Time.get_ticks_usec()
 	var here_plan: Dictionary = site_for_slot(slot).get("plan", {})
+	_note("occupants: the plan", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
+	t = Time.get_ticks_usec()
 	DelveNumbers.dweller_band(best.occupants, int(here_plan.get("tier", 1)), "site_%s#0" % SiteDungeonSave.pack_key(DbBossBook.boss_pack(here_plan)))
 	DelveNumbers.sense_floor(best.occupants)    # cloud DB: a body without sight feels who stands by it
 	DelveNumbers.weapon_floor(best.occupants)   # cloud DB: a haunting feels steel a little (site_rules weapon_floor)
+	_note("occupants: numbers", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
+	t = Time.get_ticks_usec()
+	SceneParts.seat(best, here_plan, prep.built)   # cloud DB: what they see and hear, and their part in a scene (SENSES.md)
+	_note("occupants: seats", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
+	best.set_meta(&"scene_fell", _on_site_hit.bind(slot))
 	best.light_here = _light()
 	if _tick() >= 0 and DungeonWatch.kept(here_plan):
 		DungeonWatch.on_the_hour(best, prep.built as Dictionary, int(here_plan.get("seed", 1)) * 31 + int(prep.level), _tick(), DungeonWatch.keepers(prep.occupants as Array))
@@ -631,10 +710,15 @@ func _as_occupants(slot: int, n: Node3D, prep: Dictionary, ctx: Dictionary) -> v
 ## The assembled level takes the slot: the level that stood there goes, this one enters the tree.
 func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dictionary) -> void:
 	var site := site_for_slot(slot)
+	var t := Time.get_ticks_usec()
 	unmount(slot)
+	_note("commit: the old one away", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
+	t = Time.get_ticks_usec()
 	var n: Node3D = ctx.node
 	n.position = rel
 	root.add_child(n)
+	_note("commit: into the tree", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
+	t = Time.get_ticks_usec()
 	var off: Vector3 = prep.local_off
 	var view: Variant = world.get(&"dungeon_view")
 	var built: Dictionary = prep.built
@@ -656,19 +740,34 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 		slots[slot]["works"] = works
 	if view is InteriorView:
 		(view as InteriorView).blocks[slot] = _whole_things(built, off, root.transform * Transform3D(Basis.IDENTITY, rel), works)
-	slots[slot]["lines"] = _put_ladders(n, built, off)
+	var late := SiteLateWays.make(self, slot, site.plan, String(site.get("site_id", "")), built, off)
+	slots[slot]["lines"] = _put_ladders(n, built, off, late)
+	if late != null:
+		n.add_child(late)
 	if _light() != null:
 		_light().set_group("d%d" % slot, rule_lights(prep.lights, off, ValleyWorld.dungeon_origin(slot)))
+	_note("commit: riddles, ladders", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
+	t = Time.get_ticks_usec()
 	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
 	var boss := DbBossLive.make(self, slot, prep, site, ctx.bestiary, world.get(&"session"))
 	if boss != null:
 		n.add_child(boss)
 		slots[slot]["boss"] = boss
+	_note("commit: the lord", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
+	t = Time.get_ticks_usec()
+	var scenes := SiteScenes.make(prep, ctx.bestiary)       # who stood where, doing what, before he came
+	if scenes != null:
+		n.add_child(scenes)
 	SiteOwnThings.stand(self, slot)
+	var keeper := HoweKeeper.make(self, slot, prep, site)    # who lights the lamps there, in the one place that has him
+	if keeper != null:
+		slots[slot]["keeper"] = keeper
+		n.add_child(keeper)
 	var posts := SitePostsLive.make(self, slot, prep, site, ctx.bestiary)   # cloud DB: prices, posts, fires, what a den asks
 	if posts != null:
 		slots[slot]["posts"] = posts
 		n.add_child(posts)
+	_note("commit: scenes, things, posts", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
 
 
 ## What the lens lets go whole when it stands before him: the pillars and the things of the puzzles, with what hangs on them.
@@ -691,16 +790,21 @@ static func _whole_things(built: Dictionary, off: Vector3, to_world: Transform3D
 
 
 ## The level's ladders, for bodies to climb: [[ClimbLine, link id, the end that leads on (m up it)]].
-static func _put_ladders(n: Node3D, built: Dictionary, off: Vector3) -> Array:
+static func _put_ladders(n: Node3D, built: Dictionary, off: Vector3, late: SiteLateWays = null) -> Array:
 	var out: Array = []
 	for l: Dictionary in built.get("ladders", []):
-		var c := ClimbLine.put(n, ((l.foot as Vector3) + off) * S, ((l.top as Vector3) + off) * S, -(l.face as Vector3), &"ladder", float(l.w) * S, float(l.rung))
-		c.stuff = StringName(String(l.get("stuff", "iron")))      # (SiteDungeonBuilder._rungs lays them of iron)
-		c.top_out = bool(l.down)                    # a shaft down is entered over its edge; one that leads up ends in the dark
 		if float((l.foot as Vector3).y) < 0.0:
 			_put_well(n, built, off, l)
-		out.append([c, String(l.link), 0.0 if bool(l.down) else c.high - LineClimb.TOP_GAP])
+		if late == null or not late.holds(l):       # (behind a grate it is put when that falls open)
+			out.append(_put_ladder(n, l, off))
 	return out
+
+
+static func _put_ladder(n: Node3D, l: Dictionary, off: Vector3) -> Array:
+	var c := ClimbLine.put(n, ((l.foot as Vector3) + off) * S, ((l.top as Vector3) + off) * S, -(l.face as Vector3), &"ladder", float(l.w) * S, float(l.rung))
+	c.stuff = StringName(String(l.get("stuff", "iron")))      # (SiteDungeonBuilder._rungs lays them of iron)
+	c.top_out = bool(l.down)                        # a shaft down is entered over its edge; one that leads up ends in the dark
+	return [c, String(l.link), 0.0 if bool(l.down) else c.high - LineClimb.TOP_GAP]
 
 
 ## The part of a shaft that lies under the level's own volume: its four walls, its foot and its rungs, a small body of its own.
@@ -758,6 +862,18 @@ static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
 	mi.mesh = mesh
 	_dress_mesh(mi, view)
 	return mi
+
+
+func _as_fine(vis: Node3D, i: int, m: ArrayMesh) -> void:
+	var mi := _vis_node(i, m, world.get(&"dungeon_view"))
+	mi.name = "Fine_%d" % i
+	vis.add_child(mi)
+
+
+func _as_movers(vis: Node3D, list: Array) -> void:
+	var n := SiteMovers.new()
+	n.setup(list, func(mi: MeshInstance3D) -> void: _dress_mesh(mi, world.get(&"dungeon_view")))
+	vis.add_child(n)
 
 
 ## The round rooms of a level: [[middle x, z, half x, half z], [floor, ceiling, 1 with eight sides, 0]] each, in the mesh's metres.
@@ -926,6 +1042,10 @@ func _on_site_hit(hit: Dictionary, slot: int) -> void:
 					{site_id = String(st.site_id), action = "slay", arg = String(p[0])})
 				if sent is Dictionary:
 					SiteLoot.on_hoard(world.get_parent(), int(hit.get("slot", 0)), sent as Dictionary)   # cloud DB: what the boss kept is told
+		elif not _is_boss_pack(st.plan, String(p[0])) and tid.begins_with("site_%s#" % String(p[0])):      # (a lord and his own are one fight)
+			var s2: Object = world.get(&"session")
+			if s2 != null and s2.has_method(&"submit_sim_command"):
+				s2.call(&"submit_sim_command", int(hit.get("slot", 0)), &"site_dungeon_progress", {site_id = String(st.site_id), action = "slay_body", arg = tid.trim_prefix("site_")})
 		return
 
 
@@ -1065,12 +1185,13 @@ func room_at(slot: int, w: Vector3) -> String:
 	var c := world_cell(slot, w) + Vector3(origin)
 	var ids: Array = (built.rooms as Dictionary).keys()
 	ids.sort()
-	for id: Variant in ids:
-		var rm: Dictionary = built.rooms[id]
-		var lo: Vector3i = rm.lo
-		var hi: Vector3i = rm.hi
-		if c.x >= lo.x and c.x < hi.x and c.z >= lo.z and c.z < hi.z and c.y >= lo.y - 2 and c.y < hi.y:
-			return String(id)
+	for deep: int in [2, 14]:                      # (a floor laid by hand goes down in steps: who stands in the pit is in the room, unless another lies there)
+		for id: Variant in ids:
+			var rm: Dictionary = built.rooms[id]
+			var lo: Vector3i = rm.lo
+			var hi: Vector3i = rm.hi
+			if c.x >= lo.x and c.x < hi.x and c.z >= lo.z and c.z < hi.z and c.y >= lo.y - deep and c.y < hi.y:
+				return String(id)
 	return ""
 
 
@@ -1101,6 +1222,9 @@ func banner(slot: int, room_id: String, player_slot := 0) -> Dictionary:
 	b["kind_label"] = SiteSize.label(st.plan)          # cloud DB: the kind and its size band ("An ice cavern, a delve")
 	b["moment_line"] = SiteJudge.moment_line(st, room_id)   # cloud DB judge: the moment to tell about, once a visit
 	b["size_band"] = SiteSize.band(st.plan)
+	if bool((st.plan as Dictionary).get("quiet", false)):
+		b["quiet"] = true
+		b["entry_of"] = title(slot) if int(st.level) == 0 and room_id == String((st.built as Dictionary).get("entry", "")) else ""
 	return b
 
 
@@ -1188,6 +1312,12 @@ func nearest_use(slot: int, w: Vector3, player_slot := 0, in_fight := false, loo
 			if (bps[id] as Vector3).distance_to(w) <= POINT_REACH_M and d < bd:
 				bd = d
 				best = {kind = "b", id = "b|" + String(id), pos = bps[id]}
+	var kp: Variant = (slots[slot] as Dictionary).get("keeper", null)
+	if kp is HoweKeeper and is_instance_valid(kp) and not in_fight and (kp as HoweKeeper).mark.distance_to(w) <= 1.2:
+		var kd := KeyChoice.eyed((kp as HoweKeeper).mark - w, face)
+		if kd < bd:
+			bd = kd
+			best = {kind = "k", id = "k|wall", pos = (kp as HoweKeeper).mark}
 	var at_end := climbed_to(slot, w)               # at the far end of a ladder: nothing else is nearer
 	if at_end != "":
 		return {kind = "link", id = at_end, pos = w}
@@ -1273,6 +1403,8 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		return SiteLive.prompt(sp, solved)
 	if String(u.kind) == "h":
 		return puzzle_stage(slot).prompt(String(u.id).substr(2)) if puzzle_stage(slot) != null else ""
+	if String(u.kind) == "k":
+		return (slots[slot].keeper as HoweKeeper).words("look")
 	if String(u.kind) == "b" and (slots[slot] as Dictionary).get("boss", null) is DbBossLive:
 		return (slots[slot].boss as DbBossLive).prompt(String(u.id).substr(2))   # cloud DB
 	var pl := SitePostsLive.here(slots[slot])   # cloud DB: a thing that asks says what, before it is paid
@@ -1352,6 +1484,9 @@ static func point_steps(save: SiteDungeonSave, plan: Dictionary, built: Dictiona
 func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -> Dictionary:
 	if not slots.has(slot):
 		return {ok = false, why = "no_site", opened = [], events = [], results = []}
+	if point_id.begins_with("k|"):
+		var kp: Variant = (slots[slot] as Dictionary).get("keeper", null)
+		return {ok = true, why = "", text = (kp as HoweKeeper).read_the_wall(player_slot), opened = [], events = [], results = []} if kp is HoweKeeper and is_instance_valid(kp) else {ok = false, why = "nobody", opened = [], events = [], results = []}
 	if point_id.begins_with("b|"):   # cloud DB: the boss's book, survivor, anchors and other ways out
 		var bl: Variant = (slots[slot] as Dictionary).get("boss", null)
 		if bl is DbBossLive and is_instance_valid(bl):
@@ -1585,7 +1720,9 @@ func _rebuild_chunks(slot: int, chunks: Array) -> void:
 			continue
 		var i := v.y * vis_row + v.x
 		var mi := vis.get_node_or_null(NodePath("Vis_%d" % i)) as MeshInstance3D
+		var under := SiteFine.hide(st.built, Rect2i(v * VIS_CHUNK, Vector2i.ONE * VIS_CHUNK).grow(2))
 		var m := vis_mesh(vol, v * VIS_CHUNK, off, null, rounds_of(st.built, off))
+		SiteFine.show_again(st.built, under)
 		if m == null:
 			if mi != null:
 				mi.queue_free()
@@ -1602,9 +1739,11 @@ func link_target(slot: int, link_id: String) -> Dictionary:
 		return {}
 	var st: Dictionary = slots[slot]
 	var lv := int(st.level)
-	for lk: Dictionary in (st.plan as Dictionary).get("links", []):
+	for lk: Dictionary in ((st.plan as Dictionary).get("links", []) as Array) + SiteLateWays.of(st.plan):
 		if String(lk.get("id", "")) != link_id:
 			continue
+		if lk.has("after") and not SiteLateWays.open(save_of(world.get(&"session")), String(st.site_id), lk):
+			return {}
 		if bool(lk.get("shortcut", false)):   # cloud DB judge: the way out after the boss (SiteJudge), from its foot only
 			var save := save_of(world.get(&"session"))
 			var ss: Dictionary = save.site_state(String(st.site_id)) if save != null else {}

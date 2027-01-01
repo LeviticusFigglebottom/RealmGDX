@@ -339,8 +339,14 @@ func _input(event: InputEvent) -> void:
 	elif _is(event, LATER_ACTIONS):
 		_take()
 		_choose("later" if _ids.size() > 1 else _ids[0])
+	elif _is(event, SAVE_ACTIONS) and not planted_holds_save:
+		pass         # the scene saves with the card open, and says so over it (LivingValley._quick_key_over_a_page): it was lost here without a word
 	elif event is InputEventKey or event is InputEventJoypadButton:
 		_take()      # nothing else answers while the question stands
+
+
+const SAVE_ACTIONS: Array[StringName] = [&"quick_save", &"quick_load"]
+static var planted_holds_save := false       # tests only: as it was
 
 
 func _take() -> void:

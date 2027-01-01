@@ -122,13 +122,13 @@ func _run() -> void:
 	_ok("S1", bad.is_empty(), "%d plans, %d puzzles: every one proved (solvable, shortest, skip, main-way alternative, clues before)" % [n_plans, n_pz],
 		str(bad) if not bad.is_empty() else "")
 	_ok("S2", replay_bad == "", "the solver's shortest path, replayed through act(), reaches solved for every puzzle", replay_bad)
-	var all_f: Array = (PT.families as Dictionary).keys()
+	var all_f := SitePuzzles.drawn(PT)                           # (one marked `by_hand` is laid by an author, never drawn)
 	all_f.sort()
 	var absent: Array = []
 	for f: String in all_f:
 		if not fams.has(f):
 			absent.append(f)
-	_ok("S3", absent.is_empty(), "every family appears", "missing %s" % str(absent) if not absent.is_empty() else str(fams))
+	_ok("S3", absent.is_empty(), "every family a planner may draw appears", "missing %s" % str(absent) if not absent.is_empty() else str(fams))
 	var gs: Array = grades.keys()
 	gs.sort()
 	_ok("S4", grades.size() >= 5, "grades spread over 1..5", str(grades))

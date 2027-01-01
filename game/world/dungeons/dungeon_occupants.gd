@@ -233,11 +233,42 @@ static func plan(built: Dictionary, reach: Dictionary, world_seed: int, monster_
 			})
 			next_id += 1
 
+	if bp is DungeonGrammar.Plan and not (bp as DungeonGrammar.Plan).refuge.is_empty():
+		_post_a_guard(occupants, (bp as DungeonGrammar.Plan).refuge, cells_by_room, ent)
 	out.occupants = occupants
 	out.lair_rooms = lair_rooms
 	out.layout_hash = layout_hash(occupants)
 	out.ok = not occupants.is_empty()
 	return out
+
+
+const GUARD_VOX := [26.0, 70.0]       # how far from the chamber's door he sits: not in it, and in sight of it
+
+## The last of the band camps before the door of the chamber somebody has shut himself in (BarrowHalls.dig_refuge: new journeys
+## only). One of those there are, never one more; where nobody lives between that door and the way out, nobody would keep him in.
+static func _post_a_guard(occupants: Array, refuge: Dictionary, cells_by_room: Dictionary, ent: Vector3i) -> void:
+	var back: Array = refuge.back
+	if occupants.any(func(o: Dictionary) -> bool: return back.has(String(o.room_id))):
+		return
+	var band := occupants.filter(func(o: Dictionary) -> bool: return String(o.matter) == "warren_bedding")
+	if band.size() < 2:
+		return
+	var host := String(refuge.host)
+	var door: Vector3i = refuge.face
+	var best := Vector3i(-1, -1, -1)
+	var bd := INF
+	for q: Vector3i in cells_by_room.get(StringName(host), cells_by_room.get(host, [])):
+		var d := Vector2(q.x - door.x, q.z - door.z).length()
+		var near_ent := maxf(0.0, 96.0 - Vector3(q).distance_to(Vector3(ent)))      # (nobody is to be met at the foot of the stair if there is room)
+		if d >= float(GUARD_VOX[0]) and d <= float(GUARD_VOX[1]) and Vector3(q).distance_to(Vector3(ent)) >= ENTRANCE_CLEAR_VOX and d + near_ent * 4.0 < bd:
+			bd = d + near_ent * 4.0
+			best = q
+	if best.x < 0:
+		return
+	var him: Dictionary = band.back()
+	him.cell = best
+	him.room_id = host
+	him.yaw = snappedf(atan2(float(door.x - best.x), float(door.z - best.z)), 0.0001)
 
 
 ## SHA of the occupant layout (species, room and cell of each, in order): the determinism gate compares these.

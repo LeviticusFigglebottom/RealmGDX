@@ -13,6 +13,9 @@ extends SceneTree
 ##   TW10 in a long fight with four lines waiting, what has just happened is told next, and what belongs to one moment in its order;
 ##        planted, as it was: the newest of all is never told
 ##   TW11 the hour a wait has brought him to is told at once or never (TW12 planted: told an hour late, it is seen)
+##   TW13 a sign in a fight stands there in the step it is given, whatever is being said, and is gone when its blow has landed; it is
+##        there again with the next blow of its kind; TW14 the lines it pushed aside come after it; TW15 taken back with its blow it goes
+##        at once; TW16 planted, a notice like any other: late, or never
 ##   TW17 in a fight his own deed is told at once though a hint of the place has just come up, and the hint after it; TW18 planted: it waits
 ##   TW21 in a fight a cry waits its turn; whoever cried it and is dead by then is not heard; planted, as it was: the dead man calls
 ##   TW22 a cry never waits: it is there at once, what stood unread comes again after it, a second cry on its heels is not kept
@@ -203,6 +206,7 @@ func _run() -> void:
 		else:
 			_ok(first and not again and _all(p).contains(long), "TW11 what is true only now is said at once or never", str(p))
 	HudT.planted_late = false
+	await _signs(hud)
 	for planted: bool in [false, true]:
 		HudT.planted_hint_stays = planted
 		hud.set_blade(false, 99.0)
@@ -377,3 +381,55 @@ func _run() -> void:
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()
 	quit(0 if _bad == 0 else 1)
+
+
+## A lord's fight as DungeonBestiary tells it: the story's lines, and between them his blows, each with its sign (notice_sign, then the
+## same line by notice). When is a sign seen after its move began, and how long after the move ended?
+func _signs(hud: HudT) -> void:
+	const LANDS := 1.1
+	const BLOWS := ["He draws both fists back", "He lowers his head: he will charge", "He draws both fists back", "Grit runs out of the roof"]
+	const TELLS := ["The hall shakes.", "A pillar has come down between you and him, and half the roof with it.", "He is hurt, and he knows it now.", "Something has fallen out of the wall behind him."]
+	for planted: bool in [false, true]:
+		HudT.planted_sign_waits = planted
+		hud.toasts_anew()
+		hud._status_toast_timer = 0.0
+		hud.set_blade(false, 99.0)
+		hud.set_blade(true, 0.05)
+		var late: Array[float] = []            # per blow, INF for a sign never seen in its time
+		var after := 0.0                       # the longest a sign stood after its blow had landed
+		var told := {}
+		for i in BLOWS.size() * 60:
+			var blow := i / 60
+			var t := (i % 60) * 0.05
+			if i % 60 == 0:
+				late.append(INF)
+				hud.show_toast(TELLS[blow])
+				hud.show_sign(BLOWS[blow], LANDS)
+				hud.show_toast(BLOWS[blow])
+			var said := hud._status_toast_lbl.text if hud._status_toast_timer > 0.0 else ""
+			if said.contains(BLOWS[blow]) and t < LANDS:
+				late[blow] = minf(late[blow], t)
+			elif BLOWS.any(func(b: String) -> bool: return said.contains(b)):
+				after = maxf(after, t - LANDS)
+			for l: String in TELLS:
+				if said.contains(l):
+					told[l] = true
+			hud.set_blade(true, 0.05)
+			hud.tick_hud_effects(0.05)
+		for p: Array in await _panels(hud):
+			for l: String in TELLS:
+				if String(p[0]).contains(l):
+					told[l] = true
+		if planted:
+			_ok(late.max() > 0.5 or after > 0.5, "TW16 planted, a notice like any other: a sign comes late or stands too long", str([late, after]))
+		else:
+			_ok(late.max() <= 0.5 and after <= 0.051, "TW13 each sign is there within half a second of its move and not after it", str([late, after]))
+			_ok(told.size() == TELLS.size(), "TW14 what it pushed aside is told after it", str(told.keys()))
+	HudT.planted_sign_waits = false
+	hud.toasts_anew()
+	hud._status_toast_timer = 0.0
+	hud.show_sign(BLOWS[0], 2.0)
+	hud.tick_hud_effects(0.05)
+	hud.drop_toast(BLOWS[0], true)
+	hud.tick_hud_effects(0.05)
+	_ok(hud._status_toast_timer <= 0.0 or not hud._status_toast_lbl.text.contains(BLOWS[0]), "TW15 taken back with its blow it goes at once", hud._status_toast_lbl.text)

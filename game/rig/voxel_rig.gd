@@ -230,6 +230,7 @@ func _notification(what: int) -> void:
 ## (Re)builds the drawn skin meshes from the hidden per-bone meshes, one per render-layer group.
 func _rebake() -> void:
 	_heads.clear()
+	TickSmooth.carries_anew(get_parent())        # (the new skin moves with what hangs on it from its first frame)
 	for sk in skins:
 		if is_instance_valid(sk):
 			remove_child(sk)
@@ -975,13 +976,16 @@ func _cloak_step(dt: float) -> void:
 		return
 	_hip_p = Vector3.INF
 	var now := _cloak_dry()
-	if _cloak_laid and absf(_hem_turn) + absf(_hem_side) + absf(_hem_twist) > 0.002:      # its lower half goes after the upper one
+	if _cloak_laid and absf(_hem_turn) + absf(_hem_side) + absf(_hem_twist) + _rolled > 0.002:      # its lower half goes after the upper one
 		var s: Dictionary = _sway[CLOAK_LOW]
 		var down := (s.tip as Vector3) - (s.at as Vector3)
 		var at := now * ((s.at as Vector3) + down * FigureBody.CLOAK_GOES)
-		var bend := Basis((now.basis * down.cross(s.free as Vector3)).normalized(), _hem_turn) * Basis((now.basis * (s.free as Vector3)).normalized(), _hem_side) \
+		var bend := Basis((now.basis * down.cross(s.free as Vector3)).normalized(), lerpf(_hem_turn, -cloak_rolls_in, _rolled)) * Basis((now.basis * (s.free as Vector3)).normalized(), _hem_side) \
 			* Basis((now.basis * down).normalized(), _hem_twist)
 		now = Transform3D(bend, at - bend * at) * now
+		if _rolled > 0.0:
+			now.origin -= (at - (_cloak_dry() * (s.at as Vector3))).normalized() * (cloak_rolls_up * _cloak_size().y * _rolled)
+			now.origin.y += maxf(0.02 - (now * (s.tip as Vector3)).y, 0.0)      # (the floor under him bears it)
 	if _hem_was != now:
 		_hem_was = now
 		_put_bone(HEM_BONE, now)
@@ -1156,6 +1160,15 @@ var cloak_heavy := 0.0                     # 0 .. 1: it hangs plumb and is not l
 const CLOAK_HEAVY := 5.0                   # voxels: no further out than this then
 var astride := false                       # he sits a horse (RigAnimator)
 var _blow := 0.0                           # 0..1: he strikes, and his hips and legs go every way under the cloth (RigAnimator)
+## Rolling (RigCombatMotion._roll) he takes it with him: it lies close along his back, and what is longer than his back goes round under
+## his seat with his thighs, a little later than he. Head down it stood straight up over him, a board as long as he is tall.
+static var cloak_rolls_in := 1.9           # rad the hem goes in round him
+static var cloak_rolls_up := 0.22          # m its lower half is drawn up: bent double his back is shorter than the cloth on it
+const CLOAK_ROLLS_K := 14.0                # 1/s, how soon it is with him
+const CLOAK_ROLLS_OFF := 0.4               # voxels: no further off his back than this then, he lies on it
+var cloak_rolls := 0.0                     # 0 .. 1: he goes over now
+static var cloak_roll_dead := false        # a planted fault: as it was (test_roll_cloak)
+var _rolled := 0.0
 var _cloak_laid := false
 const CLOAK_EACH_M := 7.0                  # nearer the eye than this, and in a fight, it is worked out every frame; further off in turns
 const CLOAK_TURNS := 2
@@ -1227,7 +1240,10 @@ func _cloak_hangs(dt: float) -> void:
 		var here := trunk.affine_inverse() * now
 		var d := here.basis * rest_d
 		var up := ((global_transform.basis if is_inside_tree() else Basis.IDENTITY) * trunk.basis).orthonormalized().inverse() * Vector3.UP
-		var plumb := maxf(cloak_heavy, w)
+		_rolled = lerpf(_rolled, cloak_rolls, 1.0 - exp(-CLOAK_ROLLS_K * dt))
+		if _rolled < 0.002:
+			_rolled = 0.0
+		var plumb := maxf(cloak_heavy, w) * (1.0 - _rolled)
 		var want := d.lerp(Quaternion(Vector3.UP, up) * d, plumb)
 		want += (s.free as Vector3) * maxf(0.0, rest_d.dot(s.free) - want.dot(s.free)) * plumb
 		var turn := Basis(Quaternion(d.normalized(), want.normalized()))
@@ -1251,6 +1267,9 @@ func _cloak_hangs(dt: float) -> void:
 		if cloak_heavy > 0.0:
 			hem = lerpf(hem, minf(hem, CLOAK_HEAVY * S), cloak_heavy)
 			out = lerpf(out, minf(out, CLOAK_HEAVY * S), cloak_heavy)
+		if _rolled > 0.0:
+			hem = lerpf(hem, minf(hem, CLOAK_ROLLS_OFF * S), _rolled)
+			out = lerpf(out, minf(out, CLOAK_ROLLS_OFF * S), _rolled)
 		if _pinned:                                       # what is strapped over it holds it
 			hem = minf(hem, CLOAK_PINNED * S)
 			out = minf(out, CLOAK_PINNED * S)
@@ -1511,6 +1530,7 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	reins = pose.has(&"reins")
 	astride = pose.has(&"astride")
 	cloak_heavy = (pose.get(&"cloak_heavy", Vector3.ZERO) as Vector3).x
+	cloak_rolls = (pose.get(&"cloak_rolls", Vector3.ZERO) as Vector3).x if not cloak_roll_dead else 0.0
 	_blow = (pose.get(&"blow", Vector3.ZERO) as Vector3).x
 	_soft = pose.has(&"soft_hands")
 	_flat = pose.get(&"flat_hands", Vector3.ZERO)
@@ -1822,6 +1842,7 @@ func _stow_step() -> void:
 				shell.set_meta(&"for_stow", true)
 				it.add_child(shell)
 				it.transform = ArmsWorn.seated(self, it, &"arms_back" if ArmsWorn.on_back(it) else &"arms_hip")
+			seat_board()
 		else:
 			it.get_parent().remove_child(it)
 			(sockets[StringName(it.get_meta(&"in_hand_at"))] as Node3D).add_child(it)
@@ -1832,6 +1853,7 @@ func _stow_step() -> void:
 			if shell != null and shell.has_meta(&"for_stow"):
 				it.remove_child(shell)
 				shell.queue_free()
+			seat_board()
 
 
 ## The sculpture has come, or he is dressed anew: what hangs on him is laid against the body he has now (GearSeat).
@@ -1840,6 +1862,7 @@ func _seat_gear() -> void:
 	var sh := held(&"weapon_l")
 	if sh != null and sh.get_parent() != null and sh.get_parent().name in ["shield_back", "buckler_belt"]:
 		sh.transform = _sling_place(sh, StringName(sh.get_parent().name))
+		_seat_over_board()
 	var q := (bones[&"hips"] as Node3D).get_node_or_null(^"Quiver") as Node3D
 	if q != null:
 		_seat_quiver(q)
@@ -2041,10 +2064,8 @@ func _swing_hung() -> void:
 		return
 	var t := _body.transform * _body_space(bones[&"torso"] as Node3D)
 	var beneath := Vector2(-9.0, 0.0)
-	for name in OVER_CLOAK:                  # (the board last: it lies over the others)
+	for name in _back_order():
 		var at := sockets.get(name) as Node3D
-		if at == null or at.get_child_count() == 0:
-			continue
 		if name == &"stow_back" and _shares(&"arms_back"):
 			at.transform = (sockets[&"arms_back"] as Node3D).transform
 			continue
@@ -2054,8 +2075,8 @@ func _swing_hung() -> void:
 		var low := (t * (base * _foot_of(at))).y
 		var up := clampf((HUNG_OFF_GROUND - low) / maxf(t.basis.y.y, 0.5), 0.0, 0.6)
 		var laid := Transform3D(turned, base.origin)
-		if name == &"shield_back" and up > SHORT:           # he sits: a long board lies aslant behind him rather than over his head
-			var most := SLANT * smoothstep(SHORT, 0.3, up)
+		if up > SHORT and (name == &"shield_back" or _is_bow(at)):           # he sits: a long board or a bow lies aslant behind him rather than over his head
+			var most := (SLANT if name == &"shield_back" else BOW_SLANT) * smoothstep(SHORT, 0.3, up)
 			base = _aslant(at, base, most)
 			laid = _aslant(at, laid, snappedf(most, 0.25))
 			low = INF
@@ -2074,6 +2095,11 @@ func _swing_hung() -> void:
 
 const SHORT := 0.08                   # m the ground may push a board up before it turns
 const SLANT := 1.15                   # radians
+const BOW_SLANT := -0.8               # (on over the way it leans already: the other way it stood up and beside him)
+
+
+func _is_bow(at: Node3D) -> bool:
+	return at.get_child_count() > 0 and String(at.get_child(0).get_meta(&"archetype", "")) == "recurve_bow"
 
 
 ## `base` with what hangs at `at` turned about its own middle, flat to his back.
@@ -2179,6 +2205,37 @@ func sling(stance: StringName) -> void:
 	at.add_child(sh)
 	TickSmooth.carries_anew(get_parent())
 	sh.transform = Transform3D.IDENTITY if to == home else _sling_place(sh, to)
+	_seat_over_board()
+
+
+## What hangs under the board on his back has changed: it is laid anew, and what lies over it.
+func seat_board() -> void:
+	var sh := held(&"weapon_l")
+	if sh != null and sh.get_parent() != null and sh.get_parent().name == &"shield_back":
+		sh.transform = _sling_place(sh, &"shield_back")
+		_seat_over_board()
+
+
+func _seat_over_board() -> void:
+	for pair: Array in [[&"arms_back", &"arms_back"], [&"stow_back", &"arms_back"], [&"arms_back_l", &"arms_back_l"]]:
+		var at := sockets.get(pair[0]) as Node3D
+		if at != null and is_instance_valid(at):
+			for it in at.get_children():
+				if ArmsWorn.lies_flat(it) and not it.is_queued_for_deletion():
+					(it as Node3D).transform = ArmsWorn.seated(self, it as Node3D, pair[1])
+
+
+## The things on his back in the order they lie, from his skin out: the board over what is long, a crossbow over the board.
+func _back_order() -> Array[StringName]:
+	var out: Array[StringName] = []
+	var last: Array[StringName] = []
+	for name in OVER_CLOAK:
+		var at := sockets.get(name) as Node3D
+		if at == null or not is_instance_valid(at) or at.get_child_count() == 0:
+			continue
+		(last if at.get_children().any(func(n: Node) -> bool: return ArmsWorn.lies_flat(n)) else out).append(name)
+	out.append_array(last)
+	return out
 
 
 ## In the sling socket's axes: the shield turned across by its SLING_TILT (on the back), its back against the socket
@@ -2212,7 +2269,8 @@ func _sling_place(sh: Node3D, to: StringName) -> Transform3D:
 	var y := rise - hi.y if back else -(lo.y + hi.y) * 0.5
 	var lie := Transform3D(b, Vector3(-(lo.x + hi.x) * 0.5, y, -lo.z))
 	# ... and that is against him as he is drawn and dressed (GearSeat), over whatever hangs there already.
-	var here := Transform3D((sockets[to] as Node3D).basis, (sockets[to] as Node3D).get_meta(&"seat", (sockets[to] as Node3D).position))
+	# (its place as it was made: the socket itself leans and turns with him from frame to frame, _swing_hung)
+	var here := Transform3D(Basis(Vector3.UP, PI) if back else (sockets[to] as Node3D).basis, (sockets[to] as Node3D).get_meta(&"seat", (sockets[to] as Node3D).position))
 	if back:
 		return here.inverse() * GearSeat.against(self, &"torso", sh, here * lie, Vector3.FORWARD, here.origin, 0.0, 0.5, 0.5, -0.05, ArmsWorn.on_his_back(self))
 	return here.inverse() * GearSeat.against(self, &"hips", sh, here * lie, Vector3.RIGHT, here.origin, 0.0, 0.35, 0.0)

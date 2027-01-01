@@ -1,0 +1,105 @@
+{
+ "id": "wilkin_home_marta",
+ "who": "marta_quillfeather",
+ "owner": "wilkin",
+ "starts_when": [
+  "sent == true",
+  "home == false"
+ ],
+ "speaks_first": {
+  "within_m": 5.0,
+  "how": "calls_then_opens"
+ },
+ "nodes": {
+  "start": {
+   "says": [
+    {
+     "when": [
+      "heard == false"
+     ],
+     "say": "It's you. He told us about you."
+    },
+    "He's eaten a whole loaf and fallen asleep twice. Sit down. No, sit.",
+    {
+     "when": [
+      "crag == true"
+     ],
+     "say": "The captain left forty more, for the three on the crag. He says the carters are out again."
+    },
+    "This was for the oil, and there is no oil.",
+    "And the room is yours whenever you're in town. I won't hear about money."
+   ],
+   "again": [
+    "Sit down, will you."
+   ],
+   "rows": [
+    {
+     "id": "buyer",
+     "say": "An old man with a handcart bought your oil.",
+     "when": [
+      "tally == true",
+      "howe_here == true"
+     ],
+     "to": "howe",
+     "answer": [
+      "Did he."
+     ]
+    },
+    {
+     "id": "buyer_plain",
+     "say": "An old man with a handcart bought your oil.",
+     "when": [
+      "tally == true",
+      "howe_here == false"
+     ],
+     "answer": [
+      "Then somebody has a bright house. I hope he chokes on the smoke."
+     ]
+    },
+    {
+     "id": "boy",
+     "say": "How is he?",
+     "answer": [
+      "Thin. He won't have the lamp put out. I've let him."
+     ]
+    },
+    {
+     "id": "glad",
+     "say": "I'm glad he's home.",
+     "ends": true,
+     "answer": [
+      "So am I. I'll say it once, so listen. Thank you."
+     ]
+    }
+   ]
+  },
+  "howe": {
+   "says": [
+    "There was light in the Lamplit Howe every night since spring. All the carters saw it. Now it's gone out, and they don't like that any better."
+   ],
+   "again": [
+    "That howe is still dark, if you were wondering. I was."
+   ],
+   "rows": [
+    {
+     "id": "look",
+     "say": "I'll have a look at it.",
+     "do": "howe",
+     "ends": true,
+     "answer": [
+      "Not tonight, you won't. Eat first."
+     ]
+    },
+    {
+     "id": "leave",
+     "say": "Let it be dark.",
+     "do": "howe_no",
+     "ends": true,
+     "answer": [
+      "That's what I'd do."
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -337,6 +337,14 @@ func _move(dt: float) -> void:
 		reset_physics_interpolation()
 
 
+static var planted_walks_on := false                 # planted fault: a talk stops nobody who is on his way
+
+
+## In a talk with somebody who still stands before him.
+func spoken_to() -> bool:
+	return not planted_walks_on and talk_to != null and is_instance_valid(talk_to) and talk_to.global_position.distance_to(global_position) < HEAR_M
+
+
 func _brain(dt: float) -> void:
 	if is_down():
 		if dead:
@@ -372,7 +380,12 @@ func _brain(dt: float) -> void:
 		&"talk":
 			_state(&"move", {"dir": Vector3.ZERO})
 		&"walk":
-			if _walk_step(walk_to, dt, 1.0):
+			if spoken_to() and walk_then != &"talk":      # stopped on his way: he hears it out and then goes on
+				var to := talk_to.global_position - global_position
+				_state(&"move", {"dir": Vector3.ZERO})
+				_state(&"look", {"yaw": snappedf(atan2(to.x, to.z), 0.001), "pitch": 0.0})
+				_stuck_t = 0.0
+			elif _walk_step(walk_to, dt, 1.0):
 				if walk_then == &"seat":
 					place_at_seat(seat_pos, seat_yaw, seat_action, standing_post, true)
 				else:
@@ -466,6 +479,9 @@ func _walk_home() -> void:
 
 ## One step toward `to`; true when there. Teleports when stuck and `may_teleport` (benches, tables: there is no
 ## navmesh yet); a flight from a foe or a walk onto a fire never does.
+const HEAR_M := 5.0
+
+
 func _walk_step(to: Vector3, dt: float, pace: float, sprinting := false, may_teleport := true) -> bool:
 	var d := Vector3(to.x - global_position.x, 0, to.z - global_position.z)
 	if d.length() < ARRIVE_M:

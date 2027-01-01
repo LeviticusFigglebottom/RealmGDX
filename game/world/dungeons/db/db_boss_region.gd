@@ -60,7 +60,7 @@ static func talk(session: Object, s: Dictionary, day: int, pick: int) -> String:
 	var c: Dictionary = s.card
 	var st := save.site_state(String(s.site_id)) if save != null else {}
 	if int(st.get("boss_slain", 0)) != 0:
-		return DbBossBook.line(c, "region_slain")
+		return ""                                # (what the town says of its fall is his own line: DbBossTalk.fallen)
 	var tags: Array = st.get("boss_end", [])
 	if not tags.is_empty():
 		return DbBossBook.line(c, "region_tribute") if _bargained(s, tags) else ""

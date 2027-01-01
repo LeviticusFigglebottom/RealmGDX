@@ -56,6 +56,9 @@ func _theme(th: String) -> void:
 	var bad: Dictionary = d.duplicate(true)
 	bad["kinds"]["debt"]["ends"]["paid"].erase("after")
 	_ok("PB1", errs.is_empty() and not PleaBook.validate(bad, StoryEngine.anchors()).is_empty(), th + ": the data is sound, and a planted fault is seen", errs)
+	var idle: Dictionary = d.duplicate(true)
+	idle["kinds"]["lost_item"]["goal"][2]["why"] = "Something is gone that {g} was keeping for a brother."
+	_ok("PB1", PleaBook.validate(idle, StoryEngine.anchors()).size() == 1, th + ": PLANTED: a goal that is no deed is seen", PleaBook.validate(idle, StoryEngine.anchors()))
 	var faults: Array = []
 	var all: Array = []
 	var n := 0
