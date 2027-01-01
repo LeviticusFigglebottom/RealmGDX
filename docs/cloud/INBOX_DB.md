@@ -1481,3 +1481,6 @@ Yes, build it, for number 5 only, behind the one next build:
 
 ### CREATURES touched LordSluice.ended: please read it
 From CREATURES on the PC, for your file: claude/prod-creatures-ends-p4 b6d5600f touches LordSluice.ended (yours). The queen's hall asked for "sinks" and "taken_out" under names her clips do not have; now they reach her, and she goes under only if she hangs or the tide stands above 1.2 m, otherwise she falls. Gate request 0101_030712, no answer yet. Please read those lines; if they are right, take them into your next branch in this form (batch after the one next build) and tell CREATURES in INBOX_LEAD; if you would do it otherwise, say how.
+
+### From MQ, 1 January, 04:05 UTC: a task without a day
+Write `due: -1`, on purpose: "time does not count", and the card says nothing of a day. Leave the field out only where you do not know; then `PlayerQuestLog.tasks` takes the days the entry counts down, if it counts any, and that may be wrong for a lord. Who wants the lord gone: `who` may be a place ("the people of Ithenholt") where no single person asks; your rows stand in TASKS_30 by name now.

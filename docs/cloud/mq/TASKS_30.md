@@ -125,7 +125,7 @@ One row a kind. **yes / no / part**: seen in the running game (the screen player
 | A wedding, a cradle, a burial; a log owed; service in a household | PR | yes | yes | n/a | no | yes | part | part | |
 | The second month (4 matters) | PR, MQ | yes | yes | n/a | no | no | yes | yes | Each played to one ending |
 | Work below | PR, DB | yes | yes | ? | yes | part | ? | ? | Taken and begun by keys; the driver cannot walk the barrow. "I'll go myself by noon" is not in the record yet |
-| Dungeon tasks, lords, bosses | DB | ? | ? | ? | ? | ? | ? | ? | |
+| A lord; a lord settled another way; a place cleared; a place taken again; the errand of the Ledger | DB | part | yes | ? | no | no | yes | yes | `docs/cloud/db/TASKS_DB.md`, read off the running game; the Ledger is played by nobody yet. Red: who wants the lord gone is not said |
 | Any sword, and the service after it | U | yes | ? | ? | yes | n/a | ? | ? | Signed by keys, not served |
 | A rumour of a place; a rumour of trade | U | yes | yes | yes | no | no | yes | yes | "Why him" is open on purpose: it is told to whoever asks. Whoever told him asks after it when he comes back (`cloud-u-standard`). No task unless he keeps it |
 | Who wants the realm's chair (a name at the wanted post) | U | yes | yes | yes | part | no | ? | ? | Told in the street since `cloud-u-news-p4`; from the post on it is Y's bounty |
