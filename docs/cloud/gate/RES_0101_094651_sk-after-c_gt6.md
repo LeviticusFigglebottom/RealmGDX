@@ -78,6 +78,8 @@ func first_keys(slot: int) -> Dictionary:
 ```
 It is a trial, not a finished cure: whose word is due by something that changes within the minute, apart from the scenes, would be called a minute of the Chronicle later. test_siege_town with both runs now.
 
+**14:14 UTC, PROVED for test_siege_town: with the two kept and `wake_hour` put back its three rows are green on 64174805** (the messenger found him and is heard, the envoy sets out 46 m off and is heard). So the join's two war suites hung on exactly two things: a ruler who wakes at 06:30 (war_recall, and the first of siege_town) and the slow look for who would speak first (the rest of siege_town). The suite is still running to its end.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_falls_rim | 64174805 | pass | 120 | 4.9 | 0 |
