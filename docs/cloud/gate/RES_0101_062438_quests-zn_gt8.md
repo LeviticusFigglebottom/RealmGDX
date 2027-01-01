@@ -78,3 +78,5 @@ Z AUDIT2: 30/30 passed
 
 Green here on bd5ad0cb: first_half, orientation_line, orientation_never_sticks, story_town, own_past, talk_scenes.
 
+**test_z_audit2 and test_wagon_and_boy are green too: GT8 is through with its list on bd5ad0cb.** Red: none but the two scripts that did not load and the hollow green of text_fit_world_cards.
+
