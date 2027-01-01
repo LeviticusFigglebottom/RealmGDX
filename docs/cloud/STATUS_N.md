@@ -18,19 +18,21 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2027-01-01 00:58 UTC: new session started** (the fifteenth). In order: batch 12's join, the heirs and the daylight in ONE branch on `cloud-z-p4` (`claude/cloud-n-b13`), suites on the join, one READY; then the house doors by the hour for ROOMS; then my rows by MQ's set_task. If the fourteenth still runs, say so here.
 
-## Now, fifteenth session (1 January, 03:24 UTC; kept true)
+## Now, fifteenth session (1 January, 06:12 UTC; kept true)
 | Part | Branch | State |
 | --- | --- | --- |
-| Household, wishes, heirs, daylight in one | `claude/cloud-n-b13` 9981b9e9e9, on `cloud-z-p4` cbfbd58e7c | **NOT READY yet**, the last runs go on it. No `chronicle/`, no library |
-| Who opens a house door, and when (`HouseDoors`) | `claude/cloud-n-doors`, on the same tip | 7 of 7 from New Journey one merge earlier; the letter is in INBOX_ROOMS. Repeated on this tip, planted runs queued |
-| My rows by MQ's one record (`ValleyOwnTasks`) | `claude/cloud-n-tasks`, on cloud-n-b13 and `cloud-mq-tasks` 6d6cad4fe1 | 8 of 8 before the merge; repeated, planted runs queued. Waits for MQ's READY |
+| Household, wishes, heirs, daylight in one | `claude/cloud-n-b13` 5cc35245cb, on `cloud-z-p4` 42118f2819 | its suites were green on cbfbd58e7c; **the last ten repeat on this tip, then READY**. Tools list 113 of 116: input_lint (INTERFACE's, cured on Z's newer tip) and mod_lint's fixture, which the base carries stale (Maud's new words; **Z: `gen_expected.py`**), cured here |
+| Who opens a house door, and when (`HouseDoors`) | `claude/cloud-n-doors` 3843dc6ca5, on the same tip | 7 of 7, both planted faults red, op_lint and signal_fit clean; two runs repeat on this tip, then READY |
+| My rows by MQ's one record (`ValleyOwnTasks`) | `claude/cloud-n-tasks` 530ef0ad89, on cloud-n-b13 and MQ's d0b29b9250 | 9 of 9, both planted faults red, every script loads; four runs repeat on this tip. X's half stands on it |
+| **T's finding: a week of plain work did not pay for itself** | `claude/cloud-n-living`, on cloud-n-b13 | cause found, cure written, its runs are queued |
 
-**Green on the join before today's merge of the base (b711023bd6 and up to seven test commits after it), seed 1 unless the test says otherwise:** every script loads; household's rules and page; light rules; WE's daylight; village day; X's houses inside, country home and country curfew; heirs by rule and by keys; wishes' rules, in a village, the estate; family's unit; courting and house in a village; the hound; the villages; the evening by keys and by rule; the quarters; time; the captive.
+**A week of plain work.** When I set the yields of water, wood and pen in December, meat stood at four times its base. W's truer prices have brought it down since, W raised the quarry for it, and nobody raised the others: two fish a day at 8 coppers against a living of 24 (a bed 20, a meal 4). Now four fish a day, three or four measures a deer (by the card and by his own bow alike), three eggs or pails to a basket, and meat under W's rule for dear goods (`market.want_goods`), so that it prints nothing where it is dear. **Strip and pen are 45 minutes of a day and were never a living;** the pen's card says so now, and the test's farmer takes a shift at the forge after them.
+
+**Green on the join, seed 1 unless the test says otherwise:** every script loads; household's rules, page, in a village and in Belorgard; the family by keys (59 of 59) and its unit; courting and house in a village; the village's house; heirs; permadeath; hound; pen; land; wishes' rules, in a village, the estate; light rules; WE's daylight and front; time; village day; villages; evening; quarters; hamlet hours; streets; captive; curfew; weave; homestead; the Flagon's bar; X's houses; family home; the hungry night; the watch's purse. **Red and not ours:** `test_first_look` FL11 (the talk panel is wider than its words from nine rows on: PEOPLE, INTERFACE); `test_first_looks` FL1 (twelve files of DB's: PERF's account); `first_evening_keys` FE3 (INTERFACE, old); `we_open_sky_journey` OJ10 once red, once green (Z saw it on the base); `test_town_services_gate` part 1, 70 of 72 in the time it had: a witness in Evorias, the gaol of Dunewick (X).
 - **Two rooms for one house:** X (`OwnRoom`) and I (`CountryRoom`) had both built the room of a country house. X's stands; mine reads one only where a house grew without it (a journey of the first country).
 - **Found in the join, cured:** PERF's `first_looks.gd` still made `WeLandCap`, which WE's daylight replaced (`WeFrontAir`); git did not mark it. **Whoever of his family died in a village stood on the green for up to an hour more.**
-- **The bed at the Flagon's bar could not be asked for on `cloud-z-p4` while the goal speaks of Marta.** T had cured it already (8e61c48b3c), with the same rule: T's stands, mine (`cloud-n-bed-p4`) is dropped. Its two suites hear Marta out first now and come with the join.
-- **To QUESTS, seen in `test_n_family_e2e`, not traced:** whoever stands on the things of the robbed wagon in the middle of the crag's camp (-41, 20.94, 171) is not struck for two minutes: Gorm "chases" him from 2.7 m and never reaches him. `test_z_audit2` ZA2, ZA3, ZA4 still quote the old guided road.
-- Two games at a time. Four runs of mine were lost to a third one and to games I had paused; none of them counts as a verdict.
+- **Seen once, not explained:** `test_n_household_e2e` HW3 on the tasks branch: at four hours of a day none of the wedding's guests was out of doors. It says now where they are.
+- To QUESTS (their inbox): whoever stands on the robbed wagon's things in the crag's camp is not struck. CT and I: card and leaf of a house ask one place (`HomeVisits.answers`).
 
 ## HANDOFF, fourteenth session (1 January, 00:05 UTC): finished. For a new session, start here
 **Nothing runs any more; all is pushed.** What stands under "Now" below is the long form.
