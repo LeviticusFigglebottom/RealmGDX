@@ -311,7 +311,7 @@ static func news(session: Object, player_slot: int, town := "") -> Dictionary:
 		if words != "":
 			ts.told[fk] = 1
 			ts.said[player_slot] = int((ts.said as Dictionary).get(player_slot, 0)) + 1
-			return {site_id = String(s.site_id), state = "fallen", who = "", text = words}
+			return {site_id = String(s.site_id), state = "fallen", who = "", text = words, his = true}
 	var roster := _roster(session)
 	var best: Array = []      # [times told, not near this town, -since, -gen, site_id, told key]: the least told first
 	for id: Variant in (save.after.sites as Dictionary).keys():
@@ -343,14 +343,14 @@ static func news(session: Object, player_slot: int, town := "") -> Dictionary:
 		if thing != "":
 			ts.told["thing|" + String(pick[5])] = 1
 			ts.said[player_slot] = int((ts.said as Dictionary).get(player_slot, 0)) + 1
-			return {site_id = sid, state = String(r2.state), who = String(r2.who), text = thing}
+			return {site_id = sid, state = String(r2.state), who = String(r2.who), text = thing, his = true}
 	var i := RealmRng.draw_int_range(_wseed(session), RealmRng.hash_string("site_after_talk|" + sid), RealmRng.STREAM_CNT_TEXT, int(r2.since), int(r2.gen), 0, (pool as Array).size() - 1)
 	var line := _fill(String((pool as Array)[(i + n) % (pool as Array).size()]), session, sid, r2)
 	if line == "":
 		return {}
 	ts.told[pick[5]] = n + 1
 	ts.said[player_slot] = int((ts.said as Dictionary).get(player_slot, 0)) + 1
-	return {site_id = sid, state = String(r2.state), who = String(r2.who), text = line}
+	return {site_id = sid, state = String(r2.state), who = String(r2.who), text = line, his = String(r2.state) == "cleared"}
 
 
 ## ResidentTalk._show's hook: on opening, one line of site news in the speaker's mouth (kind "site_after").
@@ -366,6 +366,7 @@ static func talk_decorate(talk: Object, out: Dictionary, opening: bool) -> Dicti
 	if nw.is_empty():
 		return out
 	var lines: Array = out.get("lines", [])
-	lines.append({who = int(out.npc), text = String(nw.text), kind = "site_after", site_id = String(nw.site_id)})
+	# what he did himself (a lord down, a place emptied) is told to his face and never dropped (TalkMenu HIS); what others made of it is news
+	lines.append({who = int(out.npc), text = String(nw.text), kind = "site_after", site_id = String(nw.site_id)}.merged({his = true} if bool(nw.get("his", false)) else {}))
 	out["lines"] = lines
 	return out
