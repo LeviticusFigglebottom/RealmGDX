@@ -148,8 +148,6 @@ func _said(book: ValleyErrands) -> Array:
 	return wrong
 
 
-## QW16: [what is wrong, what is wrong with the fault planted]. Two errands in hand that the same talk could hold, each followed in its turn,
-## and a village's matter with another's question above it.
 ## The first row of a page with more matters than it has room for, one of them (the last) what he was sent for: [with the rule, planted].
 func _on_the_page() -> Array:
 	var talk := ValleyTalk.of(v)
@@ -166,6 +164,8 @@ func _on_the_page() -> Array:
 	return out
 
 
+## QW16: [what is wrong, what is wrong with the fault planted]. Two errands in hand that the same talk could hold, each followed in its turn,
+## and a village's matter with another's question above it.
 func _came_for(book: ValleyErrands) -> Array:
 	var ql := v.session.quest_log
 	var foreign := {"id": "below:ask", "label": "Ask about the hill"}
