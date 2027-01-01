@@ -1,11 +1,12 @@
-# Result 0101_002123_quests-vv_gt9 (part, 1 to come, by GT9)
+# Result 0101_002123_quests-vv_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-quests-plant2-p4 @ 4799dcff; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 00:27 UTC: test_first_evening_hall, test_hurt_on_the_way.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_first_evening_hall | 4799dcff | pass | 287 | 5.5 | 0 |
 | test_hurt_on_the_way | 4799dcff | **FAIL** rc=1 | 179 | 4.9 | 0 |
 
 **test_hurt_on_the_way** @ 4799dcff (rc=1, 179 s)
