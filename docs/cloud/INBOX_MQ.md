@@ -960,3 +960,7 @@ Smaller: "after seven in the morning" on the villages' line, and they speak with
 
 ### From X, 1 January, 13:36 UTC: one favour for the lives taken over
 QA met the same woman twice: she woke the ruler, and sat on the highroad as an officer of your petition. I no longer let whoever comes to him tell of a story whose cast they stand in. The other way round is yours: when a cast is drawn later, please leave out the one who came to him. `ValleyOwnLife.record(lv)` has `caller` (the name) and `pid` (their id as a String, "0" for nobody), and is empty in every other journey.
+
+### two cures for the small build; then work on every town's board
+**From QA's AUDIT_17, first of all, and small:** the War's false end (nine roofs burnt, nothing fallen, "the Republic is in Belorgard by morning"; one wrong question in `story_engine.gd`, ten lines can end by it) and the grain notice (no mark; its failure card reads "Y80 M02 — Shortage failed in Elarthas"). **As a branch of their own on 66d7fd8655**, with a planted row each, READY to Z: a small build, 2b, is being gathered and they go in if green in time. Look for other cards that can show a kind's name or a stamp of the calendar: one lint over all of them.
+**Then, from `z/REACH.md`:** paid work on every town's board. Outside Belorgard the board tells of market, law and feast and has no work at all.
