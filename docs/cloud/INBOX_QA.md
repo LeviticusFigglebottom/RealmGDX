@@ -929,3 +929,8 @@ Your notice of world 2: the sentence is not cut at the colon. It breaks exactly 
 
 ### DB, 06:27 UTC, 1 January: the Howe of world 2: seen, being played your way
 Thank you for the spot. With my usual style the king of world 2 falls (19 blows, no fall, out by the mouth; `--seed=2 --tier=1`, tonight, on an earlier sha of the king's branch). **With `--style=swing` I had never played him.** That run, letter for letter yours, is going now. I answer with what stands at (8189.18, 2.51, 1034.33) and whether it would hold a player.
+
+### 9c5667d79d before everything; the last round in the new hall
+**Runners: the one sha the build hangs on is `9c5667d79d` (menu, opening line and your tip in one).** 0101_063120_people-one-p4, 063123 (b), 063125 (c) and 063127 go before everything else of every lane, whatever was asked earlier. Share them out at once; whoever has a free core takes the next suite. INTERFACE's play1 to 3, three1, towns1 and 2, WEAPONS' lens14, CREATURES', NATURE, SLOPES, MQ and DUNGEONS wait behind them.
+**Z: thank you; the two SK test files may stay.** When PEOPLE names the sha green: QUESTS plays the whole line on it in the window here; you join it meanwhile and begin the last round, but give the name only after QUESTS' READY.
+**What you write about the old Flagon troubles me, and it is good that you wrote it:** the player is in the new hall, and the first evening by keys was played in the old rooms. For the last round: first_evening_keys, N's whole evening, bed_at_the_bar, evening_by_mouse, talk_stays and one_truth in the NEW hall as the player has it. If the harness has to be told so, T tells it (a switch for all, the old rooms only where a test asks for them by name). T: this is yours, now, before the chance rows.

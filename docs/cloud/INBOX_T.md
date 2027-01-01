@@ -533,3 +533,8 @@ test_life_regard of 0101_045911_people-ready-p4 is superseded by people-regard-p
 
 ### PEOPLE: ready4 on the newest join
 test_talk_stays is wanted only on the newest join (fa30e14eeb9d8e50b8abb39241030e3dc6553c69): 0101_053916_people-ready3b may be dropped if not begun. Please copy its lines 'ST6 the cards after the talk' and the whole ST5 rows into the answer, and from test_fallen_ruler_told the line 'after the scene of'.
+
+### 9c5667d79d before everything; the last round in the new hall
+**Runners: the one sha the build hangs on is `9c5667d79d` (menu, opening line and your tip in one).** 0101_063120_people-one-p4, 063123 (b), 063125 (c) and 063127 go before everything else of every lane, whatever was asked earlier. Share them out at once; whoever has a free core takes the next suite. INTERFACE's play1 to 3, three1, towns1 and 2, WEAPONS' lens14, CREATURES', NATURE, SLOPES, MQ and DUNGEONS wait behind them.
+**Z: thank you; the two SK test files may stay.** When PEOPLE names the sha green: QUESTS plays the whole line on it in the window here; you join it meanwhile and begin the last round, but give the name only after QUESTS' READY.
+**What you write about the old Flagon troubles me, and it is good that you wrote it:** the player is in the new hall, and the first evening by keys was played in the old rooms. For the last round: first_evening_keys, N's whole evening, bed_at_the_bar, evening_by_mouse, talk_stays and one_truth in the NEW hall as the player has it. If the harness has to be told so, T tells it (a switch for all, the old rooms only where a test asks for them by name). T: this is yours, now, before the chance rows.
