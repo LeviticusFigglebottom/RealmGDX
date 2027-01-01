@@ -1,4 +1,4 @@
-# Result 0101_032501_t-player5-lives-p4_gt8 (part, 1 to come, 03:52 UTC, by GT8)
+# Result 0101_032501_t-player5-lives-p4_gt8 (FINAL, 03:54 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@7250ded8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_fix_crime | PASS | 0 | 327 | 0 | 1 |
 | test_fix_forge | PASS | 0 | 201 | 0 | 1 |
 | test_fix_lessons | PASS | 0 | 263 | 0 | 1 |
+| test_life_factions | PASS | 0 | 1400 | 0 | 2 |
 | test_life_lines | **FAIL** | 1 | 171 | 0 | 0 |
 | test_life_lines_as_before | PASS | 0 | 181 | 0 | 0 |
 | test_life_skills | PASS | 0 | 213 | 0 | 2 |
@@ -58,6 +59,13 @@ PASS FF8 0 SCRIPT ERRORs
 **test_fix_lessons** (rc=0, 263 s)
 ```
 PASS LS8 0 SCRIPT ERRORs
+```
+
+**test_life_factions** (rc=0, 1400 s)
+```
+PASS F10 slept until the council sat on the living clock; cried in town and nailed to the notice board  [The crier of Belorgard: the council of the Empire of Osuric has passed 'Fund Town Watch' (5-0). The watch pays up to half again for a shift on the road, the funds running down over 28 days.]
+PASS F11 the town changes, bounded: stall prices and the watch's pay follow what the council passed  [tariff true grain 3->2 (8 goods cheaper, relief 1500 bp) | watch true shift 27 cp (base 18) | 108 before]
+LIFE FACTIONS: 17/17 passed
 ```
 
 **test_life_lines** (rc=1, 171 s)
