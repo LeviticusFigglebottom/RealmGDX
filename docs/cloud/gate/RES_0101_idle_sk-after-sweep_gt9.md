@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt9 (part, 32 to come, by GT9)
+# Result 0101_idle_sk-after-sweep_gt9 (part, 31 to come, by GT9)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **25 pass, 5 red, 32 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 12
+- **25 pass, 6 red, 31 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 12
 
 **Taken by GT9, 16:45 UTC, from the far end of GT3's list (RES_0101_idle_sk-after-sweep_gt3), 60 suites: test_zero_raw_rng_determinism, test_ws9b_casters, test_ws9_prop_baker, test_ws8_vault_hud, test_world_codex_integrated, test_work_free_sewer, test_work_free_crypt, test_work_free_barrow, test_wishes_play, test_wishes_live, test_wish_marks, test_wildlife_ecology_integrated, test_wilderness_expeditions_integrated, test_wild_keep_out, test_wild_hunt, test_wide_places, test_wide_far, test_whistle_town, test_wheelwright_integrated, test_we_way_meets_unit, test_we_signs_quiet, test_we_saddle_quiet, test_we_house_e2e, test_we_fire_journey, test_we_daylight, test_we_camp, test_way_floor, test_way_back, test_wave9_wilderness_sites, test_wave9_hamlet_events, test_wave8_valley_encounters, test_wave8_hud_perf_l10n, test_wave8_dungeon_hazards, test_wave7_valley_stations, test_wave7_hamlet_stations, test_wave7_dungeon_reliquary, test_wave10_dungeon_alcove, test_wave10_codex_and_guide, test_war_worlds_same, test_war_stay, test_war_preset_old, test_w_stall_pays, test_w_stall_mouse_live, test_w_road_post_pays, test_w_right_town, test_w_prices_move, test_w_one_price, test_w_deeds_felt, test_w_day_enough_live, test_w_coin_ends_live, test_w_brew_pays, test_voxel_threads, test_viticulture_integrated, test_valley_vitality, test_valley_save_behind_play, test_valley_m9_spell_composer_backend, test_valley_m8_m11_world_depth_e2e, test_valley_m7_craft_property_faction_e2e, test_valley_load_stress_long, test_valley_adaptive_music_backend.**
 
@@ -44,6 +44,7 @@
 | test_wave9_wilderness_sites | 070e4a28 | **CUT at 550 s** | 550 | 6.5 | 1 |
 | test_wave9_hamlet_events [--fixed-fps 60] | 070e4a28 | pass | 163 | 5.2 | 0 |
 | test_wish_marks -- find (prints_sound_places) | 070e4a28 | **FAIL** rc=1 | 295 | 5.5 | 0 |
+| test_wave9_wilderness_sites_gt9 (probe_what_E_finds) | 070e4a28 | **FAIL** rc=3 | 134 | 5.1 | 0 |
 
 **test_world_codex_integrated** @ 070e4a28 (rc=1, 68 s)
 ```
@@ -80,4 +81,22 @@ test_wish_marks -- find (prints_sound_places) @ 070e4a28, lines asked for:
 ```
 OFF {"captains_post":[1.4,2.4],"far_field":[2.8,0.0],"kind_mule":[-0.7,-2.7],"marry_above":[-2.8,0.0],"next_harvest":[-2.4,1.4],"second_wagon":[-2.7,-0.7],"sick_hall":[-0.7,-2.7],"temple_bell":[1.4,2.4],"watch_men":[-2.0,2.0],"wide_loom":[-2.3,-2.3]}
 PASS WM1 10 places, all on open ground  [[]]
+```
+
+**test_wave9_wilderness_sites_gt9 (probe_what_E_finds)** @ 070e4a28 (rc=3, 134 s)
+```
+  [FAIL] W9-06 Existing Wave 5 Waystones, Wave 7 Stations & Wave 8A Road Encounters `[E]` interact 100% intact
+```
+
+test_wave9_wilderness_sites_gt9 (probe_what_E_finds) @ 070e4a28, lines asked for:
+```
+GT9 after E, station: modal true prompt '[@interact] Use Sparring Ring' card false station true road false site false ctrl false talk false hour 15.0 at (-7.46875, 3.250195, -1.96875)
+GT9 after E, waystone: modal false prompt '[@interact] Inspect Guild Hall Post' card false station false road false site false ctrl true talk false hour 15.0 at (-2.96875, 3.250195, -1.84375)
+GT9 after E, caravan: modal false prompt '[@interact] Speak with Salt Caravan' card false station false road false site false ctrl true talk false hour 15.0 at (16.78125, 3.250195, -0.64375)
+  [FAIL] W9-06 Existing Wave 5 Waystones, Wave 7 Stations & Wave 8A Road Encounters `[E]` interact 100% intact
+GT9 after E, glade: modal false prompt '[@interact] Inspect Herbalist Glade' card false station false road false site false ctrl true talk false hour 15.0 at (-0.21875, 3.35, -18.56875)
+GT9 again E, glade: modal true prompt '[@interact] Inspect Herbalist Glade' card false station false road false site true ctrl false talk false hour 15.0 at (-0.21875, 3.250195, -18.56875)
+GT9 again E, glade: modal true prompt '[@interact] Inspect Herbalist Glade' card false station false road false site true ctrl false talk false hour 15.0 at (-0.21875, 3.250195, -18.56875)
+GT9 again E, glade: modal true prompt '[@interact] Inspect Herbalist Glade' card false station false road false site true ctrl false talk false hour 15.0 at (-0.21875, 3.250195, -18.56875)
+GT9 again E, glade: modal true prompt '[@interact] Inspect Herbalist Glade' card false station false road false site true ctrl false talk false hour 15.0 at (-0.21875, 3.250195, -18.56875)
 ```
