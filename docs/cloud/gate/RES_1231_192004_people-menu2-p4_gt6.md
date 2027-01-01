@@ -1,6 +1,6 @@
-# Result 1231_192004_people-menu2-p4_gt6 (part, 2 to come, by GT6)
+# Result 1231_192004_people-menu2-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-people-p4-menu @ 2acc5f7c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 6 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
+- **5 pass, 6 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 1 name(s) not on the branch, not run.
 
@@ -53,6 +53,7 @@ Moved on to 85bc8f0f (0101_002002_people-menu12-p4), not begun before.
 | test_fallen_ruler_told | 6b2a4c5a | **FAIL** rc=1 | 213 | 5.1 | 0 |
 | test_town_voices_live | c91375b2 | **FAIL** rc=1 | 716 | 5.7 | 0 |
 | test_sk_teachers_live | c91375b2 | **FAIL** rc=1 | 440 | 5.4 | 0 |
+| test_sk_schools_live | 85bc8f0f | pass | 247 | 5.3 | 0 |
 
 **test_save_roundtrip** @ 6b2a4c5a (rc=-2, 0 s)
 ```
