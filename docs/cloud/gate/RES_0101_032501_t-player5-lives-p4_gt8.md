@@ -1,4 +1,4 @@
-# Result 0101_032501_t-player5-lives-p4_gt8 (part, 3 to come, 03:34 UTC, by GT8)
+# Result 0101_032501_t-player5-lives-p4_gt8 (part, 2 to come, 03:41 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@7250ded8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_fix_crime | PASS | 0 | 327 | 0 | 1 |
 | test_fix_forge | PASS | 0 | 201 | 0 | 1 |
 | test_fix_lessons | PASS | 0 | 263 | 0 | 1 |
+| test_life_lines | **FAIL** | 1 | 171 | 0 | 0 |
 
 **test_fix_companions** (rc=1, 277 s)
 ```
@@ -55,6 +56,21 @@ PASS FF8 0 SCRIPT ERRORs
 **test_fix_lessons** (rc=0, 263 s)
 ```
 PASS LS8 0 SCRIPT ERRORs
+```
+
+**test_life_lines** (rc=1, 171 s)
+```
+FAIL LN7 F5, forgotten, F9: the sentences heard today are known again  [635, 637]
+LIFE LINES: 6/7 passed
+(tail)
+region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
+FAIL LN7 F5, forgotten, F9: the sentences heard today are known again  [635, 637]
+PASS LN2 planted fault: the memory across mouths off, and the measure is over its limit  [190 of 721 = 0.264]
+PASS LN3 guards idle, the weather and quirks: twelve lines or more  [{ "bark.idle.guard": [23, 39], "bark.weather": [30, 183], "bark.quirk": [0, 160] }]
+PASS LN4 26 people: each nature told with its reason, only while it holds, and no slips of grammar  [thin=[] stay=[] slips=[]]
+PASS LN5 26 people, four days: one trade each, the one of their title, in this town; three rivals for the guild seat, each naming another  [[] { "marta_quillfeather": ["innkeeper"], "orin_forge": ["smith"], "maelis_coin": ["merchant"], "vela_loom": ["weaver"], "dain_copper": ["broker"], "tessa_road"
+PASS LN6 the odds of Charm follow the skill and the listener  [{ "plain": 0.42375, "skilled": 0.5025 } { "ser_aldric": 0.5801875, "wendel_marsh": 0.4276875 }]
+LIFE LINES: 6/7 passed
 ```
 
 **Taken by GT8, 03:19 UTC: test_life_skills, test_life_factions, test_fix_forge, test_fix_lessons, test_fix_crime, test_life_bond, test_life_lines, test_fix_companions.** What is not named here is free.
