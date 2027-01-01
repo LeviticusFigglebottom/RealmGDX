@@ -1,6 +1,6 @@
 # Result 0101_030037_quests-za_gt10 (part, 3 to come, by GT10)
 - branch: claude/prod-quests-p4 @ 6c633770; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 suites green, 0 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 suites green, 1 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 03:18 UTC: test_first_evening_hall, test_to_the_crag, test_orientation_live, test_one_truth, test_every_script_loads.** What is not named here is free.
 
@@ -8,4 +8,13 @@
 |---|---|---|---|---|---|
 | test_first_evening_hall | 6c633770 | pass | 337 | 5.4 | 0 |
 | test_to_the_crag | 6c633770 | pass | 275 | 5.7 | 0 |
+| test_one_truth | 6c633770 | **FAIL** rc=1 | 161 | 4.6 | 0 |
 
+**test_one_truth** @ 6c633770 (rc=1, 161 s)
+```
+  [FAIL] OT3 while the boy is missing the camp's own card stays shut -- [(-37.5, 20.75, 166.0), ["places:wp:bandit_camp"]]
+  [FAIL] OT3 from every side the wagon has its words (16 sides) -- [[0, "", (0.3, 0.0, 2.4)], [1, "", (0.9, 0.0, 2.2)], [2, "", (1.7, 0.0, 1.7)], [3, "", (2.2, 0.0, 0.9)], [4, "", (2.4, 0.0, 0.0)], [5, "", (2.2, 0.0, -0.9)], [6, "", (1.7, 0.0, -1.7)], [7, "", (0.9, 0.0, -2.2)], [8, "", (0.0, 0.0, -2.4)], [9, "", (-0.9, 0.0, -2.2)], [10, "", (-1.7, 0.0, -1.7)], [11, "", (-2.2, 0.0, -0.9)], [12, "", (-2.4, 0.0, 0.0)], [13, "", (-2.2, 0.0, 0.9)], [14, "", (-1.7, 0.0, 1.7)], [15, "", (-0.9, 0.0, 2.2)]]
+  [FAIL] OT4 the mark is at Ser Aldric, of whom the aim speaks -- ["wagon", { "key": "orient_wilkin", "title": "Wilkin\'s Wagon", "pos": (-35.5, 20.75, 172.0), "person": false, "tall": 0.0, "way": "" }, (-23.00543, 3.0, -23.2663), "Look into the wagon."]
+  [FAIL] OT4 at the table he offers neither lesson nor bout -- ["Will you cross swords with me?"]
+TEST one_truth FAIL (4)
+```
