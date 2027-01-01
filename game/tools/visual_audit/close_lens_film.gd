@@ -9,6 +9,18 @@ extends SceneTree
 ## It counts every tick and says so at the end (LENS ...). `pics=0`: only counts (headless).
 ## `flagon`: the Flagon of the valley itself, by its own door. The others: the prefabs the country draws, by daylight.
 
+## Says when everybody has had his _process: the lens stands where this frame is drawn from. (At process_frame it is still where it was
+## a tick ago, while he has gone on.)
+class Late extends Node:
+	signal done
+
+	func _init() -> void:
+		process_priority = 1000000
+
+	func _process(_dt: float) -> void:
+		done.emit()
+
+
 const CELL := 0.3
 const STEP := 0.42
 
@@ -18,6 +30,7 @@ var _pc: PlayerController
 var _n := 0
 var _shot := 0
 var _host: Node3D
+var _late: Late
 
 
 func _initialize() -> void:
@@ -340,12 +353,27 @@ static func in_a_wall(space: PhysicsDirectSpaceState3D, from: Vector3, lens: Vec
 	return true
 
 
-## Neither from his eyes nor from over his head, nor from the place its own line begins, is there a clear line to the lens.
+## Neither from his eyes nor from over his head is there a clear line to the lens.
 static func past_a_wall(pc: PlayerController) -> bool:
 	for up: float in [1.6, 1.8]:
 		if not in_a_wall(pc.actor.get_world_3d().direct_space_state, pc.actor.global_position + Vector3(0.0, up * pc.body_scale, 0.0), pc.cam.global_position, [pc.actor.get_rid()]):
 			return false
-	return not pc._in_room or in_a_wall(pc.actor.get_world_3d().direct_space_state, pc.room_lens.begins, pc.cam.global_position, [pc.actor.get_rid()])
+	return true
+
+
+## What stands there: how far from his crown, which way it looks, how thick, and whether the lens's own line, from `begins`, meets it too.
+func _what_wall() -> String:
+	var space := root.get_world_3d().direct_space_state
+	var out := ""
+	for from: Vector3 in [_pc.actor.global_position + Vector3(0.0, 1.8 * _pc.body_scale, 0.0), _pc.room_lens.begins]:
+		var h := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, _pc.cam.global_position, 1, [_pc.actor.get_rid()]))
+		if h.is_empty():
+			out += "clear "
+			continue
+		var way := from.direction_to(_pc.cam.global_position)
+		var b := space.intersect_ray(PhysicsRayQueryParameters3D.create((h["position"] as Vector3) + way, h["position"], 1, [_pc.actor.get_rid()]))
+		out += "%.2f of %.2f n %s deep %.2f " % [from.distance_to(h["position"]), from.distance_to(_pc.cam.global_position), (h["normal"] as Vector3).snappedf(0.1), 1.0 if b.is_empty() else (h["position"] as Vector3).distance_to(b["position"])]
+	return out + "up %.2f" % (_pc.cam.global_position.y - _pc.actor.global_position.y)
 
 
 var _sum := {}
@@ -386,9 +414,9 @@ func _count(name: String) -> void:
 	s["kind"] = kind
 	if past_a_wall(_pc):
 		s.wall += 1
-		if String(s.wall_at).length() < 400:
+		if String(s.wall_at).length() < 900:
 			var w := _pc.actor.global_position - _from
-			s.wall_at += "%d at %.1f/%.1f/%.1f arm %.2f own %.1f mix %.1f %s; " % [s.n, w.x, w.y, w.z, _pc.cam_hit_distance, _pc.own_view_t, _pc._mix, "R" if _pc._in_room else "O"]
+			s.wall_at += "%d at %.1f/%.1f/%.1f arm %.2f own %.1f mix %.1f %s, %s; " % [s.n, w.x, w.y, w.z, _pc.cam_hit_distance, _pc.own_view_t, _pc._mix, "R" if _pc._in_room else "O", _what_wall()]
 	var gone := 0
 	var half_gone := false
 	for g: Node in get_nodes_in_group(VoxelRig.GROUP):
@@ -426,7 +454,10 @@ func _film(name: String, ticks: int) -> void:
 		if _args.has("most") and _shot > int(_args.most) * (3 if name == "flagon" else 1):
 			return
 		await physics_frame
-		await process_frame
+		if _late == null:
+			_late = Late.new()
+			root.add_child(_late)
+		await _late.done
 		_shot += 1
 		_pc.actor.hp = maxf(_pc.actor.hp, 100.0)          # (the delve's own people do not end the walk)
 		_count(name)
