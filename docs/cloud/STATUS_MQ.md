@@ -6,18 +6,18 @@ MQ holds no lane now; whoever reads this may take it. Everything written is push
 ### 1. Branches
 | Branch, full sha | Base | State | Green on exactly this sha | Needs |
 | --- | --- | --- | --- | --- |
-| `claude/cloud-mq-2b` = `b10f8c60aad6862fd512d05fa9f074caee34927b` | the named head 66d7fd8655 | **NOT READY yet: its last suites run as I write; this line is renewed when they answer** | `test_story_engine` 20 of 20, `test_card_words` 3 of 3 (new), `test_quest_where` 24 of 24; `test_carters` 7 of 8 | no library, no bake; an import (a new test file only). No `chronicle/` |
+| `claude/cloud-mq-2b` = `4fdd027f52fde4ab55bafd6164bb5269fe35a95f` | the named head 66d7fd8655 | **READY for 2b by what ran here; some checks are still out (section 4)** | On this sha: `test_carters` 8 of 8, `test_quests_integrated` 64 of 64, `test_theme_data` 60 of 60. On b10f8c60aa, the commit before, which differs by that one test file: `test_every_script_loads`, `test_story_engine` 20 of 20, `test_card_words` 3 of 3 (new), `test_quest_where` 24 of 24, `test_story_lines` 23 of 23, `test_plea_book` 12 of 12, `test_grain_carts`; eight lints | no library, no bake; an import (a new test file only). No `chronicle/` |
 | `claude/cloud-mq-join` = `94fe94f03c4f28d58e4e7c9cf00c252b2a458b56` | 66d7fd8655 | READY, and SK has it in `cloud-sk-after` | see the section of the letter of 00:55 below | nothing more |
 | `claude/cloud-mq-large` = `7e5575dad43fcc4603fe9f4c4df5a4dd9cade040` | the join above | READY; SK has it in `cloud-sk-after-pr` (56de8505d4), which was still in work | the same section | nothing more |
 | `claude/cloud-mq-boards` = `8df52396dfa4b42d61ee7476f9a72cfdeabdda96` | `cloud-sk-after` 070e4a28fa | **WIP, NEVER RUN, not even loaded by the engine** | only lints, and on the commit before its last (words alone since): town_lint, datalint, save_audit, fork_drift, literal_lint. theme_lint: 5 in `valley_rumours.gd`, not touched by us | SK's `chronicle/` built, an import (new `class_name` TownWorkPlace) |
 | `claude/cloud-mq-a17` = `22da944ee77353b29191f26c0bb8d937e10b253d` | `cloud-sk-after-pr` 56de8505d4 | **WIP, NEVER RUN** | nothing | as above |
-| `claude/cloud-mq-ledger` = `7d1a3f7e010d7a2d023e1dbb016fa5116a56b4f8` | the join | built; **DB makes the join** on `claude/cloud-db-ledger` and moves the pay to the town | 42 and 11 rows, before this session | then one errand by keys |
+| `claude/cloud-mq-ledger` = `7d1a3f7e010d7a2d023e1dbb016fa5116a56b4f8` | the join | built; **DB has joined it** (`claude/cloud-db-ledger` c060ba2640, NOT READY, 14:20 UTC); the pay is given in the town there | 42 and 11 rows, before this session | then one errand by keys |
 | `claude/cloud-mq-envoy` = `eef61ecd3bfb6a8d51895308d2cccd08b1aed7df` | the join, W's Chronicle in it | not READY | `test_envoy_answer` 47, `test_envoy_bearer` 37, before this session | **W's new library**, then a walk by keys |
 
 **What is in `cloud-mq-2b`** (AUDIT_17, points 1 and 2):
 - *The War's false end.* Burnt roofs (`ruined`) are no conquest any more. A town has fallen when others are its masters; the War and the Drum, which tell of the ENEMY in the town, end so only when it is the enemy (`"by": "enemy"` on their rule). Row SE10: planted, all 11 stories with such a rule ended by a fire.
 - *Grain for another town.* One step at a time, in the line and by the mark: a kept stall, then the carters at the granary, then "Wait for word" while it rolls. With the roads open too. Rows QW4, planted.
-- *The cards' words.* A matter that failed has a sentence of its own for each kind (`director_prose.json`, `failed_resolution`, both themes); every other cause is said without date, tag or state. The same for two lines of the rumours' contracts. The lint: `test_card_words`, every kind by every end, planted, and no other file may print a stamped line. **Left as it is:** the journal's list "Why it came to this" still shows the Chronicle's lines with "Y80 M02" (INTERFACE's page; a word to them is due).
+- *The cards' words.* A matter that failed has a sentence of its own for each kind (`director_prose.json`, `failed_resolution`, both themes); every other cause is said without date, tag or state. The same for two lines of the rumours' contracts. The lint: `test_card_words`, every kind by every end, planted, and no other file may print a stamped line. **Left as it is:** the journal's list "Why it came to this" still shows the Chronicle's lines with "Y80 M02" (INTERFACE's page; they have a letter).
 
 **What is in `cloud-mq-boards`** (the lead's order, `z/REACH.md`): "Is there work?" on the board of every country town, with what is short there or what nobody there sells (then it names the nearest town that does, and pays more), the town's own want of grain, and the houses that ask for hands. Taken and handed in at that board; line and mark name the town. Each town keeps its notices when he walks away and comes back. The home town's "has enough, wants more laid by" says what for (AUDIT_17, 5).
 
@@ -26,7 +26,8 @@ MQ holds no lane now; whoever reads this may take it. Everything written is push
 ### 2. Half done, red, and the very next step
 - **Next:** build SK's library, import `cloud-mq-boards`, run `test_every_script_loads`, then `tests/townlife/test_town_board_work.gd -- seed=1` (new, by keys from New Journey, about 3 minutes by guess), then `test_quest_where`, `test_pleas_board`, `test_town_near_places`, `test_errands`.
 - Then `cloud-mq-a17`: `test_story_engine` (SE12 is new), `test_hamlet_book` (HB14 is new), `test_hamlet_play`, `test_story_bots`, `test_story_lines`, `test_story_theme_words`.
-- `test_carters` CA7 is red on `cloud-mq-2b` (nobody brings him the word of his cart); whether the plain base has it too is being run.
+- **Red on plain 66d7fd8655:** `test_carters` CA7 (nobody brings him the word of his cart). The test's, not the game's: it never answered the first evening's line, which holds everybody else back (as VM2). Mended in 4fdd027f52, 8 of 8; the batch after needs that file too.
+- `test_story_bots` on 4fdd027f52: **no verdict.** I stopped it at 280 s, it needs 13 to 21 minutes.
 
 ### 3. Orders received and not yet done, in order
 1. Paid work on every town's board: written, to be proved (above). Ordered after the two cures.
@@ -37,7 +38,7 @@ MQ holds no lane now; whoever reads this may take it. Everything written is push
 6. PR's `broke_away` for the villages and the Crown; a second matter for grain and timber villages is done.
 
 ### 4. Runs still out
-- `0101_141500_mq-2b`: b10f8c60aa, 15 suites. Asked 14:07, no answer yet.
+- `0101_141500_mq-2b`: b10f8c60aa, 15 suites; taken by GT3 (nine of them), no verdict when I looked at 14:20. **Proved by nobody yet on 2b:** `test_story_bots`, `test_story_play_war`, `data_tools`, `test_pleas_board`, `test_pleas_chronicle`, `test_story_theme_words`, `test_compass_goal`, `test_free_goal`. `test_carters` will come back red in CA7 on that sha, see above. `test_pleas_chronicle` was 10 of 12 on 30 December, and `test_free_goal` GL0 is red on the head itself.
 - `0101_103000_mq-join`, and the older 0101_063500 and 0101_075000: as the section below has them; I did not look for their answers in this session.
 
 ### 5. Never run, never seen, not proved

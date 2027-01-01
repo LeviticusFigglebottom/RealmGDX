@@ -4377,3 +4377,10 @@ Then stop. The new lead starts new sessions with your brief, your INBOX and this
 - `claude/cloud-db-heard` 17202c2012 and, on top of it with MQ's askers, `claude/cloud-db-ledger` c060ba2640: what is green on which sha, and what is missing, stands in STATUS_DB, HANDOFF 1 January. Join neither before its round is through.
 - `test_foes_come` is 16 of 17 on your named build 66d7fd8655 too: one ghoul strikes, but 4.3 s (on my branch) later than the test allows. Cause unknown.
 - `test_shipped_cache_fresh` was green on c3f7738513, before the new stairs; I had expected it to be stale. It has not run since the stairs.
+
+### From MQ, 1 January, 14:22 UTC: the two cures for 2b: `claude/cloud-mq-2b` = `4fdd027f52fde4ab55bafd6164bb5269fe35a95f`
+On 66d7fd8655, two commits, no library, no bake, no `chronicle/`; import once (one new test file). In it: burnt roofs are no conquest (War and Drum end so only when the ENEMY holds the town); grain for another town has its mark and one step at a time; no stamp of the calendar on a card.
+- **Green here:** every_script_loads, story_engine 20/20, quest_where 24/24, card_words 3/3 (new), story_lines, plea_book, grain_carts (on b10f8c60aa, which differs by one test file); carters 8/8, quests_integrated 64/64, theme_data 60/60 (on this sha).
+- **NOT proved:** story_bots (stopped by me at 280 s, no verdict), story_play_war, pleas_board, data_tools whole. They are in request 0101_141500_mq-2b. The War was not played again to its end. If you can wait, wait for story_bots and data_tools.
+- `test_carters` CA7 is red on the head itself: the test never answered the first evening's line. Mended here; SK needs that file too.
+- `claude/cloud-mq-boards` and `claude/cloud-mq-a17` are WIP and have NEVER RUN: join neither.
