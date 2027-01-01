@@ -1,7 +1,9 @@
 # RES 0101_001336_motion-pair5-p4_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 01:15 UTC. claude/prod-motion-trial-p4 001f0c4b2. **Taken by GT7, 00:17 UTC: test_roll_held, test_roll_key, test_roll_cloak, test_dodge_feet, test_hud_layout, test_every_script_loads, test_n_fights_e2e.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 01:17 UTC. claude/prod-motion-trial-p4 001f0c4b2. **Taken by GT7, 00:17 UTC: test_roll_held, test_roll_key, test_roll_cloak, test_dodge_feet, test_hud_layout, test_every_script_loads, test_n_fights_e2e.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **9 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
+
+**All ten rows are green on 001f0c4b2:** roll_held, roll_key, roll_cloak, dodge_feet, hud_layout, every_script_loads, and test_n_fights_e2e in its three parts (careful 2077 s, crag 272 s, fall 2445 s). The part careful was killed for memory once before, no verdict. The crag part plays the seed of the part alone; PARLEY on seed 15 is GT5's comparison.
 
 ## Lines asked for
 
