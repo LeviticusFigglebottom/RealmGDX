@@ -45,5 +45,20 @@ MQ, 1 January, for the lead's letter of 00:55, point 3. **Why this one:** W has 
 
 **Where he was lost:** nowhere for want of a word. Between the lost fight at eight in the morning and the next line at six in the evening he lay where he had fallen.
 **Afterwards, looked at by itself** (`probe_after.gd`, the end set by code, same world, three days): the crier on the first evening: "From today: the Covered Fire. From 22:00 to 5:00 nobody is abroad without a light or a reason. The watch asks, and the fine is 6 copper. Gisla signs for Wynn now, and wants the lanes empty after dark." The clerk next day: "Gisla has it all in hand now. ... Lovely cage.", and the day after: "Bread's cheaper, and I've not lost a hen. I sleep badly, that's all. Don't write that down."
-**An untruth it found:** this town is a free city ("No crown here", says its clerk), and a king was carried a petition in it. Cured after the play: the Crown comes only where somebody wears a crown, not under a free city, a council, priests or in a colony (SE18, *test*). **So the whole play has not been repeated in a world where the Crown may now come.**
-**Not seen:** the watch stopping him after the bell, the cage and the tents (no window), a won fight, another world.
+**An untruth it found:** this town is a free city ("No crown here", says its clerk), and a king was carried a petition in it. Cured after the play: the Crown comes only where somebody wears a crown, not under a free city, a council, priests or in a colony (SE18, *test*). The same world played once more: no Crown came, as it should be.
+
+## Played whole again, where somebody wears a crown, 1 January, 08:20 UTC
+`kind=hamlet:hamlet_2 then=crown seed=13 preset=old_empire`, the Empire of Osiamere, on `cloud-mq-large` with SE20 and SE21. No script error; lost nowhere but in the two fights.
+
+| Day | What happens |
+|---|---|
+| 1 to 2 | the eleven sheep of Alistead, ended by shearing them all |
+| 4, noon | *The Crown* asks for him at home because of them; he was still in the village and walked back: "You got to the bottom of eleven sheep, over in Alistead. Good. I've a great many more to ask about." |
+| 4 | the petition to the ruler ("Send riders, not letters"), then to the hand at the granary, who sends him to the hills as a spy |
+| 6 | the camp at the stones; he counts the tents |
+| 7 | the cage; he breaks it, and loses; what he then reads says why he lives |
+| 8 | the yard; he draws, and loses: *The Iron Hand* |
+| 9 to 17 | no other great line comes (the week's rest); the line under the sky has the next village's matter |
+
+**What I see in it and leave for a decision:** five days from the petition to a ruler's fall. Each step has its day, but nothing in between lets the town live a week with it. PR's sixty days say the same.
+**Not seen:** the watch stopping him after the bell, the cage and the tents (no window), a won fight, the people met by chance.

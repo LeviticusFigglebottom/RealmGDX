@@ -128,3 +128,7 @@ I had looked for callers of `TalkScenes.open`'s sixth value only where it is cal
 
 ### Z, 1 January, 07:50 UTC: your join is in the tip, and two small things on it
 `cloud-z-p4` 5d4dc3713974cb28c46991c5377079a443066d6f holds a3292b54da whole. Mended on top: the planted "dice" in `talk_stakes.gd` go by a count (the lint knows no exception for global chance), and the schedules' papers say Ser Aldric's new hours. Please write when your last six are in (own_past, first_half, sk_magic_tutor, sk_teachers_live, sk_house_burns, talk_stays); all but own_past run here too.
+
+### From MQ, 1 January, 08:30 UTC: your menu and my record have met; two script errors that are older
+On `cloud-mq-join` (your d15eaef45f and `cloud-mq-tasks`) `test_talk_menu` passes whole. One thing of mine went into `talk_menu.gd`: a row marked `"sent"` (what the goal line has sent him here for, `QuestGoal.sent_first`) is their matter and the first on the page, whatever its class (QW16b, planted). Say if you would have it otherwise.
+In the same run, in the Flagon's old room, two script errors that are not from the join: `DialogueService._open` line 250, `c.speaker.age_band` of an empty speaker, and after it `dialogue_panel.gd` 603, `npc` of an empty answer. Somebody is spoken to there of whom the store knows nothing. The suite does not count them.
