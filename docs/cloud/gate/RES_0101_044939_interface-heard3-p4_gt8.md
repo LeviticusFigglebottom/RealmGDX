@@ -1,4 +1,4 @@
-# Result 0101_044939_interface-heard3-p4_gt8 (part, 1 to come, 21:02 UTC, by GT8)
+# Result 0101_044939_interface-heard3-p4_gt8 (FINAL, 21:05 UTC, by GT8)
 - branch: claude/prod-interface-p4@b322380b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_dg_works_e2e | **FAIL** | 1 | 214 | 0 | 3 |
 | test_every_script_loads | PASS | 0 | 134 | 0 | 0 |
 | test_keys_photo | **FAIL** | 1 | 157 | 0 | 0 |
+| test_pack_dungeon_e2e | **FAIL** | 1 | 120 | 180 | 0 |
 | test_town_election_day | **FAIL** | 1 | 197 | 0 | 1 |
 | test_trade_window | PASS | 0 | 51 | 0 | 0 |
 | test_we_places_journey | **FAIL** | 1 | 351 | 0 | 1 |
@@ -41,6 +42,193 @@ DG_WORKS_E2E_SUMMARY: passed=27 failed=11 total=38
   [FAIL] PH2 :: station: it frees the mouse, and then gives it back -- ["activity"], then []
   [FAIL] PH2 :: tales_gear: it frees the mouse, and then gives it back -- ["tales"], then []
 === test_keys_come_back, flagon, alone 1 of 2: 11 passed, 2 failed ===
+```
+
+**test_pack_dungeon_e2e** (rc=1, 120 s)
+```
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'tier' on a base object of type 'Dictionary'.
+  [FAIL] PD2 with it an abandoned mine may be one: [""]
+  [FAIL] DK1 the region places a site of a kind looked for (-, -, slot -1)
+SUMMARY: 3/5 PASS, 2 FAIL
 ```
 
 **test_town_election_day** (rc=1, 197 s)
