@@ -1533,6 +1533,7 @@ func _bind_hud_orchestrator() -> void:
 	_register_hero_name()
 	ValleyFirstHour.of(self).bind()  # cloud Z first hour: the goal line and the notices' gate, before the feed's first poll
 	hud_orchestrator.bind_world(ctx)
+	_bind_task_card()
 	_fill_map_page()
 	_bind_pad_pages()
 	# One map: the drawn chart of the interface lane (ui/map/chart_canvas.gd), on MapKnowledge. Cloud U's sheet of what the slot
@@ -1661,6 +1662,30 @@ func _fill_orchestrator_pages() -> void:
 		var dk := _in_dungeon
 		host.fill_screen(&"market", func(s: Control) -> void: (s as MarketScreen).bind(
 			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false), "bind")
+
+
+## What is written into this journey's journal comes up as a card, once he is free to read it.
+func _bind_task_card() -> void:
+	var tc := hud_orchestrator.task_card
+	tc.forget()
+	tc.held = _task_card_waits
+	if hud != null:
+		hud.card_rect = func() -> Rect2: return tc.panel.get_global_rect() if is_instance_valid(tc) and tc.visible and tc.panel != null else Rect2()
+	if player_ctrl != null and not tc.spent.is_connected(player_ctrl.spend_press):
+		tc.spent.connect(player_ctrl.spend_press)
+	if session.quest_log != null and not session.quest_log.told.is_connected(_on_task_told):
+		session.quest_log.told.connect(_on_task_told)
+
+
+func _task_card_waits() -> bool:
+	return is_in_fight() or _is_any_modal_open() or card_hold() or on_the_road or _downed_t >= 0.0 or hud_orchestrator.is_hud_suppressed() \
+		or ValleyArrival.is_arriving(self) or (player_ctrl != null and not player_ctrl.input_enabled)
+
+
+func _on_task_told(player_slot: int, kind: StringName, entry: Dictionary, paragraph: String) -> void:
+	if player_slot != local_slot or String(entry.get("quest_id", "")).begins_with(OrientationLine.QUEST_PREFIX):
+		return                                  # (the first line's steps are told by the line itself: ValleyOrientation)
+	hud_orchestrator.tell_task(String(entry.get("title", "")), paragraph, "" if kind in [&"done", &"lost"] else String(entry.get("objective", "")), kind)
 
 
 const ChartSource := preload("res://ui/map/chart_source.gd")
