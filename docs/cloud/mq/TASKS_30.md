@@ -116,7 +116,7 @@ One row a kind. **yes / no / part**: seen in the running game (the screen player
 | A small errand to a village (8) | MQ | yes | yes | yes | yes | yes | yes | **no** | By keys in `test_hamlet_board` |
 | The town's short stories (5) | MQ | yes | yes | yes | yes | yes | yes | yes | *One Short* and *In Answer to Yours* by mouse |
 | The great lines (7) | MQ | yes | yes | **cured** | yes | part | yes | yes | *War* and *Crown* from the screen alone, below. A day only where a step has a clock |
-| Small into large (rule 6) | MQ | **cured** | yes | n/a | yes | n/a | yes | n/a | Six great lines come of 15 small matters he ended himself, the next morning, and whoever asks says so (`cloud-mq-large`). Seen in play once: a feud settled, and next day the Wild asks for him |
+| Small into large (rule 6) | MQ | **cured** | yes | n/a | yes | n/a | yes | n/a | Six great lines come of 15 small matters he ended himself, the next morning, and whoever asks says so (`cloud-mq-large`). Played whole once, from a village's sheep to the Crown's end (`LARGE_LINE.md`) |
 | The guided road | QUESTS | ? | ? | ? | ? | ? | ? | ? | |
 | The word of the caller from his past; the master's work of the day | PR | ? | ? | ? | **no** | **no** | ? | ? | Neither stands in the journal, so neither has a record |
 | A town rises for bread; works of the crown or a ruler | PR | yes | yes | yes | no | yes | yes | part | `pr/KINDS_PR.md`, played. The scale is theirs to write with `set_task` |

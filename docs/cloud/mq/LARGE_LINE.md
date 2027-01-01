@@ -28,5 +28,20 @@ MQ, 1 January, for the lead's letter of 00:55, point 3. **Why this one:** W has 
 6. **Small into large exists for six lines** (the Crown, the War, the Thing Below, the Faith, the Guilds, the Wild; 15 causes). *Your Own Past* needs none. What W found for the embassy (81 coppers refused, war eighteen hours later) is better than any of them, for there it is the Chronicle that grows, not a story: where a real war comes, mine should step back. To be settled with W.
 7. **The War waits for a real war** (the lead's yes, 1 January): it is offered only while his realm is at war, and a peace before he has signed takes the call back (SE17, *test*). So a quiet world needs a small matter of a common man's that can bring a war about, or prevent one: with W, not begun.
 
-## Plays
-See the end of this page; filled in as they finish.
+## Played whole, 1 January
+`screen_errand.gd -- kind=hamlet:hamlet_1 then=crown seed=5 preset=dark_age`, New Journey to nine days after the end, on `cloud-mq-large` 59ecd575e6. He reads the line, the compass, the prompts and the rows, nothing else. By code: that he goes his own way at the start (the first evening holds every story back), and the days he waits. Choices by keys, no window, no picture. One play, one world, no script error.
+
+| Day | What he does | Why, as the screen gives it |
+|---|---|---|
+| 1 | Takes "Lost: eleven sheep" off the board, walks to Alenbrook, asks Katla, then Brodain | each names the next one |
+| 1 to 2 | The pen by the wayside place, then Jory in Bramothas, the neighbour village | the wool; the notch in the ears |
+| 2, evening | Shears the flock with Katla, four pieces of work | so that nobody can count it |
+| **3, at noon** | **Petra asks for him at the Flagon, because of Alenbrook's sheep** | nothing by hand: the line came because of them, and she says so first |
+| 3 | The hall, then Gisla behind the granary, then two days on the hill path | "Letters haven't stopped the Scar": no neighbour is blamed |
+| 5 | Counts the tents for Gisla, goes home | |
+| 6 | Breaks the cage, loses | the journal then: "Gisla beat you at the cage and let you live. That wasn't kindness: the dead get songs." |
+| 7 | Draws on her in the yard, loses. *The Iron Hand* | |
+| 8 to 16 | The line sends him to the next village ("somebody has ordered seven coffins there") | |
+
+**Where he was lost:** nowhere for want of a word. Between the lost fight at eight in the morning and the next line at six in the evening he lay where he had fallen.
+**Not seen in it:** what the town says afterwards (the log keeps only the first thing on a page; looked at by itself next), a night under the curfew, the cage and the tents (no window), a won fight, another world.
