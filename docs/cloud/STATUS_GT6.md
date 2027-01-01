@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 05:47 UTC (running: 0101_053918_rooms-walls8-p4_gt6 test_life_home_country, 0101_053914_people-ready3-p4_gt6 test_talk_stays; 18 suites waiting)
+Heartbeat: 2027-01-01 06:01 UTC (running: 0101_055450_quests-zm_gt6 test_compass_goal, 0101_055450_quests-zm_gt6 test_prompt_fits; 14 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - **FOR Z AND CREATURES (1 Jan, 05:31 UTC): crag-p4 08bfe3f5 (READY) does not cure the crag's camp itself.** In the very place it was written for the hero is as safe as before (72 health, 7200 frames); its own suite is green on another thing. It does no harm that I have seen, but it is no reason to hold or hurry the head. Cause found: it is a piece of the hand-made ground, which WalkRound.thing_at does not know (RES_0101_034229_creatures-p4_gt6). CREATURES has taken its READY back.
