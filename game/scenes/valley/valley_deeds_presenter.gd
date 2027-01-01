@@ -719,7 +719,15 @@ func _kept_stalls() -> Array:
 	return out
 
 
-func open_arrest() -> Dictionary:
+## A talk's ctx for the guard at the card: his word is asked here too (TalkStakes).
+func _guard_ctx(npc: int) -> Dictionary:
+	var dl := _deeds()
+	return {"slot": player_slot, "npc": npc, "key": String((dl.store.extra.get(npc, {}) as Dictionary).get("key", "")), "store": dl.store, "svc": dl.dialogue, "pid": dl.person_of(player_slot),
+		"session": _session(), "world": valley}
+
+
+## `said`: what he has just answered, in place of his charge.
+func open_arrest(said := "") -> Dictionary:
 	var dl := _deeds()
 	var r: Dictionary = dl.arrest_choice(player_slot, "open")
 	if not bool(r.get("ok", false)):
@@ -729,6 +737,8 @@ func open_arrest() -> Dictionary:
 		if String(m.id).begins_with("arrest:"):
 			choices.append(_arrest_row(String(m.id), String(m.label), r))
 			PrisonBars.on_arrest_row(_session(), player_slot, choices[-1])   # cloud SK magic: who broke out does not pay his way
+	for m: Dictionary in TalkStakes.rows(TalkMenu.register(_session()), _guard_ctx(int(r.guard.guard)), r.menu):
+		choices.insert(1, {"id": m["id"], "text": m["label"], "enabled": true, "hint": ""})
 	var law: ValleyLaw = ValleyLaw.of(_session())
 	if law != null and law.may_give_word(player_slot, r.get("charges", [])):       # cloud SK act: charm.act_word
 		choices.append({"id": "arrest:word", "text": SkActs.words(_session(), "act.charm.word"), "enabled": true, "hint": SkActs.words(_session(), "act.charm.word.hint")})
@@ -742,7 +752,7 @@ func open_arrest() -> Dictionary:
 	facts.append_array(RealmLawLife.sheet_facts(_session(), r.get("charges", [])))   # cloud U laws: which law asks it
 	facts.append({"k": ScreenWords.w("valley.road_encounters.your_purse"), "v": VoiceWords.money(int(r.get("purse", 0)))})
 	return _card.present({"title": String(r.guard.guard_name), "subtitle": ScreenWords.w("valley.deeds_presenter.the_watch_of", {"session": ValleyLaw.of(_session()).here_name()}),
-		"body": "\n".join(r.lines), "facts": facts,
+		"body": "\n".join(r.lines) if said == "" else said, "facts": facts,
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
 
 
@@ -840,6 +850,10 @@ func _on_choice(id: String) -> void:
 					_toast(String(law.offer_to_stall(player_slot, dl.store.first_name(int(_card_ctx.get("keeper", 0)))).get("line", "")))
 		"haggle":
 			_on_haggle(id)
+		"arrest" when id.begins_with(TalkStakes.PREFIX):
+			var gd := int(dl.arrest_goal(player_slot).get("guard", 0))
+			var plea := TalkStakes.take(TalkMenu.register(s), _guard_ctx(gd), id, [{"id": "arrest:pay", "label": ""}])
+			open_arrest("\n".join((plea["lines"] as Array).map(func(l: Dictionary) -> String: return String(l["text"]))))
 		"arrest" when id == "arrest:word":
 			close_card()
 			ValleyLaw.of(s).give_word(player_slot)

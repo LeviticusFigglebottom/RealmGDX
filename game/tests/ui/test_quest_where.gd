@@ -148,6 +148,22 @@ func _said(book: ValleyErrands) -> Array:
 	return wrong
 
 
+## The first row of a page with more matters than it has room for, one of them (the last) what he was sent for: [with the rule, planted].
+func _on_the_page() -> Array:
+	var talk := ValleyTalk.of(v)
+	talk.talk_to(talk._person_for({"key": "orin_forge"}))
+	var out: Array = []
+	for planted: String in ["", "sent"]:
+		TalkMenu.planted = planted
+		var menu: Array = [{"id": "hamlet:do:hamlet_1:shear", "label": "Shear them all"}, {"id": "hamlet:errand:e1", "label": "Give the letter"}, {"id": "hook:ask", "label": "Ask for work"},
+			{"id": "hamlet:ask:hamlet_2", "label": "Ask about the cart", "sent": true}, {"id": "farewell", "label": "Farewell"}]
+		var rows: Array = TalkMenu.new()._rows(talk.menu_ctx(), {"view": "first", "offers": menu, "kinds": ["greet"], "skip": 0}, menu)
+		out.append(String(rows[0]["id"]))
+	TalkMenu.planted = ""
+	talk.close()
+	return out
+
+
 ## QW16: [what is wrong, what is wrong with the fault planted]. Two errands in hand that the same talk could hold, each followed in its turn,
 ## and a village's matter with another's question above it.
 func _came_for(book: ValleyErrands) -> Array:
@@ -432,6 +448,8 @@ func _go() -> void:
 	u.check(w14.is_empty(), "QW14 every plea's notice names whoever asks, and the journal keeps it", w14)
 	clean.call()
 	var w16 := _came_for(book)
+	var on_page := _on_the_page()
+	u.check(on_page[0] == "hamlet:ask:hamlet_2" and on_page[1] != on_page[0], "QW16b the page of the talk (TalkMenu) keeps it first, before whatever else is their matter; planted: it waits its turn", on_page)
 	u.check((w16[0] as Array).is_empty() and int(w16[2]) >= 3 and (w16[1] as Array).size() == int(w16[2]), "QW16 what he was sent for stands first in the talk (%d quests); planted: the row added last" % int(w16[2]), w16)
 	clean.call()
 
