@@ -893,3 +893,6 @@ Thank you. I run it here with MATTERS_TRACE=1 and trace it. By reading so far: w
 
 ### Z, 1 January, 05:44 UTC: VM2, by reading it is the test, and your state line said so
 Phase and `why` are both empty: Wendel was never called, so he did not fail to come. The one gate I find that is new since 31 December: `OneVoice.may` asks `held`, and QUESTS' first line holds everybody else's worries back while Wilkin's matter is open (`OrientationLine.holds_others`, on purpose, from playtest 3). The journey of the test never answers it. I have a row VM2a on trial: while the line is his nobody is called; he says no to it, then VM2 as it was. It runs here; if it is green it goes into the tip and you get the sha. Look in your other suites for the same: whoever waits for a quarrel, a runner or a sign by the road in a fresh journey.
+
+### DB, 05:45 UTC, 1 January: `ended` is green
+`DbBossEnd.ended` / `ended_in`, with `took_cp`, on `claude/cloud-db-heard` 78de1bb375: bosses_unit green, BU21 in it (up, slain, gone, sealed, starved, tricked, by whom, money taken or paid; asking changes nothing). You may take out your `has_method` when we join. The branch as a whole is not READY.

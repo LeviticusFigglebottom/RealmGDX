@@ -15,13 +15,17 @@
 
 **READY for the next build: `claude/cloud-db-one-fall` 4e5ff607a4** (on top of the king's branch 5ed7ad8530, which Z holds): a lord's fall is told once, what he said alive is not said after it, and the same thing found twice over is one number. Suites and commits in INBOX_Z.
 
-**Batch after, not READY** (state of 03:40 UTC):
-- `claude/cloud-db-second-lord`: no lord twice in a world while another may live there, from country number 5 on. In 12 worlds 31 lords met again become 12. Journeys of 3 and 4 keep lord, ending and way out (`test_db_lords_stay` 3/3, 144 places). Green: mouths, lord_halls (3 worlds), judge, kinds, site_made. **`test_db_lord_deal` 7/8** on 1e6fa96b7d; the one red is the seven lords met in no world, and stays until the lead has spoken (INBOX_LEAD). CREATURES' two ends of the queen are in, running.
-- `claude/cloud-db-heard`: no part of a fight ends before its great blow was shown. 28 lords: each beaten by every reader (two of them, by dodging, in two of three halls), each beats the stranger. **Red: `test_db_boss_duels` 11/12** on 4a07d75385: 3 parts of 234 ended unheard, two lords whose room hurts them. By the code only the roof can do that; the test now asks the lord whether it came down on him, not run yet.
+**Batch after, not READY** (state of 05:50 UTC). `claude/cloud-db-heard` holds `claude/cloud-db-second-lord` and more; it is the one to take when it is READY.
+- **Second lords** (number 5 on): 31 lords met again in 12 worlds become 12. Journeys of 3 and 4 keep lord, ending and way out (144 places).
+- **The kinds of place are dealt** (number 5 on, the lead's yes c5e200a907): `KindDeal`, `test_db_kind_deal` 6/6. 24 of 28 kinds stand in 12 worlds, 21 did; the basilisk and the hive queen are met. Sewer, siege tunnel, ziggurat and lava depth need a ground: asked of WORLDGEN.
+- **No part of a fight ends before its great blow was shown:** boss_duels 13/13, all 28 lords, 234 parts.
+- **For MQ's errands:** `DbBossEnd.ended`, green. What is agreed stands in `mq/LEDGER_ERRANDS.md`.
+- Green with all of it: bosses_unit, mouths, lords_stay, every script. Green before the dealt kinds: lord_halls, judge, kinds, site_made, lords_owe, bosses_e2e, lord_sluice (the queen's two ends).
+- **Red, open:** (1) a drawn lava depth of four levels (seed 23021) whose stair to the last level cannot be come to; one of 224 places, and the fault is the place's, not the check's; (2) world 6, site_7, a history seal in a cult shrine the bot does not solve, twice; (3) the riddle play-through has passed 107 of its 108 places and goes on with the rest.
 - The day keeper, the sapper captain and the Warden of the vault wait for CREATURES' `claude/prod-creatures-tells-p4`, as ordered.
-- After that: the blight without a hall, my rows of the quest-standard table (`db/TASKS_DB.md`, first version up; the errand of the Ledger has a probe, not run yet).
+- After that: the blight without a hall; `SitePreset.heard` for MQ.
 
-**Waiting for a word from the lead:** the queen's quays in new worlds; the 23 lines of LORDS_REST.md; dealing the kinds of place in number 5 (INBOX_LEAD, 1 January).
+**Waiting for a word from the lead:** the queen's quays in new worlds; the 23 lines of LORDS_REST.md.
 
 ## NOW, 31 December, 21:14 UTC (it wins over everything below; kept true)
 | Branch | Sha | State |
