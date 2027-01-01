@@ -16,7 +16,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-31 18:45 UTC: new session started** (the fourteenth). The thirteenth left no handoff of 30 December; its section below holds. In order: what of mine a player meets in the ONE NEXT BUILD, small, on batch 11 (`claude/cloud-n-p4`: he sits down in an ale hall, Z's EV2); then the join for batch 12 on today's batch 11 (`claude/cloud-n-b12-p4`), its runs and its READY; then `cloud-n-heirs`. If the thirteenth still runs, say so here.
 
-## HANDOFF, fourteenth session (31 December, 00:01 UTC): finished. For a new session, start here
+## HANDOFF, fourteenth session (1 January, 00:05 UTC): finished. For a new session, start here
 **Nothing runs any more; all is pushed.** What stands under "Now" below is the long form.
 
 | Branch, full sha | For | State |
@@ -29,7 +29,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 `cloud-n-heirs` and `cloud-n-daylight` have not been joined with each other. Neither was seen on a card, a GPU or Windows.
 
-**Open:** WI2 of `test_n_wishes_e2e` (red once, six green since; it tells now what the desk answered). In a town where nobody needs a hand the goal line's second wording has not been seen in a run. The PC's pictures: the lists in `n/reach/wishes.md`, `household.md`, `heirs.md`, and the hound at heel.
+**Open:** WI2 of `test_n_wishes_e2e` (red once, five green since; it tells now what the desk answered). In a town where nobody needs a hand the goal line's second wording has not been seen in a run. The PC's pictures: the lists in `n/reach/wishes.md`, `household.md`, `heirs.md`, and the hound at heel.
 
 **Next three steps:** 1. The inbox; whatever Z's or QA's round on `cloud-z-p4` brings for N. 2. Join heirs and daylight on batch 12's named tip and run both sets again. 3. The pasture with PR, when the lead names the batch that moves `chronicle/`.
 
@@ -61,7 +61,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 | village house, seeds 1 and 3; estate in Belorgard; wishes' rules; household's rules / page; quarters by the hour | 7, 7, 4, 11, 8, 6, 10 |
 | time; land; property; no money loop; the manor | 13, 45, 15, 58, 36 |
 | the tools list: 112 of 116 on 1ba60997a5; the four red had three causes, cured, and those checks are green on this sha | |
-- **Red once, cause not found:** `test_n_wishes_e2e` WI2, the week's count answered at his own table: once the coin did not come into the chest. Six runs since were green (one of them seed 2). It says now what the desk answered; whoever sees it red, please send me that line.
+- **Red once, cause not found:** `test_n_wishes_e2e` WI2, the week's count answered at his own table: once the coin did not come into the chest. Five runs since were green (one of them seed 2). It says now what the desk answered; whoever sees it red, please send me that line.
 - **Cured on the way, a player would have met them:** a wedding asked people whom a matter of the village kept elsewhere (3 of 9 in Belabrook); **a worker thread could have crashed on two untyped operators in the quarters' day** (`op_lint`).
 - **Not seen:** a card, a GPU, Windows. HARNESS: as each test's head says.
 
