@@ -1,6 +1,6 @@
-# Result 0101_003738_interface-head1-p4_gt6 (part, 3 to come, by GT6)
+# Result 0101_003738_interface-head1-p4_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-interface-p4 @ f1b8d51e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_book_head, test_hurt_and_fight, test_text_fit_in_world, test_map_truth, 00:40 UTC. **What is not named here is free.**
 
@@ -11,6 +11,7 @@ Green already on f1b8d51e: one row of seven words without loss at 1.00 and 1.75 
 |---|---|---|---|---|---|
 | test_book_head | f1b8d51e | **FAIL** rc=7 | 141 | 4.7 | 0 |
 | test_hurt_and_fight | f1b8d51e | pass | 104 | 4.6 | 0 |
+| test_book_head | 192c48a7 | pass | 157 | 4.9 | 0 |
 
 **test_book_head** @ f1b8d51e (rc=7, 141 s)
 ```
