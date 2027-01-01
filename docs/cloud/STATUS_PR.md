@@ -1,6 +1,6 @@
 # STATUS PR
 
-## Now: 1 January 2027, 01:29 UTC (this section wins over the handoff below)
+## Now: 1 January 2027, 01:40 UTC (this section wins over the handoff below)
 A new PR session, begun 18:55 UTC. **If another PR session still runs, write it here.**
 
 | For | Branch, full sha | State |
@@ -9,7 +9,7 @@ A new PR session, begun 18:55 UTC. **If another PR session still runs, write it 
 | Batch 13, new library | `claude/cloud-pr-b13` 57ab1efc32b01295b9307c816feeb1b6d4c7bebc (holds the three above) | **READY**, see below |
 | Batch 13 | `claude/cloud-pr-works-on11` bdbbe44960466eeb5a50feb8fd665706a856f00b (b13-on11 with the crown's works seen; replaces works-seen) | the crown's works are seen, and he may lend a hand. The red of the first join (one called had gone to the next village that day) is cured: laid part and the journey by keys green on this sha, every script loads (3891). Tools list 114 of 116, the two reds are `dll_lint` (the Windows Chronicle must be built from these sources, on the PC). **READY for batch 13**, instead of b13-on11 or after it |
 | Batch 13, for MQ to read first | `claude/cloud-pr-owed` | *Owed*: who asks for him now says at what hours; endings being played |
-| Batch 14, new library | `claude/cloud-pr-trial` 442a51ad0d | WIP: the one who spoke for a risen town before the bench. The Chronicle's half stands with its own gate; the game's half is being played. **A fault of my own found on the way:** weddings in his town brought 3 to 4 births in 100 too many (`town_year` Y5 1.050, limit 1.05). Cured at the cause, limit untouched, now 1.013. `cloud-pr-weddings` and b13 still have it, within their gate there. The whole `chronicle_ci` runs again |
+| Batch 14, new library | `claude/cloud-pr-trial` 442a51ad0d | WIP: the one who spoke for a risen town before the bench. The Chronicle's half stands with its own gate; the game's half is being played. **A fault of my own found on the way:** weddings in his town brought 3 to 4 births in 100 too many (`town_year` Y5 1.050, limit 1.05). Cured at the cause, limit untouched, now 1.013. `cloud-pr-weddings` and b13 still have it, within their gate there. Whole `chronicle_ci` on 442a51ad0d: green. By keys so far: he speaks for the accused, 13 of 13 |
 | Batch 14, new library | `claude/cloud-pr-riot-seen` (holds `cloud-pr-riot`, works-seen and b13) | WIP: the riot in the game, all three ways written, not yet played |
 | Batch 14, new library | `claude/cloud-pr-ruler-works` (on riot-seen) | a player who rules sees to a town: at the map table his towns by what they lack, five kinds of work with their price, out of the realm's chest (SIM_CONTRACT 20.29). Played by keys 5 of 5 with F5 and F9; own Chronicle gate green with a planted fault; the whole `chronicle_ci` is running |
 | Tool and page | `claude/cloud-pr-player-bands` a7eff0208b (on `cloud-pr-riot`; no simulation change) | done: `world_vitality.py --player`, 16 tests with planted faults; page `BANDS_WITH_A_PLAYER.md`. The whole `chronicle_ci` with its new line has not been run |
