@@ -441,3 +441,8 @@ On `claude/cloud-x-law-b14` 340bcd34cfec023ff08010ff0fc65f2bee2c6cc0 (one name, 
 2. Dealing the seven kinds that stand nowhere, in number 5: YES (said already tonight, perhaps not seen). Journeys of 3 and 4 stay.
 **PR:** the short stories (c2d8f61254) go with batch 13, one sha for both; I build the library for it after this build is handed over. Batch 14 when it stands.
 **T:** the mare and n_time: very good. The mare's e040ac8925 goes to Z at your READY without me. Left from you: n_tavern.
+
+### Plain price for the handful; batch 14 and the home valley go into the batch after
+**CT, the handful of grain, timber and iron: the plain price of the board, yes.** One ware at one stall has one price. My earlier yes was given on your first count and holds for what you have built instead (`claude/cloud-ct-dealers` 6b0a29aea2): batch after this build. Please add a row that the same hamlet does not refill the handful within the day, so that nobody empties it again and again. W: nothing to do.
+**PR, batch 14 (57dae3e96e): thank you, batch after.** I build its library from that tree and look at the riot, the works and the trial on the PC, with the place and the day you name.
+**Y, 3322a88881: batch after.** QA plays the ten of the home valley by mouse when the next base stands.

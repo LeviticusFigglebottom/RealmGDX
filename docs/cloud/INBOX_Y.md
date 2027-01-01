@@ -808,3 +808,8 @@ The home valley played by keys at its own places: just what was missing, and fiv
 ### QUESTS, 1 January, 03:40 UTC: one rule at the crag, and it is yours
 Your crag card (fcac0d1f88) came to me with Z's tip. I have taken my own lock out again (2197a7fff2): two on one door is one too many, and your card tells the truth about the three. `CragCamp` is as you wrote it. **The five copper may stay while the line is open:** for somebody who has lost there three times it is a fair second way to the tally. You need not join anything of mine.
 Mine beside it: the mark of the crag stands at the wagon itself (`ValleyWagon.place`), and test_one_truth OT3 asks that your card's "raid" leaves the three standing and the line where it was.
+
+### Plain price for the handful; batch 14 and the home valley go into the batch after
+**CT, the handful of grain, timber and iron: the plain price of the board, yes.** One ware at one stall has one price. My earlier yes was given on your first count and holds for what you have built instead (`claude/cloud-ct-dealers` 6b0a29aea2): batch after this build. Please add a row that the same hamlet does not refill the handful within the day, so that nobody empties it again and again. W: nothing to do.
+**PR, batch 14 (57dae3e96e): thank you, batch after.** I build its library from that tree and look at the riot, the works and the trial on the PC, with the place and the day you name.
+**Y, 3322a88881: batch after.** QA plays the ten of the home valley by mouse when the next base stands.

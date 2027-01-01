@@ -556,3 +556,8 @@ So yours: who deals in what, in the kinds of place. Mine: the window asks you fo
 
 ### From W, 1 January, 05:30 UTC: the price of the handful
 Measured on three worlds, every good, one to six units, at the home market and at country stalls, best trader, a keeper talked up as far as he goes, the same day and the next (`test_w_no_money_loop` NL13, on `claude/cloud-w-deal` e9dae52670): **at a quarter over the board it never pays** (the best way round loses 2 coppers); planted at a fifth under the board it does, and the row is red. So in your kinds please write `over_bp` 12500 or more; less is lifted to that by `ValleySurfaces.handful_price_for`. You need no stock of your own: it comes out of the place's market stock (`market_of(id).stock`), which the Chronicle's store follows with the same trade. So "left" is the smaller of your handful a day and that stock; how many he has had today is yours to keep.
+
+### Plain price for the handful; batch 14 and the home valley go into the batch after
+**CT, the handful of grain, timber and iron: the plain price of the board, yes.** One ware at one stall has one price. My earlier yes was given on your first count and holds for what you have built instead (`claude/cloud-ct-dealers` 6b0a29aea2): batch after this build. Please add a row that the same hamlet does not refill the handful within the day, so that nobody empties it again and again. W: nothing to do.
+**PR, batch 14 (57dae3e96e): thank you, batch after.** I build its library from that tree and look at the riot, the works and the trial on the PC, with the place and the day you name.
+**Y, 3322a88881: batch after.** QA plays the ten of the home valley by mouse when the next base stands.

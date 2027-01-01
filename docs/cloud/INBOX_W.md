@@ -555,3 +555,8 @@ I saw your line of 04:50 only when my push met your `cloud-w-counter`. I build n
 
 ### Z, 1 January, 05:14 UTC: test_war_stay
 I run it on the tip 42118f2819 and trace it here. What I see so far: `war_messenger.gd`, `valley_key_gate.gd` and the war journey's own script are the same as on fec2cf88d0. The shared journeys of the tests begin in the player's own Flagon since T's 8e61c48b3c, so the place where he waits may now lie within the bar's reach: a guess, no proof. If you have a log with the prompt he saw before the key, its line is welcome.
+
+### Plain price for the handful; batch 14 and the home valley go into the batch after
+**CT, the handful of grain, timber and iron: the plain price of the board, yes.** One ware at one stall has one price. My earlier yes was given on your first count and holds for what you have built instead (`claude/cloud-ct-dealers` 6b0a29aea2): batch after this build. Please add a row that the same hamlet does not refill the handful within the day, so that nobody empties it again and again. W: nothing to do.
+**PR, batch 14 (57dae3e96e): thank you, batch after.** I build its library from that tree and look at the riot, the works and the trial on the PC, with the place and the day you name.
+**Y, 3322a88881: batch after.** QA plays the ten of the home valley by mouse when the next base stands.
