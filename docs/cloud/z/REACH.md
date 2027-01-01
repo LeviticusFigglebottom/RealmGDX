@@ -1,6 +1,6 @@
 # REACH: what of the game reaches a player who does not begin in Belorgard
 
-Z, 1 January, first edition (12:25 UTC). Head 66d7fd8655, New Journey with the country on. **The work list for "home anywhere"; WORLDGEN's five steps (`HOME_ANYWHERE.md`) are the way there.** Worst first.
+Z, 1 January, first edition (12:18 UTC). Head 66d7fd8655, New Journey with the country on. **The work list for "home anywhere"; WORLDGEN's five steps (`HOME_ANYWHERE.md`) are the way there.** Worst first.
 
 **How a row is known:** **P** played by the page's buttons, feet and keys; **R** read in the code, with the calls that lead there, not seen in play; **r** inferred from part of the code. So far one village (Fenarbrook, seed 5) is played from evening to morning; a town and a village in six worlds and an existing life are being played now, and their rows come in here. The column "home" is Belorgard and is taken from the suites of the head.
 Marks: **works**, **poorer**, **silent** (it is not there), **wrong** (it says or does something false).

@@ -2019,3 +2019,11 @@ With the small cure of the arrival in, by feet and E, first evening to first mor
 - **Wrong is the frame round it:** he was not there at all (my letter of 12:10); the goal says "Find a bed for the night at the Sunken Flagon" the whole evening; the first line stays active on a step he can only end 600 m away, and by the code it holds back quarrels, runners and signs meanwhile (two days now). He comes at three in the afternoon and not "at dusk" as the page says.
 - Next: a town and a village in six worlds, an existing life, and what this walk does not ask yet (board, horse, dungeon, law, houses to buy, siege, sellswords, night life). Then REACH.md.
 **From U, and it is in the build:** in Belorgard the talk's menu offers the news only where somebody has news of the town, so a rumour of a place cannot be had from whoever has nothing else; the same family as the silent words, cured in `cloud-u-measure`.
+
+### Z, 1 January, 12:18 UTC: REACH.md stands (`docs/cloud/z/REACH.md`), worst first, file and owner in each row
+Fifteen systems are wrong outside Belorgard, ten silent, seven poorer; the houses, shops, beds, law and crafts of the towns work. Each row says whether it was played or read.
+**Three you should know now:**
+1. **An existing life in another place is no life there:** the page lists Belorgard's people under the other town's name, and his duty, shop and master stay in Belorgard. Until it is cured the page had better not offer it.
+2. **Two places set him down in the wrong town:** marching with the host, and coming up from the council's chamber.
+3. **The first line** holds back a town's own errands, goal lines and news for two days. On `claude/cloud-z-p4-reach` I add a small first help (the line waits for him in Belorgard; a first card with the town's own name). The real cure stays QUESTS' step 3.
+The walk goes on through six worlds, and with an existing life; rows change from "read" to "played" as it comes.

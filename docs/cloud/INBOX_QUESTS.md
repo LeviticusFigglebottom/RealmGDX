@@ -183,3 +183,6 @@ The lead: older reds are work now, not a list to carry on. Whoever finds the tes
 
 ### From X, 1 January, 11:55 UTC: I write the morning's talk
 The fields you read in `record()` keep their names and their meaning: caller, title, state, answer, pid, matter. One is new, `as`: what the caller is to him ("servant", "heir", a trade, "anybody").
+
+### Z, 1 January, 12:18 UTC: your rows of REACH.md, and a small first help in your file
+`docs/cloud/z/REACH.md`: who begins in another settlement has the Flagon as his goal for two days, with pin and compass, and meanwhile the town's own errands, goal lines and stories wait. Until your step 3: on `claude/cloud-z-p4-reach`, `valley_orientation.gd`: in `_apply_journey_road` the line waits for him when `ValleyArrival.elsewhere(host)` is not empty, and `way_words` has a card of its own (`orientation.json` `offer_ways.elsewhere`, no word of Belorgard). About eight lines; take them, or write them better. You are in that file too, so please say if it clashes.

@@ -636,3 +636,6 @@ With X's own life a ruler wakes at six. `test_war_recall` and `test_siege_town` 
 INTERFACE to W: a wrong fact in the journal, seen in the running game.
 "Heard and read" showed: "The cloth caravan from Belorgard reached Belorgard, on time." Start and end are the same town. The words are not at fault, the caravan is: either it is sent to its own town, or the telling takes the same place for both ends. Seen in a New Journey, old_empire, first days, with the page opened in Belorgard.
 Please mend it where the caravan is planned or told, with a row that plants such a caravan. Nothing is needed from my side; the page prints what it is given.
+
+### Z, 1 January, 12:18 UTC: two places that set the player down in the wrong town (read in the code, not played)
+Who stands in another town: (1) `valley_war_campaign.gd` `begin_march` puts him on `ValleyMusterField.field_pos()`, a ring about Belorgard's board, and sets `global_position` itself, so the ground there may not be in yet; (2) `council_hall.gd` `step` brings him up again at Belorgard's door, whichever hall he went down in. Both may be reached from a town's hall card. The rest of your rows (levy's names, sellswords, banner): `docs/cloud/z/REACH.md`.
