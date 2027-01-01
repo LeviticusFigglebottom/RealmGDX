@@ -1,12 +1,14 @@
-# Result 0101_013203_t-player-flagon-p4_gt4 (part, 02:15 UTC, 5 to come)
+# Result 0101_013203_t-player-flagon-p4_gt4 (part, 02:16 UTC, 5 to come)
 - branch: claude/cloud-t-as-player-p4; run on 3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 2 not green; SCRIPT ERROR 0
 
 **FREE for any runner, given back by GT4 at 02:08 UTC, not begun: test_inn_purse, test_inn_town, test_n_own_bar.** I go on with the others from the top. Whoever takes one: name it on a page of your own.
 
-**test_flagon_door on 3260f088: 12 of 13, FD01 red.** The opening is there (hedge_witch, kin, wendel_marsh, and its hook), but the first line of Wendel, his mother's kin, is a stranger's greeting ("Who's this, then? Not from round here, by the look") of kind `greet`, where the row wants `personal_tie`. The same suite with REALM_TEST_AS_BEFORE=1 is next in line.
+**test_flagon_door on 3260f088: 12 of 13, FD01 red.** The opening is there (hedge_witch, kin, wendel_marsh, and its hook), but the first line of Wendel, his mother's kin, is a stranger's greeting ("Who's this, then? Not from round here, by the look") of kind `greet`, where the row wants `personal_tie`. **With REALM_TEST_AS_BEFORE=1 it is the same: 12 of 13, FD01 red with the same greeting. So the hall is not the cause.**
 
-By the code FD01 is not the hall's doing: since 6bb5f6e359 (X, 31 December, "his past has one person and one sum") `ValleyOpening` marks the tie's line as said already when the journey itself names the partner, "TownKin has their words" (valley_opening.gd:90). The row asks the dialogue service and `enrich` directly, where TownKin does not speak, so it gets the plain greeting. If the run as before is red too, that is it, and the row should open the talk as a player does (ValleyTalk) and look for TownKin's line there.
+By the code FD01 is not the hall's doing: since 6bb5f6e359 (X, 31 December, "his past has one person and one sum") `ValleyOpening` marks the tie's line as said already when the journey itself names the partner, "TownKin has their words" (valley_opening.gd:90). The row asks the dialogue service and `enrich` directly, where TownKin does not speak, so it gets the plain greeting. The run as before agrees with that. To mend it, the row should open the talk as a player does (ValleyTalk) and look for TownKin's line there.
+
+test_killing_in_the_hall is green in the new hall (1483 s).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
