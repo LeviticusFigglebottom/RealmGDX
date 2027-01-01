@@ -60,9 +60,8 @@ func where(t: Dictionary, near: Variant, what: String) -> void:
 		marks.append("%s: %s, not %s" % [what, at, near])
 
 
-## A thing off a stall with half the market looking on; the charges that came of it. A minute after whatever was last.
+## A thing off a stall with half the market looking on; the charges that came of it.
 func steal() -> Array:
-	lv.session.deeds.advance_minutes(1)
 	var near: Array = lv._deeds_presenter().observers(true)
 	for i in near.size():
 		near[i]["pos"] = Vector3(2.0 + 0.2 * i, 0.0, 2.0)
@@ -166,7 +165,6 @@ func _run() -> void:
 	TownGuild._put(lv.session, slot, sid, trade, {"until": lw.today() + 96, "out": -1, "told": false})
 	var stays := over("roll:%s|%s" % [sid, trade])
 	TownGuild._put(lv.session, slot, sid, trade, {"until": lw.today() + 2, "out": -1, "told": false})
-	lw.session.deeds.advance_minutes(1)        # (another entry than the one just closed)
 	task("roll:%s|%s" % [sid, trade])
 	TownGuild._put(lv.session, slot, sid, trade, {"until": lw.today() - 1, "out": -1, "told": false})
 	var gone := over("roll:%s|%s" % [sid, trade])

@@ -20,7 +20,10 @@ static func sync(ql: PlayerQuestLog, slot: int, tick: int, prefix: String, kind:
 		var id := String(r["id"])
 		var t: Dictionary = r["task"]
 		if not open.has(id):
-			var qid := "%s%s@%d" % [prefix, id, tick]
+			var n := tick                     # (the Chronicle's minute moves by the hour: the same matter twice within one is the next number)
+			while not ql.get_entry(slot, "%s%s@%d" % [prefix, id, n]).is_empty():
+				n += 1
+			var qid := "%s%s@%d" % [prefix, id, n]
 			if not ql.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": kind, "player_linked": true, "giver_name": String(r["giver"]), "settlement_name": "",
 					"surfaces": {"title": String(r["title"]), "objective": String(t["aim"]), "journal_full": String(t["why"])}, "clock": {"clock_kind": "none"}}, tick):
 				continue
