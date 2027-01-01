@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 03:54 UTC (running: 0101_020116_people-final-p4_gt6 test_n_rv_words_e2e, 0101_034831_people-WF4-on-Z-tip-without-menu-p4_gt6 test_w_watch_comes; 13 suites waiting)
+Heartbeat: 2027-01-01 04:09 UTC (running: 0101_040223_people-final3-p4_gt6 test_w_watch_comes, 0101_012802_people-SET-ENV-REALM_ROOMS-2-for-all-p4_gt6 test_valley_memory_journey; 19 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - **THE CRAG IS MEASURED (03:30 UTC), the build need not wait: on open ground he falls within 600 frames on eb1142ca and on fab4e31a alike.** - **FOR THE FIGHTS' LANE, after the build (1 Jan, 03:22 UTC): a safe place in the crag's camp.** Who steps onto the thing in the middle of the camp (0.44 m high) is reached by neither blade; on eb1142ca he stood 7200 frames with 76 health. Old, on fab4e31a too. test_n_family_e2e's "the player falls" is red by it, by chance of where the blows push him: let the test stand on open ground. Counted in RES_0101_022200_t-player2-nights-p4_gt6.
