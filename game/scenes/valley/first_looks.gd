@@ -31,7 +31,7 @@ const KINDS := {
 	"sparks": ["res://combat/vfx/weapon_trail_vfx.gd", "res://combat/vfx/combat_feedback_vfx.gd"],
 	"dust": ["res://mounts/hoof_dust.gd"],
 	"wake": ["res://surfaces/swim_wake.gd", "res://shaders/swim_ring.gdshader", "res://shaders/swim_vee.gdshader"],
-	"land_cap": ["res://scenes/valley/we/we_land_cap.gd", "res://scenes/valley/we/we_land_cap.gdshader"],
+	"front_air": ["res://scenes/valley/we/we_front_air.gd", "res://scenes/valley/we/we_front_air.gdshader"],
 }
 
 var _lv: Node = null
@@ -250,10 +250,10 @@ func _make_wake() -> Node:
 	return out
 
 
-func _make_land_cap() -> Node:
-	var cap := WeLandCap.new()
-	cap._build()
-	return cap
+func _make_front_air() -> Node:
+	var air := WeFrontAir.new()
+	air._build()
+	return air
 
 
 # ------------------------------------------------------------------ the doll: a view of its own, with samples of its own
