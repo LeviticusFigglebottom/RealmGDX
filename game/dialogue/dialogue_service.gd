@@ -115,6 +115,9 @@ func handle_command(cmd: Variant) -> bool:
 
 ## Runs one choice for `player_id` talking to `npc` and returns (and emits) the response.
 func choose(player_id: int, npc: int, choice: String) -> Dictionary:
+	if not store.persons.has(npc):         # (somebody set beside the town, or gone from it since: there is nobody to answer)
+		push_warning("DialogueService: nobody of the number %d is known here (%s)" % [npc, choice])
+		return {"npc": npc, "player": player_id, "speaker": "", "lines": [], "menu": [], "closed": true, "outcome": ""}
 	var resp: Dictionary
 	if choice == "open" or not sessions.has(_key(player_id, npc)):
 		resp = _open(player_id, npc)
