@@ -102,6 +102,51 @@ func _hall(words: Dictionary) -> void:
 	_ok("ST5", ends.all(func(e: Array) -> bool: return e[0] and not e[1] and e[2]), "blows or a fire end it there, and she says so", ends)
 
 
+## With his talk open: [the card is out of sight; after it the same card with all its words, and a press on it is taken; a card told meanwhile comes].
+func _card_waits(talk: SettlementTalk, key: String) -> Array:
+	var o := ValleyOrientation.of(c.v)
+	var told := {"title": "A card", "body": "Every word of it.", "told": "Go on", "told_hint": "Read on."}
+	if o.has_method(&"_show_card"):
+		o.call(&"_show_card", told)
+	else:
+		o._choice = RoadChoicePanel.new()
+		o._choice.configure(told, 1.0)
+		var layer := CanvasLayer.new()
+		o.add_child(layer)
+		layer.add_child(o._choice)
+		o._choice.chosen.connect(o._on_road_choice)
+		o._choice.open()
+	var it := o._choice
+	var words := _words_of(it)
+	await c.seconds(0.3)
+	var out := [not it.is_visible_in_tree() and not it.is_processing_input()]
+	talk.close()
+	await c.seconds(0.5)
+	var back := o._choice == it and it.is_visible_in_tree() and it.is_processing_input() and _words_of(it) == words and "Every word of it." in words
+	it.chosen.emit("told")
+	await c.seconds(0.3)
+	out.append(back and not ValleyOrientation.is_asking(c.v))
+	if not o.has_method(&"told_text"):
+		return out + [true]                  # (no cards told in play in this build)
+	talk.talk_to_key(key)
+	await c.seconds(0.3)
+	o.call(&"tell_card", {"kind": &"moved", "title": "Another", "body": "Told while he spoke.", "aim": "Go on."})
+	await c.seconds(1.5)
+	var early := String(o.call(&"told_text")).contains("Told while he spoke.") and (o._choice == null or o._choice.is_visible_in_tree())
+	talk.close()
+	var came := false
+	for _i in 16:
+		await c.seconds(0.5)
+		came = came or String(o.call(&"told_text")).contains("Told while he spoke.")
+	if o._choice != null:
+		o._close_road_choice()
+	return out + [came and not early]
+
+
+func _words_of(n: Node) -> Array:
+	return n.find_children("*", "Label", true, false).map(func(l: Node) -> String: return String(l.get("text"))) + n.find_children("*", "RichTextLabel", true, false).map(func(l: Node) -> String: return String(l.get("text")))
+
+
 func _run() -> void:
 	LC.LJ.FD.rooms = RoomsSwitch.NEW_JOURNEYS            # the player's rooms, not the shared drivers' old ones
 	c = LC.new()
@@ -169,20 +214,10 @@ func _run() -> void:
 			await c.seconds(0.6)
 		stood.append([want, not resp.is_empty(), talk.is_open(), talk.talking_key == a.key, snappedf(a.pos.distance_to(from), 0.01)])
 		if card.is_empty():
-			var o := ValleyOrientation.of(v)
-			o._choice = RoadChoicePanel.new()
-			var layer := CanvasLayer.new()
-			o.add_child(layer)
-			layer.add_child(o._choice)
-			await c.seconds(0.3)
-			card.append(layer.visible)
-			talk.close()
-			await c.seconds(0.3)
-			card.append(layer.visible)
-			o._close_road_choice()
+			card = await _card_waits(talk, a.key)
 		talk.close()
 		await c.seconds(0.3)
-	_ok("ST6", card == [false, true], "a card to read stands aside for a villager's talk as for a townsman's, and comes back after", card)
+	_ok("ST6", card.size() == 3 and card.all(func(x: bool) -> bool: return x), "a card to read stands aside for a villager's talk as for a townsman's, comes back whole and is answered; one that falls due meanwhile comes after", card)
 	_ok("ST1", stood.size() == 2 and stood.all(func(s: Array) -> bool: return s.size() == 5 and s[1] and s[2] and s[3] and float(s[4]) < 0.2), "in the country an hour passes, and who is spoken to stands where he stood", stood)
 
 	var led: Array = []

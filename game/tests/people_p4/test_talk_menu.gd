@@ -377,10 +377,12 @@ func _fresh(talk: ResidentTalk, dl: ValleyDeeds) -> void:
 		got[-1].append(of.call([{"who": npc, "text": "Good day to you.", "kind": "greet"}, {"who": npc, "text": long, "kind": "news"}]))
 		talk.menus()._of(int(ctx["slot"]))["kept"].clear()
 		got[-1].append(of.call([{"who": npc, "text": "I need a hand.", "kind": "hook"}, {"who": npc, "text": "We know who put the torch to it.", "kind": "town", "his": true}]))
+		talk.menus()._of(int(ctx["slot"]))["kept"].clear()
+		got[-1].append(of.call([{"who": npc, "text": "The granary is on fire.", "kind": "town", "fresh": true}, {"who": npc, "text": "Since you put the torch to it, grain is dear.", "kind": "deed_consequence", "his": true}]))
 	TalkMenu.planted_stale = false
 	talk.talking = 0
 	talk.menus().from_dict(0, {})
-	_ok("MU21", got[0][0].has("place!") and not got[0][0].has("hook") and got[0][1] == ["greet", "news"] and got[0][2] == ["town"], "what has just come over the place is said first; idle talk leaves the greeting its place", got[0])
+	_ok("MU21", got[0][0].has("place!") and not got[0][0].has("hook") and got[0][1] == ["greet", "news"] and got[0][2] == ["town"] and got[0][3] == ["deed_consequence"], "what has just come over the place is said first; idle talk leaves the greeting its place", got[0])
 	_ok("MU21", not got[1][0].has("place!") and got[1][1] != ["greet", "news"] and got[1][2] != ["town"], "planted: fresh news sinks", got[1])
 
 
@@ -535,6 +537,21 @@ func _subjects() -> void:
 				left += int(not got.contains(String(p.get("ours", p["known"])).trim_prefix("its ")) or got.contains("{"))
 		mute.append(left)
 	TalkWords.planted_glue = false
+	# A sentence that begins with "it", "that", "he", "they" or "I was" needs something said before it, unless it names the thing itself: these do, each
+	# of them read. A new one that is not here is red until somebody has read it.
+	var opens := RegEx.create_from_string(TalkWords.OPENS)
+	var itself := ["It smells best outside {shop}", "It's nearly dark", "They want a hand at {shop}", "I was born at {home}", "It's quiet.", "They're counting heads for the tax", "They pay better for {goods}", "They're biting", "They work me at {work}",
+		"They say you could row", "They struck ore here", "It's {you}", "That's the horse you bought", "It's been {ago} and I still count", "They never found who was at {what}", "They're looking for somebody", "They're after a thief", "I was asked my business",
+		"It's you!", "They've a chain in {near}", "That red of {near}'s", "They've a cheese in {near}", "They had a thief in {near}", "That's OUR post", "They listen to a goat", "It's the war."]
+	var loose: Array = []
+	for glue: bool in [false, true]:
+		TalkWords.planted_glue = glue
+		var all: Array = (SettlementVoice.doc()["rows"] as Array) + (SettlementVoice.doc()["remember"] as Array)
+		for p: Dictionary in pr:
+			all = all + (p["say"] as Array).map(func(r: Dictionary) -> Dictionary: return {"t": r["t"], "known": p["known"]}) + (p["near"] as Array).map(func(s: String) -> Dictionary: return {"t": s})
+		loose.append(all.map(func(r: Dictionary) -> String: return TalkWords.with_subject({"text": r["t"], "matter": r.get("matter", ""), "known": r.get("known", "")}, false, 0)).filter(func(s: String) -> bool: return opens.search(s) != null and not itself.any(func(x: String) -> bool: return s.begins_with(x))))
+	TalkWords.planted_glue = false
+	_ok("MU22", loose[0].is_empty() and loose[1].size() > 15, "no gossip begins with a word for a thing nobody has named; planted: without the rule it does", [loose[0], loose[1].size()])
 	_ok("MU22", n > 200 and mute[0] == 0 and mute[1] > 80, "a stranger is told what a word of their own is about; planted: without the rule he is not", [n, mute])
 	var p2 := DialoguePanel.new()
 	root.add_child(p2)

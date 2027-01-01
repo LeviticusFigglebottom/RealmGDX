@@ -801,7 +801,7 @@
    ]
   },
   {
-   "t": "They took the good horse and left a paper. You can't plough with a paper.",
+   "t": "The soldiers took the good horse and left a paper. You can't plough with a paper.",
    "who": [
     "adult"
    ],
@@ -1054,7 +1054,7 @@
    "saw": false
   },
   {
-   "t": "They came through {ago} and took the spoons. The spoons! I still count mine.",
+   "t": "Raiders came through {ago} and took the spoons. The spoons! I still count mine.",
    "who": [
     "adult",
     "elder"
@@ -1815,7 +1815,7 @@
   },
   {
    "kind": "loss",
-   "t": "That's {n} times this month. {what_c} was the last. If I ever catch that hand I'll nail a horseshoe to it.",
+   "t": "We've been robbed {n} times this month. {what_c} was the last. If I ever catch that hand I'll nail a horseshoe to it.",
    "who": [
     "youth",
     "adult",

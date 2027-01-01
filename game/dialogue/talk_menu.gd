@@ -40,6 +40,7 @@ const SETS_MAX := 60                 # so many sentences with several names in t
 const UNKNOWN := {"class": "question", "order": 5}
 const ABOUT := "topic:self"
 const GREETED := "greeted"
+const HIS := "his_deed"            # what he himself did, to his face: before the news of it; what came of it is told so once by each
 const LATELY := 16                    # so many greetings he remembers
 const LIKED := 25                     # -100 to 100: from here on it is liking
 
@@ -441,7 +442,7 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 		elif bool(l.get("voice", false)) and not planted_stale:
 			k = VOICE
 		elif bool(l.get("his", false)) and not planted_stale:      # it is told once only: never dropped, and kept when it must wait
-			k = "deed"
+			k = HIS if String(l["kind"]) != "deed_consequence" or not said.has(HIS) else "deed_consequence"
 		var h := str(String(l["text"]).hash())
 		if int(said.get(h, -1)) == day and int(rank.get(k, 50)) > 20:                       # he has heard it from them today
 			continue
@@ -473,6 +474,8 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 		greets = []
 		pieces[0]["lines"] = (pieces[told]["lines"] as Array).slice(0, 1) + (pieces[0]["lines"] as Array)
 		pieces.remove_at(told)
+	if not pieces.is_empty() and String(pieces[0]["kind"]) == HIS:
+		((me["said"] as Dictionary).get_or_add(who, {}) as Dictionary)[HIS] = day
 	var one: Array = pieces[0]["lines"] if not pieces.is_empty() else []
 	var rest: Array = pieces.slice(1).filter(func(p: Dictionary) -> bool: return not (sf["everyday"] as Array).has(String(p["kind"])))
 	if not rest.is_empty():
@@ -885,7 +888,7 @@ func _note_said(ctx: Dictionary, lines: Array) -> void:
 			for w: String in all.keys():
 				all[w] = (all[w] as Dictionary).duplicate()
 				for old: String in (all[w] as Dictionary).keys():
-					if int(all[w][old]) != day:
+					if int(all[w][old]) != day and old != HIS:
 						(all[w] as Dictionary).erase(old)
 				if (all[w] as Dictionary).is_empty():
 					all.erase(w)
