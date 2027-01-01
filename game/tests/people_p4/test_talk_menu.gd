@@ -428,6 +428,16 @@ func _fresh(talk: ResidentTalk, dl: ValleyDeeds) -> void:
 	TalkMenu.planted_thanks = false
 	_ok("MU21", came[0].slice(0, 2) == ["gift", "errand"] and came[1].slice(0, 2) == ["gift", "errand"], "thanked for a gift, he hears by the second talk what came of his errand, the same day or the next", came.slice(0, 2))
 	_ok("MU21", not came[2].has("errand") and not came[3].has("errand"), "planted: the thanks go first every time, and it is never said", came.slice(2))
+	var tops: Array = []                       # a matter he put by stands first on the page, the same day, the day after, and when the book has been saved and read
+	talk.menus().from_dict(0, {})
+	for visit in 3:
+		var ctx := talk.menu_ctx()
+		ctx["now"] = TalkMenu.now_of(ctx) + maxi(visit - 1, 0) * 1440
+		if visit == 2:
+			talk.menus().from_dict(0, JSON.parse_string(JSON.stringify(talk.menus().to_dict(0))))
+		tops.append(ids(talk.menus().page(ctx, {"speaker": "Orin", "lines": [{"who": npc, "text": "Would you carry a word for me?", "kind": "hook"}], "menu": [{"id": "topic:rumours", "label": "What is new?"}, {"id": "hook:turn_in", "label": "It is done."},
+			{"id": "hook:ask", "label": "You wanted something of me."}, {"id": TalkScenes.KEPT + "x", "label": "About your boy."}, {"id": "farewell", "label": "Goodbye."}]}, true)["menu"])[0])
+	_ok("MU21", tops.all(func(t: String) -> bool: return t == TalkScenes.KEPT + "x"), "a matter he put by is the first row whenever he comes", tops)
 	talk.talking = 0
 	talk.menus().from_dict(0, {})
 	_ok("MU21", got[0][0].has("place!") and not got[0][0].has("hook") and got[0][1] == ["greet", "news"] and got[0][2] == ["town"] and got[0][3] == ["deed_consequence"] and got[0][4] == ["town!"], "what has just come over the place is said first; idle talk leaves the greeting its place", got[0])

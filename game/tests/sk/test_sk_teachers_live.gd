@@ -139,6 +139,12 @@ func _ask(key: String, skill: String, tries := 60) -> Dictionary:
 					await J.frames(self, 10)
 					out["met"] = false
 					continue
+				var bye := talk.panel.choice_buttons().filter(func(btn: Button) -> bool: return String(btn.get_meta(&"choice_id", "")) == "farewell")
+				if row == "" and String(talk.last_response.get("scene", "")) != "" and not bye.is_empty():      # her own scene: a goodbye, and the next time it is her usual page
+					(bye[0] as Button).pressed.emit()
+					await J.frames(self, 10)
+					out["met"] = false
+					continue
 			elif _pick(_spec(), ValleyTeachers.ASK + skill).size() > 0:      # the healer's own card has the key
 				out["met"] = true
 				row = String(_pick(_spec(), ValleyTeachers.ASK + skill)["text"])

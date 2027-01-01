@@ -89,6 +89,13 @@ func _talk(key: String, rows: Array, placed := false) -> Dictionary:
 	var out := {"first": [], "missing": "", "scene": String(r.get("scene", ""))}
 	for l: Dictionary in r.get("lines", []):
 		said.append(String(l["text"]))
+	# He left her scene with a goodbye before: now it is one row of her usual page, the first, and he takes it up again there.
+	var page: Array = r.get("menu", [])
+	if out.scene == "" and not rows.is_empty() and not page.is_empty() and String(page[0]["id"]).begins_with(TalkScenes.KEPT + "wilkin_marta"):
+		out.scene = String(page[0]["id"]).trim_prefix(TalkScenes.KEPT)
+		t.choose(String(page[0]["id"]))
+		for l1: Dictionary in t.last_response.get("lines", []):
+			said.append(String(l1["text"]))
 	for row: String in rows:
 		await _frames(2)
 		var menu: Array = (t.last_response.get("menu", []) as Array).map(func(m: Dictionary) -> String: return String(m["id"]))

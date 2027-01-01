@@ -280,10 +280,12 @@ func _put_by() -> void:
 		var o := Owner.new()
 		ts.own("example", o)
 		o.facts["knows"] = false
-		ts.add_doc(_doc([{"id": "no", "say": "It isn't my business.", "ends": true}], {"id": "waits", "who": "caller", "owner": "example", "starts_when": ["asked_for_help"],
+		ts.add_doc(_doc([{"id": "no", "say": "It isn't my business.", "ends": true}], {"id": "waits", "who": "caller", "owner": "example", "starts_when": ["asked_for_help"], "speaks_first": {"how": "calls_then_opens"},
 			"put_by": [{"when": ["knows == true"], "say": "About your boy."}, {"when": ["knows == false"], "say": "You took me for somebody."}]}))
+		var calls: Array = [ts.first_keys(0).size()]
 		var all: Array = [_ids(ts.open(0, "caller", 5, 1, "Edda"))]
 		ts.put_by(0, "caller")
+		calls.append(ts.first_keys(0).size())
 		var usual := ts.open(0, "caller", 5, 1, "Edda").is_empty()
 		var row: Array = ts.dress(0, "caller", {"menu": [{"id": "flagon:room", "label": "A bed."}]})["menu"]
 		o.facts["knows"] = true
@@ -291,6 +293,9 @@ func _put_by() -> void:
 		ts2.own("example", o)
 		ts2.add_doc(ts.doc("waits"))
 		ts2.from_dict(0, JSON.parse_string(JSON.stringify(ts.to_dict(0))))
+		calls.append(ts2.first_keys(0).size())
+		if not planted:
+			_ok("TS15", calls == [1, 0, 0], "she calls him over once; put by, she opens no talk by herself, after a load neither", calls)
 		var later := ts2.kept(0, "caller").map(func(r: Dictionary) -> String: return String(r["label"]))
 		var back := _ids(ts2.choose(0, "caller", 5, 1, "Edda", TalkScenes.KEPT + "waits"))
 		ts2.put_by(0, "caller")

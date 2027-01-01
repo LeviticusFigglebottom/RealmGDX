@@ -157,9 +157,17 @@ func rows() -> Dictionary:
 	return out
 
 
-## Chooses the row `id` by its number key, or by a click where it has none.
+## Chooses the row `id` by its number key, or by a click where it has none. A question stands behind "I have some questions" (TalkMenu).
 func say(id: String) -> String:
 	var rs := rows()
+	if not rs.has(id) and rs.has(TalkMenu.QUESTIONS):
+		await say(TalkMenu.QUESTIONS)
+		rs = rows()
+		for _page in 4:
+			if rs.has(id) or not rs.has(TalkMenu.MORE):
+				break
+			await say(TalkMenu.MORE)
+			rs = rows()
 	if not rs.has(id):
 		return ""
 	var n := rs.keys().find(id)
