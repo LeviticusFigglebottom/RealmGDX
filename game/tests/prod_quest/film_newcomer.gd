@@ -20,7 +20,7 @@ func _shot(name: String) -> void:
 	await process_frame
 	if shots != "" and DisplayServer.get_name() != "headless":
 		root.get_texture().get_image().save_jpg(shots.path_join(name + ".jpg"), 0.9)
-	print("SHOT ", name, " | ", p.goal())
+	print("SHOT ", name, " | ", lv.hud.goal_text())
 
 
 func _answer_the_road() -> void:
@@ -30,8 +30,11 @@ func _answer_the_road() -> void:
 		await p.frames(1)
 	await p.frames(60)
 	await _shot("1_arrival")
-	await p.key("ENTER")
-	await p.frames(60)
+	for _i in 5:
+		if ValleyOrientation.is_asking(lv):
+			await p.key("1")
+			await p.frames(40)
+	print("SHOT the card is put away: ", not ValleyOrientation.is_asking(lv))
 	var o := ValleyOrientation.of(lv)
 	LineAt.put(o.line(), lv.local_slot, "crag", o)
 	var at := lv.world.barrow_pos + lv.world.barrow_out() * 30.0
