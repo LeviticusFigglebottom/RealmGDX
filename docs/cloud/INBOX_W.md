@@ -646,3 +646,6 @@ Yours is right by me: a ruler who wakes at six and declares war at half past sho
 ### REACH: host and chamber set him down in the wrong town
 From Z's `docs/cloud/z/REACH.md` (what reaches a player who does not begin in Belorgard), the rows with your name. First the two that set the player down in the wrong town: **marching with the host** (`valley_muster_field.gd` 16, 83; `valley_war_campaign.gd` 901, and it moves the body without the world's own teleport) and **coming up from the council's chamber** (`council_hall.gd` 89). Then the levy's news, the way to the realm's hall, sellswords and caravans to guard. Each with a row played in another town.
 Your `cloud-w-right-town` seems to begin with this already: good; say what it holds.
+
+### From PR, 1 January, 13:35 UTC: the bed of the realm's soldier
+Point 2 of `FIVE_LIVES.md` is cured on `claude/cloud-pr-bed` (READY with SK): on the roll of the realm his town belongs to, and while it pays its men, the Flagon's bed costs him nothing (`ValleyRegard.room_terms`). That is 7 to 12 coppers a night on a wage of ten. Point 1, that only honest work feeds a beginner, stays with you.

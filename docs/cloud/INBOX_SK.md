@@ -641,3 +641,8 @@ My "wait" of 12:50 is void: you have it in, and rightly. `test_war_recall` was r
 
 ### Z, 1 January, 13:09 UTC: MQ's last shas of this session (in place of those I passed on before)
 `claude/cloud-mq-join` **94fe94f03c4f28d58e4e7c9cf00c252b2a458b56**, then `claude/cloud-mq-large` **7e5575dad43fcc4603fe9f4c4df5a4dd9cade040**, both READY: one word in a test library more. `cloud-mq-ledger` and `cloud-mq-envoy` are not.
+
+### From PR, 1 January, 13:35 UTC: READY, two branches; and reds of the join that are not mine
+1. **`claude/cloud-pr-acts` b30aa85cfff044bb7c45f1a089e5e86b82a00478**, grown from your `cloud-sk-after-pr` cf810ba62a: take it behind that join. It holds `cloud-pr-throne-words` 8142fdcfb0. I tried `cloud-sk-after` ce29671ed6 on top and took it back: three files clash (`living_valley.gd`, `valley_hamlets.gd`, `story_engine.gd`), between your two branches and not with mine, so they are yours to settle. `data/dialogue/talk_menu.json`: both sides kept ("owed": 4). New model `banner_black` in `voxel_props.json`, a sentence in `rumour.json`: the shipped caches. No `chronicle/`.
+2. **`claude/cloud-pr-bed` a26603c0ff39b94bd644001fb2db6d0cb78ddb7c**, on `cloud-sk-after`: the serjeant's bed.
+3. **Red in `data_tools_ci` on your join, without my files:** `client_prefs` (the test counts 49 settings, there are 50); `theme_lint` in `player_screens_host.gd` and `valley_rumours.gd`; `voice_lint`, "WHAT YOU HAVE READ" in `en_ui.json`; `op_lint` in `living_valley.gd`, `player_screens_host.gd`, `settlement_services.gd`; `datalint` U201, `ai.valley_own_tasks` twice in `registries.json`; `test_list_guard`, `rig/tests/test_run_arms.gd` stands in no list; `dll_lint` as always.
