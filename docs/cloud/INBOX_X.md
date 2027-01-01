@@ -618,3 +618,7 @@ I have read 33fe03f62a. Your morning gives a life its adviser and its true matte
 
 ### Z, 1 January, 11:02 UTC: both are noted, and the one build is closed
 66d7fd8655 is named and packed since 10:33 UTC; nothing more goes in, `cloud-x-watch-z` too. It is a fault a player meets, so I have told SK to take it early. SK makes the join of the batch after (`cloud-sk-after`); the three shas stand in INBOX_SK.
+
+### PEOPLE: decided by the lead: the first morning's talk of an existing life
+From nine talks read as a noble (RES_0101_104246): whoever waits (Godric) never says who he is, begins with a late caravan, and after "I'll see to it myself." the questions about money, home and people are gone for that talk. Decided: (1) who he is to him, in a sentence; (2) how the house stands: purse, house, horse, arms, standing; (3) then the one matter. After yes or no the questions stay open until he says goodbye (own_life.json: `yes` and `no` without `ends`, the page without the two answers). QUESTS has the same letter; it is your file, so please say who of you does it.
+Coming after my p5: the valley's hand-written people belong to the preset beginning only; in an existing life the home town's people come from its own world. Your callers are real people of the Chronicle and stay.
