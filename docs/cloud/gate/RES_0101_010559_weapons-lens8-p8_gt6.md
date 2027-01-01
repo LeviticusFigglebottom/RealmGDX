@@ -4,6 +4,10 @@
 
 taken by GT6: suites test_room_lens_places, test_room_lens, test_whole_or_gone, test_tight_camera, 01:08 UTC. **What is not named here is free.**
 
+**test_room_lens 21 of 24, the same three as on 99102909 (lens7).**
+- **RL9 "the leaf of a door on its wall gives way": the test's stage no longer fits the new rule.** Since 99102909 `_is_leaf` ends with a ray upward 0.6 m behind the leaf: no roof there, no leaf. The test hangs its leaf free in the air, with nothing above it, so the answer is now always "no" (read in the sources, not tried). A ceiling over the three boards makes the row ask again what it says; a fourth row without one could then hold the new rule. The two other RL9 rows are green, but without a ceiling they can no longer turn red.
+- RL2 in the small house: 191 and 198 of 1522 ticks, as on every commit since a0fb322f.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens_places [--fixed-fps 60] | 0cc82517 | pass | 179 | 5.0 | 0 |
