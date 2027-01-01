@@ -4,11 +4,27 @@
 
 **2026-12-31 18:55 UTC: new CT session started** (the lead's order of 31 December and the handoff below are read). **If another CT session still runs, write it here.** Now: `prod-worldgen-five` 168bc49b15 and `cloud-ct-first-seat` c8e639faa1 are merged into `claude/cloud-ct-governor`; its suites follow. It cannot be READY before WORLDGEN's number 5 is (GT6 and GT7 found red rows in `test_towns_whole` and `test_house_trades`).
 
-## 1 January, 01:50 UTC: the houses by their use; the governor proved (newest; it wins over everything below)
+## 1 January, 03:20 UTC: HANDOFF to the new CT session (newest; it wins over everything below)
+**This session ends here; nothing of mine runs any more, all is pushed. Begin with the last letter in INBOX_CT ("A new session: the recipe", 02:52 UTC). Nothing of its points 1 to 3 is begun.**
+
+**The last round, on `claude/cloud-ct-insides-p4` af12368ae2084f045e1ef5ff96b4ee706fc8f944** (today's rooms, `REALM_ROOMS=4` or `FD.rooms`):
+| Green | Red |
+| --- | --- |
+| every script loads; `test_house_fill` whole (three parts); `test_own_rooms` (X's); `test_house_use_live` (the census is the journey's, he goes up the stairs by the move key); `test_two_rooms` (ROOMS' upper floor with mine, old saves); sit in inns; town tables; op_lint, theme_lint, list guard, fork_drift, mod_lint's fixture. On the commits before the merge also: the evening at the inn, a house for sale | **towns journey TT3, one row:** the keeper of a warehouse is called "Wynric Tanner", a name Belorgard has too. The same red with the old rooms, so not the houses'. The rule that allows a family name made of the people's own trades is in `cloud-ct-first-seat` (batch 12) and not in this base. Every other row green |
+Not run on it: the whole tools list (on 496603d290: 111 of 116, four for want of scipy here, `mod_lint` DB's rows).
+
+**For ROOMS' window (your point 4), three journeys, no house to swap, sha af12368ae2:**
+1. Old Empire, seed 2, village **Keluthas**: villa `settlement_hamlet_1_b28` (257, -435), insula as a home `_b24` (268, -439), insula as a tavern `_b1` (275, -474).
+2. Old Empire, seed 1, city **Fenothas**: roundhouse `settlement_hamlet_3_b82` (-450, 260).
+3. Free Cities, seed 1, city **Wilowyn**: a longhouse as an inn `settlement_hamlet_1_b10` (340, -605), tavern `_b15`, court `_b14`, guildhall `_b13`.
+
+**For the new session, what the recipe will meet in my code:** the use goes onto the site in `SettlementCity.raise` by `HouseFill.tell(part, type, role)`, from the civic type alone, and into the prefab's key (`RoomsSwitch.tag`). Homes of one look share a few grown prefabs (`bseed` there): one odd thing a house means one prefab more for each, or the odd thing set in as a prop beside the prefab; count that cost first. Rooms of one purpose, pieces and tenants are rows of `data/themes/fantasy/towns/house_fill.json`. A lower number of the rooms must never change: what a journey with 4 has is fixed once it is published.
+
+## 1 January, 01:25 UTC: the houses by their use; the governor proved
 
 | Part | Branch | State |
 | --- | --- | --- |
-| **Houses by their use** (the lead's four letters of 31 December) | `claude/cloud-ct-insides-p4`, on `cloud-z-p4` of 1 January + X's `cloud-x-homes-p4` | **Built again after the lead's look. For ROOMS' window and the lead's eye: not READY before that word.** Last round of suites runs on the newest sha; its verdict follows here |
+| **Houses by their use** (the lead's four letters of 31 December) | `claude/cloud-ct-insides-p4`, on `cloud-z-p4` of 1 January + X's `cloud-x-homes-p4` | **Built again after the lead's look. For ROOMS' window and the lead's eye: not READY before that word.** Its last round stands above |
 | **The governor's court** | `claude/cloud-ct-governor` 2be2ff4aef | **Proved on number 5 at 168bc49b15**: governor's test by keys in two journeys, towns journey, two first walks, court by keys, realm crossed, small seats part 0, every script loads. Number 5 has moved since (aa9e8be9a9 at 23:43): when WORLDGEN names it READY, merge once, run the same list, READY |
 | First seat | `claude/cloud-ct-first-seat` c8e639faa1 | READY for batch 12 as before; it is inside the governor's branch |
 | `claude/cloud-ct-p4` | older draft | take nothing from it |
@@ -37,7 +53,7 @@
 - `gh`, GPU and Windows: not here. Pictures: `xvfb-run` with `--rendering-driver opengl3` and `house_look.gd`.
 
 ### Letters
-To the lead and ROOMS: **the market hall of the hearthfolk (TWENTY row 12) has a rug and nothing else; it is an old builder's house: whose is it?** Waiting on: INTERFACE (`QuarterNames` on map and boards), MQ (words of `quarter_names.json`, `court.json`, `hearing.json`).
+To the lead and ROOMS: **the market hall of the hearthfolk (TWENTY row 12) has a rug and nothing else; it is an old builder's house: whose is it?** (Answered by the lead: CT's.) Waiting on: INTERFACE (`QuarterNames` on map and boards), MQ (words of `quarter_names.json`, `court.json`, `hearing.json`).
 
 ---
 
