@@ -10,6 +10,7 @@ extends RefCounted
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const _Shipped := preload("res://core/shipped_cache.gd")
 const _Dwellers := preload("res://world/grammar/home_dwellers.gd")
+const _DressProps := preload("res://world/settlement/dress/dress_props.gd")
 const CACHE_DIR := "user://cache"
 const CACHE_PREFIX := "craft_"
 const CACHE_MAGIC := 0x43524631          # "CRF1"
@@ -49,6 +50,8 @@ static func style_tag(site: Dictionary) -> String:
 		tag += LookKnobs.tag(d["k"])                  # New Journey look rules moved off their defaults
 	if int(d.get("eaves", 0)) > 0:
 		tag += "|e"                                  # no lawn under the eaves (VoxelCraft._no_lawn)
+	if int(d.get("grain", 0)) > 0:
+		tag += "|g"                                  # boards and washed walls in long tones, not speckled (WallGrain)
 	if String(d.get("state", "")) != "":
 		tag += "|s:%s" % String(d["state"])           # a burnt shell in a sacked quarter (SETTLEMENTS.md 21)
 	return tag
@@ -121,6 +124,8 @@ func _grow(i: int) -> void:
 			if not coarse.is_empty():
 				pf["coarse"] = coarse
 			pf["far_tried"] = true
+	elif _DressProps.has(String(st["type"])):      # a place's own small pieces, where one stands by itself and not in a town's dressing (net poles on a quay)
+		pf = _DressProps.build(craft, String(st["type"]), int(st["seed"]))
 	else:
 		pf = craft.build_prop(String(st["type"]), int(st["seed"]), int(st.get("rooms", 0)))
 	pf["grow_ms"] = Time.get_ticks_msec() - t0

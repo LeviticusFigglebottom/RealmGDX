@@ -70,6 +70,9 @@ func _seed(seed: int, session: ValleySession) -> void:
 	_ok(_at(vw, session, "hamlet_does_not_exist") == Vector3.INF, "seed %d: an unknown place falls back to Belorgard" % seed)
 	for rec: Dictionary in d.settlement_recs:
 		var hid := String(rec["hamlet_id"])
+		if rec.has("of"):                       # a hamlet of a village's parish has no bed: no journey is offered it
+			_ok(String(SettlementPlanner.start_record(d, "any").get("hamlet_id", "")) != hid, "seed %d: a journey does not begin in %s, which has no inn" % [seed, hid])
+			continue
 		var p := _at(vw, session, hid)
 		var arr: Vector2 = rec["arrival"]
 		var ground := d.sample_height(p.x, p.z)

@@ -208,7 +208,7 @@ static func reduce_settlements(settlements: Array) -> Array:
 		var d: Dictionary = s
 		if bool(d.get("founded_by_player", false)):
 			continue                             # lane DG: a place he built himself is already in the country; the plan stays the journey's
-		out.append({
+		var row := {
 			"id": int(d.get("id", 0)),
 			"name": String(d.get("name", "")),
 			"x": int(d.get("x", 0)),
@@ -216,9 +216,50 @@ static func reduce_settlements(settlements: Array) -> Array:
 			"population": int(d.get("population", 0)),
 			"tier": int(d.get("tier", 0)),
 			"culture": String(d.get("culture", "")),
-		})
+		}
+		for word: String in RULERS:                       # (only with_rulers says them)
+			if bool(d.get(word, false)):
+				row[word] = true
+		if String(d.get("founded_for", "")) != "":
+			row["founded_for"] = String(d["founded_for"])
+		if bool(d.get("seat", false)):
+			row["realm_share"] = snappedf(float(d.get("realm_share", 0.0)), 0.001)
+		out.append(row)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
 	return out
+
+
+const RULERS: Array[String] = ["seat", "own"]
+const FOUNDED: Array[String] = ["", "fields", "pasture", "woods", "quarry", "mine", "harbour", "crossroads"]      # the Chronicle's FoundReason, in its order
+
+## The Chronicle's rows with a word more, for a journey whose country has a realm's seat in it (RegionSwitch.TOWNED): `seat`, a living
+## realm is ruled from there; `own`, it answers to the realm of the journey's home; `founded_for`, why people settled there. Any other journey's rows are as they came.
+static func with_rulers(rows: Array, chronicle: Object, focus: int, rev: int) -> Array:
+	if rev < RegionSwitch.TOWNED or chronicle == null or not chronicle.has_method(&"get_realms"):
+		return rows
+	var capitals := {}
+	for rm: Dictionary in chronicle.call(&"get_realms"):
+		if bool(rm.get("alive", false)) and int(rm.get("capital", 0)) != 0:
+			capitals[int(rm["capital"])] = int(rm["id"])
+	var places := {}                                    # realm -> how many places answer to it
+	var most := 1
+	for r0: Dictionary in rows:
+		var of := int(r0.get("owner", 0))
+		if of != 0:
+			places[of] = int(places.get(of, 0)) + 1
+			most = maxi(most, int(places[of]))
+	var home := 0
+	for r: Dictionary in rows:
+		if int(r.get("id", 0)) == focus:
+			home = int(r.get("owner", 0))
+	return rows.map(func(r2: Dictionary) -> Dictionary:
+		var out := r2.duplicate()
+		var owner := int(r2.get("owner", 0))
+		out["seat"] = owner != 0 and int(capitals.get(int(r2.get("id", 0)), 0)) == owner
+		out["own"] = owner != 0 and owner == home
+		out["realm_share"] = float(places.get(owner, 0)) / float(most)      # how large its realm is beside the largest
+		out["founded_for"] = FOUNDED[clampi(int(r2.get("founding_reason", 0)), 0, FOUNDED.size() - 1)]
+		return out)
 
 
 ## Six made-up settlement records for tools and tests that have no Chronicle at hand.
@@ -256,6 +297,8 @@ static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, o
 		rules = laid_over(rules as Dictionary, (wide as Dictionary)["rules"])
 	if country_rev >= RegionSwitch.QUARTERED or Quarter.tool_on and country_rev >= RegionSwitch.GROUNDED:
 		rules = laid_over(rules as Dictionary, Quarter.region())
+	if country_rev >= RegionSwitch.TOWNED:
+		rules = laid_over(rules as Dictionary, Quarter.region("region_towns"))
 	var basin: Variant = DataRoot.load_json(BASIN_REL)
 	if not (basin is Dictionary):
 		return {"error": "missing %s" % DataRoot.path(BASIN_REL)}

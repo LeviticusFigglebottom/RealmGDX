@@ -81,7 +81,8 @@ static func _has(rec: Dictionary, cast: Dictionary, kinds: Array) -> String:
 
 
 ## Who can be spared: grown, without a trade or an office, not the one who fetches the water nor the first on the land nor him with the lantern; the least needed there first.
-static func can_go(cast: Dictionary, ctx: Dictionary) -> Array:
+## `kept`: the beasts are kept in mind too, so that never all who tend them are on the road at once (a hamlet of a quarter, Quarter.KEY).
+static func can_go(cast: Dictionary, ctx: Dictionary, kept := false) -> Array:
 	var out: Array = []
 	var folk: Array = cast["residents"]
 	for ri in folk.size():
@@ -95,6 +96,8 @@ static func can_go(cast: Dictionary, ctx: Dictionary) -> Array:
 	if out.is_empty():                        # so small a place: whoever keeps a house goes, and it is shut that day
 		for id2: String in (ctx["water"] as Dictionary):
 			if String(ctx["lantern"]) == id2:
+				continue
+			if kept and int((ctx["tends"] as Dictionary).get(id2, 1)) == 0:      # whoever has the first herd stays with it
 				continue
 			out.append([0.0, id2])
 	out.sort()
@@ -115,7 +118,7 @@ static func rows(n: Dictionary, recs: Array, casts: Array, i: int, ctx: Dictiona
 	if hw.size() > 1 and length(hw) <= float(c["most_m"]):
 		ways.append([length(hw), HOME, hw])
 	ways.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]) or (float(a[0]) == float(b[0]) and int(a[1]) < int(b[1])))
-	var who := can_go(casts[i], ctx)
+	var who := can_go(casts[i], ctx, not (mine.get("quarters", []) as Array).is_empty())
 	var out: Array = []
 	if who.is_empty():
 		return out

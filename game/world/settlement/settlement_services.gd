@@ -455,6 +455,9 @@ static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Ob
 	var siege: Dictionary = surfaces.siege_press.get(sid, {})      # cloud U: a town under siege sells dear, and little (ValleySiege)
 	for g: StringName in ValleySurfaces.BASE_PRICES:
 		mult[g] = int(round(float(board.get(String(g), pr.get(String(g), 1.0))) * ValleyWeSeasons.worth(sky, String(g)) * ValleySiege.press_on(surfaces, sid, String(g)) * float(ValleySurfaces.BP)))
+		var base := int(ValleySurfaces.BASE_PRICES[g])
+		if chronicle == null and not (rec.get("quarters", []) as Array).is_empty() and base * int(mult[g]) / ValleySurfaces.BP == base:      # its own price, not Belorgard's to the copper
+			mult[g] = ValleySurfaces.BP * (base + 1) / base + 1 if RealmRng.hash_string("%s %s" % [rec["id"], g]) % 2 == 0 else ValleySurfaces.BP * (base - 1) / base + 1
 		stock[g] = int(cf.get("stock_own", 30)) if String(g) in own else int(cf.get("stock_other", 4))
 		if String(g) == String(LandWorth.cfg().get("luxury", "")):      # cloud CT: fine things come a few at a time, wherever they are cheap
 			stock[g] = mini(int(stock[g]), int(cf.get("stock_luxury", 3)))

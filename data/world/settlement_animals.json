@@ -53,6 +53,10 @@
      "pen": {"at": "piece", "piece": "tree_ring", "offset": [0.0, 0.0], "radius_m": 3.5, "avoid": [[0.0, 0.0, 1.2]]}},
     {"id": "home_cat", "when": {"trade": ["grain", "cloth", "timber", "stone", "iron", "trade"]}, "species": "cat", "n": [1, 1], "coats": ["ginger", "tabby", "black"], "habit": "yard_cat",
      "pen": {"at": "beside", "of": ["role:home"], "radius_m": 2.5, "per": 1}},
-    {"id": "green_goats", "when": {"core": true}, "species": "goat", "n": [2, 3], "coats": ["buff", "brown", "buff"], "habit": "pen_flock", "pen": {"at": "piece", "piece": "hay_rick_and_wain", "offset": [0, 0], "radius_m": 6.0}}
+    {"id": "green_goats", "when": {"core": true}, "species": "goat", "n": [2, 3], "coats": ["buff", "brown", "buff"], "habit": "pen_flock", "pen": {"at": "piece", "piece": "hay_rick_and_wain", "offset": [0, 0], "radius_m": 6.0}},
+    {"id": "yard_sheep", "when": {"trade": ["cloth"], "quartered": true}, "else": true, "species": "sheep", "n": [3, 5], "coats": ["cream", "grey", "cream", "black", "cream"], "habit": "pen_flock",
+     "pen": {"at": "behind", "of": ["role:home"], "radius_m": 3.4, "per": 1}},
+    {"id": "yard_oxen", "when": {"trade": ["grain"], "quartered": true}, "else": true, "species": "cow", "n": [1, 2], "coats": ["red", "dun", "pied"], "habit": "pen_cattle",
+     "pen": {"at": "behind", "of": ["barn", "granary", "role:home"], "radius_m": 3.6, "per": 1}}
   ]
 }

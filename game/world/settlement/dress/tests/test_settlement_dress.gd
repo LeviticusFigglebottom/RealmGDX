@@ -222,10 +222,9 @@ func _run() -> void:
 	_ok(not has_inn or _caught(f, "no hitching rail"), "planted: an inn without its rail is named")
 	# ---- 4 the planner's cells
 	var plain := RegionDesign.new()
-	SettlementDress._doc = {}
-	SettlementDress._doc_key = DataRoot.path(SettlementDress.DATA_REL)      # the dressing off: the planner alone
+	SettlementDress.tool_bare = true      # the dressing off: the planner alone
 	plain.setup(bel, 1, D.make_plan(1, [], 0, {}), true)
-	SettlementDress._doc_key = ""
+	SettlementDress.tool_bare = false
 	var same := plain.site_pads.size() <= d1.site_pads.size()
 	var moved := 0
 	var checked := 0

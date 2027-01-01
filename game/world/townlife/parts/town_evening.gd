@@ -371,6 +371,9 @@ static func door_rows(host: Node, building: String) -> Array:
 static func has_beds(host: Node, building: String) -> bool:
 	var tl := _life(host)
 	var biz := _business(tl, host, building)
+	var tw := _town(host, String(biz["sid"])) if not biz.is_empty() else null
+	if tw != null and bool(_building(tw, building).get("let", false)):
+		return TownLife.planted != "two_prices"      # a bed let in somebody's house: the host's own row and price (TownDuties "bed")
 	return not biz.is_empty() and TownLife.planted != "two_prices" and not tl._beds(host, biz, tl.state_of(host, biz), tl.crises_at(host, String(biz["sid"]))).is_empty()
 
 
@@ -767,7 +770,7 @@ func roads(tl: TownLife, lv: Node, tw: SettlementCrowd.Town) -> Array:
 		if HamletBook.open(run) and String(run["state"]) != "asked":
 			out.append({"id": "here:" + String(run["hid"]), "kind": "matter_here", "args": {"hint": HamletBook.hint(run)}, "place": "", "pos": ValleyHamlets._workhouse(tw.rec, run)["at"]})
 		for t: SettlementCrowd.Town in near.slice(0, 3):
-			var m := HamletBook.matter_of_trade(String(t.rec["trade"]))
+			var m := HamletBook.matter_of_place(t.rec)
 			if not m.is_empty() and String(hb.run_of(slot, String(t.rec["hamlet_id"])).get("state", "posted")) == "posted":
 				out.append({"id": "there:" + String(t.rec["hamlet_id"]), "kind": "matter_there", "args": {"village": t.rec["name"], "dir": _dir(c, t.rec["pos"]), "breath": m["breath"]},
 					"place": String(t.rec["name"]), "pos": t.rec.get("arrival", t.rec["pos"])})

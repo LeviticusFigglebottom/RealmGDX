@@ -71,6 +71,7 @@ func _run() -> void:
 	_same(ids, plans)
 	_ways_and_things(ids, plans)
 	_worlds()
+	_ways()
 	_heard(ids, plans)
 	_planted(plans[ids[0]], built_first)
 	print("SUMMARY: %d/%d PASS, %d FAIL, %.1f s" % [_pass, _pass + _fail, _fail, (Time.get_ticks_msec() - _t0) / 1000.0])
@@ -205,6 +206,54 @@ func _worlds() -> void:
 		for i2 in 5:
 			moved += int(c.get("w%d_%d" % [ws2, i2], "") != part.get("w%d_%d" % [ws2, i2], ""))
 	_ok(twice == 0 and moved == 0 and stood.size() == SitePreset.ids().size(), "P6c", "sixty worlds of nine mouths: never two of one, a later site never changes an earlier one's, every one stands somewhere", str(stood))
+
+
+## From number 5 on the near dungeons are the easy ones; a plan without ways is dealt as ever.
+func _ways() -> void:
+	var knobs := DungeonRoster.resolve_knobs({})
+	var near := 0.0
+	var far := 0.0
+	var strong := 0
+	var bad: Array = []
+	var bare := 0
+	for ws in range(1, 13):
+		var region: Dictionary = RegionPlanner.plan(RegionPlanInputs.build(ws, RegionPlanInputs.demo_settlements(), 0, {}))
+		var was := SiteDungeonRoster.from_region_plan(region, knobs)
+		var told := region.duplicate(true)
+		SiteDungeonRoster.tell_ways(told)
+		var r := SiteDungeonRoster.from_region_plan(told, knobs)
+		var recs: Array = (r.records_by_site_id as Dictionary).values()
+		recs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("way_rank", -1)) < int(b.get("way_rank", -1)))
+		var drawn: Array = (was.records_by_site_id as Dictionary).values().map(func(x: Dictionary) -> int: return int(x.tier))
+		var dealt: Array = recs.map(func(x: Dictionary) -> int: return int(x.tier))
+		drawn.sort()
+		var sorted := dealt.duplicate()
+		sorted.sort()
+		if drawn != sorted:
+			bad.append("world %d: other tiers than were drawn" % ws)
+		bare += int((was.records_by_site_id as Dictionary).values().any(func(x: Dictionary) -> bool: return x.has("way_rank")))
+		var last := -9
+		for i in recs.size():
+			var t := int((r.plans_by_site_id[String(recs[i].site_id)] as Dictionary).tier)
+			if t >= SitePreset.STRONG:
+				strong += 1
+				if i * 2 < recs.size() or i - last <= SitePreset.STRONG_APART:
+					bad.append("world %d: a tier %d as number %d of %d by the way, the last strong one number %d" % [ws, t, i + 1, recs.size(), last + 1])
+				last = i
+			if i * 2 < recs.size():
+				near += float(dealt[i])
+			else:
+				far += float(dealt[i])
+	_ok(bad.is_empty() and strong > 0, "P6d", "twelve worlds dealt by the way from home: the tiers drawn, no strong place in the nearer half, no two together", "%d strong; %s" % [strong, str(bad.slice(0, 4))])
+	_ok(far > near * 1.3 and bare == 0, "P6e", "the far half is the deeper one, and a plan without ways is dealt as ever", "near %.0f far %.0f" % [near, far])
+	var D := SitePreset.doc("drowned_choir")
+	var rec := SiteDungeonRecord.from_dict({poi = "sunken_temple", tier = 3, biome = "mixed_forest"})
+	var as_ever := SitePreset.fit(D, rec)
+	rec["way_of"] = 12
+	rec["way_rank"] = 5
+	var at_near := SitePreset.fit(D, rec)
+	rec["way_rank"] = 6
+	_ok(as_ever > 0.0 and at_near == 0.0 and SitePreset.fit(D, rec) == as_ever, "P6f", "planted: the sixth of twelve by the way never takes the strong place, the seventh may")
 
 
 ## [most of one preset, laid, generated] of a roster; what does not fit goes to `bad`.

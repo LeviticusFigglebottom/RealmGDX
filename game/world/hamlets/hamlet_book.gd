@@ -65,6 +65,11 @@ static func matter_of_trade(trade: String) -> Dictionary:
 	return {}
 
 
+## The matter of one place: its trade's, unless another place of the country that lives by the same has it (SettlementPlanner.plan_all).
+static func matter_of_place(rec: Dictionary) -> Dictionary:
+	return {} if bool(rec.get("matter_told", false)) else matter_of_trade(String(rec["trade"]))
+
+
 static func def(run: Dictionary) -> Dictionary:
 	return matter(String(run.get("matter", "")))
 
@@ -192,7 +197,7 @@ func begin(slot: int, ctx: Dictionary) -> Dictionary:
 	var have := run_of(slot, hid)
 	if not have.is_empty():
 		return have
-	var m := matter_of_trade(String(rec["trade"]))
+	var m := matter_of_place(rec)
 	var other: Dictionary = ctx.get("other", {})
 	var place: Dictionary = ctx.get("place", {})
 	if m.is_empty() or other.is_empty() or place.is_empty() or planted_nothing:

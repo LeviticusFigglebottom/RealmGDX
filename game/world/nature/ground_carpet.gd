@@ -25,6 +25,9 @@ const RINGS := {"near": 40.0, "mid": 68.0, "far": 90.0}   # a cell is made when 
 const HEAVY := ["fern", "bracken", "bluebell", "bramble", "heather"]
 const SNOW_TUFTS := 0.10                      # of the tufts of a meadow under snow so many still stand out of it
 const STRAW := Color(0.27, 0.215, 0.11)      # their colour (linear, as the ground's)  # theme-lint: ok (dry grass over snow)
+const SHEEP_M := 240.0         # a town's flocks go so far out along its roads,
+const SHEEP_BY_M := 26.0       # and so far to either side
+const DRY_NOT := ["reed", "cattail", "papyrus", "sedge", "flag_iris", "horsetail"]      # reeds of a drained town's ground
 const VILLAGE := ["daisy", "buttercup", "clover", "poppy", "dock", "nettle", "yarrow", "reed", "cattail", "sedge", "moss", "fern"]
 const LITE_FROM := Vector2(19.0, 27.0)       # these kinds are drawn by their light mesh beyond this, the full one within
 const KEEP_M := 14.0
@@ -248,7 +251,7 @@ func _process(dt: float) -> void:
 				of_land.dress_plants(_mat)
 				var ground: ShaderMaterial = region.get(&"_page_mat") if is_instance_valid(region) else null
 				if ground != null:               # the pools it paints in a fen's hollows end by a way, so the plants must know the ways too
-					for map: StringName in [&"shown_map", &"cover_map", &"shown_rect"]:
+					for map: StringName in [&"shown_map", &"cover_map", &"shown_rect", &"drained"]:
 						_mat.set_shader_parameter(map, ground.get_shader_parameter(map))
 	if bloom != null and overworld != null:
 		bloom.tick(dt, [(overworld.call(&"home_ground_material") if overworld.has_method(&"home_ground_material") else overworld.terrain_material()), region.get(&"_page_mat") if is_instance_valid(region) else null])
@@ -676,6 +679,15 @@ func _node(kind: String) -> Dictionary:
 
 
 ## Whether a kind may stand in the pools a wet land's ground paints in its hollows (shaders/include/ground_pool.gdshaderinc).
+## Whether a town's flocks keep the grass down at `p` (number 5 on): all of its ground, and a strip along the roads that come to it.
+static func kept_short(design: RegionDesign, p: Vector2) -> bool:
+	for tw: Vector4 in design.drained():
+		var off := Vector2(tw.x, tw.y).distance_to(p) - tw.z
+		if tw.z > 0.0 and off < SHEEP_M and (off < 0.0 or design._query_road_info(p.x, p.y).x < SHEEP_BY_M):
+			return true
+	return false
+
+
 func wet_feet(kind: String) -> bool:
 	return wade.has(kind) or afloat.has(kind)
 
@@ -1093,11 +1105,18 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	# view has the most to draw already, and each kind of plant is a draw.
 	var grazed := false
 	var village := false
+	var town := false
 	if not home and is_instance_valid(design):
 		for rec: Dictionary in design.settlement_recs:
 			var ds := (rec["pos"] as Vector2).distance_to(rect.get_center()) - float(rec.get("radius", 40.0))
 			grazed = grazed or ds < 6.0
 			village = village or ds < 36.0
+		# Round a town its sheep graze: within its line, and to either side of the roads that come to it, so that whoever comes over the
+		# rise sees the town and not the grass before his eyes. What wants wet feet grows in no garden there.
+		if kept_short(design, rect.get_center()):
+			town = true
+			grazed = true
+			village = true
 	elif home:
 		grazed = rect.get_center().length() < F.TOWN_R + 6.0
 		village = rect.get_center().length() < F.TOWN_R + 36.0
@@ -1290,6 +1309,8 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					sy = maxf(sy, (deep + SHOW_M) / float(can[1]))
 					if sy > STRETCH:
 						continue
+			elif town and DRY_NOT.has(kind):
+				continue
 			# Where the ground is white only what stands over snow is seen, and here and there a tuft of straw.
 			var straw := false
 			if snowy and hr.x > look.snow_from and look.snow_at(x, hr.x, z, mat * 4 + 1) > lerpf(0.25, 0.5, rnd):

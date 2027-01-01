@@ -467,7 +467,31 @@ func _pad_check(f: RegionPageField, design: RegionDesign) -> Vector2i:
 	var bad := 0
 	var n := 0
 	var r := RegionGrid.page_rect(f.page)
+	# A place of quarters follows its land; level is the ground of each of its houses.
+	var laid := {}
+	for rec: Dictionary in design.settlement_recs:
+		if (rec.get("quarters", []) as Array).is_empty():
+			continue
+		laid[String(rec["hamlet_id"])] = true
+		for b: Dictionary in rec["buildings"]:
+			var at: Vector2 = b["pos"]
+			var half := SettlementPlanner.own_half(b) - Vector2(0.75, 0.75)
+			if RegionGrid.rect_distance(r, at.x, at.y) > half.length():
+				continue
+			var y := int(round(float(b["y"]) * 4.0))
+			var reach := half.length()
+			for hj in range(int(floor((at.y - reach - r.position.y) * 4.0)), int(ceil((at.y + reach - r.position.y) * 4.0))):
+				for hi in range(int(floor((at.x - reach - r.position.x) * 4.0)), int(ceil((at.x + reach - r.position.x) * 4.0))):
+					if hi < 0 or hj < 0 or hi >= F.N or hj >= F.N:
+						continue
+					var d2 := Vector2((float(hi) + 0.5) * 0.25 + r.position.x, (float(hj) + 0.5) * 0.25 + r.position.y) - at
+					if absf(d2.dot(SettlementPlanner.in_world(b, Vector2(1, 0)))) > half.x or absf(d2.dot(SettlementPlanner.in_world(b, Vector2(0, 1)))) > half.y:
+						continue
+					n += 1
+					bad += int(f.cell_h(hi, hj) != y)
 	for h: Dictionary in design.hamlets:
+		if laid.has(String(h["id"])):
+			continue
 		var c: Vector2 = h["pos"]
 		var rad := float(h["radius_m"]) - 2.0
 		if RegionGrid.rect_distance(r, c.x, c.y) > rad:
@@ -524,6 +548,8 @@ func _water_check(f: RegionPageField) -> Vector3i:
 				if w - float(hi) * 0.25 > 0.5:
 					if not _at_falls(f, li, lj):     # a falls' lip pours over its face (landforms): meant
 						bank += 1
+						if bank <= 4:
+							print("     water %.2f m over a dry neighbour at (%.1f, %.1f)" % [w - float(hi) * 0.25, float(f.page.x) * RegionGrid.PAGE_M - RegionGrid.HALF + li * 0.5, float(f.page.y) * RegionGrid.PAGE_M - RegionGrid.HALF + lj * 0.5])
 	return Vector3i(floaty, bank, wet)
 
 
