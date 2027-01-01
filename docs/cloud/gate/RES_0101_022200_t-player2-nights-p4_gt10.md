@@ -4,6 +4,7 @@
 
 **Taken by GT10, 02:24 UTC: test_bed_at_the_bar, test_n_time_e2e, test_n_waking_e2e, test_n_rv_words_e2e, test_n_battle_rest_e2e, test_n_week_e2e.** What is not named here is free.
 test_n_week_e2e and test_n_battle_rest_e2e of 0101_023000_t-player2-skills-p4 are answered here: f5452c6ccb differs from eb1142ca43 by tests only.
+**test_n_time_e2e: the new beginning is the cause** (five rows red, TM03 to TM07; green with REALM_TEST_AS_BEFORE=1). **test_n_week_e2e: not the beginning** (the same five rows red both ways: WK01 three times, WK04, WK07).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
