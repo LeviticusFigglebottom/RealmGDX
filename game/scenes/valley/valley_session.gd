@@ -9,6 +9,7 @@ extends RefCounted
 ##   - QuestData + QuestDirector + PlayerQuestLog + ChronicleBook + NoticeFeed
 ## Strictly MULTIPLAYER_READY (docs/MULTIPLAYER_READY.md): ZERO player singletons; every action keyed by `player_slot: int`.
 
+const PlayerNames := preload("res://ui/kit/player_words.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _DataRoot = preload("res://core/data_root.gd")
 const _QuestData = preload("res://quests/quest_data.gd")
@@ -849,6 +850,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	if not ClassDB.class_exists(&"Chronicle"):
 		return {"ok": false, "error": "Chronicle GDExtension class is not registered"}
 
+	var lt := Time.get_ticks_usec()
 	preset_name = String(opts.get("preset", "old_empire"))
 	world_seed = int(opts.get("seed", 1))
 	jump_in_year = int(opts.get("jump_in_year", 2))
@@ -876,6 +878,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		if quest_data.load_all():
 			_quest_data_theme_id = theme_id
 
+	LoadTrace.add("boot.quest_data", lt)
+	lt = Time.get_ticks_usec()
 	var wizard_ch: Object = opts.get("chronicle") as Object if opts.get("chronicle") is Object else null
 	var wizard_hash := String(opts.get("chronicle_state_hash", ""))
 	var adopt_wizard := (
@@ -899,12 +903,16 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	var adopt_person := maxi(0, int(opts.get("adopt_person", 0)))
 	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
 
+	LoadTrace.add("boot.rules", lt)
+	lt = Time.get_ticks_usec()
 	_rebuild_subsystems(world_seed)
 	_JourneyKnobs.apply_climate(weather_sim, overrides)   # world.climate: the valley's weather (c-config)
 	if weather_sim != null and not overrides.is_empty() and weather_sim.has_method(&"apply_knobs"):
 		weather_sim.call(&"apply_knobs", overrides)
 	_rebuild_m9_m11_m13(world_seed)
 	surfaces.apply_knobs(overrides)                        # economy.trade_terms
+	LoadTrace.add("boot.subsystems", lt)
+	lt = Time.get_ticks_usec()
 	game_session.theme_id = theme_id
 	game_session.set_threads(threads)
 	if adopt_wizard:
@@ -914,6 +922,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		if not bool(cw.get("ok", false)):
 			return {"ok": false, "error": "Chronicle create_world failed: " + String(cw.get("error", ""))}
 		game_session.config_overrides = overrides.duplicate(true)
+	LoadTrace.add("boot.create_world", lt)
+	lt = Time.get_ticks_usec()
 	game_session.theme_id = theme_id
 	if not overrides.is_empty():
 		if m9_world != null:
@@ -936,10 +946,14 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 			post_m14.epoch.call(&"apply_knobs", overrides)
 	_JourneyKnobs.apply_progression(progression, overrides)   # player.skill_rate / perk_pace (c-config)
 
+	LoadTrace.add("boot.knobs", lt)
+	lt = Time.get_ticks_usec()
 	chronicle = game_session.chronicle
 	var replay_years := int(opts.get("history_years", jump_in_year))
 	if not adopt_wizard and replay_years > 0:
 		chronicle.call(&"run_years", replay_years)
+	LoadTrace.add("boot.years", lt)
+	lt = Time.get_ticks_usec()
 	if req_setl != 0 and not _settlement_exists(chronicle, req_setl):
 		push_warning("ValleySession: start settlement %d is not in this world; using the default hub" % req_setl)
 		req_setl = 0
@@ -955,6 +969,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	active_settlement_id = req_setl
 	if opts.get("country_rows") is Array:                # the numbers the menu planned this journey's country from
 		RegionLay.register(self).give_rows(RegionLay.key_of(world_seed, req_setl), opts["country_rows"])
+	LoadTrace.add("boot.pick", lt)
+	lt = Time.get_ticks_usec()
 	deeds = ValleyDeeds.new(self)
 	quest_board = ValleyQuestBoard.new(self)
 	if realm_watch != null:
@@ -964,6 +980,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	var rcol := RealmCollectors.of(self)
 	if rcol != null:
 		rcol.reset()  # lane M: a fresh world
+	LoadTrace.add("boot.deeds", lt)
+	lt = Time.get_ticks_usec()
 	structure_states.clear()
 	deed_history.clear()
 	slot_locations.clear()
@@ -975,6 +993,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	surfaces.market.settlement_id = StringName(valley_map.hub_hamlet().get("key", "hub_meadow"))
 	_wire_live_hooks()
 
+	LoadTrace.add("boot.map", lt)
+	lt = Time.get_ticks_usec()
 	# b-classes: a New Journey's character creator (SCHEMA.md 5) sets the lead slot's purse; other slots may bring
 	# their own in `creator_slots` {"<slot>": creator}.
 	var creators := _creators_from_opts(opts, join_slots)
@@ -989,6 +1009,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 			coin = int(((creators[sl] as Dictionary)["derived"] as Dictionary)["coin_cp"])
 		join_slot(sl, active_settlement_id, coin, adopt_person)
 
+	LoadTrace.add("boot.join", lt)
+	lt = Time.get_ticks_usec()
 	journey = {}
 	DelveSettings.stamp_journey(journey, overrides)   # cloud DB: the delve setting kept with the journey (a load has no overrides)
 	var opening_start := bool(opts.get("opening_start", false))
@@ -1015,6 +1037,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	elif bool(opts.get("advance_join_day", true)):
 		chronicle.call(&"advance_days", 1)
 
+	LoadTrace.add("boot.to_the_day", lt)
+	lt = Time.get_ticks_usec()
 	if opening_start or not bg_in.is_empty() or adopt_wizard or not creators.is_empty():
 		var lead_slot := int(join_slots[0]) if not join_slots.is_empty() else 0
 		var lead_pid := 0
@@ -1046,6 +1070,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		if not (JourneyExperiences.find(String(journey["experience"].get("id", ""))).get("own_business", []) as Array).is_empty():
 			journey["experience_business"] = ""      # a shop to be handed over (TownOwn.start_shop), once, on a fresh journey only
 
+	LoadTrace.add("boot.journey", lt)
+	lt = Time.get_ticks_usec()
 	if weather_sim != null:      # lane N: the season he chose is the season of the day he arrives
 		weather_sim.begin_at(int(chronicle.call(&"get_tick")))
 	sync_weather_to_world("", _current_chronicle_tick(), false)
@@ -1056,8 +1082,13 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	if req_weather != "" and req_weather != "auto":
 		set_weather_mode(req_weather)
 
+	LoadTrace.add("boot.weather", lt)
+	lt = Time.get_ticks_usec()
 	_apply_boot_creators(creators, int(join_slots[0]) if not join_slots.is_empty() else 0)
+	LoadTrace.add("boot.creators", lt)
+	lt = Time.get_ticks_usec()
 	sync_all()
+	LoadTrace.add("boot.sync_all", lt)
 	return {
 		"ok": true,
 		"seed": world_seed,
@@ -1992,6 +2023,8 @@ func ensure_boss_sim(player_slot: int = 0) -> BossEncounterSim:
 		if not boss_sim.is_slot_active(player_slot):
 			var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
 			boss_sim.join_slot(player_slot, pid, "Traveller %d" % player_slot)
+		if boss_sim.slots.get(player_slot) is Dictionary and String((boss_sim.slots[player_slot] as Dictionary).get("name", "")) == "Traveller %d" % player_slot:
+			(boss_sim.slots[player_slot] as Dictionary)["name"] = PlayerNames.name_for(player_slot)      # (the news of a slain lord says who it was)
 	return boss_sim
 
 
