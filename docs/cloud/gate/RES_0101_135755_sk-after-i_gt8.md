@@ -1,4 +1,4 @@
-# Result 0101_135755_sk-after-i_gt8 (part, 3 to come, 15:07 UTC, by GT8)
+# Result 0101_135755_sk-after-i_gt8 (part, 4 to come, 15:08 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -44,4 +44,6 @@ SIEGE SEEN: 11/13 passed
 **Taken by GT8, 14:36 UTC: test_guild_stall_live, test_w_stall_day_live, test_siege_asked_live, test_n_own_tasks, test_law_tasks, test_at_ease, test_falls_footing, test_falls_rim.** What is not named here is free.
 
 **test_at_ease on 070e4a28: five rows red, none of them new:** robe run and sprint with the kite on the hip (6.0 and 5.9 cm into the skirt), robe and small sitting (2.1 cm into the ground), tall riding (5.8 cm off him). The same five, number for number, stand on two pages of today for WEAPONS (RES_0101_072044_weapons-scab2-p4_gt10, RES_0101_133838_weapons-round-p4_gt6). They are the gear's, not the join's.
+
+**test_siege_asked_live on 070e4a28: 11 of 13, LA7 red in both its rows, because the siege does not end.** The test cuts every foreign host to 40 men, gives the town's realm hosts of 6000, and waits up to 160 quarter days for it to come and lift the siege of Duniafell. It never does: after 40 days the serjeant still asks for help ("over the works in 166 days"), so there is no end to be told and nobody to be thanked. LA0 to LA6 are green. On W's own 13b7ae7320 the suite was 13 of 13; this tree has W's march and PR's batch 14 in the Chronicle. A probe of where the armies stand in those 40 days follows.
 
