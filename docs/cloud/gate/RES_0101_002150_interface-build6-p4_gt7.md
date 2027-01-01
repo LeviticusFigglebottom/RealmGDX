@@ -4,6 +4,7 @@
 - **3 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **test_quests_integrated INT-SAV, two rows: a loaded journal does not hash as the one that was saved. Nothing of the player's is lost.** `PlayerQuestLog` reads a slot back with `"hinted": {}` always (line 742), while `ensure_slot` (line 60) makes a slot without that key, and `slot_hash` is taken over the whole slot. It came with fc997945c ("What is said once in a journey ..."); the newest build commit 44b075da4 has the same code. Mend, one line in `ensure_slot`: `"hinted": {},`. **A copy of 44b075da4 with that line: 64 of 64 green;** plain fab4e31a8 is 64 of 64 too (01:30 UTC).
+**test_map_country: CM16 (both rows) is red on plain fab4e31a8 with the same numbers, so old. CM13 is new on this branch:** at the first opening the column of words does not stand at the beginning of the chosen place ([false, 350]; on the base [true, 506]); the three openings after it do.
 
 ## Red
 - `test_quests_integrated` rc 1, 60 s, 0 SCRIPT ERROR, peak 3226 MB, 1 beside at start
