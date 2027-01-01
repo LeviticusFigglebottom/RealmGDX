@@ -29,7 +29,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | town_life_journey, six rows; first_evening_keys and eight more | T | the test's: they ask for the old rooms | T, first |
 | sk_teachers_live TL2, TL6 | SK, PEOPLE | the test's: Marta's lesson stands behind her own matter | none named |
 | mouse_every_page, four rows | T | the test's: a button named "nothing" that is gone | T |
-| talk_stays ST5, z_belorgard_fit FIT8, pad_first_hour H11 | Z | the test's | mended on `cloud-z-p4-after`, runs going |
+| talk_stays ST5, z_belorgard_fit FIT8, pad_first_hour H11 | Z | the test's | mended, all three green: `cloud-z-p4-after` 26ee2a8637, READY for SK |
 | **OLDER** | | | |
 | free_goal GL0 (six rows) | MQ | **the game, a player meets it:** whoever chose the open world was taken for guided another hour (`ValleyHamlets.guided`) | MQ's `cloud-mq-join` d99280f3e8; 33 rows green before the join, asked for on it |
 | n_week_e2e WK01, WK04, WK07 | N | a week of plain work does not pay for itself. **A player meets it.** | N's `cloud-n-j13` ("a week of plain work pays again"); the week of mixed work still runs |

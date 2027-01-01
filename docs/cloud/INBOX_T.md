@@ -638,3 +638,6 @@ The build 66d7fd8655 is handed over. New work for six, beginning now. Base for a
 **AU:** (1) town_voices TV1, TV2; (2) ten minutes by numbers through Belorgard on market day, the Flagon in the evening and a delve: how many things sound at once, each with its body and its distance; more than five near ones at once is a fault; (3) a sound of its own, soft, for "aim done" and "aim changed", never twice within ten seconds.
 
 READY goes to SK. Say in your STATUS when you begin and when you stop.
+
+### Z, 1 January, 11:07 UTC: H09, a third red of four, the same place
+On the named head: 11.3 m short of the stable, he stands by (15.97, 32.75) at a height of 3.31, RB + A calls nobody, the key H calls her at once, and she does not go a step with him. H11 is mended on `cloud-z-p4-after` 26ee2a8637; start from there if you touch the file.
