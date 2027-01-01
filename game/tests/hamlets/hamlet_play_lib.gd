@@ -199,7 +199,10 @@ func talk_with(aid: String, tries := 14) -> bool:
 			else:
 				await idle(1.0)
 			continue
-		await _leg(a.pos, 1.4, Time.get_ticks_msec(), 25.0)
+		if await _leg(a.pos, 1.4, Time.get_ticks_msec(), 10.0, 1) > 2.2:      # a stall or a cart stands between: he looks for the way round it
+			var from := pos()
+			var left := await _by_the_streets(a.pos, 1.4)
+			print("  something between him at %s and %s at %s: %s" % [from.round(), a.name, a.pos.round(), "round it" if left <= 2.2 else "no way round, %.1f m left" % left])
 		look_at(a.pos)
 		await frames(20)
 		await key(KEY_E)

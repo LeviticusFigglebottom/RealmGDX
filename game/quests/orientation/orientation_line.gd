@@ -560,8 +560,21 @@ func let_go(slot: int) -> bool:
 ## (ValleyErrands.asks). Why: in playtest 3 four people wanted something of a newcomer before he had a bed (Marta's coppers, her
 ## slate, "What You Left Behind" at her very door, a lead by the board), and he could follow none of it. One worry at a time:
 ## theirs come when Wilkin's matter is ended, refused or let go. What he goes and asks for himself is never held.
+## And for the evening he brought Wilkin home it is his still: a minute after her thanks another asked for him at the door.
 func holds_others(slot: int) -> bool:
-	return is_active(slot) and not planted_all_at_once
+	var since := home_for(slot)
+	return (is_active(slot) or since >= 0 and since < JUST_HOME_MIN) and not planted_all_at_once
+
+
+const JUST_HOME_MIN := 180              # so long nobody else wants anything of him
+const HOME_DAY_MIN := 1440              # and so long, when somebody does, it is one of them (OneVoice.held)
+
+## Game minutes since he brought Wilkin home, -1 when he has not.
+func home_for(slot: int) -> int:
+	var st: Dictionary = _slots.get(slot, {})
+	if String(st.get("status", "")) != ST_COMPLETE or int(st.get("finished_tick", -1)) < 0 or not ("home" in (st.get("rewarded", []) as Array)):
+		return -1
+	return maxi(-1, _tick() - int(st["finished_tick"]))
 
 
 static var planted_all_at_once := false      # tests: everybody at once, as it was

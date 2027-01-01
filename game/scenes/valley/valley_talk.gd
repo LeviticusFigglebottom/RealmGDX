@@ -930,9 +930,9 @@ func candidate(key: String) -> Dictionary:
 
 # ------------------------------------------------------------------ the portrait (TalkLens)
 
-func _sun() -> DirectionalLight3D:
+func _suns() -> Array:
 	var air: Variant = host.get("atmosphere_rig") if host != null else null
-	return air.get("sun_light") as DirectionalLight3D if air is Node else null
+	return [air.get("sun_light"), air.get("fill_light")] if air is Node else []
 
 
 func _speaker() -> Dictionary:

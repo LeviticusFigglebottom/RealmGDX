@@ -74,6 +74,31 @@ static func sent_first(lv: Node, slot: int, menu: Array) -> Array:
 	return his + rest
 
 
+const SENT_DEG := 25.0                     # as whoever has a meeting with him in a story (ValleyStories.MEET_FIRST_DEG)
+static var planted_as_anybody := false     # tests: as it was, the shop door behind her had the key
+
+
+## How far the one he was sent to goes before a fixed thing in the same line of his look (InteractPick's bias): she waits in the queue before a shop,
+## and the key was the shop's (test_hamlet_board HO6, one time in three). 0 for anybody else.
+static func sent_deg(lv: Node, slot: int, key: String) -> float:
+	return SENT_DEG if key != "" and not planted_as_anybody and key in sent_to(lv, slot) else 0.0
+
+
+## The keys of those to whom the followed quest sends him now: of a village's matter or errand, of a resident's errand.
+static func sent_to(lv: Node, slot: int) -> Array:
+	var e := tracked(lv, slot)
+	var qid := String(e.get("quest_id", ""))
+	if not qid.begins_with(HamletBook.QUEST):
+		return Where.people(lv, slot, e) if not e.is_empty() else []
+	var b := HamletBook.of(lv.get(&"session"))
+	var small := b.errand_by_quest(slot, qid) if b != null else {}
+	if not small.is_empty():
+		return [String(small["key"])]
+	var run := b.run_by_quest(slot, qid) if b != null else {}
+	var who := String(HamletBook.goal(run).get("who", "")) if not run.is_empty() and HamletBook.open(run) else ""
+	return [String(run["people"][who]["key"])] if who != "" and (run["people"] as Dictionary).has(who) else []
+
+
 ## With what the ids of the rows begin that belong to the quest `qid`.
 static func row_keys(qid: String) -> Array[String]:
 	if qid.begins_with(HamletBook.QUEST):

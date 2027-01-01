@@ -177,14 +177,20 @@ func _run() -> void:
 	p.v.living_clock.flush_jobs()
 	await p.frames(10)
 	var told := ""
+	var want := book2.named(String(a["text"])).trim_prefix("\"").left(40)
 	for hour in 4:
-		told = await _greet(String(a["who"]))
-		await p.close_all()
+		for again in 2:                                   # one thing at a time (TalkMenu): what else there is to say waits for the next talk
+			var st: Dictionary = p.v.session.quest_board.asked_state.get("0:" + id, {}) as Dictionary
+			print("  after %s days, %s: %s" % [a["days"], p.clock_str(), JSON.stringify(st).left(300)])
+			told += await _greet(String(a["who"]))
+			print("    they had to say: %s" % JSON.stringify((_talk().last_response.get("lines", []) as Array).map(func(l: Dictionary) -> Array: return [l.get("kind"), l.get("his", false), String(l.get("text", "")).left(70)])))
+			await p.close_all()
+			if told.contains(want):
+				break
 		if told != "":
 			break
 		p.v.living_clock.advance_minutes(150)             # not about just now
 		p.v.living_clock.flush_jobs()
 		await p.frames(10)
-	var want := book2.named(String(a["text"])).trim_prefix("\"").left(40)
 	_ok("EW3", told.contains(want), "days later it is named what he did", [a["who"], want, told.left(900)])
 	await p.finish()

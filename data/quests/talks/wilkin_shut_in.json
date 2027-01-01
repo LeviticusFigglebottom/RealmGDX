@@ -13,10 +13,16 @@
  "nodes": {
   "start": {
    "says": [
-    "Who's that? Say something!"
+    {
+     "say": "Who's that? Say something!",
+     "feel": "afraid"
+    }
    ],
    "again": [
-    "Is that you? Say it's you."
+    {
+     "say": "Is that you? Say it's you.",
+     "feel": "afraid"
+    }
    ],
    "rows": [
     {
@@ -26,13 +32,20 @@
       "yes == true"
      ],
      "answer": [
-      "Aunt Marta.",
-      "They tied a rope on me and said fetch the sword. Then somebody up there cut it. There are small things in the rooms, with knives.",
+      {
+       "say": "Aunt Marta.",
+       "feel": "relieved"
+      },
+      {
+       "say": "They tied a rope on me and said fetch the sword. Then somebody up there cut it. There are small things in the rooms, with knives.",
+       "feel": "afraid"
+      },
       {
        "when": [
         "behind_door == true"
        ],
-       "say": "I put the bench against the door."
+       "say": "I put the bench against the door.",
+       "feel": "afraid"
       }
      ]
     },
@@ -43,13 +56,20 @@
       "yes == false"
      ],
      "answer": [
-      "Is it still there? She'll skin me.",
-      "They tied a rope on me and said fetch the sword. Then somebody up there cut it. There are small things in the rooms, with knives.",
+      {
+       "say": "Is it still there? She'll skin me.",
+       "feel": "worried"
+      },
+      {
+       "say": "They tied a rope on me and said fetch the sword. Then somebody up there cut it. There are small things in the rooms, with knives.",
+       "feel": "afraid"
+      },
       {
        "when": [
         "behind_door == true"
        ],
-       "say": "I put the bench against the door."
+       "say": "I put the bench against the door.",
+       "feel": "afraid"
       }
      ]
     },
@@ -57,14 +77,20 @@
      "id": "oil",
      "say": "What did they want with the wagon?",
      "answer": [
-      "The oil. They left the salt standing. An old man came for it at night, with a handcart. Gorm was afraid of him. Gorm!"
+      {
+       "say": "The oil. They left the salt standing. An old man came for it at night, with a handcart. Gorm was afraid of him. Gorm!",
+       "feel": "worried"
+      }
      ]
     },
     {
      "id": "down",
      "say": "What is further down?",
      "answer": [
-      "The dead lord. I heard him walking. I wouldn't. But he does have a sword."
+      {
+       "say": "The dead lord. I heard him walking. I wouldn't. But he does have a sword.",
+       "feel": "afraid"
+      }
      ]
     },
     {
@@ -80,9 +106,13 @@
        "when": [
         "guard_dead == true"
        ],
-       "say": "You got him? The one outside? I've been listening to him breathe."
+       "say": "You got him? The one outside? I've been listening to him breathe.",
+       "feel": "relieved"
       },
-      "Then I'm running."
+      {
+       "say": "Then I'm running.",
+       "feel": "afraid"
+      }
      ]
     },
     {
@@ -94,7 +124,10 @@
      "once": false,
      "to": "start_wait",
      "answer": [
-      "I can hear them. I'll wait. You go first."
+      {
+       "say": "I can hear them. I'll wait. You go first.",
+       "feel": "afraid"
+      }
      ]
     }
    ]
@@ -102,7 +135,10 @@
   "start_wait": {
    "says": [],
    "again": [
-    "Is it clear now?"
+    {
+     "say": "Is it clear now?",
+     "feel": "afraid"
+    }
    ],
    "rows": [
     {
@@ -114,7 +150,10 @@
      "do": "send",
      "ends": true,
      "answer": [
-      "Then I'm running."
+      {
+       "say": "Then I'm running.",
+       "feel": "afraid"
+      }
      ]
     },
     {
@@ -126,21 +165,30 @@
      "once": false,
      "to": "start_wait",
      "answer": [
-      "I wasn't going anywhere."
+      {
+       "say": "I wasn't going anywhere.",
+       "feel": "weary"
+      }
      ]
     },
     {
      "id": "oil",
      "say": "What did they want with the wagon?",
      "answer": [
-      "The oil. They left the salt standing. An old man came for it at night, with a handcart. Gorm was afraid of him. Gorm!"
+      {
+       "say": "The oil. They left the salt standing. An old man came for it at night, with a handcart. Gorm was afraid of him. Gorm!",
+       "feel": "worried"
+      }
      ]
     },
     {
      "id": "down",
      "say": "What is further down?",
      "answer": [
-      "The dead lord. I heard him walking. I wouldn't. But he does have a sword."
+      {
+       "say": "The dead lord. I heard him walking. I wouldn't. But he does have a sword.",
+       "feel": "afraid"
+      }
      ]
     }
    ]
