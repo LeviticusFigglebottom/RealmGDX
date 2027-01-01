@@ -8,6 +8,8 @@ By the lead's order of 02:39 UTC, taken over because they had not begun: test_mo
 
 **test_mouse_every_page is green.** **test_map_country: 71 of 73; both reds are the CM16 I had on cf3875d6 already** (1231_233713_interface-build4-p4_gt9: older than b19345b2): Belorgard without its name at (450, 370), 1.5, and 16 names move on the smallest frame. Nothing of the trade window. The row "base fab4e31a" says whether batch 11 has it too.
 
+**Answer: batch 11 has CM16 already.** fab4e31a is red in the same rows with the same town and the same 16 names. It holds nothing of this build back that the base does not have; 9d6bd438 (30 December) was green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_mouse_every_page | 5ee154bc | pass | 648 | 5.1 | 0 |
