@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep2_gt8 (part, 22 to come, 23:52 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep2_gt8 (part, 22 to come, 23:57 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -21,6 +21,7 @@
 | test_w_craft_live | PASS | 0 | 232 | 0 | 1 |
 | test_walked_siege_journey | PASS | 0 | 210 | 0 | 1 |
 | test_we_road_ahead_e2e | PASS | 0 | 326 | 0 | 1 |
+| test_we_sickness_journey | **FAIL** | 1 | 420 | 0 | 1 |
 | test_wild_hunt_journey | PASS | 0 | 526 | 0 | 1 |
 
 **test_b5_second_theme_journey** (rc=0, 128 s)
@@ -149,6 +150,15 @@ SUMMARY 19/19
 **test_we_road_ahead_e2e** (rc=0, 326 s)
 ```
 WE ROAD AHEAD JOURNEY: 17/17 passed
+```
+
+**test_we_sickness_journey** (rc=1, 420 s)
+```
+FAIL SJ4 they step back and say so  [[0, []]]
+FAIL SJ5 after F9 he is as sick as he was  [["symptomatic", ""]]
+FAIL SJ5 the same people sick, and no second telling  [[{ "baker": 2002, "dain_copper": 2004, "wendel_marsh": 2003 }, { "baker": 2002, "dain_copper": 2004, "wendel_marsh": 2003 }, { "216172782113783844": 2000 }]]
+FAIL SJ6 the healer's draught cures him, at the price of the days  [0 paid, 10 on a plain day, card []]
+WE SICKNESS JOURNEY: 26/30 passed
 ```
 
 **test_wild_hunt_journey** (rc=0, 526 s)
