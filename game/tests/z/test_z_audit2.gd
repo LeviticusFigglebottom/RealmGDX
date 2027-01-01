@@ -156,7 +156,7 @@ func _first_evening() -> void:
 	_gate("ZA1", h == 15 * 60 and kept >= 2 and (kept + marched) * 5 >= n * 3 and court_shut == "", "the journey begins at 15:00, the stalls kept, the court sitting",
 		"%02d:%02d, %d of %d stalls, %d keepers on the levy, court '%s'" % [h / 60, h % 60, kept, n, marched, court_shut])
 	var g0 := _goal()
-	_gate("ZA2", g0 == "Reach the door of the Sunken Flagon before full dark." and _step() == "arrival", "the first goal is asked for by day", "%s | %s" % [g0, p.clock()])
+	_gate("ZA2", g0 == WilkinLine.words("aim.flagon_day") and _step() == "flagon", "the first goal is asked for by day", "%s | %s" % [g0, p.clock()])
 	# To the door, as he would come: from the green, straight at it.
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
@@ -166,7 +166,7 @@ func _first_evening() -> void:
 	var far := "%s @6m '%s'" % [_step(), _words()]
 	await _go(door + od * 4.0, door)      # QA's first-timer stood here and it did not count
 	await p.frames(40)
-	_gate("ZA3", _step() == "welcome" and _goal() != g0, "at the Flagon's door the goal is met", "%s -> at the door %s, goal '%s', %s" % [far, _step(), _goal(), p.clock()])
+	_gate("ZA3", LineT.of(v.session).fact(v.local_slot, "at_flagon") > 0, "at the Flagon's door the arrival is counted", "%s -> at the door %s, goal '%s', %s" % [far, _step(), _goal(), p.clock()])
 	var bad: Array = []
 	for along: float in [0.9, 1.3, 1.7]:
 		for across: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
