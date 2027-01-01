@@ -1024,6 +1024,20 @@ static func own_ground(st: Dictionary) -> Array[Rect2]:
 	return out
 
 
+## The houses of the country's places that reach into `r`, each [centre, half x, half z, axis x, axis z] on the ground: what a walker
+## without a body goes round (WalkRound).
+static func houses_in(design: RegionDesign, r: Rect2) -> Array:
+	var out := []
+	for rec: Dictionary in design.settlement_recs:
+		if not r.grow(float(rec.get("radius", 60.0)) + 40.0).has_point(rec["pos"]):
+			continue
+		for b: Dictionary in rec["buildings"]:
+			var h := SettlementPlanner.own_half(b)
+			if r.grow(h.length()).has_point(b["pos"]):
+				out.append([b["pos"], h.x, h.y, SettlementPlanner.in_world(b, Vector2(1, 0)), SettlementPlanner.in_world(b, Vector2(0, 1))])
+	return out
+
+
 # ------------------------------------------------------------------ craft (on a block's worker)
 
 ## The prefab of a part: grown once a world (from the craft job's disk cache when it has it) and shared. A second

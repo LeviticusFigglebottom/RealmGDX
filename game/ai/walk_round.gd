@@ -15,6 +15,8 @@ const TURNS := 6                   # so many times at most somebody lets another
 const OUT_MPS := 3.0               # somebody caught inside when a thing is put up comes out at this pace
 
 static var rock_fn := Callable()                 # op_lint: static ok, main thread only; (x, z) -> bool: rock stands over the ground (RegionPager.rock_at)
+static var country_fn := Callable()              # op_lint: static ok, main thread only; (Rect2) -> [[centre, half x, half z, axis x, axis z], ..]: the houses of the country's places there (RegionSites.houses_in)
+static var _places: Dictionary = {}              # op_lint: static ok, main thread only; a square of the country -> the TownNav of its houses, null where there is none
 static var on := true                            # tests: false = as it was, straight through
 static var _standing: Dictionary = {}            # op_lint: static ok, body instance id -> [centre, half x, half z, axis x, axis z]; main thread only: a body comes into the tree and leaves it there (a worker reaches the name alone)
 static var _doors: Dictionary = {}               # op_lint: static ok, body instance id -> the ground before its way in; as _standing
@@ -71,10 +73,43 @@ static func nav(at := Vector2.INF) -> TownNav:
 		sync(n)
 		if (at == Vector2.INF or n.is_home(at)) and (n.is_warm() or not n.warm(WARM_US)):
 			return n
+	var c := _country(at)
+	if c != null and (c.is_warm() or not c.warm(WARM_US)):
+		return c
 	if _bare == null:
 		_bare = TownNav.new()
 	sync(_bare)
 	return _bare
+
+
+const SQUARE_M := 48.0              # the country's houses are taken a square at a time, when somebody walks there ...
+const SQUARE_MORE_M := 40.0         # ... with those so far round it
+const SQUARES := 24                 # and so many squares are kept
+
+## The finder of the country's houses about `at`, or null. Any town of any world: the home town's own finder knows its houses alone.
+static func _country(at: Vector2) -> TownNav:
+	if not at.is_finite() or not country_fn.is_valid() or not on:
+		return null
+	var k := Vector2i((at / SQUARE_M).floor())
+	if not _places.has(k):
+		if _places.size() >= SQUARES:
+			_places.erase(_places.keys()[0])
+		var n: TownNav = null
+		for h: Array in country_fn.call(Rect2(Vector2(k) * SQUARE_M, Vector2.ONE * SQUARE_M).grow(SQUARE_MORE_M)):
+			if n == null:
+				n = TownNav.new()
+			n.add_box(h[0], h[1], h[2], h[3], h[4])
+		_places[k] = n
+	var got: TownNav = _places[k]
+	if got != null:
+		sync(got)
+	return got
+
+
+## Another country (RegionPager.setup): what was known of the last one's houses goes.
+static func country(houses: Callable) -> void:
+	country_fn = houses
+	_places.clear()
 
 
 ## Where the houses stand at `at`, asked also while the corners of the town are still being looked through: a way is found only with those,
@@ -85,7 +120,8 @@ static func walls(at: Vector2) -> TownNav:
 		sync(n)
 		if n.is_home(at):
 			return n
-	return nav(at)
+	var c := _country(at)
+	return c if c != null else nav(at)
 
 
 ## Gives `n` the register as it is now. True when that changed something.
@@ -94,7 +130,7 @@ static func sync(n: TownNav) -> bool:
 	var v := _version if on else -1
 	if int(_seen.get(id, 0)) == v:
 		return false
-	if _seen.size() > 8:
+	if _seen.size() > SQUARES * 2:
 		_seen.clear()
 	_seen[id] = v
 	return n.set_props(_standing.values() if on else [])

@@ -377,6 +377,7 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 		places.setup(design, seed_val, roadside)
 	stats["design_ms"] = design.setup_ms
 	WalkRound.rock_fn = rock_at
+	WalkRound.country(func(r: Rect2) -> Array: return RegionSites.houses_in(design, r))
 	for rec: Dictionary in design.settlement_recs:      # where each settlement stands, for whoever photographs them
 		print("region settlement %s \"%s\" at (%.0f, %.0f): %s, %s round %s, %d buildings, %s, %s" % [rec["hamlet_id"],
 			rec["name"], (rec["pos"] as Vector2).x, (rec["pos"] as Vector2).y, rec["trade"], rec["pattern"], rec["centre"],
