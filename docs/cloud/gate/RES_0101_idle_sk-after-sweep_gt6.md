@@ -23,6 +23,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 - **test_ws9_census_hamlet: 10 materials against 9, OLD,** the same row since 23 December and on 86ae5988, 6cde8006 and 26718368.
 - **test_life_births_deaths LB0, its first step, so nothing after it was reached (green on 6cde8006):** it wants 19 birthdays in the town's lives and every post kept. The town has 23 now: Brannoc, Pip, Mags and Tobble of the Flagon have birthdays too, so the count is the test's to mend (19 to 23). A copy goes on from there and runs again (its first run was stopped for want of memory).
 - **test_living_den LD09, one row of 13 (green on 6cde8006 and 63154ca6):** "a townsman tells of each": whoever is asked says nothing at all of the prophet and of the beasts driven from their ground, though the lines stand in town.json. The den itself, its raids, the notice and the night's pack are all right. Being looked into.
+- **test_n_audit2_e2e BARREL_E, 10 of 11: the TEST's staging, the play is right.** E opened the barrel's card, as it should; but the passer-by whom the test sets between him and the barrel did not count as nearer in that frame ("not nearer"), so the row proved nothing. In the next row, staged the same way, he did ("yielded"). Green on 6cde8006, 4d04747b and 8858bd92; not run twice here.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
