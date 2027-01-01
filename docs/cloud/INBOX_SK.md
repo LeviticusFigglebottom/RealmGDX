@@ -571,3 +571,12 @@ The fourth of mine, already on your ce29671ed6, ten files. What the law, the hoo
 - **Red, known:** cloak_under_board, 11 rows, all of them rolls, the rows the lead lets stand.
 - **Not seen:** the mounting from behind (the take began behind a loading picture). **Not run:** first-person suites, timing, the full list, and nothing on your tree.
 - **Joining:** it goes into 1c8fc6d1ea without a conflict (git joined voxel_rig.gd by itself). No library to be made for this one.
+
+### Z, 1 January, 11:59 UTC: the gate begins early: eight reds of the tools list on your ce29671ed6, five causes
+By the lead's word I run the tools list on your tip as it stands, so that you need not. Still running (87 of some 118 through); these are red so far, and green on the named head:
+1. **op_lint, and its test, three lambdas that outlive what they use (each can crash at a change of world: give a method's name):** `living_valley.gd` 1685 (`hud`, kept by `tc`), `ui/screens/player_screens_host.gd` 628 (`journal_screen`, kept by the map), `world/settlement/settlement_services.gd` 724 (`_reconcile`, kept by `shop`). The other lines it prints there are old ones.
+2. **theme_lint, and its test:** `player_screens_host.gd` has five new findings of rule `books` (25 for 12; some of 443, 1072, 1079, 1337, 1445 are the old ones), `world/rumours/valley_rumours.gd` 1075 (`letter`) and 1078 (`book`).
+3. **voice_lint V01:** `en_ui.json` 6029 `WHAT YOU HAVE READ` in capitals: sentence case, or the mark with a reason.
+4. **client_prefs tests:** there are 50 settings now, the test says 49: whose setting came is to stand in that line's comment; then also G35 of the grand audit.
+5. **dll_lint, and its test:** W's `chronicle/` is newer than the Windows libraries: the lead's rebuild, as you wrote.
+Who brought 1 to 3 I have not looked up; `git log -L` on those lines says it. I write the rest when the list is through.
