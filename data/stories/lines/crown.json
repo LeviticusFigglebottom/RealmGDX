@@ -9,7 +9,7 @@
     {"of": "plea:threat_wolves", "say": "You're the one who saw to the wolves. These ones have horses."},
     {"of": "village:eleven_sheep", "say": "You got to the bottom of eleven sheep, over in {there}. Good. I've a great many more to ask about."}]},
   "hook": {"call": "You there! Young knees! Here.", "town": ["Riders had the terrace flocks again. {elder} is at the Flagon with a paper about it, and won't be told to go home.", "My cousin's lost eleven sheep. The hall said it was sorry. You can't eat sorry.", "{elder}'s still on that bench. There's a queue to sign, and nobody to carry it."]},
-  "requires": ["realm"],
+  "requires": ["realm", "crowned"],
   "material": "forge_iron",
   "orphan": "torn",
   "args": {},

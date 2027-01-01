@@ -21,6 +21,7 @@ extends SceneTree
 ##        with a bad state or an unknown line is refused
 ##   SE11 a small matter he ended himself (a notice, a village's matter, an errand) brings the great line that comes of it, with the reason
 ##   SE12 a fight's end is told in its own words (why he was let live); SE13 a month on the town says how it has turned out, once
+##   SE18 the Crown is offered only where somebody wears one
 ##   SE17 the War is offered only while there is one
 ##   SE16 the raiders of the Crown are a realm truly at odds with his own, or masterless men
 ##   SE15 what he refused or put aside comes out without him ("goes_on")
@@ -174,6 +175,21 @@ func _a_month(snap: Dictionary, d0: int) -> void:
 		if heard[0] != "" or heard[1] == "" or String(heard[1]).contains("{") or heard[2] != "" or heard[3] != "":
 			bad.append([en, heard])
 	_gate("SE13", bad.is_empty(), "a month on the town says how each of the six ends has turned out, once", bad)
+
+
+## SE18: no question of a crown where nobody wears one (played on 1 January in a free city, whose clerk said "No crown here").
+func _crowned(snap: Dictionary) -> void:
+	var got := {}
+	for gov: String in ["monarchy", "chiefdom", "free_city", "council", "theocracy", "colony"]:
+		var sn: Dictionary = snap.duplicate(true)
+		sn.erase("_by_id")
+		StoryCast.realm_row(sn, int(sn["realm"]))["government"] = gov
+		StoryEngine.planted_any_rule = true
+		var old := StoryEngine.requires_met(sn, StoryEngine.line("crown"))
+		StoryEngine.planted_any_rule = false
+		got[gov] = [StoryEngine.requires_met(sn, StoryEngine.line("crown")), old]
+	_gate("SE18", got.values().all(func(g: Array) -> bool: return g[1]) and ["monarchy", "chiefdom"].all(func(g: String) -> bool: return got[g][0]) and ["free_city", "council", "theocracy", "colony"].all(func(g: String) -> bool: return not got[g][0]),
+		"the Crown is offered where somebody wears one; planted: everywhere", got)
 
 
 ## SE17: the War is offered while his realm is at war and at no other time (the lead, 1 January); a peace before he has signed takes the call back.
@@ -487,6 +503,7 @@ func _run() -> void:
 	_refused(snap, d0)
 	_at_odds(snap)
 	_war_waits(snap, d0)
+	_crowned(snap)
 
 	# ---- SE6 endings change the world; bounded
 	var e4 := StoryEngine.new()

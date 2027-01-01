@@ -212,6 +212,8 @@ const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "p
 ## Keys under which every string is a word: the args of a line, and why he goes on, by where he comes from ("because").
 const FREE_KEYS: Array[String] = ["args", "because"]
 
+const NO_CROWN: Array[String] = ["free_city", "council", "theocracy", "colony"]      # theme-lint: ok (the Chronicle's kinds of rule, not words shown)
+static var planted_any_rule := false       # tests: as it was, the Crown was played in a free city
 static var planted_old_call := false       # tests: as it was, the levy went on calling after the peace
 static var planted_stands_still := false   # tests: as it was, whatever he refused never happened
 static var planted_mute_fight := false      # tests: as it was, a fight ended in the same words everywhere
@@ -806,6 +808,9 @@ static func requires_met(snap: Dictionary, def: Dictionary) -> bool:
 		match String(t_v):
 			"realm":
 				if StoryCast.realm_row(snap, ours).is_empty():
+					return false
+			"crowned":                      # somebody wears a crown here: no free city, council, priests' rule or colony
+				if String(StoryCast.realm_row(snap, ours).get("government", "")) in NO_CROWN and not planted_any_rule:
 					return false
 			"enemy":
 				if StoryCast.enemy_realm(snap) == 0:
