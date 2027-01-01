@@ -6,7 +6,8 @@
 
 **test_n_fix_barrel_dog, test_hungry_night, test_key_as_told and test_inn_purse are green.**
 
-**test_n_tavern_e2e: still the card of the first line (GT6's cause, 02:57 UTC), and the new helper comes too late for it.** `LifeJourney._read_on` sends the card away after it has stood for 60 frames (READ_FRAMES); this suite's `_at` goes to the stage and presses at once, and `_do` waits 3 frames. So on the second evening it presses while "Go on" still holds every key, gets no song card ([]), and mockery, the remembered songs, the table and his own song follow from that. The same with REALM_TEST_AS_BEFORE=1, so not the hall. Cure: in the suite's `_at`, before `_press()`, wait while `ValleyOrientation.is_asking(v)` (the helper then ends it); the same in any suite that acts right after a step of time.
+**test_n_tavern_e2e: still the card of the first line (GT6's cause, 02:57 UTC), because the new helper is never connected here.** (Corrected 04:44 UTC; I had written that it came too late.) `_read_on` is connected in `LifeJourney.begin`, and this suite does not begin there: it has its journey from `_boot` in test_n_week_e2e.gd:461. Its log has no "(he reads the card, and goes on)" at all; test_life_regard, which begins by LifeJourney, has one. So from the second evening "Go on" holds every key to the end. The same with REALM_TEST_AS_BEFORE=1: not the hall.
+Cure: call the helper at the end of `_boot` too (it is static: `LJ._read_on(self, launcher)`). **The same `_boot` serves or is copied in fourteen suites of scenes/valley/n/tests:** angling, bread_eases, cold, fights, hands, home_inside, horse, hunt, mixed_week, month, orders, tavern, upland, week. Any of them that plays into a second evening can meet the card.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
