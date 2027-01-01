@@ -1,13 +1,42 @@
-# Result 0101_004150_worldgen-dun2-p4_gt3 (part, 2 to come, 01:18 UTC, by GT3)
+# Result 0101_004150_worldgen-dun2-p4_gt3 (part, 1 to come, 01:23 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try36-p4 @ b772f39d8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_db_mouths, test_site_presets.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_site_presets.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 
 ```
 
 **Every line, whole, of the runs that have ended:**
+
+test_db_mouths
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+  [PASS] MO1 the table has every entrance, size, tier and variant (34 ids)
+  [PASS] MO1 and is of today's pieces, whatever land and people they stand among (else run tools/bake_mouths.gd)
+  [PASS] F1 planted: a row one voxel out is caught
+  [PASS] MO7 of 88 kinds of place 19 promise an inside, and each has its mouth into its own kind
+  [PASS] F7 planted: a kind without the tag is caught
+  [PASS] F7 planted: a crypt whose row says mine is caught
+  [PASS] MO9 each of the fifteen stands in one of sixty countries (planted: a kind no land offers is missed) -- ["no_such_place"]
+  [PASS] MO2 157 mouths know what lies below them
+  [PASS] F2 planted: a mouth of another kind than its dungeon is caught
+  [FAIL] MO3 157 mouths, each with the piece of its own place -- ["seed 2: 3 of mouth|altar_ring/delve/3/temperate/wellfolk/v6|1066194854"]
+  [PASS] MO4 155 ways in are walked from the mouth to the foot of the stair
+  [PASS] F3 planted: land left uncut over a stair is caught
+  [PASS] F4 planted: a stair with its floor out is caught
+  [PASS] F5 planted: a mouth said to be at its forecourt only leaves him without a key at the foot of 39 stairs
+  [PASS] MO5 the prompt is at the mouth and at the foot of the stair, not on the road
+  [PASS] MO6 9 states of a place, each seen at its mouth
+  [PASS] F6 planted: a crate in the way in, and a thing nobody has drawn, are caught
+  [PASS] MO6 they change with the place, and are taken down when he is far -- [0, 2, 4, 4], wanted [0, 2, 4, 4], left 0
+  [PASS] MO8 1 bodies hold their mouth, each where its row says, in 20 seeds -- { "cliff_dwellings": 0.0 }
+  [PASS] F8 planted: a row a metre off its hook is caught
+  [PASS] MO8 a country laid out before has the entrance piece there still
+  [PASS] MO8 1 kinds of 1 stand in a country, 2 in all, no piece in them, the way out leads out -- []
+SUMMARY: 21/22 PASS, 1 FAIL
+```
 
 test_every_script_loads
 ```
@@ -81,10 +110,17 @@ DUN shattered_provinces:5:5 home hub n 40 | 452:t2(widows_light, site t1) 586:t1
 TOTAL { "sites": 934, "up": 9, "up_near": 0, "preset_up": 9, "journeys": 24, "row": 0 }
 ```
 
-3 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_db_mouths | **red** | 847 | 3.4 | 2 |
 | test_every_script_loads | PASS | 137 | 3.0 | 2 |
 | test_site_kept | PASS | 1852 | 3.8 | 2 |
 | zz_dun | PASS | 562 | 3.7 | 2 |
+
+test_db_mouths:
+```
+  [FAIL] MO3 157 mouths, each with the piece of its own place -- ["seed 2: 3 of mouth|altar_ring/delve/3/temperate/wellfolk/v6|1066194854"]
+SUMMARY: 21/22 PASS, 1 FAIL
+```
