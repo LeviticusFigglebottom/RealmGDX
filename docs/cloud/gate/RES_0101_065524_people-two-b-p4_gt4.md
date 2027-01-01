@@ -1,6 +1,8 @@
-# Result 0101_065524_people-two-b-p4_gt4 (part, 07:12 UTC, 2 to come)
+# Result 0101_065524_people-two-b-p4_gt4 (part, 07:13 UTC, 2 to come)
 - branch: claude/prod-people-p4-join; run on ba75789d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
+
+**test_talk_scenes on ba75789d: 34 of 36, both reds TS13,** the opening line waited for another story (`["b_call", true]`) and the second visit gave "b_call" where the line should lead. Both are what 935d14da changes (talk_scenes.gd `_leads`, and the row for the plant); it runs there, 0101_071025_people-three-p4.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
