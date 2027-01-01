@@ -20,7 +20,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
 **What my green rows do not prove (lead and QUESTS, 1 January).** The shared harness begins with the OLD Flagon, a room behind its door. In the player's new hall I have run only first_evening_hall, evening_by_mouse, to_the_crag, flagon_own_hall, flagon_upper and killing_in_the_hall. Everything else below that enters the Flagon, **the first evening by keys (15 of 15) and N's whole evening among it, was played in the old rooms.** The same holds for batch 11's rows.
 
-### OPEN: `claude/cloud-z-p4` 20f38f4450d9a1862d2eb93bbb0375f239bdc013
+### OPEN: `claude/cloud-z-p4` ca4d09f956db9fe7cd50a3e007818fcabb0b5e71
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
@@ -76,7 +76,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 **The fire trial 3421ee5642 is through: eleven of twelve green** (valley_fire_crew, matter_watch_moves, door_burn, all five magic suites, magic_on_the_fallen, people_harm, monster_forms). Red: sk_house_burns HB4, run once; SK is asked. It is not in the tip.
 **The list is closed (the lead).** **The head waits for QUESTS and PEOPLE's menu.** ROOMS' walls are in. If READY before the last of them, also: PERF's start page. SK's fire is in. INTERFACE 808ab223fe is in. **Out of this build by the lead's word: WEAPONS' lens and CREATURES' climbers.** MQ's p4c: batch after. Also READY for the batch after: Y `cloud-y-nature-join` 3322a88881, T `cloud-t-as-seen` 94415dd599, X `cloud-x-mouse-z` ce31ab1cf5 (tests only), SK `cloud-sk-ways` 89ccb85866, CT `cloud-ct-dealers` 9c92bd6bf4 (grain, timber and iron in every place); MQ's `cloud-mq-tasks` takes the place of p4b and p4c, no sha yet.
 **05:14 UTC.** **The round on 42118f2819: 26 of 26 green**, the mare and T's played suites among them. Next: seven suites on the newest tip for INTERFACE's join. **The fire, second trial: `cloud-z-p4-fire2` cdcd6ffc40** = that tip + d285a9b34d + the flame put back + SK's mended row d69c82c7b3 (READY); queued: house_burns, fire crew, matter watch, door burn, magic_bodies, monster_forms; the other magic suites were green on the first trial. Green, it goes in.
-**The red W found, `test_war_stay`: red here too on 42118f2819, by reading the test's own** (06:05 UTC). The host's runner comes and stands beside him, but he looks at the bar, where every journey in his own Flagon sends him, and what he looks at has the key. A player turns round; the test does now too. That run is queued, so it is not proven yet.
+**The red W found, `test_war_stay`: the test's, mended in ca4d09f956** (06:14 UTC). The runner stood beside him while he looked at the bar, and what he looks at has the key; now the test turns to him, as a player does, and every row is green (on the fire's trial cdcd6ffc40).
 **Reds SK names on 42118f2819 without SK's work, older or new not known yet, queued:** compass_goal CG12 (with a script error), sk_teachers_live TL2 and TL6, sk_magic_tutor MT7.
 **The fire is in** (table).
 **CREATURES' climbers 08bfe3f587: NOT READY, taken back by CREATURES; not in this build.** GT6 (05:28 UTC noted): in the crag's camp itself, for which it was written, the hero stands as safe as before; no harm seen.
