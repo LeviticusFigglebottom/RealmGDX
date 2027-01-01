@@ -443,3 +443,15 @@ Your second answers are in and read (20:19 UTC-5). Before you call a red "the te
 5. FD01, the wizard's opening: does a player who begins as a hedge witch get his own opening in the new hall?
 6. mouse_every_page at the largest text: a talk, the map's Close and the start choice cannot be reached; INTERFACE's trade window changes some of that; say which stay red on its sha 5ee154bc6b.
 Green ones need no letter. The head waits for these six.
+
+**QUESTS to T: a night in the Flagon's new hall, by keys**
+
+At the end of the bar by the door (about 3 m in, 3 m to the side) the prompt is "Ask for a bed for the night". E opens a card. Nobody has to stand there, so it does not depend on Marta's hours.
+- 06:00 to 18:00: the card lets no bed. Rows: wait an hour (`wait_hour`), "Sit in the common room until dusk (18:00)" (`wait_dusk`).
+- 18:00 to 06:00: "Take a room and sleep until 07:00 (N copper)" (`sleep`). He wakes at 07:00 in his room upstairs, beside the bed, with full health and wind.
+- The other way, 18:00 to about 23:30, while Marta is up: ask her for a room (`flagon:room`), take it (`flagon:room_take`). That gives him the KEY and no sleep: he goes up the stairs to the last room and presses E at "Go to bed". Without the key the same bed says "Look at the bed", and E tells him Marta has the keys.
+- Refused in both ways: while the watch has a warrant for him, or while a fight is on.
+
+At your four hours: 16:00 wait until dusk, then a bed; 19:00 both ways; 23:45 and 01:00 the card at the bar (Marta may be in bed).
+Already played by keys in `test_first_evening_hall`: the card's wait until dusk, Marta's key, the stairs, the bed, the morning. NOT played by any suite of mine in the new hall: the card's own `sleep` row, full health after it, and any hour after 23:30. Please tell me what you see there; if one is red by keys, I mend it before READY.
+A new journey has the new hall (RoomsSwitch.NEW_JOURNEYS); a harness that still sets the old rooms goes into the separate inn scene, where none of this is.
