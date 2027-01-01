@@ -132,7 +132,8 @@ struct alignas(64) Household {
     fxl wealth = 0; fx food = 0;
 };
 static_assert(offsetof(Household, head) + sizeof(EntityId) <= 64, "Household hot fields must fit one cache line");
-enum HouseholdFlag : u32 { HF_ALIVE = 1, HF_HOMELESS = 2 };
+enum HouseholdFlag : u32 { HF_ALIVE = 1, HF_HOMELESS = 2,
+    HF_WED = 4 };                       // can have children only for a wedding in a player's town (§20.23): no more are born in the town for it
 
 struct Settlement {
     EntityId id = 0; u32 flags = 0; Tick created = 0;

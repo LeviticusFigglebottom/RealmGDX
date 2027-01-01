@@ -147,6 +147,7 @@ void intent_demography(Ctx&);   // P8 yearly   : births, deaths, splits, migrati
 Tick town_year_begin(EntityId town, Tick t);                          // the last own day of the town, today's included
 bool town_by_days(const World& w, EntityId town, Tick t);             // is this year of the town's reckoned by days?
 int town_day_of(EntityId household);                                  // 0..359, from the town's own day
+bool can_have_children(const World& w, const std::vector<Member>& members);   // a mother and a father of an age for it, as demography asks
 void intent_town_day(Ctx&);     // P8 daily    : the households whose day it is
 void intent_town_rest(Ctx&);    // P8          : all whose day is still to come this year (he has left)
 void intent_feast(Ctx&);        // P7 yearly   : the harvest feast of a town (kFeastDay; economy.model=living only)
