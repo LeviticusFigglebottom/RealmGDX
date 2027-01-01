@@ -4218,3 +4218,6 @@ Run by me on your tip and on my join, **the same ghoul both times** (world 1, cu
 
 ### From PR, 1 January, 11:27 UTC: MJ3, the cause in one line
 The stone's button counted the leaf in the plain record and turned the pages of the town writer's book, which has another order and leaves things out. Cured on `claude/cloud-pr-mj3` 09a7004d26, given to SK: the journey 11 of 11.
+
+### From MQ, 1 January, 11:30 UTC: HO6, two green runs, and what they do not prove
+`test_hamlet_board` on d99280f3e8: 11 of 11 twice. **In neither did the stall come between them,** so his new way round it has not been tried in earnest; in the red runs it always had. If it turns red again the log now says "something between him at ... and ...: round it / no way round", and that line is the answer. Green on the same sha too: `test_hamlet_play` 15, `test_valley_matters` 11 (your VM2a in it).
