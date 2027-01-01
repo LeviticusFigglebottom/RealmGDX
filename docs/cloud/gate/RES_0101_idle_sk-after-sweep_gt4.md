@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 23:46 UTC, 65 to come)
-- branch: claude/cloud-sk-after; run on 070e4a28, cures; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 98 pass, 24 not green; SCRIPT ERROR 773
+# Result 0101_idle_sk-after-sweep_gt4 (part, 23:48 UTC, 64 to come)
+- branch: claude/cloud-sk-after; run on 070e4a28, cures, firstwords; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 99 pass, 24 not green; SCRIPT ERROR 773
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -150,6 +150,7 @@
 | probe: war_lose, whose first words | - | RED (exit 1) | 623 | 5.1 | 0 | - | 070e4a28 |
 | test_own_story_dark | - | PASS | 442 | 5.7 | 0 | - | 070e4a28 |
 | probe: own life noble, frames | - | PASS | 219 | 5.3 | 0 | - | 070e4a28 |
+| probe: war_lose with the cure, whose first words | - | PASS | 399 | 5.2 | 0 | - | firstwords |
 
 test_journey_continuity, the failing lines:
 ```
@@ -660,4 +661,74 @@ probe: own life noble, frames, the lines asked for:
 PROBE noble: first_keys 4.7 ms, the facts read once 89.4 ms; 3.9 frames a second while nobody has spoken yet
 ```
 
-To come: test_own_story_frontier, test_pack_country_e2e, test_pack_people_table, test_pack_swim_words, test_pad_creator, test_panel_models, test_phase_r0_ui_triage, test_place_materials, test_place_troubles, test_place_worth, test_places_voice, test_plot_crown, test_plot_expose, test_plot_join, test_plot_rope, test_plot_silent, test_plot_won, test_production_slice_models, test_q6_lent_arms, test_quest_old_history, test_quick_taps, test_quit_while_loading, test_region_defeat_wake, test_region_left_behind, test_release_flow_probe, test_resident_schedules, test_review_loot_provenance_text, test_review_props_travel, test_review_spell_refusal_text, test_review_spells_rebuild, test_ride_beats_running, test_road_ways, test_room_blueprints, test_ruler_war, test_score_voice, test_settled_line_valley, test_siege_host, test_siege_near, test_siege_own_town_faults, test_sink_chain, test_site_closed, test_site_content, test_site_secrets, test_sk_book, test_sk_bots, test_sk_finesse_keys, test_sk_lore, test_sk_magic_binding_balance, test_sk_magic_first_staff, test_sk_magic_knobs, test_sk_magic_knobs_live, test_sk_magic_lich, test_sk_magic_places, test_sk_magic_pouch, probe: war_lose with the cure, whose first words, probe: test_war_lose with the cure, probe: test_talk_scenes with the cure, probe: test_own_life with the cure, probe: test_own_life_unasked with the cure, probe: test_orientation_live with the cure, probe: own life beggar, frames, probe: own life ruler, frames, probe: own life noble with the cure, frames, probe: own life beggar with the cure, frames, probe: own life ruler with the cure, frames
+probe: war_lose with the cure, whose first words, the lines asked for:
+```
+PROBE frame: process 72.5 ms, physics 6.2 ms, nav 0.0 ms, fps 12, nodes 11962, physics objects 1, pairs 3; battle ticks 14, 0.12 ms each, worst 0.2 ms; time_scale 1.00
+PROBE 0 s real, sim 38.9 s, { "a": 0, "b": 0, "dead": 0, "fled": 0, "0": 6, "1": 21 } | In sight: 6 of our 174, 21 of their 590. Down or fled: 0 of ours, 0 of theirs | he at (-21.0, 3.0, -22.0)
+PROBE first_keys 21.0 ms; hero { "pos": (-20.6, 3.063769, -21.65), "fwd": (0.997599, 0.0, -0.069248) }
+PROBE doc example who marta_quillfeather: first_words 0.6 ms, owner 0.0 ms none; says {  }
+PROBE doc howe_berend who howe_berend: first_words 0.1 ms, owner 0.0 ms none; says {  }
+PROBE doc howe_berend_rest who howe_berend: first_words 0.1 ms, owner 0.0 ms none; says {  }
+PROBE doc howe_berend_slain who howe_berend: first_words 0.1 ms, owner 0.0 ms none; says {  }
+PROBE doc own_life who own_life_caller: first_words 7.7 ms, owner 0.0 ms res://scenes/valley/x/valley_own_life.gd; says { "scene": "own_life", "call": "You\'re awake, my liege. The
+PROBE doc own_life_after who own_life_caller: first_words 7.6 ms, owner 0.0 ms res://scenes/valley/x/valley_own_life.gd; says { "scene": "own_life", "call": "You\'re awake, my liege. The
+PROBE doc wilkin_aldric who ser_aldric: first_words 0.1 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_home_marta who marta_quillfeather: first_words 0.6 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_hurt_maud who maud_harrow: first_words 0.1 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_hurt_torwald who torwald_reed: first_words 0.1 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_marta who marta_quillfeather: first_words 0.6 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_marta_asks who marta_quillfeather: first_words 0.6 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_marta_crag who marta_quillfeather: first_words 0.6 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_marta_found who marta_quillfeather: first_words 0.6 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_marta_sergeant who marta_quillfeather: first_words 0.6 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_marta_watching who marta_quillfeather: first_words 0.6 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_maud who maud_harrow: first_words 0.1 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_shut_in who wilkin: first_words 0.3 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says { "scene": "wilkin_shut_in", "call": "Who\'s that?", "how": 
+PROBE live own_life 7.4 ms -> true, when 
+PROBE live own_life_again 3.8 ms -> true, when 
+PROBE cost 25.1 ms by 1 of res://scenes/valley/living_valley.gd _process
+PROBE cost 10.2 ms by 1 of res://scenes/valley/valley_hud.gd _process
+PROBE cost 1.9 ms by 1 of res://world/region/region_pager.gd _process
+PROBE cost 0.9 ms by 1 of res://actors/player/rig_actor.gd _physics_process
+PROBE cost 0.6 ms by 4 of  _process
+PROBE cost 0.4 ms by 1 of res://actors/player/player_controller.gd _process
+PROBE cost 0.2 ms by 1 of res://world/pois/bodies/poi_body_stand.gd _process
+PROBE cost 0.2 ms by 1 of res://scenes/valley/flagon_door.gd _process
+PROBE cost 0.2 ms by 1 of res://scenes/valley/n/valley_family.gd _physics_process
+PROBE frame: process 88.3 ms, physics 5.1 ms, nav 0.0 ms, fps 20, nodes 12178, physics objects 1, pairs 3; battle ticks 265, 0.14 ms each, worst 0.6 ms; time_scale 1.00
+PROBE 15 s real, sim 52.4 s, { "a": 0, "b": 0, "dead": 0, "fled": 0, "0": 6, "1": 21 } | In sight: 6 of our 174, 21 of their 590. Down or fled: 0 of ours, 0 of theirs | he at (-21.0, 3.0, -22.0)
+PROBE first_keys 22.8 ms; hero { "pos": (-20.6, 3.063769, -21.65), "fwd": (0.997599, 0.0, -0.069248) }
+PROBE doc example who marta_quillfeather: first_words 0.8 ms, owner 0.0 ms none; says {  }
+PROBE doc howe_berend who howe_berend: first_words 0.1 ms, owner 0.0 ms none; says {  }
+PROBE doc howe_berend_rest who howe_berend: first_words 0.0 ms, owner 0.0 ms none; says {  }
+PROBE doc howe_berend_slain who howe_berend: first_words 0.0 ms, owner 0.0 ms none; says {  }
+PROBE doc own_life who own_life_caller: first_words 10.1 ms, owner 0.0 ms res://scenes/valley/x/valley_own_life.gd; says { "scene": "own_life", "call": "You\'re awake, my liege. The
+PROBE doc own_life_after who own_life_caller: first_words 8.6 ms, owner 0.0 ms res://scenes/valley/x/valley_own_life.gd; says { "scene": "own_life", "call": "You\'re awake, my liege. The
+PROBE doc wilkin_aldric who ser_aldric: first_words 0.1 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_home_marta who marta_quillfeather: first_words 0.6 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_hurt_maud who maud_harrow: first_words 0.1 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_hurt_torwald who torwald_reed: first_words 0.1 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_marta who marta_quillfeather: first_words 0.5 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_marta_asks who marta_quillfeather: first_words 0.5 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_marta_crag who marta_quillfeather: first_words 0.5 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_marta_found who marta_quillfeather: first_words 0.5 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_marta_sergeant who marta_quillfeather: first_words 0.5 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_marta_watching who marta_quillfeather: first_words 0.5 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_maud who maud_harrow: first_words 0.1 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says {  }
+PROBE doc wilkin_shut_in who wilkin: first_words 0.3 ms, owner 0.0 ms res://scenes/valley/valley_orientation.gd; says { "scene": "wilkin_shut_in", "call": "Who\'s that?", "how": 
+PROBE live own_life 8.1 ms -> true, when 
+PROBE live own_life_again 3.6 ms -> true, when 
+PROBE cost 24.8 ms by 1 of res://scenes/valley/living_valley.gd _process
+PROBE cost 2.8 ms by 1 of res://world/region/region_pager.gd _process
+PROBE cost 2.8 ms by 1 of res://scenes/valley/valley_hud.gd _process
+PROBE cost 1.3 ms by 1 of res://actors/player/rig_actor.gd _physics_process
+PROBE cost 0.5 ms by 4 of  _process
+PROBE cost 0.5 ms by 1 of res://actors/player/player_controller.gd _process
+PROBE cost 0.2 ms by 1 of res://world/pois/bodies/poi_body_stand.gd _process
+PROBE cost 0.2 ms by 1 of res://scenes/valley/flagon_door.gd _process
+PROBE cost 0.2 ms by 2 of res://ui/notice_toast_bar.gd _process
+PROBE frame: process 89.6 ms, physics 4.9 ms, nav 0.0 ms, fps 17, nodes 12421, physics objects 1, pairs 3; battle ticks 536, 0.15 ms each, worst 1.7 ms; time_scale 1.00
+PROBE 31 s real, sim 66.8 s, { "a": 0, "b": 0, "dead": 1, "fled": 0, "0": 5, "1": 21 } | In sight: 6 of our 174, 21 of their 590. Down or fled: 1 of ours, 0 of theirs | he at (-21.0, 3.0, -22.0)
+```
+
+To come: test_own_story_frontier, test_pack_country_e2e, test_pack_people_table, test_pack_swim_words, test_pad_creator, test_panel_models, test_phase_r0_ui_triage, test_place_materials, test_place_troubles, test_place_worth, test_places_voice, test_plot_crown, test_plot_expose, test_plot_join, test_plot_rope, test_plot_silent, test_plot_won, test_production_slice_models, test_q6_lent_arms, test_quest_old_history, test_quick_taps, test_quit_while_loading, test_region_defeat_wake, test_region_left_behind, test_release_flow_probe, test_resident_schedules, test_review_loot_provenance_text, test_review_props_travel, test_review_spell_refusal_text, test_review_spells_rebuild, test_ride_beats_running, test_road_ways, test_room_blueprints, test_ruler_war, test_score_voice, test_settled_line_valley, test_siege_host, test_siege_near, test_siege_own_town_faults, test_sink_chain, test_site_closed, test_site_content, test_site_secrets, test_sk_book, test_sk_bots, test_sk_finesse_keys, test_sk_lore, test_sk_magic_binding_balance, test_sk_magic_first_staff, test_sk_magic_knobs, test_sk_magic_knobs_live, test_sk_magic_lich, test_sk_magic_places, test_sk_magic_pouch, probe: test_war_lose with the cure, probe: test_talk_scenes with the cure, probe: test_own_life with the cure, probe: test_own_life_unasked with the cure, probe: test_orientation_live with the cure, probe: own life beggar, frames, probe: own life ruler, frames, probe: own life noble with the cure, frames, probe: own life beggar with the cure, frames, probe: own life ruler with the cure, frames
