@@ -1,4 +1,4 @@
-# Result 0101_030201_interface-prompt6-p4_gt8 (part, 2 to come, 04:04 UTC, by GT8)
+# Result 0101_030201_interface-prompt6-p4_gt8 (part, 2 to come, 04:10 UTC, by GT8)
 - branch: claude/prod-interface-prompt@f4826e53; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -33,4 +33,6 @@ PROMPT_FITS_SUMMARY: passed=34 failed=0 cut=0
 ```
 
 **Taken by GT8, 03:05 UTC: test_prompt_fits, test_every_script_loads, test_hurt_and_fight, test_task_card_live, test_toast_whole, test_hud_layout, test_press_every_button.** What is not named here is free.
+
+**test_press_every_button is green: the photo mode's button is mended** (red on 10e9f343, 0101_020749). It pressed 512 buttons in the same 52 windows, 593 there: what the pages hold differs from run to run (journal 50 against 43, market 22 against 30, chronicle 0 against 13), no window is missing. test_hurt_and_fight is green whole, HF2 too.
 
