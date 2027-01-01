@@ -4,6 +4,9 @@
 
 taken by GT6: suites probe_deep_plant, test_gear_on_back, table_gear_on_back, 08:21 UTC. **What is not named here is free.**
 
+**probe_deep_plant on 18945d44: GB6 sees the fault, as it should.** With the long arms hung as before (12 degrees) it is red for the halberd at a run and at a sprint and for the spear with heater at a sprint, each "6.0 cm under his skin". The spear at a RUN is not red by GB6.
+Beside it two rows of GB1 say "**inf** cm off at the nearest" for the halberd (known 6.4 and 6.2): with the planted slant the rule finds nothing of him near it at all at some tick, so the number is no measure. And GB2, the heater over the spear at a run: 12.8 cm, less than the 24.6 known.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | probe_deep_plant [--fixed-fps 60] | 18945d44 | **FAIL** rc=1 | 36 | 3.6 | 0 |
