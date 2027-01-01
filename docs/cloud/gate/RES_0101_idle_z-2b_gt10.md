@@ -1,6 +1,6 @@
 # Result 0101_idle_z-2b_gt10 (part, 12 to come, by GT10)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **37 suites green, 0 red at the first run, 12 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 16
+- **37 suites green, 1 red at the first run, 12 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 16
 
 Not asked for: the queue is empty, and STATUS_Z (section 5) says that 2b's tip has had few suites. These are the suites of its section 2, step 3, on the tip as it stands, without the arrows, then those last run before DB, the sword and PERF came in. db_after_reach, practice_arms and first_evening_keys are Z's own on this tip and are not run again.
 **Taken by GT10, 15:57 UTC: test_every_script_loads, test_reach_evening, test_talk_menu, test_leaving_early, test_first_page, test_launcher, test_item_loop, test_worn_tools, test_arms_worn, test_hand_grip, test_spear_stands, test_viewmodel_coverage, test_weapon_fit, test_yard_lessons_near, test_prop_solids.** What is not named here is free.
@@ -22,6 +22,7 @@ The probe_reach rows are walks, no verdict: their lines are printed whole below.
 | test_every_script_loads | c8fdc7b2 | pass | 148 | 3.7 | 0 |
 | test_reach_evening | c8fdc7b2 | pass | 534 | 6.0 | 0 |
 | test_talk_menu | c8fdc7b2 | pass | 528 | 6.4 | 0 |
+| test_leaving_early | c8fdc7b2 | **FAIL** rc=1 | 767 | 10.0 | 0 |
 | test_first_page | c8fdc7b2 | pass | 158 | 3.9 | 0 |
 | test_launcher [--fixed-fps 60] | c8fdc7b2 | pass | 233 | 7.4 | 0 |
 | test_item_loop | c8fdc7b2 | pass | 50 | 3.7 | 0 |
@@ -56,6 +57,13 @@ The probe_reach rows are walks, no verdict: their lines are printed whole below.
 | test_followups [--fixed-fps 60] | c8fdc7b2 | pass | 74 | 5.6 | 0 |
 | test_sk_house_burns | c8fdc7b2 | pass | 289 | 5.3 | 0 |
 | test_foe_ford | c8fdc7b2 | pass | 48 | 3.6 | 0 |
+
+**test_leaving_early** @ c8fdc7b2 (rc=1, 767 s)
+```
+FAIL LE3: left with the pool full: exit code 134, 3361 ms after it was told
+FAIL LE3: left with the pool full: exit code 134, 3386 ms after it was told
+FAIL LE6: the slowest was gone after 13963 ms
+```
 
 probe_reach -- --seed=11 --place=town @ c8fdc7b2, lines asked for:
 ```
