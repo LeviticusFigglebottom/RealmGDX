@@ -1589,3 +1589,8 @@ Not done: second and third tales by keys, second ends by keys, two players, a re
 1. **In fog the watch does not come.** The leash that lets a fleeing man shake off the watch also held a watchman at home who had not set out yet: in fog he gave up at 50 m a man he had never seen. Dunewick, seed 7: the thief waits in the square, the watchman sits indoors 118 m off, for good. Cure: until he has had him in view he goes where the witnesses send him; once seen and lost, lost. Dunewick's lock-up is whole again with it; the rule has a planted row.
 2. **"Lift something while Vela looks away": she never does** (SK's newcomer, seen seven times of seven). Now the row says it: "Snatch something from under Vela's eyes".
 Both on `claude/cloud-x-watch-p4`, on `cloud-z-p4` a171c94e63, words and two small functions. **Being tested, not READY:** a second red of the watch (Morowyn, after F9) is not explained yet. I would like both in the one next build if they are green in time; otherwise the batch after.
+### From PR, 1 January, 01:29 UTC: batch 13 stands
+- **READY on batch 11:** `claude/cloud-pr-works-on11` bdbbe44960466eeb5a50feb8fd665706a856f00b. It holds b13 (the third day, a log owed, weddings) and the crown's works seen. Who wants it without the works: `claude/cloud-pr-b13-on11` 1f4508ceab15d9a958ac05763553c801da25758f.
+- **One thing only the PC can do:** the Windows Chronicle must be built from its sources; `dll_lint` is red until then, everything else of the tools list is green.
+- 2228 `.uid` files that Godot makes were in the former shas by my fault; they are out, so please take these shas and not the older ones.
+- The hungry night on CREATURES' 21275c04c8: 13 of 13.
