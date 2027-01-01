@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 5 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 4 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **74 pass, 23 red, 5 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 28
+- **75 pass, 23 red, 4 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 28
 
 1 name(s) not on the branch, not run.
 
@@ -89,6 +89,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_wide_country_down_gt6copy (looks_under_the_questions) | 070e4a28 | **FAIL** rc=1 | 727 | 7.4 | 0 |
 | test_wild_places_reach (again) | 070e4a28 | **FAIL** rc=1 | 356 | 5.3 | 0 |
 | test_ws9_census_valley (preview_2b) | c8fdc7b2 | **FAIL** rc=1 | 249 | 4.9 | 0 |
+| test_wide_country_down_gt6copy (goes_on_to_the_next) | 070e4a28 | pass | 662 | 7.4 | 0 |
 | test_ws9_census_valley (29_December) | 6cde8006 | **FAIL** rc=1 | 209 | 4.4 | 0 |
 | test_ws8b_valley_barrow_gt6copy (waits_longer) | 070e4a28 | pass | 221 | 5.4 | 0 |
 | test_keys_random_walk_4 | 070e4a28 | pass | 712 | 6.5 | 0 |
@@ -244,6 +245,15 @@ PASS WR8 no SCRIPT ERROR on the walk  [[]]
   [FAIL][geometry] geometry = 80 (budget 49)
   [FAIL][mesh_surfaces] mesh_surfaces = 81 (budget 50)
   [FAIL][mesh_surfaces] mesh_surfaces = 81 (budget 50)
+```
+
+test_wide_country_down_gt6copy (goes_on_to_the_next) @ 070e4a28, lines asked for:
+```
+GT6 first page ["menu:questions", "farewell"]
+GT6 questions ["topic:rumours", "menu:strange", "topic:self", "menu:back"]
+GT6 first page ["errand:ask", "menu:questions", "farewell"]
+GT6 questions ["topic:town", "teach:smithing", "people:72057594037927937", "below:ask", "menu:more", "menu:back"]
+CHECK ok   WD08 asked, somebody tells of the second way down [["topic:town", "teach:smithing", "people:72057594037927937", "below:ask", "menu:more", "menu:back"], ["barrow", "vault"], ["The Sunken Flagon", "The bandit camp", "The standing stones", "The gibbet by the road", "Hollowbone Barrow", "The Sunken Vault", "Jory of Ithorric asks for you (Two Halls, One Town)"]]
 ```
 
 **test_ws9_census_valley (29_December)** @ 6cde8006 (rc=1, 209 s)
