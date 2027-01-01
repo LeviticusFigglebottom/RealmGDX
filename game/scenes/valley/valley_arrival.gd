@@ -51,6 +51,19 @@ static func of(valley: Node) -> ValleyArrival:
 	return o
 
 
+## Tests only: every journey begins on Belorgard's lane, as it did.
+static var planted_always_here := false
+
+
+## The settlement the journey of this valley began in when that is not Belorgard (SettlementPlanner.start_record), else {}.
+static func elsewhere(valley: Node) -> Dictionary:
+	var w := valley.get(&"world") as ValleyWorld if valley != null else null
+	if w == null or w.region == null or w.region.design == null or not w.start_place().is_finite():
+		return {}
+	var over: Dictionary = ((valley.get(&"session") as Object).get(&"game_session") as Object).get(&"config_overrides")
+	return SettlementPlanner.start_record(w.region.design, String(over.get("start.place", "")))
+
+
 static func is_new_arrival(cfg: Dictionary) -> bool:
 	return String(cfg.get("mode", "")) == "new_game" and String(cfg.get("arrive_at", "")) == ""
 
@@ -147,8 +160,14 @@ func _stand() -> bool:
 	if not (a_v is RigActor) or not is_instance_valid(a_v) or ctrl == null or not (w is ValleyWorld):
 		return false
 	var a := a_v as RigActor
-	(w as ValleyWorld).teleport_player(a, Vector3(STAND.x, _ground(STAND) + 0.05, STAND.y))
+	# He chose another settlement on New Journey's page (`start.place`): the world has set him on its road already, and there he stays, his face
+	# to the town. (Until 1 January every new journey was put on Belorgard's lane here, whatever had been chosen.)
+	var chosen := {} if planted_always_here else elsewhere(host)
 	var d := LOOK_AT - STAND
+	if chosen.is_empty():
+		(w as ValleyWorld).teleport_player(a, Vector3(STAND.x, _ground(STAND) + 0.05, STAND.y))
+	else:
+		d = (chosen["pos"] as Vector2) - Vector2(a.global_position.x, a.global_position.z)
 	a.face_yaw = atan2(d.x, d.y)
 	a.rotation.y = a.face_yaw
 	ctrl.cam_yaw = atan2(-d.x, -d.y)
