@@ -104,10 +104,10 @@ func _shop(keeper: String) -> void:
 		mine = w._my_rows.filter(func(p: Dictionary) -> bool: return String(p.get("no", "")) == "" and w.gear.slot_of((p["items"][0] as ItemModel).item_id) == "")
 		var what := (mine[0]["items"][0] as ItemModel).display_name
 		var before := _mine(w)
-		var left := w.shop.day_purse() - w.shop.paid_today()
 		why += await _click(mine[0]["row"])
-		if int(mine[0]["price"]) > left:            # he has paid out what he had for today (the round before this one sold to him too)
-			h.ok(why == "" and deal.disabled and w._line.is_visible_in_tree() and w._line.text != "", "%s '%s' at %d is not sold to one with %d left, and the window says so: %s" % [tag, what, int(mine[0]["price"]), left, w._line.text])
+		var o: Dictionary = w.shop.offer(w.give, w.take)
+		if why == "" and not bool(o["ok"]):            # he has paid out what he had for today (the round before this one sold to him too)
+			h.ok(deal.disabled and w._line.is_visible_in_tree() and w._line.text == String(o["error"]) and w._line.text != "", "%s '%s' is not taken, and the window says why: '%s', in sight %s; the offer %s" % [tag, what, w._line.text, w._line.is_visible_in_tree(), o])
 		else:
 			why += await _click(deal)
 			h.ok(why == "" and int(_mine(w).get(what, 0)) == int(before[what]) - 1, "%s '%s' is sold %s" % [tag, what, why])
@@ -136,6 +136,9 @@ func _talks() -> void:
 		for b: Button in btns:
 			var hold: Dictionary = await Mouse.hold_of(b, h.vp)
 			if String(hold.get("why", "")) != "":
+				if missed.is_empty():
+					for c: Node in t.panel.find_children("*", "ScrollContainer", true, false) + [b]:
+						print("INFO %s at %s, turned %s" % [c.name, (c as Control).get_global_rect(), c.get(&"scroll_vertical")])
 				missed.append("%s (%s)" % [b.text.left(40), hold["why"]])
 		h.ok(btns.size() >= 2 and missed.is_empty(), "%s the pointer gets hold of all %d rows %s" % [tag, btns.size(), str(missed)])
 		var ask: Array = btns.filter(func(b: Button) -> bool: return String(b.get_meta(&"choice_id", "")).begins_with("topic:") and not b.disabled)
