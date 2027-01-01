@@ -1,7 +1,7 @@
 # RES 0101_113831_slopes-hole1-p4_gt7
-- **in work, 2 to go**, GT7, 2027-01-01 11:57 UTC. claude/prod-slopes-waterhole 7fc7f2106. **Taken by GT7, 11:41 UTC: test_own_ground, test_place_greens, test_place_bodies, test_place_bodies_stand, test_place_signs.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2027-01-01 12:25 UTC. claude/prod-slopes-waterhole 7fc7f2106. **Taken by GT7, 11:41 UTC: test_own_ground, test_place_greens, test_place_bodies, test_place_bodies_stand, test_place_signs.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **test_own_ground: one row is new, OG12 at the waterhole;** the other 73 are the old census, as on 57a47779 and b08920932 (GT5, GT6: 64 kinds lay earth in voxels, 10 water, 35 a bank). OG14, the country's water there, is green. OG12 whole: one soil face of a footing looks out of the ground on the third of the three slopes:
 ```
@@ -52,6 +52,9 @@ PASS OG12 windmill: faces of footings that look out of the ground, by role: [{ "
     - FAIL OG ct mushroom_hollow, level on wood, 361 m2: earth 2, of it heaped 2; water 0; bank on falling land 79
     - FAIL OG ct oracle_cave, level on cliff, 440 m2: earth 38, of it heaped 35; water 0; bank on falling land 205
     - FAIL OG ct leper_colony, level on level, 840 m2: earth 24, of it heaped 23; water 0; bank on falling land 628
+    - base fab4e31a8: still to run
+- `test_place_bodies` rc 1, 1201 s, 0 SCRIPT ERROR, peak 4194 MB, 1 beside at start
+    - FAIL PB2 hillfort: grows within its bounds  [seed 1: near 80521, far 10218, walls 12997, 2533 ms]
     - base fab4e31a8: still to run
 
 ## Green
