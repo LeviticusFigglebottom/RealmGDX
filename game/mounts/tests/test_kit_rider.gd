@@ -1,0 +1,217 @@
+extends "res://rig/tests/test_gear_on_back.gd"
+## A rider with everything on, as he and she are DRAWN: the board on his back, the cloak under it, the bow beside it. (Seen in a film of
+## 1 January: at a halt the board stood off him like an open door, a hand at its foot, and the cloak went as a strip into her flank.)
+##   KR1  the board lies along his spine: nowhere before his trunk is it further off him than it is on foot, by OFF
+##   KR2  nor does it go into him or into her deeper than IN
+##   KR3  the cloak does not go into her deeper than HEM, and where it ends it lies on her: at a walk and a trot no higher than OVER
+##   KR4  the bow goes neither into her nor into him deeper than IN
+##   PLANT  as it was (VoxelRig.saddle_dead): KR1 and KR3 are red
+##   godot --headless --fixed-fps 60 --path game --script res://mounts/tests/test_kit_rider.gd [-- only=a,b state=halt plant=1]
+
+const OFF := 0.03                  # m
+const IN := 0.04
+const HEM := 0.04
+const OVER := 0.06
+const LANE := 0.10                 # m to either side of his spine
+const SMALL := {body = "fem", build = "lean", height = "short", dress = "ranger"}
+const LARGE := {build = "heavy", height = "tall"}
+var WHO := {
+	"round": {shield = "round_shield", worn = ["cloak"]},
+	"round_small": SMALL.merged({shield = "round_shield", worn = ["cloak"]}),
+	"heater": {shield = "heater_shield", worn = ["cloak"]},
+	"heater_bare": {shield = "heater_shield"},
+	"heater_small": SMALL.merged({shield = "heater_shield", worn = ["cloak"]}),
+	"heater_large": LARGE.merged({shield = "heater_shield", worn = ["mail", "cloak"]}),
+	"heater_bow": {shield = "heater_shield", back = "recurve_bow", worn = ["cloak"]},
+	"heater_bow_small": SMALL.merged({shield = "heater_shield", back = "recurve_bow", worn = ["cloak"]}),
+	"kite": {shield = "kite_shield", worn = ["cloak"]},
+	"kite_small": SMALL.merged({shield = "kite_shield", worn = ["cloak"]}),
+	"kite_large_bow": LARGE.merged({shield = "kite_shield", back = "recurve_bow", worn = ["mail", "cloak"]}),
+	"bow": {arch = "recurve_bow", worn = ["cloak"]},
+}
+const GAITS: Array[String] = ["halt", "walk", "trot", "canter", "gallop"]
+const TRUNK: Array[Array] = [[-14.2, 21.6, 1.5, 2.3], [-12.7, 21.2, 2.9, 4.3], [-8.8, 21.4, 3.75, 4.9], [-3.6, 20.7, 3.35, 4.5], [2.6, 19.9, 3.65, 5.4], [6.6, 20.1, 3.35, 5.8]]
+var _planted := false
+
+
+func _initialize() -> void:
+	_states = PackedStringArray(GAITS)
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("only="):
+			_only = a.substr(5).split(",")
+		elif a.begins_with("state="):
+			_states = a.substr(6).split(",")
+		elif a == "plant=1":
+			_planted = true
+	_run.call_deferred()
+
+
+func _run() -> void:
+	FigureModel.enabled = true
+	VoxelRig.by_hand = true
+	var bad := {}
+	for dead: bool in ([true] if _planted else [false, true]):
+		VoxelRig.saddle_dead = dead
+		for who: String in WHO:
+			if not _only.is_empty() and not who in _only or dead and not _planted and who != "heater" and _only.is_empty():
+				continue
+			await _one(who, dead and not _planted, bad)
+	if not _planted:
+		_say("PLANT", bad.has("KR1") and bad.has("KR3"), "as it was: red in %s" % [bad.keys()])
+	print("KIT_RIDER_SUMMARY: passed=%d failed=%d" % [_n - _bad, _bad])
+	_end()
+
+
+func _say(id: String, ok: bool, what: String) -> void:
+	_n += 1
+	_bad += int(not ok)
+	print("  [%s] %s %s" % ["PASS" if ok else "FAIL", id, what])
+
+
+func _one(who: String, dead: bool, bad: Dictionary) -> void:
+	var a := Sheet.dressed(root, MAN.merged(WHO[who], true))
+	a.standalone = true
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 60000 and not a.rig._full:
+		await process_frame
+		if a.rig.figure != null:
+			a.rig._use_full(true)
+	a.rig.set_process(false)
+	if not a.rig._skeleton.is_valid():
+		a.rig._skeleton = root.get_world_3d().space
+	_body_of(a.rig)
+	a.rig.stowed = true
+	a.anim.stowed = true
+	a.rig.sling(&"")
+	var foot := {}
+	_enter(a, "stand")
+	for f in 120:
+		_step(a, "stand", f)
+		a.rig._eye_m = 0.0
+		a.rig.sync_skin(DT)
+		if f % 10 == 0 and f > 50:
+			_see(a.rig, foot)
+	_mount(a)
+	_horse.setup("bramble", HorseTerrain.new(), true)
+	for st: String in _states:
+		_horse.winded = st == "canter"
+		_horse.stamina = 45.0 if st == "canter" else 100.0
+		_horse.place(Vector3(0.0, 0.0, 3.0), 0.0)
+		_horse.speed = MountData.gait_speed(StringName(st)) if st != "halt" else 0.0
+		_horse.sprint_t = 5.0
+		var got := {}
+		for f in 200:
+			var goes := st != "halt" and (st != "walk" or _horse.speed < MountData.gait_speed(&"walk"))
+			a.command(&"move", {"dir": Vector3(0, 0, 1) if goes else Vector3.ZERO, "sprint": st in ["canter", "gallop"]})
+			a.tick(DT)
+			_horse.tick(DT)
+			_horse.animate(DT)
+			a.rig._eye_m = 0.0
+			a.rig.sync_skin(DT)
+			if f > 90 and f % 4 == 0:
+				_see(a.rig, got)
+		var row := "%s, %s" % [who, st]
+		print("       %s%s: %s" % [row, " as it was" if dead else "", got])
+		var rows := []
+		if got.has("off"):
+			rows.append(["KR1", got.off < float(foot.off) + OFF, "the board %.1f cm off his back, %.1f on foot" % [got.off * 100.0, foot.off * 100.0]])
+			rows.append(["KR2", got.board_in_her < IN and got.board_in_him < maxf(IN, foot.board_in_him + 0.021), "the board %.1f cm in her, %.1f in him (%.1f on foot)" % [got.board_in_her * 100.0, got.board_in_him * 100.0, foot.board_in_him * 100.0]])
+		if got.has("hem_in"):
+			rows.append(["KR3", got.hem_in < HEM, "the cloak %.1f cm in her" % (got.hem_in * 100.0)])
+			if st in ["halt", "walk", "trot"]:
+				rows.append(["KR3", got.hem_over < OVER, "its hem %.1f cm over her" % (got.hem_over * 100.0)])
+		if got.has("bow_in_her"):
+			rows.append(["KR4", got.bow_in_her < IN and got.bow_in_him < maxf(IN, foot.bow_in_him + 0.021), "the bow %.1f cm in her, %.1f in him (%.1f on foot)" % [got.bow_in_her * 100.0, got.bow_in_him * 100.0, foot.bow_in_him * 100.0]])
+		for r: Array in rows:
+			if dead:
+				if not r[1]:
+					bad[r[0]] = true
+			else:
+				_say(r[0], r[1], "%s: %s" % [row, r[2]])
+	_get_off(a)
+	a.free()
+
+
+## The worst of one tick, added to `w`.
+func _see(rig: VoxelRig, w: Dictionary) -> void:
+	var body := _drawn_body(rig)
+	var trunk := rig.drawn_bone(rig._bone_list.find(rig.bones[&"torso"])).orthonormalized()
+	var inv := trunk.affine_inverse()
+	var his := {}
+	for i in body.size():
+		if _loose[i] == 0:
+			var q := inv * body[i]
+			var c := Vector2i(roundi(q.x / CELL), roundi(q.y / CELL))
+			his[c] = maxf(his.get(c, -INF), -q.z)
+	var skin := _skin(body)
+	var out_there := rig.global_transform
+	var hers := _hers()
+	for place: StringName in [&"shield_back", &"stow_back", &"arms_back"]:
+		var at := rig.sockets.get(place) as Node3D
+		if at == null:
+			continue
+		for it: Node3D in at.get_children():
+			var what := "board" if place == &"shield_back" else "bow"
+			if it.is_queued_for_deletion() or what == "bow" and GearHolds.model(it) != "recurve_bow":
+				continue
+			var x := at.transform * it.transform
+			w[what + "_in_him"] = maxf(w.get(what + "_in_him", 0.0), _buried(skin, x, _thing(it)))
+			var near := {}
+			for p in _thing(it):
+				if not hers.is_empty():
+					w[what + "_in_her"] = maxf(w.get(what + "_in_her", 0.0), _in_her(hers, out_there * (x * p)))
+				var q := inv * (x * p)
+				if what == "board" and absf(q.x) < LANE and q.y > 0.0:
+					var c := Vector2i(roundi(q.x / CELL), roundi(q.y / CELL))
+					near[c] = minf(near.get(c, INF), -q.z)
+			if what == "board":
+				var by := {}                       # at each height where it comes nearest to him
+				for c: Vector2i in near:
+					if float(his.get(c, -1.0)) > 0.0:
+						by[c.y] = minf(by.get(c.y, INF), near[c] - his[c])
+				for y: int in by:
+					if by[y] > float(w.get("off", -INF)):
+						w.off = by[y]
+						w.off_at = y * CELL
+	if hers.is_empty() or not rig._sway.has(VoxelRig.CLOAK_LOW):
+		return
+	var low: Dictionary = rig._sway[VoxelRig.CLOAK_LOW]
+	var hem := out_there * (rig._cloak_links[2] * (low.tip as Vector3))
+	w.hem_over = maxf(w.get("hem_over", -INF), hem.y - rig.croup_y)
+	for i in body.size():
+		if _loose[i] == 1 and _on_cloak(i):
+			w.hem_in = maxf(w.get("hem_in", 0.0), _in_her(hers, out_there * body[i]))
+
+
+func _on_cloak(i: int) -> bool:
+	if _cloak.is_empty():
+		for b: StringName in FigureOps.EXTRA:
+			if String(b).begins_with("cloak"):
+				_cloak[FigureOps.bone_index(b)] = true
+	return _cloak.has(_on[i * 4])
+var _cloak := {}
+
+
+## From the world into her trunk's own voxels, by its hind part and by its middle.
+func _hers() -> Array[Transform3D]:
+	var out: Array[Transform3D] = []
+	if _horse == null or _horse.rig == null or _horse.rig.motion == null:
+		return out
+	for b: String in ["hind", "body"]:
+		var o := _horse.rig.on_bone(b, Vector3.ZERO)
+		out.append(Transform3D(Basis(_horse.rig.on_bone(b, Vector3.RIGHT) - o, _horse.rig.on_bone(b, Vector3.UP) - o, _horse.rig.on_bone(b, Vector3.BACK) - o), o).affine_inverse())
+	return out
+
+
+func _in_her(hers: Array[Transform3D], p: Vector3) -> float:
+	var q := hers[0] * p
+	if q.z > -6.0:
+		q = hers[1] * p
+	for i in TRUNK.size() - 1:
+		var a: Array = TRUNK[i]
+		var b: Array = TRUNK[i + 1]
+		if q.z >= a[0] and q.z < b[0]:
+			var k := (q.z - float(a[0])) / (float(b[0]) - float(a[0]))
+			var deep := minf(lerpf(a[2], b[2], k) - absf(q.x), lerpf(a[3], b[3], k) - absf(q.y - lerpf(a[1], b[1], k)))
+			return maxf(deep, 0.0) * _horse.rig.voxel_m()
+	return 0.0

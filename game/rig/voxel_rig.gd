@@ -1221,6 +1221,7 @@ const RIDE_SHARES := [0.8, 1.0, 1.15]      # of the pace's slant, link by link
 const RIDE_FLUTTERS := [0.0, 0.10, 0.38]      # rad: at the gallop a wave runs down it, the hem beats most and last
 const RIDE_BEATS := 13.0                      # rad/s
 const RIDE_BENDS := 0.8                    # rad: it breaks over the saddle
+static var saddle_dead := false            # a planted fault: in the saddle a board gives as on foot, and knows nothing of her back (test_kit_rider)
 static var cloak_astride_dead := false     # a planted fault: in the saddle it neither streams nor swings nor lies on her (test_cloak_rider)
 const CLOAK_SLANT_K := 16.0                # 1/s ...
 const CLOAK_SLANT_MOST := 2.5              # ... and rad/s
@@ -1409,11 +1410,7 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 			var low := cos(a[0]) * float(lens[0]) + cos(a[1]) * float(lens[1])
 			a[2] = maxf(a[2], acos(clampf((croup - low) / float(lens[2]), 0.0, 1.0)))
 		else:                                          # (by her and not by his hips: they rise at the trot, and it hung in the air over her)
-			var falls := Vector2(-up.dot(down), -up.dot(out))
-			var left := (global_transform * (trunk * at)).y - croup_y - CROUP_LINED
-			for i in 2:
-				left -= float(lens[i]) * Vector2(cos(a[i]), sin(a[i])).dot(falls)
-			a[2] = maxf(a[2], falls.angle() + acos(clampf(left / (float(lens[2]) * falls.length()), 0.0, 1.0)))
+			a[2] = maxf(a[2], _to_croup(a, lens, trunk * at, down, out, up))
 		a[1] = maxf(a[1], a[2] - RIDE_BENDS)
 		for i in [1, 2]:                               # (it beats up from where it lies, never down into her)
 			a[i] += float(RIDE_FLUTTERS[i]) * beats * clampf(0.5 + 0.5 * sin(_rides_t - 1.3 * i) + 0.15 * sin(_rides_t * 1.7 - 2.1 * i), 0.0, 1.1)
@@ -1435,6 +1432,8 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 					goes = maxf(goes, atan2(t.y - knee.y, t.x - knee.x))
 			var foot := ((board.transform * _foot_of(board)) - at).dot(down) - knee.x      # (as far as the board goes down it stays behind that)
 			a[2] = clampf(goes, a[1] - UNDER_BOARD, a[1] + clampf(atan2(BOARD_THICK * S, maxf(foot, 0.0)), 0.0, UNDER_BOARD))
+			if astride and not saddle_dead and not is_nan(croup_y) and is_inside_tree():      # (the board stands on her, and the cloth goes out under it)
+				a[2] = maxf(a[2], _to_croup(a, lens, trunk * at, down, out, up))
 		if _rolled > 0.0:                                 # it lies along his back, and its lower half goes round under his seat with his thighs
 			a[i] = lerpf(a[i], back - cloak_rolls_in * [0.0, 0.5, 1.0][i], _rolled)
 	_cloak_want = Vector2(_reach(must, lens, 3) - rest_d.dot(out), _reach(must, lens, 1) - rest_d.dot(out) * joints[1])
@@ -1460,6 +1459,16 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 				var bears := trunk.basis.inverse() * Vector3(0.0, maxf(0.02 - (trunk * p).y, 0.0), 0.0)
 				links[i].origin += bears - (out * maxf(bears.dot(out), 0.0) if boarded else Vector3.ZERO)
 	return links
+
+
+## The angle of the last link at which its end lies on her croup (by her and not by his hips: they rise at the trot, and it hung in the air
+## over her). `hinge`: where the cloak hangs, in his own frame.
+func _to_croup(a: PackedFloat32Array, lens: Array, hinge: Vector3, down: Vector3, out: Vector3, up: Vector3) -> float:
+	var falls := Vector2(-up.dot(down), -up.dot(out))
+	var left := (global_transform * hinge).y - croup_y - CROUP_LINED
+	for i in 2:
+		left -= float(lens[i]) * Vector2(cos(a[i]), sin(a[i])).dot(falls)
+	return falls.angle() + acos(clampf(left / (float(lens[2]) * falls.length()), 0.0, 1.0))
 
 
 static var gown_gives := 0.04            # m: so far his gown gives itself before it pushes the cloth and the board out
@@ -1499,6 +1508,8 @@ func _give_board(board: Node3D, at: Vector3, out: Vector3, down: Vector3, a: Pac
 			break
 		need += short
 	need = minf(need, board_gives) * (1.0 - _rolled)
+	if astride and not saddle_dead:                    # (in the saddle his gown and the cantle pushed it out like a door: there the strap holds it along his spine)
+		need = 0.0
 	_board_out = maxf(need, _board_out - BOARD_SINKS * dt)
 	var turn := Basis(down.cross(out).normalized(), _board_out)
 	for place in OVER_CLOAK:                           # (what lies between it and the cloth goes with it: the cloth went out through the bow)
@@ -2380,6 +2391,9 @@ func _swing_hung() -> void:
 	if not _pinned:
 		return
 	var t := _body.transform * _body_space(bones[&"torso"] as Node3D)
+	var floor_y := HUNG_OFF_GROUND
+	if astride and not saddle_dead and not is_nan(croup_y) and is_inside_tree():      # (in the saddle that is her croup)
+		floor_y = (croup_y - global_position.y) / global_transform.basis.y.length() + ON_CROUP
 	var beneath := Vector2(-9.0, 0.0)
 	for name in _back_order():
 		var at := sockets.get(name) as Node3D
@@ -2390,7 +2404,7 @@ func _swing_hung() -> void:
 		at.set_meta(&"turned", turned)
 		var base := Transform3D(turned, at.get_meta(&"seat", at.position))
 		var low := (t * (base * _foot_of(at))).y
-		var up := clampf((HUNG_OFF_GROUND - low) / maxf(t.basis.y.y, 0.5), 0.0, 0.6)
+		var up := clampf((floor_y - low) / maxf(t.basis.y.y, 0.5), 0.0, 0.6)
 		var laid := Transform3D(turned, base.origin)
 		if up > SHORT and (name == &"shield_back" or _is_bow(at)):           # he sits: a long board or a bow lies aslant behind him rather than over his head
 			var most := (SLANT if name == &"shield_back" else BOW_SLANT) * smoothstep(SHORT, 0.3, up)
@@ -2399,17 +2413,18 @@ func _swing_hung() -> void:
 			low = INF
 			for p in _corners_of(at):
 				low = minf(low, (t * (base * p)).y)
-			up = clampf((HUNG_OFF_GROUND - low) / maxf(t.basis.y.y, 0.5), 0.0, 0.6)
+			up = clampf((floor_y - low) / maxf(t.basis.y.y, 0.5), 0.0, 0.6)
 		laid.origin.y += snappedf(up, 0.05)
 		base.origin.y += up
 		var line := GearSeat.follow(self, at, &"torso", Vector3.FORWARD, base, laid, -0.05, beneath)
 		at.transform = Transform3D(Basis(Vector3.RIGHT, -atan(line.y)) * base.basis, base.origin + Vector3.FORWARD * line.x)
 		if up > 0.0:
-			_off_ground(at, t)
+			_off_ground(at, t, floor_y - HUNG_OFF_GROUND)
 		if line.x + 0.3 * absf(line.y) > beneath.x + 0.3 * absf(beneath.y):
 			beneath = line
 
 
+const ON_CROUP := 0.03                # m over her croup: the cloth lies between
 const SHORT := 0.08                   # m the ground may push a board up before it turns
 const SLANT := 1.15                   # radians
 const BOW_SLANT := -0.8               # (on over the way it leans already: the other way it stood up and beside him)
@@ -2435,11 +2450,11 @@ func _shares(place: StringName) -> bool:
 
 
 ## Near the ground no part of what hangs at `at` is in it, guard and edge as well.
-func _off_ground(at: Node3D, g: Transform3D) -> void:
+func _off_ground(at: Node3D, g: Transform3D, floor_y := 0.0) -> void:
 	var under := INF
 	for p in _corners_of(at):
 		under = minf(under, (g * (at.transform * p)).y)
-	at.position += (g.basis.inverse() * Vector3.UP).normalized() * clampf(0.012 - under, 0.0, 0.2)
+	at.position += (g.basis.inverse() * Vector3.UP).normalized() * clampf(floor_y + 0.012 - under, 0.0, 0.2)
 
 
 ## How far (m) a thigh's middle stands out `way` in the hips' space, more than at rest. (On a small rider the middle is higher: a grown
