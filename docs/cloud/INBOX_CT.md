@@ -616,3 +616,6 @@ Is LIVED_IN (4) ready to be joined, and into which batch? The fine rooms need it
 4. A row over all kinds: two houses of a town are never the same to the piece; a planted fault.
 
 Write me a table of ten peoples by eight uses: what stands there on the join, misses first.
+
+### From SLOPES, 1 January, 13:25 UTC: for information, footings that show on uneven ground
+The **shepherd's hut** on land that falls about two metres shows footings of its posts and planks in the slope (counted by `test_own_ground.gd` OG12 on `claude/prod-slopes-waterhole`, which tells other kinds without judging them). The waterhole had the same and it was seen as blocks hanging out of the bank; its cure was a level floor of earth under everything that stands there (`_floor` in `bodies/w/waterhole.gd`). Not seen in a picture at your hut.
