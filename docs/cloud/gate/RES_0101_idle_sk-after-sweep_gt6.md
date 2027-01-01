@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 33 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 32 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **49 pass, 16 red, 33 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 18
+- **49 pass, 17 red, 32 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 19
 
 taken by GT6, 19:48 UTC: test_war_preset_dark, test_war_preset_frontier, test_war_preset_wide, test_war_prices, test_war_reasons, test_war_start_own, test_war_walls, test_watch_and_century, test_water_query_wired, test_wave9_realm_travel, test_we_fire_weather, test_we_house_unit, test_we_ice_e2e, test_we_ice_lands, test_we_poaching_e2e, test_we_road_meet_e2e, test_we_sickness_unit, test_we_water_e2e, test_we_wind_shot, test_web_view_stub, test_wide_country_down, test_wild_country_places, test_wild_evenings_journey_2, test_wild_places_change, test_wild_places_data, test_wild_places_reach, test_wild_scenic, test_wild_scenic_forms, test_wild_scenic_forms_d, test_wild_scenic_reach, test_works_unit, test_world_days_follow, test_world_errands, test_world_grammar, test_world_living_economy, test_world_living_politics, test_world_sound, test_ws5b_granary_mesh, test_ws5b_market_price, test_ws5b_people_save, test_ws5c_granary_lights, test_ws8b_ranged_spells, test_ws8b_valley_barrow, test_ws9_census_dungeon, test_ws9_census_hamlet, test_ws9_census_inn, test_ws9_census_valley, test_z_stations_kept, test_z_stations_purse, test_z_view_kept. **What is not named here is free or GT3's.**
 
@@ -89,6 +89,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_land_worth | 070e4a28 | pass | 58 | 3.7 | 0 |
 | test_ledger_as_player | 070e4a28 | pass | 203 | 5.0 | 0 |
 | test_ledger_pursuits_and_mods | 070e4a28 | pass | 68 | 3.8 | 0 |
+| test_life_births_deaths | 070e4a28 | **FAIL** rc=1 | 211 | 4.9 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -239,4 +240,9 @@ GT6 after 56 steps: sim_time 0.000, paused false, in the barrow true
 GT6 after 60 steps: sim_time 0.000, paused false, in the barrow true
 GT6 after 64 steps: sim_time 0.072, paused false, in the barrow true
   [PASS] [L3] Continue: the barrow then runs on, the slot's record unchanged -- sim_time 0.072
+```
+
+**test_life_births_deaths** @ 070e4a28 (rc=1, 211 s)
+```
+FAIL LB0 New Journey: the town's lives begin, every post kept
 ```
