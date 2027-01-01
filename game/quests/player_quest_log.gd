@@ -141,8 +141,8 @@ const SCALE_REALM := 2
 
 
 ## Writes `fields` (of TASK) into the open entry of `quest_id`; what is not named stays. False when there is no open entry, or a name or a
-## type is not TASK's: then nothing is written.
-func set_task(player_slot: int, quest_id: String, fields: Dictionary) -> bool:
+## type is not TASK's: then nothing is written. `say` false: no card for a task that has grown (it ends in the same breath, and that card says it).
+func set_task(player_slot: int, quest_id: String, fields: Dictionary, say := true) -> bool:
 	var e := accepted_entry(player_slot, quest_id)
 	if e.is_empty() or String(e.get("status", "")) != "active":
 		return false
@@ -153,7 +153,7 @@ func set_task(player_slot: int, quest_id: String, fields: Dictionary) -> bool:
 	var had: Dictionary = e.get("task", {})
 	var grown := not had.is_empty() and int(fields.get("scale", 0)) > int(had.get("scale", 0))
 	(e.get_or_add("task", {}) as Dictionary).merge(fields, true)
-	if grown:
+	if grown and say:
 		told.emit(player_slot, &"grown", e, String(e["task"].get("why", "")))      # an errand has become a town's matter: a card says so
 	return true
 

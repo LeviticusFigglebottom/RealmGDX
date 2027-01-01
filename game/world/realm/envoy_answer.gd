@@ -229,9 +229,9 @@ func give(session: Object, s: int, way: String) -> Dictionary:
 ## War has come of it: the matter is a realm's now, and the journal keeps it so.
 static func _grow(session: Object, s: int, m: Dictionary) -> void:
 	if bool(m["war"]) and String(m["way"]) != LATE:
-		(session.get(&"quest_log") as PlayerQuestLog).set_task(s, quest_id(m), {"scale": PlayerQuestLog.SCALE_REALM, "why": word("why.war", args_of(m)), "due": -1, "due_hour": -1, "if_late": "", "loss": ""})
+		(session.get(&"quest_log") as PlayerQuestLog).set_task(s, quest_id(m), {"scale": PlayerQuestLog.SCALE_REALM, "why": word("why.war", args_of(m)), "due": -1, "due_hour": -1, "if_late": "", "loss": ""}, false)
 	elif bool(m["war"]):
-		(session.get(&"quest_log") as PlayerQuestLog).set_task(s, quest_id(m), {"scale": PlayerQuestLog.SCALE_REALM})
+		(session.get(&"quest_log") as PlayerQuestLog).set_task(s, quest_id(m), {"scale": PlayerQuestLog.SCALE_REALM}, false)
 
 
 # ------------------------------------------------------------------ afterwards
