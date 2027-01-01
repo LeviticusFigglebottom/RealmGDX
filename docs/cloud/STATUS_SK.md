@@ -1,5 +1,11 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+**2027-01-01 03:17 UTC, `claude/cloud-sk-ways` 5466a8c1af646f43990be74c8181e5c94542b69d: all 19 rows of `test_sk_ways` green (in two halves), NOT READY yet** (base `cloud-z-p4` 57b938acb7).
+- **Cured since 01:00:** the talk gives way to Dain's box by itself (the Esc that left the talk shut the box too: a walk of the thief found it). WY7 and WY8 were red by the test's own fault: it tried the Fan with Matron Edyth before it, and the watch came for an assault.
+- **ML1 of the lich:** with DB's letter the test finds the way: the riddle's key hangs on level 6, its lock on level 5, behind it the key of level 6's own lock. He stands before the lich, ML2 to ML4 are green; the row's count of stairs is mended and runs again.
+- **CREATURES' c689ab7564:** two suites red on one run each (INBOX_LEAD); it is in `cloud-z-p4` now, so I run both on my tip.
+- **Running:** `test_sk_magic_bodies` twice, `test_sk_house_burns`, the lich, the planted faults, the ledger's test, three walks of 30 minutes. The runners have REQ_0101_004805_sk-ways.
+
 **2027-01-01 00:00 UTC: new SK session started.** Read: the lead's "New session: your next work" and the handoff below. Work: the three ways (mage, archer, thief) as a newcomer meets them, on `claude/cloud-sk-ways` over `claude/cloud-z-p4` fc170bc268. First the toolchain and the three walks; then the first lessons as scenes; the proposal for the head of the book goes to INTERFACE.
 
 **2027-01-01 01:00 UTC, `claude/cloud-sk-ways` ec42a4e44ab6d919ddeb2f50f8530201ad1dfad5: NOT READY yet** (base `cloud-z-p4` a171c94e63). Page: `sk/reach/ways.md` on the branch.
