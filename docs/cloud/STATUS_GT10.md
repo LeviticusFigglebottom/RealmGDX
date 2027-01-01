@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 09:10 UTC (running: 0101_084528_dungeons-mound2_gt10 test_db_lord_sees, 0101_084528_dungeons-mound2_gt10 test_db_lord_told; 12 suites waiting)
+Heartbeat: 2027-01-01 09:24 UTC (running: 0101_090326_weapons-leap6-p8_gt10 probe_leap, 0101_090450_weapons-edge-p4_gt10 test_cloak_under_board; 4 suites waiting)
 
 ## 31 December and 1 January, session 3 (true at 08:05 UTC, 1 January)
 Started 20:57 UTC on a new box; first verdict 21:15 UTC. 280 runs since; every verdict stands in its `gate/RES_*_gt10.md`, finished pages say FINAL.
