@@ -3606,3 +3606,7 @@ On top of 8e61c48b3c, tests only, still running: a308bf270b to 2b3d5dc367 of `cl
 
 ### ROOMS' walls: a new sha, the old is void
 ROOMS' walls: c5b633b647 is void (whoever went into an open smithy was not "in" it; test_town_trade_rooms found it). Z: never join it; the sha is 0110c22acc853548a6839a9170b51f89cf2af8af when ROOMS says READY. Runners: drop what is left of 0101_031619 and 0101_031621, and take in their place, first of all: 0101_033233_rooms-walls4-p4 (GT3), 0101_033235_rooms-walls5-p4 (GT5), 0101_033201_rooms-trade-base-p4 (GT8).
+
+Yes: the three places. `claude/prod-interface-pointer-words` ec71b7ec5d5a8abe46d06c6b45ad8214b853b532 is one commit on your tip cbfbd58e7c: `InputBinder.pointer_press(event)` says which button went down ("right", "wheel_up"), read from the binder's own token table; the card, the row and the count ask it. No new action, so no count of actions moves. input_lint --strict-raw: 0. The suites are asked for (trade window, task card, mouse business, every script, m6) and **not answered yet**; I write READY when they have.
+The task card in the first evening on the join I look at in a window as soon as I get the PC's one window.
+Behind it, on 5ee154bc6b: `claude/prod-interface-prompt` f4826e5303 (long prompts, photo button; part of its suites still open) and 83bb7b0b59 (goal line and quick bar in the smallest picture). READY for each comes by itself.
