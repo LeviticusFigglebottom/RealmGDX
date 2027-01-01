@@ -541,8 +541,8 @@ func tick(dt: float) -> void:
 		return
 	_goal_t = GOAL_EVERY_S
 	_watch_arrival()
-	h.set_goal_on_card(_card_tells_goal() or _task_is_told() or ValleyKeyGate.fight_on(host) == &"boss" or _goal_is_above())
 	var g := goal()
+	h.set_goal_on_card(_card_tells_goal() or _task_is_told(g) or ValleyKeyGate.fight_on(host) == &"boss" or _goal_is_above())
 	if g != h.goal_text():
 		_learn(g)
 		h.set_goal(g)
@@ -613,13 +613,13 @@ func _release() -> void:
 
 
 ## The corner card is open on the very step the goal line would name.
-## While the journal's pop-up tells the followed task's new aim, the line beside it would say it twice, or say the old one: it waits
-## until the card is gone. A pop-up of another task, or one without an aim, takes no aim from him (CG12: whatever was written into
-## the journal, his aim went out for twelve seconds).
-func _task_is_told() -> bool:
+## While the journal's pop-up tells his aim, the line beside it would say it twice: it waits until the card is gone. A pop-up of
+## another task, one without an aim, or one that waited so long that he is already further on, takes no aim from him (CG12, OT8:
+## whatever was written into the journal, his aim went out for twelve seconds).
+func _task_is_told(aim: String) -> bool:
 	var orch: Variant = host.get(&"hud_orchestrator")
 	var card: Dictionary = (orch as WorldHudOrchestrator).task_card.current() if orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).task_card != null else {}
-	return String(card.get("aim", "")) != "" and String(card["title"]) == String(_QuestGoal.tracked(host, int(host.get(&"local_slot"))).get("title", "")).strip_edges()
+	return String(card.get("aim", "")) != "" and String(card["aim"]) == aim.strip_edges()
 
 
 func _card_tells_goal() -> bool:
