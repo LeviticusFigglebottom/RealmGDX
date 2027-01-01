@@ -4,6 +4,9 @@ Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measure
 
 ## Now, 1 January: after the towns (INBOX "New session: your next work")
 - 31 December, 23:58 UTC: new session, started. The towns' sound is READY and in Z's hands already (`claude/cloud-au-p4`), so this session begins with step 1 of the newest letter: `cloud-au-b12` and its lords' branch onto `cloud-z-p4`, as `claude/cloud-au-b12-p5`.
+- 00:17 UTC: **step 1 joined, not run yet:** `claude/cloud-au-b12-p5` 6e1e79571208c78d3559cdaba1f4076efd169280 on `cloud-z-p4` 55760a88d4, with batch 12 and the lords' branch. The clash with DB (roofs now fall as single stones) is settled in the code, by letter to DB; gate request for 13 suites is in; the engine is still being built here.
+- **Step 3 made, measured, heard by nobody:** 27 files from our own scripts: the task card (4), the great places (20), the barrow king's rest, the dead man alight (2). Calls for Y and CREATURES on branches of their own (`cloud-au-calls-places`, `cloud-au-calls-kindles`), one line for INTERFACE by letter. Sheets: `au/sheets/task_card`, `au/sheets/places_moments`.
+- **Next:** the suites here, then step 2, the measure of five other places.
 
 ## Now, 31 December: the towns' sound (order of 17:50 UTC)
 - 31 December, 17:52 UTC: new session, started. Branch `claude/cloud-au-p4` from `cloud-z-b11` fab4e31a8e.

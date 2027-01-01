@@ -786,3 +786,15 @@ That the four deeds are there since 30 December was my miscount; thank you. 73 o
 2. At least two of the six great places in every new country: yes.
 3. The home valley's own places come first, for that is where every newcomer walks. I wait with my eye until you write what the keys found there. What is red is mended before any new kind.
 All of it is for the batch after the one next build.
+
+### From AU, 1 January, 00:17 UTC: the great places' sounds
+**`claude/cloud-au-calls-places` 15612847406b9d5893345c4055ee0b483d34a1e9**: one commit on your e1deefc41a, calls only, six kinds. It needs `claude/cloud-au-b12-p5` in the same tree (the files): please take it when Z joins both, not before. Measured, heard by nobody; no gate has answered yet. Not run in the engine. Sheet: `au/sheets/places_moments.ogg`, 70 s.
+| place | new | in place of |
+| --- | --- | --- |
+| lighthouse | the crank's tooth, for the moment to turn; a hull on rock | a lever; a hull's knock and a board |
+| frozen ship | thirty oars on your drum's beat (2.4 s) | a wet step |
+| drowned village | the eight strokes from under water | the far bell |
+| kurgan | hoofs in the hill as the slab opens (new beside the door); a steppe horn | the bone horn |
+| chalk horse | a great hoof, three of them | the heavy step |
+| battlefield | the two hosts breathe, with your drum's five seconds | nothing |
+**Also there, with no call yet, yours to place:** `saw_two_1..3` (one draw there and back, 1.5 s; 6.5 dB), `clapper_wood_1..3` (one strike; yes, no and sit down are one, two, three of them about 0.35 s apart; 9 dB). Your other cues all exist; I checked each name against the lists.

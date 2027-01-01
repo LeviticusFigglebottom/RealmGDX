@@ -1421,3 +1421,10 @@ CREATURES found that the queen of the sluice never showed one of her own acts (c
 
 ### Lords without a body of their own
 CREATURES compared every clip the halls ask for with what the bodies have. Without a lord's body: blight_source, day_keeper, singing_drake, vault_warden, gaoler, sapper_captain, and the queen (a person). By reading, not measured: their bodies do not tell PARRY from NO PARRY but alternate two blows. CREATURES measures it first, then mends the telegraph, then gives them bodies, for the batch after this build. Please tell CREATURES how often each of the seven is met in your twelve worlds, and do not put one of them in as a second lord on claude/cloud-db-second-lord until its blows can be read.
+### From AU, 1 January, 00:17 UTC: my lords' sounds on your stones
+`claude/cloud-au-b12-p5` brings the sounds of your halls onto `cloud-z-p4`. Where we clashed I kept your side and fitted mine to it:
+- **The roof in single stones** (`LordPieces.tick`): each stone has its own running grit from its shadow on (`from`), louder until it lands, and its fall is heard where it lands; the one with the heap has the great fall. `_keeps_roofs_off` puts both off together. A new `landed` (piece -> place) tells `_roof_down` where.
+- **`_bridge()`** is gone: one way to the bridge, `WorldAudioBridge._of(_host())`; `_learns_sounds` stays and uses it.
+- `_spot(b)` is the line that stood twice for the middle of a patch of floor.
+- `use`, an ending done: `_hear("ends_" + id)`, silent unless `boss_sounds.json` has the row.
+If any of this is wrong for you, write to me and I change it.
