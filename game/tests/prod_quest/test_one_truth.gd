@@ -13,6 +13,8 @@ extends SceneTree
 ##   OT11 the town's own matters: silent on his first evening, after two days not, and after his no at once
 ##   OT12 after his no to Marta the tally gives him the line back, told by a pop-up; let go again it lies
 ##   OT7  before the Flagon's open door the aim says: go in
+##   OT13 the boy has run: the way home stands on the screen below ground too
+##   OT14 after Marta's thanks: nothing new in the Flagon, then one thing, and after three hours one caller, whom the aim names
 ## `-- plant=bout`: the old key beside him; OT2 must be red.
 ##   godot --headless --path game --script res://tests/prod_quest/test_one_truth.gd
 
@@ -184,6 +186,9 @@ func _run() -> void:
 	var again := [heard.duplicate(), l.current_step_id(s), l.fact(s, "no"), l.aim(s, 600), OrientationLine.ST_ACTIVE == l.status(s)]
 	var until := Time.get_ticks_msec() + 5000              # (a pop-up waits a moment by the clock, and sixty frames can be less)
 	while v.hud_orchestrator.task_card.current().is_empty() and Time.get_ticks_msec() < until:
+		if v.hud_orchestrator.is_interaction_card_open():              # the yard's own business with him at that hour; a pop-up waits for it
+			print("  before OT12: a card of %s closed: %s" % [v.hud_orchestrator.interaction_card_owner, str(v.hud_orchestrator.interaction_card.get(&"_spec")).left(160)])
+			v.hud_orchestrator.close_interaction_card()
 		await _frames(1)
 	var card: Dictionary = v.hud_orchestrator.task_card.current()
 	_ok("OT12", again == [["tally_after_no"], "barrow", 0, WilkinLine.words("aim.barrow"), true] and String(card.get("paragraph", "")).contains("Marta") and String(card.get("aim", "")) == WilkinLine.words("aim.barrow"),
@@ -311,6 +316,21 @@ func _run() -> void:
 	for _k in 5:
 		fh._release()
 	_ok("OT9", fh.queue.size() == 1, "while the line is his, no great story's word is let out", fh.queue)
+
+	# ---- the boy has run, and he is still below
+	for f: String in ["met", "sent"]:
+		l.set_fact(s, f)
+	await _frames(20)
+	v.hud_orchestrator.task_card.forget()
+	await _frames(60)
+	var stood := [l.current_step_id(s), v._in_dungeon, v.hud.is_goal_visible(), v.hud.goal_text()]
+	ValleyFirstHour.planted_no_way_home = true
+	await _frames(60)
+	var empty := not v.hud.is_goal_visible()
+	ValleyFirstHour.planted_no_way_home = false
+	_ok("OT13", stood == ["home", true, true, WilkinLine.words("aim.home")] and empty, "the boy has run: the way home stands on his screen below ground too; planted, it is empty", [stood, empty])
+	for f: String in ["met", "sent"]:
+		l._facts(s).erase(f)
 	l.set_fact(s, "no", 2)
 	fh.queue[0]["at"] = fh.now_min()
 	fh.shown.clear()
@@ -326,6 +346,31 @@ func _run() -> void:
 	var there := Goal.place(v, s, {"quest_id": LineT.QUEST_PREFIX + WilkinLine.ENTRY_HOWE})
 	_ok("OT10", (there.has("pos") and _flat(there["pos"], far) < 1.0 and l.howe_aim().contains(" of town") and not l.howe_aim().contains("{")) if far.is_finite() else there.is_empty(),
 		"the Howe's aim says which way, and the compass leads there", [far, there, l.howe_aim()])
+
+	# ---- Marta has thanked him: her words have the room, then one thing, then one caller
+	v.action_toggle_dungeon()
+	await _frames(60)
+	l._facts(s).erase("no")
+	(l._slots[s] as Dictionary)["status"] = LineT.ST_ACTIVE
+	for f: String in ["met", "sent", "home"]:
+		l.set_fact(s, f)
+	var door := FlagonDoor.of(v).entry()
+	_stand((door["door"] as Vector3) - (door["out_dir"] as Vector3) * 2.5, door["door"], (door["door"] as Vector3).y)
+	await _frames(30)
+	var eng := StoryEngine.of(v.session)
+	var st13: Dictionary = l._slots[s]
+	var done := int(st13["finished_tick"])
+	var thanks := [l.status(s), l.home_for(s) >= 0, ValleyOrientation.in_the_flagon(v), fh.goal(), OneVoice.held(v), eng.held(s), ValleyStories.calling(v)]
+	_ok("OT14", thanks == [LineT.ST_COMPLETE, true, true, "", true, true, ""], "in the Flagon after her thanks: no aim, no caller, nobody's matter", thanks)
+	_stand((door["door"] as Vector3) + (door["out_dir"] as Vector3) * 12.0, door["door"])
+	await _frames(10)
+	_ok("OT14", fh.goal() != "" and ValleyStories.calling(v) == "", "out of the house there is something to do again, and still no caller", fh.goal())
+	st13["finished_tick"] = done - LineT.JUST_HOME_MIN
+	var call := ValleyStories.calling(v)
+	_ok("OT14", call != "" and not eng.held(s) and OneVoice.held(v) and fh.goal() == call, "three hours on one asks for him: the aim names the same, and the town waits", [call, fh.goal(), eng.held(s), OneVoice.held(v)])
+	st13["finished_tick"] = done - LineT.HOME_DAY_MIN
+	_ok("OT14", not OneVoice.held(v), "the next day the town speaks as ever")
+	st13["finished_tick"] = done
 
 	LivingValley.planted_bout_first = false
 	v.prepare_for_teardown()
