@@ -1,8 +1,9 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 1 January, 01:15 UTC: a new session runs (newest)
+## 1 January, 01:02 UTC: a new session runs (newest)
 | Part | Branch | State |
 | --- | --- | --- |
+| **The tests begin as a player does** (the lead's order, before all else) | `claude/cloud-t-as-player-p4` 3260f0880a, on `cloud-z-p4` eba0ed5446 with QUESTS' 533e90226a | asked of the runners at 01:33 UTC in eleven parts (`0101_013200` to `_013210_t-player-*-p4`, 102 suites). **No answer yet, so Z names no head.** 522 listed suites use the shared beginning; these are the ones that go into the Flagon or that the lead named |
 | The tests that go red by chance | `claude/cloud-t-chance-p4` | the neighbours of the E key are asked of the runners (`0101_010500`, `_010501`, `_010502_t-chance-*-p4`, on dc56703fd2); KH6's plant has a cause and a cure, not run yet |
 | One event, one telling | `claude/cloud-t-once-p4` | being written; not pushed yet. It waits for the tree that has INTERFACE's cards and DB's king in one |
 | Every page by mouse once more | - | waits for INTERFACE's trade window in `cloud-z-p4` |
