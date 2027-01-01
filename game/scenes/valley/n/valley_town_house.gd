@@ -7,7 +7,7 @@ extends RefCounted
 ## Belorgard's own places keep their prompts in the open and their words. Words of the towns: data/ai/valley_weave.json `towns`.
 ## Nothing is saved here: a town's fame of the player and a keeper's friendship are TownLifeLog's.
 
-const OPENS := ["healer", "bed", "table", "barrel", "orders"]
+const OPENS := ["healer", "bed", "table", "barrel", "orders", "deeds", "cart"]
 const EDGE_M := 45.0
 const FAVOUR_MIN := 60
 
@@ -59,6 +59,10 @@ static func open(tl: TownLife, lv: Node, r: Dictionary, biz: Dictionary, sub: St
 		"table", "barrel":
 			tl.put_down()
 			ValleyFamily.of(lv).open_card(slot, "table" if String(r["opens"]) == "table" else "stage", "", here)
+			return {"ok": true, "text": ""}
+		"deeds", "cart":
+			tl.put_down()
+			TownDesk.of(lv).open(slot, String(r["opens"]), here)
 			return {"ok": true, "text": ""}
 		"bed":
 			return _bed(tl, lv, r, biz, here, sub)

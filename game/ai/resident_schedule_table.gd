@@ -20,6 +20,9 @@ var absent: Dictionary = {}
 ## Residents asked to stand elsewhere for some hours (store key -> {zone, activity}): the hustings and its crowd on an election
 ## day (TownElection sets it, and clears it when the town has other cares). Those away with the levy stay away.
 var posted: Dictionary = {}
+## Lane N (ValleyHousehold): whom his family's day has at a wedding, a supper or a sickbed (store key -> {zone, activity}). Everything the town asks
+## (the hustings, a burial, a siege, a sickness) goes before it.
+var bidden: Dictionary = {}
 ## Cloud WE: who is sick today (key -> the day they are well again). Held by reference from ValleySickness, like `absent`:
 ## the town_acts rules of the reason "sick" send them home for the worse part of the day; nobody else ever sees them.
 var sick: Dictionary = {}
@@ -139,6 +142,13 @@ func _sky_for(person: Dictionary, minute: int) -> Array:
 	return _sky if since >= posmod(AiData.key_id(String(person.get("key", ""))), SKY_SPREAD_MIN) else _sky_was
 
 
+## Whoever add_rows brought in under `key` is of the town no more (a child of a journey left by a load).
+func drop_row(key: String) -> void:
+	_rows.erase(key)
+	_brains.erase(key)
+	people.assign(people.filter(func(p: Dictionary) -> bool: return String(p["row_key"]) != key))
+
+
 func row_keys() -> Array:
 	return _rows.keys()
 
@@ -210,6 +220,10 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 	if posted.has(String(person.get("key", ""))):
 		res.merge(posted[String(person["key"])] as Dictionary, true)
 		res["source"] = "posted"
+		return res
+	if bidden.has(String(person.get("key", ""))) and not sick.has(String(person.get("key", ""))):
+		res.merge(bidden[String(person["key"])] as Dictionary, true)
+		res["source"] = "bidden"
 		return res
 	if _town_rules.is_empty():
 		return res

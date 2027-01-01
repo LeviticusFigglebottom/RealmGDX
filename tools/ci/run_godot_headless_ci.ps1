@@ -1733,6 +1733,21 @@ $godotSuites = @(
     @{ Name = "test_n_country_family"; Script = "res://scenes/valley/n/tests/test_n_country_family.gd" },
     @{ Name = "test_n_family_e2e"; Script = "res://scenes/valley/n/tests/test_n_family_e2e.gd" },
     @{ Name = "test_n_country_family_e2e"; Script = "res://scenes/valley/n/tests/test_n_country_family_e2e.gd" },
+    # lane N, the household: the rules (seconds), then a wedding, a child that grows, supper, a room, an illness and a death by keys (about 15 min a place).
+    @{ Name = "test_n_household"; Script = "res://scenes/valley/n/tests/test_n_household.gd" },
+    @{ Name = "test_n_household_page"; Script = "res://scenes/valley/n/tests/test_n_household_page.gd" },
+    @{ Name = "test_n_household_e2e"; Script = "res://scenes/valley/n/tests/test_n_household_e2e.gd" },
+    @{ Name = "test_n_household_home_e2e"; Script = "res://scenes/valley/n/tests/test_n_household_home_e2e.gd" },
+    # lane N, the heirs at a death (rules, then by keys in an Ironman journey), the hound over a load, the pen by his own house (5 to 15 min each).
+    @{ Name = "test_n_heirs"; Script = "res://scenes/valley/n/tests/test_n_heirs.gd" },
+    @{ Name = "test_n_heirs_e2e"; Script = "res://scenes/valley/n/tests/test_n_heirs_e2e.gd" },
+    @{ Name = "test_n_hound_e2e"; Script = "res://scenes/valley/n/tests/test_n_hound_e2e.gd" },
+    @{ Name = "test_n_home_pen_e2e"; Script = "res://scenes/valley/n/tests/test_n_home_pen_e2e.gd" },
+    # lane N, the wishes of the second month: their rules (1 min), then by keys in a village (house, estate, cart, wood, shop) and the estate in Belorgard (5 to 20 min each).
+    @{ Name = "test_n_wishes"; Script = "res://scenes/valley/n/tests/test_n_wishes.gd" },
+    @{ Name = "test_n_wish_house_e2e"; Script = "res://scenes/valley/n/tests/test_n_wish_house_e2e.gd" },
+    @{ Name = "test_n_wishes_e2e"; Script = "res://scenes/valley/n/tests/test_n_wishes_e2e.gd" },
+    @{ Name = "test_n_estate_home_e2e"; Script = "res://scenes/valley/n/tests/test_n_estate_home_e2e.gd" },
     @{ Name = "test_n_tavern_unit"; Script = "res://scenes/valley/n/tests/test_n_tavern_unit.gd" },
     @{ Name = "test_n_tavern_e2e"; Script = "res://scenes/valley/n/tests/test_n_tavern_e2e.gd" },
     # lane N by role (docs/cloud/n/reach/roles.md): healer, orders, table, barrel, bed in a country town by E and card rows (the suite sets REALM_REGION=1; 5 to 12 min), and the
@@ -1742,8 +1757,6 @@ $godotSuites = @(
     # lane N repair (QA audit 1 items 4 and 3): the barrel takes an hour and pays a bounded night's tips once, a fed hound
     # turns food away, E does what the family's prompt says (docs/cloud/n/reach/fix_barrel_dog.md; New Journey by keys ~3 min).
     @{ Name = "test_n_fix_barrel_dog"; Script = "res://scenes/valley/n/tests/test_n_fix_barrel_dog.gd" },
-    # lane N, the hound: at heel behind him, spoken to by stepping up to it, told to stay it stays over F9 and Continue (5 min).
-    @{ Name = "test_n_hound_e2e"; Script = "res://scenes/valley/n/tests/test_n_hound_e2e.gd" },
     # lane N weave: the parts answering each other (family in the finished house, livelihood remarks, work as exertion, eat your own; e2e ~8 min).
     @{ Name = "test_n_weave_unit"; Script = "res://scenes/valley/n/tests/test_n_weave_unit.gd" },
     @{ Name = "test_n_weave_e2e"; Script = "res://scenes/valley/n/tests/test_n_weave_e2e.gd" },
@@ -1798,6 +1811,8 @@ $godotSuites = @(
     @{ Name = "test_n_hall_board"; Script = "res://scenes/valley/n/tests/test_n_hall_board.gd" }
     # lane N: the bounty post in the hall by keys: a bill taken, in the journal outside, and after F9 (~5 min).
     @{ Name = "test_n_hall_keys"; Script = "res://scenes/valley/n/tests/test_n_hall_keys.gd" }
+    # lane N: who is where by the hour in each kind of quarter, and a hamlet in its village (~4 min).
+    @{ Name = "test_n_quarter_hours"; Script = "res://scenes/valley/n/tests/test_n_quarter_hours.gd" }
     # lane N: a village by keys from New Journey: the stall kept and shut, the fields, the mark by the hour, F5 and F9 (~4 min).
     @{ Name = "test_n_villages_e2e"; Script = "res://scenes/valley/n/tests/test_n_villages_e2e.gd" }
     # lane N: the horse market: its days, prices and faults, and that nobody lives by it (~20 s).

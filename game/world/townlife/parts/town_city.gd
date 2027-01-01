@@ -249,7 +249,7 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 	var rh := rhythm_on(tl, lv, sid, day, crises)
 	var ctx := {}
 	if tw.ctx.is_empty():
-		ctx = VillageDay.context(tw.rec, tw.cast, crowd.seed_val)
+		ctx = VillageDay.context(tw.rec, tw.cast, crowd.seed_val, crowd.day_opts(tw))
 	crowd.day_of_town(tw.idx, {"absent": absent, "season": maxi(0, SEASONS.find(String(rh.get("season", "summer")))), "feast": String(rh.get("feast", "")) != "",
 		"feast_name": String(rh.get("feast_name", "")), "sorrow": not dead.is_empty(), "dead": dead, "lot": day,
 		"walkers": crowd.walkers_of(tw.idx, day) if ready else {}, "rest": bool(rh.get("rest_day", false)), "market": bool(rh.get("market_day", false)), "crises": crises.duplicate(), "lost": lost}, ctx)
@@ -260,7 +260,8 @@ func lost_of(lv: Node, tw: SettlementCrowd.Town) -> Dictionary:
 	var hour := floori(TownLife.now_min(lv) / 60.0)
 	if int((_lost.get(tw.idx, [-1]) as Array)[0]) != hour:
 		var s: Object = lv.get(&"session")
-		_lost[tw.idx] = [hour, LostPeople.of_cast(s.get(&"chronicle") if s != null else null, tw.cast["residents"])]
+		_lost[tw.idx] = [hour, LostPeople.of_cast(s.get(&"chronicle") if s != null else null, tw.cast["residents"])
+			.merged(ValleyHousehold.gone_of(lv, int(tw.rec.get("settlement_id", 0))))]
 	return _lost[tw.idx][1]
 
 
@@ -280,7 +281,7 @@ static func dead_of(lv: Node, sid: int) -> Array:
 			break
 		if int(ev.get("place", 0)) == sid and String(DirectiveDesk._event_kind_name(int(ev.get("kind", 0)))) in (so.get("events", []) as Array):
 			out.append({"event": int(ev.get("id", 0)), "text": DirectiveDesk._body(String(ev.get("text", "")), int(ev.get("tick", 0)))})
-	return out
+	return ValleyHousehold.mourned_in(lv, sid) + out      # lane N: husband or wife of the player's
 
 
 ## Market day in the town, and nothing that keeps the villagers away.

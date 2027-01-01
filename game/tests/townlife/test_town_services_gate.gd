@@ -446,6 +446,10 @@ func _homes(rec: Dictionary, full: bool) -> Dictionary:
 		c.tl().pay(c.v, 1000)
 	var bought: bool = await c.D.click("home_buy")
 	await c.pass_to_hour(21.0)
+	for _i in 900:                                   # his house has grown, and its room is known
+		if not LJ._homes_life(c.v).room.frame(c.v, String(h["site"])).is_empty():
+			break
+		await c.D.frames(1)
 	var t0: int = c.tick()
 	var hs := ValleyHomes.of(c.v.session).house(String(h["site"]))
 	var slept: bool = await LJ.at_home(self, c.v, hs, "bed")      # in by his door, and the bed in the room

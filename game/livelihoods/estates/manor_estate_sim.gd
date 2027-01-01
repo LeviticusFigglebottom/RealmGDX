@@ -1411,8 +1411,8 @@ func resolve_night_raid(estate_id: int, raider_strength: int = 55) -> Dictionary
 	# Unguarded estate suffers genuine raid theft!
 	est["raids_suffered"] = int(est["raids_suffered"]) + 1
 	var avail_treas := int(est["treasury_cp"])
-	var stolen_coin := mini(avail_treas, maxi(25, (avail_treas * 4500) / BPS_MAX))
-	est["treasury_cp"] = maxi(0, avail_treas - stolen_coin)
+	var stolen_coin := maxi(0, mini(avail_treas, maxi(25, (avail_treas * 4500) / BPS_MAX)))
+	est["treasury_cp"] = avail_treas - stolen_coin      # (nothing to take from one in debt, and the debt stays)
 
 	var stolen_heirlooms: Array[Dictionary] = []
 	var mounted: Dictionary = est["mounted_heirlooms"]

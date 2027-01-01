@@ -7,7 +7,7 @@ extends "res://scenes/valley/n/tests/test_n_known_e2e.gd"
 ##   CW4 KEPT     after F5 and F9 the talk with husband or wife has "Our family"; nobody else is to be courted
 ##   CW5 CHILD    in the days after a child is born to them, or taken in where husband or wife is old
 ##   CW6 HOUSE    he buys the empty house of that village at its door: husband or wife lives there now, goes in there by night, keeps their work,
-##                and meets him at the door; the town is told once
+##                and stands in its room when he comes in; the town is told once
 ##   CW7 KEPT     the same after F5 and F9
 ##   CW8 SEIZED   the house shut for upkeep: they sleep in the old house again; paid, and they are back (the notice of the bailiff is set by code)
 ## Planted: N_COUNTRY_PLANT=stays (husband or wife stays where they were): CW6 to CW8 red.
@@ -278,15 +278,33 @@ func _own_house(slot: int, key: String) -> void:
 	await hour_to(22.5)                                  # they walk home to it on their own feet, or are in already
 	await D.frames(240)
 	var w := SettlementTalk.crowd_of(v).whereabouts(int(rec["settlement_id"]), key)
+	var on_way := str(w)
 	var late := 0                                        # they may still be on the way at half past ten: how long is told, and a minute of ours is the end of it
 	while not bool(w.get("indoors", false)) and late < 60:
 		await D.frames(60)
 		late += 1
 		w = SettlementTalk.crowd_of(v).whereabouts(int(rec["settlement_id"]), key)
-	var card := await home_door(h)
-	var name := String((vf.state(slot)["spouse"] as Dictionary)["name"])
-	_ok("CW6", String(w.get("building", "")) == bld and bool(w.get("indoors", false)) and card.contains(name) and card.contains("meets you at the door") and tells == 1,
-		"by night they are in it, and meet him at the door; the town is told once", str([w.get("building", ""), w.get("indoors", ""), tells, "in after %d s more, at %.2f h" % [late, TownLife.hour_of(v)], card.left(200)]))
+	# The house has a room now (reach/wishes.md): the key at its door is the way in, and whoever lives there stands within (before: a card at the door).
+	var room := (ValleyLife.of(v).provider("property") as ValleyHomesLife).room
+	var f := {}
+	for _i in 900:
+		f = room.frame(v, String(h["site"]))
+		if not f.is_empty():
+			break
+		await physics_frame
+	var within := false
+	for _t in 5:
+		await shut()
+		await D.run_to((f.get("door", h["door"]) as Vector3) + (h["out"] as Vector3) * 0.9, h["door"], 0.3)
+		await D.frames(20)
+		await D.press(&"interact")
+		await D.frames(60)
+		var at := SettlementTalk.crowd_of(v).agent(key)
+		within = not f.is_empty() and ValleyHouseRoom.in_house(f, v.player_actor.global_position) and at != null and ValleyHouseRoom.in_house(f, at.pos)
+		if within:
+			break
+	_ok("CW6", String(w.get("building", "")) == bld and bool(w.get("indoors", false)) and within and tells == 1,
+		"by night they are in it, and stand in its room when he comes in; the town is told once", str([w.get("building", ""), w.get("indoors", ""), tells, within, "in after %d s more, till %.2f h; first %s" % [late, TownLife.hour_of(v), on_way]]))
 	var same := ValleyWeave.find(v).get_instance_id()
 	await reload()
 	vf = ValleyFamily.of(v)

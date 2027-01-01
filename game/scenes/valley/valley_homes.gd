@@ -784,6 +784,71 @@ func evict(slot: int, bid: int) -> Dictionary:
 	return {"ok": true, "text": word("lodger_out", {"lodger": who})}
 
 
+## Lane N: what the town gives him for the house today: resale_pct of its price, less what he owes on it.
+func resale_of(slot: int, bid: int) -> int:
+	return maxi(0, int(deed(bid).get("deed_value", 0)) * num("resale_pct", 60) / 100 - int(deed(bid).get("tax_arrears_cp", 0))) if owner_of(bid) == slot else 0
+
+
+## Lane N: his own house sold back to the town; "" or the reason it is not taken. An estate's house goes with the estate.
+func sell_refusal(slot: int, bid: int) -> String:
+	if owner_of(bid) != slot:
+		return word("locked")
+	if ValleyManor.of(session) != null and ValleyManor.of(session).estate_of_house(slot, bid) != 0:
+		return word("sell_estate")
+	if String(home_state(slot, bid)["lodger"]) != "":
+		return word("sell_lodger")
+	return "" if stash_of(slot, bid).is_empty() and deeds_book().stash_items(bid).is_empty() else word("sell_chest")
+
+
+func sell(slot: int, bid: int) -> Dictionary:
+	var no := sell_refusal(slot, bid)
+	if no != "":
+		return {"ok": false, "text": no}
+	var sum := resale_of(slot, bid)
+	_give_back(slot, bid)
+	purse_move(slot, sum)
+	return {"ok": true, "sum": sum, "text": word("sold", {"label": String(house_by_bid(bid)["label"]), "sum": sum})}
+
+
+func _give_back(slot: int, bid: int) -> void:
+	_reconcile(slot)
+	deeds_book().release(slot, bid, int((house_by_bid(bid).get("row", {}) as Dictionary).get("upkeep", 10)))
+	(_st(slot)["homes"] as Dictionary).erase(bid)
+	_reconcile(slot)
+
+
+## Lane N: an empty house for sale in settlement `sid` (0: the home town), to go with an estate; the cheapest first, {} for none.
+func empty_house(sid: int) -> Dictionary:
+	var best := {}
+	for site: String in _order:
+		var h: Dictionary = houses[site]
+		var bid := int(h["bid"])
+		if int(h.get("sid", 0)) != sid or is_ruin_for_nobody(bid) or deeds_book() == null or not deeds_book().properties.has(bid) or standing_at_door(-1, bid) != "sale":
+			continue
+		if best.is_empty() or int(deed(bid)["deed_value"]) < int(deed(int(best["bid"]))["deed_value"]):
+			best = h
+	return best
+
+
+## Lane N: the house `bid` comes to `slot` with an estate, without a price or weeks of its own.
+func give(slot: int, bid: int) -> bool:
+	if not bool(deeds_book().grant(slot, bid, 0).get("ok", false)):
+		return false
+	_move_in(slot, bid)
+	return true
+
+
+## Lane N: it goes with the estate again. What lay in its chest is carried out to him.
+func take_back(slot: int, bid: int) -> void:
+	if owner_of(bid) != slot:
+		return
+	for k: Variant in stash_of(slot, bid).keys():
+		stash_move(slot, bid, String(k), int(stash_of(slot, bid).get(k, 0)), false)
+	for it: ItemModel in deeds_book().stash_items(bid):
+		stash_item(slot, bid, it.item_id, false)
+	_give_back(slot, bid)
+
+
 ## Pays the house's upkeep arrears (PropertyDeeds.settle_arrears) and lifts a repossession notice. {ok, text}.
 func pay_arrears(slot: int, bid: int) -> Dictionary:
 	var book := deeds_book()
@@ -893,7 +958,9 @@ func _week(slot: int) -> void:
 	if book == null or not book.has_slot(slot):
 		return
 	var charge: Array = []
+	var before := {}                       # what came in and what was owed, for the page of what he owns (ValleyHoldings)
 	for bid: int in homes_of(slot):
+		before[bid] = [0, int(deed(bid).get("tax_arrears_cp", 0)), upkeep_of(bid)]
 		var hs := home_state(slot, bid)
 		var label := String(house_by_bid(bid).get("label", ""))
 		if bool(hs["seized"]):
@@ -903,6 +970,7 @@ func _week(slot: int) -> void:
 		elif String(hs["lodger"]) != "":
 			var rent := rent_of(slot, bid)
 			purse_move(slot, rent)
+			before[bid][0] = rent
 			_say(slot, word("week_rent", {"lodger": String(hs["lodger"]), "rent": rent, "label": label}))
 		charge.append(bid)
 	if charge.is_empty():
@@ -921,7 +989,8 @@ func _week(slot: int) -> void:
 		var hs2 := home_state(slot, bid2)
 		var label2 := String(house_by_bid(bid2).get("label", ""))
 		var owed := int(deed(bid2).get("tax_arrears_cp", 0))
-		if not late.has(bid2):
+		hs2["last"] = {"day": int(_st(slot)["day0"]) + (int(_st(slot)["weeks_done"]) + 1) * DAYS_PER_WEEK, "rent": int(before[bid2][0]), "paid": maxi(0, int(before[bid2][1]) + int(before[bid2][2]) - owed)}
+		if not late.has(bid2) and upkeep_of(bid2) > 0:      # (an estate's house has no weeks of its own)
 			_say(slot, word("week_paid", {"label": label2, "cost": upkeep_of(bid2)}))
 		if owed <= 0:
 			hs2["weeks_late"] = 0
@@ -972,6 +1041,8 @@ func to_dict(slot: int = -1) -> Dictionary:
 			"pieces": (hs["pieces"] as Array).duplicate(true), "store": (hs["store"] as Dictionary).duplicate()}
 		if int(hs.get("ahead", 0)) > 0:
 			homes[str(int(k))]["ahead"] = int(hs["ahead"])       # cloud SK act: only when there is any (old saves unchanged)
+		if hs.has("last"):
+			homes[str(int(k))]["last"] = (hs["last"] as Dictionary).duplicate()       # lane N: the last week settled, once there was one
 	return {"schema_version": SCHEMA_VERSION, "day0": int(st["day0"]), "weeks_done": int(st["weeks_done"]), "homes": homes}
 
 
@@ -997,6 +1068,9 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		homes[String(k).to_int()] = {"sets": clampi(int(hd.get("sets", 0)), 0, max_sets), "lodger": String(hd.get("lodger", "")),
 			"weeks_late": maxi(0, int(hd.get("weeks_late", 0))), "seized": bool(hd.get("seized", false)), "ahead": clampi(int(hd.get("ahead", 0)), 0, AHEAD_WEEKS),
 			"pieces": [], "store": {}}
+		if hd.get("last") is Dictionary:
+			var lw: Dictionary = hd["last"]
+			homes[String(k).to_int()]["last"] = {"day": int(lw.get("day", 0)), "rent": maxi(0, int(lw.get("rent", 0))), "paid": maxi(0, int(lw.get("paid", 0)))}
 		_read_pieces(homes[String(k).to_int()], hd)
 	_slots[s] = {"day0": int(dd.get("day0", -1)), "weeks_done": maxi(0, int(dd.get("weeks_done", 0))), "homes": homes}
 	return {"ok": true, "error": ""}

@@ -16,6 +16,7 @@ extends Node
 ## The place itself (stand, loader, hours, prompt, card) is ValleyLand's place `carter`; this class gives its card.
 ## Per player slot; saved by ValleyShareSave; draws by RealmRng only; words in data/ai/cart_share.json.
 
+const VILLAGE := "village"               # the carter of a town of the country
 const NODE_NAME := "ValleyShare"
 const TICK_S := 0.25
 const STREAM := RealmRng.STREAM_TRV_ENCOUNTER
@@ -25,6 +26,8 @@ const DAY := 1440
 static var _doc: Dictionary = {}
 
 var host: Node = null
+## The town of the country whose carter he stands with (town_rows).
+var stand_sid := 0
 var slots: Dictionary = {}            # slot -> {loads: [load], tell: {}}, a load as ValleyShareSave keeps it
 var ride: Dictionary = {}             # the walk beside the cart now: {slot, cart, tid, men: waits | out | done, ids}; not saved
 var last_line := ""
@@ -311,9 +314,9 @@ func take_on(slot: int, run: Dictionary, goods: Dictionary) -> void:
 
 
 ## The road to `sid` for the cart: how long, and the danger a traveller would read (his own pack does not count).
-func _plan(sid: int) -> Dictionary:
+func _plan(sid: int, from := 0) -> Dictionary:
 	var s := _session()
-	var a := s._settlement_record_by_id(_home_sid())
+	var a := s._settlement_record_by_id(from if from != 0 else _home_sid())
 	var b := s._settlement_record_by_id(sid)
 	var m := Vector2(float(b.get("x", 0.0)) - float(a.get("x", 0.0)), float(b.get("z", 0.0)) - float(a.get("z", 0.0))).length()
 	var km := maxf(0.5, m / 1000.0 if m > 10.0 else 1.8)
@@ -346,7 +349,136 @@ func caravan_offer(_slot_id: int) -> Dictionary:
 
 
 func offer(slot: int, cart: String) -> Dictionary:
+	if cart == VILLAGE:
+		return village_offer(stand_sid)
 	return caravan_offer(slot) if cart == "caravan" else valley_offer(slot)
+
+
+# ------------------------------------------------------------------ a town of the country and its carter (docs/cloud/n/reach/wishes.md)
+
+## The cart of town `sid` as it stands in the yard, as valley_offer: every fourth day, each town on a day of its own, to the towns within
+## `reach_m` of it by turns. {} where no town trades.
+func village_offer(sid: int) -> Dictionary:
+	var s := _session()
+	var w := _world()
+	if s == null or s.valley_map == null or sid == 0:
+		return {}
+	var c := cfg("valley")
+	var every := int(c.get("every_days", 4))
+	var off := posmod(sid, every) * DAY
+	var leave := next_leave(now() + off, every, int(c.get("leaves_min", 720))) - off
+	var a := s._settlement_record_by_id(sid)
+	var near: Array = []
+	for i in s.valley_map.hamlets.size():
+		var to := int((s.valley_map.hamlets[i] as Dictionary).get("settlement_id", 0))
+		var b := s._settlement_record_by_id(to)
+		if to in [0, sid] or b.is_empty() or _shut(to) or (w != null and w.region != null and not w.hamlet_in_country(i)):
+			continue
+		near.append({"to": to, "idx": i, "m": Vector2(float(b.get("x", 0.0)) - float(a.get("x", 0.0)), float(b.get("z", 0.0)) - float(a.get("z", 0.0))).length()})
+	if near.is_empty():
+		return {}
+	near.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return float(p["m"]) < float(q["m"]) if float(p["m"]) != float(q["m"]) else int(p["idx"]) < int(q["idx"]))
+	near = near.slice(0, int(cfg("village").get("towns", 3)))
+	var pick: Dictionary = near[posmod((leave + off) / DAY / maxi(1, every), near.size())]
+	var plan := _plan(int(pick["to"]), sid)
+	return {"cart": VILLAGE, "party": 0, "from": sid, "to": int(pick["to"]), "idx": int(pick["idx"]), "leaves": leave, "way_min": int(plan["way_min"]),
+		"home": leave + 2 * int(plan["way_min"]) + int(c.get("trade_min", 240)), "chance": float(plan["chance"])}
+
+
+## What `n` of `good` cost at the stalls of `sid` for a man who sends them on: over what they pay, and each dearer than the last.
+func ask_there(sid: int, good: String, n: int) -> int:
+	var c := cfg("village")
+	var one := float(worth_there(sid, good, 1)) * float(int(c.get("ask_bp", 11500))) / 10000.0
+	var sum := 0.0
+	for i in n:
+		sum += ceilf(maxf(1.0, one) * (1.0 + float(i) * float(int(c.get("dearer_bp", 300))) / 10000.0))
+	return int(sum)
+
+
+func _best_buy_there(slot: int, to: int, free: int) -> Dictionary:
+	var coin := _session().surfaces.coin_of(slot)
+	var best := {}
+	for g: StringName in ValleySurfaces.BASE_PRICES:
+		for n in range(1, mini(free, int(doc().get("coin_units", 6))) + 1):
+			var cost := ask_there(stand_sid, String(g), n)
+			var there := worth_there(to, String(g), n)
+			var net := there - carriage(there) - cost
+			if cost <= coin and net > int(best.get("net", 0)):
+				best = {"g": String(g), "n": n, "cost": cost, "there": there, "net": net}
+	return best
+
+
+## {body, facts, choices} of the carter's card in town `sid`.
+func town_rows(slot: int, sid: int) -> Dictionary:
+	stand_sid = sid
+	settle(slot)
+	var l := load_on(slot, VILLAGE)
+	var stage := String(l.get("stage", ""))
+	var body := word("village_body")
+	var facts: Array = []
+	var choices: Array = []
+	if not l.is_empty() and int(l.get("from", 0)) != sid:
+		return {"body": body, "facts": [{"k": word("fact_load"), "v": word("village_elsewhere", {"town": _town(int(l["from"]))})}], "choices": []}
+	if stage in ["out", "back"]:
+		facts.append({"k": word("fact_load"), "v": goods_words(l["goods"])})
+		body = word("body_out", {"who": word("village_who"), "to": _town(int(l["to"])), "when": _back_word(int(l["home"]))})
+	elif stage in ["home", "lost"]:
+		body = word("body_home", {"who": word("village_who"), "to": _town(int(l["to"])), "story": story(l)})
+		var got := int(l["paid"])
+		choices.append({"id": "share:village:collect", "text": word("collect", {"money": VoiceWords.money(got)}) if got > 0 else word("collect_goods"), "enabled": true, "hint": ""})
+	else:
+		var o := offer(slot, VILLAGE) if l.is_empty() else l
+		if o.is_empty():
+			return {"body": word("village_none"), "facts": [], "choices": []}
+		var on: Dictionary = l.get("goods", {})
+		facts.append({"k": word("fact_to"), "v": _town(int(o["to"]))})
+		facts.append({"k": word("fact_leaves"), "v": _leave_word(int(o["leaves"]))})
+		facts.append({"k": word("fact_back"), "v": _back_word(int(o["home"]))})
+		facts.append({"k": word("fact_road"), "v": word("road_" + risk_word(load_risk(float(o["chance"]), on)))})
+		if not on.is_empty():
+			facts.append({"k": word("fact_load"), "v": goods_words(on)})
+			var early := now() < int(o["leaves"]) - int(cfg("ride").get("from_min", 360))
+			choices.append({"id": "share:village:ride", "text": word("village_ride", {"to": _town(int(o["to"]))}), "enabled": not early, "hint": word("ride_early") if early else word("village_ride_hint")})
+			choices.append({"id": "share:village:back", "text": word("back", {"cart": word("cart_village")}), "enabled": true, "hint": ""})
+		var free := int(doc().get("room", 10)) - count(on)
+		if free > 0:
+			choices.append_array(_put_rows(slot, VILLAGE, o, free))
+			if not on.is_empty():
+				facts.append({"k": word("fact_room"), "v": word("room_v", {"n": free})})
+	return {"body": body, "facts": facts, "choices": choices}
+
+
+## He goes with the cart to the town it is bound for, by the road every traveller takes, with its hours and whoever is met on it. Nobody
+## touches a load he sits beside, and the carter counts his share out to him there.
+func _go_with(slot: int, l: Dictionary) -> Dictionary:
+	if String(l.get("stage", "")) != "loading" or String(l["cart"]) != VILLAGE:
+		return {"ok": false, "line": ""}
+	if now() < int(l["leaves"]) - int(cfg("ride").get("from_min", 360)):
+		return {"ok": false, "line": word("ride_early")}
+	var idx := -1
+	for i in _session().valley_map.hamlets.size():
+		if int((_session().valley_map.hamlets[i] as Dictionary).get("settlement_id", 0)) == int(l["to"]):
+			idx = i
+	_ride_there.call_deferred(slot, idx, l)            # (the card's button is still emitting, ValleyRoadTravel.perform_trip)
+	return {"ok": true, "line": word("village_rides", {"to": _town(int(l["to"]))}), "close": true}
+
+
+func _ride_there(slot: int, idx: int, l: Dictionary) -> void:
+	l["guarded"] = 1
+	var r := ValleyRoadTravel.of(host).travel(slot, idx, "road")
+	if not bool(r.get("ok", false)):
+		l["guarded"] = 0
+		_land()._toast(String(r.get("error", "")))
+		return
+	_sell(l)
+	_carry(slot, l["goods"])
+	if int(l["paid"]) > 0:
+		_session().surfaces.credit_coin(slot, int(l["paid"]))
+		if _session().purse != null:
+			_session().purse.reconcile(slot)
+	(rec_of(slot)["loads"] as Array).erase(l)
+	last_line = word("village_there", {"to": _town(int(l["to"])), "story": story(l), "money": VoiceWords.money(int(l["paid"]))})
+	_news(slot, last_line)
 
 
 ## The danger of the road for a load: the road's, and the worth of the goods that draw eyes (road_travel_live cargo_risk).
@@ -453,19 +585,19 @@ func _put_rows(slot: int, cart: String, o: Dictionary, free: int) -> Array:
 	var s := _session()
 	var out: Array = []
 	var to := int(o["to"])
-	var most := int(doc().get("goods_shown", 4)) if cart == "valley" and caravan_offer(slot).is_empty() else 2
+	var most := int(doc().get("goods_shown", 4)) if cart == VILLAGE or cart == "valley" and caravan_offer(slot).is_empty() else 2
 	var mine: Array = []
 	for g: StringName in ValleySurfaces.BASE_PRICES:
 		var n := mini(free, s.surfaces.goods_of(slot, g))
 		if n > 0:
 			var there := worth_there(to, String(g), n)
-			var here := s.surfaces.trade_total(slot, &"sell", g, n)
+			var here := worth_there(stand_sid, String(g), n) if cart == VILLAGE else s.surfaces.trade_total(slot, &"sell", g, n)
 			mine.append({"g": String(g), "n": n, "there": there, "here": here})
 	mine.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["there"]) - int(a["here"]) > int(b["there"]) - int(b["here"]))
 	for r: Dictionary in mine.slice(0, most):
 		out.append({"id": "share:%s:put:%s" % [cart, r["g"]], "text": word("put", {"qty": r["n"], "good": ValleySurfaces.display_name(StringName(String(r["g"]))), "cart": _cart_word(cart)}),
 			"enabled": true, "hint": word("put_hint", {"there": VoiceWords.money(int(r["there"])), "here": VoiceWords.money(int(r["here"]))})})
-	var b := best_buy(slot, to, free)
+	var b := _best_buy_there(slot, to, free) if cart == VILLAGE else best_buy(slot, to, free)
 	if not b.is_empty():
 		out.append({"id": "share:%s:coin:%s" % [cart, b["g"]], "text": word("coin", {"qty": b["n"], "good": ValleySurfaces.display_name(StringName(String(b["g"]))), "cost": VoiceWords.money(int(b["cost"])), "cart": _cart_word(cart)}),
 			"enabled": true, "hint": word("coin_hint", {"there": VoiceWords.money(int(b["there"]))})})
@@ -517,13 +649,17 @@ func _choose(slot: int, cart: String, what: String, good: String) -> Dictionary:
 			var line := "loaded"
 			var cost := 0
 			if what == "coin":
-				var b := best_buy(slot, int(o["to"]), free)
+				var b := _best_buy_there(slot, int(o["to"]), free) if cart == VILLAGE else best_buy(slot, int(o["to"]), free)
 				if b.is_empty() or String(b["g"]) != good:
 					return {"ok": false, "line": word("short")}
 				var had := s.surfaces.goods_of(slot, g)
 				var c0 := s.surfaces.coin_of(slot)
-				s.surfaces.submit(slot, &"buy", {source = &"market", good = g, qty = int(b["n"])})
-				s.surfaces.flush()
+				if cart == VILLAGE:
+					s.surfaces.credit_coin(slot, -int(b["cost"]))
+					s.surfaces.credit_goods(slot, g, int(b["n"]))
+				else:
+					s.surfaces.submit(slot, &"buy", {source = &"market", good = g, qty = int(b["n"])})
+					s.surfaces.flush()
 				n = s.surfaces.goods_of(slot, g) - had
 				cost = c0 - s.surfaces.coin_of(slot)
 				line = "loaded_coin"
@@ -533,6 +669,8 @@ func _choose(slot: int, cart: String, what: String, good: String) -> Dictionary:
 				l = {"cart": cart, "party": int(o["party"]), "to": int(o["to"]), "leaves": int(o["leaves"]), "way_min": int(o["way_min"]), "home": int(o["home"]),
 					"chance_bp": roundi(float(o["chance"]) * 10000.0), "stage": "loading", "goods": {}, "guarded": 0, "taken": {}, "sold": {}, "sum": 0, "paid": 0, "late_min": 0, "why": "", "cost": 0}
 				l["chance"] = float(o["chance"])
+				if cart == VILLAGE:
+					l["from"] = int(o["from"])
 				(rec_of(slot)["loads"] as Array).append(l)
 			_carry(slot, {good: -n})
 			(l["goods"] as Dictionary)[good] = int((l["goods"] as Dictionary).get(good, 0)) + n
@@ -559,7 +697,7 @@ func _choose(slot: int, cart: String, what: String, good: String) -> Dictionary:
 			(rec_of(slot)["loads"] as Array).erase(l)
 			return {"ok": true, "paid": int(l["paid"]), "line": line2 if line2 != "" else word("collected_none")}
 		"ride":
-			return _begin_ride(slot, l)
+			return _go_with(slot, l) if cart == VILLAGE else _begin_ride(slot, l)
 	return {"ok": false, "line": ""}
 
 
@@ -627,8 +765,8 @@ func _late(l: Dictionary, minutes: int, why: String) -> void:
 ## Do men wait for this cart? Drawn once from the world and its day, whoever looks and whenever.
 func waylaid(l: Dictionary) -> bool:
 	var day := (int(l["leaves"]) - int(l["late_min"])) / DAY
-	var roll := RealmRng.draw_f01(_session().world_seed, ROAD_SALT, STREAM, day, 2 if String(l["cart"]) == "upland" else 1)
-	return String(l["cart"]) in ["valley", "upland"] and roll < load_risk(float(l["chance"]), l["goods"])
+	var roll := RealmRng.draw_f01(_session().world_seed, ROAD_SALT ^ (int(l.get("from", 0)) * 7919), STREAM, day, 2 if String(l["cart"]) == "upland" else 1)
+	return String(l["cart"]) in ["valley", "upland", VILLAGE] and roll < load_risk(float(l["chance"]), l["goods"])
 
 
 func _leave(slot: int, l: Dictionary) -> void:
@@ -710,6 +848,9 @@ func _sell(l: Dictionary) -> void:
 
 func _come_home(slot: int, l: Dictionary) -> void:
 	l["stage"] = "home"
+	if String(l["cart"]) == VILLAGE:
+		_news(slot, word("village_back", {"to": _town(int(l["to"])), "town": _town(int(l["from"]))}))
+		return                                 # (Tessa Merrow knows nothing of it)
 	_news(slot, word("news_back", {"who": word(String(l["cart"]) + "_who"), "to": _town(int(l["to"]))}))
 	_told_next(slot, l)
 

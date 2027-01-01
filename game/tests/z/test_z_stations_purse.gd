@@ -158,6 +158,7 @@ static func unwritten(kinds: Array, traces: Array) -> Array:
 			var t := String((c.get("win", {}) as Dictionary).get("trace", "")) if c.has("odds") else (String(c.get("trace", "")) if bool(c.get("fight", false)) else "")
 			if String(c.get("id", "")) == "fight" and t != "":
 				written[kind] = t
+	written["hungry_night"] = HungryNight.WON            # not a row of the encounters' data: the night writes its own ending
 	var out: Array = []
 	for k: String in kinds:
 		if not (String(written.get(k, "")) in traces):

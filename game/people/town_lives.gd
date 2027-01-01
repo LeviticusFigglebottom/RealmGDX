@@ -76,6 +76,8 @@ static func begin(day: int, seed: int, people: Array) -> Dictionary:
 static func rows_of(table_people: Array) -> Array:
 	var out: Array = []
 	for p: Dictionary in table_people:
+		if String(p["key"]).begins_with("family_"):          # a child of the player's own house is his household's to tell of (ValleyHousehold)
+			continue
 		var was: Dictionary = p.get("was", p)            # an heir's row, of a journey left for this one
 		var lk: Dictionary = was.get("look", {})
 		out.append({"key": String(p["key"]), "name": String(was["name"]), "speaker": String(was["speaker"]), "home": String(p.get("home", "")),
