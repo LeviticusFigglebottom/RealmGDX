@@ -122,7 +122,7 @@ func _judge(rows: Array, vol: VoxelVolume) -> Dictionary:
 		var face := Vector3(row[8], row[9], row[10]).normalized()
 		var foot := Vector3(row[2], row[3], row[4])
 		var rest := Vector3(float(row[12]) + 0.5, 0.0, float(row[14]) + 0.5)
-		var way := face if face.dot(rest - foot) > 0.0 else -face          # toward what it leans on
+		var way := face if face.dot(rest - foot) > 0.0 and int(row[11]) != 2 else -face          # toward what it leans on (a shield's back)
 		if _plant:
 			for k in 3:
 				row[2 + k] = float(row[2 + k]) + way[k]
