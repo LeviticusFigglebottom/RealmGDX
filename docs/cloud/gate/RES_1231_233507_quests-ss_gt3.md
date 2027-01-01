@@ -1,5 +1,7 @@
-# Result 1231_233507_quests-ss_gt3 (FINAL, 00:06 UTC, by GT3)
+# Result 1231_233507_quests-ss_gt3 (part, 1 to come, 00:07 UTC, by GT3)
 - branch: claude/prod-quests-p4 @ f39758779; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: MY_COPY_crag.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_hurt_on_the_way: 16 of 18; the hurt man, Maud and the mare are all green. The two reds are places without room to get off, and few:**
 
@@ -7,6 +9,8 @@
 - `[FAIL] RR2 nor on the hillside by the stable's straight way, seven paces by seven -- [2, []]`: 2 places of 49 round (-18.2, 119.7). The list of refusals printed is that of the last place tried, a good one, so it is empty; it does not say which two fail.
 
 **test_orientation_live: its one SCRIPT ERROR (valley_fireside.gd:80, `get_script_constant_map` on null) is no fault in play, but it hollows out a green row.** `OrientationLine._keeper()` loads howe_keeper.gd, which is on the dungeons branch and not on this one, and gives null here. The OL11 row "Wilkin has one face ... and it is not the buyer's" asks `_person("howe_berend")` directly; the error makes the answer null, "not equal" is then always true, and the row is green without having compared the buyer. It counts only on a tree that holds both branches (the quests-dungeons trial); or the row may ask `_keeper() != null` first.
+
+**test_to_the_crag: red in TC3 and at the stop "he has got off" (8 of 10); green on 730889661.** What the numbers say: word 39 m ahead, pace 10.1 m/s, he stands 31 m before the camp, unseen, the aim right; so what fails in TC3 can only be `mo.is_mounted(0)`: **he is already off his horse** when the row asks (he stands at (-19.5, 120.1), the horse at (-18.2, 119.7)). The test's next E then puts him back in the saddle, and "he has got off" waits in vain (its prompt: "[@interact] Dismount"). On 730889661 that hillside refused the dismount; on f39758779 it is allowed (`_even_slope`). Whether the E meant for "Rein in" is taken as a dismount, or something else gets him off, a copy of the test with more prints is asking now.
 
 
 1 pass, 2 not; SCRIPT ERROR lines 1; leaks at exit: test_to_the_crag
