@@ -658,6 +658,25 @@ static func _cut(key: String, pal: VoxelPalette) -> ArrayMesh:
 				k.box(Vector3i(-10, 3, -24), Vector3i(10, 3, 24), &"dark")
 				for i in 5:
 					k.box(Vector3i(-7 + i * 3, 4, -18 + i * 7), Vector3i(-5 + i * 3, 4, -12 + i * 7), &"dcloth")
+		"prop":                                       # a pit frame over a passage n wide and m high (the level's own voxels), split from top to foot
+			var hw := n - 6
+			var top := m * 2 - 2
+			k = Chisel.new(pal, Vector3i(hw + 4, top + 2, 5), 0)
+			for s: int in [-1, 1]:
+				var x0 := s * (hw - 4)
+				k.box(Vector3i(x0 - 4, 0, -4), Vector3i(x0 + 4, top - 9, 4), &"dtimber")
+				var cx := x0
+				for y in range(4, top - 9):             # the split, wandering, open to the dark
+					cx = clampi(cx + int(VoxelVolume.hash3(floori(y / 4.0), 9, s + 3) * 3.0) - 1, x0 - 2, x0 + 2)
+					for z: int in [-4, -3, 3, 4]:
+						k.off(cx, y, z)
+				k.box(Vector3i(x0 - 6, 0, -5), Vector3i(x0 + 6, 2, 5), &"dplank")
+			for x in range(-hw - 3, hw + 4):            # the beam sags in the middle, and has gone there
+				var sag := roundi(4.0 * (1.0 - pow(float(x) / float(hw), 2.0)))
+				for y in range(top - 9 - sag, top - 1 - sag):
+					for z in range(-4, 5):
+						if absi(x - floori((y - top) * 0.5)) > 0 or z < 1:
+							k.dot(x, y, z, &"dtimber")
 		"slab":                                       # a leaning slab somebody has scratched on
 			k = Chisel.new(pal, Vector3i(12, 34, 5), 0)
 			for y in range(0, 31):

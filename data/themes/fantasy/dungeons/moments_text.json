@@ -30,5 +30,29 @@
    "kept": ["They say {gift} has left its grave at {site}, and that somebody here carries it. I would not sleep with that in the house.", "My grandmother's people are buried at {site}. {gift} was theirs. Nobody will ask you for it. They will only know."],
    "back": ["Somebody at {site} had {gift} in his hand and laid it back. People here have taken note of that.", "You could have walked out of {site} with {gift}. You put it back. My dead lie there too, so thank you."]
   }
+ },
+ "gallery": {
+  "groan": "The props groan, and grit pours out of the roof. Out from under it!",
+  "fell": "The gallery has come down. Nobody comes through there any more, from either side.",
+  "fell_on": "A stone catches you as the roof comes down. You are out from under it, and the gallery is shut for good.",
+  "wedge": "[@interact] Knock the wedge out. The roof will hold for three breaths, no longer.",
+  "behind": {
+   "look": "[@interact] Look at the props",
+   "sign": "Every prop along here is split from top to foot, and chalk strokes beside them count the days they have held. Whoever goes through should not plan on coming back this way.",
+   "took": ""
+  },
+  "walk": {
+   "look": "[@interact] Read the board",
+   "sign": "A board is nailed to the first prop: WALK. Under it, in another hand: ALL OF YOU.",
+   "took": ""
+  },
+  "strike": {
+   "look": "[@interact] Look at the props",
+   "sign": "One wedge at the far end holds all these props, and a cord was tied to it once. Somebody meant to pull this roof down behind him, or on whoever followed him.",
+   "took": ""
+  },
+  "town": {
+   "down": ["We heard the ground shake. They say a gallery came down at {site}, and that you were the one who walked out.", "Nobody goes the straight way through {site} any more. It has come down. That was you, people say."]
+  }
  }
 }

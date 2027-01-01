@@ -1,6 +1,6 @@
 {
  "_": "Files that draw and are not on the list of scenes/valley/first_looks.gd. not_sudden: looked at, stands before the card goes or behind a card of its own. not_judged_yet: nobody has looked; this list only gets shorter, a NEW effect goes on the list of first_looks.gd. not_judged_first_hours: met in the first two hours of play (weather, animals, fights, the Flagon, houses, the first dungeon, the horse): judged first.",
- "not_sudden": ["res://world/grammar/old_barrow.gd"],
+ "not_sudden": ["res://world/grammar/old_barrow.gd", "res://world/dungeons/db/site_moments_live.gd", "res://world/dungeons/db/moment_gallery.gd"],
  "not_judged_first_hours": [
   "res://actors/critters/critter_rig.gd",
   "res://actors/critters/critter_world.gd",

@@ -14,5 +14,16 @@
    {"id": "pass", "gift": "u_sextons_mace", "base": "wpn.blunt.mace", "arch": "flanged_mace", "sign": "empty", "near_m": 4.5},
    {"id": "come", "gift": "u_door_wardens_axe", "base": "wpn.heavy.hatchet", "arch": "battle_axe", "sign": "words", "step_s": 1.5}
   ]
+ },
+ "gallery": {
+  "kinds": ["mine", "siege_tunnel", "delve_hold"],
+  "warn_s": 3.0,
+  "hero": 22.0,
+  "others": 0.6,
+  "plays": [
+   {"id": "behind"},
+   {"id": "walk", "gaits": ["run", "sprint"], "foe_mps": 2.2},
+   {"id": "strike"}
+  ]
  }
 }

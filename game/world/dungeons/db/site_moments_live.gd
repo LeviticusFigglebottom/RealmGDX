@@ -3,6 +3,7 @@ extends Node3D
 ## (site_dungeon_progress "post") and is kept with the place, so a level built again stands as he left it.
 
 const Moments := preload("res://world/dungeons/db/site_moments.gd")
+const KINDS := {"gallery": "res://world/dungeons/db/moment_gallery.gd"}      # (each a child of this one; the graves are this one itself)
 const NODE_NAME := "SiteMomentsLive"
 const S := 1.0 / 16.0
 const FALL_S := 1.6                      # a body that lies down again plays its fall, then it is a heap
@@ -35,7 +36,7 @@ static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: 
 	var l: Dictionary = prep.get("moments", {})
 	if (l.get("points", {}) as Dictionary).is_empty() or bestiary == null:
 		return null
-	var n := new()
+	var n: Node3D = new() if not KINDS.has(String(Moments.of(site.get("plan", {})).kind)) else (load(KINDS[String(Moments.of(site.plan).kind)]) as GDScript).new()
 	n.name = NODE_NAME
 	n.sd = p_sd
 	n.slot = p_slot

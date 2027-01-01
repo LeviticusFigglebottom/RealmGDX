@@ -6,8 +6,15 @@ extends SceneTree
 ##   MG3  saved and loaded in the middle: the grave is empty, they are up (or lie in wait), nothing is given twice
 ##   MG4  laid back: out of the pack, on the grave again, and every one lies down; loaded once more it stands so
 ##   MG5  a heap struck to pieces before never rises, nor after the level is built again
+## and for each way a gallery comes down:
+##   GG1  he goes in from the near end, the sign is read, and the roof holds
+##   GG2  it falls as that way has it (when he is through; when he runs, and not when he walks; when the wedge is out), three breaths
+##        after it groaned, and he is beside it, alive
+##   GG3  the rubble lies between the two ends: his own body does not pass, a foe's way leads round; he can still walk to the way out
+##   GG4  saved and loaded: it lies there
+##   GP1  planted: walked through at a walk, and GG2 of `walk` is red
 ##   MP1  planted: nobody is woken, and MG2 is red
-## godot --headless --path game --script res://scenes/valley/tests/test_site_moments_played.gd [-- plays=0,1,2]
+## godot --headless --path game --script res://scenes/valley/tests/test_site_moments_played.gd [-- plays=0,1,2 kinds=graves,gallery]
 
 const Moments := preload("res://world/dungeons/db/site_moments.gd")
 const Live := preload("res://world/dungeons/db/site_moments_live.gd")
@@ -49,15 +56,15 @@ func _tmp(tag: String) -> String:
 	return p
 
 
-func _find(site_id: String, play: int) -> Dictionary:
+func _find(site_id: String, play: int, moment := "graves") -> Dictionary:
 	var knobs := DungeonRoster.resolve_knobs({})
-	var kinds := ["crypt", "barrow", "catacomb"]
+	var kinds: Array = Moments.rules(moment).kinds
 	for n in 60:
 		var rec := SiteDungeonRecord.from_dict({site_id = site_id, seed = 1000 + n * 37, kind = kinds[(n + play) % 3], tier = 2})
 		rec["size"] = "delve"
-		rec["moment"] = {kind = "graves", play = play}
+		rec["moment"] = {kind = moment, play = play}
 		var p := SiteDungeonPlanner.plan(rec, knobs)
-		if not Moments.of(p).is_empty() and int(Moments.of(p).level) == 0 and (Moments.of(p).heaps as Array).size() > 1:
+		if not Moments.of(p).is_empty() and int(Moments.of(p).level) == 0 and (moment != "graves" or (Moments.of(p).heaps as Array).size() > 1):
 			return p
 	return {}
 
@@ -167,10 +174,19 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("plays="):
 			plays = PackedInt32Array(Array(a.trim_prefix("plays=").split(",")).map(func(s: String) -> int: return s.to_int()))
-	for play: int in plays:
-		var e: Dictionary = ents[play % ents.size()]
+	var kinds: Array = ["graves", "gallery"]
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("kinds="):
+			kinds = Array(a.trim_prefix("kinds=").split(","))
+	var turns: Array = []
+	for k: String in kinds:
+		for play: int in plays:
+			turns.append([k, play])
+	for ti: int in turns.size():
+		var play: int = turns[ti][1]
+		var e: Dictionary = ents[ti % ents.size()]
 		var sid := String(reader.site_for_slot(int(e["slot"])).site_id)
-		var p := _find(sid, play)
+		var p := _find(sid, play, String(turns[ti][0]))
 		if p.is_empty():
 			_ok(false, "a place for the way %d" % play)
 			continue
@@ -181,7 +197,7 @@ func _run() -> void:
 			vw.site_dungeons._drain(int(e["slot"]))
 			vw.site_dungeons.unmount(int(e["slot"]))
 		(ValleySiteDungeons.new(vw).roster().plans_by_site_id as Dictionary)[sid] = p
-		await _graves(e, p)
+		await call("_" + String(turns[ti][0]), e, p)
 	for d in _tmp_dirs:
 		OS.move_to_trash(d)
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
@@ -263,3 +279,90 @@ func _graves(e: Dictionary, p: Dictionary) -> void:
 		n.laid.heaps = was
 		await _frames(60 * 3)
 		_ok(_count(n, up) == 0, "MP1 planted: nobody is woken, and MG2 is red")
+
+
+## On the passage, `d` cells along it from its middle, looking toward its far end.
+func _on(n: Live, d: float) -> void:
+	var b: Dictionary = n.get(&"box")
+	vw.teleport_player(lv.player_actor, n.best.cell_to_world(Vector3(b.mid as Vector3i) + (b.along as Vector3) * d) + Vector3(0, 0.05, 0))
+	lv.player_actor.face_yaw = atan2((b.along as Vector3).x, (b.along as Vector3).z)
+	await _frames(3)
+
+
+## Along the passage from `a` to `b` cells on his own feet, `how` the sprint key's state; where he got to.
+func _walk(n: Live, a: float, b: float, run := false) -> float:
+	await _on(n, a)
+	var box: Dictionary = n.get(&"box")
+	var dir := (box.along as Vector3) * signf(b - a)
+	var got := a
+	for _i in 60 * 12:
+		lv.player_actor.command(&"move", {"dir": dir, "sprint": run})
+		for row: Dictionary in n.best._rows:
+			row["gait"] = "sprint" if run else "walk"
+		await _frames(1)
+		got = float(n.call(&"along", lv.player_actor.global_position))
+		if got == INF or (got - b) * signf(b - a) >= 0.0:
+			break
+	lv.player_actor.command(&"move", {"dir": Vector3.ZERO, "sprint": false})
+	return got
+
+
+func _gallery(e: Dictionary, p: Dictionary) -> void:
+	var m := Moments.of(p)
+	var way := String(m.play)
+	print("     gallery %s: a %s, %s between %s and %s" % [way, p.kind, m.edge, m.a, m.b])
+	var n := await _enter(e)
+	if n == null:
+		_ok(false, "GG1 %s: in by the mouth, and the gallery is mounted" % way)
+		return
+	for r: Dictionary in n.best.occupants:
+		r.reel_t = 1.0e9
+	await _to(n, "sign")
+	var look := lv.interact_prompt()
+	await _press()
+	await _frames(60)
+	_ok(look == Moments.words("gallery/%s/look" % way) and n.lines.has(Moments.words("gallery/%s/sign" % way)) and not bool(n.get(&"down")) and float(n.get(&"due")) < 0.0, "GG1 %s: the sign is read and the roof holds" % way, look)
+	var end := Moments.RUN * 0.5 + 14.0
+	match way:
+		"behind":
+			await _walk(n, -end, end * 0.25)
+		"walk":
+			var got := await _walk(n, -end, end)
+			_ok(float(n.get(&"due")) < 0.0 and not bool(n.get(&"down")) and got >= end - 1.0, "GP1 walk: through at a walk, and it holds", "%.0f of %.0f" % [got, end])
+			await _walk(n, end, 0.0, true)
+		"strike":
+			await _walk(n, -end, end)
+			_ok(float(n.get(&"due")) < 0.0, "GG2 strike: it does not fall by itself")
+			await _to(n, "wedge", 0.9)
+			await _press()
+	var due := float(n.get(&"due"))
+	var t0 := n.best.sim_time
+	_ok(due >= 0.0 and n.lines.has(Moments.words("gallery/groan")), "GG2 %s: it groans, and holds %.1f s yet" % [way, due - t0])
+	lv.player_actor.vitals.hp = lv.player_actor.vitals.max_hp
+	var hp := 0.0
+	for _i in 60 * 6:
+		await physics_frame
+		if bool(n.get(&"down")):
+			hp = lv.player_actor.vitals.hp
+			break
+	await _frames(10)
+	var side := float(n.call(&"along", lv.player_actor.global_position))
+	_ok(bool(n.get(&"down")) and hp >= 1.0 and (side == INF or absf(side) >= Moments.RUN * 0.5 + 2.0) and n.stands("down"), "GG2 %s: down, and he stands beside it (%.0f cells from its middle), alive" % [way, side], "hp %.0f" % hp)
+	var stuck := await _walk(n, -end, end)
+	var b: Dictionary = n.get(&"box")
+	var a_c := Vector3(b.mid as Vector3i) - (b.along as Vector3) * end
+	var b_c := Vector3(b.mid as Vector3i) + (b.along as Vector3) * end
+	var round_it := n.best.paths.way(a_c, b_c)
+	var long := 0.0
+	for i: int in round_it.size() - 1:
+		long += round_it[i].distance_to(round_it[i + 1])
+	var out_way := n.best.paths.way(b_c, n.best.world_to_cell(vw.site_dungeons._stand_world(n.slot, (vw.site_dungeons.state(n.slot).built as Dictionary).entrance_pos)))
+	_ok(stuck < -Moments.RUN * 0.5 and long > end * 3.0 and not out_way.is_empty() and n.best.wall_between(n.best.cell_to_world(a_c) + Vector3.UP, n.best.cell_to_world(b_c) + Vector3.UP),
+		"GG3 %s: he does not pass (%.0f), the way round is %.0f m, and the way out is open" % [way, stuck, long * Live.S], "round %d, out %d" % [round_it.size(), out_way.size()])
+	lv.action_quick_save(true)
+	n = await _reload()
+	if n == null:
+		_ok(false, "GG4 %s: loaded, he stands in the place again" % way)
+		return
+	stuck = await _walk(n, -end, end)
+	_ok(bool(n.get(&"down")) and stuck < -Moments.RUN * 0.5 and not n.best.paths.way(a_c, b_c).is_empty() and (n.use_points() as Dictionary).is_empty(), "GG4 %s: loaded, it lies there" % way, "%.0f" % stuck)

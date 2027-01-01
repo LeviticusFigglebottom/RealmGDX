@@ -50,8 +50,26 @@ static func alike(plans: Dictionary) -> Array:
 	return out
 
 
+## How many cells beside the box of a fallen gallery one could still go by it on.
+static func past(prep: Dictionary, box: Dictionary) -> int:
+	var n := 0
+	var lo := Vector3(box.lo as Vector3i)
+	var hi := Vector3(box.hi as Vector3i)
+	var s := Vector3((box.along as Vector3).z, 0.0, (box.along as Vector3).x).abs() * 12.0
+	for c: Vector3i in prep.reach:
+		var v := Vector3(c)
+		if absf(v.y - lo.y) < 16.0 and absf((v - Vector3(box.mid as Vector3i)).dot(box.along as Vector3)) < 6.0 \
+				and AABB(lo - s, hi - lo + s * 2.0).has_point(v) and not AABB(lo - Vector3(0, 8, 0), hi - lo + Vector3(0, 8, 0)).has_point(v):
+			n += 1
+	return n
+
+
+static func cut_off_box(prep: Dictionary, box: Dictionary) -> Array:
+	return cut_off(prep, Vector3.ZERO, 0.0, box)
+
+
 ## The cells of `reach` a body comes to from the first of `from`, with everything within `r` of `grave` taken away.
-static func flood(reach: Dictionary, from: Vector3i, grave: Vector3, r: float) -> Dictionary:
+static func flood(reach: Dictionary, from: Vector3i, grave: Vector3, r: float, box := {}) -> Dictionary:
 	var at := Vector3i.ZERO
 	var bd := INF
 	for c: Vector3i in reach:
@@ -61,7 +79,11 @@ static func flood(reach: Dictionary, from: Vector3i, grave: Vector3, r: float) -
 			at = c
 	var cols := {}
 	for c: Vector3i in reach:
-		if absf(c.y - grave.y) > 20.0 or Vector2(c.x - grave.x, c.z - grave.z).length() > r:
+		if not box.is_empty():
+			if c.x >= box.lo.x - 4 and c.x < box.hi.x + 4 and c.z >= box.lo.z - 4 and c.z < box.hi.z + 4 and absi(c.y - box.lo.y) < 20:
+				continue
+			cols.get_or_add(Vector2i(c.x, c.z), []).append(c.y)
+		elif absf(c.y - grave.y) > 20.0 or Vector2(c.x - grave.x, c.z - grave.z).length() > r:
 			cols.get_or_add(Vector2i(c.x, c.z), []).append(c.y)
 	var seen := {at: true}
 	var ring: Array[Vector3i] = [at]
@@ -80,12 +102,12 @@ static func flood(reach: Dictionary, from: Vector3i, grave: Vector3, r: float) -
 
 
 ## The rooms and links one cannot come to with the grave standing at `grave`, and could without it.
-static func cut_off(prep: Dictionary, grave: Vector3, r: float) -> Array:
+static func cut_off(prep: Dictionary, grave: Vector3, r: float, box := {}) -> Array:
 	var b: Dictionary = prep.built
 	var o: Vector3i = b.get("origin", Vector3i.ZERO)
 	var from := (b.entrance_pos as Vector3i) - o
 	var free := flood(prep.reach, from, grave, -1.0)
-	var now := flood(prep.reach, from, grave, r)
+	var now := flood(prep.reach, from, grave, r, box)
 	var out: Array = []
 	var near := func(set: Dictionary, p: Vector3) -> bool:
 		for x in range(-10, 11, 1):
@@ -118,6 +140,7 @@ func _run() -> void:
 	var n := 0
 	var built := 0
 	var plays := {}
+	var by := {}
 	var one := {}
 	var kept := true
 	for w: int in WORLDS:
@@ -133,13 +156,30 @@ func _run() -> void:
 			n += 1
 			plays["%s/%s" % [m.kind, m.play]] = int(plays.get("%s/%s" % [m.kind, m.play], 0)) + 1
 			kept = kept and JSON.stringify(JSON.parse_string(JSON.stringify(m)), "", true) == JSON.stringify(m, "", true)
-			if built >= 9:
+			if int(by.get(m.kind, 0)) >= 6:
 				continue
+			by[m.kind] = int(by.get(m.kind, 0)) + 1
 			built += 1
 			var prep := ValleySiteDungeons.prepare(p, int(m.level), [], false)
 			var l: Dictionary = prep.moments
 			var o: Vector3i = prep.built.get("origin", Vector3i.ZERO)
 			var boss := String((p.mission.boss as Dictionary).get("room", ""))
+			if String(m.kind) == "gallery":
+				if not l.has("box"):
+					off.append([w, id, m, "no box"])
+					continue
+				wider += 1
+				var c2 := cut_off_box(prep, l.box)
+				if not c2.is_empty():
+					shut.append([w, id, m, c2])
+				var gap := past(prep, l.box)
+				if gap > 0:
+					shut.append([w, id, m, "one slips by it", gap])
+				for pid: String in l.points:
+					var q := (l.points[pid].cell as Vector3i) - o
+					if not range(-4, 5).any(func(y: int) -> bool: return (prep.reach as Dictionary).has(q + Vector3i(0, y, 0))):
+						off.append([w, id, pid, q, "no floor"])
+				continue
 			if not (l.points as Dictionary).has("gift") or not (l.points as Dictionary).has("sign") or (l.heaps as Array).size() < mini(3, int(m.count)) or String(m.play) == "stand" and String(l.robber) == "":
 				off.append([w, id, p.kind, m, (l.points as Dictionary).keys(), l.heaps, l.robber])
 				continue
@@ -165,7 +205,7 @@ func _run() -> void:
 		print("    country %d: %d places, %d could have a moment; so far %d have, %s" % [w, plans.size(), may, n, plays])
 	_ok(same.is_empty() and n >= 4, "MO1 %d moments in %d countries, and no two of a country go the same way while there are others: %s" % [n, WORLDS.size(), plays], str(same).left(600))
 	_ok(off.is_empty() and built >= 4, "MO2 on %d built levels the gift, the sign and the bodies stand on floor one walks to" % built, str(off).left(900))
-	_ok(shut.is_empty() and wider > 0, "MO3 a grave stands in %d of them, and nothing is cut off by it" % wider, str(shut).left(600))
+	_ok(shut.is_empty() and wider > 0, "MO3 with the grave or the rubble in %d of them nothing is cut off, and nobody slips by the rubble" % wider, str(shut).left(600))
 	_ok(kept and Ways.roster(1, 4).values().all(func(p: Dictionary) -> bool: return Moments.of(p).is_empty()), "MO4 an older country has none; what is dealt goes through a save")
 	_said()
 	if not one.is_empty():                     # MP2: across the door
@@ -187,13 +227,16 @@ func _said() -> void:
 	for k: String in Moments.kinds():
 		for P: Dictionary in Moments.rules(k).plays:
 			for w: String in ["look", "sign", "took"]:
-				if Moments.words("%s/%s/%s" % [k, P.id, w]) == "":
+				if Moments.words("%s/%s/%s" % [k, P.id, w]) == "" and not (k == "gallery" and w == "took"):
 					bad.append([k, P.id, w])
 			if P.has("gift") and (cat.find_row("unique", String(P.gift)).is_empty() or String(cat.find_row("unique", String(P.gift)).base) != String(P.base)):
 				bad.append([k, P.id, P.gift])
 	for w: String in ["take", "back", "gone", "took_none", "laid", "laid_none"]:
 		var s := Moments.words("graves/" + w, {gift = "X"})
 		if s == "" or s.contains("{"):
+			bad.append(w)
+	for w: String in ["groan", "fell", "fell_on", "wedge"]:
+		if Moments.words("gallery/" + w) == "":
 			bad.append(w)
 	var plan := {site_id = "a", kind = "crypt", seed = 3, moment = {kind = "graves", play = "stand", gift = "u_last_watch"}, story = {}}
 	var heard := {}

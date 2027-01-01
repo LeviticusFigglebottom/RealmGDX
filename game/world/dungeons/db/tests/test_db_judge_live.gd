@@ -130,13 +130,16 @@ func _run() -> void:
 	_ok("F1", int(exploit.get("level", -1)) == last, "planted: unmarked, the way in's end would lead down to the boss's level", str(exploit))
 
 	# the moment, once
-	var mo: Dictionary = p.mission.moment
-	var st2 := {plan = p, level = int(mo.level)}
-	var other := String(p.levels[0].entry) if String(p.levels[0].entry) != String(mo.room) else String(p.mission.boss.room)
+	var mo: Dictionary = pd.mission.moment
+	var st2 := {plan = pd, level = int(mo.level)}
+	var other := String(pd.levels[0].entry) if String(pd.levels[0].entry) != String(mo.room) else String(pd.mission.boss.room)
 	var l0 := SiteJudge.moment_line(st2, other)
 	var l1 := SiteJudge.moment_line(st2, String(mo.room))
 	var l2 := SiteJudge.moment_line(st2, String(mo.room))
-	_ok("W5", l0 == "" and l1 != "" and l1 != String(SiteJudge.row("beast_nest").moment.line) and ((SiteJudge.data().greats as Dictionary).values().map(func(g: Dictionary) -> String: return String(g.line)) + (SiteJudge.data().signs as Dictionary).values()).has(l1) and l2 == "", "what stands in the moment's room is told once, there only, and nothing that does not happen", "%s|%s|%s" % [l0, l1, l2])
+	_ok("W5", l0 == "" and l1 != "" and l1 != String(SiteJudge.row("dragon_roost").moment.line) and ((SiteJudge.data().greats as Dictionary).values().map(func(g: Dictionary) -> String: return String(g.line)) + (SiteJudge.data().signs as Dictionary).values()).has(l1) and l2 == "", "what stands in the moment's room is told once, there only, and nothing that does not happen", "%s|%s|%s" % [l0, l1, l2])
+
+	var in_den := SiteJudge.moment_line({plan = p, level = int(p.mission.moment.level)}, String(p.mission.moment.room))
+	_ok("W6", String(p.mission.moment.room) != String(p.mission.boss.room) or in_den == "", "before the face of a den's lord nothing is said", in_den)
 
 	w.queue_free()
 	print("test_db_judge_live: %d passed, %d failed" % [_pass, _fail])

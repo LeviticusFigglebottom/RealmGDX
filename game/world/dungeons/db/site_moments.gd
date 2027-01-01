@@ -10,6 +10,9 @@ extends RefCounted
 ## GRAVES, the dead get up. He walks past heaps of bones to a grave with a gift worth having. Taken, they get up; laid back, they lie
 ## down again. `stand`: they stand in the rooms between him and the way out. `pass`: each waits until he goes by. `come`: they come.
 ## Nothing of it ever closes a way.
+## GALLERY, the roof comes down. A passage on cracked props that one can also go round (the loop is found without a key or a hidden door, so
+## neither side of the rubble is ever shut in). `behind`: it falls on the passage when he is through its middle. `walk`: it falls when anybody
+## runs there, he or who hunts him. `strike`: it falls when he knocks the wedge out. The rubble stays, and holds whoever is behind it.
 ## Journeys made before SiteDeal.FROM have no `moment` in their records, so nothing of this touches them.
 
 const RULES := "dungeons/db/moments.json"
@@ -68,6 +71,8 @@ static func deal(plan: Dictionary, rec: Dictionary) -> void:
 	match String(m.kind):
 		"graves":
 			out = _graves(plan, int(m.play))
+		"gallery":
+			out = _gallery(plan, int(m.play))
 	if not out.is_empty():
 		plan["moment"] = out
 
@@ -141,6 +146,89 @@ static func _graves(plan: Dictionary, play: int) -> Dictionary:
 		count = mini(int(tiers[clampi(int(plan.get("tier", 1)), 1, tiers.size()) - 1]), on_way.size() * int(R.a_room)), gift = String(P.gift)}
 
 
+const RUN := 44                          # voxels of straight level passage that come down
+const ENDS := 18                        # and so much of it left standing at either end
+
+
+static func _gallery(plan: Dictionary, play: int) -> Dictionary:
+	var R := rules("gallery")
+	var plays: Array = R.plays
+	var P: Dictionary = plays[play % plays.size()]
+	var tree := SiteMission._tree(SiteMission.graph(plan), String((plan.levels[0] as Dictionary).entry))
+	var spine: Array = (plan.mission as Dictionary).get("spine", [])
+	var boss := String(((plan.mission as Dictionary).get("boss", {}) as Dictionary).get("room", ""))
+	var spots: Array = []
+	for lv: int in (plan.levels as Array).size():
+		var L: Dictionary = plan.levels[lv]
+		for e: Dictionary in L.edges:
+			if String(e.get("lock", "")) != "" or String(e.kind) in ["secret", "oneway", "walled", "bridge"] or boss in [String(e.a), String(e.b)]:
+				continue
+			var a := String(e.a)
+			var b := String(e.b)
+			if String(tree.get(a, "")) == b:
+				a = String(e.b)
+				b = String(e.a)
+			if SitePosts.way_round(L, a, b) == "":
+				continue
+			var path: Array = e.get("path", [])
+			for i: int in path.size() - 1:
+				var p: Vector3i = path[i]
+				var q: Vector3i = path[i + 1]
+				var long := absi(q.x - p.x) + absi(q.z - p.z)
+				if p.y != q.y or p.x != q.x and p.z != q.z or long < RUN + ENDS * 2:
+					continue
+				spots.append([(4.0 if spine.has(a) and spine.has(b) else 0.0) + (2.0 if String(tree.get(b, "")) == a else 0.0) + minf(long, 160.0) / 160.0 + float(lv), {level = lv, edge = String(e.id), a = a, b = b, i = i}])
+	if spots.is_empty():
+		return {}
+	spots.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]) or float(x[0]) == float(y[0]) and "%s%d" % [x[1].edge, x[1].i] < "%s%d" % [y[1].edge, y[1].i])
+	var best: Dictionary = spots[0][1]
+	return {kind = "gallery", play = String(P.id), level = best.level, edge = best.edge, a = best.a, b = best.b, i = best.i}
+
+
+## The box of passage that comes down: {lo, hi} (cells, hi exclusive, floor to roof), `along` (from `a` to `b`), mid. {} when something else lies there.
+static func gallery_box(plan: Dictionary, m: Dictionary, C: Dictionary) -> Dictionary:
+	var e: Dictionary = {}
+	for x: Dictionary in (plan.levels[int(m.level)] as Dictionary).edges:
+		if String(x.id) == String(m.edge):
+			e = x
+	if e.is_empty():
+		return {}
+	var path: Array = e.path
+	var o: Vector3i = C.origin
+	var p: Vector3i = (path[int(m.i)] as Vector3i) - o
+	var q: Vector3i = (path[int(m.i) + 1] as Vector3i) - o
+	var dir := (q - p).sign()
+	var long := absi(q.x - p.x) + absi(q.z - p.z)
+	var half: int = int(e.get("w", 52)) / 2 + 4
+	var side := Vector3i(absi(dir.z), 0, absi(dir.x))
+	var free: int = (long - RUN) / 2 - ENDS
+	for s: int in [0, 1, -1, 2, -2, 3, -3]:
+		if absi(s) * 16 > free:
+			continue
+		var mid := p + dir * (long / 2 + s * 16)
+		var lo := mid - Vector3i(absi(dir.x), 0, absi(dir.z)) * (RUN / 2) - side * half
+		var hi := mid + Vector3i(absi(dir.x), 0, absi(dir.z)) * (RUN / 2) + side * half + Vector3i(1, int(e.get("h", 52)) + 2, 1)
+		var far := Vector3(lo) - Vector3.ONE * 10.0
+		if (C.avoid as Array[Vector3]).any(func(a: Vector3) -> bool: return AABB(far, Vector3(hi - lo) + Vector3.ONE * 20.0).has_point(a)):
+			continue
+		var on := Vector3(dir) * (1.0 if String(e.a) == String(m.a) else -1.0)
+		return {lo = lo, hi = hi, mid = mid, along = on, w = int(e.get("w", 52)), h = int(e.get("h", 52))}
+	return {}
+
+
+static func _lay_gallery(m: Dictionary, C: Dictionary, out: Dictionary) -> void:
+	var b := gallery_box(C.plan, m, C)
+	if b.is_empty():
+		return
+	out["box"] = b
+	var o: Vector3i = C.origin
+	var side := Vector3((b.along as Vector3).z, 0.0, (b.along as Vector3).x)
+	var before := Vector3(b.mid as Vector3i) - (b.along as Vector3) * (RUN / 2.0 + 10.0) + side * (int(b.w) / 2.0 - 12.0)
+	out.points["sign"] = {kind = "sign", cell = Vector3i(before) + o, room = ""}
+	if String(m.play) == "strike":
+		out.points["wedge"] = {kind = "wedge", cell = Vector3i(Vector3(b.mid as Vector3i) + (b.along as Vector3) * (RUN / 2.0 + 10.0) - side * (int(b.w) / 2.0 - 12.0)) + o, room = ""}
+
+
 static func play_of(m: Dictionary) -> Dictionary:
 	for p: Dictionary in rules(String(m.kind)).get("plays", []):
 		if String(p.id) == String(m.play):
@@ -157,11 +245,14 @@ static func lay(plan: Dictionary, level: int, built: Dictionary, cells: Dictiona
 	if m.is_empty() or int(m.level) != level or cells.is_empty():
 		return out
 	var C := SitePostsLive.ground(plan, level, built, cells)
+	C["plan"] = plan
 	for p: Dictionary in (posts.get("points", {}) as Dictionary).values():
 		(C.avoid as Array[Vector3]).append(Vector3((p.cell as Vector3i) - (C.origin as Vector3i)))
 	match String(m.kind):
 		"graves":
 			_lay_graves(m, C, out)
+		"gallery":
+			_lay_gallery(m, C, out)
 	return out
 
 
@@ -293,6 +384,8 @@ static func apply(session: Object, save: SiteDungeonSave, slot: int, site_id: St
 		return _no("no_such_moment")
 	var out := {ok = true, first = true, events = ["moment"], post = {}}
 	var taken := tag("graves", "taken")
+	if SitePostsSave.has(save, site_id, tag(parts[1], parts[2])):
+		return {ok = true, first = false, events = []}
 	match "%s:%s" % [parts[1], parts[2]]:
 		"graves:taken":
 			var led := SiteLoot.ledger_of(session, slot)
@@ -310,6 +403,8 @@ static func apply(session: Object, save: SiteDungeonSave, slot: int, site_id: St
 			SiteLoot.ledger_of(session, slot).remove_item(slot, it.item_id)
 			out.post = {thing = it.display_name}
 			_drop(save, site_id, taken)
+		"gallery:down":
+			pass
 		_:
 			return _no("no_such_moment")
 	SitePostsSave._add(save, site_id, tag(parts[1], parts[2]))
@@ -335,7 +430,7 @@ static func town_word(save: SiteDungeonSave, roster: Dictionary, town: String, t
 		var plan: Dictionary = plans[id]
 		if of(plan).is_empty() or String((nears.get(id, {}) as Dictionary).get("name", "")) != town:
 			continue
-		for how: Array in [["taken", "kept"], ["back", "back"]]:
+		for how: Array in [["taken", "kept"], ["back", "back"], ["down", "down"]]:
 			var key := "moment|%s|%s" % [id, how[1]]
 			if not stands(save, id, plan, how[0]) or bool(told.call(key)):
 				continue
