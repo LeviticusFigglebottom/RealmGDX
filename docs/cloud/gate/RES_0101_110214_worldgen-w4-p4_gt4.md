@@ -2,7 +2,8 @@
 - branch: claude/prod-worldgen-five-try43-p4; run on 754557bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 2 pass, 0 not green; SCRIPT ERROR 0
 
-**GT4 has both halves of the census.**
+**The census of the twelve worlds, both halves, all WORLD and REC lines whole (12 and 273).** All of them rev 5.
+FINAL
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
