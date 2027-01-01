@@ -78,7 +78,11 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
 **The round on 02dc0c19d9 (INTERFACE's and ROOMS' joins), ended: 14 of 15 green**, the lead's home_visits, trade_rooms and inheritance among them, home_country 22 of 22. Red: sk_teachers_live in TL2 and TL6 alone, mended since. On 9e92948a46: test_errands green; **errands_walked red in EW1** (06:59 UTC): the walker stuck upstairs (T's stair, in the tip since), and no errand is asked while the first evening holds him (MQ's two commits of the test, 89c567a19b and e6e63516e6, taken now). **On a4116080da whole, 4 of 4** (07:05 UTC).
 
-**Watched, perhaps a hold of the build:** DB and QA, in the joined tree the hero stands fast in the Howe of world 2, neither walking nor jumping (cbfbd58e7c; not on DB's own branch). DB measures it; I run the same play on a4116080da.
+**The hero who stood fast in the Howe (07:07 UTC): DB finds an open talk, not a wall.** Placed people speak first below ground too, and the play tool pressed on. DB plays now whether it closes by the key: very likely, not shown yet.
+
+**The upper room of the Flagon: a player is not shut in.** T played it by W on ba75789d9e, 12 of 12, with somebody standing in the doorway, on the landing and on the stair, and with 18 guests in the hall (`cloud-t-mornings-p4` 705ad0e9a4, tests only).
+
+**Runs now on a4116080da:** the five war suites that share the helper I changed, PERF's page with its four, WEAPONS' three.
 
 **The whole tools list runs on 89549a6779.** One red so far: release_pkg's test named the launcher as the first scene; with PERF's page it asks for the page and that the page puts the launcher in (planted: red), mended in the tip.
 
