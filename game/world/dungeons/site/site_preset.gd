@@ -591,12 +591,16 @@ static func _spot(p: Dictionary, flv: Array, rid: String, taken: Dictionary) -> 
 
 # ------------------------------------------------------------------ where they stand
 
+const STRONG := 4                    # a place by hand of this tier brings its own, whatever its site drew: it stands far from home ...
+const STRONG_APART := 2              # ... and no two of them with fewer than so many others between them by the way
+
 ## {site_id: preset id}. `recs`: SiteDungeonRecord rows in slot order. A preset stands at the first site its story fits
 ## (`place`: the entrance's POI, the depth the world gave the site, the biome family; likelier where the near
 ## settlement's own reasons are the story's) that a seeded draw on the site gives it; never twice.
 static func choose(recs: Array, world_seed: int) -> Dictionary:
 	var out := {}
 	var stood := {}
+	var strong: Array[int] = []              # where by their way from home the strong ones stand
 	var all := ids()
 	for rec: Dictionary in recs:
 		var w := {}
@@ -604,6 +608,8 @@ static func choose(recs: Array, world_seed: int) -> Dictionary:
 			if stood.has(id):
 				continue
 			var s := fit(doc(id), rec)
+			if int(doc(id).get("tier", 1)) >= STRONG and strong.any(func(k: int) -> bool: return absi(k - int(rec.get("way_rank", 1 << 20))) <= STRONG_APART):
+				continue
 			if s > 0.0:
 				w[id] = s
 		if w.is_empty():
@@ -613,6 +619,8 @@ static func choose(recs: Array, world_seed: int) -> Dictionary:
 		if R.f() < float(w[pick]):
 			out[String(rec.site_id)] = pick
 			stood[pick] = true
+			if int(doc(pick).get("tier", 1)) >= STRONG and rec.has("way_rank"):
+				strong.append(int(rec["way_rank"]))
 	return out
 
 
@@ -621,6 +629,8 @@ static func fit(D: Dictionary, rec: Dictionary) -> float:
 	var P: Dictionary = D.get("place", {})
 	if P.is_empty() or (String(rec.get("kind", "")) != "" and not bool(rec.get("first", false))) or not (P.get("pois", []) as Array).has(String(rec.get("poi", ""))):
 		return 0.0
+	if rec.has("way_rank") and int(D.get("tier", 1)) >= STRONG and int(rec["way_rank"]) * 2 < int(rec["way_of"]):
+		return 0.0                             # (number 5 on: none of the strong ones in the nearer half of the country)
 	var t: Array = P.get("site_tiers", [1, 6])
 	if int(rec.get("tier", 1)) < int(t[0]) or int(rec.get("tier", 1)) > int(t[1]):
 		return 0.0

@@ -2883,6 +2883,8 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 				if RegionSwitch.first(rev):                    # what lies behind its mouths is drawn as it was then (SiteDungeonRoster.rows_of)
 					for site: Dictionary in p.get("sites", []):
 						site["first"] = true
+				elif rev >= RegionSwitch.TOWNED:               # ... and from the number 5 on the near ones are the easy ones
+					SiteDungeonRoster.tell_ways(p)
 				return p
 			push_warning("region plan from the journey failed (%s); planning from the seed alone" % str(p["error"]))
 	return make_plan(seed_v)
