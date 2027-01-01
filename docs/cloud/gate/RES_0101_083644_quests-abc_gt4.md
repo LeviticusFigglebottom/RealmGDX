@@ -1,3 +1,19 @@
-# Result 0101_083644_quests-abc_gt4 (part)
-- branch: claude/prod-quests-p4 @ e871b9b6
-- taken by GT4: test_free_goal, test_compass_goal, test_valley_matters. What is not named here is not mine, 08:37 UTC
+# Result 0101_083644_quests-abc_gt4 (part, 08:53 UTC, 2 to come)
+- branch: claude/prod-quests-p4; run on e871b9b6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 0 pass, 1 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_free_goal | - | RED (exit 6) | 345 | 6.4 | 0 | 2 | e871b9b6 |
+
+test_free_goal, the failing lines:
+```
+FAIL GL0 at (8.0, 12.0) the villages' own words stand  [["", "Find work in town: the notice board by the market cross, or ask at the Flagon."]]
+FAIL GL0 and the compass is theirs  [[(-16.0, 0.0, -10.8125), (inf, inf, inf)]]
+FAIL GL0 at (-48.0, -348.0) the villages' own words stand  [["", "Quenuven lies north of here. Ask there for work."]]
+FAIL GL0 and the compass is theirs  [[(-80.0, 21.76198, -580.0), (inf, inf, inf)]]
+FAIL GL0 at (-80.0, -580.0) the villages' own words stand  [["", "Quenuven has work for willing hands, at The Lantern and Rope: Ask for an odd job (an hour\'s carrying)."]]
+FAIL GL0 and the compass is theirs  [[(-79.63432, 23.75, -592.4124), (inf, inf, inf)]]
+```
+
+To come: test_compass_goal, test_valley_matters
