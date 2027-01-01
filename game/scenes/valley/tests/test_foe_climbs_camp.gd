@@ -7,6 +7,7 @@ extends SceneTree
 ##   FC3  planted: DoorWay.on off: fewer than half of it
 ##   FC4  four walls round him on the same floor: nobody comes through them
 ##   FC5  none of them was ever in a wall, going in or fighting there
+##   FC7  on dry land, with him moving, FoeWater leaves the walker's own step alone (planted: a way round is claimed: it does not)
 ##   FC6  he is gone: whoever was inside comes out again by the door, and none of them passes a wall
 ## What turns each man away is printed: his way, the top before him, and who bent his step.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_foe_climbs_camp.gd
@@ -141,6 +142,18 @@ func _house(who: Array) -> void:
 	_ok(inside == 0, "FC4 four walls round him: nobody comes through them (%d frames)" % inside)
 
 
+## Who hunts a man that moves: the place he was at a moment ago is no ford to make for (it led them straight into the walls).
+func _dry(at: Vector3) -> void:
+	var w := lv.combat_encounters.water()
+	var rec := {"state": "chase", "yaw": 0.0}
+	var mine := at + Vector3(0.05, 0.0, 0.0)
+	w.step(lv.combat_encounters, rec, at, mine, at + Vector3(0, 0, 5), 3.0, 0.016)
+	var then := w.step(lv.combat_encounters, rec, at, mine, at + Vector3(2, 0, 5), 3.0, 0.016)
+	rec["fw_round"] = true
+	var old := w.step(lv.combat_encounters, rec, at, mine, at + Vector3(2, 0, 5), 3.0, 0.016)
+	_ok(then.is_equal_approx(mine) and not old.is_equal_approx(mine), "FC7 no water, he moves: the step stays the walker's own (%s; planted %s)" % [then - at, old - at])
+
+
 func _trace(f: Dictionary, him: Vector3, i: int) -> void:
 	var ce := lv.combat_encounters
 	var p: Vector3 = f["pos"]
@@ -204,5 +217,6 @@ func _run() -> void:
 	_ok(old * 2 < open, "FC3 planted: with the tower one block: %d" % old)
 	DoorWay.on = true
 	await _house(men)
+	_dry(free)
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_p, _p + _f, _f])
 	quit(0 if _f == 0 else 1)

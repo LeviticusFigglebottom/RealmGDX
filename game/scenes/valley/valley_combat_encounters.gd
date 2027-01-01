@@ -3033,7 +3033,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var round_it := WalkRound.of(f)
 	_after_him_up(f, round_it, was, player_pos if engaged and has_target and String(f["state"]) in ["chase", "windup", "active", "recover"] else Vector3.INF)      # (who runs, begs or is sent somewhere climbs on nothing)
 	var door := WalkRound.door_of(Vector2(player_pos.x, player_pos.z)) if engaged and has_target else Vector2.INF
-	var by_door := _by_the_door(f, round_it, was, pos, player_pos if engaged and has_target and not bool(f.get("ranged", false)) and String(f["state"]) in ["chase", "windup", "active", "recover"] else Vector3.INF, speed * dt if state in ["chase", "return", "flee"] else 0.0, dt)
+	var by_door := _by_the_door(f, round_it, was, pos, player_pos if engaged and has_target and not bool(f.get("ranged", false)) and String(f["state"]) in ["chase", "windup", "active", "recover"] else Vector3.INF, 0.0 if String(f["state"]) in ["windup", "active", "recover", "staggered"] else speed * dt, dt)
 	if door != Vector2.INF and state == "chase":
 		pos = _at_the_mouth(f, was, door, speed, dt)
 		move_speed_actual = Vector2(pos.x - was.x, pos.z - was.z).length() / maxf(dt, 0.001)
@@ -3126,6 +3126,9 @@ func _after_him_up(f: Dictionary, round_it: WalkRound, at: Vector3, him: Vector3
 	var rock := WalkRound.rock_fn.is_valid() and bool(WalkRound.rock_fn.call(him.x, him.z))
 	if h > CLIMB_M or (h < STEP_ON_M and not rock):
 		return
+	var h2 := Vector2(him.x, him.z)
+	if not rock and WalkRound.thing_at(h2) == Vector2.INF and WalkRound.walls(h2).box_index_at(h2, 0.0) >= 0:
+		return                                       # he is in a house: nobody climbs its wall, they come in by the door (DoorWay)
 	f["climbs"] = true
 	f["up_y"] = him.y
 	if rock or WalkRound.thing_at(Vector2(him.x, him.z)) != Vector2.INF:      # (a house's floor is no such thing: its walls stand, and DoorWay leads in)
@@ -3602,7 +3605,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			w["cooldown_t"] = 1.4 if role == "runner" else (3.2 if role == "alpha" else 2.4)
 
 	_after_him_up(w, WalkRound.of(w, false), w["pos"], player_pos if bool(w["aggro"]) and has_target and String(w["state"]) != "return" else Vector3.INF)
-	var in_by := _by_the_door(w, WalkRound.of(w, false), w["pos"], pos, player_pos if bool(w["aggro"]) and has_target and String(w["state"]) != "return" else Vector3.INF, (4.0 * dt) if String(w["state"]) in ["circle", "chase", "stalk", "return", "patrol", "flee"] else 0.0, dt)
+	var in_by := _by_the_door(w, WalkRound.of(w, false), w["pos"], pos, player_pos if bool(w["aggro"]) and has_target and String(w["state"]) != "return" else Vector3.INF, 0.0 if String(w["state"]) in ["windup", "active", "recover", "staggered", "howl"] else 4.0 * dt, dt)
 	pos = in_by if in_by != Vector3.INF else WalkRound.of(w, false).next(w["pos"], pos, dt)
 	if w.has("sf_pace"):
 		pos = (w["pos"] as Vector3).lerp(pos, float(w["sf_pace"]))   # cloud SK magic: a slowed body

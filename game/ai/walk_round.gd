@@ -77,6 +77,17 @@ static func nav(at := Vector2.INF) -> TownNav:
 	return _bare
 
 
+## Where the houses stand at `at`, asked also while the corners of the town are still being looked through: a way is found only with those,
+## but a wall is a wall before that (a man walked into the tower's side while the town was not warm, 1 January).
+static func walls(at: Vector2) -> TownNav:
+	var n: TownNav = _town.get_ref() as TownNav if _town != null else null
+	if n != null:
+		sync(n)
+		if n.is_home(at):
+			return n
+	return nav(at)
+
+
 ## Gives `n` the register as it is now. True when that changed something.
 static func sync(n: TownNav) -> bool:
 	var id := n.get_instance_id()
@@ -297,7 +308,7 @@ func _clear_of(a: Vector2, b: Vector2, dt: float) -> Vector2:
 
 
 func _clear_of_boxes(a: Vector2, b: Vector2, dt: float) -> Vector2:
-	var n := nav(a)
+	var n := walls(a)
 	var but := thing_at(up_at) if up_at != Vector2.INF and up_at.distance_to(a) < UP_NEAR_M else Vector2.INF
 	if through != Vector2.INF:
 		but = through
