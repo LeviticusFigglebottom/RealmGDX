@@ -16,11 +16,11 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
-**NO HEAD IS NAMED YET (07:35 UTC, 1 January). It waits for QUESTS' READY alone.** PEOPLE's a3292b54da (the menu, QUESTS' first line to 2759e0e16b, the town's two days) is in since its READY, compared file by file before. Out of this build: WEAPONS' lens, CREATURES' climbers, MQ's tasks. Running on this tree: the last round of 45 suites and the whole tools list; then the name, with every red row; the lead's bake.
+**NO HEAD IS NAMED YET (08:10 UTC, 1 January). By the lead's word two small commits still come, neither with a model; then the name:** (1) QUESTS: an aim while the boy runs out of the barrow, room for Marta's thanks, no "Blood on your hands" for a kill in self-defence; (2) PEOPLE: Marta's face in the talk's light, nobody laughs at worry or grief. The lead's bakes 9826e72a17 are in the tip. The lead has played the line in the window from title to thanks: 0 halts, 0 engine errors. Running: the last round of 47 suites on 5d4dc37139, whose greens stand for what the two do not touch; check_bakes and shipped_cache_check on 4cbb2c48af.
 
 **Which Flagon my green rows were played in, put right (06:51 UTC).** Since T's 8e61c48b3c the shared journeys begin in the player's new hall, and my runs on cbfbd58e7c and after use it: evening_by_mouse, bed_at_the_bar, n_rv_words_e2e, n_time_e2e, n_tavern_e2e, first_evening_hall, killing_in_the_hall are green there. **But nine suites ask for the old rooms themselves (`as_before()`), and I had counted one of them as played in the new hall: `test_first_evening_keys` has never been played there.** The others: flagon_night_counts, first_ten_minutes, inn_purse, door_parking, flagon_door, no_template_words, z_audit2, z_one_on_the_way. Batch 11's rows are all from the old rooms.
 
-### OPEN: `claude/cloud-z-p4` 01c55f725cf74223226d5e66149daa47f0c0adc7
+### OPEN: `claude/cloud-z-p4` 4cbb2c48afeef888cd2ee7546260aace4fc812ec
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
