@@ -21,6 +21,7 @@ const KeyCap := preload("res://ui/kit/ui_keycap.gd")
 const TaskWords := preload("res://ui/kit/task_words.gd")
 const ScaleMark := preload("res://ui/kit/scale_mark.gd")
 const SHOW_S := 12.0
+const BRIEF_S := 6.0                  # size and day alone: a glance
 const FADE_S := 0.35
 const DEAF_S := 0.5                  # a press already on its way when the card comes up is not an answer to it
 const GAP_S := 0.6                   # between one card and the next
@@ -71,6 +72,13 @@ func tell(title: String, paragraph: String, aim := "", kind: StringName = &"move
 	var c := {"task": task, "title": title.strip_edges(), "paragraph": paragraph.strip_edges(), "aim": aim.strip_edges(), "kind": kind if KIND_WORDS.has(kind) else &"moved"}
 	if String(c["title"]) == "" or c == _now or _waiting.has(c):
 		return false
+	if bool(task.get("brief", false)):            # two taken in one talk: one card
+		for w: Dictionary in _waiting:
+			if bool((w["task"] as Dictionary).get("brief", false)):
+				if not (w["more"] as Array).any(func(m: Dictionary) -> bool: return m["title"] == c["title"]):
+					(w["more"] as Array).append(c)
+				return true
+		c["more"] = []
 	_waiting.append(c)
 	return true
 
@@ -115,7 +123,7 @@ func _process(dt: float) -> void:
 		if stop or _gap > 0.0 or _waiting.is_empty():
 			return
 		_now = _waiting.pop_front()
-		_left = SHOW_S
+		_left = SHOW_S if not bool((_now["task"] as Dictionary).get("brief", false)) else BRIEF_S + 2.0 * (_now["more"] as Array).size()
 		_raise()
 		if chime.is_valid():
 			chime.call()
@@ -230,10 +238,13 @@ func _write_news(col: VBoxContainer) -> void:
 	var task: Dictionary = _now["task"]
 	if bool(task.get("brief", false)):              # he has just been told what it is: how big, and by when
 		var ink := theme.get_color(&"font_color", &"SectionLabel")
-		col.add_child(_top(task, ink))
-		col.add_child(_line(String(_now["title"]), &"HeadingLabel", &"Title"))
-		if String(task.get("due", "")) != "":
-			col.add_child(_due(task, ink))
+		for c: Dictionary in [_now] + (_now["more"] as Array):
+			if col.get_child_count() > 0:
+				col.add_child(HSeparator.new())
+			col.add_child(_top(c["task"], ink))
+			col.add_child(_line(String(c["title"]), &"HeadingLabel", &"Title"))
+			if String((c["task"] as Dictionary).get("due", "")) != "":
+				col.add_child(_due(c["task"], ink))
 	elif over:
 		col.add_child(_line(ScreenWords.w(String(KIND_WORDS[kind])), &"SectionLabel", &"Kind"))
 		col.add_child(_line(String(_now["title"]), &"HeadingLabel", &"Title"))

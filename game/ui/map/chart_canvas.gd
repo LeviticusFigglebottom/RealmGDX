@@ -587,21 +587,31 @@ func _solid_land(page: Rect2) -> Dictionary:
 			if not sheets.is_empty() and g.get(&"kind") != "valley" and sheets[-1].get(&"kind") != "valley":
 				sheets.pop_back()                         # the finer one knows the same houses
 			sheets.append(g)
-	var k := size.y / view().size.y
+	var shown := view()
+	var k := size.y / shown.size.y
+	var per := size / shown.size
+	var near := Rect2(shown.position + page.position / per, page.size / per)      # the paper's share of the land: what lies off it is not reckoned with
 	for g: RefCounted in sheets:
 		for h: Rect2 in g.get(&"houses"):
-			var r := Rect2(to_canvas(h.position), h.size * k)
-			if page.intersects(r):
-				(out["roofs"] as Array[Rect2]).append(r)
+			if near.intersects(h):
+				(out["roofs"] as Array[Rect2]).append(Rect2((h.position - shown.position) * per, h.size * k))
 		for way: Dictionary in (g.get(&"roads") as Array) + (g.get(&"streets") as Array):
 			var pts: PackedVector2Array = way["pts"]
-			var half := float(way["half"]) * k
+			if pts.size() < 2:
+				continue
+			var broad := float(way["half"])
+			if not way.has("box"):
+				var all := Rect2(pts[0], Vector2.ZERO)
+				for p: Vector2 in pts:
+					all = all.expand(p)
+				way["box"] = all.grow(broad)
+			if not near.intersects(way["box"]):
+				continue
 			for i in pts.size() - 1:
-				var a := to_canvas(pts[i])
-				var b := to_canvas(pts[i + 1])
-				var box := Rect2(a, Vector2.ZERO).expand(b).grow(half)
-				if box.intersects(page):
-					(out["ways"] as Array[Array]).append([a, b, half, box])
+				if Rect2(pts[i], Vector2.ZERO).expand(pts[i + 1]).grow(broad).intersects(near):
+					var a := (pts[i] - shown.position) * per
+					var b := (pts[i + 1] - shown.position) * per
+					(out["ways"] as Array[Array]).append([a, b, broad * k, Rect2(a, Vector2.ZERO).expand(b).grow(broad * k)])
 	return out
 
 

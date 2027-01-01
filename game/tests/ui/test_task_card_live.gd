@@ -232,7 +232,25 @@ func _go() -> void:
 		else:
 			h.ok(not early and came and _text("Title") == "The Sergeant's Whistle" and _text("Scale") != "" and _text("Due") == TaskWords.due_line({"due": today + 8}, today) and _text("Due") != "", "TK9 taken on in a talk, its size and its day are said when the talk is over (%s, %s)" % [_text("Scale"), _text("Due")])
 			h.ok(_text("Paragraph") == "" and _text("Aim") == "", "TK9 and nothing of what he has just heard")
+			var stood := 0.0
+			while tc.visible and stood < 14.0:
+				tc.call(&"_process", 0.25)
+				stood += 0.25
+			h.ok(stood < 7.0, "TK9 it stands a few seconds (%.1f)" % stood)
 		await _clear()
+	v.overhaul_probe_open("talk")
+	await h.settle(4)
+	for name_of: String in ["A Word for the Clerk", "Bread for the Watch"]:
+		q["quest_id"] = "test." + name_of
+		q["surfaces"] = {"title": name_of, "objective": AIM, "journal_full": LONG}
+		log.accept_quest(0, q, 12)
+		log.set_task(0, String(q["quest_id"]), {"scale": 0, "due": today + 3})
+	await h.settle(6)
+	_shut()
+	var both := await _up(1.2)
+	var titles := (tc.get(&"panel") as Control).find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	h.ok(both and "A Word for the Clerk" in titles and "Bread for the Watch" in titles and int(tc.call(&"waiting")) == 0, "TK9 two taken in one talk stand on one card")
+	await _clear()
 
 	# TK6
 	var ov := o.onboarding_overlay

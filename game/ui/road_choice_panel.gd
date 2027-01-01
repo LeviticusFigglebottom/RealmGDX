@@ -33,6 +33,8 @@ const STORY_MIN_H := 90.0
 const DEAF_S := 0.35
 const FADE_S := 0.35
 
+## () -> Dictionary: the offer once more, for its words name keys; asked when he takes another device in his hand. Unset: the words stay.
+var again := Callable()
 var text_scale := 1.0
 var selected := 0
 var panel: PanelContainer
@@ -95,6 +97,9 @@ func _process(_dt: float) -> void:
 	if not planted_torn and find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.is_pressed()):
 		return
 	var keep := selected
+	var anew: Dictionary = again.call() if again.is_valid() else {}
+	if not anew.is_empty():
+		configure(anew, text_scale)
 	buttons.clear()
 	_inners.clear()
 	remove_child(panel)

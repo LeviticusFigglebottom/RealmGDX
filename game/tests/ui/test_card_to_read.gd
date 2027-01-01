@@ -3,6 +3,7 @@ extends SceneTree
 ##   CR1  one plaque, one row high; a click on "Go on" closes the card
 ##   CR2  what was held from the walk in does not send it off unread, key or pointer; Enter does after a moment
 ##   CR4  the first click after a pad (or the first of all) counts: the card changes its key caps after it, not under it; planted, it is lost
+##   CR5  its words name the keys of the device in his hand: taken up another, they are asked for again
 ##   CR3  a card that asks a question answers the click on either plaque
 ##   godot --headless --path game --script res://tests/ui/test_card_to_read.gd
 
@@ -86,4 +87,15 @@ func _run() -> void:
 		u.check(got.is_empty() == planted, "CR4 planted: the plaque torn down under the click loses it" if planted else "CR4 the first click after a pad closes the card", got)
 		p.queue_free()
 	RoadChoicePanel.planted_torn = false
+	for planted: bool in [true, false]:
+		InputDeviceMode.set_mode(0, InputDeviceMode.PAD)
+		p = await _open({"title": "Your place", "body": "The ledger (View)", "told": "Go on"})
+		if not planted:
+			p.again = func() -> Dictionary: return {"title": "Your place", "body": "The ledger (%s)" % ("View" if InputDeviceMode.is_pad(0) else "L"), "told": "Go on"}
+		InputDeviceMode.set_mode(0, InputDeviceMode.KEYS)
+		for _i in 4:
+			await process_frame
+		var words := (p.find_child("Body", true, false) as Label).text
+		u.check(words == ("The ledger (View)" if planted else "The ledger (L)"), "CR5 planted: the old words stay" if planted else "CR5 the keyboard taken up, its words name the keyboard's key", words)
+		p.queue_free()
 	quit(u.finish())
