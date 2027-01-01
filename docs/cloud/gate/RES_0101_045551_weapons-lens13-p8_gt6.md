@@ -1,6 +1,6 @@
-# Result 0101_045551_weapons-lens13-p8_gt6 (part, 1 to come, by GT6)
+# Result 0101_045551_weapons-lens13-p8_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-weapons-p8 @ 308e8708; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_room_lens, test_room_lens_places, probe_home_lens, test_whole_or_gone, 04:56 UTC. **What is not named here is free.**
 
@@ -9,6 +9,8 @@ probe_home_lens: superseded by 0101_050310_weapons-trace13-p8, where GT6 has it.
 (The lens is out of this build; these are for the batch after. 308e8708.)
 - **test_room_lens: RL2, "in the middle of the picture" in the small house, is green for the first time** (191 and 198 of 1522 ticks since a0fb322f), RL9 too. New red: RL3, the lens jumps at most 1.70 m in one tick, looking round at the corner by the post after 0.25 s, and 1.04 m on the Flagon's upper floor (57 of 59 green).
 - **test_whole_or_gone: 27 of 29.** WG4, the Flagon's upper floor: one tick in each of two hosts (the passage's end, after 0.98 s: own view 0, faded 0, arm 0.89).
+
+test_room_lens_places: superseded by 0101_063928_weapons-lens14-p8; not taken there, so FREE.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
