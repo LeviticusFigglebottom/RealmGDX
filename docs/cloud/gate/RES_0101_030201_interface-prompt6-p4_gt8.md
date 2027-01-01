@@ -1,3 +1,13 @@
-# Result 0101_030201_interface-prompt6-p4_gt8 (taken by GT8, 03:05 UTC)
+# Result 0101_030201_interface-prompt6-p4_gt8 (part, 6 to come, 03:19 UTC, by GT8)
+- branch: claude/prod-interface-prompt@f4826e53; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_hud_layout | PASS | 0 | 45 | 0 | 0 |
+
+**test_hud_layout** (rc=0, 45 s)
+```
+```
 
 **Taken by GT8, 03:05 UTC: test_prompt_fits, test_every_script_loads, test_hurt_and_fight, test_task_card_live, test_toast_whole, test_hud_layout, test_press_every_button.** What is not named here is free.
+
