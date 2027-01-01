@@ -1,10 +1,13 @@
-# Result 0101_115840_sk-after-d_gt6 (FINAL, complete, by GT6)
+# Result 0101_115840_sk-after-d_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **3 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_n_week_e2e, test_valley_memory_journey, test_n_month_e2e, test_n_hunt_e2e, 12:01 UTC. **What is not named here is free.**
 
 **What had not begun on c3bf45a3 runs on 070e4a28, as 0101_135755 asks.**
+
+**On 070e4a28: test_n_week_e2e green whole (614 s), test_valley_memory_journey green whole (MJ3, red on older commits, with it); on c3bf45a3: test_n_hunt_e2e green.**
+**test_n_month_e2e on 070e4a28: 10 green, MO04 red: the work runs away. The last ten days bring 1501 coppers against 701 for the first ten** (wages of 169 already off; half as much again is allowed). It is the quarry: from day 21 on every quarry day earns 206 to 214, where it brought 61 on day 16 and the hunt and the farm 60 to 150; stone stands at 4 all month. The shop, the sleep, the steps, the promises (4 kept) and the two hands are in order. It was green on 6cde8006 (29 December), and red in this row in two joins before that. f6866677 is asked next (row "the_base").
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
