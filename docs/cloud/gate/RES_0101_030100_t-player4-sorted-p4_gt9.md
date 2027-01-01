@@ -1,11 +1,15 @@
 # Result 0101_030100_t-player4-sorted-p4_gt9 (part, 4 to come, by GT9)
 - branch: claude/cloud-t-as-player-p4 @ b4500646; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 03:02 UTC: test_n_family_e2e, test_news_asked_for, test_life_regard, test_w_travel_live.** What is not named here is free.
 test_n_tavern_e2e and test_life_factions: superseded by the last round (7250ded8: 0101_032502 and 0101_032501). What is left here runs on 7250ded8 too; the game is the same.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_news_asked_for [--fixed-fps 60] | b4500646 | **FAIL** rc=1 | 118 | 4.9 | 0 |
 
-
+**test_news_asked_for [--fixed-fps 60]** @ b4500646 (rc=1, 118 s)
+```
+FAIL NA1 five people asked three times each: no answer is longer | 5
+```
