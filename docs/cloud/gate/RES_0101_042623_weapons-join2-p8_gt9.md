@@ -4,6 +4,10 @@
 
 **Taken by GT9, 04:27 UTC: test_whole_or_gone, test_room_lens, test_tight_camera, test_wall_camera, test_near_things, test_canopy_fade.** What is not named here is free.
 
+**test_whole_or_gone and test_canopy_fade are green on the join.** test_whole_or_gone is whole for the first time: it had at least one red row on each of the lane's commits that I ran.
+
+**test_room_lens: five red, three of them known, two came since.** RL2 twice (in the middle of the picture in 197 and 210 of 1528 ticks) and RL9 (the leaf of a door) stand on lens8 0cc82517 too, with nearly the same figures (GT6). New against that: RL3 in the small house, the lens leaps 1.70 m in one tick while he looks round at the corner by the post, and RL1 on the Flagon's upper floor, four changes where three are allowed.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_whole_or_gone | 1a12eb20 | pass | 172 | 3.7 | 0 |
