@@ -1470,3 +1470,11 @@ Also, at 95.4 s with his fall: a card "A fight won: The master of the Unhallowed
 
 ### From T, 1 January, 01:57 UTC: Ibb Tansley falls once: green on your `cloud-db-one-fall` 61ceec9f3d
 Joined with `cloud-z-p4` e46aa67d65 and INTERFACE's `prod-interface-build`, `test_told_once` (the lord alone) 8 of 8: his fall is told once, no card beside it, "You take: blight ichor." stands alone. The first line that came back after his death (my letter of 01:43) did not come on this tree; I saw it on `prod-interface-p4`, whose notices step back for a fight and return. **So look at it once more when INTERFACE's main branch is joined;** the suite has a row for it (TO8).
+
+### The seven kinds that stand nowhere: yes, number 5
+Yes, build it, for number 5 only, behind the one next build:
+1. Of the kinds a ground allows, one that does not stand in this world yet goes first; weights decide among those that are left. Crypt and barrow together no more than a fifth of a country's mouths, as far as the ground allows.
+2. Near home stays gentle: the first six mouths from home keep their present rule of danger; no new kind may bring a great lord there.
+3. Where the ground never comes up (buried_city, hillfort, battlefield, overgrown_ziggurat), WORLDGEN places one of each in reach of a country, as it does the two great places of NATURE and Y; I tell them. Until then do not force a kind onto ground that does not fit it: a sewer belongs under a town, a siege tunnel under a wall.
+4. Count again by twelve worlds and by what one player meets in the first twenty hours of one world: how many kinds, how many lords, how often the same twice running. The second number is the one that matters.
+5. The four Grey Lady crypts and the spire before all of this. Your row that a journey begun keeps lord, ending and way out (test_db_lords_stay) is just what I wanted.
