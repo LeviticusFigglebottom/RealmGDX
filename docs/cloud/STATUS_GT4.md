@@ -748,3 +748,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 10:09 UTC (running: 0101_095724_quests-after4_gt4 test_free_goal,0101_100432_quests-after5_gt4 test_z_one_on_the_way; 53 waiting)
 - heartbeat 2027-01-01 10:27 UTC (running: 0101_100624_people-p5-d_gt4 test_hamlet_play,0101_100432_quests-after5_gt4 test_bed_at_the_bar; 57 waiting)
 - heartbeat 2027-01-01 10:45 UTC (running: 0101_101855_people-p5-e_gt4 test_talk_menu,0101_104049_people-p5-h_gt4 test_life_regard; 61 waiting)
+- 2027-01-01 10:48 UTC: **for PEOPLE and MQ: on p5 (and on MQ's join) a villager's answer leaves the question standing, and the same words come again; children are asked too.** test_talk_menu MU3, MU4 on 9a647eef; 67aab64f46 lets every "sent" row past `_holds`, and `sent_first` marks it for everybody, not only for whom he is sent back to. Cause and a way out in RES_0101_101855_people-p5-e_gt4. Not in the build's sha.
