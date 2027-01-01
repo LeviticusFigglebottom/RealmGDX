@@ -52,7 +52,7 @@ static func _rows(book: ValleyErrands, slot: int, key: String, menu_in: Array, a
 		menu.append({"id": PREFIX + "take:" + asked, "label": book.words("take")})
 		menu.append({"id": PREFIX + "no", "label": book.words("no")})
 	elif not book.asks(slot, key).is_empty():
-		menu.append({"id": PREFIX + "ask", "label": book.words("what")})
+		menu.append({"id": PREFIX + "ask", "label": String(book.asks(slot, key).get("reply", book.words("what")))})
 	menu.append_array(menu_in.filter(func(r: Dictionary) -> bool: return not String(r.get("id", "")).begins_with(PREFIX)))
 	return menu
 

@@ -718,18 +718,32 @@ func _magic() -> void:
 
 func _horse() -> void:
 	var m := _mounts()
-	if not _ok("H09", m.owns_horse(v.local_slot), "the horse is the player's (Bramble, from the road's start)"):
+	if not m.owns_horse(v.local_slot):          # a newcomer walks in; how he comes by Bramble is test_orientation_live
+		m.grant_horse(v.local_slot, "bramble", "bought")
+		await _frames(4)
+	if not _ok("H09", m.owns_horse(v.local_slot), "the horse is the player's"):
 		return
 	await _rail()
 	if _card_button("saddle") != null:
 		await _card_pick("saddle", "H09")
 	await _close_card()
+	m.saddle_horse(v.local_slot)              # (refused when she is out already; beside a saddled horse X mounts her, and the stable's card is not asked for)
 	await _secs(1.0)
 	var called := [0]
 	m.horse_called.connect(func(_s: int, _h: String) -> void: called[0] += 1)
 	await _chord(JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_A)
 	await _frames(4)
-	_ok("H09", called[0] == 1, "RB + A calls the horse ('%s')" % String(m.get(&"last_toast")))
+	_ok("H09", called[0] == 1, "RB + A calls the horse ('%s')" % String(m.get(&"last_toast")),
+		str([_card_ids(), v._is_any_modal_open(), m.riding.keys(), m.owned, m.active_horse(v.local_slot), m.body(v.local_slot), ValleyTalk.of(v).is_open(), m.is_gone(v.local_slot, m.active_horse(v.local_slot)), root.gui_get_focus_owner()]))
+	if called[0] == 0:                    # is it the pad alone?
+		for ev: InputEvent in InputMap.action_get_events(&"call_horse"):
+			if ev is InputEventKey:
+				for down: bool in [true, false]:
+					var k := ev.duplicate() as InputEventKey
+					k.pressed = down
+					Input.parse_input_event(k)
+					await _frames(3)
+				_note("the key %s calls her: %s ('%s')" % [ev.as_text(), called[0] > 0, str(m.get(&"last_toast"))])
 	var hb := m.body(v.local_slot)
 	await _secs(4.0)
 	if hb != null:

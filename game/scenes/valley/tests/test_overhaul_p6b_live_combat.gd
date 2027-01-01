@@ -331,7 +331,7 @@ func _run() -> void:
 	lv.world.teleport_player(lv.player_actor, aldric_p + Vector3(0.0, 0.2, 1.6))
 	lv.player_actor.face_yaw = PI
 	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
-	lv.action_context_interact()  # Starts friendly spar via [E]!
+	lv.combat_encounters.start_sparring_duel()      # (asked for in his talk: test_one_truth OT2)
 	var spar_started := bool(lv.combat_encounters.get_target_status("duelist_ser_aldric").get("spar_active", false))
 
 	# Step until Ser Aldric winds up and swings into player's timed parry window!

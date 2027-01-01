@@ -343,6 +343,8 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 				mk.confirm(slot, id, "faded", "", tick)
 			continue
 		if state == "lead" and e.hushed(slot, line_id):
+			if not mk.mark_of(slot, id).is_empty() and String(mk.mark_of(slot, id).get("state", "")) != "faded":
+				mk.confirm(slot, id, "faded", "", tick)      # marked on the first tick, before his own line had begun
 			continue                    # the first hour's quiet (MQ night): this lead is not offered yet
 		if state == "lead" and StoryEngine.beside(line_id):
 			continue                    # it hangs on the board, and nobody runs after him with it

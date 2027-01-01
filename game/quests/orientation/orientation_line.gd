@@ -603,8 +603,9 @@ func set_fact(slot: int, name: String, value: int = 1) -> bool:
 		return false
 	var st: Dictionary = _slots[slot]
 	f[name] = value
-	if name == "yes":
-		f.erase("no")                                    # he thought better of it
+	var after_no := name in ["tally", "met"] and int(f.get("no", 0)) == 1      # the line is his again, and a card says so; he may
+	if name == "yes" or after_no:                                              # let it go in the journal, and that stands (no = 2)
+		f.erase("no")                                    # he thought better of it, in words or by looking into the wagon
 	if name == "no":
 		f.erase("yes")
 	if name == "crag":
@@ -617,7 +618,7 @@ func set_fact(slot: int, name: String, value: int = 1) -> bool:
 		_close_bed(slot)
 	if status(slot) == ST_WAITING and WilkinLine.taken_up(f):
 		st["status"] = ST_ACTIVE
-	var para := WilkinLine.paragraph(f, name)
+	var para := name + "_after_no" if after_no else WilkinLine.paragraph(f, name)
 	if para != "":
 		_tell(slot, para)
 	if name == "no":
@@ -650,6 +651,19 @@ func howe_site() -> String:
 	return String(k.call(&"site_of", session)) if k != null and session != null else ""
 
 
+## Where it lies, INF where there is none.
+func howe_pos() -> Vector3:
+	var site := howe_site()
+	var plan: Dictionary = ((session.get(&"site_dungeon_roster") as Dictionary).get("plans_by_site_id", {}) as Dictionary).get(site, {}) if site != "" else {}
+	return Vector3((plan["pos"] as Vector2).x, 0.0, (plan["pos"] as Vector2).y) if plan.get("pos") is Vector2 else Vector3.INF
+
+
+## The sequel's aim, with the way: the old man's light went out in a place he has never been.
+func howe_aim() -> String:
+	var dir := HorseStock.dir_word(place_pos("yard"), howe_pos()) if howe_pos().is_finite() else ""
+	return say("aim.howe_at").replace("{dir}", dir) if dir != "" else say("aim.howe")
+
+
 ## Has the man who bought the oil owned to it?
 func buyer_known() -> bool:
 	var k := _keeper()
@@ -667,9 +681,8 @@ func _open_howe(slot: int) -> void:
 	if site == "" or _log() == null or not _log().get_entry(slot, QUEST_PREFIX + WilkinLine.ENTRY_HOWE).is_empty():
 		return
 	_accept(slot, WilkinLine.ENTRY_HOWE, say("para.howe"))
-	var plan: Dictionary = ((session.get(&"site_dungeon_roster") as Dictionary).get("plans_by_site_id", {}) as Dictionary).get(site, {})
-	if plan.get("pos") is Vector2:
-		_mark("howe", Vector3((plan["pos"] as Vector2).x, 0.0, (plan["pos"] as Vector2).y), slot)
+	if howe_pos().is_finite():
+		_mark("howe", howe_pos(), slot)
 	told_him.emit(slot, "howe")
 
 
@@ -851,7 +864,7 @@ func quest_dict(slot: int, entry: String, text: String) -> Dictionary:
 		"settlement_id": sett, "settlement_name": String(s.call(&"settlement_name", sett)) if s != null and s.has_method(&"settlement_name") else "Belorgard",
 		"giver_name": "" if entry == WilkinLine.ENTRY_BED or is_gone(MARTA) else String(data().get("giver_default", "")),
 		"template_id": String(data().get("line_id", "")),
-		"surfaces": {"title": say(entry + ".title"), "objective": say("aim.howe") if entry == WilkinLine.ENTRY_HOWE else aim(slot, _minute()), "journal_full": text},
+		"surfaces": {"title": say(entry + ".title"), "objective": howe_aim() if entry == WilkinLine.ENTRY_HOWE else aim(slot, _minute()), "journal_full": text},
 		"clock": {"clock_kind": "none", "days_remaining": 0, "urgency_tier": "calm", "stage": "simmer"},
 	}
 
@@ -896,9 +909,9 @@ func _tell(slot: int, para: String) -> void:
 			_accept(slot, WilkinLine.ENTRY, say("para." + para))
 		else:
 			(ql.accepted_entry(slot, qid)["notes"] as Array).append(say("para." + para))
-			if not (para in ["no", "let_go"]) and ql.get_pinned_quest_id(slot) == "":
+			if not (para in ["no", "let_go", "gorm_no"]) and ql.get_pinned_quest_id(slot) == "":
 				ql.pin_quest(slot, qid)
-		ql.set_objective(slot, qid, say("aim.none") if para in ["no", "let_go"] else aim(slot, _minute()))
+		ql.set_objective(slot, qid, say("aim.none") if fact(slot, "no") > 0 else aim(slot, _minute()))
 	told_him.emit(slot, para)
 
 
