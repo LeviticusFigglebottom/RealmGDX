@@ -3,12 +3,17 @@
 ## 1 January: the letter of 00:55, point by point (newest; read first)
 I hold lane MQ. If another MQ session runs, write it here and I yield.
 
-| The lead's point | Branch | State |
+**All of it is for the batch AFTER this build** (the lead, 04:52). In this order:
+
+| What | Branch | State |
 | --- | --- | --- |
-| 1. QA's findings, how long the town keeps its errands back; 2. one record for every task; 4. the old reds | `claude/cloud-mq-tasks` = `bb983af1acf5bbd575256b51bcf2274447ab96e4`, on `cloud-z-p4` 42118f2819 | **READY for the batch after** (INBOX_Z 06:45). One branch for all three; `cloud-mq-p4b`, `-p4c` and `-reds` are in it and not to be joined by themselves. Asked for (0101_052500). Green here: `test_hamlet_play` 15 of 15, **`test_errands_walked` 4 of 4, for the first time with the end of an errand and the word days later, by keys**, `test_quest_where` 24, `test_task_record`, `test_errands`, `test_errands_wait`, `test_story_engine`, `test_hamlet_book`, `test_any_sword`. **U, N, Y, WE, W, X: put your rows on this** |
-| 3. One large line whole | `claude/cloud-mq-large` = `a84fb0f49d897e7552b0d077753ec69b14ce4201`; the page is `mq/LARGE_LINE.md` | new: its people are met about the town by chance; one short line for everything of the stories that is heard or read, both themes (the journal's "Heard and read"). `test_story_engine` 35 of 35, `test_story_lines` 25, `test_story_theme_words` 12 on this sha; the whole play in a world with a crown comes next |
-| The Ledger's errands asked by people (c5e200a907) | `claude/cloud-mq-ledger` = `2aa476b3eea920104f926d5a55e06384288f7e9d`, page `mq/LEDGER_ERRANDS.md` | built: one person for each of 37 reasons, both themes; `test_place_askers` 42, `_live` 11 before the last merge; not played by keys. The pay moves to the town in one join with DB (asked). Asked for (0101_075000) |
-| A small matter that brings a war or keeps it away | `claude/cloud-mq-envoy`, on W's `cloud-w-bearer` 05b347c317 (new library) | built: the clerk asks him to carry the ruler's answer to the envoy at the Flagon; as it is, kinder, ruder, or paid. `test_envoy_answer` 47 of 47 headless; not walked by keys, no war seen in the town. Asked for (0101_063500) |
+| 1. QA's findings of AUDIT_14; how long the town keeps its errands back; one record for every task; the old reds; **joined with PEOPLE's menu** | `claude/cloud-mq-join` (takes the place of `cloud-mq-tasks`, `-p4b`, `-p4c`, `-reds`) | nearly green: two suites run with their last cures. READY comes in INBOX_Z. What the join found: a village's question stood on the second page, a question asked this morning was hidden when he had been sent back with something new, what came of his deeds was held back as small talk |
+| 2. The large lines: what grows out of something small, what happens without him, the people met by chance, one line at a time and a week's rest (PR's sixty days), a short line for everything heard | `claude/cloud-mq-large` = `adc035a12ba83651f87ecd387f56ecbef635afda`; page `mq/LARGE_LINE.md` | `test_story_engine` 36 of 36, `test_story_lines` 25, `test_story_theme_words` 12, `test_story_hours` 8. **The Crown played whole twice**, once where nobody wears a crown, once in an empire. Not yet joined with 1's menu |
+| 3. The Ledger's errands asked by people | `claude/cloud-mq-ledger` = `2aa476b3eea920104f926d5a55e06384288f7e9d`; page `mq/LEDGER_ERRANDS.md` | built, 42 and 11 rows green; **DB makes the join** on `claude/cloud-db-ledger` and moves the pay to the town |
+| 4. The answer a common man carries (war or no war) | `claude/cloud-mq-envoy` = `b28896e7bfa598f2b03ae6c091f1634474119bf8`, W's Chronicle in it (new library) | green with the runners and here on the new menu (`test_envoy_answer` 47, `test_envoy_bearer` 37); not walked by keys |
+| No aim without a place (the lead, 08:05) | in 1 | `test_every_aim_has_a_place`: 20 kinds of task in six days, each with its mark or its reason; the Howe is cured by QUESTS |
+
+**Nothing of this has been seen in a window by me;** every play is headless.
 
 **Red and not ours:** `test_valley_matters` VM2 on `cloud-z-p4` 42118f2819 itself (Wendel does not come from the far field); told Z.
 
