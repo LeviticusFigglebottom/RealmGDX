@@ -1,10 +1,11 @@
-# Result 0101_115235_PEOPLE-cast1_gt8 (part, 1 to come, 12:01 UTC, by GT8)
+# Result 0101_115235_PEOPLE-cast1_gt8 (FINAL, 12:05 UTC, by GT8)
 - branch: claude/prod-people-cast@78e9a06f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_every_script_loads | **FAIL** | 1 | 154 | 1 | 0 |
 | test_grammar_fixes | PASS | 0 | 51 | 0 | 0 |
+| test_take_over_anyone | PASS | 0 | 301 | 0 | 0 |
 
 **test_every_script_loads** (rc=1, 154 s)
 ```
@@ -22,6 +23,10 @@ PASS ES1 planted: a script that calls what is not there is caught
 ```
 
 **test_grammar_fixes** (rc=0, 51 s)
+```
+```
+
+**test_take_over_anyone** (rc=0, 301 s)
 ```
 ```
 
