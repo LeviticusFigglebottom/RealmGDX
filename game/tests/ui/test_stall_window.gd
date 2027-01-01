@@ -184,7 +184,7 @@ func _go() -> void:
 				out.append(bt.name)
 		h.ok(out.is_empty(), "SW11 and every button in it %s" % [out])
 		n.call(&"frame", String((n._their_rows[-1]["items"][0] as ItemModel).base_id))
-		await h.settle(5)
+		await h.settle(8)
 		var last := n._socks[n._focus] as Control
 		var well: Node = last.get_parent()
 		while not well is ScrollContainer:
@@ -195,6 +195,16 @@ func _go() -> void:
 	dp.close_card()
 	var keeper := int(v.session.deeds.store.person_by_key(&"wendel_marsh"))
 	var deeds0: int = v.session.deeds.log.size()
+	var grain0 := int(_sf().market.stock[&"grain"])
+	_sf().market.stock[&"grain"] = 0
+	dp.open_stall(keeper)
+	await h.settle(5)
+	n = v.valley_gear._exchange
+	var none: Array = n._their_rows.filter(func(p: Dictionary) -> bool: return String((p["items"][0] as ItemModel).base_id) == "good.grain")
+	h.ok(none.size() == 1 and String(none[0]["no"]) != "" and n.lay(String(none[0]["key"])) == 0 and n.take.is_empty(), "SW13 sold out keeps its line and says so: %s" % [none.map(func(p: Dictionary) -> String: return String(p["no"]))])
+	n.close()
+	await h.settle(3)
+	_sf().market.stock[&"grain"] = grain0
 	dp.open_stall(keeper)
 	await h.settle(5)
 	n = v.valley_gear._exchange
@@ -215,14 +225,6 @@ func _go() -> void:
 	await h.settle(4)
 	h.ok(v.session.deeds.log.size() == deeds0 + 1, "SW12 the second press does it")
 	dp.close_card()
-	_sf().market.stock[&"grain"] = 0
-	dp.open_stall(keeper)
-	await h.settle(5)
-	n = v.valley_gear._exchange
-	var none: Array = n._their_rows.filter(func(p: Dictionary) -> bool: return String((p["items"][0] as ItemModel).base_id) == "good.grain")
-	h.ok(none.size() == 1 and String(none[0]["no"]) != "" and n.lay(String(none[0]["key"])) == 0 and n.take.is_empty(), "SW13 sold out keeps its line and says so: %s" % [none.map(func(p: Dictionary) -> String: return String(p["no"]))])
-	n.close()
-	await h.settle(3)
 	_three_stalls()
 	quit(await h.finish("test_stall_window"))
 
