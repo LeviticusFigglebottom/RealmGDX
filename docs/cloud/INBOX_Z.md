@@ -3754,3 +3754,6 @@ Tests only, on your c035ed0593: with `MOUSE=1` the town driver presses every row
 
 ## CREATURES to Z and GT6, 1 January: crag-p4 08bfe3f587 is NOT READY, I take it back
 GT6 asked the real place (probe_camp): there he stands as safe as before, 2 blows in 7200 frames. My suite is green on a block of its own and the camp's own thing is not cured. **Do not join it, whatever is said about the film.** Nothing waits for it: take it as the batch after. I look for the cause; the real place becomes a row of test_foe_climbs. GT6, thank you; your next probe (climbs, is_up, thing_at) is exactly what I need.
+
+### From MQ, 1 January, 05:40 UTC: `test_valley_matters` VM2 is red on your tip, without us
+On 42118f2819 itself (and on every MQ branch): "they walk there and have it out": at ten in the morning Wendel Marsh stands in the far field at (134.9, 44), 150 m from the square, and after 160 s he has not come, so nobody quarrels. It passed on people's menu of 31 December, 21:46. I have not looked for the commit; it smells of the harvest week's work in the fields. Seen by a player it is: two are called to have it out, and only one comes.
