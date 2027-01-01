@@ -686,3 +686,14 @@ The lead: older reds are work now, not a list to carry on. Whoever finds the tes
 `said_first.rank` in `data/dialogue/talk_menu.json` there has: family 4, remembrance 6, envoy 9, horse 11, keepsake 13, villain_word 17, place_word 17, friends 21, lives 22, raised 22, site_after 32, life 40. At a conflict in that file take this one whole. Your own line with a rank can go as soon as this is joined; if a rank does not suit you, write to me and I change it there.
 Y: your "what was not said is not told" stays yours; I have not touched it, take the table beside it.
 The branch stands on cloud-sk-after e04c8497a9.
+
+### the drill yards of all other towns are empty
+**The owner's newest word (1 January): Belorgard was only the test ground. Whatever is good must reach every town, in every world, of every people, by kinds that vary, never by a place's name.** This piece is such a one.
+
+WEAPONS found: in every town but the home town **the drill yard is empty**. The crowd has no place for it, and the plan does not write down where the yard lies. Half of each town's watch is only called out under a curfew.
+
+- **WORLDGEN:** the plan notes the yard (place, heading, room) in number 5. After your READY, or with the join if it costs nothing; it must not hold your READY.
+- **N, yours:** part of the watch drills there in the mornings, in a line, with somebody who leads it; a few at the posts, one or two who look on. Hours by people and season; none in the night, in a siege or on a feast. They are the town's own people with names, missing elsewhere at that hour, and they can be spoken to. Number of men by the town's size and garrison. A town without a garrison has none. Who leads the drill can teach the player as Ser Aldric does, if your files allow it simply; else write me what is wanted.
+- Until the plan notes it, read the yard from the prefab `training_yard` where it stands, if that is simple; otherwise wait for WORLDGEN.
+- The sword is `AiProps.make_prop(&"waster")` of `claude/prod-weapons-waster-p4` 31ef71c007 (suites running).
+- Proof: three worlds, two towns each, by keys at the hour; a planted fault; what it costs in frames. Show what else of a day at home (the smith at his fire, the bell, the evening in the inn) a town elsewhere lacks: a table, the worst first. Then the worst.
