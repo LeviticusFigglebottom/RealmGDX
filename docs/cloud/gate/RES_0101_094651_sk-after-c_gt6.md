@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-c_gt6 (part, 2 to come, by GT6)
+# Result 0101_094651_sk-after-c_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **19 pass, 10 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
+- **19 pass, 11 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
@@ -87,6 +87,7 @@ ResidentTalk._process > TalkFirst.tick > TalkScenes.first_keys      363 ms each 
 | test_gt6_cost2 (by_kinds_of_node) | 64174805 | **FAIL** rc=-9 | 664 | 5.7 | 0 |
 | test_gt6_cost3 (inside_the_traps) | 64174805 | **FAIL** rc=-9 | 496 | 5.4 | 0 |
 | test_gt6_cost4 (godots_own_profiler) | 64174805 | **FAIL** rc=137 | 760 | 5.7 | 0 |
+| test_gt6_cost4 (with_the_facts_kept) | 64174805 | **FAIL** rc=-9 | 313 | 5.1 | 0 |
 
 **test_told_in_play** @ 64174805 (rc=1, 165 s)
 ```
@@ -413,5 +414,44 @@ GT6 MARK frames 180: 301.3 ms each
 GT6 MARK frames 195: 310.6 ms each
 GT6 MARK frames 210: 302.1 ms each
 GT6 MARK frames 225: 244.6 ms each
+GT6 MARK end
+```
+
+**test_gt6_cost4 (with_the_facts_kept)** @ 64174805 (rc=-9, 313 s)
+```
+... last lines:
+GT6 MARK frames 75: 38.4 ms each
+GT6 MARK frames 90: 45.2 ms each
+GT6 MARK frames 105: 46.0 ms each
+GT6 MARK frames 120: 60.5 ms each
+GT6 MARK frames 135: 51.3 ms each
+GT6 MARK frames 150: 41.2 ms each
+GT6 MARK frames 165: 88.0 ms each
+GT6 MARK frames 180: 39.2 ms each
+GT6 MARK frames 195: 44.7 ms each
+GT6 MARK frames 210: 41.5 ms each
+GT6 MARK frames 225: 57.0 ms each
+GT6 MARK end
+```
+
+test_gt6_cost4 (with_the_facts_kept) @ 64174805, lines asked for:
+```
+GT6 MARK begin
+GT6 MARK frames 0: 19.0 ms each
+GT6 MARK frames 15: 15.9 ms each
+GT6 MARK frames 30: 21.9 ms each
+GT6 MARK frames 45: 68.4 ms each
+GT6 MARK frames 60: 49.1 ms each
+GT6 MARK frames 75: 38.4 ms each
+GT6 MARK frames 90: 45.2 ms each
+GT6 MARK frames 105: 46.0 ms each
+GT6 MARK frames 120: 60.5 ms each
+GT6 MARK frames 135: 51.3 ms each
+GT6 MARK frames 150: 41.2 ms each
+GT6 MARK frames 165: 88.0 ms each
+GT6 MARK frames 180: 39.2 ms each
+GT6 MARK frames 195: 44.7 ms each
+GT6 MARK frames 210: 41.5 ms each
+GT6 MARK frames 225: 57.0 ms each
 GT6 MARK end
 ```
