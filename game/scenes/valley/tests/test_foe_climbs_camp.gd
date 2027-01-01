@@ -171,21 +171,24 @@ func _house(who: Array) -> void:
 
 
 ## Those of `who` that wait at a door and could be shot from where he stands.
+## Each has his own two seconds: who comes to the door only now was not warned yet, and has as long to be gone.
 func _seen(who: Array) -> int:
 	var sp := lv.world.get_world_3d().direct_space_state
 	var eye := a.global_position + Vector3(0, 1.5, 0)
 	var n := 0
 	for f: Dictionary in who:
-		if f.has("at_mouth"):
+		if f.has("at_mouth") and lv.combat_encounters.sim_time - float(_come_at.get(f["id"], INF)) > 2.0:
 			var it := int(sp.intersect_ray(PhysicsRayQueryParameters3D.create(eye, (f["pos"] as Vector3) + Vector3(0, 0.6, 0), HitSweeper.WORLD_LAYER)).is_empty())
 			if it > 0 and n + it < 2 and DoorWay.draws_back and lv.combat_encounters.sim_time - _told_at > 0.4:
 				_told_at = lv.combat_encounters.sim_time
-				print("      in his sight: %s %s %s, %s, before the door %s, he %s" % [f["id"], f["state"], f["at_mouth"], f["pos"], f["through"]["before"], a.global_position])
+				print("      in his sight: %s (there for %.1f s) %s %s, %s, before the door %s, he %s" % [f["id"], lv.combat_encounters.sim_time - float(_come_at[f["id"]]), f["state"], f["at_mouth"], f["pos"], f["through"]["before"], a.global_position])
 			n += it
 	return n
 
 
 var _told_at := -INF
+var _come_at := {}             # when each came to wait before the door; in between he may be gone for half a second
+var _last_at := {}
 
 ## The pack before the full room: what the one without room does, and what it does when he shoots at it.
 func _mouth(pack: Array, at: Vector3) -> void:
@@ -218,6 +221,10 @@ func _mouth(pack: Array, at: Vector3) -> void:
 				w["hp"] = float(w["max_hp"])                  # (none of them runs for its wounds)
 			await _both(1)
 			for w: Dictionary in pack:
+				if w.has("at_mouth"):
+					if ce.sim_time - float(_last_at.get(w["id"], -INF)) > 0.5:
+						_come_at[w["id"]] = ce.sim_time
+					_last_at[w["id"]] = ce.sim_time
 				if String(w.get("at_mouth", "")) == "waits":
 					var t: Dictionary = w["through"]
 					var along := ((t["behind"] as Vector2) - (t["before"] as Vector2)).normalized().orthogonal()
