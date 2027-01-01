@@ -307,7 +307,23 @@ static func _held(led: ItemLedger, slot: int) -> Dictionary:
 static func _relic_line(session: Object, slot: int, tool: String) -> String:
 	var led := ledger_of(session, slot)
 	var it := led.get_item(slot, int((_held(led, slot).tools as Dictionary).get(tool, 0))) if led != null else null
-	return String(SiteLootCatalog.get_default().row("uniques", String(SiteLootGrant.meta(it).get("id", ""))).get("tool_line", ""))
+	var m := SiteLootGrant.meta(it)
+	return String(SiteLootCatalog.get_default().find_row(String(m.get("cls", "unique")), String(m.get("id", ""))).get("tool_line", "")) if String(m.get("cls", "")) in ["unique", "trophy"] else ""
+
+
+## The share of a harm `what` (fire, water, stones, gaze, dark) that is left to `slot` with a lord's thing in the pack that
+## spares him some of it (1.0 without; for dark, 0.0 = he sees). A lord's own blows are never lessened.
+static func spare_k(session: Object, slot: int, what: String) -> float:
+	var led := ledger_of(session, slot)
+	if led == null or not led.is_slot_active(slot):
+		return 1.0
+	var k := 1.0
+	var items: Dictionary = led.slot_state(slot).get("items", {})
+	for iid: Variant in items.keys():
+		var sp: Variant = SiteLootGrant.meta(items[iid] as ItemModel).get("spares", null)
+		if sp is Dictionary and String((sp as Dictionary).get("what", "")) == what:
+			k = minf(k, clampf(float((sp as Dictionary).get("k", 1.0)), 0.0, 1.0))
+	return k
 
 
 ## Relics that quiet some dwellers, of every player going down: [{species [ids], mult}] (DelveLive.profile_for_world ->

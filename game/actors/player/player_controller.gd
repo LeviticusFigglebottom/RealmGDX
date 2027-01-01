@@ -1569,6 +1569,12 @@ const BIG_SOLES_AT := -0.92
 const BIG_RAISED_AT := 0.94
 const BIG_RAISED_K := 1.5                 # what he lifts over his head stands so high (his height 1): the Warden's halberd 1.45
 static var big_frame := true              # (a variable for the plant in test_big_foe_camera only)
+const BIG_CREST_LOW := 0.4                # ... for one no taller than LOW_M (a broad low one's crest so high pushed the hero up over his belt)
+const LOW_M := 1.4
+const LOW_FULL_M := 1.8
+const TALL_M := 2.7                       # from here to GIANT_M the giant's rules come in: a step back ...
+const TALL_ARMS_M := 2.95                 # ... and, later, no arms raised half his height over him (the bone lich, 2.89 m, lost his hand)
+const TALL_BACK_K := 0.12
 const GIANT_M := 3.2
 const GIANT_FULL_M := 9.0
 const GIANT_BACK_K := 0.7                 # so much further at GIANT_FULL_M
@@ -1668,7 +1674,10 @@ func _size_up(feet: Vector3, rows: Array) -> void:
 
 
 func _giant_back() -> float:
-	return lerpf(1.0, 1.0 + GIANT_BACK_K, clampf((_foe_h - GIANT_M) / (GIANT_FULL_M - GIANT_M), 0.0, 1.0)) if is_locked() else 1.0
+	if not is_locked():
+		return 1.0
+	var tall := TALL_BACK_K * smoothstep(TALL_M, GIANT_M, _foe_h)
+	return 1.0 + maxf(tall, GIANT_BACK_K * clampf((_foe_h - GIANT_M) / (GIANT_FULL_M - GIANT_M), 0.0, 1.0))
 
 
 ## How far the locked view is to tilt (rad, up is more) from `pitch` at a lens at `lens`: 0 before a man.
@@ -1681,10 +1690,10 @@ func _tilt_for(lens: Vector3, pitch: float, feet: Vector3) -> float:
 	var to_foe := maxf((_foe_at - lens).dot(ahead), 0.5)
 	var to_him := maxf((feet - lens).dot(ahead), 0.3)
 	# (each: the pitch at which that point stands at that height of the picture)
-	var crest := atan2(_foe_at.y + _foe_h * 0.97 - lens.y, to_foe) - atan(half * BIG_CREST_AT)
+	var crest := atan2(_foe_at.y + _foe_h * 0.97 - lens.y, to_foe) - atan(half * lerpf(BIG_CREST_LOW, BIG_CREST_AT, smoothstep(LOW_M, LOW_FULL_M, _foe_h)))
 	var soles := atan2(feet.y - lens.y, to_him) - atan(half * BIG_SOLES_AT)
 	var his_soles := atan2(_foe_at.y - lens.y, to_foe) - atan(half * BIG_SOLES_AT)
-	var raised := atan2(_foe_at.y + _foe_h * (BIG_RAISED_K if _foe_h <= GIANT_M else 1.0) - lens.y, to_foe) - atan(half * BIG_RAISED_AT)
+	var raised := atan2(_foe_at.y + _foe_h * lerpf(BIG_RAISED_K, 1.0, smoothstep(TALL_ARMS_M, GIANT_M, _foe_h)) - lens.y, to_foe) - atan(half * BIG_RAISED_AT)
 	var breast := atan2(feet.y + 1.1 * body_scale - lens.y, to_him) + atan(half) - GIANT_EDGE
 	var want := minf(maxf(minf(crest, minf(soles, his_soles)), raised), maxf(breast, minf(soles, his_soles)))
 	return (want - pitch) * _big

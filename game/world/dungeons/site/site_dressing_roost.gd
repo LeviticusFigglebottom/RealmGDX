@@ -16,6 +16,7 @@ const LEDGE_IN := 14.0           # it stands out over the floor by this ...
 const LEDGE_DEEP := 84.0         # ... and goes back into the rock by this
 const LEDGE_HALF := 0.62         # half its arc, radians either side of the back
 const LEDGE_AIR := 104
+const LIES_HALF := 148             # so far to either side of the middle of the ledge (9 m)
 const BOULDER_OUT := 1.55        # a boulder reaches this many times its half width from its middle, corners and all
 
 
@@ -48,6 +49,7 @@ static func carve(b: RefCounted, rm: Dictionary) -> void:
 		bands.append(Vector3i(y, mini(y + t, size.y), rock[pick % rock.size()] if pick < 4 else other[pick % other.size()]))
 		y += t
 	var reach: int = DungeonSpace.ROOST_FLOOR + 22 + int(LEDGE_DEEP)
+	var high: int = int(rm.get("lord_h", 0))      # made for the great body (LordHalls): the wall goes up straight or leans back, and nothing stands out over the floor
 	for dz: int in range(-reach, DungeonSpace.ROOST_FLOOR + 24, 2):
 		for dx: int in range(-DungeonSpace.ROOST_FLOOR - 24, DungeonSpace.ROOST_FLOOR + 24, 2):
 			var d: float = sqrt(float(dx * dx + dz * dz))
@@ -62,8 +64,8 @@ static func carve(b: RefCounted, rm: Dictionary) -> void:
 				continue
 			var hi2 := Vector3i(x + 1, 0, z + 1)
 			if d < wall:
-				var up: int = DungeonSpace.ROOST_H + int(8.0 * VoxelVolume.value_noise(float(x) / 11.0, float(z) / 11.0, 43))
-				if d > DOME:
+				var up: int = (high if high > 0 else DungeonSpace.ROOST_H) + int(8.0 * VoxelVolume.value_noise(float(x) / 11.0, float(z) / 11.0, 43))
+				if d > DOME and high == 0:
 					var s: float = (d - DOME) / (wall - DOME)
 					up = int(lerpf(float(up), float(SPRING), 1.0 - sqrt(maxf(0.0, 1.0 - s * s))))
 				var hole: float = HOLE + 26.0 * (VoxelVolume.value_noise(float(x) / 23.0, float(z) / 23.0, 47) - 0.5)
@@ -80,27 +82,33 @@ static func carve(b: RefCounted, rm: Dictionary) -> void:
 			var d8: float = sqrt(ex * ex + ez * ez)
 			var a8: float = atan2(ez, ex)
 			if d > wall - 13.0 and d < wall + 14.0:
+				var stood: float = 0.0
 				for i: int in bands.size():
 					var bd: Vector3i = bands[i]
-					if bd.x > fy + SPRING + 40:
+					if bd.x > fy + (high if high > 0 else SPRING + 40):
 						break
 					var low: bool = bd.x < fy + DungeonSpace.FIGHT_H          # up to a man's height the layers stand flush: no nook to stoop into
 					var k: float = 0.0 if low else float(i)
 					var back: float = wall - 7.0 + 14.0 * VoxelVolume.value_noise(a8 * 9.0 + k * 3.7, k * 1.3, 59)
 					if low:
 						back = maxf(back, float(DungeonSpace.ROOST_FLOOR))
+					if high > 0:
+						back = maxf(back, stood)
+						stood = back
 					if d8 >= back:
 						vol.fill_box(Vector3i(x, bd.x, z), Vector3i(hi2.x, bd.y - 1, hi2.z), bd.z)
-					elif d >= wall and bd.y < fy + SPRING:
+					elif d >= wall and bd.y < fy + (high if high > 0 else SPRING):
 						vol.fill_box(Vector3i(x, bd.x, z), Vector3i(hi2.x, bd.y - 1, hi2.z), 0)
 			# the ledge at the back
 			if ledge > 0.0 and d > wall - LEDGE_IN * ledge - 6.0 * VoxelVolume.value_noise(a * 14.0, 3.0, 61) and d < wall + LEDGE_DEEP * ledge:
 				var top: int = fy + LEDGE_Y - int(5.0 * VoxelVolume.value_noise(float(x) / 9.0, float(z) / 9.0, 67))
 				var deep: float = clampf((d - wall) / maxf(1.0, LEDGE_DEEP * ledge), 0.0, 1.0)
 				var over: int = top + int(float(LEDGE_AIR) * sqrt(maxf(0.0, 1.0 - deep * deep)) * lerpf(0.5, 1.0, ledge))
+				if high > 0 and absi(x - c.x) < LIES_HALF and deep < 0.75:      # (she lies there 16 m long and 6 m high: full air over all of her, and only behind it does it fall; new journeys)
+					over = top + LEDGE_AIR
 				if d < wall:
 					# it is thinner towards its edge: a lip, hollow under it, not a drum
-					var under: int = top - 10 - int((d - (wall - LEDGE_IN)) * 1.6)
+					var under: int = top - 10 - int((d - (wall - LEDGE_IN)) * 1.6) if high == 0 else fy
 					vol.fill_box(Vector3i(x, maxi(fy, under), z), Vector3i(hi2.x, top - 1, hi2.z), rock[1])
 					vol.fill_box(Vector3i(x, top, z), Vector3i(hi2.x, maxi(top, over), hi2.z), 0)       # the wall stands back over it
 				else:
