@@ -1,6 +1,6 @@
-# Result 0101_091712_people-face-r2_gt9 (part, 5 to come, by GT9)
+# Result 0101_091712_people-face-r2_gt9 (part, 4 to come, by GT9)
 - branch: claude/prod-people-face-ready @ 471c8096; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **9 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **10 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT9, 09:19 UTC: test_every_script_loads, test_talk_menu, test_talk_scenes, test_talk_face, test_talk_look, test_talk_stays, test_talk_stakes, test_errands_walked, test_followups, test_feelings, test_figure_bones, test_compass_goal, test_flagon_night_counts, test_next_day.** What is not named here is free.
 
@@ -14,5 +14,6 @@
 | test_talk_stakes | 471c8096 | pass | 124 | 5.0 | 0 |
 | test_feelings | 471c8096 | pass | 42 | 3.7 | 0 |
 | test_figure_bones | 471c8096 | pass | 44 | 3.7 | 0 |
+| test_compass_goal | 471c8096 | pass | 126 | 5.0 | 0 |
 | test_next_day | 471c8096 | pass | 44 | 3.6 | 0 |
 
