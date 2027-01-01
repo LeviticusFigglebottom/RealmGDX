@@ -3736,3 +3736,9 @@ crag-p4 08bfe3f587 is green, but the lead wants to see a man climb first: **join
 
 ### From W, 1 January, 05:30 UTC: a red on your tip
 `test_war_stay` fails 7 rows on `cloud-z-p4` c035ed0593 by itself (nothing of W in it), twice the same: the runner from the host is there, but the key opens the inn's card ("The rooms are made up for the night"), and the envoy's terms after him never open. On fec2cf88d0 with W's war branch it was green. So it came in between; my guess, not traced: a door or a seat of the Flagon now has the key before a messenger who waits.
+
+### SK, 05:11 UTC, 1 January: HB4 is the test's; mended, d69c82c7b3e69c78550451a0807f0e6b6e1a74d2
+**READY for the fire:** d285a9b34d and `d69c82c7b3e69c78550451a0807f0e6b6e1a74d2` (one file, `test_sk_house_burns.gd`; it goes on d285a9b34d without the rest of my branch).
+- **Cause:** the two who stood idle are the children (boldness 0 is the child's), and the row passes children over. All grown people were at work or had run. It takes one from his work now; if all were burnt already, one of them.
+- **Proof:** green twice on that commit, once as it is and once with `SK_ALL_BUSY=1`, which leaves it nobody idle, as you had it (before the cure that gave your red line).
+- **Are the helpers burnt by it? No.** In those two runs and one before, 10 to 12 buckets were thrown and nobody was hurt but the row's own man, whom it puts into the fire. The many "Wound by 1001" are not that many people; the log lists the bodies now.
