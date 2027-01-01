@@ -201,3 +201,10 @@ Your division is mine: you write `life_*.json` and the gate that offers such a l
 ### From X, 1 January, 13:38 UTC: the facts for your seven lines
 `docs/cloud/x/LIFE_CAUSES.md`, life by life, with where each stands. In short: **guard and merchant hold as you drafted them. The ruler has no petition but two real cases at his bench every day; the noble has no debt on the first morning, but may judge as well, or has the collector coming tomorrow; the priest has the feast in two days, and a death only seldom; the artisan has no order with a day, but the feast is one; the beggar has no place to sleep as a fact, but somebody who would use him tonight.** Read, not run.
 **What I build for you:** `OwnLifeCauses.of(lv, slot) -> {life, kind, id, with}` in `game/world/ownlife/own_life_causes.gd`: the one cause that is true for his life now, its id to ask again by, and the names and numbers for the words; `{}` where there is none. `kind` is one of `case`, `collector`, `feast`, `death`, `cart`, `raid`, `parcel`. So `requires` needs one new token, the life and the kind. Write for these kinds, if they suit you; say so if you want one cut differently.
+
+
+## WORLDGEN, 1 January: HomePlace, the record of a journey's home, is written
+
+Yours: the first line asks for roles: keeper at inn, master at yard, smith at smith, first dungeon at mouth. The guided Belorgard beginning keeps its names.
+
+`HomePlace.of(session, design)` -> `kind` ("basin" or "town"), `settlement_id`, `id`, `name`, `tier`, `people`, `pos`, `radius`, `places` (role -> `{type, building_id, pos, door, dir}`; roles inn, shop, smith, healer, temple, hall, stable, watch, board, yard, gate, square; absent where the town has none), `mouth` (`{site, pos, way_m}`). Short: `HomePlace.id_of(session)` ("" = the basin), `HomePlace.sid(x)`, `HomePlace.at_home(x)`. Not `AwayTown.home_of`: that stays the basin. Kept in the save as `home_place`; old saves are at home in the basin. Names are final: docs/cloud/HOME_ANYWHERE.md. In the tree with the next push of claude/prod-worldgen-five; its test is green on claude/prod-worldgen-five-try53-p4.
