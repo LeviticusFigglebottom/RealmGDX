@@ -1,12 +1,13 @@
 # Result 0101_054401_motion-cloak13-p4_gt10 (part, 4 to come, by GT10)
 - branch: claude/prod-motion-board-p4 @ 7d94d2f1; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 suites green, 1 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 suites green, 2 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 05:52 UTC: test_cloak_under_board, test_cloak_falls, test_cloak_statures, test_every_script_loads.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_cloak_under_board [--fixed-fps 60] | 7d94d2f1 | **FAIL** rc=1 | 225 | 3.6 | 0 |
+| test_cloak_falls [--fixed-fps 60] | 7d94d2f1 | **FAIL** rc=1 | 62 | 3.6 | 0 |
 
 **test_cloak_under_board [--fixed-fps 60]** @ 7d94d2f1 (rc=1, 225 s)
 ```
@@ -66,4 +67,22 @@ test_cloak_under_board [--fixed-fps 60] @ 7d94d2f1, lines asked for:
   [PASS] CB2 round, short woman, roll_back: a calf 6.6 cm through the cloth, as it was 10.0
   [FAIL] CB1 round, short woman, roll_left: at most 7 cells of cloth before the shield, 11.1 cm (tick 18); a calf 27.5 cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 5 cells, 1.9 cm, calf 8.4 cm
   [FAIL] CB2 round, short woman, roll_left: a calf 27.5 cm through the cloth, as it was 8.4
+```
+
+**test_cloak_falls [--fixed-fps 60]** @ 7d94d2f1 (rc=1, 62 s)
+```
+  [FAIL] CF7 cloak, walk: it slants 16.9 degrees, its last link 1.8 more than its first; the hem swings 121 mm
+  [FAIL] CF7 mail+cloak, walk: it slants 16.9 degrees, its last link 1.8 more than its first; the hem swings 121 mm
+```
+
+test_cloak_falls [--fixed-fps 60] @ 7d94d2f1, lines asked for:
+```
+  [FAIL] CF7 cloak, walk: it slants 16.9 degrees, its last link 1.8 more than its first; the hem swings 121 mm
+  [PASS] CF7 cloak, trot: it slants 30.0 degrees, its last link 10.4 more than its first; the hem swings 101 mm
+  [PASS] CF7 cloak, run: it slants 38.4 degrees, its last link 13.9 more than its first; the hem swings 107 mm
+  [PASS] CF7 cloak: from shoulder to hem it slants 17 degrees at a walk, 30 at a trot, 38 at a run
+  [FAIL] CF7 mail+cloak, walk: it slants 16.9 degrees, its last link 1.8 more than its first; the hem swings 121 mm
+  [PASS] CF7 mail+cloak, trot: it slants 30.0 degrees, its last link 10.4 more than its first; the hem swings 101 mm
+  [PASS] CF7 mail+cloak, run: it slants 38.4 degrees, its last link 13.9 more than its first; the hem swings 107 mm
+  [PASS] CF7 mail+cloak: from shoulder to hem it slants 17 degrees at a walk, 30 at a trot, 38 at a run
 ```
