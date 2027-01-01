@@ -2,6 +2,15 @@
 - taken by GT5, 2027-01-01 00:17 UTC
 - branch: claude/cloud-z-p4 @ 55760a88; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
+**ANSWER: the red PARLEY row is not the roll's. It is red WITHOUT the roll as well (55760a88, seed 15, row "on the path up the camp's men see him (they come)", 0 roused), and it is the dark.**
+| seed 15, Jory of Belaeias | with the roll | without the roll (55760a88) |
+|---|---|---|
+| parley and camp alone, by day | green, 3 roused (001f0c4b) | green, 3 roused |
+| the careful fight first, then the same | red, 0 roused (622eedda, GT5's long run) | **red, 0 roused** |
+
+Just before both red rows the game says "The dark hides you. Somebody near would have seen you on a clear day."; it says so in none of the four green runs. The search for the toll-takers takes so long that he comes to the camp by night and in the rain, where the men do not see him at eleven metres: the game's own rule. Cure, in the test: wait for the day before _gate_parley, or ask the row by day only. **Nothing here stands against the roll.**
+
+
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_n_fights_e2e_part_crag | PASS | 282 | 4.7 | 0 | 1 |
