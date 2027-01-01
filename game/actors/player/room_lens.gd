@@ -42,7 +42,10 @@ const BACK_M := 0.6
 const WALL_CLEAR_M := 0.14
 const SLAB_M := 0.6               # looked so deep into a wall
 const THIN_M := 0.32              # what is no thicker, with free air on both sides of it, is a thin thing
-const THIN_ROUND_M := 0.44         # (no less than _to_wall asks, or the lens hears only at the last moment that it may not stand there, and leaps)
+const THIN_ROUND_M := 0.52         # (no less than _to_wall asks, or the lens hears only at the last moment that it may not stand there, and leaps)
+const END_M := 0.37                # free so far to both sides of it, it is no wall ...
+const END_SOON_M := 0.5           # ... and with less than this it will be one in a moment
+const IN_STEP_M := 0.28
 const OVER_HEAD_M := 0.15
 const THIRD := 0.37               # of half the picture's width: he stands this far from its middle
 const WIDE_THIRD := 0.66          # ... and so far where there is little room behind him
@@ -200,14 +203,17 @@ func _to_wall(space: PhysicsDirectSpaceState3D, from: Vector3, way: Vector3, far
 	var at: Vector3 = hit["position"]
 	var h := from.distance_to(at)
 	var t := _ray(space, at + way, at)
+	var soon := false
 	if t < INF and 1.0 - t <= 0.33:
 		var side := way.cross(Vector3.UP).normalized()
 		for e: Vector3 in [side, side.cross(way).normalized()]:
-			var ends := true                 # (with a hand to spare: his head goes on a little after this was asked)
-			for k: float in [0.28, -0.28, 0.42, -0.42]:
-				ends = ends and _ray(space, at + e * k - way * 0.1, at + e * k + way * 0.45) == INF
-			if ends:
-				return far
+			var free := func(m: float) -> bool: return _ray(space, at + e * m - way * 0.1, at + e * m + way * 0.45) == INF and _ray(space, at - e * m - way * 0.1, at - e * m + way * 0.45) == INF
+			if free.call(0.28) and free.call(0.42 if before & 1 else END_M):
+				if before & 1 or free.call(END_SOON_M):
+					return far
+				soon = true                  # (a wall is coming near beside it: in, but not in one tick)
+	if soon:
+		return maxf(h - 0.08, far - IN_STEP_M)
 	return h - 0.08
 
 
@@ -334,7 +340,8 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	_bad_t = _bad_t + dt * (1.0 if got > 0.25 else 2.0) if got < HOLD_M or at_his_head and got < 0.75 else 0.0
 	_good_t = _good_t + dt if got >= BACK_FROM_M else 0.0
 	_much_t = _much_t + dt if got >= MUCH_M and (then >= MUCH_M or before & 2) else 0.0
-	if not out and (_bad_t >= OUT_S or snap and got < HOLD_M):
+	# (who looks round and will have room in a moment waits for it a little longer)
+	if not out and (_bad_t >= (OUT_S if then < LEAST_M or before & 2 else 2.0 * OUT_S) or snap and got < HOLD_M):
 		out = true
 		_out_at = feet
 		_good_t = 0.0
@@ -346,6 +353,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	elif out and got < HOLD_M:
 		_out_at = feet                  # (room is counted from the last place that had none)
 	room_m = got
+	why = "got %.2f then %.2f was %.2f" % [got, then, arm]
 	got = maxf(got, TOUCH_M)
 	if snap:
 		arm = got
@@ -366,12 +374,14 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 		var on_way := []
 		_free(space, from, way, on_way)
 		arm = clampf(_to_wall(space, from, way, arm * size) / size, TOUCH_M, arm)
+		why += ", line %.2f" % arm
 		for d: Vector2 in on_way:         # not in a post either: before it, or on its way out past it
 			if arm * size > d.x - 0.08 and arm * size < d.x + d.y + 0.06:
 				var past_it := d.x + d.y + 0.07
 				var goes := got * size > past_it + 0.03 and got > arm and _to_wall(space, from, way, past_it) >= past_it      # (the edge of a leaf or a partition is a wall to who stands so)
 				arm = (past_it if goes else maxf(d.x - 0.1, TOUCH_M)) / size
 		# on a stair the line begins where his head was a moment ago: nor is there a wall between the lens and where it is
+		why += ", post %.2f" % arm
 		var goes_on := (head - _head_was).limit_length(0.12) if not snap else Vector3.ZERO      # (nor where it will be when this is drawn)
 		for i in 3:
 			var eye := head + Vector3(0.0, 0.1, 0.0) + (goes_on if i == 1 else Vector3.ZERO)
@@ -379,6 +389,7 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 			var clear := _to_wall(space, eye, to.normalized(), to.length())
 			if clear < to.length():
 				arm = maxf(arm * clampf(clear / to.length(), 0.0, 1.0), TOUCH_M)
+	why += ", eye %.2f, raise %.2f side %.2f" % [arm, _raise, side]
 	_head_was = head
 	lens = from + way * arm * size
 	begins = from
@@ -473,6 +484,7 @@ func belt_pitch(at: Vector3, feet: Vector3, yaw: float, half: float) -> float:
 
 
 var _last := Vector3.ZERO
+var why := ""
 var _head_was := Vector3.ZERO
 var _yaw_was := 0.0
 var _turning := 0.0                # rad a second
