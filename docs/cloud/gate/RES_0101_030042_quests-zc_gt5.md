@@ -32,3 +32,6 @@ Still to come: test_valley_life, test_overhaul_p6b_live_combat
   [FAIL] [BT2] and a watchman takes the warrant after 1440 minutes of the valley's day (nobody)
 SUMMARY: 24/42 PASS, 18 FAIL
 ```
+
+## Notes
+- **test_bout_and_guard, 15 rows red from one cause, and it is this commit's purpose:** 6c633770 makes E beside Ser Aldric his talk, with the bout as a row of it. The test still asks for the bout by that key (line 95), so none begins, and the rows after it fall with it. The suite has to take the row aldric_bout first. To see whether the bout itself is sound, a copy runs with LivingValley.planted_bout_first = true (the key as before). test_key_as_told and test_guided_road_laws are green.
