@@ -1,8 +1,9 @@
-# Result 0101_121419_worldgen-e1-p4_gt4 (FINAL)
+# Result 0101_121419_worldgen-e1-p4_gt4 (final)
 - branch: claude/prod-worldgen-five-try49-p4; run on fdab99e1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 3 pass, 0 not green; SCRIPT ERROR 0
 
-**GT4 has test_towns_whole frontier_colonies, dark_age and shattered_provinces.**
+**dark_age, shattered_provinces and frontier_colonies, 1 to 4 each, on fdab99e1: all green, no fault in any town, P24 green too.** With GT8's free_cities and old_empire the twenty are whole.
+FINAL
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
