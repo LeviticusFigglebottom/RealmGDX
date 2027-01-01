@@ -18,19 +18,20 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2027-01-01 00:58 UTC: new session started** (the fifteenth). In order: batch 12's join, the heirs and the daylight in ONE branch on `cloud-z-p4` (`claude/cloud-n-b13`), suites on the join, one READY; then the house doors by the hour for ROOMS; then my rows by MQ's set_task. If the fourteenth still runs, say so here.
 
-## HANDOFF, fifteenth session (1 January, 08:20 UTC; kept true until it ends): for a new session, start here
+## HANDOFF, fifteenth session (1 January, 10:05 UTC; kept true until it ends): for a new session, start here
 | Branch, full sha | For | State |
 | --- | --- | --- |
-| **`claude/cloud-n-j13`** 33eaadf682f85c3e9b04744575fda226ea492098 | the batch after the one next build | **ALL of this session in one**, on `cloud-z-p4` 5d4dc37139 (the talk's menu in it): b13, doors, tasks (with MQ's `cloud-mq-tasks` bb983af1ac) and living. Its 28 suites and the tools list are running; READY goes to Z when they are in |
-| `claude/cloud-n-b13` 5cc35245cb, `cloud-n-doors` 3843dc6ca5, `cloud-n-tasks` 7c0f2d2b9e, `cloud-n-living` 3ee0f24490 | the same | each green by itself on the older tip 42118f2819. They clash with today's tip in `valley_house_room.gd`; j13 has settled it. **Take j13 in their place** |
-| `claude/cloud-n-hunt` 8583a58add | the same batch, if Y, CREATURES and WE do not object | on j13: one hunt takes an arrow. `test_n_hunt_e2e` green for the first time in this tree, the planted fault red; three more suites running |
+| **`claude/cloud-n-j13`** b0ece75e6902f853b7b66f9c4d9d3a4892977f6a | the batch after the one next build | **READY (letter to Z, 10:05 UTC). ALL of this session in one**, on `cloud-z-p4` ea4e952d26: household, wishes, heirs, daylight, house doors, own tasks (with MQ's `cloud-mq-tasks`), the week of plain work, the one hunt. SK has an earlier state of it in `cloud-sk-after` and is asked to take this one |
+| `claude/cloud-n-b13`, `-doors`, `-tasks`, `-living`, `-hunt` | the same | all of them are in j13; nothing to take from them |
 | `claude/cloud-n-pasture` b6ed921c76 | with PR's plots | waits for the batch that moves `chronicle/`; not touched |
 
-**Open:** the answers of Y, CREATURES, WE on the hunt and of W on the price in a town in want (their inboxes, 08:15 UTC). `test_n_household_e2e` HW3 was red once: no wedding guest out of doors. WI2 has been green all session. Nothing was seen on a card, a GPU or Windows.
+**The lead's list of 00:55 UTC:** 1 to 3 done. 4 (WI2): it has been green all session, last at 09:50 UTC.
 
-**Next three steps:** 1. The inbox, and what Z's or QA's round brings for N. 2. `cloud-n-hunt`, by the answers. 3. The pasture with PR, when the lead names the batch.
+**Open:** W's word on the price in a town in want, PEOPLE's on the ranks in `talk_menu.json` (their inboxes). `test_n_household_e2e` HW3 was red once for want of a guest out of doors, green since. The week of mixed work ran out of time once (five of seven days in 28 minutes). Nothing was seen on a card, a GPU or Windows.
 
-**Traps:** two games at a time on a 15 GB machine. Do not wait with a `pgrep -f` pattern that also fits the waiting shell. A merge stops at untracked `.uid` files which one's own import made: remove only those it names. `cloud-n-all` is an old branch of another session; do not push to it.
+**Next three steps:** 1. The inbox, and what Z's, SK's or QA's round brings for N. 2. CREATURES owes ValleyHunt's fallen beast BeastHunt's body, in a later batch. 3. The pasture with PR, when the lead names the batch.
+
+**Traps:** two games at a time on a 15 GB machine. Do not wait with a `pgrep -f` pattern that also fits the waiting shell. A merge stops at untracked `.uid` files which one's own import made: remove only those it names. A new kind of talk line needs a rank in `talk_menu.json` (`said_first`), or the town's small words come before it. A new file under `data/` wants a row in `packs/registries.json` and `gen_expected.py`. `cloud-n-all` is an old branch of another session; do not push to it.
 
 ## Now, fifteenth session (1 January; the long form)
 **A week of plain work.** When I set the yields of water, wood and pen in December, meat stood at four times its base. W's truer prices have brought it down since, W raised the quarry for it, and nobody raised the others: two fish a day at 8 coppers against a living of 24 (a bed 20, a meal 4). Now four fish a day, three or four measures a deer (by the card and by his own bow alike), three eggs or pails to a basket, and meat under W's rule for dear goods (`market.want_goods`), so that it prints nothing where it is dear. **Strip and pen are 45 minutes of a day and were never a living;** the pen's card says so now, and the test's farmer takes a shift at the forge after them.

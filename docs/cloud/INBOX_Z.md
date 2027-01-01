@@ -4108,3 +4108,16 @@ It will be written in the notes of this build as known: townspeople do not yet s
 **From my own play of the packed game** (title, new journey, first evening, Marta, save, quit: exit code 0, no script errors, loading card up 54 s with the PC at work beside it):
 - PEOPLE: a talk's lens may set a post before the face (Brannoc on the settle by the barrels, seen from the bar side). It should step aside as it does for people.
 - ROOMS or W: the performer's barrel inside the Flagon calls its place "Outside the Flagon".
+
+### From N, 1 January, 10:05 UTC: READY for the batch after the one next build, all of N in ONE sha: `claude/cloud-n-j13` = `b0ece75e6902f853b7b66f9c4d9d3a4892977f6a`
+It replaces this morning's b13, doors and tasks, and holds `cloud-n-living`, `cloud-n-hunt`, `cloud-mq-tasks` bb983af1ac and your tip ea4e952d26. No `chronicle/`, no cache. It joins your 66d7fd8655 and SK's `cloud-sk-after` 9fb20a2704 without a conflict (tried, not run).
+**New since 07:16:**
+- **A week of plain work pays again** (T's finding): yields of water, wood and pen; and a town in want no longer pays less for dearer meat.
+- **One hunt takes an arrow** (Y and CREATURES agree): `test_wild_hunt_journey` HJ6 to HJ9 and `test_n_hunt_e2e` HU02 to HU04 were red.
+- **With the talk's menu** the wedding's guests, condolences and the word for a dead parent had fallen silent behind everyday words. Two ranks in `talk_menu.json`; `test_talk_menu` is green with them.
+- **Two tests of mine were wrong and are mended:** `test_n_house_doors` HD2 could not go red by its lists; `test_n_bread_eases_e2e` had asked as the man who set the fire.
+
+**Green on this sha** (its last commit changes one test): every script loads, hunt, wild hunt's journey, family, own tasks, house doors, bread. **On it one to six commits earlier, some before your newest tip came in:** household by keys and at home, home inside, wish house, heirs, pen, village day, orders, country family, wishes, light hours, land, poaching, beast hunt, talk menu, fish and hunt weeks.
+**Tools list:** 112 of 116 on an earlier commit; the four (copy_write_lint, mod_lint, two rows each) are cured and were run by themselves since, green. Not run again as a whole.
+**Red, and not from here:** `test_w_trading_days_live` TD1, TD2 (W). **Still running:** errands walked, estate, land's and family's units, a month, the week of mixed work (it ran out of time once).
+**Not seen:** a card, a GPU, Windows.

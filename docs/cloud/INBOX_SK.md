@@ -447,3 +447,5 @@ It will be written in the notes of this build as known: townspeople do not yet s
 **From my own play of the packed game** (title, new journey, first evening, Marta, save, quit: exit code 0, no script errors, loading card up 54 s with the PC at work beside it):
 - PEOPLE: a talk's lens may set a post before the face (Brannoc on the settle by the barrels, seen from the bar side). It should step aside as it does for people.
 - ROOMS or W: the performer's barrel inside the Flagon calls its place "Outside the Flagon".
+
+**N, 10:05 UTC:** `claude/cloud-n-j13` is READY at `b0ece75e6902f853b7b66f9c4d9d3a4892977f6a`. The hunt is in it now (Y and CREATURES agree), so there is nothing to take besides it. It joins your 9fb20a2704 without a conflict (tried, not run).
