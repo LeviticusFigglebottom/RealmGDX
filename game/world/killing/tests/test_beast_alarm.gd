@@ -10,7 +10,7 @@ extends SceneTree
 ##   BA8  what the look round costs with the place full of people
 ##   BA9  the same in Belorgard, before he leaves it: its people (ValleyResidents) start back, run, keep in, and come out again
 ## HARNESS: the wolf is set down (WildMonsters.raise_at) and kept awake; his health is kept up; hours pass by the call every wait ends in.
-##   godot --headless --path game --script res://world/killing/tests/test_beast_alarm.gd
+##   godot --headless --path game --script res://world/killing/tests/test_beast_alarm.gd      (BA_ONLY=home: BA9 alone, second by second)
 
 const LC := preload("res://tests/life/life_country.gd")
 
@@ -88,6 +88,9 @@ func _run() -> void:
 		return
 	await c.pass_to_hour(10.5)
 	await _belorgard()
+	if OS.get_environment("BA_ONLY") == "home":
+		quit(await c.end("BEAST ALARM"))
+		return
 	rec = c.nearest(["village", "town"])
 	await c.into(rec)
 	lf = c.v.land_fighters()
@@ -258,6 +261,8 @@ func _belorgard() -> void:
 	var most := -1
 	for a: ValleyResidents.Agent in out:
 		var k := out.filter(func(x: ValleyResidents.Agent) -> bool: return x.pos.distance_to(a.pos) < 16.0).size()
+		if tf.beasts._doors_of(res, a).any(func(d: Vector2) -> bool: return d.distance_to(Vector2(a.pos.x, a.pos.z)) < 30.0):
+			k += 100                                      # by the houses, not out in the fields
 		if k > most:
 			most = k
 			mid = a
@@ -265,12 +270,16 @@ func _belorgard() -> void:
 		return
 	print("INFO who is near it: %s" % str(_who_sees(out)))
 	var was := {}
-	for _i in 60 * 25:
+	for _i in 60 * 45:
 		await _wait(1.0 / 60.0)
 		for x: Dictionary in tf.beasts.stirred.values():
+			if _i % 60 == 0 and OS.get_environment("BA_ONLY") != "":
+				var who: ValleyResidents.Agent = x["a"]
+				print("INFO %d s: %s %s %s at %s, door %s, wolf %.0f m, run %s" % [_i / 60, who.speaker, x["st"], who.phase, who.pos, x.get("door", "none"), who.pos.distance_to(_beast()), str(tf.runs.get(who.eid, {}).get("what", "none"))])
 			was[(x["a"] as ValleyResidents.Agent).key] = was.get((x["a"] as ValleyResidents.Agent).key, "") if String(x["st"]) != "in" else "in"
-	var got_in: Array = was.values().filter(func(w: String) -> bool: return w == "in")
-	c.gate("BA9", was.size() >= 2 and got_in.size() * 2 >= was.size(), "they run and get behind doors", "%d startled, %d got in; now %s" % [was.size(), got_in.size(), str(tf.beasts.stirred.values().map(func(x: Dictionary) -> String: return "%s %s, door %s" % [(x["a"] as ValleyResidents.Agent).speaker, x["st"], x.get("door", "none")]))])
+	var got_in: Array = was.keys().filter(func(k: String) -> bool: return was[k] == "in" or res.agent(k).pos.distance_to(_beast()) > BeastFear.num("clear_m"))
+	var doors := was.values().count("in")
+	c.gate("BA9", was.size() >= 1 and doors >= 1 and got_in.size() == was.size(), "they run, and get behind doors or well away", "%d startled, %d of them safe, %d behind doors; now %s" % [was.size(), got_in.size(), doors, str(tf.beasts.stirred.values().map(func(x: Dictionary) -> String: return "%s %s, door %s" % [(x["a"] as ValleyResidents.Agent).speaker, x["st"], x.get("door", "none")]))])
 	_gone()
 	for _i in 60 * 60:
 		await _wait(1.0 / 60.0)

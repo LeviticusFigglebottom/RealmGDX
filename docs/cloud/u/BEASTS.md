@@ -6,7 +6,7 @@ What the people of villages, towns and Belorgard then do is `game/world/killing/
 | He sees | Rule | Row (`test_beast_alarm`) |
 | --- | --- | --- |
 | Those near it start back; one cries what it is: "Wolf! Get inside!" | sight or hearing, each for themselves; nobody further off takes notice | BA2 |
-| They run behind the nearest door that does not lead past it | BeastFear's door in sight, else a door of the place within 70 m; with none, away from it | BA2, BA9 |
+| They run behind the nearest door that does not lead past it | BeastFear's door in sight, else a door of the place within 120 m; with none, away from it, and on while it is near | BA2, BA9 |
 | A grown one waits for the child beside them and takes it along | within 12 m, one of its own house first; 3 s at most | BA4 |
 | One of the watch comes at the cry and stands six metres before it, between it and the others | within 45 m. **He stands; he does not fight it:** beasts of the wild strike at the player only | BA3 |
 | Nobody comes out while it is within 45 m; then one after another, and back to what they did | 12 s after it is gone, 1.3 s apart | BA5 |

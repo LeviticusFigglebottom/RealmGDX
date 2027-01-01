@@ -9,6 +9,7 @@ extends RefCounted
 ##   in         they keep behind that door till it is over;
 ##   over       one after another they come out of it again and walk back to what they did, and tell of it: here the same day, in the
 ##              next place some days later (TownMemory "beast"), and as a rumour with its place on the map (ValleyRumours.hear_event).
+##              What the road's parties ran from is told the same way (BeastFear.hears).
 ##
 ## Who sleeps or sits indoors notices nothing, nor does anybody further off than they can see or hear: no whole town runs at once.
 ## Whoever he strikes, or who runs from him, is TownFighters' and not taken up here. Nothing of it is saved but what is told.
@@ -19,7 +20,8 @@ const NEAR_M := 32.0                   # further than this from every beast nobo
 const KID_M := 12.0                    # a grown one this near takes the child along,
 const KID_WAIT_S := 3.0                # and waits so long for it
 const HAND_M := 1.9
-const AT_DOOR_M := 1.5
+const ON_M := 38.0                     # who found no door runs on while it is this near,
+const BREATH_S := 1.5                  # a breath between
 const STAND_OFF_M := 6.0               # the watch stands so far before it
 const STEP_M := 2.5                    # ... and moves when its place has moved by this
 const OUT_EACH_S := 1.3                # one after another they come out
@@ -48,6 +50,8 @@ var _t := 0.0
 
 func _init(tf: TownFighters) -> void:
 	_tf = weakref(tf)
+	if not BeastFear.hears.has(BeastAlarm.told_of):
+		BeastFear.hears.append(BeastAlarm.told_of)        # the road's tale goes the way of the villages' (cloud WE)
 
 
 func up() -> bool:
@@ -213,12 +217,18 @@ func _go_on(tf: TownFighters, lv: LivingValley, res: ValleyResidents, x: Diction
 		"run", "away":
 			_fear(res, a, &"flees")
 			if not tf.runs.has(a.eid):
-				var door: Vector2 = x.get("door", Vector2.INF)
-				if a.phase == ValleyResidents.PH_INDOORS or String(x["st"]) == "run" and door.distance_to(Vector2(a.pos.x, a.pos.z)) < AT_DOOR_M:      # (Belorgard's own day has them out again in that very tick)
+				if a.phase == ValleyResidents.PH_INDOORS or String(x["st"]) == "run":      # (Belorgard's own day has them out again in that very tick)
 					_fear(res, a, &"")
 					x["st"] = "in"
 				else:
 					_drop(res, a)
+			elif String(x["st"]) == "away" and int(tf.runs[a.eid]["i"]) >= (tf.runs[a.eid]["way"] as PackedVector2Array).size():
+				if float(x["t"]) <= 0.0:              # out of breath, and it is still about: on, and by now a door may lie before them
+					x["t"] = BREATH_S
+					var b := BeastFear.near(lv, a.pos, ON_M, true)
+					if not b.is_empty():
+						x["from"] = b["pos"]
+						_run(tf, x)
 			elif not (String(tf.runs[a.eid]["what"]) in ["home", "away"]):
 				stirred.erase(a.eid)            # somebody else has sent them on their way (the alarm for him)
 				_fear(res, a, &"")
@@ -252,7 +262,7 @@ func _off(tf: TownFighters, lv: LivingValley, x: Dictionary) -> void:
 
 ## Where they run to: the door BeastFear names (one in sight), else the nearest of the place's houses they know of, none that leads past it or
 ## toward it; Vector2.INF when there is none.
-const KNOWN_M := 70.0
+const KNOWN_M := 120.0                 # (from the fields too)
 func _door(tf: TownFighters, lv: LivingValley, a: ValleyResidents.Agent, from: Vector3) -> Vector2:
 	var r := BeastFear.refuge(lv, a.pos, from)
 	if not r.is_empty():
@@ -299,6 +309,7 @@ func _run(tf: TownFighters, x: Dictionary) -> void:
 		door = _door(tf, tf.valley(), a, x["from"])
 	if door.is_finite():
 		x["st"] = "run"
+		x["door"] = door
 		tf._run(a, door, "home")["mps"] = BeastFear.num("run_mps")
 	else:
 		x["st"] = "away"
@@ -451,7 +462,7 @@ static func beast_name(species: String) -> String:
 
 
 ## Somebody got away from a beast at `at`, and tells of it: whoever lives in that place today, the next places after some days, and as a
-## rumour that leads there. Once a day and place. The road's parties call it too (cloud WE). True when it was news.
+## rumour that leads there. Once a day and place. True when it was news.
 static func told_of(lv: LivingValley, at: Vector3, species: String) -> bool:
 	if lv == null or lv.session == null:
 		return false
