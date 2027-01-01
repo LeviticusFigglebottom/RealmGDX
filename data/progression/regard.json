@@ -887,6 +887,8 @@
  },
  "words": {
   "room_card": "The room is kept at half the price for a {rank} of the realm.",
-  "room_said": "Half, for a {rank}. You keep the road quiet, and that's my trade walking in unhurt."
+  "room_said": "Half, for a {rank}. You keep the road quiet, and that's my trade walking in unhurt.",
+  "room_card_roll": "You are on the roll of {realm}, and the realm pays for the bed.",
+  "room_said_roll": "The serjeant pays for his own. This month it was in onions. Wipe your boots all the same."
  }
 }

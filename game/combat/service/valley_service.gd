@@ -1247,6 +1247,7 @@ func _spec_terms(b: Dictionary, name: String, mult: float) -> Dictionary:
 	var a: Dictionary = ts[0]
 	var z: Dictionary = ts[ts.size() - 1]
 	var facts: Array = [_fact("wage", W("fact.wage_line") % [w0, int(d.get("battle_pay_days", 1)) * w0]),
+		_fact("bed", W("fact.bed_v") % String(b.name) if int(b.realm) == int(_read().get("here", 0)) else W("fact.bed_far")),
 		_fact("up", W("fact.up_v") % [ServiceTerms.wage(1, mult), ServiceTerms.wage(2, mult)]),
 		_fact("roll", W("fact.roll_v") % [int(d.get("roll_every_days", 3)), int(d.get("absent_after_days", 6)) + 1]),
 		_fact("miss", W("fact.miss_v") % (int(d.get("miss_fine_days", 2)) * w0)),
