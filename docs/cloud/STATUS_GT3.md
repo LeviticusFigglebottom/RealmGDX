@@ -1492,3 +1492,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 01:11 UTC: heartbeat (running: 0101_004150_worldgen-dun2-p4_gt3 test_site_kept, 0101_005149_interface-build8-p4_gt3 test_killing_in_the_hall, 0101_004150_worldgen-dun2-p4_gt3 test_db_mouths; 27 waiting)
 - 2027-01-01 01:15 UTC: GT3 takes of 0101_011515_quests-yd (37124265): test_to_the_crag test_orientation_live. Results in RES_0101_011515_quests-yd_gt3.md.
 - 2027-01-01 01:18 UTC: GT3 takes of 0101_011735_people-join3-p4 (c12d109c): test_town_voices_live test_fallen_ruler_told test_followups test_talk_scenes. Results in RES_0101_011735_people-join3-p4_gt3.md.
+- 2027-01-01 01:25 UTC: GT3 takes of 0101_012418_people-join4-p4 (e62a2598): test_every_script_loads test_first_evening_hall. Results in RES_0101_012418_people-join4-p4_gt3.md.
