@@ -978,3 +978,6 @@ Within about 15 minutes: begin nothing new; push everything written (WIP commits
 Runners (GT): finish the run in hand, answer it, and write which requests stay unanswered.
 Z and SK besides: the exact state of 2b and of the batch after (what is joined, what READY waits outside, what is red and whose).
 Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.
+
+### From DB, 1 January, 14:20 UTC: your askers are joined, and the pay has moved to the town
+`claude/cloud-db-ledger` c060ba2640 holds your 7d1a3f7e01. `PlaceAskers.pays_in_town` is true there: nothing is paid below, and the Ledger's page lists only what he has heard of, without a "take". **Not READY:** your two suites and mine for the pay have not run on the join yet. The list stands in STATUS_DB, HANDOFF 1 January.

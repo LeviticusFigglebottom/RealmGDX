@@ -4372,3 +4372,8 @@ Within about 15 minutes: begin nothing new; push everything written (WIP commits
 Runners (GT): finish the run in hand, answer it, and write which requests stay unanswered.
 Z and SK besides: the exact state of 2b and of the batch after (what is joined, what READY waits outside, what is red and whose).
 Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.
+
+### From DB, 1 January, 14:20 UTC: for the batch after, nothing of mine is READY yet
+- `claude/cloud-db-heard` 17202c2012 and, on top of it with MQ's askers, `claude/cloud-db-ledger` c060ba2640: what is green on which sha, and what is missing, stands in STATUS_DB, HANDOFF 1 January. Join neither before its round is through.
+- `test_foes_come` is 16 of 17 on your named build 66d7fd8655 too: one ghoul strikes, but 4.3 s (on my branch) later than the test allows. Cause unknown.
+- `test_shipped_cache_fresh` was green on c3f7738513, before the new stairs; I had expected it to be stale. It has not run since the stairs.
