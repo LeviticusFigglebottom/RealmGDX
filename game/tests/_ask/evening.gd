@@ -34,20 +34,19 @@ func _begin(want: String) -> Dictionary:
 	if not bool(menu.start_watch_world(5).get("ok", false)):
 		return {}
 	var ch: Object = menu.watch_mode.ch
-	var leaders := {}
-	for r: Dictionary in ch.call(&"get_realms"):
-		leaders[int(r.get("leader", 0))] = true
 	HomeCast.new_journeys = true
-	for row: Dictionary in menu.spawn_picker.inspect_settlements(ch):
-		var sid := int(row["id"])
-		menu.spawn_picker.generate_backgrounds(ch, sid, 0)
-		for p: Dictionary in menu.spawn_picker.takeover_everyone(ch, sid, 0):
-			if String(p["role"]) == want and not leaders.has(int(p["id"])):
-				menu.choose_takeover(int(p["id"]))
-				menu.launch_new_world()
-				await _frames(8)
-				v = launcher.active_world as LivingValley
-				return {"launcher": launcher, "ok": v != null, "who": p, "town": row}
+	var roles: Array = {"noble": ["noble", "heir", "ruler"], "beggar": ["beggar", "laborer"], "guard": ["guard", "soldier"]}.get(want, [want])
+	for role: String in roles:
+		for row: Dictionary in menu.spawn_picker.inspect_settlements(ch):
+			var sid := int(row["id"])
+			menu.spawn_picker.generate_backgrounds(ch, sid, 0)
+			for p: Dictionary in menu.spawn_picker.takeover_everyone(ch, sid, 0):
+				if String(p["role"]) == role:
+					menu.choose_takeover(int(p["id"]))
+					menu.launch_new_world()
+					await _frames(8)
+					v = launcher.active_world as LivingValley
+					return {"launcher": launcher, "ok": v != null, "who": p, "town": row}
 	return {"launcher": launcher}
 
 
