@@ -248,6 +248,13 @@ func _hall() -> void:
 	_ok(stood.size() >= 2 and bad == 0 and hand and bool(out.ok) and bl.finished, "QU6 from quay to quay, never his; and her hand can be taken", "%s, %d times on his or in the water; %s" % [stood.keys(), bad, out.text])
 	_tick(bl, 5.0)
 	_ok(ev.tide.y < 0.05, "QU6 and the water falls behind her as well", "%.2f m" % ev.tide.y)
+	bl = _on()                                            # slain as she hangs there: she goes under
+	ev = bl.event as LordSluice
+	rec = bl.boss_rec()
+	ev._perch = "q0"
+	ev._show(rec, "hangs")
+	ev.ended(rec)
+	_ok(LordEvent.clip_of(rec) == "sinks" and bool(rec.show.get("dead", false)), "QU6 slain at the edge she goes under", str(rec.get("show")))
 	# QU7
 	bl = _on()
 	ev = bl.event as LordSluice
@@ -263,4 +270,5 @@ func _hall() -> void:
 	var came := ev.tide.y
 	bl.best._damage_occupant(bl.boss_rec(), 1.0e6, "cut", 0, Vector3.FORWARD, 0, "melee")
 	_tick(bl, 3.0)
+	_ok(LordEvent.clip_of(bl.boss_rec()) != "sinks", "QU7 slain in water to her knees she falls, and does not go through the floor")
 	_ok(bl.fight.phase == 1 and absf(came - 0.45) < 0.02 and bl.finished and ev.tide.y < 0.02, "QU7 a load finds the water of that phase; when she is dead it falls", "%.2f m, then %.2f" % [came, ev.tide.y])
