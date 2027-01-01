@@ -3,6 +3,7 @@
 - **0 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_sk_schools_live, test_first_evening_keys, 01:53 UTC. **What is not named here is free.**
+**Each run here with REALM_ROOMS=2 set, as asked.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
