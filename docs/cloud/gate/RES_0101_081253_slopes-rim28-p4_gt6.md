@@ -12,6 +12,7 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_old_ground, test_p
 **Read, not tried:** it comes from `soft_pads`. VoxelTerrainField line 1353 bends a pad's bank where `soft_pads and shelf_grows(x, z)`, and `shelf_grows` (line 1143) begins with `green_shelf`. So `green_shelf = false` takes the bending away with the grass, and the heights with it. Either line 1353 asks `_pool_shore` and the ground's number without `green_shelf`, or the test lets heights differ there.
 
 **test_plants_in_place on 55fffe28: PI5 red, two stones.** In Belorgard two `rim_stones` lie in the water of the falls' pool, the worst 14 cm deep at (-79.1, -1.7, -159.5); 7.5 cm are allowed for what has no leave to wade (`carpet.wade`). Of 603987 small plants four are in water in all, 254 lie on it. Every other row green: nothing in a body, no tree in water, no plant off its ground, the planted rows told. A stone at a pool's rim may well lie in it; then `rim_stones` wants the leave, or they lie a hand higher.
+Read, not tried: ground_carpet.gd:950 sets these stones 12 cm into the turf (`y - 0.12 * size` beside rock) after it has looked at the water, so one that stands at the water's edge ends up just so deep in it.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
