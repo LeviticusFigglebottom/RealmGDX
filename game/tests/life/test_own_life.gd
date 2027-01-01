@@ -70,12 +70,20 @@ func press_row(id: String) -> bool:
 	return false
 
 
+## The realm's card, and the world's when LIFE_THEME names one.
+func _rules() -> Dictionary:
+	var out := {"preset": OS.get_environment("LIFE_PRESET") if OS.get_environment("LIFE_PRESET") != "" else "old_empire"}
+	if OS.get_environment("LIFE_THEME") != "":
+		out["theme"] = OS.get_environment("LIFE_THEME")
+	return out
+
+
 func _run() -> void:
 	c = LC.new()
 	c.D = TD.new(self, "own_life")
 	var crowned := which == "ruler"          # he lives in his capital: that way to begin chooses the town as well
 	c.D.takes = "" if crowned else which
-	var j: Dictionary = await c.D.boot("ruler" if crowned else "", int(OS.get_environment("LIFE_SEED")) if OS.get_environment("LIFE_SEED") != "" else 3, {"preset": OS.get_environment("LIFE_PRESET") if OS.get_environment("LIFE_PRESET") != "" else "old_empire"})
+	var j: Dictionary = await c.D.boot("ruler" if crowned else "", int(OS.get_environment("LIFE_SEED")) if OS.get_environment("LIFE_SEED") != "" else 3, _rules())
 	c.v = c.D.v
 	if not c.gate("OL0a", bool(j.get("ok", false)) and (crowned or bool(j.get("takes", false))), "New Journey takes over a %s" % which, str(j)):
 		quit(await c.end("OWN LIFE"))

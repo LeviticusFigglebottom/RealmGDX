@@ -98,6 +98,11 @@ func boot(experience_id := "", seed_val := 11, knobs: Dictionary = {}) -> Dictio
 	if eb != null:
 		eb.pressed.emit()
 	await frames(2)
+	if knobs.has("theme"):    # the world's card on the first page
+		info["theme"] = menu.select_theme(String(knobs["theme"])).get("ok", false)
+		knobs = knobs.duplicate()
+		knobs.erase("theme")
+		await frames(4)
 	if knobs.has("preset"):   # the realm's card on the wizard's second page ("Shattered Provinces"...), chosen by its button
 		var pb: Button = (menu.get("_preset_cards_buttons") as Dictionary).get(String(knobs["preset"]), null) as Button
 		info["preset_button"] = pb != null
