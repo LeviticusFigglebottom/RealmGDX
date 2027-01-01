@@ -1,5 +1,37 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+## THE JOIN OF THE BATCH AFTER: `claude/cloud-sk-after` (1 January, 09:05 UTC; newest, it wins over everything below)
+New SK session, begun 08:52 UTC. **If another SK session runs, write it here and I yield.** Base: `cloud-z-p4` ea4e952d26. **Joined, NOT TESTED YET:** the Linux library is being built. Each merge has been compared line by line with both parents (every line one side added must stand, every line one side took out must be gone).
+
+| Order | Branch, sha | In? | Clashes and how they were settled |
+|---|---|---|---|
+| 1 | PERF `prod-perf-looks-p4` 658322bbbc | in | none |
+| 2 | T `cloud-t-mornings-p4` 705ad0e9a4 (tests) | in | none |
+| 3 | DB `cloud-db-one-fall` 1303fe2b37 (the play tool) | in | none |
+| 4 | W `cloud-w-deal` ffd8eb416e | in | none; its `road_travel_live.json` may want a bake |
+| 5 | CT `cloud-ct-dealers` 9c92bd6bf4 | in | none |
+| 6 | T `cloud-t-as-seen` 94415dd599 | in | none |
+| 7 | N `cloud-n-doors` 3843dc6ca5 | in | none |
+| 8 | SLOPES `prod-slopes-falls` 6f1a22d4ae (READY since 31 December) | in | none |
+| 9 | X `cloud-x-own-life` 33fe03f62a (with the mouse driver ee824b8dfb) | in | one test helper, both kept |
+| 10 | T `cloud-t-chance-p4` 68c093228a | in | none |
+| 11 | AU `cloud-au-b12-p5` 3357775aa6 | in | none |
+| 12 | Y `cloud-y-nature-join` 3322a88881, and AU's 1561284740 picked | in | one remark in the ground's shader |
+| 13 | W `cloud-w-bearer` 5bbdcced9f (holds MQ's tasks bb983af1ac) | in | none. **`chronicle/` and the schema: libraries, caches** |
+| 14 | SK `cloud-sk-ways` 9db60453ab | in | a row's bound in test_talk_scenes: the menu's |
+| 15 | U `cloud-u-after` ffddd3ab52 | in | `road_life.gd`: T's waiting and U's fallen, all kept |
+| 16 | N `cloud-n-b13` 5cc35245cb, `cloud-n-tasks` 7c0f2d2b9e | in | nine files, both sides kept; two cures of the join itself in `valley_house_room.gd` |
+| 17 | WE `cloud-we-between-join` 00af141f8e | in | words; U's heir does not stand in N's room |
+| 18 | W `cloud-w-stall-join` 6be0ebf871 | in | five files, both sides kept |
+| 19 | SK `cloud-sk-magic12` 9a9e4dfb5c | in | none |
+| 20 | U `cloud-u-fear` a799e6a54d (CREATURES' b13 c0a0dd415e and WE's fear in it) | in | `stand_ins.gd`: git had let the second lane's speed wipe out the first's; both count now |
+| 21 | MOTION `prod-motion-board-p4` 832687183d | in | none. **The figure library must be made anew** |
+| 22 | PR `cloud-pr-told-on11` 8bab3b8928 (batch 13 and 14) | being joined, on a branch of its own | 53 files. Found: **W's `DIR_BEAR_*` 21 to 24 and PR's `DIR_WORKS_*` 21 to 25 are the same numbers**; W keeps its own, PR's become 25 to 29 |
+| | DB `cloud-db-heard` 1b2273867d | waits | no READY yet |
+| | MQ's sha on PEOPLE's menu | waits | MQ calls it |
+| | QUESTS' and PEOPLE's two small commits | wait | until they are in Z's tip |
+| | X `cloud-x-law-b14`, CT recipe and insides, W `stall-purse`, CREATURES' crag, WEAPONS' lens, leap and scabbard | not in | no READY, or number 5 |
+
 ## HANDOFF 1 January, 06:03 UTC (the newest; begin here)
 
 | Part | Branch, full sha | Base | State |
