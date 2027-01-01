@@ -34,7 +34,10 @@ func _rule() -> void:
 
 
 func doors() -> Dictionary:
-	return HouseDoors.of(v).near(v.player_actor.global_position, 90.0)
+	var out := HouseDoors.of(v).near(v.player_actor.global_position, 90.0)
+	for id: String in out:
+		out[id] = HouseDoors.of(v).leaf(id)          # (as of this minute)
+	return out
 
 
 func visits() -> HomeVisits:
@@ -62,7 +65,11 @@ func against_cards() -> PackedStringArray:
 	var d := doors()
 	for id: String in d:
 		if HouseDoors.of(v)._business(v, id).is_empty() and String(d[id]["why"]) != "empty" and String(d[id]["why"]) != "mine" and String(d[id]["kind"]) == "house":
-			var c: Dictionary = visits().knock_town(v, id) if HouseDoors.of(v)._country.has(id) else visits().knock(v, id)
+			if HouseDoors.of(v)._country.has(id):
+				visits().knock_town(v, id)
+			else:
+				visits().knock(v, id)
+			var c := visits().last_card
 			var in_ok := (c.get("choices", []) as Array).any(func(x: Dictionary) -> bool: return String(x["id"]) == "go_in")
 			await shut()
 			if in_ok != (String(d[id]["leaf"]) != "bar"):
@@ -87,7 +94,8 @@ func _play() -> void:
 	var home := Vector3.INF
 	var hs := visits().homes(v)
 	for site: String in hs:
-		home = (hs[site]["door"] as Vector3) + (hs[site]["out"] as Vector3) * 3.0
+		if site.begins_with("cottage"):
+			home = (hs[site]["door"] as Vector3) + (hs[site]["out"] as Vector3) * 3.0
 	LJ.stand(v, home)
 	await D.frames(60)
 	await hour_to(10.0)

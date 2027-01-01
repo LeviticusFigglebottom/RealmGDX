@@ -21,6 +21,8 @@ const META := &"house_doors"
 const OPEN := "open"
 const LATCH := "latch"
 const BAR := "bar"
+const FRESH_MIN := 5               # a row holds so many minutes of the clock, and never over the turn of an hour
+const ASKS := 3                    # so many old rows are asked anew in one call of `near`; the others keep their word a frame longer
 
 ## Planted faults for the tests: "wide" (every door stands open, as it was), "locked_out" (nobody is seen going through, and his own door does not know him).
 static var planted := ""
@@ -30,8 +32,8 @@ var _plan_of := 0                  # the country `_country` was read from
 var _country: Dictionary = {}      # building id -> {h (HomeVisits' house), c: Vector2}
 var _biz: Dictionary = {}          # building id -> its business
 var _biz_of := ""
-var _kept: Dictionary = {}         # id -> row, of the clock's minute `_minute`
-var _minute := -1
+var _kept: Dictionary = {}         # id -> [row, the clock's minute it was asked in]
+var _asks := 0                     # rows `near` may still ask anew in this call
 
 
 static func of(lv: Node) -> HouseDoors:
@@ -84,15 +86,16 @@ func near(pos: Vector3, within_m := -1.0) -> Dictionary:
 	if lv == null:
 		return out
 	var m := within_m if within_m > 0.0 else float(rules()["near_m"])
+	_asks = ASKS
 	var hv := _visits(lv)
 	var hs := hv.homes(lv) if hv != null else {}
 	for site: String in hs:
 		if (hs[site]["door"] as Vector3).distance_squared_to(pos) < m * m:
-			out[site] = leaf(site)
+			out[site] = _leaf(lv, site, false)
 	_read_country(lv)
 	for bid: String in _country:
 		if (_country[bid]["c"] as Vector2).distance_squared_to(Vector2(pos.x, pos.z)) < m * m:
-			var r := leaf(bid)
+			var r := _leaf(lv, bid, false)
 			if not r.is_empty():
 				out[bid] = r
 	return out
@@ -100,16 +103,21 @@ func near(pos: Vector3, within_m := -1.0) -> Dictionary:
 
 func leaf(id: String) -> Dictionary:
 	var lv := _lv.get_ref() as Node
-	if lv == null:
-		return {}
+	return _leaf(lv, id, true) if lv != null else {}
+
+
+func _leaf(lv: Node, id: String, at_once: bool) -> Dictionary:
 	var now := floori(TownLife.now_min(lv))
-	if now != _minute:
-		_minute = now
-		_kept.clear()
-	if not _kept.has(id):
+	var was: Array = _kept.get(id, [])
+	var old := was.is_empty() or now < int(was[1]) or now - int(was[1]) >= FRESH_MIN or now / 60 != int(was[1]) / 60
+	if old and not was.is_empty() and not at_once:
+		old = _asks > 0
+		_asks -= int(old)
+	if old:
 		var at := _door(lv, id)
-		_kept[id] = at if at.is_empty() else at.merged({"id": id}).merged(rule(_facts(lv, id, -1)))
-	var r: Dictionary = (_kept[id] as Dictionary).duplicate()
+		was = [at if at.is_empty() else at.merged({"id": id}).merged(rule(_facts(lv, id, -1))), now]
+		_kept[id] = was
+	var r: Dictionary = (was[0] as Dictionary).duplicate()
 	if r.is_empty():
 		return r
 	r["passing"] = _passing(lv, id, r)
