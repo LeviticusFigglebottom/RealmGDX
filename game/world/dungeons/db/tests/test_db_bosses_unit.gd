@@ -640,15 +640,15 @@ func _initialize() -> void:
 	_once()
 
 
-## BU19: a lord's fall is told by his own card and by nothing else: what he had on him is only what you take, and the page of it goes to the journal.
+## BU20: a lord's fall is told by his own card and by nothing else: what he had on him is only what you take, and the page of it goes to the journal.
 func _once() -> void:
 	var loot := {"ok": true, "commodities": [{"id": "blight_ichor", "count": 2}]}
 	var lord := DungeonBestiary._loot_text({"display_name": "Ibb Tansley", "db_boss": "blight_source"}, loot)
 	var poor := DungeonBestiary._loot_text({"display_name": "Ibb Tansley", "db_boss": "blight_source"}, {"ok": true})
 	var foe := DungeonBestiary._loot_text({"display_name": "Ghoul"}, loot)
-	_ok(lord == "You take: 2 × blight ichor." and poor == "" and foe.begins_with("The ghoul falls. You take"), "BU19 what a lord had on him is told without his fall: \"%s\", \"%s\"; a dweller's with it: \"%s\"" % [lord, poor, foe])
+	_ok(lord == "You take: 2 × blight ichor." and poor == "" and foe.begins_with("The ghoul falls. You take"), "BU20 what a lord had on him is told without his fall: \"%s\", \"%s\"; a dweller's with it: \"%s\"" % [lord, poor, foe])
 	var heap := DungeonBestiary._loot_text({"display_name": "Golem"}, {"ok": true, "commodities": [{"id": "resonant_shard", "count": 2}, {"id": "resonant_shard", "count": 2}, {"id": "quartz"}]})
-	_ok(heap == "The golem falls. You take: 4 × resonant shard, quartz.", "BU19 the same thing twice over is one number: \"%s\"" % heap)
+	_ok(heap == "The golem falls. You take: 4 × resonant shard, quartz.", "BU20 the same thing twice over is one number: \"%s\"" % heap)
 	var twice: Array = []
 	var lords := 0
 	var silent := 0
@@ -660,11 +660,11 @@ func _once() -> void:
 		if page != "" and ops.any(func(o: Dictionary) -> bool: return String(o.call).begins_with("push_") if o.has("call") else false):
 			twice.append(kind)
 		silent += int(not ops.any(func(o: Dictionary) -> bool: return str(o).contains(page)))
-	_ok(lords > 0 and twice.is_empty() and silent == 0, "BU19 the page of a lord's fall goes to the journal (%d lords) and on no second card %s" % [lords, str(twice)])
+	_ok(lords > 0 and twice.is_empty() and silent == 0, "BU20 the page of a lord's fall goes to the journal (%d lords) and on no second card %s" % [lords, str(twice)])
 	var none := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "once_none", seed = 4131, kind = "cave", tier = 2}), DungeonRoster.resolve_knobs({}))
 	(none.occupants as Dictionary).packs = []
 	var bare: Array = (SiteDungeonStory.hooks(none, {}).deeds as Dictionary).boss_slain
-	_ok(bare.size() == 2, "BU19 planted: where no lord's page is, the card still tells it (%d ops)" % bare.size())
+	_ok(bare.size() == 2, "BU20 planted: where no lord's page is, the card still tells it (%d ops)" % bare.size())
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)
 
