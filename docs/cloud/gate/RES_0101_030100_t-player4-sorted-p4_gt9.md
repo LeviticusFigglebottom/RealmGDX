@@ -5,6 +5,8 @@
 **Taken by GT9, 03:02 UTC: test_n_family_e2e, test_news_asked_for, test_life_regard, test_w_travel_live.** What is not named here is free.
 test_n_tavern_e2e and test_life_factions: superseded by the last round (7250ded8: 0101_032502 and 0101_032501). What is left here runs on 7250ded8 too; the game is the same.
 
+**test_news_asked_for NA1: not the hall** (GT10 has it red on eb1142ca with REALM_TEST_AS_BEFORE=1 as well). Somebody asked for news answers in five lines where the talk's page holds four, so the last one runs off. Katla's answer begins with "Sit a moment. It's better sitting down.", a line before the news itself; that is the kind of line to look at. The row "base" says whether batch 11 has it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_news_asked_for [--fixed-fps 60] | b4500646 | **FAIL** rc=1 | 118 | 4.9 | 0 |
