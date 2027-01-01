@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_n_family_e2e, 03:46 UTC. **What is not named here is free.**
 
+Asked for in INBOX_GT6, 03:45 UTC: does the hero fall in the camp now that the fighters climb after him.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 
