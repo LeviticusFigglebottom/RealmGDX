@@ -1,7 +1,5 @@
-# Result 0101_004150_worldgen-dun2-p4_gt3 (part, 1 to come, 01:24 UTC, by GT3)
+# Result 0101_004150_worldgen-dun2-p4_gt3 (FINAL, 01:27 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try36-p4 @ b772f39d8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_site_presets.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 
@@ -74,6 +72,108 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 SUMMARY test_site_kept: 16 passed, 0 failed
 ```
 
+test_site_presets
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+=== DUNGEONS LAID OUT BY HAND (6) ===
+  [PASS] [P0a] six documents load by their ids -- []
+  [PASS] [P0b] one den, two holds, two delves, one deep delve -- { "den": 1, "hold": 2, "delve": 2, "deep_delve": 1 }
+  [PASS] [P0c] every one of another kind -- ["fey_hollow", "smugglers_cove", "crypt", "delve_hold", "spire", "sunken_temple"]
+  [PASS] [P1:borrowed_supper] lint, judge, ways, loops, puzzles, clues, boss, relic, furnishing and words, four seeds -- []
+  [PASS] [P1:widows_light] lint, judge, ways, loops, puzzles, clues, boss, relic, furnishing and words, four seeds -- []
+  [PASS] [P1:house_that_counts] lint, judge, ways, loops, puzzles, clues, boss, relic, furnishing and words, four seeds -- []
+  [PASS] [P1:last_shift] lint, judge, ways, loops, puzzles, clues, boss, relic, furnishing and words, four seeds -- []
+  [PASS] [P1:tower_downward] lint, judge, ways, loops, puzzles, clues, boss, relic, furnishing and words, four seeds -- []
+  [PASS] [P1:drowned_choir] lint, judge, ways, loops, puzzles, clues, boss, relic, furnishing and words, four seeds -- []
+  [PASS] [P2a:borrowed_supper] every level builds and walks, every dweller stands in his own room -- []
+  [PASS] [P2b:borrowed_supper] room to fight, clear height, ways wide enough, after dressing -- []
+  [PASS] [P2c:borrowed_supper] the boss's room is seen from the way in -- 174 places
+  [PASS] [PSb:borrowed_supper] this one is gone into level, and nobody is out of his reach -- 38366 stands (77 off the walked floor)
+  [PASS] [P3a:borrowed_supper] played from the mouth to the boss and out behind shut doors, puzzles by their own moves, then every secret, saved and loaded -- 2 locks, puzzle moves [2, 4], 4 rounds, 12.4 s
+  [PASS] [P3b:borrowed_supper] one door from the boss back to the way in -- rooms in 4, out 1, all the way back 4
+  [PASS] [P2a:widows_light] every level builds and walks, every dweller stands in his own room -- []
+  [PASS] [P2b:widows_light] room to fight, clear height, ways wide enough, after dressing -- []
+  [PASS] [P2c:widows_light] the boss's room is seen from the way in -- 126 places
+  [PASS] [PSb:widows_light] this one is gone into level, and nobody is out of his reach -- 37536 stands (119 off the walked floor)
+  [PASS] [P3a:widows_light] played from the mouth to the boss and out behind shut doors, puzzles by their own moves, then every secret, saved and loaded -- 3 locks, puzzle moves [6, 4], 7 rounds, 23.7 s
+  [PASS] [P3b:widows_light] one door from the boss back to the way in -- rooms in 10, out 1, all the way back 10
+  [PASS] [P2a:house_that_counts] every level builds and walks, every dweller stands in his own room -- []
+  [PASS] [P2b:house_that_counts] room to fight, clear height, ways wide enough, after dressing -- []
+  [PASS] [P2c:house_that_counts] the boss's room is seen from the way in -- 10 places
+  [PASS] [PSa:house_that_counts] one comes down into the boss's room by steps, and nobody is out of his reach -- 24 down, 53 wide, risers 4, 52 high, disc 112, 64603 stands (168 off the walked floor), 0 out of his reach 
+  [PASS] [P3a:house_that_counts] played from the mouth to the boss and out behind shut doors, puzzles by their own moves, then every secret, saved and loaded -- 2 locks, puzzle moves [5, 5], 5 rounds, 20.7 s
+  [PASS] [P3b:house_that_counts] one door from the boss back to the way in -- rooms in 10, out 1, all the way back 10
+  [PASS] [P2a:last_shift] every level builds and walks, every dweller stands in his own room -- []
+  [PASS] [P2b:last_shift] room to fight, clear height, ways wide enough, after dressing -- []
+  [PASS] [P2c:last_shift] the boss's room is seen from the way in -- 23 places
+  [PASS] [PSa:last_shift] one comes down into the boss's room by steps, and nobody is out of his reach -- 32 down, 57 wide, risers 4, 59 high, disc 109, 66949 stands (121 off the walked floor), 0 out of his reach 
+  [PASS] [P3a:last_shift] played from the mouth to the boss and out behind shut doors, puzzles by their own moves, then every secret, saved and loaded -- 4 locks, puzzle moves [6, 4, 4], 8 rounds, 38.5 s
+  [PASS] [P3b:last_shift] one door from the boss back to the way in -- rooms in 13, out 1, all the way back 13
+  [PASS] [P2a:tower_downward] every level builds and walks, every dweller stands in his own room -- []
+  [PASS] [P2b:tower_downward] room to fight, clear height, ways wide enough, after dressing -- []
+  [PASS] [P2c:tower_downward] the boss's room is seen from the way in -- 40 places
+  [PASS] [PSa:tower_downward] one comes down into the boss's room by steps, and nobody is out of his reach -- 32 down, 52 wide, risers 4, 44 high, disc 114, 56848 stands (128 off the walked floor), 0 out of his reach 
+  [PASS] [PS-F1] a level way in is caught -- ["ENTRY_LEVEL:0 over the floor, not 24 to 40"]
+  [PASS] [PS-F2] a riser of 6 is caught -- ["RISER:6>4", "STEPS_NARROW:0<48 (least height 44)", "OUT_OF_HIS_REACH:4798 of 4798, one at (420, 42, 376)"]
+  [PASS] [PS-F3] a ledge nobody follows him onto is caught, and the floor it takes -- ["DISC:82<96", "OUT_OF_HIS_REACH:169 of 49600, one at (352, 33, 304)"]
+  [PASS] [PS-F4] with the faults taken out it is sound again -- []
+  [PASS] [P3a:tower_downward] played from the mouth to the boss and out behind shut doors, puzzles by their own moves, then every secret, saved and loaded -- 3 locks, puzzle moves [5, 2, 5], 9 rounds, 53.6 s
+  [PASS] [P3b:tower_downward] one door from the boss back to the way in -- rooms in 17, out 1, all the way back 17
+  [PASS] [P2a:drowned_choir] every level builds and walks, every dweller stands in his own room -- []
+  [PASS] [P2b:drowned_choir] room to fight, clear height, ways wide enough, after dressing -- []
+  [PASS] [P2c:drowned_choir] the boss's room is seen from the way in -- 36 places
+  [PASS] [PSa:drowned_choir] one comes down into the boss's room by steps, and nobody is out of his reach -- 36 down, 60 wide, risers 4, 44 high, disc 110, 55421 stands (136 off the walked floor), 0 out of his reach 
+  [PASS] [P3a:drowned_choir] played from the mouth to the boss and out behind shut doors, puzzles by their own moves, then every secret, saved and loaded -- 5 locks, puzzle moves [5, 5, 5, 6], 12 rounds, 61.5 s
+  [PASS] [P3b:drowned_choir] one door from the boss back to the way in -- rooms in 23, out 1, all the way back 23
+  [PASS] [P4] no two are alike in plan -- nearest pair tower_downward / drowned_choir, 0.12
+  [PASS] [P5a] the same record gives the same plan, on the main thread and on workers
+  [PASS] [P5b] a record with no preset, or one the theme does not have, is planned as ever
+  [PASS] [P8:borrowed_supper] another way round, and a thing of its own that has something to do -- 1 ways; bare_hook []
+  [PASS] [P9:borrowed_supper] a journey saved before stands on the same rooms, doors and packs -- []
+  [PASS] [P8:widows_light] another way round, and a thing of its own that has something to do -- 2 ways; nine_oilskins []
+  [PASS] [P9:widows_light] a journey saved before stands on the same rooms, doors and packs -- []
+  [PASS] [P8:house_that_counts] another way round, and a thing of its own that has something to do -- 1 ways; last_name []
+  [PASS] [P9:house_that_counts] a journey saved before stands on the same rooms, doors and packs -- []
+  [PASS] [P8:last_shift] another way round, and a thing of its own that has something to do -- 3 ways; third_shift_meal []
+  [PASS] [P9:last_shift] a journey saved before stands on the same rooms, doors and packs -- []
+  [PASS] [P8:tower_downward] another way round, and a thing of its own that has something to do -- 4 ways; last_line []
+  [PASS] [P9:tower_downward] a journey saved before stands on the same rooms, doors and packs -- []
+  [PASS] [P8:drowned_choir] another way round, and a thing of its own that has something to do -- 4 ways; gap_in_the_row []
+  [PASS] [P9:drowned_choir] a journey saved before stands on the same rooms, doors and packs -- []
+  [PASS] [P9b] a kept plan of before has the two riddles it had, and nothing of its own -- ["bellows", "tally"]
+  [PASS] [F-P8a] a place without its loops has no way round
+  [PASS] [F-P8b] a thing with nothing to do there is caught
+  [PASS] [F-P9] a way laid in before the old ones, so that a save's doors are others, is caught
+  [PASS] [P6a] eight real regions: at most one of each a world, only where it fits, the same twice, the region's own digest untouched -- 38 laid by hand, 247 generated, seen { "widows_light": 8, "last_shift": 7, "drowned_choir": 4, "house_that_counts": 7, "borrowed_supper": 7, "tower_downward": 5 }
+  [PASS] [P6b] generated dungeons fill the rest -- 247 of 285
+  [PASS] [P6c] sixty worlds of nine mouths: never two of one, a later site never changes an earlier one's, every one stands somewhere -- { "house_that_counts": 37, "tower_downward": 18, "widows_light": 42, "borrowed_supper": 26, "drowned_choir": 20, "last_shift": 19 }
+  [PASS] [P6d] twelve worlds dealt by the way from home: the tiers drawn, no strong place in the nearer half, no two together -- 10 strong; []
+  [PASS] [P6e] the far half is the deeper one, and a plan without ways is dealt as ever -- near 301 far 569
+  [PASS] [P6f] planted: the sixth of twelve by the way never takes the strong place, the seventh may
+  [PASS] [P7a] on no list before it is spoken of, on the list after -- 0, then 6 of 6; 6 heard
+  [PASS] [P7b] people of the nearest settlement speak of it in the author's words -- 18 lines kept
+  [PASS] [P7c] no em-dash in the words
+  [PASS] [P7d] what he has heard of is kept with the save
+  [PASS] [P7e] every relic opens play through a hook that exists -- ["The Lender\'s Spoon: feeds", "The Widow\'s Lens: lantern", "The Founder\'s Signet: quiets 0.35", "The Shift-Whistle of Karrow: grapnel", "The Unread Page: key_ring", "The Cantor\'s Bell: quiets 0.30"]
+  [PASS] [P7g] its own name, rooms, stairs, moment and way out are said -- []
+  [PASS] [P7f] no generated dungeon gives a relic made for one of these
+  [PASS] [F1] two rooms in one place are caught
+  [PASS] [F2] a key behind its own door is caught
+  [PASS] [F3] a pack with one door is caught
+  [PASS] [F4] a main way too narrow to fight in is caught
+  [PASS] [F5] no way out after the boss is caught
+  [PASS] [F6] the wrong boss is caught
+  [PASS] [F7] a puzzle that cannot be solved is caught
+  [PASS] [F8] a hidden door with no clue is caught
+  [PASS] [F9] one plan twice reads as alike
+  [PASS] [F10] a mouth of the wrong kind or depth never takes it
+  [PASS] [F13] two notes on one spot are caught
+  [PASS] [F11] a secret nobody can find is caught by the play
+  [PASS] [F12] a view walled up is caught
+SUMMARY: 94/94 PASS, 0 FAIL, 370.3 s
+```
+
 zz_dun
 ```
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
@@ -114,13 +214,14 @@ DUN shattered_provinces:5:5 home hub n 40 | 452:t2(widows_light, site t1) 586:t1
 TOTAL { "sites": 934, "up": 9, "up_near": 0, "preset_up": 9, "journeys": 24, "row": 0 }
 ```
 
-3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+4 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_db_mouths | **red** | 847 | 3.4 | 2 |
 | test_every_script_loads | PASS | 137 | 3.0 | 2 |
 | test_site_kept | PASS | 1852 | 3.8 | 2 |
+| test_site_presets | PASS | 409 | 4.3 | 2 |
 | zz_dun | PASS | 562 | 3.7 | 2 |
 
 test_db_mouths:
