@@ -1,4 +1,4 @@
-# Result 0101_121243_ct-recipe-p4_gt4 (part, 13:08 UTC, 22 to come)
+# Result 0101_121243_ct-recipe-p4_gt4 (FINAL)
 - branch: claude/cloud-ct-recipe; run on 9173a412; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 8 pass, 3 not green; SCRIPT ERROR 0
 
@@ -10,6 +10,9 @@ r2[3] = int(r2[3]) + int(r2[5]) * deep_by
 ```
 
 **GT4 has the whole list now (12:58 UTC): the second fourteen had nobody.** Whoever is free may take from its end: name it, and I drop it.
+
+**What had not begun goes on with the newer 04d6c84a: 0101_131312_ct-recipe2-p4.**
+FINAL
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -61,5 +64,3 @@ PASS HF12 PLANTED: a hay told the other way round is found  [it looks into somet
 PASS HF3 PLANTED: a cupboard in the doorway of a stave_hall is seen  []
 PASS HF10 PLANTED: a keeper boarded up at his weigh_beam is found  []
 ```
-
-To come: test_keepers_live, test_own_rooms, test_two_rooms, test_homes_inside, test_town_every_house, test_place_works, test_town_duties, test_town_model, test_settlement_people, test_house_trades, test_settlement_doors, test_settlement_tiers, test_settlement_planner, test_town_forms, test_town_variants, test_small_village, test_town_sizes, test_town_trade_rooms, test_hamlet_hours, test_n_village_day, test_town_towns_journey, test_towns_whole
