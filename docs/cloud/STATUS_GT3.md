@@ -1473,3 +1473,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 00:34 UTC: heartbeat (running: 0101_001720_dungeons-t44-p4_gt3 test_db_barrow_refuge, 0101_002830_worldgen-dun1-p4_gt3 zz_dun, 0101_002121_quests-uu_gt3 test_hurt_on_the_way; 29 waiting)
 - 2027-01-01 00:34 UTC: GT3 takes of 0101_003408_worldgen-out1-p4 (8a05bbb1): zz_out. Results in RES_0101_003408_worldgen-out1-p4_gt3.md.
 - 2027-01-01 00:36 UTC: GT3 takes of 0101_003525_people-menu13-p4 (b45dc289): test_followups test_talk_scenes test_sk_teachers_live test_town_voices_live test_fallen_ruler_told. Results in RES_0101_003525_people-menu13-p4_gt3.md.
+- 2027-01-01 00:38 UTC: GT3 takes of 0101_003809_people-menu14-p4 (5686cd1d): test_talk_stays test_life_companions test_talk_face_valley. Results in RES_0101_003809_people-menu14-p4_gt3.md.
