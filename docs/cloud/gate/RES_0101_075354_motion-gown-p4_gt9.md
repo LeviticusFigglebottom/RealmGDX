@@ -1,6 +1,6 @@
-# Result 0101_075354_motion-gown-p4_gt9 (part, 2 to come, by GT9)
+# Result 0101_075354_motion-gown-p4_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-motion-board-p4 @ 83268718; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 1 name(s) not on the branch, not run.
 
@@ -10,6 +10,8 @@
 
 **test_cloak_under_board: 53 green, 11 red (91a5118e: 50 and 14; 8977da1c: 44 and 20). Every red row is now a roll;** run, walk and standing are clean. Green since 91a5118e: CB2 kite with mail (run, and the roll back) and CB2 short woman (going back). The same nine CB1 rows of the rolls stay (heater, kite, round; ahead, back, left), and CB2 for the short woman rolling ahead and to the left (calf 11.2 and 27.5 cm through the cloth). **The shield gives in every roll now (up to 0.16 rad; on 91a5118e mostly 0.00), and it changes next to nothing:** most cells of cloth before the shield, 91a5118e -> 83268718: heater ahead 205 -> 201, back 42 -> 42, left 23 -> 23; kite ahead 145 -> 142, back 127 -> 126, left 151 -> 152; round (short woman) ahead 238 -> 234, back 262 -> 257, left 7 -> 7. So the give alone does not cure the roll.
 
+**test_statures is not on the branch under that name;** the lane asked for it again as test_cloak_statures (0101_075401), which runs here next.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_cloak_falls [--fixed-fps 60] | 83268718 | **FAIL** rc=1 | 62 | 3.8 | 0 |
@@ -18,6 +20,7 @@
 | test_gear_on_back [--fixed-fps 60] | 83268718 | pass | 58 | 3.6 | 0 |
 | test_roll_cloak | 83268718 | pass | 62 | 3.7 | 0 |
 | test_statures | 83268718 | **NOT RUN** | 0 |  | 0 |
+| test_every_script_loads | 83268718 | pass | 142 | 3.6 | 0 |
 
 **test_cloak_falls [--fixed-fps 60]** @ 83268718 (rc=1, 62 s)
 ```
