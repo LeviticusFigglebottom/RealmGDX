@@ -360,6 +360,9 @@ func _way_in() -> Vector3:
 func _road_in() -> Vector3:
 	if ring() != 0:
 		return _siege().camp_pos()
+	var there := TownWays.road_in(_host())      # in another town of the country: that one's road, not Belorgard's stone
+	if there != Vector3.INF:
+		return there
 	var stone: Variant = ValleyWaystoneStones.stone_of(_host(), ValleyRoadTravel.TRAVEL_WAYSTONE)
 	return stone if stone is Vector3 else Vector3.ZERO
 
@@ -385,6 +388,8 @@ func _inn_yaw() -> float:
 
 
 func _inn() -> Dictionary:
+	if not TownWays.rec(_host()).is_empty():
+		return TownWays.inn(_host())
 	var d := _host().get_node_or_null(FlagonDoor.NODE_NAME) as FlagonDoor
 	return d.entry() if d != null else {}
 

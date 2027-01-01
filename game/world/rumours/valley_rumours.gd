@@ -26,6 +26,7 @@ const TICK_S := 0.5
 const TICKS_PER_DAY := 1440
 const ROAD_UNDERFOOT_M := 5.0
 const SIGN_ROAD_M := 14.0
+const ROAD_OF_TOWN_M := 160.0          # a road that comes this near a town's middle is one of its own
 const SIGN_START_M := 40.0             # a road that starts this near the post (the square) is named on it too
 
 var mill: RumourMill = null
@@ -168,6 +169,19 @@ static func _country_posts(w: Object) -> Array:
 				posts.append({"pos": Vector3(p.x, 0.0, p.y), "kind": "signpost", "anchor": "country", "post": it})
 		rs.set_meta(&"fingerposts", [rs.items.size(), posts])
 	return rs.get_meta(&"fingerposts")[1]
+
+
+## The country's roads that come within the houses of `town`.
+static func roads_of_town(lv: Node, town: String) -> Array:
+	var rl := _provider(lv, "roadlife") as RoadLife
+	var at := rl.place_named(town) if rl != null else {}
+	var out: Array = []
+	var cr := country_roads(lv)
+	for id: String in cr:
+		if not at.is_empty() and road_dist((cr[id] as Dictionary)["pts"], at["pos"]) < ROAD_OF_TOWN_M:
+			out.append(id)
+	out.sort()
+	return out
 
 
 static func road_dist(pts: PackedVector2Array, q: Vector2) -> float:
@@ -853,6 +867,7 @@ func _reveal_roads(lv: Node, ids: Array, how: String, place_m: float, mark_tpl: 
 	var mk := knowledge(lv)
 	var slot := _slot(lv)
 	var rds := roads(lv)
+	rds.merge(country_roads(lv))
 	var tick := _tick(lv)
 	var cells := 0
 	var marks := 0
@@ -881,6 +896,8 @@ func _reveal_roads(lv: Node, ids: Array, how: String, place_m: float, mark_tpl: 
 func teller_of_talk(talk: Object) -> Dictionary:
 	var host: Node = talk.get(&"host") as Node
 	var key := String(talk.get(&"talking_key"))
+	if talk is SettlementTalk:
+		return _land_teller(talk as SettlementTalk, key)
 	var ai: Variant = host.get(&"ai_director") if host != null else null
 	var res: Object = (ai as Object).get(&"residents") as Object if ai is Object and ai != null and is_instance_valid(ai) else null
 	if res == null or key == "":
@@ -890,6 +907,22 @@ func teller_of_talk(talk: Object) -> Dictionary:
 		return {}
 	var role := String((a.get(&"person") as Dictionary).get("role", ""))
 	return {"kind": mill.teller_kind_of_role(role, String(a.get(&"age"))), "id": "resident:" + key, "pos": a.get(&"pos"), "name": String(a.get(&"speaker"))}
+
+
+static var planted_mute_land := false    # op_lint: static ok, tests only (test_rumours_land): as it was, nobody outside Belorgard had a tale of a place
+
+## The same for somebody of a town, village or hamlet of the country. Who keeps its inn is no thing of its card alone: asked in the street
+## he has his tales too.
+func _land_teller(talk: SettlementTalk, key: String) -> Dictionary:
+	var cr := talk.crowd()
+	var a := cr.agent(key) if cr != null and key != "" and not planted_mute_land else null
+	if a == null:
+		return {}
+	return {"kind": mill.teller_kind_of_role(String(a.r.get("role", "")), a.age), "id": "land:" + key, "pos": a.pos, "name": a.name, "town": _land_town(talk)}
+
+
+static func _land_town(talk: Object) -> String:
+	return String((talk as SettlementTalk)._place_rec().get("name", "")) if talk is SettlementTalk else ""
 
 
 static func of_talk(talk: Object) -> ValleyRumours:
@@ -984,7 +1017,7 @@ func _talk_choice(talk: Object, choice: String) -> Dictionary:
 			if not r.is_empty():
 				lines.append({"who": npc, "text": String(r["line"]), "kind": "rumour"})
 				room -= 1
-		var claim := ValleyMatters.claim_news(host, String(talk.get(&"talking_key"))) if room > 0 else ""      # who wants the realm's chair, by name: after this he can ask what others think of them
+		var claim := ValleyMatters.claim_news(host, String(talk.get(&"talking_key"))) if room > 0 and not (talk is SettlementTalk) else ""      # who wants the realm's chair, by name: after this he can ask what others think of them
 		if claim != "":
 			lines.append({"who": npc, "text": claim, "kind": "rumour"})
 			room -= 1
@@ -994,15 +1027,19 @@ func _talk_choice(talk: Object, choice: String) -> Dictionary:
 			String(teller.get("id", "talk:%d" % npc))) if sess != null and room > 0 else {}
 		if not bl.is_empty() and String(bl.text) != "":
 			lines.append({"who": npc, "text": String(bl.text), "kind": "rumour", "boss_site": String(bl.site_id)})
-		return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": lines, "menu": menu, "closed": bool(resp.get("closed", false)), "outcome": "rumour"}
+		return {"npc": npc, "player": pid, "speaker": _speaker_of(talk, npc), "lines": lines, "menu": menu, "closed": bool(resp.get("closed", false)), "outcome": "rumour"}
 	if choice == "rumours:map" or choice == "rumours:tales" or choice == "rumours:" + OTHER_BOOK:
 		var ware := choice.trim_prefix("rumours:")
-		lines.append({"who": npc, "text": buy(host, ware), "kind": "trade"})
+		lines.append({"who": npc, "text": buy(host, ware, false, _land_town(talk)), "kind": "trade"})
 		var c: Dictionary = DialogueContext.build(talk.call(&"_store"), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 		var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
 		menu = svc.call(&"_menu", pid, npc, c, sess)
-		return talk_decorate(talk, {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": lines, "menu": menu, "closed": false, "outcome": "trade"}, npc)
+		return talk_decorate(talk, {"npc": npc, "player": pid, "speaker": _speaker_of(talk, npc), "lines": lines, "menu": menu, "closed": false, "outcome": "trade"}, npc)
 	return {}
+
+
+static func _speaker_of(talk: Object, npc: int) -> String:
+	return String((talk.call(&"_store") as Object).call(&"display_name", npc))
 
 
 ## ValleyTalk._decorate hook: a teller who sells (the teller table's `sells`: the innkeeper, a trader) offers the
@@ -1015,6 +1052,7 @@ static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionar
 	if teller.is_empty() or not bool(self_r.mill.teller_row(String(teller.get("kind", ""))).get("sells", false)):
 		return out
 	var tk: Dictionary = self_r._words("talk")
+	var town := _land_town(talk)
 	var menu: Array = (out.get("menu", []) as Array).duplicate()
 	for row: Dictionary in menu:
 		if String(row.get("id", "")).begins_with("rumours:"):
@@ -1024,11 +1062,12 @@ static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionar
 		if String((menu[i] as Dictionary).get("id", "")) == "farewell":
 			at = i
 			break
-	menu.insert(at, {"id": "rumours:tales", "label": RumourMill.fill(String(tk.get("tales_label", "")), {"price": int(tk.get("tales_price", 6))})})
-	menu.insert(at, {"id": "rumours:map", "label": RumourMill.fill(String(tk.get("map_label", "")), {"price": int(tk.get("map_price", 12))})})
+	if town == "":                       # (the traveller's book is of Belorgard's valley)
+		menu.insert(at, {"id": "rumours:tales", "label": RumourMill.fill(String(tk.get("tales_label", "")), {"price": int(tk.get("tales_price", 6))})})
+	menu.insert(at, {"id": "rumours:map", "label": RumourMill.fill(String(tk.get("map_label" if town == "" else "land_map_label", "")), {"price": int(tk.get("map_price", 12)), "town": town})})
 	var other := _other_book(self_r, talk.get(&"host") as Node)   # cloud MQ G025: these years told by the other side
 	if not other.is_empty():
-		menu.insert(at + 2, {"id": other["id"], "label": ScreenWords.w("talk.menu.other_book", {"price": VoiceWords.money(ChroniclerShelf.price())})})      # (he has not seen its title: it is in the journal when he has it)
+		menu.insert(at + (2 if town == "" else 1), {"id": other["id"], "label": ScreenWords.w("talk.menu.other_book", {"price": VoiceWords.money(ChroniclerShelf.price())})})      # (he has not seen its title: it is in the journal when he has it)
 	out["menu"] = menu
 	return out
 
@@ -1116,15 +1155,16 @@ static func stall_buy(lv: Node, choice: String) -> String:
 
 ## Buys a ware from a trader for this slot: "map" (the roads out of town and what lies along them) or "tales" (the
 ## farthest places, marked). `copied`: a stall's quick copy, with one place set down wrong (_misplace). Returns the
-## trader's answer.
-func buy(lv: Node, ware: String, copied := false) -> String:
+## trader's answer. `town`: sold in that town of the country, and then the sheet is of the roads that meet there; each town has its own.
+func buy(lv: Node, ware: String, copied := false, town := "") -> String:
 	if ware == OTHER_BOOK:
 		return _buy_other_book(lv)
 	var tk: Dictionary = _words("talk")
 	var b := book(lv)
 	var slot := _slot(lv)
 	var bought: Dictionary = b.slot(slot)["bought"]
-	if bought.has(ware):
+	var sheet := ware if town == "" else "%s:%s" % [ware, town]
+	if bought.has(sheet):
 		return String(tk.get(ware + "_owned", ""))
 	var price := int(tk.get(ware + "_price", 10))
 	var s := _session(lv)
@@ -1135,8 +1175,11 @@ func buy(lv: Node, ware: String, copied := false) -> String:
 	var wallet: Object = s.get(&"purse") as Object  # theme-lint: ok (ValleySession field name)
 	if wallet != null:
 		wallet.call(&"reconcile", slot)
-	bought[ware] = today(lv)
-	if ware == "map":
+	bought[sheet] = today(lv)
+	if ware == "map" and town != "":
+		_reveal_roads(lv, roads_of_town(lv, town), "map", float(tk.get("map_reveal_road_m", 40.0)), String(tk.get("map_mark", "{name}")), "map")
+		_journal(lv, RumourMill.fill(String(tk.get("land_map_journal_title", "")), {"town": town}), RumourMill.fill(String(tk.get("land_map_journal_body", "")), {"town": town}))
+	elif ware == "map":
 		var ids: Array = roads(lv).keys()
 		ids.sort()
 		_reveal_roads(lv, ids, "map", float(tk.get("map_reveal_road_m", 40.0)), String(tk.get("map_mark", "{name}")), "map")

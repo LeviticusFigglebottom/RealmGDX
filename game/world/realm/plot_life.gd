@@ -82,6 +82,14 @@ static func W(key: String, v: Dictionary = {}) -> String:
 	return VoiceWords.fill(String((d.get("words", {}) as Dictionary).get(key, key)), v)
 
 
+## The words of a place the plot names: in another town than Belorgard there is no wayfarers' stone, and its own words stand under `<key>.town`.
+static func _there(lv: Node, key: String, v: Dictionary = {}) -> String:
+	var r := TownWays.rec(lv)
+	if r.is_empty() or W(key + ".town") == key + ".town":
+		return W(key, v)
+	return W(key + ".town", v.merged({"town": String(r.get("name", ""))}))
+
+
 ## A chance as people say it: "35 of a hundred", "none of a hundred".
 static func pct(x: float) -> String:
 	var n := int(round(clampf(x, 0.0, 1.0) * 100.0))
@@ -208,7 +216,7 @@ func look(lv: Node) -> void:
 					t["stage"] = "idle"
 				else:
 					th.meet_again(s, now)
-					_say(lv, W("meet.missed"))
+					_say(lv, _there(lv, "meet.missed"))
 	_journal(lv, s, t)
 
 
@@ -257,7 +265,7 @@ func _blow(lv: Node, s: int, t: Dictionary, now: int) -> void:
 	_tick = _now(lv)
 	if not bool(r.get("ok", false)):                 # its leader thinks better of it
 		thread(lv).meet_again(s, now)
-		_say(lv, W("meet.missed"))
+		_say(lv, _there(lv, "meet.missed"))
 		t["misses"] = 0
 
 
@@ -366,7 +374,7 @@ func _next(lv: Node, s: int, now: int, first := false) -> void:
 			t["asked_of"] = asked + [int(t.target)]
 			_say(lv, W("task.told" if int(t.due) <= now else "task.told_later", {"name": _name(lv, int(t.target))}))
 		"meet":
-			_say(lv, W("meet.told"))
+			_say(lv, _there(lv, "meet.told"))
 		"idle":
 			_say(lv, W("idle.told", _vars()))
 	_journal(lv, s, t)
@@ -462,7 +470,7 @@ func spec(lv: Node, kind: String) -> Dictionary:
 	var v := _vars(by)
 	var alone := int(_st.get("members", 0)) < 2
 	var again := int(t.asked) > 0
-	var out := {"title": W(kind + ".title", v), "subtitle": W(kind + ".sub", v), "body": "", "facts": [], "choices": [], "show_hints": true, "realm_material": W("card_material")}
+	var out := {"title": _there(lv, kind + ".title", v), "subtitle": W(kind + ".sub", v), "body": "", "facts": [], "choices": [], "show_hints": true, "realm_material": W("card_material")}
 	match kind:
 		"offer":
 			v["why_you"] = why_you(lv, s, v)
@@ -965,7 +973,7 @@ func _journal(lv: Node, s: int, t: Dictionary) -> void:
 		"offer":
 			line = W("journal.time", {"name": _name(lv, int(t.by))}) if int(t.asked) > 0 else ""
 		"task", "meet", "strike":
-			line = W("journal." + String(t.stage), {"name": _name(lv, int(t.target))})
+			line = _there(lv, "journal." + String(t.stage), {"name": _name(lv, int(t.target))})
 		"idle":
 			line = W("journal.idle", _vars()) if int(t.by) != 0 else ""
 	if line == "":
@@ -1088,7 +1096,9 @@ func _sync_bodies(lv: Node) -> void:
 				_news_card(was, "news", out)
 				_town_talk(lv, s, String(out.body), _tick)
 	elif stage == "task" and _body("task") == null and not LostPeople.is_lost(_ch(lv), int(t.target)) and _tick >= int(t.due) and _tick < int(t.until) and PlotThread.in_hours(_tick, PlotThread.FROM_H, PlotThread.TO_H):
-		_stand(lv, "task", int(t.target), ValleyDeeds.NOTICE_BOARD_POS + BOARD_OFF, ValleyDeeds.NOTICE_BOARD_POS)
+		var there := TownWays.board(lv)            # the board of the town he is in
+		var board := there if there != Vector3.INF else ValleyDeeds.NOTICE_BOARD_POS
+		_stand(lv, "task", int(t.target), board + BOARD_OFF, board)
 	elif stage == "meet" and _body("meet") == null and _tick >= int(t.due) and PlotThread.in_hours(_tick, PlotThread.DARK_FROM_H, PlotThread.DARK_TO_H):
 		var road := m._road_in()
 		var i := 0

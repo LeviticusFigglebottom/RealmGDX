@@ -64,9 +64,9 @@
       "mark": "they say {claim}"}
   },
   "resident_roles": {
-    "doc": "Belorgard's residents (data/ai/belorgard_residents.json role, or age_band child) to a teller kind.",
+    "doc": "Who tells it: Belorgard's residents (data/ai/belorgard_residents.json role, or age_band child) and the country's people (settlement_people.json jobs) to a teller kind.",
     "tavernkeep": "innkeeper", "guard": "guard", "merchant": "pedlar", "priest": "pilgrim", "farmer": "townsfolk",
-    "blacksmith": "townsfolk", "noble": "townsfolk", "baker": "townsfolk", "child": "child", "hunter": "hunter", "": "townsfolk"
+    "blacksmith": "townsfolk", "noble": "townsfolk", "baker": "townsfolk", "child": "child", "hunter": "hunter", "innkeep": "innkeeper", "trader": "pedlar", "watch": "guard", "": "townsfolk"
   },
   "topics": {
     "trade": {"shut": "{ware} from {from}", "dear": "{ware} in {to}",
@@ -194,6 +194,9 @@
   "talk": {
     "doc": "Rows a trader adds to talk (ValleyTalk; the map also on a market stall's card): a map of the valley and a traveller's book for coin.",
     "map_label": "A map of the valley? ({price} copper)",
+    "land_map_label": "A map of the roads about {town}? ({price} copper)",
+    "land_map_journal_title": "Bought a map of the roads about {town}",
+    "land_map_journal_body": "The roads that meet at {town}, and what lies along them, are drawn on your map.",
     "map_price": 12,
     "map_hint": "The roads out of town and what lies along them, drawn on your map.",
     "map_bought": "Here: the roads out of town and what lies along them. Mind the folds.",

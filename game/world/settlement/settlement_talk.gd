@@ -150,7 +150,7 @@ func _place_id() -> String:
 ## The place's own talk has something he has not heard yet (the pool of _decorate).
 func menu_ctx() -> Dictionary:
 	var b := _book()
-	return super.menu_ctx().merged({"more_news": (b.get("said", {}) as Dictionary).size() < (b.get("lines", []) as Array).size()})
+	return super.menu_ctx().merged({"more_news": (b.get("said", {}) as Dictionary).size() < (b.get("lines", []) as Array).size() or ValleyRumours.has_tale(self)})
 
 
 func _asleep(key: String) -> bool:
@@ -277,6 +277,7 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	resp = ValleyHamlets.decorate(host, player_slot, _cur, talking_key, resp, opening)   # cloud MQ: what is going on here
 	resp = WeWeatherLife.talk_row(host, resp)          # cloud WE: they can be asked what the weather will do
 	resp = ValleySchools.decorate(self, resp)          # cloud SK: whoever teaches can be asked to
+	resp = ValleyRumours.talk_decorate(self, resp, npc)      # cloud U: who keeps an inn or trades sells a map of the roads that meet here
 	if host is LivingValley:                           # lane N: "Court ...", from the second talk on; "Our family"
 		resp = ValleyFamily.of(host).decorate_country(self, resp, not bool(_service().call(&"is_first_meeting", _player_person(), npc)), opening)
 	if opening and bool(resp.get("grave", false)):     # (the matter's own book says so, and has seen to the greeting: ValleyHamlets.decorate)
@@ -302,7 +303,9 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 			_note_met()
 			return resp
 	resp = TownSavedFor.ask_row(host, resp, talking_key)      # cloud W: who owns a thing worth having is asked where one gets it
-	var want := 1 if opening else (RUMOUR_LINES if _last_choice == "topic:rumours" else 0)
+	if opening:
+		resp = ValleyRumours.was_there(self, resp, npc)      # cloud U: who told him of a place hears from him how it was
+	var want := 1 if opening else (mini(RUMOUR_LINES, ValleyRumours.news_room(resp.get("lines", []))) if _last_choice == "topic:rumours" else 0)
 	var pool: Array = b["lines"]
 	if want == 0 or pool.is_empty():
 		return resp
@@ -523,6 +526,8 @@ func _scene_choice(choice: String) -> Dictionary:
 		return WeWeatherLife.talk_choice(self, host, a != null and a.age == WeWeatherLife.ELDER)
 	if choice == ValleySchools.ASK:                    # cloud SK
 		return ValleySchools.talk_choice(self)
+	if choice == "topic:rumours" or choice.begins_with("rumours:"):      # cloud U: a place near by, with its way and a mark on his map
+		return ValleyRumours.talk_choice(self, choice)
 	if choice.begins_with("family:"):                  # lane N
 		return ValleyFamily.of(host).talk_choice(self, choice) if host is LivingValley else {}
 	if choice.begins_with(TownTrial.PREFIX):         # cloud PR
