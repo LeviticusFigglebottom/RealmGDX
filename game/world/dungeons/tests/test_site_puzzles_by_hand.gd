@@ -520,6 +520,15 @@ func _played(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void
 		if not miss.is_empty() and OS.get_environment("REALM_PZ_QUICK") == "1":
 			for z: Dictionary in (SiteLive.site(p).puzzles as Dictionary).puzzles:
 				if not save.is_puzzle_solved(p.site_id, String(z.id)):
+					for lv: Variant in bot.mem:
+						var on := SiteDungeonBuilder.build_level(p, int(lv))
+						for wk: Dictionary in on.get("works", []):
+							for pc: Dictionary in wk.get("pieces", []):
+								if String((wk.pz as Dictionary).id) == String(z.id):
+									print("    PIECE level %s %s" % [str(lv), str(pc).left(500)])
+						if int(lv) == int(z.level):
+							for c: Dictionary in z.get("clues", []):
+								print("    ROOM %s as built %s" % [c.room, str((on.rooms as Dictionary).get(String(c.room), {})).left(500)])
 					var read: Array = save.slot_state(0, p.site_id).get("clues_read", [])
 					print("    UNSOLVED %s: clues %s; read %s; told %s; was in %s" % [str(z).left(1600), str(z.get("clues", [])), str(read), str(SiteLive.told(z, read)),
 						str((z.get("clues", []) as Array).map(func(c: Dictionary) -> String: return "%s:%s" % [c.room, (bot.mem.get(int(c.level), {}) as Dictionary).get("visited", {}).has(String(c.room))]))])

@@ -194,18 +194,31 @@ static func _show_link(b: Dictionary, p: Dictionary, on: int, l: Dictionary, w: 
 	var vol: Variant = b.get("volume")
 	var o: Vector3i = b.origin
 	var names: Array = (b.pal as Object).get("_entries") if b.get("pal") is Object else []
-	for cut: int in [0, 6, -6]:
-		var key := {}
-		print("  SHUT cut along x at z %+d from the foot (top row: %d over it; . air, a letter a stuff):" % [cut, 30])
-		for y in range(at.y + 30, at.y - 4, -1):
-			var row := ""
-			for x in range(at.x - 44, at.x + 16):
-				var v := int((vol as Object).call(&"get_voxel", x - o.x, y - o.y, at.z + cut - o.z))
-				if v != 0 and not key.has(v):
-					key[v] = char(65 + key.size() % 58)
-				row += "." if v == 0 else String(key[v])
-			print("  SHUT %4d %s" % [y, row])
-		print("  SHUT stuffs %s" % str(key.keys().map(func(v: int) -> String: return "%s %s" % [key[v], str(names[v]).left(60) if v < names.size() else str(v)])))
+	# from above: in every column the lowest thing a body of 26 would strike over the step it stands on ("." nothing, 1 to 9 and + how high, # no step there)
+	var st: Dictionary = (b.get("stair_links", []) as Array).filter(func(x: Dictionary) -> bool: return str(x.id).begins_with(String(l.id))).front()
+	print("  SHUT from above, x %d to %d, a row a z from %d; the steps begin at x %d" % [(st.lo as Vector3i).x - 24, (st.hi as Vector3i).x + 4, (st.lo as Vector3i).z - 6, (st.lo as Vector3i).x])
+	var stuff := {}
+	for z in range((st.lo as Vector3i).z - 6, (st.hi as Vector3i).z + 6):
+		var row := ""
+		for x in range((st.lo as Vector3i).x - 24, (st.hi as Vector3i).x + 4):
+			var foot := -1
+			for y in range((st.top as Vector3i).y + 1, (st.foot as Vector3i).y - 3, -1):
+				if int((vol as Object).call(&"get_voxel", x - o.x, y - 1 - o.y, z - o.z)) != 0 and int((vol as Object).call(&"get_voxel", x - o.x, y - o.y, z - o.z)) == 0:
+					foot = y
+					break
+			if foot < 0:
+				row += "#"
+				continue
+			var over := 0
+			for y in range(foot, foot + 26):
+				var v := int((vol as Object).call(&"get_voxel", x - o.x, y - o.y, z - o.z))
+				if v != 0:
+					over = y - foot
+					stuff[v] = int(stuff.get(v, 0)) + 1
+					break
+			row += "." if over == 0 else (str(over) if over < 10 else "+")
+		print("  SHUT %4d %s" % [z, row])
+	print("  SHUT hangs over it: %s" % str(stuff.keys().map(func(v: int) -> String: return "%d x %s" % [stuff[v], str(names[v]).left(60) if v < names.size() else str(v)])))
 	print("  SHUT the walk reached %d cells of the room; built keys %s" % [int((w.reached_rooms as Dictionary).get(String(l.from_room), 0)), str(b.keys())])
 
 
