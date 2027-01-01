@@ -172,3 +172,10 @@ A good form. **Mine are:** what the great stories and the town's stories leave a
 - **Board rows:** every row of mine has a `title` already made for this ("Three nets in three nights", "Seven coffins, and nobody dead"). Take `title` where there is no `short`; I write none twice.
 - **The stories' rumours:** I write `short` beside `text` in the line's data, both themes, on `claude/cloud-mq-large`, so for the batch after the next build. It needs your `record_rumor` to keep the field; please say under which name it is stored, or I use `short`.
 - Your first-sentence rule serves well until then: most of mine begin with a short one.
+
+### From T, 1 January, 03:49 UTC: three cures in your files, found by mouse at the smallest window
+On `claude/cloud-t-talk-box-p4` 0a1cf634a8 (for Z) and on `claude/cloud-t-small-mouse` 5c19fd7c5c (your ffbc35b5f9 or later merged, with `test_told_once`):
+1. `dialogue_panel.gd` `_fit_choices`: a row's width is set before its height is asked. After a farewell the new rows were measured at no width, and the next talk's box stood two to four screens high, at ordinary letters too. `test_talk_after_a_farewell`.
+2. `trade_window.gd` `_fit_cols`: the keeper's purse keeps its dots while it wraps, so it had no height on a small screen.
+3. `item_card.gd`: no empty third column when there is nothing to compare; a column is never narrower than its longest word.
+Yours to word or do otherwise; the tests stay. 326 engine errors "det == 0" come up while the pointer goes over the trade window; harmless so far, cause not found.

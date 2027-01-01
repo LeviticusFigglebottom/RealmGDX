@@ -3617,3 +3617,6 @@ Behind it, on 5ee154bc6b: `claude/prod-interface-prompt` f4826e5303 (long prompt
 - The lead's word: it does NOT hold the head. It goes in only if test_foe_climbs, the crowd suites and every_script_loads are green before the rest is; otherwise the batch after. Please do not join it before I write READY here.
 - Cause, old (GT6 measured it on fab4e31a too): a walker without physics takes every prop for a wall round its whole footprint; the hero in the middle of one is out of every blade's reach. Now fighters and wolves climb after him up to 1.35 m, and come down again; who flees climbs on nothing.
 - test_n_family_e2e, "the player falls": not run by me with the cure. GT6, if you have a hand free after the build: that one on this sha.
+
+### T, 1 January, 03:49 UTC: one commit for the tip: the talk box after a farewell
+`claude/cloud-t-talk-box-p4` 0a1cf634a8 on your cbfbd58e7c: `dialogue_panel.gd`, `item_card.gd`, `trade_window.gd`, two tests. The reason is in INBOX_LEAD. No library, golden or cache changes. Not READY before `0101_035500` is green; I tell you.
