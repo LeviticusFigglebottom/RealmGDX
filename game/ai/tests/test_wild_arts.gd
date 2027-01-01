@@ -242,7 +242,24 @@ func _of_fire() -> void:
 	_ok(first.contains("fire") and first.contains("torch") and told[0] == 40 and told[1] == 0, "WA15 whoever tells of him tells of the fire, and truly (%d of 40; planted, without it: %d)" % told)
 	var land := FlatLand.new()
 	var burnt := GraveDress.lay_out(land, AT, 0.0, 7).filter(func(q: Array) -> bool: return (q[1] as Color).get_luminance() < 0.112)
-	_ok(burnt.size() > 60, "WA15 burnt grass and burnt-out torches lie about his grave (%d pieces)" % burnt.size())
+	_ok(burnt.size() >= 8, "WA15 burnt-out torches stand about his grave (%d pieces)" % burnt.size())
+	var cols := GraveDress.columns(AT, 0.0)
+	var buf := PackedFloat32Array()
+	for c: Vector2i in cols:
+		for n: float in [0.05, 0.9]:
+			buf.append_array([1, 0, 0, (c.x + 0.5) * 0.25, 0, 1, 0, 0, 0, 0, 1, (c.y + 0.5) * 0.25, 0.1, 0.2, 0.05, n])
+	var left := GroundCarpet.charred(buf, 16, cols, true)
+	var mid := [0, 0.0, 0.0]
+	var rim := [0, 0.0, 0.0]
+	for o in range(0, left.size(), 16):
+		var d := float(cols[Vector2i(floori(left[o + 3] * 4.0), floori(left[o + 11] * 4.0))])
+		var of: Array = mid if d < 0.4 else rim if d > 0.9 else []
+		if not of.is_empty():
+			of[0] += 1
+			of[1] += left[o + 5]
+			of[2] += left[o + 13]
+	_ok(cols.size() > 100 and left.size() < buf.size() and mid[0] > 0 and rim[0] > 0 and mid[1] / mid[0] < 0.5 and rim[1] / rim[0] > 0.7 and mid[2] / mid[0] < 0.03 and rim[2] / rim[0] > 0.12
+		and GroundCarpet.charred(buf, 16, {}, true).size() == buf.size(), "WA15 the grass there is thin, short and black, and green again outward (%d columns; middle %s, edge %s)" % [cols.size(), mid, rim])
 	land.free()
 
 
