@@ -51,11 +51,11 @@ func night_of() -> Dictionary:
 	for id: String in d:
 		out["n"] += 1
 		if String(d[id]["leaf"]) == "open":
-			(out["open"] as PackedStringArray).append(id)
+			out["open"].append(id)
 		if String(d[id]["why"]) == "night" or String(d[id]["why"]) == "someone_home":
 			out["homes"] += 1
 			if String(d[id]["leaf"]) != "bar":
-				(out["unbarred"] as PackedStringArray).append(id)
+				out["unbarred"].append(id)
 	return out
 
 
