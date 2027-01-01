@@ -1,7 +1,7 @@
-# Result 0101_041000_t-talk-box2-p4_gt3 (FINAL, 04:56 UTC, by GT3)
+# Result 0101_041000_t-talk-box2-p4_gt3 (FINAL, 04:58 UTC, by GT3)
 - branch: claude/cloud-t-talk-box-p4 @ 227f754bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**test_pages_after_load is GT3's, on 227f754bfa: red in one row of six, PG2.** The character page read "Health: 100 of 100" on its first opening and "You are soaked." when bound anew, so he got wet between the two readings; of the ten pages only that line differs. That looks like the weather of this run and not like the cards, which is a reading and not shown. Once more follows.
+**FINAL: test_pages_after_load on 227f754bfa swings: red once (PG2), then green, 6 of 6.** In the red run the character page read "Health: 100 of 100" first and "You are soaked." when bound anew: he got wet between the two readings. Nothing else differed in ten pages, so it goes with the weather of the moment and not with the cards; the test might compare without the weather's line.
 
 **test_pages_after_load: red (exit 1, SCRIPT ERROR 0).** 
 
