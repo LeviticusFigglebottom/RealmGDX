@@ -5,6 +5,7 @@ extends SceneTree
 ##        over neither the bars nor the quick bar, no word lost
 ##   PF2  what is said above it (the feedback line, a caption) steps up and does not lie on it, and steps down again after
 ##   PF3  a short prompt is one row, where it was
+##   PF5  the journal's card never stands across half a prompt: where they would meet, the prompt is not drawn while the card is up
 ##   PF4  planted: one row however long it is, and it runs over the bars or off the picture
 ##   godot --headless --path game --script res://tests/ui/test_prompt_fits.gd
 
@@ -109,7 +110,20 @@ func _go() -> void:
 		await h.settle(4)
 		var r := v.hud.ambient_panel_rects()
 		var up: Rect2 = r.get("action_feedback", Rect2())
-		h.ok(up.has_area() and low.has_area() and not up.grow(-1.0).intersects(r["context_prompt"]), "PF2 %s: the line above it lies clear of it (%d up)" % [tag2, roundi(low.position.y - up.position.y)])
+		h.ok(up.has_area() and low.has_area() and not up.grow(-1.0).intersects(r["context_prompt"]) and not up.grow(-1.0).intersects(r["compass_ribbon"]), "PF2 %s: the line above it lies clear of it and of the compass (%d up; %s %s %s)" % [tag2, roundi(low.position.y - up.position.y), r["compass_ribbon"], up, r["context_prompt"]])
+		var tc: Control = v.hud_orchestrator.task_card
+		tc.held = func() -> bool: return false
+		tc.tell("The Dry Mill", "Osric the miller has had no water since the steward shut the sluice. He asks you to speak for him.", "Speak to the lord's steward about the sluice.", &"begun")
+		for _i in 90:
+			await process_frame
+			if not tc.current().is_empty():
+				break
+		await h.settle(4)
+		var cuts: bool = tc.panel.get_global_rect().intersects(v.hud._prompt_panel.get_global_rect())
+		h.ok(not tc.current().is_empty() and (v.hud._prompt_panel.modulate.a == 0.0) == cuts, "PF5 %s: the journal's card is up, %s" % [tag2, "it would cut the prompt, which is not drawn" if cuts else "the prompt stands clear of it"])
+		tc.forget()
+		await h.settle(3)
+		h.ok(v.hud._prompt_panel.modulate.a == 1.0 and v.hud._prompt_panel.visible, "PF5 %s: the card is gone, the prompt is back" % tag2)
 		v.hud.show_prompt("")
 		await h.settle(3)
 		h.ok(LayoutT.prompt_over == 0.0, "PF2 %s: and comes down again" % tag2)
