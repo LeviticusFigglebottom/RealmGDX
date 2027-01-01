@@ -120,7 +120,7 @@
     "watch.gain": "%s will know who stood with it.",
     "watch.loss": "A beaten wall leaves a breach.",
     "watch.due_what": "they are over the works, as it goes now",
-    "watch.if_late": "Then the host has %s, and takes what it can carry.",
+    "watch.if_late": "If nobody stands with the watch, the host has %s and takes what it can carry.",
     "watch.over.raised": "The host has gone, and %s stands. The serjeant is still at the works.",
     "watch.over.yielded": "There is peace, and the host leaves %s. The serjeant is still at the works.",
     "watch.over.sacked": "They were over the works of %s. They took what they could carry, and went.",
