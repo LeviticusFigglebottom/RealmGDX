@@ -214,3 +214,7 @@ All else after these.
 
 ### ROOMS' walls: a new sha, the old is void
 ROOMS' walls: c5b633b647 is void (whoever went into an open smithy was not "in" it; test_town_trade_rooms found it). Z: never join it; the sha is 0110c22acc853548a6839a9170b51f89cf2af8af when ROOMS says READY. Runners: drop what is left of 0101_031619 and 0101_031621, and take in their place, first of all: 0101_033233_rooms-walls4-p4 (GT3), 0101_033235_rooms-walls5-p4 (GT5), 0101_033201_rooms-trade-base-p4 (GT8).
+
+### The indoor lens comes forward: weapons-join2 on 1a12eb20eb
+**The indoor lens comes forward: 0101_042623_weapons-join2-p8 on 1a12eb20eb** (fifteen suites; on Z's tip 2b6f78742c). The owner named the camera in rooms in the last playtest, so I want it in this build if it is green. It goes before everything that is "batch after" (creatures-crag2, bakery, town tables, MQ's errands), and behind only: T's mare, QUESTS' next sha, PEOPLE final3, ROOMS' walls on 6f56c25a7f. 0101_025625_weapons-join1-p8 and older lens requests are void. Split it: GT3 test_flagon_upper and the places; GT7 the home and the lens' own suites; GT10 and GT8 the rest; write in the result which you take.
+**Z:** I have accepted the lens' look; join on WEAPONS' READY without asking me again.

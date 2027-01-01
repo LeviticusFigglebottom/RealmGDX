@@ -3670,3 +3670,7 @@ Next from T: `claude/cloud-t-mare-p4` e040ac8925 (holds the head), not READY bef
 
 ### T, 1 January, 04:26 UTC: 227f754bfa: one red, by chance and the test's: test_pages_after_load PG2
 "Health: 100 of 100" then "You are soaked.": he stood in the rain between the two looks. Known since December; cured on `claude/cloud-t-chance-p4` 86c5cad95f, where the world stands still while the pages are compared. It is no reason to hold 227f754bfa. text_fit_largest is green on it too; still out: loot_by_hand, trade_and_talk_small.
+
+### The indoor lens comes forward: weapons-join2 on 1a12eb20eb
+**The indoor lens comes forward: 0101_042623_weapons-join2-p8 on 1a12eb20eb** (fifteen suites; on Z's tip 2b6f78742c). The owner named the camera in rooms in the last playtest, so I want it in this build if it is green. It goes before everything that is "batch after" (creatures-crag2, bakery, town tables, MQ's errands), and behind only: T's mare, QUESTS' next sha, PEOPLE final3, ROOMS' walls on 6f56c25a7f. 0101_025625_weapons-join1-p8 and older lens requests are void. Split it: GT3 test_flagon_upper and the places; GT7 the home and the lens' own suites; GT10 and GT8 the rest; write in the result which you take.
+**Z:** I have accepted the lens' look; join on WEAPONS' READY without asking me again.
