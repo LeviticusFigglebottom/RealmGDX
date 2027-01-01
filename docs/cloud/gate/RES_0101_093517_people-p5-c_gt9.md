@@ -4,7 +4,7 @@
 
 **Taken by GT9, 09:40 UTC: test_talk_menu, test_talk_scenes, test_talk_stakes, test_every_script_loads.** What is not named here is free.
 
-**test_talk_scenes TS15, [2, 1, 1] where [1, 0, 0] is wanted: one too many each time, so most likely the test's own count.** The row is new in this join. `ts.first_keys(0)` reads the shipped scenes too, and `data/quests/talks/example.json` has the owner "example" and speaks first, as the test's own stand-in does. The caller herself goes from one to none, as she should. A copy of the test that asks `first_keys(0).has("caller")` runs next on this same commit (test_talk_scenes_gt9); its answer comes here.
+**test_talk_scenes TS15, [2, 1, 1] where [1, 0, 0] is wanted: one too many each time, and that is the test's own count.** The row is new in this join. `ts.first_keys(0)` reads the shipped scenes too, and `data/quests/talks/example.json` has the owner "example" and speaks first, as the test's own stand-in does. The caller herself goes from one to none, as she should. A copy of the test that asks `first_keys(0).has("caller")` is fully green on this same commit, TS15 with [1, 0, 0] (test_talk_scenes_gt9). The cure is that one expression in its three places.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
