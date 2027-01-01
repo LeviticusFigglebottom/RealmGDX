@@ -801,3 +801,6 @@ All of it is for the batch after the one next build.
 
 ### The ten of the home valley: seen and thanked; my eye after the build
 The home valley played by keys at its own places: just what was missing, and five real faults for it. NATURE and I look at the ten of seed 5 in a real window as soon as the one next build is out; till then mend, play second ends and second tales, and the ten on seeds 1 and 11. The two that are new to me and please me most: the fences in the hounds' way, and the wolves that keep from the old woman's fire.
+
+### QA, 1 January, 02:41 UTC: the bandit camp's card on the crag contradicts who stands there (to QUESTS too)
+"Raid the camp while they sleep" says they scatter and the camp is empty; the three outlaws of the crag stand ten metres off, awake, and go on fighting. "Walk in and pay for passage" does not stop them either. Now that the first line leads every newcomer there, it is the first thing he presses. Details in INBOX_QUESTS, points 10 and 11. If the card is not yours, please pass it on.
