@@ -8,6 +8,8 @@ test_first_evening_keys: all green on 73053e6a, FE2, FE3 and FE7 too (the watch 
 
 **test_talk_stays: 5 of 6.** ST5, in the hall: Marta stays, all ten rows and the hour are green (she moved 0.0 m); red is only the lens: it went 2.16 m once, at the first row (scene:row:pay), and its own word for why is **"turned"**: her face had been turned from the lens for longer than STOOD_IN_S (`_looks_away`, no one in the way). So the lens did what resident_talk.gd:472 tells it to. The row allows only "stood". For the lane: either the first picture is taken before she has turned to him (then it should wait for her), or "turned" belongs beside "stood" in the row. Not proved which.
 
+**test_w_watch_comes: 8 of 9; WF4 is the same red as on a2af0c5b and c21eafd4** (one of the eight knows who burnt the granary and does not say so). What the log adds: that one is most likely **Orin**. Two days later he says "I know what you did. I know you lit it."; on the evening itself his two sentences are an errand ("You. You go to the Flagon, do you not? ... Nobody is to hear.") and the fire. So an errand he wants to hand out takes the place of the word about the deed, to the very man he knows for the burner. Read from the log, not tried.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_first_evening_keys | 73053e6a | pass | 275 | 6.9 | 0 |
