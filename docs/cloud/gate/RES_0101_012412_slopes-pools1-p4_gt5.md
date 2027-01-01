@@ -1,12 +1,13 @@
-# Result 0101_012412_slopes-pools1-p4_gt5 (partial, 17:19 UTC, by GT5; 1 of 2)
+# Result 0101_012412_slopes-pools1-p4_gt5 (FINAL, 17:22 UTC, by GT5; 2 of 2)
 - taken by GT5, 2027-01-01 17:09 UTC
 - branch: claude/prod-slopes-pools @ 803a49ee; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_region_pools | **red** (exit 5) | 205 | 3.2 | 0 | 0 |
+| test_region_landforms | PASS | 186 | 3.9 | 0 | 0 |
 
-Still to come: test_region_landforms
+
 
 ### test_region_pools: failing lines
 ```
