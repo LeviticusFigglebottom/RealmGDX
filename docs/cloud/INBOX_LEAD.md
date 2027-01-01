@@ -1698,3 +1698,6 @@ You asked for the talk menu by the mouse alone at the smallest window with the l
 - In the same commit, the trade window at its smallest: "Has 125 coppers to spend on you today" had no height and was not seen; "Damage" and "armour" broke inside the word at the largest letters. Both green after it. Everything else there goes by mouse alone.
 **FIN3, the mare:** in work; what I know so far comes within the hour. The test did not look at her, and the key goes by the look. But I found one way by which another person's step takes the key from her in the moment he presses, and am mending that.
 **FC9:** the test or the game is not known yet; it is next. **Address sanitizer:** green, 0 reports, on fd4e5e7851; the native sources are the same in cbfbd58e7c.
+
+### Z, 1 January, 05:12 UTC: the fire crew and the flame, tried together on the tip
+`claude/cloud-z-p4-fire` 3421ee5642 = `cloud-z-p4` cbfbd58e7c + SK's d285a9b34d + c689ab7564 put back. One clash, in `test_sk_magic_lich.gd`; I kept the tip's, SK's newer one comes with its branch. **I run on it here:** sk_house_burns, valley_fire_crew, matter_watch_moves, door_burn, sk_magic_core, _foes, _bodies (with the mended MB7), _bodies_keys, _town, magic_on_the_fallen, people_harm, monster_forms. Nobody else need run them. Green, it goes into the tip as one join; red, SK hears which row.
