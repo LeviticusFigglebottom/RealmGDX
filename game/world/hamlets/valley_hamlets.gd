@@ -226,6 +226,7 @@ func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int
 	if String(run["state"]) == "asked":
 		var g := HamletBook.goal(run)
 		at = goal_pos(lv, run)
+		_page(s.quest_log, slot, run)
 		s.quest_log.set_objective(slot, qid, HamletBook.objective(run, way_to(lv, at), WildEncounters.hour_of(lv)))
 		if String(g["who"]) == HamletBook.HANDS:
 			words = HamletBook.word("pin_hands", a.merged({"why": g["why"]}))
@@ -422,11 +423,6 @@ func _errand_done(lv: Node, slot: int, key: String, id: String, resp: Dictionary
 	out["lines"] = [{"who": int(resp.get("npc", 0)), "text": HamletBook.errand_text(e, "say"), "kind": "deed"}]
 	out["menu"] = (resp.get("menu", []) as Array).filter(func(m: Dictionary) -> bool: return String(m.get("id", "")) != ERRAND + id)
 	return out
-
-
-## The last word of the guided road: a village, the way there, and why anybody would go. "" where the country is closed.
-static func way_out(lv: Node) -> String:
-	return _words_of_nearest(lv, "out_there")
 
 
 static func _words_of_nearest(lv: Node, key: String) -> String:
@@ -749,6 +745,16 @@ func _journal(lv: Node, run: Dictionary) -> void:
 		_enter_journal(s, slot, run, _tick(s))
 	elif HamletBook.open(run):
 		s.quest_log.set_objective(slot, HamletBook.QUEST + String(run["hid"]), HamletBook.objective(run))
+		_page(s.quest_log, slot, run)
+
+
+## The journal's page of a matter: who spoke of it, and what he knows by now.
+static func _page(ql: PlayerQuestLog, slot: int, run: Dictionary) -> void:
+	var e := ql.accepted_entry(slot, HamletBook.QUEST + String(run["hid"]))
+	if not e.is_empty():
+		e["giver_name"] = HamletBook.asker(run)
+		e["notes"] = HamletBook.learnt(run)
+		ql.set_task(slot, String(e["quest_id"]), {"who": HamletBook.asker(run), "why": HamletBook.learnt(run).back()})      # why now: the last thing he has learnt
 
 
 static func _enter_journal(session: Object, slot: int, run: Dictionary, tick: int) -> void:
@@ -756,10 +762,9 @@ static func _enter_journal(session: Object, slot: int, run: Dictionary, tick: in
 	var ql: PlayerQuestLog = session.get(&"quest_log")
 	ql.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "story", "settlement_id": String(run["sid"]).to_int(),
 		"settlement_name": run["v"]["village"], "player_linked": true, "surfaces": {"title": HamletBook.word("journal", HamletBook.args(run)), "objective": HamletBook.objective(run),
-		"journal_full": HamletBook.word("seen", HamletBook.args(run))}, "clock": {"days_remaining": int(HamletBook.rule("asked_days"))}}, tick)
-	var breath := String(HamletBook.def(run)["breath"])
-	ql.set_task(slot, qid, {"who": String((run["people"].get(HamletBook.first_of(run), {}) as Dictionary).get("name", "")), "why": breath.left(1).to_upper() + breath.substr(1) + ".", "scale": PlayerQuestLog.SCALE_TOWN,
-		"due": tick / 1440 + int(HamletBook.rule("asked_days")), "if_late": HamletBook.word("if_late")})
+		"journal_full": HamletBook.learnt(run)[0]}, "clock": {"days_remaining": int(HamletBook.rule("asked_days"))}}, tick)
+	ql.set_task(slot, qid, {"scale": PlayerQuestLog.SCALE_TOWN, "due": tick / 1440 + int(HamletBook.rule("asked_days")), "if_late": HamletBook.word("if_late")})
+	_page(ql, slot, run)
 	ql.pin_quest(slot, qid)
 
 
