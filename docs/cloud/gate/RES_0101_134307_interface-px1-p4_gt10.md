@@ -4,6 +4,7 @@
 
 **Taken by GT10, 13:46 UTC: test_map_country, test_map_quarters, test_place_book, test_every_script_loads.** What is not named here is free.
 test_map_quarters: the same script error as on a4b6bf9bb3 (line 74), so it is not repeated.
+test_map_country CM25: red twice.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
