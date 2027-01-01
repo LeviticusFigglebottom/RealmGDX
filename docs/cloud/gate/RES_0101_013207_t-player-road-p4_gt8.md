@@ -1,4 +1,4 @@
-# Result 0101_013207_t-player-road-p4_gt8 (part, 3 to come, 02:20 UTC, by GT8)
+# Result 0101_013207_t-player-road-p4_gt8 (part, 3 to come, 02:21 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -46,5 +46,7 @@ W_COURT_SUMMARY: passed=22 failed=0 total=22
 
 **02:13 UTC: GT10 has test_take_over_anyone, first_look, own_past, news_asked_for and story_anchor_reach; GT8 keeps test_errands_walked, road_life_journey, w_court_live, w_lord_live, w_travel_live.**
 
-**test_errands_walked: red, EW1, no errand of three in three days** ([], six presses of E). What the run shows: at the hour of bed (18:00, both nights) he stands where the bed is asked for, and the HUD offers only "Talk to Marta Quillfeather", 2.1 m off and 30 degrees beside his look, twelve tries of twelve; "Ask for a bed for the night" comes only when she is gone (07:00). The night passes by the wait key instead, he never goes up to a room, and the goal still says "Ask Marta what is wrong" on day 3. **The first part is the game's and a player meets it: whoever stands at the bar beside Marta is not offered the bed.** Whether that alone costs the errands I have not tried. Green on deea9c3e, 76f07d4e and 4708d2d3 (MQ's branches, old beginning); `as_before` follows.
+**test_errands_walked: red with the new beginning AND with the old (REALM_TEST_AS_BEFORE=1), so not the hall.** The cause by reading: since QUESTS' first evening (c68e95696f) `ValleyErrands` gives nothing while the guided line is open, `if OrientationLine.holds(session, slot): return {}` "one worry at a time". In both runs the goal stands at "Ask Marta what is wrong" for all three days, so nobody has an errand for him and EW1 stays empty. That rule is meant; the test must end or decline the line first. On 76f07d4e the two lines were not there and it was green.
+
+**Beside it, seen only with the new beginning, and the game's:** at the hour of bed he stands where the bed is asked for and the HUD offers "Talk to Marta Quillfeather" (2.1 m, 30 degrees beside his look), 24 tries of 24 on two evenings; "Ask for a bed for the night" is there only when she is gone. The nights passed by the wait key. Whether Marta's own talk offers the bed I have not looked at.
 
