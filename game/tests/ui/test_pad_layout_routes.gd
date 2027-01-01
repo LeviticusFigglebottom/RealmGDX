@@ -227,7 +227,9 @@ func _over_a_card() -> void:
 	await _frames(2)
 	var talk: CanvasLayer = preload("res://dialogue/ui/dialogue_panel.gd").new()
 	root.add_child(talk)
-	talk.connect(&"choice_selected", func(_npc: int, id: String) -> void: got.append(id))
+	talk.connect(&"choice_selected", func(_npc: int, id: String) -> void:
+		got.append(id)
+		talk.call(&"close"))                 # (an answer takes the rows away; left standing they would be said again on the release)
 	talk.call(&"show_response", {"npc": 7, "speaker": "Marta", "lines": [{"text": "Words."}], "menu": [{"id": "news", "label": "News?"}, {"id": "farewell", "label": "Farewell."}]})
 	await _frames(6)
 	var on_talk := await _three_presses(got)
