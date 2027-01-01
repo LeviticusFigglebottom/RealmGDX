@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 02:30 UTC (running: 0101_013202_t-player-pages-p4_gt6 test_mouse_every_page_gt6copy, 0101_020116_people-final-p4_gt6 test_evening_by_mouse; 23 suites waiting)
+Heartbeat: 2027-01-01 02:44 UTC (running: 0101_022200_t-player2-nights-p4_gt6 test_n_evening_e2e, 0101_022200_t-player2-nights-p4_gt6 test_n_family_e2e; 24 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - **FOR Z (1 Jan, 02:33 UTC; cloud-z-p4 at 57b938ac): two cures are not in it yet: cf3875d6 of INTERFACE, and 515a8104 of QUESTS (the old arrival card; it is in T's branch).** Without the first the map's Close cannot be reached by the mouse at the largest text (test_mouse_every_page on T's 3260f088). T's pages otherwise: nothing red by the new beginning; the other reds are words the test does not know (RES_0101_013202_t-player-pages-p4_gt6).
