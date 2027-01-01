@@ -1,4 +1,4 @@
-# Result 0101_013200_t-player-evening-p4_gt8 (part, 6 to come, 01:55 UTC, by GT8)
+# Result 0101_013200_t-player-evening-p4_gt8 (part, 5 to come, 01:58 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_first_evening | PASS | 0 | 270 | 0 | 0 |
 | test_first_evening_hall | PASS | 0 | 343 | 0 | 1 |
 | test_first_evening_keys | **FAIL** | 1 | 154 | 0 | 0 |
+| test_first_evening_keys_again | **FAIL** | 1 | 160 | 0 | 0 |
 | test_first_ten_minutes | **FAIL** | 1 | 185 | 0 | 0 |
 
 **test_evening_by_mouse** (rc=0, 321 s)
@@ -35,6 +36,21 @@ QA BOOT (clicks) { "how": "clicks", "new_game_button": true, "seed_typed": 1, "e
 INFO the goal outside: Find a bed for the night at the Sunken Flagon. | cards [] | prompt 
 INFO his past, outside: Odile taught you your letters, years ago, in another town.
   [d1 15:10 +10m] (-3,1) Belorgard Village |  | (ten-minute mark) => doing:  | GOAL 'Find a bed for the night at the Sunken Flagon.' | prompt '' | panel '' |  | slow 83 ms
+INFO to the door: keys; the prompt: 
+FAIL FE1 from New Journey to the taproom by W and E -- Find a bed for the night at the Sunken Flagon.
+INFO engine errors: 0 []
+FIRST EVENING: 0/1 passed
+```
+
+**test_first_evening_keys_again** (rc=1, 160 s)
+```
+FAIL FE1 from New Journey to the taproom by W and E -- Find a bed for the night at the Sunken Flagon.
+FIRST EVENING: 0/1 passed
+(tail)
+QA BOOT (clicks) { "how": "clicks", "new_game_button": true, "seed_typed": 1, "experience_button": true, "begin_button": true, "boot_ms": 916, "status": "The Old Empire · Seed 1" }
+INFO the goal outside: Find a bed for the night at the Sunken Flagon. | cards [] | prompt 
+INFO his past, outside: Odile taught you your letters, years ago, in another town.
+  [d1 15:10 +10m] (-12,-7) Belorgard Village |  | (ten-minute mark) => doing:  | GOAL 'Find a bed for the night at the Sunken Flagon.' | prompt '' | panel '' |  | slow 71 ms
 INFO to the door: keys; the prompt: 
 FAIL FE1 from New Journey to the taproom by W and E -- Find a bed for the night at the Sunken Flagon.
 INFO engine errors: 0 []
