@@ -216,9 +216,9 @@ func _live() -> void:
 		"an honest keeper refuses and goes to the watch: a second charge; the hour brings the theft; one record", "%s | %s then %s, bounty %d -> %d" % [said3, str(told), _charges(), b3, law().bounty(slot)])
 
 	# ---- LS4: for sale after all; the assize without her ----
-	# Whoever has said no is not asked a second time that day (TalkMenu): the next one.
-	ValleyLawLife.pass_minutes(v, 1440)
-	await _morning()
+	# Whoever has said no is not asked a second time that day (TalkMenu). STAGED: the day is struck out of the menu's book, for in a real
+	# one the town would have talked, and the bench hears eight at most, with her or without.
+	(TalkMenu.of(v.session)._of(slot)["asked"] as Dictionary).clear()
 	_temper(kb, {HONEST: -100, GREEDY: 100})
 	var theft_ev := int(b.rec.event)
 	var talked4 := await _word_with(kb)
