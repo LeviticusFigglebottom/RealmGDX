@@ -1260,7 +1260,7 @@
       "id": "opportunity",
       "core_index": 13,
       "contract_requested": true,
-      "fun": "Not every hook is a chore. A treasure rumour, a contest with a prize ram, an unexplored ruin, a pilgrimage, a bounty on a named beast: Daggerfall-style wonder and greed. The player chooses to chase it; nobody suffers if they don't, but someone else might get there first.",
+      "fun": "Not every hook is a chore. A treasure rumour, a contest with a prize ram, an unexplored ruin, a pilgrimage, a bounty on a named beast: old-fashioned wonder and greed. The player chooses to chase it; nobody suffers if they don't, but someone else might get there first.",
       "subkinds": {
         "treasure_rumour": {
           "from": "an Item whose holder is a dungeon Site or a dead Person with no heir (lost_item predicate without an owner of record) + a living Person who knows (Info row)",

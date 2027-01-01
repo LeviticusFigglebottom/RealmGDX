@@ -1,7 +1,7 @@
 {
   "format": "realm-dialogue/1",
   "kind": "topics",
-  "doc": "Daggerfall-style topic menu (GAME_PLAN 4.9). Each topic says when it is offered, where its facts come from, and which symbols realise it. Every answer is assembled from live state, so the menu is the same everywhere but the answers never are (P4). Topics the speaker cannot answer still answer - with a characterful refusal or a redirect to someone who can (a real person, which is a hook).",
+  "doc": "The topic menu (GAME_PLAN 4.9). Each topic says when it is offered, where its facts come from, and which symbols realise it. Every answer is assembled from live state, so the menu is the same everywhere but the answers never are (P4). Topics the speaker cannot answer still answer - with a characterful refusal or a redirect to someone who can (a real person, which is a hook).",
   "conversation_flow": {
     "open": [
       "greet",

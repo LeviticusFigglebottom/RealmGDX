@@ -653,7 +653,7 @@ func _render_ui() -> void:
 	top_row.add_child(spacer)
 	var base_date_lbl := _ChronicleFormat.format_date_short(String(sc.get("baseline_date", "")), int(sc.get("baseline_tick", -1)))
 	var end_date_lbl := _ChronicleFormat.format_date_short(String(plr.get("date", "")), int(plr.get("tick", -1)))
-	top_row.add_child(_lbl(ScreenWords.w("worldline.seed_d", {"preset": String(sc.get("preset", "")), "seed": int(sc.get("seed", 1)), "base_date_lbl": base_date_lbl, "end_date_lbl": end_date_lbl, "forward_days": int(sc.get("forward_days", 0))}), 14, Color("#9eb4d6")))
+	top_row.add_child(_lbl(ScreenWords.w("worldline.seed_d", {"preset": JourneyRules.world_name(String(sc.get("preset", ""))), "seed": int(sc.get("seed", 1)), "base_date_lbl": base_date_lbl, "end_date_lbl": end_date_lbl, "forward_days": int(sc.get("forward_days", 0))}), 14, Color("#9eb4d6")))
 
 	var sub_row := HBoxContainer.new()
 	sub_row.add_theme_constant_override(&"separation", 16)

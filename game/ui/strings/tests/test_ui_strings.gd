@@ -54,6 +54,7 @@ func _initialize() -> void:
 	_test_audit_negative_controls(scratch_dir)
 	_test_multi_instance_isolation(scratch_dir)
 	_test_static_hygiene()
+	_test_other_games_names()
 
 	_clear_dir(scratch_dir)
 	_check(not DirAccess.dir_exists_absolute(scratch_dir), "teardown.scratch_dir_removed")
@@ -649,3 +650,57 @@ func _test_static_hygiene() -> void:
 	_check(ser_hits == 0, "static.zero_var_to_bytes_or_store_var", "hits=%d" % ser_hits)
 	_check(sing_hits == 0, "static.zero_player_singleton", "hits=%d" % sing_hits)
 	_check(static_var_hits == 0, "static.zero_static_mutable_var", "hits=%d" % static_var_hits)
+
+
+const OTHER_GAMES := ["daggerfall", "morrowind", "skyrim", "minecraft", "mount & blade", "baldur", "souls-like"]
+## The one id that holds such a name: saves and mods file a world under it, so it stays; its card says "The Wide Country".
+const FILED_UNDER := "daggerfall_classic"
+
+
+## Another game's name is never read here: not in the string table, not in any text of data/, not where a world or a save
+## is named by what it is filed under.
+func _test_other_games_names() -> void:
+	var bad: Array[String] = []
+	_names_in_dir(ProjectSettings.globalize_path("res://ui/strings"), bad)
+	_names_in_dir(DataRoot.dir(), bad)
+	_check(bad.is_empty(), "names.no_other_game", str(bad.slice(0, 6)))
+	var planted: Array[String] = []
+	_names_in({"doc": "A Skyrim-like one", "label": FILED_UNDER, "id": FILED_UNDER}, "planted", planted)
+	_check(planted.size() == 2, "names.planted", str(planted))
+	for pid: String in M6SchemaConfig.CANONICAL_PRESET_ORDER:
+		var said := JourneyRules.world_name(pid) + JourneyRules.place_line("Tolmerton (%s)" % pid)
+		_check(said.ends_with("Tolmerton") and said.length() > 12 and not said.contains("_") and not _named(said), "names.world", said)
+	_check(JourneyRules.world_name(FILED_UNDER) == "The Wide Country", "names.wide_country", JourneyRules.world_name(FILED_UNDER))
+
+
+func _named(text: String) -> bool:
+	var low := text.to_lower()
+	return OTHER_GAMES.any(func(g: String) -> bool: return low.contains(g))
+
+
+func _names_in(v: Variant, at: String, bad: Array[String]) -> void:
+	if v is Dictionary:
+		for k: Variant in v:
+			var key := String(k)
+			var what: Variant = v[k]
+			if what is String and key in ["label", "pitch", "name"] and _named(what):
+				bad.append("%s.%s" % [at, key])
+			elif what is String and _named((what as String).replace(FILED_UNDER, "")):
+				bad.append("%s.%s" % [at, key])
+			elif not (what is String):
+				_names_in(what, "%s.%s" % [at, key], bad)
+	elif v is Array:
+		for what: Variant in v:
+			if what is String and _named((what as String).replace(FILED_UNDER, "")):
+				bad.append(at)
+			elif not (what is String):
+				_names_in(what, at, bad)
+
+
+func _names_in_dir(dir: String, bad: Array[String]) -> void:
+	for f: String in DirAccess.get_files_at(dir):
+		if f.ends_with(".json"):
+			_names_in(JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(f))), f, bad)
+	for d: String in DirAccess.get_directories_at(dir):
+		if d != "tests":
+			_names_in_dir(dir.path_join(d), bad)

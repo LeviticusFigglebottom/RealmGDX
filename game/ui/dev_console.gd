@@ -869,10 +869,10 @@ func _cmd_status(args: Array[String], _c: DevConsole) -> Dictionary:
 		data["tick"] = tick
 		data["calendar"] = cal
 		data["active_slots"] = slot_ids
-		lines.append("World: %s (seed 0x%s, preset=%s, ironman=%s)" % [
+		lines.append("World: %s (seed 0x%s, world=%s, ironman=%s)" % [
 			session.world_id,
 			RealmRng.to_hex64(session.world_seed),
-			session.preset_name,
+			JourneyRules.world_name(session.preset_name),
 			"true" if session.ironman else "false",
 		])
 		lines.append("Chronicle: ready=%s | tick=%d (%s, Year %d %s %s %s)" % [

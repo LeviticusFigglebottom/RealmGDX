@@ -935,7 +935,7 @@ func save_slot_cards() -> Array:
 		var iron := bool(s.get("ironman", false))
 		var serial := int(s.get("serial", 0))
 		var tick := int(s.get("tick", 0))
-		var lbl := String(s.get("label", "")).strip_edges()
+		var lbl := JourneyRules.place_line(String(s.get("label", "")))
 		var has_bak := bool(s.get("has_backup", false))
 		var kind_tag := _save_kind_label(skind, iron)
 

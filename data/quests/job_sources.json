@@ -1,7 +1,7 @@
 {
   "format": "realm-quest-job-sources",
   "schema_version": 1,
-  "doc": "Daggerfall-style job sources (GAME_PLAN 4.8). Every job is backed by a real Situation; a source is just a place and a voice that collects Situations matching its filter and offers them. No job is invented without a Situation. If a source has nothing to offer, it says so in character ('quiet week') and the director may be nudged (director.json).",
+  "doc": "Job sources (GAME_PLAN 4.8). Every job is backed by a real Situation; a source is just a place and a voice that collects Situations matching its filter and offers them. No job is invented without a Situation. If a source has nothing to offer, it says so in character ('quiet week') and the director may be nudged (director.json).",
   "sources": [
     {
       "id": "notice_board",

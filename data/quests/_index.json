@@ -37,7 +37,7 @@
     },
     {
       "file": "job_sources.json",
-      "doc": "Daggerfall-style job sources (guild contracts, temple duties, noble commissions, bounty posts, desperate strangers); all Situation-backed."
+      "doc": "Job sources (guild contracts, temple duties, noble commissions, bounty posts, desperate strangers); all Situation-backed."
     },
     {
       "file": "director.json",

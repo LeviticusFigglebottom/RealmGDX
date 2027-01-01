@@ -17,7 +17,7 @@
   "rounding": "frames are rounded half away from zero after multiplying (GDScript roundi)",
   "profiles": {
     "tp": {
-      "label": "Third person (Souls-like)",
+      "label": "Third person",
       "windup_cancel": "family table",
       "stamina_model": "every swing costs",
       "movement": "planted with lunge in ACTIVE",
@@ -30,7 +30,7 @@
       "block_arc_cos": 0.5
     },
     "fp": {
-      "label": "First person (Skyrim-like)",
+      "label": "First person",
       "windup_cancel": "any frame into block or dodge",
       "stamina_model": "light almost free, heavy costly",
       "movement": "walk while swinging, no lunge",

@@ -2889,7 +2889,7 @@
         "combat",
         "ui"
       ],
-      "doc": "simple = Barony/Minecraft immediacy (tap light, hold heavy, block, dodge, shove). directional = Mount & Blade swings from mouse direction. Weapon families, stances and timings are shared.",
+      "doc": "simple = at once (tap light, hold heavy, block, dodge, shove). directional = the swing comes from the mouse's direction. Weapon families, stances and timings are shared.",
       "options": [
         "simple",
         "directional",
@@ -4881,7 +4881,7 @@
         "magic",
         "ui"
       ],
-      "doc": "Daggerfall-style spell composer: free, only with a tutor, or off.",
+      "doc": "The spell composer: free, only with a tutor, or off.",
       "options": [
         "free",
         "tutor_only",

@@ -80,7 +80,7 @@
   "observation": "watching an NPC cast the same spell 3 times reveals its glyph recipe in the journal if you know its substance (P3: you see it, you can learn it)"
  },
  "glyphs": {
-  "doc": "Spellmaking is Daggerfall-style: substances, forms and modifiers are separate glyphs. A spell is any known combination your rank allows; named spells in spells.json are the curated catalogue NPCs use and tutors sell.",
+  "doc": "Spellmaking is free composing: substances, forms and modifiers are separate glyphs. A spell is any known combination your rank allows; named spells in spells.json are the curated catalogue NPCs use and tutors sell.",
   "start": "new characters start with one substance glyph (from background) plus touch and bolt",
   "composer_site": "a writing desk, a guild library, a shrine of the school, or any campfire for rank 3+",
   "compose_time_game_min": 30,

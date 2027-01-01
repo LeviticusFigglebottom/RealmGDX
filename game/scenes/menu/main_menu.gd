@@ -2317,9 +2317,7 @@ static func _valley_map_in(v: Variant, depth: int) -> Dictionary:
 ## A save's label as a player reads it: the place, without the preset or trigger id an autosave files it under
 ## ("Galormar (old_empire)" is Galormar).
 static func place_line(label: String) -> String:
-	var re := RegEx.new()
-	re.compile("\\s*\\((?:[a-z0-9_]+|Autosave)\\)\\s*$")
-	return re.sub(label.strip_edges(), "")
+	return JourneyRules.place_line(label)
 
 
 func _refresh_title_card() -> void:

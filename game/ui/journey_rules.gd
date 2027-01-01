@@ -25,6 +25,20 @@ static func realm_name(label: String, overrides: Dictionary, way: Dictionary) ->
 	return Words.w("menu.realm.custom", {"realm": label}) if changed_count(overrides, way) > 0 else label
 
 
+## The world a journey was begun in, as its card names it; never the id it is filed under.
+static func world_name(preset: String) -> String:
+	var said := String(schema().get_preset(preset).get("label", ""))
+	return said if said != "" else M6SchemaConfig.option_label(preset)
+
+
+## A save's label as a player reads it: the place, without the world's or the trigger's id it was filed under
+## ("Galormar (old_empire)" is Galormar).
+static func place_line(label: String) -> String:
+	var re := RegEx.new()
+	re.compile("\\s*\\((?:[a-z0-9_]+|Autosave)\\)\\s*$")
+	return re.sub(label.strip_edges(), "")
+
+
 static func changed_count(overrides: Dictionary, way: Dictionary) -> int:
 	var n := 0
 	for key: String in overrides:

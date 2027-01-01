@@ -6,7 +6,7 @@
   "knob": "combat.style",
   "modes": {
     "simple": {
-      "pitch": "Barony / Minecraft immediacy: click to hit, hold to hit hard, right-click to block.",
+      "pitch": "Quick and direct: click to hit, hold to hit hard, right-click to block.",
       "bindings": {
         "attack_tap": "LMB tap: next light in the family chain",
         "attack_hold": "LMB hold > 0.22 s: family heavy",
@@ -37,7 +37,7 @@
       }
     },
     "directional": {
-      "pitch": "Mount & Blade: the direction of the mouse in the 0.15 s before the click picks the swing; blocks must match.",
+      "pitch": "The side is yours: the direction of the mouse in the 0.15 s before the click picks the swing; blocks must match.",
       "bindings": {
         "attack": "LMB; mouse right/left/up/down in the last 0.15 s = right/left/overhead/thrust",
         "attack_hold": "hold > 0.22 s = heavy in that direction",

@@ -5,7 +5,7 @@
   "core_files": [
     {"file": "context.json", "doc": "The context contract: every variable the text realiser may read, the predicate language for `when`, and the expansion syntax."},
     {"file": "voice.json", "doc": "How the 8 traits, mood, opinion, role, quirks and place colour line choice (tag weights) and surface transforms (hedges, stutters, oaths)."},
-    {"file": "topics.json", "doc": "The Daggerfall-style topic menu: availability, data sources, entry symbols, follow-ups (incl. 'Why?')."},
+    {"file": "topics.json", "doc": "The topic menu: availability, data sources, entry symbols, follow-ups (incl. 'Why?')."},
     {"file": "attitudes.json", "doc": "Charm / threaten / bribe / lie / plead / gift and the haggling model: checks, trait judgement, Deeds emitted, response symbols."},
     {"file": "deed_surfacing.json", "doc": "How Info rows about the player's deeds become lines: freshness ladder, hop framing, confidence hedges, distortion operators, trait judgement table, mention rules."},
     {"file": "barks.json", "doc": "Ambient bark triggers (fire, crime, weather, combat, crowds, morphology...), cooldowns and the symbols they expand."},

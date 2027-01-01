@@ -558,7 +558,7 @@ Prevalence, schools, NPC casters, legality, backlash, surges.
 | `magic.cost_scale` | float | 0.25..3.0 (tested 0.5..2.0) | `1.0` | advanced | magic | - | Global Will cost (a difficulty lever). |
 | `magic.will_regen` | float | 0.25..4.0 | `1.0` | advanced | magic, player | - | Will regeneration multiplier. |
 | `magic.learning_speed` | float | 0.25..4.0 | `1.0` | advanced | magic, player | - | Practice and lesson gains. |
-| `magic.spellmaking` | enum | free \| tutor_only \| off | `"free"` | advanced | magic, ui | - | Daggerfall-style spell composer: free, only with a tutor, or off. |
+| `magic.spellmaking` | enum | free \| tutor_only \| off | `"free"` | advanced | magic, ui | - | The spell composer: free, only with a tutor, or off. |
 | `magic.mind_spells` | bool |  | `true` | advanced | magic, chronicle.people | - | Mind magic allowed (school mind, M9+). |
 | `magic.profane` | bool |  | `true` | advanced | magic, chronicle.people | - | Profane modifier and necromancy allowed. |
 | `magic.lore_density` | float | 0.0..3.0 | `1.0` | advanced | magic, chronicle.people, content.loot | magic.lore | Tomes, tutors and shrine glyphs (scales magic.lore / MAG_Lore). |
@@ -573,7 +573,7 @@ Style (simple/directional), difficulty, permadeath, destruction.
 
 | Key | Type | Range / options | Default | Tier | Read by | RNG streams | Description |
 |---|---|---|---|---|---|---|---|
-| `combat.style` | enum | simple \| directional \| ~~arcade~~ | `"simple"` | basic | combat, ui | combat.local | simple = Barony/Minecraft immediacy (tap light, hold heavy, block, dodge, shove). directional = Mount & Blade swings from mouse direction. Weapon families, stances and timings are shared. **[owner #6]** *(live)* *(scope: player)* |
+| `combat.style` | enum | simple \| directional \| ~~arcade~~ | `"simple"` | basic | combat, ui | combat.local | simple = at once (tap light, hold heavy, block, dodge, shove). directional = the swing comes from the mouse's direction. Weapon families, stances and timings are shared. **[owner #6]** *(live)* *(scope: player)* |
 | `combat.directional_assist` | float | 0.0..1.0 | `0.5` | advanced | combat | - | Directional style only: snap-to-best-direction assist. **[owner #6]** *(live)* *(scope: player)* |
 | `combat.friendly_fire` | enum | off \| reduced \| full | `"reduced"` | advanced | combat, magic | - | Damage to allies. |
 | `combat.permadeath` | bool |  | `false` | basic | player, ui | combat.defeat | Off (default): defeat becomes a situation (robbed, in debt, captured, rescued). On: death ends the character. **[owner #5]** |
