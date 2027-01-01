@@ -1,6 +1,6 @@
 # Result 0101_idle_z-2b_gt10 (part, 10 to come, by GT10)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **38 suites green, 1 red at the first run, 10 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 16
+- **38 suites green, 2 red at the first run, 10 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 16
 
 1 name(s) not on the commit asked, not run.
 
@@ -61,6 +61,7 @@ The probe_reach rows are walks, no verdict: their lines are printed whole below.
 | test_foe_ford | c8fdc7b2 | pass | 48 | 3.6 | 0 |
 | test_trade_window | c8fdc7b2 | pass | 68 | 3.7 | 0 |
 | test_stall_window | c8fdc7b2 | **NOT RUN** | 0 |  | 0 |
+| test_mouse_business | c8fdc7b2 | **FAIL** rc=1 | 213 | 5.0 | 0 |
 
 **test_leaving_early** @ c8fdc7b2 (rc=1, 767 s)
 ```
@@ -721,4 +722,9 @@ WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for deta
 **test_stall_window** @ c8fdc7b2 (rc=-2, 0 s)
 ```
 no such suite on this commit
+```
+
+**test_mouse_business** @ c8fdc7b2 (rc=1, 213 s)
+```
+  FAIL: MB7 farewell by a click ends the talk not there
 ```
