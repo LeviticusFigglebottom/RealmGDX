@@ -1,10 +1,10 @@
-# Result 0101_100432_quests-after5_gt4 (part, 10:13 UTC, 2 to come)
+# Result 0101_100432_quests-after5_gt4 (part, 10:16 UTC, 2 to come)
 - branch: claude/prod-quests-after; run on 44d5866a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
-**test_z_one_on_the_way on 44d5866a: 8 of 10.**
-- **OW7** reads [false, true, true, true], wanted [false, true, false, false]. By the code it is the new row itself: `_fh().met = kept` hands over the same dictionary, `pick()` writes the door he has just met into it, and from then on it answers as one already met, looking past it and with the planted fault too. `kept.duplicate()` in both places should do; that runs here now, until then it is a reading.
-- **OW3** is older and the suite's: the walk is right, but no great story stands by the way any more in the first evening (GT4, 0101_032503).
+**The door that answers works. test_z_one_on_the_way on 44d5866a has two red rows, both the suite's own.**
+- **OW7, proven: green in my copy with one word more** ([false, true, false, false], as wanted). `_fh().met = kept` hands over the same dictionary, `pick()` writes the door he has just met into it, and from then on it answers as one already met. **Cure:** in `says`, `_fh().met = kept.duplicate()`, and the same line once before the first reading.
+- **OW3** is older: the walk is right (["stray hound", "companion comp_alden"]), but no great story stands by the way any more in the first evening (GT4, 0101_032503).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
