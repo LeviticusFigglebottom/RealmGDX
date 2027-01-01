@@ -112,6 +112,8 @@ $godotSuites = @(
     @{ Name = "test_boles"; Script = "res://world/nature/tests/test_boles.gd" },
     @{ Name = "test_rock_body"; Script = "res://world/nature/tests/test_rock_body.gd" },
     @{ Name = "test_falls_rim"; Script = "res://world/nature/tests/test_falls_rim.gd" },
+    @{ Name = "test_noise_seams"; Script = "res://world/grammar/tests/test_noise_seams.gd" },
+    @{ Name = "test_old_ground"; Script = "res://world/grammar/tests/test_old_ground.gd" },
     @{ Name = "test_falls_footing"; Script = "res://world/nature/tests/test_falls_footing.gd" },
     @{ Name = "test_work_free"; Script = "res://actors/player/tests/test_work_free.gd" },
     @{ Name = "test_work_free_notch"; Script = "res://actors/player/tests/test_work_free_notch.gd" },

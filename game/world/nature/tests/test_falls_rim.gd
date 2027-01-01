@@ -13,6 +13,12 @@ extends SceneTree
 ##   FR5 where the beds go into the ground at the cliff's foot something has fallen (FallsRock._rubble): two thirds of that seam has a stone
 ##       within 0.8 m, every stone lies on the ground, none stands in the sheet's way. Planted: every eighth stone only; all of them a metre up
 ##   FR7 the cliff's foot is rock down into the pool: no gravel and no silt lies on it out of the water. Planted: the ground as it was
+##   FR8 the rock does not stand out of the falls' sheet in teeth at the foot of its drops. Planted: the sheet as it ran at its right side
+##   FR9 on the shelf before the pool there is turf, and grass and plants stand on it. Planted: all of it rock, as it was; turf that the
+##       falls' pads keep bare
+##   FR10 no cell of the pool's bank stands as a step over its neighbour, its sides raw earth. Planted: the bank as the pads cut it
+##       And the pool runs on to where that bank rises out of it. Planted: to the last square whose step lies under it
+##   FR11 the falls' sheet is drawn from the river down to the pool, so nothing behind a lip lies over the water before it. Planted: by columns
 ## What the row was before (until 30 December): more than 60 places where turf lies LEVEL with wet rock, three quarters of them dressed, and in
 ## FR2 more than 30 things new in ground 4. Its numbers: the cliff in blocks 113 places, 113 dressed, 74 new things (green); the grown rock
 ## 0 places, 0 things (red), for there turf and rock lie in one slope and no such place is left. So the line is now every border between turf
@@ -225,6 +231,104 @@ func _fallen(nodes: PackedFloat32Array, tops: PackedFloat32Array, stones: Array,
 	return [float(near) / maxf(float(seam), 1.0), off, wet, seam]
 
 
+## Triangles of a layer that begin more than a metre behind the foremost drawn before them (each row wavers by less).
+static func _back(ix: PackedInt32Array, at: PackedVector3Array) -> int:
+	var n := 0
+	var front := -INF
+	for t in range(0, ix.size(), 3):
+		n += int(at[ix[t]].z < front - 1.0)
+		front = maxf(front, at[ix[t]].z)
+	return n
+
+
+## Squares of half a metre by the pool that are told dry though their ground, as drawn, lies under its water and water stands beside them.
+static func _short_water(o: VoxelOverworld, f: VoxelTerrainField) -> Array:
+	var out: Array = []
+	for lj in range(int((-165.0 - f.z0) * 2.0), int((-150.0 - f.z0) * 2.0)):
+		for li in range(int((-104.0 - f.x0) * 2.0), int((-64.0 - f.x0) * 2.0)):
+			if not f.shelf_grows(f.x0 + (li + 0.5) * 0.5, f.z0 + (lj + 0.5) * 0.5) or o._water_top(li, lj) > -999.0 or VoxelOverworld.drawn_low(f, li, lj) > f.water_level - 0.05:
+				continue
+			for n: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if absf(o._water_top(li + n.x, lj + n.y) - f.water_level) < 0.01:
+					out.append(Vector2(f.x0 + (li + 0.5) * 0.5, f.z0 + (lj + 0.5) * 0.5))
+					break
+	return out
+
+
+## The cells of the pool's bank, a metre and a half over and under the water, that keep their own level beside a lower one.
+static func _stairs(f: VoxelTerrainField) -> Array:
+	var out: Array = []
+	for cj in range(int((-165.0 - f.z0) * F.INV_CELL), int((-150.0 - f.z0) * F.INV_CELL)):
+		for ci in range(int((-104.0 - f.x0) * F.INV_CELL), int((-64.0 - f.x0) * F.INV_CELL)):
+			if f.cell_r(ci, cj) != F.LIES_STEPPED:
+				continue
+			var h := f.cell_h(ci, cj) * F.CELL
+			if absf(h - f.water_level) > 1.5 or f.road_edge_at(f.x0 + (ci + 0.5) * F.CELL, f.z0 + (cj + 0.5) * F.CELL) < 0.9:
+				continue
+			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if f.cell_h(ci + o.x, cj + o.y) * F.CELL < h - 0.2:
+					out.append(Vector3(f.x0 + (ci + 0.5) * F.CELL, snappedf(h - f.water_level, 0.01), f.z0 + (cj + 0.5) * F.CELL))
+					break
+	return out
+
+
+## Places of the sheet (m), out of its thinning edges, where the ground stands over it and is no wall of the channel.
+func _teeth(o: VoxelOverworld, f: VoxelTerrainField) -> PackedVector3Array:
+	var made: Array = [null]
+	o._falls_task(made)
+	var v: PackedVector3Array = made[0][Mesh.ARRAY_VERTEX]
+	var c: PackedColorArray = made[0][Mesh.ARRAY_COLOR]
+	var out := PackedVector3Array()
+	for k in v.size():
+		var p := v[k]
+		if c[k].a > 0.5 or c[k].b < 0.3 or p.x > VoxelOverworld.FALLS_X1 or p.z < VoxelOverworld.FALLS_TOP_Z:
+			continue
+		var over := f.surface_at(p.x, p.z) - p.y
+		if over > 0.1 and over < 3.0:
+			out.append(Vector3(p.x, snappedf(over, 0.01), p.z))
+	return out
+
+
+## [cells that bear turf, all cells] of the shelf before the pool, out of the water: of those that were bare rock in `bald`.
+func _on_shelf(f: VoxelTerrainField, bald: VoxelTerrainField) -> Array:
+	var green := 0
+	var all := 0
+	var turf := ["open", "lush", "dry", "verge", "forest"]
+	for j in 44:
+		for i in 192:
+			var x := ValleyLandscapeBuilder.WATERFALL_CENTER.x - 23.9 + float(i) * 0.25
+			var z := ValleyLandscapeBuilder.FALLS_POOL_Z + 2.1 + float(j) * 0.25
+			if z > -148.1 or f.surface_at(x, z) < f.water_level + 0.3:
+				continue
+			var ci := int(floor((x - f.x0) * 4.0))
+			var cj := int(floor((z - f.z0) * 4.0))
+			if G.habitat(bald.cell_m(ci, cj) >> 2, 99.0) in turf:
+				continue
+			all += 1
+			green += int(G.habitat(f.cell_m(ci, cj) >> 2, 99.0) in turf)
+	return [green, all]
+
+
+## The grass and plants the carpet sets where that shelf was bare rock.
+func _grow_on_shelf(lv: LivingValley, f: VoxelTerrainField, bald: VoxelTerrainField) -> int:
+	var cp := G.new()
+	cp.setup(lv.world.overworld, lv.world.region, lv.world.region.seed_val, "", 1.0)
+	var n := 0
+	for ring: String in ["near", "mid"]:
+		for cz in range(-21, -18):
+			for cx in range(-14, -7):
+				var got := cp.cell_plants(ring, Vector2i(cx, cz), f, true, 1.0)
+				for kind: String in got:
+					if kind.begins_with("fly_") or kind == G.SHAFT:
+						continue
+					var a: PackedFloat32Array = got[kind]
+					for k in range(0, a.size(), FROM):
+						n += int(F._pool_shore(a[k + 3], a[k + 11]) and a[k + 7] > f.water_level + 0.3 and bald.mat_at(a[k + 3], a[k + 11]) in [F.Mat.ROCK, F.Mat.WET, F.Mat.MOSS, F.Mat.SCREE])
+	cp._exit_tree()                            # (never in the tree: its workers are waited for)
+	cp.free()
+	return n
+
+
 func _loose(f: VoxelTerrainField) -> int:
 	var n := 0
 	for j in 24:
@@ -266,6 +370,41 @@ func _run() -> void:
 	was.prepare(1)
 	var loose_was := _loose(was.voxel_field)
 	F.rock_foot = true
+	F.green_shelf = false
+	var bald := ValleyLandscapeBuilder.new()
+	bald.prepare(1)
+	var shelf := _on_shelf(f, bald.voxel_field)
+	var shelf_was := _on_shelf(bald.voxel_field, bald.voxel_field)
+	var kept := _grow_on_shelf(lv, f, bald.voxel_field)          # (turf, but the pads keep it bare)
+	F.green_shelf = true
+	var grow := _grow_on_shelf(lv, f, bald.voxel_field)
+	_ok(grow > 500 and kept * 3 < grow, "FR9 %d plants and tufts on it; planted, kept bare by the falls' pads as it was: %d" % [grow, kept])
+	_ok(shelf[0] * 4 > shelf[1] and shelf[0] * 10 < shelf[1] * 9 and shelf_was[0] * 4 < shelf[1], "FR9 turf on %d of the %d cells of the shelf before the pool that were bare rock; planted, as it was: %d" % [shelf[0], shelf[1], shelf_was[0]])
+	F.soft_pads = false
+	var hard := ValleyLandscapeBuilder.new()
+	hard.prepare(1)
+	var stairs_was := _stairs(hard.voxel_field)
+	var short_was := _short_water(lv.world.overworld, f)
+	F.soft_pads = true
+	var short := _short_water(lv.world.overworld, f)
+	_ok(short.is_empty() and short_was.size() > 5, "FR10 at %d places the pool ends before its bank rises out of it %s; planted, by the steps, as it was: %d %s" % [short.size(), short.slice(0, 12), short_was.size(), short_was.slice(0, 12)])
+	var stairs := _stairs(f)
+	_ok(stairs.is_empty() and stairs_was.size() > 20, "FR10 %d cells of the pool's bank stand as steps with sides of raw earth %s; planted, as it was: %d %s" % [stairs.size(), stairs.slice(0, 12), stairs_was.size(), stairs_was.slice(0, 12)])
+	var sheet: Array = [[]]
+	lv.world.overworld._falls_task(sheet)
+	var ix: PackedInt32Array = sheet[0][Mesh.ARRAY_INDEX]
+	var at: PackedVector3Array = sheet[0][Mesh.ARRAY_VERTEX]
+	var columns := PackedInt32Array()            # as it was: the same triangles sorted by column
+	var tri := range(0, ix.size() / 2, 3)
+	tri.sort_custom(func(a: int, b: int) -> bool: return at[ix[a]].x < at[ix[b]].x or (at[ix[a]].x == at[ix[b]].x and a < b))
+	for t: int in tri:
+		columns.append_array(ix.slice(t, t + 3))
+	_ok(ix.size() > 600 and _back(ix.slice(0, ix.size() / 2), at) == 0 and _back(columns, at) > 20, "FR11 the sheet is drawn from the back to the front: %d of %d triangles lie behind what was drawn before them; planted, column by column: %d" % [_back(ix.slice(0, ix.size() / 2), at), ix.size() / 6, _back(columns, at)])
+	var teeth := _teeth(lv.world.overworld, f)
+	VoxelOverworld.sheet_rides = false
+	var teeth_was := _teeth(lv.world.overworld, f)
+	VoxelOverworld.sheet_rides = true
+	_ok(teeth.is_empty() and teeth_was.size() > 4, "FR8 at %d places the rock stands out of the sheet %s; planted, as it ran: %d %s" % [teeth.size(), teeth.slice(0, 12), teeth_was.size(), teeth_was.slice(0, 12)])
 	_ok(loose == 0 and loose_was > 20, "FR7 %d places of gravel or silt on the cliff's foot over the water; planted, as it was: %d" % [loose, loose_was])
 	var rev := f.land_rev
 	f.land_rev = 3
