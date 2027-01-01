@@ -1,5 +1,5 @@
-# RES 0101_040223_people-final3-p4_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 05:48 UTC. claude/prod-people-p4-join bcfec17e2. **Taken by GT7, 04:06 UTC: test_fallen_ruler_told, test_first_evening_hall, test_followups, test_life_regard, test_orientation_live, test_talk_after_a_farewell, test_talk_face_valley, test_talk_scenes, test_town_pride_journey, test_trade_and_talk_small.** What is not named here is not mine.
+# RES 0101_040223_people-final3-p4_gt7 (FINAL)
+- **FINAL**, GT7, 2027-01-01 05:50 UTC. claude/prod-people-p4-join bcfec17e2. **Taken by GT7, 04:06 UTC: test_fallen_ruler_told, test_first_evening_hall, test_followups, test_life_regard, test_orientation_live, test_talk_after_a_farewell, test_talk_face_valley, test_talk_scenes, test_town_pride_journey, test_trade_and_talk_small.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **6 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
 
@@ -32,7 +32,7 @@
     - FAIL PJb3 Ithenholt: of 8 people 0 speak of it, 1 of a neighbour's
     - FAIL PJc3 Fenothas: of 8 people 0 speak of it, 0 of a neighbour's
     - TOWN PRIDE: 3 FAILED
-    - base fab4e31a8: still to run
+    - base fab4e31a8: green 624 s
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
