@@ -12,9 +12,9 @@ extends SceneTree
 ##   DF1  three defeats in a row (18:00, 22:00 over midnight, 02:00): the same Chronicle hash, tick, sky, carry, purse and
 ##        people after each, and (DF1b) the same save, section by section, but for what follows real seconds
 ##   DF2  PLANTED FAULT: an hour fewer gives another hash, so DF1 would see lost hours
-##   DF3  A's longest frame from the fall to 60 frames after the wake is under 0.1 s, with an autosave waiting; the
-##        last is out of the barrow and over a midnight (the stair, the pages, the music, the day's board)
-##   DF4  PLANTED FAULT: the same measure on B with the save let go in the wake is over it
+##   DF3  from the fall to 60 frames after the wake no frame that he sees holds any of the hours of A, and none holds a save,
+##        with an autosave waiting; the last is out of the barrow and over a midnight (the stair, the pages, the day's board)
+##   DF4  PLANTED FAULTS: B's one call holds all the hours in a frame he sees, and a save let go in its wake is counted
 ##   DF6  when the card goes, nothing the wake asked for is still to come (the pages' dress, the people's places, the snow). PLANTED: the
 ##        card goes at once
 ##   DF5  that waiting autosave was not lost: it is written after the grace, with the defeat in it
@@ -30,11 +30,8 @@ extends SceneTree
 ## The down itself is by code (RigActor._down, as test_config_live_defeat; two runs must fall on the same minute); the
 ## same path by the foes' own blows is test_fix_defeat's.
 ##
-## Frame time: this thread's CPU time where the system tells it (Linux /proc/self/schedstat), so another program's load
-## does not count, else the clock's. The Chronicle's hours may use workers, which CPU time would hide: they are timed by
-## the clock (LivingClock's own numbers) and must stay under the same limit. Both maxima are printed. A machine shared with
-## other work slows this thread's own work too (the same frame was seen at 60 and at 105 ms of CPU time), so DF3 takes each
-## kind of defeat up to REPEATS times and keeps the best; a step that is really too long is too long every time.
+## Frame time is printed and judged by nobody: the same frame was seen at 60 and at 112 ms of this thread's own CPU time, as
+## the machine was shared or not. What made the long frames is counted instead: the Chronicle's minutes in frames without the card, and the saves.
 ##   godot --headless --path game --script res://tests/life/test_defeat_frame.gd     (about 2 min)
 
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -45,9 +42,7 @@ const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
 ## The road is empty in both runs: lane Y draws who is met by the seconds played, so under load one run met somebody and the
 ## other did not, and their worlds differed by that and not by the defeat.
 const RULES := {"combat.defeat_outcomes": ["rescued"], "combat.wounds": "off", "travel.encounter_rate": 0.0}
-const LIMIT_MS := 100.0
 const HOURS := 4
-const REPEATS := 3
 ## Real seconds of play before two saves are compared: some systems look at the day once a second (ValleyVillains).
 const LOOK_S := 2.5
 ## Save sections that count real seconds (the wet and cold of the body, a bark's timer and which he overheard, a patrol's step), not the clock.
@@ -177,6 +172,13 @@ func save_sections() -> Dictionary:
 						part = (part as Dictionary).duplicate()
 						for f: String in REAL_TIME_FIELDS[String(k)]:
 							(part as Dictionary).erase(f)
+					if part is Dictionary and String(k) == "road_life" and (part as Dictionary).get("met") is Dictionary:
+						# What a passer-by has told him of who is on the roads: it is told when somebody of the town comes within nine metres, by where
+						# they happen to walk in that second of play (RoadLife._hear), and not by the clock. Whom he has met himself stays.
+						part = (part as Dictionary).duplicate(true)
+						for id: Variant in ((part as Dictionary)["met"] as Dictionary).keys():
+							if String(id).ends_with(":heard") or String(id).begins_with("trade:heard:"):
+								((part as Dictionary)["met"] as Dictionary).erase(id)
 					if part is Dictionary and String(k) == "valley_court":
 						part = _without_the_watch(part as Dictionary)
 					var text := JSON.stringify(part, "", true)
@@ -225,12 +227,16 @@ func _fall() -> void:
 	v._downed_t = 2.6
 
 
-## A defeat from the fall to `after` frames past the wake: {ok, wall, cpu, frames, state, sections}.
+## A defeat from the fall to `after` frames past the wake: {ok, wall, cpu, frames, seen: the minutes that passed in frames without the card, saves}.
 func _defeat(after := 60) -> Dictionary:
 	var t0 := tick()
 	await _fall()
 	v.living_clock.reset_perf()
 	var worst := {"wall": 0.0, "cpu": 0.0}
+	var seen := 0
+	var covered := false
+	var saves := v.autosave_manager.get_history().size()
+	var was := tick()
 	var at := -1
 	var n := 0
 	var left := after
@@ -245,6 +251,9 @@ func _defeat(after := 60) -> Dictionary:
 			at = n
 		worst["wall"] = maxf(worst["wall"], f["wall"])
 		worst["cpu"] = maxf(worst["cpu"], f["cpu"])
+		seen += 0 if covered else tick() - was
+		was = tick()
+		covered = ValleyPassage.is_running(v) and bool(veil().call(&"is_up"))
 		if not v.last_defeat.is_empty():
 			left -= 1
 		if settled < 0 and ran and not ValleyPassage.is_running(v):
@@ -256,7 +265,7 @@ func _defeat(after := 60) -> Dictionary:
 		elif gone >= 0 and n == gone + 2 and v.hud.wholes != wholes:
 			settled = 0                       # the first frame he saw had to ask for all that is in reach
 		ran = ran or ValleyPassage.is_running(v)
-	return {"settled": settled, "ok": left == 0 and up() and not paused, "wall": worst["wall"], "cpu": worst["cpu"], "frames": n, "at": at,
+	return {"settled": settled, "ok": left == 0 and up() and not paused, "wall": worst["wall"], "cpu": worst["cpu"], "frames": n, "at": at, "seen": seen, "saves": v.autosave_manager.get_history().size() - saves,
 		"hours_ms": int(v.living_clock.perf_report()["max_step_usec"]) / 1000.0, "minutes": tick() - t0}
 
 
@@ -351,14 +360,17 @@ func _run() -> void:
 	var b_states: Array = []
 	var b_sections: Array = []
 	var b_told: Array = []
+	var b_seen := 0
 	for i in 3:
 		var d := await _defeat()
+		b_seen = maxi(b_seen, int(d["seen"]))
 		b_states.append(world_state(20 + 15 * i))
 		b_told.append(told())
 		b_sections.append(await save_sections())
 		print("    one call %d: longest frame %.0f ms (cpu %.0f)" % [i, d["wall"], d["cpu"]])
 	# the plant for DF3: a save let go in the wake, as the end of the fight did
 	_ask_save()
+	var b_saves := v.autosave_manager.get_history().size()
 	await _fall()
 	v._downed_t = -1.0
 	v.autosave_manager.set_slot_blocked(v.local_slot, AutosaveManager.BLOCK_COMBAT, false)
@@ -368,6 +380,7 @@ func _run() -> void:
 	for _i in 20:
 		var f := await _frame()
 		planted = {"wall": maxf(planted["wall"], f["wall"]), "cpu": maxf(planted["cpu"], f["cpu"])}
+	b_saves = v.autosave_manager.get_history().size() - b_saves
 	await LJ.finish(self, j)
 	await _frames(10)
 
@@ -398,39 +411,34 @@ func _run() -> void:
 	_gate("DF2", short["hash"] != world_state()["hash"], "PLANTED FAULT: an hour fewer is another hash", String(short["hash"]))
 
 	# ---- the frame, with a save waiting, and up the barrow's stair ----
-	var worst := {"wall": 0.0, "cpu": 0.0, "hours": 0.0}
+	var seen := 0
+	var saves := 0
 	var ok := true
 	var settled := PackedInt32Array()
 	var saves0 := 0
 	var rows0 := 0
 	for barrow: bool in [false, true]:         # both over midnight, the heaviest four hours; the barrow last (DF5 reads on)
-		var best := {"wall": INF, "cpu": INF, "hours_ms": INF}
-		for k in REPEATS:
-			ValleyOrientation.pass_minutes(v, posmod(22 * 60 - ValleyOrientation.visible_minute(v), 1440))
-			v.session.flush_p5_day()
-			if barrow:
-				v.action_toggle_dungeon()
-			await _frames(30)
-			v._revive_grace_t = 5.0            # the fight holds the save that is asked for now
-			_ask_save()
-			saves0 = v.autosave_manager.get_history().size()
-			rows0 = rows()
-			var d := await _defeat()
-			ok = ok and bool(d["ok"]) and int(d["minutes"]) == HOURS * 60 and not v._in_dungeon
-			settled.append(d["settled"])
-			print("    %s over midnight, a save waiting: %d frames, longest %.0f ms (cpu %.0f, frame %d)" % [
-				"out of the barrow" if barrow else "in the open", d["frames"], d["wall"], d["cpu"], d["at"]])
-			if float(d["cpu"]) < float(best["cpu"]):
-				best = d
-			if float(best["cpu"]) < LIMIT_MS:
-				break
-		_worse(worst, best)
-	_gate("DF3", ok and under(worst), "no frame of the defeat or the wake over %.0f ms" % LIMIT_MS,
-		"longest, best of up to %d: cpu %.0f ms, clock %.0f ms, an hour's step %.1f ms" % [REPEATS, worst["cpu"], worst["wall"], worst["hours"]])
+		ValleyOrientation.pass_minutes(v, posmod(22 * 60 - ValleyOrientation.visible_minute(v), 1440))
+		v.session.flush_p5_day()
+		if barrow:
+			v.action_toggle_dungeon()
+		await _frames(30)
+		v._revive_grace_t = 5.0                # the fight holds the save that is asked for now
+		_ask_save()
+		saves0 = v.autosave_manager.get_history().size()
+		rows0 = rows()
+		var d := await _defeat()
+		ok = ok and bool(d["ok"]) and int(d["minutes"]) == HOURS * 60 and not v._in_dungeon
+		settled.append(d["settled"])
+		seen += int(d["seen"])
+		saves += int(d["saves"])
+		print("    %s over midnight, a save waiting: %d frames, longest %.0f ms (cpu %.0f, frame %d), an hour's step %.1f ms" % [
+			"out of the barrow" if barrow else "in the open", d["frames"], d["wall"], d["cpu"], d["at"], d["hours_ms"]])
+	_gate("DF3", ok and seen < 60 and saves == 0, "the hours pass behind the card, not in a frame he sees, and no frame of the defeat or the wake holds a save",
+		"%d minutes without the card, %d saves" % [seen, saves])
 	_gate("DF6", settled.size() >= 2 and not settled.has(0) and not settled.has(-1), "when the card goes the pages are dressed, everybody stands where the new hour has them, the snow lies as it does then and the words for what is in reach are asked", str(settled))
-	planted["hours"] = 0.0
-	_gate("DF4", not under(planted), "PLANTED FAULT: a save let go in the wake is over the limit",
-		"cpu %.0f ms, clock %.0f ms" % [planted["cpu"], planted["wall"]])
+	_gate("DF4", b_seen >= HOURS * 60 and b_saves > 0, "PLANTED FAULTS: the hours in one call and a save let go in the wake are counted",
+		"%d minutes without the card, %d saves (longest %.0f ms, cpu %.0f)" % [b_seen, b_saves, planted["wall"], planted["cpu"]])
 	var waited := v.autosave_manager.get_history().size() == saves0 and v.autosave_manager.has_pending()
 	for _i in 3000:
 		if v.autosave_manager.get_history().size() > saves0:
@@ -462,16 +470,6 @@ func _run() -> void:
 			and launcher.menu_node != null and launcher.menu_node.visible, "leaving to the title in the middle: no card, no paused tree",
 		"in the middle %s, paused %s, card %s" % [str(mid), str(paused), str(card.visible)])
 	await _end(j, base_orphans)
-
-
-func _worse(worst: Dictionary, d: Dictionary) -> void:
-	worst["wall"] = maxf(worst["wall"], d["wall"])
-	worst["cpu"] = maxf(worst["cpu"], d["cpu"])
-	worst["hours"] = maxf(worst["hours"], d["hours_ms"])
-
-
-static func under(w: Dictionary) -> bool:
-	return float(w["cpu"]) < LIMIT_MS and float(w["hours"]) < LIMIT_MS
 
 
 ## An autosave the minimum gap no longer holds, as a deed's an hour into play.

@@ -2676,6 +2676,7 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 	var p_prefs_v: Variant = DataRoot.load_json("config/client_prefs.json")
 	var p_acts_v: Variant = DataRoot.load_json("input/actions.json")
 	var rel_pref_cnt: int = ((p_prefs_v as Dictionary).get("prefs", []) as Array).size() if p_prefs_v is Dictionary else 0
+	var rel_pref_live: int = ClientPrefsStore.new().pref_count()   # a row without a key, or a key said twice, is not taken up by the game
 	var rel_act_cnt: int = ((p_acts_v as Dictionary).get("actions", []) as Array).size() if p_acts_v is Dictionary else 0
 
 	var rel_orph_b := _orphan_count()
@@ -2698,12 +2699,12 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 	var g35_ok := (
 		main_sc == "res://scenes/first_page.tscn" and String((load(main_sc.replace(".tscn", ".gd")) as GDScript).get_script_constant_map().get("LAUNCHER", "")) == LAUNCHER_SCENE
 		and preset_ok and sc7_present == 7
-		and rel_pref_cnt == 49 and rel_act_cnt > 0   # (the count is the data's own, checked by the launcher) Stage 3: open_ledger made it 132, then the touch-cast key and the dev hints toggle went (130); Ctrl+F1 dev chord (c2a39d6a) made it 127 and the P5 war band orders (warband_*) 131, as the label and InputBinder say
+		and rel_pref_cnt > 0 and rel_pref_live == rel_pref_cnt and rel_act_cnt > 0   # (both counts are the data's own, checked by the launcher) Stage 3: open_ledger made it 132, then the touch-cast key and the dev hints toggle went (130); Ctrl+F1 dev chord (c2a39d6a) made it 127 and the P5 war band orders (warband_*) 131, as the label and InputBinder say
 		and rel_boot_ok and rel_orph_delta == 0
 	)
 	_gate("G35", "Pillar 5", g35_ok,
-		"Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (49 prefs, every action) & bootable launcher.tscn",
-		"main=%s preset=%s scenes=%d/7 boot=%s orphans=%d" % [main_sc, str(preset_ok), sc7_present, str(rel_boot_ok), rel_orph_delta])
+		"Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (every pref, every action) & bootable launcher.tscn",
+		"main=%s preset=%s scenes=%d/7 boot=%s orphans=%d prefs=%d/%d" % [main_sc, str(preset_ok), sc7_present, str(rel_boot_ok), rel_orph_delta, rel_pref_live, rel_pref_cnt])
 	_metrics["windows_release_ready"] = g35_ok
 	_digest_records["g35_windows_release"] = {"main_scene": main_sc, "preset_ok": preset_ok, "scenes": sc7_present, "boot_ok": rel_boot_ok}
 

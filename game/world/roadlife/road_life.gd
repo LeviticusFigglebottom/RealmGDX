@@ -28,6 +28,8 @@ const PROVIDER := "roadlife"
 const ID_PREFIX := "roadlife:"
 ## How often the parties near the player are worked out again (real seconds); between, they walk on by their speed.
 const TICK_S := 0.25
+const ARRIVES_M := 40.0
+const ARRIVES_MIN := 10.0
 ## How often the world's facts and the Chronicle's parties are read again (real seconds).
 const FACTS_S := 8.0
 ## Who set out hangs on the world's facts: when one turns (dusk, a storm, a war), every road near him draws its people anew. The facts are
@@ -53,6 +55,8 @@ var _road_ids: Array[String] = []    # sorted keys of _roads (rebuilt in _ensure
 var _roads_for := ""                 # the world and town the roads were built for
 var _near: Array = []                # the parties near the player: RoadParties records + pos, yaw, vel
 var _t_acc := TICK_S
+var _list_at := Vector3.INF          # where and when `_near` was last read
+var _list_min := 0.0
 var _real_t := 0.0
 var _facts: Dictionary = {}
 var _facts_t := -INF
@@ -109,7 +113,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if not e.is_empty() and String(e.get("state", "")) == "waiting" and Vector2((e["pos"] as Vector3).x - pos.x, (e["pos"] as Vector3).z - pos.z).length() < 8.0:
 			return out
 	for p: Dictionary in _near:
-		if String(p.get("state", "")) == "flee":
+		if String(p.get("state", "")) == "flee" or view != null and is_instance_valid(view) and view.waits(String(p["sid"])):
 			continue
 		var bp := _body_pos(p)
 		if Vector2(bp.x - pos.x, bp.z - pos.z).length() <= reach + 0.5:
@@ -175,6 +179,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			else:
 				_halts.erase(sid + ":now")
 	_t_acc += dt
+	var came := false
 	if _t_acc < TICK_S:
 		_draw_ahead(lv, dt)
 	else:
@@ -190,6 +195,10 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_hear(lv, pos, T)
 		var reach := float(_view_doc().get("drop_ring_m", 190.0)) + 10.0
 		_near = parties_near(lv, pos, reach)
+		# Between two lists he has not walked or ridden so far, nor has it grown so late: he was carried, loaded or slept.
+		came = _list_at == Vector3.INF or pos.distance_to(_list_at) > ARRIVES_M or absf(T - _list_min) > ARRIVES_MIN
+		_list_at = pos
+		_list_min = T
 		_look_ahead(lv, pos, T, reach)
 		if dt >= TICK_S:                               # frames so long that each of them is a tick: between them there is none to draw in
 			_draw_ahead(lv, dt)
@@ -200,6 +209,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		var dark := WildWorldRead.NIGHT_FROM_H <= hour_of(lv) or hour_of(lv) < WildWorldRead.NIGHT_TO_H
 		for p: Dictionary in _near:
 			p["night"] = dark
+		if came:
+			view.arrive()
 		view.update(dt, _near, pos, fwd)
 
 

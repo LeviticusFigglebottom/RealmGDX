@@ -150,10 +150,16 @@ func _one(where: String) -> void:
 				break
 		print("INFO they are: %s" % [res.agents.filter(func(x: ValleyResidents.Agent) -> bool: return tf._sat_there.has(x.eid)).map(func(x: ValleyResidents.Agent) -> String: return "%s phase %s, %.0f m, %.0f s ago" % [x.key, x.phase, x.pos.distance_to(a.pos), tf._t - float(tf._sat_there[x.eid])])])
 		print("INFO still running from him: %s" % [tf.runs.values().map(func(x: Dictionary) -> String: return "%s %s" % [(x["a"] as ValleyResidents.Agent).key, x["what"]])])
-	if where == "planted: they forget":      # who has walked back in by now is there, forgotten or not: they are at home for this one
-		for x: ValleyResidents.Agent in _here():
-			if x != a and not tf._is_guard(x) and x.key != "marta_quillfeather" and not tf.rows.has(x.eid):
+	# Who walks back in, or still runs, is there, forgotten or not: until the last cut has fallen they are sent home in every step. (Once,
+	# before the cuts, was not enough: the cuts take seconds, and in one run of three somebody had come in by the door meanwhile.)
+	var homeward := func() -> void:
+		for x: ValleyResidents.Agent in res.agents:
+			if x != a and not tf._is_guard(x) and x.key != "marta_quillfeather" and not tf.rows.has(x.eid) and _lives(a.key) and (tf.runs.has(x.eid) or x in _here()):
+				tf.runs.erase(x.eid)
 				tf.dead._home(x)
+	if where == "planted: they forget":
+		homeward.call()
+		physics_frame.connect(homeward)
 	if where in ["on the open floor", "planted: her quirk"]:      # Marta is at what she always does of an evening, a word on her lips, when the blow falls
 		TownFighters.planted_keeper_walks = where == "planted: her quirk"
 		var vh := ValleyLife.of(v).provider("habits") as ValleyHabits
@@ -171,6 +177,8 @@ func _one(where: String) -> void:
 			await _physics(1)
 		ok("KH3", String(vh._doing.get("key", "")) == "marta_quillfeather", "she is at her habit when the blow falls", vh._doing)
 	await _cuts(a, 5)
+	if physics_frame.is_connected(homeward):
+		physics_frame.disconnect(homeward)
 	ok("KH1", down and not _lives(a.key) and _kills().size() == 1, "%s %s is dead by his blade" % [a.key, where], [down, _kills().size()])
 	if _lives(a.key):
 		return

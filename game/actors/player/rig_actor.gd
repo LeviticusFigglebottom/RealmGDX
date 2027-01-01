@@ -157,6 +157,8 @@ var crouched := false
 var stoops := true                      # under a roof too low for him in the water he stoops by himself (_move); a test plants the fault here
 var _stoop_t := 0.0           # so long he stays stooped of himself
 var step_smooth := 0.0        # visual offset (m) that eases the body over steps
+var step_behind := Vector3.ZERO      # ... and how far the figure is still behind it along the ground (the world's m): _step_up sets a body forward by 0.19 m
+static var steps_eased_along := true      # the planted fault of test_tpose_detector STAIR: up it goes smoothly, forward in one tick
 var knock := Vector3.ZERO
 var last_hit := {}            # the last hit this actor took
 var hits_log: Array = []      # every hit this actor dealt [{target, zone, dir, heavy, result, damage, ...}]
@@ -1176,6 +1178,13 @@ func _move(dt: float) -> void:
 		step_smooth -= dy
 	step_smooth = clampf(step_smooth, -0.4, 0.4) * exp(-14.0 * dt)
 	rig.position.y = step_smooth
+	if step_behind != Vector3.ZERO:
+		step_behind = step_behind.limit_length(0.4) * exp(-14.0 * dt)
+		if step_behind.length() < 0.002:
+			step_behind = Vector3.ZERO
+		var lags := global_basis.inverse() * step_behind
+		rig.position.x = lags.x
+		rig.position.z = lags.z
 	if not is_swimming and is_on_floor() and not was_floor:
 		var fall_speed := maxf(_peak_fall_speed, maxf(0.0, -vy_before))
 		landing_impact = clampf(fall_speed / 10.0, 0.0, 1.0)
@@ -1983,6 +1992,8 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 			continue
 		if rise > 0.0:
 			step_smooth -= rise
+			if not player and steps_eased_along:
+				step_behind -= step - flat * dt
 		if velocity.y < 0.0:
 			velocity.y = 0.0
 		apply_floor_snap()

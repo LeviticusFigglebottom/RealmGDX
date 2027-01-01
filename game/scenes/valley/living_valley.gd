@@ -1322,7 +1322,6 @@ func _build_orchestrator_sites() -> Array:
 	var out: Array = []
 	if session == null or session.valley_map == null:
 		return out
-	var shut := ValleyRoadTravel.of(self).roads_shut()     # no trip to a town that is not there (the country off)
 	var all_hids: Array[int] = []
 	for h: Dictionary in session.valley_map.hamlets:
 		all_hids.append(int(h["settlement_id"]))
@@ -1348,11 +1347,9 @@ func _build_orchestrator_sites() -> Array:
 			"population": int(h.get("population", 180)),
 			"is_current": (not _in_dungeon) and (sid == session.active_settlement_id),
 			"reachable": true,
-			"no_road": shut if shut != "" or sid == session.active_settlement_id else ValleyRoadTravel.of(self).way_said(local_slot, sid).get("shut", ""),
-			"way": "" if shut != "" or sid == session.active_settlement_id else ValleyRoadTravel.of(self).way_said(local_slot, sid).get("slow", ""),
 			"badges": (h.get("alert_badges", []) as Array).duplicate(),  # cloud M part 4: what deeds did here
 			"status": ValleyDeedConsequences._badge_text(h.get("alert_badges", [])).capitalize() if not (h.get("alert_badges", []) as Array).is_empty() else "",
-		})
+		}.merged(_way_of(sid)))
 	for z: Dictionary in session.valley_map.zones:
 		var zpos: Vector2 = z.get("pos_m", Vector2.ZERO)
 		var znorm := Vector2(
@@ -1375,6 +1372,18 @@ func _build_orchestrator_sites() -> Array:
 			"status": ScreenWords.w("valley.living.flooded_reliquary") if is_dung else ScreenWords.w("valley.living.wild"),
 		})
 	return out
+
+
+## What the map says of the way to a town at this hour: {no_road: why nobody goes ("" when they do), way: why it is long}. The page
+## asks it at each opening (MapScreen.way_source): mud and snow come and go within the day.
+func _way_of(sid: int) -> Dictionary:
+	if session == null:
+		return {}
+	var shut := ValleyRoadTravel.of(self).roads_shut()     # no trip to a town that is not there (the country off)
+	if shut != "" or sid == session.active_settlement_id:
+		return {"no_road": shut, "way": ""}
+	var said := ValleyRoadTravel.of(self).way_said(local_slot, sid)
+	return {"no_road": said.get("shut", ""), "way": said.get("slow", "")}
 
 
 func _build_orchestrator_market_state() -> Dictionary:
@@ -1725,6 +1734,7 @@ func _chart_says() -> Dictionary:
 ## The map page draws the ground he walks, himself on it, the goal and his pin (ui/map/chart_source.gd).
 func _bind_chart(page: MapScreen) -> void:
 	page.set_chart_source(func(sites: Array) -> Dictionary: return ChartSource.read(self, local_slot, sites) if world != null and session != null else {})
+	page.way_source = _way_of
 	if not page.has_meta(&"chart_bound"):
 		page.set_meta(&"chart_bound", true)
 		page.set_zoom_mode(MapScreen.ZOOM_LOCAL)          # it opens on the ground about him; the whole valley is one press away
@@ -4289,16 +4299,56 @@ func use_interact_target(t: Dictionary) -> bool:
 	return false
 
 
-func action_context_interact() -> void:
+## The interact key as a player presses it: one asking in that instant, for the words and for the deed. The words are asked ten times
+## a second and somebody may walk into reach between two askings. Where the screen says something, the press is for that and not for
+## who has just stepped before it; where it says nothing yet, his words come up with the press and it is his: a press made in the
+## tenth of a second before the words is not lost.
+func press_interact() -> void:
+	action_context_interact(hud.prompt_text() if hud != null and not planted_unsaid else null)
+
+
+static var planted_unsaid := false        # tests only: the key acts by the world alone, whatever the screen says or does not say
+
+
+## Whether the words on the screen are those of this act. The sit and the steal key's words may stand behind them; an hour or a
+## count in them that has just moved on is no other act.
+static func _says(on_screen: String, words: String) -> bool:
+	const DIGITS := "0123456789"
+	var w := words.strip_edges().remove_chars(DIGITS)
+	return w != "" and (on_screen.remove_chars(DIGITS) + "   ").begins_with(w + "   ")
+
+
+## key_use() held to the words the player has read: the act that says so now, or the one that said so and is still in reach though
+## somebody has stepped before it; {} when neither is there. An empty screen holds it to nothing.
+func _use_said(u: Dictionary, on_screen: String) -> Dictionary:
+	if planted_old_reach or on_screen == "" or _says(on_screen, String(u.get("words", ""))):
+		return u
+	var pos := player_actor.global_position
+	var fight := ValleyKeyGate.fight_on(self)
+	for t: Dictionary in interact_candidates():
+		if (fight == &"" or ValleyKeyGate.fight_keeps(self, t)) and _says(on_screen, pick_words(t)) \
+				and not InteractPick.choose([t], pos, interact_forward()).is_empty():
+			return {"words": pick_words(t), "pick": t}
+	var old := String(legacy_use(pos).get("words", ""))
+	if fight == &"" and _says(on_screen, old):
+		return {"words": old, "act": legacy_key_action(pos)}
+	return {}
+
+
+## What E does here now. `on_screen`: the words the player had before him when he pressed (press_interact); null for a caller who
+## reads no screen (tools, tests).
+func action_context_interact(on_screen: Variant = null) -> void:
 	if player_actor == null or world == null or player_actor.is_down():     # (the HUD shows no prompt then)
 		return
 	var pos := player_actor.global_position
 	var read := hud.prompt_text() if hud != null else ""
 	var named := last_interact_target
-	if hud != null:
+	if hud != null and not planted_unsaid:
 		hud.ask_prompt_now()               # the words asked anew in the moment of the key
 	if _in_dungeon:
 		if ValleyTalk.of(self).is_open() or ValleyTalk.of(self).interact_from_player():      # somebody a story has put down here
+			return
+		if on_screen is String and String(on_screen) != "" and not hud.prompt_is_manual() and not _says(String(on_screen), hud.prompt_text()):
 			return
 		if valley_gear != null and not valley_gear.candidate(pos, interact_forward()).is_empty():   # what he laid down below
 			valley_gear.take_heap(String(valley_gear.candidate(pos, interact_forward())["ref"]))
@@ -4310,6 +4360,8 @@ func action_context_interact() -> void:
 	# One rule (key_use): E does what the HUD's words say, and nothing where it shows none. Another system's words on
 	# the HUD (lane N's family, the war band, horses: their own key handler had the press) are not ours to act on.
 	var u := key_use()
+	if on_screen is String and not (hud != null and hud.prompt_is_manual()):
+		u = _use_said(u, String(on_screen))
 	if u.is_empty() or (hud != null and hud.prompt_is_manual() and hud.prompt_text() != String(u["words"])):
 		return
 	if u.has("pick"):
@@ -4715,7 +4767,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if hud != null:
 			hud.toggle_help()
 	elif _action_pressed(event, &"interact"):
-		action_context_interact()
+		press_interact()
 	elif _action_pressed(event, &"steal"):
 		ValleyThiefLife.of(self).steal_key(self)      # cloud X stealth
 	elif _action_pressed(event, &"swap_weapon"):
