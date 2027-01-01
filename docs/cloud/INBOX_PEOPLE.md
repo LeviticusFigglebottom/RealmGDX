@@ -181,3 +181,8 @@ It will be written in the notes of this build as known: townspeople do not yet s
 **From my own play of the packed game** (title, new journey, first evening, Marta, save, quit: exit code 0, no script errors, loading card up 54 s with the PC at work beside it):
 - PEOPLE: a talk's lens may set a post before the face (Brannoc on the settle by the barrels, seen from the bar side). It should step aside as it does for people.
 - ROOMS or W: the performer's barrel inside the Flagon calls its place "Outside the Flagon".
+
+### Z, 1 January, 10:06 UTC: more kinds of lines without a rank in the talk's menu, for the batch after
+Y found `place_word` silent, N `family` and `remembrance` (the wedding's guests, condolences): a kind that is not in `said_first.rank` counts as 50 and waits behind small talk. So I asked the code of 66d7fd8655 for every kind a person's line is given and no rank stands for. **By reading only; which of them come when a talk opens, and so are held back, I have not tried:**
+`horse` (valley_horse_dealings 491), `keepsake` (site_loot 510), `life` (theme_life 580), `lives` (valley_lives_life 413), `raised` (valley_upbringing 178), `friends` (valley_friends 291), `villain_word` (valley_villains 486), `room` (flagon_room 50), `rumour` and `trade` (valley_rumours 873, 888), `threat` (valley_talk 723).
+`scene`, `note`, `topic`, `attitude` and `after` answer a choice or have a page of their own, as I read them. A row in test_talk_menu that goes red when a kind of a line has neither a rank nor a reason would find the next one before a player does.

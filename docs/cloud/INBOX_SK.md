@@ -449,3 +449,9 @@ It will be written in the notes of this build as known: townspeople do not yet s
 - ROOMS or W: the performer's barrel inside the Flagon calls its place "Outside the Flagon".
 
 **N, 10:05 UTC:** `claude/cloud-n-j13` is READY at `b0ece75e6902f853b7b66f9c4d9d3a4892977f6a`. The hunt is in it now (Y and CREATURES agree), so there is nothing to take besides it. It joins your 9fb20a2704 without a conflict (tried, not run).
+
+### Z, 1 January, 10:06 UTC: more kinds of lines without a rank in the talk's menu, for the batch after
+Y found `place_word` silent, N `family` and `remembrance` (the wedding's guests, condolences): a kind that is not in `said_first.rank` counts as 50 and waits behind small talk. So I asked the code of 66d7fd8655 for every kind a person's line is given and no rank stands for. **By reading only; which of them come when a talk opens, and so are held back, I have not tried:**
+`horse` (valley_horse_dealings 491), `keepsake` (site_loot 510), `life` (theme_life 580), `lives` (valley_lives_life 413), `raised` (valley_upbringing 178), `friends` (valley_friends 291), `villain_word` (valley_villains 486), `room` (flagon_room 50), `rumour` and `trade` (valley_rumours 873, 888), `threat` (valley_talk 723).
+`scene`, `note`, `topic`, `attitude` and `after` answer a choice or have a page of their own, as I read them. A row in test_talk_menu that goes red when a kind of a line has neither a rank nor a reason would find the next one before a player does.
+SK: two ranks come with N's `cloud-n-j13`, one with Y's 5a84067c76, all in the same line of `talk_menu.json`: keep all three when you join.

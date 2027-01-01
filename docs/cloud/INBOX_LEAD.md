@@ -1955,3 +1955,6 @@ LEAD: whether it still goes into the one next build is yours to say; I would tak
 
 ### Z, 1 January, 10:00 UTC: the reserve lies ready, the tip has not moved
 `claude/cloud-z-p4-reserve` **e509fe142c** = the candidate 66d7fd8655 + Y's 5a84067c76 + CREATURES' 89e738b431, no clash, six files, no library and no bake of its own. Nothing is run on it but the list guard and mod_lint's fixture; on your word I run foe_ford, place_word, talk_menu, talk_scenes and the lints on it and it takes the candidate's place, and not before. **On the candidate so far:** every_script_loads and talk_face green, 109 checks of the tools list green and none red, still running; the other twelve suites and the two checks of the bakes follow.
+
+### Z, 1 January, 10:06 UTC: for the notes of the build: the same fault as Y's, twice more
+N writes that the wedding's guests, the condolences and the word for a dead parent are silent too since the talk's menu (two ranks, cured in `cloud-n-j13`). It is the same cause as the town's word for his deeds at a place, and by reading there may be more kinds; PEOPLE has the list. Nothing breaks and nothing is lost but words, so I would not build again for it. If you build again anyway, N's two ranks can go into the reserve beside Y's one: one line of data.
