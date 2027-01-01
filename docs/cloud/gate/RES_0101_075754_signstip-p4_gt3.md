@@ -1,1 +1,14 @@
-# Result 0101_075754_signstip-p4_gt3 (taken by GT3, 08:01 UTC: test_troll_signs)
+# Result 0101_075754_signstip-p4_gt3 (FINAL, 08:05 UTC, by GT3)
+- branch: claude/cloud-qa-p4e @ a4116080d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_troll_signs | **red** | 196 | 4.0 | 1 |
+
+test_troll_signs:
+```
+  [FAIL] TS4 each stands long enough to be read -- ["The roof over it comes loose!: 0.03 s"]
+SUMMARY: 14/15 PASS, 1 FAIL
+```
