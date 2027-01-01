@@ -4,6 +4,33 @@
 
 taken by GT6: suites table_gear_on_back, test_gear_on_back, test_arms_worn, test_at_ease, test_ride_pose, test_saddle_fight, 04:34 UTC. **What is not named here is free.**
 
+**table_gear_on_back on 73c505dc: 1456 checks, 287 red. By the old rows it is better than ever, 36 red (53 on 927d8ee8, 115 on the older code); the other 251 are the new question GB6, how deep a thing is in him.**
+
+| row | older b305c3be | 927d8ee8 | 73c505dc |
+|---|---|---|---|
+| GB1 | 27 | 26 | 12 |
+| GB2 | 49 | 24 | 22 |
+| GB3 | 10 | 0 | 0 |
+| GB4 | 29 | 3 | 2 |
+| GB6 (new) | - | - | 251 |
+
+- Cured since 927d8ee8 (19): all of the halberd and the great axe in GB1, the spear with its shield (GB1, GB4, four of GB2). The long arms at 35 degrees do what the probe promised: **neither halberd, spear nor great axe has one GB6 row.**
+- New red outside GB6 (2): sitting, the heater shield over a spear 12.6 cm and over a great axe 13.6 cm off.
+- GB6 by what is in him (rows; the worst, cm; outfit and state):
+
+| thing | rows | worst | where |
+|---|---|---|---|
+| arms_back recurve_bow | 5 | 20.2 | crossbow_and_kite_cloak, back |
+| shield_back buckler | 13 | 6.1 | buckler, trot |
+| shield_back heater_shield | 82 | 41.5 | heater_cloak, back |
+| shield_back kite_shield | 39 | 54.2 | kite_cloak, back |
+| stow_back bastard_longsword | 11 | 46.7 | longsword_plate_cloak, back |
+| stow_back recurve_bow | 12 | 45.8 | bow_cloak, back |
+| stow_hip arming_sword | 84 | 39.7 | kite_cloak, walk |
+| stow_hip battle_axe | 5 | 14.4 | hatchet, sprint |
+
+Of the 251, 122 are under 10 cm, 45 between 10 and 20, 79 between 20 and 40, 5 over 40. Those five are all under a cloak and in the state "back". Whether a cloak's cloth counts as "what hangs under it" there is worth a look before anything is moved. (No red of GB6 says that it is worse than before: nobody measured it before.)
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 73c505dc | **FAIL** rc=1 | 181 | 3.6 | 0 |
