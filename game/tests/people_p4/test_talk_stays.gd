@@ -5,7 +5,9 @@ extends SceneTree
 ##   ST2  the valley: a fight takes her from the talk: she says so, the talk is over, and the fight keeps her
 ##   ST3  the country: one led off by the watch says so, and the watch keeps him
 ##   ST4  planted: without the rule both run off with the window open
-##   (a fire: test_sk_house_burns HB3)
+##   ST5  in the Flagon, the hall a new journey has: Marta stays through an hour and every row, the lens keeps its place (5 cm), and blows or
+##        a fire end it with a word. (F8 and F9 of test_followups are the old room behind the door.)
+##   (a house on fire, by the crew itself: test_sk_house_burns HB3)
 ##   godot --headless --path game --script res://tests/people_p4/test_talk_stays.gd
 
 const LC := preload("res://tests/life/life_country.gd")
@@ -32,7 +34,68 @@ func _near(talk: ResidentTalk, at: Vector3) -> void:
 	talk.parted = ""
 
 
+## Marta behind her bar at seven in the evening, in the town's own hall.
+func _hall(words: Dictionary) -> void:
+	var v: LivingValley = c.v
+	await c.pass_to_hour(19.0)
+	var vt := ValleyTalk.of(v)
+	var res := vt._residents()
+	var m := res.agent("marta_quillfeather")
+	for _i in 60:
+		if m.phase == ValleyResidents.PH_AT and bool(v.world.get(&"landscape").call(&"in_tavern", m.pos)):
+			break
+		await c.seconds(1.0)
+	var inside: bool = FlagonDoor.of(v).own_hall() and bool(v.world.get(&"landscape").call(&"in_tavern", m.pos))
+	_near(vt, m.pos)
+	await c.seconds(0.5)
+	vt.talking_key = ""
+	var opened: bool = vt.use_key(m.key)
+	await c.seconds(1.0)
+	var from := m.pos
+	var at: Vector3 = vt.shot.get("at", Vector3.INF)
+	var off := 0.0
+	var asked := []
+	for _n in 12:
+		var next := ""
+		for row: Dictionary in vt.last_response.get("page", []):
+			var id := String(row["id"])
+			if next == "" and not asked.has(id) and not id in ["farewell", FlagonRoom.TAKE] and not id.begins_with("attitude:") and not id.begins_with("stake:"):
+				next = id
+		if next == "" or not vt.is_open():
+			break
+		asked.append(next)
+		vt.choose(next)
+		for _f in 20:
+			await process_frame
+			off = maxf(off, at.distance_to(vt.shot.get("at", Vector3.INF)))
+	for _i in 6:
+		ValleyOrientation.pass_minutes(v, 10)
+		await c.seconds(0.6)
+		off = maxf(off, at.distance_to(vt.shot.get("at", Vector3.INF)))
+	_ok("ST5", at != Vector3.INF and inside and opened and asked.size() >= 3 and vt.is_open() and m.pos.distance_to(from) < 0.2 and off <= 0.05, "in the hall Marta stays through %d rows and an hour, and the lens keeps its place" % asked.size(), [inside, opened, vt.is_open(), snappedf(m.pos.distance_to(from), 0.01), snappedf(off, 0.001), asked])
+	vt.close()
+	await c.seconds(0.3)
+	var ends: Array = []
+	for why: String in ["fight", "fire"]:
+		_near(vt, m.pos)
+		await c.seconds(0.3)
+		vt.talking_key = ""
+		var open: bool = vt.use_key(m.key)
+		await c.seconds(0.5)
+		if why == "fight":
+			res.external_hold[m.eid] = TownFighters.HOLD
+		else:
+			vt.called_away(m.key, why)
+		await c.seconds(0.5)
+		ends.append([open, vt.is_open(), vt.parted in words[why], vt.parted])
+		vt.close()
+		res.external_hold.erase(m.eid)
+		await c.seconds(0.3)
+	_ok("ST5", ends.all(func(e: Array) -> bool: return e[0] and not e[1] and e[2]), "blows or a fire end it there, and she says so", ends)
+
+
 func _run() -> void:
+	LC.LJ.FD.rooms = RoomsSwitch.NEW_JOURNEYS            # the player's rooms, not the shared drivers' old ones
 	c = LC.new()
 	await c.boot_seed(self, "stays", 1, {})
 	var v: LivingValley = c.v
@@ -41,7 +104,8 @@ func _run() -> void:
 		ValleyOrientation.of(v).choose("begin")
 	await c.seconds(1.0)
 	var words: Dictionary = TalkMenu.doc()["called_away"]
-
+	await _hall(words)
+	await c.pass_to_hour(10.0)
 	var vt := ValleyTalk.of(v)
 	var res := vt._residents()
 	var she := res.agent("orin_forge")

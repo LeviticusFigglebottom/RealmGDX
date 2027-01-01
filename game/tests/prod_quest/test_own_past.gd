@@ -109,7 +109,9 @@ func _run() -> void:
 ## A journey begun without the creator owes one of the Chronicle's people, as before; then nobody else of the town claims a debt of him.
 func _one_creditor() -> void:
 	print("-- without the creator")
+	LJ.FD.rooms = RoomsSwitch.NEW_JOURNEYS		# (as a player gets it: the Flagon as the town's own hall, one word at its door)
 	var j: Dictionary = await LJ.begin(self, "own_past")
+	FlagonDoor.one_verb = true
 	v = j.get("v") as LivingValley
 	_ok("OP8", bool(j.get("ok", false)), "a journey begins", j.get("error", ""))
 	if not bool(j.get("ok", false)):
