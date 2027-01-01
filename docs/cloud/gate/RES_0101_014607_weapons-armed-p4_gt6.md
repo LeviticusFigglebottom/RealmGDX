@@ -4,6 +4,8 @@
 
 taken by GT6: suites probe_gear_armed, test_gear_through_play, 01:47 UTC. **What is not named here is free.**
 
+**Old against new (6cd69060 against b621e511), the probe's 104 lines: the same three red, and no number differs by more than 1 cm.** Red in both: GB1, the short sword at the hip under the cloak (heavy_mail_cloak) at halt, trot and gallop, 6.3 to 6.8 cm off. What the new code mends for this man is in test_gear_through_play: old 13 of 14 (GP2, laid anew while he sits: 4.3 cm off), new 14 of 14.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | probe_gear_armed [--fixed-fps 60] | b621e511 | pass | 52 | 3.6 | 0 |
