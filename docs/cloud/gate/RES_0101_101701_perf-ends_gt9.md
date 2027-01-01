@@ -1,6 +1,6 @@
-# Result 0101_101701_perf-ends_gt9 (part, 2 to come, by GT9)
+# Result 0101_101701_perf-ends_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-perf-ends-p4 @ 072f5179; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 9
+- **3 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 10
 
 **Taken by GT9, 10:17 UTC: test_first_page, test_launcher, test_release_readiness, test_every_script_loads.** What is not named here is free.
 
@@ -16,8 +16,14 @@
 | test_every_script_loads | 072f5179 | pass | 100 | 3.7 | 0 |
 | test_first_page | 072f5179 | **FAIL** rc=1 | 102 | 3.9 | 0 |
 | test_launcher [--fixed-fps 60] | 072f5179 | pass | 247 | 7.4 | 0 |
+| test_end_after_wait_gt9 (waits_1.5_s_without_frames) | 072f5179 | pass | 50 | 3.7 | 0 |
 
 **test_first_page** @ 072f5179 (rc=1, 102 s)
 ```
 FAIL F7: told to end while it reads: exit code 134 after 50262 ms
+```
+
+test_end_after_wait_gt9 (waits_1.5_s_without_frames) @ 072f5179, lines asked for:
+```
+got after 43157 ms: (res://scenes/launcher.tscn):<PackedScene#-9223372008736160240>
 ```
