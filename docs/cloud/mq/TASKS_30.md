@@ -148,7 +148,14 @@ One row a kind. **yes / no / part**: seen in the running game (the screen player
 | The rising against a tyrant | Y | yes | part | yes | no | no | yes | part | No goal stands between the steps |
 | A place's moment (73 kinds); a place he is told of; meetings on the road | Y | yes | yes | n/a | n/a | n/a | yes | yes | No tasks: they begin and end where they stand |
 | A wish of one who lives there (31) | Y, PEOPLE | yes | yes | yes | yes | yes | yes | **no** | Written, not read by the game yet |
-| Life, guild, property, a hand, a house | X, N | ? | ? | ? | ? | ? | ? | ? | |
+| A charge on his sheet (theft and the rest) | X | **cured** | n/a | yes | **cured** | n/a | yes | yes | Before: a bounty on the Crime page, and no word where it is settled or that it fades. Now: what they say he did, how much, which court, and in about how many days nobody asks. LT1, LT2. The watch that looks for him is what is to be seen |
+| His word to the watch | X, SK | **cured** | yes | n/a | **cured** | **cured** | yes | yes | Before: "until tomorrow", said once by the guard. Now a day and an hour, and what a broken word costs. The same entry as the charge. LT3 |
+| The hooded man's parcel | X | **cured** | yes | n/a | **cured** | n/a | yes | **no** | Before: one sentence of his, then nothing. Now to the well, then back to him after dark. Who fetches the parcel nobody sees. LT4 |
+| Wares left with him | X | **cured** | yes | n/a | **cured** | **cured** | yes | yes | Before: one had to go and ask whether they were done. LT5 |
+| A year on a guild's roll | X | **cured** | n/a | yes | **cured** | **cured** | yes | part | Before: told the morning after it was over. Now ten days ahead, with the hall and what the last day costs him. LT6 |
+| A house or shop bought | X | n/a | n/a | n/a | n/a | n/a | yes | yes | Nobody sets it as a task; what it asks of him afterwards (upkeep, a shut door) is N's row |
+| Beginning in an existing life: the matter somebody names to him | X | yes | yes | n/a | theirs | yes | yes | theirs | `cloud-x-own-life`. It is always a matter of yours, QUESTS', PR's or the board's: cause and day are said in the steward's own words, the rest is its owner's. What he turned down he hears the end of, once (being run now) |
+| A hand, a house, the shop's upkeep | N | | | | | | | | on `claude/cloud-n-tasks`; N's rows follow |
 
 ## Two large ones, from the first word to nine days after
 Played by `screen_errand.gd -- kind=line:war` (seed 11, old_empire) and `kind=line:crown` (seed 5, dark_age), `mouse=1`. **Begun by hand,** as if the asker had just spoken: from a new journey they come weeks in. Every step was found from the line under the sky; what stands here is where a newcomer would not have known what he does or why.
