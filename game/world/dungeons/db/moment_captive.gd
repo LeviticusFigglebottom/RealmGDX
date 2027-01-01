@@ -70,8 +70,8 @@ static func deal(plan: Dictionary, play: int) -> Dictionary:
 	if best.is_empty():
 		return {}
 	for e: Dictionary in L.edges:
-		if String(e.kind) == "secret" and not best.has("back"):
-			best["back"] = String(e.b) if String(tree.get(String(e.b), "")) != String(e.a) else String(e.a)
+		if String(e.kind) == "secret" and not best.has("back"):      # the room one knocks at the wall from, not the one behind it
+			best["back"] = String(e.b) if String((L.rooms[String(e.a)] as Dictionary).role) == "secret" else String(e.a)
 	return best
 
 
@@ -433,15 +433,7 @@ func _room(id: String) -> String:
 
 ## What he knows of another way: a wall that is none, or the way behind their chief.
 func _back() -> String:
-	return Moments.words("captive/back_secret", {room = _room(_beside_secret())}) if m.has("back") else Moments.words("captive/back_out")
-
-
-## The room the hidden door is looked for from.
-func _beside_secret() -> String:
-	for e: Dictionary in (plan.levels[0] as Dictionary).edges:
-		if String(e.kind) == "secret" and String(m.back) in [String(e.a), String(e.b)]:
-			return String(e.a) if String(e.b) == String(m.back) else String(e.b)
-	return String(m.room)
+	return Moments.words("captive/back_secret", {room = _room(String(m.back))}) if m.has("back") else Moments.words("captive/back_out")
 
 
 ## The hasp rings: whoever has ears within `heard_m` comes, those by the way first.

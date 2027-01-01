@@ -24,6 +24,14 @@ func _w(k: String) -> String:
 	return Moments.words("captive/" + k)
 
 
+## Until the fight's time runs again after a load, and he has been looked for.
+func _till_seen(n: Live) -> void:
+	for _i in 60 * 8:
+		if float(n.get(&"_far")) != INF:
+			return
+		await _frames(1)
+
+
 func _far_floor(n: Live, metres: float) -> Vector3:
 	var from := n.best.world_to_cell(lv.player_actor.global_position)
 	var got := from
@@ -93,7 +101,8 @@ func _captive(e: Dictionary, p: Dictionary) -> void:
 	# he comes along
 	var goal := _far_floor(n, 12.0)
 	vw.teleport_player(lv.player_actor, n.best.cell_to_world(goal) + Vector3(0, 0.05, 0))
-	await _frames(20)
+	await _frames(2)
+	await _till_seen(n)
 	var d0 := float(n.get(&"_far"))
 	await _frames(60 * (30 if way == "nail" else 14))
 	var d1 := float(n.get(&"_far"))
@@ -115,12 +124,12 @@ func _captive(e: Dictionary, p: Dictionary) -> void:
 		_ok(false, "CG5 %s: loaded, he stands in the place again" % way)
 		return
 	_foes_off(n)
-	await _frames(20)
+	await _till_seen(n)
 	_ok(n.stands("freed") and float(n.get(&"_far")) < 4.0, "CG5 %s: loaded, he is there" % way, "%.1f" % float(n.get(&"_far")))
 	n.set(&"_far", 60.0)                          # CP1
 	n.goes_out(false)
 	_ok(not n.stands("out"), "CP1 %s planted: too far behind, and he is not home" % way)
-	await _frames(5)
+	await _frames(30)
 	lv.action_toggle_dungeon()
 	await _frames(10)
 	var save := SiteDungeonSave.of(lv.session)
