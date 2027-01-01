@@ -7,14 +7,15 @@ extends RefCounted
 ## weakness, his fight and the other way it can end. Where nobody is left the lord stays. Marks the record: `other_lord` (SiteJudge.apply reads it off the plan).
 ## A place laid out by hand, the troll's and the great dragon's keep theirs, and no older journey is asked.
 
-const FROM := LordHalls.FROM
+const FROM := 5                          # RegionSwitch: journeys of 3 and 4 are begun with a build that knows no second lords, and keep theirs (the lead, 1 January 2027)
 const KEY := 0x1D8A
 
 static var planted_nobody := false       # (test: every kind has its own lord wherever it lies, as before)
+static var planted_older := false        # (test: journeys already begun are asked as well)
 
 
 static func choose(rows: Array, region_plan: Dictionary, country: int) -> void:
-	if country < FROM or planted_nobody:
+	if country < FROM and not planted_older or planted_nobody:
 		return
 	var world_seed := int(region_plan.get("seed", 0))
 	var home := SiteDungeonRoster.SiteMade._home(region_plan)

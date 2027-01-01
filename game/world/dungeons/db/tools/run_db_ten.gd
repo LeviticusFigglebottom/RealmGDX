@@ -85,7 +85,7 @@ static func alike(a: Dictionary, b: Dictionary) -> Array:
 
 static func ten(world: int, n: int) -> Array:
 	var plan := RegionDesign.make_plan(world, [], 0, {})
-	plan["country_rev"] = RegionSwitch.NEW_JOURNEYS
+	plan["country_rev"] = int(_arg("country", str(RegionSwitch.NEW_JOURNEYS)))      # (--country=5: with the second lords)
 	var r := SiteDungeonRoster.from_region_plan(plan, DungeonRoster.resolve_knobs({}))
 	var at := {}
 	for s: Dictionary in plan.sites:
