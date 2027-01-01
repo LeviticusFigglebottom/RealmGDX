@@ -1,10 +1,37 @@
-# Result 0101_075222_people-p5-a_gt8 (part, 6 to come, 08:11 UTC, by GT8)
+# Result 0101_075222_people-p5-a_gt8 (part, 5 to come, 08:14 UTC, by GT8)
 - branch: claude/prod-people-p5@a5ad306e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| probe_marta_lesson | PASS | 0 | 166 | 0 | 1 |
 | test_every_script_loads | PASS | 0 | 160 | 0 | 0 |
 | test_sk_teachers_live | **FAIL** | 1 | 445 | 0 | 1 |
+
+**probe_marta_lesson** (rc=0, 166 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+region settlement hamlet_1 "Halafell" at (220, -600): fish, strand round well_square, 64 buildings, fenfolk, lakeland
+region settlement hamlet_2 "Belunford" at (500, 440): timber, street round timber_yard, 31 buildings, fenfolk, pine_upland
+region settlement hamlet_3 "Beliawyn" at (-340, 540): grain, green round green, 30 buildings, fenfolk, temperate_meadow
+INFO away with the levy: { "tessa_road": "levy", "dain_copper": "levy", "orin_forge": "levy" }
+PASS TL0 nothing speaks of teachers before he asks
+PASS TL1 the smith is met on foot, asked by a row in his talk, and teaches for coin and two hours  [[{ "met": true, "row": "2. Would you show me how you work the iron?", "card": true, "at": 943 }, { "id": "learn", "text": "Take the lesson", "enabled": true, "hint": "45 coppers, 2 hours." }, "[{ \"k\": \"How you stand\", \"v\": \"A stranger still\" }, { \"k\": \"Can take you to\", \"v\": \"85, your own limit for now; you are at 10\" }, { \"k\": \"After this lesson\", \"v\": \"about 22\" }, { \"k\": \"Your purse\", \"v\": \"500 coppers\" }]", 455, 22, 119, "Mastersmith Orin Hartley makes you draw out the same nail nine times. The ninth is a nail."]]
+PROBE marta_quillfeather day 36196 min 1076 opens with ["scene:row:pay=\'1. Here it is, all of it.\'", "scene:row:later=\'2. You\'ll have it when I have it.\'", "scene:row:refuse=\'3. I owe you nothing.\'", "scene:row:how=\'4. How did it come to that much?\'", "farewell=\'5. Goodbye.\'"] | 'I had my mind on the boy when you came in, and took you for a stranger. I know you now.
+You drank here last winter, and it's on the slate: a'
+PROBE   after 'menu:questions': ["scene:row:pay=\'1. Here it is, all of it.\'", "scene:row:later=\'2. You\'ll have it when I have it.\'", "scene:row:refuse=\'3. I owe you nothing.\'", "scene:row:how=\'4. How did it come to that much?\'", "farewell=\'5. Goodbye.\'"]
+PROBE   after 'menu:group:lessons': ["scene:row:pay=\'1. Here it is, all of it.\'", "scene:row:later=\'2. You\'ll have it when I have it.\'", "scene:row:refuse=\'3. I owe you nothing.\'", "scene:row:how=\'4. How did it come to that much?\'", "farewell=\'5. Goodbye.\'"]
+PROBE   puts off by 'scene:row:later'
+PROBE   then: open true ["scene:keep:past=\'1. About my slate.\'", "scene:keep:wilkin_asked=\'2. You keep looking at the door.\'", "farewell=\'3. Goodbye.\'"] | 'It's waited since the snow. It can wait a bit longer. Only don't make me ask in front of people.'
+PROBE marta_quillfeather day 36196 min 1077 opens with ["scene:keep:wilkin_asked=\'1. You keep looking at the door.\'", "scene:keep:past=\'2. About my slate.\'", "flagon:room=\'3. Have you a room for the night?\'", "menu:questions=\'4. I have some questions.\'", "farewell=\'5. Goodbye.\'"] | 'You have an honest face. Can you ask a man for money without starting a fight?'
+PROBE   after 'menu:questions': ["errand:ask=\'1. I can. Who owes you?\'", "menu:group:goods=\'2. Do you sell anything to read? Or a map?\'", "topic:town=\'3. What\'s the news?\'", "stories:ask=\'4. Is there any work to be had?\'", "menu:more=\'5. I\'d like to ask something else.\'", "menu:back=\'6. Never mind.\'"]
+PROBE   after 'menu:group:lessons': ["errand:ask=\'1. I can. Who owes you?\'", "menu:group:goods=\'2. Do you sell anything to read? Or a map?\'", "topic:town=\'3. What\'s the news?\'", "stories:ask=\'4. Is there any work to be had?\'", "menu:more=\'5. I\'d like to ask something else.\'", "menu:back=\'6. Never mind.\'"]
+INFO her lesson: {  }, '"Your arm's done for today, whatever you say. Come back tomorrow."', 455 coppers
+FAIL TL2 once a day of one person, in his words; another still teaches; after dawn he does again  [[{ "met": true, "row": "2. Would you show me how you work the iron?", "card": true, "at": 1068 }, true, "\"Your arm\'s done for today, whatever you say. Come back tomorrow.\"", { "met": true, "row": "", "card": false, "at": 1077 }, false, "full", { "met": true, "row": "2. Would you show me how you work the iron?", "card": true, "at": 488 }, true]]
+PROBE end
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
 
 **test_every_script_loads** (rc=0, 160 s)
 ```
