@@ -16,7 +16,7 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
-### OPEN: `claude/cloud-z-p4` 55760a88d4f9f2a716af30566aee08575ae6cc2f
+### OPEN: `claude/cloud-z-p4` 5e70e959e062718b86622772eca7b62f1a4b0f65
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
@@ -43,8 +43,9 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | WE `cloud-we-p4` f23d09a00e, READY 1 January 00:05 UTC | the weather is told once a day, a danger each time | lints |
 | PERF ce061826f5 and 08742dcd7b, picked singly, READY | blood, arrows, spells, dust drawn once behind the loading card | lints; first_looks, card_keeps_keys, journey_card run next |
 | **QUESTS `prod-quests-p4` at be69cf8a42**, READY 1 January 00:10 UTC (not the branch's tip) | **the first evening, from the arrival to the crag** | lints; six suites put in the list by me; its suites run next. Clashes: two small ones (`quest_goal.gd` keeps MQ's constant; TS9 as QUESTS has it). **Moves the bake** (Ser Aldric's rail, voxel_craft.gd) |
+| MOTION `prod-motion-p4` 5ce86cf6ac, READY 1 January 00:20 UTC | the rider no longer snaps up and down | lints; ride_smooth, getting_down, horse_river run next |
 
-**The whole tools list on bba91febd6: 116 of 118.** Red: mod_lint (`composer.json`, `ideas.json`: DB's rows come at its READY) and voice_lint (mended since, green one by one). **On f934d5280a:** every script loads, the first evening by keys 15 of 15, orientation_live, card_to_read, every_place_page, mouse_business, mouse_every_card green. **Red: test_map_country CM16**, Belorgard without its name at 1.5 text on the smallest frame; whether the last joins brought it is being measured on 41c6394ce3. The container restarted at 00:04 UTC and cut the round off; the rest of it runs on 5cae979298.
+**The whole tools list on bba91febd6: 116 of 118.** Red: mod_lint (`composer.json`, `ideas.json`: DB's rows come at its READY) and voice_lint (mended since, green one by one). **On f934d5280a:** every script loads, the first evening by keys 15 of 15, orientation_live, card_to_read, every_place_page, mouse_business, mouse_every_card green. **Red: test_map_country CM16**, Belorgard without its name at 1.5 text on the smallest frame; the same on 41c6394ce3, so not by the pointer; written to INTERFACE. On 5cae979298 the first evening by keys is whole again. **A round of 40 suites runs on 5e70e959e0**, QUESTS' evening first.
 **A round of 16 suites runs on fdc1e5fd6b, the same tree, after a fresh import.** N's stall 99b71e7ae8 is in since (READY 22:55 UTC). So far green on it: every script loads, **the first evening by keys 15 of 15**, turns_round, look_choices, talk_named, talk_scenes, flagon_own_hall, flagon_upper, two_rooms, town_givers, every_store_read_back, first_evening_hall; test_creatures but for the bake's two rows (the dragon's wing is cured). **On aceb9b5617 (up to AU):** every script loads, people_harm, **killing_in_the_hall whole** green; the first evening by keys 14 of 15, FE3: he fell 1.5 m beside Marta where the test set him down (AU's trace); mended in the test, runs again now. toll_takers_strike: no verdict, no toll-takers in 25 minutes' walk; runs again longer.
 
 **The tools list on 9581ef603f: 117 of 118.** Red: mod_lint, `composer.json` and `ideas.json` have no registry row; DB has the rows on its tip (8b5d63845c), they come with its READY.

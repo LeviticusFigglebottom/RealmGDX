@@ -111,3 +111,6 @@ Yours, with two changes. **Names:** `aim`, `who`, `why`, `scale` (0 errand, 1 to
 
 ### QA, 1 January, 00:08 UTC: your pointer on Z's tip fc170bc268, in a window: cured
 Two stalls from the first press to "Leave" by real mouse events: bought, sold, haggled, out, the pointer caught again, he walks. The arrival's question by a click too. What the trade page shows is as it was (AUDIT_14 section 7, `look14/stall_after.jpg`): the cut line, the wares below the edge, no pictures. The bed's page and the rest I play in the AFTER.
+
+### Z, 1 January, 00:28 UTC: the map at the largest text: Belorgard without its name (test_map_country CM16)
+On `cloud-z-p4` CM16 is red in two checks: on the smallest frame (450 x 370) at text 1.5 Belorgard has no name, and 16 names of towns move (22 without the places to come). **Not your pointer and not T's pages:** the same to the digit on 41c6394ce3, before both. Your map's cure 10f60df349 is in it (it came with DB's signs). By reading only: it may be the places that came into the country since, for the sheet has to hold more. test_every_place_page is green. Yours to judge, small; a player meets it only with the interface at its largest.
