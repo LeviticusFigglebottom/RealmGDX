@@ -23,6 +23,7 @@ const T_SETTLEMENT := 3
 const T_PARTY := 6
 
 static var planted_deaf := false    # tests: a carter who praises him without looking whether carts were stopped since
+static var planted_unasked := false # tests: who was not asked first is never thanked, as before
 static var _doc: Dictionary = {}
 static var _kinds := {"CaravanDelayed": -1, "CaravanLost": -1}
 
@@ -112,6 +113,10 @@ func sync(lv: Node) -> void:
 			_ended(lv, s, slot, r, id)
 		elif int(r.get("plea", 0)) == 0:
 			_mark(lv, s, slot, r, id)
+	elif empty and String(r.get("state", "")) == "" and int(r.get("end", -1)) < int(r["ev"]["tick"]) and int(r.get("his", -1)) >= int(r["ev"]["tick"]) and not planted_unasked:
+		r["end"] = _tick(s)                                     # he emptied it before anybody had asked him: the road is as safe, and they say so too
+		r["staple"] = staple_price(s)
+		r["state"] = "done"
 	_stand_wreck(lv, s, r, id)
 
 

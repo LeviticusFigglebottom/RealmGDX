@@ -73,16 +73,22 @@ func _home_site(lv: LivingValley) -> Dictionary:
 	return {}
 
 
+## What `key` says of the newest deed. One pressing thing is said a talk, and the rest waits for the next (TalkMenu._first_words): he
+## greets up to four times, the giver of two errands and a hint has three things before it. Said in none of them, it is not said.
 func _talk(lv: LivingValley, key: String) -> String:
 	var t := ValleyTalk.of(lv)
 	var npc: int = lv.session.deeds.person_by_key(key)
-	var r: Dictionary = t.talk_to(npc)
-	var line := ""
-	for l: Dictionary in r.get("lines", []):
-		if String(l.get("kind", "")) == "deed_consequence":
-			line = String(l.text)
-	t.close()
-	return line
+	for n in 4:
+		var line := ""
+		var r: Dictionary = t.talk_to(npc)
+		for l: Dictionary in r.get("lines", []):
+			if String(l.get("kind", "")) == "deed_consequence":
+				line = String(l.text)
+		print("  [INFO] talk %d with %s: %s" % [n + 1, key, str((r.get("lines", []) as Array).map(func(l2: Dictionary) -> String: return "%s: %s" % [l2.get("kind", ""), l2.get("text", "")])).left(400)])
+		t.close()
+		if line != "":
+			return line
+	return ""
 
 
 ## Somebody may have come to him while the hours went by (a card, a talk): the back key leaves it, as a player would, since

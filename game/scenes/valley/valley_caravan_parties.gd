@@ -241,6 +241,9 @@ func meet(slot: int, traffic_id: int) -> Dictionary:
 	var fear := ValleyEconomyNews.new(session).carters_fear() if session != null else ""
 	if fear != "":
 		news.append(fear)
+	var shun := ValleyEconomyNews.new(session).carters_shun() if session != null else ""      # cloud W: what a war does to the road
+	if shun != "":
+		news.append(shun)
 	for g: Variant in _roster():                 # lane DG: they stand before a road dug through (RoadBreaks)
 		if g is Dictionary and int((g as Dictionary).get("id", 0)) == traffic_id and bool((g as Dictionary).get("held", false)):
 			news.append(ValleyEarth.word("cart_news"))
@@ -410,7 +413,11 @@ func raid(slot: int, traffic_id: int, opts: Dictionary = {}) -> Dictionary:
 		var ropts := {"caravan_id": cid, "advance_days": 0}
 		if SettlementReasons.region_settlement(session, int(p["destination"])) != 0:   # B1: region on, the market it was bound for hears
 			ropts["settlement_id"] = int(p["destination"])
+		var csid := ValleyDeedConsequences.deed_settlement(session, slot, ropts)
+		var before := ValleyDeedConsequences.with_load(session, csid, cid)
 		deed = session.perform_deed(slot, "raid_caravan", ropts)
+		if bool(deed.get("ok", false)) and csid == int(p["destination"]):      # the town that waits for it talks of it
+			ValleyDeedConsequences.note(session, slot, "raid_caravan", csid, before)
 	out["chronicle_deed_ok"] = bool(deed.get("ok", false))
 	# One act, one charge: a Chronicle caravan's raid that was seen is already on the wanted record as the theft it is;
 	# the guards' own word is the charge only where that deed brought none (a local carter, nobody else about).
