@@ -8,7 +8,7 @@ taken by GT6: suites test_room_lens_places, 01:44 UTC. **What is not named here 
 
 | place | cut above the hips, old | new |
 |---|---|---|
-| cottage | **351 of 1315 ticks (27 %)** | 0 of 1316 |
+| cottage | **351 of 1315 ticks (27 %)** | 0 of 1313 |
 | home | **478 of 1204 (40 %)** | 0 of 1204 |
 | the Flagon | **360 of 1906 (19 %)** | 0 of 1906 |
 | the dungeon | **486 of 3485 (14 %)** | 3 of 3625 |
