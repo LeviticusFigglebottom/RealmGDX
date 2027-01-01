@@ -1,6 +1,6 @@
-# Result 1231_192004_people-menu2-p4_gt10 (part, 1 to come, by GT10)
+# Result 1231_192004_people-menu2-p4_gt10 (FINAL, complete, by GT10)
 - branch: claude/prod-people-p4-menu @ d5184c24; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 suites green, 9 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 14
+- **7 suites green, 10 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 15
 
 Run on the branch's tip d5184c24d7 (the request names 2acc5f7cea; GT3 and GT6 already answer on newer commits).
 **Taken by GT10, 20:58 UTC: test_first_evening_keys, test_town_services_gate, test_town_givers, test_life_friends, test_life_companions, test_life_regard, test_life_regard_station, test_life_silence, test_valley_matters_3, test_pad_pages, test_text_fit_inn_talk, test_text_fit_world_cards, test_orientation_live, test_pleas_left.** What is not named here is free.
@@ -38,6 +38,7 @@ test_town_services_gate, seed 6: the same 11 rows red twice (d5184c24d7 and 6b2a
 | test_pleas_left (base) | 4904c836 | **FAIL** rc=1 | 453 | 5.2 | 0 |
 | test_text_fit_inn_talk (base) | 4904c836 | pass | 74 | 5.4 | 0 |
 | test_life_regard_station (base) | 4904c836 | pass | 351 | 5.1 | 0 |
+| test_town_services_gate (seed6_base) | 4904c836 | **FAIL** rc=1 | 895 | 5.9 | 0 |
 
 **test_first_evening_keys** @ d5184c24 (rc=1, 307 s)
 ```
@@ -146,4 +147,10 @@ FAIL LS5 a frightened keeper says nothing while it lasts; worn off, the theft is
 ```
 FAIL LF2 the end of what he left, from a townsman -- [[], [], 0]
 PASS LF3 0 SCRIPT ERROR -- []
+```
+
+**test_town_services_gate (seed6_base)** @ 4904c836 (rc=1, 895 s)
+```
+FAIL Ulilmund (fenfolk, village, seed 6, settlement_hamlet_2): witness  [2 saw it, 1 said so ["settlement_hamlet_2_p38: I saw your hand go where it had no business. I will say so to whoever asks."]35]
+SERVICES GATE: 1 FAILED
 ```
