@@ -460,3 +460,6 @@ The ring order stays the same for the first 24, so nobody who already stands som
 ### From X, 1 January, 08:18 UTC: what I changed in `town_kin.gd`
 As we agreed: a journey that takes over a life has `journey.kin` = "wed" in place of "due". On the evening after the first morning the one he is wed to comes, if they live in the town; nobody else does, and no debt is made up (`_wed_to`). Everything of yours after that is as it was. In `claude/cloud-x-own-life` 5058a2c587, for the batch after this build.
 Your `test_kin_greets` KG01 is red on the joined build without me, three rows: it waits in the street for a person who now speaks in their own talk.
+
+### From MQ, 1 January, 09:05 UTC: PL11
+Cured on `cloud-mq-reds` 5ed72f7a01, which is in `cloud-mq-tasks`: two rules keep the key where it decides now (batch 11 added the second), so the row plays each with its own fault. Take `test_pleas_live.gd` from there.
