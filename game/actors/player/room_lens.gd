@@ -9,7 +9,7 @@ extends RefCounted
 ##         With his back near a wall it first goes further out to the side, close over his shoulder (WIDE_THIRD), then up. It never turns
 ##         his view: the picture's middle is where he looks, and where the key "forward" takes him.
 ## OUT comes only when ROOM has not been possible for OUT_S on end, ROOM again when there has been room for BACK_S and he has gone BACK_M
-## from where it failed, or has stood with much room behind him for STAYS_S.
+## from where it failed, or has stood with more than that behind him (MUCH_M) for STAYS_S.
 ## PlayerController asks step() once a frame and draws what stands here; the test is tests/test_room_lens.gd.
 
 const ARM_M := 4.0                # as far as the lens goes (the arm of the open)
@@ -32,8 +32,8 @@ const TOUCH_M := 0.12             # (nearer than this it does not come to his he
 const BACK_FROM_M := 0.75
 const OUT_S := 0.35
 const BACK_S := 0.5
-const MUCH_M := 1.1
-const STAYS_S := 0.9
+const MUCH_M := 0.85
+const STAYS_S := 0.6
 const BACK_M := 0.6
 const WALL_CLEAR_M := 0.14
 const SLAB_M := 0.6               # looked so deep into a wall
@@ -359,11 +359,14 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 				var goes := got * size > past_it + 0.03 and got > arm and _to_wall(space, from, way, past_it) >= past_it      # (the edge of a leaf or a partition is a wall to who stands so)
 				arm = (past_it if goes else maxf(d.x - 0.1, TOUCH_M)) / size
 		# on a stair the line begins where his head was a moment ago: nor is there a wall between the lens and where it is
-		for i in 2:
-			var to := from + way * arm * size - (head + Vector3(0.0, 0.1, 0.0))
-			var clear := _to_wall(space, head + Vector3(0.0, 0.1, 0.0), to.normalized(), to.length())
+		var goes_on := (head - _head_was).limit_length(0.12) if not snap else Vector3.ZERO      # (nor where it will be when this is drawn)
+		for i in 3:
+			var eye := head + Vector3(0.0, 0.1, 0.0) + (goes_on if i == 1 else Vector3.ZERO)
+			var to := from + way * arm * size - eye
+			var clear := _to_wall(space, eye, to.normalized(), to.length())
 			if clear < to.length():
 				arm = maxf(arm * clampf(clear / to.length(), 0.0, 1.0), TOUCH_M)
+	_head_was = head
 	lens = from + way * arm * size
 	begins = from
 	at_his_head = Geometry3D.get_closest_point_to_segment(lens, hips, head + Vector3(0.0, 0.15 * size, 0.0)).distance_to(lens) < (BACK_AT_M if at_his_head else GONE_M) * size
@@ -417,8 +420,15 @@ func _is_leaf(space: PhysicsDirectSpaceState3D, way_to: Vector3, far: float) -> 
 	if not (ends == 2 or ends == 1 and deep <= LEAF_ALONE_M and _over_it(space, at, n)):
 		return false
 	# (with the open behind it, it stays: a hole with the garden in it is worse than a door)
-	var past := at + way_to * 0.6
-	return _ray(space, past, past + Vector3(0.0, ROOF_M, 0.0)) < INF
+	return _room_past(space, at + way_to * 0.3, way_to)
+
+
+## Whether who looks on along `way` from `at` sees a room, not the open behind the house.
+func _room_past(space: PhysicsDirectSpaceState3D, at: Vector3, way: Vector3) -> bool:
+	for m: float in [0.3, 1.0]:
+		if _ray(space, at, at + way * m) == INF and _ray(space, at + way * m, at + way * m + Vector3(0.0, ROOF_M, 0.0)) == INF:
+			return false
+	return _ray(space, at, at + way * 12.0) < INF
 
 
 ## How wide (m) that may be: no wall, floor or ceiling beside the line is in it (the garden stood in the hole, or half a partition).
@@ -428,11 +438,11 @@ func _tube(space: PhysicsDirectSpaceState3D, chest: Vector3) -> float:
 	var side_ := way.cross(Vector3.UP).normalized()
 	var up_ := side_.cross(way).normalized()
 	var least := TUBE_M
-	for k: float in [0.0, 0.3, 0.6]:
+	for k: float in [0.0, 0.3, 0.6, 0.85]:
 		var at := lens + way * far * k
-		for d: Vector3 in [side_, -side_, up_, -up_]:
+		for d: Vector3 in [side_, -side_, up_, -up_, (side_ + up_).normalized(), (side_ - up_).normalized(), (up_ - side_).normalized(), (-up_ - side_).normalized()]:
 			var h := _ray(space, at, at + d * (TUBE_M + 0.05))
-			if h < least + 0.05 and not _is_thin(space, at + d * h, d, THIN_M):
+			if h < least + 0.05 and not (_is_thin(space, at + d * h, d, THIN_M) and _room_past(space, at + d * (h + THIN_M + 0.02), d)):
 				least = minf(least, maxf(h - 0.05, 0.0))
 	return least
 
@@ -450,6 +460,7 @@ func belt_pitch(at: Vector3, feet: Vector3, yaw: float, half: float) -> float:
 
 
 var _last := Vector3.ZERO
+var _head_was := Vector3.ZERO
 
 
 static var _given := 0.0
