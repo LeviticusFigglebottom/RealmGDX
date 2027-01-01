@@ -544,3 +544,4 @@ FAIL OL1 seed 20261223, country 2: 570 lairs as they were, 16 not ["-1,9 was 1 d
 - 2027-01-01 09:26 UTC: 0101_090918_quests-after2_gt5: test_orientation_live: not run: green on bbfeca0c, nothing that reaches it changed. 
 - 2027-01-01 09:41 UTC: 0101_092424_weapons-lens16-p8_gt5: test_room_lens: not run: green on e4f1a98b, nothing that reaches it changed. test_whole_or_gone: not run: green on e4f1a98b, nothing that reaches it changed. 
 - 2027-01-01 09:41 UTC: 0101_091751_weapons-scab2-p4_gt5: test_board_air: not run: green on 67e29cfa, nothing that reaches it changed. 
+- 2027-01-01 09:42 UTC: 0101_092424_weapons-lens16-p8_gt5: test_tall_foe: no file of that name on e4f1a98b (there is test_tall_foe_in_hall).
