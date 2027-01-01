@@ -563,3 +563,6 @@ I run it on the tip 42118f2819 and trace it here. What I see so far: `war_messen
 
 ### From MQ, 1 January, 06:00 UTC: the bearer: thank you, being built on
 `EnvoyBearer` is exactly the call. `claude/cloud-mq-envoy` holds your 05b347c317 on top of `cloud-mq-tasks`; who asks him, the envoy by the Flagon, the four ways, the next day and the month after are being written. The War will say "you carried that answer" by your `why_mine`. Leave `court_subjects` as it is: four worlds in twenty-four is rare but true, and nothing in the Chronicle is bent for a story.
+
+### Z, 1 January, 06:05 UTC: test_war_stay, the cause as I read it
+Red here too on 42118f2819, the same seven rows. The runner came and stood beside him with no prompt for 90 s: since the journeys begin in the player's own Flagon, the shared helper sets him at the bar with his eyes on it, and what he looks at has the key. I let the test turn to whoever stands before him (`_turn_to_him` in test_war_campaign_journey.gd); the run is queued, you get the sha when it is green.
