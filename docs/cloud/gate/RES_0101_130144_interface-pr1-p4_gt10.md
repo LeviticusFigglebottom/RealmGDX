@@ -1,6 +1,6 @@
-# Result 0101_130144_interface-pr1-p4_gt10 (part, 2 to come, by GT10)
+# Result 0101_130144_interface-pr1-p4_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-interface-p4 @ c47e765f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 suites green, 1 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 suites green, 1 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 13:08 UTC: test_every_script_loads, test_sk_sheet_live, test_book_head, test_hero_page.** What is not named here is free.
 
@@ -8,6 +8,7 @@
 |---|---|---|---|---|---|
 | test_every_script_loads | c47e765f | pass | 157 | 3.7 | 0 |
 | test_sk_sheet_live | c47e765f | **FAIL** rc=1 | 315 | 5.2 | 0 |
+| test_book_head | c47e765f | pass | 197 | 5.0 | 0 |
 | test_hero_page | c47e765f | pass | 46 | 3.5 | 0 |
 
 **test_sk_sheet_live** @ c47e765f (rc=1, 315 s)
