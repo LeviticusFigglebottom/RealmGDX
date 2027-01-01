@@ -12,6 +12,8 @@ A red suite runs once more with REALM_TEST_AS_BEFORE=1; its row carries that nam
 
 **Both answers: it is the hall.** test_n_battle_rest_e2e and test_n_fix_barrel_dog are green on the same tree with REALM_TEST_AS_BEFORE=1.
 
+**test_n_week_e2e:** "refused: no room" three times in the week's line, and fatigue at 100: he gets no bed, works badly and ends poorer. That is the bed at the bar which eb1142ca cures; GT10 has battle_rest and the week on that sha (0101_022200_t-player2-nights-p4).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_life_permadeath | 3260f088 | pass | 801 | 6.7 | 0 |
