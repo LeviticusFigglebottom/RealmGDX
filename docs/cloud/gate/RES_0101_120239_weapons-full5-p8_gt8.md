@@ -1,4 +1,4 @@
-# Result 0101_120239_weapons-full5-p8_gt8 (part, 4 to come, 12:27 UTC, by GT8)
+# Result 0101_120239_weapons-full5-p8_gt8 (part, 4 to come, 12:28 UTC, by GT8)
 - branch: claude/prod-weapons-lens-0702@081c7f1d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -35,4 +35,8 @@ TALL FOE IN HALL: 7 checks, 1 failed
 ```
 
 **Taken by GT8, 12:13 UTC: test_room_lens, test_room_lens_places, test_tall_foe_in_hall, test_big_foe_camera, test_wall_camera, test_tight_camera, test_whole_or_gone, test_lock_choice.** What is not named here is free.
+
+**test_room_lens on 081c7f1d: green (403 s), without a script error; this is its first true verdict of this version** (on 3f0d66a2 its helper file did not parse). big_foe_camera and lock_choice: green.
+
+**test_tall_foe_in_hall on 081c7f1d: one row red, TF1 for the host without a view of its own:** one place of 24, the corner at 3.0 m with a foe 2.1 m tall, his crest 6 % past the side of the picture (30 % on 3f0d66a2). The host with its own view is whole in all 24 (13 % past on 3f0d66a2).
 
