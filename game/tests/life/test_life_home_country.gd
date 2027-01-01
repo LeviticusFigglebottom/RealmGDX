@@ -183,7 +183,7 @@ func _village(rec: Dictionary) -> void:
 	var put := await _stool(hs, f)
 	await c.save_load()
 	hs = homes().house(String(hs["site"]))
-	_round(hs)
+	await _round(hs)
 	f = hl().room.frame(c.v, String(hs["site"]))
 	var there := ValleyHouseRoom.in_house(f, c.v.player_actor.global_position) and hl().room.piece_count(String(hs["site"])) == 1
 	await LJ.out_of_house(self, c.v, hs)
@@ -220,9 +220,27 @@ func _walk(f: Dictionary, from: Vector3) -> Array[Vector3]:
 	return out
 
 
+## From the middle of the room something stops a look to either side and to the back.
+func _walled(f: Dictionary) -> bool:
+	var mid := (f["box"] as Rect2).get_center()
+	var from := ValleyHouseRoom.to_world(f, Vector3(mid.x, 1.8, mid.y))
+	for to: Vector3 in [Vector3(-12.0, 0.0, 0.0), Vector3(12.0, 0.0, 0.0), Vector3(0.0, 0.0, 12.0)]:
+		var ray := PhysicsRayQueryParameters3D.create(from, ValleyHouseRoom.to_world(f, Vector3(mid.x, 1.8, mid.y) + to), 1)
+		ray.exclude = [c.v.player_actor.get_rid()]
+		var hit: Dictionary = c.v.get_world_3d().direct_space_state.intersect_ray(ray)
+		if hit.is_empty() or (hit["position"] as Vector3).distance_to(from) > maxf((f["box"] as Rect2).size.x, (f["box"] as Rect2).size.y):
+			return false
+	return true
+
+
 func _round(hs: Dictionary) -> void:
 	var site := String(hs["site"])
 	var f := hl().room.frame(c.v, site)
+	# after F9 the town is built again round him, and what is not seen yet is no wall yet: the walk waits for the walls
+	var t0 := Time.get_ticks_msec()
+	while not _walled(f) and Time.get_ticks_msec() - t0 < 30000:
+		await physics_frame
+	c.gate("HC11w", _walled(f), "%s: its walls stand, %.1f s after he asks" % [site, float(Time.get_ticks_msec() - t0) / 1000.0])
 	var wide := f.duplicate()
 	wide["box"] = (f["box"] as Rect2).grow(1.0)
 	var told: Array = []
@@ -335,4 +353,4 @@ func _town(rec: Dictionary) -> void:
 	c.gate("HC5", bool(b["ok"]) and mine.size() == 2 and done > weeks and owed == 0, "a second house in %s; the week is paid for both" % rec["name"],
 		"%s weeks %d -> %d, owed %d, %s" % [str(mine), weeks, done, owed, hl().last_text])
 	if bool(b["ok"]):
-		_round(b["h"])
+		await _round(b["h"])
