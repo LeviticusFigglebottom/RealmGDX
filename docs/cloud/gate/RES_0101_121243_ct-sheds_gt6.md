@@ -1,6 +1,6 @@
-# Result 0101_121243_ct-sheds_gt6 (part, 2 to come, by GT6)
+# Result 0101_121243_ct-sheds_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-ct-sheds @ c608a1ef; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **8 pass, 7 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **9 pass, 7 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_every_script_loads, test_outbuildings, test_place_bodies, test_place_bodies_walk, test_place_bodies_stand, test_place_finds, test_place_signs, test_places_apart, test_we_places, test_we_hamlet_sky_journey, test_w_bridges, test_valley_grounding, test_finished_houses, 15:05 UTC. **What is not named here is free.**
 
@@ -25,6 +25,7 @@ taken by GT6: suites test_every_script_loads, test_outbuildings, test_place_bodi
 | test_we_places | c608a1ef | pass | 295 | 3.9 | 0 |
 | test_we_hamlet_sky_journey | c608a1ef | pass | 1018 | 5.9 | 0 |
 | test_w_bridges | c608a1ef | pass | 94 | 3.8 | 0 |
+| test_valley_grounding | c608a1ef | pass | 128 | 5.0 | 0 |
 | test_finished_houses | c608a1ef | pass | 72 | 4.2 | 0 |
 | test_place_bodies_walk -- kinds=frozen_ship (the_base) [--fixed-fps 60] | 662c16fb | **FAIL** rc=1 | 78 | 3.9 | 0 |
 | test_place_bodies_walk -- kinds=frozen_ship (that_place_alone) [--fixed-fps 60] | c608a1ef | **FAIL** rc=1 | 84 | 3.9 | 0 |
