@@ -1,6 +1,6 @@
-# Result 0101_135755_sk-after-h_gt10 (part, 2 to come, by GT10)
+# Result 0101_135755_sk-after-h_gt10 (part, 1 to come, by GT10)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **11 suites green, 5 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 11
+- **11 suites green, 5 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 12
 
 3 name(s) not on the commit asked, not run.
 
@@ -32,6 +32,7 @@ test_land_inn, test_land_killed and test_beast_alarm do not exist on the named h
 | test_sk_magic_bodies (once more) | 070e4a28 | pass | 335 | 5.7 | 0 |
 | test_land_inn (base) | 66d7fd86 | **NOT RUN** | 0 |  | 0 |
 | test_sk_magic_bodies (base) | 66d7fd86 | pass | 339 | 5.5 | 0 |
+| test_db_after_reach (base) | 66d7fd86 | **FAIL** rc=1 | 307 | 6.9 | 0 |
 | test_land_killed (base) | 66d7fd86 | **NOT RUN** | 0 |  | 0 |
 | test_beast_alarm (base) | 66d7fd86 | **NOT RUN** | 0 |  | 0 |
 
@@ -80,6 +81,12 @@ SUMMARY 4/6
 **test_land_inn (base)** @ 66d7fd86 (rc=-2, 0 s)
 ```
 no such suite on this commit
+```
+
+**test_db_after_reach (base)** @ 66d7fd86 (rc=1, 307 s)
+```
+  [FAIL] AR5 :: a resident tells of the change, naming the place -- title=The Unhallowed Gall of Ithenholt
+  [FAIL] AR8 :: the town says it was emptied again
 ```
 
 **test_land_killed (base)** @ 66d7fd86 (rc=-2, 0 s)
