@@ -19,7 +19,7 @@ Session of 00:55 UTC. Linux, headless; **no picture was looked at, nothing ran o
 - On a799e6a54d: every_script_loads, twelve lints. On e5ccad4c18 (since then data registry and tests only): beast_alarm, killing_in_the_hall, road_killed_country, road_killed_valley. Before the last merge: road_killed, _wayside, road_dead, wild_monsters, wild_arts, settlement_voice, rumours_model, road_life_model, road_life_journey, trade_met, land_horn, sk_street_eyes, we_beast_fear (the unit).
 
 **Red, or not certain**
-- `test_we_beast_fear_e2e` (WE's) **has not been green on the join in five whole runs; each time other rows were red** (FE1 three times, FE8 three times and cured since, FE1p, FE4, FE6, FE10, FE10b once each; alone on the box too). On WE's own branch here: one run, FE1p red. The game's rule is not shown to be wrong by any of them as far as I read them; the staging hangs on which party, house and spot the world offers that moment. WE has it by letter.
+- `test_we_beast_fear_e2e` (WE's) **has not been green on the join in five whole runs; each time other rows were red** (FE1 three times, FE8 three times and cured since, FE10 twice, FE1p, FE4, FE6, FE10b once each; alone on the box too). On WE's own branch here: one run, FE1p red. The game's rule is not shown to be wrong by any of them as far as I read them; the staging hangs on which party, house and spot the world offers that moment. WE has it by letter.
 - `test_old_lairs` OL1 (CREATURES'): red on the join, some lairs of old journeys have moved (3 to 33 of 600 to 750). Not looked into; by letter.
 - `test_land_inn`: one red in five runs (the one struck down was not dead at the end), **cause not found**; the row prints now what became of them.
 - `test_ws3_talk` T3: the old red of batch 11.
