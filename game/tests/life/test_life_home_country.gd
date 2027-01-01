@@ -240,7 +240,10 @@ func _round(hs: Dictionary) -> void:
 	var t0 := Time.get_ticks_msec()
 	while not _walled(f) and Time.get_ticks_msec() - t0 < 30000:
 		await physics_frame
-	c.gate("HC11w", _walled(f), "%s: its walls stand, %.1f s after he asks" % [site, float(Time.get_ticks_msec() - t0) / 1000.0])
+	while not f.has("floor") and Time.get_ticks_msec() - t0 < 30000:      # and for what lies behind the first room
+		hl().room.frame(c.v, site)
+		await physics_frame
+	c.gate("HC11w", _walled(f) and f.has("floor"), "%s: its walls stand and its floor is known, %.1f s after he asks" % [site, float(Time.get_ticks_msec() - t0) / 1000.0])
 	var wide := f.duplicate()
 	wide["box"] = (f["box"] as Rect2).grow(1.0)
 	var told: Array = []

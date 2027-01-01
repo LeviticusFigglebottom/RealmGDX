@@ -37,7 +37,7 @@ var _child_bodies: StandIns = null
 # ------------------------------------------------------------------ the house in the world
 
 ## {door (the sill), out, side, looks, centre, half, w, h} of the house at `site`; {} for one without an inside here. A house of the
-## country's towns stands at any angle: its floor is `box` (along the wall, inward), and `outside` the step before its door.
+## country's towns stands at any angle: its first room is `box` (along the wall, inward), what lies behind that is read (HouseFloor), and `outside` the step before its door.
 func frame(lv: Node, site: String) -> Dictionary:
 	var w := lv.get(&"world") as ValleyWorld if lv != null else null
 	if w == null or w.landscape == null or w.landscape.site_plan == null:
@@ -47,8 +47,7 @@ func frame(lv: Node, site: String) -> Dictionary:
 		_frames_of = w.get_instance_id()
 	if _frames.has(site):
 		var kept: Dictionary = _frames[site]
-		if not kept.has("box"):
-			HouseFloor.read(lv, kept)
+		HouseFloor.read(lv, kept)
 		return kept
 	if site.contains(":"):
 		return _country_frame(lv, site)
@@ -79,6 +78,7 @@ func _country_frame(lv: Node, site: String) -> Dictionary:
 	f["box"] = Rect2(Vector2(minf(a.x, b.x), minf(a.z, b.z)), Vector2(absf(a.x - b.x), absf(a.z - b.z)))
 	var mid := to_world(f, Vector3((f["box"] as Rect2).get_center().x, 0.0, (f["box"] as Rect2).get_center().y))
 	f["centre"] = Vector2(mid.x, mid.z)
+	f["half"] = Vector2.ONE * (f["box"] as Rect2).size.length() * 0.5        # it stands at any angle
 	_frames[site] = f
 	return f
 
@@ -99,7 +99,9 @@ static func in_house(f: Dictionary, p: Vector3) -> bool:
 		return false
 	if f.has("box"):
 		var q := to_house(f, p)
-		return q.z > 0.1 and q.y > -1.2 and q.y < 6.0 and (f["box"] as Rect2).grow(0.1).has_point(Vector2(q.x, maxf(q.z, (f["box"] as Rect2).position.y)))
+		if q.z > 0.1 and q.y > -1.2 and q.y < 6.0 and (f["box"] as Rect2).grow(0.1).has_point(Vector2(q.x, maxf(q.z, (f["box"] as Rect2).position.y))):
+			return true
+		return q.z > 0.1 and f.has("floor") and HouseFloor.holds(f, p)        # the room behind the first one is his too
 	if f.has("floor"):
 		return HouseFloor.holds(f, p)
 	if int(f.get("reads", 0)) == 0 and not f.has("by_plot"):

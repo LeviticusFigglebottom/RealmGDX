@@ -15,6 +15,7 @@ const READ_AGAIN_MS := 500           # a house whose walls did not stand yet is 
 const TRIES := 40                    # ... so often; then it is an open one
 const READ_FROM_M := 4.0
 const STEP_RAYS := 120                # looks a call
+const STEP_US := 2000                 # ... and no longer than this: among an open smithy's many things a look costs four times as much
 const UP_M := 1.2                    # from here on he may be on the floor over it
 
 
@@ -33,7 +34,8 @@ static func read(lv: Node, f: Dictionary) -> void:
 	var r: Dictionary = f["reading"]
 	var space := w.get_world_3d().direct_space_state
 	r["left"] = STEP_RAYS
-	while int(r["left"]) > 0:
+	r["till"] = Time.get_ticks_usec() + STEP_US
+	while int(r["left"]) > 0 and Time.get_ticks_usec() < int(r["till"]):
 		if (r["todo"] as Array).is_empty() and not _next(r):
 			f["floor"] = (r["out"] as Array)[0]
 			f["up"] = (r["out"] as Array)[1]
@@ -113,7 +115,7 @@ static func _flood(f: Dictionary, space: PhysicsDirectSpaceState3D, pc: Collisio
 	var seen: Dictionary = r["seen"]
 	var todo: Array[Vector2i] = r["todo"]
 	var y := float(r["y"])
-	while not todo.is_empty() and int(r["left"]) > 0:
+	while not todo.is_empty() and int(r["left"]) > 0 and Time.get_ticks_usec() < int(r["till"]):
 		var c: Vector2i = todo.pop_back()
 		var a := ValleyHouseRoom.to_world(f, Vector3((float(c.x) + 0.5) * CELL_M, y, (float(c.y) + 0.5) * CELL_M))
 		if absf(a.x - centre.x) > most.x or absf(a.z - centre.y) > most.y:
