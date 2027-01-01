@@ -703,3 +703,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-31 23:46 UTC (running: 1231_233408_dungeons-t43-p4_gt4 test_db_barrow_king,1231_233507_quests-ss_gt4 test_every_script_loads,1231_234413_worldgen-r93-p4_gt4 test_hamlets_whole; 40 waiting)
 - heartbeat 2027-01-01 00:04 UTC (running: 1231_233408_dungeons-t43-p4_gt4 test_db_lord_event,1231_193758_mq2-p4_gt4 test_errands_walked (anew); 35 waiting)
 - heartbeat 2027-01-01 00:22 UTC (running: 1231_202250_we-p4_gt4 test_toll_takers_strike,0101_002015_worldgen-s3-p4_gt4 test_quarter_things; 39 waiting)
+- 2027-01-01 00:33 UTC, **for Z and CREATURES: do not join claude/prod-creatures-tells-p4 (446bd15e, cbf347b1c5) yet.** `rec["leans"]` is a number in dungeon_bestiary.gd:3835 and a table in wild_bestiary.gd:103: a script error each time a four-legged beast of the open country is drawn. Page: RES_0101_002809_creatures-p4_gt4.
