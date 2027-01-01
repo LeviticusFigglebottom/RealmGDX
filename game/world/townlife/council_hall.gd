@@ -85,6 +85,10 @@ static func way_in(lv: Node) -> Dictionary:
 	return {"id": WAY_IN, "text": W("way_in"), "hint": hint, "enabled": st != "shut"}
 
 
+const CAME_FROM := &"council_came_from"      # [where he stood when he went down, which way he faced]; [] at the home town's own door
+static var planted_one_door := false         # tests: every way up ends at the home town's door, as before
+
+
 ## Down the stairs into the chamber, facing its head, or up again before the hall's door.
 static func step(lv: Node, inward: bool) -> void:
 	var r := room(lv)
@@ -94,7 +98,20 @@ static func step(lv: Node, inward: bool) -> void:
 		return
 	var to := r.at(CouncilRoom.ENTER)
 	var face := Vector3(0, 0, -1)
-	if not inward:
+	if inward:
+		var off := w.hamlet_index_at(pc.global_position)      # the hall of another town leads here too: he comes up where he went down
+		lv.set_meta(CAME_FROM, [pc.global_position, pc.face_yaw] if off != w.built_hamlet_idx and not planted_one_door else [])
+	var back: Array = lv.get_meta(CAME_FROM, []) if not inward else []
+	if back.is_empty() and not inward and not planted_one_door:      # loaded in the chamber: the road outside the town he is in
+		var s := lv.get(&"session") as ValleySession
+		var idx: int = s.valley_map.hamlets.find_custom(func(h2: Dictionary) -> bool: return int(h2.get("settlement_id", 0)) == int(s.slot_locations.get(int(lv.get(&"local_slot")), s.active_settlement_id))) if s != null and s.valley_map != null else -1
+		if idx >= 0 and idx != w.built_hamlet_idx and w.hamlet_arrival(idx).is_finite():
+			back = [w.hamlet_arrival(idx), 0.0]
+	if not back.is_empty():
+		to = back[0]
+		face = Vector3(sin(float(back[1]) + PI), 0.0, cos(float(back[1]) + PI))      # his back to the door he went in by
+		to.y = maxf(to.y, float(w.ground_y_at(to.x, to.z)))
+	elif not inward:
 		var hv := ValleyLife.of(lv).provider("home_visits") as HomeVisits
 		var h: Dictionary = hv.homes(lv).get(String(cfg().get("door", "")), {}) if hv != null else {}
 		face = h.get("out", Vector3(0, 0, 1))
