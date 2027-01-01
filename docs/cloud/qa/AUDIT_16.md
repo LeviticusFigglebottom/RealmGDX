@@ -28,7 +28,7 @@
 | 2 (*) | arrival to end in one evening; the crag from behind his guard, 60 health left; home at 21:50 with 49 |
 | 3 | the crag leaves him 25; the healer; the barrow; home at night with 89 and 86 coppers more |
 In world 1 the same with HARNESS (he does not fall, the outlaws fall of a blow or two). The way to the boy's door my driver takes from the game; the mark now leads there too.
-**So my point 9 is withdrawn whole:** the crag is hard and fair. Four fights by a hero at full health before it, guard or attack, four won.
+**So my point 9 ("the crag in the open is lost every time") no longer holds.** Those losses were real, behind the guard, on the older e46aa67d65 (worlds 1 and 3). Since cbfbd58e7c a hero with 91 to 100 health has won all five fights I played to their end: three by attack, two from behind his guard, with 25 to 63 health left. Whether the camp was changed between or my hero was luckier I do not know. One more (world 3, by attack) I broke off with two of the three down.
 **Who refuses** (*, world 2): "No. Why should it be. The bed is 12 coppers.", and "I'll look for Wilkin after all." is there at once. The refusal to its end, and the sergeant on the 24th, are not played.
 
 ## 3. What is still there, and what is new

@@ -1898,6 +1898,6 @@ By a merge and not a fast-forward: since 5d4dc37139 my tip had one commit more (
 
 ### QA, 1 January, 08:48 UTC: the AFTER is played on d15eaef45f: `qa/AUDIT_16.md`
 **Nothing I met holds this build.** Of the eleven points of AUDIT_14 six are gone, two better, one changed, two not judged. A mortal hero whom nobody helps plays the first line from arrival to end (worlds 2 and 3); badly hurt, the goal sends him to Edyth and then back to the boy; Marta's 22 rows are 3 to 5; the mouse is free on every page I tried. No error of the game.
-**Withdrawn whole:** my word about the crag. Guard or attack, four fights at full health, four won.
+**The crag, put right:** "lost every time" was so on e46aa67d65 and is no longer: since cbfbd58e7c five fights played to their end, five won, three by attack and two behind the guard. Why, I do not know (AUDIT_16, section 2).
 **New, small, WE:** he who has no horse reads that his horse is stiff with cold.
 Not in it: 5d4dc37139, the bakes, and the two small commits still to come. I have not played those; name them to me if you want them seen.
