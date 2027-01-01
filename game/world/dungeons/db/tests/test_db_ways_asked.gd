@@ -109,6 +109,10 @@ func _go() -> void:
 	ValleyWaysDown.planted_middle = false
 	var plans: Dictionary = v.session.site_dungeon_roster["plans_by_site_id"]
 	var sid := String(near[0]["id"])
+	# (the first talk has put this town's rumours in his journal, and its places on the page with them: taken off again, so that it is the question that tells him)
+	var mine: Dictionary = SiteDungeonSave.of(v.session).loot_slots.get(v.local_slot, {})
+	if mine.has("charted"):
+		(mine["charted"] as Array).clear()
 	var before := SitePreset.heard_of(v.session, v.local_slot, plans[sid.trim_prefix("entrance_")])
 	var text := _said(talk.choose(ValleyWaysDown.ASK))
 	var place := SettlementEntrances.place_name(v, near[0])
