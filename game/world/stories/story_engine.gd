@@ -1700,13 +1700,17 @@ func meetings(s: int) -> Array:
 		var st := stage_of(run)
 		out.append({"line": lid, "stage": String(run["stage"]), "at": String(st.get("at", "")), "who": (run["cast"] as Dictionary).get(String(st.get("who", "")), {}),
 			"role": String(st.get("who", "")), "lead": String(run["state"]) == "lead"})
-	for lid: String in ids:          # last: a word about something that is over never takes the place of a meeting
+	# a word about something that is over never takes the place of a meeting he has agreed to, but goes before one who only asks for
+	# him: that one stands there until he has an answer, and behind him nobody ever came to say the word
+	var agreed := out.filter(func(m: Dictionary) -> bool: return not bool(m["lead"]))
+	var asks := out.filter(func(m: Dictionary) -> bool: return bool(m["lead"]))
+	for lid: String in ids:
 		var run: Dictionary = runs(s)[lid]
 		if word_waiting(run) != "":
 			var af := after_of(run, word_waiting(run))
-			out.append({"line": lid, "stage": String(run["stage"]), "at": String(af.get("at", "")), "who": (run["cast"] as Dictionary).get(String(af.get("who", "")), {}),
+			agreed.append({"line": lid, "stage": String(run["stage"]), "at": String(af.get("at", "")), "who": (run["cast"] as Dictionary).get(String(af.get("who", "")), {}),
 				"role": String(af.get("who", "")), "lead": false, "after": true})
-	return out
+	return agreed + asks
 
 
 func _enter(s: int, run: Dictionary, sid: String, d: int) -> void:
@@ -2045,6 +2049,13 @@ func days_open(run: Dictionary) -> int:
 ## A lead, or a line taken off the board whose first meeting has not been had yet.
 static func _untouched(run: Dictionary) -> bool:
 	return String(run.get("state", "")) == "lead" or (String(run.get("state", "")) == "active" and String(run.get("stage", "")) == String(line(String(run["line"])).get("start", "")))
+
+
+## Has he himself had a say in it? What a clock did, or the town settled after his "not today", is none of his journal's.
+static func answered(run: Dictionary) -> bool:
+	var stages: Dictionary = line(String(run.get("line", ""))).get("stages", {})
+	return (run.get("history", []) as Array).any(func(h: Array) -> bool:
+		return ((stages.get(String(h[1]), {}) as Dictionary).get("choices", []) as Array).any(func(c: Dictionary) -> bool: return String(c["id"]) == String(h[2]) and not bool(c.get("stay", false))))
 
 
 ## The player takes a posted lead off the board: the line is open and its first meeting still to come. False when none waits.
