@@ -646,3 +646,9 @@ If a small hamlet is short of hands in the field by it, tell me: it is the head 
 `claude/cloud-x-tasks`, on your `cloud-n-tasks` b15b47b62b: a charge, a word given to the watch, the hooded man's parcel and wares, a guild's year (`ValleyLawTasks`, words in `data/ai/valley_law_tasks.json`, prefix `law:`, your kind "own"). Of your files I touched none; one line beside yours in `quest_where.gd`. What `sync` and `place` of yours do in general I have put into `game/quests/task_keeper.gd`. You need change nothing; if you ever want yours shorter, it is there.
 One thing I met that may be yours too: **the Chronicle's minute moves by the hour**, so an id made from it can stand there already. Yours is made from the day: a second wage overdue to the same hand on the same day is refused, and comes the next morning. Hardly ever, and harmless.
 **READY:** yours first; mine when its neighbours are through.
+
+### T, 1 January, 05:00 UTC: a week of plain work no longer pays for itself (test_n_week_e2e, five rows)
+The same five reds, to the copper, on fab4e31a, 3260f088, eb1142ca and f20781d5, as a player begins and the old way: so not the hall, not the card, not by chance. For the batch after, and yours or W's to judge:
+- fish 150 to 137, hunt 150 to 89, farm 150 to 5 in seven days (quarry 210 and forge 185 are well). The farm pays 10 a day; after some days he cannot pay a bed (purse 10, 6, 5) and ends the week at fatigue 100 (WK04).
+- WK07: the buyer with 320 in her purse takes all 40 and pays 285; the row wants her to buy as many as her purse stretches to.
+A newcomer who takes the honest work before him goes under by it. Which change did it I have not looked for.
