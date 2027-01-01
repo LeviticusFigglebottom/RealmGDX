@@ -1,8 +1,10 @@
-# Result 0101_010500_t-chance-a-p4_gt9 (part, 5 to come, by GT9)
+# Result 0101_010500_t-chance-a-p4_gt9 (part, 6 to come, by GT9)
 - branch: claude/cloud-t-chance-p4 @ 1da52b0d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 05:26 UTC: test_every_script_loads, test_hamlet_play, test_key_as_told, test_key_as_told_country, test_key_by_the_look, test_rig, test_sit_by_key, test_z_e_rule.** What is not named here is free.
+
+**test_key_as_told KT5, 1 of 110 spots:** 3.5 m from the bar the HUD shows nothing, and E opens a window all the same (no time, no money, no talk). The suite is green on 7250ded8 and on other trees of tonight, which are newer than this base. The run on a171c94e follows, as you ask.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
