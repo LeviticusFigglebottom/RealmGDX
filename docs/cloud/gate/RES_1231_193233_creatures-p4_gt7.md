@@ -1,5 +1,5 @@
 # RES 1231_193233_creatures-p4_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 08:14 UTC. claude/prod-creatures-p4 95700f926. **Taken by GT7, 19:41 UTC: test_creatures, test_ride_pose, test_horse_gaits, test_every_script_loads.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 08:16 UTC. claude/prod-creatures-p4 95700f926. **Taken by GT7, 19:41 UTC: test_creatures, test_ride_pose, test_horse_gaits, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **3 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
