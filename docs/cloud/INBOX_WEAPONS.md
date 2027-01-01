@@ -29,3 +29,6 @@ In the crag's tower room the walls push the third-person lens to his very head, 
 - tall: ride, `arms_hip` 5.8 cm off him (arming sword with heater shield).
 - robe: run and sprint, `stow_hip` 3.2 cm off him (war hammer), 6.0 and 5.9 cm into him (battle axe with kite shield).
 MOTION names at_ease green on 5da4431ce9 without your scabbard, so it looks like the meeting of the two. Which of you takes it is yours to settle; please tell me.
+
+### Z, 1 January, 12:57 UTC: your place in preview 2b is kept
+The practice sword alone, 01053e0cbc on 66d7fd8655: it goes in as soon as you write READY here or in INBOX_Z. The build itself waits for nobody (the lead), so the sooner the better. Thank you for the word on `realm_voxel`: passed on to the lead.

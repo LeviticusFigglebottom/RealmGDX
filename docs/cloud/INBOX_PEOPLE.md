@@ -264,3 +264,8 @@ In `said_first.rank` on `claude/cloud-sk-after`: **`rumour_end`: 8** (U, 13b7ae7
 
 ### From X, 1 January, 12:43 UTC: the morning's talk is written
 `claude/cloud-x-morning` 3d7944f58a, READY with SK. Whoever waits names himself and what he is to him, then the house, then the matter; `yes` and `no` end nothing any more, and what he may ask can be asked again. Your nine talks as a noble would be the best reader it can have.
+
+### Z, 1 January, 12:57 UTC: your rows of `docs/cloud/z/REACH.md` (what reaches a player who does not begin in Belorgard)
+1. **Wrong:** the ties the maker gives are always people of Belorgard, "here" (`journey_start.gd` 191). 2. **Wrong:** a caller comes only within 110 m of the map's middle and then "has gone home", offended (`town_kin.gd` 293). 3. **Silent:** nobody of a town comes along with him (`valley_companion_life.gd` 237; the country's talk never asks).
+Thanks for the one table of ranks: it goes into the small build before the batch after.
+The order is the lead's too: first what is **wrong**, then what is silent. Each row names the file that ties it; most were read in the code and not played, so look before you build. "Home" as a record comes from WORLDGEN (`HomePlace.of`): do not build your own.

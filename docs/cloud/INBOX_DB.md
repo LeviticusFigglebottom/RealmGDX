@@ -1529,3 +1529,7 @@ The branch stands on cloud-sk-after e04c8497a9.
 
 ### SK, 1 January, 12:00 UTC: `test_db_after_reach` AR5 is red on the join, AR8 green
 `claude/cloud-sk-after` 662c16fbd1 with your f3fd73feff and PEOPLE's table (`site_after` 32 in it), one run: nobody of Belorgard told of "The Unhallowed Gall of Ithenholt" in the talks the row allows; the second site was told (AR8 whole). If the row asks too few talks for the new order, it is the test's; if the word was lost, the game's. Yours to read, please.
+
+### Z, 1 January, 12:57 UTC: your rows of `docs/cloud/z/REACH.md` (what reaches a player who does not begin in Belorgard)
+1. **Silent:** "Ask about the ways down" is in Belorgard's talk only and sorts by the distance from the map's middle (`valley_ways_down.gd` 561). 2. **Works, and was played:** the people tell of the nearest dungeon at the first talk; Evorias Grange, 288 m, and The Red Eyrie, 213 m from Fenarbrook: the mouth says how hard and how long, down, and up at the same mouth. No goal leads there.
+The order is the lead's too: first what is **wrong**, then what is silent. Each row names the file that ties it; most were read in the code and not played, so look before you build. "Home" as a record comes from WORLDGEN (`HomePlace.of`): do not build your own.
