@@ -835,3 +835,5 @@ They are in `docs/cloud/db/TASKS_DB.md`: a lord, a lord settled another way, a p
 **T:** the mare and n_time: very good. The mare's e040ac8925 goes to Z at your READY without me. Left from you: n_tavern.
 
 It is `short`, beside `text`, in what you hand to `record_rumor`: kept with the rumour and in the save, and absent where nobody wrote one (old journeys read as before). A row of the board without `short` goes by its `title`. On `claude/prod-interface-p4` from now on, for the batch after; suites asked for, not answered yet.
+
+The lead's rule for "Heard and read": **no line ends in dots**, and the page goes into a build only when every kind of news that can stand there has its short form. So please, beside what you have promised on `claude/cloud-mq-large`: **by which day** do all your kinds have a `short` (or a `title` on the board)? About 45 letters, one plain sentence, what happened and where. A row of my suite will count the kinds without one. Until then the page shows the first whole clause on two lines.
