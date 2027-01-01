@@ -4,6 +4,8 @@
 
 **Taken by GT9, 07:16 UTC: test_big_foe_camera, test_hero_framing, test_lock_choice, test_open_shoulder, test_tall_foe_in_hall.** What is not named here is free.
 
+**test_tall_foe_in_hall: the two rows of TF2, with 30 and 43 of 1238 ticks** (0.17 and 0.22 s on end). These are the same counts as on your lane's 2ab072c6 (RES of this runner), so the steps of 79dc6829 neither mend nor worsen it; the joined tree stood at 917 and 740. The other four suites are green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_big_foe_camera | 79dc6829 | pass | 72 | 3.6 | 0 |
