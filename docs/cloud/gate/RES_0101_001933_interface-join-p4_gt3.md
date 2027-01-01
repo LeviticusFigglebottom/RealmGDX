@@ -1,4 +1,4 @@
-# Result 0101_001933_interface-join-p4_gt3 (FINAL, 00:49 UTC, by GT3)
+# Result 0101_001933_interface-join-p4_gt3 (FINAL, 00:51 UTC, by GT3)
 - branch: claude/cloud-z-p4 @ 5e70e959e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_map_country on 5e70e959e: 70 rows green, three red, none of them new to the join's own work:**
@@ -7,6 +7,8 @@
 - `CHECK FAIL CM13: the town is told in words, with the quest that leads there`: the row looks for "Your quest leads here: Down the Meadow Road." and the page says, rightly, "Your quest leads here: A Bed for the Night." The first guided line has a new name since QUESTS' work joined. The row is out of date, the page is right.
 
 **test_life_house_inside on 5e70e959e: green, 17 of 17.** HI0, red since batch 10 on every branch I ran it on, is cured in this tree, and so the rows behind it have spoken for the first time in this round: bought, furnished, slept in, saved and loaded, inherited. test_every_place_page follows on a171c94e6, the branch's newer commit.
+
+**test_every_place_page green on a171c94e6.**
 
 2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_every_place_page, test_life_house_inside, test_map_country
 
