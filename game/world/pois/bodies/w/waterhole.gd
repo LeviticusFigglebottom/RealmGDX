@@ -14,7 +14,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	var drinks := PackedFloat32Array()
 	if is_nan(D.water(spec)):
-		D.pond(c, -11.7, -10.5, 11.7, EDGE)
+		D.pond(c, -11.0, -9.8, 11.0, EDGE, 0.8, 2.6)
 	if floored:
 		_floor(c)
 	c.worn.append({"shore": 3.1, "back": 0.7})                        # the mud, as wide as they stand to drink

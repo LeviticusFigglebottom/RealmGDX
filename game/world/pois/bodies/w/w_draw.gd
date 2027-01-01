@@ -97,15 +97,14 @@ static func within(c: PoiCanvas, z: float, r: float) -> float:
 
 
 ## Standing water for a place whose ground has none: a pool with a wandering shore. The side he comes to (`+z`) runs along z1, the others
-## go round (the lead: the water ended in a straight cut with square corners). A rim of mud and turf holds it all about.
-static func pond(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, shore := 0.8) -> void:
+## go round (the lead: the water ended in a straight cut with square corners). A rim of mud and turf holds it all about; `bank`: so many metres
+## are kept for it behind and beside the pool as well, or the pool shows its side where the land falls away.
+static func pond(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, shore := 0.8, bank := 0.0) -> void:
 	var mx := (x0 + x1) * 0.5
 	var hx := (x1 - x0) * 0.5
-	var i_a := c.vi(x0)
-	var i_b := c.vi(x1)
-	for i in range(i_a, i_b):
+	for i in range(c.vi(x0 - bank), c.vi(x1 + bank)):
 		var e := z1 + (VoxelVolume.value_noise(float(i) / 14.0, 3.0, c.seed_v + 41) - 0.5) * shore * 2.0
-		for k in range(c.vk(z0), c.vk(e)):
+		for k in range(c.vk(z0 - bank), c.vk(e)):
 			if c.vol.get_voxel(i, c.gy - 1, k) != 0:
 				continue
 			var x := float(i - c.cx) * PoiCanvas.S - mx

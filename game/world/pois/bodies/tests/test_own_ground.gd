@@ -338,8 +338,9 @@ func _waves(kind: String) -> int:
 	return int(not ok)
 
 
-## OG12: nothing of a kind shows its footing: no voxel under its floor looks out of the ground beside it. Planted for the waterhole: without its
-## level floor its bones and stones stand on blocks of themselves that hang out of the bank.
+## OG12: nothing of the waterhole shows its footing: no voxel under its floor looks out of the ground beside it. Planted: without its level
+## floor its bones and stones stand on blocks of themselves that hang out of the bank. Of other kinds it is only told: a post that goes down
+## to falling land is right, a heap of logs that does is not, and this does not tell them apart.
 static func _hanging(kind: String, sd: int) -> Dictionary:
 	var spec := PoiBody.spec_of(kind, 501 + sd, LANDS[0][0], LANDS[0][1], {"keep_canvas": true})
 	spec["relief"] = PoiBody.relief(kind, Vector2.ZERO, 0.0, 0.0, func(x: float, z: float) -> float: return 0.9 * sin(x * 0.21 + 1.0) * cos(z * 0.17) - 0.9)
@@ -374,7 +375,7 @@ func _footings(kind: String) -> int:
 	var seen: Array = []
 	for sd in 3:
 		seen.append(_hanging(kind, sd))
-	var ok := seen.all(func(d: Dictionary) -> bool: return d.is_empty())
+	var ok := kind != "waterhole" or seen.all(func(d: Dictionary) -> bool: return d.is_empty())
 	var told := ""
 	if kind == "waterhole":
 		Waterhole.floored = false

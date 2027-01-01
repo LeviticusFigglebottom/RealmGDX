@@ -81,8 +81,8 @@ func _lay(strokes: Array, own: OwnGround, spec: Dictionary, land: Callable) -> v
 					var z := z0 + float(j) * CELL
 					var broad := lerpf(float(s["back"]), float(s["shore"]), smoothstep(-2.5, 0.5, z))
 					broad *= 0.55 + 0.9 * VoxelVolume.value_noise(x * 0.45, z * 0.45, sd + 23)
-					broad = lerpf(broad, -RIM_M - 0.1, maxf(smoothstep(half.x - 3.5, half.x - 0.5, absf(x)), smoothstep(half.y - 2.5, half.y - 0.5, -z)))      # it has thinned out before the body's ground ends
-					rim[at] = maxf(rim[at], minf(broad - off[at], run_on + off[at] + RIM_M))
+					var thin := maxf(smoothstep(half.x - 3.5, half.x - 0.5, absf(x)), smoothstep(half.y - 2.5, half.y - 0.5, -z))      # it is gone before the body's ground ends
+					rim[at] = maxf(rim[at], lerpf(minf(broad - off[at], run_on + off[at] + RIM_M), -RIM_M - 0.1, thin))
 			continue
 		var a: Vector2 = s["a"]
 		var b: Vector2 = s["b"]
