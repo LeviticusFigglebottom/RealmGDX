@@ -248,6 +248,9 @@ func _find_ladder(side: float) -> void:
 			bad += 2.0 * float(not w.is_empty())
 			var w2 := _ray(from, from - out * 1.4)
 			bad += 0.5 * float(w2.is_empty())
+		for off: Vector2 in [Vector2(0.0, 0.0), Vector2(0.26, 0.0), Vector2(-0.26, 0.0), Vector2(0.0, 0.24), Vector2(0.0, -0.2)]:      # and over him all the way up: a beam's end stops him at the first rung (1 January)
+			var low := _up(x + off.x, float(t[2]) + 0.45, float(t[1]) + 0.32 + LineClimb.OFF + off.y)
+			bad += 3.0 * float(not _ray(low, low + Vector3(0.0, float(t[3]) - float(t[2]) + 1.3, 0.0)).is_empty())
 		if bad < least:
 			least = bad
 			bad_ = bad

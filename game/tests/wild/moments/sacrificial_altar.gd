@@ -102,3 +102,8 @@ static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
 		await t.to_hour(p, 22.0)
 		m.end(e)
 		await t.view(m, "after_" + e, m.board.mid + out * 4.9 + side * 2.0 + Vector3(0.0, 2.4, 0.0), m.board.mid)
+
+
+## The second end: they have gone home, and candle ends stand where they stood.
+static func after_2(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	return m.has_thing("ends") and not m.has_thing("hoods") and not m.has_thing("folded") and m.spots().is_empty()
