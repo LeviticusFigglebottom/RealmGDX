@@ -1,6 +1,6 @@
-# Result 0101_060032_motion-cloakjoin-p4_gt10 (part, 4 to come, by GT10)
+# Result 0101_060032_motion-cloakjoin-p4_gt10 (part, 3 to come, by GT10)
 - branch: claude/prod-motion-board-p4 @ 3fa18264; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 suites green, 2 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **7 suites green, 2 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 06:03 UTC: test_cloak_under_board, test_cloak_falls, test_cloak_statures, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_shoulder_closed, test_arm_clear, test_figures, test_every_script_loads.** What is not named here is free.
 
@@ -14,6 +14,7 @@
 | test_gear_on_back [--fixed-fps 60] | 3fa18264 | pass | 60 | 3.6 | 0 |
 | test_shoulder_closed | 3fa18264 | pass | 423 | 3.9 | 0 |
 | test_figures | 3fa18264 | pass | 46 | 3.6 | 0 |
+| test_every_script_loads | 3fa18264 | pass | 136 | 3.6 | 0 |
 | test_cloak_falls (once more) [--fixed-fps 60] | 3fa18264 | **FAIL** rc=1 | 62 | 3.8 | 0 |
 
 **test_cloak_under_board [--fixed-fps 60]** @ 3fa18264 (rc=1, 227 s)
