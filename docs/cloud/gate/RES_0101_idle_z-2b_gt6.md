@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt6 (part, 5 to come, by GT6)
+# Result 0101_idle_z-2b_gt6 (part, 4 to come, by GT6)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **12 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **13 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6, 16:45 UTC: test_save_released_formats, test_every_store_read_back, test_save_scale_recovery_and_migration, test_map_old_save, test_save_over_a_card, test_wild_encounter_save, test_wolves_wary, test_every_foe_hurts, test_town_voices_live, test_z_audit2, test_hamlet_play, test_hamlet_board, test_story_town, test_hungry_night, test_gear_on_back, test_board_air, test_ride_pose. **What is not named here is free.**
 
@@ -19,6 +19,7 @@ Not asked for: the queue is empty and STATUS_Z (section 5) says that the tip of 
 | test_wolves_wary | c8fdc7b2 | pass | 167 | 4.9 | 0 |
 | test_every_foe_hurts [--fixed-fps 60] | c8fdc7b2 | pass | 139 | 4.9 | 0 |
 | test_z_audit2 | c8fdc7b2 | pass | 261 | 6.1 | 0 |
+| test_story_town | c8fdc7b2 | pass | 40 | 3.5 | 0 |
 | test_gear_on_back [--fixed-fps 60] | c8fdc7b2 | pass | 58 | 3.7 | 0 |
 | test_board_air [--fixed-fps 60] | c8fdc7b2 | pass | 74 | 3.7 | 0 |
 | test_ride_pose | c8fdc7b2 | pass | 44 | 3.6 | 0 |
