@@ -1,7 +1,5 @@
-# Result 0101_033302_quests-zg_gt3 (part, 1 to come, 05:30 UTC, by GT3)
+# Result 0101_033302_quests-zg_gt3 (FINAL, 05:32 UTC, by GT3)
 - branch: claude/prod-quests-p4 @ 5c5c8a382; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_valley_life.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the whole of this list.** On 5c5c8a3822: test_compass_goal, test_own_past, test_to_the_crag. The last three, test_overhaul_p6b_live_combat, test_bout_and_guard and test_valley_life, play on the newest 103e811d6b.
 
@@ -44,7 +42,7 @@ CHECK FAIL CG12: another quest followed: the line tells that one
 [FAIL] [BT2] and a watchman takes the warrant after 1440 minutes of the valley's day (nobody)
 ```
 
-2 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_bout_and_guard, test_to_the_crag
+3 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_bout_and_guard, test_to_the_crag, test_valley_life
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -55,6 +53,7 @@ CHECK FAIL CG12: another quest followed: the line tells that one
 | test_own_past | **red** | 608 | 5.1 | 1 |
 | test_own_past.again | PASS | 637 | 5.1 | 1 |
 | test_to_the_crag | PASS | 248 | 5.4 | 1 |
+| test_valley_life | PASS | 186 | 4.7 | 1 |
 
 MY_COPY_compass_goal:
 ```
