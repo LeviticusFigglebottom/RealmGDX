@@ -273,10 +273,12 @@ static func ask_tutor(tree: SceneTree, v: LivingValley) -> bool:
 			await press(tree, &"interact")
 			await frames(tree, 2)
 			if talk.is_open():
-				for b: Button in talk.panel.choice_buttons():
-					if String(b.get_meta(&"choice_id", "")) == ValleyMagicLife.ASK:
-						b.pressed.emit()
-						break
+				for turn: String in [TalkMenu.QUESTIONS, TalkMenu.GROUP + "lessons", ValleyMagicLife.ASK]:      # lessons stand behind the questions (the talk's menu of 31 Dec)
+					for b: Button in talk.panel.choice_buttons():
+						if String(b.get_meta(&"choice_id", "")) == turn:
+							b.pressed.emit()
+							break
+					await frames(tree, 2)
 			else:
 				LJ.press_card(v, ValleyMagicLife.ASK)
 			await frames(tree, 5)
