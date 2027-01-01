@@ -1,12 +1,13 @@
-# Result 0101_130145_dungeons-truth_gt3 (part, 13 to come, 13:14 UTC, by GT3)
+# Result 0101_130145_dungeons-truth_gt3 (part, 11 to come, 13:21 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 4de843922; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: places_table, test_db_bosses_unit, test_db_lord_sees__fights_8, test_db_lord_sheets__fights_8, test_every_script_loads, test_howe_rumour, test_lord_roofs, test_lord_rooms, test_site_composer, test_site_deal, test_site_made, test_site_presets, test_site_way_out.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: places_table, test_db_lord_sees__fights_8, test_db_lord_sheets__fights_8, test_every_script_loads, test_howe_rumour, test_lord_roofs, test_lord_rooms, test_site_composer, test_site_made, test_site_presets, test_site_way_out.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the whole of this list, on 4de8439222**; test_mouth_walks stands on RES_0101_095459 (a3896c308b) and is not run again, as the request allows.
 
 **test_db_judge J5 RED, but not for a false line:** of 840 plans NONE tells of what does not stand there (the list of lies is empty). The row also wants more than a third of the plans (280) to name a piece of their room, and 192 do.
 **test_db_judge_live W5 RED:** all three of its lines are empty: in that den nothing is said at all. 322cd42e94 and 46bb3ddb15 already ask the row in another place; on those GT3 runs both suites next.
+test_site_deal and test_db_bosses_unit of this list run on the newer f0941be5ac (RES_0101_132037_dungeons-moments3_gt3.md).
 
 0 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
