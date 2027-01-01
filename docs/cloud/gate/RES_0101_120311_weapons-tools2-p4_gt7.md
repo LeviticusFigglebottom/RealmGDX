@@ -3,7 +3,7 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
-**All racks are right now: PA1 to PA4 are green, the bucklers too.** Red are only the three things carried by a handle (PA5): pail, lantern and basket lie 9 to 12 mm from the fist.
+**All racks are right now: PA1 to PA4 are green, the bucklers too.** Red is only PA5, "hangs by its handle", for pail, lantern and basket: each lies with its middle in the fist instead of hanging from it. It reaches 14, 8 and 18 cm above the fist (allowed 5) and as far below (asked: more than 30). The handle itself is near enough, 9 to 12 mm.
 
 ## Red
 - `test_practice_arms` rc 1, 60 s, 0 SCRIPT ERROR, peak 3669 MB, 1 beside at start
