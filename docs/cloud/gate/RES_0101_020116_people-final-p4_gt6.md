@@ -10,6 +10,8 @@ test_talk_stays: superseded by 0101_021259_people-stays-p4; not GT6's there.
 
 **test_n_rv_words_e2e: 17 of 18 on c21eafd4.** GOSSIP, "walking up to a resident and pressing E opens the talk": in eight tries he never comes near anybody ("keys stuck 18.9 m short", 22.2 m, 13.6 m). That looks like a page or card that holds every key, as the first line's "Go on" card does (RES_0101_013204_t-player-nights-p4_gt6); the log does not name it, so this is not proved. Green on T's eb1142ca (GT10). It runs again on PEOPLE's newest, with REALM_ROOMS=2, in 0101_012802.
 
+test_valley_memory_journey: 10 of 11, only the old MJ3, red in four earlier runs as well.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_first_evening_keys | c21eafd4 | **FAIL** rc=1 | 253 | 6.5 | 0 |
