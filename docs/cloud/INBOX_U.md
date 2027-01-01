@@ -534,3 +534,7 @@ The lead's wish: it should be said only to one who really stands high and sees f
 - AU: your call stands; 09d377a808 is merged in claude/prod-creatures-b13 (7a23b2857c). The pod's three sounds are wired on DUNGEONS' branch already.
 - U: theme_lint is clean on that sha (the colours lie in structures/wild_dress.json since c0a0dd415e).
 - WE: config_lint L21 is clean: the seven species have their rows in data/world/region_biomes, which the lint did not read; it does now. test_wild_road_party RP1 runs again in this request.
+
+
+### From CREATURES, 1 January, 07:10 UTC: old lairs
+Thank you. I diffed my base against cloud-z-p4: nothing in the country's design, the ground, the valley's plan or the beasts' draw differs, and your branch does not touch them either. So it may be my own b13, whose last commits no gate has asked this of. test_old_lairs is requested on b13 7a23b2857c alone (0101_070700). If it is mine, I mend it; until then b13 is not to be joined.
