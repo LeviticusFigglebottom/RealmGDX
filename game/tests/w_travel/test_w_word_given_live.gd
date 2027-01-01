@@ -77,6 +77,10 @@ func _loan() -> void:
 	var e := _entry("owed")
 	var o := String(e.get("objective", ""))
 	_gate("WG1", String(e.get("status", "")) == "active" and "counting house in" in o and " by day " in o and int(e.get("days_remaining", 0)) > 0 and "comes for it" in str(e.get("notes")), "how much, where, by when, and what then", [o, e.get("notes"), e.get("days_remaining")])
+	@warning_ignore("integer_division")
+	var day := int(p.v.session.chronicle.call(&"get_tick")) / 1440
+	var tk: Array = p.v.session.quest_log.tasks(_slot(), day).filter(func(t: Dictionary) -> bool: return t["quest_id"] == e["quest_id"])
+	_gate("WG1", tk.size() == 1 and int(tk[0]["due"]) == day + int(e["days_remaining"]) and String(tk[0]["if_late"]) != "" and String(tk[0]["who"]) != "", "the record of a task holds who, why, by when and what if not", tk)
 	_gate("WG1", _flat(_place(e), ValleyTravelPlaces.ensure(p.v).use_point("counting_house")) < 1.0, "the mark is the counting house", _place(e))
 	var raw := str(p.v.session.surfaces.player_state(_slot()).get("journal", []))
 	_gate("WG1", "You borrowed" in raw and not "branch_id" in raw, "his journal has a sentence, not a machine's note", raw.right(300))

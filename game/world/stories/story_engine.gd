@@ -53,6 +53,7 @@ const MAX_NOTES := 6             # recent world notes per run (the card's "since
 const MAX_ENDINGS := 64          # shared record of endings
 const MAX_SONGS := 12
 const MAX_CATCHUP_DAYS := 400
+const TASK_MAX := 60             # letters of a stage's "task", the deed its goal line names (the plate holds title, task, place and hour)
 const MOOD_CAP := 30             # the town's story mood term stays within +-MOOD_CAP
 const PRICE_CAP_BP := 2500       # the market's story price term stays within +-25%
 const TALK_DAYS := 20            # how long the townsfolk speak of a settled matter of the town ("town_talk")
@@ -201,8 +202,12 @@ static func is_here(line_id: String) -> bool:
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
 
 ## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
-const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call"]
+const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "task", "journal", "text", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call"]
 
+## Keys under which every string is a word: the args of a line, and why he goes on, by where he comes from ("because").
+const FREE_KEYS: Array[String] = ["args", "because"]
+
+static var planted_untold_end := false      # tests: as it was, a story the world ended was over without a word
 static var _words_theme := ""
 static var _cache_lock := Mutex.new()      # words(), lines(), forget(): a worker may ask for a word while the main thread does
 
@@ -231,7 +236,7 @@ static func over_words(base: Variant, top: Variant, key: String, free: bool) -> 
 		var d: Dictionary = (base as Dictionary).duplicate()
 		for k: Variant in top:
 			if d.has(k):
-				d[k] = over_words(d[k], top[k], String(k), free or String(k) == "args")
+				d[k] = over_words(d[k], top[k], String(k), free or String(k) in FREE_KEYS)
 		return d
 	if base is Array and top is Dictionary:
 		var a: Array = (base as Array).duplicate()
@@ -422,6 +427,17 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 			if String(st.get(k, "")) == "":
 				errs.append("%s: %s has no %s" % [id, where, k])
 			check_text.call(where, String(st.get(k, "")))
+		for way: String in (st.get("because", {}) as Dictionary):
+			check_text.call(where, String(st["because"][way]))
+			if way != "adapt" and not leads_to(stages, way, sid):
+				errs.append("%s: %s has a reason for a way that does not lead there: %s" % [id, where, way])
+		var task := String(st.get("task", ""))
+		var speaks := not StoryCast.PLACE_RULES.has(String((roles.get(String(st.get("who", "")), {}) as Dictionary).get("rule", "")))
+		if (task == "" and not short) or task.length() > TASK_MAX:
+			errs.append("%s: %s has no task, or one over %d characters (what he is to do there, for the goal line)" % [id, where, TASK_MAX])
+		elif task != "" and speaks and not task.contains("{%s}" % String(st.get("who", ""))):
+			errs.append("%s: %s task does not name whom he meets" % [id, where])
+		check_text.call(where, task)
 		var choices: Array = st.get("choices", [])
 		if choices.is_empty():
 			errs.append("%s: %s has no choices" % [id, where])
@@ -981,6 +997,51 @@ static func where_of(st: Dictionary) -> String:
 	return word("where_when", {"where": w, "when": String(span(hk).get("when", hk))})
 
 
+## The deed of a stage in plain words, with who it is done with: "ask Old Fennick who is missing". A pack's stage may have none.
+func task_of(s: int, run: Dictionary) -> String:
+	var st := stage_of(run)
+	var t := String(st.get("task", ""))
+	return fmt(s, run, t if t != "" else word("task_any", {"who": "{%s}" % String(st.get("who", ""))}))
+
+
+## Why he goes to the present meeting: by the answer that led there ("because": {"g6/fight": ..., "g6": ...}), else the stage's own sentence.
+func why_of(run: Dictionary) -> String:
+	var st := stage_of(run)
+	var by: Dictionary = st.get("because", {})
+	var from := String(run.get("from", ""))
+	return String(by.get(from, by.get(from.get_slice("/", 0), st.get("journal", ""))))
+
+
+## Does the way "<stage>" or "<stage>/<answer>" (a fight: won, lost; too long: clock) lead to `sid`?
+static func leads_to(stages: Dictionary, way: String, sid: String) -> bool:
+	var st: Dictionary = stages.get(way.get_slice("/", 0), {})
+	var how := way.get_slice("/", 1) if way.contains("/") else ""
+	var to: Array = [["clock", (st.get("clock", {}) as Dictionary).get("next", "")]]
+	for c: Dictionary in st.get("choices", []):
+		var ck: Dictionary = c.get("check", {})
+		var fg: Dictionary = c.get("fight", {})
+		to.append_array([[c["id"], c.get("next", "")], [c["id"], ck.get("win", "")], [c["id"], ck.get("lose", "")], ["won", fg.get("win", "")], ["lost", fg.get("lose", "")]])
+	return to.any(func(t: Array) -> bool: return String(t[1]) == sid and (how == "" or how == String(t[0])))
+
+
+## Where that is and at what hour, said to somebody who is to go there: "on the green, by day", "by the watch fire, day or night",
+## "on the south road, after dark, in 3 days" (`days` to wait).
+static func spot_of(st: Dictionary, days := 0) -> String:
+	var at := String(st.get("at", ""))
+	var out := word("anchors.%s.spot" % at, {"village": village_name()}) if (anchors().get(at, {}) as Dictionary).has("spot") else where_name(at)
+	var hk := String(st.get("hours", ""))
+	if hk != "":
+		out = word("where_when", {"where": out, "when": String(span(hk).get("when", hk))})
+	if days > 0:
+		return out + (word("when.one") if days == 1 else word("when.many", {"days": days}))
+	return out + (word("when.always") if hk == "" else "")
+
+
+## The goal line of a meeting: the deed, the place, the hour; then why.
+static func goal_words(title: String, task: String, spot: String, why: String) -> String:
+	return word("journal.line", {"title": title, "task": task, "spot": spot, "why": why})
+
+
 ## One day for every slot: the world's answer first (cast deaths, the town, war and peace), then clocks, then leads.
 func step_day(snap: Dictionary, d: int) -> void:
 	day = d
@@ -1247,6 +1308,7 @@ func _answer(snap: Dictionary, s: int, run: Dictionary, def: Dictionary, ev: Str
 				return
 			_note(s, run, d, word("notes.dead", {"old": old_name}))
 			_finish(s, run, String(def.get("orphan", "")), d)
+			run["untold"] = int(not planted_untold_end)
 			return
 	if lead:
 		# a lead that has not been taken up only re-reads the world
@@ -1261,8 +1323,14 @@ func _answer(snap: Dictionary, s: int, run: Dictionary, def: Dictionary, ev: Str
 		return                                   # past the point where it would send him ("not_at": [stages]): it is only told
 	if rule.has("goto"):
 		_enter(s, run, String(rule["goto"]), d)
+		run["from"] = "adapt"                  # the world sent him, no answer of his
 	elif rule.has("end"):
+		if not rule.has("note") and String(rule.get("when", "")) == "town_fallen":
+			_note(s, run, d, word("notes.fallen", {"home": String(names.get("home", ""))}))
+		var his := String(run.get("state", "")) == "active"
 		_finish(s, run, String(rule["end"]), d)
+		if his and not planted_untold_end:
+			run["untold"] = 1                    # the world ended it while he was elsewhere: he is told, and of what
 
 
 func _tick_clock(s: int, run: Dictionary, d: int) -> void:
@@ -1429,6 +1497,8 @@ func _enter(s: int, run: Dictionary, sid: String, d: int) -> void:
 
 
 func _go(s: int, run: Dictionary, target: String, d: int) -> void:
+	var h: Array = run.get("history", [])
+	run["from"] = "%s/%s" % [h.back()[1], h.back()[2]] if not h.is_empty() else ""      # _hist wrote it just before
 	if target.begins_with("end:"):
 		var en := target.substr(4)
 		if en in BUILTIN_ENDS:
@@ -1727,7 +1797,7 @@ func board(s: int) -> Array:
 		var nt: Dictionary = lead.get("notice", {})
 		if nt.is_empty() or not (String(run.get("state", "")) in ["lead", "active"]):
 			continue
-		out.append({"line": lid, "title": fmt(s, run, String(nt["title"])), "offer": fmt(s, run, String(nt["text"] if _untouched(run) else stage_of(run).get("journal", nt["text"]))), "objective": fmt(s, run, String(nt["objective"])),
+		out.append({"line": lid, "title": fmt(s, run, String(nt["title"])), "offer": fmt(s, run, String(nt["text"] if _untouched(run) else why_of(run))), "objective": fmt(s, run, String(nt["objective"])),
 			"days": maxi(0, days_open(run)), "taken": String(run["state"]) == "active"})
 	return out
 
@@ -1806,7 +1876,9 @@ func journal(s: int) -> Array:
 		var who: Dictionary = (run["cast"] as Dictionary).get(String(st.get("who", "")), {})
 		var e := {"line": lid, "title": String(def.get("title", lid)), "state": String(run["state"]), "stage": String(run["stage"]),
 			"act": int(st.get("act", 1)), "who": String(who.get("name", "")), "where": where_of(st), "hours": String(st.get("hours", "")),
-			"why": fmt(s, run, String(st.get("journal", ""))), "clock_days": days_open(run),
+			"task": task_of(s, run), "spot": spot_of(st, maxi(0, due_day(run) - day)),
+			"why": fmt(s, run, why_of(run)), "clock_days": days_open(run),
+			"scale": int(def.get("scale", 1)), "sent": String(run.get("from", "")) == "adapt" or String(run.get("from", "")).ends_with("/clock"),
 			"waiting_days": maxi(0, due_day(run) - day), "ending": String(run.get("ending", "")), "notes": (run.get("notes", []) as Array).duplicate(true)}
 		var en: Dictionary = (def.get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
 		if not en.is_empty():

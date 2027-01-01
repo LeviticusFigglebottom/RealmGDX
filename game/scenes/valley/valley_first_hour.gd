@@ -560,14 +560,15 @@ func goal() -> String:
 	var g := ValleyStories.due_goal(host)                              # somebody stands there and waits (cloud MQ)
 	if g == "":
 		g = WordGiven.goal(host)                                        # the cart he walks beside (cloud W)
-	if g == "" and tlife != null:
-		g = TownDuty.goal(tlife, host)                                  # the work he has just been given (cloud PR)
+	var word := _QuestGoal.given(host, int(host.get(&"local_slot"))) if g == "" else {}      # his master's work of today, or the caller of his past (cloud PR): the compass leads there too
+	if String(word.get("key", "")) == "given:duty":
+		g = String(word["line"])
 	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
 	var followed := _QuestGoal.tracked(host, int(host.get(&"local_slot")))
 	if g == "" and o != null and (followed.is_empty() or String(followed.get("quest_kind", "")) == OrientationLine.QUEST_KIND):
 		g = o.goal_line()
 	if g == "":
-		g = TownKin.goal(host)      # a word given to the one of his past who called him (cloud PR)
+		g = String(word.get("line", ""))
 	var s: Variant = host.get(&"session")
 	var ql: Variant = (s as Object).get(&"quest_log") if s != null else null
 	var slot := int(host.get(&"local_slot"))
@@ -575,6 +576,10 @@ func goal() -> String:
 		var pin := (ql as PlayerQuestLog).get_pinned_quest_id(slot)
 		for e: Dictionary in (ql as PlayerQuestLog).get_entries(slot, "active"):
 			var obj := String(e.get("objective", "")).strip_edges()
+			var qid := String(e.get("quest_id", ""))
+			if ValleyErrands.is_errand_quest(qid) and (s as Object).get(&"quest_board") is ValleyQuestBoard:
+				var now := ((s as Object).get(&"quest_board") as ValleyQuestBoard).errand_book().line_now(slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX))
+				obj = _QuestGoal.Where.said(host, slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX), now if now != "" else obj)
 			if obj == "":
 				obj = String(e.get("title", "")).strip_edges()
 			if obj != "" and (g == "" or String(e.get("quest_id", "")) == pin):

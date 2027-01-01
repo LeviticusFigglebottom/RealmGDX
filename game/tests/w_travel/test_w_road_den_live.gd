@@ -125,6 +125,8 @@ func _run() -> void:
 	await D.frames(6)
 	var q := QuestGoal.place(v, v.local_slot, _entry())
 	_gate("RD1", String(_entry().get("status", "")) == "active" and not q.is_empty() and Vector2(q["pos"].x - dp.x, q["pos"].z - dp.z).length() < 1.0, "the goal is in the journal and leads to the den", [_entry().get("objective"), _entry().get("notes")])
+	var tk: Dictionary = _entry().get("task", {})
+	_gate("RD1", int(tk.get("scale", -1)) == 1 and String(tk.get("gain", "")) != "", "the record of a task: a town's matter, and what it brings", tk)
 	_gate("RD1", not MapKnowledge.of(v.session).mark_of(v.local_slot, String(_r()["qid"])).is_empty(), "the den is on his map", MapKnowledge.of(v.session).mark_of(v.local_slot, String(_r()["qid"])))
 
 	var said := await _hail()

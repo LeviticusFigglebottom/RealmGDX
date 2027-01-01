@@ -1,6 +1,7 @@
 {
   "schema": "realm-story-line/1",
   "id": "below",
+  "scale": 1,
   "title": "The Thing Below",
   "summary": "Something under the barrow is waking. Four people of {home} tell it four ways; at the bottom of the stair you decide which of them was right, and what it costs.",
   "lead": {"priority": 40},
@@ -25,6 +26,7 @@
       "act": 1, "at": "fountain", "who": "scholar",
       "title": "A King Who Would Not Lie Down",
       "body": "{scholar} has ink to the wrists and a page held flat against the wind. 'Read that. No, there. A king of the old valley, put under the barrow with his household, and the stone says he went down \"not yet dead\". Not dying. Not dead. Not yet.' A breath. 'Three sheep gone from the south fold. The bottom step of {stair} is wet every morning. I am not a brave person, {you}. I need someone who is, or who can fake it.'",
+      "task": "ask {scholar} about the king under the town",
       "journal": "{scholar} thinks a buried king is stirring under {home}.",
       "choices": [
         {"id": "listen", "text": "Tell me about this king.", "hint": "The line begins. Others in {home} tell it differently.",
@@ -38,7 +40,8 @@
       "act": 1, "at": "cottage", "who": "gravedigger",
       "title": "The Gravedigger's Opinion",
       "body": "{gravedigger} leans on a spade with the patience of someone paid by the hole. 'A king? Lovely. Kings don't come up through the clay. Damp does. Rot does. The ground by the barrow is warm in winter, and everything I put in it comes out the wrong colour.' A spit. 'And {wearer}'s grave is empty. Dug it myself, filled it myself, and now it's a hole with opinions. Sickness, mark me. Something sick under there, and it's getting out.'",
-      "journal": "{gravedigger} says it is a sickness, and that a grave is empty.",
+      "task": "ask {gravedigger} what is wrong with the ground",
+      "journal": "{scholar} has the king's side of it. {gravedigger} digs the graves by the barrow, and tells it another way.",
       "choices": [
         {"id": "drink", "text": "Buy a drink and hear the rest.", "cost": 8, "hint": "A few coppers. {gravedigger} talks better wet.",
          "result": "Two cups in, you hear about the lime: quicklime and stone, the old way to shut a sick pit. 'Costs a fortune. Works, mostly.'",
@@ -59,7 +62,8 @@
       "act": 1, "at": "green", "wait_days": 1, "who": "elder",
       "title": "What the Founders Promised",
       "body": "{elder} does not look at you, only at the green, where the founders' stone stood before somebody used it for a wall. 'My grandmother said it plain. I never did. They came to this valley hungry. They found the barrow, and something in it, and they made it a promise. Good harvests. And once a lifetime, one of us goes down the stair and does not come back.' Old hands shake. 'Sixty years. Nobody went. Nobody wanted to be the one to say it was time.'",
-      "journal": "{elder} says the founders made a bargain, and it is overdue.",
+      "task": "ask {elder} who shut the barrow, and why",
+      "journal": "{gravedigger} knows the ground, and not why it is so. {elder}'s people were here when the barrow was shut.",
       "choices": [
         {"id": "who", "text": "Who went down last time?", "hint": "{elder} will tell you. It costs something to say.",
          "result": "'My aunt. Singing, when she went.' {elder} wipes both eyes. 'If you go down, take the words. I still have them.'",
@@ -77,7 +81,8 @@
       "act": 2, "at": "quarry", "who": "miner",
       "title": "The Seam",
       "body": "{miner} has silver dust in every crease of both hands and none in the purse. 'Don't care what it is. Kings, plague, grandmothers' promises. There's a seam under this valley thick as your arm, and it runs right under that barrow. I broke through at the quarry face last week.' A long drink. 'Heard breathing. Slow. Big. I stopped digging. Didn't stop wanting to. Clear it, or tell me it can't be cleared. Either way I'll know where I stand.'",
-      "journal": "{miner} wants the seam under the barrow, whatever lies on it.",
+      "task": "ask {miner} why the digging stopped",
+      "journal": "{elder} says that something is down there. {miner} was digging towards it from the quarry, and stopped all at once last week.",
       "choices": [
         {"id": "deal", "text": "Show me where you broke through.", "hint": "Free. You'll owe {miner} the seam if you reach it.",
          "result": "A crack in the quarry face, warm air sighing in and out of it, slow as a sleeper. {miner} presses a bag of blasting powder on you. 'In case. Bring me back the seam.'",
@@ -91,7 +96,8 @@
       "act": 2, "at": "barrow", "wait_days": 1, "hours": "night", "who": "scholar",
       "title": "The Arch",
       "body": "The sunken arch sits in the hill like a mouth somebody forgot to close. {scholar} has brought two lamps, a ball of string and a look of deep regret. 'I wrote everything down. If neither of us comes back, someone will at least know we were wrong in an orderly way.' Cold air sighs out of the dark. Not wind. 'Tonight, or not at all. Every night we wait, more of it is awake.'",
-      "journal": "Meet {scholar} at the sunken arch and go down.",
+      "task": "meet {scholar} and go down",
+      "journal": "You have heard what people think is under the barrow. {scholar} means to go and see, and won't go alone.",
       "choices": [
         {"id": "down", "text": "Down. Now.", "hint": "You go as you are.",
          "result": "{scholar} lights the lamps with steady hands and a very unsteady voice.",
@@ -112,7 +118,8 @@
       "act": 2, "at": "green", "who": "gravedigger",
       "title": "Up the Stair",
       "body": "{gravedigger} has a hat off, which is how you know it is bad. 'Came up the barrow stair by the waygate. Three doors open on the lane. The Hollis dog in two pieces. Nobody saw it. Everybody heard it.' A look at the spade. 'One hole for the dog, and one for a girl who isn't dead yet, the healer says. I'm not one to wait for paperwork.' A pause. 'Go down, or I go and get the lime.'",
-      "journal": "Something came up the stair. {gravedigger} waits on the green.",
+      "task": "ask {gravedigger} what came up the stair",
+      "journal": "You let the nights go by, and something came up the stair. {gravedigger} has been to look, and is on the green.",
       "choices": [
         {"id": "go", "text": "Then we go down tonight.", "hint": "Late. It knows you are coming now.",
          "result": "'Good. Take the long spade. It's got a better reach.'",
@@ -126,7 +133,8 @@
       "act": 3, "at": "barrow", "hours": "night", "who": "scholar",
       "title": "The Long Stair",
       "body": "The steps go down further than the hill is tall. The walls are carved: a crowned figure, then a body covered in sores, then a kneeling crowd, then something nobody carved with a steady hand. {scholar} reads aloud to stop shaking. 'King. Plague. Bargain. Each of them wrote what they believed, one on top of the other.' The string runs out. The lamps hiss. Below, something breathes, slow, in and out, just as {miner} said.",
-      "journal": "Find the way down through the carved dark with {scholar}.",
+      "task": "find the way down with {scholar}",
+      "journal": "You said that you would go down. {scholar} is at the sunken arch, with the lamps lit.",
       "choices": [
         {"id": "read", "text": "Read the old marks and find the way.",
          "hint": "Everything you heard up top helps. Fail, and you are lost in the dark.",
@@ -140,7 +148,8 @@
       "act": 3, "at": "barrow", "who": "gravedigger",
       "title": "Lamp Out",
       "body": "The lamp dies. In the full dark {scholar}'s voice comes from the left and from the right at once, and only one of them is {scholar}. Then a hand finds your collar: dirt under the nails, a smell of beer. 'It's {gravedigger}. Followed you. Somebody has to bury you properly.' You are pulled along a wall by touch. 'Don't answer anything that calls you by name. The living don't need to.'",
-      "journal": "Lost in the dark below. {gravedigger} has you by the collar.",
+      "task": "follow {gravedigger} out of the dark",
+      "journal": "The string is gone and the lamp is going, and you aren't alone down here.",
       "choices": [
         {"id": "follow", "text": "Hold on and follow.", "hint": "You come out where it wants you, bruised.",
          "result": "You come out into lamplight that nobody lit.",
@@ -154,7 +163,8 @@
       "act": 3, "at": "barrow", "who": "wearer",
       "title": "The One Who Came Back",
       "body": "It stands in the passage wearing {wearer}: the face, the burial shirt, the tilt of the head. It smiles with the wrong number of teeth. 'You're the one asking about me,' it says, in {wearer}'s voice, kindly. 'Everybody asks about the king. Nobody asks what he was king of.' It does not step aside. Behind it, a door of black stone, warm air, and the sound of something very large being patient.",
-      "journal": "Something wearing {wearer}'s name blocks the way.",
+      "task": "face the thing that has {wearer}'s name",
+      "journal": "Something down here has heard you coming. It stands in the passage ahead, and doesn't move aside.",
       "choices": [
         {"id": "fight", "text": "Put it back in the ground.", "hint": "A hard fight in a narrow place. Lose, and it walks up into {home}.",
          "fight": {"role": "wearer", "hp": 70, "damage": 12, "win": "s8", "lose": "s7b"}},
@@ -172,7 +182,8 @@
       "act": 3, "at": "green", "who": "gravedigger",
       "title": "It Walked Up",
       "body": "You wake at the arch with grit in your mouth and no memory of the climb. By the time you reach {home} it is already there: walking the lanes in {wearer}'s shirt, knocking on doors, asking for people by name. {gravedigger} found it by the well and put it down with a spade and a great deal of language. 'It's in the pit now, under lime. Something's still breathing down there, mind. Your business, or nobody's.'",
-      "journal": "It came up into {home}. Go back down, or leave it.",
+      "task": "tell {gravedigger} whether you go down again",
+      "journal": "It got past you, and was up in {home} before you were. {gravedigger} has stopped it, for now.",
       "choices": [
         {"id": "back", "text": "Back down. All the way, this time.", "hint": "You go down hurt, and the town saw you fail.",
          "result": "{gravedigger} hands you the long spade without a word.",
@@ -186,7 +197,8 @@
       "act": 4, "at": "barrow", "who": "deep_site", "prompt": "Go down to the deepest room",
       "title": "The Deepest Room",
       "body": "{deepest}. Low and round, the walls sweating. A stone chair, and in it something that was a man once, crowned, or capped with grey mould, or both. Around its feet the founders' names are scratched in a ring. Behind the chair a seam of silver crosses the rock like a frozen river, and the whole room breathes: in, slowly, and out. It has waited a long time. Whatever it is, it is awake, and it is looking at you.",
-      "journal": "Decide what becomes of the deep under {home}.",
+      "task": "decide what becomes of the deep",
+      "journal": "Nothing stands between you and the bottom of the stair any more.",
       "choices": [
         {"id": "seal", "text": "Seal it with lime and the old words.", "needs": {"var_min": {"fragments": 3}},
          "hint": "The old price: {elder} goes down with the stones, and has known it all along.",

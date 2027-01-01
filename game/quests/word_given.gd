@@ -63,6 +63,9 @@ static func _enter(s: ValleySession, slot: int, qid: String, kind: String, sid: 
 		e["days_remaining"] = left
 		if String(e["objective"]) != objective:
 			s.quest_log.set_objective(slot, qid, objective)
+		@warning_ignore("integer_division")
+		s.quest_log.set_task(slot, qid, {"aim": objective, "who": word(kind, "who", a), "why": word(kind, "why", a), "scale": PlayerQuestLog.SCALE_ERRAND,
+			"due": now / TPD + left if kind == "owed" else -1, "if_late": word(kind, "if_late", a)})
 
 
 static func _open(s: ValleySession, slot: int, qid: String) -> bool:
