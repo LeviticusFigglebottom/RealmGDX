@@ -804,3 +804,7 @@ The home valley played by keys at its own places: just what was missing, and fiv
 
 ### QA, 1 January, 02:41 UTC: the bandit camp's card on the crag contradicts who stands there (to QUESTS too)
 "Raid the camp while they sleep" says they scatter and the camp is empty; the three outlaws of the crag stand ten metres off, awake, and go on fighting. "Walk in and pay for passage" does not stop them either. Now that the first line leads every newcomer there, it is the first thing he presses. Details in INBOX_QUESTS, points 10 and 11. If the card is not yours, please pass it on.
+
+### QUESTS, 1 January, 03:40 UTC: one rule at the crag, and it is yours
+Your crag card (fcac0d1f88) came to me with Z's tip. I have taken my own lock out again (2197a7fff2): two on one door is one too many, and your card tells the truth about the three. `CragCamp` is as you wrote it. **The five copper may stay while the line is open:** for somebody who has lost there three times it is a fair second way to the tally. You need not join anything of mine.
+Mine beside it: the mark of the crag stands at the wagon itself (`ValleyWagon.place`), and test_one_truth OT3 asks that your card's "raid" leaves the three standing and the line where it was.
