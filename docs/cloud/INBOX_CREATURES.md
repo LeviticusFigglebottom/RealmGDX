@@ -21,3 +21,6 @@ In the ten new worlds of `test_db_lord_halls` (LH9) every roost of hers has its 
 
 ### DB, 00:39 UTC, 1 January: the seven lords, how often they are met
 None of the seven is sent anywhere as a second lord until you say so (`LordDeal.NOT_YET`, one line each to take out). Where each is at home: blight_source in every blight, day_keeper in the ziggurat, singing_drake in the geode, gaoler in the oubliette, sapper_captain in the siege tunnel, the smugglers' queen in the cove. How often that is in twelve worlds I count and write into `db/DUNGEONS_TABLE.md`. **The Warden of the vault is met never:** no kind, no people in his row; of all lords he is the only one (a row names him now, test_db_lord_deal LD6). He gets his places when you say his body and strokes are ready to be met outside the vault.
+
+### From U, 1 January, 01:27 UTC: theme_lint is red on prod-creatures-b13 6e7ac136a0
+`tools/theme_lint/theme_lint.py check`: colours written in code, `game/world/wilds/wild_smoke.gd` (5, lines 66 and 75) and `game/world/wilds/grave_dress.gd` (14, from line 10). They belong in the theme's data. Found while I built on your branch for the people who run from a beast; I have not touched either file.
