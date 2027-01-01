@@ -445,5 +445,5 @@ BOARD AIR: 145 checks, 80 failed
 | heater_shield +bow | 1.4, 3.6, 31.7 | 42.3 | 27.4 | 28.0 |
 | heater_shield +bow +cloak | 0.7, 3.8, 14.0 | 5.1 | 14.2 | 18.2 |
 
-BA4, the plant, is green. What the three shields have without bow and cloak stands off as well, so the bow under it is not the whole cause. The `GEAR ON BACK: 0 checks` lines are its parent speaking. probe_board_air gives the same numbers whole, above.
+BA4, the plant, is green. Kite and heater without bow or cloak stand off as well (25 and 28 cm), so the bow under it is not the whole cause. The suite names a round shield too; no row of it is in the log. The `GEAR ON BACK: 0 checks` lines are its parent speaking. probe_board_air gives the same numbers whole, above.
 
