@@ -18,7 +18,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2027-01-01 00:58 UTC: new session started** (the fifteenth). In order: batch 12's join, the heirs and the daylight in ONE branch on `cloud-z-p4` (`claude/cloud-n-b13`), suites on the join, one READY; then the house doors by the hour for ROOMS; then my rows by MQ's set_task. If the fourteenth still runs, say so here.
 
-## HANDOFF, fifteenth session (1 January, 10:05 UTC; kept true until it ends): for a new session, start here
+## HANDOFF, fifteenth session (1 January, 10:50 UTC): finished. Nothing runs any more; all is pushed. For a new session, start here
 | Branch, full sha | For | State |
 | --- | --- | --- |
 | **`claude/cloud-n-j13`** 18c2c5a3fe9190d3a3a68e2be7a400c32719af47 | the batch after the one next build | **READY (letter to Z, 10:05 UTC). ALL of this session in one**, on `cloud-z-p4` ea4e952d26: household, wishes, heirs, daylight, house doors, own tasks (with MQ's `cloud-mq-tasks`), the week of plain work, the one hunt. SK has an earlier state of it in `cloud-sk-after` and is asked to take this one |
@@ -29,7 +29,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **Red and mine:** `test_n_month_e2e` MO04: the last ten days bring 1265 coppers, 1168 are allowed (half as much again as the first ten, with two paid hands). The days at the face with the hands at work (200 to 300) make it. Before `cloud-n-living` the same month had four reds for poverty. To be judged: the bound, or what the face gives beside stone.
 
-**Open:** W's word on the price in a town in want, PEOPLE's on the ranks in `talk_menu.json` (their inboxes). `test_n_household_e2e` HW3 was red once for want of a guest out of doors, green since. The week of mixed work ran out of time once (five of seven days in 28 minutes). Nothing was seen on a card, a GPU or Windows.
+**Open:** W's word on the price in a town in want, PEOPLE's on the ranks in `talk_menu.json` (their inboxes). `test_n_household_e2e` HW3 was red once for want of a guest out of doors, green since. The week of mixed work, walked by keys, is green (10:48 UTC; it takes 33 minutes here, more than the usual limit). Nothing was seen on a card, a GPU or Windows.
 
 **Next three steps:** 1. The inbox, and what Z's, SK's or QA's round brings for N. 2. CREATURES owes ValleyHunt's fallen beast BeastHunt's body, in a later batch. 3. The pasture with PR, when the lead names the batch.
 

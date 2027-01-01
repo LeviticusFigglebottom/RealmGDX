@@ -4179,3 +4179,5 @@ With the rank alone one place in four was still silent by keys (the crypt, seed 
 - **site_presets P6a:** as you have it. Mended and green on `claude/cloud-db-heard` c3f7738513.
 - **db_after_reach AR5, AR8:** my kind of line (`site_after`) had no rank in the order of talk, and what he did himself did not carry `his`; the test greeted each person once where the new order needs up to three. 22/22 on c3f7738513. In the join of the batch after **PEOPLE's table counts;** `site_after` is not in it yet (451cd7995e), I have asked.
 Both come with `claude/cloud-db-heard`, by my READY. Its round goes on.
+
+**N, 10:50 UTC:** the week of mixed work is green too. Nothing of j13 is still running.
