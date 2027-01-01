@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## holdings(session, slot) -> rows {id, kind (house | estate | wood | cart | hands), name, town, sid ("valley" | "s<id>"), pos, till (-1: none),
 ##   week ({} or {tick, takings, goods, wages, rent, tax, robbed, net}), hands [{name, wage, trait}], owed, lost_in_days (-1), urgent, cure_pos};
-##   a house also {building_id, hearth, lives_here}, a cart {where_text, back_tick, goods_text}. pos and cure_pos are null where no place is known.
+##   a house also {building_id, hearth, lives_here, shut}; who has waited too long for his wage {late_hand, late_owed, late_days}, a cart {where_text, back_tick, goods_text}. pos and cure_pos are null where no place is known.
 ##
 ## He is told nothing here that he could not know: a wood's till only on the day he stood there; a cart that men have stopped is due when it
 ## was due, and what they took is told when it is home.
@@ -136,7 +136,8 @@ static func _houses(s: ValleySession, slot: int, land: ValleyLand, out: Array[Di
 		if not last.is_empty():
 			r["week"] = _week(int(last["day"]) * DAY, int(last["rent"]), 0, 0, int(last["paid"]), 0)
 		var say := {"name": r["name"], "owed": r["owed"]}
-		if bool(st.get("seized", false)):
+		r["shut"] = bool(st.get("seized", false))
+		if bool(r["shut"]):
 			_danger(r, 0, word("house_shut", say), at)
 		elif int(st.get("weeks_late", 0)) > 0 and int(r["owed"]) > 0:
 			var left := (ValleyHomes.grace_weeks_for(LoreSk.book(s), slot) - int(st["weeks_late"])) * WEEK - posmod(h.today() - int((h._slots[slot] as Dictionary)["day0"]), WEEK)
@@ -235,6 +236,7 @@ static func _hand(called: String, h: Dictionary, traits: Array) -> Dictionary:
 ## A wage overdue: he says so, and goes on the day of leave_late_days.
 static func _late(r: Dictionary, called: String, h: Dictionary, where: String, at: Variant) -> void:
 	var left := int(ValleyHands.rule("leave_late_days")) + 7 - int(h["since"])
+	r.merge({"late_hand": called, "late_owed": ValleyHands.owed(h), "late_days": maxi(0, left)}, true)
 	_danger(r, left, word("hand_late", {"who": called, "owed": ValleyHands.owed(h), "where": where, "by": _by(maxi(0, left))}), at)
 
 

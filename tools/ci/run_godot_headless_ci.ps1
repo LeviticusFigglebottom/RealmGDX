@@ -1819,6 +1819,7 @@ $godotSuites = @(
     # lane N, the household: the rules (seconds), then a wedding, a child that grows, supper, a room, an illness and a death by keys (about 15 min a place).
     @{ Name = "test_n_household"; Script = "res://scenes/valley/n/tests/test_n_household.gd" },
     @{ Name = "test_n_household_page"; Script = "res://scenes/valley/n/tests/test_n_household_page.gd" },
+    @{ Name = "test_n_own_tasks"; Script = "res://scenes/valley/n/tests/test_n_own_tasks.gd" },
     @{ Name = "test_n_household_e2e"; Script = "res://scenes/valley/n/tests/test_n_household_e2e.gd" },
     @{ Name = "test_n_household_home_e2e"; Script = "res://scenes/valley/n/tests/test_n_household_home_e2e.gd" },
     # lane N, the heirs at a death (rules, then by keys in an Ironman journey), the hound over a load, the pen by his own house (5 to 15 min each).

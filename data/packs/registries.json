@@ -4460,6 +4460,11 @@
    "collections": []
   },
   {
+   "id": "ai.valley_own_tasks",
+   "match": "ai/valley_own_tasks.json",
+   "collections": []
+  },
+  {
    "id": "ai.valley_household",
    "match": "ai/valley_household.json",
    "collections": []

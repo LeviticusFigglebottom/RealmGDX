@@ -47,6 +47,8 @@ static func of(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 		return {"at": _ground(lv, kept)} if kept != Vector3.INF else {}
 	if qid.begins_with(HamletBook.QUEST):
 		return ValleyHamlets.quest_at(lv, slot, qid)
+	if qid.begins_with(ValleyOwnTasks.PREFIX):
+		return ValleyOwnTasks.place(lv, slot, e)
 	if qid.begins_with(WATCH_PROMISE):
 		var at: Variant = ValleyGroundedProps.use_point_of(lv, PATROL)
 		return {"at": {"pos": at}} if at is Vector3 else {}
