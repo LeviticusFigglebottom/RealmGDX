@@ -26,8 +26,8 @@ func _guests() -> Array:
 	var me: Vector3 = p.v.player_actor.global_position
 	var tf: TownFighters = p.v.town_fighters()
 	var out: Array = _res().agents.filter(func(a: ValleyResidents.Agent) -> bool:
-		return a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and a.age == "adult" and a.key != MARTA and not tf._is_guard(a)
-			and bool(p.v.world.landscape.call(&"in_tavern", a.pos)) and _alive(a.key))
+		return (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and a.age == "adult" and a.key != MARTA and not tf._is_guard(a)
+			and bool(p.v.world.landscape.call(&"in_tavern", a.pos)) and _alive(a.key)))
 	out.sort_custom(func(a: ValleyResidents.Agent, b: ValleyResidents.Agent) -> bool: return a.pos.distance_to(me) < b.pos.distance_to(me))
 	return out
 
