@@ -7,9 +7,11 @@ Two of the rides were asked again, fog and rain: **every one of their 61 and 50 
 
 | Ridden | Before | Now |
 | --- | --- | --- |
-| fog, seed 5, hamlet_2 to hub | nobody | the bell, in the second minute |
-| rain, seed 11, hamlet_1 to hamlet_3 | nobody | a cart in the mud, in the first; only for somebody who has played some minutes: a fresh journey's quiet of 75 s is nearly as long as this ride |
-| night, seed 11, hamlet_1 to hub | nobody | the fire off the road, in the first (played some minutes, as above) |
+| fog, seed 5, hamlet_2 to hub | nobody | a fire off the road, after 45 s |
+| rain, seed 11, hamlet_1 to hamlet_3 | nobody | a cart in the mud, in the first minute |
+| night, seed 11, hamlet_1 to hub | nobody | a cart in the mud, after 10 s |
+
+The right column is asked of somebody in his second day (`played=600`), for two reasons: a fresh journey's quiet of 75 s is nearly as long as such a ride, and **on the first half day these meetings stand back for the world's own first one** (`wild_evenings.json`): on seed 11 the fire had come before the road-wardens of the milestone, which `test_wild_evenings_journey` caught.
 
 They stand 57 to 61 m ahead of a trotting rider (26 m for a walker). **On one fair ride of 1.1 km (seed 5, 113 s) nobody came, with the cure too:** the ordinary meetings wait 110 s after any words.
 

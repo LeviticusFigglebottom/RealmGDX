@@ -2,6 +2,20 @@
 
 Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmpipe / NOT GPU-verified`. The toolchain script works here (12 minutes from nothing).
 
+## NOW, 1 January, 00:45 UTC (this session goes on; it wins over everything below)
+| Piece | Branch, full sha | Base | State |
+|---|---|---|---|
+| **the road between places, by weather and hour** | `claude/cloud-we-between-join` `04e55e2a7dc55c917ad200f4dd73c134605eb009` | batch 11 70c780f260, with afar 9d59c3c9b8 and daylight 24b1c73a88 | **READY, batch 13** |
+| riders meet people; the weather's notices once a day | `claude/cloud-we-p4` `f23d09a00eff1aa5cd4e93834020e3653c91dde2` | fab4e31a8e | **READY, the one next build; in `cloud-z-p4` by Z's page** (both are in the branch above too) |
+| nobody runs from a beast (the lead, 31 December 19:22 ET) | `claude/cloud-we-fear` | begun | WIP |
+
+No `chronicle/`, no DLL, no bake, no ground moves; new classes, so `--import`. Page `we/between.md`, pictures `we/between.jpg`, `we/between_fire.jpg` (llvmpipe, NOT GPU-verified).
+**What this session found:** the saddle's line "Dismount" counted as somebody's words, so nobody was ever set on the road before a rider; a meeting under a tree or off the road wrote down the ground of another spot (CE4); the fire's flame burned unseen inside its own logs, and a waystone stood in the fire; the weather's meetings came before the world's own first one. All cured, each with a row.
+**Proved, headless, on the joined branch (each on the newest code that touches it):** `data_tools_ci` 116/116 and every script loads, both on e392a12091 (since then one line of a driver); `test_we_way_meets_e2e` 23/23, unit 19/19, `test_wild_evenings_journey` 20/20 (4a26b9508b); front e2e, front, daylight, open_sky_journey, road_ahead_e2e, signs_quiet (e392a12091). **Before the last touches:** wild_country_encounters 8/8, encounter_save, encounters_journey, toll_takers_strike, we_wood_night, every_card, wayside_journey, config_live_wilds, first_evening, we_horse_e2e. wild_road_party ran on cloud-we-p4 only.
+**Once red, not explained:** in the first whole run of the way-meets journey the carter's card did not open after F9 (WJ3); with three programs beside it. Green in the five runs since; the test prints where he stood if it comes again.
+**Not proved:** a card (GPU), a sound heard by anybody. The thin-ice fisher is taken out: no ice within 40 m of any road on seeds 3, 7, 11.
+**For the lead to decide:** may the ordinary road meetings wait less on ways of about a kilometre (110 s after words, 380 m before a town)? They are Y's numbers. True fords, and a lake that bears: do you want them of WORLDGEN and SLOPES?
+
 ## HANDOFF 30 December, evening (20:25 UTC): usage runs out, this session stops; read this one first
 | Piece | Branch, full sha | Base | State |
 |---|---|---|---|
