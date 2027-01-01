@@ -18,6 +18,8 @@ On the newer f20781d5 from here: test_z_leftovers, test_input_prompt_words.
 **test_z_leftovers on f20781d5: 3 of 4, ZL2's first row red, by the hall and as it should be:** "at the door he has found the house, and the goal is the bed" is the old door's order of things. In the new hall he must greet Marta before a bed is offered, so when he stands at the bar the line stands at "ask" already (`at_flagon` 1, `spoke` 1). The night after it counts (ZL2's second row green). Either `as_before()` for this suite, or the row reads: step "ask" and both facts set. The run as before is in line.
 
 **test_input_prompt_words on f20781d5: 5 of 9; the four red (IW1, IW3, IW4, IW5) are one: no prompt stands at the Flagon's door** (`text=''`, `cap=''`), for the new hall's doorway is open and he walks in. What the rows are about is right in the same run: the sign reads G after the rebind and [X] on the pad, the toast and the codex too. Another thing with a prompt would do (the notice board, a stall), or `as_before()`. The run as before is next. test_z_leftovers as before: PASS, so that one is the suite's.
+test_input_prompt_words as before: PASS (127 s), so its four red rows are the old door's.
+FINAL
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
