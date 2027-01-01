@@ -114,7 +114,7 @@ func _waits(slot: int, person_key: String, scene: String) -> bool:
 
 
 func _leads(slot: int, scene: String) -> bool:
-	return bool(_fact(slot, scene, "leads") == true)
+	return scene != "" and _fact(slot, scene, "leads") == true
 
 
 func _hear(slot: int, person_key: String, scene: String) -> void:
@@ -226,23 +226,28 @@ func first_words(slot: int, person_key: String) -> Dictionary:
 func open(slot: int, person_key: String, npc: int, pid: int, speaker: String) -> Dictionary:
 	_serving.erase(_sk(slot, person_key))
 	var id := running(slot, person_key)
+	if id != "" and not _leads(slot, id) and _leads(slot, _due(slot, person_key)):
+		id = ""                           # what leads goes before a matter he left half done
 	if id == "":
 		id = _due(slot, person_key)
 		if id == "" or not begin(slot, id):
 			if placed(slot, person_key).is_empty() or kept(slot, person_key).is_empty():
 				return {}
 			return {"npc": npc, "player": pid, "speaker": speaker, "lines": [], "closed": false, "outcome": "", "scene": "", "menu": kept(slot, person_key) + [_goodbye()]}
+	_hear(slot, person_key, id)
 	return _page(slot, person_key, id, npc, pid, speaker, _enter(slot, id))
 
 
 ## His row. {service, then, rows...} when the row asks for a service; `scene_over` when the scene ends with it: the usual menu is the host's;
 ## where the row was the one that `ends` it, `after` is the page: what the scene still had to sell him, and goodbye. Nobody falls from a
-## promise into small talk.
+## promise into small talk. A row that `ends` the scene ends it even where its story has nothing to do for it and no word why: else the
+## same page would stand there for good.
 func choose(slot: int, person_key: String, npc: int, pid: int, speaker: String, choice: String) -> Dictionary:
 	_serving.erase(_sk(slot, person_key))
 	if choice.begins_with(KEPT):
 		for k: Dictionary in _of(slot)["keep"]:
 			if String(k["id"]) == choice.trim_prefix(KEPT) and String(k["who"]) == person_key and begin(slot, String(k["scene"]), String(k["node"])):
+				_hear(slot, person_key, String(k["scene"]))
 				return _page(slot, person_key, String(k["scene"]), npc, pid, speaker, _enter(slot, String(k["scene"])))
 		return _over(npc, pid, speaker, [])
 	var id := running(slot, person_key)
@@ -362,7 +367,7 @@ static func problems(d: Dictionary) -> Array:
 		out.append("no node \"start\"")
 	var f: Dictionary = d.get("speaks_first", {})
 	if not f.is_empty() and not (String(f.get("how", HOWS[0])) in HOWS):
-		out.append("speaks_first.how is one of %s" % str(HOWS))      # voice-lint: ok (a fault in a scene's file, told to who writes it)
+		out.append("speaks_first.how is one of %s" % str(HOWS))   # voice-lint: ok (a log line about the file)
 	for n: String in nodes:
 		var ids := {}
 		var rows: Array = (nodes[n] as Dictionary).get("rows", [])
@@ -378,7 +383,7 @@ static func problems(d: Dictionary) -> Array:
 			if String(r.get("to", "")) != "" and not nodes.has(String(r["to"])):
 				out.append(at + "goes to no node")
 			if r.has("service") and String(r.get("done_when", "")) == "":
-				out.append(at + "a service needs done_when: the fact that says it was really done")      # voice-lint: ok (a fault in a scene's file, told to who writes it)
+				out.append(at + "a service needs done_when: the fact that says it was really done")   # voice-lint: ok (a log line about the file)
 			if r.has("check"):
 				out.append(at + "\"check\" is not built yet")
 			plain += int(not deciding(r))

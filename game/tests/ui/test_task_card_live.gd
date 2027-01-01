@@ -163,15 +163,14 @@ func _go() -> void:
 	h.ok(hid and await _up() and _text("Aim") == "Look into the wagon.", "TK2 a page hides it, and it comes back")
 	v.action_open_realm_hub(&"inventory")
 	await h.settle(6)
+	var queue: Array = (tc.get(&"_waiting") as Array).duplicate()
 	o.tell_task("Another task", "It is further on.", "Go home.", &"moved")
 	o.tell_task("Another task", "It is further on still.", "Go to bed.", &"moved")
 	var still: Array = (tc.get(&"_waiting") as Array).map(func(c: Dictionary) -> String: return String(c["aim"]))
-	tc.call(&"forget")
+	(tc.get(&"_waiting") as Array).assign(queue)
 	_shut()
-	await h.settle(6)
-	h.ok(not still.has("Go home.") and still.has("Go to bed."), "TK2 a step he is past does not come after the newer one %s" % str(still))
-	o.tell_task("Wilkin's Wagon", "Gorm Ironhand is dead. There is a wagon at the back of the camp.", "Look into the wagon.")
 	await _up()
+	h.ok(not still.has("Go home.") and still.has("Go to bed."), "TK2 a step he is past does not come after the newer one %s" % str(still))
 
 	# TK3
 	await _deaf_over()
