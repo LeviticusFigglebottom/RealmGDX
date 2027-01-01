@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 41 to come, 18:55 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 40 to come, 19:01 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -11,6 +11,7 @@
 | test_save_behind_play | PASS | 0 | 1466 | 0 | 0 |
 | test_story_play_past_2 | PASS | 0 | 793 | 0 | 1 |
 | test_town_election_day | **FAIL** | 1 | 279 | 0 | 0 |
+| test_town_election_day_probe | **FAIL** | 1 | 167 | 0 | 1 |
 | test_two_journeys | PASS | 0 | 409 | 0 | 0 |
 | test_we_camp_journey | PASS | 0 | 325 | 0 | 1 |
 
@@ -54,6 +55,14 @@ PASS P7 0 SCRIPT ERROR  [[]]
 FAIL ED1p planted: at 21.2 h of the eve nobody speaks of it yet
 FAIL ED2 the evening before (21.3 h, after 15 nights) the inn's card and the board name them
 FAIL ED3 at 21.3 h nothing yet, at 21.4 h a table and two candidates, and the seven who vote on the square  [[], crowd 0]
+TOWN ELECTION DAY: 2/5 passed
+```
+
+**test_town_election_day_probe** (rc=1, 167 s)
+```
+FAIL ED1p planted: at 20.2 h of the eve nobody speaks of it yet
+FAIL ED2 the evening before (20.3 h, after 3 nights) the inn's card and the board name them
+FAIL ED3 at 20.4 h nothing yet, at 20.4 h a table and two candidates, and the seven who vote on the square  [[], crowd 0]
 TOWN ELECTION DAY: 2/5 passed
 ```
 
