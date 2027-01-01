@@ -1,6 +1,6 @@
-# Result 0101_082737_creatures-p4_gt9 (FINAL, complete, by GT9)
+# Result 0101_082737_creatures-p4_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-creatures-measure @ 586edad5; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 08:32 UTC: test_measure_fight_j.** What is not named here is free.
 
@@ -12,7 +12,7 @@
 | new+torch@v (has a light) | 30 of 30 | 29 | 1 | 0 |
 | new+grave@v (has found the grave) | 12 of 30 | 11 | 1 | 0 |
 
-It runs again with `wall=6600`, whole, with every MEASURE and RESULT line uncut below.
+A second run with `wall=6600` as an argument ended at 1800 s just the same: test_measure_fight_j has an `_initialize` of its own, and the one that reads the arguments is never reached. A copy with `_wall_s = 6600.0` set in it runs now (test_measure_fight_j_gt9), whole, with every MEASURE and RESULT line uncut below.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -56,88 +56,4 @@ ERROR: fight_log: wall clock limit
    at: push_error (core/variant/variant_utility.cpp:1024)
    GDScript backtrace (most recent call first):
        [0] _process (res://combat/feel/tools/fight_log.gd:123)
-```
-
-test_measure_fight_j -- wall=6600 [--fixed-fps 60] @ 586edad5, lines asked for:
-```
-fight_log: RESULT new@v run 0: win in 14.3 s, hero hp 27, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 3, parries 0, guard breaks 0, staggers dealt 0, enemy swings 7
-fight_log: RESULT new@v run 1: loss in 14.7 s, hero hp 0, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 7
-fight_log: RESULT new@v run 2: loss in 7.8 s, hero hp 0, hits 5 (ripostes 0), taken 2 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
-fight_log: RESULT new@v run 3: ran in 16.3 s, hero hp 22, hits 5 (ripostes 0), taken 2 (caught mid-swing 0), blocks 5, parries 0, guard breaks 0, staggers dealt 0, enemy swings 8
-fight_log: RESULT new@v run 4: win in 10.4 s, hero hp 30, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
-fight_log: RESULT new@v run 5: win in 11.3 s, hero hp 27, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 3, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
-fight_log: RESULT new@v run 6: win in 17.1 s, hero hp 25, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 5, parries 0, guard breaks 0, staggers dealt 0, enemy swings 9
-fight_log: RESULT new@v run 7: win in 13.7 s, hero hp 26, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 3, parries 0, guard breaks 0, staggers dealt 0, enemy swings 7
-fight_log: RESULT new@v run 8: loss in 9.5 s, hero hp 0, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
-fight_log: RESULT new@v run 9: loss in 12.9 s, hero hp 0, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 3, parries 0, guard breaks 0, staggers dealt 0, enemy swings 6
-fight_log: RESULT new@v run 10: win in 17.2 s, hero hp 23, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 5, parries 0, guard breaks 0, staggers dealt 0, enemy swings 8
-fight_log: RESULT new@v run 11: win in 10.7 s, hero hp 29, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
-fight_log: RESULT new@v run 12: loss in 12.5 s, hero hp 0, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 6
-fight_log: RESULT new@v run 13: win in 10.7 s, hero hp 31, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
-fight_log: RESULT new@v run 14: loss in 14.3 s, hero hp 0, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 7
-fight_log: RESULT new@v run 15: win in 17.4 s, hero hp 26, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 4, parries 0, guard breaks 0, staggers dealt 0, enemy swings 8
-fight_log: RESULT new@v run 16: win in 16.6 s, hero hp 22, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 6, parries 0, guard breaks 0, staggers dealt 0, enemy swings 8
-fight_log: RESULT new@v run 17: loss in 7.2 s, hero hp 0, hits 4 (ripostes 0), taken 2 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
-fight_log: RESULT new@v run 18: loss in 18.2 s, hero hp 0, hits 5 (ripostes 0), taken 2 (caught mid-swing 0), blocks 4, parries 0, guard breaks 0, staggers dealt 0, enemy swings 9
-fight_log: RESULT new@v run 19: win in 10.6 s, hero hp 31, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
-fight_log: RESULT new@v run 20: win in 14.1 s, hero hp 30, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 3, parries 0, guard breaks 0, staggers dealt 0, enemy swings 7
-fight_log: RESULT new@v run 21: loss in 10.9 s, hero hp 0, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
-fight_log: RESULT new@v run 22: win in 10.3 s, hero hp 26, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
-fight_log: RESULT new@v run 23: win in 8.5 s, hero hp 31, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
-fight_log: RESULT new@v run 24: loss in 9.1 s, hero hp 0, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
-fight_log: RESULT new@v run 25: loss in 7.4 s, hero hp 0, hits 4 (ripostes 0), taken 2 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
-fight_log: RESULT new@v run 26: win in 10.8 s, hero hp 29, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
-fight_log: RESULT new@v run 27: loss in 12.4 s, hero hp 0, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 6
-fight_log: RESULT new@v run 28: ran in 10.9 s, hero hp 25, hits 4 (ripostes 0), taken 2 (caught mid-swing 0), blocks 3, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
-fight_log: RESULT new@v run 29: loss in 17.5 s, hero hp 0, hits 4 (ripostes 0), taken 2 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 9
-fight_log: RESULT new+torch@v run 0: win in 18.2 s, hero hp 65, hits 6 (ripostes 0), taken 1 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 1
-fight_log: RESULT new+torch@v run 1: win in 40.3 s, hero hp 65, hits 5 (ripostes 0), taken 1 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 2
-fight_log: RESULT new+torch@v run 2: win in 31.8 s, hero hp 66, hits 5 (ripostes 0), taken 1 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
-fight_log: RESULT new+torch@v run 3: win in 46.8 s, hero hp 67, hits 4 (ripostes 0), taken 1 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 1
-fight_log: RESULT new+torch@v run 4: win in 20.2 s, hero hp 98, hits 5 (ripostes 1), taken 0 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 1
-fight_log: RESULT new+torch@v run 5: win in 35.7 s, hero hp 63, hits 5 (ripostes 0), taken 1 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 2
-fight_log: RESULT new+torch@v run 6: win in 57.0 s, hero hp 65, hits 4 (ripostes 0), taken 1 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
-fight_log: RESULT new+torch@v run 7: win in 31.7 s, hero hp 66, hits 5 (ripostes 1), taken 1 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 1
-fight_log: RESULT new+torch@v run 8: win in 20.6 s, hero hp 30, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
-fight_log: RESULT new+torch@v run 9: win in 32.8 s, hero hp 66, hits 5 (ripostes 1), taken 1 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 1
-fight_log: RESULT new+torch@v run 10: win in 37.7 s, hero hp 98, hits 5 (ripostes 1), taken 0 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 2
-fight_log: RESULT new+torch@v run 11: win in 46.6 s, hero hp 97, hits 5 (ripostes 0), taken 0 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
-fight_log: RESULT new+torch@v run 12: win in 45.9 s, hero hp 58, hits 5 (ripostes 0), taken 1 (caught mid-swing 0), blocks 5, parries 0, guard breaks 0, staggers dealt 0, enemy swings 8
-fight_log: RESULT new+torch@v run 13: win in 35.6 s, hero hp 98, hits 5 (ripostes 0), taken 0 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 2
-fight_log: RESULT new+torch@v run 14: win in 31.8 s, hero hp 100, hits 4 (ripostes 1), taken 0 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 0
-fight_log: RESULT new+torch@v run 15: win in 46.5 s, hero hp 62, hits 5 (ripostes 0), taken 1 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
-fight_log: RESULT new+torch@v run 16: win in 43.3 s, hero hp 98, hits 5 (ripostes 0), taken 0 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 2
-fight_log: RESULT new+torch@v run 17: win in 35.5 s, hero hp 65, hits 6 (ripostes 0), taken 1 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 2
-fight_log: RESULT new+torch@v run 18: win in 39.0 s, hero hp 29, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
-fight_log: RESULT new+torch@v run 19: win in 58.6 s, hero hp 100, hits 4 (ripostes 0), taken 0 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 1
-fight_log: RESULT new+torch@v run 20: win in 19.4 s, hero hp 31, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 2
-fight_log: RESULT new+torch@v run 21: win in 19.2 s, hero hp 64, hits 6 (ripostes 0), taken 1 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 2
-fight_log: RESULT new+torch@v run 22: win in 17.4 s, hero hp 65, hits 6 (ripostes 1), taken 1 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 1
-fight_log: RESULT new+torch@v run 23: win in 43.0 s, hero hp 66, hits 4 (ripostes 1), taken 1 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 1
-fight_log: RESULT new+torch@v run 24: loss in 39.1 s, hero hp 0, hits 4 (ripostes 0), taken 2 (caught mid-swing 0), blocks 4, parries 0, guard breaks 0, staggers dealt 0, enemy swings 9
-fight_log: RESULT new+torch@v run 25: win in 56.0 s, hero hp 60, hits 5 (ripostes 0), taken 1 (caught mid-swing 0), blocks 3, parries 0, guard breaks 0, staggers dealt 0, enemy swings 6
-fight_log: RESULT new+torch@v run 26: win in 57.5 s, hero hp 27, hits 5 (ripostes 0), taken 2 (caught mid-swing 0), blocks 3, parries 0, guard breaks 0, staggers dealt 0, enemy swings 6
-fight_log: RESULT new+torch@v run 27: win in 46.1 s, hero hp 65, hits 4 (ripostes 1), taken 1 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 2
-fight_log: RESULT new+torch@v run 28: win in 34.0 s, hero hp 64, hits 5 (ripostes 0), taken 1 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
-fight_log: RESULT new+torch@v run 29: win in 40.6 s, hero hp 96, hits 5 (ripostes 0), taken 0 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
-fight_log: RESULT new+grave@v run 0: win in 7.7 s, hero hp 32, hits 5 (ripostes 0), taken 2 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 2
-fight_log: RESULT new+grave@v run 1: win in 7.3 s, hero hp 64, hits 5 (ripostes 0), taken 1 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 2
-fight_log: RESULT new+grave@v run 2: win in 9.3 s, hero hp 30, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
-fight_log: RESULT new+grave@v run 3: win in 10.9 s, hero hp 29, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
-fight_log: RESULT new+grave@v run 4: loss in 13.6 s, hero hp 0, hits 5 (ripostes 0), taken 2 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 6
-fight_log: RESULT new+grave@v run 5: win in 7.0 s, hero hp 63, hits 5 (ripostes 0), taken 1 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 2
-fight_log: RESULT new+grave@v run 6: win in 8.9 s, hero hp 33, hits 5 (ripostes 0), taken 2 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
-fight_log: RESULT new+grave@v run 7: win in 13.2 s, hero hp 61, hits 6 (ripostes 0), taken 1 (caught mid-swing 0), blocks 3, parries 0, guard breaks 0, staggers dealt 0, enemy swings 6
-fight_log: RESULT new+grave@v run 8: win in 9.3 s, hero hp 32, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
-fight_log: RESULT new+grave@v run 9: win in 11.4 s, hero hp 63, hits 6 (ripostes 0), taken 1 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
-fight_log: RESULT new+grave@v run 10: win in 11.3 s, hero hp 62, hits 6 (ripostes 0), taken 1 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
-fight_log: RESULT new+grave@v run 11: win in 13.4 s, hero hp 58, hits 6 (ripostes 0), taken 1 (caught mid-swing 0), blocks 4, parries 0, guard breaks 0, staggers dealt 0, enemy swings 6
-fight_log: RESULT new+grave@v run 12: loss in 8.5 s, hero hp 0, hits 5 (ripostes 0), taken 2 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
-fight_log: RESULT new+grave@v run 13: win in 9.1 s, hero hp 33, hits 5 (ripostes 0), taken 2 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
-fight_log: RESULT new+grave@v run 14: win in 7.8 s, hero hp 63, hits 5 (ripostes 0), taken 1 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
-fight_log: RESULT new+grave@v run 15: win in 7.3 s, hero hp 100, hits 4 (ripostes 1), taken 0 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 2
-fight_log: RESULT new+grave@v run 16: win in 7.7 s, hero hp 63, hits 5 (ripostes 0), taken 1 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
-fight_log: RESULT new+grave@v run 17: win in 7.8 s, hero hp 64, hits 5 (ripostes 0), taken 1 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
-fight_log: RESULT new+grave@v run 18: win in 9.4 s, hero hp 29, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
-fight_log: RESULT new+grave@v run 19: win in 14.3 s, hero hp 26, hits 6 (ripostes 0), taken 2 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 6
 ```
