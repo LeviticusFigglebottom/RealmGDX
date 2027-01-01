@@ -1006,7 +1006,7 @@ func _render_you() -> void:
 	var rg := m.regard()
 	if not rg.is_empty():
 		var pid := int(rg["person"])
-		_you_box.add_child(_line(String(rg["text"]), "", select_person.bind(pid) if pid != 0 else Callable(), "Regard"))
+		_you_box.add_child(_line(String(rg["text"]), "", select_person.bind(pid) if pid != 0 else Callable(), "Regard"))      # l10n: ok (the name of a node)
 	var ails := m.ails()
 	if not ails.is_empty():
 		_head(ScreenWords.w("sheet.page.title.ails"))

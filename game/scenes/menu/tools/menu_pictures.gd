@@ -13,7 +13,8 @@ extends "res://world/region/tools/country_tour.gd"
 ##   view: of a settlement one of tier_frames.views_of (road, gate, square, across, street, compound, wall, above ...), else near|side|road,
 ##   people: who is in the picture besides those who live there, at their work: [{look: {role, culture, sex, age_band, person_seed}, pose (ResidentPoses),
 ##   t, right, left (AiProps), at: [metres to the right, metres from the lens], face: degrees from looking at the lens}].
-##   eye|high. {settlement, building: <type>, n} looks at that house's door from the way before it. beasts: [{kind: cow, clip, t, at, face, coat}].
+##   eye|high. {settlement, building: <type>, n} looks at that house's door from the way before it. beasts: [{kind: cow, clip, t, at, face, coat, size, outfit}].
+##   things: [{model: one of AiVoxelModels.names(), at, face, lift}], set down beside them.
 ##   right/left "weapon:<archetype>" is a weapon. turn, back, up, lift, fov, aside move the eye from there. What is not found is named: "MISS <id>".
 
 const Tier := preload("res://world/settlement/tools/tier_frames.gd")
@@ -106,8 +107,9 @@ func _set_people() -> void:
 	var plays: Array = []
 	for b: Dictionary in _row.get("beasts", []):
 		var kind := String(b["kind"])
+		var worn: Array = b.get("outfit", [])
 		if not crowds.has(kind):
-			crowds[kind] = CreatureCrowd.make("Picture_" + kind, kind, [], 24, true)
+			crowds[kind] = CreatureCrowd.make("Picture_" + kind, kind, worn, 24, true)
 			(crowds[kind] as CreatureCrowd).begin()
 			root.add_child(crowds[kind])
 			_staged.append(crowds[kind])
@@ -120,7 +122,17 @@ func _set_people() -> void:
 		var play := CreatureCrowd.Play.new()
 		plays.append(play)
 		herd.advance(play, String(b.get("clip", "stand")), float(b.get("t", 0.4)), float(b.get("t", 0.4)), 0.0)
-		herd.add(Transform3D(Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, -tilt), at2), play, int(b.get("coat", plays.size() % 3)))
+		herd.add(Transform3D(Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, -tilt) * Basis.from_scale(Vector3.ONE * float(b.get("size", 1.0))), at2), play, int(b.get("coat", plays.size() % 3)))
+	for th: Dictionary in _row.get("things", []):
+		var mi := AiVoxelModels.make(String(th["model"]), true)
+		if mi == null:
+			print("MISS thing ", th["model"])
+			continue
+		root.add_child(mi)
+		_staged.append(mi)
+		var at3 := _cam.global_position + ahead * float(th["at"][1]) + ahead.cross(Vector3.UP) * float(th["at"][0])
+		mi.global_position = Vector3(at3.x, _world_of.ground_y_at(at3.x, at3.z) + float(th.get("lift", 0.0)), at3.z)
+		mi.rotation.y = atan2(_cam.global_position.x - at3.x, _cam.global_position.z - at3.z) + deg_to_rad(float(th.get("face", 0.0)))
 	for k4 in 240:                           # a mesh still being laid by a worker comes in when it is there
 		var left := 0
 		for c: CreatureCrowd in crowds.values():
