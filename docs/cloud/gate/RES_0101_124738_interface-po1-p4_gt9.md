@@ -10,6 +10,8 @@
 - **SHL5: the staff-bearer's three best are Athletics, Blades and Riding, each "you have made a start"; the test wants Elements.** Either his Elements is no better than those and the order among equals leaves it out, or it is not counted. For one who "learned to call fire and water with a staff" the page reads oddly either way. The taken-over merchant reads as he should.
 they run on the newer 00abe216 (0101_125308_interface-pq1-p4, GT9)
 
+**test_book_head BH4 (both sizes): the test still counts the page this commit leaves out on purpose.** E goes round nine pages and ends at the journal as before; the one missing is Companions, which the host now passes over while he has nobody and no house (player_screens_host.gd, "no page to turn to"). The test wants `seen.size() == 10`. Cure in the test: nine without company and without a house, and, better still, ten once he has either, so that the page coming back is tested too. The file is unchanged on 00abe216, so it will be red there the same. The other rows are green, "Q goes back" too.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_book_head | 1fe3c3e5 | **FAIL** rc=2 | 205 | 5.1 | 0 |
