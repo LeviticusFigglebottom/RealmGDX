@@ -112,7 +112,10 @@
     "any": [
      "There is one matter, {sir}, that wants somebody of your standing."
     ]
-   }
+   },
+   "later_said": [
+    "As you like, {sir}. It'll keep till you ask."
+   ]
   },
   "beggar": {
    "roles": [
@@ -465,6 +468,9 @@
    },
    "never": [
     "petition"
+   ],
+   "later_said": [
+    "As you wish, my liege. I'll be about."
    ]
   },
   "merchant": {
@@ -750,7 +756,11 @@
   "duty": "{boss} has the day's work for you. Look {find}.",
   "go_on": "Go on.",
   "later": "Later.",
-  "wait": "Is there anything that will not wait?"
+  "wait": "Is there anything that will not wait?",
+  "later_said": [
+   "As you like. Ask me when it suits you.",
+   "It'll keep till you ask."
+  ]
  },
  "says": {
   "siege": [

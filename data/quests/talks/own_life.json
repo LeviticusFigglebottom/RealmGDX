@@ -93,7 +93,10 @@
      "when": [
       "turns"
      ],
-     "ends": true
+     "ends": true,
+     "answer": [
+      "{later_said}"
+     ]
     },
     {
      "id": "yes",
@@ -182,7 +185,10 @@
     {
      "id": "later",
      "say": "{later}",
-     "ends": true
+     "ends": true,
+     "answer": [
+      "{later_said}"
+     ]
     }
    ]
   },

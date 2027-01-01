@@ -320,13 +320,12 @@ func _sentences(t: String) -> int:
 ## "Later." after the first turn: the talk is over, nobody has a word for him any more, and at the same person he finds the rest when he likes.
 func _later() -> void:
 	await press_row("later")
-	for _i in 24:
-		if not ValleyTalk.of(c.v).is_open():
-			break
-		await c.seconds(0.25)
-	var shut: bool = not ValleyTalk.of(c.v).is_open()
-	await c.seconds(4.0)
-	c.gate("OL16", shut and not ValleyTalk.of(c.v).is_open() and String(rec()["state"]) == "told" and ol().talk_fact(c.v.local_slot, &"came_of_it", "") == "", "later: they leave him be, and call him no more", str(rec()).left(300))
+	var left := words()
+	var only: Array = ids()
+	await press_row("farewell")
+	await c.seconds(5.0)
+	c.gate("OL16", left.length() > 10 and not left.contains("{") and not only.has("on") and not ValleyTalk.of(c.v).is_open() and String(rec()["state"]) == "told" and ol().talk_fact(c.v.local_slot, &"came_of_it", "") == "",
+		"later: they leave him be, and call him no more", "%s %s" % [left, str(only)])
 	await _to_them(ol().figure.global_position)
 	await c.D.press(&"interact")
 	await c.seconds(0.6)

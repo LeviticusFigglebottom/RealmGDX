@@ -32,7 +32,11 @@
   "duty": "{boss} has the day's work for you. Look {find}.",
   "go_on": "Go on.",
   "later": "Later.",
-  "wait": "Is there anything that will not wait?"
+  "wait": "Is there anything that will not wait?",
+  "later_said": [
+   "As you like. Ask me when it suits you.",
+   "It'll keep till you ask."
+  ]
  },
  "says": {
   "siege": [

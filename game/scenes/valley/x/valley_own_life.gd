@@ -382,7 +382,7 @@ func talk_fact(slot: int, name: StringName, _person_key: String) -> Variant:
 		"pressing": return _of_first(rec, slot, ["siege", "famine", "plague", "war_new", "war", "debt"])
 		"said_1", "said_2": return said(_lv, rec, slot, String(name).right(1).to_int() - 1)
 		"matter": return matter_words(rec)
-		"go_on", "later", "wait", "yes", "no", "yes_said", "no_said", "none": return _words(rec, String(name), 1)
+		"go_on", "later", "later_said", "wait", "yes", "no", "yes_said", "no_said", "none": return _words(rec, String(name), 1)
 		"ask_money", "ask_home", "ask_people", "bye": return _words(rec, String(name), 0)
 		"has_home": return _words(rec, "ask_home", 0) != ""
 		"money": return _of(rec, slot, ["treasury", "means", "means_low", "debt"], "no_debt")
