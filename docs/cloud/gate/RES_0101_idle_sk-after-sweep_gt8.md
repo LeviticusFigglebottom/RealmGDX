@@ -1,10 +1,11 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 36 to come, 19:18 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 36 to come, 19:23 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_config_live_wave10_culture_biomes_world | PASS | 0 | 55 | 0 | 1 |
 | test_keys_come_back_pairs_1 | PASS | 0 | 192 | 0 | 0 |
+| test_keys_come_back_valley_pairs | PASS | 0 | 262 | 0 | 1 |
 | test_keys_come_back_valley_rest | PASS | 0 | 214 | 0 | 0 |
 | test_n_band_e2e | PASS | 0 | 386 | 0 | 1 |
 | test_n_healer_e2e | PASS | 0 | 174 | 0 | 0 |
@@ -18,7 +19,6 @@
 | test_two_journeys | PASS | 0 | 409 | 0 | 0 |
 | test_we_camp_journey | PASS | 0 | 325 | 0 | 1 |
 | test_wild_evenings_journey | **FAIL** | 1 | 1098 | 0 | 1 |
-| test_wild_evenings_journey_probe | **FAIL** | 1 | 318 | 0 | 1 |
 
 **test_config_live_wave10_culture_biomes_world** (rc=0, 55 s)
 ```
@@ -27,6 +27,11 @@
 **test_keys_come_back_pairs_1** (rc=0, 192 s)
 ```
 === test_keys_come_back, flagon, pairs 1 of 5: 50 passed, 0 failed ===
+```
+
+**test_keys_come_back_valley_pairs** (rc=0, 262 s)
+```
+=== test_keys_come_back, valley, pairs 1 of 1: 229 passed, 0 failed ===
 ```
 
 **test_keys_come_back_valley_rest** (rc=0, 214 s)
@@ -103,21 +108,6 @@ WE CAMP JOURNEY: 11/11 passed
 PASS EJ6 old_empire: no SCRIPT ERROR  [[]]
 FAIL EJ2 dark_age: the prompt names them, E opens the card with its words and answers  [[]; prompt '[@interact] Speak with the woman carrying fire']
 test_wild_evenings_journey (old_empire,dark_age, seed 11): 13/14 passed
-```
-
-**test_wild_evenings_journey_probe** (rc=1, 318 s)
-```
-FAIL EJ2 dark_age: the prompt names them, E opens the card with its words and answers  [[]; prompt '[@interact] Speak with the woman carrying fire']
-test_wild_evenings_journey (dark_age, seed 11): 3/4 passed
-(tail)
-GT8 press 2: want [@interact] Speak with the woman carrying fire | screen  | world  | manual false | key_use {  } | fight  thick false modal false | he (359.2348, 16.5386, 19.76434) they {  }
-  CARD dark_age
-
-FAIL EJ2 dark_age: the prompt names them, E opens the card with its words and answers  [[]; prompt '[@interact] Speak with the woman carrying fire']
-walk: keys 45, step 4, tp 0; 250 s
-test_wild_evenings_journey (dark_age, seed 11): 3/4 passed
-WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **Taken by GT8, 18:16 UTC, 50 suites: test_save_behind_play, test_two_journeys, test_we_camp_journey, test_story_play_past_2, test_n_horse_e2e, test_n_band_e2e, test_config_live_wave10_culture_biomes_world, test_n_healer_e2e, test_town_election_day, test_keys_come_back_pairs_1, test_wild_evenings_journey, test_pack_preset_e2e, test_keys_come_back_valley_rest, test_n_orders_e2e, test_story_play_below_2, test_keys_come_back_valley_pairs, test_wild_encounters_journey, test_sk_lore_keys, test_directive_desk_live, test_w_forge_game_live, test_config_live_world, test_sk_trees_live, test_keys_come_back_pairs_3, test_keys_come_back_over_1, test_n_share_e2e, test_story_play_guilds_2, test_keys_photo, test_dg_perils_dead_e2e, test_dg_works_e2e, test_config_live_look_knobs, test_w_stray_live, test_border_walk_2, test_w_table_live, test_sk_presence_keys, test_config_live_wave8b_world_rules, test_config_live_wave9_society_factions, test_keys_come_back_valley, test_we_places_journey, test_border_walk_4, test_pack_dungeon_e2e, test_w_fix_ruler_live, test_story_play_crown_2, test_n_horse_market_e2e, test_story_play_faith_2, test_keys_photo_valley, test_town_blessing_live, test_config_live_wave8a_magic_history, test_n_mixed_week_e2e, test_n_wading_e2e, test_wild_evenings_journey_3.** What is not named here is free.
