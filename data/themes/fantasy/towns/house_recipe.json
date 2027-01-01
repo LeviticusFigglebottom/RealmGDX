@@ -1,7 +1,7 @@
 {
  "format": "realm-house-recipe",
  "schema_version": 1,
- "doc": "Cloud CT (docs/cloud/ct/RECIPE.md): what a home has of its people, in a country whose homes have a trade (data/world/house_trades.json; HouseRecipe). `crafts`: the commonest trades, by their id there: `model` where the head of the house works (data/ai/voxel_props.json), `look` what it tells, for a poor, a plain and a well-off house, `act` the one thing he can do there (minutes of his day; `done` once it is done, `again` how he is greeted at that door from then on), `away` the hours the head of the house is out at the trade, `at` the kinds of house he goes to (none: about the middle of the place). `odd`: one odd thing to a home, no two neighbours the same: `trades` whose own it is (without it: anybody's), `means` from and to how well off. `kin`: who lives there, with an act of its own for a trade the table does not know. `kinds`: a business that took an ordinary home has the room of this trade. {keeper}: the head of the house.",
+ "doc": "Cloud CT (docs/cloud/ct/RECIPE.md): what a home has of its people, in a country whose homes have a trade (data/world/house_trades.json; HouseRecipe). `crafts`: the commonest trades, by their id there: `model` where the head of the house works (data/ai/voxel_props.json), `look` what it tells, for a poor, a plain and a well-off house, `act` the one thing he can do there (minutes of his day; `done` once it is done, `again` how he is greeted at that door from then on), `away` the hours the head of the house is out at the trade, `at` the kinds of house he goes to (none: about the middle of the place). `odd`: one odd thing to a home, no two neighbours the same: `trades` whose own it is (without it: anybody's), `means` from and to how well off. `kin`: who lives there, with an act of its own for a trade the table does not know. `at_work`: the hours in which who works at home is at home. `says`: what the others of the house say. `kinds`: a business that took an ordinary home has the room of this trade. {keeper}: the head of the house.",
  "words": {
   "prompt": "[@interact] Look at the {thing}",
   "not_now": "{keeper} is out. Somebody in the back calls that you may look, and that they have counted everything.",
@@ -9,6 +9,16 @@
   "done_today": "Once a day is enough",
   "prompt_folk": "[@interact] Speak to {who}"
  },
+ "at_work": [
+  [
+   8,
+   12
+  ],
+  [
+   13,
+   17
+  ]
+ ],
  "says": [
   "\"Ask {keeper}. I only live here.\"",
   "\"Sit, if you find something that is not in use. I never have.\"",

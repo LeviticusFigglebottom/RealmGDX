@@ -135,6 +135,18 @@ static func away(trade: String) -> Array:
 	return craft_of(trade).get("away", [])
 
 
+## His day as the town has it (CityDay), when his trade is done at home: in the hours of work he is not in the field, on the square nor at another's
+## work, and only what calls everybody (a service, a queue, a post) has him out. Nothing for a trade the table does not know, nor for one done outside.
+static func stay_in(hours: Array, r: Dictionary) -> void:
+	var c := craft_of(String(r.get("trade", "")))
+	if c.is_empty() or c.has("away") or String(r.get("work", "")) != "" or planted == "roams":
+		return
+	for span: Array in table().get("at_work", []):
+		for h in range(int(span[0]), int(span[1])):
+			if String((hours[h] as Array)[0]) in ["centre", "field", "work", "beasts", "yard"]:
+				hours[h] = ["home", String(r["home"])]
+
+
 ## His day, when his trade takes him out: to the houses of work the trade names (`at`, civic types) or about the middle of the place. Written over
 ## the plan of SettlementPeople.cast. False where he stays in.
 static func day_out(plan: Array, r: Dictionary, works: Array, piece: String, seed: int, ent: int, i: int) -> bool:

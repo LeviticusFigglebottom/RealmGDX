@@ -369,6 +369,8 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 			nowhere.append(["lost", String(r["home"])])
 		return nowhere
 	var out := _own_day(r, ri, ctx, st)
+	if r.has("trade") and not (bool(st.get("market", false)) or bool(st.get("feast", false)) or not (st.get("absent", {}) as Dictionary).is_empty() and (st["absent"] as Dictionary).has(String(r["id"]))):
+		HouseRecipe.stay_in(out, r)                        # who works at home is at home while there is work
 	for c: Array in (st.get("called", {}) as Dictionary).get(String(r["id"]), []):
 		for h in DAY_H:
 			if _in(h, int(c[0]), int(c[1])):

@@ -602,7 +602,7 @@ func knock_town(lv: Node, bid: String) -> Dictionary:
 		return {}
 	var v := _town_vars(lv, h)
 	var op: Dictionary = SettlementDoors.open_for(h["door"], TownCity.household_today(lv, h.get("rec", {}), bid, _cast(lv, h)), int(TownLife.hour_of(lv)))
-	var open := bool(op["open"])
+	var open := bool(op["open"]) or String(op["why"]) != "night" and _somebody_in(lv, h)      # (the rain keeps them in whatever their day said)
 	var body := word("town_nobody_home", v)
 	if open:
 		var greets: Array = doc().get("town_greet", []) as Array
@@ -705,6 +705,13 @@ func speak_to(lv: Node, bid: String, who: String) -> String:
 static func _thing_vars(r: Dictionary, v: Dictionary) -> Dictionary:
 	var name := String((r.get("keeper", {}) as Dictionary).get("name", v.get("owner", ""))).replace("~", "").replace("  ", " ")
 	return v.merged({"keeper": name}, true)
+
+
+## Whether anybody of a home that has things of its own is in now, by themselves and not by the plan.
+func _somebody_in(lv: Node, h: Dictionary) -> bool:
+	var b: Dictionary = h["b"]
+	return b.has(HouseRecipe.ODD) and (_cast(lv, h).get("residents", []) as Array).any(func(r: Dictionary) -> bool:
+		return String(r.get("home", "")) == String(b["id"]) and HomeThings.is_in(lv, h["rec"], _cast(lv, h), String(b["id"]), r))
 
 
 ## Whether the head of the house is in and up, by their own day.

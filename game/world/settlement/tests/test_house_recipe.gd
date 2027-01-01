@@ -129,6 +129,28 @@ func _country(j: String) -> RegionDesign:
 	print("     trades: %s" % [order.map(func(k: String) -> String: return "%s%s %d" % ["" if not HouseRecipe.craft_of(k).is_empty() else "-", k, count[k]])])
 	_ok("HR4", with_craft * 10 >= all * 6, "%s: %d of %d homes have a trade of the table" % [j, with_craft, all])
 	_ok("HR6", day.is_empty() and out_n > 0, "%s: %d are out at their trade by day, and all of them home at night" % [j, out_n], str(day.slice(0, 3)))
+	var away_h: Array = []
+	var by_plan := 0
+	for rec2: Dictionary in d.settlement_recs:
+		var cast2 := SettlementPeople.cast(rec2, d.seed_val)
+		var ctx2 := CityDay.context(rec2, cast2, {}, d.seed_val)
+		for ri in (cast2["residents"] as Array).size():
+			var r2: Dictionary = cast2["residents"][ri]
+			var c2 := HouseRecipe.craft_of(String(r2.get("trade", "")))
+			if c2.is_empty() or c2.has("away"):
+				continue
+			var roam := 0
+			for pl: String in ["", "roams"]:
+				HouseRecipe.planted = pl
+				var hrs := CityDay.hours_of_day(r2, ri, ctx2, {})
+				HouseRecipe.planted = ""
+				var out_h := [9, 10, 14, 15].filter(func(hh: int) -> bool: return String(hrs[hh][0]) != "home").size()
+				if pl == "" and out_h > 0:
+					away_h.append("%s %s %s" % [r2["id"], r2["trade"], hrs.slice(8, 17)])
+				roam = out_h
+			by_plan += roam
+	_ok("HR6", away_h.is_empty(), "%s: by the town's own day too, who works at home is at home at ten and at three" % j, str(away_h.slice(0, 3)))
+	_ok("HR6", by_plan > 0, "PLANTED: without the rule they are out %d hours of it" % by_plan)
 	_ok("HR7", misplaced.is_empty() and took > 0, "%s: %d businesses in homes, %d in one of their own trade" % [j, took, took_own], str(misplaced.slice(0, 5)))
 	var was := var_to_str(big["buildings"])
 	var again: Dictionary = big.duplicate(true)

@@ -60,7 +60,7 @@ func _run() -> void:
 	var all := _homes(hv, Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z))
 	_ok("RL1", all.size() > 5 and v.get_node_or_null(HomeThings.ROOT_NODE) == null or v.get_node(HomeThings.ROOT_NODE).get_child_count() == 0, "%d homes of the table's trades; at the start nothing of it stands" % all.size())
 	var done := false
-	for h: Dictionary in all.slice(0, 6):
+	for h: Dictionary in all.slice(0, 10):
 		var b: Dictionary = h["b"]
 		var bid := String(b["id"])
 		var front := SettlementPlanner.in_world(b, Vector2(0, 1))
