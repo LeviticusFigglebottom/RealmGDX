@@ -1,5 +1,5 @@
-# RES 0101_113831_slopes-hole1-p4_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 16:15 UTC. claude/prod-slopes-waterhole 7fc7f2106. **Taken by GT7, 11:41 UTC: test_own_ground, test_place_greens, test_place_bodies, test_place_bodies_stand, test_place_signs.** What is not named here is not mine.
+# RES 0101_113831_slopes-hole1-p4_gt7 (FINAL)
+- **FINAL**, GT7, 2027-01-01 16:41 UTC. claude/prod-slopes-waterhole 7fc7f2106. **Taken by GT7, 11:41 UTC: test_own_ground, test_place_greens, test_place_bodies, test_place_bodies_stand, test_place_signs.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
@@ -91,7 +91,7 @@ PASS OG12 windmill: faces of footings that look out of the ground, by role: [{ "
     - FAIL BS9 hillfort from the saddle he reads where he is  ['']
     - FAIL BS11 battlefield at a trot the key reins in and asks; the next one sets him down  ['' -> '', 0.3 m/s]
     - FAIL BS9 battlefield from the saddle he reads where he is  ['']
-    - base fab4e31a8: still to run
+    - base fab4e31a8: RED too (rc 1): FAIL BS0 every kind asked for has a place in this country  [11 of 77] // FAIL BS11 wayshrine at a trot the key reins in and asks; the next one sets him down  ['[@interact] Kneel at the wayside shrine' -> '', 0.3 m/s] // FAIL BS9 wayshrine from the saddle he reads where he is  ['[@interact] Kneel at the wayside shrine' | refused: []] // FAIL BS5 wayshrine after a load it stands as it was left  [{ "did_stars": 1996, "did_offer": 1996, "tended_until": 2001, "did_pray": 1996, "first_pray": 1996 } bd6659338edc9de7 | {  } d685f9b3b7342547 883 s
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
