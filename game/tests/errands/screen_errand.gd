@@ -355,6 +355,7 @@ func _follow() -> bool:
 		var t0 := p.chron()
 		if not Reader.now_fits(g, WildEncounters.hour_of(p.v)):
 			_say("not now, he waits")
+			same -= 1                                      # (QA: waiting for the hour is no try: else he gives up the moment it strikes)
 			await p.wait_for(["wait_dawn", "wait_hour"] if WildEncounters.hour_of(p.v) >= 18.0 or WildEncounters.hour_of(p.v) < 5.0 else ["wait_hour"])
 		elif same > 6:
 			_lost("the same words after six tries, he gives it up for some hours: '%s'" % g)

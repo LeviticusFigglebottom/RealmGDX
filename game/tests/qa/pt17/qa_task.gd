@@ -10,6 +10,7 @@ extends "res://tests/errands/screen_errand.gd"
 ## kind= as in screen_errand.gd, and  life:<noble|beggar|guard|ruler|merchant|craft|priest>  an existing life: whoever wakes him, his matter,
 ## followed. kind=none: nothing is taken; the board and the first day's words alone. By keys and clicks. seed= preset= max_min= after=0 (no days after)
 const TD := preload("res://tests/townlife/town_drive.gd")
+const StallHand := preload("res://tests/life/stall_hand.gd")
 const SHOW_WITHIN := 20.0
 
 var aims: Array = []              # {t, aim, status, shown}
@@ -126,6 +127,7 @@ func _audit_taken() -> void:
 	for t: Dictionary in p.v.session.quest_log.tasks(p.v.local_slot, p.chron() / 1440):
 		if String(t["quest_id"]) == qid:
 			print("[record] %s (today %d)" % [JSON.stringify(t), p.chron() / 1440])
+	print("[settled] %s" % str(p.v.session.quest_log.get_entries(p.v.local_slot).filter(func(e: Dictionary) -> bool: return String(e["status"]) != "active").map(func(e: Dictionary) -> Array: return [e["quest_id"], e["title"], e["status"]])))
 	await p.key(KEY_J)
 	await p.frames(14)
 	for n: Node in root.find_children("*", "", true, false):
@@ -184,6 +186,9 @@ func _after_days() -> void:
 				if await _greet(String(a.key)):
 					print("[after] day %d %s says: %s" % [d, nm, ValleyTalk.of(p.v).panel.speech_text().replace("\n", " ").left(500)])
 					await p.close_all()
+					if String(opt.get("twice", "0")) == "1" and await _greet(String(a.key)):
+						print("[after] day %d %s, the SECOND talk of the day: %s" % [d, nm, ValleyTalk.of(p.v).panel.speech_text().replace("\n", " ").left(500)])
+						await p.close_all()
 				else:
 					print("[after] day %d %s not to be spoken with" % [d, nm])
 
@@ -278,3 +283,70 @@ func _follow_duty() -> bool:
 		await p.close_all()
 		await p.idle(2.0)
 	return false
+
+
+## A giver's own work lies behind "hook:ask" in the talk's menu of the one next build; then "hook:accept".
+func _get_in_talk(kind: String, of_kind: String) -> bool:
+	if kind != "giver":
+		return await super._get_in_talk(kind, of_kind)
+	if not await _greet(of_kind):
+		return false
+	var pn: DialoguePanel = ValleyTalk.of(p.v).panel
+	var was := p.v.session.quest_log.get_entries(p.v.local_slot, "active").map(func(e: Dictionary) -> String: return String(e["quest_id"]))
+	told = pn.speech_text()
+	print("[first] %s\n[rows] %s" % [told.replace("\n", " "), str(pn.choice_buttons().map(func(b: Button) -> String: return "%s [%s]" % [b.text if b.text != "" else p.screen_words(b), b.get_meta(&"choice_id", "")]))])
+	for want: String in ["hook:ask", "hook:accept"]:
+		for b: Button in pn.choice_buttons():
+			if String(b.get_meta(&"choice_id", "")) == want and not b.disabled:
+				var lb := b.text
+				await _click(b)
+				await p.frames(14)
+				_say("he says '%s'" % lb, pn.speech_text() if pn.visible else "")
+				told += " " + (pn.speech_text() if pn.visible else "")
+				break
+	await p.close_all()
+	for e: Dictionary in p.v.session.quest_log.get_entries(p.v.local_slot, "active"):
+		if not was.has(String(e["quest_id"])):
+			qid = String(e["quest_id"])
+			return true
+	return false
+
+
+## The stall's window (E opens it at once): he buys what the line names, piece by piece, till the line speaks of something else. And where the
+## line names a thing to buy and no mark stands, he goes to the market: that much he knows.
+func _go_for(g: String, mk: Dictionary) -> void:
+	if mk.is_empty() and g.to_lower().contains("buy ") and p.v.session.deeds.pack_grain(p.v.local_slot) == 0:
+		var b := {}
+		for t: Dictionary in p.v.session.valley_map.markets if p.v.session.valley_map.get(&"markets") is Array else []:
+			b = t
+		_say("no mark and something to buy; he goes to the market by himself", str(b).left(100))
+		mk = {"pos": Vector3(-5.5, 3.25, -8.6)}
+	await super._go_for(g, mk)
+
+
+func _answer(g: String) -> void:
+	if not StallHand.is_open(p.v):
+		await super._answer(g)
+		return
+	_say("the stall's window", str(StallHand.spec(p.v).get("body", "")))
+	var bought := 0
+	for _i in 8:
+		var best := ""
+		var score := 0
+		for r: Dictionary in StallHand.spec(p.v).get("choices", []):
+			if String(r["id"]).begins_with("buy") and bool(r["enabled"]) and Reader.shared(String(r["text"]), g) > score:
+				best = String(r["id"])
+				score = Reader.shared(String(r["text"]), g)
+		if best == "":
+			if bought == 0:
+				_lost("the stall has nothing the line names; it has %s" % str((StallHand.spec(p.v).get("choices", []) as Array).map(func(r: Dictionary) -> String: return "%s (%s)" % [r["text"], r["hint"] if not bool(r["enabled"]) else "ok"])).left(900))
+			break
+		var was := p.purse()
+		StallHand.press(p.v, best)
+		await p.frames(20)
+		bought += 1
+		_say("he buys '%s': purse %d -> %d" % [best, was, p.purse()])
+		if p.purse() == was or p.goal() != g and not g.contains("Grain for"):
+			break
+	StallHand.shut(p.v)
+	await p.frames(10)
