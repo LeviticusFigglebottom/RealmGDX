@@ -414,6 +414,7 @@ func after_world_ready() -> void:
 	if ThemeTown.runs("mounts"):
 		ValleyMounts.of(host).build(host.get("world") as ValleyWorld)  # prod-mount: the stable, the horse, riding
 	LoadTrace.add("economy.mounts", lt)
+	lt = Time.get_ticks_usec()
 	if ThemeTown.runs("land"):
 		ValleyLand.of(host).build(host.get("world") as ValleyWorld)  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
 		ValleyShare.of(host).build()  # lane N share: the player's goods on the carts
@@ -435,6 +436,7 @@ func after_world_ready() -> void:
 	ValleyWaking.of(host).build()  # lane N waking: a night in the open that a party near it breaks
 	ValleyBandView.of(host)  # lane N review: the band in words, aside from the one met, no follower's E in a fight
 	ArrivalCardT.of(host).call(&"watch", host.get("world"))  # b1 safety: the loading card over a long arrival hold
+	LoadTrace.add("economy.trades", lt)
 	if session != null and session.purse != null:
 		session.purse.reconcile(_slot())
 

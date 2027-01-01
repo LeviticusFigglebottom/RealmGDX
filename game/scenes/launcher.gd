@@ -1089,10 +1089,11 @@ func is_veiled() -> bool:
 	return _veiled_busy or _transitioning
 
 
-## A valley that builds itself anew (a journey or a quick load with the country off): `job` behind the card, which stays up until
-## the first frames after it are calm (one of 1.6 s follows the build). `done` is called when the card lifts.
-const CALM_FRAMES := 30
-const CALM_MS := 60.0
+## A valley that builds itself anew (a journey or a quick load): `job` behind the card, which stays up until half a second has
+## gone by without a stutter (frames of up to half a second follow the build). Building goes on for minutes with the country on:
+## to wait for quick frames alone held the card for its whole limit. `done` is called when the card lifts.
+const CALM_FOR_MS := 500
+const CALM_MS := 100.0
 const CALM_WAIT_MS := 5000
 
 func build_veiled(title: String, line: String, place: String, job: Callable, done: Callable) -> void:
@@ -1108,11 +1109,12 @@ func _build_then_calm(job: Callable) -> void:
 	if DisplayServer.get_name() == "headless" or not is_inside_tree():
 		return
 	var until := Time.get_ticks_msec() + CALM_WAIT_MS
-	var calm := 0
-	while calm < CALM_FRAMES and Time.get_ticks_msec() < until:
+	var calm_since := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - calm_since < CALM_FOR_MS and Time.get_ticks_msec() < until:
 		var t := Time.get_ticks_usec()
 		await get_tree().process_frame
-		calm = calm + 1 if (Time.get_ticks_usec() - t) / 1000.0 < CALM_MS else 0
+		if (Time.get_ticks_usec() - t) / 1000.0 > CALM_MS:
+			calm_since = Time.get_ticks_msec()
 
 
 ## Behind the card: waits until the plants and houses the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S and

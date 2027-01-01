@@ -317,7 +317,9 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		var land := Vector2i(ground_seed, land_rev)
 		another = _home_ground != Vector2i.MIN and land != _home_ground
 		_home_ground = land
+	var lt0 := Time.get_ticks_usec()
 	_clear_roots()
+	LoadTrace.add("world.clear", lt0)
 	structures.clear()
 	villagers.clear()
 	caravan_nodes.clear()

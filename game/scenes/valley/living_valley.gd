@@ -3562,12 +3562,17 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 	_in_dungeon = false
 	if player_ctrl != null:
 		player_ctrl.enter_interior(null)
+	var lt := Time.get_ticks_usec()
 	world.build_valley(session, _hamlet_idx, {
 		build_visuals = DisplayServer.get_name() != "headless",
 		enable_streamer = true,
 		build_dungeon = true,
 	})
+	LoadTrace.add("rebuild.valley", lt)
+	lt = Time.get_ticks_usec()
 	_spawn_local_player()
+	LoadTrace.add("rebuild.hero", lt)
+	lt = Time.get_ticks_usec()
 	var old_tsites := get_node_or_null(ThemeSites.NODE_NAME)   # B5: the theme's places are rebuilt for the new hamlet
 	if old_tsites != null:
 		remove_child(old_tsites)
@@ -3592,9 +3597,15 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 		wilderness_sites.visible = show_legacy_kiosk_props
 		wilderness_sites.build_sites(world, build_legacy_vis)
 		_bind_wilderness_sites()
+	LoadTrace.add("rebuild.sites", lt)
+	lt = Time.get_ticks_usec()
 	if combat_encounters != null and is_instance_valid(combat_encounters):
 		combat_encounters.build_encounters(world, valley_seed + _hamlet_idx * 97, DisplayServer.get_name() != "headless")
+	LoadTrace.add("rebuild.encounters", lt)
+	lt = Time.get_ticks_usec()
 	_mount_ai_stack()
+	LoadTrace.add("rebuild.people", lt)
+	lt = Time.get_ticks_usec()
 	_disable_world_static_atmosphere()
 	apply_live_weather_to_scene()
 	_apply_initial_graphics_quality()
@@ -3610,6 +3621,7 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 		hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
+	LoadTrace.add("rebuild.rest", lt)
 
 
 func hamlet_index_for(settlement_id: int) -> int:
@@ -4531,8 +4543,12 @@ func _forget_moments() -> void:
 
 
 func action_quick_load(quiet := false) -> Dictionary:
+	var lt := Time.get_ticks_usec()
 	AutosaveManager.settle_all()           # a save still being written is the one he goes back to
+	LoadTrace.add("reload.save_settles", lt)
+	lt = Time.get_ticks_usec()
 	var res := session.load_valley(quick_save_path())
+	LoadTrace.add("reload.read", lt)
 	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	if bool(res.get("ok", false)):
 		_forget_defeat()
@@ -4554,19 +4570,25 @@ func action_quick_load(quiet := false) -> Dictionary:
 		_forget_moments()                  # before the rebuild: he stands at the start of the world for a moment
 		var loaded_enc_state: Variant = session.last_voxel_state_summary.get("road_encounters_state", null)
 		var loaded_wild_state: Variant = session.last_voxel_state_summary.get("wilderness_sites_state", null)
+		lt = Time.get_ticks_usec()
 		_rebuild_world_for_hamlet(idx)
+		LoadTrace.add("reload.world", lt)
 		if loaded_enc_state is Dictionary and not (loaded_enc_state as Dictionary).is_empty() and road_encounters != null and is_instance_valid(road_encounters):
 			road_encounters.import_state_dict(loaded_enc_state as Dictionary)
 		if loaded_wild_state is Dictionary and not (loaded_wild_state as Dictionary).is_empty() and wilderness_sites != null and is_instance_valid(wilderness_sites):
 			wilderness_sites.import_state_dict(loaded_wild_state as Dictionary)
+		lt = Time.get_ticks_usec()
 		ValleyOrientation.sky_to_chronicle(self)  # lane N time (QA audit 1 round 2): the sky is the saved hour again ...
 		ValleyEconomyBinding.of(self).after_world_ready()  # WS7: restored position/loadout/roadside state (... and the saved minute, LivingClock.restore_minutes)
+		LoadTrace.add("reload.economy", lt)
+		lt = Time.get_ticks_usec()
 		_forget_moments()
 		_bind_hud_orchestrator()
 		apply_live_weather_to_scene()
 		if hud != null:
 			hud.forget_toasts()
 			hud.show_toast(ScreenWords.w("valley.living.journey_restored"))
+		LoadTrace.add("reload.hud", lt)
 	else:
 		if not quiet:
 			push_warning("REALM Living Valley: quick load failed: " + String(res.get("error", "")))
