@@ -7,8 +7,7 @@ extends SceneTree
 ##   CD4  F5 with the deal laid and not struck: nothing of it is in the save. Struck, saved, loaded: all of it is there, once
 ##   CD5  no swap of things for goods and back leaves more than it began with
 ##   CD6  the price said is the price paid, though a sale makes him a better trader in the middle of the deal
-##   CD7  the handful is dearer than the stall, bounded below, and is missing from the one stock
-##   CD8  the market is laid out anew whenever a trade is told, as the walked valley does (found by the older W session): every good of
+##   CD7  the market is laid out anew whenever a trade is told, as the walked valley does (found by the older W session): every good of
 ##        one deal passes at the price named, and the world hears of each once, after the last. Planted: told one by one, it does not
 ##   PLANT (CD_PLANT=1) two trades behind one button, the goods not asked first: CD3 must go red
 ##   godot --headless --path game --script res://items/tests/test_counter_deal.gd
@@ -79,7 +78,6 @@ func _go() -> void:
 	_saved()
 	_swaps()
 	_taught()
-	_handful()
 	_laid_out_anew()
 	quit(u.finish())
 
@@ -284,20 +282,6 @@ func _taught() -> void:
 	u.check(int(c.offer(_ids([]), _things([]), {}, {&"grain": 4})["cost_cp"]) != 0, "CD6 (the next deal is at his new price)")
 
 
-func _handful() -> void:
-	var sf := s.surfaces
-	sf.market.stock[&"iron"] = 5
-	_purse(2000)
-	var c := CounterDeal.at(s, 0, null, &"", {&"iron": 9000})      # a seller who is set cheaper than the least is still dearer
-	var stall := sf.trade_total(0, &"buy", &"iron", 3)
-	var n0 := sf.goods_of(0, &"iron")
-	var o := c.offer(_ids([]), _things([]), {}, {&"iron": 3})
-	u.check(int(o["cost_cp"]) * 4 >= stall * 5, "CD7 by the handful it costs a quarter more than at the stall, at least", [stall, o["cost_cp"]])
-	var r := c.strike(_ids([]), _things([]), {}, {&"iron": 3})
-	u.check(bool(r["ok"]) and int(sf.market.stock[&"iron"]) == 2 and sf.goods_of(0, &"iron") == n0 + 3, "CD7 and it is missing from the place's one stock", [r, sf.market.stock[&"iron"]])
-	u.check(not bool(c.strike(_ids([]), _things([]), {}, {&"iron": 3})["ok"]), "CD7 when that is gone there is none to be had")
-
-
 func _laid_out_anew() -> void:
 	var sf := s.surfaces
 	var heard: Array = []
@@ -324,8 +308,8 @@ func _laid_out_anew() -> void:
 		var r := c.strike(_ids([dag.item_id]), _things([]), {&"iron": 2}, {&"grain": 2, &"timber": 4})
 		var whole := bool(r["ok"]) and sf.goods_of(0, &"timber") == 4 and sf.goods_of(0, &"grain") == 2 and sf.goods_of(0, &"iron") == 8 and sf.coin_of(0) == 3000 + int(r["net_cp"]) and g.item(dag.item_id) == null
 		if apart:
-			u.check(not whole, "CD8 planted: told one by one, a good of the same deal finds the stall empty", heard)
+			u.check(not whole, "CD7 planted: told one by one, a good of the same deal finds the stall empty", heard)
 		else:
-			u.check(whole and heard.size() == 3 and heard.all(func(h: Array) -> bool: return int(h[1]) == 4 and int(h[2]) == 3000 + int(r["net_cp"])), "CD8 all of it passes as named, and each is told once, when all is done", heard)
+			u.check(whole and heard.size() == 3 and heard.all(func(h: Array) -> bool: return int(h[1]) == 4 and int(h[2]) == 3000 + int(r["net_cp"])), "CD7 all of it passes as named, and each is told once, when all is done", heard)
 	CounterDeal.planted_apart = false
 	sf.command_applied.disconnect(anew)

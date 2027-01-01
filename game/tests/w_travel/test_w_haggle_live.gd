@@ -9,7 +9,7 @@ extends SceneTree
 ##   HG7  no price struck, with or without a trader's perks, lets him buy and sell on the spot for a gain
 ##   HG8  planted: a deal nobody keeps is caught by HG2's check
 ##   HG9  in the walked valley one deal of a thing and three goods passes whole, at the sum named (CounterDeal; HARNESS: the call
-##        itself, until INTERFACE's window makes it; the planted half is test_counter_deal CD8's)
+##        itself, until INTERFACE's window makes it; the planted half is test_counter_deal CD7's)
 ##   godot --headless --path game --script res://tests/w_travel/test_w_haggle_live.gd   (exit 0 = all pass)
 
 const QP := preload("res://tests/qa/qa_play_common.gd")

@@ -26,9 +26,8 @@ extends SceneTree
 ##               the granary burnt with grain bought before it: at most LIMIT honest weeks, with the best roguery
 ##   NL12 STRIP  every crop on the rented strip, by a good hand on good soil: ten days of it against ten shifts at the forge,
 ##            and an hour of its work against an honest one
-##   NL13 HANDFUL a good by the handful from who has it by him (the baker's grain, the smith's iron: ValleySurfaces.handful_price_for) and
-##            sold again in the same town, at the market and at a country stall, the same day and the next, after the best haggle a keeper
-##            ever grants: never a copper. And two keepers of one market, one talked down and the other talked up: nor that
+##   NL13 TWO KEEPERS a good bought of one keeper, talked down, and sold in the same town to another, talked up, at the market and at a
+##            country stall, the same day and the next: never a copper (so the handful every stall has of a raw good pays nobody either)
 ##   NLP         planted faults, each a value loosened or a rule taken out: each must be caught by the check named
 ##   NL_SEEDS=11,42 NL_YEARS=3,8 pick worlds; NL_TALK=1 prints every row.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_no_money_loop.gd
@@ -65,7 +64,6 @@ var boards: Array = []           # day -> {sid: {"mult", "stock"}}
 var hours := {}                  # "a|b" -> hours on the road
 var home := 0
 var plant := ""                  # a rule taken out for a planted fault: "strip" "bare_shelf" "full_till"
-var handful_least := true        # tests: false = the handful at any price that is asked (the planted fault)
 var live := false                # the boards are the Chronicle's of the hour, and it hears of his trade
 
 
@@ -851,11 +849,10 @@ func _talk_with(side: String, market_id: StringName) -> void:
 	sf.stand_at_counter(SLOT, keeper, 1, market_id)
 
 
-## Bought by the handful (`over` bp; 0: at the stall itself, talked down) and sold in the same town: the best gain.
-## {best, what, next (the best gain when it is kept until the next day), next_what, rows}
-func _handful(over: int) -> Dictionary:
+## Bought at a stall, talked down, and sold in the same town to a keeper talked up: {best, what, next (the best gain when it is kept
+## until the next day), next_what, rows}.
+func _two_keepers() -> Dictionary:
 	var out := {"best": -INF, "what": "", "next": -INF, "next_what": "", "rows": 0}
-	var least := handful_least
 	for sid in towns:
 		var rec := {"id": "stead_%d" % sid, "name": "Stead", "settlement_id": sid, "wealth": 3, "goods": ["grain", "timber", "iron"]}
 		for stall: bool in [false, true]:
@@ -864,23 +861,12 @@ func _handful(over: int) -> Dictionary:
 					for wait: bool in [false, true]:
 						_fresh()
 						_go(0, sid)
-						var mid := &""
-						if stall:
-							mid = SettlementServices.open_market(sf, rec, s.chronicle)
+						var mid := SettlementServices.open_market(sf, rec, s.chronicle) if stall else &""
 						var mk := sf.market_of(mid)
 						mk["stock"][g] = maxi(8, int(mk["stock"].get(g, 0)))
 						var c0 := sf.coin_of(SLOT)
 						_talk_with("buy", mid)
-						if over > 0:
-							var cost := 0
-							for k in lot:
-								cost += sf.handful_price_for(SLOT, g, mid, k, over) if least else _bare_handful(g, mid, k, over)
-							sf.credit_coin(SLOT, -cost)
-							sf.credit_goods(SLOT, g, lot)
-							mk["stock"][g] = int(mk["stock"][g]) - lot
-							land._traded(SLOT, &"buy", String(g), lot, mid)
-						else:
-							_do(&"buy", g, lot, String(mid))
+						_do(&"buy", g, lot, String(mid))
 						if wait:
 							land._one_day(int(land.shared["day"]) + 1)
 							_go(0, sid)
@@ -896,11 +882,6 @@ func _handful(over: int) -> Dictionary:
 							out["next_what" if wait else "what"] = "%d %s in %s%s" % [lot, g, s.settlement_name(sid), " at a country stall" if stall else ""]
 	sf.counters.erase(SLOT)
 	return out
-
-
-## A handful without its bound: the board's price and `over` bp of it, and the deal of the day on top.
-func _bare_handful(g: StringName, mid: StringName, k: int, over: int) -> int:
-	return maxi(1, sf.buy_price(g, mid, k) * over / 10000)
 
 
 ## What a deed of his own that moves the board leaves him, with a cart bought before it: {deed: [gain, the watch's price]}.
@@ -1016,19 +997,13 @@ func _plants(honest: float) -> void:
 
 # ------------------------------------------------------------------ the run
 
-func _hands() -> void:
-	var hand := _handful(ValleySurfaces.HANDFUL_LEAST_BP)
-	_ok("NL13", float(hand["best"]) <= 0.0 and float(hand["next"]) <= 0.0 and int(hand["rows"]) > 50, "HANDFUL: bought of who has it by him and sold in the same town, today or tomorrow, never pays", hand)
-	var two := _handful(0)
-	_ok("NL13", float(two["best"]) <= 0.0 and float(two["next"]) <= 0.0, "TWO KEEPERS: one talked down and the other talked up on one square never pays", two)
+func _keepers() -> void:
+	var two := _two_keepers()
+	_ok("NL13", float(two["best"]) <= 0.0 and float(two["next"]) <= 0.0 and int(two["rows"]) > 50, "TWO KEEPERS: one talked down and the other talked up in one town, today or tomorrow, never pays", two)
 	ValleySurfaces.planted_two_keepers = true
-	var was := _handful(0)
+	var was := _two_keepers()
 	ValleySurfaces.planted_two_keepers = false
-	_ok("NLP", float(was["best"]) > 0.0, "a deal bounded by what a keeper pays untalked is caught by it", was)
-	handful_least = false
-	var bare := _handful(8000)
-	handful_least = true
-	_ok("NLP", float(bare["best"]) > 0.0, "a handful at a fifth under the board is caught by NL13", bare)
+	_ok("NLP", float(was["best"]) > 0.0, "deals bounded as they were are caught by it", was)
 
 
 func _run() -> void:
@@ -1065,8 +1040,8 @@ func _run() -> void:
 		print("  t %d ms" % (Time.get_ticks_msec() - t0))
 		var spot := _spot(0, home)
 		_ok("NL1", float(spot["best"]) <= 0.1 * honest, "SPOT: buying and selling again on one square gains nothing worth a walk", spot)
-		_hands()
-		if OS.get_environment("NL_ONLY") == "handful":       # the one row, in a minute, while its price is being set
+		_keepers()
+		if OS.get_environment("NL_ONLY") == "keepers":       # the one row, in a minute
 			_shut()
 			continue
 		var road := _roads()

@@ -3,14 +3,13 @@ extends RefCounted
 ## Cloud W: one deal over two purses. On one counter lie things (ItemTrade: the keeper's own purse, a day's worth) and raw goods
 ## (ValleySurfaces: the market's purse), and one button hands all of it over, or nothing.
 ##
-##   var c := CounterDeal.at(session, slot, shop, market_id, handful)
+##   var c := CounterDeal.at(session, slot, shop, market_id)
 ##   c.offer(give, take, sell, buy)     what it comes to; reads only, moves nothing, may be asked every time the counter changes
 ##   c.strike(give, take, sell, buy)    the same words when it is refused; else all of it has passed when it returns
 ##
 ##   give, take   things, as ItemTrade.offer has them (`shop` may be null: a counter of goods alone)
 ##   sell, buy    raw goods, {good: units}
 ##   market_id    the market's id ("" the home market), as in ValleySurfaces.submit
-##   handful      {good: over_bp}: goods he only has by him (the baker's grain): dearer, out of the same stock (handful_price_for)
 ##
 ## Both or neither: offer() asks everything that could refuse any part, and strike() moves nothing before all of it is granted. What
 ## follows is one call without a pause, so no frame, no save (F5) and no other player's command falls between the halves; what merely
@@ -29,24 +28,20 @@ var session: ValleySession
 var slot := 0
 var shop: ItemTrade = null
 var market_id: StringName = &""
-var handful: Dictionary = {}
 
 
-static func at(p_session: ValleySession, p_slot: int, p_shop: ItemTrade = null, p_market: StringName = &"", p_handful := {}) -> CounterDeal:
+static func at(p_session: ValleySession, p_slot: int, p_shop: ItemTrade = null, p_market: StringName = &"") -> CounterDeal:
 	var c := CounterDeal.new()
 	c.session = p_session
 	c.slot = p_slot
 	c.shop = p_shop
 	c.market_id = p_market
-	c.handful = p_handful
 	return c
 
 
 ## What `n` units of `good` come to, bought of him or sold to him.
 func goods_cp(good: StringName, n: int, buying: bool) -> int:
 	var sf := session.surfaces
-	if buying and handful.has(good):
-		return sf.handful_total(slot, good, n, market_id, int(handful[good]))
 	return sf.trade_total(slot, &"buy" if buying else &"sell", good, n, market_id)
 
 
@@ -116,8 +111,6 @@ func _pass(row: Dictionary) -> String:
 	var a := {"source": &"market", "good": good, "qty": int(row["n"])}
 	if market_id != &"":
 		a["market"] = market_id
-	if bool(row["buying"]) and handful.has(good):
-		a["over_bp"] = int(handful[good])
 	var had := sf.goods_of(slot, good)
 	var no := sf.submit(slot, &"buy" if bool(row["buying"]) else &"sell", a)
 	sf.flush()
