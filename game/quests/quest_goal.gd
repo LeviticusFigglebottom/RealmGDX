@@ -150,6 +150,8 @@ static func place(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 	var qid := String(e.get("quest_id", ""))
 	var s: Object = lv.get(&"session")
 	var w := lv.get(&"world") as ValleyWorld
+	if qid == LineT.QUEST_PREFIX + WilkinLine.ENTRY_HOWE:
+		return _at(w, _line(lv).howe_pos()) if _line(lv) != null else {}
 	if qid.begins_with(LineT.QUEST_PREFIX):
 		return _step_place(lv, slot)
 	if qid.begins_with(STORY_PREFIX):

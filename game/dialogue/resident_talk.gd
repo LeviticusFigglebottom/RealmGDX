@@ -479,10 +479,10 @@ func _tick_lens() -> void:
 	var away := _away_deg(who, face)
 	_last_away = away
 	_slowest = maxf(_slowest, get_process_delta_time())
-	if away < _away_from - 3.0 or away <= AWAY_DEG:          # they are still coming round to the lens: it waits for them
+	if away < _away_from - 3.0 or away <= AWAY_DEG or who.in_gesture():          # they are still coming round to the lens: it waits for them
 		_away_from = away
 		_stood_in = _stood_in if _in_way else 0.0
-	_stood_in = _stood_in + get_process_delta_time() if _in_way or away > AWAY_DEG else 0.0      # somebody has come and stands there, or they have been turned from the lens
+	_stood_in = _stood_in + get_process_delta_time() if _in_way or (away > AWAY_DEG and not who.in_gesture()) else 0.0      # somebody has come and stands there, or they have been turned from the lens
 	_speaker_looks(float(shot.face_yaw))
 	if who != null:
 		who.glance(lens.global_position.lerp(mine, 0.25), 0.4)      # the eyes too: near the lens, a little to his side

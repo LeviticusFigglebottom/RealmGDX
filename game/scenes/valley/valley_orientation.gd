@@ -1378,7 +1378,7 @@ func _on_told(p_slot: int, para: String) -> void:
 	var l := line()
 	if p_slot == slot and l != null and not para in SAID_TO_HIM:
 		var first := para == "howe" or (l.state(slot).get("told", []) as Array).size() == 1
-		tell_card({"kind": &"begun" if first else (&"done" if para == "home" else (&"lost" if para == "sergeant" else &"moved")), "title": l.say("howe.title" if para == "howe" else "wilkin.title"), "body": _walked_names(l.say("para." + para)), "aim": l.say("aim.howe") if para == "howe" else _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))})
+		tell_card({"kind": &"begun" if first else (&"done" if para == "home" else (&"lost" if para == "sergeant" else &"moved")), "title": l.say("howe.title" if para == "howe" else "wilkin.title"), "body": _walked_names(l.say("para." + para)), "aim": l.howe_aim() if para == "howe" else _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))})
 
 
 ## A card for whoever has something to tell (StoryScene.tell): {kind, title, body, aim}. They come one after another.

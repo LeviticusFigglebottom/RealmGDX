@@ -9,6 +9,9 @@ extends SceneTree
 ##   OT6  a bed that costs nothing is not "0 copper"; every sum of a past has its words
 ##   OT8  in Hollowbone the mark is where the boy is heard and the aim stands on the screen
 ##   OT9  a great story's word that was waiting before the line began keeps waiting
+##   OT10 who comes to the crag before he has met Marta, or after his no, has words for it; the Howe's aim has a way and a mark
+##   OT11 the town's own matters: silent on his first evening, after two days not, and after his no at once
+##   OT12 after his no to Marta the tally gives him the line back, told by a pop-up; let go again it lies
 ##   OT7  before the Flagon's open door the aim says: go in
 ## `-- plant=bout`: the old key beside him; OT2 must be red.
 ##   godot --headless --path game --script res://tests/prod_quest/test_one_truth.gd
@@ -91,9 +94,21 @@ func _run() -> void:
 	await _frames(30)
 	_ok("OT7", not FlagonDoor.of(v).own_hall() or o.goal_line() == WilkinLine.words("aim.flagon_door"), "before the open door the aim says: go in", [FlagonDoor.of(v).own_hall(), o.goal_line()])
 
+	# ---- the town leaves him alone, and not for ever
+	var kept_st: Dictionary = l._slots[s]
+	var since := int(kept_st["offered_tick"])
+	var evening := OneVoice.held(v)
+	kept_st["offered_tick"] = since - OneVoice.ALONE_MIN
+	_ok("OT11", evening and not OneVoice.held(v) and l.holds_others(s), "quiet on his first evening; after two days the town speaks, and the great lines wait on", [evening, OneVoice.held(v), since])
+	l._facts(s)["yes"] = 1
+	_ok("OT11", OneVoice.held(v), "who has taken the matter up is left alone longer")
+	l._facts(s).erase("yes")
+	kept_st["offered_tick"] = since
+
 	# ---- he says no, and then yes
 	l.set_fact(s, "heard")
 	l.set_fact(s, "no")
+	_ok("OT11", not OneVoice.held(v), "after his no to Marta it speaks at once")
 	await _frames(40)
 	var after := WilkinLine.words("keep.wilkin_after_all")
 	var then := _rows_of(LineT.MARTA).has(after)
@@ -153,6 +168,26 @@ func _run() -> void:
 		if not said.contains("Ser Aldric") or said.contains("Spar"):
 			way.append([h, him.activity, said])
 	_ok("OT2", way.is_empty(), "asked on his way from the yard he speaks too", way)
+
+	# ---- he said no, and reads the tally all the same
+	var was := (l._slots[s] as Dictionary).duplicate(true)
+	l.set_fact(s, "no")
+	var heard: Array = []
+	var ear := func(_s: int, para: String) -> void: heard.append(para)
+	l.told_him.connect(ear)
+	l.set_fact(s, "tally")
+	var again := [heard.duplicate(), l.current_step_id(s), l.fact(s, "no"), l.aim(s, 600), OrientationLine.ST_ACTIVE == l.status(s)]
+	await _frames(60)
+	var card: Dictionary = v.hud_orchestrator.task_card.current()
+	_ok("OT12", again == [["tally_after_no"], "barrow", 0, WilkinLine.words("aim.barrow"), true] and String(card.get("paragraph", "")).contains("Marta") and String(card.get("aim", "")) == WilkinLine.words("aim.barrow"),
+		"the line is his again, and a pop-up says what, why and for whom", [again, card])
+	l.let_go(s)
+	heard.clear()
+	l.set_fact(s, "met")
+	_ok("OT12", l.current_step_id(s) == "" and l.fact(s, "no") == 2, "let go in the journal it lies, and nothing gives it back to him", [heard, l.current_step_id(s), l.facts(s)])
+	l.told_him.disconnect(ear)
+	l._slots[s] = was
+	v.hud_orchestrator.task_card.forget()
 
 	# ---- money
 	var rest := ValleyRest.of(v)
@@ -275,6 +310,15 @@ func _run() -> void:
 	for _k in 5:
 		fh._release()
 	_ok("OT9", fh.queue.is_empty() or not fh.may_show("Somebody is asking for you.", "story"), "and when he has let it go it may come", fh.queue)
+
+	# ---- who comes to the crag in his own way, and what comes after the end
+	_ok("OT10", WilkinLine.paragraph({"gorm": 1}, "gorm") == "gorm_first" and WilkinLine.paragraph({"heard": 1, "gorm": 1}, "gorm") == "gorm"
+		and WilkinLine.paragraph({"heard": 1, "no": 1, "gorm": 1}, "gorm") == "gorm_no" and not WilkinLine.words("para.gorm_first").contains("Gorm"),
+		"who has not met Marta is told of strangers, and who said no has his own words for it")
+	var far := l.howe_pos()
+	var there := Goal.place(v, s, {"quest_id": LineT.QUEST_PREFIX + WilkinLine.ENTRY_HOWE})
+	_ok("OT10", (there.has("pos") and _flat(there["pos"], far) < 1.0 and l.howe_aim().contains(" of town") and not l.howe_aim().contains("{")) if far.is_finite() else there.is_empty(),
+		"the Howe's aim says which way, and the compass leads there", [far, there, l.howe_aim()])
 
 	LivingValley.planted_bout_first = false
 	v.prepare_for_teardown()
