@@ -4,7 +4,7 @@
 
 **Taken by GT9, 13:27 UTC, all on the branch's newest commit 857cab10, which holds the one asked for: test_map_country, test_every_script_loads, test_ten_screens_host, test_player_words.** 
 
-**test_map_country does not load: `var named` stands twice in one function** (lines 359 and 477, Parse Error), so this red says nothing about the map. A copy with the second one renamed (lines 477 to 487, nothing else) runs next as test_map_country_gt9; its rows are the verdict.
+**test_map_country does not load: `var named` stands twice in one function** (lines 359 and 477, Parse Error), so this red says nothing about the map. With that one renamed in a copy the next comes up: `bare` is declared twice too (test_map_country_gt9). No verdict on the map from this commit; the suite runs on a232f8c0 (0101_133315_interface-pv1-p4).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
