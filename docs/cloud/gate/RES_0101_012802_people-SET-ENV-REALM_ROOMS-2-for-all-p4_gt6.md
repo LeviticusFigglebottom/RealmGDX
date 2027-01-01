@@ -1,6 +1,6 @@
-# Result 0101_012802_people-SET-ENV-REALM_ROOMS-2-for-all-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_012802_people-SET-ENV-REALM_ROOMS-2-for-all-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-people-p4-join @ e2ba324c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_n_rv_words_e2e, test_valley_memory_journey, 01:29 UTC. **What is not named here is free.**
 **Each run here with REALM_ROOMS=2 set, as asked.**
@@ -13,6 +13,7 @@ For a newcomer that question is the way into the town, so it is a loss in the ga
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_rv_words_e2e | e2ba324c | **FAIL** rc=3 | 323 | 5.3 | 0 |
+| test_valley_memory_journey [--fixed-fps 60] | e2ba324c | **FAIL** rc=1 | 375 | 5.4 | 0 |
 | test_n_rv_words_gt6copy (who_is_asked) | e2ba324c | pass | 179 | 5.1 | 0 |
 
 **test_n_rv_words_e2e** @ e2ba324c (rc=3, 323 s)
@@ -21,6 +22,12 @@ For a newcomer that question is the way into the town, so it is a loss in the ga
   [FAIL] GOSSIP :: the answer names a real person of the town (bounded) -- 1 lines, names ''
   [FAIL] GOSSIP :: now he can ask after one he was told of just now, and there is a way back -- []
   [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
+```
+
+**test_valley_memory_journey [--fixed-fps 60]** @ e2ba324c (rc=1, 375 s)
+```
+FAIL MJ3 the book opens at the leaf where the same event stands under its year  [The Chronicle of Pellaemund / The Empire of Osuric · 17 Ciderfall, Year 5 · 1,277 souls / The treasury holds 30,790 · taxes at 2 in the hundred · no host in the field · at peace /  / Written by Yvain of Halilwyn, scholar of Pellaemund: hard, and proud of it. Holds with the Empire of Osuric. / 25 Leafshed, Year 2 / The missing caravan at Pellaemund came to nothing. May all our troubles learn from it. / Because of this: Leafshed, Year 2 — A missing caravan reaches Pellaemund / 25 Leafshed, Year 2 / A missing caravan
+PASS MJ10 nothing slips in the words, no SCRIPT ERROR; planted: a place that is not there opens nothing  [[] []]
 ```
 
 test_n_rv_words_gt6copy (who_is_asked) @ e2ba324c, lines asked for:
