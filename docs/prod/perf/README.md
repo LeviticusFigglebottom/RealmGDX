@@ -586,6 +586,31 @@ runs, because of how far the region had streamed in.
   craft job by hand without `keys`, and my user-cache lookup read `keys[i]`. Fixed (a hand-filled job skips the
   user cache, as before it). The shipped cache check still passes.
 
+## A first start, with and without the first looks (December 31)
+
+What the graphics driver has never seen it builds in the frame that first shows it. On this PC its cache is never empty, so the stops
+of a first start were not seen here before. One process can be given an empty one: `USERPROFILE` and `LOCALAPPDATA` set to a new folder
+for that process alone, and the driver writes its caches there. The machine's own cache is not touched.
+
+Three runs from source, 1600x900, High, `play_session.gd only=quick` (the card, the Flagon, the inventory, a first fight, four first
+spells), on 08742dcd7b. Nothing else drew on the PC; one headless test on one core ran beside all three. One run each. The engine's own
+count of pipelines is the same with a full driver cache; only the time shows what an empty one costs.
+
+| longest frame, ms (frames of 100 ms or more) | first start, `first_looks_none` | first start | second start |
+|---|---|---|---|
+| the Flagon | 676 (1) | 89 (0) | 50 (0) |
+| the inventory | 2651 (2) | 645 (2) | 69 (0) |
+| set down at the camp | 314 (1) | 253 (1) | 217 (1) |
+| the first fight | 684 (2) | 84 (0) | 59 (0) |
+| four first spells | 798 (2) | 65 (0) | 44 (0) |
+| the seconds after the card | 121 (2) | 3163 (3), behind the card | 599 (1), behind the card |
+| what the list takes behind the card | none | 5289 | 894 |
+
+The stops "after the card" belong to the card: `is_veiled()` turns false before `lower()`, and `lower()` waits for the list before it
+fades. So the card stands still there for up to 3.2 s on a first start. In all three runs its own longest stand-still was 7.5 to 7.9 s.
+
+Left: the inventory on a first start builds two more pipelines after the doll (645 ms).
+
 ## At a dungeon's wall (December 31): what a body pays for small faces, and what did not help
 
 A body is stopped by faces, and a dungeon's wall is many small ones: 0 to some 200 triangles lie within half a metre of a man there, 1272 at one
