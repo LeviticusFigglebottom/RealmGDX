@@ -139,7 +139,7 @@ func waits() -> Dictionary:
 
 func yours() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for g: Array in [["houses", _houses()], ["land", _land()], ["trade", _trade()], ["horses", _horses()], ["men", _men()], ["arms", _arms()], ["money", _money()]]:
+	for g: Array in [["houses", _houses()], ["land", _land()], ["trade", _trade()], ["horses", _horses()], ["men", _men()], ["arms", _arms()], ["money", _money()]]:      # theme-lint: ok (kinds of rows, their words are data)
 		if not (g[1] as Array).is_empty():
 			out.append({"id": g[0], "title": _t("group." + String(g[0])), "rows": g[1]})
 	return out
@@ -232,7 +232,7 @@ func _horses() -> Array:
 		if String(mine[hv]) == ValleyMounts.TAKEN or vm.is_gone(slot, hid):
 			continue                         # one he rode off on is not his, one stolen from him is not there
 		var st := vm.horse_state(slot, hid)
-		out.append(_row(_t("horse", {"name": st["name"]}), _t("note.lent") if vm.is_lent(slot, hid) else _t("note.horse_" + String(st["state"])), 60))
+		out.append(_row(_t("horse", {"name": st["name"]}), _t("note.lent") if vm.is_lent(slot, hid) else _t("note.horse_" + String(st["state"])), 60))      # theme-lint: ok (the key of a word)
 	return out
 
 
@@ -264,7 +264,7 @@ func _arms() -> Array:
 
 func _money() -> Array:
 	var c := sheet.coin()
-	return [_row(CharacterSheetModel._capital(VoiceWords.money(c)), _t("note.purse") if c > 0 else "", 95)]
+	return [_row(CharacterSheetModel._capital(VoiceWords.money(c)), _t("note.purse") if c > 0 else "", 95)]      # theme-lint: ok (the key of a word)
 
 
 # ------------------------------------------------------------------ the people

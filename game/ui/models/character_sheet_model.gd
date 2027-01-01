@@ -303,10 +303,12 @@ func good_at_card() -> Dictionary:
 	var learning := {}
 	if b != null:
 		var ids := b.skill_order.filter(func(s: String) -> bool: return b.level(player_slot, s) > 0)
-		ids.sort_custom(func(x: String, y: String) -> bool:
+		var held := String(numbers_card().get("family", ""))
+		held = held if held != "" else "elements"            # (a staff: his will is told with what he casts)
+		ids.sort_custom(func(x: String, y: String) -> bool:    # among equals the one he goes armed for stands first
 			var lx := b.level(player_slot, x)
 			var ly := b.level(player_slot, y)
-			return lx > ly or (lx == ly and b.skill_order.find(x) < b.skill_order.find(y)))
+			return lx > ly or (lx == ly and (x == held or (y != held and b.skill_order.find(x) < b.skill_order.find(y)))))
 		for s: String in ids.slice(0, BEST_MAX):
 			var lv := b.level(player_slot, s)
 			if rows.size() >= BEST_MIN and lv < BEST_FROM:

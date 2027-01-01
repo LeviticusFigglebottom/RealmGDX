@@ -971,6 +971,8 @@ func open_screen(screen_id: StringName) -> bool:
 
 	_win.resize_to(MAP_MAX_SIZE if screen_id == &"map" else WINDOW_MAX_SIZE)
 	_restore_page_theme(screen_id)
+	if not was_open and _screens[screen_id].has_method(&"open_anew"):
+		_screens[screen_id].call(&"open_anew")
 	(_screens[screen_id] as Control).call("refresh")
 	_adopt_page(screen_id)
 	_give_room()

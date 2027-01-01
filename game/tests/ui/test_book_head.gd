@@ -5,7 +5,7 @@ extends SceneTree
 ##   BH2  each of them by its old key too
 ##   BH3  one row: the keys that turn the page, the seven words and Close stand on one line, none cut; planted: a word without room for
 ##        it is found
-##   BH4  the two turning keys go through all the pages and round, by mouse
+##   BH4  the two turning keys go through all the pages and round, by mouse; past the companions while he has nobody and no house
 ##   BH5  the journal has two words; "Heard and read" counts only what he has not looked at, nothing once he has, and a saved journey
 ##        remembers it; an older journey opens
 ##   BH6  in the smallest window the task stands alone on its leaf, "All tasks" leads to the list and a row back to the leaf
@@ -128,7 +128,7 @@ func _go() -> void:
 			if hub.active_screen_id() in seen:
 				break
 			seen.append(hub.active_screen_id())
-		h.ok(seen.size() == 10 and hub.active_screen_id() == &"journal" and &"books" in seen, "BH4 %s: E goes through all pages and round: %s" % [tag, seen])
+		h.ok(seen.size() == 9 and not &"companions" in seen and hub.active_screen_id() == &"journal" and &"books" in seen, "BH4 %s: E goes through all pages and round: %s" % [tag, seen])
 		await _press(_named("TabPrevKey"))
 		h.ok(hub.active_screen_id() == &"books", "BH4 %s: Q goes back" % tag)
 	var deaf := []

@@ -33,7 +33,7 @@ const SkinLib := preload("res://ui/ui_skin.gd")
 ## old names): what grows stands with the skills, factions and honours with his standing.
 const TAB_ORDER: Array[StringName] = [&"overview", &"skills", &"standing"]
 const WAS_TAB := {&"growth": &"skills", &"factions": &"standing", &"honours": &"standing"}
-const ILL_INK := Color("#f0b8a2")
+const ILL_INK := Color("#f0b8a2")      # theme-lint: ok (a warning that can be read on every dark page, whatever the theme)
 
 const FAMILY_LABELS := {
 	"blade": "screen.character.family_blade",
@@ -909,7 +909,7 @@ func _build_you(into: VBoxContainer) -> void:
 	_doll.tooltip_text = ScreenWords.w("sheet.page.turn")
 	stage.add_child(_doll)
 	_doll.gui_input.connect(_turn_by_keys)
-	_doll.focus_entered.connect(func() -> void: stage.self_modulate = Color(1.5, 1.35, 1.1))
+	_doll.focus_entered.connect(func() -> void: stage.self_modulate = Color(1.5, 1.35, 1.1))      # theme-lint: ok (no colour: how much brighter)
 	_doll.focus_exited.connect(func() -> void: stage.self_modulate = Color.WHITE)
 	var side := VBoxContainer.new()
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1474,6 +1474,12 @@ func _render_standing_tab() -> void:
 			_render_faction(f)
 			return
 	_right_box.add_child(Page.empty_state(_make_small_label(tr_key("screen.character.no_guild_court_or_company"), "SubtitleLabel")))
+
+
+## The book is taken up anew: it opens at himself, wherever he left it.
+func open_anew() -> void:
+	_active_tab = &"overview"
+	_selected_person = 0
 
 
 func select_person(pid: int) -> void:
