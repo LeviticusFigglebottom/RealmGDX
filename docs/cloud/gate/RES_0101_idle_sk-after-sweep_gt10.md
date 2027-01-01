@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt10 (part, 58 to come, by GT10)
+# Result 0101_idle_sk-after-sweep_gt10 (part, 57 to come, by GT10)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 suites green, 0 red at the first run, 58 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 suites green, 0 red at the first run, 57 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 1 name(s) not on the commit asked, not run.
 
@@ -10,6 +10,7 @@ For GT3: these are the last 60 of what you still name as yours (18:30 UTC). You 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_royal_armoury_integratedtest_royal_apiaries_integrated | 070e4a28 | **NOT RUN** | 0 |  | 0 |
+| test_road_routes | 070e4a28 | pass | 2 | 0.0 | 0 |
 
 **test_royal_armoury_integratedtest_royal_apiaries_integrated** @ 070e4a28 (rc=-2, 0 s)
 ```
