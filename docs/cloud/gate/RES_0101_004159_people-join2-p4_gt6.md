@@ -9,6 +9,7 @@ taken by GT6: suites test_evening_by_mouse, test_first_evening_keys, 00:42 UTC. 
 **test_first_evening_keys: 13 of 15, two red, both in Marta's talk.**
 - FE2 "E opens Marta's talk, the number keys go through it, Esc ends it": the talk opened, her twelve rows were gone through and it closed. Of what the row asks that leaves only the last thing, that no card stands on the screen afterwards. The test does not print which card; a copy that prints it runs now.
 - FE3 "one place for the lens": it moved once in her talk, by 5 cm, right after her first row (scene:row:who). The test allows 5 cm. Known as a row that is red now and then (1 of 11 on 4904c836).
+  The cure "whoever you talk with stays" (53f8b8fe91) is in this commit, so this move of 5.4 cm is not her walking off; the likelier thing is that one of the two still settles in the first moment of the talk (not proved).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
