@@ -29,6 +29,7 @@ const OLD_HALF_M := 2.6                # ... and nobody builds against it
 const FEW := 6                         # fewer houses than that round a yard are no quarter
 const BRIDGE_M := 175.0                 # a bridge so near the middle is the town's own,
 const OVER_M := 34.0                    # ... and so far beyond it lies the yard of the quarter there,
+const WALL_BY_M := 13.0                # between any other yard and the water, where the wall goes, with a gate in it
 const QUAY_M := 3.0                    # between a landing's ground and the water
 const BANK_M := 135.0                   # a town so near the river reaches down to it
 const GARDEN_M := 13.0
@@ -468,7 +469,7 @@ static func _site(g: SettlementCity.Ground, h: Vector2, form: String, aim: Vecto
 			var rim := grown(poly, wide)
 			var bad := false
 			for v2: Vector2 in rim:
-				bad = bad or not g.inside(v2, 1.0)
+				bad = bad or not g.inside(v2, 1.0) or form != "quay" and VillageShape.water_m(g.cx.design, v2) < WALL_BY_M
 			if bad:
 				continue
 			for rc: Rect2 in MarketPlace.strips(rim, 3.0, 400.0):
@@ -526,7 +527,7 @@ const UP_MOST_M := 48.0
 ## {} where the street passes there, or too far off or behind it.
 static func way_up(g: SettlementCity.Ground, cp: Dictionary) -> Dictionary:
 	var up: Array = cp["mound"]["ways"][0]
-	var foot := (up[0] as Vector2) + (up[1] as Vector2) * (SeatPlan.MOUND_FLAT + float(cp["mound"]["way"]) + LANE)
+	var foot := (up[0] as Vector2) + (up[1] as Vector2) * (SeatPlan.WAY_FLAT + SeatPlan.way_m(cp["mound"], up) + LANE)
 	var to := Vector2.INF
 	for sg: Array in g.segs:
 		if int(sg[3]) != -2:

@@ -209,7 +209,9 @@ const TOWERS := {"clanfolk": "great_round", "hearthfolk": "great_square", "forge
 const TOWER_HALF := 3.5
 const MOUND_SIDE := 1.6
 const MOUND_WAY := 3.6
-const MOUND_RISE := 1.3                # ... and is no higher over its way's foot than so many times itself
+const MOUND_RISE := 1.1                # ... and is no higher over its way's foot than so many times itself
+const WAY_MORE := 10.0                  # so much longer than its mound's height asks may a way up be
+const WAY_FLAT := 3.25                # before a gate the top lies level a little farther: as far as the gate's own floor is laid
 const MOUND_FLAT := 2.5                # so far outside the line of its wall the top still lies level
 
 
@@ -291,7 +293,7 @@ static func tower_spot(r: Dictionary, rule: Dictionary) -> Vector2:
 static func with_room(rule: Dictionary, m: float) -> Dictionary:
 	var h: Array = rule["half"]
 	var aside: float = MOUND_WAY if (rule.get("gates", []) as Array).size() > 1 else MOUND_SIDE
-	return rule.merged({"half": [float(h[0]) + aside * m, float(h[1]) + MOUND_WAY * m]}, true)
+	return rule.merged({"half": [float(h[0]) + aside * m, float(h[1]) + MOUND_WAY * m], "made": true}, true)
 
 
 ## A mound as the ground knows it (SettlementPlanner._Ctx.mounds): the line its top reaches to, its level, how wide its side is, and its ways up.
@@ -304,6 +306,11 @@ static func mound(rule: Dictionary, p: Vector2, rot: int, y: float, m: float) ->
 		if bool(sp[3]):
 			ways.append([p + SitePlan.turn(rot, sp[0]), SitePlan.turn(rot, sp[1])])
 	return {"ring": ring, "y": y, "side": m * MOUND_SIDE, "way": m * MOUND_WAY, "ways": ways}
+
+
+## How long this way up it is: on a slope the one to the low side is longer.
+static func way_m(mo: Dictionary, w: Array) -> float:
+	return float(w[2]) if w.size() > 2 else float(mo["way"])
 
 
 ## The ground at `p`, where without the mound it lay at `h`.
@@ -320,7 +327,7 @@ static func mound_y(mo: Dictionary, p: Vector2, h: float) -> float:
 			var on := d.dot(w[1])
 			var by := absf(d.dot((w[1] as Vector2).orthogonal()))
 			if on > 0.0 and by < 7.0:
-				t = lerpf(minf(t, clampf((on - MOUND_FLAT) / float(mo["way"]), 0.0, 1.0)), t, smoothstep(3.0, 7.0, by))
+				t = lerpf(minf(t, clampf((on - WAY_FLAT) / way_m(mo, w), 0.0, 1.0)), t, smoothstep(3.0, 7.0, by))
 	return lerpf(float(mo["y"]), h, t)
 
 
@@ -328,7 +335,7 @@ static func mound_y(mo: Dictionary, p: Vector2, h: float) -> float:
 static func foot_of(mo: Dictionary) -> PackedVector2Array:
 	var all := TownQuarters.grown(mo["ring"], MOUND_FLAT + float(mo["side"]))
 	for w: Array in mo["ways"]:
-		var end := (w[0] as Vector2) + (w[1] as Vector2) * (MOUND_FLAT + float(mo["way"]))
+		var end := (w[0] as Vector2) + (w[1] as Vector2) * (WAY_FLAT + way_m(mo, w))
 		for s: float in [-3.5, 3.5]:
 			all.append(end + (w[1] as Vector2).orthogonal() * s)
 	all = Geometry2D.convex_hull(all)
