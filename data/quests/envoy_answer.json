@@ -3,7 +3,7 @@
  "schema_version": 1,
  "doc": "The man who carries the answer (EnvoyAnswer, ValleyEnvoyAnswer): a strong neighbour's envoy lodges at the Flagon, and the hall asks the player to bring him what the ruler says. askers: residents' keys, the first who is about asks. spot: metres aside and out from the Flagon's door (at: for a world without one). hours: when the envoy stands outside. words: {realm} {their_ruler} ask, {our_ruler} answers, {price} the sum, {have} the player's purse, {last} the envoy's last day, {who} whoever asks. no | yes: what the ruler answers; own: paid by the player; late: nobody came. day.*: said in passing, 36 letters at most. Another theme changes words in themes/<theme>/overrides/quests/envoy_answer.json.",
  "askers": ["rowan_ash", "torwald_reed", "marta_quillfeather"],
- "spot": {"door": [7.5, 6.5], "at": [-12.0, -8.0]},
+ "spot": {"door": [4.0, 6.0], "at": [-12.0, -8.0]},
  "hours": [8, 20],
  "call_m": 11.0,
  "month_days": 30,

@@ -60,7 +60,7 @@ static func _log(lv: Node) -> EnvoyAnswer:
 
 static func spot(lv: Node) -> Vector3:
 	var row: Dictionary = EnvoyAnswer.doc().get("spot", {})
-	var by: Array = row.get("door", [7.5, 6.5])
+	var by: Array = row.get("door", [4.0, 6.0])
 	var e := FlagonDoor.of(lv).entry() if lv is LivingValley and (lv as LivingValley).world != null else {}
 	var at := Vector3(float(row["at"][0]), 0.0, float(row["at"][1]))
 	if e.has("door"):
@@ -178,7 +178,10 @@ func _mark(lv: Node, log: EnvoyAnswer) -> void:
 			continue
 		if String(e.get("status", "")) == "active" and not AwayTown.is_away(s):
 			var at := spot(lv)
-			ValleyWaysDown._mark(mk, slot, qid, at, EnvoyAnswer.word("pin.go", EnvoyAnswer.args_of(log.now_of(slot))) if not log.now_of(slot).is_empty() else String(e["title"]), tick)
+			var words := EnvoyAnswer.word("pin.go", EnvoyAnswer.args_of(log.now_of(slot))) if not log.now_of(slot).is_empty() else String(e["title"])
+			var pin := mk.mark_of(slot, qid)
+			if pin.is_empty() or String(pin.get("state", "")) == "faded" or String(pin.get("words", "")) != words or (pin.get("pos", []) as Array) != [roundi(at.x), roundi(at.z)]:
+				mk.mark(slot, {"id": qid, "kind": "story", "pos": at, "words": words, "source": NAME, "state": "known", "tick": tick})
 			if String(s.quest_log.get_pinned_quest_id(slot)) == qid:
 				_goal = at
 		elif String(e.get("status", "")) != "active" and not mk.mark_of(slot, qid).is_empty() and String(mk.mark_of(slot, qid).get("state", "")) != "faded":
