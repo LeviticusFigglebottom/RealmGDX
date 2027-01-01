@@ -1,4 +1,4 @@
-# Result 1231_224248_weapons-roomx_gt8 (FINAL, 23:08 UTC, by GT8)
+# Result 1231_224248_weapons-roomx_gt8 (FINAL, 12:30 UTC, by GT8)
 - branch: claude/prod-weapons-p8@aa85623f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -82,4 +82,6 @@ WHOLE OR GONE: 29 checks, 2 failed
 
 **test_whole_or_gone: WG8 is green now, WG2 red by one tick** in the passage's end of the Flagon's upper floor (0.50 m, after 2.45 s), the same with and without a view of its own.
 GT8 is through with this request. The newer 1231_230716_weapons-lens-p8 (31025fda) is not GT8's.
+
+**Correction, 1 January 12:35 UTC: test_room_lens_places was run here without the `--fixed-fps 60` its head asks for (a fault of my runner). Its five red rows are void.** The branch has newer shas since; the suite runs on 081c7f1d now, as it should.
 
