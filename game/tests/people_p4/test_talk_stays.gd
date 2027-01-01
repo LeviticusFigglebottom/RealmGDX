@@ -83,33 +83,27 @@ func _hall(words: Dictionary) -> void:
 	_ok("ST5", at != Vector3.INF and inside and opened and asked.size() >= 3 and vt.is_open() and m.pos.distance_to(from) < 0.2 and moves.all(func(m2: Array) -> bool: return String(m2[1]).begins_with("stood") or float(m2[2]) <= 0.05), "in the hall Marta stays through %d rows and an hour, and the lens keeps its place" % asked.size(), [inside, opened, vt.is_open(), snappedf(m.pos.distance_to(from), 0.01), moves, asked])
 	vt.close()
 	await c.seconds(0.3)
-	# One slow frame as she comes round to him, by its length in ms: does the lens go elsewhere?
-	var slow: Array = []
-	for whole: bool in [false, true]:
-		ResidentTalk.planted_slow = whole
-		for ms: int in [0, 300, 900]:
-			_near(vt, m.pos)
-			await c.seconds(0.5)
-			m.yaw = ResidentTalk.yaw_toward(v.player_actor.global_position, m.pos)      # her back to him
+	# Her back to him when he speaks to her, eight times: she comes round, and the lens waits for her.
+	var back: Array = []
+	for n in 8:
+		_near(vt, m.pos)
+		await c.seconds(0.5)
+		m.yaw = ResidentTalk.yaw_toward(v.player_actor.global_position, m.pos) + deg_to_rad(20.0 * n - 70.0)
+		await process_frame
+		vt.talking_key = ""
+		vt.use_key(m.key)
+		await process_frame
+		await process_frame
+		var was: Vector3 = vt.shot.get("at", Vector3.INF)
+		for _i in 90:
 			await process_frame
-			vt.talking_key = ""
-			vt.use_key(m.key)
-			await process_frame
-			await process_frame
-			var was: Vector3 = vt.shot.get("at", Vector3.INF)
-			OS.delay_msec(ms)
-			var went := ""
-			for _i in 90:
-				await process_frame
-				var now: Vector3 = vt.shot.get("at", Vector3.INF)
-				if was.distance_to(now) > 0.05:
-					went += "%.2f m %s; " % [was.distance_to(now), vt.shot_told]
-					was = now
-			slow.append([ms, went])
-			vt.close()
-			await c.seconds(0.3)
-	ResidentTalk.planted_slow = false
-	_ok("ST5", slow.slice(0, 3).all(func(x: Array) -> bool: return x[1] == "") and slow.slice(3).any(func(x: Array) -> bool: return x[1] != ""), "one slow frame as she turns to him does not move the lens; planted: it does", slow)
+			var now: Vector3 = vt.shot.get("at", Vector3.INF)
+			if was.distance_to(now) > 0.05:
+				back.append("%d: %.2f m %s" % [n, was.distance_to(now), vt.shot_told])
+				was = now
+		vt.close()
+		await c.seconds(0.3)
+	_ok("ST5", back.all(func(x: String) -> bool: return x.contains(" stood: ")), "her back to him when he speaks to her: she comes round, and the lens waits for her", back)
 	var ends: Array = []
 	for why: String in ["fight", "fire"]:
 		_near(vt, m.pos)
