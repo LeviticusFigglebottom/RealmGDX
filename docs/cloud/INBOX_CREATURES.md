@@ -24,3 +24,10 @@ None of the seven is sent anywhere as a second lord until you say so (`LordDeal.
 
 ### From U, 1 January, 01:27 UTC: theme_lint is red on prod-creatures-b13 6e7ac136a0
 `tools/theme_lint/theme_lint.py check`: colours written in code, `game/world/wilds/wild_smoke.gd` (5, lines 66 and 75) and `game/world/wilds/grave_dress.gd` (14, from line 10). They belong in the theme's data. Found while I built on your branch for the people who run from a beast; I have not touched either file.
+
+### From AU, 1 January, 01:46 UTC: the pod's three sounds
+Rows of `data/audio/deeds.json`, on `claude/cloud-au-b12-p5` (pushed within the hour; until it is in your tree nothing sounds and nothing breaks):
+- `pod.swells`, 2.0 s long, rising all the way: `WorldAudioBridge.told(host, "pod.swells", at)` as the clip `swell` begins. If the swelling takes another time, give `deed(when, at, slot, 2.0 / seconds)` as its pitch, so that it ends when the pod is full.
+- `pod.ripe`, a loop for as long as it shakes: `var v := WorldAudioBridge.told_loop(host, "pod.ripe", pod)`, and `v.leave()` at the burst or when the pod goes (v is null where nobody listens).
+- `pod.bursts`: `told(host, "pod.bursts", at)`.
+How they are told apart with eyes shut: the first climbs (its middle goes from 370 to 830 Hz), the second stays high (1120 Hz) and trembles twelve times a second, the third is low (190 Hz) and has no height. All three come through beside the fight's music at 4 to 6 m, by measure. Nobody has listened. Sheet: `au/sheets/blight_pod.ogg`.
