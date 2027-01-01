@@ -1,6 +1,7 @@
 {
   "doc": "Test scripts that stand in no list of run_godot_headless_ci.ps1, each with its reason (test_list_guard G5, G6). It may only grow with a reason that holds: a machine it needs, a tool that calls it.",
   "scripts": {
+    "actors/player/tests/test_work_free_dungeons.gd": "All three dungeons of test_work_free in one run take longer than a test may (SLOPES, 1 January 2027); test_work_free_barrow, _crypt and _sewer are listed, one dungeon each.",
     "rig/tests/test_cloak_under_board.gd": "Red in 11 of 64 rows, every one a roll, seen and accepted by the lead on 1 January 2027 (MOTION, INBOX_Z 08:45). For the motion lane; goes into the full list when it is green.",
     "tests/wild/test_place_finds.gd": "Red on 1 January 2027 (cloud Y, on the join with NATURE's 251ba12a71) on one find of 69: the ruined tower's lies at 6.5 m, its deed is told of at the foot. For the nature lane; goes into the full list when it is green.",
     "world/pois/bodies/tests/test_own_ground.gd": "A measure of how far the places' ground has gone over from voxels to the country's smooth ground: red for every kind not yet changed (1 January 2027, cloud Y). For the nature lane; goes into the full list when it is green.",

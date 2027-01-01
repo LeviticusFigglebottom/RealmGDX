@@ -76,6 +76,8 @@ var _tab_box: VBoxContainer
 var _tab_gap: Control
 var _tab_margin: MarginContainer
 var _content: VBoxContainer
+var _tab_scroll: ScrollContainer
+var _one_row := false                    # head_in_one_row
 var _tabs: Array = []
 var _active_tab: String = ""
 var _built: bool = false
@@ -225,6 +227,7 @@ func _build() -> void:
 	tab_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	tab_scroll.follow_focus = true
 	tab_margin.add_child(tab_scroll)
+	_tab_scroll = tab_scroll
 	tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tab_scroll.add_child(tab_row)
 	_tab_box.add_child(tab_margin)
@@ -311,7 +314,7 @@ func set_tabs(tabs: Array, active_id: String = "") -> void:
 	for ch in tab_row.get_children():
 		tab_row.remove_child(ch)
 		ch.queue_free()
-	_tab_box.visible = not _tabs.is_empty()
+	_tab_box.visible = not _tabs.is_empty() and not _one_row
 	for t: Dictionary in _tabs:
 		var b := Button.new()
 		b.name = "Tab_%s" % String(t.get("id", ""))
@@ -404,8 +407,47 @@ func give_page_all(on: bool) -> void:
 		return
 	header_row.visible = not on
 	if _under != null:
-		_under.visible = not on
-	_tab_box.visible = not on and not _tabs.is_empty()
+		_under.visible = not on and not _one_row
+	_tab_box.visible = not on and not _tabs.is_empty() and not _one_row
+
+
+## The whole head is one row: `before`, the tabs, `after`, Close. Where the tabs have no room, `name_btn` stands in their place.
+func head_in_one_row(before: Control, after: Control, name_btn: Control) -> void:
+	_build()
+	_one_row = true
+	(title_label.get_parent() as Control).visible = false
+	if _under != null:
+		_under.visible = false
+	_tab_box.visible = false
+	_tab_scroll.get_parent().remove_child(_tab_scroll)
+	_tab_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tab_scroll.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	name_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var at := 0
+	for c: Control in [before, _tab_scroll, name_btn, after]:
+		header_row.add_child(c)
+		header_row.move_child(c, at)
+		at += 1
+	name_btn.visible = false
+
+
+## Whether the tabs have room in the row; true when that has changed.
+func fit_head(name_btn: Control) -> bool:
+	# By what the row itself has: the width the tabs were given is a frame behind when the window has just opened.
+	var room := header_row.size.x
+	for c: Control in header_row.get_children():
+		if c != _tab_scroll and c != name_btn and c.visible:
+			room -= c.get_combined_minimum_size().x + header_row.get_theme_constant(&"separation")
+	var fits := room <= 1.0 or tab_row.get_combined_minimum_size().x <= room + 0.5
+	if fits == _tab_scroll.visible:
+		return false
+	_tab_scroll.visible = fits
+	name_btn.visible = not fits
+	return true
+
+
+func head_is_short() -> bool:
+	return _one_row and not _tab_scroll.visible
 
 
 func set_scrim_alpha(a: float) -> void:

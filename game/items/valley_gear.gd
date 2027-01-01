@@ -390,6 +390,8 @@ func disarmed() -> void:
 const TradeWindow := preload("res://ui/items/trade_window.gd")
 
 var _exchange: ExchangeWindow
+## Tests only (test_loot_by_hand.gd): the page a player sees, without a screen too.
+static var page_always := false
 
 
 func is_exchange_open() -> bool:
@@ -402,7 +404,7 @@ static var pages_without_window := false
 
 ## No page, everything at once: where nobody could work it.
 func _without_page() -> bool:
-	return DisplayServer.get_name() == "headless" and not pages_without_window or bool((host.get("session_config") as Dictionary).get("loot_without_page", false))
+	return DisplayServer.get_name() == "headless" and not (pages_without_window or page_always) or bool((host.get("session_config") as Dictionary).get("loot_without_page", false))
 
 
 ## Goes through a fallen fighter's things: the search page, or (no screen: tests, soaks) everything at once.
@@ -456,10 +458,19 @@ func open_found(id: String, fill: Callable) -> Dictionary:
 	return {"ok": true, "opened": true}
 
 
-func open_shop(keeper: String, place := 0) -> ExchangeWindow:
+func open_shop(keeper: String, place := 0, who := "", lies_here := Callable(), called := "") -> ExchangeWindow:
 	var w: ExchangeWindow = TradeWindow.new()
-	w.shop = ItemTrade.open(host.get("session"), slot, keeper, place)
+	w.shop = ItemTrade.open(host.get("session"), slot, keeper, place, who, lies_here, called)
 	return _open(w._start(self, host.get("session"), slot, _text_scale()))
+
+
+## A stall's counter with raw goods (stall_trade.gd), the line of `good` framed: one press buys a measure of it.
+func open_goods(shop: ItemTrade, good: StringName, mine := false) -> ExchangeWindow:
+	var w: ExchangeWindow = TradeWindow.new()
+	w.shop = shop
+	_open(w._start(self, host.get("session"), slot, _text_scale()))
+	w.call(&"frame", "good." + String(good), mine)
+	return w
 
 
 func open_chest(place: int) -> ExchangeWindow:

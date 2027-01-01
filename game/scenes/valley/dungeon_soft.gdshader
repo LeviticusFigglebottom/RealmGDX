@@ -8,7 +8,14 @@ uniform int kind = 0;                 // 0 cloth 1 web
 varying vec4 v_c;
 varying vec3 v_dye;
 
-float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// Whole numbers, as the water's (voxel_water.gdshader): the sine made the noise jump along its lattice.
+float h2(vec2 p) {
+	uvec2 u = uvec2(ivec2(round(p * 10.0)));
+	uint n = u.x * 1597334673u ^ u.y * 3812015801u;
+	n = (n ^ (n >> 15u)) * 2246822519u;
+	n = (n ^ (n >> 13u)) * 3266489917u;
+	return float((n ^ (n >> 16u)) >> 8u) / 16777216.0;
+}
 float vn(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);

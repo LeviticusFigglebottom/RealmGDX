@@ -18,8 +18,8 @@ extends RefCounted
 ##   talk                  ValleyTalk's "Rumours?" topic asks tell() too (talk_choice); a trader sells the valley's map
 ##                         and a traveller's book (talk_decorate / talk_choice).
 
-const PlaceBook := preload("res://ui/map/place_book.gd")      # the map's rows; he has been where he stands (the interface lane)
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const PlaceBook := preload("res://ui/map/place_book.gd")      # the map's rows; he has been where he stands (the interface lane)
 const PROVIDER := "rumours"
 const CAND := "rumours:sign:"
 const TICK_S := 0.5
@@ -906,6 +906,35 @@ static func talk_choice(talk: Object, choice: String) -> Dictionary:
 	return self_r._talk_choice(talk, choice)
 
 
+static var planted_untold := false     # op_lint: static ok, tests only (test_rumours_journey RJ4): as it was, the menu knew nothing of these tales
+var _tale_for := ""
+var _tale := false
+
+## ValleyTalk.menu_ctx "more_news": the one he speaks with has a place to tell him of now, so that the talk's menu asks for the news (the
+## service knows only what has happened in the town). Nothing is told and nothing is drawn: RumourMill's draws count by day and teller.
+static func has_tale(talk: Object) -> bool:
+	var r := of_talk(talk)
+	if r == null or planted_untold:
+		return false
+	var lv := talk.get(&"host") as Node
+	var b := r.book(lv)
+	var t := r.teller_of_talk(talk)
+	if b == null or t.is_empty():
+		return false
+	var slot := _slot(lv)
+	var d := today(lv)
+	var tid := String(t["id"])
+	var n := b.told_today(slot, tid, d)
+	var open := b.open_count(slot)
+	var key := "%d:%s:%d:%d:%d" % [slot, tid, d, n, open]
+	if key != r._tale_for:                       # asked at every page of a talk; what is there to tell changes with what was told
+		r._tale_for = key
+		t["country"] = not country_roads(lv).is_empty()
+		t["town"] = town_by(lv, t["pos"])
+		r._tale = n < r.mill.per_day(String(t["kind"])) and r.mill.may_tell(_seed(lv), tid, d, n, open) and not r.mill.compose(_seed(lv), t, r.subjects(lv), b.known_subjects(slot), d, n).is_empty()
+	return r._tale
+
+
 static var planted_twice := false      # op_lint: static ok, tests only (test_rumour_ends RE1): a notice says it again, as it did
 const ANSWER_DAYS := 14                # so long whoever told him of a place asks after it
 
@@ -1064,6 +1093,19 @@ static func stall_choices(lv: Node) -> Array:
 	var held := int(surf.call(&"coin_of", slot)) if surf != null else 0  # theme-lint: ok (ValleySurfaces API name)
 	return [{"id": "rumours:map", "text": RumourMill.fill(String(tk.get("map_label", "")), {"price": price}), "enabled": held >= price,
 		"hint": String(tk.get("map_hint" if held >= price else "broke", ""))}] + rows
+
+
+## The same wares for a window with prices: [{id, name, price, about}].
+static func stall_papers(lv: Node) -> Array:
+	var self_r := _provider(lv, PROVIDER) as ValleyRumours
+	var out: Array = []
+	for c: Dictionary in stall_choices(lv):
+		if String(c["id"]) == "rumours:map":
+			out.append({"id": "rumours:map", "name": ScreenWords.w("items.stall.map"), "price": int(self_r._words("talk").get("map_price", 12)), "about": ScreenWords.w("items.stall.map_about"), "icon": "letter"})
+		else:
+			var o := ChroniclerShelf.offer(_session(lv), _slot(lv))
+			out.append({"id": String(c["id"]), "name": String(o["title"]), "price": int(o["price"]), "about": ScreenWords.w("items.stall.book_about", {"name": String(o["name"])}), "icon": "book"})
+	return out
 
 
 ## The stall card's choice pressed: the same sale as in talk (buy). Returns what the trader says.

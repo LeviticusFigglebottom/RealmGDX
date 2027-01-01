@@ -23,6 +23,7 @@ extends SceneTree
 ##       only Belorgard's market has a table a player can stand at, whichever way the switch is.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_travel_live.gd
 
+const StallHand := preload("res://tests/life/stall_hand.gd")
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
 
 var _passed := 0
@@ -158,6 +159,9 @@ func _card_button(v: LivingValley, id: String) -> Button:
 
 func _card_ids(v: LivingValley) -> Array[String]:
 	var out: Array[String] = []
+	if StallHand.is_open(v):
+		out.assign(Array(StallHand.ids(v)))
+		return out
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	if card == null or not card.is_visible_in_tree():
 		return out
@@ -169,8 +173,10 @@ func _card_ids(v: LivingValley) -> Array[String]:
 
 
 func _card_text(v: LivingValley) -> String:
-	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
+	var card: Node = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	var out: PackedStringArray = []
+	if StallHand.is_open(v):
+		card = StallHand.window(v)
 	if card == null:
 		return ""
 	var stack: Array[Node] = [card]
@@ -188,6 +194,8 @@ func _card_text(v: LivingValley) -> String:
 
 
 func _click(v: LivingValley, id: String) -> bool:
+	if StallHand.is_open(v):
+		return StallHand.press(v, id)
 	var b := _card_button(v, id)
 	if b == null or b.disabled or not b.is_visible_in_tree():
 		return false
@@ -493,6 +501,13 @@ func _the_roads() -> void:
 	while not bool(rt.ferry_status(slot).get("open", false)) and guard < 4:
 		await _rest_at_inn(v)
 		guard += 1
+		var h6 := posmod(ValleyOrientation.visible_minute(v), 1440)
+		print("    before the ferry: %02d:%02d, %s" % [h6 / 60, h6 % 60, String(rt.ferry_status(slot).get("why", ""))])
+	# He has slept and wakes at five, and the boat runs from six: he waits for it by the wait's own rule, as on the far shore.
+	var dark := posmod(ValleyOrientation.visible_minute(v), 1440)
+	if dark < 7 * 60 or dark > 18 * 60:
+		ValleyOrientation.pass_minutes(v, posmod(9 * 60 - dark, 1440))
+		await _frames(30)
 	var tp6 := rt.ensure_places()
 	var fu: Variant = tp6.use_point("ferry_landing") if tp6 != null else null
 	_gate("T6", fu is Vector3, "the ferry landing stands by the jetty")
@@ -503,6 +518,7 @@ func _the_roads() -> void:
 		var pf := s.purse.coin(slot)
 		var road_plan := s.plan_settlement_travel(slot, lake_sid)
 		var tk0 := int(s.chronicle.call(&"get_tick"))
+		var shown := "%s | %s | prompt '%s' | ferry %s" % [str(_card_ids(v)), _card_text(v).replace("\n", " | ").left(300), v.interact_prompt(), str(rt.ferry_status(slot))]
 		var ok_click := _click(v, "ferry_cross")
 		for _i in 120:
 			await _frames(1)
@@ -512,7 +528,7 @@ func _the_roads() -> void:
 		var ft := rt.last_trip
 		var hl: Dictionary = (s.travel_history_by_slot.get(slot, []) as Array).back()
 		_gate("T6", ok_click and String(ft.get("mode", "")) == "ferry" and s.active_settlement_id == lake_sid,
-			"by day the ferry crosses to the lakeland hamlet", str(ft).left(200))
+			"by day the ferry crosses to the lakeland hamlet", shown + str(ft).left(200))
 		_gate("T6", s.purse.coin(slot) == pf - int(ft.get("fare_cp", -1)) and int(ft.get("fare_cp", 0)) > 0 and String(hl.get("mode", "")) == "ferry"
 			and String(ft.get("encounter", "")) == "none" and int(s.chronicle.call(&"get_tick")) - tk0 < roundi(float(road_plan.get("travel_hours", 0.0)) * 60.0),
 			"the fare is paid, the crossing is shorter than the road and meets nothing", "fare %d purse %d->%d, %d min vs road %.1f h" % [int(ft.get("fare_cp", 0)), pf, s.purse.coin(slot), int(s.chronicle.call(&"get_tick")) - tk0, float(road_plan.get("travel_hours", 0.0))])

@@ -2012,9 +2012,13 @@ bool war_host_holds(const World& w, const Party& a) {
     return w.tick < war_march_tick(w, a.created);
 }
 
+// "The next morning" (SIM_CONTRACT, the knob's own words): declared at half past six, the hosts marched at eight, and who wished to call
+// his heralds back had 44 minutes after the envoys' card (SK, 1 January). The morning he declares it in is no next morning.
+constexpr Tick kWarNotice = 6 * TICKS_PER_HOUR;
+
 Tick war_march_tick(const World& w, Tick since) {
     Tick dawn = since - minute_of_day(since) + w.P.war_march_hour * TICKS_PER_HOUR;
-    if (since >= dawn) dawn += TICKS_PER_DAY;
+    if (since + kWarNotice > dawn) dawn += TICKS_PER_DAY;
     return dawn;
 }
 

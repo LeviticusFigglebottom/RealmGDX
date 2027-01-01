@@ -257,7 +257,8 @@ func accept_quest(player_slot: int, quest: Dictionary, tick: int) -> bool:
 		false,
 		title_txt
 	)
-	told.emit(int(player_slot), &"begun", accepted[qid], String((accepted[qid]["notes"] as Array)[0]))
+	if not bool(quest.get("heard", false)):           # "heard": somebody has just said it to him, and he said yes: nothing comes up
+		told.emit(int(player_slot), &"begun", accepted[qid], String((accepted[qid]["notes"] as Array)[0]))
 	return true
 
 
@@ -482,6 +483,8 @@ func record_rumor(player_slot: int, rumor: Dictionary) -> bool:
 		"tick": int(rumor.get("tick", 0)),
 		"text": String(rumor.get("text", "")),
 	})
+	if String(rumor.get("short", "")) != "":        # the teller's own line for a list (the journal); absent where nobody wrote one
+		(list[-1] as Dictionary)["short"] = String(rumor["short"])
 	if list.size() > RUMORS_KEEP:       # cloud Z: the newest only (the save grew with every rumour heard)
 		st["discovered_rumors"] = list.slice(list.size() - RUMORS_KEEP)
 	return true
@@ -774,6 +777,8 @@ func _parse_slot_dict(slot_key: int, raw_slot_v: Variant) -> Dictionary:
 		rd["settlement_id"] = int(rlid_p["value"])
 		rd["tick"] = int(rtk_p["value"])
 		rd["text"] = String(rd.get("text", ""))
+		if rd.has("short"):
+			rd["short"] = String(rd["short"])
 		clean_rums.append(rd)
 
 	var raw_bm: Variant = raw_slot.get("chronicle_bookmarks", {})
@@ -807,23 +812,20 @@ func _parse_slot_dict(slot_key: int, raw_slot_v: Variant) -> Dictionary:
 			hinted[String(k)] = true
 	var heard_p := _parse_int64(raw_slot.get("heard_until", -1))
 
-	var out := {
-		"ok": true,
-		"error": "",
-		"value": {
-			"player_slot": slot_key,
-			"accepted": clean_acc,
-			"pinned_quest_id": pin_id,
-			"discovered_rumors": clean_rums,
-			"chronicle_bookmarks": clean_bm,
-			"next_seq": int(next_seq_p["value"]),
-		},
+	var value := {
+		"player_slot": slot_key,
+		"accepted": clean_acc,
+		"pinned_quest_id": pin_id,
+		"discovered_rumors": clean_rums,
+		"chronicle_bookmarks": clean_bm,
+		"next_seq": int(next_seq_p["value"]),
 	}
-	if not hinted.is_empty():            # only when there is something: a journal read back is the one that was saved, key by key
-		(out["value"] as Dictionary)["hinted"] = hinted
+	# Only when there is something: a journal read back is the one that was saved, key by key (QuestIntegration INT-SAV hashes it).
+	if not hinted.is_empty():
+		value["hinted"] = hinted
 	if bool(heard_p["ok"]) and int(heard_p["value"]) >= 0:
-		(out["value"] as Dictionary)["heard_until"] = int(heard_p["value"])
-	return out
+		value["heard_until"] = int(heard_p["value"])
+	return {"ok": true, "error": "", "value": value}
 
 
 func _resolve_fail_stage(sit_kind: String) -> String:

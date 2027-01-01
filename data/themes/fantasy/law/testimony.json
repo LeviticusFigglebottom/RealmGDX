@@ -1,0 +1,57 @@
+{
+  "format": "realm-testimony",
+  "schema_version": 1,
+  "doc": "What the witnesses say before the bench (cloud X, docs/cloud/x/law.md; game/scenes/valley/valley_hearing.gd). as: which crimes are spoken of alike. speech: by the crime (Theft, Arson, Blood for blows and wounds, other), then by how they know it: victim (it was done to them), saw, heard. tail: one more sentence by their nature. ways: the one answer that suits this witness, in this order: hearsay (they only heard it), dark (it was done at night), look (they frighten easily), kindness (they like him), doubt (anybody else). verb: what the answer is tried as (dialogue/attitudes.json), so charm and might count; add: what it adds to the score; ask: the row; yes, no: what comes of it. {name} the witness, {crime} the charge.",
+  "as": {"Assault": "Blood", "Wound": "Blood", "Kill": "Blood", "Pickpocket": "Theft"},
+  "speech": {
+    "Theft": {
+      "victim": ["\"I counted in the morning and I counted at noon. Between the two there was you.\"", "\"It was mine. Then you came by, and it was not.\"", "\"I know what I had on that table. I know who stood at it.\""],
+      "saw": ["\"I saw the hand go out and I saw it come back fuller.\"", "\"I was as near as I am to that bench. It was this one here.\"", "\"You don't forget it. Everybody looked at the goods. I looked at the sleeve.\""],
+      "heard": ["\"I was not there. But I had it from somebody who was, and she doesn't make things up. Much.\"", "\"It is all over the well, your honour. Who took what, and how fast they walked.\""]
+    },
+    "Arson": {
+      "victim": ["\"I had a roof. I would like the court to write that down first.\"", "\"I smelled it before I saw it. Then I saw you.\""],
+      "saw": ["\"There was the fire, and there was one person who was not running towards it with a bucket.\"", "\"I saw the light on your face. It was not a lantern.\""],
+      "heard": ["\"They say it caught by itself. They say it with your name in it.\"", "\"My cousin carried water till dawn. My cousin says it was you.\""]
+    },
+    "Blood": {
+      "victim": ["\"I can show the court where. I would rather not take the shirt off.\"", "\"I was hit. I turned round to see by whom. That was a mistake too.\""],
+      "saw": ["\"One of them was standing at the end of it. That one.\"", "\"I heard the shout, I looked up, and I wished I hadn't.\""],
+      "heard": ["\"I only saw the bandages. But the bandages had a story, and you were in it.\"", "\"Nobody walks into a door that hard. So people say, your honour.\""]
+    },
+    "other": {
+      "victim": ["\"It was done to me, and it was done by you. I don't know how to say it shorter.\""],
+      "saw": ["\"I was there. I wish I had been somewhere else, but I was there, and so were you.\"", "\"The {crime}? I saw it. I will say so as often as the court likes.\""],
+      "heard": ["\"I had it second hand, your honour. But it was a good second hand.\"", "\"People talk of the {crime}. I listen. That is all I did.\""]
+    }
+  },
+  "tail": {
+    "honest": ["\"I take no pleasure in it. But you asked me, and I was there.\"", "\"If I am wrong, may I be told so. I don't think I am.\""],
+    "greedy": ["\"And I lose half a day's trade by standing here. Will somebody write that down?\""],
+    "timid": ["{name} says it to the floor.", "{name} looks at the door twice while saying it."],
+    "hot": ["\"And if there were no bench between us I would say it louder.\""],
+    "plain": [""]
+  },
+  "ways": {
+    "hearsay": {"verb": "charm", "add": 25,
+      "ask": "\"Were you there yourself?\"",
+      "yes": ["\"No. No, I suppose I was not.\" {name} sits down sooner than planned."],
+      "no": ["\"No. But she was, and she told it the same way three times.\" The clerk nods and writes."]},
+    "dark": {"verb": "charm", "add": 10,
+      "ask": "\"How well does one see at that hour?\"",
+      "yes": ["\"There was a moon. Some moon.\" {name} thinks about it. \"It was about that tall, anyway.\""],
+      "no": ["\"Well enough to see your boots. Those boots.\" Everybody looks at the boots."]},
+    "look": {"verb": "threaten", "add": 0,
+      "ask": "Say nothing, and look at {name}",
+      "yes": ["{name} looks back, then at the floor. \"It might have been somebody else. It might have been anybody.\""],
+      "no": ["\"There! That look! That is just how it was!\" The bench has seen it too."]},
+    "kindness": {"verb": "charm", "add": 10,
+      "ask": "\"You know me, {name}. Is that like me?\"",
+      "yes": ["{name} is quiet for a while. \"No. It isn't. I may have it wrong.\""],
+      "no": ["\"That is why it is hard to say,\" says {name}. \"I am saying it.\""]},
+    "doubt": {"verb": "charm", "add": 0,
+      "ask": "\"What was I wearing, then?\"",
+      "yes": ["\"A brown thing.\" The clerk asks which brown. {name} is no longer sure it was brown."],
+      "no": ["\"What you have on now,\" says {name}. It gets a laugh, and not for you."]}
+  }
+}

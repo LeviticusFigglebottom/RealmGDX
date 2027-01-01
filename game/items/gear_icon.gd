@@ -7,13 +7,14 @@ extends RefCounted
 const MONEY := "coins"
 const DIR := "res://ui/textures/items/"
 ## What a thing is drawn as when its own picture is not there.
-const KIND_ICON := {
+const KIND_ICON := {"paper": "book", 
 	&"weapon": "sword", &"shield": "shield", &"armour": "mail", &"clothing": "tunic", &"food": "bread", &"potion": "draught",
 	&"tool": "tools", &"curio": "ring",
 }
 const BY_SLOT := {"head": "helm", "torso": "tunic", "arms": "glove", "hands": "glove", "legs": "hose", "feet": "boot", "cloak": "cloak", "neck": "ring", "ring_0": "ring", "ring_1": "ring"}
 const HEADS := {"arm.hood": "hood", "arm.coif": "hood", "arm.cap": "cap"}      # cloth and leather are no iron helm
 const BY_THING := {
+	"paper.rumours:map": "letter", "good.grain": "good_grain", "good.meat_fish": "meat", "good.timber": "good_timber", "good.stone": "good_stone", "good.iron": "good_iron", "good.tools_weapons": "tools", "good.cloth": "good_cloth", "good.luxury": "good_spice",
 	"cheese": "cheese", "apple": "apple", "smoked_venison": "meat", "salted_provisions": "meat", "small_beer": "flask", "waterskin": "flask", "healing_draught": "draught",
 	"bandages": "bandage", "arrow_quiver": "quiver", "bolt_case": "quiver", "torch": "torch", "lantern": "lantern", "rope": "rope", "bedroll": "rope", "ledger": "book", "books": "book", "tome_earth": "book", "tome_sigil": "book", "tome_mantle": "book", "book_drill_manual": "book", "book_ledger_primer": "book", "book_herbal": "book", "book_estate_rolls": "book", "book_field_manual": "book", "book_rune_primer": "book",
 	"ink_quills": "quill", "quill_and_ink": "quill", "herb_satchel": "herb", "papers": "letter", "writ": "letter", "debt_note": "letter", "barony_chronicle_codex": "book", "silver_groat_coffer": "coins", "saint_aldric_reliquary_chalice": "flask", "kin_letter": "letter", "torn_broadsheet": "letter",

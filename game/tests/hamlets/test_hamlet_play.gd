@@ -63,7 +63,7 @@ func _run() -> void:
 		if a.begins_with("trade="):                    # a matter no near seed has at its nearest village: this one lives by that trade, before he has been there
 			rec["trade"] = a.trim_prefix("trade=")
 	var hid := String(rec["hamlet_id"])
-	var none: bool = p.runs().is_empty()
+	var none: bool = p.runs().values().all(func(r: Dictionary) -> bool: return String(r["state"]) == "posted")      # (a notice at home may hang already)
 	await p.to_daytime(7.0, 13.0)
 	var c := Vector3(rec["pos"].x, 0.0, rec["pos"].y)
 	var left: float = await p.travel(c, 14.0, 600.0)

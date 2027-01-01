@@ -291,7 +291,9 @@
     "toast_funeral": "A funeral on the road: they bury {dead}.",
     "toast_fair": "A fair at the crossroads today!",
     "rumour_hanging": "They hanged {condemned} at the crossroads by {road}.",
+    "short_hanging": "There was a hanging at the crossroads.",
     "rumour_funeral": "They buried {dead} out by {road}.",
+    "short_funeral": "They buried {dead}.",
     "seasons": {"spring": "Spring", "summer": "Summer", "autumn": "Autumn", "winter": "Winter"}
   },
   "looks": {

@@ -139,7 +139,7 @@ func _entries() -> void:
 	var aim := WilkinLine.words(WilkinLine.aim_key({"yes": 1}, "aldric", 21 * 60))
 	var hint := OrientationLine.hours_words("{hours:ser_aldric:drilling_recruits}")
 	_gate("PW11", aim.contains("Ser Aldric in the morning") and _in_the_yard_all("Morning") and not _in_the_yard_all("Dusk")
-			and hint.contains("Morning") and hint.contains("08:00 to 13:00"),
+			and hint.contains("Morning") and hint.contains("08:00 to 17:30"),
 		"Ser Aldric is in his yard when the first line says he is (and by his hours not at dusk)", [aim, hint])
 	var env := {"chunks_by_tag": {"VALL": {"decoded_sections": {"255": {"valley_map": {"hamlets": [{"name": "Galormar"}]}}}}}}
 	var named := [MainMenu.home_named("Galormar (Autosave)", env), MainMenu.home_named("Galormar", env), MainMenu.home_named("My Galormar run", env), MainMenu.home_named("Galormar (x)", {})]

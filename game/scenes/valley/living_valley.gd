@@ -22,6 +22,7 @@ extends Node3D
 
 signal return_to_menu_requested
 
+const QuestGoalT := preload("res://quests/quest_goal.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const OldDeeds := preload("res://people/old_deeds.gd")
 const _DataRoot = preload("res://core/data_root.gd")
@@ -1676,11 +1677,16 @@ func _fill_orchestrator_pages() -> void:
 			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false), "bind")
 
 
+func _under_compass_taken() -> bool:
+	return hud != null and hud.under_compass_taken()
+
+
 ## What is written into this journey's journal comes up as a card, once he is free to read it.
 func _bind_task_card() -> void:
 	var tc := hud_orchestrator.task_card
 	tc.forget()
 	tc.held = _task_card_waits
+	tc.taken = _under_compass_taken
 	if hud != null:
 		hud.card_rect = func() -> Rect2: return tc.panel.get_global_rect() if is_instance_valid(tc) and tc.visible and tc.panel != null else Rect2()
 	if player_ctrl != null and not tc.spent.is_connected(player_ctrl.spend_press):
@@ -1690,14 +1696,47 @@ func _bind_task_card() -> void:
 
 
 func _task_card_waits() -> bool:
-	return is_in_fight() or _is_any_modal_open() or card_hold() or on_the_road or _downed_t >= 0.0 or hud_orchestrator.is_hud_suppressed() \
+	return is_in_fight() or (hud != null and hud.in_the_thick()) or _is_any_modal_open() or card_hold() or on_the_road or _downed_t >= 0.0 or hud_orchestrator.is_hud_suppressed() \
 		or ValleyArrival.is_arriving(self) or (player_ctrl != null and not player_ctrl.input_enabled)
 
 
+const TaskWords := preload("res://ui/kit/task_words.gd")
+var _task_news: Dictionary = {}          # quest id -> what was written into the journal this frame
+
+
+## One card for a task, however many lines were written at once; read at the frame's end, when its owner has written its size and its day.
 func _on_task_told(player_slot: int, kind: StringName, entry: Dictionary, paragraph: String) -> void:
-	if player_slot != local_slot or String(entry.get("quest_id", "")).begins_with(OrientationLine.QUEST_PREFIX):
+	var qid := String(entry.get("quest_id", ""))
+	if player_slot != local_slot or qid.begins_with(OrientationLine.QUEST_PREFIX):
 		return                                  # (the first line's steps are told by the line itself: ValleyOrientation)
-	hud_orchestrator.tell_task(String(entry.get("title", "")), paragraph, "" if kind in [&"done", &"lost"] else String(entry.get("objective", "")), kind)
+	if _task_news.is_empty():
+		_tell_task_news.call_deferred()
+	var n: Dictionary = _task_news.get_or_add(qid, {"kind": kind, "entry": entry, "paragraph": paragraph, "heard": _is_any_modal_open() or ValleyTalk.of(self).is_open()})
+	if kind == &"grown" or (n["kind"] == &"moved" and kind in [&"done", &"lost"]):
+		n["kind"] = kind
+	if paragraph != "":
+		n["paragraph"] = paragraph
+
+
+## What a talk or a page has just said to him is not said again: then only the aim at the left changes. A task that has grown always
+## says so, and so does one that is over.
+func _tell_task_news() -> void:
+	var news := _task_news
+	_task_news = {}
+	var today := int(session.chronicle.call(&"get_tick")) / 1440 if session != null and session.chronicle != null else -1
+	for qid: String in news:
+		var n: Dictionary = news[qid]
+		var kind: StringName = n["kind"]
+		var entry: Dictionary = n["entry"]
+		var task: Dictionary = entry.get("task", {})
+		var told_him := not bool(task["fresh"]) if task.has("fresh") else bool(n["heard"])
+		task.erase("fresh")                     # said for this step
+		var open := kind in [&"begun", &"moved", &"grown"]
+		if told_him and kind in [&"begun", &"moved"]:
+			continue
+		var aim := String(task.get("aim", ""))
+		hud_orchestrator.tell_task(String(entry.get("title", "")), String(n["paragraph"]), (aim if aim != "" else String(entry.get("objective", ""))) if open else "", kind,
+			{"scale": int(task.get("scale", 0)), "due": TaskWords.due_line(task, today)} if open else {})
 
 
 const ChartSource := preload("res://ui/map/chart_source.gd")
@@ -3939,7 +3978,7 @@ func _cands_near(pos: Vector3) -> Array:
 	if tsites != null:
 		out.append_array(tsites.interact_candidates(pos))
 	var poi := PoiHooks.find(PoiHooks.design_of(self), pos)      # cloud L pois: a place's chest, clue or person (region on only)
-	if not poi.is_empty():
+	if not poi.is_empty() and not (ai_director != null and is_instance_valid(ai_director) and ai_director.poi_people != null and ai_director.poi_people.fright.away(String(poi["id"]))):      # cloud WE: who ran from a beast is not there
 		var hp: Vector2 = (poi["poi"] as Dictionary)["hook_pos"]
 		out.append({"id": "poi:" + String(poi["id"]), "kind": "poi_hook", "hook": String((poi["poi"] as Dictionary)["hook"]),
 			"pos": Vector3(hp.x, pos.y, hp.y), "reach": INF, "fixed": true})
@@ -3992,13 +4031,13 @@ func _cands_people(pos: Vector3, fwd: Vector3) -> Array:
 	var talk := ValleyTalk.of(self).nearest(pos, fwd)
 	if not talk.is_empty():
 		out.append({"id": "talk:" + String(talk.key), "kind": "talk", "key": String(talk.key), "name": String(talk.get("name", "")),
-			"pos": talk.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false, "bias_deg": WishPleas.first_deg(self, String(talk.key))})
+			"pos": talk.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false, "bias_deg": maxf(WishPleas.first_deg(self, String(talk.key)), QuestGoalT.sent_deg(self, local_slot, String(talk.key)))})
 	var crowd := SettlementTalk.crowd_of(self)      # B1: a region settlement's resident in front (region on only)
 	if crowd != null and not crowd.drawn_agents().is_empty():
 		var st := SettlementTalk.of(self).nearest(pos, fwd)
 		if not st.is_empty():
 			out.append({"id": "settlement_talk:" + String(st.key), "kind": "settlement_talk", "key": String(st.key),
-				"name": String(st.get("name", "")), "pos": st.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false})
+				"name": String(st.get("name", "")), "pos": st.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false, "bias_deg": QuestGoalT.sent_deg(self, local_slot, String(st.key))})
 	var deeds_v: Variant = session.get(&"deeds") if session != null else null
 	if deeds_v != null:
 		var dp := _deeds_presenter()

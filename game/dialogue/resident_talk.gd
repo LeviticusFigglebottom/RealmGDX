@@ -688,6 +688,8 @@ func _put(out: Dictionary, opening: bool) -> Dictionary:
 	if tm != null and _store() != null and int(out.get("npc", 0)) > 0:
 		talking = int(out["npc"])
 		var pg := tm.page(menu_ctx(), out, opening)
+		if opening and host_node() is LivingValley and PlaceWord.put_back(host_node(), out.get("lines", []), pg.get("lines", [])):      # cloud Y: somebody else tells it, not this one tomorrow
+			tm.forget_kept(menu_ctx(), PlaceWord.KIND)
 		out["lines"] = pg.get("lines", [])
 		out["page"] = pg.get("menu", [])
 	else:

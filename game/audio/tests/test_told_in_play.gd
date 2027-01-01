@@ -209,6 +209,9 @@ func _under() -> void:
 	for e: Dictionary in vw.region.design.entrances:
 		if int(e.slot) == SLOT:
 			SettlementEntrances.of(_lv).enter(e)
+	var t0 := Time.get_ticks_msec()                     # the card holds the door until the level is built (1394 frames with a second game beside it, GT6)
+	while _lv.site_dungeon_slot_here() != SLOT and Time.get_ticks_msec() - t0 < 180000:
+		await _frames(1)
 	await _frames(30)
 	var sd := vw.site_dungeons
 	if _lv.site_dungeon_slot_here() != SLOT:

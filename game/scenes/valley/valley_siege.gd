@@ -27,6 +27,8 @@ extends Node3D
 ##             their own on the same card (SiegeCommand, siege_command.gd): the storm fought by the ladders or the
 ##             breach, engines, the gates asked for, a sally, the works mended. These, and a passer-by's DEFEND and ATTACK
 ##             a third as far, move the Chronicle's own siege (RealmBattle.siege_day).
+##   ASKED     the serjeant of the watch at the town's works asks for DEFEND and SNEAK, with the reason and the days left; ATTACK and
+##             BARGAIN are to be had at the besiegers' banner (SiegeWatch: the journal's record and the thanks too).
 ##   AFTER     a town that was besieged shows it for after_days: rubble and stakes, dear food and thin stalls that ease
 ##             day by day, burnt houses when it was taken or breached (ValleyWorld builds them so), the town's talk (P).
 ##   BARGAIN   "Ask for terms": a ransom by the besieging host's troops (bounded) buys truce_days: no assault and the
@@ -51,6 +53,8 @@ var last_prompt := ""
 var caption_log: Array = []
 var props: Node3D = null
 var command: SiegeCommand = null
+var asks: SiegeWatch = null             # the serjeant who asks for the town's side
+var _at := "lines"                      # whose card is open: "lines" the besiegers' banner, "watch" the serjeant
 var _ruins: Node3D = null              # what a siege left (ValleySiegeProps.ruins)
 var _ruins_of := ""
 var _last_tick := -1
@@ -329,6 +333,7 @@ static func of(p_host: Node) -> ValleySiege:
 	vs.name = NODE_NAME
 	vs.host = p_host
 	vs.command = SiegeCommand.new(vs)
+	vs.asks = SiegeWatch.new(vs)
 	p_host.add_child(vs)
 	return vs
 
@@ -402,6 +407,10 @@ func _poll(s: Object) -> void:
 		lift(s, "taken" if int(me.get("owner", 0)) == int(st.siege.besieger_realm) else "raised")
 	elif besieged and int(me.get("besieger", 0)) != 0:
 		st.siege["done_bp"] = roundi(float(me.get("siege_progress", 0.0)) * 10000.0)
+		if int(st.siege.sid) == sid:
+			SiegeWatch.watch_pace(st.siege, _tick_of(s))
+			for sl: int in st.slots:
+				asks.refresh(sl)
 		if sack != 0 and int(st.siege.sid) == sid:      # sacked, and another host lies before it still
 			_say(words("sacked") % [String(s.call(&"settlement_name", sid)), _realm_name(s, sack)], true)
 
@@ -428,6 +437,7 @@ static func note_sack(s: Object, sg: Dictionary) -> int:
 	return by
 
 
+static var planted_told_twice := false   # tests: the herald's word, the banner's and the fight's each say it again, as before
 static var planted_no_sack := false      # tests: a sacked town is told as one whose siege was lifted, as before
 
 
@@ -455,7 +465,10 @@ func _look_back(s: Object, st: State) -> void:
 		var r := town_row(s, int(a.sid))
 		if not bool(r.get("besieged", false)) and not bool(a.get("forced", false)):
 			st.away.erase(a)
-			st.history.append(_closed(s, a, "taken" if int(r.get("owner", 0)) == int(a.besieger_realm) else "raised"))
+			var end := _closed(s, a, "taken" if int(r.get("owner", 0)) == int(a.besieger_realm) else "raised")
+			st.history.append(end)
+			for sl: int in st.slots:
+				asks.over(sl, a, String(end.outcome), _tick_of(s))
 		elif int(a.sid) == sid:
 			st.away.erase(a)
 			st.siege = a
@@ -470,7 +483,10 @@ func begin(s: Object, sid: int, army: int, besieger_realm: int, realm: int, towa
 		"ev_seen": int((s.get(&"chronicle") as Object).call(&"event_count")) if s.get(&"chronicle") is Object and (s.get(&"chronicle") as Object).has_method(&"event_count") else 0}
 	if forced:
 		st.siege["forced"] = 1
-	_say(words("began") % [_realm_name(s, besieger_realm), String(s.call(&"settlement_name", sid))] + _where_the_lines_are(), true)
+	# Told once: whoever came here past the herald's word, or under it, sees the camp.
+	var rw: Variant = s.get(&"realm_watch")
+	if planted_told_twice or not (rw is Object) or not ((rw as Object).get(&"proclaimed") as Dictionary).has("siege|%d|%d" % [sid, army]):
+		_say(words("began") % [_realm_name(s, besieger_realm), String(s.call(&"settlement_name", sid))] + _where_the_lines_are(), true)
 	(s as Object).call(&"sync_all")
 
 
@@ -498,14 +514,18 @@ func lift(s: Object, outcome := "raised") -> void:
 	var st := state_of(s)
 	if st.siege.is_empty():
 		return
-	st.history.append(_closed(s, st.siege, outcome))
+	var end := _closed(s, st.siege, outcome)
+	st.history.append(end)
 	while st.history.size() > 24:
 		st.history.pop_front()
 	var nm := String(s.call(&"settlement_name", int(st.siege.sid)))
 	var by := _realm_name(s, int(st.siege.besieger_realm))
 	var robbed := int(st.siege.get("sacked", 0))
+	var told := false
+	for sl: int in st.slots:
+		told = asks.over(sl, st.siege, String(end.outcome), _tick_of(s)) and sl == local_slot() or told
 	st.siege = {}
-	_say(words("taken") % [nm, by] if outcome == "taken" else (words("sacked_gone") % [nm, _realm_name(s, robbed)] if robbed != 0 else words("lifted") % nm), true)
+	_say("" if told else words("taken") % [nm, by] if outcome == "taken" else (words("sacked_gone") % [nm, _realm_name(s, robbed)] if robbed != 0 else words("lifted") % nm), true)
 	(s as Object).call(&"sync_all")
 
 
@@ -568,6 +588,12 @@ func dir() -> Vector3:
 	if st == null or st.siege.is_empty():
 		return Vector3.RIGHT
 	return _way(Vector3(float(int(st.siege.get("dir_mx", 1000))) / 1000.0, 0.0, float(int(st.siege.get("dir_mz", 0))) / 1000.0).normalized())
+
+
+## The side they lay on in the last siege of the town he is in.
+func last_dir() -> Vector3:
+	var a := aftermath(_session(), int(_session().get(&"active_settlement_id")))
+	return _way(Vector3(float(int(a.get("dir_mx", 1000))) / 1000.0, 0.0, float(int(a.get("dir_mz", 0))) / 1000.0).normalized())
 
 
 const CAMP_ROOM_M := 9.0
@@ -774,6 +800,8 @@ func near_lines() -> bool:
 
 func _sync_prompt() -> void:
 	var txt := ("[@interact] %s" % words("prompt")) if near_lines() and not _card_open() else ""
+	if txt == "" and not _card_open() and asks.near(local_slot()):
+		txt = "[@interact] %s" % words("watch.prompt")
 	if command.near_climb():
 		txt = "[@interact] %s" % command.climb_prompt()
 	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
@@ -791,6 +819,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if InputMap.has_action(&"interact") and event.is_action_pressed(&"interact", false, true) and near_lines():
 		open_card(local_slot())
+		get_viewport().set_input_as_handled()
+	elif InputMap.has_action(&"interact") and event.is_action_pressed(&"interact", false, true) and asks.near(local_slot()):
+		open_card(local_slot(), {}, "watch")
 		get_viewport().set_input_as_handled()
 
 
@@ -873,8 +904,10 @@ func choices(slot: int) -> Array:
 	return out
 
 
-func open_card(slot: int, notice: Dictionary = {}) -> void:
+## `at`: "lines", the besiegers' banner (their pay, their captain's terms; a ruler's own orders), or "watch", the serjeant at the works.
+func open_card(slot: int, notice: Dictionary = {}, at := "lines") -> void:
 	_card_slot = slot
+	_at = at
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
 		_card.name = "SiegeCard"
@@ -884,6 +917,13 @@ func open_card(slot: int, notice: Dictionary = {}) -> void:
 	_card.bind(host.get(&"hud_orchestrator"), slot)
 	var s := _session()
 	var st := state()
+	if at == "watch":
+		var c := asks.card(slot)
+		_card.present({"title": words("watch.card"), "subtitle": String(s.call(&"settlement_name", int(s.get(&"active_settlement_id")))), "body": String(c.body), "facts": c.facts,
+			"notice": notice, "choices": c.choices, "show_hints": true, "realm_material": "forge_iron"})
+		if host.has_method(&"sync_modal_input_state"):
+			host.call(&"sync_modal_input_state", true)
+		return
 	var br := _realm_name(s, int(st.siege.besieger_realm))
 	var town := String(s.call(&"settlement_name", int(st.siege.sid)))
 	if command.side(slot) == "" and int(st.slot_state(slot).get("lines", -1)) < int(st.siege.since_tick):
@@ -899,20 +939,22 @@ func open_card(slot: int, notice: Dictionary = {}) -> void:
 	_card.present({"title": words("title"), "subtitle": words("subtitle") % [br, town], "body": words("body") % [br, days(s) + 1],
 		"facts": [{"k": ScreenWords.w("valley.siege.breaches"), "v": str(int(st.siege.breaches))}, {"k": ScreenWords.w("valley.deeds_presenter.shortage"), "v": "%d%%" % roundi(severity(s) * 100.0)},
 			{"k": ScreenWords.w("valley.siege.market"), "v": "shut" if market_shut(s, slot) else "open"}, {"k": ScreenWords.w("valley.companion_life.purse"), "v": VoiceWords.money(_coin(slot))}],
-		"notice": notice, "choices": choices(slot), "show_hints": true, "realm_material": "forge_iron"})
+		"notice": notice, "choices": choices(slot).filter(func(c: Dictionary) -> bool: return not String(c.id) in ["defend", "sneak"]), "show_hints": true, "realm_material": "forge_iron"})
 	if host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
 
 
 func _on_card_choice(choice_id: String) -> void:
 	if choice_id == "leave" or choice_id == "":
+		if _at == "watch" and asks.owes(_card_slot):
+			asks.thanked(_card_slot)
 		_card.dismiss()
 		return
 	var r := choose(_card_slot, choice_id)
 	if bool(r.get("fight", false)) or not is_besieged() or bool(r.get("gone", false)):
 		_card.dismiss()             # the fight is on the field now, or the siege is behind him
 		return
-	open_card(_card_slot, {"title": words("title"), "text": String(r.get("line", ""))})
+	open_card(_card_slot, {"title": words("watch.card" if _at == "watch" else "title"), "text": String(r.get("line", ""))}, _at)
 
 
 func _on_card_dismissed() -> void:
@@ -953,6 +995,9 @@ func _assault(slot: int, defend: bool) -> Dictionary:
 	var ss := st.slot_state(slot)
 	ss["assaults"] = int(ss.get("assaults", 0)) + 1
 	ss["sided"] = "town" if defend else "besiegers"
+	asks.count(slot, "stood" if defend else "foe")
+	if defend:
+		asks.take(slot)
 	var tn := int(ad.get("town_n", 5))
 	var bn := EarthWaysSiege.besiegers(s, int(ad.get("besieger_n", 5)))   # lane DG ways: fewer with their stakes down
 	var center := middle() + dir() * out_m(float(doc().get("lines_dist_m", 44.0)) - 14.0, dir())
@@ -982,6 +1027,8 @@ func _on_assault_closed(outcome: int, lost: Array, b: Dictionary, slot: int, def
 	if defend:
 		if won:
 			st.siege["relief_days"] = int(st.siege.get("relief_days", 0)) + relief_on_hold(slot)
+			asks.count(slot, "held")
+			asks.stood_for(slot, int(st.siege.sid))
 			line = words("held") % town
 		else:
 			st.siege["breaches"] = mini(int(doc().get("max_breaches", 3)), int(st.siege.get("breaches", 0)) + 1)
@@ -1000,7 +1047,7 @@ func _on_assault_closed(outcome: int, lost: Array, b: Dictionary, slot: int, def
 			RealmBattle.pack_counts(int(b.n[0]), int(lost[0]), int(b.n[1]), int(lost[1])))
 		_last_tick = -1
 	(s as Object).call(&"sync_all")
-	_say(line, slot == local_slot())
+	_say(line, slot == local_slot(), not planted_told_twice)          # the fight's own caption has it as well (ValleyBattle.close_battle)
 	return line
 
 
@@ -1036,13 +1083,15 @@ func _sneak(slot: int) -> Dictionary:
 		res["chronicle_ok"] = bool(rec.get("chronicle_ok", false))
 		st.siege["grain_in"] = int(st.siege.get("grain_in", 0)) + maxi(1, grain / 100)
 		res["line"] = words("sneak_ok") % town
+		asks.count(slot, "grain")
 	else:
 		ss["sneaks_caught"] = int(ss.get("sneaks_caught", 0)) + 1
 		res["line"] = words("sneak_caught")
 	if clock is LivingClock and is_instance_valid(clock):       # the sky's hours with the Chronicle's
 		ValleyOrientation.pass_minutes(host, 60 * int(sd.get("hours", 4) if through else sd.get("caught_hours", 8)))
+	asks.take(slot)
 	(s as Object).call(&"sync_all")
-	_say(String(res.line), slot == local_slot())
+	_say(String(res.line), slot == local_slot() and (not _card_open() or planted_told_twice))      # the card says it
 	return res
 
 
@@ -1062,18 +1111,18 @@ func _bargain(slot: int) -> Dictionary:
 		s.deeds.call(&"record", slot, &"Mediate", {"magnitude": 0.5, "subkind": "siege_terms", "coin": r})
 	(s as Object).call(&"sync_all")
 	var line := words("truce") % [r, days_n]
-	_say(line, slot == local_slot())
+	_say(line, slot == local_slot() and (not _card_open() or planted_told_twice))
 	return {"ok": true, "ransom": r, "line": line}
 
 
-func _say(text: String, local: bool) -> void:
+func _say(text: String, local: bool, captioned := false) -> void:
 	if text == "" or host == null:
 		return
 	caption_log.append(text)
 	if not local:
 		return
 	var cs: Variant = host.get(&"caption_strip")
-	if cs != null and is_instance_valid(cs) and (cs as Object).has_method(&"push_caption"):
+	if not captioned and cs != null and is_instance_valid(cs) and (cs as Object).has_method(&"push_caption"):
 		(cs as Object).call(&"push_caption", &"siege", text, SoundBank.BUS_VOICE, "", false)
 	var h: Variant = host.get(&"hud")
 	if h != null and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):

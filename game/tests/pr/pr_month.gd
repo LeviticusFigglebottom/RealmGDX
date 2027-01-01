@@ -609,8 +609,9 @@ func stalls() -> void:
 func _price(id: String) -> int:
 	var b: Button = v.hud_orchestrator.interaction_card.call(&"choice_button", id) as Button
 	var n := 0
-	if b != null:
-		for m: RegExMatch in RegEx.create_from_string("\\d+").search_all(b.text):
+	var words := String(QP.LJ.StallHand.row(v, id).get("text", "")) if QP.LJ.StallHand.is_open(v) else (b.text if b != null else "")
+	if words != "":
+		for m: RegExMatch in RegEx.create_from_string("\\d+").search_all(words):
 			n = int(m.get_string())
 	return n
 

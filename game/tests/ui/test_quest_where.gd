@@ -22,6 +22,7 @@ extends SceneTree
 ##   QW15 the one record of a task holds what, for whom, why and how big for the kinds that are not on the board (test_task_record has those)
 ##   QW16 whoever he was sent to has the row of it first, whatever other lanes put above it and whatever else this one wants of him;
 ##        planted: the last one who added a row stood first (QA AUDIT_14, point 7)
+##   QW17 whoever he was sent to has the key though a shop's door stands behind them in the same line (HO6); planted: the door has it
 ##   QW8  planted: the old rule (whoever gave it) fails QW1 to QW3
 ##   godot --headless --path game --script res://tests/ui/test_quest_where.gd   (exit = failures)
 
@@ -146,6 +147,39 @@ func _said(book: ValleyErrands) -> Array:
 	if met < 5 or bare != "Get it back.":
 		wrong.append(["only", met, bare])
 	return wrong
+
+
+## Who has the key, when he looks at somebody who stands right before a shop's door: the one he was sent to; the same with the fault planted; another.
+func _before_the_shop(book: ValleyErrands) -> Array:
+	book.take_asked(0, "the_whistle")
+	v.session.quest_log.pin_quest(0, ValleyErrands.quest_id_of("the_whistle"))
+	var key := String(Goal.sent_to(v, 0)[0]) if not Goal.sent_to(v, 0).is_empty() else ""
+	var out: Array = []
+	for c: Array in [[key, false], [key, true], ["nobody_in_particular", false]]:
+		Goal.planted_as_anybody = c[1]
+		var got := InteractPick.choose([{"id": "talk", "pos": Vector3(0, 0, 1.4), "reach": 2.6, "fixed": false, "bias_deg": Goal.sent_deg(v, 0, String(c[0]))},
+			{"id": "shop", "pos": Vector3(0, 0, 2.0), "reach": INF, "fixed": true}], Vector3.ZERO, Vector3(0, 0, 1))
+		out.append(String(got.get("id", "")))
+	Goal.planted_as_anybody = false
+	return out
+
+
+## The first row of a page with more matters than it has room for, one of them (the last) what he was sent for: [with the rule, planted].
+func _on_the_page() -> Array:
+	var talk := ValleyTalk.of(v)
+	talk.talk_to(talk._person_for({"key": "orin_forge"}))
+	var out: Array = []
+	for planted: String in ["", "sent"]:
+		TalkMenu.planted = planted
+		var menu: Array = [{"id": "hamlet:do:hamlet_1:shear", "label": "Shear them all"}, {"id": "hamlet:errand:e1", "label": "Give the letter"}, {"id": "hook:ask", "label": "Ask for work"},
+			{"id": "hamlet:ask:hamlet_2", "label": "Ask about the cart", "sent": true, "anew": true}, {"id": "farewell", "label": "Farewell"}]
+		var tm := TalkMenu.new()
+		tm._mark_asked(talk.menu_ctx(), "hamlet:ask:hamlet_2", TalkMenu.rule("hamlet:ask:hamlet_2"))      # asked this morning; since then he has been out to the cut
+		var rows: Array = tm._rows(talk.menu_ctx(), {"view": "first", "offers": menu, "kinds": ["greet"], "skip": 0}, menu)
+		out.append(String(rows[0]["id"]))
+	TalkMenu.planted = ""
+	talk.close()
+	return out
 
 
 ## QW16: [what is wrong, what is wrong with the fault planted]. Two errands in hand that the same talk could hold, each followed in its turn,
@@ -410,6 +444,15 @@ func _go() -> void:
 	if v == null:
 		quit(u.finish())
 		return
+	# The first evening's own matter holds every village back till it is let go (OrientationLine.holds; test_errands_walked EW0): he goes his
+	# own way, and the next hours bring the notice QW15 asks for.
+	ValleyOrientation.of(v).choose("skip")
+	for _h in 24:
+		await _frames(20)
+		if not ValleyHamlets.notices(v.session, 0).is_empty():
+			break
+		ValleyOrientation.pass_minutes(v, 60)
+	print("     on the board from the country: %d" % ValleyHamlets.notices(v.session, 0).size())
 	v.ai_director.set_process(false)                     # nobody walks on between the question and the answer
 	var s := v.session
 	var book := s.quest_board.errand_book()
@@ -436,6 +479,10 @@ func _go() -> void:
 	u.check(w14.is_empty(), "QW14 every plea's notice names whoever asks, and the journal keeps it", w14)
 	clean.call()
 	var w16 := _came_for(book)
+	var on_page := _on_the_page()
+	u.check(on_page[0] == "hamlet:ask:hamlet_2" and on_page[1] != on_page[0], "QW16b the page of the talk (TalkMenu) keeps it first, before whatever else is their matter; planted: it waits its turn", on_page)
+	var w17 := _before_the_shop(book)
+	u.check(w17 == ["talk", "shop", "shop"], "QW17 whoever he was sent to has the key though a shop door stands behind them in the same line; anybody else there has not; planted: the door has it", w17)
 	u.check((w16[0] as Array).is_empty() and int(w16[2]) >= 3 and (w16[1] as Array).size() == int(w16[2]), "QW16 what he was sent for stands first in the talk (%d quests); planted: the row added last" % int(w16[2]), w16)
 	clean.call()
 

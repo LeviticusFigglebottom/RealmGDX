@@ -103,7 +103,9 @@ func _texts(n: Node, into: Array, cap: int, twice := false) -> void:
 func card_words() -> Array:
 	var w: Array = []
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
-	if card != null and bool(card.call(&"is_open")):
+	if QP.LJ.StallHand.is_open(v):
+		_texts(QP.LJ.StallHand.window(v), w, 80, true)
+	elif card != null and bool(card.call(&"is_open")):
 		_texts(card, w, 80, true)
 	return w
 

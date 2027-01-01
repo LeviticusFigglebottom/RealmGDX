@@ -1930,7 +1930,7 @@
   },
   {
    "kind": "blood",
-   "t": "It was you. {ago}, and we still set out {what}'s cup.",
+   "t": "I know it was you. {ago}, and we still set out {what}'s cup.",
    "who": [
     "youth",
     "adult",
@@ -1946,7 +1946,7 @@
   },
   {
    "kind": "slain",
-   "t": "They found {what} at first light. Whoever did it walked away, and maybe not far.",
+   "t": "At first light they found {what}. Whoever did it walked away, and maybe not far.",
    "who": [
     "adult",
     "elder"

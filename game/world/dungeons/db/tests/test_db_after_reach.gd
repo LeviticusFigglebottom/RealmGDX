@@ -214,18 +214,7 @@ func _play(lv: LivingValley) -> void:
 	var t := ValleyTalk.of(lv)
 	var heard := ""
 	var title := SiteDungeonStory.title_name(SiteAfterLive.base_plan(s.site_dungeon_roster, sid), (s.site_dungeon_roster.near_by_site_id as Dictionary).get(sid, {}))
-	for key: String in ["rowan_ash", "torwald_reed", "ser_aldric"]:
-		var npc: int = s.deeds.person_by_key(key)
-		if npc == 0:
-			continue
-		var resp: Dictionary = t.talk_to(npc)
-		for l: Dictionary in resp.get("lines", []):
-			if String(l.get("kind", "")) == "site_after" and String(l.get("site_id", "")) == sid:
-				heard = String(l.text)
-		t.close()
-		await _frames(2)
-		if heard != "":
-			break
+	heard = await _hears(lv, sid, title)
 	print("     heard: %s" % heard)
 	_ok("AR5", "a resident tells of the change, naming the place", heard != "" and heard.to_lower().contains(title.to_lower()), "title=%s" % title)
 	# AR6: back at the mouth
@@ -280,6 +269,23 @@ func _clear(lv: LivingValley, e: Dictionary, slot: int) -> Array:
 		ev.append_array((inner as Dictionary).get("events", []) if inner is Dictionary else [])
 	await _come_up(lv)
 	return ev
+
+
+## What Belorgard says of `sid`. A greeting carries one thing more, the most pressing, and the rest waits for the next talk with the same one
+## (TalkMenu, 31 December): so each is greeted up to three times. A line that waited has lost its site_id; it is known by the place's name.
+func _hears(lv: LivingValley, sid: String, title: String) -> String:
+	var t := ValleyTalk.of(lv)
+	for key: String in ["rowan_ash", "torwald_reed", "ser_aldric"]:
+		var npc: int = lv.session.deeds.person_by_key(key)
+		for nth in 3 if npc != 0 else 0:
+			var resp: Dictionary = t.talk_to(npc)
+			t.close()
+			await _frames(2)
+			for l: Dictionary in resp.get("lines", []):
+				if String(l.get("kind", "")) == "site_after" and (String(l.get("site_id", "")) == sid or String(l.text).to_lower().contains(title.to_lower())):
+					print("     %s says it at greeting %d" % [key, nth + 1])
+					return String(l.text)
+	return ""
 
 
 func _taken_again(lv: LivingValley, first_slot: int) -> void:
@@ -371,17 +377,6 @@ func _taken_again(lv: LivingValley, first_slot: int) -> void:
 	_ok("AR8", "slain again over the CommandBus: cleared again and secured", String(row2.get("state", "")) == "cleared" and int(row2.get("secured", 0)) == 1 and int(row2.get("clears", 0)) == 2, str(row2))
 	var t := ValleyTalk.of(lv)
 	var heard := ""
-	for key: String in ["rowan_ash", "torwald_reed", "ser_aldric", "rowan_ash"]:
-		var npc: int = s.deeds.person_by_key(key)
-		if npc == 0:
-			continue
-		var resp: Dictionary = t.talk_to(npc)
-		for l: Dictionary in resp.get("lines", []):
-			if String(l.get("kind", "")) == "site_after" and String(l.get("site_id", "")) == sid:
-				heard = String(l.text)
-		t.close()
-		await _frames(2)
-		if heard != "":
-			break
+	heard = await _hears(lv, sid, SiteDungeonStory.title_name(SiteAfterLive.base_plan(s.site_dungeon_roster, sid), (s.site_dungeon_roster.near_by_site_id as Dictionary).get(sid, {})))
 	print("     heard: %s" % heard)
 	_ok("AR8", "the town says it was emptied again", heard != "")

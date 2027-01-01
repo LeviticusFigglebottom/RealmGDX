@@ -1,0 +1,57 @@
+{
+ "doc": "Cloud X: what the law, the alley behind the tavern and the guilds want of him, as the one record every task has (game/scenes/valley/x/valley_law_tasks.gd; PlayerQuestLog.TASK). Each kind: title, aim (begins with a verb), why (one sentence), loss, gain, if_late, due_what; done and lost are what came of it, one line for the journal. What he is told at the time is said where it happens, never here a second time.",
+ "charge": {
+  "title": "Wanted in {town}",
+  "aim": "Settle it at the court in {town}: {sum|money}.",
+  "aim_blood": "Answer for it before the court in {town}.",
+  "who": "The watch of {town}",
+  "why": "They say it was you: {what}.",
+  "loss": "Until then any guard who knows you will stop you.",
+  "if_late": "It fades a little every day. After about {days} days nobody asks any more, if nothing new is said of you.",
+  "if_late_blood": "This is not forgotten soon, and no guard takes money for it.",
+  "done": "You answered for it: {what}.",
+  "lost": "Nobody in {town} asks after it any more."
+ },
+ "word": {
+  "title": "Wanted in {town}",
+  "aim": "Come to the court in {town} and pay {sum|money}, as you promised.",
+  "who": "The watch of {town}",
+  "why": "You were let go on your word: {what}.",
+  "due_what": "the end of your word",
+  "if_late": "If you do not come, it costs a quarter more, and no guard takes your word again until it is paid.",
+  "done": "You kept your word to the watch.",
+  "lost": "Nobody in {town} asks after it any more."
+ },
+ "parcel": {
+  "title": "A parcel for the well",
+  "aim": "Leave the parcel under the bucket ledge at the well.",
+  "aim_back": "Go back to the hooded man after dark, for your {sum|money}.",
+  "who": "The hooded man",
+  "why": "He pays for it, and he does not want to be seen there himself.",
+  "gain": "{sum|money}, and he thinks more of you.",
+  "done": "The parcel is where it should be, and you have been paid.",
+  "lost": "Nothing came of the parcel."
+ },
+ "wares": {
+  "title": "Wares with the hooded man",
+  "aim": "Wait. He is still at work on your wares.",
+  "aim_back": "Fetch your wares from the hooded man after dark.",
+  "who": "The hooded man",
+  "why": "You paid him to take the marks off, so that a shop will buy them.",
+  "gain": "Wares that nobody can know again.",
+  "due_what": "when he has done with them",
+  "done": "You have your wares back, and nobody can know them again.",
+  "lost": "Your wares are gone."
+ },
+ "roll": {
+  "title": "Your year with the guild",
+  "aim": "Pay your dues at {hall} in {town}.",
+  "who": "The guild of {trade} in {town}",
+  "why": "Your time on its roll is nearly over.",
+  "due_what": "your last day on the roll",
+  "loss": "After that its shops ask the full price of you again.",
+  "gain": "You stay on the roll, and its shops ask less of you.",
+  "done": "You stay on the roll of the guild of {trade} in {town}.",
+  "lost": "You are no longer on the roll of the guild of {trade} in {town}."
+ }
+}

@@ -201,6 +201,10 @@ func _person_for(cand: Dictionary) -> int:
 	return _add_generated(cand)
 
 
+func menu_ctx() -> Dictionary:
+	return super.menu_ctx().merged({"more_news": ValleyRumours.has_tale(self)})          # cloud U: a rumour of a place is news too
+
+
 func _asleep(key: String) -> bool:
 	var a := _residents().agent(key) if _residents() != null else null
 	return a != null and a.activity == "asleep"

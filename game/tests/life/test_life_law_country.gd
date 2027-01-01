@@ -79,6 +79,9 @@ func _steal(rec: Dictionary, skip := {}) -> bool:
 	for row: Array in rows.slice(0, 6):
 		var pt2: Dictionary = row[1]
 		await c.walk_and_press(pt2["pos"], 1.0)
+		if c.D.LJ.StallHand.is_open(v):             # the window's Steal asks first: what it says there is what will happen
+			(c.D.LJ.StallHand.window(v).find_child("Also_steal", true, false) as Button).pressed.emit()
+			await c.D.frames(3)
 		var row_b: Button = v.hud_orchestrator.interaction_card.call(&"choice_button", "steal") as Button if svc.is_card_open() else null
 		var row_says := row_b.text if row_b != null else ""
 		if svc.is_card_open() and await c.D.click("steal"):
@@ -91,6 +94,7 @@ func _steal(rec: Dictionary, skip := {}) -> bool:
 			return v.session.deeds.next_seq() != seq0 or (v.session.deeds.log as Array).size() != n0
 		if c.tl().card_open():
 			await c.D.click("leave")
+		c.D.LJ.StallHand.shut(v)
 		svc.close_card()
 	for b: Dictionary in c.tl().businesses(v):
 		if String(b["sid"]) != "s%d" % int(rec["settlement_id"]) or skip.has(b["bid"]):
@@ -293,6 +297,7 @@ func _keepers(rec: Dictionary) -> Array:
 		var good := StringName(String(SettlementServices.tradable((pt["stall"] as Dictionary).get("goods", []), rec)[0]))
 		var asked := v.session.surfaces.buy_price_for(_slot(), good, SettlementServices.market_id(rec))
 		var sells: bool = Array(c.D.card_ids()).any(func(id: String) -> bool: return id.begins_with("buy:"))
+		c.D.LJ.StallHand.shut(v)
 		svc.close_card()
 		out.append({"name": "stall of " + String(pt["seller"]), "manner": ms["manner"], "line": ms["line"], "buys": sells, "price": asked * 10,
 			"plain": v.session.surfaces.buy_price_for(_slot(), good, SettlementServices.market_id(rec)) * 10, "rounding": 10})

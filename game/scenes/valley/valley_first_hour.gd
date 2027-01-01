@@ -525,6 +525,10 @@ func bind() -> void:
 	if bar is NoticeToastBar and is_instance_valid(bar) and (_bar_ref == null or _bar_ref.get_ref() != bar):
 		_bar_ref = weakref(bar)
 		(bar as NoticeToastBar).gate = Callable(self, &"feed_gate")
+		(bar as NoticeToastBar).fall_told.connect(func(who: String) -> void:
+			var hud := host.get(&"hud") as ValleyHUD if is_instance_valid(host) else null
+			if hud != null:
+				hud.fall_told(who))
 
 
 ## The one-line hook in LivingValley._process.

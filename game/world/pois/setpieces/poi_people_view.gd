@@ -17,6 +17,7 @@ var _glow: Material = null
 var _style: RigStyle = null
 var _people := {}                          # place id -> {rig, anim, look}
 var _sites: Array = []                     # the places with a person
+var fright := StayingFright.new()          # cloud WE: who of them runs from a beast of the wild (it wants the valley: AiDirector)
 var drawn: Array = []                      # [[place id, distance]] this frame
 
 
@@ -64,6 +65,7 @@ func tick(dt: float, viewers: Array) -> void:
 	for e: Array in near:
 		drawn.append([String(e[0]["id"]), float(e[1])])
 		keep[String(e[0]["id"])] = e[0]
+	_mind(dt, keep)
 	if not visuals:
 		return
 	for k: String in _people.keys():
@@ -98,17 +100,43 @@ func tick(dt: float, viewers: Array) -> void:
 			rec2["look"] = got["look"]
 		var r: CrowdRig = rec2["rig"]
 		var hp2: Vector2 = st2["poi"]["hook_pos"]
-		r.position = Vector3(hp2.x, _ground(hp2.x, hp2.y, float(st2["poi"].get("hook_y", 0.0))), hp2.y)
-		var f := RegionSites.SitePlan.turn(int(st2["poi"].get("hook_facing", 0)), Vector2(0.0, 1.0))
-		r.rotation.y = atan2(f.x, f.y)
+		var fr := fright.at(k2, 0)
+		r.position = fr["pos"] if not fr.is_empty() else Vector3(hp2.x, _ground(hp2.x, hp2.y, float(st2["poi"].get("hook_y", 0.0))), hp2.y)
+		r.rotation.y = _faces(st2) if fr.is_empty() else lerp_angle(r.rotation.y, float(fr["yaw"]), minf(1.0, dt * 9.0))
+		r.visible = not bool(fr.get("inside", false))
 		var anim: RigAnimator = rec2["anim"]
-		anim.speed = 0.0
-		anim.local_vel = Vector3.ZERO
+		anim.fear = StringName(fr.get("fear", &""))
+		anim.speed = float(fr.get("mps", 0.0))
+		anim.local_vel = Vector3(0.0, 0.0, anim.speed)
 		anim.on_floor = true
 		var pose := anim.evaluate(dt)
 		if rec2.get("look") is NpcLook:
 			pose = NpcAssembler.apply_posture(pose, rec2["look"] as NpcLook, false, 7.0)
 		r.set_pose(pose)
+
+
+static func _faces(st: Dictionary) -> float:
+	var f := RegionSites.SitePlan.turn(int(st["poi"].get("hook_facing", 0)), Vector2(0.0, 1.0))
+	return atan2(f.x, f.y)
+
+
+func _mind(dt: float, keep: Dictionary) -> void:
+	if fright.lv == null:
+		return
+	fright.tick(dt)
+	for id: String in _minded.keys():
+		if not keep.has(id):
+			_minded.erase(id)
+			fright.drop(id)
+	for id: String in keep:
+		if not _minded.has(id):
+			var poi: Dictionary = keep[id]["poi"]
+			var hp: Vector2 = poi["hook_pos"]
+			_minded[id] = [{"pos": Vector3(hp.x, _ground(hp.x, hp.y, float(poi.get("hook_y", 0.0))), hp.y), "yaw": _faces(keep[id]), "role": String(poi.get("hook_detail", "commoner"))}]
+		fright.mind(id, _minded[id], fright.lv.has_method(&"_is_any_modal_open") and bool(fright.lv.call(&"_is_any_modal_open")))
+
+
+var _minded: Dictionary = {}               # place id -> its person as StayingFright asks for them
 
 
 func _ground(x: float, z: float, fallback: float) -> float:

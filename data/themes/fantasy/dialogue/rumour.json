@@ -382,17 +382,19 @@
     ],
     "people.unknown": ["Never heard of them.", {"t": "Who? No.", "tags": ["curt"]}, {"t": "That name rings a bell. A little bell. Far off.", "tags": ["whimsy"]}],
     "politics.ruler_praise": [
-      {"t": "{place.ruler} is a fair ruler. Strict, but fair.", "tags": ["loyal", "formal"]},
-      {"t": "Long live {place.ruler}! Free ale on their name day. Gods, I love them.", "tags": ["merry", "whimsy"]},
+      {"t": "{place.ruler}? Hasn't done us any harm yet. That's a good beginning, for a ruler.", "when": ["world.new_ruler"], "w": 4, "tags": ["calm"]},
+      {"t": "{place.ruler} is a fair ruler. Strict, but fair.", "when": ["!world.new_ruler"], "tags": ["loyal", "formal"]},
+      {"t": "Long live {place.ruler}! Free ale on their name day. Gods, I love them.", "when": ["!world.new_ruler"], "tags": ["merry", "whimsy"]},
       {"t": "Better {place.ruler} than the last one. The last one ate swans. Live ones.", "tags": ["whimsy", "dark"]},
-      {"t": "{place.ruler} keeps the roads safe. I'll say no more and no less.", "tags": ["calm"]},
+      {"t": "{place.ruler} keeps the roads safe. I'll say no more and no less.", "when": ["!world.new_ruler"], "tags": ["calm"]},
       "{place.ruler} rules well enough."
     ],
     "politics.ruler_complain": [
-      {"t": "{place.ruler}? Fat on our taxes while we eat roots.", "tags": ["crude", "gloomy"]},
+      {"t": "{place.ruler}? I didn't like the last one either, but I'd got used to that.", "when": ["world.new_ruler"], "w": 4, "tags": ["sneer"]},
+      {"t": "{place.ruler}? Fat on our taxes while we eat roots.", "when": ["!world.new_ruler"], "tags": ["crude", "gloomy"]},
       {"t": "Wouldn't spit on {place.ruler} if they were on fire. Well. I'd watch.", "tags": ["dark", "crude"]},
       {"t": "The ruler's a fool. And fools in crowns are the worst sort.", "tags": ["sneer"]},
-      {"t": "Taxes up again. Next they'll tax the air. Then the farting.", "tags": ["crude", "whimsy"]},
+      {"t": "Taxes up again. Next they'll tax the air. Then the farting.", "when": ["!world.new_ruler"], "tags": ["crude", "whimsy"]},
       {"t": "I've nothing against {place.ruler} that a short drop wouldn't fix.", "tags": ["dark", "menacing", "scheming"]},
       "I don't think much of {place.ruler}."
     ],
