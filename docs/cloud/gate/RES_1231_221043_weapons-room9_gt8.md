@@ -1,4 +1,4 @@
-# Result 1231_221043_weapons-room9_gt8 (FINAL, 22:44 UTC, by GT8)
+# Result 1231_221043_weapons-room9_gt8 (FINAL, 12:30 UTC, by GT8)
 - branch: claude/prod-weapons-p8@d64432c0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -59,4 +59,6 @@ WHOLE OR GONE: 29 checks, 2 failed
 
 **test_room_lens_places: five rows red, as many as on rooms 2 to 7 (four on room8).** RP1, cut above the hips, against room8: cottage 82 ticks (172 there), flagon 95 (108), home 129 (73), delve 123 of 16,582 (47 of 2642: another length of walk, not to be compared). RP3 is new: at home a wall nearer than 0.8 m in 15 % of the looks.
 The newer 1231_224248_weapons-roomx (aa85623f) is GT8's next.
+
+**Correction, 1 January 12:35 UTC: test_room_lens_places was run here without the `--fixed-fps 60` its head asks for (a fault of my runner). Its five red rows are void.** The branch has newer shas since; the suite runs on 081c7f1d now, as it should.
 
