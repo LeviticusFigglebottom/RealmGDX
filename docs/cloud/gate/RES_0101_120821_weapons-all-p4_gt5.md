@@ -1,0 +1,8 @@
+# Result 0101_120821_weapons-all-p4_gt5 (partial, 12:16 UTC, by GT5; 0 of 6)
+- taken by GT5, 2027-01-01 12:16 UTC
+- branch: claude/prod-weapons-waster-p4 @ 25158f45; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
+
+| suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
+|---|---|---|---|---|---|
+
+Still to come: test_practice_arms, test_item_loop, test_spear_stands, test_every_script_loads, test_weapon_fit, test_worn_tools
