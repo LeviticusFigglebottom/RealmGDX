@@ -870,7 +870,13 @@
   "game_box_key": "a small key to a games box",
   "losers_ring": "a loser's ring",
   "rush_crown": "a crown of rushes",
-  "warm_knucklebone": "a warm knucklebone"
+  "warm_knucklebone": "a warm knucklebone",
+  "alderman_straw": "a straw out of the Alderman",
+  "carried_motion": "a motion, carried",
+  "fourth_bowl": "a small wooden bowl",
+  "ring_apple": "the first apple off a saved tree",
+  "salt_twist": "a twist of warden's salt",
+  "stove_knob": "the knob of a stove door"
  },
  "templates": {
   "shrine": {

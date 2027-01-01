@@ -1034,7 +1034,13 @@
   "game_box_key": {"name": "Small key to a games box", "desc": "The box is in the barrow, and will be wanted there."},
   "losers_ring": {"name": "Loser's ring", "desc": "One got it for losing, so that one came back. It has never been given away before."},
   "rush_crown": {"name": "Crown of rushes", "desc": "Still green. Her country goes as far as the brook."},
-  "warm_knucklebone": {"name": "Warm knucklebone", "desc": "For throwing up and catching. It does not get cold."}
+  "warm_knucklebone": {"name": "Warm knucklebone", "desc": "For throwing up and catching. It does not get cold."},
+  "alderman_straw": {"name": "Straw out of the Alderman", "desc": "Out of the right sleeve, which he votes with."},
+  "carried_motion": {"name": "Motion, carried", "desc": "\"That it is too small.\" Forty hands, and somebody has drawn a bee."},
+  "fourth_bowl": {"name": "Small wooden bowl", "desc": "There were four on the table, and three of you. It was hers. He says that she would only have lent it."},
+  "ring_apple": {"name": "First apple off a saved tree", "desc": "A little sour on the side that looked at the crater."},
+  "salt_twist": {"name": "Twist of warden's salt", "desc": "Swept up off the ground, with some of the ground in it. It has held once."},
+  "stove_knob": {"name": "Knob of a stove door", "desc": "It was in his pocket when the house went. He means to build a stove on to another one."}
  },
  "instance_grammar": {
   "victim_belongings": [

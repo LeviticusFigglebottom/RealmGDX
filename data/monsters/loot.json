@@ -2715,7 +2715,13 @@
   "game_box_key": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "The box is in the barrow, and will be wanted there.", "stack": 20, "unique": true},
   "losers_ring": {"tags": ["luxury"], "value": 24.0, "uses": ["trophy"], "doc": "One got it for losing, so that one came back. It has never been given away before.", "stack": 20, "unique": true},
   "rush_crown": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "Still green. Her country goes as far as the brook.", "stack": 20, "unique": true},
-  "warm_knucklebone": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "For throwing up and catching. It does not get cold.", "stack": 20, "unique": true}
+  "warm_knucklebone": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "For throwing up and catching. It does not get cold.", "stack": 20, "unique": true},
+  "alderman_straw": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "Out of the right sleeve, which he votes with.", "stack": 20, "unique": true},
+  "carried_motion": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "\"That it is too small.\" Forty hands, and somebody has drawn a bee.", "stack": 20, "unique": true},
+  "fourth_bowl": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "There were four on the table, and three of you. It was hers. He says that she would only have lent it.", "stack": 20, "unique": true},
+  "ring_apple": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "A little sour on the side that looked at the crater.", "stack": 20, "unique": true},
+  "salt_twist": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Swept up off the ground, with some of the ground in it. It has held once.", "stack": 20, "unique": true},
+  "stove_knob": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It was in his pocket when the house went. He means to build a stove on to another one.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
