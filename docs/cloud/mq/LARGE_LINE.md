@@ -62,3 +62,10 @@ MQ, 1 January, for the lead's letter of 00:55, point 3. **Why this one:** W has 
 
 **What I see in it and leave for a decision:** five days from the petition to a ruler's fall. Each step has its day, but nothing in between lets the town live a week with it. PR's sixty days say the same.
 **Not seen:** the watch stopping him after the bell, the cage and the tents (no window), a won fight, the people met by chance.
+
+## A second line whole: the Wild out of a saw that hangs, 1 January, 12:30 UTC
+`kind=hamlet:hamlet_3 then=wild seed=1 preset=old_empire`, on `cloud-mq-large` with PEOPLE's menu. Headless, no script error, ended.
+- **Before, the same play stuck:** at Ailsa's the only way on was called "Then we pull them out again. Every one, today.", and on the new menu it is the first thing he reads. Ten such rows now say what they are about.
+- Day 4 to 6: the spikes of Fenothas, drawn out by hand, half the wood for each village. **Day 7, at noon: Bette Furrow asks for him** because of it: "You were in Fenothas, where there was iron in the trees. So you know how a thing like this ends, if nobody talks."
+- He takes the plough's side, has the farmer paid double, is laughed at on the mill's bank, and lets it go: the mill is gone on day 9. No other great line in the nine days after.
+- **The same as with the Crown:** two days from the first word to the mill's end, if he goes at once.
