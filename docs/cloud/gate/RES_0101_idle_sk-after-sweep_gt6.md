@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 13 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 12 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **67 pass, 22 red, 13 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 27
+- **67 pass, 23 red, 12 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 28
 
 1 name(s) not on the branch, not run.
 
@@ -114,6 +114,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_n_home_unit | 070e4a28 | pass | 68 | 3.7 | 0 |
 | test_n_land_unit | 070e4a28 | pass | 62 | 3.7 | 0 |
 | test_n_needs_unit | 070e4a28 | pass | 64 | 3.8 | 0 |
+| test_n_roles_e2e [--fixed-fps 60] | 070e4a28 | **FAIL** rc=1 | 468 | 5.9 | 0 |
 | test_n_rv_plots_e2e | 070e4a28 | pass | 387 | 5.6 | 0 |
 | test_n_share_unit | 070e4a28 | pass | 90 | 3.8 | 0 |
 | test_n_upland_unit | 070e4a28 | pass | 131 | 3.9 | 0 |
@@ -326,6 +327,11 @@ SCRIPT ERROR: Cannot call method 'get_children' on a null value.
   [FAIL] BE03 :: while it is dear and falls the keeper has a word for it -- on 0 of 3 such days; a silent one: [""]
   [FAIL] BE07 :: whenever a ruler's grain is on the road the keeper tells of it -- 7 days with a cart on the road
   [FAIL] WK06 :: 0 script errors -- test_n_bread_eases_e2e.gd:23 _texts Cannot call method 'get_children' on a null value. 
+```
+
+**test_n_roles_e2e [--fixed-fps 60]** @ 070e4a28 (rc=1, 468 s)
+```
+  [FAIL] RO6 :: by day no bed is let; he sits by the fire till dusk -- ["service:bed:wait_hour", "service:bed:wait_beds", "service:bed:wait_dusk", "back"], 19.9 h
 ```
 
 **test_life_births_deaths_gt6copy (says_how_many)** @ 070e4a28 (rc=1, 590 s)
