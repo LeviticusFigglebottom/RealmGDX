@@ -13,6 +13,12 @@ Every red suite runs once more with REALM_TEST_AS_BEFORE=1 (row "as_before").
 
 What had not begun at 02:25 runs on T's newer eb1142ca (see the commit column).
 
+**02:32 UTC, the answer: the same five rows are red with REALM_TEST_AS_BEFORE=1, so the hall is not the cause. Four of the five are the test's words, one is a real want.** A copy that prints the buttons (probe_talk_and_choice) says:
+- **A talk (test):** `Goodbye.` is there and seen (1. Who is Wilkin? 2. I need a bed. 3. Goodbye.); `Mouse.way_out` does not know that word. Add "Goodbye" to its list.
+- **The start choice (test):** it is now a card with one plaque, `Plaque_told` ("Go on"), and that plaque is the way out; the button has no text of its own, its words are Labels.
+- The start choice at 1.75 "it opens": `ask_road_choice` returns false, because something is still open or there is no offer any more; either way it follows a card or talk the test could not put away before. Not proved: to be seen when the two words are in.
+- **The map's Close at 1.75 (the game): real, cured by cf3875d6, which cloud-z-p4 does not have yet.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_mouse_every_page | 3260f088 | **FAIL** rc=5 | 620 | 5.1 | 0 |
