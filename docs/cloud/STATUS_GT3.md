@@ -1752,3 +1752,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 17:07 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_land_live, 0101_idle_sk-after-sweep_gt3 test_pack_whole_e2e; 331 waiting)
 - 2027-01-01 17:26 UTC: GT3, the sweep of 070e4a28fa so far: 21 GREEN; RED, each looked at: body_and_chest_pages BP2 (INTERFACE: by keys the focus over a fallen man stands on the player's own things), mud_heard MD1 (AU: one step short), pack_whole_e2e PW3 (the row minds a capital), w_road_post_pays RPp (only the planted fault). GT9 works from the other end.
 - 2027-01-01 17:26 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_w_day_enough_live, 0101_idle_sk-after-sweep_gt3 test_we_saddle_quiet; 268 waiting)
+- 2027-01-01 17:44 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_curfew_country, 0101_idle_sk-after-sweep_gt3 test_siege_newcomer; 260 waiting)
