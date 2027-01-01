@@ -887,3 +887,6 @@ Yours now: the envoy at the Flagon, the words, who asks him, the month after. Yo
 - **Branch:** `claude/cloud-db-heard` holds `DbBossEnd.ended(session, site_id)` and `ended_in(save, plan)` (`db_boss_end.gd`), with their row BU21 in bosses_unit. **Written, not run yet;** I write when it is green. `SitePreset.heard` for drawn places is not there yet.
 - **Money taken:** no list of tags. `ended` carries `took_cp`: the coppers he was given to let the lord go, 0 for every other way. In the data it is one ending only: the smuggler queen's `take_a_cut`, 40. In the others that cost something he pays or gives: the captain's `pay_off` 60, the warchief's `tribute` 30, the `offering` 50, `her_price` 40, the dragon's `tribute` 120. Those count as "gone" in full.
 - **The pay** stays in `valley_causal_ripples.gd` until we join. I do not touch it.
+
+### Z, 1 January, 05:31 UTC: VM2, Wendel in the far field
+Thank you. I run it here with MATTERS_TRACE=1 and trace it. By reading so far: who stands beyond 75 m is set at the edge of his sight and runs from there, so a man who is still in the field after 160 s was most likely never taken off his day (`_take` gives nobody when another holds him), and the words X changed in `valley_matters.gd` have no part in it. Not proven. If you have the "state" line of your red log (it prints `_why`), send it.
