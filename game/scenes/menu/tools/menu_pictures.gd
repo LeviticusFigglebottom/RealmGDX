@@ -11,6 +11,8 @@ extends "res://world/region/tools/country_tour.gd"
 ## A row of pictures.json: {id, world, of, view, hour, weather, sizes ...}; `of` says what is looked at, by rule and not by a spot, so it is
 ##   found again in a world that has been planned anew: {settlement: largest|smallest|<tier>, people, n} or {place: <kind>, n} or {land: <biome>}.
 ##   view: of a settlement one of tier_frames.views_of (road, gate, square, across, street, compound, wall, above ...), else near|side|road,
+##   people: who is in the picture besides those who live there, at their work: [{look: {role, culture, sex, age_band, person_seed}, pose (ResidentPoses),
+##   t, right, left (AiProps), at: [metres to the right, metres from the lens], face: degrees from looking at the lens}].
 ##   eye|high. turn, back, up, lift, fov, aside move the eye from there. What is not found is named: "MISS <id>".
 
 const Tier := preload("res://world/settlement/tools/tier_frames.gd")
@@ -28,6 +30,9 @@ void fragment() {
 
 var _ids: PackedStringArray = []
 var _shot_id := ""
+var _row := {}
+var _staged: Array[Node] = []
+var _world_of: ValleyWorld = null
 var _survey := false
 
 
@@ -42,10 +47,57 @@ func _run() -> void:
 
 func _shot(lv: Node, world: ValleyWorld, pc: PlayerController, s: Dictionary, hour: float, dir_out := "") -> Dictionary:
 	_shot_id = String(s["name"])
+	_row = s.get("row", {})
+	_world_of = world
 	return await super._shot(lv, world, pc, s, hour, dir_out)
 
 
+## The people of the row, set on the ground before the lens as it stands now, each caught at the moment `t` of the work.
+func _set_people() -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/voxel.gdshader") as Shader
+	mat.set_shader_parameter(&"conditions", 0.0)
+	mat.set_shader_parameter(&"sky_occlusion", 0.0)
+	var glow := ShaderMaterial.new()
+	glow.shader = load("res://shaders/voxel_glow.gdshader") as Shader
+	var factory := CrowdRigFactory.new(false)
+	var ahead := -_cam.global_basis.z
+	ahead = Vector3(ahead.x, 0.0, ahead.z).normalized()
+	var i := 0
+	for e: Dictionary in _row.get("people", []):
+		i += 1
+		var person := {"person_seed": 4242 + i * 97, "lineage_seed": 3 + i, "culture": &"hearthfolk", "role": &"commoner", "wealth": &"common", "sex": &"m", "age_band": &"adult"}
+		for k: String in e.get("look", {}):
+			person[k] = StringName(e["look"][k]) if e["look"][k] is String else int(e["look"][k])
+		factory.begin_frame()
+		factory.request(i, person, {"culture": person["culture"], "wealth": person["wealth"], "variety": 1.0, "gore": "off"})
+		var got := factory.take(i, mat, glow)
+		var rig := got["rig"] as CrowdRig
+		root.add_child(rig)
+		_staged.append(rig)
+		var at := _cam.global_position + ahead * float(e["at"][1]) + ahead.cross(Vector3.UP) * float(e["at"][0])
+		rig.global_position = Vector3(at.x, _world_of.ground_y_at(at.x, at.z) + float(e.get("lift", 0.0)), at.z)
+		var to_lens := _cam.global_position - rig.global_position
+		rig.rotation.y = atan2(to_lens.x, to_lens.z) + deg_to_rad(float(e.get("face", 0.0)))
+		for side: Array in [["right", &"weapon_r"], ["left", &"weapon_l"]]:
+			if String(e.get(side[0], "")) != "":
+				rig.hold(side[1], AiProps.make_prop(StringName(e[side[0]])))
+		var anim := RigAnimator.new(load("res://rig/styles/default.tres") as RigStyle)
+		anim.on_floor = true
+		var pose := {}
+		for k2 in 30:
+			pose = anim.evaluate(1.0 / 60.0)
+		pose = NpcAssembler.apply_posture(pose, got["look"] as NpcLook, false, 7.0)
+		if String(e.get("pose", "")) != "":
+			ResidentPoses.apply(pose, StringName(e["pose"]), float(e.get("t", 0.5)), rig.leg_drop_m)
+		for k3 in 40:                        # the sculpted body and the full meshes come in over some frames
+			rig.set_pose(pose)
+			await process_frame
+	factory.close()
+
+
 func _save(_name: String) -> void:
+	await _set_people()
 	var vp := SubViewport.new()
 	vp.size = KEPT * 2
 	vp.world_3d = root.world_3d
@@ -89,6 +141,9 @@ func _save(_name: String) -> void:
 	near.convert(Image.FORMAT_L8)
 	near.save_png(_out.path_join(_shot_id + "_near.png"))
 	vp.queue_free()
+	for n: Node in _staged:
+		n.queue_free()
+	_staged.clear()
 	print("menu_pictures: TAKEN ", _shot_id)
 
 
@@ -143,7 +198,7 @@ func _shot_of(d: RegionDesign, r: Dictionary) -> Dictionary:
 	var at := look + off
 	look += Vector2(-off.y, off.x).normalized() * float(r.get("aside", 0.0))
 	return {"name": r["id"], "at": at, "look": look, "h": float(v[2]) + float(r.get("up", 0.0)), "lh": float(v[3]) + float(r.get("lift", 0.0)), "fov": float(r.get("fov", 60.0)),
-		"hour": float(r.get("hour", 12.0)), "weather": String(r.get("weather", "clear")), "settle": float(r.get("settle", 6.0)), "wait": 5.0, "exact": bool(r.get("exact", false)), "note": str(of)}
+		"hour": float(r.get("hour", 12.0)), "weather": String(r.get("weather", "clear")), "settle": float(r.get("settle", 6.0)), "wait": 5.0, "exact": bool(r.get("exact", false)), "note": str(of), "row": r}
 
 
 func _settlement(d: RegionDesign, of: Dictionary) -> Dictionary:
