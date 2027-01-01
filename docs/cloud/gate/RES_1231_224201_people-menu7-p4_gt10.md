@@ -1,8 +1,9 @@
-# Result 1231_224201_people-menu7-p4_gt10 (part, 2 to come, by GT10)
+# Result 1231_224201_people-menu7-p4_gt10 (FINAL, complete, by GT10)
 - branch: claude/prod-people-p4-menu @ c91375b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 suites green, 2 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **4 suites green, 2 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT10, 22:54 UTC: test_talk_named, test_life_regard, test_take_over_servant, test_take_over_lord, test_opening, test_valley_memory_journey.** What is not named here is free.
+test_life_regard takes 44 minutes and is not repeated: RG3, RG3b and RG5 were red on d5184c24d7 as well.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
