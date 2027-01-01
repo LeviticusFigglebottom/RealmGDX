@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 06:29 UTC (running: 0101_061008_interface-stall6-p4_gt6 test_w_trade_felt, 0101_061008_interface-stall6-p4_gt6 test_w_fix_luxury_live; 5 suites waiting)
+Heartbeat: 2027-01-01 06:35 UTC (running: 0101_062711_quests-zp_gt6 test_first_evening_keys; 15 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - **FOR THE LEAD AND WEAPONS, the shield that stands off a man's back (1 Jan, 06:25 UTC):** the flat bow (b610d2a2) helps only where a bow hangs under the shield (its middle 17 to 19 cm from his back before, 14 now). **A plain shield on a man who stands still is exactly as it was: 25 cm of air at the foot of a kite shield, 28 at a heater's.** If the owner saw a man without a bow, that complaint is still open. Table in RES_0101_061007_weapons-air2-p4_gt6.
