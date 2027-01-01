@@ -1,4 +1,4 @@
-# Result 0101_022202_t-player2-road-p4_gt5 (partial, 03:05 UTC, by GT5; 3 of 6)
+# Result 0101_022202_t-player2-road-p4_gt5 (partial, 03:09 UTC, by GT5; 4 of 6)
 - taken by GT5, 2027-01-01 02:29 UTC
 - branch: claude/cloud-t-as-player-p4 @ eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,8 +7,9 @@
 | test_errands_walked | **red** (exit 1) | 508 | 5.1 | 0 | 1 |
 | test_killing_in_the_hall | **red** (exit 1) | 1371 | 5.4 | 0 | 0 |
 | test_w_lord_live | PASS | 450 | 5.0 | 0 | 0 |
+| test_errands_walked_as_before | **red** (exit 1) | 247 | 4.7 | 0 | 1 |
 
-Still to come: test_killing_in_the_hall_as_before, test_errands_walked_as_before, test_w_travel_live
+Still to come: test_killing_in_the_hall_as_before, test_w_travel_live
 
 ### test_errands_walked: failing lines
 ```
@@ -19,6 +20,11 @@ FAIL EW1 three errands of three people in three days, by keys, each spoken of fi
 ```
 FAIL KH3 she is at her habit when the blow falls  [{  }]
 FAIL KH3 PLANTED: held by her habit she hears no alarm, and nobody sends her to her bar  [[{ "town_fight": true }, 0.0]]
+```
+
+### test_errands_walked_as_before: failing lines
+```
+FAIL EW1 three errands of three people in three days, by keys, each spoken of first by the one who has it -- [[], { "E": 4, "click": 4, "Escape": 1 }]
 ```
 
 ## Notes
