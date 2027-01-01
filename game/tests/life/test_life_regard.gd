@@ -277,11 +277,12 @@ func _until_about(kind: String, n := 1) -> void:
 const WAY_BACK := "What was shut to you is open"        # (rank_privileges.json recovery_told; "holds a" alone is in any line that holds against, holds all, ...)
 
 
+## Told: in the journal, or waiting for its turn on the HUD (one line in so many seconds; the journal has it only then).
 func _told(what: String) -> int:
 	var n := 0
-	for e: Dictionary in v.session.notice_feed.get_journal(slot):
-		if String(e.get("text", "")).contains(what):
-			n += 1
+	var feed: NoticeFeed = v.session.notice_feed
+	for e: Dictionary in feed.get_journal(slot) + feed.get_pending_toasts(slot):
+		n += int(e.get("count", 1)) if String(e.get("text", "")).contains(what) else 0
 	return n
 
 
@@ -532,7 +533,7 @@ func _run() -> void:
 		await _night()
 	var rec := _told(WAY_BACK) - rec0
 	if rec != 1:                         # which lines, and of which hour, for whoever reads a red row
-		print("  INFO RG10 the way back in the journal: %s" % str(v.session.notice_feed.get_journal(slot).filter(func(e: Dictionary) -> bool: return String(e.get("text", "")).contains("holds a"))))
+		print("  INFO RG10 waiting: %d; the way back in the journal: %s" % [v.session.notice_feed.get_pending_toasts(slot).size(), str(v.session.notice_feed.get_journal(slot).filter(func(e: Dictionary) -> bool: return String(e.get("text", "")).contains("holds a")))])
 	_gate("RG10", fell == 1 and rec == 1 and rate_f == full and String(g10n.get("news", "")) == "fall" and String(g10.get("regard", "")) == "fallen"
 		and _in("talk", "fallen", kind, g10.get("text", "")), "a fall is told once and heard in the talk, its door shuts; the way back is told once",
 		"told %d and %d; room %d; news: %s | %s: %s | hall: %s" % [fell, rec, rate_f, g10n.get("text", ""), same, g10.get("text", ""), body.left(80)])

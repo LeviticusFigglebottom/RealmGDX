@@ -194,6 +194,8 @@ func _run() -> void:
 	# ---- outlaws on the road: the travellers near them run back the way they came
 	await _outlaws(v, rl)
 	# ---- the weather turns, and with it who sets out: the roads near him are drawn anew before that look, a few a frame
+	if float(rl._facts.get("storm", 0.0)) > 0.0:      # it storms already (the hour a run comes here hangs on its clock): nothing would turn
+		print("  INFO RJ21 it stormed already: cleared first %s" % str(await _turned(v, rl, "clear", true)))
 	var ahead := await _turned(v, rl, "storm", true)
 	var at_once := await _turned(v, rl, "clear", false)
 	_gate("RJ21", int(ahead[0]) >= 0 and int(ahead[0]) <= 4 * roads.size() and int(at_once[0]) > 40 * int(maxi(int(ahead[0]), 1)) / roads.size() and int(at_once[0]) > 200,
