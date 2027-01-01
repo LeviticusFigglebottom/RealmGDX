@@ -13,8 +13,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	if is_nan(D.water(spec)):
 		D.pond(c, -12.6, -11.4, 12.6, EDGE)
-	# The floor is the water's own height, and the land rises from there: what stands on the bank stands on the land.
-	var bank := int(spec.get("rev", RegionSwitch.GROUNDED)) >= RegionSwitch.GROUNDED
+	# By the country's own water the floor is that water's height, and the land rises from there: what stands on the bank stands on the land.
+	# Where it brings its own pool the floor is the land's.
+	var bank := not is_nan(D.water(spec)) and int(spec.get("rev", RegionSwitch.GROUNDED)) >= RegionSwitch.GROUNDED
 	var grass := D.turf(c)
 	_mud(c, spec, bank, grass)
 	for q in 5:
@@ -122,12 +123,14 @@ static func _hide(c: PoiCanvas, x: float, z: float) -> void:
 	var k := c.vk(z)
 	for ii in range(i - 11, i + 12):
 		var u := float(ii - i) / 11.5
-		var hv := int(12.0 * sqrt(maxf(1.0 - u * u, 0.0))) + 2
+		var hv := int(12.0 * sqrt(maxf(1.0 - u * u, 0.0))) + 1 + int(c.h(ii, 3, 27) * 4.0)      # stick beside stick, no two as long
+		var stick: String = ["deadwood", "timber", "deadwood", "straw"][int(c.h(ii, 5, 27) * 4.0) % 4]
 		for t in hv:
 			var kk := k - 5 + int(5.0 * pow(float(t) / 14.0, 2.0))
 			if t >= 7 and t <= 8 and absf(u) < 0.6:
 				continue
-			c.fill(["deadwood", "leaf", "timber", "straw"][int(c.h(ii, t, 27) * 4.0) % 4], ii, c.gy + t, kk, ii, c.gy + t, kk + 1)
+			var green := VoxelVolume.value_noise(float(ii) / 3.5, float(t) / 3.0, c.seed_v + 29) > 0.66      # a few boughs still in leaf
+			c.fill("leaf" if green else stick, ii, c.gy + t, kk, ii, c.gy + t, kk + 1)
 	for s: int in [-10, 0, 10]:
 		D.rod(c, "timber", Vector3(x + float(s) * 0.125, 0.0, z - 0.625), Vector3(x + float(s) * 0.125, 1.75 if s == 0 else 0.8, z - 0.5), 1)
 	D.box(c, "straw", x - 1.0, 0.0, z - 0.3, x + 1.0, 0.125, z + 0.7)

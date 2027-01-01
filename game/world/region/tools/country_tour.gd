@@ -144,3 +144,13 @@ func _road_point(d: RegionDesign, p: Vector2) -> Vector2:
 				near = m
 				best = q
 	return best if near < INF else p + Vector2(0, 60)
+
+
+## The hour of a picture is the journey's too, not only the light's: who is about, and what comes and goes with the hour, go by its clock.
+func _shot(lv: Node, world: ValleyWorld, pc: PlayerController, s: Dictionary, hour: float, dir_out := "") -> Dictionary:
+	var to := int(roundf(float(s.get("hour", hour)) * 60.0))
+	var on := posmod(to - int(roundf(ValleyPlaces.hour(lv) * 60.0)), 1440)
+	if on > 0:
+		ValleyOrientation.pass_minutes(lv, on)
+	print("country_tour: %s, its journey's clock stands at %.2f" % [s["name"], ValleyPlaces.hour(lv)])
+	return await super(lv, world, pc, s, hour, dir_out)

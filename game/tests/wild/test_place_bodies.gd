@@ -160,7 +160,8 @@ static func grow(kind: String, seed_v: int, land: Array, slope := 0.0, more := {
 
 ## Of a body on rolling land, known to it at n x n points: how many cells of trodden ground lie over the land as it truly is, and how many there are.
 static func _trodden_seen(kind: String, n: int) -> Vector2i:
-	var land := func(x: float, z: float) -> float: return clampf((z - 3.5) * 0.2, -1.5, 0.9) + 0.25 * sin(x * 0.55) * sin(z * 0.6)
+	var edge := 3.5 if kind == "fishing_weir" else 0.5      # where the kind's own water ends (EDGE of its script)
+	var land := func(x: float, z: float) -> float: return clampf((z - edge) * 0.2, -1.5, 0.9) + 0.25 * sin(x * 0.55) * sin(z * 0.6)
 	var spec := PoiBody.spec_of(kind, 11, LANDS[0][0], LANDS[0][1], {"water": 0.0})
 	var reach := PoiBody.half_of(kind) + Vector2.ONE * PoiBody.RELIEF_PAST_M
 	var known := PackedFloat32Array()
