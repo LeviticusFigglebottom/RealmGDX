@@ -882,7 +882,13 @@
   "counts_pencil": "Brother Count's pencil",
   "head_ticket": "a pawn ticket for one head",
   "oak_ear": "an ear of oak",
-  "sunday_button": "a button from a Sunday coat"
+  "sunday_button": "a button from a Sunday coat",
+  "buried_lamp": "a lamp that burns without oil",
+  "door_handle": "a door handle, worn bright",
+  "doorstop": "a pebble that held a door open",
+  "last_crumb": "a crumb",
+  "last_crust": "a crust from the last batch",
+  "street_pebble": "a pebble that has been round the street"
  },
  "templates": {
   "shrine": {
