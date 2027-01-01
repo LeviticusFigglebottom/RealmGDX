@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-nevergreen_gt5 (partial, 17:01 UTC, by GT5; 17 of 18)
+# Result 0101_idle_sk-after-nevergreen_gt5 (partial, 17:14 UTC, by GT5; 18 of 18)
 - taken by GT5, 2027-01-01 15:38 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -21,8 +21,9 @@
 | test_life_thief_country | PASS | 1075 | 5.8 | 0 | 1 |
 | test_n_hall_board | PASS | 67 | 3.7 | 0 | 0 |
 | test_pleas_left | PASS | 667 | 5.6 | 0 | 1 |
+| test_pack_whole_e2e | **red** (exit 1) | 390 | 5.5 | 0 | 0 |
 
-Still to come: test_pack_whole_e2e, test_pleas_chronicle
+Still to come: test_pleas_chronicle
 
 ### test_db_barrow_e2e: failing lines
 ```
@@ -71,6 +72,14 @@ FAIL GU4 a real order from the hall's board, brought and paid  [{ "id": "t_wall"
 ```
 FAIL GU4 a real order from the hall's board, brought and paid  [{ "id": "t_wall", "good": "stone", "qty": 4, "until": 36203, "pay": 84, "taken": 1, "sid": 216172782113783841, "who": "Una Eyvling", "over": 1 }, 0 copper]
 GUILD: 1 FAILED
+```
+
+### test_pack_whole_e2e: failing lines
+```
+CHECK FAIL PW3 the prompt names the place and its kind: [@interact] Go down into The Black Diggings of Sawyer / Well within your strength. / Droppings and a reek of nests. / An old peat cutting; a den, three chambers past the mouth: a few minutes' work 
+TEST pack_whole_play FAIL (31 checks, 1 failed)
+CHECK FAIL part play, a start of its own with the mod on: ends with 1 after 389 s 
+TEST pack_whole_e2e FAIL (1 checks, 1 failed)
 ```
 
 ## Notes
