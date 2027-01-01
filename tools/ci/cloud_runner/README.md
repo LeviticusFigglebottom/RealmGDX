@@ -84,3 +84,11 @@ Traps
 - `sed -n ... "$(find ...)"` with nothing found waits for standard input for ever.
 - "Parse Error: cannot infer / could not resolve" in a test is often the echo of a game script that does not compile: run `--check-only` on the class it names, and look for merge markers.
 - Say what a proof does not show before you draw from it: a switch may change more than the one rule (test_life_regard).
+
+## Since the evening of 1 January 2027
+- **Look at the lanes' inboxes and STATUS_Z, not only INBOX_GT7 and QUEUE.md.** The order to hand off stood only in the lanes', and three runners worked on for hours after it.
+- `chk.sh TREE res://path.gd`: does a script parse? It waits for room first. A check started by hand beside two heavy suites cost one of them its run.
+- `orphans.sh TREE`, called by build.sh: import notes seeded from another tree, whose source this commit has not, show as script errors ("Cannot open file res://.godot/imported/...").
+- render.py keeps a page's time when nothing in it is new, and writes each page through a file of its own (two renders at once collided).
+- A suite that stands still at "Ask Marta what is wrong." waits for the first evening's line: `OrientationLine.planted_all_at_once = true`. A door or a card of a system that does not answer in the first hour: `ValleyFirstHour.planted_no_pacing = true`. `REALM_TEST_AS_BEFORE=1` reaches only suites that begin through LifeJourney or FD.
+- Follow a red by printing what the game holds (candidates, pick, target of the arrow) before naming a cause; three first guesses of that day were wrong.

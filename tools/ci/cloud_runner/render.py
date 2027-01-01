@@ -59,7 +59,12 @@ for q,d in D.items():
     out+=[f"| {s.replace(":"," -- ")} | {TS.get(by[s][-1]['tree'],'?')} | pass | {by[s][-1]['secs']} | {by[s][-1]['peak']/1000:.1f} | {'yes' if any(o['orph'] for o in by[s]) else '0'} |" for s in green] or ['none yet']
     if d.get('tail'): out+=['',d['tail']]
     t='\n'.join(out)+'\n'; pt=f'{H}/gate/RES_{q}.md'      # never a half page on a full disk: written beside, read back, then put in place
-    open(R+'/page.tmp','w').write(t)
-    if os.path.getsize(R+'/page.tmp')==len(t.encode()): os.replace(R+'/page.tmp',pt)
+    if os.path.exists(pt):      # nothing new but the clock: the page keeps its time
+        ts=r'GT7, \d{4}-\d\d-\d\d \d\d:\d\d UTC'; old=open(pt).read(); m=re.search(ts,old)
+        if m and re.sub(ts,'',old,count=1)==re.sub(ts,'',t,count=1):
+            if left[q]: status.append(f'{q}: {len(green)} green, {len(red)} red, {left[q]} to go')
+            continue
+    open(R+'/page.%d.tmp'%os.getpid(),'w').write(t)
+    if os.path.getsize(R+'/page.%d.tmp'%os.getpid())==len(t.encode()): os.replace(R+'/page.%d.tmp'%os.getpid(),pt)
     if left[q]: status.append(f'{q}: {len(green)} green, {len(red)} red, {left[q]} to go')
 open(R+'/status.txt','w').write('; '.join(status) or 'queue empty')
