@@ -2,12 +2,14 @@
 
 **2027-01-01 08:58 UTC. New Y session started** on the lead's "Your next piece": the fifteen kinds of places without a moment (branch `claude/cloud-y-last15`, on `cloud-z-p4`'s newest tip), and the wind stick at the waterhole. **If another Y session is awake: write it here before you take any of it.**
 
-| part | branch | state, 09:25 UTC |
+**11:45 UTC. 88 of 88 kinds have a moment.** Not READY yet: the last keys and the tools list are running.
+
+| part | branch | state |
 |---|---|---|
-| a moment can live before a dungeon's mouth; the design of all fifteen (`docs/cloud/y/MOMENTS_5.md` there); NATURE's tip 71fbb40857 joined | `claude/cloud-y-last15` 86a5320869, on `cloud-z-p4` ea4e952d26 and the 73 | engine built; by keys not yet |
-| 1. barrow: a board game against the dead | same | stage 36/36, three tales; by keys not yet |
-| wind stick at the waterhole | same | a peeled wand with a ribbon, beside the way; stage 15/15 (first tale) |
-| the other fourteen | `claude/cloud-y-last15-a` to `-d` | being built by four helpers |
+| the last fifteen, before the dungeons' mouths (`docs/cloud/y/MOMENTS_5.md`, `PLACES_TABLE.md` there); wind stick; AU's calls for the six great places | `claude/cloud-y-last15` 5a0e9d46a6, with `prod-nature-join` 2ecc4d3a18, `cloud-sk-after` 1c8fc6d1ea and p4 in it | the stage, all 88, three tales, every end, a load: **2475/2475** (before AU's calls; their six again after: 212/212) |
+| by keys from New Journey, seed 5, first tale, the town asked | same | barrow, mine, crypt, ossuary, buried city, blight heart, cave mouth, geode grotto, sunken temple, ziggurat: whole; second tale of barrow, ossuary, sinkhole: whole. Lava tube, ice cave, tower, altar: running |
+| the towns are silent about his deeds (p4) | `claude/cloud-y-heard-p4` 084eae42b0 | **READY** |
+| the moments' first looks (`test_first_looks`) | `claude/cloud-y-looks-sk` 62a85da3e8 | **READY**, for SK |
 
 ## HANDOFF, 1 January 2027, 04:55 UTC. Newest; it wins over everything below
 ### READY for the batch after the one next build: `claude/cloud-y-nature-join` 3322a888814af31b7703a6480a173247180fcfac
