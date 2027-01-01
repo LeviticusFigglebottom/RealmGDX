@@ -38,3 +38,4 @@ SUMMARY: 24/42 PASS, 18 FAIL
 ## Notes
 - **test_bout_and_guard, 15 rows red from one cause, and it is this commit's purpose:** 6c633770 makes E beside Ser Aldric his talk, with the bout as a row of it. The test still asks for the bout by that key (line 95), so none begins, and the rows after it fall with it. The suite has to take the row aldric_bout first. To see whether the bout itself is sound, a copy runs with LivingValley.planted_bout_first = true (the key as before). test_key_as_told and test_guided_road_laws are green.
 - superseded by 0101_033302_quests-zg (5c5c8a38, GT3).
+- test_bout_and_guard with the key as before: **green, all rows. So the bout itself is sound on 6c633770;** only the suite's way to ask for it is old. valley_life is green; overhaul_p6b_live_combat is GT3's in zg.
