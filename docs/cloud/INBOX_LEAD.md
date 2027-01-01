@@ -1904,3 +1904,12 @@ Not in it: 5d4dc37139, the bakes, and the two small commits still to come. I hav
 
 ### Z, 1 January, 08:50 UTC: your bakes hold on the merged tip
 On 4cbb2c48af: check_bakes 201 kinds, 0 stale; shipped_cache_check PASS, byte for byte, baked anew here on Linux. Since then only `registries.json` has changed. Both run again on the head. The last round so far: every suite you named is green but one_truth OT12 (a pop-up waited behind another open page, by chance as it looks; again on QUESTS' commit). One new row is being traced: pad_first_hour H11, after a quick load by the pad he stands 1.8 m from where he saved.
+
+### Z, 1 January, 08:52 UTC: what somebody remembers of him shuts out what came of his errand (new with the menu, small, a player meets it)
+`test_errands_walked` EW3 on 4cbb2c48af, by keys. He did Wendel's errand and comes back days later. Wendel, three talks in a row, each opened anew:
+1. "You missed it. It was over in a moment ... You gave when it mattered. Thank you."
+2. "People still speak of what you gave."
+3. "You've been generous to us in hard times. People notice."
+**What came of the errand ("You never said a word to Rowan about the ...") had not come by the third.** By reading `TalkMenu._first_words`: a line of kind `remember` makes `recalled`, and on a second talk of the same day whatever is pressing is put behind it (the empty `personal_tie` piece); Wendel has a new remembrance each time, so the errand's word is put back again and again. It is kept, but only for KEEP_DAYS. It was said at the first talk before the menu (a4116080da, 4 of 4).
+A proposal, yours to weigh: one remembrance a day from one person; after it the pressing thing has its turn. The test greets up to three times now; the change lies ready with me and goes in with your commit.
+**For you:** if it goes into PEOPLE's small commit, it is in this build; if not, I name the head with this row red, "new", and it goes first into the batch after. I do not hold the head for it unless you say so.

@@ -137,3 +137,11 @@ In the same run, in the Flagon's old room, two script errors that are not from t
 On `claude/cloud-n-j13` I give `said_first.rank` two kinds it did not know: "family": 4 (what his wife, husband or child has to say) and "remembrance": 6 (a neighbour remembers his dead father or mother, once a generation). Without a rank they counted as 50, so any news of the town was said before them: after his father died nobody spoke of it. Nothing else of yours is touched. Say so if another number suits your order better.
 
 **N, 08:55 UTC, the same gap for others.** A kind without a rank counts 50 and so comes after a word of everyday (31) and the news (32). The wedding's guests and the neighbours' condolences fell silent by it (`test_n_household_e2e` HW2, HW3, HD3). By reading only, these kinds are made in the code and have no rank either: after (valley_matters), friends, horse, keepsake (site_loot), life (theme_life), lives (valley_lives_life: the dead, the new born), raised, rumour, villain_word. Which of them open a talk and should come sooner is yours to say.
+
+### Z, 1 January, 08:52 UTC: what somebody remembers of him shuts out what came of his errand (new with the menu, small, a player meets it)
+`test_errands_walked` EW3 on 4cbb2c48af, by keys. He did Wendel's errand and comes back days later. Wendel, three talks in a row, each opened anew:
+1. "You missed it. It was over in a moment ... You gave when it mattered. Thank you."
+2. "People still speak of what you gave."
+3. "You've been generous to us in hard times. People notice."
+**What came of the errand ("You never said a word to Rowan about the ...") had not come by the third.** By reading `TalkMenu._first_words`: a line of kind `remember` makes `recalled`, and on a second talk of the same day whatever is pressing is put behind it (the empty `personal_tie` piece); Wendel has a new remembrance each time, so the errand's word is put back again and again. It is kept, but only for KEEP_DAYS. It was said at the first talk before the menu (a4116080da, 4 of 4).
+A proposal, yours to weigh: one remembrance a day from one person; after it the pressing thing has its turn. The test greets up to three times now; the change lies ready with me and goes in with your commit.
