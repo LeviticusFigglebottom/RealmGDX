@@ -213,12 +213,12 @@ static var planted_cry_in_notice := false    # tests only: as it was
 
 func _cry_over(speaker: int, who: String, text: String) -> void:
 	var hud: Variant = valley.get(&"hud") if valley != null else null
+	var cry := "%s: %s" % [who, text]
+	_cries.append([speaker, cry])
 	if hud != null and is_instance_valid(hud) and hud.has_method(&"say_over") and not planted_cry_in_notice:
 		hud.call(&"say_over", func() -> Vector3: return _heads.get(speaker, Vector3.INF), who, text)
 		return
-	var cry := "%s: %s" % [who, text]
 	_shout(cry)
-	_cries.append([speaker, cry])
 
 
 ## Whether what was told of the deed `rec` is so yet: who cried out has not died since, nor the guard who was to come.
@@ -1303,6 +1303,8 @@ static func hush_the_dead(cries: Array, persons: Dictionary, hud: Object) -> Arr
 			left.append(c)
 		elif hud != null and is_instance_valid(hud) and hud.has_method(&"drop_toast"):
 			hud.call(&"drop_toast", String(c[1]), true)
+			if hud.has_method(&"hush_over"):
+				hud.call(&"hush_over", String(c[1]))
 	return left
 
 
