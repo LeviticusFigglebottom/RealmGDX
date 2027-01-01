@@ -162,6 +162,7 @@ func bind_session(p_session: ValleySession) -> void:
 	session = p_session
 	if session != null:
 		session.before_save = catch_up
+		session.quests_later = refresh_quests
 		session.after_load = refresh_quests      # saved in the middle of the day's round, or loaded in the middle of ours
 	_known_tick = _tick()
 	_event_cursor = _event_count()

@@ -7247,6 +7247,103 @@
         ]
       }
     },
+    "blight_pod": {
+      "archetype": "plant_horror",
+      "tone": {
+        "whimsy": 0.1,
+        "dread": 0.6
+      },
+      "size": "small",
+      "tier": 1,
+      "weak": {
+        "cut": 1.0,
+        "heat": 2.0
+      },
+      "family": "aberration",
+      "fielded_by": "dungeons",
+      "doc": "What the source of the blight sets on the floor (data/creatures/blight_pod.json): it does nothing but ripen. Two good blows break it, fire sooner. When it bursts is its hall's rule.",
+      "hooks": [],
+      "loot": [],
+      "tells": [
+        "a light in the seams of something that was shut a moment ago"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "dcloth",
+        "bone"
+      ],
+      "sim_responses": [],
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "biome_hook_text": []
+    },
+    "boss_blight_source": {
+      "archetype": "arch_undead",
+      "tone": {
+        "whimsy": 0.1,
+        "dread": 0.8
+      },
+      "family": "undead",
+      "fielded_by": "dungeons",
+      "doc": "A lord of a hall, one body for one boss (data/dungeons/db/bosses.json `body`, data/creatures/boss_blight_source.json). Lives in no land: only a dungeon's plan fields it.",
+      "hooks": [],
+      "loot": [],
+      "tells": [
+        "a chalk cross on every door of a street",
+        "one footprint, and beside it a furrow"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "dcloth",
+        "bone",
+        "leather"
+      ],
+      "sim_responses": [],
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "biome_hook_text": []
+    },
+    "boss_last_procession": {
+      "archetype": "arch_undead",
+      "tone": {
+        "whimsy": 0.1,
+        "dread": 0.8
+      },
+      "family": "undead",
+      "fielded_by": "dungeons",
+      "doc": "A lord of a hall, one body for one boss (data/dungeons/db/bosses.json `body`, data/creatures/boss_last_procession.json). Lives in no land: only a dungeon's plan fields it.",
+      "hooks": [],
+      "loot": [],
+      "tells": [
+        "four sets of prints, out of step, and nothing between them",
+        "lamp bowls knocked over along one wall"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "oak",
+        "dcloth",
+        "bone"
+      ],
+      "sim_responses": [],
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "biome_hook_text": []
+    },
     "boss_cult_hierophant": {
       "archetype": "arch_undead",
       "tone": {

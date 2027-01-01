@@ -61,10 +61,14 @@ static func lay(built: Dictionary, plan: Dictionary, level: int) -> Array:
 		var piece := {id = "key0" if kind == "key" else "clue%d" % int(t[2]), kind = kind, n = int(t[2]), room = String(t[0])}
 		_put_piece(built, sp, piece, got[0], FOOT[kind])
 		(t[3].pieces as Array).append(piece)
-	_marks(built)
 	built["works"] = works
+	if not planted_buried:
+		_marks(built)
 	return works
 
+
+## Tests: as until 31 December: a riddle's great thing buries the marked spot in the middle of its room.
+static var planted_buried := false
 
 ## The mark of a room's show piece (nothing lies or stands at it) is no reason to keep a riddle's board off the middle of the room, but where
 ## one has been laid over it, it goes to the nearest open floor. `was` is where it stood: the dwellers keep clear of that, as ever.

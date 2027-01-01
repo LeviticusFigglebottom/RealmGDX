@@ -20,6 +20,7 @@ signal hint_level_changed(player_slot: int, hint_level: String)
 ## A quest's own action button was pressed (the ids come from `quest_actions_provider`).
 signal quest_action_requested(player_slot: int, quest_id: String, action_id: String)
 
+const QuestGoal := preload("res://quests/quest_goal.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
@@ -276,6 +277,8 @@ func pin_selected_quest() -> bool:
 	if not ok_pin:
 		set_error(ScreenWords.w("screen.journal.could_not_update_pinned_quest", {"player_slot": player_slot}))
 		return false
+	if target_pin != "":
+		_quest_log.mark_entry(player_slot, target_pin, QuestGoal.BY_HAND, 1)      # his own choice: nothing but a meeting that is due goes before it
 	clear_error()
 	refresh()
 	quest_pinned.emit(player_slot, target_pin)

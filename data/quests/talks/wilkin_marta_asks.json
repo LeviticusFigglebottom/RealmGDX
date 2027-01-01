@@ -1,0 +1,40 @@
+{
+ "id": "wilkin_marta_asks",
+ "who": "marta_quillfeather",
+ "owner": "wilkin",
+ "nodes": {
+  "start": {
+   "says": [
+    "Anything?"
+   ],
+   "rows": [
+    {
+     "id": "not_yet",
+     "say": "Not yet.",
+     "do": "asked",
+     "ends": true,
+     "answer": [
+      "No. Go on, then."
+     ]
+    },
+    {
+     "id": "when",
+     "say": "How long has he got?",
+     "answer": [
+      "The sergeant goes on {term}, at noon. That's what he says. Four men and a ladder. It's a long time to sit in the dark."
+     ]
+    },
+    {
+     "id": "bed",
+     "say": "I need a bed.",
+     "service": "flagon:room",
+     "done_when": "roomed"
+    }
+   ]
+  }
+ },
+ "speaks_first": {
+  "within_m": 5.0,
+  "how": "calls_then_opens"
+ }
+}

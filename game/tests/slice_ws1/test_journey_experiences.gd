@@ -11,7 +11,7 @@ extends SceneTree
 ##       take-over aside
 ##   X4  through the launcher, Quick Begin with Rule a Realm: the valley boots in that person's life (the Chronicle's
 ##       slot 0 person), the journey keeps {id ruler, road sandbox}, and the opening's start choice is already
-##       answered (The Road In set aside, nothing asked); with A Guided Beginning The Road In is under way
+##       answered (nothing asked); with A Guided Beginning the first line is under way
 ##   godot --headless --path game --script res://tests/slice_ws1/test_journey_experiences.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -127,8 +127,30 @@ func _go() -> void:
 	menu.prepare_spawn_picker()
 	var bg2 := menu.spawn_picker.get_selected_background(0)
 	var serve: Array = JourneyExperiences.data()["takeover_groups"]["serve"]
-	u.check(bool(bg2.get("takeover", false)) and _role_of(menu, int(bg2.get("adopt_person", 0))) in serve,
-		"X3: Serve a Household takes over %s (%s)" % [String(bg2.get("character_name", "")), _role_of(menu, int(bg2.get("adopt_person", 0)))])
+	u.check(bool(bg2.get("takeover", false)) and String(bg2.get("role", "")) in serve,      # (one of the common people may be taken: the Chronicle names them when the journey begins)
+		"X3: Serve a Household takes over %s (%s, %d)" % [String(bg2.get("character_name", "")), String(bg2.get("role", "")), int(bg2.get("age", 0))])
+	# X5: nobody begins a working life at seventy, in none of the six worlds; planted: as it was, somebody does
+	var old: Array = []
+	var was_old := 0
+	for p: String in menu.schema_config.preset_order.slice(0, 6):
+		menu.select_preset(p)
+		menu.set_world_seed(3)
+		for id: String in ["servant", "trade"]:
+			menu.select_experience(id)
+			menu.prepare_spawn_picker()
+			var place := int(menu.spawn_picker.get_slot_state(0).get("settlement_id", 0))
+			var folk: Array = menu.spawn_picker.takeover_everyone(menu.watch_mode.ch, place, 0)
+			var who: Dictionary = menu.spawn_picker.get_selected_background(0)
+			var most := int(((JourneyExperiences.data()["takeover_ages"] as Dictionary)[String(JourneyExperiences.find(id)["takeover"])] as Dictionary)["most"])
+			if not bool(who.get("takeover", false)) or int(who.get("age", 99)) > most or int(who.get("age", 0)) < 18:
+				old.append("%s %s: %s, %d" % [p, id, who.get("character_name", "?"), int(who.get("age", 0))])
+			JourneyExperiences.planted_oldest = true
+			var before := JourneyExperiences.takeover_pick(JourneyExperiences.find(id), folk)
+			JourneyExperiences.planted_oldest = false
+			was_old += folk.filter(func(c: Dictionary) -> bool: return int(c["id"]) == before and int(c["age"]) > most).size()
+	u.check(old.is_empty() and was_old > 6, "X5: a guard and a merchant begin in the strength of their years in six worlds; planted: %d of 12 were too old" % was_old, old)
+	menu.select_preset("old_empire")
+	menu.set_world_seed(9)
 	menu.select_experience("guided")
 	menu.prepare_spawn_picker()
 	u.check(not menu.spawn_picker.is_takeover(0), "X3: A Guided Beginning sets the take-over aside")
@@ -150,7 +172,7 @@ func _go() -> void:
 			and String((j.get("experience", {}) as Dictionary).get("road", "")) == "sandbox" and String((j.get("experience", {}) as Dictionary).get("id", "")) == "ruler",
 		"X4: the valley boots in the ruler's life (person %d) and the journey keeps the way it began %s" % [me, str(j.get("experience", {}))])
 	u.check(line != null and not line.offer_pending(0) and not line.is_active(0) and not ValleyOrientation.is_asking(valley),
-		"X4: Rule a Realm answered the start choice: The Road In is set aside and nothing is asked")
+		"X4: Rule a Realm asks nothing of him")
 	await _free_launcher(launcher)
 	# X4: A Guided Beginning
 	var l2 := _make_launcher("g")
@@ -167,6 +189,6 @@ func _go() -> void:
 	var v2 := l2.active_world as LivingValley
 	var line2 := OrientationLine.of(v2.session) if v2 != null else null
 	u.check(line2 != null and not line2.offer_pending(0) and line2.is_active(0) and not ValleyOrientation.is_asking(v2),
-		"X4: A Guided Beginning starts The Road In at once (step '%s')" % (line2.current_step_id(0) if line2 != null else ""))
+		"X4: A Guided Beginning starts the first line at once (step '%s')" % (line2.current_step_id(0) if line2 != null else ""))
 	await _free_launcher(l2)
 	quit(u.finish())

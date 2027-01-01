@@ -769,6 +769,7 @@ func _ready() -> void:
 	_ready_done = true
 	_say_packs_off()
 	_warm_spell_looks()
+	(load("res://scenes/valley/first_looks.gd") as GDScript).call(&"put", self)      # what can appear suddenly, met behind the card
 	if _sweep_mode:
 		_run_test_sweep.call_deferred()
 	else:
@@ -1938,6 +1939,28 @@ func _plan_defeat() -> void:
 	_down_info = {}
 	if session != null and session.game_session != null:
 		session.game_session.before_save = _settle_in_save
+	_pages_fall_with_him()
+
+
+## Struck down, he drops what he had open: a shop's boards or a map used to stand over his fall, and still be there, with
+## his keys and his pointer, when he had come to himself.
+func _pages_fall_with_him() -> void:
+	if _exchange_open():
+		(valley_gear.get(&"_exchange") as ExchangeWindow).close()
+	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
+	_close_wilderness_site_if_open()
+	if hud != null and hud.is_any_overlay_open():
+		hud.close_all_overlays()
+	if hud_orchestrator != null:
+		hud_orchestrator.close_screens()
+		if hud_orchestrator.is_codex_open():
+			hud_orchestrator.close_codex()
+		if hud_orchestrator.is_notice_board_open():
+			hud_orchestrator.close_notice_board()
+		if hud_orchestrator.is_atlas_open():
+			hud_orchestrator.close_atlas()
+	sync_modal_input_state(true)
 
 
 var _in_save := false                    # a save is being taken: what the fall brings asks for none of its own
@@ -2586,26 +2609,11 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 	if aim_hud != null and is_instance_valid(aim_hud):
 		aim_hud.set_suppressed(any_modal or (hud_orchestrator != null and hud_orchestrator.is_hud_suppressed()))
 
-	# The cursor: one reason per open modal, held on the slot's MouseCaptureOwner. It is the only thing
-	# that writes the OS cursor; `recapture_mouse` is kept for callers and no longer needed (closing the
-	# last modal recaptures by itself).
+	# The cursor is free for whoever holds the keys above, and for any window that shows: its owner sees to it
+	# (MouseCaptureOwner), and no page is named for it here. `recapture_mouse` is kept for callers and no longer needed.
 	var mo := MouseCaptureOwner.of(self, local_slot)
 	if mo != null:
 		mo.os_writes_enabled = not is_automated_mode()
-		mo.set_reason(&"pause", self, pause_open)
-		mo.set_reason(&"exchange", self, exchange_open)
-		mo.set_reason(&"valley_overlay", self, valley_overlay_open)
-		mo.set_reason(&"station", self, station_open)
-		mo.set_reason(&"road_encounter", self, encounter_open)
-		mo.set_reason(&"wilderness_site", self, wild_open)
-		mo.set_reason(&"photo", self, photo_open)
-		mo.set_reason(&"codex", self, codex_open)
-		mo.set_reason(&"notice_board", self, notice_open)
-		mo.set_reason(&"atlas", self, atlas_open)
-		mo.set_reason(&"screen", self, hud_orchestrator != null and hud_orchestrator.is_screens_open())
-		mo.set_reason(&"console", self, hud_orchestrator != null and hud_orchestrator.is_dev_console_open())
-		mo.set_reason(&"dialogue", self, talk_open)
-		mo.set_reason(&"road_choice", self, choice_open)
 
 
 func _close_activity_station_if_open() -> void:
@@ -3606,8 +3614,10 @@ func action_rest_tavern() -> Dictionary:
 			hud.show_toast(fighting)
 		return {"ok": false, "error": "fight"}
 	var rests_before := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
-	session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
-	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
+	var hall := FlagonHall.of(self)
+	if not (hall.has_rooms() and hall.has_key()):               # Marta gave him the key before: the night is paid for
+		session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1, quiet = hall.has_rooms()})
+	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8, inn_id = &"sunken_flagon"})
 	session.surfaces.flush()
 	var rests_after := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	if rests_after <= rests_before:  # cloud X: no room was paid for, so no night passed; say so instead of a sleep
@@ -3620,10 +3630,11 @@ func action_rest_tavern() -> Dictionary:
 
 
 func _wake_at_tavern(rests_before: int, out: Dictionary) -> void:
+	FlagonHall.of(self).wake_in_his_room()
 	ValleyNeeds.of(self).after_sleep(local_slot, rests_before)  # lane N needs: the night drained as sleep, then rested
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
-		var bed := RealmLawLife.bed_line(self)   # cloud U laws: guest right, by name
+		var bed := RealmLawLife.bed_line(self) if not FlagonHall.of(self).has_rooms() else ""   # cloud U laws: guest right, by name
 		hud.show_toast(ScreenWords.w("valley.living.you_take_a_room_for_the_night") + (" " + bed if bed != "" else ""))
 	out.merge(request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, ScreenWords.w("valley.living.tavern_rest", {"session": session.settlement_name()}), true))
 
@@ -3778,6 +3789,7 @@ func interact_forward() -> Vector3:
 	return Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)) if player_actor != null else Vector3.FORWARD
 
 
+static var planted_second_search := false  # tests only: a talk is looked for again by his body, as before
 static var planted_feet_look := false      # tests only: the key goes by his feet, as before
 
 
@@ -3968,7 +3980,11 @@ func _cands_people(pos: Vector3, fwd: Vector3) -> Array:
 		if keeper == 0:
 			# Round ten: a stall nobody keeps (night, the evening at the Flagon, its keeper about the square) says so.
 			var shut := dp.shut_stall_near(pos)
-			if shut >= 0:
+			var behind := dp.keeper_behind(shut) if shut >= 0 else 0
+			if behind != 0:                    # kept, and he stands a step before the counter
+				out.append({"id": "deeds:stall:%d" % behind, "kind": "deeds_stall", "ref": behind,
+					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true})
+			elif shut >= 0:
 				out.append({"id": "deeds:stall_shut:%d" % shut, "kind": "deeds_stall_shut", "ref": shut,
 					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true,
 					# It only says "closed": anything that answers goes first, but not somebody at his elbow when he looks at the stall.
@@ -3982,7 +3998,16 @@ func _cands_offered(out: Array) -> Array:
 	if ThemeTown.on():                               # B5: a theme with a town of its own names what is offered in it
 		out = out.filter(func(c: Dictionary) -> bool: return ThemeTown.offers(String(c["id"])) \
 			and not (tsites != null and String(c["kind"]) == "talk" and tsites.keeps(String(c.get("key", "")))))
+	if not planted_bout_first and out.any(_has_to_say):      # Ser Aldric in his yard: first what he has to say, then a bout
+		out = out.filter(func(c: Dictionary) -> bool: return String(c["id"]) != "combat:duelist_ser_aldric")
 	return out
+
+
+static var planted_bout_first := false     # tests: the bout goes before his words
+
+
+func _has_to_say(c: Dictionary) -> bool:
+	return String(c["kind"]) == "talk" and String(c.get("key", "")) == OrientationLine.ALDRIC and TalkScenes.of(session) != null and TalkScenes.of(session).speaks(local_slot, OrientationLine.ALDRIC)
 
 
 ## What E would do is worked out afresh once a day (the first asking after a midnight takes some 60 ms, the next 1):
@@ -4020,6 +4045,9 @@ var last_interact_target := {}
 ## the player's own spot), from the one rule the key acts by (key_use).
 func interact_prompt() -> String:
 	if _in_dungeon:
+		var someone := ValleyTalk.of(self).nearest(player_actor.global_position, interact_forward()) if player_actor != null else {}
+		if not someone.is_empty():
+			return ScreenWords.raw("talk.scene.answer" if ValleyTalk.of(self).first.calling(String(someone["key"])) != "" else "valley.living.talk_to", {"name": String(someone["name"])})
 		var lying := valley_gear.candidate(player_actor.global_position, interact_forward()) if valley_gear != null and player_actor != null else {}
 		return ScreenWords.raw("valley.living.take_up", {"name": String(lying["name"])}) if not lying.is_empty() else site_dungeon_prompt()
 	return ValleySeats.with_seat(self, ValleyThiefLife.with_steal(self, String(key_use().get("words", ""))))      # cloud X stealth: "[T] Lift something" beside it
@@ -4069,7 +4097,8 @@ func pick_words(t: Dictionary) -> String:
 				return ScreenWords.raw("valley.living.take_a_bed_at_the_inn") if String(sp.get("seller", "")) == "" else ScreenWords.raw("valley.living.ask_for_a_bed", {"seller": String(sp["seller"])})
 			return ScreenWords.raw("valley.living.trade") if String(sp.get("seller", "")) == "" else ScreenWords.raw("valley.living.trade_with", {"seller": String(sp["seller"])})
 		"talk", "settlement_talk":
-			return ScreenWords.raw("valley.living.talk_to", {"name": String(t.get("name", "them"))})
+			var calls: ResidentTalk = ValleyTalk.of(self) if String(t["kind"]) == "talk" else SettlementTalk.of(self)
+			return ScreenWords.raw("talk.scene.answer" if calls.first.calling(String(t.get("key", ""))) != "" else "valley.living.talk_to", {"name": String(t.get("name", "them"))})
 		"gear_heap":
 			return ScreenWords.raw("valley.living.take_up", {"name": String(t.get("name", ScreenWords.w("valley.living.your_things")))})
 		"beast_down":
@@ -4175,9 +4204,9 @@ func use_interact_target(t: Dictionary) -> bool:
 		"home_chest":
 			return valley_gear.open_chest(session.active_settlement_id) != null
 		"talk":
-			return ValleyTalk.of(self).interact_from_player()     # the same resident: the candidate came from its nearest()
+			return planted_second_search and ValleyTalk.of(self).interact_from_player() or not planted_second_search and ValleyTalk.of(self).use_key(String(t["key"]))
 		"settlement_talk":   # B1: a region settlement's resident (region on)
-			return not SettlementTalk.of(self).talk_to_key(String(t.get("key", ""))).is_empty()
+			return SettlementTalk.of(self).use_key(String(t["key"]))
 		"dungeon_mouth":
 			return SettlementEntrances.of(self).enter(t.rec as Dictionary)
 		"deeds_board":
@@ -4228,9 +4257,13 @@ func action_context_interact() -> void:
 	if player_actor == null or world == null or player_actor.is_down():     # (the HUD shows no prompt then)
 		return
 	var pos := player_actor.global_position
+	var read := hud.prompt_text() if hud != null else ""
+	var named := last_interact_target
 	if hud != null:
 		hud.ask_prompt_now()               # the words asked anew in the moment of the key
 	if _in_dungeon:
+		if ValleyTalk.of(self).is_open() or ValleyTalk.of(self).interact_from_player():      # somebody a story has put down here
+			return
 		if valley_gear != null and not valley_gear.candidate(pos, interact_forward()).is_empty():   # what he laid down below
 			valley_gear.take_heap(String(valley_gear.candidate(pos, interact_forward())["ref"]))
 		elif not site_dungeon_interact() and at_way_out(pos):  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
@@ -4244,7 +4277,7 @@ func action_context_interact() -> void:
 	if u.is_empty() or (hud != null and hud.prompt_is_manual() and hud.prompt_text() != String(u["words"])):
 		return
 	if u.has("pick"):
-		use_interact_target(u["pick"] as Dictionary)
+		use_interact_target(_as_read(u["pick"], named, read))
 		return
 	match u["act"] as StringName:
 		&"barrow":
@@ -4254,6 +4287,16 @@ func action_context_interact() -> void:
 			ValleyRest.of(self).ask_inn()  # lane N time (QA audit 1 item 8): the room is asked for on a card, by night only
 		&"forge":
 			action_forge_ask()     # lane X: once a day; the hours and the pay are asked on a card (SP S16)
+
+
+## What he read acts: he pressed on "Talk to Marta", and somebody who steps between in that very moment does not take her place,
+## as long as she is still in reach.
+func _as_read(pick: Dictionary, named: Dictionary, read: String) -> Dictionary:
+	if not (String(named.get("kind", "")) in ["talk", "settlement_talk"]) or not (String(pick["kind"]) in ["talk", "settlement_talk"]) or named["id"] == pick["id"] \
+			or not read.contains(pick_words(named)):
+		return pick
+	var talk: ResidentTalk = ValleyTalk.of(self) if String(named["kind"]) == "talk" else SettlementTalk.of(self)
+	return named if talk.reaches(String(named["key"]), player_actor.global_position) else pick
 
 
 ## E at the forge: six hours are never taken unasked. A card says the hours, the pay and when he is done; the yes is
@@ -5035,7 +5078,7 @@ const STAFF_BLOW_HALF_ARC_COS := 0.7071
 
 ## Whether the lesson on the straw men is open (CombatEncounters.pupil_fn).
 func _at_the_straw() -> bool:
-	return ValleyOrientation.of(self).step_now() == "straw"
+	return ValleyOrientation.of(self).at_the_straw()
 
 
 func staff_blow_wanted(heavy: bool) -> bool:
@@ -5100,16 +5143,43 @@ func _note_press(fsm: ActionFSM, dt: float) -> void:
 	if fsm.swing_id != _press_id:
 		_press_id = fsm.swing_id
 		_press_t = 0.0
+		_press_turned = false
 		var ray := _player_aim_ray()
 		_press_lens = (ray["origin"] as Vector3) - player_actor.global_position
 		_press_fwd = (ray["forward"] as Vector3).normalized()
 		_press_hand = _hand_turn()
-	elif fsm.charging and _throwing_now() and (_press_t >= QUICK_SHOT_S or player_ctrl == null or player_ctrl.view == &"fp"):
+	elif fsm.charging and _throwing_now():
 		var now := _player_aim_ray()
-		_press_lens = (now["origin"] as Vector3) - player_actor.global_position
-		_press_fwd = (now["forward"] as Vector3).normalized()
-		_press_hand = _hand_turn()
+		if _press_t >= QUICK_SHOT_S or player_ctrl == null or player_ctrl.view == &"fp" or _aims_again(now):
+			_press_lens = (now["origin"] as Vector3) - player_actor.global_position
+			_press_fwd = (now["forward"] as Vector3).normalized()
+			_press_hand = _hand_turn()
 	_press_t += dt
+
+
+## He has laid the crosshair on again while he holds the throw back: it goes by that look, however soon he lets go. So it is as long
+## as the crosshair lies on somebody (from afar the lens's slide is two degrees and no more), and from his first real turn on.
+## (Let go before half a second was over it went by his look at the press, which the lens had since left, and by his own
+## correction on top of it: past a man who stood still, SK's PH17.)
+var _press_turned := false
+static var planted_first_look := false      # tests only: as it was
+
+func _aims_again(now: Dictionary) -> bool:
+	if planted_first_look:
+		return false
+	_press_turned = _press_turned or rad_to_deg((_hand_turn() - _press_hand).length()) >= QUICK_SHOT_TURN_DEG
+	return _press_turned or _on_somebody(now)
+
+
+## Does the crosshair lie on a body, a townsman's or a beast's too?
+func _on_somebody(ray: Dictionary) -> bool:
+	if not player_actor.is_inside_tree():
+		return false
+	var origin: Vector3 = ray["origin"]
+	var fwd := (ray["forward"] as Vector3).normalized()
+	var chest := player_actor.global_position + Vector3(0.0, 1.20, 0.0)
+	var ap := AimSolver.aim_point(player_actor.get_world_3d().direct_space_state, origin, fwd, _player_shot_exclude(), chest)
+	return _is_body(ap["collider"]) or not _bare_body_on(origin + fwd * maxf(0.0, (chest - origin).dot(fwd)), ap["point"]).is_empty()
 
 
 func _throwing_now() -> bool:
@@ -6514,7 +6584,7 @@ func _on_spar_completed(spar_info: Dictionary) -> void:
 	var how := String(spar_info.get("result", "player_victory"))
 	if how != "player_victory":
 		_bout_lost = how == "hero_down"
-		if hud != null:
+		if hud != null and how != "lesson":           # his own words end that one
 			hud.show_toast({"hero_down": ScreenWords.w("valley.living.ser_aldric_steps_back_and"),
 				"time": ScreenWords.w("valley.living.ser_aldric_lowers_his_blade"),
 				"left": ScreenWords.w("valley.living.ser_aldric_lets_you_go_another")}.get(how, ""))

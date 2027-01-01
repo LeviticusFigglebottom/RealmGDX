@@ -208,5 +208,43 @@ func _go() -> void:
 		back += 1 if (g2 as GeometryInstance3D).layers != 0 else 0
 	ok(back > 0, "F1 and the figure is drawn again afterwards", "%d parts" % back)
 	ok(root.get_viewport().get_camera_3d() == pc.cam, "F1 the player's own view comes back when the conversation closes", "%s panel %s" % [root.get_viewport().get_camera_3d(), sc.panel.visible])
+
+	# F8: somebody on his way stops for a talk, is sent nowhere during it, and goes on after it
+	var way := Vector3.ZERO
+	var free_m := 0.0
+	for i in 16:                                       # the way with the most room from where he stands
+		var dir := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 16.0)
+		var feet := harl.global_position + Vector3(0.0, 0.4, 0.0)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(feet, feet + dir * 6.0, 1))
+		var m := 6.0 if hit.is_empty() else feet.distance_to(hit["position"])
+		if m > free_m:
+			free_m = m
+			way = dir
+	var start := harl.global_position
+	var walked := []
+	var goes_on := 0.0
+	for planted: bool in [true, false]:
+		harl.get_script().planted_walks_on = planted
+		harl.global_position = start
+		harl.call(&"_stand_off_bench")
+		harl.set(&"walk_to", start + way * (free_m - 0.5))
+		harl.set(&"walk_then", &"stand")
+		a.global_position = start - way * 1.6 + Vector3.UP * 0.1
+		a.velocity = Vector3.ZERO
+		b.teleported(a)
+		harl.set(&"talk_to", a)
+		harl.set(&"mode", &"walk")
+		await frames(45)
+		b.refresh_schedule(false)
+		await frames(15)
+		walked.append(snappedf(harl.global_position.distance_to(start), 0.01))
+		if not planted:
+			var stood := harl.global_position
+			harl.set(&"talk_to", null)
+			await frames(60)
+			goes_on = harl.global_position.distance_to(stood)
+	harl.get_script().planted_walks_on = false
+	ok(float(walked[1]) < 0.3 and goes_on > 0.4, "F8 spoken to on his way he stops, and goes on when the talk is over", "%s then %.2f m of %.1f free, mode %s" % [walked, goes_on, free_m, harl.get(&"mode")])
+	ok(float(walked[0]) > 0.75, "F8 planted: without it he walks out of the picture", str(walked))
 	print("FOLLOW-UPS %s %d/%d" % ["PASS" if fails == 0 else "FAIL", checks - fails, checks])
 	quit(fails)

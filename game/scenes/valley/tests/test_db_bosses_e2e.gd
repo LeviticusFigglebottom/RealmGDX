@@ -12,6 +12,7 @@ extends SceneTree
 ##   BE5  it falls: slain in the save for everyone, its name in the deed history (a named boss), the slain line said
 ##   BE6  another site, another way out: its ending point prompts and, taken, is saved (boss_end), the boss leaves the
 ##        fight, the deed history keeps it; rebuilt, the level fields no boss
+##   BE10 the world's books (codex, roll of slain lords) are opened behind the card of the stair to him, not when he falls
 ## The hero is kept on his feet between blows (the fight's numbers are BU's; this is the path). [NEEDS PC GPU REVIEW]
 ## godot --headless --path game --script res://scenes/valley/tests/test_db_bosses_e2e.gd
 
@@ -313,6 +314,15 @@ func _fight_site(e: Dictionary) -> void:
 	_ok(entered and down, "BE1 into slot %d by the mouth's key and down to the boss's level %d (%s, %s)" % [slot, int(c.level), String(c.name), String(sd.state(slot).plan.kind) if entered else ""])
 	if not down:
 		return
+	# BE10: the codex and the roll of slain lords are made behind the stair's card, not in the frame of his fall (a second and more)
+	var books: Array = [lv.session.codex, lv.session.boss_sim]
+	lv.session.codex = null
+	var asked := not SiteDescent._books_open(lv, sd, slot, int(c.level))
+	SiteDescent.planted_books_late = true
+	var late := SiteDescent._books_open(lv, sd, slot, int(c.level))
+	SiteDescent.planted_books_late = false
+	lv.session.codex = books[0]
+	_ok(books[0] != null and books[1] != null and asked and late, "BE10 the world's books lie open before he meets a lord (without them the stair asks for them: %s; planted, it does not: %s)" % [asked, late])
 	var live := _live(slot)
 	var how := survivor_first if survivor_first != "" else (await _learn(slot, live) if live != null else "")
 	var save := SiteDungeonSave.of(lv.session)
@@ -460,6 +470,7 @@ func _fight_site(e: Dictionary) -> void:
 		for b: Dictionary in sim.list_bosses():
 			if String(b.get("live_key", "")) == "site:" + sid:
 				simb = b
+	_ok(simb.is_empty() or not (str(simb) + str(sim.deed_log)).contains("Traveller 0"), "BE5 the news of his fall names the hero, not his seat at the table")
 	var relic := lv.session.deed_history.filter(func(h: Dictionary) -> bool: return String(h.get("deed_kind", "")) == "site_dungeon_boss_relic" and String(h.get("site_id", "")) == sid)
 	var led: ItemLedger = lv.session.m9_world.item_ledger if lv.session.m9_world != null else null
 	var item: ItemModel = led.get_item(lv.local_slot, int(relic[0].relic_item_id)) if led != null and not relic.is_empty() else null

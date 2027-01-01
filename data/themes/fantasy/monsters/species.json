@@ -1201,6 +1201,34 @@
     "Stone men in the old hall, and nobody ever carved them. Leave it be."
    ]
   },
+  "blight_pod": {
+   "name": "Blight Pod",
+   "plural": "Blight Pods",
+   "collective": "bed",
+   "blurb": "Shut it is leather. Lit it is late.",
+   "rumours": [
+    "Where he has set one down, do not stand and look."
+   ]
+  },
+  "boss_blight_source": {
+   "name": "Source of the Blight",
+   "plural": "Sources of the Blight",
+   "collective": "hall",
+   "blurb": "He told them to stay in their houses, and went from door to door himself.",
+   "rumours": [
+    "The doctor still goes his round down there. Do not let him in."
+   ]
+  },
+  "boss_last_procession": {
+   "name": "The Last Procession",
+   "plural": "Last Processions",
+   "collective": "hall",
+   "blurb": "Four men swore to carry him to the end. Nobody told them where that was.",
+   "rumours": [
+    "You hear them before you see them: four men, and none of them in step.",
+    "They will not carry him past a fire."
+   ]
+  },
   "boss_cult_hierophant": {
    "name": "Cult Hierophant",
    "plural": "Cult Hierophants",

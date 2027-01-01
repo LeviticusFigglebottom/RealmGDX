@@ -148,12 +148,12 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	if tick >= 0 and DungeonWatch.kept(plan):
 		occ["occupants"] = DungeonWatch.away(occ.get("occupants", []) as Array, int(plan.get("seed", 1)) * 31 + level, tick)   # those out for food
 	var fielded := field_roster(occ.get("occupants", []), slain)
-	_lap(ms, "who stands")   # l10n: ok (a label of the measuring)
+	_lap(ms, "who stands")      # l10n: ok (a stopwatch's or a task's name, never shown)
 	var best_seed := (int(plan.get("seed", 1)) * 31 + level) & 0x7fffffff
 	var best_pre := DungeonBestiary.plan_data(built, reach, best_seed, fielded.roster) if not (fielded.roster as Array).is_empty() else {}
 	if not best_pre.is_empty():
 		best_pre["layout"] = layout_of(occ.get("occupants", []), slain, best_pre["monster_data"])
-	_lap(ms, "their ways")   # l10n: ok (a label of the measuring)
+	_lap(ms, "their ways")      # l10n: ok (a stopwatch's or a task's name, never shown)
 	var vol: VoxelVolume = built["volume"]
 	var sz := vol.get_size()
 	var off := local_off_of(sz)
@@ -395,7 +395,7 @@ func prefetch(slot: int, level := -1) -> bool:
 	var out: Array = [{}]
 	var task := WorkerThreadPool.add_task(func() -> void:
 		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain, delve, tick),
-		true, "site dungeon level")   # l10n: ok (a task's name in the profiler)
+		true, "site dungeon level")      # l10n: ok (a stopwatch's or a task's name, never shown)
 	jobs[lv] = {level = lv, plan = plan, task = task, out = out, slain = slain, steps = null, ctx = {}, ready = false}
 	return true
 
@@ -576,7 +576,7 @@ func mount(slot: int, root: Node3D, rel: Vector3, level := -1) -> Node3D:
 			_pending.erase(slot)
 		var t := Time.get_ticks_usec()
 		_commit(slot, root, rel, (job.out as Array)[0] as Dictionary, job.ctx as Dictionary)
-		_note("commit", t)
+		_note("commit", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
 		sync_blockers(slot)                 # what was opened since the worker began it
 	var st: Dictionary = slots.get(slot, {})
 	var n: Variant = st.get("node", null)
@@ -686,19 +686,19 @@ func _as_occupants(slot: int, n: Node3D, prep: Dictionary, ctx: Dictionary) -> v
 	best.delve = prep.get("delve", {})   # cloud DB: the setting's wits, damage and tells (DelveWits)
 	best.setup(prep.built, prep.reach, int(prep.best_seed), ValleyWorld.dungeon_origin(slot), prep.local_off, not (prep.get("meshes", []) as Array).is_empty(), prep.roster)
 	for what: String in best.took:
-		_note("occupants: " + what, Time.get_ticks_usec() - int(best.took[what]))   # l10n: ok (a label of the measuring)
-	_note("occupants: setup, all", t)   # l10n: ok (a label of the measuring)
+		_note("occupants: " + what, Time.get_ticks_usec() - int(best.took[what]))      # l10n: ok (a stopwatch's or a task's name, never shown)
+	_note("occupants: setup, all", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
 	t = Time.get_ticks_usec()
 	var here_plan: Dictionary = site_for_slot(slot).get("plan", {})
-	_note("occupants: the plan", t)   # l10n: ok (a label of the measuring)
+	_note("occupants: the plan", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
 	t = Time.get_ticks_usec()
 	DelveNumbers.dweller_band(best.occupants, int(here_plan.get("tier", 1)), "site_%s#0" % SiteDungeonSave.pack_key(DbBossBook.boss_pack(here_plan)))
 	DelveNumbers.sense_floor(best.occupants)    # cloud DB: a body without sight feels who stands by it
 	DelveNumbers.weapon_floor(best.occupants)   # cloud DB: a haunting feels steel a little (site_rules weapon_floor)
-	_note("occupants: numbers", t)   # l10n: ok (a label of the measuring)
+	_note("occupants: numbers", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
 	t = Time.get_ticks_usec()
 	SceneParts.seat(best, here_plan, prep.built)   # cloud DB: what they see and hear, and their part in a scene (SENSES.md)
-	_note("occupants: seats", t)   # l10n: ok (a label of the measuring)
+	_note("occupants: seats", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
 	best.set_meta(&"scene_fell", _on_site_hit.bind(slot))
 	best.light_here = _light()
 	if _tick() >= 0 and DungeonWatch.kept(here_plan):
@@ -712,12 +712,12 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 	var site := site_for_slot(slot)
 	var t := Time.get_ticks_usec()
 	unmount(slot)
-	_note("commit: the old one away", t)   # l10n: ok (a label of the measuring)
+	_note("commit: the old one away", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
 	t = Time.get_ticks_usec()
 	var n: Node3D = ctx.node
 	n.position = rel
 	root.add_child(n)
-	_note("commit: into the tree", t)   # l10n: ok (a label of the measuring)
+	_note("commit: into the tree", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
 	t = Time.get_ticks_usec()
 	var off: Vector3 = prep.local_off
 	var view: Variant = world.get(&"dungeon_view")
@@ -746,14 +746,14 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 		n.add_child(late)
 	if _light() != null:
 		_light().set_group("d%d" % slot, rule_lights(prep.lights, off, ValleyWorld.dungeon_origin(slot)))
-	_note("commit: riddles, ladders", t)   # l10n: ok (a label of the measuring)
+	_note("commit: riddles, ladders", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
 	t = Time.get_ticks_usec()
 	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
 	var boss := DbBossLive.make(self, slot, prep, site, ctx.bestiary, world.get(&"session"))
 	if boss != null:
 		n.add_child(boss)
 		slots[slot]["boss"] = boss
-	_note("commit: the lord", t)   # l10n: ok (a label of the measuring)
+	_note("commit: the lord", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
 	t = Time.get_ticks_usec()
 	var scenes := SiteScenes.make(prep, ctx.bestiary)       # who stood where, doing what, before he came
 	if scenes != null:
@@ -767,7 +767,7 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 	if posts != null:
 		slots[slot]["posts"] = posts
 		n.add_child(posts)
-	_note("commit: scenes, things, posts", t)   # l10n: ok (a label of the measuring)
+	_note("commit: scenes, things, posts", t)      # l10n: ok (a stopwatch's or a task's name, never shown)
 
 
 ## What the lens lets go whole when it stands before him: the pillars and the things of the puzzles, with what hangs on them.

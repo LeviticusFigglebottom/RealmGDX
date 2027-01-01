@@ -50,6 +50,7 @@ const DUNGEON_PORTAL_VOX := Vector3i(600, GROUND_Y + 1, 664)
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _FallNetT := preload("res://actors/player/fall_net.gd")
+const FlagonUpper := preload("res://world/grammar/flagon_upper.gd")
 const _WaterStyleT := preload("res://rendering/water_style.gd")
 const _LandscapeBuilderT := preload("res://scenes/valley/valley_landscape_builder.gd")
 const _PropMatsT := preload("res://world/foliage/organic_prop_materials.gd")
@@ -2554,6 +2555,10 @@ func settled_at_barrow(pos: Vector3) -> Vector3:
 ## and he would be in the earth or hang in the air. Then the nearest place to stand, two metres off at most. A swimmer swims on.
 ## Only for a save from an older ground (ValleySession.GROUND_REV).
 func settled(pos: Vector3) -> Vector3:
+	if session != null and session.loft_gone and pos.is_finite():
+		var down := _from_the_loft(pos)
+		if down != pos:
+			return down
 	if region != null and pos.is_finite() and not in_dungeon(pos) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z)):
 		return _settled_in_country(pos)
 	if not from_older_ground() or landscape == null or in_dungeon(pos):
@@ -2583,6 +2588,22 @@ const COUNTRY_LOOK_M := 24.0              # so far round a place in the country 
 ## `settled` for the open country, whose shape has a number of its own (RegionDesign.VERSION, ValleySession.saved_country_shape). Where the
 ## ground is no longer what it was, he is stood on it as it is now: never in the earth, in the air, in deep water or in a hollow
 ## his horse has no way out of. A swimmer swims on.
+## A place in the loft the hall had before its upper floor, on the landing there is now; any other place as it is.
+func _from_the_loft(pos: Vector3) -> Vector3:
+	if landscape == null or landscape.site_plan == null:
+		return pos
+	for st: Dictionary in landscape.site_plan.sites:
+		if String(st["type"]) != "tavern_hall":  # theme-lint: ok (a key: the kind of building or piece)
+			continue
+		var at: Vector2 = st["pos"]
+		var y := float(st["y"]) if st.has("y") else landscape.voxel_field.height_at(at.x, at.y)
+		var xf := Transform3D(Basis(Vector3.UP, float(int(st["rot"])) * PI * 0.5), Vector3(at.x, y, at.y))
+		var here := xf.affine_inverse() * pos
+		var there := FlagonUpper.on_the_landing(here)
+		return pos if there == here else xf * there
+	return pos
+
+
 func _settled_in_country(pos: Vector3) -> Vector3:
 	var d: RegionDesign = region.design
 	if session == null or not d.moved_since(pos.x, pos.z, session.saved_country_shape):

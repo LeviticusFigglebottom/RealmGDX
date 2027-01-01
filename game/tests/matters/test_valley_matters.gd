@@ -372,7 +372,8 @@ func _run_two() -> void:
 				open_line = String(l["text"])
 		talk.choose("matters:folk")
 		var fl: Array = talk.last_response.get("lines", [])
-		folk = String((fl[0] as Dictionary)["text"]) if not fl.is_empty() else ""
+		if folk == "":          # the first one asked tells it whole; who comes after takes it as known (VM40)
+			folk = String((fl[0] as Dictionary)["text"]) if not fl.is_empty() else ""
 		talk.close()
 	_ok("VM13", near and off > 0.0 and off < 9.0 and open_line.to_lower().contains("the stall toll") and folk.contains("toll") and folk.contains("I hold with"), "they have it out near where he is; anyone he asks says who, over what, and whom they side with", ["%.1f m" % off, near, state13, open_line, folk, others])
 	# VM38: where the paper is, and a second answer that goes further; the row has a number key
@@ -393,6 +394,21 @@ func _run_two() -> void:
 	_ok("VM38", String(about1[1]).contains("The paper is here") and String(about1[1]).contains("ask 3 people") and not String(about2[1]).contains("The realm's council is to vote") and String(about2[1]).contains("would sign for Torwald") and String(about2[1]).contains("hall's door")
 		and String(folk1[1]).contains("carries a paper for names") and folk2[1] != folk1[1] and not String(folk2[1]).contains("The realm's council is to vote") and String(folk2[1]).contains("carries a paper for names")
 		and [about1, about2, folk1, folk2].all(func(r: Array) -> bool: return int(r[0]) >= 0 and int(r[0]) < 5) and int(about1[2]) >= 0 and int(about1[2]) < 5, "asked, they say where the paper is and what to do with it; asked again, more; by a number key", [about1, about2, folk1, folk2])
+
+	# VM40: the tale is told whole once a day; the next ones asked say in their own words whom they hold with. PLANTED: everybody tells it.
+	var tale: Array = []
+	for planted: bool in [false, true]:
+		ValleyMatters.planted_one_tale = planted
+		var said: Array = []
+		for k: String in ["odile_vane", "edyth_barrow", "marta_quillfeather"]:
+			if said.is_empty():
+				vm._asked_of.clear()
+			said.append(String((hear.call(k, "matters:folk") as Array)[1]))
+		tale.append(said)
+	ValleyMatters.planted_one_tale = false
+	var whole := func(t: String) -> bool: return t.contains("The realm's council is to vote")
+	_ok("VM40", whole.call(tale[0][0]) and not whole.call(tale[0][1]) and not whole.call(tale[0][2]) and tale[0][1] != tale[0][2] and String(tale[0][2]).length() > 8
+		and (tale[1] as Array).all(whole), "the first one asked tells it whole, the next two whom they hold with; PLANTED: everybody tells it again", tale)
 
 	# VM39: a keeper who is a side is spoken to from the stall's own card; planted: one who is none has no such row
 	var dp: ValleyDeedsPresenter = v._deeds_presenter()

@@ -358,6 +358,18 @@ static func of_body(what: String, creature: String) -> Dictionary:
 	return v if v is Dictionary else {}
 
 
+## A name and an epithet are drawn apart and said together: no word of weight may stand in both ("Physician Ibb Tansley the Black Physician").
+static func said_twice(id: String, names: Array, epithets: Array) -> Array[String]:
+	var errs: Array[String] = []
+	for n: Variant in names:
+		var words := Array(String(n).to_lower().split(" ")).filter(func(w: String) -> bool: return w.length() > 3)
+		for e: Variant in epithets:
+			for w: String in String(e).to_lower().split(" "):
+				if words.has(w):
+					errs.append("%s:said_twice:%s %s" % [id, String(n), String(e)])
+	return errs
+
+
 # ------------------------------------------------------------------ lint
 
 ## Every fault in the boss data `D` and its theme text `T` (empty = sound). `species`: the monster species ids that
@@ -539,6 +551,7 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 			errs.append("%s:named_without_names" % id)
 		if not id.ends_with("@hall"):
 			errs.append_array(namesakes(id, tx.get("names", [])))
+			errs.append_array(said_twice(id, tx.get("names", []), tx.get("epithets", [])))
 		for s: Variant in from:
 			if String((tx.get("weakness", {}) as Dictionary).get(String(s), "")) == "":
 				errs.append("%s:text_no_weakness_line:%s" % [id, String(s)])

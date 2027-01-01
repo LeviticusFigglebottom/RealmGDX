@@ -498,7 +498,7 @@ func step() -> void:
 			return
 		if bool(rec.get("unaware", false)) and not bool(rec.awake):
 			return                                 # he came round behind him (SitePostsLive): met when he is noticed, or strikes
-		if event != null and event.holds(who) and int(rec.hurt_by_slot) < 0:      # (robbed or struck from afar he waits for nobody: DungeonBestiary.rouse_keeper)
+		if event != null and event.holds(who) and (planted_robbed or int(rec.hurt_by_slot) < 0):      # (whose hoard was opened, DungeonBestiary.rouse_keeper, waits for nobody to come near)
 			return
 		engaged = true
 		_rise(rec, (who.actor as Node3D).global_position)
@@ -782,6 +782,8 @@ func _gaze_off(rec: Dictionary) -> void:
 	_gaze_at = -1.0
 	rec.erase("gaze_until")
 
+
+static var planted_robbed := false       # tests only: he lets himself be robbed where he lies, as before
 
 func _nearest_row(rec: Dictionary) -> Dictionary:
 	var me := best.cell_to_world(rec.cell)
