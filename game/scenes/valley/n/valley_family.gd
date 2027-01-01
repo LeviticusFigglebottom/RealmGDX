@@ -1320,16 +1320,35 @@ func succeed_on_death(slot: int, heir_id := "") -> void:
 		stand_at_home(slot)
 
 
-## Before the Flagon's door, whole and on their feet.
+## Before the door of the home town's inn (HomePlace), or the Flagon's where home is the basin; whole and on their feet.
 func stand_at_home(slot: int) -> void:
 	var a := _actor(slot)
 	if a == null:
+		return
+	var there := home_door()
+	if not there.is_empty():
+		a.revive(there["at"], float(there["yaw"]))
+		world.teleport_player(a, there["at"])
 		return
 	var e := FlagonDoor.of(host).entry()
 	var at: Vector3 = (e["outside"] as Vector3) if not e.is_empty() else a.global_position
 	a.revive(at + Vector3(0, 0.1, 0), float(e.get("yaw_out", a.rotation.y)) if not e.is_empty() else a.rotation.y)
 	if world != null:
 		world.teleport_player(a, at + Vector3(0, 0.1, 0))
+
+
+## {at, yaw} a step before the inn of the town that is his home, its square where it has none; {} while home is the basin.
+func home_door() -> Dictionary:
+	var s := _session()
+	if HomePlace.id_of(s) == "" or not (world is ValleyWorld) or (world as ValleyWorld).region == null:
+		return {}
+	var h := HomePlace.of(s, (world as ValleyWorld).region.design)
+	if String(h["kind"]) == "basin":
+		return {}
+	var pl: Dictionary = (h["places"] as Dictionary).get("inn", h["places"]["square"])
+	var out: Vector2 = pl["dir"]
+	var p: Vector2 = (pl["door"] as Vector2) + out * 1.6
+	return {"at": Vector3(p.x, (world as ValleyWorld).ground_y_at(p.x, p.y) + 0.1, p.y), "yaw": atan2(out.x, out.y)}
 
 
 # ------------------------------------------------------------------ pets

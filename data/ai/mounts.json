@@ -110,12 +110,12 @@
     "town_m": 45.0, "slowest": 0.75,
     "effects": {"lean": {"speed": 0.95}, "hungry": {"speed": 0.85, "drain": 1.15}, "worn": {"speed": 0.96}, "gone": {"speed": 0.88, "drain": 1.15}},
     "words": {
-      "lean": "Bramble looks lean. She has had little to eat where you left her.",
-      "hungry": "Bramble is hungry. She paws the ground and will not hurry.",
-      "will_go": "Bramble keeps looking down the road to Harrow's Stable. If nobody feeds her, she will go home.",
-      "went_home": "Bramble has walked home to Harrow's Stable. Maud has put her in her stall and fed her.",
-      "worn": "One of Bramble's shoes is loose. The farrier's lad at Harrow's Stable fits new ones.",
-      "gone": "Bramble has cast a shoe. She goes short on the road until she is shod.",
+      "lean": "{name} looks lean. She has had little to eat where you left her.",
+      "hungry": "{name} is hungry. She paws the ground and will not hurry.",
+      "will_go": "{name} keeps looking down the road to {yard}. If nobody feeds her, she will go home.",
+      "went_home": "{name} has walked home to Harrow's Stable. Maud has put her in her stall and fed her.",
+      "went_home_town": "{name} has walked home to {town}. She stands by {house}, and they have fed her there.", "by_stable": "the stable", "by_inn": "the inn", "by_square": "the square", "yard": "Harrow's Stable", "yard_town": "{town}", "yard_any": "any town's stable", "worn": "One of {name}'s shoes is loose. The farrier's lad at {yard} fits new ones.",
+      "gone": "{name} has cast a shoe. She goes short on the road until she is shod.",
       "tag_lean": "lean", "tag_hungry": "hungry", "tag_worn": "loose shoe", "tag_gone": "cast shoe",
       "fact_belly": "{name}", "fact_shoes": "Shoes", "fact_slate": "Maud's slate",
       "v_": "well fed", "v_lean": "lean", "v_hungry": "hungry", "s_": "sound", "s_worn": "worn", "s_gone": "one is cast",
@@ -125,7 +125,7 @@
       "settled": "Maud wipes the slate with her sleeve. \"{price}. Square.\"",
       "settled_part": "Maud takes {price} and leaves {left} on the slate. \"It'll keep. So will she.\"",
       "slate_full": "\"The slate's full, friend. She gets hay till it's wiped, and hay alone won't keep her up.\"",
-      "boy": "A stall boy fed Bramble while she stood in town: {price}.",
+      "boy": "A stall boy fed {name} while she stood in town: {price}.",
       "keep": "In town she eats from a stall or your own grain; out on the grass she costs you nothing."
     }
   },

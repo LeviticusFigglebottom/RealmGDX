@@ -187,12 +187,12 @@ static func tick(vm: ValleyMounts, slot: int, hid: String, hb: HorseBody) -> voi
 	if (f["to"] as Array).is_empty():
 		vm.stall_again(slot, hid)
 	else:
-		_stand_by(vm, hb, Vector3(float(f["to"][0]), float(f["to"][1]), float(f["to"][2])) / 100.0)
+		stand_by(vm, hb, Vector3(float(f["to"][0]), float(f["to"][1]), float(f["to"][2])) / 100.0)
 	vm._keep_tell(slot, hid, word("brought", nm))
 
 
 ## Before the house she was ordered to: the nearest clear ground round its door, out of the way of who knocks there.
-static func _stand_by(vm: ValleyMounts, hb: HorseBody, door: Vector3) -> void:
+static func stand_by(vm: ValleyMounts, hb: HorseBody, door: Vector3) -> void:
 	vm.show_horse(hb, true)
 	hb.mode = &"idle"
 	for r: float in [5.0, 6.5, 8.0, 10.0, 12.0]:

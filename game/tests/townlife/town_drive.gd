@@ -111,6 +111,12 @@ func boot(experience_id := "", seed_val := 11, knobs: Dictionary = {}) -> Dictio
 		knobs = knobs.duplicate()
 		knobs.erase("preset")
 		await frames(2)
+	if knobs.has("start.place"):   # the place to begin in, as its button on the page "Where you begin" says it
+		menu.choose_start_place(String(knobs["start.place"]))
+		info["place"] = menu.start_place()
+		knobs = knobs.duplicate()
+		knobs.erase("start.place")
+		await frames(2)
 	if not knobs.is_empty():
 		var sc: Object = menu.get("schema_config")
 		for k: String in knobs.keys():

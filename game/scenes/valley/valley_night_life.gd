@@ -19,6 +19,7 @@ const LED_BEHIND_M := 1.3
 ## Tests only (test_life_curfew, the planted fault): true makes the watch look past the curfew, as before.
 static var planted_stale_door := false      # tests: the watchman's body is taken to be where he was last seen
 static var planted_blind_watch := false
+static var planted_anywhere := false      # tests: the night's affair begins in any town, with Belorgard's sleepers, as until 1 January
 
 ## What the watch's pursuit asks for: the guard who is after the slot (ValleyDeeds.arrest_goal's shape).
 class Errand extends RefCounted:
@@ -616,6 +617,8 @@ func _maybe_begin(lv: Node) -> void:
 	if mode != "" or not (h >= int(ValleyNight.cfg("affair", "from_hour", 22)) or h < int(ValleyNight.cfg("affair", "until_hour", 4))) or not _abroad(lv) \
 			or bool(lv.call(&"_is_any_modal_open")) or not ValleyNight.affair_tonight(s, t):
 		return
+	if law_of(lv).here_sid() != 0 and not planted_anywhere:
+		return                             # the sleepers are the basin's: in another town they set out for a fence they never saw, and the night's affair was spent
 	var dp := _dp(lv)
 	var p := _pos(lv)
 	var pl := ValleyLawLife.of(lv).places(lv)

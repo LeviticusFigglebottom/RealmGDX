@@ -146,7 +146,12 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 
 static func _strays(lv: Node, biz: Dictionary) -> Array:
 	var vm := ValleyHorseDealings.mounts(lv)
-	return ValleyHorseFetch.rows(vm, int(lv.get(&"local_slot")), biz["pos"]) if vm != null and biz["pos"] is Vector3 else []
+	if vm == null or not (biz["pos"] is Vector3):
+		return []
+	var out := ValleyHorseFetch.rows(vm, int(lv.get(&"local_slot")), biz["pos"])
+	if String(biz["kind"]) == "stable":                # lane N: and one that wants shoes is shod at any town's stable
+		out.append_array(vm.shoe_rows(int(lv.get(&"local_slot")), biz["pos"], true))
+	return out
 
 
 ## What the keeper says to a man the watch is asking for, over his greeting.
@@ -217,6 +222,9 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 		var slot := int(lv.get(&"local_slot"))
 		if vm == null or not (biz["pos"] is Vector3):
 			return {"ok": false, "text": ""}
+		if id.get_slice(":", 2) == "shoe":
+			var done := vm.shoe_horse(slot, id.get_slice(":", 3), biz["pos"])
+			return {"ok": bool(done["ok"]), "text": String(done["line"])}
 		var did := ValleyHorseFetch.pay(vm, slot) if id.get_slice(":", 2) == "fetchpay" else ValleyHorseFetch.send(vm, slot, id.get_slice(":", 3), biz["pos"], String(biz["name"]), false)
 		return {"ok": bool(did["ok"]), "text": String(did["line"])}
 	if String(r.get("opens", "")) in ValleyTownHouse.OPENS:
