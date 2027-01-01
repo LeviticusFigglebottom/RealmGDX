@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_first_evening_keys, test_extra_screens, 01:23 UTC. **What is not named here is free.**
 
+test_first_evening_keys: 15 of 15 on 515a8104, the first green whole since the old arrival card was seen to stay.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_first_evening_keys | 515a8104 | pass | 283 | 6.5 | 0 |
