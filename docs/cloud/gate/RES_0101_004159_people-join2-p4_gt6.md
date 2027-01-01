@@ -11,6 +11,10 @@ taken by GT6: suites test_evening_by_mouse, test_first_evening_keys, 00:42 UTC. 
 - FE3 "one place for the lens": it moved once in her talk, by 5 cm, right after her first row (scene:row:who). The test allows 5 cm. Known as a row that is red now and then (1 of 11 on 4904c836).
   The cure "whoever you talk with stays" (53f8b8fe91) is in this commit, so this move of 5.4 cm is not her walking off; the likelier thing is that one of the two still settles in the first moment of the talk (not proved).
 
+**Answer of the copy (second run, 14 of 15): FE2 is red again, FE3 is green [0, 0, 0].** So FE3 is the known now-and-then row, and **FE2 is steady and real: the opening's old card "A Warm Door Before the Holiday" ("Walk the room and listen to the tables") is still set when her talk ends**, while the line already says "Ask Ser Aldric about the crag."
+- Cause, read in the sources and not tried: the overlay's first beat `arrival_hearth` used to be covered by the task's own card in the inn. ea5f3dfbf1 ("the first line, Wilkin's Wagon, in place of The Road In") took both calls out of `inn_evening.gd` (`OrientationInteriorCard.tick` and `marta_spoke`), and nothing puts the old beat away now.
+- **ea5f3dfbf1 is in claude/cloud-z-p4 as well, so the build has the same card.** It is QUESTS' to say: put the beat away when he enters or when Marta's scene ends. If the card is wanted there, the row FE2 has to say so.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_evening_by_mouse | 81029ceb | **FAIL** rc=1 | 175 | 4.9 | 0 |
