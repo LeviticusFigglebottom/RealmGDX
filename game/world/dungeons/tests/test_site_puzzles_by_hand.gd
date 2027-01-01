@@ -533,6 +533,8 @@ func _played(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void
 							for c: Dictionary in z.get("clues", []):
 								print("    ROOM %s as built %s" % [c.room, str((on.rooms as Dictionary).get(String(c.room), {})).left(500)])
 					var read: Array = save.slot_state(0, p.site_id).get("clues_read", [])
+					for lv2: Variant in bot.mem:
+						print("    HE HAS level %s: read %s" % [str(lv2), str(((bot.mem[lv2] as Dictionary).read as Dictionary).keys().filter(func(k: Variant) -> bool: return str(k).contains("thing:") or str(k).contains("puzzle:")))])
 					print("    UNSOLVED %s: clues %s; read %s; told %s; was in %s" % [str(z).left(1600), str(z.get("clues", [])), str(read), str(SiteLive.told(z, read)),
 						str((z.get("clues", []) as Array).map(func(c: Dictionary) -> String: return "%s:%s" % [c.room, (bot.mem.get(int(c.level), {}) as Dictionary).get("visited", {}).has(String(c.room))]))])
 			print("    ended %s; %s" % [String(r.ended), "\n      ".join(PackedStringArray((r.notes as Array).map(func(x: Variant) -> String: return str(x).left(700))))])

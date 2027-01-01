@@ -1314,7 +1314,11 @@ func _read_s(sid: String) -> void:
 	(m.read as Dictionary)[sid] = true
 	if sid.begins_with("thing:"):                  # a stone cut for a puzzle, or the key of one
 		var th := sid.substr(6).split("/")
-		if not _work_thing(th[0], th[1], Vector2.ZERO).is_empty():
+		_thing_why = ""
+		var done := not _work_thing(th[0], th[1], Vector2.ZERO).is_empty()
+		if not done:
+			(out.notes as Array).append("thing not read: L%d %s (%s)" % [level, sid, _thing_why])
+		if done:
 			out.clues_read = int(out.clues_read) + 1
 			var home := int(SiteLive.puzzle_of(plan, th[0]).get("level", -1))
 			if th[1] == "key0" and mem.has(home):
@@ -1413,6 +1417,8 @@ func _work_by_hand(pid: String, pz: Dictionary) -> bool:
 
 ## Walks to where the key works thing `id` of puzzle `pid` and nothing else, looks at it and presses. {} when there is no such
 ## place. `side`: the side to stand on (what is pushed).
+var _thing_why := ""                          # why the last thing was not worked (for the notes)
+
 func _work_thing(pid: String, id: String, side: Vector2) -> Dictionary:
 	var st := sd.puzzle_stage(slot)
 	if st == null:
@@ -1435,12 +1441,15 @@ func _work_thing(pid: String, id: String, side: Vector2) -> Dictionary:
 			continue
 		near.append([absf(off.length() - 0.75) + 0.01 * float((fl.dist as Dictionary)[k]), k])
 	near.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]) or float(a[0]) == float(b[0]) and str(a[1]) < str(b[1]))
+	var other := {}
 	for row: Array in near:
 		var w := _world_of(_nodes[row[1]])
 		var look := at - w
 		look.y = 0.0
 		var u := sd.nearest_use(slot, w, pslot, false, look)
 		if String(u.get("id", "")) != "h|" + full:
+			other[String(u.get("id", "nothing"))] = int(other.get(String(u.get("id", "nothing")), 0)) + 1
+			_thing_why = "from %d places the key means %s" % [near.size(), str(other)]
 			continue
 		var trips := int(out.deaths) + int(out.retreats)
 		_walk_path(_path_to(fl, row[1]))
