@@ -1,4 +1,4 @@
-# Result 0101_094651_sk-after-a_gt8 (part, 1 to come, 10:37 UTC, by GT8)
+# Result 0101_094651_sk-after-a_gt8 (FINAL, 10:43 UTC, by GT8)
 - branch: claude/cloud-sk-after@64174805; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,7 @@
 | test_quest_where | PASS | 0 | 153 | 0 | 0 |
 | test_talk_menu | **FAIL** | 1 | 504 | 0 | 1 |
 | test_talk_scenes | PASS | 0 | 189 | 0 | 0 |
+| test_two_cards_a_door | PASS | 0 | 222 | 0 | 1 |
 
 **test_errands_walked** (rc=1, 459 s)
 ```
@@ -53,6 +54,11 @@ SUMMARY 0/0
 
 **test_talk_scenes** (rc=0, 189 s)
 ```
+```
+
+**test_two_cards_a_door** (rc=0, 222 s)
+```
+SUMMARY 4/4
 ```
 
 **Taken by GT8, 09:47 UTC: test_one_truth, test_first_evening_keys, test_first_evening_hall, test_talk_menu, test_talk_scenes, test_errands_walked, test_quest_where, test_two_cards_a_door.** What is not named here is free.
