@@ -13,6 +13,8 @@ Red:
 
 **test_whole_or_gone 29 of 29 and test_wall_camera 267 of 267: green. test_tight_camera 35 of 37:** TC1 twice, his face drawn with the lens at 0.49 m in the 1.5 m shaft, open and indoors, where 0.5 m is asked: one centimetre. It was green on 0a094f28, where his own eyes took over sooner.
 
+test_canopy_fade had not begun: superseded by 0101_000618_weapons-lens5-p8 (a0fb322f), GT6 too.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens_places [--fixed-fps 60] | eb8c436b | **FAIL** rc=5 | 365 | 5.3 | 0 |
