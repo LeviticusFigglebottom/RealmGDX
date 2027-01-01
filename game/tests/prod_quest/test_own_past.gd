@@ -197,6 +197,7 @@ func _one(drive: String) -> void:
 	if drive == "drive.debt":
 		_ok("OP4", not _ids(t).has(TalkScenes.ROW + "pay") or coin >= 120, "no row to pay with coppers he has not got", [coin, _ids(t)])
 		var regard := func() -> int: return int((v.session.deeds.ensure().call(&"rel", v.session.deeds.person_by_key(key), v.session.deeds.join_slot(s)) as Dictionary).get("opinion", 0))
+		v.session.deeds.ensure().call(&"set_rel", v.session.deeds.person_by_key(key), v.session.deeds.join_slot(s), 200, 150, 0)     # (she thinks well of him: what would be lost can be seen)
 		var before: int = regard.call()
 		t.choose(TalkScenes.ROW + "later")
 		_ok("OP4", regard.call() == before, "putting it off costs nothing", [before, regard.call()])
