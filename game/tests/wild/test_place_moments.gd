@@ -370,6 +370,10 @@ func _play(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 			print("  %s: nobody spoke of it on the first day" % kind)
 			await _days(p, 1)
 			said = await _town_talk(p, _pl(p), town, [String(r["heard"])] as Array[String])
+		if said == "":                                               # whose silence is it: does the town not know it, or did nobody get round to it?
+			var u: Dictionary = _pl(p).store(v).slot(int(v.local_slot))["used"]
+			print("  %s: the town would say today: %s; deeds kept: %s" % [kind, PlaceWord.heard(u, _pl(p).wp, _pl(p).told_rows(v), _pl(p)._news_towns(v), int(town["sid"]), ValleyPlaces.today(v)),
+				u.keys().filter(func(k: Variant) -> bool: return String(k).begins_with("did|") or String(k).begins_with("told"))])
 		_gate("PM6 " + kind, said != "", "the next town speaks of it", "%s: %s" % [town.get("name", "?"), said.left(160)])
 	else:
 		print("  PM6 %s: the town was not asked" % kind)
