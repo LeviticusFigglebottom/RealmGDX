@@ -1,4 +1,4 @@
-# Result 0101_061437_people-FR04-please-print-the-row-whole_gt4 (final)
+# Result 0101_061437_people-FR04-please-print-the-row-whole_gt4 (FINAL)
 - branch: claude/prod-people-p4-join; run on 18e1775b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
 
