@@ -58,6 +58,26 @@ ResidentTalk._process > TalkFirst.tick > TalkScenes.first_keys      363 ms each 
 
 **14:04 UTC, the first cure tried: `OwnLifeFacts.rows` kept for the Chronicle's minute brings the frame in that hall from 150 to 300 ms down to 40 to 60; the base has 13. Right, but not enough.** The siege's messenger sets out now and still comes too late. What is left in one look of `first_keys` is the life's own matter (`ValleyOwnLife._matter` > `ValleyQuestBoard.notices`, 43 ms) and `TalkScenes._rows` (24 ms). So the look itself wants to be cheaper: `first_keys` kept for the minute and until a scene changes. That is tried next. On SK's new 070e4a28 `own_life_facts.gd` and `talk_first.gd` are the same and `talk_scenes.gd` has changed in how a page is said (`_enter`, `_said`, `_page`, `_lines`), not in `first_keys` or `first_words`, so it should be as slow there (read, not measured).
 
+**14:07 UTC, PROVED: with both kept the hall is as quick as on the base.** The same 240 frames on 64174805, headless, a game beside:
+
+| | ms a frame |
+|---|---|
+| as it is | 84 to 260 |
+| `OwnLifeFacts.rows` kept for the Chronicle's minute | 38 to 88 |
+| and `TalkScenes.first_keys` kept for the minute and until a scene of his changes | **12 to 25** |
+| the base f6866677 | 13 |
+
+What stands in my copy for the second (key: slot, `chronicle.get_tick()`, `hash(_of(slot))`; asked anew when it differs):
+```
+func first_keys(slot: int) -> Dictionary:
+	var at := "%d|%d|%d" % [slot, tick, hash(_of(slot))]
+	if at != _keys_at:
+		_keys_at = at
+		_keys = _first_keys_now(slot)
+	return _keys
+```
+It is a trial, not a finished cure: whose word is due by something that changes within the minute, apart from the scenes, would be called a minute of the Chronicle later. test_siege_town with both runs now.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_falls_rim | 64174805 | pass | 120 | 4.9 | 0 |
