@@ -90,7 +90,7 @@
  },
  "journal": {
   "cause": "{who} spoke for {town} when it stood before its granary for bread, and {ruler} has {him} called before the bench for it. {asker} asked you to say a word for {him}. The whole town will be there.",
-  "cause_against": "{who} spoke for {town} when it stood before its granary for bread. {ruler} wants somebody who isn't from there to speak against {him}, and pays {wage} coppers for the day.",
+  "cause_against": "{who} spoke for {town} when it stood before its granary for bread. {ruler} wants somebody to speak against {him} who isn't of the watch, and pays {wage} coppers for the day.",
   "late": "If nobody comes, it's judged without anybody: a fine, or {he} is sent away.",
   "wit_ok": "{wit} is coming too.",
   "gain": "{who} won't forget it, and nor will {town}.",
@@ -130,7 +130,7 @@
  "row_hint": "Whoever spoke for the town when it stood before the granary",
  "row_wait": "Your own case comes first",
  "before_title": "The bench",
- "before": "The clerk has one name on the sheet. \"{who}. On {day}, at ten. Or it's {fine} coppers now, and nobody need get up for it. And if you saw {him} at it: {ruler} would sooner hear that from somebody who isn't from here. The day's paid.\"",
+ "before": "The clerk has one name on the sheet. \"{who}. On {day}, at ten. Or it's {fine} coppers now, and nobody need get up for it. And if you saw {him} at it: {ruler} would sooner hear that from you than from the watch. The day's paid.\"",
  "before_said": "The clerk looks you up on the sheet. \"You're down to speak against {him}. On {day}, at ten.\"",
  "row_fine": "Pay the fine",
  "hint_fine": "{fine} coppers. {who} stays at home, and it's over",

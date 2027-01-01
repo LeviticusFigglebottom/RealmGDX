@@ -14,9 +14,9 @@ extends "res://tests/pr/test_town_works.gd"
 ##   TR7 the way he takes (way=) by the key, and TR8 F5, F9 and what is said of it, as above
 ##   -- way=stand|clear: TR4 is the side he takes, in blows by the key (wants a place with a watch: a town)
 ##   -- way=word: TR4 is the word to the ruler instead: what the card promised is on the road
-##   godot --headless --path game --script res://tests/pr/test_town_riot.gd [-- only=laid|journey way=bread|word preset=dark_age seed=82; 31 for the sides]   (exit = failures)
+##   godot --headless --path game --script res://tests/pr/test_town_riot.gd [-- only=laid|journey way=bread|word preset=dark_age seed=15; 29 for the sides]   (exit = failures)
 
-var opt := {"only": "", "way": "bread", "preset": "dark_age", "seed": "82", "years": "50"}
+var opt := {"only": "", "way": "bread", "preset": "dark_age", "seed": "15", "years": "50"}
 
 
 func _go() -> void:

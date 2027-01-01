@@ -323,7 +323,7 @@ func word_of(lv: Node, here: int, at: Vector2, seed_n: int, key: String, name_: 
 		return line                                      # one at a time
 	for k: String in ["wit", "wit_name", "fear", "tried", "ok", "what", "broke"]:
 		b.erase(k)
-	b.merge({"id": str(int(c["id"])), "sid": str(int(c["sid"])), "state": "asked", "asker": name_.get_slice(" ", 0), "asker_key": key}, true)
+	b.merge({"id": str(int(c["id"])), "sid": str(int(c["sid"])), "state": "asked", "asker": name_ if here == _home(lv) else name_.get_slice(" ", 0), "asker_key": key}, true)
 	return line + " " + words(lv, c, String((doc()["why"] as Dictionary)[why_of(lv, c)]))
 
 
