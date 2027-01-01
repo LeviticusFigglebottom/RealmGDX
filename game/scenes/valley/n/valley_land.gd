@@ -1409,7 +1409,7 @@ func market_for(g: String, board_bp := -1, sid := 0) -> Dictionary:
 	var share := LandWorth.load_share(_session(), sid, g)
 	# (What the long carts pay well for that day is no want of the town's: it goes by the cartload, unless hunger has made it dearer still.)
 	var hauled := share < 1.0 and asks <= roundi(float((RoadDays.doc()["buys"] as Dictionary)["at"]) * 1.2 * float(BP)) and RoadDays.by_the_cart(sid, g, LandWorth.day_of(_session()))
-	return shown_dearth(want_steps(m, g) if in_want(g, board_bp) and not hauled else (load_steps(m, g, share) if share < 1.0 else m), g, asks, _band())
+	return shown_dearth(want_steps(m, g, asks) if in_want(g, board_bp) and not hauled else (load_steps(m, g, share) if share < 1.0 else m), g, asks, _band())
 
 
 ## The market's steps for `g`, both ways, at `share` of themselves.
@@ -1424,13 +1424,23 @@ static func load_steps(m: Dictionary, g: String, share: float) -> Dictionary:
 
 ## A town in want goes by short_glut_step_bp both ways: what he sells it stills the want, what he buys (or had bought before
 ## the want came) makes it dearer, by one step, so to and fro leads over the same prices.
-static func want_steps(m: Dictionary, g: String) -> Dictionary:
+## A want_good (stone, meat) falls by it no lower than a town just short of want pays when full: winter lifted meat over the
+## mark, and the hunter got 3 coppers a measure where autumn's cheaper board paid him 7.
+static func want_steps(m: Dictionary, g: String, asks := 0) -> Dictionary:
 	var out := m.duplicate()
 	for k: Array in [["glut_step_bp_by_good", "short_glut_step_bp", 1500], ["dearth_step_bp_by_good", "short_glut_step_bp", 1500], ["glut_max_bp_by_good", "short_glut_max_bp", 8000]]:
 		var by: Dictionary = (m.get(k[0], {}) as Dictionary).duplicate()
 		by[g] = int(m.get(k[1], k[2]))
+		if k[0] == "glut_max_bp_by_good" and asks > 0 and g in (m.get("want_goods", []) as Array):
+			by[g] = mini(int(by[g]), want_floor_glut(m, g, asks))
 		out[k[0]] = by
 	return out
+
+
+## The glut (bp) at which a board of `asks` pays what one at the want's mark pays under its usual fullest glut.
+static func want_floor_glut(m: Dictionary, g: String, asks: int) -> int:
+	var mark := mini(int(m.get("short_at_bp", 15000)), asks)
+	return BP - roundi(float(mark) / float(asks) * float(BP - step_of(m, "glut_max_bp", g, 3000)))
 
 
 static var planted_hidden_dearth := false     # tests: a dearth above the price's ceiling counts, as before

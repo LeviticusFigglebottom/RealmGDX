@@ -391,6 +391,7 @@ func _week(trade_id: String) -> void:
 		await drink()
 		await call(&"day_" + trade_id, d)
 		var h1 := hour()
+		print("    meat: %d measures, board %d bp, glut %d, in want %s, first unit %d" % [int(goods().get("meat_fish", goods().get(&"meat_fish", 0))), land.base_bp(&"meat_fish"), land.glut_bp(&"meat_fish"), str(land.in_want("meat_fish")), int(v.session.surfaces.sell_price(&"meat_fish"))])
 		var inc := await sell_all()
 		if trade_id == "forge":
 			inc = purse() - c0
