@@ -1,6 +1,6 @@
 # Result 0101_idle_sk-after-sweep_gt6 (part, 18 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **62 pass, 21 red, 18 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 25
+- **62 pass, 22 red, 18 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 27
 
 1 name(s) not on the branch, not run.
 
@@ -27,6 +27,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 - **test_living_den LD09, one row of 13 (green on 6cde8006 and 63154ca6):** "a townsman tells of each": whoever is asked says nothing at all of the prophet and of the beasts driven from their ground, though the lines stand in town.json. The den itself, its raids, the notice and the night's pack are all right. **23:02 UTC: asked on the FIRST day the same townsfolk do tell of both (twelve of twelve, "They follow a prophet here now ...").** So words and rule are right; late in the suite, after years, the news is not there to be told. Very likely a full memory: PersonStore lets the weakest news go (`_evict_info`), and the test hands its news in as a weak one (salience 100, the usual is 180). A copy that shows the memory at that place runs now.
 - **test_n_audit2_e2e BARREL_E, 10 of 11: the TEST's staging, the play is right.** E opened the barrel's card, as it should; but the passer-by whom the test sets between him and the barrel did not count as nearer in that frame ("not nearer"), so the row proved nothing. In the next row, staged the same way, he did ("yielded"). Green on 6cde8006, 4d04747b and 8858bd92; not run twice here.
 - **test_n_bread_eases_e2e, BE03, BE07 and 26 SCRIPT ERROR lines: the TEST reads a card that no longer opens.** Since 3d5374487c a stall opens the trade window in play, and the errors are the test's own (it looks for the card's labels, there is none). By the code the keeper's word is in the window: its first sentence, "Grain is coming down at last.", or whose grain is on the road; the second sentence, with the days until it comes, is not. A copy that asks for the card runs. (The suite was red in BE03 and BE07 on 6cde8006 already, for another reason; green on 4d04747b.)
+- test_map_place_signs is the CI list's name for test_place_signs.gd; it runs under the file's name.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -114,6 +115,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_life_births_deaths_gt6copy (says_how_many) | 070e4a28 | **FAIL** rc=1 | 590 | 5.3 | 0 |
 | test_living_den_gt6copy (who_is_asked) | 070e4a28 | pass | 167 | 4.9 | 0 |
 | test_n_bread_eases_gt6copy (asks_for_the_card) [--fixed-fps 60] | 070e4a28 | pass | 199 | 5.1 | 0 |
+| test_living_den_gt6copy (at_its_own_place) | 070e4a28 | **FAIL** rc=1 | 371 | 5.2 | 0 |
 
 **test_war_preset_dark** @ 070e4a28 (rc=1, 1250 s)
 ```
@@ -386,4 +388,56 @@ test_n_bread_eases_gt6copy (asks_for_the_card) [--fixed-fps 60] @ 070e4a28, line
   [PASS] BE05 :: it comes down again, and then he speaks of it no more -- 1.00 on day 50
   [PASS] BE07 :: whenever a ruler's grain is on the road the keeper tells of it -- 7 days with a cart on the road
   [PASS] BE06 :: planted: the rule turned round is caught
+```
+
+**test_living_den_gt6copy (at_its_own_place)** @ 070e4a28 (rc=1, 371 s)
+```
+CHECK FAIL LD09 a townsman tells of each { &"prophet": "", &"monster_migration": "", &"chronicle": "" }
+TEST living_den FAIL (13 checks, 1 failed)
+```
+
+test_living_den_gt6copy (at_its_own_place) @ 070e4a28, lines asked for:
+```
+GT6 day 4685, infos 32, newest [{ "event": 648518346341351443, "subject": 72057594037927944, "source": 72057594037927944, "confidence": 220, "valence": 20, "salience": 153, "hops": 1, "distortion": 6, "learned": 6743700 }, { "event": 648518346341351449, "subject": 72057594037927939, "source": 72057594037927939, "confidence": 220, "valence": 20, "salience": 153, "hops": 1, "distortion": 6, "learned": 6743160 }]
+GT6 prophet: who 72057594037927937 { "id": 72057594037927937, "flags": 19, "created": 2875140, "origin_settlement": 216172782113783809, "origin_household_slot": 0, "birth_tick": -20364480, "twin_index": 0, "death_tick": -1, "sex": 0, "body": 0, "name": { "culture": 0, "name_seed": 3639303293, "epithet": 0, "lineage_seed": 0, "parent_seed": 0 }, "culture": 0, "faith": 1, "household": 0, "residence": 216172782113783809, "location": 792633534417207297, "party": 0, "role": 2, "employer": 0, "liege": 0, "traits": [20, 10, -10, 55, 0, 40, 30, 45], "quirks": [3, 1, 0], "attributes": [45.0, 40.0, 60.0, 55.0, 50.0], "health": 255, "wounds": 0, "fame": 0, "infamy": 0, "wealth": 9175040, "needs": [0, 255, 189, 255, 255, 255], "mood": 46, "ambitions": [{ "template": 0, "target": 0, "progress": 0, "since": 6747120, "last": 1 }, { "template": 0, "target": 0, "progress": 0, "since": 0 }], "schedule_phase": 5, "last_local_tick": 6746820, "look_rev": 0, "tier_state": 3, "office": 0, "plot": 0, "spouse": 0, "parent": 0 } event 648518346341351769 row {  } fact {  } said ''
+GT6   by 72057594037927937 role.merchant: ''
+GT6   by 72057594037927938 role.artisan: ''
+GT6   by 72057594037927939 role.merchant: ''
+GT6   by 72057594037927940 role.merchant: ''
+GT6   by 72057594037927941 role.merchant: ''
+GT6   by 72057594037927942 role.merchant: ''
+GT6   by 72057594037927943 role.farmer: ''
+GT6   by 72057594037927944 role.laborer: ''
+GT6   by 72057594037927945 role.priest: ''
+GT6   by 72057594037927946 role.noble: ''
+GT6   by 72057594037927947 role.guard: ''
+GT6   by 72057594037927948 role.guard: ''
+GT6 day 4685, infos 32, newest [{ "event": 648518346341351443, "subject": 72057594037927944, "source": 72057594037927944, "confidence": 220, "valence": 20, "salience": 153, "hops": 1, "distortion": 6, "learned": 6743700 }, { "event": 648518346341351449, "subject": 72057594037927939, "source": 72057594037927939, "confidence": 220, "valence": 20, "salience": 153, "hops": 1, "distortion": 6, "learned": 6743160 }]
+GT6 monster_migration: who 72057594037927937 { "id": 72057594037927937, "flags": 19, "created": 2875140, "origin_settlement": 216172782113783809, "origin_household_slot": 0, "birth_tick": -20364480, "twin_index": 0, "death_tick": -1, "sex": 0, "body": 0, "name": { "culture": 0, "name_seed": 3639303293, "epithet": 0, "lineage_seed": 0, "parent_seed": 0 }, "culture": 0, "faith": 1, "household": 0, "residence": 216172782113783809, "location": 792633534417207297, "party": 0, "role": 2, "employer": 0, "liege": 0, "traits": [20, 10, -10, 55, 0, 40, 30, 45], "quirks": [3, 1, 0], "attributes": [45.0, 40.0, 60.0, 55.0, 50.0], "health": 255, "wounds": 0, "fame": 0, "infamy": 0, "wealth": 9175040, "needs": [0, 255, 189, 255, 255, 255], "mood": 46, "ambitions": [{ "template": 0, "target": 0, "progress": 0, "since": 6747120, "last": 1 }, { "template": 0, "target": 0, "progress": 0, "since": 0 }], "schedule_phase": 5, "last_local_tick": 6746820, "look_rev": 0, "tier_state": 3, "office": 0, "plot": 0, "spouse": 0, "parent": 0 } event 648518346341351770 row {  } fact {  } said ''
+GT6   by 72057594037927937 role.merchant: ''
+GT6   by 72057594037927938 role.artisan: ''
+GT6   by 72057594037927939 role.merchant: ''
+GT6   by 72057594037927940 role.merchant: ''
+GT6   by 72057594037927941 role.merchant: ''
+GT6   by 72057594037927942 role.merchant: ''
+GT6   by 72057594037927943 role.farmer: ''
+GT6   by 72057594037927944 role.laborer: ''
+GT6   by 72057594037927945 role.priest: ''
+GT6   by 72057594037927946 role.noble: ''
+GT6   by 72057594037927947 role.guard: ''
+GT6   by 72057594037927948 role.guard: ''
+GT6 day 4685, infos 32, newest [{ "event": 648518346341351443, "subject": 72057594037927944, "source": 72057594037927944, "confidence": 220, "valence": 20, "salience": 153, "hops": 1, "distortion": 6, "learned": 6743700 }, { "event": 648518346341351449, "subject": 72057594037927939, "source": 72057594037927939, "confidence": 220, "valence": 20, "salience": 153, "hops": 1, "distortion": 6, "learned": 6743160 }]
+GT6 chronicle: who 72057594037927937 { "id": 72057594037927937, "flags": 19, "created": 2875140, "origin_settlement": 216172782113783809, "origin_household_slot": 0, "birth_tick": -20364480, "twin_index": 0, "death_tick": -1, "sex": 0, "body": 0, "name": { "culture": 0, "name_seed": 3639303293, "epithet": 0, "lineage_seed": 0, "parent_seed": 0 }, "culture": 0, "faith": 1, "household": 0, "residence": 216172782113783809, "location": 792633534417207297, "party": 0, "role": 2, "employer": 0, "liege": 0, "traits": [20, 10, -10, 55, 0, 40, 30, 45], "quirks": [3, 1, 0], "attributes": [45.0, 40.0, 60.0, 55.0, 50.0], "health": 255, "wounds": 0, "fame": 0, "infamy": 0, "wealth": 9175040, "needs": [0, 255, 189, 255, 255, 255], "mood": 46, "ambitions": [{ "template": 0, "target": 0, "progress": 0, "since": 6747120, "last": 1 }, { "template": 0, "target": 0, "progress": 0, "since": 0 }], "schedule_phase": 5, "last_local_tick": 6746820, "look_rev": 0, "tier_state": 3, "office": 0, "plot": 0, "spouse": 0, "parent": 0 } event 648518346341351771 row {  } fact {  } said ''
+GT6   by 72057594037927937 role.merchant: ''
+GT6   by 72057594037927938 role.artisan: ''
+GT6   by 72057594037927939 role.merchant: ''
+GT6   by 72057594037927940 role.merchant: ''
+GT6   by 72057594037927941 role.merchant: ''
+GT6   by 72057594037927942 role.merchant: ''
+GT6   by 72057594037927943 role.farmer: ''
+GT6   by 72057594037927944 role.laborer: ''
+GT6   by 72057594037927945 role.priest: ''
+GT6   by 72057594037927946 role.noble: ''
+GT6   by 72057594037927947 role.guard: ''
+GT6   by 72057594037927948 role.guard: ''
 ```
