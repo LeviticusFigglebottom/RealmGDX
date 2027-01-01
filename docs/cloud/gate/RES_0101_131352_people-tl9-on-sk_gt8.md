@@ -1,1 +1,3 @@
-# Result 0101_131352_people-tl9-on-sk_gt8 (taken by GT8, 13:16 UTC)
+# Result 0101_131352_people-tl9-on-sk_gt8 (nothing here)
+
+Other runners named every suite first. GT8 runs none of it.
