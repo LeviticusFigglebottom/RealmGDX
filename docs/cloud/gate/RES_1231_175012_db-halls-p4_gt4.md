@@ -1,6 +1,6 @@
-# Result 1231_175012_db-halls-p4_gt4 (part, 19:12 UTC, 4 to come)
+# Result 1231_175012_db-halls-p4_gt4 (part, 19:13 UTC, 3 to come)
 - branch: claude/cloud-db-p4; run on c5925e6c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 11 pass, 0 not green; SCRIPT ERROR 0
+- 12 pass, 0 not green; SCRIPT ERROR 0
 
 test_site_dungeon_build: the first run was killed for memory after 35 minutes (a game of GT4's own beside it, not the suite). By then **15 of the 28 kinds were done, all 60 rows green, none red**: barrow, beast_nest, blight, catacomb, cave, crypt, cult_shrine, delve_hold, dragon_roost, fey_hollow, flooded_depth, geode, haunted_manor, ice_cavern, insect_hive. The other 13 run one kind at a time (--kinds).
 
@@ -17,6 +17,7 @@ test_site_dungeon_build: the first run was killed for memory after 35 minutes (a
 | test_site_dungeon_build, warren | --kinds warren | PASS | 147 | 4.4 | 0 | - | c5925e6c |
 | test_site_dungeon_build, lava_depth | --kinds lava_depth | PASS | 163 | 4.3 | 0 | - | c5925e6c |
 | test_site_dungeon_build, lair | --kinds lair | PASS | 142 | 4.0 | 0 | - | c5925e6c |
+| test_site_dungeon_build, oubliette | --kinds oubliette | PASS | 104 | 4.0 | 0 | - | c5925e6c |
 
 test_site_dungeon_build, ziggurat, the lines asked for:
 ```
@@ -90,4 +91,12 @@ test_site_dungeon_build, lair, the lines asked for:
   [PASS] [X:lair] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 9419 ms (183999 cells) vs fast 2411 ms (183992 stands)
 ```
 
-To come: test_site_dungeon_build, oubliette, test_site_dungeon_build, smugglers_cove, test_site_dungeon_build, siege_tunnel, test_site_dungeon_build, vault_library
+test_site_dungeon_build, oubliette, the lines asked for:
+```
+  [PASS] [W:oubliette] 4 seeds, 10 levels walk clean (styles { "den": 1, "lattice": 8, "compound": 1 }) -- build mean 4974 ms max 6385, walk mean 3364 ms max 7098, 29.0 s wall
+  [PASS] [O:oubliette] every pack placed reachable in its room (or the nearest standable one), deterministic -- 93 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 1631 ms
+  [PASS] [D:oubliette] same plan same voxel_hash, next seed differs -- 2fd82e102b72 / f78bcc0269a8
+  [PASS] [X:oubliette] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 9178 ms (205070 cells) vs fast 2185 ms (205067 stands)
+```
+
+To come: test_site_dungeon_build, smugglers_cove, test_site_dungeon_build, siege_tunnel, test_site_dungeon_build, vault_library
