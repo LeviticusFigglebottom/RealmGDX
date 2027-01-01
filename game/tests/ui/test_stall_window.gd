@@ -57,7 +57,7 @@ func _go() -> void:
 	var slot := v.local_slot
 	_sf().credit_coin(slot, 400)
 	v.session.purse.reconcile(slot)
-	v.player_controller.global_position = dp.stall_front_at(0, v.player_controller.global_position.y)
+	v.world.teleport_player(v.player_actor, dp.stall_front_at(0, v.player_actor.global_position.y + 0.1))
 	await h.settle(6)
 	dp.open_stall(v.session.deeds.store.person_by_key(&"wendel_marsh"))
 	await h.settle(4)
@@ -81,15 +81,15 @@ func _go() -> void:
 	a = _all(&"grain")
 	var sum := _sf().trade_total(slot, &"buy", &"grain", 3)
 	var key := String(w._focus)
-	var first := String((w._rows[key] as Control).get("price")) if w._rows.has(key) else ""
+	var first := String((w._socks[key] as Control).get("price")) if w._socks.has(key) else ""
 	for i in 3:
-		var why: String = await Mouse.click(h.vp, w._socks.get(key, w._rows.get(key)), false)
+		var why: String = await Mouse.click(h.vp, w._socks[key], false)
 		if why != "":
 			h.ok(false, "SW3 the pointer gets hold of the line: " + why)
 		await h.settle(2)
 	var o: Dictionary = w.shop.offer(w.give, w.take)
 	h.ok(w.take.size() == 3 and int(o["cost_cp"]) == sum, "SW3 three on the counter cost what the market asks for three: %d, the window %s" % [sum, o.get("cost_cp")])
-	h.ok(String((w._rows[key] as Control).get("price")) == str(_sf().buy_price_for(slot, &"grain", &"", 3)), "SW3 the line says what the next one costs: %s, before %s" % [(w._rows[key] as Control).get("price"), first])
+	h.ok(String((w._socks[key] as Control).get("price")) == str(_sf().buy_price_for(slot, &"grain", &"", 3)), "SW3 the line says what the next one costs: %s, before %s" % [(w._socks[key] as Control).get("price"), first])
 	h.ok(sum != int(o["cost_cp"]) + 1 and int(o["net_cp"]) == -sum, "SW7 planted: one coin more would not pass")
 	await Mouse.click(h.vp, _act(w), false)
 	await h.settle(4)
