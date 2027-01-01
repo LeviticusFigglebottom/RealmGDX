@@ -1329,6 +1329,7 @@ $godotSuites = @(
     @{ Name = "test_first_page"; Script = "res://tests/perf/test_first_page.gd" },
     @{ Name = "test_hurt_on_the_way"; Script = "res://tests/prod_quest/test_hurt_on_the_way.gd" },
     @{ Name = "test_trade_window"; Script = "res://items/tests/test_trade_window.gd" },
+    @{ Name = "test_counter_deal"; Script = "res://items/tests/test_counter_deal.gd" },
     @{ Name = "test_a_fight_won"; Script = "res://tests/ui/test_a_fight_won.gd" },
     @{ Name = "test_hurt_and_fight"; Script = "res://tests/ui/test_hurt_and_fight.gd" },
     @{ Name = "test_one_event_one_notice"; Script = "res://tests/ui/test_one_event_one_notice.gd" },
