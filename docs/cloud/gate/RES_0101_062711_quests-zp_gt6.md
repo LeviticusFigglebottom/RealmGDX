@@ -1,6 +1,6 @@
-# Result 0101_062711_quests-zp_gt6 (part, 2 to come, by GT6)
+# Result 0101_062711_quests-zp_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-quests-p4 @ 44d2a6c8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
+- **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
 
 taken by GT6: suites test_first_evening_keys, test_first_evening_hall, test_orientation_live, test_wagon_and_boy, 06:29 UTC. **What is not named here is free.**
 
@@ -12,6 +12,7 @@ taken by GT6: suites test_first_evening_keys, test_first_evening_hall, test_orie
 |---|---|---|---|---|---|
 | test_first_evening_keys | 44d2a6c8 | **FAIL** rc=1 | 267 | 6.8 | 1 |
 | test_orientation_live | 44d2a6c8 | pass | 281 | 5.3 | 0 |
+| test_wagon_and_boy | 44d2a6c8 | pass | 163 | 5.2 | 0 |
 
 **test_first_evening_keys** @ 44d2a6c8 (rc=1, 267 s)
 ```
