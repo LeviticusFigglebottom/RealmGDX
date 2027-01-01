@@ -133,6 +133,7 @@ const RIDE_FOLLOW_VERT_RATE := 3.0
 const RIDE_CLIMB_RATE := 1.0
 var _ride_climb := 0.0             # m/s, eased
 var _ride_was_y := INF
+static var ride_lens_was := false   # tools: it follows him up and down as it did
 const TP_RECOVER_RATE := 4.0
 const SWIM_CAM_NEARER := 1.0      # m, over a swimmer at the surface
 const SWIM_CAM_DOWN := 0.22       # rad the lens looks further down on him
@@ -2158,7 +2159,7 @@ func update_camera(dt: float = -1.0) -> void:
 		var kv := 1.0 - exp(-TP_FOLLOW_VERT_RATE * eff_dt)
 		_tp_pivot_pos.x = lerpf(_tp_pivot_pos.x, target_base.x, kh)
 		_tp_pivot_pos.z = lerpf(_tp_pivot_pos.z, target_base.z, kh)
-		if actor.is_riding() and eff_dt > 0.0:
+		if actor.is_riding() and eff_dt > 0.0 and not ride_lens_was:
 			var climbs := (target_base.y - _ride_was_y) / eff_dt if _ride_was_y != INF else 0.0
 			_ride_climb = lerpf(_ride_climb, clampf(climbs, -6.0, 6.0), 1.0 - exp(-RIDE_CLIMB_RATE * eff_dt))
 			_tp_pivot_pos.y += _ride_climb * eff_dt

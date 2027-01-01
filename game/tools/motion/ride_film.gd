@@ -296,6 +296,65 @@ func _geton() -> void:
 	await _frames(10)
 
 
+## cloak: he wears a cloak, his shield on his back: on foot, up into the saddle, trot, gallop, halt, from beside and from behind
+## (with --fixed-fps 60: thirty pictures a second, <out>/cloak_<view>/0000.jpg ...).
+func _cloak() -> void:
+	const Sheet := preload("res://tools/motion/stand_sheet.gd")
+	var rig: VoxelRig = lv.player_actor.rig
+	var kit := {"pieces": {}}
+	WornLook._lay(kit, GearCatalog.doc().get("body", {}))
+	for base: String in Sheet.WORN["cloak"]:
+		WornLook._lay(kit, (GearCatalog.doc().get("gear_look", {}) as Dictionary).get(base, {}))
+	var bare := rig.figure
+	while not WornLook.dress(rig, kit):
+		await process_frame
+	for i in 600:
+		await process_frame
+		if rig.figure != bare and rig._job == null and rig._full:
+			break
+	lv.call("action_equip_weapon_in_slot", 2, "arming_sword", "steel", "heater_shield")
+	lv.call("action_select_weapon_slot", 1)
+	await _frames(20)
+	lv.call("action_select_weapon_slot", 2)
+	await _frames(90)
+	var vm := ValleyMounts.of(lv)
+	var hb := _bramble()
+	var way := _run_of(0.0)
+	var a: Vector2 = way[0]
+	var yaw := float(way[1])
+	for view: Array in [["side", PI * 0.5, 5.2, 0.5], ["behind", PI - 0.35, 5.2, 1.0]]:
+		if vm.is_mounted(lv.local_slot):
+			vm.dismount(lv.local_slot, true)
+		hb.place(_ground(a.x, a.y), yaw)
+		_stand(hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3)
+		lv.player_actor.face_yaw = yaw - PI * 0.5
+		await _frames(60)
+		DirAccess.make_dir_recursive_absolute(_out.path_join("cloak_%s" % view[0]))
+		var n := 0
+		for i in 560:
+			if i == 10:
+				print("cloak %s: %s" % [view[0], str(vm.mount(lv.local_slot, "bramble"))])
+			elif i == 170:
+				_keys([&"move_forward"])
+			elif i == 300:
+				hb.stamina = 100.0
+				_keys([&"move_forward", &"sprint"])
+			elif i == 430:
+				_keys([])
+			if i % 60 == 59:
+				print("  %d %s %.1f m/s: links %s, touching %s" % [i, hb.gait, hb.speed, rig._cloak_a, rig._cloak_touch.size()])
+			lv.player_ctrl.cam_yaw = yaw + PI
+			_look(lv.player_actor.global_position + Vector3(0.0, 1.2, 0.0), yaw + float(view[1]), view[2], view[3], 38.0)
+			await process_frame
+			if i % 2 == 0:
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_jpg(_out.path_join("cloak_%s/%04d.jpg" % [view[0], n]), 0.88)
+				n += 1
+	_keys([])
+	vm.dismount(lv.local_slot, true)
+	await _frames(10)
+
+
 func _yard() -> void:
 	var vm := ValleyMounts.of(lv)
 	var hb := _bramble()
