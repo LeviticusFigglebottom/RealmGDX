@@ -1,6 +1,6 @@
-# Result 0101_133838_weapons-round-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_133838_weapons-round-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-weapons-waster-p4 @ 8f9e2e32; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites table_gear_on_back, test_gear_on_back, test_board_air, test_at_ease, 13:41 UTC. **What is not named here is free.**
 
@@ -16,6 +16,7 @@ taken by GT6: suites table_gear_on_back, test_gear_on_back, test_board_air, test
 | table_gear_on_back [--fixed-fps 60] | 8f9e2e32 | **FAIL** rc=1 | 207 | 3.7 | 0 |
 | test_gear_on_back [--fixed-fps 60] | 8f9e2e32 | pass | 60 | 3.7 | 0 |
 | test_board_air [--fixed-fps 60] | 8f9e2e32 | **FAIL** rc=8 | 68 | 3.7 | 0 |
+| test_at_ease [--fixed-fps 60] | 8f9e2e32 | **FAIL** rc=1 | 185 | 3.8 | 0 |
 
 **table_gear_on_back [--fixed-fps 60]** @ 8f9e2e32 (rc=1, 207 s)
 ```
@@ -66,4 +67,13 @@ GEAR ON BACK: 1294 checks, 27 failed
   [FAIL] BA3 :: buckler +bow, halt: the sword at his hip is 2.2 cm in the board
   [FAIL] BA1 :: buckler +bow +cloak, stand: air under it 7.5 cm at the top, 2.1 in the middle, 15.3 at the foot; with no bow 0.6, 3.4, 18.8
 BOARD AIR: 97 checks, 8 failed, 7 open and known
+```
+
+**test_at_ease [--fixed-fps 60]** @ 8f9e2e32 (rc=1, 185 s)
+```
+  [FAIL] small: sit stow_hip is off the ground -- -2.1 cm
+  [FAIL] tall: ride arms_hip touches him -- off him 5.8 cm (arming_sword heater_shield), into him 0.0 cm (war_hammer ; torso, -25 cm under the seat's middle)
+  [FAIL] robe: run stow_hip touches him -- off him 3.8 cm (flanged_mace round_shield), into him 6.0 cm (battle_axe kite_shield; skirt, 36 cm under the seat's middle)
+  [FAIL] robe: sprint stow_hip touches him -- off him 3.9 cm (flanged_mace round_shield), into him 5.9 cm (battle_axe kite_shield; skirt, 36 cm under the seat's middle)
+  [FAIL] robe: sit stow_hip is off the ground -- -2.1 cm
 ```
