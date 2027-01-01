@@ -1,13 +1,11 @@
-# Result 0101_130950_worldgen-d1-p4_gt3 (part, 1 to come, 13:36 UTC, by GT3)
+# Result 0101_130950_worldgen-d1-p4_gt3 (FINAL, 13:41 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try54-p4 @ 958239458; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_town_every_house.** Whoever takes one of these: name it in your RES file, and it leaves this list.
-
 ```
 
 ```
 
-**GT3 has the whole of this list, on 958239458d. test_town_duties, test_house_trades, test_settlement_people GREEN; test_town_every_house runs on and throws SCRIPT ERRORS, word at 13:35 UTC:**
+**GT3 has the whole of this list, on 958239458d. test_town_duties, test_house_trades, test_settlement_people GREEN; test_town_every_house threw SCRIPT ERRORS and was stopped by GT3 at 13:41 UTC, after 15 minutes and without a verdict, because 0101_133944_worldgen-k2-p4 cures them on 86f7e759f4 and asks for it there. FINAL.**
 
 `Out of bounds get index '12878232' (on base: 'PackedByteArray')` at RegionBiomeLook._texel (region_biome_look.gd:683), from shore_ice (820), from valley_we_ice.gd kind_at (94), _lands (176), _physics_process (162); each is followed by `Out of bounds get index '3' (on base: 'Array')` in shore_ice:821. Hundreds of lines.
 
