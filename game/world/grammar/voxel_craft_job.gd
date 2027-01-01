@@ -538,11 +538,14 @@ static func _pf_decode(v: Variant) -> Variant:
 			return AABB(_pf_decode(d["_bb"][0]), _pf_decode(d["_bb"][1]))
 		if d.has("_p"):
 			var raw := Marshalls.base64_to_raw(String(d["_p"][1]))
-			match int(d["_p"][0]):
-				TYPE_PACKED_VECTOR3_ARRAY: return raw.to_vector3_array()
-				TYPE_PACKED_VECTOR2_ARRAY: return raw.to_vector2_array()
-				TYPE_PACKED_COLOR_ARRAY: return raw.to_color_array()
-				_: return raw.to_int32_array()
+			var which: int = int(d["_p"][0])
+			if which == TYPE_PACKED_VECTOR3_ARRAY:
+				return raw.to_vector3_array()
+			elif which == TYPE_PACKED_VECTOR2_ARRAY:
+				return raw.to_vector2_array()
+			elif which == TYPE_PACKED_COLOR_ARRAY:
+				return raw.to_color_array()
+			return raw.to_int32_array()
 		if d.has("_c"):
 			return Color(float(d["_c"][0]), float(d["_c"][1]), float(d["_c"][2]), float(d["_c"][3]))
 	var o := {}

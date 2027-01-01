@@ -258,10 +258,10 @@ func _worn(p: Vector3, c: Color) -> Color:
 		for w4: Array in _trodden:                             # swept pale and dull where everybody goes
 			var q := Geometry3D.get_closest_point_to_segment(Vector3(p.x, 0.0, p.z), w4[0] * Vector3(1, 0, 1), w4[1] * Vector3(1, 0, 1))
 			var near := 1.0 - smoothstep(3.0, 11.0, Vector2(p.x - q.x, p.z - q.z).length())
-			c = c.lerp(Color(0.46, 0.38, 0.31, c.a), 0.42 * near)
+			c = c.lerp(Color(0.46, 0.38, 0.31, c.a), 0.42 * near)  # theme-lint: ok (house stuff)
 		for d: Vector3 in _dusty:
 			var by2 := Vector2(p.x - d.x, p.z - d.z).length() + 5.0 * VoxelVolume.hash3(roundi(p.x), 3, roundi(p.z))
-			c = c.lerp(Color(0.60, 0.55, 0.47, c.a), 0.50 * (1.0 - smoothstep(3.0, 16.0, by2)))
+			c = c.lerp(Color(0.60, 0.55, 0.47, c.a), 0.50 * (1.0 - smoothstep(3.0, 16.0, by2)))  # theme-lint: ok (house stuff)
 	return Color(c.r * g, c.g * g, c.b * g, 0.03 + 0.24 * minf(sum, 1.0))
 
 
