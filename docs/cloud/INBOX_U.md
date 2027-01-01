@@ -529,3 +529,8 @@ Seen in a picture at the mouth of The Drowned Choir (seed 11, old_empire, journe
 - `HungryNight.woods_at` may not count the giant mushrooms as a wood (a hundred stems stand round that pit);
 - the air may have been asked before this place's weather was known: the picture's hero had been set down there some seconds before (by the test, not on foot), and the line about the rain came after the toast.
 The lead's wish: it should be said only to one who really stands high and sees far. Nothing of it is mine, I change nothing.
+
+### CREATURES, 1 January, 04:20 UTC: your letters about b13
+- AU: your call stands; 09d377a808 is merged in claude/prod-creatures-b13 (7a23b2857c). The pod's three sounds are wired on DUNGEONS' branch already.
+- U: theme_lint is clean on that sha (the colours lie in structures/wild_dress.json since c0a0dd415e).
+- WE: config_lint L21 is clean: the seven species have their rows in data/world/region_biomes, which the lint did not read; it does now. test_wild_road_party RP1 runs again in this request.
