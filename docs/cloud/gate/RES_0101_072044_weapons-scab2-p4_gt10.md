@@ -1,6 +1,6 @@
-# Result 0101_072044_weapons-scab2-p4_gt10 (part, 2 to come, by GT10)
+# Result 0101_072044_weapons-scab2-p4_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-weapons-p4 @ 277c4c8e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 suites green, 5 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 suites green, 5 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 1 name(s) not on the commit asked, not run.
 
@@ -19,6 +19,7 @@ probe_scabbard and table_gear_on_back are measurements: their rc is no verdict.
 | probe_scabbard [--fixed-fps 60] | 277c4c8e | **FAIL** rc=1 | 70 | 3.6 | 0 |
 | table_gear_on_back [--fixed-fps 60] | 277c4c8e | **FAIL** rc=1 | 190 | 3.6 | 0 |
 | test_board_air (once more) [--fixed-fps 60] | 277c4c8e | **FAIL** rc=6 | 74 | 3.6 | 0 |
+| test_gear_on_back (once more) [--fixed-fps 60] | 277c4c8e | **FAIL** rc=1 | 58 | 3.6 | 0 |
 
 **test_board_air [--fixed-fps 60]** @ 277c4c8e (rc=6, 76 s)
 ```
@@ -485,4 +486,28 @@ GEAR ON BACK: 1456 checks, 195 failed
   [FAIL] BA2 :: heater_shield +cloak, gallop: 32.4 cm of it in what is beneath
   [FAIL] BA2 :: heater_shield +bow +cloak, gallop: 37.4 cm of it in what is beneath
 BOARD AIR: 96 checks, 6 failed, 8 open and known
+```
+
+**test_gear_on_back (once more) [--fixed-fps 60]** @ 277c4c8e (rc=1, 58 s)
+```
+  [FAIL] GB6 :: crossbow_and_heater, stand, stow_hip arming_sword: 14.5 cm under his skin (tick 145)
+  [FAIL] GB6 :: crossbow_and_heater, run, stow_hip arming_sword: 20.2 cm under his skin (tick 55)
+  [FAIL] GB6 :: crossbow_and_heater, swim, shield_back heater_shield: 4.2 cm under his skin (tick 145)
+  [FAIL] GB6 :: crossbow_and_heater, gallop, stow_hip arming_sword: 15.4 cm under his skin (tick 260)
+  [FAIL] GB6 :: crossbow_and_heater, gallop, shield_back heater_shield: 4.2 cm under his skin (tick 0)
+  [FAIL] GB6 :: heater, stand, stow_hip arming_sword: 14.5 cm under his skin (tick 145)
+  [FAIL] GB6 :: heater, run, stow_hip arming_sword: 20.2 cm under his skin (tick 55)
+  [FAIL] GB6 :: heater, swim, shield_back heater_shield: 4.2 cm under his skin (tick 145)
+  [FAIL] GB6 :: heater, gallop, stow_hip arming_sword: 15.4 cm under his skin (tick 260)
+  [FAIL] GB6 :: heater, gallop, shield_back heater_shield: 4.2 cm under his skin (tick 0)
+  [FAIL] GB6 :: kite_tall_plate, stand, stow_hip arming_sword: 18.9 cm under his skin (tick 145)
+  [FAIL] GB6 :: kite_tall_plate, run, stow_hip arming_sword: 19.6 cm under his skin (tick 130)
+  [FAIL] GB6 :: kite_tall_plate, sit, stow_hip arming_sword: 18.8 cm under his skin (tick 5)
+  [FAIL] GB6 :: kite_tall_plate, gallop, stow_hip arming_sword: 15.6 cm under his skin (tick 260)
+  [FAIL] GB6 :: longsword_plate_cloak, run, stow_back bastard_longsword: 23.7 cm under his skin (tick 15)
+  [FAIL] GB6 :: longsword_plate_cloak, sit, stow_back bastard_longsword: 18.0 cm under his skin (tick 0)
+  [FAIL] GB6 :: longsword_plate_cloak, swim, stow_back bastard_longsword: 10.2 cm under his skin (tick 145)
+  [FAIL] GB6 :: longsword_plate_cloak, gallop, stow_back bastard_longsword: 34.1 cm under his skin (tick 115)
+  [FAIL] GB6 :: bow_short, run, stow_back recurve_bow: 10.9 cm under his skin (tick 40)
+GEAR ON BACK: 148 checks, 19 failed
 ```
