@@ -41,7 +41,7 @@ static func rows(lv: Node, slot: int, group: String) -> Array:
 		_add(out, "debt", {"house": ValleyDebtCollector.place_of(s, d)})
 	var told := TownReasons.rows(ch, sid)
 	if not told.is_empty() and foes.is_empty():
-		_add(out, "trouble", {"what": String((told[0] as Dictionary)["text"])})
+		_add(out, "trouble", {"what": _told_short(String((told[0] as Dictionary)["text"]))})
 	var ruler := int(realm.get("leader", 0))
 	if ruler != 0 and ruler != me and ch.has_method(&"realm_standing"):
 		var op := int((ch.call(&"realm_standing", int(realm["id"]), me) as Dictionary).get("ruler", 0))
@@ -68,6 +68,14 @@ static func rows(lv: Node, slot: int, group: String) -> Array:
 				_add(out, "heir", {"heir": String(h["name"]), "ruler": String(realm["leader_name"])})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["press"]) > int(b["press"]) or (int(a["press"]) == int(b["press"]) and String(a["id"]) < String(b["id"])))
 	return out
+
+
+## Of a trouble as the town tells it (what, why, what stands behind it) the one sentence that says what happened.
+static func _told_short(t: String) -> String:
+	for m: RegExMatch in RegEx.create_from_string("[^.!?]+[.!?]+").search_all(t):
+		if m.get_string().strip_edges().length() >= 32:
+			return m.get_string().strip_edges()
+	return t
 
 
 static func _add(out: Array, id: String, with: Dictionary, press := -1) -> void:

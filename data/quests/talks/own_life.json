@@ -29,12 +29,6 @@
     },
     {
      "when": [
-      "said_3"
-     ],
-     "say": "{said_3}"
-    },
-    {
-     "when": [
       "matter_open"
      ],
      "say": "{matter}"

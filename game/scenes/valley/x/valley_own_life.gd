@@ -22,7 +22,9 @@ const SCENE := "own_life"
 const SCENE_AGAIN := "own_life_again"
 const VERSION := 1
 const EVERY_S := 0.25
-const SAID := 3                       # sentences of his own standing, unasked, before the matter
+const SAID := 2                       # things said unasked before the matter; the rest waits for his questions
+const AWAKE_S := 4.0                  # he looks round before anybody speaks
+const STAYS_M := 14.0                 # whoever has been heard does not vanish beside him, whatever the hour
 
 ## Tests only: a house is told of and not handed over; whoever died comes all the same; the facts are not asked.
 static var planted := ""
@@ -33,6 +35,7 @@ var _lv: Node = null
 var _t := 0.0
 var _placed_rig: Variant = null
 var _facts: Array = []
+var _awake := 0.0
 
 
 static func doc() -> Dictionary:
@@ -83,6 +86,7 @@ static func record(lv: Node) -> Dictionary:
 func on_valley_tick(lv: Node, dt: float) -> void:
 	_lv = lv
 	_t -= dt
+	_awake += dt
 	var pa := lv.get(&"player_actor") as Node3D
 	if is_instance_valid(figure) and pa != null:
 		figure.tick(dt, pa.global_position)
@@ -101,6 +105,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 func on_loaded(lv: Node) -> void:
 	_drop(lv)
+	_awake = 0.0
 	if _story != null:
 		_story.fresh()
 
@@ -112,12 +117,13 @@ func _begin(lv: Node) -> void:
 		return
 	var role := String((j as Dictionary)[PART])
 	var group := group_of(role)
-	if group == "" or TownDuty._residents(lv) == null or ValleyHomes.of(s) == null:
+	if group == "" or TownDuty._residents(lv) == null or ValleyHomes.of(s) == null or ValleyHomes.of(s).ensure_houses(lv.get(&"world")) == 0:
 		return                                             # the town is not up yet: next tick
 	(j as Dictionary)[PART] = ""
 	var rec := {"v": VERSION, "group": group, "role": role, "pid": "0", "caller": "", "sex": "m", "age": 40, "home": "", "state": "due", "matter": "", "title": "",
 		"answer": "", "day": TownLife.today(lv)}
 	TownLifeLog.of(s).slot(_slot(lv))["parts"][PART] = rec
+	_awake = 0.0
 	_hand_over(lv, rec)
 	var who := _caller(s, rec, _slot(lv))
 	if not who.is_empty():
@@ -215,12 +221,23 @@ func wanted(lv: Node, rec: Dictionary) -> bool:
 	if not _lives(lv, int(String(rec["pid"]))):
 		return planted == "dead_come"
 	var h := TownLife.hour_of(lv)
+	if is_instance_valid(figure) and figure.global_position.distance_to((lv.get(&"player_actor") as Node3D).global_position) < STAYS_M:
+		return true
 	return String(rec["state"]) == "due" or (h >= float(doc().get("day_from", 7)) and h < float(doc().get("day_until", 20)))
 
 
-static func _lives(lv: Node, pid: int) -> bool:
-	var ch: Object = (lv.get(&"session") as ValleySession).chronicle
-	return not LostPeople.is_lost(ch, pid) and (ch.call(&"get_notables", 0) as Array).any(func(n: Dictionary) -> bool: return int(n["id"]) == pid)
+## Living, and not lost: a Person of the Chronicle, or, until the hour strikes on which it raises them, one of the town's common people.
+## Asked once in a minute of the valley's clock.
+var _alive := {}
+
+func _lives(lv: Node, pid: int) -> bool:
+	var s: ValleySession = lv.get(&"session")
+	var now := int(s.chronicle.call(&"get_tick"))
+	if int(_alive.get("tick", -1)) != now or int(_alive.get("pid", 0)) != pid:
+		var has := func(list: Array) -> bool: return list.any(func(n: Dictionary) -> bool: return int(n["id"]) == pid)
+		_alive = {"tick": now, "pid": pid, "yes": not LostPeople.is_lost(s.chronicle, pid)
+			and (has.call(s.chronicle.call(&"get_notables", 0)) or has.call(s.chronicle.call(&"commoners", int(s.active_settlement_id))))}
+	return bool(_alive["yes"])
 
 
 func _stand(lv: Node, rec: Dictionary) -> void:
@@ -282,11 +299,11 @@ func talk_fact(slot: int, name: StringName, _person_key: String) -> Variant:
 	if rec.is_empty():
 		return false
 	match String(name):
-		"due": return String(rec["state"]) == "due"
+		"due": return String(rec["state"]) == "due" and _awake >= AWAKE_S
 		"matter_open": return String(rec["answer"]) == "" and not _matter(rec).is_empty()
 		"no_matter": return _matter(rec).is_empty()
 		"call": return _words(rec, "call", 0)
-		"said_1", "said_2", "said_3": return said(_lv, rec, slot, String(name).right(1).to_int() - 1)
+		"said_1", "said_2": return said(_lv, rec, slot, String(name).right(1).to_int() - 1)
 		"matter": return matter_words(rec)
 		"yes", "no", "yes_said", "no_said", "none": return _words(rec, String(name), 1)
 		"ask_money", "ask_home", "ask_people", "bye": return _words(rec, String(name), 0)

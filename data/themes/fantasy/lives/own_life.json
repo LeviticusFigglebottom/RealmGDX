@@ -3,7 +3,7 @@
  "version": 1,
  "doc": "Cloud X (docs/cloud/x/OWN_LIFE.md): beginning in an existing life. lives: a station -> roles that begin so; station (what TownFolk calls it: rule | beg); house: the houses for sale at home that are his from before, the first free one; horse; wakes_at: a place of belorgard_places.json where he has no bed; callers: who comes, the first who lives (servant = a servant of his house, else a role); looks, wealth: how they are dressed; sir, sir_f: how they address him; fits: what a notice on the board is -> how well it suits this station (0: never named); leads: how they come to speak of it; says: a true thing (own_life_facts.gd) in their words, else `says` for everybody. {words} in a sentence are the game's own numbers and names of that moment. read_out: kinds whose notice is written in its people's own voice, so it is read to him.",
  "wake_hour": 6.5,
- "day_from": 7,
+ "day_from": 6,
  "day_until": 20,
  "lives": {
   "noble": {
@@ -221,7 +221,8 @@
    "The house at {house} wants its money, and has begun to say so aloud."
   ],
   "trouble": [
-   "They still talk of it at the well. {what}"
+   "They still talk of it at the well. {what}",
+   "{what} That's what they talk of at the well."
   ],
   "disliked": [
    "{ruler}'s man didn't bow in the street. I thought you'd rather hear it from me."
