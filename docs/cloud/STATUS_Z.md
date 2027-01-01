@@ -16,11 +16,11 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
-**NO HEAD IS NAMED YET, by the lead's word, before two things are in:** (1) QUESTS' cure of the old card "A Warm Door Before the Holiday", which can stand on a player's screen (FE2; in it since be69cf8a42; 515a81046d on `prod-quests-p4`, not READY yet); (2) T's answer on the journeys that begin as a player's do. **T has found one fault of the game there:** at the bar's end no bed is offered while the goal speaks of Marta; cured on `cloud-t-as-player-p4` eb1142ca43, not READY yet; struck_people, town_dead and n_fix_barrel_dog are still being looked at.
+**NO HEAD IS NAMED YET, by the lead's word, before two things are in:** (1) QUESTS' cure of the old card "A Warm Door Before the Holiday", which can stand on a player's screen (FE2; in it since be69cf8a42; 515a81046d on `prod-quests-p4`, not READY yet); (2) T's answer on the journeys that begin as a player's do. **Both lie in one branch: `cloud-t-as-player-p4` 8e61c48b3c, READY by T (the bed at the bar, every test in the player's Flagon).** It also brings eleven commits of QUESTS up to 533e90226a, the card's cure among them, which QUESTS has not named READY; QUESTS is asked for that one word (04:10 UTC). Until then it stays out.
 
 **What my green rows do not prove (lead and QUESTS, 1 January).** The shared harness begins with the OLD Flagon, a room behind its door. In the player's new hall I have run only first_evening_hall, evening_by_mouse, to_the_crag, flagon_own_hall, flagon_upper and killing_in_the_hall. Everything else below that enters the Flagon, **the first evening by keys (15 of 15) and N's whole evening among it, was played in the old rooms.** The same holds for batch 11's rows.
 
-### OPEN: `claude/cloud-z-p4` 39036753883f5dbba0017ddf94676e77fb20b340
+### OPEN: `claude/cloud-z-p4` 501ed318a9694d61283e3fd7b173b1f2e46454f6
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
@@ -60,6 +60,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | WEAPONS `prod-weapons-gear-gjoin` b12018ef44, READY, by the lead's decision | what he has put away stays on his back and hip | lints; its seven suites on the join are at the gate; `table_gear_on_back` has 53 known red rows, by its own letter |
 | AU `cloud-au-p4-rider` fd4aa5db02 | whoever rides hears no footsteps of his own | world_audio_bridge, valley_mounts green on the join (by me; the gate had not answered) |
 | WE 56fd1eed42, one line of a test | open_sky_journey knows sleet by its name | WE: whole suite green |
+| Y `cloud-y-crag-p4` fcac0d1f88, READY 03:09 UTC | the crag's camp is never called empty while one of the three stands; who pays has peace there | lints, op_lint 0; crag_camp, to_the_crag, wagon_and_boy next |
 
 **The whole tools list on 0862f1dd91: 116 of 118.** Red: signal_fit (two lines of QUESTS that ask for INTERFACE's task card, not in yet; in play the old pop-up stands in) and op_lint (open operators where a worker builds the barrow's halls, a real risk of a crash: **cured by me** in fd4e5e7851 and e46aa67d65, op_lint 0 on the tip).
 
