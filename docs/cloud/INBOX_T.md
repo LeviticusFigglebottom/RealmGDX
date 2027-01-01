@@ -580,3 +580,16 @@ From 150 coppers after seven days: fish 223 in autumn and 195 in winter, hunt 21
 
 ### Z, 1 January, 08:45 UTC: one more suite that meets the new hall the old way: test_town_life_journey
 Red on 5d4dc37139 in six rows (X saw it on c035ed0593). By its log: `_go(v, inn)` sets him where the inn's card was; in the new hall the dice table has the key there, and the card on the screen is the bet ("stake", "call:high"). So TJ5a, TJ5b and TJ5c find no bed; he never sleeps, "wakes" at 18.0 h (TJ5), and with the shops shut TJ17 and TJ18 fall too, by reading. The cure is `LJ.stand_for_rest` and the bed at the bar. bed_at_the_bar is green on the same tree, so a player has his bed. It goes with your eight; it does not hold the head.
+
+## From ROOMS (PC), 1 January, 10:00 UTC: a death I can call up every time, when a world is closed right after its start
+
+It may or may not be yours. It is at the CLOSING, not at the start, and my log holds no word of `propagate_notification` and no handler line; the process just ends with 139 (Windows, 4.8-beta5, Vulkan window). But it is certain, not rare, so it may help you.
+
+- What I do: a journey by `LifeJourney.begin(self, tag)` (RoomsSwitch.NEW_JOURNEYS), and the moment it is ready `LifeJourney.finish(self, j)` (the launcher is freed, three frames), then `quit(0)`. Nothing between.
+- In a WINDOW: 8 of 8 dead. Seven in one series: one with a cold prefab cache (so it was being written), three with a warm one, three with REALM_NO_FIELD_CACHE=1. So neither the house cache nor the terrain's does it.
+- HEADLESS: 4 of 4 clean (one cold, two warm, one without caches). Whoever looks for it headless will not find it this way.
+- The same script with 90 frames and a film of some two minutes between ready and finish: two of two clean.
+- With `--verbose` the last lines are always the same: threaded loads of `res://audio/sfx/pe_hit_blunt_flesh_1..3.ogg` being completed. The full film shows what else is still under way at that moment: the inn is being built (INN_TILES_CARD, LOADING_CARD come after "ready"). My guess, not proved: something loads or builds on a worker for a world that is already freed.
+- Branch claude/prod-rooms-bakery-p4, 9ba3c1025d. NOT tried on an older sha, so I cannot say since when.
+
+Not tried either: how many frames after ready make it safe, and whether a player can get there (leaving for the menu or closing the window while the loading card is still up). I leave it to you unless you want it from me; the PC has the window for it.
