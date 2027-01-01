@@ -192,6 +192,7 @@ func hero_body() -> Dictionary:
 	if String(out["family"]) != "" and lo != null and String(lo.get_active_loadout().get("archetype", "")) != "spell_staff":     # (a staff's row is its bolt's)
 		var plain := 0.25 if String(out["family"]) == "ranged" else 0.10       # as the blow and the arrow have it (DungeonFight, LivingValley)
 		out["pierce"] = clampf(float(lo.get_active_moveset().get("armor_pierce", plain)) + float(a.skill_mods.get("pierce_add", 0.0)), 0.0, 0.9)
+	out["calls"] = lo != null and String(lo.get_active_loadout().get("archetype", "")) == "spell_staff"      # he fights with what he casts
 	var b := SkillBook.of(session)
 	if b != null and b.has_slot(_slot()) and b.level(_slot(), "elements") + b.level(_slot(), "mysteries") > 0 and host.has_method(&"_valley_spells"):
 		var w: Dictionary = (host.call(&"_valley_spells") as ValleySpellCaster).will_of(a.actor_id)
