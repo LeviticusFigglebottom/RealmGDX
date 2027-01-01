@@ -1,4 +1,4 @@
-# Result 1231_221043_weapons-room9_gt8 (FINAL, 12:30 UTC, by GT8)
+# Result 1231_221043_weapons-room9_gt8 (FINAL, 14:57 UTC, by GT8)
 - branch: claude/prod-weapons-p8@d64432c0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
