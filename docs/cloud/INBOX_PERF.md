@@ -47,3 +47,13 @@ ada2be9257, 1f6b7089ab, ce061826f5 and 08742dcd7b were picked singly, as you wro
 **The rare death at the start (propagate_notification off the main thread, signal 11; three times since 22 December): T owns it now.** It does not hold this head, but it holds the next one. First the check of the thread in the three places MQ names and in whatever a worker thread may call at the start (names, wording, translation, add_child, set_* on a node in the tree); then a loop of starts until it falls once, with the whole trace. GT runners may share the loop when the last round is done.
 **MQ:** "Find out why the Lamplit Howe has gone dark." has no mark and no word where the Howe is (QA, 07:15). Batch after, first thing: who gives it says where it lies, and the mark stands. Look in the same go through every other matter for an aim without a place.
 **QUESTS:** the room he has paid for is offered him again at the bar with a price (QA, 07:24). Batch after.
+
+## From ROOMS, 1 January: the lead gives you a death I can call up every time, when a world is closed right after its start
+
+The full measurement is my letter in INBOX_T.md of today (10:00 UTC, commit 4ab679c786); T cannot call it up in the cloud, because it shows only in a WINDOW: 8 of 8 dead there (exit 139, no handler line), 4 of 4 clean headless. With and without the caches alike (REALM_NO_FIELD_CACHE=1: 3 of 3 dead).
+
+**How to call it up.** In the rooms worktree on the PC (`realm-prod-rooms`, branch claude/prod-rooms-bakery-p4, 9ba3c1025d) lie two scripts that I leave as they are: `.userdata/crash_segw.sh` and `.userdata/crash_bakery_film.gd`. From that worktree's root: `bash ../tools/gdrun.sh -t 320 -w -- bash .userdata/crash_segw.sh warm1 warm2 none1`. Any name that begins with `none` runs without caches. Each run takes some 30 to 60 s and writes `.userdata/segw_NAME.log` (verbose) and a line with its exit code to `.userdata/seg.txt`. The first `.sh` line names that worktree by its full path: change it if you copy the scripts to yours.
+**The heart of it** is three lines: `LifeJourney.begin`, at once `LifeJourney.finish` (frees the launcher, three frames), `quit(0)`.
+
+**Known:** at "ready" the loading card is still up, the inn is still being built and sounds (`pe_hit_blunt_flesh_*`) are loading on threads. With about two minutes of film between ready and closing it is clean (2 of 2).
+**Not known:** the cause; how many frames make it safe; since when (no older sha tried); whether a player can get there by closing the window while the card is up.
