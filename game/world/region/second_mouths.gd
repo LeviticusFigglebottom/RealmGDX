@@ -1,6 +1,6 @@
 extends RefCounted
 ## Where a dungeon lets him out that is not where he came in (country number 5 on): a robbers' hole behind the mound, or a shaft
-## up the slope. One row a dungeon at most, in RegionDesign.second_mouths, the same at every start:
+## up the slope, by what lies below (BELOW). One row a dungeon at most, in RegionDesign.second_mouths, the same at every start:
 ##   {site, kind: "hole" | "shaft", pos (where he stands), facing (a quarter turn: away from the piece, the way he walks off), rot, y, pad,
 ##    keep_rects (his 3 x 3 m and the piece's ground behind him), keep_clear, walk (spot, bend, the mouth's gate)}
 ## and a site of kind "second_mouth" in design.sites, its `parts` empty: what stands there is the dungeons' own.
@@ -8,6 +8,8 @@ extends RefCounted
 
 const F := preload("res://world/region/region_page_field.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
+const BELOW := {"cave": "shaft", "mine": "shaft", "beast_nest": "shaft", "insect_hive": "shaft", "lair": "shaft", "warren": "shaft", "siege_tunnel": "shaft",      # theme-lint: ok (ids of dungeon kinds)
+	"barrow": "hole", "catacomb": "hole", "crypt": "hole", "vault_library": "hole", "ruin_hideout": "hole"}      # theme-lint: ok (ids of dungeon kinds); every other kind, and one that finds no ground, has none
 const HOLE_M: Array[float] = [16.0, 20.0, 25.0, 30.0, 36.0]                          # from the mouth's gate, behind its body
 const SHAFT_M: Array[float] = [42.0, 50.0, 60.0, 75.0, 90.0, 110.0, 130.0, 150.0]
 const AROUND := 24
@@ -30,9 +32,10 @@ static func plan_into(design: RegionDesign) -> void:
 	design.second_mouths = []
 	for e: Dictionary in design.entrances:
 		var site := site_of(design, "entrance_%s" % String(e["plan_site"]))
-		if site.is_empty():
+		var kind := String(BELOW.get(String(e.get("below", "")), ""))
+		if site.is_empty() or kind == "":
 			continue
-		var row := _row(design, site, String(e["plan_site"]))
+		var row := _row(design, site, String(e["plan_site"]), kind)
 		if row.is_empty():
 			continue
 		design.second_mouths.append(row)
@@ -51,40 +54,39 @@ static func site_of(design: RegionDesign, id: String) -> Dictionary:
 	return {}
 
 
-static func _row(design: RegionDesign, site: Dictionary, id: String) -> Dictionary:
+static func _row(design: RegionDesign, site: Dictionary, id: String, kind: String) -> Dictionary:
 	var gate: Vector2 = site["gate"]
 	var near := near_of(design, gate, id)
-	for kind: String in ["hole", "shaft"]:
-		for ring: float in (HOLE_M if kind == "hole" else SHAFT_M):
-			var best := {}
-			for k in AROUND:
-				var p := (gate + Vector2.from_angle(TAU * float(k) / float(AROUND)) * ring).snapped(Vector2(0.5, 0.5))
-				if kind == "hole" and (p - gate).dot((site["pos"] as Vector2) - gate) <= 0.0:
-					continue
-				if why_not(design, near, site, kind, p) != "":
-					continue
-				var rise := _relief(design, p)
-				if not best.is_empty() and rise.y - rise.x >= float(best["relief"]):
-					continue
-				var y := snappedf((rise.x + rise.y) * 0.5, 0.25)
-				var walk := _walk(design, near, p, gate)
-				if walk.is_empty():
-					continue
-				var rot := SitePlan.quarter((walk[1] - p).normalized())
-				if not _back_holds(design, p, rot, y):
-					continue
-				best = {"pos": p, "walk": walk, "relief": rise.y - rise.x, "y": y, "rot": rot}
-			if best.is_empty():
+	for ring: float in (HOLE_M if kind == "hole" else SHAFT_M):
+		var best := {}
+		for k in AROUND:
+			var p := (gate + Vector2.from_angle(TAU * float(k) / float(AROUND)) * ring).snapped(Vector2(0.5, 0.5))
+			if kind == "hole" and (p - gate).dot((site["pos"] as Vector2) - gate) <= 0.0:
 				continue
-			var at: Vector2 = best["pos"]
-			var pad := PackedFloat64Array([at.x, at.y, 0.0, float(best["y"]), -1.0, HALF_M, HALF_M, APRON_M])
-			if not RegionSites.pad_allowed(design, pad):
+			if why_not(design, near, site, kind, p) != "":
 				continue
-			var off := SitePlan.turn(int(best["rot"]), Vector2(0, 1))
-			var side := off.orthogonal().abs() * BACK_HALF_M
-			var keep := Rect2(at + off * HALF_M + side, Vector2.ZERO).expand(at - off * (HALF_M + BACK_M) - side)
-			return {"site": id, "kind": kind, "pos": at, "facing": off, "rot": int(best["rot"]), "y": float(best["y"]), "pad": pad,
-				"keep_rects": [keep], "keep_clear": [Vector3(at.x, at.y, HALF_M + 1.5)], "walk": best["walk"]}
+			var rise := _relief(design, p)
+			if not best.is_empty() and rise.y - rise.x >= float(best["relief"]):
+				continue
+			var y := snappedf((rise.x + rise.y) * 0.5, 0.25)
+			var walk := _walk(design, near, p, gate)
+			if walk.is_empty():
+				continue
+			var rot := SitePlan.quarter((walk[1] - p).normalized())
+			if not _back_holds(design, p, rot, y):
+				continue
+			best = {"pos": p, "walk": walk, "relief": rise.y - rise.x, "y": y, "rot": rot}
+		if best.is_empty():
+			continue
+		var at: Vector2 = best["pos"]
+		var pad := PackedFloat64Array([at.x, at.y, 0.0, float(best["y"]), -1.0, HALF_M, HALF_M, APRON_M])
+		if not RegionSites.pad_allowed(design, pad):
+			continue
+		var off := SitePlan.turn(int(best["rot"]), Vector2(0, 1))
+		var side := off.orthogonal().abs() * BACK_HALF_M
+		var keep := Rect2(at + off * HALF_M + side, Vector2.ZERO).expand(at - off * (HALF_M + BACK_M) - side)
+		return {"site": id, "kind": kind, "pos": at, "facing": off, "rot": int(best["rot"]), "y": float(best["y"]), "pad": pad,
+			"keep_rects": [keep], "keep_clear": [Vector3(at.x, at.y, HALF_M + 1.5)], "walk": best["walk"]}
 	return {}
 
 

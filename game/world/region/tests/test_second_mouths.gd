@@ -1,6 +1,6 @@
 extends SceneTree
 ## The second mouths of dungeons (region/second_mouths.gd), in countries as journeys begin them.
-##   SM1 number 5: most dungeons have one, one at most; number 3 has none
+##   SM1 number 5: a hole or a shaft by what lies below, one at most, for three in four who want a hole and half who want a shaft; number 3 has none
 ##   SM2 each stands on level, dry, free ground off the roads, in no town, and nothing planned later lies over its ground
 ##   SM3 the same at every start
 ##   P1  planted: a house set over one, and one set in a road, are named
@@ -35,27 +35,32 @@ static func faults(d: RegionDesign) -> Array:
 
 
 func _run() -> void:
-	var mouths := 0
+	var want := {"hole": 0, "shaft": 0}
+	var wrong := 0
 	var got := {"hole": 0, "shaft": 0}
 	var bad: Array = []
 	var twice := 0
 	var last: RegionDesign = null
 	for a: Array in [[1, "old_empire"], [2, "frontier_colonies"], [1, "dark_age"]]:
 		var d := JC.lay(a[0], a[1], RegionSwitch.TOWNED)
-		mouths += d.entrances.size()
+		var below := {}
+		for e: Dictionary in d.entrances:
+			below[String(e["plan_site"])] = String(SM.BELOW.get(String(e.get("below", "")), ""))
+			if below[String(e["plan_site"])] != "":
+				want[below[String(e["plan_site"])]] += 1
 		var had := {}
 		for row: Dictionary in d.second_mouths:
 			got[row["kind"]] += 1
+			wrong += int(String(below.get(row["site"], "")) != String(row["kind"]))
 			twice += int(had.has(row["site"]))
 			had[row["site"]] = true
 		for f: String in faults(d):
 			bad.append("%s:%d %s" % [a[1], a[0], f])
 		last = d
-	var all: int = got["hole"] + got["shaft"]
 	var three := JC.lay(1, "old_empire", RegionSwitch.GROUNDED)
-	_ok("SM1", all * 4 >= mouths * 3 and twice == 0 and three.second_mouths.is_empty() \
+	_ok("SM1", want["hole"] > 0 and want["shaft"] > 0 and got["hole"] * 4 >= want["hole"] * 3 and got["shaft"] * 2 >= want["shaft"] and twice == 0 and wrong == 0 and three.second_mouths.is_empty() \
 			and not three.sites.any(func(s: Dictionary) -> bool: return String(s["kind"]) == "second_mouth"),
-		"most dungeons of number 5 let him out elsewhere, none of number 3", "%d mouths, %s" % [mouths, got])
+		"number 5 lets him out elsewhere by what lies below, number 3 never", "wanted %s, found %s, of the wrong kind %d" % [want, got, wrong])
 	_ok("SM2", bad.is_empty(), "each on level, dry, free ground", "; ".join(PackedStringArray(bad.slice(0, 12))))
 	var again := JC.lay(1, "dark_age", RegionSwitch.TOWNED)
 	_ok("SM3", var_to_str(again.second_mouths) == var_to_str(last.second_mouths), "the same at every start")
