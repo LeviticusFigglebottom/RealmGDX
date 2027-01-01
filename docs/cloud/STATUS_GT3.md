@@ -1739,3 +1739,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 15:34 UTC: heartbeat (running: 0101_133944_worldgen-k2-p4_gt3 test_town_every_house_only_b, 0101_132555_dungeons-moments4_gt3 places_table; 16 waiting)
 - 2027-01-01 15:37 UTC: GT3: dungeons-moments4 (3f15a77efc) FINAL, with the table of places: 469 places in twelve countries, 8 pairs told alike, listed. See RES_0101_132555_dungeons-moments4_gt3.md.
 - 2027-01-01 15:51 UTC: GT3, number 5 k2 (86f7e759f4) FINAL: every_house, second town: no script error; RED: one farmstead dark, four of 43 doors without a card (the key offers 'Trade with ...' there, as at two doors of the first town), three houses not used though open. look_map, loads GREEN; home_place waits for the missing towns/home_roles.json.
+- 2027-01-01 15:53 UTC: heartbeat (running: 0101_130145_dungeons-truth_gt3 test_site_presets, 0101_130145_dungeons-truth_gt3 test_site_composer; 12 waiting)
