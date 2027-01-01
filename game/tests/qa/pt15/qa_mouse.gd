@@ -140,7 +140,7 @@ func trade() -> void:
 	ValleyOrientation.pass_minutes(p.v, int(fposmod(10.0 - float(p.v.atmosphere_rig.get_hour()), 24.0) * 60.0))      # HARNESS
 	await wait_(180)
 	await p.close_all()
-	for who: String in ["vela", "dain", "maelis"]:
+	for who: String in ([] if Array(OS.get_cmdline_user_args()).has("only=bed") else ["vela", "dain", "maelis"]):
 		for o: Dictionary in p.v._deeds_presenter().observers():
 			if not str(o).to_lower().contains(who):
 				continue
@@ -227,6 +227,14 @@ func bed() -> void:
 	o_("its page: pointer %s; %s" % ["free" if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED else "CAUGHT   <<<<<", seen().left(900)])
 	await shot("bed_page")
 	var pu := p.purse()
+	if await press("I need a bed"):
+		await wait_(60)
+		o_("   Marta: %s" % seen().left(600))
+		await press("I'll take it")
+		await wait_(900)
+		o_("slept: %s, purse %d -> %d; %s" % [p.clock_str(), pu, p.purse(), seen().left(500)])
+		await shot("morning")
+		return
 	if await press("sleep until"):
 		await wait_(700)
 		o_("slept: %s, purse %d -> %d; %s" % [p.clock_str(), pu, p.purse(), seen().left(500)])

@@ -43,6 +43,13 @@ func _run() -> void:
 	say("the first screen: %s" % fire())
 	if p.panel() != "" or ValleyOrientation.is_asking(p.v) or p.v._is_any_modal_open():
 		await answer_("the card he arrives with")
+	if Array(OS.get_cmdline_user_args()).has("from=barrow"):          # HARNESS: what came before is set as done, and he stands on the road before the mouth
+		var l := ValleyWagon._line(p.v)
+		for f: String in ["spoke", "heard", "yes", "aldric", "gorm", "crag", "tally"]:
+			print("[line] HARNESS: fact %s: %s" % [f, l.set_fact(0, f)])
+		p.teleport(Vector3(-13, 0, 116))
+		await p.idle(3.0)
+		await p.close_all()
 	var tries := {}
 	while wall() < minutes * 60.0:
 		await law_()
@@ -322,6 +329,8 @@ func go_there() -> bool:
 	var od: Vector3 = e["out_dir"]
 	var inside := bool(p.v.world.landscape.call(&"in_tavern", at)) or bool(p.v.world.landscape.call(&"in_tavern", Vector3(at.x, float(e["floor_y"]), at.z)))
 	if p.v._in_dungeon:
+		if (p.goal() == "" or p.goal().containsn("barrow") or p.goal().containsn("safe")) and ValleyWilkin.waits(p.v) and below_n < 6:
+			return await below_()
 		return (await p.seek(at, 1.6, 40.0)) < 3.0
 	if in_hall() and not inside:
 		await walk_in(door - od * 0.9, 0.4)
@@ -365,6 +374,84 @@ func go_there() -> bool:
 			p.look_at(goal_at() if goal_at() != Vector3.INF else at)
 			await p.idle(0.4)
 	return goal_at() != Vector3.INF and p.v.player_actor.global_position.distance_to(goal_at()) < 4.0
+
+
+var below_n := 0
+
+
+func cells_(b: DungeonBestiary, a: Vector3, to: Vector3) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if b != null and b.paths != null:
+		for c: Vector3 in b.paths.way(b.world_to_cell(a), b.world_to_cell(to)):
+			out.append(b.cell_to_world(c))
+	return out
+
+
+## Under the barrow. HARNESS: no goal line and no mark leads him here (the compass points back out), so the way to the boy is the game's own way
+## over the floor, walked by keys; a player has to search. What stands in the way he fights.
+func below_() -> bool:
+	below_n += 1
+	var w := p.v.world
+	var b := w.dungeon_bestiary
+	var wl := ValleyWilkin.of(p.v)
+	var to: Vector3 = wl.root.global_position if wl.root != null and is_instance_valid(wl.root) else wl.spot(p.v)
+	say("BELOW (%d): goal line '%s', the mark leads %s; the boy is %.0f m off, behind a door %s, the way out clear %s" % [below_n, p.goal(), str(p.v.hud.goal.get("way", "")), p.v.player_actor.global_position.distance_to(to), ValleyWilkin.behind_door(p.v), wl.way_clear(p.v)])
+	var t0_ := wall()
+	while wall() - t0_ < 420.0 and p.v._in_dungeon and not p.v.player_actor.is_down():
+		if p.v._is_any_modal_open():
+			return true
+		var f := p.nearest_foe(7.0)
+		if not f.is_empty():
+			var r: Dictionary = await p.duel("rush", 12.0, "below", 12.0)
+			say("   below he meets %s: health %d, %s" % [f.get("name", "?"), roundi(p.v.player_actor.hp), str(r.get("kills", 0))])
+		var h := p.v.player_actor.global_position
+		var pr := p.hud_prompt()
+		if pr != "" and not pr.containsn("climb") and not sensed.has("below" + pr):
+			sensed["below" + pr] = true
+			say("   the words below: '%s'" % pr)
+			if ["wilkin", "door", "talk", "knock", "open"].any(func(x: String) -> bool: return pr.containsn(x)):
+				await p.key("E")
+				await p.idle(1.8)
+				if p.v._is_any_modal_open() or p.panel() != "":
+					await answer_("E on '%s'" % pr)
+				else:
+					say("   E on '%s': %s" % [pr, fire()])
+				if wl.root == null or not is_instance_valid(wl.root) or not ValleyWilkin.waits(p.v):
+					return true
+				continue
+		var path: PackedVector3Array = cells_(b, h, to)
+		if h.distance_to(to) < 3.0:
+			p.look_at(to)
+			await p.idle(1.0)
+			say("   beside him: the words '%s' | %s" % [p.hud_prompt(), fire()])
+			if p.hud_prompt() != "":
+				await p.key("E")
+				await p.idle(1.8)
+				await answer_("E beside the boy")
+			return true
+		if path.size() < 2:
+			say("   no way over the floor; straight on")
+			await p.seek(to, 2.0, 12.0)
+			if p.v.player_actor.global_position.distance_to(h) < 0.5:
+				return false
+			continue
+		var to1 := path[path.size() - 1]
+		for q: Vector3 in path:
+			if Vector2(q.x - h.x, q.z - h.z).length() > 1.3:
+				to1 = q
+				break
+		await p.walk_keys(to1, 0.5, 4.0)
+		if p.v.player_actor.global_position.distance_to(h) < 0.3:
+			await p.seek(to1, 0.8, 6.0)
+			if p.v.player_actor.global_position.distance_to(h) < 0.3:
+				say("   he cannot get on from %s toward %s, the boy %.1f m: '%s' | %s" % [str(h.snappedf(0.1)), str(to1.snappedf(0.1)), h.distance_to(to), p.hud_prompt(), p._what_blocks(to1)])
+				if h.distance_to(to) > 6.0 or p.hud_prompt() == "" or sensed.has("knock"):
+					return false
+				sensed["knock"] = true
+				await p.key("E")
+				await p.idle(1.8)
+				await answer_("E at the boy's door")
+	return true
 
 
 ## The hall's floors count: who sleeps upstairs is not reached from below.
