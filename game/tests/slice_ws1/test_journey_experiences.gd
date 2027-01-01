@@ -11,7 +11,7 @@ extends SceneTree
 ##       take-over aside
 ##   X4  through the launcher, Quick Begin with Rule a Realm: the valley boots in that person's life (the Chronicle's
 ##       slot 0 person), the journey keeps {id ruler, road sandbox}, and the opening's start choice is already
-##       answered (The Road In set aside, nothing asked); with A Guided Beginning The Road In is under way
+##       answered (nothing asked); with A Guided Beginning the first line is under way
 ##   godot --headless --path game --script res://tests/slice_ws1/test_journey_experiences.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -150,7 +150,7 @@ func _go() -> void:
 			and String((j.get("experience", {}) as Dictionary).get("road", "")) == "sandbox" and String((j.get("experience", {}) as Dictionary).get("id", "")) == "ruler",
 		"X4: the valley boots in the ruler's life (person %d) and the journey keeps the way it began %s" % [me, str(j.get("experience", {}))])
 	u.check(line != null and not line.offer_pending(0) and not line.is_active(0) and not ValleyOrientation.is_asking(valley),
-		"X4: Rule a Realm answered the start choice: The Road In is set aside and nothing is asked")
+		"X4: Rule a Realm asks nothing of him")
 	await _free_launcher(launcher)
 	# X4: A Guided Beginning
 	var l2 := _make_launcher("g")
@@ -167,6 +167,6 @@ func _go() -> void:
 	var v2 := l2.active_world as LivingValley
 	var line2 := OrientationLine.of(v2.session) if v2 != null else null
 	u.check(line2 != null and not line2.offer_pending(0) and line2.is_active(0) and not ValleyOrientation.is_asking(v2),
-		"X4: A Guided Beginning starts The Road In at once (step '%s')" % (line2.current_step_id(0) if line2 != null else ""))
+		"X4: A Guided Beginning starts the first line at once (step '%s')" % (line2.current_step_id(0) if line2 != null else ""))
 	await _free_launcher(l2)
 	quit(u.finish())

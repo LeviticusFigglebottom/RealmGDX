@@ -81,7 +81,7 @@ func _initialize() -> void:
 	var lines := {}
 	for h: int in [2, 7, 12, 19, 23]:
 		lines[h] = Presenter.stall_line_at(h * 60)
-	u.check(lines[2].contains("sleep") and lines[23].contains("sleep") and lines[7].contains("half past seven")
+	u.check(lines[2].contains("sleep") and lines[23].contains("sleep") and lines[7].contains("from about eight")
 		and lines[19].contains("Flagon") and lines[12].contains("about the square"), "SM5 a shut stall says why, by the hour", lines)
 
 	var night := People.observers_from_schedule(store, table, places, 23 * 60, false)

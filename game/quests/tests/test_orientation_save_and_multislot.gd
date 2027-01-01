@@ -1,34 +1,26 @@
 extends SceneTree
-## G-32 Onboarding & "The Road In" State-Machine Hardening:
-##   OS01  Every-step Format-3 RLMSAVE save -> reload -> continue across ALL 8 steps (arrival..barrow)
-##   OS02  3-slot MULTIPLAYER_READY independence (slot 0 active mid-line, slot 1 skipped, slot 2 offered)
-##         across Format-3 RLMSAVE round-trip (zero cross-slot leakage in purse, journal, pins, horse grants)
-##   OS03  Skip-and-reload idempotency across all 4 flavours (blade/bow/staff/hybrid): never double-grants
-##         coin (75 cp) or horse after reload
-##   OS04  G-40 BalanceTelemetryLog first-10-minute pacing integration + 0 orphan node leaks
+## The first line in saves (G-32):
+##   OS01  a real save and load at each of its eight steps, going on in the loaded session to the end (+60 coppers and 40 for the crag, once)
+##   OS02  three players at three places of the line in one save, nothing of one in another
+##   OS03  let go, saved, read: nothing is paid, and he may still say yes
+##   OS04  BalanceTelemetryLog first-10-minute pacing and 0 orphan nodes
 ##
 ##   godot --headless --path game --script res://quests/tests/test_orientation_save_and_multislot.gd
 
 const U := preload("res://people/tests/t_util.gd")
 const LineT := preload("res://quests/orientation/orientation_line.gd")
 
+## The step he stands at, and the fact that takes him off it.
 const STEP_TRIGGERS := [
-	{"step": "arrival", "ops": [["rec", "at_flagon", 1]]},
-	{"step": "welcome", "ops": [["rec", "welcomed", 1]]},
-	{"step": "rest", "ops": [["rec", "rested", 1], ["fact", "morning", 1]]},
-	{"step": "errand", "ops": [["rec", "bought", 1], ["rec", "board_read", 1]]},
-	{"step": "yard", "ops": [["rec", "guard", 2], ["rec", "parry", 2], ["rec", "light", 1], ["rec", "heavy", 1], ["rec", "bow", 3], ["rec", "spell", 3]]},
-	{"step": "road", "ops": [["fact", "crag_clear", 1]]},
-	{"step": "stable", "ops": [["fact", "horse", 1]]},
-	{"step": "barrow", "ops": [["rec", "barrow_reached", 1]]},
+	{"step": "flagon", "facts": ["at_flagon", "spoke"]},
+	{"step": "ask", "facts": ["heard", "yes"]},
+	{"step": "aldric", "facts": ["aldric"]},
+	{"step": "crag", "facts": ["gorm", "crag"]},
+	{"step": "wagon", "facts": ["tally"]},
+	{"step": "barrow", "facts": ["met"]},
+	{"step": "clear", "facts": ["sent"]},
+	{"step": "home", "facts": ["home"]},
 ]
-
-var _horse_grants: Array[int] = []
-
-
-func _grant_horse(slot: int) -> bool:
-	_horse_grants.append(slot)
-	return true
 
 
 func _boot(slots: Array = [0], seed_val: int = 3201) -> ValleySession:
@@ -37,16 +29,9 @@ func _boot(slots: Array = [0], seed_val: int = 3201) -> ValleySession:
 	return s if bool(b.get("ok", false)) else null
 
 
-func _apply_ops(l: OrientationLine, slot: int, ops: Array) -> void:
-	for op: Array in ops:
-		var kind := String(op[0])
-		var key := String(op[1])
-		var n := int(op[2])
-		for _i in n:
-			if kind == "fact":
-				l.set_fact(slot, key, 1)
-			else:
-				l.record(slot, key)
+func _apply_ops(l: OrientationLine, slot: int, names: Array) -> void:
+	for n: String in names:
+		l.set_fact(slot, n)
 
 
 func _cleanup_dir(dir_path: String) -> void:
@@ -78,17 +63,15 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(tmp)
 
 	# ------------------------------------------------------------------ OS01: Every-step RLMSAVE save -> reload -> continue
-	_horse_grants.clear()
 	var vs := _boot([0], 3201)
 	u.check(vs != null, "OS01 boot ValleySession cleanly")
 	if vs == null:
 		quit(u.finish())
 		return
 	var line := LineT.of(vs)
-	line.grant_horse = Callable(self, &"_grant_horse")
 	vs.purse.reconcile(0)
 	var coin_start := vs.purse.coin(0)
-	u.check(line.offer(0, "blade") and line.begin(0), "OS01 offer & begin blade orientation")
+	u.check(line.offer(0, "blade") and line.begin(0), "OS01 the line is offered and begun")
 
 	var all_8_steps_ok := true
 	var step_details: Array[String] = []
@@ -117,9 +100,8 @@ func _run() -> void:
 			vs_next.release()
 			break
 		var line_next := LineT.of(vs_next)
-		line_next.grant_horse = Callable(self, &"_grant_horse")
 		var after_json := JSON.stringify(line_next.to_dict(0))
-		var q_ent := vs_next.quest_log.get_entry(0, LineT.QUEST_PREFIX + expected_step)
+		var q_ent := vs_next.quest_log.get_entry(0, line_next.entry_id(0))
 		vs_next.purse.reconcile(0)
 		if before_json != after_json or line_next.current_step_id(0) != expected_step \
 				or String(q_ent.get("status", "")) != "active" or vs_next.purse.coin(0) != before_coin:
@@ -129,23 +111,21 @@ func _run() -> void:
 			break
 
 		# Advance this step on the RELOADED session to prove forward progress never wedges!
-		_apply_ops(line_next, 0, spec["ops"] as Array)
+		_apply_ops(line_next, 0, spec["facts"] as Array)
 		vs.release()
 		vs = vs_next
 		line = line_next
 
 	vs.purse.reconcile(0)
 	u.check(all_8_steps_ok, "OS01 all 8 steps survive Format-3 RLMSAVE save -> fresh reload -> advance", step_details)
-	u.check(line.status(0) == LineT.ST_COMPLETE and vs.purse.coin(0) - coin_start == 75,
-		"OS01 chained 8-reload walkthrough reaches ST_COMPLETE with exact +75 cp reward", [line.status(0), vs.purse.coin(0) - coin_start])
+	u.check(line.status(0) == LineT.ST_COMPLETE and vs.purse.coin(0) - coin_start == 100,
+		"OS01 chained 8-reload walkthrough reaches ST_COMPLETE with exact +100 cp reward", [line.status(0), vs.purse.coin(0) - coin_start])
 	vs.release()
 
 	# ------------------------------------------------------------------ OS02: 3-Slot MULTIPLAYER_READY Independence
-	_horse_grants.clear()
 	var ms := _boot([0, 1, 2], 3202)
 	u.check(ms != null, "OS02 boot 3-slot ValleySession [0, 1, 2]")
 	var ml := LineT.of(ms)
-	ml.grant_horse = Callable(self, &"_grant_horse")
 	for s in 3:
 		ms.purse.adopt(s)
 		ms.purse.reconcile(s)
@@ -158,21 +138,18 @@ func _run() -> void:
 	ml.offer(1, "bow")
 	ml.offer(2, "staff")
 
-	# Slot 0 advances through arrival + welcome + rest + errand -> sits on 'yard' (+10 cp)
-	for k in 4:
-		_apply_ops(ml, 0, STEP_TRIGGERS[k]["ops"] as Array)
-	# Slot 1 skips immediately -> gets full skip rewards (+75 cp) and horse grant
-	var skip1_ok := ml.skip(1)
-	# Slot 2 stays untouched with offer_pending(2) == true on 'arrival'
+	# Slot 0 has said yes and seen Ser Aldric; slot 1 brings the boy home; slot 2 is offered and nothing more
+	for k in 3:
+		_apply_ops(ml, 0, STEP_TRIGGERS[k]["facts"] as Array)
+	for k in 8:
+		_apply_ops(ml, 1, STEP_TRIGGERS[k]["facts"] as Array)
 	for s in 3:
 		ms.purse.reconcile(s)
 
-	u.check(skip1_ok and ml.current_step_id(0) == "yard" and ml.status(1) == LineT.ST_SKIPPED and ml.offer_pending(2) and ml.current_step_id(2) == "arrival",
-		"OS02 3 slots hold distinct states simultaneously (s0=yard, s1=skipped, s2=offer_pending@arrival)",
-		[ml.current_step_id(0), ml.status(1), ml.offer_pending(2), ml.current_step_id(2)])
-	u.check(_horse_grants == [1] and ms.purse.coin(0) - base_c0 == 10 and ms.purse.coin(1) - base_c1 == 75 and ms.purse.coin(2) == base_c2,
-		"OS02 rewards & horse grants strictly isolated per slot (s0=+10, s1=+75+horse, s2=+0)",
-		[_horse_grants, ms.purse.coin(0) - base_c0, ms.purse.coin(1) - base_c1, ms.purse.coin(2) - base_c2])
+	u.check(ml.current_step_id(0) == "crag" and ml.status(1) == LineT.ST_COMPLETE and ml.offer_pending(2) and ml.current_step_id(2) == "flagon",
+		"OS02 3 slots stand at three places at once", [ml.current_step_id(0), ml.status(1), ml.offer_pending(2), ml.current_step_id(2)])
+	u.check(ms.purse.coin(0) == base_c0 and ms.purse.coin(1) - base_c1 == 100 and ms.purse.coin(2) == base_c2, "OS02 only the one who brought him home is paid",
+		[ms.purse.coin(0) - base_c0, ms.purse.coin(1) - base_c1, ms.purse.coin(2) - base_c2])
 
 	var mp_path := tmp.path_join("multi_slot_3p.rlmsav")
 	var mp_snap0 := JSON.stringify(ml.to_dict(0))
@@ -182,48 +159,42 @@ func _run() -> void:
 	var ms2 := ValleySession.new()
 	var mp_ld := ms2.load_valley(mp_path)
 	var ml2 := LineT.of(ms2)
-	ml2.grant_horse = Callable(self, &"_grant_horse")
 	for s in 3:
 		ms2.purse.reconcile(s)
 	u.check(bool(mp_sv.get("ok", false)) and bool(mp_ld.get("ok", false))
 		and JSON.stringify(ml2.to_dict(0)) == mp_snap0
 		and JSON.stringify(ml2.to_dict(1)) == mp_snap1
 		and JSON.stringify(ml2.to_dict(2)) == mp_snap2
-		and ms2.purse.coin(0) - base_c0 == 10
-		and ms2.purse.coin(1) - base_c1 == 75
+		and ms2.purse.coin(0) == base_c0
+		and ms2.purse.coin(1) - base_c1 == 100
 		and ms2.purse.coin(2) == base_c2,
 		"OS02 3-slot RLMSAVE round-trip preserves every slot's exact orientation state & purse")
 	ms.release()
 	ms2.release()
 
-	# ------------------------------------------------------------------ OS03: Skip-and-reload idempotency across all 4 flavours
-	var flavours_ok := true
-	var flav_err: Array[String] = []
+	# ------------------------------------------------------------------ OS03: let go, saved and read: once, and nothing is paid
+	var err: Array = []
 	for flav: String in LineT.FLAVOURS:
-		_horse_grants.clear()
 		var fs := _boot([0], 3210 + LineT.FLAVOURS.find(flav))
 		var fl := LineT.of(fs)
-		fl.grant_horse = Callable(self, &"_grant_horse")
 		fs.purse.reconcile(0)
 		var fc0 := fs.purse.coin(0)
 		fl.offer(0, flav)
 		fl.begin(0)
-		_apply_ops(fl, 0, STEP_TRIGGERS[0]["ops"] as Array) # complete arrival
-		var sk1 := fl.skip(0)
-		var fpath := tmp.path_join("skip_%s.rlmsav" % flav)
+		_apply_ops(fl, 0, ["spoke", "heard", "yes"])
+		var one := fl.let_go(0)
+		var fpath := tmp.path_join("let_go_%s.rlmsav" % flav)
 		fs.save_valley(fpath, {}, {"label": "os03_%s" % flav})
 		var fs2 := ValleySession.new()
 		fs2.load_valley(fpath)
 		var fl2 := LineT.of(fs2)
-		fl2.grant_horse = Callable(self, &"_grant_horse")
-		var sk2 := fl2.skip(0) # MUST return false and NOT double-grant coin/horse!
+		var two := fl2.let_go(0)
 		fs2.purse.reconcile(0)
-		if not sk1 or sk2 or fs2.purse.coin(0) - fc0 != 75 or _horse_grants != [0]:
-			flavours_ok = false
-			flav_err.append("%s:sk1=%s,sk2=%s,dcoin=%d,horses=%s" % [flav, str(sk1), str(sk2), fs2.purse.coin(0) - fc0, str(_horse_grants)])
+		if not one or two or fs2.purse.coin(0) != fc0 or fl2.status(0) != LineT.ST_WAITING or not fl2.set_fact(0, "yes") or fl2.current_step_id(0) != "aldric":
+			err.append([flav, one, two, fs2.purse.coin(0) - fc0, fl2.status(0)])
 		fs.release()
 		fs2.release()
-	u.check(flavours_ok, "OS03 skip -> RLMSAVE reload -> re-skip is strictly idempotent across all 4 flavours", flav_err)
+	u.check(err.is_empty(), "OS03 let go, saved and read again: once, unpaid, and he may still say yes", err)
 
 	# ------------------------------------------------------------------ OS04: G-40 Pacing Telemetry + Zero Orphans
 	var tel := BalanceTelemetryLog.new(true, 3201, "old_empire")
