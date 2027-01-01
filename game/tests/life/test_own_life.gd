@@ -130,11 +130,21 @@ func _run() -> void:
 	print("    FIRST ", first)
 	print("    ROWS ", rows().map(func(q: Dictionary) -> String: return String(q["label"])))
 	var facts := Facts.rows(c.v, c.v.local_slot, String(ValleyOwnLife.life(r)["station"]))
-	var missing: Array = []
-	for i in 2:
-		var s: String = ol().said(c.v, rec(), c.v.local_slot, i)
-		if s != "" and not first.contains(s):
-			missing.append(s)
+	# The lead's order of 1 January: who he is to him, how the house stands, then the one matter.
+	var he := String(ol().talk_fact(c.v.local_slot, &"who_he_is", ""))
+	var stand := String(ol().talk_fact(c.v.local_slot, &"stands", ""))
+	var standing := String(ol().talk_fact(c.v.local_slot, &"standing", ""))
+	var press := String(ol().talk_fact(c.v.local_slot, &"pressing", ""))
+	var order: Array = [he, stand, standing, press, ol().matter_words(rec())].filter(func(w: String) -> bool: return w != "").map(func(w: String) -> int: return first.find(w))
+	var missing: Array = order.filter(func(i: int) -> bool: return i < 0)
+	var sorted := order.duplicate()
+	sorted.sort()
+	c.gate("OL3a", he.contains(String(r["caller"]).get_slice(" of ", 0)) and stand != "" and missing.is_empty() and order == sorted and not (he + stand).contains("{"),
+		"who he is to him, how the house stands, then the matter, in this order", "%s | %s | %s | %s" % [he, stand, standing, str(order)])
+	var said_all := first + " " + String(ol().talk_fact(c.v.local_slot, &"people", ""))
+	var thinks: bool = facts.any(func(q: Dictionary) -> bool: return String(q["id"]) in ValleyOwnLife.STANDING)
+	c.gate("OL3n", not thinks or not said_all.contains(String(ol().sentence(rec(), "nobody", {}))), "nobody has spoken of him only where nobody has", "%s, %s" % [str(thinks), said_all.right(200)])
+	c.gate("OL3s", stand.contains(VoiceWords.money(TownLife.money_of(c.v.session, c.v.local_slot))) and (not housed or stand.contains(String(homes.house(String(r["home"]))["label"]))), "the sum and the house are his", stand)
 	var quiet: bool = OS.get_environment("LIFE_THEME") != "" and Matter.pick(c.v, c.v.local_slot, ValleyOwnLife.life(rec())["fits"]).is_empty()      # the camp's stone asks for goods, and his hands are empty
 	if quiet:
 		c.gate("OL3q", missing.is_empty() and first.contains(ol()._words(rec(), "none", 1)), "what presses, and that nobody wants anything of him today", first)
@@ -190,6 +200,10 @@ func _run() -> void:
 	var e: Dictionary = c.v.session.quest_log.get_entry(c.v.local_slot, String(rec()["matter"]))
 	var tracked: Dictionary = QuestGoal.tracked(c.v, c.v.local_slot)
 	c.gate("OL7", took and String(rec()["answer"]) == "yes" and (String(rec()["matter"]) == "duty" and TownDuty.goal(c.tl(), c.v, true) != "" or not c.v.session.quest_log.get_entries(c.v.local_slot, "active").is_empty() and not tracked.is_empty()), "yes: %s stands in his journal" % rec()["title"], "%s | %s | %s" % [words(), str(e).left(200), str(tracked).left(200)])
+	var left: Array = ids()
+	c.gate("OL7q", ValleyTalk.of(c.v).is_open() and left.has("money") and left.has("people") and not left.has("yes") and not left.has("no"), "after his yes he may go on asking, until he says goodbye", str(left))
+	await press_row("money")
+	c.gate("OL7m", words().contains(VoiceWords.money(TownLife.money_of(c.v.session, c.v.local_slot))), "and is answered", words())
 	ValleyTalk.of(c.v).close()
 	await _planted()
 	_address()
