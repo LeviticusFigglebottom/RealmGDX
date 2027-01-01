@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 35 to come, 19:38 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 34 to come, 19:40 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -13,6 +13,7 @@
 | test_n_orders_e2e | PASS | 0 | 299 | 0 | 1 |
 | test_pack_preset_e2e | PASS | 0 | 223 | 0 | 1 |
 | test_save_behind_play | PASS | 0 | 1466 | 0 | 0 |
+| test_story_play_below_2 | **FAIL** | 1 | 1689 | 0 | 1 |
 | test_story_play_past_2 | PASS | 0 | 793 | 0 | 1 |
 | test_town_election_day | **FAIL** | 1 | 279 | 0 | 0 |
 | test_town_election_day_probe | **FAIL** | 1 | 167 | 0 | 1 |
@@ -67,6 +68,13 @@ test_n_orders_e2e: 9 passed, 0 failed
 
 **test_save_behind_play** (rc=0, 1466 s)
 ```
+```
+
+**test_story_play_below_2** (rc=1, 1689 s)
+```
+  STEP 47 [d9 09:00 3502 MB] (-21,-22) sleep at the Flagon (E on the forecourt) (the goal line says when: 'The Thing Below: ask Ansel of Alenven who shut the barrow, and why, on the green, tomorrow') => HUD said '[@interact] Ask for a bed for the night'; clock +1560 min; The crier of Belorgard: the council of the Empire of Osuric has passed 'Fund Town Watch' (3-0). The watch pays up to hal | goal 'The Thing Below: ask Ansel of Alenven who shut the barrow, and why, on the green, tomorrow.' | prompt '[@interact] Ask for a bed for the night'
+FAIL P8 the town says something of it  [[{ "who": "brannoc", "kind": "stories", "text": "Somebody should have said something. I said so at the time. Not loudly.", "day": 4 }]]
+PASS P7 0 SCRIPT ERROR  [[]]
 ```
 
 **test_story_play_past_2** (rc=0, 793 s)
