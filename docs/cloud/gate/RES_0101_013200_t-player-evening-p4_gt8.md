@@ -1,4 +1,4 @@
-# Result 0101_013200_t-player-evening-p4_gt8 (part, 1 to come, 02:11 UTC, by GT8)
+# Result 0101_013200_t-player-evening-p4_gt8 (FINAL, 02:12 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -13,6 +13,7 @@
 | test_first_ten_minutes | **FAIL** | 1 | 185 | 0 | 0 |
 | test_first_ten_minutes_as_before | **FAIL** | 1 | 440 | 0 | 0 |
 | test_orientation_card_moves_on | PASS | 0 | 150 | 0 | 1 |
+| test_to_the_crag | PASS | 0 | 263 | 0 | 1 |
 
 **test_evening_by_mouse** (rc=0, 321 s)
 ```
@@ -96,6 +97,11 @@ SLICE_WS2_FIRST_TEN_MINUTES_SUMMARY: passed=9 failed=1 total=10
 ```
 ```
 
+**test_to_the_crag** (rc=0, 263 s)
+```
+TO THE CRAG: 10/10 passed
+```
+
 **Taken by GT8, 01:35 UTC: test_first_evening, test_first_evening_keys, test_first_evening_hall, test_evening_by_mouse, test_to_the_crag, test_first_half, test_orientation_card_moves_on, test_first_ten_minutes.** What is not named here is free.
 
 **test_first_evening_keys: red at its first step, FE1** "from New Journey to the taproom by W and E". The keys brought him to the Flagon's door in ten of the game's minutes, and there the HUD had no prompt at all ("to the door: keys; the prompt: [empty]"); four times E did nothing, and the suite ended with 0 of 1. The same suite was green on people's 2621ee87 and c91375b2 yesterday evening, where E took him in. It runs twice more: `again`, and `as_before` (REALM_TEST_AS_BEFORE=1).
@@ -107,5 +113,5 @@ So by the rule of 3260f088 ("a test of the old room asks for it by name") these 
 
 **Proved for test_first_evening_keys: with REALM_TEST_AS_BEFORE=1 it is green whole (303 s);** with the new beginning it is red twice of two at FE1.
 
-**test_first_ten_minutes as_before: TM02 to TM08 are green** (the door takes him in, the talks, the arrest), so the new hall is the cause of TM02 here too. **But TM09 is red with the old beginning:** two runs from New Journey do not give the same state (A 4fce4144, B 1d211ba3). Every told field is the same in both, only `director`, the digest of the arrival director, differs (24efc919 against 4494f28c). It was green on 160fd36d and 32988dd2 (30 December). One run, two games beside each other; whether it is load or the code is open.
+**test_first_ten_minutes as_before: TM02 to TM08 are green** (the door takes him in, the talks, the arrest), so the new hall is the cause of TM02 here too. **But TM09 is red with the old beginning:** two runs from New Journey do not give the same state (A 4fce4144, B 1d211ba3). The suite prints only the first 600 letters of each state; in those the one difference is `director`, the digest of the arrival director (24efc919 against 4494f28c). What stands after that cut I cannot see. It was green on 160fd36d and 32988dd2 (30 December). One run, two games beside each other; whether it is load or the code is open.
 
