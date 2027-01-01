@@ -1,7 +1,7 @@
-# Result 0101_063123_people-one-b-p4_gt3 (part, 4 to come, 06:48 UTC, by GT3)
+# Result 0101_063123_people-one-b-p4_gt3 (part, 6 to come, 06:49 UTC, by GT3)
 - branch: claude/prod-people-p4-join @ 9c5667d79; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_sk_magic_tutor, test_sk_teachers, test_sk_teachers_live, test_sk_teachers_live.base.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_sk_house_burns.again, test_sk_house_burns.base, test_sk_magic_tutor, test_sk_teachers, test_sk_teachers_live, test_sk_teachers_live.base.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3's here on 9c5667d79d: test_errands_walked, test_sk_teachers_live, test_sk_house_burns, test_sk_magic_tutor, test_sk_teachers.**
 
@@ -29,6 +29,8 @@ INFO unarmed: garren_pike 05:44 (14, -20) ''
 WALK stuck at (-19.3,6.8,-23.8) on the way to (-23,-16); HUD '[@interact] Rest at the tavern'; 1 snags; nothing open
 FAIL EW1 three errands of three people in three days, by keys, each spoken of first by the one who has it -- [[], { "E": 4, "click": 4 }]
 ```
+
+**test_sk_house_burns, HB3 is red: whom he talks with (Marta) says nothing of the fire** (`["marta_quillfeather", true, ""]`: she goes, with no words). All else green, the town comes with water. GT4 had the suite green on c624268b0f. Once more here and once on Z's tip follow.
 
 0 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_errands_walked, test_sk_house_burns
 
