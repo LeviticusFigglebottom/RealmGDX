@@ -256,7 +256,7 @@ static func depth_by_the_stairs(plan: Dictionary) -> Dictionary:
 
 
 ## Every thing of every riddle can be come to by a body from the way in (SiteDungeonWalk, its own voxels), within a hand's reach. Planted: the
-## shrine of world 6 as it was, whose seal had both its words cut in a pocket behind the hall's slanting wall.
+## shrine of world 6 without its dwellers, whose seal had both its words cut in a pocket behind the hall's slanting wall.
 static func out_of_reach(p: Dictionary, levels: Array) -> Array:
 	var out: Array = []
 	for lv: int in levels:
@@ -292,10 +292,14 @@ func _in_reach(plans: Dictionary) -> void:
 			bad.append("%s %s" % [names[j], t])
 	_ok(bad.is_empty() and not names.is_empty(), "PH9 every thing of every riddle can be come to, in %d places" % names.size(), str(bad.slice(0, 12)))
 	if plans.has("s6_site_7"):
+		var bare: Dictionary = (plans["s6_site_7"] as Dictionary).duplicate(true)      # (emptied of its dwellers both words come to lie in the lord's hall)
+		(bare.occupants as Dictionary)["packs"] = []
+		bare["digest"] = ""
+		var now := out_of_reach(bare, [2])
 		SitePuzzlePieces.planted_pocket = true
-		var was := out_of_reach(plans["s6_site_7"], [2])
+		var was := out_of_reach(bare, [2])
 		SitePuzzlePieces.planted_pocket = false
-		_ok(not was.is_empty(), "PH9 planted: on a floor nobody gets to they are named", str(was))
+		_ok(now.is_empty() and not was.is_empty(), "PH9 planted: on a floor nobody gets to they are named", "%s; now %s" % [str(was), str(now)])
 
 
 ## Every door locked with a key: is the word true that tells where the key lies? And at the first six of them what he is told,
@@ -538,7 +542,10 @@ func _played(world: DelveBotWorld, vs: ValleySession, plans: Dictionary) -> void
 			continue
 		var p: Dictionary = (plans[name] as Dictionary).duplicate(true)
 		p.site_id = "php_" + name
-		(p.occupants as Dictionary)["packs"] = []
+		# nobody is at home, and the place is the journey's own: where a word is cut hangs on who lives where (SitePuzzles._clue_room), so a plan
+		# emptied of its dwellers had other riddles than the one a player walks into (until 1 January 2027)
+		for pk: Dictionary in (p.occupants as Dictionary).packs:
+			save.slay(0, p.site_id, SiteDungeonSave.pack_key(pk))
 		world.site_dungeons.unmount(1)
 		world.set_sites([{site_id = p.site_id, plan = p, slot = 1}])
 		var t0 := Time.get_ticks_msec()
