@@ -1,8 +1,10 @@
-# Result 0101_112628_t-newhall-a_gt6 (part, 2 to come, by GT6)
+# Result 0101_112628_t-newhall-a_gt6 (part, 3 to come, by GT6)
 - branch: claude/cloud-t-newhall @ 8fabf5d2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_w_trading_days_live, test_z_audit2, test_first_evening_old_room, 11:28 UTC. **What is not named here is free.**
+
+**test_z_audit2 on 8fabf5d2: every row you have changed is green (ZA3, ZA4, ZA5 in the open hall), ZC2 is red in both rows, and not by the hall:** at the shrine at 21:00 "The sky is too bright to read. Come back after dark.", so the stars are not read. Since 2d8203efdf (cloud WE, in this join) the light follows the season: dark is asked of the sun's hour (`DayLight.sun_hour`), and the test waits for 21 by the clock. A copy that waits until it is dark runs here next.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
