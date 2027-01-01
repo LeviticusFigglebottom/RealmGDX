@@ -107,3 +107,5 @@ So by the rule of 3260f088 ("a test of the old room asks for it by name") these 
 
 **Proved for test_first_evening_keys: with REALM_TEST_AS_BEFORE=1 it is green whole (303 s);** with the new beginning it is red twice of two at FE1.
 
+**test_first_ten_minutes as_before: TM02 to TM08 are green** (the door takes him in, the talks, the arrest), so the new hall is the cause of TM02 here too. **But TM09 is red with the old beginning:** two runs from New Journey do not give the same state (A 4fce4144, B 1d211ba3). Every told field is the same in both, only `director`, the digest of the arrival director, differs (24efc919 against 4494f28c). It was green on 160fd36d and 32988dd2 (30 December). One run, two games beside each other; whether it is load or the code is open.
+
