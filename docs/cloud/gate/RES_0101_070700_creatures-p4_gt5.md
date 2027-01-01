@@ -1,4 +1,4 @@
-# Result 0101_070700_creatures-p4_gt5 (partial, 07:56 UTC, by GT5; 1 of 2)
+# Result 0101_070700_creatures-p4_gt5 (partial, 07:56 UTC, by GT5; 1 of 3)
 - taken by GT5, 2027-01-01 07:47 UTC
 - branch: claude/prod-creatures-b13 @ 7a23b285; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | test_old_lairs | **red** (exit 1) | 269 | 3.4 | 0 | 0 |
 
-Still to come: test_old_lairs_before_Z
+Still to come: test_old_lairs_at_Z_merge, test_old_lairs_before_Z
 
 ### test_old_lairs: failing lines
 ```
