@@ -952,9 +952,9 @@ func _base(dt: float) -> Dictionary:
 	var runs := run_w * w if not run_reaches else 0.0
 	var arm_r := arm * s_arm * fwd
 	var arm_l := -arm_r
-	arm_r *= 1.0 + runs * (RUN_ARM.x if arm_r > 0.0 else RUN_ARM.y)
-	arm_l *= 1.0 + runs * (RUN_ARM.x if arm_l > 0.0 else RUN_ARM.y)
-	elbow += RUN_ARM.z * runs
+	arm_r *= 1.0 - runs * RUN_ARM.x * float(arm_r < 0.0)
+	arm_l *= 1.0 - runs * RUN_ARM.x * float(arm_l < 0.0)
+	elbow += RUN_ARM.y * runs
 	var turns := 1.0 - 2.0 * runs
 	_runs = Vector3(runs, arm_r, arm_l)
 	var hip_yaw := g.g(&"hip_yaw", 7.0) * s * w
@@ -1149,23 +1149,29 @@ func _stance(p: Dictionary, dt: float) -> void:
 		free_w *= maxf(ready_w, maxf(block_w, attack_w))      # out of a fight empty hands hang and swing as anybody's do
 	var body_w := free_w * (0.0 if keyed else 1.0 - _soft_attack_w)   # a swing clip brings its own torso and head turn
 	var led := free_w > 0.0 and free_w < 1.0 and sit_w <= 0.0 and not reach_plain and ws != &"fists"
+	# He runs with his weapon out and no foe near: an empty hand is a runner's, and what he carries goes along with him a little.
+	# (Held by the stance his arms hung dead beside him while his legs ran.)
+	var hands: Vector2 = RUN_HANDS.get(ws, Vector2.ZERO) if weapon_stance == ws else Vector2.ZERO
+	var pumps := _runs.x * (1.0 - maxf(ready_w, maxf(block_w, attack_w)))
+	if pumps > 0.001 and hands != Vector2.ZERO:
+		wsp = wsp.duplicate()
+		for i in 2:
+			if hands[i] >= 1.0:
+				for b: StringName in ARMS:
+					if wsp.has(b) and String(b).ends_with("_r" if i == 0 else "_l"):
+						wsp[b] = (wsp[b] as Vector3).lerp(p.get(b, Vector3.ZERO), pumps)
+			else:
+				var b := &"upper_arm_r" if i == 0 else &"upper_arm_l"
+				wsp[b] = (wsp[b] as Vector3) + Vector3(_runs[1 + i] * hands[i] * pumps, 0.0, 0.0)
 	if led:                                  # the hands fill or empty: each goes its way, not joint by joint
 		for side in [-1, 1]:
 			if wsp.has(&"upper_arm_r" if side < 0 else &"upper_arm_l"):
 				p.merge(RigPoseKit.travel(side, p, wsp, Vector3.INF, free_w), true)
-	# He runs with his weapon out and no foe near: an empty hand is a runner's, and what he carries goes along with him a little.
-	# (Held by the stance his arms hung dead beside him while his legs ran.)
-	var hands: Vector2 = RUN_HANDS.get(ws, Vector2(-1.0, -1.0)) if weapon_stance == ws else Vector2(-1.0, -1.0)
-	var pumps := _runs.x * (1.0 - maxf(ready_w, maxf(block_w, attack_w)))
 	for b in wsp:
 		var v: Vector3 = wsp[b]
 		if b in ARMS:
 			if not led:
-				var left := String(b).ends_with("_l")
-				var share := hands.y if left else hands.x
-				if share > 0.0 and share < 1.0 and (b == &"upper_arm_r" or b == &"upper_arm_l"):
-					v.x += (_runs.z if left else _runs.y) * share * pumps
-				p[b] = (p.get(b, Vector3.ZERO) as Vector3).lerp(v, free_w * (1.0 - pumps if share >= 1.0 else 1.0))
+				p[b] = (p.get(b, Vector3.ZERO) as Vector3).lerp(v, free_w)
 		elif b == &"hips":
 			# A side-on stance turns the hips while standing; walking, the legs face the way they go and the
 			# torso takes the whole turn instead. Drawing a bow the hips come round with it all the same (the legs step on
@@ -2367,8 +2373,9 @@ func begin_down() -> GettingOn:
 	return getting_down
 
 
-## How much further back a runner's arm goes and how much less forward, and how much more its elbow is bent (degrees).
-const RUN_ARM := Vector3(0.25, -0.25, -22.0)
+## How much less far forward a runner's arm goes, and how much more its elbow is bent (degrees). (No further back: there are the hilt at
+## his hip and the shield behind him, test_at_ease.)
+const RUN_ARM := Vector2(0.25, -22.0)
 ## ... and how much of it his right and his left have with a weapon out: 1 an empty hand, less what carries something, none what has to keep still.
 const RUN_HANDS := {
 	&"blade_1h": Vector2(0.4, 1.0), &"dagger": Vector2(0.4, 1.0), &"shield_guard": Vector2(0.4, 0.25), &"sling": Vector2(0.4, 1.0),
