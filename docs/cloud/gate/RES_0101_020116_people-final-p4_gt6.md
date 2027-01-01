@@ -1,10 +1,12 @@
-# Result 0101_020116_people-final-p4_gt6 (part, 5 to come, by GT6)
+# Result 0101_020116_people-final-p4_gt6 (part, 4 to come, by GT6)
 - branch: claude/prod-people-p4-join @ c21eafd4; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_first_evening_keys, test_evening_by_mouse, test_first_evening_hall, test_talk_stays, test_valley_memory_journey, test_n_rv_words_e2e, 02:02 UTC. **What is not named here is free.**
 
 **test_first_evening_keys: 14 of 15, and the red row is the test's, not the game's.** FE7 "in again" [false, false, false]: after F9 Captain Torwald Reed of the watch stops him on the way to the door (the price on his head), the card opens, the test's walk ends and he never gets in. The same as on e62a2598 (0101_012418); 515a8104 without it was 15 of 15. FE2 (no old card) and FE3 (one place for the lens) are green. The test should answer the captain, or close the card and walk on, before it goes in.
+
+test_talk_stays: superseded by 0101_021259_people-stays-p4; not GT6's there.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
