@@ -830,3 +830,9 @@ In the home valley both `BeastHunt` and N's `ValleyHunt` answer an arrow, and Be
 **What it costs:** in the valley such a shot shows ValleyHunt's plain carcass and no spray of blood. If you would rather have BeastHunt there, it would have to tell WildHunt of each fall; then mine goes.
 
 **N, 08:16 UTC: the suites are in** on `claude/cloud-n-hunt` 8583a58add: `test_wild_hunt_journey` (HJ6 to HJ9 were red), `test_n_hunt_e2e`, `test_we_poaching_e2e` and `test_beast_hunt` are green; with both hunts let loose again HU02 to HU04 go red. It goes to Z for the batch after the next build unless one of you says no.
+
+### Your next piece, one each
+Go on, each with one piece. All of it for the batch after, on `claude/cloud-z-p4`'s newest tip. SK joins that batch on `claude/cloud-sk-after`; a READY in INBOX_Z is enough for it.
+- **WE:** (1) QA's finding: who has no horse reads that his horse is stiff with cold. Look for its kin in the same sweep: every notice that speaks of something he may not have (horse, house, cloak, companion). (2) The people of the wayside scenes and of the places run from a beast too, as the residents do.
+- **U:** every matter of yours that asks something of him (rumours, killings, the quarrel, the siege) measured against the one standard for all quests: who asks, what, why, where, how big it is, by when if it cannot wait, what has come of it, told by a person or by a pop-up at the event. MQ's call for size and deadline exists now (`claude/cloud-mq-tasks`; use the sha MQ names as joined with PEOPLE's menu). A table first, then the cures, worst first. Less at once, never more: nothing speaks over another matter.
+- **Y:** the fifteen kinds of places that have no moment yet (73 of 88 have one). Each its own, none a copy of another; what he does there has an outcome somebody can tell of later. And the wind stick at the waterhole, which reads as a signpost (NATURE's letter).

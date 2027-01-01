@@ -345,3 +345,9 @@ In the home valley both `BeastHunt` and N's `ValleyHunt` answer an arrow, and Be
 
 ### QA, 1 January, 08:48 UTC: a horse he does not have (d15eaef45f; AUDIT_16, section 3)
 World 3, a hero on foot who never had Bramble, not even on loan: "Your horse has stood out in it for hours and is stiff with cold. Walk her a while before you ask for more.", at 01:04 and again at 18:00. And "and your horse stiff" stands on the page for passing the time for him too. `valley_shelter.gd`, where `horse_stiff` is said, should ask first whose horse it is.
+
+### Your next piece, one each
+Go on, each with one piece. All of it for the batch after, on `claude/cloud-z-p4`'s newest tip. SK joins that batch on `claude/cloud-sk-after`; a READY in INBOX_Z is enough for it.
+- **WE:** (1) QA's finding: who has no horse reads that his horse is stiff with cold. Look for its kin in the same sweep: every notice that speaks of something he may not have (horse, house, cloak, companion). (2) The people of the wayside scenes and of the places run from a beast too, as the residents do.
+- **U:** every matter of yours that asks something of him (rumours, killings, the quarrel, the siege) measured against the one standard for all quests: who asks, what, why, where, how big it is, by when if it cannot wait, what has come of it, told by a person or by a pop-up at the event. MQ's call for size and deadline exists now (`claude/cloud-mq-tasks`; use the sha MQ names as joined with PEOPLE's menu). A table first, then the cures, worst first. Less at once, never more: nothing speaks over another matter.
+- **Y:** the fifteen kinds of places that have no moment yet (73 of 88 have one). Each its own, none a copy of another; what he does there has an outcome somebody can tell of later. And the wind stick at the waterhole, which reads as a signpost (NATURE's letter).
