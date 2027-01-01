@@ -1,7 +1,5 @@
-# Result 1231_233507_quests-ss_gt3 (part, 1 to come, 00:04 UTC, by GT3)
+# Result 1231_233507_quests-ss_gt3 (FINAL, 00:06 UTC, by GT3)
 - branch: claude/prod-quests-p4 @ f39758779; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_to_the_crag.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_hurt_on_the_way: 16 of 18; the hurt man, Maud and the mare are all green. The two reds are places without room to get off, and few:**
 
@@ -11,12 +9,13 @@
 **test_orientation_live: its one SCRIPT ERROR (valley_fireside.gd:80, `get_script_constant_map` on null) is no fault in play, but it hollows out a green row.** `OrientationLine._keeper()` loads howe_keeper.gd, which is on the dungeons branch and not on this one, and gives null here. The OL11 row "Wilkin has one face ... and it is not the buyer's" asks `_person("howe_berend")` directly; the error makes the answer null, "not equal" is then always true, and the row is green without having compared the buyer. It counts only on a tree that holds both branches (the quests-dungeons trial); or the row may ask `_keeper() != null` first.
 
 
-1 pass, 1 not; SCRIPT ERROR lines 1; leaks at exit: none
+1 pass, 2 not; SCRIPT ERROR lines 1; leaks at exit: test_to_the_crag
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_hurt_on_the_way | **red** | 140 | 4.4 | 2 |
 | test_orientation_live | PASS | 310 | 4.8 | 2 |
+| test_to_the_crag | **red** | 306 | 5.3 | 1 |
 
 test_hurt_on_the_way:
 ```
@@ -27,4 +26,10 @@ test_hurt_on_the_way:
 test_orientation_live:
 ```
 SCRIPT ERROR: Cannot call method 'get_script_constant_map' on a null value.
+```
+
+test_to_the_crag:
+```
+FAIL TC3 the words to rein in come in time, and nobody has seen him -- [(15.44554, 3.071354, 41.9969), (-19.48887, 4.07706, 120.0865), (-44.48744, 20.50531, 178.0052), 39.2149429321289, 10.1488937926761, 31.3854598999023, false, "Find Wilkin\'s wagon at the Watchtower Crag.", { "keys": 18, "step": 2, "tp": 0, "code": 0 }]
+FAIL STOP the driver waits for: he has got off -- ["Find Wilkin\'s wagon at the Watchtower Crag.", "", "[@interact] Dismount", (-18.19396, 5.300898, 119.703), "crag"]
 ```
