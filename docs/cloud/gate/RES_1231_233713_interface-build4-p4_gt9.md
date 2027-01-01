@@ -1,10 +1,18 @@
-# Result 1231_233713_interface-build4-p4_gt9 (part, 7 to come, by GT9)
+# Result 1231_233713_interface-build4-p4_gt9 (part, 6 to come, by GT9)
 - branch: claude/prod-interface-build @ cf3875d6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 0 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 1 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 23:48 UTC: test_map_country, test_ten_screens_host, test_text_fit_in_world, test_every_place_page, test_player_screens, test_hub_window_rule, test_every_script_loads, test_mouse_every_page.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_map_country | cf3875d6 | **FAIL** rc=1 | 297 | 5.4 | 0 |
 | test_ten_screens_host [--fixed-fps 30] | cf3875d6 | pass | 48 | 3.3 | 0 |
 
+**test_map_country** @ cf3875d6 (rc=1, 297 s)
+```
+CHECK FAIL CM16: no town is without its name [["Belorgard", (450.0, 370.0), 1.5]]
+CHECK FAIL CM16: on the smallest frame 16 moved; planted: names placed by what he knows alone go about 22 times 
+CHECK FAIL CM24 planted: the first free place, and more signs are passed []
+TEST map_country FAIL (73 checks, 3 failed)
+```
