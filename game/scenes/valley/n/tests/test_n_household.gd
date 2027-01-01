@@ -76,7 +76,8 @@ func _initialize() -> void:
 	var re := RegEx.create_from_string("\\{([a-z]+)\\}")
 	for t: String in _texts(HouseholdDay.doc()):
 		for m2: RegExMatch in re.search_all(t):
-			if not m2.get_string(1) in ["spouse", "you", "who", "child", "late", "days", "names", "n", "cost", "coin", "keepsake", "cause", "name", "town", "inn", "tokens"]:
+			if not m2.get_string(1) in ["spouse", "you", "who", "child", "late", "days", "names", "n", "cost", "coin", "keepsake", "cause", "name", "town", "inn", "tokens",
+					"others", "heir", "first", "share", "a", "b"]:
 				loose.append(t)
 		if t.contains("—") or t.contains("–"):
 			loose.append(t)

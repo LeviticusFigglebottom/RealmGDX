@@ -39,11 +39,16 @@ func frame(site: String) -> Dictionary:
 func before(f: Dictionary, kind: String) -> String:
 	await shut()
 	for l: Dictionary in f["looks"]:
-		if String(l["kind"]) == kind:
+		if HomeVisits.plain_kind(String(l["kind"])) == kind:
 			var p: Vector3 = l["pos"]
 			var yaw := float(l["yaw"])
 			var look := p + Vector3(sin(yaw), 0.0, cos(yaw))
-			await walk(p)
+			if absf(p.y - v.player_actor.global_position.y) < 1.0:
+				await walk(p)
+			else:                                          # STAGED: on the other floor; the stair is not climbed here
+				v.world.teleport_player(v.player_actor, p + Vector3(0.0, 0.1, 0.0))
+				v.player_actor.velocity = Vector3.ZERO
+				await D.frames(12)
 			LJ.face(v, look)
 			await D.frames(12)
 			print("NOTE before the %s: %.2f m off, '%s'" % [kind, Vector2(p.x - v.player_actor.global_position.x, p.z - v.player_actor.global_position.z).length(), v.interact_prompt()])
@@ -155,7 +160,7 @@ func _play() -> void:
 	var words := {}
 	for kind: String in ["hearth", "bed", "chest"]:
 		words[kind] = await before(f, kind)
-	var has := (f["looks"] as Array).map(func(l: Dictionary) -> String: return String(l["kind"]))
+	var has := (f["looks"] as Array).map(func(l: Dictionary) -> String: return HomeVisits.plain_kind(String(l["kind"])))
 	_ok("WH2", inside(f) and off_by < 0.5 and has.has("bed") and has.has("chest") and String(words["bed"]).contains("Sleep") and String(words["chest"]).contains("chest") and (not has.has("hearth") or String(words["hearth"]).contains("hearth")),
 		"in the room a bed, a chest and the hearth are on the key", str([has, words, (f.get("fitted", []) as Array).map(func(p: Dictionary) -> String: return String(p["kind"]))]))
 	await before(f, "chest")
@@ -266,7 +271,7 @@ func _every() -> void:
 		var pf: Dictionary = kit.call(&"prefab", h["part"])
 		var t1 := Time.get_ticks_msec()
 		var r: Dictionary = {"looks": pf["looks"], "pieces": []} if pf.has("room") else CountryRoom.lay(pf)      # its own room (OwnRoom), or the one read
-		var kinds := (r["looks"] as Array).map(func(l: Dictionary) -> String: return String(l["kind"]))
+		var kinds := (r["looks"] as Array).map(func(l: Dictionary) -> String: return HomeVisits.plain_kind(String(l["kind"])))
 		print("NOTE %s (%s, %s): %s; set down: %s; own uses %s; %d ms" % [h["label"], h["rec"]["culture"], h["part"]["type"], kinds, (r["pieces"] as Array).map(func(p: Dictionary) -> String: return String(p["kind"])), (pf.get("uses", []) as Array).map(func(u: Dictionary) -> String: return String(u["kind"])), Time.get_ticks_msec() - t1])
 		if not (kinds.has("bed") and kinds.has("chest")):
 			bare.append("%s (%s, %s) %s" % [h["label"], h["rec"]["culture"], h["part"]["type"], kinds])
