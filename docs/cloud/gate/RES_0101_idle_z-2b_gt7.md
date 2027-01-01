@@ -3,7 +3,7 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **37 green, 18 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 12 suites.
 
-**48 suites run, 34 green, 14 red** (the count above has my own trial runs in it). Of the red ones, one shows a fault of the game: the hunt (test_wild_hunt_journey, old, on batch 11 too). The rest are known, or the test's own, each with its cause below:
+**48 suites run, 34 green, 14 red** (the count above has my own trial runs in it). New among the red ones is one fault of the game: the hunt (test_wild_hunt_journey; it is on batch 11 too). The others were known before, or are the test's own; each stands below with what is known of it:
 - test_pad_first_hour H09, two rows, one thing: RB + A calls no horse (T: lost in a corner by (15, 32); he stands at (15.4, 32.6) here too). The rest of the suite is green.
 - test_pleas_live PL11: the test's, mended on claude/cloud-mq-join d99280f3e, which is not in this tip.
 - test_sk_teachers_live TL2 and TL6: the known fault of the test (one press of `menu:more`; GT8 in RES_0101_100624 and RES_0101_131355). TL9, red on SK's join, is green on this tip.
