@@ -1,7 +1,5 @@
-# Result 0101_095459_dungeons-why_gt3 (part, 1 to come, 13:03 UTC, by GT3)
+# Result 0101_095459_dungeons-why_gt3 (FINAL, 13:07 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ a3896c308; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_db_lord_why__falls_20_lord_vault_warden.vault_warden.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the whole of this list, on a3896c308b.** test_site_ways_out ends in its known script error (no record yet): WY1, WY2 and the plants count.
 
@@ -147,7 +145,7 @@ SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictio
     hive_queen: 20 falls of 20, by { "plain": 13, "sweep": 5, "heavy": 2 }
 ```
 
-5 pass, 14 not; SCRIPT ERROR lines 1; leaks at exit: none
+5 pass, 15 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -167,6 +165,7 @@ SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictio
 | test_db_lord_why__falls_20_lord_roost_dragon.roost_dragon | **red** | 272 | 4.1 | 1 |
 | test_db_lord_why__falls_20_lord_sapper_captain.sapper_captain | **red** | 270 | 4.1 | 1 |
 | test_db_lord_why__falls_20_lord_thorn_queen.thorn_queen | **red** | 230 | 4.1 | 1 |
+| test_db_lord_why__falls_20_lord_vault_warden.vault_warden | **red** | 160 | 4.0 | 1 |
 | test_every_script_loads | PASS | 160 | 3.5 | 1 |
 | test_mouth_walks | **red** | 699 | 3.7 | 1 |
 | test_site_ways_out | **red** | 218 | 4.0 | 1 |
@@ -318,6 +317,20 @@ test_db_lord_why__falls_20_lord_thorn_queen.thorn_queen:
   [FAIL] LW3 smuggler_queen: felled into a broken guard he is told of the blow that broke it, later not -- { &"came": false, &"rim": false, &"far": 0.0, &"stood": 0.0, &"fell": false, &"why": "", &"tell": "", &"stroke": "", &"broke": "No guard will hold that. Get clear.", &"late": "No one blow did it: it was all the plain ones together. Keep your guard up between them, and strike when Sabine the L
   [FAIL] LP1 smuggler_queen, planted: no grit is seen
 SUMMARY: 13 PASS, 8 FAIL
+```
+
+test_db_lord_why__falls_20_lord_vault_warden.vault_warden:
+```
+  [FAIL] LW3 bone_lich: felled into a broken guard he is told of the blow that broke it, later not -- { &"came": true, &"rim": true, &"far": 1.95, &"stood": 1.59769880771637, &"fell": true, &"why": "Morvayne Who Reads in the Dark spreads its fingers low: it will sweep round it. No guard will hold that. Get clear. No shield holds it. Back, or roll through it.", &"tell": "Morvayne Who Reads in the D
+  [FAIL] LW3 naga_oracle: felled into a broken guard he is told of the blow that broke it, later not -- { &"came": true, &"rim": true, &"far": 4.39, &"stood": 1.89109969139099, &"fell": true, &"why": "Qeshet the Oracle draws her tail back along the floor in a slow arc. No guard will hold that. Get clear. No shield holds it. Back, or roll over it.", &"tell": "Qeshet the Oracle draws her tail back a
+  [FAIL] LW3 grey_lady: felled into a broken guard he is told of the blow that broke it, later not -- { &"came": true, &"rim": true, &"far": 3.42, &"stood": 2.11457705497742, &"fell": true, &"why": "Dame Cecily the Grey Lady is under one of the sheets, and they are coming closer. No guard will hold that. Get clear. Her wreath lies on hers. Strike that one before it stands up; or be two steps away 
+  [FAIL] LW3 blight_source: felled into a broken guard he is told of the blow that broke it, later not -- { &"came": true, &"rim": true, &"far": 2.54, &"stood": 2.10765981674194, &"fell": true, &"why": "The root at Sister Ivetta the First Sick\'s back draws in: it will lash round the whole floor. No guard will hold that. Get clear. Get out past the root\'s reach. It lies slack when it has struck."
+  [FAIL] LW1 smuggler_queen, : the grit runs 0.0 m out, he was found at 0.0 m -- { &"came": false, &"rim": false, &"far": 0.0, &"stood": 0.0, &"fell": false, &"why": "", &"tell": "", &"stroke": "", &"broke": "No guard will hold that. Get clear.", &"late": "No one blow did it: it was all the plain ones together. Keep your guard up between them, and strike when Sabine the Lantern has just struck." }
+  [FAIL] LW2 smuggler_queen:  -- { &"came": false, &"rim": false, &"far": 0.0, &"stood": 0.0, &"fell": false, &"why": "", &"tell": "", &"stroke": "", &"broke": "No guard will hold that. Get clear.", &"late": "No one blow did it: it was all the plain ones together. Keep your guard up between them, and strike when Sabine the Lantern has just struck." }
+  [FAIL] LW3 smuggler_queen: felled into a broken guard he is told of the blow that broke it, later not -- { &"came": false, &"rim": false, &"far": 0.0, &"stood": 0.0, &"fell": false, &"why": "", &"tell": "", &"stroke": "", &"broke": "No guard will hold that. Get clear.", &"late": "No one blow did it: it was all the plain ones together. Keep your guard up between them, and strike when Sabine the L
+  [FAIL] LP1 smuggler_queen, planted: no grit is seen
+  [FAIL] LW4 0 falls, each told why; 0 by a stroke with its name -- []
+SUMMARY: 12 PASS, 9 FAIL
 ```
 
 test_mouth_walks:
