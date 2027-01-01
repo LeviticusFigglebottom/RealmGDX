@@ -3,6 +3,7 @@
 - **0 suites green, 1 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 08:17 UTC: probe_leap.** What is not named here is free.
+A measurement: the LEAP and SUM lines are the answer, rc is no verdict.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
