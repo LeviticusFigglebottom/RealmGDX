@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt6 (part, 2 to come, by GT6)
+# Result 0101_idle_z-2b_gt6 (part, 3 to come, by GT6)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **33 pass, 8 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
+- **33 pass, 8 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
 
 taken by GT6, 16:45 UTC: test_save_released_formats, test_every_store_read_back, test_save_scale_recovery_and_migration, test_map_old_save, test_save_over_a_card, test_wild_encounter_save, test_wolves_wary, test_every_foe_hurts, test_town_voices_live, test_z_audit2, test_hamlet_play, test_hamlet_board, test_story_town, test_hungry_night, test_gear_on_back, test_board_air, test_ride_pose; and since 17:35 UTC: test_z_belorgard_fit, test_homes_inside, test_m5_structures_integrated, test_town_home_visits, test_at_ease, test_shoulder_closed, test_shot_as_drawn, test_orientation_never_sticks, test_wagon_and_boy, test_first_ten_minutes, test_z_one_on_the_way, test_db_site_after, test_db_loot_rules, test_n_tavern_e2e, test_sk_river, test_out_of_the_water, test_free_goal, test_hurt_and_fight, test_room_upstairs, test_stories_journey. **What is not named here is free.**
 
@@ -31,6 +31,8 @@ Besides green on c8fdc7b2: sk_river, hurt_and_fight, room_upstairs, hungry_night
 
 **test_free_goal on c8fdc7b2: GL0, six rows red, OLDER (the same six and no others on 5d4dc371, e871b9b6 and b10f8c60; GT4 and QUESTS know them).** The villages' own words for one with nothing in hand are not shown on the goal line. Cured by `valley_hamlets.gd` of MQ's 6c2de967aa (GT4, 0101_083644), which is in MQ's join; green on 037e72eb, f2cd6525 and 070e4a28. **So MQ's join would mend two suites of 2b, this one and hamlet_play.** It is asked of the trial tree as well.
 Green besides: z_belorgard_fit, shoulder_closed, first_ten_minutes.
+
+**test_stories_journey on c8fdc7b2: 14 red, OLDER and the test's,** the same 14 as on ba75789d last night (GT6, 0101_062853): no great story comes while the first task is open, and the test does not say no to Marta first. MQ has mended it; green on d99280f3, MQ's join. Asked of the trial tree too, the third suite MQ's join would clear, with hamlet_board the fourth.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
