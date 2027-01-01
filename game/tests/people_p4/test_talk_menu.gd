@@ -651,15 +651,21 @@ func _saved(talk: ResidentTalk) -> void:
 
 
 func _planted(talk: ResidentTalk, dl: ValleyDeeds) -> void:
+	var plain := 0                       # one with no scene of a story running: there the scene's rows stand alone, planted or not
+	for k: String in KEYS:
+		var id := dl.person_by_key(k)
+		if plain == 0 and id != 0 and not (talk.talk_to(id).get("page", []) as Array).any(func(r: Dictionary) -> bool: return String(r["id"]).begins_with("scene:")):
+			plain = id
+		talk.close()
 	bad.clear()
 	TalkMenu.planted = "all"
-	talk.talk_to(dl.person_by_key("wendel_marsh"))
+	talk.talk_to(plain)
 	_judge(talk, "planted")
 	_ok("MU10", bad.has("MU1") and bad.has("MU3"), "planted: no rule, and MU1 and MU3 are red", bad.keys())
 	talk.close()
 	bad.clear()
 	TalkMenu.planted = "twice"
-	talk.talk_to(dl.person_by_key("wendel_marsh"))
+	talk.talk_to(plain)
 	talk.choose("topic:self")
 	var again := _reach(talk, "planted")
 	_ok("MU10", again.has("topic:self"), "planted: a question answered stands there again", again.keys())

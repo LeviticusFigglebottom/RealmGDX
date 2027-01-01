@@ -273,11 +273,13 @@ func _escape(vp: Viewport) -> void:
 	await _frames(3)
 
 
-func _played() -> void:
+## A journey with these rooms; its valley stands, he has arrived, and Marta's own story is over.
+func _journey(rooms: int, tag: String) -> RealmLauncher:
 	var tmp := OS.get_user_data_dir().path_join("talk_scenes")
 	DirAccess.make_dir_recursive_absolute(tmp)
-	FD.rooms = RoomsSwitch.OLD                    # TS9 and TS11 are about the Flagon's room behind its door, as journeys begun before have it
-	var la := FD.make_launcher(self, tmp, "ts")
+	FD.rooms = rooms
+	var la := FD.make_launcher(self, tmp, tag)
+	FlagonDoor.one_verb = true
 	await _frames(3)
 	TownKin.planted_nobody = true                 # nobody of his own past is here: the debt at the Flagon would stand before the example
 	FD.wizard_journey(la, "old_empire", 11, 0, "market_craft")
@@ -286,7 +288,7 @@ func _played() -> void:
 	var until := Time.get_ticks_msec() + 60000       # while the loading card is up it takes every key: on a slow machine also the Escape
 	while ValleyArrival.is_arriving(v) and Time.get_ticks_msec() < until:
 		await process_frame
-	_ok("TS6", not ValleyArrival.is_arriving(v), "he has arrived", "")
+	_ok("TS6", not ValleyArrival.is_arriving(v), "he has arrived (%s)" % tag, "")
 	var ori := ValleyOrientation.of(v)
 	if ori.line().offer_pending(0):
 		ori.choose("begin")
@@ -297,6 +299,12 @@ func _played() -> void:
 	await _frames(20)
 	(ori.get(&"_pops") as Array).clear()          # the card that tells of the refusal would take the first Escape
 	ori.call(&"_close_road_choice")
+	return la
+
+
+func _played() -> void:
+	var la := await _journey(RoomsSwitch.NEW_JOURNEYS, "ts")      # the scenes are played where a player has them
+	var v := la.active_world as LivingValley
 	var ts := TalkScenes.of(v.session)
 	var o := Owner.new()
 	o.facts["asked_for_help"] = false
@@ -407,6 +415,16 @@ func _played() -> void:
 	_ok("TS8", not talk.is_open() and v.interact_prompt().contains("Talk to"), "left: it does not open again by itself in this visit", v.interact_prompt())
 	ts.remove_person(0, "caller")
 	body.queue_free()
+	la.queue_free()
+	await _frames(4)
+	# TS9 and TS11 are about the Flagon's room behind its door: only journeys begun before have it.
+	la = await _journey(RoomsSwitch.OLD, "ts_old")
+	v = la.active_world as LivingValley
+	ts = TalkScenes.of(v.session)
+	o = Owner.new()
+	o.facts["asked_for_help"] = true
+	ts.own("example", o)
+	ValleyOrientation.pass_minutes(v, posmod(19 * 60 - ValleyOrientation.visible_minute(v), 1440))      # a bed is let in the evening
 	await _inn(la, v, ts, o)
 	la.queue_free()
 	await _frames(4)

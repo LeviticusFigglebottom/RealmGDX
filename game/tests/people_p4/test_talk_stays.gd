@@ -100,6 +100,8 @@ func _run() -> void:
 	await c.boot_seed(self, "stays", 1, {})
 	FlagonDoor.one_verb = true
 	var v: LivingValley = c.v
+	v.rebuild_combat_encounters(true)
+	v._mount_ai_stack(true)       # the bodies too (headless boots without them): the lens looks at a face
 	await c.pass_to_hour(10.0)
 	if ValleyOrientation.of(v) != null:
 		ValleyOrientation.of(v).choose("begin")
