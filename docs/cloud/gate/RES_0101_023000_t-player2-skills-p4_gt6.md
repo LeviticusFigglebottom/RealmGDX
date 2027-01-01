@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_sk_grit, test_sk_might, test_sk_presence, test_sk_reach_player, test_sk_wits, 02:35 UTC. **What is not named here is free.**
 
+From 03:05 on T's newer b11d5bbb (same game; its journeys answer the first line's card): test_sk_might, test_sk_presence, test_sk_reach_player, test_sk_wits.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_sk_grit | f5452c6c | **FAIL** rc=1 | 233 | 5.3 | 0 |
