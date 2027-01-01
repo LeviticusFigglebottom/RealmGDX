@@ -1561,11 +1561,15 @@ class _B extends RefCounted:
 			if r.size.x <= 0 and stairy and not SiteDungeonBuilder.planted_marks:      # a narrower flight, in the room or beside it, before none at all
 				rm.erase("_annex")
 				in_annex = false
-				r = _narrow_flight(rm)
+				r = _narrow_flight(rm, 3)
 				if r.size.x <= 0:
 					r = annex(rm, 18, 24)
 					in_annex = r.size.x > 0
 					rm["_annex"] = true
+				if r.size.x <= 0:                # (round and slanting walls leave no straight one close behind it)
+					rm.erase("_annex")
+					r = _narrow_flight(rm, 64 if down else 10)
+					rm["_off_wall"] = r.size.x > 0
 			if r.size.x <= 0:
 				rm.erase("_annex")
 				var q := Vector3i(c.x, fy, c.y)
@@ -1593,6 +1597,7 @@ class _B extends RefCounted:
 			_:
 				_marker(pt, &"dmortar")
 		rm.erase("_annex")
+		rm.erase("_off_wall")
 		_lane_to_centre(rm, access, 14)           # (an annex's throat runs from its middle, not from the stair's foot)
 		return pt
 
@@ -1727,8 +1732,9 @@ class _B extends RefCounted:
 		return Vector2i(0, signi(d.y) if d.y != 0 else 1)
 
 	## Where three treads and a landing 18 wide still fit by a wall of this room, nobody's way and nobody's thing in them: the place farthest from
-	## its middle; an empty box where there is none. (Until 1 January 2027 such a stair was a mark on the floor: 42 in 150 places.)
-	func _narrow_flight(rm: Dictionary) -> Rect2i:
+	## its middle; an empty box where there is none. The wall behind it is at most `wall_within` voxels off: a flight up ends at a door in it, one
+	## down ends at its own and needs none. (Until 1 January 2027 such a stair was a mark on the floor: 42 in 150 places.)
+	func _narrow_flight(rm: Dictionary, wall_within: int) -> Rect2i:
 		var lo: Vector3i = rm.lo
 		var hi: Vector3i = rm.hi
 		var c: Vector2i = rm.c
@@ -1744,8 +1750,15 @@ class _B extends RefCounted:
 					var out := _wall_dir(rm, r)
 					if (out.y != 0) != (sz.x > sz.y):        # (it runs along its wall)
 						continue
-					var behind := r.get_center() + out * (9 + 3)
-					if air(behind.x, int(rm.fy) + 6, behind.y) or not _foot_ok(rm, r, HEAD + 6) or not _rect_free(rm, r.grow(1)):
+					if not _foot_ok(rm, r, HEAD + 6) or not _rect_free(rm, r.grow(1)):
+						continue
+					var wall := false
+					for k in range(1, wall_within + 1):
+						var behind := r.get_center() + out * (9 + k)
+						if not inb(behind.x, int(rm.fy) + 6, behind.y) or solid(behind.x, int(rm.fy) + 6, behind.y):
+							wall = true
+							break
+					if not wall:
 						continue
 					far = d
 					best = r
@@ -1811,6 +1824,17 @@ class _B extends RefCounted:
 					vol.fill_column(q.x, q.y, fy, top - 2, rock_id)
 				put(q.x, top - 1, q.y, g if (a % GOING == 0 or a >= steps * GOING) else rock_g)
 		var lc := _fxz(r, F, (steps * GOING + len) / 2, wid / 2)
+		if bool(rm.get("_off_wall", false)):       # the landing goes on to the wall its door is in
+			var side := Vector2i(absi(out.y), absi(out.x))
+			for k in range(1, 30):
+				var mid := lc + out * k
+				if solid(mid.x, ly + 2, mid.y):
+					break
+				for t in range(-wid / 2, wid / 2):
+					var q := mid + side * t
+					if air(q.x, ly - 1, q.y):
+						vol.fill_column(q.x, q.y, fy, ly - 2, rock_id)
+						put(q.x, ly - 1, q.y, g)
 		_dark_door(lc, ly, out, 6)
 		if sky:
 			carve(Vector3i(r.position.x + 2, ly + HEAD, r.position.y + 2), Vector3i(r.end.x - 2, size.y - 1, r.end.y - 2))
