@@ -287,7 +287,7 @@ func _run() -> void:
 		"health %.0f of %.0f, his blows %s, he has %.0f left" % [lv.player_actor.hp, lv.player_actor.max_hp, str(how), (king.ai as MonsterAI).hp])
 	var hoard: Dictionary = lv.get_meta(&"db_loot_last", {})
 	var said := bl.fallen_card.split("\n")
-	var slot_names := RegEx.create_from_string("Traveller \\d|historical relic")
+	var slot_names := RegEx.create_from_string("Traveller \\d|historical relic|Sovereign|Runeblade|Grave-Censer")
 	var news := JSON.stringify(lv.session.notice_feed.to_dict(lv.local_slot))
 	_ok(said.size() in [2, 3] and Array(said).all(func(q: String) -> bool: return q.length() <= LONGEST) and slot_names.search(bl.fallen_card) == null and not bl.fallen_card.contains("[") and slot_names.search(news) == null and slot_names.search("slain by Traveller 0!") != null,
 		"BE4 one card when he falls: he is down, what you hold, where to go now; nobody is called Traveller 0", "%s; in the news: %s" % [str(said), slot_names.search(news).get_string() if slot_names.search(news) != null else "nothing"])

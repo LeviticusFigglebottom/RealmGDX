@@ -2301,6 +2301,10 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.notice_alone.connect(func(t: String) -> void:      # cloud DB: a lord falls
 			if hud != null:
 				hud.show_alone(t))
+		df.fall_told.connect(func(who: String) -> void:
+			var bar: Variant = hud_orchestrator.get(&"notice_toast_bar") if hud_orchestrator != null else null
+			if bar != null and (bar as Object).has_method(&"card_tells"):
+				(bar as Object).call(&"card_tells", who))
 		df.notice_back.connect(func(t: String, waiting_only: bool) -> void:      # cloud DB: what is no longer so is not said late
 			if hud != null:
 				hud.drop_toast(t, waiting_only))

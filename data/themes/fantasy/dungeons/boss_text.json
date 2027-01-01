@@ -51,7 +51,10 @@
     "gaze_held": "You bowed your head behind your guard. The gaze took your breath and no more.",
     "gaze_miss": "You kept your eyes off it, and the gaze found nothing.",
   "who": "a survivor",
-  "holds": "You hold {relic}.",
+  "holds": "You have {whose} {relic}.",
+  "whose": "his",
+  "things": {"Runeblade": "sword", "Sovereign Crown": "crown", "Grave-Censer Blade": "sword", "Stonebreaker Maul": "maul", "Deepwood Halberd": "halberd", "Ironhide Aegis": "shield",
+   "Obsidian Greatsword": "great sword", "Dragonscale Crown": "crown", "Cinderfang Blade": "sword"},
   "what": "a torn record"
  },
  "bosses": {
@@ -178,7 +181,7 @@
    "slain": "{name} falls across the gold disc. Somewhere above a rope runs out, and the light comes down on both of you."
   },
   "singing_drake": {
-   "names": [],
+   "whose": "its", "names": [],
    "epithets": [],
    "title": "the {body} of {place}",
    "intro": "One of the crystals unfolds. It has wings, and a throat with light in it, and the whole hollow hums when the {body} draws breath.",
@@ -428,7 +431,7 @@
    "slain": "{name} goes down on the bad knee, and does not get up."
   },
   "smuggler_queen": {
-   "names": ["Sabine", "Ysolde", "Nerys", "Ondine", "Petrel"],
+   "whose": "her", "names": ["Sabine", "Ysolde", "Nerys", "Ondine", "Petrel"],
    "epithets": ["of the Low Tide", "Salt-Hand", "the Lantern", "No-Name"],
    "intro": "{name} sets down the ledger. \"You're not the watch. That's worse for you, or better. Shall we see which?\"",
    "phases": ["", "{name} hauls on the sluice chain and the sea comes in across the floor.", "\"Lads! Earn your share!\" Her crew come out of the dark with hooks."],
@@ -491,7 +494,7 @@
    "slain": "{name} squeals once and lies still on the drum, and the warren goes quiet."
   },
   "pillar_troll": {
-   "names": [],
+   "whose": "its", "names": [],
    "epithets": [],
    "title": "the great {body} of {place}",
    "intro": "Something huge stirs on a bed of bones and sniffs the air. It is the {body}, and it has smelled you.",
@@ -534,7 +537,7 @@
    }
   },
   "rat_king": {
-   "names": [],
+   "whose": "its", "names": [],
    "epithets": [],
    "title": "the {body} of {place}",
    "intro": "The heap in the corner is not a heap. It breathes, and it has a hundred tails knotted together.",
@@ -557,7 +560,7 @@
    "slain": "The knot comes apart into a hundred dead rats."
   },
   "den_mother": {
-   "names": [],
+   "whose": "her", "names": [],
    "epithets": [],
    "title": "the {body} of {place}",
    "intro": "A great {body} rises between you and the back of the den. Behind her something small cries out.",
@@ -580,7 +583,7 @@
    "slain": "The {body} sinks down in front of her den."
   },
   "deep_serpent": {
-   "names": [],
+   "whose": "its", "names": [],
    "epithets": [],
    "title": "the {body} of {place}",
    "intro": "The black water bulges, and the {body} lifts its head out of it, and keeps lifting.",
@@ -603,7 +606,7 @@
    "slain": "The {body} slides back into the black water and does not rise."
   },
   "naga_oracle": {
-   "names": ["Ssethra", "Ilvessa", "Nahash", "Qeshet"],
+   "whose": "her", "names": ["Ssethra", "Ilvessa", "Nahash", "Qeshet"],
    "epithets": ["the Oracle", "of the Drowned Choir", "the Coiled Voice"],
    "intro": "{name} uncoils from the altar. \"You come to ask me something. Everyone does. Few like the answer.\"",
    "phases": ["", "{name} sings, and the idols round the walls answer in a hum; a ward closes over her.", "{name} breaks the altar-basin and the drowned sea floods in."],
@@ -625,7 +628,7 @@
    "slain": "{name} slides from the altar into the water, and the song stops."
   },
   "flood_spirit": {
-   "names": [],
+   "whose": "its", "names": [],
    "epithets": [],
    "title": "the {body} of {place}",
    "intro": "The water in the room stands up and takes a shape, and the shape is angry.",
@@ -648,7 +651,7 @@
    "slain": "The {body} falls apart into a spreading puddle."
   },
   "obsidian_warden": {
-   "names": [],
+   "whose": "its", "names": [],
    "epithets": [],
    "title": "the {body} warden of {place}",
    "intro": "The {body} by the far wall turns its head with a grinding of stone. An old command still moves it: no one passes.",
@@ -671,7 +674,7 @@
    "slain": "The {body} cracks through and falls in pieces."
   },
   "ember_wyrm": {
-   "names": [],
+   "whose": "its", "names": [],
    "epithets": [],
    "title": "the {body} of {place}",
    "intro": "Heat rolls out of the dark ahead of it. The {body} drags itself up out of the glowing rock.",
@@ -694,7 +697,7 @@
    "slain": "The {body} cools, and darkens, and is still."
   },
   "basilisk": {
-   "names": [],
+   "whose": "its", "names": [],
    "epithets": [],
    "title": "the {body} of {place}",
    "intro": "Statues stand about the room. They were people. In the middle, the {body} turns its head toward you.",
@@ -717,7 +720,7 @@
    "slain": "The {body}'s eyes go dull, and the statues are only statues."
   },
   "bog_hag": {
-   "names": ["Mother Grissel", "Old Nan Hobb", "Gammer Sloe", "Black Agnes"],
+   "whose": "her", "names": ["Mother Grissel", "Old Nan Hobb", "Gammer Sloe", "Black Agnes"],
    "epithets": ["of the Reeds", "Who Keeps the Kettle", "the Long-Lived"],
    "intro": "{name} looks up from the kettle and smiles with too many teeth. \"Come for a wish, dearie? Everyone pays.\"",
    "phases": ["", "{name} blows out the candles with one breath. \"Dark's better, dearie.\"", "{name} calls her children out of the mud."],
@@ -739,7 +742,7 @@
    "slain": "{name} shrieks and falls into her own kettle, and the fire under it goes out."
   },
   "roost_dragon": {
-   "names": ["Vyrthax", "Oruskel", "Szarnath", "Ylgrath", "Kaldrimm"],
+   "whose": "its", "names": ["Vyrthax", "Oruskel", "Szarnath", "Ylgrath", "Kaldrimm"],
    "epithets": ["the Burner", "Old Smoke", "the Hill-Eater", "Sky-Thief"],
    "intro": "Bones and coins crunch underfoot. Above you, on the heaped hoard, {name} opens one eye. \"Thief.\"",
    "phases": ["", "{name} rears and breathes; the roof cracks in the heat and the floor runs with fire.", "Smoke fills the roost. Through it {name} comes on, burning."],
@@ -783,7 +786,7 @@
    }
   },
   "hive_queen": {
-   "names": [],
+   "whose": "her", "names": [],
    "epithets": [],
    "title": "the {body} of {place}",
    "intro": "The walls are paper and wax, and they hum. At the heart of the hive the {body} turns toward you.",
@@ -828,7 +831,7 @@
    "slain": "{name} goes down, and the key ring rolls away across the stones."
   },
   "grey_lady": {
-   "names": ["Lady Elswyth", "Mistress Rowena", "Lady Ismay", "Dame Cecily"],
+   "whose": "her", "names": ["Lady Elswyth", "Mistress Rowena", "Lady Ismay", "Dame Cecily"],
    "epithets": ["the Grey Lady", "Who Waits", "of the Long Gallery"],
    "intro": "A woman in grey stands at the window that looks out on nothing. \"Is it you? At last? No. No, it is not you.\"",
    "phases": ["", "{name} weeps, and the candles go out one by one.", "\"Stay with me!\" The portraits on the walls step down out of their frames."],
@@ -850,7 +853,7 @@
    "slain": "{name} comes apart like mist in the morning."
   },
   "rime_wight": {
-   "names": [],
+   "whose": "its", "names": [],
    "epithets": [],
    "title": "the {body} of {place}",
    "intro": "Your breath freezes before your face. In the blue heart of the cavern the {body} stands up out of the ice.",
@@ -873,7 +876,7 @@
    "slain": "The {body} shatters like a frozen pond."
   },
   "thorn_queen": {
-   "names": ["Briar", "Queen Hollin", "Lady Sloe", "the Thorn-Mother"],
+   "whose": "her", "names": ["Briar", "Queen Hollin", "Lady Sloe", "the Thorn-Mother"],
    "epithets": ["of the Hollow Hill", "Who Asks Riddles", "the Green Lady"],
    "intro": "Roots part like a curtain. {name} sits in a chair of living thorn. \"A guest. Will you play, or will you bleed?\"",
    "phases": ["", "{name} laughs, and her children come out of the roots.", "The light of the hollow goes out like a blown candle; only her eyes remain."],

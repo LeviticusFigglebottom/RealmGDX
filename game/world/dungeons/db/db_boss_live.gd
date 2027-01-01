@@ -853,12 +853,13 @@ func _finish(_rec: Dictionary) -> void:
 	_hear("slain")
 	var all := " ".join(PackedStringArray(_falling))
 	_falling = null
-	var got := DbBossEnd.relic_of(_session(), site_id)
-	var card_lines := [all, DbBossBook.line(card, "holds", {"relic": got.trim_suffix(" of " + String(card.place)).trim_suffix(" of the " + String(card.place))}) if got != "" else "", (sd as DbBarrow).what_now(_here_slot()) if hosted and sd is DbBarrow else ""]
+	var got := DbBossBook.plain_thing(DbBossEnd.relic_of(_session(), site_id))
+	var card_lines := [all, DbBossBook.line(card, "holds", {"relic": got, "whose": DbBossBook.line(card, "whose")}) if got != "" else "", (sd as DbBarrow).what_now(_here_slot()) if hosted and sd is DbBarrow else ""]
 	card_lines = card_lines.filter(func(t: String) -> bool: return t != "")
 	if not card_lines.is_empty():
 		fallen_card = "\n".join(PackedStringArray(card_lines))      # he is down; what you hold; where to go now
 		best.notice_alone.emit(fallen_card)
+		best.fall_told.emit(String(card.name) if bool(card.named) else String(card.body))      # (no second notice tells it)
 	_leave_trophy()
 
 

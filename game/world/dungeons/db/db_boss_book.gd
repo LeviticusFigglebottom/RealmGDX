@@ -248,6 +248,16 @@ static func line(c: Dictionary, path: String, extra: Dictionary = {}, T: Diction
 	return _fill(String(v), vals)
 
 
+## What one would call a lord's relic when he speaks of it: "crown" for "Oathkeeper Sovereign Crown of ..." ("" for one without a word; its
+## whole name stands in the pack).
+static func plain_thing(relic: String) -> String:
+	var words: Dictionary = (text().get("generic", {}) as Dictionary).get("things", {})
+	for noun: String in words:
+		if relic.contains(noun):
+			return String(words[noun])
+	return ""
+
+
 ## What stands on the slayer's page of the lord of `plan` ("" for one without words of his own).
 static func fallen_page(plan: Dictionary, near: Dictionary) -> String:
 	var c := card(plan, near)

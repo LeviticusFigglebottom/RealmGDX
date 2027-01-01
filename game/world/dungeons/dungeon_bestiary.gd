@@ -22,6 +22,7 @@ signal loot_rolled(drop_info: Dictionary)
 signal notice(text: String)
 signal notice_hint(text: String)                      # said just before the same line comes by `notice`: what can be seen of a place, not what happens
 signal notice_sign(text: String, lands_s: float)      # cloud DB: said just before the same line comes by `notice`: it is a blow's sign or a roof's, and worth nothing once `lands_s` have gone by
+signal fall_told(name: String)        # a lord's fall stands on a card of its own: no other notice tells it as well
 signal notice_alone(text: String)      # cloud DB: a lord falls: that is all there is to read just now
 signal notice_back(text: String, waiting_only: bool)   # cloud DB: a line that is no longer so (waiting_only: it may be read to its end where it stands)
 ## Lane scenes (the Sunken Vault): dormant bones begin to stir, STIR_S before they stand. For the scene's sound.
