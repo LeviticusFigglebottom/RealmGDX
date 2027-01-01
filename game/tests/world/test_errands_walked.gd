@@ -2,6 +2,7 @@ extends SceneTree
 ## The lead's measure: three different errands reached by keys in three days (docs/cloud/mq/GENERATED.md). A player from the title's
 ## New Journey (tests/stories/story_play_lib.gd: W and Shift, E, clicks on rows; no teleport): each day he walks up to somebody
 ## out of doors, reads what they say first, asks, takes it, and passes the night.
+##   EW0  the first evening's own matter goes before every errand; once he goes his own way they may ask
 ##   EW1  three days, three errands of three people, each taken in talk and written in the journal
 ##   EW2  one of them is ended by going to the one it is about and choosing: the journal says "completed"
 ##   EW3  days later (the clock put on by the test) what he did is named: by the one it touched, or by somebody sent after him
@@ -109,6 +110,12 @@ func _run() -> void:
 	if not await p.boot(11):
 		_ok("EW1", false, "New Journey", "")
 		return
+	# The first evening's own matter holds every errand back till it is ended, refused or let go (OrientationLine.holds): this hero came
+	# for the open world, and nobody asks him anything before that is said.
+	var early: Array = ABOUT.filter(func(k: String) -> bool: return not p.v.session.quest_board.errand_book().asks(0, k).is_empty())
+	ValleyOrientation.of(p.v).choose("skip")
+	await p.idle(1.0)
+	_ok("EW0", early.is_empty() and not OrientationLine.holds(p.v.session, 0), "while the first evening has him nobody asks an errand of him; the open world lets them", early)
 	var taken: Array = []
 	var days: Array = []
 	for day in 3:
