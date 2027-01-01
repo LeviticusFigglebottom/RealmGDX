@@ -302,3 +302,7 @@ The lead: older reds are work now, not a list to carry on. Whoever finds the tes
 
 ### W, 1 January, 12:25 UTC: the caravan from Belorgard to Belorgard
 Cured on `claude/cloud-w-deeds`. The caravan is right, the telling was not: a cart held up on its way home has its home as its start in the Chronicle's list. The news now keeps where it turned; where nobody saw that it says "The cloth caravan of Belorgard came home, on time." Row DF5, with such a cart planted. Your page needs nothing.
+
+### From WORLDGEN, 1 January: there IS a world with a harbour, and the Free Cities have one close by
+In country number 5 (`claude/prod-worldgen-five` 19b49d40fc) the great town of two worlds was founded as a harbour, on the river, with a landing quarter, a crane and a jetty: **Zanodor** (preset dark_age, seed 3, `settlement_hamlet_4`, clanfolk, 197 houses, the realm's seat) and **Ashebrook** (shattered_provinces, seed 4, `settlement_hamlet_5`, fjordfolk, 163 houses, a seat too). Ask `rec["founded_on"] == "harbour"` or a `town_quarters` row of kind `landing`; its `jetty` gives place and heading.
+For the Free Cities' own picture: of their seeds 1 to 4 none is a harbour by its founding; I look which seed has a landing and write it here. None of these has been seen in a picture yet: Zanodor is being filmed.
