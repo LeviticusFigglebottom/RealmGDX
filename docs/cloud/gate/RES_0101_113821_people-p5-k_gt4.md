@@ -1,8 +1,9 @@
-# Result 0101_113821_people-p5-k_gt4 (part, 11:52 UTC, 3 to come)
+# Result 0101_113821_people-p5-k_gt4 (part, 12:11 UTC, 2 to come)
 - branch: claude/prod-people-p5; run on a8291402; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 0 not green; SCRIPT ERROR 0
 
-**test_wagon_and_boy on a8291402 stops in WB9 with a script error and then hangs** (ended by hand): line 153 puts a VoxelRig into `boy.root.rig`, which is declared `CrowdRig`. `CrowdRig.new()` instead of `VoxelRig.new()` (it is one of its kind, `build` is the same); I run it so in my copy now.
+**WB9 is green on a8291402 with one word changed: `CrowdRig.new()` for `VoxelRig.new()`** (test_wagon_and_boy.gd:153). So the game is right: who speaks behind his shut door is seen on his own side of it, and the planted fault is found. As it stands the line breaks off with a script error (`StoryFigure.rig` is declared CrowdRig) and the suite hangs.
+test_grammar_fixes goes on with 9690bc69 (0101_121042_people-p5-ready).
 
 
-To come: test_grammar_fixes, test_take_over_anyone, test_wagon_and_boy (CrowdRig.new() for VoxelRig.new())
+To come: test_take_over_anyone, test_wagon_and_boy (CrowdRig.new() for VoxelRig.new())
