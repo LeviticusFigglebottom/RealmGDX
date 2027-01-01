@@ -4,6 +4,7 @@
 
 **Taken by GT10, 12:22 UTC: test_settlement_planner, test_settlement_tiers, test_quarters, test_region_places, test_wide_country, test_ui_review_kit, test_voice_names, test_valley_region_on.** What is not named here is free.
 test_region_places P4 (the map page holds them to draw): red on the branch itself.
+test_region_places P4 is red twice.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
