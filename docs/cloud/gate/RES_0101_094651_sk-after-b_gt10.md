@@ -1,6 +1,6 @@
 # Result 0101_094651_sk-after-b_gt10 (part, 12 to come, by GT10)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 suites green, 1 red at the first run, 12 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **2 suites green, 2 red at the first run, 12 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT10, 09:54 UTC: test_road_life_journey, test_rumours_journey, test_land_killed, test_land_inn, test_road_killed_country, test_beast_alarm, test_we_beast_fear_e2e, test_we_way_meets_e2e, test_we_front_e2e, test_old_lairs, test_wild_arts, test_sk_magic_soaked, test_sk_perks_felt, test_struck_people.** What is not named here is free.
 
@@ -9,6 +9,7 @@
 | test_road_life_journey | 64174805 | pass | 449 | 5.4 | 0 |
 | test_rumours_journey | 64174805 | **FAIL** rc=1 | 168 | 5.3 | 0 |
 | test_land_killed | 64174805 | pass | 281 | 5.8 | 0 |
+| test_land_inn | 64174805 | **FAIL** rc=1 | 313 | 5.8 | 0 |
 
 **test_rumours_journey** @ 64174805 (rc=1, 168 s)
 ```
@@ -19,4 +20,12 @@ FAIL RJ6 walking there resolves the rumour and rewords its mark  [ -> : ]
 FAIL RJ13 whoever told him hears how it was, and says so once  [[{ "who": 72057594037927937, "text": "You have an honest face. Can you ask a man for money without starting a fight?", "kind": "errand" }]]
 FAIL RJ8 a trader sells the valley's map: paid once, every road and its band revealed  [marta_quillfeather ["scene:keep:ways_marta", "scene:keep:wilkin_asked", "flagon:room", "menu:questions", "farewell"] coin 130 -> 130 -> 130 cells 161 -> 161]
 FAIL RJ10 quick load brings back the map and the rumour book as saved  [map 5aa85f6d/5aa85f6d book 0b82df4c/0b82df4c]
+```
+
+**test_land_inn** @ 64174805 (rc=1, 313 s)
+```
+FAIL LI1 a cut at the one on the bench frightens them up  [none, ["Mind that blade!"], he at (-155.1357, 24.57199, -572.3967), they at (-155.6875, 24.5625, -573.1875)]
+FAIL LI2 killed, and the body lies on the inn's floor  [down true, now dead, body at [-156.832763671875, 24.5, -573.61181640625], floor 24.56, the boards there nan; said ["Mind that blade!", "Easy, now! Easy!"]; last swing { "hit": true, "skill_reach_add_m": 0.12, "reach_m": 1.67, "arc_deg": 140.0, "lunge_m": 0.42256259918213, "heavy": false, "profile": "tp", "archetype": "arming_sword", "target_id": "resident:4610129419541351736", "contact_gap_m": -0.07846720576286, "contact_cl]
+LAND INN: 2 FAILED
+SUMMARY 4/6
 ```
