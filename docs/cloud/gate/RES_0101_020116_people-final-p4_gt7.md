@@ -1,9 +1,11 @@
 # RES 0101_020116_people-final-p4_gt7
-- **in work, 3 to go**, GT7, 2027-01-01 03:42 UTC. claude/prod-people-p4-join c21eafd45. **Taken by GT7, 02:11 UTC: test_talk_menu, test_fallen_ruler_told, test_kin_greets, test_talk_face_hamlet, test_followups, test_n_evening, test_every_script_loads.** What is not named here is not mine.
+- **in work, 3 to go**, GT7, 2027-01-01 03:44 UTC. claude/prod-people-p4-join c21eafd45. **Taken by GT7, 02:11 UTC: test_talk_menu, test_fallen_ruler_told, test_kin_greets, test_talk_face_hamlet, test_followups, test_n_evening, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 test_followups and test_every_script_loads: superseded by 0101_032323_people-last-p4; what began after 03:30 UTC ran on its commit 19d5eee48, as the table says.
+**test_fallen_ruler_told FR04 on c21eafd45 is new:** green on plain fab4e31a8 (181 s). "While there is news the question stands there" answers [4, 1]: four pieces of news, the question seen once.
+**test_kin_greets KG01 (19d5eee48), seed 11, seen in a run that was killed for memory and repeated below:** nobody comes on the first evening; Odile Vane's call is there ("state": "due", quiet to 2875170) and is not made.
 
 ## Red
 - `test_fallen_ruler_told` rc 1, 155 s, 0 SCRIPT ERROR, peak 5100 MB, 1 beside at start
