@@ -2721,7 +2721,13 @@
   "pony_oats": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Forty years old, and dry. He left them in the sling, for the trouble.", "stack": 20, "unique": true},
   "pony_plate": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "From a halter that is no longer needed. He held still for the screw.", "stack": 20, "unique": true},
   "rubbed_slate": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Forty years of fives have been rubbed off it with a sleeve. One can still feel them.", "stack": 20, "unique": true},
-  "worn_in_hat": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Mended twice, by you. It knows where the beams are.", "stack": 20, "unique": true}
+  "worn_in_hat": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Mended twice, by you. It knows where the beams are.", "stack": 20, "unique": true},
+  "clothes_peg": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "It belonged to their mother's apron, and has been in Lenz's pocket for nine years. Both of them wanted you to have it.", "stack": 20, "unique": true},
+  "green_splinter": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "From a front door. It got into the envelope by mistake.", "stack": 20, "unique": true},
+  "half_a_copper": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "There was one left over, in the end. They had it sawn through, so that it should come out even.", "stack": 20, "unique": true},
+  "key_under_mat": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "It fits nothing. Turn it anyway, and for a moment there is a smell of strong tea.", "stack": 20, "unique": true},
+  "odd_button": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It was lying in the grass where she sat. It is off a coat that was late for dinner.", "stack": 20, "unique": true},
+  "threshold_nail": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "Worn bright by feet that were lifted over it and sometimes were not.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
