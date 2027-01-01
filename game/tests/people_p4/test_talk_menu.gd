@@ -112,7 +112,7 @@ func _judge(talk: ResidentTalk, who: String) -> void:
 		_wrong("MU2", [who, i])
 	if TalkMenu._is_kid(ctx):
 		for x: String in i:
-			if TalkMenu.rule(x).get("class", "") in ["question", "service", "stake", "heart"] and not bool(TalkMenu.rule(x).get("kid", false)) and x != "menu:questions":
+			if TalkMenu.rule(x).get("class", "") in ["question", "service", "stake", "heart", "house"] and not bool(TalkMenu.rule(x).get("kid", false)) and x != "menu:questions":
 				_wrong("MU3", ["child", who, x])
 
 
@@ -428,6 +428,18 @@ func _fresh(talk: ResidentTalk, dl: ValleyDeeds) -> void:
 	TalkMenu.planted_thanks = false
 	_ok("MU21", came[0].slice(0, 2) == ["gift", "errand"] and came[1].slice(0, 2) == ["gift", "errand"], "thanked for a gift, he hears by the second talk what came of his errand, the same day or the next", came.slice(0, 2))
 	_ok("MU21", not came[2].has("errand") and not came[3].has("errand"), "planted: the thanks go first every time, and it is never said", came.slice(2))
+	var home: Array = []                       # the one he is wed to, with two matters, a bed, goods and something at stake beside: and as one who cannot stand him
+	for behind: bool in [false, true]:
+		TalkMenu.planted_house_behind = behind
+		for asleep: bool in [false, true]:
+			talk.menus().from_dict(0, {})
+			var ctx := talk.menu_ctx()
+			ctx["asleep"] = asleep
+			home.append(ids(talk.menus().page(ctx, {"speaker": "Orin", "lines": [], "menu": [{"id": "hook:turn_in", "label": "It is done."}, {"id": "horse:x", "label": "About the horse."}, {"id": "flagon:room", "label": "A bed."},
+				{"id": "stake:x", "label": "About the door."}, {"id": "stake:y", "label": "About the wall."}, {"id": "topic:rumours", "label": "What is new?"}, {"id": "topic:self", "label": "How are you?"}, {"id": "family:household", "label": "Our family."}, {"id": "farewell", "label": "Goodbye."}]}, true)["menu"]))
+	TalkMenu.planted_house_behind = false
+	_ok("MU21", home.slice(0, 2).all(func(m: Array) -> bool: return m.has("family:household") and m.size() <= TalkMenu.MOST) and not home[2].has("family:household"),
+		"whoever is married finds his own house on the first page; planted: behind another", home)
 	var tops: Array = []                       # a matter he put by stands first on the page, the same day, the day after, and when the book has been saved and read
 	talk.menus().from_dict(0, {})
 	for visit in 3:

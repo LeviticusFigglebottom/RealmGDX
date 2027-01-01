@@ -33,6 +33,7 @@ const MOST := 6                       # rows on a page, the last of them the way
 const MOST_MATTERS := 2
 const MOST_STAKES := 2
 
+static var planted_house_behind := false     # tests only: as it was, "Our family" gave way to whatever else was wanted
 static var planted_wants_first := false      # tests only: what they want stands before what he has to keep quiet
 const MOST_NAMES := 2                 # people one is asked about at a time: those he heard of last
 const KEEP_DAYS := 2                  # a line kept back is told within these days, or it is old
@@ -130,7 +131,7 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 	var own := _own_page(menu)
 	if own.size() > 1:
 		return own
-	var by := {"matter": [], "service": [], "stake": [], "heart": [], "question": [], "answer": []}
+	var by := {"matter": [], "service": [], "stake": [], "heart": [], "house": [], "question": [], "answer": []}
 	for r: Dictionary in menu:
 		var id := String(r["id"])
 		var ru := rule(id)
@@ -151,6 +152,9 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 		if not _was_asked(ctx, SORRY, {}):
 			his.append({"id": SORRY, "label": ScreenWords.w("talk.menu.sorry", {"dead": (ctx["store"] as Object).call(&"first_name", int(grief["dead"]))})})
 		return his.map(_plain) + [{"id": "farewell", "label": ScreenWords.w("talk.menu.in_peace")}]
+	if planted_house_behind:
+		by["heart"] = (by["house"] as Array) + (by["heart"] as Array)
+		by["house"] = []
 	var quiet := bool(ctx.get("asleep", false)) or TalkStakes.deaf(ctx)        # one who was asleep, or cannot stand him, answers no questions
 	if quiet:
 		by["question"] = []
@@ -165,8 +169,9 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 	var between: Array = [] if planted_wants_first else stakes.filter(func(r: Dictionary) -> bool: return String(r["id"]).begins_with("attitude:"))
 	var first: Array = between + (by["matter"] as Array).slice(0, MOST_MATTERS) + services.slice(0, 1) + stakes.filter(func(r: Dictionary) -> bool: return not between.has(r)) + (by["heart"] as Array)
 	over.append_array(services.slice(1))
-	over.append_array(first.slice(MOST - 2))
-	first = first.slice(0, MOST - 2)
+	var room := MOST - 2 - (by["house"] as Array).size()
+	over.append_array(first.slice(room))
+	first = first.slice(0, room) + (by["house"] as Array)      # (his own house has its place, whatever else they want of him)
 	var view := String(now["view"])
 	if view.begins_with(GROUP):
 		var g := view.trim_prefix(GROUP)
@@ -197,7 +202,7 @@ static func _own_page(menu: Array) -> Array:
 	var back := menu.filter(func(r: Dictionary) -> bool: return String(r["id"]) in ["topic:menu", "family:back"])
 	if back.is_empty():
 		return []
-	return menu.filter(func(r: Dictionary) -> bool: return not (String(rule(String(r["id"])).get("class", "")) in ["question", "service", "stake", "heart", "page", "gone"])).map(_plain) + [_plain(back[0])]
+	return menu.filter(func(r: Dictionary) -> bool: return not (String(rule(String(r["id"])).get("class", "")) in ["question", "service", "stake", "heart", "house", "page", "gone"])).map(_plain) + [_plain(back[0])]
 
 
 ## At most MOST rows with the way out; what does not fit comes after "Something else".

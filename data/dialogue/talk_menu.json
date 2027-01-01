@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "belorgard.dialogue.talk_menu",
- "doc": "What a talk's page shows (TalkMenu, game/dialogue/talk_menu.gd). rows: the longest prefix of a row's id wins. class: matter (theirs or his: first), service, stake, heart, question (second page), answer (they wait for yes or no: nothing else stands beside it), page (belongs to its own page only), gone (never shown). order: within the class, small first. once: day (default for a question: asked of this person today, gone till tomorrow), place (one of the place has answered: gone there today), stay. kid: a child knows of it. trades: only with these. group: several of a group are one row. news: the questions about news are one row, one after the other. tied: the row answers a line of this kind; when that line was not said this time the row says what it is about (else).",
+ "doc": "What a talk's page shows (TalkMenu, game/dialogue/talk_menu.gd). rows: the longest prefix of a row's id wins. class: matter (theirs or his: first), service, stake, heart, house (his own house, with the one he is wed to: always on the first page), question (second page), answer (they wait for yes or no: nothing else stands beside it), page (belongs to its own page only), gone (never shown). order: within the class, small first. once: day (default for a question: asked of this person today, gone till tomorrow), place (one of the place has answered: gone there today), stay. kid: a child knows of it. trades: only with these. group: several of a group are one row. news: the questions about news are one row, one after the other. tied: the row answers a line of this kind; when that line was not said this time the row says what it is about (else).",
  "rows": {
   "farewell": {"class": "page"},
   "topic:menu": {"class": "page"},
@@ -50,7 +50,7 @@
   "attitude:": {"class": "stake", "order": 0},
 
   "friends:ask": {"class": "heart", "order": 0, "liked": true},
-  "family:household": {"class": "heart", "order": 0},
+  "family:household": {"class": "house", "order": 0},
   "family:court": {"class": "heart", "order": 1, "liked": true, "free": true},
 
   "topic:why": {"class": "question", "order": 0, "follows": "news"},
