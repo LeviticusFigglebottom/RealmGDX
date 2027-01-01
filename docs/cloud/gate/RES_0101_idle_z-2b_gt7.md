@@ -7,6 +7,8 @@
 - test_pad_first_hour H09, two rows, one thing: RB + A calls no horse (T: lost in a corner by (15, 32); he stands at (15.4, 32.6) here too). The rest of the suite is green.
 - test_pleas_live PL11: the test's, mended on claude/cloud-mq-join d99280f3e, which is not in this tip.
 - test_sk_teachers_live TL2 and TL6: the known fault of the test (one press of `menu:more`; GT8 in RES_0101_100624 and RES_0101_131355). TL9, red on SK's join, is green on this tip.
+- test_wild_hunt_journey: the first run was killed for memory after 360 s by a check of my own beside it; no verdict, it runs again.
+- test_wild_road_party RP1, by reading: **the test's.** At the waystone the realm's man has stepped up to him (the card shows "pay", "refuse", "leave", a toll or a tithe), so the suite finds no trip on it and stops. The life suites have `LifeJourney.answer_official` for just this; `test_wild_road_party` does not use it. It runs once more here, and on batch 11.
 
 ## Red
 - `test_pad_first_hour` rc 2, 642 s, 0 SCRIPT ERROR, peak 5831 MB, 1 beside at start
