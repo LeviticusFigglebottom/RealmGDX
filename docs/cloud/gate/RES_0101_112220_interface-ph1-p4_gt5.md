@@ -10,3 +10,6 @@
 ```
   [FAIL] [AE8] in its own place at the smallest and largest text  [["1.75: [P: (652.0, 656.0), S: (296.0, 34.0)] in [P: (504.0, 658.0), S: (592.0, 36.0)], a notice stands: false \'The eye shows whether you are seen. Shut: by nobody.\'"]]
 ```
+
+## Notes
+- AE8 alone, with the cause the others have measured: at text 1.75 the eye's box begins at 656.0 and its place at 658.0 (1.5 px allowed). **Cured on dbca9ed3** (0101_114535: whole suite green). Nothing to do.
