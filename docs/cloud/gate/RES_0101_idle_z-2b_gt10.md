@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt10 (part, 4 to come, by GT10)
+# Result 0101_idle_z-2b_gt10 (part, 3 to come, by GT10)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **44 suites green, 5 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 20
+- **44 suites green, 6 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 21
 
 1 name(s) not on the commit asked, not run.
 
@@ -84,6 +84,7 @@ test_town_services_gate runs a seed at a time: whole, it outgrew the memory afte
 | test_map_country (base) | 66d7fd86 | **FAIL** rc=1 | 381 | 5.7 | 0 |
 | test_town_services_gate (seed5_base) | 66d7fd86 | **FAIL** rc=1 | 899 | 6.2 | 0 |
 | test_town_services_gate (seed5) | c8fdc7b2 | **FAIL** rc=1 | 1017 | 6.2 | 0 |
+| test_town_services_gate (seed5_base_again) | 66d7fd86 | **FAIL** rc=1 | 839 | 6.2 | 0 |
 
 **test_leaving_early** @ c8fdc7b2 (rc=1, 767 s)
 ```
@@ -1237,4 +1238,16 @@ SERVICES GATE: 7 FAILED
 ```
 FAIL Evorias (imperial, village, seed 5, settlement_hamlet_3): witness  [2 saw it, 1 said so ["settlement_hamlet_3_p1: You took what was not yours, in broad view. I have eyes, and so has the watch."]46]
 SERVICES GATE: 1 FAILED
+```
+
+**test_town_services_gate (seed5_base_again)** @ 66d7fd86 (rc=1, 839 s)
+```
+FAIL Uliamund (fjordfolk, town, seed 5, settlement_hamlet_2): gaol  [no card at the door of The Debtors' Hole prompt '[@interact] Visit The Debtors' Hole', cards ["evening:counter", "sleep", "chest", "leave"]]
+FAIL Uliamund (fjordfolk, town, seed 5, settlement_hamlet_2): court  [no card at the door of Grimar's Bench prompt '[@interact] Enter Grimar's Bench', cards ["evening:counter", "sleep", "chest", "leave"]]
+FAIL Uliamund (fjordfolk, town, seed 5, settlement_hamlet_2): homes  [2 of them Hauging House '[@interact] For sale: Hauging House, 380 coppers' ["evening:counter", "sleep", "chest", "leave"]]
+FAIL Uliamund (fjordfolk, town, seed 5, settlement_hamlet_2): witness  [nothing to steal in sight of anybody ]
+FAIL Evorias (imperial, village, seed 5, settlement_hamlet_3): healer  [no card at the door of The Mortar and Pestle prompt '[@interact] Consult The Mortar and Pestle', cards ["evening:counter", "sleep", "chest", "leave"]]
+FAIL Evorias (imperial, village, seed 5, settlement_hamlet_3): watch  [no card at the door of The Crow's Perch prompt '[@interact] Climb The Crow's Perch', cards ["evening:counter", "sleep", "chest", "leave"]]
+FAIL Evorias (imperial, village, seed 5, settlement_hamlet_3): stable  [no card at the door of Faustus's Stables prompt '[@interact] Visit Faustus's Stables', cards ["evening:counter", "sleep", "chest", "leave"]]
+SERVICES GATE: 7 FAILED
 ```
