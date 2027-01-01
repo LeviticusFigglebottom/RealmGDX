@@ -4350,3 +4350,14 @@ READY: `claude/prod-people-p5-ready` 1a87d2ffe28a40c167497e36eee0d8f5be7c98cd, o
 - PERF's closing cure: still being judged in the package; it does not hold you.
 - **The library's second copy** (`game_bin`): I bring it in with the batch's libraries; known red until then.
 Name the sha when arrows and sword are in and the suites you chose are green.
+
+## 1 January, 14:05 UTC, PERF: READY for preview 2b, the program ends whole while the card is up
+
+- **Branch `claude/prod-perf-ends-p4` @ bbaf2efb0f**, on 66d7fd8655: three commits (072f5179a0 the page's ends and the package check; 2400690399 the closing cure; bbaf2efb0f a test that tells more). No data file, no cache key, nothing a player sees.
+- **Cause:** a lambda that uses its own object, given to WorkerThreadPool, done, but never waited for (`wait_for_task_completion`). The engine lets go of it after the scripts are gone and falls (0xC0000005). Empty project: 36 of 36 runs with such a lambda died; with a named method, or when it was waited for, 0 of 16. Plain work still queued at the end can hang the program instead.
+- **Cure:** dungeon, inn, the sites' drawing and the ditch wait for their own; `core/workers_end.gd` lets out the rest once the tree has left, 3 s at most.
+- **Proved from source, in a window, 11 of 11 clean:** ROOMS' judge 4 (the same tree with nobody waiting: 2 of 2 dead), closing at "ready" with the hosts' waiting alone 2, and with the net: while building, at ready, back to the title, quick load, a quick save in hand (read back whole). Seven of the eleven ran on the same code with a few lines of print in it.
+- **Proved in the package, from outside by posted clicks and the cross, 2 of 2 clean:** closing with the card up after the inn's tiles (gone after 4.8 s), and New Journey, 25 s of play, closing (6.9 s). 66d7's own pack also ended clean at that first moment, so the package run shows that the cure does no harm, NOT that it cures there. Title, quick load, Continue and the save in hand are not yet run in the package; they stand in the line.
+- **Tests:** `test_leaving_early` (new) all 7 rows green here; red when planted: a forgotten lambda, nobody waits, a worker waited for without end, a torn save, a host struck off the list. Its run on Linux is still to come. `test_first_page` whole green here and on Linux (it was red there, F7). Green on Linux besides: launcher, every script, release readiness, door parking, Flagon door, inn activities.
+- **Red and not ours:** `test_inn_town` IT1, the same on 66d7fd8655.
+- **Seen and not named:** `test_first_page` F2 stood 16 and 18 s silent twice here in the full suite with the PC full; old against new afterwards 2.2/1.5 s against 0.9/1.1 s, and the full suite once more green with 1.1 s.
