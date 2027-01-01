@@ -1759,3 +1759,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 18:39 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_db_lord_fall, 0101_idle_sk-after-sweep_gt3 test_db_lords_owe; 120 waiting)
 - 2027-01-01 18:58 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_n_heirs_e2e, 0101_idle_sk-after-sweep_gt3 test_n_home_pen_e2e; 116 waiting)
 - 2027-01-01 19:04 UTC: GT3: the sweep of 070e4a28fa: 61 GREEN on GT3's side; the suites last run on 29 December join the list (RES_0101_idle_sk-after-sweep_gt3); helpers take from the far end as before. No lane has asked for anything since 14:15 UTC.
+- 2027-01-01 19:16 UTC: heartbeat (running: 0101_idle_sk-after-sweep_gt3 test_festivals_integrated, 0101_idle_sk-after-sweep_gt3 test_bestiary_integrated, 0101_idle_sk-after-sweep_gt3 test_dungeon_puzzles_integrated; 406 waiting)
