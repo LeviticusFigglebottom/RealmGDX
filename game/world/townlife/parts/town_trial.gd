@@ -169,6 +169,11 @@ func _base(lv: Node, c: Dictionary) -> int:
 	return int((_ch(lv).call(&"trial_state", int(c["sid"])) as Dictionary).get("weight", DEED[c["how"]]))
 
 
+## What a town can say of it if nobody comes, by the ruler it has: "_mild" where the Chronicle's own judge would let him go (two in five), else "".
+func _mild(lv: Node, c: Dictionary) -> String:
+	return "_mild" if _base(lv, c) < FINED else ""
+
+
 ## How far they believe him in the town `sid`: whom the place knows for something, or who lives there, more; whom it knows for a thief, less.
 static func _cred(lv: Node, sid: int) -> float:
 	var k: Dictionary = doc()["sure"]
@@ -338,7 +343,7 @@ func answer(_tl: Object, lv: Node, choice: String) -> Array:
 	match what:
 		"what":
 			b["what"] = true
-			return [[words(lv, c, String(d["what"]))], "trial_what"]
+			return [[words(lv, c, String(d["what" + _mild(lv, c)]))], "trial_what"]
 		"no":
 			b["state"] = "refused"
 			return [[words(lv, c, String(d["no"]))], "trial_no"]
@@ -444,7 +449,7 @@ func task_of(lv: Node, c: Dictionary, b: Dictionary) -> Dictionary:
 	var j: Dictionary = doc()["journal"]
 	var a := "_against" if String(b["state"]) == "against" else ""
 	return {"aim": _goal(lv, c, b), "who": _ruler(lv, c) if a != "" else String(b.get("asker", "")), "why": words(lv, c, String(j["cause" + a])), "scale": 1, "due": int(c["bench"]),
-		"due_hour": int((doc()["hours"] as Dictionary)["from"]), "due_what": String(j["due_what"]), "if_late": words(lv, c, String(j["late"])), "gain": words(lv, c, String(j["gain" + a])),
+		"due_hour": int((doc()["hours"] as Dictionary)["from"]), "due_what": String(j["due_what"]), "if_late": words(lv, c, String(j["late" + _mild(lv, c)])), "gain": words(lv, c, String(j["gain" + a])),
 		"loss": words(lv, c, String(j["loss" + a])), "fresh": false}
 
 
@@ -578,11 +583,18 @@ static func _crew(lv: Node, tw: SettlementCrowd.Town, c: Dictionary, id: String,
 	folk = ([wit] if wit != "" else []) + folk.filter(func(k: String) -> bool: return k != wit).slice(0, int(doc()["crowd"]))
 	var o: Vector2 = pl["face"]
 	var h: Dictionary = doc()["hours"]
+	var b := before_bench(lv, int(c["sid"]))
+	var room: Array = (pl["crowd"] as Array).filter(func(p: Vector2) -> bool: return b.is_empty() or p.distance_to(b["pos"]) > 0.9)
 	var out := {"id": id, "work": BENCH, "at": pl["at"], "face": o, "stands": [], "yaws": [], "tools": [""], "who": {}, "watch": [], "speaker": ""}
-	for k in mini(folk.size(), (pl["crowd"] as Array).size()):
+	for k in mini(folk.size(), room.size()):
 		out["who"][folk[k]] = [[int(h["from"]) - 1, int(h["until"]) - 3, WorksCrew.KIND, str(k)]]
-		(out["stands"] as Array).append(pl["crowd"][k])
+		(out["stands"] as Array).append(room[k])
 		(out["yaws"] as Array).append(atan2(-o.x, -o.y))
+	var him := String(resident(tw, int(c["who"])).get("id", ""))      # one of the town's people by now: he comes as they do, and stands before them
+	if him != "" and not b.is_empty():
+		out["who"][him] = [[int(h["from"]) - 1, int(h["until"]) - 3, WorksCrew.KIND, str((out["stands"] as Array).size())]]
+		(out["stands"] as Array).append(b["pos"])
+		(out["yaws"] as Array).append(atan2((b["face"] as Vector2).x, (b["face"] as Vector2).y))
 	return out
 
 
@@ -667,8 +679,42 @@ func folk_now(lv: Node) -> Array:
 		if crowd.is_empty():
 			continue
 		var o: Vector2 = pl["face"]
-		out.append(p.merged({"case": c, "sid": sid, "met": _met(lv, c), "pos": crowd[mini(3, crowd.size() - 1)], "yaw": atan2(o.x, o.y), "bench": phase(lv, c) == "sits"}))
+		var at: Vector2 = crowd[mini(3, crowd.size() - 1)]
+		var sits := phase(lv, c) == "sits"
+		if sits:                                             # on the day, before the bench, his face to it
+			var b := before_bench(lv, sid)
+			if b.is_empty():
+				continue
+			at = b["pos"]
+			o = b["face"]
+		out.append(p.merged({"case": c, "sid": sid, "met": _met(lv, c), "pos": at, "yaw": atan2(o.x, o.y), "bench": sits}))
 	return out
+
+
+## Where the one accused stands while the bench sits: {pos, face}, a step aside from where the player stands for it; {} where there is no room.
+static func before_bench(lv: Node, sid: int) -> Dictionary:
+	if sid != _home(lv):
+		var tw := TownRiot._town(lv, "s%d" % sid)
+		if tw == null:
+			return {}
+		var pl := _court(tw, String(ValleyLawLife.of(lv).towns_of(lv).duty(sid, "court").get("building_id", "")))
+		var out: Vector2 = pl["face"]
+		for far: float in [1.6, 2.2, 2.8]:
+			for lat: float in [1.4, -1.4, 2.2, -2.2, 0.0]:
+				var p := (pl["at"] as Vector2) + out * far + Vector2(-out.y, out.x) * lat
+				if WorksCrew._free(tw.rec, p, 0.45):
+					return {"pos": p, "face": -out}
+		return {"pos": pl["crowd"][0], "face": -out} if not (pl["crowd"] as Array).is_empty() else {}
+	var stone: Variant = ValleyLawLife.of(lv).home_places(lv).get("court")
+	var nav: Variant = (lv.get(&"ai_director") as Object).get(&"nav") if is_instance_valid(lv.get(&"ai_director")) else null
+	if not stone is Vector3 or not nav is TownNav:
+		return {}
+	var at := Vector2((stone as Vector3).x, (stone as Vector3).z)
+	for k in 8:
+		var d := Vector2.from_angle(TAU * k / 8.0 + PI * 0.75)
+		if (nav as TownNav).box_index_at(at + d * 1.8, 0.45) < 0:
+			return {"pos": at + d * 1.8, "face": -d}
+	return {}
 
 
 func _draw(lv: Node) -> void:
@@ -676,7 +722,7 @@ func _draw(lv: Node) -> void:
 	if body == null or not body.is_inside_tree():
 		return
 	var me := Vector2(body.global_position.x, body.global_position.z)
-	var near := _folk.filter(func(f: Dictionary) -> bool: return not bool(f["bench"]) and me.distance_to(f["pos"]) < float(doc()["draw_m"]))
+	var near := _folk.filter(func(f: Dictionary) -> bool: return me.distance_to(f["pos"]) < float(doc()["draw_m"]))
 	var tag := str(near.map(func(f: Dictionary) -> Array: return [f["key"], f["pos"]]))
 	if tag == _drawn and (near.is_empty() or is_instance_valid(_bodies)):
 		return

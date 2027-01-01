@@ -369,11 +369,13 @@ func _by_word(sid: int, c: Dictionary, base: int) -> void:
 		await wait_live(sid)
 	for _i in 0 if at_home else 3000:                                      # he is there by ten, and so are they, walking
 		await physics_frame
-		if town(sid).agents.any(func(a: SettlementCrowd.Agent) -> bool: return a.key == wit and a.place_kind == WorksCrew.KIND and a.phase == SettlementCrowd.PH_AT):
+		var him := String(TownTrial.resident(town(sid), int(c["who"])).get("id", ""))
+		if [wit, him].all(func(k: String) -> bool: return k == "" or town(sid).agents.any(func(a: SettlementCrowd.Agent) -> bool: return a.key == k and a.place_kind == WorksCrew.KIND and a.phase == SettlementCrowd.PH_AT)):
 			break
 	if not at_home:
 		print("NOTE crew: %s, %d called" % [town(sid).working.get("id", ""), (town(sid).working.get("who", {}) as Dictionary).size()])
 	var on := await to_bench(sid)
+	_stands(sid)
 	var stood: Array = [] if at_home else town(sid).agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.place_kind == WorksCrew.KIND)
 	print("NOTE the bench: %s | %s | %s | %d stand before it, the witness among them: %s" % [str(on), card().get("body"), str(D.card_ids()), stood.size(), stood.any(func(a: SettlementCrowd.Agent) -> bool: return a.key == wit)])
 	var charge := String(card().get("body", ""))
@@ -382,6 +384,20 @@ func _by_word(sid: int, c: Dictionary, base: int) -> void:
 	await D.frames(10)
 	print("NOTE the verdict: %s | %s" % [card().get("body"), str(card().get("facts"))])
 	_ended(sid, on[0] and charge.contains(String(b["wit_name"]).get_slice(" ", 0)) and (at_home or stood.any(func(a: SettlementCrowd.Agent) -> bool: return a.key == wit)), TownTrial.FOR, int(want["verdict"]), [on, charge, want, stood.size()])
+
+
+## TB7b: while the bench sits whoever is accused stands before it, one body, his face to it, and the key there is the bench's, not his.
+func _stands(sid: int) -> void:
+	trial().look(v)
+	var at: Dictionary = trial().before_bench(v, sid)
+	var f: Array = trial().folk_now(v).filter(func(x: Dictionary) -> bool: return int(x["sid"]) == sid)
+	var pc := (v.player_actor as Node3D).global_position
+	var who := int(trial().of_town(v, sid)["who"])
+	var a: Array = [] if sid == TownTrial._home(v) else town(sid).agents.filter(func(x: SettlementCrowd.Agent) -> bool: return int(x.r.get("person", 0)) == who)
+	# after a load he is one of the town's people, and comes as they do
+	var own: bool = f.is_empty() and a.size() == 1 and a[0].place_kind == WorksCrew.KIND and a[0].phase == SettlementCrowd.PH_AT
+	u.check(own or (f.size() == 1 and bool(f[0]["bench"]) and f[0]["pos"] == at.get("pos") and Vector2(pc.x, pc.z).distance_to(f[0]["pos"]) < 6.0 and trial().part_candidates(null, v, Vector3((f[0]["pos"] as Vector2).x, pc.y, (f[0]["pos"] as Vector2).y)).is_empty()),
+		"TB7b the one accused stands before the bench", [own, a.map(func(x: SettlementCrowd.Agent) -> Array: return [x.key, x.place_kind, x.phase, TownTrial.resident(town(sid), who).get("id", "")]), town(sid).working.get("who", {}) if town(sid) != null else {}, at, f.map(func(x: Dictionary) -> Array: return [x["call"], x["pos"], x["yaw"], x["bench"]]), pc])
 
 
 ## TB7: the Chronicle has it so, by him; the journal is closed; the card says what it hung on.
@@ -405,6 +421,7 @@ func _against(sid: int, c: Dictionary) -> void:
 	var base := int((v.session.chronicle.call(&"trial_state", sid) as Dictionary)["weight"])
 	var want: Dictionary = TownTrial.weigh(base, String(c["how"]), false, TownTrial.AGAINST, false, TownTrial._cred(v, sid))
 	var on := await to_bench(sid)
+	_stands(sid)
 	print("NOTE the bench: %s" % card().get("body"))
 	await D.click("trial:against")
 	await D.frames(10)
