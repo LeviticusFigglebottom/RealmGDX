@@ -1,10 +1,11 @@
-# Result 1231_233408_dungeons-t43-p4_b_gt4 (part, 00:52 UTC, 2 to come)
+# Result 1231_233408_dungeons-t43-p4_b_gt4 (part, 01:07 UTC, 1 to come)
 - branch: claude/prod-dungeons-p4; run on 71e58950; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 1 pass, 0 not green; SCRIPT ERROR 0
+- 2 pass, 0 not green; SCRIPT ERROR 0
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_howe_keeper | - | PASS | 167 | 4.1 | 0 | - | 71e58950 |
+| test_db_lord_halls | - | PASS | 966 | 4.1 | 0 | - | 71e58950 |
 
 test_howe_keeper, the lines asked for:
 ```
@@ -31,4 +32,9 @@ test_howe_keeper, the lines asked for:
 SUMMARY: 20/20 PASS, 0 FAIL
 ```
 
-To come: test_db_lord_halls, test_db_boss_duels
+test_db_lord_halls, the lines asked for:
+```
+SUMMARY: 15/15 PASS, 0 FAIL
+```
+
+To come: test_db_boss_duels
