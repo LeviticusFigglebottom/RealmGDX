@@ -1,4 +1,4 @@
-# Result 0101_013200_t-player-evening-p4_gt8 (part, 1 to come, 02:12 UTC, by GT8)
+# Result 0101_013200_t-player-evening-p4_gt8 (FINAL, 02:39 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -114,4 +114,6 @@ So by the rule of 3260f088 ("a test of the old room asks for it by name") these 
 **Proved for test_first_evening_keys: with REALM_TEST_AS_BEFORE=1 it is green whole (303 s);** with the new beginning it is red twice of two at FE1.
 
 **test_first_ten_minutes as_before: TM02 to TM08 are green** (the door takes him in, the talks, the arrest), so the new hall is the cause of TM02 here too. **But TM09 is red with the old beginning:** two runs from New Journey do not give the same state (A 4fce4144, B 1d211ba3). The suite prints only the first 600 letters of each state; in those the one difference is `director`, the digest of the arrival director (24efc919 against 4494f28c). What stands after that cut I cannot see. It was green on 160fd36d and 32988dd2 (30 December). One run, two games beside each other; whether it is load or the code is open.
+
+The two reds are asked anew on eb1142ca (0101_022203, GT4 and GT7); GT8 is through with this list on 3260f088: six of eight green.
 
