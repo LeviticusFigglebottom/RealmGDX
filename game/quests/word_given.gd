@@ -74,7 +74,7 @@ static func _loans(s: ValleySession, slot: int, now: int) -> void:
 		return
 	var m8 := s.hub_m8.civic
 	for l: Dictionary in (m8.bank_slots.get(slot, {}) as Dictionary).get("loans", []):
-		var qid := QUEST + "owed_%d" % int(l["owed_id"])
+		var qid := QUEST + "owed_%d" % int(l["loan_id"])      # theme-lint: ok (the key of the bank's own record)
 		var left := int(l["due_day"]) - int(m8.sim_day)
 		var sid := int(l["branch_id"])
 		var a := {"sum": VoiceWords.money(int(ceil(float(l["balance"])))), "place": s.settlement_name(sid), "day": day_words(now + left * TPD)}
