@@ -1,4 +1,4 @@
-# Result 0101_095459_dungeons-why_gt3 (FINAL, 13:08 UTC, by GT3)
+# Result 0101_095459_dungeons-why_gt3 (FINAL, 13:09 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ a3896c308; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **GT3 has the whole of this list, on a3896c308b.** test_site_ways_out ends in its known script error (no record yet): WY1, WY2 and the plants count.
@@ -177,7 +177,7 @@ SUMMARY: 1 PASS, 1 FAIL
 SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictionary'.
 ```
 
-**The table of falls (--falls=20), whole.** The run over all lords at once grew to 9.7 GB and was stopped after nineteen; the other lords play one by one (--lord=...), so LW4 stands for each of those alone.
+**The table of falls (--falls=20), whole.** The run over all lords at once grew to 9.7 GB and was stopped after nineteen; the other eleven played one by one (--lord=...), so LW4 stands for each of those alone. A single lord's run counts as red in the exit code by its LW1 to LW3 rows for the five named lords, which are those of the plain run above. **FINAL.**
 ```
     blight_source: 20 falls of 20, by { "staff": 16, "root": 4 }
     day_keeper: 20 falls of 20, by { "plain": 10, "heavy": 10 }
