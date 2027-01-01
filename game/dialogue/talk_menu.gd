@@ -48,7 +48,7 @@ const LATELY := 16                    # so many greetings he remembers
 const LIKED := 25                     # -100 to 100: from here on it is liking
 
 static var _doc: Dictionary = {}
-static var planted := ""              # tests only: "all" (no rule), "names" (strangers' names pass), "twice" (an answer is asked again), "sent" (what he came for waits its turn)
+static var planted := ""              # tests only: "all" (no rule), "names" (strangers' names pass), "twice" (an answer is asked again), "sent" (what he came for waits its turn), "beginner" (a life taken over is offered a beginner's rows first)
 
 var _slots: Dictionary = {}           # slot -> {names, words, asked, said, kept}
 var _now: Dictionary = {}             # slot -> {key, view, skip, follow, offers}: the talk going on; not saved
@@ -133,12 +133,15 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 	if own.size() > 1:
 		return own
 	var by := {"matter": [], "service": [], "stake": [], "heart": [], "house": [], "question": [], "answer": []}
+	var settled := planted != "beginner" and not KnownHere.of(ctx["store"], int(ctx["pid"])).is_empty()
 	for r: Dictionary in menu:
 		var id := String(r["id"])
 		var ru := rule(id)
 		if ru.is_empty():
 			unknown[id] = String(r.get("label", ""))
 			ru = UNKNOWN
+		if settled and String(ru["class"]) != "question" and (((doc()["a_life_taken_over"] as Dictionary)["questions"]) as Array).has(id):
+			ru = ru.merged({"class": "question", "order": 9}, true)
 		var sent := bool(r.get("sent", false)) and planted != "sent"        # he has been sent back with something new to ask: it is no question he has had his answer to
 		if by.has(String(ru["class"])) and (sent and not bool(r.get("anybody", false)) or _holds(ctx, now, r, ru)):
 			var w := _worded(ctx, now, r, ru)

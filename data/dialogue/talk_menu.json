@@ -100,6 +100,8 @@
   "topic:people": {"class": "gone"},
   "topic:smalltalk": {"class": "gone"}
  },
+ "a_life_taken_over": {"doc": "Whoever lives a life that was there before him (KnownHere) is no beginner: these rows of a first journey stand among his questions, not before them.",
+  "questions": ["scene:keep:ways_marta", "scene:keep:wilkin_course"]},
  "groups": {"lessons": "talk.menu.lessons", "goods": "talk.menu.goods"},
  "said_first": {
   "doc": "How pressing a line is when a talk opens: the most pressing is said after the greeting, the others wait for the next talk (KEEP_DAYS). A kind that is not here counts as 50. everyday: made anew each time, so it is not kept.",
