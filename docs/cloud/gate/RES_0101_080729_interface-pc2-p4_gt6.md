@@ -1,6 +1,6 @@
-# Result 0101_080729_interface-pc2-p4_gt6 (part, 4 to come, by GT6)
+# Result 0101_080729_interface-pc2-p4_gt6 (part, 3 to come, by GT6)
 - branch: claude/prod-interface-p4 @ ec367fd6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 2 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **1 pass, 3 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6: suites test_life_law_country, test_town_services_gate, test_w_trading_days_live, 08:15 UTC. **What is not named here is free.**
 
@@ -14,6 +14,7 @@ taken by GT6: suites test_life_law_country, test_town_services_gate, test_w_trad
 | test_life_law_country | ec367fd6 | pass | 560 | 6.7 | 0 |
 | test_town_services_gate | ec367fd6 | **CUT at 1501 s** | 1501 | 6.7 | 0 |
 | test_w_trading_days_live | ec367fd6 | **FAIL** rc=1 | 361 | 6.0 | 0 |
+| test_w_trading_days_live (batch11) | fab4e31a | **FAIL** rc=1 | 524 | 5.9 | 0 |
 
 **test_town_services_gate** @ ec367fd6 (rc=-9, 1501 s)
 ```
@@ -36,4 +37,14 @@ ValleyWorld arrival: a plant stands at (-89.68, 23.35, -546.56); set down beside
 **test_w_trading_days_live** @ ec367fd6 (rc=1, 361 s)
 ```
   [FAIL] [TD1] every evening a bed, and never an empty purse -- 3 beds, least 150
+```
+
+**test_w_trading_days_live (batch11)** @ fab4e31a (rc=1, 524 s)
+```
+  [FAIL] [TD2] the round feeds a man and his horse -- -16.1 a day after bed, board and feed
+```
+
+test_w_trading_days_live (batch11) @ fab4e31a, lines asked for:
+```
+(none printed)
 ```
