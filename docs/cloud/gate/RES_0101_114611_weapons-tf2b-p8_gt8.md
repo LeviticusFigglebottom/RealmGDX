@@ -1,4 +1,4 @@
-# Result 0101_114611_weapons-tf2b-p8_gt8 (part, 3 to come, 11:54 UTC, by GT8)
+# Result 0101_114611_weapons-tf2b-p8_gt8 (part, 3 to come, 11:56 UTC, by GT8)
 - branch: claude/prod-weapons-lens-0646@3f0d66a2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -39,4 +39,8 @@ TALL FOE IN HALL: 7 checks, 2 failed
 ```
 
 **Taken by GT8, 11:47 UTC: test_tall_foe_in_hall, test_big_foe_camera, test_room_lens, test_room_lens_places, test_wall_camera, test_tight_camera.** What is not named here is free.
+
+**test_tall_foe_in_hall on 3f0d66a2: one row of its pair is left, TF1; TF2 is green, both hosts.** Ticks in which he or the foe is not whole: 13 and 6 of 1238 (30 and 43 on d7b48bf3 and a9824b1a), at most 0.12 s on end (0.22 before). TF1 is red by one place of 24 for each host, the same place: in the corner, 3.0 m off, foe 2.1 m tall, his crest stands 13 and 30 % past the edge of the picture at the side.
+
+**test_room_lens_places did not start on 3f0d66a2 (no verdict):** `close_lens_film.gd`, which it extends, does not parse. The lane's 5c09be18 (0101_115516) mends just that file (the post's place in two printed lines, the type of `post`); nothing else differs between the two shas, so what GT8 says here of the other suites holds for 5c09be18 too.
 
