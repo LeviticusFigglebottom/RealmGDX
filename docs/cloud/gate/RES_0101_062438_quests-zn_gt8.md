@@ -63,3 +63,7 @@ TEXT_FIT_IN_WORLD_CARDS_SUMMARY: passed=879 failed=0 cut=0
 
 **test_task_card_live is not played here: GT3 has it on 5eb1be25 (0101_062512_quests-zo), which differs from this commit in those two test files only.** So the verdicts here hold for 5eb1be25 as well.
 
+**test_text_fit_world_cards: its exit code is 0 and 879 rows pass, but it does not measure what it says: count it as red.** Since the new first line `quests/data/orientation.json` has no `offer` any more (offer_ways and offer_takeover stand there), and the test reads `["offer"]` in two places. At each of its four sizes `_talk` breaks off in line 111 and `_longest_card` in line 300, its first line: eight SCRIPT ERRORs. So the longest card (TC3), the long title and the two planted faults behind it are not played at all. Cure: take the long words from another place. 9c5667d7 has the same two lines.
+
+Green here on bd5ad0cb: first_half, orientation_line, orientation_never_sticks, story_town, own_past, talk_scenes.
+
