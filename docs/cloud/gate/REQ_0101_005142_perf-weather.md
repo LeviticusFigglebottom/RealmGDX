@@ -1,0 +1,5 @@
+# Request 0101_005142_perf-weather
+- lane: perf-weather
+- branch: claude/prod-perf-card-p4
+- commit: fd582e65f4a94a5c5c09b4a5c7f74615283736c6
+- suites: test_weather_turns test_weather_climate_integrated test_weather_lands test_weather_carry test_weather_acts test_built_waters_weather test_we_start_season test_we_roads_unit test_we_water_unit test_we_open_sky test_we_settlement_sky test_we_hamlet_sky test_we_land_snow test_we_road_ahead test_we_underfoot test_deed_frame test_orientation_save_and_multislot test_m4_proof test_living_valley_integrated test_play_clock test_own_past test_step0_core test_every_script_loads
