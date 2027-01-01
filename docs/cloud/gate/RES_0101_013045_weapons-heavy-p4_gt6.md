@@ -4,6 +4,8 @@
 
 taken by GT6: suites probe_gear_heavy, test_gear_through_play, 01:31 UTC. **What is not named here is free.**
 
+**probe_gear_heavy cannot end:** its second man wears "gambeson", a name that stand_sheet.gd's WORN does not have (it has mail, plate, cloak), so the script dies there inside an await and waits for ever. I stop it; the first man's 52 lines stand. The lane's probe_gear_armed (0101_014607, 0101_014558) has the right name and is done on both.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | probe_gear_heavy [--fixed-fps 60] | ff7e4f4b | **FAIL** rc=-15 | 241 | 3.6 | 2 |
