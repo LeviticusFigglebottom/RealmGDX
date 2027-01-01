@@ -1201,6 +1201,15 @@
     "Stone men in the old hall, and nobody ever carved them. Leave it be."
    ]
   },
+  "blight_pod": {
+   "name": "Blight Pod",
+   "plural": "Blight Pods",
+   "collective": "bed",
+   "blurb": "Shut it is leather. Lit it is late.",
+   "rumours": [
+    "Where he has set one down, do not stand and look."
+   ]
+  },
   "boss_blight_source": {
    "name": "Source of the Blight",
    "plural": "Sources of the Blight",
