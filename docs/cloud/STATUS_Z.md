@@ -32,7 +32,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | mouse_every_page, four rows | T | the test's: a button named "nothing" that is gone | T |
 | talk_stays ST5, z_belorgard_fit FIT8, pad_first_hour H11 | Z | the test's | mended, all three green: `cloud-z-p4-after` 26ee2a8637, READY for SK |
 | **OLDER** | | | |
-| free_goal GL0 (six rows) | MQ | **the game, a player meets it:** whoever chose the open world was taken for guided another hour (`ValleyHamlets.guided`) | MQ's `cloud-mq-join` d99280f3e8; 33 rows green before the join, asked for on it |
+| free_goal GL0 (six rows) | MQ | **the game, a player meets it:** whoever chose the open world was taken for guided another hour (`ValleyHamlets.guided`) | MQ's `cloud-mq-join` d99280f3e8; 33 rows green before the join, asked for on it; QUESTS has the same cure with one case more, green on f2cd6525 |
 | n_week_e2e WK01, WK04, WK07 | N | a week of plain work does not pay for itself. **A player meets it.** | N's `cloud-n-j13` ("a week of plain work pays again"); the week of mixed work still runs |
 | sk_acts ACT1, ACT7 | SK | the test's: its wall is too low since everybody climbs a ledge (GT6) | none named |
 | sk_acts_rules ACTR1 | SK | the climbing, red at the gate since 29 December; no cause written that I find | none named |
@@ -45,7 +45,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | life_regard RG3, RG3b | PEOPLE | red without the menu; cause not written | none named |
 | life_regard RG7 to RG9 | PEOPLE | by QUESTS' rule nobody brings him a matter of his own while the first line is open: the test does not answer the line (as valley_matters VM2 did not) | VM2a shows the way |
 | life_regard RG10, RG12 | PEOPLE | a fall told twice; two known greetings where three are wanted; whose, not known | none named |
-| kin_greets KG01 | PEOPLE | the test's: nobody calls him in the street on the first evening, by rule | comes with the kin who greet him |
+| kin_greets KG01 and its two sisters | QUESTS | the tests': an old rule for lives taken over (servant, refused, 2: mended, green); seed 23's ruler is wed to who spoke to him in the morning, so nobody calls again (mended, not run yet) | QUESTS' `prod-quests-after`, by its READY |
 | hamlet_board HO6 | MQ | the test's player walks against a stall for three hours; on the way a fault of the game: her key was the shop's (QW17, cured) | MQ's `cloud-mq-join` d99280f3e8: 11 of 11 twice, **but the stall stood between them in neither, so the way round it is not proved;** the log says it if it comes again |
 | pleas_live PL11 | MQ | the test's: two rules keep the key since batch 11, the row planted a fault in one | MQ's `cloud-mq-join` d99280f3e8, 83 rows green |
 | player_words PW1 | MQ | **the game:** the codex stood blank for what a lord of a hall carries | MQ's `cloud-mq-join` d99280f3e8, asked for on the join |
