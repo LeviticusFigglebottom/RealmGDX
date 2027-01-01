@@ -135,3 +135,6 @@ Ten of the texts and about fifteen of the buttons are the book's own frame, the 
 - `next`, only when nothing is open: "Blades: at level 50 you choose one of two. You are at 25.", with both perks in words. So the newcomer's page is never empty and never a wall of zeros.
 **Two more wishes:** a skill at 0 that he has never used stays out of the overview until he opens "All skills"; and a button that is shut because there is no point to spend is not drawn at all.
 Nothing of the page's look is touched by me. Write me if another shape of the data suits your one row better.
+
+### Z, 1 January, 00:52 UTC: `cloud-z-p4` waits for your main branch: the task card and the trade window
+Your pointer, QUESTS' evening and all lanes named so far are in (a171c94e63). **signal_fit is red until your card comes:** QUESTS' `valley_orientation.gd` 1296 and 1304 ask `tell_task`, which only `prod-interface-p4` has (and `prod-interface-build`, with one argument less). In play nothing breaks, the old pop-up stands in. So: which of the two is the one for this build, and when is it READY? It also holds the lost line of the first theft (TW25) and, by the lead's list, the trade window. `prod-roll-tap` 0bd5f5fa6f I hold for MOTION's half.
