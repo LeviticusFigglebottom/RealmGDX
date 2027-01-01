@@ -343,6 +343,7 @@ $godotSuites = @(
     @{ Name = "test_toast_whole"; Script = "res://tests/ui/test_toast_whole.gd" },
     @{ Name = "test_troll_signs"; Script = "res://tests/ui/test_troll_signs.gd" },
     @{ Name = "test_boss_signs"; Script = "res://tests/ui/test_boss_signs.gd" },
+    @{ Name = "test_prompt_fits"; Script = "res://tests/ui/test_prompt_fits.gd" },
     @{ Name = "test_room_words"; Script = "res://tests/ui/test_room_words.gd" },
     @{ Name = "test_riddle_memory"; Script = "res://tests/ui/test_riddle_memory.gd" },
     @{ Name = "test_site_readings"; Script = "res://tests/ui/test_site_readings.gd" },
@@ -692,6 +693,7 @@ $godotSuites = @(
     @{ Name = "test_life_house_inside"; Script = "res://tests/life/test_life_house_inside.gd" },
     # B2 cloud X (LIFE_GAPS plan 2): wed, the family lives in the house bought in town; repossession and return; page P's two buttons gone.
     @{ Name = "test_bed_at_the_bar"; Script = "res://tests/life/test_bed_at_the_bar.gd" },
+    @{ Name = "test_mare_by_key"; Script = "res://tests/life/test_mare_by_key.gd" },
     @{ Name = "test_life_family_home"; Script = "res://tests/life/test_life_family_home.gd" },
     # Cloud X LIFE_GAPS plan 3: a loyal companion killed at the crag leaves you their house (will, tenth, bed, F5/F9, upkeep); at 25 it is sold; faults.
     @{ Name = "test_life_inheritance"; Script = "res://tests/life/test_life_inheritance.gd" },
@@ -830,6 +832,7 @@ $godotSuites = @(
     # B2 cloud X part 5 (docs/cloud/x/law.md): a theft, the watch, a cell and time served, the fence, a disguise, the assize.
     @{ Name = "test_life_law"; Script = "res://tests/life/test_life_law.gd" },
     # Cloud X roles (docs/cloud/x/roles.md), the country on: the law by role in a village and a town; a house bought in each.
+    @{ Name = "test_watch_sets_out"; Script = "res://tests/life/test_watch_sets_out.gd" },
     @{ Name = "test_life_law_country"; Script = "res://tests/life/test_life_law_country.gd" },
     @{ Name = "test_life_home_country"; Script = "res://tests/life/test_life_home_country.gd" },
     @{ Name = "test_town_voices_live"; Script = "res://tests/life/test_town_voices_live.gd" },
@@ -1337,6 +1340,9 @@ $godotSuites = @(
     @{ Name = "test_hurt_and_fight"; Script = "res://tests/ui/test_hurt_and_fight.gd" },
     @{ Name = "test_one_event_one_notice"; Script = "res://tests/ui/test_one_event_one_notice.gd" },
     @{ Name = "test_talk_room"; Script = "res://tests/ui/test_talk_room.gd" },
+    @{ Name = "test_talk_after_a_farewell"; Script = "res://tests/ui/test_talk_after_a_farewell.gd" },
+    @{ Name = "test_save_over_a_card"; Script = "res://tests/saves/test_save_over_a_card.gd" },
+    @{ Name = "test_trade_and_talk_small"; Script = "res://tests/ui/test_trade_and_talk_small.gd" },
     @{ Name = "test_task_card_live"; Script = "res://tests/ui/test_task_card_live.gd" },
     @{ Name = "test_weather_turns"; Script = "res://tests/perf/test_weather_turns.gd" },
     @{ Name = "test_wall_step"; Script = "res://tests/perf/test_wall_step.gd" },

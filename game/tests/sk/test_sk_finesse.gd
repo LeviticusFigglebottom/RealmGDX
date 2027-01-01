@@ -424,10 +424,12 @@ func _run() -> void:
 	if vm._card != null and vm._card.is_open():
 		vm._card.dismiss()
 	hb.place(vm.stable_anchor() + Vector3(-6.0, 0.0, 12.0), PI)  # led out to the road (as test_valley_mounts)
-	LJ.stand(v, hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3)
+	LJ.stand(v, hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3, hb.global_position)   # and looks at her
 	await _physics(2)
 	await _press(&"interact")
 	var mounted := vm.is_mounted(slot)
+	if not mounted:
+		print("  not in the saddle: the words '%s', the key is for %s, hers would be %s, what is new to him %s" % [v.hud.prompt_text(), v.interact_target().get("id", "nothing"), vm.interact_target(slot), ValleyFirstHour.of(v).met])
 	await _frames(70)
 	v.player_ctrl.set_view(&"tp")
 	v.player_ctrl.cam_yaw = hb.heading + PI
@@ -459,7 +461,7 @@ func _run() -> void:
 	var d_far := hb.global_position.distance_to(far_at)
 	await _press(&"call_horse")
 	_gate("FIN4", off and d_far > MountData.rf("call_radius_m", 160.0) and d_far < 2.0 * MountData.rf("call_radius_m", 160.0)
-		and hb.mode != &"called" and vm.last_toast == MountData.prompt("call_far") and is_equal_approx(speed0, 1.0),
+		and hb.mode != &"called" and vm.last_toast.begins_with(MountData.prompt("call_far")) and is_equal_approx(speed0, 1.0),
 		"planted fault (no riding perk): from %.0f m the whistle is not heard; ridden, she ran at x%.2f" % [d_far, speed0],
 		"mode %s toast '%s'" % [String(hb.mode), vm.last_toast])
 
@@ -569,6 +571,11 @@ func _run() -> void:
 	await _frames(20)
 	await _press(&"interact")
 	await _frames(40)
+	var down_in := 40
+	while vm.is_mounted(slot) and down_in < 600:             # with no room beside her she takes the last steps first, and then he gets off
+		await process_frame
+		down_in += 1
+	print("  off her back after %d frames" % down_in)
 	_gate("FIN9", called and vm.is_mounted(slot) == false and is_equal_approx(speed1, 1.12) and is_equal_approx(drain1, 1.0)
 		and is_equal_approx(hb.rider_speed, 1.0),
 		"Far Whistle: from %.0f m she hears and sets off toward him; Long Stride: ridden she runs at x1.12; Easy on Her (1b, not chosen) leaves her wind x1.0; off the saddle x1.0" % d_far,

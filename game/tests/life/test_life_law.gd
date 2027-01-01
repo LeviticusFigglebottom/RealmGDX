@@ -196,6 +196,7 @@ func _at_stall(st: Dictionary, choice: String) -> Dictionary:
 	var kp := _keeper_pos(st)
 	await LJ.walk_to(self, v, st.front + (Vector3(kp.x, st.front.y, kp.z) - st.front) * 0.35, 0.0)
 	LJ.face(v, kp)
+	await _goodbye()
 	await _frames(1)
 	var n0: int = v.session.deeds.log.size()
 	await LJ.press(self, v, &"interact")
@@ -252,8 +253,16 @@ func _named_theft(first: Dictionary, want := _in_view) -> Dictionary:
 	return rec
 
 
+## Since 31 December people speak to him first: whoever has called him is bidden goodbye, as a player does, before the key is for anything else.
+func _goodbye() -> void:
+	if ValleyTalk.of(v).is_open():
+		ValleyTalk.of(v).close()
+		await _frames(4)
+
+
 func _walk_use(at: Vector3, stop := 1.0) -> String:
 	await LJ.walk_to(self, v, at, stop)
+	await _goodbye()
 	await _frames(1)
 	var p := LJ.prompt(v)
 	await LJ.press(self, v, &"interact")
