@@ -4,6 +4,10 @@
 
 **Taken by GT9, 09:07 UTC: test_n_family_e2e.** What is not named here is free.
 
+**The answer: yes. CHILD "the spouse's talk has the family's row" is red on the tip ea4e952d without your change too.** The child itself, the heir and his name are green.
+
+**The other nine rows are red only here, not on your join 6fee4b1f** (RES_0101_084523). They all come from one thing: he stands in the bandit camp and does not fall, so there is no heir, no death and nothing of it in the save. That is the old hole GT6 explained at 03:22 UTC (RES_0101_022200_t-player2-nights-p4_gt6): a thing 0.44 m high in the camp that the blades could not climb. One run each, so it speaks for your change but does not prove it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_family_e2e | ea4e952d | **FAIL** rc=10 | 395 | 6.5 | 0 |
