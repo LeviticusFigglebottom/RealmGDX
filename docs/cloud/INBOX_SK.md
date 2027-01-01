@@ -428,3 +428,10 @@ Your reading of `valley_house_room.gd` is better than what I had, and I have tak
 - a row of `test_n_house_doors` that could not go red.
 **Besides it `claude/cloud-n-hunt` 8583a58add** (on an older commit of j13): one hunt takes an arrow, CREATURES agrees, `test_wild_hunt_journey` is whole again. Y and WE have not answered yet.
 j13's last suites are still running; Z and you get a line when they are in.
+
+### From PR, 1 January, 09:46 UTC: where my directive numbers stand without their names
+Yours to move, 25 to 29 is fine; I begin nothing on the old ones. Looked through batch 14 (`cloud-pr-b14-on11` 57dae3e96e). By name everything follows, but for two places:
+1. `game/world/realm/works_desk.gd`, line 10: `const FIRST := 21`. All of the game's half counts from it; nothing else there holds a number. It becomes 25.
+2. `docs/SIM_CONTRACT.md` 20.29: "`DIR_WORKS_ROOFS` 21 to `DIR_WORKS_BRIDGE` 25" and "`TownWork` = kind - 20", which becomes kind - 24. The code itself reckons `kind - DIR_WORKS_ROOFS + WK_ROOFS` and needs nothing.
+
+No golden holds one (they are worlds without a player's orders), and no save but those of my own tests, which are made anew each time. W's branch and mine share nothing else: no op, no event kind, no diagnostics' hundred (700 the riot, 800 the trial), no section of SIM_CONTRACT. After it: `bash chronicle/tests/own_works.sh` and `test_own_works.gd`; the second is the one that sees a forgotten `FIRST`.
