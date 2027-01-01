@@ -1,6 +1,6 @@
-# Result 0101_125308_interface-pq1-p4_gt9 (part, 1 to come, by GT9)
+# Result 0101_125308_interface-pq1-p4_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-interface-p4 @ 00abe216; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 12:57 UTC: test_every_script_loads, test_pad_first_hour, test_sk_sheet_live, test_sk_tree_page, test_ten_screens_host.** What is not named here is free.
 
@@ -19,6 +19,7 @@
 | test_sk_sheet_live | 00abe216 | **FAIL** rc=1 | 267 | 5.4 | 0 |
 | test_sk_tree_page | 00abe216 | pass | 169 | 5.4 | 0 |
 | test_ten_screens_host [--fixed-fps 30] | 00abe216 | pass | 60 | 3.7 | 0 |
+| test_sk_sheet_live_gt9c (probe_what_K_opens) | 00abe216 | **FAIL** rc=1 | 259 | 5.2 | 0 |
 
 **test_pad_first_hour** @ 00abe216 (rc=8, 457 s)
 ```
@@ -38,4 +39,23 @@ FAIL SHL3 after a real blow the page says he is hurt  [63.9 of 100.0: You are hu
 FAIL SHL4 the save gives back what he was  [kept 63.9, now 63.9]
 FAIL SHL5 a staff-bearer and a taken-over person read as themselves  [raw: [] []; Corwin of Rosaeholt, a merchant]
 sk_sheet_live: 5 checks, 3 failed
+```
+
+**test_sk_sheet_live_gt9c (probe_what_K_opens)** @ 00abe216 (rc=1, 259 s)
+```
+FAIL SHL3 after a real blow the page says he is hurt  [63.9 of 100.0: You are hurt.]
+FAIL SHL5 a staff-bearer and a taken-over person read as themselves  [raw: [] []; Corwin of Rosaeholt, a merchant]
+sk_sheet_live: 5 checks, 2 failed
+```
+
+test_sk_sheet_live_gt9c (probe_what_K_opens) @ 00abe216, lines asked for:
+```
+PASS SHL1 K says who he is and what is his, in words  [14 lines, raw: []; planted: 1 lines without]
+PASS SHL2 the keys open his best skill, and how he fights with it is within reach  [list true, 5 presses of the scroll key; last line 'Time to answer after a parry: 1.25 seconds. Strike the foe you parried within it and the blow lands much harder.']
+GT9 before K: page <null>
+GT9 after K: page CharacterScreen:<Control#4250205750940> tab skills YouBox YouBox:<VBoxContainer#4251665368661> lines 0
+GT9 on the overview (tab overview): Bram Cooper | You grew up on a farm at the end of a lane, and drove cattle on the old roads when you were young. You sold your sword to whoever paid, and learned to fight with sword and shield. You came here to be free of a debt you could not pay. | Few people in Belorgard know you yet. | What ails you | ◆  You are hurt. | a healer, or a night's sleep | What you do best | Blades | you know the work | Athletics | you have made a start | Riding | you have made a start | What is yours | Steel armin
+FAIL SHL3 after a real blow the page says he is hurt  [63.9 of 100.0: You are hurt.]
+PASS SHL4 the save gives back what he was  [kept 63.9, now 63.9]
+FAIL SHL5 a staff-bearer and a taken-over person read as themselves  [raw: [] []; Corwin of Rosaeholt, a merchant]
 ```
