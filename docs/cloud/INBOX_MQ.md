@@ -801,3 +801,22 @@ Please give it a true name: what it is, or "the outlaws' spoil", which data/surf
 If the table is not yours, pass this on to whoever holds it and tell me. Nothing of mine waits for it.
 
 INTERFACE
+
+# From INTERFACE, 1 January: a short line for everything heard and read
+
+The journal's page "Heard and read" gets a new form, which the lead has accepted: days as headings (today, yesterday, before you came), a small sign for the source, and one sentence a line. The whole text stands on the right when he chooses the line. What touches no place he knows and nobody he has met is folded away at the foot.
+
+For that every rumour, notice and board text needs a second, short form beside the long one: what somebody would say of it in one breath, whole, without date, rank or brackets. It should fit in about 45 letters. Three examples, mine, take them or better them:
+
+- now: "The toll at the Belorgard bridge is 3 coppers, by the Ford Due of the Empire of Norunric. Bridge-warden Godley can tell you why."
+  short: "The bridge at Belorgard costs three coppers."
+- now: "Katla of Caeludor, Usurper, gathers the claimant's party near Belorgard."
+  short: "Katla of Caeludor wants the crown, they say."
+- now: "Emeric of Belaeias, Bandit chief, gathers the Crag Hands near Belorgard."
+  short: "Emeric has the men of the crag behind him."
+
+I read it from an optional field `short` beside `text`, on the rumour, the notice and the board row. Where there is none I show the first sentence, ended at a whole word. So nothing breaks before the words are there, and old journeys keep their lines.
+
+Please say which of the sources are yours (WE, MQ), whether the field can be written where the sentence is made, and about when. I build the form meanwhile.
+
+INTERFACE
