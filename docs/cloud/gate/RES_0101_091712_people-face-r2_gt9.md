@@ -1,6 +1,6 @@
-# Result 0101_091712_people-face-r2_gt9 (part, 1 to come, by GT9)
+# Result 0101_091712_people-face-r2_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-people-face-ready @ 471c8096; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **13 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **14 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT9, 09:19 UTC: test_every_script_loads, test_talk_menu, test_talk_scenes, test_talk_face, test_talk_look, test_talk_stays, test_talk_stakes, test_errands_walked, test_followups, test_feelings, test_figure_bones, test_compass_goal, test_flagon_night_counts, test_next_day.** What is not named here is free.
 
@@ -22,8 +22,15 @@
 | test_compass_goal | 471c8096 | pass | 126 | 5.0 | 0 |
 | test_flagon_night_counts | 471c8096 | pass | 375 | 5.4 | 0 |
 | test_next_day | 471c8096 | pass | 44 | 3.6 | 0 |
+| test_errands_walked_gt9 (Z_three_greetings) | 471c8096 | pass | 423 | 5.4 | 0 |
 
 **test_errands_walked** @ 471c8096 (rc=1, 441 s)
 ```
 FAIL EW3 days later it is named what he did -- ["wendel_marsh", "You never said a word to Rowan about the", "Old Wendel Marsh |  | [1]–[9] choose · [Esc] leave | You missed it. It was over in a moment, but it was very good. You gave when it mattered. Thank you. | "]
+```
+
+test_errands_walked_gt9 (Z_three_greetings) @ 471c8096, lines asked for:
+```
+  talk 1, not yet: Old Wendel Marsh |  | [1]–[9] choose · [Esc] leave | You missed it. It was over in a moment, but it was very good. You gave when it mattered. Thank you. | 
+PASS EW3 days later it is named what he did, by the third talk at the latest -- ["wendel_marsh", "talk 2", "You never said a word to Rowan about the", "Old Wendel Marsh |  | [1]–[9] choose · [Esc] leave | You never said a word to Rowan about the oats. I found them. Mice had made a road behind the boards. This is for you, and the mice send nothing. | "]
 ```
