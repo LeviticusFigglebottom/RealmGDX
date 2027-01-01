@@ -39,11 +39,28 @@ func _run() -> void:
 		if String((e["town"] as Dictionary)["tier"]) == "village" and ASKED.keys().all(func(k: String) -> bool: return kinds.has(k)):
 			place = e
 	_ok("KL1", not place.is_empty(), "a village with a court and a bathhouse, and both are kept", (place.get("town", {}) as Dictionary).get("name", ""))
+	await _to_morning(drive, v)
 	for kind: String in ASKED if not place.is_empty() else {}:
 		await _at(drive, v, tl, place, TD.kinds_of(place)[kind], String(ASKED[kind]))
 	print("KEEPERS LIVE: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
 	await drive.finish()
 	quit(0 if fails == 0 else 1)
+
+
+## By the wait key, as a player who finds the court shut: until dawn, then by the hour, till both doors are open.
+func _to_morning(drive: RefCounted, v: LivingValley) -> void:
+	var rq := ValleyRest.of(v)
+	for _i in 30:
+		if TownLife.hour_of(v) >= 9.2 and TownLife.hour_of(v) < 13.0:
+			break
+		await drive.press(&"rest_wait")
+		await drive.frames(2)
+		for id: String in ["wait_dawn", "wait_hour"]:
+			if rq.card_open() and rq.choice_ids().has(id) and not (id == "wait_dawn" and TownLife.hour_of(v) >= 5.0 and TownLife.hour_of(v) < 13.0):
+				rq._card.choice_selected.emit(id)
+				await drive.frames(6)
+				break
+	print("  it is %.1f o'clock" % TownLife.hour_of(v))
 
 
 func _at(drive: RefCounted, v: LivingValley, tl: TownLife, place: Dictionary, b: Dictionary, want: String) -> void:

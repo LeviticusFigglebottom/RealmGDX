@@ -40,7 +40,7 @@
  "uses": {
   "stable": {
    "keeper": "beast_stalls",
-   "pieces": ["beast_stalls", "hay", "tack", "sacks", "beast_stalls", "barrels", "stool"],
+   "pieces": ["beast_stalls", "hay", "tack", "sacks", "beast_stalls", "barrels", "stool", "basket", "lampstand"],
    "upstairs": ["hay", "sacks", "hay", "berth"]
   },
   "fishing": {
