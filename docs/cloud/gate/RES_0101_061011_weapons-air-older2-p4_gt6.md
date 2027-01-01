@@ -4,6 +4,8 @@
 
 taken by GT6: suites probe_board_air, 06:12 UTC. **What is not named here is free.**
 
+**test_gear_on_back.gd does not compile since aebac25601, so nothing that stands on it can run (probe_board_air, table_gear_on_back, test_gear_on_back):** line 299 asks `FigureOps.BONES`; the list is in `RigParts` (rig/rig_parts.gd:23). Still so on the tip 65d6c248e0. **The rows "one_word_mended" are run with that one word changed in GT6's own tree, nothing else.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 
