@@ -1,10 +1,10 @@
 # RES 0101_033434_quests-zh_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 04:28 UTC. claude/prod-quests-p4 2197a7fff. **Taken by GT7, 03:35 UTC: test_first_half, test_crag_camp, test_one_truth, test_pad_first_hour.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 04:29 UTC. claude/prod-quests-p4 2197a7fff. **Taken by GT7, 03:35 UTC: test_first_half, test_crag_camp, test_one_truth, test_pad_first_hour.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **test_one_truth OT4:** mark and aim agree with each other (both the crag, 'Find Wilkin's wagon at the Watchtower Crag'), but the row wants them at Ser Aldric: the line has gone one step further than the test expects when it looks.
-**test_pad_first_hour on 2197a7fff, four rows:** H12 the road question names no pad key, H09 twice (RB + A calls no horse, X does not mount), H11 quick load puts him 1.9 m off where he was saved. On 6c6337701 only H09 was red. A run on plain fab4e31a8 follows.
+**test_pad_first_hour on 2197a7fff, four rows:** H12 the road question names no pad key, H09 twice (RB + A calls no horse, X does not mount), H11 quick load puts him 1.9 m off where he was saved. On 6c6337701 only H09 was red. **Green on plain fab4e31a8 (229 s), so all four are of this branch;** asked for again on fe5396dec (0101_042737_quests-zk).
 
 ## Red
 - `test_one_truth` rc 1, 141 s, 0 SCRIPT ERROR, peak 4718 MB, 1 beside at start
