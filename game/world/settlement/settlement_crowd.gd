@@ -56,6 +56,8 @@ const STAGGER_MIN := 25
 const SKY_STAGGER_MIN := 7
 ## Who opens a house or a stall is there so many clock minutes after the hour he is due, which is one before it opens (CityDay's early_h).
 const THERE_BY_MIN := 50
+const PLAY_AT: Array[String] = ["centre", "core", "step"]
+const PLAY_M := 1.9                     # so far a child at play runs from its place
 const AHEAD_H := 2                      # and sets out for it up to so many hours before
 const STALL_ASIDE_M := 0.4
 ## The bench of a square seats two (VoxelCraft._bench: two metres long, its front to local +z).
@@ -186,6 +188,9 @@ class Agent extends RefCounted:
 	var aside := StepAside.new()
 	var base := Vector2.ZERO            # their place without the room they give others
 	var tool_held: StringName = &""     # a hoe or a scythe, in the fields (_take_tool)
+	var play_at := Vector2.ZERO        # a child at play: where it runs to, beside its place
+	var play_next := 0.0
+	var play_n := 0
 	var prompt_h := PackedInt32Array()  # the hours he is not late for (_prompt)
 	var opens := ""                     # the anchor of the house that is his to open (CityDay), or "stall": he sets out in time for it
 	var stall := -1                     # the centre piece that is their stall (Town.keeps)
@@ -1116,6 +1121,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 		_follow(a, dt, minute)
 		if a.phase != PH_INDOORS:
 			if a.tier != TIER_A:
+				a.play_at = Vector2.ZERO
 				a.aside.want = Vector2.ZERO        # he looks round no more, so he goes back to his place: the last wish held him a pace beside it for good
 				a.aside.hurry = false
 			elif (Engine.get_process_frames() + a.eid) % 4 == 0:
@@ -1194,6 +1200,8 @@ func _busy_with(a: Agent) -> StringName:
 		return &"lantern"                     # held up before him, walking and standing
 	if a.phase == PH_WALK and a.tool_held != &"":
 		return &"shoulder"
+	if a.play_at != Vector2.ZERO and a.speed_now > 1.0 and a.phase == PH_AT:
+		return &"run_play"
 	if not is_nan(a.talk_look) and a.tool_held == &"spear" and not a.ill:
 		return &"guard_talk"                 # the spear out to the side, the face kept for whoever speaks
 	if a.phase != PH_AT or a.held or a.ill or a.speed_now > 0.05 or not is_nan(a.talk_look):
@@ -1295,7 +1303,7 @@ func _follow(a: Agent, dt: float, minute: float) -> void:
 	a.entry = to
 	a.phase = PH_INDOORS if bool(s["indoors"]) else PH_AT
 	a.place_kind = String(s["kind"])
-	a.yaw = PathWalk.turn(a.yaw, float(s["yaw"]), dt, 4.0)
+	a.yaw = PathWalk.turn(a.yaw, atan2(a.aside.v.x, a.aside.v.y) if a.play_at != Vector2.ZERO and a.aside.v.length_squared() > 0.25 else float(s["yaw"]), dt, 4.0)
 
 
 ## Starts the walk to the plan's place from where they are: along its route when it begins here (else on along the walk
@@ -1505,6 +1513,36 @@ func _look_round(a: Agent) -> void:
 		a.aside.want = a.aside.want.limit_length(STALL_ASIDE_M)
 	elif sits(a):                                 # whoever sits, sits
 		a.aside.want = Vector2.ZERO
+	elif plays(a):
+		_play(a)
+	else:
+		a.play_at = Vector2.ZERO
+
+
+## A child where the grown stand and talk: on the square, on the green, before its own door.
+static func plays(a: Agent) -> bool:
+	return a.age == "child" and a.phase == PH_AT and a.place_kind in PLAY_AT and not a.held and not a.ill and is_nan(a.talk_look) and planted != "still_child"
+
+
+## It runs to and fro beside its place, rests a little and runs again: an offset like any other (StepAside), so it is back on its own ground
+## when its day calls it. Only near ones: nobody else is looked after here (TIER_A).
+func _play(a: Agent) -> void:
+	if a.t >= a.play_next:
+		a.play_n += 1
+		var u := RealmRng.draw_f01(seed_val, a.eid, RealmRng.STREAM_PPL_SCHEDULE, 800, a.play_n)
+		var w := RealmRng.draw_f01(seed_val, a.eid, RealmRng.STREAM_PPL_SCHEDULE, 801, a.play_n)
+		a.play_next = a.t + (1.0 + 1.4 * w if u < 0.72 else 2.0 + 3.0 * w)
+		a.play_at = Vector2.ZERO
+		if u < 0.72:
+			var yaw := float((a.spots[a.entry] as Dictionary)["yaw"])
+			var fwd := Vector2(sin(yaw), cos(yaw))                 # toward the well, the bench or the stall: never nearer to that
+			var off := Vector2(fwd.y, -fwd.x) * PLAY_M * (1.0 if a.play_n % 2 == 0 else -1.0) * (0.5 + 0.5 * w) - fwd * u
+			var p := a.base + off
+			if not QuarterDay._in_a_house(a.town.rec, p, 0.5) and not (a.town.rec.get("centre_pieces", []) as Array).any(func(c: Dictionary) -> bool: return (c["pos"] as Vector2).distance_to(p) < 1.3):
+				a.play_at = off
+	if a.aside.want == Vector2.ZERO and a.play_at != Vector2.ZERO:       # (to make room for somebody goes before)
+		a.aside.want = a.play_at
+		a.aside.hurry = true
 
 
 ## Sets `a`'s body where their day has them. Only the drawn ones are set in every frame: the body of whoever sits indoors

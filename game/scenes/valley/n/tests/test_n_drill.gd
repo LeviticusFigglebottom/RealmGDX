@@ -180,8 +180,14 @@ func _town(tw: SettlementCrowd.Town, shops: Dictionary, yard: Dictionary, nm: St
 	give(tw, shops, st())
 	var empty := look(yard, yard_at(tw, mid))
 	DrillYard.planted = ""
-	_ok(bad == "" and n >= 2 and headless != "" and empty != "", "DY1 %s, %s: at %02d:%02d %d are in the yard, one leads" % [nm, yard["people"], h, int(mid * 60) % 60, n],
-		"%s %s; planted: %s / %s" % [bad, str(rows.keys().map(func(k: String) -> String: return "%s %d" % [k, rows[k].size()])), headless, empty])
+	give(tw, shops, st())
+	var want := (tw.ctx["drill"]["rows"] as Dictionary).values().filter(func(k: int) -> bool: return String(tw.ctx["parts"][k]["row"]) != DrillYard.WATCH).size()
+	var early := yard_at(tw, float(spans[0][0]) + 0.9)
+	var there := 0
+	for k2: String in early:
+		there += (early[k2] as Array).size() if k2 != DrillYard.WATCH else 0
+	_ok(bad == "" and n >= 2 and there == want and headless != "" and empty != "", "DY1 %s, %s: at %02d:%02d %d are in the yard, one leads" % [nm, yard["people"], h, int(mid * 60) % 60, n],
+		"%s all %d of the men before the first hour is out: %d; %s; planted: %s / %s" % [bad, want, there, str(rows.keys().map(func(k: String) -> String: return "%s %d" % [k, rows[k].size()])), headless, empty])
 
 	# ---- DY2
 	give(tw, shops, st())

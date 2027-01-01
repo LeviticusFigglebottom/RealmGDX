@@ -41,6 +41,11 @@ func hour_to(h: float) -> void:
 		ValleyOrientation.pass_minutes(v, mini(60, maxi(1, roundi(d * 60.0))))
 		await D.frames(3)
 	await D.frames(120)
+	for _i in 900:               # a city of nine hundred takes some seconds to take up a new day after a leap of the clock: who is drawn at once, the others as their turn comes
+		if SettlementTalk.crowd_of(v).live_towns().all(func(t: SettlementCrowd.Town) -> bool: return not SettlementTalk.crowd_of(v)._lay_due(t) and t.agents.all(func(a: SettlementCrowd.Agent) -> bool: return a.day_rev == t.day_rev)):
+			break
+		await D.frames(1)
+	await D.frames(60)
 
 
 func town(sid: int) -> SettlementCrowd.Town:
@@ -72,6 +77,21 @@ func speak(a: SettlementCrowd.Agent) -> String:
 			talk.close()
 			await D.frames(6)
 	return talk.talking_key
+
+
+## To a day on which they drill, an hour and some minutes after they began.
+func to_drill(tw: SettlementCrowd.Town) -> void:
+	for _d in 8:
+		var hrs := DrillYard.hours(tw.ctx, rest_of(tw))
+		if not hrs.is_empty() and TownLife.hour_of(v) < float(hrs[0][0]) + 1.0:
+			await hour_to(float(hrs[0][0]) + 1.0)
+			return
+		await hour_to(5.0)
+
+
+## How many of the town have a place in its drill, the lookers-on left out.
+func men_of(tw: SettlementCrowd.Town) -> int:
+	return (tw.ctx["drill"]["rows"] as Dictionary).values().filter(func(k: int) -> bool: return String(tw.ctx["parts"][k]["row"]) != DrillYard.WATCH).size()
 
 
 func sc_bodies() -> bool:
@@ -129,13 +149,7 @@ func _town(rec: Dictionary) -> void:
 	if tw == null or not tw.live:
 		_ok("DL1", false, "%s wakes" % nm)
 		return
-	# to a day on which they drill, half an hour and more after they began
-	for _d in 8:
-		var hrs := DrillYard.hours(tw.ctx, rest_of(tw))
-		if not hrs.is_empty() and TownLife.hour_of(v) < float(hrs[0][1]) - 1.2:
-			await hour_to(maxf(TownLife.hour_of(v), float(hrs[0][0]) + 1.4))
-			break
-		await hour_to(5.0)
+	await to_drill(tw)
 	LJ.stand(v, Vector3(out.x, 0, out.y))
 	await D.frames(150)
 	var rows := yard_now(tw)
@@ -145,8 +159,8 @@ func _town(rec: Dictionary) -> void:
 			all.append_array(rows[k])
 	# (without a window nobody has a body: then what the crowd is told to put into his hand)
 	var armed := all.filter(func(a: SettlementCrowd.Agent) -> bool: return a.drawn and (a.tool_held == &"waster" if a.rig != null else String((a.spots[a.entry] as Dictionary)["tool"]) == "waster")).size()
-	_ok("DL1", (rows.get(DrillYard.LEAD, []) as Array).size() == 1 and all.size() >= 2 and armed == all.size() and all.all(func(a: SettlementCrowd.Agent) -> bool: return a.name != ""),
-		"%s, %s, at %.1f: they drill, one leads" % [nm, rec["tier"], TownLife.hour_of(v)], ["%d, %d near enough to be drawn, each with a wooden sword%s" % [all.size(), armed, "" if sc_bodies() else ", no bodies in this run"], rows.keys().map(func(k: String) -> String: return "%s: %s" % [k, ", ".join(PackedStringArray((rows[k] as Array).map(func(a: SettlementCrowd.Agent) -> String: return a.name)))])])
+	_ok("DL1", (rows.get(DrillYard.LEAD, []) as Array).size() == 1 and all.size() == men_of(tw) and armed == all.size() and all.all(func(a: SettlementCrowd.Agent) -> bool: return a.name != ""),
+		"%s, %s, at %.1f: they drill, one leads" % [nm, rec["tier"], TownLife.hour_of(v)], ["%d of %d, %d near enough to be drawn, each with a wooden sword%s" % [all.size(), men_of(tw), armed, "" if sc_bodies() else ", no bodies in this run"], rows.keys().map(func(k: String) -> String: return "%s: %s" % [k, ", ".join(PackedStringArray((rows[k] as Array).map(func(a: SettlementCrowd.Agent) -> String: return a.name)))])])
 	if (rows.get(DrillYard.LEAD, []) as Array).is_empty():
 		return
 	var lead: SettlementCrowd.Agent = rows[DrillYard.LEAD][0]
@@ -174,13 +188,13 @@ func _town(rec: Dictionary) -> void:
 		talk.close()
 	sc.close_card()
 	await D.frames(10)
-	# ---- F5, F9
+	# ---- F5, F9, the next time they drill: the clock has run on by an hour and more while he talked
+	await to_drill(tw)
 	var was := _places(tw)
 	var coming := {}
 	for id: String in tw.ctx["drill"]["rows"]:
 		if not was.has(id):
-			var c := SettlementTalk.crowd_of(v).agent(id)
-			coming[id] = "%s %s %s, %.0f m off" % [c.name, c.phase, c.place_kind, c.pos2.distance_to(yard["pos"])]
+			coming[id] = _why(tw, id, yard)
 	await D.press(&"quick_save")
 	await D.frames(60)
 	await hour_to(TownLife.hour_of(v) + 0.3)
@@ -200,12 +214,27 @@ func _town(rec: Dictionary) -> void:
 	tw = town(sid)
 	var now := _places(tw)
 	_ok("DL4", not was.is_empty() and was.keys().all(func(k: String) -> bool: return now.get(k) == was[k]) and now.keys().all(func(k: String) -> bool: return was.has(k) or coming.has(k)), "%s: F5 and F9, and the same people stand at the same places" % nm,
-		[was.size(), now.size(), was.keys().filter(func(k: String) -> bool: return now.get(k) != was[k]), "not there yet at the save:", coming.values()])
+		[was.size(), now.size(), was.keys().filter(func(k: String) -> bool: return now.get(k) != was[k]), "not there at the save: %d" % coming.size()])
+	for w: String in coming.values():
+		print("NOTE not there at the save: %s" % w)
+	for id2: String in was:
+		if not now.has(id2):
+			print("NOTE gone: %s" % _why(tw, id2, yard))
 	# ---- the afternoon
+	await hour_to(13.0)          # (and half an hour lived through: when the town's day is laid anew at a leap, whoever stood there walks home from there)
 	await hour_to(13.6)
 	var left := yard_now(tw)
 	var at := SettlementTalk.crowd_of(v).whereabouts(sid, lead.key)
 	_ok("DL5", left.is_empty() and String(at.get("kind", "part")) != "part", "%s: at half past one the yard is empty, and %s is at his own day" % [nm, lead.name], [left.keys(), at.get("kind", ""), at.get("building", "")])
+
+
+## Where one of the drill is who is not in the yard, and what his day has him do.
+func _why(tw: SettlementCrowd.Town, id: String, yard: Dictionary) -> String:
+	var sc := SettlementTalk.crowd_of(v)
+	var c := sc.agent(id)
+	var h := int(TownLife.hour_of(v))
+	var of := func(hours: PackedInt32Array) -> String: return " ".join(range(h - 2, h + 3).map(func(x: int) -> String: return String((c.spots[hours[posmod(x, 24)]] as Dictionary).get("row", (c.spots[hours[posmod(x, 24)]] as Dictionary)["kind"]))))
+	return "%s %s %s, %.0f m off, at %.2f, from %d on: %s; under this sky (%s): %s; ill %s, called %s" % [c.name, c.phase, c.place_kind, c.pos2.distance_to(yard["pos"]), TownLife.hour_of(v), h - 2, of.call(c.by_hour), sc.sky_asks, of.call(c.hours), c.ill, str(tw.called.get(id, ""))]
 
 
 func _places(tw: SettlementCrowd.Town) -> Dictionary:

@@ -7,6 +7,7 @@ extends SceneTree
 ##   CD11 HANDS   at ten in the morning whoever works before his house has his trade's tool and motion, the first hand at the bench, counter or
 ##                anvil that stands there (TownFronts), none in it nor in another. Planted: "idle"
 ##   CD12 LIGHT   one of each two of the night's watch carries the lantern, the other the spear
+##   CD13 PLAY    a town's children play beside their places, as those of the home valley do: in no house, in no thing, no jump. Planted: "still_child"
 ##   CD3 MARKET   a market day fills the square; true people of the nearest villages come in by the gate, and are missed at home
 ##   CD4 HARD     a dearth: a line before one baker's door; a siege: the gates manned by day; a curfew: the streets empty but the watch;
 ##                news: a crier on the square and people round him
@@ -239,6 +240,36 @@ func _hands(fronts: Dictionary, st: Dictionary) -> Dictionary:
 			if (s["pt"] as Vector2).distance_to(p[0]) < 0.6:
 				(out["bad"] as Array).append("%s and %s in one place" % [a.name, p[1]])
 		stood.append([s["pt"], a.name])
+	return out
+
+
+func _children(eye: Array, clock: ValleyClock, plant: String, st: Dictionary) -> Dictionary:
+	SettlementCrowd.planted = plant
+	give(st)
+	var minute := 11.0 * 60.0
+	var was := {}
+	var ran := {}
+	var out := {"n": 0, "run": 0.0, "far": 0.0, "in_house": 0, "step": 0.0}
+	for f in 1000:
+		minute += clock.time_scale / 1800.0
+		_set_clock(clock, minute)
+		await process_frame                         # (each looks round on every fourth frame of the engine's count)
+		sc.tick(1.0 / 30.0, eye)
+		for a: SettlementCrowd.Agent in sc._drawn:
+			if f < 100 or a.age != "child" or a.phase != SettlementCrowd.PH_AT or a.tier != SettlementCrowd.TIER_A or not a.place_kind in SettlementCrowd.PLAY_AT or SettlementCrowd.sits(a):
+				was.erase(a.key)
+				continue
+			if was.has(a.key):
+				var d := a.pos2.distance_to(was[a.key])
+				ran[a.key] = float(ran.get(a.key, 0.0)) + d
+				out["step"] = maxf(out["step"], d)
+				out["far"] = maxf(out["far"], a.pos2.distance_to(a.base))
+				out["in_house"] += int(QuarterDay._in_a_house(tw.rec, a.pos2, 0.0))
+			was[a.key] = a.pos2
+	SettlementCrowd.planted = ""
+	out["n"] = ran.size()
+	for k: String in ran:
+		out["run"] += float(ran[k]) / ran.size()
 	return out
 
 
@@ -618,6 +649,12 @@ func _run() -> void:
 		before = now2
 	_ok(tw.unhung == 0 and tw.day_rev > rev and tw.agents.all(func(a: SettlementCrowd.Agent) -> bool: return a.day_rev == tw.day_rev) and worst < 0.25,
 		"CD7 doorways that come late: the town is laid out by them, and nobody jumps", "longest step %.2f m" % worst)
+
+	# ---- CD13: children at play on a market day's square, half a minute of it
+	var still: Dictionary = await _children(eye, clock, "still_child", st_on(md))
+	var play: Dictionary = await _children(eye, clock, "", st_on(md))
+	_ok(int(play["n"]) > 0 and float(play["run"]) > 1.0 and float(play["far"]) < 2.4 and int(play["in_house"]) == 0 and float(play["step"]) < 0.25 and float(still["run"]) < 1.0,
+		"CD13 %d children near him play beside their places" % play["n"], "each ran %.1f m on the mean in half a minute, never more than %.1f m from its place, %d times in a house, longest step %.2f m; planted: %.1f m" % [play["run"], play["far"], play["in_house"], play["step"], still["run"]])
 
 	# ---- CD8
 	var cost := {}

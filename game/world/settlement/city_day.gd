@@ -283,6 +283,20 @@ static func appoint(rec: Dictionary, cast: Dictionary, seed: int) -> void:
 	for b: Dictionary in rec.get("buildings", []):
 		if String(b.get("role", "")) == "landmark" and not manned.has(String(b["id"])) and can.size() > n * 2 and not TownCatalog.kinds_for_type(String(b["type"])).is_empty():
 			residents[int((can.pop_back() as Array)[1])]["work"] = String(b["id"])
+	# The second half of the roll drills by day where there is a yard: of those the lot leaves, whoever lives nearest to it (through a city's streets
+	# others walked three hours of the clock and came when it was over).
+	var yard := DrillYard.yard_of(rec)
+	if not yard.is_empty() and can.size() / 2 > n:
+		var home := {}
+		for b2: Dictionary in rec.get("buildings", []):
+			home[String(b2["id"])] = b2["pos"]
+		var rest := can.slice(n)
+		var far := func(c: Array) -> float: return (home.get(String(residents[int(c[1])].get("home", "")), Vector2.INF) as Vector2).distance_squared_to(yard["pos"])
+		rest.sort_custom(func(a: Array, b: Array) -> bool:
+			var da: float = far.call(a)
+			var db: float = far.call(b)
+			return da < db if da != db else int(a[1]) < int(b[1]))
+		can = can.slice(0, n) + rest
 	for i in mini(n * 2, can.size() / 2):          # twice as many: the second half goes out under a curfew only
 		var w: Dictionary = residents[int((can[i] as Array)[1])]
 		w["watch"] = i
