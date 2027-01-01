@@ -11,5 +11,5 @@ for n,s in enumerate(sys.argv[4:]):
         if not r: print('NOT FOUND',name); continue
         ff='--fixed-fps 60 ' if 'fixed-fps 60' in open(f'{wt}/game/{r[2:]}').read() else ''   # weapons' suites as their head says
         cmd=f"exec $G --headless {ff}--path game --script res://{r[2:]}"+(f" -- {args}" if args else '')
-    h=HEAVY.get(name,(4.6,2700)); label=name+(('_'+re.sub(r'\W+','_',args)) if args else '')+(('.'+tag) if tag else '')
+    h=HEAVY.get(name,(4.9,2700)); label=name+(('_'+re.sub(r'\W+','_',args)) if args else '')+(('.'+tag) if tag else '')
     json.dump(dict(req=req,name=label,wt=wt,cmd=cmd,guard=h[1],mem=float(mem) if mem else h[0]),open(f"/home/user/w/q/{prio}_{req}__{n:03d}_{label}.json",'w'))

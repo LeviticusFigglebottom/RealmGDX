@@ -5,7 +5,8 @@ H='origin/claude/cloud-hub'; since=sys.argv[1] if len(sys.argv)>1 else '1230_08'
 g=lambda *a,**k:subprocess.run(['git','-C','/home/user/w/hub',*a],capture_output=True,text=True,errors='replace',**k).stdout
 g('fetch','-q','origin','claude/cloud-hub')
 L=[l.split('/')[-1] for l in g('ls-tree','--name-only',H,'docs/cloud/gate/').split()]
-rq=sorted(l[4:-3] for l in L if l.startswith('REQ_') and l[4:]>=since)
+yr=lambda s:('1' if s[:2]<'07' else '0')+s      # January comes after December
+rq=sorted((l[4:-3] for l in L if l.startswith('REQ_') and re.match(r'\d{4}_',l[4:]) and yr(l[4:])>=yr(since)),key=yr)
 def show(names):
     p=subprocess.run(['git','-C','/home/user/w/hub','cat-file','--batch'],input=''.join(f'{H}:docs/cloud/gate/{n}\n' for n in names).encode(),capture_output=True).stdout
     out={};i=0

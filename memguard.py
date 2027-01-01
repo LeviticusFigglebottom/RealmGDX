@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """HOLD file = nobody may start. Reckons each running godot at max(rss, its known peak); room is asked for the next job in the queue."""
 import glob,json,os,re,time,subprocess
-W='/home/user/w'; LIM=13.4
+W='/home/user/w'; LIM=12.8
 CP={}
 def peaks():
     pk={}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Queue runner. Jobs: q/<prio>_<req>__<name>.json {req,name,wt,cmd,guard,mem,alone}. Results: res/<req>/<name>.{log,json}"""
 import glob,json,os,shutil,signal,subprocess,tempfile,time
-W='/home/user/w'; MAXJ=4; BUDGET=13.4
+W='/home/user/w'; MAXJ=4; BUDGET=12.8
 run={}
 def rss(pg):
     t=0

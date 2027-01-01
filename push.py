@@ -18,14 +18,14 @@ while True:
         done=[f for f in glob.glob(f'{W}/res/{r}/*.json')]
         nt=f'{W}/res/{r}/NOTE.md'; rows=[l for f in sorted(glob.glob(f'{W}/res/{r}/*.log')) for l in open(f,errors='replace') if l.startswith('BOT_ROW ') or l.startswith('PLAY_ROW ')] if i.get('rows') else []; key=(len(done),os.path.getmtime(nt) if os.path.exists(nt) else 0,len(rows)//12)
         if (not done and not rows) or key==seen.get(r): continue
-        q=len(glob.glob(f'{W}/q/*_{r}__*.json')); run=[x['name'] for x in load(W+'/running.json') if x['req']==r]+['direct']*max(0,i.get('direct',0)-len(done))
+        q=len(glob.glob(f'{W}/q/*_{r}__*.json')+glob.glob(f'{W}/q_hold/k/*_{r}__*.json')); run=[x['name'] for x in load(W+'/running.json') if x['req']==r]+['direct']*max(0,i.get('direct',0)-len(done))
         # big lists push at most every ten minutes
         if q+len(run)>60 and time.time()-i.get('_t',seen.get(r+'_t',0))<240: continue
         t=subprocess.run(['python3',W+'/table.py',r],capture_output=True,text=True).stdout
         st='FINAL' if q+len(run)==0 else f'part, {q+len(run)} to come'
         f=i.get('file',f'docs/cloud/gate/RES_{r}.md'); p=f'{W}/stage/{f}'; os.makedirs(os.path.dirname(p),exist_ok=True); keep=''
         if i.get('keep'): keep='\n\n## From the earlier sessions\n\n'+open(i['keep']).read().rstrip()+'\n'
-        todo=sorted(set(run+[load(x)['name'] for x in glob.glob(f'{W}/q/*_{r}__*.json') if os.path.exists(x)])-{'direct'}); held=('**Still GT3\'s, running or waiting: '+', '.join(todo)+'.** Whoever takes one of these: name it in your RES file, and it leaves this list.\n\n') if todo else ''
+        todo=sorted(set(run+[load(x)['name'] for x in glob.glob(f'{W}/q/*_{r}__*.json')+glob.glob(f'{W}/q_hold/k/*_{r}__*.json') if os.path.exists(x)])-{'direct'}); held=('**Still GT3\'s, running or waiting: '+', '.join(todo)+'.** Whoever takes one of these: name it in your RES file, and it leaves this list.\n\n') if todo else ''
         note=held+(open(f'{W}/res/{r}/NOTE.md').read()+'\n' if os.path.exists(f'{W}/res/{r}/NOTE.md') else '')
         open(p,'w').write(f"# Result {r} ({st}, {time.strftime('%H:%M',time.gmtime())} UTC, by GT3)\n- branch: {i['branch']} @ {i['commit'][:9]}; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside\n\n{note}"+t+keep)
         
