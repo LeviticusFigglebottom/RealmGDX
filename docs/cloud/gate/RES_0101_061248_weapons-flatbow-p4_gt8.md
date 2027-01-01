@@ -1,4 +1,4 @@
-# Result 0101_061248_weapons-flatbow-p4_gt8 (part, 5 to come, 06:24 UTC, by GT8)
+# Result 0101_061248_weapons-flatbow-p4_gt8 (part, 1 to come, 06:26 UTC, by GT8)
 - branch: claude/prod-weapons-flatbow@08fcbad2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -494,4 +494,8 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 | heater_shield +bow +cloak | 0.7, 3.8, 14.0 | 5.1 | 14.2 | 18.2 |
 
 BA4, the plant, is green. Kite and heater without bow or cloak stand off as well (25 and 28 cm), so the bow under it is not the whole cause. The suite names a round shield too; no row of it is in the log. The `GEAR ON BACK: 0 checks` lines are its parent speaking. probe_board_air gives the same numbers whole, above.
+
+**test_bow_on_his_back: the two old rows again** (shortbow with the crossbow on him, 4.7 and 6.2 degrees), the same as on fab4e31a. Newer requests stand: 0101_062327 and 0101_062358.
+
+**Replaced by 0101_062327_weapons-flatbow3-p4 (GT6) and 0101_062358_weapons-flatbow4-p4 (GT7): test_gear_on_back, gear_through_play, ride_pose and list_guard are not played on 08fcbad2.**
 
