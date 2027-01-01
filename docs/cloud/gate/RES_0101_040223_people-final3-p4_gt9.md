@@ -4,6 +4,8 @@
 
 **Taken by GT9, 04:07 UTC: test_trade_and_talk_small, test_talk_after_a_farewell, test_first_evening_hall, test_talk_scenes, test_followups, test_fallen_ruler_told.** What is not named here is free.
 
+test_fallen_ruler_told FR04: the same row GT7 has on c21eafd4 and here; the newer c624268b (0101_045911_people-ready-p4) answers it, GT4 has it there. The other five are green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_trade_and_talk_small | bcfec17e | pass | 183 | 4.8 | 0 |
