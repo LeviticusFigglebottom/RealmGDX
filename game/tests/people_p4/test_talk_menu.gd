@@ -367,8 +367,9 @@ func _fresh(talk: ResidentTalk, dl: ValleyDeeds) -> void:
 		var ctx := talk.menu_ctx()
 		var long := "They say " + "a word and ".repeat(12) + "no more."
 		var of := func(lines: Array) -> Array: return talk.menus()._first_words(ctx, lines).map(func(l: Dictionary) -> String: return String(l["kind"]) + ("!" if bool(l.get("fresh", false)) else ""))
-		got.append([of.call([{"who": npc, "text": "Good day to you.", "kind": "greet"}, {"who": npc, "text": "I need a hand.", "kind": "hook"}, {"who": npc, "text": "The mill is on fire.", "kind": "place", "fresh": true}]),
-			of.call([{"who": npc, "text": "Good day to you.", "kind": "greet"}, {"who": npc, "text": long, "kind": "news"}])])
+		got.append([of.call([{"who": npc, "text": "Good day to you.", "kind": "greet"}, {"who": npc, "text": "I need a hand.", "kind": "hook"}, {"who": npc, "text": "The mill is on fire.", "kind": "place", "fresh": true}])])
+		talk.menus()._of(int(ctx["slot"]))["kept"].clear()          # (what they wanted would be said now, in its turn)
+		got[-1].append(of.call([{"who": npc, "text": "Good day to you.", "kind": "greet"}, {"who": npc, "text": long, "kind": "news"}]))
 	TalkMenu.planted_stale = false
 	talk.talking = 0
 	talk.menus().from_dict(0, {})

@@ -177,7 +177,7 @@ func _go() -> void:
 				print("asked, %s: %s" % [a.speaker, " / ".join(news)])
 				var more: bool = await _ask("topic:rumours")
 				var again := _said() if more else []
-				var talk := ValleyTalk.of(v)             # (whoever has no more news is not asked for any: the question goes)
+				talk = ValleyTalk.of(v)                  # (whoever has no more news is not asked for any: the question goes)
 				u.check((not again.is_empty() and not _names(again, who)) if more else not (talk._service() as DialogueService).has_news(talk._player_person(), talk.talking), "FR04 not told twice", [more, again])
 		await _close_talk()
 	u.check(told > 0 and told < met, "FR02 somebody brings it up unasked", [told, met, teller])

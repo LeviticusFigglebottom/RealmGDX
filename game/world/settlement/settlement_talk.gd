@@ -268,12 +268,12 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	if host is LivingValley:                           # lane N: "Court ...", from the second talk on; "Our family"
 		resp = ValleyFamily.of(host).decorate_country(self, resp, not bool(_service().call(&"is_first_meeting", _player_person(), npc)))
 	if opening and bool(resp.get("grave", false)):     # (the matter's own book says so, and has seen to the greeting: ValleyHamlets.decorate)
-		b["said"]["grave:" + talking_key] = true
+		b["said"]["grave:" + talking_key] = TownLife.today(host)
 		_keep_back(held, npc, opened, resp["lines"])
 		_note_met()
 		return resp
 	if opening:
-		var alone := grave_only(resp.get("lines", []), before, b["said"], talking_key)
+		var alone := grave_only(resp.get("lines", []), before, b["said"], talking_key, TownLife.today(host))
 		if not alone.is_empty():
 			_keep_back(held, npc, opened, alone["lines"])
 			resp["lines"] = alone["lines"]
@@ -338,12 +338,13 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 ## What a matter has laid on somebody is said alone (QA AUDIT_11 row 1: a confession, and in the same breath the grain price and a new bell):
 ## no greeting before it, no news, trouble or gossip after it, and none for the rest of that day, when he is only greeted. `lines` with those the
 ## matter added from `before` on; `said` the day's book of the place. {} where no matter has spoken with him today: {lines}.
-static func grave_only(lines: Array, before: int, said: Dictionary, key: String) -> Dictionary:
+## The day after they have a word of their own again: what weighs on them is known, and they are not dumb for it.
+static func grave_only(lines: Array, before: int, said: Dictionary, key: String, day := 0) -> Dictionary:
 	var own := lines.slice(before).filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "deed")
 	if not own.is_empty():
-		said["grave:" + key] = true
+		said["grave:" + key] = day
 		return {"lines": own}
-	if said.has("grave:" + key):
+	if int(said.get("grave:" + key, -1)) == day:
 		return {"lines": lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "greet").slice(0, 1)}
 	return {}
 

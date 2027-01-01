@@ -473,12 +473,16 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 				return {"text": String(l["text"]), "kind": String(l["kind"]), "feel": String(l.get("feel", ""))})})
 	var again := int(said.get(GREETED, -1)) == day
 	var idle := one.is_empty() or (int(pieces[0]["rank"]) >= IDLE_RANK and not planted_stale)
+	var words_left := [(me["turn"] as Dictionary).duplicate(), (me["lately"] as Array).duplicate()]
 	if idle or not again:
 		greets = _greeting(ctx, greets, again)
 	if again and idle:
 		pass
 	elif again or (not one.is_empty() and _words(greets) + _words(one) > int(sf["most_words"])):
 		greets = greets.filter(func(l: Dictionary) -> bool: return bool(l.get("by_name", false)) and not again)
+		if greets.is_empty():            # a greeting nobody heard is not used up: else the next one comes round too soon
+			me["turn"] = words_left[0]
+			me["lately"] = words_left[1]
 	return greets.slice(0, 1) + one if not greets.is_empty() or not one.is_empty() else lines.slice(0, 1)
 
 
@@ -503,10 +507,16 @@ func _next(ctx: Dictionary, list: String, all: Array) -> String:
 	var turn: Dictionary = me["turn"]
 	var late: Array = me["lately"]
 	var at := int(turn.get(list, posmod(("%s|%s" % [list, ctx.get("place", "")]).hash(), all.size())))
+	var best := all.size() * LATELY        # the first in turn that was not said lately; when all were, the one said longest ago
+	var step := 0
 	for i in all.size():
-		if not late.has(String(all[(at + i) % all.size()]).hash()):
-			at += i
+		var ago := late.rfind(String(all[(at + i) % all.size()]).hash())
+		if ago < best:
+			best = ago
+			step = i
+		if ago < 0:
 			break
+	at += step
 	turn[list] = (at + 1) % all.size()
 	var out := String(all[at % all.size()])
 	late.append(out.hash())

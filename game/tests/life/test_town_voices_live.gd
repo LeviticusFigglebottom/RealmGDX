@@ -82,7 +82,7 @@ func _run() -> void:
 				var own := ""
 				for l: Dictionary in r.get("lines", []):
 					var text := String(l.get("text", ""))
-					if String(l.get("kind", "")) == "place":
+					if String(l.get("kind", "")) == "place" or (bool(r.get("grave", false)) and String(l.get("kind", "")) == "deed"):      # (the matter that weighs on them: theirs, and said alone)
 						own = text
 					elif String(l.get("kind", "")) in ["greet", "remember"]:
 						if greets.has(text):
