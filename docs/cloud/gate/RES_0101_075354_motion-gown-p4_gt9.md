@@ -4,6 +4,8 @@
 
 **Taken by GT9, 07:57 UTC: test_cloak_falls, test_cloak_rider, test_cloak_under_board, test_gear_on_back, test_roll_cloak, test_shoulder_closed, test_statures, test_every_script_loads.** What is not named here is free.
 
+**test_cloak_falls: one fault, seen in both dresses, and an old one of the cloak lane:** CF7 at a walk (16.9 degrees, last link 1.8 more than the first, hem 121 mm). The same row was red with nearly the same figures on ff285d00 and on cloak5 and cloak9 (GT5, GT7), and green on batch 11 (968a66c2). So it does not come from the gown.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_cloak_falls [--fixed-fps 60] | 83268718 | **FAIL** rc=1 | 62 | 3.8 | 0 |
