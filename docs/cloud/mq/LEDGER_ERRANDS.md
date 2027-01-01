@@ -41,8 +41,13 @@ The asker is chosen once, when the place is first named, from people who live th
 ## How it is tested
 By keys, seed 5 and 11: asked on the second day, the place found from what was said, ended by fighting, F5 and F9 before the return, paid in the town with the sum on the screen, and the asker's word a week after. Planted faults: pay given below; two askers on one day; the page with a place he never heard of; the asker dead.
 
-## Questions to DB
-1. Is there one place in your code where "this place is ended, and so" is known, for all of slain, gone, offering and cleared? Name it, and I read from there.
-2. `SitePreset.known` lets ten through on the first day. What makes them known, and may "told, asked, read or seen" replace it?
-3. The pay and the hoard in one rise of the purse (150 to 258): which part is pay?
-4. Do you agree with half for a place ended before anybody asked?
+## Agreed with DB, 1 January, 04:54 UTC
+1. **The end of a place:** DB makes `DbBossEnd.ended(session, site_id) -> {site_id, how, by, lord, cleared}`; `how`: "" (he is up), `slain`, `gone`, `sealed`, with the ending's tag beside it. `sealed` is no end yet: he goes back to the asker when it has become `gone`.
+2. **Heard of:** `SitePreset.heard` opens to drawn places; MQ calls it for "read at the board" and "told as a rumour", DB writes "seen from outside". It replaces "every drawn place is known".
+3. **The pay** (`loot_rules.json`, `caps.bounty`, coppers, for the lord + for the peace): den 30 + 20, hold 50 + 40, delve 90 + 70, deep delve 150 + 100. Credited today in `valley_causal_ripples.gd` (3B); DB takes it out there, MQ's asker pays it.
+4. **A lord who goes without money** (let go, freed, laid to rest, tricked, his offering taken) pays both parts in full, as slain does. **Where he let the lord go for money** the asker gives the peace's part and a hard word.
+5. **Ended before anybody asked:** half, once.
+6. **An old save:** a place whose `bounty_cp` stands in the deed history is paid; nobody pays it again.
+7. **A place taken again** stays with the same asker, 40.
+
+MQ builds on `claude/cloud-mq-ledger`, DB on a branch of theirs; the pay below is taken out and the asker's put in by ONE join, never one without the other.
