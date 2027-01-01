@@ -241,6 +241,8 @@ const DEEPEN_COLOR := Color(0.035, 0.028, 0.022, 0.5)
 
 ## HUD cards that floating world text (3D barks) must not cross: every deepened card (help, onboarding, story).
 static var _cards: Array = []
+## How far a prompt of several rows stands up out of its band now (ValleyHUD._fit_prompt): who speaks above it steps up by as much.
+static var prompt_over := 0.0
 
 
 static func deepen(c: Control, inset: float = 6.0) -> void:

@@ -315,6 +315,8 @@ func _run() -> void:
 			# The Flagon's room: walk up to its door, where the HUD offers the rest (2 m out: at 1.2 m the door's own
 			# "Enter" is the pick, past 3 m the HUD names nothing), and press E, a night at a time, until the day turns.
 			await LJ.walk_to(self, v, FlagonDoor.of(v).rest_point(v.world.world_pos(Vector3(v.world.anchors.tavern_door))), 2.0)
+			if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+				await LJ.stand_for_rest(self, v)
 			for _i in 4:
 				await process_frame
 			rest_prompt = v.hud.prompt_text() if v.hud != null and v.hud.is_prompt_visible() else ""
@@ -335,7 +337,7 @@ func _run() -> void:
 	_gate("F5", st_routine >= int(FactionLedger.RANK_LADDER[2]["min_standing"]) and st_routine <= ceiling and int(rep.get("positive_deeds", 0)) >= 4,
 		"standing earned by the player's own deeds at the watch's checkpoint, up to the routine ceiling and no further",
 		"%d -> %d (ceiling %d), %d good deeds" % [st0, st_routine, ceiling, int(rep.get("positive_deeds", 0))])
-	_gate("F5n", rests >= 1 and rest_prompt.contains("Rest"), "the nights between were rooms at the Flagon: its door's prompt names the rest and E takes it",
+	_gate("F5n", rests >= 1 and (rest_prompt.contains("Rest") or FlagonDoor.of(v).own_hall() and rest_prompt.contains("bed")), "the nights between were rooms at the Flagon: its door's prompt names the rest and E takes it",
 		"%d night(s), prompt '%s'" % [rests, rest_prompt])
 
 	# ---- F5r past the ceiling: deeds that matter, on the road; then back to the hall to be raised

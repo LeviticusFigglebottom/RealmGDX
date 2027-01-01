@@ -133,9 +133,18 @@ func _join(cid: String) -> bool:
 	var a := life.candidate_body(cid)
 	if a == null:
 		return false
-	await LJ.walk_to(self, v, a.global_position, 1.3)
+	for _try in 4:                        # he stops before them: in the first hours words come a moment later (test_fix_companions)
+		await LJ.walk_to(self, v, a.global_position, 1.3)
+		var began := Time.get_ticks_msec()
+		while String(v.interact_target().get("id", "")) != "comp:ask:" + cid and Time.get_ticks_msec() - began < 1500:
+			await process_frame
+		if String(v.interact_target().get("id", "")) == "comp:ask:" + cid:
+			break
 	await LJ.press(self, v, &"interact")
+	await _frames(4)
 	var ok := LJ.press_card(v, "join")
+	if not ok:
+		print("  (%s does not join: the key is for %s, the cards %s)" % [cid, str(v.interact_target().get("id", "nothing")), str(LJ.card_ids(v))])
 	await _frames(4)
 	return ok and not _cp().get_companion(v.local_slot, cid).is_empty()
 

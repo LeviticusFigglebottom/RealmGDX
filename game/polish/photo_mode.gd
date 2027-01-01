@@ -987,7 +987,7 @@ func _take_picture() -> void:
 
 func capture_viewport_photo(raw_filename: String = "", base_dir: String = "") -> Dictionary:
 	var vp := get_viewport()
-	if vp == null or vp.get_texture() == null:
+	if vp == null or vp.get_texture() == null or DisplayServer.get_name() == "headless":      # without a screen the picture has no image
 		return {"ok": false, "code": "no_viewport", "path": "", "error": "viewport texture unavailable"}
 	var img := vp.get_texture().get_image()
 	return export_photo(img, raw_filename, base_dir, true)
