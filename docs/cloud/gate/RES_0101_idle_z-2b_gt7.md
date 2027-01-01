@@ -15,7 +15,7 @@
 - test_siege_own_town, the two FALL rows: known since 25 December, on Z's list.
 - test_story_play_war, P8 alone ("the town says something of it"): in the week after the ending he heard no line of the story from anybody. Other runners have had the same row come and go in another play of this suite, and this play green on bb983af1 and b10f8c60. It runs again here.
 - **test_story_play_crown, P1, P2, P4, P10: the crown's line never begins.** For all 55 days the goal stays "Ask Marta what is wrong."; the suite's player sleeps and waits and never answers her, and until he does no great line comes to him. MQ has mended the same thing in test_carters (4fdd027f52, "answers the first evening's line before it waits"). A run with the old beginning (REALM_TEST_AS_BEFORE=1) is waiting here to prove it. To weigh for QUESTS: a player who leaves Marta's question alone hears of no crown in 55 days either.
-- test_ws3_valley_talk_live L3: known, came with the talk menu: the choice the suite takes for a topic opens an errand ("Would you carry a word to Matron Edyth for me?"); see RES_1231_213120_interface-trade2-p4_gt3's round.
+- test_ws3_valley_talk_live L3: known, came with the talk menu: the choice the suite takes for a topic opens an errand ("Would you carry a word to Matron Edyth for me?"); see RES_1231_200859_people-stakes3-p4_gt7.
 - test_life_family_home FH2: the suite finds nobody with the row "family:court", though by `court_status` nearly every grown-up may be courted. Green on eb1142ca4 and on 6b2a4c5a. A run that prints the rows and presses "More" is waiting here.
 
 ## Red
