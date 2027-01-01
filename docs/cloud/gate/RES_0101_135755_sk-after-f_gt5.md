@@ -21,3 +21,6 @@ TEST orientation_live FAIL (1)
   [FAIL] OT8 in Hollowbone the mark is where the boy is heard, and the aim stands -- ["barrow", { "key": "orient_wilkin", "title": "Wilkin\'s Wagon", "pos": (8205.781, 2.51875, 4.03125), "person": false, "tall": 0.0, "way": "" }, (8205.781, 2.51875, 4.03125), "Find Wilkin in Hollowbone Barrow.", true, {  }]
 TEST one_truth FAIL (1)
 ```
+
+## Notes
+- test_one_truth, one red: OT8, first half. OT12 is cured: the test now closes the tax collector's card (it did stand there again). In OT8 the mark is right (0 m from the boy) and the aim has its words; what fails is that the aim cannot be read at that moment, 90 frames after he went below. **Not quite the known case:** on the older shas the pop-up of the step before still stood there; here NO pop-up stands (`task_card.current()` is empty) and the line is held back all the same (`_goal_on_card` true). So for a moment he sees neither. The second half of the row (after the pop-up is forgotten, 90 frames on) is green, so it comes back. test_first_evening_keys is green. test_orientation_live OL6: he comes home with 10 coppers less instead of 100 more; a copy that prints every move of his purse runs now.
