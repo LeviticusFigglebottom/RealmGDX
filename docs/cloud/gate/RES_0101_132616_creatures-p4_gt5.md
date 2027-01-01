@@ -17,3 +17,4 @@ SUMMARY: 4/6 PASS, 2 FAIL
 
 ## Notes
 - test_foe_doors: not run: green on d15eea2f, nothing that reaches it changed. 
+- **This request was replaced by 0101_132722 (762ec728, GT9 has it); read that one.** What ran here before I saw it: test_foe_doors_life on 4d59d1f7 has FL3 and FL4 red with the same words as GT7's run on the commit before, so 4d59d1f7 had not the cure yet; test_every_script_loads follows that commit too.
