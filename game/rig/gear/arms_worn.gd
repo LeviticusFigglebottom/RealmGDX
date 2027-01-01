@@ -167,7 +167,7 @@ static func lies_flat(it: Node) -> bool:
 static var flat_crossbow := true           # (false: a planted fault, test_gear_on_back)
 
 
-static var by_board := 0.0                 # radians
+static var by_board := 0.5236              # radians (0: a planted fault, test_board_air)
 
 static func _tall_board(rig: VoxelRig) -> bool:
 	return _board(rig).any(func(row: Array) -> bool: return String(row[0].get_meta(&"shield_kind", "")) in ["kite_shield", "heater_shield", "tower_shield"])

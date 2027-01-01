@@ -10,7 +10,7 @@ func _go() -> void:
 		for worn: Array in [[], ["cloak"]]:
 			ROWS["%s%s" % [sh, " +cloak" if not worn.is_empty() else ""]] = {shield = sh, worn = worn}
 	_states = PackedStringArray(["stand", "walk", "run", "sit", "halt", "gallop", "swim"])
-	for deg: int in [0, 10, 20, 30]:
+	for deg: int in [0, 30]:
 		ArmsWorn.by_board = deg_to_rad(deg)
 		_way = deg
 		_only = PackedStringArray(ROWS.keys())

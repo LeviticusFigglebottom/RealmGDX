@@ -1,5 +1,6 @@
 extends "res://tools/motion/stand_sheet.gd"
-## A shield on his back with a bow, from the side and aslant, standing, walking and running, the bow flat on his back (0) and with its string off him, as it was (1).
+## A shield on his back with a bow, from the side and aslant, standing, walking and running, the bow flat on his back (0) and with its string off him, as it was (1); 2: the
+## scabbard beside the board at 45 degrees, as it was.
 ## Run (a window): godot --path game --fixed-fps 60 --script res://tools/motion/board_sheet.gd -- out=DIR [ways=0]
 
 
@@ -39,7 +40,8 @@ func _run() -> void:
 			ways = arg.substr(5).split(",")
 	for who: String in men:
 		for way: String in ways:
-			ArmsWorn.string_off = 0.30 * int(way)
+			ArmsWorn.string_off = 0.30 * int(way == "1")
+			ArmsWorn.by_board = 0.0 if way in ["1", "2"] else 0.5236
 			var a := dressed(root, man.merged(men[who], true))
 			for _i in 200:
 				await process_frame

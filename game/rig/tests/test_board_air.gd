@@ -8,7 +8,8 @@ extends "res://rig/tests/test_gear_on_back.gd"
 ##        bow as it was: kite 25 / 31 / 49, with a cloak 5 / 12 / 36; heater 28 / 32 / 44, with a cloak 12 / 14 / 22. Walking up to 41.
 ##   BA2  it is not bought with depth: nothing of it is buried in him, in the cloak or in the bow, its outer side and all
 ##   BA3  the sword at his hip and its scabbard do not stand in the board
-##   BA4  planted: a bow with its string off his back (ArmsWorn.string_off 0.30, as it was): BA1 sees the shield lean out
+##        (beside a tall board it hangs 30 degrees closer to his leg: ArmsWorn.by_board; sitting it is still 2 cm in it, not asked here)
+##   BA4  planted: a bow with its string off his back (ArmsWorn.string_off 0.30, as it was): BA1 sees the shield lean out; and a scabbard that hangs beside a board as without one: BA3 sees it
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_board_air.gd
 
 const MORE := 0.05
@@ -16,21 +17,18 @@ const MORE_FOOT := 0.08
 const BURIED := 0.04
 ## OPEN, not good: what was so before the bow lay flat, and is so with no bow too. The worst number of each (cm); more than that by GROWS is red.
 ##   in what is beneath: at a gallop and at a walk the cloak's tail and his arm come out past the shield's outer side
-##   the sword: its scabbard hangs 45 degrees back and goes through the lower left edge of a big shield
 const OPEN := {
 	"BA2": {"heater_shield +bow +cloak, gallop": 32.9, "heater_shield +bow, walk": 6.2, "heater_shield +cloak, gallop": 26.1, "heater_shield, walk": 5.5,
 		"kite_shield +bow +cloak, gallop": 34.8, "kite_shield +bow +cloak, walk": 7.4, "kite_shield +bow, walk": 6.7, "kite_shield +cloak, gallop": 39.2,
 		"kite_shield +cloak, walk": 11.5, "kite_shield, walk": 9.1},
-	"BA3": {"heater_shield +bow +cloak, walk": 1.6, "heater_shield +bow, stand": 2.4, "heater_shield +bow, walk": 2.4, "heater_shield, stand": 2.4,
-		"heater_shield, walk": 2.3, "kite_shield +bow +cloak, stand": 2.3, "kite_shield +bow +cloak, walk": 2.3, "kite_shield +bow, gallop": 2.0,
-		"kite_shield +bow, halt": 2.2, "kite_shield +bow, stand": 2.0, "kite_shield +bow, walk": 2.3, "kite_shield +cloak, stand": 2.2,
-		"kite_shield +cloak, walk": 2.3, "kite_shield, gallop": 2.3, "kite_shield, halt": 2.3, "kite_shield, stand": 1.8, "kite_shield, walk": 5.5},
+	"BA3": {},
 }
 const GROWS := 1.5
 const IN_BOARD := 0.015
 const PLANTED: Array[String] = ["kite +bow", "kite +bow +cloak"]
 var _way := 0
 var _leans := 0
+var _pricks := 0
 var _alone := {}                    # shield and cloak, standing -> its numbers with no bow
 
 
@@ -63,8 +61,9 @@ func _go() -> void:
 			if not "string_off" in (ArmsWorn as GDScript):      # (older code, asked for its numbers)
 				break
 			(ArmsWorn as GDScript).set("string_off", 0.30)
+			ArmsWorn.by_board = 0.0
 			_states = PackedStringArray(["stand"])
-		_only = PackedStringArray(men.keys().filter(func(k: String) -> bool: return way == 0 or k in PLANTED))
+		_only = PackedStringArray(men.keys().filter(func(k: String) -> bool: return way == 0 or k in PLANTED or k == "heater"))
 		await _run()
 		_tell_air()
 	_verdict()
@@ -102,9 +101,10 @@ func _row(place: String, w: Array) -> void:
 		var near: bool = w[0] - less[0] <= MORE and w[1] - less[1] <= MORE and w[2] - less[2] <= MORE_FOOT
 		if _way == 1:
 			_leans += int(not near)
-			return
-		_judge("BA1", near, "%s: air under it %.1f cm at the top, %.1f in the middle, %.1f at the foot; with no bow %.1f, %.1f, %.1f" % [_who, w[0] * 100.0, w[1] * 100.0, w[2] * 100.0, less[0] * 100.0, less[1] * 100.0, less[2] * 100.0])
+		else:
+			_judge("BA1", near, "%s: air under it %.1f cm at the top, %.1f in the middle, %.1f at the foot; with no bow %.1f, %.1f, %.1f" % [_who, w[0] * 100.0, w[1] * 100.0, w[2] * 100.0, less[0] * 100.0, less[1] * 100.0, less[2] * 100.0])
 	if _way == 1:
+		_pricks += int(w[5] > IN_BOARD)
 		return
 	_debt("BA2", w[4], BURIED, "%s: %.1f cm of it in what is beneath" % [_who, w[4] * 100.0])
 	_debt("BA3", w[5], IN_BOARD, "%s: the sword at his hip is %.1f cm in the board" % [_who, w[5] * 100.0])
@@ -127,6 +127,7 @@ func _judge(id: String, good: bool, what: String) -> void:
 
 func _verdict() -> void:
 	_judge("BA4", _leans >= 2, "planted, the string off his back: it leans out on %d of 2 men" % _leans)
+	_judge("BA4", _pricks > 0, "planted, the scabbard at 45 degrees: seen in the board on %d men" % _pricks)
 	print("BOARD AIR: %d checks, %d failed, %d open and known" % [_checks, _reds, _open])
 	quit(_reds)
 
