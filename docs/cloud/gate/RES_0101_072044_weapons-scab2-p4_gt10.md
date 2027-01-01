@@ -7,6 +7,7 @@
 **Taken by GT10, 07:38 UTC: test_board_air, test_gear_on_back, test_arms_worn, test_ride_pose, test_at_ease, test_list_guard.** What is not named here is free.
 **Taken by GT10, 07:39 UTC: probe_scabbard, table_gear_on_back.** What is not named here is free.
 probe_scabbard and table_gear_on_back are measurements: their rc is no verdict.
+Against d3ada1515a (0101_061743_weapons-table4-p4_gt10), crossbow_and_heater, the sword at his hip at a gallop: 15.4 cm under his skin now, 34.9 cm then; running 20.2 cm now, 22.2 cm then. test_board_air BA2 and test_gear_on_back GB6 are red twice, the same rows.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
