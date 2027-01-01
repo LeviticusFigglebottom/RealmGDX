@@ -90,7 +90,7 @@ func _go() -> void:
 	var v: LivingValley = b.valley
 	var o := ValleyOrientation.of(v) if v != null else null
 	var place := o.takeover_info() if o != null else {}
-	var off := o.way_offer() if o != null else {}
+	var off := o.way_words() if o != null else {}
 	var op: Dictionary = v.session.journey.get("opening", {}) if v != null and v.session.journey.get("opening") is Dictionary else {}
 	u.check(int(b.pid) > 0 and int(place.get("person", 0)) == int(b.pid) and String(place.get("group", "")) == "serve",
 		"Y1: the valley knows it took over %s (%s, group %s)" % [String(place.get("name", "")), String(b.role), String(place.get("group", ""))])
@@ -102,27 +102,20 @@ func _go() -> void:
 	u.check(String(op.get("kind", "")) == "liege" and String(op.get("hook", "")).contains("expects to hear from you"),
 		"Y1: the opening tie is their own lord: %s" % String(op.get("hook", "")))
 
-	# Y3: the panel shows it, with one plaque
-	var asked := o.ask_road_choice() if o != null else false
+	# Y3: no card comes up over his own morning: somebody of that life says it (ValleyOwnLife, test_own_life)
+	var asked := o.ask_road_choice() if o != null else true
 	await _frames(2)
-	var panel := v.find_child("RoadChoicePanel", true, false) if v != null else null
-	var title := panel.find_child("Title", true, false) as Label if panel != null else null
-	var plaque := panel.find_child("Plaque_told", true, false) if panel != null else null
-	u.check(asked and title != null and title.text == "Your Place" and plaque != null,
-		"Y3: the panel asks it as Your Place (asked=%s)" % str(asked))
-	if panel != null:
-		(panel as RoadChoicePanel).chosen.emit("told")
-	await _frames(2)
+	u.check(not asked and not o.has_question() and v.find_child("RoadChoicePanel", true, false) == null, "Y3: no page is laid before a life he has taken up (asked=%s)" % str(asked))
 	var line := OrientationLine.of(v.session) if v != null else null
 	u.check(line != null and not line.offer_pending(0) and line.is_resident(0) and not ValleyOrientation.is_asking(v),
-		"Y3: the card is read, and nothing more is asked")
+		"Y3: he is a resident, and nothing more is asked")
 	await _free_launcher(b.launcher)
 
 	# Y2: a ruler, heir or noble
 	var b2 := await _boot("r", groups.get("rule", []))
 	var v2: LivingValley = b2.valley
 	var o2 := ValleyOrientation.of(v2) if v2 != null else null
-	var off2 := o2.way_offer() if o2 != null else {}
+	var off2 := o2.way_words() if o2 != null else {}
 	var op2: Dictionary = v2.session.journey.get("opening", {}) if v2 != null and v2.session.journey.get("opening") is Dictionary else {}
 	u.check(int(b2.pid) > 0 and String(off2.get("title", "")) == "Your Place"
 			and String(off2.get("told_hint", "")).contains("War Council Table") and not String(off2.get("told_hint", "")).contains("{open_ledger}"),
@@ -155,10 +148,24 @@ func _go() -> void:
 		await physics_frame
 	var v4 := l4.active_world as LivingValley
 	var o4 := ValleyOrientation.of(v4)
-	var w4 := o4.way_offer()
+	var w4 := o4.way_words()
 	u.check(String(w4.get("title", "")) == "Your Place" and String(w4.get("told", "")) == "Take up my life"
 			and String(w4.get("told_hint", "")).contains("War Council Table") and not (String(w4.get("body", "")) + String(w4.get("told_hint", ""))).contains("{"),
 		"Y5: Rule a Realm opens with your place in it", w4)
+	await _free_launcher(l4)
+	l4 = _make_launcher("x")
+	await _frames(3)
+	m4 = l4.menu_node
+	m4.ensure_initialized()
+	m4.set_world_seed(9)
+	m4.select_experience("war")                # a way to begin that takes over nobody
+	m4.prepare_spawn_picker()
+	m4.launch_new_world()
+	await _frames(6)
+	for _i in 20:
+		await physics_frame
+	v4 = l4.active_world as LivingValley
+	o4 = ValleyOrientation.of(v4)
 	# A card open at that second does not lose the arrival's own (cloud PR): it waits, and is asked once the card is gone.
 	v4.hud_orchestrator._card_open = true
 	var lost := o4.ask_road_choice()
