@@ -3,6 +3,7 @@
 - **4 suites green, 3 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 20
 
 **Taken by GT10, 00:48 UTC: test_m7_screens, test_valley_polish, test_hub_window_rule, test_every_script_loads, test_realm_ledger, test_pad_first_hour, test_pad_pages.** What is not named here is free.
+test_hub_window_rule (the tab row stands at x 618 on the journal and 312 on the chronicle at 1280x720) and test_valley_polish (AUDIO cove_swim: no dip under) are red twice, the same row each time. Not run on a base here.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
