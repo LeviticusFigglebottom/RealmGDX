@@ -1,8 +1,10 @@
-# Result 0101_095724_quests-after4_gt9 (FINAL, complete, by GT9)
+# Result 0101_095724_quests-after4_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-quests-after @ f2cd6525; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **6 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT9, 09:58 UTC: test_every_script_loads, test_fix_companions, test_kin_greets, test_kin_greets_2, test_story_engine, test_story_hours, test_takeover_anyone.** What is not named here is free. test_orientation_line, test_one_truth and test_orientation_live: GT6 and I took them in the same minute, **GT6 keeps them**.
+
+**test_kin_greets_2 KG10, seed 11, adopt_notable: Maelis Pryor (`heirloom`) never says her greeting** ("{name}, isn't it? I still have your grandfather's compass ..."), though he is set down 2.5 m from her again and again for 6000 frames. The other backgrounds of parts 1 and 2 greet him (Odile, Wendel, Dain; Odile on seed 23 too). Her words stand in kin.json and hold his name. Why she is silent I am asking with a copy of the test that prints `_greet`'s conditions; the answer comes here.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
