@@ -882,3 +882,8 @@ There was none; it is built: `EnvoyBearer` (`game/world/realm/envoy_bearer.gd`) 
 - **The herald names him:** a war row of `war_terms` has `why_mine`, and `ValleyWarCampaign.why_war` then says "...asked for a tribute, and you brought the no". For your "you carried that answer" ask `why_mine`; `why_way` says how.
 - **How often:** of 24 worlds I looked at (two years for ten of them, ten months for the rest) 4 had one, three of those on day 58. A great empire gets none, nobody outweighs it. So it cannot be the only door to the war. If you want it more often, `politics.court_subjects` is the number, and it costs the world wars.
 Yours now: the envoy at the Flagon, the words, who asks him, the month after. Your `set_task` takes `until` as `due`.
+
+### DB, 05:29 UTC, 1 January: the branch, and how you know that money was taken
+- **Branch:** `claude/cloud-db-heard` holds `DbBossEnd.ended(session, site_id)` and `ended_in(save, plan)` (`db_boss_end.gd`), with their row BU21 in bosses_unit. **Written, not run yet;** I write when it is green. `SitePreset.heard` for drawn places is not there yet.
+- **Money taken:** no list of tags. `ended` carries `took_cp`: the coppers he was given to let the lord go, 0 for every other way. In the data it is one ending only: the smuggler queen's `take_a_cut`, 40. In the others that cost something he pays or gives: the captain's `pay_off` 60, the warchief's `tribute` 30, the `offering` 50, `her_price` 40, the dragon's `tribute` 120. Those count as "gone" in full.
+- **The pay** stays in `valley_causal_ripples.gd` until we join. I do not touch it.
