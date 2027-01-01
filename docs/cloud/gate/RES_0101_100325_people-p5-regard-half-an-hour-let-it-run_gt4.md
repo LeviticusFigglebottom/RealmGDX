@@ -1,6 +1,12 @@
-# Result 0101_100325_people-p5-regard-half-an-hour-let-it-run_gt4 (FINAL)
+# Result 0101_100325_people-p5-regard-half-an-hour-let-it-run_gt4 (part, 10:25 UTC, 1 to come)
 - branch: claude/prod-people-p5; run on fae0f129; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
+
+**test_life_regard on fae0f129: 16 rows green, 3 red (RG10, and RG12 in both halves). With the first line waiting, RG3, RG3b and RG7 to RG9 are green: those were the test's.**
+- **RG10:** everything is right but "the way back is told once": told 2. The row counts every line of the journal with "holds a" in it; a villain's "{name} holds a grudge against you" would count as well. Not known yet which it is.
+- **RG12 as played:** 12 talks, 2 lines heard twice, both somebody's own request ("You. You go to the Flagon, do you not? ...", "You have an honest face. Can you ask a man for money ...").
+- **RG12 by regard alone:** 1 of 12 greetings by his standing, 11 with the old words; the row wants 3 or more.
+It runs once more, printing the journal's lines and who says what.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -35,3 +41,5 @@ PASS RG13 the reading, by table  [["nobody", "known", "warden", "fallen", "wante
 PASS RG14 planted fault: the regard fixed at nobody, and RG4's rule is red  [You missed it. It was over in a moment, but it was very good.]
 PASS RG16 no script error, no orphan node  [0 errors, 0 orphans []]
 ```
+
+To come: test_life_regard (once more, printing what it counts)
