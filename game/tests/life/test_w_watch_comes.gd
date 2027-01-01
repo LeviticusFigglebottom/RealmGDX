@@ -71,7 +71,7 @@ func _speak_of_fire() -> Array:
 		for l: Dictionary in lines:
 			var low := String(l.get("text", "")).to_lower()
 			_praise = _praise or low.contains("harvest i can remember") or low.contains("barns are full") or low.contains("we'll feast")
-			names_him = names_him or low.contains("since you put the torch") or low.contains("you set fire to") or low.contains("you burned") or low.contains("you torched")      # (the deed's words, lexicon deed.Arson)
+			names_him = names_him or low.contains("since you put the torch") or low.contains("you set fire to") or low.contains("you burned") or low.contains("you torched") or low.contains("alight and watched it burn") or low.contains("was your doing")      # (all of deeds.what.Arson, with the verbs of lexicon deed.Arson)
 			print("      %s [%s] %s" % [k, String(l.get("kind", "")), String(l.get("text", ""))])
 		_blame += int(names_him)
 		asked += 1
