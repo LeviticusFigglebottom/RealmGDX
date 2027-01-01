@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 12:27 UTC (running: 0101_045000_w-kinds_gt10 test_war_small_matter, 0101_121433_worldgen-e3-p4_gt10 test_settlement_planner, 0101_121433_worldgen-e3-p4_gt10 test_settlement_tiers; 14 suites waiting)
+Heartbeat: 2027-01-01 12:41 UTC (running: 0101_121433_worldgen-e3-p4_gt10 test_region_places, 0101_121433_worldgen-e3-p4_gt10 test_voice_names; 9 suites waiting)
 
 ## 31 December and 1 January, session 3 (true at 08:05 UTC, 1 January)
 Started 20:57 UTC on a new box; first verdict 21:15 UTC. 280 runs since; every verdict stands in its `gate/RES_*_gt10.md`, finished pages say FINAL.
