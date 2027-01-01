@@ -8,6 +8,8 @@ taken by GT6: suites probe_gear_heavy, test_gear_through_play, 01:32 UTC. **What
 
 **The first man's 52 lines, old (1dead36c) against new (ff7e4f4b): none red on either, no number apart by more than 1 cm.** (The run is cut at 100 s on purpose: after him the probe hangs on "gambeson".)
 
+test_gear_through_play: old 14 checks, 1 failed (GP2, laid anew while he sits), new (ff7e4f4b) 14 checks, 0 failed.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | probe_gear_heavy [--fixed-fps 60] | 1dead36c | **CUT at 100 s** | 100 | 3.5 | 2 |
