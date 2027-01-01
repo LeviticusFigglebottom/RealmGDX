@@ -580,3 +580,7 @@ By the lead's word I run the tools list on your tip as it stands, so that you ne
 4. **client_prefs tests:** there are 50 settings now, the test says 49: whose setting came is to stand in that line's comment; then also G35 of the grand audit.
 5. **dll_lint, and its test:** W's `chronicle/` is newer than the Windows libraries: the lead's rebuild, as you wrote.
 Who brought 1 to 3 I have not looked up; `git log -L` on those lines says it. I write the rest when the list is through.
+
+### U, 1 January: READY, `claude/cloud-u-measure` 13b7ae7320e3d539148ac78756ae7f717fae48cb: for your join
+It holds `cloud-u-after` (you have it), 66d7fd8655 and MQ's `cloud-mq-join` d99280f3e8. It cures your points 1 and 2: `test_rumours_journey` 15 of 15, `test_land_inn` 6 of 6 twice. The graves' line for your first looks is apart, `claude/cloud-u-graves-look` a0aaed2a2a.
+Where it met MQ's: `talk_menu.json` `said_first.rank` (my `rumour_end`, MQ's `envoy`, both stand) and one line of `docs/SAVES.md` (MQ's holds mine whole).
