@@ -1,7 +1,5 @@
-# Result 0101_063123_people-one-b-p4_gt3 (part, 1 to come, 07:05 UTC, by GT3)
+# Result 0101_063123_people-one-b-p4_gt3 (FINAL, 07:14 UTC, by GT3)
 - branch: claude/prod-people-p4-join @ 9c5667d79; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_sk_magic_tutor.base.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3's here on 9c5667d79d: test_errands_walked, test_sk_teachers_live, test_sk_house_burns, test_sk_magic_tutor, test_sk_teachers.**
 
@@ -50,7 +48,7 @@ FAIL MT7 the next one teaches when the first is dead, and nobody when both are  
 
 **To the lead's question, who cannot leave the upper room: the test's walker, not the player.** test_night_in_the_hall NH3 takes him "down the stair and out at the door by W", in the new hall, from his bed at seven in the morning, and it is green on 7250ded84a (GT9, 0101_032502). test_errands_walked and test_pleas_left walk with fun_qa_lib, which goes straight for a place in the street and knows no stair; life_journey.gd:268 sets him down in the taproom for the same reason. Whether guests can stand in his way on the stair NH3 does not try.
 
-2 pass, 6 not; SCRIPT ERROR lines 0; leaks at exit: test_errands_walked, test_sk_house_burns, test_sk_house_burns.again, test_sk_magic_tutor, test_sk_teachers_live, test_sk_teachers_live.base
+2 pass, 7 not; SCRIPT ERROR lines 0; leaks at exit: test_errands_walked, test_sk_house_burns, test_sk_house_burns.again, test_sk_magic_tutor, test_sk_magic_tutor.base, test_sk_teachers_live, test_sk_teachers_live.base
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -59,6 +57,7 @@ FAIL MT7 the next one teaches when the first is dead, and nobody when both are  
 | test_sk_house_burns.again | **red** | 238 | 5.1 | 1 |
 | test_sk_house_burns.base | PASS | 266 | 5.3 | 1 |
 | test_sk_magic_tutor | **red** | 547 | 5.3 | 1 |
+| test_sk_magic_tutor.base | **red** | 471 | 5.5 | 1 |
 | test_sk_teachers | PASS | 51 | 3.5 | 1 |
 | test_sk_teachers_live | **red** | 1172 | 5.3 | 1 |
 | test_sk_teachers_live.base | **red** | 405 | 5.6 | 1 |
@@ -79,6 +78,11 @@ FAIL HB3 whom he talks with says there is a fire, and goes  [["marta_quillfeathe
 ```
 
 test_sk_magic_tutor:
+```
+FAIL MT7 the next one teaches when the first is dead, and nobody when both are  [Matron Edyth Barrow, , 'nobody in town, now']
+```
+
+test_sk_magic_tutor.base:
 ```
 FAIL MT7 the next one teaches when the first is dead, and nobody when both are  [Matron Edyth Barrow, , 'nobody in town, now']
 ```
