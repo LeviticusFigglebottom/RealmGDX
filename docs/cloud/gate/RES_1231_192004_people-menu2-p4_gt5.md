@@ -1,4 +1,4 @@
-# Result 1231_192004_people-menu2-p4_gt5 (FINAL, 00:15 UTC, by GT5; 12 of 12)
+# Result 1231_192004_people-menu2-p4_gt5 (FINAL, 00:16 UTC, by GT5; 13 of 12)
 - taken by GT5, 2026-12-31 21:03 UTC
 - branch: claude/prod-people-p4-menu @ 6b2a4c5a (the newest commit of the branch; asked was 2acc5f7c, on which only test_life_family_home ran); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -16,6 +16,7 @@
 | test_villains_hear_journey | **red** (exit 1) | 1024 | 5.1 | 0 | 2 |
 | test_hamlet_play | **red** (exit 1) | 930 | 5.5 | 0 | 1 |
 | test_hamlet_board | **red** (exit 1) | 1498 | 5.6 | 0 | 1 |
+| test_household_service_pressing_by_the_page | PASS | 285 | 4.8 | 0 | 0 |
 
 
 
@@ -62,6 +63,21 @@ HAMLET PLAY seed 5: 3 FAILED
 FAIL HO6 the errand 'A wedding, and no answer' to Eilidh Torbeg of Fenothas:   [hangs true, saved true, 225 -> 225 of 21]
 ok   HO8 no SCRIPT ERROR  [[]]
 HAMLET BOARD seed 1: 1 FAILED
+```
+
+### test_household_service_pressing_by_the_page: 11 lines
+```
+< 	var menu: Array = talk.last_response.get("menu", [])
+> 	var menu: Array = talk.last_response.get("page", talk.last_response.get("menu", []))
+CHECK ok   HS01 the card and the goal name who gives him work ["Torwald Reed", "Maud of Nororias"]
+CHECK ok   HS02 his superior gives the day's work [22, "Maud of Nororias keeps you, and it falls to me to say what for. Come to me each working day; there is a wage in it. The west side. The Flagon\'s door, then the jetty, then the mill. If anyone is under the jetty, ask them kindly the first time. "]
+CHECK ok   HS03 the round is walked, told and paid [0, "", true, 12]
+CHECK ok   HS04 one wage a day You've done your day. Go and be somebody else until morning. 
+CHECK ok   HS05 F5 and F9 keep the round ["{ \"id\": \"town_round\", \"day\": 1998, \"step\": 1 }", "{ \"id\": \"town_round\", \"day\": 1998, \"step\": 1 }"]
+CHECK ok   HS05b and it is finished and paid after the load [12, { "boss": "torwald_reed", "done": 1998, "last": 1998, "met": 1, "missed": 0, "role": "guard", "served": 2, "sid": "216172782113783817", "start": 1996, "task": {  }, "v": 1 }]
+CHECK ok   HS06 a day away is a word, two are felt [0, 2, 2, 0, "2 days I have looked for you. The town has begun to look for you too, and not kindly. Your place is still yours. The wage is for those who come. Stay in the town. The forge, the well and the crossroads. Be seen: half of the work is being seen. "]
+CHECK ok   HS07 every role has its work and every task can be done []
+CHECK ok   HS08 who serves nobody is given no work; planted: he would be [false, true]
 ```
 
 ## Notes
