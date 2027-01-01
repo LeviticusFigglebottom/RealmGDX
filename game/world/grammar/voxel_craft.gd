@@ -18,6 +18,7 @@ const FlagonLook := preload("res://world/grammar/flagon_look.gd")
 const FlagonUpper := preload("res://world/grammar/flagon_upper.gd")
 const Fine := preload("res://world/nature/fine_flora.gd")
 const FineMesh := preload("res://world/nature/fine_mesh.gd")
+const FieldWall := preload("res://world/grammar/field_wall.gd")
 const PlantMeshes := preload("res://world/nature/plant_meshes.gd")
 const CLOTH_KIND := 7.0               # VoxelPalette.Surface.CLOTH
 
@@ -1030,6 +1031,16 @@ func boundary_piece(kind: String, variant: int) -> Array:
 			return _cache[key]
 		_cache[key] = Fine.hedge(variant, {"leaf": cols["bush"], "new": cols["fern"], "bark": cols["bark"], "berry": cols["flower"]})
 		return _cache[key]
+	if kind in ["wall", "wall_cap", "dry_wall", "dry_wall_cap"] and Fine.on():
+		var dry2 := kind.begins_with("dry")         # laid of the hill's own warm stone, nothing green on it
+		var ids: Array = (pal.groups[&"strata"] as Array) + (pal.groups[&"found"] as Array) if dry2 else (pal.groups[&"cobble"] as Array) + (pal.groups[&"stone"] as Array)
+		var shade := func(id: int) -> Color: return pal._entries[id][0]
+		var tell := func(id: int) -> Vector2: return Vector2(0.0, float(pal._entries[id][3]))
+		var moss: Array = [] if dry2 else pal.groups[&"moss"]
+		var joint: Color = shade.call((pal.groups[&"cobble"] as Array)[0]) * 0.34
+		joint.a = 1.0
+		_cache[key] = FieldWall.arrays(variant, ids.map(shade), joint, moss.map(shade), tell.call(ids[0]), tell.call((pal.groups[&"moss"] as Array)[0]), kind.ends_with("_cap"))
+		return _cache[key]
 	if kind == "rail_post" or kind == "rail_gate" or kind == "rail_bay":
 		_cache[key] = _post_rail(kind, variant)
 		return _cache[key]
@@ -1165,23 +1176,50 @@ func _shrine(sd: int) -> Dictionary:
 	p.slab(&"ashlar", -12, 0, -10, 12, 2, 10, 3)
 	p.slab(&"ashlar", -9, 3, -7, 9, 5, 7, 3)
 	p.slab(&"ashlar", -6, 6, -5, 6, 8, 5, 3)
-	# Oak post and a hooded niche facing the road.
-	p.box(&"oak", -2, 9, -2, 1, 30, 1)
+	for k in 9:                                     # the steps are trodden: a corner gone here and there
+		var q: Array = [[-12, 2, -10], [12, 2, 10], [12, 2, 9], [-12, 2, 10], [9, 5, 7], [-9, 5, 7], [-9, 5, 6], [6, 8, 5], [-6, 8, -5]][k]
+		p.clear(q[0], q[1], q[2], q[0], q[1], q[2])
+	# An oak post with two braces, and a hooded niche facing the road.
+	p.box(&"oak", -2, 9, -2, 1, 25, 1)
+	for side: float in [-1.0, 1.0]:
+		p.pole(&"oak", Vector3(0.0, 19.0, 0.0), Vector3(side * 5.5, 26.0, 0.0), 0.9, 0.9)
 	p.slab(&"plank", -7, 26, -4, 6, 27, 4, 1)
 	p.box(&"oak", -7, 28, -4, -6, 40, -3)
 	p.box(&"oak", 5, 28, -4, 6, 40, -3)
-	p.slab(&"plast", -5, 28, -4, 4, 40, -3, 6)
-	for i in 8:
-		p.slab(&"straw", -9 + i, 41 + i, -6, 8 - i, 41 + i, 6, 1)
-	p.box(&"ridge", -1, 49, -6, 0, 49, 6)
-	# The little saint: a stone figure and a candle that stays lit.
-	p.box(&"stone", -2, 28, -2, 1, 35, 0)
-	p.box(&"stone", -1, 36, -2, 0, 38, -1)
-	p.set_v(&"lamp", 3, 29, 1)
-	p.set_v(&"lamp", 3, 30, 1)
+	p.slab(&"plast", -5, 28, -4, 4, 40, -4, 6)
+	for side: float in [-1.0, 1.0]:                 # the hood stands on two thin posts in front
+		p.pole(&"oak", Vector3(side * 6.0, 28.0, 3.5), Vector3(side * 6.0, 41.0, 3.5), 0.7, 0.7)
+	# Its thatch: straw laid in bundles from the ridge to the eaves, a shorter coat over the long one.
+	for coat in 2:
+		for k in 8 - coat:
+			for side: float in [-1.0, 1.0]:
+				var z := -6.2 + float(coat) * 0.85 + float(k) * 1.75
+				var low := 1.0 - float(coat) * 0.34 - p.r(k * 5 + coat * 41 + int(side) + 7) * 0.07
+				var top := Vector3(0.0, 49.0 + float(coat) * 0.9, z)
+				p.pole(&"straw", top, top + Vector3(side * 10.5, -9.6, 0.0) * low, 1.05, 1.25)
+	p.pole(&"ridge", Vector3(0.0, 50.6, -7.0), Vector3(0.0, 50.6, 6.9), 1.1, 1.1)
+	# The little saint, carved: a robe that widens to the hem, sleeves laid together, a face under a hood; a candle that stays lit.
+	p.pole(&"ashlar", Vector3(-0.5, 28.0, -1.0), Vector3(-0.5, 33.6, -1.2), 2.3, 1.45)
+	p.pole(&"ashlar", Vector3(-0.5, 33.6, -1.2), Vector3(-0.5, 35.4, -1.2), 1.7, 0.75)
+	for side: float in [-1.0, 1.0]:
+		p.pole(&"ashlar", Vector3(-0.5 + side * 1.6, 34.0, -1.2), Vector3(-0.5 + side * 0.25, 32.3, 0.9), 0.62, 0.5)
+	p.pole(&"plast", Vector3(-0.5, 35.3, -0.9), Vector3(-0.5, 37.2, -0.9), 0.85, 0.95)
+	p.pole(&"ashlar", Vector3(-0.5, 35.2, -1.5), Vector3(-0.5, 38.3, -1.5), 1.25, 0.6)
+	p.pole(&"plast", Vector3(3.6, 28.0, 1.2), Vector3(3.6, 30.0, 1.2), 0.5, 0.45)
 	p.light(3, 30 + p.gy, 2, Color(1.0, 0.74, 0.40), 1.2, 4.5)
-	p.box(&"moss", -12, 3, -10, -10, 3, -6)
-	p.box(&"moss", 8, 6, 3, 9, 6, 7)
+	p.flame(3.6, 30.0, 1.2, 0.22)
+	# What those who passed have left: a bunch of flowers on the board, a dish with a few coins on the step.
+	p.cord(&"rope", PackedVector3Array([Vector3(-4.6, 28.4, 2.2), Vector3(-3.6, 28.7, 2.9)]), 0.3)
+	p.plant("cornflower", Vector3(-4.4, 28.0, 1.8), 0.28, 0.6)
+	p.plant("cornflower", Vector3(-3.4, 28.0, 2.6), 0.24, 2.1)
+	p.pole(&"oak", Vector3(4.0, 6.0, 6.2), Vector3(4.0, 6.7, 6.2), 1.0, 1.5)
+	# The meadow comes up to its foot, but not where one kneels.
+	for k in 15:
+		var a := TAU * (float(k) + p.r(k + 60) * 0.7) / 15.0
+		var at := Vector3(sin(a) * 16.0, 0.0, cos(a) * 14.0) * (1.0 + p.r(k + 80) * 0.35)
+		if at.z > 7.0 and absf(at.x) < 9.0:
+			continue
+		p.plant(["grass", "daisy", "grass", "clover"][k % 4], at, 0.8 + p.r(k + 100) * 0.35, a * 3.0)
 	p.hook("pray", 0, 16)
 	p.hook("offering_spot", 0, 9)
 	return _finish(p)

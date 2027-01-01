@@ -376,24 +376,40 @@ int soft_cover(vec2 xz, int own, out vec3 tone, out float meet) {
 		meet = trod(win) ? worn_by - 1.0 : smoothstep(0.05, 0.55, worn_by + (vnoise(q * 6.1 + 19.0) - 0.5) * 0.3);
 	}
 	f = f * f * (3.0 - 2.0 * f);
-	int row = look_home_only ? look_home_row : int(lk_texel(ivec2(floor((xz - look_rect.xy) / look_rect.z))).r * 255.0 + 0.5);
-	row = row < 0 || win == M_YARD ? look_def_row : row;
-	vec3 sum = vec3(0.0);
-	float of = 0.0;
-	float most = -1.0;
 	int state = 0;
+	float most = -1.0;
+	float w[4];
 	for (int k = 0; k < 4; k++) {
-		if (m[k] / 4 == win) {
-			float w = ((k & 1) == 1 ? f.x : 1.0 - f.x) * ((k >> 1) == 1 ? f.y : 1.0 - f.y) + 0.001;
-			sum += lk_pal(row, m[k]).rgb * w;
-			of += w;
-			if (w > most) {
-				most = w;
-				state = m[k] - win * 4;
-			}
+		w[k] = m[k] / 4 == win ? ((k & 1) == 1 ? f.x : 1.0 - f.x) * ((k >> 1) == 1 ? f.y : 1.0 - f.y) + 0.001 : 0.0;
+		if (w[k] > most) {
+			most = w[k];
+			state = m[k] - win * 4;
 		}
 	}
-	tone = sum / of / max(lk_pal(row, win * 4 + state).rgb, vec3(0.004));
+	// In the shades of the land there. Where lands meet, of each by its share: read from the nearest texel alone, the tone jumped along the
+	// texel's straight edge.
+	vec2 lg = (xz - look_rect.xy) / look_rect.z - 0.5;
+	ivec2 l0 = ivec2(floor(lg));
+	vec2 lf = fract(lg);
+	int row[4];
+	for (int k = 0; k < 4; k++) {
+		row[k] = look_home_only ? look_home_row : int(lk_texel(l0 + ivec2(k & 1, k >> 1)).r * 255.0 + 0.5);
+		row[k] = row[k] < 0 || win == M_YARD ? look_def_row : row[k];
+	}
+	bool same = row[0] == row[1] && row[0] == row[2] && row[0] == row[3];
+	tone = vec3(0.0);
+	for (int l = 0; l < (same ? 1 : 4); l++) {
+		vec3 sum = vec3(0.0);
+		float of = 0.0;
+		for (int k = 0; k < 4; k++) {
+			if (w[k] > 0.0) {
+				sum += lk_pal(row[l], m[k]).rgb * w[k];
+				of += w[k];
+			}
+		}
+		float by = same ? 1.0 : ((l & 1) == 1 ? lf.x : 1.0 - lf.x) * ((l >> 1) == 1 ? lf.y : 1.0 - lf.y);
+		tone += by * sum / of / max(lk_pal(row[l], win * 4 + state).rgb, vec3(0.004));
+	}
 	return win * 4 + state;
 }
 
@@ -1101,6 +1117,17 @@ void fragment() {
 			}
 			vec3 d = alb * (1.0 + (0.07 * t - 0.07) * mix(0.45, 1.0, turf));
 			d = mix(d, alb * vec3(0.80, 0.90, 0.78), pieces(v, 11.0, vec2(3.0, 2.0), 0.16, 77.0) * turf);
+			if (region_look) {
+				// Where turf is thin, and on the ground a place brings with it (nothing is planted there), earth shows its own grain: crumbs,
+				// dust swept together between them, short dry blades lying.
+				float thin = max(1.0 - turf, UV2.x > 63.5 ? 0.75 : 0.0) * (1.0 - white) * (1.0 - smoothstep(0.02, 0.08, px));
+				if (thin > 0.01) {
+					float crumbs = vnoise(v * 0.47 + 13.0) * 0.5 + h2(v + 29.0) * 0.5;
+					d *= 1.0 + (crumbs - 0.5) * 0.34 * thin;
+					d = mix(d, alb * vec3(1.16, 1.12, 0.92), pieces(v, 7.0, vec2(4.0, 1.0), 0.30, 131.0) * thin * 0.6);
+					d = mix(d, alb * vec3(0.74, 0.80, 0.66), pieces(v.yx + 5.0, 8.0, vec2(3.0, 1.0), 0.26, 57.0) * thin * 0.6);
+				}
+			}
 			alb = mix(alb, d, fade);
 		}
 		if (region_look && !far_ground && paved(mat)) {
