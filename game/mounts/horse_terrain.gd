@@ -261,7 +261,7 @@ func foot_y(x: float, z: float, swim_draft_m: float) -> float:
 ## Where a beast stands that is `half` metres long before and behind her middle: (the height under her middle, her pitch in rad, up is +),
 ## of the ground all along under her. A road climbs in steps of a quarter of a metre: asked under her middle alone each of them threw
 ## her and her rider up in a twentieth of a second. `h`: (x, z) -> height.
-const UNDER := 5                   # places, the third under her middle (known already where her height is asked)
+const UNDER := 7                   # places, the middle one under her middle (known already where her height is asked)
 const UNDER_FAR := 3               # ... of a beast nobody looks at from near
 const UNDER_MOST := 0.6            # m from the ground under her middle: a hole or a wall's top under one end is not where she stands
 const UNDER_STEEP := 0.58          # ... or what a slope of 30 degrees makes at that place, if it is more: a steep hill under her long stride at

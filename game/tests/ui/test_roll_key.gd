@@ -9,8 +9,11 @@ extends SceneTree
 
 const Host := preload("res://tests/ui/text_fit_host.gd")
 
+const HITCH_MOST_MS := 330     # half of the tap (30), the hitch (250) and three frames at 60 a second (50)
+
 var h: Host
 var v: LivingValley
+var took_ms := 0                # how long the last press really was: a busy machine adds frames of its own
 
 
 func _initialize() -> void:
@@ -74,6 +77,7 @@ func _press(secs: float, hitch := 0.0) -> int:
 	while Time.get_ticks_msec() - t0 < int(secs * 1000.0):
 		await process_frame
 	_key(KEY_SHIFT, false)
+	took_ms = Time.get_ticks_msec() - t0
 	return Engine.get_process_frames() - f0
 
 
@@ -109,10 +113,15 @@ func _rolls() -> void:
 	for walk: bool in [false, true]:
 		_key(KEY_W, walk)
 		await create_timer(0.3).timeout
-		var n3 := await _press(0.06, 0.25)
-		h.ok(await _rolled(0.6), "RL3 %s: a tap over a hitch of 250 ms rolls (%d frames)" % ["walking" if walk else "standing", n3])
+		var seen := await _tap_over_hitch("walking" if walk else "standing", walk)
+		h.ok(bool(seen["fit"]) and bool(seen["rolled"]), "RL3 %s: a tap over a hitch of 250 ms rolls %s" % ["walking" if walk else "standing", str(seen)])
 		_key(KEY_W, false)
 		await _rest()
+	PlayerController.planted_reads_late = true
+	var late := await _tap_over_hitch("planted", false)
+	PlayerController.planted_reads_late = false
+	h.ok(bool(late["fit"]) and not bool(late["rolled"]), "RL3 planted, the press measured to the frame that reads its end: the same tap is a run %s" % str(late))
+	await _rest()
 	_key(KEY_W, true)
 	var n4 := await _press(0.4, 0.25)
 	h.ok(not await _rolled(0.6), "RL3 held for 0.4 s with that hitch in it: a run, no roll (%d frames)" % n4)
@@ -129,3 +138,23 @@ func _rolls() -> void:
 	_key(KEY_ALT, false)
 	h.ok(not by_shift and await _rolled(0.6), "RL1 where the run is a switch, Alt rolls and Shift does not")
 	v.player_ctrl.input_binder.set_hold_toggle_mode(0, "sprint", false)
+
+
+## A tap of 0.06 s with a hitch of 250 ms inside it. A press proves something about that hitch only when the machine added no more
+## of its own: judged by its measured length and its frames alone (more than two, or the two-frame rule would answer), never by
+## what came of it. Every press is printed, the thrown-out ones too.
+func _tap_over_hitch(at: String, walk: bool) -> Dictionary:
+	var out := {}
+	for i in 8:
+		_key(KEY_W, walk)
+		await create_timer(0.3).timeout
+		var n := await _press(0.06, 0.25)
+		var ms := took_ms
+		out = {"press": i + 1, "ms": ms, "frames": n, "fit": ms >= 250 and ms <= HITCH_MOST_MS and n >= 3}
+		out["rolled"] = await _rolled(0.6)
+		print("  INFO RL3 %s: %s" % [at, str(out)])
+		if bool(out["fit"]):
+			break
+		_key(KEY_W, false)
+		await _rest()
+	return out
