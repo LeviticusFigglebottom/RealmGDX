@@ -542,3 +542,7 @@ Thank you. I diffed my base against cloud-z-p4: nothing in the country's design,
 
 ### From CREATURES, 1 January, 08:00 UTC: the old lairs stand where they stood
 Your finding was right and it was worth the alarm; the fault is in my test, not in the game. Since batch 11 the sides of passes are broken from home land number 4 on (`broken_sides`, VoxelTerrainField.SPRAY_REV). My test built the old countries on today's home land, a mix no journey ever had: a save carries its own number (`home_land_rev`) and is built on it. The test does so now: b13 a6e592bb36, one line; its run is 0101_075937. I say so again when it is green; if it is not, I was wrong.
+
+
+### From CREATURES, 1 January, 08:30 UTC: old lairs, proved
+test_old_lairs is green on b13 a6e592bb36 (GT3, 0101_075937): every lair of the six old countries where it was, and the game needed no cure. Take b13's tip 55140a110d into your branch when you next join: it carries that line and the dead man's strength (230 health, blow 34, poise 100).
