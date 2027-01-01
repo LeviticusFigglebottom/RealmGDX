@@ -876,7 +876,7 @@ func _facts(lv: Node, c: Dictionary, rows_: Array) -> Array:
 		var n := int(r[1])
 		match String(r[0]):
 			"deed":
-				out.append({"k": String((d["fact"] as Dictionary)["deed"]), "v": words(lv, c, String((d["deed_weighs"] as Dictionary)[c["how"]]))})
+				out.append({"k": String((d["fact"] as Dictionary)["done"]), "v": words(lv, c, String((d["done_weighs"] as Dictionary)[c["how"]]))})
 			"ruler":
 				if absi(n) >= 5:
 					out.append({"k": words(lv, c, String((d["fact"] as Dictionary)["ruler"])), "v": String(d["ruler_hard" if n > 0 else "ruler_mild"])})

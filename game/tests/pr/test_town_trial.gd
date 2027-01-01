@@ -13,6 +13,7 @@ extends "res://tests/pr/test_town_riot.gd"
 ##   TB8 told as his doing, once; and the one accused stands about, knows him, and thinks well or ill of him
 ##   -- only=home seed=94: the same in his own town, at the assize stone, spoken with its own people; nobody of theirs is called to stand before it
 ##   -- way=against: he promises the clerk to speak against them, and is paid when he has
+##   (seeds: for and against 15, fine 29, nothing 60)
 ##   -- way=fine: he pays the clerk before the day       -- way=nothing: he says yes and does not come: the Chronicle judges by its own weight, and he is told
 ##   godot --headless --path game --script res://tests/pr/test_town_trial.gd [-- only=pure|journey way=for|against|fine|nothing preset=dark_age seed=N years=50]   (exit = failures)
 

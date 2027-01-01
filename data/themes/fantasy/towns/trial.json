@@ -170,11 +170,11 @@
  },
  "sum_title": "What it hung on",
  "fact": {
-  "deed": "What was done",
+  "done": "What was done",
   "ruler": "{ruler}",
   "you": "You"
  },
- "deed_weighs": {
+ "done_weighs": {
   "unheard": "weighs against {him}",
   "cleared": "weighs against {him}, and a little more",
   "opened": "weighs heavily against {him}"

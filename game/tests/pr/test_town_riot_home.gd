@@ -5,4 +5,4 @@ extends "res://tests/pr/test_town_riot.gd"
 
 
 func _init() -> void:
-	opt.merge({"only": "home", "way": "stand", "preset": "daggerfall_classic", "seed": "44"}, true)
+	opt.merge({"only": "home", "way": "stand", "preset": "dark_age", "seed": "94"}, true)
