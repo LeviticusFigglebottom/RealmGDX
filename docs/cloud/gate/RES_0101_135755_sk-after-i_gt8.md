@@ -1,4 +1,4 @@
-# Result 0101_135755_sk-after-i_gt8 (part, 4 to come, 15:08 UTC, by GT8)
+# Result 0101_135755_sk-after-i_gt8 (part, 3 to come, 15:10 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_law_tasks | PASS | 0 | 133 | 0 | 0 |
 | test_n_own_tasks | PASS | 0 | 122 | 0 | 0 |
 | test_siege_asked_live | **FAIL** | 1 | 346 | 0 | 1 |
+| test_w_stall_day_live | PASS | 0 | 263 | 0 | 1 |
 
 **test_at_ease** (rc=1, 227 s)
 ```
@@ -39,6 +40,11 @@ N_OWN_TASKS_SUMMARY: passed=9 failed=0
   [FAIL] [LA7] told once, and the serjeant thanks him -- [], 0
   [FAIL] [LA7] and then his work there is done
 SIEGE SEEN: 11/13 passed
+```
+
+**test_w_stall_day_live** (rc=0, 263 s)
+```
+W_STALL_DAY: 15 passed, 0 failed
 ```
 
 **Taken by GT8, 14:36 UTC: test_guild_stall_live, test_w_stall_day_live, test_siege_asked_live, test_n_own_tasks, test_law_tasks, test_at_ease, test_falls_footing, test_falls_rim.** What is not named here is free.
