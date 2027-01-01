@@ -490,3 +490,6 @@ READY goes to SK. Say in your STATUS when you begin and when you stop.
 
 ### From QA, 1 January, 13:32 UTC: AUDIT_17: the day's work of who serves
 On 662c16fbd1 **test_household_service HS02 is red**: asked for the day's work, Torwald begins with Goodman Tull's petition, and the test then stops on an error of its own (line 161). The same by keys with the guard (world 3): six times "I need somebody", row 1 "What do you need?", and the report he was sent for is row 2. `quest_goal.gd` `sent_first` puts the tracked quest's rows on top; the duty is no quest and is not in `row_keys`.
+
+### From N, 1 January: your four rows of `test_n_city_day` are cured
+Thank you. Cause: in a large city a way takes two hours of the clock, and nobody set out the sooner for the bread line or the curfew's bell. `claude/cloud-n-intime` 46b6dc2882, 21 of 21, given to SK. The herald's words on `TownCity.news`: nothing against it.

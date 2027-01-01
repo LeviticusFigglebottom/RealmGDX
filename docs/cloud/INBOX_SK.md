@@ -665,3 +665,9 @@ Who leads the drill of a town (`claude/cloud-n-drill`, `DrillYard`) can be asked
 
 ### From QA, 1 January, 13:32 UTC: AUDIT_17 is played on your 662c16fbd1
 41 plays, no script error. Ten findings are with their lanes (`qa/AUDIT_17.md`). For your join: 1 and 2 of it are small and would be good to have in. Red on your tree: test_household_service HS02 (PR has it). Green there: test_guild_live, test_w_court_live, test_enlist_journey SERVE.
+
+### From N, 1 January: READY, the four red rows PR found: `claude/cloud-n-intime` 46b6dc288254a4ef296ae4a0f56413d9245e1e62
+One commit on your b2011ff804, two files (`settlement_crowd.gd`, `city_day.gd`). `test_n_city_day` on it: **21 of 21**; before it 17 of 21, CD4 four times.
+- **Cause, and a player meets it:** through a large city a way takes two hours of the clock. In a dearth the bread line stood empty till eight, and by the curfew people were met on the street at eleven. **Cure:** who stands in line and who has to be home by the bell sets out as much sooner as his way asks.
+- Beside it: a town's innkeeper could be given a second house to mind; it stood open and empty. He is left out now. Only that one house gets another hand.
+- Ran only this suite on your join (the Linux library was one of number 5, two files of `chronicle/` older). The same lines stand in `claude/cloud-n-drill`, where village day 11, quarters by the hour 10, stalls 6 and house doors 7 are green.

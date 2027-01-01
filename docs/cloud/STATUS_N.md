@@ -25,11 +25,13 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 - **The drill yard of every town:** who, when and where in `n/DRILL.md`. E beside the leader opens his talk, and he teaches what the yard's house teaches.
 - **Everybody at work has the tool and the motion of their trade** (41 kinds of house), the first hand at CT's anvil, counter or bench.
 - **The night's watch** goes two and two, one with a lantern, one with a spear. **A town's children play** beside their places; they stood like the grown.
+- **READY, to SK: `claude/cloud-n-intime` `46b6dc288254a4ef296ae4a0f56413d9245e1e62`**, on `cloud-sk-after` b2011ff804: the next line's two cures alone. `test_n_city_day` there 21 of 21, before it 17 (PR's four rows).
 - **Cured, and older:** in a large city the bread line stood empty till eight and people were met on the street hours after the curfew's bell (their way takes two hours of the clock); an innkeeper was given a second house to mind, which stood open and empty.
 | Ran here, headless | Rows |
 | --- | --- |
 | `test_n_drill` (new): free_cities, shattered_provinces, daggerfall_classic, two towns each; four planted faults | 12, 12, 12 |
-| `test_n_drill_e2e` (new), from New Journey, by keys, one town; its newest state, two towns and the planted fault, is running | 6 |
+| `test_n_drill_e2e` (new), from New Journey, by keys: free_cities, a city and a town; the city whole, the town's last row and the planted fault are running | 10 so far |
+| house doors | 7 |
 | `test_n_city_day` (on the untouched base 17 of 21) | 24 |
 | stalls; village day; quarters by the hour; SK's schools, the yard | 6, 11, 10, 7 |
 | the crowd's tick beside the yard: 0.99 ms with the drill, 0.82 without (21 drawn without it, 27 with) | |
