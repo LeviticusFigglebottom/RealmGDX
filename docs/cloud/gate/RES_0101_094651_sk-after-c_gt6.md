@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-c_gt6 (part, 2 to come, by GT6)
+# Result 0101_094651_sk-after-c_gt6 (part, 3 to come, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **17 pass, 5 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **18 pass, 5 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
@@ -68,6 +68,7 @@ A frame of 150 ms and more, headless, with nothing drawn. Where it goes is looke
 | test_gt6_recall (what_holds_the_card) | f6866677 | pass | 223 | 4.5 | 0 |
 | test_siege_town (he_wakes_at_15_again) | 64174805 | **FAIL** rc=1 | 1202 | 5.7 | 0 |
 | test_war_recall (he_wakes_at_15_again) | 64174805 | pass | 313 | 4.8 | 0 |
+| test_gt6_siege (waits_longer_15h) | f6866677 | pass | 540 | 5.5 | 0 |
 
 **test_told_in_play** @ 64174805 (rc=1, 165 s)
 ```
@@ -133,4 +134,12 @@ GT6 before hour 1 | tick 960 | busy true modal true [pause false overlay false s
 FAIL [TOWN] MESSENGER: a runner from the host finds the ruler, and his own mouth tells the battle  (prompt '', from (inf, inf, inf), state '', The Sunken Flagon /  / Leave /  / The rooms are made up for the night and let from 18:00. It is 13:34. You can sit in the common room, or wait anywhere with the rest key. / Time / 13:34 / Your purse / 3997 /  /  / 1. Sit an hour in the common room / 2. Sit in  | told ["declared@901", "marched@480", "warning@540", "battle@780"], word { "text": "News of the battle: the host of the Principality of Fenothas was beaten by the Empire of Bramaemere. Ours now 0
 FAIL [TOWN] MESSENGER: heard once; then the board has it  ([])
 FAIL [RING] the besieger's own envoy is let in, and is heard  (prompt '', set out 42 m off, alone true, opened by itself false, card '', state 'coming', pending ["terms"]; from (-16.11003, 2.004804, -63.30039), their camp (76.5, 1.985026, -22.5))
+```
+
+test_gt6_siege (waits_longer_15h) @ f6866677, lines asked for:
+```
+GT6 TOWN after 0.0 s, 2 frames: state 'coming' at (-52.62516, 1.588268, 10.30237), he at (-20.6, 3.1, -21.6), game minute 780, pending ["terms"], open nothing
+GT6 TOWN after 9.2 s, 600 frames: state 'coming' at (-32.60263, 2.5, -10.82433), he at (-20.6, 3.1, -21.6), game minute 780, pending ["terms"], open nothing
+GT6 TOWN after 15.9 s, 940 frames: state 'here' at (-21.99842, 3.0, -20.38871), he at (-20.6, 3.1, -21.6), game minute 780, pending ["terms"], open nothing
+GT6 terms heard true after 40.4 s, 2068 frames (the test allows 120 s)
 ```
