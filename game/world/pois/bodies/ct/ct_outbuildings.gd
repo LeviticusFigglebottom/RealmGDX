@@ -6,6 +6,7 @@ extends RefCounted
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
 const S := PoiCanvas.S
+const SEEN := &"ct_outbuildings"      # what the yard kit set down and the way it looks, for whoever asks (the test): [{what, x, z, looks}]
 ## What a lean-to is for, by the kind of place it stands at.
 const WORK := {"shepherd_hut": "lambing", "witch_hut": "herbs", "lighthouse": "oil", "nomad_camp": "saddles", "leper_colony": "spades",
 	"hermit_cottage": "apples", "windmill": "sacks", "woodcutters_camp": "saws", "hunting_lodge": "saddles"}
@@ -42,12 +43,19 @@ class Frame:
 	func cut(a0: int, y0: int, b0: int, a1: int, y1: int, b1: int) -> void:
 		box_id(0, a0, y0, b0, a1, y1, b1)
 
-	## Another shade than the last one: of `role`, and now and then of wood gone grey.
-	func other(role: String, n: int, grey := 0.0) -> int:
+	## Another shade than the last one and, where there is a choice, than what it lies on: of `role`, and now and then of wood gone grey.
+	func other(role: String, n: int, grey := 0.0, under := PackedInt32Array()) -> int:
 		var of := c.ids("deadwood" if h(n, 3, 7) < grey else role)
 		var q := mini(int(h(n, 5, 9) * of.size()), of.size() - 1)
-		if of[q] == last:
-			q = (q + 1) % of.size()
+		var best := q
+		var least := 999
+		for t in of.size():
+			var at := (q + t) % of.size()
+			var hit := under.count(of[at]) + (500 if of[at] == last else 0)
+			if hit < least:
+				least = hit
+				best = at
+		q = best
 		last = of[q]
 		return last
 
@@ -98,13 +106,15 @@ static func boards(f: Frame, side: bool, from: int, to: int, at: int, y0: int, y
 		n += 1
 
 
-## A roof from (b0, y0) to (b1, y1), laid from its low edge up, each course over the one before: "boards" or "bark" in lengths, "sod"
-## in clumps; stones and a pole hold it down. (Straw on so flat a roof is one yellow lid, and rots.)
+## A roof from (b0, y0) to (b1, y1), laid from its low edge up, each course over the one before: "boards" or "bark" in lengths; stones
+## or a pole hold it down. (Straw on so flat a roof is one yellow lid, and rots; sod counts as ground, and the trodden way is laid on it.)
 static func lapped(f: Frame, a0: int, a1: int, b0: int, y0: int, b1: int, y1: int, stuff: String, old := false) -> void:
-	var deep := 3 if stuff in ["boards", "bark"] else 4
-	var role: String = {"boards": "plank", "bark": "bark", "sod": "ground"}[stuff]
+	var deep := 3
+	var role := "plank" if stuff == "boards" else "bark"
 	var n := ceili(float(absi(b1 - b0) + 1) / float(deep))
 	var way := signi(b1 - b0)
+	var below := PackedInt32Array()                      # what lies under each step of the course before
+	below.resize(a1 - a0 + 2)
 	for q in n:
 		var lo := b0 + way * q * deep
 		var hi := b0 + way * mini(q * deep + deep - 1, absi(b1 - b0))
@@ -112,16 +122,14 @@ static func lapped(f: Frame, a0: int, a1: int, b0: int, y0: int, b1: int, y1: in
 		var a := a0 - 1
 		while a <= a1:
 			var key := q * 41 + a * 3 + 900
-			var e := mini(a + (4 if deep == 4 else 6) + int(f.h(key, 1) * 4.0), a1)
+			var e := mini(a + 6 + int(f.h(key, 1) * 4.0), a1)
 			if a1 - e < 3:
 				e = a1
-			var id_v := f.other(role, key, 0.3 if stuff == "boards" else (0.12 if stuff != "sod" else 0.0))
-			if stuff == "sod" and f.h(key, 3) < 0.3:
-				id_v = f.other("moss", key)
+			var id_v := f.other(role, key, 0.3 if stuff == "boards" else 0.12, below.slice(a - a0 + 1, e - a0 + 2))
+			for i in range(a, e + 1):
+				below[i - a0 + 1] = id_v
 			if not (old and f.h(key, 8) < 0.14):
 				f.box_id(id_v, maxi(a, a0), y, lo, e, y + 1, hi)
-				if q == 0 and deep == 4 and f.h(key, 5) < 0.5:               # a ragged eave
-					f.box_id(id_v, maxi(a, a0), y - 1, lo, mini(a + 1, a1), y - 1, lo)
 			a = e + 1
 	# what holds it: two poles along it, and stones in its lower half
 	var mid := (b0 + b1) / 2
@@ -136,13 +144,9 @@ static func lapped(f: Frame, a0: int, a1: int, b0: int, y0: int, b1: int, y1: in
 			f.box("stone", sa, top, sb, sa + 1 + int(f.h(s, 23) * 2.0), top, sb + way)
 
 
-## What a small roof is laid with among these people and on this ground.
+## What a small roof is laid with among these people.
 static func stuff_of(f: Frame) -> String:
-	var own := String(f.c.g("roof"))
-	var r := f.h(1, 77)
-	if own in ["turf", "sod"]:
-		return "sod" if r < 0.6 else "bark"
-	return "boards" if r < 0.7 else "bark"
+	return "boards" if f.h(1, 77) < (0.35 if String(f.c.g("roof")) in ["turf", "palmthatch", "reed"] else 0.7) else "bark"
 
 
 # ------------------------------------------------------------------ the buildings

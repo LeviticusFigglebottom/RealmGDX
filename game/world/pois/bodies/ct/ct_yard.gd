@@ -13,6 +13,9 @@ const FOOT := {"woodpile": [11, 5], "well": [9, 8], "hayrick": [9, 9], "rack": [
 	"coop": [9, 8], "boulder": [8, 8], "stump": [6, 6], "privy": [7, 7], "butt": [4, 4], "pole": [3, 3], "thorn": [6, 6], "bed": [12, 7],
 	"hurdles": [9, 4], "boat": [18, 7], "wreck": [15, 9], "cairn": [7, 7], "fence": [22, 2], "corner": [13, 13], "bench": [9, 4], "shed": [13, 10],
 	"pit": [9, 9], "stones": [12, 5], "crowpole": [4, 4], "trough": [11, 4], "oven": [8, 8], "graves": [14, 9]}
+## ... and of those that are carved and not drawn in voxels, what of it is really full
+const CARVED := {"woodpile": [11, 5], "hayrick": [8, 8]}
+const CARVED_AT := &"ct_yard_carved"
 const HOMELY: Array[String] = ["woodpile", "well", "hayrick", "rack", "hives", "line", "grindstone", "coop", "boulder", "stump", "privy", "butt", "thorn", "bed", "shed", "bench", "trough", "oven"]
 const LONELY: Array[String] = ["boulder", "thorn", "cairn", "fence", "wreck", "stump", "corner", "stones", "crowpole", "pit", "bench", "graves"]
 
@@ -38,6 +41,11 @@ static func about(c: PoiCanvas, spec: Dictionary, n: int, pool: Array) -> Array:
 			if keep.any(func(k: Rect2) -> bool: return k.intersects(r)) or not empty(c, r):
 				continue
 			_draw(c, what, x, z, turn, spec)
+			if CARVED.has(what):                         # no voxel of it stands there yet: nothing else may
+				var half: Array = CARVED[what]
+				var cr := Rect2(x - int(half[1 if turn else 0]), z - int(half[0 if turn else 1]), int(half[1 if turn else 0]) * 2, int(half[0 if turn else 1]) * 2)
+				c.set_meta(CARVED_AT, (c.get_meta(CARVED_AT, []) as Array) + [cr])
+				keep.append(cr)
 			out.append(what)
 			break
 	return out
@@ -72,9 +80,9 @@ static func beside(spec: Dictionary, at: Vector2i, a: int, b: int, off := 5, asi
 	return Vector2i(int(p.x), int(p.y))
 
 
-## The ground he walks: strips from the spot to what is done here, along the way in, round each person.
+## The ground he walks, and what is carved there already: strips from the spot to what is done here, along the way in, round each person.
 static func ways(c: PoiCanvas, spec: Dictionary) -> Array:
-	var out: Array = []
+	var out: Array = (c.get_meta(CARVED_AT, []) as Array).duplicate()
 	var sp := PoiBody.spot_of(String(spec["kind"])) * 8.0
 	_strip(out, Vector2(sp.x, c.half.y * 8.0 + 8.0), sp)
 	var last := sp
@@ -121,6 +129,8 @@ static func _draw(c: PoiCanvas, what: String, x: int, z: int, t: bool, spec: Dic
 	var old := float(spec.get("wear", 0.0)) > 0.6
 	# the open side of a small building looks at him who comes: to the front, or from a side toward the spot
 	var to := -1 if t and PoiBody.spot_of(String(spec["kind"])).x * 8.0 < x else 1
+	if what in ["shed", "privy", "coop", "oven", "hayrick"]:
+		c.set_meta(Out.SEEN, (c.get_meta(Out.SEEN, []) as Array) + [{"what": what, "x": x, "z": z, "looks": Vector2(to, 0) if t else Vector2(0, to)}])
 	match what:
 		"woodpile":
 			Out.woodpile(c, x, z, t, c.rint(4, 9), old)
