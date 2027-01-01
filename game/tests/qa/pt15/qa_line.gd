@@ -23,7 +23,11 @@ func _run() -> void:
 	if hale:
 		physics_frame.connect(func() -> void:          # HARNESS: he does not fall, so that the whole of the line is seen
 			if p != null and p.v != null and is_instance_valid(p.v) and p.v.player_actor != null and not p.v.player_actor.is_down():
-				p.v.player_actor.vitals.hp = maxf(p.v.player_actor.vitals.hp, 70.0))
+				p.v.player_actor.vitals.hp = maxf(p.v.player_actor.vitals.hp, 70.0)
+				for bid: String in ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman"]:          # and the three on the crag fall of a blow or two
+					var b: Dictionary = p.v.combat_encounters._targets_by_id.get(bid, {})
+					if not b.is_empty() and float(b.get("hp", 0.0)) > 14.0:
+						b["hp"] = 14.0)
 	process_frame.connect(func() -> void:          # HARNESS: the yard as a window has it (qa_first2h)
 		if p != null and p.v != null and is_instance_valid(p.v) and p.v.combat_encounters != null and not bool(p.v.combat_encounters.visuals_built):
 			p.v.combat_encounters.visuals_built = true)
@@ -72,6 +76,8 @@ func _run() -> void:
 		if p.v._is_any_modal_open() or p.goal() != g:
 			continue
 		var f := p.nearest_foe(26.0)
+		if not f.is_empty() and hale and p.v.player_actor.global_position.distance_to(f.pos) > 9.0:
+			f = {}
 		if creep and p.hud_prompt() != "":
 			f = {}
 		if empty_rounds >= 2:                       # two rounds and no blow landed (an archer who keeps away): he goes on with what he came for
@@ -96,9 +102,11 @@ func _run() -> void:
 			continue
 		var pr := p.hud_prompt()
 		say("there %s, %s from the mark; the words '%s'" % [there, ("%.1f m" % p.v.player_actor.global_position.distance_to(goal_at())) if goal_at() != Vector3.INF else "?", pr])
-		if pr == "" or int(tries[g]) > 2:
+		if not fits(pr, g) and goal_at() != Vector3.INF and int(tries[g]) <= 6:
 			if await sense(g):
 				continue
+			if await around(g):
+				pr = p.hud_prompt()
 		if p.hud_prompt() == "":
 			await p.idle(2.0)
 			continue
@@ -120,6 +128,32 @@ func hands(t: String) -> void:
 	var f := p.nearest_foe(40.0)
 	print("[hands] %s | %s | in hand '%s' (%s), arms put away %s, crouched %s, stamina %d | the last swing %s | nearest %s %s at %s, he at %s | the bout with Aldric %s" % [t, p.clock_str(), ih.display_name if ih != null else "nothing", p.v._active_archetype(), a.rig.stowed, a.get(&"crouching"), roundi(a.vitals.stamina),
 		str(p.v.last_melee_swing).left(330), f.get("name", "nobody"), f.get("state", ""), str((f.get("pos", Vector3.ZERO) as Vector3).snappedf(0.1)), str(a.global_position.snappedf(0.1)), str((p.v.combat_encounters.get_target_status("duelist_ser_aldric") as Dictionary).get("spar_active", "?"))])
+
+
+## Do the words of the key belong to the goal line?
+func fits(pr: String, g: String) -> bool:
+	for w: String in g.to_lower().replace(".", "").replace("'", " ").split(" "):
+		if w.length() > 4 and not ["about", "there", "morning", "sunken", "watchtower", "belorgard"].has(w) and pr.to_lower().contains(w):
+			return true
+	return false
+
+
+## The words at the mark are another thing's: he goes round it, looking at it, till they are the goal's.
+func around(g: String) -> bool:
+	var at := goal_at()
+	if in_hall() or p.v._in_dungeon and at == Vector3.INF:
+		return false
+	for k in 8:
+		var q := at + Vector3(cos(k * PI / 4.0), 0, sin(k * PI / 4.0)) * 3.4
+		await p.walk_keys(q, 0.8, 4.0)
+		if p.v._is_any_modal_open() or p.goal() != g:
+			return false
+		p.look_at(at)
+		await p.idle(0.4)
+		if fits(p.hud_prompt(), g):
+			print("[round] %s | '%s': from %s the words are '%s'" % [p.clock_str(), g, str(p.v.player_actor.global_position.snappedf(0.1)), p.hud_prompt()])
+			return true
+	return false
 
 
 var hale := false
@@ -177,6 +211,25 @@ func sense(g: String) -> bool:
 			await answer_("E on 'Rest at the tavern'")
 			return true
 		say("inside: %d people; %s" % [guests().size(), fire()])
+		return true
+	if g.containsn("wagon") and ResourceLoader.exists("res://scenes/valley/valley_wagon.gd") and h.distance_to(ValleyWagon.of(p.v).spot(p.v)) < 30.0 and int(sensed.get(g + "eyes", 0)) < 3:
+		sensed[g + "eyes"] = int(sensed.get(g + "eyes", 0)) + 1
+		var wa := ValleyWagon.of(p.v).spot(p.v)
+		print("[guess] %s | '%s' | the mark is %.1f m from the wagon, which he sees; he goes to it" % [p.clock_str(), g, goal_at().distance_to(wa) if goal_at() != Vector3.INF else -1.0])
+		if h.distance_to(wa) > 3.5:                                     # round the camp by its open west side
+			for w2: Vector3 in [Vector3(-50, 0, 170), Vector3(-49, 0, 178)]:
+				await p.walk_keys(w2, 1.0, 8.0)
+		for k in 8:
+			await p.walk_keys(wa + Vector3(cos(k * PI / 4.0), 0, sin(k * PI / 4.0)) * 2.3, 0.7, 6.0)
+			p.look_at(wa)
+			await p.idle(0.4)
+			if fits(p.hud_prompt(), "wagon"):
+				break
+		say("by the wagon: '%s'" % p.hud_prompt())
+		if fits(p.hud_prompt(), "wagon"):
+			await p.key("E")
+			await p.idle(1.6)
+			await answer_("E on the wagon")
 		return true
 	for a: Dictionary in folk_all():
 		var nm := String(a.get("name", ""))
@@ -303,7 +356,14 @@ func go_there() -> bool:
 		if h2.z < 100.0 and at.distance_to(Vector3(-42, 20.5, 172)) < 20.0:
 			for w1: Vector3 in [Vector3(-11, 0, 108), Vector3(-32, 0, 155)]:
 				await p.go(w1, 2.5, true)
-		await super.follow(1.4)
+		if at.z > 130.0 and at.z < 140.0 and absf(h2.y - at.y) > 3.0 and h2.distance_to(at) < 90.0:      # down from the crag he would stand on the barrow's roof: round by the road below
+			for w3: Vector3 in [Vector3(-32, 0, 150), Vector3(-26, 0, 122), Vector3(-13, 0, 116)]:
+				await p.go(w3, 2.5, true)
+		await super.follow(3.4)
+		if goal_at() != Vector3.INF and not p.v._is_any_modal_open():
+			await p.walk_keys(goal_at(), 1.3, 3.0)                    # (the mark may stand in the middle of a thing)
+			p.look_at(goal_at() if goal_at() != Vector3.INF else at)
+			await p.idle(0.4)
 	return goal_at() != Vector3.INF and p.v.player_actor.global_position.distance_to(goal_at()) < 4.0
 
 
