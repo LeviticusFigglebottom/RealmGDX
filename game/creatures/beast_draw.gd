@@ -90,6 +90,8 @@ static func clip_for(species: String, b: Dictionary, speed: float, side := 0.0) 
 			return ["howl" if String(b.get("frame", "")) == "howl" else "alert", -1.0, 0.2]
 	if speed > 3.2:
 		return ["run", -1.0, 0.15]
+	if speed <= 0.1 and not bool(b.get("aggro", false)) and String(b.get("wary", "")) in ["look", "back"]:      # by day: it has seen him, and lets him know
+		return ["howl" if String(b.get("wary_says", "")) == "howl" else "alert", -1.0, 0.2]
 	if bool(b.get("aggro", false)) and String(b["state"]) == "circle":
 		if absf(side) < 0.35:
 			return ["prowl", -1.0, 0.25]

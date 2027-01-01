@@ -1,0 +1,241 @@
+{
+ "doc": "What a place is about: one thing he does with his hands, taught, tried, mastered and used on its lord. `made`: the hand-laid place that has it; empty: an idea on paper, no riddle pieces yet. Two places near each other never share one.",
+ "schema_version": 1,
+ "ideas": {
+  "bearers_fire": {
+   "hands": "fire",
+   "does": "He carries fire from bowl to bowl, the smallest bearer first.",
+   "kinds": [
+    "barrow",
+    "crypt"
+   ],
+   "lesson": "Two bowls under two stone bearers",
+   "trial": "Four, and the bridge between them turns",
+   "mastery": "A wind lies over two of the bowls",
+   "lord": "The king throws his arm before his face while the bowls burn",
+   "made": "last_procession"
+  },
+  "sun_on_the_steps": {
+   "hands": "light",
+   "does": "He turns polished discs and sends the day down into the dark.",
+   "kinds": [
+    "ziggurat",
+    "sunken_temple",
+    "spire"
+   ],
+   "lesson": "One disc, one door that opens to light",
+   "trial": "The beam must miss a sleeper it would wake",
+   "mastery": "The beam moves with a stair that he turns",
+   "lord": "The lord stands behind his shadow; the light takes it from him",
+   "made": ""
+  },
+  "pumps": {
+   "hands": "water",
+   "does": "He lets rooms run full and dry, and floats or wades where he walked.",
+   "kinds": [
+    "sewer",
+    "flooded_depth",
+    "sunken_temple"
+   ],
+   "lesson": "A wheel drops the water off a stair",
+   "trial": "A raft rises to a high door when the hall is filled",
+   "mastery": "Two pools and one body of water: filling one drains the other",
+   "lord": "The lord is quick in deep water and slow in shallow",
+   "made": ""
+  },
+  "one_weight": {
+   "hands": "weight",
+   "does": "He puts things on plates and hooks; his own body is a weight too.",
+   "kinds": [
+    "delve_hold",
+    "vault_library",
+    "catacomb"
+   ],
+   "lesson": "A stone on a plate holds a gate",
+   "trial": "He stands in the pan himself to lift the other",
+   "mastery": "A chain of pans, each letting the next go",
+   "lord": "The lord's hall tips on its pin; whoever stands heavy is thrown",
+   "made": ""
+  },
+  "ore_lift": {
+   "hands": "the lift",
+   "does": "He sends one cage up and down past all floors and rides it.",
+   "kinds": [
+    "mine",
+    "delve_hold"
+   ],
+   "lesson": "Call the cage, ride one floor",
+   "trial": "Send it loaded so its twin comes up",
+   "mastery": "Leave it between floors and step off at the hidden drift",
+   "lord": "The cage's chain goes through the lord's hall and can be let go over it",
+   "made": ""
+  },
+  "answering_note": {
+   "hands": "sound",
+   "does": "He strikes stones and bells, and what is of one note answers.",
+   "kinds": [
+    "geode",
+    "fey_hollow",
+    "cult_shrine"
+   ],
+   "lesson": "Strike one crystal, its twin opens",
+   "trial": "A note carries through a wall to a door he cannot reach",
+   "mastery": "Three voices, and one that must keep still",
+   "lord": "The lord's own cry is answered: its armour cracks at that note",
+   "made": ""
+  },
+  "open_shutters": {
+   "hands": "wind",
+   "does": "He opens and shuts vents: the wind bears, blows out and carries scent.",
+   "kinds": [
+    "dragon_roost",
+    "spire",
+    "lair"
+   ],
+   "lesson": "A shutter turns a vane, the vane a door",
+   "trial": "The up-draught carries him over a gap",
+   "mastery": "Smoke is led to where the sleepers lie",
+   "lord": "The lord cannot fly while the shutters stand open",
+   "made": ""
+  },
+  "ropes": {
+   "hands": "rope",
+   "does": "He cuts, hooks and swings; what hangs falls, what is tied opens.",
+   "kinds": [
+    "smugglers_cove",
+    "ruin_hideout",
+    "siege_tunnel"
+   ],
+   "lesson": "Cut one rope, a net of kegs comes down as steps",
+   "trial": "Swing over the slip",
+   "mastery": "Which of three ropes holds the boat: he follows it with his eyes",
+   "lord": "The lord fights under his own hoisted cargo",
+   "made": ""
+  },
+  "ice_floor": {
+   "hands": "cold",
+   "does": "He freezes and thaws: water bears him, ice slides what he pushes.",
+   "kinds": [
+    "ice_cavern",
+    "flooded_depth"
+   ],
+   "lesson": "A cold stone dropped in a pool makes a floor",
+   "trial": "Push a block that slides till something stops it",
+   "mastery": "Thaw only the one pillar that holds",
+   "lord": "The lord breaks through where the ice has been warmed",
+   "made": ""
+  },
+  "lamp_moss": {
+   "hands": "growth",
+   "does": "He wakes roots and moss with light or water; they climb, lift and choke.",
+   "kinds": [
+    "fey_hollow",
+    "blight",
+    "cave"
+   ],
+   "lesson": "Water a root, it climbs to a ladder",
+   "trial": "A plant that shuts at his torch: he goes by in the dark",
+   "mastery": "Grow one to hold open what another closes",
+   "lord": "The lord feeds on the roots; each cut or burnt one weakens it",
+   "made": ""
+  },
+  "cooling_lava": {
+   "hands": "heat",
+   "does": "He turns the stream of fire and walks on what has cooled.",
+   "kinds": [
+    "lava_depth",
+    "delve_hold"
+   ],
+   "lesson": "A gate shut, a crust to walk on",
+   "trial": "The crust holds for a short time only",
+   "mastery": "Fire led under a cistern lifts a stone with its steam",
+   "lord": "The lord glows and is soft just after the stream has touched him",
+   "made": ""
+  },
+  "bait": {
+   "hands": "scent",
+   "does": "He carries meat and smoke; beasts go where they lead.",
+   "kinds": [
+    "beast_nest",
+    "lair",
+    "warren"
+   ],
+   "lesson": "Meat thrown, the beast leaves the door",
+   "trial": "A beast led onto the plate that he cannot leave",
+   "mastery": "Two packs led to each other",
+   "lord": "The mother goes for the scent before she goes for him",
+   "made": ""
+  },
+  "eggs_asleep": {
+   "hands": "stillness",
+   "does": "He goes by gait and pace: what sleeps hears weight, not sight.",
+   "kinds": [
+    "insect_hive",
+    "warren",
+    "catacomb"
+   ],
+   "lesson": "A floor of husks, a soft way beside it",
+   "trial": "A noise made elsewhere draws them off",
+   "mastery": "A room he must cross while the hive breathes in",
+   "lord": "The queen is blind; she strikes where the last sound was",
+   "made": ""
+  },
+  "cells": {
+   "hands": "keys and bars",
+   "does": "He works the prison's own gates: what he opens for himself he opens for others.",
+   "kinds": [
+    "oubliette",
+    "siege_tunnel",
+    "sewer"
+   ],
+   "lesson": "One lever, two gates, one opens as one shuts",
+   "trial": "A foe shut in with its own gate",
+   "mastery": "A prisoner who goes with him needs the other way",
+   "lord": "The gaoler can be shut in his own cell for a time",
+   "made": ""
+  },
+  "mirror_house": {
+   "hands": "the double",
+   "does": "The house has a twin behind the glass; what he moves here moves there.",
+   "kinds": [
+    "haunted_manor",
+    "vault_library"
+   ],
+   "lesson": "A chair moved here clears a door there",
+   "trial": "The way is open only in the glass",
+   "mastery": "He stands in both rooms at once, with his own reflection on a plate",
+   "lord": "The lord is wounded only by what is done to its reflection",
+   "made": ""
+  },
+  "undermining": {
+   "hands": "digging and props",
+   "does": "He knocks out props and breaks thin walls; the roof is a tool.",
+   "kinds": [
+    "siege_tunnel",
+    "mine",
+    "cave",
+    "ruin_hideout"
+   ],
+   "lesson": "One prop out, a heap to climb on",
+   "trial": "A fall that shuts out who follows him",
+   "mastery": "Which prop bears: dust runs from it",
+   "lord": "The lord is brought under the bad roof",
+   "made": ""
+  },
+  "shadows": {
+   "hands": "dark",
+   "does": "He puts lights out: some things stand only in the dark.",
+   "kinds": [
+    "cult_shrine",
+    "crypt",
+    "haunted_manor",
+    "oubliette"
+   ],
+   "lesson": "A lamp out, a stair stands there",
+   "trial": "Light and dark by turns to cross a floor",
+   "mastery": "Carry a hooded lamp through a room of both",
+   "lord": "The lord is there only while no more than one lamp burns",
+   "made": ""
+  }
+ }
+}

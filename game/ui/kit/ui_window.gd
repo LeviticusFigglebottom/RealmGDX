@@ -10,7 +10,8 @@ extends Control
 ##   win.set_tabs([{id = "display", text = "Display"}], "display")
 ##   win.content().add_child(my_page)
 ##
-## Per-surface instance; no singletons. It never writes Input.mouse_mode.
+## Per-surface instance; no singletons. It never writes Input.mouse_mode: while it shows, the
+## cursor's one owner frees it (MouseCaptureOwner.PAGES).
 
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
@@ -55,6 +56,10 @@ var reserve_subtitle: bool = false
 ## a row of links never cuts the title short.
 var extra_below: bool = false
 
+## The size of the window whose tabs' place this one keeps when it is laid out larger, so that a tab stays under the hand that chose it; ZERO:
+## the tabs go with the window.
+var tabs_as := Vector2.ZERO
+
 var scrim: ColorRect
 var panel: PanelContainer
 var title_label: Label
@@ -66,6 +71,8 @@ var tab_row: HBoxContainer
 var footer_row: Container
 var _tab_rod: Panel
 var _tab_box: VBoxContainer
+var _tab_gap: Control
+var _tab_margin: MarginContainer
 var _content: VBoxContainer
 var _tabs: Array = []
 var _active_tab: String = ""
@@ -83,6 +90,7 @@ func configure(opts: Dictionary) -> void:
 
 
 func _ready() -> void:
+	add_to_group(MouseCaptureOwner.PAGES)      # while it shows the cursor is free
 	_build()
 
 
@@ -175,6 +183,10 @@ func _build() -> void:
 	_tab_box.add_theme_constant_override(&"separation", -4)
 	_tab_box.visible = false
 	col.add_child(_tab_box)
+	_tab_gap = Control.new()
+	_tab_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tab_gap.visible = false
+	_tab_box.add_child(_tab_gap)
 	_tab_rod = Panel.new()
 	_tab_rod.name = "TabRod"
 	_tab_rod.custom_minimum_size = Vector2(0, 14)
@@ -184,6 +196,7 @@ func _build() -> void:
 	tab_row.name = "TabRow"
 	tab_row.add_theme_constant_override(&"separation", 6)
 	var tab_margin := MarginContainer.new()
+	_tab_margin = tab_margin
 	tab_margin.add_theme_constant_override(&"margin_left", 18)
 	tab_margin.add_theme_constant_override(&"margin_right", 18)
 	# Larger text: a tab is never narrower than its longest word; when the row is then wider than the window it
@@ -396,6 +409,11 @@ func _layout() -> void:
 		panel.minimum_size_changed.connect(_queue_layout)
 	if fit_height:
 		sz.y = minf(sz.y, ceilf(panel.get_combined_minimum_size().y))
+	var more := ((sz - tabs_as.min(area.size)) * 0.5).max(Vector2.ZERO).round() if tabs_as != Vector2.ZERO else Vector2.ZERO
+	_tab_gap.visible = more.y > 0.0
+	_tab_gap.custom_minimum_size.y = more.y + 4.0          # (the box draws its parts 4 together)
+	for side: StringName in [&"margin_left", &"margin_right"]:
+		_tab_margin.add_theme_constant_override(side, 18 + int(more.x))
 	var pos := area.position + (area.size - sz) * 0.5
 	# On a screen wider than 16:9 a docked window stands at the edge of the middle frame, beside the HUD, not at the far
 	# side of the glass where a player has to turn the head to read it.
@@ -404,6 +422,13 @@ func _layout() -> void:
 		pos.x = mid.position.x
 	elif dock == DOCK_RIGHT:
 		pos.x = mid.end.x - sz.x
+	elif dock == DOCK_RIGHT_OF:
+		# Large text beside the pause column on a small canvas: the window needs more than is left of the screen. It
+		# goes over the column then, not off the far edge, where its Back and every switch stood out of the mouse's reach.
+		var needs := minf(panel.get_combined_minimum_size().x, safe.size.x)
+		if needs > sz.x and not planted_off_edge:
+			sz.x = needs
+			pos.x = safe.end.x - needs
 	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	panel.position = pos.round()
 	panel.size = sz.round()
@@ -414,6 +439,8 @@ func _layout() -> void:
 
 ## Where and how large _layout meant the window to be.
 var _laid := Rect2()
+## Tests only (test_mouse_business.gd): a window wider than its room runs off the screen, as it did.
+static var planted_off_edge := false
 var _shrink_queued := false
 
 

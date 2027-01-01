@@ -233,12 +233,29 @@ func handle(tl: Object, lv: Node, biz: Dictionary, act: Dictionary, _ctx: Dictio
 func after_act(tl: Object, lv: Node, biz: Dictionary, act: Dictionary, role: String, won: Variant) -> String:
 	if not (won is bool) or bool(won) or not (role == "thief" or bool(act.get("cheat", false))):
 		return ""
+	return _strike(lv, String(biz["sid"]), trades_of(tl, lv, biz))
+
+
+## Seen lifting something from a stall in the square of the town `sid` (ValleyLawTowns.steal_from_stall): the guilds of what lies on it,
+## where they have a hall there, mind it as in a house of theirs. It stands in his journal too: the watch has more to say just then.
+func stall_robbed(tl: Object, lv: Node, sid: String, goods: Array) -> String:
+	var ts: Array = halls(tl, lv, sid).values().filter(func(t: Variant) -> bool:
+		return (((cfg().get("trades", {}) as Dictionary).get(String(t), {}) as Dictionary).get("goods", []) as Array).any(func(g: Variant) -> bool: return goods.has(g)))
+	var line := _strike(lv, sid, ts)
+	if line != "":
+		tl.call(&"_toast", lv, line)
+		TownBank.write_down(lv.get(&"session"), TownLife._slot(lv), word("over_title"), line)
+	return line
+
+
+## Off the roll of `trades` in the town `sid`, and shut out for a season. The words of it, "" for no trade.
+func _strike(lv: Node, sid: String, trades: Array) -> String:
 	var said := PackedStringArray()
 	var s: Object = lv.get(&"session")
 	var slot := TownLife._slot(lv)
-	for t: String in trades_of(tl, lv, biz):
+	for t: String in trades:
 		var until := int(TownLife.today(lv)) + num("out_days", 90)
-		_put(s, slot, String(biz["sid"]), t, {"until": -1, "out": until, "told": true})
+		_put(s, slot, sid, t, {"until": -1, "out": until, "told": true})
 		said.append(word("struck", {"trade": trade_name(t), "day": TownBank.day_name(until)}))
 	if not said.is_empty():
 		(TownLifeLog.of(s).slot(slot)["buffs"] as Dictionary).erase(BADGE)

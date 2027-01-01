@@ -36,7 +36,7 @@ var cfg: Dictionary = {}                  # voices.json "play"
 var doc: Dictionary = {}
 var throats: Dictionary = {}              # people -> Array of the manifest's rows ("voice" with its name)
 var said: Array[Dictionary] = []          # newest last (tests, the gauge): {t, id, name, take, pitch, pos, why}
-var refused := {"speech": 0, "far": 0, "full": 0, "unread": 0, "same": 0, "own": 0}
+var refused := {"speech": 0, "far": 0, "full": 0, "unread": 0, "same": 0, "own": 0, "off": 0}
 var now := 0.0
 var mouths: Array[Mouth] = []
 var _streams: Dictionary = {}             # file's name -> AudioStream
@@ -179,10 +179,21 @@ func take_for(v: Dictionary, mood: String, syl: int) -> int:
 # ---- speaking -------------------------------------------------------------------------------------------------------
 
 func utter(who: Dictionary, line: String, at: Vector3, urgent := false) -> bool:
+	if not urgent and passing() == "off":                 # the words over his head say it; a cry of danger is still heard
+		refused["off"] += 1
+		return false
 	return _say(who, mood_of(line, float(who.get("mood", 0.0)), urgent), clampi(roundi(syllables(line) * float(cfg.get("part", 0.55))), 2, int(cfg.get("most", 8))), at, "bark", urgent)
 
 
+## What the player wants of made-up voices in passing: "off", "few" or "many" (audio.passing_voices).
+func passing() -> String:
+	return ws.bank.passing_voices(_facts.slot) if ws != null and is_instance_valid(ws.bank) else "off"
+
+
 func chat(who: Dictionary, at: Vector3) -> bool:
+	if passing() == "off":
+		refused["off"] += 1
+		return false
 	if now - _ended < float(cfg.get("rest_s", 1.2)):
 		return false
 	var n := _mix(int(who.get("id", 0)), int(now * 10.0))

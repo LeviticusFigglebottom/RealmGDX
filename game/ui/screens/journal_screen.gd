@@ -20,6 +20,7 @@ signal hint_level_changed(player_slot: int, hint_level: String)
 ## A quest's own action button was pressed (the ids come from `quest_actions_provider`).
 signal quest_action_requested(player_slot: int, quest_id: String, action_id: String)
 
+const QuestGoal := preload("res://quests/quest_goal.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
@@ -80,6 +81,8 @@ var _hint_buttons: Dictionary = {}       # level: String -> Button
 var quest_actions_provider: Callable = Callable()
 ## () -> {title, body, told_hint}: who you are and where to go first, shown while no quest is open ({}: nothing to say).
 var opening_words: Callable = Callable()
+## The goal line as it stands outside ("Find work in town ..."): with no quest under way it is what he has to do, and the page says the same.
+var goal_words: Callable = Callable()
 ## (entry) -> bool: true for a closed entry that was never lived, so it is not listed as settled.
 var unlived: Callable = Callable()
 var _error_panel: PanelContainer
@@ -274,6 +277,8 @@ func pin_selected_quest() -> bool:
 	if not ok_pin:
 		set_error(ScreenWords.w("screen.journal.could_not_update_pinned_quest", {"player_slot": player_slot}))
 		return false
+	if target_pin != "":
+		_quest_log.mark_entry(player_slot, target_pin, QuestGoal.BY_HAND, 1)      # his own choice: nothing but a meeting that is due goes before it
 	clear_error()
 	refresh()
 	quest_pinned.emit(player_slot, target_pin)
@@ -699,7 +704,7 @@ func _render_current_view() -> void:
 	for tid: StringName in TAB_ORDER:
 		var tb: Button = _tab_buttons[tid]
 		var base_lbl: String = tr_key("screen.journal.tab_" + String(tid))
-		var cnt: int = int(counts.get(tid, 0))
+		var cnt: int = int(counts.get(tid, 0)) + (1 if tid == &"active" and _aim() != "" else 0)
 		tb.text = "%s (%d)" % [base_lbl, cnt] if tid != &"chronicle" else base_lbl
 		tb.visible = ThemeTown.offers("page:journal.%s" % String(tid))      # B5: a section the theme's town has not
 		Page.toolbar_button(tb, page_theme(), text_scale, tid == _active_tab)
@@ -735,7 +740,11 @@ func _render_current_view() -> void:
 			_selected_entry = rows[0]
 			_selected_id = String(_selected_entry.get("_row_id", ""))
 
-	if rows.is_empty():
+	if _active_tab == &"active" and _aim() != "":
+		var aim := Page.line(_aim())
+		aim.name = "AimLine"
+		_left_list.add_child(aim)
+	elif rows.is_empty():
 		var empty_key: String = "screen.journal.empty_" + String(_active_tab)
 		var empty_lbl := Label.new()
 		empty_lbl.name = "EmptyStateLabel"
@@ -756,6 +765,11 @@ func _render_current_view() -> void:
 			_left_list.add_child(btn)
 
 	_render_detail_pane()
+
+
+## What he has to do though he owes nobody anything ("" with a quest under way, or no goal line outside).
+func _aim() -> String:
+	return String(goal_words.call()).strip_edges() if _cached_active.is_empty() and goal_words.is_valid() else ""
 
 
 func _format_row_button_text(r: Dictionary) -> String:
@@ -807,7 +821,7 @@ func _render_detail_pane() -> void:
 	if _selected_entry.is_empty():
 		var rest_lbl := Label.new()
 		rest_lbl.theme_type_variation = "SubtitleLabel"
-		rest_lbl.text = tr_key("screen.journal.empty_selection")
+		rest_lbl.text = tr_key("screen.journal.aim_hint" if _active_tab == &"active" and _aim() != "" else "screen.journal.empty_selection")
 		rest_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rest_lbl.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(Page.empty_state(rest_lbl))
@@ -985,6 +999,12 @@ func _render_place_detail(place: Dictionary) -> void:
 		_right_box.add_child(Page.line(tr_key("screen.journal.read_" + part), "SectionLabel"))
 		for t: Dictionary in of:
 			_right_box.add_child(_reading(t))
+	var lord: Dictionary = place.get("lord", {})
+	if not lord.is_empty():
+		_right_box.add_child(HSeparator.new())
+		_right_box.add_child(Page.line(String(lord.name).left(1).to_upper() + String(lord.name).substr(1), "SectionLabel"))
+		for p: Dictionary in lord.parts:
+			_right_box.add_child(_reading({"solved": false, "parts": [p]}))
 
 
 const READING_GAP := 12                  # between one riddle's texts and the next one's

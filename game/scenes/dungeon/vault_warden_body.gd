@@ -24,6 +24,7 @@ const RAISED := 0.36
 const HELD := 0.5
 const RAISE_S := 0.45
 const SWING_S := 0.24
+const SWING_QUICK_S := 0.15                   # of a short wind-up, so that he can stand raised as long as LordShow.CLEAR_S
 const FALSE_TURN := 0.45                       # in the clip `feint`: up to here it is the overhead
 const FALSE_UP := 0.28
 const LIGHTS := {"cold": "wakeful", "amber": "amber", "green": "green", "out": "spent"}      # a coat each
@@ -97,13 +98,18 @@ func _crowd(id: String) -> CreatureCrowd:
 
 static func stroke_t(gone: float, total: float) -> float:
 	var left := total - gone
-	if left <= SWING_S:
-		var s := 1.0 - clampf(left / SWING_S, 0.0, 1.0)
+	var swing := swing_s(total)
+	if left <= swing:
+		var s := 1.0 - clampf(left / swing, 0.0, 1.0)
 		return lerpf(HELD, LANDS, s * s)
-	var up := minf(RAISE_S, maxf(total - SWING_S, 0.1))
+	var up := minf(RAISE_S, LordShow.raise_s(total - swing))
 	if gone < up:
-		return RAISED * smoothstep(0.0, 1.0, gone / up)
-	return lerpf(RAISED, HELD, clampf((gone - up) / maxf(total - SWING_S - up, 0.05), 0.0, 1.0))
+		return RAISED * (smoothstep(0.0, 1.0, gone / up) if up >= RAISE_S else 1.0 - pow(1.0 - gone / up, 2.0))
+	return lerpf(RAISED, HELD, clampf((gone - up) / maxf(total - swing - up, 0.05), 0.0, 1.0))
+
+
+static func swing_s(total: float) -> float:
+	return clampf(total * 0.23, SWING_QUICK_S, SWING_S)
 
 
 func visor(light: String) -> void:
@@ -127,7 +133,7 @@ static func false_t(gone: float, total: float, turns_s: float) -> float:
 
 
 func show_false(gone: float, total: float, turns_s: float, dt: float) -> void:
-	if total - gone > SWING_S:
+	if total - gone > SWING_S:                             # (as long as swing_s at every length a false stroke has)
 		show_moment("feint", false_t(gone, total, turns_s), dt)
 	else:
 		show_moment("great_sweep", stroke_t(gone, total), dt)

@@ -11,6 +11,9 @@ extends SceneTree
 ##   PN6  a robbed caravan of the Chronicle's is posted on the days a cart for the town is on the road, and on no other
 ##   PN7  a dearth whose notice has run its days: the board says whether there is bread, by the market; no notice against people is
 ##        closed in words for beasts
+##   PN8  whoever asks never has the first name of the one who stands in the way (planted: they had)
+##   PN9  every notice is on the card within three days however many hang there, and what he has in hand takes nobody's place (planted:
+##        the first five for ever, and the sixth is never read)
 ##   godot --headless --path game --script res://tests/pleas/test_pleas_board.gd      (about two minutes)
 
 const SEEDS := [1, 2, 3, 7, 11, 13, 21, 34, 42, 55]
@@ -39,9 +42,58 @@ func _initialize() -> void:
 	_planted()
 	_late_wagons()
 	_dearth_over()
+	_namesakes()
+	_sixth()
 	_ok("PN0", _checks >= 7, "every part ran to its end", _checks)      # a script error ends a part without a word
 	print("PLEAS BOARD: %d/%d passed in %d s" % [_checks - _failed, _checks, (Time.get_ticks_msec() - t0) / 1000])
 	quit(1 if _failed > 0 else 0)
+
+
+func _sixth() -> void:
+	var s := _world("old_empire", 11)
+	if s == null:
+		return
+	var rows: Array = range(8).map(func(i: int) -> Dictionary: return {"quest_id": "n%d" % i, "accepted": i in [0, 3], "ready": i == 3})
+	var res: Array = []
+	for planted: bool in [false, true]:
+		ValleyQuestBoard.planted_first_five = planted
+		var seen := {}
+		var first: Array = []
+		for d in 3:
+			var card := s.quest_board.on_card(0, rows)
+			first.append(card.size())
+			for n: Dictionary in card:
+				seen[n["quest_id"]] = true
+			s.chronicle.advance_days(1)
+		res.append([seen.size(), seen.has("n0"), first])
+	ValleyQuestBoard.planted_first_five = false
+	var few := s.quest_board.on_card(0, rows.slice(0, 4)).size()
+	_ok("PN9", res == [[7, false, [5, 5, 5]], [5, true, [5, 5, 5]]] and few == 4, "seven of eight are read within three days, the one in his hand stands back; planted, five and never more", [res, few])
+	s.release()
+
+
+## Whoever asks never has the first name of the one who stands in the way; planted, they had.
+func _namesakes() -> void:
+	var s := _world("old_empire", 11)
+	if s == null:
+		return
+	var be: Object = s.quest_board.density.beat_engine
+	var same: Array = []
+	var moved: Array = []
+	var planted := 0
+	for sid in range(1, 301):
+		var free: Dictionary = be.drawn_names(sid)
+		for k: String in ["s0", "s1"]:
+			var giver := String(free[k]) + " of Somewhere"
+			if String(be.drawn_names(sid, giver)[k]) == String(free[k]):
+				same.append([sid, free[k]])
+		if be.drawn_names(sid, "Nobody Else") != free:
+			moved.append(sid)
+	be.get_script().planted_namesakes = true
+	for sid in range(1, 301):
+		planted += int(String(be.drawn_names(sid, String(be.drawn_names(sid)["s0"]))["s0"]) == String(be.drawn_names(sid)["s0"]))
+	be.get_script().planted_namesakes = false
+	_ok("PN8", same.is_empty() and moved.is_empty() and planted == 300, "the asker and the one in the way never share a name, and nobody else's changes", [same.slice(0, 5), moved.slice(0, 5), planted])
 
 
 func _dearth_over() -> void:

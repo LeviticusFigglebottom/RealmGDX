@@ -114,9 +114,13 @@ var turn_rate := 12.0         # rad/s
 const SWIM_TURN := Vector2(7.0, 4.2)         # the fastest he comes round in the water, upright and lying flat (rad/s)
 var aim_pitch := 0.0
 var sitting := &""
+var borne_bob := 0.0          # m of the mount's bounce that is in his place now: a lens that follows him leaves it out
 var carrier: Node = null:     # lane prod-mount: a mount carrying this body (HorseBody): it places the body, _move steps aside
 	set(v):
 		carrier = v
+		borne_bob = 0.0
+		if v == null and anim != null:
+			anim.ride_lift = 0.0
 		if v == null and saddle != null:
 			saddle.drop()
 			saddle = null
@@ -524,6 +528,7 @@ func execute(cmd: GameCommand) -> void:
 			if a.has("rate"):
 				turn_rate = float(a.rate)
 		&"jump":
+			forget_roll(&"newer")
 			want_jump = true
 			jump_buffer_t = JUMP_BUFFER_TIME
 		&"crouch":
@@ -542,8 +547,9 @@ func execute(cmd: GameCommand) -> void:
 		&"block":
 			_set_block(bool(a.get("on", false)), StringName(a.get("dir", &"")), bool(a.get("kept", false)))
 		&"dodge":
-			dodge(a.get("dir", Vector3.ZERO))
+			ask_dodge(a.get("dir", Vector3.ZERO))
 		&"shove":
+			forget_roll(&"newer")
 			_shove()
 		&"stance":
 			_set_stance(StringName(a.get("stance", &"guard")))
@@ -600,6 +606,7 @@ func _can_chain_attack(d: StringName, is_heavy: bool) -> bool:
 
 
 func _press_attack(d: StringName) -> void:
+	forget_roll(&"newer")
 	if is_down() or yielded or sitting != &"" or _stance_switch > 0.0 or vitals.is_winded() or climbing():
 		return
 	var throws := throw_judge.is_valid() and Throwing.model(weapon) != "" and bool(throw_judge.call())
@@ -711,36 +718,142 @@ func _shove() -> void:
 		vitals.spend(float(CombatData.shove().get("stamina", 14.0)))
 
 
-## Start a dodge toward a world direction (defaults to backwards).
+## A roll asked for by a player's press. Where he cannot yet (his blow is not over, the last roll is) the press is kept for ROLL_HELD_S
+## and he rolls at the first moment he can, the way the keys point THEN. The newest press counts: it puts out a blow that waits for its
+## turn, and a blow, a leap or a shove asked for after it puts it out. Thrown down, it is forgotten; so it is when a page opens.
+## `roll_said` tells what became of each: rolled, breath, late, newer, down, page.
+const ROLL_HELD_S := 0.65         # from any weapon's blow landing to where it may be broken off: 0.18 (dagger) .. 0.62 (great axe)
+static var hold_s := ROLL_HELD_S  # tests: 0 = as it was, an early press is lost
+signal roll_said(what: StringName, waited: float)
+var _roll_t := 0.0
+var _roll_away := Vector3.ZERO    # where to, with no key held
+
+func ask_dodge(dir: Vector3) -> void:
+	forget_roll(&"newer")
+	if is_down() or yielded or climbing() or saddle != null:
+		roll_said.emit(&"down", 0.0)
+		return
+	if not _breath_to_roll():
+		_out_of_breath()
+		roll_said.emit(&"breath", 0.0)
+		return
+	if dodge(dir):
+		roll_said.emit(&"rolled", 0.0)
+		return
+	if hold_s <= 0.0:
+		roll_said.emit(&"late", 0.0)
+		return
+	fsm.drop_queued()
+	_throw_next = {}
+	_roll_t = hold_s
+	_roll_away = dir
+
+
+func forget_roll(why: StringName) -> void:
+	if _roll_t > 0.0:
+		roll_said.emit(why, hold_s - _roll_t)
+	_roll_t = 0.0
+
+
+func _held_roll(dt: float) -> void:
+	if _roll_t <= 0.0:
+		return
+	if is_down() or yielded or climbing() or saddle != null:
+		forget_roll(&"down")
+		return
+	_roll_t = maxf(0.0, _roll_t - dt)
+	var waited := hold_s - _roll_t
+	if fsm.may_dodge():
+		_roll_t = 0.0
+		if not _breath_to_roll():
+			_out_of_breath()
+			roll_said.emit(&"breath", waited)
+		else:
+			roll_said.emit(&"rolled" if dodge(_asked_dir if _asked_dir.length() > 0.1 else _roll_away) else &"late", waited)
+	elif _roll_t <= 0.0:
+		roll_said.emit(&"late", waited)
+
+
+## His knees give for a tenth of a second, he gasps, and his breath's bar flashes and shakes (ValleyHud.refuse_stamina, by the noise).
+func _out_of_breath() -> void:
+	anim.sag()
+	noise.emit(&"winded", global_position)
+
+
+func _dodge_cost() -> float:
+	var base := float(CombatData.dodge().get("stamina", 18.0)) if fsm.tuning.is_empty() else float(fsm.tuning_shared.get("dodge_stamina", 18.0))
+	return base * float(CombatRules.stance_mods(stance).dodge_stamina)
+
+
+func _breath_to_roll() -> bool:
+	return not vitals.is_winded() and (fsm.tuning.is_empty() or vitals.can_start(_dodge_cost(), float(CombatProfiles.shared_value("stamina_gate_share", 0.5))))
+
+
+## Start a dodge toward a world direction (defaults to backwards), now or not at all.
 func dodge(dir: Vector3) -> bool:
-	if is_down() or yielded or vitals.is_winded() or climbing() or saddle != null:
+	if is_down() or yielded or climbing() or saddle != null or not _breath_to_roll():
 		return false
-	var dodge_cost := float(CombatData.dodge().get("stamina", 18.0)) * float(CombatRules.stance_mods(stance).dodge_stamina)
-	if not fsm.tuning.is_empty():
-		dodge_cost = float(fsm.tuning_shared.get("dodge_stamina", 18.0)) * float(CombatRules.stance_mods(stance).dodge_stamina)
-		if not vitals.can_start(dodge_cost, float(CombatProfiles.shared_value("stamina_gate_share", 0.5))):
-			return false
+	var dodge_cost := _dodge_cost()
 	if dir.length() < 0.1:
 		dir = -global_transform.basis.z
 	var local := global_transform.basis.inverse() * dir
 	var was_dir := anim.dodge_dir
 	anim.dodge_dir = Vector3(local.x, 0.0, local.z).normalized()   # before the FSM's dodge_start beat reads it
-	if not fsm.dodge():
+	var how := dodge_how()
+	var was_kind := anim.dodge_as
+	anim.dodge_as = how.kind
+	if not fsm.dodge(float(how.time)):
 		anim.dodge_dir = was_dir
+		anim.dodge_as = was_kind
 		return false
 	vitals.spend(dodge_cost)
 	# The hop covers 4.2 x 1.6 x 0.42 / 2 = 1.41 m; a table scales it to its roll or step distance.
-	var dodge_speed := 4.2
-	if fsm.tuned_dodge_distance() > 0.0:
-		dodge_speed = fsm.tuned_dodge_distance() / 0.336
-	_dodge_v = Vector3(dir.x, 0, dir.z).normalized() * dodge_speed
+	_dodge_far = float(how.far)
+	_dodge_v = Vector3(dir.x, 0, dir.z).normalized() * _dodge_far / (0.336 if how.kind != &"roll" else ROLL_SHARE * float(how.time))
 	var hits := KinematicCollision3D.new()
 	_dodge_from = global_position
-	_dodge_room = hits.get_travel().length() if is_inside_tree() and test_move(global_transform.translated(Vector3.UP * 0.1), _dodge_v * 0.336, hits) else INF
+	_dodge_room = hits.get_travel().length() if is_inside_tree() and test_move(global_transform.translated(Vector3.UP * 0.1), _dodge_v.normalized() * _dodge_far, hits) else INF
 	noise.emit(&"dodge", global_position)
 	# The dodge's body (RigCombatMotion): a roll toward the dodge in third person, a sidestep or hop-back in first.
 	anim.begin_dodge(Vector3(local.x, 0.0, local.z))
 	return true
+
+
+var _dodge_far := 1.41
+var bears_kg := -1.0              # what he wears and carries on him, kg (its host tells it); under 0: asked of whoever knows how he swims in it
+const ROLL_SHARE := 0.735         # of a roll's time at its full speed: what _roll_pace comes to
+
+
+## How he gets out of a blow's way now: {kind, time, far (m)}. In the third person's table a roll, over the shoulder: the more he bears the
+## shorter it goes and the longer it takes (data/combat/movesets.json, dodge.roll); with his eyes on one foe and little on him a quick
+## step. The first person's table has its step; nobody is turned head over heels behind his own eyes.
+func dodge_how() -> Dictionary:
+	var kind := anim.table_dodge()
+	var far := fsm.tuned_dodge_distance()
+	if kind != &"roll":
+		return {kind = kind, time = 0.0, far = far if far > 0.0 else 4.2 * 0.336}
+	var r: Dictionary = CombatData.dodge().get("roll", {}) as Dictionary
+	var k := burden()
+	if rival_at.is_finite() and k < float(r.get("step_under", 0.35)):
+		return {kind = &"quick", time = 0.0, far = far * lerpf(1.0, 0.68, smoothstep(0.0, 0.6, anim.dodge_dir.z))}      # (at his foe a shorter one: his feet keep up)
+	var time: Array = r.get("time", [0.58, 0.84])
+	var goes: Array = r.get("far", [1.55, 1.1])
+	return {kind = kind, time = lerpf(float(time[0]), float(time[1]), k), far = far * lerpf(float(goes[0]), float(goes[1]), k)}
+
+
+## How heavy he is in what he wears: 0 a shirt and a sword .. 1 full plate.
+func burden() -> float:
+	var r: Dictionary = CombatData.dodge().get("roll", {}) as Dictionary
+	var kg: Array = r.get("kg", [6.0, 34.0])
+	var has := bears_kg
+	if has < 0.0 and slot >= 0 and swim_controller != null:
+		has = float(swim_controller.state_of(SwimController.actor_key(slot, actor_id)).get("armour_mass_kg", 0.0))
+	return float(r.get("others", 0.4)) if has < 0.0 and slot < 0 else clampf((maxf(has, 0.0) - float(kg[0])) / (float(kg[1]) - float(kg[0])), 0.0, 1.0)
+
+
+## A roll's pace over its time (0..1): off at once, as far as his back on the floor bears him, and up onto his feet.
+static func _roll_pace(u: float) -> float:
+	return smoothstep(0.0, 0.10, u) * (1.0 - smoothstep(0.60, 0.97, u))
 
 
 ## One simulation step (public so hosts and tests can step deterministically).
@@ -757,6 +870,7 @@ func tick(dt: float) -> void:
 	if _auto_swing and fsm.state == ActionFSM.State.WINDUP and fsm.charging and fsm.hold >= ActionFSM.HOLD_T:
 		fsm.retarget(CombatData.simple_heavy(_chain_family()))
 	fsm.tick(dt)
+	_held_roll(dt)
 	if not _throw_next.is_empty() and not fsm.is_attack():
 		_throw_on(dt)
 	if fsm.is_attack() and _paid_swing != fsm.swing_id:
@@ -831,6 +945,9 @@ var _held_down := false
 
 func _move(dt: float) -> void:
 	if carrier != null and is_instance_valid(carrier):
+		if step_smooth != 0.0:                 # (got on from a stair's edge: what was left of that step stayed on him for the whole ride)
+			step_smooth = 0.0 if absf(step_smooth) < 0.001 else step_smooth * exp(-14.0 * dt)
+			rig.position.y = step_smooth
 		carrier.call(&"carry", self, dt)      # lane prod-mount: in the saddle the horse moves the body
 		knock = Vector3.ZERO                   # (a blow does not push him about up there, nor all at once when he gets down)
 		return
@@ -924,7 +1041,12 @@ func _move(dt: float) -> void:
 		want *= ground_pace
 	# Dodge: a quick hop along the chosen direction, decaying.
 	if fsm.state == ActionFSM.State.DODGE:
-		want = _dodge_v * (1.0 - clampf(fsm.state_t / 0.42, 0.0, 1.0)) * 1.6
+		if anim.dodge_as == &"roll":
+			var u := clampf(fsm.state_t / fsm.dodge_time(), 0.0, 1.0)
+			want = (_dodge_v * _roll_pace(u)).lerp(want, smoothstep(0.80, 1.0, u))      # (up out of it into his next step)
+			anim.dodge_dir = (global_basis.orthonormalized().inverse() * _dodge_v).normalized()      # (he may be turned to his foe meanwhile)
+		else:
+			want = _dodge_v * (1.0 - clampf(fsm.state_t / 0.42, 0.0, 1.0)) * 1.6
 	# Distinct ground accel vs crisp foot-plant decel vs weighty air control.
 	var accel := AIR_CONTROL
 	if on_floor:
@@ -1013,7 +1135,7 @@ func _move(dt: float) -> void:
 		_slip_out(before, want, dt)
 	if not is_swimming:
 		_fall_guard(before)
-	if fsm.state == ActionFSM.State.DODGE:   # how far it has carried him and how far it will: his feet are set by it
+	if fsm.state == ActionFSM.State.DODGE and anim.dodge_as != &"roll":   # how far it has carried him and how far it will: his feet are set by it
 		var along := _dodge_v.normalized()
 		var wide := maxf(rig.scale.y, 0.01)
 		anim.dodge_gone += (global_position - before).dot(along) / wide
@@ -1254,11 +1376,13 @@ const ROLL_CLEAR := {&"foot_l": 0.09, &"foot_r": 0.09, &"lower_leg_l": 0.08, &"l
 
 
 func _roll_on_floor() -> void:
-	var deep := 0.0
+	var deep := -INF
 	var inv := rig.global_transform.affine_inverse()
 	for b: StringName in ROLL_CLEAR:
 		deep = maxf(deep, float(ROLL_CLEAR[b]) - (inv * (rig.bones[b] as Node3D).global_position).y)
-	rig.raise_body(deep)
+	# ... and through the whole of it something of him is on it: he goes round over his back, he does not somersault through the air.
+	var u := clampf(fsm.clip_t / fsm.dodge_time(), 0.0, 1.0)
+	rig.raise_body(maxf(deep, 0.0) if deep > 0.0 else deep * smoothstep(0.04, 0.16, u) * (1.0 - smoothstep(0.86, 1.0, u)))
 
 
 ## Each fist on its rung (or round the rope), where LineClimb says that hand is; it comes a hand's breadth off on its way.
@@ -1667,7 +1791,10 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 	# walks to the fire wedged at the stair foot and the door (gate_run G3: 0 throws in 90 s; 1 throw in 10 s
 	# with the reference step).
 	var player := slot >= 0 or step_over
-	if not player and steps_known and _barred(before, flat.normalized() * maxf(flat.length() * dt, 3.0 * S), reach):
+	# A player's shortest step is a voxel. On the floor he may also slide along what he meets aslant (_step_over): there the heights are
+	# tried; straight at a wall, or in the air, no step of his gets past what bars the shortest (tests/perf/test_wall_step.gd).
+	var ahead := flat.normalized()
+	if steps_known and (not player or not was_floor or get_wall_normal().dot(ahead) < -HEAD_ON) and _barred(before, ahead * (S if player else maxf(flat.length() * dt, 3.0 * S)), reach):
 		return
 	for h in range(1, reach + 1):
 		var up := Vector3(0, h * S, 0)
@@ -1723,6 +1850,7 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 ## move is pushed out by; and who stands IN something is pushed out of it by a tried move, further than that, so for him it is false.
 ## It bars no step that a tried move finds clear (test_brawl_cost). False: the heights are tried.
 const STEP_PUSHED := 0.01
+const HEAD_ON := 0.7                  # (cosine) so straight at a wall that no slide along it is tried
 static var barred_in := 0.03
 static var steps_known := true        # (false: every height is tried, as it was: the tests hold the two against each other)
 var _bar_ask: PhysicsShapeQueryParameters3D = null
@@ -1898,6 +2026,8 @@ func _on_fsm_state(from: ActionFSM.State, to: ActionFSM.State) -> void:
 		emit_anim_event(&"dodge_start", {local_dir = anim.dodge_dir, kind = anim.dodge_kind()})
 	elif from == S_.DODGE:
 		emit_anim_event(&"dodge_end", {})
+	if to == S_.STAGGER:
+		forget_roll(&"down")
 	if to == S_.HITSTUN:
 		emit_anim_event(&"hitstun", {})
 	elif to == S_.STAGGER:

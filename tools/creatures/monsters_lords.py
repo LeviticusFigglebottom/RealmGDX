@@ -580,6 +580,9 @@ def _barrow_clips(k):
     P.once("blow", [dict(stand, t=0), dict(cock, t=.30), dict(cock, t=.5), dict(front, t=.5 + LAND / 2, R=(-4.0, 18.0, 16.0), pose=mix(front["pose"], {"body": [0, 0, 0, 0, 3.0 * u, 0]})), dict(past, t=.89, R=(9.0, 18.5, 11.0), pose=mix(past["pose"], {"body": [0, 0, 0, 0, 2.8 * u, 0]})), dict(stand, t=1)], 1.3)
     k.extra["feint"] = {"turn": .46, "end": 1.0, "hit": "strike2"}
     k.once("dead", [(0, k.clips["stand"]["pose"], gf), (1, {"body": [80, 0, 0, 0, -10, 0]})], 1.0)
+    # on his guard between two blows: the blade stands up across him, the ring hand before his breast
+    ward = {"pose": mix({"body": [3, -14, 0, 0, -1.6 * u, .5 * u], "chest": [6, -8, 0], "head": [-6, 20, 0]}, shut), "feet": gf, "R": (-4.6, 19.5, 10.0), "L": (5.0, 19.4, 8.4), "blade": ((.30, .85, .43), (0, -.45, .89)), "palm": stand["palm"]}
+    guard_clips(k, whole=P.held(ward)[0], feet=gf)
     k.reach_bad = P.bad
 
 
@@ -726,8 +729,8 @@ def _troll_clips(k):
         k.clips[n]["osc"] = [o for o in k.clips[n]["osc"] if o["bone"] != "upper_arm_r"] + [{"bone": "upper_arm_r", "ch": "rx", "amp": 13 if n == "walk" else 24, "at": .5}, {"bone": "lower_arm_r", "ch": "rx", "amp": -6 if n == "walk" else -12, "at": .25}]
         k.clips[n]["pose"]["lower_arm_r"][0] -= 9
     # PARRY: the pillar straight up beside its head, as high as the roofs of its halls let it (4.1 m the lowest), knees bent under the weight, the free hand down
-    high = {"pose": {"body": [-4, -12, 5, 0, -3.4 * u, -1.0 * u], "spine": [-4, 0, 2], "chest": [-10, -10, 8], "head": [10, 18, -8], "jaw": [20, 0, 0]}, "feet": {"leg_l": [2.0, 0, 4.6], "leg_r": [-2.2, 0, -5.0]}, "R": (-23.0, 50.0, -7.0), "L": (13.5, 10.0, 14.0)}
-    high1 = dict(high, pose=mix(high["pose"], {"chest": [-3, 0, 0], "body": [-2, 0, 0, 0, .2 * u, -.6 * u]}), R=(-22.0, 50.0, -11.0))
+    high = {"pose": {"body": [-4, -12, 5, 0, -3.4 * u, -1.0 * u], "spine": [-4, 0, 2], "chest": [-10, -10, 8], "head": [10, 18, -8], "jaw": [20, 0, 0]}, "feet": {"leg_l": [2.0, 0, 4.6], "leg_r": [-2.2, 0, -5.0]}, "R": (-23.5, 46.5, -7.0), "L": (13.5, 10.0, 14.0)}      # (no higher: from chest to chest under a low roof it left the picture)
+    high1 = dict(high, pose=mix(high["pose"], {"chest": [-3, 0, 0], "body": [-2, 0, 0, 0, .2 * u, -.6 * u]}), R=(-22.5, 46.5, -11.0))
     down = {"pose": {"body": [20, 8, 0, 0, -4.4 * u, 2.4 * u], "spine": [12, 4, 0], "chest": [20, 8, 0], "head": [-34, -8, 0], "jaw": [26, 0, 0]}, "feet": {"leg_l": [1.0, 0, 3.0], "leg_r": [-1.2, 0, 4.0]}, "R": (-5.0, 1.0, 34.0), "L": (18.0, 8.0, 2.0)}
     P.once("rear", [dict(stand, t=0), dict(stand, t=.18, pose=mix(stand["pose"], {"body": [4, 6, 0, 0, -1.4 * u, 0], "chest": [6, 8, -4]}), R=(-15.0, 3.0, 8.0)), dict(high, t=.62), dict(high, t=.82), dict(high1, t=1)], 1.1)
     P.once("strike", [dict(high1, t=0), dict(down, t=.32, R=(-8.0, 47.0, 21.0), pose=mix(down["pose"], {"body": [-8, 0, 0, 0, 2 * u, 0]})), dict(down, t=LAND + .02), dict(down, t=.80), dict(stand, t=1)], .56)

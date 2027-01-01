@@ -39,7 +39,7 @@ func _initialize() -> void:
 
 
 func _rec(kind: String, seed: int, tier: int, biome := "mixed_forest") -> Dictionary:
-	return SiteDungeonRecord.from_dict({site_id = "d%d" % seed, seed = seed, kind = kind, tier = tier, biome = biome})
+	return SiteDungeonRecord.from_dict({site_id = "d%d" % seed, seed = seed, kind = kind, tier = tier, biome = biome}).merged({"fits": true} if OS.get_cmdline_user_args().has("--new") else {}, true)      # --new: a place of a new journey, its lord's hall made for him (LordHalls)
 
 
 ## One job: build a level, walk it, place its occupants. Returns a small report.

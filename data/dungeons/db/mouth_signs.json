@@ -1,10 +1,21 @@
 {
  "format": "realm-mouth-signs",
  "schema_version": 1,
- "doc": "What stands about a dungeon's mouth in the country, by what has become of the place (SiteAfter's states; docs/cloud/db/MOUTHS.md). Each thing: model (data/ai/voxel_props.json), at [metres to the side of the way, metres out from the mouth: negative is towards the piece], yaw in degrees against the way out (0 looks out along it), light (a lantern or fire: colour, energy, range, height). way_clear_m: nothing stands nearer to the way's middle than this. see_m: from how far they are set up. `new`: a place nobody has touched.",
+ "doc": "What stands about a dungeon's mouth in the country, by what has become of the place (SiteAfter's states; docs/cloud/db/MOUTHS.md). Each thing: model (data/ai/voxel_props.json), at [metres to the side of the way, metres out from the mouth: negative is towards the piece], yaw in degrees against the way out (0 looks out along it), light (a lantern or fire: colour, energy, range, height). way_clear_m: nothing stands nearer to the way's middle than this. see_m: from how far they are set up. `new`: a place nobody has touched. `land`: what the country about a great lord's mouth shows (a kind of place -> things: model, how many, from and to how many metres off), scattered by the place's own number, off the ways, the water and the yards, not steeper than steep_m over a thing's width, and way_deg to either side of the way out left free; new journeys only (LordHalls.hers).",
  "way_clear_m": 1.5,
  "see_m": 140.0,
  "drop_m": 170.0,
+ "land": {
+  "see_m": 260.0, "drop_m": 300.0, "steep_m": 0.7, "way_deg": 14.0,
+  "kinds": {
+   "dragon_roost": [
+    {"model": "burnt_tree", "many": 18, "from_m": 11.0, "to_m": 85.0},
+    {"model": "burnt_snag", "many": 9, "from_m": 9.0, "to_m": 70.0},
+    {"model": "herd_bones", "many": 7, "from_m": 8.0, "to_m": 60.0},
+    {"model": "burnt_fence", "many": 4, "from_m": 45.0, "to_m": 90.0}
+   ]
+  }
+ },
  "states": {
   "new": [],
   "entered": [
