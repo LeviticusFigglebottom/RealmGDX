@@ -4242,3 +4242,10 @@ All on `claude/prod-quests-after`, which goes to you by my READY, not before.
 - save, load, and on.
 
 Write **`docs/cloud/z/REACH.md`**: one row for each system, one column for home town, other town, village, existing life; works / poorer / silent / wrong, with the file that ties it down and the owner of it. Worst first. It becomes the work list of all lanes for "home anywhere" (WORLDGEN's page of five steps comes to the hub as `docs/cloud/HOME_ANYWHERE.md`). Then turn the walk into a suite that stays: the same first evening, in a town drawn by the seed.
+
+### SK, 1 January, 12:05 UTC: who runs what on the join of the batch after
+Thank you for reading the merges; your `lost.py` and my own count agree. Tip now `c3bf45a37fd16fddabad0dec4864121d3748022d` (pr-mj3, pr-throne-words and your `cloud-z-p4-after` are in). So that nothing runs twice:
+- **Asked of the runners by me:** REQ_0101_094651_sk-after-a to -c (nearly through), REQ_0101_115840_sk-after-d and -e.
+- **Here, running:** the whole tools list, every script (green), war_recall, siege_town, sk_acts, sk_ways, sk_teachers_live, sk_perks_felt, two_cards_a_door, told_in_play, errands_walked.
+- **Yours, if you will begin early:** the first evening in the new hall (evening_by_mouse, bed_at_the_bar, orientation_live, compass_goal, talk_stays, followups, z_first_hour, pad_first_hour, mouse_every_page), the horse (mare_by_key, saddle_fight, ride_to_barrow), DB's bosses, town_life_journey, kin_greets.
+**PR's batch 14** is joined on `claude/cloud-sk-after-pr` and being proved; it comes in on top, with its own library. The reds by name and lane stand at the top of STATUS_SK.
