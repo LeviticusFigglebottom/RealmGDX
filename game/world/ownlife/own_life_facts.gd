@@ -101,12 +101,16 @@ static func _me(s: ValleySession) -> int:
 	return int((s.journey as Dictionary).get("person_id", 0))
 
 
-## The weapons and armour he has, by name, at most three; "" for bare hands.
+## The weapons he has by name, then what is made to stop one; clothes are no arms. At most three, "" for bare hands.
 static func arms(s: ValleySession, slot: int) -> String:
 	var led: ItemLedger = s.m9_world.item_ledger if s.m9_world != null else null
+	var by := {&"weapon": [], &"shield": [], &"armour": []}      # theme-lint: ok (kinds of GearCatalog, never shown)
+	for it: ItemModel in (led.list_items(slot) if led != null else []):
+		var named := it.display_name.left(1).to_lower() + it.display_name.substr(1)
+		if by.has(GearCatalog.kind(it)) and not (by[GearCatalog.kind(it)] as Array).has(named):
+			(by[GearCatalog.kind(it)] as Array).append(named)
 	var names: Array = []
-	if led != null:
-		for it: ItemModel in led.list_items(slot):
-			if it.template_kind in ["weapon", "armour"] and not names.has(it.display_name) and names.size() < 3:      # theme-lint: ok (kinds of template, never shown)
-				names.append(it.display_name)
+	for k: StringName in by:
+		names.append_array(by[k])
+	names = names.slice(0, 3)
 	return "" if names.is_empty() else (String(names[0]) if names.size() == 1 else "%s and %s" % [", ".join(PackedStringArray(names.slice(0, -1))), names[-1]])
