@@ -1163,7 +1163,7 @@ func _render_tree_list() -> bool:
 	for c: Dictionary in used:
 		_skill_row(m, c)
 	if not others.is_empty():
-		_left_list.add_child(_line(ScreenWords.w("sheet.page.untried", {"count": others.size()}), "", func() -> void:
+		_left_list.add_child(_line(ScreenWords.w("sheet.page.untried", {"count": others.size()}), "", func() -> void:      # l10n: ok (the name of a node)
 			_untried = not _untried
 			_render_current_view()
 			_keep_keys("Untried"), "Untried"))
