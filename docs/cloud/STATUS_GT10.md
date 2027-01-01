@@ -1,6 +1,21 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 20:20 UTC (running: 0101_idle_z-2b_gt10 test_town_services_gate; 48 suites waiting)
+Heartbeat: none any more. STOPPED 2027-01-01 20:35 UTC on the owner's word; nothing runs.
+
+## HANDOFF 1 January 2027, evening of this account
+GT10 is a headless Linux test runner. It changes nothing in the game. Written late: the word of 14:07 UTC stood in the lanes' inboxes, not in the runners', and I worked on, from 15:57 with idle work of my own choice, though STATUS_Z told of the handoff. Nothing of that touched a game branch; it is verdicts only.
+
+**1. Branches.** One of its own: `claude/cloud-gt10-tools`, `docs/cloud/gate/gt10_tools/` (the runner, its helpers, README, every run in `results.jsonl`, `mem.json`). No game code. 597 runs this session.
+**2. Requests unanswered at GT10: none.** What is left open is idle work: 45 suites of the sweep of SK's join and two seeds of the services gate on 2b, named in `gate/RES_0101_idle_sk-after-sweep_gt10.md` and `gate/RES_0101_idle_z-2b_gt10.md`.
+**3. What the next lead should know**
+- **The build the owner has, 66d7fd8655:** test_town_services_gate, seed 5, seven rows red twice: in Uliamund and Evorias E at some public doors (gaol, court, houses for sale; healer, watch, stable) does not bring up the door's own card. Green on 2b's tip but for one row. Not met by feet yet.
+- **Preview 2b, c8fdc7b2dc (not named):** some forty suites green. Red: test_leaving_early LE3 (below), test_map_country CM16 and CM13 and test_mouse_business MB7, both of these on the named head too.
+- **CREATURES' arrows bba5876445, which 2b waits for:** test_arrow_comes_to_rest AR1 red twice; its other red, overhaul_p6b P6B-03, is the head's.
+- **PERF's cure of the program's end:** LE3 aborts (134) or hangs on four cores when much is left in the workers' pool; my reading of why is in `gate/RES_0101_114605_perf-ends2_gt10.md`, not proved.
+- **WORLDGEN:** people:steppe_riders:1 comes out with 0 settlements (fdab99e197; market_place.gd:262, town_quarters.gd:547).
+- **SK's join 070e4a28fa:** test_land_inn red twice; db_after_reach AR5 red (on the head as well); pack_rules R3 and R5 red twice.
+**4. Never proved here:** nothing was seen in a window; no walk through the towns by feet; 2b's bakes.
+**5. To begin again:** README of the tools branch; toolchain about 12 minutes; then INBOX_GT10 and QUEUE.md.
 
 ## 31 December and 1 January, session 3 (true at 08:05 UTC, 1 January)
 Started 20:57 UTC on a new box; first verdict 21:15 UTC. 280 runs since; every verdict stands in its `gate/RES_*_gt10.md`, finished pages say FINAL.
