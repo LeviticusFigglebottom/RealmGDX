@@ -2,7 +2,9 @@
 - branch: claude/cloud-ct-recipe; run on 04d6c84a, 19b49d40; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 30 pass, 3 not green; SCRIPT ERROR 0
 
-**The whole list is played on 04d6c84a: 30 of 32 runs green (house_fill in four parts, house_kinds, all of the houses, towns and keepers). Two suites have red rows, test_town_every_house and test_town_towns_journey; both run on the base 19b49d40 now.**
+**The recipe brings no red row of its own, as far as it has been played. 30 of 32 runs are green on 04d6c84a (house_fill in four parts, house_kinds, all of the houses, towns and keepers). The two others have the same reds on the base 19b49d40:**
+- test_town_towns_journey: TT3 (Wynric Tanner) and TTcA (four notices at Varaholt), word for word the same.
+- test_town_every_house: EHa2 (The Kiwiru Bequest) and EHa4 at Draamere the same; the base still plays its third town (EHc2, Keliawyn).
 
 **test_town_every_house, whole: red in EHa2, EHa4 and EHc2.** Three doors of 76 give no card although E is offered: The Kiwiru Bequest (library) and The Keliawyn Staple (warehouse), "Trade with ...", and The Hog in Armour (tavern), "Ask Pru Fairweather for a bed". By its words E was the keeper's own there (a person one trades with), three tries long, and not the door's: whoever keeps the house stands nearer to him than its door. All else of the three towns is green. GT3 plays the same suite on number 5 without the recipe (0101_133944, 86f7e759); beside its answer it will show whose these are.
 **test_town_towns_journey: two rows red.** TT3: the keeper of the warehouse of Keliawyn is Wynric Tanner, and "Tanner" is a family of Belorgard; TTcA: on coming into Varaholt four notices stand one after the other, two are the most. **Both red suites run on the base 19b49d40 next, as you asked.**
