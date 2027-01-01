@@ -1,4 +1,11 @@
-# Result 0101_133944_worldgen-k2-p4_gt3 (part, by GT3)
+# Result 0101_133944_worldgen-k2-p4_gt3 (part, 4 to come, 14:37 UTC, by GT3)
+- branch: claude/prod-worldgen-five-try55-p4 @ 86f7e759f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: test_every_script_loads, test_home_place, test_look_map, test_town_every_house_only_b.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+```
+
+```
 
 **GT3 has the whole of this list, on 86f7e759f4. gdx/ is byte for byte that of 2d7792696c, from which this voxel library was built, so it is the library of this sha.**
 test_every_people takes `-- only=...`, not `--only=...`; with two dashes it would have run all ten peoples. GT3 runs it with `only=`.
@@ -8,3 +15,74 @@ test_every_people takes `-- only=...`, not `--only=...`; with two dashes it woul
 - EHb1, Yrestead (a town of the fenfolk): one of 43 houses of a trade is dark, a farmstead.
 
 **test_home_place, still running, word at 14:36 UTC: A FILE IS MISSING ON 86f7e759f4.** HomePlace now reads its roles from the theme, `towns/home_roles.json` (const ROLES), and no file of that name is in the commit. So `ThemeData.table(ROLES)` is empty: SCRIPT ERROR `Invalid access to property or key 'kinds' on a base object of type 'Dictionary'` at home_place.gd:92 (HomePlace.town), then the test's own errors for 'places', and **HP2b RED: the basin answers with no places**. On 2d7792696c the suite was green.
+
+**Every line, whole, of the runs that have ended:**
+
+test_every_people_only_hearthfolk_fjordfolk_imperial_clanfolk_fenfolk
+```
+PASS EP0 10 peoples: ["hearthfolk", "fjordfolk", "imperial", "clanfolk", "fenfolk", "steppe_riders", "wellfolk", "canopy_kin", "hedgefolk", "forgefolk"]
+PASS EP1 hearthfolk, poor: no script error
+PASS EP2 hearthfolk, poor: 15 places laid of 15, { "village": 3, "hamlet": 10, "metropolis": 1, "town": 1 }
+PASS EP3 hearthfolk, poor: 981 people, each in a house that stands
+FAIL EP4 hearthfolk, poor: nothing at fault  [["Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 2.2/0.0 wide at 121.02, (1105.8, -2781.2) 2.2/0.0 wide at 120.88, (1101.5, -2781.5) 2.2/0.0 wide at 120.81, (1103.5, -2781.8) 2.2/0.0 wide at 121.01, (1103.5, -2780.0) 2.2/0.0 wide at 120.85, (1104.2, -2781.8) 2.2/0.0 wide at 121.04, (1104.8, -2783.8) 2.2/0.0 wide at 121.24)"]]
+PASS EP1 hearthfolk, rich: no script error
+PASS EP2 hearthfolk, rich: 15 places laid of 15, { "village": 3, "hamlet": 10, "metropolis": 1, "town": 1 }
+PASS EP3 hearthfolk, rich: 1083 people, each in a house that stands
+FAIL EP4 hearthfolk, rich: nothing at fault  [["Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 2.2/0.0 wide at 121.02, (1105.8, -2781.2) 2.2/0.0 wide at 120.88, (1101.5, -2781.5) 2.2/0.0 wide at 120.81, (1103.5, -2781.8) 2.2/0.0 wide at 121.01, (1103.5, -2780.0) 2.2/0.0 wide at 120.85, (1104.2, -2781.8) 2.2/0.0 wide at 121.04, (1104.8, -2783.8) 2.2/0.0 wide at 121.24)"]]
+PASS EP1 fjordfolk, poor: no script error
+PASS EP2 fjordfolk, poor: 15 places laid of 15, { "village": 3, "hamlet": 10, "metropolis": 1, "town": 1 }
+PASS EP3 fjordfolk, poor: 1094 people, each in a house that stands
+FAIL EP4 fjordfolk, poor: nothing at fault  [["Fenothas: prop hamlet_4: barrels at (-468.1, 1290.9) names an owner that is not there (settlement_hamlet_4_b197)", "Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 2.2/0.0 wide at 121.02, (1105.8, -2781.2) 2.2/0.0 wide at 120.88, (1101.5, -2781.5) 2.2/0.0 wide at 120.81, (1103.5, -2781.8) 2.2/0.0 wide at 121.01, (1103.5, -2780.0) 2.2/0.0 wide at 120.85, (1104.2, -2781.8) 2.2/0.0 wide at 121.04, (1104.8, -2783.8) 2.2/0.0 wide at 121.24)"]]
+PASS EP1 fjordfolk, rich: no script error
+PASS EP2 fjordfolk, rich: 15 places laid of 15, { "village": 3, "hamlet": 10, "metropolis": 1, "town": 1 }
+PASS EP3 fjordfolk, rich: 1245 people, each in a house that stands
+FAIL EP4 fjordfolk, rich: nothing at fault  [["Fenothas: prop hamlet_4: barrels at (-468.1, 1290.9) names an owner that is not there (settlement_hamlet_4_b197)", "Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 2.2/0.0 wide at 121.02, (1105.8, -2781.2) 2.2/0.0 wide at 120.88, (1101.5, -2781.5) 2.2/0.0 wide at 120.81, (1103.5, -2781.8) 2.2/0.0 wide at 121.01, (1103.5, -2780.0) 2.2/0.0 wide at 120.85, (1104.2, -2781.8) 2.2/0.0 wide at 121.04, (1104.8, -2783.8) 2.2/0.0 wide at 121.24)"]]
+PASS EP1 imperial, poor: no script error
+PASS EP2 imperial, poor: 15 places laid of 15, { "village": 3, "hamlet": 10, "metropolis": 1, "town": 1 }
+PASS EP3 imperial, poor: 1084 people, each in a house that stands
+FAIL EP4 imperial, poor: nothing at fault  [["Fenothas Wood: hamlet_12 quarter q0 saw_yard: 3 houses round it, [4.0, 9.0] is right", "Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 2.2/0.0 wide at 121.02, (1105.8, -2781.2) 2.2/0.0 wide at 120.88, (1101.5, -2781.5) 2.2/0.0 wide at 120.81, (1103.5, -2781.8) 2.2/0.0 wide at 121.01, (1103.5, -2780.0) 2.2/0.0 wide at 120.85, (1104.2, -2781.8) 2.2/0.0 wide at 121.04, (1104.8, -2783.8) 2.2/0.0 wide at 121.24)"]]
+PASS EP1 imperial, rich: no script error
+PASS EP2 imperial, rich: 15 places laid of 15, { "village": 3, "hamlet": 10, "metropolis": 1, "town": 1 }
+PASS EP3 imperial, rich: 1196 people, each in a house that stands
+FAIL EP4 imperial, rich: nothing at fault  [["Fenothas Wood: hamlet_12 quarter q0 saw_yard: 3 houses round it, [4.0, 9.0] is right", "Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 2.2/0.0 wide at 121.02, (1105.8, -2781.2) 2.2/0.0 wide at 120.88, (1101.5, -2781.5) 2.2/0.0 wide at 120.81, (1103.5, -2781.8) 2.2/0.0 wide at 121.01, (1103.5, -2780.0) 2.2/0.0 wide at 120.85, (1104.2, -2781.8) 2.2/0.0 wide at 121.04, (1104.8, -2783.8) 2.2/0.0 wide at 121.24)"]]
+PASS EP1 clanfolk, poor: no script error
+PASS EP2 clanfolk, poor: 15 places laid of 15, { "village": 3, "hamlet": 10, "metropolis": 1, "town": 1 }
+PASS EP3 clanfolk, poor: 960 people, each in a house that stands
+FAIL EP4 clanfolk, poor: nothing at fault  [["Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 2.2/0.0 wide at 121.02, (1105.8, -2781.2) 2.2/0.0 wide at 120.88, (1101.5, -2781.5) 2.2/0.0 wide at 120.81, (1103.5, -2781.8) 2.2/0.0 wide at 121.01, (1103.5, -2780.0) 2.2/0.0 wide at 120.85, (1104.2, -2781.8) 2.2/0.0 wide at 121.04, (1104.8, -2783.8) 2.2/0.0 wide at 121.24)"]]
+PASS EP1 clanfolk, rich: no script error
+PASS EP2 clanfolk, rich: 15 places laid of 15, { "village": 3, "hamlet": 10, "metropolis": 1, "town": 1 }
+PASS EP3 clanfolk, rich: 1065 people, each in a house that stands
+FAIL EP4 clanfolk, rich: nothing at fault  [["Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 2.2/0.0 wide at 121.02, (1105.8, -2781.2) 2.2/0.0 wide at 120.88, (1101.5, -2781.5) 2.2/0.0 wide at 120.81, (1103.5, -2781.8) 2.2/0.0 wide at 121.01, (1103.5, -2780.0) 2.2/0.0 wide at 120.85, (1104.2, -2781.8) 2.2/0.0 wide at 121.04, (1104.8, -2783.8) 2.2/0.0 wide at 121.24)"]]
+PASS EP1 fenfolk, poor: no script error
+PASS EP2 fenfolk, poor: 15 places laid of 15, { "village": 3, "hamlet": 10, "metropolis": 1, "town": 1 }
+PASS EP3 fenfolk, poor: 881 people, each in a house that stands
+FAIL EP4 fenfolk, poor: nothing at fault  [["Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 2.2/0.0 wide at 121.02, (1105.8, -2781.2) 2.2/0.0 wide at 120.88, (1101.5, -2781.5) 2.2/0.0 wide at 120.81, (1103.5, -2781.8) 2.2/0.0 wide at 121.01, (1103.5, -2780.0) 2.2/0.0 wide at 120.85, (1104.2, -2781.8) 2.2/0.0 wide at 121.04, (1104.8, -2783.8) 2.2/0.0 wide at 121.24)"]]
+PASS EP1 fenfolk, rich: no script error
+PASS EP2 fenfolk, rich: 15 places laid of 15, { "village": 3, "hamlet": 10, "metropolis": 1, "town": 1 }
+PASS EP3 fenfolk, rich: 1099 people, each in a house that stands
+FAIL EP4 fenfolk, rich: nothing at fault  [["Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 2.2/0.0 wide at 121.02, (1105.8, -2781.2) 2.2/0.0 wide at 120.88, (1101.5, -2781.5) 2.2/0.0 wide at 120.81, (1103.5, -2781.8) 2.2/0.0 wide at 121.01, (1103.5, -2780.0) 2.2/0.0 wide at 120.85, (1104.2, -2781.8) 2.2/0.0 wide at 121.04, (1104.8, -2783.8) 2.2/0.0 wide at 121.24)"]]
+PASS EP5 a seat without a wall has a line round its ground
+PASS EP6 and keeps its ground, where one with a wall is drawn in to its houses
+test_every_people: FAIL (10)
+```
+
+0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_every_people_only_hearthfolk_fjordfolk_imperial_clanfolk_fenfolk | **red** | 550 | 3.7 | 2 |
+
+test_every_people_only_hearthfolk_fjordfolk_imperial_clanfolk_fenfolk:
+```
+FAIL EP4 hearthfolk, poor: nothing at fault  [["Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 
+FAIL EP4 hearthfolk, rich: nothing at fault  [["Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 
+FAIL EP4 fjordfolk, poor: nothing at fault  [["Fenothas: prop hamlet_4: barrels at (-468.1, 1290.9) names an owner that is not there (settlement_hamlet_4_b197)", "Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wid
+FAIL EP4 fjordfolk, rich: nothing at fault  [["Fenothas: prop hamlet_4: barrels at (-468.1, 1290.9) names an owner that is not there (settlement_hamlet_4_b197)", "Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wid
+FAIL EP4 imperial, poor: nothing at fault  [["Fenothas Wood: hamlet_12 quarter q0 saw_yard: 3 houses round it, [4.0, 9.0] is right", "Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1
+FAIL EP4 imperial, rich: nothing at fault  [["Fenothas Wood: hamlet_12 quarter q0 saw_yard: 3 houses round it, [4.0, 9.0] is right", "Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1
+FAIL EP4 clanfolk, poor: nothing at fault  [["Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 2.
+FAIL EP4 clanfolk, rich: nothing at fault  [["Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 2.
+FAIL EP4 fenfolk, poor: nothing at fault  [["Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 2.2
+FAIL EP4 fenfolk, rich: nothing at fault  [["Rosiador Pit: hamlet_13 quarter: the common ground lies 1.19 m off its land at (1103.789, -2781.853) (its land 119.56; pads (1102.6, -2781.1) 1.9/0.0 wide at 119.56, (1104.6, -2781.1) 1.9/0.0 wide at 119.56, (1106.6, -2781.1) 1.9/0.0 wide at 119.56, (1102.6, -2779.1) 1.9/0.0 wide at 119.56, (1104.6, -2779.1) 1.9/0.0 wide at 119.56, (1103.8, -2781.8) 2.2
+test_every_people: FAIL (10)
+```
