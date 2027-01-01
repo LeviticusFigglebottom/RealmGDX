@@ -1835,6 +1835,8 @@ func stage_of(run: Dictionary) -> Dictionary:
 func due_day(run: Dictionary) -> int:
 	var st := stage_of(run)
 	var d := int(run.get("stage_day", 0)) + int(st.get("wait_days", 0))
+	if int(st.get("from_taken", 0)) > 0 and not (run.get("history", []) as Array).is_empty():      # a day that was named when he took it up ("on the third dusk")
+		d = maxi(d, int(run["history"][0][0]) + int(st["from_taken"]))
 	var sp := span(String(st.get("hours", "")))
 	if not bool(sp.get("market_day", false)):
 		return d
@@ -1983,6 +1985,8 @@ func _enter(s: int, run: Dictionary, sid: String, d: int) -> void:
 		run["stage_day"] = d - 1             # agreed in the small hours: "tomorrow" is the morning he is waiting for, not the one after it
 	var clock: Dictionary = st.get("clock", {})
 	run["clock_due"] = due_day(run) + int(clock.get("days", 0)) if not clock.is_empty() else -1
+	if int(clock.get("from_taken", 0)) > 0 and not (run.get("history", []) as Array).is_empty():
+		run["clock_due"] = maxi(due_day(run), int(run["history"][0][0]) + int(clock["from_taken"]))      # the day that was named, however long he was under way
 	if bool(st.get("halt", false)) and int(st.get("wait_days", 0)) == 0 and now_min >= 0 and hour() >= float(span(String(st.get("hours", ""))).get("to", 24.0)):
 		run["clock_due"] = int(run["clock_due"]) + 1          # its evening is over for today: the next one is still his
 

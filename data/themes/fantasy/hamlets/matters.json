@@ -860,7 +860,8 @@
      "at": "fisher",
      "label": "It was {other} that cut the nets. I saw them on the water. ({pay})",
      "if": [
-      "cut"
+      "cut",
+      "hinted"
      ],
      "not": [
       "owned"
@@ -3840,7 +3841,8 @@
      "at": "grower",
      "label": "It's people from {other}, after your corn. I'd put something in their way. ({pay})",
      "if": [
-      "cut"
+      "cut",
+      "lantern"
      ],
      "not": [
       "owned"

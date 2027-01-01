@@ -159,6 +159,7 @@
       ],
       "clock": {
         "days": 2,
+        "from_taken": 2,
         "next": "c6",
         "text": "It is the third dusk. Nobody has been out to look, and everybody knows that nobody has."
       }
@@ -229,6 +230,7 @@
       ],
       "clock": {
         "days": 2,
+        "from_taken": 2,
         "next": "c6",
         "text": "It is the third dusk. Nobody has been out to look, and everybody knows that nobody has."
       }
@@ -267,7 +269,7 @@
               "two": 0.35
             },
             "won": "You go round the same oak four times. The fifth time, it says sixty-one.",
-            "lost": "You go round the same oak until you can't see it. It's morning when {wood} finds you, forty steps from the hut, with your back against it and your feet drawn up."
+            "lost": "You go round the same oak until you couldn't swear to it any more. It's {wood} who finds you, forty steps from the hut, with your back against it and your feet drawn up."
           }
         },
         {
@@ -280,6 +282,7 @@
       ],
       "clock": {
         "days": 2,
+        "from_taken": 2,
         "next": "c6",
         "text": "It is the third dusk. {wood} hasn't heard the number again."
       }
@@ -330,10 +333,11 @@
       "at": "firelight",
       "who": "counter",
       "hours": "dusk",
+      "from_taken": 2,
       "title": "The Board",
       "body": "It has been planed on both sides, so that nobody who reads it shall get a splinter. {counter} has the nail. \"I'm to ask three times,\" says {counter}. \"Then I knock it in. I always ask the third time rather slowly.\" All round the fire they've their logs on their knees, and are waiting for it to be over, so that they can put them down. At the end of the row there's a place where nobody is sitting. Nobody has said that it's being kept.",
       "task": "speak to {counter} before the board goes up",
-      "journal": "It's the third dusk, and you haven't brought {lost} home. {counter} will ask three times by the watch fire, and then nail up a board for the dead.",
+      "journal": "You haven't brought {lost} home. On the third dusk {counter} will ask three times by the watch fire, and then nail up a board for the dead.",
       "choices": [
         {
           "id": "high",

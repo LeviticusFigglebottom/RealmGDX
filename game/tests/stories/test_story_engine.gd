@@ -33,6 +33,7 @@ extends SceneTree
 ##   SE16 the raiders of the Crown are a realm truly at odds with his own, or masterless men
 ##   SE15 what he refused or put aside comes out without him ("goes_on")
 ##   SE14 a law that an ending proclaims stands in the realm's law book
+##   SE12 a day that was named when he took it up is that day (`from_taken`)
 ##   godot --headless --path game --script res://tests/stories/test_story_engine.gd   (exit = failures)
 
 const SL := preload("res://tests/stories/test_story_lines.gd")
@@ -881,7 +882,30 @@ func _run() -> void:
 	var on := String(el.run_of(0, "war")["stage"])
 	_gate("SE10b", left == "tentless" and on == "march" and String(el.run_of(0, "war")["state"]) == "active" and StoryEngine.last_note(el.run_of(0, "war")).contains("went on without you"),
 		"he stays at home: the levy goes on to the farm without him, and he is told so", [left, on, StoryEngine.last_note(el.run_of(0, "war"))])
+
+	# ---- SE12 a day that was named ("on the third dusk") comes on that day, however soon he is there (QA AUDIT_17, 3)
+	var c6: Dictionary = StoryEngine.line("count")["stages"]["c6"]
+	var named := _third_dusk(snap)
+	c6.erase("from_taken")
+	var old := _third_dusk(snap)
+	c6["from_taken"] = 2
+	_gate("SE12", named == [2, 2, 2, 2] and old[0] == 0, "One Short: the third dusk is the third, from the wood the same afternoon or a day late; planted: the first evening", [named, old])
 	_end(s)
+
+
+## Days from his word at the count until the board's evening: he comes to it the same day, the next day, and by the clocks of c2 and c4.
+func _third_dusk(snap: Dictionary) -> Array:
+	var e := StoryEngine.new()
+	e.join(0)
+	e.advance(snap)
+	var d := e.day
+	var out: Array = []
+	for way: Array in [["c6", 0], ["c6", 1], ["c2", 0], ["c4", 1]]:
+		var run := {"line": "count", "state": "active", "stage": "c1", "cast": e.cast_line(snap, "count"), "vars": {}, "started": d - 1, "stage_day": d, "clock_due": -1,
+			"history": [[d, "c1", "lane"]], "ending": "", "notes": []}
+		e._enter(0, run, String(way[0]), d + int(way[1]))
+		out.append((e.due_day(run) if String(way[0]) == "c6" else int(run["clock_due"])) - d)
+	return out
 
 
 func _enlisted(e: StoryEngine, snap: Dictionary) -> Dictionary:

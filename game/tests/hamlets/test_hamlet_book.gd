@@ -15,6 +15,7 @@ extends SceneTree
 ##   HB12 a trade with two matters has now the one, now the other, by the world
 ##   HB11 the journal's page of a matter grows with each thing he learns (HamletBook.learnt; planted: it said the same to the end)
 ##   HB13 one who never comes round (`ever`): the next line each day, the last for good, kept in the save
+##   HB14 no matter can be ended in the talk that opens it (QA AUDIT_17, 7: the first row of the first talk was a lie, and it was over)
 ##   HB9  planted: a run whose marks are taken away has no way to that end
 ## godot --headless --path game --script res://tests/hamlets/test_hamlet_book.gd
 
@@ -467,3 +468,20 @@ func _planted(d: Dictionary, props: Array) -> void:
 		if HamletBook.validate(c, props).is_empty():
 			missed.append(k)
 	_gate("HB2", missed.is_empty(), "planted: %d faults, each found" % spoil.size(), str(missed))
+	var hasty: Array = (d["matters"] as Array).filter(func(m: Dictionary) -> bool: return not _hasty(m).is_empty()).map(func(m: Dictionary) -> String: return String(m["id"]))
+	var nets: Dictionary = (d["matters"] as Array).filter(func(m: Dictionary) -> bool: return String(m["id"]) == "cut_nets")[0].duplicate(true)
+	for w: Dictionary in nets["ways"]:
+		if String(w["id"]) == "blame":
+			w["if"] = ["cut"]
+	_gate("HB14", hasty.is_empty() and _hasty(nets) == ["blame"], "whoever opens a matter cannot be given its end in the same talk; planted: the nets as they were", str(hasty))
+
+
+## The ways of a matter open to him right after the talk its first aim sends him to, with the same person: [id].
+func _hasty(m: Dictionary) -> Array:
+	var first := String((m["goal"] as Array).filter(func(g: Dictionary) -> bool: return (g.get("if", []) as Array).is_empty()).back()["who"])
+	var has := {}
+	for s: Dictionary in (m["says"] as Dictionary).get(first, []):
+		if (s.get("if", []) as Array).is_empty():
+			for k: String in s.get("marks", []):
+				has[k] = true
+	return (m["ways"] as Array).filter(func(w: Dictionary) -> bool: return String(w["at"]) == first and has.has_all(w.get("if", []))).map(func(w: Dictionary) -> String: return String(w["id"]))
