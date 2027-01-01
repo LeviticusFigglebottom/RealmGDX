@@ -17,6 +17,7 @@ extends SceneTree
 ##   FR9 on the shelf before the pool there is turf, and grass and plants stand on it. Planted: all of it rock, as it was; turf that the
 ##       falls' pads keep bare
 ##   FR10 no cell of the pool's bank stands as a step over its neighbour, its sides raw earth. Planted: the bank as the pads cut it
+##       And the pool runs on to where that bank rises out of it. Planted: to the last square whose step lies under it
 ##   FR11 the falls' sheet is drawn from the river down to the pool, so nothing behind a lip lies over the water before it. Planted: by columns
 ## What the row was before (until 30 December): more than 60 places where turf lies LEVEL with wet rock, three quarters of them dressed, and in
 ## FR2 more than 30 things new in ground 4. Its numbers: the cliff in blocks 113 places, 113 dressed, 74 new things (green); the grown rock
@@ -240,6 +241,20 @@ static func _back(ix: PackedInt32Array, at: PackedVector3Array) -> int:
 	return n
 
 
+## Squares of half a metre by the pool that are told dry though their ground, as drawn, lies under its water and water stands beside them.
+static func _short_water(o: VoxelOverworld, f: VoxelTerrainField) -> Array:
+	var out: Array = []
+	for lj in range(int((-165.0 - f.z0) * 2.0), int((-150.0 - f.z0) * 2.0)):
+		for li in range(int((-104.0 - f.x0) * 2.0), int((-64.0 - f.x0) * 2.0)):
+			if not f.shelf_grows(f.x0 + (li + 0.5) * 0.5, f.z0 + (lj + 0.5) * 0.5) or o._water_top(li, lj) > -999.0 or VoxelOverworld.drawn_low(f, li, lj) > f.water_level - 0.05:
+				continue
+			for n: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if absf(o._water_top(li + n.x, lj + n.y) - f.water_level) < 0.01:
+					out.append(Vector2(f.x0 + (li + 0.5) * 0.5, f.z0 + (lj + 0.5) * 0.5))
+					break
+	return out
+
+
 ## The cells of the pool's bank, a metre and a half over and under the water, that keep their own level beside a lower one.
 static func _stairs(f: VoxelTerrainField) -> Array:
 	var out: Array = []
@@ -369,7 +384,10 @@ func _run() -> void:
 	var hard := ValleyLandscapeBuilder.new()
 	hard.prepare(1)
 	var stairs_was := _stairs(hard.voxel_field)
+	var short_was := _short_water(lv.world.overworld, f)
 	F.soft_pads = true
+	var short := _short_water(lv.world.overworld, f)
+	_ok(short.is_empty() and short_was.size() > 5, "FR10 at %d places the pool ends before its bank rises out of it %s; planted, by the steps, as it was: %d %s" % [short.size(), short.slice(0, 12), short_was.size(), short_was.slice(0, 12)])
 	var stairs := _stairs(f)
 	_ok(stairs.is_empty() and stairs_was.size() > 20, "FR10 %d cells of the pool's bank stand as steps with sides of raw earth %s; planted, as it was: %d %s" % [stairs.size(), stairs.slice(0, 12), stairs_was.size(), stairs_was.slice(0, 12)])
 	var sheet: Array = [[]]
