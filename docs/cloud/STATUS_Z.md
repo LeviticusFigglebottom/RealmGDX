@@ -16,7 +16,9 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
-### OPEN: `claude/cloud-z-p4` 7ce01547a1b05a90e45741dd05b2301e4fa30a91
+**NO HEAD IS NAMED YET, by the lead's word:** the old card "A Warm Door Before the Holiday" can stand on a player's screen in the Flagon (FE2 of test_first_evening_keys, in it since be69cf8a42). QUESTS has the cure on `prod-quests-p4`; it goes in first at READY.
+
+### OPEN: `claude/cloud-z-p4` b679e4967c6b574faf3687d42abb711621157fcc
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
@@ -48,6 +50,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | X `cloud-x-prime-p4` 62264471d1, READY, by the lead's yes | nobody begins at seventy; the list of people keeps the keys | lints |
 | T `cloud-t-q4` b2853689c9, one test file | quest_sync_place Q4 sets out while a quest is open | its own suite, by T |
 | CREATURES `prod-creatures-acts-p4` 21275c04c8, READY 01:20 UTC | the queen's own acts are drawn, what burns shows flame, no word of the wood before a foe | lints, op_lint 0 |
+| MOTION `prod-motion-roll-p4` bd44676cb7 with INTERFACE `prod-roll-tap` 0bd5f5fa6f, READY 01:30 UTC as a pair | a tap of the run key rolls him, by the weight of his armour | lints, op_lint 0; roll suites, person_foe, pad_first_hour, valley_soak run next |
 
 **The whole tools list on 0862f1dd91: 116 of 118.** Red: signal_fit (two lines of QUESTS that ask for INTERFACE's task card, not in yet; in play the old pop-up stands in) and op_lint (open operators where a worker builds the barrow's halls, a real risk of a crash: **cured by me** in fd4e5e7851 and e46aa67d65, op_lint 0 on the tip).
 
@@ -57,7 +60,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 **The tools list on 9581ef603f: 117 of 118.** Red: mod_lint, `composer.json` and `ideas.json` have no registry row; DB has the rows on its tip (8b5d63845c), they come with its READY.
 Mine: `watch.json` and `light.json` stood twice in the registry (git did not clash): once now. PS6 of place_shortcuts mended.
 **Waiting, in the lead's order:** INTERFACE's task card and trade window (`prod-interface-p4` or `-build`, asked), X's beginners in their prime `cloud-x-prime-p4` (the lead's yes, at X's READY), PEOPLE's pieces 2 and 3 (scenes, menu), the king (DUNGEONS), the rider (MOTION), NATURE's old dens; DB's newer commits at its READY. CT's insides only at the lead's word.
-**For batch 13 or 14, not here:** W `cloud-w-stall-join` 6be0ebf871, READY 20:50 UTC; PR `cloud-pr-b13-on11` d815c3fafc (moves `chronicle/`); CREATURES `prod-creatures-b13` 5256f41926; SK `cloud-sk-magic12` 9a9e4dfb5c, READY; N `cloud-n-b12-p4` 31df47985e, and on it `cloud-n-heirs` cb05315a3f and `cloud-n-daylight` 0ae7a4a8d9, READY; U `cloud-u-standard` 6eac9c3018, READY; WE `cloud-we-between-join` 04e55e2a7d, READY (batch 13); U `cloud-u-killing` 237c6a6a77, READY (U advises the build after; the lead's word).
+**For batch 13 or 14, not here:** W `cloud-w-stall-join` 6be0ebf871, READY 20:50 UTC; PR `cloud-pr-b13-on11` 1f4508ceab (moves `chronicle/`); CREATURES `prod-creatures-b13` 5256f41926; SK `cloud-sk-magic12` 9a9e4dfb5c, READY; N `cloud-n-b12-p4` 31df47985e, and on it `cloud-n-heirs` cb05315a3f and `cloud-n-daylight` 0ae7a4a8d9, READY; U `cloud-u-standard` 6eac9c3018, READY; WE `cloud-we-between-join` 04e55e2a7d, READY (batch 13); SLOPES `prod-slopes-falls` at 6f1a22d4ae, READY (no later sha); U `cloud-u-killing` 237c6a6a77, READY (U advises the build after; the lead's word).
 **What I take: a sha with the word READY.** Order when they come: INTERFACE (`prod-pointer`, not T's beside it), DUNGEONS' king, N, PEOPLE, WEAPONS, MOTION, CREATURES, ROOMS, QUESTS, MQ, AU, T. Tried together at 18:55 UTC: only small clashes (written to the five it concerns). X's rooms, stall and join14 are held as W asks (they carry baae5cedf1).
 
 **2026-12-31 17:50 UTC: new Z session started.** Read: the lead's order of 31 December and the handoff below. Batch 11's tip now also holds SK's javelin (8729b8354d with cc211a482f, `cloud-sk-people-p4`) and CREATURES' 82822a1f63; no clash. Now: every script loads, the first evening whole, people_harm, the tools list and the suites never run since the last joins. Then batch 11 is named as the base and `claude/cloud-z-p4` opens. **If another Z session still runs, write it here.**
