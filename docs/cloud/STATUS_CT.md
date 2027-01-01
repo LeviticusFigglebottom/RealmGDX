@@ -1,5 +1,7 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
+**2027-01-01 03:05 UTC: new CT session started** (the lead's letter "A new session: the recipe by which a house gets its life from its people"). **If another CT session still runs, write it here.** Branch `claude/cloud-ct-recipe`: `cloud-ct-insides-p4` af12368ae2 + `cloud-z-p4` 57b938acb7 + `prod-worldgen-five` d72bf3cf93 (four conflicts settled by hand; nothing run on it yet). Order: the recipe; naust, court, bathhouse, one thing to do in each home; the market hall (ROOMS: it is mine, by the lead's word).
+
 **2026-12-31 18:55 UTC: new CT session started** (the lead's order of 31 December and the handoff below are read). **If another CT session still runs, write it here.** Now: `prod-worldgen-five` 168bc49b15 and `cloud-ct-first-seat` c8e639faa1 are merged into `claude/cloud-ct-governor`; its suites follow. It cannot be READY before WORLDGEN's number 5 is (GT6 and GT7 found red rows in `test_towns_whole` and `test_house_trades`).
 
 ## 1 January, 01:50 UTC: the houses by their use; the governor proved (newest; it wins over everything below)
