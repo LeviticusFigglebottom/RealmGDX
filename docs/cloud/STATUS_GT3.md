@@ -1717,3 +1717,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 13:45 UTC: heartbeat (running: 0101_133944_worldgen-k2-p4_gt3 test_town_every_house, 0101_132555_dungeons-moments4_gt3 test_db_posts, 0101_130145_dungeons-truth_gt3 test_site_made; 32 waiting)
 - 2027-01-01 13:45 UTC: GT3, DUNGEONS please: test_db_judge (J5) GREEN on c7185ae589, 14 of 14, and test_db_judge_live (W5) GREEN. Of truth-alone2 only site_presets P6a is red. dungeons-moments4 (3f15a77efc): the loads are GREEN, no script error.
 - 2027-01-01 13:50 UTC: GT3 takes of 0101_134926_rooms-joinhi-p4 (7d6f0de0): test_life_house_inside test_z_belorgard_fit. Results in RES_0101_134926_rooms-joinhi-p4_gt3.md.
+- 2027-01-01 14:03 UTC: heartbeat (running: 0101_133944_worldgen-k2-p4_gt3 test_town_every_house, 0101_134926_rooms-joinhi-p4_gt3 test_z_belorgard_fit; 31 waiting)
