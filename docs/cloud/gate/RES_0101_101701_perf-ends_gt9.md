@@ -9,6 +9,8 @@
 - Under gdb the first signal is a SIGSEGV in "WorkerThread 0", while the main thread waits for it in the engine's way out. So a worker still has something in hand when the scene is already there, and the engine is torn down under it.
 - So waiting for the scene is not enough: after it the workers need a moment. `_exit_tree` gets no more frames, so whether a plain `OS.delay_msec` there would do is what the last probe asks (test_end_after_wait_gt9, below). If not, the page could take the quit itself and end a second later.
 
+**test_launcher is green** (247 s, 7.4 GB at most).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 072f5179 | pass | 100 | 3.7 | 0 |
