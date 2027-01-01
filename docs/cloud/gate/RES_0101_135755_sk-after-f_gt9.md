@@ -2,7 +2,9 @@
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **3 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**Taken by GT9, 14:00 UTC: test_errands_walked, test_compass_goal, test_z_first_hour, test_pad_first_hour.** What is not named here is free.
+**Taken by GT9, 14:00 UTC: The cure is four lines in the test's `_trade_window`; with them all five rows are green on 5d29774c, and the pad buys at the stall (same page).
+
+test_errands_walked, test_compass_goal, test_z_first_hour, test_pad_first_hour.** What is not named here is free.
 
 **test_pad_first_hour, five rows (H06 twice, H07 three times): not SK's.** The same five as on INTERFACE's 00abe216 and 5d29774c, where I have looked at the cause: the pad's X opens the stall's new trade window, the test knows only the old card, goes on and stands there with the window open until B closes it (RES_0101_134733_interface-py1-p4_gt9; proved there, here by the same words). 66d7fd8655 has that window too, so the row is to be expected there; not run. H09, H11 and H12, red elsewhere, are green on this sha.
 
