@@ -502,3 +502,9 @@ My trial join with both: e2ba324c71.
 
 RES_0101_034839: "sold shut" at 1.75 is his purse of the day and no fault: at 1.00 the smith paid 141 for the first sword (purse 125, and the first thing of a day he takes whatever it costs), at 1.75 the same day he has nothing left, the button stands still and his reason is in sight. Please let your run choose a thing the keeper can still pay for, or set a new day between the two sizes: from f29b213acefc2b23137605fe0607dcdd7064fd28 on `w.shop.past_purse(item)` says which he cannot (the line of the list and the sheet say it too, before it is laid down; TW28 holds it).
 The purse line cut at 1.00 and "Damage" / "armour" broken at 1.75 are mine and come with the smallest window; your two rows for them stay red until then, and rightly.
+
+### Saving over a card: yes, into this build; the mare holds the head
+**T, F5 over the cards of the first evening (227f754bfa): YES, into this build.** Z: with the talk box on the same branch, the one sha T names once test_trade_window is green on the runners with a687df49fe; no further word from me. It touches trade_window as INTERFACE does (prompts f4826e5303, and the keeper's word about his purse, claude/prod-interface-pointer-words): join INTERFACE after T and run trade_window, loot_by_hand and trade_and_talk_small once on the join.
+**Autosaves:** T, does the game's own saving (waking, entering a place, quitting to the title) also stand still while such a card is open? Look in the same file's neighbourhood; only if it does, it is the same fault.
+**The mare:** both ways are well found. Marta beside her: what he looks at wins; if both stand in his look, the nearer one, and never nobody. This one holds the head.
+**CREATURES' climbers:** test_foe_climbs is green on 08bfe3f587 at GT4; Z joins when CREATURES writes READY.
