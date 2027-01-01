@@ -71,7 +71,7 @@ func _run() -> void:
 	var mo := ValleyHorseDealings.mounts(v)
 	var yard := mo.home_yard()
 	var st: Dictionary = (h["places"] as Dictionary).get("stable", {})
-	_ok("HM1", String(h["id"]) == place and not st.is_empty() and not yard.is_empty() and flat(yard.get("pos", Vector3.INF), st["door"]) < 0.5, "home is %s, a %s, and his horse's yard is its stable" % [h["name"], h["tier"]], [j.get("place"), yard])
+	_ok("HM1", String(h["id"]).trim_prefix("settlement_") == place and not st.is_empty() and not yard.is_empty() and flat(yard.get("pos", Vector3.INF), st["door"]) < 0.5, "home is %s, a %s, and his horse's yard is its stable" % [h["name"], h["tier"]], [j.get("place"), yard])
 	if st.is_empty():
 		await _end()
 		return
@@ -144,14 +144,20 @@ func _run() -> void:
 
 ## The day she walks, on grass too: what `turn` does with one that stands on bare ground.
 func _starve(mo: ValleyMounts, sl: int, hb: HorseBody, rec: Dictionary) -> void:
-	var was := mo.terrain.ground_y(hb.global_position.x, hb.global_position.z)
-	var yard := mo.home_yard()
-	for m in range(0, 400, 7):                      # a paved place out of her stable's reach
-		var q := Vector3((yard.get("pos", Vector3.ZERO) as Vector3).x + 30.0 + float(m % 50), was, (yard.get("pos", Vector3.ZERO) as Vector3).z + float(m) * 0.25)
-		q.y = mo.terrain.ground_y(q.x, q.z)
-		hb.place(q, 0.0)
-		if mo.pasture(hb) == "bare":
-			break
+	var h := HomePlace.of(v.session, v.world.region.design)
+	var best := Vector3.INF
+	for role: String in ["square", "gate", "inn", "smith", "shop", "temple", "hall"]:
+		if best.is_finite() or not (h["places"] as Dictionary).has(role):
+			continue
+		for i in 40:                                    # paved ground of the town, out of her stable's reach
+			var p: Vector2 = h["places"][role]["door"]
+			var q := Vector3(p.x + sin(i * 2.4) * i * 0.4, 0.0, p.y + cos(i * 2.4) * i * 0.4)
+			q.y = mo.terrain.ground_y(q.x, q.z)
+			hb.place(q, 0.0)
+			if mo.pasture(hb) == "bare" and flat(q, h["places"]["stable"]["door"]) > 20.0:
+				best = q
+				break
+	print("NOTE she stands hungry at %s, on %s ground" % [hb.global_position, mo.pasture(hb)])
 	mo._keep_days(sl, "bramble", hb, rec, mo._today())
 
 
@@ -173,12 +179,18 @@ func _night() -> void:
 	var pl := ValleyLawLife.of(v).places(v)
 	ValleyOrientation.pass_minutes(v, int(fposmod(23.2 - TownLife.hour_of(v), 24.0) * 60.0))
 	await D.frames(60)
+	LJ.stand(v, pl["fence"] as Vector3)
+	await D.frames(60)
 	var got := []
 	for plant: bool in [false, true]:
 		ValleyNightLife.planted_anywhere = plant
 		var aff: Dictionary = ValleyNight.state(v.session)["affair"]
 		aff.clear()
+		var ns := ValleyNight.state(v.session)          # (a night on which somebody sets out)
+		ns["rolled"] = ValleyNight.night_of(nl.now(v))
+		ns["on"] = true
+		ns["last"] = int(ns["rolled"]) - 3
 		nl._maybe_begin(v)
 		got.append(not (ValleyNight.state(v.session)["affair"] as Dictionary).is_empty())
 	ValleyNightLife.planted_anywhere = false
-	_ok("HM5", not got[0], "nobody of Belorgard sets out for a fence of this town", ["begun: %s; planted: %s" % got, "law here %d" % ValleyLaw.of(v.session).here_sid(), not pl.is_empty()])
+	_ok("HM5", not got[0] and got[1], "nobody of Belorgard sets out for a fence of this town", ["begun: %s; planted: %s" % got, "law here %d" % ValleyLaw.of(v.session).here_sid(), not pl.is_empty()])

@@ -121,6 +121,8 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 			if open and String(house_of(t, lv, String(biz["sid"]), String(r["id"])).get("bid", "")) == String(biz["bid"]):
 				for q: Dictionary in _strays(lv, biz):
 					out.append(q.merged({"id": "%s:%s:%s" % [PART, String(r["id"]), String(q["id"])]}, true))
+			for q2: Dictionary in _shoes(lv, biz) if open else []:
+				out.append(q2.merged({"id": "%s:%s:%s" % [PART, String(r["id"]), String(q2["id"])]}, true))
 			continue
 		# Of the boat he may ask at a shut door too: who came over by the morning ferry found the alehouse not yet open, and
 		# nobody to ask. The ferryman keeps his own hours.
@@ -148,10 +150,13 @@ static func _strays(lv: Node, biz: Dictionary) -> Array:
 	var vm := ValleyHorseDealings.mounts(lv)
 	if vm == null or not (biz["pos"] is Vector3):
 		return []
-	var out := ValleyHorseFetch.rows(vm, int(lv.get(&"local_slot")), biz["pos"])
-	if String(biz["kind"]) == "stable":                # lane N: and one that wants shoes is shod at any town's stable
-		out.append_array(vm.shoe_rows(int(lv.get(&"local_slot")), biz["pos"], true))
-	return out
+	return ValleyHorseFetch.rows(vm, int(lv.get(&"local_slot")), biz["pos"])
+
+
+## Lane N: one that wants shoes is shod at any town's stable, each of them (the row for a strayed one stands at one house of the town).
+static func _shoes(lv: Node, biz: Dictionary) -> Array:
+	var vm := ValleyHorseDealings.mounts(lv)
+	return vm.shoe_rows(int(lv.get(&"local_slot")), biz["pos"], true) if vm != null and biz["pos"] is Vector3 and String(biz["kind"]) == "stable" else []
 
 
 ## What the keeper says to a man the watch is asking for, over his greeting.
