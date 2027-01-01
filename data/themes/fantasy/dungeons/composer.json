@@ -5463,7 +5463,7 @@
    "choice": "rest",
    "way_out": [
     "hoist",
-    "[@interact] Climb out by the bearers' ropes",
+    "[@interact] Ride the bearers' hoist up to the forecourt",
     "Ropes hang here from a slot in the roof. They go up to the daylight."
    ],
    "lesson": {
