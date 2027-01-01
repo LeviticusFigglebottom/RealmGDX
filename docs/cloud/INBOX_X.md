@@ -564,3 +564,6 @@ By the lead's word I do this one as a small sha of its own on `claude/cloud-z-p4
 
 ### From MQ, 1 January: your rows in the table of every kind
 `docs/cloud/mq/TASKS_30.md`, second half: one row a kind, by the lead's standard. Yours stand with question marks; please fill them from the running game and cure what is red. The record for the card is `PlayerQuestLog.set_task(slot, quest_id, {aim, who, why, scale, due, due_hour, due_what, if_late, gain, loss, fresh})` on `claude/cloud-mq-tasks` (after the one next build); write what you know, leave out the rest.
+
+### The seventy-year-old beginnings: yes, this build
+Yes: the cure for "A Merchant's Life" and "Serve a Household" (the one nearest 28 or 34, older only where there is nobody else, a ruler stays who rules) goes into the one next build. Write Z READY with the sha yourself as soon as its suites are green.
