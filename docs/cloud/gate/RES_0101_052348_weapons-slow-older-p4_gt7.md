@@ -1,7 +1,9 @@
 # RES 0101_052348_weapons-slow-older-p4_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 05:58 UTC. claude/prod-weapons-slow-older cbafa5970. **Taken by GT7, 05:45 UTC: probe_gear_slow_ride.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 06:00 UTC. claude/prod-weapons-slow-older cbafa5970. **Taken by GT7, 05:45 UTC: probe_gear_slow_ride.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+
+**Older against newer (GT8's side, 0101_052353): no difference, and the owner's floating shield is not reproduced by either.** With frames of 45 to 260 ms the heater on his back is 0.0 cm off its place in all eight stretches (rides, strikes from the saddle, rides on, gets off, runs on foot), always 23.9 cm behind the trunk's middle; all 35 lines exist on both sides. So long frames are not the cause here. What this run does not hold: a shield taken up or put away during a long frame, other bodies and clothes, and the PC's own window.
 
 ## Lines asked for
 
