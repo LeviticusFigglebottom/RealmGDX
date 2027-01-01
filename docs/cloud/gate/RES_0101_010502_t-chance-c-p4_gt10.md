@@ -1,6 +1,6 @@
-# Result 0101_010502_t-chance-c-p4_gt10 (part, 5 to come, by GT10)
+# Result 0101_010502_t-chance-c-p4_gt10 (part, 4 to come, by GT10)
 - branch: claude/cloud-t-chance-p4 @ 1da52b0d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 suites green, 3 red at the first run, 5 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **4 suites green, 3 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT10, 05:13 UTC: test_country_parties, test_another_ground, test_world_key_receivers, test_world_key_receivers_below, test_world_key_receivers_saddle, test_first_evening_keys, test_road_life_journey, test_pages_after_load.** What is not named here is free.
 
@@ -11,6 +11,7 @@
 | test_world_key_receivers | 1da52b0d | **FAIL** rc=1 | 307 | 5.8 | 0 |
 | test_world_key_receivers_below | 1da52b0d | **FAIL** rc=1 | 331 | 4.8 | 0 |
 | test_world_key_receivers_saddle | 1da52b0d | **FAIL** rc=1 | 325 | 5.7 | 0 |
+| test_road_life_journey | 1da52b0d | pass | 488 | 5.4 | 0 |
 | test_pages_after_load | 1da52b0d | pass | 231 | 5.8 | 0 |
 
 **test_world_key_receivers** @ 1da52b0d (rc=1, 307 s)
