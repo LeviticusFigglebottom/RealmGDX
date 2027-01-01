@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-b_gt10 (part, 3 to come, by GT10)
+# Result 0101_094651_sk-after-b_gt10 (part, 2 to come, by GT10)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **10 suites green, 4 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 8
+- **10 suites green, 4 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 9
 
 **Taken by GT10, 09:54 UTC: test_road_life_journey, test_rumours_journey, test_land_killed, test_land_inn, test_road_killed_country, test_beast_alarm, test_we_beast_fear_e2e, test_we_way_meets_e2e, test_we_front_e2e, test_old_lairs, test_wild_arts, test_sk_magic_soaked, test_sk_perks_felt, test_struck_people.** What is not named here is free.
 **test_rumours_journey is older than this join:** the rows RJ4, RJ5 and RJ6 are red in the same way on claude/prod-dungeons-lords 7b42c92862 (RES_0101_084528_dungeons-mound2_gt10, twice). RJ12 and RJ13 I have seen only here. (I may not write in INBOX_SK; the reds stand here and in the table.)
@@ -22,6 +22,7 @@
 | test_sk_perks_felt | 64174805 | **FAIL** rc=1 | 134 | 5.1 | 0 |
 | test_struck_people | 64174805 | pass | 189 | 5.5 | 0 |
 | test_rumours_journey (once more) | 64174805 | **FAIL** rc=1 | 201 | 5.2 | 0 |
+| test_land_inn (once more) | 64174805 | **FAIL** rc=1 | 353 | 5.8 | 0 |
 
 **test_rumours_journey** @ 64174805 (rc=1, 168 s)
 ```
@@ -61,4 +62,13 @@ FAIL RJ6 walking there resolves the rumour and rewords its mark  [ -> : ]
 FAIL RJ13 whoever told him hears how it was, and says so once  [[{ "who": 72057594037927937, "text": "You have an honest face. Can you ask a man for money without starting a fight?", "kind": "errand" }]]
 FAIL RJ8 a trader sells the valley's map: paid once, every road and its band revealed  [marta_quillfeather ["scene:keep:ways_marta", "scene:keep:wilkin_asked", "flagon:room", "menu:questions", "farewell"] coin 130 -> 130 -> 130 cells 161 -> 161]
 FAIL RJ10 quick load brings back the map and the rumour book as saved  [map 5aa85f6d/5aa85f6d book 0b82df4c/0b82df4c]
+```
+
+**test_land_inn (once more)** @ 64174805 (rc=1, 353 s)
+```
+FAIL LI1 a cut at the one on the bench frightens them up  [none, ["Easy, now! Easy!"], he at (-155.1468, 24.57199, -572.3967), they at (-155.6875, 24.5625, -573.1875)]
+FAIL LI2 killed, and the body lies on the inn's floor  [down false, now idle, body at [0.0, -999.0, 0.0], floor 24.56, the boards there nan; said ["Easy, now! Easy!", "What are you doing? Put that away!", "Easy, now! Easy!", "Come on, then!", "Brandi is down! Stop, for pity\'s sake!"]; last swing { "hit": false, "skill_reach_add_m": 0.12, "reach_m": 1.67, "arc_deg": 140.0, "lunge_m": 0.3, "heavy": false, "profile": "tp", "archetype": "arming_sword", "target_id": "" }]
+FAIL LI4 the next evening others sit there, the dead one does not  [2 there]
+LAND INN: 3 FAILED
+SUMMARY 3/6
 ```
