@@ -34,7 +34,9 @@ static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> vo
 			other[String(r["key"])] = r
 	var grid := GridContainer.new()
 	grid.name = "CardStats"
-	grid.columns = 2 if other.is_empty() else 3      # with nothing to set it against, no empty column takes the words' room
+	# With nothing to set it against, no empty column takes the words' room; where there is little of it the verdict stands under the number.
+	var under := bool(opts.get("tight", false))
+	grid.columns = 2 if other.is_empty() or under else 3
 	grid.add_theme_constant_override(&"h_separation", 14)
 	grid.add_theme_constant_override(&"v_separation", 1)
 	box.add_child(grid)
@@ -46,9 +48,10 @@ static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> vo
 			r["value"] = float(r["value"]) * share
 			r["text"] = "%.0f" % float(r["value"])
 		grid.add_child(_cell(String(r["label"]), true))
-		grid.add_child(_cell(String(r["text"]), false))
-		if not other.is_empty():
-			grid.add_child(_cell(_against(r, other.get(String(r["key"]), {})), false, true))
+		var verdict := "" if other.is_empty() else _against(r, other.get(String(r["key"]), {}))
+		grid.add_child(_cell(String(r["text"]) + ("\n" + verdict if under and verdict != "" else ""), false))
+		if grid.columns == 3:
+			grid.add_child(_cell(verdict, false, true))
 	if not other.is_empty():
 		box.add_child(Page.line(ScreenWords.w("items.item_card.set_against_your", {"display_name": rival.display_name}), "SubtitleLabel"))
 	for w: String in TableRules.card_lines(opts.get("ledger", null), it):      # cloud W: how a dish keeps, what it does
