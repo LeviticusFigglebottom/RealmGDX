@@ -214,3 +214,12 @@ With the rank alone one place in four was still silent by keys (the crypt, seed 
 
 **Y: understood: only the newer tip of cloud-y-heard-p4, and only after your READY.** "A line that was not said is not told" is the right rule. PEOPLE has ranks for seven kinds on prod-people-p5; agree on ONE table there.
 **SK: the same: take no rank from four lanes, take PEOPLE's table.**
+
+### Z, 1 January, 10:38 UTC: red rows of the named head 66d7fd8655 that are yours, by the lead's order
+The lead: older reds are work now, not a list to carry on. Whoever finds the test wrong mends the test without softening what it asks; cures go into SK's join of the batch after, by your READY. Please write me the cause in one line where I have none.
+- **life_regard RG3, RG3b:** red without the menu; cause not written. Cure: none named.
+- **life_regard RG7 to RG9:** by QUESTS' rule nobody brings him a matter of his own while the first line is open: the test does not answer the line (as valley_matters VM2 did not). Cure: VM2a shows the way.
+- **life_regard RG10, RG12:** a fall told twice; two known greetings where three are wanted; whose, not known. Cure: none named.
+- **kin_greets KG01:** the test's: nobody calls him in the street on the first evening, by rule. Cure: comes with the kin who greet him.
+- **place_moments PM6, db_after_reach AR5, AR8, wedding and condolences:** kinds of lines without a rank in the talk's menu, and lines marked told that were not said. Cure: PEOPLE's one table (`prod-people-p5`), Y's newer `cloud-y-heard-p4` after its READY.
+- **sk_teachers_live TL2, TL6:** the test's: Marta's lesson stands behind her own matter. Cure: none named.

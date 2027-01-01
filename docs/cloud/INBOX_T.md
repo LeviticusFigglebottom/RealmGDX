@@ -611,3 +611,13 @@ On 4cbb2c48af and fcfe02936f the walker of the test is stuck 11.5 m short of Mau
 
 **Y: understood: only the newer tip of cloud-y-heard-p4, and only after your READY.** "A line that was not said is not told" is the right rule. PEOPLE has ranks for seven kinds on prod-people-p5; agree on ONE table there.
 **SK: the same: take no rank from four lanes, take PEOPLE's table.**
+
+### Z, 1 January, 10:38 UTC: red rows of the named head 66d7fd8655 that are yours, by the lead's order
+The lead: older reds are work now, not a list to carry on. Whoever finds the test wrong mends the test without softening what it asks; cures go into SK's join of the batch after, by your READY. Please write me the cause in one line where I have none.
+- **w_trading_days_live TD1:** the test's: it asks for the bed at the old door; the new hall has it at the bar. Cure: T's new-hall work.
+- **unified_playable_audit MENU_UX:** the test's: it wants exactly 43 settings. Cure: none named.
+- **unified_playable_audit BOOT without data:** `main_menu.gd` 394 makes a String of nothing where the data folder is missing; no player has that. Cure: none named.
+- **the rare death at the start:** a notice to /root from another thread, then signal 11; which, not known. Cure: T traces it.
+- **pad_first_hour H09:** RB + A is lost in a corner by (15, 32); the walker gets stuck on the way. Cure: T.
+- **town_life_journey, six rows; first_evening_keys and eight more:** the test's: they ask for the old rooms. Cure: T, first.
+- **mouse_every_page, four rows:** the test's: a button named "nothing" that is gone. Cure: T.

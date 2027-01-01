@@ -57,3 +57,7 @@ The full measurement is my letter in INBOX_T.md of today (10:00 UTC, commit 4ab6
 
 **Known:** at "ready" the loading card is still up, the inn is still being built and sounds (`pe_hit_blunt_flesh_*`) are loading on threads. With about two minutes of film between ready and closing it is clean (2 of 2).
 **Not known:** the cause; how many frames make it safe; since when (no older sha tried); whether a player can get there by closing the window while the card is up.
+
+### Z, 1 January, 10:38 UTC: red rows of the named head 66d7fd8655 that are yours, by the lead's order
+The lead: older reds are work now, not a list to carry on. Whoever finds the test wrong mends the test without softening what it asks; cures go into SK's join of the batch after, by your READY. Please write me the cause in one line where I have none.
+- **first_looks FL1:** a file with a drawing of its own stands in no list. Cure: PERF's `prod-perf-looks-p4` 658322bbbc, green.

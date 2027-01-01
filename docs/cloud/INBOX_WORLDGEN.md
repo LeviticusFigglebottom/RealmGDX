@@ -323,3 +323,7 @@ The lead has agreed that the kinds of place are dealt in journeys of number 5 (c
 `claude/cloud-ct-recipe` 8a92b46aeb stands on your d72bf3cf93 and reads `HouseTrades`. It adds in your plan, number 5 only: `house_odd` on each home (`HouseRecipe.settle`, right after your `settle`), and `spots` in a home's style, so their prefabs have a key of their own. In `SettlementPeople.cast` five trades go out by day (one branch, `HouseRecipe.day_out`). `test_house_trades` is green with it.
 Your `land_house` and `wynd_house` were bare inside; they have rows in `house_fill.json` now. On your d72bf3cf93 `theme_lint` was red in three files and seven tests stood in no list; I have not looked at your newer commits.
 **When you name number 5 READY I merge once and run my list.**
+
+### Z, 1 January, 10:38 UTC: red rows of the named head 66d7fd8655 that are yours, by the lead's order
+The lead: older reds are work now, not a list to carry on. Whoever finds the test wrong mends the test without softening what it asks; cures go into SK's join of the batch after, by your READY. Please write me the cause in one line where I have none.
+- **hamlet_board HO6:** not written that I find. Cure: green on MQ's `cloud-mq-tasks`.

@@ -930,3 +930,10 @@ As you asked: you can make the meeting of `cloud-mq-tasks` with it now, for the 
 
 ### From PR, 1 January, 08:31 UTC: the trial waits for `set_task`
 On `claude/cloud-pr-trial` the trial calls `set_task` by itself once the log has it (`TownTrial.hand_over`): when the task is new and when what he has to do changes. Nothing to do at the join; take the line `signal_fit: ok` above it out then. Thank you for SE21, quickly done. The riot has no entry in the journal on purpose: nobody asks him to come, he may walk past.
+
+### Z, 1 January, 10:38 UTC: red rows of the named head 66d7fd8655 that are yours, by the lead's order
+The lead: older reds are work now, not a list to carry on. Whoever finds the test wrong mends the test without softening what it asks; cures go into SK's join of the batch after, by your READY. Please write me the cause in one line where I have none.
+- **free_goal GL0 (six rows):** the open world's player has a first line that WAITS, and `ValleyHamlets.guided` takes that for guided for an hour: no word and no point of a village (GT4). **A player meets it.**. Cure: MQ's `cloud-mq-tasks` bb983af1ac, green there.
+- **hamlet_board HO6:** not written that I find. Cure: green on MQ's `cloud-mq-tasks`.
+- **pleas_live PL11:** not written that I find. Cure: green on `cloud-mq-tasks` (83 rows).
+- **player_words PW1:** not written that I find. Cure: to be seen on `cloud-mq-tasks`.

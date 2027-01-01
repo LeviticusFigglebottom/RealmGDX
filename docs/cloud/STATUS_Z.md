@@ -18,6 +18,44 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
 **THE HEAD IS NAMED (10:35 UTC, 1 January): `claude/cloud-z-p4` 66d7fd86557b64b4297ea51750ca5e06c4c83e05.** It does not move. What is proved, every red row by name with "new" or "older", and what the name does not prove: my letter of 10:35 UTC in INBOX_LEAD. The lead's Windows package is built from it. Next: the 23 suites still open of the last round, on this commit; the batch after is SK's join.
 
+## The reds of 66d7fd8655 with their owners (10:38 UTC, 1 January; this is the newest table)
+"Not written that I find" means: no cause known to me, the owner looks. Not every row was run by me on this commit; where a lane said it, its page has the run.
+
+| suite, rows | owner | cause in one line | where a cure lies |
+|---|---|---|---|
+| **NEW in this build** | | | |
+| place_moments PM6, db_after_reach AR5, AR8, wedding and condolences | PEOPLE, Y, N, DB | kinds of lines without a rank in the talk's menu, and lines marked told that were not said | PEOPLE's one table (`prod-people-p5`), Y's newer `cloud-y-heard-p4` after its READY |
+| pad_first_hour H09 | T | RB + A is lost in a corner by (15, 32); the walker gets stuck on the way | T |
+| town_life_journey, six rows; first_evening_keys and eight more | T | the test's: they ask for the old rooms | T, first |
+| sk_teachers_live TL2, TL6 | SK, PEOPLE | the test's: Marta's lesson stands behind her own matter | none named |
+| mouse_every_page, four rows | T | the test's: a button named "nothing" that is gone | T |
+| talk_stays ST5, z_belorgard_fit FIT8, pad_first_hour H11 | Z | the test's | mended on `cloud-z-p4-after`, runs going |
+| **OLDER** | | | |
+| free_goal GL0 (six rows) | QUESTS, MQ | the open world's player has a first line that WAITS, and `ValleyHamlets.guided` takes that for guided for an hour: no word and no point of a village (GT4). **A player meets it.** | MQ's `cloud-mq-tasks` bb983af1ac, green there |
+| n_week_e2e WK01, WK04, WK07 | N | a week of plain work does not pay for itself. **A player meets it.** | N's `cloud-n-j13` ("a week of plain work pays again"); the week of mixed work still runs |
+| sk_acts ACT1, ACT7 | SK | the test's: its wall is too low since everybody climbs a ledge (GT6) | none named |
+| sk_acts_rules ACTR1 | SK | the climbing, red at the gate since 29 December; no cause written that I find | none named |
+| valley_memory_journey MJ3 | PR | the Chronicle opens at another year. **A player sees it** (the lanes' page); why is not written | none named |
+| siege_own_town FALL, two rows | U | the town no longer falls in that world; the test calls it open since 25 December (W) | none named |
+| w_trading_days_live TD1 | W, T | the test's: it asks for the bed at the old door; the new hall has it at the bar | T's new-hall work |
+| w_trading_days_live TD2 | W | his round of trade loses money, red on batch 11 too; why is not written. **A player would meet it.** | none named |
+| town_voices_live TV1, TV2 | AU | not known to me; INTERFACE saw it on a4116080da, before the talk's menu | none named |
+| troll_signs TS4 | DUNGEONS, INTERFACE | not known to me | none named |
+| life_regard RG3, RG3b | PEOPLE | red without the menu; cause not written | none named |
+| life_regard RG7 to RG9 | PEOPLE | by QUESTS' rule nobody brings him a matter of his own while the first line is open: the test does not answer the line (as valley_matters VM2 did not) | VM2a shows the way |
+| life_regard RG10, RG12 | PEOPLE | a fall told twice; two known greetings where three are wanted; whose, not known | none named |
+| kin_greets KG01 | PEOPLE | the test's: nobody calls him in the street on the first evening, by rule | comes with the kin who greet him |
+| hamlet_board HO6 | WORLDGEN, MQ | not written that I find | green on MQ's `cloud-mq-tasks` |
+| pleas_live PL11 | MQ | not written that I find | green on `cloud-mq-tasks` (83 rows) |
+| player_words PW1 | MQ | not written that I find | to be seen on `cloud-mq-tasks` |
+| map_country CM16 | INTERFACE | not written that I find; INTERFACE's since December | INTERFACE: b135b75da3 has map_country green |
+| first_looks FL1 | PERF | a file with a drawing of its own stands in no list | PERF's `prod-perf-looks-p4` 658322bbbc, green |
+| site_presets P6a | DB | the test's: it asks composed places for a list only hand-made ones have | `cloud-db-heard` |
+| unified_playable_audit MENU_UX | INTERFACE, T | the test's: it wants exactly 43 settings | none named |
+| unified_playable_audit BOOT without data | T | `main_menu.gd` 394 makes a String of nothing where the data folder is missing; no player has that | none named |
+| the rare death at the start | T | a notice to /root from another thread, then signal 11; which, not known | T traces it |
+
+
 **On the candidate 66d7fd8655, as of 10:10 UTC: the whole tools list 116 of 116, signal_fit and mod_lint among them; check_bakes 201 kinds, 0 stale.** Suites green: every_script_loads, talk_face, talk_menu, talk_scenes. one_truth. **shipped_cache_check: byte for byte.** Running: talk_stays and the rest of the fourteen.
 
 **Which Flagon my green rows were played in, put right (06:51 UTC).** Since T's 8e61c48b3c the shared journeys begin in the player's new hall, and my runs on cbfbd58e7c and after use it: evening_by_mouse, bed_at_the_bar, n_rv_words_e2e, n_time_e2e, n_tavern_e2e, first_evening_hall, killing_in_the_hall are green there. **But nine suites ask for the old rooms themselves (`as_before()`), and I had counted one of them as played in the new hall: `test_first_evening_keys` has never been played there.** The others: flagon_night_counts, first_ten_minutes, inn_purse, door_parking, flagon_door, no_template_words, z_audit2, z_one_on_the_way. Batch 11's rows are all from the old rooms.
@@ -104,7 +142,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 **The fire is in** (table).
 **CREATURES' climbers 08bfe3f587: NOT READY, taken back by CREATURES; not in this build.** GT6 (05:28 UTC noted): in the crag's camp itself, for which it was written, the hero stands as safe as before; no harm seen.
 **New, the test's own, mine to mend after the name: test_z_belorgard_fit FIT8** (ROOMS): the screen names the sitting key in the Flagon's hall, the row asks what E does there, 68 spots.
-**New, the game's, known and in the build's notes by the lead's word: townspeople do not yet speak of what he did at a place** (Y: `place_word` has no rank in the talk's menu; test_place_moments PM6). **The same for the wedding's guests, condolences and the word for a dead parent** (N; cured in `cloud-n-j13`); **and for what the town says of a lord's fall** (DB, `site_after`, test_db_after_reach AR5, AR8; cure c3f7738513 on `cloud-db-heard`); PEOPLE has a list of more kinds to look at. The cure 5a84067c76 and CREATURES' ford cure 89e738b431 lie joined on `cloud-z-p4-reserve` e509fe142c: first into the batch after, the build stays closed (the lead). The ranks for the talk's menu in ONE table: PEOPLE's `prod-people-p5` 451cd7995e.
+**New, the game's, known and in the build's notes by the lead's word: townspeople do not yet speak of what he did at a place** (Y: `place_word` has no rank in the talk's menu; test_place_moments PM6). **The same for the wedding's guests, condolences and the word for a dead parent** (N; cured in `cloud-n-j13`); **and for what the town says of a lord's fall** (DB, `site_after`, test_db_after_reach AR5, AR8; cure c3f7738513 on `cloud-db-heard`); PEOPLE has a list of more kinds to look at. The cure 5a84067c76 and CREATURES' ford cure 89e738b431 were joined on `cloud-z-p4-reserve` e509fe142c, **which is void: nobody takes it** (Y's 5a84067c76 is replaced, his newer tip only at its READY); both go first into the batch after, the build stays closed (the lead). The ranks for the talk's menu in ONE table: PEOPLE's `prod-people-p5` 451cd7995e.
 **Red rows by name, "older", from GT6:** test_site_presets P6a (the test's, by DB's reading; seen on DB's join, not run on this build; mended on `cloud-db-heard`); test_sk_acts_rules ACTR1 (the climbing, red at the gate since 29 December); test_siege_own_town, two FALL rows (W: the same on 42118f2819 without W's work); test_n_week_e2e WK01, WK04, WK07; test_sk_acts ACT1, ACT7; test_valley_memory_journey MJ3. **New, the test's own order:** test_z_audit2 ZA4 (QUESTS fe5396de, not in the tip).
 **The red MQ found, `test_valley_matters` VM2: it was the test's, mended in 35c46a9dd0** (05:53 UTC). Nobody is called while QUESTS' first line is open, on purpose; he says no to it (new row VM2a) and Wendel comes from the same far field in 50 s, every row green. Its planted run is red in VM2a alone. **The hold's missing end, asked of QUESTS and the lead: answered.** With QUESTS' next sha the town comes after two days of the clock.
 **The round on a4116080da (07:53 UTC): 13 of 14 green:** errands_walked, war_lose, _recall, _march, _brought, _walls, first_page, launcher, release_readiness, quality_chosen, arms_worn, board_air, gear_on_back. **Red: test_unified_playable_audit 25 of 28** (it stands in no list): MENU_UX older (asks for exactly 43 settings; X and WE had it red weeks ago); BOOT `--nodata --check-boot` older than PERF's page (the same script error on 02dc0c19d9, `main_menu.gd` 394 since 29 December, only without the data folder, so no player meets it); ROUNDTRIP, the developers' door into the hamlet: **not known yet whether older**, it runs on batch 11 after the last round. The first page's own row is green.

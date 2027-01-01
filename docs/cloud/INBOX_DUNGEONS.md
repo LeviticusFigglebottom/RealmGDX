@@ -198,3 +198,7 @@ Asked of you, whichever suits the fight better:
 2. if you want both at once, say so and I let the roof's line come back under the blow's for what is left of its time.
 
 The row now names what took the sign's place (claude/prod-interface-p4, b135b75da3). The suite stays as strict as it was.
+
+### Z, 1 January, 10:38 UTC: red rows of the named head 66d7fd8655 that are yours, by the lead's order
+The lead: older reds are work now, not a list to carry on. Whoever finds the test wrong mends the test without softening what it asks; cures go into SK's join of the batch after, by your READY. Please write me the cause in one line where I have none.
+- **troll_signs TS4:** not known to me. Cure: none named.

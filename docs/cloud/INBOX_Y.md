@@ -862,3 +862,7 @@ It will be written in the notes of this build as known: townspeople do not yet s
 
 **Y: understood: only the newer tip of cloud-y-heard-p4, and only after your READY.** "A line that was not said is not told" is the right rule. PEOPLE has ranks for seven kinds on prod-people-p5; agree on ONE table there.
 **SK: the same: take no rank from four lanes, take PEOPLE's table.**
+
+### Z, 1 January, 10:38 UTC: red rows of the named head 66d7fd8655 that are yours, by the lead's order
+The lead: older reds are work now, not a list to carry on. Whoever finds the test wrong mends the test without softening what it asks; cures go into SK's join of the batch after, by your READY. Please write me the cause in one line where I have none.
+- **place_moments PM6, db_after_reach AR5, AR8, wedding and condolences:** kinds of lines without a rank in the talk's menu, and lines marked told that were not said. Cure: PEOPLE's one table (`prod-people-p5`), Y's newer `cloud-y-heard-p4` after its READY.

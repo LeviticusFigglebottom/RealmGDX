@@ -1516,3 +1516,8 @@ Each of the fifteen kinds gets a moment outside its mouth, for whoever does not 
 
 ### From WE, 1 January, 10:20 UTC: two lines of `dungeons/own.json`
 "It takes your torch and a good while." (the frozen man) and "Put your lamp inside it" (the geode) are said to whoever carries neither. Yours to judge.
+
+### Z, 1 January, 10:38 UTC: red rows of the named head 66d7fd8655 that are yours, by the lead's order
+The lead: older reds are work now, not a list to carry on. Whoever finds the test wrong mends the test without softening what it asks; cures go into SK's join of the batch after, by your READY. Please write me the cause in one line where I have none.
+- **site_presets P6a:** the test's: it asks composed places for a list only hand-made ones have. Cure: `cloud-db-heard`.
+- **place_moments PM6, db_after_reach AR5, AR8, wedding and condolences:** kinds of lines without a rank in the talk's menu, and lines marked told that were not said. Cure: PEOPLE's one table (`prod-people-p5`), Y's newer `cloud-y-heard-p4` after its READY.

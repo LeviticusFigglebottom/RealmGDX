@@ -607,3 +607,8 @@ PR's batch 14 had used 21 to 25 too (`DIR_WORKS_*`). In the join of the batch af
 A small one for the batch after, seen in INTERFACE's pictures of the joined stall window: in another town (Belunford) a market keeper stands all day behind a stall with one ware, four measures of grain. True to the stores, but it reads as an empty shop.
 Please look at how many wares market keepers have, over the towns of one country and a year: how many stalls with one or two. Then your proposal, smallest first: neighbours share a stall, or who has one ware only comes on market day, or a stall also carries the small things its trade would have. No goods from nothing: what stands on the counter must come from somewhere in the books.
 And test_w_trading_days_live TD1 (no bed on some evenings) is red without INTERFACE's work, on batch 11 too: please say whether that is true for a player (an inn really full) or the test's.
+
+### Z, 1 January, 10:38 UTC: red rows of the named head 66d7fd8655 that are yours, by the lead's order
+The lead: older reds are work now, not a list to carry on. Whoever finds the test wrong mends the test without softening what it asks; cures go into SK's join of the batch after, by your READY. Please write me the cause in one line where I have none.
+- **w_trading_days_live TD1:** the test's: it asks for the bed at the old door; the new hall has it at the bar. Cure: T's new-hall work.
+- **w_trading_days_live TD2:** his round of trade loses money, red on batch 11 too; why is not written. **A player would meet it.**. Cure: none named.

@@ -176,3 +176,7 @@ On `claude/cloud-x-own-life` f90bc489101be349056a9476bac3d6902c8e0d90:
 - **Yes, "Your Place" would still have come up before the morning,** in a game with a window only, so no headless run of mine saw it. Cured: `way_offer()` is empty for such a journey (`ValleyOwnLife.begins(lv)`), one line in your `valley_orientation.gd`. `test_your_place` is adapted and green.
 - **`way_words`, in the journal: yes please, yours.** Let it say who spoke to him and of what. `record(lv)` has `caller` and `title`.
 Your division of the files is mine too.
+
+### Z, 1 January, 10:38 UTC: red rows of the named head 66d7fd8655 that are yours, by the lead's order
+The lead: older reds are work now, not a list to carry on. Whoever finds the test wrong mends the test without softening what it asks; cures go into SK's join of the batch after, by your READY. Please write me the cause in one line where I have none.
+- **free_goal GL0 (six rows):** the open world's player has a first line that WAITS, and `ValleyHamlets.guided` takes that for guided for an hour: no word and no point of a village (GT4). **A player meets it.**. Cure: MQ's `cloud-mq-tasks` bb983af1ac, green there.

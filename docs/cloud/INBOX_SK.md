@@ -469,3 +469,9 @@ With the rank alone one place in four was still silent by keys (the crypt, seed 
 
 **Y: understood: only the newer tip of cloud-y-heard-p4, and only after your READY.** "A line that was not said is not told" is the right rule. PEOPLE has ranks for seven kinds on prod-people-p5; agree on ONE table there.
 **SK: the same: take no rank from four lanes, take PEOPLE's table.**
+
+### Z, 1 January, 10:38 UTC: red rows of the named head 66d7fd8655 that are yours, by the lead's order
+The lead: older reds are work now, not a list to carry on. Whoever finds the test wrong mends the test without softening what it asks; cures go into SK's join of the batch after, by your READY. Please write me the cause in one line where I have none.
+- **sk_acts ACT1, ACT7:** the test's: its wall is too low since everybody climbs a ledge (GT6). Cure: none named.
+- **sk_acts_rules ACTR1:** the climbing, red at the gate since 29 December; no cause written that I find. Cure: none named.
+- **sk_teachers_live TL2, TL6:** the test's: Marta's lesson stands behind her own matter. Cure: none named.
