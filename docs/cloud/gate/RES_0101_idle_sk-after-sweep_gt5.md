@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 22:01 UTC, by GT5; 82 of 101)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 22:17 UTC, by GT5; 83 of 101)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -86,8 +86,9 @@
 | test_stop_and_ask_toll | PASS | 403 | 5.3 | 0 | 1 |
 | test_story_marks | PASS | 356 | 5.1 | 0 | 1 |
 | test_stop_and_ask_tithe | PASS | 749 | 5.6 | 0 | 1 |
+| test_small_crown | **red** (exit 1) | 1766 | 5.5 | 0 | 1 |
 
-Still to come: test_sk_magic_seat_again, test_small_crown, test_story_play_war_2, test_story_play_wild, test_story_play_wild_2, test_theme_fantasy_digest, test_theme_town_build, test_three_crowns, test_three_difficulties, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
+Still to come: test_sk_magic_seat_again, test_story_play_war_2, test_story_play_wild, test_story_play_wild_2, test_theme_fantasy_digest, test_theme_town_build, test_three_crowns, test_three_difficulties, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
 
 ### test_save_long_war: failing lines
 ```
@@ -289,6 +290,14 @@ PROBE open: pages { &"talk panel": true, &"screens": false, &"console": false, &
 ```
 FAIL no special-case code (no spell ids / combo names in game/magic or game/matter logic) ["overcast.gd:39 hush"]
 SUMMARY FAIL 10/11
+```
+
+### test_small_crown: failing lines
+```
+FAIL [LEAGUE] the battle comes to the ruler's own door: the whole league stands in his host, the end is told there, and no runner comes for it  ({  })
+FAIL [LEAGUE] at the march the partners' banners stand in the small crown's own host  (alone 47, bound 270: [])
+FAIL [LEAGUE] MESSENGER: a runner from the host finds the ruler, and his own mouth tells the battle  (prompt '', from (-49.99518, 1.75, 9.870185), state 'coming',  | told ["declared@392", "battle@1020", "word_left@420"], word {  })
+FAIL [LEAGUE] MESSENGER: heard once; then the board has it  ([])
 ```
 
 ## Notes
