@@ -4,6 +4,7 @@ extends "res://tools/motion/ride_probe.gd"
 ##   godot --path game --fixed-fps 240 --script res://tools/motion/ride_side_film.gd -- out=<dir> only=root [ways=trot,canter,gallop,up,road,eye,lens]
 ## lens: as the player sees him, five seconds each of trot and canter over the roughest ground there is, thirty pictures a second.
 ## <was|now>_<way>.csv: at every drawn frame the seconds, the height of his hips, of the ground and of the lens.
+## cloak: his cloak at walk, trot and canter, 2.4 s each, thirty pictures a second; `was` is the cloak dead in the saddle.
 ## 1.2 s of each, every second frame: play them at 30 a second. <dir>/<was|now>_<way>_<nnn>.jpg
 
 const TAKE_S := 1.2
@@ -25,6 +26,12 @@ func _root() -> void:
 	var level := _run_of(0.0)
 	var up := _run_of(0.22)
 	var road := [ValleyLandscapeBuilder.BRIDGE_CENTER - Vector2(ValleyLandscapeBuilder.BRIDGE_HALF_LEN + 5.0, 0.0), PI * 0.5]
+	if "cloak" in OS.get_cmdline_user_args():
+		for dead: bool in [true, false]:
+			VoxelRig.cloak_astride_dead = dead
+			for gait: String in ["walk", "trot", "canter"]:
+				await _take("%s_cloak_%s" % ["was" if dead else "now", gait], hb, level, gait, "cloak")
+		return
 	for old: bool in [true, false]:
 		RigAnimator.ride_snaps = old
 		HorseBody.all_under = not old
@@ -49,9 +56,12 @@ func _take(tag: String, hb: HorseBody, way: Array, gait: String, what: String) -
 	hb.stamina = 45.0 if gait == "canter" else 100.0
 	hb.place(_ground(a.x, a.y), yaw)
 	hb.speed = MountData.gait_speed(StringName(gait))
-	_keys([&"move_forward"] if gait == "trot" else [&"move_forward", &"sprint"])
+	var ahead: Array = [&"move_forward"]
+	_keys([] if gait == "walk" else ahead if gait == "trot" else [&"move_forward", &"sprint"])
 	hb.sprint_t = 5.0
 	for _i in 240:
+		if gait == "walk":                       # (the keys have no walk, a slack stick has: tapped, she keeps to it)
+			_keys(ahead if hb.speed < MountData.gait_speed(&"walk") else [])
 		pc.cam_yaw = yaw + PI
 		await process_frame
 	var side := _clear(hb.global_position + hb.forward() * 3.0 + Vector3(0, 1.3, 0), yaw + PI * 0.5, 4.6, 0.1)
@@ -59,7 +69,10 @@ func _take(tag: String, hb: HorseBody, way: Array, gait: String, what: String) -
 	var y := at.y
 	var rows := PackedStringArray(["t,hips,ground,lens"])
 	var lens := what.begins_with("lens")
-	for i in int((4.9 if lens else TAKE_S) * 240.0):
+	var every := 8 if lens or what == "cloak" else 2
+	for i in int((4.9 if lens else 2.4 if what == "cloak" else TAKE_S) * 240.0):
+		if gait == "walk":
+			_keys(ahead if hb.speed < MountData.gait_speed(&"walk") else [])
 		pc.cam_yaw = yaw + PI
 		await process_frame
 		at = TickSmooth.at(hb).origin
@@ -75,11 +88,11 @@ func _take(tag: String, hb: HorseBody, way: Array, gait: String, what: String) -
 				g += lv.world.ground_y_at(q.x, q.z) / 7.0
 			y = lerpf(y, g, 0.02) if absf(g - y) < 1.5 and i > 0 else g
 			_look(Vector3(at.x, y + 1.55, at.z), side, 4.6, 0.1, 40.0)
-		if i % (8 if lens else 2) == 0:
+		if i % every == 0:
 			await RenderingServer.frame_post_draw
 			var img := root.get_texture().get_image()
 			img.resize(640, 360, Image.INTERPOLATE_LANCZOS)
-			img.save_jpg(_out.path_join("%s_%03d.jpg" % [tag, i / (8 if lens else 2)]), 0.8)
+			img.save_jpg(_out.path_join("%s_%03d.jpg" % [tag, i / every]), 0.8)
 	var file := FileAccess.open(_out.path_join(tag + ".csv"), FileAccess.WRITE)
 	file.store_string("\n".join(rows))
 	file.close()
