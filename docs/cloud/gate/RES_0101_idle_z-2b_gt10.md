@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt10 (part, 6 to come, by GT10)
+# Result 0101_idle_z-2b_gt10 (part, 7 to come, by GT10)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **41 suites green, 2 red at the first run, 6 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 17
+- **41 suites green, 2 red at the first run, 7 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 17
 
 1 name(s) not on the commit asked, not run.
 
@@ -18,6 +18,9 @@ STATUS_Z asks whether PERF's cure stays in 2b. What I saw of it on PERF's own co
 - LE6: the slowest was gone after 10745 ms, the limit is ten seconds; by the clock, with another game beside it.
 
 The probe_reach rows are walks, no verdict: their lines are printed whole below.
+**test_leaving_early on this tip: the same two rows red as on PERF's commit** (LE3 twice 134; LE6: 13963 ms, and that is LE1, the program left while the inn is built behind the card; the limit is ten seconds). Another game ran beside it on four cores.
+test_stall_window: no such suite on this commit.
+**test_mouse_business MB7 (farewell by a click ends the talk) is red twice here,** and was green on f0f850e798, b5a531f561, b135b75da3 and 1653ab8980 today. It runs once on the named head 66d7fd8655, to say whether 2b did it.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
