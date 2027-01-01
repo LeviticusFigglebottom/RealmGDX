@@ -5,7 +5,10 @@
  "nodes": {
   "start": {
    "says": [
-    "Anything?"
+    {
+     "say": "Anything?",
+     "feel": "worried"
+    }
    ],
    "rows": [
     {
@@ -14,14 +17,20 @@
      "do": "asked",
      "ends": true,
      "answer": [
-      "No. Go on, then."
+      {
+       "say": "No. Go on, then.",
+       "feel": "sad"
+      }
      ]
     },
     {
      "id": "when",
      "say": "How long has he got?",
      "answer": [
-      "The sergeant goes on {term}, at noon. That's what he says. Four men and a ladder. It's a long time to sit in the dark."
+      {
+       "say": "The sergeant goes on {term}, at noon. That's what he says. Four men and a ladder. It's a long time to sit in the dark.",
+       "feel": "worried"
+      }
      ]
     },
     {

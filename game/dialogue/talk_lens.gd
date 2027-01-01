@@ -26,12 +26,20 @@ const TOP_M := 0.50                                  # the picture: from this fa
 const FOOT_M := 0.44                                 # ...to this far under it (the shoulders)
 const FOV_MAX := 84.0
 const WORLD_MASK := 1
-const FACE_LIGHT := 0.8                              # the lens's own small light on the face, by day
-const ROOM_LIGHT := 2.1                              # ...and where no sun falls: a candle held up, the colour of the rooms' own flames
+const FACE_WANTS := 0.95                             # so much light a face has in a talk: the lens's own small light gives what the place does not
+const NOON := 1.6                                    # a face in the open at noon; nothing the lens adds goes past it
+const MOST_LIGHT := 2.1                              # ...at most this: a candle held up, the colour of the rooms' own flames
+const LOOKS_AGAIN_S := 0.5
 const CANDLE := Color(1.0, 0.84, 0.66)
 
 var _key: OmniLight3D = null
 var _fill: OmniLight3D = null                        # the same light, softer, from the other side of the lens
+var suns: Array = []                                 # the sun, the moon and the sky's fill: DirectionalLight3D
+var skip: Array[RID] = []                            # bodies no light is stopped by: the speaker's own
+var lies := 0.0                                      # the light on the face without the lens's own, and what that one adds (tests)
+var adds := 0.0
+var _looks_in := 0.0
+static var planted_candle := false                   # tests only: as it was, lamps and daylight in a room did not count
 var _hidden := {}                                    # the listener's figure while we look past it: geometry -> its layers
 var _top := -1.0                                     # the panel's edge as framed: it follows a panel that grows with its words
 var _face := Vector3.INF                             # the face as framed: it follows the head slowly, so a nod is a nod
@@ -66,7 +74,7 @@ func enter(own: Camera3D, listener: Node3D) -> void:
 	make_current()
 
 
-## The one light every speaker has, whatever the scene.
+## The one light every speaker has: as much of it as the face lacks.
 func _light(energy: float) -> void:
 	_key.light_energy = energy
 	_fill.light_energy = energy * 0.4
@@ -91,14 +99,93 @@ func _hide(rig: VoxelRig) -> void:
 		(g2 as GeometryInstance3D).layers = 0
 
 
-## The sun lights a face well enough by itself: the small light goes down by as much as `sun` falls on it from the
-## lens's side (null: indoors).
-func meet_sun(sun: DirectionalLight3D, face: Vector3, at: Vector3, skip: Array[RID]) -> void:
-	var lit := 0.0
-	if sun != null and sun.is_visible_in_tree() and not _blocked(get_world_3d().direct_space_state, face, face + sun.global_basis.z * 60.0, skip):
-		lit = clampf(sun.light_energy, 0.0, 1.0) * clampf(0.35 + sun.global_basis.z.dot((at - face).normalized()), 0.0, 1.0)
-	var day := clampf(sun.light_energy, 0.0, 1.0) if sun != null and sun.is_visible_in_tree() else 0.0
-	_light(lerpf(ROOM_LIGHT, FACE_LIGHT, day) * (1.0 - 0.9 * lit))
+## What the sun, the sky and the lamps already lay on the face is measured, and the small light makes up what is wanting. It comes to it
+## in a second or so; after a cut at once.
+func _meet(face: Vector3, dt: float, at_once: bool) -> void:
+	_looks_in -= dt
+	var gain := 0.0
+	var to := (global_position - face).normalized()
+	for l: OmniLight3D in [_key, _fill]:
+		gain += light_on(l, face, to, 1.0 if l == _key else 0.4)
+	if _looks_in <= 0.0 or at_once:
+		_looks_in = LOOKS_AGAIN_S
+		lies = lies_on(face, to)
+	var want := clampf((FACE_WANTS - lies) / maxf(gain, 0.05), 0.0, MOST_LIGHT) if not planted_candle else _as_it_was(face, to)
+	_light(want if at_once else lerpf(_key.light_energy, want, 1.0 - exp(-3.0 * dt)))
+	adds = gain * _key.light_energy
+
+
+func _as_it_was(face: Vector3, to: Vector3) -> float:
+	var sun := suns[0] as DirectionalLight3D if not suns.is_empty() else null
+	if sun == null or not sun.is_visible_in_tree():
+		return MOST_LIGHT
+	var day := clampf(sun.light_energy, 0.0, 1.0)
+	var lit := 0.0 if _blocked(get_world_3d().direct_space_state, face, face + sun.global_basis.z * 60.0, skip) else day * clampf(0.35 + sun.global_basis.z.dot(to), 0.0, 1.0)
+	return lerpf(MOST_LIGHT, 0.8, day) * (1.0 - 0.9 * lit)
+
+
+## The light that falls on a face at `face` which looks along `to`, as the figures' own shader takes it up (rig_voxel): the sky's and every
+## lamp's whose way to it is free. Without the lens's own.
+func lies_on(face: Vector3, to: Vector3) -> float:
+	var w := get_world_3d()
+	var env := environment if environment != null else w.environment if w.environment != null else w.fallback_environment
+	var out := 0.0
+	if env != null and env.ambient_light_source != Environment.AMBIENT_SOURCE_DISABLED:
+		out += env.ambient_light_energy * _lum(env.ambient_light_color)
+	for l: Light3D in _lamps(face):
+		out += _free(l, face, l.global_position, light_on(l, face, to))
+	for d: DirectionalLight3D in suns:
+		if is_instance_valid(d):
+			out += _free(d, face, face + d.global_basis.z * 60.0, light_on(d, face, to))
+	return out
+
+
+## The lamps whose reach holds `face`. The renderer knows them at once; where it draws nothing (headless) a lamp has no reach, and they
+## are looked for in the tree.
+func _lamps(face: Vector3) -> Array:
+	var all: Array = []
+	if DisplayServer.get_name() == "headless":
+		all = get_tree().root.find_children("*", "Light3D", true, false)
+	else:
+		for id: int in RenderingServer.instances_cull_aabb(AABB(face - Vector3.ONE * 0.1, Vector3.ONE * 0.2), get_world_3d().scenario):
+			all.append(instance_from_id(id))
+	return all.filter(func(l: Object) -> bool: return l is Light3D and not l is DirectionalLight3D and l != _key and l != _fill)
+
+
+func _free(l: Light3D, face: Vector3, from: Vector3, much: float) -> float:
+	if much < 0.002:
+		return 0.0
+	return much * (1.0 - l.shadow_opacity) if l.shadow_enabled and _blocked(get_world_3d().direct_space_state, face, from, skip) else much
+
+
+## What one light gives a face that looks along `to`: the mean of its front and its two cheeks.
+static func light_on(l: Light3D, face: Vector3, to: Vector3, energy := -1.0) -> float:
+	energy = l.light_energy if energy < 0.0 else energy
+	if not l.is_visible_in_tree() or energy <= 0.0 or l.light_cull_mask & 1 == 0 or l.light_negative:
+		return 0.0
+	var at := 1.0
+	var from := l.global_basis.z
+	if not l is DirectionalLight3D:
+		var way := l.global_position - face
+		var d := maxf(way.length(), 0.01)
+		from = way / d
+		var far_m: float = (l as OmniLight3D).omni_range if l is OmniLight3D else (l as SpotLight3D).spot_range
+		var falls: float = (l as OmniLight3D).omni_attenuation if l is OmniLight3D else (l as SpotLight3D).spot_attenuation
+		at = pow(maxf(1.0 - pow(d / maxf(far_m, 0.01), 4.0), 0.0), 2.0) * pow(d, -falls)
+		if l is SpotLight3D:
+			var rim := cos(deg_to_rad((l as SpotLight3D).spot_angle))
+			var c := (1.0 - maxf(from.dot(l.global_basis.z), rim)) / maxf(1.0 - rim, 0.0001)
+			at *= 1.0 - pow(maxf(c, 0.0001), (l as SpotLight3D).spot_angle_attenuation)
+	var flat := Vector3(to.x, 0.0, to.z).normalized()
+	var sum := 0.0
+	for turn: float in [-0.8, 0.0, 0.8]:
+		var on := flat.rotated(Vector3.UP, turn).dot(from)
+		sum += maxf(on, 0.0) + 0.18 * (on * 0.5 + 0.5 - maxf(on, 0.0))
+	return energy * _lum(l.light_color) * at * sum / 3.0
+
+
+static func _lum(c: Color) -> float:
+	return c.srgb_to_linear().get_luminance()
 
 
 ## A cut: the next frame() does not glide from the last speaker's face.
@@ -115,7 +202,7 @@ func _init() -> void:
 	_key = OmniLight3D.new()
 	_key.name = "TalkKey"
 	_key.light_color = CANDLE
-	_key.light_energy = ROOM_LIGHT
+	_key.light_energy = MOST_LIGHT
 	_key.light_specular = 0.0
 	_key.omni_range = 3.6
 	_key.omni_attenuation = 0.8
@@ -123,13 +210,14 @@ func _init() -> void:
 	add_child(_key)
 	_fill = _key.duplicate() as OmniLight3D
 	_fill.name = "TalkFill"
-	_fill.light_energy = ROOM_LIGHT * 0.4
+	_fill.light_energy = MOST_LIGHT * 0.4
 	add_child(_fill)
 
 
 ## Puts the lens at `at`, the face (`face`, the middle of the head) above the panel whose top edge is `panel_top` of the
 ## way down the screen. The light stands over the lens, on the side the speaker looks to.
 func frame(at: Vector3, face: Vector3, face_yaw: float, panel_top: float, top := TOP_M) -> void:
+	var cut_now := _face == Vector3.INF
 	_face = face if _face == Vector3.INF else _face.lerp(face, 1.0 - exp(-2.5 * get_process_delta_time()))
 	_top = panel_top if _top < 0.0 else lerpf(_top, panel_top, 1.0 - exp(-5.0 * get_process_delta_time()))
 	panel_top = _top
@@ -139,6 +227,7 @@ func frame(at: Vector3, face: Vector3, face_yaw: float, panel_top: float, top :=
 	var side := signf(global_basis.x.dot(look) + 0.0001)
 	_key.position = Vector3(0.7 * side, 0.45, -0.35)
 	_fill.position = Vector3(-0.8 * side, 0.05, -0.25)
+	_meet(_face, get_process_delta_time(), cut_now)
 
 
 ## The tilt and the lens angle (rad) that put `top` over the face (a tall hat or hair needs more than TOP_M) at the top

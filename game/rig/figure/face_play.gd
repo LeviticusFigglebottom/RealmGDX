@@ -34,7 +34,11 @@ const MOODS := {
 	&"curious": {brow = 0.35, brow_x = 0.55, lid = 0.12, smile = 0.08},
 	&"asleep": {lid = -1.0, brow = 0.05},
 	&"dead": {lid = -0.7, open = 0.22, smile = -0.1},
+	&"worried": {brow_in = 0.9, brow = 0.25, lid = 0.06, smile = -0.35, press = 0.12},
+	&"relieved": {brow_in = 0.55, brow = 0.1, lid = -0.24, low = 0.25, smile = 0.28},      # glad, and tired of having waited
 }
+## What weighs on the speaker: it does not leave the face when the words are out, while the talk stands open.
+const GRAVE: Array[StringName] = [&"worried", &"afraid", &"grief", &"sad"]
 const CHANNELS: Array[StringName] = [&"brow", &"brow_in", &"brow_x", &"lid", &"low", &"open", &"smile", &"wide", &"skew", &"press", &"sway"]
 ## Mouths of speech: [open, wide]; a syllable goes to one of them and back toward shut.
 const SAID := [[0.62, 0.1], [0.4, 0.5], [0.5, -0.5], [0.28, 0.25], [0.75, 0.0], [0.34, -0.35]]

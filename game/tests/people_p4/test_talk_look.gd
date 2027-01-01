@@ -5,6 +5,7 @@ extends SceneTree
 ##   TL2  Ser Aldric drilling in the yard, whose body is the encounters' own, the same
 ##   TL3  one a room keeps in place ({"talk": {}}) turns to him; one who is held by others does not, and the lens goes round to the face
 ##   TL4  planted: Ser Aldric without his other body has no lens, and TL2 is red
+##   TL7  the lens's own light is no more than the face lacks (test_talk_face has the rule)
 ##   godot --headless --path game --script res://tests/people_p4/test_talk_look.gd
 
 const LC := preload("res://tests/life/life_country.gd")
@@ -64,6 +65,7 @@ func _look(key: String, side: float, turned := 0.0) -> Dictionary:
 		out["off"] = snappedf(absf(rad_to_deg(angle_difference(TalkLens.gaze_of(rig), atan2(d.x, d.z)))), 0.1)
 		out["seen"] = rig.is_visible_in_tree()
 		out["eyes"] = snappedf(eyes, 0.01)
+		out["light"] = [snappedf(talk.lens.lies, 0.01), snappedf(talk.lens.adds, 0.01)]
 	talk.close()
 	for _i in 10:
 		await process_frame
@@ -91,6 +93,8 @@ func _run() -> void:
 	var got := {}
 	for k: String in ["orin_forge", "torwald_reed", "rowan_ash", "odile_vane", "wendel_marsh", "edyth_barrow"]:
 		got[k] = await _look(k, 70.0)
+	_ok("TL7", got.values().all(func(r: Dictionary) -> bool: return r.has("light") and float(r["light"][0]) > 0.05 and (float(r["light"][1]) < 0.05 or float(r["light"][0]) + float(r["light"][1]) <= TalkLens.FACE_WANTS + 0.1)),
+		"the lens gives a face only the light it lacks", got.values().map(func(r: Dictionary) -> Variant: return r.get("light", [])))
 	_ok("TL1", got.values().filter(_good).size() == got.size(), "each of the town, spoken to from the side, is seen from the front", got)
 	var al := talk._residents().agent("ser_aldric")
 	var other := not talk._stand_in(al).is_empty()
