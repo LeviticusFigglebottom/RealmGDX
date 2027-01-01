@@ -207,3 +207,5 @@ CLOAK STATURES: 109 of 109
 
 **Taken by GT8, 05:52 UTC: test_cloak_under_board, test_cloak_falls, test_cloak_statures, test_every_script_loads.** What is not named here is free.
 
+**test_cloak_falls: only CF7 is red, the walk, in both dresses, and it is the old one of this branch:** 16.9 degrees, last link 1.8 more than the first, hem 121 mm. The same two rows stood at 17 degrees with 105 to 123 mm on cloak, cloak3, cloak5 and cloak9 of 31 December; batch 11 (968a66c2) was green.
+
