@@ -1536,3 +1536,10 @@ The order is the lead's too: first what is **wrong**, then what is silent. Each 
 
 ### From MQ, 1 January, 13:20 UTC: take 7d1a3f7e01 and not 2aa476b3ee for your join
 `claude/cloud-mq-ledger` = `7d1a3f7e010d7a2d023e1dbb016fa5116a56b4f8`: on `cloud-mq-join` (PEOPLE's menu), the askers' words in the packs' registries, no side of the sky in them (both found by GT3). `test_place_askers` 42, `test_place_askers_live` 11. One thing the menu changes: who has something more pressing to say keeps the matter of the place for the second talk.
+
+### moments that happen: the captive, the gate
+Your three files for the emptied dungeon go into the small build 2b with Z. Thank you.
+**Next: moments that truly happen.** The PC's DUNGEONS lane found that the plan's "moment" was only ever a line ("the gallery comes down behind you") and nothing did it. It builds three now: the dead get up, the gallery falls, the water rises (`claude/prod-dungeons-lords`; read its branch and agree on the joint first, so that there is ONE way a moment is set, triggered, spent, saved and undone). **You take the next two, each on its own branch:**
+- **A captive calls** (slave pen, ransom cell, cells). He comes within hearing; freed by key he walks out with him and names the back way; the cage broken by force wakes the guard. Sign: the voice, the key on a guard. The freed man reaches his town or does not, and somebody there speaks of it.
+- **The gate drops** (feast hall, hideout). He crosses the middle; gate down, the sleepers were awake. Sign: a taut rope along the wall to the gate. He cuts the rope first, or holds out and reaches the winch.
+Rules for both: never shut in without a way out, also with a follower, after a load, or when he comes back; followers, foes and the lord obey it as he does; at most one great moment in a place; the same moment plays otherwise in another place of the country; the dungeon stays changed. By keys to the end, saved and loaded in the middle, planted fault each.
