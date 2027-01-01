@@ -23,6 +23,7 @@ const SCENE_AGAIN := "own_life_again"
 const SCENE_AFTER := "own_life_after"
 const VERSION := 1
 const EVERY_S := 0.25
+const NO_HOUSES_S := 3.0              # a town that has still no house for sale by then has none (the second theme's camp)
 const SAID := 2                       # things said unasked before the matter; the rest waits for his questions
 const AWAKE_S := 4.0                  # he looks round before anybody speaks
 const STAYS_M := 14.0                 # whoever has been heard does not vanish beside him, whatever the hour
@@ -134,7 +135,7 @@ func _begin(lv: Node) -> void:
 		return
 	var role := String((j as Dictionary)[PART])
 	var group := group_of(role)
-	if group == "" or TownDuty._residents(lv) == null or ValleyHomes.of(s) == null or ValleyHomes.of(s).ensure_houses(lv.get(&"world")) == 0:
+	if group == "" or TownDuty._residents(lv) == null or ValleyHomes.of(s) == null or (ValleyHomes.of(s).ensure_houses(lv.get(&"world")) == 0 and _awake < NO_HOUSES_S):
 		return                                             # the town is not up yet: next tick
 	(j as Dictionary)[PART] = ""
 	var rec := {"v": VERSION, "group": group, "role": role, "pid": "0", "caller": "", "sex": "m", "age": 40, "home": "", "state": "due", "matter": "", "title": "",
@@ -223,7 +224,27 @@ func _stands_at(lv: Node, rec: Dictionary) -> Vector3:
 		var p := (f["door"] as Vector3) + along + (Vector3.ZERO if along.dot(f["out"]) < 0.0 else (f["side"] as Vector3) * 1.2)
 		return p if along.dot(f["out"]) < 0.0 else _ground(lv, p)
 	var at := _place(lv, rec)
-	return _ground(lv, at + Vector3(1.7, 0.0, 0.6)) if at.is_finite() else Vector3.INF
+	return _beside(lv, at) if at.is_finite() else Vector3.INF
+
+
+## The ground beside `at` from where whoever stands there is seen from it: by the granary a post stood between, and nobody spoke
+## to him unasked. Looked for once a place.
+var _by := {}
+
+func _beside(lv: Node, at: Vector3) -> Vector3:
+	if _by.get("at", Vector3.INF) != at:
+		_by = {"at": at, "pos": _ground(lv, at + Vector3(1.7, 0.0, 0.6))}
+		var space := (lv.get(&"player_actor") as Node3D).get_world_3d().direct_space_state
+		for i in 12:
+			var turn := Vector3(1.7, 0.0, 0.6).rotated(Vector3.UP, (0.5 if i % 2 == 0 else -0.5) * float((i + 1) / 2) * 1.0)
+			var p := _ground(lv, at + turn)
+			var clear := absf(p.y - at.y) < 0.7
+			for h: float in [0.6, 1.5]:
+				clear = clear and space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * h, p + Vector3.UP * h, 1)).is_empty()
+			if clear:
+				_by["pos"] = p
+				break
+	return _by["pos"]
 
 
 static func _ground(lv: Node, p: Vector3) -> Vector3:

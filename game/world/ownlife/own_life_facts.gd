@@ -117,5 +117,5 @@ static func arms(s: ValleySession, slot: int) -> String:
 	var names: Array = []
 	for k: StringName in by:
 		names.append_array(by[k])
-	names = names.slice(0, 3)
+	names = names.slice(0, 3).map(func(n: String) -> String: return n if n.ends_with("s") or n.ends_with("mail") else ("an " if n.left(1) in ["a", "e", "i", "o", "u"] else "a ") + n)
 	return "" if names.is_empty() else (String(names[0]) if names.size() == 1 else "%s and %s" % [", ".join(PackedStringArray(names.slice(0, -1))), names[-1]])
