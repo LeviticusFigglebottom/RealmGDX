@@ -1,4 +1,4 @@
-# Result 1231_234411_worldgen-r91-p4_gt3 (part, 1 to come, 00:18 UTC, by GT3)
+# Result 1231_234411_worldgen-r91-p4_gt3 (part, 1 to come, 00:20 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try32-p4 @ e7e478d92; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_towns_whole_only_old_empire_1_old_empire_2_old_empire_3_old_empire_4.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -9,6 +9,9 @@ dark_age 1 to 4:
 - `test_towns_whole: FAIL (1)`
 
 **The cure this commit is for does not reach Elorthas:** the row reads to the decimetre as in whole5, whole6, whole7 and whole8 (gate (-753.3, -1564.0), 4.4 m aside, 100 m long).
+
+free_cities 1 to 4:
+- `test_towns_whole: PASS`
 
 
 2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
