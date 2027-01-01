@@ -1,8 +1,13 @@
-# Result 0101_101701_perf-ends_gt9 (part, 1 to come, by GT9)
+# Result 0101_101701_perf-ends_gt9 (part, 2 to come, by GT9)
 - branch: claude/prod-perf-ends-p4 @ 072f5179; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 9
+- **2 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 9
 
-**Taken by GT9, 10:17 UTC: test_every_script_loads, test_first_page, test_launcher, test_release_readiness.** What is not named here is free.
+**Taken by GT9, 10:17 UTC: test_first_page, test_launcher, test_release_readiness, test_every_script_loads.** What is not named here is free.
+
+**test_first_page F7 is a real fall on Linux, every time (134, an abort without a word): 4 of 4, and the game itself too** (`godot --path game --quit-after 200`, 134 after 43 s). Your page does wait for the reading; the fall comes after it.
+- By a bare script: `load_threaded_request` of the launcher, 2.5 s later `load_threaded_get` (comes back after 40 to 47 s with the scene), then at once `quit(0)`: 134. The same without sub threads: 134. Two frames between: 134. **One second of frames between: 0, twice.**
+- Under gdb the first signal is a SIGSEGV in "WorkerThread 0", while the main thread waits for it in the engine's way out. So a worker still has something in hand when the scene is already there, and the engine is torn down under it.
+- So waiting for the scene is not enough: after it the workers need a moment. `_exit_tree` gets no more frames, so whether a plain `OS.delay_msec` there would do is what the last probe asks (test_end_after_wait_gt9, below). If not, the page could take the quit itself and end a second later.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
