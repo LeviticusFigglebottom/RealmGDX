@@ -1034,7 +1034,13 @@
   "game_box_key": {"name": "Small key to a games box", "desc": "The box is in the barrow, and will be wanted there."},
   "losers_ring": {"name": "Loser's ring", "desc": "One got it for losing, so that one came back. It has never been given away before."},
   "rush_crown": {"name": "Crown of rushes", "desc": "Still green. Her country goes as far as the brook."},
-  "warm_knucklebone": {"name": "Warm knucklebone", "desc": "For throwing up and catching. It does not get cold."}
+  "warm_knucklebone": {"name": "Warm knucklebone", "desc": "For throwing up and catching. It does not get cold."},
+  "advocates_seal": {"name": "Advocate's seal", "desc": "He had to put it somewhere, as he needed both hands for a spoon."},
+  "founders_chisel": {"name": "Bell founder's chisel", "desc": "It was used on a name, for one night. It is still sharp."},
+  "last_chalk": {"name": "Stump of chalk", "desc": "It has drawn one line in its life, and that one is gone. She had kept it by her, in case."},
+  "margrets_bell": {"name": "Small cracked bell", "desc": "She made it herself, and told everybody so. It is the only one of his bells that he kept by his bed."},
+  "spoon_receipt": {"name": "Receipt for one spoon", "desc": "Received and returned, signed by an advocate two hundred years dead. It would stand up in any court that could find him."},
+  "stone_pear": {"name": "Small stone pear", "desc": "From the better half of a house. So was the other."}
  },
  "instance_grammar": {
   "victim_belongings": [

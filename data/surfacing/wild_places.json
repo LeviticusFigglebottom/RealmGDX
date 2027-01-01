@@ -870,7 +870,13 @@
   "game_box_key": "a small key to a games box",
   "losers_ring": "a loser's ring",
   "rush_crown": "a crown of rushes",
-  "warm_knucklebone": "a warm knucklebone"
+  "warm_knucklebone": "a warm knucklebone",
+  "advocates_seal": "an advocate's seal",
+  "founders_chisel": "a bell founder's chisel",
+  "last_chalk": "a stump of chalk",
+  "margrets_bell": "a small cracked bell",
+  "spoon_receipt": "a receipt for one spoon",
+  "stone_pear": "a small stone pear"
  },
  "templates": {
   "shrine": {

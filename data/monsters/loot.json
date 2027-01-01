@@ -2715,7 +2715,13 @@
   "game_box_key": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "The box is in the barrow, and will be wanted there.", "stack": 20, "unique": true},
   "losers_ring": {"tags": ["luxury"], "value": 24.0, "uses": ["trophy"], "doc": "One got it for losing, so that one came back. It has never been given away before.", "stack": 20, "unique": true},
   "rush_crown": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "Still green. Her country goes as far as the brook.", "stack": 20, "unique": true},
-  "warm_knucklebone": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "For throwing up and catching. It does not get cold.", "stack": 20, "unique": true}
+  "warm_knucklebone": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "For throwing up and catching. It does not get cold.", "stack": 20, "unique": true},
+  "advocates_seal": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "He had to put it somewhere, as he needed both hands for a spoon.", "stack": 20, "unique": true},
+  "founders_chisel": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "It was used on a name, for one night. It is still sharp.", "stack": 20, "unique": true},
+  "last_chalk": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "It has drawn one line in its life, and that one is gone. She had kept it by her, in case.", "stack": 20, "unique": true},
+  "margrets_bell": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "She made it herself, and told everybody so. It is the only one of his bells that he kept by his bed.", "stack": 20, "unique": true},
+  "spoon_receipt": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Received and returned, signed by an advocate two hundred years dead. It would stand up in any court that could find him.", "stack": 20, "unique": true},
+  "stone_pear": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "From the better half of a house. So was the other.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
