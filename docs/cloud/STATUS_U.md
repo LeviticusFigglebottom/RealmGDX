@@ -1,5 +1,8 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
+## 1 January, 08:52 UTC: new U session (this one counts; kept true)
+**Started on the lead's letter "Your next piece, one each".** Every matter of mine that asks something of him (rumours, killings, the quarrel, the siege) against the one standard: a table first, then the cures, worst first. Branch `claude/cloud-u-measure` = `cloud-u-after` ffddd3ab52 with `cloud-z-p4` ea4e952d26 merged in (one clash, `road_life.gd` `_hear`: both sides kept). `cloud-u-after` and `cloud-u-fear` stay READY as they are, nothing new goes into them. If an older U session still runs, it yields to this one.
+
 ## 1 January, 06:56 UTC: READY, two branches for the batch after the one next build (this section counts)
 Session of 00:55 UTC. Linux, headless; **no picture was looked at, nothing ran on Windows or a card.** No `chronicle/`, `gdx/` or DLL change.
 
