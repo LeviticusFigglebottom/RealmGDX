@@ -1,4 +1,4 @@
-# Result 0101_034229_creatures-p4_gt5 (partial, 04:29 UTC, by GT5; 3 of 5)
+# Result 0101_034229_creatures-p4_gt5 (partial, 04:33 UTC, by GT5; 4 of 5)
 - taken by GT5, 2027-01-01 04:23 UTC
 - branch: claude/prod-creatures-crag-p4 @ 08bfe3f5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,8 +7,9 @@
 | test_hand_bars | PASS | 1 | 0.0 | 0 | 0 |
 | test_every_script_loads | PASS | 185 | 3.5 | 0 | 0 |
 | test_walk_round_live | PASS | 247 | 4.4 | 0 | 1 |
+| test_n_fights_e2e_part_crag | PASS | 312 | 5.1 | 0 | 1 |
 
-Still to come: test_n_fights_e2e_part_careful, test_n_fights_e2e_part_crag
+Still to come: test_n_fights_e2e_part_careful
 
 ## Notes
 - test_n_fights_e2e goes in its parts crag and careful (the lead: nothing longer than 30 minutes whole); the part fall is mostly the search for toll-takers, which often finds none.
