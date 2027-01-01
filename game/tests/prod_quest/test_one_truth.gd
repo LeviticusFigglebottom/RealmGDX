@@ -406,6 +406,36 @@ func _run() -> void:
 	_ok("OT14", not OneVoice.held(v), "the next day the town speaks as ever")
 	st13["finished_tick"] = done
 
+	# ---- he lets the first line lie for a week: one of the great ones calls; he takes it up after all: that one stays, no other comes
+	st13["status"] = LineT.ST_ACTIVE
+	st13["rewarded"] = []
+	for f: String in l._facts(s).keys():
+		l._facts(s).erase(f)
+	var now := l._tick()
+	st13["offered_tick"] = now - LineT.UNTOUCHED_MIN + 1
+	var silent := [eng.held(s), ValleyStories.calling(v)]
+	st13["offered_tick"] = now - LineT.UNTOUCHED_MIN
+	LineT.planted_waits_for_ever = true
+	var for_ever := ValleyStories.calling(v)
+	LineT.planted_waits_for_ever = false
+	var one := [ValleyStories.calling(v) != "", OneVoice.held(v)]
+	st13["offered_tick"] = now - LineT.UNTOUCHED_MIN - LineT.HOME_DAY_MIN
+	var next_day := OneVoice.held(v)
+	_ok("OT18", silent == [true, ""] and for_ever == "" and one == [true, true] and not next_day, "a week untouched: one asks for him and the town waits a day for it; planted, nobody ever comes", [silent, for_ever, one, next_day])
+	var stories := ValleyLife.of(v).provider("stories") as ValleyStories
+	stories._wayfind(v, eng, s)
+	var asker := ValleyStories.calling(v)
+	l.set_fact(s, "spoke")
+	var stays := [eng.held(s), ValleyStories.calling(v) == asker, eng.meetings(s).any(func(m: Dictionary) -> bool: return bool(m["lead"]))]
+	StoryEngine.planted_called_away = true
+	var away := ValleyStories.calling(v)
+	StoryEngine.planted_called_away = false
+	var lid := String(eng._slot(s).get("lead", ""))
+	eng.run_of(s, lid)["state"] = "refused"
+	eng._slot(s)["next_lead_day"] = -1
+	eng._offer_lead(ValleyStories.snapshot(v.session), s, eng.day)
+	_ok("OT19", stays == [true, true, true] and away == "" and lid != "" and ValleyStories.calling(v) == "" and String(eng._slot(s).get("lead", "")) == "", "he speaks with Marta after all: who asked stays, nobody new comes; planted, they are gone", [stays, away, lid, ValleyStories.calling(v)])
+
 	LivingValley.planted_bout_first = false
 	v.prepare_for_teardown()
 	root.remove_child(v)

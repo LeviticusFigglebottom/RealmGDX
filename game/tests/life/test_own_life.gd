@@ -8,6 +8,8 @@ extends SceneTree
 ##   OL5  he asks; each answer is a true one
 ##   OL6  F5 and F9 in the middle of it: the same house, the same person, the same matter
 ##   OL7  yes: the matter stands in his journal and has its mark
+##   OL2g his aim from the first minute: who waits for him, with the mark on them
+##   OL7m the matter he took has an aim and a mark, and whoever it leads to is up at that hour. LIFE: noble, ruler, beggar, merchant, artisan, guard, priest
 ##   OL8  whoever came is found again by day, and says how things stand
 ##   OL5a his arms by name, as his pack has them
 ##   OL10 three stations in one town on one morning are sent three ways; planted: with one row of weights for all they are not
@@ -118,6 +120,7 @@ func _run() -> void:
 	c.gate("OL2w", String(waits.get("who", "")) == String(r["caller"]) and to.distance_to(waits.get("at", Vector3.INF)) < 0.1, "whoever asks is told who waits for him, and where", str(waits))
 	await c.seconds(0.8)
 	var mark := QuestGoal.goal(c.v, c.v.local_slot)
+	print("AIM | %s | first: %s | %s | %.1f m off, %.1f h" % [which, r["caller"], c.v.hud.goal_text(), me.distance_to(mark.get("pos", Vector3.INF)), c.hour()])
 	c.gate("OL2g", c.v.hud.goal_text() == "%s wants a word with you." % r["caller"] and String(mark.get("key", "")) == "given:own_life" and to.distance_to(mark.get("pos", Vector3.INF)) < 1.5, "his aim says who waits for him, and the mark stands on them", "%s | %s" % [c.v.hud.goal_text(), str(mark)])
 	c.gate("OL2b", not ValleyTalk.of(c.v).is_open(), "he has a moment to look round before anybody speaks")
 	await _to_them(to)
@@ -194,6 +197,13 @@ func _run() -> void:
 	var tracked: Dictionary = QuestGoal.tracked(c.v, c.v.local_slot)
 	c.gate("OL7", took and String(rec()["answer"]) == "yes" and (String(rec()["matter"]) == "duty" and TownDuty.goal(c.tl(), c.v, true) != "" or not c.v.session.quest_log.get_entries(c.v.local_slot, "active").is_empty() and not tracked.is_empty()), "yes: %s stands in his journal" % rec()["title"], "%s | %s | %s" % [words(), str(e).left(200), str(tracked).left(200)])
 	ValleyTalk.of(c.v).close()
+	await c.seconds(1.5)
+	var mark2 := QuestGoal.goal(c.v, c.v.local_slot)
+	var at: Dictionary = QuestGoal.place(c.v, c.v.local_slot, QuestGoal.tracked(c.v, c.v.local_slot)) if not QuestGoal.tracked(c.v, c.v.local_slot).is_empty() else {}
+	var abed := QuestGoal.sleeps(c.v, c.v.local_slot)
+	var me2: Vector3 = c.v.player_actor.global_position
+	print("AIM | %s | %s | then: %s | %s | %.0f m | %.1f h | person %s, %s" % [which, rec()["title"], c.v.hud.goal_text(), mark2.get("key", "-"), me2.distance_to(mark2.get("pos", Vector3.INF)), c.hour(), at.get("person", false), str(at.get("who", at.get("at_home", "")))])
+	c.gate("OL7m", c.v.hud.goal_text() != "" and not mark2.is_empty() and (mark2["pos"] as Vector3).is_finite() and abed == "", "the matter has an aim and a mark, and whoever it leads to is up at that hour", "%s | %s | %s" % [c.v.hud.goal_text(), str(mark2), abed])
 	await _planted()
 	_address()
 	if c.D.by_mouse:

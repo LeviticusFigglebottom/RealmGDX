@@ -216,9 +216,9 @@ func _initialize() -> void:
 	var weeks := []
 	for ago: int in [LineT.UNTOUCHED_MIN - 1, LineT.UNTOUCHED_MIN]:
 		let_lie["offered_tick"] = lw._tick() - ago
-		weeks.append(lw.rests(0))
+		weeks.append(lw.rests(0) and not lw.holds_others(0) and lw.free_for(0) == 0)
 	lw.set_fact(0, "spoke")
-	u.check(weeks == [false, true] and not lw.rests(0) and lw.is_active(0), "WL11 untouched for a week it steps back; one word with Marta and it is there again", [weeks, lw.rests(0)])
+	u.check(weeks == [false, true] and not lw.rests(0) and lw.holds_others(0) and lw.free_for(0) == -1 and lw.is_active(0), "WL11 untouched for a week it steps back; one word with Marta and it is there again", [weeks, lw.rests(0)])
 
 	# ---- WL10
 	var sx := _boot()

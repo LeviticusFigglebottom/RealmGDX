@@ -347,6 +347,7 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 	var goal := String((hud as Object).call(&"goal_text")) if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"goal_text") else ""
 	var point := Vector3.INF
 	var lead_point := Vector3.INF
+	var first := OrientationLine.of(session)
 	for j: Dictionary in e.journal(slot):
 		var line_id := String(j["line"])
 		var id := "story:" + line_id
@@ -374,6 +375,8 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 			mk.mark(slot, {"id": id, "kind": "story", "pos": where, "words": words, "source": NAME, "state": "known", "tick": tick})
 		if state == "lead":
 			lead_point = where
+			if first != null and first.rests(slot):
+				e.run_of(slot, line_id)["came"] = true
 			if goal != "" and _lead_words(j).begins_with(goal):
 				point = where
 			var tkey := "lead:%s:%d" % [line_id, int(e.run_of(slot, line_id).get("started", 0))]

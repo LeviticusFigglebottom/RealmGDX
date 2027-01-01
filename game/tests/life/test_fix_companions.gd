@@ -247,6 +247,8 @@ func _run() -> void:
 	# FC3: no remark before a deed.
 	var n3 := life.spoken.size()
 	var card3 := await _go_and_e("comp_maren", "comp:card:")
+	if _button("talk").is_empty():          # what cannot be done yet lies behind "Something else" (TalkMenu.card)
+		await _press("card:more")
 	var talk3 := _button("talk")
 	var pressed3 := await _press("talk")
 	await _close()

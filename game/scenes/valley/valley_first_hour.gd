@@ -604,7 +604,7 @@ func _not_yet(kind: String) -> bool:
 	if e == null or kind == "story" or e.held(slot):
 		return e != null and e.held(slot)
 	var l := OrientationLine.of(host.get(&"session") as Object)
-	var since := l.home_for(slot) if l != null else -1
+	var since := l.free_for(slot) if l != null else -1
 	return since >= 0 and since < OrientationLine.HOME_DAY_MIN and ValleyStories.calling(host) != ""
 
 
@@ -703,9 +703,9 @@ func goal() -> String:
 			g = abed
 	if g == "":
 		var l := OrientationLine.of(s as Object)
-		var since := l.home_for(slot) if l != null else -1
+		var since := l.free_for(slot) if l != null else -1
 		if since >= 0 and since < OrientationLine.HOME_DAY_MIN and not OrientationLine.planted_all_at_once:
-			if since < OrientationLine.JUST_HOME_MIN and ValleyOrientation.in_the_flagon(host):
+			if since < OrientationLine.JUST_HOME_MIN and l.home_for(slot) >= 0 and ValleyOrientation.in_the_flagon(host):
 				return ""                                                # Marta's thanks have the room to themselves
 			g = ValleyStories.calling(host)                            # who asks for him then is his one matter: the aim names nothing else
 	if g == "":
