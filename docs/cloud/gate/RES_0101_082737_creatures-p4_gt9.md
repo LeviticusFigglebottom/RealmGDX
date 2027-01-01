@@ -14,6 +14,8 @@
 
 A second run with `wall=6600` as an argument ended at 1800 s just the same: test_measure_fight_j has an `_initialize` of its own, and the one that reads the arguments is never reached. A copy with `_wall_s = 6600.0` set in it runs now (test_measure_fight_j_gt9), whole, with every MEASURE and RESULT line uncut below.
 
+**The whole measure, 90 fights (17:23 UTC): new@v 15 won, 13 lost, 2 ran; new+torch@v 29 won, 1 lost; new+grave@v 27 won, 3 lost.** It took 2157 s on this box, so its own clock of 1800 s is too short for 90 fights here. The first two policies came out as in the first run, fight for fight by count.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_measure_fight_j [--fixed-fps 60] | 586edad5 | **FAIL** rc=3 | 1856 | 5.1 | 0 |
