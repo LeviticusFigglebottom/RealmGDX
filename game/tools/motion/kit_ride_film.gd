@@ -2,8 +2,9 @@ extends "res://tools/motion/ride_film.gd"
 ## The owner's own way of going: sword, shield, bow and cloak all on him at once, and up into the saddle, a walk, a gallop and
 ## down again; before it a run and a leap on foot (a horse in this game does not jump). From beside him and from behind, thirty pictures a second, as jpg.
 ##   godot --path game --fixed-fps 60 --script res://tools/motion/kit_ride_film.gd -- out=<dir> only=root
-## acts=up,trot: these alone; bare: nothing but the cloak on him.
-## <dir>/<act>_<side|back>_<nnn>.jpg
+## acts=up,trot: these alone; eyes=side,back,own: from there alone (own: the player's own camera); bare: nothing but the cloak on him;
+## board=kite_shield, or a shield by its name (shd.round).
+## <dir>/<act>_<side|back|own>_<nnn>.jpg
 
 const ACTS := [["leap", 2.0], ["up", 2.6], ["walk", 2.4], ["trot", 2.4], ["canter", 2.4], ["gallop", 2.4], ["down", 2.6]]
 
@@ -13,14 +14,20 @@ func _root() -> void:
 	var hb := _bramble()
 	var a: RigActor = lv.player_actor
 	var acts := PackedStringArray()
+	var eyes := PackedStringArray(["side", "back"])
+	var board := "heater_shield"
 	var bare := "bare" in OS.get_cmdline_user_args()
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("acts="):
 			acts = arg.substr(5).split(",")
+		elif arg.begins_with("eyes="):
+			eyes = arg.substr(5).split(",")
+		elif arg.begins_with("board="):
+			board = arg.substr(6)
 	if not bare:
 		lv.call("action_equip_weapon_in_slot", 2, "recurve_bow", "steel", "")
 		await _frames(30)
-		lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", "heater_shield")
+		lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", board)
 	a.rests_arms = true
 	await _frames(300)
 	for s: StringName in a.rig.sockets:
@@ -30,7 +37,7 @@ func _root() -> void:
 	var way := _run_of(0.0)
 	var from: Vector2 = way[0]
 	var yaw := float(way[1])
-	for eye: String in ["side", "back"]:
+	for eye: String in eyes:
 		for act: Array in ACTS:
 			if acts.is_empty() or String(act[0]) in acts:
 				await _act(vm, hb, a, from, yaw, eye, act[0], act[1])
@@ -42,7 +49,7 @@ func _act(vm: ValleyMounts, hb: HorseBody, a: RigActor, from: Vector2, yaw: floa
 	if on_foot:
 		hb.place(_ground(from.x, from.y), yaw)
 		_stand(hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3)
-		await _frames(40)
+		await _frames(300)                       # (the country there is laid first, behind a picture)
 		print("up: %s" % vm.mount(lv.local_slot, "bramble"))
 	elif act in ["walk", "trot", "canter", "gallop"]:
 		hb.winded = act == "canter"
@@ -70,7 +77,10 @@ func _act(vm: ValleyMounts, hb: HorseBody, a: RigActor, from: Vector2, yaw: floa
 		if act == "leap" and i in [10, 14]:
 			_press_jump(i == 10)
 		var at := (a.global_position if act == "leap" else TickSmooth.at(hb).origin if act != "down" else a.global_position.lerp(hb.global_position, 0.6)) + Vector3(0.0, 1.35, 0.0)
-		_look(at, side, 4.4, 0.5, 44.0)
+		if eye == "own":
+			lv.player_ctrl.cam.make_current()
+		else:
+			_look(at, side, 4.4, 0.5, 44.0)
 		await process_frame
 		if i % 2 == 0:
 			await RenderingServer.frame_post_draw
