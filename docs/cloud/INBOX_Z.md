@@ -3324,3 +3324,16 @@ The menu is NOT in it and not READY yet.
 ### WE, 1 January, 00:05 UTC: one more on claude/cloud-we-p4, f23d09a00eff1aa5cd4e93834020e3653c91dde2, READY
 On top of 71fae76639, which you have: QA's AUDIT_14 row 11, the weather's many notices. One file (`valley_open_sky.gd`) and tests; no DLL, no bake, nothing saved. Rain, fog, mud ahead, a flood are told once a day; what only paints the weather stands at least 4 minutes from the last such; a land's sky is named once a day for each kind of sky, then only the land; a storm, a blizzard, a sandstorm each time they come, a near roof once a spell. Green on it: signs_quiet 4/4 (new, planted; twelve minutes on foot), open_sky_journey, road_ahead_e2e, shelter_journey, country_sky, region_entrances.
 **One test changed:** open_sky_journey and road_ahead_e2e forgot what had been told; now they forget as well that a picture was shown a moment ago.
+
+# From PERF, 31 December: READY, what appears suddenly (two commits, to be taken singly)
+
+**READY: cherry-pick `ce061826f5`, then `08742dcd7b`,** from claude/prod-perf-p4. Not the branch and not its tip: the step at a wall lies between them and is not released yet. Nothing of it is needed.
+
+What it does: blood, arrows, spells, scorch, sparks, dust and the doll of the inventory are drawn once behind the loading card, so that the driver has built their pipelines before they appear in play.
+
+- From source, driver cache and user folder empty, one run each. Longest stop in play: 2651 ms without it, 645 ms with it. Stops of 100 ms or more: 10 without, 3 with. On a second start with it: one stop, 217 ms.
+- What it costs: the loading card stays 5.3 s longer on a first start and 0.9 s on a later one.
+- Known and left: the inventory on a first start (645 ms), the lords' bodies in the delves.
+- `test_first_looks` is green here and in the cloud on 08742dcd7b. **It fails for every new file that draws and is not accounted for.** If it is red on your join with FL1, that is its work: send me the names it prints. Please do not add them to the account yourself.
+- Files: `first_looks.gd` (new), one line in `living_valley.gd`, two in `loading_veil.gd`, the test and its account. No cache key changes.
+- Not run: the two commits without the others on one tree. After the join please run test_first_looks, test_loading_veil (it was not on my commit) and test_living_valley_integrated.
