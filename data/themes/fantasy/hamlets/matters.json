@@ -3143,8 +3143,8 @@
     "story": "{trader} says the driver was sick of the road, sold everything he had on the cart, and walked home by {place}. {porter} washed the cart.",
     "blood": "{porter} washed blood off the brake. The mule hasn't a scratch, but it was wet to the belly, and only the way by {place} is as wet as that.",
     "pot": "{waiting} of {other} is waiting for the driver, and has put the pot on twice.",
-    "found": "The driver sits dead by {place}. In his coat are a wooden horse, not quite finished, and the bill for the load, which {other} has paid. He signed it with his whole name.",
-    "twice": "{trader} has a receipt for the whole load, and the driver's mark on it is a cross. He couldn't write, says {trader}. The bill says whom the load was for: {waiting} of {other}.",
+    "found": "The driver sits dead by {place}. In his coat are a wooden horse, not quite finished, and the bill for the load, paid by {other}. He signed it with his whole name.",
+    "twice": "{trader} has a receipt with a cross on it: the driver couldn't write, {trader} says. The bill says whom the load was for: {waiting} of {other}.",
     "told": "{waiting} knows that he won't come. All of {other} had paid for that load, for the winter, and would settle for half of it.",
     "accused": "{trader} says that a wheel went over the driver's leg. You hadn't said anything about a leg.",
     "buried": "He lies buried where he sat. You have the wooden horse."
