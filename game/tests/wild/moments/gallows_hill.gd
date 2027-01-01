@@ -1,6 +1,8 @@
 extends RefCounted
 ## The reprieve: by day there is nothing to hear; whoever stays standing hears the drop fall; whoever runs is back in time, and reads.
 const END := "kind"
+const END_2 := "truth"
+const PICK_2 := {"kind": "truth"}
 const HOUR := 23.0
 
 

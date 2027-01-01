@@ -2,6 +2,8 @@ extends RefCounted
 ## They waited for my word: by day the pole is set and nobody comes; by night an order without the words moves nobody; the night is broken off
 ## by a load and begins again with captains one has not heard; both heard, both words said, and they go home.
 const END := "home"
+const END_2 := "finish"
+const PICK_2 := {"home": "finish"}
 const HOUR := 11.0
 const WAY := [[0.0, 15.0]]
 
@@ -69,13 +71,17 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 			await p.close_all()
 	var r: Array = m.tale_row()["right"]
 	await _order(t, p, m, "home", int(r[0]), int(r[1]))
-	var goes: bool = m.mode == m.HOME
+	var goes: bool = m.mode == (m.FINISH if t.second() else m.HOME)
 	var a: Dictionary = m.host_rows("host0")[0]
 	var stood_at: Vector3 = m.at(m.man_at(0, 0).x, m.man_at(0, 0).y)
 	var off: bool = await t.until(p, func() -> bool: return m.flat(a["pos"], stood_at) > 1.5, 8.0)      # by the clock: frames run as fast as the machine can
-	t._gate("BF6", goes and off, "with both words they turn about, and go", "%.1f m" % m.flat(a["pos"], stood_at))
-	await t.until(p, func() -> bool: return m.ended() != 0, 25.0)
+	t._gate("BF6", goes and off, "with both words they turn about, and go" if not t.second() else "with both words they end it", "%.1f m" % m.flat(a["pos"], stood_at))
+	await t.until(p, func() -> bool: return m.ended() != 0, 25.0 if not t.second() else 90.0)
 
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
 	return m.has_thing("pole") and m.lies("poppies0").size() > 0 and m.lies("poppies1").size() > 0 and m.host_rows("host0").is_empty() and "mo_home" in PlaceMoments.body_marks(m.kind, m.state())
+
+
+static func after_2(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	return m.has_thing("pole") and m.host_rows("host0").is_empty() and m.spots().is_empty()

@@ -78,3 +78,8 @@ static func views(t: Variant, p: Variant, m: PlaceMoment) -> void:
 		m.end(e)
 		var n_: Node3D = m.get_thing("sits")
 		await t.view(m, "after_" + e, n_.global_position + Vector3(0.6, 1.5, 2.6).rotated(Vector3.UP, m.yaw), n_.global_position + Vector3(0.0, 0.3, 0.0))
+
+
+static func right_2(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	await _to_age(p, m, (m.tale_row().get("takes", m.doc["takes"]) as Array).find("other"))
+	await t.do(p, m, "take")

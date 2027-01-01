@@ -1,6 +1,8 @@
 extends RefCounted
 ## Buried under the old crown it lies among the roots again next day; out in the light it is up by morning, tied, and a tree on the third day.
 const END := "keep"
+const END_2 := "open"
+const PICK_2 := {"keep": "open"}
 const HOUR := 10.0
 
 

@@ -1,6 +1,7 @@
 extends RefCounted
 ## He minds the bar. Looked away from, nobody says more; looked at to the last, they go home; the third is let over when they have told it.
 const END := "over"
+const END_2 := "back"
 const HOUR := 10.0
 
 
@@ -61,3 +62,12 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
 	return m.has_thing("line") and m.has_thing("bar")
+
+
+## The third is looked at until they have said all, and the longest silence after it.
+static func right_2(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	await t.do(p, m, "mind")
+	await p.walk_keys(m.stand(), 0.5, 6.0)
+	await _comes(t, p, m)
+	await _look(t, p, m, 99)
+	await t.until(p, func() -> bool: return m.ended() != 0, 12.0)

@@ -1,6 +1,8 @@
 extends RefCounted
 ## He walks behind them till they are in, holds a sheep that is a sheep, and then the one that is none.
 const END := "stay"
+const END_2 := "go"
+const PICK_2 := {"stay": "go"}
 const HOUR := 10.0
 
 
@@ -49,3 +51,7 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
 	return m.flock.size() == int(m.rule("went_out")) + 1 and m.inside() == m.flock.size()
+
+
+static func after_2(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	return m.flock.size() == int(m.rule("went_out")) and m.inside() == m.flock.size()

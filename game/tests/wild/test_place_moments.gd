@@ -17,14 +17,46 @@ extends "res://tests/wild/test_place_worth.gd"
 ##   PM6  the day after, or the one after that, the next town speaks of it (which of the two is told)
 ##   PM7  planted: before, neither the card nor the town says any of that
 ##   PM8  no SCRIPT ERROR; the moment costs a frame little (the worst `near` and `spots` of a frame, told)
-## Env: Y_MOMENTS=<kind,kind> (default tor), Y_TALE=<0..2> (default: whichever comes), Y_NO_TOWN=1 leaves PM6 out (said), Y_COUNTRY_SEED (5), Y_NEAR=1: the one nearest
+## Env: Y_MOMENTS=<kind,kind> (default tor), Y_TALE=<0..2> (default: whichever comes), Y_END=2 (the second end: END_2, right_2, after_2, PICK_2 of a walkthrough), Y_NO_TOWN=1 leaves PM6 out (said), Y_COUNTRY_SEED (5), Y_NEAR=1: the one nearest
 ## to the start, also in the home valley, Y_SKIP=<n>: a borrowed
 ## place is not the first free one but so many on: other ground
 ## Run: godot --headless --path game --script res://tests/wild/test_place_moments.gd   (some minutes)
 
 
+## His hand on a card; asked for the second end (Y_END=2) it takes the other choice where the walkthrough takes the first.
+class Hand extends QP:
+	var other := {}
+
+	func _init(p_tree: SceneTree, p_tag: String) -> void:
+		super(p_tree, p_tag)
+
+	func press_card(id: String) -> bool:
+		return await super(String(other.get(id, id)))
+
+
+static func second() -> bool:
+	return OS.get_environment("Y_END") == "2"
+
+
+## The end the walkthrough goes for: END, or with Y_END=2 END_2 (not said: `other`).
+static func end_for(consts: Dictionary) -> String:
+	return String(consts.get("END_2", "other")) if second() else String(consts.get("END", ""))
+
+
+## To the end by the walkthrough's own way: `right`, or for the second end `right_2` where it has one, else `right` with the choice PICK_2 says.
+static func to_end(t: Variant, how: GDScript, p: Variant, m: PlaceMoment) -> Variant:
+	if not second():
+		return await how.call(&"right", t, p, m)
+	if how.get_script_method_list().any(func(q: Dictionary) -> bool: return String(q["name"]) == "right_2"):
+		return await how.call(&"right_2", t, p, m)
+	p.other = how.get_script_constant_map().get("PICK_2", {"one": "other"})
+	var there: Variant = await how.call(&"right", t, p, m)
+	p.other = {}
+	return there
+
+
 func _run() -> void:
-	var p := QP.new(self, "y_moments")
+	var p := Hand.new(self, "y_moments")
 	var wall := Time.get_ticks_msec()
 	var seed_s := OS.get_environment("Y_COUNTRY_SEED")
 	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else 5, {"monsters.pressure": "none"})
@@ -46,8 +78,8 @@ func _run() -> void:
 	var todo: Array = []
 	for k: String in kinds:
 		var own: Array = pl.country_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]) == k and PoiBody.stands(r))
-		if OS.get_environment("Y_NEAR") != "":            # where he meets it first: the home valley's own, and its dens
-			own = (pl.plan_list + ValleyPlaces.nest_bodies(pl.wn, pl.nest_list)).filter(func(r: Dictionary) -> bool: return String(r["poi"]) == k and pl.bodies.rows.has(String(r["id"])))
+		if OS.get_environment("Y_NEAR") != "":            # where he meets it first: the home valley's own (its dens and hunting grounds: test_place_moments_dens)
+			own = pl.plan_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]) == k and pl.bodies.rows.has(String(r["id"])))
 			own.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return PlaceMoment.flat(x["pos"], v.player_actor.global_position) < PlaceMoment.flat(y["pos"], v.player_actor.global_position))
 			if not own.is_empty():
 				print("  %s: the nearest, %s at %s" % [k, own[0]["id"], own[0]["pos"]])
@@ -225,7 +257,7 @@ func _play(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	_gate("PM0 " + kind, m != null, "it lives when he is near", "tale %d" % (m.tale if m != null else -1))
 	if m == null:
 		return
-	var end_id := String(consts.get("END", ""))
+	var end_id := end_for(consts)
 	var r := PlaceMoments.end_of(m.doc, PlaceMoments.end_no(m.doc, end_id), m.tale)
 	var card := await _card_at(p, id, wear)
 	await p.close_all()
@@ -253,7 +285,7 @@ func _play(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 		m = await _load(p, id, wear)
 		_gate("PM3 " + kind, m != null and was.size() > 1 and _nums(m) == was, "half done, it is so after F5 and F9", str(was))
 	var had := _has(p, _pl(p))
-	var there: Variant = await how.call(&"right", self, p, m)
+	var there: Variant = await to_end(self, how, p, m)
 	if there is String and there != "" and there != id:          # it ends at another place of its kind
 		id = there
 	m = await moment(p, id)
@@ -268,8 +300,9 @@ func _play(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	var thing := _pl(p).wp.item_name(String(win["item"])) if win.has("item") else ""
 	_gate("PM4 " + kind, String(m.end_row().get("id", "")) == end_id and told.contains(String(r["title"])) and (thing == "" or got.any(func(g: String) -> bool: return g.begins_with(thing))),
 		"done right it is over, told, and gives what it gives", "end '%s'; %s; card: %s" % [m.end_row().get("id", ""), ", ".join(got), told.left(120).replace("\n", " ")])
-	if how.get_script_method_list().any(func(q: Dictionary) -> bool: return String(q["name"]) == "after"):
-		_gate("PM4b " + kind, bool(await how.call(&"after", self, p, m)), "the place is another for good")
+	var stays: StringName = &"after_2" if second() and how.get_script_method_list().any(func(q: Dictionary) -> bool: return String(q["name"]) == "after_2") else &"after"
+	if how.get_script_method_list().any(func(q: Dictionary) -> bool: return String(q["name"]) == String(stays)):
+		_gate("PM4b " + kind, bool(await how.call(stays, self, p, m)), "the place is another for good")
 	var over := m.ended()
 	m = await _load(p, id, wear)
 	card = await _card_at(p, id, wear)

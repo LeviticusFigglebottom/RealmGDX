@@ -1,6 +1,8 @@
 extends RefCounted
 ## The goat is followed: run at, she is home again; from six steps off she leads him there, and the hermit is told.
 const END := "tell"
+const END_2 := "keep"
+const PICK_2 := {"tell": "keep"}
 const HOUR := 10.0
 
 
@@ -49,3 +51,7 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
 	return m.has_thing("second")
+
+
+static func after_2(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	return not m.has_thing("second") and m.spots().is_empty()

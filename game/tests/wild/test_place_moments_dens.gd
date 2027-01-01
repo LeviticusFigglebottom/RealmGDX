@@ -8,7 +8,7 @@ extends "res://tests/wild/test_place_moments.gd"
 ##   MD2  the whole of it played, not one of them has noticed him, and none of them has fallen
 ##   MD3  it ends; the den's own card says what became of it (planted: before, it says what people say), and the den's row is as it was
 ##   MD4  no SCRIPT ERROR
-## Env: Y_MOMENTS=<kind,kind> (default all four), Y_COUNTRY_SEED (5)
+## Env: Y_MOMENTS=<kind,kind> (default all four), Y_TALE=<0..2> (default: whichever comes), Y_END=2, Y_COUNTRY_SEED (5)
 ## Run: godot --headless --path game --script res://tests/wild/test_place_moments_dens.gd   (some minutes)
 
 var _woke := 0
@@ -19,7 +19,7 @@ var _town_pack := false                   # the den is the home valley's: its wo
 
 
 func _run() -> void:
-	var p := QP.new(self, "y_moment_dens")
+	var p := Hand.new(self, "y_moment_dens")
 	var seed_s := OS.get_environment("Y_COUNTRY_SEED")
 	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else 5)
 	var v: LivingValley = p.v if booted else null
@@ -91,6 +91,8 @@ func _by_den(p: Variant, kind: String) -> void:
 	var how: GDScript = load("res://tests/wild/moments/%s.gd" % kind)
 	await to_hour(p, float(how.get_script_constant_map().get("HOUR", 10.0)))
 	var id := String(r["id"])
+	if OS.get_environment("Y_TALE").is_valid_int():
+		pl.store(v).place(id)[PlaceMoments.TALE] = OS.get_environment("Y_TALE").to_int()
 	var before: Dictionary = pl.nest_state(v, id).duplicate(true)
 	_id = ""
 	for q in 60:                                          # its body has a front: he is set down there, farther off than they look
@@ -118,7 +120,7 @@ func _by_den(p: Variant, kind: String) -> void:
 	await p.close_all()
 	await how.call(&"half", self, p, m)
 	await p.close_all()
-	await how.call(&"right", self, p, m)
+	await to_end(self, how, p, m)
 	await until(p, func() -> bool: return m.ended() != 0, 4.0)
 	await p.close_all()
 	var tame := String(pl.wn.rec(id).get("fight", "")) == ""

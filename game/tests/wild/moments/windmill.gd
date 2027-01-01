@@ -1,6 +1,7 @@
 extends RefCounted
 ## The brake is pulled half way between two sails, and nobody looks up; pulled just before a sail is at the top she says joy.
 const END := "joy"
+const END_2 := "mourning"
 const HOUR := 10.0
 
 
@@ -40,3 +41,12 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
 	return m.has_thing("wreath")
+
+
+## Just past the top, and the valley takes off its hat.
+static func right_2(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	for tries in 4:
+		await _stop_at(t, p, m, 102.0)
+		if m.ended() != 0:
+			break
+		await t.until(p, func() -> bool: return m.mode == m.TURNS, 12.0)

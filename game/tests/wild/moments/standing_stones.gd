@@ -1,6 +1,8 @@
 extends RefCounted
 ## Counted three times there is one too many. Looked at it stands; not looked at it comes; led backwards over the hole it is home.
 const END := "home"
+const END_2 := "loose"
+const PICK_2 := {"home": "loose"}
 const HOUR := 10.0
 
 
