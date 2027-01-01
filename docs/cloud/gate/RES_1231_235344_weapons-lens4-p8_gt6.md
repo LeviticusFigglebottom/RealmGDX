@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_room_lens_places, test_room_lens, test_whole_or_gone, test_tight_camera, test_wall_camera, test_near_things, test_canopy_fade, 23:54 UTC. **What is not named here is free.**
 
+**test_room_lens on eb8c436b: 22 of 24, 2 red (4 on 0a094f28).** His own eyes are nearly gone again: 3 % of the walk in the small house (35 % before), 1 change; 6 % and 2 changes on the upper floor (9 %, 4). RL1 and RL4 are green. Left is RL2 in the small house: in the middle of the picture in 191 and 198 of 1522 ticks, at the corner by the post, the end wall and the other corner, with the arm at 0.65 to 2.1 m; the same number as on 0ab33d31 (188 and 199).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens | eb8c436b | **FAIL** rc=2 | 219 | 3.6 | 0 |
