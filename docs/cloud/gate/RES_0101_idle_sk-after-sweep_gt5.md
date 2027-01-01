@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 20:53 UTC, by GT5; 59 of 100)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 20:59 UTC, by GT5; 60 of 100)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -63,8 +63,9 @@
 | test_town_work_time | PASS | 259 | 5.0 | 0 | 1 |
 | test_tree_stock | PASS | 223 | 6.2 | 0 | 0 |
 | test_town_three_days | PASS | 1041 | 5.8 | 0 | 1 |
+| test_sk_magic_seat | **red** (exit 1) | 367 | 5.4 | 0 | 0 |
 
-Still to come: test_sk_magic_seat, test_sk_magic_wilds, test_sk_magic_words, test_sk_no_will, test_sk_old_rites_all, test_sk_old_rites_country, test_sk_old_rites_live, test_sk_pace, test_sk_places, test_sk_schools, test_sk_sheet, test_sk_traces, test_sk_traces_country, test_small_crown, test_snow_weather, test_soak_shock, test_stop_and_ask_tithe, test_stop_and_ask_toll, test_story_claim, test_story_marks, test_story_play_war_2, test_story_play_wild, test_story_play_wild_2, test_theme_data_layers_ops, test_theme_fantasy_digest, test_theme_town_build, test_three_crowns, test_three_difficulties, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter, test_unified_m9_m14_playable
+Still to come: test_sk_magic_wilds, test_sk_magic_words, test_sk_no_will, test_sk_old_rites_all, test_sk_old_rites_country, test_sk_old_rites_live, test_sk_pace, test_sk_places, test_sk_schools, test_sk_sheet, test_sk_traces, test_sk_traces_country, test_small_crown, test_snow_weather, test_soak_shock, test_stop_and_ask_tithe, test_stop_and_ask_toll, test_story_claim, test_story_marks, test_story_play_war_2, test_story_play_wild, test_story_play_wild_2, test_theme_data_layers_ops, test_theme_fantasy_digest, test_theme_town_build, test_three_crowns, test_three_difficulties, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter, test_unified_m9_m14_playable
 
 ### test_save_long_war: failing lines
 ```
@@ -209,6 +210,11 @@ FAIL JB1 a city of the country keeps an inn and the five joined kinds  [[]]
 SCRIPT ERROR: Invalid call. Nonexistent function 'closed_reason' in base 'Nil'.
 SCRIPT ERROR: Invalid call. Nonexistent function 'closed_reason' in base 'Nil'.
 SCRIPT ERROR: Invalid call. Nonexistent function 'closed_reason' in base 'Nil'.
+```
+
+### test_sk_magic_seat: failing lines
+```
+FAIL MS2 his Fan and his Flame are slot 1's: his Will, his fire on the posts  [struck 3 by slot 1, alight 3 (owners [1, 1, 1]), Will paid 16; the bolt 0]
 ```
 
 ## Notes
