@@ -240,11 +240,16 @@ func ended(rec: Dictionary) -> void:
 func _draws(at: Vector3, turn: float) -> Node3D:
 	if DisplayServer.get_name() == "headless":
 		return null
-	var n := Node3D.new()
+	var n := sheet(turn)
 	n.top_level = true
 	live.add_child(n)
 	n.global_position = live.best.cell_to_world(at)
 	n.rotation.y = turn
+	return n
+
+
+static func sheet(turn: float) -> Node3D:
+	var n := Node3D.new()
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var box := BoxMesh.new()

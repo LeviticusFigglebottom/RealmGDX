@@ -4,6 +4,7 @@ extends SceneTree
 ##   HR2 once told, or once it is quiet, the talk goes on as it did; beyond her reach she does not know of it
 ##   HR3 other tellers draw as ever: some speak of it, not all and not always first
 ##   HR4 every idea that stands in a journey has a topic with words, and a name
+##   HR5 a way in that nobody marks (SiteFoundWay) is talked of: each kind has its words, somebody tells it, and the place is named
 ##   P   planted: a teller who does not know what comes first tells of other things too
 ## godot --headless --path game --script res://tests/rumours/test_howe_rumour.gd
 
@@ -61,6 +62,14 @@ func _run() -> void:
 		if not (mill.data["claims"] as Dictionary).has(t) or String((words.get(idea, {}) as Dictionary).get("name", "")) == "":
 			gaps.append(idea)
 	_ok(gaps.is_empty() and SiteMade.IDEAS.has(String(mt["first"])), "HR4 each has a topic with words, and a name", str(gaps))
+	var silent: Array = []
+	for kind: String in SiteFoundWay.KINDS:
+		var subs := _subs(2, 200.0).slice(0, 12)
+		subs.append({"id": "made:site_7", "topic": "found_" + kind, "level": 2, "name": "the Lamplit Howe", "pos": Vector3(0.0, 0.0, -200.0), "source": "found"})
+		var told := _count(mill, "hunter", subs)
+		if told.y < 3 or told.x > 35:
+			silent.append([kind, told])
+	_ok(silent.is_empty(), "HR5 a hunter tells of a fallen roof, a dry well and a cave in the shore, now and then", str(silent))
 	((mill.data["tellers"] as Dictionary)["innkeeper"] as Dictionary).erase("knows_first")
 	var p := _count(mill, "innkeeper", _subs())
 	_ok(p.x < 40, "P planted: without it she tells of other things too (%d of 40)" % p.x)

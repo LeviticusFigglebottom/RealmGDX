@@ -2774,6 +2774,17 @@ func _barrow_stair(p: Pen) -> void:
 ## ground's own, in broad patches, so the mound reads as risen out of the hill and not set down on it.
 func _barrow_mound(p: Pen) -> void:
 	var grass: Array = pal.groups[&"grass"]
+	if p.sd == OldBarrow.SEED:                       # Belorgard's: its turf is the ground's own sheet, here is only the earth under it
+		for z in range(-100, 84, 2):
+			for x in range(-92, 92, 2):
+				var top := int(OldBarrow.core_top((x + 1) * S, (z + 1) * S) / S)
+				var open := OldBarrow.in_gate((x + 1) * S, (z + 1) * S)
+				if top < 2 or open and z > 62:
+					continue
+				p.fill(p.one(&"dirt", x / 6 + z / 8), x, 0, z, x + 1, top - 1, z + 1)
+				if open:                                 # between the portal's stones it is seen
+					p.fill(p.one(&"moss", x / 6 + z / 6), x, top - 2, z, x + 1, top - 1, z + 1)
+		return
 	for z in range(-100, 62, 2):
 		for x in range(-84, 84, 2):
 			var u := absf(float(x) + 0.5) / 84.0

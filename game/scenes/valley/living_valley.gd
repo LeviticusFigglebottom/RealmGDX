@@ -3114,6 +3114,8 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if by_mouth.is_empty():
 			by_mouth = world.barrow_way_up()
 		world.teleport_player(player_actor, by_mouth["pos"])  # B1: out by the mouth gone in by, facing out
+		if not restoring:
+			ValleySecondMouth.left(self, by_mouth)
 		if not restoring and world.site_dungeons != null:
 			world.site_dungeons.left(int(by_mouth.get("slot", 0)))      # cloud DB: the mouth leads to the first level again
 			PlaceWord.came_out(self, int(by_mouth.get("slot", 0)))      # cloud Y: the next town speaks of it
@@ -3930,6 +3932,9 @@ func _cands_places(pos: Vector3, fwd: Vector3) -> Array:
 		world.prefetch_site_dungeon(int(mouth.get("slot", 0)))   # WIRING.md item 6: its level builds while they walk up
 		out.append({"id": "mouth:" + String(mouth["id"]), "kind": "dungeon_mouth", "rec": mouth, "pos": _flat_at(SettlementEntrances.spot(mouth, pos), pos),
 			"reach": SettlementEntrances.REACH_M, "fixed": true, "name": SettlementEntrances.place_name(self, mouth)})
+	var found := ValleySecondMouth.cand(self, pos)           # a dungeon's other way in, that nobody marks
+	if not found.is_empty():
+		out.append(found)
 	var arrivals := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView   # lane M: collector, warden, refugees
 	if arrivals != null:
 		out.append_array(arrivals.interact_candidates(pos))
@@ -4123,6 +4128,8 @@ func pick_words(t: Dictionary) -> String:
 			var dm_go := ScreenWords.raw("valley.living.go_down_into", {"near": SiteDungeonStory.title_name(dm.plan, dm.get("near", {}))}) if not dm.is_empty() \
 				else ScreenWords.raw("valley.living.go_down_into_the", {"name": String(t.get("name", "dark"))})
 			return SiteAfterLive.mouth_prompt(session, dm_site, dm_go) + DelveLive.mouth_line(self, dm_rec)
+		"found_way":
+			return String((ValleySecondMouth.words().get(String((t.rec as Dictionary)["kind"]), {}) as Dictionary).get("go", "")) + DelveLive.mouth_line(self, t.mouth as Dictionary)
 		"deeds_stall_shut":
 			return "[@interact] %s" % ThemeData.word("prompt.stall_shut", ScreenWords.w("valley.living.look_over_the_stall"))
 		"realm_arrival":
@@ -4211,6 +4218,8 @@ func use_interact_target(t: Dictionary) -> bool:
 			return SettlementTalk.of(self).use_key(String(t["key"]))
 		"dungeon_mouth":
 			return SettlementEntrances.of(self).enter(t.rec as Dictionary)
+		"found_way":
+			return ValleySecondMouth.enter(self, t)
 		"deeds_board":
 			_deeds_presenter().open_board()
 			return true

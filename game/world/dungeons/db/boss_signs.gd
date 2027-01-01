@@ -78,6 +78,36 @@ static func fire(parent: Node, at: Vector3, radius_m: float, seed_v: int) -> Bos
 	return n
 
 
+## A blow that comes along the floor, which no guard holds: grit runs out from under him over all the ground it will sweep, slowly at first,
+## and lies in a rim at the end of its reach. Who stands inside the rim must go; who stands outside it need not. Turn it with him.
+static func low(parent: Node, at: Vector3, far_m: float, cone_deg: float, yaw: float, secs: float, seed_v: int) -> BossSigns:
+	cone_deg = cone_deg if cone_deg > 0.0 else 360.0      # (no cone: it goes all round him)
+	var n := BossSigns.new()
+	n.kind = "low"
+	n.radius = far_m
+	parent.add_child(n)
+	n.global_position = at + Vector3(0.0, 0.03, 0.0)
+	n.global_rotation.y = yaw
+	var many := clampi(int(far_m * deg_to_rad(cone_deg) * 16.0), 60, GRIT)
+	var mm := _cubes(n, many, 0.085, Color(0.72, 0.68, 0.6), Color(0.34, 0.31, 0.26))      # theme-lint: ok (the grit of `stone`)
+	var half := deg_to_rad(cone_deg) * 0.5
+	var runs := func(k: float) -> void:
+		for i in many:
+			var a := (VoxelVolume.hash3(i, 2, seed_v) * 2.0 - 1.0) * half
+			var h := VoxelVolume.hash3(i, 3, seed_v)
+			var goal := far_m * (0.94 + 0.06 * h if i % 3 != 0 else 0.3 + 0.6 * h)      # two of three run to the rim
+			var t := clampf((k - 0.25 * VoxelVolume.hash3(i, 1, seed_v)) / 0.5, 0.0, 1.0)
+			var r := lerpf(0.5, goal, t * t * (3.0 - 2.0 * t))
+			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (0.001 if t <= 0.0 else 1.0)),
+				Vector3(sin(a) * r, 0.03 + 0.16 * sin(t * PI) * VoxelVolume.hash3(i, 4, seed_v), cos(a) * r)))
+	runs.call(0.0)
+	var tw := n.create_tween()
+	tw.tween_method(runs, 0.0, 1.0, maxf(0.1, secs))
+	tw.tween_interval(0.35)
+	tw.tween_callback(n.queue_free)
+	return n
+
+
 func burn() -> void:
 	if burns:
 		return

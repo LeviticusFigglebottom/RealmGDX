@@ -320,10 +320,15 @@ func ended(rec: Dictionary) -> void:
 func _draws(at: Vector3, side: Vector3) -> Node3D:
 	if DisplayServer.get_name() == "headless":
 		return null
-	var n := Node3D.new()
+	var n := line()
 	n.top_level = true
 	live.add_child(n)
 	n.global_transform = Transform3D(Basis(side, Vector3.UP, side.cross(Vector3.UP)).orthonormalized(), at + Vector3.UP * (HIGH_M - 0.3))
+	return n
+
+
+static func line() -> Node3D:
+	var n := Node3D.new()
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = INK
 	mat.emission_enabled = true

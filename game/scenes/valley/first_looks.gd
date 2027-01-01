@@ -31,6 +31,7 @@ const KINDS := {
 	"sparks": ["res://combat/vfx/weapon_trail_vfx.gd", "res://combat/vfx/combat_feedback_vfx.gd"],
 	"dust": ["res://mounts/hoof_dust.gd"],
 	"wake": ["res://surfaces/swim_wake.gd", "res://shaders/swim_ring.gdshader", "res://shaders/swim_vee.gdshader"],
+	"lords": ["res://world/dungeons/db/lord_sees.gd", "res://world/dungeons/db/lord_sheets.gd", "res://world/dungeons/db/lord_writes.gd"],
 	"land_cap": ["res://scenes/valley/we/we_land_cap.gd", "res://scenes/valley/we/we_land_cap.gdshader"],
 }
 
@@ -247,6 +248,16 @@ func _make_wake() -> Node:
 	add_child(out)                                          # it is built as it enters the tree
 	SwimWake.of(out)
 	remove_child(out)
+	return out
+
+
+## What three lords make in the middle of a fight: the eye in the floor and the water that leaps, the dust sheet, the written line.
+func _make_lords() -> Node:
+	var sees: GDScript = load("res://world/dungeons/db/lord_sees.gd")
+	var out: Node3D = sees.call(&"eye", 0.5)
+	out.add_child(sees.call(&"leap", 0.5, (out.get_child(0) as MeshInstance3D).material_override) as Node)
+	out.add_child((load("res://world/dungeons/db/lord_sheets.gd") as GDScript).call(&"sheet", 0.0) as Node)
+	out.add_child((load("res://world/dungeons/db/lord_writes.gd") as GDScript).call(&"line") as Node)
 	return out
 
 

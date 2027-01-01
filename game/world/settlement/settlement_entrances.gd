@@ -135,7 +135,8 @@ static func way_in(valley: Node, fallback: Vector3) -> Vector3:
 	var ds := int(rec["slot"])
 	if (w as Object).call(&"ensure_dungeon", ds, (w as Object).call(&"roster_spec", ds)) == null:
 		return fallback
-	return ((w as Object).call(&"dungeon_entry", ds) as Transform3D).origin
+	var down := ValleySecondMouth.set_down(w as Object, rec)
+	return down if down.is_finite() else ((w as Object).call(&"dungeon_entry", ds) as Transform3D).origin
 
 
 ## The name of the place a mouth stands at, for the player: the one its dungeon bears everywhere ("Thatcher Comb near
@@ -219,6 +220,8 @@ static func enter_line(valley: Node, fallback: String) -> String:
 	if not (n is SettlementEntrances) or not (n as SettlementEntrances).back.has(_slot(valley)):
 		return fallback
 	var b: Dictionary = (n as SettlementEntrances).back[_slot(valley)]
+	if String(b.get("line", "")) != "":              # by another way than the mouth (ValleySecondMouth)
+		return String(b["line"])
 	return (_line("You go into %s.", "You go into %s near %s.", said_name(valley, int(b.get("slot", 0)), String(b.get("site", ""))), String(b.get("near", "")), fallback) + " " + PlaceWord.mouth_again(valley, int(b.get("slot", 0)))).strip_edges()      # cloud Y: what shows there of his last time
 
 
@@ -287,6 +290,15 @@ static func _slot(valley: Node) -> int:
 func enter(e: Dictionary) -> bool:
 	if host == null or not host.has_method(&"action_toggle_dungeon"):
 		return false
+	bind_to(e)
+	# The level usually stands by already (it builds while they walk up); else the card holds the door until it does.
+	var called := said_name(host, int(e.get("slot", 0)), "")
+	SiteDescent.go(host, int(e.get("slot", 0)), -1, called.left(1).to_upper() + called.substr(1) if called != "" else site_name(e), func() -> void: host.call(&"action_toggle_dungeon"))
+	return true
+
+
+## The local player goes in at entrance `e`: that is the mouth he comes out by. `more`: what another way in adds (ValleySecondMouth).
+func bind_to(e: Dictionary, more := {}) -> void:
 	var w: Variant = host.get(&"world")
 	var m: Vector2 = e["mouth"]
 	var out_dir: Vector2 = e.get("out", (m - (e["pos"] as Vector2)).normalized())
@@ -294,7 +306,4 @@ func enter(e: Dictionary) -> bool:
 	back[_slot(host)] = {"id": String(e["id"]), "pos": exit_point(e, w as Object if w is Object else null),
 		"yaw": atan2(out_dir.x, out_dir.y), "place": place, "slot": int(e.get("slot", 0)), "site": site_name(e), "near": near_name(host, e)}
 	last = {"id": String(e["id"]), "plan_site": String(e["plan_site"]), "poi": String(e.get("poi", "")), "slot": int(e.get("slot", 0)), "place": place}
-	# The level usually stands by already (it builds while they walk up); else the card holds the door until it does.
-	var called := said_name(host, int(e.get("slot", 0)), "")
-	SiteDescent.go(host, int(e.get("slot", 0)), -1, called.left(1).to_upper() + called.substr(1) if called != "" else site_name(e), func() -> void: host.call(&"action_toggle_dungeon"))
-	return true
+	(back[_slot(host)] as Dictionary).merge(more)

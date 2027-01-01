@@ -3,6 +3,7 @@ extends RefCounted
 ## What stands where a dungeon lets him out that is not where he came in (country number 5 on; the rows are WORLDGEN's,
 ## RegionDesign.second_mouths): a heap of dug earth with a robbers' hole in it, or a shaft's kerb with a windlass and an iron grate.
 ## Both are shut from without and say so: the hole is choked with the stones they pushed out behind them, the grate is barred below.
+## A row whose `way` is "in" has one of SiteFoundWay's pieces instead, and by that he goes in.
 ##   parts(row)      the one part RegionSites builds at the spot
 ##   below(head)     what the country is told lies there: the kind, and "" where no second mouth is wanted
 ##   prefab(part)    the grown piece {mesh or surfaces, col, lights, flames, size}, as SiteMouths.prefab
@@ -24,6 +25,7 @@ const WOOD := &"wood"                    # theme-lint: ok
 const IRON := &"iron"                    # theme-lint: ok
 const ROPE := &"rope"                    # theme-lint: ok
 const ROOT := &"trunk"                   # theme-lint: ok
+const DARK := &"dark"                    # theme-lint: ok
 
 
 ## Half a minute back to the way in asks for nothing (measured over six countries: every place of one or two levels is there or under it),
@@ -46,10 +48,12 @@ static func parts(row: Dictionary) -> Array:
 
 ## The voxel where its dark begins, behind what shuts it: nobody comes there from without (test_site_second_mouth).
 static func dark(way: String) -> Vector3i:
-	return Vector3i(W / 2, SUNK - 1, 22) if way == "shaft" else Vector3i(W / 2, SUNK + 8, 22)
+	return Vector3i(W / 2, SUNK + 2, 22) if way == "shaft" else Vector3i(W / 2, SUNK + 8, 22)
 
 
 static func grow(spec: Dictionary) -> VoxelVolume:
+	if SiteFoundWay.KINDS.has(String(spec.way)):
+		return SiteFoundWay.grow(spec)
 	var b := _B.new(int(spec.seed))
 	if String(spec.way) == "shaft":
 		b.shaft()
@@ -60,14 +64,17 @@ static func grow(spec: Dictionary) -> VoxelVolume:
 
 static func prefab(part: Dictionary, surfaces_only := false) -> Dictionary:
 	var vol := grow(part["spec"])
-	var off := Vector3(-W / 2, -SUNK, -BACK - D / 2)
+	var sz := vol.get_size()
+	var w := sz.x
+	var deep := sz.z
+	var off := Vector3(-w / 2, -SUNK, -BACK + D / 2 - deep)      # its face always where he would touch it
 	var out := {}
 	if surfaces_only and vol.has_method(&"mesh_surfaces"):
-		out["surfaces"] = vol.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(W, D), S, off, true)
+		out["surfaces"] = vol.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(w, deep), S, off, true)
 	else:
-		out["mesh"] = vol.build_mesh_merged(Vector2i(0, 0), Vector2i(W, D), S, off)
-	var faces: Variant = vol.build_collision(Vector2i(0, 0), Vector2i(W, D), S, off)
-	out.merge({"col": faces if faces is PackedVector3Array else PackedVector3Array(), "size": Vector3(W, H, D) * S, "lights": [], "flames": []})
+		out["mesh"] = vol.build_mesh_merged(Vector2i(0, 0), Vector2i(w, deep), S, off)
+	var faces: Variant = vol.build_collision(Vector2i(0, 0), Vector2i(w, deep), S, off)
+	out.merge({"col": faces if faces is PackedVector3Array else PackedVector3Array(), "size": Vector3(sz) * S, "lights": [], "flames": []})
 	return out
 
 
@@ -77,14 +84,21 @@ class _B:
 	var R: SiteRng
 	var salt := 0
 
-	func _init(seed: int) -> void:
+	var nx := W
+	var ny := H
+	var nz := D
+
+	func _init(seed: int, size := Vector3i(W, H, D)) -> void:
+		nx = size.x
+		ny = size.y
+		nz = size.z
 		R = SiteRng.new(seed + 1, 0x2D17)
 		salt = seed * 131 + 7
-		vol.create(Vector3i(W, H, D))
+		vol.create(size)
 		pal.apply_to(vol)
 
 	func put(x: int, y: int, z: int, g: StringName) -> void:
-		if x >= 0 and y >= 0 and z >= 0 and x < W and y < H and z < D:
+		if x >= 0 and y >= 0 and z >= 0 and x < nx and y < ny and z < nz:
 			vol.set_voxel(x, y, z, pal.ppick(g, x, y, z))
 
 	func box(lo: Vector3i, hi: Vector3i, g: StringName) -> void:
@@ -125,7 +139,7 @@ class _B:
 					var q := Vector2((x + 0.5 - cx) / 10.0, (y - SUNK - 1.0) / 11.0)
 					if q.length() < 1.0 + (VoxelVolume.hash3(x, y, z / 3) - 0.5) * 0.14:
 						vol.set_voxel(x, y, z, 0)
-		box(Vector3i(int(cx) - 12, SUNK - 3, 17), Vector3i(int(cx) + 11, SUNK + 14, 19), &"coal" if pal.groups.has(&"coal") else IRON)
+		box(Vector3i(int(cx) - 12, SUNK - 3, 17), Vector3i(int(cx) + 11, SUNK + 14, 19), DARK)
 		# what chokes it
 		for p: Array in [[-6.0, 2.0, 5.5, 4.0], [2.5, 1.5, 6.5, 4.5], [8.0, 3.0, 4.0, 3.5], [-1.5, 8.0, 5.0, 3.5], [5.5, 9.0, 4.0, 3.0], [-8.0, 8.0, 3.5, 3.0]]:
 			stone(Vector3(cx + float(p[0]) + R.f() * 1.5, SUNK + float(p[1]), gap.z - 4.0 + R.f() * 3.0), Vector3(float(p[2]), float(p[3]), 4.0))
@@ -155,8 +169,8 @@ class _B:
 				var d := Vector2(x + 0.5, z + 0.5).distance_to(c)
 				var ang := atan2(z + 0.5 - c.y, x + 0.5 - c.x)
 				if d < 13.5:
-					for y in range(0, SUNK - 9):
-						put(x, y, z, &"coal" if pal.groups.has(&"coal") else IRON)
+					for y in range(0, SUNK + 2):      # (above the land, which nobody has dug out here)
+						put(x, y, z, DARK)
 				elif d < 20.0:
 					var block := int(floor(ang * 20.0 / 9.0))
 					var top := SUNK + 6 - int(VoxelVolume.hash3(block, salt, 3) * 2.6)

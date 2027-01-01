@@ -29,7 +29,7 @@ static var planted_nearer := false
 const FIGHT_M := 6.0                      # a foe awake to him this near (a boss: BOSS_M) is a fight
 const BOSS_M := 16.0
 const FIGHT_KEEPS: Array[String] = ["horses", "boats"]
-const FIGHT_WAYS: Array[String] = ["flagon_door", "dungeon_mouth"]
+const FIGHT_WAYS: Array[String] = ["flagon_door", "dungeon_mouth", "found_way"]
 const FIGHT_FEET := "gear_heap"
 const FIGHT_META := &"z_key_gate_fight"
 ## Tests only (test_fight_prompts, the planted fault): the world offers its things in a fight as well, as it did.

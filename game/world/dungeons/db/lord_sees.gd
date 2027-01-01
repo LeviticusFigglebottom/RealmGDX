@@ -247,12 +247,17 @@ func ended(rec: Dictionary) -> void:
 func _draws(at: Vector3, _s: float) -> Node3D:
 	if DisplayServer.get_name() == "headless":
 		return null
-	var n := Node3D.new()
+	var n := eye(float(_look().get("radius_m", 1.25)))
 	n.top_level = true
 	live.add_child(n)
 	n.global_position = at + Vector3.UP * 0.02
 	n.rotation.y = float((live.boss_rec()).get("yaw", 0.0))
-	var r := int(round(float(_look().get("radius_m", 1.25)) / S))
+	return n
+
+
+static func eye(wide_m: float) -> Node3D:
+	var n := Node3D.new()
+	var r := int(round(wide_m / S))
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.emission_enabled = true
@@ -296,10 +301,20 @@ func _leaps(sp: Dictionary) -> void:
 	if n == null or not is_instance_valid(n):
 		return
 	n.get_child(1).queue_free()
+	var mi := leap(float(_look().get("radius_m", 1.25)), (n.get_child(0) as MeshInstance3D).material_override)
+	mi.scale.y = 0.1
+	n.add_child(mi)
+	var tw := n.create_tween()
+	tw.tween_property(mi, ^"scale:y", 1.0, 0.12).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mi, ^"scale:y", 0.03, 0.4).set_ease(Tween.EASE_IN)
+	tw.tween_callback(n.queue_free)
+
+
+static func leap(wide_m: float, mat: Material) -> MeshInstance3D:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var box := BoxMesh.new()
-	var r := float(_look().get("radius_m", 1.25)) / S
+	var r := wide_m / S
 	for i in 130:
 		var a := float(i) * 2.399963
 		var d := r * sqrt(float(i) / 130.0)
@@ -309,10 +324,5 @@ func _leaps(sp: Dictionary) -> void:
 		st.append_from(box, 0, Transform3D(Basis(Vector3.UP, a), Vector3(cos(a) * d, maxf(high, 2.0) * 0.5, sin(a) * d) * S))
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
-	mi.material_override = (n.get_child(0) as MeshInstance3D).material_override
-	mi.scale.y = 0.1
-	n.add_child(mi)
-	var tw := n.create_tween()
-	tw.tween_property(mi, ^"scale:y", 1.0, 0.12).set_ease(Tween.EASE_OUT)
-	tw.tween_property(mi, ^"scale:y", 0.03, 0.4).set_ease(Tween.EASE_IN)
-	tw.tween_callback(n.queue_free)
+	mi.material_override = mat
+	return mi

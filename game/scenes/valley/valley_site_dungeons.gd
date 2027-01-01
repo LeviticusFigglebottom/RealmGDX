@@ -1748,6 +1748,8 @@ func link_target(slot: int, link_id: String) -> Dictionary:
 	for lk: Dictionary in ((st.plan as Dictionary).get("links", []) as Array) + SiteLateWays.of(st.plan):
 		if String(lk.get("id", "")) != link_id:
 			continue
+		if bool(lk.get("found", false)):     # another way in, and out again by its rope (SiteFoundWay)
+			return {level = -1, room = "", link = link_id, up = String(lk.up), found = true} if int(lk.from_level) == lv else {}
 		if lk.has("after") and not SiteLateWays.open(save_of(world.get(&"session")), String(st.site_id), lk):
 			return {}
 		if bool(lk.get("shortcut", false)):   # cloud DB judge: the way out after the boss (SiteJudge), from its foot only

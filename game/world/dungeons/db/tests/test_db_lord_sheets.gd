@@ -70,8 +70,10 @@ func _run() -> void:
 		var f0: int = ev.found_n
 		var t1: int = took[0]
 		var r0: int = ev.rose_n
+		var once := [-1]
 		_goes_by(bot, 60.0, func() -> Vector3: return mid, func() -> bool: return ev.found_n > f0 or ev.rose_n > r0, func() -> void:
-			if ev.doing == "lies":
+			if ev.doing == "lies" and once[0] != ev.times_n:      # (one blow each time she lies there: a shower of them would stagger anybody)
+				once[0] = ev.times_n
 				bl.best._damage_occupant(him, 1.0, "cut", 0, Vector3.FORWARD, 0, "melee"))
 		var reels := float(him.reel_t) if String(him.reel_kind) == "staggered" else 0.0
 		if planted:

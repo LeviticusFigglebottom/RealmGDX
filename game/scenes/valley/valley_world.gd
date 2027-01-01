@@ -2559,6 +2559,10 @@ func settled(pos: Vector3) -> Vector3:
 		var down := _from_the_loft(pos)
 		if down != pos:
 			return down
+	if overworld != null and is_instance_valid(overworld.mound) and pos.is_finite():
+		var up: Vector3 = overworld.mound.lifted(pos)        # the old barrow's side runs out farther than it did
+		if up != pos:
+			return up
 	if region != null and pos.is_finite() and not in_dungeon(pos) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z)):
 		return _settled_in_country(pos)
 	if not from_older_ground() or landscape == null or in_dungeon(pos):

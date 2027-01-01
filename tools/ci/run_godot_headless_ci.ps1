@@ -1643,6 +1643,10 @@ $godotSuites = @(
     @{ Name = "test_db_lord_told"; Script = "res://world/dungeons/db/tests/test_db_lord_told.gd" },
     @{ Name = "test_db_lord_strokes"; Script = "res://world/dungeons/db/tests/test_db_lord_strokes.gd" },
     @{ Name = "test_site_second_mouth"; Script = "res://world/dungeons/tests/test_site_second_mouth.gd" },
+    @{ Name = "test_site_found_way"; Script = "res://world/dungeons/tests/test_site_found_way.gd" },
+    @{ Name = "test_db_lord_why"; Script = "res://world/dungeons/db/tests/test_db_lord_why.gd" },
+    @{ Name = "test_old_barrow"; Script = "res://world/grammar/tests/test_old_barrow.gd" },
+    @{ Name = "test_mouth_walks"; Script = "res://world/region/tests/test_mouth_walks.gd" },
     @{ Name = "test_second_mouth_walked"; Script = "res://scenes/valley/tests/test_second_mouth_walked.gd" },
     # Cloud DB play item 3: every boss beaten by a reader who parries, one who dodges and one who guards, and lost by a stranger who reads nothing (~6 min).
     @{ Name = "test_db_boss_duels"; Script = "res://world/dungeons/db/tests/test_db_boss_duels.gd" },

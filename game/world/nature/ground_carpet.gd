@@ -388,6 +388,7 @@ func _want(focus: Array[Vector3]) -> void:
 		if list.is_empty():
 			continue
 		var out: Array = []
+		mound = overworld.mound
 		_grass_to = overworld.get_meta(&"grass_to", {})          # here: a node's meta is not to be had on a worker (its grass came up nowhere)
 		_jobs.append([WorkerThreadPool.add_task(_cells_job.bind(list, out, _q), arriving, "ground plants"), list, out])
 
@@ -770,6 +771,7 @@ func _push(focus: Array[Vector3], dt: float) -> void:
 # ------------------------------------------------------------------ a cell's plants (pool threads; pure)
 
 var wade := {}               # kind -> [deepest water it stands in (m), how high the lowest of its leaves or heads reaches at size 1 (none: it lies on the bed)]
+var mound: OldBarrow = null  # the old barrow's turf (pure to ask)
 var _grass_to := {}          # as it was when the job went out; ValleySight puts a new one there, it never changes this one
 
 func _cells_job(list: Array, out: Array, k: float) -> void:
@@ -1145,7 +1147,8 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var sal := s + 9100 + ringed * 41
 			var x := ox + (float(i) + 0.08 + 0.84 * NatureDesign.h2(gi, gj, sal)) * step
 			var z := oz + (float(j) + 0.08 + 0.84 * NatureDesign.h2(gi, gj, sal + 1)) * step
-			var mb := fld.cell_m(int(floor((x - fld.x0) * F.INV_CELL)), int(floor((z - fld.z0) * F.INV_CELL)))
+			var risen := home and is_instance_valid(mound) and mound.covers(x, z)      # the old barrow's turf, over whatever its stones keep bare
+			var mb := fld.cell_m(int(floor((x - fld.x0) * F.INV_CELL)), int(floor((z - fld.z0) * F.INV_CELL))) if not risen else mound.ground_mat(x, z)
 			var mat := mb >> 2
 			# Under deep water nothing of the carpet grows: there leaves lie on it, or nothing.
 			if wet and not wade.is_empty():
@@ -1289,14 +1292,16 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			for kc2: Vector3 in circles:
 				if ok and not sown and Vector2(x - kc2.x, z - kc2.y).length() < kc2.z + 0.15:
 					ok = false
-			if not ok or (not bare.is_empty() and NaturePlaces.in_bare(bare, x, z)):
+			if not (ok or risen) or (not bare.is_empty() and NaturePlaces.in_bare(bare, x, z)):
 				continue
 			# The foot stands on the lowest ground under it; over a real step the plant keeps back and small.
 			var hr := fld.surface_range(x, z, 0.14, 0.14)
 			if hr.y - hr.x > 0.3:
 				hr.x = fld.surface_at(x, z)                 # on a terrace's lip it leans out over the edge
-				if ring == "mid" and hr.y - hr.x > 0.2:
+				if ring == "mid" and hr.y - hr.x > 0.2 and not risen:
 					continue
+			if risen:
+				hr.x = minf(mound.y_at(x - 0.1, z), minf(mound.y_at(x + 0.1, z), minf(mound.y_at(x, z - 0.1), mound.y_at(x, z + 0.1))))
 			# In water stands only what grows in water, no deeper than its kind wades (data `wade`) and tall enough to be seen over it.
 			var deep := _water_over(fld, home, x, z, hr.x) if not wade.is_empty() else 0.0
 			var wades := false                              # it stands in water and is as tall as that asks

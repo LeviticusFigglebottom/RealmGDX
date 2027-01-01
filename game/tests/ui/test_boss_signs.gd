@@ -9,6 +9,7 @@ extends SceneTree
 ##   BS3  a sign goes after two right answers, with light hints after the first, with none it never comes; planted: it is told for ever
 ##   BS4  the save: right answers count wherever he met that lord, a stroke that felled him begins anew, the round trip holds, a save without
 ##        them keeps its old shape, another player has none
+##   BS6  who is felled by a stroke is told which it was and what answers it: every stroke has both parts; planted: one without an answer is named
 ##   BS5  the journal has the whole sentence under the lord's name, and nothing of a stroke he has not been told of
 ## godot --headless --path game --script res://tests/ui/test_boss_signs.gd   (exit = failures)
 
@@ -25,6 +26,7 @@ func _initialize() -> void:
 	u = U.new("boss_signs")
 	monsters.load_all()
 	_words()
+	_why()
 	_learning()
 	_journal()
 	quit(u.finish())
@@ -123,6 +125,40 @@ func _words() -> void:
 	var card := {"id": "x", "tx": {}, "name": "x"}
 	u.check(BossLessons.short(card, "s", "parry", false, true) == "Meet it!" and BossLessons.short(card, "s", "parry", true, true) == "Get clear!" and BossLessons.short(card, "s", "parry", false, false) == "Get clear!",
 		"BS2 planted: a blow no guard holds, read as one to meet, is still told rightly")
+
+
+## Strokes of a lord whose sentence tells no answer, or does not say what he does.
+func _dumb(cards: Array) -> Array:
+	var out: Array = []
+	for c: Array in cards:
+		var said := BossLessons.sentence(c[0], c[1], c[2], true)
+		var tell := DbBossBook.line(c[0], "tells/%s" % c[1])
+		var answer := (DbBossBook.line(c[0], "reads/%s" % c[2]) if String(c[2]) != "" else "") + DbBossBook.line(c[0], "answer/%s" % c[1])
+		if tell == "" or answer.strip_edges() == "" or not said.begins_with(tell) or said.contains("{") or said.contains("tells/"):
+			out.append("%s/%s (%s): %s" % [c[0].id, c[1], c[2], said])
+	return out
+
+
+func _why() -> void:
+	var cards: Array = []
+	var met := {}
+	for l: Dictionary in lords():
+		var card := {"id": l.id, "def": l.def, "tx": l.tx, "name": "Somebody", "given": "Somebody", "body": "troll", "place": "the place", "near": "the town"}
+		var fight := DbBossFight.new(l.def, {}, [])
+		for p in fight.phases().size():
+			fight.phase = p
+			var row := fight.phase_row()
+			for n in range(1, maxi((row.get("strokes", []) as Array).size(), 2 * int(row.get("every", 3))) + 1):
+				var w := fight.windup(n, 0.6, false)
+				var st := String(w.stroke) if String(w.stroke) != "" else String(w.sig)
+				var k := "%s/%s/%s" % [l.name, st, w.read]
+				if st != "" and not met.has(k):
+					met[k] = true
+					cards.append([card, st, String(w.read)])
+	var dumb := _dumb(cards)
+	u.check(cards.size() > 40 and dumb.is_empty(), "BS6 of %d strokes whoever falls by one is told what it was and what answers it" % cards.size(), dumb)
+	var bare := {"id": "x", "tx": {"tells": {"cut": "It cuts."}}, "name": "x"}
+	u.check(_dumb([[bare, "cut", ""]]).size() == 1, "BS6 planted: a stroke with no answer is named")
 
 
 func _learning() -> void:

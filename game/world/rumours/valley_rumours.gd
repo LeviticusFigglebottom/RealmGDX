@@ -250,6 +250,7 @@ func subjects(lv: Node) -> Array:
 		out.append(tr)
 	out.append_array(_trade_subjects(lv))
 	out.append_array(_made_subjects(lv, rds, near))
+	out.append_array(_found_subjects(lv, rds, near))
 	_place_in_country(lv, out, near)
 	subject_count = out.size()
 	return out
@@ -283,6 +284,29 @@ func _made_subjects(lv: Node, rds: Dictionary, near: float) -> Array:
 		var done := save != null and int(save.site_state(String(e["plan_site"])).get("cleared", 0)) == 1
 		out.append({"id": "made:" + String(e["plan_site"]), "topic": topic, "level": 0 if done else 2, "name": name, "pos": at,
 			"road": nearest_road(rds, at, near), "source": "made", "first": idea == String(mt.get("first", ""))})
+	return out
+
+
+## A way into a dungeon that nobody marks (SiteFoundWay: a fallen roof, a dry well, a cave in the shore): who hears of it has it on his map.
+func _found_subjects(lv: Node, rds: Dictionary, near: float) -> Array:
+	var out: Array = []
+	var w := lv.get(&"world") as Object
+	var region: Object = w.get(&"region") if w != null else null
+	var design := region.get(&"design") as RegionDesign if region != null else null
+	if design == null:
+		return out
+	for row: Dictionary in design.second_mouths:
+		if String(row.get("way", "out")) != "in":
+			continue
+		var name := ""
+		for e: Dictionary in design.entrances:
+			if String(e["plan_site"]) == String(row["site"]):
+				name = SettlementEntrances.said_name(lv, int(e["slot"]), SettlementEntrances.site_name(e))
+		if name == "":
+			continue
+		var p: Vector2 = row["pos"]
+		var at := Vector3(p.x, 0.0, p.y)
+		out.append({"id": "found:" + String(row["site"]), "topic": "found_" + String(row["kind"]), "level": 2, "name": name, "pos": at, "road": nearest_road(rds, at, near), "source": "found"})
 	return out
 
 

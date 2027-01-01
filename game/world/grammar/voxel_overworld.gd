@@ -27,6 +27,7 @@ var focus_fn := Callable()          # () -> Array[Vector3]: camera positions of 
 var _mat: ShaderMaterial
 var _glow: ShaderMaterial
 var _terrain_mat: ShaderMaterial
+var mound: OldBarrow = null              # the old barrow's turf: ground that no page of the field has
 var _tree_mat: ShaderMaterial
 var _terrain_root: Node3D
 var _lod_timer := 0.0
@@ -1168,6 +1169,8 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			var xf := _xf(x, z, int(_h2(gi, gj, s + 7) * 4.0))
 			var foot := field.surface_range(xf.origin.x, xf.origin.z, 0.35, 0.35)      # where it stands, not where it was drawn: a step may lie between
 			xf.origin.y = foot.x - (0.0 if foot.x == foot.y else 0.06)
+			if mound != null and mound.covers(xf.origin.x, xf.origin.z):
+				xf.origin.y = maxf(xf.origin.y, mound.y_at(xf.origin.x, xf.origin.z) - 0.1)      # its turf lies higher than the field there
 			if is_tree:
 				xf.basis = xf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE)
 			var key := "%d|%d|%s" % [int((x + 256.0) / REGION_M), int((z + 256.0) / REGION_M), vname]
@@ -2452,6 +2455,10 @@ func _build_dressing(between := Callable()) -> void:
 			continue
 		var xf: Transform3D = xf_of[i]
 		_count(pos.x, pos.y, "site")
+		if String(st["id"]) == "barrow_arch":
+			mound = OldBarrow.new()
+			mound.setup(self, field, xf)
+			add_child(mound)
 		var half: Vector2 = st.get("half", Vector2.ZERO)
 		if half != Vector2.ZERO:
 			keep_rects.append(Rect2(pos - half, half * 2.0))

@@ -559,6 +559,7 @@ static func plan_mouths(design: RegionDesign) -> Array:
 			(out[-1] as Dictionary)["made"] = made
 		if design.country_rev >= RegionSwitch.TOWNED:      # what lies below it (second_mouths.gd)
 			(out[-1] as Dictionary)["below"] = SiteSecondMouth.below(heads.get(String(spec.id), {}) as Dictionary)
+			(out[-1] as Dictionary)["found"] = SiteFoundWay.found_kinds(heads.get(String(spec.id), {}) as Dictionary)      # and what other way in would suit it
 		if piece.has("body"):
 			(out[-1] as Dictionary)["body"] = String(piece["body"])
 		if piece.has("door"):                    # the foot of its way in: the prompt is there too, for who walks down
@@ -608,6 +609,13 @@ static func _road_point(roads: Array, p: Vector2) -> Array:
 	return out
 
 
+## How far out of its middle a piece goes, toward its road.
+static func half_out(piece: Dictionary) -> float:
+	return maxf((piece["half"] as Vector2).y, float(piece.get("mouth_m", 0.0)))
+
+
+static var planted_gate_within := false      # (test: the walk ends at the mouth itself, as in older countries)
+
 ## A mouth's piece standing at `c`, its way in to the nearest road: {pos, rot, mouth, y, half, relief, pads, walk, cost}; {} when it
 ## would stand in a road, in water (`dry`) or by a bridge, or its pads may not lie there.
 static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads: Array, dry: bool) -> Dictionary:
@@ -636,6 +644,8 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 	var y := (lo + hi) * 0.5
 	var mouth := c + front * (float(piece["mouth_m"]) if piece.has("mouth_m") else half.y + fm * 0.5)
 	var gate := c + front * float(piece["gate_m"]) if piece.has("gate_m") else mouth      # where its walk ends: before the piece, or before the body the mouth is in
+	if design.country_rev >= RegionSwitch.TOWNED and not piece.has("gate_m") and not planted_gate_within:
+		gate = c + front * (half_out(piece) + fm * 0.5)      # a mouth lies within its level ground: the walk sank there, and that ground ended in a wall across it
 	var near := _road_point(roads, gate)
 	var walk: Array = []
 	var cost := hi - lo + maxf(hi - lo - MOUTH_RELIEF_M, 0.0) * 10.0 + (1.0 - front.dot(look)) * 8.0

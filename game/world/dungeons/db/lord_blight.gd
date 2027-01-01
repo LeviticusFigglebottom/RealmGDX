@@ -180,12 +180,17 @@ func _ripens(p: Dictionary, now: float) -> void:
 			if float(p.get("swells", -1.0)) > 0.0 and now >= float(p.swells):
 				p["swells"] = -1.0
 				_show(r, "swell", float(p.until) - now)
+				_sounds("pod.swells", r)
 			if live.finished:
 				_away(p, r)
 			elif now >= float(p.until):
 				p.state = "ripe"
 				p.until = now + float(_pod().get("glows_s", 1.1))
 				_show(r, "ripe")
+				_lamp(p, 1.0)
+				var b := live._bridge()
+				if b != null and p.get("lamp") != null:
+					b.deed_loop("pod.ripe", p.lamp as Node)      # (it goes with the light)
 				live._cue(live.fight.phase, "pod_ripe")
 		"ripe":
 			_lamp(p, 1.0 + 0.6 * sin(now * 18.0))
@@ -203,6 +208,7 @@ func _bursts(p: Dictionary, r: Dictionary, now: float) -> void:
 	p.until = now + 0.6
 	_lamp(p, 0.0)
 	_show(r, "burst", 0.6)
+	_sounds("pod.bursts", r)
 	live._cue(live.fight.phase, "pod_bursts")
 	var P := _pod()
 	var wide := float(P.get("burst_m", 2.2))
@@ -225,6 +231,13 @@ func _bursts(p: Dictionary, r: Dictionary, now: float) -> void:
 	_held_until = now + float(him.reel_t)          # (the hero's own doing: it pays down to the part's end)
 	_say_hall("his_own")
 	live._cue(live.fight.phase, "pod_hits_him")
+
+
+## Heard where the pod stands, not where the lord is.
+func _sounds(when: String, r: Dictionary) -> void:
+	var b := live._bridge()
+	if b != null:
+		b.deed(when, live.best.cell_to_world(r.cell as Vector3) + Vector3.UP * 0.6)
 
 
 func _away(p: Dictionary, r: Dictionary) -> void:

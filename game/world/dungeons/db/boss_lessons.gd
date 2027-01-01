@@ -17,6 +17,7 @@ const STEP_S := 0.05                    # the step of the fight in which the mov
 const RIGHT := 2
 const NEAR_M := 2.0                     # beyond his reach: whoever stood further off has answered nothing
 const AFTER_S := 0.15
+const BROKE_S := 4.0                    # so long the stroke that broke his guard is the cause of what follows
 const FEINT := "feint"
 const NO_GUARD: Array[StringName] = [&"", &"unarmed", &"fist", &"bow", &"ranged", &"thrown", &"magic"]
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
@@ -25,6 +26,8 @@ static var planted_long := false        # tests only: the whole sentence is the 
 static var planted_always := false      # tests only: it is told for ever
 
 var live: DbBossLive
+var _broke: Dictionary = {}             # the stroke that last broke his guard: {st, read, at}
+var why := ""                           # what was said to the one it felled: the stroke, and what answers it
 var _now: Dictionary = {}               # the stroke that is on him: {st, read, slot, actor, hp, at, s, near, over, res}
 
 
@@ -162,11 +165,24 @@ func unlearnt(rec: Dictionary, slot: int) -> void:
 
 
 func _blow(ev: Dictionary) -> void:
-	if _now.is_empty() or String(ev.get("attacker_id", "")) != live.boss_id:
+	if String(ev.get("attacker_id", "")) != live.boss_id:
+		return
+	if String(ev.get("result", "")) == "guard_break" and not _now.is_empty():
+		_broke = {"st": String(_now.st), "read": String(_now.read), "at": live.best.sim_time}
+	if _now.is_empty():
+		if String(ev.get("result", "")) in ["downed", "killed"] and not _broke.is_empty() and live.best.sim_time - float(_broke.at) < BROKE_S:
+			_say_why(String(_broke.st), String(_broke.read))      # a plain blow felled him, into the guard another had broken
 		return
 	_now.res = String(ev.get("result", ""))
 	if String(_now.res) in ["downed", "killed"]:
 		_over()
+
+
+## Who is felled is told by what, every time, and what answers it, in the words the fight has for that stroke.
+func _say_why(st: String, read: String) -> void:
+	why = sentence(live.card, st, read, true)
+	if hints(live._session()) != "none":
+		live._say(why)
 
 
 ## A gaze is no blow: whether it found him, he bowed his head behind his guard, or he looked away.
@@ -199,8 +215,10 @@ func _over() -> void:
 	var save := live._save()
 	if a.is_down() or String(n.res) in ["downed", "killed"]:
 		_learn(st, "felled")
+		_say_why(st, String(n.read))
 	elif right and rights(save, int(n.slot), key(live.card, st)) < RIGHT:
 		_learn(st, "right")
+	var fell_now := a.is_down() or String(n.res) in ["downed", "killed"]
 	for of: String in ([st, FEINT] if bool(n.feint) else [st]):
 		var knows := live.known(int(n.slot)) and of != FEINT and DbBossBook.line(live.card, "answer/%s" % of) != ""
 		var new := not told(save, int(n.slot), key(live.card, of))
@@ -209,7 +227,7 @@ func _over() -> void:
 				_learn(of, "told")
 			if knows:
 				_learn(of, "answer")
-			if hints(live._session()) != "none":
+			if hints(live._session()) != "none" and not fell_now:
 				var brief := DbBossBook.line(live.card, "after/%s" % of)      # (where a lord has one: the whole of it stands in the journal)
 				live._say(brief if brief != "" else sentence(live.card, of, String(n.read), knows))
 	_now = {}

@@ -552,6 +552,7 @@ func step() -> void:
 		rec["turns_s"] = float(w.turns_s)      # a false stroke is one from the start: its sign shows (0: it is what it seems)
 		rec["blow_yaw"] = float(rec.yaw)
 		lessons.unlearnt(rec, striker)
+		_runs_out(rec, w, float(w.s))
 		if String(w.stroke) != "":
 			_tell_stroke(String(w.stroke), String(w.read), striker)
 		if String(w.sig) != "":
@@ -564,6 +565,7 @@ func step() -> void:
 	if not (_cur.get("into", {}) as Dictionary).is_empty() and float(rec.hold_t) > 0.0 and float(rec.hold_t) <= float(_cur.turns_s):
 		_cur = (_cur.into as Dictionary).duplicate()
 		_shape(rec, _cur)
+		_runs_out(rec, _cur, float(rec.hold_t))
 		turned_n += 1
 		lessons.begins(String(_cur.stroke) if String(_cur.stroke) != "" else String(_cur.sig), String(_cur.read), int(who.get("slot", 0)), true)
 		_cue(fight.phase, ("stroke_" if String(_cur.stroke) != "" else "tell_") + String(rec.tell))
@@ -573,6 +575,8 @@ func step() -> void:
 		if Vector2(to.x, to.z).length() > 0.05:
 			rec.yaw = atan2(to.x, to.z)
 			rec["blow_yaw"] = rec.yaw
+			if is_instance_valid(_low):
+				_low.global_rotation.y = float(rec.yaw)
 	_toll(rec)
 	if _gaze_at > now and String(rec.reel_kind) == "staggered" and float(rec.reel_t) > 0.0:
 		_gaze_off(rec)                         # struck out of it: a gaze broken off finds nobody
@@ -670,6 +674,23 @@ func _hold_back(o: Dictionary, late: float, rec: Dictionary) -> void:
 	o.lands_at = float(o.lands_at) + late
 	if o != rec:                                    # (the lord's own is told anew for every blow)
 		o["held_back"] = float(o.get("held_back", 0.0)) + late
+
+
+var _low: BossSigns = null             # the rim of the low blow that is on him
+static var planted_no_rim := false     # (test: the low blow is not seen on the floor)
+
+## The grit of a low blow, for the `secs` until it falls.
+func _runs_out(rec: Dictionary, w: Dictionary, secs: float) -> void:
+	if is_instance_valid(_low):
+		_low.queue_free()                  # (he was struck out of it, or its blow is past)
+	_low = null
+	if bool(w.get("low", false)) and not planted_no_rim:
+		_low = BossSigns.low(self, best.cell_to_world(rec.cell as Vector3), low_reach(rec), float(w.cone_deg), float(rec.yaw), secs, swing_n)
+
+
+## As far as the blow that is on him finds somebody, from his middle.
+static func low_reach(rec: Dictionary) -> float:
+	return maxf(float(rec.radius), float(rec.get("front_m", 0.0))) + float(rec.reach_m) + float(rec.get("blow_reach_add_m", 0.0)) + DungeonBestiary.PLAYER_RADIUS_M + 0.35
 
 
 var _tolled := 0                       # tolls sounded for the blow that is on him
