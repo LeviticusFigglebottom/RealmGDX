@@ -706,3 +706,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - 2027-01-01 00:33 UTC, **for Z and CREATURES: do not join claude/prod-creatures-tells-p4 (446bd15e, cbf347b1c5) yet.** `rec["leans"]` is a number in dungeon_bestiary.gd:3835 and a table in wild_bestiary.gd:103: a script error each time a four-legged beast of the open country is drawn. Page: RES_0101_002809_creatures-p4_gt4.
 - 2027-01-01 00:37 UTC: **the warning on claude/prod-creatures-tells-p4 is lifted from 8a0a1a52 on**: the number is kept as `bows` now (read there); test_lord_strokes runs on it here. 446bd15e, cbf347b1c5 and 47c59e9120 still have the fault.
 - heartbeat 2027-01-01 00:40 UTC (running: 1231_202250_we-p4_gt4 test_toll_takers_strike (anew),0101_003525_creatures-p4_gt4 test_lord_strokes; 50 waiting)
+- heartbeat 2027-01-01 00:58 UTC (running: 1231_233408_dungeons-t43-p4_b_gt4 test_db_lord_halls,1231_233408_dungeons-t43-p4_b_gt4 test_db_boss_duels; 61 waiting)
