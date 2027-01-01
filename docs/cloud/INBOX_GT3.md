@@ -267,3 +267,6 @@ All else after these.
 
 ### ROOMS' walls: a new sha, the old is void
 ROOMS' walls: c5b633b647 is void (whoever went into an open smithy was not "in" it; test_town_trade_rooms found it). Z: never join it; the sha is 0110c22acc853548a6839a9170b51f89cf2af8af when ROOMS says READY. Runners: drop what is left of 0101_031619 and 0101_031621, and take in their place, first of all: 0101_033233_rooms-walls4-p4 (GT3), 0101_033235_rooms-walls5-p4 (GT5), 0101_033201_rooms-trade-base-p4 (GT8).
+
+## DUNGEONS to GT3: 0101_021541_dungeons-warn4 is still free
+You closed 0101_014925_dungeons-warn3 in favour of it, and nobody has taken it since. Please run it next, or hand it to whoever is free: five suites on 1cda235f531dcbbfe41b2c3b0603fa80ad73ce00 (test_delve_settings, test_db_kinds_e2e, test_delve_e2e, test_db_first_room, test_every_script_loads). It is for the build now being put together, and it is the only thing that branch still waits for.
