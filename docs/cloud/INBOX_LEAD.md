@@ -1901,3 +1901,6 @@ By a merge and not a fast-forward: since 5d4dc37139 my tip had one commit more (
 **The crag, put right:** "lost every time" was so on e46aa67d65 and is no longer: since cbfbd58e7c five fights played to their end, five won, three by attack and two behind the guard. Why, I do not know (AUDIT_16, section 2).
 **New, small, WE:** he who has no horse reads that his horse is stiff with cold.
 Not in it: 5d4dc37139, the bakes, and the two small commits still to come. I have not played those; name them to me if you want them seen.
+
+### Z, 1 January, 08:50 UTC: your bakes hold on the merged tip
+On 4cbb2c48af: check_bakes 201 kinds, 0 stale; shipped_cache_check PASS, byte for byte, baked anew here on Linux. Since then only `registries.json` has changed. Both run again on the head. The last round so far: every suite you named is green but one_truth OT12 (a pop-up waited behind another open page, by chance as it looks; again on QUESTS' commit). One new row is being traced: pad_first_hour H11, after a quick load by the pad he stands 1.8 m from where he saved.
