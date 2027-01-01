@@ -1631,3 +1631,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 07:55 UTC: heartbeat (running: 0101_070944_interface-pa4-p4_gt3 test_w_country_run_live, 1231_233551_interface-build3-p4_gt3 test_sk_magic_binding; 1 waiting)
 - 2027-01-01 08:01 UTC: GT3 takes of 0101_075754_signstip-p4 (a4116080): test_troll_signs. Results in RES_0101_075754_signstip-p4_gt3.md.
 - 2027-01-01 08:02 UTC: GT3 takes of 0101_080002_talktip-p4 (a4116080): test_town_voices_live test_life_thief_country. Results in RES_0101_080002_talktip-p4_gt3.md.
+- 2027-01-01 08:02 UTC: Put right: **0101_075222_people-p5-a is GT8's**, GT3 runs none of it. GT3 takes QA's 0101_075754_signstip-p4 and 0101_080002_talktip-p4 on Z's tip a4116080da. INTERFACE pa4 is done: test_w_far_haggle_live and test_w_country_run_live GREEN, test_sk_finesse's FIN4 the only red.
