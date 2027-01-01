@@ -647,6 +647,8 @@ static func on_site_dungeon_event(
 		if int(SiteAfterLive.row(session, site_id).get("clears", 0)) >= 1:
 			bounty_cp = int(SiteAfter.cap("reclear_thanks_cp")) if cleared else 0
 			details["reclear"] = true
+		if PlaceAskers.pays_in_town:               # whoever wanted it ended pays for it, in the town (docs/cloud/mq/LEDGER_ERRANDS.md)
+			bounty_cp = 0
 		var led2 := _ensure_item_ledger_slot(session, slot)
 		if led2 != null:
 			var st: Dictionary = led2.slot_state(slot)

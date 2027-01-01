@@ -54,6 +54,7 @@ func _run() -> void:
 	var over: Array = []
 	var sums := {}
 	var named := 0
+	var below := 0
 	for sid: String in plans:
 		var p: Dictionary = plans[sid]
 		var m := SiteLoot.manifest_of(vs, p)
@@ -72,6 +73,9 @@ func _run() -> void:
 		for room: String in m.get("rooms", {}):
 			meant += int((m.rooms[room] as Dictionary).get("cp", 0)) if not held.has(room) else 0
 		var got := vs.purse.coin(0) - before
+		if PlaceAskers.pays_in_town:             # (whoever wanted it ended pays in the town: what the place is worth is both together)
+			below += got - (meant - bounty)
+			got += bounty
 		named += int(bool(DbBossBook.card(p, near[sid]).get("named", false)))
 		print("     %s: %d" % [sid, got])
 		if unnamed(got, meant) != 0:
@@ -89,6 +93,7 @@ func _run() -> void:
 		mean[sz] = roundi(float((sums[sz] as Array).reduce(func(x: int, y: int) -> int: return x + y, 0)) / float((sums[sz] as Array).size()))
 	_ok("PU2", over.is_empty() and int(mean.get("den", 0)) < int(mean.get("hold", 0)) and int(mean.get("hold", 0)) < int(mean.get("delve", 0)),
 		"what a place puts in his purse goes by its size: %s (at most %s; a good errand is 75)" % [str(mean), str(MOST)], over.slice(0, 6) if not over.is_empty() else "")
+	_ok("PU3", below == 0 and PlaceAskers.pays_in_town, "of what the town pays nothing is in his purse before he has come back to it (%d)" % below)
 	_ok("PU2", 250 > int(MOST.hold), "planted: the bounty of before alone is over a hold's most")
 	vs.release()
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_passed, _passed + _failed, _failed])

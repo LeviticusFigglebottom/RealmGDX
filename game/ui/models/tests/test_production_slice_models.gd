@@ -144,13 +144,17 @@ func _run() -> void:
 
 	# ---------------------------------------------------------------- PS05: SiteDungeonModel
 	var sd0 := SiteDungeonModel.new(vs, 0, ui_strings)
+	var sd_unheard := sd0.site_cards().size()
+	var sd_plans: Dictionary = vs.site_dungeon_roster.get("plans_by_site_id", {})
+	if not sd_plans.is_empty():
+		SitePreset.heard(vs, 0, sd_plans[sd_plans.keys()[0]])      # somebody has told him of one place
 	var sd_cards := sd0.site_cards()
 	var first_site := String((sd_cards[0] as Dictionary).get("site_id", "")) if not sd_cards.is_empty() else ""
 	var r_errand := sd0.take_errand(first_site)
 	var r_secret := sd0.record_progress(first_site, "find_secret", "sec_ps05")
 	var banner := sd0.room_banner(first_site, "entry", 0)
 	var sd_snap := sd0.snapshot()
-	_ok(not sd_cards.is_empty() and bool(r_errand.get("ok", false)) and bool(r_secret.get("ok", false))
+	_ok(sd_unheard == 0 and sd_cards.size() == 1 and bool(r_errand.get("ok", false)) and bool(r_secret.get("ok", false))
 		and String(banner.get("title", "")) != "" and String(banner.get("era_line", "")) != ""
 		and (sd_snap.get("sites", []) as Array).size() == sd_cards.size(),
 		"PS05 SiteDungeonModel reads live Chronicle sites, room banners, and records CommandBus progress",

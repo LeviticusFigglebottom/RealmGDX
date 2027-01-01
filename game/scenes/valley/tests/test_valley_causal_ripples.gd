@@ -235,7 +235,12 @@ func _run() -> void:
 	_ok("site_dungeon_boss_slain" in (boss_rip.get("ripples", []) as Array) and "site_dungeon_cleared" in (boss_rip.get("ripples", []) as Array), "Loop 3B: boss_slain & cleared ripples fired", str(boss_rip))
 	_ok("legendary_item_promoted" in (boss_rip.get("ripples", []) as Array), "Loop 3B: equipped weapon promoted to legendary on slay", str(boss_rip))
 	_ok(rolled_item != null and rolled_item.promoted, "Loop 3B: ItemModel.promoted == true after boss_slain")
-	_ok(vs.purse.coin(0) == coin_before_boss + 250, "Loop 3B: bounty coin (+150 boss + 100 clear = +250 cp) reconciled", "delta=%d" % (vs.purse.coin(0) - coin_before_boss))
+	_ok(vs.purse.coin(0) == coin_before_boss and int(((boss_rip.get("details", {}) as Dictionary)).get("bounty_cp", 0)) == 0, "Loop 3B: nothing is paid below: whoever wanted it ended pays, in the town (PlaceAskers)", "delta=%d" % (vs.purse.coin(0) - coin_before_boss))
+	PlaceAskers.pays_in_town = false
+	var coin_below := vs.purse.coin(0)
+	_Ripples.after_site_dungeon(vs, 0, "site_barrow_02", "slay", "Vault Warden", {"ok": true, "first": true, "events": ["boss_slain", "cleared"]})      # theme-lint: ok (synthetic site_id test token)
+	PlaceAskers.pays_in_town = true
+	_ok(vs.purse.coin(0) == coin_below + 250, "Loop 3B planted: with the switch back the coin is credited below again (+150 boss + 100 clear)", "delta=%d" % (vs.purse.coin(0) - coin_below))
 	_ok((vs.livelihoods.family.state_of(0).get("heirlooms", []) as Array).size() > heirlooms_before_boss, "Loop 3B: legendary weapon registered as family heirloom")
 	_ok(int(vs.telemetry.slot_summary(0).get("combats_won", 0)) == combats_before_boss + 1, "Loop 3B: telemetry recorded combat win")
 

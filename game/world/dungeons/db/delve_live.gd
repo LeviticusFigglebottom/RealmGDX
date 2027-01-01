@@ -84,6 +84,7 @@ static func reading_at(lv: Node, e: Dictionary) -> Dictionary:
 
 ## The line under the mouth's prompt ("" when the mouth has no planned dungeon).
 static func mouth_line(lv: Node, e: Dictionary) -> String:
+	_seen(lv, e)
 	var r := reading_at(lv, e)
 	var line := String(r.get("line", ""))
 	if line == "":
@@ -94,6 +95,19 @@ static func mouth_line(lv: Node, e: Dictionary) -> String:
 	if larder != "" and bool(r.get("calm", false)):      # (nothing there to warn him of: then his stores are worth the sign's row)
 		line = DelveDanger.told(String(r.danger_line), String((DelveSettings.text().get("larder", {}) as Dictionary).get(larder, "")), String(r.size_row))
 	return "\n" + line
+
+
+## Whoever stands before a mouth and reads its name knows of the place (SitePreset.heard); asked every frame, written once.
+static func _seen(lv: Node, e: Dictionary) -> void:
+	var sid := String(e.get("id", ""))
+	var session: Variant = lv.get(&"session")
+	if sid == "" or not (session is Object) or String(lv.get_meta(&"db_seen_mouth", "")) == sid:
+		return
+	lv.set_meta(&"db_seen_mouth", sid)
+	var roster: Variant = (session as Object).get(&"site_dungeon_roster")
+	var plan: Dictionary = (roster as Dictionary).get("plans_by_site_id", {}).get(sid, {}) if roster is Dictionary else {}
+	if not plan.is_empty():
+		SitePreset.heard(session as Object, int(lv.get(&"local_slot")), plan)
 
 
 ## What the mouth says of his stores while he can still turn back: "none" (nothing that feeds or mends him), "in_pack" (he
@@ -279,8 +293,7 @@ static func seed_rumours(session: Object, slot: int, settlement_id: int) -> int:
 		var r := DelveDanger.reading(plans[sid], prof, players, skill, _town_name(plans[sid], near))
 		if String(r.rumour) == "":
 			continue
-		if String((plans[sid] as Dictionary).get("preset", "")) != "":
-			SitePreset.heard(session, slot, plans[sid])      # a place laid out by hand is on no list before it is spoken of (drawn ones too once the Ledger lists by SitePreset.heard_of)
+		SitePreset.heard(session, slot, plans[sid])          # no place is on his page before it is spoken of
 		for line: Variant in SitePreset.words(plans[sid], "rumours"):
 			(log as Object).call(&"record_rumor", slot, {"rumor_id": "laid_%s_%d" % [String(sid), String(line).hash() & 0xffff], "settlement_id": settlement_id,
 				"tick": tick, "text": SiteDungeonStory._resolve(String(line), SiteDungeonStory.context(plans[sid], near))})

@@ -310,9 +310,8 @@ static func _atlas() -> Dictionary:
 
 static func _site_dungeons() -> Dictionary:
 	return _page(&"site_dungeons", MAT_WORKED, [
-		_sec("ledger.section.site_dungeons.sites", func(m): return m.site_cards(16), [
-			_verb("take_errand", func(m, c): return m.take_errand(String(c.get("site_id", ""))), func(c): return String(c.get("stage", "")) == ""),
-		], {"empty": "ledger.empty.site_dungeons.sites"}),
+		_sec("ledger.section.site_dungeons.sites", func(m): return m.site_cards(16), [], {      # (to look up; nobody takes work from a page: PlaceAskers)
+			"empty": "ledger.empty.site_dungeons.sites"}),
 	])
 
 

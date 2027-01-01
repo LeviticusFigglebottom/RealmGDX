@@ -389,7 +389,7 @@ func _taken_again(lv: LivingValley, first_slot: int) -> void:
 	var row2 := SiteAfterLive.row(s, sid)
 	var paid := int(s.surfaces.coin_of(lv.local_slot)) - purse_before
 	var thanks := int(SiteAfter.cap("reclear_thanks_cp"))
-	_ok("AR8", "clearing it again pays the town's thanks (%d cp), not the first bounty again (paid %d)" % [thanks, paid], thanks > 0 and paid <= thanks, str(paid))
+	_ok("AR8", "clearing it again puts nothing in his purse down there (%d): the thanks (%d cp) are handed over in the town" % [paid, thanks], thanks > 0 and paid == 0 if PlaceAskers.pays_in_town else thanks > 0 and paid <= thanks, str(paid))
 	_ok("AR8", "slain again over the CommandBus: cleared again and secured", String(row2.get("state", "")) == "cleared" and int(row2.get("secured", 0)) == 1 and int(row2.get("clears", 0)) == 2, str(row2))
 	var t := ValleyTalk.of(lv)
 	var heard := ""

@@ -25,9 +25,9 @@ const HOW_ENDED := "res://world/dungeons/db/db_boss_end.gd"
 const OPEN: Array[String] = ["wants", "posted", "sent", "taken", "ended"]
 const KEYS: Array[String] = ["site", "reason", "kind", "key", "pid", "name", "first", "home", "hours", "sid", "town", "place", "lost", "times", "door", "day", "told", "tick", "due", "state", "how", "late", "again"]
 
-## Who pays. False: the coin is credited below, as the place ends (ValleyCausalRipples 3B), and the asker has words alone. True: he pays. It is
-## turned in the one join that takes the credit below out (agreed with DB, 1 January 2027), never by itself.
-static var pays_in_town := false
+## Who pays. True: the asker, in the town, and nothing is credited below (ValleyCausalRipples 3B asks this). False, as until 1 January 2027: the
+## coin is credited as the place ends, and the asker has words alone. The one switch for both, so that nobody is paid twice or not at all.
+static var pays_in_town := true
 
 ## Tests only, the planted faults.
 static var planted_all_at_once := false      # no day between two askers, and no most
