@@ -1,13 +1,35 @@
-# Result 0101_025801_t-player3-town-p4_gt3 (part, 2 to come, 03:12 UTC, by GT3)
+# Result 0101_025801_t-player3-town-p4_gt3 (part, 1 to come, 03:15 UTC, by GT3)
 - branch: claude/cloud-t-as-player-p4 @ 8e61c48b3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_magic_on_the_fallen, test_town_dead.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_magic_on_the_fallen.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3's here: test_struck_people, test_town_dead, test_magic_on_the_fallen, on 8e61c48b3.** test_life_bond and test_fix_companions: superseded by 0101_030100_t-player4-sorted-p4, same game and newer tests, GT3 plays them there.
 
+**test_town_dead: red (exit 1, SCRIPT ERROR 0).** 
 
-1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+Every failing line:
+```
+FAIL TD10 struck down unmet and in no book, they are dead  [["baker", true]]
+FAIL TD10 PLANTED: in no book they still lie there the day after, and nobody buries them  []
+FAIL TD10 a save made so is put right: they are entered, taken up and buried  []
+FAIL TD10 dead, and the deed names them  [2]
+FAIL TD10 the morning has taken them up; there is a burial, and somebody goes to it  [[]]
+FAIL TD10 somebody has their post  [Goodwife Berta Lowe]
+```
+
+1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_town_dead
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_struck_people | PASS | 180 | 5.0 | 1 |
+| test_town_dead | **red** | 298 | 5.1 | 1 |
+
+test_town_dead:
+```
+FAIL TD10 struck down unmet and in no book, they are dead  [["baker", true]]
+FAIL TD10 PLANTED: in no book they still lie there the day after, and nobody buries them  []
+FAIL TD10 a save made so is put right: they are entered, taken up and buried  []
+FAIL TD10 dead, and the deed names them  [2]
+FAIL TD10 the morning has taken them up; there is a burial, and somebody goes to it  [[]]
+FAIL TD10 somebody has their post  [Goodwife Berta Lowe]
+```
