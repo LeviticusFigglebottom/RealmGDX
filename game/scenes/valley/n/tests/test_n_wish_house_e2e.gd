@@ -43,9 +43,10 @@ func before(f: Dictionary, kind: String) -> String:
 			var p: Vector3 = l["pos"]
 			var yaw := float(l["yaw"])
 			var look := p + Vector3(sin(yaw), 0.0, cos(yaw))
-			if absf(p.y - v.player_actor.global_position.y) < 1.0:
+			var sill: float = (f["door"] as Vector3).y
+			if absf(p.y - sill) < 1.0 and absf(v.player_actor.global_position.y - sill) < 1.0:
 				await walk(p)
-			else:                                          # STAGED: on the other floor; the stair is not climbed here
+			else:                                          # STAGED: on the upper floor, or down from it; the stair is not climbed here
 				v.world.teleport_player(v.player_actor, p + Vector3(0.0, 0.1, 0.0))
 				v.player_actor.velocity = Vector3.ZERO
 				await D.frames(12)
