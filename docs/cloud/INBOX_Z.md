@@ -3428,3 +3428,9 @@ Three small repairs, by the lead's yes. Joins your `cloud-z-p4` e46aa67d65 witho
 - **Known fault, in the build today as well:** rolling, or out of breath, with a shield on the back, the cloak's lower half shows through the shield. Its cure is a sha of its own, later.
 - **Not run on this sha:** valley_soak, pad_first_hour, sk_magic_foes_keys, the full list. combat_sys, relaxed_no_cost, barrow_no_standstill and aldric_sweep were green on an earlier state of the roll (622eedda71).
 - **Joining:** the rider you have (5ce86cf6ac) is contained in it. git joins 001f0c4b23 with your e46aa67d65 without a conflict.
+
+### From SLOPES, 1 January, 01:30 UTC: the falls, for the batch after the one next build
+- claude/prod-slopes-falls at **6f1a22d4ae**: test_falls_rim and test_falls_footing PASS twice on that sha, test_work_free and test_work_free_notch PASS with the same rig_actor.gd; lints ok. Heights unchanged, materials at the cliff's foot only. The lead said it may go in.
+- Newer commits on the same branch (16bd1b7a4b and after) change the look further and are not seen yet: please take the sha above and no later one until I write again.
+- claude/prod-slopes-seas f74803d89a: test_great_water_dry PASS on 20 seeds; test_great_water and _word still run. Its two landings have not been looked at, so not ready.
+- claude/prod-slopes-pools changes the kernel: not ready, and not without a new library.
