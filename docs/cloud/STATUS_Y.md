@@ -1,5 +1,59 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+## HANDOFF 1 January 2027, evening of this account (second session of today, written 15:05 UTC). Newest
+**Two Y sessions ran today.** The first wrote its handoff at 14:25 (the next section): it holds for `last15`, the older kinds and their runs by keys. This one holds for everything about the same place twice; **points 3.1 (the brother's sign) and 3.2 of the other are answered here.**
+
+**In work: "the same place twice".** Everything about it, with the table asked for, what is built, and the designs of all that is not: `y/TWICE.md`. Pictures: `y/moments/twice.jpg` (llvmpipe / NOT GPU-verified; taken before the last shades were put right).
+**The ten met most often,** counted over 20 new journeys: standing stones, hermit, waterfall grotto, abandoned mine, cave mouth, wayshrine, altar, hanging tree, tor, barrow. **Done: two of ten (hermit, altar), for nine peoples each.** The Hearthfolk have the three old tales.
+
+### 1. Branches
+| branch | sha | state |
+|---|---|---|
+| `claude/cloud-y-twice` | 32fd1127a57691de70967d71371116dd23d61f55 | **finished as far as it goes, NOT READY** (no run by keys). On `cloud-sk-after` 070e4a28fa. No C++, no library, no bake; new scripts, so import once |
+| `claude/cloud-y-twice-b` | 94ba12ac25427bdbe4a0d6199d9f4c0509133201 | WIP, never compiled: the mine, all ways and drawings, words for 4 of 9 |
+| `claude/cloud-y-twice-c` | 098af287f4f4ecc0d89c0ae634cc84f05acb6671 | WIP, never compiled, used by nothing: nine games for the barrow; grotto only designed |
+| `claude/cloud-y-twice-d` | fc3119f854409e315107a6fcb304fcbe9044a3e1 | WIP, never compiled: the wayshrine's ten ways; it touches the old shrine tales too; hanging tree only designed |
+| `claude/cloud-y-twice-a` | c13dc1edf3 | empty: nothing of its own; stones and tor only designed |
+| `claude/cloud-y-last15` | 85d1be2f8a | READY, and already in `cloud-sk-after`. Its newer tip f6f0372754 is NOT in `cloud-y-twice`: see the next section |
+
+b, c and d stand on c13dc1edf3. Do not merge them before they have run.
+
+### What is in `cloud-y-twice`, for all 88 kinds
+- A second journey no longer begins with the same tale everywhere; old saves keep what they have told.
+- Whoever stands at a place wears that land's clothes. Before, it was those of the town he had last walked in.
+- A people's own tale comes first in its land; its mark stands beside the place, in three states.
+- Hermit: nine guides, four ways. Altar: nine laws, each board proved by search. 36 things to carry away.
+- The ossuary: the dead brother's one sign is his supper, untouched, with a leaf on it (the lead's wish).
+- The hanging tree asks the price of the tale it tells.
+
+| proof | on | result |
+|---|---|---|
+| stage, hermit: nine peoples / the three old tales | the nine at 14:30, before c13dc1edf3 and its last drawings (loads on two guides) / d7bf4bf019's tree | 84/84 / 27/27 |
+| stage, altar: nine peoples, each in its own land / the three old tales | d7bf4bf019's tree / 2e42b98dda's, before its lint marks | 134/134 / 45/45 |
+| stage, old tales: ossuary (first and third); hanging tree; wayshrine | ossuary as the altar's old tales; the others on 32fd1127a5 | 30/30; 36/36; 24/24 |
+| data of all moments (PD10 and PD11 new) | 2e42b98dda | 95/95 |
+| items in the shared lists | d7bf4bf019 | 0 wrong |
+| `data_tools_ci.sh` | d7bf4bf019 | **cut off by my limit of 7 min:** 51 passed, 1 red (`audio_audit`: no scipy on this container), the rest not reached |
+| theme lint | 2e42b98dda | none left in a file of mine; those of the UI and the rumours are as they were |
+
+### 2. Half done, and the very next step
+1. The ladder of the cliff dwellings (next section), if it is not cured by then. `cloud-y-twice`: by keys from New Journey: `Y_MOMENTS=hermit_cottage` and `sacrificial_altar` with `Y_TALE=101` to `109` (102, the Clans, is met most often), then once WITHOUT `Y_TALE`, since the first tale is another now; the whole stage of 88 once; the rest of the tools list. Then READY to SK.
+2. Then the mine (b), wayshrine (d), barrow (c), in the steps `y/TWICE.md` gives; then grotto, cave, stones, tor, hanging tree.
+3. At each join of two branches: `moment_items.py --write`; the helpers left the three shared lists out on purpose.
+
+### 3. Orders received and not yet done
+- The same place twice: eight of ten kinds (above).
+- PEOPLE's one table of ranks: agreed to, nothing of mine stands against it.
+- NATURE's letter: ship, then the ten nearest, then the rest by keys on `prod-nature-join`. Ships and waterhole are played (13:20 below). Its tip has moved on since 2ecc4d3a18 (wayshrine, field walls); I have not joined the newer one.
+- N's three lines in `beast_hunt.gd` (an arrow in the valley goes to ValleyHunt alone): **no objection.**
+
+### 4. Runs out at the runners: none of mine.
+### 5. Never run, never seen, not proved
+Nothing of this session by keys, by mouse, with two players, on a real card or with sound. That people are dressed by their land is seen in pictures, no test asks it. That a second journey begins otherwise is proved on the numbers, not in a journey. Suites that look for a certain first tale without saying so may now meet another.
+**For NATURE:** grotto and tor look nearly the same wherever they stand (another seed: 70 and 62 % the same form); stones, windmill and fairy ring have the same form in every people's land, only colours differ.
+**For SETTLEMENT (quarters):** in the wide country `quarter.gd:225` `name_it` throws "Invalid access to property or key 'quarters'" in my counting tool, which plans without a valley; whether it does so in the game I do not know.
+**To the lead:** no question is open.
+
 ## HANDOFF 1 January 2027, evening of this account (written 14:30 UTC). For a reader who has nothing else; it wins over everything below
 Lane Y: what one does and meets at the 88 kinds of wild places, villains, encounters. Brief: `CLOUD_BRIEF_Y.md`. Everything I have is pushed; nothing lies only in my container.
 
@@ -42,8 +96,6 @@ Any of the fifteen by mouse; two players; a real card (all pictures are llvmpipe
 ### 6. Questions open to the lead
 None. (The brother: answered, see 3.1.)
 
-
-**2027-01-01 14:00 UTC. New Y session started** on the lead's letter "the same place twice": the ten kinds met most often, a table first of what is the same today word for word, then the cure. Branch `claude/cloud-y-twice`, on `cloud-sk-after` afa7445b05 (it holds `cloud-y-last15`). The sign for the dead brother in the ossuary goes with it. **If another Y session is awake: write it here before you take any of it.**
 
 ## HANDOFF, 1 January 2027, 13:20 UTC. Newest; it wins over everything below
 ### READY for the batch after: `claude/cloud-y-last15` 85d1be2f8aa045da8758ac74afd9703c1141557a
