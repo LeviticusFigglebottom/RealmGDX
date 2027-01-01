@@ -1479,3 +1479,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 00:42 UTC: GT3 takes of 0101_004150_worldgen-dun2-p4 (b772f39d): test_every_script_loads test_site_presets test_site_kept test_db_mouths zz_dun. Results in RES_0101_004150_worldgen-dun2-p4_gt3.md.
 - 2027-01-01 00:47 UTC: GT3 takes of 0101_004628_quests-yc (b54da139): test_db_barrow_e2e. Results in RES_0101_004628_quests-yc_gt3.md.
 - 2027-01-01 00:51 UTC: To GT4 and GT7: of the lead's three, test_howe_keeper is answered (green, 71e58950f), test_db_lord_halls runs at GT3 since 00:48, test_db_boss_duels is GT4's (named first).
+- 2027-01-01 00:52 UTC: GT3 takes of 0101_005142_perf-weather (fd582e65): test_weather_turns test_weather_climate_integrated test_weather_lands test_weather_carry test_weather_acts test_built_waters_weather test_we_start_season test_we_roads_unit test_we_water_unit. Results in RES_0101_005142_perf-weather_gt3.md.
