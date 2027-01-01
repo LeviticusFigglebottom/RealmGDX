@@ -1,16 +1,19 @@
 # Result 0101_001438_motion-cloak10-p4_gt9 (part, 3 to come, by GT9)
 - branch: claude/prod-motion-board-p4 @ 8977da1c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 3 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 3 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 00:18 UTC: test_cloak_under_board, test_cloak_rider, test_cloak_falls, test_roll_cloak, test_cloak_statures, test_every_script_loads.** What is not named here is free.
 
 **test_cloak_rider: this commit's change does not reach the rider here.** The four CR4 figures (hem 0.410, 0.357, 0.289, 0.257 m into her croup) are the same to the millimetre as on cloak4 (GT8) and cloak9 (GT7), before "a rider's lies on her croup". The comparison is empty as well: "as it was" saw 0 ticks at halt, trot and canter, and at the gallop gives the new figures again (0.550 m against 0.551), so CR6 and PLANT compare the cloak with itself. The figure library was the one of this commit's own sources (by their hash). No script error.
+
+test_cloak_falls: red at the walk only, CF1, CF7 and CF8, and with the same figures for the cloak and for mail with a cloak.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_cloak_under_board [--fixed-fps 60] | 8977da1c | **FAIL** rc=1 | 190 | 3.6 | 0 |
 | test_cloak_rider [--fixed-fps 60] | 8977da1c | **FAIL** rc=1 | 40 | 3.5 | 0 |
 | test_cloak_falls [--fixed-fps 60] | 8977da1c | **FAIL** rc=1 | 52 | 3.6 | 0 |
+| test_roll_cloak | 8977da1c | pass | 56 | 3.6 | 0 |
 
 **test_cloak_under_board [--fixed-fps 60]** @ 8977da1c (rc=1, 190 s)
 ```
