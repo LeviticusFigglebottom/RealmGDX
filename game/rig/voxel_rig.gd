@@ -1163,6 +1163,7 @@ const UNDER_BOARD := 0.9                   # rad: so far it bends under the boar
 const BOARD_THICK := 0.6                   # voxels
 ## What his calves push out below the board's foot takes the foot with it: the board lies on the cloak and gives, at once, and sinks back.
 static var board_gives := 0.16             # rad at most
+const BOARD_BELOW := 0.87                  # of the cloak's length
 const BOARD_SINKS := 0.5                   # rad/s
 var _board_out := 0.0
 var _board_as := [Transform3D.IDENTITY, Transform3D.IDENTITY]      # as it hangs by itself, and as it was left here
@@ -1463,6 +1464,9 @@ func _give_board(board: Node3D, at: Vector3, out: Vector3, down: Vector3, a: Pac
 		var short := 0.0
 		for t in _cloak_shins:                         # (the gown about his hips is soft, and gives itself)
 			if t.x > x + 0.03:
+				short = maxf(short, (t.y + 0.01 - y - tan(minf(bends, 1.4)) * (t.x - x)) / t.x)
+		for t in _cloak_touch:                         # (and whatever else is as low as that: a knee, set back)
+			if t.x > maxf(x + 0.03, BOARD_BELOW * float(lens[0] + lens[1] + lens[2])):
 				short = maxf(short, (t.y - y - tan(minf(bends, 1.4)) * (t.x - x)) / t.x)
 		if short < 0.002:
 			break
