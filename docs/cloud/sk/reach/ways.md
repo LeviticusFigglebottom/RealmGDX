@@ -38,8 +38,10 @@ goes back to what he followed before. Everything may be refused and taken up lat
 
 From New Journey by its buttons, the guided beginning, by keys; he reads all there is on the screen and follows, before everything else, whatever has a word of his
 way in it. Minutes are of play (a real second of walking and talking is a second; reading is not counted), so quarter of an hour of play is a day and a half of the
-clock. **Not two hours each, as ordered:** before, 14 to 17 minutes; after, 8 to 31. **Whether he plays differently later is not
-shown:** the walker fights every duel with blade and guard, whatever he has learned; that wants a person's hand. All of it by keys; the rows of the lessons by mouse are in the test. The walker: `docs/cloud/sk/tools/ways_walk.gd.txt` on the hub, over QA's drivers.
+clock. **Not two hours each, as ordered:** before, 14 to 17 minutes; after, 8 to 45. All by keys; the rows of the lessons by mouse are in the test.
+**Does he fight differently later? Seen once, by the mage:** at the crag at 6:22 he looses seven Flames, then his Will is spent; they cost the three bandits 25 of some
+275. At 43:00 seven more, and none told. He did not win the crag in either fight, but that says little: the walker aims badly at men who move, and with his Will gone he struck from
+2.1 m, where a staff reaches about 1.3. The archer let no arrow go there (the walker went in with the blade; why, not looked into). **A person should play the crag with the staff and with the bow.** The walker: `docs/cloud/sk/tools/ways_walk.gd.txt` on the hub, over QA's drivers.
 
 | Who, start, seed | Learns that the way exists | From whom | First thing that changes how he fights | Done by his own hand | What nobody told him |
 | --- | --- | --- | --- | --- | --- |
@@ -49,6 +51,7 @@ shown:** the walker fights every duel with blade and guard, whatever he has lear
 | **after:** mage, sword and shield, 1 (two walks) | 1:01; 1:00 | Marta | 2:22; 4:22, Edyth's staff | 2:58; 4:36, the straw burns; then the Fan is his; the first also had his licence at 5:45 | - |
 | **after:** mage, the staff, 5 | 1:01 | Marta | 4:17, the licence; 6:10, Frost | - (the walker refused "I'll burn it": its fault, mended) | - |
 | **after:** mage, sword and shield, 5, 30 min | 0:08, the line on the Growth page; 0:59 | Marta | 11:20, Edyth's staff; 15:54, the licence | 11:57, the straw burns; 12:29, the Fan | at 2:10 he stood before Edyth's card with the errand in its first row and the shut lessons under it, and pressed the lessons: the walker goes by words like "school"; whether a player does too is not known |
+| **after:** mage, sword and shield, 1, 45 min | 0:10, the line on the Growth page; 1:08 | Marta | 2:41, Edyth's staff | 3:17, the straw burns; 6:22, Flame at the crag | - |
 | **after:** archer, sword and shield, 1, 14 min | 0:59 | Marta | 2:09, Lyra's bow | 3:46, the stag | - |
 | **after:** archer, sword and shield, 5 | 1:02 | Marta | 1:57, Lyra's bow | 3:28, the stag; 3:53, the quicker draw | - |
 | **after:** thief, sword and shield, 5, 31 min | 0:56 | Marta, for Dain, who is at the war | 2:06, half a turn of the back is enough for his blade | 1:23, the box opens | that the button "while she looks away" does not mean it (letter to X) |
