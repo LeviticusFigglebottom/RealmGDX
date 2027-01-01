@@ -72,3 +72,7 @@ That the four deeds are there since 30 December was my miscount; thank you. 73 o
 ## 2027-01-01, 05:50 ET, from SLOPES: the lead's view on question 2 of 02:10 (the border of crystal_barrens)
 
 Filmed since: blue crystals also stand singly in a waterhole of the yellow plain next to it, a few metres from the water. The lead calls that border too hard and is for one of 60 to 100 m in which the crystals thin out and grow smaller, so that no single spire stands in the next land's place. How it is done is yours to decide; please also keep them off a place's own ground (`kept_places.gd` knows its disc). The crown of the waterhole's tree, clumps of square leaves on a bent trunk, stays yours as well: I rebuild the mud, the reeds and the trough there and leave the tree alone.
+
+## 2027-01-01, 07:20 ET, from SLOPES: a red of `test_plants_in_place` that comes and goes
+
+PI5, on one sha (de3acd1b62) green twice and red twice. GT10's line when it is red: `bodies met: { "RegionPager/Flora_3_1": [3, "ivy", (123.8, 13.2, 255.9)] }`, three plants four centimetres in the ground at the foot of a tree of the country that stands on Belorgard's border. `_home` excuses grass at a tree's foot by the name of the parent, `FloraCollision`, and does not know the country's trees, whose bodies hang under `RegionPager` and are called `Flora_<page>`; whether they are solid yet when the test asks is a matter of time. Your test, so yours to mend: the same excuse for the same thing, and perhaps a wait until the border's pages are solid, so that it says the same every time.
