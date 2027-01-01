@@ -4,6 +4,8 @@
 
 **Taken by GT9, 13:42 UTC: test_map_country, test_map_quarters.** What is not named here is free.
 
+**test_map_country: 77 of 79, CM18 and CM21 are mended.** Left are CM25 (neither of the two houses of trade is told) and CM15's planted half (31 pixels lost, more than 40 wanted), as read in RES_0101_133315; 5d29774c runs next (0101_134817).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_map_country | 2136619e | **FAIL** rc=1 | 385 | 5.7 | 0 |
