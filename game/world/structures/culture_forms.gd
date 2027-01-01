@@ -98,7 +98,7 @@ static func has_type(t: StringName) -> bool:
 	return LOT_SIZES.has(t) or WALL_SIZES.has(t) or THING_SIZES.has(t)
 
 
-static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
+static func grow(t: StringName, seed_v: int, ctx: Dictionary, told: RoomPieces = null) -> Dictionary:
 	var f := CultureForms.new()
 	if not f.has_method("_" + String(t)):
 		f = (load(HALLS) as GDScript).new() as CultureForms
@@ -121,7 +121,7 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 	f.pal = VoxelPalette.new(&"cottage")
 	f.pal.apply_to(f.vol)
 	var fit := f.rooms >= 1 and RoomFit.takes(String(t))
-	f.pieces = ctx.get("pieces")
+	f.pieces = ctx.get("pieces", told)              # `told`: asked for its furniture alone (OwnRoom)
 	if fit and not is_instance_valid(f.pieces):
 		f.pieces = RoomPieces.new()
 	f.call("_" + String(t))
@@ -662,9 +662,13 @@ func _wagon_tent() -> void:
 	clear(cx - half + 2, 20, z0 + 2, cx + half - 2, 37, z1 - 2)
 	doorway(cx, 20, z1 - 2, z1, 16, 30, &"rpaint", true)
 	steps(cx, z1 + 1, 20, 9, &"plank")
+	_piece(&"bed")
 	box(cx - 20, 20, z0 + 4, cx - 8, 23, z0 + 30, &"plank")
 	box(cx - 19, 24, z0 + 5, cx - 9, 25, z0 + 29, &"rug")
+	_done()
+	_piece(&"chest")
 	box(cx + 8, 20, z0 + 4, cx + 19, 28, z0 + 14, &"oak")
+	_done()
 	drum(cx + 13, z0 + 28, 54, 72, 0.0, 2.6, &"iron")
 
 
@@ -787,13 +791,17 @@ func _boat_longhouse() -> void:
 	for lx2: int in [cx - 11, cx + 11]:
 		for lz2: int in [cz - 6, cz + 6]:
 			post(lx2, 54, lz2, 69, 1, &"oak")
+	_piece(&"interior_hearth")
 	for fx in range(-20, 21):
 		for fz in range(-4, 5):
 			put(cx + fx, 1, cz + fz, &"cobble" if absi(fz) > 2 or absi(fx) > 18 else &"ember")
 	hearth = Vector3i(cx, 1, cz)
+	_done()
 	for s3: int in [-1, 1]:                                              # sleeping benches
+		_piece(&"bed")
 		box(cx - 60 if s3 < 0 else cx + 26, 1, cz - 22, cx - 26 if s3 < 0 else cx + 60, 6, cz - 12, &"plank")
 		box(cx - 58 if s3 < 0 else cx + 28, 7, cz - 21, cx - 28 if s3 < 0 else cx + 58, 7, cz - 13, &"rug")
+		_done()
 
 
 func _naust() -> void:
@@ -813,6 +821,7 @@ func _naust() -> void:
 	box(6, -1, 10, w - 7, 0, d - 15, &"cobble")
 	rod(Vector3(4, 4, d - 13), Vector3(cx + 4, 74, d - 13), 1.2, &"rpaint")
 	rod(Vector3(w - 5, 4, d - 13), Vector3(cx - 4, 74, d - 13), 1.2, &"rpaint")
+	_piece(&"boat")
 	for bz: int in [32, 62]:
 		box(cx - 3, 1, bz, cx + 3, 6, bz + 2, &"oak")
 	for iz2 in range(16, 78):                                         # the boat
@@ -823,6 +832,7 @@ func _naust() -> void:
 			var bottom := int(rise + 5.0 * absf(float(ix2)) / 11.0)
 			for y4 in range(bottom, bottom + (10 if absf(float(ix2)) > hw - 1.5 else 2)):
 				put(cx + ix2, y4, iz2, &"oak")
+	_done()
 	door = [cx, 1, d - 15, 24, 34]
 	for x: int in [14, w - 15]:
 		post(x, 0, d - 20, 24, 1, &"oak")
@@ -963,8 +973,10 @@ func _court_house() -> void:
 	clear(cx - 9, 1, b1 + 1, cx + 9, 32, z1 - 4)
 	for x: int in [x0 + 24, x1 - 24]:
 		_keyhole(x, 20, z1, 6, 13)
+	_piece(&"bed")
 	box(x0 + 8, 1, cz - 10, x0 + 18, 5, cz + 14, &"plank")
 	box(x0 + 8, 6, cz - 10, x0 + 18, 7, cz + 14, &"rug")
+	_done()
 
 
 func _dome_house() -> void:
@@ -1284,9 +1296,13 @@ func _tree_house() -> void:
 	for lx: int in [tx - 26, tx + 26]:                                         # hanging lanterns
 		rod(Vector3(lx, y + 14, tz + 34), Vector3(lx, y + 24, tz + 34), 0.4, &"ligger")
 		box(lx - 1, y + 10, tz + 33, lx + 1, y + 13, tz + 35, &"lamp")
+	_piece(&"bed")
 	box(tx - 26, y + 1, tz - 16, tx - 14, y + 4, tz + 6, &"plank")
 	box(tx - 25, y + 5, tz - 15, tx - 15, y + 6, tz + 5, &"rug")
+	_done()
+	_piece(&"chest")
 	box(tx + 14, y + 1, tz - 12, tx + 24, y + 8, tz - 4, &"oak")
+	_done()
 
 
 ## A roof whose ridge sags in the middle and sweeps up to horns at both ends.
@@ -1560,9 +1576,13 @@ func _villa() -> void:
 	for x: int in [cx - 48, cx - 30, cx + 30, cx + 48]:
 		window(x, 20, z1, 6, 12, &"ashlar")
 	steps(cx, d - 13, 4, 20, &"ashlar")
+	_piece(&"bed")
 	box(x0 + 4, 4, 40, x0 + 14, 8, 64, &"plank")
 	box(x0 + 4, 9, 40, x0 + 14, 10, 64, &"rpaint")
+	_done()
+	_piece(&"chest")
 	box(x1 - 14, 4, 44, x1 - 4, 12, 60, &"oak")
+	_done()
 
 
 func _insula() -> void:

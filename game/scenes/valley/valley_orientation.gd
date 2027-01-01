@@ -1064,9 +1064,7 @@ func _tick_talks(l: OrientationLine) -> void:
 	var ts := scenes()
 	if ts == null or _poll_n % POLL_FRAMES != 0:
 		return
-	_keep(ts, "wilkin_course", l.yard_open(slot) and not l.in_course(slot) and not l.is_gone(LineT.ALDRIC) and not _axe_row(l) and not aldric_in(), LineT.ALDRIC, "wilkin_aldric_course")
-	_keep(ts, "aldric_bout", _bout_row(), LineT.ALDRIC, "aldric_bout")
-	_keep(ts, "wilkin_buyer", WilkinLine.is_up(l.facts(slot)) and l.fact(slot, "pours") <= 0 and l.buyer_known(), ValleyWilkin.KEY, "wilkin_buyer")
+	_kept_rows(l)
 	l.see_the_howe(slot)
 	if not l.is_open(slot):
 		return
@@ -1081,14 +1079,27 @@ func _tick_talks(l: OrientationLine) -> void:
 		story().overtaken(["wilkin_marta_crag", "wilkin_aldric", "wilkin_aldric_again"])
 	if WilkinLine.has(f, "sent"):
 		story().overtaken([ASKS, "wilkin_marta_found", AFTER_ALL, "wilkin_maud"])
+	if bool(talk_fact(slot, &"asks_today", LineT.MARTA)) and String(ts.call(&"running", slot, LineT.MARTA)) == "" and not bool(host.call(&"_is_any_modal_open")):
+		ts.call(&"begin", slot, ASKS)
+
+
+## The rows of the line that stand with people beside their scenes, as its facts have them now.
+func _kept_rows(l: OrientationLine) -> void:
+	var ts := scenes()
+	if ts == null:
+		return
+	_keep(ts, "wilkin_course", l.yard_open(slot) and not l.in_course(slot) and not l.is_gone(LineT.ALDRIC) and not _axe_row(l) and not aldric_in(), LineT.ALDRIC, "wilkin_aldric_course")
+	_keep(ts, "aldric_bout", _bout_row(), LineT.ALDRIC, "aldric_bout")
+	_keep(ts, "wilkin_buyer", WilkinLine.is_up(l.facts(slot)) and l.fact(slot, "pours") <= 0 and l.buyer_known(), ValleyWilkin.KEY, "wilkin_buyer")
+	if not l.is_open(slot):
+		return
+	var f := l.facts(slot)
 	# The guided line is the guided beginning's. Anybody else, neighbour or newcomer, is asked for nothing: he may ask her what ails her.
 	var may_ask: bool = not guided(l) and not l.is_gone(LineT.MARTA) and not ["yes", "no", "crag", "tally", "met", "sent"].any(func(k: String) -> bool: return WilkinLine.has(f, k))
 	_keep(ts, "wilkin_neighbour", may_ask and l.is_resident(slot), LineT.MARTA, "wilkin_marta_neighbour")
 	_keep(ts, "wilkin_asked", may_ask and not l.is_resident(slot), LineT.MARTA, "wilkin_marta_watching")
 	_keep(ts, "wilkin_after_all", WilkinLine.has(f, "no"), LineT.MARTA, AFTER_ALL)
 	_keep(ts, "wilkin_axe", _axe_row(l), LineT.ALDRIC, "wilkin_aldric_again")
-	if bool(talk_fact(slot, &"asks_today", LineT.MARTA)) and String(ts.call(&"running", slot, LineT.MARTA)) == "" and not bool(host.call(&"_is_any_modal_open")):
-		ts.call(&"begin", slot, ASKS)
 
 
 func guided(l: OrientationLine) -> bool:
@@ -1232,6 +1243,7 @@ func talk_act(p_slot: int, name: StringName, _person_key: String) -> Dictionary:
 			_card_due = true                # Maud's card, when the talk is shut
 		_:
 			_fact(String(name))
+	_kept_rows(l)                               # her next rows come with this very answer: none he has just settled
 	return {"ok": true, "to": "", "says": []}
 
 
@@ -1421,6 +1433,9 @@ func _wire_ui() -> void:
 		_journal_wired = weakref(js)
 		(js as Object).set(&"quest_actions_provider", Callable(self, &"journal_actions"))
 		(js as Object).set(&"opening_words", Callable(self, &"way_words"))
+		(js as Object).set(&"goal_words", func() -> String:
+			var hud: Variant = host.get(&"hud") if is_instance_valid(host) else null
+			return String((hud as Object).call(&"goal_text")) if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"goal_text") else "")
 		(js as Object).set(&"unlived", Callable(self, &"journal_unlived"))
 		(js as Object).set(&"places_read", func(slot: int) -> Array[Dictionary]: return SiteReadings.places(host.get(&"session"), slot))
 		(js as Object).connect(&"quest_action_requested", _on_journal_action)

@@ -38,6 +38,18 @@ static func doc() -> Dictionary:
 	return out
 
 
+## How often the fire of level `lv` can be rested by: as long as there is wood; a hearth (a rest laid by hand before a lord's door) burns always.
+static func times_of(posts: Dictionary, lv: int) -> int:
+	return 999 if is_hearth(posts, lv) else int(rules("rest").get("times", 1))
+
+
+static func is_hearth(posts: Dictionary, lv: int) -> bool:
+	for r: Dictionary in posts.get("rests", []):
+		if int(r.level) == lv and bool(r.get("hearth", false)):
+			return true
+	return false
+
+
 static func rules(section: String) -> Dictionary:
 	return doc().get(section, {}) as Dictionary
 

@@ -56,6 +56,19 @@ static func has(id: String) -> bool:
 	return not spec_of(id).is_empty()
 
 
+## The baked models that no longer match their data, or are not there: the game would build each of them while it is played, seconds long
+## (tools/creatures/check_bakes.gd asks before a package is made).
+static func stale_bakes(ids: Array = CreatureSpec.species_ids()) -> PackedStringArray:
+	var out := PackedStringArray()
+	for id: String in ids:
+		for outfits: Array in [[]] + (CreatureSpec.load_species(id).get("outfits", []) as Array).map(func(o: Variant) -> Array: return [o]):
+			var path := baked_path(key_of(id, outfits))
+			var b := (ResourceLoader.load(path) as CreatureModel) if ResourceLoader.exists(path) else null
+			if b == null or b.source != source_hash(spec_of(id, outfits)):
+				out.append(key_of(id, outfits))
+	return out
+
+
 static func source_hash(spec: Dictionary) -> int:
 	return hash(JSON.stringify(spec, "", true) + "|v%d" % VERSION)
 

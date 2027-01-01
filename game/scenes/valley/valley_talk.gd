@@ -837,21 +837,13 @@ func _modal_changed(_open: bool) -> void:
 
 
 ## The interact key's hook in LivingValley.action_context_interact: the player's position and facing.
-## `key`: whom the prompt named; they answer, also where somebody else stands a little nearer.
-func interact_from_player(key := "") -> bool:
+func interact_from_player() -> bool:
 	var pa: Variant = host.get(&"player_actor")
 	if pa == null or not is_instance_valid(pa):
 		return false
 	var p: Node3D = pa
 	var yaw := float(p.get(&"face_yaw"))
-	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
-	if key != "" and not is_open() and String(nearest(p.global_position, fwd).get("key", "")) != key:
-		var him := candidate(key)
-		var id := _person_for(him) if not him.is_empty() and not bool(him.get("placed", false)) else 0
-		if id != 0:
-			talking_key = key
-			return not talk_to(id).is_empty()
-	return try_interact(p.global_position, fwd)
+	return try_interact(p.global_position, Vector3(sin(yaw), 0.0, cos(yaw)))
 
 
 ## The one of `key` among those who can be spoken to now, {} when they cannot.

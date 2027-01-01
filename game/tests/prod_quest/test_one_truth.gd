@@ -90,7 +90,16 @@ func _run() -> void:
 	await _frames(40)
 	var after := WilkinLine.words("keep.wilkin_after_all")
 	var then := _rows_of(LineT.MARTA).has(after)
-	l.set_fact(s, "yes")
+	var mt := ValleyTalk.of(v)
+	mt.talking_key = LineT.MARTA
+	mt.talk_to(v.session.deeds.person_by_key(LineT.MARTA))
+	await _frames(4)
+	for m: Dictionary in (mt.last_response.get("menu", []) as Array).filter(func(x: Dictionary) -> bool: return String(x.get("label", "")) == after):
+		mt.choose(String(m["id"]))
+	mt.choose(TalkScenes.ROW + "go")
+	var at_once := (mt.last_response.get("menu", []) as Array).map(func(x: Dictionary) -> String: return String(x.get("label", "")))
+	_ok("OT5", l.fact(s, "yes") > 0 and not at_once.is_empty() and not at_once.has(after), "nor among the rows that come with her answer", [l.facts(s), at_once])
+	mt.close()
 	await _frames(40)
 	_ok("OT5", then and not _rows_of(LineT.MARTA).has(after) and l.current_step_id(s) == "aldric", "after his yes the row about it is gone", [then, _rows_of(LineT.MARTA), l.current_step_id(s)])
 

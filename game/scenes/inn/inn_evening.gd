@@ -2306,8 +2306,6 @@ func _on_hearth_activity_opened(_sl: int, _station_id: String) -> void:
 	_activity_modal_suppressed = true
 	if pc != null:
 		pc.input_enabled = false
-	if not headless_mode():
-		MouseCaptureOwner.hold(self, &"station", true)
 	if caption_strip != null:
 		caption_strip.set_suppressed(true)
 	if hud != null:
@@ -2417,8 +2415,6 @@ func _on_patron_tales_gear_opened(_sl: int, _station_id: String) -> void:
 	_tales_modal_suppressed = true
 	if pc != null:
 		pc.input_enabled = false
-	if not headless_mode():
-		MouseCaptureOwner.hold(self, &"tales_gear", true)
 	if caption_strip != null:
 		caption_strip.set_suppressed(true)
 	if hud != null:
@@ -2767,7 +2763,6 @@ func sync_modal_input_state() -> void:
 		return
 	var talking: bool = panel != null and bool(panel.visible)
 	var pause_open: bool = menu != null and bool(menu.visible)
-	var world_modal := _is_world_hud_modal_open()
 	var activity_open := is_inn_activity_open()
 	var tales_open := is_inn_tales_gear_open()
 	var resting_now := bubble != null and bool(bubble.resting)
@@ -2780,10 +2775,6 @@ func sync_modal_input_state() -> void:
 	if world_hud != null:
 		claims.merge(world_hud.pages_open())
 	var any_modal := keys.hold(claims)
-	MouseCaptureOwner.hold(self, &"dialogue", talking)
-	MouseCaptureOwner.hold(self, &"station", activity_open)
-	MouseCaptureOwner.hold(self, &"tales_gear", tales_open)
-	MouseCaptureOwner.hold(self, &"world_modal", world_modal)
 	if _had_modal and not any_modal and is_inside_tree():      # once, as the last page shuts: a window this list does not know keeps its focus
 		var vp := get_viewport()
 		if vp != null and vp.gui_get_focus_owner() != null:
@@ -3573,6 +3564,8 @@ func _say_scene(resp: Dictionary) -> void:
 	var rig := talk_scenes.rig_of(int(resp["npc"]))
 	if rig != null:
 		ResidentTalk.play_lines(rig, int(resp["npc"]), resp["lines"], 0, pc.actor)
+	if int(resp["npc"]) > 0:
+		bubble.npcs[int(resp["npc"])].talk_to = pc.actor      # no command opened this talk, so nothing else keeps her here
 	_show_talk(resp)
 
 
@@ -3583,6 +3576,8 @@ func _scene_choice(npc: int, choice: String) -> bool:
 		return false
 	if bool(resp["closed"]):
 		panel.close()                      # she keeps her place in it
+		if npc > 0:
+			bubble.npcs[npc].talk_to = null
 	elif resp.has("service"):
 		var ask := String(resp["service"])
 		_marta_resp = resp

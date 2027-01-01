@@ -10,6 +10,7 @@ extends RefCounted
 const S := 1.0 / 16.0
 const HomeDwellers := preload("res://world/grammar/home_dwellers.gd")
 const BuilderLooks := preload("res://world/grammar/builder_looks.gd")
+const OwnRoom := preload("res://world/grammar/own_room.gd")
 ## Buildings drawn by a Pen here (not grown by a grammar): CraftJob builds them like props.
 const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
@@ -551,7 +552,7 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	if ThemeTown.is_theme_type(kind):
 		return ThemeTown.grow(kind, seed_v)            # B5: one of the active theme's own building types
 	if CultureForms.has_type(kn):
-		return CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
+		return _own_form(kn, seed_v, ctx) if _owned(ctx) else CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
 	var civic := civic_builder(kn)
 	if kn in M4StructureBuilder.ALL_TYPES or kn in M5StructureBuilder.ALL_TYPES or civic != 0:
 		# M5, M7 and M8 builders bind their own palettes: not cached ("m5" in the meta).
@@ -584,7 +585,7 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			plan["region"] = true
 		var fit := int(ctx.get("rooms", 0)) >= 1 and RoomFit.takes(kind)
 		var pieces: RoomPieces = ctx.get("pieces")          # the rooms' audit: which voxels are one piece
-		if fit and not is_instance_valid(pieces):
+		if (fit or _owned(ctx)) and not is_instance_valid(pieces):
 			pieces = RoomPieces.new()
 		if fit:
 			plan["rooms"] = int(ctx["rooms"])                # what a builder mends itself
@@ -655,7 +656,9 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			if res.has("door_facing"):
 				var dn := Vector3i(res["door_facing"])
 				meta["door_n"] = [dn.x, dn.y, dn.z]       # the door's outward facing (SettlementDoors); read by nothing else
-		if ctx.has("home"):
+		if _owned(ctx):
+			OwnRoom.fit(vol, meta, res["palette"], pieces)
+		elif ctx.has("home"):
 			_look_round_forge(vol, res, meta)
 		return {"vol": vol, "meta": meta}
 	var cctx := {culture = String(culture), biome = String(biome)}
@@ -710,7 +713,21 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			if on == &"g" and (what == &"hearth" or what == &"stair_foot" or String(what).begins_with("bed")):
 				uses.append([String(u.kind), (u.at as Array).map(func(q: Vector2i) -> Array: return [q.x, q.y])])
 		meta2["uses"] = uses
+	if _owned(ctx):
+		OwnRoom.fit(pf.vol, meta2, (pf.c as CottageBuilder).pal, null)
 	return {"vol": pf.vol, "meta": meta2}
+
+
+## A house of the country for the player to own (HomeDwellers `own`; Belorgard's three pass no wealth and are the cottage grammar's alone).
+static func _owned(ctx: Dictionary) -> bool:
+	return ctx.has("wealth") and String(ctx.get("state", "")) != "burnt" and bool((ctx.get("home", {}) as Dictionary).get("own", false))
+
+
+static func _own_form(kn: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
+	var told := RoomPieces.new()
+	var g := CultureForms.grow(kn, seed_v, ctx, told)
+	OwnRoom.fit(g["vol"], g["meta"], VoxelPalette.new(&"cottage"), told)
+	return g
 
 
 ## The walked town's smithy as ValleyWorld.home_inside tells it: the pieces M4StructureBuilder._build_smithy sets (the
@@ -871,6 +888,10 @@ static func _inside_of(meta: Dictionary, off2: Vector3, out2: Dictionary) -> voi
 				look["way"] = Vector3(float(l[5]), 0.0, float(l[6]))      # the keeper's face; in the player's house, toward the piece
 			looks.append(look)
 		out2["looks"] = looks
+	if meta.has("room"):
+		# Prefab space: the floor of a house the player may own (OwnRoom), low corner and high.
+		var rm: Array = meta["room"]
+		out2["room"] = [Vector3(float(rm[0]), float(rm[1]), float(rm[2])) * S + off2, Vector3(float(rm[3]), float(rm[1]), float(rm[4])) * S + off2]
 
 
 ## P1 perf, town scale: a building's coarse mesh for far eyes, from `half`, its volume in voxels twice the size
