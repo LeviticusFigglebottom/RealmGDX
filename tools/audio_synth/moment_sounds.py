@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import math
 import sys
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -955,7 +956,7 @@ def swarm_comes(n, rng):
     return x + 0.3 * grit(n, rng, 700, 3000, 900) * ramp(n, (0, 0.3), (1, 1)), 0.1
 
 
-LOOPS = {"orrery_turns", "wight_open", "queen_hum", "torch_burns", "torch_gutters", "pod_ripe"}
+LOOPS = {"orrery_turns", "wight_open", "queen_hum", "torch_burns", "torch_gutters", "pod_ripe", "gate_rises"}
 
 # ------------------------------------------------------------------ places with a moment of their own (docs/cloud/y/GREAT_SIX.md)
 
@@ -1185,6 +1186,292 @@ def dead_kindles(n, rng):
     return x, 0.3
 
 
+# ---------------------------------------------------------------- the great moments (docs/cloud/db/MOMENTS.md): the dead get up,
+# the gallery falls, the water rises, a captive calls, the gate drops. Each has its sign, and the sign is softer than what it warns of.
+
+def joint(rng, long: float, n: int, span: float, x: np.ndarray, at: float, a: float) -> None:
+    """A few dry ends of bone find each other: a short row of ticks."""
+    for i in range(n):
+        put(x, bone(rng, long * rng.uniform(0.7, 1.3)), at + span * i / max(1, n) + rng.uniform(0, 0.02), a * rng.uniform(0.4, 1.0))
+
+
+def grave_roll(n, rng):
+    """One bone rolls on stone, far off in the next room: it knocks, rolls slower and slower, and lies."""
+    x = np.zeros(n)
+    at, gap, a = 0.05, 0.055, 1.0
+    while at < 1.45:
+        put(x, bone(rng, 0.34 if int(at * 50) % 2 else 0.28), at, a)
+        at += gap * rng.uniform(0.9, 1.1)
+        gap *= 1.16
+        a *= 0.86
+    far = g.sos_filter(x, 300, 2400, order=2)
+    late = np.zeros(n)
+    for d, b in ((0.043, 0.5), (0.081, 0.36), (0.13, 0.26), (0.21, 0.15)):
+        put(late, far, d, b)
+    return far + late, 0.3
+
+
+def grave_scrape(n, rng):
+    """A weapon is drawn off the stone it has lain on for an age: iron along the slab's edge, grit under it, and it is free."""
+    x = np.zeros(n)
+    m = int(0.62 * SR)
+    drag = groan((m + 0.5) / SR, [(0, 130), (0.5, 210), (1, 320)], [(1320, 0.016, 0.8), (2470, 0.011, 1.0), (3910, 0.007, 0.6)], rng, 0.6)[:m]
+    put(x, drag * ramp(m, (0, 0), (0.15, 0.8), (0.8, 1), (1, 0.2)), 0.0, 0.5)
+    put(x, grit(m, rng, 900, 5200, 1100) * ramp(m, (0, 0), (0.1, 1), (1, 0.3)), 0.0, 1.6)
+    put(x, modes(int(0.55 * SR), [(1180, 0.10, 0.5), (1940, 0.13, 0.9), (3120, 0.08, 0.5)], rng), 0.6, 0.4)
+    put(x, stone(0.3, rng), 0.66, 0.5)                                # the slab answers
+    return x, 0.2
+
+
+def bones_gather(n, rng):
+    """A heap of bones pulls itself together: loose ticks, closer and closer, then the long ones click home. As long as it stirs."""
+    x = np.zeros(n)
+    at, gap = 0.02, 0.085
+    while at < 0.74:
+        put(x, bone(rng, rng.uniform(0.07, 0.3)), at, rng.uniform(0.25, 0.7) * (0.45 + 0.75 * at))
+        at += gap * rng.uniform(0.6, 1.3)
+        gap = max(0.014, gap * 0.9)
+    for i, lg in enumerate((0.42, 0.36, 0.5)):                         # hip, knee, neck
+        put(x, bone(rng, lg), 0.74 + 0.07 * i, 1.0)
+        put(x, stone(0.05, rng), 0.74 + 0.07 * i, 0.2)
+    x += 0.12 * grit(n, rng, 900, 5000, 300) * ramp(n, (0, 0.2), (0.7, 1), (1, 0))
+    return x, 0.1
+
+
+def bones_settle(n, rng):
+    """What held them lets go: knees first, then the whole frame goes down in itself, and the skull is last and rolls half round."""
+    x = np.zeros(n)
+    joint(rng, 0.34, 4, 0.22, x, 0.04, 0.5)
+    for j in range(20):
+        put(x, bone(rng, rng.uniform(0.1, 0.5)), 0.34 + 0.42 * (j / 20) ** 1.2 + rng.uniform(-0.02, 0.02), (1 - 0.5 * j / 20) * rng.uniform(0.4, 1.0))
+        if j < 4:
+            put(x, stone(0.06, rng), 0.36 + 0.06 * j, 0.25)
+    for at, a in ((0.98, 0.7), (1.09, 0.4), (1.17, 0.25), (1.24, 0.14)):
+        put(x, bone(rng, 0.2), at, a)
+    m = int(0.7 * SR)
+    put(x, breath(m, rng, 250, 1500) * ramp(m, (0, 0), (0.2, 1), (1, 0)), 0.75, 0.3)
+    return x, 0.25
+
+
+def prop_wedge(n, rng):
+    """A blow on the wedge under a prop: wood on wood, it squeals out of its bed and falls."""
+    x = np.zeros(n)
+    put(x, ps.struck("wood", "blunt", rng), 0.0, 1.0)
+    m = int(0.3 * SR)
+    put(x, groan((m + 0.5) / SR, [(0, 190), (0.6, 340), (1, 260)], [(f * 2.2, d * 0.5, a) for f, d, a in BEAM], rng, 0.3)[:m] * ramp(m, (0, 0), (0.2, 1), (1, 0.1)), 0.07, 0.45)
+    put(x, ps.struck("wood", "point", rng), 0.46, 0.5)
+    put(x, ps.struck("wood", "point", rng), 0.57, 0.22)
+    return x, 0.08
+
+
+def props_give(n, rng):
+    """Three seconds of props that give: slow single ticks, then the beams groan higher, a crack, a worse one, and it stands open."""
+    x = np.zeros(n)
+    for at, a in ((0.05, 0.3), (0.42, 0.35), (0.7, 0.45), (0.92, 0.5)):
+        put(x, crack(0.25, rng), at, a)
+    m = int(2.1 * SR)
+    put(x, groan(2.1, [(0, 11), (0.3, 20), (0.6, 30), (0.85, 42), (1, 64)], BEAM, rng, 0.35)[:m] * ramp(m, (0, 0.1), (0.5, 0.5), (1, 1.0)), 0.88, 0.5)
+    for at, size, a in ((1.5, 0.6, 0.55), (2.2, 0.8, 0.75), (2.62, 0.9, 0.8), (2.88, 1.0, 0.9)):
+        put(x, crack(size, rng), at, a)
+    return x, 0.03                                                     # it ends open: the fall comes at once
+
+
+def grit_runs(n, rng):
+    """Where it will come down: sand runs out of the joints, more and more of it, pebbles hop. Nothing low in it, that is the fall's."""
+    x = roof_run(n, rng) * ramp(n, (0, 0), (0.06, 0.3), (0.6, 0.7), (1, 1.0))
+    return g.sos_filter(x, 620, None, order=4), 0.05
+
+
+def roof_run(n: int, rng) -> np.ndarray:
+    x = grit(n, rng, 1500, 7800, 1500, 0.3) + 0.9 * grit(n, rng, 800, 2900, 320, 0.05)
+    for at in np.arange(0.1, n / SR - 0.35, 0.19):
+        size, a = rng.uniform(0.010, 0.024), rng.uniform(0.1, 0.34)
+        at = at + rng.uniform(0, 0.12)
+        for hop in range(3):
+            put(x, stone(size, rng), at, a * 0.55 ** hop)
+            at += 0.075 * 0.62 ** hop
+    return x
+
+
+def room_fills(n, rng):
+    """The wheel has let it in: one second of gulps under the floor (the sign), then water from the wall, thin to broad, twelve and a
+    half seconds up to the ledge, and it laps there."""
+    t = np.arange(n) / SR
+    x = run_of_water(n, rng, np.interp(t, [0, 0.7, 1.4, 6, 11.5, 12.6, n / SR], [0, 0.05, 0.6, 1.0, 0.85, 0.25, 0.0]), np.interp(t, [0, 1, 5, 11], [0.0, 0.25, 0.8, 1.0]))
+    for at, f, a in ((0.08, 150, 0.5), (0.34, 118, 0.7), (0.52, 190, 0.4), (0.78, 132, 0.8), (0.95, 205, 0.5)):
+        put(x, g.minnaert_bubble(f, 0.16), at, a)
+    for at in (12.4, 12.95, 13.35):
+        put(x, ps.burst(0.25, 180, 1500, 0.07, rng, 0.05), at, 0.1)
+    return x, 0.5
+
+
+def room_drains(n, rng):
+    """It runs out: the broad rush thins, and the last of it goes down the hole in gulps, each higher and shorter than the one before."""
+    t = np.arange(n) / SR
+    x = run_of_water(n, rng, np.interp(t, [0, 0.35, 3.5, 6.4, 6.9, n / SR], [0, 1.0, 0.85, 0.3, 0.05, 0.0]), np.interp(t, [0, 3, 6.5], [1.0, 0.8, 0.1]))
+    at, d = 5.5, 0.34
+    while at < 7.3:
+        m = int(d * SR)
+        suck = breath(m, rng, 240 + 90 * (at - 5.5), 1300) * (0.5 + 0.5 * np.sin(2 * math.pi * (21 + 6 * (at - 5.5)) * np.arange(m) / SR)) * np.sin(np.linspace(0, math.pi, m))
+        put(x, suck, at, 1.0)
+        put(x, g.minnaert_bubble(165 + 70 * (at - 5.5), 0.1), at + d * 0.8, 0.35)
+        at += d * 1.25
+        d *= 0.88
+    return x, 0.25
+
+
+def calls(rng, hz: float, tract: float, how: int) -> np.ndarray:
+    """Somebody calls who has called for days: no word, a dry throat; twice, rising; once, long; or broken off."""
+    def one(d, lo, hi, end, a):
+        v = av.call(d, [(0, hz * lo), (0.3, hz * hi), (1, hz * end)], [(0, ps.mouth("o", tract)), (0.35, ps.mouth("e", tract)), (1, ps.mouth("o", tract))],
+                    [(0, 0), (0.14, 1.0), (0.7, 0.75), (1, 0)], rng, tilt=5.5, breath=0.34, rough_hz=39.0, rough=0.36, jitter=0.03)
+        return a * v
+    rows = [[(0.0, 0.42, 1.2, 1.6, 1.35, 0.8), (0.62, 0.75, 1.3, 2.0, 1.45, 1.0)], [(0.0, 1.25, 1.15, 1.75, 1.05, 1.0)], [(0.0, 0.5, 1.3, 1.85, 1.6, 1.0), (0.66, 0.3, 1.2, 1.35, 0.95, 0.5)]][how]
+    x = np.zeros(int(1.7 * SR))
+    for at, *r in rows:
+        put(x, one(*r), at)
+    return x
+
+
+CAPTIVES = ((138.0, 1.0), (205.0, 1.13), (121.0, 0.97), (224.0, 1.16))
+
+
+def captive_of(name: str) -> tuple[float, float, int]:
+    i = int(name.rsplit("_", 1)[1]) - 1
+    return (*CAPTIVES[i], (0, 1, 2, 0)[i])
+
+
+def captive_near(n, rng, name: str):
+    x = np.zeros(n)
+    put(x, calls(rng, *captive_of(name)), 0.0)
+    wet = np.zeros(n)
+    for d, a in ((0.011, 0.34), (0.019, 0.26), (0.031, 0.2), (0.052, 0.13)):      # a cell: small and hard
+        put(wet, g.sos_filter(x, 200, 3200, order=2), d, a)
+    return x + wet, 0.2
+
+
+def captive_far(n, rng, name: str):
+    """The same throat behind a wall and round a corner: what is above 900 Hz stays there, and the passage gives it back."""
+    x = np.zeros(n)
+    put(x, calls(rng, *captive_of(name)), 0.0)
+    x = g.sos_filter(x, 130, 900, order=2)
+    late = np.zeros(n)
+    for d, a in ((0.037, 0.5), (0.071, 0.45), (0.118, 0.35), (0.19, 0.24), (0.31, 0.15)):
+        put(late, x, d, a)
+    return 0.7 * x + late, 0.35
+
+
+def chain_tugs(n, rng):
+    """Somebody tries his chain, and lets it be."""
+    x = np.zeros(n)
+    at = 0.02
+    for i in range(13):
+        f = rng.uniform(1500, 2900)
+        put(x, ps.modes(0.14, [f, f * 1.47, f * 2.3], [0.03, 0.02, 0.012], rng), at, (0.35 + 0.65 * math.sin(math.pi * min(1, i / 7))) * rng.uniform(0.5, 1.0))
+        at += rng.uniform(0.02, 0.06) if i != 6 else 0.34
+    put(x, ps.thud(190, 120, 0.1, rng, 1.2, 0.2), 0.3, 0.4)
+    return x, 0.1
+
+
+def cage_breaks(n, rng):
+    """The cage is broken by force: two blows on iron bars, the hinge tears, the door goes over on stone. All the place hears it."""
+    x = np.zeros(n)
+    bars = [(410, 0.16, 0.8), (655, 0.20, 1.0), (1130, 0.14, 0.7), (1870, 0.09, 0.5), (2940, 0.05, 0.3)]
+    for at, a in ((0.0, 0.7), (0.46, 0.9)):
+        put(x, modes(int(0.7 * SR), bars, rng), at, a)
+        put(x, ps.struck("plate", "blunt", rng), at, 0.6 * a)
+    m = int(0.24 * SR)
+    put(x, groan((m + 0.5) / SR, [(0, 160), (1, 420)], [(980, 0.012, 1.0), (2150, 0.008, 0.8), (3500, 0.005, 0.5)], rng, 0.4)[:m], 0.72, 0.6)
+    for at, a in ((1.02, 1.0), (1.16, 0.45), (1.25, 0.25)):
+        put(x, modes(int(0.8 * SR), [(f * 0.72, d * 1.3, b) for f, d, b in bars], rng), at, a)
+        put(x, stone(0.5, rng), at, 0.6 * a)
+    return x, 0.35
+
+
+def strands(n: int, rng, points, a: float) -> np.ndarray:
+    """A thick rope under load: fibre slips on fibre, dry and small."""
+    return a * groan((n + 0.5) / SR, points, [(430, 0.010, 0.8), (790, 0.007, 1.0), (1460, 0.004, 0.6), (2500, 0.002, 0.3)], rng, 0.5)[:n]
+
+
+def rope_taut(n, rng):
+    """The sign: a rope along the wall with a gate's weight on it. It creaks, and iron ticks far up where it ends."""
+    x = strands(n, rng, [(0, 26), (0.3, 48), (0.5, 21), (0.8, 55), (1, 24)], 0.8) * ramp(n, (0, 0), (0.15, 0.7), (0.32, 1), (0.5, 0.15), (0.75, 0.9), (1, 0))
+    tick = np.zeros(n)
+    for at in (0.72, 1.86):
+        put(tick, ps.modes(0.3, [690, 1330, 2240], [0.06, 0.04, 0.02], rng), at, 0.25)
+    return x + g.sos_filter(tick, None, 1800, order=2), 0.2
+
+
+def rope_cut(n, rng):
+    """Cut through: strands go one after another, then all at once, and the loose end whips along the wall."""
+    x = np.zeros(n)
+    for at, a in ((0.0, 0.5), (0.09, 0.4), (0.15, 0.6)):
+        put(x, ps.burst(0.02, 900, 7000, 0.003, rng), at, a)
+    put(x, ps.burst(0.05, 250, 5200, 0.011, rng), 0.21, 1.0)
+    put(x, modes(int(0.3 * SR), [(148, 0.07, 1.0), (297, 0.04, 0.5)], rng), 0.21, 0.5)
+    m = int(0.34 * SR)
+    put(x, breath(m, rng, 700, 4200) * ramp(m, (0, 0), (0.35, 1), (1, 0)), 0.23, 0.8)
+    for at, a in ((0.47, 0.4), (0.57, 0.22)):
+        put(x, ps.burst(0.03, 200, 2200, 0.008, rng), at, a)
+    return x, 0.1
+
+
+def links(x: np.ndarray, rng, at: float, span: float, rate: tuple[float, float], a: float) -> None:
+    """A chain runs over an edge, from so many links a second to so many."""
+    t = 0.0
+    while t < span:
+        f = rng.uniform(900, 1900)
+        put(x, ps.modes(0.09, [f, f * 1.52, f * 2.7], [0.02, 0.014, 0.008], rng), at + t, a * rng.uniform(0.5, 1.0))
+        t += 1.0 / np.interp(t / span, [0, 1], rate) * rng.uniform(0.8, 1.2)
+
+
+def gate_drops(n, rng):
+    """The catch lets go, chains run faster and faster, and a gate of iron and oak comes down on its sill. It jumps once, and rings on."""
+    x = np.zeros(n)
+    put(x, ps.struck("plate", "point", rng), 0.0, 0.5)
+    links(x, rng, 0.05, 0.48, (16, 70), 0.4)
+    m = int(0.5 * SR)
+    put(x, groan((m + 0.5) / SR, [(0, 40), (1, 170)], [(f * 1.4, d * 0.5, a) for f, d, a in BEAM], rng, 0.4)[:m] * ramp(m, (0, 0), (1, 1)), 0.05, 0.4)
+    for at, a in ((0.56, 1.0), (0.77, 0.34)):
+        put(x, ps.thud(92, 41, 0.5, rng, 2.0, 0.25), at, 1.2 * a)
+        put(x, stone(1.1, rng, 0.5), at, 0.8 * a)
+        put(x, modes(int(1.2 * SR), [(182, 0.3, 0.8), (347, 0.34, 1.0), (596, 0.26, 0.8), (1040, 0.18, 0.5), (1810, 0.1, 0.3)], rng), at, 0.8 * a)
+        put(x, ps.struck("wood", "blunt", rng), at, 0.5 * a)
+    links(x, rng, 0.84, 0.5, (30, 7), 0.16)
+    return x, 0.4
+
+
+def winch_pull(n, rng):
+    """One heave at the winch: the drum gives a third of a turn, four teeth go by the pawl, the chain takes the load."""
+    x = np.zeros(n)
+    m = int(0.9 * SR)
+    put(x, groan((m + 0.5) / SR, [(0, 15), (0.4, 31), (0.8, 24), (1, 9)], BEAM, rng, 0.3)[:m] * ramp(m, (0, 0), (0.25, 1), (0.8, 0.8), (1, 0)), 0.0, 0.5)
+    for i, at in enumerate((0.16, 0.36, 0.56, 0.8)):
+        put(x, ps.modes(0.12, [520 + 9 * i, 1170, 2380, 3900], [0.024, 0.017, 0.01, 0.006], rng), at + rng.uniform(-0.015, 0.015), 0.7)
+        put(x, ps.thud(180, 105, 0.07, rng, 1.4, 0.1), at, 0.35)
+    links(x, rng, 0.1, 0.75, (7, 9), 0.2)
+    return x, 0.12
+
+
+def gate_rises(n, rng):
+    """The gate goes up in its grooves while the winch is worked: oak and iron along stone, slow. A loop."""
+    t = np.arange(n) / SR
+    x = groan((n + 0.5) / SR, [(0, 27), (0.3, 34), (0.6, 25), (1, 27)], [(f * 0.9, d, a) for f, d, a in BEAM], rng, 0.45)[:n] * 0.5
+    x += 1.1 * grit(n, rng, 500, 3800, 700) * (1 + 0.3 * np.sin(2 * math.pi * 1.1 * t))
+    links(x, rng, 0.0, n / SR - 0.2, (8, 8), 0.12)
+    return x, 0.0
+
+
+def gate_holds(n, rng):
+    """Up, and the pawl falls in: it hangs, and one may go under it."""
+    x = np.zeros(n)
+    put(x, ps.struck("plate", "blunt", rng), 0.02, 0.6)
+    put(x, ps.thud(120, 62, 0.22, rng, 1.6, 0.2), 0.03, 0.9)
+    put(x, modes(int(0.8 * SR), [(347, 0.14, 1.0), (596, 0.1, 0.7), (1040, 0.07, 0.4)], rng), 0.03, 0.5)
+    links(x, rng, 0.12, 0.4, (22, 6), 0.2)
+    return x, 0.15
+
+
 CUES = {
     "gallery_groan": (gallery_groan, 1.8, -20.0, "Props under load: a groan that rises, three cracks of thick timber, grit running; it ends open"),
     "gallery_fall": (gallery_fall, 3.0, -13.0, "A passage comes down: one blow, stones rolling out, dust settling"),
@@ -1264,6 +1551,25 @@ CUES = {
     "pod_ripe": (pod_ripe, 2.5, -22.0, "Stretched to its end it trembles, high and tight, a loop"),
     **{f"pod_bursts_{i}": (pod_bursts, 1.1, -16.0, "It bursts dully, and what was in it falls about") for i in (1, 2)},
     **{f"dead_kindles_{i}": (dead_kindles, 1.5, -19.0, "Dry linen and old skin catch fire at once") for i in (1, 2)},
+    **{f"grave_roll_{i}": (grave_roll, 2.0, -31.0, "In the next room one bone rolls on stone, slower and slower") for i in (1, 2)},
+    "grave_scrape": (grave_scrape, 1.2, -25.0, "A weapon is drawn off the stone it has lain on"),
+    **{f"bones_gather_{i}": (bones_gather, 1.05, -23.0, "A heap of bones pulls itself together, quicker and quicker, and three long ones click home") for i in (1, 2, 3)},
+    **{f"bones_settle_{i}": (bones_settle, 1.6, -22.0, "What held the bones lets go: knees, frame, and the skull last") for i in (1, 2, 3)},
+    **{f"prop_wedge_{i}": (prop_wedge, 0.75, -19.0, "A blow knocks the wedge out from under a pit prop") for i in (1, 2)},
+    "props_give": (props_give, 3.0, -21.0, "Props under load for three seconds: ticks, a groan that rises, cracks; it ends open"),
+    "grit_runs": (grit_runs, 3.0, -27.0, "Sand and pebbles run out of a roof, more and more, nothing low in it"),
+    "room_fills": (room_fills, 13.8, -22.0, "Gulps under the floor, then a room fills, thin to broad, and laps"),
+    "room_drains": (room_drains, 7.8, -23.0, "A room runs empty, the last of it in gulps"),
+    **{f"captive_far_{i}": (partial(captive_far, name=f"captive_far_{i}"), 2.3, -29.0, "Somebody calls without a word, behind a wall and round a corner") for i in (1, 2, 3, 4)},
+    **{f"captive_near_{i}": (partial(captive_near, name=f"captive_near_{i}"), 1.9, -23.0, "The same throat in the same cell, close by, no word") for i in (1, 2, 3, 4)},
+    **{f"chain_tugs_{i}": (chain_tugs, 1.0, -30.0, "Somebody tries his chain and lets it be") for i in (1, 2)},
+    "cage_breaks": (cage_breaks, 2.1, -14.0, "Two blows on iron bars, the hinge tears, the cage's door goes over on stone"),
+    **{f"rope_taut_{i}": (rope_taut, 2.4, -32.0, "A rope with a gate's weight on it creaks along the wall, iron ticks where it ends") for i in (1, 2)},
+    "rope_cut": (rope_cut, 0.75, -20.0, "A thick rope is cut, strand by strand and then at once, and whips along the wall"),
+    "gate_drops": (gate_drops, 2.2, -13.0, "A catch lets go, chains run, a gate of iron and oak comes down on its sill"),
+    **{f"winch_pull_{i}": (winch_pull, 1.05, -23.0, "One heave at a winch: four teeth go by the pawl") for i in (1, 2, 3)},
+    "gate_rises": (gate_rises, 5.3, -25.0, "A gate goes up in its grooves, slow, a loop"),
+    "gate_holds": (gate_holds, 0.9, -20.0, "The pawl falls in and the gate hangs"),
 }
 
 
@@ -1286,7 +1592,7 @@ def main() -> int:
     a = ap.parse_args()
     total, rows, sheet = 0, [], []
     for name, (_, s, _, what) in CUES.items():
-        rows.append({"name": name, "kind": "loop" if name in LOOPS else "sfx", "seconds": s, "prompt": what + ", no music", "category": "dungeon", "ext": "ogg", **({"long_because": "a loop that must not tire" if name in LOOPS else "as long as the basin takes to fill (moments.json rise_s)"} if s > 10 else {}),
+        rows.append({"name": name, "kind": "loop" if name in LOOPS else "sfx", "seconds": s, "prompt": what + ", no music", "category": "dungeon", "ext": "ogg", **({"long_because": "a loop that must not tire" if name in LOOPS else "as long as the basin or the room takes to fill (moments.json)"} if s > 10 else {}),
                      "generator": "tools/audio_synth/moment_sounds.py"})
         if a.only and name not in a.only:
             continue

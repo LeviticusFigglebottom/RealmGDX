@@ -107,7 +107,7 @@
    "prompt": "A basin fills: it starts thin and ends broad and calm, no music",
    "category": "dungeon",
    "ext": "ogg",
-   "long_because": "as long as the basin takes to fill (moments.json rise_s)",
+   "long_because": "as long as the basin or the room takes to fill (moments.json)",
    "generator": "tools/audio_synth/moment_sounds.py"
   },
   {
@@ -1016,6 +1016,322 @@
    "kind": "sfx",
    "seconds": 1.5,
    "prompt": "Dry linen and old skin catch fire at once, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "grave_roll_1",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "In the next room one bone rolls on stone, slower and slower, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "grave_roll_2",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "In the next room one bone rolls on stone, slower and slower, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "grave_scrape",
+   "kind": "sfx",
+   "seconds": 1.2,
+   "prompt": "A weapon is drawn off the stone it has lain on, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "bones_gather_1",
+   "kind": "sfx",
+   "seconds": 1.05,
+   "prompt": "A heap of bones pulls itself together, quicker and quicker, and three long ones click home, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "bones_gather_2",
+   "kind": "sfx",
+   "seconds": 1.05,
+   "prompt": "A heap of bones pulls itself together, quicker and quicker, and three long ones click home, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "bones_gather_3",
+   "kind": "sfx",
+   "seconds": 1.05,
+   "prompt": "A heap of bones pulls itself together, quicker and quicker, and three long ones click home, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "bones_settle_1",
+   "kind": "sfx",
+   "seconds": 1.6,
+   "prompt": "What held the bones lets go: knees, frame, and the skull last, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "bones_settle_2",
+   "kind": "sfx",
+   "seconds": 1.6,
+   "prompt": "What held the bones lets go: knees, frame, and the skull last, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "bones_settle_3",
+   "kind": "sfx",
+   "seconds": 1.6,
+   "prompt": "What held the bones lets go: knees, frame, and the skull last, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "prop_wedge_1",
+   "kind": "sfx",
+   "seconds": 0.75,
+   "prompt": "A blow knocks the wedge out from under a pit prop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "prop_wedge_2",
+   "kind": "sfx",
+   "seconds": 0.75,
+   "prompt": "A blow knocks the wedge out from under a pit prop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "props_give",
+   "kind": "sfx",
+   "seconds": 3.0,
+   "prompt": "Props under load for three seconds: ticks, a groan that rises, cracks; it ends open, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "grit_runs",
+   "kind": "sfx",
+   "seconds": 3.0,
+   "prompt": "Sand and pebbles run out of a roof, more and more, nothing low in it, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "room_fills",
+   "kind": "sfx",
+   "seconds": 13.8,
+   "prompt": "Gulps under the floor, then a room fills, thin to broad, and laps, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "long_because": "as long as the basin or the room takes to fill (moments.json)",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "room_drains",
+   "kind": "sfx",
+   "seconds": 7.8,
+   "prompt": "A room runs empty, the last of it in gulps, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "captive_far_1",
+   "kind": "sfx",
+   "seconds": 2.3,
+   "prompt": "Somebody calls without a word, behind a wall and round a corner, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "captive_far_2",
+   "kind": "sfx",
+   "seconds": 2.3,
+   "prompt": "Somebody calls without a word, behind a wall and round a corner, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "captive_far_3",
+   "kind": "sfx",
+   "seconds": 2.3,
+   "prompt": "Somebody calls without a word, behind a wall and round a corner, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "captive_far_4",
+   "kind": "sfx",
+   "seconds": 2.3,
+   "prompt": "Somebody calls without a word, behind a wall and round a corner, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "captive_near_1",
+   "kind": "sfx",
+   "seconds": 1.9,
+   "prompt": "The same throat in the same cell, close by, no word, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "captive_near_2",
+   "kind": "sfx",
+   "seconds": 1.9,
+   "prompt": "The same throat in the same cell, close by, no word, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "captive_near_3",
+   "kind": "sfx",
+   "seconds": 1.9,
+   "prompt": "The same throat in the same cell, close by, no word, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "captive_near_4",
+   "kind": "sfx",
+   "seconds": 1.9,
+   "prompt": "The same throat in the same cell, close by, no word, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "chain_tugs_1",
+   "kind": "sfx",
+   "seconds": 1.0,
+   "prompt": "Somebody tries his chain and lets it be, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "chain_tugs_2",
+   "kind": "sfx",
+   "seconds": 1.0,
+   "prompt": "Somebody tries his chain and lets it be, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "cage_breaks",
+   "kind": "sfx",
+   "seconds": 2.1,
+   "prompt": "Two blows on iron bars, the hinge tears, the cage's door goes over on stone, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "rope_taut_1",
+   "kind": "sfx",
+   "seconds": 2.4,
+   "prompt": "A rope with a gate's weight on it creaks along the wall, iron ticks where it ends, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "rope_taut_2",
+   "kind": "sfx",
+   "seconds": 2.4,
+   "prompt": "A rope with a gate's weight on it creaks along the wall, iron ticks where it ends, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "rope_cut",
+   "kind": "sfx",
+   "seconds": 0.75,
+   "prompt": "A thick rope is cut, strand by strand and then at once, and whips along the wall, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "gate_drops",
+   "kind": "sfx",
+   "seconds": 2.2,
+   "prompt": "A catch lets go, chains run, a gate of iron and oak comes down on its sill, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "winch_pull_1",
+   "kind": "sfx",
+   "seconds": 1.05,
+   "prompt": "One heave at a winch: four teeth go by the pawl, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "winch_pull_2",
+   "kind": "sfx",
+   "seconds": 1.05,
+   "prompt": "One heave at a winch: four teeth go by the pawl, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "winch_pull_3",
+   "kind": "sfx",
+   "seconds": 1.05,
+   "prompt": "One heave at a winch: four teeth go by the pawl, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "gate_rises",
+   "kind": "loop",
+   "seconds": 5.3,
+   "prompt": "A gate goes up in its grooves, slow, a loop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "gate_holds",
+   "kind": "sfx",
+   "seconds": 0.9,
+   "prompt": "The pawl falls in and the gate hangs, no music",
    "category": "dungeon",
    "ext": "ogg",
    "generator": "tools/audio_synth/moment_sounds.py"
