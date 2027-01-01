@@ -1,10 +1,11 @@
-# Result 0101_013207_t-player-road-p4_gt8 (part, 3 to come, 02:21 UTC, by GT8)
+# Result 0101_013207_t-player-road-p4_gt8 (part, 2 to come, 02:22 UTC, by GT8)
 - branch: claude/cloud-t-as-player-p4@3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_errands_walked | **FAIL** | 1 | 257 | 0 | 0 |
 | test_errands_walked_as_before | **FAIL** | 1 | 191 | 0 | 1 |
+| test_road_life_journey | PASS | 0 | 596 | 0 | 1 |
 | test_w_court_live | PASS | 0 | 156 | 0 | 0 |
 
 **test_errands_walked** (rc=1, 257 s)
@@ -35,6 +36,11 @@ FAIL EW1 three errands of three people in three days, by keys, each spoken of fi
 ERRANDS WALKED: 0/1 passed
 WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_road_life_journey** (rc=0, 596 s)
+```
+ROADLIFE JOURNEY: 24/24 passed
 ```
 
 **test_w_court_live** (rc=0, 156 s)
