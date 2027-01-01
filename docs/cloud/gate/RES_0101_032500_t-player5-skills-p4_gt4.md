@@ -7,6 +7,9 @@
 **test_sk_acts on 7250ded8: still 2 of 10.** ACT1 and ACT7 are the old reds; ACT2 and all after it follow from a night that does not come. **Found (a copy of the suite that prints it):** this suite comes into the hall for the first time at 21:00. `LJ._stand_at_the_bar` greets Marta only when `FlagonDoor.first_visit()` is true (life_journey.gd:252), and that is false from SLEEP_FROM_HOUR on (flagon_door, `first_visit`), so he goes straight to the bar; she calls him over by herself ("Wilkin? ... No. I'm sorry, I took you for somebody else.", key marta_quillfeather, a scene), the words "Ask for a bed for the night" stand on the screen, but her talk holds the key. Nobody ever ends it, so no night and no later act. test_sk_finesse comes by day and sleeps.
 To mend, in the shared journey: after the walk to the bar, and before the key, finish any talk that is open (as meet_marta does: farewell, wait, close), or greet her whenever `not line.is_welcomed(slot)`, whatever the hour. Any suite whose first visit is after the sleeping hour has the same. The run as before is not needed.
 
+**test_sk_finesse with REALM_TEST_AS_BEFORE=1: the same two, FIN3 and FIN4. Not the hall's.** By the code FIN3 is the suite's: it stands him 1.3 m beside Bramble with `LJ.stand(v, ...)` and no second point (test_sk_finesse.gd:427), so he looks elsewhere, and since 29 December the key goes to what he looks at. `LJ.stand(v, ..., hb.global_position)` should seat him, and FIN4's "ridden" with it. Not run with that mend.
+FINAL
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_sk_finesse | - | RED (exit 1) | 594 | 5.1 | 0 | - | 7250ded8 |
