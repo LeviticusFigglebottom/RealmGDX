@@ -6,6 +6,7 @@
 
 **Taken by GT10, 14:04 UTC: test_road_life_journey, test_rumours_journey, test_land_inn, test_land_killed, test_beast_alarm, test_we_beast_fear_e2e, test_we_front_e2e, test_we_shelter_journey, test_foes_come, test_struck_people, test_sk_people_harm, test_sk_magic_bodies, test_sk_house_burns, test_db_bosses_e2e, test_db_after_reach, test_ride_to_barrow.** What is not named here is free.
 Rows marked (base) are on the named head 66d7fd8655, as you asked. test_rumours_journey is green here (15 of 15); it was red on 6417480562.
+test_land_inn, test_land_killed and test_beast_alarm do not exist on the named head 66d7fd8655. **test_land_killed and test_beast_alarm: red once, green the second time** (chance or a full box). test_land_inn: red twice, LI2 and LI4 in the repeat.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
