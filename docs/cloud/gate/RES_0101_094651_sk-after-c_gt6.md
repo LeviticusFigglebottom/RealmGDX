@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-c_gt6 (part, 3 to come, by GT6)
+# Result 0101_094651_sk-after-c_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **18 pass, 5 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **18 pass, 6 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 2
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
@@ -69,6 +69,7 @@ A frame of 150 ms and more, headless, with nothing drawn. Where it goes is looke
 | test_siege_town (he_wakes_at_15_again) | 64174805 | **FAIL** rc=1 | 1202 | 5.7 | 0 |
 | test_war_recall (he_wakes_at_15_again) | 64174805 | pass | 313 | 4.8 | 0 |
 | test_gt6_siege (waits_longer_15h) | f6866677 | pass | 540 | 5.5 | 0 |
+| test_gt6_cost (where_the_time_goes) | 64174805 | **FAIL** rc=-6 | 710 | 5.6 | 1 |
 
 **test_told_in_play** @ 64174805 (rc=1, 165 s)
 ```
@@ -142,4 +143,36 @@ GT6 TOWN after 0.0 s, 2 frames: state 'coming' at (-52.62516, 1.588268, 10.30237
 GT6 TOWN after 9.2 s, 600 frames: state 'coming' at (-32.60263, 2.5, -10.82433), he at (-20.6, 3.1, -21.6), game minute 780, pending ["terms"], open nothing
 GT6 TOWN after 15.9 s, 940 frames: state 'here' at (-21.99842, 3.0, -20.38871), he at (-20.6, 3.1, -21.6), game minute 780, pending ["terms"], open nothing
 GT6 terms heard true after 40.4 s, 2068 frames (the test allows 120 s)
+```
+
+**test_gt6_cost (where_the_time_goes)** @ 64174805 (rc=-6, 710 s)
+```
+SCRIPT ERROR: Cannot call method 'is_ancestor_of' on a previously freed instance.
+```
+
+test_gt6_cost (where_the_time_goes) @ 64174805, lines asked for:
+```
+GT6 plain 20.4 ms a frame; engine says process 68.4 ms, physics 3.3 ms, nodes 10304, objects 39578, orphans 1
+GT6 lap 178.83 ms a frame :: outside _process
+GT6 lap 5.77 ms a frame :: P:if not _in_dungeon
+GT6 lap 3.67 ms a frame :: P:if ai_director  null and is_instance_valid(ai_
+GT6 lap 1.78 ms a frame :: P:_tick_live_combat(dt
+GT6 lap 1.43 ms a frame ::   L:road_life.gd
+GT6 lap 0.71 ms a frame :: P:ValleyWarBand.of(self.frame(dt   P5 war band t
+GT6 lap 0.70 ms a frame ::   L:valley_companion_life.gd
+GT6 lap 0.45 ms a frame :: P:if player_actor  null and is_instance_valid(pl
+GT6 lap 0.41 ms a frame ::   L:valley_places.gd
+GT6 lap 0.41 ms a frame ::   L:town_life.gd
+GT6 lap 0.26 ms a frame ::   L:valley_front.gd
+GT6 lap 0.22 ms a frame ::   L:valley_magic_life.gd
+GT6 lap 0.21 ms a frame ::   L:valley_matters.gd
+GT6 lap 0.15 ms a frame ::   L:valley_open_sky.gd
+GT6 lap 0.13 ms a frame ::   L:home_visits.gd
+GT6 lap 0.12 ms a frame ::   L:wild_encounters.gd
+GT6 lap 0.11 ms a frame ::   L:wayside_life.gd
+GT6 lap 0.11 ms a frame :: P:if _hud_accum  0.25
+GT6 lap 0.11 ms a frame :: P:ValleyOrientation.of(self.tick(dt   prodquest 
+GT6 lap 0.09 ms a frame ::   L:plot_life.gd
+GT6 lap 0.09 ms a frame ::   L:valley_skill_book_life.gd
+GT6 lap 0.08 ms a frame :: P:if ThemeTown.runs(siege
 ```
