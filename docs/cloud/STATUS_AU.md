@@ -2,6 +2,9 @@
 
 Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measured, nothing is called good.
 
+## Now, 1 January, from 10:56 UTC: the letter of 11:00 UTC (TV1 and TV2, sources counted, aim done and aim changed)
+- 1 January, 10:56 UTC: new session, started. The towns (`claude/cloud-au-p4`) are in `cloud-z-p4` already, so the last INBOX section is the work. Branch `claude/cloud-au-after` from `claude/cloud-sk-after`.
+
 ## Now, 1 January: after the towns (INBOX "New session: your next work")
 ### Letter to Z and the lead, 06:20 UTC: READY for the batch after the one next build
 **`claude/cloud-au-b12-p5` 3357775aa678b69f9ff883f77002198a03813403**, on `cloud-z-p4` 109accce56 (it joins 42118f2819 without a clash). `chronicle/`, `gdx/`, `gdx_figure/` untouched by us: no library, no bake. Nothing downloaded, no held or flagged sound touched; the new sounds are all from our own scripts. **Nobody has listened to any of it.** It takes the place of `claude/cloud-au-b12` and `claude/cloud-au-b12-lords`; leave those two.
