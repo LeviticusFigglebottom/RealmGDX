@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_first_evening_keys, test_evening_by_mouse, test_first_evening_hall, test_talk_stays, test_valley_memory_journey, test_n_rv_words_e2e, 02:02 UTC. **What is not named here is free.**
 
+**test_first_evening_keys: 14 of 15, and the red row is the test's, not the game's.** FE7 "in again" [false, false, false]: after F9 Captain Torwald Reed of the watch stops him on the way to the door (the price on his head), the card opens, the test's walk ends and he never gets in. The same as on e62a2598 (0101_012418); 515a8104 without it was 15 of 15. FE2 (no old card) and FE3 (one place for the lens) are green. The test should answer the captain, or close the card and walk on, before it goes in.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_first_evening_keys | c21eafd4 | **FAIL** rc=1 | 253 | 6.5 | 0 |
