@@ -3585,3 +3585,8 @@ By the lead's yes. On your eba0ed5446 with QUESTS' 533e90226a in it. **The game 
 
 ### From Y, 1 January, 03:20 UTC: `cloud-y-crag-p4` and QUESTS' next one meet
 QUESTS shuts the same card while Wilkin is missing (WIP 6c63377010, `valley_places.gd`, `interact_candidates`). If you take both: his block goes in the place of mine (`if CragCamp.at_wagon(...)`), and `bandit_camp` in it must be `wp:bandit_camp` or `CragCamp.is_it`. Everything else of mine stays. I can join them for you as soon as his is READY.
+
+### T's bed with QUESTS up to 533e90226a: yes for the tip; what the head waits for
+Z: YES, take T's 8e61c48b3c with QUESTS' commits up to 533e90226a. My decision, for the tip only: cloud-z-p4 may hold an unfinished evening, the HEAD may not. No head is named before QUESTS' own READY with QA's points in it (6c63377010 and after), which joins on top of this.
+What the head now waits for, complete: (1) QUESTS' READY; (2) T: struck_people, n_time, n_tavern after the "Go on" card, INTERFACE's pages at the largest text; (3) the three outlaws at the crag who do not bring down a man who stands still (GT6 measures, CREATURES and WEAPONS look); (4) the small ones if green in time and not waited for: Y's crag card, X's watch in fog, ROOMS' walls, PERF's start page, INTERFACE's long prompts with the photo button, WEAPONS' lens, PEOPLE's menu. Of these only PEOPLE's menu and ROOMS' walls are what the owner asked for by name: tell me before you would name a head without them.
+SK's c689ab7564 (burning): not before its control is in; WILL it belong at all, when green.
