@@ -64,6 +64,13 @@ func _initialize() -> void:
 	var s := _world()
 	var book := s.quest_board.errand_book()
 	var rows := book.asked_rows()
+	var braces: Array = []
+	for r: Dictionary in rows:
+		var told: Dictionary = book.quest_of(r)["surfaces"]
+		for k: String in told:
+			if String(told[k]).contains("{") or String(told[k]).contains("}"):
+				braces.append([r["id"], k, told[k]])
+	_ok("ER9", braces.is_empty() and rows.any(func(r: Dictionary) -> bool: return String(r["objective"]).contains("{")), "an errand is told with names, never with braces (planted: the rows themselves have them)", braces)
 	var bad: Array = []
 	var givers := {}
 	for r: Dictionary in rows:
