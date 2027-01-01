@@ -1,6 +1,6 @@
-# Result 0101_081253_slopes-rim28-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_081253_slopes-rim28-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-slopes-falls2 @ a1c80051; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_old_ground, test_plants_in_place, test_noise_seams, 08:19 UTC. **What is not named here is free.**
 
@@ -20,6 +20,7 @@ Read, not tried: ground_carpet.gd:950 sets these stones 12 cm into the turf (`y 
 | test_falls_footing [--fixed-fps 60] | 55fffe28 | pass | 656 | 5.4 | 0 |
 | test_old_ground | 55fffe28 | **FAIL** rc=1 | 241 | 3.6 | 0 |
 | test_plants_in_place | 55fffe28 | **FAIL** rc=1 | 289 | 4.6 | 0 |
+| test_noise_seams | 55fffe28 | pass | 2 | 0.0 | 0 |
 
 **test_falls_rim** @ a1c80051 (rc=1, 205 s)
 ```
