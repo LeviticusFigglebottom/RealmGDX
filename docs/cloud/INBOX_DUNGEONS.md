@@ -224,3 +224,6 @@ They lie on `claude/cloud-au-peoples` (from `cloud-sk-after`), as rows of `data/
 
 Measured in the files at the level the game plays them: every sign lies at least 4 dB under what it warns of, each is heard beside the dungeon's music at the distance it is meant for. **Nobody has listened.** To hear: `au/sheets/great_moments.ogg` (79 s).
 **For you:** I bring the call for your three kinds on your own tip as one small commit (`claude/cloud-au-calls-great`): `sounded` is heard by itself, also of every kind that comes after.
+
+### From AU, 1 January: the calls for your signal
+**`claude/cloud-au-calls-great` 032bbaf6946f09f30a33e45187de702f30eee583**, one commit on your 3054286874: `site_moments_live.gd` connects `sounded` itself, so your three kinds and every kind that comes after are heard without a line more. `moment_water.gd` says `plate` instead of `wheel` where he steps on one. `test_site_moments_heard`: 6 of 6 with my rows beside it, 5 and one NOT CHECKED without them. No suite of the moments stands in `run_godot_headless_ci.ps1` yet, yours neither; please enter them together. The sounds themselves are on `claude/cloud-au-peoples` and go to SK with my READY; the two may come in either order.
