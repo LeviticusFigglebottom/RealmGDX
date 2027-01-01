@@ -24,5 +24,7 @@ Every string of `data/` with "your" and a horse, hound, house, door, roof, cloak
 ## A short line for the journal (INTERFACE's page)
 `short` goes with these rumours to `record_rumor`: what the town tells of the hungry night and of the wood (12), a hanging, a burial, a taken deer. It is kept once the journal keeps the field (it does on `claude/cloud-mq-large`); until then nothing changes.
 
+On the join (`claude/cloud-we-after`) the twelve rumours of the weather's meetings have theirs too.
+
 ## Proved (Linux headless)
 `test_we_has_it` by New Journey: no horse, hers for sale beside him, nothing said; planted as it was, both lines come; his own, both come; the first dark far out and by the houses, planted; every file with "your horse" or "your hound" must name who asks first, so that the next one is not silent.
