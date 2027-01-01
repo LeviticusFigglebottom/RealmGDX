@@ -1,8 +1,9 @@
-# Result 0101_130825_interface-journal1-p4_gt8 (part, 1 to come, 14:20 UTC, by GT8)
+# Result 0101_130825_interface-journal1-p4_gt8 (FINAL, 14:45 UTC, by GT8)
 - branch: claude/prod-interface-journal-p4@678d0fa8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_collector_absent | PASS | 0 | 632 | 0 | 1 |
 | test_every_script_loads | PASS | 0 | 195 | 0 | 0 |
 | test_heard_and_read | PASS | 0 | 153 | 0 | 0 |
 | test_m_realm_watch | PASS | 0 | 73 | 0 | 1 |
@@ -11,6 +12,10 @@
 | test_war_presets | **FAIL** | 1 | 1603 | 0 | 1 |
 
 All 1 rows whole: `RES_0101_130825_interface-journal1-p4_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
+
+**test_collector_absent** (rc=0, 632 s)
+```
+```
 
 **test_every_script_loads** (rc=0, 195 s)
 ```
