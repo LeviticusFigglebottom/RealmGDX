@@ -12,6 +12,9 @@ test_sit_in_inns: green on eb1142ca.
 
 **test_n_tavern_e2e: 9 of 13 on eb1142ca, the same four red with REALM_TEST_AS_BEFORE=1: not the hall.** The second evening's song ("mock") is not sung, so the crowd, the guard and the remembered songs are red with it; the table is also still shut five nights later. A copy that prints why, and the suite on fab4e31a (base), run now.
 
+**02:57 UTC, the cause: a card of the new first line stands open and nobody answers it.** On the second evening (19:00) "Wilkin's Wagon: Marta has been watching the door since I came. She has not said for whom." with the one plaque "Go on" comes up by itself (`ValleyOrientation.is_asking` true); `_is_any_modal_open` is then true, so the hero is not let near the stage and nothing else goes on. Base fab4e31a, from before that line: 13 of 13. **So not the hall, not the songs: the test has to answer the card, and every shared journey that plays on for more than one evening can meet it.** One helper would do for all: in LifeJourney (or in the n suites' `_at`), while `ValleyOrientation.is_asking(v)` press the plaque `told`.
+For QUESTS to look at: the words fit his first evening in the hall; here they come a day later and out in the yard, beside the barrel.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_sit_in_inns | eb1142ca | pass | 325 | 5.5 | 0 |
