@@ -11,6 +11,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/ui/test_stall_window.gd
 
 const Host := preload("res://tests/ui/text_fit_host.gd")
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Mouse := preload("res://tests/ui/mouse_reach_audit.gd")
 
 var h: Host
@@ -65,7 +66,7 @@ func _go() -> void:
 	await h.settle(6)
 	var w: ExchangeWindow = v.valley_gear._exchange
 	if not h.ok(w != null and is_instance_valid(w) and w.shop.keeper == "stall", "SW1 the press opens the counter in the trade window"):
-		quit(h.finish("test_stall_window"))
+		quit(await h.finish("test_stall_window"))
 		return
 	h.ok(w._pick != null and w._pick.base_id == "good.grain" and not w._pick_mine and w._focus.begins_with("their") and dp._card_kind == "", "SW1 with the grain framed, the card put away")
 	var b := _act(w)
@@ -132,4 +133,4 @@ func _go() -> void:
 	await h.settle(4)
 	h.ok(why2 == "" and not v.valley_gear.is_exchange_open() and dp._card_kind == "haggle", "SW8 a press there goes on as from the card (%s %s)" % [why2, dp._card_kind])
 	ValleyDeedsPresenter.stall_straight = false
-	quit(h.finish("test_stall_window"))
+	quit(await h.finish("test_stall_window"))
