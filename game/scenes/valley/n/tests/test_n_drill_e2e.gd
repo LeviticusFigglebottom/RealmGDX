@@ -9,7 +9,7 @@ extends SceneTree
 ##   DL4 KEPT    F5 and F9: the same people at the same places
 ##   DL5 OVER    in the afternoon the yard is empty and the leader is where his own day has him
 ## Planted: N_DRILL_PLANT=empty: DL1 red.
-##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_drill_e2e.gd [-- preset=old_empire seed=1 most=2]
+##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_drill_e2e.gd [-- preset=free_cities seed=1 most=2]
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
@@ -85,7 +85,7 @@ func _run() -> void:
 		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	DrillYard.planted = OS.get_environment("N_DRILL_PLANT")
 	D = TD.new(self, "n_drill_%d" % OS.get_process_id())
-	var j: Dictionary = await D.boot("", int(args.get("seed", "1")), {"preset": String(args.get("preset", "old_empire"))})
+	var j: Dictionary = await D.boot("", int(args.get("seed", "1")), {"preset": String(args.get("preset", "free_cities"))})
 	v = D.v
 	if not bool(j.get("ok", false)) or v.world.region == null:
 		_ok("DL0", false, "New Journey opens the valley", j.get("error", ""))

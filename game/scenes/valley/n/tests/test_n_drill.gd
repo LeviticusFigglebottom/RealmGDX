@@ -10,7 +10,7 @@ extends SceneTree
 ##   DY5 SKY      plain rain does not stop them; a cloudburst does, and sends nobody of the night's watch in
 ##   DY6 COST     the crowd's tick beside the yard at the hour, with the drill and without
 ## Planted: DrillYard.planted "empty" (DY1), "always" (DY2), "no_lead" (DY1), "twice" (DY3): each is found red.
-##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_drill.gd [-- preset=old_empire seed=1 rev=5]
+##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_drill.gd [-- preset=free_cities seed=1 rev=5]: a world without a yard fails
 
 const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd")
 const CityTest := preload("res://scenes/valley/n/tests/test_n_city_day.gd")
@@ -117,7 +117,7 @@ func _run() -> void:
 	var args := {}
 	for a in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
-	var preset := String(args.get("preset", "old_empire"))
+	var preset := String(args.get("preset", "free_cities"))
 	var seed_v := int(args.get("seed", "1"))
 	var t0 := Time.get_ticks_msec()
 	var dz: RegionDesign = JourneyCountry.lay(seed_v, preset, int(args.get("rev", str(RegionSwitch.TOWNED))))

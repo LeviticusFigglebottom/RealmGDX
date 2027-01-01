@@ -1920,8 +1920,10 @@ $godotSuites = @(
     @{ Name = "test_n_away_markets"; Script = "res://scenes/valley/n/tests/test_n_away_markets.gd" }
     # lane N: a city's people by the hours of their houses, its market day, night and hard days, on the wide country's city (~1 min).
     @{ Name = "test_n_city_day"; Script = "res://scenes/valley/n/tests/test_n_city_day.gd" }
-    # lane N: the drill yard of every town of a world: who drills, when, and where they are missed (~1 min).
+    # lane N: the drill yard of every town of a world: who drills, when, and where they are missed (~4 min).
     @{ Name = "test_n_drill"; Script = "res://scenes/valley/n/tests/test_n_drill.gd" }
+    # lane N: the same lived: E beside the leader of a yard elsewhere, a lesson asked, F5 and F9 (~6 min).
+    @{ Name = "test_n_drill_e2e"; Script = "res://scenes/valley/n/tests/test_n_drill_e2e.gd" }
     # lane N: no stall of the country is laid out and lit without its keeper behind it: five seeds, every place and hour (~2 min).
     @{ Name = "test_n_stalls"; Script = "res://scenes/valley/n/tests/test_n_stalls.gd" }
     # lane N: the near country's villages by the hour: fields, well, tavern, feast, sorrow, and where somebody is (~1 min).

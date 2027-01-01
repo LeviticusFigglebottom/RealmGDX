@@ -783,6 +783,8 @@ func _lay_day(a: Agent, minute: float, lived: bool) -> void:
 	if not tw.ctx.is_empty():
 		a.idle = CityDay.work_of(a.r, tw.ctx) == "" or a.age == "child"
 		a.opens = "" if not (tw.ctx.get("opens", {}) as Dictionary).has(a.key) else "stall" if a.stall >= 0 else "b:" + CityDay.work_of(a.r, tw.ctx)
+		if a.opens == "" and ((tw.ctx.get("drill", {}) as Dictionary).get("rows", {}) as Dictionary).has(a.key):
+			a.opens = "drill"                     # the drill waits for nobody: who lives across the town sets out the sooner (sets_out)
 	a.routes = {}
 	a.hours = _hours_under(a, sky_asks)
 	a.hours_was = _hours_under(a, sky_asked)
