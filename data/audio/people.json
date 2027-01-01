@@ -170,7 +170,7 @@
    "far": true
   },
   "song": {
-   "db": -7,
+   "db": -9,
    "unit": 2.4,
    "reach": 13,
    "prio": 1,
@@ -178,7 +178,7 @@
    "max": 1
   },
   "rite": {
-   "db": -9,
+   "db": -12,
    "unit": 4.0,
    "reach": 24,
    "prio": 1,

@@ -859,22 +859,10 @@ func _ten_peoples() -> void:
 	var b: Dictionary = pv.cfg["bells"]
 	var bare := {"tier": "town", "pos": Vector2(7, 9), "buildings": [{"type": "cottage", "pos": Vector2.ZERO}]}
 	_check(PeopleEars._belfry(bare.merged({"culture": "steppe_riders"}), b, 0.0) == ["town", Vector3(7, 2, 9)] and PeopleEars._belfry(bare.merged({"culture": "clanfolk"}), b, 0.0)[0] == ""
-		and PeopleEars._belfry(bare.merged({"culture": "steppe_riders", "tier": "hamlet"}), b, 0.0)[0] == "", "a drum stands in the camp's middle, a hand bell wants its chapel, a hamlet has neither")
+		and PeopleEars._belfry(bare.merged({"culture": "steppe_riders", "tier": "farmstead"}, true), b, 0.0)[0] == "", "a drum stands in the camp's middle, a hand bell wants its chapel, a lone farm has neither")
 	pv.ears.towns = []
 	pv._queue.clear()
 	f.hour = 14.0
-
-
-class Worker extends RefCounted:
-	var eid := 5
-	var pos := Vector3(4, 0, 0)
-	var speed_now := 0.0
-	var yaw := 0.0
-	var t := 0.0
-	var anim := &"mow"
-	var phase := 0
-	var drawn := true
-	var age := "adult"
 
 
 func _sung() -> Array:
@@ -893,7 +881,10 @@ func _own_songs() -> void:
 	f.town_near = 1.0
 	f.place = SoundFacts.TOWN
 	f.people = "fenfolk"
-	var who := Worker.new()
+	var who := Folk.new()
+	who.eid = 5
+	who.pos = Vector3(4, 0, 0)
+	who.pose_kind = &"mow"
 	pv.ears.folk = [who]
 	_go(0.3)
 	pv.load_all()

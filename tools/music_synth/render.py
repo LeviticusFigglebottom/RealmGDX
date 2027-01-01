@@ -138,6 +138,8 @@ def soft(x: np.ndarray, top_db: float) -> np.ndarray:
 
 def finish(p: sc.Piece, parts: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
     """To the loudness of the plan; the layers by one and the same step, so that they fit when they lie together."""
+    if p.doc.get("sign"):                                              # heard from one place: measured as the one channel it is written in
+        parts = {n: np.repeat(np.mean(x, axis=1)[:, None], 2, axis=1) for n, x in parts.items()}
     want = float(p.doc.get("lufs", -23.0))
     top = float(p.doc.get("peak_db", -3.0))
     gain = 1.0
