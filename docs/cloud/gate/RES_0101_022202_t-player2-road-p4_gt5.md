@@ -1,4 +1,4 @@
-# Result 0101_022202_t-player2-road-p4_gt5 (partial, 03:11 UTC, by GT5; 5 of 6)
+# Result 0101_022202_t-player2-road-p4_gt5 (FINAL, 03:31 UTC, by GT5; 6 of 6)
 - taken by GT5, 2027-01-01 02:29 UTC
 - branch: claude/cloud-t-as-player-p4 @ eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -9,8 +9,9 @@
 | test_w_lord_live | PASS | 450 | 5.0 | 0 | 0 |
 | test_errands_walked_as_before | **red** (exit 1) | 247 | 4.7 | 0 | 1 |
 | test_w_travel_live | PASS | 436 | 5.4 | 0 | 1 |
+| test_killing_in_the_hall_as_before | PASS | 1271 | 5.4 | 0 | 0 |
 
-Still to come: test_killing_in_the_hall_as_before
+
 
 ### test_errands_walked: failing lines
 ```
