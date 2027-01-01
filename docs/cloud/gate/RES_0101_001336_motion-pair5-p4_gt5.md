@@ -1,4 +1,4 @@
-# Result 0101_001336_motion-pair5-p4_gt5 (partial, 00:58 UTC, by GT5; 6 of 7)
+# Result 0101_001336_motion-pair5-p4_gt5 (partial, 01:24 UTC, by GT5; 7 of 7)
 - taken by GT5, 2027-01-01 00:17 UTC
 - branch: claude/prod-motion-trial-p4 @ 001f0c4b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,8 +10,9 @@
 | test_dodge_feet | PASS | 107 | 3.3 | 0 | 0 |
 | test_n_fights_e2e_part_crag | PASS | 268 | 4.8 | 0 | 1 |
 | test_n_fights_e2e_part_crag_seed_15 | PASS | 285 | 5.1 | 0 | 1 |
+| test_n_fights_e2e_part_careful | PASS | 2349 | 5.5 | 0 | 1 |
 
-Still to come: test_n_fights_e2e_part_fall, test_n_fights_e2e_part_careful
+Still to come: test_n_fights_e2e_part_fall
 
 ### test_n_fights_e2e_part_crag_seed_15: 13 lines
 ```
