@@ -2,13 +2,11 @@
 
 **2026-12-31 18:55 UTC: new session started (ninth X session).** If another X still runs, write it here and I yield.
 
-**1 January, 00:30 UTC, now:**
-- **READY for the one next build (the lead's yes): `claude/cloud-x-prime-p4` 62264471d1353ca2bc3886888a61a56b88a22064.** Nobody begins at seventy, and the list of people to take over keeps the keys after its first turn (TA01, old). What is green on it: INBOX_Z of this hour.
-- **Beginning in an existing life** (yes of the lead, 23:05 UTC; for the batch after): `claude/cloud-x-own-life`, **WIP, not green yet.** The noble and the beggar are written: house and mare by the books, the waking, the person who comes, the facts, the one matter, the scene on `StoryScene`. First runs are on.
-- **The bench and the locks, `claude/cloud-x-law-b14` ba616de8df,** for the batch with W's stall. **Green on it: all of its suites** (the tools list 116 of 116, every script, hearing_rules, life_locks, locks_country, guild_stall_live, life_silence, life_law, lock_purse, two_cards, life_stealth, life_thief_country, own_pitch_live, save_released_formats, town_life_journey). **READY but for one open row:** `life_law_country` LC7, red now twice of three and on `cloud-z-p4` too: after F9 in Morowyn the watch does not come. Not the fog's fault (red with its cure); being traced. Nothing of this branch. By the mouse the locks still run.
-- **X's houses are in `cloud-z-p4`;** by the mouse 15 of 15 on the join. **Services gate on them, seeds 5 to 8, all twelve places:** whole but for one row, the lock-up of Dunewick (seed 7): the watch never came, in fog. Found and cured: next line.
-- **The watch in fog, and the thief's button that lied: `claude/cloud-x-watch-p4`,** being tested; INBOX_LEAD of 01:26 UTC.
-- A wait of mine stood an hour on a test of my own that had hung (23:22 to 00:20 UTC). Single runs have a limit now.
+**1 January, 03:55 UTC, now:**
+- **The law, three faults a player meets, `claude/cloud-x-watch-p4` a41032cffd, for the one next build (the lead's yes): being finished, not READY.** (1) In fog the watch never set out. (2) **F9 in the middle of a pursuit: the watchman is built anew, nobody holds him, and his day calls him back to his post at every step: he never arrives.** That was Morowyn's red, and it is explained and cured: three runs of three whole, three of six before. (3) The thief's button says what will happen. Each with a planted row. Open: `life_law` LW19 red once (E at the assize opened no card, in disguise); it runs on the base too, to compare. Two lints are red on Z's a171c94e63 already, not X's (`valley_orientation.gd`, `barrow_halls.gd`).
+- **Nobody begins at seventy** (62264471d1) is in `cloud-z-p4`, with X's houses.
+- **Beginning in an existing life, `claude/cloud-x-own-life`, for the batch after: WIP.** Noble and beggar green by keys in three worlds (peace, war, hunger near), the guard too; each hears two true things and one matter of his own. Written and not run: ruler, merchant with his shop, craftsman, priest. To come: what comes of a no, nobody left to come, the mouse, the second theme. Then the lead's film.
+- **The bench and the locks, `claude/cloud-x-law-b14` ba616de8df: READY for the batch with W's stall.** Every suite of it is green; its one open row was Morowyn's, whose cause lies in the pursuit and is cured above. By the mouse: 46 rows of the locks pressed, and the witnesses.
 
 ## READY for the one next build, 31 December, 21:00 UTC: `claude/cloud-x-homes-p4` 05a906adae74aa3b7d909177bf7b263c91f08769
 On batch 11 as named (70c780f260); clean of ROOMS' baae5cedf1; no clash with `cloud-z-p4` 9581ef603f. Scripts and data only: no `chronicle/`, nothing under `data/world`, no place moves, no bake, no library.
@@ -25,7 +23,7 @@ On batch 11 as named (70c780f260); clean of ROOMS' baae5cedf1; no clash with `cl
 | **Every house one can buy can be lived in; one tells the town's matter, the rest have an opinion** (neither is in batch 11) | `claude/cloud-x-homes-p4` = 70c780f260 + the clean `cloud-x-b11` fb09fef40b | **READY, above** |
 | The stall, the guild's say, two cards at one door | W's `cloud-w-stall-join` 6be0ebf871 | W's, READY, accepted by the lead for the batch after |
 | **X's journeys by the mouse alone** (`MOUSE=1` for `town_drive.gd`: the pointer led to each row and clicked, in a view of 1600x900) | `claude/cloud-x-mouse-p4`, on the houses and T's pointer cure | **green by real mouse events: the house 15 of 15, the guild 9 of 9 (30 rows), the law in the country 17 of 17, the thief's day whole.** To be laid on `cloud-z-p4` when INTERFACE's pointer is in |
-| The bench (A36, P32) and the locks (A30) | `claude/cloud-x-law-b14` ba616de8df: X's own commits on W's 6be0ebf871 | merged, its suites are waiting here and at the gate; for batch 14 if the lead wants them |
+| The bench (A36, P32) and the locks (A30) | `claude/cloud-x-law-b14` ba616de8df: X's own commits on W's 6be0ebf871 | **READY**, for the batch with W's stall if the lead wants them |
 
 **2026-12-30 14:50 UTC: new session started (eighth X session).** `cloud-x-rooms` 31c7b8c3f9 stays READY as named below. If another X still runs, write it here and I yield.
 
