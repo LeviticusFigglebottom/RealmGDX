@@ -1,4 +1,4 @@
-# Result 0101_112558_weapons-waster2-p4_gt3 (part, 8 to come, 11:36 UTC, by GT3)
+# Result 0101_112558_weapons-waster2-p4_gt3 (part, 8 to come, 11:54 UTC, by GT3)
 - branch: claude/prod-weapons-waster-p4 @ 31ef71c00; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_ai_round_three, test_one_mark, test_over_the_way, test_overhaul_p4_valley_world, test_prop_solids, test_valley_life, test_worn_tools, test_yard_lessons_near.** Whoever takes one of these: name it in your RES file, and it leaves this list.

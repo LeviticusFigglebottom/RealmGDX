@@ -1,4 +1,4 @@
-# Result 0101_095459_dungeons-why_gt3 (part, 11 to come, 11:44 UTC, by GT3)
+# Result 0101_095459_dungeons-why_gt3 (part, 11 to come, 11:54 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ a3896c308; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_db_lord_why__falls_20_lord_basilisk.basilisk, test_db_lord_why__falls_20_lord_bog_hag.bog_hag, test_db_lord_why__falls_20_lord_cult_hierophant.cult_hierophant, test_db_lord_why__falls_20_lord_gaoler.gaoler, test_db_lord_why__falls_20_lord_grey_lady.grey_lady, test_db_lord_why__falls_20_lord_hive_queen.hive_queen, test_db_lord_why__falls_20_lord_rime_wight.rime_wight, test_db_lord_why__falls_20_lord_roost_dragon.roost_dragon, test_db_lord_why__falls_20_lord_sapper_captain.sapper_captain, test_db_lord_why__falls_20_lord_thorn_queen.thorn_queen, test_db_lord_why__falls_20_lord_vault_warden.vault_warden.** Whoever takes one of these: name it in your RES file, and it leaves this list.
