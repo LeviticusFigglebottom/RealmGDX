@@ -33,6 +33,8 @@ Of the 251, 122 are under 10 cm, 45 between 10 and 20, 79 between 20 and 40, 5 o
 
 **Of the 79 between 20 and 40 cm, 56 are the one-handed sword at the hip: by far the largest thing in the list.** test_gear_on_back (the short suite, 29 red of 148) is red by the same rows; test_arms_worn is green.
 
+test_ride_pose: superseded by 0101_061007_weapons-air2-p4, where GT6 has it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 73c505dc | **FAIL** rc=1 | 181 | 3.6 | 0 |
