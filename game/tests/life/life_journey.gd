@@ -409,6 +409,8 @@ static func press_card(v: LivingValley, id: String) -> bool:
 				return false
 			b.pressed.emit()
 			return true
+	if id != "card:more" and "card:more" in card_ids(v) and press_card(v, "card:more"):      # what does not fit stands on the next page
+		return press_card(v, id)
 	return false
 
 

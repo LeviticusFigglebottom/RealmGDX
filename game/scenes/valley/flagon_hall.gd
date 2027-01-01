@@ -102,6 +102,8 @@ func bedside() -> Vector3:
 
 ## Has he paid for a night he has not slept yet?
 func has_key() -> bool:
+	if _lv() == null or _lv().session == null:       # a talk with no valley round it
+		return false
 	var sf := _lv().session.surfaces
 	var r: Dictionary = sf.player_state(_slot()).get("rented_room", {}) if sf.has_player(_slot()) else {}
 	return bool(r.get("active", false)) and String(r.get("inn_id", "")) == String(FlagonRoom.INN_ID)

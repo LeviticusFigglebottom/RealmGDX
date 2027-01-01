@@ -210,7 +210,7 @@ static func is_here(line_id: String) -> bool:
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
 
 ## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
-const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "task", "journal", "text", "short", "hint", "result", "later", "later_short", "note", "town", "abroad", "look", "prop", "won", "lost", "call", "say", "month", "reason"]
+const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "task", "journal", "text", "short", "hint", "result", "later", "later_short", "note", "town", "abroad", "look", "prop", "won", "lost", "call", "say", "month", "reason", "matter"]
 
 ## Keys under which every string is a word: the args of a line, and why he goes on, by where he comes from ("because").
 const FREE_KEYS: Array[String] = ["args", "because"]
@@ -2017,7 +2017,7 @@ func board(s: int) -> Array:
 		if nt.is_empty() or not (String(run.get("state", "")) in ["lead", "active"]):
 			continue
 		out.append({"line": lid, "title": fmt(s, run, String(nt["title"])), "offer": fmt(s, run, String(nt["text"] if _untouched(run) else why_of(run))), "objective": fmt(s, run, String(nt["objective"])),
-			"days": maxi(0, days_open(run)), "taken": String(run["state"]) == "active"})
+			"matter": fmt(s, run, String(nt.get("matter", ""))) if _untouched(run) else "", "days": maxi(0, days_open(run)), "taken": String(run["state"]) == "active"})
 	return out
 
 

@@ -6,6 +6,7 @@
   "summary": "Two bands of makers in {home} are at odds over {matter}, and somebody is fed by the quarrel.",
   "lead": {
     "notice": {
+      "matter": "{guild_a} and {guild_b} have fallen out over {matter}, and half the camp won't eat with the other half.",
       "title": "{guild_a} and {guild_b}: a stranger's word wanted",
       "text": "The elders are to hear the quarrel over {matter}. Anyone with no cousin at either fire may speak. Ask {teller}, by the spring.",
       "objective": "Hear what {teller} has to say, by the spring."

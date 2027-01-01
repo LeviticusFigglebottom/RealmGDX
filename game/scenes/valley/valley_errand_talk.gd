@@ -26,12 +26,14 @@ static func decorate(talk: Object, out: Dictionary, npc: int, opening: bool) -> 
 static func _decorated(book: ValleyErrands, slot: int, key: String, out: Dictionary, npc: int, opening: bool) -> Dictionary:
 	if opening:
 		var say := String(book.sequel(slot, key).get("text", ""))
+		var came := say != ""
 		var r := book.asks(slot, key)
 		if say == "" and not r.is_empty():
 			say = book.named(String(r["hook"]))
 		if say != "":
 			var lines: Array = out.get("lines", [])
-			lines.append({"who": npc, "text": _bare(say), "kind": "errand"})
+			# What came of what he did for them is told to his face, as any deed of his (TalkMenu): it is not their next wish.
+			lines.append({"who": npc, "text": _bare(say), "kind": "errand"}.merged({"his": true} if came else {}))
 			out["lines"] = lines
 	if not (out.get("menu", []) as Array).any(func(r: Dictionary) -> bool: return String(r.get("id", "")).begins_with(PREFIX)):       # `choose` has put its own there
 		out["menu"] = _rows(book, slot, key, out.get("menu", []), "")
@@ -52,7 +54,7 @@ static func _rows(book: ValleyErrands, slot: int, key: String, menu_in: Array, a
 		menu.append({"id": PREFIX + "take:" + asked, "label": book.words("take")})
 		menu.append({"id": PREFIX + "no", "label": book.words("no")})
 	elif not book.asks(slot, key).is_empty():
-		menu.append({"id": PREFIX + "ask", "label": book.words("what")})
+		menu.append({"id": PREFIX + "ask", "label": String(book.asks(slot, key).get("reply", book.words("what")))})
 	menu.append_array(menu_in.filter(func(r: Dictionary) -> bool: return not String(r.get("id", "")).begins_with(PREFIX)))
 	return menu
 
