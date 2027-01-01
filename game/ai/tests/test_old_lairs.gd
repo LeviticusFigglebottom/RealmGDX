@@ -11,6 +11,7 @@ const FIX := "res://ai/tests/fixtures/old_lairs_2026-12-25.json"
 const SEEDS := [1, 20261223]
 const REVS := [0, 1, 2]
 const CELLS := 14
+const HOME := 3                         # the home land's number such a journey carries (ValleySession.home_land_rev): on 4 the sides of passes are broken, and lairs shift
 
 var _bad := 0
 
@@ -73,9 +74,9 @@ func _run() -> void:
 		for rev: int in REVS:
 			RegionSwitch.play(rev)
 			var bel := ValleyLandscapeBuilder.new()
-			bel.prepare(seed_v)
+			bel.prepare(seed_v, &"temperate_meadow", false, HOME)
 			var design := RegionDesign.new()
-			design.setup(bel, seed_v, D.make_plan(seed_v, [], 0, {}, "", rev), true)
+			design.setup(bel, seed_v, D.make_plan(seed_v, [], 0, {}, "", rev, HOME), true)
 			var fr := FakeRegion.new()
 			fr.design = design
 			var world := FakeWorld.new()
