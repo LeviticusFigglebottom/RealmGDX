@@ -1,7 +1,14 @@
 # RES 0101_113831_slopes-hole1-p4_gt7
-- **in work, 4 to go**, GT7, 2027-01-01 11:56 UTC. claude/prod-slopes-waterhole 7fc7f2106. **Taken by GT7, 11:41 UTC: test_own_ground, test_place_greens, test_place_bodies, test_place_bodies_stand, test_place_signs.** What is not named here is not mine.
+- **in work, 3 to go**, GT7, 2027-01-01 11:56 UTC. claude/prod-slopes-waterhole 7fc7f2106. **Taken by GT7, 11:41 UTC: test_own_ground, test_place_greens, test_place_bodies, test_place_bodies_stand, test_place_signs.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+**test_own_ground: one row is new, OG12 at the waterhole;** the other 73 are the old census, as on 57a47779 and b08920932 (GT5, GT6: 64 kinds lay earth in voxels, 10 water, 35 a bank). OG14, the country's water there, is green. OG12 whole: one soil face of a footing looks out of the ground on the third of the three slopes:
+```
+PASS OG12 shepherd_hut: faces of footings that look out of the ground, by role: [{ "timber": [37, (3.8, -2.9, -5.8)], "plank": [23, (-5.6, -2.9, -3.6)] }, { "plank": [36, (-7.6, -2.9, -4.9)], "timber": [37, (1.9, -2.9, -3.8)] }, { "timber": [56, (3.7, -2.9, -6.6)], "plank": [22, (-4.8, -2.9, -5.8)] }]
+FAIL OG12 waterhole: faces of footings that look out of the ground, by role: [{  }, {  }, { "soil": [1, (12.1, -2.9, 2.3)] }]; planted, without its floor: { "water": [31, (-8.7, -2.9, 0.1)], "stone": [37, (4.4, -2.9, 1.6)], "bone": [1, (10.8, -2.9, 5.7)], "bark": [34, (2.6, -2.9, 5.9)], "timber": [10, (4.1, -2.9, 8.400001)], "plank": [13, (8.7, -2.9, 9.3)] }
+PASS OG12 windmill: faces of footings that look out of the ground, by role: [{ "bark": [728, (-8.8, -2.9, -5.1)], "stone": [16, (6.4, -2.9, -0.3)], "plank": [6, (-8.6, -2.9, 5.1)], "canvas": [16, (3.6, -2.9, 5.1)], "timber": [2, (-1.8, -2.9, 6.7)] }, { "stone": [45, (-0.3, -2.9, -2.6)], "timber": [46, (0.6, -2.9, 0.1)], "plank": [26, (7.2, -2.9, -0.1)], "path": [9, (0.8, -2.9, 0.9)], "deadwood": [19, (-6.7, -2.9, 1.2)], "canvas": [4, (3.2, -2.9, 1.7)], "logwall": [1, (5.2, -2.9, 4.4)], "soil": [2, (5.4, -2.9, 5.3)] }, { "stone": [46, (-8.8, -2.9, -5.3)], "canvas": [7, (3.6, -2.9, 3.8)], "bone": [4, (8.1, -2.9, 4.6)], "accent": [2, (6.9, -2.9, 4.7)] }]
+```
 
 ## Red
 - `test_own_ground` rc 1, 435 s, 0 SCRIPT ERROR, peak 3805 MB, 1 beside at start
