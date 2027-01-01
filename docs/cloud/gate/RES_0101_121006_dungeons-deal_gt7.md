@@ -1,7 +1,7 @@
 # RES 0101_121006_dungeons-deal_gt7
-- **in work, 16 to go**, GT7, 2027-01-01 13:14 UTC. claude/prod-dungeons-lords 3557447dd. **Taken by GT7, 12:25 UTC: test_every_script_loads, test_site_deal, test_mouth_walks, test_lord_roofs, test_lord_rooms, test_db_bosses_unit; 12:32 UTC: places_table for all six worlds, test_db_lord_why as it stands and with 20 falls for each of the eleven lords.** What is not named here is not mine.
+- **in work, 15 to go**, GT7, 2027-01-01 13:45 UTC. claude/prod-dungeons-lords 3557447dd. **Taken by GT7, 12:25 UTC: test_every_script_loads, test_site_deal, test_mouth_walks, test_lord_roofs, test_lord_rooms, test_db_bosses_unit; 12:32 UTC: places_table for all six worlds, test_db_lord_why as it stands and with 20 falls for each of the eleven lords.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **7 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **7 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **BU1 and BU42 are one matter, read from the message and DbBossBook.learn_use_change, not run again:** in these halls a part has the same move of its own as the part before it: bone_lich 2 and 3, naga_oracle 2 and 3, grey_lady 2 and 3. And last_procession's first part has "snuff" for its own, which that fight cannot do in its hall. A country's own deal of moves (the new commit) or the sheets must give these seven another.
 **The table of places, first and most wanted: whole in RES_0101_121006_dungeons-deal_gt7_places.md;** all six worlds, seeds 1 and 2, no SCRIPT ERROR.
@@ -43,6 +43,10 @@
     - [FAIL] BU1 the boss data and text are sound: 30 bosses, 7 faults ["cannot_do_it_there:last_procession/1:snuff", "nothing_changes:bone_lich/2", "nothing_changes:bone_lich/3", "nothing_changes:naga_oracle/2", "nothing_changes:naga_oracle/3", "nothing_changes:grey_lady/2"]
     - [FAIL] BU42 every part of the 8 fights in a hall has a move of its own, twice shown, and the next part another: ["cannot_do_it_there:last_procession/1:snuff", "nothing_changes:bone_lich/2", "nothing_changes:bone_lich/3", "nothing_changes:naga_oracle/2", "nothing_changes:naga_oracle/3", "nothing_changes:grey_lady/2", "nothing_changes:grey_lady/3"]
     - SUMMARY: 45/47 PASS, 2 FAIL
+- `test_site_deal` rc 1, 40 s, 0 SCRIPT ERROR, peak 3563 MB, 1 beside at start
+    - [FAIL] SD2 4 places have a lord of their own dealt, and he stands there -- []
+    - [FAIL] SP1 planted: nothing is dealt, and SD1 is red -- []
+    - SUMMARY: 3 PASS, 2 FAIL
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
