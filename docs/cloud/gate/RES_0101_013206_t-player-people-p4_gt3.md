@@ -1,4 +1,4 @@
-# Result 0101_013206_t-player-people-p4_gt3 (part, 5 to come, 02:36 UTC, by GT3)
+# Result 0101_013206_t-player-people-p4_gt3 (part, 5 to come, 02:37 UTC, by GT3)
 - branch: claude/cloud-t-as-player-p4 @ 3260f0880; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: MY_COPY_hold.new, MY_COPY_hold.old, test_fix_companions.before, test_life_bond.before, test_life_lines.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -17,6 +17,9 @@ For comparison, the same suite on PEOPLE's branch of yesterday evening (RES_1231
 test_life_bond: the test broke off at its own line 351 (index 0 of an empty list) after LB1 to LB3 and hung; stopped by GT3. Its approval figures are -999, so Alden was never taken into his company in this run.
 
 **test_town_dead, what the copy says (02:40 UTC), and it corrects me once more: she does NOT stay indoors those forty hours.** She is at a table in the Flagon that very evening (`zone=inn_tables activity=seated_drinking phase=at`). The test takes her only when she is about AND free (`not res.external_hold.has(eid)`), so something has hold of her all the time and does not let go; the "indoors, minute 420" is only the hour at which the forty were over. The two who turn on him over Marta are `pip` and `torwald_reed`, the guard, who sit in the new hall that evening. What holds the baker, and whether it lets go with the old beginning, two more runs are asked now.
+In that copy's own run (the third as a player begins) she was free at eleven the next morning, as with the old beginning. So of three runs with the new beginning two had the TD10 reds and one had not.
+
+**What is firm by now about test_town_dead:** TD1 is red in all three runs as a player begins and green with the old beginning. Cause: Pip and the guard Torwald Reed sit in the new hall and come at him when he strikes Marta down; with two at him the key rightly offers no helping hand. That is the game behaving well, and the test wants the hall empty of fighters, or the fight over, before it asks for the key. TD10 is red in two of three; in the third the killing of TD4 had not come off, so it may hang on that death.
 
 **test_fix_companions: red (exit 1, SCRIPT ERROR 0) as a player begins; the run with REALM_TEST_AS_BEFORE=1 is next.**
 
