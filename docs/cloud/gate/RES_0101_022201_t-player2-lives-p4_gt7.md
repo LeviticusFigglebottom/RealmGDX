@@ -1,5 +1,5 @@
 # RES 0101_022201_t-player2-lives-p4_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 08:12 UTC. claude/cloud-t-as-player-p4 eb1142ca4. **Taken by GT7, 02:24 UTC: test_life_family_home, test_life_law, test_w_ledger_law, test_life_skills, test_life_factions, test_fix_crime, test_fix_forge, test_fix_lessons.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 08:14 UTC. claude/cloud-t-as-player-p4 eb1142ca4. **Taken by GT7, 02:24 UTC: test_life_family_home, test_life_law, test_w_ledger_law, test_life_skills, test_life_factions, test_fix_crime, test_fix_forge, test_fix_lessons.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **7 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 6 suites.
 
