@@ -5,6 +5,10 @@
 **Taken by GT9, 02:55 UTC: test_n_fix_barrel_dog, test_n_time_e2e, test_first_ten_minutes.** What is not named here is free.
 test_n_family_e2e: superseded by 0101_030100_t-player4-sorted-p4 (b11d5bbb), where GT9 runs it.
 
+**test_n_fix_barrel_dog: green with REALM_TEST_AS_BEFORE=1; the two reds are the test's, the game keeps its word.** Coming to the stray cat from the new hall's door he meets Hilda Brennick first: the HUD says "Ask Hilda Brennick to join you" and E opens the card "Hilda Brennick", so HUD and card agree, which is what the row asks. Only the suite's own table `_card_for_prompt` does not know that prompt. Teach it the row, or come from a side where nobody stands. Barrel and dice are green.
+
+**test_n_time_e2e TM07:** after the night E at the Flagon opens no card at all (card []), where the row wants a card without "sleep" on it. No second room is let, no time passes: what the row guards holds. TM06, the night itself, is green. The repeat with the old beginning follows.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_fix_barrel_dog | 8e61c48b | **FAIL** rc=2 | 219 | 5.2 | 0 |
