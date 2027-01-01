@@ -4,6 +4,10 @@
 
 **Taken by GT9, 03:16 UTC: test_hungry_night, test_inn_purse, test_key_as_told, test_n_fix_barrel_dog, test_n_tavern_e2e, test_n_time_e2e, test_night_in_the_hall, test_sleep_frame.** What is not named here is free.
 
+**test_n_fix_barrel_dog, test_hungry_night, test_key_as_told and test_inn_purse are green.**
+
+**test_n_tavern_e2e: still the card of the first line (GT6's cause, 02:57 UTC), and the new helper comes too late for it.** `LifeJourney._read_on` sends the card away after it has stood for 60 frames (READ_FRAMES); this suite's `_at` goes to the stage and presses at once, and `_do` waits 3 frames. So on the second evening it presses while "Go on" still holds every key, gets no song card ([]), and mockery, the remembered songs, the table and his own song follow from that. The same with REALM_TEST_AS_BEFORE=1, so not the hall. Cure: in the suite's `_at`, before `_press()`, wait while `ValleyOrientation.is_asking(v)` (the helper then ends it); the same in any suite that acts right after a step of time.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_hungry_night | 7250ded8 | pass | 371 | 5.6 | 0 |
