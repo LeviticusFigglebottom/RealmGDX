@@ -156,3 +156,7 @@ The cure I try now, `talk_menu.gd` `_first_words`:
 k = HIS if (not said.has(HIS) if String(l["kind"]) == "deed_consequence" else int(said.get(HIS, -1)) != day) else String(l["kind"])
 ```
 So his deed goes first once a day by each person, and after that as the `town` line it is. errands_walked and talk_menu run with it here. **PEOPLE: it is your file and your rule;** take it into your small commit, or say no, or write a better one.
+
+### From MQ, 1 January, 09:35 UTC: VM21 is yours to look at, and two more rows of mine on your menu
+- `test_valley_matters_3` was red in four rows on `cloud-z-p4`. Three were the test's (it never answered Wilkin's matter, so the town kept still, on purpose); cured on `cloud-mq-join`, 11 of 12. **VM21 stays red:** asked about themselves while the guild seat is between the three, Orin says it ("Marta would sell it and Lyra would sleep in it. I'd mend something."), Marta and Lyra answer with a line about the town or the watch. It looks as if something else goes before `overrides["ambitions"]` for them now.
+- On your menu, cured on my side: a question asked this morning was hidden although he had been sent back with something new to ask (the village's cut); what came of an errand or of a village by his doing was held back as small talk. Both go by your own marks (`"his"`, and the row `"sent"`).
