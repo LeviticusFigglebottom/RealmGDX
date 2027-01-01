@@ -78,7 +78,7 @@ static func way_out(d: RegionDesign, r: Dictionary) -> Vector2:
 static func inn(lv: Node) -> Dictionary:
 	var r := rec(lv)
 	for b: Dictionary in r.get("buildings", []):
-		if String(b.get("role", "")) == "inn" and b.get("door") is Vector2:
+		if String(b.get("role", "")) == "inn" and b.get("door") is Vector2:      # theme-lint: ok (a building's role id)
 			var door: Vector2 = b["door"]
 			var away := (door - (b.get("pos", r["pos"]) as Vector2)).normalized()
 			return {"door": _ground(lv, door), "out_dir": Vector3(away.x, 0.0, away.y) if away != Vector2.ZERO else Vector3(0.0, 0.0, 1.0)}
