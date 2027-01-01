@@ -1,7 +1,7 @@
-# Result 0101_084528_dungeons-mound2_gt3 (FINAL, 09:51 UTC, by GT3)
+# Result 0101_084528_dungeons-mound2_gt3 (FINAL, 09:56 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 7b42c9286; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**GT3 has the whole of this list, on 7b42c92862, one suite at a time.** What has ended stands in the table.
+**GT3 has the whole of this list, on 7b42c92862, one suite at a time. FINAL: every suite has run.** What has ended stands in the table.
 
 **test_site_ways_out:** after the SCRIPT ERROR at test_site_ways_out.gd:92 (a Nil where a Dictionary is wanted) nothing more came for four minutes; GT3 stopped it, its exit code is GT3's. WY1 and WY2 stood by then.
 
@@ -36,6 +36,15 @@ FIRST LOOKS 1 FAILED
 ```
 [FAIL] MW1 233 mouths of 6 countries, a step over 0.5 m on the way in: 23 ["seed 1 mine_adit/hold/1/highland/clanfolk/v6 (268, -1564): 0.69 m, 9.2 m before it", "seed 1 mine_adit/delve/3/arcane/hearthfolk/v6 (-2662, 2326): 0.56 m, 9.7 m before it", "seed 1 manor_steps/hold/2/temperate/imperial/v6 (-1608, 1656): 0.57 m, 6.3 m before it", "seed 2 warren_hole/delve/3/highland//v6 (294, -3652): 0.85 m, 5.7 m before it", "seed 2 mine_adit/hold/2/highland/hearthfolk/v6 (-1256, -2211): 0.92 m, 8.5 m before it", "seed 2 ice_mouth/delve/3/highland//v6 (776, -3189): 0.82 m, 5.5 m before it", "seed 2 roost_ledge/delve/3/highland//v6 (590, -3594): 0.92 m, 4.3 m before it", "seed 2 ice_mouth/delve/3/highland//v6 (-3496, -1991): 0.59 m, 5.3 m before it", "seed 3 mine_adit/delve/3/highland/imperial/v6 (-3250, -2128): 0.70 m, 7.6 m before it", "seed 3 ice_mouth/delve/3/highland//v6 (-3291, -1644): 0.51 m, 4.2 m before it", "seed 3 tower_door/hold/1/temperate/imperial/v6 (432, 544): 0.79 m, 6.4 m before it", "seed 3 ice_mouth/hold/2/highland//v6 (1858, -2990): 0.58 m, 4.2 m before it", "seed 4 lair_mouth/hold/2/highland//v6 (-771, -2604): 0.56 m, 1.0 m before it", "seed 4 ice_mouth/hold/2/highland//v6 (-1211, -2770): 0.52 m, 4.3 m before it", "seed 4 mine_adit/hold/2/highland/forgefolk/v6 (-668, -3184): 0.83 m, 9.4 m before it", "seed 4 roost_ledge/delve/3/highland//v6 (-1528, -1404): 0.53 m, 1.9 m before it", "seed 4 mine_adit/delve/3/highland/forgefolk/v6 (1078, -3076): 0.63 m, 9.5 m before it", "seed 5 mine_adit/delve/3/highland/imperial/v6 (-734, -3368): 0.96 m, 9.0 m before it", "seed 5 mine_adit/delve/3/highland/forgefolk/v6 (-1940, -3406): 0.50 m, 9.5 m before it", "seed 6 hive_mound/hold/2/highland//v6 (-48, -3628): 0.91 m, 7.2 m before it", "seed 6 geode_mouth/hold/2/arcane//v6 (3122, -2014): 0.64 m, 9.3 m before it", "seed 6 sea_cave_mouth/hold/2/highland//v6 (2328, -3656): 0.65 m, 6.9 m before it", "seed 6 ice_mouth/delve/3/highland//v6 (-2863, -1548): 0.93 m, 6.1 m before it"]
 SUMMARY: 1 PASS, 1 FAIL
+```
+
+**test_rumours_journey: red (exit 1).** Every failing line, whole:
+```
+FAIL RJ4 Marta tells a rumour: her line, a journal line, a toast, a mark in her words  [ | mark:  | subject  | [false, 0, false, 0, 0, 0, ""]]
+FAIL RJ5 Marta tells at most 3 a day, then retells  [told 0 last ]
+FAIL RJ6 walking there resolves the rumour and rewords its mark  [ -> : ]
+FAIL RJ8 a trader sells the valley's map: paid once, every road and its band revealed  [marta_quillfeather ["scene:row:who", "scene:row:bed", "farewell"] coin 130 -> 130 -> 130 cells 161 -> 161]
+FAIL RJ10 quick load brings back the map and the rumour book as saved  [map 5aa85f6d/5aa85f6d book 0b82df4c/0b82df4c]
 ```
 
 **test_site_ways_out: red (exit -15).** Every failing line, whole:
