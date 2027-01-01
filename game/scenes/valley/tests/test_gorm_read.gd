@@ -16,6 +16,9 @@ var lv: LivingValley
 var a: RigActor
 var ce: ValleyCombatEncounters
 var landed: Array[String] = []
+var meets := {}                 # attack id -> seconds from the start of its wind-up to its touch, taken from who only stood there
+var _wound := 0.0
+var _now := ""
 
 
 func _initialize() -> void:
@@ -50,7 +53,7 @@ func _fight(how: String) -> Dictionary:
 	var cur := {}
 	var was := ""
 	var t := 0.0
-	var wound := 0.0
+	_wound = 0.0
 	while t < 70.0 and ((out.breaks as Array).size() < 2 or (out.holds as Array).size() < 2):
 		await physics_frame
 		t += DT
@@ -63,17 +66,18 @@ func _fight(how: String) -> Dictionary:
 		a.face_yaw = atan2(d.x, d.z)
 		lv.player_ctrl.cam_yaw = atan2(-d.x, -d.z)
 		if st == "windup" and was != "windup":
-			wound = 0.0
+			_wound = 0.0
+			_now = String(g["attack_id"])
 			landed.clear()
-			cur = {"breaks": bool(g["guard_break"]), "id": String(g["attack_id"]), "windup": float(g["windup_sec"])}
-		wound += DT
-		if not cur.is_empty() and st == "windup" and wound > 0.3:
+			cur = {"near": d.length() < 2.3, "breaks": bool(g["guard_break"]), "id": String(g["attack_id"]), "windup": float(g["windup_sec"])}
+		_wound += DT
+		if not cur.is_empty() and st == "windup" and _wound > 0.3:
 			var body := g.get("actor") as RigActor
 			if body != null:
 				cur["drawn"] = String(body.fsm.dir)
-		var left := float(cur.get("windup", 9.0)) - wound
+		var left := float(meets.get(cur.get("id", ""), float(cur.get("windup", 9.0)))) - _wound
 		var busy := st in ["windup", "active"]
-		if busy and not cur.is_empty() and not bool(cur.get("done", false)) and how != "stand" and left <= (0.12 if how == "parry" else 0.2):
+		if busy and not cur.is_empty() and not bool(cur.get("done", false)) and how != "stand" and left <= (0.05 if how == "parry" else 0.25):
 			cur["done"] = true
 			if how == "parry":
 				a.command(&"block", {"on": true})
@@ -83,11 +87,12 @@ func _fight(how: String) -> Dictionary:
 			a.command(&"block", {"on": false})
 			if was == "active" and not cur.is_empty():
 				var k := "breaks" if bool(cur["breaks"]) else "holds"
-				(out[k] as Array).append("missed" if landed.is_empty() else landed.back())
+				if bool(cur.near):                     # (one begun out of his reach says nothing: a broken guard had thrown him back)
+					(out[k] as Array).append("missed" if landed.is_empty() else landed.back())
 				out.drawn[k] = cur.get("drawn", "")
 				out.ids[k] = cur["id"]
 				cur = {}
-		var go := d.normalized() if d.length() > 2.1 and not busy else Vector3.ZERO
+		var go := d.normalized() if d.length() > 1.7 and not busy else Vector3.ZERO
 		a.command(&"move", {"dir": go, "sprint": false})
 		was = st
 	a.command(&"move", {"dir": Vector3.ZERO, "sprint": false})
@@ -126,7 +131,9 @@ func _run() -> void:
 	await _phys(30)
 	ce.enemy_attack_resolved.connect(func(ev: Dictionary) -> void:
 		if String(ev.get("attacker_id", "")) == GORM:
-			landed.append(String(ev.get("result", ""))))
+			landed.append(String(ev.get("result", "")))
+			if String(ev.get("result", "")) == "hit" and not meets.has(_now):
+				meets[_now] = _wound)
 	for f: Dictionary in ce._fighters.duplicate():        # he alone: the rest of his camp is not in this fight
 		if String(f["id"]) != GORM:
 			ce._fighters.erase(f)
