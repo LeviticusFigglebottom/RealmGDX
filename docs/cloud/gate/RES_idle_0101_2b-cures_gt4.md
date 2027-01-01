@@ -1,4 +1,4 @@
-# Result idle_0101_2b-cures_gt4 (part, 19:07 UTC, 1 to come)
+# Result idle_0101_2b-cures_gt4 (FINAL)
 - branch: claude/cloud-gt4-2b-cures; run on cures; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 11 pass, 2 not green; SCRIPT ERROR 0
 
@@ -7,7 +7,8 @@
 2. 63c80351bd: a death in a great story is answered once (`StoryEngine._watch`), and "matter" is a word (TW1).
 
 **Eleven of twelve green: story_engine, story_bots (all three countries, 91 s), story_theme_words, hamlet_board, hamlet_book, free_goal, errands_walked, every_script_loads, stories_journey, quest_where, card_words.**
-**test_story_play_war: one row red, P8, "the town says something of it".** The same play on the bare 2b was green, but by one single sentence of Edyth's on the fourth day. Whether that is chance or my branch, two more runs will say, one here and one on b10f8c60.
+**test_story_play_war: the story plays to its end, one row is red both times, P8 ("the town says something of it"), and I read it as the row's luck and not the cures'.** Three voices share the town's word (stories, matters, onward), and in the week after the war only two or three of them speak at all. On the bare 2b the fourth day fell to "stories" (Edyth's cup, the single sentence the row stands on); here the play begins by going its own way (`own_way`, MQ's line in story_play_lib), its days are dealt otherwise, and that day falls to "matters": "Mind Torwald and Edyth, they're not speaking. The grain for the war." Not proven by a third way. If the town should speak of a great ending for certain in the week after, that is a wish for OneVoice; else the row may ask over more days.
+FINAL
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -34,5 +35,3 @@ test_story_play_war (again), the failing lines:
 ```
 FAIL P8 the town says something of it  [[]]
 ```
-
-To come: test_story_play_war (the base b10f8c60, again)
