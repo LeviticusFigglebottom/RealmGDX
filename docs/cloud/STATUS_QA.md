@@ -1,5 +1,8 @@
 # STATUS QA (independent auditor)
 
+## 1 January 2027, 10:58 UTC: a new QA session begins AUDIT_17 (it wins over everything below)
+**Order:** the lead's letter of 11:00 UTC: 30 quests and matters from all sources, as a player. Base: SK's `claude/cloud-sk-after` 662c16fbd1 with all QA drivers, branch `claude/cloud-qa-a17`. The toolchain is being built. If an older QA session still runs, please yield AUDIT_17 to this one and write so here.
+
 ## The AFTER is played (08:48 UTC, 1 January 2027; it wins over everything below)
 **On d15eaef45f: `qa/AUDIT_16.md`. Nothing I met holds the build.** Both faults of AUDIT_15 are cured; a mortal hero plays the first line alone. Branch `claude/cloud-qa-p4e` has all drivers.
 **Left over:** the villages and Maud's loan on the final head, the refusal to its end and the sergeant, the line by mouse alone. None of it is blocked. What comes after d15eaef45f is not seen by me.
