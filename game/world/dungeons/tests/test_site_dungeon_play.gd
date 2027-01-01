@@ -58,6 +58,8 @@ static func play(p: Dictionary) -> Dictionary:
 			var b: Dictionary = built[li]
 			var closed := SiteDungeonPlay.closed_blockers(save, site, b)
 			var w := SiteDungeonWalk.lint(b, p, li, {closed = closed if not closed.is_empty() else {"-": true}})
+			if not last.has(li):
+				progress = true                # (what lies on a level seen for the first time may open something on one above: a round more)
 			last[li] = w
 			var pts: Array = w.get("reached_points", [])
 			for pt: String in pts:
