@@ -32,7 +32,7 @@ func _ready() -> void:
 	col.add_theme_constant_override(&"separation", 14)
 	add_child(col)
 	var said := _words()
-	col.add_child(_line(String(said.get("menu.realm", "REALM")), "res://fonts/IMFellEnglishSC-Regular.ttf", 72, INK))
+	col.add_child(_line(String(said.get("menu.realm", "REALM")), "res://fonts/IMFellEnglishSC-Regular.ttf", 72, INK))      # l10n: ok (the words come from the table; this stands only if the table cannot be read)
 	_rule = ColorRect.new()
 	_rule.color = Color(GOLD, 0.35)
 	_rule.custom_minimum_size = Vector2(RULE_W, 2)
