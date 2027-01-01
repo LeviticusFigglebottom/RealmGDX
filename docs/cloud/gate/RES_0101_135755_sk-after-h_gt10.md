@@ -1,6 +1,6 @@
-# Result 0101_135755_sk-after-h_gt10 (part, 7 to come, by GT10)
+# Result 0101_135755_sk-after-h_gt10 (part, 6 to come, by GT10)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **11 suites green, 5 red at the first run, 7 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 10
+- **11 suites green, 5 red at the first run, 6 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 11
 
 1 name(s) not on the commit asked, not run.
 
@@ -27,6 +27,7 @@ Rows marked (base) are on the named head 66d7fd8655, as you asked. test_rumours_
 | test_ride_to_barrow | 070e4a28 | pass | 267 | 5.7 | 0 |
 | test_land_inn (once more) | 070e4a28 | **FAIL** rc=1 | 383 | 5.8 | 0 |
 | test_land_killed (once more) | 070e4a28 | pass | 404 | 5.7 | 0 |
+| test_beast_alarm (once more) | 070e4a28 | pass | 560 | 6.0 | 0 |
 | test_land_inn (base) | 66d7fd86 | **NOT RUN** | 0 |  | 0 |
 
 **test_land_inn** @ 070e4a28 (rc=1, 373 s)
