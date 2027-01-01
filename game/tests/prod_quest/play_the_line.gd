@@ -7,6 +7,12 @@ extends "res://tests/playtest3/test_first_evening_hall.gd"
 
 class Hands extends "res://tests/gauges/fun_eyes.gd":
 	var halts: Array = []
+	var trail: Array[Vector3] = []          # the way he has come, a step every three metres: who finds no way on goes back by it
+
+	func _frame() -> void:
+		super()
+		if in_valley() and not v._in_dungeon and (trail.is_empty() or trail[-1].distance_to(v.player_actor.global_position) > 3.0):
+			trail.append(v.player_actor.global_position)
 
 	func _step_to(to: Vector3, _stop_short := 1.2) -> void:          # the gauge carries a stuck body the rest of the way; nobody does here
 		halts.append([clock_str(), v.player_actor.global_position.snappedf(0.1), to.snappedf(0.1), _what_blocks(to).left(120)])
@@ -27,6 +33,9 @@ func _at(what: String) -> void:
 	var a: RigActor = p.v.player_actor
 	_pic += 1
 	print("AT %02d %s | %s | health %d | aim '%s' | key '%s'" % [_pic, what, p.clock_str(), roundi(a.hp), p.goal(), p.hud_prompt()])
+	var se := StoryEngine.of(p.v.session)
+	if se != null:
+		print("  stories: held %s, asked %s, %s" % [se.held(0), (se.slots.get(0, {}) as Dictionary).get("asked"), se.journal(0).map(func(j: Dictionary) -> String: return "%s:%s" % [j["line"], j["state"]])])
 	await _shot("%02d_%s" % [_pic, what.replace(" ", "_").replace("'", "")])
 
 
@@ -162,6 +171,7 @@ func _to_the_mark(near: float) -> Vector3:
 
 func _the_crag() -> bool:
 	var v: LivingValley = p.v
+	var from: int = (p.trail as Array).size()
 	for attempt in 3:
 		await _to_the_mark(6.0)
 		await _at("the crag")
@@ -202,6 +212,13 @@ func _the_crag() -> bool:
 		await p.key("1")
 		await _read()
 	await _at("after the crag")
+	var back: Array = (p.trail as Array).slice(maxi(0, from - 1))
+	var far := 0.0
+	for i in range(back.size() - 1, -1, -1):           # down the hill as he came up, till the slope is behind him
+		far = (back[i] as Vector3).distance_to(goal["pos"]) if not goal.is_empty() else far
+		await p.walk_keys(back[i], 1.0, 6.0, false)
+		if far > 55.0:
+			break
 	if _line().current_step_id(0) != "barrow":
 		await _over("the crag did not open the way to Hollowbone")
 		return false

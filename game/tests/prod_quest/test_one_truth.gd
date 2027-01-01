@@ -7,6 +7,8 @@ extends SceneTree
 ##   OT4  of an evening, with Ser Aldric in the hall, the mark is at him, and he offers no lesson at the table
 ##   OT5  who has said yes is not offered to say it after all
 ##   OT6  a bed that costs nothing is not "0 copper"; every sum of a past has its words
+##   OT8  in Hollowbone the mark is where the boy is heard and the aim stands on the screen
+##   OT9  a great story's word that was waiting before the line began keeps waiting
 ##   OT7  before the Flagon's open door the aim says: go in
 ## `-- plant=bout`: the old key beside him; OT2 must be red.
 ##   godot --headless --path game --script res://tests/prod_quest/test_one_truth.gd
@@ -113,6 +115,23 @@ func _run() -> void:
 			wrong.append([h, him.activity, "from the yard %.1f" % d, "mark off %.1f" % (_flat(g["pos"], him.pos) if not g.is_empty() else -1.0)])
 	_ok("OT1", wrong.is_empty(), "Ser Aldric is where Marta sends him, and the mark with him", wrong)
 
+	# ---- the evening
+	await _to_hour(20.0)
+	var label := WilkinLine.words("keep.aldric_bout")
+	var box := FlagonDoor.of(v).hall_box()
+	him = v.ai_director.residents.agent(LineT.ALDRIC)
+	him.pos = box.get_center()
+	_stand((e["door"] as Vector3) - (e["out_dir"] as Vector3) * 1.8, him.pos, (e["door"] as Vector3).y)      # just within: too far for him to speak first
+	await _frames(40)
+	him.pos = box.get_center()
+	await _frames(2)
+	var g2 := Goal.goal(v, s)
+	if ValleyOrientation.in_the_flagon(v) and o.aldric_in():
+		_ok("OT4", l.current_step_id(s) == "aldric" and not g2.is_empty() and _flat(g2["pos"], him.pos) < 1.0, "the mark is at Ser Aldric, of whom the aim speaks", [l.current_step_id(s), g2, him.pos, o.goal_line()])
+	else:
+		_ok("OT4", false, "he and Ser Aldric are in the hall", [ValleyOrientation.in_the_flagon(v), o.aldric_in(), v.player_actor.global_position, him.pos])
+	_ok("OT4", not _rows_of(LineT.ALDRIC).has(WilkinLine.words("keep.wilkin_course")) and not _rows_of(LineT.ALDRIC).has(label), "at the table he offers neither lesson nor bout", _rows_of(LineT.ALDRIC))
+
 	# ---- the drill is over and he walks across the green
 	var way: Array = []
 	for h: float in [17.55, 17.8, 18.5]:
@@ -128,23 +147,6 @@ func _run() -> void:
 		if not said.contains("Ser Aldric") or said.contains("Spar"):
 			way.append([h, him.activity, said])
 	_ok("OT2", way.is_empty(), "asked on his way from the yard he speaks too", way)
-
-	# ---- the evening
-	await _to_hour(20.0)
-	var label := WilkinLine.words("keep.aldric_bout")
-	var box := FlagonDoor.of(v).hall_box()
-	him = v.ai_director.residents.agent(LineT.ALDRIC)
-	him.pos = box.get_center()
-	_stand(box.get_center() + Vector3(1.5, 0.0, 0.0), him.pos, (e["door"] as Vector3).y)
-	await _frames(40)
-	him.pos = box.get_center()
-	await _frames(2)
-	var g2 := Goal.goal(v, s)
-	if ValleyOrientation.in_the_flagon(v) and o.aldric_in():
-		_ok("OT4", l.current_step_id(s) == "aldric" and not g2.is_empty() and _flat(g2["pos"], him.pos) < 1.0, "the mark is at Ser Aldric, of whom the aim speaks", [l.current_step_id(s), g2, him.pos, o.goal_line()])
-	else:
-		_ok("OT4", false, "he and Ser Aldric are in the hall", [ValleyOrientation.in_the_flagon(v), o.aldric_in(), v.player_actor.global_position, him.pos])
-	_ok("OT4", not _rows_of(LineT.ALDRIC).has(WilkinLine.words("keep.wilkin_course")) and not _rows_of(LineT.ALDRIC).has(label), "at the table he offers neither lesson nor bout", _rows_of(LineT.ALDRIC))
 
 	# ---- money
 	var rest := ValleyRest.of(v)
@@ -243,6 +245,27 @@ func _run() -> void:
 		if not w.contains(WilkinLine.words("wagon.prompt")) and not w.contains("Search") and not w.contains("Take"):
 			mute.append([k, w, (p - wat).snappedf(0.1)])
 	_ok("OT3", sides >= 10 and mute.is_empty(), "from every side the wagon has its words (%d sides)" % sides, mute)
+
+	# ---- below
+	l.set_fact(s, "tally")
+	await _to_hour(10.0)
+	v.action_toggle_dungeon()
+	await _frames(90)
+	var boy := ValleyWilkin.of(v)
+	var g3 := Goal.goal(v, s)
+	_ok("OT8", v._in_dungeon and not g3.is_empty() and String(g3["way"]) != "out" and _flat(g3["pos"], boy.ear.global_position) < 0.5 and v.hud.goal_text() != "" and not v.hud._goal_on_card,
+		"in Hollowbone the mark is where the boy is heard, and the aim stands", [l.current_step_id(s), g3, boy.ear.global_position if boy.ear != null else null, v.hud.goal_text(), v.hud._goal_on_card])
+	var fh := ValleyFirstHour.of(v)
+	fh.queue.assign([{"text": "Somebody is asking for you.", "kind": "story", "duration": 3.5, "at": fh.now_min() - 500}])
+	for _k in 5:
+		fh._release()
+	_ok("OT9", fh.queue.size() == 1, "while the line is his, no great story's word is let out", fh.queue)
+	l.set_fact(s, "no", 2)
+	fh.queue[0]["at"] = fh.now_min()
+	fh.shown.clear()
+	for _k in 5:
+		fh._release()
+	_ok("OT9", fh.queue.is_empty() or not fh.may_show("Somebody is asking for you.", "story"), "and when he has let it go it may come", fh.queue)
 
 	LivingValley.planted_bout_first = false
 	v.prepare_for_teardown()

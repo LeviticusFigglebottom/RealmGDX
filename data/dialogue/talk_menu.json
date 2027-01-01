@@ -140,7 +140,7 @@
   "famine": {"names": "bread|eaten|hung", "say": ["There isn't enough to eat here.", "We're going hungry."], "kid": ["We're all hungry."]},
   "plague": {"names": "sick|plague", "say": ["There's sickness here.", "People are falling ill."], "kid": ["Everybody's ill."]},
   "war": {"names": "\\bwar\\b", "say": ["It's the war.", "There's a war on."], "kid": ["There's a war."]},
-  "siege": {"names": "siege|besieg", "say": ["They've got us shut in.", "We're under siege."], "kid": ["There are soldiers all round us."]},
+  "siege": {"names": "siege|besieg", "say": ["There's an army all round us.", "We're under siege."], "kid": ["There are soldiers all round us."]},
   "unrest": {"names": "shouting|quarrel", "say": ["Tempers are short here.", "People are angry here."], "kid": ["Everybody's cross."]}
  },
  "go_on_kid": ["Ask me something hard.", "I know lots of things. Ask.", "Is it a secret?", "You can ask. I might not tell."],

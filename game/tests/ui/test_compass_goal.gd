@@ -400,7 +400,7 @@ func _go() -> void:
 	ql.pin_quest(0, OrientationLine.of(v.session).entry_id(0))
 	await _a_while()
 	var ov: OnboardingOverlay = v.hud_orchestrator.onboarding_overlay
-	u.check(v.hud.is_goal_visible() and not ov.has_quest_beat(0), "CG12: the goal line, and no card", [v.hud.goal_text(), ov.get_current_beat(0)])
+	u.check(v.hud.is_goal_visible() and not ov.has_quest_beat(0), "CG12: the goal line, and no card", [v.hud.goal_text(), ov.get_current_beat(0), "on card", v.hud.get(&"_goal_on_card"), "alone", v.hud.get(&"_alone_s"), "hushed", v.hud.get(&"_external_suppressed"), v.hud.is_any_overlay_open(), "talk", v.hud.get(&"_dialogue_open"), "below", v.get(&"_in_dungeon"), v.hud_orchestrator.task_card.current() if v.hud_orchestrator.task_card != null else null])
 	ql.pin_quest(0, "t_grain")
 	await _a_while()
 	u.check(v.hud.is_goal_visible() and v.hud.goal_text() == "Words of t_grain", "CG12: another quest followed: the line tells that one")

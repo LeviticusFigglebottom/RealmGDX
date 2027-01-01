@@ -237,6 +237,8 @@ static func _step_place(lv: Node, slot: int) -> Dictionary:
 			return al if not al.is_empty() else _at(w, l.place_pos("yard"))
 		"crag":
 			return _at(w, ValleyWagon.place(lv))         # the wagon, not the nearest of the men who stand about it
+		"barrow" when ValleyWilkin.heard_at(lv) != Vector3.INF:      # theme-lint: ok (a place id of orientation.json); he is down there himself, and so is the one he looks for
+			return {"pos": ValleyWilkin.heard_at(lv)}
 		"barrow":                             # theme-lint: ok (a place id of orientation.json)
 			return _at(w, w.barrow_pos)
 	return {}

@@ -107,7 +107,7 @@ func page(ctx: Dictionary, resp: Dictionary, opening: bool) -> Dictionary:
 		if not (now["grief"] as Dictionary).is_empty():
 			out["lines"] = [_of_grief(ctx, g, "his" if bool(g["his"]) else "opens")]
 		else:
-			out["lines"] = _first_words(ctx, resp.get("lines", []))
+			out["lines"] = _with_its_question(ctx, _first_words(ctx, resp.get("lines", [])), resp)
 	elif String(now.get("last", "")) == ABOUT and not opening:
 		out["lines"] = _about(ctx, resp.get("lines", []))
 	now["last"] = ""
@@ -416,6 +416,7 @@ const CARD_BACK := "card:back"
 const FRESH := "fresh"            # what has just come over the place or over him (a house on fire, the ruler dead, he himself pulled out of the pond): before anything they want
 const VOICE := "voice"            # what this one says of his own accord (SettlementVoice): made for him, so it goes before the talk everybody has (town)
 const IDLE_RANK := 30             # from here on it is only talk, and whoever comes back the same day is greeted before it all the same
+static var planted_standing := false  # planted fault: his new standing is lost where somebody has more to say
 static var planted_stale := false  # planted fault: fresh news sinks among the idle talk again
 
 
@@ -459,14 +460,22 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 	(me["kept"] as Dictionary).erase(who)
 	pieces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
 	var tie := greets.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "personal_tie")
-	if not tie.is_empty() and int(said.get(GREETED, -1)) != day and _words(tie) + (_words(pieces[0]["lines"]) if not pieces.is_empty() else 0) > int(sf["most_words"]):
+	if not tie.is_empty() and int(said.get(GREETED, -1)) != day and not greets.any(func(l: Dictionary) -> bool: return String(l.get("news", "")) != "") and _words(tie) + (_words(pieces[0]["lines"]) if not pieces.is_empty() else 0) > int(sf["most_words"]):
 		greets = tie                     # what he is to them comes before anything they want: the rest is said the next time
 		pieces.push_front({"kind": "personal_tie", "lines": [], "day": day, "rank": 0})
 	# What they remember of him is said once only (TownMemory): it is never cut for length, and what else there is waits for the next talk.
+	# So with his standing here (ValleyRegard): the news that he has risen or fallen, and the first greeting to what he has become since.
+	var plain := greets.find_custom(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "greet")
+	var stands := String((greets[plain] as Dictionary).get("regard", "nobody")) if plain >= 0 else ""
+	var new_standing := not planted_standing and plain >= 0 and (String((greets[plain] as Dictionary).get("news", "")) != "" or String((me["stood"] as Dictionary).get(who, stands)) != stands)
+	if plain >= 0:
+		me["stood"][who] = stands
 	var recalled := greets.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "remember")
+	if new_standing:
+		recalled.append(greets[plain])
 	if not recalled.is_empty():
 		greets = recalled
-		if not pieces.is_empty() and not String(pieces[0]["kind"]) in ["personal_tie", VOICE] and (int(said.get(GREETED, -1)) == day or _words(recalled) + _words(pieces[0]["lines"]) > int(sf["most_words"])):
+		if not pieces.is_empty() and not String(pieces[0]["kind"]) in ["personal_tie", VOICE, FRESH] and (int(said.get(GREETED, -1)) == day or _words(recalled) + _words(pieces[0]["lines"]) > int(sf["most_words"])):
 			pieces.push_front({"kind": "personal_tie", "lines": [], "day": day, "rank": 0})
 	# News that one person of the place tells, and a word of their own: both, and the greeting gives way. So nobody is only a crier.
 	var told := pieces.find_custom(func(p: Dictionary) -> bool: return String(p["kind"]) == "news") if not pieces.is_empty() and String(pieces[0]["kind"]) == VOICE else -1
@@ -482,7 +491,7 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 		me["kept"][who] = rest.slice(0, MOST_KEPT).map(func(p: Dictionary) -> Dictionary:                # (without whose it is: a save in JSON does not hold a Person's number)
 			return {"kind": p["kind"], "day": p["day"], "rank": p["rank"], "lines": (p["lines"] as Array).map(func(l: Dictionary) -> Dictionary:
 				return {"text": String(l["text"]), "kind": String(l["kind"]), "feel": String(l.get("feel", ""))})})
-	var again := int(said.get(GREETED, -1)) == day
+	var again := int(said.get(GREETED, -1)) == day and not new_standing
 	var idle := one.is_empty() or (int(pieces[0]["rank"]) >= IDLE_RANK and not planted_stale)
 	var words_left := [(me["turn"] as Dictionary).duplicate(), (me["lately"] as Array).duplicate()]
 	if idle or not again:
@@ -494,7 +503,22 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 		if greets.is_empty():            # a greeting nobody heard is not used up: else the next one comes round too soon
 			me["turn"] = words_left[0]
 			me["lately"] = words_left[1]
-	return greets.slice(0, 1) + one if not greets.is_empty() or not one.is_empty() else lines.slice(0, 1)
+	return greets.slice(0, maxi(1, recalled.size())) + one if not greets.is_empty() or not one.is_empty() else lines.slice(0, 1)
+
+
+static var planted_unasked := false      # planted fault: yes and no stand there, and nobody has said to what
+
+
+## Yes and no to what somebody asks of him (ValleyRegard.ask_for) are the whole page: so the question is said now, whatever else had to come first.
+func _with_its_question(ctx: Dictionary, lines: Array, resp: Dictionary) -> Array:
+	var ids: Array = (resp.get("menu", []) as Array).map(func(r: Dictionary) -> String: return String(r["id"]))
+	var of_hook := func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "hook"
+	if planted_unasked or not ids.has("regard:no") or ids.has("hook:ask") or lines.any(of_hook):
+		return lines
+	var kept: Dictionary = _of(int(ctx["slot"]))["kept"]
+	if kept.has(_who(ctx)):
+		kept[_who(ctx)] = (kept[_who(ctx)] as Array).filter(func(p: Dictionary) -> bool: return String(p["kind"]) != "hook")
+	return lines + (resp.get("lines", []) as Array).filter(of_hook)
 
 
 ## The plain greeting in whole sentences (TalkWords). One that knows who he is (by name, by his standing) or is meant coldly stays.
@@ -507,6 +531,7 @@ func _greeting(ctx: Dictionary, greets: Array, again: bool) -> Array:
 		return greets
 	var from := TalkWords.greeting(ctx, bool((ctx["svc"] as Object).call(&"is_first_meeting", pid, int(ctx["npc"]))), again)
 	var w := g.duplicate()
+	w.erase("regard")                # (the words are not about his standing any more)
 	w["text"] = _next(ctx, String(from[0]), from[1])
 	return [w]
 
@@ -918,7 +943,7 @@ func _read_log(ctx: Dictionary) -> void:
 
 func _of(slot: int) -> Dictionary:
 	if not _slots.has(slot):
-		_slots[slot] = {"names": {}, "asked": {}, "said": {}, "kept": {}, "turn": {}, "log": {}, "tries": {}, "lately": [], "seq": 0, "today": -1}
+		_slots[slot] = {"names": {}, "asked": {}, "said": {}, "kept": {}, "turn": {}, "log": {}, "tries": {}, "stood": {}, "lately": [], "seq": 0, "today": -1}
 	return _slots[slot]
 
 
@@ -978,7 +1003,7 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	if int(dd.get("schema_version", 0)) != SCHEMA_VERSION:
 		return {"ok": false, "error": "PLYR[%d].talk_menu: bad schema" % si}
 	var me := _of(si)
-	for k: String in ["names", "asked", "said", "kept", "turn", "log", "tries"]:
+	for k: String in ["names", "asked", "said", "kept", "turn", "log", "tries", "stood"]:
 		if dd.get(k) is Dictionary:
 			me[k] = _ints(dd[k])
 	if dd.get("lately") is Array:
