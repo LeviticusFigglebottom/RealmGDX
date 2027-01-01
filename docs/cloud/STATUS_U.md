@@ -3,6 +3,13 @@
 ## 1 January, 08:52 UTC: new U session (this one counts; kept true)
 **Started on the lead's letter "Your next piece, one each".** Every matter of mine that asks something of him (rumours, killings, the quarrel, the siege) against the one standard: a table first, then the cures, worst first. Branch `claude/cloud-u-measure` = `cloud-u-after` ffddd3ab52 with `cloud-z-p4` ea4e952d26 merged in (one clash, `road_life.gd` `_hear`: both sides kept). `cloud-u-after` and `cloud-u-fear` stay READY as they are, nothing new goes into them. If an older U session still runs, it yields to this one.
 
+**What stands now, `claude/cloud-u-measure` bb2dc9b09a (NOT READY yet: the suites run again on the merge with `cloud-z-p4` 6cde182ce1).** The table, worst first: `u/TASKS_U.md`, second part. The page: `docs/cloud/u/SIEGE_ASKED.md` on the branch.
+1. **The siege, by far the worst.** Nobody asked him; the town's answers lay on a card at the enemy's banner; no reason, no day; its beginning and a fight's end were told twice, grain and a truce three times; one sentence at the end for whoever fought and whoever slept. Now the serjeant at the town's works asks, with the Chronicle's reason, why him, and the days left; the journal has size and day (`set_task`); every event is told once; the serjeant thanks him by what he did. `test_siege_asked` 10/10 with planted faults, `test_siege_asked_live` 13/13 by keys from New Journey.
+2. **A killing in a hamlet:** where the word goes was said three times; now the oldest says it once, with the day. `test_land_horn` 14/14. Whoever sees the blood on him lets fall that water takes it. `test_land_traces` 9/9.
+3. **The plot:** one true sentence says why they come to him. `test_plot_join` 30/30.
+
+Rumours and the service needed nothing more. "The quarrel" I read as the quarrel over the realm's seat (the plot); the guilds' quarrel is MQ's and PR's. **Found on the way:** `test_siege_seen` read the card's row number ("3. Buy ...") as the price, and was red in SS5 and SS7 by it; mended in its parent `test_w_far_haggle_live`, `test_siege_seen` 14/14. **Not done by mouse:** the launcher's headless window is two pixels wide, so rows are picked by their number keys.
+
 ## 1 January, 06:56 UTC: READY, two branches for the batch after the one next build (this section counts)
 Session of 00:55 UTC. Linux, headless; **no picture was looked at, nothing ran on Windows or a card.** No `chronicle/`, `gdx/` or DLL change.
 
