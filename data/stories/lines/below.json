@@ -229,7 +229,7 @@
     "sealed": {
       "title": "Sealed Again",
       "text": "You come up with lime on your hands and {elder}'s shawl over your arm. {elder} went down past you singing, the old song, and the stones went in after. {gravedigger} filled the arch with earth and charged nobody for it.",
-      "later": "A year on, the barrow is a green mound with a bench beside it. Children are told not to sit there, so they do. The ground is cold in winter now, the way ground should be.",
+      "later": "A year on, the barrow is a green mound with a bench beside it. Children are told not to sit there, so they do. The ground is cold in winter now, the way ground should be.", "later_short": "The barrow is a green mound with a bench beside it.",
       "after": {"at": "barrow", "who": "gravedigger", "title": "Cold Ground",
         "body": "{gravedigger} is sitting on the mound, eating lunch. \"Ground's cold. First time in my life the ground here's been cold.\" A crust goes to a crow. \"I keep listening for the singing. It stopped the third night. I'd got to like it.\" A long chew. \"I've dug one for {elder}, up in the good corner. Nothing to put in it. But somebody ought to have a stone with a name on.\""},
       "town": ["I keep going to ask {elder} things. I got as far as the door today.", "You were down there with {elder} at the end. Was it dark? No. Tell me it wasn't."],
@@ -246,7 +246,7 @@
     "bargained": {
       "title": "The Bargain Kept",
       "text": "You say the founders' words in a room that answers. Something agrees. On the climb back the air is warm and smells of bread, and you do not look behind you.",
-      "later": "The harvest after was the best in memory, and the one after that. Nobody in {home} gives thanks aloud. Somebody leaves a plate at the stair each night, and each morning it is clean. In a lifetime, someone will have to go down. {home} has stopped asking who.",
+      "later": "The harvest after was the best in memory, and the one after that. Nobody in {home} gives thanks aloud. Somebody leaves a plate at the stair each night, and each morning it is clean. In a lifetime, someone will have to go down. {home} has stopped asking who.", "later_short": "The harvest was the best {home} can remember.",
       "after": {"at": "green", "who": "elder", "title": "The Beans Are Up",
         "body": "{elder} will not quite meet your eye. \"Beans are up. Seven days. I only planted them to give my hands something to do.\" They are knee high and very green. \"I ate one. Best thing I ever tasted, and I went and was sick behind the wall.\" The old hands fold. \"You did what they did. I'm not blaming. I'd only like to know who goes next. I'd like it not to be a child.\""},
       "town": ["It was my turn to put the plate out last night. I didn't look. You don't look.", "Isn't bread cheap? Everybody says so. And then they stop talking."],
@@ -264,7 +264,7 @@
     "destroyed": {
       "title": "Burned Out",
       "text": "The fire takes the chair and the thing in it, the grey mould and the founders' names. It takes {scholar} too, who would not leave the last unread wall. 'Go, I've nearly got it,' is the last thing you hear. You never learn what it said.",
-      "later": "A year on, the barrow is a black hole that does not breathe. {gravedigger} dug a grave for {scholar} with nothing in it, and for once a grave stays empty the way it should. Some nights that still feels like losing.",
+      "later": "A year on, the barrow is a black hole that does not breathe. {gravedigger} dug a grave for {scholar} with nothing in it, and for once a grave stays empty the way it should. Some nights that still feels like losing.", "later_short": "{gravedigger} dug an empty grave for {scholar}.",
       "after": {"at": "cottage", "who": "gravedigger", "title": "A Box of Things",
         "body": "{gravedigger} has a box. \"{scholar}'s things. No kin, so they came to me. Everything comes to me.\" Ink bottles, one good glove, a stack of pages. \"Last page is about you. 'I asked for someone brave, or someone who could fake it. I don't believe this one knows the difference.'\" The lid goes back on, gently. \"I can't put that in the ground. You have it.\""},
       "town": ["You could smell the barrow burning from here. Three days. {scholar} still had my ladder.", "The bottom step's dry. First time in my life. It cost enough."],
@@ -282,7 +282,7 @@
     "opened": {
       "title": "The Seam",
       "text": "{miner}'s crew break the seam open a week later, singing. Silver comes up the stair by the barrowload. So does the warm air, and the breathing, which nobody mentions. Your share is in your purse before you have washed.",
-      "later": "A year on, {home} has new roofs, dear bread, and a watch at the stair paid double. Twice something came up. Twice it was put back. The third time, the watch says, it asked for {miner} by name.",
+      "later": "A year on, {home} has new roofs, dear bread, and a watch at the stair paid double. Twice something came up. Twice it was put back. The third time, the watch says, it asked for {miner} by name.", "later_short": "Twice something came up the stair and was put back.",
       "after": {"at": "barrow", "who": "miner", "title": "The Tenth Barrow",
         "body": "{miner} has new boots and has not slept. \"Nine barrows of silver. Nine! In a week!\" Too loud. Then not loud at all. \"My cousin went down for the tenth, and came up by himself in the morning. Says he's well. Says it ever so nicely. He never said a nice thing in his life.\" The boots shift. \"You stood down there. You felt it breathe. Tell me that was the wind.\""},
       "town": ["Silver coming down the lane by the barrowload, and a loaf costs more than it did. You explain it. You opened it.", "The stair-watch are on double pay. I asked one what for. He asked if I'd seen the weather."],
@@ -300,7 +300,7 @@
     "forgotten": {
       "title": "Left in the Dark",
       "text": "You board it up and walk away. So does everybody else. By the next market day people speak of the barrow the way they speak of debts: not at table.",
-      "later": "A year on, every door in {home} has two bolts and nobody says why. Children dare each other to touch the arch. The bottom step of {stair} is wet every morning. Something down there counts the days. Nobody up here does.",
+      "later": "A year on, every door in {home} has two bolts and nobody says why. Children dare each other to touch the arch. The bottom step of {stair} is wet every morning. Something down there counts the days. Nobody up here does.", "later_short": "Every door in {home} has two bolts now.",
       "after": {"at": "fountain", "who": "scholar", "title": "Four Steps",
         "body": "{scholar} sees you coming and shuts the book. \"I've stopped. You'll be glad. Everyone's very glad.\" The ink has been scrubbed off, nearly. \"It's four steps now. The wet. It was one, when I first asked you.\" A nod, quite polite. \"I'm not angry. I only count them. Somebody ought to know the number.\""},
       "town": ["We don't talk about the barrow. You of all people know that.", "I've put a second bolt on. It's for the draught."],

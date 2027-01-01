@@ -197,7 +197,7 @@
     "reckoned": {
       "title": "Paid in full",
       "text": "The coin goes, and with it the last thread to the old life. {hunter} rides out on the river road. {tie} pays you back a copper at a time for the rest of the year, and you let them.",
-      "later": "A year on, nobody remembers the stranger. {tie} still leaves a copper on your table every market day, long after the sum is paid.",
+      "later": "A year on, nobody remembers the stranger. {tie} still leaves a copper on your table every market day, long after the sum is paid.", "later_short": "{tie} still leaves you a copper every market day.",
       "after": {"at": "flagon", "who": "tie", "title": "That's One",
         "body": "{tie} puts one copper on the bench between you, squarely, like a game piece. \"That's one.\" A grin, a bit shaky. \"I went by the bridge this morning and nobody was on it. I stood there like a fool, looking at nobody.\" The copper is pushed an inch closer. \"I'll be at this all year. You could tell me to stop.\" And then, quickly: \"Don't.\""},
       "town": ["Somebody's paid off a great big debt, I heard. Can't think who. You look lighter.", "{tie}'s been taking extra work. Won't say what for. Whistles, though."],
@@ -207,7 +207,7 @@
     "named": {
       "title": "Both names",
       "text": "You have said it: who you were, what was put on you, what you did about it. There is a silence. Then old {elder} starts clapping, slowly, and does not stop until others join.",
-      "later": "A year on, children in {home} play a game where one of them says a secret name and the others have to guess the true one. Your old name has become a joke you are in on.",
+      "later": "A year on, children in {home} play a game where one of them says a secret name and the others have to guess the true one. Your old name has become a joke you are in on.", "later_short": "Children in {home} play at guessing secret names.",
       "after": {"at": "fountain", "who": "elder", "title": "I've Put In a Dog",
         "body": "{elder} is holding court at the fountain, telling your story wrong. \"And then there were six of them, with axes...\" A wink at you. \"It was a bit dull, the way you told it. I've put in a dog.\" The children want to know what the dog was called. {elder} looks round at you, all innocence. \"Go on. They've got both your names now. You may as well give them the dog's.\""},
       "town": ["Which name do you want? I can do either. I've been practising the other one.", "My youngest has told the whole lane her secret name. It's Turnip. That's your doing."],
@@ -219,7 +219,7 @@
     "buried": {
       "title": "Buried",
       "text": "The name goes back in the ground. {tie} keeps it. {elder} will die with it. {reeve} keeps a drawer with a lock, and nods to you in the street with a little too much warmth.",
-      "later": "A year on, {reeve} still sends for you now and then, for small favours. You always go.",
+      "later": "A year on, {reeve} still sends for you now and then, for small favours. You always go.", "later_short": "{reeve} still sends for you, and you always go.",
       "after": {"at": "hall", "who": "reeve", "title": "A Small Thing",
         "body": "{reeve} is glad to see you. That is the trouble. \"A small thing. There's a family behind on the tithe, and they'd open the door to you.\" A drawer is nudged shut with one knee; it was already shut. \"I wouldn't ask, only we understand each other. I do like that, don't you? Having somebody one needn't explain things to.\""},
       "town": ["You and {reeve} are very friendly these days. That's nice. Is it nice?", "Did that stranger ever find who they were after? Funny. Nobody told me."],
@@ -229,7 +229,7 @@
     "betrayed": {
       "title": "A name for a name",
       "text": "{tie} crosses the bridge and does not come back. {hunter} nods once, as if to a colleague. Your slate is clean. You will not find a soul in {home} who says it was right, and you will not find many who would have done better.",
-      "later": "A year on, {tie}'s girl works at the mill. She is polite to you. She has been told her parent went south for work.",
+      "later": "A year on, {tie}'s girl works at the mill. She is polite to you. She has been told her parent went south for work.", "later_short": "{tie}'s girl works at the mill now.",
       "after": {"at": "cottage", "who": "elder", "title": "The Room Upstairs",
         "body": "{elder} is clearing out {tie}'s room, because nobody else would. \"There was a loaf on the table. One bite out of it.\" A blanket is folded, and folded again. \"And this. It has your name on.\" A small parcel, and in it a whistle, badly carved, with a good deal of trouble taken. \"For your birthday, I'd say. That's not for weeks yet.\" {elder} doesn't look up. \"Take it, will you? I don't want it in my house.\""},
       "town": ["{tie} went south for work, the girl says. I said yes. What else do you say?", "You walked out over that bridge with {tie}, and you walked back. I was doing the hedge. I'm only saying I saw."],
@@ -240,7 +240,7 @@
     "answered": {
       "title": "Answered",
       "text": "You stand in the realm hall while {reeve} reads the paper aloud. A fine, a season of sideways looks, a debt worked off with your own hands. It is the first time in years you have slept without listening for the door.",
-      "later": "A year on, people say you are the most honest soul in {home}, mostly as a joke, and you let them.",
+      "later": "A year on, people say you are the most honest soul in {home}, mostly as a joke, and you let them.", "later_short": "Folk in {home} call you honest, mostly as a joke.",
       "after": {"at": "hall", "who": "reeve", "title": "Half Done",
         "body": "{reeve} has your name in the book with a line half through it. \"Fourteen days' work owed, seven done. I've had people do less and complain more.\" The pen is put down. \"I read your paper out to the whole hall. I've been thinking since what mine would say.\" A long silence, for a reeve. \"The well rope wants mending tomorrow. There's bread if you're early. I'd be glad of the company, as it happens.\""},
       "town": ["I was in the hall when {reeve} read it out. I'd have died. You just stood there.", "That's a decent bit of fence you've put up. What was it you'd done, again?"],
@@ -250,7 +250,7 @@
     "gone": {
       "title": "Gone again",
       "text": "You leave {home} by the south road, the way you came into the old life. Behind you, the town tells it four ways by morning, and in every one of them you are braver than you were.",
-      "later": "A year on, there is a story at the Flagon about the one who vanished. It is not a true story. It is a good one.",
+      "later": "A year on, there is a story at the Flagon about the one who vanished. It is not a true story. It is a good one.", "later_short": "The Flagon has a story about the one who vanished.",
       "after": {"at": "south_road", "who": "tie", "title": "Socks",
         "body": "{tie} is on the south road with a bundle, out of breath. \"Everyone said you'd gone by the river. I said the south road, because I know you.\" The bundle is bread, and socks. \"I'm not asking you back. I'm only not having you go without socks.\" You both look at the road for a while. \"They've got you fighting six men, at the Flagon. You'd like it. You win.\""},
       "town": ["I thought you'd gone! It's a much better story if you've gone.", "You're meant to have fought six men. Couldn't you stay away till it's settled down?"],
@@ -261,7 +261,7 @@
       "gone": ["tie"],
       "title": "Unsaid",
       "text": "{tie} is dead, and the truth about the debt went with them. {hunter} hears of it, shrugs, and leaves town: there is nobody left to collect from who would know what they owe.",
-      "later": "A year on, you still sometimes catch yourself turning to tell {tie} something.",
+      "later": "A year on, you still sometimes catch yourself turning to tell {tie} something.", "later_short": "You still sometimes turn to tell {tie} something.",
       "after": {"at": "cottage", "who": "elder", "title": "Twenty Years",
         "body": "{elder} has put a candle in the window for {tie}, and has let it burn down. \"That stranger asked me where the grave was, before going. Stood by it a good while, hat off.\" A hand wipes the sill. \"Did {tie} ever tell you what it was about? No. Nor me. It was on the tip of my tongue to ask for twenty years.\" The stub is pinched out. \"Ask people things, {you}. That's all I've got for you. Ask them.\""},
       "town": ["I'm sorry about {tie}. There was something you were meant to be told, you know. It kept being tomorrow.", "That stranger stood at the grave with no hat on. You don't expect manners."],
