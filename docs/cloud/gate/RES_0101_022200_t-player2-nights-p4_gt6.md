@@ -1,6 +1,6 @@
 # Result 0101_022200_t-player2-nights-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-t-as-player-p4 @ eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6: suites test_n_evening_e2e, test_n_family_e2e, 02:23 UTC. **What is not named here is free.**
 
@@ -12,6 +12,7 @@ test_n_evening_e2e: green on eb1142ca.
 |---|---|---|---|---|---|
 | test_n_evening_e2e | eb1142ca | pass | 492 | 5.7 | 0 |
 | test_n_family_e2e | eb1142ca | **FAIL** rc=10 | 437 | 6.6 | 0 |
+| test_n_family_e2e (base) | fab4e31a | pass | 446 | 6.3 | 0 |
 
 **test_n_family_e2e** @ eb1142ca (rc=10, 437 s)
 ```
