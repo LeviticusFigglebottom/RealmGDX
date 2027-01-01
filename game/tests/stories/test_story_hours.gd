@@ -22,6 +22,7 @@ extends SceneTree
 ##        the Flagon she never came): her word goes before who asks, after whoever he has agreed to meet, and then the asker stands there
 ##   SH10 a matter begun and ended on one card (Eleven Names, burned) stands settled in the journal, which knew nothing of it; what
 ##        ended without him, after his "not today", does not
+##   SH11 a short story that comes a second time has a page of its own in the journal, and is the goal again; the settled one stays
 ##   godot --headless --path game --script res://tests/stories/test_story_hours.gd   (exit = failures)
 
 const HOST := preload("res://tests/stories/story_bot_host.gd")
@@ -389,6 +390,27 @@ func _run() -> void:
 	vs._tell(host, a, 0)
 	_gate("SH10", unheard == "" and String(burnt.get("ending", "")) == "ash" and in_journal.call("eleven_names") == "completed" and in_journal.call("one_street") == "",
 		"what he ended with his first answer is in his journal", [unheard, burnt, in_journal.call("eleven_names"), in_journal.call("one_street")])
+
+	# ---- SH11 the same one again, two months on
+	a.runs(0).clear()
+	var pages := func() -> Dictionary: return (s.quest_log.ensure_slot(0) as Dictionary).get("accepted", {})
+	_put(a, snap, "one_street", "flour")
+	vs._tell(host, a, 0)
+	var begun := String((pages.call() as Dictionary).get("story:one_street", {}).get("status", ""))
+	a.runs(0).clear()
+	_put(a, snap, "one_street", "flour").merge({"state": "done", "ending": "thin", "ended": a.day, "history": [[a.day, "flour", "later"]]}, true)
+	vs._tell(host, a, 0)
+	var closed := String((pages.call() as Dictionary).get("story:one_street", {}).get("status", ""))
+	a.runs(0).clear()
+	_put(a, snap, "one_street", "flour")
+	vs._tell(host, a, 0)
+	vs._tell(host, a, 0)
+	var all: Dictionary = pages.call()
+	var own: Array = all.keys().filter(func(k: String) -> bool: return k.begins_with("story:one_street"))
+	var again: Dictionary = all.get("story:one_street", {})
+	_gate("SH11", begun == "active" and closed == "completed" and own.size() == 2 and String(again.get("status", "")) == "active" and String(again.get("objective", "")) != ""
+		and own.all(func(k: String) -> bool: return String(all[k]["quest_id"]) == k) and own.any(func(k: String) -> bool: return String(all[k]["status"]) == "completed"),
+		"a story that comes again has its own page, and the settled one keeps its place", [begun, closed, own, again.get("status"), again.get("objective")])
 	host.queue_free()
 	_end(s)
 

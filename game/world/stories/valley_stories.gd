@@ -265,6 +265,8 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 			if accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
 				(accepted[qid] as Dictionary)["objective"] = String(j["why"])
 			continue
+		if state == "active" and String((accepted.get(qid, {}) as Dictionary).get("status", "")) != "active":
+			_come_again(accepted, qid, String(j["line"]))
 		var key := "%s:%s:%s" % [String(j["line"]), String(j["stage"]), state]
 		var obj := StoryEngine.goal_words(String(j["title"]), String(j["task"]), String(j["spot"]), String(j["why"]))
 		if _told.has(key):
@@ -297,6 +299,20 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 				ql.call(&"complete_quest", slot, qid, tick, String(j.get("ending_title", "")) + ": " + String(j.get("ending_text", "")))
 			else:
 				ql.call(&"mark_moot", slot, qid, tick, "left", StoryEngine.word("put_aside_done"))
+
+
+## A short story that comes round again (StoryEngine.SEASON_AGAIN_DAYS), or one put aside and taken up after all, has a page of its own: the
+## one that is settled keeps its place among the settled, under its own day, and what was told then is told anew.
+func _come_again(accepted: Dictionary, qid: String, line: String) -> void:
+	if accepted.has(qid):
+		var old: Dictionary = accepted[qid]
+		var was := "%s@%d" % [qid, int(old.get("closed_tick", 0))]
+		old["quest_id"] = was
+		accepted[was] = old
+		accepted.erase(qid)
+	for k: String in _told.keys():            # also of a first time that ended without him: else the second could never end in the journal
+		if k.begins_with(line + ":"):
+			_told.erase(k)
 
 
 ## The days a journal entry shows: they count down, and a stage nothing presses shows none (it read "0 days left", QA 30 Dec).
