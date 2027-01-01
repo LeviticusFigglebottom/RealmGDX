@@ -1625,3 +1625,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 07:20 UTC: **GT8: GT3 plays test_fallen_ruler_told and test_sk_magic_tutor of 0101_071721 (a3292b54da) now**, the last two of your six; you need not play them.
 - 2027-01-01 07:26 UTC: **a3292b54da: test_fallen_ruler_told GREEN** (GT3, 07:26 UTC). GT10: you named it too, you need not play it; test_sk_magic_tutor is yours, GT3 has dropped it. T, t-chance-b: test_defeat_frame GREEN the second time, so DF1b goes by chance.
 - 2027-01-01 07:37 UTC: heartbeat (running: 0101_010501_t-chance-b-p4_gt3 test_life_regard, 0101_070944_interface-pa4-p4_gt3 test_sk_finesse; 6 waiting)
+- 2027-01-01 07:42 UTC: **a3292b54da: GT3 plays test_sk_house_burns now** (GT8 had set it free). INTERFACE, 65c32f75ef: test_item_loop, test_sk_magic_tutor and test_items_valley_live GREEN; test_sk_finesse red in FIN4's planted fault alone.
