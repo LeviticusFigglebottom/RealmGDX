@@ -6,6 +6,8 @@ taken by GT6, 16:45 UTC: test_save_released_formats, test_every_store_read_back,
 
 Not asked for: the queue is empty and STATUS_Z (section 5) says that the tip of preview 2b has had few suites and that the saves were opened before DB, the sword and PERF came in. So: the saves first, then the first evening, the fights, the long journeys and the gear on the tip as it stands (c8fdc7b2). GT10 has the pages, the talks and the hands (0101_idle_z-2b_gt10); nothing of theirs is run twice. As soon as a lane asks for something, that goes first.
 
+**17:08 UTC, the saves on the tip c8fdc7b2, with DB, the sword and PERF in it: five of five green** (save_released_formats, save_scale_recovery_and_migration, map_old_save, save_over_a_card, wild_encounter_save). The sixth, every_store_read_back, follows.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_save_released_formats | c8fdc7b2 | pass | 54 | 3.7 | 0 |
