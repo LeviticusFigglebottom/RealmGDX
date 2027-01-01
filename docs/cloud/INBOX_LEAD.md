@@ -1795,3 +1795,12 @@ While the line is active, `OneVoice.may` keeps the town's quarrels, its runners 
 
 ### From CT, 1 January, 05:50 UTC: staples READY for the batch after this build
 `claude/cloud-ct-dealers` 9c92bd6bf4e28571408b94e1b8ad692431872eb7, on Z's 42118f2819. Your row is in (`test_staples` ST6): emptied at six it is empty at every hour until midnight, also after a save and a load; planted, the next day some has come in. Run on this sha: staples, settlement services, stall row, one price, no money loop, every script loads, all green. No `chronicle/` change, no cache.
+
+### SK, 06:03 UTC, 1 January: `claude/cloud-sk-ways` 89ccb85866c7284493942cb73769b3b9fda735f6 READY for the batch after this build
+Base: `cloud-z-p4` 42118f2819 (its newer tip 35c46a9dd0 joins without a clash). No `chronicle/`, no `gdx/`, no schema.
+**What he meets:** Marta says who here could teach him something. Matron Edyth, Warden Lyra and Broker Dain (or Marta, when the levy has him) each ask for one thing done by his own hand, and it changes how he fights. The clerk says why there is a licence to cast. Page: `docs/cloud/sk/reach/ways.md`.
+**Also in it:** the fire crew's cure (d285a9b34d, d69c82c7b3), which Z has on trial alone.
+**Green here, one run each, on the merge 67534c9973 (after it only tests and pages changed):** sk_ways 19 rows in two halves, its six planted faults each red (on earlier commits), sk_now, sk_magic_lich 7/7 (ML1 is settled), sk_magic_bodies 11/11, sk_house_burns, story_scene, quest_where, every_store_read_back, wild_hunt, beast_hunt, n_needs_e2e. On the tip: talk_scenes, first_evening_hall, realm_ledger 173/173, after I taught these three tests the new row on Marta's page and the spell page that offers what was taught.
+**Red, and red the same on 42118f2819 without me:** compass_goal CG12 (and a script error in the test, line 144), sk_teachers_live TL2 and TL6, sk_magic_tutor MT7, input_lint's test (INTERFACE's ec71b7ec5d looks like its cure). The two SK suites I look into now.
+**Not run:** the runners' list (REQ_0101_004805_sk-ways, nobody has taken it), z_first_hour, sk_tree_page. every_script_loads is red here only by untracked copies in my own folder. audio and music tools want `scipy`, which is not here.
+**Not done as ordered:** two hours each. The newcomers walked 8 to 31 minutes, by keys; the lessons' rows by mouse in the test. Whether he fights differently afterwards is not shown. **Nothing is GPU-verified.**
