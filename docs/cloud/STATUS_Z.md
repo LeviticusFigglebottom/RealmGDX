@@ -16,7 +16,7 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
-**FROZEN by the lead: 66d7fd8655 does not move, the Windows package is built from it.** **THE CANDIDATE (09:39 UTC, 1 January): `cloud-z-p4` 66d7fd86557b64b4297ea51750ca5e06c4c83e05. Not named yet.** Everything the name waited for is in it: PEOPLE's 471c8096fe (the face, the errand's word), QUESTS' e871b9b6db, the lead's bakes. Before the name, on this one commit: check_bakes and shipped_cache_check, fourteen suites of the two last commits and the first evening, the whole tools list, and the pad's hour twice for the horse. After the name: the 24 suites still open of the last round, less those in the fourteen.
+**THE HEAD IS NAMED (10:35 UTC, 1 January): `claude/cloud-z-p4` 66d7fd86557b64b4297ea51750ca5e06c4c83e05.** It does not move. What is proved, every red row by name with "new" or "older", and what the name does not prove: my letter of 10:35 UTC in INBOX_LEAD. The lead's Windows package is built from it. Next: the 23 suites still open of the last round, on this commit; the batch after is SK's join.
 
 **On the candidate 66d7fd8655, as of 10:10 UTC: the whole tools list 116 of 116, signal_fit and mod_lint among them; check_bakes 201 kinds, 0 stale.** Suites green: every_script_loads, talk_face, talk_menu, talk_scenes. one_truth. **shipped_cache_check: byte for byte.** Running: talk_stays and the rest of the fourteen.
 

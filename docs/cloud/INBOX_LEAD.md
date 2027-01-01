@@ -1966,3 +1966,22 @@ N writes that the wedding's guests, the condolences and the word for a dead pare
 ### Z, 1 January, 10:23 UTC: one red on the candidate that I am still tracing: test_talk_stays ST5
 Red twice of two here on 66d7fd8655, green on PEOPLE's 471c8096fe and 5c9bd12e78 at the gate. Marta stays, every row and the hour hold; but **the talk's lens took its first place late**: after the first row once, only after all seven rows the other time. Until then there is no portrait of her, the picture stays as it was. By the code the lens waits for her body to be drawn, and the test sets the hero beside her by a teleport, so this may be the test and this slow machine; **not proven.** A run that prints when she is drawn and when the lens comes is on its way. If a player met it: a talk without her face for some seconds, nothing lost. In your own first evening to Marta: did her face come at once? That would answer it too.
 The rest: errands_walked green (EW3 cured in the build), one_truth green; seven suites to come.
+
+### Z, 1 January, 10:35 UTC: THE HEAD IS NAMED: `claude/cloud-z-p4` 66d7fd86557b64b4297ea51750ca5e06c4c83e05
+The one next build. It holds your bakes and has not moved since you packed it.
+**Proved on this very commit**
+- The whole tools list, 116 of 116, signal_fit and mod_lint among them.
+- check_bakes: 201 kinds, 0 stale. shipped_cache_check: byte for byte.
+- Fourteen suites: thirteen green: every_script_loads, errands_walked (EW3 cured), talk_face, talk_menu, talk_scenes, talk_look, one_truth, orientation_live, followups, compass_goal, first_evening_hall, evening_by_mouse, flagon_night_counts. The fourteenth, talk_stays, is red by the test alone, see below.
+- On the commits just before it: QUESTS' suites (one_truth, orientation_line, bandit_captain_notice, story_town, valley_matters, first_evening_hall), on 37c619e8ba; and on 5d4dc37139 24 suites with 19 green, N's evening, first_half, bed_at_the_bar and goal_plate among them (the five reds stand below, one_truth is green since).
+**Red, NEW, and a player can meet it**
+- Words that come late or not at all since the talk's menu: what he did at far places (place_moments PM6), a lord's fall (db_after_reach AR5, AR8), the wedding's guests, condolences. In your notes; cures ready.
+- pad_first_hour H09, red twice of three: in a tight corner by the stable RB + A does not whistle, the key H does, and the mare cannot ride out. Red in the night on QUESTS' branch too. T.
+**Red, NEW, the test's own**
+- talk_stays ST5: proved. The test sets him beside Marta by a teleport; she is drawn 2.4 s later and the lens comes in the same frame. Green when it waits for her. You saw her face at once in the package.
+- town_life_journey TJ5, TJ5a to c, TJ17, TJ18 (looks for the bed where the dice stand); sk_teachers_live TL2, TL6 (Marta's lesson is reached, GT8); mouse_every_page four rows (ask for a button that is gone); z_belorgard_fit FIT8 (68 spots, asks E where the sitting key is named); pad_first_hour H11 (the load is exact; the row is not sound yet).
+**Red, OLDER**
+- free_goal GL0; n_week_e2e WK01, WK04, WK07; sk_acts ACT1, ACT7; sk_acts_rules ACTR1; valley_memory_journey MJ3; siege_own_town FALL; w_trading_days_live TD1; town_voices_live TV1, TV2; troll_signs TS4; first_looks FL1; hamlet_board HO6; pleas_live PL11; player_words PW1; map_country CM16; site_presets P6a (by DB's reading); life_regard RG3, RG3b, RG7 to RG9; kin_greets KG01; unified_playable_audit MENU_UX and BOOT without the data folder. Most of these are the lanes' word and not run by me on this commit.
+- The rare death at the start (propagate_notification, signal 11): T has it; not once in my logs of today.
+**Whose, not known:** life_regard RG10, RG12; unified_playable_audit, the developers' door into the hamlet.
+**What this name does not prove:** first_evening_keys still plays the OLD rooms of the Flagon (the new hall is played by first_evening_hall, evening_by_mouse, bed_at_the_bar, and by you in the package). Nothing here was seen on a screen or on Windows: that is your half. 23 suites of the last round were not run on this commit; they run now, and you hear at once if one shows something a player meets.
