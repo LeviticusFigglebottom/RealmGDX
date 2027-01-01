@@ -29,6 +29,7 @@ var _tmp_root := ""
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
+	as_before()                          # this suite is about the room behind the door
 	call_deferred(&"_run")
 
 
@@ -73,14 +74,23 @@ static func _rm_tree(path: String) -> void:
 	DirAccess.remove_absolute(path)
 
 
-## The rooms these shared journeys begin with. They were written for the room behind the Flagon's door, which every journey of a
-## released build still has, and hold it; a test of the hall in the town asks for the newer ones here before it begins.
-static var rooms := RoomsSwitch.OLD
+## A shared journey begins as a player's does: the Flagon as the town's own hall with its upper floor, and one word at its door until Marta
+## has welcomed him. A test of the room behind the door, which journeys begun before the hall still have, says so before it begins:
+## as_before(). (They all had the old room, and no suite but five saw the hall a player gets: the lead, 1 January.) For a comparison by
+## hand on the same tree: REALM_TEST_AS_BEFORE=1 begins every shared journey the old way.
+static var rooms := RoomsSwitch.OLD if OS.get_environment("REALM_TEST_AS_BEFORE") == "1" else RoomsSwitch.NEW_JOURNEYS
+static var one_verb := OS.get_environment("REALM_TEST_AS_BEFORE") != "1"
+
+
+## The shared journeys of this test begin with the room behind the Flagon's door, and ask for a bed on their first afternoon.
+static func as_before() -> void:
+	rooms = RoomsSwitch.OLD
+	one_verb = false
 
 
 static func make_launcher(tree: SceneTree, tmp_root: String, tag: String) -> RealmLauncher:
 	RoomsSwitch.new_journeys = rooms
-	FlagonDoor.one_verb = false      # these journeys ask for a room on their first afternoon (FlagonDoor.one_verb says why)
+	FlagonDoor.one_verb = one_verb
 	var saves := tmp_root.path_join(tag + "_saves")
 	var prefs := tmp_root.path_join(tag + "_prefs")
 	DirAccess.make_dir_recursive_absolute(saves)
