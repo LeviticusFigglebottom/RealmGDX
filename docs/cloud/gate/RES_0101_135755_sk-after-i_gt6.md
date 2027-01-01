@@ -1,6 +1,6 @@
-# Result 0101_135755_sk-after-i_gt6 (part, 2 to come, by GT6)
+# Result 0101_135755_sk-after-i_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_war_recall, test_gear_on_back, test_cloak_rider, test_siege_own_town, test_war_march, 14:00 UTC. **What is not named here is free.**
 
@@ -17,6 +17,7 @@ taken by GT6: suites test_war_recall, test_gear_on_back, test_cloak_rider, test_
 | test_cloak_rider [--fixed-fps 60] | 070e4a28 | pass | 44 | 3.7 | 0 |
 | test_siege_own_town | 070e4a28 | **FAIL** rc=1 | 464 | 5.8 | 0 |
 | test_war_march | 070e4a28 | **FAIL** rc=1 | 1208 | 5.7 | 0 |
+| test_war_march (with_my_two_cures) | 89d74a0f | pass | 476 | 5.7 | 0 |
 
 **test_siege_own_town** @ 070e4a28 (rc=1, 464 s)
 ```
