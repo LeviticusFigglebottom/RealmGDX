@@ -83,6 +83,7 @@ static func piece(spec: Dictionary, head: Dictionary) -> Dictionary:
 		band = "hold"
 	tier = clampi(tier, int(span[0]), int(span[1]))
 	var k := int((RealmRng.splitmix64(int(spec.get("seed", 0)) ^ 0x6D07) & 0x7fffffff) % KS)
+	k = (k + int(spec.get("another", 0))) % KS      # (RegionSites.plan_mouths: this face stands in the country twice already)
 	var row: Dictionary = table().get(row_key(eid, band, tier, k), {})
 	if row.is_empty():
 		return {}

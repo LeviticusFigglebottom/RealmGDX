@@ -494,6 +494,7 @@ static func plan_mouths(design: RegionDesign) -> Array:
 	var by_id := {}
 	for ps: Dictionary in design.plan.get("sites", []):
 		by_id[String(ps.get("id", ""))] = ps
+	var faces := {}                          # a mouth's face -> how many have it
 	var heads := SiteMouths.heads(design.plan, design.dungeon_roster) if not specs.is_empty() and not RegionSwitch.first(design.country_rev) else {}      # the first country keeps its arches
 	for spec: Dictionary in specs:
 		var ps: Dictionary = by_id.get(String(spec.id), {})
@@ -502,6 +503,12 @@ static func plan_mouths(design: RegionDesign) -> Array:
 		if bool(ps.get("in_body", false)):
 			spec = spec.merged({"in_body": true})
 		var piece := entrance_piece(spec, heads.get(String(spec.id), {}))
+		if design.country_rev >= RegionSwitch.TOWNED and piece.has("spec"):      # some forty mouths: no face more than twice
+			for k in range(1, SiteMouths.KS):
+				if int(faces.get(part_key(piece), 0)) < 2:
+					break
+				piece = entrance_piece(spec.merged({"another": k}), heads.get(String(spec.id), {}))
+			faces[part_key(piece)] = int(faces.get(part_key(piece), 0)) + 1
 		var site_c: Vector2 = (ps["pos"] as Vector2).snapped(Vector2(0.5, 0.5))
 		var best := _mouth_spot(design, site_c, piece)
 		if best.is_empty():
