@@ -27,6 +27,9 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_
 **A player meets it too, not only the test:** whoever takes over a ruler's life and declares war in his first hour is never told who will stand beside the enemy, and loses the one chance to call the heralds back. For X and W to settle: a war declared so shortly before the march marches on the morning after (chronicle, `war_march_tick`), or the envoys are told at the latest when the clock passes them by.
 **test_siege_town very likely the same** (declared@391 is 06:31; the battle, the siege and the word over the wall all fall on 20:00 of the same day, so no runner has time to come): its run on f6866677 follows.
 
+**test_siege_town is GREEN on f6866677 (502 s), so its three reds are this join's as well.** There the ruler wakes in the afternoon, a runner comes with the word of the battle, their host rings the town after one night, and their envoy sets out 46 m off and is heard. On 64174805 battle, siege and the word over the wall fall on one tick, and the envoy sets out 0 m off. It fits the early waking (declared 06:31, the same day's march), but that link is read from the times, not tried: to prove it, begin this journey at 15:00 (`start_hour`).
+**test_stairs_walked green on 64174805. This list is complete: 14 suites green, three red (told_in_play by the test, war_recall and siege_town by the join).**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_falls_rim | 64174805 | pass | 120 | 4.9 | 0 |
