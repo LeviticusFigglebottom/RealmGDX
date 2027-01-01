@@ -1,4 +1,4 @@
-# Result 0101_044939_interface-heard3-p4_gt8 (part, 1 to come, 22:42 UTC, by GT8)
+# Result 0101_044939_interface-heard3-p4_gt8 (FINAL, 22:44 UTC, by GT8)
 - branch: claude/prod-interface-p4@b322380b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_dg_works_e2e | **FAIL** | 1 | 214 | 0 | 3 |
 | test_every_script_loads | PASS | 0 | 134 | 0 | 0 |
 | test_keys_photo | **FAIL** | 1 | 157 | 0 | 0 |
+| test_n_wading_e2e | **FAIL** | 1 | 101 | 0 | 0 |
 | test_pack_dungeon_e2e | **FAIL** | 1 | 120 | 180 | 0 |
 | test_town_election_day | **FAIL** | 1 | 197 | 0 | 1 |
 | test_trade_window | PASS | 0 | 51 | 0 | 0 |
@@ -43,6 +44,21 @@ DG_WORKS_E2E_SUMMARY: passed=27 failed=11 total=38
   [FAIL] PH2 :: station: it frees the mouse, and then gives it back -- ["activity"], then []
   [FAIL] PH2 :: tales_gear: it frees the mouse, and then gives it back -- ["tales"], then []
 === test_keys_come_back, flagon, alone 1 of 2: 11 passed, 2 failed ===
+```
+
+**test_n_wading_e2e** (rc=1, 101 s)
+```
+  [FAIL] WD04 :: planted: with the old rule the boat has no words -- [@interact] Board your boat
+test_n_wading_e2e: 5 passed, 1 failed
+(tail)
+region settlement hamlet_3 "Fenothas" at (-540, 240): timber, cross round timber_yard, 114 buildings, clanfolk, mixed_forest
+  [PASS] WD01 :: alone in the pond the drink is offered and E drinks -- in water true, HUD '[@interact] Drink from the river (the water is not clean)', tick 52123140
+  [PASS] WD02 :: the sword laid down in the water: 'Take up', and E takes it -- drop true, HUD '[@interact] Take up steel arming sword', hand <RefCounted#-9223370375373512190>
+  [PASS] WD04 :: planted: with the old rule the drink takes the sword's words -- [@interact] Drink from the river (the water is not clean)
+  [PASS] WD03 :: in the water by his skiff: her words, and E boards her -- wet true, HUD '[@interact] Board your boat', aboard true
+  [FAIL] WD04 :: planted: with the old rule the boat has no words -- [@interact] Board your boat
+  [PASS] WD05 :: 0 script errors
+test_n_wading_e2e: 5 passed, 1 failed
 ```
 
 **test_pack_dungeon_e2e** (rc=1, 120 s)
