@@ -1,5 +1,5 @@
 # RES 1231_174211_dungeons-lords-p4_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 11:15 UTC. claude/prod-dungeons-trial-p4 141b356d2. **Taken by GT7, 17:45 UTC: lords2:--only=blight_source,day_keeper,bandit_captain,house_founder,smuggler_queen,goblin_warchief, --games=old,new,out1,out2, --style=dodge, --halls=5, lords2:--only=rat_king,den_mother,bog_hag,hive_queen,gaoler, --games=old,new,out1,out2, --style=dodge, --halls=5.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 11:16 UTC. claude/prod-dungeons-trial-p4 141b356d2. **Taken by GT7, 17:45 UTC: lords2:--only=blight_source,day_keeper,bandit_captain,house_founder,smuggler_queen,goblin_warchief, --games=old,new,out1,out2, --style=dodge, --halls=5, lords2:--only=rat_king,den_mother,bog_hag,hive_queen,gaoler, --games=old,new,out1,out2, --style=dodge, --halls=5.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 

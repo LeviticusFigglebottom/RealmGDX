@@ -1,5 +1,5 @@
 # RES 0101_105014_creatures-p4_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 11:15 UTC. claude/prod-creatures-doors-p4 beea18510. **Taken by GT7, 10:58 UTC: test_every_script_loads, test_foe_doors.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 11:16 UTC. claude/prod-creatures-doors-p4 beea18510. **Taken by GT7, 10:58 UTC: test_every_script_loads, test_foe_doors.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
