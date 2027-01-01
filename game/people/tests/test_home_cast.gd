@@ -87,8 +87,10 @@ func _names() -> void:
 					wrong.append([key, h])
 			_check(wrong.is_empty() and people.size() == keys and firsts.size() == keys, "HC3 %s %d: %d people, no name of the preset's, no two alike" % [c, seed, people.size()], [wrong, firsts.size()])
 			var kin: Array = (r["ties"] as Array).filter(func(t: Array) -> bool: return "kin" in t[4])
-			_check(kin.size() == 4 and kin.all(func(t: Array) -> bool: return people[t[0]]["family"] == people[t[1]]["family"]
-				and String(people[t[0]]["speaker"]).ends_with(String(people[t[0]]["family"]))), "HC3 %s %d: kin bear one name" % [c, seed], kin)
+			var one_name := true
+			for k: Array in kin:
+				one_name = one_name and people[k[0]]["family"] == people[k[1]]["family"] and String(people[k[0]]["speaker"]).ends_with(String(people[k[0]]["family"]))
+			_check(kin.size() == 4 and one_name, "HC3 %s %d: kin bear one name" % [c, seed], kin)
 			if seed == 7:
 				print("    ", people.values().map(func(h: Dictionary) -> String: return h["name"]))
 			_check(JSON.stringify(HomeCast.draw(seed, c, "Hallow")) == JSON.stringify(r), "HC4 %s %d: the same again" % [c, seed])
