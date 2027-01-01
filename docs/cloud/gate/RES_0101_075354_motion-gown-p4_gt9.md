@@ -6,6 +6,8 @@
 
 **test_cloak_falls: one fault, seen in both dresses, and an old one of the cloak lane:** CF7 at a walk (16.9 degrees, last link 1.8 more than the first, hem 121 mm). The same row was red with nearly the same figures on ff285d00 and on cloak5 and cloak9 (GT5, GT7), and green on batch 11 (968a66c2). So it does not come from the gown.
 
+**test_cloak_under_board: 53 green, 11 red (91a5118e: 50 and 14; 8977da1c: 44 and 20). Every red row is now a roll;** run, walk and standing are clean. Green since 91a5118e: CB2 kite with mail (run, and the roll back) and CB2 short woman (going back). The same nine CB1 rows of the rolls stay (heater, kite, round; ahead, back, left), and CB2 for the short woman rolling ahead and to the left (calf 11.2 and 27.5 cm through the cloth). The shield does give in the rolls now (up to 0.16 rad in the rows quoted below); on 91a5118e most of them said 0.00. By the quoted "as it was" figures the cloth before the shield got worse for the heater rolling ahead (201 cells, was 8).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_cloak_falls [--fixed-fps 60] | 83268718 | **FAIL** rc=1 | 62 | 3.8 | 0 |
