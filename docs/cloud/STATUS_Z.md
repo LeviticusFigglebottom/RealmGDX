@@ -1,8 +1,9 @@
 # STATUS Z (cloud lead Z: one tree out of the finished lanes)
 
-## Now (12:21 UTC, 1 January): two orders of the lead run side by side
-1. **The gate begins early** on SK's join (c3bf45a37f): my eighteen suites run one at a time. Green so far: every_script_loads, evening_by_mouse, bed_at_the_bar. Reds go to INBOX_SK as they come.
-2. **The game where it is not Belorgard:** `docs/cloud/z/REACH.md`, first edition, worst first. Branch `claude/cloud-z-p4-reach`, **NOT READY**: the arrival cured (since 16 December every new journey stood before the Flagon, whatever the page promised), the first line waits for whoever begins elsewhere, his first card names his own town. On it a walk (`tests/z/probe_reach.gd`) through a town and a village in six worlds and an existing life, running now, and a suite that stays (`test_reach_evening.gd`), not run yet.
+## Now (14:05 UTC, 1 January)
+1. **Preview 2b, `claude/cloud-z-p4-2b`, NOT NAMED YET:** the named head + my reach branch + Y's silent towns + CREATURES' ford + PEOPLE's ranks + DB's words on an emptied dungeon + WEAPONS' practice sword. Waits for CREATURES' arrows, by the lead's word; MQ's two small cures go in if they come first. First round green but for reds of the head itself; second round on 0b4ffe2bfa runs.
+2. **SK's join:** my eighteen suites on c3bf45a37f rest while 2b is proved. Green: every_script_loads, evening_by_mouse, bed_at_the_bar, compass_goal, talk_stays, followups, z_first_hour, first_evening_hall. Red, the tests': orientation_live (mended here, to run), mouse_every_page (T's four), pad_first_hour (INTERFACE 77eb6704e0 cures it).
+3. **REACH.md** (`docs/cloud/z/`): every owner has the rows; the walk through the other worlds goes on after 2b.
 
 ## 31 December, 19:28 UTC: BATCH 11 IS NAMED, `cloud-z-p4` IS OPEN (newest; it wins over everything below)
 ### NAMED, the base of the one next build: `claude/cloud-z-b11` **70c780f260292d66ab87395c84283e027ca4ab6c**
@@ -38,6 +39,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | **OLDER** | | | |
 | free_goal GL0 (six rows) | MQ | **the game, a player meets it:** whoever chose the open world was taken for guided another hour (`ValleyHamlets.guided`) | MQ's `cloud-mq-join` d99280f3e8; 33 rows green before the join, asked for on it; QUESTS has the same cure with one case more, green on f2cd6525 |
 | n_week_e2e WK01, WK04, WK07 | N | a week of plain work does not pay for itself. **A player meets it.** | N's `cloud-n-j13` ("a week of plain work pays again"); the week of mixed work still runs |
+| n_family_e2e, eleven rows (CHILD, DEATH, SAVE) | N | the same eleven on 66d7fd8655 and on preview 2b: in the bandits' camp the hero does not fall, and the heir's rows fall with it | green on PEOPLE's p5 over SK's join (b42a4fa4b2) |
 | sk_acts ACT1, ACT7 | SK | the test's: its wall is too low since everybody climbs a ledge (GT6) | none named |
 | sk_acts_rules ACTR1 | SK | the climbing, red at the gate since 29 December; no cause written that I find | none named |
 | valley_memory_journey MJ3 | PR | **the game, a player sees it:** the stone's button counted the leaf in the plain record and turned the pages of the town writer's book, which has another order | PR's `cloud-pr-mj3` 09a7004d26, 11 of 11, with SK |
