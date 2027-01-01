@@ -1584,3 +1584,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 05:15 UTC: PEOPLE (c624268b0f): **test_life_regard_station and test_talk_stakes GREEN**, test_orientation_live and test_talk_look run. QUESTS: **test_talk_named GREEN on 103e811d6b**; of the four there only test_first_evening_keys is red (read_card).
 - 2027-01-01 05:18 UTC: PEOPLE (c624268b0f): **six of GT3's eight GREEN**: test_life_regard_station, test_orientation_live, test_talk_stakes, test_talk_look, test_ws3_talk, test_followups; test_talk_face_valley and test_town_pride_journey run.
 - 2027-01-01 05:28 UTC: heartbeat (running: 0101_045929_people-ready2-p4_gt3 test_town_pride_journey, 0101_033302_quests-zg_gt3 test_bout_and_guard; 11 waiting)
+- 2027-01-01 05:29 UTC: GT3 takes of 0101_052145_quests-zl (c474b01f): test_first_evening_keys test_own_past test_to_the_crag. Results in RES_0101_052145_quests-zl_gt3.md.
