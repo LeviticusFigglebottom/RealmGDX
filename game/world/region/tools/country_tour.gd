@@ -124,6 +124,7 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 		for v: String in _views:
 			for hour: float in _hours:
 				out.append({"name": "%s_%d_%s_%s" % [kind, number[kind], biome, v], "at": views[v][0], "look": p, "h": views[v][2] if (views[v] as Array).size() > 2 else EYE, "lh": views[v][1], "hour": hour,
+					"settle": 9.0 if PoiBody.has_body(kind) and PoiBody.row(kind).has("bands") else 1.6,      # what comes and goes with the hour grows when he is there
 					"note": "%s, %.0f m off" % [r["note"], (views[v][0] as Vector2).distance_to(p)]})
 	for k: String in _kinds:
 		if not seen.has(k):

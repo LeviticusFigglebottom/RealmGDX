@@ -1565,7 +1565,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float, trees 
 	return out
 
 
-const STUBBLE_TINT := Color(1.7, 1.45, 0.95)      # in summer's sun it is as yellow as the floor it stands on, not winter's grey
+const STUBBLE_TINT := Color(1.7, 1.45, 0.95)      # theme-lint: ok (a multiplier on the plant's own colour, as STRAW); in summer's sun it is as yellow as the floor it stands on, not winter's grey
 const LEAF_M := 5.5                   # so far from its trunk a tree's leaves are laid
 
 var _sheds: Array = []                # kinds of tree whose leaves lie on the ground (data `sheds`); none in an old journey

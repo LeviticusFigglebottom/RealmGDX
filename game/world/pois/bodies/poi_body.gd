@@ -633,6 +633,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 			if scr.has_method(&"cut_turf"):                          # what is cut through the turf, sharper than its points lie: [near, far]
 				var white: Array = scr.call(&"cut_turf", c, spec, sod["grid"])
 				out["mesh"] = Sod.onto(out["mesh"], white[0])
+				seen.append(white[0])
 				out["far"] = Sod.onto(out["far"], white[1])
 	if visuals:
 		if c.roles.has("roof") and bool(r.get("roofs", true)) and not scr.has_method(&"skin"):
@@ -671,16 +672,15 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	if not finds.is_empty():
 		var all: Array = c.get_meta(Gem.META)
 		var walked_on: PackedVector3Array = out["faces"]
-		if out["mesh"] is ArrayMesh and (scr.has_method(&"skin") or scr.has_method(&"cut_turf")):
-			for q in (out["mesh"] as ArrayMesh).get_surface_count():
-				if (out["mesh"] as ArrayMesh).surface_get_name(q) != "water":
-					seen.append((out["mesh"] as ArrayMesh).surface_get_arrays(q))
-			if scr.has_method(&"cut_turf"):                      # cut lower than one walks: it lies in the cut
-				walked_on = PackedVector3Array()
+		seen.append_array(out.get("drawn", []))
+		if visuals and scr.has_method(&"cut_turf") and not sod.is_empty():       # cut lower than one walks: it lies in the cut
+			seen.append(sod["near"])
+			walked_on = PackedVector3Array()
 		Finds.settle(finds, walked_on, seen, spec)
 		c.set_meta(Gem.META, finds)
 		_add(out, Gem.lay(c, PackedByteArray(), visuals), visuals, false)
 		c.set_meta(Gem.META, all)
+	out.erase("drawn")
 	if bool(spec.get("keep_canvas", false)):                      # the tests look into it
 		out["canvas"] = c
 		out["land"] = land
