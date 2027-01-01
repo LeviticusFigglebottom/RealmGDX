@@ -1,6 +1,6 @@
-# Result 0101_100822_motion-croup-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_100822_motion-croup-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-motion-croupjoin @ 285e6430; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites table_gear_on_back, test_gear_on_back, test_cloak_rider, test_cloak_under_board, test_roll_cloak, test_arms_worn, test_cloak_statures, 10:09 UTC. **What is not named here is free.**
 
@@ -13,6 +13,7 @@ taken by GT6: suites table_gear_on_back, test_gear_on_back, test_cloak_rider, te
 | table_gear_on_back [--fixed-fps 60] | 285e6430 | **FAIL** rc=1 | 193 | 3.7 | 0 |
 | test_gear_on_back [--fixed-fps 60] | 285e6430 | pass | 62 | 3.7 | 0 |
 | test_cloak_rider [--fixed-fps 60] | 285e6430 | **FAIL** rc=1 | 40 | 3.7 | 0 |
+| test_cloak_under_board [--fixed-fps 60] | 285e6430 | **FAIL** rc=1 | 313 | 3.7 | 0 |
 | test_roll_cloak | 285e6430 | pass | 54 | 3.7 | 0 |
 | test_arms_worn [--fixed-fps 60] | 285e6430 | pass | 40 | 3.7 | 0 |
 | test_cloak_statures [--fixed-fps 60] | 285e6430 | pass | 78 | 3.8 | 0 |
@@ -56,4 +57,19 @@ GEAR ON BACK: 1295 checks, 26 failed
 **test_cloak_rider [--fixed-fps 60]** @ 285e6430 (rc=1, 40 s)
 ```
   [FAIL] CR4 trot: the hem 0.102 m into her croup at most
+```
+
+**test_cloak_under_board [--fixed-fps 60]** @ 285e6430 (rc=1, 313 s)
+```
+  [FAIL] CB1 heater, roll_ahead: at most 201 cells of cloth before the shield, 16.3 cm (tick 16); a calf -13.1 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 8 cells, 9.7 cm, calf 3.0 cm; of the gown 6 cells at most, 0.3 on the mean (were 10, 0.6)
+  [FAIL] CB1 heater, roll_back: at most 42 cells of cloth before the shield, 11.1 cm (tick 31); a calf 12.3 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 39 cells, 14.7 cm, calf 18.2 cm; of the gown 17 cells at most, 0.6 on the mean (were 19, 0.7)
+  [FAIL] CB1 heater, roll_left: at most 23 cells of cloth before the shield, 7.7 cm (tick 17); a calf -4.9 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 22 cells, 7.3 cm, calf 12.9 cm; of the gown 20 cells at most, 0.6 on the mean (were 17, 1.0)
+  [FAIL] CB1 kite, mail, roll_ahead: at most 143 cells of cloth before the shield, 14.8 cm (tick 17); a calf -14.8 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 161 cells, 12.8 cm, calf -7.7 cm; of the gown 7 cells at most, 0.2 on the mean (were 13, 0.5)
+  [FAIL] CB1 kite, mail, roll_back: at most 126 cells of cloth before the shield, 17.9 cm (tick 14); a calf 8.8 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 158 cells, 19.1 cm, calf 8.1 cm; of the gown 20 cells at most, 0.6 on the mean (were 19, 0.5)
+  [FAIL] CB1 kite, mail, roll_left: at most 152 cells of cloth before the shield, 14.6 cm (tick 18); a calf -2.8 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 140 cells, 13.8 cm, calf 3.6 cm; of the gown 18 cells at most, 0.6 on the mean (were 16, 0.6)
+  [FAIL] CB1 round, short woman, roll_ahead: at most 234 cells of cloth before the shield, 21.4 cm (tick 17); a calf 11.2 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 229 cells, 18.5 cm, calf -6.8 cm; of the gown 11 cells at most, 0.7 on the mean (were 7, 0.1)
+  [FAIL] CB2 round, short woman, roll_ahead: a calf 11.2 cm through the cloth, as it was -6.8
+  [FAIL] CB1 round, short woman, roll_back: at most 258 cells of cloth before the shield, 28.2 cm (tick 15); a calf 4.9 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 217 cells, 22.1 cm, calf 8.8 cm; of the gown 21 cells at most, 0.6 on the mean (were 13, 0.3)
+  [FAIL] CB1 round, short woman, roll_left: at most 7 cells of cloth before the shield, 11.1 cm (tick 18); a calf 27.5 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 5 cells, 1.9 cm, calf 8.4 cm; of the gown 17 cells at most, 1.0 on the mean (were 8, 0.3)
+  [FAIL] CB2 round, short woman, roll_left: a calf 27.5 cm through the cloth, as it was 8.4
 ```
