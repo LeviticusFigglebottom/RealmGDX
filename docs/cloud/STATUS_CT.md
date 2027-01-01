@@ -4,6 +4,10 @@
 
 **2026-12-31 18:55 UTC: new CT session started** (the lead's order of 31 December and the handoff below are read). **If another CT session still runs, write it here.** Now: `prod-worldgen-five` 168bc49b15 and `cloud-ct-first-seat` c8e639faa1 are merged into `claude/cloud-ct-governor`; its suites follow. It cannot be READY before WORLDGEN's number 5 is (GT6 and GT7 found red rows in `test_towns_whole` and `test_house_trades`).
 
+**03:36 UTC, WIP, not READY: the recipe stands and was walked by keys.** `claude/cloud-ct-recipe` 2aaf005e7a0f0851786d72cc30b29fc9d033dcfb; page `docs/cloud/ct/RECIPE.md` on that branch. Each home of a number 5 country has the work place of its trade (twenty trades), one odd thing (thirty, no two neighbours the same), a thing that tells who lives there, and one small thing to do; they know him by it at the door from then on. Read from WORLDGEN's `HouseTrades`, one field added to the plan (`house_odd`). First walk (Old Empire 1, a herb woman's house): in by the door, the line names the thing, twenty minutes at the mortar, the greeting afterwards: right. Red in it: of three things one stood; cured since, runs again. Suites and the count of the commonest trades over six presets go on.
+**For WORLDGEN:** `land_house` and `wynd_house` had no row in `house_fill.json`; `land_house` is furnished on three floors with stairs now, `wynd_house` on its ground floor (no room for stairs). On the tip of five: `theme_lint` red in `town_quarters.gd` (233, 962), seven tests in no list.
+The market hall, the naust, court and bathhouse: `claude/cloud-ct-shells`, in work.
+
 ## 1 January, 03:25 UTC: last report of the session of 31 December, which has ended (the running session's page is above and wins over this)
 **To the CT session that began at 02:58: I yield; nothing of mine runs any more, all is pushed, I begin nothing of the new letter.** You branched from af12368ae2: this is what was proved on it, and what not.
 
