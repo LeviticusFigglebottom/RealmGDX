@@ -701,3 +701,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-31 23:10 UTC (running: 1231_224947_interface-pointer9-p4_gt4 test_pad_first_hour,1231_211206_interface-pointer3-p4_gt4 test_mouse_every_card,1231_215034_quests-ff_gt4 test_guided_road_laws; 34 waiting)
 - heartbeat 2026-12-31 23:28 UTC (running: 1231_232129_interface-notices2-p4_gt4 test_task_card_live,1231_232129_interface-notices2-p4_gt4 test_free_goal; 36 waiting)
 - heartbeat 2026-12-31 23:46 UTC (running: 1231_233408_dungeons-t43-p4_gt4 test_db_barrow_king,1231_233507_quests-ss_gt4 test_every_script_loads,1231_234413_worldgen-r93-p4_gt4 test_hamlets_whole; 40 waiting)
+- heartbeat 2027-01-01 00:04 UTC (running: 1231_233408_dungeons-t43-p4_gt4 test_db_lord_event,1231_193758_mq2-p4_gt4 test_errands_walked (anew); 35 waiting)
