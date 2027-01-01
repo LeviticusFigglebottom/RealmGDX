@@ -252,7 +252,7 @@ func _check_bound_page_keeps_its_data() -> void:
 	scr.call("bind", 0, prog, "clanfolk")
 	var with_data := 0
 	var crest_over_data := 0
-	for tab: StringName in [&"overview", &"skills", &"factions", &"honours"]:
+	for tab: StringName in [&"overview", &"skills", &"standing"]:
 		scr.call("select_tab", tab)
 		await process_frame
 		await process_frame

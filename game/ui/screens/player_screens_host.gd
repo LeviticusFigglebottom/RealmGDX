@@ -65,6 +65,11 @@ const SECTIONS: Array[Dictionary] = [
 	{"id": "realm", "label": "screen.hub.realm", "pages": [&"market", &"council", &"crime"]},
 	{"id": "books", "label": "screen.hub.books", "pages": [&"books", &"chronicle"]},
 ]
+## Where a section's leaves are more than its pages: one row in the head, and the pages keep none of their own. [id, page, tab, label];
+## the last two stand there only when he has somebody, or a house, to show (_leaf_there).
+const LEAVES := {"character": [["you", &"character", &"overview", "screen.character.tab_overview"], ["skills", &"character", &"skills", "screen.character.tab_skills"],
+	["standing", &"character", &"standing", "screen.character.tab_standing"], ["companions", &"companions", &"companions", "screen.hub.companions"],
+	["houses", &"companions", &"properties", "sheet.page.group.houses"]]}
 ## Two leaves that are lists of doors and no pages of their own: the shelf of books, and every page there is.
 const SHELVES: Array[StringName] = [&"books", &"contents"]
 
@@ -90,7 +95,7 @@ const WINDOW_MATERIAL := "forge_iron"
 const SCREEN_MATERIALS := {
 	&"journal": "manuscript", &"inventory": "forge_iron", &"map": "manuscript", &"market": "forge_iron",
 	&"crafting": "forge_iron", &"chronicle": "manuscript", &"character": "forge_iron",
-	&"companions": "manuscript", &"council": "manuscript", &"crime": "manuscript",
+	&"companions": "forge_iron", &"council": "manuscript", &"crime": "manuscript",
 	&"books": "manuscript", &"contents": "manuscript",
 }
 
@@ -205,6 +210,8 @@ var _name_btn: Button
 var _words: HBoxContainer                # the pages of the open section
 var _words_row: HBoxContainer
 var _word_buttons: Dictionary = {}       # StringName -> Button
+var _leaf_buttons: Dictionary = {}       # a leaf of LEAVES -> Button
+var _prog_now: ProgressionWorld = null
 var _sub_lbl: Label                      # what the page says of itself in one line, at the end of that row
 var _tab_glyphs: int = -1
 const UiKeyCapGlyphs := preload("res://ui/kit/ui_keycap.gd")
@@ -334,7 +341,13 @@ func _ensure_ui() -> void:
 	_words.add_theme_constant_override(&"separation", 14)
 	_words_row.add_child(_words)
 	for sec: Dictionary in SECTIONS:
-		if (sec["pages"] as Array).size() < 2:
+		for leaf: Array in LEAVES.get(String(sec["id"]), []):
+			var lb := Button.new()
+			lb.name = "Leaf_%s" % leaf[0]
+			lb.pressed.connect(open_leaf.bind(leaf[1], leaf[2]))
+			_words.add_child(lb)
+			_leaf_buttons[leaf[0]] = lb
+		if (sec["pages"] as Array).size() < 2 or LEAVES.has(sec["id"]):
 			continue
 		for sid: StringName in sec["pages"]:
 			var wb := Button.new()
@@ -638,6 +651,11 @@ func _wire_page(sid: StringName, scr: Control) -> void:
 				if _screens.has(&"council"):
 					council_screen.refresh()
 			)
+			(scr as CharacterScreen).place_asked.connect(func(_slot: int, site: int) -> void:
+				open_screen(&"map")
+				map_screen.select_site(site)
+			)
+			(scr as CharacterScreen).leaf_turned.connect(_sync_leaves)
 		&"council":
 			(scr as BankingCouncilScreen).council_vote_cast.connect(func(_slot: int, _fid: String, _mid: String, _v: String, _res: Dictionary) -> void:
 				if _screens.has(&"character"):
@@ -878,6 +896,7 @@ func bind_m7_m8(
 	var eff_setl: String = settlement_culture if settlement_culture.strip_edges() != "" else origin_culture
 	var eff_jur: String = jurisdiction_culture if jurisdiction_culture.strip_edges() != "" else eff_setl
 
+	_prog_now = progression_world
 	var ps := player_slot
 	var oc := origin_culture
 	var dk := is_dark_place
@@ -969,6 +988,43 @@ func open_screen(screen_id: StringName) -> bool:
 	focus_active_page.call_deferred()
 	screen_opened.emit(player_slot, screen_id)
 	return true
+
+
+## A leaf of the head's row: its page, turned to its tab.
+func open_leaf(sid: StringName, tab: StringName) -> void:
+	open_screen(sid)
+	(_screens[sid] as Control).call(&"select_tab", tab)
+	_sync_leaves()
+
+
+func _leaf_there(id: String) -> bool:
+	if not id in ["companions", "houses"]:
+		return true
+	if _active_screen_id == &"companions" and id == _leaf_now():
+		return true                      # he asked for it by its key: the row says where he is
+	if _prog_now == null or not &"companions" in get_tab_order():
+		return false
+	return not _prog_now.companion_party.get_party(player_slot).is_empty() if id == "companions" else not _prog_now.property_deeds.get_slot_deeds(player_slot).is_empty()
+
+
+func _leaf_now() -> String:
+	var scr := _screens.get(_active_screen_id, null) as Control
+	for leaf: Array in LEAVES.get(section_of(_active_screen_id), []):
+		if leaf[1] == _active_screen_id and scr != null and scr.call(&"get_active_tab") == leaf[2]:
+			return String(leaf[0])
+	return "companions" if _active_screen_id == &"companions" else ""
+
+
+func _sync_leaves() -> void:
+	var rows: Array = LEAVES.get(section_of(_active_screen_id), [])
+	var now := _leaf_now()
+	for id: String in _leaf_buttons:
+		var b: Button = _leaf_buttons[id]
+		var mine := rows.filter(func(l: Array) -> bool: return l[0] == id)
+		b.visible = not mine.is_empty() and _leaf_there(id)
+		if b.visible:
+			b.text = ScreenWords.w(String((mine[0] as Array)[3]))
+			Page.word_tab(b, window_theme, text_scale, id == now)
 
 
 ## Puts keyboard / gamepad focus on the open page: its first enabled control (never a text field), else the page's
@@ -1119,6 +1175,8 @@ func get_tab_button_texts() -> Array[String]:
 
 func get_tab_button(screen_id: StringName) -> Button:
 	_ensure_ui()
+	if screen_id == &"companions":
+		return _leaf_buttons.get("companions", null) as Button
 	return (_word_buttons.get(screen_id, null) if _word_buttons.has(screen_id) else _tab_buttons.get(String(screen_id), null)) as Button
 
 
@@ -1395,9 +1453,9 @@ func _adopt_page(sid: StringName) -> void:
 	var fr: Control = scr.get("_frame") as Control
 	if fr != null:
 		Page.bare_frame(fr)
-	for prop: String in ["_eyebrow_lbl", "_slot_badge_lbl", "_title_lbl"]:
+	for prop: String in ["_eyebrow_lbl", "_slot_badge_lbl", "_title_lbl", "_tab_row"]:
 		var lbl: Control = scr.get(prop) as Control
-		if lbl != null:
+		if lbl != null and (prop != "_tab_row" or LEAVES.has(section_of(sid))):
 			lbl.visible = false
 
 
@@ -1525,11 +1583,13 @@ func _sync_tab_bar() -> void:
 				bare.set_content_margin(side, as_drawn.get_margin(side))
 			tb.add_theme_stylebox_override(&"normal", bare)
 	var here := _pages_of(section)
-	_words.visible = here.size() > 1
+	_words.visible = here.size() > 1 or LEAVES.has(section)
+	_sync_leaves()
 	for spec: Dictionary in ScreenWords.said(TAB_SPECS):
 		var sid: StringName = spec["id"]
 		var b := get_tab_button(sid)
-		b.tooltip_text = _format_tab_text(spec)
+		if b != null:
+			b.tooltip_text = _format_tab_text(spec)
 	for sid: StringName in _word_buttons:
 		var wb: Button = _word_buttons[sid]
 		wb.text = _tab_label(sid)

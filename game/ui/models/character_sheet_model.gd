@@ -36,6 +36,7 @@ const JourneyKnobs := preload("res://core/journey_knobs.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 
 var body_fn: Callable = Callable()
+var valley: Node = null            # the LivingValley, where there is one: horses, shops and people are its to tell (HeroPageModel)
 
 var _words: Dictionary = {}
 

@@ -247,6 +247,18 @@ func _rebuild() -> void:
 		_cam.transform = _cam_to
 
 
+## The place he is in behind him, soft and a little dark, in the wall's stead; null puts the wall back.
+func set_ground(tex: Texture2D) -> void:
+	var wall := _cam.get_node_or_null(^"Backdrop") as MeshInstance3D if _cam != null else null
+	if wall == null:
+		return
+	var m := (wall.mesh as QuadMesh).material as StandardMaterial3D
+	if not m.has_meta(&"wall"):
+		m.set_meta(&"wall", m.albedo_texture)
+	m.albedo_texture = tex if tex != null else m.get_meta(&"wall") as Texture2D
+	m.albedo_color = Color(0.62, 0.6, 0.58) if tex != null else Color.WHITE
+
+
 func _framing_transform() -> Transform3D:
 	var h := _figure_h
 	match framing:

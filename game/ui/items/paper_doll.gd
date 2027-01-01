@@ -3,7 +3,7 @@ extends HeroPreview
 ## Items lane: the hero himself on the inventory page: the same body, in what he really wears, with what he really holds.
 ## Clothes change on the standing figure (WornLook), so putting on a coat is seen at once and nothing is built twice.
 
-const ROOM_M := 0.5
+var room_m := 0.5
 var gear: PlayerGear
 var _kit := {}
 var _todo := false
@@ -60,7 +60,7 @@ func _hold() -> void:
 func _framing_transform() -> Transform3D:
 	var at := super()
 	if framing == &"body":
-		at.origin += at.basis.z * ROOM_M
+		at.origin += at.basis.z * room_m
 	return at
 
 

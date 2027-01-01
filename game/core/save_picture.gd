@@ -14,6 +14,7 @@ static var _open: Array = []           # those on their way (nothing else holds 
 var _vp: SubViewport = null
 var _bytes := PackedByteArray()
 var _path := ""
+var _then := Callable()
 var _unwanted := false
 var _task := -1
 
@@ -34,6 +35,17 @@ static func take(near: Node) -> RefCounted:
 	_open.append(p)
 	RenderingServer.frame_post_draw.connect(p._drawn, CONNECT_ONE_SHOT)
 	return p
+
+
+## What he has before him, soft, as a ground behind his figure on a page: `then`(Texture2D) some frames later. Taken from `at`, a
+## step before his own eyes, so that he does not stand in it himself. False when there is nothing to take it with.
+static func look(near: Node, at: Transform3D, then: Callable) -> bool:
+	var p := take(near)
+	if p == null:
+		return false
+	((p._vp as SubViewport).get_camera_3d()).global_transform = at
+	p._then = then
+	return true
 
 
 ## The same at once, for a save on his way out, when there is no frame after this one.
@@ -123,6 +135,13 @@ func _came(data: PackedByteArray) -> void:
 func _packed(bytes: PackedByteArray) -> void:
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_bytes = bytes
+	if _then.is_valid():
+		_open.erase(self)
+		var img := Image.new()
+		if img.load_jpg_from_buffer(bytes) == OK:
+			img.resize(120, 68, Image.INTERPOLATE_LANCZOS)
+			_then.call(ImageTexture.create_from_image(img))
+		return
 	if _unwanted:
 		_open.erase(self)
 	else:

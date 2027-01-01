@@ -56,7 +56,7 @@ func _to(name_of: String) -> bool:
 	for _i in 60:
 		var f := root.get_viewport().gui_get_focus_owner()
 		var page := _page()
-		var goal := page.find_child(name_of, true, false) as Control if page != null else null
+		var goal := (page.find_child(name_of, true, false) if not name_of.begins_with("Leaf_") else root.find_child(name_of, true, false)) as Control if page != null else null
 		if goal == null:
 			break
 		if f == goal:
@@ -103,15 +103,18 @@ func _run() -> void:
 	await _key(&"open_character")
 	await J.frames(self, 20)
 	var page := _page()
-	var there := page != null and await _to("Tab_skills")
+	var there := page != null and await _to("Leaf_skills")
 	if not there:
 		_gate("TP1", false, "K, Skills by keys")
 		await _end(j)
 		return
+	var first := page.find_children("Skill_*", "Button", true, false)
+	var used := first.all(func(x: Button) -> bool: return b.level(slot, String(x.name).trim_prefix("Skill_")) > 0) and first.size() < 20
+	used = used and await _to("Untried")
 	var rows := page.find_children("Skill_*", "Button", true, false)
 	var said := _words()
-	_gate("TP1", rows.size() == 20 and rows.all(func(x: Button) -> bool: return x.text.contains(" of ")) and not said.contains("/100") and not said.contains("Dummy") \
-		and b.attribute_ids().all(func(a: String) -> bool: return said.contains(b.word("attributes", a) + "   ")), "six attributes, twenty skills with level and limit", "%d rows; %s" % [rows.size(), said.left(260)])
+	_gate("TP1", used and rows.size() == 20 and not said.contains("/100") and not said.contains("Dummy") \
+		and b.attribute_ids().all(func(a: String) -> bool: return said.contains("%s %d" % [b.word("attributes", a), b.attr(slot, a)])), "the skills he has used first, all twenty unfolded, six attributes beneath", "%d rows; %s" % [rows.size(), said.left(260)])
 
 	var opened := await _to("Skill_blade")
 	var tiers := page.find_children("Tier_*", "Button", true, false)
@@ -138,15 +141,15 @@ func _run() -> void:
 	await _key(&"ui_accept")
 	_gate("TP5", unfolded and not _says(b, far), "a far tier unfolds and folds under the key")
 
-	await _to("Tab_overview")
-	var over := await _to("Skill_medicine")
-	var med := page.get_active_tab() == &"skills" and _words().contains(b.word("skills", "medicine", "doc"))
+	await _to("Leaf_you")
+	var over := await _to("Skill_blade")
+	var med := page.get_active_tab() == &"skills" and _words().contains(b.word("skills", "blade", "doc"))
 	await _key(&"open_character")
 	await _key(&"quick_save")
 	await _key(&"quick_load")
 	await J.frames(self, 30)
 	b = SkillBook.of(v.session)
-	_gate("TP6", over and med and b.chosen(slot, "blade", 2) == String(pr[1]) and b.limit(slot, "blade") == mini(300, lim + 30), "the overview opens a tree; a save keeps focus and perk",
+	_gate("TP6", over and med and b.chosen(slot, "blade", 2) == String(pr[1]) and b.limit(slot, "blade") == mini(300, lim + 30), "the first leaf opens a tree; a save keeps focus and perk",
 		"%s %s %s %d" % [over, med, b.chosen(slot, "blade", 2), b.limit(slot, "blade")])
 	await _end(j)
 

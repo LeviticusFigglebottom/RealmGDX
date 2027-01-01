@@ -54,7 +54,7 @@ func _to(name_of: String) -> bool:
 	for _i in 60:
 		var f := root.get_viewport().gui_get_focus_owner()
 		var page := _page()
-		var goal := page.find_child(name_of, true, false) as Control if page != null else null
+		var goal := (page.find_child(name_of, true, false) if not name_of.begins_with("Leaf_") else root.find_child(name_of, true, false)) as Control if page != null else null
 		if goal == null:
 			break
 		if f == goal:
@@ -101,12 +101,12 @@ func _run() -> void:
 	await _key(&"open_character")
 	await J.frames(self, 20)
 	var page := _page()
-	var there := page != null and await _to("Tab_growth")
+	var there := page != null and await _to("Waits") and await _to("Leaf_skills")
 	var raises := page.find_children("Raise_*", "Button", true, false) if page != null else []
 	var words := ""
 	for l: Node in (page.find_children("*", "Label", true, false) if page != null else []):
 		words += (l as Label).text + " | "
-	_gate("PT1", there and raises.size() == 6 and raises.all(func(x: Button) -> bool: return not x.disabled) and words.contains("%d attribute" % free) and words.contains("20 levels further"),
+	_gate("PT1", there and raises.size() == 6 and raises.all(func(x: Button) -> bool: return not x.disabled) and words.to_lower().contains("one attribute point to spend" if free == 1 else "%d attribute points to spend" % free) and words.contains("20 levels further"),
 		"K shows the points, six attributes and what one more gives", "%d buttons; %s" % [raises.size(), words.left(420)])
 	if not there:
 		await _end(j)
@@ -120,14 +120,14 @@ func _run() -> void:
 		if not await _to("Raise_might"):
 			break
 	raises = page.find_children("Raise_*", "Button", true, false)
-	_gate("PT2", b.attr(slot, "might") == a0 + free and int(b.free_points(slot)["attr"]) == 0 and raises.size() == 6 and raises.all(func(x: Button) -> bool: return x.disabled and x.tooltip_text != ""),
-		"the point is spent on Might by keys", "Might %d -> %d, %d left; '%s'" % [a0, b.attr(slot, "might"), int(b.free_points(slot)["attr"]), page.get_status_message()])
+	_gate("PT2", b.attr(slot, "might") == a0 + free and int(b.free_points(slot)["attr"]) == 0 and raises.is_empty(),
+		"the point is spent on Might by keys, and nothing is offered any more", "Might %d -> %d, %d left; '%s'" % [a0, b.attr(slot, "might"), int(b.free_points(slot)["attr"]), page.get_status_message()])
 	_gate("PT3", b.limit(slot, "blade") == mini(300, lim0 + 20 * free) and b.rate(slot, "blade") > rate0 * 1.1 and is_equal_approx(b.rate(slot, "medicine"), lore0),
 		"a blade is learned faster and further; Lore is as it was", "limit %d -> %d, rate %.3f -> %.3f; Lore %.3f -> %.3f" % [lim0, b.limit(slot, "blade"), rate0, b.rate(slot, "blade"), lore0, b.rate(slot, "medicine")])
 
 	var wait := b.pending(slot)
 	var want: Dictionary = wait[0] if not wait.is_empty() else {}
-	var picked := not want.is_empty() and await _to("Pick_b")
+	var picked := not want.is_empty() and await _to("Skill_%s" % want["skill"]) and await _to("Take_%d_b" % int(want["tier"]))
 	_gate("PT4", picked and b.has_perk(slot, String(want.get("b", ""))), "the open choice is taken by keys", "%s: %s" % [want, page.get_status_message()])
 	await _key(&"open_character")
 

@@ -172,6 +172,7 @@ func character_sheet() -> CharacterSheetModel:
 		return null
 	var m := CharacterSheetModel.new(session, _slot())
 	m.body_fn = hero_body
+	m.valley = host
 	return m
 
 

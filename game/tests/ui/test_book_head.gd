@@ -87,6 +87,11 @@ func _go() -> void:
 				why = await _press(_named("PageName"))
 				if why == "":
 					why = await _press(_named("HubChronicleButton" if sid == &"chronicle" else "Contents_%s" % sid))
+			elif sid == &"companions" and not bool(hub.call(&"_leaf_there", "companions")):      # nobody rides with him: no word stands there, only the key goes
+				why = await _press(_named("HostTab_character"))
+				if why == "" and _named("Leaf_companions").is_visible_in_tree():
+					why = "a word for nobody"
+				hub.open_screen(sid)
 			else:
 				why = await _press(_named("HostTab_" + HostT.section_of(sid)))
 				if why == "" and hub.active_screen_id() != sid:

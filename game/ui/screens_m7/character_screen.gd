@@ -16,14 +16,23 @@ signal skill_selected(player_slot: int, family_id: String)
 signal faction_selected(player_slot: int, faction_id: String)
 signal promotion_requested(player_slot: int, faction_id: String, result: Dictionary)
 signal rank_verb_invoked(player_slot: int, faction_id: String, verb_id: String, result: Dictionary)
+## A place of his is to be shown on the map.
+signal place_asked(player_slot: int, site: int)
+signal leaf_turned
 signal command_emitted(player_slot: int, cmd: GameCommand)
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
+const PaperDollT := preload("res://ui/items/paper_doll.gd")
+const SavePicture := preload("res://core/save_picture.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 
-const TAB_ORDER: Array[StringName] = [&"overview", &"growth", &"skills", &"factions", &"honours"]
+## One row of leaves: he himself, what he can do, how he is seen. What had leaves of its own before is read on these (select_tab takes the
+## old names): what grows stands with the skills, factions and honours with his standing.
+const TAB_ORDER: Array[StringName] = [&"overview", &"skills", &"standing"]
+const WAS_TAB := {&"growth": &"skills", &"factions": &"standing", &"honours": &"standing"}
+const ILL_INK := Color("#f0b8a2")
 
 const FAMILY_LABELS := {
 	"blade": "screen.character.family_blade",
@@ -85,6 +94,18 @@ var _cached_display_name: String = ""
 var _cached_skills: Array[Dictionary] = []
 var _cached_factions: Array[Dictionary] = []
 var _cached_honours: Array[Dictionary] = []
+
+var gear: PlayerGear = null          # what he wears, for the figure
+var _tab_row: Control
+var _you: HBoxContainer              # the first leaf: the figure, and beside him what he is, has and does best
+var _doll: PaperDoll
+var _you_scroll: ScrollContainer
+var _you_box: VBoxContainer
+var _waits_btn: Button
+var _spread: HBoxContainer
+var _selected_person := 0
+var _all_yours := false              # every holding in its group, not the five that matter most
+var _untried := false                # the skills he has not begun are unfolded
 
 var _ui_built: bool = false
 var _frame: PanelContainer
@@ -256,6 +277,7 @@ func apply_skin(
 
 
 func select_tab(tab_id: StringName) -> bool:
+	tab_id = WAS_TAB.get(tab_id, tab_id)
 	if not (tab_id in TAB_ORDER):
 		set_error(ScreenWords.w("screen.character.unknown_character_section", {"tab_id": String(tab_id)}))
 		return false
@@ -280,6 +302,7 @@ func select_faction(faction_id: String) -> bool:
 	for f: Dictionary in _cached_factions:
 		if String(f["faction_id"]) == faction_id:
 			_selected_faction = faction_id
+			_selected_person = 0
 			clear_error()
 			_render_current_view()
 			faction_selected.emit(player_slot, faction_id)
@@ -649,6 +672,7 @@ func _ensure_ui() -> void:
 	# Dedicated tab row (identical skeleton across all 13 cultures, zero horizontal overflow)
 	var tab_row := Page.WordRow.new()
 	tab_row.name = "CharacterTabRow"
+	_tab_row = tab_row
 	tab_row.separation = 5
 	tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_v.add_child(tab_row)
@@ -678,8 +702,11 @@ func _ensure_ui() -> void:
 	top_sep.add_theme_constant_override("separation", 5)
 	root_v.add_child(top_sep)
 
+	_build_you(root_v)
+
 	# Two-column body spread
 	var spread := HBoxContainer.new()
+	_spread = spread
 	spread.name = "CharacterSpread"
 	spread.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spread.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -795,6 +822,12 @@ func _render_current_view() -> void:
 
 	_clear_container(_left_list)
 	_clear_container(_right_box)
+	_clear_container(_you_box)
+	_left_sec_lbl.visible = true
+	var bound := _prog != null and _prog.has_slot(player_slot)
+	_you.visible = _active_tab == &"overview" and bound
+	leaf_turned.emit()
+	_spread.visible = not _you.visible
 
 	if _prog == null or not _prog.has_slot(player_slot):
 		_left_sec_lbl.text = tr_key("screen.character.sec_skills")
@@ -804,15 +837,11 @@ func _render_current_view() -> void:
 
 	match _active_tab:
 		&"overview":
-			_render_overview_tab()
-		&"growth":
-			_render_growth_tab()
+			_render_you()
 		&"skills":
 			_render_skills_tab()
-		&"factions":
-			_render_factions_tab()
-		&"honours":
-			_render_honours_tab()
+		&"standing":
+			_render_standing_tab()
 
 
 func _render_skill_list(compact: bool) -> void:
@@ -858,90 +887,210 @@ func _find_selected_skill() -> Dictionary:
 	return _cached_skills[0] if not _cached_skills.is_empty() else {}
 
 
-func _render_overview_tab() -> void:
-	_render_skill_list(true)
-	_render_sheet()
-
-	# Right panel, after who he is: selected family perks + top faction ranks + personal honours
-	var sk := _find_selected_skill() if _trees() == null else {}      # (the trees' perks stand in the Skills section)
-	if not sk.is_empty():
-		var sec_p := Label.new()
-		sec_p.theme_type_variation = "SectionLabel"
-		sec_p.text = ScreenWords.w("screen.character.perks_lv", {"label": String(sk["label"]).capitalize(), "level": int(sk["level"]), "rank_tier": String(sk["rank_tier"]).capitalize()})
-		_right_box.add_child(sec_p)
-
-		var perk_parts: Array[String] = []
-		for p_v in (sk["perks"] as Array):
-			var p: Dictionary = p_v
-			var mark := "✓" if bool(p["unlocked"]) else "◇"
-			perk_parts.append("%s %s (%d)" % [mark, String(p["display_name"]), int(p["required_level"])])
-		_right_box.add_child(_make_small_label(" · ".join(perk_parts), "", -2))
-
-	var sep1 := HSeparator.new()
-	sep1.add_theme_constant_override("separation", 4)
-	_right_box.add_child(sep1)
-
-	# Top Faction Ranks
-	var sec_f := Label.new()
-	sec_f.theme_type_variation = "SectionLabel"
-	sec_f.text = tr_key("screen.character.sec_factions")
-	_right_box.add_child(sec_f)
-
-	if _cached_factions.is_empty():
-		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("screen.character.no_guild_court_or_company"), "SubtitleLabel")))
-	else:
-		var shown_f := mini(2, _cached_factions.size())
-		for i in shown_f:
-			var f: Dictionary = _cached_factions[i]
-			var fline := "✦ %s · %s (%+d)" % [
-				String(f["name"]), String(f["rank_label"]).capitalize(), int(f["standing"])
-			]
-			_right_box.add_child(_make_small_label(fline, "", -2))
-
-	var sep2 := HSeparator.new()
-	sep2.add_theme_constant_override("separation", 4)
-	_right_box.add_child(sep2)
-
-	# Personal Honours
-	var sec_h := Label.new()
-	sec_h.theme_type_variation = "SectionLabel"
-	sec_h.text = tr_key("screen.character.sec_honours")
-	_right_box.add_child(sec_h)
-
-	if _cached_honours.is_empty():
-		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("empty.character_honours"), "SubtitleLabel")))
-	else:
-		var shown_h := mini(3, _cached_honours.size())
-		for i in shown_h:
-			var h: Dictionary = _cached_honours[i]
-			_right_box.add_child(_make_small_label("%s %s" % [String(h["glyph"]), String(h["title"])], "", -2))
-
-	if _status_message != "":
-		_right_box.add_child(_make_small_label("✓ " + _status_message, "SectionLabel"))
+func _build_you(into: VBoxContainer) -> void:
+	_you = HBoxContainer.new()
+	_you.name = "YouLeaf"
+	_you.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_you.add_theme_constant_override("separation", 26)
+	into.add_child(_you)
+	var stage := PanelContainer.new()
+	stage.name = "DollStage"
+	stage.theme_type_variation = "InnerRecessPanel"
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stage.clip_contents = true
+	_you.add_child(stage)
+	_doll = PaperDollT.new()
+	_doll.name = "HeroFigure"
+	_doll.room_m = -0.62                     # his head near the frame's top, his feet near its foot
+	_doll.custom_minimum_size = Vector2(370, 420)
+	_doll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_doll.focus_mode = Control.FOCUS_NONE
+	_doll.tooltip_text = ScreenWords.w("sheet.page.turn")
+	stage.add_child(_doll)
+	var side := VBoxContainer.new()
+	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	side.add_theme_constant_override("separation", 8)
+	_you.add_child(side)
+	_you_scroll = ScrollContainer.new()
+	_you_scroll.name = "YouScroll"
+	_you_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_you_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	side.add_child(_you_scroll)
+	_you_box = VBoxContainer.new()
+	_you_box.name = "YouBox"
+	_you_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_you_box.add_theme_constant_override("separation", 4)
+	_you_scroll.add_child(_you_box)
+	_waits_btn = Button.new()
+	_waits_btn.name = "Waits"
+	_waits_btn.theme_type_variation = "PrimaryButton"
+	_waits_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_waits_btn.visible = false
+	side.add_child(_waits_btn)
 
 
-## Cloud SK: who he is, how he is, what he is good at, what he has, what is wrong, then his numbers (docs/cloud/sk/SHEET.md).
-func _render_sheet() -> void:
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and _ui_built and is_visible_in_tree():
+		_look_about()
+
+
+## Behind him the place he is in, taken as the page opens; the plain wall where there is no world.
+func _look_about() -> void:
+	var m := _hero()
+	var who := m.valley.get(&"player_actor") as Node3D if m != null and m.valley != null else null
+	var eye := who.get_viewport().get_camera_3d() if who != null and who.is_inside_tree() else null
+	if eye == null:
+		return
+	var ahead := -eye.global_basis.z
+	ahead = Vector3(ahead.x, 0.0, ahead.z).normalized() if Vector2(ahead.x, ahead.z).length() > 0.1 else Vector3.FORWARD
+	var from := who.global_position + Vector3.UP * 1.5 + ahead * 0.6
+	SavePicture.look(who, Transform3D(Basis.IDENTITY, from).looking_at(from + ahead, Vector3.UP), func(tex: Texture2D) -> void:
+		if is_instance_valid(_doll):
+			_doll.set_ground(tex))
+
+
+func _hero() -> HeroPageModel:
 	var m := sheet_fn.call() as CharacterSheetModel if sheet_fn.is_valid() else null
-	for c: Dictionary in (m.cards() if m != null else []):
-		_right_box.add_child(_make_small_label(String(c["title"]), "SectionLabel"))
-		for line: String in c["lines"]:
-			_right_box.add_child(_make_small_label(line, "", -2))
+	return HeroPageModel.new(m, m.valley) if m != null else null
+
+
+func _head(text: String, into: VBoxContainer = _you_box) -> void:
+	var sep := HSeparator.new()
+	sep.add_theme_constant_override("separation", 10)
+	into.add_child(sep)
+	into.add_child(_make_small_label(text, "SectionLabel"))
+
+
+## One line of his: what it is, and at the right what matters about it. With `go` it can be chosen, by the keys too.
+func _line(text: String, note: String, go := Callable(), node_name := "") -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	var said: Control
+	if go.is_valid():
+		var b := Button.new()
+		Page.list_row(b, _ui_theme(), text_scale, false)
+		b.text = text
+		if node_name != "":
+			b.name = node_name
+		b.pressed.connect(go)
+		said = b
+	else:
+		said = _make_small_label(text, "", 0)
+	said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	said.size_flags_stretch_ratio = 1.5
+	row.add_child(said)
+	if note != "":
+		var n := _make_small_label(note, "SubtitleLabel")
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		n.size_flags_vertical = Control.SIZE_FILL
+		row.add_child(n)
+	return row
+
+
+## Who he is, what is wrong (only when something is), what he does best, what is his; and a button when there is something to choose.
+func _render_you() -> void:
+	var m := _hero()
+	var m9 := m.sheet.session.get(&"m9_world") as M9WorldState if m != null and m.sheet.session != null else null
+	if m9 != null and m9.item_ledger != null and m9.item_ledger.is_slot_active(player_slot):
+		if gear == null or gear.slot != player_slot or gear.ledger != m9.item_ledger:
+			gear = PlayerGear.new(m9.item_ledger, player_slot)
+		_doll.show_gear(gear)
+	_waits_btn.visible = false
+	if m == null:
+		_you_box.add_child(_make_small_label(_cached_display_name, "TitleLabel"))
+		return
+	_you_box.add_child(_make_small_label(m.hero_name(), "TitleLabel"))
+	_you_box.add_child(_make_small_label(" ".join(PackedStringArray(m.who())), "", 1))
+	var rg := m.regard()
+	if not rg.is_empty():
+		var pid := int(rg["person"])
+		_you_box.add_child(_line(String(rg["text"]), "", select_person.bind(pid) if pid != 0 else Callable(), "Regard"))
+	var ails := m.ails()
+	if not ails.is_empty():
+		_head(ScreenWords.w("sheet.page.title.ails"))
+		for a: Dictionary in ails:
+			var row := _line("◆  " + String(a["text"]), String(a["helps"]))
+			(row.get_child(0) as Label).add_theme_color_override("font_color", ILL_INK)
+			_you_box.add_child(row)
+	var best := m.best()
+	if not best.is_empty():
+		_head(ScreenWords.w("sheet.page.title.best"))
+		for r: Dictionary in best:
+			var row := _line(String(r["name"]), String(r["word"]), select_skill.bind(String(r["skill"])) if _trees() != null else Callable(), "Skill_%s" % r["skill"])
+			var bar := _make_progress_bar(float(r["level"]), float(maxi(1, int(r["limit"]))))
+			bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			row.add_child(bar)
+			_you_box.add_child(row)
+	_render_yours(m.yours())
+	var w := m.waits()
+	_waits_btn.visible = not w.is_empty()
+	if not w.is_empty():
+		_waits_btn.text = String(w["text"])
+		_apply_compact_btn(_waits_btn, 26, 9)
+		for c: Dictionary in _waits_btn.pressed.get_connections():
+			_waits_btn.pressed.disconnect(c["callable"])
+		_waits_btn.pressed.connect(select_skill.bind(String(w["skill"])) if String(w["skill"]) != "" else select_tab.bind(&"skills"))
+
+
+## The five that matter most; the rest folded, and unfolded each kind under its own word.
+func _render_yours(groups: Array) -> void:
+	_head(ScreenWords.w("sheet.page.title.yours"))
+	var n := HeroPageModel.count_of(groups)
+	var long := n > HeroPageModel.FIRST + 1
+	if long and _all_yours:
+		for g: Dictionary in groups:
+			_you_box.add_child(_make_small_label(String(g["title"]), "SubtitleLabel"))
+			for r: Dictionary in g["rows"]:
+				_you_box.add_child(_yours_line(r))
+	else:
+		for r: Dictionary in HeroPageModel.first_of(groups, HeroPageModel.FIRST if long else n):
+			_you_box.add_child(_yours_line(r))
+	if long:
+		_you_box.add_child(_line(ScreenWords.w("sheet.page.fewer") if _all_yours else ScreenWords.w("sheet.page.all", {"count": n}), "", func() -> void:
+			_all_yours = not _all_yours
+			_render_current_view()
+			_keep_keys("AllYours"), "AllYours"))
+
+
+func _yours_line(r: Dictionary) -> Control:
+	var site := int(r["site"])
+	var row := _line(String(r["text"]), String(r["note"]), (func() -> void: place_asked.emit(player_slot, site)) if site != 0 else Callable())
+	if site != 0:
+		(row.get_child(0) as Control).tooltip_text = ScreenWords.w("sheet.page.place")
+	return row
+
+
+## A sentence with a number in it that is not nought.
+static func _says_something(line: String) -> bool:
+	return RegEx.create_from_string("\\d").search(line) == null or RegEx.create_from_string("[1-9]").search(line) != null
+
+
+## How he fights with what he holds: small, under the skill it goes by.
+func _render_hand(skill_id: String) -> void:
+	var m := sheet_fn.call() as CharacterSheetModel if sheet_fn.is_valid() else null
+	var c := m.numbers_card() if m != null else {}
+	var goes_by := String(c.get("family", "")) if String(c.get("family", "")) != "" else "elements"      # (a staff: his will is told with what he casts)
+	if c.is_empty() or goes_by != skill_id or (c["rows"] as Array).is_empty():
+		return
+	_head(ScreenWords.w("sheet.page.title.fight"), _right_box)
+	for r: Dictionary in c["rows"]:
+		var l := _make_small_label(String(r["line"]), "SubtitleLabel")
+		_right_box.add_child(l)
 
 
 func _trees() -> SkillTreeModel:
 	return skill_trees_fn.call() as SkillTreeModel if skill_trees_fn.is_valid() else null
 
 
-## The six attributes with a button each while a point waits, and the perk choice that is open.
-func _render_growth_tab() -> void:
-	var m := _trees()
-	var cards := m.attribute_cards() if m != null else []
-	_left_sec_lbl.text = String((m.summary_card()["lines"] as Array)[1]) if not cards.is_empty() else tr_key("screen.character.tab_growth")
-	if cards.is_empty():
-		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("screen.character.nothing_is_written_of_your_arms"), "SubtitleLabel")))
+## The six attributes with a button each, at the head of the skills, while there is a point to give one of them.
+func _render_points(m: SkillTreeModel) -> void:
+	var free := int(SkillBook.of(m.session).free_points(player_slot)["attr"])
+	if free <= 0:
 		return
-	for c: Dictionary in cards:
+	_left_list.add_child(_make_small_label(ScreenWords.wp("sheet.page.points", free), "SectionLabel"))
+	for c: Dictionary in m.attribute_cards():
 		var id := String(c["attribute"])
 		var box := VBoxContainer.new()
 		box.name = "Attr_%s" % id
@@ -949,7 +1098,7 @@ func _render_growth_tab() -> void:
 		_left_list.add_child(box)
 		var top := HBoxContainer.new()
 		box.add_child(top)
-		var head := _make_small_label("%s   %s" % [String(c["title"]), String((c["lines"] as Array)[0])], "SectionLabel", 0, false)
+		var head := _make_small_label("%s   %s" % [String(c["title"]), String((c["lines"] as Array)[0])], "", 0, false)
 		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		top.add_child(head)
 		var b := Button.new()
@@ -961,23 +1110,8 @@ func _render_growth_tab() -> void:
 		b.pressed.connect(raise_attribute.bind(id))
 		top.add_child(b)
 		for i in range(1, (c["lines"] as Array).size()):
-			box.add_child(_make_small_label(String((c["lines"] as Array)[i]), "SubtitleLabel" if i == 1 else "", -2))
-	if _status_message != "":
-		_right_box.add_child(_make_small_label("✓ " + _status_message, "SectionLabel"))
-	var ch := m.next_choice()
-	if ch.is_empty():
-		_right_box.add_child(_make_small_label(ScreenWords.w("skilltree.no_choice"), "SubtitleLabel"))
-		return
-	_right_box.add_child(_make_small_label("%s %d" % [String(ch["skill_name"]), int(ch["level"])], "SectionLabel"))
-	for side: String in ["a", "b"]:
-		var p: Dictionary = ch[side]
-		var pick := Button.new()
-		pick.name = "Pick_%s" % side
-		pick.text = String(p["name"])
-		_apply_compact_btn(pick, 10, 4)
-		pick.pressed.connect(choose_perk.bind(String(ch["skill"]), int(ch["tier"]), side, String(p["name"])))
-		_right_box.add_child(pick)
-		_right_box.add_child(_make_small_label(String(p["doc"]), "", -1))
+			box.add_child(_make_small_label(String((c["lines"] as Array)[i]), "SubtitleLabel"))
+	_left_list.add_child(HSeparator.new())
 
 
 func raise_attribute(attr_id: String) -> Dictionary:
@@ -993,7 +1127,7 @@ func choose_perk(skill_id: String, tier: int, side: String, perk_name: String) -
 	var r := m.choose(skill_id, tier, side) if m != null else {"ok": false, "reason": "not_ready"}
 	if _active_tab == &"skills":
 		_selected_skill = skill_id
-	_after_growth(r, ScreenWords.w("skilltree.picked", {"perk": perk_name}) if bool(r["ok"]) else "", "Pick_a" if _active_tab == &"growth" else "Tier_%d" % tier)
+	_after_growth(r, ScreenWords.w("skilltree.picked", {"perk": perk_name}) if bool(r["ok"]) else "", "Tier_%d" % tier)
 	return r
 
 
@@ -1006,38 +1140,51 @@ func _after_growth(r: Dictionary, said: String, focus_name: String) -> void:
 		set_error(ScreenWords.w("skilltree.reason.attr_full" if String(r.get("reason", "")) == "max" else "skilltree.reason.no_attr_points"))
 	_render_current_view()
 	var b := _frame.find_child(focus_name, true, false) as Button
-	if (b == null or b.disabled) and not (_tab_buttons[&"growth"] as Button).disabled:
-		b = _tab_buttons[&"growth"]
+	if (b == null or b.disabled) and _tab_row.visible:
+		b = _tab_buttons[&"skills"]
 	if b != null and b.is_visible_in_tree():
 		b.grab_focus()
 
 
-## Cloud SK (V122): the twenty skills under their attributes, each a button to its tree. False without the trees.
+## Cloud SK (V122): each skill a button to its tree: those he has used first, the best of them at the top, the rest folded under one line;
+## beneath them his attributes, small. False without the trees.
 func _render_tree_list() -> bool:
 	var m := _trees()
 	var skills := m.skill_cards() if m != null else []
 	if skills.is_empty():
 		return false
-	_left_sec_lbl.text = String((m.summary_card()["lines"] as Array)[1])
-	for a: Dictionary in m.attribute_cards():
-		_left_list.add_child(_make_small_label(ScreenWords.w("skilltree.attr_head", {"name": a["title"], "value": a["value"], "max": int(SkillBook.of(m.session).rules.get("attr_max", 10))}), "SectionLabel"))
-		for c: Dictionary in skills:
-			if c["attribute"] != a["attribute"]:
-				continue
-			var id := String(c["skill"])
-			var waits := bool(c["waits"])
-			var btn := Button.new()
-			btn.name = "Skill_%s" % id
-			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			btn.theme_type_variation = "PrimaryButton" if _active_tab == &"skills" and id == _shown_skill(m) else ""
-			btn.text = ScreenWords.w("skilltree.row_waiting" if waits else "skilltree.row", {"name": c["title"], "level": c["level"], "limit": c["limit"]})
-			_apply_compact_btn(btn, 7, 3)
-			btn.pressed.connect(select_skill.bind(id))
-			_left_list.add_child(btn)
-			_left_list.add_child(_make_progress_bar(float(c["level"]), float(c["limit"])))
+	_left_sec_lbl.text = ""
+	_left_sec_lbl.visible = false
+	_render_points(m)
+	var used := skills.filter(func(c: Dictionary) -> bool: return int(c["level"]) > 0 or bool(c["waits"]))
+	var others := skills.filter(func(c: Dictionary) -> bool: return not c in used)
+	used.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["level"]) > int(b["level"]) or (int(a["level"]) == int(b["level"]) and skills.find(a) < skills.find(b)))
+	for c: Dictionary in used:
+		_skill_row(m, c)
+	if not others.is_empty():
+		_left_list.add_child(_line(ScreenWords.w("sheet.page.untried", {"count": others.size()}), "", func() -> void:
+			_untried = not _untried
+			_render_current_view()
+			_keep_keys("Untried"), "Untried"))
+		var shown := _shown_skill(m)
+		if _untried or others.any(func(c: Dictionary) -> bool: return String(c["skill"]) == shown):
+			for c: Dictionary in others:
+				_skill_row(m, c)
+	_left_list.add_child(_make_small_label(", ".join(PackedStringArray(m.attribute_cards().map(func(a: Dictionary) -> String: return "%s %d" % [a["title"], int(a["value"])]))), "SubtitleLabel"))
 	return true
+
+
+func _skill_row(m: SkillTreeModel, c: Dictionary) -> void:
+	var id := String(c["skill"])
+	var btn := Button.new()
+	btn.name = "Skill_%s" % id
+	Page.list_row(btn, _ui_theme(), text_scale, id == _shown_skill(m))
+	btn.text = String(c["title"]) if int(c["level"]) <= 0 else ScreenWords.w("skilltree.row_waiting" if bool(c["waits"]) else "skilltree.row", {"name": c["title"], "level": c["level"], "limit": c["limit"]})
+	btn.pressed.connect(select_skill.bind(id))
+	_left_list.add_child(btn)
+	if int(c["level"]) > 0:
+		_left_list.add_child(_make_progress_bar(float(c["level"]), float(c["limit"])))
 
 
 ## The skill he looked at last; before that the one whose choice waits, else his best.
@@ -1082,24 +1229,39 @@ func _render_tree(m: SkillTreeModel) -> void:
 	if _status_message != "":
 		_right_box.add_child(_make_small_label("✓ " + _status_message, "SubtitleLabel"))
 	_right_box.add_child(_make_small_label(String(pg["doc"]), "", -1))
-	for line: String in pg["lines"]:
-		_right_box.add_child(_make_small_label(line, "", -2))
 	var fo: Dictionary = pg["focus"]
+	_grow_rows(id, fo)
+	_right_box.add_child(HSeparator.new())
+	_render_tiers(id, pg)
+	_right_box.add_child(HSeparator.new())
+	for line: String in pg["lines"]:
+		if _says_something(line):
+			_right_box.add_child(_make_small_label(line, "SubtitleLabel"))
+	_render_hand(id)
+
+
+## A point of focus is offered where there is one to give.
+func _grow_rows(id: String, fo: Dictionary) -> void:
+	var b := SkillBook.of(_trees().session)
+	if int(b.free_points(player_slot)["focus"]) <= 0:
+		return
 	var row := HBoxContainer.new()
 	_right_box.add_child(row)
 	var say := _make_small_label(String(fo["text"]), "", -2)
 	say.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(say)
-	var b := Button.new()
-	b.name = "Focus_add"
-	b.text = ScreenWords.w("skilltree.focus_add")
-	b.disabled = not bool(fo["enabled"])
-	b.tooltip_text = String(fo["reason"])
-	_apply_compact_btn(b, 10, 3)
-	b.pressed.connect(add_focus.bind(id))
-	row.add_child(b)
+	var fb := Button.new()
+	fb.name = "Focus_add"
+	fb.text = ScreenWords.w("skilltree.focus_add")
+	fb.disabled = not bool(fo["enabled"])
+	fb.tooltip_text = String(fo["reason"])
+	_apply_compact_btn(fb, 10, 3)
+	fb.pressed.connect(add_focus.bind(id))
+	row.add_child(fb)
 	_right_box.add_child(_make_small_label(String(fo["reason"]) if String(fo["reason"]) != "" else String(fo["gives"]), "", -2))
-	_right_box.add_child(HSeparator.new())
+
+
+func _render_tiers(id: String, pg: Dictionary) -> void:
 	var next_seen := false
 	for tier: Dictionary in pg["tiers"]:
 		var is_next := String(tier["state"]) == "locked" and not next_seen
@@ -1214,47 +1376,84 @@ func _render_skills_tab() -> void:
 		_right_box.add_child(_make_small_label(line, "", -1))
 
 
-func _render_factions_tab() -> void:
-	_left_sec_lbl.text = tr_key("screen.character.sec_factions")
-	var body_font: Font = _ui_theme().get_font("font", "Label") if _ui_theme() != null else null
-	var body_sz: int = maxi(12, _ui_theme().default_font_size - 2) if _ui_theme() != null else 13
+## How he is seen: those who have made up their minds about him, then the realms and guilds that know him, then what he is known for.
+func _render_standing_tab() -> void:
+	_left_sec_lbl.visible = false
+	var m := _hero()
+	var people: Array = m.people() if m != null else []
+	var known := _cached_factions.filter(func(f: Dictionary) -> bool: return int(f["standing"]) != 0 or int(f.get("rank_index", 0)) > 0 or int(f["fame"]) != 0 or int(f["infamy"]) != 0)
+	if not known.any(func(f: Dictionary) -> bool: return String(f["faction_id"]) == _selected_faction):
+		_selected_faction = String((known[0] as Dictionary)["faction_id"]) if not known.is_empty() else ""
+	_left_list.add_child(_make_small_label(ScreenWords.w("sheet.page.title.people"), "SectionLabel"))
+	for l: Variant in (m.standing_lines() if m != null else []):
+		_left_list.add_child(_make_small_label(String(l), "", 0))
+	for p: Dictionary in people:
+		var b := Button.new()
+		b.name = "Person_%d" % int(p["id"])
+		Page.list_row(b, _ui_theme(), text_scale, int(p["id"]) == _selected_person)
+		b.text = String(p["text"])
+		b.pressed.connect(select_person.bind(int(p["id"])))
+		_left_list.add_child(b)
+	if people.is_empty():
+		_left_list.add_child(_make_small_label(ScreenWords.w("sheet.page.nobody"), "SubtitleLabel"))
+	if not known.is_empty():
+		_head(ScreenWords.w("sheet.page.title.houses_of"), _left_list)
+	for f: Dictionary in known:
+		var b := Button.new()
+		b.name = "FactionBtn_%s" % f["faction_id"]
+		Page.list_row(b, _ui_theme(), text_scale, _selected_person == 0 and String(f["faction_id"]) == _selected_faction)
+		b.text = "%s: %s" % [String(f["name"]), String(f["rank_label"]).to_lower()]
+		b.pressed.connect(select_faction.bind(String(f["faction_id"])))
+		_left_list.add_child(b)
+	if not _cached_honours.is_empty():
+		_head(ScreenWords.w("sheet.page.title.honours"), _left_list)
+	for h: Dictionary in _cached_honours:
+		_left_list.add_child(_make_small_label(String(h["title"]), "", 0))
+		if String(h.get("detail", "")) != "":
+			_left_list.add_child(_make_small_label(String(h["detail"]), "SubtitleLabel"))
+	if _prog.companion_party != null and _prog.companion_party.get_party(player_slot).is_empty():
+		_left_list.add_child(HSeparator.new())
+		_left_list.add_child(_make_small_label(ScreenWords.w("sheet.page.alone"), "SubtitleLabel"))
 
-	if _cached_factions.is_empty():
-		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("screen.character.no_guild_court_or_company"), "SubtitleLabel")))
-		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("screen.character.no_guild_court_or_company"), "SubtitleLabel")))
-		return
+	for p: Dictionary in people:
+		if int(p["id"]) == _selected_person:
+			_render_person(p)
+			return
+	for f: Dictionary in known:
+		if String(f["faction_id"]) == _selected_faction:
+			_render_faction(f)
+			return
+	_right_box.add_child(Page.empty_state(_make_small_label(tr_key("screen.character.no_guild_court_or_company"), "SubtitleLabel")))
 
-	var sel_f: Dictionary = {}
-	for f: Dictionary in _cached_factions:
-		var fid := String(f["faction_id"])
-		var is_sel := (fid == _selected_faction)
-		if is_sel:
-			sel_f = f
-		var btn := Button.new()
-		btn.name = "FactionBtn_%s" % fid
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.theme_type_variation = "PrimaryButton" if is_sel else ""
-		var law_sym := "✦" if bool(f["lawful"]) else "▲"
-		btn.text = "%s %s · %s (%+d)" % [law_sym, String(f["name"]), String(f["rank_label"]), int(f["standing"])]
-		if body_font != null:
-			btn.add_theme_font_override("font", body_font)
-		btn.add_theme_font_size_override("font_size", body_sz)
-		_apply_compact_btn(btn, 7, 4)
-		btn.pressed.connect(select_faction.bind(fid))
-		_left_list.add_child(btn)
 
-	if sel_f.is_empty():
-		sel_f = _cached_factions[0]
-		_selected_faction = String(sel_f["faction_id"])
+func select_person(pid: int) -> void:
+	_selected_person = pid
+	_active_tab = &"standing"
+	clear_error()
+	_render_current_view()
+	_right_scroll.scroll_vertical = 0
+	_keep_keys("Person_%d" % pid)
 
+
+## Somebody who has made up their mind about him: who they are, what they think, and what of his doing they know.
+func _render_person(p: Dictionary) -> void:
+	_right_box.add_child(_make_small_label(String(p["name"]), "TitleLabel"))
+	_right_box.add_child(_make_small_label(String(p["role"]).capitalize(), "SubtitleLabel"))
+	_right_box.add_child(_make_small_label(String(p["text"]), "", 1))
+	for l: String in _hero().knows_of(int(p["id"])):
+		_right_box.add_child(_make_small_label(l, "", 0))
+
+
+func _render_faction(sel_f: Dictionary) -> void:
 	var sec := Label.new()
 	sec.theme_type_variation = "SectionLabel"
 	sec.text = "%s · %s" % [String(sel_f["name"]), String(sel_f["rank_label"]).capitalize()]
 	_right_box.add_child(sec)
 
 	var stats_line := ScreenWords.w("screen.character.standing_trust_fame_infamy", {"standing": "%+d" % [int(sel_f["standing"])], "trust": "%+d" % [int(sel_f["trust"])], "fame": int(sel_f["fame"]), "infamy": int(sel_f["infamy"]), "positive_deeds": int(sel_f["positive_deeds"]), "negative_deeds": int(sel_f["negative_deeds"])})
-	_right_box.add_child(_make_small_label(stats_line, "", -1))
+	stats_line = " · ".join(Array(stats_line.split(" · ")).filter(_says_something))
+	if stats_line != "":
+		_right_box.add_child(_make_small_label(stats_line, "SubtitleLabel"))
 
 	var verbs: Array = sel_f["unlocked_verbs"]
 	var in_valley := _prog != null and _prog.faction_ledger.hall_fn.is_valid()      # the P5 lines below say it in words
@@ -1295,38 +1494,11 @@ func _render_factions_tab() -> void:
 		act_row.add_child(ibtn)
 
 
-func _render_honours_tab() -> void:
-	_left_sec_lbl.text = tr_key("screen.character.sec_honours")
-	if _cached_honours.is_empty():
-		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("empty.character_honours"), "SubtitleLabel")))
-		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("empty.character_honours"), "SubtitleLabel")))
-		return
-
-	for h: Dictionary in _cached_honours:
-		_left_list.add_child(_make_small_label("%s %s" % [String(h["glyph"]), String(h["title"])], "", -1))
-		if String(h.get("detail", "")) != "":
-			_left_list.add_child(_make_small_label("   " + String(h["detail"]), "SubtitleLabel", -2))
-
-	var r_sec := Label.new()
-	r_sec.theme_type_variation = "SectionLabel"
-	r_sec.text = ScreenWords.w("screen.character.sworn_standing_summary")
-	_right_box.add_child(r_sec)
-	_right_box.add_child(_make_small_label(
-		ScreenWords.w("screen.character.personal_honours_recorded_for", {"cached_honours": _cached_honours.size(), "cached_display_name": _cached_display_name}),
-		"", -1
-	))
-	_right_box.add_child(_make_small_label(tr_key("screen.character.live_combat_builds_mastery"), "SubtitleLabel", -2))
-
-
 ## The theme the page's own widgets copy styles from: the page theme inside the hub, else the culture skin.
 func _ui_theme() -> Theme:
 	return _page_theme if _page_theme != null else active_theme
 
 
-## The hub's line under the page title. The title already carries the hero's name, so this says what they have
-## earned (the hub's own badge flattening would lower-case the name: "Maud fenwick · 0 perks").
+## The page says everything itself: nothing stands beside its leaves in the hub's head.
 func page_subtitle() -> String:
-	var n: int = get_unlocked_perk_ids().size()
-	if n == 0:
-		return ScreenWords.w("screen.character.no_perks_earned_yet")
-	return ScreenWords.w("screen.character.perk_earned", {"n": n, "n2": "" if n == 1 else "s"})
+	return ""

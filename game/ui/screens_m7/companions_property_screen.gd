@@ -72,6 +72,7 @@ var _local_seq: int = 0
 var _stewardship_by_building: Dictionary = {}
 
 var _active_tab: StringName = &"overview"
+var _tab_row: Control
 var _selected_companion_id: String = ""
 var _selected_building_id: int = -1
 var _error_message: String = ""
@@ -682,6 +683,7 @@ func _ensure_ui() -> void:
 
 	var tab_row := Page.WordRow.new()
 	tab_row.name = "CPTabRow"
+	_tab_row = tab_row
 	tab_row.separation = 5
 	tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_v.add_child(tab_row)
