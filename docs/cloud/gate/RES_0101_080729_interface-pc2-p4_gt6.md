@@ -5,11 +5,11 @@
 taken by GT6: suites test_life_law_country, test_town_services_gate, test_w_trading_days_live, 08:15 UTC. **What is not named here is free.**
 
 **test_w_trading_days_live on ec367fd6: TD1 red (3 beds in 10 evenings), TD2 to TD4 green.** In Belorgard he gets no bed from the fourth evening on: where he stands at the Sunken Flagon the key says "Look into the guest book", the inn's card does not open in three tries, and from then on he stays there with 311 coppers and "nothing pays". It was green on 6cde8006, which has the guest book already. Batch 11 (fab4e31a) runs here now; Z's tip a4116080 runs for 0101_083553_bedstip-p4. They say whose it is.
-**The cause, as it looks: not yours.** See RES_0101_083553_bedstip-p4_gt6: no bed before Marta's greeting since eb1142ca43, and the test does not greet her.
+**CORRECTION, 09:02 UTC: Marta's greeting is not the cause** (RES_0101_083553_bedstip-p4_gt6); the same red stands on Z's tip a4116080.
 
 **test_town_services_gate on ec367fd6: cut by my own clock at 1500 s beside another game, so rc -9 is no verdict of the suite.** What it had told till then: 31 green, 1 red. Seed 5 is whole (healer, watch, gaol, court, stable, homes, river in all three places) but for one row: Evorias, witness, "2 saw it, 1 said so". The same row falls now and then on older commits (Ulilmund, 1 of 2, on people-p4 4904c836; RES_1231_192004_people-menu2-p4_gt10): **older, not yours.** Of seed 6 the first town, Osarwyn, is green. Seeds 6 and on follow here one by one with a longer clock.
 
-**On batch 11 test_w_trading_days_live has TD1 green and TD2 red (-16.1 a day).** TD1 is new since the rule of Marta's greeting, TD2 is older; neither is yours. Your +16.1 is no cure: he sits still in Belorgard from the fourth day.
+**On batch 11 test_w_trading_days_live has TD1 green and TD2 red (-16.1 a day).** TD1 is new since batch 11 and red on Z's tip as well, TD2 is older. Your +16.1 is no cure: he sits still in Belorgard from the fourth day.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
