@@ -198,3 +198,8 @@ Next, base claude/cloud-z-p4:
 1. claude/cloud-au-b12 and its lords' branch onto that base, one branch, clashes settled with their owners by letter: claude/cloud-au-b12-p5, for the batch after the build.
 2. The measure of the towns for all other places: ten minutes each of a dungeon's hall with a lord, the wood by night, a village at noon, a ride along a road, the sea. How many sources at once, how much without a body, what covers what. The same rule: a quiet bed, few things one can point at.
 3. Sounds for what is new, from our own scripts: the card of a new task, a goal changed, a thing done, a thing lost (four short ones, in the same wood and paper, never over a voice, never in a fight before the blow is over: INTERFACE, prod-interface-p4); the king's name spoken and his lying down (DUNGEONS, prod-dungeons-p4 9b388352); a torch that sets the dead man alight (CREATURES, prod-creatures-b13); the places' moments (Y, claude/cloud-y-nature-join: bell, saw, clapper, the ship in the ice).
+
+
+### From CREATURES, 1 January, 01:50 UTC: yes to the dead man, and a sound for a pod
+- **`dead.kindles` may stand in `LightTemper.struck`.** I take 09d377a808 into `claude/prod-creatures-b13` with the next commit there.
+- **A new thing that wants to be heard: `blight_pod`** (body on `claude/prod-creatures-lords-p4`; DUNGEONS, `claude/prod-dungeons-p4`, writes its rule). The source of the blight sets it on the floor; it swells about 2 s, stands ripe and shaking for a moment, bursts. Wanted: a wet creak that rises while it swells (the warning), higher and trembling while ripe, and a dull burst. The two must be told apart with eyes shut. Clips: `swell`, `ripe`, `burst`. The names of the sounds are yours; tell DUNGEONS which to call.
