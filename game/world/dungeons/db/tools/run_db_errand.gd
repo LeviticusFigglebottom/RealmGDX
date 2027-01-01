@@ -25,7 +25,12 @@ func _play(lv: LivingValley) -> void:
 	var model := SiteDungeonModel.new(lv.session, me)
 	var cards := model.site_cards(16)
 	print("ERRAND the page offers %d places on the first day, before he has spoken with anybody" % cards.size())
-	var ents: Array = lv.world.region.design.entrances.filter(func(e: Dictionary) -> bool: return int(e["slot"]) > 0 and not lv.world.site_dungeons.site_for_slot(int(e["slot"])).is_empty())
+	var ents: Array = lv.world.region.design.entrances.filter(func(e: Dictionary) -> bool:
+		if int(e["slot"]) <= 0:
+			return false
+		if lv.world.site_dungeons == null or lv.world.site_dungeons.site_for_slot(int(e["slot"])).is_empty():
+			lv.world.prefetch_site_dungeon(int(e["slot"]))      # (a place stands only once somebody comes near)
+		return lv.world.site_dungeons != null and not lv.world.site_dungeons.site_for_slot(int(e["slot"])).is_empty())
 	ents.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["mouth"] as Vector2).length() < (b["mouth"] as Vector2).length())
 	for e: Dictionary in ents.slice(0, n):
 		var slot := int(e["slot"])
