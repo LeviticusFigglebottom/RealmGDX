@@ -4,6 +4,17 @@
 
 taken by GT6: suites test_room_lens_places, 01:44 UTC. **What is not named here is free.**
 
+**The lens of the played code (eb1bef20), against the new one on 0cc82517 (lens8, 20 of 20; every line here is printed as a FAIL line, "RED" is what counts):**
+
+| place | cut above the hips, old | new |
+|---|---|---|
+| cottage | **351 of 1315 ticks (27 %)** | 0 of 1316 |
+| home | **478 of 1204 (40 %)** | 0 of 1204 |
+| the Flagon | **360 of 1906 (19 %)** | 0 of 1906 |
+| the dungeon | **486 of 3485 (14 %)** | 3 of 3625 |
+
+All else is good on the old code too: no change to his own eyes, never in or behind a wall, nobody half gone. So the one thing the new lens cures here is the half body, and it cures it whole; its price is his own eyes in 8 % of the cottage's ticks and 2 % of the dungeon's. (The new figures are lens8's; lens12 is queued here.)
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens_places [--fixed-fps 60] | eb1bef20 | **FAIL** rc=4 | 195 | 5.0 | 0 |
