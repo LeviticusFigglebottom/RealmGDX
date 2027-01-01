@@ -1,9 +1,13 @@
-# Result 0101_132555_dungeons-moments4_gt3 (part, 8 to come, 14:55 UTC, by GT3)
+# Result 0101_132555_dungeons-moments4_gt3 (part, 8 to come, 14:56 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 3f15a77ef; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: places_table, test_db_bosses_unit, test_db_loot_rules, test_db_loot_ten, test_site_deal, test_site_moments_played_kinds_gallery, test_site_moments_played_kinds_graves, test_site_moments_played_kinds_water.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Taken by GT3, the whole list, on 3f15a77efc: test_every_script_loads test_site_moments test_site_moments_played__kinds_graves test_site_moments_played__kinds_gallery test_site_moments_played__kinds_water test_db_posts test_db_loot_rules test_db_loot_ten test_site_deal test_db_bosses_unit places_table.**
+
+**No SCRIPT ERROR in the loads, test_db_posts (both green) and test_site_moments.**
+
+**test_site_moments RED in MO4 alone (6 of 7):** "an older country has none; what is dealt goes through a save". The row joins two things and does not print which failed. GT3 reads it so, not proved by a run: `kept` compares `JSON.stringify(JSON.parse_string(JSON.stringify(m)))` with `JSON.stringify(m)`. JSON knows no whole numbers, so each int of `m` comes back a float and is written `1.0` instead of `1`; with one int in the moment the two can never be alike. Then it is the row, unless the game itself compares these numbers by type after a load. Two rows instead of one would tell it from the older country.
 
 2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
