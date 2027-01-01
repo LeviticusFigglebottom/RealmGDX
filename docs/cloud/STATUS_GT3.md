@@ -1737,3 +1737,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 15:19 UTC: GT3, DUNGEONS please: the graves played GREEN, 21 of 21; loot_rules, loot_ten GREEN; test_site_deal RED in SD2, SD6, SP1 on 3f15a77efc. truth-alone2 FINAL: site_presets P6a (made_bearers_fire_1 in a barrow it does not fit) is red on the base 5c687ddab0 too, so the truth branch brings nothing red.
 - 2027-01-01 15:33 UTC: GT3 takes of 0101_133118_n-drill2 (5a72338a): test_towns_whole. Results in RES_0101_133118_n-drill2_gt3.md.
 - 2027-01-01 15:34 UTC: heartbeat (running: 0101_133944_worldgen-k2-p4_gt3 test_town_every_house_only_b, 0101_132555_dungeons-moments4_gt3 places_table; 16 waiting)
+- 2027-01-01 15:37 UTC: GT3: dungeons-moments4 (3f15a77efc) FINAL, with the table of places: 469 places in twelve countries, 8 pairs told alike, listed. See RES_0101_132555_dungeons-moments4_gt3.md.
