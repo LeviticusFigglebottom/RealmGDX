@@ -328,9 +328,11 @@ func _life(way: String, sd: int) -> void:
 		if String(v.session.journey.get("kin", "")) == TownKin.WED_ONLY:
 			var none := await _wait_for_caller(17.05, 15.0)
 			u.check(none < 0.0 and _rec().is_empty(), "KG01 %s seed %d: a life taken over, and nobody calls on its first evening" % [way, sd], [none, _rec()])
-			if TownKin._wed_to(v.session).is_empty():
+			var wed := TownKin._wed_to(v.session)
+			var at_the_bed: bool = not wed.is_empty() and str(int(wed["pid"])) == String(ValleyOwnLife.record(v).get("pid", ""))
+			if wed.is_empty() or at_the_bed:          # (who stood at his bed that morning does not call on him as well)
 				var still := await _wait_for_caller(17.05, 15.0)
-				u.check(still < 0.0 and _rec().is_empty(), "KG01 %s seed %d: wed to nobody here, and nobody comes the evening after" % [way, sd], [still, _rec()])
+				u.check(still < 0.0 and _rec().is_empty(), "KG01 %s seed %d: %s, and nobody comes the evening after" % [way, sd, "wed to who spoke to him in the morning" if at_the_bed else "wed to nobody here"], [still, _rec()])
 				return
 			await _whole("%s seed %d, the evening after" % [way, sd], true)
 			return

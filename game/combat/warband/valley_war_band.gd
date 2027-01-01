@@ -564,6 +564,24 @@ func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: flo
 		for e: Array in out:
 			var q: Vector3 = e[0]
 			e[0] = Vector3(q.x, _ground(q.x, q.z, anchor.y), q.z)
+	return _clear_of_lesson(out, slot, lp) if order == "follow" else out
+
+
+const LESSON_ASIDE_M := 3.0
+
+
+## While Ser Aldric teaches their leader they stand behind him and well to the side: out of the blades and out of the picture.
+func _clear_of_lesson(out: Array, slot: int, lp: Vector3) -> Array:
+	var ce := _enc()
+	var two: Array = ce.lesson_line() if ce != null and slot == local_slot() else []
+	if two.is_empty():
+		return out
+	var d := ((two[0] as Vector3) - lp) * Vector3(1, 0, 1)
+	d = d.normalized() if d.length() > 0.1 else Vector3.FORWARD
+	var side := Vector3(-d.z, 0.0, d.x)
+	for i in out.size():
+		var p := lp - d * (1.0 + float(i / 2) * 1.2) + side * (1.0 if i % 2 == 0 else -1.0) * (LESSON_ASIDE_M + float(i / 2) * 0.6)
+		out[i] = [Vector3(p.x, _ground(p.x, p.z, lp.y), p.z), atan2(d.x, d.z)]
 	return out
 
 

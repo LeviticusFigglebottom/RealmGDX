@@ -1401,6 +1401,26 @@ func show_shout(msg: String, duration := 3.5) -> void:
 	show_toast(msg, duration)
 
 
+var _taught_line := ""
+
+## What a teacher says between two blows: at once and in the last one's place, and again as often as he says it. What else stood there unread
+## comes back after it.
+func show_lesson(msg: String, duration := 5.0) -> void:
+	if _status_toast_panel == null:
+		return
+	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))
+	_said_in_fight.erase(text)
+	_toasts_waiting.erase(_taught_line)
+	if _status_toast_timer > 0.0 and _alone_s <= 0.0 and _sign == "":
+		var stands := _status_toast_lbl.text.split("\n")
+		for i in range(stands.size() - 1, -1, -1):
+			if stands[i] != _taught_line and stands[i] != text and _toast_dur - _status_toast_timer < TOAST_READ_S:
+				_steps_back(stands[i])
+		_status_toast_timer = 0.0
+	_taught_line = text
+	show_toast(msg, duration)
+
+
 ## A line that is true only for a while: if it has to wait, `still` is asked when its turn comes, and it is said only if that holds.
 var _while := {}                       # line -> Callable -> bool
 

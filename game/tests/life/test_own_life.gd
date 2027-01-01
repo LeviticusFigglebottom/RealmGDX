@@ -146,6 +146,8 @@ func _run() -> void:
 		c.gate("OL3q", missing.is_empty() and first.contains(ol()._words(rec(), "none", 1)), "what presses, and that nobody wants anything of him today", first)
 	else:
 		c.gate("OL3", first != "" and missing.is_empty() and first.contains(ol().matter_words(rec())) and String(rec()["matter"]) != "", "what presses, and one matter: %s" % rec()["title"], "%s | facts %s" % [str(missing), str(facts.map(func(q: Dictionary) -> String: return "%s %d" % [q["id"], q["press"]]))])
+	var page := String(ValleyOrientation.of(c.v).way_words().get("body", ""))
+	c.gate("OL3j", page.contains(String(r["caller"])) and (String(rec()["title"]) == "" or page.contains(String(rec()["title"]))) and not page.contains("valley.own_life"), "his journal keeps who spoke to him and of what", page.right(260))
 	c.gate("OL3w", ValleyOwnLife.waits(c.v).is_empty() and not String(QuestGoal.goal(c.v, c.v.local_slot).get("key", "")).begins_with("given:own_life"), "heard, they wait no more, nor does the mark", str(ValleyOwnLife.waits(c.v)))
 	_three_ways()
 	var before := rec().duplicate(true)

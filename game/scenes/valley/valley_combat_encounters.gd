@@ -48,6 +48,8 @@ const SPAR_YIELD_HP_RATIO := 0.15
 const SPAR_MAX_S := 180.0            # a bout nobody has won by now is over
 const SPAR_LEFT_M := 25.0            # so is one the hero has walked away from
 const STRAYS_FORGOTTEN_S := 90.0     # cuts at him that nobody asked for are counted this long: the third is the watch's
+const LESSON_LEFT_M := 10.0          # a lesson sooner than that: he teaches in his yard
+const LESSON_BLOW_S := 1.8           # and there is a breath between two of its blows
 const PARTED_S := 4.0                # he stands back with his blade down this long, then he is at his post again
 ## What the hero's arrows and bolts strike: physics layer 5 only (HitSweeper.HURT_LAYER). Bodies that block a walker
 ## are separate (a fighter is a RigActor on the actor layer; a dummy has its own post).
@@ -462,14 +464,15 @@ func _build_training_yard(anchor: Dictionary) -> void:
 		_dummies.append(rec)
 		_targets_by_id[String(rec["id"])] = rec
 
-	# Smithy Armory Weapon Rack right beside Training Yard
-	var rx := center.x - 3.6
-	var rz := center.z + 2.4
+	# The smith's rack stands along the west fence, its face to the yard. (In the middle of the south side it came before the lens of whoever
+	# fought there.)
+	var rx := center.x - 4.0
+	var rz := center.z + 4.1
 	_armory_rack_pos = Vector3(rx, _ground_y(rx, rz, center.y), rz)
 	_armory_rack_node = Node3D.new()
 	_armory_rack_node.name = "SmithyArmoryRack"
 	_armory_rack_node.position = _armory_rack_pos
-	_armory_rack_node.rotation.y = 0.55
+	_armory_rack_node.rotation.y = PI / 2.0
 	ty_root.add_child(_armory_rack_node)
 	if visuals_built:
 		var rack_mi := MeshInstance3D.new()
@@ -1732,6 +1735,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		"damage": final_dmg,
 		"raw_damage": snappedf(raw_dmg * crit_mult, 0.1),
 		"damage_ratio": dmg_ratio,
+		"pulled": kind == "duelist" and String(target.get("teach", "")) != "" and bool(target.get("spar_active", false)),
 		"hp": snappedf(float(target["hp"]), 0.1),
 		"max_hp": float(target["max_hp"]),
 		"blocked": blocked,
@@ -2082,6 +2086,7 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 		"zone": String(info.get("zone", "")),
 		"counter": bool(info.get("counter", false)) and res == "hit",
 		"swept": true,
+		"pulled": bool(info.get("pulled", false)),
 		"sparks_spawned": 0,
 	}
 	if source != "":
@@ -2613,6 +2618,7 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 		"windup_s": float(f["windup_sec"]), "active_s": float(f["active_sec"]), "recover_s": float(f["recover_sec"]),
 		"damage": float(f["attack_damage"]) * float(f.get("sf_deal", 1.0)), "poise": float(f["attack_poise"]),   # sf_deal: cloud SK magic
 		"guard_break": bool(f.get("guard_break", false)),
+		"pulled": String(f["kind"]) == "duelist" and String(f.get("teach", "")) != "" and not planted_full_force,
 		"dir": "right", "heavy": false, "kind": &"swing", "seg": &"", "ranged": false,
 	}
 	match aid:
@@ -2795,6 +2801,19 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var speed := float(f["move_speed"])
 	var closing := false
 
+	if kind == "duelist" and engaged:
+		# He teaches, and the pupil has not done what he was told: no blow more till he has (lesson_waits).
+		if bool(f.get("teach_hold", false)) and state == "chase" and actor.fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
+			state = "teaches"
+			f["state"] = state
+			f["state_t"] = 0.0
+			if String(f.get("teach_show", "")) == "roll":
+				actor.dodge(Vector3(-dir_p.z, 0.0, dir_p.x))
+		elif state == "teaches" and not bool(f.get("teach_hold", false)):
+			state = "chase"
+			f["state"] = state
+			f["state_t"] = 0.0
+			f["cooldown_t"] = 0.5
 	if state == "staggered":
 		_release_tokens(id)
 		f["stagger_t"] = maxf(0.0, float(f["stagger_t"]) - dt)
@@ -2805,6 +2824,19 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			f["cooldown_t"] = maxf(float(f["cooldown_t"]), 0.5)
 			if actor.fsm.state in [ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
 				actor.fsm.revive()
+	elif state == "teaches":
+		# He stands before his pupil, a blade's length and a step off. Showing the guard he holds his own up; showing the step aside he takes it.
+		_release_tokens(id)
+		f["blocking"] = String(f.get("teach_show", "")) == "guard"
+		if actor.fsm.state == ActionFSM.State.DODGE:
+			pos += Vector3(-dir_p.z, 0.0, dir_p.x) * 3.6 * dt
+			move_speed_actual = 3.6
+		else:
+			f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 6.0 * dt)
+			var off := dist - (float(f["reach_m"]) + 0.8)
+			if absf(off) > 0.25:
+				pos += dir_p * signf(off) * minf(speed * 0.5 * dt, absf(off))
+				move_speed_actual = speed * 0.5
 	elif state == "parted":
 		# The bout is over and he has not lost it: two steps back with his face to the hero, the blade down.
 		_release_tokens(id)
@@ -3021,6 +3053,9 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 						f["strafe_sign"] = signf(apart)
 						tangent = Vector3(-dir_p.z, 0.0, dir_p.x) * signf(apart)
 						pace = maxf(pace, 0.8)
+					if String(f.get("teach", "")) != "":      # a teacher stands before his pupil and goes round nobody
+						tangent = Vector3.ZERO
+						pace = pace if radial != 0.0 else 0.0
 					pos += (dir_p * radial + tangent * 0.55).normalized() * speed * pace * dt
 					move_speed_actual = speed * pace
 					if not String(f["shield_kind"]).is_empty():
@@ -3090,6 +3125,10 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	actor.place(pos, float(f["yaw"]))
 	actor.targets = _row_actors(rows)
 	actor.untouchable = _untouchables(rows)
+	if kind == "duelist" and bool(f["spar_active"]):      # a bout is between two: his cut goes through nobody's companion
+		for r_a: Dictionary in rows:
+			if bool(r_a.get("ally", false)):
+				actor.untouchable[r_a["actor"]] = true
 	actor.move_speed_now = move_speed_actual
 	actor.anim.shield_raised = bool(f.get("blocking", false))
 	# The drill master is on his guard only while a bout is on; before and after it blade and shield hang.
@@ -3186,9 +3225,12 @@ func _spar_over(f: Dictionary, rows: Array, dt: float) -> void:
 		near = minf(near, _flat_dist(f.get("spar_at", f["pos"]) as Vector3, r["pos"] as Vector3))
 		if bool(r["down"]) and (int(r["slot"]) == int(f.get("target_slot", -1)) or rows.size() == 1):
 			why = "hero_down"
-	f["spar_far_t"] = float(f.get("spar_far_t", 0.0)) + dt if near > SPAR_LEFT_M else 0.0
-	if why == "" and float(f["spar_far_t"]) >= 5.0:
+	var teaches := String(f.get("teach", "")) != ""
+	f["spar_far_t"] = float(f.get("spar_far_t", 0.0)) + dt if near > (LESSON_LEFT_M if teaches else SPAR_LEFT_M) else 0.0
+	if why == "" and float(f["spar_far_t"]) >= (2.0 if teaches else 5.0):
 		why = "left"
+	if teaches and why in ["left", "time"]:
+		why = "lesson"                          # the lesson has its own word for it (ValleyOrientation)
 	if why == "":
 		return
 	f["spar_active"] = false
@@ -3260,7 +3302,7 @@ func _sync_fighter(f: Dictionary, actor: EncounterActor, pool: CombatBrain.Token
 				f["state_t"] = 0.0
 				var beh: Dictionary = _brain.behaviour(id)
 				f["cooldown_t"] = float(EncounterTuning.fighter_row(id).get("cooldown_s",
-					0.65 if String(f["kind"]) == "duelist" else (1.4 if bool(beh.get("pushes_forward", false)) else 1.6)))
+					(LESSON_BLOW_S if String(f.get("teach", "")) != "" else 0.65) if String(f["kind"]) == "duelist" else (1.4 if bool(beh.get("pushes_forward", false)) else 1.6)))
 				if done == "kick":
 					f["relocate_t"] = 1.6      # back off after the kick
 				_brain_select_attack(f, "")
@@ -3975,7 +4017,11 @@ func teach(what: String) -> bool:
 	if f.is_empty() or not bool(f.get("spar_active", false)):
 		return false
 	f["teach"] = what
+	f["teach_hold"] = false
+	f["teach_show"] = ""
 	f["spar_t"] = 0.0
+	if what in ["block", "roll"]:
+		f["cooldown_t"] = maxf(float(f["cooldown_t"]), 2.5)       # first his words, then his blade
 	f["said_sweep"] = true                  # the lesson has its own words for it
 	if what == "open":
 		_stagger_target(f, OPEN_S)
@@ -3985,12 +4031,35 @@ func teach(what: String) -> bool:
 
 
 const OPEN_S := 6.0
+static var planted_full_force := false      # tests: the lesson of old, struck in earnest
+
+
+## He strikes no more until the pupil has done what he was told (`on`), and may show it him meanwhile: "guard" his own shield up, "roll"
+## the step aside, "" he only waits.
+func lesson_waits(on: bool, shows := "") -> void:
+	var f: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
+	if f.is_empty() or not bool(f.get("spar_active", false)):
+		return
+	f["teach_hold"] = on
+	f["teach_show"] = shows
+	f["spar_t"] = 0.0
+	if on and String(f["state"]) == "teaches":
+		f["state"] = "chase"                 # (he shows it from where he stands)
+
+
+## Where a lesson is fought, [master, pupil], for whoever should keep out of it; [] when there is none.
+func lesson_line() -> Array:
+	var f: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
+	if f.is_empty() or not bool(f.get("spar_active", false)):
+		return []
+	var r := _row_for_slot(int(f.get("target_slot", -1)))
+	return [] if r.is_empty() else [f["pos"], r["pos"]]
 
 
 ## What Ser Aldric is doing in his bout, for the lesson: {state, attack}.
 func duelist_at() -> Dictionary:
 	var f: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
-	return {"state": String(f.get("state", "")), "attack": String(f.get("attack_id", "")), "spar": bool(f.get("spar_active", false)),
+	return {"state": String(f.get("state", "")), "attack": String(f.get("attack_id", "")), "spar": bool(f.get("spar_active", false)), "pos": f.get("pos"),
 		"here": not f.is_empty() and bool(f.get("alive", false)) and bool(f.get("present", true)) and String(f["state"]) != "parted"}
 
 
@@ -4006,6 +4075,8 @@ func start_sparring_duel() -> Dictionary:
 	duelist["poise"] = float(duelist["max_poise"])
 	duelist["spar_active"] = true
 	duelist["teach"] = ""
+	duelist["teach_hold"] = false
+	duelist["teach_show"] = ""
 	duelist["said_press"] = false
 	duelist["said_sweep"] = false
 	duelist["swings"] = 0
