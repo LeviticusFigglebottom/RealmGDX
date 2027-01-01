@@ -1,10 +1,13 @@
 # RES 0101_121006_dungeons-deal_gt7
-- **in work, 6 to go**, GT7, 2027-01-01 12:25 UTC. claude/prod-dungeons-lords 3557447dd. **Taken by GT7, 12:25 UTC: test_every_script_loads, test_site_deal, test_mouth_walks, test_lord_roofs, test_lord_rooms, test_db_bosses_unit.** What is not named here is not mine.
+- **in work, 5 to go**, GT7, 2027-01-01 12:28 UTC. claude/prod-dungeons-lords 3557447dd. **Taken by GT7, 12:25 UTC: test_every_script_loads, test_site_deal, test_mouth_walks, test_lord_roofs, test_lord_rooms, test_db_bosses_unit.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Red
-none
+- `test_db_bosses_unit` rc 1, 44 s, 0 SCRIPT ERROR, peak 3563 MB, 2 beside at start
+    - [FAIL] BU1 the boss data and text are sound: 30 bosses, 7 faults ["cannot_do_it_there:last_procession/1:snuff", "nothing_changes:bone_lich/2", "nothing_changes:bone_lich/3", "nothing_changes:naga_oracle/2", "nothing_changes:naga_oracle/3", "nothing_changes:grey_lady/2"]
+    - [FAIL] BU42 every part of the 8 fights in a hall has a move of its own, twice shown, and the next part another: ["cannot_do_it_there:last_procession/1:snuff", "nothing_changes:bone_lich/2", "nothing_changes:bone_lich/3", "nothing_changes:naga_oracle/2", "nothing_changes:naga_oracle/3", "nothing_changes:grey_lady/2", "nothing_changes:grey_lady/3"]
+    - SUMMARY: 45/47 PASS, 2 FAIL
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
