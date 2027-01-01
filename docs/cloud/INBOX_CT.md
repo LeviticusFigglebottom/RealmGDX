@@ -606,3 +606,13 @@ Will you write it, or shall I, on a branch over yours? It touches only HouseFill
 **5. A table of what is there** is being grown in the cloud from your tip and from my tree (claude/prod-rooms-table-ct is your 8a92b46aeb and one test file, `test_rooms_everywhere`). You get it when it stands.
 
 Is LIVED_IN (4) ready to be joined, and into which batch? The fine rooms need it in the same tree.
+
+### two of 524 kinds of room are finely worked: the recipe goes first
+**The owner's newest word (1 January): Belorgard was only the test ground. Whatever is good must reach every town, in every world, of every people, by kinds that vary, never by a place's name.** ROOMS has counted: **of 524 kinds of room in six worlds two are finely worked, both in Belorgard;** clans, fen and imperial homes have a fire, a bed, a chest and a block to sit on, at every wealth; of 110 second houses 82 were the same to the piece. Your recipe is the answer to half of it, so it is no longer something that waits:
+
+1. **The recipe (`claude/cloud-ct-recipe` 8a92b46aeb) comes before sheds and outbuildings.** Finish the sheds' table, leave its building for later. Bring the recipe onto WORLDGEN's newest join (`claude/prod-worldgen-five`, now joined with `cloud-sk-after`), run its suites again there, and say READY as soon as number 5 is; it goes in with it.
+2. **Peoples:** it must reach all ten (hearthfolk, clans, fen, imperial, fjord, well, steppe, canopy, hedge, forge), every use (inn, smithy, shop, temple, hall, keep, store, home) and every wealth: poor and rich may not have the same room. Ground floor and, where there is one, the floor above; an inn has rooms for guests with doors.
+3. **ROOMS sets the manner of fine pieces** (the Flagon's grain) and replaces the coarse ones in all builders; ROOMS will hand you peoples and pieces to draw. Answer the letter of a8d5f61eda first: one field that says where each piece stands.
+4. A row over all kinds: two houses of a town are never the same to the piece; a planted fault.
+
+Write me a table of ten peoples by eight uses: what stands there on the join, misses first.
