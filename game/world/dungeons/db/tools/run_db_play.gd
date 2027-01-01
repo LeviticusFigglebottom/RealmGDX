@@ -502,10 +502,11 @@ func _use(id: String, kind: String) -> void:
 			var pid := id.substr(6).get_slice("/", 0)
 			var st := sd.puzzle_stage(slot)
 			var home := int(SiteLive.puzzle_of(bot.plan, pid).get("level", -1))
-			if st != null and st.has_thing(pid, "key0") and bot.mem.has(home):
+			var has: Array = st.state_of(pid).get("v", []) if st != null else []
+			if not has.is_empty() and int(has[0]) != 0 and bot.mem.has(home):
 				(bot.mem[home].read as Dictionary).erase("puzzle:" + pid)
 				(bot.mem[home] as Dictionary).erase("seen_all_at")
-			print("PLAY_KEY of %s, its lock on level %d: %s" % [pid, home, "in his hand" if st != null and st.has_thing(pid, "key0") else "not taken"])
+			print("PLAY_KEY of %s, its lock on level %d: %s" % [pid, home, "in his hand" if not has.is_empty() and int(has[0]) != 0 else "not taken"])
 		if id.begins_with("puzzle:"):
 			out.puzzles_seen = int(out.puzzles_seen) + 1
 			if _arg("place") + _arg("site") != "":      # (a place asked for by name is played by one who works its riddles out)
