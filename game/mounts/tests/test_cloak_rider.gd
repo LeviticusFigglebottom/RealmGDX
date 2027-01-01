@@ -130,7 +130,8 @@ func _ride(hb: HorseBody, a: RigActor, gait: String) -> Dictionary:
 		was = out
 		# her croup, as drawn: under the hem
 		var hem: Vector3 = a.rig.global_transform * (a.rig._cloak_links[2] * (a.rig._sway[VoxelRig.CLOAK_LOW] as Dictionary).tip)
-		var croup := hb.global_position.y + 24.6 / 16.0
+		var rump: Dictionary = hb.cloth_bodies()[0]          # (her back goes up and down at the trot, by a hand's breadth: a fixed height said that the hem was in her)
+		var croup: float = (rump.b as Vector3).y + float(rump.r)
 		r.over = maxf(r.over, hem.y - croup)
 		if croup - hem.y > r.into:
 			r.into = croup - hem.y
