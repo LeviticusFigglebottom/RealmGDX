@@ -1,4 +1,4 @@
-# Result 0101_012023_slopes-rim24-p4_gt8 (FINAL, 01:32 UTC, by GT8)
+# Result 0101_012023_slopes-rim24-p4_gt8 (FINAL, 01:34 UTC, by GT8)
 - branch: claude/prod-slopes-falls@b4aa535c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -20,4 +20,6 @@ test_falls_rim: 1 FAILED
 ```
 
 **Taken by GT8, 01:23 UTC: test_falls_rim.** What is not named here is free.
+
+**test_falls_rim: FR9 alone is red, and by its plant:** turf on 3205 of 5148 cells of the shelf (the game's side is in its bounds, a quarter to nine tenths), but "as it was" gives 3133, and the row wants less than half of 3205. So either the planted old state does not take the new turf away, or it was turf before this commit as well. FR1 to FR8 are green.
 
