@@ -74,9 +74,9 @@ static func choose(open: Array) -> void:
 	if open.is_empty() or ks.is_empty():
 		return
 	var own := 0 if planted_first else absi(hash([int((open[0] as Dictionary).get("seed", 0)), "moments"]))
-	var order: Array[String] = []
-	for i: int in ks.size():
-		order.append(ks[(i + own) % ks.size()])
+	var order := ks.duplicate()
+	if not planted_first:
+		order.sort_custom(func(a: String, b: String) -> bool: return hash([own, a]) < hash([own, b]))
 	var n := {}
 	var later: Array = []                    # [rec, kind]
 	for rec: Dictionary in open:

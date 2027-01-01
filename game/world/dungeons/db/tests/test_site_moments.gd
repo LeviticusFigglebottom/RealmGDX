@@ -6,6 +6,8 @@ extends SceneTree
 ##   MO4  a country of number 4 is dealt none; the plan goes through JSON (a save) unchanged
 ##   MO5  every line a player may read is in the theme's words, its tokens filled; the gift is a thing the loot knows, and the town has a
 ##        word for either way
+##   MO6  over twelve countries every kind and every way of it that has open ground is dealt first somewhere, and no place is left without one
+##        while another kind its ground allows has room;  MP6 planted: ties by the list, and MO6 is red
 ##   MP1  planted: every place dealt the same way, and MO1 is red;  MP2  planted: a grave across its room's only door, and MO3 is red
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_site_moments.gd
 
@@ -243,6 +245,7 @@ func _run() -> void:
 	_ok(shut.is_empty() and wider > 0, "MO3 with the grave or the rubble in %d of them nothing is cut off, and nobody slips by the rubble" % wider, str(shut).left(600))
 	_ok(kept and Ways.roster(1, 4).values().all(func(p: Dictionary) -> bool: return Moments.of(p).is_empty()), "MO4 an older country has none; what is dealt goes through a save")
 	_said()
+	_dealt_evenly()
 	if not one.is_empty():                     # MP2: across the door
 		var C := SitePostsLive.ground(one.plan, int(one.prep.level), one.prep.built, one.prep.room_cells)
 		var d := SitePostsLive._door(one.plan, C, one.before, one.room)
@@ -254,6 +257,46 @@ func _run() -> void:
 	_ok(not alike(all_one).is_empty(), "MP1 planted: all alike, and MO1 is red")
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	quit(0 if _bad == 0 else 1)
+
+
+## {kind/way: how often it is a place's first choice} over twelve countries, from the records alone.
+static func firsts() -> Dictionary:
+	var out := {}
+	for w: int in range(1, 13):
+		var open: Array = []
+		for i: int in 3:
+			for k: String in ["cult_shrine", "crypt", "mine"]:
+				open.append(SiteDungeonRecord.from_dict({site_id = "x%d%s" % [i, k], seed = w * 1000 + i, kind = k, tier = 3, size = "hold"}))
+		Moments.choose(open)
+		for rec: Dictionary in open:
+			var m: Dictionary = rec.get("moment", {})
+			if not m.is_empty():
+				var key := "%s/%d" % [m.kind, int(m.play) % 3]
+				out[key] = int(out.get(key, 0)) + 1
+	return out
+
+
+func _dealt_evenly() -> void:
+	var got := firsts()
+	var want: Array = []
+	for k: String in ["graves", "gallery", "captive", "gate"]:
+		for i: int in 3:
+			want.append("%s/%d" % [k, i])
+	var none := want.filter(func(k: String) -> bool: return not got.has(k))
+	var c := 0
+	var g := 0
+	for i: int in 3:
+		c += int(got.get("captive/%d" % i, 0))
+		g += int(got.get("gate/%d" % i, 0))
+	_ok(none.is_empty() and absi(c - g) <= 12, "MO6 every way of every kind comes first somewhere (captive %d, gate %d)" % [c, g], str(none) + str(got))
+	Moments.planted_first = true
+	var bad := 0
+	for w: int in 6:
+		var one: Array = [SiteDungeonRecord.from_dict({site_id = "a", seed = w + 1, kind = "cult_shrine", tier = 3, size = "hold"})]
+		Moments.choose(one)
+		bad += int(String(one[0].moment.kind) == "captive" and int(one[0].moment.play) == 0)
+	Moments.planted_first = false
+	_ok(bad == 6, "MP6 planted: ties by the list, and a country's only shrine is always the same")
 
 
 func _said() -> void:
