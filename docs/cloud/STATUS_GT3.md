@@ -1517,3 +1517,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 02:22 UTC: WITHDRAWN, for the lead, T and ROOMS: the baker is NOT kept at home by the new beginning. Followed for thirty hours in an untouched town she keeps the same day both ways. In test_town_dead she stays in after the test's own killings; whether that red comes again runs now. My line of 02:17 was wrong.
 - 2027-01-01 02:24 UTC: heartbeat (running: 0101_013206_t-player-people-p4_gt3 test_magic_on_the_fallen.before, 0101_013206_t-player-people-p4_gt3 test_life_companions; 29 waiting)
 - 2027-01-01 02:39 UTC: By the lead's order: of 0101_013318_interface-build9-p4 GT3 begins test_hurt_and_fight, test_map_country, test_hub_window_rule now, 02:42 UTC.
+- 2027-01-01 02:41 UTC: GT3 takes of 0101_024500_t-small-mouse-p4 (5ee154bc): test_trade_window. Results in RES_0101_024500_t-small-mouse-p4_gt3.md.
