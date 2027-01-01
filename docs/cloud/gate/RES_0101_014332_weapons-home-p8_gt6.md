@@ -4,6 +4,8 @@
 
 taken by GT6: suites probe_home_lens, 01:44 UTC. **What is not named here is free.**
 
+**The trace is below, all its lines.** Sum on 0f781798: 926 ticks; his own eyes 0, between 89, blind 0, **bare 21**, wall 0, cut 0, changes 0. Every line is printed as a FAIL line and the exit code is always 1: numbers, no verdict. lens12 (3d2d589b) has the same probe queued here, so the two can be laid side by side.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | probe_home_lens [--fixed-fps 60] | 0f781798 | **FAIL** rc=1 | 118 | 4.9 | 0 |
