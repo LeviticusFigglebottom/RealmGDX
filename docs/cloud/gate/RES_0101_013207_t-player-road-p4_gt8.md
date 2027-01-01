@@ -80,3 +80,5 @@ W_TRAVEL_SUMMARY: passed=29 failed=1 total=30
 
 **test_w_travel_live: T5 alone red of 30, by the same bed.** "30 nights at the inn" passed one day only (sim_day 1997, the loan due on 2003): 327 times the bed had no word because of Marta's, so the loan never fell due. That is cured on eb1142ca (T: "the bed at the bar's end can be asked for while the goal speaks of Marta") and asked anew as 0101_022202, which GT5 and GT10 have. test_road_life_journey, test_w_court_live and test_w_lord_live are green on 3260f088.
 
+**test_w_travel_live as_before: red on the same row, with the same words** ("no word of the bed", Marta 2.4 m off, one day gone in 30 nights). So REALM_TEST_AS_BEFORE=1 does not bring the old room back in this suite (he still asks at the bar's end of the hall), and its `as_before` is no proof for or against the hall. The cause stays the bed.
+
