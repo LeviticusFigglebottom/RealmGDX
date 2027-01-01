@@ -3,7 +3,7 @@ extends SceneTree
 ##   LD1  whoever is met a second time is one for whom nobody else was left who may live there
 ##   LD2  who was sent to a place is the one fought there, by his own card, with a way of his own to end it, and the place keeps every rule
 ##        (SiteDungeonLint, SiteJudge)
-##   LD3  no journey of the countries 0 to 2 is asked, and in a new one every other place comes out as it did, to the digest
+##   LD3  no journey of the countries 0 to 4 is asked, and in a new one every other place comes out as it did, to the digest
 ##   LD4  GONE of the changed places are built and gone through in their voxels, lock by lock, to him
 ##   LD6  the lords nobody can ever meet are named: LATENT and no other
 ##   LD7  who holds a place is known before it is planned (SiteDungeonPlanner.holder_of), and a place whose kind's own lord is not of its

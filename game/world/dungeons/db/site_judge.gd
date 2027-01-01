@@ -274,6 +274,8 @@ static func check(plan: Dictionary, J: Dictionary = {}) -> Array:
 	if not has_end:
 		v.append("NO_CHOICE")
 	var want := String(row(String(plan.get("kind", "")), J).get("boss", ""))
+	if String(plan.get("other_lord", "")) != "":
+		want = String(plan.other_lord)               # (LordDeal sent another: then he it must be)
 	var body := String(DbBossBook.boss_pack(plan).get("species", ""))
 	if want != "" and (String(def.get("id", "")) != want or not (def.get("bodies", []) as Array).has(body)):
 		v.append("NOT_OWN_BOSS:%s/%s" % [String(def.get("id", "")), body])
