@@ -13,6 +13,15 @@ taken by GT6: suites test_w_trading_days_live, 08:39 UTC. **What is not named he
 **The cause of TD1, measured at 09:10 UTC: the room at the Flagon is asked for at its bar now, and the test still asks at the door.** In front of the Flagon, at the same place and hour (row "what_the_key_has"): batch 11 offers `town:valley:inn`, "Take a room at The Sunken Flagon", and he sleeps for 16; on a4116080 nothing of the house answers there.
  **The game is the same in both** (`TownLife.asked_at_its_bar`, e9946dc1a8 of 30 December, is in batch 11 too; I wrote otherwise for five minutes). What changed is how the tests begin: since T's 3260f0880a every shared journey has the town's own hall, as a player's has (test_flagon_door.gd:81); before, this one was played with the old room, whose door lets the bed. **So TD1 is the test's:** `_night` has to go in to the bar, as `_stand_at_the_bar` in `life_journey.gd` does for the other journeys. A copy that does so plays the ten days here next (row "asks_at_the_bar").
 
+**PROVED, 09:20 UTC: the copy that asks at the bar has ten beds in ten evenings (TD1 green), five of them at the Flagon, 7 coppers a night.** The line for `_night`, before the key is pressed:
+```
+if TownLife.asked_at_its_bar(v, b):
+	await LJ._stand_at_the_bar(self, v, 2)      # res://tests/life/life_journey.gd
+else:
+	await D.go_to(b)
+```
+**TD2 stays red with it: -1.4 a day** (150 at the beginning, 136 at the end), so that one is the trade's, not the bed's. **It is the iron:** seven loads of it cost him 969 and brought 815, six of the seven sold under what he paid (123 for 82, 182 for 112, 192 for 168); all his other loads together cost 1468 and brought 1708. On batch 11 the same (202 with a cloth for 163, 153 for 103, 166 for 117, 124 for 105). For W: what the road post and the keepers say of iron is not what the next market pays.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_w_trading_days_live | a4116080 | **FAIL** rc=1 | 377 | 6.0 | 0 |
