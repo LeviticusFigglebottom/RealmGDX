@@ -101,7 +101,8 @@ func _grow(i: int) -> void:
 		var rtag := RoomsSwitch.tag(st)           # the journey's rooms ("" for the first ones)
 		if rtag != "":
 			ctx = ctx.duplicate()
-			ctx["rooms"] = int(st["rooms"])
+			ctx["rooms"] = int(st.get("rooms", 0))
+			ctx["fine"] = int(st.get("fine", 0))
 			ctx["use"] = String(st.get("use", "home"))
 		var path := _cache_path(kind, sd, tag + htag + rtag)
 		var g := _cache_read(path, kind, ctx) if path != "" and not _Shipped.baking() else {}

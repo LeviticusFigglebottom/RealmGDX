@@ -17,8 +17,9 @@ const FIRST_PASS := 1              # the taproom of 29 December, and the first e
 const UPPER_FLOOR := 2             # and over it a landing, a passage and four rooms in place of the bare loft (FlagonUpper)
 # 3 is taken: AT_TABLE (claude/prod-rooms-shell), who sits at a table sits at it. Merging, keep all, in their order.
 const LIVED_IN := 4                # and the peoples' own houses are furnished by what they are for (HouseFill, towns/house_fill.json)
+const FINE_PIECES := 5              # and every house's furniture, whoever lives there, is drawn finer than its voxels (FineRooms); what it is and where it stands is 4's
 ## Raised by one whenever new journeys get other rooms; what a lower number means is never changed again.
-const NEW_JOURNEYS := LIVED_IN
+const NEW_JOURNEYS := FINE_PIECES
 const KEY := "rooms_rev"
 ## The kinds of building whose rooms any number changes. Only these carry the number in their keys: the others are the same house.
 const KINDS: Array[String] = ["tavern_hall"]      # theme-lint: ok (a key: the kind of building or piece)
@@ -58,10 +59,20 @@ static func for_home(home: Dictionary) -> int:
 	return UPPER_FLOOR if now() >= UPPER_FLOOR and String(home.get("trade", "")) in TRADES else OLD
 
 
+## Tells the site of a building what its rooms are in the journey being played: their number, where the building has one, and whether its furniture is
+## drawn finely (`site["fine"]`, every kind of building; a house for sale is bare and has none to draw).
+static func tell(site: Dictionary, kind: String) -> void:
+	if for_site(kind) != OLD:
+		site["rooms"] = for_site(kind)
+	if at(FINE_PIECES) and not kind in KINDS:
+		site["fine"] = 1
+
+
 ## `site`'s number in a prefab's key and its file's name; "" for the first rooms, whose keys are as they always were.
 static func tag(site: Dictionary) -> String:
 	var n := int(site.get("rooms", OLD))
-	return "|rooms%d%s" % [n, "|u:" + String(site["use"]) if site.has("use") else ""] if n != OLD else ""      # (what the house is used as: HouseFill.tell)
+	var fine := "|fine" if int(site.get("fine", 0)) > 0 else ""
+	return ("|rooms%d%s" % [n, "|u:" + String(site["use"]) if site.has("use") else ""] if n != OLD else "") + fine      # (what the house is used as: HouseFill.tell)
 
 
 ## The number a loaded save goes on with. The first pass was a preview: such a journey gets the upper floor once, as it is opened, and

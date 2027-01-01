@@ -18,6 +18,7 @@ const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const FlagonLook := preload("res://world/grammar/flagon_look.gd")
 const FlagonUpper := preload("res://world/grammar/flagon_upper.gd")
 const HouseLook := preload("res://world/interiors/house_look.gd")
+const FineRooms := preload("res://world/interiors/fine_rooms.gd")
 const Fine := preload("res://world/nature/fine_flora.gd")
 const FineMesh := preload("res://world/nature/fine_mesh.gd")
 const PlantMeshes := preload("res://world/nature/plant_meshes.gd")
@@ -567,6 +568,11 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	if PeopleHalls.has(kn):
 		return PeopleHalls.raise(kn, seed_v, ctx)      # where a people decides
 	if CultureForms.has_type(kn):
+		if _fine(ctx):
+			var led := RoomPieces.new()
+			var own := CultureForms.grow(kn, seed_v, ctx, led)
+			FineRooms.mark(own["vol"], own["meta"], ctx.get("pieces", led), VoxelPalette.new(&"cottage"))
+			return own
 		return _own_form(kn, seed_v, ctx) if _owned(ctx) else CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
 	var civic := civic_builder(kn)
 	if kn in M4StructureBuilder.ALL_TYPES or kn in M5StructureBuilder.ALL_TYPES or civic != 0:
@@ -600,7 +606,7 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			plan["region"] = true
 		var fit := int(ctx.get("rooms", 0)) >= 1 and RoomFit.takes(kind)
 		var pieces: RoomPieces = ctx.get("pieces")          # the rooms' audit: which voxels are one piece
-		if (fit or _owned(ctx)) and not is_instance_valid(pieces):
+		if (fit or _owned(ctx) or _fine(ctx)) and not is_instance_valid(pieces):
 			pieces = RoomPieces.new()
 		if fit:
 			plan["rooms"] = int(ctx["rooms"])                # what a builder mends itself
@@ -682,6 +688,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			_look_round_forge(vol, res, meta)
 		if int(ctx.get("spots", 0)) > 0 and not _owned(ctx):
 			HomeSpots.mark(vol, meta, res["palette"])
+		if _fine(ctx):
+			FineRooms.mark(vol, meta, pieces, res["palette"])
 		if int(ctx.get("grain", 0)) > 0:
 			WallGrain.work(vol, res["palette"])
 		return {"vol": vol, "meta": meta}
@@ -714,7 +722,9 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	HomeDwellers.settle(plan2, home)            # a named house's own people inside; nothing outside reads them
 	if ctx.has("pieces"):
 		plan2.interior["pieces"] = ctx["pieces"]
-	if int(ctx.get("rooms", 0)) >= RoomsSwitch.UPPER_FLOOR:
+	elif _fine(ctx):
+		plan2.interior["pieces"] = RoomPieces.new()
+	if int(ctx.get("rooms", 0)) >= RoomsSwitch.UPPER_FLOOR and String(home.get("trade", "")) in RoomsSwitch.TRADES:
 		plan2.interior["fine"] = int(ctx["rooms"])       # a house whose rooms are worked finer than its voxels (HouseLook)
 	var pf := CottageGrammar.prefab(plan2)
 	var sz: Vector3i = pf.size
@@ -747,9 +757,16 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		OwnRoom.fit(pf.vol, meta2, (pf.c as CottageBuilder).pal, null)
 	if int(ctx.get("spots", 0)) > 0 and not _owned(ctx):
 		HomeSpots.mark(pf.vol, meta2, (pf.c as CottageBuilder).pal)
+	if _fine(ctx) and not meta2.has("fine"):              # (a house HouseLook draws has its own)
+		FineRooms.mark(pf.vol, meta2, plan2.interior["pieces"], (pf.c as CottageBuilder).pal)
 	if int(ctx.get("grain", 0)) > 0:
 		WallGrain.work(pf.vol, (pf.c as CottageBuilder).pal)
 	return {"vol": pf.vol, "meta": meta2}
+
+
+## Whether its furniture is drawn finer than its voxels (RoomsSwitch.tell): not in a house for sale, which is bare, nor in a burnt one.
+static func _fine(ctx: Dictionary) -> bool:
+	return int(ctx.get("fine", 0)) > 0 and String(ctx.get("state", "")) != "burnt" and not bool((ctx.get("home", {}) as Dictionary).get("own", false))
 
 
 ## A house of the country for the player to own (HomeDwellers `own`; Belorgard's three pass no wealth and are the cottage grammar's alone).
@@ -876,7 +893,9 @@ func finish_structure(g: Dictionary) -> Dictionary:
 				"color": Color(float(l[3]), float(l[4]), float(l[5]), float(l[6])), "energy": 1.5, "range": 6.0})
 		var scol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S)
 		solid_slices(vol, off, scol)
-		out.merge(_drawn(vol, Vector2i(lot.x + 4, lot.z + 4), off / S))
+		out.merge(FineRooms.without(vol, meta, func() -> Dictionary: return _drawn(vol, Vector2i(lot.x + 4, lot.z + 4), off / S)))
+		if meta.has("fine_set"):
+			out["fine"] = FineRooms.of_meta(meta, off)
 		out.merge({"col": scol,
 			"size": Vector3(lot) * S, "lights": lights, "hooks": [], "top": _chimney_top(vol, off)})
 		_plant_boxes(out, boxes, off)
@@ -897,7 +916,9 @@ func finish_structure(g: Dictionary) -> Dictionary:
 	var ccol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S)
 	solid_slices(vol, off2, ccol)
 	var look := HouseLook.dress(vol, VoxelPalette.new(&"cottage"), meta["fine"], off2 / S) if meta.has("fine") else {}
-	var out2 := _drawn(look.get("shown", vol), Vector2i(sz.x, sz.z), off2 / S)
+	var out2: Dictionary = FineRooms.without(vol, meta, func() -> Dictionary: return _drawn(look.get("shown", vol), Vector2i(sz.x, sz.z), off2 / S))
+	if meta.has("fine_set"):
+		out2["fine"] = FineRooms.of_meta(meta, off2)
 	if not look.is_empty():
 		_worked(out2, look["fine"])
 		out2["lights"] = look["lights"]

@@ -2352,6 +2352,7 @@ func _build_dressing(between := Callable()) -> void:
 	vignette_root.name = "RoadsideVignettes"
 	root.add_child(vignette_root)
 	var light_n := 0
+	var furnished: Array = []                  # its houses' furniture (FineRooms)
 	var sites: Array = []
 	var skipped := 0
 	for s0: Dictionary in plan.get("sites"):
@@ -2568,6 +2569,8 @@ func _build_dressing(between := Callable()) -> void:
 					ol.set_meta(&"night_only", bool(l.get("night", false)))
 				root.add_child(ol)
 				light_n += 1
+		if visuals and pf.has("fine"):
+			furnished.append([xf, pf["fine"], FineRooms.style_of(st)])
 		for ware: Dictionary in pf.get("wares", []):
 			_by_the_hours(root, ware, xf, String(st["id"]))
 		if visuals and pf.has("cast"):
@@ -2632,6 +2635,9 @@ func _build_dressing(between := Callable()) -> void:
 			keep_clear.append(Vector3(cp.x, cp.y, 2.0))
 	stats["sites"] = sites.size()
 	stats["craft_lights"] = light_n
+	var rooms := FineRooms.make(furnished, material(), glow_material())
+	if is_instance_valid(rooms):
+		root.add_child(rooms)
 	dress = CraftCellPatch.index(root, sites, xf_of, by_cell, prefab_of, [TOWN_KEY])
 	# Collision for every craft chunk (also in headless runs: the bridge deck, the jetty, walls to walk round).
 	var col_tris := 0

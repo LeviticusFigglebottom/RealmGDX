@@ -1221,8 +1221,8 @@ static func _part(cx: _Ctx, group: String, pid: String, kind: String, type: Stri
 	var p := {"id": pid, "kind": kind, "type": type, "pos": pos, "rot": rot & 3, "seed": sd, "y": y}
 	if kind == "structure" and not style.is_empty():
 		p["style"] = style.duplicate()
-	if kind == "structure" and RoomsSwitch.for_site(type) != RoomsSwitch.OLD:
-		p["rooms"] = RoomsSwitch.for_site(type)
+	if kind == "structure":
+		RoomsSwitch.tell(p, type)
 	cx.items.append({"group": group, "part": p})
 	return p
 

@@ -1,16 +1,16 @@
 {
- "doc": "How each people makes its furniture (FinePieces, game/world/interiors/fine_pieces.gd). wood: [poor, plain, rich], roles of FinePieces.ROLES; dark: the second timber; metal: by wealth, \"\" none (cord then); cloth, cloth2: by wealth, what covers and what stripes it; motif: what is cut or painted on good pieces (none, notch, diamond, wave, knot, sun, leaf, stud). The rest names a FORM of each piece: one word, or several of which the house's seed takes one. A people without a row is made as \"default\".",
+ "doc": "How each people makes its furniture (FinePieces, game/world/interiors/fine_pieces.gd). wood: [poor, plain, rich], roles of FinePieces.ROLES; dark: the second timber; metal: by wealth, \"\" none (cord then); cloth, cloth2: by wealth, what covers and what stripes it; motif: what is cut or painted on good pieces (none, notch, diamond, wave, knot, sun, leaf, stud). The rest names a FORM of each piece: one word, or several of which the house's seed takes one; with _0, _1 or _2 behind its name the form of the poor, the plain or the rich alone. A people without a row is made as \"default\".",
  "default": {
   "wood": ["weather", "board", "walnut"], "dark": "beam", "metal": ["", "wrought", "bell"], "cloth": ["ticking", "moss", "madder"], "cloth2": ["linen", "linen", "weld"], "motif": "notch",
-  "chest": ["plank"], "bed": ["boards"], "barrel": ["cask"], "hearth": ["stones"], "counter": ["boards"], "crate": ["slats"], "candle": ["tallow"], "seat": ["three"]
+  "chest": ["plank"], "bed_0": ["straw"], "bed": ["boards"], "barrel": ["cask"], "hearth_0": ["stones"], "hearth": ["stones", "crane"], "counter": ["boards"], "crate": ["slats"], "candle": ["tallow"], "seat": ["three"]
  },
  "hearthfolk": {
   "wood": ["weather", "board", "walnut"], "dark": "beam", "metal": ["", "wrought", "bell"], "cloth": ["ticking", "moss", "madder"], "cloth2": ["linen", "linen", "weld"], "motif": "notch",
-  "chest": ["plank", "ark"], "bed": ["boards", "box"], "barrel": ["cask"], "hearth": ["stones"], "counter": ["boards", "panels"], "crate": ["slats"], "candle": ["tallow", "dish"], "seat": ["three", "box"]
+  "chest": ["plank", "ark"], "bed_0": ["straw"], "bed": ["boards", "box"], "barrel": ["cask"], "hearth_0": ["stones"], "hearth": ["crane"], "counter": ["boards", "panels"], "crate": ["slats"], "candle": ["tallow", "dish"], "seat": ["three", "box"]
  },
  "clanfolk": {
   "wood": ["weather", "bog", "bog"], "dark": "beam", "metal": ["", "wrought", "plate"], "cloth": ["russet", "woad", "moss"], "cloth2": ["linen", "moss", "madder"], "motif": "knot",
-  "chest": ["ark"], "bed": ["box", "hides"], "barrel": ["cask", "hamper"], "hearth": ["stones", "slabs"], "counter": ["slab"], "crate": ["hamper", "slats"], "candle": ["rush", "tallow"], "seat": ["log", "three"]
+  "chest": ["ark"], "bed_0": ["straw"], "bed": ["box", "hides"], "barrel": ["cask", "hamper"], "hearth": ["peat"], "counter": ["slab"], "crate": ["hamper", "slats"], "candle": ["rush", "tallow"], "seat": ["log", "three"]
  },
  "fenfolk": {
   "wood": ["reed", "willow", "willow"], "dark": "bog", "metal": ["", "", "copper"], "cloth": ["ticking", "sea", "woad"], "cloth2": ["linen", "linen", "sea"], "motif": "wave",
@@ -22,26 +22,26 @@
  },
  "fjordfolk": {
   "wood": ["weather", "pine", "pine"], "dark": "bog", "metal": ["wrought", "wrought", "plate"], "cloth": ["fur", "woad", "madder"], "cloth2": ["linen", "linen", "weld"], "motif": "knot",
-  "chest": ["dome"], "bed": ["hides", "box"], "barrel": ["cask"], "hearth": ["slabs"], "counter": ["slab", "boards"], "crate": ["slats"], "candle": ["tallow", "dish"], "seat": ["log", "box"]
+  "chest": ["dome"], "bed_0": ["straw"], "bed": ["hides", "box"], "barrel": ["cask"], "hearth": ["long"], "counter": ["slab", "boards"], "crate": ["slats"], "candle": ["tallow", "dish"], "seat": ["log", "box"]
  },
  "wellfolk": {
   "wood": ["weather", "cedar", "cedar"], "dark": "walnut", "metal": ["", "copper", "bell"], "cloth": ["linen", "weld", "plum"], "cloth2": ["russet", "madder", "weld"], "motif": "stud",
-  "chest": ["stud"], "bed": ["mat", "couch"], "barrel": ["jar"], "hearth": ["clay", "brazier"], "counter": ["masonry"], "crate": ["hamper"], "candle": ["lamp"], "seat": ["cushion"]
+  "chest": ["stud"], "bed": ["mat", "couch"], "barrel": ["jar"], "hearth": ["tannur"], "counter": ["masonry"], "crate": ["hamper"], "candle": ["lamp"], "seat": ["cushion"]
  },
  "steppe_riders": {
   "wood": ["weather", "pine", "pine"], "dark": "beam", "metal": ["", "copper", "bell"], "cloth": ["fur", "madder", "madder"], "cloth2": ["russet", "weld", "weld"], "motif": "sun",
-  "chest": ["painted"], "bed": ["hides"], "barrel": ["skin"], "hearth": ["brazier", "stones"], "counter": ["boards"], "crate": ["hamper"], "candle": ["lamp"], "seat": ["cushion", "folding"]
+  "chest": ["painted"], "bed": ["hides"], "barrel": ["skin"], "hearth": ["ring"], "counter": ["boards"], "crate": ["hamper"], "candle": ["lamp"], "seat": ["cushion", "folding"]
  },
  "canopy_kin": {
   "wood": ["reed", "cedar", "cedar"], "dark": "walnut", "metal": ["", "", "copper"], "cloth": ["ticking", "moss", "weld"], "cloth2": ["linen", "russet", "madder"], "motif": "leaf",
-  "chest": ["woven", "panel"], "bed": ["mat"], "barrel": ["jar", "hamper"], "hearth": ["clay"], "counter": ["slab"], "crate": ["hamper"], "candle": ["lamp"], "seat": ["woven", "cushion"]
+  "chest": ["woven", "panel"], "bed": ["mat"], "barrel": ["jar", "hamper"], "hearth": ["tray"], "counter": ["slab"], "crate": ["hamper"], "candle": ["lamp"], "seat": ["woven", "cushion"]
  },
  "hedgefolk": {
   "wood": ["weather", "willow", "table"], "dark": "board", "metal": ["", "wrought", "bell"], "cloth": ["ticking", "weld", "russet"], "cloth2": ["linen", "moss", "linen"], "motif": "leaf",
-  "chest": ["dome", "plank"], "bed": ["boards"], "barrel": ["cask", "hamper"], "hearth": ["stones"], "counter": ["boards", "panels"], "crate": ["hamper", "slats"], "candle": ["tallow", "dish"], "seat": ["three"]
+  "chest": ["dome", "plank"], "bed_0": ["straw"], "bed": ["boards"], "barrel": ["cask", "hamper"], "hearth": ["oven"], "counter": ["boards", "panels"], "crate": ["hamper", "slats"], "candle": ["tallow", "dish"], "seat": ["three"]
  },
  "forgefolk": {
   "wood": ["bog", "walnut", "walnut"], "dark": "beam", "metal": ["wrought", "wrought", "copper"], "cloth": ["leather", "russet", "madder"], "cloth2": ["ticking", "linen", "weld"], "motif": "diamond",
-  "chest": ["stud", "panel"], "bed": ["box"], "barrel": ["cask"], "hearth": ["slabs", "brazier"], "counter": ["masonry"], "crate": ["slats"], "candle": ["stand", "lamp"], "seat": ["block", "box"]
+  "chest": ["stud", "panel"], "bed_0": ["straw"], "bed": ["box"], "barrel": ["cask"], "hearth": ["tiled"], "counter": ["masonry"], "crate": ["slats"], "candle": ["stand", "lamp"], "seat": ["block", "box"]
  }
 }
