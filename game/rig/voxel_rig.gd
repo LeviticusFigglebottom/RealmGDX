@@ -1167,7 +1167,8 @@ static var board_gives := 0.16             # rad at most
 const BOARD_BELOW := 0.87                  # of the cloak's length
 const BOARD_SINKS := 0.5                   # rad/s
 var _board_out := 0.0
-var _board_as := [Transform3D.IDENTITY, Transform3D.IDENTITY]      # as it hangs by itself, and as it was left here
+var _board_as := {}                          # it, and the bow between it and the cloth: as each hangs by itself, and as it was left here
+static var bow_stays := false                # a planted fault: the bow does not go out with it
 static var cloak_through_board := false    # a planted fault: as it was (test_cloak_under_board)
 static var cloak_strapped := false         # a planted fault: a shield on his back holds the hem too (test_cloak_statures)
 var cloak_heavy := 0.0                     # 0 .. 1: it hangs plumb and is not lifted far by what swings under it (GettingOn)
@@ -1208,6 +1209,8 @@ const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.02), Vector2(2.8, 0.28)
 const RIDE_SLANTS := [Vector2(0.0, 0.0), Vector2(6.6, 0.06), Vector2(8.4, 0.34), Vector2(11.0, 0.95)]
 const RIDE_STREAMS := Vector2(6.6, 10.5)   # m/s
 const RIDE_SWINGS := 0.05                  # s: so far its hem is thrown by each m/s he goes down or up
+var croup_y := NAN                         # how high her croup is, in the world (HorseBody)
+const CROUP_LINED := 0.02                  # m, the cloth's own thickness over it
 const CROUP := 1.6                         # voxels under his hips her croup is: what is left of the cloak lies on it
 const RIDE_SHARES := [0.8, 1.0, 1.15]      # of the pace's slant, link by link
 const RIDE_FLUTTERS := [0.0, 0.10, 0.38]      # rad: at the gallop a wave runs down it, the hem beats most and last
@@ -1396,9 +1399,16 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 	if astride and not cloak_astride_dead:             # what would hang down into her croup lies on it
 		var beats := smoothstep(RIDE_STREAMS.x, RIDE_STREAMS.y, _cloak_goes) * (1.0 - maxf(cloak_heavy, float(_pinned)))
 		_rides_t = fposmod(_rides_t + dt * RIDE_BEATS, TAU * 10.0)
-		var croup := (trunk.affine_inverse() * drawn_bone(0).origin - at).dot(down) + CROUP * S * _cloak_size().y
-		var low := cos(a[0]) * float(lens[0]) + cos(a[1]) * float(lens[1])
-		a[2] = maxf(a[2], acos(clampf((croup - low) / float(lens[2]), 0.0, 1.0)))
+		if is_nan(croup_y) or not is_inside_tree():
+			var croup := (trunk.affine_inverse() * drawn_bone(0).origin - at).dot(down) + CROUP * S * _cloak_size().y
+			var low := cos(a[0]) * float(lens[0]) + cos(a[1]) * float(lens[1])
+			a[2] = maxf(a[2], acos(clampf((croup - low) / float(lens[2]), 0.0, 1.0)))
+		else:                                          # (by her and not by his hips: they rise at the trot, and it hung in the air over her)
+			var falls := Vector2(-up.dot(down), -up.dot(out))
+			var left := (global_transform * (trunk * at)).y - croup_y - CROUP_LINED
+			for i in 2:
+				left -= float(lens[i]) * Vector2(cos(a[i]), sin(a[i])).dot(falls)
+			a[2] = maxf(a[2], falls.angle() + acos(clampf(left / (float(lens[2]) * falls.length()), 0.0, 1.0)))
 		a[1] = maxf(a[1], a[2] - RIDE_BENDS)
 		for i in [1, 2]:                               # (it beats up from where it lies, never down into her)
 			a[i] += float(RIDE_FLUTTERS[i]) * beats * clampf(0.5 + 0.5 * sin(_rides_t - 1.3 * i) + 0.15 * sin(_rides_t * 1.7 - 2.1 * i), 0.0, 1.1)
@@ -1452,9 +1462,7 @@ static var gown_gives := 0.04            # m: so far his gown gives itself befor
 
 ## How far the board on his back gives, and it turned out by that about the cloak's hinge. `most`: how far out the cloth lies under it.
 func _give_board(board: Node3D, at: Vector3, out: Vector3, down: Vector3, a: PackedFloat32Array, lens: Array, most: float, dt: float) -> void:
-	if board.transform != _board_as[1]:
-		_board_as[0] = board.transform
-	var hangs: Transform3D = _board_as[0]
+	var hangs := _hung(&"shield_back", board)
 	var foot := (hangs * _foot_of(board) - at).dot(down)
 	var need := 0.0
 	for again in 4:
@@ -1488,8 +1496,19 @@ func _give_board(board: Node3D, at: Vector3, out: Vector3, down: Vector3, a: Pac
 	need = minf(need, board_gives) * (1.0 - _rolled)
 	_board_out = maxf(need, _board_out - BOARD_SINKS * dt)
 	var turn := Basis(down.cross(out).normalized(), _board_out)
-	board.transform = Transform3D(turn, at - turn * at) * hangs
-	_board_as[1] = board.transform
+	for place in OVER_CLOAK:                           # (what lies between it and the cloth goes with it: the cloth went out through the bow)
+		var on := sockets.get(place) as Node3D
+		if on != null and (on == board or on.get_child_count() > 0):
+			var hung := _hung(place, on)
+			on.transform = Transform3D(turn, at - turn * at) * hung if on == board or not bow_stays else hung
+			_board_as[place][1] = on.transform
+
+
+## How a place on his back hangs by itself, without the turn _give_board left on it.
+func _hung(place: StringName, on: Node3D) -> Transform3D:
+	if not _board_as.has(place) or on.transform != _board_as[place][1]:
+		_board_as[place] = [on.transform, on.transform]
+	return _board_as[place][0]
 
 
 ## A chain of links `lens` that hangs at `slant` from the plumb line and lies on `touch` (each: how far down from its hinge, how far out):

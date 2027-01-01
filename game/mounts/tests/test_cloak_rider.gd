@@ -7,6 +7,7 @@ extends SceneTree
 ##   CR5  at the trot it is no board: its last link lies out from the first by BREAKS at least, over the saddle's edge
 ##   CR6  at the gallop a wave runs down it: the angle between its first link and its last goes to and fro by FLUTTERS
 ##   CR4  its hem lies on her croup and does not go into it
+##   CR7  halted, walking and trotting it lies on her: its hem is no further over her croup than OVER, in any tick
 ##   PLANT  as it was (cloak_astride_dead): CR3 or CR4 is red
 ##   godot --headless --fixed-fps 60 --path game --script res://mounts/tests/test_cloak_rider.gd
 
@@ -16,6 +17,7 @@ const HANGS := 0.62                 # rad
 const BREAKS := 0.35                # rad
 const FLUTTERS := 0.2              # rad
 const INTO := 0.04                  # m
+const OVER := 0.05                  # m
 var _p := 0
 var _f := 0
 
@@ -66,7 +68,7 @@ func _run() -> void:
 	var got := {}
 	for dead: bool in [false, true]:
 		VoxelRig.cloak_astride_dead = dead
-		for gait: String in ["halt", "trot", "canter", "gallop"]:
+		for gait: String in ["halt", "walk", "trot", "canter", "gallop"]:
 			got["%s%s" % [gait, " as it was" if dead else ""]] = await _ride(hb, a, gait)
 	for k: String in got:
 		print("       %s: %s" % [k, got[k]])
@@ -79,6 +81,8 @@ func _run() -> void:
 	_ok("CR3", got.gallop.hem > got.trot.hem + 0.12 and got.gallop.top > got.trot.top + 0.2, "gallop: the hem %.2f m out, %.2f at the trot; its upper half %.2f and %.2f rad" % [got.gallop.hem, got.trot.hem, got.gallop.top, got.trot.top])
 	for gait: String in ["halt", "trot", "canter", "gallop"]:
 		_ok("CR4", got[gait].into < INTO, "%s: the hem %.3f m into her croup at most" % [gait, got[gait].into])
+	for gait: String in ["halt", "walk", "trot"]:
+		_ok("CR7", got[gait].over < OVER, "%s: the hem %.3f m over her croup at most" % [gait, got[gait].over])
 	_ok("PLANT", got["gallop as it was"].top < got["trot as it was"].top + 0.2 or got["trot as it was"].into >= INTO, "as it was it neither streams nor lies on her")
 	print("CLOAK_RIDER_SUMMARY: passed=%d failed=%d" % [_p, _f])
 	stage.queue_free()
@@ -92,7 +96,7 @@ func _ride(hb: HorseBody, a: RigActor, gait: String) -> Dictionary:
 	hb.place(Vector3(0.0, 0.0, 3.0), 0.0)
 	hb.speed = MountData.gait_speed(StringName(gait)) if gait != "halt" else 0.0
 	hb.sprint_t = 5.0
-	var r := {laid = false, top = 0.0, breaks = 0.0, hem = 0.0, swing = 0.0, seen = 0, jump = 0.0, into = 0.0, v = 0.0, where = ""}
+	var r := {laid = false, top = 0.0, breaks = 0.0, hem = 0.0, swing = 0.0, seen = 0, jump = 0.0, into = 0.0, over = -INF, v = 0.0, where = ""}
 	var lo := INF
 	var hi := -INF
 	var least := INF
@@ -100,7 +104,7 @@ func _ride(hb: HorseBody, a: RigActor, gait: String) -> Dictionary:
 	var was := INF
 	var n := 0
 	for i in 200:
-		a.move_dir = Vector3(0, 0, 1) if gait != "halt" else Vector3.ZERO
+		a.move_dir = Vector3(0, 0, 1) if gait != "halt" and (gait != "walk" or hb.speed < MountData.gait_speed(&"walk")) else Vector3.ZERO
 		a.sprint = gait in ["canter", "gallop"]
 		await process_frame
 		a.rig._use_full(true)
@@ -127,6 +131,7 @@ func _ride(hb: HorseBody, a: RigActor, gait: String) -> Dictionary:
 		# her croup, as drawn: under the hem
 		var hem: Vector3 = a.rig.global_transform * (a.rig._cloak_links[2] * (a.rig._sway[VoxelRig.CLOAK_LOW] as Dictionary).tip)
 		var croup := hb.global_position.y + 24.6 / 16.0
+		r.over = maxf(r.over, hem.y - croup)
 		if croup - hem.y > r.into:
 			r.into = croup - hem.y
 			var hips := a.rig.global_transform * a.rig.drawn_bone(0).origin
