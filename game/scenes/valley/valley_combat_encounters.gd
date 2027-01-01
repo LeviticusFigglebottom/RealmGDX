@@ -1359,6 +1359,8 @@ func apply_player_melee_hit(
 func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	var hit_pos: Vector3 = hit_info.get("position", Vector3.ZERO) as Vector3
 	projectile_landed.emit(hit_pos)
+	DoorWay.fell_near(hit_pos, _fighters, sim_time)
+	DoorWay.fell_near(hit_pos, _wolves, sim_time)
 	var collider: Variant = hit_info.get("collider", null)
 	var target: Dictionary = {}
 
@@ -3066,6 +3068,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		pos = round_it.next(was, pos, dt, round_goal if round_goal.is_finite() else player_pos if engaged and closing else (f["home_pos"] as Vector3 if state in ["return", "flee"] else Vector3.INF))
 	if f.has("door_wait"):
 		f["yaw"] = _lerp_angle_step(float(f["yaw"]), float(f["door_wait"]), 10.0 * dt)
+		_at_an_open_door(f)
 	elif round_it.bent and move_speed_actual > 0.3 and (closing or door != Vector2.INF or not engaged or state in ["return", "flee"]):
 		f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(pos.x - was.x, pos.z - was.z), 12.0 * dt)
 	if SkFoeActs.pinned(f):
@@ -3169,6 +3172,26 @@ func _by_the_door(f: Dictionary, round_it: WalkRound, was: Vector3, pos: Vector3
 		f["up_y"] = him.y
 	return to
 
+
+## Who waits his turn before the open door calls in to him, and warns the others when he shoots.
+func _at_an_open_door(f: Dictionary) -> void:
+	var how := String(f.get("at_mouth", ""))
+	var new := how == "off" and String(f.get("mouth_was", "")) != "off"
+	f["mouth_was"] = how
+	if how == "" or (how == "off" and not new) or sim_time < _call_out_at and not new or not f.get("actor") is Node3D:
+		return
+	var lines: Array = (_brain.doc.get("states", {}) as Dictionary).get("off_the_door" if new else "before_the_door", [])
+	if lines.is_empty() or new and sim_time < _warned_at:
+		return
+	_call_out_at = sim_time + 7.0
+	_warned_at = sim_time + 4.0 if new else _warned_at
+	var line := String(lines[RealmRng.draw_int_range(world_seed, int(f["eid"]), RealmRng.STREAM_MON_HUNT, 13, int(sim_time) & 0xFFFF, 0, lines.size() - 1)])
+	called_out += 1
+	BarkLabel.spawn(_encounters_root, (f["pos"] as Vector3) + Vector3(0.0, 1.9, 0.0), line, 3.0, 30, int(f["eid"]))
+	WorldSound.utter(self, {"id": int(f["eid"]), "sex": "m"}, line, (f["pos"] as Vector3) + Vector3.UP * 1.55, true)
+
+
+var _warned_at := -INF
 
 ## He has shut the door behind him. Who hunts him does not come through it: he stands before it, the foremost beats on it or calls, a wolf
 ## scratches, and after a while they let him be (he is not besieged for ever). Opens he it again while they are about, they come.
@@ -3611,6 +3634,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	var pk: Dictionary = _brain.pack("deepwood")
 	var role := String(w["role"])
 	var state := String(w["state"])
+	var yaw_was := float(w["yaw"])
 	w["held"] = has_target and bool(row.get("held", false))
 
 	if (not (wolves_lie_low or wolves_wary) or w.has("pack")) and not bool(w["held"]) and not bool(w["aggro"]) and state != "return" and dist <= WOLF_AGGRO_RADIUS_M:
@@ -3639,6 +3663,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			striker.reset()
 	elif state == "howl":
 		# The alpha stands and howls; the pack turns to the player. Nobody attacks during the howl.
+		_wolf_tokens.release(id, sim_time)            # (a spring broken off for it would keep the pack's one turn for ever)
 		w["yaw"] = _lerp_angle_step(float(w["yaw"]), yaw_to_p, 5.0 * dt)
 		if role == "alpha" and float(w["state_t"]) <= float(pk.get("howl_s", 1.2)):
 			frame = "howl"
@@ -3840,6 +3865,8 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	pos = _feet_on(w, w["pos"], pos, dt)
 	if fw != null:
 		pos.y = fw.feet_y(pos, pos.y)
+	if in_by != Vector3.INF and WalkRound.of(w, false).through != Vector2.INF and String(w["state"]) != "active":
+		w["yaw"] = DoorWay.turned(_world.get_world_3d().direct_space_state, pos, yaw_was, float(w["yaw"]))
 	w["pos"] = pos
 	w["gait_phase"] = fmod(float(w["gait_phase"]) + dt * (2.2 + move_spd * 2.4), TAU * 16.0)
 	if frame == "stand" and move_spd > 0.3:

@@ -2135,11 +2135,46 @@
        ]
       },
       "up_there_doc": "The hero stands higher than they climb (ValleyCombatEncounters.CLIMB_M): after so many seconds within near_m they leave him, behind something that stands no more than cover_m off, or far_m away from him. bow: said when one of theirs has one.",
+      "shut_door": {
+       "patience_s": [
+        20.0,
+        30.0
+       ],
+       "wolf_s": [
+        12.0,
+        20.0
+       ]
+      },
+      "shut_door_doc": "He has shut a door behind him (ValleyCombatEncounters._by_the_shut_door): so long they stand before it, beat on it and call (at_the_door), a pack scratches; then they let him be (lets_be) until he comes out, opens, or hurts one of them.",
+      "at_the_door": [
+       "Open up! We know you're in there.",
+       "That door won't save you.",
+       "Come out and we'll make it quick!",
+       "You have to open it some time.",
+       "Knock, knock!"
+      ],
+      "lets_be": [
+       "Leave him. He can rot in there.",
+       "Enough. I'm not standing here all night.",
+       "Let him keep his door. We'll get him on the road."
+      ],
       "call_out_doc": "Said now and then by those who wait at the mouth of a tent the hero has gone into (ValleyCombatEncounters._at_the_mouth).",
       "alert_s": [
        0.6,
        1.2
       ],
+      "before_the_door": [
+       "He's in there! One at a time, or we're in each other's way.",
+       "Your turn comes, friend. I can wait.",
+       "Drive him out to me!",
+       "No way out but this one!"
+      ],
+      "off_the_door": [
+       "He's shooting! Off the door!",
+       "Back! Keep to the wall!",
+       "Out of the doorway, he has you in his sights!"
+      ],
+      "before_the_door_doc": "Those who wait their turn before a house he stands in (ValleyCombatEncounters._at_an_open_door); off_the_door: he has shot at them from inside, and they keep out of his sight.",
       "alert_doc": "turn, call out or howl; no attack. ALERT always comes before the first attack.",
       "group_wake_delay_s": [
        0.2,
@@ -12758,11 +12793,46 @@
        ]
       },
       "up_there_doc": "The hero stands higher than they climb (ValleyCombatEncounters.CLIMB_M): after so many seconds within near_m they leave him, behind something that stands no more than cover_m off, or far_m away from him. bow: said when one of theirs has one.",
+      "shut_door": {
+       "patience_s": [
+        20.0,
+        30.0
+       ],
+       "wolf_s": [
+        12.0,
+        20.0
+       ]
+      },
+      "shut_door_doc": "He has shut a door behind him (ValleyCombatEncounters._by_the_shut_door): so long they stand before it, beat on it and call (at_the_door), a pack scratches; then they let him be (lets_be) until he comes out, opens, or hurts one of them.",
+      "at_the_door": [
+       "Open up! We know you're in there.",
+       "That door won't save you.",
+       "Come out and we'll make it quick!",
+       "You have to open it some time.",
+       "Knock, knock!"
+      ],
+      "lets_be": [
+       "Leave him. He can rot in there.",
+       "Enough. I'm not standing here all night.",
+       "Let him keep his door. We'll get him on the road."
+      ],
       "call_out_doc": "Said now and then by those who wait at the mouth of a tent the hero has gone into (ValleyCombatEncounters._at_the_mouth).",
       "alert_s": [
        0.6,
        1.2
       ],
+      "before_the_door": [
+       "He's in there! One at a time, or we're in each other's way.",
+       "Your turn comes, friend. I can wait.",
+       "Drive him out to me!",
+       "No way out but this one!"
+      ],
+      "off_the_door": [
+       "He's shooting! Off the door!",
+       "Back! Keep to the wall!",
+       "Out of the doorway, he has you in his sights!"
+      ],
+      "before_the_door_doc": "Those who wait their turn before a house he stands in (ValleyCombatEncounters._at_an_open_door); off_the_door: he has shot at them from inside, and they keep out of his sight.",
       "alert_doc": "turn, call out or howl; no attack. ALERT always comes before the first attack.",
       "group_wake_delay_s": [
        0.2,

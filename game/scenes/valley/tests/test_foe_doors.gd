@@ -96,6 +96,7 @@ var box: Dictionary = {}
 ## Four blows of his at one who stands right before the door, he right behind it: the health they take.
 func _strikes(f: Dictionary, out: Vector2, m: Vector2) -> float:
 	var took := 0.0
+	var begun_last := false
 	var q := m + out * 0.6
 	var near := m - out * 0.6
 	for k in 4:
@@ -105,13 +106,17 @@ func _strikes(f: Dictionary, out: Vector2, m: Vector2) -> float:
 		f["aggro"] = false
 		a.global_position = Vector3(near.x, at.y, near.y)
 		a.rotation.y = atan2(out.x, out.y)
+		a.face_yaw = a.rotation.y
+		lv.player_ctrl.cam_yaw = atan2(-out.x, -out.y)
 		await _both(2)
-		a.fsm.begin_attack(&"right")
+		var begun := a.fsm.begin_attack(&"right")
+		begun_last = begun
 		for i in 50:
 			f["pos"] = Vector3(q.x, (f["pos"] as Vector3).y, q.y)
 			a.vitals.reset()
 			await _both(1)
 			took = maxf(took, float(f["max_hp"]) - float(f["hp"]))
+	print("    he strikes: begun %s, he at %s, the other at %s, facing %.2f" % [begun_last, a.global_position, f["pos"], a.rotation.y])
 	return took
 
 

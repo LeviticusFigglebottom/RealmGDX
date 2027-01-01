@@ -339,6 +339,9 @@ func _watch_pack(wolves: Variant) -> void:
 		var says := String(w.get("wary_says", "")) if st == "patrol" else ""
 		var said := String(r.get("says", ""))
 		r["says"] = says
+		if w.has("at_mouth") and st != "dead" and now >= float(r.get("mouth", -INF)):      # its turn has not come: it growls in at him
+			r["mouth"] = now + _f(id, 3.5, 7.0)
+			_say(id, "wolf", sp, "mouth", p, d, "alarm")
 		if says != said and says != "":                  # by day it warns him off, and starts on nobody
 			_say(id, "wolf", sp, "alarm" if says == "howl" else "warn", p, d, "alarm")
 		elif st != was and st == "howl" and alpha:

@@ -10,6 +10,8 @@ extends SceneTree
 ##   FC8  nobody begins a blow while a wall of it stands between him and them
 ##   FC9  the pack comes in and bites, and none of it stands with its hind end in the wall (planted: LONG_M as a man's, printed)
 ##   FC10 two of them never stand in one another while one of them is in the house (nearer than 0.35 m, man or beast)
+##   FC11 who waits his turn stays outside, goes up and down beside the mouth, and the pack is heard to growl there
+##   FC12 he shoots at one who waits: within two seconds none that waits is where he can see it (planted: draws_back off: they stand there)
 ##   FC7  on dry land, with him moving, FoeWater leaves the walker's own step alone (planted: a way round is claimed: it does not)
 ##   FC6  he is gone: whoever was inside comes out again by the door, and none of them passes a wall
 ## What turns each man away is printed: his way, the top before him, and who bent his step.
@@ -168,6 +170,71 @@ func _house(who: Array) -> void:
 	_ok(inside == 0, "FC4 four walls round him: nobody comes through them (%d frames)" % inside)
 
 
+## Those of `who` that wait at a door and could be shot from where he stands.
+func _seen(who: Array) -> int:
+	var sp := lv.world.get_world_3d().direct_space_state
+	var eye := a.global_position + Vector3(0, 1.5, 0)
+	var n := 0
+	for f: Dictionary in who:
+		if f.has("at_mouth"):
+			n += int(sp.intersect_ray(PhysicsRayQueryParameters3D.create(eye, (f["pos"] as Vector3) + Vector3(0, 0.6, 0), HitSweeper.WORLD_LAYER)).is_empty())
+	return n
+
+
+## The pack before the full room: what the one without room does, and what it does when he shoots at it.
+func _mouth(pack: Array, at: Vector3) -> void:
+	var ce := lv.combat_encounters
+	var voices := lv.ai_director.voices
+	var paced := 0.0
+	var growls := 0
+	var out := 0
+	var seen := [0, 0]
+	var shots := [0, 0]
+	for turn in 2:                                       # first as it is, then planted
+		DoorWay.draws_back = turn == 0
+		DoorWay._shot.clear()
+		await _stands("the pack again" if turn == 0 else "planted, nobody draws back", at, pack)
+		var in_door := at                                # he steps up behind the opening, where he can see who waits beside it
+		for w: Dictionary in pack:
+			if not (w.get("through", {}) as Dictionary).is_empty():
+				in_door = Vector3((w["through"]["behind"] as Vector2).x, a.global_position.y, (w["through"]["behind"] as Vector2).y)
+		var t0 := voices.now
+		var low := {}
+		var high := {}
+		var hit_at := -INF
+		for i in 1800:
+			a.vitals.reset()
+			if a.is_down():
+				a.revive(at, 0.0)
+			if i > 900:
+				a.global_position = in_door
+			for w: Dictionary in pack:
+				w["hp"] = float(w["max_hp"])                  # (none of them runs for its wounds)
+			await _both(1)
+			for w: Dictionary in pack:
+				if String(w.get("at_mouth", "")) == "waits":
+					var t: Dictionary = w["through"]
+					var along := ((t["behind"] as Vector2) - (t["before"] as Vector2)).normalized().orthogonal()
+					var u := (Vector2(w["pos"].x, w["pos"].z) - (t["before"] as Vector2)).dot(along)
+					low[w["id"]] = minf(float(low.get(w["id"], u)), u)
+					high[w["id"]] = maxf(float(high.get(w["id"], u)), u)
+					out += int(turn == 0)
+					if i > 900 and ce.sim_time - hit_at > 12.0:
+						hit_at = ce.sim_time
+						shots[turn] += 1
+						ce.register_projectile_hit({"position": w["pos"] + Vector3(0, 0.6, 0), "normal": Vector3.BACK, "target_id": w["id"], "damage": 1.0, "poise": 0.0, "variant": "arrow"})
+			if ce.sim_time - hit_at > 2.0 and ce.sim_time - hit_at < 6.0:
+				seen[turn] += _seen(pack)
+		if turn == 0:
+			for id: String in low:
+				paced = maxf(paced, float(high[id]) - float(low[id]))
+			for s: Dictionary in voices.said:
+				growls += int(String(s["kind"]) == "mouth" and float(s["t"]) >= t0)
+	DoorWay.draws_back = true
+	_ok(out > 300 and paced > 0.5 and growls >= 1, "FC11 who waits: %d steps outside, up and down over %.2f m, %d growls" % [out, paced, growls])
+	_ok(shots[0] >= 1 and seen[0] == 0 and shots[1] >= 1 and seen[1] > 0, "FC12 shot at from inside (%d): %d steps in his sight after two seconds; planted (%d): %d" % [shots[0], seen[0], shots[1], seen[1]])
+
+
 ## Who hunts a man that moves: the place he was at a moment ago is no ford to make for (it led them straight into the walls).
 func _dry(at: Vector3) -> void:
 	var w := lv.combat_encounters.water()
@@ -257,6 +324,7 @@ func _run() -> void:
 	var bites := await _stands("the pack", camp + Vector3(1.0, 0.5, -1.0), pack)
 	_ok(bites >= 2 and hind_in < 60 and in_wall == 0, "FC9 the pack inside: %d bites, %d steps with a hind end in the wall, %d through one" % [bites, hind_in, in_wall])
 	_ok(in_each < 30, "FC10 two in one another: %d steps" % in_each)
+	await _mouth(pack, camp + Vector3(1.0, 0.5, -1.0))
 	_dry(free)
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_p, _p + _f, _f])
 	quit(0 if _f == 0 else 1)
