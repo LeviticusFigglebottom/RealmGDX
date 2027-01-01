@@ -1,13 +1,14 @@
-# Result 0101_070944_interface-pa4-p4_gt3 (part, 4 to come, 07:40 UTC, by GT3)
+# Result 0101_070944_interface-pa4-p4_gt3 (part, 3 to come, 07:42 UTC, by GT3)
 - branch: claude/prod-interface-p4 @ 65c32f75e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_hungry_night, test_items_valley_live, test_w_country_run_live, test_w_far_haggle_live.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_hungry_night, test_w_country_run_live, test_w_far_haggle_live.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_item_loop | PASS | 39 | 3.3 | 1 |
+| test_items_valley_live | PASS | 141 | 4.9 | 1 |
 | test_sk_finesse | **red** | 354 | 4.9 | 1 |
 | test_sk_magic_tutor | PASS | 433 | 5.1 | 1 |
 
