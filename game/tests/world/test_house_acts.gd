@@ -38,6 +38,17 @@ func _loaves() -> int:
 	return n
 
 
+## `spots`: Vector3(x, z, foot) as the town's scatter keeps them.
+func _bush_before(ins: Dictionary, spots: Array) -> bool:
+	var xf: Transform3D = ins["xf"]
+	var at: Vector3 = ins["front_door"]["at"]
+	var a := xf * at
+	var b := xf * (at + Vector3(0.0, 0.0, 3.0))
+	return spots.any(func(p: Vector3) -> bool:
+		var q := Vector2(p.x, p.y)
+		return q.distance_to(Geometry2D.get_closest_point_to_segment(q, Vector2(a.x, a.z), Vector2(b.x, b.z))) < 2.0)
+
+
 func _run() -> void:
 	var said := 0
 	var words: Dictionary = (HomeVisits.doc()["homes"] as Dictionary).merged(HomeVisits.doc()["trades"])
@@ -58,6 +69,20 @@ func _run() -> void:
 		await process_frame
 	hv = ValleyLife.of(v).provider("home_visits") as HomeVisits
 	_ok(hv != null, "the houses' provider")
+	var ow: VoxelOverworld = v.world.overworld
+	var spots: Array = ow._plant_spots.values()
+	var before_doors: Array[String] = []
+	var doors := 0
+	for id2: String in ow.insides:
+		var fd: Dictionary = ow.insides[id2]["front_door"]
+		if fd.has("at"):
+			doors += 1
+			if _bush_before(ow.insides[id2], spots):
+				before_doors.append(id2)
+	_ok(doors >= 8 and spots.size() > 500 and before_doors.is_empty(), "HA5 no tree or bush within 2 m of the way to a door (%d doors, %d plants) %s" % [doors, spots.size(), str(before_doors)])
+	var own: Dictionary = ow.insides[SITE]
+	var out_there: Vector3 = (own["xf"] as Transform3D) * ((own["front_door"]["at"] as Vector3) + Vector3(1.0, 0.0, 2.0))
+	_ok(_bush_before(own, [Vector3(out_there.x, out_there.z, 0.35)]), "HA5 PLANTED: a bush a metre beside the way is told")
 	if hv == null:
 		quit(1)
 		return

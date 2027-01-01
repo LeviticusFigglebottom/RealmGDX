@@ -59,6 +59,8 @@ var _fires: Array[Vector3] = []        # what soots the wall over it
 var _trodden: Array = []               # [from, to, the floor's level]: the way from the door to the counter
 var _dusty: Array[Vector3] = []        # where flour is worked: the floor round it is white
 var _upper_at := 9999.0                # where the upper floor begins, prefab voxels
+var _skin: Fine
+var straightened := 0                  # braces of the outside drawn as one timber
 var _floor_at := 0.0                   # and the lower
 var _o := Vector3.ZERO                 # the piece being drawn: its corner, along, in
 var _a := Vector3.RIGHT
@@ -70,7 +72,7 @@ var _seed := 0.0
 static func dress(vol: VoxelVolume, pal: VoxelPalette, fine: Dictionary, offset: Vector3) -> Dictionary:
 	var me := new()
 	me._go(vol, pal, fine, offset)
-	return {"shown": me.shown, "fine": me.k, "lights": me.lights, "flames": me.flames, "wares": me.wares, "street": me.street}
+	return {"shown": me.shown, "fine": me.k, "lights": me.lights, "flames": me.flames, "wares": me.wares, "street": me.street, "braces": me.straightened}
 
 
 func _go(vol: VoxelVolume, pal: VoxelPalette, fine: Dictionary, offset: Vector3) -> void:
@@ -91,6 +93,7 @@ func _go(vol: VoxelVolume, pal: VoxelPalette, fine: Dictionary, offset: Vector3)
 			_take_out(p)
 	_open_stair()
 	var skin := Fine.new(shown, pal, k, off)
+	_skin = skin
 	skin.stuff.merge(stuff, true)
 	var rooms: Array = []
 	for r: Array in meta["rooms"]:
@@ -176,6 +179,7 @@ func _out_of_doors(skin: Fine) -> void:
 	for r: Array in meta["rooms"]:
 		roof = maxi(roof, int(r[4]) + 20)
 	me.braces(shown, skin, off, roof)
+	straightened = me.straightened
 	var from := k.fm.v.size()
 	me.sign_of(String(meta.get("trade", "")), sill, float(dr[3]) * 0.5)
 	if k.fm.v.size() > from:
@@ -250,14 +254,14 @@ func _worn(p: Vector3, c: Color) -> Color:
 		var by := Vector2(p.x - f.x, p.z - f.z).length()
 		if p.y > f.y and p.y < _upper_at:
 			g *= lerpf(0.62, 1.0, smoothstep(4.0, 17.0, by + (p.y - f.y) * 0.15))
-	if on == 0 and p.y < _floor_at + 1.5:
+	if on == 0 and _skin.on_floor:                            # the floor alone: the foot of a door or a post is not walked on
 		for w4: Array in _trodden:                             # swept pale and dull where everybody goes
 			var q := Geometry3D.get_closest_point_to_segment(Vector3(p.x, 0.0, p.z), w4[0] * Vector3(1, 0, 1), w4[1] * Vector3(1, 0, 1))
 			var near := 1.0 - smoothstep(3.0, 11.0, Vector2(p.x - q.x, p.z - q.z).length())
 			c = c.lerp(Color(0.46, 0.38, 0.31, c.a), 0.42 * near)
 		for d: Vector3 in _dusty:
 			var by2 := Vector2(p.x - d.x, p.z - d.z).length() + 5.0 * VoxelVolume.hash3(roundi(p.x), 3, roundi(p.z))
-			c = c.lerp(Color(0.80, 0.76, 0.68, c.a), 0.62 * (1.0 - smoothstep(3.0, 16.0, by2)))
+			c = c.lerp(Color(0.60, 0.55, 0.47, c.a), 0.50 * (1.0 - smoothstep(3.0, 16.0, by2)))
 	return Color(c.r * g, c.g * g, c.b * g, 0.03 + 0.24 * minf(sum, 1.0))
 
 
@@ -553,6 +557,7 @@ func _draw_oven_breast(w: float, deep: float, high: float) -> void:
 			var x0 := lerpf(float(p[0]), w - float(p[0]), e2)
 			var x1 := lerpf(float(q[0]), w - float(q[0]), e2)
 			k.plain(String(_stuff("lime")), _at(x0, float(p[1]), float(p[2])), _at(x1, float(q[1]), float(q[2])), _at(x1, deep, float(q[2])), _at(x0, deep, float(p[2])), _a * (e2 * 2.0 - 1.0), 0.3, 0.9)
+	_sheaf(_at(8.2, 1.7, 19.7), 0.67)                         # the harvest loaf stands on the mantel against the hood
 	_oven_mouth(m, deep - 0.6)
 	k.rod("table", [_at(w - 1.4, -0.9, 0.2), _at(w - 1.9, 0.1, 17.0)], 0.28, 6)          # the peel
 	k.bar("pale", _at(w - 1.9, 0.05, 16.4), _at(w - 1.95, 0.2, 18.0), -_d, 0.9, 0.16, {"strips": 1})
@@ -621,7 +626,7 @@ func _draw_bread_rack(w: float, deep: float, _high: float) -> void:
 	for t in 2:
 		var p := _at(11.0 + 2.9 * float(t), 1.8 + 1.3 * float(t), 17.7)
 		k.turned("tin" if t != 0 else "copper", p, U, [Vector2(1.3, 0.0), Vector2(1.85, 1.9), Vector2(1.95, 2.0), Vector2(1.6, 1.9), Vector2(1.1, 0.5), Vector2(0.0, 0.45)], 12)  # theme-lint: ok (a stuff to draw in)
-	_sheaf(_at(w * 0.5, deep - 0.4, 22.6))
+	_sheaf(_at(w * 0.5, deep - 0.4, 22.6), 1.0)
 
 
 ## The shelves behind the counter: next morning's dough rising in straw baskets, some under a cloth, and bare boards where they are out.
@@ -672,7 +677,6 @@ func _draw_bread_wall(w: float, deep: float, _high: float) -> void:
 	h._spread("linen", _at(w - 6.0, 1.2, 4.3), _a, _d, 5.0, deep - 1.6, 2.4, _seed)
 	for t in 3:                                               # tins and a basket on the top board
 		k.turned("tin" if t != 1 else "copper", _at(2.6 + 3.9 * float(t), deep * 0.5 + 0.4, 24.7), U, [Vector2(1.3, 0.0), Vector2(1.85, 1.9), Vector2(1.95, 2.0), Vector2(1.6, 1.9), Vector2(1.1, 0.5), Vector2(0.0, 0.45)], 12)  # theme-lint: ok (a stuff to draw in)
-	_sheaf(_at(w - 6.4, 1.1, 25.0))
 
 
 # ------------------------------------------------------------------ the stair, drawn open
@@ -770,22 +774,25 @@ func _railing(run: Array[Vector2i], high: Dictionary, roof: float) -> void:
 		k.bar("beam", lo, hi, U, 1.0, 0.62, {"strips": 2})
 
 
-func _sheaf(c: Vector3) -> void:
-	k.block("bar", c, _a, U, -_d, -5.6, -0.6, 5.6, 10.8, 0.35, 0.25, 0.2)
-	var o := c - _d * 0.7
+func _sheaf(c: Vector3, g: float) -> void:
+	var a := _a * g
+	var d := _d * g
+	var u := U * g
+	k.block("bar", c, _a, U, -_d, -5.6 * g, -0.6 * g, 5.6 * g, 10.8 * g, 0.35, 0.25, 0.2)
+	var o := c - d * 0.7
 	for s in 15:                                             # the stalks, bound in the middle
 		var f := lerpf(-1.0, 1.0, float(s) / 14.0)
-		var foot := o + _a * f * 2.6 + U * 0.4
-		var tie := o + _a * f * 1.15 + U * 4.0 - _d * 0.5
-		var top := o + _a * f * 3.4 + U * (8.4 - absf(f) * 1.6) - _d * 0.2
-		k.rod("crust", [foot, tie, top], 0.24, 5, k.between(0.9, 1.15))
-		for g in 4:
-			var q := tie.lerp(top, 0.62 + 0.15 * float(g))
-			h._lump("crust", q + _a * (0.22 if posmod(g, 2) == 0 else -0.22) - _d * 0.15, _r(0.32, 0.55, 0.32), 1.0, 0.0, k.between(1.0, 1.25), 3, 6)
+		var foot := o + a * f * 2.6 + u * 0.4
+		var tie := o + a * f * 1.15 + u * 4.0 - d * 0.5
+		var top := o + a * f * 3.4 + u * (8.4 - absf(f) * 1.6) - d * 0.2
+		k.rod("crust", [foot, tie, top], 0.24 * g, 5, k.between(0.9, 1.15))
+		for e in 4:
+			var q := tie.lerp(top, 0.62 + 0.15 * float(e))
+			h._lump("crust", q + a * (0.22 if posmod(e, 2) == 0 else -0.22) - d * 0.15, _r(0.32, 0.55, 0.32) * g, 1.0, 0.0, k.between(1.0, 1.25), 3, 6)
 	for b in 3:
-		k.rod("crust", [o + _a * -1.6 + U * (3.6 + 0.4 * float(b)) - _d * 0.5, o + U * (3.5 + 0.4 * float(b)) - _d * 1.0, o + _a * 1.6 + U * (3.6 + 0.4 * float(b)) - _d * 0.5], 0.24, 5, 0.8)
-	h._lump("crust", o + _a * 2.0 + U * 2.4 - _d * 0.7, _r(0.85, 0.5, 0.45), 0.9, 0.0, 0.8, 4, 8)      # and the mouse bakers put on it
-	k.rod("crust", [o + _a * 2.8 + U * 2.3 - _d * 0.7, o + _a * 3.9 + U * 1.8 - _d * 0.6, o + _a * 4.3 + U * 2.4 - _d * 0.6], 0.12, 4, 0.8)
+		k.rod("crust", [o + a * -1.6 + u * (3.6 + 0.4 * float(b)) - d * 0.5, o + u * (3.5 + 0.4 * float(b)) - d * 1.0, o + a * 1.6 + u * (3.6 + 0.4 * float(b)) - d * 0.5], 0.24 * g, 5, 0.8)
+	h._lump("crust", o + a * 2.0 + u * 2.4 - d * 0.7, _r(0.85, 0.5, 0.45) * g, 0.9, 0.0, 0.8, 4, 8)      # and the mouse bakers put on it
+	k.rod("crust", [o + a * 2.8 + u * 2.3 - d * 0.7, o + a * 3.9 + u * 1.8 - d * 0.6, o + a * 4.3 + u * 2.4 - d * 0.6], 0.12 * g, 4, 0.8)
 
 
 ## Split wood for the oven, stacked.

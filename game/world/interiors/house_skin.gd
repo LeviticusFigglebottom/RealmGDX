@@ -30,6 +30,7 @@ var at := Vector3.ZERO
 ## The house's own stuffs: {lime, beam, board, floor, stone, brick, thatch}, roles of `k`; and how wide its boards are.
 var stuff := {"lime": "lime", "beam": "beam", "board": "board", "floor": "floor", "stone": "stone", "brick": "brick", "thatch": "thatch", "tile": "tile"}
 var plank := 6
+var on_floor := false                  # a floor is being drawn: what treads on it and falls on it shows (HouseLook._worn)
 var tiled := -1                        # the level whose floor is laid in tiles, not boards
 var planes := {}                       # Vector2i(direction, plane) -> {Vector2i(u, v): what}
 var roof := {}                         # Vector2i(x, z) -> the thatch's underside there
@@ -156,7 +157,9 @@ func draw() -> void:
 		elif i < 4:
 			_wall(Vector3(0, 0, on) + at, Vector3.RIGHT, n, cells)
 		else:
+			on_floor = n.y > 0.0
 			_flat(Vector3(0, on, 0) + at, n, cells)
+			on_floor = false
 	_thatch()
 
 
@@ -218,7 +221,7 @@ func _slopes(o: Vector3, u: Vector3, n: Vector3, cells: Dictionary) -> void:
 			if j - i >= 5 and rise >= 4:
 				var at0 := Vector2(float(xs[i]) + 0.5, float(int(edge[xs[i]]) * side) + (1.0 if side > 0 else 0.0) - 0.4 * side)
 				var at1 := Vector2(float(xs[j]) + 0.5, float(int(edge[xs[j]]) * side) + (1.0 if side > 0 else 0.0) - 0.4 * side)
-				k.bar(String(stuff["beam"]), o + u * at0.x + Vector3.UP * at0.y, o + u * at1.x + Vector3.UP * at1.y, n, 1.25, 0.5, {"segs": 2, "wob": 0.08, "strips": 2, "no_ends": true})
+				k.bar(String(stuff["beam"]), o + u * at0.x + Vector3.UP * at0.y, o + u * at1.x + Vector3.UP * at1.y, n, 1.9, 0.5, {"segs": 2, "wob": 0.08, "strips": 3, "no_ends": true})
 			i = maxi(j, i + 1)
 
 

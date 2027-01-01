@@ -12,6 +12,7 @@ const ARM := 46.0                      # the sign's arm over the sill: what hang
 
 var look: RefCounted                   # the HouseLook
 var k: FineCraft
+var straightened := 0                  # braces
 
 
 func _init(p_look: RefCounted) -> void:
@@ -51,27 +52,35 @@ func braces(vol: VoxelVolume, skin: Fine, off: Vector3, top: int) -> void:
 			var left := cells.duplicate()
 			Fine._runs(left, Fine.TIMBER, true, Fine.POST)
 			Fine._runs(left, Fine.TIMBER, false, Fine.RAIL)
-			var on := float(at2) + (1.0 if side == 0 or side == 2 else 0.0)
+			var back := at2 - 1 if side == 0 or side == 2 else at2 + 1      # the timbers stand a voxel proud of the lime
+			var on := float(at2) + 0.5
 			var o := (Vector3(0, 0, on) if side < 2 else Vector3(on, 0, 0)) + off
+			var get_at := func(p: Vector2i, z: int) -> int: return vol.get_voxel(p.x, p.y, z) if side < 2 else vol.get_voxel(z, p.y, p.x)
+			var put := func(p: Vector2i, z: int, id2: int) -> void:
+				if side < 2:
+					vol.set_voxel(p.x, p.y, z, id2)
+				else:
+					vol.set_voxel(z, p.y, p.x, id2)
 			for c: Array in Fine._clumps(left, Fine.TIMBER):
 				var lo := 9999
 				var hi := -9999
 				var lime := 0
+				var held := true                                  # something is behind each of it
 				for p: Vector2i in c:
 					lo = mini(lo, p.y)
 					hi = maxi(hi, p.y)
+					held = held and int(get_at.call(p, back)) != 0
 					for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-						if lime == 0 and int(cells.get(p + d, 0)) == Fine.LIME:
-							var q := p + d
-							lime = vol.get_voxel(q.x, q.y, at2) if side < 2 else vol.get_voxel(at2, q.y, q.x)
-				if c.size() < 10 or hi - lo < 6 or lime == 0:
+						var id3 := int(get_at.call(p + d, back))
+						if lime == 0 and int(what[id3]) == Fine.LIME:
+							lime = id3
+				if c.size() < 10 or hi - lo < 6 or lime == 0 or not held:
 					continue
 				for p2: Vector2i in c:
-					if side < 2:
-						vol.set_voxel(p2.x, p2.y, at2, lime)
-					else:
-						vol.set_voxel(at2, p2.y, p2.x, lime)
+					put.call(p2, at2, 0)
+					put.call(p2, back, lime)
 				skin._aslant("beam", o, along, n, c)
+				straightened += 1
 
 
 # ------------------------------------------------------------------ the sign

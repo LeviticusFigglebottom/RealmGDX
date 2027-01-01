@@ -473,8 +473,14 @@ static func _canon(v: Variant) -> Variant:
 	return o
 
 
+## Packed arrays are kept as their bytes: what throws a finely worked room's shadows, and the wares of its shop.
+const PF_PACKED: Array[int] = [TYPE_PACKED_VECTOR3_ARRAY, TYPE_PACKED_VECTOR2_ARRAY, TYPE_PACKED_COLOR_ARRAY, TYPE_PACKED_INT32_ARRAY]
+
+
 static func _pf_supported(v: Variant) -> bool:
 	var which: int = typeof(v)
+	if which in PF_PACKED or which == TYPE_AABB:
+		return true
 	if which == TYPE_NIL or which == TYPE_BOOL or which == TYPE_INT or which == TYPE_FLOAT or which == TYPE_STRING or which == TYPE_STRING_NAME or which == TYPE_VECTOR3 or which == TYPE_VECTOR3I or which == TYPE_VECTOR2 or which == TYPE_COLOR:
 		return true
 	elif which == TYPE_ARRAY:
@@ -499,6 +505,8 @@ static func _pf_encode(v: Variant) -> Variant:
 	elif which == TYPE_VECTOR3I: return {"_v3i": [v.x, v.y, v.z]}
 	elif which == TYPE_VECTOR2: return {"_v2": [_pf_encode(v.x), _pf_encode(v.y)]}
 	elif which == TYPE_COLOR: return {"_c": [v.r, v.g, v.b, v.a]}
+	elif which == TYPE_AABB: return {"_bb": [_pf_encode(v.position), _pf_encode(v.size)]}
+	elif which in PF_PACKED: return {"_p": [which, Marshalls.raw_to_base64(v.to_byte_array())]}
 	elif which == TYPE_ARRAY:
 		return (v as Array).map(func(x: Variant) -> Variant: return _pf_encode(x))
 	elif which == TYPE_DICTIONARY:
@@ -526,6 +534,15 @@ static func _pf_decode(v: Variant) -> Variant:
 			return Vector3i(int(d["_v3i"][0]), int(d["_v3i"][1]), int(d["_v3i"][2]))
 		if d.has("_v2"):
 			return Vector2(float(_pf_decode(d["_v2"][0])), float(_pf_decode(d["_v2"][1])))
+		if d.has("_bb"):
+			return AABB(_pf_decode(d["_bb"][0]), _pf_decode(d["_bb"][1]))
+		if d.has("_p"):
+			var raw := Marshalls.base64_to_raw(String(d["_p"][1]))
+			match int(d["_p"][0]):
+				TYPE_PACKED_VECTOR3_ARRAY: return raw.to_vector3_array()
+				TYPE_PACKED_VECTOR2_ARRAY: return raw.to_vector2_array()
+				TYPE_PACKED_COLOR_ARRAY: return raw.to_color_array()
+				_: return raw.to_int32_array()
 		if d.has("_c"):
 			return Color(float(d["_c"][0]), float(d["_c"][1]), float(d["_c"][2]), float(d["_c"][3]))
 	var o := {}

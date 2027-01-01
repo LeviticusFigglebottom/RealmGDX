@@ -9,6 +9,7 @@ extends SceneTree
 ## HL6. kept in the cache (JSON) and read again it is the same house.
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
+const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 const HomeDwellers := preload("res://world/grammar/home_dwellers.gd")
 const HouseLook := preload("res://world/interiors/house_look.gd")
 const HOUSES := {"cottage_sw": ["cottage", 21, ["counter", "oven", "trough", "flour", "bread", "keeper", "bed", "receipts", "larder", "chest", "cat"]]}  # theme-lint: ok (kinds of look)
@@ -95,6 +96,7 @@ func _house(id: String, row: Array, home: Dictionary) -> void:
 	var sill: Array = fine["door"]
 	for b3: AABB in hung:
 		_ok(b3.position.y * 16.0 - off.y > float(sill[1]) + 30.0, "HL7 what hangs in the street is over a head (%.1f over the sill)" % (b3.position.y * 16.0 - off.y - float(sill[1])))
+	_ok(int(pf.get("braces", 0)) >= 2, "HL7 the braces outside are timbers, not steps (%d)" % int(pf.get("braces", 0)))
 	var stops := 0
 	for w3: Dictionary in pf.get("wares", []):
 		if w3.has("body"):
@@ -133,6 +135,14 @@ func _house(id: String, row: Array, home: Dictionary) -> void:
 	var again: Dictionary = JSON.parse_string(JSON.stringify(meta))
 	var pf2: Dictionary = craft.finish_structure({"vol": b, "meta": again})
 	_ok(_worked(pf2) == v, "HL6 out of the cache it is the same")
+	var kept := {}
+	for key: String in pf:
+		if key not in CraftJob.PF_META_SKIP:
+			kept[key] = pf[key]
+	_ok(CraftJob._pf_supported(kept), "HL6 the finished house is one the prefab cache keeps")
+	var back: Variant = CraftJob._pf_decode(JSON.parse_string(JSON.stringify(CraftJob._pf_encode(kept), "", true, true)))
+	_ok(back is Dictionary and back["cast"] == kept["cast"] and back["wares"] == kept["wares"], "HL6 and it comes back with its shadows and its wares")
+	_ok(not CraftJob._pf_supported({"node": RID()}), "HL6 PLANTED: a thing the cache cannot keep is told")
 
 
 func _off(meta: Dictionary) -> Vector3:

@@ -869,6 +869,7 @@ func finish_structure(g: Dictionary) -> Dictionary:
 		out2["flames"] = look["flames"]
 		out2["wares"] = look["wares"]
 		out2["street"] = look["street"]
+		out2["braces"] = look["braces"]
 	out2.merge({"col": ccol,
 		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
 		"hooks": [], "top": _smoke_top(vol, meta, off2)})
