@@ -253,7 +253,7 @@ func _run() -> void:
 	_gate("FC3", card3 and not talk3.is_empty() and not bool(talk3["enabled"]) and not pressed3 and _spoken_since(n3, ["talk"]).is_empty()
 		and not String(talk3.get("hint", "")).is_empty(),
 		"before any deed, Talk on a companion's card is shut with a reason and nothing is said",
-		"hint: %s" % String(talk3.get("hint", "")))
+		"hint: %s; card %s, talk %s, pressed %s, said %s" % [String(talk3.get("hint", "")), card3, talk3, pressed3, _spoken_since(n3, ["talk"])])
 
 	# FC4: Bram after a lesson at the drill ring.
 	var sk := ValleyLife.of(v).provider("skills")

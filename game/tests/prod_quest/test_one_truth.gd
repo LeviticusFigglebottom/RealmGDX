@@ -318,12 +318,12 @@ func _run() -> void:
 	var old_aim := v.hud.goal_text()
 	l.set_fact(s, "tally")
 	await _frames(1)
-	var at_once := v.hud.goal_text()
+	var at_step := v.hud.goal_text()
 	var twice := false
 	for _k in 40:
 		await _frames(1)
 		twice = twice or v.hud.is_goal_visible() and v.hud.goal_text() == old_aim
-	_ok("OT16", at_once != old_aim and at_once == WilkinLine.words("aim.barrow") and not twice, "his step has changed: the line has the new aim in the same moment, and the old one is not seen again", [old_aim, at_once, twice])
+	_ok("OT16", at_step != old_aim and at_step == WilkinLine.words("aim.barrow") and not twice, "his step has changed: the line has the new aim in the same moment, and the old one is not seen again", [old_aim, at_step, twice])
 	await _to_hour(10.0)
 	v.action_toggle_dungeon()
 	await _frames(90)
@@ -358,7 +358,8 @@ func _run() -> void:
 	await _frames(60)
 	var stood := [l.current_step_id(s), v._in_dungeon, v.hud.is_goal_visible(), v.hud.goal_text()]
 	ValleyFirstHour.planted_no_way_home = true
-	await _frames(60)
+	fh.look_now()
+	await _frames(2)
 	var empty := not v.hud.is_goal_visible()
 	ValleyFirstHour.planted_no_way_home = false
 	_ok("OT13", stood == ["home", true, true, WilkinLine.words("aim.home")] and empty, "the boy has run: the way home stands on his screen below ground too; planted, it is empty", [stood, empty])

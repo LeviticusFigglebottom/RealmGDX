@@ -477,7 +477,7 @@ const UNTOUCHED_MIN := 7 * 1440
 ## He has gone his own way for a week and never spoke to Marta: the line steps back from the screen and the compass. It stays in the
 ## journal, and at her door it goes on.
 func rests(slot: int) -> bool:
-	return is_active(slot) and not WilkinLine.begun(_facts(slot)) and _tick() - int(_slots[slot].get("offered_tick", 0)) >= UNTOUCHED_MIN
+	return is_active(slot) and not WilkinLine.has(_facts(slot), "spoke") and not WilkinLine.begun(_facts(slot)) and _tick() - int(_slots[slot].get("offered_tick", 0)) >= UNTOUCHED_MIN
 
 
 ## Where the line stands (WilkinLine.step_of), "" when it asks nothing of him.

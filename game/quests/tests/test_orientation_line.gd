@@ -212,10 +212,10 @@ func _initialize() -> void:
 	# ---- WL11
 	var sw := _boot()
 	var lw := _line(sw, "blade")
-	var began: Dictionary = lw._slots[0]
+	var let_lie: Dictionary = lw._slots[0]
 	var weeks := []
 	for ago: int in [LineT.UNTOUCHED_MIN - 1, LineT.UNTOUCHED_MIN]:
-		began["offered_tick"] = lw._tick() - ago
+		let_lie["offered_tick"] = lw._tick() - ago
 		weeks.append(lw.rests(0))
 	lw.set_fact(0, "spoke")
 	u.check(weeks == [false, true] and not lw.rests(0) and lw.is_active(0), "WL11 untouched for a week it steps back; one word with Marta and it is there again", [weeks, lw.rests(0)])
