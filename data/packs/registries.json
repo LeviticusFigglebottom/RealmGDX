@@ -5256,6 +5256,11 @@
    ]
   },
   {
+   "id": "themes.towns.stand",
+   "match": "themes/*/towns/stand.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.sizes",
    "match": "themes/*/towns/sizes.json",
    "collections": []

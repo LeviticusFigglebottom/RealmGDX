@@ -769,6 +769,115 @@ def yarn_basket():
     return s
 
 
+def grain_sack():
+    """W trade: a full sack standing open on the square, its mouth rolled down, the grain heaped in it. (`sack` is carried: its zero is
+    the fist, and set on the ground it stood to its middle in the paving.)"""
+    s = _station("goods")
+    for y in range(0, 10):
+        r = (4.2, 4.7, 5.0, 5.1, 5.0, 4.9, 4.7, 4.5, 4.4, 4.7)[y]
+        for (a, b, d) in disc_cells(r):
+            fold = int((math.atan2(b + 0.5, a + 0.5) + math.pi) * 2.2)
+            s.put(a, y, b, "canvas_s" if (y == 0 or (hash3(fold, y // 4, 5, 9) % 4) == 0) else "canvas_d")
+    for (a, b, d) in disc_cells(5.0, 3.5):                                 # the rolled mouth
+        s.put(a, 10, b, "canvas")
+    for (a, b, d) in disc_cells(3.6):
+        s.put(a, 10, b, "straw_d" if hash3(a, 1, b, 4) % 3 == 0 else "gold")
+    for (a, b, d) in disc_cells(2.2):
+        s.put(a, 11, b, "gold")
+    return s
+
+
+def goods_cover():
+    """W trade: an oiled cloth thrown over goods in the rain: it lies on whatever is as tall as a sack or a basket and hangs to the stones."""
+    s = _station("goods")
+    tops = {}
+    for x in range(-8, 8):
+        for z in range(-8, 8):
+            r = max(abs(x + 0.5), abs(z + 0.5)) * 0.6 + math.hypot(x + 0.5, z + 0.5) * 0.4
+            if r <= 8.4:
+                fold = hash3((x + 20) // 3, 0, (z + 20) // 3, 6) % 2
+                tops[(x, z)] = int(round(13.0 - max(0.0, r - 6.0) * 4.2)) - (fold if r > 6.4 else 0)
+    for (x, z), h in tops.items():                                         # one voxel thick: each column hangs to its lowest neighbour
+        low = min(tops.get((x + dx, z + dz), 0) for (dx, dz) in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        for y in range(min(h, low), h + 1):
+            s.put(x, y, z, "canvas_s" if y < 3 or hash3((x + 20) // 3, y // 5, (z + 20) // 3, 6) % 2 else "canvas_d")
+    for k in range(-8, 8):                                                 # a rope over it
+        if (k, 0) in tops:
+            s.put(k, tops[(k, 0)] + 1, 0, "rope")
+    return s
+
+
+def iron_bars():
+    """W trade: iron as it is sold: bars laid crosswise in three courses on two skids, tied with a strap."""
+    s = _station("goods")
+    for z in (-4, 4):
+        s.box(-6, 0, z, 5, 0, z, "wood_d")
+    for k in range(4):                                                     # along, across, along
+        m = ("iron", "steel", "iron_d", "iron")[k]
+        s.box(-6, 1, -5 + 3 * k, 5, 2, -4 + 3 * k, m)
+        s.box(-6 + 3 * k, 3, -5, -5 + 3 * k, 4, 5, ("iron_d", "iron", "iron", "steel")[k])
+    for k in range(3):
+        s.box(-5, 5, -4 + 3 * k, 4, 6, -3 + 3 * k, ("steel", "iron", "iron_d")[k])
+    for z in range(-4, 4):
+        s.put(0, 7, z, "leather")
+    return s
+
+
+def tool_box():
+    """W trade: ironware: a low open box with an axe, a hammer and a sickle standing in it, their heads up."""
+    s = _station("goods")
+    s.box(-6, 0, -4, 5, 0, 3, "wood_d")
+    for y in range(1, 5):
+        m = "seam" if y == 2 else ("wood", "wood_l", "wood")[y % 3]
+        s.box(-6, y, -4, 5, y, -4, m)
+        s.box(-6, y, 3, 5, y, 3, m)
+        s.box(-6, y, -4, -6, y, 3, m)
+        s.box(5, y, -4, 5, y, 3, m)
+    s.box(-5, 1, -3, 4, 2, 2, "straw_d")
+    s.box(-4, 1, 0, -4, 10, 0, "wood_l")                                   # the axe
+    s.box(-4, 8, 0, -4, 10, 1, "iron")
+    s.box(-4, 7, 2, -4, 11, 2, "steel")
+    s.box(0, 1, -2, 0, 8, -2, "wood_l")                                    # the hammer
+    s.box(-1, 9, -2, 1, 10, -2, "iron_d")
+    s.box(-1, 9, -1, 1, 10, -1, "iron")
+    s.box(3, 1, 0, 3, 6, 0, "wood_l")                                      # the sickle
+    s.polyline(((3.5, 7.5, 0.5), (3.5, 9.5, -1.5), (3.5, 11.5, 0.5), (3.5, 11.5, 2.5)), "steel")
+    return s
+
+
+def cloth_bolts():
+    """W trade: five bolts of cloth lying on a board, three and two, the ends of the rolls to the front."""
+    s = _station("goods")
+    s.box(-6, 0, -5, 5, 0, 5, "wood_d")
+    for (cx, cy, m, e) in ((-4, 1, "watch", "watch_d"), (0, 1, "canvas", "canvas_s"), (4, 1, "wine", "wine_d"), (-2, 4, "gold", "canvas_s"), (2, 4, "watch", "watch_d")):
+        for z in range(-5, 6):
+            for (a, b, d) in disc_cells(2.1):
+                s.put(cx + a, cy + 2 + b, z, e if (z in (-5, 5) and d < 1.2) else m)
+    s.box(3, 1, 6, 4, 4, 6, "wine")                                        # an end hangs loose
+    return s
+
+
+def finery_box():
+    """W trade: finery: a small chest standing open, a cup and a chain on dark red cloth."""
+    s = _station("goods")
+    for y in range(0, 5):
+        s.box(-6, y, -4, 5, y, 3, "wood_d" if y in (0, 4) else "wood")
+    s.box(-5, 4, -3, 4, 4, 2, "wine")
+    for x in (-5, 4):                                                      # brass bands, a lock
+        s.box(x, 0, 3, x, 4, 3, "brass")
+    s.box(-1, 2, 3, 0, 4, 3, "brass")
+    s.box(-6, 5, -5, 5, 9, -5, "wood")                                     # the lid, thrown back
+    s.box(-5, 5, -4, 4, 8, -4, "wine_d")
+    s.box(-6, 4, -5, 5, 4, -5, "wood_d")
+    s.box(-4, 5, 0, -3, 5, 1, "brass")                                     # the cup
+    s.box(-4, 6, 0, -3, 8, 1, "tin")
+    s.box(-5, 7, 0, -2, 8, 1, "tin")
+    for (x, z) in ((0, 1), (1, 1), (2, 1), (2, 0), (3, 0), (3, -1), (2, -1), (2, -2), (1, -2), (0, -2)):
+        s.put(x, 5, z, "brass")
+    s.box(-1, 5, -1, 0, 6, 0, "bone")
+    return s
+
+
 def dye_tub():
     """W crafts two: a low staved tub of blue dye with a hank of wet yarn over its rim and a stirring pole in it."""
     s = _station("goods")
@@ -866,7 +975,8 @@ def build():
         "cart_body_raided": cart_body_raided(), "cart_wheel_broken": cart_wheel_broken(), "cart_pennant": cart_pennant(),
         "works_scaffold": works_scaffold(), "works_rampart": works_rampart(), "tax_notice": tax_notice(),
         "stocks": stocks(),
-        "loom": loom(), "yarn_basket": yarn_basket(), "dye_tub": dye_tub(),
+        "loom": loom(), "yarn_basket": yarn_basket(), "grain_sack": grain_sack(), "goods_cover": goods_cover(),
+        "iron_bars": iron_bars(), "tool_box": tool_box(), "cloth_bolts": cloth_bolts(), "finery_box": finery_box(), "dye_tub": dye_tub(),
         "potters_wheel": potters_wheel(), "pot_kiln": pot_kiln(), "pot_shelf": pot_shelf(),
     }
 

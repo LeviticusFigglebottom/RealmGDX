@@ -470,6 +470,10 @@ $godotSuites = @(
     @{ Name = "test_w_want_behind"; Script = "res://tests/w_travel/test_w_want_behind.gd" },
     @{ Name = "test_w_collector_live"; Script = "res://tests/w_travel/test_w_collector_live.gd" },
     @{ Name = "test_w_own_trade_live"; Script = "res://tests/w_travel/test_w_own_trade_live.gd" },
+    @{ Name = "test_w_stall_pays"; Script = "res://tests/w_travel/test_w_stall_pays.gd" },
+    @{ Name = "test_w_stall_day_live"; Script = "res://tests/w_travel/test_w_stall_day_live.gd" },
+    @{ Name = "test_w_stall_mouse_live"; Script = "res://tests/w_travel/test_w_stall_mouse_live.gd" },
+    @{ Name = "test_w_own_pitch_live"; Script = "res://tests/w_travel/test_w_own_pitch_live.gd" },
     @{ Name = "test_w_fix_ruler_live"; Script = "res://tests/w_ruler/test_w_fix_ruler_live.gd" },
     @{ Name = "test_release_dev_gate"; Script = "res://tests/slice_ws1/test_release_dev_gate.gd" },
     # WS11: the exported-EXE flow probe (title -> New Journey -> valley -> save -> Continue), walked headless.
@@ -1073,8 +1077,12 @@ $godotSuites = @(
     @{ Name = "test_bank_and_collector"; Script = "res://tests/life/test_bank_and_collector.gd" },
     @{ Name = "test_pledge_live"; Script = "res://tests/life/test_pledge_live.gd" },
     @{ Name = "test_guild_live"; Script = "res://tests/life/test_guild_live.gd" },
+    @{ Name = "test_guild_stall_live"; Script = "res://tests/life/test_guild_stall_live.gd" },
+    @{ Name = "test_two_cards_a_door"; Script = "res://tests/townlife/test_two_cards_a_door.gd" },
     @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },
     @{ Name = "test_town_own_card"; Script = "res://world/townlife/tests/test_town_own_card.gd" },
+    @{ Name = "test_stall_day"; Script = "res://world/townlife/tests/test_stall_day.gd" },
+    @{ Name = "test_town_holdings"; Script = "res://world/townlife/tests/test_town_holdings.gd" },
     @{ Name = "test_town_own_trade"; Script = "res://world/townlife/tests/test_town_own_trade.gd" },
     @{ Name = "test_town_credit"; Script = "res://world/townlife/tests/test_town_credit.gd" },
     # Cloud CT, A48: what a prayer gives, once a day, with an end and a number (pure).
