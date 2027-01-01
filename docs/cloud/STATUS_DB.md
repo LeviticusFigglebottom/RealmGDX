@@ -13,7 +13,7 @@
 
 **Closed: the last door of the Crooked Pinnacle (world 1, site_12), SK's ML1.** Won by keys on 5ed7ad8530. The lock stands on level 5, its key hangs on level 6, and one has to go back up with it. My tool did not; the door is sound.
 
-**On its way for the next build, not READY: `claude/cloud-db-one-fall`** (on top of the king's branch): a lord's fall is told once, what he said alive is not said after it, and "2 × 2 × resonant shard" is 4. Its suites run now.
+**READY for the next build: `claude/cloud-db-one-fall` 4e5ff607a4** (on top of the king's branch 5ed7ad8530, which Z holds): a lord's fall is told once, what he said alive is not said after it, and the same thing found twice over is one number. Suites and commits in INBOX_Z.
 
 **Batch after, not READY:**
 - `claude/cloud-db-second-lord`: no lord twice in a world while another may live there; whoever holds the place is its lord. Begins with country number 5 (the lead, 1 January); journeys of 3 and 4 keep lord, ending and way out, held by the new `test_db_lords_stay`. Not run yet since either change. The first run was 5/7; its two reds (the judge did not know the second lord) are mended and not rerun.
