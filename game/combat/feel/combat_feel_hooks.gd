@@ -91,6 +91,8 @@ func riposte_context(row: Dictionary) -> Dictionary:
 	}
 
 
+const UNHURT := "blow.unhurt"
+
 ## The hero's blow is resolved (`hit_info` from apply_player_melee_hit / register_projectile_hit, the combat_hit
 ## signal). Returns the resolved feel. `ctx`: {archetype, heavy, riposte, dir}.
 func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
@@ -131,7 +133,12 @@ func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 	_spawn_vfx(feel, at, tid, ctx.get("swing_dir", dir) as Vector3)
 	if kind != "blocked_by_enemy":
 		_bleed(hit_info, arch, bool(ev.heavy), at, dir, ctx.get("swing_dir", dir) as Vector3)
-	_play(feel.audio, at, {"material": ev.material, "family": arch, "heavy": ev.heavy, "kind": kind, "weight": ev.weight} if source != "spell_bolt" else {})
+	if bool(hit_info.get("unhurt", false)):
+		# He cannot be hurt just now: one sound of its own, none of a wound, a shield or a parry (deeds.json blow.unhurt).
+		feel.audio = [{"cue": "blow_dead", "pitch": 1.0, "vol_db": 0.0}]
+		WorldAudioBridge.told(host, UNHURT, at)
+	else:
+		_play(feel.audio, at, {"material": ev.material, "family": arch, "heavy": ev.heavy, "kind": kind, "weight": ev.weight} if source != "spell_bolt" else {})
 	if float(feel.knock_m) > 0.0 and tid != "" and not bool(ev.kill):
 		_knock(tid, dir, float(feel.knock_m))
 	if bool(ev.riposte):

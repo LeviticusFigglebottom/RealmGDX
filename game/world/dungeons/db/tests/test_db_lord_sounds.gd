@@ -1,7 +1,7 @@
 extends SceneTree
 ## Cloud DB: a lord's fight is heard (boss_sounds.json, DbBossLive._hear). Until 30 December his 82 cues had names and nobody played them.
 ##   SO1 every sound a lord's words name has a row, every row is a sound the game has, played once and not in a loop; planted: a name nobody
-##       made, a row to a sound that is not there and one that loops are told
+##       made, a row to a sound that is not there and one that loops are told, and a deed that is not there
 ##   SO2 in a fight the phase, the stroke's sign, a deed in the hall and the fall each ask for theirs, and nothing else does
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_sounds.gd
 
@@ -33,8 +33,14 @@ static func wrong(T: Dictionary, D: Dictionary, kinds: Dictionary) -> Array:
 		for c: Dictionary in (tx.get("cues", []) as Array) + ((tx.get("hall", {}) as Dictionary).get("cues", []) as Array):
 			if not (D.sounds as Dictionary).has(String(c.get("sound", ""))):
 				out.append("%s: %s has no row" % [id, c.get("sound", "")])
+	var told: Dictionary = DataRoot.load_json("audio/deeds.json")
 	for part: String in ["sounds", "deeds"]:
 		for k: String in D[part]:
+			if D[part][k] is String:                       # told by a row of deeds.json: [sound, dB, metres], a sound of the game played once
+				var deed: Array = told.get(D[part][k], [])
+				if deed.size() < 3 or String(kinds.get(String(deed[0]), "")) != "sfx" or absf(float(deed[1])) > 9.0:
+					out.append("%s: no deed %s" % [k, D[part][k]])
+				continue
 			var row: Array = D[part][k]
 			var kind := String(kinds.get(String(row[0]), ""))
 			if kind != "sfx":
@@ -59,8 +65,11 @@ func _run() -> void:
 	(d2.sounds as Dictionary).erase("roof_tremble")
 	d2.sounds["forge_roar"] = ["no_such_sound", 1.0, 0.0]
 	d2.deeds["breath"] = ["fire_torch", 1.0, 0.0]
+	d2.deeds["lands"] = "no.such.deed"
+	d2.deeds["wings"] = "roof.grit"
 	var b2 := wrong(T, d2, kinds)
-	_ok(b2.any(func(e: String) -> bool: return e.contains("roof_tremble has no row")) and b2.any(func(e: String) -> bool: return e.contains("no_such_sound")) and b2.any(func(e: String) -> bool: return e.contains("a loop")), "SO1 planted: all three told %s" % str(b2))
+	_ok(b2.any(func(e: String) -> bool: return e.contains("roof_tremble has no row")) and b2.any(func(e: String) -> bool: return e.contains("no_such_sound")) and b2.any(func(e: String) -> bool: return e.contains("a loop"))
+		and b2.has("lands: no deed no.such.deed") and b2.has("wings: no deed roof.grit"), "SO1 planted: all five told %s" % str(b2))
 	_fight()
 	print("test_db_lord_sounds: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

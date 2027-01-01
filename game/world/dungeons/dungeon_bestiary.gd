@@ -1332,6 +1332,7 @@ func get_lock_on_candidates(slot: int = 0, _lockable_only := true) -> Array:
 			"fallen": not bool(rec.alive),
 			"lurking": lurking,
 			"leaping": float(rec.get("leap_t", -1.0)) >= 0.0,
+			"unhurt": bool(rec.get("unhurt", false)),
 			"telegraph_valid": bool(rec.alive) and winding,
 			"mark": int(rec.get("mark_off", -1)) != slot,       # a lord's stroke this player has learnt, or wants no hints of (BossLessons)
 			"kind": String(rec.species),
@@ -1556,6 +1557,7 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	if turned:
 		dealt = 0.0
 		poise_dmg = 0.0
+	var whole := hp_before > 0.0 and hp_before - ai.hp < 0.05
 	rec.awake = true
 	rec.hurt_by_slot = slot
 	rec.hurt_t = 0.0
@@ -1589,7 +1591,10 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		SiteSense.struck(self, rec, slot, from_afar)       # cloud DB: it cries, and who sees it struck comes
 	_hit_seq += 1
 	var h := _height_of(rec)
+	var unhurt := source != "room" and not defeated and not staggered and (whole or bool(rec.get("shut_off", false)))      # it did nothing to him, or next to nothing (a ward): heard so
+	rec["unhurt"] = unhurt
 	var res := {
+		"unhurt": unhurt,
 		"hit": true,
 		"hit_seq": _hit_seq,
 		"target_id": String(rec.id),
