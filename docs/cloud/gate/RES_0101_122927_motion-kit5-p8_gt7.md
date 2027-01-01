@@ -1,7 +1,7 @@
 # RES 0101_122927_motion-kit5-p8_gt7
-- **in work, 4 to go**, GT7, 2027-01-01 12:37 UTC. claude/prod-motion-kitseat-p8 96d9333e7. **Taken by GT7, 12:30 UTC: test_kit_rider, table_gear_on_back, test_gear_on_back, test_cloak_rider, test_cloak_under_board, test_board_air, test_every_script_loads.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2027-01-01 12:40 UTC. claude/prod-motion-kitseat-p8 96d9333e7. **Taken by GT7, 12:30 UTC: test_kit_rider, table_gear_on_back, test_gear_on_back, test_cloak_rider, test_cloak_under_board, test_board_air, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **1 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **test_gear_on_back: two rows of GB2 red, both at the gallop, the thing's middle 14 to 15 cm off its place on his back.** The suite was all green here on 10182a888 (weapons-flatbow4) this morning.
 
@@ -350,6 +350,21 @@ KIT_RIDER_SUMMARY: passed=211 failed=26
 - `test_gear_on_back` rc 1, 54 s, 0 SCRIPT ERROR, peak 3784 MB, 1 beside at start
     - [FAIL] GB2 :: kite_tall_plate, gallop, shield_back kite_shield: its middle 14.6 cm off (tick 5), socket (0.0, 0.26, 0.04)
     - [FAIL] GB2 :: bow_short, gallop, stow_back recurve_bow: its middle 13.9 cm off (tick 15), socket (0.0, 0.25, 0.04)
+- `test_cloak_under_board` rc 1, 296 s, 0 SCRIPT ERROR, peak 3783 MB, 1 beside at start
+    - [FAIL] CB1 heater, roll_ahead: at most 201 cells of cloth before the shield, 16.3 cm (tick 16); a calf -13.1 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 8 cells, 9.7 cm, calf 3.0 cm; of the gown 6 cells at most, 0.3 on the mean (were 10, 0.6)
+    - [FAIL] CB1 heater, roll_back: at most 42 cells of cloth before the shield, 11.1 cm (tick 31); a calf 12.3 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 39 cells, 14.7 cm, calf 18.2 cm; of the gown 17 cells at most, 0.6 on the mean (were 19, 0.7)
+    - [FAIL] CB1 heater, roll_left: at most 23 cells of cloth before the shield, 7.7 cm (tick 17); a calf -4.9 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 22 cells, 7.3 cm, calf 13.0 cm; of the gown 20 cells at most, 0.6 on the mean (were 17, 1.0)
+    - [FAIL] CB1 kite, mail, roll_ahead: at most 143 cells of cloth before the shield, 14.8 cm (tick 17); a calf -14.8 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 161 cells, 12.8 cm, calf -7.7 cm; of the gown 7 cells at most, 0.2 on the mean (were 13, 0.5)
+    - [FAIL] CB1 kite, mail, roll_back: at most 126 cells of cloth before the shield, 17.9 cm (tick 14); a calf 9.3 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 158 cells, 19.1 cm, calf 8.1 cm; of the gown 20 cells at most, 0.6 on the mean (were 19, 0.5)
+    - [FAIL] CB1 kite, mail, roll_left: at most 152 cells of cloth before the shield, 14.6 cm (tick 18); a calf -2.8 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 140 cells, 13.8 cm, calf 3.6 cm; of the gown 18 cells at most, 0.6 on the mean (were 16, 0.6)
+    - [FAIL] CB1 round, short woman, roll_ahead: at most 234 cells of cloth before the shield, 21.4 cm (tick 17); a calf 11.2 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 229 cells, 18.5 cm, calf -6.8 cm; of the gown 11 cells at most, 0.7 on the mean (were 7, 0.1)
+    - [FAIL] CB2 round, short woman, roll_ahead: a calf 11.2 cm through the cloth, as it was -6.8
+    - [FAIL] CB1 round, short woman, roll_back: at most 258 cells of cloth before the shield, 28.2 cm (tick 15); a calf 4.9 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 217 cells, 22.1 cm, calf 10.0 cm; of the gown 21 cells at most, 0.6 on the mean (were 13, 0.3)
+    - [FAIL] CB1 round, short woman, roll_left: at most 7 cells of cloth before the shield, 11.1 cm (tick 18); a calf 27.5 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 5 cells, 1.9 cm, calf 8.4 cm; of the gown 17 cells at most, 1.0 on the mean (were 8, 0.3)
+    - [FAIL] CB2 round, short woman, roll_left: a calf 27.5 cm through the cloth, as it was 8.4
+- `test_board_air` rc 2, 66 s, 0 SCRIPT ERROR, peak 3790 MB, 1 beside at start
+    - [FAIL] BA2 :: heater_shield +cloak, halt: 6.9 cm of it in what is beneath
+    - [FAIL] BA2 :: heater_shield +cloak, halt: 6.9 cm of it in what is beneath
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
