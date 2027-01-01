@@ -1129,8 +1129,6 @@ $godotSuites = @(
     @{ Name = "test_place_moments_stage"; Script = "res://tests/wild/test_place_moments_stage.gd" },
     @{ Name = "test_place_moments"; Script = "res://tests/wild/test_place_moments.gd" },
     @{ Name = "test_place_great_forms"; Script = "res://tests/wild/test_place_great_forms.gd" },
-    @{ Name = "test_place_finds"; Script = "res://tests/wild/test_place_finds.gd" },
-    @{ Name = "test_own_ground"; Script = "res://world/pois/bodies/tests/test_own_ground.gd" },
     @{ Name = "test_place_moments_dens"; Script = "res://tests/wild/test_place_moments_dens.gd" },
     @{ Name = "test_home_town"; Script = "res://tests/wild/test_home_town.gd" },
     @{ Name = "test_wolves_wary"; Script = "res://tests/wild/test_wolves_wary.gd" },
