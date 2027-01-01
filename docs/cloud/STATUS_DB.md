@@ -16,10 +16,10 @@
 **READY for the next build: `claude/cloud-db-one-fall` 4e5ff607a4** (on top of the king's branch 5ed7ad8530, which Z holds): a lord's fall is told once, what he said alive is not said after it, and the same thing found twice over is one number. Suites and commits in INBOX_Z.
 
 **Batch after, not READY** (state of 03:40 UTC):
-- `claude/cloud-db-second-lord`: no lord twice in a world while another may live there, from country number 5 on. In 12 worlds 31 lords met again become 15. Journeys of 3 and 4 keep lord, ending and way out (`test_db_lords_stay` 3/3, 144 places). Green: mouths, lord_halls (3 worlds), judge, kinds, site_made. **Red: `test_db_lord_deal` 5/8** on f9a3baa1e5: four crypts without the Grey Lady who was sent there, one spire called shut by a fault of the walking check (both mended, the 12 worlds run again in q6), and seven lords met in no world, which stays red until the lead has spoken (INBOX_LEAD). CREATURES' two ends of the queen are in, not run.
+- `claude/cloud-db-second-lord`: no lord twice in a world while another may live there, from country number 5 on. In 12 worlds 31 lords met again become 12. Journeys of 3 and 4 keep lord, ending and way out (`test_db_lords_stay` 3/3, 144 places). Green: mouths, lord_halls (3 worlds), judge, kinds, site_made. **`test_db_lord_deal` 7/8** on 1e6fa96b7d; the one red is the seven lords met in no world, and stays until the lead has spoken (INBOX_LEAD). CREATURES' two ends of the queen are in, running.
 - `claude/cloud-db-heard`: no part of a fight ends before its great blow was shown. 28 lords: each beaten by every reader (two of them, by dodging, in two of three halls), each beats the stranger. **Red: `test_db_boss_duels` 11/12** on 4a07d75385: 3 parts of 234 ended unheard, two lords whose room hurts them. By the code only the roof can do that; the test now asks the lord whether it came down on him, not run yet.
 - The day keeper, the sapper captain and the Warden of the vault wait for CREATURES' `claude/prod-creatures-tells-p4`, as ordered.
-- After that: the blight without a hall, my rows of the quest-standard table.
+- After that: the blight without a hall, my rows of the quest-standard table (`db/TASKS_DB.md`, first version up; the errand of the Ledger has a probe, not run yet).
 
 **Waiting for a word from the lead:** the queen's quays in new worlds; the 23 lines of LORDS_REST.md; dealing the kinds of place in number 5 (INBOX_LEAD, 1 January).
 
