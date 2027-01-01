@@ -3,6 +3,7 @@
 - **0 suites green, 1 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 07:10 UTC: probe_scabbard.** What is not named here is free.
+A measurement, no verdict: every SCAB line says FAIL by the probe's own way of printing; rc=1 means nothing more.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
