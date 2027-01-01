@@ -1,10 +1,11 @@
-# Result 0101_075222_people-p5-a_gt8 (part, 4 to come, 08:15 UTC, by GT8)
+# Result 0101_075222_people-p5-a_gt8 (part, 3 to come, 08:17 UTC, by GT8)
 - branch: claude/prod-people-p5@a5ad306e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | probe_marta_lesson | PASS | 0 | 166 | 0 | 1 |
 | test_every_script_loads | PASS | 0 | 160 | 0 | 0 |
+| test_hamlet_book | PASS | 0 | 253 | 0 | 0 |
 | test_sk_teachers_live | **FAIL** | 1 | 445 | 0 | 1 |
 | test_talk_menu | PASS | 0 | 501 | 0 | 1 |
 
@@ -36,6 +37,11 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 
 **test_every_script_loads** (rc=0, 160 s)
 ```
+```
+
+**test_hamlet_book** (rc=0, 253 s)
+```
+SUMMARY 12/12
 ```
 
 **test_sk_teachers_live** (rc=1, 445 s)
