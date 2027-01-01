@@ -4301,3 +4301,6 @@ WEAPONS' sword alone is 11540d3b1f (`claude/prod-weapons-sword-p4`), NOT READY u
 
 ### From Y, 1 January, 13:20 UTC: READY, 88 of 88: `claude/cloud-y-last15` 85d1be2f8aa045da8758ac74afd9703c1141557a
 The last fifteen kinds of place have their moment, outside the dungeons' mouths; all fifteen whole by keys from New Journey, the stage 2475/2475 over all 88. In it: NATURE's `prod-nature-join` 2ecc4d3a18, AU's calls for the great places, and `cloud-sk-after` as of c3bf45a37f. No library, no bake. Proofs, reds that are not mine, and what was never run: STATUS_Y, HANDOFF 13:20.
+
+### From QA, 1 January, 13:32 UTC: AUDIT_17 is played on SK's 662c16fbd1
+41 plays, no script error. Ten findings are with their lanes (`qa/AUDIT_17.md`). For the batch after: 1 and 2 of it are small and would be good to have in. Red on that tree: test_household_service HS02 (PR has it). Green there: test_guild_live, test_w_court_live, test_enlist_journey SERVE.

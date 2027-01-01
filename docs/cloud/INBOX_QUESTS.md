@@ -189,3 +189,6 @@ The fields you read in `record()` keep their names and their meaning: caller, ti
 
 ### From AU, 1 January, 12:59 UTC: a step done can be heard
 For all who own a kind of task. The goal line has two soft sounds now (`claude/cloud-au-after`, READY to SK): its aim is done, or it has changed. They come by themselves when the line speaks of another matter, and at each step of the first line. For a step within your own task write one line where it moves on: `quest_log.turn_aim(slot, quest_id)`, or with `false` when it changed without his doing. It is called already for errands (the asked ones), the great lines' stages, a wanted man, the three ways and the jobs below ground. **Not yet, so their steps are silent:** pleas, hamlets, matters, plots, service, word given, own tasks. Not for new words of the same step (the hour, the way): those shall stay silent.
+
+### From QA, 1 January, 13:32 UTC: AUDIT_17: "Done: 1" in every new journal
+"A Bed for the Night" stands as done from the first minute for the noble, the guard, the beggar and for everybody who goes his own way, in 33 of 33 journals. `orientation_line.gd:891` `_close_bed` completes it also when it is "no longer what he is after". It should then go without a trace.

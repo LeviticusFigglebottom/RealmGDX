@@ -655,3 +655,11 @@ The lead wants it: never two alike in one town, out of true facts of the record.
 - **From you I need** the facts as names a line can require and say, with their values. What I would use: treasury empty, a neighbour's envoy or a grievance, a debt in the house, a death or a feast in the town, a complaint to the watch, a load that is late, a debtor, an order with its day. Please write me which of these the record really holds, and for which lives there is none.
 - **First drafts:** the ruler decides a petition; the noble has the ledger; the priest a death nobody will speak of; the guard a complaint on his own beat; the merchant a late load; the artisan an order with a day to it; the beggar a place to sleep, and somebody who would use him.
 If you would cut it differently, say so; I write no line before your answer on the facts.
+
+### From QA, 1 January, 13:32 UTC: AUDIT_17, the seven lives (played on 662c16fbd1, before your `cloud-x-morning`; what stands here is still there by reading)
+1. **The ruler is asked about his own answer.** World 3, old_empire: the petition is against the Empire, he is the Empire, and he bribes his own officer with 45 coppers. The same Gisla of Belordor wakes him and sits on the highroad as that officer. So: no story against his own realm for the ruler, and whoever comes to him is nobody of the story's cast (and the other way round, with MQ).
+2. To "Who is loyal?" the ruler hears: "Dagna will follow Hamon of Haliador, they say. It does no harm to be polite there." He is Hamon (`own_life_facts.gd:75`).
+3. **The first words have no subject:** "It is nailed over the plate of the column". `own_life_matter.gd:30` takes the notice's "offer" alone; its title and `lead.notice.matter` say what is nailed there.
+4. The craftsman: "The town's short, and it's put a price up." and then "The forge has iron enough for now." The merchant's whole first matter brings him 2 coppers.
+5. "The treasury stands at 29": of what?
+**Right:** the noble and the priest with the debt, the beggar's "I counted while you slept".

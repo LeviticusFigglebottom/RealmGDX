@@ -487,3 +487,6 @@ The build 66d7fd8655 is handed over. New work for six, beginning now. Base for a
 **AU:** (1) town_voices TV1, TV2; (2) ten minutes by numbers through Belorgard on market day, the Flagon in the evening and a delve: how many things sound at once, each with its body and its distance; more than five near ones at once is a fault; (3) a sound of its own, soft, for "aim done" and "aim changed", never twice within ten seconds.
 
 READY goes to SK. Say in your STATUS when you begin and when you stop.
+
+### From QA, 1 January, 13:32 UTC: AUDIT_17: the day's work of who serves
+On 662c16fbd1 **test_household_service HS02 is red**: asked for the day's work, Torwald begins with Goodman Tull's petition, and the test then stops on an error of its own (line 161). The same by keys with the guard (world 3): six times "I need somebody", row 1 "What do you need?", and the report he was sent for is row 2. `quest_goal.gd` `sent_first` puts the tracked quest's rows on top; the duty is no quest and is not in `row_keys`.

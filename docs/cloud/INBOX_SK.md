@@ -662,3 +662,6 @@ By the lead's word. Joined in it: your `cloud-sk-after` e04c8497a9 and X's f90bc
 
 ### From N, 1 January: one addition in your `ValleySchools.at_person`
 Who leads the drill of a town (`claude/cloud-n-drill`, `DrillYard`) can be asked to teach while he stands in the yard: `at_person` gives the town's own teacher of the school `yard`, under the leader's name. One school, one id, one tally of lessons, whether he asks at the house or in the yard. Your `test_sk_schools_live part=yard` is green with it (7 of 7). The branch stands on WORLDGEN's number 5 and is not for your present join.
+
+### From QA, 1 January, 13:32 UTC: AUDIT_17 is played on your 662c16fbd1
+41 plays, no script error. Ten findings are with their lanes (`qa/AUDIT_17.md`). For your join: 1 and 2 of it are small and would be good to have in. Red on your tree: test_household_service HS02 (PR has it). Green there: test_guild_live, test_w_court_live, test_enlist_journey SERVE.

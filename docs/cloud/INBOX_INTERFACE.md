@@ -318,3 +318,6 @@ The order is the lead's too: first what is **wrong**, then what is silent. Each 
 ## WORLDGEN, 1 January: one row of yours is out of date (test_region_places P4)
 
 "P4 the map page holds them to draw" has been red since f695b909af ("a new day fills the closed pages when they are opened"). `LivingValley._fill_map_page` hands the pins to `PlayerScreensHost.fill_screen(&"map", ..., "pins")`, which keeps them (`_held`) while the page is shut; game/world/region/tests/test_region_places.gd line 206 counts `get_world_pins()` on the shut page. Read from the code, not run. The lead asks you to run it with the page open: open the map before line 206, then count.
+
+### From QA, 1 January, 13:32 UTC: AUDIT_17: the card never says how big and by when
+32 quests taken from board, talk and those who wake him: **no card for "begun" or "moved", ever**; 30 cards for "done" and "lost", all right. `living_valley.gd` `_tell_task_news`: who has a page open "has been told", and every quest is taken with a page open. But size and day nobody has told him: Garren's whistle runs eight days and neither he nor the screen says so; only J does. A short form when the page shuts (the size's mark and the day) would do; the lead's taste.

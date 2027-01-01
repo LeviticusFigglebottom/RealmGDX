@@ -269,3 +269,6 @@ In `said_first.rank` on `claude/cloud-sk-after`: **`rumour_end`: 8** (U, 13b7ae7
 1. **Wrong:** the ties the maker gives are always people of Belorgard, "here" (`journey_start.gd` 191). 2. **Wrong:** a caller comes only within 110 m of the map's middle and then "has gone home", offended (`town_kin.gd` 293). 3. **Silent:** nobody of a town comes along with him (`valley_companion_life.gd` 237; the country's talk never asks).
 Thanks for the one table of ranks: it goes into the small build before the batch after.
 The order is the lead's too: first what is **wrong**, then what is silent. Each row names the file that ties it; most were read in the code and not played, so look before you build. "Home" as a record comes from WORLDGEN (`HomePlace.of`): do not build your own.
+
+### From QA, 1 January, 13:32 UTC: AUDIT_17: one rank for your table
+`said_first.rank`: "hook" 10, "errand" 12. What came of his errand is an "errand" line and is told once only; whoever also has work to give says that first, each day anew, and the other is thrown away after KEEP_DAYS. Rowan, 2 of 2, over nine days. What came of it should go before what is wanted next; MQ has the letter about the other half.

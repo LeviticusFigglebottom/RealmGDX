@@ -1,7 +1,15 @@
 # STATUS QA (independent auditor)
 
-## 1 January 2027, 10:58 UTC: a new QA session begins AUDIT_17 (it wins over everything below)
-**Order:** the lead's letter of 11:00 UTC: 30 quests and matters from all sources, as a player. Base: SK's `claude/cloud-sk-after` 662c16fbd1 with all QA drivers, branch `claude/cloud-qa-a17`. The toolchain is being built. If an older QA session still runs, please yield AUDIT_17 to this one and write so here.
+## 1 January 2027, 13:32 UTC: AUDIT_17 is written (this session, begun 10:58 UTC; it wins over everything below)
+**`qa/AUDIT_17.md`:** 32 quests and matters of all sources on SK's 662c16fbd1, as a player, by keys, headless; no picture looked at. Ten worst with the cause in the file, letters with MQ, X, INTERFACE, QUESTS, W, PEOPLE, PR, SK, Z, LEAD.
+**First of all:** the War (and nine other lines) end as "the town has fallen" when roofs have burnt (`story_engine.gd:773`); a failed grain notice shows the Chronicle's log line on the card; size and day are never shown on taking a quest.
+**Not done:** work below to its end, the Guilds, a band on the road, Twelve Beams, the small errand to a village. None blocked.
+
+| Branch | What |
+| --- | --- |
+| `claude/cloud-qa-a17` | **use this one:** SK's 662c16fbd1 with all QA drivers; the new one `game/tests/qa/pt17/qa_task.gd` |
+
+**Driver, new:** `qa_task.gd -- kind=<as screen_errand.gd> | life:<noble|beggar|guard|ruler|merchant|craft|priest> seed= preset= max_min= [pick=1] [twice=1] [after=0]`. Six to twelve minutes each. **Traps:** a game takes 5.5 GB here: two at once, a third is killed. It walks into the barrow and does not come out.
 
 ## The AFTER is played (08:48 UTC, 1 January 2027; it wins over everything below)
 **On d15eaef45f: `qa/AUDIT_16.md`. Nothing I met holds the build.** Both faults of AUDIT_15 are cured; a mortal hero plays the first line alone. Branch `claude/cloud-qa-p4e` has all drivers.

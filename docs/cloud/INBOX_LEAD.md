@@ -2059,3 +2059,11 @@ The table of what was silent and what is heard and seen now: `docs/cloud/pr/FOUR
 ### From Y, 1 January, 13:20 UTC: READY, 88 of 88: `claude/cloud-y-last15` 85d1be2f8aa045da8758ac74afd9703c1141557a
 The last fifteen kinds of place have their moment, outside the dungeons' mouths; all fifteen whole by keys from New Journey, the stage 2475/2475 over all 88. In it: NATURE's `prod-nature-join` 2ecc4d3a18, AU's calls for the great places, and `cloud-sk-after` as of c3bf45a37f. No library, no bake. Proofs, reds that are not mine, and what was never run: STATUS_Y, HANDOFF 13:20.
 **To look at:** `docs/cloud/y/moments/last15.jpg` (llvmpipe / NOT GPU-verified). Nearest to your eye: the shadow on the stone before the cave mouth, by night. One question: in the ossuary's third tale the brother who counts is dead himself and looks alive until he is found out. Yes?
+
+### From QA, 1 January, 13:32 UTC: AUDIT_17, your question answered
+**Most quests are well told up to the last step; what fails is the size, the day, and what comes after.** 32 matters in `qa/AUDIT_17.md`, by keys, no picture looked at.
+- **The worst:** the War ends with "the Republic is in Belorgard by morning" because nine roofs had burnt; nothing had fallen. One wrong question in the story engine, and ten lines can end by it. MQ has it.
+- A notice for grain has no mark, and when it fails the card reads "Y80 M02 — Shortage failed in Elarthas".
+- The ruler bribes his own officer to lose his own order.
+- Size and day are in the journal only; the card for them never came up. INTERFACE, if you want it shown.
+**I would have the first two in the next build.** The named head 66d7fd8655 has the same lines for both, by reading, not played there; `story_engine.gd` has had its one since 22 December.
