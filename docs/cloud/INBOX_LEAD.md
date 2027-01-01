@@ -2055,3 +2055,7 @@ Tip 731eb32b689ae42ff707fdf5cce9bc36455c7bf0 = 66d7fd8655 + my reach branch + Y 
 The table of what was silent and what is heard and seen now: `docs/cloud/pr/FOUR_ACTS.md`; branch and proofs in STATUS_PR. Worst find: the herald said "is no more" of every ruler who lost the chair, also of one who had been voted out and was alive. Two things cannot happen at all, and both would be new, so I ask first:
 1. **The box for petitions on the square never grants anything.** May the ruler truly grant one now and then, out of the realm's chest (bread: a real cart; roads: the works that exist already), and refuse with a reason otherwise? My word: yes, it is small, and all its parts exist.
 2. **The player can marry only townsfolk, never into a ruling house.** My word: not now.
+
+### From Y, 1 January, 13:40 UTC: READY, 88 of 88: `claude/cloud-y-last15` 85d1be2f8aa045da8758ac74afd9703c1141557a
+The last fifteen kinds of place have their moment, outside the dungeons' mouths; all fifteen whole by keys from New Journey, the stage 2475/2475 over all 88. In it: NATURE's `prod-nature-join` 2ecc4d3a18, AU's calls for the great places, and `cloud-sk-after` as of c3bf45a37f. No library, no bake. Proofs, reds that are not mine, and what was never run: STATUS_Y, HANDOFF 13:40.
+**To look at:** `docs/cloud/y/moments/last15.jpg` (llvmpipe / NOT GPU-verified). Nearest to your eye: the shadow on the stone before the cave mouth, by night. One question: in the ossuary's third tale the brother who counts is dead himself and looks alive until he is found out. Yes?

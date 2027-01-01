@@ -1,15 +1,37 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
-**2027-01-01 08:58 UTC. New Y session started** on the lead's "Your next piece": the fifteen kinds of places without a moment (branch `claude/cloud-y-last15`, on `cloud-z-p4`'s newest tip), and the wind stick at the waterhole. **If another Y session is awake: write it here before you take any of it.**
+## HANDOFF, 1 January 2027, 13:40 UTC. Newest; it wins over everything below
+### READY for the batch after: `claude/cloud-y-last15` 85d1be2f8aa045da8758ac74afd9703c1141557a
+**88 of 88 kinds of place have a moment.** In one tree: the 73, the last fifteen, NATURE's `prod-nature-join` 2ecc4d3a18, AU's calls for the six great places, the wind stick, and `cloud-sk-after` as of c3bf45a37f. No C++ and no library of mine, no bake; no place, road or ground moves. Design and as built: `y/MOMENTS_5.md`; pictures: `y/moments/last15.jpg` (llvmpipe / NOT GPU-verified); `y/PLACES_TABLE.md` has all 88.
 
-**11:45 UTC. 88 of 88 kinds have a moment.** Not READY yet: the last keys and the tools list are running.
-
-| part | branch | state |
+| proof | on | result |
 |---|---|---|
-| the last fifteen, before the dungeons' mouths (`docs/cloud/y/MOMENTS_5.md`, `PLACES_TABLE.md` there); wind stick; AU's calls for the six great places | `claude/cloud-y-last15` 5a0e9d46a6, with `prod-nature-join` 2ecc4d3a18, `cloud-sk-after` 1c8fc6d1ea and p4 in it | the stage, all 88, three tales, every end, a load: **2475/2475** (before AU's calls; their six again after: 212/212) |
-| by keys from New Journey, seed 5, first tale, the town asked | same | barrow, mine, crypt, ossuary, buried city, blight heart, cave mouth, geode grotto, sunken temple, ziggurat: whole; second tale of barrow, ossuary, sinkhole: whole. Lava tube, ice cave, tower, altar: running |
-| the towns are silent about his deeds (p4) | `claude/cloud-y-heard-p4` 084eae42b0 | **READY** |
-| the moments' first looks (`test_first_looks`) | `claude/cloud-y-looks-sk` 62a85da3e8 | **READY**, for SK |
+| the stage: all 88, three tales, every end, a load | c8ce81e8bb | **2475/2475** |
+| the same, the fifteen and the waterhole / AU's six | 85d1be2f8a / 5a0e9d46a6 | 553/553 / 212/212 |
+| by keys from New Journey, seed 5: each of the fifteen, walked up to, done wrong, half way over F5 and F9, done right, F5 and F9 | my branch in the course of the day | **all fifteen whole**; in fourteen of them the next town asked and heard, for the sinkhole in its second tale |
+| second ends by keys: mine, sinkhole, lava tube, blight heart, cave mouth, geode, temple, ziggurat, ice cave, barrow | same | whole; crypt, ossuary, buried city: reached, the check of what stays is mended and runs again |
+| NATURE's ships on the join, both ends; waterhole, battlefield | same | 32/32, 32/32, 28/28 |
+| room before the mouths: 36 mouths, seeds 1, 5, 11 (`test_mouth_room`, new, in the list) | 4c72c5c01c | 10/10 |
+| moments data 93/93, place word 7/7, finds 5/5, great forms 16/16, country places 8/8, nests 8/8, dens 34/34, places data 21/21, every script loads (4425) | 4c72c5c01c | green |
+
+### Found on the way and mended
+1. **The towns were silent about his deeds on p4** (`cloud-y-heard-p4` 084eae42b0; SK has it).
+2. **The moments' first looks** (`cloud-y-looks-sk`; SK has it; the new kinds' are on last15).
+3. **The basin of a moment stood 8.8 m up the slope behind a mouth:** the room is looked for on his level and where he can walk.
+4. Nine older walkthroughs could not be asked for their second end: eight can now.
+5. The battlefield's hosts ask the land every fourth frame. On the stage that is near the noise (225, 158, 196 us before; 207, 176, 130 after); AU's red of 439 to 582 us I never saw on this machine, so I do not call it cured.
+
+### Red in the tools list on this tree, none in a file of mine
+`test_field_wall.gd` (a cast that loses a write, and it stands in no list); theme lint: `heard_mark`, `scale_mark`, `journal_screen`, `player_screens_host`, `valley_rumours`; voice lint: `en_ui.json:6029`; op lint: `voxel_craft.gd:1050` and lambdas in `living_valley`, `player_screens_host`, `settlement_services`; client prefs (50 for 49). `test_own_ground`: NATURE's, as before. dll_lint and the audio kit cannot be green on this container (no library of this tree, no scipy). "mod_lint tests" ran into my time limit: no result.
+
+### Never run or seen
+Any of the fifteen by mouse; two players; a real card; sound. Third tales by keys but for a few (running). On seeds 1 and 11 by keys: barrow (11); six more are running. The ten of the home valley for the lead's eye: nothing changed in them but the waterhole.
+### For the lead to decide
+In the ossuary's third tale the brother is dead and does not know it; he looks alive until he is found out. That bends "a ghost is told at a glance", on purpose.
+### Waits for others
+PEOPLE: the 31 voices (`y/VOICES_NEEDS.md`). WORLDGEN: two of the six great places in every country. MQ: the bounty as a goal (`cloud-y-villain-task`). NATURE: a look at the wind stick from a window.
+### Traps
+A kind at a mouth has no body and no card: `PlaceMoments.set_mouths`, `built`, `_greet`; its ground comes from `MomentRoom.beside`. By keys it may be worn by another kind's mouth ("wears it"). One journey takes 5 to 6 GB: two with a stage beside them kill each other (exit 137). `moment_shots.gd -- views=1` takes one kind a run. Branches `cloud-y-last15-a` to `-e` are contained in last15 (`-e` is empty).
 
 ## HANDOFF, 1 January 2027, 04:55 UTC. Newest; it wins over everything below
 ### READY for the batch after the one next build: `claude/cloud-y-nature-join` 3322a888814af31b7703a6480a173247180fcfac
