@@ -31,6 +31,8 @@ taken by GT6: suites table_gear_on_back, test_gear_on_back, test_arms_worn, test
 
 Of the 251, 122 are under 10 cm, 45 between 10 and 20, 79 between 20 and 40, 5 over 40. Those five are all under a cloak and in the state "back". Whether a cloak's cloth counts as "what hangs under it" there is worth a look before anything is moved. (No red of GB6 says that it is worse than before: nobody measured it before.)
 
+**Of the 79 between 20 and 40 cm, 56 are the one-handed sword at the hip: by far the largest thing in the list.** test_gear_on_back (the short suite, 29 red of 148) is red by the same rows; test_arms_worn is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 73c505dc | **FAIL** rc=1 | 181 | 3.6 | 0 |
