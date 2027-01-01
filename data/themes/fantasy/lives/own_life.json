@@ -636,14 +636,14 @@
    "You've {arms} to your name, and all of it sound."
   ],
   "nobody": [
-   "Nobody's spoken against you, {sir}. Nobody's spoken for you either."
+   "Nobody's spoken against you. Nobody's spoken for you either."
   ],
   "no_debt": [
    "You owe nothing to anybody, and nobody owes you.",
    "No debts, yours or theirs. It's a quiet feeling."
   ],
   "war_new": [
-   "It's war, {sir}. With {foe}. It isn't two days old.",
+   "It's war. With {foe}. It isn't two days old.",
    "They cried it from the steps: we're at war with {foe}."
   ],
   "no_arms": [
@@ -659,7 +659,7 @@
    "The sworn of {realm} speak well of you, when they think nobody carries it."
   ],
   "court_grumbles": [
-   "The sworn of {realm} are grumbling, {sir}. Not loudly. That's worse."
+   "The sworn of {realm} are grumbling. Not loudly. That's worse."
   ]
  },
  "read_out": [

@@ -161,6 +161,7 @@ func _run() -> void:
 	c.gate("OL7", took and String(rec()["answer"]) == "yes" and (String(rec()["matter"]) == "duty" and TownDuty.goal(c.tl(), c.v, true) != "" or not c.v.session.quest_log.get_entries(c.v.local_slot, "active").is_empty() and not tracked.is_empty()), "yes: %s stands in his journal" % rec()["title"], "%s | %s | %s" % [words(), str(e).left(200), str(tracked).left(200)])
 	ValleyTalk.of(c.v).close()
 	await _planted()
+	_address()
 	quit(await c.end("OWN LIFE"))
 
 
@@ -195,3 +196,20 @@ func _three_ways() -> void:
 		sent[g] = "duty" if fits.has("duty") else String(Matter.pick(c.v, c.v.local_slot, fits).get("title", ""))
 		same[String(Matter.pick(c.v, c.v.local_slot, (lives["noble"] as Dictionary)["fits"]).get("title", ""))] = true
 	c.gate("OL10", sent["noble"] != "" and sent["beggar"] != "" and sent["noble"] != sent["beggar"] and same.size() == 1, "one town, one morning, three ways", str(sent))
+
+
+## Every life's sentences find their form of address: a life without one says none (it read "Nobody's spoken against you, .").
+func _address() -> void:
+	var d := ValleyOwnLife.doc()
+	var shared := d.duplicate()
+	shared.erase("lives")
+	var bad: Array = []
+	for g: String in (d["lives"] as Dictionary):
+		var l: Dictionary = d["lives"][g]
+		if String(l.get("sir", "")) == "" and _asks_sir(l, ""):
+			bad.append(g)
+	c.gate("OL8", bad.is_empty() and not _asks_sir(shared, "") and _asks_sir(shared, "{sir}"), "no sentence calls somebody by a word his life has not got (PLANTED: one that does is found)", str(bad))
+
+
+func _asks_sir(o: Variant, and_this: String) -> bool:
+	return (JSON.stringify(o) + and_this).contains("{sir}")
