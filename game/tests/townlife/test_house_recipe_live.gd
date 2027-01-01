@@ -194,6 +194,11 @@ func _home(drive: RefCounted, hv: HomeVisits, h: Dictionary) -> void:
 
 
 func _knock(drive: RefCounted, dr: Dictionary, h: Dictionary, hv: HomeVisits) -> void:
+	for _i in 48:                                     # (on a market day they go to the square when the work is done: he comes when somebody is in)
+		if hv._somebody_in(v, h) and not HomeVisits.is_night(TownLife.hour_of(v)):
+			break
+		ValleyOrientation.pass_minutes(v, 30)
+		await drive.frames(4)
 	var step: Vector3 = (dr["door"] as Vector3) + (dr["out_dir"] as Vector3) * 1.0
 	await drive.run_to(LJ.ground(v, step), dr["door"])
 	hv.last_card = {}
