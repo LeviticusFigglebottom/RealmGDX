@@ -2,8 +2,14 @@
 
 Heartbeat: 2027-01-01 07:59 UTC (running: 0101_074320_perf-heap_gt10 test_launcher; 9 suites waiting)
 
-## 31 December, session 3
-Started 2026-12-31 20:57 UTC on a new box; building the toolchain, then the lower half of the lead's 21:00 list from its end.
+## 31 December and 1 January, session 3 (true at 08:05 UTC, 1 January)
+Started 20:57 UTC on a new box; first verdict 21:15 UTC. 280 runs since; every verdict stands in its `gate/RES_*_gt10.md`, finished pages say FINAL.
+- On the build's sha a3292b54da: test_fallen_ruler_told, test_sk_magic_tutor, test_one_truth green.
+- On the sha before it, 9c5667d79d: test_first_half and test_talk_stays (second run) green.
+- Crag cure 08bfe3f587: all nine of mine green. Lens join 1a12eb20eb: two of two. INTERFACE f0f850e798: three of three. QUESTS, PERF, T's second round: see their pages.
+- Found: the talk menu's branch had shut the service doors of a town (test_town_services_gate, seed 6, 11 rows; green again on cf9840d265). T's new beginning is the cause of test_n_time_e2e on eb1142ca43, not of n_week or news_asked_for.
+- Still red where I saw them last: test_stall_window on 30aaab5835 (reads a freed object), test_gear_on_back and test_board_air on 277c4c8e24, test_cloak_under_board CB1 and test_cloak_falls CF7 on 3fa1826491.
+- This box: two games with the country at a time, three when one is small; data_tools needs scipy (installed here now).
 
 ## 29 and 30 December, session 2 (true at 15:22 UTC, 30 December)
 - **The full batch 1229_222413_lead-core on 6cde800646, GT10's rows: all answered**, 102 suites green, 12 red at the first run; each cause stands in `gate/RES_1229_222413_lead-core_gt10.md`. New against the last build and to be mended in the test: test_town_plans (green again on 110e3c59), test_playtest3_owner_route. Not steady: test_first_evening_keys, test_life_law, test_wild_scenic_stand.
