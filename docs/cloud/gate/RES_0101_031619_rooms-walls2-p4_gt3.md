@@ -1,7 +1,23 @@
-# Result 0101_031619_rooms-walls2-p4_gt3 (part, 1 to come, 03:28 UTC, by GT3)
+# Result 0101_031619_rooms-walls2-p4_gt3 (part, 3 to come, 03:29 UTC, by GT3)
 - branch: claude/prod-rooms-inside-p4 @ c5b633b64; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_life_house_outside.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: MY_COPY_trade_rooms, test_life_house_outside, test_town_trade_rooms.base.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+**GT3 has all four of this list, on c5b633b647.**
+
+**test_town_trade_rooms is red, 27 of 33, at two of six trades: the smithy (VR2, VR3, VR4) and the farmstead barn (VR1, VR2, VR3).** The other four are entered, kept and left as they should be.
+
+```
+PASS VR1 smithy '[@interact] Go in at Dray's Forge'; Godric Dray (smith), Cuthbert (striker), Godric (apprentice), Ysolde (apprentice)  [Somebody is in]
+FAIL VR2 smithy inside; Godric Dray at work 1.9 m from the door
+FAIL VR3 smithy the keeper's own card, and one job done:   ['[@interact] Go in at Dray's Forge' ]
+FAIL VR4 smithy 0 pieces tell of the trade  [[]; words for what is not there []]
+FAIL VR1 farmstead_barn '[@interact] Go in at The Horseshoe Yard'; Godric Dray (smith), Cuthbert (striker), Godric (apprentice), Ysolde (apprentice)  [Somebody is in]
+FAIL VR2 farmstead_barn inside; Joan Ashdown at work 3.0 m from the door
+FAIL VR3 farmstead_barn the keeper's own card, and one job done:   ['[@interact] Look at the stalls' ]
+```
+
+Next, at once: the same suite on 16d9bf7e2f (what this branch stands on, before its change to HomeVisits.inside_of), and a second run on c5b633b647 that prints where he stands and what the house says of itself.
 
 2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_town_home_walls, test_town_trade_rooms
 
