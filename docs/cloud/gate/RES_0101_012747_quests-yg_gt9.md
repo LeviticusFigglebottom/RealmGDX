@@ -4,6 +4,8 @@
 
 **Taken by GT9, 01:34 UTC: test_orientation_card_moves_on, test_own_past, test_first_look, test_first_half, test_talk_scenes, test_every_script_loads.** What is not named here is free.
 
+**test_first_half: 9 of 10.** The tenth (seed 7) is not beaten, he is "stuck": after one second he stands at (8179.9, 2.5, 10.6) below the way down and does not get on, unhurt. All ten are the "open" form here, the barrow without DUNGEONS' refuge; joined with DUNGEONS (844c820b, 5bfa954e, form "door") the suite was ten of ten. So it matters only for a build without that branch.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_orientation_card_moves_on | 533e9022 | pass | 181 | 4.8 | 0 |
