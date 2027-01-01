@@ -1,6 +1,6 @@
-# Result 1231_235344_weapons-lens4-p8_gt6 (part, 6 to come, by GT6)
+# Result 1231_235344_weapons-lens4-p8_gt6 (part, 5 to come, by GT6)
 - branch: claude/prod-weapons-p8 @ eb8c436b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 2 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_room_lens_places, test_room_lens, test_whole_or_gone, test_tight_camera, test_wall_camera, test_near_things, test_canopy_fade, 23:54 UTC. **What is not named here is free.**
 
@@ -8,7 +8,17 @@ taken by GT6: suites test_room_lens_places, test_room_lens, test_whole_or_gone, 
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_room_lens_places [--fixed-fps 60] | eb8c436b | **FAIL** rc=5 | 365 | 5.3 | 0 |
 | test_room_lens | eb8c436b | **FAIL** rc=2 | 219 | 3.6 | 0 |
+
+**test_room_lens_places [--fixed-fps 60]** @ eb8c436b (rc=5, 365 s)
+```
+  [FAIL] RP4 :: cottage: in or behind a wall in 5 ticks 504 at -0.3/0.0/-0.8 arm 2.54 own 0.0 mix 0.0 R; 563 at -1.8/0.0/-1.8 arm 1.70 own 0.0 mix 0.0 R; 663 at -1.8/0.0/-3.6 arm 0.64 own 0.0 mix 0.0 R; 665 at -1.8/0.0/-3.6 arm 0.60 own 0.0 mix 0.0 R; 666 at -1.8/0.0/-3.6 arm 0.59 own 0.0 mix 0.0 R;  696 out at -1.8/0.0/-3.6 yaw 543 R arm 0.26 of 0.29 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15, fov 62 of +17, belt 0.97 of 0.97 up, lens 1.51 up, 0.20 off
+  [FAIL] RP4 :: home: in or behind a wall in 14 ticks 63 at -0.2/0.0/0.8 arm 0.59 own 0.0 mix 0.0 R; 64 at -0.2/0.0/0.9 arm 0.63 own 0.0 mix 0.0 R; 240 at -2.7/0.5/1.3 arm 0.82 own 0.0 mix 0.0 R; 265 at -2.7/0.5/1.3 arm 0.89 own 0.0 mix 0.0 R; 333 at -2.7/0.5/1.3 arm 0.87 own 0.0 mix 0.0 R; 334 at -2.7/0.5/1.3 arm 0.86 own 0.0 mix 0.0 R; 336 at -2.7/0.5/1.3 arm 0.85 own 0.0 mix 0.0 R; 342 at -2.7/0.5/1.3 arm 0.82 own 0.0 mix 0.0 R; 346 at -2.7/0.5/1.3 arm 0.82 own 0.0 mix 0.0 R;  
+  [FAIL] RP4 :: flagon: in or behind a wall in 1 ticks 275 at 4.2/0.0/-5.1 arm 1.33 own 0.0 mix 0.0 R;  
+  [FAIL] RP1 :: delve: cut above the hips in 80 of 9262 ticks 982 cut at -32.5/0.0/-1.9 yaw -13 O arm 0.95 of 4.00 hips -0.13/-1.04 own 0.0 mix 0.0, pitch -0.15 of -0.15, fov 52 of +0, belt 0.90 of 0.89 up, lens 1.56 up, 1.01 off | 1082 cut at -33.5/0.0/-3.4 yaw 100 O arm 1.92 of 4.00 hips 0.16/-1.00 own 0.0 mix 0.0, pitch -0.23 of -0.15, fov 52 of +4, belt 0.38 of 0.87 up, lens 1.73 up, 1.93 off | 1144 cut at -33.8/0.0/-3.3 yaw 96 O arm 2.25 of 4.00 hips 0.25/-1.47 own 0.0 mix 0.0, pitch -0.28 of -0.15, fov 52 of +4, belt 0.19 of 0.87 up, lens 1.80 up, 1.68 off | 1170 cut at -33.9/0.0/-3.3 ya
+  [FAIL] RP4 :: delve: in or behind a wall in 7 ticks 1213 at -8220.3/7.6/121.2 arm 0.60 own 0.0 mix 0.0 O; 1214 at -8220.3/7.6/121.2 arm 0.60 own 0.0 mix 0.0 O; 1215 at -8220.3/7.6/121.2 arm 0.60 own 0.0 mix 0.0 O; 1216 at -8220.3/7.6/121.2 arm 0.60 own 0.0 mix 0.0 O; 1217 at -8220.3/7.6/121.2 arm 0.60 own 0.0 mix 0.0 O; 1218 at -8220.3/7.6/121.2 arm 0.60 own 0.0 mix 0.0 O; 1219 at -8220.3/7.5/121.2 arm 0.60 own 0.0 mix 0.0 O;  9152 out at -8218.9/7.6/120.9 yaw 433 R arm 0.74 of 1.35 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15, fov 62 of +18, belt 0.97 of 0.97 up, lens 1.51 up, 0.18 
+```
 
 **test_room_lens** @ eb8c436b (rc=2, 219 s)
 ```
