@@ -3,6 +3,8 @@
 
 **Still GT3's, running or waiting: data_tools, test_pleas_board, test_valley_named.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
+**data_tools on 2aa476b3ee is red in one check so far: a text of yours names a side of the sky** (quest_sides): data/quests/place_askers.json, reasons.stolen_livestock.ask, "The whole south pasture was empty in the morning. ...". test_errands and test_every_script_loads green; test_valley_named, test_pleas_board to come; **test_first_hour is not in this tree by that name for GT3 (not found), free.**
+
 2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |

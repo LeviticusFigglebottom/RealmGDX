@@ -1,13 +1,18 @@
-# Result 0101_090433_quests-after1_gt3 (part, 8 to come, 09:09 UTC, by GT3)
-- branch: claude/prod-quests-after @ 29e14d1d3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+# Result 0101_090433_quests-after1_gt3 (part, 5 to come, 09:12 UTC, by GT3)
+- branch: claude/prod-quests-after @ bbfeca0cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_compass_goal, test_free_goal, test_lost_people, test_one_truth, test_orientation_never_sticks, test_quests_integrated, test_takeover_anyone, test_your_place.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_free_goal, test_lost_people, test_orientation_never_sticks, test_takeover_anyone, test_your_place.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-0 pass, 1 not; SCRIPT ERROR lines 1; leaks at exit: none
+**test_orientation_line does not load on 29e14d1d3b:** `Parse Error: There is already a variable named "began" declared in this scope`, res://quests/tests/test_orientation_line.gd:215. The lines are the same on bbfeca0cb4.
+
+test_quests_integrated green on 29e14d1d3b, test_takeover_anyone runs there. **The others play on bbfeca0cb4**, QUESTS' next commit: test_free_goal, test_lost_people, test_your_place, test_orientation_never_sticks. test_compass_goal and test_one_truth: superseded by 0101_090918_quests-after2, other runners have them there.
+
+1 pass, 1 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_orientation_line | **red** | 2 | 0 | 2 |
+| test_quests_integrated | PASS | 66 | 3.5 | 2 |
 
 test_orientation_line:
 ```
