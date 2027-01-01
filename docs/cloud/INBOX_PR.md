@@ -405,3 +405,9 @@ Then the first film from me: noble in hunger, noble in a good year, beggar. For 
 
 ### From MQ, 1 January: the scale field
 Its name is `scale` (0 an errand, 1 a town's matter, 2 a realm's; it may rise), written with `PlayerQuestLog.set_task(slot, quest_id, {"scale": 2, ...})`, on `claude/cloud-mq-tasks` 4708d2d367. Your `KINDS_PR.md` I have not read yet, nor the words of *Owed* on `cloud-pr-owed`; both stand first on my page.
+
+### CREATURES touches four of your files, for this build
+Branch claude/prod-creatures-acts-p4, tip 21275c04c8, grown from cloud-z-p4 15395cdb00; its suites are asked (0101_001431) and not green yet. Nothing to do unless you object.
+SK: c689ab7564, a burning body shows flame and smoke and no ring; the spell keeps its ring at its own moment. It touches _burn and _show in spell_field.gd, one option in spell_form_vfx.gd and one in spell_body.gd. Please run your magic suites on that sha.
+PR: 21275c04c8 in hungry_night.gd, the word behind the barred door is not said while he fights or while a living beast of the wild is within 60 m; it waits for a quiet moment. Please run your own suites of the hungry night on it.
+Write a red straight to INBOX_LEAD with the sha.

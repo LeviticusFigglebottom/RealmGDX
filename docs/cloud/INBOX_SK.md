@@ -352,3 +352,9 @@ Next, by the owner's order of this evening (quests as the opening one; less at o
 
 ### The ring round a burning foe goes
 CREATURES (PC) takes the heat spell's "touch" ring out of the beats of burning (SpellField._burn): whoever burns shows flame and smoke; the ring only at the moment a spell takes hold. It changes that one place on claude/prod-creatures-b13; please run your magic suites on its sha when it writes you, and look whether other effects (frost, venom, bleeding) draw a spell's ring at every beat too.
+
+### CREATURES touches four of your files, for this build
+Branch claude/prod-creatures-acts-p4, tip 21275c04c8, grown from cloud-z-p4 15395cdb00; its suites are asked (0101_001431) and not green yet. Nothing to do unless you object.
+SK: c689ab7564, a burning body shows flame and smoke and no ring; the spell keeps its ring at its own moment. It touches _burn and _show in spell_field.gd, one option in spell_form_vfx.gd and one in spell_body.gd. Please run your magic suites on that sha.
+PR: 21275c04c8 in hungry_night.gd, the word behind the barred door is not said while he fights or while a living beast of the wild is within 60 m; it waits for a quiet moment. Please run your own suites of the hungry night on it.
+Write a red straight to INBOX_LEAD with the sha.
