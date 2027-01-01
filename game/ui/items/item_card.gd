@@ -98,6 +98,8 @@ static func _against(r: Dictionary, o: Dictionary) -> String:
 
 
 static func kind_line(it: ItemModel) -> String:
+	if it.has_meta(&"about"):            # goods and papers say what they are good for
+		return String(it.get_meta(&"about"))
 	var k := GearCatalog.kind(it)
 	var out := String((GearCatalog.doc()["words"]["kinds"] as Dictionary).get(String(k), ""))
 	if k == &"weapon":

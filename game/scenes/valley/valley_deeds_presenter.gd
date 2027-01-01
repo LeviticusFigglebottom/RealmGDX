@@ -583,14 +583,34 @@ func open_stall(keeper: int, notice: Dictionary = {}, rest := false) -> Dictiona
 		facts.append(law_book.market_fact())     # cloud U laws: the law the prices stand under
 	if not notice.is_empty():
 		spec["notice"] = notice
-	var no_trade := func(c: Dictionary) -> bool: return not (String(c["id"]) == "buy_grain" or String(c["id"]).begins_with("buy:") or String(c["id"]).begins_with("sell:"))
-	if rest:                            # asked for from the window: only what it does not do itself
-		spec["choices"] = choices.filter(no_trade)
+	# What the window does not do itself: three named buttons, and a word with the keeper for whatever else there is today.
+	var words := choices.filter(func(c: Dictionary) -> bool:
+		var id := String(c["id"])
+		return not (id in ["buy_grain", "haggle", "steal", "wares"] or id.begins_with("buy:") or id.begins_with("sell:") or id.begins_with("rumours:")))
+	if rest:
+		spec["choices"] = words
 	elif stall_straight and by_the_window() and manner != "refuse":
-		var word := dearth.strip_edges() if dearth != "" else (ValleyRegard.keeper_line(manner, dl.store.first_name(keeper)) if manner != "" else "")
-		open_counter(keeper, &"grain", false, word, ScreenWords.w("items.stall.else") if choices.any(no_trade) else "")
+		var more: Array = []
+		for c: Dictionary in choices:
+			if String(c["id"]) in ["haggle", "steal", "wares"] and bool(c.get("enabled", true)):
+				more.append({"id": c["id"], "text": ScreenWords.w("items.stall." + String(c["id"])), "deal": String(c["id"]) == "haggle"})
+		if not words.is_empty():
+			more.append({"id": "rest", "text": ScreenWords.w("items.stall.a_word", {"name": dl.store.first_name(keeper)})})
+		open_counter(keeper, &"grain", false, _first_word(keeper, dearth if dearth != "" else (ValleyRegard.keeper_line(manner, dl.store.first_name(keeper)) if manner != "" else "")), more)
 		return spec
 	return _card.present(spec)
+
+
+## One short line in the keeper's own voice: of `said` only what stands between quotes, its first sentence; else his usual one.
+static func _first_word(keeper: int, said: String) -> String:
+	var q := RegEx.create_from_string("[\"\u201c]([^\"\u201d]+)[\"\u201d]").search(said)
+	if q != null:
+		var t := q.get_string(1).strip_edges().trim_suffix(",")
+		var at := t.find(". ")
+		t = t.left(at) if at > 0 else t.trim_suffix(".")
+		if t.length() <= 70:
+			return t + ("" if t.right(1) in ["!", "?"] else ".")
+	return ScreenWords.w("items.stall.says%d" % posmod(keeper, 3))
 
 
 ## The keeper on the grain a ruler has sent while bread is dear: on its way, lost on the road, or just come ("" none).
@@ -853,7 +873,7 @@ static var stall_straight := false
 
 
 ## The stall's counter in the one trade window, the line he pressed framed; when it shuts, the card stands there again.
-func open_counter(keeper: int, good: StringName, mine := false, word := "", other := "") -> ExchangeWindow:
+func open_counter(keeper: int, good: StringName, mine := false, word := "", others: Array = []) -> ExchangeWindow:
 	var most := func(g: StringName) -> int:
 		var f: Dictionary = HungryNight.doc().get("food", {})
 		if not String(g) in (f.get("goods", []) as Array) or HungryNight.kinds_for(HungryNight.JK.overrides_of(_session())).is_empty() \
@@ -867,14 +887,24 @@ func open_counter(keeper: int, good: StringName, mine := false, word := "", othe
 		_deeds().reconcile_purse(player_slot)
 	var shop := StallTrade.at(_session(), player_slot, stall_goods(keeper), _deeds().store.first_name(keeper), most, sold)
 	shop.set(&"says", word)
-	shop.set(&"other", other)
+	shop.set(&"others", others)
+	if stall_straight:                  # the map and the book lie with the goods
+		shop.set(&"papers", ValleyRumours.stall_papers.bind(valley))
+		shop.set(&"buy_paper", func(id: String) -> String: return ValleyRumours.stall_buy(valley, id))
+		shop.call(&"_lay_out")
 	close_card()
 	_session().surfaces.stand_at_counter(player_slot, keeper, _haggle_day())      # (the card forgets it as it goes) what they struck holds in the window too
 	var w := (valley.get("valley_gear") as ValleyGear).open_goods(shop, good, mine)
 	w.changed.connect(func() -> void: _deeds().reconcile_purse(player_slot))
-	w.connect(&"asked_else", func() -> void:      # the window makes way for the card with the rest
+	w.connect(&"asked_else", func(id: String) -> void:      # the window makes way, and what he asked for goes on as from the card
 		w.close()
-		open_stall(keeper, {}, true))
+		if id == "rest":
+			open_stall(keeper, {}, true)
+			return
+		_card_kind = "stall"
+		_card_ctx = {"keeper": keeper}
+		_session().surfaces.stand_at_counter(player_slot, keeper, _haggle_day())
+		_on_choice(id))
 	w.closed.connect(func() -> void:
 		_session().surfaces.counters.erase(player_slot)
 		if not stall_straight and _player_pos().distance_to(stall_front_at(maxi(0, shut_stall_near(_player_pos())), _player_pos().y)) <= STALL_REACH_M:

@@ -249,9 +249,9 @@ func heading() -> Dictionary:
 	return ItemSources.doc()["keepers"][keeper]
 
 
-## The word on the button for what else can be done at this counter ("": nothing).
-func also() -> String:
-	return ""
+## What else can be done at this counter: [{id, text, deal}], a button each; `deal`: it belongs beside the deal's own button.
+func also() -> Array:
+	return []
 
 
 func _day() -> int:

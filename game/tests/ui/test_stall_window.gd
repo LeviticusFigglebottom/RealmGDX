@@ -6,7 +6,10 @@ extends SceneTree
 ##   SW4  his own goods sell the same way, and the button always says what it does
 ##   SW5  a button that stands still says why (no coin), and nothing moves
 ##   SW6  the window shut, the card stands there again
-##   SW8  the other way in (stall_straight, off in play): no card between; "Something else" brings the card with only the rest
+##   SW8  the other way in (stall_straight, off in play): no card between; haggling, stealing and the other wares have their names on buttons
+##   SW9  the map is a ware with a price: bought once, gone
+##   SW10 his own word on top; no search over a short list
+##   SW11 whole in the smallest window, with the largest letters too
 ##   SW7  planted: a counter that forgets that each measure moves the price is seen
 ##   godot --headless --path game --script res://tests/ui/test_stall_window.gd
 
@@ -140,13 +143,43 @@ func _go() -> void:
 	await h.settle(5)
 	var n: ExchangeWindow = v.valley_gear._exchange
 	h.ok(v.valley_gear.is_exchange_open() and dp._card_kind == "", "SW8 E opens the window at once")
-	var why2: String = await Mouse.click(h.vp, n.find_child("Else", true, false) as Button, false)
+	_sf().credit_coin(slot, 100)
+	v.session.purse.reconcile(slot)
+	n.refresh()
+	await h.settle(2)
+	var ware: ItemModel = null
+	for it: ItemModel in n.shop.stock:
+		if it.base_id == "paper.rumours:map":
+			ware = it
+	h.ok(ware != null and n.shop.ask(ware) > 0 and bool(n.call(&"frame", "paper.rumours:map")), "SW9 the map lies with the goods and has its price")
+	await h.settle(3)
+	a = _all(&"grain")
+	var cost := n.shop.ask(ware) if ware != null else 0
+	await Mouse.click(h.vp, _act(n), false)
 	await h.settle(4)
-	var ids := Array(v.hud_orchestrator.interaction_card.call(&"choice_ids"))
-	h.ok(why2 == "" and not v.valley_gear.is_exchange_open() and dp._card_kind == "stall" and "haggle" in ids and "steal" in ids, "SW8 \"Something else\" brings the card (%s %s)" % [why2, ids])
-	h.ok(not ids.any(func(i: String) -> bool: return i == "buy_grain" or i.begins_with("buy:") or i.begins_with("sell:")), "SW8 and only what the window does not do")
-	dp.open_stall(v.session.deeds.store.person_by_key(&"wendel_marsh"))
+	z = _all(&"grain")
+	h.ok(z[0] == a[0] - cost and not n.shop.stock.any(func(i: ItemModel) -> bool: return i.base_id == "paper.rumours:map"), "SW9 bought once for %d, and it is gone from the counter: %s -> %s" % [cost, a, z])
+	h.ok(not n._find.is_visible_in_tree() and not n._sort_btn.is_visible_in_tree(), "SW10 no search and no order over %d lines" % n._lines)
+	h.ok(n.win.subtitle_label.text.length() > 4 and n.win.subtitle_label.is_visible_in_tree(), "SW10 his word on top: %s" % n.win.subtitle_label.text)
+	var named: Array = ["haggle", "steal", "wares"].map(func(i: String) -> String: return (n.find_child("Also_" + i, true, false) as Button).text if n.find_child("Also_" + i, true, false) != null else "")
+	h.ok(not "" in named, "SW8 what else can be done has its name on a button: %s" % [named])
+	var why2: String = await Mouse.click(h.vp, n.find_child("Also_haggle", true, false) as Button, false)
 	await h.settle(4)
-	h.ok(v.valley_gear.is_exchange_open(), "SW8 and E brings the window back")
+	h.ok(why2 == "" and not v.valley_gear.is_exchange_open() and dp._card_kind == "haggle", "SW8 a press on Haggle begins the talk (%s %s)" % [why2, dp._card_kind])
+	for row: Array in [[1.75, Vector2i(AccessibilityLive.smallest_canvas(1.75))], [1.0, Vector2i(AccessibilityLive.smallest_canvas(1.75))]]:
+		dp.close_card()
+		await h.set_row(row[0], row[1])
+		dp.open_stall(v.session.deeds.store.person_by_key(&"wendel_marsh"))
+		await h.settle(8)
+		n = v.valley_gear._exchange
+		var room := Rect2(Vector2.ZERO, Vector2(h.vp.size))
+		h.ok(room.encloses(n.win.get_global_rect()) and room.encloses(_act(n).get_global_rect()) and (n._socks[n._focus] as Control).size.y > 20.0, "SW11 whole in the window of %s at %.2f: %s" % [row[1], row[0], n.win.get_global_rect()])
+		var out: Array = []
+		for bt: Button in n.find_children("*", "Button", true, false):
+			if bt.is_visible_in_tree() and not n.win.get_global_rect().encloses(bt.get_global_rect()):
+				out.append(bt.name)
+		h.ok(out.is_empty(), "SW11 and every button in it %s" % [out])
+		n.close()
+		await h.settle(3)
 	ValleyDeedsPresenter.stall_straight = false
 	quit(await h.finish("test_stall_window"))
