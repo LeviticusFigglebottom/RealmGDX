@@ -425,6 +425,13 @@ func _keys_to(to: Vector3, stop: float) -> bool:
 		if d <= stop:
 			ok = true
 			break
+		if p.v.hud_orchestrator != null and p.v.hud_orchestrator.is_dialogue_open():      # somebody has spoken to him on the way: he hears it out, and goes on
+			Input.action_release(&"move_forward")
+			Input.action_release(&"jump")
+			await _hears_out()
+			Input.action_press(&"move_forward")
+			best = INF
+			since = 0
 		if d < best - 0.05:
 			best = d
 			since = 0
@@ -456,6 +463,21 @@ func _keys_to(to: Vector3, stop: float) -> bool:
 				to.y - _me().y, str(a.is_on_floor()), str(a.is_on_wall()), str(a.fsm.is_busy()), str(a.in_water), _doing])
 			_profile(to)
 	return ok
+
+
+## A talk that somebody else began: what stands on it is printed as the screen shows it, and it is closed by the key a player closes it with.
+func _hears_out() -> void:
+	await _step(30)
+	var o := p.v.hud_orchestrator
+	var page: Variant = o.get(&"_connected_dialogue")
+	var words: Array = []
+	if page is Node and is_instance_valid(page):
+		for n: Node in (page as Node).find_children("*", "Control", true, false):
+			if (n as Control).is_visible_in_tree() and (n is Label or n is RichTextLabel or n is Button) and String(n.get(&"text")).strip_edges() != "":
+				words.append(String(n.get(&"text")).strip_edges().left(240).replace("\n", " "))
+	var left := await p.close_all()
+	out["spoken_to"] = int(out.get("spoken_to", 0)) + 1
+	print("PLAY_SPOKEN_TO at %s: %s | closed by the key: %s" % [_me(), str(words), str(left != 99 and not o.is_dialogue_open())])
 
 
 ## The ground before him toward `to`, a hand's breadth at a time: floor heights over his feet, the water, how he moves.
