@@ -248,6 +248,8 @@ func compose(seed: int, teller: Dictionary, subjects: Array, known: Dictionary, 
 	var c := claim_of(seed, teller, sb, hon, day)
 	var name := String(sb.get("name", ""))
 	var text := claim_text(String(c["topic"]), int(c["level"]), name)
+	if String(c["topic"]) == String(sb["topic"]):
+		text += String(sb.get("because", ""))      # why it is so, where the game knows it; a tale of something else has no such reason
 	var way := way_text(teller.get("pos", Vector3.ZERO), sb["pos"], String(sb.get("road", "")), where_of(teller, sb))
 	return {"subject": sb, "honesty": hon, "claim_topic": String(c["topic"]), "claim_level": int(c["level"]), "intended": String(c["intended"]),
 		"text": text, "way": way, "line": voice_line(kind, text, way, seed, String(teller.get("id", "")), day), "mark": mark_words(kind, text)}
