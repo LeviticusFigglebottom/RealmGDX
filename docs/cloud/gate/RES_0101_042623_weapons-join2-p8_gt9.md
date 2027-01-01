@@ -1,6 +1,6 @@
-# Result 0101_042623_weapons-join2-p8_gt9 (part, 1 to come, by GT9)
+# Result 0101_042623_weapons-join2-p8_gt9 (FINAL, complete, by GT9)
 - branch: claude/prod-weapons-p8-join2 @ 1a12eb20; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 04:27 UTC: test_whole_or_gone, test_room_lens, test_tight_camera, test_wall_camera, test_near_things, test_canopy_fade.** What is not named here is free.
 
@@ -8,12 +8,15 @@
 
 **test_room_lens: five red, three of them known, two came since.** RL2 twice (in the middle of the picture in 197 and 210 of 1528 ticks) and RL9 (the leaf of a door) stand on lens8 0cc82517 too, with nearly the same figures (GT6). New against that: RL3 in the small house, the lens leaps 1.70 m in one tick while he looks round at the corner by the post, and RL1 on the Flagon's upper floor, four changes where three are allowed.
 
+**test_tight_camera: one row, TC2:** in the open 1.5 m shaft, his back to the wall, he comes or goes once under a camera that stands still.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_whole_or_gone | 1a12eb20 | pass | 172 | 3.7 | 0 |
 | test_room_lens | 1a12eb20 | **FAIL** rc=5 | 215 | 3.7 | 0 |
 | test_tight_camera | 1a12eb20 | **FAIL** rc=1 | 106 | 3.7 | 0 |
 | test_wall_camera | 1a12eb20 | pass | 56 | 3.7 | 0 |
+| test_near_things | 1a12eb20 | pass | 108 | 4.2 | 0 |
 | test_canopy_fade | 1a12eb20 | pass | 42 | 3.7 | 0 |
 
 **test_room_lens** @ 1a12eb20 (rc=5, 215 s)
