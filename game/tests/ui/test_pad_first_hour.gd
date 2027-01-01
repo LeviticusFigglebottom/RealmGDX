@@ -230,6 +230,7 @@ func _walk_to(to: Vector3, stop := 1.6, max_s := 40.0, where := Callable()) -> f
 	var n := 0
 	var best := INF
 	var since_best := 0
+	var rounds := 0
 	while n < steps:
 		n += 1
 		if where.is_valid():
@@ -247,16 +248,26 @@ func _walk_to(to: Vector3, stop := 1.6, max_s := 40.0, where := Callable()) -> f
 		else:
 			since_best += 1
 			if since_best > 180:
-				# Stuck on something: a step back and to the side, then on.
+				# Held up by something (the fence across the way to Maud's rail, at z 32.3 by x 13 to 17): a step back, then along
+				# it, to one side and to the other by turns, each time further, as one goes round what stands in his way; then on.
+				rounds += 1
+				_axis(JOY_AXIS_LEFT_X, 0.0)
 				_axis(JOY_AXIS_LEFT_Y, 0.6)
-				_axis(JOY_AXIS_LEFT_X, 1.0)
-				for _k in 30:
+				for _k in 20:
+					await physics_frame
+				_axis(JOY_AXIS_LEFT_Y, 0.0)
+				_axis(JOY_AXIS_LEFT_X, 1.0 if rounds % 2 == 1 else -1.0)
+				for _k in mini(40 * rounds, 320):
 					await physics_frame
 				_axis(JOY_AXIS_LEFT_X, 0.0)
+				n += 20 + mini(40 * rounds, 320)
 				since_best = 0
+				best = INF
 	_axis(JOY_AXIS_LEFT_Y, 0.0)
 	_axis(JOY_AXIS_RIGHT_X, 0.0)
 	await _frames(4)
+	if rounds > 0:
+		_note("went round something %d times on the way to (%.0f, %.0f)" % [rounds, to.x, to.z])
 	return Vector2(to.x - v.player_actor.global_position.x, to.z - v.player_actor.global_position.z).length()
 
 

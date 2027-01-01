@@ -11,6 +11,7 @@ const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
 const AUDIT_PNG_REL := "res://tests/results/unified_game_audit.png"
 const CAP_W := 1600
 const CAP_H := 900
+const SettingsWindowT := preload("res://ui/settings_window.gd")
 
 var _passed := 0
 var _failed := 0
@@ -94,6 +95,8 @@ static func _count_rotated_controls(node: Node) -> int:
 
 ## The settings of data/config/client_prefs.json that Settings does not show on any tab. The data says how many there are (a number
 ## written here, 35 and then 43, was red at every new setting and would have let a lost one pass beside a new one). No data is no answer.
+## The two the window names itself as having no plain row (SettingsWindow.NO_ROW) are left out here; the picture's preset has a row of its
+## own instead, asked for where this is called.
 static func _settings_without_a_row(registry: Dictionary) -> PackedStringArray:
 	var out := PackedStringArray()
 	var doc: Variant = DataRoot.load_json("config/client_prefs.json")
@@ -102,6 +105,8 @@ static func _settings_without_a_row(registry: Dictionary) -> PackedStringArray:
 		out.append("config/client_prefs.json")
 	for row: Dictionary in rows:
 		var key := String(row.get("key", ""))
+		if key in SettingsWindowT.NO_ROW:
+			continue
 		if key == "" or String((registry.get(key, {}) as Dictionary).get("tab", "")) == "":
 			out.append(key)
 	return out
@@ -266,7 +271,8 @@ func _test_2_main_menu_ux_and_direct_world_entry() -> void:
 	btn_set.pressed.emit()
 	await _render_frames(1)
 	var unset := _settings_without_a_row(menu.settings_widget_registry)
-	var settings_ok := menu.current_screen == MainMenu.SCREEN_SETTINGS and unset.is_empty()
+	var settings_ok := menu.current_screen == MainMenu.SCREEN_SETTINGS and unset.is_empty() \
+		and menu.settings_window().find_child("GraphicsRow_quality", true, false) != null
 	# Planted: one setting that the window lost, and one that stands on no tab, are both seen.
 	var planted := menu.settings_widget_registry.duplicate(true)
 	planted.erase("gameplay.gore")

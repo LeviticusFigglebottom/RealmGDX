@@ -489,8 +489,9 @@ func _test_main_menu_scene() -> void:
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
 	# (the data says which: a count written here was red at every new setting)
 	var pref_rows: Array = (DataRoot.load_json("config/client_prefs.json") as Dictionary)["prefs"]
+	var no_row: Array = (load(MainMenu.SETTINGS_WINDOW_PATH) as GDScript).get_script_constant_map()["NO_ROW"]      # (told by the window itself: rows of their own, or none)
 	var without_row := pref_rows.filter(func(r: Dictionary) -> bool:
-		return String((menu.settings_widget_registry.get(String(r["key"]), {}) as Dictionary).get("tab", "")) == "")
+		return not (String(r["key"]) in no_row) and String((menu.settings_widget_registry.get(String(r["key"]), {}) as Dictionary).get("tab", "")) == "")
 	_check(not pref_rows.is_empty() and without_row.is_empty() and menu.settings_widget_registry.size() == pref_rows.size(), "menu_settings_all_widgets",
 		"%d of %d, without a row: %s" % [menu.settings_widget_registry.size(), pref_rows.size(), str(without_row.map(func(r: Dictionary) -> String: return String(r["key"])))])
 	menu.select_settings_tab("accessibility")

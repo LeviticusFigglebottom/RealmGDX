@@ -57,6 +57,7 @@ func _more(v: LivingValley, list: Dictionary) -> void:
 	list["the rest card"] = [func() -> void: ValleyRest.of(v).open_wait(), none]
 	list["the start choice"] = [func() -> void:
 		var o := v.get_node_or_null(ValleyOrientation.NODE_NAME) as ValleyOrientation
+		o.set(&"_way_told", false)      # (read once in a journey, and here at two sizes)
 		o.ask_road_choice(), func() -> Control: return (v.get_node_or_null(ValleyOrientation.NODE_NAME) as ValleyOrientation).get(&"_choice") as Control]
 	list["the photo mode"] = [func() -> void: v.action_toggle_photo_mode(true), func() -> Control: return v.hud_orchestrator.photo_mode.get(&"_hud_root") as Control]
 	for tab: String in ["display", "audio", "controls", "accessibility", "gameplay"]:
