@@ -1,4 +1,4 @@
-# Result 0101_020749_interface-head2-p4_gt8 (part, 4 to come, 02:52 UTC, by GT8)
+# Result 0101_020749_interface-head2-p4_gt8 (part, 3 to come, 02:54 UTC, by GT8)
 - branch: claude/prod-interface-p4@10e9f343; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_hub_window_rule | PASS | 0 | 44 | 0 | 0 |
 | test_loot_by_hand | PASS | 0 | 124 | 0 | 0 |
 | test_pages_after_load | **FAIL** | 1 | 218 | 0 | 1 |
+| test_release_dev_gate | PASS | 0 | 167 | 0 | 0 |
 
 All 1 rows whole: `RES_0101_020749_interface-head2-p4_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -44,6 +45,11 @@ ok   PG6 planted: another hamlet's slate on the page is told apart
 PAGES AFTER LOAD: FAIL (5/6)
 WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_release_dev_gate** (rc=0, 167 s)
+```
+SLICE_WS1_DEV_GATE_SUMMARY: passed=12 failed=0 total=12
 ```
 
 **Taken by GT8, 02:34 UTC: test_loot_by_hand, test_hub_window_rule, test_ten_screens_host, test_extra_screens, test_press_every_button, test_pages_after_load, test_release_dev_gate, test_every_script_loads.** What is not named here is free.
