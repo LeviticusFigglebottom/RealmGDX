@@ -6,6 +6,8 @@ taken by GT6: suites test_stall_window, 05:55 UTC. **What is not named here is f
 
 **test_stall_window does not compile on 3923dc4d:** `finish()` is a coroutine and needs `await` (lines 68 and 135), and `ScreenWords` is not declared (72, 103): it wants `const ScreenWords := preload("res://ui/kit/screen_words.gd")`. A copy with only these lines mended runs next, so that there is an answer.
 
+**The mended copy on 3923dc4d: 11 of 21; the reds have one root, the first of them: "with the grain framed".** He presses on the grain on the stall's card, the window opens (green), the card is put away or the frame is not, and **the frame is on another ware**: "Buy one" then costs 61 coppers, his purse goes 520, 459, 395, 331 and the grain stays 0 and the stall's 20 all the time. So each press buys something else than the grain, and SW2, SW3, SW4, SW7 follow. In the game that would mean: who presses a good on the card buys another with the next key. Green: the button's words without coin (SW5), back to the card (SW6), the other way in (SW8). stall4 (GT10) says whether it stands on the newer sha.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_stall_window | 3923dc4d | **FAIL** rc=1 | 2 | 0.0 | 4 |
