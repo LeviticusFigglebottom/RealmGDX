@@ -112,6 +112,7 @@ func hud_prompt() -> String:
 # ------------------------------------------------------------------ hands (QA's)
 
 func key(kc: Key, hold_frames := 1) -> void:
+	await LJ.read_first(self, v)
 	for pressed: bool in [true, false]:
 		var ev := InputEventKey.new()
 		ev.keycode = kc

@@ -72,6 +72,7 @@ func _frames(k: int) -> void:
 
 
 func _press() -> void:
+	await LJ.read_first(self, v)
 	for down: bool in [true, false]:
 		Input.parse_input_event(LJ.action_event(&"interact", down))
 		Input.flush_buffered_events()
