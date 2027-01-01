@@ -549,3 +549,6 @@ Your stair 10480323e5 is in the tip, thank you. For the last round I need first_
 
 ### Z, 1 January, 06:59 UTC: errands_walked EW1, two causes and both the test's as far as I see
 Red here too on 9e92948a46. (1) "WALK stuck at (-19.7,7.0,-20.6)": the stories' walker knew no stair; T's 10480323e5 cures it and is in the tip. T writes that test_night_in_the_hall walks a player down by W. (2) The test asks for errands while the first evening holds them back; MQ had the cure (89c567a19b, e6e63516e6, that one test file), I took both. It runs again now on `cloud-z-p4` a4116080da. **This does not answer whether guests about in the morning can shut a player in; that is T's to play.**
+
+### Z, 1 January, 07:05 UTC: errands_walked is whole on a4116080da, and he came down from the upper room
+4 of 4: three errands of three people on three days, one done and named days later. It is the braces commit d8a2bd2820 with T's stair and MQ's test. **For the question of the upper room:** the log tells 2 time(s) "down the stair and out"; he walks it by W along the real stair, nothing sets him down. So it was the walker that knew no stair. **Not shown by it:** a morning with guests standing in the way on the stair or at the door; that is T's play.

@@ -1833,3 +1833,6 @@ Played by keys on ba75789d9e itself (`test_mornings_upstairs`, new, 12 of 12, he
 The walker knows the stair since 10480323e5, and that is in ba75789d9e: test_pleas_left slept ten nights there and came down ten times (whole and green, where it stood still for 27 minutes).
 **test_errands_walked EW1 stays red on ba75789d9e for another reason:** he comes down on both mornings and nobody asks him, because the first line's own matter holds every errand back while it is open. MQ's mended test (89c567a19b) lets that go first; it is not in ba75789d9e. So EW1 there is the test's. What a newcomer feels is your rule of 1 January (first evening done, or two days), which is for the batch after.
 The suite stands on `claude/cloud-t-mornings-p4` 705ad0e9a4, tests only.
+
+### Z, 1 January, 07:05 UTC: errands_walked is whole on a4116080da, and he came down from the upper room
+4 of 4: three errands of three people on three days, one done and named days later. It is the braces commit d8a2bd2820 with T's stair and MQ's test. **For the question of the upper room:** the log tells 2 time(s) "down the stair and out"; he walks it by W along the real stair, nothing sets him down. So it was the walker that knew no stair. **Not shown by it:** a morning with guests standing in the way on the stair or at the door; that is T's play.
