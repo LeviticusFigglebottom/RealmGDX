@@ -126,7 +126,7 @@ static func seated(rig: VoxelRig, it: Node3D, place: StringName) -> Transform3D:
 	var here := Transform3D(Basis.IDENTITY, at.get_meta(&"seat", at.position))
 	var on_hip := String(place).begins_with("arms_hip")
 	var out := Vector3.BACK * -1.0 if not on_hip else Vector3(-1.0 if place == &"arms_hip_r" else 1.0, 0.0, 0.0)
-	var between := _board(rig) if lies_flat(it) else []
+	var between := _board(rig) if lies_over(it) else []
 	var got := GearSeat.against(rig, &"hips" if on_hip else &"torso", it,
 		here * lie, out, here.origin, CROSSED_M if place == &"arms_back_l" else 0.0, 0.35, 0.0 if on_hip else 0.35, GearSeat.SINK if on_hip else -0.05, between)      # (at the hip its foot does not swing in behind the thigh: that comes back)
 	if not on_hip:
@@ -162,6 +162,12 @@ static func lies_flat(it: Node) -> bool:
 	return flat_crossbow and GearHolds.model(it) == "crossbow"
 
 
+## Over a board on his back, not under it: what is taken in hand first, and would hold the board off him.
+static func lies_over(it: Node) -> bool:
+	return lies_flat(it) or bow_way == 2 and String(it.get_meta(&"archetype", "")) == "recurve_bow"
+
+
+static var bow_way := 0                   # 0 under the board, its string off him; 1 under it, flat; 2 over it
 static var flat_crossbow := true           # (false: a planted fault, test_gear_on_back)
 
 
@@ -182,7 +188,7 @@ static func on_his_back(rig: VoxelRig) -> Array:
 		var at := rig.sockets.get(place) as Node3D
 		if at != null and is_instance_valid(at):
 			for it: Node3D in at.get_children():
-				if not it.is_queued_for_deletion() and not lies_flat(it):
+				if not it.is_queued_for_deletion() and not lies_over(it):
 					out.append([it, Transform3D(Basis.IDENTITY, at.get_meta(&"seat", at.position)) * it.transform])
 	return out
 
@@ -289,7 +295,7 @@ static func _lie(it: Node3D, name: StringName) -> Transform3D:
 		way.x = -way.x
 	var bk := _along(way, Vector3.FORWARD)
 	if String(it.get_meta(&"archetype", "")) == "recurve_bow":      # the stave on his back, the string off it
-		bk = bk * Basis(Vector3.UP, STRING_OFF * signf(_box(it).get_center().z))
+		bk = bk * Basis(Vector3.UP, (0.0 if bow_way == 1 else STRING_OFF) * signf(_box(it).get_center().z))
 	var mid := _middle(it)
 	return Transform3D(bk, -(bk.y * mid) + Vector3(0.0, 0.1 if up else 0.0, 0.0))
 

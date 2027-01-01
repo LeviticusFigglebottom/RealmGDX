@@ -2202,7 +2202,7 @@ func _seat_over_board() -> void:
 		var at := sockets.get(pair[0]) as Node3D
 		if at != null and is_instance_valid(at):
 			for it in at.get_children():
-				if ArmsWorn.lies_flat(it) and not it.is_queued_for_deletion():
+				if ArmsWorn.lies_over(it) and not it.is_queued_for_deletion():
 					(it as Node3D).transform = ArmsWorn.seated(self, it as Node3D, pair[1])
 
 
@@ -2214,7 +2214,7 @@ func _back_order() -> Array[StringName]:
 		var at := sockets.get(name) as Node3D
 		if at == null or not is_instance_valid(at) or at.get_child_count() == 0:
 			continue
-		(last if at.get_children().any(func(n: Node) -> bool: return ArmsWorn.lies_flat(n)) else out).append(name)
+		(last if at.get_children().any(func(n: Node) -> bool: return ArmsWorn.lies_over(n)) else out).append(name)
 	out.append_array(last)
 	return out
 
