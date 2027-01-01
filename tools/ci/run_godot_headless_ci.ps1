@@ -343,6 +343,7 @@ $godotSuites = @(
     @{ Name = "test_toast_whole"; Script = "res://tests/ui/test_toast_whole.gd" },
     @{ Name = "test_troll_signs"; Script = "res://tests/ui/test_troll_signs.gd" },
     @{ Name = "test_boss_signs"; Script = "res://tests/ui/test_boss_signs.gd" },
+    @{ Name = "test_prompt_fits"; Script = "res://tests/ui/test_prompt_fits.gd" },
     @{ Name = "test_room_words"; Script = "res://tests/ui/test_room_words.gd" },
     @{ Name = "test_riddle_memory"; Script = "res://tests/ui/test_riddle_memory.gd" },
     @{ Name = "test_site_readings"; Script = "res://tests/ui/test_site_readings.gd" },
@@ -362,6 +363,15 @@ $godotSuites = @(
     @{ Name = "test_every_place_page_hamlet"; Script = "res://tests/ui/test_every_place_page_hamlet.gd" },
     @{ Name = "test_every_place_page_inn"; Script = "res://tests/ui/test_every_place_page_inn.gd" },
     @{ Name = "test_every_place_page_vault"; Script = "res://tests/ui/test_every_place_page_vault.gd" },
+    # By the mouse alone (cloud T, docs/cloud/t/MOUSE_ONLY.md): the Title's screens, every card and page: the pointer free, everything under it when it comes, the wheel, a click puts it away; then the business of thirteen pages by hand (planted: a deaf pointer, covered and blind buttons, a shop that chooses what is passed over, signs that step away; 2 to 11 min each).
+    @{ Name = "test_mouse_title_screens"; Script = "res://tests/ui/test_mouse_title_screens.gd" },
+    @{ Name = "test_mouse_every_card"; Script = "res://tests/ui/test_mouse_every_card.gd" },
+    @{ Name = "test_mouse_every_page"; Script = "res://tests/ui/test_mouse_every_page.gd" },
+    @{ Name = "test_mouse_every_page_hamlet"; Script = "res://tests/ui/test_mouse_every_page_hamlet.gd" },
+    @{ Name = "test_mouse_every_page_inn"; Script = "res://tests/ui/test_mouse_every_page_inn.gd" },
+    @{ Name = "test_mouse_every_page_vault"; Script = "res://tests/ui/test_mouse_every_page_vault.gd" },
+    @{ Name = "test_mouse_business"; Script = "res://tests/ui/test_mouse_business.gd" },
+    @{ Name = "test_pointer_rule"; Script = "res://tests/ui/test_pointer_rule.gd" },
     # Controls words (cloud T): colour is never the only sign (valley map marks, a card's shut choice, status badges; planted colour-only pair caught).
     @{ Name = "test_colour_not_alone"; Script = "res://tests/ui/test_colour_not_alone.gd" },
     # Cloud T: a crime, an attack or an end is never the first focus of a card (planted: the marks taken off).
@@ -409,6 +419,7 @@ $godotSuites = @(
     @{ Name = "test_we_hamlet_sky_journey"; Script = "res://tests/we/test_we_hamlet_sky_journey.gd" },
     @{ Name = "test_we_roads_e2e"; Script = "res://tests/we/test_we_roads_e2e.gd" },
     @{ Name = "test_we_saddle_quiet"; Script = "res://tests/we/test_we_saddle_quiet.gd" },
+    @{ Name = "test_we_signs_quiet"; Script = "res://tests/we/test_we_signs_quiet.gd" },
     @{ Name = "test_we_water_e2e"; Script = "res://tests/we/test_we_water_e2e.gd" },
     @{ Name = "test_we_country_e2e"; Script = "res://tests/we/test_we_country_e2e.gd" },
     @{ Name = "test_we_snow_seen"; Script = "res://tests/we/test_we_snow_seen.gd" },
@@ -681,6 +692,7 @@ $godotSuites = @(
     # Cloud X A39: the bought house is gone into; furniture placed, moved and put by; bed, chest, F5/F9 inside; the will at the hearth.
     @{ Name = "test_life_house_inside"; Script = "res://tests/life/test_life_house_inside.gd" },
     # B2 cloud X (LIFE_GAPS plan 2): wed, the family lives in the house bought in town; repossession and return; page P's two buttons gone.
+    @{ Name = "test_bed_at_the_bar"; Script = "res://tests/life/test_bed_at_the_bar.gd" },
     @{ Name = "test_life_family_home"; Script = "res://tests/life/test_life_family_home.gd" },
     # Cloud X LIFE_GAPS plan 3: a loyal companion killed at the crag leaves you their house (will, tenth, bed, F5/F9, upkeep); at 25 it is sold; faults.
     @{ Name = "test_life_inheritance"; Script = "res://tests/life/test_life_inheritance.gd" },
@@ -820,6 +832,7 @@ $godotSuites = @(
     @{ Name = "test_life_law"; Script = "res://tests/life/test_life_law.gd" },
     # Cloud X roles (docs/cloud/x/roles.md), the country on: the law by role in a village and a town; a house bought in each.
     @{ Name = "test_own_life"; Script = "res://tests/life/test_own_life.gd" },
+    @{ Name = "test_watch_sets_out"; Script = "res://tests/life/test_watch_sets_out.gd" },
     @{ Name = "test_life_law_country"; Script = "res://tests/life/test_life_law_country.gd" },
     @{ Name = "test_life_home_country"; Script = "res://tests/life/test_life_home_country.gd" },
     @{ Name = "test_town_voices_live"; Script = "res://tests/life/test_town_voices_live.gd" },
@@ -1067,6 +1080,7 @@ $godotSuites = @(
     @{ Name = "test_ledger_as_player"; Script = "res://tests/ledger/test_ledger_as_player.gd" },
     # Cloud Y parts 3/4: all 88 POI types resolved in wild_places.json, the planner and cards (headless, seconds).
     @{ Name = "test_wild_places_data"; Script = "res://tests/wild/test_wild_places_data.gd" },
+    @{ Name = "test_crag_camp"; Script = "res://tests/wild/test_crag_camp.gd" },
     # Cloud Y part 4: nests and hunting grounds move with season, world and hunting, and recover (headless, seconds).
     @{ Name = "test_wild_nests"; Script = "res://tests/wild/test_wild_nests.gd" },
     # Cloud Y, the hunt: the wind, the prints, the buyer (pure, seconds); stalked, shot, dressed and sold by keys (minutes).
@@ -1284,6 +1298,7 @@ $godotSuites = @(
     @{ Name = "test_people_rules_r29"; Script = "res://tests/playtest3/test_people_rules_r29.gd" },
     @{ Name = "test_struck_people"; Script = "res://tests/playtest3/test_struck_people.gd" },
     @{ Name = "test_flagon_own_hall"; Script = "res://tests/playtest3/test_flagon_own_hall.gd" },
+    @{ Name = "test_night_in_the_hall"; Script = "res://tests/playtest3/test_night_in_the_hall.gd" },
     @{ Name = "test_first_evening_hall"; Script = "res://tests/playtest3/test_first_evening_hall.gd" },
     @{ Name = "test_n_own_bar"; Script = "res://tests/townlife/test_n_own_bar.gd" },
     @{ Name = "test_rooms_audit"; Script = "res://tests/world/test_rooms_audit.gd" },
@@ -1304,6 +1319,32 @@ $godotSuites = @(
     @{ Name = "test_talk_named"; Script = "res://tests/people_p4/test_talk_named.gd" },
     @{ Name = "test_look_choices"; Script = "res://tests/people_p4/test_look_choices.gd" },
     @{ Name = "test_talk_scenes"; Script = "res://tests/people_p4/test_talk_scenes.gd" },
+    @{ Name = "test_hurt_on_the_way"; Script = "res://tests/prod_quest/test_hurt_on_the_way.gd" },
+    @{ Name = "test_trade_window"; Script = "res://items/tests/test_trade_window.gd" },
+    @{ Name = "test_a_fight_won"; Script = "res://tests/ui/test_a_fight_won.gd" },
+    @{ Name = "test_hurt_and_fight"; Script = "res://tests/ui/test_hurt_and_fight.gd" },
+    @{ Name = "test_one_event_one_notice"; Script = "res://tests/ui/test_one_event_one_notice.gd" },
+    @{ Name = "test_talk_room"; Script = "res://tests/ui/test_talk_room.gd" },
+    @{ Name = "test_talk_after_a_farewell"; Script = "res://tests/ui/test_talk_after_a_farewell.gd" },
+    @{ Name = "test_save_over_a_card"; Script = "res://tests/saves/test_save_over_a_card.gd" },
+    @{ Name = "test_trade_and_talk_small"; Script = "res://tests/ui/test_trade_and_talk_small.gd" },
+    @{ Name = "test_task_card_live"; Script = "res://tests/ui/test_task_card_live.gd" },
+    @{ Name = "test_weather_turns"; Script = "res://tests/perf/test_weather_turns.gd" },
+    @{ Name = "test_wall_step"; Script = "res://tests/perf/test_wall_step.gd" },
+    @{ Name = "test_roll_cloak"; Script = "res://actors/player/tests/test_roll_cloak.gd" },
+    @{ Name = "test_roll_held"; Script = "res://actors/player/tests/test_roll_held.gd" },
+    @{ Name = "test_ride_smooth"; Script = "res://mounts/tests/test_ride_smooth.gd" },
+    @{ Name = "test_ride_smooth_144"; Script = "res://mounts/tests/test_ride_smooth_144.gd" },
+    @{ Name = "test_first_half"; Script = "res://tests/gauges/test_first_half.gd" },
+    @{ Name = "test_evening_by_mouse"; Script = "res://tests/playtest3/test_evening_by_mouse.gd" },
+    @{ Name = "test_to_the_crag"; Script = "res://tests/playtest3/test_to_the_crag.gd" },
+    @{ Name = "test_own_life_beggar"; Script = "res://tests/prod_quest/test_own_life_beggar.gd" },
+    @{ Name = "test_own_life_unasked"; Script = "res://tests/prod_quest/test_own_life_unasked.gd" },
+    @{ Name = "test_story_scene"; Script = "res://tests/prod_quest/test_story_scene.gd" },
+    @{ Name = "test_first_looks"; Script = "res://tests/perf/test_first_looks.gd" },
+    @{ Name = "test_deed_frame"; Script = "res://tests/world/test_deed_frame.gd" },
+    @{ Name = "test_card_to_read"; Script = "res://tests/ui/test_card_to_read.gd" },
+    @{ Name = "test_roll_key"; Script = "res://tests/ui/test_roll_key.gd" },
     # A9: opens and shuts every page by keys, pad and mouse, rests, yields, sits, and walks after each (the inn, the valley).
     @{ Name = "test_keys_come_back"; Script = "res://tests/ui/test_keys_come_back.gd" },
     @{ Name = "test_keys_come_back_b"; Script = "res://tests/ui/test_keys_come_back_b.gd" },
@@ -1560,6 +1601,11 @@ $godotSuites = @(
     @{ Name = "test_beast_tracks"; Script = "res://world/fauna/tests/test_beast_tracks.gd" },
     @{ Name = "test_fauna_life"; Script = "res://world/fauna/tests/test_fauna_life.gd" },
     @{ Name = "test_big_foe_camera"; Script = "res://actors/player/tests/test_big_foe_camera.gd" },
+    @{ Name = "test_gear_on_back"; Script = "res://rig/tests/test_gear_on_back.gd" },
+    @{ Name = "test_gear_through_play"; Script = "res://rig/tests/test_gear_through_play.gd" },
+    @{ Name = "test_gear_between_ticks"; Script = "res://rig/tests/test_gear_between_ticks.gd" },
+    @{ Name = "test_hero_framing"; Script = "res://actors/player/tests/test_hero_framing.gd" },
+    @{ Name = "test_vault_warden_body"; Script = "res://scenes/dungeon/tests/test_vault_warden_body.gd" },
         @{ Name = "test_wild_monsters"; Script = "res://ai/tests/test_wild_monsters.gd" },
         @{ Name = "test_creature_voices"; Script = "res://creatures/tests/test_creature_voices.gd" },
         @{ Name = "test_creatures"; Script = "res://creatures/tests/test_creatures.gd" },
@@ -1574,8 +1620,6 @@ $godotSuites = @(
     # Cloud DB posts: a price, a held room, a fire, what a den asks: the deal over every kind, places, save (unit, ~3 min); then in the
     # valley with the region on, by the interact key, the hours on both clocks (planted faults; ~5 min).
     @{ Name = "test_db_senses"; Script = "res://world/dungeons/db/tests/test_db_senses.gd" },
-    @{ Name = "test_vault_warden_body"; Script = "res://scenes/dungeon/tests/test_vault_warden_body.gd" },
-    @{ Name = "test_hero_framing"; Script = "res://actors/player/tests/test_hero_framing.gd" },
     @{ Name = "test_db_lord_event"; Script = "res://world/dungeons/db/tests/test_db_lord_event.gd" },
     @{ Name = "test_db_lord_fall"; Script = "res://world/dungeons/db/tests/test_db_lord_fall.gd" },
     @{ Name = "test_db_lord_sounds"; Script = "res://world/dungeons/db/tests/test_db_lord_sounds.gd" },
@@ -1624,6 +1668,8 @@ $godotSuites = @(
     # Cloud DB: the great boss of the default game, in the barrow's last room: his seat, the faction's save untouched, beaten by parry, by
     # dodge, by guard, his fall saved (planted faults); then from New Journey by keys to him, his hoard and Continue (~4 min).
     @{ Name = "test_db_barrow_king"; Script = "res://world/dungeons/db/tests/test_db_barrow_king.gd" },
+    @{ Name = "test_db_barrow_refuge"; Script = "res://world/dungeons/db/tests/test_db_barrow_refuge.gd" },
+    @{ Name = "test_howe_keeper"; Script = "res://world/dungeons/db/tests/test_howe_keeper.gd" },
     @{ Name = "test_db_barrow_e2e"; Script = "res://scenes/valley/tests/test_db_barrow_e2e.gd" },
     # Cloud DB (A55, V55): the barrow's web and hanging spider, seen before they reach and got rid of by blade, hand, stone and fire; its secret.
     @{ Name = "test_db_barrow_traps"; Script = "res://world/dungeons/db/tests/test_db_barrow_traps.gd" },

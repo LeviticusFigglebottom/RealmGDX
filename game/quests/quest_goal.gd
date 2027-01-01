@@ -19,7 +19,6 @@ const Where := preload("res://quests/quest_where.gd")
 const STORY_PREFIX := "story:"
 const CAPTAIN := "bandit_cleaver"
 const BY_HAND := "followed_by_hand"       # on a journal entry: he said himself "follow this", so no word given stands before it
-const STRAW_MAN := "dummy_mail"          # the middle one of the three: one mark, whichever he strikes
 
 
 static func _log(lv: Node) -> PlayerQuestLog:
@@ -211,6 +210,12 @@ static func _step_place(lv: Node, slot: int) -> Dictionary:
 	var w := lv.get(&"world") as ValleyWorld
 	var l := _line(lv)
 	var sid := l.current_step_id(slot) if l != null else ""
+	var o := lv.get_node_or_null(ValleyOrientation.NODE_NAME) as ValleyOrientation
+	if o != null and o.badly_hurt():                     # the aim says: have it seen to first
+		var edyth := _by_key(lv, ValleyNeeds.HEALER_KEY) if o.healer() != "" else {}
+		if not edyth.is_empty():
+			return edyth
+		sid = "flagon"
 	if sid == "aldric" and WilkinLine.is_late(ValleyOrientation.visible_minute(lv)):
 		sid = "flagon"                                   # the aim says: sleep first
 	match String(WilkinLine.PLACE.get(sid, "")):

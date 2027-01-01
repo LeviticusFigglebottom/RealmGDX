@@ -78,6 +78,7 @@ func _click(b: Control) -> void:
 	if DisplayServer.get_name() == "headless":
 		w.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	await p.frames(2)
+	await _wheel_to(vp, b)
 	var at := b.get_global_transform_with_canvas() * (b.size * 0.5)
 	await _pointer(vp, at)
 	var h := vp.gui_get_hovered_control()
@@ -86,6 +87,35 @@ func _click(b: Control) -> void:
 	clicked.append(String(b.name))
 	await _press(vp, at)
 	w.content_scale_mode = was
+
+
+## A row below the edge of its list is brought into sight as a player does it: the pointer over the list, and the wheel.
+func _wheel_to(vp: Viewport, b: Control) -> void:
+	var list: Node = b.get_parent()
+	while list != null and not list is ScrollContainer:
+		list = list.get_parent()
+	if list == null:
+		return
+	var box := (list as Control).get_global_rect()
+	for i in 41:
+		var mid := b.get_global_rect().get_center().y
+		var seen := mid > box.position.y + 4.0 and mid < box.end.y - 4.0
+		if seen and i == 0:
+			return
+		if seen or i == 40:
+			_ok("MOUSE", seen, "STOPGAP until PEOPLE's menu of six rows (then this helper goes): %s lay below the edge and the wheel brings it up" % b.name, mid)
+			return
+		var at := (list as Control).get_global_transform_with_canvas() * (box.size * 0.5)
+		await _pointer(vp, at)
+		for down: bool in [true, false]:
+			var e := InputEventMouseButton.new()
+			e.button_index = MOUSE_BUTTON_WHEEL_DOWN if mid >= box.end.y - 4.0 else MOUSE_BUTTON_WHEEL_UP
+			e.pressed = down
+			e.factor = 1.0
+			e.position = at
+			e.global_position = at
+			vp.push_input(e, true)
+		await p.frames(3)
 
 
 func _pointer(vp: Viewport, at: Vector2) -> void:

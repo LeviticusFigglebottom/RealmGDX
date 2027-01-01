@@ -1617,7 +1617,9 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	combat_hit.emit(res)
 	if defeated and int(loot.get("roll_count", 0)) >= 0 and bool(loot.get("ok", false)):
 		loot_rolled.emit(loot)
-		notice.emit(_loot_text(rec, loot))
+		var found := _loot_text(rec, loot)
+		if found != "":
+			notice.emit(found)
 	if defeated and float(rec.rise_at) >= 0.0:
 		_say("bones", "The bones twitch on the flagstones. Smash them or burn them, or they will rise.")
 	return res
@@ -1666,24 +1668,22 @@ func _roll_loot(rec: Dictionary, slot: int) -> Dictionary:
 
 
 static func _loot_text(rec: Dictionary, loot: Dictionary) -> String:
-	var bits: Array[String] = []
+	# cloud DB: the same thing several times over is said once with its number ("2 × 2 × resonant shard" stood on the screen)
+	var many := {}
 	for c: Dictionary in loot.get("commodities", []):
-		var nm := String(c.get("id", "")).replace("_", " ")
-		bits.append(("%d × %s" % [int(c.get("count", 1)), nm]) if int(c.get("count", 1)) > 1 else nm)
+		var what := String(c.get("id", "")).replace("_", " ")
+		many[what] = int(many.get(what, 0)) + maxi(int(c.get("count", 1)), 1)
 	for it: Variant in loot.get("items", []):
 		if it is ItemModel:
-			bits.append((it as ItemModel).display_name if (it as ItemModel).display_name != "" else String((it as ItemModel).base_id).replace("_", " "))
-	# cloud DB: the same thing several times over is said once with its number, and a lord by his name as it is written
+			var thing := (it as ItemModel).display_name if (it as ItemModel).display_name != "" else String((it as ItemModel).base_id).replace("_", " ")
+			many[thing] = int(many.get(thing, 0)) + 1
 	var said: Array[String] = []
-	for b: String in bits:
-		if not said.has(b):
-			said.append(b)
-	for i in said.size():
-		var n := bits.count(said[i])
-		if n > 1:
-			said[i] = "%d × %s" % [n, said[i]]
+	for w: String in many:
+		said.append("%d × %s" % [many[w], w] if int(many[w]) > 1 else w)
+	if rec.has("db_boss"):                     # (how a lord fell is told once, by his own words: DbBossLive._finish)
+		return "You take: %s." % ", ".join(said) if not said.is_empty() else ""
 	var nm := String(rec.display_name)
-	var who := nm if rec.has("db_boss") and nm != nm.to_lower() else "The " + nm.to_lower().trim_prefix("the ")
+	var who := "The " + nm.to_lower().trim_prefix("the ")
 	if said.is_empty():
 		return "%s falls. It carried nothing of worth." % who
 	return "%s falls. You take: %s." % [who.left(1).to_upper() + who.substr(1), ", ".join(said)]
@@ -3049,7 +3049,9 @@ func _fall_to_fire(rec: Dictionary, slot: int) -> void:
 		"loot_drop": loot, "attacker_slot": slot, "blocked": false, "staggered": false, "is_headshot": false})
 	if bool(loot.get("ok", false)):
 		loot_rolled.emit(loot)
-		notice.emit(_loot_text(rec, loot))
+		var found := _loot_text(rec, loot)
+		if found != "":
+			notice.emit(found)
 	else:
 		_say("burned", "The %s burns in its own bedding." % String(rec.display_name).to_lower())
 
@@ -3728,6 +3730,8 @@ func _sync_crowds(dt: float) -> void:
 			rec["reel_all"] = 0.0
 		var mends := crowd.has_clip("reassemble")       # bones: they lie as a heap, fall apart, and stand again
 		var shown := LordShow.event(shows, rec, sim_time) if lord else []
+		if shown.is_empty() and rec.has("show"):
+			LordShow.nobody_draws(shows, String(rec.figure), String((rec.show as Dictionary).get("clip", "")))
 		if not shown.is_empty():
 			clip = String(shown[0])
 			phase = float(shown[1])
@@ -3929,6 +3933,10 @@ func _as_person(rec: Dictionary, sid: String, xf: Transform3D, clip: String, pha
 			m = minf(m, actor.global_position.distance_to(me))
 	if not who.near(m):
 		return false
+	var act := PersonFoe.act_of(rec, sim_time, _cur_windup(rec))
+	if not act.is_empty():
+		clip = act[0]
+		phase = act[1]
 	who.set_layers((_crowds[sid] as CreatureCrowd).layers)
 	who.show(xf, clip, phase, STRIKE_LANDS, dt, float(rec.get("gait_mps", 0.0)), int(rec.swing_n), Vector3.ZERO, m)
 	return true

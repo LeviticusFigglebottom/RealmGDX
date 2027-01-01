@@ -144,6 +144,9 @@ static func card(plan: Dictionary, near: Dictionary = {}, D: Dictionary = {}, T:
 		return {}
 	var pk := boss_pack(plan)
 	var tx: Dictionary = (T if not T.is_empty() else text()).get("bosses", {}).get(String(def.id), {})
+	if String(plan.get("site_id", "")) == DbBarrow.site_id_of():      # what is said over a fight in Hollowbone is one line long
+		tx = tx.duplicate(true)
+		_over_words(tx, (DbBarrow.text().get("lord", {}) as Dictionary).get("words", {}) as Dictionary)
 	var needs := String((def.get("hall", {}) as Dictionary).get("needs", "-"))
 	if def.has("hall") and (LordPieces.has_kind(plan, needs) or LordBowls.of(plan).has(needs)):
 		def = in_hall(def)
@@ -158,6 +161,10 @@ static func card(plan: Dictionary, near: Dictionary = {}, D: Dictionary = {}, T:
 		given = String(R.pick(tx.get("names", [])))
 		var ep: Array = tx.get("epithets", [])
 		nm = "%s %s" % [given, String(R.pick(ep))] if not ep.is_empty() else given
+		var own: Dictionary = DbBarrow.text().get("lord", {})      # who lies in Hollowbone is cut in the stone at his head (hollowbone.json)
+		if not own.is_empty() and String(plan.get("site_id", "")) == DbBarrow.site_id_of() and RegionSwitch.number() >= RegionSwitch.GROUNDED:
+			given = String(own.given)
+			nm = String(own.name)
 	else:
 		var G: Dictionary = (T if not T.is_empty() else text()).get("generic", {})
 		nm = _fill(String(tx.get("title", G.get("title_unnamed", "{body}"))), vals)
@@ -168,6 +175,14 @@ static func card(plan: Dictionary, near: Dictionary = {}, D: Dictionary = {}, T:
 		region = bool(def.get("region", false)), name = nm, given = given, title = nm, body = body, place = place,
 		near = String(vals.near), site_id = String(plan.get("site_id", "")),
 	}
+
+
+static func _over_words(tx: Dictionary, own: Dictionary) -> void:
+	for k: Variant in own:
+		if own[k] is Dictionary and tx.get(k) is Dictionary:
+			_over_words(tx[k] as Dictionary, own[k] as Dictionary)
+		else:
+			tx[k] = own[k].duplicate(true) if own[k] is Dictionary or own[k] is Array else own[k]
 
 
 ## The boss `def` in the hall that was made for him: the hall's strokes and phases in place of his own; `event` is the rest (LordEvent).
@@ -326,6 +341,18 @@ static func of_body(what: String, creature: String) -> Dictionary:
 		known = (src as GDScript).get_script_method_list().any(func(m: Dictionary) -> bool: return String(m.name) == what)
 	var v: Variant = src.call(StringName(what), creature) if known else {}
 	return v if v is Dictionary else {}
+
+
+## A name and an epithet are drawn apart and said together: no word of weight may stand in both ("Physician Ibb Tansley the Black Physician").
+static func said_twice(id: String, names: Array, epithets: Array) -> Array[String]:
+	var errs: Array[String] = []
+	for n: Variant in names:
+		var words := Array(String(n).to_lower().split(" ")).filter(func(w: String) -> bool: return w.length() > 3)
+		for e: Variant in epithets:
+			for w: String in String(e).to_lower().split(" "):
+				if words.has(w):
+					errs.append("%s:said_twice:%s %s" % [id, String(n), String(e)])
+	return errs
 
 
 # ------------------------------------------------------------------ lint
@@ -507,6 +534,7 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 			errs.append("%s:named_without_names" % id)
 		if not id.ends_with("@hall"):
 			errs.append_array(namesakes(id, tx.get("names", [])))
+			errs.append_array(said_twice(id, tx.get("names", []), tx.get("epithets", [])))
 		for s: Variant in from:
 			if String((tx.get("weakness", {}) as Dictionary).get(String(s), "")) == "":
 				errs.append("%s:text_no_weakness_line:%s" % [id, String(s)])

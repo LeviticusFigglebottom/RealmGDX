@@ -12,6 +12,7 @@ extends SceneTree
 ##   BE5  it falls: slain in the save for everyone, its name in the deed history (a named boss), the slain line said
 ##   BE6  another site, another way out: its ending point prompts and, taken, is saved (boss_end), the boss leaves the
 ##        fight, the deed history keeps it; rebuilt, the level fields no boss
+##   BE10 the world's books (codex, roll of slain lords) are opened behind the card of the stair to him, not when he falls
 ## The hero is kept on his feet between blows (the fight's numbers are BU's; this is the path). [NEEDS PC GPU REVIEW]
 ## godot --headless --path game --script res://scenes/valley/tests/test_db_bosses_e2e.gd
 
@@ -274,9 +275,14 @@ static func _answers(live: DbBossLive, sg: String, l: String) -> bool:
 	return ans != "" and l.contains(ans)
 
 
+## Of `alive`, what is said after line `k` of `told`.
+static func said_after(told: Array, k: int, alive: Array) -> Array:
+	return told.slice(k + 1).filter(func(l: String) -> bool: return alive.has(l))
+
+
 static func hoard_told(lines: Array) -> bool:
 	var took := SiteLootCatalog.get_default().text("took").get_slice("{list}", 0).strip_edges()
-	return took != "" and lines.any(func(l: String) -> bool: return l.contains(took) and not l.contains(" falls. "))
+	return took != "" and lines.any(func(l: String) -> bool: return l.contains(took) and not l.contains(took + ":"))      # (with a colon it is what somebody had on him, DungeonBestiary._loot_text)
 
 
 func _live(slot: int) -> DbBossLive:
@@ -313,6 +319,15 @@ func _fight_site(e: Dictionary) -> void:
 	_ok(entered and down, "BE1 into slot %d by the mouth's key and down to the boss's level %d (%s, %s)" % [slot, int(c.level), String(c.name), String(sd.state(slot).plan.kind) if entered else ""])
 	if not down:
 		return
+	# BE10: the codex and the roll of slain lords are made behind the stair's card, not in the frame of his fall (a second and more)
+	var books: Array = [lv.session.codex, lv.session.boss_sim]
+	lv.session.codex = null
+	var asked := not SiteDescent._books_open(lv, sd, slot, int(c.level))
+	SiteDescent.planted_books_late = true
+	var late := SiteDescent._books_open(lv, sd, slot, int(c.level))
+	SiteDescent.planted_books_late = false
+	lv.session.codex = books[0]
+	_ok(books[0] != null and books[1] != null and asked and late, "BE10 the world's books lie open before he meets a lord (without them the stair asks for them: %s; planted, it does not: %s)" % [asked, late])
 	var live := _live(slot)
 	var how := survivor_first if survivor_first != "" else (await _learn(slot, live) if live != null else "")
 	var save := SiteDungeonSave.of(lv.session)
@@ -337,6 +352,8 @@ func _fight_site(e: Dictionary) -> void:
 	var told: Array[String] = []
 	var hook: Callable = lv.hud.shown_hook
 	lv.hud.shown_hook = func(t: String) -> void: told.append(t)
+	var taken_back: Array[String] = []
+	live.best.notice_back.connect(func(t: String, _waiting: bool) -> void: taken_back.append(t))
 	# BE4: the fight
 	var rec := live.boss_rec()
 	var ai: MonsterAI = rec.ai
@@ -452,6 +469,13 @@ func _fight_site(e: Dictionary) -> void:
 	var town := String((vw.site_dungeons.state(slot).get("near", {}) as Dictionary).get("name", (vw.site_dungeons.site_for_slot(slot).near as Dictionary).get("name", "")))
 	var word := DbBossBook.line(live.card, "fallen/town")
 	_ok(town == "" or String(SiteAfterLive.news(lv.session, lv.local_slot, town).get("text", "")) == word, "BE5 and in %s the first greeting speaks of him: \"%s\"" % [town if town != "" else "no town near", word])
+	var page := DbBossBook.line(live.card, "fallen/page")
+	var again := told.slice(k + 1).filter(func(l: String) -> bool: return l.contains(String(c.name) + " falls") or l.contains(fell_line) or page != "" and l.contains(page))
+	var after_him := said_after(told, k, live._alive)
+	_ok(not live._alive.is_empty() and after_him.is_empty() and live._alive.all(func(l: String) -> bool: return taken_back.has(l.strip_edges())),
+		"BE5 what he said alive (%d lines) is taken back with his fall and not said after it%s" % [live._alive.size(), "" if after_him.is_empty() else ": " + str(after_him)])
+	_ok(said_after(["He falls.", String(live._alive[0])], 0, live._alive).size() == 1, "BE5 planted: his first line after his fall is noticed")
+	_ok(k >= 0 and again.is_empty(), "BE5 and his fall is told once on the screen, %d lines after it speak of other things%s" % [told.size() - k - 1, "" if again.is_empty() else ": " + str(again)])
 	_ok(not hoard_told(["The bandit falls. You take: Old Weapon."]), "planted: a dweller's pockets are not taken for the hoard")
 	# the one boss engine (BossEncounterSim) has it: defeated under its own name, its deed, its relic in the ledger
 	var sim: BossEncounterSim = lv.session.boss_sim
@@ -460,6 +484,7 @@ func _fight_site(e: Dictionary) -> void:
 		for b: Dictionary in sim.list_bosses():
 			if String(b.get("live_key", "")) == "site:" + sid:
 				simb = b
+	_ok(simb.is_empty() or not (str(simb) + str(sim.deed_log)).contains("Traveller 0"), "BE5 the news of his fall names the hero, not his seat at the table")
 	var relic := lv.session.deed_history.filter(func(h: Dictionary) -> bool: return String(h.get("deed_kind", "")) == "site_dungeon_boss_relic" and String(h.get("site_id", "")) == sid)
 	var led: ItemLedger = lv.session.m9_world.item_ledger if lv.session.m9_world != null else null
 	var item: ItemModel = led.get_item(lv.local_slot, int(relic[0].relic_item_id)) if led != null and not relic.is_empty() else null

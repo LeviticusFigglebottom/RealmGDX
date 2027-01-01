@@ -879,7 +879,7 @@ func refresh_schedule(instant: bool) -> void:
 	var seats := Layout.seats()
 	for id: int in npcs:
 		var n = npcs[id]
-		if n.dead:
+		if n.dead or (n.spoken_to() and not instant):    # nobody is sent off or to another seat in the middle of a talk: the next hour does it
 			continue
 		if not here.has(id):
 			# the watch on patrol and anyone gone home: they leave by the door

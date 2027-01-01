@@ -753,6 +753,7 @@ func _ready() -> void:
 	ValleyLordWorks.of(self)  # W lord play: a decree's results in the town (tax notice and stall prices, levy, wall works)
 	_rt_mark(&"economy_binding")  # P1 perf: _ready phases
 	FlagonDoor.of(self).after_world_ready()  # WS2: the valley's OPENING tie; back out of the Flagon's door
+	(load("res://world/dungeons/db/howe_light.gd") as GDScript).call(&"of", self)     # the light on the hill, for whoever pays for its oil
 	ValleyArrival.of(self).after_world_ready()  # prod-first-look: a new journey's first frame
 	_rt_mark(&"flagon_door_opening")  # P1 perf: _ready phases
 	apply_live_weather_to_scene()
@@ -768,6 +769,7 @@ func _ready() -> void:
 	_ready_done = true
 	_say_packs_off()
 	_warm_spell_looks()
+	(load("res://scenes/valley/first_looks.gd") as GDScript).call(&"put", self)      # what can appear suddenly, met behind the card
 	if _sweep_mode:
 		_run_test_sweep.call_deferred()
 	else:
@@ -1531,6 +1533,7 @@ func _bind_hud_orchestrator() -> void:
 	_register_hero_name()
 	ValleyFirstHour.of(self).bind()  # cloud Z first hour: the goal line and the notices' gate, before the feed's first poll
 	hud_orchestrator.bind_world(ctx)
+	_bind_task_card()
 	_fill_map_page()
 	_bind_pad_pages()
 	# One map: the drawn chart of the interface lane (ui/map/chart_canvas.gd), on MapKnowledge. Cloud U's sheet of what the slot
@@ -1659,6 +1662,30 @@ func _fill_orchestrator_pages() -> void:
 		var dk := _in_dungeon
 		host.fill_screen(&"market", func(s: Control) -> void: (s as MarketScreen).bind(
 			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false), "bind")
+
+
+## What is written into this journey's journal comes up as a card, once he is free to read it.
+func _bind_task_card() -> void:
+	var tc := hud_orchestrator.task_card
+	tc.forget()
+	tc.held = _task_card_waits
+	if hud != null:
+		hud.card_rect = func() -> Rect2: return tc.panel.get_global_rect() if is_instance_valid(tc) and tc.visible and tc.panel != null else Rect2()
+	if player_ctrl != null and not tc.spent.is_connected(player_ctrl.spend_press):
+		tc.spent.connect(player_ctrl.spend_press)
+	if session.quest_log != null and not session.quest_log.told.is_connected(_on_task_told):
+		session.quest_log.told.connect(_on_task_told)
+
+
+func _task_card_waits() -> bool:
+	return is_in_fight() or _is_any_modal_open() or card_hold() or on_the_road or _downed_t >= 0.0 or hud_orchestrator.is_hud_suppressed() \
+		or ValleyArrival.is_arriving(self) or (player_ctrl != null and not player_ctrl.input_enabled)
+
+
+func _on_task_told(player_slot: int, kind: StringName, entry: Dictionary, paragraph: String) -> void:
+	if player_slot != local_slot or String(entry.get("quest_id", "")).begins_with(OrientationLine.QUEST_PREFIX):
+		return                                  # (the first line's steps are told by the line itself: ValleyOrientation)
+	hud_orchestrator.tell_task(String(entry.get("title", "")), paragraph, String(entry.get("objective", "")) if kind in [&"begun", &"moved"] else "", kind)
 
 
 const ChartSource := preload("res://ui/map/chart_source.gd")
@@ -1937,6 +1964,28 @@ func _plan_defeat() -> void:
 	_down_info = {}
 	if session != null and session.game_session != null:
 		session.game_session.before_save = _settle_in_save
+	_pages_fall_with_him()
+
+
+## Struck down, he drops what he had open: a shop's boards or a map used to stand over his fall, and still be there, with
+## his keys and his pointer, when he had come to himself.
+func _pages_fall_with_him() -> void:
+	if _exchange_open():
+		(valley_gear.get(&"_exchange") as ExchangeWindow).close()
+	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
+	_close_wilderness_site_if_open()
+	if hud != null and hud.is_any_overlay_open():
+		hud.close_all_overlays()
+	if hud_orchestrator != null:
+		hud_orchestrator.close_screens()
+		if hud_orchestrator.is_codex_open():
+			hud_orchestrator.close_codex()
+		if hud_orchestrator.is_notice_board_open():
+			hud_orchestrator.close_notice_board()
+		if hud_orchestrator.is_atlas_open():
+			hud_orchestrator.close_atlas()
+	sync_modal_input_state(true)
 
 
 var _in_save := false                    # a save is being taken: what the fall brings asks for none of its own
@@ -2268,6 +2317,8 @@ func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
 func _lord_fighting() -> DbBossLive:
 	var slot := site_dungeon_slot_here()
 	var boss: Variant = world.site_dungeons.state(slot).get("boss", null) if slot >= 0 else null
+	if boss == null and _in_dungeon and world.barrow != null:       # the barrow's king has the floor in his hall as any other
+		boss = world.barrow.boss_live()
 	if not boss is DbBossLive or not (boss as DbBossLive).engaged or (boss as DbBossLive).finished:
 		return null
 	return boss as DbBossLive if bool((boss as DbBossLive).boss_rec().get("alive", false)) else null      # (once he lies there, what he kept is told)
@@ -2579,26 +2630,11 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 	if aim_hud != null and is_instance_valid(aim_hud):
 		aim_hud.set_suppressed(any_modal or (hud_orchestrator != null and hud_orchestrator.is_hud_suppressed()))
 
-	# The cursor: one reason per open modal, held on the slot's MouseCaptureOwner. It is the only thing
-	# that writes the OS cursor; `recapture_mouse` is kept for callers and no longer needed (closing the
-	# last modal recaptures by itself).
+	# The cursor is free for whoever holds the keys above, and for any window that shows: its owner sees to it
+	# (MouseCaptureOwner), and no page is named for it here. `recapture_mouse` is kept for callers and no longer needed.
 	var mo := MouseCaptureOwner.of(self, local_slot)
 	if mo != null:
 		mo.os_writes_enabled = not is_automated_mode()
-		mo.set_reason(&"pause", self, pause_open)
-		mo.set_reason(&"exchange", self, exchange_open)
-		mo.set_reason(&"valley_overlay", self, valley_overlay_open)
-		mo.set_reason(&"station", self, station_open)
-		mo.set_reason(&"road_encounter", self, encounter_open)
-		mo.set_reason(&"wilderness_site", self, wild_open)
-		mo.set_reason(&"photo", self, photo_open)
-		mo.set_reason(&"codex", self, codex_open)
-		mo.set_reason(&"notice_board", self, notice_open)
-		mo.set_reason(&"atlas", self, atlas_open)
-		mo.set_reason(&"screen", self, hud_orchestrator != null and hud_orchestrator.is_screens_open())
-		mo.set_reason(&"console", self, hud_orchestrator != null and hud_orchestrator.is_dev_console_open())
-		mo.set_reason(&"dialogue", self, talk_open)
-		mo.set_reason(&"road_choice", self, choice_open)
 
 
 func _close_activity_station_if_open() -> void:

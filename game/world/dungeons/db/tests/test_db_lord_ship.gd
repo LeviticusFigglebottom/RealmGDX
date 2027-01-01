@@ -12,6 +12,7 @@ extends SceneTree
 ##       (planted: a hall that does not say when offers them at once)
 ##   SH10 between two blows he goes round the hero on his guard, no faster than a slow walk, and keeps his eyes on him (planted: one
 ##       without the pace stands still)
+##   SH11 whoever opens his hoard, however far from his bed, has woken him: he rises and comes (planted: he lets himself be robbed)
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_ship.gd
 
 const SLOT := 1
@@ -122,6 +123,7 @@ func _hall() -> void:
 		"SH2 only out of his ship does he strike", "first wind-up after %.1f s, at %s" % [float(struck_at[0]), str(rec.cell)])
 	_circles(bl)
 	_mast(bl)
+	_robbed()
 	bl = _mount()
 	_put(bl, _far(bl, 230.0))
 	bl.engaged = true
@@ -130,6 +132,34 @@ func _hall() -> void:
 	_tick(bl, 12.0, func() -> bool: return bl.event.arriving == "")
 	_ok(bl.event.arriving == "" and not bl.boss_rec().has("lies"), "SH2 struck where he lies he gets up as well")
 	_people(bl)
+
+
+func _robbed() -> void:
+	for planted: bool in [false, true]:
+		DbBossLive.planted_robbed = planted
+		var bl := _mount()
+		var rec := bl.boss_rec()
+		var points: Dictionary = (world.site_dungeons.state(SLOT).built as Dictionary).get("mission_points", {})
+		var hoard := ""
+		for id: String in points:
+			if id.begins_with("reward:") and String((points[id] as Dictionary).get("room", "")) == String(bl.card.room):
+				hoard = id
+		if hoard == "":
+			_ok(false, "SH11 his hall has a hoard", str(points.keys()))
+			return
+		_put(bl, _far(bl, 230.0))
+		_tick(bl, 1.0)
+		var lay := not bl.engaged and rec.has("lies")
+		world.site_dungeons.use_point(SLOT, hoard, 0, String(bl.card.room))
+		_tick(bl, 14.0, func() -> bool:
+			hero.vitals.hp = hero.vitals.max_hp
+			return bl.engaged and bl.event.arriving == "")
+		if planted:
+			_ok(lay and not bl.engaged, "SH11 planted: he lets himself be robbed")
+		else:
+			_ok(lay and bl.engaged and bl.event.arriving == "" and not bl.boss_rec().has("lies"), "SH11 whoever opens his hoard has woken him, from %.0f m" % (_far(bl, 230.0).distance_to(bl.event.get("_bed")) * S),
+				str([lay, bl.engaged, bl.event.arriving, rec.hurt_by_slot, rec.awake]))
+	DbBossLive.planted_robbed = false
 
 
 func _mast(bl: DbBossLive) -> void:

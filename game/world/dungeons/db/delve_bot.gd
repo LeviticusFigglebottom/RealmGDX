@@ -1893,6 +1893,10 @@ func _fight_on() -> void:
 			_tick(dt)
 			continue
 		var incoming := _incoming(foes, pw)
+		if bool(skill.get("guard_up", false)) and td < 3.5 and _stands_behind_his_guard(incoming, foes, tgt):
+			_tick(dt)
+			_land_swing()
+			continue
 		if _threat_s > 0.35 and _burning_underfoot() and _boss_moves(dt):
 			if _blocking:                             # nobody stands in fire to hold a guard
 				hero.command(&"block", {"on": false, "dir": &""})
@@ -2000,6 +2004,25 @@ static func reads(skill_p: float, shown_s: float, c: Dictionary) -> float:
 	return 1.0 - pow(1.0 - clampf(skill_p, 0.0, 1.0), maxf(0.0, shown_s - see) / (float(q.get("at_s", 0.7)) - see))
 
 
+## One who only guards (skill `guard_up`): his guard is up whenever he is not striking or rolling, and no sign tells him when to raise
+## it. It costs him what any guard costs, and it can be broken. False: he strikes now, or rolls from what no guard holds.
+func _stands_behind_his_guard(incoming: String, foes: Array, tgt: Dictionary) -> bool:
+	if incoming != "" and String((_answer.get(incoming, {}) as Dictionary).get("how", "block")) != "block" or incoming == "" and _opening(foes, tgt) \
+			or _frac() < float(skill.get("drink_at", 0.0)) and _has_drink() and incoming == "":
+		if _blocking:
+			hero.command(&"block", {"on": false, "dir": &""})
+			_blocking = false
+		return false
+	if hero.fsm.state != ActionFSM.State.BLOCK:
+		hero.command(&"block", {"on": true, "dir": &""})
+	_blocking = hero.fsm.state == ActionFSM.State.BLOCK
+	var to := (tgt.feet as Vector3) - hero.global_position
+	if Vector2(to.x, to.z).length() > 0.05:
+		hero.face_yaw = atan2(to.x, to.z)
+		hero.rotation.y = hero.face_yaw
+	return true
+
+
 func _defend(id: String) -> void:
 	var a: Dictionary = _answer.get(id, {})
 	if String(a.get("how", "block")) == "dodge" and not _blocking:
@@ -2007,6 +2030,11 @@ func _defend(id: String) -> void:
 		var from := _best().find(id) if _best() != null else {}
 		if float(from.get("blow_cone_deg", 0.0)) > 0.0 and float(from.blow_cone_deg) < 90.0:      # it comes down on a line: aside, not back along it
 			back = back.rotated(Vector3.UP, PI / 2.0 if R.f() < 0.5 else -PI / 2.0)
+		if bool(skill.get("one_press", false)):       # as a hand does it: the key once, by the player's own command, and he trusts to it
+			if not bool(a.get("pressed", false)):
+				a["pressed"] = true
+				hero.command(&"dodge", {"dir": back})
+			return
 		if hero.dodge(back):
 			_answer.erase(id)
 			return

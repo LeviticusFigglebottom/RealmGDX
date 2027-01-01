@@ -11,6 +11,7 @@ extends SceneTree
 ##   ... -- --place=bearers_fire [--whole]      a place SiteComposer laid out, where it stands in the journey (SiteMade), nothing put behind
 ##     its mouth and nobody set down before it: he asks Marta for rumours, walks out of the village by the roads with W, goes down,
 ##     through it to its lord, and out. --whole: his health is given back all the while (the way is asked, not the fight).
+##   ... -- --site=site_12 --seed=1 [--whole]   the place behind that mouth of that world, as the journey has it; he is set down before the mouth.
 ## Prints one line PLAY_ROW {json}.
 
 const QP := preload("res://tests/qa/qa_play_lib.gd")
@@ -25,6 +26,9 @@ var last_progress := 0
 var _doing := ""
 var whole := false                # --whole
 var style := "guard"               # --style=: "guard" waits behind his guard for the opening, "swing" strikes whenever nothing is on its way
+const SLOW_MS := 200
+var _was := [0, 0]                 # when the last frame below was over, and what the proof bot had thought by then
+var slow_game: Array = []          # the long frames with the bot's thinking taken off (ms)
 var _ward_again := 0               # frames_below from which he looks for a way to the ward's stone or bowl again
 var _let_be: Dictionary = {}       # foe id -> frames_below until which he leaves it (he cannot get at it)
 var out := {fights = 0, falls = 0, killed_by = [], found = [], no_words = 0, step_fallbacks = 0, lost_s = 0.0, prompts = {}, puzzles_seen = 0, secrets = 0,
@@ -61,7 +65,7 @@ func _new_journey(tag: String) -> bool:
 	await _idle(3)
 	var spin := menu.find_child("SeedSpin", true, false)
 	if spin is SpinBox:
-		(spin as SpinBox).value = int(_arg("seed", "1")) if _arg("place") != "" else 1      # (a place that stands in the journey is asked of the world named)
+		(spin as SpinBox).value = int(_arg("seed", "1")) if _arg("place") + _arg("site") != "" else 1      # (a place that stands in the journey is asked of the world named)
 	await _idle(2)
 	var qb := menu.find_child("WizardQuickBeginButton", true, false) as Button
 	if qb == null:
@@ -88,10 +92,21 @@ func _me() -> Vector3:
 	return p.v.player_actor.global_position
 
 
+## What the proof bot has spent on its map and its ways so far (ms): that is the tool's and no player ever waits for it.
+func _own_ms() -> int:
+	return 0 if bot == null else int(bot.prof.get("refresh", 0)) + int(bot.prof.get("flood", 0))
+
+
 func _step(n := 1) -> void:
 	for _i in n:
 		await p.frames(1)
 		frames_below += 1
+		var own := _own_ms()
+		var took := Time.get_ticks_msec() - int(_was[0])
+		if int(_was[0]) > 0 and took - (own - int(_was[1])) > SLOW_MS:
+			slow_game.append(took - (own - int(_was[1])))
+			print("PLAY_SLOW %d ms between two frames, %d of them this tool's own search for ways; %s" % [took, own - int(_was[1]), sd.room_at(slot, _me()) if sd != null else ""])
+		_was = [Time.get_ticks_msec(), own]
 		if whole and p.v.player_actor.downed_t < 0.0:
 			p.v.player_actor.vitals.hp = p.v.player_actor.vitals.max_hp
 		if frames_below % 600 == 0:
@@ -114,13 +129,14 @@ func _run() -> void:
 	vw.arrival_timeout_s = 280.0
 	var ent := {}
 	var place := _arg("place")
+	var at_site := _arg("site")                       # --site=site_12: the place that stands there in the world of --seed, as it is, from its mouth
 	whole = OS.get_cmdline_user_args().has("--whole")
 	var since := Time.get_ticks_msec()               # (on a slow machine the country is still being laid when the first frames are over)
 	while vw.region != null and vw.region.design.entrances.is_empty() and Time.get_ticks_msec() - since < 240000:
 		await p.frames(10)
 	print("PLAY_MOUTHS after %d s: %s" % [(Time.get_ticks_msec() - since) / 1000, (vw.region.design.entrances.map(func(e: Dictionary) -> String: return "%s %s" % [e["plan_site"], e.get("made", "")]) if vw.region != null else "no country")])
 	for e: Dictionary in vw.region.design.entrances if vw.region != null else []:
-		if int(e["slot"]) == slot if place == "" else String(e.get("made", "")).contains(place):
+		if String(e["plan_site"]) == at_site if at_site != "" else (int(e["slot"]) == slot if place == "" else String(e.get("made", "")).contains(place)):
 			ent = e
 	if ent.is_empty():
 		var d := vw.region.design if vw.region != null else null
@@ -144,6 +160,7 @@ func _run() -> void:
 			p.finish()
 			quit(0)
 			return
+	slot = int(ent["slot"])
 	# the kind and size asked for, behind this mouth
 	var roster: Dictionary = p.v.session.ensure_site_dungeon_roster(vw.region.design.plan)
 	var sid := ""
@@ -153,7 +170,7 @@ func _run() -> void:
 	var plan: Dictionary = (roster.plans_by_site_id as Dictionary).get(sid, {})
 	var rec := SiteDungeonRecord.from_dict({site_id = sid, seed = 7000 + int(_arg("seed", "11")) * 131, kind = kind, tier = tier, size = size})
 	rec["size"] = size                         # (from_dict keeps no size; a record's own size wins: SiteSize.band_of)
-	if place == "":
+	if place == "" and at_site == "":
 		plan = SiteDungeonPlanner.plan(rec, DungeonRoster.resolve_knobs({}))
 		(roster.plans_by_site_id as Dictionary)[sid] = plan
 		sd = vw.site_dungeons
@@ -481,11 +498,20 @@ func _use(id: String, kind: String) -> void:
 	await _step(8)
 	if kind == "s":
 		(m.read as Dictionary)[id] = true
+		if id.begins_with("thing:") and id.ends_with("/key0"):      # the key of a lock on another level: he remembers the lock, and goes back to it
+			var pid := id.substr(6).get_slice("/", 0)
+			var st := sd.puzzle_stage(slot)
+			var home := int(SiteLive.puzzle_of(bot.plan, pid).get("level", -1))
+			var has: Array = st.state_of(pid).get("v", []) if st != null else []
+			if not has.is_empty() and int(has[0]) != 0 and bot.mem.has(home):
+				(bot.mem[home].read as Dictionary).erase("puzzle:" + pid)
+				(bot.mem[home] as Dictionary).erase("seen_all_at")
+			print("PLAY_KEY of %s, its lock on level %d: %s" % [pid, home, "in his hand" if not has.is_empty() and int(has[0]) != 0 else "not taken"])
 		if id.begins_with("puzzle:"):
 			out.puzzles_seen = int(out.puzzles_seen) + 1
-			if _arg("place") != "":
+			if _arg("place") + _arg("site") != "":      # (a place asked for by name is played by one who works its riddles out)
 				await _riddle(id.substr(7))
-			for _k in 14 if _arg("place") == "" else 0:                          # the key alone: look, then strike it where it can be forced
+			for _k in 14 if _arg("place") + _arg("site") == "" else 0:                          # the key alone: look, then strike it where it can be forced
 				if bot.save.is_puzzle_solved(bot.site_id, id.substr(7)) or p.hud_prompt() == "":
 					break
 				await p.key("E")
@@ -512,6 +538,14 @@ func _seek_foe() -> bool:
 	for f: Dictionary in p.foes():
 		var g := bot._key_of(f.feet as Vector3)
 		var n := int(bot._hunted.get(String(f.id), 0))
+		if n < 3 and not (fl.dist as Dictionary).has(g):          # (a lord on his seat sits above the floor: to the foot of it)
+			var near := 2.5 * 16.0 / DelveBot.CO
+			var seat := g
+			for q: Vector3i in fl.dist:
+				var off := Vector2(q.x - seat.x, q.z - seat.z).length()
+				if off < near and absi(q.y - seat.y) * DelveBot.CY <= 24:
+					near = off
+					g = q
 		if n < 3 and (fl.dist as Dictionary).has(g):
 			bot._hunted[String(f.id)] = n + 1
 			await _walk({goal = g, fl = fl, id = String(f.id), kind = "foe"})
@@ -830,6 +864,8 @@ func _finish(kind: String, size: String, tier: int, plan: Dictionary) -> void:
 	out["levels"] = (plan.levels as Array).size()
 	out["rooms"] = "%d/%d" % [seen, rooms]
 	out["minutes"] = snappedf(frames_below / 3600.0, 0.1)
+	slow_game.sort()
+	out["slow_frames"] = {n = slow_game.size(), worst_ms = slow_game.back() if not slow_game.is_empty() else 0}
 	out["errors"] = p.trap.count
 	out["error_lines"] = p.trap.lines.slice(0, 3)
 	print("PLAY_ROW " + JSON.stringify(out))

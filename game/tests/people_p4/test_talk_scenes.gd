@@ -276,12 +276,17 @@ func _escape(vp: Viewport) -> void:
 func _played() -> void:
 	var tmp := OS.get_user_data_dir().path_join("talk_scenes")
 	DirAccess.make_dir_recursive_absolute(tmp)
+	FD.rooms = RoomsSwitch.OLD                    # TS9 and TS11 are about the Flagon's room behind its door, as journeys begun before have it
 	var la := FD.make_launcher(self, tmp, "ts")
 	await _frames(3)
 	TownKin.planted_nobody = true                 # nobody of his own past is here: the debt at the Flagon would stand before the example
 	FD.wizard_journey(la, "old_empire", 11, 0, "market_craft")
 	await _frames(4)
 	var v := la.active_world as LivingValley
+	var until := Time.get_ticks_msec() + 60000       # while the loading card is up it takes every key: on a slow machine also the Escape
+	while ValleyArrival.is_arriving(v) and Time.get_ticks_msec() < until:
+		await process_frame
+	_ok("TS6", not ValleyArrival.is_arriving(v), "he has arrived", "")
 	var ori := ValleyOrientation.of(v)
 	if ori.line().offer_pending(0):
 		ori.choose("begin")
@@ -448,7 +453,7 @@ func _inn(la: RealmLauncher, v: LivingValley, ts: TalkScenes, o: Owner) -> void:
 	inn.panel.choice_selected.emit(marta, "scene:row:yes")
 	await _frames(3)
 	var usual := _ids({"menu": inn.panel._menu})
-	_ok("TS9", left and usual.has(FlagonRoom.ASK) and usual.has("farewell") and not usual.has("yes"), "the mouse leaves; after the end: her usual menu, the bed in it", [left, _under, usual])
+	_ok("TS9", left and usual.has(FlagonRoom.ASK) and usual.has("farewell") and usual.size() <= 3 and not usual.has("yes"), "the mouse leaves; after the end: a bed and a goodbye", [left, _under, usual])
 	inn.panel.close()
 	await _wilkin(inn, ts)
 	# she calls across her own room

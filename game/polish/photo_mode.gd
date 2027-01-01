@@ -40,6 +40,7 @@ const MAX_EXPOSURE := 2.20
 const MIN_VIGNETTE := 0.0
 const MAX_VIGNETTE := 1.0
 const MAX_FILENAME_LEN := 96
+const DRAG_DEG_PER_PX := 0.25
 
 const PRESET_NATURAL := &"natural"
 const PRESET_PARCHMENT_SEPIA := &"parchment_sepia"
@@ -171,7 +172,7 @@ var _hud_panel: PanelContainer = null
 var _status_lbl: Label = null
 var _preset_lbl: Label = null
 var _metrics_lbl: Label = null
-var _hints_lbl: Label = null
+var _acts: HFlowContainer = null
 var _external_huds: Array[CanvasItem] = []
 var _external_saved_vis: Dictionary = {}
 var _photo_seq: int = 0
@@ -310,7 +311,7 @@ func teardown() -> void:
 	_status_lbl = null
 	_preset_lbl = null
 	_metrics_lbl = null
-	_hints_lbl = null
+	_acts = null
 	_hud_built = false
 	if _owns_camera and is_instance_valid(_camera):
 		if _camera.get_parent() == self:
@@ -559,6 +560,15 @@ func handle_input_event(event: InputEvent) -> bool:
 	if _is_action_pressed(event, ACTION_CAPTURE):
 		_take_picture()
 		return true
+	# The hand: a drag beside the card turns the camera; with the card hidden a click brings it back.
+	if event is InputEventMouseMotion and (event as InputEventMouseMotion).button_mask != 0:
+		var by := (event as InputEventMouseMotion).relative
+		set_orbit(yaw_deg - by.x * DRAG_DEG_PER_PX, pitch_deg - by.y * DRAG_DEG_PER_PX, orbit_radius_m)
+		_refresh_hud_text()
+		return true
+	if hud_hidden and event is InputEventMouseButton and event.is_pressed():
+		set_hud_hidden(false)
+		return true
 	return false
 
 
@@ -675,13 +685,19 @@ func build_hud(viewport_h: int = 900, text_scale: float = 0.90) -> CanvasLayer:
 	_metrics_lbl.rotation = 0.0
 	vb.add_child(_metrics_lbl)
 
-	_hints_lbl = Label.new()
-	_hints_lbl.name = "PhotoHintsLabel"
-	_hints_lbl.theme_type_variation = &"SubtitleLabel"
-	_hints_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hints_lbl.add_theme_font_size_override("font_size", 14)
-	_hints_lbl.rotation = 0.0
-	vb.add_child(_hints_lbl)
+	# What the keys do, each a button for the hand. No focus: Enter takes the picture, whatever was clicked last.
+	_acts = HFlowContainer.new()
+	_acts.name = "PhotoActs"
+	_acts.add_theme_constant_override(&"h_separation", 8)
+	_acts.add_theme_constant_override(&"v_separation", 6)
+	vb.add_child(_acts)
+	for row: Array in [["PhotoTake", _take_picture], ["PhotoHide", toggle_hud], ["PhotoFilter", cycle_filter_preset.bind(1)], ["PhotoLeave", deactivate]]:
+		var b := Button.new()
+		b.name = String(row[0])
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override("font_size", 14)
+		b.pressed.connect(func() -> void: (row[1] as Callable).call())
+		_acts.add_child(b)
 
 	_status_lbl = Label.new()
 	_status_lbl.name = "PhotoStatusLabel"
@@ -735,7 +751,9 @@ func _refresh_hud_text() -> void:
 	var hid_hint := KeyCapKit.prompt_line(ACTION_TOGGLE_HUD, ScreenWords.w("photo.hide_this_card"))
 	var flt_hint := KeyCapKit.prompt_line(ACTION_FILTER_NEXT, ScreenWords.w("photo.filter_2"))
 	var ext_hint := KeyCapKit.prompt_line(ACTION_EXIT, ScreenWords.w("photo.leave"))
-	_hints_lbl.text = "%s  ·  %s  ·  %s  ·  %s" % [cap_hint, hid_hint, flt_hint, ext_hint]
+	var says := [cap_hint, hid_hint, flt_hint, ext_hint]
+	for i in says.size():
+		(_acts.get_child(i) as Button).text = says[i]
 	_status_lbl.text = ScreenWords.w("photo.pictures_are_kept_in_the_games") if _pictures_taken == 0 else ScreenWords.w("photo.picture_taken_it_is_in_the")
 
 
@@ -969,7 +987,7 @@ func _take_picture() -> void:
 
 func capture_viewport_photo(raw_filename: String = "", base_dir: String = "") -> Dictionary:
 	var vp := get_viewport()
-	if vp == null or vp.get_texture() == null:
+	if vp == null or vp.get_texture() == null or DisplayServer.get_name() == "headless":      # without a screen the picture has no image
 		return {"ok": false, "code": "no_viewport", "path": "", "error": "viewport texture unavailable"}
 	var img := vp.get_texture().get_image()
 	return export_photo(img, raw_filename, base_dir, true)

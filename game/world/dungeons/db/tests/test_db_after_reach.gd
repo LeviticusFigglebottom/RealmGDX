@@ -14,7 +14,7 @@ extends SceneTree
 ##   AR6  back at the mouth the prompt says what changed; going down, the first room's banner says it too; a site that
 ##        changed hands has the newcomers' pack plan standing (their packs alive, the plan's key the row's)
 ##   AR7  the save keeps the row (DUNG[255].after) and a reload gives the same state
-##   AR8  the other mouths' sites (up to three) cleared the same way; more nights until one of them is taken by others (retaken, haunted
+##   AR8  the other mouths' sites (up to three) cleared the same way; more days until one of them is taken by others (retaken, haunted
 ##        or reinforced): its mouth says so, below its new occupants stand with their own pack plan; slain again over
 ##        the CommandBus the site is cleared again, secured, and the town says it was emptied a second time
 ## [NEEDS PC GPU REVIEW] nothing here is a look.
@@ -23,6 +23,8 @@ extends SceneTree
 const SCENE_LAUNCHER := "res://scenes/launcher.tscn"
 const WAIT_MS := 300000
 const MAX_NIGHTS := 12
+const TAKEN_DAYS := 60            # days of the world, not rests: a rest by day lasts 8 hours, three of them make one day (40 rests came to 13 days at most)
+const TAKEN_RESTS := 220
 
 var _passed := 0
 var _failed := 0
@@ -301,10 +303,17 @@ func _taken_again(lv: LivingValley, first_slot: int) -> void:
 			by_slot[sl] = e
 	_ok("AR8", "the other mouths' sites cleared by the mouth's key and the CommandBus (%d, at most 3)" % by_slot.size(), by_slot.size() >= 1)
 	var taken := -1
-	var nights := 0
-	while taken < 0 and nights < MAX_NIGHTS:
-		lv.action_rest_tavern()
-		nights += 1
+	var rests := 0
+	var refused := 0
+	var from := SiteAfterLive.today(s)
+	while taken < 0 and SiteAfterLive.today(s) - from < TAKEN_DAYS and rests < TAKEN_RESTS:
+		if int(s.surfaces.coin_of(lv.local_slot)) < 500:      # (whoever cannot pay gets no room, and no night passes)
+			s.surfaces.credit_coin(lv.local_slot, 500)
+			s.purse.reconcile(lv.local_slot)
+			if s.deeds != null:
+				s.deeds.reconcile_purse(lv.local_slot)
+		refused += int(not bool((lv.action_rest_tavern() as Dictionary).get("ok", true)))
+		rests += 1
 		await _frames(4)
 		for sl: int in by_slot:
 			var r := SiteAfterLive.row(s, String(vw.site_dungeons.site_for_slot(sl).site_id))
@@ -315,8 +324,9 @@ func _taken_again(lv: LivingValley, first_slot: int) -> void:
 	for sl: int in by_slot:
 		var r2 := SiteAfterLive.row(s, String(vw.site_dungeons.site_for_slot(sl).site_id))
 		states.append("%s%s" % [r2.get("state", ""), ("/" + String(r2.faction)) if String(r2.get("faction", "")) != "" else ""])
-	print("     after %d more nights: %s" % [nights, str(states)])
-	_ok("AR8", "within %d nights one of them is taken by others" % nights, taken > 0)
+	var days := SiteAfterLive.today(s) - from
+	print("     after %d more days (%d rests, %d refused): %s" % [days, rests, refused, str(states)])
+	_ok("AR8", "within %d days one of them is taken by others" % days, taken > 0, str(states))
 	if taken < 0:
 		return
 	var sid := String(vw.site_dungeons.site_for_slot(taken).site_id)

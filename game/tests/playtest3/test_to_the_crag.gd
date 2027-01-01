@@ -40,6 +40,7 @@ func _go() -> void:
 			await _leave_talk(t)
 			await _until("the talk to close", func() -> bool: return not t.is_open(), 5.0)
 			await _read_card("aldric_evening_card")
+			await _seen_at_table()
 			_ok("TC4", _line().current_step_id(0) == "crag" and p.goal() == _line().aim(0, posmod(p.tick(), 1440)), "he has heard him out, and the aim is the crag", p.goal())
 	else:
 		print("INFO at eight in the evening Ser Aldric is not in the Flagon: ", _where(OrientationLine.ALDRIC))
@@ -101,11 +102,15 @@ func _go() -> void:
 			break
 		await _shot("way_%d" % shot)
 	p.stop_on_word = ""
+	Input.action_press(&"move_forward")          # a second to read it, still riding on, and the key while the words stand there
+	Input.action_press(&"sprint")
 	await _shot("rein_in")
-	Input.action_press(&"move_forward")          # a second to read it, still riding on
-	await p.frames(60)
-	Input.action_release(&"move_forward")
+	await p.idle(1.0)
+	await _until("the words to rein in stand there", func() -> bool: return p.hud_prompt().contains("Rein in at the bandit camp"), 4.0)
+	var told: String = p.hud_prompt()
 	await p.key("E")
+	Input.action_release(&"sprint")
+	Input.action_release(&"move_forward")
 	await _until("Bramble stands", func() -> bool: return absf((mo.bodies[0]["bramble"] as HorseBody).speed) < 0.2, 8.0)
 	await p.frames(60)
 	var stands_m: float = nearest.call()
@@ -114,12 +119,43 @@ func _go() -> void:
 	await p.frames(30)
 	await _shot("the_camp")
 	var now := v.player_actor.global_position
-	print("INFO the word came %.0f m before anybody could see him, at %.1f m/s; he stands %.0f m before it, %.0f m from the wagon" % [word_m, pace, stands_m, now.distance_to(camp)])
+	print("INFO the key at '%s'; the word came %.0f m before anybody could see him, at %.1f m/s; he stands %.0f m before it, %.0f m from the wagon" % [told, word_m, pace, stands_m, now.distance_to(camp)])
 	_ok("TC3", word_m > 0.0 and pace > 5.0 and stands_m > 3.0 and not seen and mo.is_mounted(0) and p.goal() == _line().aim(0, posmod(p.tick(), 1440)), "the words to rein in come in time, and nobody has seen him", [from, now, camp, word_m, pace, stands_m, seen, p.goal(), p.how])
+	mo.refused.clear()
+	print("INFO at the word's stop: at %s, heading %.2f, room to get off %s" % [now, (mo.bodies[0]["bramble"] as HorseBody).heading, mo.dismount_spot(0) != Vector3.INF])
+	print("INFO refused: ", mo.refused)
+	await p.key("E")
+	await _until("he has got off", func() -> bool: return not mo.is_mounted(0), 6.0)
+	_ok("TC6", not mo.is_mounted(0), "where the word has brought him to a halt he can get off", mo.refused)
 	print("INFO engine errors: %d %s" % [p.trap.count, p.trap.lines.slice(0, 12)])
 	print("TO THE CRAG: %d/%d passed" % [_n - _fails, _n])
 	OS.remove_logger(p.trap)
 	quit(1 if _fails > 0 else 0)
+
+
+## Looks at him from where nothing stands between: Ser Aldric in the evening is the man of the yard.
+func _seen_at_table() -> void:
+	if shots == "":
+		return
+	var him := _where(OrientationLine.ALDRIC)
+	var space := v3().direct_space_state
+	var seen := 0
+	for k in 8:
+		if seen >= 2:
+			return
+		var at := him + Vector3.RIGHT.rotated(Vector3.UP, TAU * k / 8.0) * 1.9
+		var q := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.5, him + Vector3.UP * 1.2)
+		q.exclude = [(p.v as LivingValley).player_actor.get_rid()]
+		if space.intersect_ray(q).is_empty():
+			await p.go(at, 0.4, false)
+			p.look_at(him + Vector3.UP * 0.9)
+			await p.frames(40)
+			await _shot("aldric_table_%d" % k)
+			seen += 1
+
+
+func v3() -> World3D:
+	return (p.v as LivingValley).player_actor.get_world_3d()
 
 
 ## Nobody's words are told him a second time on a card.

@@ -307,6 +307,19 @@ func _calls_no_more(late: bool) -> void:
 		elif not now.contains(name_) and not seen.is_empty() and seen[-1][0] != "":
 			seen.append(["", true])
 	process_frame.connect(look)
+	var dead_s := [0]                          # his word stands over his own head; the frame in which he dies may still show it
+	var over := func() -> void:
+		for d: Dictionary in v.hud._said_over:
+			if String(d["who"]) + ": " != name_:
+				continue
+			if _lives(a.key):
+				if not seen.any(func(s: Array) -> bool: return s[0] == name_ + String(d["text"])):
+					seen.append([name_ + String(d["text"]), true])
+			else:
+				dead_s[0] += 1
+				if dead_s[0] == 10:
+					seen.append([name_ + String(d["text"]), false])
+	process_frame.connect(over)
 	var dp := v._deeds_presenter()
 	var down := await _fell(a)
 	await _answered()
@@ -334,6 +347,7 @@ func _calls_no_more(late: bool) -> void:
 		if i == 5:
 			waits_on = v.hud._toasts_waiting.any(func(l: String) -> bool: return l.contains(name_))
 	process_frame.disconnect(look)
+	process_frame.disconnect(over)
 	HudT.planted_cry_waits = false
 	ValleyDeedsPresenter.planted_dead_wait = false
 	var dead_calls := seen.filter(func(s: Array) -> bool: return String(s[0]) != "" and not bool(s[1]))
