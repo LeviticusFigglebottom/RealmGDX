@@ -5,7 +5,7 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 ## NOW, 1 January, 00:45 UTC (this session goes on; it wins over everything below)
 | Piece | Branch, full sha | Base | State |
 |---|---|---|---|
-| **the road between places, by weather and hour** | `claude/cloud-we-between-join` `04e55e2a7dc55c917ad200f4dd73c134605eb009` | batch 11 70c780f260, with afar 9d59c3c9b8 and daylight 24b1c73a88 | **READY, batch 13** |
+| **the road between places, by weather and hour** | `claude/cloud-we-between-join` `00af141f8ec7e7bda4f60d9fe3587c8b2ae6055e` | batch 11 70c780f260, with afar 9d59c3c9b8 and daylight 24b1c73a88 | **READY, batch 13** |
 | riders meet people; the weather's notices once a day | `claude/cloud-we-p4` `f23d09a00eff1aa5cd4e93834020e3653c91dde2` | fab4e31a8e | **READY, the one next build; in `cloud-z-p4` by Z's page** (both are in the branch above too) |
 | nobody runs from a beast (the lead, 31 December 19:22 ET) | `claude/cloud-we-fear` | begun | WIP |
 

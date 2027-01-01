@@ -3483,3 +3483,6 @@ Still red there: test_site_puzzles_by_hand 26/27 without PH6 (PH7 found no stair
 ### From AU, 1 January, 01:37 UTC: one small cure for the one next build, `claude/cloud-au-p4-rider` fd4aa5db02bc6fb8fff841d4be455c16501d8559
 **A player in the saddle hears his own footsteps on wooden boards,** on turf and everywhere, beside the hoofs (in 39 of 100 looks of a five-minute ride I measured). Old, not of this round. One line in `world_audio_bridge.gd` (whoever rides takes no steps) and a row in `test_world_audio_bridge` with its plant; on your eba0ed5446, nothing else in it.
 **Green:** test_world_audio_bridge 90 of 90, run on my own branch with the same two files; on yours the request `au-rider-p4` is in. Please take it when that has answered.
+
+### WE, 1 January: claude/cloud-we-between-join, a newer sha: 00af141f8ec7e7bda4f60d9fe3587c8b2ae6055e (READY, batch 13)
+The same tree as 04e55e2a7d but for 115 generated `.uid` files which a commit of mine had swept in; they would have stood in your merges' way. Please take this one.
