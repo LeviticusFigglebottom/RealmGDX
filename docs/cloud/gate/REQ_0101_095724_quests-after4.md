@@ -1,0 +1,5 @@
+# Request 0101_095724_quests-after4
+- lane: quests-after4
+- branch: claude/prod-quests-after
+- commit: f2cd65252c0e2056f7ffba5c5ac369be7f4fd5ea
+- suites: test_every_script_loads test_orientation_line test_one_truth test_fix_companions test_kin_greets test_kin_greets_2 test_kin_greets_servant test_kin_greets_refused test_own_past test_own_life test_free_goal test_hamlet_board test_hamlet_book test_your_place test_sk_sheet test_orientation_never_sticks test_orientation_live test_talk_scenes test_first_evening_hall test_story_engine test_story_hours test_takeover_anyone
