@@ -1,0 +1,256 @@
+{
+ "doc": "The abandoned mine: the bell (kinds/abandoned_mine.gd). orders: how many strokes the bell rings, one after another; at: how high the load hangs (0 to 1) before the first of them and after each; code: what is to be worked at so many strokes (u the handle towards him, d away from him, s the pawl). wait_s: so long he has for an order after its last stroke; the one of four waits for him. rest_s: between two orders, stroke_s: between two strokes. shown_from: after so many mistakes the place to go to shines. Farther than lost_m from the windlass he has let go. An end's stays: lamp (the kibble at the top, a lamp in it), coil (the rope cut and coiled), down (the rope goes on hanging in the shaft), pony, hats.",
+ "orders": [
+  2,
+  3,
+  2,
+  1,
+  3,
+  2
+ ],
+ "at": [
+  0.15,
+  0.4,
+  0.2,
+  0.6,
+  0.6,
+  0.45,
+  1.0
+ ],
+ "code": {
+  "1": "s",
+  "2": "u",
+  "3": "d",
+  "4": "usu"
+ },
+ "wait_s": 9.0,
+ "rest_s": 2.2,
+ "stroke_s": 0.75,
+ "shown_from": 3,
+ "lost_m": 13.0,
+ "said": "The mine has been shut for forty years, and beside it a bell is ringing: somebody down there wants to be hauled up, and nobody in the town will touch the windlass. A board by it says what the strokes mean.",
+ "words": {
+  "take": "Take hold of the handle",
+  "again": "Take hold of the handle again",
+  "read": "Read the board",
+  "up": "Turn the handle towards you: haul up",
+  "down": "Turn it away from you: let down",
+  "stop": "Drop the pawl into the wheel: stop",
+  "look": "See what has come up",
+  "play": "Spit in your hands, and take hold",
+  "not_now": "Let go of it again",
+  "met_title": "It is still warm",
+  "met_text": "A windlass stands over a shaft that somebody has nailed up with boards. Between two of them a rope goes down, and a thinner one, and that one is tied to the bell. The bell swings. Nobody stands at it. You lay a hand on the crank, and the wood is warm, as if the last man had only gone to see about his dinner. The board has the code on it, in white paint: one stroke, stop; two, haul up; three, let down. Up is the handle towards you, down is from the other side of it, away from you; stop is the pawl, the arm with the rag round it, on the left. On the mast a red hand shows how high the load hangs. There is a good weight on the rope. Something down there has felt that you have taken hold, and is waiting to see what sort of a man you are.",
+  "board_title": "The board",
+  "board_text": "White paint, put on with care, and gone over again every year by somebody who did not trust the last one.\n\nONE: STOP. The pawl.\nTWO: HAUL UP. The handle, towards you.\nTHREE: LET DOWN. The handle, away from you.\nFIVE: DAY IS DONE.\n\nUnder it in pencil: Count till it is quiet. Then do it. Then wait.",
+  "board_four": "White paint, put on with care, and gone over again every year by somebody who did not trust the last one.\n\nONE: STOP. The pawl.\nTWO: HAUL UP. The handle, towards you.\nTHREE: LET DOWN. The handle, away from you.\nFIVE: DAY IS DONE.\n\nYou have rubbed the dirt off with your sleeve, and there is a row under it, in red.\n\nFOUR: MAN RIDING. Haul up, then stop, then haul up. Gently.",
+  "go": "The rope goes taut. Count the strokes until it is quiet, and do what the board says to them.",
+  "go_on": "You have it again. Down there somebody has been holding his breath.",
+  "rings1": "Clang. And then it is quiet.",
+  "rings2": "Clang. Clang. And then it is quiet.",
+  "rings3": "Clang. Clang. Clang. And then it is quiet.",
+  "rings4": "Clang. Clang. Clang. Clang. Four. It is not in a hurry for this one.",
+  "did_up": "The drum groans and takes the rope in, and it comes up wet. The red hand climbs.",
+  "did_down": "You let it out, hand over hand. The red hand sinks, and something down there finds its feet.",
+  "did_stop": "The tooth drops into the wheel. Down there something that was swinging stops swinging.",
+  "gently": "Good. And the next, as the board has it.",
+  "nothing_due": "The handle will not have it. Nobody has rung yet.",
+  "wrong": "Clangclangclangclangclang! One would not have thought that a bell knew such words. The load slips back by a fathom or two.",
+  "late": "You have stood there too long, and the bell tells you what it thinks of that, all in one breath. The load slips back by a fathom or two.",
+  "wrong_rule": "Clangclangclangclang! Then, far down, somebody sighs, and raps it out on the rock as one does for a new boy: one, the pawl, on the left. Two, the handle towards you. Three, the handle from its other side.",
+  "left": "You have let go and walked off. The handle runs back a turn and hangs there. The bell rings once after you, rather small.",
+  "arrives": "The boards lift, and fall aside. Something has come up.",
+  "up_title": "Seven tins",
+  "up_text": "In the kibble stand seven lunch tins, scratched and dented, and each has a name in the lid. They are empty. They have been washed. Between them leans a slate with a tally on it, in fives, and the fives go down the one side and up the other and round the edge. There are some forty years of them. Nobody had told the last shift that the mine was shut; the bell for that had hung in the office, and the office had been sold. At the bottom of the slate somebody has written, and has not pressed very hard: Who pays?",
+  "one": "Ring five: day is done",
+  "other": "Chalk under it: Tomorrow"
+ },
+ "ends": [
+  {
+   "id": "one",
+   "title": "Five strokes",
+   "stays": "lamp",
+   "text": "You pull the thin rope five times, and leave them all the same distance apart. For a while there is nothing. Then, a long way under your boots, seven picks are put down, one after another, and one can hear that they are put down and not thrown. They come up by the ladder in the old adit, with their hats in their hands, and one sees the hillside through them. None of them says anything about the money. The last is quite a young one. He stops beside you and looks at the sky, where a lark is at work, and says, \"Is it still *early?*\" You say that it is. Then they go down the road to the town, seven abreast, as they must have done every evening, and about the second milestone there is only the road. In the kibble lies the tally, rubbed out.",
+   "win": {
+    "item": "rubbed_slate",
+    "count": 1,
+    "boon": "quiet_dead",
+    "boon_days": 9
+   },
+   "after": "The bell beside the adit hangs still. The kibble stands at the top, and there is a lamp in it, trimmed and burning, though nobody in the town will say who sees to it.",
+   "heard": "Seven places laid at the inn, the night before last, and nobody had asked for them. The landlord thought that it was the girl, and the girl thought that it was him. And in the morning seven plates, scraped clean. There was a lunch tin on the sill, washed. My grandfather's name is in it."
+  },
+  {
+   "id": "other",
+   "title": "Tomorrow",
+   "stays": "down",
+   "text": "You write it under the question, in capital letters, and let the kibble down, and wait. The rope goes slack. It is quiet for as long as seven men need to read one word, one of them aloud for the others. Then somebody laughs, and somebody says something, and it must have been a good one, for it goes all the way round. And then the picks take up again, all seven, and rather faster. You understand it only on the way down. It was not the money that had weighed on them. They had wanted to know whether there was still somebody in the office. On the boards, when you look, lies what one pays to a new boy at the windlass for his first shift: a stub of candle and a copper.",
+   "win": {
+    "item": "first_shift_candle",
+    "count": 1,
+    "pay_cp": 1,
+    "boon": "deep_roots",
+    "boon_days": 9
+   },
+   "after": "The rope beside the adit goes down between the boards, and is taut. On the board with the code somebody has chalked Tomorrow, and the rain has not taken it off. Sometimes one hears them laugh.",
+   "heard": "They're *singing* down there! In the old mine! We used to shut the window when it was the bell. Now my wife opens it. She says the second tenor is a bit flat, but that he was always like that, and then she won't tell me how she knows."
+  }
+ ],
+ "tales": [
+  {},
+  {
+   "orders": [
+    2,
+    1,
+    2,
+    3,
+    1,
+    2
+   ],
+   "at": [
+    0.1,
+    0.35,
+    0.35,
+    0.7,
+    0.5,
+    0.5,
+    1.0
+   ],
+   "said": "The mine has been shut for forty years, and beside it a bell is ringing: somebody was forgotten down there, and nobody in the town will say who. A board by the windlass says what the strokes mean.",
+   "words": {
+    "met_text": "A windlass stands over a shaft that somebody has nailed up with boards. Between two of them a rope goes down, and a thinner one, and that one is tied to the bell. The bell swings. It does not ring like a man who rings; it rings as somebody does who has taken the rope in his teeth. The board has the code on it, in white paint: one stroke, stop; two, haul up; three, let down. Up is the handle towards you, down is from the other side of it, away from you; stop is the pawl, the arm with the rag round it, on the left. On the mast a red hand shows how high the load hangs. You lean into the handle, and it does not give a finger's breadth. Whatever that is, it weighs as much as four men, and it snorts.",
+    "did_up": "The drum groans and takes the rope in. From below comes a smell of hay, as old as you are. The red hand climbs.",
+    "did_down": "You let it out, hand over hand. The red hand sinks. Four feet are set down on rock, one after another.",
+    "did_stop": "The tooth drops into the wheel. Down there something has a look round, and blows through its nose.",
+    "wrong": "Clangclangclangclangclang! Whoever it is has had a good many boys at this handle, and has thought little of most of them. The load slips back by a fathom or two.",
+    "wrong_rule": "Clangclangclang! Then four hoofs rap it out on the rock, slowly, as for a new boy: one, the pawl, on the left. Two, the handle towards you. Three, the handle from its other side.",
+    "up_title": "Major",
+    "up_text": "In a sling of sailcloth, with his legs hanging down and his ears up, comes a pit pony. It says MAJOR on his halter, on a small brass plate. He is white about the nose, and round as a barrel: there was hay down there for a hundred horses, and the spring has never failed. He steps out on the grass and tries it with one hoof. Then he looks at the sun. He looks at it for some time, as one looks at a lamp that somebody has left burning, and then at you, since it must have been you. He leans against your shoulder. He has an opinion. You can only not make out which.",
+    "one": "Slip off the halter: he can stay up here",
+    "other": "Ask him into the sling again, and let him down"
+   },
+   "ends": {
+    "one": {
+     "title": "Grass",
+     "stays": "pony",
+     "text": "You take the halter off. He stands there without it, and looks as people do who have taken off a hat in a strange house. Then he lies down, and rolls, all four feet in the air, and groans with it, and when he gets up again he is green. He begins on the grass beside the windlass and goes forward in a straight line, since in forty years he has never known a road that went anywhere but straight. In the evening it gets dark, and now he is quite at his ease: so they do put it out. He walks all night, and bumps into nothing. In the morning it comes on again, by itself, and he comes to you at a trot to tell you of it.",
+     "win": {
+      "item": "pony_plate",
+      "count": 1,
+      "boon": "humble_heart",
+      "boon_days": 8
+     },
+     "after": "Beside the windlass grazes a small stout pony, white about the nose. By day he keeps his eyes half shut. At night he goes visiting, and knows every gate.",
+     "heard": "Did the white one carry you as well? I'd lost the road, in that fog, one couldn't see one's hand. And something takes me by the sleeve and walks off with it! Straight through the bog, left, right, left, and not one wet foot. He can't do it by day, says the smith. By day he walks into carts."
+    },
+    "other": {
+     "title": "They put it out at night",
+     "stays": "lamp",
+     "text": "He does not wait for you to ask. He has had a mouthful of grass, and found it wet; he has had a look at the wind. Then he goes and stands in the sling, and looks straight before him. You let him down, one fathom at a time, as gently as you have ever done anything. Far below his hoofs touch the ground, and they go off, at a good trot, round a corner, and round another one, as one goes through one's own house in the dark. Then one stroke: stop. And after a while, when you are almost on the road, one more, which is not on the board at all. You have left him your lamp. He had looked as if he might like to have *one*, if it could be a small one.",
+     "win": {
+      "item": "pony_oats",
+      "count": 1,
+      "boon": "stone_calm",
+      "boon_days": 8
+     },
+     "after": "The kibble stands at the top beside the adit, with a lamp in it. Whoever comes by puts in an apple and rings three. It comes up empty, and it has been licked.",
+     "heard": "We all go by the mine now, on a Sunday, with the children. They put a carrot in, and ring, and down it goes. Three hundred people in this town, and it turns out that *every* one of them knew there was a pony. Nobody had liked to be the first to say it."
+    }
+   }
+  },
+  {
+   "orders": [
+    2,
+    1,
+    3,
+    2,
+    3,
+    4
+   ],
+   "at": [
+    0.3,
+    0.55,
+    0.55,
+    0.35,
+    0.65,
+    0.5,
+    1.0
+   ],
+   "said": "The mine has been shut for forty years, and beside it a bell is ringing. People who have answered it say that somebody down there has a voice they know, and that they cannot think from where. A board by the windlass says what the strokes mean.",
+   "words": {
+    "met_text": "A windlass stands over a shaft that somebody has nailed up with boards. Between two of them a rope goes down, and a thinner one, and that one is tied to the bell. The bell swings. \"Hello?\" you say into the gap. Nobody answers. You read the board, and say it over under your breath: one stroke, stop; two, haul up; three, let down. Up is the handle towards you, down is from the other side of it, away from you; stop is the pawl, the arm with the rag round it, on the left. On the mast a red hand shows how high the load hangs. At the bottom of the board there is a good deal of dirt. You take hold, and there is somebody on the rope, and about your own weight. And from below a voice says, rather hollow: \"Hello?\"",
+    "go": "The rope goes taut. Count the strokes until it is quiet, and do what the board says to them. \"One, stop,\" murmurs the voice in the shaft. \"Two, up.\"",
+    "did_up": "The drum takes the rope in, and the red hand climbs. \"Heavy,\" you say. You wait for it, and after a while it comes up the shaft: \"Heavy.\"",
+    "did_down": "You let it out, and the red hand sinks. Down there somebody is humming. It is what you were humming on the road this morning.",
+    "did_stop": "The tooth drops into the wheel. Down there somebody sneezes, and then, up here, you have to sneeze.",
+    "wrong": "Clangclangclangclangclang! \"No, no, *no*,\" says the voice, and you know exactly how it feels, for you are often like that yourself. The load slips back by a fathom or two.",
+    "wrong_rule": "Clangclangclang! \"It's quite simple,\" says the voice, in the tone in which you say it to others. \"One, the pawl, on the left. Two, the handle towards you. Three, the handle from its other side.\"",
+    "rings4": "Clang. Clang. Clang. Clang. Four? Nobody has said anything about four. This one has time. It is worth another look at the board, down where the dirt is.",
+    "up_title": "Somebody's hat",
+    "up_text": "The kibble comes up over the boards, and there is nobody in it. There is a hat in it. It is your hat. It has the same dent, and the burnt place from that evening with the pan; only there is a stump of candle on the brim, and a good many years of wax round it, and the band has been mended twice, by you, as one can tell by the knots. You put a hand to your head. Yours is there. So there are two of them now. In the sweatband of the other sticks a piece of paper, folded small: \"Third gallery on the left, never the right. You'll see. Thank you for the second stop, I had a foot in the wrong place. It is not as bad as you will think.\"",
+    "one": "Put on the one that has come up",
+    "other": "Send down the one that you have on"
+   },
+   "ends": {
+    "one": {
+     "title": "It fits",
+     "stays": "hats",
+     "text": "It fits, of course. It is only more comfortable: somebody has taken the trouble to wear it in for you. You stand there in it and listen down the shaft, and it is as quiet as in any hole. Then, when you have gone ten steps, you find that you are ducking. There is nothing there to duck from. Your head simply knows that somewhere, at just this height, there will be a beam. Your own hat, the young one, you hang on the bell post. Whoever comes up there some day without a hat will be glad of it, and you have an idea who that will be.",
+     "win": {
+      "item": "worn_in_hat",
+      "count": 1,
+      "boon": "careful_step",
+      "boon_days": 9
+     },
+     "after": "On the post with the bell hangs a hat, and it is yours. The kibble stands at the top, with a lamp in it, in case somebody should come up in the dark.",
+     "heard": "You've got *old*, I thought, when I saw you coming. Then you took your hat off, and you weren't. My husband says it's only a hat. But he said good evening to you as one does to one's elders, I saw him, and he was quite put out about it afterwards."
+    },
+    "other": {
+     "title": "So that it is there",
+     "stays": "down",
+     "text": "You take yours off, fix the stump of candle on the brim, and lay it in the kibble; and the old one you hang on the bell post, where it may have its rest. Somebody will be needing a hat down there, and it will be a good one, you have had it for years. You let it down, gently. Three strokes, two, and one: you do not need the board for it any longer. The rope stands still. Then, a good way under you, somebody puts on a hat and pulls it straight with two fingers, and you feel it, quite plainly, on both your ears. \"Ah,\" says the voice. It sounds younger than you had thought. You go home bareheaded, and it begins to rain, and you stay dry.",
+     "win": {
+      "item": "note_to_self",
+      "count": 1,
+      "boon": "true_answer",
+      "boon_days": 8
+     },
+     "after": "On the post with the bell hangs an old hat with wax on its brim, and if the sun is on it one may see that it has earned its rest. The rope goes down between the boards, and is taut.",
+     "heard": "I said good morning to you up at the mine, and you said it *before* I did. No, you, in that hat with the candle! You went in as if you lived there. And then I come down the hill and here you are, with nothing on your head. I'm going to sit down for a bit."
+    }
+   }
+  }
+ ],
+ "items": {
+  "rubbed_slate": {
+   "name": "a slate with nothing on it",
+   "desc": "Forty years of fives have been rubbed off it with a sleeve. One can still feel them.",
+   "value": 14
+  },
+  "first_shift_candle": {
+   "name": "a first shift's candle",
+   "desc": "What they give a new boy at the windlass. One does not burn it.",
+   "value": 8
+  },
+  "pony_plate": {
+   "name": "a brass plate that says MAJOR",
+   "desc": "From a halter that is no longer needed. He held still for the screw.",
+   "value": 12
+  },
+  "pony_oats": {
+   "name": "a handful of oats from below",
+   "desc": "Forty years old, and dry. He left them in the sling, for the trouble.",
+   "value": 7
+  },
+  "worn_in_hat": {
+   "name": "your own hat, some years from now",
+   "desc": "Mended twice, by you. It knows where the beams are.",
+   "value": 18
+  },
+  "note_to_self": {
+   "name": "a note in your own hand",
+   "desc": "\"Third gallery on the left, never the right.\" You have not written it yet.",
+   "value": 9
+  }
+ }
+}

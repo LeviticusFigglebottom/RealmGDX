@@ -1034,7 +1034,13 @@
   "game_box_key": {"name": "Small key to a games box", "desc": "The box is in the barrow, and will be wanted there."},
   "losers_ring": {"name": "Loser's ring", "desc": "One got it for losing, so that one came back. It has never been given away before."},
   "rush_crown": {"name": "Crown of rushes", "desc": "Still green. Her country goes as far as the brook."},
-  "warm_knucklebone": {"name": "Warm knucklebone", "desc": "For throwing up and catching. It does not get cold."}
+  "warm_knucklebone": {"name": "Warm knucklebone", "desc": "For throwing up and catching. It does not get cold."},
+  "first_shift_candle": {"name": "First shift's candle", "desc": "What they give a new boy at the windlass. One does not burn it."},
+  "note_to_self": {"name": "Note in your own hand", "desc": "\"Third gallery on the left, never the right.\" You have not written it yet."},
+  "pony_oats": {"name": "Handful of oats from below", "desc": "Forty years old, and dry. He left them in the sling, for the trouble."},
+  "pony_plate": {"name": "Brass plate that says MAJOR", "desc": "From a halter that is no longer needed. He held still for the screw."},
+  "rubbed_slate": {"name": "Slate with nothing on it", "desc": "Forty years of fives have been rubbed off it with a sleeve. One can still feel them."},
+  "worn_in_hat": {"name": "Your own hat, some years from now", "desc": "Mended twice, by you. It knows where the beams are."}
  },
  "instance_grammar": {
   "victim_belongings": [
