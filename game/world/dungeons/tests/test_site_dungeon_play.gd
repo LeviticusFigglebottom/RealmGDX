@@ -191,6 +191,21 @@ static func _show_link(b: Dictionary, p: Dictionary, on: int, l: Dictionary, w: 
 	print("  SHUT the room in the plan: %s" % str(((p.levels[on] as Dictionary).rooms as Dictionary).get(String(l.from_room), {})).left(1500))
 	print("  SHUT with every door open: %s" % str(SiteDungeonWalk.lint(b, p, on).violations))
 	print("  SHUT its steps: %s" % str((b.get("stair_links", []) as Array).filter(func(st: Dictionary) -> bool: return str(st.id).contains(String(l.id)))))
+	var vol: Variant = b.get("volume")
+	var o: Vector3i = b.origin
+	var names: Array = (b.pal as Object).get("_entries") if b.get("pal") is Object else []
+	for cut: int in [0, 6, -6]:
+		var key := {}
+		print("  SHUT cut along x at z %+d from the foot (top row: %d over it; . air, a letter a stuff):" % [cut, 30])
+		for y in range(at.y + 30, at.y - 4, -1):
+			var row := ""
+			for x in range(at.x - 44, at.x + 16):
+				var v := int((vol as Object).call(&"get_voxel", x - o.x, y - o.y, at.z + cut - o.z))
+				if v != 0 and not key.has(v):
+					key[v] = char(65 + key.size() % 58)
+				row += "." if v == 0 else String(key[v])
+			print("  SHUT %4d %s" % [y, row])
+		print("  SHUT stuffs %s" % str(key.keys().map(func(v: int) -> String: return "%s %s" % [key[v], str(names[v]).left(60) if v < names.size() else str(v)])))
 	print("  SHUT the walk reached %d cells of the room; built keys %s" % [int((w.reached_rooms as Dictionary).get(String(l.from_room), 0)), str(b.keys())])
 
 
