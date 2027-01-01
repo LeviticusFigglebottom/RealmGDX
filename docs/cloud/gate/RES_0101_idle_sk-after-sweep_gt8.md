@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 1 to come, 22:42 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (FINAL, 22:44 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -27,6 +27,7 @@
 | test_n_healer_e2e | PASS | 0 | 174 | 0 | 0 |
 | test_n_horse_e2e | PASS | 0 | 376 | 0 | 1 |
 | test_n_horse_market_e2e | PASS | 0 | 313 | 0 | 1 |
+| test_n_mixed_week_e2e | guard | 124 | 2700 | 0 | 0 |
 | test_n_orders_e2e | PASS | 0 | 299 | 0 | 1 |
 | test_n_share_e2e | PASS | 0 | 498 | 0 | 1 |
 | test_n_wading_e2e | **FAIL** | 1 | 170 | 0 | 0 |
@@ -194,6 +195,19 @@ test_n_horse_e2e: 13 passed, 0 failed
 **test_n_horse_market_e2e** (rc=0, 313 s)
 ```
 N_HORSE_MARKET_E2E_SUMMARY: passed=5 failed=0
+```
+
+**test_n_mixed_week_e2e** (rc=124, 2700 s)
+```
+(tail)
+region settlement hamlet_3 "Beloias" at (280, -720): fish, strand round well_square, 26 buildings, fjordfolk, fen
+  day 1: worked 7.0-17.2 h, at the buyer 17.9 h, earned 118, purse 138 -> 43, carried on {  }, glut { "meat_fish": 3600, "stone": 4800 }, hunger 14 thirst 30 fatigue 0
+      the hunter's leave (12)
+  day 2: worked 7.0-12.1 h, at the buyer 12.7 h, earned 38, purse 43 -> 55, carried on {  }, glut { "meat_fish": 5000, "stone": 3840 }, hunger 58 thirst 40 fatigue 0
+  day 3: worked 7.0-18.0 h, at the buyer 18.6 h, earned 56, purse 55 -> 82, carried on {  }, glut { "meat_fish": 5000, "stone": 5000 }, hunger 15 thirst 20 fatigue 0
+  day 4: worked 7.0-18.8 h, at the buyer 19.5 h, earned 91, purse 82 -> 106, carried on {  }, glut { "meat_fish": 5000, "stone": 4000 }, hunger 14 thirst 18 fatigue 0
+  day 5: worked 7.0-18.1 h, at the buyer 18.8 h, earned 58, purse 106 -> 142, carried on {  }, glut { "meat_fish": 5000, "stone": 5000 }, hunger 15 thirst 16 fatigue 0
+  day 6: worked 7.0-18.1 h, at the buyer 18.8 h, earned 91, purse 142 -> 211, carried on {  }, glut { "meat_fish": 5000, "stone": 4000 }, hunger 15 thirst 16 fatigue 0
 ```
 
 **test_n_orders_e2e** (rc=0, 299 s)
