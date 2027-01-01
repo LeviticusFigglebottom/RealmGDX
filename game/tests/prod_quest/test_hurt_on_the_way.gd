@@ -4,10 +4,11 @@ extends SceneTree
 ##   HU2  the compass leads there too
 ##   HU3  Maud, or Captain Torwald, says it to his face, one of them and once
 ##   HU4  mended, the aim is the line's own again; and sound, he hears nothing of it
+##   HU5  the moment he is well the aim's place says so, for some seconds
 ##   EA1  who looks for the boy and asks Maud how one might earn the mare gets her on loan, with the reason; the stable's card has no such row
 ##   EA2  who has rid her of the crag's men gets her for good, with the reason; who has done nothing hears what it takes
-##   RR1  where the word to rein in at the outlaws' camp comes, he can get off his horse: from every side a rider comes by
-##   P    planted: with the hurt man's rule off HU1 is red
+##   RR1  where the word to rein in at the outlaws' camp comes, he can get off his horse, from every side: beside her, or she takes the few steps
+##   RR2  after which she stands
 ##   godot --headless --path game --script res://tests/prod_quest/test_hurt_on_the_way.gd
 
 const LineT := preload("res://quests/orientation/orientation_line.gd")
@@ -76,6 +77,7 @@ func _run() -> void:
 	for sid: String in ["crag", "barrow"]:
 		LineAt.put(l, s, sid, o)
 		await _health(1.0)
+		await _frames(660)                                   # the words "you are well again" have had their time (HU5)
 		var own := l.aim(s, posmod(ValleyOrientation.visible_minute(v), 1440))
 		_ok("HU4", o.goal_line() == own and due.call(ValleyMounts.MASTER_KEY) != "wilkin_hurt_maud", "sound, at '%s' he is sent on" % own, o.goal_line())
 		await _health(0.17)
@@ -98,6 +100,8 @@ func _run() -> void:
 	await _health(0.5)
 	_ok("HU4", o.badly_hurt(), "half mended he is not sent on yet", o.goal_line())
 	await _health(0.7)
+	_ok("HU5", o.goal_line() == WilkinLine.words("aim.well", {"aim": l.aim(s, posmod(ValleyOrientation.visible_minute(v), 1440))}), "the aim's place says once that he is well: '%s'" % o.goal_line(), "")
+	await _frames(660)
 	_ok("HU4", not o.badly_hurt() and o.goal_line() == l.aim(s, posmod(ValleyOrientation.visible_minute(v), 1440)), "mended, the aim is the line's own", o.goal_line())
 
 	# KN: what the card at the king's fall says of the way on
@@ -138,30 +142,59 @@ func _rein_room(mo: ValleyMounts) -> void:
 	var hb := mo.body(s, "bramble")
 	var why := {}
 	var bare: Array = []
+	var tight: Array = []
 	for k in 16:
 		var a := TAU * k / 16.0
 		var out := Vector3(sin(a), 0.0, cos(a))
 		await _stand(Vector2(camp.x + out.x * 45.0, camp.z + out.z * 45.0))
 		var row := ""
+		var heads := -out
 		for m in range(30, 72, 3):
 			var c := camp + out * float(m)
 			c.y = float(mo.terrain.ground_y(c.x, c.z))
 			var room := mo._spot_by(hb, c, -out, Vector3(-out.z, 0.0, out.x)) != Vector3.INF
 			row += "o" if room else "x"
 			if not room:
+				tight.append([c, heads])
 				for w: String in mo.refused:
 					why[w.get_slice("m ", w.get_slice_count("m ") - 1)] = int(why.get(w.get_slice("m ", w.get_slice_count("m ") - 1), 0)) + 1
 		print("  INFO %3d degrees, 30 to 69 m from the wagon: %s" % [roundi(rad_to_deg(a)), row])
 		if row.count("x") > 0:
 			bare.append([roundi(rad_to_deg(a)), row])
-	_ok("RR1", bare.is_empty(), "from sixteen sides there is room to get off wherever the word can come", [bare, why])
+	print("  INFO without room beside her: ", bare, why)
 	# The way straight from the stable: here the mare stood after the word, on the side of the hill, and he could not get off.
 	await _stand(Vector2(-18.2, 119.7))
-	var tight := 0
 	for x in 7:
 		for z in 7:
 			var c := Vector3(-21.2 + x, 0.0, 116.7 + z)
 			c.y = float(mo.terrain.ground_y(c.x, c.z))
 			var f := Vector3(sin(-0.42), 0.0, cos(-0.42))
-			tight += int(mo._spot_by(hb, c, f, Vector3(-f.z, 0.0, f.x)) == Vector3.INF)
-	_ok("RR2", tight == 0, "nor on the hillside by the stable's straight way, seven paces by seven", [tight, mo.refused])
+			if mo._spot_by(hb, c, f, Vector3(-f.z, 0.0, f.x)) == Vector3.INF:
+				tight.append([c, f])
+	# Where there is none beside her she takes the few steps by herself, and he gets off there.
+	var kept_up: Array = []
+	for t: Array in tight:
+		var c: Vector3 = t[0]
+		await _stand(Vector2(c.x + 1.5, c.z))
+		hb.place(c, atan2((t[1] as Vector3).x, (t[1] as Vector3).z))
+		mo.mount(s, "bramble")
+		for _i in 240:
+			await physics_frame
+			if v.player_actor.anim.getting_on == null and mo.is_mounted(s):
+				break
+		hb.place(c, atan2((t[1] as Vector3).x, (t[1] as Vector3).z))
+		var got := mo.dismount(s)
+		var n := 0
+		while mo.is_mounted(s) and n < 480:
+			await physics_frame
+			n += 1
+		var went := Vector2(hb.global_position.x - c.x, hb.global_position.z - c.z).length()
+		print("  INFO tight at %s: %s, off after %d steps of the clock, %.1f m on" % [c, got, n, went])
+		if mo.is_mounted(s) or went > 6.0:
+			kept_up.append([c, got, went])
+			mo.dismount(s, true)
+		await _frames(150)
+	_ok("RR1", not tight.is_empty() and kept_up.is_empty(), "at the %d places of 273 with no room beside her he gets off all the same" % tight.size(), kept_up)
+	var rest := hb.global_position
+	await _frames(120)
+	_ok("RR2", hb.global_position.distance_to(rest) < 0.1, "and she stands where he got off, and walks no further", hb.global_position.distance_to(rest))

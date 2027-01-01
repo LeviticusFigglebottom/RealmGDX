@@ -103,10 +103,12 @@ func _go() -> void:
 		await _shot("way_%d" % shot)
 	p.stop_on_word = ""
 	await _shot("rein_in")
-	Input.action_press(&"move_forward")          # a second to read it, still riding on
+	Input.action_press(&"move_forward")          # a second to read it, still riding on, and the key at full pace
+	Input.action_press(&"sprint")
 	await p.frames(60)
-	Input.action_release(&"move_forward")
 	await p.key("E")
+	Input.action_release(&"sprint")
+	Input.action_release(&"move_forward")
 	await _until("Bramble stands", func() -> bool: return absf((mo.bodies[0]["bramble"] as HorseBody).speed) < 0.2, 8.0)
 	await p.frames(60)
 	var stands_m: float = nearest.call()

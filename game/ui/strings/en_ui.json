@@ -10460,6 +10460,7 @@
     "quest.wilkin.aim.clear": "Make the way out safe for Wilkin.",
     "quest.wilkin.aim.hurt": "You are badly hurt. Go to {healer} for a bandage, or sleep at the Sunken Flagon.",
     "quest.wilkin.aim.hurt_bed": "You are badly hurt. Sleep at the Sunken Flagon before you go on.",
+    "quest.wilkin.aim.well": "You are well again. {aim}",
     "quest.wilkin.name_healer": "The healer",
     "quest.wilkin.aim.home": "Go back to Marta at the Sunken Flagon.",
     "quest.wilkin.aim.none": "You are not looking for him.",

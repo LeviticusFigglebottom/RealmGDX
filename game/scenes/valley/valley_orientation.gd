@@ -372,6 +372,8 @@ func tick(dt: float) -> void:
 		l.settle_old(slot)
 	_apply_journey_road(l)
 	_word_for_the_barrow()
+	if _well_s > 0.0 and not bool(host.call(&"_is_any_modal_open")):
+		_well_s -= dt
 	_poll_facts()
 	var vm := visible_minute(host)
 	if vm != _objective_min:              # the aim's words follow the hour, in the journal too
@@ -716,7 +718,9 @@ const HURT_BELOW := 0.35               # the character page says "badly hurt" fr
 const HURT_UNTIL := 0.6                # ... and he is sent on again from here
 const HURT_SCENES: Array[String] = ["wilkin_hurt_maud", "wilkin_hurt_torwald"]
 const TORWALD := "torwald_reed"
+const WELL_S := 8.0                    # so long the aim's place says that he is well again, once nothing covers it
 var _hurt := false
+var _well_s := 0.0
 
 
 ## Is he too badly hurt to be sent on to the crag or into the barrow? Not in a fight, and not below the ground: there he sees to himself.
@@ -730,8 +734,10 @@ func _see_hurt(l: OrientationLine) -> void:
 		_hurt = false
 		return
 	var share := pa.hp / maxf(1.0, pa.max_hp)
+	var was := _hurt
 	_hurt = l.is_open(slot) and l.current_step_id(slot) in ["crag", "barrow", "clear"] and share < (HURT_UNTIL if _hurt else HURT_BELOW) \
 		and ValleyWorld.dungeon_slot_at(pa.global_position) < 0 and (_hurt or not bool(host.call(&"is_in_fight")))   # theme-lint: ok (ids of the line's steps)
+	_well_s = 0.0 if _hurt else WELL_S if was and share >= HURT_UNTIL else _well_s
 
 
 ## Who binds wounds in this town: "Matron Edyth", or whoever has come after her; "" when nobody has.
@@ -1284,7 +1290,8 @@ func goal_line() -> String:
 	if _hurt:
 		var h := healer()
 		return WilkinLine.words("aim.hurt", {"healer": h}) if h != "" else WilkinLine.words("aim.hurt_bed")
-	return _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))
+	var aim := _walked_names(l.aim(slot, posmod(visible_minute(host), 1440)))
+	return WilkinLine.words("aim.well", {"aim": aim}) if _well_s > 0.0 and aim != "" else aim
 
 
 func _in_the_hall() -> bool:
