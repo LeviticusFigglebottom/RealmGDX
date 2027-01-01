@@ -192,9 +192,8 @@ func tick(p_lv: Node, dt: float) -> void:
 			_draw_herds(m, dt, at)
 	if carried.has("what"):                                  # (his kind tends it on the road: carry(pm, lv, dt))
 		script_of(String(carried.get("kind", "wayshrine"))).call(&"carry", self, p_lv, dt)
-	elif is_instance_valid(_hand):
-		_hand.queue_free()
-		_hand = null
+	else:
+		_empty_hands()
 
 
 func _look(p_lv: Node, at: Vector3) -> void:
@@ -585,6 +584,51 @@ func hand_light(p_lv: Node, k: float) -> void:
 		_hand.add_child(fl)
 		_hand.position = Vector3(0.18, 1.15, -0.42)
 	_hand.light_energy = 1.5 * k * (0.9 + 0.1 * sin(float(Time.get_ticks_msec()) * 0.013))
+
+
+var _held: Node3D = null                 # what he carries the light in, when it is more than his hands
+var _other: Node3D = null                # a second light that goes along with him
+
+func hold(p_lv: Node, n: Node3D) -> void:
+	_empty_hands()
+	_held = n
+	(p_lv.get(&"player_actor") as Node3D).add_child(n)
+
+
+## Where he has it this frame: before him, a little to the right, the flame `flame_y` over its foot; or it comes along behind him by itself.
+func held_at(p_lv: Node, behind: bool, flame_y: float) -> void:
+	var p := (p_lv.get(&"player_actor") as Node3D).global_position
+	var f := pl.facing(p_lv)
+	f = f if f.length() > 0.5 else Vector3.BACK
+	var at := p + f * 0.62 + f.cross(Vector3.UP) * 0.24 + Vector3(0.0, 0.98, 0.0) if not behind else p - f * 1.5 + Vector3(0.0, 0.1, 0.0)
+	if is_instance_valid(_held):
+		_held.global_transform = Transform3D(Basis(Vector3.UP, atan2(f.x, f.z)), at)
+	if is_instance_valid(_hand):
+		_hand.global_position = at + Vector3(0.0, flame_y, 0.0)
+
+
+## Another light beside his own, in the world at `p`, while he carries one.
+func other_light(p_lv: Node, p: Vector3) -> void:
+	if not is_instance_valid(_other):
+		_other = OmniLight3D.new()
+		_other.name = "OtherLight"
+		(_other as OmniLight3D).shadow_enabled = false
+		(_other as OmniLight3D).omni_range = 6.0
+		(_other as OmniLight3D).light_color = _hand.light_color
+		pl.bodies.add_child(_other)
+		var fl := VoxelFlame.new()
+		fl.size = 0.3
+		_other.add_child(fl)
+	_other.global_position = p
+
+
+func _empty_hands() -> void:
+	for n: Variant in [_hand, _held, _other]:
+		if is_instance_valid(n):
+			(n as Node).queue_free()
+	_hand = null
+	_held = null
+	_other = null
 
 
 # ------------------------------------------------------------------ sounds, shapes
