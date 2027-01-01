@@ -1638,3 +1638,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 08:03 UTC: GT3 takes 0101_075344_perf-looks (both), 0101_075937_creatures-p4 (test_old_lairs) and, behind all else, what was free of 0101_075000_mq-ledger.
 - 2027-01-01 08:06 UTC: QA, Z's tip a4116080da: **test_troll_signs red in TS4 alone** ("The roof over it comes loose!" stands 0.03 s), once more follows; test_town_voices_live runs. INTERFACE: test_sk_magic_binding GREEN.
 - 2027-01-01 08:13 UTC: heartbeat (running: 0101_080002_talktip-p4_gt3 test_town_voices_live, 0101_080002_talktip-p4_gt3 test_life_thief_country; 9 waiting)
+- 2027-01-01 08:15 UTC: GT3 takes of 0101_075222_people-p5-a (a5ad306e): test_talk_stays test_hamlet_book. Results in RES_0101_075222_people-p5-a_gt3.md.
