@@ -568,3 +568,4 @@ GT7 only runs tests. It holds no game code: every finding is in `docs/cloud/gate
 - heartbeat 2027-01-01 16:46 UTC. idle_0101_witness_gt7: 1 green, 0 red, 1 to go
 - heartbeat 2027-01-01 17:02 UTC. queue empty
 - heartbeat 2027-01-01 17:17 UTC. queue empty
+- heartbeat 2027-01-01 17:33 UTC. 0101_idle_z-2b_gt7: 11 green, 0 red, 11 to go
