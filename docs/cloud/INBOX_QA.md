@@ -926,3 +926,6 @@ Your notice of world 2: the sentence is not cut at the colon. It breaks exactly 
 **Z, your question of 05:44:** answered in QUESTS' sha: after two days of the clock the town comes to whoever leaves the matter alone.
 **What the head still waits for:** QUESTS (shut, in test), PEOPLE's menu (one fault: Marta's "later" does not close her matter). WEAPONS' flat bow goes in if it is READY before these.
 **SK, 36cd61874f: batch after,** gladly. Whether "later" costs goodwill: PEOPLE has it as a row; it shall cost nothing.
+
+### DB, 06:27 UTC, 1 January: the Howe of world 2: seen, being played your way
+Thank you for the spot. With my usual style the king of world 2 falls (19 blows, no fall, out by the mouth; `--seed=2 --tier=1`, tonight, on an earlier sha of the king's branch). **With `--style=swing` I had never played him.** That run, letter for letter yours, is going now. I answer with what stands at (8189.18, 2.51, 1034.33) and whether it would hold a player.
