@@ -44,7 +44,8 @@ static func _not_for(s: ValleySession, slot: int, id: String, never: Array, call
 
 ## What the notice says, told by somebody: first what it is about (`matter`), where the paper itself speaks of it as "it".
 static func offer_of(n: Dictionary) -> String:
-	return ("%s %s" % [String(n.get("matter", "")), String(n["offer"])]).strip_edges()
+	var what := String(n.get("matter", "")).strip_edges()
+	return String(n["offer"]) if what == "" or String(n["offer"]).contains(what) else "%s %s" % [what, n["offer"]]
 
 
 ## The day's work of one who serves, still to be asked for: {} for everybody else, and once it is done or in hand.
