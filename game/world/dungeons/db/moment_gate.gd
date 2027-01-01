@@ -29,6 +29,7 @@ static func deal(plan: Dictionary, play: int) -> Dictionary:
 	var P: Dictionary = (R.plays as Array)[play % (R.plays as Array).size()]
 	var boss := String(((plan.mission as Dictionary).get("boss", {}) as Dictionary).get("room", ""))
 	var busy := {boss: true}
+	busy.merge(riddle_rooms(plan))
 	var posts := SitePosts.of(plan)
 	for x: Dictionary in (posts.price as Array) + (posts.rests as Array) + (posts.held as Array):
 		busy[String(x.room)] = true
