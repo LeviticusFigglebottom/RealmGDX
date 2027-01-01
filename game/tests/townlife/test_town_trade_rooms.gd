@@ -25,6 +25,7 @@ var tl: TownLife
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
+	LJ.FD.rooms = RoomsSwitch.NEW_JOURNEYS      # what a New Journey of today gets
 	_run.call_deferred()
 
 
