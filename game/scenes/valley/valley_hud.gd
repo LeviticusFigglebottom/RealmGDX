@@ -1016,6 +1016,13 @@ func say_over(at: Callable, who: String, text: String) -> void:
 	_update_said(0.0)
 
 
+## The word over the head of who cried `cry` ("Orin: Guards!") goes: he is dead.
+func hush_over(cry: String) -> void:
+	for d: Dictionary in _said_over.duplicate():
+		if cry.begins_with(String(d["who"]) + ": "):
+			_drop_said(d)
+
+
 func _drop_said(d: Dictionary) -> void:
 	(d["lbl"] as Control).queue_free()
 	_said_over.erase(d)
