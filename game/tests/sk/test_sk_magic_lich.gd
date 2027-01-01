@@ -122,6 +122,9 @@ func _run() -> void:
 	var there := false
 	if live != null:
 		there = await w.into_room(room, 40, func() -> bool: return live.engaged)
+		if not there and not live.engaged:
+			there = await w.round_by_the_lock(want, room, func() -> bool: return live.engaged)
+			live = w.sd().state(w.slot_here()).get("boss", live) as DbBossLive
 		var t0 := Time.get_ticks_msec()
 		while not live.engaged and Time.get_ticks_msec() - t0 < 4000:
 			await process_frame

@@ -274,6 +274,23 @@ func into_room(room: String, max_steps := 40, stop := Callable()) -> bool:
 	return sd().room_at(slot_here(), here()) == room
 
 
+## The room's own way in may start a level higher: its lock stands there and the key to it hangs down here (the Crooked Pinnacle, DB, 1 January).
+## With the key in hand back up, whatever opens there opened, and down by another stair than the one he came by.
+func round_by_the_lock(want: int, room: String, stop := Callable()) -> bool:
+	var came := String(how.get("last", ""))
+	if not await down_to(want - 1):
+		return false
+	var done := {}
+	for _s in 14:
+		if not await _one_step(-1, "", done):
+			break
+	done[came] = true
+	for _s in 20:
+		if level() == want or not await _one_step(want, "", done):
+			break
+	return level() == want and await into_room(room, 40, stop)
+
+
 ## One leg: to the stair down (or the room) when the floor leads there; else to the nearest thing that may open the way.
 func _one_step(want: int, room: String, done: Dictionary, stop := Callable()) -> bool:
 	var slot := slot_here()
@@ -301,6 +318,7 @@ func _one_step(want: int, room: String, done: Dictionary, stop := Callable()) ->
 				done["link:%d:%s" % [lv0, id]] = true
 			else:
 				how.stairs += 1
+				how["last"] = "link:%d:%s" % [lv0, id]
 			return true
 	elif room != "":
 		var pts := _back(on_foot, sd()._stand_world(slot, (built.rooms[room] as Dictionary).centre as Vector3i), 2.5)
