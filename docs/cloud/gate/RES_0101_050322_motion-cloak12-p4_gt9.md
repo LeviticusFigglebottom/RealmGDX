@@ -4,6 +4,10 @@
 
 **Taken by GT9, 05:07 UTC: test_cloak_rider, test_cloak_under_board, test_every_script_loads, test_gear_on_back, test_roll_cloak, test_shoulder_closed.** What is not named here is free.
 
+**test_cloak_rider and test_roll_cloak are green.** The rider has the new cloak now (on 8977da1c he still had the figures of cloak4).
+
+**test_cloak_under_board:** better at the walk (against 8977da1c); what is left is mostly the roll. In all red rolls but two the line says "the board gave 0.00 to 0.00 rad": there the shield does not turn with the cloth at all, and the figures of heater and kite are the same as on 8977da1c to the millimetre. So the new give does not act in a roll. Every line is quoted below.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_cloak_rider [--fixed-fps 60] | 91a5118e | pass | 42 | 3.4 | 0 |
