@@ -243,16 +243,16 @@ static func _back(ix: PackedInt32Array, at: PackedVector3Array) -> int:
 ## The cells of the pool's bank, a metre and a half over and under the water, that keep their own level beside a lower one.
 static func _stairs(f: VoxelTerrainField) -> Array:
 	var out: Array = []
-	for cj in range(int(-165.0 * F.INV_CELL), int(-150.0 * F.INV_CELL)):
-		for ci in range(int(-104.0 * F.INV_CELL), int(-64.0 * F.INV_CELL)):
+	for cj in range(int((-165.0 - f.z0) * F.INV_CELL), int((-150.0 - f.z0) * F.INV_CELL)):
+		for ci in range(int((-104.0 - f.x0) * F.INV_CELL), int((-64.0 - f.x0) * F.INV_CELL)):
 			if f.cell_r(ci, cj) != F.LIES_STEPPED:
 				continue
 			var h := f.cell_h(ci, cj) * F.CELL
-			if absf(h - f.water_level) > 1.5 or f.road_edge_at((ci + 0.5) * F.CELL, (cj + 0.5) * F.CELL) < 0.9:
+			if absf(h - f.water_level) > 1.5 or f.road_edge_at(f.x0 + (ci + 0.5) * F.CELL, f.z0 + (cj + 0.5) * F.CELL) < 0.9:
 				continue
 			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				if f.cell_h(ci + o.x, cj + o.y) * F.CELL < h - 0.2:
-					out.append(Vector3((ci + 0.5) * F.CELL, snappedf(h - f.water_level, 0.01), (cj + 0.5) * F.CELL))
+					out.append(Vector3(f.x0 + (ci + 0.5) * F.CELL, snappedf(h - f.water_level, 0.01), f.z0 + (cj + 0.5) * F.CELL))
 					break
 	return out
 
@@ -368,9 +368,9 @@ func _run() -> void:
 	F.soft_pads = false
 	var hard := ValleyLandscapeBuilder.new()
 	hard.prepare(1)
+	var stairs_was := _stairs(hard.voxel_field)
 	F.soft_pads = true
 	var stairs := _stairs(f)
-	var stairs_was := _stairs(hard.voxel_field)
 	_ok(stairs.is_empty() and stairs_was.size() > 20, "FR10 %d cells of the pool's bank stand as steps with sides of raw earth %s; planted, as it was: %d %s" % [stairs.size(), stairs.slice(0, 12), stairs_was.size(), stairs_was.slice(0, 12)])
 	var sheet: Array = [[]]
 	lv.world.overworld._falls_task(sheet)
