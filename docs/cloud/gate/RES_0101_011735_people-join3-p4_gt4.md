@@ -1,8 +1,8 @@
-# Result 0101_011735_people-join3-p4_gt4 (part, 01:24 UTC, 4 to come)
+# Result 0101_011735_people-join3-p4_gt4 (part, 01:25 UTC, 4 to come)
 - branch: claude/prod-people-p4-join; run on c12d109c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 1
 
-**test_every_script_loads on c12d109c: one script of 4004 does not load: tests/playtest3/test_to_the_crag.gd:110, `var told := p.hud_prompt()`** (the type cannot be inferred). `var told: String = p.hud_prompt()` loads. The branch's tip e62a25980e still has the line, and it comes with the quests lane's test, so look whether claude/prod-quests-p4 has it too. No script of the game itself is among them.
+**test_every_script_loads on c12d109c: one script of 4004 does not load: tests/playtest3/test_to_the_crag.gd:110, `var told := p.hud_prompt()`** (the type cannot be inferred). `var told: String = p.hud_prompt()` loads. The branch's tip e62a25980e still has the line, and it comes with the quests lane's test: **claude/prod-quests-p4 has the same line at its tip (looked at 01:25 UTC), so its test_to_the_crag will not run either.** No script of the game itself is among them.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
