@@ -1,12 +1,14 @@
-# Result 0101_022200_t-player2-nights-p4_gt6 (FINAL, complete, by GT6)
+# Result 0101_022200_t-player2-nights-p4_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-t-as-player-p4 @ eb1142ca; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **4 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6: suites test_n_evening_e2e, test_n_family_e2e, 02:23 UTC. **What is not named here is free.**
 
 test_n_evening_e2e: green on eb1142ca.
 
 **test_n_family_e2e: 54 of 64 on eb1142ca; the ten reds are one: "standing in the bandit camp the player falls".** He stands by `_bandit_home` for 7200 frames and nobody kills him, so no heir, tax, notice or save of them follows. Everything before (courting, vows, dice, songs, the child) is green. Green before on fa7c85d3 and e7710a3f. Running now: the same with REALM_TEST_AS_BEFORE=1, and on fab4e31a (base).
+
+**03:10 UTC: test_n_family_e2e is 66 of 66 on fab4e31a (base), and here it is not the card of the first line: nothing stands open when he waits in the camp.** A probe of the camp alone (day 1, he stands by `_bandit_home`, no weapon drawn): the three men see him and come on both trees; on fab4e31a he is down after some 1800 frames, on eb1142ca he still stands after 3600. So the crag's men kill a man who stands still much more slowly, or not at all. What their blows do to him is counted now, on both trees.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
