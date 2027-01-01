@@ -1434,6 +1434,8 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 			a[2] = clampf(goes, a[1] - UNDER_BOARD, a[1] + clampf(atan2(BOARD_THICK * S, maxf(foot, 0.0)), 0.0, UNDER_BOARD))
 			if astride and not saddle_dead and not is_nan(croup_y) and is_inside_tree():      # (the board stands on her, and the cloth goes out under it)
 				a[2] = maxf(a[2], _to_croup(a, lens, trunk * at, down, out, up))
+		if _pinned and not boarded and i == 2 and astride and not saddle_dead and not is_nan(croup_y) and is_inside_tree():
+			a[2] = maxf(a[2], _to_croup(a, lens, trunk * at, down, out, up))
 		if _rolled > 0.0:                                 # it lies along his back, and its lower half goes round under his seat with his thighs
 			a[i] = lerpf(a[i], back - cloak_rolls_in * [0.0, 0.5, 1.0][i], _rolled)
 	_cloak_want = Vector2(_reach(must, lens, 3) - rest_d.dot(out), _reach(must, lens, 1) - rest_d.dot(out) * joints[1])
@@ -2407,7 +2409,7 @@ func _swing_hung() -> void:
 		var up := clampf((floor_y - low) / maxf(t.basis.y.y, 0.5), 0.0, 0.6)
 		var laid := Transform3D(turned, base.origin)
 		if up > (SHORT if floor_y == HUNG_OFF_GROUND else SHORT_ASTRIDE) and (name == &"shield_back" or _is_bow(at)):           # he sits: a long board or a bow lies aslant behind him rather than over his head
-			var most := (SLANT if name == &"shield_back" else BOW_SLANT) * smoothstep(SHORT, 0.3, up)
+			var most := (SLANT if name == &"shield_back" else BOW_SLANT) * (smoothstep(SHORT, 0.3, up) if floor_y == HUNG_OFF_GROUND else smoothstep(SHORT_ASTRIDE, SHORT_ASTRIDE + 0.25, up))
 			base = _aslant(at, base, most)
 			laid = _aslant(at, laid, snappedf(most, 0.25))
 			low = INF
