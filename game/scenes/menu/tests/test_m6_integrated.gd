@@ -360,7 +360,7 @@ func _test_watch_and_spawn() -> void:
 	_check(not cards.is_empty(), "watch_event_cards_populated")
 	if not cards.is_empty():
 		var c0: Dictionary = cards[0]
-		_check(c0["postcard_image"] is Image and not (c0["postcard_image"] as Image).is_empty(), "watch_postcard_image_valid")
+		_check(c0["postcard_texture"] is Texture2D and (c0["postcard_texture"] as Texture2D).get_width() >= 640, "watch_postcard_image_valid")
 
 	# 3-preset story differentiation (same seed=1, 20 years)
 	var cmp := M6WatchMode.compare_presets(["old_empire", "dark_age", "free_cities"], 1, 20)

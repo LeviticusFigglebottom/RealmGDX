@@ -29,26 +29,7 @@ const PAGE_TITLES := {"look": "creator.creator.appearance", "lifepath": "creator
 const WINDOW_MAX := Vector2(1540, 840)
 const LEFT_W := 640.0
 const STAGE_NUMERALS := ["I", "II", "III", "IV", "V"]
-## A voxel postcard per lifepath option (M6WatchMode.render_voxel_postcard: biome, colour, tag, tier, fire).
-const OPTION_ART := {  # l10n: ok (names of the art, never shown)
-	"raised.farmstead": ["temperate plain", "#9a8a3a", "GROWTH", 1, false],
-	"raised.market_town": ["river lake", "#b0803a", "CHARTER", 3, false],
-	"raised.march_fort": ["pine upland", "#8a3a2e", "WAR", 2, false],
-	"raised.cloister": ["forest wood", "#c9b98a", "PEACE", 2, false],
-	"youth.drover": ["arid steppe", "#a07a40", "PEACE", 1, false],
-	"youth.poacher": ["forest wood", "#4a6a3a", "PEACE", 1, false],
-	"youth.apprentice": ["temperate plain", "#c06a2a", "GROWTH", 2, true],
-	"youth.scribe": ["river lake", "#5a6a8a", "CHARTER", 3, false],
-	"became.sellsword": ["temperate plain", "#a8402e", "WAR", 2, false],
-	"became.hunter": ["pine upland", "#5a8a4a", "PEACE", 1, false],
-	"became.hedge_witch": ["dark ash", "#5a7a6a", "PLAGUE", 1, false],
-	"became.smuggler": ["river lake", "#3f5a78", "CHARTER", 3, false],
-	"drive.debt": ["temperate plain", "#7a2a22", "CROWN", 3, false],
-	"drive.kin": ["temperate plain", "#8a9a4a", "GROWTH", 1, false],
-	"drive.vow": ["dark ash", "#5a5560", "PLAGUE", 1, false],
-	"drive.rival": ["arid steppe", "#b0803a", "WAR", 2, false],
-	"drive.heirloom": ["river lake", "#c9a24a", "CHARTER", 2, false],
-}
+const Pictures := preload("res://scenes/menu/menu_pictures.gd")
 ## Player words for skill ids (the summary reads as a page of a book, not a key list); the weapon families as the
 ## character screen names them, the magic skills by school as the discipline cards do.
 const SKILL_WORDS := {
@@ -799,15 +780,12 @@ func _build_lifepath() -> void:
 		h.add_theme_constant_override(&"separation", 12)
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(h)
-		var art: Array = OPTION_ART.get(oid, ["temperate plain", "#c9a24a", "PEACE", 2, false])  # l10n: ok (names of the art, never shown)
-		var img := M6WatchMode.render_voxel_postcard(String(art[0]), Color.html(String(art[1])), String(art[2]), int(art[3]), bool(art[4]), "creator_%s" % oid)
 		var pic := TextureRect.new()
 		pic.name = "Picture"
-		pic.texture = ImageTexture.create_from_image(img) if img != null else null
+		pic.texture = Pictures.of("life:" + oid)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		pic.custom_minimum_size = Vector2(120, 86)
+		pic.custom_minimum_size = Vector2(176, 99)
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_child(pic)
 		var v := VBoxContainer.new()

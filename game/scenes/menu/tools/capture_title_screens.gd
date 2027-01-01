@@ -79,7 +79,7 @@ func _run() -> void:
 	root.add_child(menu)
 	await create_timer(2.5).timeout
 	var bd: Control = menu.find_child("TitleBackdrop", true, false)
-	print("capture_title_screens: backdrop live=%s status=%s camera=%s" % [str(bd.get("live")), str(bd.get("status")), str(bd.get("camera_report"))])
+	print("capture_title_screens: backdrop live=%s status=%s" % [str(bd.get("live")), str(bd.get("status"))])
 
 	for res: Vector2i in res_list:
 		await _set_res(res)

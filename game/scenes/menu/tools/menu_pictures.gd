@@ -3,7 +3,7 @@ extends "res://world/region/tools/country_tour.gd"
 ## game's own light, people and weather, no HUD. What is taken stands in res://scenes/menu/pictures/pictures.json; run it again, world by
 ## world, when the looks change. In a window; the country's own switch must be on.
 ##   REALM_REGION=1 godot --path game --script res://scenes/menu/tools/menu_pictures.gd -- world=<preset> out=<dir> --saves-root=<dir>
-##     --prefs-dir=<dir> [ids=a,b]
+##     --prefs-dir=<dir> [ids=a,b] [list=<file>] [draft=1]   (another list; draft: small and without the nearness, to choose from)
 ##   survey=1 (headless is enough): writes <out>/survey_<preset>.json, every settlement (size, people, walls, water), place and land of that
 ##     world, to choose from.
 ## Each picture is drawn in a viewport of its own, twice as large as it is kept (PNG in <out>, <id>.png), and with it how near everything is
@@ -34,6 +34,8 @@ var _row := {}
 var _staged: Array[Node] = []
 var _world_of: ValleyWorld = null
 var _survey := false
+var _draft := false
+var _list := LIST
 
 
 func _run() -> void:
@@ -42,6 +44,10 @@ func _run() -> void:
 			_ids = a.trim_prefix("ids=").split(",", false)
 		elif a == "survey=1":
 			_survey = true
+		elif a == "draft=1":
+			_draft = true
+		elif a.begins_with("list="):
+			_list = a.trim_prefix("list=")
 	await super._run()
 
 
@@ -99,7 +105,7 @@ func _set_people() -> void:
 func _save(_name: String) -> void:
 	await _set_people()
 	var vp := SubViewport.new()
-	vp.size = KEPT * 2
+	vp.size = KEPT if _draft else KEPT * 2
 	vp.world_3d = root.world_3d
 	vp.msaa_3d = Viewport.MSAA_2X
 	vp.positional_shadow_atlas_size = root.positional_shadow_atlas_size
@@ -116,6 +122,11 @@ func _save(_name: String) -> void:
 	await _frames(12)                        # the light and the shadows of a new viewport settle
 	await RenderingServer.frame_post_draw
 	var img := vp.get_texture().get_image()
+	if _draft:
+		img.resize(KEPT.x / 2, KEPT.y / 2, Image.INTERPOLATE_LANCZOS)
+		img.save_jpg(_out.path_join(_shot_id + ".jpg"), 0.86)
+		_put_away(vp)
+		return
 	img.resize(KEPT.x, KEPT.y, Image.INTERPOLATE_LANCZOS)
 	img.save_png(_out.path_join(_shot_id + ".png"))
 	var plain := Environment.new()
@@ -140,6 +151,10 @@ func _save(_name: String) -> void:
 	near.resize(KEPT.x / 2, KEPT.y / 2, Image.INTERPOLATE_BILINEAR)
 	near.convert(Image.FORMAT_L8)
 	near.save_png(_out.path_join(_shot_id + "_near.png"))
+	_put_away(vp)
+
+
+func _put_away(vp: SubViewport) -> void:
 	vp.queue_free()
 	for n: Node in _staged:
 		n.queue_free()
@@ -153,7 +168,7 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 	if _survey:
 		_write_survey(d)
 		return []
-	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LIST))
+	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_list))
 	var out: Array = []
 	for r: Dictionary in doc["pictures"]:
 		if String(r["world"]) != _world or (not _ids.is_empty() and not _ids.has(String(r["id"]))):

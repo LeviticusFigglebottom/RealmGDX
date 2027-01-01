@@ -1,10 +1,9 @@
 extends SceneTree
 ## A volume is marked (VoxelCraft.mark_cover) once, by whoever owns it, and never by the tasks of a group that share it: the mark writes
-## the volume. VoxelCraft.mesh_of used to mark before every mesh, and the title's village is meshed in chunks by a group: eleven workers
+## the volume. VoxelCraft.mesh_of used to mark before every mesh, and the title's village was meshed in chunks by a group: eleven workers
 ## wrote one volume at once and the game closed with a broken heap on its way back to the title.
 ##   godot --headless --path game --script res://world/grammar/tests/test_one_mark.gd
-##   OM1 the title's backdrop marks its village once, outside any group
-##   OM2 its meshes are what marking before every chunk on ONE thread gave, array for array, and not what an unmarked village gives
+##   (OM1 and OM2 went with the title's own village: the title shows pictures taken in the game since 1 Jan.)
 ##   OM3 props grown side by side by a group's tasks: each volume is marked by its own task alone
 ##   OM4 whoever calls mesh_of has marked: a prop (as a mesh and as surfaces), the mill's wheel, a shutter's leaf
 ##   OM6 a palette is only read by whoever asks what a part is made of (VoxelPalette.made_of), settled or not; the craft's comes settled
@@ -12,7 +11,6 @@ extends SceneTree
 ##   OM5 planted: a group that marks the volume it shares, as the backdrop did, is red (one task at a time, so nothing breaks here)
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
-const Backdrop := preload("res://scenes/menu/title_backdrop.gd")
 const PROPS: Array[String] = ["market_stall", "roadside_well", "hunters_lean_to", "wayside_shrine", "crates", "bench", "cart_rest", "sign"]
 
 ## made_of as it was: the first who asks writes.
@@ -60,45 +58,16 @@ static func _shared(marks: Array) -> int:
 	return n
 
 
-static func _arrays(m: ArrayMesh) -> Array:
-	var out: Array = []
-	for s in (m.get_surface_count() if m != null else 0):
-		out.append([m.surface_get_name(s), m.surface_get_arrays(s)])
-	return out
-
-
-static func _chunks(size: Vector3i) -> Array[Rect2i]:
-	var out: Array[Rect2i] = []
-	for z in range(0, size.z, Backdrop.CHUNK):
-		for x in range(0, size.x, Backdrop.CHUNK):
-			out.append(Rect2i(x, z, mini(Backdrop.CHUNK, size.x - x), mini(Backdrop.CHUNK, size.z - z)))
-	return out
-
-
 func _initialize() -> void:
 	_run.call_deferred()
 
 
 func _run() -> void:
 	Craft.mark_watch = _seen
-	var bd := Backdrop.new()
-	bd.want_live = false
-	root.add_child(bd)
-	var live: bool = bd.build_live()
-	var marks := _take()
-	_ok(live, "OM1 the title's village is built (%s)" % bd.status)
-	_ok(marks.size() == 1 and int((marks[0] as Array)[1]) < 0, "OM1 it is marked once, outside any group: %d marks, from groups %s" % [marks.size(), str(marks.map(func(m: Array) -> int: return m[1]))])
-	if live and not marks.is_empty():
-		_same(bd, (marks[0] as Array)[0])
-	bd.teardown()
-	bd.queue_free()
-	marks = []
-	_take()
-
 	var craft := Craft.new()
 	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void: craft.build_prop(PROPS[i], i + 1), PROPS.size(), -1, true, "one mark: props")
 	WorkerThreadPool.wait_for_group_task_completion(grp)
-	marks = _take()
+	var marks := _take()
 	_ok(marks.size() >= PROPS.size() and _shared(marks) == 0, "OM3 %d props grown side by side: %d marks, %d volumes shared" % [PROPS.size(), marks.size(), _shared(marks)])
 
 	craft.build_prop("market_stall", 3)
@@ -145,24 +114,3 @@ func _once(what: String) -> void:
 	var marks := _take()
 	_ok(marks.size() == 1, "OM4 %s is marked once: %d" % [what, marks.size()])
 
-
-## The backdrop's meshes against the old order on this one thread (mark, mesh, mark, mesh ...) and against a village without marks.
-func _same(bd: Backdrop, vol: VoxelVolume) -> void:
-	var holder := bd.find_child("TitleBackdropVoxels", true, false)
-	var drawn: Array = holder.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D).map(func(n: MeshInstance3D) -> Array: return _arrays(n.mesh as ArrayMesh))
-	var bare := VoxelVolume.new()
-	bare.create(vol.get_size())
-	HamletPalette.new().apply_to(bare)
-	bare.set_data(vol.get_data())
-	var was: Array = []
-	var blind: Array = []
-	for cr in _chunks(vol.get_size()):
-		Craft.mark_cover(vol)
-		var m := Craft.mesh_of(vol, cr.position, cr.end, Backdrop.S, -bd._anchor)
-		if m != null and m.get_surface_count() > 0:
-			was.append(_arrays(m))
-		var b := Craft.mesh_of(bare, cr.position, cr.end, Backdrop.S, -bd._anchor)
-		if b != null and b.get_surface_count() > 0:
-			blind.append(_arrays(b))
-	_ok(drawn.size() > 1 and drawn == was, "OM2 %d meshes, the same as marked before every chunk (%d)" % [drawn.size(), was.size()])
-	_ok(drawn != blind, "OM2 and not the same as without marks: the snow rule is in them")

@@ -4,8 +4,9 @@ extends RefCounted
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PlayerWordsT := preload("res://ui/kit/player_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
+const Pictures := preload("res://scenes/menu/menu_pictures.gd")
 ## Integrated M6 Live Watch Mode Engine, Map Modes (Political/Terrain/Provinces), Event Cards with
-## `why()` Causal Trees & Procedural Voxel Postcards, and 3-Preset Story Differentiation Analyzer.
+## `why()` Causal Trees & pictures taken in the game, and 3-Preset Story Differentiation Analyzer.
 ## Built on canonical Step 0 `DataRoot`, `RealmRng`, `MenuFormat`, and live `Chronicle` DLL.
 
 const MAP_MODE_POLITICAL := 0
@@ -292,7 +293,6 @@ func collect_event_cards(min_importance := 0.45, major_only := true, max_cards :
 
 		var why_struct: Array = ch.why_events(eid)
 		var postcard_key := "%d:%s:%s:%d:%s" % [eid, biome, tag, tier, place_name]
-		var postcard_img := render_voxel_postcard(biome, realm_color, tag, tier, on_fire, postcard_key)
 
 		cards.append({
 			"id": eid,
@@ -313,153 +313,9 @@ func collect_event_cards(min_importance := 0.45, major_only := true, max_cards :
 			"why_lines": why_lines,
 			"why_prose": why_prose,
 			"why_events": why_struct,
-			"postcard_image": postcard_img,
-			"postcard_texture": ImageTexture.create_from_image(postcard_img),
+			"postcard_texture": Pictures.small(Pictures.nearest(biome, tag, tier, on_fire, postcard_key)),
 		})
 	return cards
-
-
-## Deterministically renders a stylized 96x64 voxel-style biome/settlement heraldic postcard `Image`.
-## Pure integer math + canonical `RealmRng` hashing (zero unseeded RNG).
-static func render_voxel_postcard(biome_name: String, realm_color: Color, tag: String, tier: int, on_fire: bool, seed_key: String) -> Image:
-	const W := 96
-	const H := 64
-	var img := Image.create_empty(W, H, false, Image.FORMAT_RGBA8)
-	var b_low := biome_name.to_lower()
-
-	var sky_top := Color("#29476b")
-	var sky_bot := Color("#6b92b5")
-	var hill_col := Color("#3d5c48")
-	var ground_col := Color("#537d46")
-	var roof_col := Color("#8a5832")
-	var wall_col := Color("#d8c8a8")
-
-	if b_low.find("pine") != -1 or b_low.find("upland") != -1 or b_low.find("taiga") != -1 or b_low.find("alpine") != -1 or b_low.find("cold") != -1:
-		sky_top = Color("#283c57")
-		sky_bot = Color("#7d9bb5")
-		hill_col = Color("#3b4f5e")
-		ground_col = Color("#466957")
-		roof_col = Color("#5a4a42")
-	elif b_low.find("forest") != -1 or b_low.find("wood") != -1:
-		sky_top = Color("#224056")
-		sky_bot = Color("#618b7e")
-		hill_col = Color("#274736")
-		ground_col = Color("#39633c")
-		roof_col = Color("#734c2c")
-	elif b_low.find("wet") != -1 or b_low.find("fen") != -1 or b_low.find("lake") != -1 or b_low.find("marsh") != -1 or b_low.find("river") != -1:
-		sky_top = Color("#2e4b59")
-		sky_bot = Color("#7fa2a8")
-		hill_col = Color("#3d5c5c")
-		ground_col = Color("#497062")
-		roof_col = Color("#695b3d")
-	elif b_low.find("desert") != -1 or b_low.find("arid") != -1 or b_low.find("steppe") != -1 or b_low.find("dry") != -1 or b_low.find("badland") != -1:
-		sky_top = Color("#385880")
-		sky_bot = Color("#d9ad73")
-		hill_col = Color("#9c6f44")
-		ground_col = Color("#bf925a")
-		roof_col = Color("#a86239")
-		wall_col = Color("#e8d5b3")
-	elif b_low.find("dark") != -1 or b_low.find("blight") != -1 or b_low.find("necro") != -1 or b_low.find("ash") != -1 or b_low.find("war") != -1:
-		sky_top = Color("#231c2e")
-		sky_bot = Color("#594054")
-		hill_col = Color("#362b38")
-		ground_col = Color("#473d40")
-		roof_col = Color("#42363c")
-		wall_col = Color("#9c928c")
-
-	if on_fire or tag == "FIRE" or tag == "BURNED" or tag == "SACK":
-		sky_top = sky_top.lerp(Color("#4d1d14"), 0.55)
-		sky_bot = sky_bot.lerp(Color("#d96b27"), 0.55)
-	elif tag == "WAR" or tag == "BATTLE" or tag == "CAPTURE" or tag == "RAID":
-		sky_top = sky_top.lerp(Color("#402124"), 0.45)
-		sky_bot = sky_bot.lerp(Color("#b55745"), 0.40)
-	elif tag == "MUTINY" or tag == "PLOT" or tag == "CRISIS" or tag == "GALLOWS":
-		sky_top = sky_top.lerp(Color("#2d1f47"), 0.45)
-		sky_bot = sky_bot.lerp(Color("#7a5599"), 0.35)
-	elif tag == "PLAGUE" or tag == "FAMINE" or tag == "DROUGHT":
-		sky_top = sky_top.lerp(Color("#3b3e29"), 0.45)
-		sky_bot = sky_bot.lerp(Color("#8c8754"), 0.40)
-	elif tag == "PEACE" or tag == "CROWN" or tag == "GROWTH" or tag == "CHARTER":
-		sky_bot = sky_bot.lerp(Color("#e8c87d"), 0.30)
-
-	# 1. Sky gradient (stepped 4px voxel bands)
-	for y in range(0, 42):
-		var band_t := float((y / 4) * 4) / 40.0
-		var col := sky_top.lerp(sky_bot, clampf(band_t, 0.0, 1.0))
-		for x in range(W):
-			img.set_pixel(x, y, col)
-
-	# 2. Stepped voxel hill ridge
-	var phase := MenuFormat.pick_index(seed_key + ":hill", 24)
-	for bx in range(0, W, 4):
-		var h_var := ((bx / 4 + phase) * 7) % 11
-		var ridge_y := 32 + absi(h_var - 5) * 2
-		for dx in range(4):
-			for y in range(ridge_y, 46):
-				img.set_pixel(bx + dx, y, hill_col if y > ridge_y else hill_col.lightened(0.14))
-
-	# 3. Foreground voxel ground terrace
-	for y in range(44, H):
-		var shade := ground_col if (y % 4 != 0) else ground_col.darkened(0.08)
-		for x in range(W):
-			var tex_bump := ((x / 4 + y / 4) % 3 == 0)
-			img.set_pixel(x, y, shade.lightened(0.05) if tex_bump else shade)
-
-	# 4a. Realm banner on its pole, behind the roofs (drawn first: in front, the pole cut the middle house in two)
-	var flag_x := 58
-	_fill_rect(img, flag_x, 10, 2, 36, Color("#3a2c20"))
-	_fill_rect(img, flag_x + 2, 10, 13, 8, realm_color.lightened(0.15))
-	_fill_rect(img, flag_x + 4, 12, 9, 4, Color("#f7ebd0"))
-
-	# 4. Voxel cottages / keep scaled by settlement tier
-	var n_blds := clampi(2 + tier, 2, 5)
-	for bi in range(n_blds):
-		var bw := 12 + (MenuFormat.pick_index("%s:bw:%d" % [seed_key, bi], 3) * 2)
-		var bh := 10 + (tier * 2 if bi == n_blds / 2 else MenuFormat.pick_index("%s:bh:%d" % [seed_key, bi], 6))
-		var bx := 14 + bi * (68 / maxi(1, n_blds))
-		bx = clampi(bx, 10, W - bw - 6)
-		var by := 48 - bh
-		_fill_rect(img, bx, by, bw, bh, wall_col)
-		_fill_rect(img, bx, by, 2, bh, Color("#4f3824"))
-		_fill_rect(img, bx + bw - 2, by, 2, bh, Color("#4f3824"))
-		_fill_rect(img, bx, by + bh - 2, bw, 2, Color("#5c554c"))
-		var roof_h := maxi(5, bw / 2)
-		for ry in range(roof_h):
-			var inset := ry
-			var rx0 := bx - 1 + inset
-			var rw := bw + 2 - inset * 2
-			if rw <= 0:
-				break
-			_fill_rect(img, rx0, by - 1 - ry, rw, 1, roof_col.lightened(0.10 if ry == roof_h - 1 else 0.0))
-		if bw >= 10 and bh >= 8:
-			_fill_rect(img, bx + bw / 2 - 2, by + 3, 3, 3, Color("#ffcf6e"))
-		if on_fire and (bi % 2 == 0):
-			_fill_rect(img, bx + 2, by - 4, 4, 5, Color("#ff6d24"))
-			_fill_rect(img, bx + 3, by - 7, 2, 4, Color("#ffe066"))
-
-	# 6. Top-left heraldic shield badge
-	_fill_rect(img, 4, 4, 14, 15, Color("#15120e"))
-	_fill_rect(img, 5, 5, 12, 13, realm_color)
-	_fill_rect(img, 5, 11, 12, 2, Color("#f3dfb4"))
-	_fill_rect(img, 10, 5, 2, 13, Color("#f3dfb4"))
-
-	# 7. Crisp 1px frame
-	var frame := Color("#4f402e")
-	for x in range(W):
-		img.set_pixel(x, 0, frame)
-		img.set_pixel(x, H - 1, frame)
-	for y in range(H):
-		img.set_pixel(0, y, frame)
-		img.set_pixel(W - 1, y, frame)
-	return img
-
-
-static func _fill_rect(img: Image, x0: int, y0: int, w: int, h: int, col: Color) -> void:
-	var iw := img.get_width()
-	var ih := img.get_height()
-	for y in range(maxi(0, y0), mini(ih, y0 + h)):
-		for x in range(maxi(0, x0), mini(iw, x0 + w)):
-			img.set_pixel(x, y, col)
 
 
 # ------------------------------------------------------------------ M6 3-Preset Story Differentiation Analyzer
@@ -1031,8 +887,7 @@ func _build_event_card_widget(card: Dictionary) -> PanelContainer:
 	tr.custom_minimum_size = Vector2(96, 64)
 	tr.size = Vector2(96, 64)
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	hb.add_child(tr)
 
 	var vb := VBoxContainer.new()

@@ -1,7 +1,7 @@
 {
   "doc": "voice_lint baseline (tools/voice_lint/voice_lint.py): findings per file and rule. It can only go down: run `shrink` after a fix. Written by the tool; do not edit by hand.",
-  "total": 299,
-  "by_rule": {"V01": 116, "V02": 92, "V03": 8, "V04": 79, "V05": 0, "V06": 4, "V07": 0},
+  "total": 298,
+  "by_rule": {"V01": 116, "V02": 91, "V03": 8, "V04": 79, "V05": 0, "V06": 4, "V07": 0},
   "files": {
     "data/l10n/ui_en.json": {"V01": 1},
     "data/themes/fantasy/dialogue/barks.json": {"V01": 1, "V04": 3},
@@ -34,7 +34,6 @@
     "game/quests/emergent/rumour_contract_engine.gd": {"V04": 3},
     "game/scenes/dungeon/procedural_dungeon_host.gd": {"V01": 4, "V02": 2},
     "game/scenes/menu/spawn_picker.gd": {"V02": 1},
-    "game/scenes/menu/title_backdrop.gd": {"V02": 1},
     "game/scenes/valley/valley_economy_binding.gd": {"V02": 1},
     "game/scenes/valley/valley_sim_command_router.gd": {"V02": 2},
     "game/scenes/valley/valley_world.gd": {"V02": 1},
@@ -89,7 +88,6 @@
     "game/quests/emergent/rumour_contract_engine.gd": {"V04:cp": 3},
     "game/scenes/dungeon/procedural_dungeon_host.gd": {"V01:BACKFACE COLLISION FALLNET AUDIT": 1, "V01:DUNGEON MECHANICS FALLNET AUDIT": 1, "V01:INTERACTIVE MECHANICS DUNG SAVE": 1, "V01:UISKIN DARK WCAG": 1, "V02:FallNet": 1, "V02:InputBinder": 1},
     "game/scenes/menu/spawn_picker.gd": {"V02:slot=%": 1},
-    "game/scenes/menu/title_backdrop.gd": {"V02:VoxelVolume": 1},
     "game/scenes/valley/valley_economy_binding.gd": {"V02:restore_into_dungeon": 1},
     "game/scenes/valley/valley_sim_command_router.gd": {"V02:civic_martial": 1, "V02:court_spectacle": 1},
     "game/scenes/valley/valley_world.gd": {"V02:kill_y": 1},

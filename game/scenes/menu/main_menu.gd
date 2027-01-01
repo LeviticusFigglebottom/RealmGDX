@@ -30,6 +30,7 @@ const SETTINGS_WINDOW_PATH := "res://ui/settings_window.gd"
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
 const TitleBackdropT := preload("res://scenes/menu/title_backdrop.gd")
+const Pictures := preload("res://scenes/menu/menu_pictures.gd")
 const TownNameT := preload("res://scenes/valley/town_name.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
@@ -92,14 +93,6 @@ const WINDOW_TOOLS := Vector2(640, 620)
 const WINDOW_SCRIM := 0.46
 
 ## The picture on each world card: biome words, banner colour, mood tag, settlement tier, burning.
-const PRESET_ART: Dictionary = {  # l10n: ok (names of the art, never shown)
-	"old_empire": ["temperate plain", "#c9a24a", "CROWN", 4, false],
-	"shattered_provinces": ["forest wood", "#a8402e", "WAR", 2, false],
-	"free_cities": ["river lake", "#3f78b0", "CHARTER", 4, false],
-	"frontier_colonies": ["pine upland", "#5a8a4a", "GROWTH", 1, false],
-	"daggerfall_classic": ["arid steppe", "#b0803a", "PEACE", 3, false],
-	"dark_age": ["dark ash", "#5a5560", "PLAGUE", 1, true],
-}
 ## One sentence per world card, said to a player (the preset files carry designer shorthand).
 const PRESET_SENTENCES: Dictionary = {
 	"old_empire": "menu.one_vast_realm_rules_from_sea",
@@ -1655,10 +1648,20 @@ func _on_settings_pref_changed(key: String, value: Variant) -> void:
 # UI Construction
 # ------------------------------------------------------------------------------
 
+## The preset of the newest journey, as its label names it ("Galormar (old_empire)"); "" when there is none.
+func _last_world() -> String:
+	var re := RegEx.create_from_string("\\(([a-z0-9_]+)\\)\\s*$")
+	var hit := re.search(String(latest_valid_save.get("label", "")).strip_edges())
+	var id := hit.get_string(1) if hit != null else ""
+	return id if schema_config != null and schema_config.preset_order.has(id) else ""
+
+
 func _raise_backdrop() -> void:
 	var backdrop: Control = TitleBackdropT.new()
 	backdrop.name = "TitleBackdrop"
 	backdrop.set("want_live", enable_backdrop)
+	backdrop.set("prefs_dir", prefs_dir if prefs_dir != "" else "user://")
+	backdrop.set("last_world", _last_world())
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(backdrop)
@@ -1668,7 +1671,7 @@ func _raise_backdrop() -> void:
 		backdrop.set("motion_scale", 0.0 if bool(prefs_store.get_pref(player_slot, "accessibility.motion_reduction")) else 1.0)
 
 
-## While a world is played the title's 3D green is let go (some 220 MB of video memory, which a 4 GB card needs for the country);
+## While a world is played the title's pictures are let go (a 4 GB card needs its memory for the country);
 ## it is built again when the menu comes back.
 func rest_backdrop(resting: bool) -> void:
 	if resting:
@@ -2238,6 +2241,8 @@ func _refresh_title_continue_state() -> void:
 	var has_valid := not latest_valid_save.is_empty()
 	_continue_btn.disabled = not has_valid
 	_continue_btn.visible = has_valid
+	if _backdrop != null and is_instance_valid(_backdrop):
+		_backdrop.set("last_world", _last_world())
 	# One primary plaque: Continue when there is a journey to continue, otherwise New Journey.
 	_continue_btn.theme_type_variation = &"PrimaryButton"
 	if _new_game_btn != null:
@@ -2494,10 +2499,9 @@ func _preset_label(pid: String) -> String:
 	return String(pd.get("label", pid.replace("_", " ").capitalize()))
 
 
+## Taken in that very world (menu_pictures.gd); a mod's world without one gets the nearest to what its words say of its land.
 func _preset_picture(pid: String) -> Texture2D:
-	var a: Array = PRESET_ART.get(pid, ["temperate plain", "#c9a24a", "PEACE", 2, false])  # l10n: ok (names of the art, never shown)
-	var img := M6WatchMode.render_voxel_postcard(String(a[0]), Color.html(String(a[1])), String(a[2]), int(a[3]), bool(a[4]), "title_card_%s" % pid)  # l10n: ok (names of the art, never shown)
-	return ImageTexture.create_from_image(img) if img != null else null
+	return Pictures.of("world:" + pid, str(schema_config.get_preset(pid)))
 
 
 ## Step 1, "Your realm": how you want to begin (six ways), the world it happens in (six illustrated worlds), then the
@@ -2541,8 +2545,7 @@ func _build_realm_page() -> void:
 		pic.texture = _preset_picture(pid)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		pic.custom_minimum_size = Vector2(120, 80)
+		pic.custom_minimum_size = Vector2(192, 108)
 		pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		split.add_child(pic)
@@ -2843,12 +2846,7 @@ func _build_place_page(detail: Control, at: Dictionary, dossier: Dictionary, alo
 	pic.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var path := String(at.get("picture", ""))
-	if path != "" and ResourceLoader.exists(path):
-		pic.texture = load(path)
-	else:
-		var img := M6WatchMode.render_voxel_postcard(String(at.get("biome", "plain")).replace("_", " "), Color.html("#c9a24a"), "PEACE", 1, false, "origin_%s" % String(at["place"]))  # l10n: ok (names of the art, never shown)
-		pic.texture = ImageTexture.create_from_image(img) if img != null else null
-		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pic.texture = load(path) as Texture2D if path != "" and ResourceLoader.exists(path) else Pictures.of("place:" + String(at["place"]), String(at.get("biome", "")))
 	var frame := PanelContainer.new()
 	frame.name = "PictureFrame"
 	frame.theme_type_variation = &"InnerRecessPanel"

@@ -272,8 +272,8 @@ func _card(canvas: Vector2i) -> void:
 	await _frames(3)
 
 
-## The title's live backdrop, built headless (meshes and camera placement; nothing is rendered): its draw calls
-## are bounded by what was built, and the camera pose passed its clearance checks.
+## The title's pictures, brought up headless: each is there in full size with its nearness, they come from several worlds, and the picture
+## on the screen covers it, takes no mouse and never shows its own edge while the eye sways.
 func _backdrop() -> void:
 	var b: Control = (load("res://scenes/menu/title_backdrop.gd") as GDScript).new()
 	b.name = "TitleBackdrop"
@@ -281,14 +281,21 @@ func _backdrop() -> void:
 	root.add_child(b)
 	await _frames(1)
 	var live := bool(b.call(&"build_live"))
-	var rep: Dictionary = b.get("camera_report")
-	ok(live, "title backdrop builds from the baked crop (%s)" % String(b.get("status")))
+	ok(live, "the title has pictures to show (%s)" % String(b.get("status")))
 	if live:
-		var bound := int(b.get("draw_call_bound"))
-		ok(bound > 0 and bound <= 350, "title backdrop geometry costs at most %d draw calls by construction (limit 350): %d surfaces, %d of them cast through 2 sun splits, + meadow, 2 hill rings, sky" % [
-			bound, int(b.get("mesh_surfaces")), int(b.get("shadow_caster_surfaces"))])
-		ok(bool(rep.get("ok", false)) and float(rep.get("eye_above_ground_m", 0.0)) >= 1.5 and float(rep.get("clear_view_m", 0.0)) >= 5.0,
-			"title camera stands %.2f m above the ground with %.1f m of clear view" % [float(rep.get("eye_above_ground_m", 0.0)), float(rep.get("clear_view_m", 0.0))])
+		for i in 600:
+			if b.find_child("TitleView", true, false) != null:
+				break
+			await _frames(1)
+		var view := b.find_child("TitleView", true, false) as TextureRect
+		ok(view != null and view.texture != null and view.texture.get_width() >= 2560 and view.mouse_filter == Control.MOUSE_FILTER_IGNORE and view.get_global_rect().encloses(b.get_global_rect()),
+			"its picture covers the screen in full size and takes no mouse (%s)" % String(b.get("showing")))
+		var far := 0.0
+		for k in 400:
+			var e: Vector2 = b.call(&"shift_at", float(k) * 0.5)
+			far = maxf(far, maxf(absf(e.x), absf(e.y)))
+		var spare := 0.5 - 0.5 / float(b.get("GROW"))
+		ok(far > 0.0 and far < spare, "the sway moves the nearest thing by at most %.4f of the picture, of %.4f it keeps in hand" % [far, spare])
 	b.call(&"teardown")
 	b.queue_free()
 	await _frames(3)

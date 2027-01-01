@@ -5,8 +5,8 @@ extends SceneTree
 ##   MS2  no script of the game sets the samples of the view itself, but for the views that are their own (OWN)
 ##   godot --headless --path game --script res://tests/perf/test_msaa_told.gd
 
-## The one place, and views that are not the player's: the figure in the creator, the picture behind the title.
-const OWN := ["res://polish/graphics_quality.gd", "res://scenes/menu/creator/hero_preview.gd", "res://scenes/menu/title_backdrop.gd"]
+## The one place, and views that are not the player's: the figure in the creator.
+const OWN := ["res://polish/graphics_quality.gd", "res://scenes/menu/creator/hero_preview.gd"]
 
 var fails := 0
 
