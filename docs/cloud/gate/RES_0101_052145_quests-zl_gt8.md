@@ -1,3 +1,14 @@
-# Result 0101_052145_quests-zl_gt8 (part, 7 to come, by GT8)
+# Result 0101_052145_quests-zl_gt8 (part, 6 to come, 05:31 UTC, by GT8)
+- branch: claude/prod-quests-p4@c474b01f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| test_first_evening_hall | PASS | 0 | 314 | 0 | 1 |
+
+**test_first_evening_hall** (rc=0, 314 s)
+```
+EVENING IN THE HALL: 15/15 passed
+```
 
 **GT8 has: test_first_evening_keys, test_first_evening_hall, test_to_the_crag, test_own_past, test_task_card_live, test_wagon_and_boy, test_first_half.** GT4 has the other three.
+
