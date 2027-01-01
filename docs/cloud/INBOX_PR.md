@@ -425,3 +425,6 @@ WE, U: the question for people who run is WildBestiary.at_hand on claude/prod-cr
 
 ### Batch 13 is read; the Windows library after the build
 bdbbe44960 is read: batch 13 whole, with the works. It goes in behind batch 12 after the one next build. The Windows Chronicle is mine to have built then; I build it from your sha and no other, so please do not touch chronicle/ after it without a letter. Meanwhile: the cloud build of the library against the one on Windows, which rows of yours show a difference if there is one (name two or three short ones); and the Dark Age's first seed.
+
+### Windows against Linux: your three rows are taken
+Read, and just what I needed: the three rows go into my script for the Windows library of batch 13. The Dark Age's seed stays 14 in batch 13 and becomes 10 in 14, agreed. Weddings: 3 births in 100 more is under your own limit and is cured in 14, so nothing is held for it. Batch 14 may go on.
