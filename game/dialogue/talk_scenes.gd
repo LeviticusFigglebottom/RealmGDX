@@ -92,19 +92,29 @@ func begin(slot: int, scene: String, node := "start") -> bool:
 
 ## The scene that owns this person's rows now, "" for none.
 func running(slot: int, person_key: String) -> String:
+	var out := ""
 	for id: String in _ids(_of(slot)["scenes"]):
 		if not bool(_state(slot, id)["over"]) and String(doc(id).get("who", "")) == person_key and _live(slot, id) and not _waits(slot, person_key, id):
-			return id
-	return ""
+			if _leads(slot, id):
+				return id
+			out = id if out == "" else out
+	return out
 
 
 ## One matter a visit: what another story wants of him through the same person waits until he has been away and come again, or an hour
 ## has gone by. The next talk is then their usual one. What belongs to the story that was heard goes on, and so does a row he picks.
+## A story whose owner answers true to the fact "leads" (the opening line while it runs) goes before every other and never waits.
 func _waits(slot: int, person_key: String, scene: String) -> bool:
 	var h: Dictionary = _heard.get(_sk(slot, person_key), {})
 	if h.is_empty() or planted_one_after_another or String(doc(scene).get("owner", "")) == String(h["owner"]):
 		return false
+	if _leads(slot, scene):
+		return false
 	return here != null and (h["first"] as WeakRef).get_ref() == here and here.visiting(person_key) and absi(_minute() - int(h["at"])) < AGAIN_MIN
+
+
+func _leads(slot: int, scene: String) -> bool:
+	return bool(_fact(slot, scene, "leads") == true)
 
 
 func _hear(slot: int, person_key: String, scene: String) -> void:
@@ -432,10 +442,11 @@ func _live(slot: int, scene: String) -> bool:
 func _due(slot: int, person_key: String) -> String:
 	doc("")
 	var all := _ids(_docs)
-	var calls := func(id: String) -> bool: return (_docs[id] as Dictionary).has("speaks_first")
-	for id: String in all.filter(calls) + all.filter(func(id: String) -> bool: return not calls.call(id)):
+	all = all.filter(func(id: String) -> bool: return String(_docs[id]["who"]) == person_key and (_docs[id] as Dictionary).has("starts_when"))
+	var at := func(id: String) -> int: return 0 if _leads(slot, id) else (1 if (_docs[id] as Dictionary).has("speaks_first") else 2)
+	for id: String in all.filter(func(i: String) -> bool: return at.call(i) == 0) + all.filter(func(i: String) -> bool: return at.call(i) == 1) + all.filter(func(i: String) -> bool: return at.call(i) == 2):
 		var d: Dictionary = _docs[id]
-		if String(d["who"]) == person_key and d.has("starts_when") and not _waits(slot, person_key, id) and _state(slot, id).is_empty() and _owner(d) != null and _holds(slot, id, d["starts_when"]) and not _rows(slot, id).is_empty():
+		if not _waits(slot, person_key, id) and _state(slot, id).is_empty() and _owner(d) != null and _holds(slot, id, d["starts_when"]) and not _rows(slot, id).is_empty():
 			return id
 	return ""
 

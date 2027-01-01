@@ -445,7 +445,7 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 		elif bool(l.get("his", false)) and not planted_stale:      # it is told once only: never dropped, and kept when it must wait
 			k = HIS if String(l["kind"]) != "deed_consequence" or not said.has(HIS) else "deed_consequence"
 		var h := str(String(l["text"]).hash())
-		if int(said.get(h, -1)) == day and int(rank.get(k, 50)) > 20:                       # he has heard it from them today
+		if int(said.get(h, -1)) == day and (int(rank.get(k, 50)) > 20 or k == "hook" and not planted_asks_again):      # he has heard it from them today; what they want has its row
 			continue
 		if not pieces.is_empty() and (String(pieces[-1]["kind"]) == k or (sf["together"] as Array).any(func(t: Array) -> bool: return t.has(k) and t.has(String(pieces[-1]["kind"])))) and not k in ["place", "town", FRESH]:
 			(pieces[-1]["lines"] as Array).append(l)
@@ -506,6 +506,7 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 	return greets.slice(0, maxi(1, recalled.size())) + one if not greets.is_empty() or not one.is_empty() else lines.slice(0, 1)
 
 
+static var planted_asks_again := false   # planted fault: the same wish in the same words each time he comes by
 static var planted_unasked := false      # planted fault: yes and no stand there, and nobody has said to what
 
 

@@ -256,8 +256,8 @@ func quest_of(r: Dictionary) -> Dictionary:
 	return {
 		"quest_id": quest_id_of(String(r["id"])), "giver_name": who, "state": "active", "state_token": "open", "quest_kind": QUEST_KIND,
 		"situation_kind": QUEST_KIND, "settlement_id": _settlement_of(r), "template_id": String(r["id"]),
-		"surfaces": {"title": String(r.get("title", r["id"])), "notice": offer,
-			"objective": objective, "journal_full": offer if offer != "" else objective},
+		"surfaces": {"title": named(String(r.get("title", r["id"]))), "notice": named(offer),      # the card tells it the moment it is taken
+			"objective": named(objective), "journal_full": named(offer if offer != "" else objective)},
 		"clock": {"days_remaining": maxi(1, int(r.get("days", DEFAULT_DAYS))) if not r.has("until") else maxi(0, int(r["until"]) - _tick() / TICKS_PER_DAY), "stage": "simmer", "clock_kind": "standard"},
 		"goal": {"good": String(goal.get("good", "")), "count": maxi(0, int(goal.get("count", 0)))},
 	}

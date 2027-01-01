@@ -595,7 +595,7 @@ func _hear_as_played() -> Dictionary:
 			out["mute"] += int(lines.is_empty())
 			for l: Dictionary in lines:
 				out["known"] += int(l.has("regard"))
-				if said.has(l["text"]):
+				if said.has(l["text"]) and String(l.get("kind", "")) != "scene":      # (a scene he left half done opens where it stood, with its own word for that)
 					out["repeats"] += 1
 					(out["twice"] as Array).append(l["text"])
 				said[l["text"]] = true
