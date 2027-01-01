@@ -1,10 +1,12 @@
 # RES 0101_121006_dungeons-deal_gt7
-- **in work, 15 to go**, GT7, 2027-01-01 13:45 UTC. claude/prod-dungeons-lords 3557447dd. **Taken by GT7, 12:25 UTC: test_every_script_loads, test_site_deal, test_mouth_walks, test_lord_roofs, test_lord_rooms, test_db_bosses_unit; 12:32 UTC: places_table for all six worlds, test_db_lord_why as it stands and with 20 falls for each of the eleven lords.** What is not named here is not mine.
+- **in work, 14 to go**, GT7, 2027-01-01 13:49 UTC. claude/prod-dungeons-lords 3557447dd. **Taken by GT7, 12:25 UTC: test_every_script_loads, test_site_deal, test_mouth_walks, test_lord_roofs, test_lord_rooms, test_db_bosses_unit; 12:32 UTC: places_table for all six worlds, test_db_lord_why as it stands and with 20 falls for each of the eleven lords.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **7 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **BU1 and BU42 are one matter, read from the message and DbBossBook.learn_use_change, not run again:** in these halls a part has the same move of its own as the part before it: bone_lich 2 and 3, naga_oracle 2 and 3, grey_lady 2 and 3. And last_procession's first part has "snuff" for its own, which that fight cannot do in its hall. A country's own deal of moves (the new commit) or the sheets must give these seven another.
 **The table of places, first and most wanted: whole in RES_0101_121006_dungeons-deal_gt7_places.md;** all six worlds, seeds 1 and 2, no SCRIPT ERROR.
+**test_site_deal:** SD2 finds 4 places dealt a lord of their own in its three countries and asks for more than 10 (nothing is wrong with the 4); SP1's planted fault is not caught, since without any dealing no lord comes more than three times there either. So few places stand in these countries that the suite has nothing to grip, I think; the table of places counts 35 to 40 a country.
+**Newer commits (4de843922, 3f15a77ef) take this one's place for all but the walks and the falls,** as the lane says in 0101_130145; so test_lord_rooms is not run here, and the falls go on.
 
 ## Lines asked for
 
