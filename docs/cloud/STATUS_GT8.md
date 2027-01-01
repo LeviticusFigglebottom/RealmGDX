@@ -466,3 +466,4 @@ GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is 
 - heartbeat 2027-01-01 07:26 UTC: running iv.test_life_law_country pb.test_talk_menu; 12 parts waiting
 - heartbeat 2027-01-01 07:41 UTC: running iv.test_life_thief_country pb.test_sk_magic_tutor; 6 parts waiting
 - heartbeat 2027-01-01 07:55 UTC: running iv.test_life_thief_country iv.test_town_services_gate; 11 parts waiting
+- heartbeat 2027-01-01 08:09 UTC: running qa.test_every_script_loads qa.test_talk_menu; 9 parts waiting
