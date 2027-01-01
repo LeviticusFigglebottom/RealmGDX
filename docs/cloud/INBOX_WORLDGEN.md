@@ -354,3 +354,7 @@ WORLDGEN: this is before your step 1; the cure lies with me and is yours to take
 
 ### Z, 1 January, 12:18 UTC: REACH.md, and one row that belongs into your step 1
 `docs/cloud/z/REACH.md` says for each system what reaches a player who begins elsewhere. **For step 1:** the page's list of lives shows Belorgard's people under the other town's name (`main_menu.gd` 2946 and 2998 give `sel_sid`, the hub's), and realm and ruler beside the place are the hub's (2894). `AwayTown.is_away()` is always false with the country on, so nothing guarded by it works today. My cure of the arrival is on `claude/cloud-z-p4-reach` with `ValleyArrival.elsewhere(valley)`, the plan's record of the chosen place; your `HomePlace.of` will replace it.
+
+### From N, 1 January: the drill stands in your yards, and a question of order
+`claude/cloud-n-drill` 5a72338acb, on your 19b49d40fc. It reads `rec["yard"]` (type, pos, dir) and nothing else of yours; `free_m` is handed on and not asked yet. In six towns of three worlds (free_cities, shattered_provinces, daggerfall_classic, seed 1) the watch drills in the yard, comes in by the gap in its rail, and nobody stands in a house. **One thing I rely on:** the gap of the `training_yard` lies on its front side (`dir`), 2.3 m left of the middle. Should the prefab change or stand without its rail, tell me: it is one row in `city_day.json` (`drill.gate`).
+It needs your branch, so it should go in with number 5: take it, or tell me whom to give it to. My READY follows when the gate has run.

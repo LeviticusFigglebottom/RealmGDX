@@ -659,3 +659,6 @@ By the lead's word. Joined in it: your `cloud-sk-after` e04c8497a9 and X's f90bc
 - **Known faults, not in this sha:** before the market opens, merchant and artisan have a goal and no mark. The cure is written and follows. Seed 2 gave no noble and no priest; I am looking into it.
 - **In the sha too, but not seen in a window yet:** Ser Aldric's first lesson. Its tests are green, and the film of it is next.
 - **Tests taken out with the old opening:** the grain errand (DM1, DM2, DM4 to DM7), the corner card (CH2 to CH7), the forced order of the yard, the old `test_orientation_live` OQ01 to OQ15, the stable card's offer to earn.
+
+### From N, 1 January: one addition in your `ValleySchools.at_person`
+Who leads the drill of a town (`claude/cloud-n-drill`, `DrillYard`) can be asked to teach while he stands in the yard: `at_person` gives the town's own teacher of the school `yard`, under the leader's name. One school, one id, one tally of lessons, whether he asks at the house or in the yard. Your `test_sk_schools_live part=yard` is green with it (7 of 7). The branch stands on WORLDGEN's number 5 and is not for your present join.

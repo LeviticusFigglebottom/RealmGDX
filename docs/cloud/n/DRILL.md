@@ -9,7 +9,7 @@ Order: the owner, 1 January: what is good must reach every town, by kinds, never
 | 2 | Ser Aldric and his recruits in the yard | the yard was empty | N | **done on this branch** |
 | 3 | on their bench by the well, before their doors, at a quarrel, at cards | a bench on the square is used by whoever's lot falls on it; nobody sits before his door, nobody quarrels | N | open |
 | 4 | the watch goes two loops with lanterns; the change of the watch is said | the night watch went its round without a light and its hands hung | N | **done:** of each two one has the lantern, one the spear. The change of the watch is not said |
-| 5 | children play about the well and the green | a town's children stand like the grown | N | open |
+| 5 | children play about the well and the green | a town's children stood like the grown | N | **done:** they run to and fro beside their places |
 | 6 | people say a line of their own in passing | silent until spoken to. AU has the order that there is to be less, not more: asked, not done | AU, N | open |
 | 7 | a cart is loaded, a mule hitched at the granary | nobody loads anything at warehouse, mill or quay. Sacks are in the hands now (1); nothing is carried from place to place | N, W | open |
 | 8 | an evening at the Flagon, the bell, the market, the feast | there: TownEvening, TownCity, TownRhythm | | level |

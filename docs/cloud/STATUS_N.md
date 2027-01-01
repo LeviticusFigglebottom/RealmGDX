@@ -21,13 +21,20 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 **2027-01-01 12:05 UTC: new session started** (the sixteenth). The drill yards of all other towns (the newest letters in the inbox): `claude/cloud-n-drill`, on `claude/prod-worldgen-five`, where the plan notes the yard. Then the table of what a town elsewhere lacks of a day at home, the worst first. If the fifteenth still runs, say so here.
 
 ## Now, sixteenth session (1 January; kept true)
-| Part | Branch | State |
-| --- | --- | --- |
-| the drill yard of every town | `claude/cloud-n-drill`, on `claude/prod-worldgen-five` 19b49d40fc | WIP. Rules green in five towns of three worlds; by keys the lesson asked of the leader in two towns. Runs again on its newest state |
-| everybody at work has the tool and the motion of their trade (40 kinds of house), the first hand at CT's anvil, counter or bench | the same | WIP; green in `test_n_city_day` (CD11) |
-| the night's watch carries lantern and spear, two and two | the same | WIP; green (CD12) |
-| **cured, and older:** in a large city the bread line stood empty till eight and people were met on the street hours after the curfew's bell; an innkeeper was given a second house to mind, which stood open and empty | the same | `test_n_city_day` 23 of 23; on the untouched base 17 of 21 |
-What a town elsewhere lacks of a day at home, the worst first: `n/DRILL.md`. Nothing was seen on a card, a GPU or Windows.
+**`claude/cloud-n-drill` `5a72338acb0131ba4308b51a4ab96abb3e8026a9`, on `claude/prod-worldgen-five` 19b49d40fc. Not READY yet: the gate is asked** (two requests, n-drill and n-drill2). No `chronicle/`, no library, nothing new in the save. One new class (`DrillYard`): `--import`.
+- **The drill yard of every town:** who, when and where in `n/DRILL.md`. E beside the leader opens his talk, and he teaches what the yard's house teaches.
+- **Everybody at work has the tool and the motion of their trade** (41 kinds of house), the first hand at CT's anvil, counter or bench.
+- **The night's watch** goes two and two, one with a lantern, one with a spear. **A town's children play** beside their places; they stood like the grown.
+- **Cured, and older:** in a large city the bread line stood empty till eight and people were met on the street hours after the curfew's bell (their way takes two hours of the clock); an innkeeper was given a second house to mind, which stood open and empty.
+| Ran here, headless | Rows |
+| --- | --- |
+| `test_n_drill` (new): free_cities, shattered_provinces, daggerfall_classic, two towns each; four planted faults | 12, 12, 12 |
+| `test_n_drill_e2e` (new), from New Journey, by keys, one town; its newest state, two towns and the planted fault, is running | 6 |
+| `test_n_city_day` (on the untouched base 17 of 21) | 24 |
+| stalls; village day; quarters by the hour; SK's schools, the yard | 6, 11, 10, 7 |
+| the crowd's tick beside the yard: 0.99 ms with the drill, 0.82 without (21 drawn without it, 27 with) | |
+- **Red on the base too, not mine:** theme lint (5), datalint U201 (`ai.valley_own_tasks` twice), lambda lint and op lint (`living_valley.gd`, `player_screens_host.gd`, `settlement_services.gd` 727).
+- HARNESS: he is set down outside the yard; the clock is moved by the wait's own rule; without a window nobody has a body, so the sword in the hand is what the crowd is told, not what was seen. **Nothing was seen on a card, a GPU or Windows.** For the PC: a yard at nine, a smith's front at ten, the square's children, the watch at eleven at night.
 
 ## HANDOFF, fifteenth session (1 January, 10:50 UTC): finished. Nothing runs any more; all is pushed. For a new session, start here
 | Branch, full sha | For | State |
