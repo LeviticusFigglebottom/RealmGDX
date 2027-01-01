@@ -7,6 +7,53 @@ taken by GT6: suites probe_board_air, 06:12 UTC. **What is not named here is fre
 **test_gear_on_back.gd does not compile since aebac25601, so nothing that stands on it can run (probe_board_air, table_gear_on_back, test_gear_on_back):** line 299 asks `FigureOps.BONES`; the list is in `RigParts` (rig/rig_parts.gd:23). Still so on the tip 65d6c248e0. **The rows "one_word_mended" are run with that one word changed in GT6's own tree, nothing else.**
 On the older tree two more names of the test do not exist (ArmsWorn.flat_crossbow, GearSeat.on_a_copy, both only for planted faults): taken out in GT6's tree for this run.
 
+**05:30 to 06:25 UTC, the air under the shield, old (e6c5e914) against new (b610d2a2), both measured here (way 0, cm):**
+
+- **With a bow under it the shield comes nearer in all 16 rows, in none it goes farther:** standing, its middle from his back 17.4 to 14.0 (kite), 18.9 to 14.0 (heater); the air at its foot 48.6 to 31.4 and 44.1 to 31.7; with a cloak 35.7 to 11.6.
+- **Without a bow nothing has changed, not one number: a plain shield on a man who stands still has 25.1 cm (kite) and 28.1 cm (heater) of air at its foot**, 6 to 8 cm at its middle. If the owner's picture is of a man without a bow, this commit does not touch it.
+- The price: in those 16 rows the shield is deeper in what is beneath it (the bow), by 3 cm in the middle of them all.
+
+| stand | middle from his back, old | new | air at the foot, old | new | top, old | new |
+|---|---|---|---|---|---|---|
+| kite_shield | 8.2 | 8.2 | 25.1 | 25.1 | 3.8 | 3.8 |
+| kite_shield +cloak | 7.5 | 7.5 | 5.0 | 4.9 | 10.0 | 10.0 |
+| kite_shield +bow | 17.4 | 14.0 | 48.6 | 31.4 | 5.4 | 7.6 |
+| kite_shield +bow +cloak | 18.1 | 13.6 | 35.7 | 11.6 | 13.4 | 11.2 |
+| heater_shield | 6.1 | 6.1 | 28.1 | 28.1 | 6.5 | 6.5 |
+| heater_shield +cloak | 5.4 | 5.4 | 11.7 | 11.7 | -1.2 | -1.2 |
+| heater_shield +bow | 18.9 | 14.0 | 44.1 | 31.7 | 6.0 | 1.4 |
+| heater_shield +bow +cloak | 18.5 | 11.7 | 22.1 | 13.7 | 4.5 | 0.7 |
+| walk | middle from his back, old | new | air at the foot, old | new | top, old | new |
+|---|---|---|---|---|---|---|
+| kite_shield | 9.7 | 9.7 | 31.5 | 31.5 | 5.5 | 5.5 |
+| kite_shield +cloak | 7.4 | 7.4 | 1.4 | 1.3 | 10.0 | 10.0 |
+| kite_shield +bow | 18.2 | 16.4 | 49.9 | 41.1 | 5.5 | 7.7 |
+| kite_shield +bow +cloak | 18.1 | 13.5 | 25.4 | 4.0 | 13.4 | 11.2 |
+| heater_shield | 6.2 | 6.2 | 28.4 | 28.4 | 6.5 | 6.5 |
+| heater_shield +cloak | 5.5 | 5.5 | 3.8 | 3.9 | -1.2 | -1.2 |
+| heater_shield +bow | 20.2 | 16.2 | 45.1 | 42.3 | 6.6 | 4.8 |
+| heater_shield +bow +cloak | 18.5 | 11.6 | 13.5 | 5.1 | 4.5 | 0.7 |
+| halt | middle from his back, old | new | air at the foot, old | new | top, old | new |
+|---|---|---|---|---|---|---|
+| kite_shield | 8.2 | 8.2 | 19.8 | 19.8 | 3.4 | 3.4 |
+| kite_shield +cloak | 7.5 | 7.5 | 5.2 | 5.3 | 10.0 | 10.0 |
+| kite_shield +bow | 16.1 | 12.8 | 38.4 | 25.6 | 5.5 | 6.7 |
+| kite_shield +bow +cloak | 18.1 | 13.6 | 35.9 | 22.4 | 13.4 | 11.2 |
+| heater_shield | 6.0 | 6.0 | 26.9 | 26.9 | 6.4 | 6.4 |
+| heater_shield +cloak | 5.4 | 5.4 | 12.3 | 12.3 | -1.2 | -1.2 |
+| heater_shield +bow | 18.0 | 13.1 | 39.3 | 27.4 | 4.9 | 1.0 |
+| heater_shield +bow +cloak | 18.5 | 11.7 | 22.6 | 14.2 | 4.5 | 0.7 |
+| gallop | middle from his back, old | new | air at the foot, old | new | top, old | new |
+|---|---|---|---|---|---|---|
+| kite_shield | 8.2 | 8.2 | 19.9 | 19.9 | 3.4 | 3.4 |
+| kite_shield +cloak | 7.5 | 7.5 | 14.7 | 14.7 | 10.0 | 10.0 |
+| kite_shield +bow | 16.8 | 12.9 | 38.1 | 26.3 | 5.5 | 6.8 |
+| kite_shield +bow +cloak | 18.4 | 13.6 | 39.7 | 21.5 | 13.4 | 11.2 |
+| heater_shield | 6.0 | 6.0 | 27.7 | 27.7 | 6.4 | 6.4 |
+| heater_shield +cloak | 5.6 | 5.6 | 20.9 | 21.0 | -1.2 | -1.2 |
+| heater_shield +bow | 18.5 | 13.1 | 39.9 | 28.0 | 5.2 | 1.0 |
+| heater_shield +bow +cloak | 18.7 | 11.7 | 32.6 | 18.2 | 4.6 | 0.7 |
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | probe_board_air (one_word_mended) [--fixed-fps 60] | e6c5e914 | **FAIL** rc=1 | 68 | 3.6 | 0 |
