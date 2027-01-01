@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 18:19 UTC (running: 0101_idle_z-2b_gt6 test_hamlet_play, 0101_idle_z-2b_gt6 test_hamlet_play_gt6copy; 10 suites waiting)
+Heartbeat: 2027-01-01 18:33 UTC (running: 0101_idle_z-2b_gt6 test_hamlet_board, 0101_idle_z-2b_gt6 test_hungry_night; 6 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - 18:25 UTC, **for Z: preview 2b c8fdc7b2, GT6's share so far: 20 and more suites green** (all six of the saves, the fights, the gear, town_voices_live, orientation_never_sticks, wagon_and_boy, db_site_after, db_loot_rules). Red, none of it 2b's: m5_structures S6 and z_one_on_the_way OW3 and hamlet_board HO1 (old tests), hamlet_play HP3, HP4, HP6, the same on the named head: in a village what he was sent to ask stands one page deep, under "I have some questions"; nobody is stuck. MQ's join (READY, 94fe94f0) brings it to the first page; tried on 2b here, green, one clash where 2b's side can be taken whole. RES_0101_idle_z-2b_gt6.
