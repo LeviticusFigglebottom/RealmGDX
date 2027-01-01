@@ -1,13 +1,11 @@
-# Result 0101_004150_worldgen-dun2-p4_gt3 (part, 3 to come, 01:10 UTC, by GT3)
+# Result 0101_004150_worldgen-dun2-p4_gt3 (part, 2 to come, 01:18 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try36-p4 @ b772f39d8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_db_mouths, test_site_kept, test_site_presets.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_db_mouths, test_site_presets.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 
 ```
-
-test_site_kept runs since 00:47 UTC and takes 36 to 52 minutes on every box (KE6 walks every old plan); its KE1 to KE5 are green so far.
 
 **Every line, whole, of the runs that have ended:**
 
@@ -18,6 +16,29 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 PASS ES0 3759 scripts load  []
 PASS ES0b no script on the known list loads by now (take it off)  []
 PASS ES1 planted: a script that calls what is not there is caught
+```
+
+test_site_kept
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+  [PASS] KE1 rev 1: 144 plans of that playtest, 0 others: 
+  [PASS] KE1 rev 2: 144 plans of that playtest, 0 others: 
+  [PASS] KE2 84 plans, the largest 9954 letters in the save; not the same: []
+  [PASS] KE6 rev 1: 270 levels, 0 with a fault: 
+  [PASS] KE3 rev 1: the mine is that of that playtest: true (today's would be another: true); the barrow never entered is today's: true
+  [PASS] KE3 it mounts; 5 of 5 rooms stand where they stood; the walk finds []
+  [PASS] KE3 lock lock0 is open, the chest of L0R03 empty, of the pack of 2 that fell nobody stands again (5 stand, 5 due); open: ["lock:lock0"]
+  [PASS] KE4 the save has the plan (3214 letters), and it is the one he gets
+  [PASS] KE5 the catacomb entered today is the same under another planner: true
+  [PASS] KE6 rev 2: 270 levels, 0 with a fault: 
+  [PASS] KE3 rev 2: the mine is that of that playtest: true (today's would be another: true); the barrow never entered is today's: true
+  [PASS] KE3 it mounts; 5 of 5 rooms stand where they stood; the walk finds []
+  [PASS] KE3 lock lock0 is open, the chest of L0R03 empty, of the pack of 2 that fell nobody stands again (5 stand, 5 due); open: ["lock:lock0"]
+  [PASS] KE4 the save has the plan (3282 letters), and it is the one he gets
+  [PASS] KE5 the catacomb entered today is the same under another planner: true
+  [PASS] KE7 a save of the 21st, of the 23rd, and one of the 21st saved again since are told apart
+SUMMARY test_site_kept: 16 passed, 0 failed
 ```
 
 zz_dun
@@ -60,9 +81,10 @@ DUN shattered_provinces:5:5 home hub n 40 | 452:t2(widows_light, site t1) 586:t1
 TOTAL { "sites": 934, "up": 9, "up_near": 0, "preset_up": 9, "journeys": 24, "row": 0 }
 ```
 
-2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+3 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | PASS | 137 | 3.0 | 2 |
+| test_site_kept | PASS | 1852 | 3.8 | 2 |
 | zz_dun | PASS | 562 | 3.7 | 2 |
