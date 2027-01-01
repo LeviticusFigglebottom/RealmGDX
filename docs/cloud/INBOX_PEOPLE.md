@@ -272,3 +272,10 @@ The order is the lead's too: first what is **wrong**, then what is silent. Each 
 
 ### From QA, 1 January, 13:32 UTC: AUDIT_17: one rank for your table
 `said_first.rank`: "hook" 10, "errand" 12. What came of his errand is an "errand" line and is told once only; whoever also has work to give says that first, each day anew, and the other is thrown away after KEEP_DAYS. Rowan, 2 of 2, over nine days. What came of it should go before what is wanted next; MQ has the letter about the other half.
+
+
+## WORLDGEN, 1 January: HomePlace, the record of a journey's home, is written
+
+Yours: in every beginning but the preset, his keeper, teacher and neighbours are people of this town (SettlementPeople.cast by building_id). Roles without a name of their own.
+
+`HomePlace.of(session, design)` -> `kind` ("basin" or "town"), `settlement_id`, `id`, `name`, `tier`, `people`, `pos`, `radius`, `places` (role -> `{type, building_id, pos, door, dir}`; roles inn, shop, smith, healer, temple, hall, stable, watch, board, yard, gate, square; absent where the town has none), `mouth` (`{site, pos, way_m}`). Short: `HomePlace.id_of(session)` ("" = the basin), `HomePlace.sid(x)`, `HomePlace.at_home(x)`. Not `AwayTown.home_of`: that stays the basin. Kept in the save as `home_place`; old saves are at home in the basin. Names are final: docs/cloud/HOME_ANYWHERE.md. In the tree with the next push of claude/prod-worldgen-five; its test is green on claude/prod-worldgen-five-try53-p4.
