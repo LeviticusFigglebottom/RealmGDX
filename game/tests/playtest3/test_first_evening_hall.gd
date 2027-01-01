@@ -97,9 +97,13 @@ func _wheel_to(vp: Viewport, b: Control) -> void:
 	if list == null:
 		return
 	var box := (list as Control).get_global_rect()
-	for _i in 40:
+	for i in 41:
 		var mid := b.get_global_rect().get_center().y
-		if mid > box.position.y + 4.0 and mid < box.end.y - 4.0:
+		var seen := mid > box.position.y + 4.0 and mid < box.end.y - 4.0
+		if seen and i == 0:
+			return
+		if seen or i == 40:
+			_ok("MOUSE", seen, "STOPGAP until PEOPLE's menu of six rows (then this helper goes): %s lay below the edge and the wheel brings it up" % b.name, mid)
 			return
 		var at := (list as Control).get_global_transform_with_canvas() * (box.size * 0.5)
 		await _pointer(vp, at)

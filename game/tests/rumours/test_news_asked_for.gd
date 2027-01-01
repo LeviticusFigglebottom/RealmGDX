@@ -51,6 +51,9 @@ func _run() -> void:
 	var ask := func(key: String) -> Array:
 		talk.talk_to(talk._person_for({"key": key}))
 		var out: Array = []
+		if not (talk.last_response.get("menu", []) as Array).any(func(m: Dictionary) -> bool: return String(m["id"]) == "topic:rumours"):
+			talk.close()
+			return out                       # a scene of their own owns the page (Marta on the first evening): nobody can ask them now
 		for _i in 3:
 			out.append((talk.choose("topic:rumours")["lines"] as Array).map(func(l: Dictionary) -> String: return String(l["text"])).filter(func(t: String) -> bool: return t != ""))
 		talk.close()
@@ -60,11 +63,12 @@ func _run() -> void:
 	var said: Array = []
 	for key: String in ["orin_forge", "marta_quillfeather", "harl_tenpenny", "tessa_road", "rowan_ash"]:
 		said.append(ask.call(key))
+	said = said.filter(func(a: Array) -> bool: return not a.is_empty())
 	var most := 0
 	for a: Array in said:
 		for one: Array in a:
 			most = maxi(most, one.size())
-	_gate("NA1", most >= 2 and most <= DialoguePanel.MAX_LINES, "five people asked three times each: no answer is longer", most)
+	_gate("NA1", said.size() >= 4 and most >= 2 and most <= DialoguePanel.MAX_LINES, "%d people asked three times each: no answer is longer" % said.size(), most)
 	var who := String(claim.get("who", ""))
 	var told: Array = said.map(func(a: Array) -> int: return a.filter(func(one: Array) -> bool: return " ".join(one).contains(who)).size())
 	_gate("NA2", who != "" and int(told[0]) == 1 and int(told.reduce(func(x: int, y: int) -> int: return x + y)) == 1, "the first he asks tells him, and only once", [who, told, said[0]])

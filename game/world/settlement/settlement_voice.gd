@@ -178,7 +178,7 @@ static func recall(facts: Dictionary, r: Dictionary, mem: Dictionary, day: int, 
 
 ## What somebody on the road says of a theft in a town (`mem`: TownMemory.on_the_road), "" without words for it.
 static func road_line(mem: Dictionary) -> String:
-	var rows := (doc().get("remember", []) as Array).filter(func(x: Dictionary) -> bool: return String(x["kind"]) == ({"afar_blood": "road_blood", "afar_beast": "road_beast"}.get(String(mem["kind"]), "road")))
+	var rows := (doc().get("remember", []) as Array).filter(func(x: Dictionary) -> bool: return String(x["kind"]) == ({"afar_blood": "road_blood", "afar_beast": "road_beast"}.get(String(mem.get("kind", "afar")), "road")))
 	return "" if rows.is_empty() else String(rows[posmod(int(mem["days"]) + int(mem["n"]), rows.size())]["t"]).format({"what": mem["what"], "ago": _since(int(mem["days"])), "beast_c": RumourMill.cap(String(mem.get("beast", "")))})
 
 

@@ -64,6 +64,8 @@ func _run() -> void:
 	c.gate("LT1", found and told.has("slain") and not told.has("blood"), "found at first light, and nobody knows by whom", str(told))
 	c.gate("LT2", not _named(one) and lf.book().stain.has("0"), "planted: with the blood on him he walks among them unnamed")
 	LandTraces.planted_none = false
+	c.v.set_live_weather("clear")
+	_hero().rig.wetness = 0.0                 # HARNESS: a dry morning. It may have rained on him, and rain takes the blood as any water does (LT4)
 	await _among(12.0)
 	c.gate("LT3", _named(one) and law.charges_here(0).any(func(ch: Dictionary) -> bool: return String(ch.kind) == "Kill"), "somebody sees the blood, and it has a name", lf.traces.last_said)
 	await _answered()

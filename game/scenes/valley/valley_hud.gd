@@ -990,6 +990,87 @@ func _update_goal_sign() -> void:
 	_goal_sign.visible = _goal_sign.modulate.a > 0.01
 
 
+## What somebody nearby cries out, in his own place: over his head while he is in sight, at the picture's edge on his side with his
+## name when he is not. It is no notice, takes no turn, and goes by itself. `at` gives where he stands (Vector3.INF: gone).
+const SAID_S := 3.2
+const SAID_MOST := 3
+var _said_over: Array[Dictionary] = []      # {at, who, lbl, left, last}
+
+
+func say_over(at: Callable, who: String, text: String) -> void:
+	if _root == null or text.strip_edges() == "":
+		return
+	for d: Dictionary in _said_over.duplicate():
+		if d["who"] == who:                      # one mouth, one word at a time
+			_drop_said(d)
+	while _said_over.size() >= SAID_MOST:
+		_drop_said(_said_over[0])
+	var l := _hud_label(17, _Art.FONT_BODY, _Metrics.FLOOR_BODY)
+	l.name = "SaidOver"
+	l.set_meta(&"hud_font_full_scale", true)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_size_override(&"font_size", _Metrics.font(17.0, text_scale, _Metrics.FLOOR_BODY))
+	l.add_theme_stylebox_override(&"normal", _Art.slice("hud_iron/wash", {modulate = Color(1, 1, 1, 0.82), content = Vector4(14, 3, 14, 3)}))
+	_root.add_child(l)
+	_said_over.append({"at": at, "who": who, "text": VoiceWords.say(text.strip_edges()), "lbl": l, "left": maxf(SAID_S, 1.0 + text.length() / TOAST_LETTERS_PER_S), "last": Vector3.INF})
+	_update_said(0.0)
+
+
+## The word over the head of who cried `cry` ("Orin: Guards!") goes: he is dead.
+func hush_over(cry: String) -> void:
+	for d: Dictionary in _said_over.duplicate():
+		if cry.begins_with(String(d["who"]) + ": "):
+			_drop_said(d)
+
+
+func _drop_said(d: Dictionary) -> void:
+	(d["lbl"] as Control).queue_free()
+	_said_over.erase(d)
+
+
+func _update_said(dt: float) -> void:
+	var vp := get_viewport()
+	var cam := vp.get_camera_3d() if vp != null else null
+	var taken: Array[Rect2] = []
+	for d: Dictionary in _said_over.duplicate():
+		d["left"] = float(d["left"]) - dt
+		var here: Vector3 = (d["at"] as Callable).call() if (d["at"] as Callable).is_valid() else Vector3.INF      # signal_fit: ok say_over is given a function of no arguments (ValleyDeedsPresenter), never the inn's handlers
+		if here != Vector3.INF:
+			d["last"] = here
+		if float(d["left"]) <= 0.0 or d["last"] == Vector3.INF:
+			_drop_said(d)
+			continue
+		var l: Label = d["lbl"]
+		var room := _root.size
+		var p := (d["last"] as Vector3) + Vector3.UP * 2.05
+		var seen := false
+		var pt := Vector2.ZERO
+		if cam != null and not cam.is_position_behind(p):
+			pt = cam.unproject_position(p)
+			seen = pt.x > 20.0 and pt.y > 20.0 and pt.x < room.x - 20.0 and pt.y < room.y - 20.0
+		l.text = String(d["text"]) if seen else "%s: %s" % [d["who"], d["text"]]
+		l.reset_size()
+		var sz := l.get_combined_minimum_size()
+		if not seen:
+			var off := cam.global_transform.affine_inverse() * p if cam != null else Vector3.RIGHT
+			pt = Vector2(room.x if off.x >= 0.0 else 0.0, room.y * 0.42)
+		var at := Vector2(pt.x - sz.x * 0.5, pt.y - sz.y)
+		at = at.clamp(Vector2(24, 90), (room - sz - Vector2(24, 24)).max(Vector2(24, 90)))
+		while taken.any(func(r: Rect2) -> bool: return r.intersects(Rect2(at, sz))):
+			at.y -= sz.y + 3.0
+		taken.append(Rect2(at, sz))
+		l.position = at
+		l.modulate.a = clampf(float(d["left"]) / 0.4, 0.0, 1.0)
+
+
+## The words that stand over people's heads now (tests).
+func said_over() -> Array[String]:
+	var out: Array[String] = []
+	for d: Dictionary in _said_over:
+		out.append((d["lbl"] as Label).text)
+	return out
+
+
 func _update_wind_mark() -> void:
 	if _wind_mark == null or not _wind_on:
 		return
@@ -1143,6 +1224,7 @@ func forget_toasts() -> void:
 	_cries.clear()
 	_stood.clear()
 	_came_back.clear()
+	_back_at.clear()
 	_toasts_waiting.clear()
 	_place_words.clear()
 	_place_says = ""
@@ -1256,6 +1338,10 @@ func _next_waiting() -> String:
 	while not _toasts_waiting.is_empty():
 		var next: String = _toasts_waiting.pop_front()
 		_waits_since.erase(next)
+		var stood_at: Variant = _back_at.get(next)
+		_back_at.erase(next)
+		if stood_at != null and not planted_long_ago and (_world_minute() - int(stood_at[0]) > NEWS_MINUTES or String(stood_at[1]) != _last_banner_key.get_slice("|", 1)):
+			continue
 		var still: Variant = _while.get(next)
 		if still == null or planted_stale or (still as Callable).is_valid() and bool((still as Callable).call()):
 			return next
@@ -1306,9 +1392,12 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 			toasts_stacked += 1
 			var lines := Array(_status_toast_lbl.text.split("\n"))
 			lines.push_front(text)
-			var top := lines.slice(0, TOAST_STACK)
-			while top.size() > 1 and _toast_rows("\n".join(PackedStringArray(top))) > TOAST_LINES:
-				var off := String(top.pop_back())
+			var top := lines
+			if planted_fourth_lost:
+				top = lines.slice(0, TOAST_STACK)
+			while top.size() > TOAST_STACK or top.size() > 1 and _toast_rows("\n".join(PackedStringArray(top))) > TOAST_LINES:
+				var h := top.find(_hint) if _hint != "" else -1          # what teaches gives way before what has happened
+				var off := String(top.pop_at(h)) if h > 0 else String(top.pop_back())
 				if not planted_cut:
 					_steps_back(off)
 			text = "\n".join(PackedStringArray(top))
@@ -1417,6 +1506,7 @@ static var planted_late := false       # tests only: it waits its turn like any 
 ## What can be seen of a place (a web across the way, a husk under the roof), said the common way right after this: with a blade at work it
 ## steps back for whatever happens, and is told after that.
 var _hint := ""
+static var planted_fourth_lost := false # tests only: a fourth line pushes the oldest off for good
 static var planted_hint_stays := false # tests only: it holds the panel until it is read, and his own deed waits behind it
 
 
@@ -1439,12 +1529,32 @@ var _returns := ""                           # the one that is being told again 
 static var planted_comes_back := false       # tests only: it returns every time
 
 
+## A line that has stood there already is no news when some minutes of the world's clock have gone by, or he has come up from under ground or
+## gone down since ("You go down into the barrow", told again out on the hill after a look at the map).
+const NEWS_MINUTES := 5
+var world_clock := Callable()                # -> the world's minute; unset: the journey's own
+var _back_at := {}                           # line -> [the minute it stepped back, "dungeon" or "surface"]
+static var planted_long_ago := false         # tests only: it comes again however long ago it was
+
+
+func _world_minute() -> int:
+	if world_clock.is_valid():
+		return int(world_clock.call())
+	var hour := get_parent().get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour if get_parent() != null else null
+	if hour != null:
+		return hour.now_min()                # (the journey's own tick goes by whole hours)
+	var s: Variant = get_parent().get(&"session") if get_parent() != null else null
+	var c: Variant = (s as Object).get(&"chronicle") if s is Object and is_instance_valid(s) else null
+	return int((c as Object).call(&"get_tick")) if c is Object and is_instance_valid(c) and (c as Object).has_method(&"get_tick") else 0
+
+
 func _steps_back(line: String, first := true) -> void:
 	if not planted_comes_back and (float(_stood.get(line, 0.0)) >= STOOD_READ_S or _came_back.has(line)):
 		return
 	_toast_waits(line, first)
 	if _toasts_waiting.has(line):
 		_came_back[line] = true
+		_back_at[line] = [_world_minute(), _last_banner_key.get_slice("|", 1)]
 		_said_in_fight.erase(line)           # (it may come again in this fight)
 
 
@@ -1551,6 +1661,7 @@ func toasts_anew() -> void:
 	_cries.clear()
 	_stood.clear()
 	_came_back.clear()
+	_back_at.clear()
 	_toasts_waiting.clear()
 	_waits_since.clear()
 	_sign = ""
@@ -1662,6 +1773,7 @@ func _process(dt: float) -> void:
 	tick_hud_effects(dt)
 	_eye_over_feedback()
 	_update_goal_sign()
+	_update_said(get_process_delta_time())
 	# A remap or a pad press while a prompt is up: its key cap and words follow at once (InputPrompt.epoch).
 	if _prompt_text != "" and InputPrompt.epoch() != _prompt_epoch:
 		_apply_prompt(_prompt_text)

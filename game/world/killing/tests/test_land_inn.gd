@@ -94,7 +94,7 @@ func _run() -> void:
 	await _finish(a)
 	var book := lf.book()
 	var lies: Array = book.fallen.get(key, {}).get("pos", [0.0, -999.0, 0.0])
-	c.gate("LI2", down and book.dead.has(key) and absf(float(lies[1]) - floor_y) < 0.03, "killed, and the body lies on the inn's floor", "body at %s, floor %.2f" % [lies, floor_y])
+	c.gate("LI2", down and book.dead.has(key) and absf(float(lies[1]) - floor_y) < 0.03, "killed, and the body lies on the inn's floor", "body at %s, floor %.2f, the boards there %.2f" % [lies, floor_y, lf.boards_at(float(lies[0]), float(lies[2]))])
 	await _answered()
 	await c.seconds(20.0)
 	c.gate("LI3", not ev.seated.has(key) and ev.seated.size() < most, "nobody sits in their place, and the others have gone", "%d sat, %d now" % [most, ev.seated.size()])
