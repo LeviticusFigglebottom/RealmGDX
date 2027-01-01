@@ -1,7 +1,7 @@
 extends RefCounted
 ## Half a metre of a drystone field wall (VoxelCraft.boundary_piece "wall", "dry_wall"): courses of rough stones, no two of a size, each
 ## a little proud of or behind its neighbour, dark between them; on top a row of cope stones set on edge. Mesh arrays, its foot at the
-## origin's height, the cell from 0 to 0.5 m in x and z. Its stones reach a little past the cell, so a run reads as one wall. Any thread.
+## origin, the middle of its cell. Its stones reach a little past the cell, so a run reads as one wall. Any thread.
 
 const CELL := 0.5
 const HIGH := 0.86                    # the courses; the cope stands on them
@@ -25,8 +25,15 @@ func _r(lo := 0.0, hi := 1.0) -> float:
 	return lerpf(lo, hi, VoxelVolume.hash3(sd, _n, 71))
 
 
+## Field stone is brown with weather and lichen. Cold grey, its shaded side took the blue of the sky and stood there black.
+static func _warm(c: Color) -> Color:
+	var l := c.get_luminance()
+	return c.lerp(Color(l * 1.20, l * 1.03, l * 0.80), 0.65) * 1.12
+
+
 func _lay(variant: int, tones: Array, joint: Color, moss: Array, stone_uv: Vector2, moss_uv: Vector2, cap: bool) -> Array:
 	sd = 4100 + variant * 53 + int(cap) * 7
+	tones = tones.map(_warm)
 	var mid := Vector3(CELL * 0.5, 0.0, CELL * 0.5)
 	_stone(mid + Vector3(0, HIGH * 0.5 - 0.12, 0), Vector3(0.215, HIGH * 0.5 + 0.10, 0.215), 0.0, joint, stone_uv, 0.0)      # what one sees between the stones
 	var y := -0.10                                   # its foot is in the ground
@@ -62,6 +69,8 @@ func _lay(variant: int, tones: Array, joint: Color, moss: Array, stone_uv: Vecto
 			var side := -1.0 if _r() < 0.5 else 1.0
 			_stone(Vector3(_r(0.06, 0.44), HIGH + _r(0.0, 0.05), CELL * 0.5 + side * _r(0.15, 0.22)), Vector3(_r(0.03, 0.07), _r(0.015, 0.03), _r(0.03, 0.06)), _r(-0.6, 0.6),
 				(moss[int(_r() * 97.0) % moss.size()] as Color) * _r(0.9, 1.1), moss_uv, 0.012)
+	for i in v.size():                                # laid from the cell's corner, it stands round the cell's middle, as its collision does
+		v[i] -= mid
 	var out: Array = []
 	out.resize(Mesh.ARRAY_MAX)
 	out[Mesh.ARRAY_VERTEX] = v

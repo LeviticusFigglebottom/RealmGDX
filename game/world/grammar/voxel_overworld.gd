@@ -2493,7 +2493,9 @@ func _build_dressing(between := Callable()) -> void:
 		else:
 			keep_clear.append(Vector3(ec.x, ec.y, float(ep[1])))
 	# The walk up to each landmark (14 m towards the crossroads, where the traveller and the x40 shots stand) is
-	# kept clear of trees and thickets, so the landmark is seen and the approach is ground, not a trunk.
+	# kept clear of trees and thickets, so the landmark is seen and the approach is ground, not a trunk. Short meadow grows on it
+	# (`grass_to`, as round a place: ValleySight.clear_for_places): mown to the earth it was a green carpet rolled out before each.
+	var let: Dictionary = (get_meta(&"grass_to", {}) as Dictionary).duplicate()
 	for lk: String in landscape.landmarks:
 		var lv: Vector3 = landscape.landmarks[lk]
 		var l2 := Vector2(lv.x, lv.z)
@@ -2503,6 +2505,8 @@ func _build_dressing(between := Callable()) -> void:
 		for k in range(1, 8):
 			var cp := l2 + toward * (2.0 * float(k))
 			keep_clear.append(Vector3(cp.x, cp.y, 2.0))
+			let[Vector3(cp.x, cp.y, 2.0)] = 0.0
+	set_meta(&"grass_to", let)
 	stats["sites"] = sites.size()
 	stats["craft_lights"] = light_n
 	dress = CraftCellPatch.index(root, sites, xf_of, by_cell, prefab_of, [TOWN_KEY])
