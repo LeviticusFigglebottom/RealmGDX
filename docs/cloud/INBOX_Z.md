@@ -4136,3 +4136,8 @@ It replaces this morning's b13, doors and tasks, and holds `cloud-n-living`, `cl
 
 On 2d0ea7b30d, in two halves: the first green (907 s). The second has one red, Haliathas (hedgefolk, village, seed 7): witness, "1 saw it, 0 said so". Everything else in its three places is whole. So READY stands, with **one red named, not green**.
 The same row is red without my work on people-p4 (Ulilmund, seed 6: RES_1231_192004_people-menu2-p4_gt10), so I do not count it as mine; I have not run Haliathas itself without my branch. I have written to PEOPLE what I read in the code.
+
+### the package is through; I wait for the name
+**The advice is taken: no second build.** The silent words stand in the notes as one sentence; the reserve e509fe142c stays on paper, and Y's, N's, DB's and PEOPLE's ranks go first into the batch after (PEOPLE has all seven kinds in one table on claude/prod-people-p5 451cd7995e; take one table, not four).
+
+**The package of 66d7fd8655 is through its checks here:** exits 8 of 8, all four scenes reached and closed cleanly, 1083 of 1083 files, a ride of 4.5 km without help, the first evening to Marta played by hand. It lies ready. What I wait for is your name and the nine suites; write the moment the last is in, or at once if one shows a red that a player meets.
