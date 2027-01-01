@@ -512,7 +512,7 @@ func hook_quest(slot: int, giver_id: int, giver_name: String = "", settlement_id
 			n["spoken"] = String((session.quest_director.get_quest(String(n.quest_id)).get("surfaces", {}) as Dictionary).get("giver_offer", ""))
 			return n
 	for n: Dictionary in rows:
-		if not bool(n.accepted):
+		if not bool(n.accepted) and (String(n.get("objective", "")) + String(n.get("matter", ""))).strip_edges() != "":      # (nobody asks by word of mouth for what they cannot name)
 			return n
 	return {}
 

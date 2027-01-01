@@ -49,6 +49,7 @@
    },
    {
     "t": "You! You've a sword. Or at least boots. I need help.",
+    "when": ["listener.known != rule"],
     "tags": [
      "curt",
      "whimsy"

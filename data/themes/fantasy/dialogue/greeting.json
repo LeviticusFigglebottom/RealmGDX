@@ -123,15 +123,18 @@
       "Hello, {listener.first}. Sent out again?", "{listener.first}. What's the word from the house?"
     ],
     "greet.known.beggar": [
-      {"t": "It's you, {listener.first}. I've nothing today, and I'm sorry for it.", "tags": ["warm", "gloomy"]},
-      {"t": "{listener.first}. Same bowl, I see. Did you sleep dry, at least?", "tags": ["warm", "folksy"]},
-      {"t": "There's {listener.first}. If there's a crust left at the end of the day, it's yours.", "tags": ["warm", "merry"]},
-      {"t": "Not on my step, {listener.first}.", "tags": ["cold", "curt"]},
-      {"t": "You again, {listener.first}. The answer is what it was.", "tags": ["cold", "greedy"]},
-      {"t": "I know, {listener.first}, I know. I'd give if I had it.", "tags": ["nervous", "weary"]},
-      {"t": "Bless you, {listener.first}. The gods count what we give you, so remind them I did, once.", "tags": ["pious"]},
-      {"t": "{listener.first}, you hear everything from down there. What's the talk?", "tags": ["gossip", "chatty"]},
-      "{listener.first}. You look cold. You always look cold.", "Hello, {listener.first}. Mind the wheels."
+      {"t": "It's you, {listener.first}. I've nothing today, and I'm sorry for it.", "when": ["speaker.age_band != child"], "tags": ["warm", "gloomy"]},
+      {"t": "{listener.first}. Same bowl, I see. Did you sleep dry, at least?", "when": ["speaker.age_band != child"], "tags": ["warm", "folksy"]},
+      {"t": "There's {listener.first}. If there's a crust left at the end of the day, it's yours.", "when": ["speaker.age_band != child"], "tags": ["warm", "merry"]},
+      {"t": "Not on my step, {listener.first}.", "when": ["speaker.age_band != child"], "tags": ["cold", "curt"]},
+      {"t": "You again, {listener.first}. The answer is what it was.", "when": ["speaker.age_band != child"], "tags": ["cold", "greedy"]},
+      {"t": "I know, {listener.first}, I know. I'd give if I had it.", "when": ["speaker.age_band != child"], "tags": ["nervous", "weary"]},
+      {"t": "Bless you, {listener.first}. The gods count what we give you, so remind them I did, once.", "when": ["speaker.age_band != child"], "tags": ["pious"]},
+      {"t": "{listener.first}, you hear everything from down there. What's the talk?", "when": ["speaker.age_band != child"], "tags": ["gossip", "chatty"]},
+      {"t": "{listener.first}. You look cold. You always look cold.", "when": ["speaker.age_band != child"]}, "Hello, {listener.first}. Mind the wheels.",
+      {"t": "{listener.first}! I saved you the end of mine. It's only a bit bitten.", "w": 4, "when": ["speaker.age_band == child"], "tags": ["warm"]},
+      {"t": "Da says I'm not to stand here with you, {listener.first}. So I'm standing over there.", "w": 4, "when": ["speaker.age_band == child"], "tags": ["chatty"]},
+      {"t": "{listener.first}, is it true you can sleep standing up?", "w": 4, "when": ["speaker.age_band == child"], "tags": ["merry"]}
     ],
     "greet.again": [
       {"t": "{listener.name}! Back again.", "tags": ["warm"]},

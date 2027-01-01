@@ -2,6 +2,7 @@ extends SceneTree
 ## Who holds the home town's posts (HomeCast). HC1 the preset way keeps the hand-written people to the letter; HC2 every other
 ## way, time and world has its own; HC3 no name of the preset's in any of the six worlds, all told apart, kin of one name; HC4 the
 ## same on every run; HC5 store and residents carry them, with faces of their own; HC6 a save without the record is the preset's.
+## HC9 two towns of one seed differ, and the figures of the tales are this town's too.
 ## Planted: one post keeps its hand-written holder (HC3 red).
 
 const ValleyNames := preload("res://people/valley_names.gd")
@@ -29,6 +30,7 @@ func _initialize() -> void:
 	HomeCast.planted_keeps = ""
 	_tables()
 	_words()
+	_others()
 	HomeCast.play({})
 	_check(HomeCast.told("Ask Marta at the Flagon.") == "Ask Marta at the Flagon.", "HC6 and every sentence stays as it was written")
 	_check(_store_sum() == bare, "HC6 without the record the store is the hand-written one to the letter")
@@ -94,6 +96,30 @@ func _names() -> void:
 			if seed == 7:
 				print("    ", people.values().map(func(h: Dictionary) -> String: return h["name"]))
 			_check(JSON.stringify(HomeCast.draw(seed, c, "Hallow")) == JSON.stringify(r), "HC4 %s %d: the same again" % [c, seed])
+
+
+## HC9 two towns of one seed are not the same people; nobody is called Humwald Humwalds; the figures every world shares are of this one.
+func _others() -> void:
+	var a := HomeCast.draw(11, "fenfolk", "Pellaemund")
+	var b := HomeCast.draw(11, "fenfolk", "Belomund")
+	var same := (a["people"] as Dictionary).keys().filter(func(k: String) -> bool: return a["people"][k]["first"] == b["people"][k]["first"])
+	_check(same.size() <= 8 and a["inn"] != "" and JSON.stringify(a["ties"]) != JSON.stringify(b["ties"]), "HC9 two towns of one seed: %d of %d bear the same given name" % [same.size(), (a["people"] as Dictionary).size()], same)
+	var twice: Array = []
+	for r: Dictionary in [a, b]:
+		for p: Dictionary in (r["people"] as Dictionary).values():
+			if String(p["first"]).left(4) == String(p["family"]).left(4):
+				twice.append(p["name"])
+	_check(twice.size() <= 2, "HC9 a family's name does not say the given one again", twice)      # (kin take the head's)
+	var was: Dictionary = HomeCast._now
+	HomeCast.play({HomeCast.KEY: a})
+	var got: Array = ["Old Fennick", "Ede Vorrel", "Rowan of the Deep Wood", "Captain Ysolde Marr", "Rook", "The Widow Crane"].map(func(w: String) -> String: return HomeCast.figure_name(w))
+	print("    ", got)
+	_check(String(got[0]).begins_with("Old ") and got[0] != "Old Fennick" and String(got[2]).ends_with(" of the Deep Wood") and String(got[3]).begins_with("Captain ") and got[5] == "The Widow Crane"
+		and not String(got[4]).contains(" "), "HC9 a figure of a tale is of this town's people", got)
+	_check(HomeCast.told("THE SUNKEN FLAGON") == "THE " + String(a["inn"]).to_upper(), "HC9 so is the sign", HomeCast.told("THE SUNKEN FLAGON"))
+	HomeCast.play({})
+	_check(HomeCast.figure_name("Old Fennick") == "Old Fennick", "HC9 and in the preset's town he is who he was")
+	HomeCast.play({HomeCast.KEY: was})
 
 
 ## HC7 what is written of the preset's people is said of this journey's: by full name, title and first name, and never in part.

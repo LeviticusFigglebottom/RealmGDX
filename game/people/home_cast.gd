@@ -98,9 +98,11 @@ static func _draw(seed: int, what: String, i: int, lo: int, hi: int) -> int:
 	return RealmRng.draw_int_range(seed, AiData.key_id("home_cast:" + what), RealmRng.STREAM_GEN_NAME, i, 0, lo, hi)
 
 
-## The whole record, the same on every run of this world: {v, culture, town, people, ties}.
-static func draw(seed: int, culture: String, town: String) -> Dictionary:
+## The whole record, the same on every run of this world: {v, culture, town, people, ties}. Two worlds of one seed have towns of
+## different names, and other people in them.
+static func draw(world_seed: int, culture: String, town: String) -> Dictionary:
 	var doc := cfg()
+	var seed := world_seed ^ (AiData.key_id("home_cast:town:" + town) & 0x7fffffff)
 	var offices: Dictionary = doc["offices"]
 	var keys: Array = []
 	for o: String in offices:
@@ -113,6 +115,8 @@ static func draw(seed: int, culture: String, town: String) -> Dictionary:
 	var used := {}
 	for first: String in ValleyNames.hand_first_names():
 		used[first] = true                 # nobody is taken for one of the preset's people
+	for o: Dictionary in (doc["others"] as Dictionary)["people"]:
+		used[ValleyNames.first_of(String(o["name"]))] = true
 	var people := {}
 	for o: String in offices:
 		var row: Dictionary = offices[o]
@@ -168,7 +172,7 @@ static func _unused(seed: int, culture: String, post: String, sex: String, used:
 			first = last
 		if first == last or attempt >= 24:
 			last = SettlementPeople._name(culture, "family", seed, AiData.key_id("%s:%d" % [post, 1000 + attempt])).replace("~", "")
-		if first != last and not used.has(first) and not _hand_family(" " + last) and not _hand_family(" " + first):
+		if first.left(4) != last.left(4) and not used.has(first) and not _hand_family(" " + last) and not _hand_family(" " + first):
 			return {"name": "%s %s" % [first, last], "first": first}
 	return AwayTown.holder(seed, 0, culture, post, sex, 0)
 
@@ -183,6 +187,30 @@ static func _as_written(written: String, h: Dictionary) -> String:
 	if tail == "" or tail.begins_with(" of ") or tail.begins_with(" the "):
 		return head + String(h["first"]) + tail
 	return head + String(h["name"])
+
+
+## A figure of a tale or a task, written for every world alike ("Old Fennick", "Ede Vorrel"): of this town's people in a journey
+## with a cast, of the same make and sex. Who goes by a byname alone ("The Widow Crane") keeps it.
+static func figure_name(written: String) -> String:
+	if not on() or written.begins_with("The "):
+		return written
+	var doc: Dictionary = cfg()["figures"]
+	var words := written.split(" ")
+	var i := 0
+	while i < words.size() - 1 and words[i] in ((doc["f"] as Array) + (doc["m"] as Array) + (doc["any"] as Array)):
+		i += 1
+	var first := words[i]
+	var f := (i > 0 and words[i - 1] in (doc["f"] as Array)) or words[0] in (doc["f"] as Array) or first in (doc["women"] as Array)
+	var used := {}
+	for n: String in first_names():
+		used[n] = true
+	for n: String in ValleyNames.hand_first_names():
+		used[n] = true
+	var h := _unused(int(String(_now["seed"])), String(_now["culture"]), "figure:" + written, "f" if f else "m", used)
+	var head := " ".join(words.slice(0, i))
+	var tail := " ".join(words.slice(i + 1))
+	var whole := String(h["first"]) + (" " + tail if tail.begins_with("of ") or tail.begins_with("the ") else String(h["name"]).substr(String(h["first"]).length()) if tail != "" else "")
+	return (head + " " + whole).strip_edges()
 
 
 ## The inn's own name, of the names the theme gives its meeting houses ("Copper Kettle").
@@ -477,6 +505,7 @@ static func _learn() -> void:
 	var inn := String(_now.get("inn", ""))
 	if inn != "":
 		_swap[HAND_INN] = inn
+		_swap[HAND_INN.to_upper()] = inn.to_upper()      # (on the signs)
 		_swap[HAND_INN_SHORT] = inn.get_slice(" ", inn.get_slice_count(" ") - 1)
 	var later: Array = []
 	for o: Dictionary in ((cfg()["others"] as Dictionary)["people"] as Array):

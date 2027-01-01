@@ -187,7 +187,7 @@ static func args_of(session: Object, id: String, slot := 0) -> Dictionary:
 	for k: String in ["who", "lost", "mate", "other"]:
 		var l: Array = j.get(k, [])
 		if not l.is_empty():
-			out_[k] = String(l[RealmRng.draw_int_range(seed_v, RealmRng.hash_string("ways_down:%s:%s" % [id, k]), RealmRng.STREAM_QST_DIRECTOR, 0, 0, 0, l.size() - 1)])
+			out_[k] = HomeCast.figure_name(String(l[RealmRng.draw_int_range(seed_v, RealmRng.hash_string("ways_down:%s:%s" % [id, k]), RealmRng.STREAM_QST_DIRECTOR, 0, 0, 0, l.size() - 1)]))
 	for c: Dictionary in (j.get("back", {}) as Dictionary).get("choices", []):
 		if c.has("pay"):
 			out_["more"] = int(c["pay"])

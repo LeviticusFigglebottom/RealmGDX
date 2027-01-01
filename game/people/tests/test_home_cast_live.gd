@@ -174,7 +174,14 @@ func _names_of_all() -> Dictionary:
 
 ## The hand-written names; not those of somebody who lives in this world by the same given name.
 func _hand() -> RegEx:
-	var words := {"Flagon": true}
+	var words := {"Flagon": true, "FLAGON": true}
+	var figures: Dictionary = (DataPacks.load_json("stories/stories.json") as Dictionary)["figures"]
+	for k: String in figures:
+		for f: String in figures[k]:
+			if f.contains(" ") and not f.begins_with("The "):
+				words[f] = true
+	for w: String in ["Gunnora Stray", "Lettice Munnion", "Ede Vorrel", "Quillon Dask", "Merle Oakum", "Halka Brume", "Tove Underhay", "Berrin Lint", "Sunniva Crake"]:
+		words[w] = true
 	for p: String in ValleyNames.canon()["people"]:
 		var first := ValleyNames.first_of(p)
 		words[p] = true

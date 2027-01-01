@@ -406,7 +406,7 @@ static func figure(seed_v: int, line_id: String, role: String, key: String) -> D
 		names = (StoryEngine.words().get("figures", {}) as Dictionary).get("townsfolk", ["?"])
 	var h := RealmRng.hash_string(line_id + ":" + role)
 	var nm := String(RealmRng.pick_from(names, seed_v, h & 0x7fffffff, RealmRng.STREAM_QST_BEAT, 0))
-	return {"kind": "figure", "ref": 0, "name": nm, "rule": "figure:" + key}
+	return {"kind": "figure", "ref": 0, "name": HomeCast.figure_name(nm), "rule": "figure:" + key}
 
 
 ## Casts one role spec {rule, fallback} against the snapshot. Never {}: the last resort is a figure.

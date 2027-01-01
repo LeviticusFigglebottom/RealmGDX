@@ -723,7 +723,7 @@ func _heads() -> int:
 
 ## The card's top line says the hour it is, not always dusk (QA AUDIT_8): he may come in at three in the afternoon.
 func _eyebrow(numeral: String) -> String:
-	return "%s AT THE SUNKEN FLAGON · %s" % [hour_word(int(store.tick) if store != null else 18 * 60).to_upper(), numeral]
+	return HomeCast.told("%s AT THE SUNKEN FLAGON · %s") % [hour_word(int(store.tick) if store != null else 18 * 60).to_upper(), numeral]
 
 
 static func hour_word(tick: int) -> String:
