@@ -11,6 +11,8 @@ const LATE := [22, 5]                 # hours
 const TEMPERS := {"timid": [0, -1], "merry": [1, 1], "sour": [1, -1], "greedy": [3, 1], "pious": [4, 1], "hot": [7, 1]}      # which of a Person's eight traits (TextGrammar.POLES), and its sign
 const STRONG := 50                    # of 100: from here on a trait is heard in a greeting
 
+const OPENS := "(?i)^(it|it's|that|that's|he|she|he's|she's|they|they're|they've|i was)\\b"      # a sentence that leans on something said before it
+
 static var _doc: Dictionary = {}
 static var planted_glue := false      # tests only: the grammar's greeting stays
 
@@ -56,7 +58,7 @@ static func with_subject(p: Dictionary, kid: bool, turn: int) -> String:
 		all = d["known_kid" if kid else "known"]
 	elif d.has(String(p.get("matter", ""))):
 		var m: Dictionary = d[String(p["matter"])]
-		if RegEx.create_from_string("(?i)" + String(m["names"])).search(text) == null:
+		if RegEx.create_from_string("(?i)" + String(m["names"])).search(text) == null or RegEx.create_from_string(OPENS).search(text) != null:
 			all = m["kid" if kid else "say"]
 	return text if all.is_empty() or planted_glue else String(all[posmod(turn, all.size())]).format({"known": known}) + " " + text
 

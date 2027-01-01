@@ -496,14 +496,16 @@ func _consequence_line(resp: Dictionary, npc: int) -> void:
 	var s: ValleySession = _session()
 	var knows := ValleyDeedConsequences.knows_newest(s, player_slot, npc)
 	var t := ThemeLife.mention(s, player_slot, _resident_key(npc))     # B5: what you did for the theme's own people
+	var his := false
 	if t == "":
 		t = ValleyDeedConsequences.talk_line(s, player_slot, knows)
+		his = knows and t != ""
 	if t == "":
 		t = OldDeeds.tale(s.chronicle, s.active_settlement_id, player_slot, npc)   # cloud PR: a deed of years ago is a tale now
 	if t == "":
 		return
 	var lines: Array = resp.get("lines", [])
-	lines.append({"who": npc, "text": t, "kind": "deed_consequence"})
+	lines.append({"who": npc, "text": t, "kind": "deed_consequence"}.merged({"his": true} if his else {}))
 	resp["lines"] = lines
 
 
