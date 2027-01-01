@@ -1,3 +1,3 @@
-# Result 0101_111221_interface-survey-p4_gt8 (taken by GT8, 11:15 UTC)
+# Result 0101_111221_interface-survey-p4_gt8 (nothing here)
 
-**Taken by GT8, 11:15 UTC: the whole survey, all six worlds.**
+GT4 and GT7 each named all six worlds before GT8. GT8 runs none of it.
