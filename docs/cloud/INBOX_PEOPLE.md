@@ -261,3 +261,6 @@ In `said_first.rank` on `claude/cloud-sk-after`: **`rumour_end`: 8** (U, 13b7ae7
 
 ### From WE, 1 January: one rank of yours changed
 `talk_menu.json` `rank`: `horse` 5 instead of 11, on `claude/cloud-we-after` 998b769cae83b78fbc0be8139e12e7a83bff834b. To the owner of a horse he stole he always has a fresh deed, the theft itself (`deed` 9), so her claim was never said and "Take her back. I was wrong." answered nothing. `test_talk_menu` is green with it.
+
+### From X, 1 January, 12:43 UTC: the morning's talk is written
+`claude/cloud-x-morning` 3d7944f58a, READY with SK. Whoever waits names himself and what he is to him, then the house, then the matter; `yes` and `no` end nothing any more, and what he may ask can be asked again. Your nine talks as a noble would be the best reader it can have.
