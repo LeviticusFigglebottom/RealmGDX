@@ -6,6 +6,7 @@ extends RefCounted
 ## save and a load keep both.
 ##   note     ValleyPlaces, when an act was granted, a den driven off or cleared
 ##   say      ValleyTalk and SettlementTalk, when a talk opens: one line, of the newest deed this town may know and has not spoken of
+##   unsaid   ResidentTalk, when that line had to give way to a more pressing one: the town still has it to tell
 ##   came_out LivingValley, when he comes up out of a dungeon; mouth_again: the words on going in once more
 ##   again    ValleyPlaces' card: what became of it, from again_days on
 
@@ -127,12 +128,34 @@ static func say(host: Variant, out: Dictionary, sid: int, opening: bool) -> Dict
 	var h := heard(used, pl.wp, pl.told_rows(lv), pl._news_towns(lv), sid, day)
 	if h.is_empty():
 		return out
+	var lines: Array = out.get("lines", [])
+	lines.append({"who": int(out["npc"]), "text": String(h["text"]), "kind": KIND, "marks": {String(h["key"]): int(used.get(String(h["key"]), -1)), DAY_KEY: int(used.get(DAY_KEY, -1))}})
 	used[String(h["key"])] = day
 	used[DAY_KEY] = day
-	var lines: Array = out.get("lines", [])
-	lines.append({"who": int(out["npc"]), "text": String(h["text"]), "kind": KIND})
 	out["lines"] = lines
 	return out
+
+
+## The talk's menu says one thing when a talk opens, the most pressing. Where this line had to give way (what the speaker remembers of him, a wish)
+## the town has not told him yet: its days are as they were, and the next one he speaks to tells it. `made`: the lines there were, `shown`: those
+## that were said. True when it waits.
+static func unsaid(used: Dictionary, made: Array, shown: Array) -> bool:
+	for l: Dictionary in made:
+		if l.has("marks") and not shown.any(func(s: Dictionary) -> bool: return String(s.get("text", "")) == String(l["text"])):
+			for k: String in l["marks"]:
+				if int(l["marks"][k]) < 0:
+					used.erase(k)
+				else:
+					used[k] = int(l["marks"][k])
+			return true
+	return false
+
+
+static func put_back(lv: Node, made: Array, shown: Array) -> bool:
+	if not made.any(func(l: Dictionary) -> bool: return l.has("marks")):
+		return false
+	var pl := _places(lv)
+	return pl != null and unsaid(pl.store(lv).slot(int(lv.get(&"local_slot")))["used"], made, shown)
 
 
 ## What has become of what he did there, for the card: of the newest deed that is old enough, "" for none.
