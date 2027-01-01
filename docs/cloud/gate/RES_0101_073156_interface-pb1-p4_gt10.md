@@ -1,6 +1,6 @@
-# Result 0101_073156_interface-pb1-p4_gt10 (part, 1 to come, by GT10)
+# Result 0101_073156_interface-pb1-p4_gt10 (FINAL, complete, by GT10)
 - branch: claude/prod-interface-p4 @ 30aaab58; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 suites green, 2 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 2; leak or orphan lines: 0
+- **5 suites green, 2 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 2; leak or orphan lines: 0
 
 2 name(s) not on the commit asked, not run.
 
@@ -19,6 +19,7 @@ test_journal_screen: no such suite on this commit. test_stall_window: one SCRIPT
 | test_settings_window | 30aaab58 | **NOT RUN** | 0 |  | 0 |
 | test_journal_screen | 30aaab58 | **NOT RUN** | 0 |  | 0 |
 | test_stall_window (once more) | 30aaab58 | **FAIL** rc=6 | 145 | 4.8 | 1 |
+| test_troll_signs (once more) | 30aaab58 | **FAIL** rc=1 | 233 | 4.1 | 0 |
 
 **test_stall_window** @ 30aaab58 (rc=6, 126 s)
 ```
@@ -56,4 +57,10 @@ no such suite on this commit
 SCRIPT ERROR: Invalid access to property or key 'shop' on a base object of type 'previously freed'.
   FAIL: SW14 what an old journey sold here lies at the first stall he comes to: { "ok": false, "error": "That has another\'s mark on it. Take it away." }
   FAIL: SW14 what he sells to one, the next keeper knows nothing of: { "ok": false, "error": "That has another\'s mark on it. Take it away." }
+```
+
+**test_troll_signs (once more)** @ 30aaab58 (rc=1, 233 s)
+```
+  [FAIL] TS4 each stands long enough to be read -- ["The roof over it comes loose!: 0.03 s"]
+SUMMARY: 14/15 PASS, 1 FAIL
 ```
