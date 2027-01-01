@@ -1,4 +1,4 @@
-# Result 0101_095724_quests-after4_gt5 (partial, 10:26 UTC, by GT5; 3 of 5)
+# Result 0101_095724_quests-after4_gt5 (partial, 10:33 UTC, by GT5; 4 of 5)
 - taken by GT5, 2027-01-01 10:04 UTC
 - branch: claude/prod-quests-after @ f2cd6525; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,8 +7,9 @@
 | test_own_life | PASS | 277 | 5.0 | 0 | 1 |
 | test_kin_greets_servant | **red** (exit 1) | 874 | 5.5 | 0 | 1 |
 | test_kin_greets_refused | **red** (exit 1) | 675 | 5.3 | 2 | 0 |
+| test_your_place | PASS | 434 | 5.2 | 0 | 0 |
 
-Still to come: test_hamlet_board, test_your_place
+Still to come: test_hamlet_board
 
 ### test_kin_greets_servant: failing lines
 ```
