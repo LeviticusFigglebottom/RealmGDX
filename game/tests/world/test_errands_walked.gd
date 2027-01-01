@@ -177,14 +177,17 @@ func _run() -> void:
 	p.v.living_clock.flush_jobs()
 	await p.frames(10)
 	var told := ""
+	var want := book2.named(String(a["text"])).trim_prefix("\"").left(40)
 	for hour in 4:
-		told = await _greet(String(a["who"]))
-		await p.close_all()
+		for again in 2:                                   # one thing at a time (TalkMenu): what else there is to say waits for the next talk
+			told += await _greet(String(a["who"]))
+			await p.close_all()
+			if told.contains(want):
+				break
 		if told != "":
 			break
 		p.v.living_clock.advance_minutes(150)             # not about just now
 		p.v.living_clock.flush_jobs()
 		await p.frames(10)
-	var want := book2.named(String(a["text"])).trim_prefix("\"").left(40)
 	_ok("EW3", told.contains(want), "days later it is named what he did", [a["who"], want, told.left(900)])
 	await p.finish()
