@@ -53,6 +53,8 @@ static func in_span(d: Dictionary, span: Variant, hour: float) -> bool:
 		sp = (d.get("hours", {}) as Dictionary).get(String(span), [0, 24])
 	if not (sp is Array) or (sp as Array).size() < 2:
 		return true
+	if span is String and String(span) in ["dawn", "dusk", "night"]:      # these three are the sun's, the rest is the clock's
+		hour = DayLight.sun_hour(hour)
 	var a := float(sp[0])
 	var b := float(sp[1])
 	if a <= b:
@@ -351,7 +353,7 @@ static func scenes(d: Dictionary, sites: Array, roads: Dictionary, world: Dictio
 	# No stretch longer than max_gap_m with nothing to see.
 	_fill_gaps(d, chosen, cands, sites, roads, used, seed, block, season, night, hour)
 	# Cloud WE: what the weather sends in is not at the roadside; those who have a fire or a flock stay by it.
-	var gone: Array = (dd.get("goes_in", {}) as Dictionary).get(String(world.get("sky_asks", "")), [])
+	var gone: Array = (dd.get("goes_in", {}) as Dictionary).get(String(world.get("sky_sends", world.get("sky_asks", ""))), [])
 	if not gone.is_empty():
 		chosen = chosen.filter(func(sc: Dictionary) -> bool: return not (String(sc["kind"]) in gone))
 	_cap(d, chosen)

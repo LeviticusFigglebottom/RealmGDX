@@ -29,6 +29,7 @@ const DOC := "surfacing/hungry_night.json"
 const STREAM := RealmRng.STREAM_TRV_ENCOUNTER
 const SALT := 0x4E495445        # "NITE"
 const BURNS_ON := 0x7fffffff         # a lantern: until he puts it out
+const WON := "fought"                                   # how a night he won goes into the road's log, and what the watch pays for (WildEncounterLog.BOUNTY_TRACES)
 const LIGHT_ID := "hungry_night:light"
 const VISITOR := "hungry_night_%d"
 const PACK_R := 2.2                  # how far round their middle they are set down
@@ -82,8 +83,9 @@ static func pacing(key: String, dflt: float) -> float:
 	return float((doc().get("pacing", {}) as Dictionary).get(key, dflt))
 
 
-## One idea of dark: 20:30 to 05:00.
-static func is_dark(hour: float) -> bool:
+## One idea of dark: 20:30 to 05:00 of the sun's hours (DayLight).
+static func is_dark(at_hour: float) -> bool:
+	var hour := DayLight.sun_hour(at_hour)
 	var d: Dictionary = doc().get("dark", {})
 	return hour >= float(d.get("from_h", 20.5)) or hour < float(d.get("to_h", 5.0))
 
@@ -340,7 +342,7 @@ static func _busy(lv: Node, slot: int, pa: RigActor) -> bool:
 func _tell(lv: Node, n: Dictionary, now: int, dark: bool, safe: bool) -> void:
 	if int(n["told"]) >= 0:
 		return
-	var h := WildEncounters.hour_of(lv)
+	var h := DayLight.sun_hour(WildEncounters.hour_of(lv))
 	if not dark and h < pacing("tell_from_h", 19.5) or bool(lv.get(&"_in_dungeon")):
 		return
 	n["told"] = now
@@ -544,7 +546,7 @@ func _over(lv: Node, slot: int, n: Dictionary, how: String, now: int, told := tr
 			"cast": {"species": String(doc()["kinds"][kind]["species"]), "count": (live["rows"] as Array).size()},
 			"vars": {"road": String(rn.get(String(live.get("road", "")), rn.get("", "the road")))}}
 		var rum := WildEncounterDirector.fill(_kw(kind, "rumour_fought" if how == "fought" else "rumour_seen"), e["vars"])
-		wild._trace(lv, slot, e, how, {"fought": "fought", "beaten": "beaten"}.get(how, "fled"), rum, 0, text)
+		wild._trace(lv, slot, e, how, {"fought": WON, "beaten": "beaten"}.get(how, "fled"), rum, 0, text)
 	if _packs.has(slot):
 		live["end"] = now
 	else:

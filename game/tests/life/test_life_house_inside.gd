@@ -207,9 +207,11 @@ func _run() -> void:
 		var one := _homes().house(country[0])
 		var kept: Dictionary = one["inside"]
 		one["inside"] = {}
+		one["raised"] = false
 		_life().room._frames.erase(country[0])
 		_gate("HI0p", _is_bare(country[0]), "planted fault: a house without its room is caught")
 		one["inside"] = kept
+		one["raised"] = true
 	if not bare.is_empty():
 		await _end(j)
 		return

@@ -65,6 +65,27 @@
     },
     "doc": "Hunting the valley's own beasts (ValleyHunt; the beasts and how they take fright are data/ai/wildlife.json). hp against a shot's damage (an arrow about 22), times unseen_mult while the beast grazes, wary_mult while it only has its head up. A beast that is hurt runs, loses bleed_hp_s a second for bleed_s seconds and falls where its flight ends. meat: parts by the beast, parts_per_measure to one of the market's measures; the rest is kept. gone_days: so long the herd is short of it. game: it comes off the hunting ground's stock too."
   },
+  "home_pen": {
+    "doc": "The pen by his own homestead (game/scenes/valley/n/home_pen.gd): a second pen by the rules of `pen` below. offset: metres from the middle of the plot, by its own axes. rails: [model, x, z, quarter turns]. The danger's odds are valley_hands.json's (outlaws_chance, raid_chance).",
+    "timber": 2, "build_min": 90, "drive_min": 45, "offset": [9.0, 1.0], "reach_m": 2.4,
+    "rails": [["hitching_rail", 0.0, -2.4, 0], ["hitching_rail", 2.4, 0.0, 1], ["hitching_rail", -2.4, 0.0, 1], ["pail", 0.5, 0.2, 0]],
+    "words": {
+      "label": "Your own pen", "label_site": "A level spot by your house",
+      "prompt_own": "Tend your animals", "prompt_empty": "Look over your empty pen", "prompt_site": "Put up a pen",
+      "doc": "Your hens and goats, behind your own rails.", "doc_site": "There is room here for a pen. Rails and posts, a trough, and an afternoon's hammering.",
+      "empty": "The pen is empty. Buy a hen or a goat at the farm, and have them driven over from there.",
+      "warned": "Somebody has been standing about here in the night: there are boot marks by the rails, and none of them are yours. The farm's pen is watched.",
+      "build": "Put up a pen ({n} timber)", "build_hint": "Then your animals can live here", "build_short": "It takes {n} timber",
+      "built": "The last rail goes in. It leans a little, but a goat would have to want it badly.",
+      "drive_home": "Drive your animals home to your own pen", "drive_farm": "Drive your animals back to the farm", "drive_farm_hint": "The farmer's folk keep watch there",
+      "driven_home": "The hens go in a basket and the goats on a string. By the last bend the goats are leading.",
+      "driven_farm": "You bring them back to the farm. The farmer counts them over the gate, twice.",
+      "most": "You have as many as one pair of hands can tend.",
+      "news_outlaws": "Men from the crag were seen by your pen. They may come for your animals tomorrow.",
+      "news_host": "Armed men are about the town, and they are hungry. Your animals are not safe in your pen.",
+      "news_goat": "They came in the night. A goat is gone from your pen.", "news_hen": "They came in the night. A hen is gone from your pen."
+    }
+  },
   "pen": {
     "hen_cp": 15, "goat_cp": 60, "max_hens": 4, "max_goats": 2, "feed_grain": 1, "fodder_cp": 3, "keep_days": 3,
     "egg_per_hen": 1, "milk_per_goat": 1, "per_measure": 4, "good": "meat_fish", "feed_min": 15, "collect_min": 15,

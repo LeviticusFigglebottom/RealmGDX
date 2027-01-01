@@ -160,7 +160,7 @@ func _rooms(report: bool, seeds: String) -> void:
 			var by := {}
 			for plant: String in ["", "green"]:
 				VillageDay.planted = plant
-				sc.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": []}, VillageDay.context(tw.rec, tw.cast, sc.seed_val))
+				sc.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": []}, VillageDay.context(tw.rec, tw.cast, sc.seed_val, sc.day_opts(tw)))
 				for h: float in [18.8, 20.5, 22.5]:
 					clock.set_minute(h * 60.0)
 					var rows := sc.roster_at(h * 60.0)

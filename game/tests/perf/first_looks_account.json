@@ -134,6 +134,7 @@
   "res://scenes/valley/dg/valley_works.gd",
   "res://scenes/valley/dungeon_soft.gdshader",
   "res://scenes/valley/living_valley.gd",
+  "res://scenes/valley/n/country_pines.gd",
   "res://scenes/valley/n/valley_homestead.gd",
   "res://scenes/valley/n/valley_land.gd",
   "res://scenes/valley/n/valley_upland_place.gd",

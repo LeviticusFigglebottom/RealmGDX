@@ -68,6 +68,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("matters", ValleyMatters.new())  # cloud MQ: the town's quarrel, heard, joined, decided (game/world/matters)
 	add_provider("named", ValleyNamed.new())  # cloud MQ: the day after, somebody names what he did (game/world/matters)
 	add_provider("onward", ValleyOnward.new())  # cloud Y: short threads for days two to four (game/world/onward)
+	add_provider("front", ValleyFront.new())  # cloud WE: weather one can read from afar, and it comes (scenes/valley/we)
 	add_provider("open_sky", ValleyOpenSky.new())  # cloud WE: heat, lightning on a height, gales and the signs of them in the open country (scenes/valley/we)
 	add_provider("places", ValleyPlaces.new())  # cloud Y parts 3/4: wild places, nests and hunting grounds (game/world/wild/places)
 	add_provider("pleas", ValleyPleas.new())  # cloud MQ: the people a notice is about, and the deed done with them (game/world/pleas)
@@ -93,6 +94,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("wayside", WaysideLife.new())  # cloud U parts 2/3: life beside the road, animals crossing (game/world/wayside)
 	add_provider("ways_down", ValleyWaysDown.new())  # cloud PR: people who live by the old holes under the hills (game/world/ways_down)
 	add_provider("word_given", WordGiven.new())  # cloud W: loans, orders and a cart he walks beside, in the journal and on the goal line (game/quests/word_given.gd)
+	add_provider("pines", CountryPines.new())  # lane N: a stand of wood by a town of the country (docs/cloud/n/reach/wishes.md)
 	add_provider("wild", WildEncounters.new())  # cloud Y part 1: encounters on the road and in the wild
 	add_provider("wilkin", ValleyWilkin.new())  # the first line: Marta's nephew under Hollowbone (valley_wilkin.gd)
 	add_provider(ValleyOwnLife.NAME, ValleyOwnLife.new())  # cloud X: a journey that takes over a life begins in it (x/valley_own_life.gd)

@@ -4455,6 +4455,16 @@
    ]
   },
   {
+   "id": "ai.valley_holdings",
+   "match": "ai/valley_holdings.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_household",
+   "match": "ai/valley_household.json",
+   "collections": []
+  },
+  {
    "id": "ai.valley_weave",
    "match": "ai/valley_weave.json",
    "collections": []
@@ -5493,6 +5503,11 @@
   {
    "id": "themes.realm.sickness_words",
    "match": "themes/*/realm/sickness_words.json",
+   "collections": []
+  },
+  {
+   "id": "world.quarter_day",
+   "match": "world/quarter_day.json",
    "collections": []
   },
   {

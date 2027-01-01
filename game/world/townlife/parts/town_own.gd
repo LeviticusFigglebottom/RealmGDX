@@ -1346,7 +1346,8 @@ func found_page(tl: Object, lv: Node, sid: String, extra: String) -> Dictionary:
 	var mw := _money_word()
 	var money := TownLife.money_of(lv.get(&"session"), _slot(lv))
 	var choices: Array = []
-	for k: String in found_kinds(town):
+	var room := not frontage(tl, lv, town).is_empty()       # (lane N: no house empty for a trade: said at once, not after he has chosen one)
+	for k: String in (found_kinds(town) if room else ([] as Array[String])):
 		var fbid := "%s:%s:%s" % [sid, PART, k]
 		if owns(rec, fbid):
 			continue
@@ -1355,7 +1356,7 @@ func found_page(tl: Object, lv: Node, sid: String, extra: String) -> Dictionary:
 			continue
 		choices.append({"id": "%s:open:%s:%s" % [PART, sid, k], "text": TownModel.fill(word("found_row"), {"noun": _noun(k), "price": cost, "money": mw}),
 			"enabled": true, "hint": word("found_row_hint")})
-	var body := word("found_body") if not choices.is_empty() else word("found_none")
+	var body := word("found_body") if not choices.is_empty() else word("found_none") if room else TownModel.fill(word("no_frontage"), {"town": String(town.get("name", ""))})
 	choices.append({"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
 	tl.call(&"show_page", lv, PART, {"title": TownModel.fill(word("found_title"), {"town": String(town.get("name", ""))}), "subtitle": "",
 		"body": (extra + "\n\n" if extra != "" else "") + body, "facts": [{"k": word("fact_hold"), "v": "%d %s" % [money, mw]}],
@@ -1389,7 +1390,7 @@ func open_business(tl: Object, lv: Node, sid: String, kind_id: String) -> Dictio
 		return {"ok": false, "text": ""}
 	var fr := frontage(tl, lv, town)
 	if fr.is_empty():
-		return found_page(tl, lv, sid, TownModel.fill(word("no_frontage"), {"town": String(town.get("name", ""))}))
+		return found_page(tl, lv, sid, "")                 # (the page says it itself)
 	var rec := record(lv)
 	var site := TownOwnTrade.stall_site(lv, fr["pos"] as Vector3) if sid == TownLife.VALLEY_SID else {}
 	var fbiz := founded_biz(town, kind_id, String(fr["building_id"]), site.get("use", fr["pos"]) as Vector3, 90)

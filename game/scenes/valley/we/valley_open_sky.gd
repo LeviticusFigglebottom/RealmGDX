@@ -8,7 +8,7 @@ extends RefCounted
 ##             horse shies; going down, or crouching clear of trees, sends the bolt into the hill beside him. It hurts and
 ##             staggers and always leaves him standing. The bolts' minutes are the seed's: a load brings the same one.
 ##   GALE      against a full gale he and his horse go slower (ValleyWeRoads takes it into their pace).
-##   SIGNS     the name and weather of the land he comes into, once; what stands over the land ahead (WeLandCap draws
+##   SIGNS     the name and weather of the land he comes into, once; what stands over the land ahead (ValleyFront draws
 ##             it); what is coming, as the land shows it: all read off the sim that will bring it.
 ## Nothing here is saved but the heat, which is NeedsSim's.
 
@@ -30,7 +30,6 @@ var danger: StringName = &""
 var pending := {}                    # the bolt that is coming: {at, warned, left, spot}
 var strikes: Array[Dictionary] = []  # {at, hit, where} of this sitting (tests)
 var ahead := {}                      # {land, m, at, state} of the land he goes toward, when its weather can be seen
-var cap: WeLandCap = null
 var road := ValleyRoadAhead.new()     # how the road before him lies, and the river
 
 var _acc := 0.0
@@ -444,7 +443,6 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 		@warning_ignore("integer_division")
 		_sign(lv, "gale", now / 360, word("gale_ride" if a.carrier is HorseBody else "gale"))
 	if WeatherActs.strength(ws) <= 0.0 or not open:
-		_show_cap(lv, {})
 		return
 	var day := now / 1440
 	var turn := now / 360
@@ -484,7 +482,6 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 		ahead = next
 		ahead["state"] = over                        # (once a turn for each kind of weather: where four lands meet, one fog was told four times)
 		_sign(lv, "ahead:" + over, turn, String(_row("ahead").get(over, "")).format([land_name(ws, String(ahead["land"]))]))
-	_show_cap(lv, ahead)
 	road.look(lv, self, p, way)                      # how the road lies there, and the river
 	if WeatherActs.sleet(ws):                        # the wettest cold there is: said before he is chilled through
 		_sign(lv, "sleet", day, word("sleet"))
@@ -496,9 +493,9 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 	elif not c.is_empty():
 		_sign(lv, "coming:" + String(c["state"]), roundi((float(now) + float(c["in_hours"]) * 60.0) / 360.0),      # the turn of the weather that brings it: by the hour one front was told twice
 			String(_row("coming").get(String(c["state"]), "")).format([WeWeatherLife.when_word(float(posmod(now, 1440)), float(c["in_hours"]))]))
-	elif hour >= 17.0 and WeOpenSky.mist_ahead(ws):
+	elif DayLight.sun_hour(hour) >= 17.0 and WeOpenSky.mist_ahead(ws):      # an evening and a morning are the light's
 		_sign(lv, "mist", day, word("mist_evening"))
-	elif hour >= 5.0 and hour < 10.0 and noon_heat(ws) >= float((WeatherActs.rules().get("hard", {}) as Dictionary).get("heat_c", [27.0, 38.0])[0]) + 3.0:
+	elif DayLight.sun_hour(hour) >= 5.0 and DayLight.sun_hour(hour) < 10.0 and noon_heat(ws) >= float((WeatherActs.rules().get("hard", {}) as Dictionary).get("heat_c", [27.0, 38.0])[0]) + 3.0:
 		_sign(lv, "heat_morning", day, word("heat_morning"))
 
 
@@ -506,19 +503,3 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 static func noon_heat(ws: WeatherClimateSim) -> float:
 	var t := float(ws.get_biome_seasonal_profile(ws.surface_land(), ws.season_index)["mean_day_temp_dc"]) / 10.0
 	return maxf(t, 36.0) if ws.weather_state == "heatwave" else t
-
-
-## The cloud, mist or dark line over the land ahead, drawn far off (none headless).
-func _show_cap(lv: Node, row: Dictionary) -> void:
-	if row.is_empty():
-		if cap != null and is_instance_valid(cap):
-			cap.put(Vector3.ZERO, "")
-		return
-	if cap == null or not is_instance_valid(cap):
-		cap = WeLandCap.new()
-		cap.name = "WeLandCap"
-		lv.add_child(cap)
-	var at: Vector3 = row["at"]
-	var design := _design(lv)
-	at.y = design.sample_height(at.x, at.z) if design != null else 0.0
-	cap.put(at, String(row["state"]))

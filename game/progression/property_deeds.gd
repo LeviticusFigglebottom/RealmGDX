@@ -610,6 +610,50 @@ func purchase_property(player_slot: int, building_id: int, settlement_standing: 
 	return {"ok": true, "deed": _public_deed(prop), "receipt": receipt}
 
 
+## Lane N: a dwelling for sale that comes to `player_slot` with something else of his (an estate's house, ValleyManor): no price here,
+## and `upkeep_cp` a week in place of its own.
+func grant(player_slot: int, building_id: int, upkeep_cp: int) -> Dictionary:
+	if not has_slot(player_slot) or not properties.has(building_id):
+		return {"ok": false, "error": "unknown building_id or player_slot"}
+	var prop: Dictionary = properties[building_id]
+	if int(prop["owner_slot"]) >= 0 or not bool(prop["available_for_sale"]):
+		return {"ok": false, "error": "not_for_sale"}
+	prop["owner_slot"] = player_slot
+	prop["acquisition"] = "purchased"
+	prop["available_for_sale"] = false
+	prop["tax_status"] = "current"
+	prop["tax_arrears_cp"] = 0
+	prop["upkeep_cp"] = maxi(0, upkeep_cp)
+	prop["hearth_home"] = false
+	var ids: Array = (_slots[player_slot] as Dictionary)["deed_ids"]
+	ids.append(building_id)
+	ids.sort()
+	if int(_slots[player_slot]["hearth_building_id"]) < 0:
+		_bind_hearth_internal(player_slot, building_id)
+	return {"ok": true, "building_id": building_id}
+
+
+## Lane N: a dwelling of his goes back to the town, for sale again. What lies in its chest must have been taken out before.
+func release(player_slot: int, building_id: int, upkeep_cp: int) -> Dictionary:
+	if not has_slot(player_slot) or not properties.has(building_id) or int((properties[building_id] as Dictionary)["owner_slot"]) != player_slot:
+		return {"ok": false, "error": "not_property_owner"}
+	var prop: Dictionary = properties[building_id]
+	var sdata: Dictionary = _slots[player_slot]
+	prop["owner_slot"] = -1
+	prop["acquisition"] = ""
+	prop["hearth_home"] = false
+	prop["tax_status"] = "exempt"
+	prop["tax_arrears_cp"] = 0
+	prop["upkeep_cp"] = maxi(0, upkeep_cp)
+	prop["available_for_sale"] = true
+	(sdata["deed_ids"] as Array).erase(building_id)
+	if int(sdata["hearth_building_id"]) == building_id:
+		sdata["hearth_building_id"] = -1
+		if not (sdata["deed_ids"] as Array).is_empty():
+			_bind_hearth_internal(player_slot, int((sdata["deed_ids"] as Array)[0]))
+	return {"ok": true, "building_id": building_id}
+
+
 ## A living notable names `heir_slot` in their will for every house of theirs that nobody holds. Returns how many.
 func set_will(npc_owner_id: int, heir_slot: int, relation: String) -> int:
 	var n := 0

@@ -6,6 +6,8 @@ extends Node
 ##          (AutosaveManager.on_player_death_ironman). To quit or to break the game off while he lies there undoes nothing.
 ##   wake   when he would have woken: an heir takes up the road at home (ValleyFamily, the sim's own succession) and that
 ##          is saved at once; without one a card tells who he was and what he did, and the title comes after it.
+##   ask    more than one is grown (lane N, FamilyHeirs; docs/cloud/n/reach/heirs.md): the death is saved with the question open
+##          (journey.heir_wait), the card asks who, and asks again after a load, until he has chosen.
 ## Fists kill nobody (victor kind `brawl`), and neither does a friendly bout: those stay the defeats they were.
 ## Words: themes/<theme>/realm/journeys_end.json. Per player slot; draws no number.
 
@@ -23,6 +25,7 @@ var closed: Dictionary = {}         # AutosaveManager's answer when the file was
 var _host: Node = null
 var _card: InteractionCardPresenter = null
 var _over := false                  # the journey itself is over (no heir)
+var _asking := false                # the card on the screen asks who takes up the road
 
 
 static func of(host: Node) -> ValleyJourneysEnd:
@@ -111,8 +114,10 @@ func _hand_on(plan: Dictionary) -> void:
 	row["coin_taken"] = 0
 	row["hours"] = 0
 	row["wound"] = ""
-	_host.call(&"rise_from_death", fam.succeed_on_death.bind(slot))
-	var j: Dictionary = (_host.get(&"session") as Object).get(&"journey")
+	var heirs := FamilyHeirs.of(fam, slot)
+	var ask := heirs.size() > 1
+	_host.call(&"rise_from_death", fam.stand_at_home.bind(slot) if ask else fam.succeed_on_death.bind(slot))
+	var j := _journey(_host)
 	var log: Array = j["defeats"] if j.get("defeats") is Array else []
 	# The parent's wounds were the parent's: the heir's body starts whole, and stays so after a load.
 	for r: Variant in log:
@@ -120,10 +125,80 @@ func _hand_on(plan: Dictionary) -> void:
 			(r as Dictionary)["wound"] = ""
 	log.append(row)
 	j["defeats"] = log
+	if ask:
+		j[WAIT] = {"slot": slot, "told": told.duplicate(true)}
+	_write()
+	_host.set(&"_rising", false)
+	if ask:
+		ask_again.call_deferred(_host)
+	else:
+		_show.call_deferred(true, String(fam.state(slot).get("full_name", "")), FamilyHeirs.only_words(fam.state(slot).get("children", [])))
+
+
+func _write() -> void:
 	if not bool(_host.get(&"_in_save")):
 		_host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_EXIT, ScreenWords.w("valley.journeys_end.the_heir_takes_up_the_road"), true, {"force": true})
-	_host.set(&"_rising", false)
-	_show.call_deferred(true, String(fam.state(slot).get("full_name", "")))
+
+
+# ------------------------------------------------------------------ who takes up the road
+
+const WAIT := "heir_wait"            # journey[WAIT] {slot, told}: the parent is dead, nobody has the road yet
+const HOLD_S := 1.0                  # nobody strikes whoever stands behind the card
+
+static func _journey(host: Node) -> Dictionary:
+	var s: Variant = host.get(&"session") if host != null else null
+	var j: Variant = (s as Object).get(&"journey") if s is Object and is_instance_valid(s) else null
+	return j if j is Dictionary else {}
+
+
+## The question of a death stands open: the card is put before him, whenever nothing else is (a load, a page over it, Esc).
+static func ask_again(host: Node) -> void:
+	var w: Variant = _journey(host).get(WAIT)
+	if not (w is Dictionary) or not is_instance_valid(host) or not host.is_inside_tree():
+		return
+	var slot := int((w as Dictionary).get("slot", 0))
+	var fam := ValleyFamily.of(host)
+	var n := _need(host)
+	host.set(&"_revive_grace_t", maxf(HOLD_S, float(host.get(&"_revive_grace_t"))))
+	var a := host.get(&"player_actor") as Node3D
+	if a != null:
+		a.visible = false                     # the one he was is dead, and nobody else stands there yet
+	if (n._asking and n._card.is_open()) or ValleyPassage.is_running(host) or bool(host.call(&"_is_any_modal_open")):
+		return
+	if FamilyHeirs.planted == "once" and n.told.is_empty():
+		return
+	n.told = _told_of((w as Dictionary).get("told", {}))
+	n._put(FamilyHeirs.card(fam, slot, n.told), slot)
+	n._asking = true
+
+
+## The death's story as a save gives it back.
+static func _told_of(d: Dictionary) -> Dictionary:
+	var deeds: Array[String] = []
+	for t: Variant in d.get("deeds", []):
+		deeds.append(String(t))
+	return {"name": String(d.get("name", "")), "how": String(d.get("how", "")), "days": int(d.get("days", 1)), "coin": int(d.get("coin", 0)), "deeds": deeds}
+
+
+func is_asking() -> bool:
+	return _asking and _card != null and _card.is_open()
+
+
+func _choose(id: String) -> void:
+	var slot := int(_host.get(&"local_slot"))
+	var fam := ValleyFamily.of(_host)
+	_asking = false
+	# The death's own save may still be written behind the card: it is brought to its end first, with the question in it. A save asked for
+	# beside one in flight is put off, and whoever then left for the title was asked again whom he had named.
+	if FamilyHeirs.planted != "beside":
+		AutosaveManager.settle_all()
+	_journey(_host).erase(WAIT)
+	_host.call(&"rise_from_death", fam.succeed_on_death.bind(slot, id.trim_prefix("heir:")))
+	var a := _host.get(&"player_actor") as Node3D
+	if a != null:
+		a.visible = true
+	_write()
+	_show(true, String(fam.state(slot).get("full_name", "")))
 
 
 # ------------------------------------------------------------------ what is told
@@ -185,7 +260,7 @@ static func _deeds(store: Object, pid: int, since: int, w: Dictionary) -> Array[
 	return out
 
 
-func _show(heir: bool, heir_name: String) -> void:
+func _show(heir: bool, heir_name: String, alone := "") -> void:
 	var w := ThemeData.table(WORDS)
 	var args := {"name": told["name"], "heir": heir_name, "days": told["days"], "coin": told["coin"]}
 	var deeds: Array[String] = told["deeds"]
@@ -193,23 +268,36 @@ func _show(heir: bool, heir_name: String) -> void:
 	body += "\n\n" + (String(w.get("no_deeds", "")).format(args) if deeds.is_empty()
 		else String(w.get("deeds_lead", "")).format(args) + "\n" + "\n".join(deeds))
 	var part: Dictionary = w.get("heir" if heir else "end", {})
-	body += "\n\n" + String(part.get("line", "")).format(args)
+	body += "\n\n" + String(part.get("line", "")).format(args) + (" " + alone if alone != "" else "")
 	told["body"] = body
 	told["heir"] = heir_name
+	_put({"title": String(part.get("title", "")).format(args), "subtitle": String(told["name"]), "body": body,
+		"choices": [{"id": "on", "text": String(part.get("choice", "")).format(args), "enabled": true, "hint": String(part.get("hint", ""))}],
+		"show_hints": true, "realm_material": "manuscript"}, int(_host.get(&"local_slot")))
+
+
+func _put(spec: Dictionary, slot: int) -> void:
 	if _card == null:
 		_card = InteractionCardPresenter.new()
 		add_child(_card)
-		_card.choice_selected.connect(func(_id: String) -> void: _card.dismiss(); _put_away())
+		_card.choice_selected.connect(_on_choice)
 		_card.dismissed.connect(_put_away)
 	var orch: Variant = _host.get(&"hud_orchestrator")
-	_card.bind(orch as Object if orch is Object and is_instance_valid(orch) else null, int(_host.get(&"local_slot")))
-	_card.present({"title": String(part.get("title", "")).format(args), "subtitle": String(told["name"]), "body": body,
-		"choices": [{"id": "on", "text": String(part.get("choice", "")).format(args), "enabled": true, "hint": String(part.get("hint", ""))}],
-		"show_hints": true, "realm_material": "manuscript"})
+	_card.bind(orch as Object if orch is Object and is_instance_valid(orch) else null, slot)
+	_card.present(spec)
 
 
+func _on_choice(id: String) -> void:
+	if _asking:
+		_choose(id)
+	else:
+		_card.dismiss()
+		_put_away()
+
+
+## The last card, that is; not the question before it (is_asking).
 func is_card_open() -> bool:
-	return _card != null and _card.is_open()
+	return _card != null and _card.is_open() and not _asking
 
 
 ## Read: the heir walks on; with nobody to follow, the title.

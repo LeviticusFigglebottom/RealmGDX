@@ -34,7 +34,7 @@ const KINDS := {
 	"boss_signs": ["res://world/dungeons/db/boss_signs.gd", "res://world/dungeons/db/db_lord_thing.gd",
 		"res://world/dungeons/db/lord_roost.gd", "res://world/dungeons/db/lord_ship.gd"],
 	"far_houses": ["res://world/region/far_site.gdshader", "res://world/grammar/voxel_smoke.gdshader"],
-	"land_cap": ["res://scenes/valley/we/we_land_cap.gd", "res://scenes/valley/we/we_land_cap.gdshader"],
+	"front_air": ["res://scenes/valley/we/we_front_air.gd", "res://scenes/valley/we/we_front_air.gdshader"],
 }
 
 var _lv: Node = null
@@ -298,10 +298,10 @@ func _make_far_houses() -> Node:
 	return out
 
 
-func _make_land_cap() -> Node:
-	var cap := WeLandCap.new()
-	cap._build()
-	return cap
+func _make_front_air() -> Node:
+	var air := WeFrontAir.new()
+	air._build()
+	return air
 
 
 # ------------------------------------------------------------------ the doll: a view of its own, with samples of its own
