@@ -384,8 +384,16 @@ func _walk_in(slot: int, b: DungeonBestiary, foes: Array) -> void:
 						str(foes.filter(func(o: Dictionary) -> bool: return o.id != r.id and bool(o.awake)).map(func(o: Dictionary) -> String: return "%s %.1f m %s" % [o.id, b.cell_to_world(Vector3(o.cell)).distance_to(a.global_position), (o.ai as MonsterAI).state]))])
 					# does he come at all? (he stands still for it, and is watched twenty seconds more)
 					Input.action_release(HOLD)
+					var next_s := 0.0
 					while not _begun(r) and bool(r.awake) and b.sim_time - due < 20.0:
 						_heal()
+						if b.sim_time - due >= next_s:       # what he does meanwhile, twice a second
+							next_s += 0.5
+							var hc := b.world_to_cell(a.global_position)
+							var w: Dictionary = r.get("way", {})
+							print("      +%.1f s at %s, he at %s: %.2f m (reach %.2f) wall %s clear %s turn held %s still %.1f s round %s way %d of %d len %.1f whole %s state %s reel %.1f" % [b.sim_time - due, Vector3(r.cell).snapped(Vector3.ONE * 0.1), hc.snapped(Vector3.ONE * 0.1),
+								Vector3(r.cell).distance_to(hc) / 16.0, float(r.radius) + DungeonBestiary.PLAYER_RADIUS_M + float(r.reach_m), b.wall_between(Vector3(r.cell), hc), b.paths.walk_clear(Vector3(r.cell), hc), b._token_held_by_other(r, b._rows),
+								b.sim_time - float(r.get("still_t", b.sim_time)), r.get("round", false), int(w.get("i", -1)), (w.get("way", PackedVector3Array()) as PackedVector3Array).size(), float(w.get("len", -1.0)), w.get("whole", "-"), (r.ai as MonsterAI).state, float(r.reel_t)])
 						await physics_frame
 					print("    ... %s %s" % [r.id, "struck %.1f s after that" % (b.sim_time - due) if _begun(r) else "NEVER STRUCK in 20 s more, awake %s, %.1f m off" % [r.awake, b.cell_to_world(Vector3(r.cell)).distance_to(a.global_position)]])
 					_reset(r, Vector3(r.home), true)
