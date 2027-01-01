@@ -155,6 +155,10 @@ static func plan(design: RegionDesign) -> void:
 	SettlementPlanner._Ctx.lap("all: places of interest")
 	if design.country_rev >= RegionSwitch.TOWNED:      # where a dungeon lets him out that is not where he came in
 		(load("res://world/region/second_mouths.gd") as GDScript).call(&"plan_into", design)
+		for row: Dictionary in design.second_mouths:
+			for its: Dictionary in design.sites:
+				if String(its["id"]) == "second_%s" % row["site"]:
+					its["parts"] = SiteSecondMouth.parts(row)
 	# The 88 kinds of place, each on ground of its own (PlaceGround): last of all, clear of everything that stands.
 	# A journey keeps the ones it has found; the first country had none that needed ground.
 	if design.kept_places is Array:
@@ -1090,7 +1094,7 @@ func prefab(part: Dictionary) -> Dictionary:
 		out = pj._pf_lookup(_disk_key(part))
 		if out.is_empty():
 			out = PoiGrammar.prefab(part["spec"], as_arrays)
-	elif String(part["kind"]) == "mouth":
+	elif String(part["kind"]) in ["mouth", SiteSecondMouth.KIND]:
 		# A dungeon's mouth: its entrance piece (SiteMouths, docs/cloud/db/MOUTHS.md).
 		if src == "-":
 			src = CraftJob._sources_hash()
@@ -1098,7 +1102,7 @@ func prefab(part: Dictionary) -> Dictionary:
 		mj._src_hash = src
 		out = mj._pf_lookup(_disk_key(part))
 		if out.is_empty():
-			out = SiteMouths.prefab(part, as_arrays)
+			out = SiteMouths.prefab(part, as_arrays) if String(part["kind"]) == "mouth" else SiteSecondMouth.prefab(part, as_arrays)
 	else:
 		if src == "-":
 			src = CraftJob._sources_hash()

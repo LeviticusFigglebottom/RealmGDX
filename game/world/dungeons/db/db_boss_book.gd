@@ -194,7 +194,7 @@ static func _over_words(tx: Dictionary, own: Dictionary) -> void:
 static func in_hall(def: Dictionary) -> Dictionary:
 	var out := def.duplicate()
 	var h: Dictionary = def.hall
-	for k: String in ["strokes", "phases", "endings"]:
+	for k: String in ["strokes", "phases", "endings", "band_k"]:
 		if h.has(k):
 			out[k] = h[k]
 	out["event"] = h
@@ -221,7 +221,7 @@ static func learn_use_change(def: Dictionary) -> Array[String]:
 			out.append("nothing_changes:" + at)
 		before = own
 		var can := (p.get("strokes", []) as Array).has(own) or (own == "charge" and bool(p.get("charge", false))) or (own == "pass" and bool(p.get("flies", false))) \
-			or (own == "swings_over" and bool(p.get("quays", false))) or (own == "breath" and h.has("breath")) or (own == "sets_a_pod" and h.has("pod")) or (own == "writes" and h.has("line")) or (own == "from_the_sheet" and h.has("sheet"))
+			or (own == "swings_over" and bool(p.get("quays", false))) or (own == "breath" and h.has("breath")) or (own == "sets_a_pod" and h.has("pod")) or (own == "writes" and h.has("line")) or (own == "from_the_sheet" and h.has("sheet")) or (own == "foreseen" and h.has("look"))
 		if not can:
 			out.append("cannot_do_it_there:%s:%s" % [at, own])
 	return out

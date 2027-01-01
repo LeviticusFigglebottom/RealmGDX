@@ -51,6 +51,8 @@ static func make(of_live: DbBossLive, drawn := false) -> LordEvent:
 			n = (load("res://world/dungeons/db/lord_blight.gd") as GDScript).new() as LordEvent
 		"sheets":
 			n = (load("res://world/dungeons/db/lord_sheets.gd") as GDScript).new() as LordEvent
+		"sees":
+			n = (load("res://world/dungeons/db/lord_sees.gd") as GDScript).new() as LordEvent
 		"writes":
 			n = (load("res://world/dungeons/db/lord_writes.gd") as GDScript).new() as LordEvent
 		"bier":

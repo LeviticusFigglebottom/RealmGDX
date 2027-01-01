@@ -77,12 +77,15 @@ func roster() -> Dictionary:
 				if not (was.has(tid) and is_same(was[tid], on_trial[tid])):
 					was.erase(tid)
 					plans[tid] = on_trial[tid]
+		ValleySecondMouth.mark(have as Dictionary, (world.get(&"region") as Object).get(&"design"))
 		return SiteAfterLive.overlay_roster(session, have as Dictionary)   # cloud DB life after: plans as they stand now
 	var design: Variant = (world.get(&"region") as Object).get(&"design")
 	var rplan: Variant = (design as Object).get(&"plan") if design is Object else null
 	if not (rplan is Dictionary) or (rplan as Dictionary).is_empty():
 		return {}
-	return session.call(&"ensure_site_dungeon_roster", rplan) as Dictionary
+	var made := session.call(&"ensure_site_dungeon_roster", rplan) as Dictionary
+	ValleySecondMouth.mark(made, design)
+	return made
 
 
 ## {site_id, plan, near} of the roster site in dungeon slot `slot`, or {} (slot 0, region off, no plan).
@@ -494,7 +497,7 @@ func prefetch_links(slot: int, w: Vector3, reach_m := STAIR_AHEAD_M) -> void:
 	var near := {}
 	for id: Variant in lps.keys():
 		var t := link_target(slot, String(id))
-		if t.is_empty():
+		if t.is_empty() or t.has("up"):
 			continue
 		near[int(t.level)] = true
 		if _stand_world(slot, lps[id] as Vector3i).distance_to(w) <= reach_m:
@@ -1413,6 +1416,8 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		return pl.prompt(String(u.id).trim_prefix("p|"))
 	if String(u.kind) == "link":
 		var t := link_target(slot, String(u.id))
+		if t.has("up"):
+			return ValleySecondMouth.prompt(String(t.up))
 		if bool(t.get("way_out", false)):   # cloud DB judge: the kind's own words for its way out
 			var wp := SiteJudge.way_out_prompt(slots[slot].plan)
 			if wp != "":
@@ -1750,6 +1755,8 @@ func link_target(slot: int, link_id: String) -> Dictionary:
 			var ss: Dictionary = save.site_state(String(st.site_id)) if save != null else {}
 			if int(lk.get("from_level", -1)) != lv or save == null or not (int(ss.get("boss_slain", 0)) == 1 or save.boss_settled(String(st.site_id))):
 				return {}
+			if lk.has("up"):                  # it ends in the country (ValleySecondMouth)
+				return {level = -1, room = "", link = link_id, way_out = true, up = String(lk.up)}
 			return {level = int(lk.get("to_level", 0)), room = String(lk.get("to_room", "")), link = link_id,
 				point = link_id + "@to" if int(lk.get("to_level", 0)) == lv else link_id, way_out = true}
 		# the surface link (K00, from_level -1) is the mouth: the key's way out, not a stair

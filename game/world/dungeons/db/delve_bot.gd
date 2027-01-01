@@ -669,6 +669,8 @@ func _by_the_light(bl: DbBossLive, by: float) -> bool:
 		if not _read_room.has(key):
 			_read_room[key] = R.chance(1.0 / (1.0 + (bl.event.get(&"sheets") as Array).size()))
 		return not bool(_read_room[key])
+	if bl.event.has_method(&"eye_near"):               # the one who sees where he goes: who knows her steps where no eye is; who does not backs away from her as she rises, and goes on
+		return _out_of_the_eye(bl, by)
 	if bl.event.has_method(&"to_blot"):                # the one who writes: two steps out of a line that runs (who reads the sign); who knows him goes for the line
 		var me_at := hero.global_position
 		if bool(bl.event.call(&"in_its_way", me_at)):
@@ -704,6 +706,26 @@ func _by_the_light(bl: DbBossLive, by: float) -> bool:
 	if goal.distance_to(me) < 8.0:
 		return doing in ["snuff", "back"]
 	return _close_in(b.cell_to_world(goal), by * (1.5 if doing in ["snuff", "back"] else 1.0))
+
+
+func _out_of_the_eye(bl: DbBossLive, by: float) -> bool:
+	var me := hero.global_position
+	var eye: Dictionary = bl.event.call(&"eye_near", me, 0.35)
+	if not bool(skill.get("lures", false)) and String(bl.event.get(&"doing")) in ["rises", "looks"] and _reads("rises@%d" % int(bl.event.get(&"_shown_own"))):
+		var off := (me - bl.best.cell_to_world(bl.boss_rec().cell)) * Vector3(1, 0, 1)
+		off = off.normalized() if off.length() > 0.1 else Vector3(0, 0, 1)
+		for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4]:
+			var on := me + off.rotated(Vector3.UP, turn) * 2.0
+			if _can_reach(on):
+				return _close_in(on, by)
+	if eye.is_empty() or not _reads("eye@%.2f" % float(eye.lands)):
+		return false
+	for far: float in [1.2, 1.8, 2.6]:
+		for k in 12:
+			var to := me + Vector3.RIGHT.rotated(Vector3.UP, TAU * float(k) / 12.0) * far
+			if (bl.event.call(&"eye_near", to, 0.25) as Dictionary).is_empty() and _can_reach(to):
+				return _close_in(to, by * 1.3)
+	return false
 
 
 var _waits_since := -1.0

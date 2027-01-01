@@ -1635,6 +1635,14 @@ $godotSuites = @(
     @{ Name = "test_delve_e2e"; Script = "res://world/dungeons/db/tests/test_delve_e2e.gd" },
     # Cloud DB item 2 bosses: phases, tells, weakness, other ways out, the dragon over a region (unit, planted faults); live from New Journey (~3 min).
     @{ Name = "test_db_bosses_unit"; Script = "res://world/dungeons/db/tests/test_db_bosses_unit.gd" },
+    @{ Name = "test_db_lord_bier"; Script = "res://world/dungeons/db/tests/test_db_lord_bier.gd" },
+    @{ Name = "test_db_lord_blight"; Script = "res://world/dungeons/db/tests/test_db_lord_blight.gd" },
+    @{ Name = "test_db_lord_writes"; Script = "res://world/dungeons/db/tests/test_db_lord_writes.gd" },
+    @{ Name = "test_db_lord_sheets"; Script = "res://world/dungeons/db/tests/test_db_lord_sheets.gd" },
+    @{ Name = "test_db_lord_sees"; Script = "res://world/dungeons/db/tests/test_db_lord_sees.gd" },
+    @{ Name = "test_db_lord_strokes"; Script = "res://world/dungeons/db/tests/test_db_lord_strokes.gd" },
+    @{ Name = "test_site_second_mouth"; Script = "res://world/dungeons/tests/test_site_second_mouth.gd" },
+    @{ Name = "test_second_mouth_walked"; Script = "res://scenes/valley/tests/test_second_mouth_walked.gd" },
     # Cloud DB play item 3: every boss beaten by a reader who parries, one who dodges and one who guards, and lost by a stranger who reads nothing (~6 min).
     @{ Name = "test_db_boss_duels"; Script = "res://world/dungeons/db/tests/test_db_boss_duels.gd" },
     # Cloud DB: a low body (rat, leech, drake, crocodile) can be struck in third person by every weapon; planted: without the stoop none is.

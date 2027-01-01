@@ -386,6 +386,20 @@
     {"at": 0.6, "windup_k": 0.94, "damage_k": 1.1, "sig": "sweep", "sig2": "heavy", "room": ["ward"]},
     {"at": 0.3, "windup_k": 0.86, "damage_k": 1.2, "sig": "gaze", "sig2": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["flood"]}
    ],
+   "hall": {
+    "needs": "any", "play": "sees", "from": 5, "band_k": 0.8,
+    "doc": "She sees where a man will be (LordSees): an eye opens there in the floor, by the way he goes, and the water under it leaps up. Seen wrongly every time she looked, she sways.",
+    "look": {"every_s": 9.0, "bends_s": 2.4, "opens_s": 1.1, "falls_s": 1.0, "apart_s": 0.75, "radius_m": 1.25, "hurt": 20.0, "coils_k": 0.35, "lord": 0.05, "reels_s": 2.6},
+    "strokes": {
+     "both": {"read": "parry", "shown": "heavy", "big": true, "parry_reel_k": 1.7, "windup_k": 1.35, "damage_k": 1.15, "cone_deg": 70.0, "commit_s": 0.4},
+     "tail": {"read": "dodge", "guard_break": true, "low": true, "shown": "sweep", "big": true, "windup_k": 1.5, "damage_k": 1.0, "cone_deg": 220.0, "commit_s": 0.45}
+    },
+    "phases": [
+     {"at": 1.0, "own": "foreseen", "shows": 2, "looks": 1, "windup_k": 1.0, "damage_k": 0.85, "strokes": ["both", "both", "tail"], "room": []},
+     {"at": 0.6, "own": "foreseen", "shows": 2, "looks": 2, "windup_k": 0.95, "damage_k": 0.95, "strokes": ["tail", "both"], "room": ["ward"]},
+     {"at": 0.3, "own": "foreseen", "shows": 2, "looks": 3, "windup_k": 0.9, "damage_k": 1.05, "strokes": ["both", "tail"], "room": ["flood"]}
+    ]
+   },
    "weakness": {"dtype": "shock", "open": false, "from": ["record"]},
    "endings": [{"id": "offering", "kind": "bargain", "needs_known": false, "cost_cp": 50, "forfeit_reward": false, "result": "gone"}]
   },

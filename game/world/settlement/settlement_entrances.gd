@@ -112,7 +112,7 @@ static func leave(valley: Node) -> Dictionary:
 	b.erase(s)
 	(n as SettlementEntrances).came_out.erase(s)
 	if not rec.is_empty():
-		(n as SettlementEntrances).came_out[s] = {"site": String(rec.get("site", "")), "near": String(rec.get("near", "")), "slot": int(rec.get("slot", 0))}
+		(n as SettlementEntrances).came_out[s] = {"site": String(rec.get("site", "")), "near": String(rec.get("near", "")), "slot": int(rec.get("slot", 0)), "said": String(rec.get("said", ""))}
 	return rec
 
 
@@ -230,6 +230,8 @@ static func out_line(valley: Node, fallback: String) -> String:
 		return fallback
 	var c: Dictionary = (n as SettlementEntrances).came_out[_slot(valley)]
 	(n as SettlementEntrances).came_out.erase(_slot(valley))
+	if String(c.get("said", "")) != "":              # by another way than he went in (ValleySecondMouth)
+		return String(c["said"])
 	return _line("You come out at %s.", "You come out at %s near %s.", said_name(valley, int(c.get("slot", 0)), String(c.get("site", ""))), String(c.get("near", "")), fallback)
 
 

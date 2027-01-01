@@ -3368,6 +3368,8 @@ func site_dungeon_interact() -> bool:
 		return false
 	if String(u.kind) == "link":
 		var link := String(u.id)
+		if ValleySecondMouth.take(self, slot, sd.link_target(slot, link)):
+			return true
 		SiteDescent.go(self, slot, int(sd.link_target(slot, link).get("level", -1)), String(sd.banner(slot, sd.room_at(slot, pos), local_slot).get("title", "")), func() -> void:
 			var r := sd.take_link(slot, link, local_slot)
 			if bool(r.ok) and (r.at as Vector3).is_finite():
