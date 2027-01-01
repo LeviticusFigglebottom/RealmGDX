@@ -103,3 +103,4 @@ Terminated
 ## Notes
 - The run _careful_then_crag_seed_15 was ended by hand after 25 minutes, **no verdict (exit -15 is that hand):** begun at seed 15 it met no two toll-takers there this time and went on to the other seeds. So seed 15 does not always have them. Again with up to four tries at seed 15 (row _four_tries). The part careful by itself is green, 2,349 s.
 - **The open question is answered in RES_0101_001338_motion-parley-p4_gt5: the PARLEY row is red without the roll too; it is night when he gets there.** The run _four_tries was dropped for that. careful, crag and crag on seed 15 are green here; the part fall is to come.
+- **The part fall: no fight, so no verdict on the roll.** Its one red row is the test's own search, 'toll-takers wait on the road in the second journey': in 39 minutes none met him in seeds 12 to 15. GT8 had the same part green on the pair before (39c5f903, 444 s). careful and crag, where there are fights, are green here. FINAL.
