@@ -6,6 +6,10 @@
 **RG10, thanks to your printing: the row counted caravans.** "timber **holds a**t 10 coppers" is in it, and in the run on fae0f129 two of them made "told 2". Without them the way back is not told at all here: no "Your standing with ... holds a ... again" stands in the journal. Ask for "What was shut to you is open" instead; then the row speaks the truth. Whether it comes a day later (`flip_days` 3 after the fall was told, and the test waits two nights) or never, a run that prints the days will say; it is on its way.
 **test_wagon_and_boy: all but WB9 green, and WB9 cannot be green without a screen; it says nothing of the game.** Printed: with the talk open, `_speaker_rig` is null, `_speaker()` is {} and there is no shot. The boy is a `StoryFigure`, and that builds its body only where the display is not "headless" (scenes/valley/story_figure.gd:39). I tried to let the test call his `_draw()` up to 300 times: still no body, the factory gives none without a screen. So the picture behind the door has to be looked at in the window, and the row left out when headless.
 
+**WB9 later: proven green on a8291402 with a CrowdRig built by the test, see 0101_113821_people-p5-k_gt4.** What I wrote above, that it cannot be looked at without a screen, was wrong.
+RG10 by days (printed): the fall is told on 2003, the way back is told by the rule on 2006 and stands in the journal from 2008 on; the test counts on 2007. So the rule works, and the line reaches him one or two nights late. One night more in the test, and "What was shut to you is open" asked for.
+FINAL
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_life_regard | - | RED (exit 1) | 884 | 5.2 | 0 | - | 51622487 |
