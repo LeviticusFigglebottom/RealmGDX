@@ -94,15 +94,15 @@ func _run() -> void:
 	_ok("OT7", not FlagonDoor.of(v).own_hall() or o.goal_line() == WilkinLine.words("aim.flagon_door"), "before the open door the aim says: go in", [FlagonDoor.of(v).own_hall(), o.goal_line()])
 
 	# ---- the town leaves him alone, and not for ever
-	var st: Dictionary = l._slots[s]
-	var since := int(st["offered_tick"])
+	var kept_st: Dictionary = l._slots[s]
+	var since := int(kept_st["offered_tick"])
 	var evening := OneVoice.held(v)
-	st["offered_tick"] = since - OneVoice.ALONE_MIN
+	kept_st["offered_tick"] = since - OneVoice.ALONE_MIN
 	_ok("OT11", evening and not OneVoice.held(v) and l.holds_others(s), "quiet on his first evening; after two days the town speaks, and the great lines wait on", [evening, OneVoice.held(v), since])
 	l._facts(s)["yes"] = 1
 	_ok("OT11", OneVoice.held(v), "who has taken the matter up is left alone longer")
 	l._facts(s).erase("yes")
-	st["offered_tick"] = since
+	kept_st["offered_tick"] = since
 
 	# ---- he says no, and then yes
 	l.set_fact(s, "heard")
