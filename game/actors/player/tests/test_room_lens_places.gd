@@ -5,6 +5,7 @@ extends "res://tools/visual_audit/close_lens_film.gd"
 ##   RP2  the picture changes between him and his own eyes at most CHANGES times in a place
 ##   RP4  the lens is never in a wall or past one
 ##   RP5  in the Flagon of an evening nobody stands half gone but while he goes or comes (at most GHOSTS of the ticks), and hardly ever two are gone at once
+##   RP6  he is in the picture: his own eyes at most OWN of the ticks, and hardly ever (BLIND) is a wall all there is to see
 ##   RP3  no more than BARE of the ticks show a wall nearer than 0.8 m before the lens
 ## Run: godot --headless --path game --fixed-fps 60 --script res://actors/player/tests/test_room_lens_places.gd   (exit = failed checks)
 
@@ -13,6 +14,8 @@ const CHANGES := 5
 const BARE := 0.10
 const GHOSTS := 0.12
 const TWO := 0.05
+const OWN := 0.05
+const BLIND := 0.005
 
 
 func _run() -> void:
@@ -33,6 +36,7 @@ func _run() -> void:
 		var n := maxf(s.n, 1)
 		for row: Array in [["RP1", s.cut / n <= CUT, "cut above the hips in %d of %d ticks" % [s.cut, s.n]], ["RP2", s.changes <= CHANGES, "%d changes, his own eyes %.0f %%" % [s.changes, 100.0 * s.out / n]],
 				["RP3", s.bare / n <= BARE, "a wall nearer than 0.8 m in %.0f %%" % (100.0 * s.bare / n)],
+				["RP6", s.out / n <= OWN and s.blind / n <= BLIND, "his own eyes %.0f %%, and a wall all the picture in %d ticks" % [100.0 * s.out / n, s.blind]],
 				["RP4", s.wall == 0, "in or behind a wall in %d ticks %s" % [s.wall, s.wall_at]],
 				["RP5", s.ghosts / n <= GHOSTS and s.gone / n <= TWO, "somebody half gone in %d ticks, more than one gone in %d (people by: %d)" % [s.ghosts, s.gone, s.people]]]:
 			var at := PackedStringArray()                    # (where: on the red line itself, or it does not come back from the runners)

@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --path game --fixed-fps 60 --script res://tools/visual_audit/close_lens_film.gd -- out=C:/dir kinds=tavern_hall,cottage,flagon [view=tp|fp] [old=1] [every=6]
 ## `delve=1`: after the Flagon the first rooms and corridors of that delve of the valley (its level).
 ## `home=cottage_nw`: before it that house of the walked town (homes.json). `brief=1`: fewer ways, quicker looks round.
+## `kinds=home home=cottage_nw`: that house alone. Beside every picture its line in views.txt: third person or his own eyes, how far the lens is.
 ## `hour=20.5`: the Flagon at that hour, with its guests.
 ## `most=500`: no more ticks than that in a place (the Flagon has three times as many).
 ## It counts every tick and says so at the end (LENS ...). `pics=0`: only counts (headless).
@@ -48,7 +49,7 @@ func _run() -> void:
 	PlayerController.whole_or_gone = not _args.has("old")
 	for kind: String in String(_args.kinds).split(","):
 		_shot = 0
-		if kind == "flagon":
+		if kind in ["flagon", "home"]:
 			await _valley()
 		else:
 			await _prefab(kind)
@@ -163,6 +164,8 @@ func _valley() -> void:
 			await _walk("home", lv.player_actor.global_position, -out)
 			_tell()
 			_shot = 0
+			if String(_args.kinds) == "home":
+				return
 			lv.world.teleport_player(lv.player_actor, (e["outside"] as Vector3) + Vector3.UP * 0.1)
 			for i in 90:
 				await physics_frame
@@ -385,7 +388,7 @@ var _from := Vector3.ZERO
 ## Of every tick: ROOM, his own eyes (OUT), on the way from one to the other, cut above the hips; how often it changed; the wall nearest the lens.
 func _count(name: String) -> void:
 	if not _sum.has(name):
-		_sum[name] = {"n": 0, "room": 0, "out": 0, "between": 0, "cut": 0, "changes": 0, "was": -1, "near": INF, "bare": 0, "wall": 0, "wall_at": "", "ghosts": 0, "gone": 0, "people": 0}
+		_sum[name] = {"n": 0, "room": 0, "out": 0, "between": 0, "cut": 0, "changes": 0, "was": -1, "near": INF, "bare": 0, "wall": 0, "wall_at": "", "blind": 0, "ghosts": 0, "gone": 0, "people": 0}
 	var s: Dictionary = _sum[name]
 	var cam := _pc.cam
 	var is_out := _pc.own_view_t >= 1.0
@@ -434,6 +437,16 @@ func _count(name: String) -> void:
 	s.was = state
 	var q := PhysicsRayQueryParameters3D.create(cam.global_position, cam.global_position - cam.global_basis.z * 6.0, 1, [_pc.actor.get_rid()])
 	q.hit_back_faces = false              # (from within a wall its own face is not drawn)
+	# a wall all over the picture, whoever's eyes it is: at its middle and near its corners
+	var half_y := tan(deg_to_rad(cam.fov) * 0.5) * 0.75
+	var all := not there
+	for to: Vector2 in [Vector2.ZERO, Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		if all:
+			var way := cam.global_basis * Vector3(to.x * half_y * 16.0 / 9.0, to.y * half_y, -1.0)
+			q.to = cam.global_position + way * 1.0
+			all = not root.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	s.blind += int(all)
+	q.to = cam.global_position - cam.global_basis.z * 6.0
 	var h := root.get_world_3d().direct_space_state.intersect_ray(q)
 	if not h.is_empty():
 		var d := cam.global_position.distance_to(h["position"])
@@ -445,8 +458,8 @@ func _tell() -> void:
 	for name: String in _sum:
 		var s: Dictionary = _sum[name]
 		var n := maxf(s.n, 1) / 100.0
-		print("LENS %s: %d ticks, ROOM %.0f %%, OUT %.0f %%, between %.1f %%, cut above the hips %.1f %%, %d changes; nearest wall before the lens %.2f m, nearer than 0.8 m %.1f %%; in or behind a wall %d ticks %s; people half gone %d ticks, more than one gone %d" % [
-			name, s.n, s.room / n, s.out / n, s.between / n, s.cut / n, s.changes, s.near, s.bare / n, s.wall, s.wall_at, s.ghosts, s.gone])
+		print("LENS %s: %d ticks, ROOM %.0f %%, OUT %.0f %%, between %.1f %%, cut above the hips %.1f %%, %d changes; nearest wall before the lens %.2f m, nearer than 0.8 m %.1f %%; in or behind a wall %d ticks %s; people half gone %d ticks, more than one gone %d; he is not there and a wall is all the picture %d ticks" % [
+			name, s.n, s.room / n, s.out / n, s.between / n, s.cut / n, s.changes, s.near, s.bare / n, s.wall, s.wall_at, s.ghosts, s.gone, s.blind])
 		if _args.has("notes"):
 			print("NOTES %s: %s" % [name, "\n   ".join(s.get("notes", PackedStringArray()))])
 
@@ -467,5 +480,10 @@ func _film(name: String, ticks: int) -> void:
 			await RenderingServer.frame_post_draw
 			var im := root.get_texture().get_image()
 			im.resize(640, 360, Image.INTERPOLATE_BILINEAR)
+			var f := FileAccess.open("%s/views.txt" % _out, FileAccess.READ_WRITE if _n > 0 else FileAccess.WRITE)
+			f.seek_end()
+			f.store_line("%s_%04d %s %.2f m" % [name, _shot, "own eyes" if _pc.own_view_t >= 1.0 else ("third, he is not drawn" if _pc.actor.rig.fade >= 0.5 else "third"),
+				_pc.cam.global_position.distance_to((_pc.actor.rig.bones[&"head"] as Node3D).global_position)])
+			f.close()
 			im.save_jpg("%s/%s_%04d.jpg" % [_out, name, _shot], 0.82)
 			_n += 1

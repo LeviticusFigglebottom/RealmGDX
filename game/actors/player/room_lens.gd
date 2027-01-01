@@ -6,8 +6,9 @@ extends RefCounted
 ##         A post, a rail or a lamp on that line does not move it: it gives way in the picture (cuts()), and so does a door's open leaf
 ##         that stands before one side of it. In a hall, where there is room for the whole arm, it is the open's own lens: behind him.
 ##   OUT   his own eyes, his body gone, his hands up.
-## OUT comes only when ROOM has not been possible for OUT_S on end, ROOM again only when there has been room for BACK_S and he has gone
-## BACK_M from where it failed: who stands and looks round sees no change.
+##         With his back to a wall and no room over him it goes round him, along the wall, and the picture turns with it (SWINGS).
+## OUT comes only when ROOM has not been possible for OUT_S on end, ROOM again when there has been room for BACK_S and he has gone BACK_M
+## from where it failed, or has stood with much room behind him for STAYS_S.
 ## PlayerController asks step() once a frame and draws what stands here; the test is tests/test_room_lens.gd.
 
 const ARM_M := 4.0                # as far as the lens goes (the arm of the open)
@@ -27,9 +28,15 @@ const BETWEEN := 0.35
 const LEAST_M := 0.58             # with less it looks for another place
 const HOLD_M := 0.42              # with less in every place ROOM is not held, and after OUT_S his own eyes take over
 const TOUCH_M := 0.12             # (nearer than this it does not come to his head; he is not drawn then, PlayerController)
-const BACK_FROM_M := 0.85
+const BACK_FROM_M := 0.75
 const OUT_S := 0.35
-const BACK_S := 1.0
+const BACK_S := 0.5
+const MUCH_M := 1.1
+const STAYS_S := 0.9
+const SWING_STEP := 0.15           # rad: looked so finely for the least turn that gives it room
+const SWINGS := 9
+const SWING_OTHER := 0.5           # so much dearer is the other way round than the one it is on
+const SWING_RATE := 4.0
 const BACK_M := 0.6
 const WALL_CLEAR_M := 0.14
 const SLAB_M := 0.6               # looked so deep into a wall
@@ -78,6 +85,9 @@ var _raise := 0.0
 var at_his_head := false
 var begins := Vector3.ZERO         # where its line begins, over his head
 var _want_raise := 0.0
+var swing := 0.0                   # so far round him the lens is turned from where he looks
+var _want_swing := 0.0
+var _much_t := 0.0
 var _sides := [0.0, 0.0, 0.0, 0.0]
 var _init_ := false
 var _want_side := 1.0
@@ -208,6 +218,29 @@ func _is_thin(space: PhysicsDirectSpaceState3D, at: Vector3, way: Vector3, deep:
 	return false
 
 
+func _least_swing(space: PhysicsDirectSpaceState3D, from: Vector3, yaw: float, up: float, slant: float) -> float:
+	var need := LEAST_M + (0.17 if _want_swing != 0.0 else 0.07)
+	var best := 0.0
+	var has := _free(space, from, _way(yaw, up, _want_side, slant), [])
+	if has >= need:
+		return 0.0
+	var costs := INF
+	for i in range(1, SWINGS + 1):
+		for sign_: float in [1.0, -1.0]:
+			var by := sign_ * i * SWING_STEP
+			var cost := absf(by) + (SWING_OTHER if _want_swing * sign_ < 0.0 else 0.0)
+			if cost >= costs:
+				continue
+			var a := _free(space, from, _way(yaw + by, up, _want_side, slant), [])
+			if a >= need:
+				costs = cost
+				best = by
+			elif costs == INF and a > has + 0.08:       # (enough nowhere: where there is most)
+				has = a
+				best = by
+	return best
+
+
 func _way(yaw: float, up: float, s: float, slant: float) -> Vector3:
 	var b := Basis(Vector3.UP, yaw)
 	return ((b.z + b.x * s * slant) * cos(up) + Vector3.UP * sin(up)).normalized()
@@ -228,6 +261,11 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	_head = Vector3(feet.x, clampf(lerpf(_head.y, tall, soft.call(9.0)), tall - 0.5, tall + 0.5), feet.z)
 	_belt_y = lerpf(_belt_y, hips.y - feet.y, soft.call(6.0))
 	_crown_y = lerpf(_crown_y, over.y + 0.24 * size, soft.call(6.0))
+	if snap:
+		swing = 0.0
+		_want_swing = 0.0
+	var asked := yaw
+	yaw += swing
 	var half := deg_to_rad(angle + fov_add) * 0.5
 	var third := THIRD * tan(half) * aspect
 	var up := clampf(-pitch * 0.9, -0.15, 1.0)
@@ -283,6 +321,10 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 				best = a
 				_want_raise = r
 	_raise = _want_raise if snap else move_toward(_raise, _want_raise, RAISE_RATE * dt)
+	# nor over him: round him, by the least turn that gives it room
+	if _want_swing != 0.0 or tight and not over_there:
+		_want_swing = _least_swing(space, from, asked, minf(level + _want_raise, maxf(UP_MOST, level)), third * (1.0 - _hall))
+	swing = _want_swing if snap else move_toward(swing, _want_swing, SWING_RATE * dt)
 	if not over_there and beside and absf(side) > 0.25 and signf(side) == _want_side:
 		# over the shoulder that has air beside it
 		var other := from + _way(yaw, up, -_want_side, slant) * arm * size
@@ -299,12 +341,13 @@ func step(space: PhysicsDirectSpaceState3D, feet: Vector3, head: Vector3, hips: 
 	# the state
 	_bad_t = _bad_t + dt * (1.0 if got > 0.25 else 2.0) if got < HOLD_M or at_his_head and got < 0.75 else 0.0
 	_good_t = _good_t + dt if got >= BACK_FROM_M else 0.0
+	_much_t = _much_t + dt if got >= MUCH_M else 0.0
 	if not out and (_bad_t >= OUT_S or snap and got < HOLD_M):
 		out = true
 		_out_at = feet
 		_good_t = 0.0
 		changes += 1
-	elif out and _good_t >= BACK_S and feet.distance_to(_out_at) >= BACK_M:
+	elif out and (_good_t >= BACK_S and feet.distance_to(_out_at) >= BACK_M or _much_t >= STAYS_S):
 		out = false
 		arm = got
 		changes += 1
