@@ -3,21 +3,22 @@ extends "res://tools/audio/town_walk.gd"
 ##
 ##   REALM_REGION=1 REALM_WORLD_SOUND=1 godot --headless --path game --script res://tools/audio/place_walk.gd -- town=wood out=DIR [secs=600] [seed=11] [weather=rain]
 ##   town: wood (the country's widest wood, from eleven at night), hamlet (its smallest settlement with a street, from half past
-##   eleven in the morning), ride (along a road of the country in the saddle, from two in the afternoon), sea (its widest stretch of
-##   coast, in the morning) or hall (the barrow of Belorgard: its king's hall, he fights; the harness gives his health back)
+##   eleven in the morning), ride (along a road of the country in the saddle, from two in the afternoon), shore (dry land
+##   by a lake, in the morning: an inland country has no sea, biome_tour.gd says so, and no player meets those coasts) or hall (the barrow of Belorgard: its king's hall, he fights; the harness gives his health back)
 ##   writes what town_walk.gd writes; tools/audio_synth/town_report.py sums them and says what covers what
 ##
 ## The harness sets him down there. He walks by the keys; where he hangs on a bank or a trunk it sets him down at the next place (`carried`, and a mark).
 
 const WOODS := ["deepwood", "mixed_forest", "pine_upland", "birch_hills", "taiga", "witchwood", "jungle"]
-const COASTS := ["coastal_cliffs", "salt_marsh", "archipelago", "river_delta", "mangrove"]
+const SHORES := ["coastal_cliffs", "salt_marsh", "archipelago", "river_delta", "mangrove", "lakeland"]      # (the first five in no country yet)
 const ROUND_M := 42.0
 
 var _what := ""
+var _row0 := Vector3.ZERO                 # where the ride begins: half way, in the open country
 
 
 func _first_hour() -> float:
-	return {"wood": 23.0, "hamlet": 11.5, "ride": 14.0, "sea": 9.0}.get(args["town"], 12.0)
+	return {"wood": 23.0, "hamlet": 11.5, "ride": 14.0, "shore": 9.0}.get(args["town"], 12.0)
 
 
 func _has_evening() -> bool:
@@ -28,8 +29,8 @@ func _way() -> Array:
 	match String(args["town"]):
 		"wood":
 			return _wide(WOODS)
-		"sea":
-			return _wide(COASTS)
+		"shore":
+			return _wide(SHORES, true)
 		"hamlet":
 			return _hamlet()
 		"ride":
@@ -40,13 +41,14 @@ func _way() -> Array:
 
 
 ## A round in the widest stretch of the first of these lands that the country has: the middle of the cell whose neighbours are most like it.
-func _wide(lands: Array) -> Array:
+## With `wet` the one with water on its one side and land on its other.
+func _wide(lands: Array, wet := false) -> Array:
 	if v.world.region == null:
 		print("WALK: no country (REALM_REGION=1)")
 		return []
 	var d: RegionDesign = v.world.region.design
 	var e := d.extent()
-	var step := 48.0
+	var step := 48.0 if not wet else 24.0
 	var best := {}
 	var x := e.position.x + step
 	while x < e.end.x - step:
@@ -56,7 +58,11 @@ func _wide(lands: Array) -> Array:
 			if lands.has(b) and d.sample_height(x, z) > d.water_at(x, z) + 0.5:
 				var same := 0
 				for o: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1)]:
-					same += int(d.biome_at(x + o.x * step, z + o.y * step) == b)
+					if wet:
+						same += int(d.water_at(x + o.x * 30.0, z + o.y * 30.0) > d.sample_height(x + o.x * 30.0, z + o.y * 30.0) + 0.3)
+					else:
+						same += int(d.biome_at(x + o.x * step, z + o.y * step) == b)
+				same = same if not wet else (same if same <= 4 else 0)
 				if not best.has(b) or same > int((best[b] as Array)[1]):
 					best[b] = [Vector2(x, z), same]
 			z += step
@@ -65,10 +71,12 @@ func _wide(lands: Array) -> Array:
 		if best.has(b):
 			var at: Vector2 = best[b][0]
 			_what = b
-			print("WALK %s: %s at %s, %d of 8 neighbours the same" % [args["town"], b, at, best[b][1]])
+			print("WALK %s: %s at %s, %d of 8 neighbours %s" % [args["town"], b, at, best[b][1], "under water" if wet else "the same"])
 			var rows: Array = [["its middle", Vector3(at.x, 0, at.y)]]
 			for i in 7:
 				var q := at + Vector2.from_angle(TAU * i * 2.0 / 7.0) * ROUND_M
+				if wet and d.water_at(q.x, q.y) > d.sample_height(q.x, q.y):      # (not into the lake)
+					continue
 				rows.append(["over there", Vector3(q.x, 0, q.y)])
 			return rows
 	print("WALK %s: this country has none of %s" % [args["town"], lands])
@@ -106,6 +114,7 @@ func _road() -> Array:
 		if m > most:
 			most = m
 			longest = line
+	_row0 = Vector3(longest[longest.size() / 2].x, 0, longest[longest.size() / 2].y)
 	print("WALK ride: a road of %.0f m, %d bends" % [most, longest.size()])
 	var rows: Array = []
 	var since := INF
@@ -116,13 +125,33 @@ func _road() -> Array:
 			rows.append(["the road", Vector3(longest[i].x, 0, longest[i].y)])
 	var back := rows.duplicate()
 	back.reverse()
-	return rows + back
+	var h := rows.size() / 2
+	return rows.slice(h) + back + rows.slice(0, h)      # (from half way to its end, all the way back, and out again)
 
 
 ## Nobody carries him home half way through: what he loses is given back at once.
 func _whole() -> void:
 	if is_instance_valid(v) and is_instance_valid(v.player_actor) and v.player_actor.vitals != null:
 		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
+
+
+## Horse and rider at `at`: he is set down there, she is brought, he gets on.
+func _saddle(at: Vector3) -> void:
+	var m := ValleyMounts.of(v)
+	if m.is_mounted(0):
+		m.dismount(0, true)
+		await p.idle(0.3)
+	LJ.stand(v, at)
+	await p.idle(0.5)
+	var hb := m.body(0)
+	m._stand_by(hb, v.player_actor.global_position)
+	for side: Vector3 in [Vector3(1.4, 0, 0), Vector3(-1.4, 0, 0), Vector3(0, 0, 1.4), Vector3(0, 0, -1.4)]:
+		LJ.stand(v, hb.global_position + side)
+		await p.idle(0.4)
+		if bool(m.mount(0).get("ok", false)):
+			break
+	await p.idle(1.5)
+	print("WALK ride: in the saddle %s at %s" % [m.is_mounted(0), _here()])
 
 
 func _settle() -> void:
@@ -132,17 +161,7 @@ func _settle() -> void:
 			var m := ValleyMounts.of(v)
 			m.grant_horse(0, "bramble", "earned")
 			m.choose(0, "saddle")
-			var hb := m.body(0)
-			print("WALK ride: she is brought %s" % str(m.place_near(hb)))
-			var got := {}
-			for side: Vector3 in [Vector3(1.4, 0, 0), Vector3(-1.4, 0, 0), Vector3(0, 0, 1.4), Vector3(0, 0, -1.4)]:
-				LJ.stand(v, hb.global_position + side)
-				await p.idle(0.5)
-				got = m.mount(0)
-				if bool(got.get("ok", false)):
-					break
-			await p.idle(3.0)
-			print("WALK ride: in the saddle %s %s" % [m.is_mounted(0), got])
+			await _saddle(_row0)
 			if not m.is_mounted(0):
 				_secs = 0.0                              # (a ride on foot is none)
 		"hall":
@@ -180,7 +199,10 @@ func _go(to: Vector3) -> void:
 	if left > 4.0:
 		carried += 1
 		if args["town"] == "ride":
-			return                                      # (she finds her own way to the next bend)
+			if left > 14.0:                            # (a wall, a ditch: both are set down on the road again)
+				_mark("set down on the road again")
+				await _saddle(to)
+			return
 		_mark("set down farther on")                   # (step by step, as in a town, the wood's trunks are looked for at every step)
 		LJ.stand(v, to)
 
