@@ -1,6 +1,6 @@
-# Result 0101_013203_t-player-flagon-p4_gt4 (part, 02:24 UTC, 5 to come)
+# Result 0101_013203_t-player-flagon-p4_gt4 (part, 02:26 UTC, 4 to come)
 - branch: claude/cloud-t-as-player-p4; run on 3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 3 pass, 2 not green; SCRIPT ERROR 0
+- 4 pass, 2 not green; SCRIPT ERROR 0
 
 taken by GT4 again, 02:26 UTC, on eb1142ca: test_inn_town, test_n_own_bar. test_inn_purse runs for 0101_022203_t-player2-key-p4.
 
@@ -19,6 +19,7 @@ From 02:25 UTC on the newer eb1142ca (the bed at the bar's end): test_flagon_nig
 | test_flagon_door (as before) | - | RED (exit 1) | 200 | 5.9 | 0 | - | 3260f088 |
 | test_flagon_own_hall | - | PASS | 344 | 4.7 | 0 | - | 3260f088 |
 | test_flagon_upper | - | PASS | 119 | 3.8 | 0 | - | 3260f088 |
+| test_flagon_look | - | PASS | 107 | 3.8 | 0 | - | 3260f088 |
 
 test_flagon_door, the failing lines:
 ```
@@ -32,4 +33,4 @@ test_flagon_door (as before), the failing lines:
 SLICE_WS2_FLAGON_DOOR_SUMMARY: passed=12 failed=1 total=13
 ```
 
-To come: test_flagon_look, test_flagon_night_counts, test_martas_room, test_inn_town, test_n_own_bar
+To come: test_flagon_night_counts, test_martas_room, test_inn_town, test_n_own_bar
