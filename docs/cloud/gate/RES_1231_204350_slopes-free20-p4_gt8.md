@@ -1,4 +1,4 @@
-# Result 1231_204350_slopes-free20-p4_gt8 (FINAL, 22:49 UTC, by GT8)
+# Result 1231_204350_slopes-free20-p4_gt8 (part, 1 to come, 12:45 UTC, by GT8)
 - branch: claude/prod-slopes-falls@48f376eb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
