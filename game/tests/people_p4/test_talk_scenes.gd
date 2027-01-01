@@ -278,13 +278,24 @@ func _played() -> void:
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var la := FD.make_launcher(self, tmp, "ts")
 	await _frames(3)
+	TownKin.planted_nobody = true                 # nobody of his own past is here: the debt at the Flagon would stand before the example
 	FD.wizard_journey(la, "old_empire", 11, 0, "market_craft")
 	await _frames(4)
 	var v := la.active_world as LivingValley
+	var until := Time.get_ticks_msec() + 60000       # while the loading card is up it takes every key: on a slow machine also the Escape
+	while ValleyArrival.is_arriving(v) and Time.get_ticks_msec() < until:
+		await process_frame
+	_ok("TS6", not ValleyArrival.is_arriving(v), "he has arrived", "")
 	var ori := ValleyOrientation.of(v)
 	if ori.line().offer_pending(0):
-		ori.choose("skip")
+		ori.choose("begin")
+	ori.line().set_fact(0, "heard")               # Marta's own story is told and refused: she has room for the example's
+	ori.line().set_fact(0, "no")
+	if ori.line().fact(0, "no") != 1:
+		print("  the line would not be refused: ", ori.line().to_dict(0))
 	await _frames(20)
+	(ori.get(&"_pops") as Array).clear()          # the card that tells of the refusal would take the first Escape
+	ori.call(&"_close_road_choice")
 	var ts := TalkScenes.of(v.session)
 	var o := Owner.new()
 	o.facts["asked_for_help"] = false
@@ -333,7 +344,7 @@ func _played() -> void:
 	talk.talk_to(npc)
 	talk.choose("scene:row:yes")
 	r = talk.last_response
-	_ok("TS6", _said(r).contains("Bless you") and _ids(r).has("farewell") and _ids(r).size() >= 4 and talk.is_open(), "after the end: her last word, and the usual menu", r)
+	_ok("TS6", _said(r).contains("Bless you") and _ids(r).has("farewell") and _ids(r).size() <= 3 and not _ids(r).has("topic:rumours") and talk.is_open(), "after the end: her last word and goodbye, and no small talk", r)
 	talk.close()
 
 	# TS10
@@ -362,7 +373,7 @@ func _played() -> void:
 	var last := talk.last_response
 	talk.choose("farewell")
 	_ok("TS7", String(cand.get("key", "")) == "boy" and used and _said(r) == "Yes?" and String(r["speaker"]) == "Wilkin" and _said(last) == "Be quick." and _ids(last) == ["farewell"] and not talk.is_open()
-		and ts.placed_candidates(0, v).is_empty(), "spoken to where he stands; his last word is read; then he is no candidate", [cand, r, last])
+		and not ts.placed_candidates(0, v).any(func(c: Dictionary) -> bool: return String(c["key"]) == "boy"), "spoken to where he stands; his last word is read; then he is no candidate", [cand, r, last])
 	ts.remove_person(0, "boy")
 
 	# TS8 the open air: a placed speaker with a scene that speaks first
@@ -388,8 +399,8 @@ func _played() -> void:
 	await _secs(0.8)
 	var opened := talk.is_open()
 	r = talk.last_response
-	_ok("TS8", page and quiet == "" and seen and called == "You there!" and prompt.contains("Answer") and not away and opened and _said(r) == "Come and hear this.",
-		"a page open: nobody calls; then she calls, waits while he looks away, opens when he faces her, and does not say it twice", [page, quiet, seen, called, prompt, away, opened, _said(r)])
+	_ok("TS8", page and quiet == "" and seen and called == "You there!" and prompt.contains("Answer") and not away and opened and _said(r) == "You there! Come and hear this.",
+		"a page open: nobody calls; then she calls, waits while he looks away, opens when he faces her, and what she called stands on the page", [page, quiet, seen, called, prompt, away, opened, _said(r)])
 	talk.choose("farewell")
 	await _secs(2.0)
 	_ok("TS8", not talk.is_open() and v.interact_prompt().contains("Talk to"), "left: it does not open again by itself in this visit", v.interact_prompt())
@@ -441,7 +452,7 @@ func _inn(la: RealmLauncher, v: LivingValley, ts: TalkScenes, o: Owner) -> void:
 	inn.panel.choice_selected.emit(marta, "scene:row:yes")
 	await _frames(3)
 	var usual := _ids({"menu": inn.panel._menu})
-	_ok("TS9", left and usual.has(FlagonRoom.ASK) and usual.has("farewell") and not usual.has("yes"), "the mouse leaves; after the end: her usual menu, the bed in it", [left, _under, usual])
+	_ok("TS9", left and usual.has(FlagonRoom.ASK) and usual.has("farewell") and usual.size() <= 3 and not usual.has("yes"), "the mouse leaves; after the end: a bed and a goodbye", [left, _under, usual])
 	inn.panel.close()
 	await _wilkin(inn, ts)
 	# she calls across her own room

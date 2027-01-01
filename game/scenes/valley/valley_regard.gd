@@ -338,6 +338,9 @@ static func _ask_back(session: Object, slot: int, rg: String) -> Dictionary:
 
 ## The Flagon's room for a slot: a Warden and up in good standing pays the realm's share (rules.room_share_bp).
 static func room_terms(session: Object, slot: int, inn_id: StringName, rate: int) -> int:
+	var first := OrientationLine.of(session) if inn_id == FlagonRoom.INN_ID else null
+	if first != null and first.room_is_free(slot):
+		return 0                                         # "Sleep here, and put your purse away."
 	if inn_id != FlagonRoom.INN_ID or room_rank(session, slot) == "":
 		return rate
 	return maxi(1, rate * clampi(int(rule("room_share_bp", 5000)), 0, 10000) / 10000)

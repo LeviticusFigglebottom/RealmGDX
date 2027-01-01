@@ -112,6 +112,7 @@ static func register(p_session: Object) -> StoryEngine:
 		return cur as StoryEngine
 	var e := StoryEngine.new()
 	e.session = p_session
+	e.holds = func(s: int) -> bool: return OrientationLine.holds(e.session, s)
 	gs.call(&"register_subsystem", SUB_NAME, e)
 	return e
 
@@ -902,6 +903,19 @@ func hour() -> float:
 	return float(posmod(now_min, TICKS_PER_DAY)) / 60.0 if now_min >= 0 else -1.0
 
 
+## (slot) -> bool: is there something of his own he has to see to first (OrientationLine.holds_others, which says why)? Then no
+## great line asks for him, not even one that may in the first hour, until he asks for work himself. Set by `register`.
+var holds := Callable()
+
+func held(s: int) -> bool:
+	return holds.is_valid() and not bool(_slot(s).get("asked", false)) and bool(holds.call(s))
+
+
+## May line `lid` not come to him yet?
+func hushed(s: int, lid: String, at := -1) -> bool:
+	return held(s) or (quiet(s, at) and not bool((line(lid).get("lead", {}) as Dictionary).get("first_hour", false)))
+
+
 ## Is slot s still in its first hour, not having asked? (at game minute `at`; default now)
 func quiet(s: int, at := -1) -> bool:
 	var sl := _slot(s)
@@ -1153,7 +1167,7 @@ func abroad_line(s: int, place: String) -> String:
 func _hook_line(s: int, snap: Dictionary, speaker: String) -> Dictionary:
 	for lid: String in runs(s).keys():
 		var run: Dictionary = runs(s)[lid]
-		if String(run.get("state", "")) != "lead" or quiet(s) or day - int(run.get("started", day)) > HOOK_DAYS:
+		if String(run.get("state", "")) != "lead" or held(s) or quiet(s) or day - int(run.get("started", day)) > HOOK_DAYS:
 			continue
 		var says: Array = (line(lid).get("hook", {}) as Dictionary).get("town", [])
 		for n in range(int(run.get("hook_n", 0)), says.size()):
@@ -1375,7 +1389,9 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 	sl["lead"] = ""
 	if active_count(s) >= MAX_ACTIVE or d < int(sl.get("next_lead_day", -1)):
 		return
-	var hushed := quiet(s, d * TICKS_PER_DAY + posmod(now_min, TICKS_PER_DAY) if now_min >= 0 else -1)
+	if held(s):
+		return
+	var at := d * TICKS_PER_DAY + posmod(now_min, TICKS_PER_DAY) if now_min >= 0 else -1
 	var best := ""
 	var best_p := 1 << 30
 	for lid: String in line_ids():
@@ -1384,7 +1400,7 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 		var def := line(lid)
 		if not requires_met(snap, def):
 			continue
-		if hushed and not bool((def.get("lead", {}) as Dictionary).get("first_hour", false)):
+		if hushed(s, lid, at):
 			continue
 		var p := int((def.get("lead", {}) as Dictionary).get("priority", 50))
 		if p < best_p:
@@ -1467,7 +1483,7 @@ func meetings(s: int) -> Array:
 			continue
 		if String(run["state"]) == "lead" and beside(lid):
 			continue                         # it hangs on the board: he meets them when he has taken it down
-		if String(run["state"]) == "lead" and quiet(s) and not bool((line(lid).get("lead", {}) as Dictionary).get("first_hour", false)):
+		if String(run["state"]) == "lead" and hushed(s, lid):
 			continue
 		var st := stage_of(run)
 		out.append({"line": lid, "stage": String(run["stage"]), "at": String(st.get("at", "")), "who": (run["cast"] as Dictionary).get(String(st.get("who", "")), {}),

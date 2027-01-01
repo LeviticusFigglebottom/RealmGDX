@@ -2902,7 +2902,6 @@ func _process(delta: float) -> void:
 			var cause := "talk" if (panel != null and bool(panel.visible)) else ("combat" if (pc.actor != null and pc.actor.fsm != null and pc.actor.fsm.is_busy()) else "roam")
 			ValleyPlayLog.note_spike(dt_ms, "inn", cause)
 	_unsaved_s += delta
-	OrientationInteriorCard.tick(self)  # prod-quest: the orientation's current step on this interior's card
 	var a := pc.actor
 	var talking: bool = panel != null and bool(panel.visible)
 	var pause_open: bool = menu != null and bool(menu.visible)
@@ -3529,7 +3528,6 @@ var _marta_resp: Dictionary = {}
 func _with_room(resp: Dictionary) -> Dictionary:
 	if bool(resp.get("closed", false)) or not is_interior() or int(resp.get("npc", 0)) != int(bubble.store.person_by_key(&"marta")):
 		return resp
-	OrientationInteriorCard.marta_spoke(self)
 	var v: Variant = FlagonDoor.launcher_of(self).get(&"_parked_valley") if FlagonDoor.launcher_of(self) != null else null
 	if v is LivingValley and is_instance_valid(v):
 		resp = ValleyOrientation.marta_opens(v, resp, bubble.store)
@@ -3565,6 +3563,8 @@ func _say_scene(resp: Dictionary) -> void:
 	var rig := talk_scenes.rig_of(int(resp["npc"]))
 	if rig != null:
 		ResidentTalk.play_lines(rig, int(resp["npc"]), resp["lines"], 0, pc.actor)
+	if int(resp["npc"]) > 0:
+		bubble.npcs[int(resp["npc"])].talk_to = pc.actor      # no command opened this talk, so nothing else keeps her here
 	_show_talk(resp)
 
 
@@ -3575,6 +3575,8 @@ func _scene_choice(npc: int, choice: String) -> bool:
 		return false
 	if bool(resp["closed"]):
 		panel.close()                      # she keeps her place in it
+		if npc > 0:
+			bubble.npcs[npc].talk_to = null
 	elif resp.has("service"):
 		var ask := String(resp["service"])
 		_marta_resp = resp
@@ -3582,6 +3584,9 @@ func _scene_choice(npc: int, choice: String) -> bool:
 			_room_choice(ask)
 		else:
 			panel.choice_selected.emit(npc, ask)
+	elif resp.has("after"):
+		resp["menu"] = resp["after"]
+		_say_scene(resp)
 	elif bool(resp.get("scene_over", false)) and npc > 0:
 		_say_scene(_usual_talk(resp))
 	else:
