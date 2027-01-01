@@ -8,7 +8,7 @@
 
 **Reds, one by one:**
 - **test_world_codex_integrated C1.2: old, the test's.** It counts exactly 37 biomes, "the lists with the country off" by its own comment; the game has 40 now that the country is on (its three lie in a file of their own). Red on 86ae5988 already. It can ask for 40, or for the 37 and the country's three.
-- **test_wish_marks WM1, for MQ: new, and the game's data.** Five of the ten things the townspeople's wishes leave behind stand on the place of another line's mark: next_harvest (terraces), sick_hall (cottage), marry_above (flagon), kind_mule (granary), wide_loom (green), in data/pleas/pleas.json `mark_at` and `own_marks`. So where both lines are played two things stand in one spot. I find no earlier run of this suite on the hub. WM2 to WM5 are green. It runs once more with `-- find`, which prints a sound place for each.
+- **test_wish_marks WM1, for MQ: new, and the game's data.** Five of the ten things the townspeople's wishes leave behind stand on the place of another line's mark: next_harvest (terraces), sick_hall (cottage), marry_above (flagon), kind_mule (granary), wide_loom (green), in data/pleas/pleas.json `mark_at` and `own_marks`. The suite's limit is 2.3 m from one mark to the other; how near they really are it does not print. Where both lines are played, two things stand side by side or in each other. I find no earlier run of this suite on the hub. WM2 to WM5 are green. It runs once more with `-- find`, which prints a sound place for each.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
