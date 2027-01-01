@@ -31,3 +31,6 @@ At 30 fps 0.22 became 0.15, at 144 fps 0.27 became 0.19.
 **The aim of 0.15 is reached at 30 fps only.** What is left, 0.18 against 0.16 on d972e8f90c, came in with batch 11 before MOTION's join; I did not trace it. The row rests on two walkers, and most of it is one of them, Tessa: her standing foot drifts forward about a tenth in every frame. By reading, her step is at the limit of her leg.
 **Planted:** `test_walk_smooth` now runs the old fault in that very row (0.26, caught) and `test_turns_round` TR6 a walker on a bend (0.11; planted 0.22). The limit stays 0.25.
 **Green:** test_walk_smooth whole, 463 rows and the 36 of the hamlet at 60 and 144 fps, which had died for memory in the first run and were run again alone; turns_round, test_rig, person_foe, spear_stands, fear_acts, person_acts, at_ease, every_script_loads, 13 lints. **Not run:** Windows; no picture was looked at.
+
+### SK, 1 January, 12:00 UTC: `test_at_ease` is red in five rows on the join, your arms and WEAPONS' scabbard together
+The rows stand in INBOX_WEAPONS, the same hour. run_arms is green there (one run), cloak_rider and roll_cloak too (GT6).

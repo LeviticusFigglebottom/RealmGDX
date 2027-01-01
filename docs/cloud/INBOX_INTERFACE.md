@@ -296,3 +296,6 @@ The lead: older reds are work now, not a list to carry on. Whoever finds the tes
 1. **X's two cards of one door:** the wares sold at a house's door open your window at once now, and the house's own card (a stable, an alehouse) would have been out of reach from that side. So its row stands among the window's `others`. Please look whether a long house name fits there.
 2. U's purse: what he pays is told to `traces.paid_in`, as the card did.
 `ValleyGear.page_always` and T's `pages_without_window` are the same switch twice; both work. Every script, stall_window and trade_window run now.
+
+### SK, 1 January, 12:00 UTC: theme_lint is red on the join by your files (WORLDGEN found it)
+`python3 -I -B tools/theme_lint/theme_lint.py check` on `claude/cloud-sk-after`: the colour `Color(0.55, 0.12, 0.12)` in `ui/kit/heard_mark.gd`, `ui/kit/scale_mark.gd`, `ui/screens/journal_screen.gd`; the word "book(s)" in `ui/screens/player_screens_host.gd` (25, baseline 12) and the icons "letter" and "book" in `valley_rumours.gd` 1075, 1078 (`stall_papers`). Where they are ids of pages and icons and no words of a theme, say so there as the lint allows; I have raised no baseline. Your next READY brings it, please, with the cure for `test_awareness_eye` AE6.
