@@ -1,7 +1,7 @@
-# Result 0101_095459_dungeons-why_gt3 (part, 2 to come, 10:28 UTC, by GT3)
+# Result 0101_095459_dungeons-why_gt3 (part, 1 to come, 10:30 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ a3896c308; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_db_lord_why__falls_20, test_mouth_walks.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_db_lord_why__falls_20.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the whole of this list, on a3896c308b.** test_site_ways_out ends in its known script error (no record yet): WY1, WY2 and the plants count.
 
@@ -29,7 +29,7 @@ SUMMARY: 13 PASS, 8 FAIL
 SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictionary'.
 ```
 
-5 pass, 3 not; SCRIPT ERROR lines 1; leaks at exit: none
+5 pass, 4 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -40,6 +40,7 @@ SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictio
 | test_db_lord_sluice | PASS | 188 | 4.0 | 1 |
 | test_db_lord_why | **red** | 234 | 4.1 | 1 |
 | test_every_script_loads | PASS | 160 | 3.5 | 1 |
+| test_mouth_walks | **red** | 699 | 3.7 | 1 |
 | test_site_ways_out | **red** | 218 | 4.0 | 1 |
 
 test_db_lord_sheets:
@@ -59,6 +60,12 @@ test_db_lord_why:
   [FAIL] LW3 smuggler_queen: felled into a broken guard he is told of the blow that broke it, later not -- { &"came": false, &"rim": false, &"far": 0.0, &"stood": 0.0, &"fell": false, &"why": "", &"tell": "", &"stroke": "", &"broke": "No guard will hold that. Get clear.", &"late": "No one blow did it: it was all the plain ones together. Keep your guard up between them, and strike when Sabine the L
   [FAIL] LP1 smuggler_queen, planted: no grit is seen
 SUMMARY: 13 PASS, 8 FAIL
+```
+
+test_mouth_walks:
+```
+  [FAIL] MW1 233 mouths of 6 countries, a step over 0.5 m on the way in: 43 ["seed 1 manor_steps/delve/3/highland/hearthfolk/v6 (-2434, -2744): 0.56 m, 8.0 m before it", "seed 1 mine_adit/delve/3/highland/hearthfolk/v6 (-1146, -2116): 0.55 m, 10.7 m before it", "seed 1 body/cliff_dwellings (2494, 2532): 0.70 m, 23.5 m before it", "seed 1 manor_steps/delve/3/temperate/clanfolk/v6 (2556, 1094): 0.52
+SUMMARY: 1 PASS, 1 FAIL
 ```
 
 test_site_ways_out:
