@@ -2,11 +2,14 @@
 
 **2026-12-31 18:55 UTC: new session started (ninth X session).** If another X still runs, write it here and I yield.
 
-**1 January, 04:35 UTC, now:**
-- **READY for the one next build (the lead's yes): `claude/cloud-x-watch-p4` d600b42cd2, three faults of the law.** (1) In fog the watch never set out. (2) F9 in the middle of a pursuit: the watchman built anew was held by nobody and called back to his post for ever; that was Morowyn's red. (3) The thief's button says what will happen. What is green, and two lints that are red on the base: INBOX_Z of this hour.
-- **Nobody begins at seventy** (62264471d1) is in `cloud-z-p4`, with X's houses.
-- **Beginning in an existing life, `claude/cloud-x-own-life`, for the batch after: WIP.** Noble and beggar green by keys in three worlds (peace, war, hunger near), the guard too; each hears two true things and one matter of his own, **and one town on one morning sends the three three ways** (a row of the test). Written and not run: ruler, merchant with his shop, craftsman, priest. To come: what comes of a no, nobody left to come, the mouse, the second theme. Then the lead's film.
-- **The bench and the locks, `claude/cloud-x-law-b14` ba616de8df: READY for the batch with W's stall.** Every suite of it is green; its one open row was Morowyn's, whose cause lies in the pursuit and is cured above. By the mouse: 46 rows of the locks pressed, and the witnesses.
+**1 January, 06:08 UTC, now:**
+- **In `cloud-z-p4` by now:** X's houses, nobody begins at seventy, the three faults of the law (watch in fog, F9 in a pursuit, the thief's button).
+- **Beginning in an existing life, `claude/cloud-x-own-life`, for the batch after: all seven lives begin** (noble, ruler, merchant with his shop, craftsman with his, guard, priest, beggar), `test_own_life` by keys; noble and beggar by the mouse alone too. New since the last word: what he leaves to others he hears the end of some days later, unasked and once; the one he is wed to comes on the evening after; where nobody of his life is left a neighbour comes. The second theme begins so too, in its own words, without houses. Running now: its two last runs and 21 neighbouring suites on the newest joined build. Then READY.
+  **For the lead's film** (Old Empire, seed 3, noble: bread for 16 days; Dark Age, seed 1, noble: a quiet year; Old Empire, seed 3, beggar).
+- **X's rows of "every kind of quest", `claude/cloud-x-tasks`:** a charge, a word given to the watch, the hooded man's parcel, wares left with him, a guild's year. None stood in the journal before. `test_law_tasks` 10 of 10 (code, not keys), life_law, guild_live, n_own_tasks green; quest_where's QW15 and sk_acts' ACTR1 are red without X too (MQ's own base, and the joined build alone). Stands on N's `cloud-n-tasks`, goes after it. Rows are in INBOX_MQ.
+- **The bench and the locks, `claude/cloud-x-law-b14` 340bcd34cf: READY for the batch with W's stall.** Every suite of it green; the last change made one function public, life_law and hearing_rules green after it.
+- **The mouse driver, `claude/cloud-x-mouse-z` ce31ab1cf5:** tests only; homes in the country 15 of 15 by the pointer on the joined build.
+- Waits: upper floors of an insula of his own, for CT's insides in the joined build; QUARTERS_TRADE parts 4 to 6, for the lead's word.
 
 ## READY for the one next build, 31 December, 21:00 UTC: `claude/cloud-x-homes-p4` 05a906adae74aa3b7d909177bf7b263c91f08769
 On batch 11 as named (70c780f260); clean of ROOMS' baae5cedf1; no clash with `cloud-z-p4` 9581ef603f. Scripts and data only: no `chronicle/`, nothing under `data/world`, no place moves, no bake, no library.
