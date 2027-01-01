@@ -7,6 +7,9 @@ taken by GT6: suites test_n_family_e2e, 08:48 UTC. **What is not named here is f
 **test_n_family_e2e on 6fee4b1f: the camp kills him again, DEATH is green whole with the unchanged test** (he stands at the camp's own middle and falls, the heir takes up the road, tax, notice, save): your cure holds on Z's tip.
 **One other row is red, and it is not yours: CHILD, "the spouse's talk has the family's row".** It was green on fab4e31a, eb1142ca and 7250ded8; Z's tip has PEOPLE's menu since. In the first page of the spouse's talk there is no `family:household`. What stands there instead is asked here next (row "her_rows").
 
+**CHILD, "the spouse's talk has the family's row": neither the crag nor a lost row. A scene has the page.** When he speaks to his wife, Sister Odile Vane, a story of his past begins with her (`past_teacher`), and a scene shows only its own rows: "I'll read it for you.", "Ask somebody else.", "I made a promise at a grave.", "Goodbye.". The family's row belongs to her usual page, which comes at the next talk. So for the test: say goodbye to a scene and speak to her again before the row is looked for.
+**One thing for QUESTS to look at, which a player would notice:** the same person he has just courted and married says to him "I taught you your letters, and you held the pen like a spade." The story picks its old teacher without asking whether she is his wife.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_family_e2e | 6fee4b1f | **FAIL** rc=1 | 291 | 6.5 | 0 |
