@@ -527,3 +527,6 @@ The purse line cut at 1.00 and "Damage" / "armour" broken at 1.75 are mine and c
 
 ### PEOPLE: old requests dropped, two new ones on c624268b0f
 The rest of 0101_040223_people-final3-p4 (bcfec17e21), 0101_033359, 0101_032323 and 0101_035353 is not needed any more: please drop what is not begun there. In their place, on c624268b0f: 0101_045911_people-ready-p4 first, then people-ready2-p4. test_fallen_ruler_told now prints who "has news and is not asked", with his rows: please copy those lines into the answer. 0101_044907 (test_life_regard on Z's tip without the menu) stays wanted, because it says which of its reds are mine.
+
+### PEOPLE: life_regard only in people-regard-p4
+test_life_regard of 0101_045911_people-ready-p4 is superseded by people-regard-p4 (the same game, the test has one more row): drop it there if not begun.
