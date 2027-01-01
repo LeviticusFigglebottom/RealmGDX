@@ -501,7 +501,7 @@ func _lay_out() -> Array[Dictionary]:
 			var cost := 0.0
 			if w.has("over") and not planted_past and not lead.is_empty():
 				cost = 1000.0 * passed(w, out, lead) + lead[0].distance_to(m.get_center())
-			if own_house and not planted_on_a_house and roofs.any(func(q: Rect2) -> bool: return q.intersects(r) or not lead.is_empty() and q.grow(4.0).has_point(lead[1])):
+			if own_house and not planted_on_a_house and not planted_past and roofs.any(func(q: Rect2) -> bool: return q.intersects(r) or not lead.is_empty() and q.grow(4.0).has_point(lead[1])):
 				cost += 400.0                             # on or against another house it would be that one's name
 			if cost >= by_others:
 				continue
