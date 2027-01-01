@@ -70,6 +70,12 @@ func _notification(what: int) -> void:
 		OS.kill(OS.get_process_id())
 
 
+## Every other way out (the program told to end, its frame limit reached): the reading is waited for first, for the same reason.
+func _exit_tree() -> void:
+	if _asked and _stands == 0 and ResourceLoader.load_threaded_get_status(LAUNCHER) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		ResourceLoader.load_threaded_get(LAUNCHER)
+
+
 func _process(dt: float) -> void:
 	if _stands > 0:
 		_stands += 1

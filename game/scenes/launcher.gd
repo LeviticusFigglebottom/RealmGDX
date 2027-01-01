@@ -18,6 +18,7 @@ extends Node
 ##
 ## CLI overrides (passed after `--`):
 ##   --scene inn|hamlet|valley|menu   Boot directly into a target world scene or menu.
+##   --leave-after <frames>           With --scene: says in the log that the scene has stood so many frames, and ends the program.
 ##   --continue                       Boot directly into the latest valid `.rlmsav` save (fallback: MainMenu).
 ##   --load <path>                    Validate and boot directly from a specific `.rlmsav` save file.
 ##   --check-boot                     Verify DataRoot, Chronicle, realm_voxel, InputBinder, ClientPrefsStore,
@@ -197,6 +198,7 @@ static func parse_cli_args(args: PackedStringArray) -> Dictionary:
 		"slot": -1,
 		"saves_root": "",
 		"prefs_dir": "",
+		"leave_after": 0,
 	}
 	var i := 0
 	while i < args.size():
@@ -245,6 +247,9 @@ static func parse_cli_args(args: PackedStringArray) -> Dictionary:
 			out["prefs_dir"] = String(args[i]).strip_edges()
 		elif raw.begins_with("--prefs-dir="):
 			out["prefs_dir"] = raw.substr(12).strip_edges()
+		elif raw == "--leave-after" and i + 1 < args.size():
+			i += 1
+			out["leave_after"] = maxi(0, String(args[i]).to_int())
 		i += 1
 	return out
 
@@ -443,12 +448,15 @@ func start_launcher(opts: Dictionary = {}) -> Dictionary:
 
 	var req_scene := normalize_scene_id(String(opts.get("scene", "")))
 	if req_scene != "" and req_scene != SCENE_MENU:
-		return start_world_from_config({
+		var begun := start_world_from_config({
 			"mode": "cli_direct",
 			"scene": req_scene,
 			"theme_id": active_theme_id,
 			"slot": slot,
 		})
+		if int(opts.get("leave_after", 0)) > 0:
+			_stand_and_leave(req_scene, int(opts["leave_after"]))
+		return begun
 
 	return enter_menu()
 
@@ -549,6 +557,21 @@ static func prefs_in_data() -> Dictionary:
 			out["all"] = int(out["all"]) + 1
 			out[scope] = int(out.get(scope, 0)) + 1
 	return out
+
+
+## `--scene X --leave-after N` (the finished game's own check): the scene asked for has stood N frames in the tree, which is said in the
+## log, and the program ends as by its window. A limit of frames from the program's start ends on the first page instead.
+func _stand_and_leave(want: String, n: int) -> void:
+	var stood := 0
+	while stood < n and active_scene_id == want and active_world != null and is_instance_valid(active_world) and active_world.is_inside_tree():
+		await get_tree().process_frame
+		stood += 1
+	if stood < n:
+		printerr("REALM_SCENE_GONE %s after %d of %d frames (now %s)" % [want, stood, n, active_scene_id])
+		get_tree().quit(3)
+		return
+	print("REALM_SCENE_STANDS %s frames=%d nodes=%d" % [want, stood, active_world.find_children("*", "", true, false).size()])
+	get_tree().quit(0)
 
 
 func _finish_and_quit(exit_code: int) -> void:

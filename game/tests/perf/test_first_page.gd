@@ -7,7 +7,8 @@ extends SceneTree
 ##   F4  a mod that is turned on is in force behind it as before (the mods' folder by REALM_MODS_DIR)
 ##   F5  Escape, Enter and the pad's buttons pressed on the page do nothing to it, and the menu stands at its title
 ##   F6  the window closed while the page reads: the program is gone at once and without a fall (a second program, told `close_me`)
-## plant=quit: that second program goes the engine's own way out (F6 red: it falls).
+##   F7  the program told to end while the page reads (quit, a limit of frames): it ends by itself with 0, once the reading is done
+## plant=quit: that second program goes the engine's own way out before the page can wait (F6 red: it falls).
 ## plant=plain: read in the plain way, as the program's first scene was (F2 red).
 ## godot --headless --path game --script res://tests/perf/test_first_page.gd -- --saves-root=<dir> --prefs-dir=<dir>
 
@@ -27,12 +28,16 @@ func _say(id: String, ok: bool, what: String) -> void:
 
 ## The second program of F6: the page reads, and its window is closed.
 func _close_me() -> void:
-	root.add_child((load(PAGE) as PackedScene).instantiate())
+	var page := (load(PAGE) as PackedScene).instantiate()
+	root.add_child(page)
 	await create_timer(2.5).timeout
 	if current_scene != null:
 		quit(7)                                      # the reading was over already: nothing was asked
 		return
 	if "plant=quit" in OS.get_cmdline_user_args():
+		page.set(&"_stands", 1)                       # it believes its reading done, and waits for nothing
+		quit(0)
+	elif "by_quit" in OS.get_cmdline_user_args():
 		quit(0)
 	else:
 		root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
@@ -48,6 +53,11 @@ func _run() -> void:
 		args.append("plant=quit")
 	var ended := OS.execute(OS.get_executable_path(), args)
 	_say("F6", ended in [0, 9, 137], "closed while it reads: exit code %d after %d ms" % [ended, Time.get_ticks_msec() - t0])      # (9, 137: Linux's word for a program ended at once)
+
+	t0 = Time.get_ticks_msec()
+	args.append("by_quit")
+	ended = OS.execute(OS.get_executable_path(), args)
+	_say("F7", ended == 0, "told to end while it reads: exit code %d after %d ms" % [ended, Time.get_ticks_msec() - t0])
 
 	var named: Array[String] = []
 	var code := ""

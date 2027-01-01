@@ -10,9 +10,9 @@
          exist, are non-empty, and pass full SHA-256 manifest verification.
       2. Runs `RealmGDX.exe --headless -- --check-boot` and verifies exit 0 plus
          staged DataRoot, Chronicle, realm_voxel, every InputMap action of the data,
-         40 ClientPrefs, MainMenu, and all 4 playable worlds from the exported
+         every ClientPrefs setting of the data, MainMenu, and all 4 playable worlds from the exported
          .exe + .pck.
-      3. Runs headless scene smoke probes (`--headless --quit-after <N> -- --scene <id>`)
+      3. Runs headless scene smoke probes (`--headless -- --scene <id> --leave-after <N>`)
          across valley, inn, hamlet, and dungeon with strict timeout protection,
          verifying clean exit 0 and zero fatal GDScript/engine errors.
       4. Prints a structured PASS/FAIL summary table and exits 0 only on full PASS.
@@ -404,7 +404,8 @@ try {
             if ($bl -notmatch "chronicle=ok\b") { $bootProblems.Add("chronicle!=ok") }
             if ($bl -notmatch "realm_voxel=ok\b") { $bootProblems.Add("realm_voxel!=ok") }
             if ($bl -notmatch "input=([1-9]\d*)/\1\b") { $bootProblems.Add("input: not every action of the data has its key") }   # the launcher holds the count against actions.json
-            if ($bl -notmatch "prefs=47\b") { $bootProblems.Add("prefs!=47") }
+            $prefsWant = @((Get-Content -LiteralPath (Join-Path $stageRoot "data\config\client_prefs.json") -Raw -Encoding UTF8 | ConvertFrom-Json).prefs).Count   # the data's own number: a new setting is not a fault
+            if ($prefsWant -lt 1 -or $bl -notmatch "prefs=$prefsWant\b") { $bootProblems.Add("prefs!=$prefsWant") }
             if ($bl -notmatch "menu=ok\b") { $bootProblems.Add("menu!=ok") }
             foreach ($w in @("valley", "hamlet", "inn", "dungeon")) {
                 if ($bl -notmatch "`"$w`":\s*true") {
@@ -415,7 +416,7 @@ try {
 
         if ($bootProblems.Count -eq 0) {
             Add-SmokeResult -Check "exe_check_boot" -Ok $true -ExitCode $bootRes.ExitCode -Seconds $bootRes.Seconds `
-                -Details "DataRoot=staged, Chronicle=ok, realm_voxel=ok, every action, 47 prefs, MainMenu=ok, 4/4 worlds"
+                -Details "DataRoot=staged, Chronicle=ok, realm_voxel=ok, every action, $prefsWant prefs, MainMenu=ok, 4/4 worlds"
         } else {
             Add-SmokeResult -Check "exe_check_boot" -Ok $false -ExitCode $bootRes.ExitCode -Seconds $bootRes.Seconds `
                 -Details ($bootProblems -join "; ")
@@ -423,9 +424,9 @@ try {
     }
 
     # -------------------------------------------------------------------------
-    # 4. Exported-EXE 4-Scene Headless Smoke Probes (`--quit-after`)
+    # 4. Exported-EXE 4-Scene Headless Smoke Probes (`--leave-after`: frames the scene itself has stood)
     # -------------------------------------------------------------------------
-    Write-Host "[4/$totalSteps] Running exported-EXE headless scene smoke probes (--quit-after $QuitAfterFrames)..."
+    Write-Host "[4/$totalSteps] Running exported-EXE headless scene smoke probes (--leave-after $QuitAfterFrames)..."
     foreach ($sceneId in $Scenes) {
         $checkName = "scene_$sceneId"
         if (-not (Test-Path -LiteralPath $exePath)) {
@@ -434,7 +435,7 @@ try {
         }
         Write-Host "  -> Probing --scene $sceneId (timeout=${SceneTimeoutSeconds}s)..."
         $sceneLog = Join-Path $scratchRoot "scene_${sceneId}.log"
-        $sceneArgs = "--headless --quit-after $QuitAfterFrames --log-file `"$sceneLog`" -- --scene $sceneId --saves-root `"$scratchSaves`" --prefs-dir `"$scratchPrefs`""
+        $sceneArgs = "--headless --log-file `"$sceneLog`" -- --scene $sceneId --leave-after $QuitAfterFrames --saves-root `"$scratchSaves`" --prefs-dir `"$scratchPrefs`""
         $scRes = Invoke-ExportedRealmProcess -ExePath $exePath -WorkingDir $stageRoot -Arguments $sceneArgs -LogFile $sceneLog -TimeoutSeconds $SceneTimeoutSeconds
 
         $scProblems = New-Object System.Collections.Generic.List[string]
@@ -444,13 +445,17 @@ try {
         if ($scRes.ExitCode -ne 0) {
             $scProblems.Add("exit_code=$($scRes.ExitCode)")
         }
+        # The scene's own line, not a number of frames: the program's first page alone lived 120 frames (1 January 2027).
+        if (-not ($scRes.Lines | Where-Object { $_ -match "REALM_SCENE_STANDS $sceneId frames=$QuitAfterFrames\b" })) {
+            $scProblems.Add("scene never stood (no REALM_SCENE_STANDS $sceneId)")
+        }
         if ($scRes.FatalLines.Count -gt 0) {
             $scProblems.Add("fatal_errors=$($scRes.FatalLines.Count): $($scRes.FatalLines[0])")
         }
 
         if ($scProblems.Count -eq 0) {
             Add-SmokeResult -Check $checkName -Ok $true -ExitCode $scRes.ExitCode -Seconds $scRes.Seconds `
-                -Details "quit-after=$QuitAfterFrames, fatal_errors=0, log_lines=$($scRes.Lines.Count)"
+                -Details "stood $QuitAfterFrames frames, fatal_errors=0, log_lines=$($scRes.Lines.Count)"
         } else {
             Add-SmokeResult -Check $checkName -Ok $false -ExitCode $scRes.ExitCode -Seconds $scRes.Seconds `
                 -Details ($scProblems -join "; ")
