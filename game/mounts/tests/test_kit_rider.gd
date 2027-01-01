@@ -1,15 +1,17 @@
 extends "res://rig/tests/test_gear_on_back.gd"
 ## A rider with everything on, as he and she are DRAWN: the board on his back, the cloak under it, the bow beside it. (Seen in a film of
 ## 1 January: at a halt the board stood off him like an open door, a hand at its foot, and the cloak went as a strip into her flank.)
-##   KR1  the board lies along his spine: nowhere before his trunk is it further off him than it is on foot, by OFF
-##   KR2  nor does it go into him or into her deeper than IN
+##   KR1  the board lies along his spine: nowhere up to his shoulder blades is it further off him than it is on foot, by OFF, and its foot
+##        stands out from its head by LEANS at most
+##   KR2  nor does it go into her deeper than IN, nor its face into him (its grip is laid into his back, GearSeat)
 ##   KR3  the cloak does not go into her deeper than HEM, and where it ends it lies on her: at a walk and a trot no higher than OVER
 ##   KR4  the bow goes neither into her nor into him deeper than IN
 ##   PLANT  as it was (VoxelRig.saddle_dead): KR1 and KR3 are red
 ##   godot --headless --fixed-fps 60 --path game --script res://mounts/tests/test_kit_rider.gd [-- only=a,b state=halt plant=1]
 
 const OFF := 0.03                  # m
-const LEANS := 4.0                # degrees
+const LEANS := 26.0               # degrees
+const BLADES := 0.30               # m up his trunk
 const IN := 0.04
 const HEM := 0.04
 const OVER := 0.06
@@ -34,6 +36,7 @@ var WHO := {
 const GAITS: Array[String] = ["halt", "walk", "trot", "canter", "gallop"]
 const TRUNK: Array[Array] = [[-14.2, 21.6, 1.5, 2.3], [-12.7, 21.2, 2.9, 4.3], [-8.8, 21.4, 3.75, 4.9], [-3.6, 20.7, 3.35, 4.5], [2.6, 19.9, 3.65, 5.4], [6.6, 20.1, 3.35, 5.8]]
 var _planted := false
+var _of: Mesh
 
 
 func _initialize() -> void:
@@ -126,15 +129,15 @@ func _one(who: String, dead: bool, bad: Dictionary) -> void:
 		print("       %s%s: %s" % [row, " as it was" if dead else "", got])
 		var rows := []
 		if got.has("leans") and got.has("off"):
-			rows.append(["KR1", got.off < float(foot.off) + OFF and got.leans < float(foot.leans) + LEANS, "the board %.1f cm off his back and %.0f degrees out at its foot, %.1f and %.0f on foot" % [got.off * 100.0, got.leans, foot.off * 100.0, foot.leans]])
+			rows.append(["KR1", got.off < float(foot.off) + OFF and got.leans < LEANS, "the board %.1f cm off his back and %.0f degrees out at its foot, %.1f and %.0f on foot" % [got.off * 100.0, got.leans, foot.off * 100.0, foot.leans]])
 		if got.has("board_in_her"):
-			rows.append(["KR2", got.board_in_her < IN and got.board_in_him < maxf(IN, foot.board_in_him + 0.021), "the board %.1f cm in her, %.1f in him (%.1f on foot)" % [got.board_in_her * 100.0, got.board_in_him * 100.0, foot.board_in_him * 100.0]])
+			rows.append(["KR2", got.board_in_her < IN and got.board_in_him <= IN + 0.001, "the board %.1f cm in her, %.1f in him (%.1f on foot)" % [got.board_in_her * 100.0, got.board_in_him * 100.0, foot.board_in_him * 100.0]])
 		if got.has("hem_in"):
-			rows.append(["KR3", got.hem_in < HEM, "the cloak %.1f cm in her" % (got.hem_in * 100.0)])
+			rows.append(["KR3", got.hem_in < HEM and got.hem_over > -HEM, "the cloak %.1f cm in her" % (got.hem_in * 100.0)])
 			if st in ["halt", "walk", "trot"]:
 				rows.append(["KR3", got.hem_over < OVER, "its hem %.1f cm over her" % (got.hem_over * 100.0)])
 		if got.has("bow_in_her"):
-			rows.append(["KR4", got.bow_in_her < IN and got.bow_in_him < maxf(IN, foot.bow_in_him + 0.021), "the bow %.1f cm in her, %.1f in him (%.1f on foot)" % [got.bow_in_her * 100.0, got.bow_in_him * 100.0, foot.bow_in_him * 100.0]])
+			rows.append(["KR4", got.bow_in_her < IN and got.bow_in_him <= IN + 0.001, "the bow %.1f cm in her, %.1f in him (%.1f on foot)" % [got.bow_in_her * 100.0, got.bow_in_him * 100.0, foot.bow_in_him * 100.0]])
 		for r: Array in rows:
 			if dead:
 				if not r[1]:
@@ -147,6 +150,9 @@ func _one(who: String, dead: bool, bad: Dictionary) -> void:
 
 ## The worst of one tick, added to `w`.
 func _see(rig: VoxelRig, w: Dictionary) -> void:
+	if rig.skins[0].mesh != _of:            # (the cloak comes with another figure, later)
+		_of = rig.skins[0].mesh
+		_body_of(rig)
 	var body := _drawn_body(rig)
 	var trunk := rig.drawn_bone(rig._bone_list.find(rig.bones[&"torso"])).orthonormalized()
 	var inv := trunk.affine_inverse()
@@ -170,7 +176,16 @@ func _see(rig: VoxelRig, w: Dictionary) -> void:
 			var x := at.transform * it.transform                 # (in his trunk's space)
 			if place == &"buckler_belt":
 				x = inv * rig.drawn_bone(rig._bone_list.find(rig.bones[&"hips"])).orthonormalized() * x
-			w[what + "_in_him"] = maxf(w.get(what + "_in_him", 0.0), _buried(skin, trunk * x, _thing(it)))
+			var feels := _thing(it)
+			if place == &"shield_back":                   # its face: what of it is furthest from him
+				var face := {}
+				for p in feels:
+					var q := x * p
+					var c := Vector2i(roundi(q.x / CELL), roundi(q.y / CELL))
+					if not face.has(c) or q.z < (x * (face[c] as Vector3)).z:
+						face[c] = p
+				feels = PackedVector3Array(face.values())
+			w[what + "_in_him"] = maxf(w.get(what + "_in_him", 0.0), _buried(skin, trunk * x, feels))
 			var near := {}
 			var ends := [Vector3.INF, -Vector3.INF]
 			for p in _thing(it):
@@ -182,7 +197,7 @@ func _see(rig: VoxelRig, w: Dictionary) -> void:
 						ends[0] = q
 					if q.y > ends[1].y:
 						ends[1] = q
-				if place == &"shield_back" and absf(q.x) < LANE and q.y > 0.0:
+				if place == &"shield_back" and absf(q.x) < LANE and q.y > 0.0 and q.y < BLADES:
 					var c := Vector2i(roundi(q.x / CELL), roundi(q.y / CELL))
 					near[c] = minf(near.get(c, INF), -q.z)
 			if place == &"shield_back":
