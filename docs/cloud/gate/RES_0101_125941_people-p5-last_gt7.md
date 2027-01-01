@@ -1,9 +1,9 @@
 # RES 0101_125941_people-p5-last_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 13:33 UTC. claude/prod-people-p5-ready 1a87d2ffe. **Taken by GT7, 13:01 UTC: test_sk_teachers_live, test_grammar_fixes, test_every_script_loads.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 13:36 UTC. claude/prod-people-p5-ready 1a87d2ffe. **Taken by GT7, 13:01 UTC: test_sk_teachers_live, test_grammar_fixes, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
-**test_sk_teachers_live, TL9:** one part of it fails: with Lore 2 he presses E at the shelf and the row "read" (too hard, with its hint) is not found, the card is empty 4 frames later. Everything after it, with Lore 3, is right: he reads the rolls where they stand, once. A second run is waiting, to see whether it repeats.
+**test_sk_teachers_live, TL9: red twice here in the same words, so it is steady, and not new with this commit:** red too on c3bf45a37 (RES_0101_131352) and on b2011ff80 (GT8, RES_0101_131355, who looks into it). One part of it fails: with Lore 2 he presses E at the shelf and the row "read" (too hard, with its hint) is not found 4 frames later. With Lore 3 he reads the rolls where they stand, once. Everything else in the suite is green.
 
 ## Red
 - `test_sk_teachers_live` rc 1, 409 s, 0 SCRIPT ERROR, peak 5691 MB, 1 beside at start
