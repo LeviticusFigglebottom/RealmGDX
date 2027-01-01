@@ -21,11 +21,13 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 ## HANDOFF, fifteenth session (1 January, 10:05 UTC; kept true until it ends): for a new session, start here
 | Branch, full sha | For | State |
 | --- | --- | --- |
-| **`claude/cloud-n-j13`** b0ece75e6902f853b7b66f9c4d9d3a4892977f6a | the batch after the one next build | **READY (letter to Z, 10:05 UTC). ALL of this session in one**, on `cloud-z-p4` ea4e952d26: household, wishes, heirs, daylight, house doors, own tasks (with MQ's `cloud-mq-tasks`), the week of plain work, the one hunt. SK has an earlier state of it in `cloud-sk-after` and is asked to take this one |
+| **`claude/cloud-n-j13`** 18c2c5a3fe9190d3a3a68e2be7a400c32719af47 | the batch after the one next build | **READY (letter to Z, 10:05 UTC). ALL of this session in one**, on `cloud-z-p4` ea4e952d26: household, wishes, heirs, daylight, house doors, own tasks (with MQ's `cloud-mq-tasks`), the week of plain work, the one hunt. SK has an earlier state of it in `cloud-sk-after` and is asked to take this one |
 | `claude/cloud-n-b13`, `-doors`, `-tasks`, `-living`, `-hunt` | the same | all of them are in j13; nothing to take from them |
 | `claude/cloud-n-pasture` b6ed921c76 | with PR's plots | waits for the batch that moves `chronicle/`; not touched |
 
 **The lead's list of 00:55 UTC:** 1 to 3 done. 4 (WI2): it has been green all session, last at 09:50 UTC.
+
+**Red and mine:** `test_n_month_e2e` MO04: the last ten days bring 1265 coppers, 1168 are allowed (half as much again as the first ten, with two paid hands). The days at the face with the hands at work (200 to 300) make it. Before `cloud-n-living` the same month had four reds for poverty. To be judged: the bound, or what the face gives beside stone.
 
 **Open:** W's word on the price in a town in want, PEOPLE's on the ranks in `talk_menu.json` (their inboxes). `test_n_household_e2e` HW3 was red once for want of a guest out of doors, green since. The week of mixed work ran out of time once (five of seven days in 28 minutes). Nothing was seen on a card, a GPU or Windows.
 
