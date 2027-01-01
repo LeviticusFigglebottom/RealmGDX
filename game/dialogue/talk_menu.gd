@@ -135,8 +135,9 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 		if ru.is_empty():
 			unknown[id] = String(r.get("label", ""))
 			ru = UNKNOWN
-		var sent := bool(r.get("sent", false)) and planted != "sent"        # he has been sent back with something new to ask: it is no question he has had his answer to
-		if by.has(String(ru["class"])) and (sent or _holds(ctx, now, r, ru)):
+		var sent := bool(r.get("sent", false)) and planted != "sent"
+		# `anew`: whoever put the row there knows that this one has something new to tell of it, though he asked this morning.
+		if by.has(String(ru["class"])) and (sent and bool(r.get("anew", false)) or _holds(ctx, now, r, ru)):
 			var w := _worded(ctx, now, r, ru)
 			var cl := String(ru["class"])
 			if sent:                                                            # what he was sent here for (QuestGoal.sent_first) is their matter, and the first
@@ -460,11 +461,13 @@ func _first_words(ctx: Dictionary, lines: Array) -> Array:
 	for k: Dictionary in (me["kept"] as Dictionary).get(who, []):
 		if day - int(k["day"]) <= KEEP_DAYS and int(k["day"]) <= day:
 			var back := k.duplicate(true)
+			back["waited"] = true
 			for l: Dictionary in back["lines"]:
 				l["who"] = int(ctx["npc"])
 			pieces.append(back)
 	(me["kept"] as Dictionary).erase(who)
-	pieces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
+	# Of two that press alike, what had to wait the last time goes first: the other is made anew each time, and would always win.
+	pieces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]) if int(a["rank"]) != int(b["rank"]) else bool(a.get("waited", false)) and not bool(b.get("waited", false)))
 	var tie := greets.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "personal_tie")
 	if not tie.is_empty() and int(said.get(GREETED, -1)) != day and not greets.any(func(l: Dictionary) -> bool: return String(l.get("news", "")) != "") and _words(tie) + (_words(pieces[0]["lines"]) if not pieces.is_empty() else 0) > int(sf["most_words"]):
 		greets = tie                     # what he is to them comes before anything they want: the rest is said the next time

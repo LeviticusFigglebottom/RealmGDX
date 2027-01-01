@@ -180,7 +180,10 @@ func _run() -> void:
 	var want := book2.named(String(a["text"])).trim_prefix("\"").left(40)
 	for hour in 4:
 		for again in 2:                                   # one thing at a time (TalkMenu): what else there is to say waits for the next talk
+			var st: Dictionary = p.v.session.quest_board.asked_state.get("0:" + id, {}) as Dictionary
+			print("  after %s days, %s: %s" % [a["days"], p.clock_str(), JSON.stringify(st).left(300)])
 			told += await _greet(String(a["who"]))
+			print("    they had to say: %s" % JSON.stringify((_talk().last_response.get("lines", []) as Array).map(func(l: Dictionary) -> Array: return [l.get("kind"), l.get("his", false), String(l.get("text", "")).left(70)])))
 			await p.close_all()
 			if told.contains(want):
 				break

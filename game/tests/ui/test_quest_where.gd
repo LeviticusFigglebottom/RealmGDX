@@ -156,7 +156,7 @@ func _on_the_page() -> Array:
 	for planted: String in ["", "sent"]:
 		TalkMenu.planted = planted
 		var menu: Array = [{"id": "hamlet:do:hamlet_1:shear", "label": "Shear them all"}, {"id": "hamlet:errand:e1", "label": "Give the letter"}, {"id": "hook:ask", "label": "Ask for work"},
-			{"id": "hamlet:ask:hamlet_2", "label": "Ask about the cart", "sent": true}, {"id": "farewell", "label": "Farewell"}]
+			{"id": "hamlet:ask:hamlet_2", "label": "Ask about the cart", "sent": true, "anew": true}, {"id": "farewell", "label": "Farewell"}]
 		var tm := TalkMenu.new()
 		tm._mark_asked(talk.menu_ctx(), "hamlet:ask:hamlet_2", TalkMenu.rule("hamlet:ask:hamlet_2"))      # asked this morning; since then he has been out to the cut
 		var rows: Array = tm._rows(talk.menu_ctx(), {"view": "first", "offers": menu, "kinds": ["greet"], "skip": 0}, menu)
