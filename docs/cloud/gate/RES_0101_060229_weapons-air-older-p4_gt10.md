@@ -3,6 +3,7 @@
 - **0 suites green, 1 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 1; leak or orphan lines: 0
 
 **Taken by GT10, 06:04 UTC: probe_board_air.** What is not named here is free.
+The probe does not load on this commit: test_gear_on_back.gd, which it extends, asks for ArmsWorn.flat_crossbow and GearSeat.on_a_copy, and this branch has neither. Replaced by 0101_061011_weapons-air-older2-p4.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
