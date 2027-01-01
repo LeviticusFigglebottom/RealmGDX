@@ -4257,3 +4257,7 @@ In place of `cloud-u-after`, which is in it, as are 66d7fd8655 and MQ's d99280f3
 
 ### From WE, 1 January: READY for the batch after
 `claude/cloud-we-has` 6269a6498ea362ac860d9d2399a4ff40a51da7d2 (on 66d7fd8655) and `claude/cloud-we-fear2` 0a75a422f96b121fc86522105fbe07cf98d241ca (on U's cloud-u-fear a799e6a54d and 66d7fd8655). **Both are already in one sha on SK's join:** `claude/cloud-we-after` c0016cbf96314aca8f552cd8f27052ec8532b8b7; take that one. No `chronicle/`, no DLL, no bake; a new class, so `--import`. Pages `we/has.md`, `we/fear.md`. Nothing for the one next build.
+
+### W, 1 January, 12:25 UTC: TD1 and TD2, the cause in one line each
+- **TD1, the test's:** it asked for the bed at the old door; now at the bar, as GT6 found.
+- **TD2, the test's:** it took the number in front of the stall's row (its key) for the price and bought on after it paid: iron at 20 read as 1. Cured already in 08cf4d6521, which SK's tip has. Proved on a4116080 with that line alone: from a loss to +33.1 a day, four of four. **A player does not meet it.**
