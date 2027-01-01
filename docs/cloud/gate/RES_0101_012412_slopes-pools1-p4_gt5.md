@@ -17,3 +17,6 @@ FAIL RP2 taiga planted, the older rule: 162 pools, the steepest 1.6 m [[1.570173
 FAIL RP3 by the great water: 871 of 6000 pool cells lie by it, 72 pools, the steepest bank 2.8 m, within 100 m of the sea []
 RESULT: FAIL (5)
 ```
+
+## Notes
+- test_region_pools, first run anywhere, 5 red. **A bank may rise 1.7 m within two metres. Three lands and the coast are over it, and mostly at single places:** fen 5.6 m at (-785, -333), then 2.1 at (857, -736) and 2.0; tundra 5.5 m at (347, -545), the next exactly 1.70; highland moor 1.9 m at (-136, -746); by the great water 2.8 m (none within 100 m of the sea, as wanted). So the rule works, but one pool each in fen and tundra still lies under a wall. The fifth is the plant: on the taiga's ground the OLDER rule gives only 1.6 m, so there is nothing to catch there (over 2.0 is wanted); another seed or land would do. The libraries were built from this commit.
