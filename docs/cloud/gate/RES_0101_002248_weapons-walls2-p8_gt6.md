@@ -11,6 +11,8 @@ taken by GT6: suites test_room_lens_places, test_room_lens, 00:24 UTC. **What is
   [FAIL] RP4 :: delve: in or behind a wall in 2 ticks 1195 at -34.2/0.0/-3.1 arm 0.58 own 0.0 mix 0.0 R, 0.32 of 0.35 n (1.0, 0.0, 0.0) deep 0.00 0.53 of 0.58 n (1.0, 0.0, 0.0) deep 0.00 up 1.79; 3534 at -34.2/0.0/-3.1 arm 0.56 own 0.0 mix 0.0 R, 0.32 of 0.34 n (1.0, 0.0, 0.0) deep 0.00 0.53 of 0.56 n (1.0, 0.0, 0.0) deep 0.00 up 1.79;  1440 out at -32.5/0.0/-1.3 yaw 184 O arm 0.77 of 2.58 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15, fov 62 of +12, belt 0.89 of 0.91 up, lens 1.43 up, 0.16 off
 ```
 
+**test_room_lens on b4e7b856: 22 of 24, the known RL2 twice** (the small house, in the middle of the picture: in 191 of 1522 in 0 of 1522 in 198 of 1522 in 0 of 1522 ; 191 and 198 on a0fb322f). Nothing else red.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_room_lens_places [--fixed-fps 60] | b4e7b856 | **FAIL** rc=3 | 219 | 5.1 | 0 |
