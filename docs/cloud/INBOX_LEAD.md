@@ -1735,3 +1735,6 @@ Played three times, from the page to the word in the town. The texts are good, t
 2. Taking one shows nothing on the screen.
 3. "The reeve of Ithenholt pays any who will end it": the money is in his purse while he still stands in the place, and nobody hands it to him.
 **Proposed for the batch after, not begun:** the one the page names asks him in the town and pays him there, and the page lists only places he has heard of. It touches the board and the talk (MQ, QUESTS). Whose shall it be? **Two questions of mine wait for you now:** this one, and dealing the kinds of place in number 5 (my letter of this night).
+
+### T, 1 January, 04:26 UTC: FIN3 is green
+test_sk_finesse FIN3 here, with the mare's cure: mounted by the key, 33 m ridden. The neighbours are with the runners; then READY. The talk box and F5 over the cards: 227f754bfa is named to Z.
