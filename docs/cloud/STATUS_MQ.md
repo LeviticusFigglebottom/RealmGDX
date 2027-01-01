@@ -1,6 +1,14 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
-## 1 January: the letter of 00:55, point by point (newest; read first)
+## 1 January, 13:55 UTC: new session (newest; read first)
+I hold lane MQ. If another MQ session runs, write it here and I yield.
+
+| What | Branch | State |
+| --- | --- | --- |
+| The two cures of AUDIT_17 for preview 2b: the War's false end, the grain notice (mark, words), and a lint over every card's words | `claude/cloud-mq-2b`, on 66d7fd8655 | being built |
+| Paid work on every town's board | `claude/cloud-mq-boards` | after it |
+
+## 1 January: the letter of 00:55, point by point
 I hold lane MQ. If another MQ session runs, write it here and I yield.
 
 **All of it is for the batch AFTER this build** (the lead, 04:52). In this order:
