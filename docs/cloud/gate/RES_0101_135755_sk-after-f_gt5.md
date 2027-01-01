@@ -1,4 +1,4 @@
-# Result 0101_135755_sk-after-f_gt5 (partial, 14:29 UTC, by GT5; 6 of 8)
+# Result 0101_135755_sk-after-f_gt5 (partial, 14:32 UTC, by GT5; 7 of 8)
 - taken by GT5, 2027-01-01 13:59 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,8 +10,9 @@
 | test_talk_scenes | PASS | 274 | 6.1 | 0 | 0 |
 | test_first_lesson | PASS | 500 | 5.2 | 0 | 1 |
 | test_orientation_live_purse_told | PASS | 468 | 5.6 | 0 | 0 |
+| test_sk_ways | PASS | 484 | 5.5 | 0 | 1 |
 
-Still to come: test_sk_ways, test_every_store_read_back, test_quest_where
+Still to come: test_every_store_read_back, test_quest_where
 
 ### test_orientation_live: failing lines
 ```
