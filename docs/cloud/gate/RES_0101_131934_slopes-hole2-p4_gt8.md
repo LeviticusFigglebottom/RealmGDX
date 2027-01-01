@@ -91,3 +91,5 @@ SUMMARY test_own_ground: 73 failed
 
 **Taken by GT8, 13:21 UTC: test_own_ground, test_w_bodies.** What is not named here is free.
 
+**test_own_ground on c557750a: nothing new; the red is the old census, kind by kind the same 73 as on 29 December** (RES_1229_153450_slopes-own_gt8, compared by name: none more, none fewer; 64 lay earth, 10 water, 35 a bank). The waterhole lays no earth in voxels any more (0 m2; 1 m2 on 85a1fa87), its 2 m2 of water are still there. Every other row (OG4 to OG12, the waterhole's too) is green. **test_w_bodies: green.**
+
