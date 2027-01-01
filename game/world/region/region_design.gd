@@ -204,6 +204,8 @@ var settlement_recs: Array = []
 ## The dungeon sites' entrances (RegionSites.plan_mouths, docs/slice/b1/ENTRANCES.md): one per dungeon site,
 ## [{id, plan_site, poi, slot, pos, rot, y, mouth, out, seed, piece}].
 var entrances: Array = []
+## Where dungeons let him out elsewhere than he came in, number 5 on (second_mouths.gd has the rows' keys).
+var second_mouths: Array = []
 ## The dungeon roster of this country (DungeonRoster.plan over the plan's sites and the seed): one spec per dungeon
 ## site, each with its own dungeon slot (slot 0 stays the Hollowbone Barrow).
 var dungeon_roster: Dictionary = {}

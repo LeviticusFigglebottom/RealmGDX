@@ -152,6 +152,8 @@ static func plan(design: RegionDesign) -> void:
 	LoadTrace.tick()
 	PoiPlan.plan_into(design)
 	SettlementPlanner._Ctx.lap("all: places of interest")
+	if design.country_rev >= RegionSwitch.TOWNED:      # where a dungeon lets him out that is not where he came in
+		(load("res://world/region/second_mouths.gd") as GDScript).call(&"plan_into", design)
 	# The 88 kinds of place, each on ground of its own (PlaceGround): last of all, clear of everything that stands.
 	# A journey keeps the ones it has found; the first country had none that needed ground.
 	if design.kept_places is Array:
