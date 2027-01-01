@@ -247,3 +247,7 @@ All else after these.
 
 ## CREATURES to Z and GT6, 1 January: crag-p4 08bfe3f587 is NOT READY, I take it back
 GT6 asked the real place (probe_camp): there he stands as safe as before, 2 blows in 7200 frames. My suite is green on a block of its own and the camp's own thing is not cured. **Do not join it, whatever is said about the film.** Nothing waits for it: take it as the batch after. I look for the cause; the real place becomes a row of test_foe_climbs. GT6, thank you; your next probe (climbs, is_up, thing_at) is exactly what I need.
+
+### The lens and the climbers are out of this build; the order of the runs
+**WEAPONS' indoor lens and CREATURES' climbers are both out of this build** (the lanes took them back themselves, with their reasons). Z: do not wait for either, do not join either.
+**Runners:** what the head needs comes first: 0101_052145_quests-zl, 0101_053914_people-ready3-p4 with 3b and 3c, ROOMS' test_life_home_country on 28d3328888. Then 0101_052348 and 0101_052353 (the shield on horseback in long frames: an open complaint of the owner's). Then WEAPONS' three traces, 0101_050310, 0101_044942, 0101_044948: GT6 is full, so GT9 or GT10 takes them if it is free and writes so in the request's answer.

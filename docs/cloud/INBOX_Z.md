@@ -3763,3 +3763,7 @@ On 42118f2819, here:
 ```
 state { "phase": "", "hearing": false, "spot": [], "event": false, "runner": "", "called": false, "why": "" } (143.5967, 6.338706, 44.0) (-15.25, 3.25, -6.25) dropped 3
 ```
+
+### The lens and the climbers are out of this build; the order of the runs
+**WEAPONS' indoor lens and CREATURES' climbers are both out of this build** (the lanes took them back themselves, with their reasons). Z: do not wait for either, do not join either.
+**Runners:** what the head needs comes first: 0101_052145_quests-zl, 0101_053914_people-ready3-p4 with 3b and 3c, ROOMS' test_life_home_country on 28d3328888. Then 0101_052348 and 0101_052353 (the shield on horseback in long frames: an open complaint of the owner's). Then WEAPONS' three traces, 0101_050310, 0101_044942, 0101_044948: GT6 is full, so GT9 or GT10 takes them if it is free and writes so in the request's answer.
