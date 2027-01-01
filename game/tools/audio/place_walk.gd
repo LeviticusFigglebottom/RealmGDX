@@ -7,14 +7,13 @@ extends "res://tools/audio/town_walk.gd"
 ##   coast, in the morning) or hall (the barrow of Belorgard: its king's hall, he fights; the harness gives his health back)
 ##   writes what town_walk.gd writes; tools/audio_synth/town_report.py sums them and says what covers what
 ##
-## The harness sets him down there. He walks by the keys; where he hangs on a bank or a trunk it carries him on, as in a town.
+## The harness sets him down there. He walks by the keys; where he hangs on a bank or a trunk it sets him down at the next place (`carried`, and a mark).
 
 const WOODS := ["deepwood", "mixed_forest", "pine_upland", "birch_hills", "taiga", "witchwood", "jungle"]
 const COASTS := ["coastal_cliffs", "salt_marsh", "archipelago", "river_delta", "mangrove"]
 const ROUND_M := 42.0
 
 var _what := ""
-var _foes := 0
 
 
 func _first_hour() -> float:
@@ -120,7 +119,14 @@ func _road() -> Array:
 	return rows + back
 
 
+## Nobody carries him home half way through: what he loses is given back at once.
+func _whole() -> void:
+	if is_instance_valid(v) and is_instance_valid(v.player_actor) and v.player_actor.vitals != null:
+		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
+
+
 func _settle() -> void:
+	process_frame.connect(_whole)
 	match String(args["town"]):
 		"ride":
 			var m := ValleyMounts.of(v)
@@ -150,7 +156,6 @@ func _go(to: Vector3) -> void:
 		_mark("a fight")
 		var till := _t + 24.0
 		while _t < till and _t < _secs:
-			v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
 			await p.fight(4.0, _what)
 			if p.nearest_foe(20.0).is_empty():
 				await p.idle(2.0)
@@ -162,7 +167,8 @@ func _go(to: Vector3) -> void:
 		carried += 1
 		if args["town"] == "ride":
 			return                                      # (she finds her own way to the next bend)
-		await LJ.walk_to(self, v, to, 0.5)
+		_mark("set down farther on")                   # (step by step, as in a town, the wood's trunks are looked for at every step)
+		LJ.stand(v, to)
 
 
 func _talk() -> bool:
