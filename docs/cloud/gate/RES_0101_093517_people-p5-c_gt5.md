@@ -14,3 +14,6 @@ Still to come: test_talk_stakes
   [FAIL] TS15 :: she calls him over once; put by, she opens no talk by herself, after a load neither -- [2, 1, 1]
 TALK SCENES: FAIL (38 checks, 1 failed)
 ```
+
+## Notes
+- test_talk_scenes TS15, [2, 1, 1] for [1, 0, 0]: the same as on RES_0101_093517_people-p5-c_gt9, which has the cause: the test's own count, `first_keys(0)` reads the shipped example scene too. The other 37 checks are green, test_talk_menu is green.
