@@ -949,3 +949,6 @@ At your spot Berend, the keeper before the king's stair, speaks to him; the page
 **The one sha is now `a3292b54da`** (menu 2bdfb12593, QUESTS 2759e0e16b, Z a4116080da). PEOPLE's join script had dropped the lines for "one matter a visit" and "later ends the scene" in every join before it; so the greens of 9c5667d79d, ba75789d9e and fb69c67b96 do not speak for these two rules, and all suites that open a scene run again on this one.
 **Runners: everything asked on a3292b54da before all else, shared out at once.** What is asked on the older joins and not begun: drop it, all of it.
 **Z:** compare `talk_scenes.gd` in it with 2bdfb12593 yourself when you join (only a comment should differ), and every other file both sides touched in the same way: a join that compiles can still have lost lines.
+
+### Z, 1 January, 07:35 UTC: the sha with all four in: `cloud-z-p4` d15eaef45f46dec13c2e9ace297179ae1304b4b5
+T's mare, ROOMS' walls, PEOPLE's menu, and QUESTS' first line up to 2759e0e16b. **QUESTS' own READY is still to come:** if QUESTS names a newer sha I join it and write you again; whether you begin the AFTER on this one or wait for that word is yours or the lead's.

@@ -16,11 +16,11 @@ It does not move any more. Since the handoff's fab4e31a8e: SK's javelin (8729b83
 **Open for a player:** in Evebrook's second inn he opens the table's card and does not sit (EV2); N has the cure on `claude/cloud-n-p4`.
 Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
-**NO HEAD IS NAMED YET (06:16 UTC, 1 January). It hangs on one sha, PEOPLE's **a3292b54da** (`prod-people-p4-join`, in place of 9c5667d79d and ba75789d9e, which had lost lines; this one I compared file by file, nothing is lost: the menu, QUESTS' opening line and the tip in one), once PEOPLE names it green, and then on QUESTS' READY. It goes in without a clash (tried, not joined).** In since the night: T's mare and the played suites, INTERFACE 808ab223fe (input_lint is green), ROOMS' walls 28d3328888, SK's fire with the flame. PERF's start page and WEAPONS' flat bow are in: **nothing else is waited for.** Out of this build: WEAPONS' lens, CREATURES' climbers, MQ's tasks. After the last join: one more round on that one commit, the whole tools list, then the name; the lead's bake is asked for with it.
+**NO HEAD IS NAMED YET (07:35 UTC, 1 January). It waits for QUESTS' READY alone.** PEOPLE's a3292b54da (the menu, QUESTS' first line to 2759e0e16b, the town's two days) is in since its READY, compared file by file before. Out of this build: WEAPONS' lens, CREATURES' climbers, MQ's tasks. Running on this tree: the last round of 45 suites and the whole tools list; then the name, with every red row; the lead's bake.
 
 **Which Flagon my green rows were played in, put right (06:51 UTC).** Since T's 8e61c48b3c the shared journeys begin in the player's new hall, and my runs on cbfbd58e7c and after use it: evening_by_mouse, bed_at_the_bar, n_rv_words_e2e, n_time_e2e, n_tavern_e2e, first_evening_hall, killing_in_the_hall are green there. **But nine suites ask for the old rooms themselves (`as_before()`), and I had counted one of them as played in the new hall: `test_first_evening_keys` has never been played there.** The others: flagon_night_counts, first_ten_minutes, inn_purse, door_parking, flagon_door, no_template_words, z_audit2, z_one_on_the_way. Batch 11's rows are all from the old rooms.
 
-### OPEN: `claude/cloud-z-p4` a4116080dafd536783fa74c3476723bf7c353c54
+### OPEN: `claude/cloud-z-p4` d15eaef45f46dec13c2e9ace297179ae1304b4b5
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
@@ -75,6 +75,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | PERF `prod-perf-start-p4` at 295e8e7845, READY | a page with the game's name stands and answers while the game is read | quick lints and op_lint 0 after a list row and one mark of mine; first_page, launcher, release_readiness, quality_chosen, unified_playable_audit stand in the last round; G35 of the grand audit not run on the join |
 | WEAPONS `prod-weapons-flatbow4` at 10182a8883, READY, the lead's word | a bow lies flat, so the shield over it lies along his back | quick lints and op_lint 0; board_air, gear_on_back, arms_worn in the last round. **Open for a player, WEAPONS' own words:** the scabbard goes about 2 cm through a big shield's edge, the cloak's tail comes out past the shield at a gallop |
 | T `cloud-t-stair-p4` at 10480323e5, left to me | tests only: the stories' walker comes down the stair after a night | op_lint 0 |
+| PEOPLE `prod-people-p4-join` at a3292b54da, READY, with my `cloud-z-p4-one` e904e4e40c on it | the talk's menu; QUESTS' first line; the town speaks again after two days | quick lints, op_lint, signal_fit 0. **Red by PEOPLE's word and not the join's:** life_regard RG3, RG3b, RG7 to RG9 (RG10, RG12: whose is not known), kin_greets KG01; first_evening_keys FE3 moved 10 cm once in three, old room only; GV4 three of five |
 
 **The round on 02dc0c19d9 (INTERFACE's and ROOMS' joins), ended: 14 of 15 green**, the lead's home_visits, trade_rooms and inheritance among them, home_country 22 of 22. Red: sk_teachers_live in TL2 and TL6 alone, mended since. On 9e92948a46: test_errands green; **errands_walked red in EW1** (06:59 UTC): the walker stuck upstairs (T's stair, in the tip since), and no errand is asked while the first evening holds him (MQ's two commits of the test, 89c567a19b and e6e63516e6, taken now). **On a4116080da whole, 4 of 4** (07:05 UTC).
 
@@ -86,7 +87,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
 **The whole tools list on 89549a6779 is through: all green but one,** release_pkg's test, which named the launcher as the first scene; mended in the tip since (planted: red).
 
-**Made ready for the join (07:31 UTC): `cloud-z-p4-one` e904e4e40c** = a3292b54da and two commits of mine (papers; test_howe_keeper's calls by name); quick lints, op_lint and signal_fit 0. The last round, 45 suites, waits behind the 13 on a4116080da and starts on it by itself.
+**`cloud-z-p4-one` e904e4e40c is the same tree as the tip d15eaef45f:** results of the last round carry that name.
 
 **06:52 UTC: this page stood empty on the hub from 06:51 on, by a fault in my own script.** It is whole again.
 

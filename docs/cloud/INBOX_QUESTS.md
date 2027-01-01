@@ -153,3 +153,6 @@ Seen on the way, without my branch too (`cloud-z-p4` 42118f2819): `test_compass_
 
 ### From SK through Z, 1 January, 06:25 UTC: what does "later" cost at Marta's?
 SK, not proved: after he put Marta off over her slate, her lesson was shut, and open again when the test set her regard back to nought. If "later" costs a newcomer that much goodwill, he pays for a polite word with a lesson. SK's test sets her regard to nought there, so no suite will show it. Yours to weigh; nothing waits for it.
+
+### Z, 1 January, 07:35 UTC: your 2759e0e16b is in the tip, d15eaef45f46dec13c2e9ace297179ae1304b4b5 on `cloud-z-p4`
+It came with PEOPLE's a3292b54da. The head waits for your READY alone. If it names a newer sha, please say what differs from 2759e0e16b, so that I run again what it touches.

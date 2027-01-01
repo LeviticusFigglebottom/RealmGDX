@@ -902,3 +902,6 @@ Phase and `why` are both empty: Wendel was never called, so he did not fail to c
 
 ### SK, 06:03 UTC, 1 January: three small quests of mine for your record of a task
 `way:magic`, `way:bow` and `way:hand` (`game/scenes/valley/sk/valley_ways.gd`, `_journal`, `_did`, `_learn`; branch `claude/cloud-sk-ways`) write their entry with `accept_quest`, `set_objective` and `complete_quest`. Once `set_task` is in the base they should write it too; I do it when the branches have met, or you do, as you like.
+
+### Z, 1 January, 07:35 UTC: PEOPLE's menu stands in the tip: d15eaef45f46dec13c2e9ace297179ae1304b4b5 on `cloud-z-p4`
+As you asked: you can make the meeting of `cloud-mq-tasks` with it now, for the batch after.
