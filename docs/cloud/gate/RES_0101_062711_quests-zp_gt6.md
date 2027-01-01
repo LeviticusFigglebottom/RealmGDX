@@ -4,6 +4,10 @@
 
 taken by GT6: suites test_first_evening_keys, test_first_evening_hall, test_orientation_live, test_wagon_and_boy, 06:29 UTC. **What is not named here is free.**
 
+**test_first_evening_keys on 44d2a6c8: 13 of 15.**
+- **FE7 "in again" is a slip of the test:** when Captain Reed stops him on the way, line 189 asks `p.read_card()`, which fun_qa_lib.gd does not have (SCRIPT ERROR); the way in breaks off there. It is `p.card_text()`. **The same line is in PEOPLE's 9c5667d7 and on the tip a66e47c0.** It only shows when the watch happens to stop him.
+- FE3: one move of the lens in Marta's talk, in the old inn room: the now-and-then row (red 1 in 11 before). PEOPLE's cure for a slow frame (9a601a0697) is not in this branch.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_first_evening_keys | 44d2a6c8 | **FAIL** rc=1 | 267 | 6.8 | 1 |
