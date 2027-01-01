@@ -6,6 +6,8 @@ extends SceneTree
 ##   PW3  the nearest town speaks of it the day after, once, another town only days later and not from far away; one line a day; the newest
 ##        deed first; nobody speaks of what was only looked at
 ##   PW4  the place says what became of it from the sixth day on, and of the newest deed
+##   PW6  a talk says it when it opens, before small talk, a word of their own and the news: the talk's menu says the most pressing line first, and
+##        the town marks it as told when it is made, not when it is heard (until 1 January it waited for a second talk with the same person)
 ##   PW5  days survive a save (whole numbers); planted: a deed noted for another place is not told of this one
 ## Run: godot --headless --path game --script res://tests/wild/test_place_word.gd
 
@@ -102,6 +104,9 @@ func _run() -> void:
 	var later := PlaceWord.again(u4, wp, "a", "hermit_cottage", 20)
 	_gate("PW4", soon == "" and week.contains("stack") and later.contains("stool"), "after a week the place says what became of it", "%s | %s" % [week, later])
 
+	var first: Dictionary = TalkMenu.doc()["said_first"]
+	_gate("PW6", _heard_first(first) and not _heard_first({"rank": (first["rank"] as Dictionary).duplicate().merged({PlaceWord.KIND: 50}, true), "everyday": first["everyday"]}), "the talk says it first of what is no matter of theirs; planted: with no rank of its own it waits", str((first["rank"] as Dictionary).get(PlaceWord.KIND)))
+
 	var st5 := WildPlacesStore.new()
 	(st5.slot(0)["used"] as Dictionary).merge(u4)
 	var back := WildPlacesStore.new()
@@ -109,3 +114,9 @@ func _run() -> void:
 	var kept: Dictionary = back.slot(0)["used"]
 	var one := PlaceWord.again({"did|a|split": 10, "did|a|gift": 10}, wp, "a", "hermit_cottage", 20)      # two deeds of one day, the keys in the other order
 	_gate("PW5", kept == u4 and one != "" and one == PlaceWord.again({"did|a|gift": 10, "did|a|split": 10}, wp, "a", "hermit_cottage", 20) and PlaceWord.again(kept, wp, "a", "hermit_cottage", 20) == later and PlaceWord.again(u4, wp, "b", "hermit_cottage", 20) == "", "a load keeps the days; planted: another place knows nothing", str(kept))
+
+
+static func _heard_first(said_first: Dictionary) -> bool:
+	var rank: Dictionary = said_first["rank"]
+	var mine := int(rank.get(PlaceWord.KIND, 50))
+	return mine < TalkMenu.IDLE_RANK and not PlaceWord.KIND in said_first["everyday"] and ["voice", "news", "town", "place", "remember"].all(func(k: String) -> bool: return mine < int(rank.get(k, 50)))

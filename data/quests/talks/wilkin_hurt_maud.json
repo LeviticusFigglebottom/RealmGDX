@@ -13,8 +13,14 @@
  "nodes": {
   "start": {
    "says": [
-    "Sit down before you fall down. You're bleeding on my yard.",
-    "{healer} has bandages, and the Flagon has a bed. The boy is no better off with two of you lying up there."
+    {
+     "say": "Sit down before you fall down. You're bleeding on my yard.",
+     "feel": "worried"
+    },
+    {
+     "say": "{healer} has bandages, and the Flagon has a bed. The boy is no better off with two of you lying up there.",
+     "feel": "worried"
+    }
    ],
    "rows": [
     {
@@ -30,7 +36,10 @@
      "say": "It looks worse than it is.",
      "ends": true,
      "answer": [
-      "It never does. Have it seen to."
+      {
+       "say": "It never does. Have it seen to.",
+       "feel": "stern"
+      }
      ]
     }
    ]

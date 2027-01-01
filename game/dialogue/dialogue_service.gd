@@ -269,7 +269,7 @@ func _open(player_id: int, npc: int) -> Dictionary:
 			_line(lines, npc, String(tl.text), "town")
 			if String(tl.deed) != "":
 				if not lines.is_empty() and String((lines[-1] as Dictionary).get("kind", "")) == "town":
-					(lines[-1] as Dictionary)["his"] = true      # what he himself did about it, to his face: no small talk (TalkMenu)
+					(lines[-1] as Dictionary).merge({"his": true, "deed": String(tl.deed)})      # what he himself did about it, to his face: no small talk (TalkMenu)
 				var dd := Town.player_deed(store, npc, player_id, {"reason": String(tl.reason)})
 				if int(dd.get("event", 0)) != 0:
 					mem.mark_told(npc, int(dd.event))
