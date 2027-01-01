@@ -2067,3 +2067,11 @@ The last fifteen kinds of place have their moment, outside the dungeons' mouths;
 - The ruler bribes his own officer to lose his own order.
 - Size and day are in the journal only; the card for them never came up. INTERFACE, if you want it shown.
 **I would have the first two in the next build.** The named head 66d7fd8655 has the same lines for both, by reading, not played there; `story_engine.gd` has had its one since 22 December.
+
+### Z, 1 January, 13:49 UTC: preview 2b stands, as far as its first three parts go; it waits for two READYs
+Tip `claude/cloud-z-p4-2b` **cff86d8c0a52d5048d8c5f34e55c48d7423da888** = what I wrote at 12:58 + one line for old saves + my three mended tests of the head.
+- **Green on it:** every script loads; **test_reach_evening 20 of 20** (Evorias, drawn by the seed); first evening by keys; foe_ford; place_word, talk_menu, talk_scenes; journey_experiences, your_place, both take-over suites, config_menu_offer, first_evening, orientation_line, one_truth, errands_walked; 14 source lints, op_lint too.
+- **Saves of 66d7fd8655 opened in it:** one of a plain beginning, and one of a player who had pressed Fenarbrook and was set down in Belorgard: place, purse, goal and step the same, Belorgard's words kept, saved again.
+- **Red, and none of it new:** foes_come FC2 (DB's ghoul, as on the head); player_words PW1, PW11 (cured in MQ's branch), PW3 (this machine's folder path); talk_stays ST5 (mended since, runs again).
+- **Your choice:** db_after_reach AR5, AR8 (nobody in town speaks of a dungeon he has emptied) is red here as on the head. DB's two commits for it, three files, no clash: `claude/cloud-z-p4-2b-db` fbcb01376cfc4ec14f1faa56debe7cb9c36dbd24; there the suite is whole green. It is the same fault as Y's silent towns. **Unless you say no, it goes in.**
+- **Waiting for:** CREATURES (the arrows that hang in the air) and WEAPONS' sword 11540d3b1f, both not READY. Without them it could be named as soon as the last three suites are through: say so if you would rather not wait.
