@@ -1,0 +1,907 @@
+{
+  "falls": 1,
+  "half": 1000.0,
+  "lakes": 3,
+  "lands": [
+    "blighted_land",
+    "crystal_barrens",
+    "fen",
+    "glacier",
+    "highland_moor",
+    "lakeland",
+    "pine_upland",
+    "taiga",
+    "tundra"
+  ],
+  "places": {
+    "abandoned_mine": [
+      {
+        "at": [
+          -36.0,
+          -216.0
+        ],
+        "land": "highland_moor"
+      }
+    ],
+    "bandit_camp": [
+      {
+        "at": [
+          -37.5,
+          166.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          850.5,
+          1.5
+        ],
+        "land": "crystal_barrens"
+      }
+    ],
+    "battlefield": [
+      {
+        "at": [
+          -12.0,
+          -72.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          -719.0,
+          -581.0
+        ],
+        "land": "glacier"
+      },
+      {
+        "at": [
+          -767.5,
+          -505.5
+        ],
+        "land": "glacier"
+      }
+    ],
+    "bog_body_site": [
+      {
+        "at": [
+          -442.5,
+          792.0
+        ],
+        "land": "fen"
+      }
+    ],
+    "border_post": [
+      {
+        "at": [
+          -450.139312744141,
+          222.668807983398
+        ],
+        "land": "fen"
+      },
+      {
+        "at": [
+          371.5,
+          182.672088623047
+        ],
+        "land": "pine_upland"
+      },
+      {
+        "at": [
+          -322.037445068359,
+          450.781890869141
+        ],
+        "land": "fen"
+      },
+      {
+        "at": [
+          -348.0,
+          59.5
+        ],
+        "land": "fen"
+      }
+    ],
+    "dk_dark": [
+      {
+        "at": [
+          24.0,
+          96.0
+        ],
+        "land": "highland_moor"
+      }
+    ],
+    "dk_stone": [
+      {
+        "at": [
+          -24.0,
+          84.0
+        ],
+        "land": "highland_moor"
+      }
+    ],
+    "fishing_weir": [
+      {
+        "at": [
+          -300.5,
+          -758.0
+        ],
+        "land": "glacier"
+      }
+    ],
+    "frozen_ship": [
+      {
+        "at": [
+          563.0,
+          -780.5
+        ],
+        "land": "taiga"
+      }
+    ],
+    "gallows_hill": [
+      {
+        "at": [
+          533.0,
+          750.5
+        ],
+        "land": "pine_upland"
+      }
+    ],
+    "ground": [
+      {
+        "at": [
+          140.0,
+          94.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          190.0,
+          30.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          -62.0,
+          50.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          -800.803283691406,
+          502.738006591797
+        ],
+        "land": "lakeland"
+      }
+    ],
+    "hanging_tree": [
+      {
+        "at": [
+          -460.0,
+          -224.0
+        ],
+        "land": "fen"
+      }
+    ],
+    "hermit_cottage": [
+      {
+        "at": [
+          -216.0,
+          60.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          450.0,
+          -80.5
+        ],
+        "land": "taiga"
+      }
+    ],
+    "hermit_hut": [
+      {
+        "at": [
+          747.5,
+          394.5
+        ],
+        "land": "pine_upland"
+      }
+    ],
+    "hillfort": [
+      {
+        "at": [
+          241.0,
+          552.5
+        ],
+        "land": "pine_upland"
+      }
+    ],
+    "hunting_lodge": [
+      {
+        "at": [
+          527.0,
+          -150.5
+        ],
+        "land": "taiga"
+      }
+    ],
+    "ice_shrine": [
+      {
+        "at": [
+          -920.0,
+          -384.0
+        ],
+        "land": "glacier"
+      }
+    ],
+    "mammoth_graveyard": [
+      {
+        "at": [
+          -832.5,
+          104.0
+        ],
+        "land": "glacier"
+      }
+    ],
+    "mass_grave": [
+      {
+        "at": [
+          -473.5,
+          -648.0
+        ],
+        "land": "lakeland"
+      },
+      {
+        "at": [
+          -610.5,
+          -148.5
+        ],
+        "land": "glacier"
+      }
+    ],
+    "mine_entrance": [
+      {
+        "at": [
+          -339.5,
+          -117.0
+        ],
+        "land": "tundra"
+      }
+    ],
+    "monster_nest": [
+      {
+        "at": [
+          -253.5,
+          -319.5
+        ],
+        "land": "glacier"
+      },
+      {
+        "at": [
+          -728.0,
+          34.5
+        ],
+        "land": "glacier"
+      }
+    ],
+    "nest": [
+      {
+        "at": [
+          112.0,
+          147.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          -140.0,
+          100.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          277.770538330078,
+          -329.341064453125
+        ],
+        "land": "tundra"
+      }
+    ],
+    "old_bridge": [
+      {
+        "at": [
+          -160.0,
+          -558.0
+        ],
+        "land": "tundra"
+      }
+    ],
+    "outlying_farm": [
+      {
+        "at": [
+          -415.0,
+          256.0
+        ],
+        "land": "fen"
+      }
+    ],
+    "peat_cuttings": [
+      {
+        "at": [
+          -399.0,
+          159.0
+        ],
+        "land": "fen"
+      }
+    ],
+    "pilgrim_cairn": [
+      {
+        "at": [
+          353.5,
+          504.0
+        ],
+        "land": "pine_upland"
+      }
+    ],
+    "plague_pit": [
+      {
+        "at": [
+          42.5,
+          843.0
+        ],
+        "land": "fen"
+      }
+    ],
+    "plague_village": [
+      {
+        "at": [
+          697.5,
+          661.5
+        ],
+        "land": "blighted_land"
+      }
+    ],
+    "resonance_spire": [
+      {
+        "at": [
+          935.5,
+          -194.5
+        ],
+        "land": "crystal_barrens"
+      }
+    ],
+    "roadside_shrine": [
+      {
+        "at": [
+          88.0,
+          794.5
+        ],
+        "land": "fen"
+      }
+    ],
+    "sacrificial_altar": [
+      {
+        "at": [
+          -216.0,
+          204.0
+        ],
+        "land": "highland_moor"
+      }
+    ],
+    "sc_acorn_bank": [
+      {
+        "at": [
+          321.567321777344,
+          155.366851806641
+        ],
+        "land": "pine_upland"
+      }
+    ],
+    "sc_butter_hole": [
+      {
+        "at": [
+          -379.256774902344,
+          297.644989013672
+        ],
+        "land": "fen"
+      }
+    ],
+    "sc_clock_house": [
+      {
+        "at": [
+          634.850036621094,
+          727.40478515625
+        ],
+        "land": "blighted_land"
+      }
+    ],
+    "sc_echo_saw": [
+      {
+        "at": [
+          201.699935913086,
+          322.431274414062
+        ],
+        "land": "pine_upland"
+      }
+    ],
+    "sc_eleven_shirts": [
+      {
+        "at": [
+          310.979431152344,
+          708.316223144531
+        ],
+        "land": "highland_moor"
+      }
+    ],
+    "sc_flowering_boots": [
+      {
+        "at": [
+          -358.094604492188,
+          443.874450683594
+        ],
+        "land": "fen"
+      }
+    ],
+    "sc_glass_shore": [
+      {
+        "at": [
+          -439.417358398438,
+          -453.132049560547
+        ],
+        "land": "lakeland"
+      }
+    ],
+    "sc_last_garden": [
+      {
+        "at": [
+          580.295349121094,
+          585.030517578125
+        ],
+        "land": "blighted_land"
+      }
+    ],
+    "sc_one_tree": [
+      {
+        "at": [
+          -815.572875976562,
+          -159.219009399414
+        ],
+        "land": "tundra"
+      }
+    ],
+    "sc_red_thread": [
+      {
+        "at": [
+          -188.468978881836,
+          -356.496246337891
+        ],
+        "land": "tundra"
+      }
+    ],
+    "sc_returned_things": [
+      {
+        "at": [
+          -744.776245117188,
+          -41.8185729980469
+        ],
+        "land": "glacier"
+      }
+    ],
+    "sc_rose_window": [
+      {
+        "at": [
+          771.658386230469,
+          211.235321044922
+        ],
+        "land": "crystal_barrens"
+      }
+    ],
+    "sc_sauna_for_the_dead": [
+      {
+        "at": [
+          452.989410400391,
+          72.6663589477539
+        ],
+        "land": "taiga"
+      }
+    ],
+    "sc_the_waltz": [
+      {
+        "at": [
+          -539.333374023438,
+          -63.9639053344727
+        ],
+        "land": "glacier"
+      }
+    ],
+    "sc_tuning_field": [
+      {
+        "at": [
+          803.168212890625,
+          -41.3466949462891
+        ],
+        "land": "crystal_barrens"
+      }
+    ],
+    "sc_two_crofts": [
+      {
+        "at": [
+          -287.207397460938,
+          -47.5960388183594
+        ],
+        "land": "highland_moor"
+      }
+    ],
+    "sc_upside_down_boat": [
+      {
+        "at": [
+          -322.236236572266,
+          -356.598419189453
+        ],
+        "land": "lakeland"
+      }
+    ],
+    "sc_wolf_mother": [
+      {
+        "at": [
+          329.068542480469,
+          -68.2144546508789
+        ],
+        "land": "taiga"
+      }
+    ],
+    "site_farmstead": [
+      {
+        "at": [
+          630.5,
+          70.5
+        ],
+        "land": "taiga"
+      }
+    ],
+    "standing_stones": [
+      {
+        "at": [
+          136.0,
+          145.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          -719.5,
+          245.0
+        ],
+        "land": "fen"
+      }
+    ],
+    "stilt_village_ruin": [
+      {
+        "at": [
+          -571.0,
+          347.0
+        ],
+        "land": "fen"
+      }
+    ],
+    "toll_bridge": [
+      {
+        "at": [
+          -96.0,
+          -216.0
+        ],
+        "land": "highland_moor"
+      }
+    ],
+    "tor": [
+      {
+        "at": [
+          -168.0,
+          -204.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          413.5,
+          303.5
+        ],
+        "land": "pine_upland"
+      }
+    ],
+    "watchtower": [
+      {
+        "at": [
+          -437.0,
+          -35.5
+        ],
+        "land": "tundra"
+      }
+    ],
+    "waterfall_grotto": [
+      {
+        "at": [
+          -73.0,
+          -155.0
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          -965.0,
+          229.5
+        ],
+        "land": "lakeland"
+      }
+    ],
+    "wayshrine": [
+      {
+        "at": [
+          88.0,
+          -14.3999996185303
+        ],
+        "land": "highland_moor"
+      },
+      {
+        "at": [
+          -189.5,
+          590.5
+        ],
+        "land": "lakeland"
+      }
+    ],
+    "waystation": [
+      {
+        "at": [
+          -292.0,
+          523.5
+        ],
+        "land": "fen"
+      }
+    ],
+    "windmill": [
+      {
+        "at": [
+          -108.0,
+          -84.0
+        ],
+        "land": "highland_moor"
+      }
+    ],
+    "witch_hut": [
+      {
+        "at": [
+          143.5,
+          724.5
+        ],
+        "land": "fen"
+      }
+    ],
+    "wizards_ruin": [
+      {
+        "at": [
+          544.5,
+          529.0
+        ],
+        "land": "blighted_land"
+      }
+    ],
+    "woodcutter_camp": [
+      {
+        "at": [
+          457.0,
+          31.0
+        ],
+        "land": "taiga"
+      }
+    ]
+  },
+  "seed": 2,
+  "towns": [
+    {
+      "at": [
+        -320.0,
+        -540.0
+      ],
+      "buildings": 59,
+      "id": "settlement_hamlet_1",
+      "jetty": false,
+      "land": "lakeland",
+      "name": "Elorthas",
+      "people": "hearthfolk",
+      "shape": "",
+      "tier": "town",
+      "types": [
+        "temple",
+        "almshouse",
+        "market_hall",
+        "moot_hall",
+        "inn",
+        "guildhall",
+        "exchange",
+        "courthouse",
+        "tavern",
+        "chapel",
+        "granary",
+        "smithy",
+        "warehouse",
+        "bakery",
+        "fishery",
+        "watchtower",
+        "barn",
+        "apothecary",
+        "gaol",
+        "bowyer",
+        "brewery",
+        "glassworks",
+        "watch_house",
+        "shambles",
+        "cooperage",
+        "merchant_house",
+        "townhouse",
+        "merchant_house",
+        "shop_house",
+        "townhouse",
+        "townhouse",
+        "townhouse",
+        "merchant_house",
+        "shop_house",
+        "shop_house",
+        "shop_house",
+        "shop_house",
+        "merchant_house",
+        "townhouse",
+        "townhouse",
+        "townhouse",
+        "shop_house",
+        "shop_house",
+        "townhouse",
+        "shop_house",
+        "shop_house",
+        "merchant_house",
+        "shop_house",
+        "smithy_house",
+        "smithy_house",
+        "townhouse",
+        "townhouse",
+        "shop_house",
+        "townhouse",
+        "shop_house",
+        "merchant_house",
+        "townhouse",
+        "townhouse",
+        "townhouse"
+      ],
+      "views": [
+        "road",
+        "ride1",
+        "ride2",
+        "ride3",
+        "ride4",
+        "ride5",
+        "gate",
+        "wall",
+        "square",
+        "enter",
+        "inn",
+        "street",
+        "quarter",
+        "compound",
+        "mouth",
+        "above"
+      ],
+      "walls": 83
+    },
+    {
+      "at": [
+        60.0,
+        620.0
+      ],
+      "buildings": 27,
+      "id": "settlement_hamlet_2",
+      "jetty": false,
+      "land": "fen",
+      "name": "Wiloven",
+      "people": "hearthfolk",
+      "shape": "keep",
+      "tier": "village",
+      "types": [
+        "moot_hall",
+        "tavern",
+        "watchtower",
+        "smithy",
+        "chapel",
+        "barn",
+        "granary",
+        "trading_post",
+        "watermill",
+        "mine_head",
+        "motte_and_bailey",
+        "townhouse",
+        "shop_house",
+        "townhouse",
+        "shop_house",
+        "townhouse",
+        "shop_house",
+        "merchant_house",
+        "townhouse",
+        "shop_house",
+        "merchant_house",
+        "townhouse",
+        "shop_house",
+        "merchant_house",
+        "townhouse",
+        "shop_house",
+        "townhouse"
+      ],
+      "views": [
+        "road",
+        "ride1",
+        "ride2",
+        "ride3",
+        "ride4",
+        "ride5",
+        "gate",
+        "square",
+        "enter",
+        "inn",
+        "street",
+        "quarter",
+        "bridge",
+        "bank",
+        "slope",
+        "slope2",
+        "mouth",
+        "above"
+      ],
+      "walls": 0
+    },
+    {
+      "at": [
+        -520.0,
+        140.0
+      ],
+      "buildings": 8,
+      "id": "settlement_hamlet_3",
+      "jetty": false,
+      "land": "pine_upland",
+      "name": "Gwynestead",
+      "people": "hearthfolk",
+      "shape": "",
+      "tier": "hamlet",
+      "types": [
+        "tavern",
+        "croft",
+        "grove_sanctuary",
+        "sawmill",
+        "charcoal_camp",
+        "croft",
+        "townhouse",
+        "cottage"
+      ],
+      "views": [
+        "road",
+        "ride1",
+        "ride2",
+        "ride3",
+        "ride4",
+        "ride5",
+        "gate",
+        "square",
+        "enter",
+        "inn",
+        "street",
+        "quarter",
+        "slope",
+        "slope2",
+        "mouth",
+        "above"
+      ],
+      "walls": 0
+    }
+  ],
+  "world": "dark_age"
+}
