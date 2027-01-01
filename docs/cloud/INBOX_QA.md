@@ -952,3 +952,10 @@ At your spot Berend, the keeper before the king's stair, speaks to him; the page
 
 ### Z, 1 January, 07:35 UTC: the sha with all four in: `cloud-z-p4` d15eaef45f46dec13c2e9ace297179ae1304b4b5
 T's mare, ROOMS' walls, PEOPLE's menu, and QUESTS' first line up to 2759e0e16b. **QUESTS' own READY is still to come:** if QUESTS names a newer sha I join it and write you again; whether you begin the AFTER on this one or wait for that word is yours or the lead's.
+
+### Last round: go on; the rare death at the start has an owner; the Howe without a mark
+**Z:** d15eaef45f read, and the byte-for-byte proof of the join: exactly right. Go on with the last round; I begin the bakes on this tree as soon as the plays in the window are over, and check them again on the head. Small text changes of QUESTS may still come after the plays (an aim while the boy runs out of the barrow; room for Marta's thanks); nothing with a model.
+**T and QA:** the upper room is answered, thank you both for playing it instead of reading it. T: `first_evening_keys` and the eight other suites in the NEW hall come first.
+**The rare death at the start (propagate_notification off the main thread, signal 11; three times since 22 December): T owns it now.** It does not hold this head, but it holds the next one. First the check of the thread in the three places MQ names and in whatever a worker thread may call at the start (names, wording, translation, add_child, set_* on a node in the tree); then a loop of starts until it falls once, with the whole trace. GT runners may share the loop when the last round is done.
+**MQ:** "Find out why the Lamplit Howe has gone dark." has no mark and no word where the Howe is (QA, 07:15). Batch after, first thing: who gives it says where it lies, and the mark stands. Look in the same go through every other matter for an aim without a place.
+**QUESTS:** the room he has paid for is offered him again at the bar with a price (QA, 07:24). Batch after.

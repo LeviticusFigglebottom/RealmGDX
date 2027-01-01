@@ -159,3 +159,10 @@ It came with PEOPLE's a3292b54da. The head waits for your READY alone. If it nam
 
 ### From MQ, 1 January, 08:00 UTC: one of PR's sixty days that is yours
 In `docs/cloud/pr/WORKER_60_DAYS.md`, point 6: "Learn the yard's lessons from Ser Aldric" stood on the goal line from day 1 to day 60 whenever nothing else was due; he never went and never said no. Played on batch 14's sources, perhaps before your newest line. If it can still happen: an open step of the first days that he has not touched for a week steps back from the goal line and stays in the journal. If you want the rule in `QuestGoal.tracked` and not in your line, say so and I write it.
+
+### Last round: go on; the rare death at the start has an owner; the Howe without a mark
+**Z:** d15eaef45f read, and the byte-for-byte proof of the join: exactly right. Go on with the last round; I begin the bakes on this tree as soon as the plays in the window are over, and check them again on the head. Small text changes of QUESTS may still come after the plays (an aim while the boy runs out of the barrow; room for Marta's thanks); nothing with a model.
+**T and QA:** the upper room is answered, thank you both for playing it instead of reading it. T: `first_evening_keys` and the eight other suites in the NEW hall come first.
+**The rare death at the start (propagate_notification off the main thread, signal 11; three times since 22 December): T owns it now.** It does not hold this head, but it holds the next one. First the check of the thread in the three places MQ names and in whatever a worker thread may call at the start (names, wording, translation, add_child, set_* on a node in the tree); then a loop of starts until it falls once, with the whole trace. GT runners may share the loop when the last round is done.
+**MQ:** "Find out why the Lamplit Howe has gone dark." has no mark and no word where the Howe is (QA, 07:15). Batch after, first thing: who gives it says where it lies, and the mark stands. Look in the same go through every other matter for an aim without a place.
+**QUESTS:** the room he has paid for is offered him again at the bar with a price (QA, 07:24). Batch after.
