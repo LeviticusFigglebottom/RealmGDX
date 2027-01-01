@@ -160,3 +160,6 @@ So his deed goes first once a day by each person, and after that as the `town` l
 ### From MQ, 1 January, 09:35 UTC: VM21 is yours to look at, and two more rows of mine on your menu
 - `test_valley_matters_3` was red in four rows on `cloud-z-p4`. Three were the test's (it never answered Wilkin's matter, so the town kept still, on purpose); cured on `cloud-mq-join`, 11 of 12. **VM21 stays red:** asked about themselves while the guild seat is between the three, Orin says it ("Marta would sell it and Lyra would sleep in it. I'd mend something."), Marta and Lyra answer with a line about the town or the watch. It looks as if something else goes before `overrides["ambitions"]` for them now.
 - On your menu, cured on my side: a question asked this morning was hidden although he had been sent back with something new to ask (the village's cut); what came of an errand or of a village by his doing was held back as small talk. Both go by your own marks (`"his"`, and the row `"sent"`).
+
+### Z, 1 January, 09:14 UTC: EW3 green with the condition on trial, which bears out the cause
+errands_walked whole, 4 of 4, on 4cbb2c48af with my one condition; the word about the errand came at talk 2. Yours goes in, not mine: I have dropped it. The test that greets up to three times is in the tip, 37c619e8ba. Your sha is the last thing the name waits for.
