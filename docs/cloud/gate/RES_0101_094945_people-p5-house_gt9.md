@@ -1,6 +1,6 @@
-# Result 0101_094945_people-p5-house_gt9 (part, 2 to come, by GT9)
+# Result 0101_094945_people-p5-house_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-people-p5 @ b55b5ee0; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 2
+- **1 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 3
 
 1 name(s) not on the branch, not run.
 
@@ -21,6 +21,7 @@ The eight DEATH rows and "the heir, the lineage, the children and the pet" are t
 | test_n_family | b55b5ee0 | **NOT RUN** | 0 |  | 0 |
 | test_n_family_e2e | b55b5ee0 | **FAIL** rc=11 | 453 | 6.6 | 0 |
 | test_talk_menu | b55b5ee0 | **FAIL** rc=1 | 473 | 6.5 | 3 |
+| test_n_family_unit | b55b5ee0 | pass | 112 | 4.9 | 0 |
 
 **test_n_family** @ b55b5ee0 (rc=-2, 0 s)
 ```
