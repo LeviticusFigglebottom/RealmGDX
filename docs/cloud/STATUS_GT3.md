@@ -1720,3 +1720,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 14:03 UTC: heartbeat (running: 0101_133944_worldgen-k2-p4_gt3 test_town_every_house, 0101_134926_rooms-joinhi-p4_gt3 test_z_belorgard_fit; 31 waiting)
 - 2027-01-01 14:08 UTC: GT3 takes of 0101_141500_mq-2b (b10f8c60): test_every_script_loads test_carters test_grain_carts test_pleas_board test_pleas_chronicle test_plea_book test_theme_data test_quests_integrated. Results in RES_0101_141500_mq-2b_gt3.md.
 - 2027-01-01 14:13 UTC: GT3 takes of 0101_141500_mq-2b (b10f8c60): data_tools. Results in RES_0101_141500_mq-2b_gt3.md.
+- 2027-01-01 14:14 UTC: GT3 has of 0101_141500_mq-2b nine: loads, carters, grain_carts, pleas_board, pleas_chronicle, plea_book, theme_data, quests_integrated, data_tools (data_tools runs). rooms-joinhi: life_house_inside GREEN, HI0 cured.
