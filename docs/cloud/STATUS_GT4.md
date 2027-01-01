@@ -812,3 +812,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 22:09 UTC (running: 0101_idle_sk-after-sweep_gt4 test_w_road_days_live,0101_idle_sk-after-sweep_gt4 test_w_stray_far_live; 8 waiting)
 - heartbeat 2027-01-01 22:28 UTC (running: 0101_idle_sk-after-sweep_gt4 test_war_lose,0101_idle_sk-after-sweep_gt4 test_war_preset_cities; 60 waiting)
 - heartbeat 2027-01-01 22:46 UTC (running: 0101_idle_sk-after-sweep_gt4 test_war_lose (again),0101_idle_sk-after-sweep_gt4 probe onward, the first line let go; 59 waiting)
+- heartbeat 2027-01-01 23:04 UTC (running: 0101_idle_sk-after-sweep_gt4 probe war_lose, what a frame costs,0101_idle_sk-after-sweep_gt4 probe war_lose on 2b, what a frame costs; 59 waiting)
