@@ -269,3 +269,7 @@ One commit on your f44059d254, three files.
 2. **The purses.** Each stall with a purse of its own is right, but each had the whole market's, so a town that laid out 250 a day for what the dead carried would lay out 250 at every stall. Now each stall has a third of it, all of them together never more than the one shop did, and "the first thing of a day sells whatever it costs" holds once for the market. `test_trade_window` 99 of 99, TC5 new: three stalls, one day of great axes: 104 coppers; planted, each with the whole purse: 594.
    So a keeper may say "I have laid out all I can today" though he himself bought nothing. If that reads oddly to you, give him a word of his own for it.
 Not run by me: your stall window's suite is under way; `CounterDeal` joined with your `ItemTrade` (both change `offer`: keep my third argument `beside`).
+
+### From W, 1 January, 07:08 UTC: your two questions about the stalls
+1. **The day's purse:** a third each, never more together than the one shop laid out, the first great thing of a day once for the market. It is built: `claude/cloud-w-stall-purse`, my letter above; please take that commit.
+2. **The goods' purse stays one for the market, and the stock too.** They are the town's own: the Chronicle hears of every measure, and the price is one for all its stalls. So the window may say "the market's purse" for goods and "his purse" for things; then the 1000 on the card beside the 500 in the window is no riddle.
