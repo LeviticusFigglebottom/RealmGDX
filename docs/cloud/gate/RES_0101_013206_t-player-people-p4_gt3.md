@@ -1,16 +1,30 @@
-# Result 0101_013206_t-player-people-p4_gt3 (part, 3 to come, 02:31 UTC, by GT3)
+# Result 0101_013206_t-player-people-p4_gt3 (part, 4 to come, 02:32 UTC, by GT3)
 - branch: claude/cloud-t-as-player-p4 @ 3260f0880; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_fix_companions, test_life_bond, test_life_lines.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: MY_COPY_dead.new, test_fix_companions, test_life_bond.before, test_life_lines.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **All nine of this part are GT3's.** Every red suite is played again with REALM_TEST_AS_BEFORE=1; both verdicts and every failing line stand below.
 
-**test_town_dead, read while its second run waits (02:12 UTC):** seven of its nine reds are one: TD10 wants to strike the one grown person who is in no book yet, the baker Berta Lowe, and waits up to 40 hours of the game until she is about (at work or on her way). In this run she never was: "the save is made with baker at phase indoors, minute 420". Indoors no blow reaches her, and every TD10 row after it falls. **WITHDRAWN (02:23 UTC): I wrote here and in STATUS that the new beginning keeps the baker at home. It does not.** A copy that follows her for thirty hours in a town where nobody was hurt shows the same day both ways: at her stall from about eleven to fifteen hours, home, out again in the evening, home for the night. So the new beginning as such does nothing to her. In the red run she stayed in for forty hours AFTER this test had killed and wounded people, and the fights went otherwise there than in the green one: when Marta goes down two residents turn on him with the new beginning (more people are in the hall, 23 about the town instead of 19), none with the old. Whether that is what keeps her in, and whether the red comes again, the unchanged suite is asked once more now.
+**test_town_dead, read while its second run waits (02:12 UTC):** seven of its nine reds are one: TD10 wants to strike the one grown person who is in no book yet, the baker Berta Lowe, and waits up to 40 hours of the game until she is about (at work or on her way). In this run she never was: "the save is made with baker at phase indoors, minute 420". Indoors no blow reaches her, and every TD10 row after it falls. **WITHDRAWN (02:23 UTC): I wrote here and in STATUS that the new beginning keeps the baker at home. It does not.** A copy that follows her for thirty hours in a town where nobody was hurt shows the same day both ways: at her stall from about eleven to fifteen hours, home, out again in the evening, home for the night. So the new beginning as such does nothing to her. In the red run she stayed in for forty hours AFTER this test had killed and wounded people, and the fights went otherwise there than in the green one: when Marta goes down two residents turn on him with the new beginning (more people are in the hall, 23 about the town instead of 19), none with the old. Whether that is what keeps her in, and whether the red comes again, the unchanged suite was asked once more (on eb1142ca4): **red again, the same nine rows and the same two residents against him. So with the new beginning this red comes every time (two of two), with the old one it did not (one of one).** A copy that prints her state hour by hour and the two attackers' names runs now.
 For comparison, the same suite on PEOPLE's branch of yesterday evening (RES_1231_204319_people-dead-p4_gt3, old beginning): "the save is made with baker at phase at, minute 660", at (-5.5, 3.25, -10.75), and all nine TD10 rows green. Here she is at (-17.0, 3.0, 17.6), indoors, and forty hours later still.
 
 **test_struck_people swings, and the new beginning is not shown to be the cause:** red once and green once as a player begins (the second by a copy with one print more), green once with REALM_TEST_AS_BEFORE=1. In the red run something opened a talk while he stood beside the guard with his arrest paid (`input false, keys ["talk panel"]`); no second page of the arrest came. All three reds are that one thing: with the talk open his fifty blows do nothing. Who spoke to him the run does not say, and the second run did not repeat it. Other pages have SP9 red now and then from long before the new hall.
 
 **From 02:28 UTC on, what had not begun runs on eb1142ca4, as T asked: test_life_bond, test_fix_companions, test_life_lines and the second run of test_town_dead.**
+
+**test_magic_on_the_fallen: MF3 "somebody grown is left" red as a player begins, green with REALM_TEST_AS_BEFORE=1, one run each.** Its two SCRIPT ERRORs are a fault of the game from long before (15 December): valley_combat_encounters.gd:1556 does `target.get("actor", null) as EncounterActor` and only then asks `is_instance_valid(body)`; a cast of a body already freed is the error. The question wants to come before the cast. It shows when fire goes on hurting somebody whose body is gone.
+
+test_life_bond: the test broke off at its own line 351 (index 0 of an empty list) after LB1 to LB3 and hung; stopped by GT3. Its approval figures are -999, so Alden was never taken into his company in this run.
+
+**test_life_bond: red (exit -15, SCRIPT ERROR 1) as a player begins; the run with REALM_TEST_AS_BEFORE=1 is next.**
+
+As a player begins:
+```
+FAIL LB1 a gift earns Alden, a second that day pleases him, a third adds nothing and the player is told  [approval -999 -> -999 -> -999 | ]
+FAIL LB2 a gift the next day makes him loyal; his card says the bond is felt and what it gives  [approval -999 | {  }]
+FAIL LB3 quick load keeps the bond, the day's kindness and the true words  [{  } | ]
+SCRIPT ERROR: Invalid access of index '0' on a base object of type: 'Array'.   at: _run (res://tests/life/test_life_bond.gd:351)
+```
 
 **test_magic_on_the_fallen: red (exit 1, SCRIPT ERROR 2) as a player begins; PASS (exit 0, SCRIPT ERROR 0) with REALM_TEST_AS_BEFORE=1.**
 
@@ -57,7 +71,7 @@ With REALM_TEST_AS_BEFORE=1:
 (no failing line)
 ```
 
-9 pass, 4 not; SCRIPT ERROR lines 2; leaks at exit: MY_COPY_struck.new, test_life_companions, test_magic_on_the_fallen, test_magic_on_the_fallen.before, test_struck_people.before, test_taken_by_the_watch, test_town_dead, test_town_dead.again, test_town_dead.before
+9 pass, 5 not; SCRIPT ERROR lines 3; leaks at exit: MY_COPY_struck.new, test_life_companions, test_magic_on_the_fallen, test_magic_on_the_fallen.before, test_struck_people.before, test_taken_by_the_watch, test_town_dead, test_town_dead.again, test_town_dead.before
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -65,6 +79,7 @@ With REALM_TEST_AS_BEFORE=1:
 | MY_COPY_baker.old | PASS | 140 | 4.7 | 1 |
 | MY_COPY_struck.new | PASS | 195 | 5.0 | 1 |
 | test_dead_teachers | PASS | 116 | 4.7 | 2 |
+| test_life_bond | **red** | 334 | 5.0 | 1 |
 | test_life_companions | PASS | 256 | 4.9 | 1 |
 | test_magic_on_the_fallen | **red** | 230 | 5.1 | 1 |
 | test_magic_on_the_fallen.before | PASS | 249 | 5.0 | 1 |
@@ -74,6 +89,14 @@ With REALM_TEST_AS_BEFORE=1:
 | test_town_dead | **red** | 395 | 5.3 | 1 |
 | test_town_dead.again | **red** | 366 | 5.2 | 1 |
 | test_town_dead.before | PASS | 292 | 5.1 | 1 |
+
+test_life_bond:
+```
+FAIL LB1 a gift earns Alden, a second that day pleases him, a third adds nothing and the player is told  [approval -999 -> -999 -> -999 | ]
+FAIL LB2 a gift the next day makes him loyal; his card says the bond is felt and what it gives  [approval -999 | {  }]
+FAIL LB3 quick load keeps the bond, the day's kindness and the true words  [{  } | ]
+SCRIPT ERROR: Invalid access of index '0' on a base object of type: 'Array'.
+```
 
 test_magic_on_the_fallen:
 ```
