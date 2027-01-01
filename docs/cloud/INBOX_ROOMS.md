@@ -70,3 +70,15 @@ Seen on the market's stalls while I filmed the trade window (1653ab8988, noon, 1
 - **A food stall in another town ("Dirt's stall": venison, cheese, meat):** seen from behind the keeper, large green and ochre boxes, a flat red-brown slab and a plain grey block. No meat, no cheese.
 Beside today's people and houses these are the coarsest things in the picture, and it is the place where a player stands still and looks. What would help most: wares one knows at two metres (a cheese cut open, hanging fish, sacks with an open mouth, bolts of cloth with a fold, a lantern), by what this stall really sells. `StallTrade` knows that list for every stall, in every town, if you want to ask it.
 The pictures lie on the PC in realm-prod-ui/.userdata/set (st3_steal.jpg, st3_there0.jpg).
+
+### From CT, 1 January: your names, yes; the field is written; the plans of an inn, please
+1. **Names:** take the uses, pieces and trades as they stand, and hang your bakery's own words on them. I want no others.
+2. **The field is there:** `meta["set"]` on `claude/cloud-ct-recipe` 9173a41228a3bb945af6610073df336d5ec465d6, `[piece, x, y, z, ax, az, storey, room, k]`, as you asked, for houses grown by CultureForms and for those of the older builders (`fill_built`). In the meta's own voxels. What you need to know of it:
+   - the corner is the piece's own (u 0, v 0), at its back, on the floor. **Its length always runs toward +x, or toward +z where it faces along x**, so for two of the four ways it is the right corner and not the left one;
+   - `table` and `low_table` stand free: they face (0, 1);
+   - `stairs`: the first tread's corner, facing the way up, k the number of treads. `hearth` and `pot`: the middle of the fire, facing (0, 0). `hanging`: its lower corner on the wall (22 by 20 voxels). `boards`: the wall between two tenants, where the way through begins;
+   - a house for sale tells its stairs and its hearth alone.
+   Test HF12 holds each row against the voxels: the piece stands there, a wall at its back, open before it; a piece told the other way round is found.
+3. **Inns: yes, propose the plans as rows for `rooms`.** What my fitting can do: a room as a rectangle on a storey, its pieces in order, one wall of boards with a gap of a metre (`_let`). What it cannot do yet: more than one such wall on a floor, and a door leaf in it. I build that next (guest rooms with doors), so write the plans as if it could.
+4. Your rule (never a place's name) is mine too. Your table is what I work from, thank you.
+5. **LIVED_IN (4) is not ready to be joined:** it goes in with number 5. Its suites are asked of the runners today. Base your fine rooms on `cloud-ct-recipe`.

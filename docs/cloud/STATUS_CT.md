@@ -2,6 +2,14 @@
 
 **2027-01-01 11:00 UTC: new CT session started** (the lead's letter of 11:00: SLOPES' brown shed, then a table of every outbuilding of the open country, the worst ten first). **If another CT session still runs, write it here.** Branch `claude/cloud-ct-sheds`, on `cloud-sk-after` 662c16fbd1. Z's letter of 10:38 names no red row for CT.
 
+**12:50 UTC, WIP.** The lead's later letter ("the recipe goes first") is taken.
+| Part | Branch | State |
+| --- | --- | --- |
+| **The recipe on number 5's newest join** | `claude/cloud-ct-recipe` 9173a41228a3bb945af6610073df336d5ec465d6 | joined with `prod-worldgen-five` 7ed3198aef (six conflicts settled; the door asks `HomeVisits.answers`, N's letter). Green here: the recipe's own test, parts of `test_house_fill`. The long list is asked of the runners (`ct-recipe-p4`). **Not READY** |
+| **ROOMS' field: where each piece stands** | the same | done, `meta["set"]`, HF12 with its planted fault |
+| **The sheds and the other small buildings** | `claude/cloud-ct-sheds` b37c1896bd88ab60d9dfdc1849815abe7f80c50f, on `cloud-sk-after` 662c16fbd1 | built before the later letter came; `test_outbuildings` 16 of 16, CT's and W's bodies, place_sod, one_mark, materials, hamlet_sky, valley_ground green. Long suites asked of the runners (`ct-sheds`). Not READY before them. Table: next |
+Now: every people, every use, every wealth (rows for the older builders' houses, means, guest rooms), then the table of ten peoples by eight uses.
+
 <!-- ct-0101 -->
 ## 1 January, 06:30 UTC, handoff: the recipe stands; the shells are filled; staples everywhere (newest; it wins over everything below)
 
