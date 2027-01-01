@@ -274,13 +274,15 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 				_clock(accepted[qid], int(j["clock_days"]))
 			continue
 		_told[key] = true
-		if state == "active":
+		var at_once := state == "done" and not accepted.has(qid) and StoryEngine.answered(e.run_of(slot, String(j["line"])))     # begun and ended on one card
+		if state == "active" or at_once:
 			if not accepted.has(qid):
 				ql.call(&"accept_quest", slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "story", "settlement_id": sid,
 					"giver_name": String(j["who"]), "player_linked": true,
 					"surfaces": {"title": String(j["title"]), "objective": obj, "journal_full": String(j["why"])},
 					"clock": {"clock_kind": "standard" if int(j["clock_days"]) >= 0 else "none", "days_remaining": maxi(0, int(j["clock_days"]))}}, tick)
-				ql.call(&"pin_quest", slot, qid)  # play: the line the player just said yes to is the goal line's business
+				if not at_once:
+					ql.call(&"pin_quest", slot, qid)  # play: the line the player just said yes to is the goal line's business
 			else:
 				var q: Dictionary = accepted[qid]
 				if String(q.get("status", "")) == "active":
@@ -290,7 +292,7 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 					var notes: Array = q.get("notes", [])
 					if not (String(j["why"]) in notes):
 						notes.append(String(j["why"]))
-		elif accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
+		if state != "active" and accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
 			if state == "done":
 				ql.call(&"complete_quest", slot, qid, tick, String(j.get("ending_title", "")) + ": " + String(j.get("ending_text", "")))
 			else:

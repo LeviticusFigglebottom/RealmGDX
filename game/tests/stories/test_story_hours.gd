@@ -20,6 +20,8 @@ extends SceneTree
 ##        them), and none while they are kept; in every theme's words (planted: the pin's words without {when} say nothing)
 ##   SH9  two at one place, and one of them only has a word about what is over (Eleven Names, sold: behind one who asked for him at
 ##        the Flagon she never came): her word goes before who asks, after whoever he has agreed to meet, and then the asker stands there
+##   SH10 a matter begun and ended on one card (Eleven Names, burned) stands settled in the journal, which knew nothing of it; what
+##        ended without him, after his "not today", does not
 ##   godot --headless --path game --script res://tests/stories/test_story_hours.gd   (exit = failures)
 
 const HOST := preload("res://tests/stories/story_bot_host.gd")
@@ -374,6 +376,19 @@ func _run() -> void:
 	var then: String = stands.call()
 	_gate("SH9", at_first == "eleven_names:after" and due == "owed" and heard == "after" and then == "crown",
 		"who has a word for him is not hidden for good behind one who asks", [at_first, due, heard, then])
+
+	# ---- SH10 ended on the first card
+	var in_journal := func(l: String) -> String:
+		return String(((s.quest_log.ensure_slot(0) as Dictionary).get("accepted", {}) as Dictionary).get("story:" + l, {}).get("status", ""))
+	a.runs(0).clear()
+	_put(a, snap, "eleven_names", "fire")["state"] = "lead"
+	_put(a, snap, "one_street", "flour").merge({"state": "done", "ending": "thin", "ended": a.day, "history": [[a.day, "flour", "later"]]}, true)
+	vs._tell(host, a, 0)
+	var unheard: String = in_journal.call("eleven_names")
+	var burnt := a.choose(0, "eleven_names", "burn", {})
+	vs._tell(host, a, 0)
+	_gate("SH10", unheard == "" and String(burnt.get("ending", "")) == "ash" and in_journal.call("eleven_names") == "completed" and in_journal.call("one_street") == "",
+		"what he ended with his first answer is in his journal", [unheard, burnt, in_journal.call("eleven_names"), in_journal.call("one_street")])
 	host.queue_free()
 	_end(s)
 

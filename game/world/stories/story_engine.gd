@@ -2051,6 +2051,13 @@ static func _untouched(run: Dictionary) -> bool:
 	return String(run.get("state", "")) == "lead" or (String(run.get("state", "")) == "active" and String(run.get("stage", "")) == String(line(String(run["line"])).get("start", "")))
 
 
+## Has he himself had a say in it? What a clock did, or the town settled after his "not today", is none of his journal's.
+static func answered(run: Dictionary) -> bool:
+	var stages: Dictionary = line(String(run.get("line", ""))).get("stages", {})
+	return (run.get("history", []) as Array).any(func(h: Array) -> bool:
+		return ((stages.get(String(h[1]), {}) as Dictionary).get("choices", []) as Array).any(func(c: Dictionary) -> bool: return String(c["id"]) == String(h[2]) and not bool(c.get("stay", false))))
+
+
 ## The player takes a posted lead off the board: the line is open and its first meeting still to come. False when none waits.
 func take_up(s: int, line_id: String) -> bool:
 	var run := run_of(s, line_id)
