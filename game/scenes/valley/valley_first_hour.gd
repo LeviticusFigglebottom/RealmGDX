@@ -31,6 +31,7 @@ const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _QuestGoal := preload("res://quests/quest_goal.gd")
 const FreeGoal := preload("res://scenes/valley/free_goal.gd")
 const GOAL_EVERY_S := 0.5
+const AimSound := preload("res://audio/aim_sound.gd")
 ## Tests only (test_z_first_hour --planted): true lets every notice through at once, as before cloud Z.
 static var planted_no_pacing := false
 static var planted_no_crown := false      # the same for crown_goal (test_war_small_matter --planted)
@@ -57,6 +58,9 @@ var _start_known := false
 var arrived_at := -1              # the minute the player last came into a settlement (cloud CT: a quiet arrival)
 var shown_since_arrival := 0      # notices on screen since then and on the last stretch of the way, of any kind
 var _in_town := ""
+var aim_sound := AimSound.new()    # the goal line's one soft sound: done, or changed (audio/aim_sound.gd)
+var goal_led := ""                # the matter the goal line speaks of: a quest's id, a word given's key, "" what anybody can do
+var _aim_log: WeakRef = null
 
 
 static func of(valley: Node) -> ValleyFirstHour:
@@ -529,6 +533,44 @@ func bind() -> void:
 			var hud := host.get(&"hud") as ValleyHUD if is_instance_valid(host) else null
 			if hud != null:
 				hud.fall_told(who))
+	_bind_aim(vs, orch)
+
+
+## The goal line's sound hangs on this journey's journal and on the journal's card, whose sounds and its own are one hand's.
+func _bind_aim(vs: ValleySession, orch: Variant) -> void:
+	var ql := vs.quest_log if vs != null else null
+	if ql != null and (_aim_log == null or _aim_log.get_ref() != ql):
+		_aim_log = weakref(ql)
+		aim_sound.forget()
+		ql.aim_turned.connect(_on_aim_turned)
+	var wo := orch as WorldHudOrchestrator if is_instance_valid(orch) else null
+	if wo != null and wo.task_card != null and wo.task_card.chime != _chime_card:
+		wo.task_card.chime = _chime_card
+		aim_sound.play = func(action: StringName) -> void:
+			if is_instance_valid(wo):
+				wo.play_ui_foley(action)
+
+
+func _on_aim_turned(slot: int, qid: String, done: bool) -> void:
+	if slot == int(host.get(&"local_slot")):
+		aim_sound.turned(qid, done)
+
+
+## A card comes up. One that says no more than "it goes on" has no sound when an aim has sounded just now.
+func _chime_card() -> void:
+	var wo := host.get(&"hud_orchestrator") as WorldHudOrchestrator
+	if wo == null or (wo.task_card.current().get("kind", &"") == &"moved" and not aim_sound.may_sound()):
+		return
+	wo.chime_task()
+	aim_sound.told()
+
+
+func _hear_aim(h: ValleyHUD) -> void:
+	var l := OrientationLine.of(host.get(&"session") as Object)
+	var step := l.current_step_id(int(host.get(&"local_slot"))) if l != null and goal_led.begins_with(OrientationLine.QUEST_PREFIX) else ""
+	var wo := host.get(&"hud_orchestrator") as WorldHudOrchestrator
+	var card_due := wo != null and wo.task_card != null and wo.task_card.waiting() > 0
+	aim_sound.look(GOAL_EVERY_S, goal_led, step, h.is_goal_visible() and not card_due and not bool(host.call(&"_task_card_waits")))
 
 
 ## The one-line hook in LivingValley._process.
@@ -554,6 +596,7 @@ func tick(dt: float) -> void:
 	if g != h.goal_text():
 		_learn(g)
 		h.set_goal(g)
+	_hear_aim(h)
 	_release()
 	_hurt_hint(h)
 
@@ -659,17 +702,22 @@ func goal() -> String:
 	var life := ValleyLife.of(host)
 	var tlife: Object = life.provider("townlife") if life != null else null
 	var g := ValleyStories.due_goal(host)                              # somebody stands there and waits (cloud MQ)
+	goal_led = ValleyStories.due_quest(host, int(host.get(&"local_slot"))) if g != "" else ""
 	if g == "":
 		g = WordGiven.goal(host)                                        # the cart he walks beside (cloud W)
+		goal_led = "word:beside" if g != "" else ""
 	var word := _QuestGoal.given(host, int(host.get(&"local_slot"))) if g == "" else {}      # his master's work of today, or the caller of his past (cloud PR): the compass leads there too
 	if String(word.get("key", "")) == "given:duty":
 		g = String(word["line"])
+		goal_led = "given:duty"
 	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
 	var followed := _QuestGoal.tracked(host, int(host.get(&"local_slot")))
 	if g == "" and o != null and (followed.is_empty() or String(followed.get("quest_kind", "")) == OrientationLine.QUEST_KIND):
 		g = o.goal_line()
+		goal_led = String(followed.get("quest_id", "")) if g != "" else ""
 	if g == "":
 		g = String(word.get("line", ""))
+		goal_led = String(word.get("key", "")) if g != "" else ""
 	var s: Variant = host.get(&"session")
 	var ql: Variant = (s as Object).get(&"quest_log") if s != null else null
 	var slot := int(host.get(&"local_slot"))
@@ -685,6 +733,7 @@ func goal() -> String:
 				obj = String(e.get("title", "")).strip_edges()
 			if obj != "" and (g == "" or String(e.get("quest_id", "")) == pin):
 				g = obj
+				goal_led = qid
 		var abed := _QuestGoal.sleeps(host, slot) if g != "" else ""      # lane N: the mark leads to a door behind which somebody sleeps
 		if abed != "":
 			g = abed

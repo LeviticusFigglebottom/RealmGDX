@@ -13,6 +13,8 @@ const _NoticeFeed = preload("res://core/notice_feed.gd")
 ## Something was written into the journal of `player_slot`: a task begun, moved on, done or lost, with the paragraph as it
 ## stands there. Whoever listens shows it (LivingValley: the journal's pop-up); while somebody does, no toast says it too.
 signal told(player_slot: int, kind: StringName, entry: Dictionary, paragraph: String)
+## An open task has gone one step on (`done`), or asks another thing without his doing: for the ear (audio/aim_sound.gd).
+signal aim_turned(player_slot: int, quest_id: String, done: bool)
 
 const SCHEMA_VERSION := 1
 
@@ -122,6 +124,12 @@ func set_objective(player_slot: int, quest_id: String, objective: String) -> voi
 	var accepted: Dictionary = (_slots.get(player_slot, {}) as Dictionary).get("accepted", {})
 	if objective != "" and accepted.has(quest_id) and String((accepted[quest_id] as Dictionary).get("status", "")) == "active":
 		(accepted[quest_id] as Dictionary)["objective"] = objective
+
+
+## Whoever owns a kind of quest says here that its step is done, or has become another; the words come by `set_objective`.
+func turn_aim(player_slot: int, quest_id: String, done := true) -> void:
+	if String(accepted_entry(player_slot, quest_id).get("status", "")) == "active":
+		aim_turned.emit(player_slot, quest_id, done)
 
 
 # ------------------------------------------------------------------ a task, the same for every kind of quest

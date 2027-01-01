@@ -269,6 +269,7 @@ $godotSuites = @(
     @{ Name = "test_voice_choice"; Script = "res://audio/world/tests/test_voice_choice.gd" },
     @{ Name = "test_made_ahead"; Script = "res://ai/tests/test_made_ahead.gd" },
     @{ Name = "test_deed_sounds"; Script = "res://audio/tests/test_deed_sounds.gd" },
+    @{ Name = "test_aim_sound"; Script = "res://audio/tests/test_aim_sound.gd" },
     @{ Name = "test_told_sounds"; Script = "res://audio/tests/test_told_sounds.gd" },
     @{ Name = "test_hall_sounds"; Script = "res://audio/tests/test_hall_sounds.gd" },
     @{ Name = "test_told_in_play"; Script = "res://audio/tests/test_told_in_play.gd" },

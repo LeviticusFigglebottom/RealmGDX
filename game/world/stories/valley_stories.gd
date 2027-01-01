@@ -285,6 +285,7 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 					var notes: Array = q.get("notes", [])
 					if not (String(j["why"]) in notes):
 						notes.append(String(j["why"]))
+						ql.call(&"turn_aim", slot, qid)        # (a new stage; after a load the same words stand there already)
 			ql.call(&"set_task", slot, qid, task)
 		elif accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
 			if state == "done":

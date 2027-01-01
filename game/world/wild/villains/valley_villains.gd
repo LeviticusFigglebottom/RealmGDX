@@ -953,6 +953,7 @@ func _mind_bounties(lv: Node, r: VillainRoll) -> void:
 		if String((open_bounty(lv, vid).get("task", {}) as Dictionary).get("aim", "")) != aim:
 			ql.set_objective(slot, bounty_task(vid), aim)
 			ql.set_task(slot, bounty_task(vid), {"aim": aim})
+			ql.turn_aim(slot, bounty_task(vid), key != "board.task_aim")      # (he has got away again: that is no deed done)
 
 
 ## Is there money waiting for him at the wanted post: dead by his hand, and not yet paid?

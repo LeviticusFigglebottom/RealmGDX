@@ -785,6 +785,7 @@ func say(slot: int, key: String, saying: String, opts: Dictionary = {}) -> Dicti
 	if saying.get_slice(":", 1) == "step":
 		st["step"] = true
 		s.quest_log.set_objective(slot, quest_id_of(id), named(String(r["step"]["objective"]), st))
+		s.quest_log.turn_aim(slot, quest_id_of(id))
 		return {"ok": true, "text": named(String(r["step"]["says"]), st), "ended": false}
 	var w: Dictionary = {}
 	for x: Dictionary in r["ways"]:

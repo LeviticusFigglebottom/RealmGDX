@@ -212,6 +212,8 @@ const UI_FOLEY_CUES := {
 	&"task_moved": &"task_moved",
 	&"task_done": &"task_done",
 	&"task_lost": &"task_lost",
+	&"aim_done": &"aim_done",             # the goal line, when no card says it (audio/aim_sound.gd)
+	&"aim_changed": &"aim_changed",
 	&"button_click": &"ui_click",
 	&"ui_refuse": &"ui_click",
 	&"parchment": &"page_turn",

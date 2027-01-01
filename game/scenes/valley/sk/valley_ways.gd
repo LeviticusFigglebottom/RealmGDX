@@ -389,6 +389,7 @@ func _journal(lv: Node, way: String, at: String) -> void:
 	else:
 		(ql.accepted_entry(s, q)["notes"] as Array).append(para)
 		ql.set_objective(s, q, aim)
+		ql.turn_aim(s, q)
 	if at == "taken":
 		var was := ql.get_pinned_quest_id(s)
 		_pin_was = was if was != q and not was.begins_with(WaysBook.QUEST) else _pin_was
