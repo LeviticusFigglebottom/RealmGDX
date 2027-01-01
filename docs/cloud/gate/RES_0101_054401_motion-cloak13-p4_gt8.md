@@ -1,10 +1,11 @@
-# Result 0101_054401_motion-cloak13-p4_gt8 (part, 2 to come, 05:59 UTC, by GT8)
+# Result 0101_054401_motion-cloak13-p4_gt8 (part, 1 to come, 06:11 UTC, by GT8)
 - branch: claude/prod-motion-board-p4@7d94d2f1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_cloak_falls | **FAIL** | 1 | 56 | 0 | 0 |
 | test_cloak_statures | PASS | 0 | 84 | 0 | 0 |
+| test_cloak_under_board | **FAIL** | 1 | 219 | 0 | 0 |
 
 **test_cloak_falls** (rc=1, 56 s)
 ```
@@ -203,6 +204,77 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [PASS] CS3 girl planted: [(0.126719, 0.149709, -0.371592), (0.164495, 0.236149, -0.279603)]
   [PASS] CS3 girl2 planted: [(0.158559, 0.2025, -0.385117), (0.193261, 0.261645, -0.291597)]
 CLOAK STATURES: 109 of 109
+```
+
+**test_cloak_under_board** (rc=1, 219 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+  [PASS] CB0 heater: a near body, a cloak, the shield at 'shield_back'
+  [PASS] CB1 heater, guard: at most 0 cells of cloth before the shield, 0.0 cm (tick -1); a calf -25.4 cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 4 cells, 0.8 cm, calf -28.1 cm
+  [PASS] CB2 heater, guard: a calf -25.4 cm through the cloth, as it was -28.1
+  [PASS] CB1 heater, ease: at most 0 cells of cloth before the shield, 0.0 cm (tick -1); a calf -19.4 cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 0 cells, 0.0 cm, calf -20.2 cm
+  [PASS] CB2 heater, ease: a calf -19.4 cm through the cloth, as it was -20.2
+  [PASS] CB1 heater, walk: at most 2 cells of cloth before the shield, 5.7 cm (tick 4); a calf -2.8 cm through the cloth below it; the board gave 0.00 to 0.12 rad; as it was 5 cells, 1.6 cm, calf -2.5 cm
+  [PASS] CB2 heater, walk: a calf -2.8 cm through the cloth, as it was -2.5
+  [PASS] CB1 heater, run: at most 2 cells of cloth before the shield, 5.8 cm (tick 4); a calf -1.6 cm through the cloth below it; the board gave 0.00 to 0.09 rad; as it was 3 cells, 1.7 cm, calf -5.6 cm
+  [PASS] CB2 heater, run: a calf -1.6 cm through the cloth, as it was -5.6
+  [PASS] CB1 heater, back: at most 1 cells of cloth before the shield, 3.8 cm (tick 31); a calf 0.9 cm through the cloth below it; the board gave 0.00 to 0.04 rad; as it was 5 cells, 1.7 cm, calf -5.9 cm
+  [PASS] CB2 heater, back: a calf 0.9 cm through the cloth, as it was -5.9
+  [PASS] CB1 heater, crouch: at most 0 cells of cloth before the shield, 0.0 cm (tick -1); a calf -inf cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 0 cells, 0.0 cm, calf -inf cm
+  [PASS] CB2 heater, crouch: a calf -inf cm through the cloth, as it was -inf
+  [PASS] CB1 heater, sag: at most 0 cells of cloth before the shield, 0.0 cm (tick -1); a calf -24.4 cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 5 cells, 1.7 cm, calf -20.7 cm
+  [PASS] CB2 heater, sag: a calf -24.4 cm through the cloth, as it was -20.7
+  [FAIL] CB1 heater, roll_ahead: at most 205 cells of cloth before the shield, 16.6 cm (tick 16); a calf -8.7 cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 8 cells, 9.7 cm, calf 3.0 cm
+  [PASS] CB2 heater, roll_ahead: a calf -8.7 cm through the cloth, as it was 3.0
+  [FAIL] CB1 heater, roll_back: at most 42 cells of cloth before the shield, 11.2 cm (tick 31); a calf 14.8 cm through the cloth below it; the board gave 0.00 to 0.02 rad; as it was 39 cells, 14.7 cm, calf 18.2 cm
+  [PASS] CB2 heater, roll_back: a calf 14.8 cm through the cloth, as it was 18.2
+  [FAIL] CB1 heater, roll_left: at most 23 cells of cloth before the shield, 7.7 cm (tick 17); a calf 0.8 cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 22 cells, 7.3 cm, calf 13.0 cm
+  [PASS] CB2 heater, roll_left: a calf 0.8 cm through the cloth, as it was 13.0
+  [PASS] PLANT as it was: 5 cells before the shield in the sag, 8 in the roll
+  [PASS] CB0 kite, mail: a near body, a cloak, the shield at 'shield_back'
+  [PASS] CB1 kite, mail, guard: at most 1 cells of cloth before the shield, 4.9 cm (tick 0); a calf -13.4 cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 12 cells, 8.6 cm, calf -28.1 cm
+  [PASS] CB2 kite, mail, guard: a calf -13.4 cm through the cloth, as it was -28.1
+  [PASS] CB1 kite, mail, ease: at most 1 cells of cloth before the shield, 4.3 cm (tick 0); a calf -19.4 cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 1 cells, 4.4 cm, calf -20.2 cm
+  [PASS] CB2 kite, mail, ease: a calf -19.4 cm through the cloth, as it was -20.2
+  [PASS] CB1 kite, mail, walk: at most 2 cells of cloth before the shield, 5.7 cm (tick 1); a calf -1.6 cm through the cloth below it; the board gave 0.01 to 0.16 rad; as it was 17 cells, 8.9 cm, calf -2.5 cm
+  [PASS] CB2 kite, mail, walk: a calf -1.6 cm through the cloth, as it was -2.5
+  [PASS] CB1 kite, mail, run: at most 1 cells of cloth before the shield, 6.7 cm (tick 6); a calf 0.8 cm through the cloth below it; the board gave 0.06 to 0.16 rad; as it was 62 cells, 9.2 cm, calf -5.5 cm
+  [PASS] CB2 kite, mail, run: a calf 0.8 cm through the cloth, as it was -5.5
+  [PASS] CB1 kite, mail, back: at most 1 cells of cloth before the shield, 5.4 cm (tick 1); a calf -2.2 cm through the cloth below it; the board gave 0.00 to 0.14 rad; as it was 22 cells, 8.6 cm, calf -5.9 cm
+  [PASS] CB2 kite, mail, back: a calf -2.2 cm through the cloth, as it was -5.9
+  [PASS] CB1 kite, mail, crouch: at most 1 cells of cloth before the shield, 4.3 cm (tick 0); a calf -inf cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 1 cells, 4.2 cm, calf -inf cm
+  [PASS] CB2 kite, mail, crouch: a calf -inf cm through the cloth, as it was -inf
+  [PASS] CB1 kite, mail, sag: at most 1 cells of cloth before the shield, 5.7 cm (tick 0); a calf -12.3 cm through the cloth below it; the board gave 0.00 to 0.06 rad; as it was 12 cells, 9.0 cm, calf -25.1 cm
+  [PASS] CB2 kite, mail, sag: a calf -12.3 cm through the cloth, as it was -25.1
+  [FAIL] CB1 kite, mail, roll_ahead: at most 144 cells of cloth before the shield, 14.8 cm (tick 17); a calf -5.7 cm through the cloth below it; the board gave 0.00 to 0.06 rad; as it was 161 cells, 12.8 cm, calf -7.7 cm
+  [PASS] CB2 kite, mail, roll_ahead: a calf -5.7 cm through the cloth, as it was -7.7
+  [FAIL] CB1 kite, mail, roll_back: at most 127 cells of cloth before the shield, 18.4 cm (tick 14); a calf 16.1 cm through the cloth below it; the board gave 0.00 to 0.08 rad; as it was 158 cells, 19.1 cm, calf 8.1 cm
+  [FAIL] CB2 kite, mail, roll_back: a calf 16.1 cm through the cloth, as it was 8.1
+  [FAIL] CB1 kite, mail, roll_left: at most 151 cells of cloth before the shield, 14.6 cm (tick 18); a calf 3.1 cm through the cloth below it; the board gave 0.00 to 0.04 rad; as it was 140 cells, 13.8 cm, calf 3.6 cm
+  [PASS] CB2 kite, mail, roll_left: a calf 3.1 cm through the cloth, as it was 3.6
+  [PASS] CB0 round, short woman: a near body, a cloak, the shield at 'shield_back'
+  [PASS] CB1 round, short woman, guard: at most 0 cells of cloth before the shield, 0.0 cm (tick -1); a calf -18.3 cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 1 cells, 0.5 cm, calf -21.1 cm
+  [PASS] CB2 round, short woman, guard: a calf -18.3 cm through the cloth, as it was -21.1
+  [PASS] CB1 round, short woman, ease: at most 0 cells of cloth before the shield, 0.0 cm (tick -1); a calf -15.7 cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 0 cells, 0.0 cm, calf -16.6 cm
+  [PASS] CB2 round, short woman, ease: a calf -15.7 cm through the cloth, as it was -16.6
+  [PASS] CB1 round, short woman, walk: at most 1 cells of cloth before the shield, 5.1 cm (tick 10); a calf -9.2 cm through the cloth below it; the board gave 0.00 to 0.16 rad; as it was 3 cells, 1.2 cm, calf 4.5 cm
+  [PASS] CB2 round, short woman, walk: a calf -9.2 cm through the cloth, as it was 4.5
+  [PASS] CB1 round, short woman, run: at most 1 cells of cloth before the shield, 6.3 cm (tick 2); a calf 0.2 cm through the cloth below it; the board gave 0.05 to 0.16 rad; as it was 2 cells, 0.8 cm, calf -3.9 cm
+  [PASS] CB2 round, short woman, run: a calf 0.2 cm through the cloth, as it was -3.9
+  [PASS] CB1 round, short woman, back: at most 1 cells of cloth before the shield, 3.3 cm (tick 8); a calf 7.5 cm through the cloth below it; the board gave 0.00 to 0.10 rad; as it was 4 cells, 1.5 cm, calf 2.4 cm
+  [FAIL] CB2 round, short woman, back: a calf 7.5 cm through the cloth, as it was 2.4
+  [PASS] CB1 round, short woman, crouch: at most 0 cells of cloth before the shield, 0.0 cm (tick -1); a calf -inf cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 1 cells, 5.2 cm, calf -inf cm
+  [PASS] CB2 round, short woman, crouch: a calf -inf cm through the cloth, as it was -inf
+  [PASS] CB1 round, short woman, sag: at most 0 cells of cloth before the shield, 0.0 cm (tick -1); a calf -18.6 cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 4 cells, 1.3 cm, calf -21.4 cm
+  [PASS] CB2 round, short woman, sag: a calf -18.6 cm through the cloth, as it was -21.4
+  [FAIL] CB1 round, short woman, roll_ahead: at most 238 cells of cloth before the shield, 21.5 cm (tick 17); a calf 11.2 cm through the cloth below it; the board gave 0.00 to 0.09 rad; as it was 229 cells, 18.5 cm, calf -6.8 cm
+  [FAIL] CB2 round, short woman, roll_ahead: a calf 11.2 cm through the cloth, as it was -6.8
+  [FAIL] CB1 round, short woman, roll_back: at most 262 cells of cloth before the shield, 28.1 cm (tick 15); a calf 6.6 cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 217 cells, 22.1 cm, calf 10.0 cm
+  [PASS] CB2 round, short woman, roll_back: a calf 6.6 cm through the cloth, as it was 10.0
+  [FAIL] CB1 round, short woman, roll_left: at most 7 cells of cloth before the shield, 11.1 cm (tick 18); a calf 27.5 cm through the cloth below it; the board gave 0.00 to 0.00 rad; as it was 5 cells, 1.9 cm, calf 8.4 cm
+  [FAIL] CB2 round, short woman, roll_left: a calf 27.5 cm through the cloth, as it was 8.4
+CLOAK_UNDER_BOARD_SUMMARY: passed=51 failed=13
 ```
 
 **Taken by GT8, 05:52 UTC: test_cloak_under_board, test_cloak_falls, test_cloak_statures, test_every_script_loads.** What is not named here is free.
