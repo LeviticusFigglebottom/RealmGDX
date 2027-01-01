@@ -32,6 +32,8 @@ const GROUP := "menu:group:"
 const MOST := 6                       # rows on a page, the last of them the way out
 const MOST_MATTERS := 2
 const MOST_STAKES := 2
+
+static var planted_wants_first := false      # tests only: what they want stands before what he has to keep quiet
 const MOST_NAMES := 2                 # people one is asked about at a time: those he heard of last
 const KEEP_DAYS := 2                  # a line kept back is told within these days, or it is old
 const MOST_KEPT := 4
@@ -158,7 +160,10 @@ func _rows(ctx: Dictionary, now: Dictionary, menu: Array) -> Array:
 		(by[k] as Array).sort_custom(_before)
 	var over: Array = (by["matter"] as Array).slice(MOST_MATTERS) + (by["stake"] as Array).slice(MOST_STAKES)
 	var services := _grouped(by["service"])
-	var first: Array = (by["matter"] as Array).slice(0, MOST_MATTERS) + services.slice(0, 1) + (by["stake"] as Array).slice(0, MOST_STAKES) + (by["heart"] as Array)
+	var stakes: Array = (by["stake"] as Array).slice(0, MOST_STAKES)
+	# What stands between the two of them (they saw him steal) goes before whatever else they wanted of him.
+	var between: Array = [] if planted_wants_first else stakes.filter(func(r: Dictionary) -> bool: return String(r["id"]).begins_with("attitude:"))
+	var first: Array = between + (by["matter"] as Array).slice(0, MOST_MATTERS) + services.slice(0, 1) + stakes.filter(func(r: Dictionary) -> bool: return not between.has(r)) + (by["heart"] as Array)
 	over.append_array(services.slice(1))
 	over.append_array(first.slice(MOST - 2))
 	first = first.slice(0, MOST - 2)

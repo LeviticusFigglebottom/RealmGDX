@@ -593,7 +593,7 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 				lines.append({"who": int(resp.get("npc", 0)), "text": HamletBook.ask(run, role), "kind": "deed"})
 				vh.log.append({"day": day, "hid": run["hid"], "what": "asked", "role": role})
 				vh._journal(lv, run)
-			if role != "" and (int(run["people"][role]["far"]) == 0 or not (run["marks"] as Array).is_empty()):
+			if role != "" and (int(run["people"][role]["far"]) == 0 or HamletBook.heard_of(run)):
 				rows.append_array(_way_rows(run, role))
 			if (role != "" and HamletBook.has_news(run, role) and (int(run["people"][role]["far"]) == 0 or String(run["state"]) == "asked")) or (role == "" and String(run["id"]) == rec_id and HamletBook.heard_of(run)):
 				(asks if role == "" else rows).append({"id": ASK + String(run["hid"]), "label": HamletBook.word("ask", HamletBook.args(run))})

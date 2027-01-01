@@ -683,7 +683,12 @@ static var planted_all_know := false      # tests: as it was, a stranger's first
 ## Does he know that there is a matter at all? He took its notice, or one of those it concerns has spoken to him, or he found the thing. Before
 ## that nobody else is asked about it (U, 31 December: twelve people, three of them children, were to be asked about a saw he had never heard of).
 static func heard_of(run: Dictionary) -> bool:
-	return planted_all_know or String(run.get("state", "")) == "asked" or not (run.get("marks", []) as Array).is_empty()
+	return planted_all_know or String(run.get("state", "")) == "asked" \
+		or (run.get("marks", []) as Array).any(func(m: String) -> bool: return not (m in WEALTH) or planted_wealth_tells)
+
+
+const WEALTH := ["poor", "rich"]             # what the village is, marked as the matter begins: nobody told him that
+static var planted_wealth_tells := false     # tests only: as it was, he knew of every matter of a rich or a poor village
 
 
 ## Every text of a matter that gives the mark `k`: [[who says it ("trace": the thing outside), the words]].

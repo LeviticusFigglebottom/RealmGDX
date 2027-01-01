@@ -16,6 +16,20 @@
   "within_m": 5.0,
   "how": "calls_then_opens"
  },
+ "put_by": [
+  {
+   "when": [
+    "heard == true"
+   ],
+   "say": "About your boy."
+  },
+  {
+   "when": [
+    "heard == false"
+   ],
+   "say": "You took me for somebody."
+  }
+ ],
  "nodes": {
   "start": {
    "says": [

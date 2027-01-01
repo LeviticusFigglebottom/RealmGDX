@@ -59,7 +59,7 @@
   "goal_from": ", after {from} in the morning",
   "clock_7": "seven", "clock_8": "eight", "clock_12": "twelve", "clock_18": "six", "clock_19": "seven",
   "errand_paid": "{title}: done, and {pay} for it.",
-  "ask": "Ask about {about}",
+  "ask": "What's this about {about}?",
   "hint_head": "Even {head} has asked, and got no further.",
   "trace_prompt": "[@interact] Look at {thing}",
   "trace_sub": "By {place}",

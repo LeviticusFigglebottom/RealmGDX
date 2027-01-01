@@ -37,7 +37,7 @@ const MAX_PANEL_H := 360.0
 const MAX_PANEL_H_FRAC := 0.42
 const CHOICE_COL_W := 330.0
 const CHOICE_PAIR_W := 262.0         # each of the two columns a long list is set in
-const ONE_COLUMN_MAX := 5            # more choices than this go on in a second column (a panel under a face only)
+const ONE_COLUMN_MAX := 5            # more choices than this go on in a second column when they do not fit in one (a panel under a face only)
 const CHOICE_GAP := 18.0
 const SCROLLBAR_W := 12.0
 const SPEECH_W := 480.0              # a line of speech is about this long, du
@@ -435,7 +435,11 @@ func _fit() -> void:
 
 	# The choices take the width of their words; the rest is the speech's, and no more than the speech needs.
 	var btns := choice_buttons()
-	_choices.columns = 2 if sits_low and btns.size() > ONE_COLUMN_MAX else 1
+	_choices.columns = 1
+	if sits_low and btns.size() > ONE_COLUMN_MAX:
+		_fit_choices(btns, choice_fs, CHOICE_COL_W * minf(ts, 1.3), floorf(max_inner * 0.4))
+		if planted_two_columns or _choices.get_minimum_size().y > _list_room(vs, pad.y, ts, float(body_fs) * 1.3):
+			_choices.columns = 2
 	var choice_w := 0.0
 	if not btns.is_empty():
 		var col_w := _fit_choices(btns, choice_fs, (CHOICE_COL_W if _choices.columns == 1 else CHOICE_PAIR_W) * minf(ts, 1.3), floorf(max_inner * (0.4 if _choices.columns == 1 else 0.29)))
@@ -460,7 +464,7 @@ func _fit() -> void:
 	var w: float = inner_w + pad.x
 
 	var bottom_gap: float = float(Metrics.SAFE) if sits_low else maxf(maxf(Metrics.SAFE, bottom_px), vs.y - dreg.end.y)
-	var max_h: float = minf(MAX_PANEL_H * maxf(1.0, ts), minf(vs.y * MAX_PANEL_H_FRAC, vs.y - bottom_gap - Metrics.SAFE))
+	var max_h: float = _most_h(vs, ts, bottom_gap)
 	if not sits_low:
 		max_h = maxf(max_h, _portrait.custom_minimum_size.y + pad.y)
 	var one_line: float = float(body_fs) * 1.3
@@ -528,6 +532,21 @@ func _fit_choices(btns: Array[Button], fs: int, cap: float, most: float) -> floa
 			b3.size.x = w
 		b3.custom_minimum_size = Vector2(w, ceilf(font.get_multiline_string_size(b3.text, HORIZONTAL_ALIGNMENT_LEFT, w - margins.x - 2.0, fs).y + margins.y))
 	return w
+
+
+static var planted_two_columns := false      # tests only: six short questions side by side again
+
+
+static func _most_h(vs: Vector2, ts: float, bottom_gap: float) -> float:
+	return minf(MAX_PANEL_H * maxf(1.0, ts), minf(vs.y * MAX_PANEL_H_FRAC, vs.y - bottom_gap - Metrics.SAFE))
+
+
+## How high the list may stand in a low panel: its whole height without the frame, the name and the line under it.
+func _list_room(vs: Vector2, pad_y: float, ts: float, one_line: float) -> float:
+	_text_scroll.custom_minimum_size.y = one_line
+	_choice_scroll.custom_minimum_size.y = one_line
+	_more.visible = false
+	return _most_h(vs, ts, float(Metrics.SAFE)) - pad_y - (_column.get_combined_minimum_size().y - one_line)
 
 
 static var planted_unlaid_rows := false      # tests only: as it was, in the talk after a farewell

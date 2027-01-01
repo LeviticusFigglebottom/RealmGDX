@@ -2,6 +2,20 @@
  "id": "wilkin_marta_neighbour",
  "who": "marta_quillfeather",
  "owner": "wilkin",
+ "put_by": [
+  {
+   "when": [
+    "heard == true"
+   ],
+   "say": "About your boy."
+  },
+  {
+   "when": [
+    "heard == false"
+   ],
+   "say": "About Wilkin."
+  }
+ ],
  "nodes": {
   "start": {
    "says": [

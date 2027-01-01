@@ -359,6 +359,12 @@ func _heard() -> void:
 	HamletBook.planted_all_know = false
 	_gate("HB10", not before and old and HamletBook.heard_of({"state": "asked", "marks": []}) and HamletBook.heard_of({"state": "seen", "marks": ["met_smith"]}),
 		"others are asked about a matter only once he has heard of it; planted: at once", str([before, old]))
+	var rich := {"state": "seen", "marks": ["rich"]}
+	var knows := HamletBook.heard_of(rich)
+	HamletBook.planted_wealth_tells = true
+	var knew := HamletBook.heard_of(rich)
+	HamletBook.planted_wealth_tells = false
+	_gate("HB10", not knows and knew, "that a village is rich tells him nothing of its matter; planted: it does", str([knows, knew]))
 
 
 func _planted(d: Dictionary, props: Array) -> void:

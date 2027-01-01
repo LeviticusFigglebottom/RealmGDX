@@ -89,6 +89,7 @@ func choose(npc: int, choice: String) -> Dictionary:
 	if sc == null or key == "":
 		return {}
 	if choice == "farewell" and (npc < 0 or sc.running(_slot(), key) != ""):
+		sc.put_by(_slot(), key)
 		return {"npc": npc, "player": _pid(), "speaker": _name(npc), "lines": [], "menu": [], "closed": true, "outcome": ""}
 	if not choice.begins_with(TalkScenes.PREFIX):
 		return {}

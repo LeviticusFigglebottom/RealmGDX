@@ -16,6 +16,7 @@ extends SceneTree
 ##   TS12 who walks by, or is on the stair, is called and let pass; who stands before her has the talk; planted: torn from his way
 ##   TS13 two stories want him through the same person: one is heard in a visit, the other when he comes again; planted: both at once
 ##   TS14 "later" ends the scene also when its story does nothing for it: the next talk is the usual one; planted: the same page for good
+##   TS15 left with a goodbye, a scene with words for it is one row of the usual page; planted: it has the page till he answers
 ##   TS10 a guard's arrest goes before any scene
 ##   godot --headless --path game --script res://tests/people_p4/test_talk_scenes.gd
 
@@ -94,6 +95,7 @@ func _run() -> void:
 	_saves()
 	_passing()
 	_one_a_visit()
+	_put_by()
 	_put_off_for_good()
 	if OS.get_cmdline_user_args().has("part=words"):
 		quit(1 if _failed > 0 else 0)
@@ -267,6 +269,39 @@ func _passing() -> void:
 			got.append(h.opened > 0)
 	TalkFirst.planted_in_passing = false
 	_ok("TS12", got == [false, false, true, true, true, true], "called in passing or on the stair he is let go his way; standing before her the talk opens; planted: torn from his way", got)
+
+
+## TS15. [the next talk is the usual one, its one row opens the scene again, goodbye puts it by again, it is so after a load; over, no row]
+func _put_by() -> void:
+	var got: Array = []
+	for planted: bool in [false, true]:
+		TalkScenes.planted_holds_page = planted
+		var ts := TalkScenes.new()
+		var o := Owner.new()
+		ts.own("example", o)
+		o.facts["knows"] = false
+		ts.add_doc(_doc([{"id": "no", "say": "It isn't my business.", "ends": true}], {"id": "waits", "who": "caller", "owner": "example", "starts_when": ["asked_for_help"],
+			"put_by": [{"when": ["knows == true"], "say": "About your boy."}, {"when": ["knows == false"], "say": "You took me for somebody."}]}))
+		var all: Array = [_ids(ts.open(0, "caller", 5, 1, "Edda"))]
+		ts.put_by(0, "caller")
+		var usual := ts.open(0, "caller", 5, 1, "Edda").is_empty()
+		var row: Array = ts.dress(0, "caller", {"menu": [{"id": "flagon:room", "label": "A bed."}]})["menu"]
+		o.facts["knows"] = true
+		var ts2 := TalkScenes.new()
+		ts2.own("example", o)
+		ts2.add_doc(ts.doc("waits"))
+		ts2.from_dict(0, JSON.parse_string(JSON.stringify(ts.to_dict(0))))
+		var later := ts2.kept(0, "caller").map(func(r: Dictionary) -> String: return String(r["label"]))
+		var back := _ids(ts2.choose(0, "caller", 5, 1, "Edda", TalkScenes.KEPT + "waits"))
+		ts2.put_by(0, "caller")
+		var again := ts2.kept(0, "caller").size()
+		ts2.choose(0, "caller", 5, 1, "Edda", TalkScenes.KEPT + "waits")
+		ts2.choose(0, "caller", 5, 1, "Edda", "scene:row:no")
+		all.append_array([usual, row.map(func(r: Dictionary) -> String: return String(r["label"])), later, back, again, ts2.kept(0, "caller").size()])
+		got.append(all)
+	TalkScenes.planted_holds_page = false
+	_ok("TS15", got[0] == [["no", "farewell"], true, ["You took me for somebody.", "A bed."], ["About your boy."], ["no", "farewell"], 1, 0] and got[1][1] == false,
+		"left with a goodbye, the next talk is the usual one with the matter as one row; planted: the matter has the page", got)
 
 
 ## TS14. [the scene is over, it does not open again, one with a word why he cannot goes on]

@@ -598,6 +598,19 @@ func _subjects() -> void:
 	var btns := p2.choice_buttons()
 	var list: Control = p2.get(&"_choices")
 	_ok("MU22", btns.size() == 5 and not more.visible, "five rows, two of them long, stand whole on the first page that is shown", [btns.size(), more.visible, list.size, (p2.get(&"_choice_scroll") as Control).size])
+	var cols: Array = []
+	for plant: bool in [false, true]:             # six short questions: one under the other, as they fit
+		DialoguePanel.planted_two_columns = plant
+		p2.show_response({"npc": 5, "player": p2.player_id, "speaker": "Orin", "lines": [{"who": 5, "text": "Ask, then."}], "menu": ["What's the news?", "Is there any work?", "How do I find the smith?", "Who is Wilkin?", "What's this town like?"].map(
+			func(s: String) -> Dictionary: return {"id": s, "label": s}) + [{"id": "farewell", "label": "Goodbye."}]})
+		for _i in 4:
+			await process_frame
+		cols.append([p2.choice_buttons().size(), (p2.get(&"_choices") as Control).get(&"columns"), more.visible])
+	DialoguePanel.planted_two_columns = false
+	_ok("MU22", cols == [[6, 1, false], [6, 2, false]], "six questions that fit stand in one column; planted: two", cols)
+	p2.show_response({"npc": 5, "player": p2.player_id, "speaker": "Orin", "lines": [{"who": 5, "text": "Not a day ago you walked off with my purse."}], "menu": [
+		{"id": "a", "label": "You wanted something of me."}, {"id": "b", "label": "Pay him to forget what you took from him (59 coppers) [even: it's a good deal of money]"},
+		{"id": "c", "label": "Make him afraid to speak of what you took from him [even: he isn't easily frightened]"}, {"id": "d", "label": "I have some questions."}, {"id": "farewell", "label": "Goodbye."}]})
 	p2.text_scale = 1.75                         # the largest letters: longer than its column, and the keys reach every row
 	p2.call(&"_fit")
 	for _i in 4:

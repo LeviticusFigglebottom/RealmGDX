@@ -161,6 +161,15 @@ func _silence() -> void:
 			talk.close()
 			continue
 		seen = true
+		var tm := TalkMenu.register(v.session)            # (and had they a wish besides, what he has to keep quiet stands above it)
+		var now: Dictionary = (tm._now[slot] as Dictionary).duplicate(true)
+		now["offers"] = [{"id": "hook:ask", "label": "What do you need?"}] + (now["offers"] as Array)
+		var tops: Array = []
+		for plant: bool in [false, true]:
+			TalkMenu.planted_wants_first = plant
+			tops.append(String(tm._rows(talk.menu_ctx(), now, now["offers"])[0]["id"]))
+		TalkMenu.planted_wants_first = false
+		_ok("TS7", String(tops[0]).begins_with("attitude:") and tops[1] == "hook:ask", "what he has to keep quiet stands above what they want of him; planted: below", tops)
 		TalkStakes.planted = "word"
 		talk.choose("menu:back")
 		talk.close()
