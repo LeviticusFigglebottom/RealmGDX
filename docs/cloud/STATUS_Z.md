@@ -20,7 +20,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
 **What my green rows do not prove (lead and QUESTS, 1 January).** The shared harness begins with the OLD Flagon, a room behind its door. In the player's new hall I have run only first_evening_hall, evening_by_mouse, to_the_crag, flagon_own_hall, flagon_upper and killing_in_the_hall. Everything else below that enters the Flagon, **the first evening by keys (15 of 15) and N's whole evening among it, was played in the old rooms.** The same holds for batch 11's rows.
 
-### OPEN: `claude/cloud-z-p4` 57b938acb7e063c98316104aa9ceb03c9dade288
+### OPEN: `claude/cloud-z-p4` c1b8b455dd4e5dd9680ffeb65f28788ef008a867
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
@@ -56,6 +56,8 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 | PERF 79f28370b8, picked singly, READY 01:36 UTC (with it all of 08742dcd7b is in) | straight at a wall he no longer tries every step anew | lints, op_lint 0; wall_step, stairs_walked, step_slopes in the next round |
 | PERF `prod-perf-card-p4` fd582e65f4, its five commits picked, READY 01:56 UTC | a new journey's years of weather are reckoned once; the card moves meanwhile | lints, op_lint 0; weather_turns and deed_frame in the next round |
 | DB `cloud-db-one-fall` 4e5ff607a4, READY 02:15 UTC (with 5ed7ad8530, tests) | a lord's fall is told once | lints, op_lint 0; bosses_unit and bosses_e2e in the next round |
+| **INTERFACE `prod-interface-build` 5ee154bc6b, READY** | one window to buy and sell (at the smith), the task card, the hurt hint, one event one notice, title and Close always in sight | signal_fit green for the first time, op_lint 0. **Red: input_lint, 6 raw mouse buttons (INTERFACE has it).** Clashes and how they were settled: INBOX_INTERFACE 03:38 |
+| WEAPONS `prod-weapons-gear-gjoin` b12018ef44, READY, by the lead's decision | what he has put away stays on his back and hip | lints; its seven suites on the join are at the gate; `table_gear_on_back` has 53 known red rows, by its own letter |
 
 **The whole tools list on 0862f1dd91: 116 of 118.** Red: signal_fit (two lines of QUESTS that ask for INTERFACE's task card, not in yet; in play the old pop-up stands in) and op_lint (open operators where a worker builds the barrow's halls, a real risk of a crash: **cured by me** in fd4e5e7851 and e46aa67d65, op_lint 0 on the tip).
 
@@ -64,7 +66,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
 **The tools list on 9581ef603f: 117 of 118.** Red: mod_lint, `composer.json` and `ideas.json` have no registry row; DB has the rows on its tip (8b5d63845c), they come with its READY.
 Mine: `watch.json` and `light.json` stood twice in the registry (git did not clash): once now. PS6 of place_shortcuts mended.
-**Waiting** (INTERFACE and PEOPLE are asked to merge the tip into their branches first, for they meet it in 13 and 5 files): MQ `cloud-mq-p4b`, QUESTS' cure of the old card, AU's `cloud-au-p4-rider` fd4aa5db02 (for its gate), INTERFACE's task card and trade window (`prod-interface-p4` or `-build`, asked), X's beginners in their prime `cloud-x-prime-p4` (the lead's yes, at X's READY), PEOPLE's pieces 2 and 3 (scenes, menu), the king (DUNGEONS), the rider (MOTION), NATURE's old dens; DB's newer commits at its READY. CT's insides only at the lead's word.
+**Waiting** (INTERFACE and PEOPLE are asked to merge the tip into their branches first, for they meet it in 13 and 5 files): MQ `cloud-mq-p4b`, QUESTS' cure of the old card, AU's `cloud-au-p4-rider` fd4aa5db02 (for its gate),  X's beginners in their prime `cloud-x-prime-p4` (the lead's yes, at X's READY), PEOPLE's pieces 2 and 3 (scenes, menu), the king (DUNGEONS), the rider (MOTION), NATURE's old dens; DB's newer commits at its READY. CT's insides only at the lead's word.
 **For batch 13 or 14, not here:** W `cloud-w-stall-join` 6be0ebf871, READY 20:50 UTC; PR `cloud-pr-b13-on11` 1f4508ceab (moves `chronicle/`); CREATURES `prod-creatures-b13` 5256f41926; SK `cloud-sk-magic12` 9a9e4dfb5c, READY; N `cloud-n-b12-p4` 31df47985e, and on it `cloud-n-heirs` cb05315a3f and `cloud-n-daylight` 0ae7a4a8d9, READY; U `cloud-u-standard` 6eac9c3018, READY; WE `cloud-we-between-join` 00af141f8e, READY (batch 13); SLOPES `prod-slopes-falls` at 6f1a22d4ae, READY (no later sha); U `cloud-u-killing` 237c6a6a77, READY (U advises the build after; the lead's word).
 **What I take: a sha with the word READY.** Order when they come: INTERFACE (`prod-pointer`, not T's beside it), DUNGEONS' king, N, PEOPLE, WEAPONS, MOTION, CREATURES, ROOMS, QUESTS, MQ, AU, T. Tried together at 18:55 UTC: only small clashes (written to the five it concerns). X's rooms, stall and join14 are held as W asks (they carry baae5cedf1).
 
