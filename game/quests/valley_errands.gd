@@ -695,6 +695,8 @@ func dead_end(st: Dictionary, r: Dictionary) -> String:
 
 ## The errand resident `key` would ask of `slot` now, {} when none.
 func asks(slot: int, key: String) -> Dictionary:
+	if OrientationLine.holds(session, slot):
+		return {}                                        # one worry at a time (OrientationLine.holds_others)
 	var open := 0
 	var out := {}
 	for r: Dictionary in asked_rows():

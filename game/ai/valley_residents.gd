@@ -1103,13 +1103,25 @@ func back_to_day(a: Agent) -> void:
 
 
 func _look_person(a: Agent) -> Dictionary:
-	var lk: Dictionary = a.person.get("look", {}) as Dictionary
-	var gen := int(a.person.get("gen", 0))
+	return look_of(a.person, world_seed, culture)
+
+
+## Who `key` of the town is to look at, for whoever draws them in another place (Ser Aldric at his drill): the same person everywhere.
+static func look_person(key: String, p_seed: int, p_culture: StringName) -> Dictionary:
+	for p: Dictionary in AiData.load_doc("belorgard_residents").get("residents", []):
+		if String(p["key"]) == key:
+			return look_of(p, p_seed, p_culture)
+	return {}
+
+
+static func look_of(person: Dictionary, p_seed: int, p_culture: StringName) -> Dictionary:
+	var lk: Dictionary = person.get("look", {}) as Dictionary
+	var gen := int(person.get("gen", 0))
 	return {
-		named = a.key if gen < 2 else "",            # an heir has a face of their own (TownLives.dress)
-		person_seed = world_seed * 7919 + (a.eid & 0xFFFFFF) + (gen >> 1) * 104729,
-		lineage_seed = (AiData.key_id(String(a.person.get("home", ""))) & 0xFFFF) + 1,
-		culture = culture,
+		named = String(person["key"]) if gen < 2 else "",            # an heir has a face of their own (TownLives.dress)
+		person_seed = p_seed * 7919 + (AiData.key_id(String(person["key"])) & 0xFFFFFF) + (gen >> 1) * 104729,
+		lineage_seed = (AiData.key_id(String(person.get("home", ""))) & 0xFFFF) + 1,
+		culture = p_culture,
 		role = StringName(String(lk.get("role", "commoner"))),
 		wealth = StringName(String(lk.get("wealth", "common"))),
 		sex = StringName(String(lk.get("sex", "m"))),

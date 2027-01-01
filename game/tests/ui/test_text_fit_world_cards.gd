@@ -343,7 +343,11 @@ func _longest_card() -> void:
 
 func _road_choice() -> void:
 	var o := v.get_node_or_null(ValleyOrientation.NODE_NAME) as ValleyOrientation
-	for row: Array in [["TR1 road choice", o.road_offer()], ["TR1 way to begin", _json("res://quests/data/orientation.json")["offer_ways"]["sandbox"]]]:
+	var rows: Array = [["TR1 the arrival's card", o.way_offer()], ["TR1 way to begin", _json("res://quests/data/orientation.json")["offer_ways"]["sandbox"]]]
+	var l := o.line()
+	for para: String in ["yes", "aldric", "gorm", "tally", "tally_first", "met_first", "sent", "sergeant", "old_crag"]:      # what the first line tells him
+		rows.append(["TR1 told: " + para, {"title": l.say("wilkin.title"), "body": l.say("para." + para), "told": WilkinLine.words("go_on"), "told_hint": l.say("aim.aldric_night")}])
+	for row: Array in rows:
 		var offer: Dictionary = row[1]
 		if not h.ok(not offer.is_empty(), "%s: the journey has it to ask" % row[0]):
 			continue

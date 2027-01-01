@@ -71,18 +71,30 @@ func _journal(s: ValleySession) -> Dictionary:
 	return out
 
 
+## He takes whatever is open, week by week for twelve weeks at least, and sets out while one he has just taken is still open. The
+## places they are in. (He set out after twelve weeks whatever there was; in the histories of today all twelve of his quests had
+## ended by then, and the row asked about none that ends while he is gone.)
+func _take(s: ValleySession) -> Dictionary:
+	var places := {}
+	for week in 40:
+		s.sync_all()
+		for q: Dictionary in s.quest_director.get_quests_by_state("active"):
+			if s.quest_log.accept_quest(0, q, int(s.chronicle.call(&"get_tick"))):
+				places[int(q.get("settlement_id", 0))] = true
+		if week >= 11 and not s.quest_log.get_entries(0, "active").is_empty():
+			print("    he sets out after %d weeks, %d of his quests open" % [week + 1, s.quest_log.get_entries(0, "active").size()])
+			break
+		s.chronicle.call(&"run_to_tick", int(s.chronicle.call(&"get_tick")) + 7 * 1440)
+	s.sync_all()
+	return places
+
+
 func _journey(days: int) -> void:
 	var full := _boot()
 	var gone := _boot()
 	var places := {}
 	for s: ValleySession in [full, gone]:
-		for week in 12:          # he takes whatever is open, for twelve weeks
-			s.sync_all()
-			for q: Dictionary in s.quest_director.get_quests_by_state("active"):
-				if s.quest_log.accept_quest(0, q, int(s.chronicle.call(&"get_tick"))):
-					places[int(q.get("settlement_id", 0))] = true
-			s.chronicle.call(&"run_to_tick", int(s.chronicle.call(&"get_tick")) + 7 * 1440)
-		s.sync_all()
+		places.merge(_take(s))
 	# Closed before he goes: these stay word for word as they are. (A full sync words them again from today's world: a caravan
 	# long gone changes its two towns about.)
 	var shut_before := {}

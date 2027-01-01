@@ -753,6 +753,7 @@ func _ready() -> void:
 	ValleyLordWorks.of(self)  # W lord play: a decree's results in the town (tax notice and stall prices, levy, wall works)
 	_rt_mark(&"economy_binding")  # P1 perf: _ready phases
 	FlagonDoor.of(self).after_world_ready()  # WS2: the valley's OPENING tie; back out of the Flagon's door
+	(load("res://world/dungeons/db/howe_light.gd") as GDScript).call(&"of", self)     # the light on the hill, for whoever pays for its oil
 	ValleyArrival.of(self).after_world_ready()  # prod-first-look: a new journey's first frame
 	_rt_mark(&"flagon_door_opening")  # P1 perf: _ready phases
 	apply_live_weather_to_scene()
@@ -768,6 +769,7 @@ func _ready() -> void:
 	_ready_done = true
 	_say_packs_off()
 	_warm_spell_looks()
+	(load("res://scenes/valley/first_looks.gd") as GDScript).call(&"put", self)      # what can appear suddenly, met behind the card
 	if _sweep_mode:
 		_run_test_sweep.call_deferred()
 	else:
@@ -1937,6 +1939,28 @@ func _plan_defeat() -> void:
 	_down_info = {}
 	if session != null and session.game_session != null:
 		session.game_session.before_save = _settle_in_save
+	_pages_fall_with_him()
+
+
+## Struck down, he drops what he had open: a shop's boards or a map used to stand over his fall, and still be there, with
+## his keys and his pointer, when he had come to himself.
+func _pages_fall_with_him() -> void:
+	if _exchange_open():
+		(valley_gear.get(&"_exchange") as ExchangeWindow).close()
+	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
+	_close_wilderness_site_if_open()
+	if hud != null and hud.is_any_overlay_open():
+		hud.close_all_overlays()
+	if hud_orchestrator != null:
+		hud_orchestrator.close_screens()
+		if hud_orchestrator.is_codex_open():
+			hud_orchestrator.close_codex()
+		if hud_orchestrator.is_notice_board_open():
+			hud_orchestrator.close_notice_board()
+		if hud_orchestrator.is_atlas_open():
+			hud_orchestrator.close_atlas()
+	sync_modal_input_state(true)
 
 
 var _in_save := false                    # a save is being taken: what the fall brings asks for none of its own
@@ -2268,6 +2292,8 @@ func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
 func _lord_fighting() -> DbBossLive:
 	var slot := site_dungeon_slot_here()
 	var boss: Variant = world.site_dungeons.state(slot).get("boss", null) if slot >= 0 else null
+	if boss == null and _in_dungeon and world.barrow != null:       # the barrow's king has the floor in his hall as any other
+		boss = world.barrow.boss_live()
 	if not boss is DbBossLive or not (boss as DbBossLive).engaged or (boss as DbBossLive).finished:
 		return null
 	return boss as DbBossLive if bool((boss as DbBossLive).boss_rec().get("alive", false)) else null      # (once he lies there, what he kept is told)
@@ -2579,26 +2605,11 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 	if aim_hud != null and is_instance_valid(aim_hud):
 		aim_hud.set_suppressed(any_modal or (hud_orchestrator != null and hud_orchestrator.is_hud_suppressed()))
 
-	# The cursor: one reason per open modal, held on the slot's MouseCaptureOwner. It is the only thing
-	# that writes the OS cursor; `recapture_mouse` is kept for callers and no longer needed (closing the
-	# last modal recaptures by itself).
+	# The cursor is free for whoever holds the keys above, and for any window that shows: its owner sees to it
+	# (MouseCaptureOwner), and no page is named for it here. `recapture_mouse` is kept for callers and no longer needed.
 	var mo := MouseCaptureOwner.of(self, local_slot)
 	if mo != null:
 		mo.os_writes_enabled = not is_automated_mode()
-		mo.set_reason(&"pause", self, pause_open)
-		mo.set_reason(&"exchange", self, exchange_open)
-		mo.set_reason(&"valley_overlay", self, valley_overlay_open)
-		mo.set_reason(&"station", self, station_open)
-		mo.set_reason(&"road_encounter", self, encounter_open)
-		mo.set_reason(&"wilderness_site", self, wild_open)
-		mo.set_reason(&"photo", self, photo_open)
-		mo.set_reason(&"codex", self, codex_open)
-		mo.set_reason(&"notice_board", self, notice_open)
-		mo.set_reason(&"atlas", self, atlas_open)
-		mo.set_reason(&"screen", self, hud_orchestrator != null and hud_orchestrator.is_screens_open())
-		mo.set_reason(&"console", self, hud_orchestrator != null and hud_orchestrator.is_dev_console_open())
-		mo.set_reason(&"dialogue", self, talk_open)
-		mo.set_reason(&"road_choice", self, choice_open)
 
 
 func _close_activity_station_if_open() -> void:
@@ -3599,8 +3610,10 @@ func action_rest_tavern() -> Dictionary:
 			hud.show_toast(fighting)
 		return {"ok": false, "error": "fight"}
 	var rests_before := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
-	session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
-	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
+	var hall := FlagonHall.of(self)
+	if not (hall.has_rooms() and hall.has_key()):               # Marta gave him the key before: the night is paid for
+		session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1, quiet = hall.has_rooms()})
+	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8, inn_id = &"sunken_flagon"})
 	session.surfaces.flush()
 	var rests_after := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	if rests_after <= rests_before:  # cloud X: no room was paid for, so no night passed; say so instead of a sleep
@@ -3613,10 +3626,11 @@ func action_rest_tavern() -> Dictionary:
 
 
 func _wake_at_tavern(rests_before: int, out: Dictionary) -> void:
+	FlagonHall.of(self).wake_in_his_room()
 	ValleyNeeds.of(self).after_sleep(local_slot, rests_before)  # lane N needs: the night drained as sleep, then rested
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
-		var bed := RealmLawLife.bed_line(self)   # cloud U laws: guest right, by name
+		var bed := RealmLawLife.bed_line(self) if not FlagonHall.of(self).has_rooms() else ""   # cloud U laws: guest right, by name
 		hud.show_toast(ScreenWords.w("valley.living.you_take_a_room_for_the_night") + (" " + bed if bed != "" else ""))
 	out.merge(request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, ScreenWords.w("valley.living.tavern_rest", {"session": session.settlement_name()}), true))
 
@@ -3980,7 +3994,16 @@ func _cands_offered(out: Array) -> Array:
 	if ThemeTown.on():                               # B5: a theme with a town of its own names what is offered in it
 		out = out.filter(func(c: Dictionary) -> bool: return ThemeTown.offers(String(c["id"])) \
 			and not (tsites != null and String(c["kind"]) == "talk" and tsites.keeps(String(c.get("key", "")))))
+	if not planted_bout_first and out.any(_has_to_say):      # Ser Aldric in his yard: first what he has to say, then a bout
+		out = out.filter(func(c: Dictionary) -> bool: return String(c["id"]) != "combat:duelist_ser_aldric")
 	return out
+
+
+static var planted_bout_first := false     # tests: the bout goes before his words
+
+
+func _has_to_say(c: Dictionary) -> bool:
+	return String(c["kind"]) == "talk" and String(c.get("key", "")) == OrientationLine.ALDRIC and TalkScenes.of(session) != null and TalkScenes.of(session).speaks(local_slot, OrientationLine.ALDRIC)
 
 
 ## What E would do is worked out afresh once a day (the first asking after a midnight takes some 60 ms, the next 1):
@@ -5051,7 +5074,7 @@ const STAFF_BLOW_HALF_ARC_COS := 0.7071
 
 ## Whether the lesson on the straw men is open (CombatEncounters.pupil_fn).
 func _at_the_straw() -> bool:
-	return ValleyOrientation.of(self).step_now() == "straw"
+	return ValleyOrientation.of(self).at_the_straw()
 
 
 func staff_blow_wanted(heavy: bool) -> bool:
@@ -6557,7 +6580,7 @@ func _on_spar_completed(spar_info: Dictionary) -> void:
 	var how := String(spar_info.get("result", "player_victory"))
 	if how != "player_victory":
 		_bout_lost = how == "hero_down"
-		if hud != null:
+		if hud != null and how != "lesson":           # his own words end that one
 			hud.show_toast({"hero_down": ScreenWords.w("valley.living.ser_aldric_steps_back_and"),
 				"time": ScreenWords.w("valley.living.ser_aldric_lowers_his_blade"),
 				"left": ScreenWords.w("valley.living.ser_aldric_lets_you_go_another")}.get(how, ""))

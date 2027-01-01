@@ -4,7 +4,7 @@ extends SceneTree
 ##   LH2  his fight is the event there (DbBossBook.card), and the place holds to the rules of every other (SiteDungeonLint)
 ##   LH7  each of the ten is built and gone through in its voxels to him (test_site_dungeon_play)
 ##   LH3  journeys of the countries 0 to 2: nobody is called, every place comes out as it did (their digests with and without the rule)
-##   LH4  in country 3 every other place comes out as in country 2, the measures of the halls apart (but for one laid out by hand that had to make room for him and moved)
+##   LH4  in country 3 every other place comes out as in country 2, the measures of the halls apart (but for one laid out by hand that had to make room for him and moved, and the one composed place SiteMade lays there)
 ##   LH8  every other lord of a new journey has a hall as high as his blow (test_lord_roofs measures it in the voxels)
 ##   LH9  every new journey holds the great dragon: a roost made for her, her own body in it, a village near
 ##   LH10 who lives in water has some in his hall, in its voxels
@@ -136,8 +136,14 @@ func _run() -> void:
 		LordHalls.planted_low = true                     # (but for the measures of the halls)
 		var bare := roster(w, 3)
 		LordHalls.planted_low = false
+		var made := 0
 		for id: String in was.plans_by_site_id:
 			if gave_way != "" and String((now.plans_by_site_id[id] as Dictionary).get("preset", "")) == gave_way:
+				continue
+			if String((bare.plans_by_site_id[id] as Dictionary).get("preset", "")).begins_with("made_"):      # DUNGEONS' composed barrow stands there from country 3 on
+				made += 1
+				if made > 1:
+					moved.append("seed %d %s made twice" % [w, id])
 				continue
 			if not ids.has(id) and String((bare.plans_by_site_id[id] as Dictionary).kind) != LordHalls.HERS and String((was.plans_by_site_id[id] as Dictionary).digest) != String((bare.plans_by_site_id[id] as Dictionary).digest):
 				moved.append("seed %d %s" % [w, id])

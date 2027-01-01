@@ -311,6 +311,9 @@ func feed_gate(item: Dictionary) -> int:
 	var seq := int(item.get("seq", 0))
 	if not ThemeTown.offers("notice:" + kind):
 		return NoticeBarT.GATE_DROP
+	if not urgent and kind == "news" and OneVoice.held(host):      # word of people and towns he has never heard of: the board has it
+		dropped += 1
+		return NoticeBarT.GATE_DROP
 	if urgent or may_show(text, kind):
 		waiting.erase(seq)
 		note_shown(text, "" if urgent else kind)
@@ -339,7 +342,7 @@ var met := {}                     # system -> played minute it was first offered
 const STILL_MPS := 0.3            # slower than this he stands
 var _still_at := Vector2.INF
 var _still_s := 0.0
-var shown_round := false          # he asked to be shown the valley (ValleyOrientation.choose "begin")
+var shown_round := false          # he began as a newcomer (ValleyOrientation._apply_journey_road)
 
 
 ## Only the first hour of a player being shown the valley is paced; one who set the road aside goes his own way.
@@ -598,7 +601,7 @@ func goal() -> String:
 		# A merchant has work of his own (cloud PR): his shop, not the notice board.
 		var vl := ValleyLife.of(host)
 		var shop := TownOwn.start_shop(vl.provider("townlife"), host) if vl != null else {}
-		g = UiPanelModel.shared_strings().tr_key("hud.goal.shop", {"shop": String(shop["name"])}) if not shop.is_empty() else String(FreeGoal.read(host)["words"])
+		g = UiPanelModel.shared_strings().tr_key("hud.goal.shop", {"shop": String(shop["name"])}) if not shop.is_empty() else ("" if o != null and not o.takeover_info().is_empty() else String(FreeGoal.read(host)["words"]))      # "find work" is a stranger's: whoever lives here has a life
 	return whole(g, int((_r("goal", {}) as Dictionary).get("max_chars", 96)))
 
 

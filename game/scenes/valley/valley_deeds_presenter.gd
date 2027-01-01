@@ -320,8 +320,8 @@ func stall_front_at(i: int, y: float) -> Vector3:
 	return Vector3(f.x, y, f.y)
 
 
-## What a shut stall says, by the hour: its keeper sleeps at night, drinks at the Flagon in the evening, opens at half
-## past seven, and is about the square at midday.
+## What a shut stall says, by the hour: its keeper sleeps at night, drinks at the Flagon in the evening, opens
+## at eight, and is about the square at midday.
 func closed_stall_line() -> String:
 	if ValleySiegeLook.stalls_shut(_session()):
 		return ValleySiegeLook.word("stall_shut")       # lane N item 26: packed away for the siege
@@ -356,7 +356,7 @@ static func stall_line_at(minute: int) -> String:
 	var h := posmod(minute, 1440) / 60.0
 	if h >= 22.0 or h < 6.0:
 		return ScreenWords.w("valley.deeds_presenter.the_stall_is_shuttered_and_its")
-	if h < 7.5:
+	if h < 8.0:                               # they set out at half past seven, and have the square to cross
 		return ScreenWords.w("valley.deeds_presenter.the_stall_is_still_shuttered")
 	if h >= 18.0:
 		return ScreenWords.w("valley.deeds_presenter.the_stall_is_shut_for_the_day")
@@ -1151,8 +1151,7 @@ func _after_chronicle_deed(ck: String) -> void:
 			ab.call(&"on_fire_event", &"ignite", g, player_slot)
 	if s != null and valley.has_method(&"_poll_active_notice_bar"):
 		valley.call(&"_poll_active_notice_bar", int(s.chronicle.call(&"get_tick")) * 1000)
-	if valley.has_method(&"_refresh_orchestrator_context"):
-		valley.call(&"_refresh_orchestrator_context")
+	_pages_due = true      # the pages and the HUD take the news on a tick to come, as after midnight: 0.15 s of it lay on the last blow of a fight
 	if s != null and valley.has_method(&"request_valley_autosave"):
 		valley.call(&"request_valley_autosave", AutosaveManager.TRIGGER_DEED_MAJOR, ScreenWords.w("valley.deeds_presenter.deed", {"ck": ck, "s": s.settlement_name()}), false)
 

@@ -5,6 +5,7 @@ extends "res://tools/visual_audit/ui_review.gd"
 ##         [res=1920x1080,1280x720] [text=1.5] [shots=hud,steps,map,country,opening,plates,indoors,riddle]   (country, opening: with REALM_REGION=1)
 ## Everything else is ui_review.gd's.
 
+const LineAt := preload("res://quests/tests/line_at.gd")
 const Book := preload("res://ui/map/place_book.gd")
 const Goal := preload("res://quests/quest_goal.gd")
 const RM := preload("res://ui/hud/riddle_memory.gd")
@@ -87,14 +88,13 @@ func _plates(v: LivingValley) -> void:
 ## Each step of the guided day from one place on the square, facing its goal, then with it at the side and behind.
 func _steps(v: LivingValley) -> void:
 	var l := ValleyOrientation.of(v).line()
-	for sid: String in OrientationLine.step_ids():
-		l._slots[0]["step"] = OrientationLine.step_index(sid) - 1
-		l._start_step(0, OrientationLine.step_index(sid))
-		var p := l.place_pos(String(OrientationLine.step_def(sid).get("place", "")))
+	var o := ValleyOrientation.of(v)
+	for sid: String in WilkinLine.STEPS:
+		LineAt.put(l, 0, sid, o)
+		var p := l.place_pos(String(WilkinLine.PLACE[sid]))
 		await _go(v, Vector2(-4, -14), Vector2(p.x, p.z), 1.5)
 		await _shoot("c2_%s" % sid, 4)
-	l._slots[0]["step"] = 0                       # the sign over the inn's door, from the green
-	l._start_step(0, 0)
+	LineAt.put(l, 0, "flagon", o)                 # the sign over the inn's door, from the green
 	await _go(v, Vector2(-20, -6), Vector2(-23, -20), 1.5)
 	await _shoot("c3_sign_at_the_door", 4)
 	await _aldric(v)
@@ -103,21 +103,18 @@ func _steps(v: LivingValley) -> void:
 ## What the card and the mark say at three hours of the first day: no room before dusk, the market shut, the straw men.
 func _morning(v: LivingValley) -> void:
 	var l := ValleyOrientation.of(v).line()
-	l._slots[0]["step"] = OrientationLine.step_index("rest")
-	l._start_step(0, OrientationLine.step_index("rest"))
+	LineAt.put(l, 0, "flagon", ValleyOrientation.of(v))
 	await _go(v, Vector2(-14, -12), Vector2(-23, -23), 2.5)
 	await _shoot("d1_rest_before_dusk", 4)
 	ValleyOrientation.sleep_until_morning(v)
 	await _seconds(3.0)
-	l._slots[0]["step"] = OrientationLine.step_index("errand")
-	l._start_step(0, OrientationLine.step_index("errand"))
+	LineAt.put(l, 0, "aldric", ValleyOrientation.of(v))
 	await _go(v, Vector2(-4, -8), Vector2(6.5, -22.5), 2.5)
-	await _shoot("d2_market_shut", 4)
-	l._slots[0]["step"] = OrientationLine.step_index("yard")
-	l._start_step(0, OrientationLine.step_index("yard"))
-	var fl := l.flavour(0)
+	await _shoot("d2_morning", 4)
+	LineAt.put(l, 0, "aldric", ValleyOrientation.of(v))
+	ValleyOrientation.of(v).take_course(true)
 	for k: String in ["guard", "parry", "light"]:
-		l._slots[0]["progress"][k] = int(OrientationLine.requirements("yard", fl)[k])
+		l.record(0, k, 99)
 	await _go(v, Vector2(38, 18), Vector2(34, 13.3), 2.5)
 	await _shoot("d3_heavy_on_the_straw_man", 4)
 
@@ -125,8 +122,7 @@ func _morning(v: LivingValley) -> void:
 ## Ser Aldric in his yard with the banner over him, from two sides.
 func _aldric(v: LivingValley) -> void:
 	var l := ValleyOrientation.of(v).line()
-	l._slots[0]["step"] = OrientationLine.step_index("yard")
-	l._start_step(0, OrientationLine.step_index("yard"))
+	LineAt.put(l, 0, "aldric", ValleyOrientation.of(v))
 	v.atmosphere_rig.set_hour(9.5, true)          # he keeps his yard in the forenoon only
 	await _seconds(3.0)
 	var al: Vector3 = v.combat_encounters.get_target_status(ValleyOrientation.DUELIST_ID)["pos"]

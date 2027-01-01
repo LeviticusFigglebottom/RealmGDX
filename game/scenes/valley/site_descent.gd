@@ -22,6 +22,10 @@ var _title := ""
 var _job := Callable()
 var _since := 0
 var _veil: CanvasLayer = null
+var _books := false                # what is written when a lord falls is still to be opened
+var _shown := 0                    # frames since the card was raised
+## Tests only: the books are opened in the frame he falls, as before.
+static var planted_books_late := false
 
 
 ## Runs `job` once slot `slot`'s level `level` (-1: as it stands) can be gone into without a wait.
@@ -32,7 +36,8 @@ static func go(host: Node, slot: int, level: int, title: String, job: Callable) 
 	var sd: ValleySiteDungeons = null
 	if w is ValleyWorld and slot > 0 and (w as ValleyWorld).prefetch_site_dungeon(slot):
 		sd = (w as ValleyWorld).site_dungeons
-	if sd == null or not host.is_inside_tree() or not sd.prefetch(slot, level) or sd.is_ready(slot, level):
+	var books := not _books_open(host, sd, slot, level)
+	if sd == null or not host.is_inside_tree() or not sd.prefetch(slot, level) or (sd.is_ready(slot, level) and not books):
 		job.call()
 		return
 	var d := SiteDescent.new()
@@ -42,8 +47,23 @@ static func go(host: Node, slot: int, level: int, title: String, job: Callable) 
 	d._level = level
 	d._title = title
 	d._job = job
-	d._since = Time.get_ticks_msec()
+	d._since = Time.get_ticks_msec() - (CARD_AFTER_MS if books else 0)      # (with the card at once: that one step is long)
+	d._books = books
 	host.add_child(d)
+
+
+## Behind the stair to a lord who still lives the world's books are opened, once in a journey's sitting: the codex and the roll of the slain lords
+## are made when somebody first asks for them, and that was the very frame in which he fell (1.0 s here alone, 1.8 to 1.9 s in play).
+static func _books_open(host: Node, sd: ValleySiteDungeons, slot: int, level: int) -> bool:
+	var se: Variant = host.get(&"session")
+	if planted_books_late or sd == null or not se is ValleySession or ((se as ValleySession).codex != null and (se as ValleySession).boss_sim != null):
+		return true
+	var site := sd.site_for_slot(slot)
+	var lord: Dictionary = ((site.get("plan", {}) as Dictionary).get("mission", {}) as Dictionary).get("boss", {})
+	if lord.is_empty() or int(lord.get("level", 0)) != maxi(level, 0):
+		return true
+	var save := SiteDungeonSave.of(se)
+	return save == null or int(save.site_state(String(site.site_id)).get("boss_slain", 0)) != 0 or save.boss_settled(String(site.site_id))
 
 
 static func is_waiting(host: Node) -> bool:
@@ -61,6 +81,16 @@ func _process(_dt: float) -> void:
 	sd.prefetch(_slot, _level)                    # still wanted (a pack that fell since asks for it afresh)
 	sd.advance(BUDGET_US)
 	if not sd.is_ready(_slot, _level):
+		return
+	if _books:
+		_shown += 1
+		if _shown <= 2:                            # (the card is drawn first)
+			return
+		_books = false
+		var se: Object = _host.get(&"session")
+		var who := int(_host.get(&"local_slot"))
+		se.call(&"ensure_codex", who)
+		se.call(&"ensure_boss_sim", who)
 		return
 	_job.call()
 	_finish()
