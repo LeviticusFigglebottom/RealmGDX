@@ -1,7 +1,7 @@
-# Result 0101_130145_dungeons-truth_gt3 (part, 4 to come, 15:56 UTC, by GT3)
+# Result 0101_130145_dungeons-truth_gt3 (part, 3 to come, 15:56 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 4de843922; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_every_script_loads, test_lord_roofs, test_lord_rooms, test_site_presets.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_every_script_loads, test_lord_roofs, test_lord_rooms.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the whole of this list, on 4de8439222**; test_mouth_walks stands on RES_0101_095459 (a3896c308b) and is not run again, as the request allows.
 
@@ -9,7 +9,15 @@
 **test_db_judge_live W5 RED:** all three of its lines are empty: in that den nothing is said at all. 322cd42e94 and 46bb3ddb15 already ask the row in another place; on those GT3 runs both suites next.
 test_site_deal and test_db_bosses_unit of this list run on the newer 3f15a77efc, and so does the table of places (RES_0101_132555_dungeons-moments4_gt3.md).
 
-6 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
+**test_site_presets:** see its one red row below.
+```
+  [FAIL] [P6a] eight real regions: at most one of each a world, only where it fits, the same twice, the region's own digest untouched -- ["world 1: made_bearers_fire_1 stands where it does not fit (barrow, tier 3)", "world 2: made_bearers_fire_1 stands where it does not fit (barrow, tier 3)", "world 3: made_bearers_fire_1 stands where it does not fit (barrow, tier 3)", "world 4: made_bearers_fire_1 stands where it does not fit (barrow, tier 1)"]
+  [FAIL] [P6d] twelve worlds dealt by the way from home: the tiers drawn, no strong place in the nearer half, no two together -- 4 strong; ["world 2: other tiers than were drawn", "world 4: other tiers than were drawn", "world 6: other tiers than were drawn", "world 9: other tiers than were drawn"]
+SUMMARY: 92/94 PASS, 2 FAIL, 326.7 s
+```
+The same row is red on 5c687ddab0 (RES_0101_131224). test_db_lord_sees and test_db_lord_sheets (--fights=8) GREEN.
+
+6 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -20,6 +28,7 @@ test_site_deal and test_db_bosses_unit of this list run on the newer 3f15a77efc,
 | test_howe_rumour | PASS | 50 | 3.5 | 2 |
 | test_site_composer | PASS | 284 | 4.0 | 1 |
 | test_site_made | PASS | 70 | 3.5 | 2 |
+| test_site_presets | **red** | 378 | 4.6 | 1 |
 | test_site_way_out | PASS | 223 | 3.8 | 2 |
 
 test_db_judge:
@@ -30,4 +39,11 @@ test_db_judge:
 test_db_judge_live:
 ```
   [FAIL] [W5] what stands in the moment's room is told once, there only, and nothing that does not happen -- ||
+```
+
+test_site_presets:
+```
+  [FAIL] [P6a] eight real regions: at most one of each a world, only where it fits, the same twice, the region's own digest untouched -- ["world 1: made_bearers_fire_1 stands where it does not fit (barrow, tier 3)", "world 2: made_bearers_fire_1 stands where it does not fit (barrow, tier 3)", "world 3: made_bearers_fire_1 stands where it does not fit (barrow, tier 3)", "world 4: made_bearers_fire_
+  [FAIL] [P6d] twelve worlds dealt by the way from home: the tiers drawn, no strong place in the nearer half, no two together -- 4 strong; ["world 2: other tiers than were drawn", "world 4: other tiers than were drawn", "world 6: other tiers than were drawn", "world 9: other tiers than were drawn"]
+SUMMARY: 92/94 PASS, 2 FAIL, 326.7 s
 ```
