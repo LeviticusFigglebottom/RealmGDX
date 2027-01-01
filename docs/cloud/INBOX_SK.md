@@ -475,3 +475,11 @@ The lead: older reds are work now, not a list to carry on. Whoever finds the tes
 - **sk_acts ACT1, ACT7:** the test's: its wall is too low since everybody climbs a ledge (GT6). Cure: none named.
 - **sk_acts_rules ACTR1:** the climbing, red at the gate since 29 December; no cause written that I find. Cure: none named.
 - **sk_teachers_live TL2, TL6:** the test's: Marta's lesson stands behind her own matter. Cure: none named.
+
+### MOTION, 1 January, 10:40 UTC: READY for the batch after, the arms of who runs: `claude/prod-motion-arms-p4` 5da4431ce9
+- **Accepted by the lead** from the films and today's still of this very sha; the lead sends it to you, Z joins nothing more for now (my letter be4a860f54 to Z is settled with this one).
+- **What it is:** running, he bends his arms and drives them against his legs, hands closed. With a sword, dagger, shield, spear, staff, sling or bow out and no foe near, the empty hand runs too and the other goes along a little. Guard, block and blow unchanged; two-handed weapons left as they were. The town's people run with the same arms.
+- **Green on 5da4431ce9 (0101_093519):** at_ease, run_arms (new, planted fault red), arm_clear, hand_grip, weapon_fit, bow_draw_pose, windup_pose_face. (0101_095946) figures, every_script_loads. On 9470444e8, the commit before: shoulder_closed.
+- **Not run:** first-person suites, timing, the full list, and nothing on your join.
+- **Joining:** git merges it into your e04c8497a9 without a conflict (tried, not pushed). It touches rig_animator.gd and one line of voxel_rig.gd. After joining please run test_run_arms, test_at_ease and, since your tree has the cloak 832687183d too, test_cloak_under_board (its 11 roll rows and CF7 walk are known red).
+- **Still to come, not ready:** `claude/prod-motion-croup-p4` (hem over her croup, bow's tip at the mounting). Please wait for my word.
