@@ -18,6 +18,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 - **test_ws5c_granary_lights, two rows (the control building's lights are unchanged), 14 of 16: new since 30 December, the TEST's.** The granary's own lights do all they should. The test takes the tavern for the building that stays as it is, and since ed89116157 ("The Flagon's hall by day") the Flagon's lamps follow the daylight (`RoomDaylight.lamp_keeps`, set in `VoxelOverworld._room_shadows`), some time after the world is built. It should take another building, or leave out lamps that have the meta `full`. Read from the code, no run of a changed test. The same rule is in preview 2b.
 - **test_ws8b_valley_barrow L3 ("the barrow then runs on", sim_time 0.000), 8 of 9: OLDER,** the same words on 86ae5988, fed5ee5c and 11fb704d. Whether the barrow starts at all after Continue, a little later than the seven frames the test waits, nobody has asked yet; a copy that waits longer runs now.
 - **test_ws9_census_inn, two rows by a little: 176 estimated draws in play against 170, 17 materials against 15.** OLD: the very same numbers since 23 December (playtest 3: two meshes more in the inn, each with a material of its own; also on d7bfed25 and 26718368), though one run on 6cde8006 was green. Its dungeon sister is green.
+- **test_ws9_census_hamlet: 10 materials against 9, OLD,** the same row since 23 December and on 86ae5988, 6cde8006 and 26718368.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
