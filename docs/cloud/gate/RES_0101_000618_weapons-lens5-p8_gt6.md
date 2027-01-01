@@ -1,11 +1,18 @@
-# Result 0101_000618_weapons-lens5-p8_gt6 (part, 3 to come, by GT6)
+# Result 0101_000618_weapons-lens5-p8_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-weapons-p8 @ a0fb322f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_room_lens_places, test_tight_camera, test_whole_or_gone, test_room_lens, test_actor_fade_and_stick, 00:09 UTC. **What is not named here is free.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_room_lens_places [--fixed-fps 60] | a0fb322f | **FAIL** rc=3 | 178 | 5.0 | 0 |
 | test_tight_camera | a0fb322f | pass | 102 | 3.5 | 0 |
 | test_whole_or_gone | a0fb322f | pass | 172 | 3.5 | 0 |
 
+**test_room_lens_places [--fixed-fps 60]** @ a0fb322f (rc=3, 178 s)
+```
+  [FAIL] RP4 :: cottage: in or behind a wall in 4 ticks 563 at -1.8/0.0/-1.8 arm 1.70 own 0.0 mix 0.0 R; 663 at -1.8/0.0/-3.6 arm 0.64 own 0.0 mix 0.0 R; 665 at -1.8/0.0/-3.6 arm 0.60 own 0.0 mix 0.0 R; 666 at -1.8/0.0/-3.6 arm 0.59 own 0.0 mix 0.0 R;  696 out at -1.8/0.0/-3.6 yaw 543 R arm 0.26 of 0.29 hips 0.00/0.00 own 1.0 mix 0.0, pitch -0.15 of -0.15, fov 62 of +17, belt 0.97 of 0.97 up, lens 1.51 up, 0.20 off
+  [FAIL] RP4 :: home: in or behind a wall in 14 ticks 63 at -0.2/0.0/0.8 arm 0.59 own 0.0 mix 0.0 R; 64 at -0.2/0.0/0.9 arm 0.63 own 0.0 mix 0.0 R; 240 at -2.7/0.5/1.3 arm 0.82 own 0.0 mix 0.0 R; 265 at -2.7/0.5/1.3 arm 0.89 own 0.0 mix 0.0 R; 333 at -2.7/0.5/1.3 arm 0.87 own 0.0 mix 0.0 R; 334 at -2.7/0.5/1.3 arm 0.86 own 0.0 mix 0.0 R; 336 at -2.7/0.5/1.3 arm 0.85 own 0.0 mix 0.0 R; 342 at -2.7/0.5/1.3 arm 0.82 own 0.0 mix 0.0 R; 346 at -2.7/0.5/1.3 arm 0.82 own 0.0 mix 0.0 R;  
+  [FAIL] RP4 :: flagon: in or behind a wall in 1 ticks 275 at 4.2/0.0/-5.1 arm 1.33 own 0.0 mix 0.0 R;  
+```
