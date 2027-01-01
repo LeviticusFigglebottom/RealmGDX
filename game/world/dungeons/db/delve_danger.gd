@@ -13,6 +13,13 @@ extends RefCounted
 ## Pure: no nodes, no session. Words from the theme (delve_text.json); core code holds no theme nouns.
 
 
+static var planted_mumbled := false        # tests: the warning last, after every sign, as it was
+
+
+static func _cap(s: String) -> String:
+	return s.left(1).to_upper() + s.substr(1)
+
+
 ## {band, ratio, threat, might, size, levels, rooms, bodies, signs: [String], size_line, danger_line, line, rumour,
 ## setting, setting_name}. `players` who go down together, `skill` the reader's best weapon skill level, `arm` how the weapon in his hand wounds.
 static func reading(plan: Dictionary, profile: Dictionary, players := 1, skill := 0, site_name := "", arm := "") -> Dictionary:
@@ -62,6 +69,8 @@ static func reading(plan: Dictionary, profile: Dictionary, players := 1, skill :
 	sig = sig.left(1).to_upper() + sig.substr(1)
 	var sid := String(profile.get("id", ""))
 	var line := DelveSettings.fill(String(T.get("prompt_reading", "{signs}: {size}; {danger}")), {signs = sig, size = size_line, danger = danger_line})
+	if band >= int(D.get("warns_from", 99)) and not planted_mumbled:      # far above him: that first, and little after it
+		line = DelveSettings.fill(String(T.get("prompt_warning", "{danger}. {sign}. {size}")), {danger = _cap(danger_line), sign = _cap(ds), size = _cap(size_line)})
 	if not bool(profile.get("is_default", true)):
 		line += " " + DelveSettings.fill(String(T.get("setting_word", "({name})")), {name = DelveSettings.name_of(sid)})
 	var rsize := SiteSize.label(plan)              # "an ice cavern, a delve" reads in a rumour; the mouth line is longer
