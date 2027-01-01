@@ -1,10 +1,12 @@
-# Result 0101_130145_dungeons-truth_gt3 (FINAL, 16:06 UTC, by GT3)
+# Result 0101_130145_dungeons-truth_gt3 (FINAL, 16:29 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ 4de843922; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**FINAL, 16:30 UTC.** RED on 4de8439222: db_judge J5 and db_judge_live W5 (both green on c7185ae589), site_presets P6a (known) and P6d, lord_rooms LM7. All else green, the loads too.
 
 **GT3 has the whole of this list, on 4de8439222**; test_mouth_walks stands on RES_0101_095459 (a3896c308b) and is not run again, as the request allows.
 
 **test_db_judge J5 RED, but not for a false line:** of 840 plans NONE tells of what does not stand there (the list of lies is empty). The row also wants more than a third of the plans (280) to name a piece of their room, and 192 do.
-**test_db_judge_live W5 RED:** all three of its lines are empty: in that den nothing is said at all. 322cd42e94 and 46bb3ddb15 already ask the row in another place; on those GT3 runs both suites next.
+**test_db_judge_live W5 RED:** all three of its lines are empty: in that den nothing is said at all. 322cd42e94 and 46bb3ddb15 already ask the row in another place;
 test_site_deal and test_db_bosses_unit of this list run on the newer 3f15a77efc, and so does the table of places (RES_0101_132555_dungeons-moments4_gt3.md).
 
 **test_site_presets:** RED in two rows, P6a and P6d, 92 of 94.
@@ -15,7 +17,7 @@ SUMMARY: 92/94 PASS, 2 FAIL, 326.7 s
 ```
 P6a is red on 5c687ddab0 too (RES_0101_131224). P6d (other tiers than were drawn, in four of twelve worlds) is a row that base does not have yet, so there is nothing to compare it with. test_db_lord_sees and test_db_lord_sheets (--fights=8) GREEN.
 
-**test_lord_rooms RED in LM7 alone, 1292 of 1293:** two new lords have no row of their own (the measure of the body a hall is built for). test_lord_roofs, composer, way_out, site_made, howe_rumour GREEN; the loads are the last to come.
+**test_lord_rooms RED in LM7 alone, 1292 of 1293:** two new lords have no row of their own (the measure of the body a hall is built for). test_lord_roofs, composer, way_out, site_made, howe_rumour GREEN.
 ```
   [FAIL] LM7 :: 22 bodies measured, 22 asked; without a row: ["boss_blight_source", "boss_last_procession"]; without a hall: []
 ```
