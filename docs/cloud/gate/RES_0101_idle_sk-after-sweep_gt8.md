@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (FINAL, 22:44 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 1 to come, 22:44 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -27,7 +27,6 @@
 | test_n_healer_e2e | PASS | 0 | 174 | 0 | 0 |
 | test_n_horse_e2e | PASS | 0 | 376 | 0 | 1 |
 | test_n_horse_market_e2e | PASS | 0 | 313 | 0 | 1 |
-| test_n_mixed_week_e2e | guard | 124 | 2700 | 0 | 0 |
 | test_n_orders_e2e | PASS | 0 | 299 | 0 | 1 |
 | test_n_share_e2e | PASS | 0 | 498 | 0 | 1 |
 | test_n_wading_e2e | **FAIL** | 1 | 170 | 0 | 0 |
@@ -195,19 +194,6 @@ test_n_horse_e2e: 13 passed, 0 failed
 **test_n_horse_market_e2e** (rc=0, 313 s)
 ```
 N_HORSE_MARKET_E2E_SUMMARY: passed=5 failed=0
-```
-
-**test_n_mixed_week_e2e** (rc=124, 2700 s)
-```
-(tail)
-region settlement hamlet_3 "Beloias" at (280, -720): fish, strand round well_square, 26 buildings, fjordfolk, fen
-  day 1: worked 7.0-17.2 h, at the buyer 17.9 h, earned 118, purse 138 -> 43, carried on {  }, glut { "meat_fish": 3600, "stone": 4800 }, hunger 14 thirst 30 fatigue 0
-      the hunter's leave (12)
-  day 2: worked 7.0-12.1 h, at the buyer 12.7 h, earned 38, purse 43 -> 55, carried on {  }, glut { "meat_fish": 5000, "stone": 3840 }, hunger 58 thirst 40 fatigue 0
-  day 3: worked 7.0-18.0 h, at the buyer 18.6 h, earned 56, purse 55 -> 82, carried on {  }, glut { "meat_fish": 5000, "stone": 5000 }, hunger 15 thirst 20 fatigue 0
-  day 4: worked 7.0-18.8 h, at the buyer 19.5 h, earned 91, purse 82 -> 106, carried on {  }, glut { "meat_fish": 5000, "stone": 4000 }, hunger 14 thirst 18 fatigue 0
-  day 5: worked 7.0-18.1 h, at the buyer 18.8 h, earned 58, purse 106 -> 142, carried on {  }, glut { "meat_fish": 5000, "stone": 5000 }, hunger 15 thirst 16 fatigue 0
-  day 6: worked 7.0-18.1 h, at the buyer 18.8 h, earned 91, purse 142 -> 211, carried on {  }, glut { "meat_fish": 5000, "stone": 4000 }, hunger 15 thirst 16 fatigue 0
 ```
 
 **test_n_orders_e2e** (rc=0, 299 s)
@@ -636,4 +622,8 @@ One of seven. The reason is two rules that do not know of each other: the engine
 **test_pack_dungeon_e2e RED in two rows, two causes.** DK1 (the region places no site of a kind looked for) is old: red in the same words on 86ae5988 on 29 December (RES_1229_222413_lead-core_gt5). **PD2 is newer and the test's own record:** (DB's 66a0541cae, the roost, which the build of 29 December, 6cde8006, did not have yet; the named head has it, and is red in the same two rows) `SiteDungeonPlanner.choose_kind` reads `record.tier` outright (site_dungeon_planner.gd:335), the record the test makes up has no "tier", so the choice breaks off (180 script errors) and no kind comes back. Cure: a tier in the test's record, or `record.get("tier", 1)` there as five lines below. Records of real places have a tier, as far as the planner's other reads show.
 
 **test_w_fix_ruler_live RED in one row of 20, R7 "a shut stall names the keepers who march with the levy"; the join's, and by W's new rule, not a fault of the game.** On the named head it is green (orin_forge, mags and harl_tenpenny are away). Here, twice, nobody is away, and by a probe the levy's book is empty: since f11d5acf33 a declared war is certain only the next morning at 08:00, and that evening the card "The neighbours stand together" waits for an answer (stand by it, or call the heralds back). The test does not answer it, so he does not sleep either (it is 20:09 of the same day when the row looks), and no host has marched. Cure: press `stand`, then sleep, then look. The row "a night at the Flagon keeps the war band" is green without a night, for the same reason.
+
+**test_n_wading_e2e RED in one planted row (WD04, the boat), the same on the named head: the counter-test has lost its tooth, the game is right.** WD03 is green (in the water by his skiff the words are hers, and E boards her). With the old rule planted (`ValleyNeeds.planted_wading_wins`) the boat should have no words, and has them all the same: something else than that rule gives them now. Cure: plant what decides it today, or ask the HUD and not `prompt_for`.
+
+**test_n_mixed_week_e2e: no verdict, stopped by the clock at 2700 s** (1815 s on 29 December). It runs once more alone with 5400 s.
 
