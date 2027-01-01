@@ -6,6 +6,8 @@ taken by GT6: suites table_gear_on_back, test_gear_on_back, test_cloak_rider, te
 
 **test_cloak_rider on 285e6430: CR4 red at the trot, NEW: the hem goes 10.2 cm into her croup.** At the canter 3.1 cm (allowed), halt and gallop 0. Before this hem it was 0.0 at every gait (SK's join 64174805, run here this morning); 91a5118e and 83268718 were green too. So where the hem now lies on the croup, it does not follow her back's rise and fall at the trot. The other 14 rows green.
 
+**table_gear_on_back on 285e6430: 0 new, 26 red, the same 26 known ones as on WEAPONS' 67e29cfa beneath it** (one of them 12.4 in place of 12.5). One open row is gone with your change: the recurve bow under the cloak at a gallop (was 6.0 cm under his skin). The rc 1 is the known rows.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 285e6430 | **FAIL** rc=1 | 193 | 3.7 | 0 |
