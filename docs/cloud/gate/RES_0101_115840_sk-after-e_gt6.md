@@ -6,6 +6,8 @@ taken by GT6: suites test_hearing_rules, test_locks_country, test_life_locks, te
 
 **What had not begun on c3bf45a3 runs on 070e4a28, as 0101_135755 asks.**
 
+**All of the e list that GT6 had is green on 070e4a28** (life_law on c3bf45a3): hearing_rules, locks_country, life_locks, watch_sets_out, life_stealth, life_silence, guild_stall_live, w_stall_day_live, w_own_pitch_live.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_hearing_rules | 070e4a28 | pass | 60 | 3.7 | 0 |
