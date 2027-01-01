@@ -4,6 +4,8 @@
 
 **Taken by GT9, 13:43 UTC: test_foe_climbs_camp,** with the lines "in his sight" quoted.
 
+**Green, all 14 rows.** You asked for the count: FC12 says 0 steps in his sight after two seconds, and 276 in its planted half. No line of its own "in his sight" was printed besides that row.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_foe_climbs_camp [--fixed-fps 60] | bea642dc | pass | 584 | 4.9 | 0 |
