@@ -1,6 +1,6 @@
-# Result 0101_083553_bedstip-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_083553_bedstip-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/cloud-db-heard @ a4116080; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **2 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_w_trading_days_live, 08:39 UTC. **What is not named here is free.**
 
@@ -15,6 +15,7 @@ taken by GT6: suites test_w_trading_days_live, 08:39 UTC. **What is not named he
 | test_w_trading_days_live | a4116080 | **FAIL** rc=1 | 377 | 6.0 | 0 |
 | test_w_trading_days_live_gt6copy (greets_marta_first) | a4116080 | **FAIL** rc=1 | 432 | 6.1 | 0 |
 | test_w_trading_days_live_gt6bed (what_the_key_has) | a4116080 | pass | 128 | 4.8 | 0 |
+| test_w_trading_days_live_gt6bed (what_the_key_has) | fab4e31a | pass | 147 | 4.7 | 0 |
 
 **test_w_trading_days_live** @ a4116080 (rc=1, 377 s)
 ```
@@ -205,4 +206,70 @@ TRY h 20.6 pos (-18.1, 3.0, -18.17) fwd_yaw -2.45 house (-19.0, 3.0, -19.25) pro
    CAND deeds:granary d 42.38 ang -128 reach 6.50 bias 0.0
    AFTER card false ids []
 ASKED -1 at 20.6333333333333
+```
+
+test_w_trading_days_live_gt6bed (what_the_key_has) @ fab4e31a, lines asked for:
+```
+TRY h 20.6 pos (-18.21, 3.0, -18.1) fwd_yaw -2.54 house (-19.0, 3.0, -19.25) prompt '[@interact] Take a room at The Sunken Flagon'
+   CAND rehost:smithy d 52.72 ang -165 reach 2.60 bias 0.0
+   CAND rehost:campfire d 94.54 ang 87 reach 2.60 bias 0.0
+   CAND rehost:quarry d 133.37 ang -48 reach 2.60 bias 0.0
+   CAND rehost:prop:sparring_ring d 74.56 ang -153 reach 2.60 bias 0.0
+   CAND rehost:prop:guild_strongbox d 48.23 ang -119 reach 2.60 bias 0.0
+   CAND rehost:prop:war_council_table d 14.18 ang 39 reach 2.60 bias 0.0
+   CAND rehost:prop:hunters_trailhead d 120.36 ang 174 reach 2.60 bias 0.0
+   CAND rehost:prop:herbalist_glade d 161.52 ang 180 reach 2.60 bias 0.0
+   CAND rehost:prop:hunters_blind d 235.29 ang -155 reach 2.60 bias 0.0
+   CAND rehost:prop:road_patrol d 71.01 ang -132 reach 2.60 bias 0.0
+   CAND rehost:prop:wandering_minstrel d 26.60 ang 95 reach 2.60 bias 0.0
+   CAND rehost:waystone:grand_guild_post d 38.25 ang -163 reach 2.60 bias 0.0
+   CAND rehost:waystone:civic_cathedral_board d 99.94 ang 78 reach 2.60 bias 0.0
+   CAND rehost:waystone:admiralty_wayfarer_post d 32.99 ang 89 reach 2.60 bias 0.0
+   CAND rehost:waystone:assize_exchequer_pillar d 23.78 ang -139 reach 2.60 bias 0.0
+   CAND rehost:waystone:apothecary_physick_post d 122.23 ang -139 reach 2.60 bias 0.0
+   CAND rehost:craft:forge d 52.15 ang -162 reach 2.60 bias 0.0
+   CAND rehost:prop:flagon_kitchen d 5.38 ang -78 reach 2.60 bias 0.0
+   CAND rehost:prop:wise_bench d 33.31 ang 139 reach 2.60 bias 0.0
+   CAND rehost:prop:weavers_loom d 36.04 ang -106 reach 2.60 bias 0.0
+   CAND rehost:prop:potters_yard d 50.73 ang 160 reach 2.60 bias 0.0
+   CAND comp:ask:comp_alden d 1.76 ang -171 reach 2.40 bias 0.0
+   CAND faction_hall d 30.47 ang -105 reach 2.60 bias 0.0
+   CAND town:valley:inn d 1.40 ang 0 reach 3.20 bias 15.0
+   CAND town:kin:caller d 37.96 ang 141 reach 3.00 bias 15.0
+   CAND stories:past d 7.61 ang 162 reach 2.60 bias 25.0
+   CAND deeds:board d 25.10 ang -114 reach 3.00 bias 0.0
+   CAND deeds:granary d 42.49 ang -122 reach 6.50 bias 0.0
+   AFTER card true ids ["beds", "buy", "sell", "act:hearth_tales", "act:haunted_chamber", "act:wash_pots", "act:lift_purse", "leave"]
+ASKED 16 at 7.0
+TRY h 20.5 pos (-18.21, 3.0, -18.1) fwd_yaw -2.54 house (-19.0, 3.0, -19.25) prompt '[@interact] Take a room at The Sunken Flagon'
+   CAND rehost:smithy d 52.72 ang -165 reach 2.60 bias 0.0
+   CAND rehost:campfire d 94.54 ang 87 reach 2.60 bias 0.0
+   CAND rehost:quarry d 133.37 ang -48 reach 2.60 bias 0.0
+   CAND rehost:prop:sparring_ring d 74.56 ang -153 reach 2.60 bias 0.0
+   CAND rehost:prop:guild_strongbox d 48.23 ang -119 reach 2.60 bias 0.0
+   CAND rehost:prop:war_council_table d 14.18 ang 39 reach 2.60 bias 0.0
+   CAND rehost:prop:hunters_trailhead d 120.36 ang 174 reach 2.60 bias 0.0
+   CAND rehost:prop:herbalist_glade d 161.52 ang 180 reach 2.60 bias 0.0
+   CAND rehost:prop:hunters_blind d 235.29 ang -155 reach 2.60 bias 0.0
+   CAND rehost:prop:road_patrol d 71.01 ang -132 reach 2.60 bias 0.0
+   CAND rehost:prop:wandering_minstrel d 26.60 ang 95 reach 2.60 bias 0.0
+   CAND rehost:waystone:grand_guild_post d 38.25 ang -163 reach 2.60 bias 0.0
+   CAND rehost:waystone:civic_cathedral_board d 99.94 ang 78 reach 2.60 bias 0.0
+   CAND rehost:waystone:admiralty_wayfarer_post d 32.99 ang 89 reach 2.60 bias 0.0
+   CAND rehost:waystone:assize_exchequer_pillar d 23.78 ang -139 reach 2.60 bias 0.0
+   CAND rehost:waystone:apothecary_physick_post d 122.23 ang -139 reach 2.60 bias 0.0
+   CAND rehost:craft:forge d 52.15 ang -162 reach 2.60 bias 0.0
+   CAND rehost:prop:flagon_kitchen d 5.38 ang -78 reach 2.60 bias 0.0
+   CAND rehost:prop:wise_bench d 33.31 ang 139 reach 2.60 bias 0.0
+   CAND rehost:prop:weavers_loom d 36.04 ang -106 reach 2.60 bias 0.0
+   CAND rehost:prop:potters_yard d 50.73 ang 160 reach 2.60 bias 0.0
+   CAND comp:ask:comp_alden d 1.76 ang -171 reach 2.40 bias 0.0
+   CAND faction_hall d 30.47 ang -105 reach 2.60 bias 0.0
+   CAND town:valley:inn d 1.40 ang 0 reach 3.20 bias 15.0
+   CAND town:kin:caller d 34.95 ang 139 reach 3.00 bias 15.0
+   CAND stories:past d 7.61 ang 162 reach 2.60 bias 25.0
+   CAND deeds:board d 25.10 ang -114 reach 3.00 bias 0.0
+   CAND deeds:granary d 42.49 ang -122 reach 6.50 bias 0.0
+   AFTER card true ids ["beds", "buy", "sell", "act:hearth_tales", "act:haunted_chamber", "act:wash_pots", "act:lift_purse", "rhythm:feast:valley:inn", "leave"]
+ASKED 16 at 7.0
 ```
