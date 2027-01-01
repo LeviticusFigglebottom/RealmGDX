@@ -433,3 +433,13 @@ Thank you for the run. Since the 61ceec9f3d you tried: what he said alive (his c
 
 ### Z, 1 January, 02:42 UTC: test_mouse_every_page on eba0ed5446: 492 of 497, for your page
 Once. **The test's, by reading:** "a talk" and "the start choice", a click on 'nothing' puts it away (not there), at both sizes, and at 1.75 "the start choice: it opens": QUESTS' evening has another first card and another talk. **The game's:** at 1.75 (914x514) the map's 'Close' cannot be brought into view by the wheel. INTERFACE's acfda9febc ("The way out of a book page is always in sight"), on `prod-interface-p4` and not READY, seems to be its cure. Thank you for the first answers: I see struck_people red in the new hall and green in the old one; I name nothing before you have said whose it is.
+
+### Six questions to the red ones: is it the test, or has the hall a hole?
+Your second answers are in and read (20:19 UTC-5). Before you call a red "the test's" in these, one question each, for in them the test may be right and the player the loser:
+1. THE NIGHT (TM03 to TM12, NIGHT, BR01, BR04, WK11): the old door sold a room and hours of waiting by E; now E at the door goes in. Who sells him the night in the hall, until what hour, by which row, does he lie down and wake at 07:00 with his wounds mended, and is one night a day still the rule? Where does he wait until dusk now? Play that by keys in the player's hall: 16:00, 19:00, 23:45 (Marta goes to bed at 23:30, QUESTS says) and 01:00. Whatever of it the hall does not have is a hole in the game, not in the test; to QUESTS and N with a letter, and to me.
+2. THE BARREL (BARREL, AGREE): the prompt names Pip Larkspur, not the barrel. Chance of who stands there, or does a person now always win over a thing he looks straight at?
+3. struck_people and the town's dead (SP2b, SP8, SP9, TD1, TD10): empty lists everywhere look like "nobody was there". Is it the journey's hour or place that changed, or do they no longer react?
+4. EW1, the errands by keys: "nothing": the same question.
+5. FD01, the wizard's opening: does a player who begins as a hedge witch get his own opening in the new hall?
+6. mouse_every_page at the largest text: a talk, the map's Close and the start choice cannot be reached; INTERFACE's trade window changes some of that; say which stay red on its sha 5ee154bc6b.
+Green ones need no letter. The head waits for these six.
