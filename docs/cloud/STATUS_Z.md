@@ -20,7 +20,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
 **Which Flagon my green rows were played in, put right (06:51 UTC).** Since T's 8e61c48b3c the shared journeys begin in the player's new hall, and my runs on cbfbd58e7c and after use it: evening_by_mouse, bed_at_the_bar, n_rv_words_e2e, n_time_e2e, n_tavern_e2e, first_evening_hall, killing_in_the_hall are green there. **But nine suites ask for the old rooms themselves (`as_before()`), and I had counted one of them as played in the new hall: `test_first_evening_keys` has never been played there.** The others: flagon_night_counts, first_ten_minutes, inn_purse, door_parking, flagon_door, no_template_words, z_audit2, z_one_on_the_way. Batch 11's rows are all from the old rooms.
 
-### OPEN: `claude/cloud-z-p4` 5d4dc3713974cb28c46991c5377079a443066d6f
+### OPEN: `claude/cloud-z-p4` 01c55f725cf74223226d5e66149daa47f0c0adc7
 | In | What | Proved on the join |
 |---|---|---|
 | DB `cloud-db-p4` ac0ba3a634, **not READY by DB's word** (its newer commits come at READY) | halls, lords, the king's barrow, ten names, signs | every script loads, first_evening_hall, first evening by keys **15 of 15**, place_shortcuts (on 5d7a3b2095); quick_save_behind_play (9581ef603f) |
@@ -87,7 +87,7 @@ Two runs ended with rc 137 by my own crowding; both were repeated and are green.
 
 **The whole tools list on 89549a6779 is through: all green but one,** release_pkg's test, which named the launcher as the first scene; mended in the tip since (planted: red).
 
-**The whole tools list on d15eaef45f (07:50 UTC, still running): three reds, two causes, both papers, mended in 5d4dc37139:** the planted dice of test_talk_stakes used the engine's global chance (raw_rng_lint; the game's own throw goes by world, person and day); Ser Aldric stands in his yard until 17:30 since QUESTS' 6c63377010, and the schedules' document, golden and test did not say so. The last round, 47 suites, starts on 5d4dc37139.
+**The whole tools list on d15eaef45f is through (08:07 UTC): 112 of 116 green; four reds, three causes, none of them the game's play, all mended in the tip 01c55f725c:** (a) the planted dice of test_talk_stakes used global chance (raw_rng_lint check and tests); (b) Ser Aldric's new hours stood not in the schedules' papers (ai_schedules); (c) four new word files stood not in the packs' registries, so a mod could not have changed them as it should (mod_lint; its one red row is green, the whole suite runs again). The last round of 47 suites runs on 5d4dc37139, which differs from the tip by `registries.json` alone.
 
 **06:52 UTC: this page stood empty on the hub from 06:51 on, by a fault in my own script.** It is whole again.
 
