@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 07:17 UTC (running: 0101_065642_quests-zq_gt10 test_own_past, 0101_070241_weapons-scab-p4_gt10 probe_scabbard; 10 suites waiting)
+Heartbeat: 2027-01-01 07:31 UTC (running: 0101_071721_people-five-b-p4_gt10 test_sk_magic_tutor, 0101_070930_interface-pa1-p4_gt10 test_map_stall; 7 suites waiting)
 
 ## 31 December, session 3
 Started 2026-12-31 20:57 UTC on a new box; building the toolchain, then the lower half of the lead's 21:00 list from its end.
