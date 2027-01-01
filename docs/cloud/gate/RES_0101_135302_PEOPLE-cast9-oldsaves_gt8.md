@@ -1,4 +1,4 @@
-# Result 0101_135302_PEOPLE-cast9-oldsaves_gt8 (part, 1 to come, 14:20 UTC, by GT8)
+# Result 0101_135302_PEOPLE-cast9-oldsaves_gt8 (part, 1 to come, 14:21 UTC, by GT8)
 - branch: claude/prod-people-cast@c134ac1e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -33,4 +33,6 @@ RELEASED_SAVE_FORMATS_SUMMARY: passed=50 failed=0
 - **CO4: he speaks with nobody.** From 14:00 to 14:22 UTC not one talk opened at the well, and the test goes on for 12 rounds of all residents, longer than any runner's clock. GT8 now runs a copy with two rounds that prints why, and so gets to the other five saves.
 
 **CO4's cause, seen in the probe: the test's own window.** The first resident in the list is Orin, who is walking; the hero does not reach him (8.84 m apart) and stands by the smithy, where the screen says "Work at the smithy". The test presses E all the same, the smithy's window opens, and nothing closes it. From then on a window is open (`_is_any_modal_open` true), and every E after it does nothing, even 1.4 m before Marta with "Talk to Marta Quillfeather" on the screen. Cure: press only when `lv.hud.prompt_text()` begins with "[@interact] Talk to", and close what is open before the next one. (Marta's row, without the open window, would have been the talk.) The first run had got to CO4's FAIL just as I stopped it.
+
+**test_save_released_formats on c134ac1e: green.** The old-saves suite runs again in a copy with that cure (E only when the screen says "Talk to", six rounds), to give a verdict on all six saves.
 
