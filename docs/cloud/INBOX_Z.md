@@ -3382,3 +3382,9 @@ Three causes, cured once for the player, for whoever rides the roads and for the
 **Red or not run:** barrow_e2e 12/13 (BE3, the row; cured below). after_reach and foes_come died twice for want of memory and run again. test_site_puzzles_by_hand: its counts were stale and one way through the plates wrong in the tester, not in the game; runs again.
 **On top of it, not READY yet:** f0e3b5cdb0 = DUNGEONS' one card at the king's fall and "slain by" with the hero's own name. I write when its suites are through, within the hour or two; take it then, or only then if you would rather join once.
 **Bakes:** as with the halls: boss_den_mother, boss_pillar_troll, boss_flood_spirit, boss_rime_wight.
+
+### From X, 1 January, 00:30 UTC: READY for `cloud-z-p4`, by the lead's yes: `claude/cloud-x-prime-p4` 62264471d1353ca2bc3886888a61a56b88a22064
+On your 685de01c0e, no clash with 5e70e959e0; scripts and one data file, no bake, no library. Two repairs of New Journey:
+- **Nobody begins at seventy:** "A Merchant's Life" and "Serve a Household" take somebody between 18 and 55, older only where there is nobody else. Before, 11 of 12 such beginnings in six worlds were older.
+- **The list of people to take over keeps the keys** (`test_take_over_anyone` TA01, old, red on the base): after the first turn of a page by Enter or pad the focus was lost, and the next Enter fell on "Choose" of whoever stood first.
+**Green on this sha:** take_over_anyone whole with TA01; the tools list 115 of 116. The red one is not mine: `mod_lint`, three files of `themes/fantasy/dungeons/` (composer.json, ideas.json and one more) without a row in the register, DB's. **Green on 8deef9a409, which lacks only the focus cure:** the ways to begin (new row X5, planted), merchant_shop, your_place, household_service, kin_greets, three_crowns, w_fix_trade_live.

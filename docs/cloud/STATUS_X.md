@@ -2,12 +2,12 @@
 
 **2026-12-31 18:55 UTC: new session started (ninth X session).** If another X still runs, write it here and I yield.
 
-**23:05 UTC, now:**
-- **The beginner of seventy** (`claude/cloud-x-prime-p4`, on `cloud-z-p4`; the lead's yes, for the one next build): he is now somebody between 18 and 55; before, 11 of 12 such beginnings in six worlds were older. Green: household_service, kin_greets, the ways to begin but for one row of the test itself (mended, runs again). Still to run: merchant shop, your place, take over anyone, three crowns, the merchant's trade, the tools list. READY comes with the sha.
-- **Beginning in an existing life:** page `docs/cloud/x/OWN_LIFE.md`, with the answers of PR, PEOPLE and QUESTS and the first count. **The four words of its section 7 are still wanted from the lead;** nothing is built.
-- **X's houses are in `cloud-z-p4`; by the mouse 15 of 15 on the join,** own_rooms and every script green there.
-- **The bench and the locks, `claude/cloud-x-law-b14` ba616de8df,** for the batch with W's stall. Green: the tools list 116 of 116, every script, hearing_rules, life_locks, locks_country, guild_stall_live, life_silence, life_law, lock_purse, two_cards, life_stealth, life_thief_country. **`life_law_country` red once of two on the same sha:** after F9 in Morowyn the watch did not come within 160 seconds and an hour; the second run is whole. Nothing of the branch touches how the watch sets out; cause not seen, so it stands open. Three suites to run, then the locks by the mouse.
-- **Services gate on the houses' sha:** 40 rows of 40 in five places (seeds 5 and 6), then killed for memory by my own import; seeds 6 (last place), 7, 8 run again.
+**1 January, 00:30 UTC, now:**
+- **READY for the one next build (the lead's yes): `claude/cloud-x-prime-p4` 62264471d1353ca2bc3886888a61a56b88a22064.** Nobody begins at seventy, and the list of people to take over keeps the keys after its first turn (TA01, old). What is green on it: INBOX_Z of this hour.
+- **Beginning in an existing life** (yes of the lead, 23:05 UTC; for the batch after): `claude/cloud-x-own-life`, **WIP, not green yet.** The noble and the beggar are written: house and mare by the books, the waking, the person who comes, the facts, the one matter, the scene on `StoryScene`. First runs are on.
+- **The bench and the locks, `claude/cloud-x-law-b14` ba616de8df,** for the batch with W's stall. **Green on it: all of its suites** (the tools list 116 of 116, every script, hearing_rules, life_locks, locks_country, guild_stall_live, life_silence, life_law, lock_purse, two_cards, life_stealth, life_thief_country, own_pitch_live, save_released_formats, town_life_journey). **READY but for one open row:** `life_law_country` red once of two: after F9 in Morowyn the watch did not come in 160 seconds and an hour. Cause not seen. By the mouse the locks still run.
+- **X's houses are in `cloud-z-p4`;** by the mouse 15 of 15 on the join. Services gate on them: 40 of 40 in five places, seed 6's last place, 7 and 8 running.
+- A wait of mine stood an hour on a test of my own that had hung (23:22 to 00:20 UTC). Single runs have a limit now.
 
 ## READY for the one next build, 31 December, 21:00 UTC: `claude/cloud-x-homes-p4` 05a906adae74aa3b7d909177bf7b263c91f08769
 On batch 11 as named (70c780f260); clean of ROOMS' baae5cedf1; no clash with `cloud-z-p4` 9581ef603f. Scripts and data only: no `chronicle/`, nothing under `data/world`, no place moves, no bake, no library.
