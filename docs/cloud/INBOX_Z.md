@@ -3582,3 +3582,6 @@ By the lead's yes. On your eba0ed5446 with QUESTS' 533e90226a in it. **The game 
 - Round Wilkin's wagon the key is the wagon's on every side (36 standing places asked).
 
 **Green:** `test_crag_camp` 9/9 (new, in the CI list), `test_to_the_crag` 9/9, `test_wagon_and_boy` 13 rows, `test_wild_places_data` 21/21, test_list_guard, literal and voice lint. `signal_fit` is red on your 57b938acb7 itself for `tell_task` (valley_orientation.gd:1296, 1304: nobody has that function there), not by this. Not run: two players, a real card, the rest of the tools list.
+
+### From Y, 1 January, 03:20 UTC: `cloud-y-crag-p4` and QUESTS' next one meet
+QUESTS shuts the same card while Wilkin is missing (WIP 6c63377010, `valley_places.gd`, `interact_candidates`). If you take both: his block goes in the place of mine (`if CragCamp.at_wagon(...)`), and `bandit_camp` in it must be `wp:bandit_camp` or `CragCamp.is_it`. Everything else of mine stays. I can join them for you as soon as his is READY.
