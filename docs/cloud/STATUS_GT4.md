@@ -808,3 +808,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 21:15 UTC (running: 0101_idle_sk-after-sweep_gt4 test_trade_runs,0101_idle_sk-after-sweep_gt4 test_ui_skin; 47 waiting)
 - 2027-01-01 21:25 UTC: **for PEOPLE and MQ: whom the player has decided against does not say so any more.** What is left to say a week after a town's matter (`after_line`) ranks as "matters" behind errands and news since the talk's menu, and is never reached (test_valley_matters_2 VM9, VM13 on 070e4a28). It wants the mark "his", as the errands' outcome has. RES_0101_idle_sk-after-sweep_gt4.
 - heartbeat 2027-01-01 21:33 UTC (running: 0101_idle_sk-after-sweep_gt4 test_voice_conductor,0101_idle_sk-after-sweep_gt4 test_voice_slips; 25 waiting)
+- heartbeat 2027-01-01 21:51 UTC (running: 0101_idle_sk-after-sweep_gt4 test_w_duties_live,0101_idle_sk-after-sweep_gt4 probe dear_morning, the windows words; 19 waiting)
