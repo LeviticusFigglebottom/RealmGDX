@@ -1,7 +1,9 @@
 # RES 0101_033434_quests-zh_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 03:59 UTC. claude/prod-quests-p4 2197a7fff. **Taken by GT7, 03:35 UTC: test_first_half, test_crag_camp, test_one_truth, test_pad_first_hour.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2027-01-01 04:00 UTC. claude/prod-quests-p4 2197a7fff. **Taken by GT7, 03:35 UTC: test_first_half, test_crag_camp, test_one_truth, test_pad_first_hour.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+**test_one_truth OT4:** mark and aim agree with each other (both the crag, 'Find Wilkin's wagon at the Watchtower Crag'), but the row wants them at Ser Aldric: the line has gone one step further than the test expects when it looks.
 
 ## Red
 - `test_one_truth` rc 1, 141 s, 0 SCRIPT ERROR, peak 4718 MB, 1 beside at start
