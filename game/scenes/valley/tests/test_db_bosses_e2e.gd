@@ -275,6 +275,11 @@ static func _answers(live: DbBossLive, sg: String, l: String) -> bool:
 	return ans != "" and l.contains(ans)
 
 
+## Of `alive`, what is said after line `k` of `told`.
+static func said_after(told: Array, k: int, alive: Array) -> Array:
+	return told.slice(k + 1).filter(func(l: String) -> bool: return alive.has(l))
+
+
 static func hoard_told(lines: Array) -> bool:
 	var took := SiteLootCatalog.get_default().text("took").get_slice("{list}", 0).strip_edges()
 	return took != "" and lines.any(func(l: String) -> bool: return l.contains(took) and not l.contains(took + ":"))      # (with a colon it is what somebody had on him, DungeonBestiary._loot_text)
@@ -466,9 +471,10 @@ func _fight_site(e: Dictionary) -> void:
 	_ok(town == "" or String(SiteAfterLive.news(lv.session, lv.local_slot, town).get("text", "")) == word, "BE5 and in %s the first greeting speaks of him: \"%s\"" % [town if town != "" else "no town near", word])
 	var page := DbBossBook.line(live.card, "fallen/page")
 	var again := told.slice(k + 1).filter(func(l: String) -> bool: return l.contains(String(c.name) + " falls") or l.contains(fell_line) or page != "" and l.contains(page))
-	var late := told.slice(k + 1).filter(func(l: String) -> bool: return live._alive.has(l))
-	_ok(not live._alive.is_empty() and late.is_empty() and taken_back.size() >= live._alive.size() and live._alive.all(func(l: String) -> bool: return taken_back.has(l.strip_edges())),
-		"BE5 what he said alive (%d lines) is taken back with his fall and not said after it%s" % [live._alive.size(), "" if late.is_empty() else ": " + str(late)])
+	var after_him := said_after(told, k, live._alive)
+	_ok(not live._alive.is_empty() and after_him.is_empty() and live._alive.all(func(l: String) -> bool: return taken_back.has(l.strip_edges())),
+		"BE5 what he said alive (%d lines) is taken back with his fall and not said after it%s" % [live._alive.size(), "" if after_him.is_empty() else ": " + str(after_him)])
+	_ok(said_after(["He falls.", String(live._alive[0])], 0, live._alive).size() == 1, "BE5 planted: his first line after his fall is noticed")
 	_ok(k >= 0 and again.is_empty(), "BE5 and his fall is told once on the screen, %d lines after it speak of other things%s" % [told.size() - k - 1, "" if again.is_empty() else ": " + str(again)])
 	_ok(not hoard_told(["The bandit falls. You take: Old Weapon."]), "planted: a dweller's pockets are not taken for the hoard")
 	# the one boss engine (BossEncounterSim) has it: defeated under its own name, its deed, its relic in the ledger
