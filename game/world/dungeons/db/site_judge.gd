@@ -275,6 +275,8 @@ static func check(plan: Dictionary, J: Dictionary = {}) -> Array:
 		v.append("NO_CHOICE")
 	var want := String(row(String(plan.get("kind", "")), J).get("boss", ""))
 	var body := String(DbBossBook.boss_pack(plan).get("species", ""))
+	if LordHalls.has_come(plan):                                  # (the one called to a village's nearest place, whatever its kind)
+		want = LordHalls.LORD
 	if want != "" and (String(def.get("id", "")) != want or not (def.get("bodies", []) as Array).has(body)):
 		v.append("NOT_OWN_BOSS:%s/%s" % [String(def.get("id", "")), body])
 	return v

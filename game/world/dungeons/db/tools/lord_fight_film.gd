@@ -104,6 +104,14 @@ func _kind(kind: String) -> void:
 		return
 	var mid := bl.best.world_to_cell(bl._centre_world())
 	var by := bl.best.paths.roomy(door + ((mid - door) * Vector3(1, 0, 1)).normalized() * 40.0)
+	var lord := rec.cell as Vector3
+	if bl.best.paths != null and bl.best.paths.way(by, lord).is_empty():      # no way from there to him: then within his hall, as far off as it lets
+		for k in 64:
+			var q := bl.best.paths.roomy(lord + Vector3(sin(TAU * k / 16.0), 0, cos(TAU * k / 16.0)) * [176.0, 144.0, 112.0, 80.0][k / 16])
+			if (bl.event == null or bl.event.in_hall(q)) and not bl.best.wall_between(q, lord) and not bl.best.paths.way(q, lord).is_empty():
+				by = q
+				break
+		print("LORD FILM: he sets out %.1f m from him" % (by.distance_to(lord) / 16.0))
 	_lv.world.teleport_player(a, bl.best.cell_to_world(by) + Vector3(0, 0.05, 0))
 	_lv.apply_site_mood()
 	pc.enter_interior(_lv.world.dungeon_view)
@@ -171,7 +179,7 @@ func _kind(kind: String) -> void:
 						_lv.hud.visible = true
 	for k: StringName in _KEYS:
 		Input.action_release(k)
-	print("LORD FILM: %s, %d pictures in %.0f s; not seen: %s; pieces %s" % [kind, n, t, want.keys(), bl.event.pieces.state if bl.event != null else {}])
+	print("LORD FILM: %s, %d pictures in %.0f s; not seen: %s; pieces %s" % [kind, n, t, want.keys(), bl.event.pieces.state if bl.event != null and bl.event.pieces != null else {}])
 
 
 ## The dragon in the roost the planner makes (style roost, as lord_frames.gd takes it), its stones set in it: high enough for its own body.

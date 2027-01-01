@@ -1003,7 +1003,8 @@ func _scrape(rec: Dictionary, who: Dictionary, now: float) -> void:
 
 
 ## The sign of stroke `st` is on him from now (outside the bestiary's own rhythm of blows).
-func _wind_up(rec: Dictionary, st: String, now: float) -> void:
+## `far`: how far from his middle it finds somebody, where the event itself says whom it finds (0: as the bestiary does).
+func _wind_up(rec: Dictionary, st: String, now: float, far := 0.0) -> void:
 	var sh := live.fight.shape(st)
 	var band: Array = DbBossBook.rules().get("tell_s", [0.63, 2.6])      # (one number for every stroke of every lord: BU19)
 	var s := clampf(live.base_windup * float(live.fight.phase_row().get("windup_k", 1.0)) * float(sh.windup_k), float(band[0]), float(band[1]))
@@ -1014,6 +1015,7 @@ func _wind_up(rec: Dictionary, st: String, now: float) -> void:
 	live._cur = sh.merged({into = {}, turns_s = 0.0, s = s})
 	live._shape(rec, live._cur)
 	rec["blow_yaw"] = float(rec.yaw)
+	live._runs_out(rec, live._cur, s, far)
 	live._tell_stroke(st, String(sh.read))
 
 

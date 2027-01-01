@@ -131,14 +131,14 @@ func _run() -> void:
 						on.x += 1.0
 						if absf(buf[o + 7] - b.y_at(buf[o + 3], buf[o + 11])) > 0.35:
 							on.y += 1000.0
-					elif f.mat_at(buf[o + 3], buf[o + 11]) >> 2 == VoxelTerrainField.Mat.MEADOW:
+					elif f.mat_at(buf[o + 3], buf[o + 11]) == VoxelTerrainField.Mat.MEADOW:
 						off.x += 1.0
 			for q in 256:
 				var x := (c.x + (q % 16 + 0.5) / 16.0) * GroundCarpet.CELL
 				var z := (c.y + (q / 16 + 0.5) / 16.0) * GroundCarpet.CELL
 				if b.covers(x, z):
 					on.y += 0.25
-				elif f.mat_at(x, z) >> 2 == VoxelTerrainField.Mat.MEADOW and w.overworld._clear_of_keepouts(x, z, 0.1):
+				elif f.mat_at(x, z) == VoxelTerrainField.Mat.MEADOW and w.overworld._clear_of_keepouts(x, z, 0.1):
 					off.y += 0.25
 	gc.free()
 	var dense := on.x / maxf(on.y, 0.1)

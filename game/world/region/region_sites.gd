@@ -466,6 +466,7 @@ const MOUTH_RELIEF_M := 8.0            # most the ground under a mouth's pad may
 const MOUTH_SEEK_M := 24.0             # how far from the site a calmer spot is sought
 const MOUTH_SEEK_STEP_M := 2.0
 const MOUTH_WALK_M := 4.0              # and its forecourt likes a walk of about this length, so that who stands there is not in the road
+const WALK_MOST := 0.35                # number 5 on: the steepest that walk may be, whatever the hill does
 const CUT_APRON := 0.5                 # the wall of a cut under a stair, hidden in the piece's own earth
 const BODY_FORE_M := 4.0               # the forecourt before a body that holds a mouth
 const MOUTH_OFF_M := 1.5               # its ground keeps this far from a road's edge
@@ -646,6 +647,8 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 	var gate := c + front * float(piece["gate_m"]) if piece.has("gate_m") else mouth      # where its walk ends: before the piece, or before the body the mouth is in
 	if design.country_rev >= RegionSwitch.TOWNED and not piece.has("gate_m") and not planted_gate_within:
 		gate = c + front * (half_out(piece) + fm * 0.5)      # a mouth lies within its level ground: the walk sank there, and that ground ended in a wall across it
+	var graded := design.country_rev >= RegionSwitch.TOWNED and not planted_gate_within
+	var level := fm * 0.6 if graded else 0.0             # of the walk so much lies in the level forecourt: the climb has only the rest
 	var near := _road_point(roads, gate)
 	var walk: Array = []
 	var cost := hi - lo + maxf(hi - lo - MOUTH_RELIEF_M, 0.0) * 10.0 + (1.0 - front.dot(look)) * 8.0
@@ -655,17 +658,22 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 		gap = maxf(float(near[1]), 0.0)
 		bed = _road_at(design, (near[0] as Vector2).x, (near[0] as Vector2).y).y
 		y = clampf(y, minf(bed - gap * TRACK_GRADE, hi), maxf(bed + gap * TRACK_GRADE, lo))      # as near the road's level as the ground lets it
+		if graded:      # and never so far from it that the walk is a stair without steps
+			y = clampf(y, bed - maxf(gap - level, 0.0) * WALK_MOST, bed + maxf(gap - level, 0.0) * WALK_MOST)
+			cost += maxf(maxf(lo - y, y - hi), 0.0) * 10.0
+			lo = minf(lo, y)
+			hi = maxf(hi, y)
 	y = snappedf(y, 0.25)
 	var apron := maxf(3.0, (hi - lo) * 0.75)
 	var pads := PackedFloat64Array()
 	if not near.is_empty():
-		cost += absf(float(near[1]) - MOUTH_WALK_M) * 0.8 + maxf(absf(y - bed) - gap * TRACK_GRADE, 0.0) * 8.0
+		cost += absf(float(near[1]) - MOUTH_WALK_M - level) * 0.8 + maxf(absf(y - bed) - gap * TRACK_GRADE, 0.0) * 8.0
 		var steps := int(ceil(gap))
 		for k in range(steps, 0, -1):                       # the walk: an even slope from the road to the forecourt
 			var t := float(k) / float(steps)
 			var q := gate + ((near[0] as Vector2) - gate).normalized() * (gap * t)
 			walk.append(q)
-			pads.append_array(PackedFloat64Array([q.x, q.y, TRACK_R, snappedf(lerpf(y, bed, t), 0.25), float(F.Mat.DIRT), 0.0, 0.0, TRACK_APRON]))
+			pads.append_array(PackedFloat64Array([q.x, q.y, TRACK_R, snappedf(lerpf(y, bed, t if not graded else clampf((gap * t - level) / maxf(gap - level, 0.1), 0.0, 1.0)), 0.25), float(F.Mat.DIRT), 0.0, 0.0, TRACK_APRON]))
 	pads.append_array(PackedFloat64Array([c.x, c.y, 0.0, y, -1.0, half.x, half.y, apron,
 		gate.x, gate.y, fm * 0.6, y, float(F.Mat.DIRT), 0.0, 0.0, maxf(2.0, apron * 0.75)]))
 	if (piece.get("dug", Rect2()) as Rect2).has_area():       # under its stair the land is cut away: the piece brings its own earth

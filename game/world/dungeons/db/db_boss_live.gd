@@ -680,12 +680,12 @@ var _low: BossSigns = null             # the rim of the low blow that is on him
 static var planted_no_rim := false     # (test: the low blow is not seen on the floor)
 
 ## The grit of a low blow, for the `secs` until it falls.
-func _runs_out(rec: Dictionary, w: Dictionary, secs: float) -> void:
+func _runs_out(rec: Dictionary, w: Dictionary, secs: float, far := 0.0) -> void:
 	if is_instance_valid(_low):
 		_low.queue_free()                  # (he was struck out of it, or its blow is past)
 	_low = null
 	if bool(w.get("low", false)) and not planted_no_rim:
-		_low = BossSigns.low(self, best.cell_to_world(rec.cell as Vector3), low_reach(rec), float(w.cone_deg), float(rec.yaw), secs, swing_n)
+		_low = BossSigns.low(self, best.cell_to_world(rec.cell as Vector3), far if far > 0.0 else low_reach(rec), float(w.cone_deg), float(rec.yaw), secs, swing_n)
 
 
 ## As far as the blow that is on him finds somebody, from his middle.
@@ -1319,6 +1319,7 @@ func _hurt(act: RigActor, hp: float, line_path: String) -> void:
 		return
 	hp *= _spared(act, String(HARMS.get(line_path, "")))
 	act.vitals.hp = maxf(1.0, act.vitals.hp - hp)
+	lessons.harmed(line_path, hp)
 	_say(DbBossBook.line(card, line_path))
 
 

@@ -151,7 +151,7 @@ func _goes_under(rec: Dictionary, who: Dictionary, now: float, dt: float) -> voi
 			_underfoot()
 			if now >= _until:
 				doing = "rises"
-				_wind_up(rec, STROKE, now)
+				_wind_up(rec, STROKE, now, float(_sheet().get("reach_m", 2.3)) + float(rec.radius))
 				_until = now + float(rec.hold_t)
 				_show(rec, "rises", float(rec.hold_t) / UP_AT)
 				live._cue(live.fight.phase, "rises")

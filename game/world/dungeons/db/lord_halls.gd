@@ -133,6 +133,11 @@ static func kind(record: Dictionary, K: Dictionary, id: String, g: Dictionary) -
 	return out.merged({"boss_ceil": maxi(int(out.get("boss_ceil", 0)), h + ARCH), "lord_h": h, "lord_more": int((F.get("more", {}) as Dictionary).get(id, 0))}, true) if h > 0 else out
 
 
+## Is the lord of the place planned as `p` the one who was called there?
+static func has_come(p: Dictionary) -> bool:
+	return ((p.get("mission", {}) as Dictionary).get("boss", {}) as Dictionary).has("lord") and String(DbBossBook.boss_pack(p).get("species", "")) == BODY
+
+
 static func call_in(p: Dictionary, record: Dictionary) -> void:
 	var pk := DbBossBook.boss_pack(p) if called(record) else {}
 	if pk.is_empty():

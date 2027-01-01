@@ -77,7 +77,7 @@ func _run() -> void:
 				bl.best._damage_occupant(him, 1.0, "cut", 0, Vector3.FORWARD, 0, "melee"))
 		var reels := float(him.reel_t) if String(him.reel_kind) == "staggered" else 0.0
 		if planted:
-			_ok(ev.found_n == f0 and took[0] > t1, "GP1 planted: a blow on her cloth is a blow like any, and LG3 is red")
+			_ok(ev.found_n == f0 and took[0] > t1, "GP1 planted: a blow on her cloth is a blow like any, and LG3 is red", str([ev.found_n - f0, ev.rose_n - r0, took[0] - t1, ev.times_n, ev.doing, him.reel_kind, him.reel_t, bot.hero.is_down(), DbBossLive._flat(bl.best.cell_to_world(him.cell as Vector3), bot.hero.global_position)]))
 		else:
 			_ok(ev.found_n == f0 + 1 and ai.hp < ai.max_hp * 0.96 and reels > 1.5 and took[0] == t1 and ev.sheets.is_empty(), "LG3 struck while it lies: it costs her %.0f of %.0f, and she reels %.1f s" % [ai.max_hp - ai.hp, ai.max_hp, reels])
 		_goes_by(bot, 4.0, func() -> Vector3: return off)

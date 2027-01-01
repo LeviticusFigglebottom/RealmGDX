@@ -18,6 +18,7 @@ const RIGHT := 2
 const NEAR_M := 2.0                     # beyond his reach: whoever stood further off has answered nothing
 const AFTER_S := 0.15
 const BROKE_S := 4.0                    # so long the stroke that broke his guard is the cause of what follows
+const HURT_S := 15.0                    # a plain blow fells him: what took most of him in so long is told
 const FEINT := "feint"
 const NO_GUARD: Array[StringName] = [&"", &"unarmed", &"fist", &"bow", &"ranged", &"thrown", &"magic"]
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
@@ -27,6 +28,7 @@ static var planted_always := false      # tests only: it is told for ever
 
 var live: DbBossLive
 var _broke: Dictionary = {}             # the stroke that last broke his guard: {st, read, at}
+var _wounds: Array[Dictionary] = []     # what has hurt him lately: {st, read, line, hp, at}
 var why := ""                           # what was said to the one it felled: the stroke, and what answers it
 var _now: Dictionary = {}               # the stroke that is on him: {st, read, slot, actor, hp, at, s, near, over, res}
 
@@ -167,15 +169,53 @@ func unlearnt(rec: Dictionary, slot: int) -> void:
 func _blow(ev: Dictionary) -> void:
 	if String(ev.get("attacker_id", "")) != live.boss_id:
 		return
+	_wound(String(_now.get("st", "")), String(_now.get("read", "")), "", float(ev.get("hp_lost", 0.0)))
 	if String(ev.get("result", "")) == "guard_break" and not _now.is_empty():
 		_broke = {"st": String(_now.st), "read": String(_now.read), "at": live.best.sim_time}
 	if _now.is_empty():
-		if String(ev.get("result", "")) in ["downed", "killed"] and not _broke.is_empty() and live.best.sim_time - float(_broke.at) < BROKE_S:
-			_say_why(String(_broke.st), String(_broke.read))      # a plain blow felled him, into the guard another had broken
+		if String(ev.get("result", "")) in ["downed", "killed"]:
+			_plain_end()
 		return
 	_now.res = String(ev.get("result", ""))
 	if String(_now.res) in ["downed", "killed"]:
 		_over()
+
+
+func _wound(st: String, read: String, line: String, hp: float) -> void:
+	while not _wounds.is_empty() and live.best.sim_time - float(_wounds[0].at) > HURT_S:
+		_wounds.pop_front()
+	if hp > 0.0:
+		_wounds.append({"st": st, "read": read, "line": line, "hp": hp, "at": live.best.sim_time})
+
+
+## What his hall or his own doing took of him (DbBossLive._hurt), with its line.
+func harmed(line: String, hp: float) -> void:
+	_wound("", "", line, hp)
+
+
+## A plain blow has felled him: into the guard another had just broken, or after what took the most of him; or plain blows alone did it.
+func _plain_end() -> void:
+	if not _broke.is_empty() and live.best.sim_time - float(_broke.at) < BROKE_S:
+		_say_why(String(_broke.st), String(_broke.read))
+		return
+	var took := {}
+	var most := ""
+	var of := {}
+	for w: Dictionary in _wounds:
+		var k := String(w.st) + String(w.line)
+		took[k] = float(took.get(k, 0.0)) + float(w.hp)
+		of[k] = w
+		if k != "" and (most == "" or float(took[k]) > float(took[most])):
+			most = k
+	if most != "" and float(took[most]) >= float(took.get("", 0.0)):
+		if String(of[most].st) != "":
+			_say_why(String(of[most].st), String(of[most].read))
+			return
+		why = DbBossBook.line(live.card, String(of[most].line))
+	else:
+		why = DbBossBook.line(live.card, "plain_felled")
+	if hints(live._session()) != "none":
+		live._say(why)
 
 
 ## Who is felled is told by what, every time, and what answers it, in the words the fight has for that stroke.
