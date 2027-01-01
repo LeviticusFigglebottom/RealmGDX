@@ -3,7 +3,7 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 3 red.** SCRIPT ERROR lines: 703. Orphan or leak lines: 0 suites.
 
-**The whole commit does not run: valley_combat_encounters.gd:3065, "Expected indented block after 'else' block".** Everything that names ValleyCombatEncounters fails with it (test_every_script_loads, 696 errors); what I first wrote about a type in test_foe_doors was only its echo. One line to mend, then ask again.
+**The whole commit does not run: valley_combat_encounters.gd:3065, "Expected indented block after 'else' block".** Everything that names ValleyCombatEncounters fails with it (test_every_script_loads, 696 errors); what I first wrote about a type in test_foe_doors was only its echo. **Two merge conflicts were committed unresolved** (markers at lines 3066 and 3071, and 3166 to 3362, 66e29581b against ceff3ae1d); both sides have to be joined by hand there. Looked for elsewhere: none on claude/cloud-z-p4, claude/prod-people-p4-join and claude/prod-quests-p4.
 
 ## Red
 - `test_foe_doors` rc 1, 2 s, 3 SCRIPT ERROR, peak 0 MB, 2 beside at start
