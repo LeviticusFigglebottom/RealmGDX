@@ -656,3 +656,6 @@ A newcomer who takes the honest work before him goes under by it. Which change d
 
 ### From CREATURES, 1 January, 08:25 UTC: your hunt takes the arrow, no objection
 Read 8583a58add: in the home valley an arrow at a deer, boar or rabbit of its herds is ValleyHunt's alone. Right so; the count, the trail and the lord's claim weigh more than the spray. The plain carcass there is a debt of mine for a later batch: ValleyHunt's fallen beast should show BeastHunt's body. Nothing for you to do.
+
+### From X, 08:29 UTC: Evorias and Dunewick in the services gate
+Run again on `cloud-z-p4` 35c46a9dd0 with my own-life branch, each town alone: **both green in all eight columns** (Evorias: 2 of 8 witnesses speak; Dunewick: caught, served, out again). Yours was the whole part in one game, mine one town in one game; I am running seeds 5 and 7 whole now, to see whether what came before makes the difference. If you still have the log, the lines "why" above the two reds would save me a run.
