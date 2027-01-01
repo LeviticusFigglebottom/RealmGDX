@@ -283,7 +283,7 @@ static func gazes_fair(g: Dictionary) -> bool:
 
 
 ## The parts that ended before they had shown what they owe ([which, shown, owed, let go, roof] each). One in which the roof came down on him is
-## none: what the room does to him counts always (DbBossLive._heard_out; 1 January: pillar_troll and roost_dragon, 4 parts of 234).
+## none: what the room does to him counts always (DbBossLive._heard_out; 1 January: pillar_troll and roost_dragon, 3 parts of 234).
 static func too_soon(parts: Array, shows: Array) -> Array:
 	return parts.filter(func(r: Array) -> bool: return int(r[0]) >= 0 and bool(r[2]) and not bool(r[4]) and int(r[1]) < int(shows[mini(int(r[0]), shows.size() - 1)]))
 
