@@ -92,7 +92,7 @@
    "upstairs": ["sacks", "crates", "sacks"]
   },
   "smithy": {
-   "pieces": ["hot_hearth", "arms", "crates", "barrels", "stool", "chest"],
+   "pieces": ["hot_hearth", "anvil", "arms", "crates", "barrels", "stool", "chest"],
    "upstairs": ["bed", "chest", "table"]
   },
   "shop": {
@@ -304,11 +304,11 @@
   },
   "hold_house": {
    "turn": true,
-   "instead": {"bar": "casks", "counter": "tally", "berth": "bed", "hot_hearth": "arms"},
+   "instead": {"bar": "casks", "counter": "tally", "berth": "bed", "hot_hearth": "anvil"},
    "pieces": ["shelf", "bed", "crates", "table", "barrels", "chest", "arms", "basket", "lampstand", "stool"]
   },
   "vent_house": {
-   "instead": {"bar": "casks", "counter": "tally", "berth": "bed", "hot_hearth": "arms"},
+   "instead": {"bar": "casks", "counter": "tally", "berth": "bed", "hot_hearth": "anvil"},
    "pieces": ["shelf", "desk", "bed", "crates", "table", "barrels", "arms", "basket", "stool"]
   },
   "hold_hall": {

@@ -43,7 +43,7 @@ const SIZES := {
 	"cushions": Vector3i(26, 12, 5), "table": Vector3i(28, 30, 13), "low_table": Vector3i(24, 24, 8),
 	"couches": Vector3i(48, 38, 9), "accounts": Vector3i(40, 27, 32), "counter": Vector3i(48, 28, 32), "bar": Vector3i(48, 28, 32), "berth": Vector3i(18, 26, 26), "wall_table": Vector3i(28, 18, 16), "casks": Vector3i(30, 9, 23),
 	"high_seat": Vector3i(18, 16, 28), "stalls": Vector3i(30, 14, 12), "tally": Vector3i(26, 17, 26),
-	"little_bar": Vector3i(28, 20, 24), "little_counter": Vector3i(26, 18, 26),
+	"anvil": Vector3i(16, 12, 16), "little_bar": Vector3i(28, 20, 24), "little_counter": Vector3i(26, 18, 26),
 	"fireplace": Vector3i(22, 10, 32), "hot_hearth": Vector3i(40, 28, 30), "fish_rack": Vector3i(24, 8, 28),
 	"lampstand": Vector3i(8, 8, 24), "basket": Vector3i(10, 8, 9), "stool": Vector3i(8, 8, 7),
 	"beast_stalls": Vector3i(40, 30, 20), "hay": Vector3i(24, 12, 12), "tack": Vector3i(18, 10, 14), "weigh_beam": Vector3i(28, 12, 30),
@@ -52,7 +52,7 @@ const SIZES := {
 ## Who serves stands behind or at a piece: along it and out from its wall, in voxels (the table's `keeper` names the piece).
 const STANDS := {"counter": Vector2i(40, 13), "bar": Vector2i(40, 13), "tally": Vector2i(13, 21), "beast_stalls": Vector2i(20, 34), "towels": Vector2i(6, 13), "weigh_beam": Vector2i(14, 17), "tub": Vector2i(12, 22)}
 const UNDER_EAVES: Array[String] = ["beast_stalls"]      # its manger stands where the roof comes down: cut to the roof
-const SMALLER := {"bar": "little_bar", "counter": "little_counter", "high_seat": "stool", "table": "wall_table", "berth": "bed", "hot_hearth": "arms"}      # where the large one finds no place
+const SMALLER := {"bar": "little_bar", "counter": "little_counter", "high_seat": "stool", "table": "wall_table", "berth": "bed", "hot_hearth": "anvil"}      # where the large one finds no place
 const MANY: Array[String] = ["jars", "barrels", "sacks", "crates", "bench", "chest", "shelf", "cushions", "lampstand", "basket", "wall_table"]
 const LOW_BACKED: Array[String] = ["candles", "lampstand", "wall_table", "towels"]      # what may stand before a window: it takes little of its light
 const FREE: Array[String] = ["table", "low_table"]
@@ -1161,7 +1161,7 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 	var u := s.x - 1
 	var v := s.y - 1
 	var cloth: StringName = _pick([&"rug", &"tunic", &"rpaint", &"ochre"], k)
-	f._piece(StringName({"cupboard": "wardrobe", "shelf": "stocked_shelf", "jars": "jar", "barrels": "barrel", "sacks": "sack", "crates": "crate", "low_table": "table", "arms": "weapon_rack", "couches": "bench", "accounts": "desk", "bar": "counter", "little_bar": "counter", "little_counter": "counter", "berth": "bed", "wall_table": "table", "casks": "barrel", "high_seat": "chair", "stalls": "bench", "tally": "desk", "fireplace": "interior_hearth", "hot_hearth": "interior_hearth", "fish_rack": "rack", "beast_stalls": "stall", "hay": "hay_pile", "tack": "rack", "weigh_beam": "rack", "towels": "rack", "tub": "bathtub"}.get(what, what)))
+	f._piece(StringName({"cupboard": "wardrobe", "shelf": "stocked_shelf", "jars": "jar", "barrels": "barrel", "sacks": "sack", "crates": "crate", "low_table": "table", "arms": "weapon_rack", "couches": "bench", "accounts": "desk", "anvil": "anvil", "bar": "counter", "little_bar": "counter", "little_counter": "counter", "berth": "bed", "wall_table": "table", "casks": "barrel", "high_seat": "chair", "stalls": "bench", "tally": "desk", "fireplace": "interior_hearth", "hot_hearth": "interior_hearth", "fish_rack": "rack", "beast_stalls": "stall", "hay": "hay_pile", "tack": "rack", "weigh_beam": "rack", "towels": "rack", "tub": "bathtub"}.get(what, what)))
 	match what:
 		"bed":
 			_b(0, 1, 0, u, 4, v, &"plank")
@@ -1488,6 +1488,20 @@ func _draw(what: String, at: Dictionary, k: int) -> void:
 			_b(3, 7, 2, u - 3, 8, v - 2, &"bluewash")
 			_b(2, 7, 3, 2, 8, v - 3, &"bluewash")
 			_b(u - 2, 7, 3, u - 2, 8, v - 3, &"bluewash")
+		"anvil":                                         # on its block, a waist's height; hammer and tongs on a strap round it, a slack tub beside
+			_b(4, 0, 3, 11, 7, 10, &"oak")
+			_b(4, 5, 3, 11, 5, 10, IRON)
+			_b(6, 8, 4, 9, 9, 9, IRON)
+			_b(5, 10, 4, 11, 12, 9, IRON)
+			_b(2, 11, 5, 4, 12, 8, IRON)
+			_b(0, 12, 6, 1, 12, 7, IRON)
+			_b(12, 11, 5, 13, 12, 8, IRON)
+			_b(7, 13, 6, 9, 14, 8, IRON)
+			_b(10, 13, 7, 14, 13, 7, &"plank")
+			_b(5, 1, 11, 5, 7, 11, IRON)
+			_b(8, 2, 11, 8, 7, 11, IRON)
+			_b(13, 0, 0, u, 6, 3, &"plank")
+			_b(14, 6, 1, u - 1, 6, 2, &"bluewash")
 		"little_bar":                                    # two casks on a cradle and a board before them: a house that sells its own ale
 			for c20 in 2:
 				var c21 := 2 + c20 * 13
