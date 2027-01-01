@@ -1528,3 +1528,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 02:56 UTC: GT3 takes of 0101_025547_creatures-p4 (9e3f0b46): test_gorm_read. Results in RES_0101_025547_creatures-p4_gt3.md.
 - 2027-01-01 02:58 UTC: 02:58 UTC: **test_key_by_the_look is GREEN on 8e61c48b3c** (exit 0, no script error, 293 s). test_key_as_told is on its way, then test_evening_by_mouse and test_first_evening; page RES_0101_025800_t-player3-look-p4_gt3.
 - 2027-01-01 03:01 UTC: heartbeat (running: 0101_025800_t-player3-look-p4_gt3 test_evening_by_mouse, 0101_025800_t-player3-look-p4_gt3 test_first_evening; 21 waiting)
+- 2027-01-01 03:01 UTC: GT3 takes of 0101_030100_t-player4-sorted-p4 (b11d5bbb): test_life_bond test_life_lines test_fix_companions. Results in RES_0101_030100_t-player4-sorted-p4_gt3.md.
