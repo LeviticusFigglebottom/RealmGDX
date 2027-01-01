@@ -1,7 +1,9 @@
 # RES 0101_120311_weapons-tools2-p4_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 12:16 UTC. claude/prod-weapons-waster-p4 736a9d5aa. **Taken by GT7, 12:05 UTC: test_practice_arms, test_hand_grip.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 12:19 UTC. claude/prod-weapons-waster-p4 736a9d5aa. **Taken by GT7, 12:05 UTC: test_practice_arms, test_hand_grip.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+**All racks are right now: PA1 to PA4 are green, the bucklers too.** Red are only the three things carried by a handle (PA5): pail, lantern and basket lie 9 to 12 mm from the fist.
 
 ## Red
 - `test_practice_arms` rc 1, 60 s, 0 SCRIPT ERROR, peak 3669 MB, 1 beside at start
