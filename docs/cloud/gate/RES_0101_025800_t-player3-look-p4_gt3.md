@@ -1,11 +1,11 @@
-# Result 0101_025800_t-player3-look-p4_gt3 (part, 1 to come, 03:09 UTC, by GT3)
+# Result 0101_025800_t-player3-look-p4_gt3 (part, 1 to come, 03:10 UTC, by GT3)
 - branch: claude/cloud-t-as-player-p4 @ 8e61c48b3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: MY_COPY_key_as_told.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**All of this list is GT3's.** On 8e61c48b3.
+**All of this list is GT3's.** On 8e61c48b3c: test_key_by_the_look, test_first_evening and test_evening_by_mouse green, test_key_as_told red in one row (KT5); a second run of it, printing which window opened, is under way.
 
-test_evening_by_mouse: no verdict yet. Its first run was killed at 213 s for memory by GT3's own doing (a compile check started beside two suites), not by the suite; it plays again from the start, next in line.
+test_evening_by_mouse is the second start: the first was killed for memory by GT3's own doing (a compile check beside two suites), not by the suite.
 
 **test_key_as_told: red (exit 1, SCRIPT ERROR 0).** 
 
