@@ -1,4 +1,4 @@
-# Result 0101_013204_t-player-nights-p4_gt5 (FINAL, 02:33 UTC, by GT5; 5 of 8)
+# Result 0101_013204_t-player-nights-p4_gt5 (FINAL, 02:34 UTC, by GT5; 6 of 8)
 - taken by GT5, 2027-01-01 02:05 UTC
 - branch: claude/cloud-t-as-player-p4 @ 3260f088; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -9,6 +9,7 @@
 | test_n_rv_words_e2e | **red** (exit 1) | 392 | 5.1 | 0 | 0 |
 | test_n_waking_e2e | **red** (exit 1) | 425 | 4.9 | 0 | 0 |
 | test_n_time_e2e_as_before | PASS | 331 | 5.0 | 0 | 1 |
+| test_n_time_e2e_asking_at_the_bar | **red** (exit 1) | 383 | 5.0 | 0 | 1 |
 
 
 
@@ -32,6 +33,36 @@
 ### test_n_waking_e2e: failing lines
 ```
   [FAIL] WK11 :: a paid room is a whole night, though the band is about -- 18:38 sky 18:38 tick 2876760
+```
+
+### test_n_time_e2e_asking_at_the_bar: 16 lines
+```
+> 	if FlagonDoor.of(v).own_hall():
+> 		return "the bar" if await LJ.stand_for_rest(self, v) else "no bar"
+  [PASS] TM01 :: N opens a card to pass the time -- ["wait_hour", "wait_dusk", "leave"]
+  [PASS] TM02 :: 'Wait an hour' moves the clock the player sees one hour, the Chronicle with it -- sky +60, chronicle +60 (d1996 16:04)
+  [FAIL] TM03 :: E on '' by day asks on a card and sleeps nobody -- via no bar, d1996 16:35, card [], clock +1, purse +0, rests +0
+  [FAIL] TM04 :: 'until dusk' brings the clock to 18:00, however long the card stood -- d1996 16:35, the card stood 0 minutes
+  [FAIL] TM05 :: by night E offers the room and does nothing before the click -- card ["wait_hour", "wait_dusk", "house", "leave"], clock +0, purse +0
+  [FAIL] TM06 :: the room sleeps until 07:00 the next day, its rate paid once -- d1996 16:46 -> d1996 16:46 (+0), purse +0 (rate 7), rests +0
+  [PASS] TM07 :: at d1996 16:47 after the night no room is let (one sleep a night) -- card ["wait_hour", "wait_dusk", "house", "leave"], clock +0
+  [PASS] TM08 :: a sleep at d1996 23:48 (Chronicle d1997 03:00) wakes at 07:00 the next morning -- woke d1997 07:00 (+432), want d1997 07:00; HUD '', card ["sleep", "wait_hour", "house", "leave"]
+  [PASS] TM_PLANT :: planted fault: the old arithmetic on this state wakes elsewhere, so TM08 catches it -- old target d1998 07:00, Chronicle then d1997 03:00, want d1997 07:00
+  [PASS] TM09 :: the defeat's 2 hours pass on the clock the player sees -- d1997 07:00 -> d1997 09:02 (+122), outcome robbed: You come to with a lighter purse, dumped well clear of the fight.
+  [FAIL] TM12 :: a night at the Flagon mends the body -- hp 25 -> 25 of 100, d1997 18:20
+  [FAIL] TM11 :: F9 after 1 min waited: the sky reads the saved hour and agrees with the Chronicle -- saved d1997 18:20, after F9 sky d1997 18:22, Chronicle d1997 18:00
+  [PASS] TM10 :: 0 script errors -- []
+test_n_time_e2e: 7 passed, 6 failed
+```
+
+### test_n_time_e2e_asking_at_the_bar: failing lines
+```
+  [FAIL] TM03 :: E on '' by day asks on a card and sleeps nobody -- via no bar, d1996 16:35, card [], clock +1, purse +0, rests +0
+  [FAIL] TM04 :: 'until dusk' brings the clock to 18:00, however long the card stood -- d1996 16:35, the card stood 0 minutes
+  [FAIL] TM05 :: by night E offers the room and does nothing before the click -- card ["wait_hour", "wait_dusk", "house", "leave"], clock +0, purse +0
+  [FAIL] TM06 :: the room sleeps until 07:00 the next day, its rate paid once -- d1996 16:46 -> d1996 16:46 (+0), purse +0 (rate 7), rests +0
+  [FAIL] TM12 :: a night at the Flagon mends the body -- hp 25 -> 25 of 100, d1997 18:20
+  [FAIL] TM11 :: F9 after 1 min waited: the sky reads the saved hour and agrees with the Chronicle -- saved d1997 18:20, after F9 sky d1997 18:22, Chronicle d1997 18:00
 ```
 
 ## Notes
