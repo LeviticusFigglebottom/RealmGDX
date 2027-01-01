@@ -11,6 +11,8 @@ taken by GT6: suites table_gear_on_back, test_gear_on_back, test_board_air, test
 - BA1, over a bow and under a cloak, standing: 7.5 cm of air at its top where it has 0.6 without the bow.
 **test_gear_on_back green.** test_at_ease follows.
 
+**test_at_ease on 8f9e2e32: 1211 of 1216, five red, OLDER: since 277c4c8e (the scabbard closer to his leg beside a tall board; GT10, 0101_072044), to a tenth of a centimetre:** the hip sword 2.1 cm in the ground when he sits (small, robe); riding, the tall one's sword 5.8 cm off him with the heater; the robe running and sprinting, the battle axe 6.0 and 5.9 cm in the skirt with the kite. The one thing that is the round shield's: the robe's mace is 3.8 cm off him at the most, where the worst was 3.2.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 8f9e2e32 | **FAIL** rc=1 | 207 | 3.7 | 0 |
