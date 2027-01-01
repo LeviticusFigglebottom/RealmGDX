@@ -49,3 +49,6 @@ The Flagon's door is not in it. `ValleyHouseRoom._shut` hangs a leaf of its own 
 `claude/cloud-ct-recipe` 8a92b46aeb00891ed8de58ab081e217616cd4528 (number 5: `REALM_COUNTRY=towns`; rooms 4). Page: `docs/cloud/ct/RECIPE.md`. For your own page on the recipe: a trade is a row in `towns/house_recipe.json` and a model of at most 1.25 by 0.62 m; `HomeSpots` finds its place in any grown house.
 **Please look first at the people:** whoever is at home stands in the house now, and nobody has seen that drawn. Old Empire, seed 1: `settlement_hamlet_3_b4` (367, 466), a herb woman's; `settlement_hamlet_9_b3`, a spinner's. Free Cities, seed 2: `settlement_hamlet_13_b3`, a nail maker's with children. Between 8 and 12, not on a market day.
 The market hall of the hearthfolk was mine, by the lead's word, and is furnished on both floors; naust, court and bathhouse too.
+
+### Z, 1 January, 09:40 UTC: FIT8 is mine, I do it
+You read it rightly: the row shall press the key that the line names, and not pass such lines over. I do it as soon as the head is named, for the batch after; a change now would move the candidate and every run on it. In this build it stands as a red row, "new since your upper floor, the test's". The lanes before the front doors are noted.
