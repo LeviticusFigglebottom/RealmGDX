@@ -296,6 +296,7 @@ class Mum extends RefCounted:
 ## the other when he has been away]
 func _one_a_visit() -> void:
 	var got: Array = []
+	var line: Array = []
 	for planted: bool in [false, true]:
 		TalkScenes.planted_one_after_another = planted
 		var ts := TalkScenes.new()
@@ -321,11 +322,20 @@ func _one_a_visit() -> void:
 		if not planted:
 			ts.finish(0, "c_kept")
 		ts.drop_row(0, "k")
+		if not planted:                             # the opening line comes up while the other matter has just been heard: it does not wait
+			var lead := Owner.new()
+			lead.facts["leads"] = true
+			ts.own("line", lead)
+			ts.add_doc(_doc(later, {"id": "z_line", "who": "caller", "owner": "line", "starts_when": ["asked_for_help"]}))
+			line = [String(ts.open(0, "caller", 5, 1, "Edda").get("scene", ""))]
+			ts.choose(0, "caller", 5, 1, "Edda", "scene:row:later")
+			line.append(ts.speaks(0, "caller"))
 		h.at = Vector3(0.0, 0.0, 30.0)
 		for i in 60:
 			first.tick(ts, 0, h, 0.02)
 		got.append([String(one.get("scene", "")), bool(over.get("scene_over", false)), quiet, picked, String(ts.open(0, "caller", 5, 1, "Edda").get("scene", ""))])
 	TalkScenes.planted_one_after_another = false
+	_ok("TS13", line == ["z_line", false], "the opening line never waits for another story, and the other waits for it", line)
 	_ok("TS13", got == [["b_call", true, true, "c_kept", "a_past"], ["b_call", false, false, "c_kept", "a_past"]], "one matter a visit, and the other when he comes again; what he asks for himself he gets; planted: one on the heels of the other", got)
 
 

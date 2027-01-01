@@ -401,11 +401,21 @@ func _fresh(talk: ResidentTalk, dl: ValleyDeeds) -> void:
 			"menu": [{"id": "regard:yes", "label": "Yes."}, {"id": "regard:no", "label": "No."}, {"id": "farewell", "label": "Goodbye."}]}, true)
 		put.append([said(r).size(), (r["menu"] as Array).map(func(x: Dictionary) -> String: return String(x["id"]))])
 	TalkMenu.planted_unasked = false
+	var wish: Array = []                       # the same wish at his second visit that day: the row is enough
+	for asks: bool in [false, true]:
+		TalkMenu.planted_asks_again = asks
+		talk.menus().from_dict(0, {})
+		for _visit in 2:
+			var r := talk.menus().page(talk.menu_ctx(), {"speaker": "Orin", "lines": [{"who": npc, "text": "Good day to you.", "kind": "greet"}, {"who": npc, "text": "Would you carry a word for me?", "kind": "hook"}],
+				"menu": [{"id": "hook:ask", "label": "You wanted something of me."}, {"id": "farewell", "label": "Goodbye."}]}, true)
+			wish.append([said(r).has("Would you carry a word for me?"), ids(r["menu"]).has("hook:ask"), said(r).size() > 0])
+	TalkMenu.planted_asks_again = false
 	talk.talking = 0
 	talk.menus().from_dict(0, {})
 	_ok("MU21", got[0][0].has("place!") and not got[0][0].has("hook") and got[0][1] == ["greet", "news"] and got[0][2] == ["town"] and got[0][3] == ["deed_consequence"] and got[0][4] == ["town!"], "what has just come over the place is said first; idle talk leaves the greeting its place", got[0])
 	_ok("MU21", not got[1][0].has("place!") and got[1][1] != ["greet", "news"] and got[1][2] != ["town"], "planted: fresh news sinks", got[1])
 	_ok("MU21", rose[0] == [["hook"], ["greetwarden"], ["hook"]] and rose[1][1] == ["hook"], "that he has risen here is said, and not lost where somebody has more to say; planted: lost", rose)
+	_ok("MU21", wish == [[true, true, true], [false, true, true], [true, true, true], [true, true, true]], "what somebody wants is said once a day, and its row stays; planted: the same words each time he comes by", wish)
 	_ok("MU21", put[0][0] == 2 and put[1][0] == 1 and (put[0][1] as Array).has("regard:no"), "yes and no never stand there without the question; planted: only the news is said", put)
 
 
