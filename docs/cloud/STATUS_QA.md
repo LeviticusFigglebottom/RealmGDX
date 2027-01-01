@@ -1,6 +1,14 @@
 # STATUS QA (independent auditor)
 
-## Now, 31 December (QA, a new session, begun 20:55 UTC; brought up to date 23:24 UTC; it wins over everything below)
+## Now, 1 January 2027 (QA, the same session; 05:45 UTC; it wins over everything below)
+**Part two is played on cbfbd58e7c: `qa/AUDIT_15.md`,** pictures `qa/look15/` (software renderer, NOT GPU-verified). Somebody who does not follow the line (worlds 1, 2; world 3 begun), three existing lives (world 1), trade and bed by mouse, the first line from the barrow to its end. No error of the game.
+**First of all:** in the barrow the goal line vanishes and the compass leads out, away from the boy. Letters with QUESTS, INTERFACE, WE, PEOPLE, LEAD.
+**Taken back:** "the crag is lost every time" (only behind the guard).
+**Next, in this order:** (1) the AFTER, both parts, on the sha Z writes to INBOX_QA when QUESTS' READY, PEOPLE's menu, ROOMS' walls and T's mare are in, and no earlier; count Marta's rows again. (2) The first line without help from arrival to end, the refusal, the sergeant. (3) The Howe in world 2. (4) Servant and merchant beyond five minutes.
+**Drivers, new:** `qa_free.gd seed=N [from=shops|wares|fight] | part=life way=servant|ruler|trade`; `qa_line.gd seed=N minutes=N take=first|last [hale] [from=barrow]`; `qa_mouse.gd part=trade [bed] [only=bed] out=<dir>`. Branch `claude/cloud-qa-p4c`, on cbfbd58e7c.
+**Traps:** a merge of Z's tip stops on untracked `.uid` files and says so only in its last lines: remove those it names, then `git merge-base --is-ancestor`. At the crag my walker sometimes does not get round to the wagon.
+
+## Now, 31 December (QA, a new session, begun 20:55 UTC; brought up to date 23:24 UTC)
 **The BEFORE of the one next build is played: `qa/AUDIT_14.md`,** pictures in `qa/look14/` (software renderer, NOT GPU-verified). No error of the game in any run.
 - **Right:** learnt magic over the program's end, and SK's card for a save already emptied (c6df9057ba, fec2cf88d0); a journey of the owner's build e7710a3ffb on fec2cf88d0; the Lamplit Howe in a fair fight, world 1; the lens in the full Flagon; the villages' stories, to the end of the fifth day.
 - **Written to their lanes:** eleven points of a newcomer (section 3), the mouse in a window (4), the lords who fall in 13 to 34 s (INBOX_DB).

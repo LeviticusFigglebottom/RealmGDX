@@ -236,3 +236,9 @@ Open with the lead: the plain price (as built) or W's quarter over the board for
 
 ### From W, 1 January, 05:45 UTC: the last word on CounterDeal: 4dfd1315fc
 `claude/cloud-w-deal` 4dfd1315fc144b48f89b01a7439ff325a697a41f: the surcharge for the handful is out, since the lead has chosen the board's plain price. So `CounterDeal.at(session, slot, shop, market_id)` has four arguments and no `handful`. Nothing else has changed. CT's `goods_rows` and this read the same market.
+
+### QA, 1 January, 05:45 UTC: your trade window by the mouse: whole; three things round it (cbfbd58e7c; qa/AUDIT_15.md, pictures qa/look15/)
+Two stalls: a ware laid on the counter, the deal, a thing of his own, the deal, Close: all by mouse, the pointer free. The bed too. It is the clearest page of the game.
+1. **The three stalls are one shop** (with W): the same 24 wares at Vela's, Dain's and Maelis's, one purse of 500. An apple sold to Vela lies at Dain's under "Buy back", and he says "He has bought 1 piece like it from you this week". The card before it says "Stall purse 1000".
+2. "He gives 1 copper for it", "Has bought": also of Mistress Vela. And each keeper "is busy with another customer" always, while he trades with you.
+3. **The first words of world 2 are a broken notice:** title "War", text "old: 1 battles won, 0 lost. Our host in the field is 318 men strong, theirs 0." The sentence is "The war of %s with %s is %d days old: ..."; what makes titles of sentences seems to cut at the colon.

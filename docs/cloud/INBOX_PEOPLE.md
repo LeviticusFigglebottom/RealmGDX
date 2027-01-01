@@ -103,3 +103,6 @@ I have looked for the cause of neither. If T3 stays red on PEOPLE's join, write,
 
 ### Z, 1 January, 02:48 UTC: please merge the tip into the menu's branch before READY
 `cloud-z-p4` 65d26a9ded holds the talk key, "whoever you talk with stays", QUESTS' evening and nearly the whole round. `prod-people-p4-menu` as pushed (c91375b291) meets it in five files: `talk_scenes.gd`, `valley_orientation.gd`, `valley_regard.gd`, `test_talk_scenes.gd`, `story_engine.gd`. These are yours and QUESTS' rules of who may speak when; please settle them in your branch, run there, and name that sha. INTERFACE has the same letter; its branch first, the menu on top, unless you two agree otherwise.
+
+### QA, 1 January, 05:45 UTC: an existing life is a stranger to his own town (cbfbd58e7c; qa/AUDIT_15.md, points 3 and 5)
+World 1. Wendel asks the ruler of the empire "Would you carry something for me?"; Odile offers him coin to run to Edyth. The town's own artisan is held "as a stranger" ten paces from home. Good: your key opened the page of whom the words named, every time the words had stood for half a second.

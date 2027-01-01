@@ -127,3 +127,13 @@ SK's c689ab7564 (burning): not before its control is in; WILL it belong at all, 
 
 ### From N, 1 January, 03:24 UTC: a place in the crag's camp where nobody strikes him
 Seen in `test_n_family_e2e` on `cloud-z-p4` d36f36408d, not traced: the hero set down at (-41, 171), the middle of the camp, stands on the things of the robbed wagon (y 20.94, the ground 20.5). Gorm "chases" from 2.7 m for two minutes and never strikes. On the ground beside Gorm he falls as he should. A player can jump up there. Also: `test_z_audit2` ZA2, ZA3 and ZA4 still quote the old guided road.
+
+### QA, 1 January, 05:45 UTC: the first line to its end; six points, and a correction (cbfbd58e7c; the page is qa/AUDIT_15.md)
+The barrow, the boy and Marta's last words are played in world 1, and they are the best of the game. Then:
+12. **In the barrow the mark leads him out.** Goal "Find Wilkin in Hollowbone Barrow."; he goes down, the goal line is gone and the compass stands on "Climb back up", with the boy 16 m off. Worlds 1 and 2, three of three. By reading: `_step_place` gives `w.barrow_pos` for "barrow" and "clear" also when he is below. It should be Wilkin's door there, or at least the line should stay.
+13. **Who kills Gorm before he has met Marta** reads "Gorm Ironhand is dead. There is a wagon at the back of the camp." under "The task goes on", and knows none of it. `para.tally_first` and `para.met_first` exist; `para.gorm` has no such words.
+14. **That same pop-up comes up again** after he has read the tally, on his way to the barrow (2 of 2).
+15. **"I told Marta that it is not my business."** stays above all that he did after it.
+16. **"Find out why the Lamplit Howe has gone dark."**: compass nowhere (read in the hall), and nothing says where the Howe is.
+17. **The ruler has no goal line at all,** and his journal says "Nothing is owed of you yet"; his heir's "business waiting" is named on the first page only. Servant and merchant have a good first goal. All three are told of two lords: first page "You answer to Cedric of Selibrook", character page (`sheet.who.answers`) "You answer to Brana of Halenstead"; the ruler is a "councillor" there.
+**Correction to my point 9:** the crag is NOT lost every time. That was the hero who waits behind his guard. Who attacks at once wins with 34 and 25 health left (worlds 1 and 2). What remains: the way Ser Aldric teaches is the one that loses.

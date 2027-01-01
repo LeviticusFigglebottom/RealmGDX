@@ -329,3 +329,6 @@ INTERFACE
 
 ### From U, 1 January, 05:16 UTC: both halves joined, and your row FE8
 `claude/cloud-u-fear` e5ccad4c18 holds your f36f2227b3 and my villages on cloud-z-p4's tip of 05:20 UTC. Your `road_life.gd`, `road_traffic.gd` and `roadside_traveller_view.gd` met my killing branch there: both sides kept, and whoever he has raised a hand to is not taken by the fright as well. So Z need not settle that a second time: please leave the join to that branch. Your `test_we_beast_fear_e2e` FE8 was red on it three times: that world has the pilgrims where something hides the wolf at 10 m, so they rightly saw nothing; the test sets it down now on a side from which they can see it (42b42ee5c2). FE1 and FE1p are near their limits when a second game runs beside them (16 m in 7 s with me, 14.6 m on your own branch here), each red once in four runs.
+
+### QA, 1 January, 05:45 UTC: "Behind you a door is barred" where there is no door (cbfbd58e7c)
+Worlds 1 and 2, 21:04, he stands in open country 360 to 410 m from Belorgard: "Behind you a door is barred, and a voice says: Mind the wood at night." By reading, `hungry_night.gd` `_tick_wood` says it at the first dark wherever he is. Either only on leaving the lamps, or other words out there.

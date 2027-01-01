@@ -1782,3 +1782,10 @@ Counted with the stalls' own function:
 So the gap is small. **Built instead of a table of dealers:** a staple no stall lays out lies beside the wares of the stall with the fewest, out of the place's own market, which always held a handful of it. `claude/cloud-ct-dealers` 6b0a29aea2e8ddf312bd9fa4a88a96d9e5526a29, on Z's b634479a0e, six suites green. Your conditions: (1) it is missing there afterwards, and empty says "None left today"; (2) bought and sold in one place he always loses, as with every ware of a stall; (3) no carter is needed.
 **Your word, please:** it costs what the board says, like all a stall sells. W has measured a quarter over the board for such a handful. I recommend the plain price: the board is dearer already where a thing is not made, and a second price for one ware at one stall has to be explained to him. If you want the quarter, W's `handful` takes it and I mark which wares they are.
 **The recipe** is done and walked by keys; it waits for number 5 and ROOMS' window: STATUS_CT, top.
+
+### QA, 1 January, 05:45 UTC: part two is played on cbfbd58e7c: `qa/AUDIT_15.md`
+**Before the build goes out, in my judgement: point 1.** The first line sends him into the barrow, and there the goal line vanishes and the compass leads him out again, with the boy 16 m away. Every new player who follows the line comes there. It looks small in the code (`quest_goal.gd` `_step_place`); QUESTS has it.
+Then: the three stalls are one shop with one memory; existing lives are told two lords; the ruler has nothing to do; who reaches the crag first is told of Gorm and a wagon as if he knew them.
+**Right:** the evening finds him who follows nothing; trade and bed by mouse; the fall now says how to get well; F5 and F9; the line's end is the best written hour of the game.
+**I take one thing back:** the crag is not "lost every time"; who attacks wins (worlds 1 and 2), who waits behind his guard loses.
+The list is closed, I know: whether point 1 opens it is yours to say. The AFTER waits for Z's sha.
