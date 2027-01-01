@@ -892,6 +892,11 @@ func _ensure_ui() -> void:
 	_btn_fold.custom_minimum_size = Vector2(184, 0)      # wide enough for either of its words
 	_btn_fold.pressed.connect(func() -> void: fold_column(not _folded))
 	zoom_row.add_child(_btn_fold)
+	_btn_signs = Button.new()
+	_btn_signs.name = "SignsButton"
+	_btn_signs.custom_minimum_size = Vector2(130, 0)
+	_btn_signs.pressed.connect(func() -> void: show_signs(not _signs))
+	zoom_row.add_child(_btn_signs)
 	_sky_lbl = Label.new()
 	_sky_lbl.name = "SkyLine"
 	_sky_lbl.theme_type_variation = "SubtitleLabel"
@@ -1020,6 +1025,8 @@ func _render_all() -> void:
 		b.custom_minimum_size.x = 150.0 * maxf(1.0, text_scale)
 	Page.toolbar_button(_btn_world, page_theme(), text_scale, _zoom_mode == ZOOM_WORLD)
 	Page.toolbar_button(_btn_fold, page_theme(), text_scale, false)
+	Page.toolbar_button(_btn_signs, page_theme(), text_scale, _signs)
+	_btn_signs.text = _words("signs")
 	Page.toolbar_button(_btn_close, page_theme(), text_scale, false)
 	_btn_fold.text = _words("unfold" if _folded else "fold")
 	_btn_close.visible = wants_window()
@@ -1040,12 +1047,22 @@ func fold_column(on: bool) -> void:
 	_render_all()
 
 
+## What the signs on the chart mean, beside it: shown when he asks, for each says its word when he points at it.
+func show_signs(on: bool) -> void:
+	_signs = on
+	_sync_legend()
+	_render_all()
+
+
 ## The legend stands beside the chart in a narrow strip, so that the paper has the page's height. The whole country is square: its
 ## frame is, and what the frame leaves goes to the column. Near, the chart has all the breadth beside the two. With the column folded away the
 ## chart has all of it.
 static var planted_legend_below := false      # tests: the legend under the chart, as it was near
 static var planted_legend_beside := false     # tests: beside it in every window, as it was until 30 December
 const CHART_LEAST := 220.0
+const SIGNS: Array[String] = ["hero", "goal", "call", "pin", "mark", "town", "dungeon", "landmark", "been", "seen", "heard", "hint", "off"]
+var _signs := false                           # the legend is unfolded
+var _btn_signs: Button
 
 
 ## The width the row of chart, legend and column has to be seen in: what of it stands past an edge that cuts it is none.
@@ -1062,26 +1079,26 @@ func _room_px() -> float:
 
 func _shape_page() -> void:
 	var square := wants_window()
-	var side := 120.0
-	for c: Control in _legend_box.get_children():
+	var side := 120.0 if _signs else 0.0
+	for c: Control in _legend_box.get_children() if _signs else []:
 		side = maxf(side, c.get_combined_minimum_size().x)
+	_legend_box.visible = _signs
 	# Beside the chart the legend leaves it its height, where all three have room; in a small window at a large text the page grew past
 	# the window's edge with them, and there it stands under the chart.
 	var gap := float(_split.get_theme_constant("separation"))
 	var column := 0.0 if _folded else _inspector_panel.get_combined_minimum_size().x + gap
 	var room := _room_px() >= CHART_LEAST + _canvas_panel.get_combined_minimum_size().x - _map_canvas.get_combined_minimum_size().x + gap + side + column
-	var beside := _chart.has("finer") and not planted_legend_below and (room or planted_legend_beside)
+	var beside := _signs and _chart.has("finer") and not planted_legend_below and (room or planted_legend_beside)
 	if beside != _side.visible:
 		_side.visible = beside
-		for c: Control in [_legend_box, _keys_lbl]:
-			c.reparent(_side if beside else _left)
+		_legend_box.reparent(_side if beside else _left)
 	_inspector_panel.visible = not _folded
 	_left.size_flags_horizontal = Control.SIZE_FILL if square and not _folded else Control.SIZE_EXPAND_FILL
 	_inspector_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if square else Control.SIZE_FILL
 	var wide := 0.0
 	_side.custom_minimum_size.x = side if beside else 0.0
 	if square and not _folded:
-		wide = maxf(CHART_LEAST, floorf(minf(_split.size.y * COUNTRY_SHAPE, _split.size.x - _side.custom_minimum_size.x - _inspector_panel.get_combined_minimum_size().x - _split.get_theme_constant("separation") * 2.0)))
+		wide = maxf(CHART_LEAST, floorf(minf(_split.size.y * COUNTRY_SHAPE, _split.size.x - _side.custom_minimum_size.x - _inspector_panel.get_combined_minimum_size().x - _split.get_theme_constant("separation") * (2.0 if beside else 1.0))))
 	if _left.custom_minimum_size.x != wide:
 		_left.custom_minimum_size.x = wide
 
@@ -1105,7 +1122,11 @@ func _sync_canvas() -> void:
 	_map_canvas.pins = pins
 	_map_canvas.selected_id = _selected_site_id
 	_map_canvas.text_scale = text_scale
-	_map_canvas.words = {"scale": _words("scale"), "you": _words("legend.hero"), "drawing": _words("drawing")}
+	_map_canvas.houses.assign(_chart.get("houses", []))
+	var signs := {}
+	for k: String in SIGNS:
+		signs[k] = _words("legend." + k)
+	_map_canvas.words = {"scale": _words("scale"), "you": _words("legend.hero"), "drawing": _words("drawing"), "signs": signs}
 	_map_canvas.name_font = th.get_font("font", "HeadingLabel") if th != null else null
 	_map_canvas.small_font = th.get_font("font", "Label") if th != null else null
 	_map_canvas.set_fog(_chart.get("fog", null))
@@ -1136,7 +1157,7 @@ func _sync_legend() -> void:
 	_legend_box.set_meta(&"kinds", kinds)
 	_clear_box(_legend_box)
 	var u := Page.Metrics.font(16, text_scale, 14) / 16.0
-	for k: String in ["hero", "goal", "call", "pin", "mark", "town", "dungeon", "landmark", "been", "seen", "heard", "hint", "off"]:
+	for k: String in SIGNS:
 		if not kinds.has(k):
 			continue
 		var row := HBoxContainer.new()
@@ -1270,26 +1291,10 @@ func _write_inspector() -> void:
 	stitle.custom_minimum_size = Vector2(80, 0)
 	_inspector_box.add_child(stitle)
 	var matters := matters_of(status_s)
-	_said("WhatItIs", false).text = " ".join(PackedStringArray([_words("is.%s%s" % [kind_s if kind_s in ["settlement", "dungeon"] else "landmark",
-			"_quiet" if kind_s == "settlement" and matters.is_empty() and not has_crisis else ""])] + matters))
+	_said("WhatItIs", false).text = " ".join(PackedStringArray([town_words(site, origin_culture) if kind_s == "settlement" else _words("is.dungeon" if kind_s == "dungeon" else "is.landmark")] + matters))
 	for p: Dictionary in _chart.get("places", []):
 		if int(p["id"]) == int(site["id"]):
 			_say_quest(p["at"], TOWN_M if kind_s == "settlement" else 14.0)
-
-	var biome_s: String = String(site.get("biome", ScreenWords.w("screen.map.valley")))
-	var cult_s: String = String(site.get("culture", origin_culture)).replace("_", " ").capitalize()
-	var pop_v: int = int(site.get("population", 0))
-	var meta_parts: Array[String] = [biome_s, cult_s]
-	if pop_v > 0:
-		meta_parts.append(_words("souls").format({"n": FormatLib.format_int_commas(pop_v)}))
-	if _stands_in(site):
-		meta_parts.append(ScreenWords.w("screen.map.you_are_here"))
-	var sub := Label.new()
-	sub.theme_type_variation = "SubtitleLabel"
-	sub.text = " · ".join(meta_parts)
-	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sub.custom_minimum_size = Vector2(80, 0)
-	_inspector_box.add_child(sub)
 
 	# Local rumour & live map_marker alerts
 	var markers: Array = site.get("markers", [])
@@ -1379,6 +1384,24 @@ func _write_inspector() -> void:
 			Page.toolbar_button(sb, page_theme(), text_scale, sid == _selected_site_id)
 			sb.pressed.connect(select_site.bind(sid))
 			pair.add_child(sb)
+
+
+## A town as one would tell of it: "A town of some 1,800 people, hearthfolk, in the meadows." What is not known is left out.
+static func town_words(site: Dictionary, origin := "") -> String:
+	var n := int(site.get("population", 0))
+	var size := "city" if n >= 6000 else ("town" if n >= 900 or n <= 0 else ("village" if n >= 150 else "hamlet"))      # theme-lint: ok (keys of the words below)
+	var out := _words("size." + size)
+	if n > 0:
+		var step := 10 if n < 200 else (50 if n < 1000 else (100 if n < 10000 else 1000))
+		out = _words("people").format({"what": out, "n": FormatLib.format_int_commas(maxi(step, roundi(float(n) / step) * step))})
+	var folk := String(site.get("culture", origin)).replace("_", " ").to_lower()
+	if folk != "":
+		out += ", " + folk
+	var land := "screen.map.land." + String(site.get("biome", "")).to_lower().replace(" ", "_")
+	var where := UiPanelModel.shared_strings().tr_key(land)
+	if where != land and where != "":
+		out += ", " + where
+	return out + "."
 
 
 ## What goes on in a town, in words: of its state ("Missing Person", "Famine, raid threat").

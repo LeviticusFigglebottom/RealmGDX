@@ -19,6 +19,10 @@ const FAMILIES_FROM_M := 1100.0        # so much land down the canvas: families'
 const LAND_INK := 0.84                # the names of lands and woods: under a town's, but not sunk into the paper
 const LANDS_M := [420.0, 4200.0]       # so much land down the canvas: the lands and highroads say their names
 const WILD_NAMES_M := 800.0            # and names only nearer than this
+const SIGN_NAMES_M := 330.0            # so much land down the canvas: a place of note says its name without being asked
+const HOUSE_NAMES_M := 135.0           # and every house of trade what it is for
+const ON_HOUSE := 400.0                # what it costs a name to lie on a roof, and on a road: dearer than any line
+const ON_ROAD := 300.0
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const FOG := preload("res://ui/map/chart_fog.gdshader")
 const ACTION_SELECT_SITE := &"map_select_site"
@@ -62,7 +66,10 @@ var small_font: Font = null
 var to_come := PackedVector2Array()    # where every wild place lies, known to him or not: a town's name keeps clear of them all, so it stays where it was as he learns
 var lands: Array[Dictionary] = []      # {at, name, road}: the names of the country he has seen something of
 var _land_rows: Array[Dictionary] = []
-var words := {}                        # {scale: "{n} paces"}
+var words := {}                        # {scale: "{n} paces", signs: {what: its word}}
+var houses: Array[Dictionary] = []     # the houses of trade: {at, text, word} (chart_source.gd)
+var _at_px := Vector2.INF              # the pointer over the chart
+var _asked := {}                       # the row whose sign lies under it: its word is shown
 var _sheet: Control
 var _fog: ColorRect
 var _pen: Control
@@ -84,6 +91,7 @@ func _init() -> void:
 	focus_mode = Control.FOCUS_ALL
 	focus_exited.connect(hold.bind(false))
 	focus_entered.connect(queue_redraw)
+	mouse_exited.connect(func() -> void: _ask_at(Vector2.INF))
 	_sheet = Control.new()
 	_sheet.draw.connect(_draw_sheet)
 	_fog = ColorRect.new()
@@ -382,6 +390,13 @@ func _lay_out() -> Array[Dictionary]:
 		want.append({"what": "hint" if not known else ("off" if off else ("call" if calls else String(p["kind"]))), "at": at, "h": ((15.0 if close else 10.0) if String(p["kind"]) == "town" else (20.0 if calls else 13.0)) * k,
 			"text": String(p.get("short", p["name"])) if known else "", "id": int(p["id"]) if known else 0, "rank": int(p.get("rank", 3)), "crisis": bool(p.get("crisis", false)),
 			"sign": String(p.get("sign", "")), "dir": ((p["at"] as Vector2) - sheet_rect().get_center()).normalized()})
+	for w: Dictionary in want:                        # a mark says its word when it is pointed at or chosen: not all of them at once
+		w["word"] = w["text"]
+		var chosen: bool = selected_id != 0 and int(w["id"]) == selected_id
+		if not chosen and (w["what"] in ["call", "pin", "mark"] or (w["what"] in ["landmark", "heard", "seen", "been"] and wide > SIGN_NAMES_M)):
+			w["text"] = ""
+	if wide < HOUSE_NAMES_M:
+		_want_houses(want, page)
 	for w: Dictionary in want:
 		if w["what"] == "goal" and (w["at"] as Vector2).distance_to(to_canvas(goal["at"])) > 1.0:
 			_step_aside(w, want, taken, sheet)
@@ -406,7 +421,7 @@ func _lay_out() -> Array[Dictionary]:
 					at.y = (o["mark"] as Rect2).position.y - h * 0.6
 			w["at"] = at
 		var tall: bool = w["what"] in ["goal", "pin", "call"]
-		w["mark"] = Rect2(at - Vector2(h * 0.55, h * (1.12 if tall else 0.55)), Vector2(h * 1.1, h * (1.25 if tall else 1.1)))
+		w["mark"] = Rect2(at - Vector2(h * 0.55, h * (1.12 if tall else 0.55)), Vector2(h * 1.1, h * (1.25 if tall else 1.1))) if w["what"] != "house" else w["roof"]
 		if int(w["id"]) == selected_id and selected_id != 0 or bool(w.get("crisis", false)):
 			w["mark"] = Rect2(at - Vector2.ONE * (h + 2.0), Vector2.ONE * (h + 2.0) * 2.0)       # its ring is part of it
 		if (w["what"] in ["hint", "heard", "seen", "been"] or (w["what"] == "landmark" and int(w["rank"]) > 1)) and not (int(w["id"]) == selected_id and selected_id != 0) and taken.any(func(r: Rect2) -> bool: return r.intersects(w["mark"])):
@@ -422,6 +437,7 @@ func _lay_out() -> Array[Dictionary]:
 		if w["what"] in ["landmark", "call", "mark"] and not planted_pile:
 			w["over"] = out.filter(func(o: Dictionary) -> bool: return o != w and (o["mark"] as Rect2).intersects(w["mark"])).map(func(o: Dictionary) -> Rect2: return o["mark"])
 	var roofs := _roofs(out)
+	var land := _solid_land(page) if wide < WILD_NAMES_M and not planted_on_the_land else {"roofs": [] as Array[Rect2], "ways": [] as Array[Array]}
 	var named: Array[Dictionary] = out.duplicate()
 	var names: Array[Rect2] = []
 	var leads: Array[PackedVector2Array] = []
@@ -432,6 +448,10 @@ func _lay_out() -> Array[Dictionary]:
 		var fpx := _px(19.0 if w["what"] == "town" else (16.0 if w["what"] in ["goal", "dungeon"] else 14.5), 13.0)
 		w["px"] = fpx
 		var ts := name_font.get_string_size(String(w["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fpx)
+		if String(w.get("sign", "")) != "" and w["what"] == "landmark":      # its sign stands on its own roof: the name begins at the eaves
+			for q: Rect2 in land["roofs"]:
+				if q.has_point(w["at"]):
+					w["pile"] = (w["pile"] as Rect2).merge(q)
 		var m: Rect2 = w["pile"]
 		var c := m.get_center()
 		var spots := _round(m, ts)
@@ -468,8 +488,12 @@ func _lay_out() -> Array[Dictionary]:
 							var way := Vector2.DOWN.rotated(n * TAU / 16.0)
 							tries.append([c + way / maxf(absf(way.x), absf(way.y)) * (m.size * 0.5 + (t[1] as Vector2) * 0.5 + Vector2.ONE * far) - (t[1] as Vector2) * 0.5, t[1], t[2], false])
 					break
-		for o: Vector2 in spots:
-			tries.append([o, ts, [], false])
+		for o: Vector2 in (spots if w["what"] != "house" else _round(m, ts)):
+			tries.append([o, ts, [], w["what"] == "house"])
+		var about := m.grow(ts.x + 130.0)
+		var near_roofs: Array[Rect2] = []
+		near_roofs.assign((land["roofs"] as Array).filter(func(q: Rect2) -> bool: return q.intersects(about)))
+		var near_ways: Array = (land["ways"] as Array).filter(func(s: Array) -> bool: return (s[3] as Rect2).intersects(about))
 		if w["what"] == "goal" and view().size.y > WILD_NAMES_M and not _free_near(tries.slice(0, close_by), taken, page):
 			_make_room(tries.slice(0, close_by), out, taken, page)
 		if w["what"] == "town" and home.has(int(w["id"])) and not _free_near(tries.slice(0, 1), taken, page):
@@ -505,6 +529,9 @@ func _lay_out() -> Array[Dictionary]:
 			var cost := 0.0
 			if w.has("over") and not planted_past and not lead.is_empty():
 				cost = 1000.0 * passed(w, out, lead) + lead[0].distance_to(m.get_center())
+			cost += _on_land(r, near_roofs, near_ways)
+			if w["what"] == "house" and cost > 0.0:
+				continue                                  # every house cannot have its word: one that has no room says it when pointed at
 			if own_house and not planted_on_a_house and not planted_past and roofs.any(func(q: Rect2) -> bool: return q.intersects(r) or not lead.is_empty() and q.grow(4.0).has_point(lead[1])):
 				cost += 400.0                             # on or against another house it would be that one's name
 			if cost >= by_others:
@@ -546,6 +573,65 @@ static func _off_the_name(w: Dictionary, kept: Array[Rect2], lines: Array[Packed
 
 
 static var planted_on_a_house := false      # tests only: a house's name may stand on another house
+
+
+static var planted_on_the_land := false     # tests only: names lie on roofs and roads, as before
+
+
+## What no name should lie on, on the glass: {roofs: [Rect2], ways: [[a, b, half, its box]]}, of the finest sheet that is there and of home.
+func _solid_land(page: Rect2) -> Dictionary:
+	var out := {"roofs": [] as Array[Rect2], "ways": [] as Array[Array]}
+	var sheets: Array[RefCounted] = []
+	for g: RefCounted in [ground] + _over:
+		if g != null and bool(g.get(&"ready")):
+			if not sheets.is_empty() and g.get(&"kind") != "valley" and sheets[-1].get(&"kind") != "valley":
+				sheets.pop_back()                         # the finer one knows the same houses
+			sheets.append(g)
+	var k := size.y / view().size.y
+	for g: RefCounted in sheets:
+		for h: Rect2 in g.get(&"houses"):
+			var r := Rect2(to_canvas(h.position), h.size * k)
+			if page.intersects(r):
+				(out["roofs"] as Array[Rect2]).append(r)
+		for way: Dictionary in (g.get(&"roads") as Array) + (g.get(&"streets") as Array):
+			var pts: PackedVector2Array = way["pts"]
+			var half := float(way["half"]) * k
+			for i in pts.size() - 1:
+				var a := to_canvas(pts[i])
+				var b := to_canvas(pts[i + 1])
+				var box := Rect2(a, Vector2.ZERO).expand(b).grow(half)
+				if box.intersects(page):
+					(out["ways"] as Array[Array]).append([a, b, half, box])
+	return out
+
+
+## What it costs the name in `r` to lie where it does.
+static func _on_land(r: Rect2, roofs: Array[Rect2], ways: Array) -> float:
+	var cost := 0.0
+	for q: Rect2 in roofs:
+		if q.intersects(r):
+			cost = ON_HOUSE
+			break
+	for s: Array in ways:
+		if (s[3] as Rect2).intersects(r) and struck(r.grow(float(s[2]) * 0.8), PackedVector2Array([s[0], s[1]])):
+			return cost + ON_ROAD
+	return cost
+
+
+## Close by, every house of trade he has seen: its own roof is its sign.
+func _want_houses(want: Array[Dictionary], page: Rect2) -> void:
+	var roofs: Array[Rect2] = _solid_land(page)["roofs"]
+	for h: Dictionary in houses:
+		var at := to_canvas(h["at"])
+		if not page.has_point(at):
+			continue
+		var roof := Rect2(at - Vector2.ONE * 5.0, Vector2.ONE * 10.0)
+		for q: Rect2 in roofs:
+			if q.has_point(at):
+				roof = q
+				break
+		if not want.any(func(w: Dictionary) -> bool: return w["what"] == "landmark" and roof.grow(2.0).has_point(w["at"])):      # (the inn and the smithy have signs of their own)
+			want.append({"what": "house", "at": at, "h": 0.0, "roof": roof, "text": String(h["text"]), "word": String(h["word"]), "id": 0, "rank": 6})
 
 
 ## The drawn houses on the canvas that have no sign of their own lying on them.
@@ -780,6 +866,8 @@ func shown_kinds() -> Array[String]:
 
 ## The wheel comes closer and goes off, a drag moves the sheet, a click chooses.
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		_ask_at((event as InputEventMouse).position)
 	if not (event is InputEventMouse) and has_focus() and _hand_input(event):
 		accept_event()
 		return
@@ -819,6 +907,52 @@ func _gui_input(event: InputEvent) -> void:
 		if sheet_rect().has_point(to_world(mp)):
 			land_clicked.emit(to_world(mp))
 			accept_event()
+
+
+## The pointer stands over this spot of the chart: the sign under it says its word.
+func _ask_at(px: Vector2) -> void:
+	_at_px = px
+	var now := _sign_at(px)
+	if now.get("word", "") != _asked.get("word", "") or now.get("mark", Rect2()) != _asked.get("mark", Rect2()):
+		_asked = now
+		_pen.queue_redraw()
+
+
+## The smallest sign that lies under `px`, {} for none: a house's own before the town's round it.
+func _sign_at(px: Vector2) -> Dictionary:
+	var best := {}
+	if px == Vector2.INF:
+		return best
+	for w: Dictionary in layout():
+		var m: Rect2 = (w["mark"] as Rect2).grow(5.0)
+		if m.has_point(px) and _word_of(w) != "" and (best.is_empty() or m.get_area() < (best["mark"] as Rect2).grow(5.0).get_area()):
+			best = w
+	return best
+
+
+func _word_of(w: Dictionary) -> String:
+	var own := String(w.get("word", w.get("text", "")))
+	if int(w.get("n", 1)) > 1 or own == "":
+		return String((words.get("signs", {}) as Dictionary).get(w["what"], ""))
+	return own
+
+
+## The word of the sign he points at, or has under the middle while he holds the chart: a slip of paper by it, over everything.
+func _draw_asked() -> void:
+	var w := _sign_at(size * 0.5) if held else _sign_at(_at_px)
+	if w.is_empty() or name_font == null or ((w["label"] as Rect2).has_area() and w["what"] != "house"):
+		return
+	var text := _word_of(w)
+	var px := _px(16.0, 13.0)
+	var ts := name_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px) + Vector2(18, 8)
+	var m: Rect2 = w["mark"]
+	var at := Vector2(m.get_center().x - ts.x * 0.5, m.position.y - ts.y - 6.0)
+	if at.y < 14.0:
+		at.y = m.end.y + 6.0
+	at = at.clamp(Vector2(14, 14), (size - ts - Vector2(14, 14)).max(Vector2(14, 14)))
+	_pen.draw_rect(Rect2(at, ts), Ground.colour("paper"))
+	_pen.draw_rect(Rect2(at, ts), Color(INK, 0.85), false, 1.4)
+	_pen.draw_string(name_font, at + Vector2(9, 4 + name_font.get_ascent(px)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, INK)
 
 
 ## Keys and controller on the chart: accept takes hold of it, and again chooses what stands under the middle (bare land: his
@@ -1045,6 +1179,7 @@ func _draw_pen() -> void:
 			for i in lines.size():
 				_write(_pen, name_font, Vector2(l.position.x + 2.0, l.position.y + name_font.get_ascent(fpx) + l.size.y / lines.size() * i), lines[i], fpx,
 					RUBRIC if w["what"] in ["town", "dungeon"] else INK)
+	_draw_asked()
 	if has_focus():                          # in his hand, or one press away from it
 		_pen.draw_rect(neat.grow(5.0), Color(RUBRIC, 0.9 if held else 0.55), false, 3.0)
 	if held:
