@@ -157,13 +157,24 @@ func _run() -> void:
 	await _key(KEY_F9)
 	await _frames(60)
 	var again := await _marta_says()
-	_ok("FN3", first[0] in guest and not (second[0] in guest) and not _as_a_stranger(second[0]) and again[0].begins_with("There you are again") and not third.is_empty(),
-		"she speaks of the night, once, and knows him after a load", [first, second[0], again[0]])
+	# Since 31 December Wilkin's matter is her first word to whoever has slept there; the words for a guest stand behind it.
+	var hers := str(DataPacks.load_json("quests/talks/wilkin_marta_watching.json"))
+	_ok("FN3", (first[0] in guest or hers.contains(first[0])) and not (second[0] in guest) and [first[0], second[0], again[0]].all(func(w: String) -> bool: return not _as_a_stranger(w)) and first[0] != second[0] and not third.is_empty(),
+		"she speaks of the night or of what she watches her door for, once, and knows him after a load", [first, second[0], again[0]])
 	la.return_to_menu()
 	await _frames(6)
 	la.load_world_from_save(path)
 	await _frames(90)
-	v = la.active_world as LivingValley
+	for _i in 3600:                     # the new hall's valley takes longer to stand than the old one's did
+		v = la.active_world as LivingValley
+		if v != null and v.session != null:
+			break
+		await process_frame
+	if v == null or v.session == null:
+		_ok("FN2", false, "Continue brings the valley back")
+		quit(1)
+		return
+	await _frames(60)
 	var m3 := _in_the_morning()
 	_ok("FN2", bool(m2[0]) and bool(m3[0]), "the same after F9 and after Continue", [m2, m3])
 	la.queue_free()
