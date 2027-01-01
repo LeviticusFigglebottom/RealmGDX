@@ -325,7 +325,7 @@ func knows_of(pid: int) -> Array[String]:
 		var kind: StringName = E.DEED_KINDS[k]
 		var what := ""
 		if kind in GOOD:
-			what = _t("deed." + String(kind))
+			what = _t("deed." + String(kind).to_lower())
 		elif DeedJudge.is_crime(kind, StringName(st.token(int(ev["subkind"])))):
 			what = DeedJudge.charge_word(st, ev)
 		if what == "":
