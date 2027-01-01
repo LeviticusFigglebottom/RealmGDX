@@ -1047,7 +1047,22 @@ var _watch_told := -1                        # the hour in which a notice said t
 ## (`last_stand`) name the guard and the law; the watch says both itself when it comes.
 func where_you_stand(rec: Dictionary) -> String:
 	last_notice = _in_short(rec)
+	if last_notice != "":
+		last_notice += _names_the_page()
 	return last_notice
+
+
+const CRIME_PAGE_KEY := "page:crime"
+
+
+## The first time there is something for him on the book's page of crimes the notice says where it stands; once in a journey.
+func _names_the_page() -> String:
+	var sess := _session() as ValleySession
+	var log: PlayerQuestLog = sess.quest_log if sess != null else null
+	if log == null or log.was_hinted(player_slot, CRIME_PAGE_KEY):
+		return ""
+	log.note_hinted(player_slot, CRIME_PAGE_KEY)
+	return " " + ScreenWords.w("valley.deeds_presenter.stands_in_the_book", {"section": ScreenWords.w("screen.hub.realm"), "page": ScreenWords.w("screen.hub.crime")})
 
 
 func _in_short(rec: Dictionary) -> String:
@@ -1289,7 +1304,7 @@ var planted_hear_all := false
 
 
 ## In a fight a notice waits its turn, and he who cried it may be dead by then: Orin called for the guards thirteen seconds after he
-## fell (QA AUDIT_13, H1). What still waits of a dead man's cries is not said; what stands on the screen he did cry alive.
+## fell (QA AUDIT_13, H1). What still waits of a dead man's cries is not said, and the word over his head goes with him.
 ## Returns the cries of the living, the newest few.
 const CRIES_KEPT := 8
 var _cries: Array = []                       # [who cried it, the line as it was given to the HUD]

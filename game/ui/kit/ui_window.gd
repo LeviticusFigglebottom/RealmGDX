@@ -422,7 +422,11 @@ func head_in_one_row(before: Control, after: Control, name_btn: Control) -> void
 
 ## Whether the tabs have room in the row; true when that has changed.
 func fit_head(name_btn: Control) -> bool:
-	var room := _tab_scroll.size.x if _tab_scroll.visible else name_btn.size.x
+	# By what the row itself has: the width the tabs were given is a frame behind when the window has just opened.
+	var room := header_row.size.x
+	for c: Control in header_row.get_children():
+		if c != _tab_scroll and c != name_btn and c.visible:
+			room -= c.get_combined_minimum_size().x + header_row.get_theme_constant(&"separation")
 	var fits := room <= 1.0 or tab_row.get_combined_minimum_size().x <= room + 0.5
 	if fits == _tab_scroll.visible:
 		return false

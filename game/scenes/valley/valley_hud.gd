@@ -633,6 +633,12 @@ func show_combat_target(target_name: String, hp_ratio: float, subtitle: String =
 	_sync_ambient_visibility()
 
 
+## A card tells that he fell: his empty bar and the word under it need not say it again.
+func fall_told(who: String) -> void:
+	if _target_name_lbl != null and _target_name_lbl.text != "" and (who.contains(_target_name_lbl.text) or _target_name_lbl.text.contains(who)):
+		clear_combat_target()
+
+
 func clear_combat_target() -> void:
 	_target_timer = 0.0
 	_target_locked = false
@@ -1438,9 +1444,12 @@ static var planted_reads_on := false         # tests only: as it was, it stays f
 
 
 func _lay_by() -> void:
+	var name_stands := _status_toast_timer > 0.0 and _status_toast_lbl.text == _place_says and _place_says == _room_said      # one short row: where he is
 	var where := _last_banner_key.get_slice("|", 1)
 	var lines: Array = []
-	if _status_toast_timer > 0.0 and _status_toast_lbl.text == _place_says:
+	if name_stands:
+		pass
+	elif _status_toast_timer > 0.0 and _status_toast_lbl.text == _place_says:
 		_place_words.push_front(_place_says)
 		_place_says = ""
 	elif _status_toast_timer > 0.0:
@@ -1458,6 +1467,8 @@ func _lay_by() -> void:
 	_waits_since.clear()
 	_stood.clear()
 	_came_back.clear()
+	if name_stands:
+		return
 	_status_toast_timer = 0.0
 	_toast_keep_s = 0.0
 	_alone_s = 0.0

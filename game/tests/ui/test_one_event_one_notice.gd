@@ -5,6 +5,8 @@ extends SceneTree
 ##   OE2  the cry stands over the head of who cried it and in no notice; out of sight it stands at the edge on his side, with his name
 ##   OE3  it goes by itself, and one mouth has one word at a time
 ##   OE4  planted, as it was: the cry is a notice again
+##   OE5  a lord's fall is told once: the card tells it, "A fight won" of the same fall comes neither after it nor stays beside it, and it is
+##        in the journal all the same; another's fall is told; planted: both again
 ##   godot --headless --path game --script res://tests/ui/test_one_event_one_notice.gd
 
 const Host := preload("res://tests/ui/text_fit_host.gd")
@@ -47,6 +49,7 @@ func _go() -> void:
 	var said := _notices()
 	print("  the notice: ", said, "  | in full: ", pr.last_stand, "  | the record: ", rec.get("witnesses", []), " ", rec.get("hue_and_cry", ""))
 	h.ok(said.split("\n").size() == 1 and said.length() < 110 and said.begins_with("Odile's purse"), "OE1 one short notice: %s" % said)
+	h.ok(said.ends_with("Realm, Crime.") and not pr.where_you_stand(rec).contains("Realm, Crime"), "OE1 the first time it names the page where it stands, never again")
 	h.ok(said.contains("the watch is coming") == (String(rec.get("hue_and_cry", "")) != "" and not (rec.get("witnesses", []) as Array).is_empty()), "OE1 it says of the watch what the record says")
 	for _i in 90:
 		await h.settle(1)
@@ -79,4 +82,33 @@ func _go() -> void:
 		v.hud._update_said(9.0)
 		h.ok(v.hud.said_over().is_empty(), "OE3 it goes by itself")
 	ValleyDeedsPresenter.planted_cry_in_notice = false
+	await _one_fall()
 	quit(await h.finish("ONE_EVENT_SUMMARY"))
+
+
+func _one_fall() -> void:
+	var bar: NoticeToastBar = v.hud_orchestrator.notice_toast_bar
+	var feed := bar.feed
+	bar.set_held(false)
+	var n := 0
+	for how: String in ["card first", "notice first", "another", "planted"]:
+		bar.clear_toasts()
+		NoticeToastBar.planted_says_twice = how == "planted"
+		n += 1
+		var lord := "Lord Number%s" % ["One", "Two", "Three", "Four"][n - 1]
+		var line := "%s lies among the hearth-men, and this time stays there." % lord
+		v.hud.show_combat_target(lord, 0.0, "Down", 5.0)
+		if how != "notice first":
+			bar.card_tells("Somebody Else" if how == "another" else lord)
+		feed.push_deed(0, "Defeat", {"event_id": (15 << 56) | (900 + n), "settlement_id": 0, "player_settlement_id": 0, "in_settlement": true, "is_actor": true, "toast_when_override": true, "witnessed": true,
+			"tick": 500 + n, "now_ms": bar._elapsed_ms + 5000, "importance": 0.98, "text": line, "player_caused": true})
+		bar.poll(bar._elapsed_ms + 60000)
+		var stood := "\n".join(PackedStringArray(bar.active_toast_texts())).contains(lord)
+		if how == "notice first":
+			h.ok(stood, "OE5 %s: it stands until the card comes" % how)
+			bar.card_tells(lord)
+			stood = "\n".join(PackedStringArray(bar.active_toast_texts())).contains(lord)
+		h.ok(stood == (how in ["another", "planted"]), "OE5 %s: %s" % [how, str(bar.active_toast_texts())])
+		h.ok((v.hud._target_timer > 0.0) == (how in ["another", "planted"]), "OE5 %s: the bar with \"Down\" %s" % [how, "goes" if v.hud._target_timer <= 0.0 else "stays"])
+		h.ok(str(feed.get_journal(0)).contains(lord), "OE5 %s: the journal has it" % how)
+	NoticeToastBar.planted_says_twice = false

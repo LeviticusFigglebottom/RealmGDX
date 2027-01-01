@@ -8713,6 +8713,7 @@
     "valley.deeds_presenter.short_only_he": "Nobody else saw you, but {who} knows your face.",
     "valley.deeds_presenter.short_nobody": "Nobody saw you.",
     "valley.deeds_presenter.short_hood": "{who} saw someone under a hood, not whom.",
+    "valley.deeds_presenter.stands_in_the_book": "In your book: {section}, {page}.",
     "valley.deeds_presenter.the_cry_reaches_of_the_watch": " The cry reaches {st} of the watch, who will come for you.",
     "valley.deeds_presenter.of_the_watch_saw_it": " {st} is of the watch, and will come for you.",
     "valley.deeds_presenter.no_guard_was_near_enough_to": " No guard was near enough to hear the cry; word will reach the watch through the town's talk.",

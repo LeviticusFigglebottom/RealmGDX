@@ -594,7 +594,7 @@ func _hub_tabs_fit(host: PlayerScreensHost, vp: SubViewport, canvas: Vector2i, o
 		var most := Vector2(1480, 850) if sid == &"map" else Vector2(1180, 780)
 		var win_ok: bool = wr.size.x <= most.x + 0.5 and wr.size.y <= most.y + 0.5 and wr.position.x >= 31.5 and wr.position.y >= 31.5 \
 			and wr.end.x <= float(canvas.x) - 31.5 and wr.end.y <= float(canvas.y) - 31.5
-		var tb: Button = host.get_tab_button(sid)
+		var tb: Button = host.get_tab_button(sid) if sid != &"chronicle" else host.find_child("HostTab_books", true, false) as Button      # (it lies on the shelf of books)
 		var gr: Rect2 = tb.get_global_rect()
 		var tab_ok: bool = tb.is_visible_in_tree() and tb.get_theme_font_size("font_size") >= 13 \
 			and tb.size.x + 0.5 >= tb.get_minimum_size().x and wr.grow(0.5).encloses(gr) \

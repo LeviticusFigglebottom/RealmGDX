@@ -62,6 +62,7 @@ func _clear() -> void:
 
 
 func _go() -> void:
+	Host.for_mouse = true
 	h = Host.new(self)
 	v = await h.open_valley("book_head")
 	ValleyTalk.of(v).close()

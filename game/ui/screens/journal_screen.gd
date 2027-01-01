@@ -795,7 +795,7 @@ func _task(r: Dictionary) -> Dictionary:
 
 
 ## How big it is: the mark and the word.
-func _scale_line(step: int, key: String, node_name: String) -> Control:
+func _scale_line(step: int, key: String, node_name: StringName) -> Control:
 	var row := HBoxContainer.new()
 	row.name = node_name
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -923,25 +923,25 @@ func _outcome(q: Dictionary) -> String:
 ## An open task: how big, what now, for whom and why, by when and what if not, what it may bring, and what has happened so far.
 func _render_open_task(q: Dictionary) -> void:
 	var t := _task(q)
-	_right_box.add_child(_scale_line(TaskWords.step(t), TaskWords.SCALES[TaskWords.step(t)], "Scale"))
+	_right_box.add_child(_scale_line(TaskWords.step(t), TaskWords.SCALES[TaskWords.step(t)], &"Scale"))
 	var title := Page.line(String(q.get("title", ScreenWords.w("screen.journal.untitled"))), "TitleLabel")
 	title.name = "SelectedTitle"
 	_right_box.add_child(title)
 	if _hint_level == "full":
-		_say_line(String(t.get("aim", "")), "HeadingLabel", "Aim")
+		_say_line(String(t.get("aim", "")), "HeadingLabel", &"Aim")
 	var why := String(t.get("why", "")).strip_edges()
 	var who := String(t.get("who", "")).strip_edges()
 	if who != "" and not (who.to_lower() in why.to_lower()):
 		_say_line(ScreenWords.w("screen.journal.for_whom", {"who": who, "why": why}), "", "ForWhom")
 	else:
 		_say_line(why, "", "ForWhom")
-	var due := _say_line(TaskWords.due_line(t, _today), "SubtitleLabel", "Due")
+	var due := _say_line(TaskWords.due_line(t, _today), "SubtitleLabel", &"Due")
 	if due != null and page_theme() != null:
 		due.add_theme_color_override("font_color", page_theme().get_color("font_color", "SectionLabel"))
 	if _hint_level != "none":
 		_say_line(String(t.get("if_late", "")), "SubtitleLabel", "IfLate")
-		_say_line(String(t.get("gain", "")), "", "Gain")
-		_say_line(String(t.get("loss", "")), "", "Loss")
+		_say_line(String(t.get("gain", "")), "", &"Gain")
+		_say_line(String(t.get("loss", "")), "", &"Loss")
 	var past: Array[String] = []
 	for n: Variant in q.get("notes", []):
 		var line := String(n).trim_prefix("[Complication] ").strip_edges()
@@ -952,10 +952,10 @@ func _render_open_task(q: Dictionary) -> void:
 	_right_box.add_child(HSeparator.new())
 	_right_box.add_child(Page.line(tr_key("screen.journal.what_has_happened"), "SectionLabel"))
 	for line: String in past:
-		_say_line(line, "", "Past")
+		_say_line(line, "", &"Past")
 
 
-func _say_line(words: String, kind: String, node_name: String) -> Label:
+func _say_line(words: String, kind: String, node_name: StringName) -> Label:
 	if words.strip_edges() == "":
 		return null
 	var l := Page.line(VoiceWords.say(words.strip_edges()), kind)
@@ -976,16 +976,16 @@ func _render_closed_task(q: Dictionary) -> void:
 	var title := Page.line(String(q.get("title", ScreenWords.w("screen.journal.untitled"))), "TitleLabel")
 	title.name = "SelectedTitle"
 	_right_box.add_child(title)
-	_say_line(_outcome(q), "HeadingLabel", "Outcome")
+	_say_line(_outcome(q), "HeadingLabel", &"Outcome")
 	var cause := String(q.get("moot_cause", "")).strip_edges()
 	if st == "moot":
-		_say_line(cause, "SubtitleLabel", "Cause")
+		_say_line(cause, "SubtitleLabel", &"Cause")
 	var past: Array = (q.get("notes", []) as Array).map(func(n: Variant) -> String: return String(n).trim_prefix("[Complication] ")).filter(func(n: Variant) -> bool: return not String(n).begins_with("[") and String(n).strip_edges() != "")      # "[Resolved] ..." is the outcome again
 	if past.is_empty() or _hint_level == "none":
 		return
 	_right_box.add_child(HSeparator.new())
 	for n: Variant in past:
-		_say_line(String(n), "", "Past")
+		_say_line(String(n), "", &"Past")
 
 
 func _render_quest_detail(q: Dictionary) -> void:

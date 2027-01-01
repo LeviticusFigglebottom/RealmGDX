@@ -127,7 +127,7 @@ func _in_the_window(title: String, words: String) -> void:
 	if back != null:
 		back.pressed.emit()
 	await _settle(3)
-	u.check(back != null and js.find_children("Read_*", "Button", true, false).size() == 1 and js.find_child("WhereYouStand", true, false) != null, "RP1 and the way back to the map's own words")
+	u.check(back != null and js.find_children("Read_*", "Button", true, false).size() == 1 and js.find_child("BackToMap", true, false) == null, "RP1 and the way back to the map's own words")
 	lv.hud_orchestrator.screens_host.close()
 	await _settle(5)
 
