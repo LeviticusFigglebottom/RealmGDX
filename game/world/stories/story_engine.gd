@@ -483,7 +483,7 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 				if ef.has(k):
 					check_text.call(where, String(ef[k]))
 			if short_length(String(ef.get("short", ""))) > SHORT_MAX:
-				errs.append("%s: %s effect %s has a short over %d letters" % [id, where, kind, SHORT_MAX])
+				errs.append("%s: %s effect %s has a short over %d characters" % [id, where, kind, SHORT_MAX])
 	var refusable := false
 	for sid: String in stages.keys():
 		var st: Dictionary = stages[sid]
@@ -628,7 +628,7 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 		for k: String in ["later", "later_short"]:
 			check_text.call("ending %s" % en, String(e.get(k, "")))
 		if short_length(String(e.get("later_short", ""))) > SHORT_MAX:
-			errs.append("%s: ending %s has a later_short over %d letters" % [id, en, SHORT_MAX])
+			errs.append("%s: ending %s has a later_short over %d characters" % [id, en, SHORT_MAX])
 		for wk: String in WORDS:                       # who has a word for him about it: the morning after (the world's own stories), a week on
 			if wk == "morning" and not e.has(wk) and not own_world(def):
 				continue
