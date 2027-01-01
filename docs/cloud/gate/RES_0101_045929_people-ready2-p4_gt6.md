@@ -6,6 +6,8 @@ taken by GT6: suites test_talk_named, test_look_choices, test_one_truth, 05:00 U
 
 **test_look_choices: green. test_one_truth on c624268b: 17 of 18; OT8 (new since e148fcedf8):** in Hollowbone the mark stands where the boy is heard (0 m off) and the aim has its words, "Find Wilkin in Hollowbone Barrow."; red is only that the line is not on the screen at that moment (`_goal_on_card` true, 90 frames after he is below). Something tells the same in its place; a copy that says what, and for how long, runs now.
 
+**05:27 UTC, OT8 is the test's haste, no fault of the game.** What stands in place of the aim is the journal's pop-up of the step before ("Gorm Ironhand is dead ... Look into the wagon."): it stays SHOW_S = 12 s (ui/hud/task_card.gd), and `_task_is_told` keeps the aim away as long. The test sets the wagon's fact and goes below at once; a player walks for minutes between the two. Cure: before OT8, `v.hud_orchestrator.task_card.forget()`, or wait until `current()` is empty. Mark and aim themselves are right.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_look_choices | c624268b | pass | 132 | 5.0 | 0 |
