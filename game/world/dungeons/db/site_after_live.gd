@@ -286,6 +286,36 @@ static func _talk_state(session: Object, d: int) -> Dictionary:
 	return m
 
 
+## One more telling of `key` to this player, and what it was before (put_back).
+static func _tells(ts: Dictionary, player_slot: int, key: String) -> void:
+	var was := int((ts.told as Dictionary).get(key, 0))
+	ts["last"] = [player_slot, key, was]
+	ts.told[key] = was + 1
+	ts.said[player_slot] = int((ts.said as Dictionary).get(player_slot, 0)) + 1
+
+
+## A greeting carries one thing more (TalkMenu). Was this town's word offered (`offered`) and had to give way (`shown`)? Then it is not told: the next
+## one he speaks to has it again. As PlaceWord.put_back does it (Y, 1 January 2027). True when it was put back.
+static func put_back(session: Object, offered: Array, shown: Array) -> bool:
+	var ours := func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "site_after" and l.has("site_id")
+	if planted_lost or session == null or not offered.any(ours) or shown.any(ours):
+		return false
+	var ts := _talk_state(session, today(session))
+	var last: Array = ts.get("last", [])
+	if last.size() != 3:
+		return false
+	ts.erase("last")
+	if int(last[2]) <= 0:
+		(ts.told as Dictionary).erase(String(last[1]))
+	else:
+		ts.told[String(last[1])] = int(last[2])
+	ts.said[int(last[0])] = maxi(0, int((ts.said as Dictionary).get(int(last[0]), 0)) - 1)
+	return true
+
+
+static var planted_lost := false         # (test: what had to give way counts as told, as until 1 January 2027)
+
+
 ## The site news a town tells `player_slot` today ({} when none or the day's share is said): the freshest change
 ## not yet told talk.repeats times, a site near `town` first. Records the telling.
 static func news(session: Object, player_slot: int, town := "") -> Dictionary:
@@ -303,8 +333,7 @@ static func news(session: Object, player_slot: int, town := "") -> Dictionary:
 			continue
 		var words := DbBossTalk.fallen(session, s)
 		if words != "":
-			ts.told[fk] = 1
-			ts.said[player_slot] = int((ts.said as Dictionary).get(player_slot, 0)) + 1
+			_tells(ts, player_slot, fk)
 			return {site_id = String(s.site_id), state = "fallen", who = "", text = words, his = true}
 	var roster := _roster(session)
 	var best: Array = []      # [times told, not near this town, -since, -gen, site_id, told key]: the least told first
@@ -335,15 +364,13 @@ static func news(session: Object, player_slot: int, town := "") -> Dictionary:
 	if int(pick[1]) == 0 and not (ts.told as Dictionary).has("thing|" + String(pick[5])):       # the nearest village first speaks of what he took from its lord
 		var thing := SiteTrophy.town_line(session, player_slot, sid)
 		if thing != "":
-			ts.told["thing|" + String(pick[5])] = 1
-			ts.said[player_slot] = int((ts.said as Dictionary).get(player_slot, 0)) + 1
+			_tells(ts, player_slot, "thing|" + String(pick[5]))
 			return {site_id = sid, state = String(r2.state), who = String(r2.who), text = thing, his = true}
 	var i := RealmRng.draw_int_range(_wseed(session), RealmRng.hash_string("site_after_talk|" + sid), RealmRng.STREAM_CNT_TEXT, int(r2.since), int(r2.gen), 0, (pool as Array).size() - 1)
 	var line := _fill(String((pool as Array)[(i + n) % (pool as Array).size()]), session, sid, r2)
 	if line == "":
 		return {}
-	ts.told[pick[5]] = n + 1
-	ts.said[player_slot] = int((ts.said as Dictionary).get(player_slot, 0)) + 1
+	_tells(ts, player_slot, pick[5])
 	return {site_id = sid, state = String(r2.state), who = String(r2.who), text = line, his = String(r2.state) == "cleared"}
 
 
