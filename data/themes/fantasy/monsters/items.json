@@ -1052,7 +1052,13 @@
   "stone_eggshell": {"name": "Piece of eggshell, of stone", "desc": "Rough outside, and inside all small points. It is still a little warm."},
   "sun_cup": {"name": "Cup that stands in the sun", "desc": "At a quarter past three it is warm, whether there is anything in it or not."},
   "tills_rule": {"name": "Miner's folding rule", "desc": "It was Till's. At one place on it he has scratched *nearly*, and a hand farther on, *there*."},
-  "warm_egg": {"name": "Egg from the grotto hens", "desc": "So warm that one has to take it from one hand into the other."}
+  "warm_egg": {"name": "Egg from the grotto hens", "desc": "So warm that one has to take it from one hand into the other."},
+  "crooked_wick": {"name": "Crooked wick", "desc": "Trimmed by somebody who could not do it, every day for forty-one years."},
+  "good_string": {"name": "Length of good string", "desc": "It held a cheese together for a hundred and ten years."},
+  "lead_slip": {"name": "Slip of lead with a name on it", "desc": "*Odo, if he comes.* On the back somebody has scratched: *bring bread.*"},
+  "lighters_snuffer": {"name": "Lamp-lighter's snuffer", "desc": "He does not need it any more. He lets them burn as they like."},
+  "potters_lamp": {"name": "Small lamp of clay", "desc": "One of a basketful. It goes where the water goes."},
+  "wet_penny": {"name": "Penny that does not dry", "desc": "The fare. He gave it back: one does not take money from the trade."}
  },
  "instance_grammar": {
   "victim_belongings": [

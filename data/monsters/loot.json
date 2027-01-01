@@ -2733,7 +2733,13 @@
   "stone_eggshell": {"tags": ["luxury"], "value": 21.0, "uses": ["trophy"], "doc": "Rough outside, and inside all small points. It is still a little warm.", "stack": 20, "unique": true},
   "sun_cup": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "At a quarter past three it is warm, whether there is anything in it or not.", "stack": 20, "unique": true},
   "tills_rule": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "It was Till's. At one place on it he has scratched *nearly*, and a hand farther on, *there*.", "stack": 20, "unique": true},
-  "warm_egg": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "So warm that one has to take it from one hand into the other.", "stack": 20, "unique": true}
+  "warm_egg": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "So warm that one has to take it from one hand into the other.", "stack": 20, "unique": true},
+  "crooked_wick": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Trimmed by somebody who could not do it, every day for forty-one years.", "stack": 20, "unique": true},
+  "good_string": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "It held a cheese together for a hundred and ten years.", "stack": 20, "unique": true},
+  "lead_slip": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "*Odo, if he comes.* On the back somebody has scratched: *bring bread.*", "stack": 20, "unique": true},
+  "lighters_snuffer": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "He does not need it any more. He lets them burn as they like.", "stack": 20, "unique": true},
+  "potters_lamp": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "One of a basketful. It goes where the water goes.", "stack": 20, "unique": true},
+  "wet_penny": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "The fare. He gave it back: one does not take money from the trade.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

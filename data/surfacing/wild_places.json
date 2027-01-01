@@ -888,7 +888,13 @@
   "stone_eggshell": "a piece of eggshell, of stone",
   "sun_cup": "a cup that stands in the sun",
   "tills_rule": "a miner's folding rule",
-  "warm_egg": "an egg from the grotto hens"
+  "warm_egg": "an egg from the grotto hens",
+  "crooked_wick": "a crooked wick",
+  "good_string": "a length of good string",
+  "lead_slip": "a slip of lead with a name on it",
+  "lighters_snuffer": "a lamp-lighter's snuffer",
+  "potters_lamp": "a small lamp of clay",
+  "wet_penny": "a penny that does not dry"
  },
  "templates": {
   "shrine": {
