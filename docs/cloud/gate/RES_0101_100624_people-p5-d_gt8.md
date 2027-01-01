@@ -1,12 +1,23 @@
-# Result 0101_100624_people-p5-d_gt8 (part, 6 to come, 10:28 UTC, by GT8)
+# Result 0101_100624_people-p5-d_gt8 (part, 5 to come, 10:29 UTC, by GT8)
 - branch: claude/prod-people-p5@451cd799; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_every_script_loads | **FAIL** | 1 | 128 | 5 | 0 |
 | test_sk_teachers_live | **FAIL** | 1 | 429 | 0 | 1 |
 | test_sk_teachers_live_mended | PASS | 0 | 452 | 0 | 1 |
 | test_talk_scenes | PASS | 0 | 192 | 0 | 0 |
 | test_talk_stays | **FAIL** | 1 | 335 | 0 | 1 |
+
+**test_every_script_loads** (rc=1, 128 s)
+```
+SCRIPT ERROR: Parse Error: Cannot find member "UNTOUCHED_MIN" in base "OrientationLine".
+SCRIPT ERROR: Parse Error: Cannot find member "planted_in_the_fight" in base "ValleyCompanionLife".
+SCRIPT ERROR: Parse Error: Cannot find member "planted_in_the_fight" in base "ValleyCompanionLife".
+SCRIPT ERROR: Parse Error: Cannot find member "UNTOUCHED_MIN" in base "OrientationLine".
+SCRIPT ERROR: Parse Error: Cannot find member "UNTOUCHED_MIN" in base "OrientationLine".
+FAIL ES0 4050 scripts load  [res://tests/prod_quest/test_one_truth_mended.gd, res://quests/tests/test_orientation_line_mended.gd]
+```
 
 **test_sk_teachers_live** (rc=1, 429 s)
 ```
