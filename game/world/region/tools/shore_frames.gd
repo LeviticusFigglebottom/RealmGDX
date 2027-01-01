@@ -49,8 +49,9 @@ func _run() -> void:
 	cam.make_current()
 	lv.player_actor.visible = false
 	var all := shots(rg.design, String(args.get("forms", "beach,cliff,marsh,fjord")).split(","), String(args.get("views", "near,hill,town")).split(","))
-	if args.has("kinds"):
-		all.append_array(_places(lv, rg.design, String(args["kinds"]).split(",")))
+	if args.has("kinds"):                                # after the landings, before the rest: the clock may end the run
+		var first := all.filter(func(q: Dictionary) -> bool: return String(q["name"]).contains("landing"))
+		all = first + _places(lv, rg.design, String(args["kinds"]).split(",")) + all.filter(func(q: Dictionary) -> bool: return not first.has(q))
 	print("SH %d shots: %s" % [all.size(), all.map(func(q: Dictionary) -> String: return q["name"])])
 	for s: Dictionary in all:
 		var at: Vector2 = s["at"]
@@ -173,7 +174,7 @@ static func _places(lv: LivingValley, d: RegionDesign, kinds: PackedStringArray)
 		met[kind] = int(met.get(kind, 0)) + 1
 		var p := Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)
 		for k in 3:
-			var at := p + Vector2.from_angle(0.6 + 2.2 * k) * [11.0, 16.0, 9.0][k]
+			var at: Vector2 = p + Vector2.from_angle(0.6 + 2.2 * k) * float([11.0, 16.0, 9.0][k])
 			list.append({"name": "%s_%d_%d" % [kind, met[kind], k], "at": at, "look": p, "h": [1.8, 1.8, 4.5][k], "y": d.design_height(p.x, p.y) + 0.8})
 	print("SH places met %s; the country has %s" % [met, has.keys()])
 	return list
