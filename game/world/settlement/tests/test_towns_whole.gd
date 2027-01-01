@@ -213,6 +213,9 @@ static func forks(d: RegionDesign, rec: Dictionary) -> Array:
 
 
 static func undrained(d: RegionDesign, rec: Dictionary) -> Array:
+	var all := d.settlement_recs.filter(func(r: Dictionary) -> bool: return r.has("founded_on") or (r.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() >= 3).size()
+	if all > RegionDesign.DRAINED_N:
+		return ["%d places are drained, the ground's shader has room for %d" % [all, RegionDesign.DRAINED_N]]
 	for p: Vector2 in rec.get("own_ground", PackedVector2Array()):
 		if not Array(d.drained()).any(func(v: Vector4) -> bool: return Vector2(v.x, v.y).distance_to(p) < v.z - 16.0):
 			return ["%s: a pool of the wet land may be painted at %s" % [rec["name"], p.snappedf(0.1)]]
