@@ -12,6 +12,7 @@ const ORDER: Array[String] = ["work", "odd", "kin"]
 const BODY := 6                    # a body's half width and a hair
 const FRONT := 10                  # so far out from a spot somebody can stand
 const LOST := 24                   # places a spot may cost beside those it stands on itself: a corner behind it
+const CLEAR := 48                  # three metres: the open floor a room keeps, or as much as it had
 const MOST := 14                   # spots tried for a slot
 
 
@@ -28,6 +29,7 @@ func _mark(v: VoxelVolume, meta: Dictionary, pal: VoxelPalette) -> void:
 	stand = _reach()
 	if stand.count(1) < SMALL:
 		return                                 # a gate with a yard behind it
+	var open := mini(_clear(), CLEAR)
 	var taken: Array[Rect2i] = []
 	for u: Array in meta.get("uses", []):       # where somebody stands to the fire, the bed, the stairs
 		for t: Array in u[1]:
@@ -37,12 +39,13 @@ func _mark(v: VoxelVolume, meta: Dictionary, pal: VoxelPalette) -> void:
 			taken.append(Rect2i(int(l[2]) - BODY, int(l[4]) - BODY, 2 * BODY + 1, 2 * BODY + 1))
 	var out: Array = []
 	for slot: String in ORDER:
-		var row := _spot(SLOTS[slot], taken)
+		var row := _spot(SLOTS[slot], taken, open)
 		if row.is_empty():
 			continue
 		var r: Rect2i = row[0]
 		var way: Vector2i = row[1]
 		taken.append(r.grow(2))
+		_cover(r)
 		var mid := r.get_center()
 		taken.append(Rect2i(mid + way * (r.size.x + r.size.y) / 4 - Vector2i(BODY, BODY), Vector2i(2 * BODY + 1, 2 * BODY + 1)))      # and nothing before its front
 		out.append([slot, mid.x, level[mid.x + sz.x * mid.y], mid.y, way.x, way.y])
@@ -51,7 +54,7 @@ func _mark(v: VoxelVolume, meta: Dictionary, pal: VoxelPalette) -> void:
 
 
 ## [its floor, the way it looks], [] where the house has no room for it. What is left of the reached floor is in `stand` afterwards.
-func _spot(size: Vector2i, taken: Array[Rect2i]) -> Array:
+func _spot(size: Vector2i, taken: Array[Rect2i], open: int) -> Array:
 	var no_floor := _sums(roofed, sz.x, sz.z, 0)
 	var no_air := _sums(air, sz.x, sz.z, 0)
 	var used := _sums(stand, sz.x, sz.z, 1)
@@ -65,7 +68,7 @@ func _spot(size: Vector2i, taken: Array[Rect2i]) -> Array:
 				if _count(no_floor, r) > 0:
 					continue
 				var behind := Rect2i(r.position + (Vector2i(back.x * 2 if back.x < 0 else w, 0) if back.x != 0 else Vector2i(0, back.y * 2 if back.y < 0 else d)), Vector2i(2, d) if back.x != 0 else Vector2i(w, 2))
-				if _count(no_air, behind) * 10 < behind.get_area() * 7:
+				if _count(no_air, behind) * 2 < behind.get_area():      # (the grid is two voxels wide: the wall may begin one further on)
 					continue
 				var before := Rect2i(r.position + (Vector2i(w if back.x < 0 else -FRONT, 0) if back.x != 0 else Vector2i(0, d if back.y < 0 else -FRONT)), Vector2i(FRONT, d) if back.x != 0 else Vector2i(w, FRONT))
 				if _count(used, before) < 12 or taken.any(func(t: Rect2i) -> bool: return t.intersects(r)):
@@ -81,14 +84,43 @@ func _spot(size: Vector2i, taken: Array[Rect2i]) -> Array:
 	for k in mini(found.size(), MOST):
 		var at := k if k < MOST / 2 else maxi(k, k * found.size() / MOST)
 		var r2: Rect2i = found[at][2]
-		if _level_at(r2) < 0:
+		if _level_at(r2) != fy:                # (not on a bed either, which one can step up on)
 			continue
 		var left := _without(r2.grow(BODY - 1))
 		if left.is_empty():
 			continue
+		var was := roofed.duplicate()
+		_cover(r2)
+		var still := _clear() >= open
+		roofed = was
+		if not still:
+			continue
 		stand = left
 		return [r2, found[at][3]]
 	return []
+
+
+func _cover(r: Rect2i) -> void:
+	for z in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			roofed[x + sz.x * z] = 0
+
+
+## The side of the largest square of open floor under the roof, as HouseRoom measures it; no more than CLEAR is asked.
+func _clear() -> int:
+	var row := PackedInt32Array()
+	row.resize(sz.x + 1)
+	var best := 0
+	for z in sz.z:
+		var corner := 0                        # the square that ends up and left of here
+		for x in sz.x:
+			var above := row[x + 1]
+			row[x + 1] = 1 + mini(corner, mini(above, row[x])) if roofed[x + sz.x * z] == 1 else 0
+			corner = above
+			best = maxi(best, row[x + 1])
+		if best >= CLEAR:
+			return CLEAR
+	return best
 
 
 ## The height its whole floor lies at, -1 where it does not lie level.

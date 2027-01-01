@@ -488,6 +488,70 @@
    "floors": [46],
    "upstairs": ["desk", "cupboard", "bed", "table", "shelf", "chest", "washstand", "arms", "bench", "lampstand", "basket"],
    "own": "guild"
+  },
+  "wynd_house": {
+   "pieces": ["wall_table", "shelf", "stool", "barrels", "basket"],
+   "hang": "weave"
+  },
+  "land_house": {
+   "clear": true,
+   "floors": [43, 79],
+   "let": true,
+   "pieces": [],
+   "rooms": {
+    "home": [
+     {
+      "name": "the kitchen",
+      "pieces": ["fireplace", "wall_table", "stool", "barrels"],
+      "share": 1.2
+     },
+     {
+      "name": "the family",
+      "storey": 1,
+      "pieces": ["fireplace", "wall_table", "bed", "cradle", "chest", "cupboard", "washstand", "bed"],
+      "share": 1.5
+     }
+    ],
+    "inn": [
+     {
+      "name": "the taproom",
+      "pieces": ["bar", "fireplace", "wall_table", "wall_table", "barrels", "stool"],
+      "share": 1.9
+     },
+     {
+      "name": "the guests' beds",
+      "storey": 1,
+      "pieces": ["berth", "berth", "berth", "washstand", "berth", "chest"],
+      "share": 1.5
+     },
+     {
+      "name": "the host",
+      "storey": 2,
+      "pieces": ["bed", "chest", "desk", "washstand", "cradle"],
+      "share": 1.5
+     }
+    ],
+    "tavern": [
+     {
+      "name": "the taproom",
+      "pieces": ["bar", "fireplace", "wall_table", "wall_table", "barrels", "stool"],
+      "share": 1.9
+     },
+     {
+      "name": "the card room",
+      "storey": 1,
+      "pieces": ["wall_table", "wall_table", "stool", "lampstand", "casks"],
+      "share": 1.5
+     },
+     {
+      "name": "the host",
+      "storey": 2,
+      "pieces": ["bed", "chest", "washstand", "cradle"],
+      "share": 1.5
+     }
+    ]
+   },
+   "hang": "weave"
   }
  }
 }
