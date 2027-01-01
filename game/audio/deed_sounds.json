@@ -560,6 +560,42 @@
    "generator": "tools/audio_synth/deed_sounds.py"
   },
   {
+   "name": "task_begun",
+   "kind": "sfx",
+   "seconds": 0.85,
+   "prompt": "A sheet of parchment is unfolded and laid on an oak board, no music",
+   "category": "ui",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "task_moved",
+   "kind": "sfx",
+   "seconds": 0.48,
+   "prompt": "A leaf of parchment is turned, one stroke of a quill, no music",
+   "category": "ui",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "task_done",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "A sheet is folded and stamped twice with wood, no music",
+   "category": "ui",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "task_lost",
+   "kind": "sfx",
+   "seconds": 0.98,
+   "prompt": "A sheet is crushed in the hand and let fall on the board, no music",
+   "category": "ui",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
    "name": "roof_grit",
    "kind": "loop",
    "seconds": 4.1,

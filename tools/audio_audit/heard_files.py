@@ -1,6 +1,7 @@
 """The files behind what a player hears, measured: loudness for HeardGauge, and the joint of every loop.
 
     python3 tools/audio_audit/heard_files.py levels             writes game/tools/audio/file_levels.json (LUFS a file)
+    python3 tools/audio_audit/heard_files.py levels --new       the same, measuring only what the list lacks (a file changed under its old name needs the whole)
     python3 tools/audio_audit/heard_files.py joints DIR         reads what game/tools/audio/dump_loops.gd mixed, prints a table
 
 Joint: Godot's own decoder has played the loop over its end. `hole_ms` is how long the loudness round the joint stays
@@ -34,9 +35,12 @@ def files() -> list[Path]:
     return sorted(p for d in ("amb", "music", "sfx") for p in (AUDIO / d).iterdir() if p.suffix in (".mp3", ".ogg", ".wav"))
 
 
-def levels() -> dict:
+def levels(known: dict | None = None) -> dict:
+    known = known or {}
+    new = [f for f in files() if f.name not in known]
     with ProcessPoolExecutor() as pool:
-        return {f.name: v for f, v in zip(files(), pool.map(level_of, files(), chunksize=16))}
+        got = {f.name: v for f, v in zip(new, pool.map(level_of, new, chunksize=16))}
+    return {f.name: got.get(f.name, known.get(f.name)) for f in files()}
 
 
 def unlisted(known: dict) -> list[str]:
@@ -91,6 +95,6 @@ if __name__ == "__main__":
         for j in joints(Path(sys.argv[2])):
             print(f"| {j['name']} | {j['length_s']:.1f} | {j['lufs']} | {j['hole_ms']} | {j['depth_db']} | {j['step']} | {j['jump_db']} | {j['repeat']} |")
     else:
-        t = levels()
+        t = levels(json.loads(LEVELS.read_text(encoding="utf-8"))["lufs"] if "--new" in sys.argv else None)
         LEVELS.write_text(json.dumps({"_doc": "LUFS of every shipped sound, for HeardGauge. Made by tools/audio_audit/heard_files.py levels.", "lufs": t}, indent=1) + "\n", encoding="utf-8", newline="\n")
         print(f"{len(t)} files, {min(t.values())} to {max(t.values())} LUFS")

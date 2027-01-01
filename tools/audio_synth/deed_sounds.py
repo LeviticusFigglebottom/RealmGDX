@@ -618,6 +618,65 @@ def lantern_out(n, rng):
     return x, 0.05
 
 
+# ------------------------------------------------------------------ the journal's card (claude/prod-interface-build, ui/hud/task_card.gd)
+# One sheet of parchment over an oak board, four times: what is done to the sheet says what became of the task. No bell and no tune, so
+# that none is taken for the music or for a thing in the world; short, and under the loudness of a voice.
+
+OAK = [(212, 0.050, 1.0), (395, 0.034, 0.8), (640, 0.022, 0.5), (1130, 0.012, 0.28), (1890, 0.007, 0.15)]
+
+
+def sheet(dur: float, rng, folds: int, env, stiff: float = 1.0) -> np.ndarray:
+    """Parchment moving: its thin crackle, a few sharper folds, and the low flap of its whole face."""
+    n = int(dur * SR)
+    e = ramp(n, *env)
+    x = (grit(n, rng, 1500, 7800, 1500, 0.5) + 0.7 * breath(n, rng, 380, 1500)) / 0.15 * e
+    for t in np.sort(rng.uniform(0.06, 0.88, folds)):
+        f = stiff * rng.uniform(1400, 2600)
+        put(x, ps.modes(0.03, [f, f * 1.9, f * 3.1], [0.005, 0.003, 0.002], rng, drift=0.08), t * dur, 0.9 * float(e[int(t * n)]))
+    return x / max(1e-9, float(np.max(np.abs(x))))
+
+
+def oak(rng, scale: float = 1.0, soft: float = 0.0) -> np.ndarray:
+    """A knuckle or a stamp on an oak board; `soft` 1: through a sheet, without its edge."""
+    x = tone(int(0.3 * SR), OAK, rng, scale)
+    put(x, ps.burst(0.02, 900, 5200, 0.003, rng), 0.0, 0.35 * (1.0 - soft))
+    return g.sos_filter(x, None, 5200 - 3600 * soft, order=2)
+
+
+def task_begun(n, rng):
+    """A sheet is unfolded and laid down, and patted flat once."""
+    x = np.zeros(n)
+    put(x, sheet(0.46, rng, 5, [(0, 0.15), (0.3, 1), (0.7, 0.6), (1, 0)]), 0.0, 0.55)
+    put(x, oak(rng, 1.0, 0.6), 0.5, 0.8)
+    return x, 0.1
+
+
+def task_moved(n, rng):
+    """One leaf is turned, and a quill makes one short stroke."""
+    x = np.zeros(n)
+    put(x, sheet(0.25, rng, 2, [(0, 0.1), (0.55, 1), (1, 0)], 1.2), 0.0, 0.6)
+    m = int(0.13 * SR)
+    put(x, breath(m, rng, 2300, 6800) * ramp(m, (0, 0), (0.25, 1), (0.7, 0.55), (1, 0)) * (1 + 0.5 * np.sin(g.TWO_PI * 62 * np.arange(m) / SR)), 0.31, 1.1)
+    return x, 0.06
+
+
+def task_done(n, rng):
+    """The sheet is folded once, and a wooden stamp comes down on it, twice: the second is higher and firm."""
+    x = np.zeros(n)
+    put(x, sheet(0.2, rng, 3, [(0, 0.3), (0.4, 1), (1, 0)]), 0.0, 0.42)
+    put(x, oak(rng, 1.12, 0.35), 0.26, 0.6)
+    put(x, oak(rng, 1.5, 0.1), 0.44, 1.0)
+    return x, 0.1
+
+
+def task_lost(n, rng):
+    """The sheet is crushed in the hand, slowly, and let fall on the board: one low knock with no edge."""
+    x = np.zeros(n)
+    put(x, sheet(0.55, rng, 13, [(0, 0.2), (0.2, 0.8), (0.65, 1), (1, 0)], 0.7), 0.0, 0.6)
+    put(x, oak(rng, 0.66, 1.0), 0.62, 0.75)
+    return x, 0.12
+
+
 def several(base: str, count: int, row: tuple) -> dict:
     return {f"{base}_{i}": row for i in range(1, count + 1)}
 
@@ -658,6 +717,10 @@ CUES = {
     **several("bench_lets_go", 3, (bench_lets_go, 0.5, -28.0, "actor", "Somebody gets up from an oak bench, a joint creaks and the plank springs back")),
     "lantern_lit": (lantern_lit, 0.5, -28.0, "dungeon", "A lantern's glass door, a flint, a small wick takes"),
     "lantern_out": (lantern_out, 0.5, -30.0, "dungeon", "A lantern's door, a breath, the wick goes out"),
+    "task_begun": (task_begun, 0.85, -26.0, "ui", "A sheet of parchment is unfolded and laid on an oak board"),
+    "task_moved": (task_moved, 0.48, -27.0, "ui", "A leaf of parchment is turned, one stroke of a quill"),
+    "task_done": (task_done, 0.8, -25.0, "ui", "A sheet is folded and stamped twice with wood"),
+    "task_lost": (task_lost, 0.98, -26.0, "ui", "A sheet is crushed in the hand and let fall on the board"),
     "roof_grit": (roof_grit, 4.1, -23.0, "dungeon", "Grit and dust run out of a roof that will fall, small stones tick on the flags, a loop"),
     **several("pillar_cracks", 2, (pillar_cracks, 1.0, -16.0, "dungeon", "A stone pillar is struck and splits from foot to head, chips drop")),
     "pillar_goes": (pillar_goes, 1.35, -14.0, "dungeon", "A split pillar bursts and its drums strike the floor"),

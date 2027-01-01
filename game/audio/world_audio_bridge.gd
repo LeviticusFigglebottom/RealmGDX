@@ -208,6 +208,10 @@ const UI_FOLEY_CUES := {
 	&"ui_notice_chime": &"ui_notice_chime",
 	&"level_unlock": &"ui_level_unlock",
 	&"ui_level_unlock": &"ui_level_unlock",
+	&"task_begun": &"task_begun",         # the journal's card (ui/hud/task_card.gd): begun, moved on, done, lost
+	&"task_moved": &"task_moved",
+	&"task_done": &"task_done",
+	&"task_lost": &"task_lost",
 	&"button_click": &"ui_click",
 	&"ui_refuse": &"ui_click",
 	&"parchment": &"page_turn",
