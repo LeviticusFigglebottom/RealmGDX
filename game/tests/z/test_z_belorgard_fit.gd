@@ -17,7 +17,8 @@ extends SceneTree
 ##         1 item 3): no spot where the words name one thing and E does another or nothing (contradictions 0), and no
 ##         spot where E acts with no words on the HUD (silent 0; the old Flagon / smithy / barrow uses reached 6-8 m
 ##         with words at 3 m: 208 / 36 / 108 spots). Planted: the old reach back (planted_old_reach) is caught as
-##         silent spots, and an act other than the words' is caught as a contradiction;
+##         silent spots, and an act other than the words' is caught as a contradiction; the sit key, which may stand in the same line,
+##         is named where there is a bench and nowhere else (planted both ways);
 ##   FIT5  planted faults: a probe station dropped on a waystone, on the Flagon's door (and another house's knock there) and on an existing stall is
 ##         caught by FIT1 and FIT2 (the checks run on the gathered list plus the planted points).
 ## Prints every use point by system (the photo list's source) and every near pair it tolerated.
@@ -91,6 +92,7 @@ func _run() -> void:
 	var silent := {}          # what E does -> grid spots where it does it with no words on the HUD
 	var silent_eg := {}       # what E does -> the first such spot
 	var planted_silent := {}  # the same with the old reach back (planted fault)
+	var seats_n := 0          # spots where the sit key is named
 	var planted_words := ""   # words the HUD showed at a spot: planted fault, E doing the barrow there instead
 	var planted_spot := {}    # a spot where a key reader would take the key from a nearer pick without the gate
 	var resolved := {}        # "pick < side": the valley's pick is there too, the nearer one takes the key
@@ -154,7 +156,13 @@ func _run() -> void:
 						double[akey] = {"n": 0, "at": "(%.1f,%.1f) h%.1f" % [x, z, h]}
 					double[akey]["n"] = int(double[akey]["n"]) + 1
 				# FIT8: the words the HUD shows here and what E does here, from the key's one rule (key_use).
-				var said := String(v.hud._resolve_parent_proximity_prompt(v, v.player_actor.global_position))
+				var told := split_seat(String(v.hud._resolve_parent_proximity_prompt(v, v.player_actor.global_position)))
+				var said: String = told[0]                 # E's words; the sit key's stand beside them or alone (ValleySeats.with_seat)
+				if seat_contradicts(told[1], not ValleySeats.near(v).is_empty()):
+					if words_wrong.size() < 6:
+						words_wrong.append("(%.1f,%.1f) says '%s', and the sit key finds %s" % [x, z, told[1], "no bench" if told[1] != "" else "a bench nobody names"])
+					words_wrong_n += 1
+				seats_n += int(told[1] != "")
 				var u: Dictionary = v.key_use()
 				var does := String(u.get("words", "")) if not u.is_empty() else ""
 				if words_contradict(said, does):
@@ -229,9 +237,10 @@ func _run() -> void:
 	print("   planted (the old reach back): E would act with no words at %s" % str(planted_silent))
 	var caught8 := words_contradict(planted_words, "[@interact] Go down into Hollowbone Barrow")   # planted: E takes the stair where the HUD named another act
 	var caught8s := not planted_silent.is_empty()
-	_gate("FIT8", words_wrong_n == 0 and silent.is_empty() and caught8 and caught8s,
-		"E does what the HUD's words say: %d contradictions, %d silent spots (planted: '%s' vs the barrow caught=%s, the old reach caught=%s)"
-			% [words_wrong_n, silent.values().reduce(func(acc: int, n: int) -> int: return acc + n, 0), planted_words, caught8, caught8s],
+	var caught8b := seat_contradicts("[@sit] Sit down", false) and seat_contradicts("", true) and split_seat("[@interact] Talk   [@sit] Sit down") == ["[@interact] Talk", "[@sit] Sit down"]   # planted: a seat named where none is, and one kept silent
+	_gate("FIT8", words_wrong_n == 0 and silent.is_empty() and caught8 and caught8s and caught8b,
+		"each key does what the HUD's words say of it (the sit key named at %d spots): %d contradictions, %d silent spots (planted: '%s' vs the barrow caught=%s, the old reach caught=%s)"
+			% [seats_n, words_wrong_n, silent.values().reduce(func(acc: int, n: int) -> int: return acc + n, 0), planted_words, caught8, caught8s],
 		"%s %s" % ["; ".join(words_wrong), str(silent_eg)])
 	# Planted fault for FIT6: with the gate off (as before cloud Z) a key reader answers over a nearer pick.
 	var caught6 := false
@@ -272,6 +281,17 @@ func _run() -> void:
 		"planted faults: a probe on a waystone, on the Flagon's door and on a stall are caught",
 		"stone=%s door=%s stall=%s" % [caught_stone, caught_door, caught_stall])
 	await _end(j)
+
+
+## The HUD's line as [E's words, the sit key's words]: two keys may stand in one line.
+static func split_seat(line: String) -> Array:
+	var i := line.find("[@sit]")
+	return [line, ""] if i < 0 else [line.left(i).strip_edges(), line.substr(i).strip_edges()]
+
+
+## The sit key is named where there is a bench for it, and nowhere else.
+static func seat_contradicts(words: String, bench: bool) -> bool:
+	return (words != "") != bench
 
 
 static func words_contradict(said: String, does: String) -> bool:
