@@ -21,16 +21,25 @@ const float CAME = 0.0065;               // half a came's width, metres
 const vec3 LEAD = vec3(0.030, 0.027, 0.024);
 
 varying vec3 at;
+varying vec3 cut_at;
+
+#include "res://shaders/canopy_cut.gdshaderinc"   // RoomLens: a lamp between the lens and him (off unless a material sets canopy_cut)
+
 varying flat float glazed;
 varying flat vec3 face;
 
 void vertex() {
 	at = VERTEX;
+	cut_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	canopy_foot_y = canopy_foot(MODEL_MATRIX);
 	face = abs(NORMAL);
 	glazed = abs(UV.y - PANE) < 0.5 ? 1.0 : 0.0;
 }
 
 void fragment() {
+	if (canopy_cut > 0.0 && canopy_cut_test(cut_at, FRAGCOORD.xy, CAMERA_POSITION_WORLD, false)) {
+		discard;
+	}
 	vec3 lit = COLOR.rgb * tint * energy;
 	vec3 dir = reflect(-normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz));
 	if (glazed > 0.5 && face.y < 0.5) {

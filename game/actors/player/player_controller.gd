@@ -712,13 +712,14 @@ func _bind_mouse_owner() -> void:
 func press_lock_on() -> void:
 	if lock == null or actor == null:
 		return
-	if lock.has_target():
-		lock.clear()
-		return
 	var space: PhysicsDirectSpaceState3D = actor.get_world_3d().direct_space_state if actor.is_inside_tree() else null
 	var cam_pos := _lock_eye()
 	var seen_yaw := cam_yaw + _int_walk_off      # what the view shows is what he may lock
 	var fwd := Vector3(-sin(seen_yaw), 0.0, -cos(seen_yaw))
+	if lock.has_target():
+		if not lock.to_who_fights(get_tree() if is_inside_tree() else null, actor.global_position, cam_pos, fwd, space, _sight_exclude()):
+			lock.clear()
+		return
 	var faces := Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw)) if in_interior_view() and absf(_int_walk_off) > 0.35 else Vector3.ZERO
 	if not lock.acquire(get_tree() if is_inside_tree() else null, actor.global_position, cam_pos, fwd, space, _sight_exclude(), faces):
 		lock_on_missed.emit(slot)
@@ -1212,7 +1213,7 @@ func _update_camera_feel(dt: float) -> void:
 	current_fov_offset = lerpf(current_fov_offset, target_fov_off, 1.0 - exp(-7.5 * dt))
 	if absf(current_fov_offset) < 0.005 and absf(target_fov_off) < 0.005:
 		current_fov_offset = 0.0
-	if cam != null:
+	if cam != null and not (_in_room and view == &"tp"):      # (under a roof its lens gives the angle, _room_view)
 		cam.fov = _effective_cam_fov()
 
 	# 5. ViewModel combat swing & block recoil hooks (1st person, respects motion_reduction).
@@ -1316,7 +1317,7 @@ func poll(dt: float) -> void:
 	var dodge_edge := _edge(&"dodge") or _run_key_tapped()
 	var jump_edge := _edge(&"jump")
 	# (while the view swings by itself, forward is where it swings to: or she would turn round to where he looked before)
-	var way_yaw := cam_yaw + (_swing_by * (1.0 - smoothstep(0.0, _swing_s, _swing_t)) if swinging() else 0.0)
+	var way_yaw := steps_yaw() + (_swing_by * (1.0 - smoothstep(0.0, _swing_s, _swing_t)) if swinging() else 0.0)
 	var fwd := Vector3(-sin(way_yaw), 0, -cos(way_yaw))
 	var right := Vector3(cos(way_yaw), 0, -sin(way_yaw))
 	# Locked in third person: forward is toward the target, so left and right circle it (spec 2.5).
@@ -1477,6 +1478,7 @@ func _update_actor_fade(dt: float) -> void:
 		return
 	if fader == null:
 		fader = ActorFader.new(slot)
+	fader.whole = _in_room and view == &"tp"
 	if camera_override:
 		fader.release()
 		return
@@ -1484,7 +1486,7 @@ func _update_actor_fade(dt: float) -> void:
 	if is_locked():
 		keep.append(lock.current().get("node", null))
 	var chest := actor.global_position + Vector3(0.0, 1.0 * body_scale, 0.0)
-	fader.step(dt, get_tree(), view == &"tp" and cam.is_inside_tree() and cam.is_current(), cam.global_position, chest, actor.rig, keep)
+	fader.step(dt, get_tree(), view == &"tp" and cam.is_inside_tree() and cam.is_current(), cam.global_position, chest, actor.rig, keep, false, keep[0] as Node if wall_view and _big > 0.5 and not keep.is_empty() else null)
 
 
 func _exit_tree() -> void:
@@ -1563,7 +1565,7 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 		var from := tp_pt - cam.global_position
 		if Vector2(from.x, from.z).length() > 0.5:
 			var foe_yaw := atan2(-from.x, -from.z)
-			var lim := _lock_half_h() * LOCK_KEEP_K
+			var lim := _lock_half_h() * LOCK_KEEP_K * (1.8 if wall_view and lock_tight and _big > 0.5 else 1.0)      # (_pan_for gives the rest)
 			var want_off := wrapf(want_yaw - foe_yaw, -PI, PI)
 			if absf(want_off) > lim:
 				want_yaw = foe_yaw + signf(want_off) * lim
@@ -1572,6 +1574,8 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 				_lock_held_s = LOCK_ROOM_HOLD_S
 	var dy := wrapf(want_yaw - cam_yaw, -PI, PI)
 	var step := (LOCK_ROOM_YAW_RATE if (lock_tight and _dodge_recentre_t <= 0.0 and not lost) else LOCK_YAW_RATE) * eff_dt
+	if wall_view and _big > 0.5:               # before a big foe the arm is long: at the end of it 6 rad/s was half a metre in a tick
+		step = minf(step, WALL_SWING_MPS * eff_dt / (cam_hit_distance + WALL_SHOULDER_M) * _wall_brake)
 	cam_yaw += clampf(dy * minf(1.0, 10.0 * eff_dt), -step, step) if eff_dt > 0.0 else dy
 	var elev := atan2(tp_pt.y - (body_origin.y + 1.1), maxf(dist, 1.0))
 	var want_pitch := clampf(LOCK_PITCH + elev * 0.6, LOCK_PITCH_MIN, LOCK_PITCH_MAX) + _lock_pitch_add
@@ -1607,8 +1611,19 @@ const INTERIOR_OWN_VIEW_OFF_M := 1.15     # view is his own, until it is further
 const FP_DOWN_EYE_M := 0.38               # first person, downed: the lens is at least this far over the floor
 ## A foe within arm's length before him, indoors, and no lock: he hid it (it stood exactly behind his head). The lens
 ## steps out to the locked view's own shoulder and turns a little across him, so the foe stands clear beside his head.
-## Only the view turns, never cam_yaw: his aim and his steps stay the player's.
+## Only the view turns, never cam_yaw: his aim and his steps stay the player's (steps_yaw).
 const INTERIOR_FIGHT_TURN := 0.30
+
+
+static var steps_by_lens := false          # (true: a planted fault, test_fight_axis)
+
+## The way the key "forward" takes him, and a blow with it: one axis, cam_yaw. While the view alone is turned (a foe on him) the lens stands
+## aside and looks across it: the two lines cross at the foe, near the middle of the picture. By the lens's own line, 17 to 21 degrees aside,
+## he walked and struck past him.
+func steps_yaw() -> float:
+	return cam_yaw + (_int_walk_off + _fight_turn if view == &"tp" and steps_by_lens else 0.0)
+
+
 const INTERIOR_FIGHT_RATE := 1.2          # rad/s
 const OPEN_FIGHT_HOLD_S := 1.2            # a foe who steps out of reach and in again does not swing the view each time
 var _open_hold := 0.0
@@ -1630,6 +1645,19 @@ const BIG_SLIDE_NEAR_M := 2.0
 const BIG_SLIDE_RATE := 0.6               # rad/s
 var _big_slide := 0.0
 var _big_drawn := false
+const WALL_SHOULDER_M := 0.9              # where there is no room for the arm: so far aside only, or he is out of the picture
+const WALL_UNDER_M := 0.08                # the arm's foot stays so far off a ceiling and off a side wall: touching it, no sweep from there got anywhere
+var _wall_pan := 0.0
+const WALL_PAN_AT := 0.7                  # of half the picture's width: no further out than this stand either of them
+const WALL_AHEAD_S := 0.4           # so far ahead it looks where its arm is swinging, and comes in for what is there at
+const WALL_OVER_MPS := 4.0
+const WALL_GRAZE := 0.05            # rad
+const WALL_IN_MPS := 9.0            # this pace
+const WALL_SWING_MPS := 11.0        # the lens goes round no faster than this (the view turns by _pan_for meanwhile)
+const WALL_WAIST_M := 0.72          # ... and so far down he himself has to be in the picture
+const WALL_WIDER_DEG := 22.0        # ... which may open by so much for it
+const WALL_CLEAR_M := 1.1                 # so far from his head the lens shows him, however short its arm
+static var wall_view := true              # (test_wall_camera plants false)
 const BIG_RATE := 1.6                     # per second, 0 to 1
 ## Locked on a big foe the middle of the picture lies between his breast and the hero's head (lead, the Warden's second film: it
 ## lay on the wall over his crest, the fight stood in the lower corner and the hero was cut at the knee). The view tilts, not
@@ -1767,14 +1795,59 @@ func _tilt_for(lens: Vector3, pitch: float, feet: Vector3) -> float:
 	var soles := atan2(feet.y - lens.y, to_him) - atan(half * BIG_SOLES_AT)
 	var his_soles := atan2(_foe_at.y - lens.y, to_foe) - atan(half * BIG_SOLES_AT)
 	var raised := atan2(_foe_at.y + _foe_h * lerpf(BIG_RAISED_K, 1.0, smoothstep(TALL_ARMS_M, GIANT_M, _foe_h)) - lens.y, to_foe) - atan(half * BIG_RAISED_AT)
-	var breast := atan2(feet.y + 1.1 * body_scale - lens.y, to_him) + atan(half) - GIANT_EDGE
+	var breast := atan2(feet.y + (WALL_WAIST_M if wall_view and lock_tight else 1.1) * body_scale - lens.y, to_him) + atan(half) - GIANT_EDGE
 	var want := minf(maxf(minf(crest, minf(soles, his_soles)), raised), maxf(breast, minf(soles, his_soles)))
-	return (want - pitch) * _big
+	want = pitch + (want - pitch) * _big
+	_tilt_haste = 0.0
+	if both_whole:
+		# Both whole before raised arms: from the ground under both to the crest, where the height of the picture holds it (_wall_wider).
+		var under := minf(atan2(feet.y - lens.y, to_him), atan2(_foe_at.y - lens.y, to_foe)) + atan(half) - BOTH_EDGE
+		var over := atan2(_foe_at.y + _foe_h - lens.y, to_foe) - atan(half) + BOTH_EDGE
+		var held := clampf(want, over, under) if over <= under else (under + over) * 0.5
+		want = lerpf(want, held, smoothstep(0.0, 0.25, _big))      # (one of 2.1 m is only half a big foe, and has soles and a crest all the same)
+		_tilt_haste = smoothstep(0.0, BOTH_EDGE, absf(pitch + _giant_tilt - held) - BOTH_EDGE * 0.5) if over <= under else 1.0
+	return want - pitch
+
+
+## The hero from his soles and the big foe to his crest: neither is cut by the picture's edge (the king's hall: both stood cut off
+## at the knee under a picture half full of ceiling, for the sake of arms he might raise). (false: planted, test_tall_foe_in_hall.)
+static var both_whole := true
+const BOTH_EDGE := 0.06                    # rad kept free at the upper and the lower edge
+const BOTH_WIDER_DEG := 10.0
+const BOTH_OPENS_DPS := 150.0
+var _both_more := 0.0
+var _tilt_haste := 0.0                     # 1: the view does not hold both now and follows quicker
+
+
+## By how much the picture is widened at a wall (degrees) so that he, down to his waist, and the big foe's crest both go into its height.
+func _wall_wider(feet: Vector3) -> float:
+	if not wall_view or not is_locked() or not (lock_tight or both_whole) or _big <= 0.0 or cam == null:
+		return 0.0
+	var lens := cam.global_position
+	var low := atan2(feet.y + (0.0 if both_whole else WALL_WAIST_M * body_scale) - lens.y, maxf(Vector2(feet.x - lens.x, feet.z - lens.z).length(), 0.3))
+	var top := atan2(_foe_at.y + _foe_h - lens.y, maxf(Vector2(_foe_at.x - lens.x, _foe_at.z - lens.z).length(), 0.5))
+	return clampf(rad_to_deg(top - low + 2.0 * GIANT_EDGE) - (tp_fov_deg + tp_fov_offset + (LOCK_ROOM_FOV_ADD if lock_tight else 0.0)), 0.0, WALL_WIDER_DEG) * (smoothstep(0.0, 0.25, _big) if both_whole else _big)
+
+
+## At a wall the arm runs along it, and the view turns back from it so that both he and the big foe stand in the picture (rad; `yaw`: the arm's).
+func _pan_for(lens: Vector3, feet: Vector3, yaw: float) -> float:
+	if not wall_view or not is_locked() or not lock_tight or _big <= 0.0:
+		return 0.0
+	var him := feet - lens
+	var foe := _foe_at - lens
+	if Vector2(him.x, him.z).length() < 0.3 or Vector2(foe.x, foe.z).length() < 0.3:
+		return _wall_pan
+	var a := wrapf(atan2(-him.x, -him.z) - yaw, -PI, PI)
+	var b := wrapf(atan2(-foe.x, -foe.z) - yaw, -PI, PI)
+	var lim := _lock_half_h() * WALL_PAN_AT
+	var low := maxf(a, b) - lim
+	var high := minf(a, b) + lim
+	return (clampf(0.0, low, high) if low <= high else (a + b) * 0.5) * _big
 
 
 ## The locked view's shoulder for the foe he is at.
 func _lock_shoulder() -> float:
-	return lerpf(float(TP_PROFILES[&"locked"]["shoulder"]), BIG_SHOULDER_M, _big)
+	return lerpf(float(TP_PROFILES[&"locked"]["shoulder"]), WALL_SHOULDER_M if wall_view and lock_tight and is_locked() else BIG_SHOULDER_M, _big)
 
 
 func _lock_side_angle() -> float:
@@ -1847,6 +1920,120 @@ func _only_a_post(space: PhysicsDirectSpaceState3D, feet: Vector3, from: Vector3
 	return r.size() == 2 and want.length() * (1.0 - frac - float(r[0])) <= INTERIOR_POST_M
 
 
+## How far along `want` from `from` the lens gets before a big foe, `frac` of it being free to the first thing: past whole things that
+## go for the lens (InteriorView.blocks), so long as it does not come to stand in one.
+func _past_things(space: PhysicsDirectSpaceState3D, from: Vector3, want: Vector3, frac: float) -> float:
+	if not wall_view or _big <= 0.5 or interior == null or interior.blocks.is_empty() or frac >= 1.0:
+		return frac
+	var keep_at := _tp_probe_query.transform
+	var keep_motion := _tp_probe_query.motion
+	var far := want.length()
+	var dir := want / maxf(far, 0.001)
+	var at := frac * far
+	var got := at
+	for _i in 3:
+		var out := -1.0
+		for list: Array in interior.blocks.values():
+			for b: Dictionary in list:
+				var box := (b.box as AABB).grow(TP_PROBE_RADIUS + 0.06)
+				if box.has_point(from + dir * (at + 0.02)):
+					var back: Variant = box.intersects_segment(from + dir * (far + 20.0), from + dir * at)
+					if back != null:
+						out = maxf(out, from.distance_to(back as Vector3) + 0.02)
+		if out < 0.0 or out >= far:
+			break
+		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, from + dir * out)
+		_tp_probe_query.motion = dir * (far - out)
+		var r := space.cast_motion(_tp_probe_query)
+		at = out + (far - out) * (float(r[0]) if r.size() == 2 else 1.0)
+		if at > out + 0.05:
+			got = at
+		if at >= far - 0.001:
+			break
+	_tp_probe_query.transform = keep_at
+	_tp_probe_query.motion = keep_motion
+	return got / maxf(far, 0.001)
+
+
+## How long the arm could be from `foot`.
+func _room_from(space: PhysicsDirectSpaceState3D, foot: Vector3, want: Vector3) -> float:
+	_tp_probe_query.transform = Transform3D(Basis.IDENTITY, foot)
+	_tp_probe_query.motion = want
+	var r := space.cast_motion(_tp_probe_query)
+	return _past_things(space, foot, want, float(r[0]) if r.size() == 2 else 1.0) * want.length()
+
+
+## Does what the guard's sphere touches belong to whole things that go for the lens, all of it?
+func _only_a_thing(space: PhysicsDirectSpaceState3D) -> bool:
+	var met := space.collide_shape(_tp_guard_query, 8)      # pairs: on the sphere, on what it touches
+	for i in range(1, met.size(), 2):
+		if not _in_a_thing(met[i], 0.03):
+			return false
+	return not met.is_empty()
+
+
+## Is `at` in, or at, a whole thing that goes for the lens?
+func _in_a_thing(at: Vector3, near := TP_PROBE_RADIUS + 0.06) -> bool:
+	if interior != null:
+		for list: Array in interior.blocks.values():
+			for b: Dictionary in list:
+				if (b.box as AABB).grow(near).has_point(at):
+					return true
+	return false
+
+
+## Before a big foe the lens looks ahead where its arm is swinging: what will be in the way there brings it in evenly, before it gets there
+## (it came in by half a metre and more in one tick). `raw`: the room it has now; what it may be this tick.
+func _in_time(space: PhysicsDirectSpaceState3D, feet: Vector3, pivot: Vector3, want: Vector3, raw: float, eff_dt: float) -> float:
+	if eff_dt > 0.0 and wall_view and whole_or_gone and not (_big > 0.5 and is_locked()) and absf(_yaw_speed) > SWING_FROM and not _tp_pivot_jumped:
+		# He looks round in a passage or on a stair: the lens comes in for the wall it swings towards before it is there.
+		var near := raw
+		for part: float in [0.3, 0.6, 1.0]:
+			_tp_probe_query.transform = Transform3D(Basis.IDENTITY, pivot)
+			_tp_probe_query.motion = Basis(Vector3.UP, _yaw_speed * WALL_AHEAD_S * part) * want
+			var got := space.cast_motion(_tp_probe_query)
+			var free := _past_things(space, pivot, _tp_probe_query.motion, float(got[0]) if got.size() == 2 else 1.0) * want.length()
+			near = minf(near, maxf(TP_MIN_BOOM, free - TP_PULL_MARGIN))
+		_wall_brake = 1.0
+		return maxf(near, minf(raw, _tp_smooth_dist - PULL_MPS * eff_dt))
+	if not wall_view or _big <= 0.5 or not is_locked() or eff_dt <= 0.0:
+		_wall_brake = 1.0
+		return raw
+	var least := raw
+	# (and a little to both sides always: along a wall a hundredth of a turn is half a metre of arm)
+	var drift := (pivot - _foot_before) / eff_dt if _foot_before.is_finite() else Vector3.ZERO       # (its foot goes too, most as it changes sides)
+	_foot_before = pivot
+	drift = drift.limit_length(WALL_SWING_MPS) if drift.length() < 60.0 else Vector3.ZERO
+	for ahead: Vector2 in [Vector2(_yaw_speed * WALL_AHEAD_S * 0.5, WALL_AHEAD_S * 0.5), Vector2(_yaw_speed * WALL_AHEAD_S * 0.25, WALL_AHEAD_S * 0.25), Vector2(_yaw_speed * WALL_AHEAD_S * 0.12, WALL_AHEAD_S * 0.12),
+			Vector2(_yaw_speed * WALL_AHEAD_S, WALL_AHEAD_S), Vector2(WALL_GRAZE, 0.0), Vector2(-WALL_GRAZE, 0.0)]:
+		var turn := Basis(Vector3.UP, ahead.x)
+		var from := pivot + drift * ahead.y if ahead.y > 0.0 else feet + turn * (pivot - feet)
+		_tp_guard_query.exclude = _tp_probe_query.exclude
+		_tp_guard_query.transform = Transform3D(Basis.IDENTITY, from)
+		if ahead.y > 0.0 and not space.intersect_shape(_tp_guard_query, 1).is_empty():
+			# In stone there: as far on its way as it can go.
+			_tp_guard_query.transform = Transform3D(Basis.IDENTITY, pivot)
+			_tp_guard_query.motion = from - pivot
+			var got := space.cast_motion(_tp_guard_query)
+			_tp_guard_query.motion = Vector3.ZERO
+			from = pivot + (from - pivot) * (float(got[0]) if got.size() == 2 else 0.0)
+		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, from)
+		_tp_probe_query.motion = turn * want
+		var r := space.cast_motion(_tp_probe_query)
+		var free := _past_things(space, from, turn * want, float(r[0]) if r.size() == 2 else 1.0) * want.length()
+		least = minf(least, maxf(TP_MIN_BOOM, free - TP_PULL_MARGIN))
+	_wall_brake = clampf(1.0 - (_tp_smooth_dist - least) / (WALL_IN_MPS * WALL_AHEAD_S * 0.5), 0.25, 1.0)      # (the more it has to come in, the slower it swings)
+	return maxf(least, minf(raw, _tp_smooth_dist - WALL_IN_MPS * eff_dt))
+
+
+const SWING_FROM := 0.5        # rad/s
+var _yaw_speed := 0.0          # rad/s the locked view is turning
+var _yaw_before := 0.0
+var _wall_brake := 1.0
+var _wall_sf := 1.0
+var _foot_before := Vector3.INF
+
+
 ## P3: how much room there is behind each angle of the locked camera, and the best of them when the usual one has none.
 func _find_lock_room(body_origin: Vector3, to_foe: Vector3, dist: float, eff_dt: float) -> void:
 	_lock_room_t -= eff_dt
@@ -1906,7 +2093,21 @@ func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vec
 	var off_axis := (-cb.z).angle_to(foe - lens)
 	# (Stage four: 4 was less than a long boom could win. From a corner of the cistern the lens stood 3.4 m off, square to the
 	# line, with the locked spider out of the picture: nothing outweighs losing the foe now, his own view included.)
-	score -= clampf((off_axis - half_h * 0.7) / (half_h * 0.3), 0.0, 1.0) * 10.0
+	if not (wall_view and _big > 0.0):             # (before a big foe the view turns from the arm, _pan_for)
+		score -= clampf((off_axis - half_h * 0.7) / (half_h * 0.3), 0.0, 1.0) * 10.0
+	if wall_view and _big > 0.0:
+		# Before a big foe, at a wall: the hero himself has to be in the picture too (the lens came to stand beside him, looking past him),
+		# and the lens not in the foe's skin.
+		var him := body_origin - lens
+		var apart := absf(wrapf(atan2(-him.x, -him.z) - atan2(-(foe - lens).x, -(foe - lens).z), -PI, PI)) * 0.5
+		score -= clampf((apart - half_h * 0.55) / (half_h * 0.25), 0.0, 1.0) * 10.0 * _big
+		# ... nor under it: from his hips to the foe's crest has to go into the picture's height, wherever the tilt lays it
+		var half_v := deg_to_rad(_effective_cam_fov() + LOCK_ROOM_FOV_ADD) * 0.5
+		var hips := atan2(him.y + 0.95 * body_scale, maxf(Vector2(him.x, him.z).length(), 0.05))
+		var crest := atan2(body_origin.y + _foe_h * 0.95 - lens.y, maxf(Vector2(foe.x - lens.x, foe.z - lens.z).length(), 0.05))
+		score -= clampf((absf(crest - hips) * 0.5 - half_v * 0.75) / (half_v * 0.4), 0.0, 1.0) * 10.0 * _big
+		var skin := Vector2(foe.x - lens.x, foe.z - lens.z).length() - 0.5
+		score -= clampf((1.0 - skin) / 0.5, 0.0, 1.0) * 5.0 * _big
 	var space := actor.get_world_3d().direct_space_state
 	# How much of the frame is a wall at the lens: the open distance toward the left and right thirds of the view.
 	var open := 0.0
@@ -1937,13 +2138,26 @@ func _lock_room(body_origin: Vector3, to_foe: Vector3, ang: float, pitch: float)
 	var excl: Array[RID] = [actor.get_rid()]
 	excl.append_array(probe_exclude)
 	_tp_probe_query.exclude = excl
-	_tp_probe_query.transform = Transform3D(Basis.IDENTITY, body_origin + Vector3(0.0, _tp_pivot_h_cur, 0.0))
+	# Up to the arm's foot as the lens goes (update_camera 4): begun under a low ceiling's stone, the sweep found nothing but room.
+	var foot := body_origin + Vector3(0.0, _tp_pivot_h_cur, 0.0)
+	if wall_view and _tp_pivot_h_cur > 1.0:
+		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, body_origin + Vector3(0.0, 1.0, 0.0))
+		_tp_probe_query.motion = Vector3(0.0, _tp_pivot_h_cur - 1.0, 0.0)
+		var ur := actor.get_world_3d().direct_space_state.cast_motion(_tp_probe_query)
+		if ur.size() == 2:
+			ur[0] = _past_things(actor.get_world_3d().direct_space_state, body_origin + Vector3(0.0, 1.0, 0.0), Vector3(0.0, _tp_pivot_h_cur - 1.0, 0.0), float(ur[0]))
+			foot.y = body_origin.y + 1.0 + (_tp_pivot_h_cur - 1.0) * float(ur[0]) - (WALL_UNDER_M if float(ur[0]) < 1.0 else 0.0)
+	_tp_probe_query.transform = Transform3D(Basis.IDENTITY, foot)
 	# Out to the shoulder first, as the lens itself goes, then back.
 	var shift := Vector3.UP.cross(back).normalized() * _lock_shoulder() * (1.0 if ang >= 0.0 else -1.0)
 	_tp_probe_query.motion = shift
 	var sr := actor.get_world_3d().direct_space_state.cast_motion(_tp_probe_query)
-	_lock_room_shift = shift * (float(sr[0]) if sr.size() == 2 else 1.0)
+	var out_to := _past_things(actor.get_world_3d().direct_space_state, foot, shift, float(sr[0])) if sr.size() == 2 else 1.0
+	if wall_view and out_to < 1.0:
+		out_to = maxf(0.0, out_to - WALL_UNDER_M / shift.length())
+	_lock_room_shift = shift * out_to
 	_tp_probe_query.transform.origin += _lock_room_shift
+	_lock_room_shift.y += foot.y - body_origin.y - _tp_pivot_h_cur
 	var far := (TP_DISTANCE if interior == null else interior.boom + 0.2) * lerpf(1.0, BIG_BACK_K * _giant_back(), _big)
 	_tp_probe_query.motion = back * far
 	var space := actor.get_world_3d().direct_space_state
@@ -1952,7 +2166,7 @@ func _lock_room(body_origin: Vector3, to_foe: Vector3, ang: float, pitch: float)
 	if interior != null and r.size() == 2 and float(r[0]) < 1.0 \
 			and _only_a_post(space, body_origin, _tp_probe_query.transform.origin, back * far, float(r[0])):
 		return minf(far, cap)
-	return minf(far * (float(r[0]) if r.size() == 2 else 1.0), cap)
+	return minf(far * _past_things(space, _tp_probe_query.transform.origin, back * far, float(r[0]) if r.size() == 2 else 1.0), cap)
 
 
 ## Round ten: how far along `want` from `from` the lens may go and still be inside the room the hero at `feet` stands in
@@ -1999,11 +2213,222 @@ func _calm_eye(h: float, dt: float) -> float:
 	return lerpf(h, _wet_eye, w)
 
 
+## THE RULE, for every place he can be in (houses, halls, delves, the open): he is in the picture whole, or he is not in it.
+## (Where the arm had no room his head, trunk and arms were taken away and his hips and legs went on walking before the lens: the
+## owner, 30 December, "half of the player's body". Only at his own eye, looking down it, are legs without a trunk right.)
+## Nearer than HERO_GO_M to the line of his body all of him goes in a few frames, clothes, weapon and shield alike, and he is back
+## past HERO_BACK_M: never half dissolved for as long as the lens stands there. At HERO_GONE_M, a hand before his skin, he is
+## gone at once. On the way to his own eye he is gone from its first frames.
+const HERO_GO_M := 0.72
+const HERO_BACK_M := 0.92
+const HERO_GONE_M := 0.52
+const HERO_FADE_RATE := 9.0             # a second
+var _hero_goes := false
+const PULL_MPS := 18.0                   # the lens comes in for a door's post or a stair's side no faster, where it does not stand in stone
+const HERO_ASKS := 1000                  # (VoxelRig.set_fade's asker: beside the faders of the other lenses, by slot)
+static var whole_or_gone := true         # (test_whole_or_gone plants false)
+var _squeezed_t := 0.0
+var _hero_fade := 0.0
+
+
+## How near `lens` is to the line of his body: from his feet by his hips to his head, as he stands, sits or stoops (his size 1).
+func _hero_near(lens: Vector3, feet: Vector3) -> float:
+	var hips := (actor.rig.bones[&"hips"] as Node3D).global_position
+	var head := (actor.rig.bones[&"head"] as Node3D).global_transform * Vector3(0.0, 0.15, 0.0)
+	return minf(Geometry3D.get_closest_point_to_segment(lens, feet, hips).distance_to(lens), Geometry3D.get_closest_point_to_segment(lens, hips, head).distance_to(lens)) / body_scale
+
+
+const CUT_NEAR_M := 2.4
+const KNEE_LOW := -0.94                # of half the picture's height: so low his knees stand in it with a short arm
+const CROWN_HIGH := 0.92               # ... and so high his crown, which comes first
+const NEAR_TILT_MOST := 0.6            # rad the view may tip down for it
+const SIDE_CLEAR_M := 0.62             # m the lens keeps from a wall beside it, where there is more room on its other side
+var _near_tilt := 0.0
+var _side_push := 0.0
+
+
+func _hip_y(feet: Vector3) -> float:
+	return clampf((actor.rig.bones[&"torso"] as Node3D).global_position.y - feet.y, 0.2, 1.1 * body_scale)
+
+
+## With a short arm in a small room the lens stands high over him: the view tips down until he is in it to the knees (rad, 0 or less).
+func _tip_down(lens: Vector3, pitch: float, feet: Vector3) -> float:
+	if not whole_or_gone or is_locked() or _seated_cam or tp_profile == &"aim" or not _tp_blocked or actor.rig == null:
+		return 0.0
+	var flat := maxf(Vector2(lens.x - feet.x, lens.z - feet.z).length(), 0.3)
+	var k := tan(deg_to_rad(cam.fov) * 0.5)
+	var hip := _hip_y(feet)
+	var knees := atan2(feet.y + hip * 0.55 - lens.y, flat) + atan(k * -KNEE_LOW)
+	var crown := atan2(feet.y + hip + 0.95 * body_scale - lens.y, flat) - atan(k * CROWN_HIGH)
+	return clampf(maxf(minf(knees, pitch), crown) - pitch, -NEAR_TILT_MOST, 0.0)
+
+
+## A wall close beside the lens fills a third of the picture: the arm's foot steps away from it, as far as the other side has room.
+func _off_the_wall(space: PhysicsDirectSpaceState3D, lens: Vector3, side: Vector3, excl: Array[RID], dt: float, snap: bool) -> void:
+	var want := 0.0
+	if whole_or_gone and _tp_blocked and own_view_t <= 0.0 and not is_locked() and tp_profile != &"aim":
+		var free: Array[float] = []
+		for s: float in [1.0, -1.0]:
+			var h := space.intersect_ray(PhysicsRayQueryParameters3D.create(lens, lens + side * s * SIDE_CLEAR_M * 2.0, 1, excl))
+			free.append(SIDE_CLEAR_M * 2.0 if h.is_empty() else lens.distance_to(h["position"]))
+		if free[0] < SIDE_CLEAR_M or free[1] < SIDE_CLEAR_M:
+			want = clampf((free[0] - free[1]) * 0.5, -(SIDE_CLEAR_M - minf(free[0], free[1])), SIDE_CLEAR_M - minf(free[0], free[1]))
+		want = clampf(_side_push + want, -0.6, 0.6)
+	_side_push = want if snap else move_toward(_side_push, want, 1.2 * dt)
+
+
+func _show_whole(feet: Vector3, dt: float, snap: bool) -> void:
+	if not whole_or_gone or actor.rig == null:
+		return
+	var near := _hero_near(cam.global_position, feet)
+	# Nor is he in it as a head and shoulders at the lower edge (a small room, the head of a stair): from the crown to the hips, or he goes.
+	var cut := false
+	if near < CUT_NEAR_M and not is_locked() and not _seated_cam:
+		var hips := cam.global_transform.affine_inverse() * (feet + Vector3(0.0, _hip_y(feet), 0.0))
+		var half := tan(deg_to_rad(cam.fov) * 0.5) * maxf(-hips.z, 0.01)
+		var room := 1.0 if not _hero_goes else 0.94
+		cut = hips.z > -0.1 or absf(hips.y) > half * room or absf(hips.x) > half * _lock_aspect() * room
+	_hero_goes = cut or near < (HERO_BACK_M if _hero_goes else HERO_GO_M)
+	if own_view_t >= 1.0:
+		_set_hero_fade(0.0)
+		return
+	var want := 1.0 if _hero_goes or own_view_t > 0.0 else 0.0
+	_set_hero_fade(want if snap or near < HERO_GONE_M else move_toward(_hero_fade, want, HERO_FADE_RATE * dt))
+
+
+func _set_hero_fade(to: float) -> void:
+	if to == _hero_fade and to == 0.0:
+		return
+	_hero_fade = to
+	actor.rig.set_fade(to, HERO_ASKS + actor.slot)
+
+
+## The hand-over to his own eye, as far as own_view_t says.
+func _to_his_eye(drawn: Transform3D, shake_off: Vector3, kick_rot: Vector3) -> void:
+	if own_view_t > 0.0:
+		var k := smoothstep(0.0, 1.0, own_view_t)
+		var head_b: Node3D = actor.rig.bones[&"head"]
+		var eye_b := drawn * head_b.global_transform * FP_EYE
+		var up := cam_pitch
+		if both_whole and is_locked() and _big > 0.0:      # from his own eyes too the tall one has a head
+			var eye := (drawn * head_b.global_transform * FP_EYE)
+			var crest := atan2(_foe_at.y + _foe_h - eye.y, maxf(Vector2(_foe_at.x - eye.x, _foe_at.z - eye.z).length(), 0.5))
+			up = maxf(up, crest - deg_to_rad(fov_deg + current_fov_offset) * 0.5 + BOTH_EDGE)
+		var cb_own := Basis.from_euler(Vector3(up, cam_yaw, 0.0))       # the aim itself, without the view's walk
+		if vm != null and vm.visible and not motion_reduction:
+			cb_own = cb_own * Basis.from_euler(vm.view_sway())
+		var from := cam.global_transform
+		cam.global_transform = Transform3D(from.basis.orthonormalized().slerp(cb_own * Basis.from_euler(kick_rot), k), from.origin.lerp(eye_b + cb_own * shake_off, k))
+		cam.fov = lerpf(cam.fov, maxf(30.0, clampf(fov_deg + current_fov_offset, 30.0, 120.0) - _fov_punch), k)
+
+
+const RoomLens := preload("res://actors/player/room_lens.gd")
+var room_lens := RoomLens.new()           # the lens under a roof (RoomLens)
+var _in_room := false                # it is that one's picture now
+var _mix := 0.0                      # 1 -> 0: from the picture of the other lens to this one's
+var _mix_from := Transform3D.IDENTITY
+var _mix_last := Transform3D.IDENTITY
+const MIX_S := 0.35
+
+
+## Whether what stands between `from` and `to` is a wall (thicker than a post): behind that the lens would show its far face.
+func _wall_between(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, excl: Array[RID]) -> bool:
+	var a := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1, excl))
+	if a.is_empty():
+		return false
+	var b := space.intersect_ray(PhysicsRayQueryParameters3D.create(to, from, 1, excl))
+	return b.is_empty() or (a["position"] as Vector3).distance_to(b["position"]) > RoomLens.THIN_M
+
+
+## From one lens to the other in MIX_S: from where the picture was taken, seen from him, to where it is taken now.
+func _mix_lens(in_room: bool, feet: Vector3, dt: float, snap: bool) -> void:
+	if in_room != _in_room:
+		_in_room = in_room
+		_mix = 1.0 if not snap and own_view_t <= 0.0 else 0.0
+		_mix_from = _mix_last
+	_mix = maxf(0.0, _mix - dt / MIX_S)
+	if _mix > 0.0:
+		var k := smoothstep(0.0, 1.0, _mix)
+		var now := cam.global_transform
+		var at := now.origin.lerp(feet + _mix_from.origin, k)
+		if in_room:
+			# on the way too it is on his side of the wall, and shows him down to the belt
+			var from := feet + Vector3(0.0, 1.55 * body_scale, 0.0)
+			var h := actor.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, at, 1, _sight_exclude()))
+			if not h.is_empty() and _wall_between(actor.get_world_3d().direct_space_state, from, at, _sight_exclude()):
+				at = from + (at - from).normalized() * minf(from.distance_to(h["position"]) - RoomLens.WALL_CLEAR_M, from.distance_to(at))
+		var to := now.basis.orthonormalized().slerp(_mix_from.basis, k)
+		if in_room and not room_lens.out:
+			var e := to.get_euler()
+			e.x = minf(e.x, room_lens.belt_pitch(at, feet, e.y, deg_to_rad(cam.fov) * 0.5))
+			to = Basis.from_euler(e)
+		cam.global_transform = Transform3D(to, at)
+	_mix_last = Transform3D(cam.global_basis.orthonormalized(), cam.global_position - feet)
+
+
+## Whether the picture is RoomLens's: third person under a roof, nobody locked, nothing aimed, no foe before him.
+func _room_takes_it(feet: Vector3) -> bool:
+	if not RoomLens.on or not whole_or_gone or is_locked() or ranged_aiming or not (tp_profile == &"explore" or tp_profile == &"tight") \
+			or _big > 0.0 or _group.has("facing") or _own_view_barred() or actor.is_swimming or actor.rig == null:
+		return false
+	return room_lens.under_roof(actor.get_world_3d().direct_space_state, feet, _sight_exclude())
+
+
+func _room_view(body: Transform3D, drawn: Transform3D, shake_off: Vector3, kick_rot: Vector3, dt: float, snap: bool) -> void:
+	if _recentre_t > 0.0 and dt > 0.0:
+		var k_re := clampf(dt / _recentre_t, 0.0, 1.0)
+		cam_yaw = lerp_angle(cam_yaw, _recentre_yaw, k_re)
+		_recentre_t = maxf(0.0, _recentre_t - dt)
+	_int_walk_off = 0.0
+	_fight_turn = 0.0
+	cam_pitch = clampf(cam_pitch, TP_PITCH_MIN, TP_PITCH_MAX)
+	body_scale = clampf(absf(actor.rig.scale.y), 0.5, 2.5)
+	var angle := _effective_cam_fov()
+	if not _in_room:
+		room_lens.reset()
+	room_lens.reach = tp_distance * (interior.boom / TP_DISTANCE if interior != null else 1.0)
+	var head := drawn * (actor.rig.bones[&"head"] as Node3D).global_position
+	var hips := drawn * (actor.rig.bones[&"torso"] as Node3D).global_position
+	room_lens.step(actor.get_world_3d().direct_space_state, body.origin, head, hips, cam_yaw, cam_pitch, angle, _lock_aspect(), body_scale, _sight_exclude(),
+		0.0 if snap else dt)
+	own_view_t = float(room_lens.out) if snap else move_toward(own_view_t, float(room_lens.out), dt / INTERIOR_OWN_BLEND_S)
+	_tp_head_hidden = room_lens.out
+	cam_hit_distance = room_lens.arm
+	tp_target_distance = room_lens.arm
+	# the other lens goes on from here
+	_tp_smooth_dist = room_lens.arm
+	_tp_dist_goal_cur = room_lens.arm
+	_tp_pivot_pos = body.origin + Vector3(0.0, _tp_pivot_h_cur, 0.0)
+	_tp_pivot_init = true
+	_yaw_before = cam_yaw
+	_cam_root.global_transform = Transform3D(room_lens.basis, room_lens.lens)
+	cam.transform = Transform3D(Basis.from_euler(kick_rot), shake_off)
+	cam.fov = maxf(30.0, angle + room_lens.fov_add - _fov_punch)
+	_mix_lens(true, body.origin, dt, snap)
+	_to_his_eye(drawn, shake_off, kick_rot)
+	if interior != null:
+		interior.own_view(cam.global_position + cam.global_transform.basis.z.normalized() * 0.9 + Vector3(0.0, 0.25, 0.0), own_view_t)
+	var mask := (0xFFFFF & ~OWN_VIEW_HIDE if own_view_t > 0.5 else 0xFFFFF) & ~ViewModel.VM_LAYER
+	if cam.cull_mask != mask:
+		cam.cull_mask = mask
+	_hero_goes = own_view_t > 0.0
+	_set_hero_fade(0.0 if own_view_t >= 1.0 else maxf(smoothstep(0.0, 0.25, own_view_t), float(room_lens.at_his_head)))      # (gone before the lens sets out for his eye)
+	_set_near()
+
+
+func _set_near() -> void:
+	var near_now := FP_NEAR if own_view_t > 0.5 else TP_NEAR
+	if not is_equal_approx(cam.near, near_now):
+		cam.near = near_now
+
+
 ## Places the camera: the eye inside the hidden head (1st person), or the spring arm (3rd person): smoothed
 ## pivot, sub-profile blend, probe pull-in on world collision, delayed recovery, and a last check that the
 ## lens itself is clear.
 func update_camera(dt: float = -1.0) -> void:
 	if cam == null or not actor.is_inside_tree() or camera_override:
+		if camera_override and actor.rig != null:      # (another lens has him: a talk, a scene)
+			_set_hero_fade(0.0)
 		return
 	var eff_dt := dt if dt >= 0.0 else (get_process_delta_time() if is_inside_tree() else (1.0 / 60.0))
 	eff_dt = clampf(eff_dt, 0.0, 0.05)
@@ -2016,6 +2441,7 @@ func update_camera(dt: float = -1.0) -> void:
 	if interior != null and (view == &"fp" or camera_override):
 		interior.follow(body.origin, false, -1.0)
 	if view == &"fp":
+		_set_hero_fade(0.0)
 		# The 1st-person eye sits inside the (hidden) head, 2.5 voxels behind the neck rather than at the
 		# face: Barony-proportioned arms are short (shoulder to fist 6 voxels), so from the face the guard
 		# and every swing would pass a hand's width from the lens and fill the screen.
@@ -2058,11 +2484,19 @@ func update_camera(dt: float = -1.0) -> void:
 	var inside := interior != null and tp_profile != &"aim"
 	if interior != null:
 		_track_interior(body.origin, eff_dt, inside)
+		var at_big := wall_view and _big > 0.5 and is_locked()
+		interior.big_foe = _foe_at if at_big else Vector3.INF
+		interior.big_foe_tall = _foe_h
 		interior.follow(body.origin, inside, -1.0 if snap else eff_dt, cam_yaw,
 			lock.target_point() if is_locked() else Vector3.INF)
 	else:
 		_track_open(body.origin, maxf(eff_dt, 0.0))
 	_big = _big_want if snap else move_toward(_big, _big_want, BIG_RATE * eff_dt)
+	if _room_takes_it(body.origin):
+		_room_view(body, drawn, shake_off, kick_rot, eff_dt, snap)
+		return
+	if _in_room:
+		RoomLens.give_way(Vector3.ZERO, 0.0)
 	var prof: Dictionary = TP_PROFILES[tp_profile]
 	var want_pivot_h := float(prof["pivot"]) + (tp_height - TP_PIVOT_HEIGHT)
 	var want_dist := tp_distance if (tp_profile == &"explore" or tp_profile == &"tight") else float(prof["distance"])
@@ -2073,7 +2507,7 @@ func update_camera(dt: float = -1.0) -> void:
 			want_pivot_h -= AIM_CROUCH_M * actor.anim.crouch_w      # crouched he is as far down the picture as he stands in it
 	elif tp_profile == &"locked":
 		want_shoulder = _lock_shoulder() * (_lock_side if lock_tight else lock.side_sign)
-	elif tp_profile == &"tight":
+	elif tp_profile == &"tight" and not whole_or_gone:
 		want_shoulder = 0.0
 	var on_him := tp_profile == &"explore" and not ranged_aiming and _group.has("facing")
 	if not on_him:
@@ -2086,7 +2520,7 @@ func update_camera(dt: float = -1.0) -> void:
 	_big_slide = slide if snap else move_toward(_big_slide, slide, BIG_SLIDE_RATE * eff_dt)
 	var turn := (lerpf(INTERIOR_FIGHT_TURN, BIG_TURN, _big) + _big_slide) * _fight_side
 	_fight_turn = turn if snap else move_toward(_fight_turn, turn, INTERIOR_FIGHT_RATE * (5.0 if ranged_aiming else 1.0) * eff_dt)
-	if inside and tp_profile != &"locked":
+	if (inside or _tp_blocked and whole_or_gone) and tp_profile != &"locked" and tp_profile != &"aim":
 		var near := 1.0 - smoothstep(INTERIOR_SIDE_FROM_M, INTERIOR_SIDE_AT_M, _tp_smooth_dist / body_scale)
 		want_shoulder = lerpf(want_shoulder, maxf(want_shoulder, INTERIOR_SIDE_M), near)
 		want_pivot_h = lerpf(want_pivot_h, maxf(want_pivot_h, INTERIOR_EYE_M), near)     # eye level, where the foe is
@@ -2096,6 +2530,8 @@ func update_camera(dt: float = -1.0) -> void:
 		if _own_view_barred():
 			side_cap = minf(side_cap, 0.35)
 		want_shoulder = minf(want_shoulder, maxf(0.0, side_cap)) if want_shoulder > 0.0 else maxf(want_shoulder, -side_cap)
+	if tp_profile != &"locked" and tp_profile != &"aim":
+		want_shoulder += _side_push
 	if inside:
 		want_dist = interior.boom * (want_dist / TP_DISTANCE)
 	if _big > 0.0 and (on_him or tp_profile == &"locked"):
@@ -2120,10 +2556,16 @@ func update_camera(dt: float = -1.0) -> void:
 	want_shoulder *= body_scale
 	var kb := 1.0 if snap else 1.0 - exp(-TP_PROFILE_RATE * eff_dt)
 	_tp_pivot_h_cur = lerpf(_tp_pivot_h_cur, want_pivot_h, kb)
-	_tp_dist_goal_cur = lerpf(_tp_dist_goal_cur, want_dist, kb)
-	_tp_shoulder_cur = lerpf(_tp_shoulder_cur, want_shoulder, kb)
+	var goal := lerpf(_tp_dist_goal_cur, want_dist, kb)
+	if wall_view and _big > 0.5 and not snap:
+		goal = maxf(goal, _tp_dist_goal_cur - WALL_IN_MPS * eff_dt)
+	_tp_dist_goal_cur = goal
+	var over := lerpf(_tp_shoulder_cur, want_shoulder, kb)
+	if wall_view and _big > 0.5 and not snap:         # (from one shoulder to the other is 1.8 m: at a walk, not a leap)
+		over = move_toward(_tp_shoulder_cur, over, WALL_OVER_MPS * eff_dt)
+	_tp_shoulder_cur = over
 	var locked_tight := tp_profile == &"locked" and lock_tight
-	_tp_fov_add_cur = lerpf(_tp_fov_add_cur, LOCK_ROOM_FOV_ADD if locked_tight else float(prof["fov_add"]), kb)
+	_tp_fov_add_cur = lerpf(_tp_fov_add_cur, (LOCK_ROOM_FOV_ADD if locked_tight else float(prof["fov_add"])) + (_wall_wider(body.origin) if tp_profile == &"locked" else 0.0), kb)
 	# The whole man stands in the picture, ground under his soles (HeroFraming); before a big foe his head goes first.
 	var above := float(prof["look_above"])
 	if tp_profile != &"aim":
@@ -2183,8 +2625,10 @@ func update_camera(dt: float = -1.0) -> void:
 		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, anchor)
 		_tp_probe_query.motion = to_pivot
 		var lr := space.cast_motion(_tp_probe_query)
+		if lr.size() == 2:
+			lr[0] = _past_things(space, anchor, to_pivot, float(lr[0]))
 		if lr.size() == 2 and float(lr[0]) < 1.0:
-			pivot = anchor + to_pivot * float(lr[0])
+			pivot = anchor + to_pivot * (maxf(0.0, float(lr[0]) - WALL_UNDER_M / to_pivot.length()) if wall_view else float(lr[0]))
 			_tp_pivot_pos = pivot
 
 	# 5. Shoulder offset, kept clear of side walls.
@@ -2193,9 +2637,23 @@ func update_camera(dt: float = -1.0) -> void:
 		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, pivot)
 		_tp_probe_query.motion = shoulder_vec
 		var sr := space.cast_motion(_tp_probe_query)
+		if sr.size() == 2:
+			sr[0] = _past_things(space, pivot, shoulder_vec, float(sr[0]))
 		var sf := 1.0
 		if sr.size() == 2 and float(sr[0]) < 1.0:
-			sf = float(sr[0])
+			sf = maxf(0.0, float(sr[0]) - (WALL_UNDER_M / shoulder_vec.length() if wall_view else 0.0))
+		if wall_view and _big > 0.5 and not snap:
+			# Out to the side evenly; in as evenly, unless that would leave the arm's foot in the stone.
+			var step := WALL_IN_MPS * eff_dt / shoulder_vec.length()
+			var eased := move_toward(_wall_sf, sf, step)
+			if eased > sf:
+				_tp_probe_query.transform = Transform3D(Basis.IDENTITY, pivot + shoulder_vec * eased)
+				_tp_probe_query.motion = Vector3.ZERO
+				if not space.intersect_shape(_tp_probe_query, 1).is_empty()\
+						and not (_in_a_thing(pivot + shoulder_vec * eased) and _room_from(space, pivot + shoulder_vec * eased, cb.z * _tp_dist_goal_cur) > _tp_smooth_dist * 0.7):
+					eased = sf
+			sf = eased
+		_wall_sf = sf
 		pivot += shoulder_vec * sf
 
 	# 6. Boom: sphere-cast back from the pivot on world collision only.
@@ -2206,8 +2664,16 @@ func update_camera(dt: float = -1.0) -> void:
 	_tp_probe_query.motion = want
 	var r := space.cast_motion(_tp_probe_query)
 	if r.size() == 2 and float(r[0]) < 1.0 and not (inside and _only_a_post(space, body.origin, pivot, want, float(r[0]))):
+		var free := _past_things(space, pivot, want, float(r[0]))
+		if free < 1.0:
+			hit = true
+			raw_dist = maxf(TP_MIN_BOOM, _tp_dist_goal_cur * free - TP_PULL_MARGIN)
+	_yaw_speed = lerpf(_yaw_speed, wrapf(cam_yaw - _yaw_before, -PI, PI) / eff_dt, 0.3) if eff_dt > 0.0 and not snap else 0.0
+	_yaw_before = cam_yaw
+	var soon := _in_time(space, body.origin, pivot, want, raw_dist, eff_dt)
+	if soon < raw_dist:
 		hit = true
-		raw_dist = maxf(TP_MIN_BOOM, _tp_dist_goal_cur * float(r[0]) - TP_PULL_MARGIN)
+		raw_dist = soon
 	# Round ten: in a room, the lens stays in that room (it stood 3 m back in the passage, looking in through the door).
 	var room_cap := _room_cap(body.origin, pivot, want) if inside else INF
 	if room_cap < raw_dist:
@@ -2218,6 +2684,13 @@ func update_camera(dt: float = -1.0) -> void:
 
 	# Pull-in is immediate. Letting out waits until the path has been clear for a moment, then eases, so the
 	# camera does not pump in and out while the hero walks past posts and trunks.
+	var pull := _tp_smooth_dist - PULL_MPS * eff_dt
+	if whole_or_gone and not snap and not _tp_pivot_jumped and raw_dist < pull:
+		# A post slid between them: the lens stood free a tick ago. It comes in over some frames, not in one, unless it would
+		# stand in stone meanwhile.
+		_tp_guard_query.transform = Transform3D(Basis.IDENTITY, pivot + cb.z * pull)
+		if space.intersect_shape(_tp_guard_query, 1).is_empty() and not _wall_between(space, pivot, pivot + cb.z * pull, excl):
+			raw_dist = pull
 	if snap or raw_dist <= _tp_smooth_dist:
 		_tp_smooth_dist = raw_dist
 		if hit:
@@ -2242,6 +2715,8 @@ func update_camera(dt: float = -1.0) -> void:
 		_tp_guard_query.transform = Transform3D(Basis.IDENTITY, pivot + cb.z * boom)
 		if space.intersect_shape(_tp_guard_query, 1).is_empty():
 			break
+		if wall_view and _big > 0.5 and _only_a_thing(space):
+			break                                # (a post that goes for the lens: the arm went through it as well)
 		boom = maxf(0.0, boom - 0.10)
 		if boom <= 0.0:
 			break
@@ -2253,10 +2728,14 @@ func update_camera(dt: float = -1.0) -> void:
 	# A boom this short would fill the frame with the back of the hero's head: hide head, chest and arms, and the view
 	# is his own. The lens comes in along its arm at shoulder height; it never climbs for lack of room.
 	var hide_at := TP_HEAD_SHOW_BOOM if _tp_head_hidden else TP_HEAD_HIDE_BOOM
-	if inside:      # a helmet a metre from the lens is a fifth of the frame: his own view from a little further out, and no flicker
+	if inside or whole_or_gone:      # a helmet a metre from the lens is a fifth of the frame: his own view from a little further out, and no flicker
 		hide_at = INTERIOR_OWN_VIEW_OFF_M if _tp_head_hidden else INTERIOR_OWN_VIEW_M
 	var hide_head := boom < hide_at * body_scale
-	if inside:      # ... measured from the lens to his head, since the lens stands to one side of its arm's foot
+	# Before a big foe the arm's foot is high and well to one side: at a wall the arm is short and the lens still two metres from him.
+	# He was taken out of the picture then, and in a hall the view went into his head. What counts is how near the lens is to him.
+	var lens_off := (pivot + cb.z * boom).distance_to(body.origin + Vector3(0.0, 1.5 * body_scale, 0.0)) / body_scale
+	var clear_of_him := wall_view and _big > 0.0 and is_locked() and lens_off > (WALL_CLEAR_M if _tp_head_hidden else WALL_CLEAR_M - 0.2)
+	if inside or whole_or_gone:      # ... measured from the lens to his head, since the lens stands to one side of its arm's foot
 		var head_at := body.origin + Vector3(0.0, 1.5 * body_scale, 0.0)
 		var from_head := pivot + cb.z * boom - head_at
 		# Judged on a distance that follows the lens in at once and out only smoothed over a quarter second: near a wall the
@@ -2267,11 +2746,16 @@ func update_camera(dt: float = -1.0) -> void:
 			else Vector2(from_head.x, from_head.z).length()
 		_own_d = level if (snap or _tp_pivot_jumped or level < _own_d) else lerpf(_own_d, level, 1.0 - exp(-eff_dt / INTERIOR_OWN_SMOOTH_S))
 		hide_head = _own_d < hide_at * body_scale
+	if clear_of_him:
+		hide_head = false
 	_tp_head_hidden = hide_head
 	# Indoors his own view is the game's first person (round eight): the lens goes on to his eye over a short blend and
 	# the view model (hands, weapon, shield rim) comes up; out again the same way. `view` stays third person, so the
 	# weapon's timing table does not change because he backed into a wall.
-	var want_own := 1.0 if (inside and hide_head and not _own_view_barred()) else 0.0
+	# In the open he may only be passing a post: his own view comes when the wall stays. Until then he fades (_whole_or_gone).
+	_squeezed_t = _squeezed_t + eff_dt if hide_head else 0.0
+	var room_for_him := inside or whole_or_gone and (_squeezed_t >= TP_TIGHT_SEC or own_view_t > 0.0)
+	var want_own := 1.0 if (room_for_him and hide_head and not _own_view_barred()) else 0.0
 	# Round ten (lead: no frame of a helmet a hand off the lens, none of a falling sword without him): into his own view
 	# is the short blend, his body gone and the hands up from its first frame; out of it, and in or out of a rest, is a
 	# cut, so the frame that shows him again is the frame the lens is back behind him.
@@ -2282,6 +2766,8 @@ func update_camera(dt: float = -1.0) -> void:
 		own_view_t = move_toward(own_view_t, want_own, eff_dt / INTERIOR_OWN_BLEND_S)
 	_seated_cam = seated_now
 	var hide_now := own_view_t > INTERIOR_OWN_HEAD_BACK if inside else hide_head
+	if whole_or_gone:               # at his own eye only the legs below it are left; anywhere else all of him goes or nothing
+		hide_now = own_view_t > 0.5
 	var mask := (0xFFFFF & ~OWN_VIEW_HIDE if hide_now else 0xFFFFF) & ~ViewModel.VM_LAYER
 	if cam.cull_mask != mask:
 		cam.cull_mask = mask
@@ -2294,6 +2780,9 @@ func update_camera(dt: float = -1.0) -> void:
 	var lift := 0.0
 	if not gh.is_empty():
 		lift = maxf(0.0, (gh["position"] as Vector3).y + TP_GROUND_CLEAR - lens.y)
+	if wall_view and _big > 0.5 and not snap and lift > _tp_lift_cur:
+		# Out of the stone at once, the clear height above it evenly: a sill under the lens was half a metre in one tick.
+		lift = clampf(_tp_lift_cur + WALL_OVER_MPS * eff_dt, lift - TP_GROUND_CLEAR + 0.05, lift)
 	_tp_lift_cur = lift if (snap or lift > _tp_lift_cur) else lerpf(_tp_lift_cur, lift, 1.0 - exp(-TP_RECOVER_RATE * eff_dt))
 
 	cam_hit_distance = boom
@@ -2302,27 +2791,47 @@ func update_camera(dt: float = -1.0) -> void:
 	cam.global_position += Vector3(0.0, _tp_lift_cur, 0.0)
 	cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)
 	var tilt := _tilt_for(cam.global_position, cam_pitch + _tp_look_above_cur, body.origin)
-	_giant_tilt = tilt if snap else lerpf(_giant_tilt, tilt, 1.0 - exp(-GIANT_RATE * eff_dt))
-	cam.rotation = Vector3(_tp_look_above_cur + _giant_tilt, 0.0, 0.0) + kick_rot
+	_giant_tilt = tilt if snap else lerpf(_giant_tilt, tilt, 1.0 - exp(-GIANT_RATE * (1.0 + 2.0 * _tilt_haste) * eff_dt))
+	var tip := _tip_down(cam.global_position, cam_pitch + _tp_look_above_cur, body.origin)
+	_near_tilt = tip if snap else lerpf(_near_tilt, tip, 1.0 - exp(-10.0 * eff_dt))
+	_off_the_wall(space, cam.global_position, cb.x, excl, eff_dt, snap)
+	var pan := _pan_for(cam.global_position, body.origin, atan2(cb.z.x, cb.z.z))
+	_wall_pan = pan if snap else lerpf(_wall_pan, pan, 1.0 - exp(-GIANT_RATE * eff_dt))
+	if absf(_wall_pan) > 0.0001:             # turned about the upright, not about the leaning arm's own axis: that laid the horizon aslant
+		cam.global_basis = Basis.from_euler(Vector3(cam_pitch + _tp_look_above_cur + _giant_tilt + _near_tilt, atan2(cb.z.x, cb.z.z) + _wall_pan, 0.0)) * Basis.from_euler(kick_rot)
+	else:
+		cam.rotation = Vector3(_tp_look_above_cur + _giant_tilt + _near_tilt, 0.0, 0.0) + kick_rot
+	if both_whole and big_frame and is_locked() and _big > 0.0:
+		# The last word on his own soles: measured as the picture now stands (_tilt_for eases, and knows nothing of the pan).
+		var e := cam.global_basis.orthonormalized().get_euler()
+		var flat_way := Vector3(-sin(e.y), 0.0, -cos(e.y))
+		var c := cam.global_position
+		# where neither fits with the other the picture opens a little more
+		var low := atan2(body.origin.y - c.y, maxf((body.origin - c).dot(flat_way), 0.3))
+		var high := atan2(_foe_at.y + _foe_h - c.y, maxf((_foe_at - c).dot(flat_way), 0.5))
+		var more := clampf(rad_to_deg(high - low + BOTH_EDGE) - cam.fov, 0.0, BOTH_WIDER_DEG)
+		var eased := lerpf(_both_more, more, 1.0 - exp(-12.0 * eff_dt))
+		# (the arm runs in at the room's pace, and the ease came after it: what the two need just now is opened at once)
+		var bare := clampf(rad_to_deg(high - low + BOTH_EDGE * 0.4) - cam.fov, 0.0, BOTH_WIDER_DEG)
+		_both_more = more if snap else maxf(eased, minf(bare, _both_more + BOTH_OPENS_DPS * eff_dt))
+		cam.fov += _both_more * smoothstep(0.0, 0.25, _big)
+		var half_now := deg_to_rad(cam.fov) * 0.5
+		var his := low + half_now - BOTH_EDGE * 0.4
+		var crest_low := high - half_now + BOTH_EDGE * 0.4
+		# (no height for both free edges: the two share what is missing, not his soles alone)
+		var held := minf(e.x, his if crest_low <= his else (his + crest_low) * 0.5)
+		if held < e.x:
+			cam.global_basis = Basis.from_euler(Vector3(lerpf(e.x, held, smoothstep(0.0, 0.25, _big)), e.y, e.z))
 	# Round ten: seated (a rest) the lens stands before him a quarter turned, level with his head, Dark Souls style; a
 	# wall behind the lens or between is the room's cut (InteriorView), not a reason to look down on him from above.
 	if _seated_cam:
 		cam.global_transform = _seat_camera(space, excl)
 		cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)
 		cam_hit_distance = cam.global_position.distance_to(pivot)
-	if own_view_t > 0.0:
-		var k := smoothstep(0.0, 1.0, own_view_t)
-		var head_b: Node3D = actor.rig.bones[&"head"]
-		var eye_b := drawn * head_b.global_transform * FP_EYE
-		var cb_own := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0))       # the aim itself, without the view's walk
-		if vm != null and vm.visible and not motion_reduction:
-			cb_own = cb_own * Basis.from_euler(vm.view_sway())
-		var from := cam.global_transform
-		cam.global_transform = Transform3D(from.basis.orthonormalized().slerp(cb_own * Basis.from_euler(kick_rot), k), from.origin.lerp(eye_b + cb_own * shake_off, k))
-		cam.fov = lerpf(cam.fov, maxf(30.0, clampf(fov_deg + current_fov_offset, 30.0, 120.0) - _fov_punch), k)
+	_mix_lens(false, body.origin, eff_dt, snap)
+	_to_his_eye(drawn, shake_off, kick_rot)
 	if interior != null:
 		# (the light stands a little behind his eye: at the lens itself a pillar a hand off burned white)
 		interior.own_view(cam.global_position + cam.global_transform.basis.z.normalized() * 0.9 + Vector3(0.0, 0.25, 0.0), own_view_t)
-	var near_now := FP_NEAR if own_view_t > 0.5 else TP_NEAR
-	if not is_equal_approx(cam.near, near_now):
-		cam.near = near_now
+	_show_whole(body.origin, eff_dt, snap)
+	_set_near()
