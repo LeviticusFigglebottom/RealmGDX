@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_orientation_live, test_n_family_e2e, test_wagon_and_boy, test_quest_where, test_talk_stays, 11:01 UTC. **What is not named here is free.**
 
+**test_orientation_live on 7b067c0c: OL1 and OL9 red, the same two rows as on QUESTS' f2cd6525 (0101_095724):** SK's row `ways_marta`, "Who here could teach me something?", stands on Marta's page and the test asks for the page word by word. The line itself is whole, every other row green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_orientation_live | 7b067c0c | **FAIL** rc=1 | 259 | 5.6 | 0 |
