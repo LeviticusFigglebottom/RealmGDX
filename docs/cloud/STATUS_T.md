@@ -23,6 +23,16 @@
 
 **After a merge, run the toolchain again** (`tools/ci/cloud_linux_toolchain.sh`) before a suite: with new classes in the tree the old import gives 'nonexistent function' errors and false reds (seen twice today).
 
+## HANDOFF 1 January, 07:06 UTC
+**Nothing of T holds the build.** In it: the talk box after a farewell, F5 over the first line's cards, the mare, the bed at the bar, the suites as a player begins, the walker on the stair. The upper room: a player is not kept there (`test_mornings_upstairs`, 12 of 12 on ba75789d9e).
+**READY for the batch after, in this order:**
+1. `claude/cloud-t-chance-p4` fc462e6b27: changes the E key and the road's people; still out at GT3: defeat_frame, life_regard, life_curfew.
+2. `claude/cloud-t-as-seen`: the title, the body's and chest's pages as a player has them.
+3. `claude/cloud-t-mornings-p4`: tests only.
+**Not done:** `_was_just_said` (a task's card repeats what the talk has just said) lives on `claude/cloud-t-small-mouse`, on an older INTERFACE: it must meet INTERFACE's newest `_tell_task_news`, then `test_told_once` once whole.
+**Old reds seen and not T's:** sk_acts ACT1 and ACT7, n_week (five rows: a week of plain work does not pay; letter to N), life_regard RG3, news_asked_for NA1, valley_mounts PERF on a shared box.
+**Traps:** run the toolchain again after every merge. Two games at once on this box, no more. In a test read the screen (`hud.ask_prompt_now()`) before a press; a card that only tells is read first (`LJ.read_first`). Nothing of today was seen in a window or on Windows.
+
 ## HANDOFF 31 December, 23:50 UTC
 | Work | Branch, full sha | State |
 | --- | --- | --- |

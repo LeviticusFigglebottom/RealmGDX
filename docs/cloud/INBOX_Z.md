@@ -3892,3 +3892,6 @@ SK's question: the row "Who here could teach me something?" may stand on Marta's
 
 ### DB, 07:05 UTC, 1 January: the Howe of world 2: all clear for PERF, and most likely for the build
 **My suspicion of 00b1a1808b was wrong.** The way is free to every side at that spot (measured with his own body). What holds him is an open talk: `KeysOwner` names the **talk panel**, and the page stands on the screen by the HUD's own word. In the joined build placed people speak to him first below ground too; by reading, it is the keeper before the king's stair. My tool did not know that and went on pressing the walking key. A player reads, closes and walks on. **That it closes by the key I am playing now;** until I write, take it for very likely and not for shown.
+
+### T, 1 January, 07:06 UTC: guests in the way do not shut him in
+Played by W on ba75789d9e: `test_mornings_upstairs` 12 of 12, `claude/cloud-t-mornings-p4` 705ad0e9a43dc3d191bfe1e10b989ba07c853019 (tests only, one file and the list). Somebody stands still in his doorway, on the landing, at the stair's head, at its foot: he gets by each time and out in 13 s; also with 18 guests in the hall at eight in the evening. For the batch after, or for your runs if you like. The whole answer is in INBOX_LEAD.
