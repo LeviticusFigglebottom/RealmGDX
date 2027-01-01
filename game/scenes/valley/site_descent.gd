@@ -70,6 +70,18 @@ static func is_waiting(host: Node) -> bool:
 	return host.has_node(NodePath(NODE_NAME))
 
 
+## A journey is loaded while he waits at the door: nobody goes through it any more. (The job ran on in the loaded journey, and whoever had been
+## set down in a hall or on a road stood at the mouth's stair a moment later.)
+static func drop(host: Node) -> void:
+	var d := host.get_node_or_null(NodePath(NODE_NAME)) as SiteDescent
+	if d != null and not planted_kept:
+		d._job = Callable()
+		d._finish()
+
+
+static var planted_kept := false       # tests only: it runs on, as before
+
+
 func _process(_dt: float) -> void:
 	var w: Variant = _host.get(&"world")
 	var sd: ValleySiteDungeons = (w as ValleyWorld).site_dungeons if w is ValleyWorld else null
@@ -98,7 +110,7 @@ func _process(_dt: float) -> void:
 
 ## Keys pressed while the hold waits for its card go nowhere: the player is on the stair already.
 func _input(event: InputEvent) -> void:
-	if _veil == null and event is InputEventKey:
+	if _veil == null and not event is InputEventMouseMotion:      # (a pad's buttons too: the load key went through by one)
 		get_viewport().set_input_as_handled()
 
 
