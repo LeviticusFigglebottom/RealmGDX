@@ -12,6 +12,7 @@ extends SceneTree
 ##   TV4  after F5 and F9 they still have something to say
 ## It prints every sentence, and how often a greeting came twice.
 ##   godot --headless --path game --script res://tests/life/test_town_voices_live.gd
+## TOWN_VOICES_SEED=2: another country, to see whether the first one is luck.
 
 const LC := preload("res://tests/life/life_country.gd")
 const ASKED := 20
@@ -27,7 +28,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	c = LC.new()
-	if not c.gate("TV0", await c.boot_seed(self, "town_voices", 1, {}), "New Journey with the near country"):
+	if not c.gate("TV0", await c.boot_seed(self, "town_voices", maxi(1, int(OS.get_environment("TOWN_VOICES_SEED"))), {}), "New Journey with the near country"):
 		quit(await c.end("TOWN VOICES"))
 		return
 	var twice: Array = []
@@ -109,6 +110,7 @@ func _run() -> void:
 				see += int(_names_somewhere(own, String(rec["name"]), talk, tw))
 				print("  %s | day %d | %s (%s, %s): %s" % [rec["name"], day, a.name, a.age, a.r["role"], own])
 			n_place = maxi(n_place, n)
+			print("  %s | day %d | %d of %d name something one can go and see" % [rec["name"], day, see, n])
 			if see * 3 < n:
 				few.append("%s day %d: %d of %d" % [rec["name"], day, see, n])
 		places += int(n_place >= 8)
