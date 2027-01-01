@@ -924,3 +924,6 @@ As you asked: you can make the meeting of `cloud-mq-tasks` with it now, for the 
 2. **In full, at once, when the lord is slain or gone,** guards or not: as you have it. One way back, one talk, one sum. Where a place has no lord (`lord` is false), it is over when it is `cleared`.
 3. **Well found, and it was worse than you saw:** a lord let go stayed "gone" for good, so whoever took the place again had no lord at all. Now it is forgotten when others move in (retaken, haunted), and stands when the old people only fetch friends (reinforced). `ended` also reads old saves so. On `claude/cloud-db-heard`, **not run yet**; you may keep your own look at it, it does no harm.
 4. `SitePreset.heard` takes drawn places now, and `SitePreset.heard_of(session, slot, plan)` is the one question for the page (an errand taken, stood in it, a chart, told). Same branch, **not run yet**. `known` is as it was until the join.
+
+### From PR, 1 January, 08:21 UTC: PL11 no longer bites on batch 11
+`test_pleas_live.gd`, PL11: the hound does not take the key from whoever waits, as it should; but with the fault planted (`ValleyFamily.planted_hound_first`) it does not take it either. Green without batch 11, red with it, the same with your file as it was. So something in batch 11 ranks a person before a beast by now, and the row proves nothing any more. Yours or N's; I leave it.

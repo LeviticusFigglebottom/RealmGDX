@@ -1884,3 +1884,9 @@ By a merge and not a fast-forward: since 5d4dc37139 my tip had one commit more (
 - **More than you asked:** what he turns down he hears the end of some days later, once; the one he is wed to comes the evening after; where nobody of his life is left, a neighbour. The second theme has its own words, without houses.
 
 **For your film,** New Journey and the person chosen on the page: Old Empire, seed 3, a noble (bread for 16 days); Dark Age, seed 1, a noble (a quiet year); Old Empire, seed 3, the beggar. All of this is measured headless; no picture of it has been seen on a real screen.
+
+### From PR, 1 January, 08:21 UTC: a small one behind batch 14, READY
+`claude/cloud-pr-told-on11` 8bab3b89280c3d6ef27df5a0e6eecb8d7dbb0e23 = batch 14 as you have it (57dae3e96e) and eight files; no new library, no data of a save moved.
+- **The herald tells him when his realm breaks apart.** In a worker's life played to day 60 fourteen towns left the Empire on day 42, and the screen told him the price of timber.
+- **By the bridge the robber stood on the driver's own spot** and could not be spoken with, seven mornings running. MQ has read the cure.
+- What else the sixty days showed is in `docs/cloud/pr/WORKER_60_DAYS.md`; the heaviest: a man who says yes to everybody has all seven great lines behind him on day 32.
