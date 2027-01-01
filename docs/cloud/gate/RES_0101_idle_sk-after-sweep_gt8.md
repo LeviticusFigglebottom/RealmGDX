@@ -1,13 +1,25 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 45 to come, 18:48 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 43 to come, 18:49 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_config_live_wave10_culture_biomes_world | PASS | 0 | 55 | 0 | 1 |
+| test_n_band_e2e | PASS | 0 | 386 | 0 | 1 |
 | test_n_horse_e2e | PASS | 0 | 376 | 0 | 1 |
 | test_save_behind_play | PASS | 0 | 1466 | 0 | 0 |
 | test_story_play_past_2 | PASS | 0 | 793 | 0 | 1 |
 | test_two_journeys | PASS | 0 | 409 | 0 | 0 |
 | test_we_camp_journey | PASS | 0 | 325 | 0 | 1 |
+
+**test_config_live_wave10_culture_biomes_world** (rc=0, 55 s)
+```
+```
+
+**test_n_band_e2e** (rc=0, 386 s)
+```
+  [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
+== 30 passed, 0 failed ==
+```
 
 **test_n_horse_e2e** (rc=0, 376 s)
 ```
