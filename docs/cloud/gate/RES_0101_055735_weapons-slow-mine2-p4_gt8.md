@@ -1,4 +1,4 @@
-# Result 0101_055735_weapons-slow-mine2-p4_gt8 (FINAL, 06:06 UTC, by GT8)
+# Result 0101_055735_weapons-slow-mine2-p4_gt8 (FINAL, 06:12 UTC, by GT8)
 - branch: claude/prod-weapons-slow-mine2@678aacd2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -76,4 +76,6 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 ```
 
 **Taken by GT8, 05:58 UTC: probe_gear_slow_ride.** What is not named here is free.
+
+**All 40 rows 0.0 cm off, the planted ones too** (his body drawn anew at a ride); the same plant gives 12.8 to 21.3 cm on the older ea416092, see RES_0101_055731_weapons-slow-older2-p4_gt8.
 
