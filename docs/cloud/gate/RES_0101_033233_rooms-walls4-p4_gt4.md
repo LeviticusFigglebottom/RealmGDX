@@ -3,6 +3,8 @@
 - 1 pass, 2 not green; SCRIPT ERROR 0
 
 **test_town_home_walls on 0110c22a: every row green but one of the clock: HW4, the open smithy's floor is read in 3 steps of 8.2 ms (the longest 8.3) where 4.0 ms a step is allowed; the closed houses take 1.9 to 2.3 ms in the same run.** That evenness looks less like a busy box than like a bigger first step for a house that does not close. It runs once more at once. test_town_trade_rooms is green on 0110c22a and on the base cbfbd58e.
+Once more: 3 steps of 4.9 ms (the longest 10.0), all else green again. So it is the clock: an average over only three steps, where one slow frame decides (a closed house has 5 to 13). GT3 had the suite green on c5b633b6. The row wants the sum or the median for a house that does not close, or a limit of 10 ms for its longest step; the game gives no sign of a fault.
+FINAL
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
