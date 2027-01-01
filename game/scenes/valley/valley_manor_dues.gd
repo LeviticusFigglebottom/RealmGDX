@@ -49,7 +49,7 @@ static func begin(m: ValleyManor, eid: int, gross: int) -> void:
 	var bp := int(me.get("rent_bp", BP))
 	@warning_ignore("integer_division")
 	var extra := gross * (bp - BP) / BP
-	est["treasury_cp"] = maxi(0, int(est["treasury_cp"]) + extra)
+	est["treasury_cp"] = int(est["treasury_cp"]) + extra            # (what it owes stays owed: ValleyManor._count_debt)
 	var sum := mini(maxi(0, gross + extra), int(est["treasury_cp"]))
 	if sum <= 0:
 		return

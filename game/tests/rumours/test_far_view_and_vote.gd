@@ -81,6 +81,12 @@ func _far(ru: ValleyRumours) -> void:
 	var bowl := func(x: float, z: float) -> float: return Vector2(x, z).length() * 0.2
 	c.gate("FV3a", ValleyRumours.open_sides(hill, Vector3.ZERO, view) == 16 and ValleyRumours.open_sides(bowl, Vector3.ZERO, view) == 0 \
 		and ValleyRumours.open_sides(func(_x: float, _z: float) -> float: return 30.0, Vector3.ZERO, view) == 0, "a hill looks out, a bowl and a high plain do not")
+	var corner := func(x: float, z: float) -> float: return 30.0 - 0.1 * x if absf(z) < x * 1.2 else 30.0 + 0.07 * Vector2(x, z).length()
+	var hillside := func(x: float, _z: float) -> float: return 30.0 - 0.1 * x
+	var was := view.merged({"open_sides": 5}, true)
+	c.gate("FV3c", ValleyRumours.open_sides(hillside, Vector3.ZERO, view) >= int(view["open_sides"]) and ValleyRumours.open_sides(corner, Vector3.ZERO, view) < int(view["open_sides"]) \
+		and ValleyRumours.open_sides(corner, Vector3.ZERO, view) >= int(was["open_sides"]), "a hillside looks out; land open on a corner and rising behind him does not (PLANTED, the old limit of five sides: it did)",
+		"%d, %d" % [ValleyRumours.open_sides(hillside, Vector3.ZERO, view), ValleyRumours.open_sides(corner, Vector3.ZERO, view)])
 	# An open height and a wooded one of this very country, off its own plan.
 	var open_at := Vector3.INF
 	var wood_at := Vector3.INF
@@ -104,6 +110,9 @@ func _far(ru: ValleyRumours) -> void:
 	var wood := ValleyRumours.blind_why(c.v, wood_at, view)
 	ws.set_weather_override("fog", "Autumn", 12, 5, 90, 80, 0, 100, 0)
 	var fog := ValleyRumours.blind_why(c.v, open_at, view)
+	ws.set_weather_override("rain", "Summer", 12, 5, 90, 200, 0, 800, 0)
+	var rain := ValleyRumours.blind_why(c.v, open_at, view)
+	c.gate("FV3d", rain == "air" and ValleyRumours.blind_why(c.v, open_at, view.merged({"sight_least": 0.7}, true)) == "", "nobody sees far in rain (PLANTED, the old limit: he did)", "'%s', %.2f" % [rain, WeatherActs.sight(c.v.session)])
 	ValleyRumours.planted_sees_all = true
 	var all := ValleyRumours.blind_why(c.v, open_at, view) + ValleyRumours.blind_why(c.v, wood_at, view)
 	ValleyRumours.planted_sees_all = false

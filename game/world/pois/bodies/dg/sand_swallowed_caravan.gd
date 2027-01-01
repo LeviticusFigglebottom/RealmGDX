@@ -193,6 +193,9 @@ static func _wagon(f: D.Frame, e: PoiCanvas, ln: float, w: float, tilt: bool, go
 
 
 static func _wheel(f: D.Frame, p: Vector3, r: float) -> void:
+	if PoiFine.on(f.c):
+		PoiFine.put(f.c, "wheel", f.w(p), f.b * Basis(Vector3.UP, PI * 0.5) * Basis(Vector3.BACK, p.z), {"r": r, "gone": int(f.c.h(int(p.z * 9.0), 3, 63) * 4.0)})
+		return
 	var prev := p + Vector3(0.0, 0.0, r)
 	for q in range(1, 11):
 		var a := float(q) * TAU / 10.0

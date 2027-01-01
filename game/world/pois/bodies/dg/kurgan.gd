@@ -15,6 +15,7 @@ const FOOT := 8.0                # where the mound's foot meets the way in
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var robbed := D.used(spec, "robbed")
+	var open := not robbed and PoiBody.marked(spec, "open")     # the slab stands beside the door, whole: he rides tonight (cloud Y)
 	var plan := c.rint(0, 2)
 	var r := c.rrange(9.0, 12.2) if plan != 1 else c.rrange(8.4, 10.0)
 	var hv := r * c.rrange(0.28, 0.42)
@@ -61,8 +62,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			if c.r01() < 0.6:
 				D.stone(c, l.x + cos(a) * l.z, l.y + sin(a) * l.z, 0.3, 0.3)
 	D.on(c, c.ground_m(0.0, z0 + 0.8), func() -> void:
-		_way_in(c, z0, zf, robbed)
-		if robbed:
+		_way_in(c, z0, zf, robbed, open)
+		if robbed or open:
 			_chamber(c, z0, spec)
 			c.hook("inside", Vector3(0.0, 0.125, z0 - 1.6))
 			for w: float in [1.4, 0.0]:
@@ -79,7 +80,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.tufts(c, mc.x, mc.y, r * 1.05, 90, "ground", 3, up)
 	_crown(c, mc, spec)
 	var gp := Vector2(side * 1.9, zf + 1.5)
-	guardian(c, gp.x, gp.y, c.rrange(2.75, 3.3), D.used(spec, "read"))
+	guardian(c, gp.x, gp.y, c.rrange(2.75, 3.3), D.used(spec, "read"), D.used(spec, "mo_seen"))
 	_file(c, side, zf, D.wear(spec), D.used(spec, "read"))
 	var row := c.rrange(-0.5, 0.9)
 	for q2 in c.rint(0, 5):
@@ -124,7 +125,7 @@ static func _kerb(c: PoiCanvas, mc: Vector2, foot: Callable, r: float, plan: int
 
 
 ## The sunk way: two cheeks of dry stone stepping up into the mound, two jamb stones and a lintel, the slab.
-static func _way_in(c: PoiCanvas, z0: float, zf: float, robbed: bool) -> void:
+static func _way_in(c: PoiCanvas, z0: float, zf: float, robbed: bool, open := false) -> void:
 	for k in range(c.vk(z0) - 1, c.vk(zf - 0.4)):
 		for s: int in [-1, 1]:
 			var i := c.vi(float(s) * 0.75) + (0 if s > 0 else -1)
@@ -139,6 +140,9 @@ static func _way_in(c: PoiCanvas, z0: float, zf: float, robbed: bool) -> void:
 		# The slab, broken in two, in the way but not across it.
 		D.box(c, "stone2", -0.75, 0.0, z0 + 2.2, -0.375, 0.25, z0 + 3.2)
 		D.box(c, "stone2", 0.375, 0.0, z0 + 0.75, 0.75, 1.0, z0 + 1.0)
+	elif open:                                                    # slid along the cheek
+		D.cut(c, -0.625, 0.0, z0 - 1.0, 0.625, 2.0, z0 + 0.25)
+		D.box(c, "stone2", 0.625, 0.0, z0 + 0.375, 0.75, 2.0, z0 + 1.625)
 	else:
 		D.box(c, "stone2", -0.625, 0.0, z0 - 0.25, 0.625, 2.0, z0)
 		# A sign cut in it: a wheel with a rider's knot.
@@ -216,7 +220,7 @@ static func _strip(c: PoiCanvas, at: Vector3, ln: int, role: String) -> void:
 
 ## The stone guardian: a broad figure on a sunk plinth, both hands at a cup before its belly, a belt with a long knife, a
 ## braid down its back, and a face the weather has taken.
-static func guardian(c: PoiCanvas, x: float, z: float, hv: float, clean := false) -> void:
+static func guardian(c: PoiCanvas, x: float, z: float, hv: float, clean := false, face := false) -> void:
 	var i := c.vi(x)
 	var k := c.vk(z)
 	var g := c.ground_at(i, k)
@@ -237,6 +241,11 @@ static func guardian(c: PoiCanvas, x: float, z: float, hv: float, clean := false
 	# The head: a blank oval under a cap with a rolled brim.
 	c.fill_id(body, i - 3, g + sh + 3, k - 2, i + 2, g + n - 2, k + 2)
 	c.fill_id(body, i - 2, g + sh + 2, k - 1, i + 1, g + n - 2, k + 3)
+	if face:                                                # washed (its moment, "mo_seen"): two eyes under one brow, a nose, a mouth that is about to say something
+		c.fill("dark", i - 2, g + n - 4, k + 3, i - 2, g + n - 4, k + 3)
+		c.fill("dark", i + 1, g + n - 4, k + 3, i + 1, g + n - 4, k + 3)
+		c.fill("stone2", i - 1, g + n - 5, k + 3, i, g + n - 4, k + 4)
+		c.fill("dark", i - 1, g + sh + 2, k + 3, i, g + sh + 2, k + 3)
 	c.fill("stone2", i - 3, g + n - 1, k - 2, i + 2, g + n - 1, k + 3)
 	c.fill("stone2", i - 2, g + n, k - 1, i + 1, g + n, k + 2)
 	c.fill("stone2", i - 1, g + n + 1, k, i, g + n + 1, k + 1)
@@ -254,6 +263,18 @@ static func guardian(c: PoiCanvas, x: float, z: float, hv: float, clean := false
 	c.fill("stone2", i - 4, g - 5, k - 3, i + 3, g - 1, k + 3)
 	D.letters(c, i - 3, g + yb - g - 3, k + 1, 5, 2, clean)
 	c.take(x, z, 0.8, 0.7)
+	if PoiFine.on(c):                                             # hewn, where the voxels stood (PoiFine)
+		var ids := PackedInt32Array()
+		for r: String in ["stone", "stone2", "moss", "dark", "bone"]:
+			if c.roles.has(r):
+				ids.append_array(PackedInt32Array(c.ids(r)))
+		var cells := PackedInt32Array()
+		for y in range(2, n + 2):
+			for dz in range(-3, 4):
+				for dx in range(-6, 6):
+					cells.append(PoiGem.cell(c, i + dx, g + y, k + dz))
+		for part: String in ["guardian", "guardian_head"]:
+			PoiFine.put(c, part, c.at_m(i, g + 2, k) - Vector3(PoiCanvas.S * 0.5, 0.0, 0.0), PoiFine.stood(0.05 * (c.h(i, 77) - 0.5), 0.03 * (c.h(k, 78) - 0.5)), {"high": hv - 0.1, "clean": clean}, ids, cells)
 
 
 ## The file of small stones out over the grass, one for each enemy killed.

@@ -258,11 +258,15 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 			continue
 		var key := "%s:%s:%s" % [String(j["line"]), String(j["stage"]), state]
 		var obj := StoryEngine.goal_words(String(j["title"]), String(j["task"]), String(j["spot"]), String(j["why"]))
+		var left := int(j["clock_days"])
+		var task := {"aim": StoryEngine.word("journal.aim", {"task": String(j["task"]), "spot": String(j["spot"])}), "who": String(j["who"]), "why": String(j["why"]), "scale": int(j["scale"]),
+			"due": e.day + left if left >= 0 else -1, "if_late": StoryEngine.word("if_late") if left >= 0 else "", "fresh": bool(j["sent"])}
 		if _told.has(key):
 			# play: the objective counts the days of a wait down (the goal line says when, not only where)
 			if state == "active" and accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
 				(accepted[qid] as Dictionary)["objective"] = obj
 				_clock(accepted[qid], int(j["clock_days"]))
+				ql.call(&"set_task", slot, qid, task.merged({"fresh": false}, true))
 			continue
 		_told[key] = true
 		if state == "active":
@@ -281,6 +285,7 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 					var notes: Array = q.get("notes", [])
 					if not (String(j["why"]) in notes):
 						notes.append(String(j["why"]))
+			ql.call(&"set_task", slot, qid, task)
 		elif accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
 			if state == "done":
 				ql.call(&"complete_quest", slot, qid, tick, String(j.get("ending_title", "")) + ": " + String(j.get("ending_text", "")))

@@ -383,7 +383,21 @@ func state_of(lv: Node, biz: Dictionary) -> Dictionary:
 	return st
 
 
+## Cloud U: everybody who kept the house was killed, and nobody has it yet: why it is shut (LandDead), "" else.
+func killed_line(lv: Node, biz: Dictionary) -> String:
+	var book := LandDead.of(lv.get(&"session"))
+	var crowd := SettlementTalk.crowd_of(lv)
+	if book == null or (book.dead.is_empty() and book.left.is_empty()) or crowd == null or String(biz.get("building_id", "")) == "":
+		return ""
+	for tw: SettlementCrowd.Town in crowd.towns:
+		if String(biz["sid"]) == "s%d" % int(tw.rec.get("settlement_id", 0)) and not tw.rec.has("of"):
+			return book.shut_line(tw.cast, String(biz["building_id"]), "", today(lv))
+	return ""
+
+
 func is_open_now(lv: Node, biz: Dictionary) -> bool:
+	if killed_line(lv, biz) != "":
+		return false
 	return TownModel.is_open(biz, hour_of(lv), crises_at(lv, String(biz["sid"])), rhythm_at(lv, String(biz["sid"])))
 
 
@@ -621,6 +635,18 @@ func put_down() -> void:
 		_card.dismiss()
 
 
+## The plain goods sold at the door of `b` (SettlementServices' card, a step beside this one), {} for none.
+static func wares_at(lv: Node, b: Dictionary) -> Dictionary:
+	if not (lv is LivingValley) or not String(b["sid"]).begins_with("s") or b.has("house"):
+		return {}
+	return SettlementServices.of(lv).at_house(int(String(b["sid"]).trim_prefix("s")), String(b.get("building_id", "")), b["pos"])
+
+
+static func _goods_words(pt: Dictionary) -> String:
+	return ", ".join(PackedStringArray(SettlementServices.tradable((pt["stall"] as Dictionary).get("goods", []), pt["rec"]).map(func(g: Variant) -> String:
+		return ValleySurfaces.display_name(StringName(String(g))).to_lower())))
+
+
 ## Whether an act's own effects put a harmful deed on the law's record.
 static func _breaks_law(a: Dictionary) -> bool:
 	for part: String in ["effects", "win", "lose"]:
@@ -655,7 +681,7 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		body = TownModel.fill(TownCatalog.word("banned_body"), v)
 	elif not open:
 		var why := shut_why(lv, b)
-		body = TownModel.fill(TownCatalog.word("closed_body" if why == "" else ("closed_rest" if why == "rest" else "closed_curfew")), v)
+		body = killed_line(lv, b) if killed_line(lv, b) != "" else TownModel.fill(TownCatalog.word("closed_body" if why == "" else ("closed_rest" if why == "rest" else "closed_curfew")), v)
 	else:
 		body = TownModel.greeting(b, crises, today(lv), int(st.get("friend", 0)) >= TownModel.REGULAR)
 	for hb: String in handlers.keys():
@@ -678,7 +704,10 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 			choices.append({"id": "buy", "text": TownCatalog.word("buy"), "enabled": true, "hint": TownCatalog.word("buy_hint")})
 		if not (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array).is_empty():
 			choices.append({"id": "sell", "text": TownCatalog.word("sell"), "enabled": true, "hint": TownCatalog.word("sell_hint")})
-	elif not refuses and not banned(st) and opens_to_a_knock(lv, b):
+		var wares := wares_at(lv, b)
+		if not wares.is_empty():                # cloud X: the plain goods sold at the same door
+			choices.append({"id": "wares", "text": TownModel.fill(TownCatalog.word("wares"), {"goods": _goods_words(wares)}), "enabled": true, "hint": TownCatalog.word("wares_hint")})
+	elif not refuses and not banned(st) and killed_line(lv, b) == "" and opens_to_a_knock(lv, b):
 		var late := _beds(lv, b, st, crises)
 		if not late.is_empty():
 			body = (extra + "\n\n" if extra != "" else "") + TownModel.fill(TownCatalog.word("closed_knock"), v)
@@ -872,6 +901,10 @@ func choose(lv: Node, id: String) -> Dictionary:
 			SettlementTalk.of(lv).talk_to_key(who)
 	elif id == "sell":
 		_present_sell(lv, "")
+	elif id == "wares":
+		var pt := wares_at(lv, _talk)
+		put_down()
+		SettlementServices.of(lv).use_point(pt)
 	elif id.begins_with("buy:"):
 		out = buy(lv, _talk, id.substr(4))
 		if bool(out.get("slept", false)):      # the night is over: he wakes in his bed, not on the price list

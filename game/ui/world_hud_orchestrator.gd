@@ -442,8 +442,9 @@ func _eb_calendar_toasts() -> void:
 
 
 ## The pop-up's one sound (a method and no lambda: the card may outlive this node, tools/op_lint/lambda_lint.py).
+## Begun, moved on, done and lost have each their own (audio/deed_sounds.json).
 func _chime_task() -> void:
-	play_ui_foley(&"toast_notice")
+	play_ui_foley(StringName("task_" + String(task_card.current().get("kind", "moved"))))
 
 
 func _eb_screens_host() -> void:

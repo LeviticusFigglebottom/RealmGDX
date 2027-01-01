@@ -252,16 +252,13 @@ func _meet() -> bool:
 	await LJ.walk_to(self, v, LJ.ground(v, Vector3(xz.x, 0.0, xz.y)), 0.0)
 	if not wild.live_of(slot).is_empty():
 		wild._clear(v, slot)
-	var fs: Dictionary = (WildEncounterDirector.doc().kinds as Dictionary).highwaymen.fighters
 	var log := WildEncounterLog.of(v.session)
 	var st := log.slot(slot)
-	var n := int(st["seq"])
-	while FoeCaster.on_road(fs, 4, 1, WildEncounters._seed(v.session), n, {}).is_empty():
-		n += 1
-	st["seq"] = n
+	st["seq"] = J.next_band(v, "highwaymen", "first", 3)
 	log.record(slot, {"id": 0, "kind": "highwaymen", "tick": 0, "road": best, "choice": "fight", "outcome": "", "trace": "fought", "money_delta": 0}, WildEncounters._pacing())
 	var place := wild.place_info(v, v.player_actor.global_position)
 	var e := wild._make(v, "highwaymen", wild.read_world(v, place), place, {}, 9001, WildEncounters.now_min(v))
+	(e["cast"] as Dictionary)["count"] = 3
 	wild._live[slot] = e
 	await LJ.walk_to(self, v, e["pos"], 1.6)
 	await LJ.press(self, v, &"interact")

@@ -1,0 +1,67 @@
+{
+ "doc": "The reprieve: within hours, from the place of the last words, a rider is heard from from_m metres beyond the spot where his horse goes down (fell_m from the hill, the first that the ground allows). From then he has the way there and back at run_mps and more_s seconds; farther than gone_m past the horse counts as gone. What the paper says and the two readings of it (truth, kind) are the tale's.",
+ "hours": [21.0, 4.0], "fell_m": [52.0, 42.0, 32.0], "from_m": 60.0, "comes_mps": 10.0, "run_mps": 4.0, "more_s": 7.0, "gone_m": 30.0, "mount": "horse", "cues": {"drum": "pe_drum_skin_1", "hoof": "hoof_turf_1", "falls": "horse_neigh_1"},
+ "said": "People say that if one stands up there by night, where the last words are said, one hears a horse. They say that it never arrives.",
+ "words": {
+  "listen": "Stand where the last words are said, and listen", "paper": "Take the paper out of the grass", "read": "Read it out",
+  "by_day": "Boards, and the wind in three ropes, and a crow that knows you are not due. This wants the night.",
+  "begins": "Somebody stands under the beam who was not there before. He is not looking at you. He is listening. And now you hear it too: hoofs, to the {dir}, coming hard.",
+  "begins_again": "There he stands again, and listens. Hoofs, to the {dir}. He knows how it goes on. He listens all the same.",
+  "down": "A cry, a fall, and no more hoofs. Up here a drum begins. Nobody else is going to fetch it.",
+  "got": "Paper, folded small, with a seal on it, wet. Behind you the drum is quicker.",
+  "late": "The drum stops. A bang of wood, and nothing. The ropes hang there as if they had never been anything else. One could try again.",
+  "paper_title": "It is quiet", 
+  "paper_text": "You are in time. The drum has stopped, and under the beam he looks at the paper in your hand, and for the first time in a hundred and forty years he breathes in. You break the seal. \"We have read the petition,\" it says, \"and see no reason.\" That is all. That is what the horse died for.",
+  "truth": "Read what is written", "kind": "Read what ought to be written"
+ },
+ "ends": [
+  {"id": "truth", "title": "No reason",
+   "text": "You read it. It does not take long. He nods slowly. \"So he did ride,\" he says. \"I always thought that nobody had asked.\" It seems to be this that he has been listening for, all these nights, and not the other thing. He takes the rope off as one takes off a wet hat, hangs it over the beam, and goes down the road to look after the horse.",
+   "win": {"item": "broken_seal", "count": 1, "boon": "quiet_dead", "boon_days": 6},
+   "after": "A paper is nailed to a post beside the gallows, and the wind does not take it. It says no. Somebody lays flowers under it, for the asking.",
+   "heard": "There's no horse any more, up on the hill. Fifty years I've lain and listened to it! I got up in the night and went to the window. I don't know what I'm to go to sleep by now."},
+  {"id": "kind", "title": "What ought to be written",
+   "text": "\"We have read the petition,\" you read, \"and we were wrong. He is to go home.\" Your voice does not shake much. He looks at you for a long time. Then he looks at the paper, which has two lines on it, and not four. \"You read well,\" he says. He is smiling. He takes the rope off, folds it, and lays it at your feet like somebody who pays. Down on the road a horse gets up and shakes itself.",
+   "win": {"item": "folded_rope", "count": 1, "boon": "humble_heart", "boon_days": 6},
+   "after": "A paper is nailed to a post beside the gallows, and the wind does not take it. It says no, and under that, in another hand, it says yes.",
+   "heard": "My gran's gran was sweet on one that they hanged up there. It's always been said that he did it. And now there's a paper on the post. She'd have liked to see that. She'd have said, about time."}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that they hanged the wrong brother up there, and that the right one was on his way to say so.",
+   "words": {
+    "paper_text": "You are in time. The drum has stopped, and under the beam he looks at the paper in your hand. You break the seal. It is not from any king. \"It was I that did it,\" it says, \"and he knows it. I am coming as fast as I can. Do not let him be noble.\" There is a name under it, and it is the same surname. He has seen the writing. He shakes his head at you, quite gently.",
+    "truth": "Read it out, name and all", "kind": "Fold it up, and give it to him unread"},
+   "ends": {
+    "truth": {"title": "Do not let him be noble",
+     "text": "You read it, name and all, into the dark, to twelve jurymen who have been earth for a hundred years. \"Idiot,\" says the man under the beam, and laughs, and has to wipe his eyes on his shoulder, since his hands are tied. \"He never could ride.\" Then somebody comes up the hill on foot, limping, out of breath, with grass in his hair, who looks very like him. They begin to quarrel before they are quite gone.",
+     "win": {"item": "broken_seal", "count": 1, "boon": "quiet_dead", "boon_days": 6},
+     "after": "A paper is nailed to a post beside the gallows, with a name on it. Two graves lie side by side now in the row that nobody signed, and the grass on them is always at odds.",
+     "heard": "It was the *brother*. It's up there on the post for all to read. And do you know what the parson says? He says that it's in the book as well, small, at the edge, and that each parson has shown it to the next and said, better not."},
+    "kind": {"title": "Unread",
+     "text": "He takes it between his tied hands and holds it as one holds a bird. \"He did come, then,\" he says. \"That will do.\" He asks you to tell nobody, and says that he knows it is a great deal to ask of somebody who has run like that. Then he steps off, by himself, before the drum can, and there is no bang of wood at all. It is only dark.",
+     "win": {"item": "folded_rope", "count": 1, "boon": "humble_heart", "boon_days": 6},
+     "after": "A folded paper is nailed to a post beside the gallows, with the writing inwards. Nobody has turned it round. It is odd what people will respect.",
+     "heard": "You were up there, weren't you? And there's a paper, folded, and you know what it says. No, don't tell me. I only wanted to see whether you would."}}},
+  {"said": "People say that the hangman's widow used to go up there of a night and swear at the horse.",
+   "words": {
+    "paper_text": "You are in time. The drum has stopped, and under the beam he looks at the paper in your hand, and closes his eyes. You break the seal. \"To one rope, new,\" it says, \"to one drum, hire of, and to beer: four shillings and two. Kindly settle before the event, as last time.\" You turn it over. There is nothing on the back. He has opened one eye.",
+    "truth": "Read out the bill", "kind": "\"You are free. It says so here.\""},
+   "ends": {
+    "truth": {"title": "Kindly settle",
+     "text": "You read out the bill. At \"beer\" something happens to his face. At \"as last time\" he is holding on to the post. \"Four and two!\" he says. \"I have stood here in my best shirt every night since the old king, for *four and two*!\" It is a very fine laugh, and it had been waiting for a long time. When he has done he looks at the rope, and sees that it was not even new, and he simply walks out from under it.",
+     "win": {"item": "hangmans_bill", "count": 1, "boon": "small_wish", "boon_days": 6},
+     "after": "A bill for four shillings and two is nailed to a post beside the gallows. Somebody has written \"paid\" across it, and somebody else \"not the beer\".",
+     "heard": "They were laughing, up at the gallows. In the night! My husband said, that's the wind. I said, the wind doesn't say \"four and two\" and have to sit down."},
+    "kind": {"title": "It says so here",
+     "text": "\"Does it,\" he says. He holds out his hand for it, and there is nothing to be done, and you give it to him. He reads it, every line. He reads \"beer\". Then he folds it and puts it into the pocket of his best shirt. \"So it does,\" he says. \"In so many words.\" You both know what is in that pocket. He shakes your hand. His is quite warm for the time of year.",
+     "win": {"item": "folded_rope", "count": 1, "boon": "humble_heart", "boon_days": 6},
+     "after": "A clean sheet is nailed to a post beside the gallows, with nothing on it at all. It is thought to be a pardon.",
+     "heard": "There's a pardon up on the hill. Blank! The reeve says that this isn't legal. I said, who's to complain? He thought about it, and went and put a nail in where it was loose."}}}
+ ],
+ "items": {
+  "broken_seal": {"name": "a broken seal, red", "desc": "A crowned beast on wax, in two pieces. It was carried hard for nothing, and arrived all the same.", "value": 11},
+  "folded_rope": {"name": "a rope, neatly folded", "desc": "Laid at your feet like a payment. It is a good rope, and one could use it for something else.", "value": 9},
+  "hangmans_bill": {"name": "a copy of the hangman's bill", "desc": "To one rope, to one drum, to beer. You have it by heart anyhow.", "value": 10}
+ }
+}

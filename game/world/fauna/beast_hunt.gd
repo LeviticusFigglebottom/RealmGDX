@@ -126,6 +126,12 @@ func is_fallen(key: String) -> bool:
 	return _store != null and _store.is_fallen(key, day())
 
 
+## One that somebody else has hurt already, before he comes on it (cloud SK: Warden Lyra's stag): so much of its life is left.
+func weaken(key: String, life: float) -> void:
+	if not _hurt.has(key):
+		_hurt[key] = {"hp": life, "max": maxf(life, float(profile("deer").get("hp", life))), "n": 0, "bleeds": false, "fire": false}
+
+
 ## Every beast near the line from `a` to `b`: [{key, kind, at: Vector3, face: float, size: Vector2 (long, high), aware}].
 func beasts_near(a: Vector3, b: Vector3, grow := 3.0) -> Array:
 	var out: Array = []

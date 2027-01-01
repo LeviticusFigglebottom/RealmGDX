@@ -772,7 +772,7 @@ func _spire() -> void:
 	var tiers := int(num("tiers", 9.0)) + 2
 	var droop := num("droop", 1.2)
 	var bole := maxf(2.05, h * num("bole", 0.22))
-	var girth := 0.12 + h * 0.013
+	var girth := (0.12 + h * 0.013) * num("stout", 1.0)
 	var taper := num("taper", 1.0)
 	var snow := num("snow", 0.0) if has("snow") else 0.0
 	var gaps := num("gaps", 0.0)                         # how thin the lowest whorls have grown
@@ -781,7 +781,8 @@ func _spire() -> void:
 	stream(50)
 	bark_skin = "plate"
 	var pts := trunk(h, girth, 0.02, Vector3(r() - 0.5, 0, r() - 0.5) * 0.5, 0.10, "bark", 7, 6, 0.35)
-	roots(5, girth * 2.2, girth, girth * 1.6, "bark", 0.5)
+	if num("roots", 1.0) > 0.0:                          # none: it stands on its cut, and may come down
+		roots(5, girth * 2.2, girth, girth * 1.6, "bark", 0.5)
 	stream(200)
 	if lod == FAR:
 		const RINGS := 6
@@ -2074,7 +2075,7 @@ func _ice() -> void:
 			var a := TAU * 0.382 * float(i) + rr(-0.5, 0.5)
 			var out := Vector3(cos(a), 0, sin(a))
 			if i == 0:
-				_ice_block(Vector3.ZERO, r() * TAU, thick * rr(0.66, 0.80), thick * rr(0.40, 0.52), tall, (Vector3.UP + out * rr(0.04, 0.13)).normalized(), 0.45)
+				_ice_block(Vector3.ZERO, r() * TAU, thick * rr(0.66, 0.80), thick * rr(0.40, 0.52), tall, (Vector3.UP + out * rr(0.04, 0.13)).normalized(), 0.45, 0.45, num("crack", 0.0))
 			else:
 				var far := float(i) / float(count)
 				var big := lerpf(0.50, 0.16, far) * rr(0.8, 1.25)
@@ -2084,11 +2085,13 @@ func _ice() -> void:
 
 ## One block of the glacier: worn round at its edges, layer on layer, some of them broken back to a ledge, with a slanting top under
 ## snow and a drift blown against its foot that goes down into the ground whichever way that falls. `crest`: how much higher than its
-## lowest side the top's highest stands, in half widths; `root`: how far it goes on into the ground. Every distance draws the same shape, with fewer corners.
-func _ice_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: float, lean: Vector3, crest: float, root := 0.45) -> void:
+## lowest side the top's highest stands, in half widths; `root`: how far it goes on into the ground; `crack`: how far (in half widths) its
+## upper part has slid out over the lower, with clefts from top to foot that are deep blue inside. Every distance draws the same shape, with fewer corners.
+func _ice_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: float, lean: Vector3, crest: float, root := 0.45, crack := 0.0) -> void:
 	var great := h > 1.2
-	var sides: int = [(11 if great else 7), (7 if great else 5), 5][lod]
-	var steps: int = [clampi(int(h / 0.34) + 1, 2, 11), clampi(int(h / 0.7) + 1, 2, 5), 2][lod]
+	var split := crack > 0.0
+	var sides: int = [(22 if split else (11 if great else 7)), (14 if split else (7 if great else 5)), 5][lod]
+	var steps: int = [clampi(int(h / (0.24 if split else 0.34)) + 1, 2, 22 if split else 11), clampi(int(h / (0.4 if split else 0.7)) + 1, 2, 11 if split else 5), 2][lod]
 	var high := r() * TAU                                  # the side its top stands highest on
 	var own := r()                                         # the block's own ice
 	var ph := [r() * TAU, r() * TAU, r() * TAU]
@@ -2099,6 +2102,21 @@ func _ice_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: floa
 		dark.append(rr(0.74, 0.84) if r() < 0.2 else rr(0.96, 1.05))      # now and then a year of rain or dust, clear and dark
 	var drift := [r() * TAU, rr(0.10, 0.28), rr(0.35, 0.75)]     # the lee side, how high it lies there, how far out
 	var turned := Basis(Vector3.UP, yaw)
+	# Where it has broken: [the height, the way its upper part slid, the height again on the other side]; its clefts: [the side, how deep, how wide].
+	var clefts: Array = []
+	var broke := Vector2(2.0, 0.0)
+	if split:
+		broke = Vector2(rr(0.50, 0.60), r() * TAU)
+		for k in 3:
+			clefts.append(Vector3(broke.y + TAU * float(k) / 3.0 + rr(-0.4, 0.4), rr(0.26, 0.42), rr(0.13, 0.20)))
+	var cleft := func(turn: float, up: float) -> float:       # how deep in a cleft: 0 none
+		var most := 0.0
+		for f: Vector3 in clefts:
+			var off := wrapf(turn - f.x - 0.16 * sin(up * 7.0 + f.x * 3.0), -PI, PI) / f.z
+			most = maxf(most, f.y * exp(-off * off) * smoothstep(0.02, 0.35, up))
+		return most
+	var past := func(turn: float, up: float) -> float:        # how far over the break, whose line slants round the block
+		return up - broke.x - 0.07 * cos(turn - broke.y)
 	var at := func(turn: float, up: float) -> Vector3:
 		# (a square with its corners worn off, and no two sides of one length)
 		var wide := 1.0 / pow(pow(absf(cos(turn)), 3.2) + pow(absf(sin(turn)), 3.2), 1.0 / 3.2)
@@ -2106,8 +2124,14 @@ func _ice_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: floa
 		var lay := clampf(up, 0.0, 1.0) * 8.0
 		var g0 := mini(int(lay), 7)
 		wide *= lerpf(girths[g0], girths[g0 + 1], smoothstep(0.55, 0.9, lay - float(g0)))
+		if split and up >= 0.0:
+			var over: float = past.call(turn, up)
+			wide *= (1.0 - float(cleft.call(turn, up))) * (1.0 - 0.14 * exp(-over * over / 0.0012))
+			wide *= 1.0 + 0.16 * smoothstep(0.03, 0.30, over)
 		var y := (up * h) if up >= 0.0 else -root
 		var p := foot + turned * Vector3(cos(turn) * half_x * wide, 0, sin(turn) * half_z * wide) + lean * y
+		if split:
+			p += Vector3(cos(broke.y), 0, sin(broke.y)) * crack * half_x * smoothstep(0.0, 0.05, float(past.call(turn, up))) * lerpf(0.7, 1.35, clampf(up, 0.0, 1.0))
 		# (the slant of its top is in the whole block, more and more towards the top: were it in the top alone, the low side of a broad
 		# low block would hang under the ring beneath and stick out as a plate)
 		p.y += (cos(turn - high) - 1.0) * 0.5 * minf(crest * maxf(half_x, half_z), h * 0.48) * lay * lay / 64.0
@@ -2121,6 +2145,11 @@ func _ice_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: floa
 		var role: Array = g.get("blade", [])
 		var c := col("blade", 0.0) if role.size() < 4 else (role[int(hue)] as Color).lerp(role[int(hue) + 1], fposmod(hue, 1.0))
 		var k := lerpf(1.14, 0.70, deep) * dark[mini(int(u * 8.0), 7)] * (1.0 + 0.05 * sin(turn * 5.0 + float(ph[1])))
+		if split and up >= 0.0:                                 # old clear ice in the break and the clefts
+			var over: float = past.call(turn, up)
+			var cut := clampf(float(cleft.call(turn, up)) * 3.0 + 0.8 * exp(-over * over / 0.0016), 0.0, 1.0)
+			var blue := col("blade", 0.0) if role.is_empty() else role[0] as Color
+			c = c.lerp(Color(blue.r * 0.45, blue.g * 0.72, blue.b * 0.95), cut * 0.85)
 		return Color(minf(c.r * k, 1.0), minf(c.g * k, 1.0), minf(c.b * k, 1.0), 1.0)
 	for k in steps + 1:
 		var u1 := -1.0 if k == 0 else float(k - 1) / float(steps)
@@ -2141,7 +2170,7 @@ func _ice_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: floa
 				# (out from the block's own axis at that height: a slab that leans has its foot and its head to either side of its middle)
 				var mid := ((half[0] as Vector3) + (half[1] as Vector3) + (half[2] as Vector3)) / 3.0
 				var axis := foot + lean * ((mid.y - foot.y) / lean.y)
-				if nm.dot(mid - axis) < 0.0:
+				if not split and nm.dot(mid - axis) < 0.0:       # (in a cleft "away from the axis" says nothing; the sides are all wound outwards)
 					nm = -nm
 				if nm.y > 0.74 and has("cap"):               # snow lies on its ledges
 					var w := col("cap", own, 1.0)

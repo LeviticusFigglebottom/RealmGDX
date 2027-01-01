@@ -29,6 +29,8 @@ static func rule(key: String, dflt: float) -> float:
 
 ## The words for an act at a kind of place: its own, else its template's: {heard, again}, {} when nobody speaks of it.
 static func row(wp: WildPlaces, poi: String, act: String) -> Dictionary:
+	if act.begins_with(PlaceMoments.TOLD):
+		return PlaceMoments.word_row(poi, act)
 	var own: Dictionary = (doc()["places"] as Dictionary).get(poi, {})
 	if own.has(act):
 		return own[act]

@@ -6,6 +6,7 @@ extends Node3D
 ## near by its own mesh is drawn, past NEAR_M the half-metre one, past `seen` none. It is solid within SOLID_M, with or without a
 ## display. What moves turns with the wind or while somebody works there; its people keep their hours.
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const NEAR_M := 110.0
 const FADE_M := 12.0
 const SOLID_M := 160.0
@@ -30,6 +31,7 @@ var state_of := Callable()               # (place id) -> {state, marks, facts}: 
 var _up: Dictionary = {}                 # id -> {node, body, made, parts: [{node, p, ang}], lights: [{light, energy}], people}
 var _busy: Dictionary = {}               # id -> {task, out: Array, sig}
 var _people: StandIns = null
+var elsewhere: Dictionary = {}           # "<id>/<hook>" -> msec until: a moment (PlaceMoment) has them somewhere else just now
 var _night := 0.0
 var _hour := 12.0
 var _wind := WIND_CALM
@@ -242,6 +244,9 @@ func spec_for(id: String) -> Dictionary:
 	more["sky"] = sky_of.call(id) if sky_of.is_valid() else PoiSky.MILD
 	_skies[id] = more["sky"]
 	more.merge(PoiBody.told(PoiBody.planned(r["row"])), true)
+	var region: Variant = world.get(&"region") if is_instance_valid(world) else null
+	if is_instance_valid(region) and is_instance_valid(region.design):       # what stands in the way of somebody's old journey is not set there
+		more["rev"] = int(region.design.country_rev)
 	return PoiBody.spec_of(String(r["kind"]), int(r["seed"]), String(r["biome"]), String(r["culture"]), more)
 
 
@@ -325,11 +330,35 @@ func _start(id: String, spec: Dictionary) -> void:
 	spec["relief"] = PoiBody.relief(String(r["kind"]), lie["mid"], float(lie["yaw"]), float(r["floor"]), _y)
 	if visuals:
 		spec["tint"] = _tints(r)
+	spec["land_mat"] = _land_mat(r)
+	if visuals and bool(PoiBody.row(String(r["kind"])).get("rock", false)):
+		PoiBody.RockBody.M.ensure_tables()
+		spec["yaw"] = float(lie["yaw"])
+		spec["country_rock"] = _ground_material(lie["mid"]) != null
 	r["relief"] = spec["relief"]
 	r["tint"] = spec.get("tint", PackedColorArray())
 	r["settled"] = _all_live(r)
 	var out: Array = [{}]
 	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig, "row": r}
+
+
+## What the land is made of round a body (VoxelTerrainField.Mat): what most of its rim lies on, ways and yards aside.
+func _land_mat(r: Dictionary) -> int:
+	if not is_instance_valid(world) or not world.has_method(&"natural_mat_at"):
+		return 0
+	var lie: Dictionary = r["lie"]
+	var h := PoiBody.half_of(String(r["kind"])) + Vector2.ONE * 3.0
+	var n := {}
+	var best := 0
+	for k in 16:
+		var a := Vector2.from_angle(TAU * float(k) / 16.0)
+		var q := (lie["mid"] as Vector2) + PoiBody.turn(Vector2(clampf(a.x * 1.5, -1.0, 1.0) * h.x, clampf(a.y * 1.5, -1.0, 1.0) * h.y), float(lie["yaw"]))
+		var mt := int(world.call(&"natural_mat_at", q.x, q.y))
+		if mt in [0, 1, 2, 3, VoxelTerrainField.Mat.SAND, VoxelTerrainField.Mat.MOSS, VoxelTerrainField.Mat.SCREE, VoxelTerrainField.Mat.GRAVEL]:
+			n[mt] = int(n.get(mt, 0)) + 1
+			if int(n[mt]) > int(n.get(best, 0)):
+				best = mt
+	return best
 
 
 ## The colours the country draws its ground in there (none where the world has no such look: Belorgard, a stage).
@@ -341,7 +370,7 @@ func _tints(r: Dictionary) -> PackedColorArray:
 	if not is_instance_valid(look):
 		return PackedColorArray()
 	return PoiBody.tints(String(r["kind"]), r["lie"]["mid"], float(r["lie"]["yaw"]), func(x: float, z: float) -> Color:
-		return look.ground_colour(x, _y(x, z), z, int(world.call(&"ground_mat_at", x, z)) * 4 + 1, false))
+		return look.ground_colour(x, _y(x, z), z, int(world.call(&"natural_mat_at" if world.has_method(&"natural_mat_at") else &"ground_mat_at", x, z)) * 4 + 1, false))
 
 
 static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:
@@ -378,9 +407,52 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 	node.name = "Body_%s" % String(r["kind"])
 	add_child(node)
 	node.global_transform = Transform3D(Basis(Vector3.UP, float(lie["yaw"])), Vector3(mid.x, float(r["floor"]) + LIFT_M, mid.y))
+	var own: OwnGround = made.get("own")
+	if own != null:
+		own.mid = mid
+		own.yaw = float(lie["yaw"])
+		own.floor_y = float(r["floor"]) + LIFT_M
+		OwnGround.lay(id, own)
+		_out_of_the_ground(own)
+		var sm: ArrayMesh = made.get("skin")
+		if sm != null:
+			var mi := MeshInstance3D.new()
+			mi.name = "OwnGround"
+			mi.mesh = sm
+			mi.material_override = _ground_material(mid)
+			mi.visibility_range_end = maxf(PoiBody.seen_m(String(r["kind"])), NEAR_M)
+			node.add_child(mi)
+	for q in (made.get("rock", []) as Array).size():             # its living rock: the hill's stone (the mesh lies in the world's axes)
+		var rm: ArrayMesh = made["rock"][q]
+		if rm == null:
+			continue
+		var ri := MeshInstance3D.new()
+		ri.name = "Rock" if q == 0 else "RockFar"
+		ri.mesh = rm
+		ri.material_override = _ground_material(mid)
+		ri.basis = Basis(Vector3.UP, -float(lie["yaw"]))
+		if q == 0:
+			ri.visibility_range_end = NEAR_M
+			ri.visibility_range_end_margin = FADE_M
+		else:
+			ri.visibility_range_begin = NEAR_M
+			ri.visibility_range_begin_margin = FADE_M
+			ri.visibility_range_end = maxf(PoiBody.seen_m(String(r["kind"])), NEAR_M + 1.0)
+			ri.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.add_child(ri)
 	for p: Dictionary in u["parts"]:
 		p["ang"] = float((turned.get(p["id"], {}) as Dictionary).get("ang", 0.0))
 		p["toll"] = float((turned.get(p["id"], {}) as Dictionary).get("toll", 0.0))
+	if visuals and made.has("sod"):                             # the country's grass grows on it
+		var g: Dictionary = made["sod"]
+		var xf := node.global_transform
+		var rect := Rect2(Vector2(xf.origin.x, xf.origin.z), Vector2.ZERO)
+		var a: Vector2 = g["at"]
+		for q: Vector2 in [a, -a, Vector2(a.x, -a.y), Vector2(-a.x, a.y)]:
+			var w := xf * Vector3(q.x, 0.0, q.y)
+			rect = rect.expand(Vector2(w.x, w.z))
+		GroundCarpet.sods[id] = {"rect": rect, "inverse": xf.affine_inverse(), "grid": g}
+		GroundCarpet.sods_n += 1
 	var bs: Array = PoiBody.row(String(r["kind"])).get("beasts", [])
 	if visuals and not bs.is_empty():
 		var si := StandIns.make(self, "Beasts")
@@ -407,6 +479,43 @@ func _mats() -> Array:
 	return [null, null, null]
 
 
+## Whoever stood on the bare land where a place's ground now lies (a journey just loaded, a horse left there, a beast) stands on it.
+func _out_of_the_ground(own: OwnGround, land := _y) -> void:
+	var r := own.rect()
+	var box := BoxShape3D.new()
+	box.size = Vector3(r.size.x, 12.0, r.size.y)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = box
+	q.transform = Transform3D(Basis.IDENTITY, Vector3(own.mid.x, own.floor_y, own.mid.y))
+	q.collision_mask = 0xFFFFFFFF
+	for a: Node3D in get_tree().get_nodes_in_group(&"rig_actors"):
+		_lift(a, own, land)
+	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 256):
+		if hit["collider"] is CharacterBody3D:
+			_lift(hit["collider"], own, land)
+
+
+func _lift(a: Node3D, own: OwnGround, land: Callable) -> void:
+	if not a.is_inside_tree() or a.get_world_3d() != get_world_3d():
+		return
+	var at := a.global_position
+	var y := own.world_y(at.x, at.z)
+	if not own.world_under(at) and at.y < y - 0.02 and at.y > float(land.call(at.x, at.z)) - 0.6:
+		a.global_position.y = y + 0.03
+		stats["lifted"] = int(stats.get("lifted", 0)) + 1
+
+
+## The ground's own material where a body stands: the country's, or Belorgard's.
+func _ground_material(at: Vector2) -> Material:
+	var ow: Variant = world.get(&"overworld") if is_instance_valid(world) else null
+	var region: Variant = world.get(&"region") if is_instance_valid(world) else null
+	if is_instance_valid(region) and not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(at):
+		var pm: Variant = (region as Object).get(&"_page_mat")
+		if pm is Material:
+			return pm as Material
+	return (ow as Object).call(&"home_ground_material") if ow is Object and is_instance_valid(ow) else null
+
+
 ## The node of a grown body: near and far mesh, walls, parts, lamps. The studio builds with it too.
 static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Material, seen: float, fine: Material = null) -> Dictionary:
 	var node := Node3D.new()
@@ -416,6 +525,7 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 	node.add_child(body)
 	out["body"] = body
 	_wall(body, made, Transform3D.IDENTITY)
+	Green.stand(node, made.get("plants", []), made.get("ribbons", []), fine, p_visuals, seen)
 	if p_visuals:
 		_meshes(node, made, fine if bool(made.get("fine", false)) and fine != null else mat, glow, seen)
 		for what: String in AIR:
@@ -523,7 +633,8 @@ static func _meshes(node: Node3D, made: Dictionary, mat: Material, glow: Materia
 		mi.name = "Near" if w == "mesh" else "Far"
 		mi.mesh = m
 		for si in m.get_surface_count():
-			mi.set_surface_override_material(si, glow if m.surface_get_name(si) == "glow" else mat)
+			var named := m.surface_get_name(si)
+			mi.set_surface_override_material(si, glow if named == "glow" else (PoiBody.Water.material() if named == "water" else mat))
 		if bool(made.get("fine", false)):
 			mi.set_instance_shader_parameter(&"tree_like", 2.0)      # nature's own pieces: the woods' material, no crown to cut
 		if w == "mesh":
@@ -588,7 +699,8 @@ func _tend_people(id: String, u: Dictionary, d: float) -> void:
 		var pid := "%s/%s" % [id, String(w["hook"])]
 		var hs: Array = w.get("hours", [6.0, 19.5])
 		var here := d < PEOPLE_M and not PoiSky.gone_in(String(r["kind"]), sky_at(id)) and hour_in(_hour, float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array) \
-				and (not w.has("mark") or bool((made.get("marks", {}) as Dictionary).get(String(w["mark"]), false)))
+				and (not w.has("mark") or bool((made.get("marks", {}) as Dictionary).get(String(w["mark"]), false))) \
+				and int(elsewhere.get(pid, 0)) < Time.get_ticks_msec()
 		if here and not (u["people"] as Array).has(pid):
 			var at := hooks_of(id, String(w["hook"]))
 			if at.is_empty():
@@ -632,7 +744,7 @@ func answer(id: String, choice: String) -> void:
 static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: float, at_work: bool, held := false) -> void:
 	for q: Dictionary in parts:
 		var p: Dictionary = q["p"]
-		var day := hour_in(hour, 6.0, 19.5)
+		var day := hour_in(DayLight.sun_hour(hour), 6.0, 19.5)
 		var when := String(p.get("when", "always"))
 		var on := when == "always" or (when == "day" and day) or (when == "night" and not day) or (when == "work" and at_work)
 		if held and String(p.get("motion", "still")) in ["wind", "turn"]:       # tied down, or frozen in
@@ -670,12 +782,17 @@ func _drop(id: String) -> void:
 	var u: Dictionary = _up[id]
 	for pid: String in u["people"]:
 		_people.drop_person(pid)
+	OwnGround.lift(id)
 	(u["node"] as Node).queue_free()
 	_up.erase(id)
+	if GroundCarpet.sods.erase(id):
+		GroundCarpet.sods_n += 1
 	stats["dropped"] = int(stats["dropped"]) + 1
 
 
 func _exit_tree() -> void:
+	for up: String in _up:
+		OwnGround.lift(up)
 	for id: String in _busy:
 		if not bool((_busy[id] as Dictionary).get("done", false)):
 			WorkerThreadPool.wait_for_task_completion(int((_busy[id] as Dictionary)["task"]))

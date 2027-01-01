@@ -129,6 +129,8 @@ static func read_first(tree: SceneTree, v: LivingValley) -> void:
 
 static func press(tree: SceneTree, v: LivingValley, action_id: StringName) -> void:
 	await read_first(tree, v)
+	if action_id == &"interact" and v.hud != null:
+		v.hud.ask_prompt_now()           # he reads what stands on the screen where he stands now: a press on the words of the spot he has just left is for nobody
 	v._unhandled_input(action_event(action_id, true))
 	await tree.process_frame
 	v._unhandled_input(action_event(action_id, false))

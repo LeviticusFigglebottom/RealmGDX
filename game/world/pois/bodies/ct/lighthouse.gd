@@ -24,13 +24,14 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# the shaft, narrowing as it rises
 	var r0 := 23.0
 	var r1 := 17.0
-	var y := 0
-	while y < hv:
-		var r := lerpf(r0, r1, floorf(float(y) / float(hv) * 4.0) / 3.0)
-		var ye := mini(y + 11, hv - 1)
-		var role := "canvas" if white and (y / 24) % 2 == 1 else "stone"
-		c.ring(role, ci, ck, r, 13.0, c.gy + y, c.gy + ye, sides)
-		y = ye + 1
+	PoiRound.one(c, ci, ck, r0, r1, 13.0, c.gy, c.gy + hv - 1, sides, func() -> void:
+		var y := 0
+		while y < hv:
+			var ye := mini(y + 5, hv - 1)
+			var r := lerpf(r0, r1, (float(y + ye) * 0.5) / float(hv - 1))
+			var role := "canvas" if white and (y / 24) % 2 == 1 else "stone"
+			c.ring(role, ci, ck, r, 13.0, c.gy + y, c.gy + ye, sides)
+			y = ye + 1)
 	c.ring("stone2", ci, ck, r0 + 1.5, 13.0, c.gy, c.gy + 2, sides)
 	c.disc("stone2", ci, ck, 13.5, c.gy, c.gy, 1)
 	# the way in, from the yard
@@ -71,6 +72,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		bell.fill("rope", bell.cx, t - 1, bell.cz, bell.cx, t, bell.cz)
 		bell.cone(PoiCanvas.BRIGHT, bell.cx, bell.cz, t - 5, 5, 3.0, 1.2)
 		bell.fill(PoiCanvas.METAL, bell.cx, t - 7, bell.cz, bell.cx, t - 5, bell.cz)
+		B.at(c, "bell", c.cx + bp.x - 4, c.gy, c.cz + bp.y + 7)      # where a man rings it (the keeper's voice, place_voices.json)
 	Y.about(c, spec, c.rint(1, 4), ["boat", "line", "rack", "woodpile", "boulder", "shed", "butt", "pole", "coop", "bench", "stones", "bed"])
 	c.add_struct(ci - 24, ck - 24, ci + 24, ck + 24, c.gy, c.gy + hv, 0.7)
 
@@ -123,17 +125,18 @@ static func _lamp(c: PoiCanvas, ci: int, ck: int, hv: int, sides: int, spec: Dic
 	# the lamp on the newel
 	c.disc("stone2", ci, ck, 3.4, y, y + 5, 2)
 	c.disc(PoiCanvas.METAL, ci, ck, 4.4, y + 6, y + 6, 1)
-	if B.lived_in(c):
+	if B.lived_in(c) and not PoiBody.did(spec, "mo_dark"):      # (the night its light fails, moments/kinds/lighthouse.gd: no fire, no shutter that turns by itself)
 		c.disc("ember", ci, ck, 3.0, y + 7, y + 7, 1)
 		c.disc("lamp", ci, ck, 3.6, y + 8, y + 13, 1)
 		c.flame(c.at_m(ci, y + 9, ck), 1.5)
 		B.lit(c, c.at_m(ci, y + 11, ck), "candle5", 3.2, 26.0)
 		var sh := B.mover(c, "shutter", c.at_m(ci, y + 20, ck), Vector2(1.2, 1.2), 2.2, {"motion": "turn", "rate": TAU / 14.0, "axis": Vector3.UP, "when": "night"})
 		var t := B.hang_top(sh)
-		sh.fill(PoiCanvas.METAL, sh.cx, t - 1, sh.cz, sh.cx, t, sh.cz)
-		sh.fill(PoiCanvas.METAL, sh.cx - 7, t - 2, sh.cz, sh.cx + 7, t - 2, sh.cz)
-		for s: int in [-7, 7]:
-			sh.fill(PoiCanvas.METAL, sh.cx + s, t - 14, sh.cz - 4, sh.cx + s, t - 2, sh.cz + 4)
+		PoiFine.put(sh, "lantern", sh.at_m(sh.cx, t, sh.cz), Basis.IDENTITY, {"r": 0.84, "h": 1.42})      # the beam leaves it by +z (cloud Y turns the part)
+		# The crank that winds its clockwork, on the lamp's pedestal, turned toward the gap he comes in by: a part of its own.
+		var wind := B.mover(c, "crank", c.at_m(ci, y + 3, ck) + Vector3(0.0, 0.0, 0.56), Vector2(0.6, 0.6), 0.9, {"motion": "still", "axis": Vector3.BACK})
+		PoiFine.put(wind, "crank", wind.at_m(wind.cx, B.hang_top(wind), wind.cz))
+		B.at(c, "stand:crank", ci, y, ck + 10)
 	else:
 		c.disc("ash", ci, ck, 3.0, y + 7, y + 7, 1)
 	B.at(c, "stand:lamp", ci + 18, y, ck)

@@ -148,6 +148,9 @@ func _door(rec: Dictionary, duty: String, again := true) -> Dictionary:
 		await c.D.go_to(biz)
 		await c.D.press(&"interact")
 		await c.D.frames(3)
+		if "evening:counter" in c.D.card_ids():        # from this side the key opens the wares sold at the same door: its row leads in
+			await c.D.click("evening:counter")
+			await c.D.frames(3)
 		if c.tl().card_open() and String(c.tl().last_card.get("title", "")).contains(String(biz["name"])):
 			if not c.tl().is_open_now(c.v, biz):
 				await c.D.click("leave")
@@ -158,8 +161,9 @@ func _door(rec: Dictionary, duty: String, again := true) -> Dictionary:
 			return {"ok": true, "how": String(biz["name"]), "ids": c.D.card_ids(), "biz": biz}
 		if "arrest:resist" in c.D.card_ids():
 			await c.D.click("arrest:resist")
-		elif c.tl().card_open():
+		elif "leave" in c.D.card_ids():            # another house's card: an inn beside it let him a bed, and no key did anything until he put it away
 			await c.D.click("leave")
+			await c.D.frames(20)
 	return {"ok": false, "how": "no card at the door of %s" % biz.get("name", "-"), "saw": "prompt '%s', cards %s" % [c.v.interact_prompt(), str(c.D.card_ids())]}
 
 
@@ -446,6 +450,10 @@ func _homes(rec: Dictionary, full: bool) -> Dictionary:
 		c.tl().pay(c.v, 1000)
 	var bought: bool = await c.D.click("home_buy")
 	await c.pass_to_hour(21.0)
+	for _i in 900:                                   # his house has grown, and its room is known
+		if not LJ._homes_life(c.v).room.frame(c.v, String(h["site"])).is_empty():
+			break
+		await c.D.frames(1)
 	var t0: int = c.tick()
 	var hs := ValleyHomes.of(c.v.session).house(String(h["site"]))
 	var slept: bool = await LJ.at_home(self, c.v, hs, "bed")      # in by his door, and the bed in the room

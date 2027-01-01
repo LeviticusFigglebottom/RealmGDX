@@ -19,6 +19,7 @@
   "see": "Ask for {who}, {where}, by day.",
   "grain_here": "Buy grain at the market and give it at the tithe granary.",
   "grain_notice": "{town} is running out of grain, and asks whoever has any to spare. {way}",
+  "if_late": "If you don't, somebody else will see to it, or nobody will.",
   "grain_line": "Grain for {town}: {way}",
   "take": "I'll see what I can do",
   "take_hint": "It goes in your journal.",

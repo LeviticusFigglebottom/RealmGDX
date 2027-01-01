@@ -63,3 +63,75 @@ New Journey -> The Open World, seed 11, about 10:00.
 - The buying page of one's own shop still sells to its owner at the common price.
 - With the region off only Belorgard's seven businesses and the one frontage can be had.
 - A caravan of one's own is missing everywhere.
+
+## 6. A stall of his own on the square, by the week (30 December, the lead's order for the second month)
+**Why:** the leased shop asks a keeper's friendship and about 112 copper down, a founded one about 400. A newcomer could have neither. Now the same card that lets a frontage ("Rent a frontage to open a business of your own", at the
+town hall, else at the general shop) begins with a stall on the square: two weeks' rent down, then the rent out of the till.
+
+| | Where it stands in `own.json` `pitch` |
+| --- | --- |
+| 12, 18, 28 or 40 a week by the town's wealth, two weeks down (36 in Belorgard) | `rent_by_wealth`, `down_weeks` |
+| general goods, cookshop, tailor, bakery; one stall to a town and owner | `kinds` |
+| sells six tenths of what a shop with a door does; with nobody hired behind it, less than half of that again | `custom_bp`, `staff.none_bp` |
+| the rent missed two weeks running: the place goes to another, and he is told | `late_max` |
+| what a week leaves after rent, wage and levy: 14 to 47 in a village (`test_town_own_trade`) | under an honest day's 75 |
+
+- **In Belorgard** it stands by the market cross, where a founded stall would; **in a place of the country** on a free spot of the square beside those of the long carts, its counter to the middle. His hired hand stands behind it in its hours.
+- All the rest is the owned shop's: prices, hands, the rival, the storeroom (what he carries home from a trading round sells over its counter), thieves, the week's book, F5 and F9.
+- **For PR and MQ, second month:** `TownOwnTrade.pitch_in(rec, sid)` is the stall's business id in a town ("" for none), `TownOwnTrade.pitch_terms(wealth)["down"]` the price the wish waits for, `late` of its entry the weeks the rent is owed.
+- **The guild's side (cloud X):** section 7.
+- **Proof:** `test_w_own_pitch_live` (New Journey, seed 11, by keys: taken, manned, saved, three weeks, given up; in a country place where he is set down; lost by the rent), `test_town_own_trade` (a stall that sells like four shops is planted).
+- **Room:** all 57 places of eighteen countries (six peoples, seeds 1 to 3) have a free spot for it.
+- **To look at (PC):** the stall by the cross and the one on a country square, by day with the hand behind it and at night without; not seen on a card.
+
+## 7. The stall he keeps himself, for a day (the lead, 30 December, 16:50 UTC)
+Whoever lets the frontages (town hall, else general shop) has the row "Stand behind a stall yourself today", from 7 to 16 o'clock, for 2 to 9 coppers by the town's wealth, half as much again on a market day; whoever has the stall by the week (6) pays nothing. The same place, so nothing on the square moves.
+
+| | |
+| --- | --- |
+| Laying out | up to four goods from the pack, twelve of each, and a price: a little under the stalls, theirs, or over. The card says what the stalls ask and would pay him, and what they asked for in vain the last time he stood here |
+| The day | 1.3 people an hour, a third more on a market day, spread over what is left of the day. They come for what the place lacks. What they say tells whether they are keen, doubtful or cool, and that is what they will really give. Hold, come down, take their offer, let them go; talkers, cooks and builders stay for one word more |
+| Between | a hand under the cloth (a grown one or a child's), the neighbour (undercut, they come over; else they ask him to mind their table and says what is wanted here), the market's warden (weights; in hunger or a siege the just price of bread and meat; stolen goods), rain when it rains |
+| Evening | the count: sold, what the stalls would have given for the same, rent, fines, what went without coin, what was asked for in vain |
+| Goods | stay in the pack until they are sold: a load, a fight or a fire in the middle of the day costs the day and nothing else. Twelve metres off for a second and a half, and it is packed up |
+| The town | each piece sold makes the next cheaper at its stalls too (`sold_aside`); yesterday's customers do not come (half the next day, three quarters the day after); what he took over the stalls' price counts against the week the town has for his shops (`trade.town_cap`) |
+
+**What it pays** (`test_stall_day`, 240 days each, rent and fines taken off, over selling the same load to the stalls):
+
+| How he stands there | the load | a day | best |
+| --- | --- | --- | --- |
+| reads the people | what the place lacks | **43** | 66 |
+| always holds his price | the same | 36 | 66 |
+| always a little under the stalls | the same | 39 | 66 |
+| over the stalls, and holds | the same | 26 | 66 |
+| takes every offer | the same | 18 | 66 |
+| reads the people | what the place makes itself | 24 | 66 |
+| reads the people | the same in a rich town on market day | 56 | 67 |
+| buys at the stalls there and sells beside them | | -10 | 17 |
+
+**Over the six peoples' starts** (`test_w_stall_pays`: the game's own boards, the home and every near place, twenty days each, who reads the people): 48 to 54 a day on the mean with what the place lacks, 39 with what it makes itself (31 December, on batch 11's country), 67 at the best, of 1000 days. Seven days running in one town come to the 240 it spends with him, and leave nothing for his shops there.
+
+- **Files:** `game/world/townlife/stall_day.gd` (the rules, pure), `parts/town_stand.gd` (place, cards, purse and pack), `parts/stall_comers.gd` (the bodies), `data/themes/fantasy/towns/stand.json` (numbers and words). Saved: `parts.stand`, `docs/SAVES.md`.
+- **What one sees:** beside the table stands a prop for each good that still lies there. Three people at a time: one at the table, one behind, one on the way; they set out out of his sight, are of different trades, and walk off when they are served. Whoever has the stall by the week finds it without the hired hand that day.
+- **Looked at by software** (640 x 360, llvmpipe / NOT GPU-verified; `game/tests/w_travel/shot_w_stall_day.gd`): the cards, the table, the people before it. Two faults only the picture showed, both cured: the card swallows what stands in square brackets, so he could not read which good was wanted; a wine jug for finery stood as tall as a man. The basket that took its place was one of loaves, the iron a crate of cabbages, and the sack of grain stood to its middle in the paving: since 31 December each good has a thing of its own (`grain_sack`, `cloth_bolts`, `iron_bars`, `tool_box`, `finery_box`; sheet `goods_stall` of `tools/ai_props`).
+- **For the PC, to photograph:** ten in the morning, Belorgard, by the market cross with three goods laid out: from behind him, and from the fountain; the same on a country square; a customer walking off; rain with the goods covered (while it rains a cloth lies over what rain would spoil, `goods_cover`, if he has covered it).
+- **Proof:** `test_stall_day` (the rules, planted), `test_w_stall_pays` (six peoples), `test_w_stall_day_live` (15 rows by keys: New Journey, seed 11, F5 and F9 in the middle of the day; HARNESS: days passed by the clock, cloth given for the second day, set down in the country town, the stolen pieces and the warden's coming).
+- **Seen again by software, 31 December** (`docs/cloud/w/pics/stall_day_llvmpipe.jpg`, llvmpipe / NOT GPU-verified; the last picture with the rain and the cloths): the goods can be told apart, three lie under a cloth, the iron does not. **Open:** somebody with twelve coppers on them may bargain for a piece of ninety; it reads oddly.
+- **By mouse alone:** `test_w_stall_mouse_live` (31 December): from the reeve's card to the count, every row brought into view and pressed by real mouse events, planted. That the pointer comes free on a card at all is lane T's cure (`cloud-t-p4`).
+- **Not in it:** single crafted pieces; animals; two players at one table.
+
+## 8. The stall in the guild's eyes (cloud X, 30 December)
+The square is all the guilds': in a town with a guildhall (Belorgard has none) the rent of the place
+goes by how he stands with them (one that struck him off comes first, then one whose roll he is on) and by what the realm's trade law says (its own words: "only guildsmen may sell in the square", "anyone may set up a stall"):
+
+| He is | No trade law | The charter stands | The open market stands |
+| --- | --- | --- | --- |
+| on the roll | a fifth less | a fifth less | plain |
+| on no roll | plain, and the row says what a member pays | half as much again: the warden looks at the pigeons | plain |
+| struck off | half as much again | half as much again | plain |
+
+- **It goes by how he stands today:** joining, a year on the roll that ends, a theft from a stall of a guild's goods, a new law of the realm each move the rent from the next day on. He is told once, with the old rent and the new, and it stands in his journal.
+- The guildhall's card names his stall and what it pays, when the guild has a say in it.
+- **Nobody is shut out of the square.** The charter's words would allow it; a newcomer's first stall would be gone with the next ruler, so it costs him instead.
+- Numbers and words: the `guild` object of `guildhall.json` (`pitch_less_bp`, `pitch_more_bp`, `pitch_*`). The entry keeps `guild` (docs/SAVES.md); an older stall is told at its first day.
+- **Proof:** `game/tests/life/test_guild_stall_live.gd`.

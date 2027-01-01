@@ -1,0 +1,77 @@
+{
+ "doc": "The stilt village: the roll. `names` stand on the carved post; within hours, in the hall, each is called (call_s apart) and answered from a hut (`answers`), and one of them otherwise (`odd_answer`, the tale's; `silent` 1: with no sound). He leaves it when he goes farther than hears_m. Then he names one. Two answers to what he has found: tell, hush.",
+ "hours": [18.5, 5.5], "names": ["Osk", "Wenna", "Little Tam", "Hob the Net", "Merrin", "Old Sib", "Joss"], "call_s": 3.4, "hears_m": 9.0, "silent": 1,
+ "cues": {"answer": "pl_far_knock_1", "boards": "tree_creaks_2"},
+ "answers": ["\"{name}!\" A knock on wood, to the left, and a cough that belongs to it.", "\"{name}!\" \"Here,\" says somebody, with a mouth full.", "\"{name}!\" Quick feet on boards, that stop. \"Here!\"", "\"{name}!\" A net is put down. \"Here, and wet.\"", "\"{name}!\" \"Here,\" like somebody who has said it every evening of a long life.", "\"{name}!\" \"I can hear you, you needn't shout.\"", "\"{name}!\" A door. \"Here. Is it eels again?\""],
+ "said": "People say that they called the roll there every evening, because of the water, and that on one evening it did not come out.",
+ "words": {
+  "names": "Read the names on the post", "call": "Call the names, one after the other", "say": "Say which of them it was",
+  "post_title": "Every evening, before the ladders are drawn up",
+  "post_text": "{names}. The letters are worn, not by weather but by a finger, which has gone down them every evening from top to bottom. Under the last there is a line, and under the line: \"In the hall, and wait for each.\"",
+  "by_day": "You call. A heron gets up. By day they are all out on the water; one calls them when it gets dark.",
+  "left": "Behind you somebody has begun to answer, and stops, since nobody is there to hear it.",
+  "roll_done": "That was the last. It is quiet under the roof, as in a room where everybody looks at you. They want to know whether it came out.",
+  "which_title": "It did not come out", "which": "Six of them were as they should be. One was not. They are waiting for the name.",
+  "not_that": "\"No,\" says somebody, quite close. \"I'm *here*.\" All round the boards creak. They would like you to do it again, and to listen.",
+  "odd_answer": "\"{name}!\" Water, under the floor.",
+  "odd_title": "{name}",
+  "odd_text": "\"{name},\" you say, and it goes from hut to hut, over the water, and comes back. So that was it. They had thought it was the water that took them all that night, and that one of them lay somewhere by himself, unfound. But there is an old net-maker in the next town of that name, who has never been seen to go near a boat, and who gets up every evening at the same hour, and goes to the door, and says nothing.",
+  "tell": "\"Alive. Got out, and has never dared to say so.\"", "hush": "\"Called away. I shall see that it is answered.\""
+ },
+ "ends": [
+  {"id": "tell", "title": "Alive",
+   "text": "At first there is no sound at all. Then somebody hits a table with the flat of his hand, and somebody laughs, and there is a stamping in all the six huts so that the whole village sways on its legs. \"I *said* so,\" says the one with his mouth full. \"Didn't I say so? Who had the small boat?\" It goes on half the night. They were not grieved, it seems, about being drowned. It was only that it would not come out.",
+   "win": {"item": "roll_finger", "count": 1, "boon": "quiet_dead", "boon_days": 7},
+   "after": "Beside the post with the names stands another, with a single line on it. A light burns in the hall. When it is dark one hears six, and they sound pleased.",
+   "heard": "The old net-maker went out in a boat last night! In a *boat*! To the stilts. I watched from the bank. I heard a voice call the names, and then, very small, \"Here.\" I've not got over it."},
+  {"id": "hush", "title": "Answered",
+   "text": "They think about it. \"Called away,\" says the old one. \"Well. One might have been told.\" But the boards stop creaking. You go to the next town and find a door, and an old hand with twine round it, and say what they asked you to say, that there is no hurry, and that somebody has kept the place by the stove. You get no answer. But at dusk, when you have gone past the last house, somebody behind you says \"Here\", quite softly, as one tries whether a key still fits.",
+   "win": {"item": "net_needle", "count": 1, "boon": "humble_heart", "boon_days": 7},
+   "after": "Beside the post with the names stands another, with a single line on it. The roll is called there still. It takes a little longer than it need, at one place.",
+   "heard": "The old net-maker says \"here\" now. Every evening, at the door, to nobody. My children have begun to answer. \"Here!\" \"Here!\" All down the lane. It's rather nice."}
+ ],
+ "tales": [
+  {},
+  {"silent": 0,
+   "said": "People say that they called the roll there every evening, because of the water, and that on one evening there was one too many.",
+   "words": {
+    "odd_answer": "\"{name}!\" \"Here,\" says somebody. And from the other side, in the same breath, somebody says, \"Here.\"",
+    "which": "Six of them were as they should be. One of them was there twice. They are waiting for the name.",
+    "odd_text": "\"{name},\" you say. There is a silence with a great deal in it. \"I never liked to mention it,\" says one of the two. \"I came up out of the water that winter, and I was cold, and there was a place laid, and somebody just then called a name. So I said it.\" \"I was in the *privy*,\" says the other. It seems that they have shared a bowl, a bed and a wife for a hundred and sixty years, and that each of them believed that it was only he who had noticed.",
+    "tell": "\"Then you want a name of your own.\"", "hush": "\"I counted seven. I must have heard an echo.\""},
+   "ends": {
+    "tell": {"title": "A name of your own",
+     "text": "They all help. It takes until the moon is up. \"Eel\" is thought of, and \"Late\", and somebody small calls out \"Twice!\" and is told to go to bed. In the end you cut it yourself, on a post of its own, and wait, and call it for the first time. It is quiet, and then comes a sound out of the water under the hall as if somebody had taken a very deep breath, after a long time. \"*Here*,\" it says. There has never been so much in one word.",
+     "win": {"item": "roll_finger", "count": 1, "boon": "small_wish", "boon_days": 7},
+     "after": "Beside the post with the seven names stands another, with the eighth. A light burns in the hall. It is always the eighth who answers loudest.",
+     "heard": "There are eight on the roll out there now. My grandfather had it by heart, seven, he used to say it to us in bed. I've told my own the new one. They want to know what sort of a fellow he is. Wet, I said."},
+    "hush": {"title": "An echo",
+     "text": "\"An echo,\" says the hall, relieved, from every side. \"There's a deal of echo, over water.\" As you go down the ramp somebody walks beside you for a while, on the left, and somebody on the right, and neither sees the other, and each presses something into your hand. It is the same half of a biscuit. Together it makes a whole one.",
+     "win": {"item": "two_half_biscuits", "count": 1, "boon": "humble_heart", "boon_days": 7},
+     "after": "Beside the post with the seven names stands another, with a single line on it, and nobody will say what it is for. There is a deal of echo there, over water.",
+     "heard": "I've been out there at dusk, and I'll tell you something, one of them's got an echo and the others haven't. I said so to my wife. She said, \"And what business is that of yours?\""}}},
+  {"silent": 0,
+   "said": "People say that they called the roll there every evening, because of the water, and that one of them always answered as if he had known.",
+   "words": {
+    "odd_answer": "\"Here.\" Only then do you see that you had not said it yet. \"{name}.\"",
+    "which": "Six of them were as they should be. One of them answered before you had called. They are waiting for the name.",
+    "odd_text": "\"{name},\" you say. Somebody sighs. \"It has always been like that with me,\" says the voice. \"I hear it a little before. I heard the water, too. I lay there and heard it, a whole evening before, and thought, you'll only frighten the children. And then I thought, I'll say it at the roll. And it came at supper.\" None of the others says anything. One hears that this is the first that they have heard of it.",
+    "tell": "\"Say it now. They have time.\"", "hush": "\"Nobody would have believed you.\""},
+   "ends": {
+    "tell": {"title": "They have time",
+     "text": "So it is said, all of it, from the beginning, how the reeds stood, how the dog would not lie down. It is a long time before anyone speaks. \"I'd have laughed at you,\" says the one with the net then. \"I'd have said, drink something.\" \"Yes,\" says the voice. \"I heard that, too.\" And at that the old one starts to laugh, and it goes from hut to hut, and somebody says \"Budge up,\" and somewhere seven people sit down closer to one another than they have sat for a long time.",
+     "win": {"item": "roll_finger", "count": 1, "boon": "storm_sense", "boon_days": 7},
+     "after": "Beside the post with the seven names stands another, with a line on it at the height the water came to. A light burns in the hall. Fishers row by there and listen: if somebody says \"Here\" before they have asked, they turn back.",
+     "heard": "We were rowing out past the stilts, and there's a voice says \"No.\" Just that. My brother says, no what? And then we heard the wind. We'd not have got back. I've left them a loaf."},
+    "hush": {"title": "Nobody would have",
+     "text": "\"No,\" says the voice, after a while. \"Perhaps not.\" It does not sound comforted. It sounds like somebody who has been handed a blanket that is too short. When you are down on the bank it speaks once more, very close to your ear. \"Take the upper road tomorrow,\" it says. You take the upper road. Nothing at all happens on it. You never learn what there was on the lower.",
+     "win": {"item": "net_needle", "count": 1, "boon": "safe_passage", "boon_days": 7},
+     "after": "Beside the post with the seven names stands another, with a line on it at the height the water came to. One of the seven still answers a little early. The others have stopped remarking on it.",
+     "heard": "The lower road's gone! Slid clean into the marsh, this morning, with the bridge. And nobody on it. Somebody'd been round the houses before light, knocking. No, nobody saw who. It was all wet on the step."}}}
+ ],
+ "items": {
+  "roll_finger": {"name": "a wooden finger for reading names", "desc": "It went down seven names every evening. The tip is as smooth as a tooth.", "value": 12},
+  "net_needle": {"name": "a net-maker's needle", "desc": "Bone. It has mended more nets than there are fish, by somebody who would not go near a boat.", "value": 9},
+  "two_half_biscuits": {"name": "two halves of one biscuit", "desc": "From two people who do not know of each other. It fits, all but a crumb.", "value": 3}
+ }
+}

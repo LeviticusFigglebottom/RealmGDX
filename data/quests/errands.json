@@ -2,6 +2,7 @@
  "format": "realm-errands/1",
  "schema_version": 1,
  "doc": "Errands: small authored quests (ValleyErrands, docs/MODDING.md). Two kinds of row. A data pack's row is posted on the settlement's notice board: id, title, offer, objective, done_line (the pack's own words), days (the clock shown on the board), settlement (optional valley hamlet key, default the arrival town), goal {good, count} (a market good the player brings to the board), reward {pay (money), hoard (a monsters/loot.json hoard id, rolled into the player's inventory), spell (a magic/spells.json id the player learns)}. The game's own rows are asked by a resident in talk (docs/cloud/mq/GENERATED.md): giver (a resident's key), theme (only under this theme), hook (what the giver says first), reply (his answer to it, the row that asks for more; else words.what), ask, objective, days (until it is too late), step (optional: at, label, says, objective: somebody to ask first), ways (two ways to end it: id, at (whom he tells), label, says, did (the journal), pay or cost, deed {kind, to}: a ValleyDeeds kind towards a resident, after {who, days, text, pay, good}: what comes of it days later, naming what he did). {resident_key} is that resident's name.",
+ "rules": {"newcomer_days": 2, "first_minutes": 10},
  "words": {
   "what": "What is it?",
   "take": "I'll do it.",
@@ -11,6 +12,7 @@
   "poor": "You have not the money for that.",
   "asleep": "This came with a mod that is off now. It waits, and goes on when the mod is on again.",
   "sends": "{who} sends you word. {text}",
+  "if_late": "Left too long, somebody else will see to it.",
   "late": "You left it too long, and somebody else saw to it.",
   "dead": "{who} is dead, and nobody else can settle it.",
   "dead_by_him": "{who} is dead by your hand. There is nothing left to settle.",

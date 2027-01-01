@@ -878,6 +878,16 @@ static func _inside_of(meta: Dictionary, off2: Vector3, out2: Dictionary) -> voi
 		# Prefab space: the doorway's centre line on the sill, at the outer face of the front wall plane.
 		out2["front_door"] = {"at": Vector3(float(fd[0]), float(fd[1]), float(fd[2]) + 1.0) * S + off2,
 			"w": float(fd[3]) * S, "h": float(fd[4]) * S}
+	if meta.has("uses") and meta.has("front_door"):
+		# Prefab space: what a town house is lived in by (hearth, beds, stairs), each at the middle of the cells it is used from, at the
+		# door's height (lane N: a house he buys there, CountryRoom).
+		var uses: Array = []
+		for u: Array in meta["uses"]:
+			var mid := Vector2.ZERO
+			for q: Array in u[1]:
+				mid += Vector2(float(q[0]), float(q[1])) / float((u[1] as Array).size())
+			uses.append({"kind": String(u[0]), "pos": Vector3(mid.x + 0.5, float((meta["front_door"] as Array)[1]), mid.y + 0.5) * S + off2})
+		out2["uses"] = uses
 	if meta.has("looks"):
 		# Prefab space: where a body stands to look at each piece of a named house (ValleyWorld.home_inside).
 		var looks: Array = []

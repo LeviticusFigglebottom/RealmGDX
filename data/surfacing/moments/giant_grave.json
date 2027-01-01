@@ -1,0 +1,51 @@
+{
+ "doc": "He counts: something knocks under the great stone and waits. rounds: [[how often it knocks, how often it wants]]; gaps_s: the time between its knocks, one row for all or one number for each knock (a tune). wait_s: silence after his last knock that ends his answer. beg_s: it knocks again when nobody answers.",
+ "rounds": [[1, 2], [3, 4], [2, 3], [5, 6]], "knock_s": 0.62, "wait_s": 1.7, "beg_s": 9.0,
+ "said": "People say that one can hear him, if one lays an ear to the great stone. They say that he is bored.",
+ "words": {
+  "ear": "Lay your ear to the great stone", "knock": "Knock", "listen": "Listen again",
+  "begin": "Stone, and behind it more stone. Then, from very far down: a knock.",
+  "right": "It is quiet. Then it comes again, at once, and closer. It is delighted.",
+  "right2": "Something down there draws in its breath, and holds it.",
+  "wrong": "A sigh goes through the hill like wind through a barn. Then it begins again from the beginning, slowly, as one does for a child.",
+  "hint": "One. And it waits. It wants to hear what comes after."
+ },
+ "ends": [
+  {"id": "counted", "title": "Twelve feet of him turn over",
+   "text": "At your last knock there is no answer. Then the whole hill moves, from your left hand to your right: he turns over, as one turns over when somebody has at last come and it is all right. Stones roll. When it is still, a second knuckle has come up through the stones, at the other end.",
+   "win": {"item": "giant_marble", "count": 1, "boon": "deep_roots", "boon_days": 4},
+   "after": "He lies on his other side now, with a hand out at either end, and nobody knocks.",
+   "heard": "The giant has turned over! It was my uncle who saw it. Hundreds of years on his left side, and now he's on his right. My uncle has gone to lie down as well."}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that he had a brother, and that they had a knock between them, and that the brother lies nobody knows where.",
+   "rounds": [[2, 2], [1, 1], [4, 4], [3, 3]],
+   "words": {
+    "begin": "Stone, and behind it more stone. Then, from very far down, twice: as one knocks at a door behind which somebody is, one hopes.",
+    "hint": "Twice. And it waits. It wants to hear its own knock again.",
+    "wrong": "Nothing, for a long time. Then it knocks again as at first, more softly. It is used to that."},
+   "ends": {"counted": {"title": "Brother",
+    "text": "It does not knock again. It hums, so low that the pebbles walk. You had the right knock, and so you are the right one, and for as long as it hums you know what it is to have been waited for. When it stops there lies by your knee, pushed up through the stones like a mole's work, a ring as wide as a bracelet.",
+    "win": {"item": "giant_ring", "count": 1, "boon": "deep_roots", "boon_days": 4},
+    "after": "He hums, some evenings. One must stand on the stones with bare feet to hear it.",
+    "heard": "My pails have rings in them, in the evening, on the water, and it comes from over there. Did you say something to him?"}}},
+  {"said": "People say that it is a tune, what one hears there, and that it stops before the end. A fiddler went there once to finish it. He plays the drum now.",
+   "rounds": [[5, 2], [5, 2], [5, 2]],
+   "gaps_s": [0.55, 0.3, 0.3, 0.55, 0.0],
+   "words": {
+    "begin": "Stone, and behind it more stone. Then a knock, and four more after it, long, short-short, long, long; and you know it. Everybody knows it. It is the one that wants two more.",
+    "hint": "Long, short-short, long, long. And it waits, as one waits with a foot in the air.",
+    "right": "Two! It comes again at once, the same, faster, before you have your hand down.",
+    "wrong": "There is a pause down there that one can only call pained."},
+   "ends": {"counted": {"title": "The end of the tune",
+    "text": "Two knocks. And from the deep, from someone who has been waiting for them since before there were kings, comes a laugh. It throws you on your back. Rooks go up as far off as the next town. When you sit up you have his whole joke in your bones, and it is a good one.",
+    "win": {"item": "giant_marble", "count": 1, "boon": "warm_bones", "boon_days": 5},
+    "after": "Now and then, at no hour in particular, the stones shake a little. He has thought of it again.",
+    "heard": "We heard someone laugh, and our dog went under the bed, and he is a big dog. My wife says that it did her good, all the same."}}}
+ ],
+ "items": {
+  "giant_marble": {"name": "a giant's marble", "desc": "A ball of green stone as big as a head of cabbage, worn by a thumb.", "value": 18},
+  "giant_ring": {"name": "a giant's ring", "desc": "Bronze, and wide enough for your arm. Inside is scratched a mark, twice.", "value": 22}
+ }
+}

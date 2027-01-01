@@ -57,6 +57,38 @@ static func resting_first(lv: Node, slot: int, e: Dictionary) -> bool:
 	return l != null and l.rests(slot) and String(e.get("quest_id", "")) == l.entry_id(slot) and not e.has(BY_HAND)
 
 
+static var planted_any_row := false        # tests: as it was, whatever lane added its row last stood first
+
+
+## The rows of a talk with what he came for on top (QA AUDIT_14, point 7): those of the quest the goal line speaks of, marked "sent". The
+## others keep their order. Every talk ends its rows with this, so that no kind of quest needs a rule of its own.
+static func sent_first(lv: Node, slot: int, menu: Array) -> Array:
+	if menu.is_empty() or lv == null or planted_any_row:
+		return menu
+	var keys := row_keys(String(tracked(lv, slot).get("quest_id", "")))
+	var his: Array = []
+	var rest: Array = []
+	for r: Dictionary in menu:
+		var id := String(r.get("id", "")) + ":"
+		if keys.any(func(k: String) -> bool: return id.begins_with(k)):
+			r["sent"] = true
+			his.append(r)
+		else:
+			r.erase("sent")
+			rest.append(r)
+	return his + rest
+
+
+## With what the ids of the rows begin that belong to the quest `qid`.
+static func row_keys(qid: String) -> Array[String]:
+	if qid.begins_with(HamletBook.QUEST):
+		var h := qid.trim_prefix(HamletBook.QUEST)
+		return [ValleyHamlets.DO + h + ":", ValleyHamlets.ASK + h + ":", ValleyHamlets.ERRAND + h + ":"]
+	if ValleyErrands.is_errand_quest(qid):
+		return [ValleyErrandTalk.PREFIX + "say:" + qid.trim_prefix(ValleyErrands.ERRAND_PREFIX) + ":", "hook:turn_in:"]
+	return []
+
+
 static func _flat2(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
@@ -85,7 +117,7 @@ static func given(lv: Node, slot: int, resting := false) -> Dictionary:
 		var g := TownDuty.goal(tl, lv, resting)
 		if g != "":
 			return {"line": g, "key": "given:duty", "pos": TownDuty.goal_pos(lv)}
-	if resting or by_hand(lv, slot) or String(tracked(lv, slot).get("quest_kind", "")) == LineT.QUEST_KIND:
+	if resting or by_hand(lv, slot) or String(tracked(lv, slot).get("quest_kind", "")) in [LineT.QUEST_KIND, WaysBook.KIND]:      # (what he has just said yes to)
 		return {}
 	var k := TownKin.goal(lv)
 	return {"line": k, "key": "given:kin", "pos": TownKin.goal_pos(lv)} if k != "" else {}
@@ -95,6 +127,9 @@ static func goal(lv: Node, slot: int) -> Dictionary:
 	var e := tracked(lv, slot)
 	var w: Variant = lv.get(&"world")
 	var hero: Variant = lv.get(&"player_actor")
+	var beside := WordGiven.cart(lv) if ValleyStories.due_quest(lv, slot) == "" else {}      # cloud W: the line speaks of the cart he walks beside
+	if not beside.is_empty() and is_instance_valid(w) and is_instance_valid(hero):
+		return _from_here(w as ValleyWorld, hero as Node3D, {"key": "word:beside", "title": "", "pos": beside["pos"], "person": false, "tall": 0.0, "way": ""})
 	if is_instance_valid(w) and is_instance_valid(hero):
 		var word := given(lv, slot)
 		if word.is_empty() and e.is_empty():

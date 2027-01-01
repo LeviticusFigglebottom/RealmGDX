@@ -39,9 +39,9 @@
   "fishing": {
     "cast_min": 20, "cast_stamina": 6, "water_body": "river",
     "bite_by_hour": [[0, 5, 0.45], [5, 9, 1.0], [9, 11, 0.8], [11, 15, 0.5], [15, 18, 0.8], [18, 21, 1.0], [21, 24, 0.45]],
-    "stock_max": 5, "regen_per_day": 2, "thin_below": 2,
+    "stock_max": 7, "regen_per_day": 4, "thin_below": 2,
     "good": "meat_fish", "spoil_days": 2.0, "salted_spoil_days": 12.0, "ambient_c": 15.0,
-    "doc": "A cast is FarmingFishingSim.cast_fishing (river table, seasons) gated by the hour (bite_by_hour: dawn and dusk bite best) and by the pool's own stock: every fish landed takes one; under thin_below fewer bite; at 0 nothing does until it has had a day or more. Landed fish are Meat & Fish stacks in the ItemLedger marked with the tick they were caught (the creel); their freshness is ItemLedger.compute_item_freshness over spoil_days (salted_spoil_days once salted) at ambient_c; the oldest are sold first, and a stack that has spoilt is thrown out at the day's turn."
+    "doc": "Four fish a day are some four hours at the water: at a fair price they feed a man and leave a little (test_n_week_e2e), where meat is dear market.want_goods keeps them from printing money. A cast is FarmingFishingSim.cast_fishing (river table, seasons) gated by the hour (bite_by_hour: dawn and dusk bite best) and by the pool's own stock: every fish landed takes one; under thin_below fewer bite; at 0 nothing does until it has had a day or more. Landed fish are Meat & Fish stacks in the ItemLedger marked with the tick they were caught (the creel); their freshness is ItemLedger.compute_item_freshness over spoil_days (salted_spoil_days once salted) at ambient_c; the oldest are sold first, and a stack that has spoilt is thrown out at the day's turn."
   },
   "pond": {"stock_max": 3, "regen_per_day": 1, "doc": "The millpond's fish: fewer than the race's, and larger."},
   "angling": {
@@ -53,21 +53,42 @@
     "doc": "A shift at the face: stone (1-2) and sometimes a lump of iron ore, while the face's loose stock lasts; it is worked back over the days. Six blocks a day are four or five hours at the face: at a fair price they feed a man and leave a little (test_n_week_e2e); where stone is dear, market.want_goods keeps them from printing money."
   },
   "hunt": {
-    "hunt_min": 120, "hunt_stamina": 35, "stock_max": 3, "regen_per_day": 1, "hit_chance": 0.55, "meat": [1, 2],
-    "night_mult": 0.5, "doc": "Two hours in the wood with a bow: a deer brings 1-2 of meat while the wood has game; every kill takes one, and the wood gets one back a day."
+    "hunt_min": 120, "hunt_stamina": 35, "stock_max": 3, "regen_per_day": 1, "hit_chance": 0.55, "meat": [3, 4],
+    "night_mult": 0.5, "doc": "Two hours in the wood with a bow: a deer brings 3-4 of meat (one carcass is more than one trout, and at a fair price a deer a day feeds a man) while the wood has game; every kill takes one, and the wood gets one back a day."
   },
   "stalk": {
     "unseen_mult": 2.0, "wary_mult": 1.3, "bleed_s": 24.0, "bleed_hp_s": 1.4, "noise_m": 14.0, "reach_m": 2.4, "gone_days": 24, "parts_per_measure": 3,
     "beasts": {
-      "deer": {"name": "deer", "model": "deer", "hp": 36, "r": 0.42, "tall": 1.25, "meat": [6, 9], "hide": 1, "dress_min": 40, "game": true},
-      "boar": {"name": "boar", "model": "boar", "hp": 52, "r": 0.42, "tall": 0.85, "meat": [6, 9], "hide": 1, "dress_min": 40, "game": true},
+      "deer": {"name": "deer", "model": "deer", "hp": 36, "r": 0.42, "tall": 1.25, "meat": [9, 12], "hide": 1, "dress_min": 40, "game": true},
+      "boar": {"name": "boar", "model": "boar", "hp": 52, "r": 0.42, "tall": 0.85, "meat": [9, 12], "hide": 1, "dress_min": 40, "game": true},
       "rabbit": {"name": "rabbit", "model": "rabbit", "hp": 5, "r": 0.24, "tall": 0.4, "meat": [1, 1], "dress_min": 10, "game": false}
     },
     "doc": "Hunting the valley's own beasts (ValleyHunt; the beasts and how they take fright are data/ai/wildlife.json). hp against a shot's damage (an arrow about 22), times unseen_mult while the beast grazes, wary_mult while it only has its head up. A beast that is hurt runs, loses bleed_hp_s a second for bleed_s seconds and falls where its flight ends. meat: parts by the beast, parts_per_measure to one of the market's measures; the rest is kept. gone_days: so long the herd is short of it. game: it comes off the hunting ground's stock too."
   },
+  "home_pen": {
+    "doc": "The pen by his own homestead (game/scenes/valley/n/home_pen.gd): a second pen by the rules of `pen` below. offset: metres from the middle of the plot, by its own axes. rails: [model, x, z, quarter turns]. The danger's odds are valley_hands.json's (outlaws_chance, raid_chance).",
+    "timber": 2, "build_min": 90, "drive_min": 45, "offset": [9.0, 1.0], "reach_m": 2.4,
+    "rails": [["hitching_rail", 0.0, -2.4, 0], ["hitching_rail", 2.4, 0.0, 1], ["hitching_rail", -2.4, 0.0, 1], ["pail", 0.5, 0.2, 0]],
+    "words": {
+      "label": "Your own pen", "label_site": "A level spot by your house",
+      "prompt_own": "Tend your animals", "prompt_empty": "Look over your empty pen", "prompt_site": "Put up a pen",
+      "doc": "Your hens and goats, behind your own rails.", "doc_site": "There is room here for a pen. Rails and posts, a trough, and an afternoon's hammering.",
+      "empty": "The pen is empty. Buy a hen or a goat at the farm, and have them driven over from there.",
+      "warned": "Somebody has been standing about here in the night: there are boot marks by the rails, and none of them are yours. The farm's pen is watched.",
+      "build": "Put up a pen ({n} timber)", "build_hint": "Then your animals can live here", "build_short": "It takes {n} timber",
+      "built": "The last rail goes in. It leans a little, but a goat would have to want it badly.",
+      "drive_home": "Drive your animals home to your own pen", "drive_farm": "Drive your animals back to the farm", "drive_farm_hint": "The farmer's folk keep watch there",
+      "driven_home": "The hens go in a basket and the goats on a string. By the last bend the goats are leading.",
+      "driven_farm": "You bring them back to the farm. The farmer counts them over the gate, twice.",
+      "most": "You have as many as one pair of hands can tend.",
+      "news_outlaws": "Men from the crag were seen by your pen. They may come for your animals tomorrow.",
+      "news_host": "Armed men are about the town, and they are hungry. Your animals are not safe in your pen.",
+      "news_goat": "They came in the night. A goat is gone from your pen.", "news_hen": "They came in the night. A hen is gone from your pen."
+    }
+  },
   "pen": {
     "hen_cp": 15, "goat_cp": 60, "max_hens": 4, "max_goats": 2, "feed_grain": 1, "fodder_cp": 3, "keep_days": 3,
-    "egg_per_hen": 1, "milk_per_goat": 1, "per_measure": 4, "good": "meat_fish", "feed_min": 15, "collect_min": 15,
+    "egg_per_hen": 1, "milk_per_goat": 1, "per_measure": 3, "good": "meat_fish", "feed_min": 15, "collect_min": 15,
     "doc": "Fed animals give eggs (hens) and milk (goats) every day, kept for you up to keep_days; unfed, they give nothing. A day's feed is one measure of grain from your goods, or fodder bought from the farmer. Eggs and milk go to market as the market's food from animals (Meat & Fish): `per_measure` eggs or pails fill one of the market's measures; what does not fill one waits at the pen. The yields of every place are tuned by test_n_week_e2e: a trade worked alone for a week, at the default journey's dear prices, brings at most about 110 a day."
   },
   "eat": {
@@ -87,7 +108,7 @@
     "dearth_max_bp_by_good": {"luxury": 6000, "tools_weapons": 6000,
       "grain": 10000, "meat_fish": 6000},
     "day_stock_goods": ["grain"],
-    "want_goods": ["stone"],
+    "want_goods": ["stone", "meat_fish"],
     "short_at_bp": 15000,
     "short_glut_step_bp": 1500,
     "short_glut_max_bp": 8000,
@@ -228,7 +249,7 @@
     "hunt_need_bow": "The warden sells a bow to anyone who will hunt with care.",
     "hunt_none": "You stalk the wood for two hours. The deer are always one thicket ahead.",
     "hunt_out": "The wood is quiet. The deer have moved off; leave it be a while.",
-    "pen_empty": "The pen holds the farm's goats. The farmer will sell you a hen or a goat to keep here.",
+    "pen_empty": "The pen holds the farm's goats. The farmer will sell you a hen or a goat to keep here. Hens pay for your supper, she says, and not for your bed.",
     "tired": "You are too winded for that. Catch your breath first.",
     "keeper_gone": "%s has gone home; come back after %s.",
     "keeper_gone_hint": "%s is back at %s",

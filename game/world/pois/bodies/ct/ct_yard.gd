@@ -5,6 +5,7 @@ extends RefCounted
 ## at, along the `way` into a room, to where people stand). So two places of a kind differ in what one meets there and on which side.
 ## Call it last, when the hooks are known. Voxels; `turn` lays a thing along x or along z.
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
 ## name -> half extents [a, b] in voxels
 const FOOT := {"woodpile": [11, 5], "well": [9, 8], "hayrick": [9, 9], "rack": [11, 4], "hives": [13, 5], "line": [17, 3], "grindstone": [6, 5],
@@ -172,10 +173,9 @@ static func _draw(c: PoiCanvas, what: String, x: int, z: int, t: bool, spec: Dic
 				_b(c, "roof", x, z, t, -8, 10 + l2 / 2, -6 + l2, 8, 11 + l2 / 2, 6 - l2)
 			_b(c, "dark", x, z, t, -1, 4, 5, 2, 7, 5)
 		"boulder":
-			B.lump(c, "rubble", Vector3(x, c.rint(0, 3), z), Vector3(c.rrange(4, 8), c.rrange(4, 10), c.rrange(4, 8)), 0.3)
+			Green.put(c, "rock", x / 8.0, z / 8.0, c.rrange(0.6, 1.1))
 		"stump":
-			B.lump(c, "bark", Vector3(x, 1, z), Vector3(4, c.rint(3, 6), 4), 0.15)
-			B.limb(c, "bark", Vector3(x, 0, z), Vector3(x + 6, -1, z + 4), 1.6, 0.8)
+			Green.put(c, "stump", x / 8.0, z / 8.0, c.rrange(0.6, 0.9))
 		"privy":
 			_b(c, "plank", x, z, t, -5, 0, -5, 5, 16, 5)
 			_b(c, "door", x, z, t, -3, 1, 6, 3, 14, 6)
@@ -188,14 +188,7 @@ static func _draw(c: PoiCanvas, what: String, x: int, z: int, t: bool, spec: Dic
 		"pole":
 			B.box(c, "timber", x, 0, z, x + 1, c.rint(24, 34), z + 1)
 		"thorn":
-			var top := Vector3(x + c.rrange(-5, 5), c.rrange(16, 30), z + c.rrange(-5, 5))
-			B.limb(c, "deadwood", Vector3(x, -2, z), top, 2.4, 1.1)
-			for q6 in 6:
-				var f := Vector3(x, 0, z).lerp(top, 0.45 + q6 * 0.1)
-				var g := q6 * 2.3 + top.x
-				B.limb(c, "deadwood", f, f + Vector3(cos(g) * 9.0, 5.0, sin(g) * 9.0), 1.3, 0.6)
-				if not old:
-					B.lump(c, "leaf", f + Vector3(cos(g) * 9.0, 6.0, sin(g) * 9.0), Vector3(4, 2.4, 4), 0.5)
+			Green.put(c, "snag" if old else "crooked", x / 8.0, z / 8.0, c.rrange(2.4, 4.2))
 		"bed":
 			for q7 in 2:
 				_b(c, "soil", x, z, t, -11, 0, -6 + q7 * 7, 11, 1, -2 + q7 * 7)

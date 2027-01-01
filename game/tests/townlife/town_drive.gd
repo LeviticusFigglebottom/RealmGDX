@@ -8,21 +8,38 @@ extends RefCounted
 ##   - Walking stands the body on the ground one physics frame at a time along a straight line at a run (7 m/s) and
 ##     sets its facing (QA's run_to); the move keys are not used; walls are not checked. It waits for ground still
 ##     coming in, as a walking player must.
-##   - A card's choice is a Button.pressed emit (a click).
+##   - A card's choice is a Button.pressed emit (a click). With MOUSE=1 in the environment it is a real click instead: the wheel
+##     turned to the row, the pointer moved there as a hand moves it, pressed and let go (MouseReachAudit). A row the pointer
+##     cannot have, or a card that leaves the pointer caught, stands in `mouse_bad`. The game then stands in a view of
+##     1600x900 of its own, since a headless window is two pixels wide; keys are handed on to it (KeysOn).
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const Mouse := preload("res://tests/ui/mouse_reach_audit.gd")
 const RUN_MPS := 7.0
 ## The country the towns' journeys walk: these New Journey rules, set as the rules panel sets them, with
 ## REALM_REGION=1 (a suite sets it in _initialize, before the boot).
 const COUNTRY := {"world.generator": "v2", "settlement.size_distribution": "few_large"}
+
+## Hands the keys that reach the root window on to the view the game stands in.
+class KeysOn extends Node:
+	var to: SubViewport
+
+	func _input(ev: InputEvent) -> void:
+		if not ev is InputEventMouse:
+			to.push_input(ev, true)
+
 
 var tree: SceneTree
 var tag := ""
 var launcher: RealmLauncher = null
 var v: LivingValley = null
 var tmp := ""
+var takes := ""        # a role (or "servant"): somebody of the town who is taken over, by the page's own choice
 var held_frames := 0   # frames spent waiting for ground (wait_ground)
+var by_mouse := OS.get_environment("MOUSE") == "1"
+var mouse_clicks := 0
+var mouse_bad: PackedStringArray = []
 
 
 func _init(p_tree: SceneTree, p_tag: String) -> void:
@@ -42,7 +59,18 @@ func frames(n: int) -> void:
 func boot(experience_id := "", seed_val := 11, knobs: Dictionary = {}) -> Dictionary:
 	tmp = OS.get_user_data_dir().path_join("town_drive_" + tag)
 	DirAccess.make_dir_recursive_absolute(tmp)
-	launcher = FD.make_launcher(tree, tmp, tag)
+	var vp: SubViewport = null
+	if by_mouse:
+		vp = SubViewport.new()
+		vp.size = Vector2i(1600, 900)
+		vp.gui_embed_subwindows = true
+		vp.handle_input_locally = true
+		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		tree.root.add_child(vp)
+		var on := KeysOn.new()
+		on.to = vp
+		tree.root.add_child(on)
+	launcher = FD.make_launcher(tree, tmp, tag, vp)
 	await frames(4)
 	var menu := launcher.menu_node
 	var info := {}
@@ -70,6 +98,11 @@ func boot(experience_id := "", seed_val := 11, knobs: Dictionary = {}) -> Dictio
 	if eb != null:
 		eb.pressed.emit()
 	await frames(2)
+	if knobs.has("theme"):    # the world's card on the first page
+		info["theme"] = menu.select_theme(String(knobs["theme"])).get("ok", false)
+		knobs = knobs.duplicate()
+		knobs.erase("theme")
+		await frames(4)
 	if knobs.has("preset"):   # the realm's card on the wizard's second page ("Shattered Provinces"...), chosen by its button
 		var pb: Button = (menu.get("_preset_cards_buttons") as Dictionary).get(String(knobs["preset"]), null) as Button
 		info["preset_button"] = pb != null
@@ -83,6 +116,22 @@ func boot(experience_id := "", seed_val := 11, knobs: Dictionary = {}) -> Dictio
 		for k: String in knobs.keys():
 			var kr: Variant = sc.call("set_knob", k, knobs[k]) if sc != null else {}
 			info["knob:" + k] = kr is Dictionary and bool((kr as Dictionary).get("ok", false))
+		await frames(2)
+	if experience_id == "ruler":              # the crowns to choose from are counted in the world's own time; the first is chosen
+		for _i in 1800:
+			if menu.find_child("CrownRow", true, false) != null:
+				break
+			await tree.process_frame
+		await frames(4)
+		info["crown"] = menu.chosen_crown().get("capital_name", "")
+	if takes != "":
+		menu.prepare_spawn_picker()
+		var where := int(menu.spawn_picker.get_slot_state(0).get("settlement_id", 0))
+		for c: Dictionary in menu.spawn_picker.takeover_everyone(menu.watch_mode.ch, where, 0):
+			if String(c["station"]) == takes or String(c["role"]) == takes and String(c["station"]) != "servant":
+				info["takes"] = menu.choose_takeover(int(c["id"])).get("ok", false)
+				info["who"] = [c["name"], c["role"], c["age"]]
+				break
 		await frames(2)
 	var qb := menu.find_child("WizardQuickBeginButton", true, false) as Button
 	info["begin_button"] = qb != null
@@ -182,10 +231,34 @@ func click(id: String) -> bool:
 	if b == null and id == "leave" and c != null and bool(c.call(&"is_open")):
 		b = c.call(&"choice_button", "close") as Button      # the card of one with a request of his own is shut by that word
 	var ok := b != null and not b.disabled
-	if ok:
+	if ok and by_mouse:
+		ok = await _by_mouse(b, id)
+	elif ok:
 		b.pressed.emit()
 	await frames(3)
 	return ok
+
+
+## The row pressed with the pointer alone. What is in the way is kept with the row's words.
+func _by_mouse(b: Button, id: String) -> bool:
+	if v.get_viewport().get_visible_rect().size.x < 640.0:
+		mouse_bad.append("%s: no window to press in" % id)
+		return false
+	await frames(2)                                        # the card lays itself out, and the scene lets the pointer go
+	if MouseCaptureOwner.of(v, v.local_slot).desired_mode() != Input.MOUSE_MODE_VISIBLE:
+		mouse_bad.append("%s: the card leaves the pointer caught" % id)
+		return false
+	var fired := [false]
+	var on := func() -> void: fired[0] = true
+	b.pressed.connect(on)
+	var why: String = await Mouse.click(v.get_viewport(), b)
+	if is_instance_valid(b) and b.pressed.is_connected(on):
+		b.pressed.disconnect(on)
+	if not bool(fired[0]):
+		mouse_bad.append("%s '%s': %s" % [id, b.text if is_instance_valid(b) else "gone", why if why != "" else "clicked, and nothing was pressed"])
+		return false
+	mouse_clicks += 1
+	return true
 
 
 func prompt() -> String:

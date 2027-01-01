@@ -6,7 +6,7 @@ extends "res://tests/life/test_fix_defeat.gd"
 ##   PE2  a card tells his name, how he died, his days and his deeds
 ##   PE3  F9 and F5 change nothing; the file cannot be written again
 ##   PE4  the card's one choice is the title; Continue offers no such journey, and another journey's save is untouched
-##   PH1  a second journey, with a child in the family (staged through the sim's own birth): the fall hands the road on, the
+##   PH1  a second journey, with two children in the family (staged through the sim's own birth): the fall asks who takes up the road (key 2), the
 ##        heir stands at home whole, the card names both, and the death is in the file at once
 ##   PH2  to the title and Continue: the heir, not the parent; no undoing
 ##   PH3  leaving while he lies there does not undo it either (the heir again takes over, generation 3 or the end)
@@ -143,7 +143,19 @@ func _run() -> void:
 	var b2 := _child(fam, slot, "Hale")
 	print("    staged: two children in the family %s" % str([b1, b2]).left(300))
 	_gate("PH0", (fam.state(slot).get("children", []) as Array).size() == 2, "two children in the family (staged)")
+	FamilyHeirs.planted = OS.get_environment("N_HEIRS_PLANT")      # "beside" (the choice is saved beside a save in flight, and lost): PH2 and PH3 red
 	down = await _to_camp_and_fall()
+	# Since lane N's heirs (docs/cloud/n/reach/heirs.md) two grown children are a question, and he answers it by key: before the last card, not instead of it.
+	var asked := false
+	for _i in 7200:
+		await process_frame
+		var asks := ValleyJourneysEnd.of(v)
+		if asks != null and asks.is_asking():
+			await _frames(10)
+			asked = true
+			await key(KEY_2)
+			break
+	_gate("PH1", asked, "with two of age he is asked who takes up the road")
 	carded = await _wait_card()
 	var heir := String(fam.state(slot).get("full_name", ""))
 	told = ValleyJourneysEnd.of(v).told if ValleyJourneysEnd.of(v) != null else {}

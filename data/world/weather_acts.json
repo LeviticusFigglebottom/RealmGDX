@@ -64,6 +64,13 @@
     "mist": {"specials": ["dawn_mist", "mist_bank", "bog_fog", "sea_fret", "grave_mist", "witch_fog", "pinnacle_mist", "steam_mist"], "often": 1.0, "hours": [4.0, 5.5, 8.0, 10.0]},
     "signs": {"step_m": 40.0, "far_m": 640.0, "into_m": 180.0, "coming_h": 6, "seen": ["fog", "rain", "storm", "snow", "blizzard", "sandstorm", "heatwave"]}
   },
+  "front": {
+    "doc": "Weather that can be read from afar (WeFront, ValleyFront, docs/cloud/we/afar.md). rank: how hard a weather is to be out in; only harder weather than there is comes as a front. pace_share, pace_ms: a front goes over the land with this share of its wind's speed, within these bounds (m a second of play). seen_m: from here on it can be seen; deep_m: how deep it is. late_ms: no faster than this, however little time is left. heed_min: so many game minutes before it is here whoever has a roof goes in, by what it will ask; beasts_min: the beasts lie down, the birds go low and the herds go under the trees. told_m: from here on he is told of it. look_ways, look_step_m, look_far_m: how the lands about are looked over; into_m: so far behind the edge of a land its weather stands; wide_m: half the breadth of a bank, least and most.",
+    "rank": {"fog": 1, "rain": 2, "snow": 2, "storm": 3, "blizzard": 3, "sandstorm": 3},
+    "pace_share": 1.2, "pace_ms": [9.0, 22.0], "seen_m": 2200.0, "deep_m": 900.0, "late_ms": 40.0,
+    "heed_min": {"wet": 30.0, "hard": 45.0}, "beasts_min": 60.0, "told_m": 1700.0,
+    "look_ways": 24, "look_step_m": 80.0, "look_far_m": 1600.0, "into_m": 180.0, "wide_m": [550.0, 1500.0]
+  },
   "shelter_body": {
     "doc": "A roof as a reason to stop (WeShelter, ValleyShelter, docs/cloud/we/shelter.md). room_c, room_most_c: a room is so much milder than the air outside, up to this. wind_chill: the chill of a full gale on one who stands in it (NeedsSim). dries_h: hours under a roof in which half the wet leaves his clothes. horse_stiff: the share of her wind a horse has left that stood an hour and more out in it. fire_damp, fire_gale: from this much falling wet (damp: rain, storm, blizzard, not soft snow) or wind no small fire burns without a roof, or a wall; a camp's by the road and a place's go down in the same wet. seen_m: how far off a roof is told on a clear day. unseen_m: nobody comes or goes nearer to him than this. company: how often in six hours of foul weather somebody else is under a roof already. not_asked_in: kinds of place no sign asks him to.",
     "room_c": 6.0, "room_most_c": 13.0, "wind_chill": 1.2, "dries_h": 1.0, "horse_stiff": 0.4, "fire_damp": 0.35, "fire_gale": 0.4,

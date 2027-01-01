@@ -8,6 +8,7 @@ extends SceneTree
 ##   BB7  round every `dig` the ground is bare and level for 0.9 m, in every state: the earth there is the player's spade's
 ##   BB5  each state is seen, and each thing that befell it (searched, tended, burnt ...); the measure of blood too
 ##   BB6  on its own lands triangles, palette and time stay in the contract's bounds
+##   BB8  the same three as its great moment leaves it (marks `mo_...`, world/wild/moments): the village that has got up, the bed without its ship
 ##   BBx  planted: each of these checks catches the fault it is there for
 ## KINDS=a,b picks kinds. Exit code = failures.
 ## Run: godot --headless --path game --script res://world/pois/bodies/dg/tests/test_dg_bodies_b.gd
@@ -19,11 +20,11 @@ const FACTS := {
 	"shipwreck": {"tall": [6.5, 11.9], "hooks": ["act:search", "act:view", "act:read", "inside", "dig", "person:salvager"], "states": ["abandoned", "occupied", "ruined"],
 		"befell": ["robbed", "tended", "burnt"], "lands": [["hearthfolk", "coastal_cliffs"], ["fenfolk", "salt_marsh"], ["canopy_kin", "archipelago"]]},
 	"drowned_village": {"tall": [8.5, 14.4], "hooks": ["act:search", "act:view", "act:read", "inside", "bell", "person:fisher"], "states": ["abandoned", "occupied", "ruined"],
-		"befell": ["robbed", "tended", "burnt"], "blood": false, "lands": [["fenfolk", "lakeland"], ["imperial", "river_delta"], ["canopy_kin", "mangrove"], ["hearthfolk", "salt_marsh"]]},
+		"befell": ["robbed", "tended", "burnt", "mo_up", "mo_told"], "blood": false, "lands": [["fenfolk", "lakeland"], ["imperial", "river_delta"], ["canopy_kin", "mangrove"], ["hearthfolk", "salt_marsh"]]},
 	"bandit_camp": {"tall": [7.0, 13.9], "hooks": ["act:raid", "act:pay", "act:scout", "inside", "person:lookout", "person:leader", "person:outlaw", "beast:horse"], "states": ["occupied", "abandoned", "ruined"],
 		"befell": ["cleared", "burnt"], "lands": [["hearthfolk", "mixed_forest"], ["clanfolk", "highland_moor"], ["wellfolk", "redrock_canyon"], ["steppe_riders", "badlands"]]},
 	"frozen_ship": {"tall": [5.0, 10.9], "hooks": ["act:search", "act:view", "act:read", "inside", "dig"], "states": ["abandoned", "ruined"],
-		"befell": ["robbed", "tended", "burnt"], "lands": [["fjordfolk", "glacier"], ["fjordfolk", "taiga"], ["steppe_riders", "tundra"]]},
+		"befell": ["robbed", "tended", "burnt", "mo_up", "mo_went", "mo_home", "mo_sit"], "lands": [["fjordfolk", "glacier"], ["fjordfolk", "taiga"], ["steppe_riders", "tundra"]]},
 	"stilt_village_ruin": {"tall": [6.0, 11.7], "hooks": ["act:search", "act:view", "act:read", "inside", "person:fisher"], "states": ["abandoned", "occupied", "ruined"],
 		"befell": ["robbed", "tended", "burnt"], "blood": false, "lands": [["fenfolk", "fen"], ["canopy_kin", "mangrove"]]},
 	"sand_swallowed_caravan": {"tall": [3.0, 8.4], "hooks": ["act:search", "act:view", "act:read", "dig"], "states": ["abandoned", "ruined"],
@@ -87,7 +88,34 @@ func _grow(kind: String, sd: int, land := 0, state := "abandoned", befell := "",
 	var m := PoiBody.make(spec, visuals)
 	m["all"] = _all_of(m["canvas"], spec.get("dress_canvas"))
 	(m["all"] as PoiCanvas).hooks = (m["canvas"] as PoiCanvas).hooks
+	m["fine"] = _carved([m["canvas"], spec.get("dress_canvas")])
 	return m
+
+
+## What is carved and not of voxels (PoiFine: a rower, a shield): each thing with all that it was told, and how often it stands there.
+static func _carved(on: Array) -> Dictionary:
+	var out := {}
+	for c: PoiCanvas in on:
+		if c == null or not c.has_meta(PoiGem.META):
+			continue
+		for gem: Dictionary in c.get_meta(PoiGem.META):
+			if String(gem["form"]) != "fine":
+				continue
+			var more: Dictionary = (gem.get("more", {}) as Dictionary).duplicate()
+			more.erase("draw")
+			var one := str([gem["what"], (gem["xf"] as Transform3D).origin.snapped(Vector3.ONE * 0.01), more])
+			out[one] = int(out.get(one, 0)) + 1
+	return out
+
+
+## How many carved things stand in one of two and not in the other.
+static func _carved_apart(a: Dictionary, b: Dictionary) -> int:
+	var n := 0
+	for one: String in a:
+		n += maxi(int(a[one]) - int(b.get(one, 0)), 0)
+	for one: String in b:
+		n += maxi(int(b[one]) - int(a.get(one, 0)), 0)
+	return n
 
 
 ## All that is seen of a body: what one can touch, and what hangs about it as a still part without walls (D.dress).
@@ -380,6 +408,17 @@ func _run() -> void:
 		_ok("BB3", bad["BB3"].is_empty(), "%s: nothing hangs in the air" % kind, bad["BB3"])
 		_ok("BB4", bad["BB4"].is_empty(), "%s: he walks to all it offers and out again" % kind, bad["BB4"])
 		_ok("BB7", bad["BB7"].is_empty(), "%s: bare ground where one may dig" % kind, bad["BB7"])
+		var after: Array = []
+		for u: String in (f["befell"] as Array).filter(func(x: String) -> bool: return x.begins_with("mo_")):
+			for sd: int in SEEDS:
+				var m2 := _grow(kind, sd, 0, states[0], u)
+				var hang2 := _hanging(m2["all"], m2["land"], water_of(kind))
+				var w2 := _walk(m2["canvas"], m2["land"], level)
+				var far2 := _out_of_reach(m2["canvas"], (f["hooks"] as Array).filter(func(x: String) -> bool: return not x.begins_with("person")), w2["seen"])
+				if int(hang2[0]) > 0 or not far2.is_empty() or not (w2["held"] as Array).is_empty():
+					after.append([sd, u, hang2, far2, (w2["held"] as Array).size()])
+		if (f["befell"] as Array).any(func(x: String) -> bool: return x.begins_with("mo_")):
+			_ok("BB8", after.is_empty(), "%s: as its moment leaves it nothing hangs, and he comes to all of it" % kind, after)
 		var un := _unseen(kind, f)
 		_ok("BB5", un.is_empty(), "%s: what befell it is seen" % kind, un)
 		_ok("BB6", bad["BB6"].is_empty(), "%s: in its budget (near, far, walls, ms)" % kind, "%s %s" % [most, bad["BB6"]])
@@ -397,20 +436,25 @@ func _unseen(kind: String, f: Dictionary, more: Array = []) -> Array:
 		digs[(_grow(kind, SEEDS[0], 0, st)["all"] as PoiCanvas).voxel_digest()] = true
 	if digs.size() < (f["states"] as Array).size():
 		out.append("states")
-	var data: PackedByteArray = (_grow(kind, SEEDS[0], 0, st0)["all"] as PoiCanvas).vol.get_data()
+	var before := _grow(kind, SEEDS[0], 0, st0)
+	var data: PackedByteArray = (before["all"] as PoiCanvas).vol.get_data()
 	for u: String in (f["befell"] as Array) + more:
-		var other: PackedByteArray = (_grow(kind, SEEDS[0], 0, st0, u)["all"] as PoiCanvas).vol.get_data()
+		var then := _grow(kind, SEEDS[0], 0, st0, u)
+		var other: PackedByteArray = (then["all"] as PoiCanvas).vol.get_data()
 		var n := 0
 		if other != data:
 			for a in range(0, mini(data.size(), other.size()), 3):
 				n += int(data[a] != other[a])
 		# A third of the voxels looked at: forty of them are a chest, a lamp, a grave's flowers.
-		if n < 40:
-			out.append([u, n * 3])
+		# Or six carved things more or fewer, or otherwise: the shields taken from a rail, a cloth over each face.
+		var fine := _carved_apart(before["fine"], then["fine"])
+		if n < 40 and fine < 6:
+			out.append([u, n * 3, fine])
 	if bool(f.get("blood", true)):
 		var by := {}
 		for gore: String in ["off", "low", "full"]:
-			by[(_grow(kind, SEEDS[0], 0, "abandoned", "", gore)["all"] as PoiCanvas).voxel_digest()] = true
+			var g := _grow(kind, SEEDS[0], 0, "abandoned", "", gore)
+			by[[(g["all"] as PoiCanvas).voxel_digest(), hash(g["fine"])]] = true
 		if by.size() < 3:
 			out.append(["gore", by.size()])
 	return out
@@ -452,6 +496,15 @@ func _planted() -> void:
 	_ok("BBx", _in_bounds(c, f["tall"]).is_empty() and not _in_bounds(c, [1.0, 2.0]).is_empty(), "planted: too tall is caught", _in_bounds(c, f["tall"]))
 	c.fill("stone", 0, c.gy + 12, c.cz, 20, c.gy + 14, c.cz + 3)
 	_ok("BBx", not _in_bounds(c, f["tall"]).is_empty(), "planted: what runs over the edge is caught", _in_bounds(c, f["tall"]))
+	var lone := PoiCanvas.new(c.style, Vector2(4.0, 4.0), 3.0, 1.0, 1, "abandoned", "low")
+	var same := PoiCanvas.new(c.style, Vector2(4.0, 4.0), 3.0, 1.0, 1, "abandoned", "low")
+	for one: PoiCanvas in [lone, same]:
+		PoiGem.open(one)
+		PoiFine.put(one, "rower", Vector3.ZERO, Basis.IDENTITY, {"cloak": "hide", "face": 1})
+	var alike := _carved_apart(_carved([lone]), _carved([same]))
+	((same.get_meta(PoiGem.META) as Array)[0]["more"] as Dictionary)["face"] = 2
+	_ok("BBx", alike == 0 and _carved_apart(_carved([lone]), _carved([same])) == 2 and _carved_apart(_carved([lone]), {}) == 1,
+		"planted: the same carved man counts for nothing, one with another face is seen, and one that is gone")
 	# On the water: a plank that lies on its face and is held by nothing.
 	_empty(c)
 	var wet := PackedInt32Array()

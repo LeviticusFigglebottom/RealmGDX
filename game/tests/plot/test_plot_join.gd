@@ -193,6 +193,13 @@ func _join() -> void:
 	var st := _plot()
 	_ok("JOIN", "he is in the plot", bool(st.in_plot) and bool(_t().member) and String(_t().stage) in ["task", "meet"], _bodies())
 	_ok("JOIN", "the journal knows what is asked", _journal_line() != "", _journal_line())
+	_ok("JOIN", "the card has who, why, how big, by when, and what if he does not come", _task_ok(), str(_task()))
+	PlotLife.planted_no_day = true
+	_life().look(v)
+	var blind := _task_ok()
+	PlotLife.planted_no_day = false
+	_life().look(v)
+	_ok("JOIN", "PLANTED, no day: the row above is red, and green again without the fault", not blind and _task_ok(), str(_task().get("due", -1)))
 	await _tasks()
 	if not bool(_plot().get("in_plot", false)):
 		await _ending("told on")
@@ -200,6 +207,20 @@ func _join() -> void:
 		return
 	await _meeting()
 	await _quit_journey()
+
+
+func _task() -> Dictionary:
+	for t: Dictionary in (v.session.quest_log as PlayerQuestLog).tasks(v.local_slot, _tick() / 1440):
+		if String(t["quest_id"]).begins_with("plot:"):
+			return t
+	return {}
+
+
+## The record he reads: a realm's matter, with a day that is still to come, and no empty or unfilled field.
+func _task_ok() -> bool:
+	var t := _task()
+	return not t.is_empty() and int(t["scale"]) == PlayerQuestLog.SCALE_REALM and int(t["due"]) >= _tick() / 1440 \
+		and ["who", "why", "due_what", "if_late", "gain", "loss"].all(func(k: String) -> bool: return String(t[k]) != "" and not String(t[k]).contains("{") and not String(t[k]).contains("task_") and not String(t[k]).contains("due_what."))
 
 
 func _journal_line() -> String:
@@ -260,6 +281,7 @@ func _meeting() -> void:
 	if got == "":
 		await _close_cards()
 		return
+	_ok("BLOW", "the card has the hour of the blow", _task_ok() and int(_task()["due_hour"]) == PlotThread.STRIKE_H and int(_task()["due"]) * 1440 + PlotThread.STRIKE_H * 60 > _tick(), str(_task()))
 	_ok("BLOW", "nothing has happened yet", bool(_plot().in_plot) and String(_t().stage) == "strike", _journal_line())
 	var now := await _night(int(st.ruler))
 	print("     after the night: ruler %s -> %s, plot %d" % [str(st.ruler_name), str(now.get("ruler_name", "")), int(now.get("plot", 0))])

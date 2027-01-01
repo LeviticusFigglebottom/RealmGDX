@@ -99,6 +99,7 @@ var _split: HBoxContainer
 var _left: VBoxContainer
 var _side: VBoxContainer                       # beside the whole country: the legend and the keys, so that the sheet is as high as the page
 var _chart_source := Callable()               # (sites) -> what chart_source.gd reads; asked while the page is up
+var way_source := Callable()                  # (a town's id) -> {no_road, way} at this hour, over what set_sites was told; asked at each refresh
 var _chart := {}
 var _chart_t := 0.0
 var _inspector_panel: PanelContainer
@@ -573,6 +574,8 @@ func refresh() -> void:
 			rs["id"] = sid
 			if not rs.has("pos") or not (rs["pos"] is Vector2):
 				rs["pos"] = _deterministic_pos_for_id(sid, idx, _raw_sites.size())
+			if way_source.is_valid() and String(rs.get("kind", "")) == "settlement":
+				rs.merge(way_source.call(sid) as Dictionary, true)
 			if chron_by_id.has(sid):
 				var cs: Dictionary = chron_by_id[sid]
 				if not rs.has("population"):
