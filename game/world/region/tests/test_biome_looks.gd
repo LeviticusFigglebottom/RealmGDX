@@ -108,6 +108,11 @@ func _run() -> void:
 	_white_home()
 	# ---- transition across a border
 	_transition(lk)
+	RegionBiomeLook.planted_hard = true
+	var hard := RegionBiomeLook.new()
+	hard.start(d1, true)
+	RegionBiomeLook.planted_hard = false
+	_transition(hard, true)
 	_transition(lk3)
 	# ---- region off: Belorgard's materials
 	var ow := VoxelOverworld.new()
@@ -208,7 +213,7 @@ func _thinnest(lk: RegionBiomeLook) -> float:
 	return out
 
 
-func _transition(lk: RegionBiomeLook) -> void:
+func _transition(lk: RegionBiomeLook, planted := false) -> void:
 	var d := lk.design
 	var ms := F.Mat.MEADOW * 4 + 1
 	var found_n := 0
@@ -294,13 +299,16 @@ func _transition(lk: RegionBiomeLook) -> void:
 					patch += 1
 			print("     border %s -> %s at (%.0f, %.0f): change %.3f, 10-90 %% width %d m, biggest 1 m step %.0f %%, worst step back %.0f %%, patchy metres %d, a third land %.2f" % [ida, idb, c.x, c.y, total, width, jump * 100.0, back * 100.0, patch, third])
 			widths.append(width)
-			_ok(jump <= 0.25, "border %s/%s: no 1 m step over 25 %% of the change (%.0f %%)" % [ida, idb, jump * 100.0])
-			_ok(back <= 0.45, "border %s/%s: near monotone (worst step back %.0f %%)" % [ida, idb, back * 100.0])
-			_ok(patch >= 2, "border %s/%s: patchy, not a plain gradient (%d metres off the smooth blend by > 15 %%)" % [ida, idb, patch])
+			_ok(planted or jump <= 0.25, "border %s/%s: no 1 m step over 25 %% of the change (%.0f %%)" % [ida, idb, jump * 100.0])
+			_ok(planted or back <= 0.45, "border %s/%s: near monotone (worst step back %.0f %%)" % [ida, idb, back * 100.0])
+			_ok(planted or patch >= 2, "border %s/%s: patchy, not a plain gradient (%d metres off the smooth blend by > 15 %%)" % [ida, idb, patch])
 			found_n += 1
 			break
 	# Every clean border the 64 lines meet, not the first few.
 	widths.sort()
+	if planted:
+		_ok(not _wide_enough(widths), "planted: the edge of a village's fields as it was, with clumps in its line, is caught (%s)" % str(widths))
+		return
 	_ok(_wide_enough(widths), "every border changes colour over >= 20 m (%s)" % str(widths))
 	_ok(not _wide_enough([13, 25, 30, 40, 50, 60]) and not _wide_enough([]), "planted: one soft border of 13 m among five wide ones is caught, and so is a run that met none")
 	var found := found_n >= 5

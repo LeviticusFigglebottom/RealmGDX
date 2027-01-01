@@ -73,6 +73,8 @@ func _run() -> void:
 	var idle: Array[String] = []
 	var at_home := {}
 	var how_many := {}
+	var dark := 0
+	var quartered := false                 # a country whose villages are laid in quarters
 	for s in range(1, seeds + 1):
 		var bel := ValleyLandscapeBuilder.new()
 		bel.prepare(s)
@@ -96,9 +98,14 @@ func _run() -> void:
 				if tier != "village" and tier != "town":
 					continue
 				towns += 1
+				quartered = quartered or bool(TownSizes.from_record(rec)["quarters"])
 				var name := "%s %s of seed %d" % [PEOPLES[pi], tier, s]
 				var town := TownSizes.from_record(rec)
 				var biz := TownModel.plan_town(s, town)
+				if plant == "" and towns < 11 and tier == "village":      # planted, always: without the rule some village's barn stands dark
+					TownModel.planted_dark = true
+					dark += int(not TownModel.plan_town(s, town).any(func(b0: Dictionary) -> bool: return String(b0["kind"]) == "stable"))
+					TownModel.planted_dark = false
 				if plant == "healer" and towns == 1:
 					biz = biz.filter(func(b: Dictionary) -> bool: return not String(b["kind"]) in ["apothecary", "hospital"])
 				how_many[tier] = (how_many.get(tier, []) as Array) + [biz.size()]
@@ -142,6 +149,8 @@ func _run() -> void:
 						unbuilt.append("%s: no %s" % [name, w])
 	_ok(towns >= seeds * 20 * 9 / 10, "%d villages and towns of %d peoples" % [towns, PEOPLES.size()])
 	_ok(lacks.is_empty(), "each has all its duties; lacking %d: %s" % [lacks.size(), lacks.slice(0, 12)])
+	if plant == "" and quartered:
+		_ok(dark > 0, "planted: a barn nobody keeps is caught (%d villages)" % dark)
 	_ok(unbuilt.is_empty(), "a smithy, a watch and a stable are built in each; not in %d: %s" % [unbuilt.size(), unbuilt.slice(0, 12)])
 	_ok(far.is_empty(), "each door is by a street; not %d: %s" % [far.size(), far.slice(0, 12)])
 	_ok(idle.is_empty(), "each is open some hour and has something to do or to sell; not %d: %s" % [idle.size(), idle.slice(0, 12)])
