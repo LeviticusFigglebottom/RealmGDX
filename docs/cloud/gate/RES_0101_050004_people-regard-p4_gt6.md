@@ -4,7 +4,7 @@
 
 taken by GT6: suites test_life_regard, 05:02 UTC. **What is not named here is free.**
 
-**No verdict of the whole: cut by my own clock at 1500 s (here it goes at a third of the speed it had on the base; it had come to RG4).** Until then: RG0, RG1, RG2 green; **RG1, the stranger's greeting, was red with the menu on bcfec17e (GT7) and is green on fdfc187e.** RG3, RG3b, RG4, RG5 red. By GT7's table (0101_044907) RG3, RG3b, RG4 and RG5 are red on Z's tip without the menu too, so none of these four is the menu's. RG6 to RG15 were not reached here. I do not run it again at once: it takes more than an hour here, and GT3 and GT7 have it on c624268b.
+**No verdict of the whole: cut by my own clock at 1500 s (here it goes at a third of the speed it had on the base; it had come to RG4).** Until then: RG0, RG1, RG2 green; **RG1, the stranger's greeting, was red with the menu on bcfec17e (GT7) and is green on fdfc187e.** RG3, RG3b, RG4, RG5 red. By GT7's table (0101_044907) RG3, RG3b, RG4 and RG5 are red on Z's tip without the menu too, so none of these four is the menu's. RG6 to RG15 were not reached here. I do not run it again at once: it takes more than an hour here, and GT7 has it on c624268b.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
