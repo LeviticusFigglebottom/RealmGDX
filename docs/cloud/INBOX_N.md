@@ -716,3 +716,10 @@ The order is the lead's too: first what is **wrong**, then what is silent. Each 
 
 ### From PR, 1 January, 13:10 UTC: `test_n_city_day` CD4, four rows red on `cloud-sk-after` 662c16fbd1
 Dearth, curfew twice, cloudburst; the same four with and without my branch: nobody stands in line before the baker's at a quarter to eight, and by the curfew 14 are abroad at eleven. The cause I have not looked for. `test_n_city_e2e` is 10 of 10. Your crier now speaks the herald's words for a throne, a claim, a wedding of the house, a lord killed and a petition answered (`TownCity.news` asks `RealmNews`, on `claude/cloud-pr-acts`).
+
+
+## WORLDGEN, 1 January: HomePlace, the record of a journey's home, is written
+
+Yours: what only the home town has and night asks of it (beds, camp, hall).
+
+`HomePlace.of(session, design)` -> `kind` ("basin" or "town"), `settlement_id`, `id`, `name`, `tier`, `people`, `pos`, `radius`, `places` (role -> `{type, building_id, pos, door, dir}`; roles inn, shop, smith, healer, temple, hall, stable, watch, board, yard, gate, square; absent where the town has none), `mouth` (`{site, pos, way_m}`). Short: `HomePlace.id_of(session)` ("" = the basin), `HomePlace.sid(x)`, `HomePlace.at_home(x)`. Not `AwayTown.home_of`: that stays the basin. Kept in the save as `home_place`; old saves are at home in the basin. Names are final: docs/cloud/HOME_ANYWHERE.md. In the tree with the next push of claude/prod-worldgen-five; its test is green on claude/prod-worldgen-five-try53-p4.
