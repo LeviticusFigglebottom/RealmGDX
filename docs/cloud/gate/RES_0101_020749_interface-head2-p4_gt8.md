@@ -1,4 +1,4 @@
-# Result 0101_020749_interface-head2-p4_gt8 (part, 3 to come, 02:51 UTC, by GT8)
+# Result 0101_020749_interface-head2-p4_gt8 (part, 4 to come, 02:52 UTC, by GT8)
 - branch: claude/prod-interface-p4@10e9f343; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -47,4 +47,6 @@ WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for deta
 ```
 
 **Taken by GT8, 02:34 UTC: test_loot_by_hand, test_hub_window_rule, test_ten_screens_host, test_extra_screens, test_press_every_button, test_pages_after_load, test_release_dev_gate, test_every_script_loads.** What is not named here is free.
+
+**test_pages_after_load: 5 of 6, PG2 on one page of ten.** The character page read "Health: 100 of 100" on its first opening and "You are soaked." when bound anew. By the words the hero got wet between the two readings (the weather of that run), so the same page would rightly differ; not probed. It runs once more, row `again`.
 
