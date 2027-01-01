@@ -45,6 +45,17 @@ static func waits(lv: Node) -> bool:
 	return l != null and l.has_slot(s) and l.is_open(s) and l.fact(s, "sent") <= 0 and _bestiary(lv) != null
 
 
+## Where the boy is heard, for whoever stands in the same halls: at his door, or himself. INF for everybody above ground.
+static func heard_at(lv: Node) -> Vector3:
+	var boy := of(lv)
+	var hero: Variant = lv.get(&"player_actor")
+	if boy == null or not waits(lv) or not is_instance_valid(boy.ear) or not is_instance_valid(hero):
+		return Vector3.INF
+	var at: Vector3 = boy.ear.global_position
+	var level := ValleyWorld.dungeon_slot_at((hero as Node3D).global_position)
+	return at if level >= 0 and ValleyWorld.dungeon_slot_at(at) == level else Vector3.INF
+
+
 static func behind_door(lv: Node) -> bool:
 	var r := refuge(lv)
 	return r != null and not bool(r.call(&"is_open"))
