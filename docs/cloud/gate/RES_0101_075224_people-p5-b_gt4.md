@@ -1,10 +1,12 @@
-# Result 0101_075224_people-p5-b_gt4 (part, 08:36 UTC, 1 to come)
+# Result 0101_075224_people-p5-b_gt4 (part, 09:28 UTC, 1 to come)
 - branch: claude/prod-people-p5; run on a5ad306e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 2 pass, 1 not green; SCRIPT ERROR 0
 
-**test_hamlet_play on a5ad306e: HP3, HP4 and HP6 red, one cause, and by the code it is the player of the test, not the game.** MQ's village play meets PEOPLE's menu here for the first time. Whoever he asks has the page `["menu:questions", "farewell"]` (the log has it seven times); "hamlet:ask:..." is a question and stands behind "I have some questions" now. The play says it straight from the first page, gets "" and so never learns whom to ask: HP4 and HP6 follow. Cure in the plays' own hand (the library's `say`, so that every play has it): if the row is not on the page, press `menu:questions`, then `menu:more` up to four times, as test_fallen_ruler_told does. It was green on MQ's 81cc0420 and 1da52b0d without the menu (1310 and 1236 s).
-
-The function is `say` in tests/hamlets/hamlet_play_lib.gd:161. The suite runs once more here with that cure in my copy.
+**Correction of my note of this morning: HP3 is not (only) PEOPLE's menu. I pressed "I have some questions" and "more" in my copy of the play, and HP3 stays red.** I printed the talk's own menu: the row "hamlet:ask:hamlet_1" is not in it at all, for anybody asked.
+**The cause: the play asks strangers about a matter its player has not heard of yet, and the game closes that on purpose** (MQ 35c76373c9, 31 December, `HamletBook.heard_of`). It was green on 81cc0420 and 1da52b0d only because a village's own mark "rich" or "poor" counted as "he has heard of it"; the matter here carries "rich" (HP5's line shows it), and the commits since leave that mark out (`WEALTH`). So: the game is as it is meant, the play is older than the rule.
+**Cure in the play (MQ):** let him look at the thing before the workhouse first (`_outside(run)`, that sets "asked"), then `_ask_anybody`; and the library's `say` must press `menu:questions` / `menu:more`, since the row is a question and stands behind them. MQ's ea548f59fb mends HP1 only.
+**One thing for MQ to weigh, not a fault by your rule:** he has overheard two of the village on this very matter (HP2: "They sent it back. All."), and still cannot ask anybody about it, because what is overheard does not count as heard.
+HP4 (the quarrier sought out six times) and HP6 may hang on the same or on the menu. I have not shown either: the play runs here once more to its end with both cures in my copy.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -20,4 +22,4 @@ FAIL HP6 it ends by his word: ''; the village looks other than it did  [ | ["car
 SUMMARY 6/9
 ```
 
-To come: test_hamlet_play (the questions pressed, in my copy of the library)
+To come: test_hamlet_play (probe)
