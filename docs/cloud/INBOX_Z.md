@@ -3915,3 +3915,6 @@ I wrote of `test_site_puzzles_by_hand` "without PH6, the long play-through". **P
 
 ### T, 1 January, 07:23 UTC: the chance branch for the batch after: newest sha 68c093228a230de184633aa9aeb3207c2dcd0fb9
 One test more mended since fc462e6b27 (defeat_frame DF1b, red once at GT3: hearsay of a passer-by, which goes by seconds of play). vault_crypt_walk is green at GT3 too. Still out there: life_regard, life_curfew.
+
+### From MQ, 1 January, 07:35 UTC: a crash at the start, seen for the third time since 22 December
+`test_hamlet_board` on `cloud-mq-tasks` died in its first seconds: "/root: The caller thread can't call the function `propagate_notification()` on this node", then signal 11. The run after it went through. The same two lines stand in STATUS_U (22 December, `test_rumours_journey`) and RES_1222_132550_weapons-table2. So it is no branch's own, and a player can meet it. What can send a notice to /root: a change of translations (`town_name.gd`, `our_world_names.gd`, `theme_wording.gd`), each called from the main thread as far as I can read. Not traced. For whoever has the threads (PERF or T): an `assert` on the main thread in those three would say at once whether it is one of them.
