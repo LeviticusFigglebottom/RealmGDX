@@ -1852,7 +1852,7 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 		var own0 := {"sky": pt0["sky"], "does": pt0["does"], "tool": pt0["tool"], "row": pt0["row"]}
 		if pt0.has("ref"):
 			return _spot(tw, a, ri, String(pt0["ref"][0]), String(pt0["ref"][1]), bmap, pieces, i).merged(own0).merged({"kind": kind}, true)
-		return pt0.merged(own0, true).merged({"anchor": "part:" + id, "indoors": false, "kind": kind}, true)
+		return pt0.merged(own0, true).merged({"anchor": String(pt0.get("anchor", "part:" + id)), "indoors": false, "kind": kind}, true)
 	if kind == "core":                    # and what a hamlet has in its village
 		return _in_core(tw, ri, id)
 	if kind == "mourn" or kind == "rite" or kind == "wedding":   # lane N: they stand in a half ring before the holy house, or round the middle of the green

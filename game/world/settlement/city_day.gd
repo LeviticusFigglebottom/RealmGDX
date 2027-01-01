@@ -85,7 +85,7 @@ static func context(rec: Dictionary, cast: Dictionary, shops: Dictionary, seed: 
 	for r0: Dictionary in cast.get("residents", []):
 		var hb := String(r0.get("laid_home", r0.get("home", "")))      # (who has wed out of it: SettlementPeople.rehouse)
 		if shops.has(hb) and not kept.has(hb) and String(r0.get("work", "")) == "" and String(r0.get("age_band", "")) in ["adult", "elder"] \
-				and not bool(r0.get("lodger", false)) and not r0.has("watch"):
+				and not bool(r0.get("lodger", false)) and not r0.has("watch") and String(r0.get("role", "")) != "innkeep":
 			kept[hb] = true
 			keeps[String(r0["id"])] = hb
 	# Where the whole household works elsewhere, a hand from another house minds the shop.
@@ -93,7 +93,7 @@ static func context(rec: Dictionary, cast: Dictionary, shops: Dictionary, seed: 
 	for i0 in (cast.get("residents", []) as Array).size():
 		var r00: Dictionary = cast["residents"][i0]
 		if String(r00.get("work", "")) == "" and String(r00.get("age_band", "")) in ["adult", "youth"] and not r00.has("watch") and not r00.has("visitor") \
-				and int(r00.get("person", 0)) == 0 and not keeps.has(String(r00["id"])):
+				and int(r00.get("person", 0)) == 0 and not keeps.has(String(r00["id"])) and String(r00.get("role", "")) != "innkeep":      # (he has his inn: the house he was to mind stood open and empty)
 			hands.append([RealmRng.draw_f01(seed, int(ctx["ent"]) * 1000 + i0, RealmRng.STREAM_PPL_SCHEDULE, SALT + 4, 0), String(r00["id"])])
 	hands.sort()
 	# Each house looks for its hand from a place in that order of its own, so that one house more or less changes nobody else's work.

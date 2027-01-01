@@ -8,7 +8,7 @@ extends RefCounted
 ##   context(ctx, rec, cast)     what does not change, written into CityDay's ctx: ctx.parts (the places, as QuarterDay's: the crowd knows
 ##                               them already) and ctx.drill {lead: id, people, rows {id: place in ctx.parts}}; {} for a place without a yard
 ##   lay(out, r, ri, ctx, st)    over the 24 places of his own day
-## Asked by kind of quarter and of common thing (TownQuarters), never by a place's name. Numbers: data/world/city_day.json, drill.
+## Asked by the record's yard, never by a place's name. Numbers: data/world/city_day.json, drill.
 ## Pure: record, cast, seed and the day's state.
 
 const SALT := 0x4D10
@@ -27,15 +27,13 @@ static func rules() -> Dictionary:
 	return CityDay._r("drill")
 
 
-## {pos, dir, people} of the yard, {} where the plan laid none.
+## {pos, dir, people, free_m} of the yard as the plan wrote it down (WORLDGEN, SettlementCity: rec.yard), {} for a place without a watch.
 static func yard_of(rec: Dictionary) -> Dictionary:
-	for kind: String in rules().get("quarters", []):
-		for q: Dictionary in rec.get("town_quarters", []):
-			var c: Dictionary = q.get("common", {})
-			if String(q.get("kind", "")) == kind and String(c.get("type", "")) == String(rules()["thing"]) and c.has("pos"):
-				var d: Vector2 = c.get("dir", Vector2(0, 1))
-				return {"pos": c["pos"], "dir": d.normalized() if d.length() > 0.1 else Vector2(0, 1), "people": String(q.get("people", ""))}
-	return {}
+	var c: Dictionary = rec.get("yard", {})
+	if String(c.get("type", "")) != String(rules()["thing"]) or not c.has("pos"):
+		return {}
+	var d: Vector2 = c.get("dir", Vector2(0, 1))
+	return {"pos": c["pos"], "dir": d.normalized() if d.length() > 0.1 else Vector2(0, 1), "people": String(rec.get("culture", "")), "free_m": float(c.get("free_m", 12.0))}
 
 
 static func context(ctx: Dictionary, rec: Dictionary, cast: Dictionary) -> void:

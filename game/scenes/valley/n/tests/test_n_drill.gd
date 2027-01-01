@@ -167,6 +167,12 @@ func _town(tw: SettlementCrowd.Town, shops: Dictionary, yard: Dictionary, nm: St
 	var n := 0
 	for k: String in rows:
 		n += (rows[k] as Array).size()
+	for id: String in tw.ctx["drill"]["rows"]:
+		var a := sc.agent(id)
+		var wid := CityDay.work_of(a.r, tw.ctx)
+		if bad != "":
+			print("NOTE %s %s: works %s hand %s, watch %s, opens '%s', %s at %s; by the hour %s" % [a.name, id, shops.get(wid, wid), str(tw.ctx["hand"].get(id)), str(a.r.get("watch")), a.opens, a.phase, a.place_kind,
+				" ".join(range(5, 14).map(func(x: int) -> String: return String((a.spots[a.hours[x]] as Dictionary)["kind"])))])
 	DrillYard.planted = "no_lead"
 	give(tw, shops, st())
 	var headless := look(yard, yard_at(tw, mid))
@@ -203,6 +209,16 @@ func _town(tw: SettlementCrowd.Town, shops: Dictionary, yard: Dictionary, nm: St
 	give(tw, shops, st())
 	var elsewhere := _elsewhere(tw, yard, h)
 	var shut := _untended(tw, shops, h)
+	DrillYard.planted = "empty"
+	give(tw, shops, st())
+	var before := _untended(tw, shops, h)
+	for bid: String in before:
+		var b: Dictionary = (tw.rec["buildings"] as Array).filter(func(x: Dictionary) -> bool: return String(x["id"]) == bid.get_slice(" ", 1))[0]
+		print("NOTE left alone without any drill too: %s, a %s (%s); %s" % [bid, b["type"], b["role"], str((tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return CityDay.work_of(r, tw.ctx) == String(b["id"])).map(func(r: Dictionary) -> String:
+			return "%s, %s, hand %s%s%s" % [r["name"], r.get("role", ""), str(tw.ctx["hand"].get(String(r["id"]))), ", at a stall" if (tw.ctx["sellers"] as Dictionary).has(String(r["id"])) else "", ", of the watch" if r.has("watch") else ""]))])
+	shut = shut.filter(func(x: String) -> bool: return not before.has(x))
+	DrillYard.planted = ""
+	give(tw, shops, st())
 	DrillYard.planted = "twice"
 	var twice := _elsewhere(tw, yard, h)
 	DrillYard.planted = ""
