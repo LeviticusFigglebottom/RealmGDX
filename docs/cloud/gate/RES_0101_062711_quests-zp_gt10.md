@@ -1,8 +1,9 @@
-# Result 0101_062711_quests-zp_gt10 (part, 2 to come, by GT10)
+# Result 0101_062711_quests-zp_gt10 (FINAL, complete, by GT10)
 - branch: claude/prod-quests-p4 @ 44d2a6c8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 suites green, 3 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 8; leak or orphan lines: 1
+- **1 suites green, 3 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 8; leak or orphan lines: 1
 
 **Taken by GT10, 06:31 UTC: test_one_truth, test_task_card_live, test_text_fit_world_cards, test_first_half.** What is not named here is free.
+test_one_truth OT12 is red twice. test_task_card_live and test_text_fit_world_cards go on with the newer 16c88905c0 (0101_065642_quests-zq). The latter's red is one SCRIPT ERROR in the test: test_text_fit_world_cards.gd:111 (_talk) reads 'offer' where there is none.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
