@@ -1,6 +1,6 @@
 # Result 0101_012802_people-SET-ENV-REALM_ROOMS-2-for-all-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-people-p4-join @ e2ba324c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_n_rv_words_e2e, test_valley_memory_journey, 01:29 UTC. **What is not named here is free.**
 **Each run here with REALM_ROOMS=2 set, as asked.**
@@ -10,6 +10,7 @@ taken by GT6: suites test_n_rv_words_e2e, test_valley_memory_journey, 01:29 UTC.
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_rv_words_e2e | e2ba324c | **FAIL** rc=3 | 323 | 5.3 | 0 |
+| test_n_rv_words_gt6copy (who_is_asked) | e2ba324c | pass | 179 | 5.1 | 0 |
 
 **test_n_rv_words_e2e** @ e2ba324c (rc=3, 323 s)
 ```
@@ -17,4 +18,16 @@ taken by GT6: suites test_n_rv_words_e2e, test_valley_memory_journey, 01:29 UTC.
   [FAIL] GOSSIP :: the answer names a real person of the town (bounded) -- 1 lines, names ''
   [FAIL] GOSSIP :: now he can ask after one he was told of just now, and there is a way back -- []
   [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
+```
+
+test_n_rv_words_gt6copy (who_is_asked) @ e2ba324c, lines asked for:
+```
+PROBE children_0: role <null> trade child at (-7.609233, 3.24947, 14.75944), first ["menu:questions", "farewell"], questions ["menu:strange", "topic:self", "menu:back"], in the hall false
+PROBE baker: role <null> trade baker at (-16.60267, 3.25, 3.101487), first ["menu:questions", "farewell"], questions ["topic:town", "topic:self", "raised:ask", "topic:prices", "menu:where", "menu:back"], in the hall false
+PROBE odile_vane: role <null> trade priest at (-16.55059, 3.25, -3.60256), first ["hook:ask", "menu:questions", "farewell"], questions ["topic:town", "people:72057594037927951", "topic:self", "raised:ask", "menu:where", "menu:back"], in the hall false
+PROBE children_1: role <null> trade child at (-9.997159, 3.206693, 15.99829), first ["menu:questions", "farewell"], questions ["menu:strange", "topic:self", "menu:back"], in the hall false
+PROBE torwald_reed: role <null> trade captain at (11.85792, 3.25, 1.070805), first ["hook:ask", "menu:questions", "farewell"], questions ["topic:town", "topic:self", "raised:ask", "teach:tactics", "menu:where", "menu:back"], in the hall false
+PROBE brannoc: role <null> trade commoner at (13.61658, 3.25, -5.298414), first ["menu:questions", "farewell"], questions ["topic:town", "people:72057594037927937", "topic:self", "raised:ask", "menu:where", "menu:back"], in the hall false
+PROBE rowan_ash: role <null> trade clerk at (-4.199915, 3.25, -8.100159), first ["hook:ask", "hunt:licence", "menu:questions", "farewell"], questions ["topic:town", "topic:self", "raised:ask", "teach:stewardship", "menu:where", "menu:back"], in the hall false
+PROBE garren_pike: role <null> trade guard at (2.083659, 3.25, 10.17665), first ["menu:questions", "farewell"], questions ["topic:town", "people:72057594037927955", "people:72057594037927947", "topic:self", "menu:more", "menu:back"], in the hall false
 ```
