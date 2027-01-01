@@ -1,9 +1,10 @@
-# Result 0101_061248_weapons-flatbow-p4_gt8 (part, 8 to come, 06:15 UTC, by GT8)
+# Result 0101_061248_weapons-flatbow-p4_gt8 (part, 7 to come, 06:16 UTC, by GT8)
 - branch: claude/prod-weapons-flatbow@08fcbad2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | probe_board_air | **FAIL** | 1 | 0 | 1 | 0 |
+| test_arms_worn | PASS | 0 | 43 | 0 | 0 |
 | test_board_air | **FAIL** | 1 | 1 | 1 | 0 |
 
 **probe_board_air** (rc=1, 0 s)
@@ -14,6 +15,10 @@ SCRIPT ERROR: Parse Error: Could not resolve class "res://rig/tests/test_board_a
           at: GDScript::reload (res://rig/tests/probe_board_air.gd:1)
 ERROR: Failed to load script "res://rig/tests/probe_board_air.gd" with error "Parse error".
    at: load (modules/gdscript/gdscript_resource_format.cpp:50)
+```
+
+**test_arms_worn** (rc=0, 43 s)
+```
 ```
 
 **test_board_air** (rc=1, 1 s)
