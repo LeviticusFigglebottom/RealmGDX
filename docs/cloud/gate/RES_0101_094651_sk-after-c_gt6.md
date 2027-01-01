@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-c_gt6 (part, 2 to come, by GT6)
+# Result 0101_094651_sk-after-c_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **18 pass, 7 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 2
+- **19 pass, 7 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 3
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
@@ -71,6 +71,7 @@ A frame of 150 ms and more, headless, with nothing drawn. Where it goes is looke
 | test_gt6_siege (waits_longer_15h) | 64174805 | **FAIL** rc=-15 | 1655 | 5.6 | 0 |
 | test_gt6_siege (waits_longer_15h) | f6866677 | pass | 540 | 5.5 | 0 |
 | test_gt6_cost (where_the_time_goes) | 64174805 | **FAIL** rc=-6 | 710 | 5.6 | 1 |
+| test_gt6_cost (where_the_time_goes) | f6866677 | pass | 257 | 4.9 | 0 |
 
 **test_told_in_play** @ 64174805 (rc=1, 165 s)
 ```
@@ -192,4 +193,41 @@ GT6 lap 0.11 ms a frame :: P:ValleyOrientation.of(self.tick(dt   prodquest
 GT6 lap 0.09 ms a frame ::   L:plot_life.gd
 GT6 lap 0.09 ms a frame ::   L:valley_skill_book_life.gd
 GT6 lap 0.08 ms a frame :: P:if ThemeTown.runs(siege
+```
+
+test_gt6_cost (where_the_time_goes) @ f6866677, lines asked for:
+```
+GT6 plain 12.6 ms a frame; engine says process 48.8 ms, physics 2.3 ms, nodes 9673, objects 35959, orphans 0
+GT6 lap 5.76 ms a frame :: outside _process
+GT6 lap 2.78 ms a frame :: P:if ai_director  null and is_instance_valid(ai_
+GT6 lap 2.70 ms a frame :: P:if not _in_dungeon
+GT6 lap 1.41 ms a frame :: P:_tick_live_combat(dt
+GT6 lap 0.59 ms a frame ::   L:valley_companion_life.gd
+GT6 lap 0.52 ms a frame :: P:ValleyWarBand.of(self.frame(dt   P5 war band t
+GT6 lap 0.41 ms a frame ::   L:town_life.gd
+GT6 lap 0.24 ms a frame :: P:if player_actor  null and is_instance_valid(pl
+GT6 lap 0.20 ms a frame ::   L:road_life.gd
+GT6 lap 0.16 ms a frame ::   L:valley_magic_life.gd
+GT6 lap 0.11 ms a frame ::   L:valley_open_sky.gd
+GT6 lap 0.10 ms a frame ::   L:wild_encounters.gd
+GT6 lap 0.09 ms a frame :: P:ValleyOrientation.of(self.tick(dt   prodquest 
+GT6 lap 0.09 ms a frame ::   L:plot_life.gd
+GT6 lap 0.08 ms a frame :: P:ValleyFirstHour.of(self.tick(dt   cloud Z firs
+GT6 lap 0.07 ms a frame ::   L:valley_places.gd
+GT6 lap 0.05 ms a frame ::   L:valley_faction_hall.gd
+GT6 lap 0.05 ms a frame ::   L:home_visits.gd
+GT6 lap 0.04 ms a frame ::   L:valley_wilkin.gd
+GT6 lap 0.04 ms a frame :: P:if ThemeTown.runs(siege
+GT6 lap 0.04 ms a frame :: P:if _hud_accum  0.25
+GT6 lap 0.03 ms a frame ::   L:valley_skills_life.gd
+GT6 without ValleyGear (valley_gear.gd) 11.5 ms in place of 12.4
+GT6 without PlayerProjectiles (Node3D) 10.9 ms in place of 12.4
+GT6 without AimHudAdapter0 (aim_hud_adapter.gd) 10.1 ms in place of 12.4
+GT6 without CombatFeedbackVfx (combat_feedback_vfx.gd) 9.9 ms in place of 12.4
+GT6 without ValleyEarth (valley_earth.gd) 8.5 ms in place of 12.4
+GT6 without ValleyHUD (valley_hud.gd) 11.5 ms in place of 12.4
+GT6 without ValleyWeRoads (valley_we_roads.gd) 11.3 ms in place of 12.4
+GT6 without ValleyHomestead (valley_homestead.gd) 10.9 ms in place of 12.4
+GT6 without ValleyHouseInside (valley_house_inside.gd) 10.0 ms in place of 12.4
+GT6 without ValleyRest (valley_rest.gd) 10.8 ms in place of 12.4
 ```
