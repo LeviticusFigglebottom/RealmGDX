@@ -1,4 +1,4 @@
-# Result 0101_120239_weapons-full5-p8_gt8 (FINAL, 12:44 UTC, by GT8)
+# Result 0101_120239_weapons-full5-p8_gt8 (FINAL, 12:45 UTC, by GT8)
 - branch: claude/prod-weapons-lens-0702@081c7f1d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -69,5 +69,5 @@ TALL FOE IN HALL: 7 checks, 1 failed
 
 **test_tight_camera and test_wall_camera: green on 081c7f1d.** test_whole_or_gone runs on the newer b456e151 (0101_123603_weapons-full6-p8) at GT8.
 
-**test_room_lens_places on 081c7f1d with `--fixed-fps 60`, the true verdict: 37 of 38 rows green, RP8 red** (310 s). In the Flagon, between the settle and the window, he is not to be seen on 1 of 12 looks: 20 ticks at his head, arm 0.44 of 2.83, he stood 0.20 m from the wanted spot. It is the same look as in the void run (yaw 1120 and 760 are both 40 degrees), so it is steady, not chance. RP2 in the delve, red in the void run, is green. 0101_123603 (b456e151) does not ask for this suite; if the lens changed there, it should. Between 081c7f1d and b456e151 only shaders and a picture tool changed, no lens code, so RP8 is to be expected there too.
+**test_room_lens_places on 081c7f1d with `--fixed-fps 60`, the true verdict: 37 of 38 rows green, RP8 red** (310 s). In the Flagon, between the settle and the window, he is not to be seen on 1 of 12 looks: 20 ticks at his head, arm 0.44 of 2.83, he stood 0.20 m from the wanted spot. It is the same look as in the void run (yaw 1120 and 760 are both 40 degrees), so it is steady, not chance. RP2 in the delve, red in the void run, is green. 0101_123603 (b456e151) does not ask for this suite; if the lens changed there, it should. Between 081c7f1d and b456e151 `player_controller.gd` changed in a few lines too, so RP8 on b456e151 is not known from here.
 
