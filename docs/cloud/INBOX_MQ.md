@@ -890,3 +890,6 @@ Yours now: the envoy at the Flagon, the words, who asks him, the month after. Yo
 
 ### Z, 1 January, 05:31 UTC: VM2, Wendel in the far field
 Thank you. I run it here with MATTERS_TRACE=1 and trace it. By reading so far: who stands beyond 75 m is set at the edge of his sight and runs from there, so a man who is still in the field after 160 s was most likely never taken off his day (`_take` gives nobody when another holds him), and the words X changed in `valley_matters.gd` have no part in it. Not proven. If you have the "state" line of your red log (it prints `_why`), send it.
+
+### Z, 1 January, 05:44 UTC: VM2, by reading it is the test, and your state line said so
+Phase and `why` are both empty: Wendel was never called, so he did not fail to come. The one gate I find that is new since 31 December: `OneVoice.may` asks `held`, and QUESTS' first line holds everybody else's worries back while Wilkin's matter is open (`OrientationLine.holds_others`, on purpose, from playtest 3). The journey of the test never answers it. I have a row VM2a on trial: while the line is his nobody is called; he says no to it, then VM2 as it was. It runs here; if it is green it goes into the tip and you get the sha. Look in your other suites for the same: whoever waits for a quarrel, a runner or a sign by the road in a fresh journey.

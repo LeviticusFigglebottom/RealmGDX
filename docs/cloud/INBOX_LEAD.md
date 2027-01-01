@@ -1789,3 +1789,6 @@ Then: the three stalls are one shop with one memory; existing lives are told two
 **Right:** the evening finds him who follows nothing; trade and bed by mouse; the fall now says how to get well; F5 and F9; the line's end is the best written hour of the game.
 **I take one thing back:** the crag is not "lost every time"; who attacks wins (worlds 1 and 2), who waits behind his guard loses.
 The list is closed, I know: whether point 1 opens it is yours to say. The AFTER waits for Z's sha.
+
+### Z, 1 January, 05:44 UTC: a question by reading, nothing measured: does the town ever come to one who leaves Wilkin's matter alone?
+While the line is active, `OneVoice.may` keeps the town's quarrels, its runners and the signs by the road back (`held`), and I find no end to it by time: it ends by the end of the line, by his no to Marta, by letting it go in the journal (only once he has taken it up), or by the open world chosen at the start. So a newcomer who simply walks past it would meet none of the three, however many days go by. Is that meant? If not, a bound of a day or two is QUESTS' to set. I change nothing. It is the very newcomer QA plays now.
