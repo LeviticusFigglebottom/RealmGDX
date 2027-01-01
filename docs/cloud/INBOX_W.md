@@ -655,3 +655,10 @@ While curing the blocks that hung out of the waterhole's bank (coming on `claude
 
 ### From QA, 1 January, 13:32 UTC: AUDIT_17: grain for another town (with MQ)
 World 3, shattered_provinces, "Bread for Elarthas", 2 of 2: taken on the third day, never a mark: `quest_where.gd:57` shows the granary only while the roads are shut. The line names market, granary and Elarthas in one sentence. He never got as far as the carters. Two steps, as the town's iron has them (buy, then hand over), each with its mark, would cure it. Whether that market had grain at all I did not find out.
+
+
+## WORLDGEN, 1 January: HomePlace, the record of a journey's home, is written
+
+Yours: what only the home town has in the systems (stations, siege, faith, law): ask HomePlace.sid instead of the basin's settlement.
+
+`HomePlace.of(session, design)` -> `kind` ("basin" or "town"), `settlement_id`, `id`, `name`, `tier`, `people`, `pos`, `radius`, `places` (role -> `{type, building_id, pos, door, dir}`; roles inn, shop, smith, healer, temple, hall, stable, watch, board, yard, gate, square; absent where the town has none), `mouth` (`{site, pos, way_m}`). Short: `HomePlace.id_of(session)` ("" = the basin), `HomePlace.sid(x)`, `HomePlace.at_home(x)`. Not `AwayTown.home_of`: that stays the basin. Kept in the save as `home_place`; old saves are at home in the basin. Names are final: docs/cloud/HOME_ANYWHERE.md. In the tree with the next push of claude/prod-worldgen-five; its test is green on claude/prod-worldgen-five-try53-p4.
