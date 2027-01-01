@@ -1034,7 +1034,13 @@
   "game_box_key": {"name": "Small key to a games box", "desc": "The box is in the barrow, and will be wanted there."},
   "losers_ring": {"name": "Loser's ring", "desc": "One got it for losing, so that one came back. It has never been given away before."},
   "rush_crown": {"name": "Crown of rushes", "desc": "Still green. Her country goes as far as the brook."},
-  "warm_knucklebone": {"name": "Warm knucklebone", "desc": "For throwing up and catching. It does not get cold."}
+  "warm_knucklebone": {"name": "Warm knucklebone", "desc": "For throwing up and catching. It does not get cold."},
+  "chewed_ball_scrap": {"name": "Scrap of leather with toothmarks", "desc": "Button bit it out of the ball in his sleep, on the third day, and looked surprised."},
+  "dog_tooth_scrap": {"name": "Dog's milk tooth", "desc": "It was frozen into the white line. He was hardly more than a pup when he began."},
+  "sheepskin_button": {"name": "Horn button from a small coat", "desc": "It came off when she would not hold still. He says that there is no hurry with it."},
+  "warm_mitten": {"name": "Child's mitten, warm inside", "desc": "It lay in the gap in the snow. It is still warm, and nobody has found out why."},
+  "wedding_stocking": {"name": "White stocking with a wet sole", "desc": "She went out to him in it, and did not slip."},
+  "wreath_sprig": {"name": "Sprig of myrtle out of a wreath", "desc": "From one who did not hurry."}
  },
  "instance_grammar": {
   "victim_belongings": [

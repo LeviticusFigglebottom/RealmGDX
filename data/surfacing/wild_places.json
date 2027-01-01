@@ -870,7 +870,13 @@
   "game_box_key": "a small key to a games box",
   "losers_ring": "a loser's ring",
   "rush_crown": "a crown of rushes",
-  "warm_knucklebone": "a warm knucklebone"
+  "warm_knucklebone": "a warm knucklebone",
+  "chewed_ball_scrap": "a scrap of leather with toothmarks",
+  "dog_tooth_scrap": "a dog's milk tooth",
+  "sheepskin_button": "a horn button from a small coat",
+  "warm_mitten": "a child's mitten, warm inside",
+  "wedding_stocking": "a white stocking with a wet sole",
+  "wreath_sprig": "a sprig of myrtle out of a wreath"
  },
  "templates": {
   "shrine": {
