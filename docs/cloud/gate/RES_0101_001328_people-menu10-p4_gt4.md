@@ -1,6 +1,8 @@
-# Result 0101_001328_people-menu10-p4_gt4 (part, 00:32 UTC, 2 to come)
+# Result 0101_001328_people-menu10-p4_gt4 (part, 00:33 UTC, 2 to come)
 - branch: claude/prod-people-p4-menu2; run on a2af0c5b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 1
+
+**test_every_script_loads on a2af0c5b: one script of 3877 does not load:** tests/pr/test_fallen_ruler_told.gd:180, a second `var talk` in the same scope. The branch has gone on since (85bc8f0f80).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
