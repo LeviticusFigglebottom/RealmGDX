@@ -1,6 +1,6 @@
 # Result 0101_idle_sk-after-sweep_gt4 (part, 21:41 UTC, 24 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 71 pass, 11 not green; SCRIPT ERROR 771
+- 70 pass, 11 not green; SCRIPT ERROR 771
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -19,6 +19,7 @@
 - **test_valley_matters_2 VM9 and VM13, for PEOPLE and MQ: the game's, since the talk's menu (printed by the suite itself).** VM9: a week after the town's matter was settled against Wendel he should say so once ("paid my price"). He is met four times and never does: twice he says a greeting and "Would you carry something for me?", once a great line's word, once the road's news. His sentence is of the kind "matters", rank 24 in talk_menu.json `said_first`, behind errand 12, onward 16, stories 18, and a talk opens with one thing only; so the one whose loss it was hands the player an errand with a friendly face. What an errand or a village came to is marked "his" and said before all that (TalkMenu HIS); `after_line` wants the same mark. Dain's came ("You cost me a barnful"). VM13: of those asked while the two have it out none opens with the matter, for the same order; asked ("matters:folk"), they tell it whole and rightly.
   Both green on 6cde8006, without the menu. Cause by the code and the printed talks; the cure is not tried.
 - **test_valley_player_words W1: the test's, old.** It wants to have read more than ten toasts written out in the scripts, to be sure that it reads at all; five are left, for the words have gone into the string table. None of the five is bad. Let it read the table's entries, or ask for one and more. Red on 86ae5988 and 8e72c007 already.
+- **test_voice_slips VS1: the suite's; proven.** In a journey's first hour the town's new things come one at a time (ValleyFirstHour), so of its five spots the yard, the sellswords and the stable have no word yet. With the first line let go and the first hour behind him all five show the key and their words. Cure, before VS1: `ValleyOrientation.of(v).choose("skip")` and `ValleyFirstHour.of(v).start_min -= 60`.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -103,7 +104,6 @@
 | test_voice_conductor | - | PASS | 59 | 3.6 | 0 | - | 070e4a28 |
 | test_voice_slips | - | RED (exit 1) | 258 | 5.1 | 0 | - | 070e4a28 |
 | test_w_crafts_two_pays | - | PASS | 57 | 3.5 | 0 | - | 070e4a28 |
-| probe: voice_slips, the first line let go | - | PASS | 168 | 4.9 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -219,18 +219,6 @@ SUMMARY: 4/5 PASS, 1 FAIL
 test_voice_slips, the failing lines:
 ```
 FAIL VS1 at all five the screen shows the bound key 'E' and the words, never the marker  [shown 2 raw []]
-```
-
-probe: voice_slips, the first line let go, the lines asked for:
-```
-  the yard muster: prompt_text() '[@interact] Hire swords'; the screen: cap 'E' visible=true, words 'Hire swords'
-  the sellswords: prompt_text() '[@interact] Talk to the sellsword captain'; the screen: cap 'E' visible=true, words 'Talk to the sellsword captain'
-  the stable: prompt_text() '[@interact] Harrow's Stable'; the screen: cap 'E' visible=true, words 'Harrow's Stable'
-  Maud: prompt_text() '[@interact] Talk with Maud'; the screen: cap 'E' visible=true, words 'Talk with Maud'
-  the land for sale: prompt_text() '[@interact] Ask about the land for sale'; the screen: cap 'E' visible=true, words 'Ask about the land for sale'
-PASS VS1 at all five the screen shows the bound key 'E' and the words, never the marker  [shown 5 raw []]
-PASS VS1 with no key bound to interact, or a mouse button, no marker is shown either  [panel true cap '' visible=false words 'Ask about the land for sale'; mouse 'Middle Click']
-PASS VS1 planted: a label and a key cap with the raw marker are both found by the same reader  [["[@interact] Hire swords", "@interact"]]
 ```
 
 To come: test_w_crafts_two_live, test_w_day_enough_winter_live, test_w_dear_morning, test_w_duties_live, test_w_feared_roads, test_w_fix_forge_live, test_w_item_caps, test_w_ledger_chest, test_w_ledger_goods, test_w_manor_dues_live, test_w_mend_live, test_w_one_time_live, test_w_place_trade, test_w_road_days_live, test_w_stall_row, test_w_stray_far_live, test_w_want_behind, test_walked_valley_soak, test_war_first_minutes, test_war_is_named, test_war_lose, test_war_people, test_war_preset_bound, test_war_preset_cities
