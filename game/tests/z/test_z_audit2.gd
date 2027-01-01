@@ -156,7 +156,7 @@ func _first_evening() -> void:
 	_gate("ZA1", h == 15 * 60 and kept >= 2 and (kept + marched) * 5 >= n * 3 and court_shut == "", "the journey begins at 15:00, the stalls kept, the court sitting",
 		"%02d:%02d, %d of %d stalls, %d keepers on the levy, court '%s'" % [h / 60, h % 60, kept, n, marched, court_shut])
 	var g0 := _goal()
-	_gate("ZA2", g0 == WilkinLine.words("aim.flagon_day") and _step() == "flagon", "the first goal is asked for by day", "%s | %s" % [g0, p.clock()])
+	_gate("ZA2", g0 == WilkinLine.words("aim.flagon") and _step() == "flagon", "the first goal is asked for by day", "%s | %s" % [g0, p.clock()])
 	# To the door, as he would come: from the green, straight at it.
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]

@@ -135,7 +135,7 @@ func _run() -> void:
 	var box := FlagonDoor.of(v).hall_box()
 	him = v.ai_director.residents.agent(LineT.ALDRIC)
 	him.pos = box.get_center()
-	_stand(box.get_center() + Vector3(1.5, 0.0, 0.0), him.pos, (e["door"] as Vector3).y)
+	_stand((e["door"] as Vector3) - (e["out_dir"] as Vector3) * 1.8, him.pos, (e["door"] as Vector3).y)      # just within: too far for him to speak first
 	await _frames(40)
 	him.pos = box.get_center()
 	await _frames(2)
