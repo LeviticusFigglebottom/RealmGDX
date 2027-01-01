@@ -1,11 +1,9 @@
-# Result 0101_131312_ct-recipe2-p4_gt4 (part, 15:36 UTC, 2 to come)
+# Result 0101_131312_ct-recipe2-p4_gt4 (part, 15:38 UTC, 2 to come)
 - branch: claude/cloud-ct-recipe; run on 04d6c84a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 30 pass, 2 not green; SCRIPT ERROR 0
 
-**GT4 has the whole list, house_fill in four parts.** Whoever is free may take from its end: name it, and I drop it.
+**The whole list is played on 04d6c84a: 30 of 32 runs green (house_fill in four parts, house_kinds, all of the houses, towns and keepers). Two suites have red rows, test_town_every_house and test_town_towns_journey; both run on the base 19b49d40 now.**
 
-**So far: every script, house_fill in all four parts, house_kinds, house_recipe, house_recipe_live, house_use_live, keepers, own_rooms, two_rooms, homes_inside, place_works, town_duties, town_model are green.**
-**test_town_every_house (still running) has two red rows at Draamere:** EHa2, one of 47 doors: The Kiwiru Bequest (library) has no card, the words there are "[@interact] Trade with Kiwiru Kana"; EHa4: the bakery (04-14, The Sign of the Peel) and the cooper (07-18, The Tight Hoop) were not used all day without a reason (that row has come and gone since 24 December; green on 4efd5919).
 **test_town_every_house, whole: red in EHa2, EHa4 and EHc2.** Three doors of 76 give no card although E is offered: The Kiwiru Bequest (library) and The Keliawyn Staple (warehouse), "Trade with ...", and The Hog in Armour (tavern), "Ask Pru Fairweather for a bed". By its words E was the keeper's own there (a person one trades with), three tries long, and not the door's: whoever keeps the house stands nearer to him than its door. All else of the three towns is green. GT3 plays the same suite on number 5 without the recipe (0101_133944, 86f7e759); beside its answer it will show whose these are.
 **test_town_towns_journey: two rows red.** TT3: the keeper of the warehouse of Keliawyn is Wynric Tanner, and "Tanner" is a family of Belorgard; TTcA: on coming into Varaholt four notices stand one after the other, two are the most. **Both red suites run on the base 19b49d40 next, as you asked.**
 
