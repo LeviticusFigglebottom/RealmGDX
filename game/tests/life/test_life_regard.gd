@@ -325,7 +325,7 @@ func _run() -> void:
 		if not talk().GIVER_KEYS.has(k) and k != "marta_quillfeather" and await _talk_to(k):
 			same = k
 			break
-	var g1 := _greet()
+	var g1: Dictionary = (talk().last_response.get("lines", [{}]) as Array)[0]      # (a word of their own may stand where the greeting was)
 	_gate("RG1", same != "" and ValleyRegard.of(v.session, slot) == "nobody" and String(g1.get("text", "")) != "" and not g1.has("regard")
 		and _row("regard:no") == null, "a stranger is greeted as strangers are, and asked nothing", "%s: %s" % [same, g1.get("text", "")])
 	await _end_talk()
@@ -578,6 +578,7 @@ func _run() -> void:
 func _hear_twelve() -> Dictionary:
 	var said := {}
 	var out := {"known": 0, "repeats": 0, "grammar": 0}
+	TalkMenu.planted = "all"                  # (what his standing gives them to say, told by the regard alone: whoever is met again today has other words, TalkMenu)
 	var who := await _talk_kind(["trader", "common", "guard", "old"])
 	for _i in 12:
 		if who == "" or not await _talk_to(who):
@@ -591,6 +592,7 @@ func _hear_twelve() -> Dictionary:
 		elif not g.is_empty():
 			out["grammar"] += 1
 		await _end_talk()
+	TalkMenu.planted = ""
 	return out
 
 

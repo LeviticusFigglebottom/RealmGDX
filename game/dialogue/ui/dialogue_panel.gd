@@ -912,6 +912,9 @@ class ChoiceList extends Container:
 			if next > room and h > 0.0:
 				break
 			h = next
+		for r: float in _rows():            # a longer row further down must fit whole as well, or no key ever brings it all into sight
+			if r <= room:
+				h = maxf(h, r)
 		return h
 
 	func _notification(what: int) -> void:

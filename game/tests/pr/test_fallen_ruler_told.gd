@@ -114,7 +114,7 @@ func _there_is_a_question(who: String) -> bool:
 	asks[0] += int(news)
 	asks[1] += int(news and there)
 	if news and not there:
-		print("has news and is not asked: ", who)
+		print("has news and is not asked: %s | he may ask: %s | they may offer: %s" % [who, (talk.last_response.get("page", []) as Array).map(func(m: Dictionary) -> String: return String(m.id)), (_last.get("menu", []) as Array).map(func(m: Dictionary) -> String: return String(m.id))])
 	return there
 
 

@@ -13,6 +13,7 @@ extends SceneTree
 ##        planted: with a page open nobody calls
 ##   TS9  the Flagon's room: the same scene, by the key, with the mouse on Leave
 ##   TS11 somebody a story has put into the Flagon's room: named by the key, his scene, his last word, a portrait
+##   TS12 who walks by, or is on the stair, is called and let pass; who stands before her has the talk; planted: torn from his way
 ##   TS10 a guard's arrest goes before any scene
 ##   godot --headless --path game --script res://tests/people_p4/test_talk_scenes.gd
 
@@ -89,6 +90,10 @@ func _run() -> void:
 	_rules()
 	await _mute()
 	_saves()
+	_passing()
+	if OS.get_cmdline_user_args().has("part=words"):
+		quit(1 if _failed > 0 else 0)
+		return
 	await _played()
 	print("TALK SCENES: %s (%d checks, %d failed)" % ["PASS" if _failed == 0 else "FAIL", _passed + _failed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -214,6 +219,50 @@ func _saves() -> void:
 	var odd_ok := odd.from_dict(0, {"schema_version": 1, "scenes": {"example": {"node": "gone", "used": 4}, "x": 1}, "keep": [3]})
 	_ok("TS5", bool(ok["ok"]) and _ids(ts2.open(0, MARTA, 5, 1, "M")) == _ids(ts.open(0, MARTA, 5, 1, "M")) and ts2.kept(0, MARTA).size() == 1 and bool(old["ok"]) and not bool(broken["ok"])
 		and bool(odd_ok["ok"]) and odd.running(0, MARTA) == "", "the same page after a load; {} is an empty book; a node that is gone does not run", [ok, old, broken, odd_ok])
+
+
+class Passer extends RefCounted:
+	var at := Vector3.ZERO
+	var fwd := Vector3.FORWARD
+	var opened := 0
+
+	func first_hero() -> Dictionary:
+		return {"pos": at, "fwd": fwd}
+
+	func first_folk() -> Array:
+		return [{"key": "caller", "name": "Edda", "pos": Vector3(0.5, 0.0, -6.0)}]
+
+	func first_sees(_p: Vector3) -> bool:
+		return true
+
+	func first_call(_who: Dictionary, _text: String) -> void:
+		pass
+
+	func first_open(_who: Dictionary) -> void:
+		opened += 1
+
+
+## TS12. [opened while he walks by her, while he stands on the stair beside her, when he stands before her]
+func _passing() -> void:
+	var ts := TalkScenes.new()
+	var o := Owner.new()
+	ts.own("example", o)
+	ts.add_doc(_doc([{"id": "e", "say": "I'll come.", "ends": true}], {"id": "call", "who": "caller", "owner": "example", "starts_when": ["asked_for_help"], "speaks_first": {"how": "calls_then_opens"}}))
+	(ts._docs["call"]["nodes"]["start"] as Dictionary)["says"] = ["You there! Come and hear this."]
+	var got: Array = []
+	for planted: bool in [false, true]:
+		TalkFirst.planted_in_passing = planted
+		for how: String in ["walks", "stair", "stands"]:
+			var first := TalkFirst.new()
+			var h := Passer.new()
+			h.at = Vector3(0.0, 1.1 if how == "stair" else 0.0, -2.0 if how == "walks" else -4.5)
+			for i in 200:
+				first.tick(ts, 0, h, 0.02)
+				if how == "walks" and i > 60:
+					h.at.z -= 1.4 * 0.02
+			got.append(h.opened > 0)
+	TalkFirst.planted_in_passing = false
+	_ok("TS12", got == [false, false, true, true, true, true], "called in passing or on the stair he is let go his way; standing before her the talk opens; planted: torn from his way", got)
 
 
 # ------------------------------------------------------------------ in the game
