@@ -1,6 +1,6 @@
-# Result 0101_123447_t-newhall-c_gt4 (part, 15:35 UTC, 3 to come)
-- branch: claude/cloud-t-newhall; run on ab2dc55a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 7 pass, 1 not green; SCRIPT ERROR 0
+# Result 0101_123447_t-newhall-c_gt4 (part, 15:36 UTC, 2 to come)
+- branch: claude/cloud-t-newhall; run on 26435220, ab2dc55a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 8 pass, 1 not green; SCRIPT ERROR 0
 
 **Green on ab2dc55a: first_evening_keys 14/14 (the first of two runs), first_ten_minutes_hall 6/6, z_one_on_the_way 9/9, n_hall_keys.**
 **first_ten_minutes: one row, TM01, and it is the suite's:** it wants 18:00 after "until dusk", the clock says 20:00. Dusk is the sun's now (`ValleyRest.dusk_minute()`), and the journey stands in the seventh month. Ask for `ValleyRest.dusk_minute()` instead of 1080.
@@ -16,6 +16,7 @@ GT4 has besides: test_first_evening_keys twice, and the three of cloud-t-close 2
 | test_no_template_words | - | PASS | 143 | 6.0 | 0 | - | ab2dc55a |
 | test_inn_purse | - | PASS | 210 | 6.5 | 0 | - | ab2dc55a |
 | test_first_evening_keys (second) | - | PASS | 303 | 5.4 | 0 | - | ab2dc55a |
+| test_close_settles_loads (26435220) | - | PASS | 58 | 3.7 | 0 | - | 26435220 |
 
 test_first_ten_minutes_hall, the lines asked for:
 ```
@@ -106,4 +107,4 @@ INFO engine errors: 0 []
 INFO where the keys did not carry him: []
 ```
 
-To come: test_close_settles_loads (26435220), test_region_close (26435220), test_flagon_door (26435220)
+To come: test_region_close (26435220), test_flagon_door (26435220)
