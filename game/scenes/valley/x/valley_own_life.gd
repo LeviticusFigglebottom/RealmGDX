@@ -24,6 +24,7 @@ const SCENE_AFTER := "own_life_after"
 const VERSION := 1
 const EVERY_S := 0.25
 const NO_HOUSES_S := 1.0              # a town that has still no house for sale by then has none (the second theme's camp)
+const STANDING := ["disliked", "court_grumbles", "liked", "court_likes"]      # how he stands with those above and under him
 const SAID := 2                       # things said unasked before the matter; the rest waits for his questions
 const AWAKE_S := 4.0                  # he looks round before anybody speaks
 const STAYS_M := 14.0                 # whoever has been heard does not vanish beside him, whatever the hour
@@ -346,6 +347,9 @@ func _talk(lv: Node, rec: Dictionary) -> void:
 	var st := _scene(lv)
 	st.keep("own_life_ask", String(rec["state"]) == "told", KEY, String((doc().get("words", {}) as Dictionary).get("ask", "")), SCENE_AGAIN)
 	st.tick([KEY])
+	# He may go on asking after his yes or no; when that talk is over, it is over, and the later word may come.
+	if String(rec["state"]) == "told" and String(rec["answer"]) != "" and not ValleyTalk.of(lv).is_open():
+		st.overtaken([SCENE])
 
 
 func _on_heard(scene: String, _answered: bool) -> void:
@@ -370,7 +374,9 @@ func talk_fact(slot: int, name: StringName, _person_key: String) -> Variant:
 		"call": return _words(rec, "call", 0)
 		"who_he_is": return _pick(rec, (life(rec).get("who", {}) as Dictionary).get(String(rec.get("as", "anybody")), [""]), 4).format(_who(rec))
 		"stands": return stands(rec, slot)
-		"standing": return _of(rec, slot, ["disliked", "court_grumbles", "liked", "court_likes"], "nobody")
+		"standing":                          # unasked one sentence of it, or that there is nothing to say
+			var some := _of(rec, slot, STANDING, "")
+			return some if some != "" else sentence(rec, "nobody", {}).get_slice(". ", 0).trim_suffix(".") + "."
 		"pressing": return _of_first(rec, slot, ["siege", "famine", "plague", "war_new", "war", "debt"])
 		"said_1", "said_2": return said(_lv, rec, slot, String(name).right(1).to_int() - 1)
 		"matter": return matter_words(rec)
@@ -491,12 +497,14 @@ func _of_first(rec: Dictionary, slot: int, ids: Array) -> String:
 
 func _of(rec: Dictionary, slot: int, ids: Array, other: String) -> String:
 	var out: Array = []
+	var of_him := false                     # somebody has an opinion of him: then it is not said that nobody has
 	for f: Dictionary in Facts.rows(_lv, slot, String(life(rec).get("station", ""))):
 		if String(f["id"]) in ids:
 			var w := sentence(rec, String(f["id"]), f["with"])
 			if w != "":
 				out.append(w)
-	if out.size() < 2 and other != "":
+				of_him = of_him or String(f["id"]) in STANDING
+	if out.size() < 2 and other != "" and not (other == "nobody" and of_him):
 		out.append(sentence(rec, other, {}))
 	return " ".join(PackedStringArray(out.filter(func(t: String) -> bool: return t != "")))
 

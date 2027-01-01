@@ -141,6 +141,9 @@ func _run() -> void:
 	sorted.sort()
 	c.gate("OL3a", he.contains(String(r["caller"]).get_slice(" of ", 0)) and stand != "" and missing.is_empty() and order == sorted and not (he + stand).contains("{"),
 		"who he is to him, how the house stands, then the matter, in this order", "%s | %s | %s | %s" % [he, stand, standing, str(order)])
+	var said_all := first + " " + String(ol().talk_fact(c.v.local_slot, &"people", ""))
+	var thinks: bool = facts.any(func(q: Dictionary) -> bool: return String(q["id"]) in ValleyOwnLife.STANDING)
+	c.gate("OL3n", not thinks or not said_all.contains(String(ol().sentence(rec(), "nobody", {}))), "nobody has spoken of him only where nobody has", "%s, %s" % [str(thinks), said_all.right(200)])
 	c.gate("OL3s", stand.contains(VoiceWords.money(TownLife.money_of(c.v.session, c.v.local_slot))) and (not housed or stand.contains(String(homes.house(String(r["home"]))["label"]))), "the sum and the house are his", stand)
 	var quiet: bool = OS.get_environment("LIFE_THEME") != "" and Matter.pick(c.v, c.v.local_slot, ValleyOwnLife.life(rec())["fits"]).is_empty()      # the camp's stone asks for goods, and his hands are empty
 	if quiet:
