@@ -27,6 +27,8 @@ static func _run(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	var a: Vector3 = m.ribbons[0]
 	var b: Vector3 = m.ribbons[1]
 	await p.walk_keys(a, 1.2, 20.0, true)
+	if m._track.is_empty():                       # they had him before he got there
+		return
 	var from: Vector3 = m._track[maxi(m._track.size() - 18, 0)]
 	var back := Vector3(from.x - a.x, 0.0, from.z - a.z)
 	var off := back.normalized().cross(Vector3.UP) * 3.0

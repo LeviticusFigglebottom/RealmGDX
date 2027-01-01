@@ -23,6 +23,7 @@ func _run() -> void:
 	var seed_s := OS.get_environment("Y_COUNTRY_SEED")
 	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else 5)
 	var v: LivingValley = p.v if booted else null
+	p.hops = true
 	if v == null or v.world == null or v.world.region == null:
 		_gate("MD0", false, "New Journey boots with the country on")
 		_done(p)
