@@ -1,4 +1,4 @@
-# Result 0101_120239_weapons-full5-p8_gt8 (part, 4 to come, 12:29 UTC, by GT8)
+# Result 0101_120239_weapons-full5-p8_gt8 (part, 3 to come, 12:42 UTC, by GT8)
 - branch: claude/prod-weapons-lens-0702@081c7f1d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_big_foe_camera | PASS | 0 | 77 | 0 | 0 |
 | test_lock_choice | PASS | 0 | 46 | 0 | 0 |
 | test_room_lens | PASS | 0 | 403 | 0 | 0 |
+| test_room_lens_places | **FAIL** | 1 | 310 | 0 | 1 |
 | test_tall_foe_in_hall | **FAIL** | 1 | 54 | 0 | 0 |
 
 **test_big_foe_camera** (rc=0, 77 s)
@@ -18,6 +19,20 @@
 
 **test_room_lens** (rc=0, 403 s)
 ```
+```
+
+**test_room_lens_places** (rc=1, 310 s)
+```
+  [FAIL] RP8 :: the Flagon, between the settle and the window: he is not to be seen on 1 of 12 looks: yaw 1120 20 ticks at his head arm 0.44 of 2.83 raise 0.00 | he stood 0.20 m from there, room 2.5
+(tail)
+  [PASS] RP7 :: delve: forward goes 0.3 degrees beside the middle of the picture 
+  [PASS] RP4 :: delve: in or behind a wall in 0 ticks  
+  [PASS] RP5 :: delve: somebody half gone in 0 ticks, more than one gone in 0 (people by: 0) 
+  [FAIL] RP8 :: the Flagon, between the settle and the window: he is not to be seen on 1 of 12 looks: yaw 1120 20 ticks at his head arm 0.44 of 2.83 raise 0.00 | he stood 0.20 m from there, room 2.5
+  [PASS] RP8 :: the Flagon, behind the settle: he is not to be seen on 0 of 12 looks: he stood 0.01 m from there, room 3.6
+ROOM LENS PLACES: 1 failed
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **test_tall_foe_in_hall** (rc=1, 54 s)
