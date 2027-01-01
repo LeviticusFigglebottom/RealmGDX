@@ -31,6 +31,8 @@ const BODY := 5                            # voxels a man's middle keeps from wh
 
 ## Tests: as until 25 December: a thing may stand where it shuts the only way past it, and an island in a ring of water is no room.
 static var planted_plug := false
+## Tests: as until 1 January 2027: a thing may stand on a floor nobody gets to from the room's doors.
+static var planted_pocket := false
 
 
 static func lay(built: Dictionary, plan: Dictionary, level: int) -> Array:
@@ -584,6 +586,7 @@ class Space extends RefCounted:
 	var free := PackedByteArray()            # 1: floor under it, air above, nobody's
 	var wall := PackedByteArray()            # 1: stone at the height of a man's hip and breast
 	var stand := PackedByteArray()           # 1: a man's middle can be here: floor within a step under him, nothing at his body
+	var reach := PackedByteArray()           # 1: ... and he gets there from a door of this room (empty: nobody knows, all counts)
 	var solid: Array[Rect2i] = []            # things set down since the room was read
 	var keep: Array[Rect2i] = []             # doors, stairs, chests: never built on
 	var sum := PackedInt32Array()
@@ -601,6 +604,7 @@ class Space extends RefCounted:
 		gh = ceili((room_hi.z + 8 - lo.y) / float(G))
 		_keeps(plan, level, o)
 		_read()
+		_reaches(room, o)
 
 	func _keeps(plan: Dictionary, level: int, o: Vector3i) -> void:
 		for d: Dictionary in built.get("doors", []):
@@ -697,6 +701,57 @@ class Space extends RefCounted:
 				stand[k] = int(on)
 		for q: Rect2i in solid:
 			_no_stand(q)
+
+	## A room's box holds more than the room: behind the slanting walls of an eight-sided hall lay floor that belongs to nobody's way, and both
+	## tablets of a seal were set there (world 6, site_7). From every door of this room, over the squares a man can stand on.
+	func _reaches(room: String, o: Vector3i) -> void:
+		reach.clear()
+		if SitePuzzlePieces.planted_pocket:
+			return
+		var got := PackedByteArray()
+		got.resize(gw * gh)
+		var q := PackedInt32Array()
+		for d: Dictionary in built.get("doors", []):
+			if String(d.get("room", "")) != room:
+				continue
+			var b := (d.base as Vector3i) - o
+			var best := -1
+			var near := 16 * 16 + 1
+			for j in gh:
+				for i in gw:
+					var dx := lo.x + i * G - b.x
+					var dz := lo.y + j * G - b.z
+					if stand[j * gw + i] == 1 and dx * dx + dz * dz < near:
+						near = dx * dx + dz * dz
+						best = j * gw + i
+			if best >= 0 and got[best] == 0:
+				got[best] = 1
+				q.append(best)
+		var h := 0
+		while h < q.size():
+			var k := q[h]
+			h += 1
+			var x := k % gw
+			for to: int in [k - 1 if x > 0 else -1, k + 1 if x < gw - 1 else -1, k - gw, k + gw]:
+				if to >= 0 and to < got.size() and stand[to] == 1 and got[to] == 0:
+					got[to] = 1
+					q.append(to)
+		if q.size() >= 40:                       # (a door whose threshold is higher than a man stands on tells nothing)
+			reach = got
+
+	## Can whoever works it come before a thing of this foot?
+	func come_to(spot: Dictionary, foot: Array) -> bool:
+		if reach.is_empty():
+			return true
+		var out: Vector2i = spot.out
+		var at := Vector2i(int(spot.x), int(spot.z)) + out * (ceili(int(foot[1]) * 0.5) + BODY + 2)
+		for dz in range(-4, 5, G):
+			for dx in range(-4, 5, G):
+				var i := floori((at.x + dx - lo.x) / float(G))
+				var j := floori((at.y + dz - lo.y) / float(G))
+				if i >= 0 and j >= 0 and i < gw and j < gh and reach[j * gw + i] == 1:
+					return true
+		return false
 
 	## Would something solid on this box of voxels shut a way? Once round it, a body's half width off: where he can stand must be one
 	## stretch (he walks past it, or it stands in a corner), not two (it is a plug: he is on one side of it or on the other).
@@ -804,14 +859,17 @@ class Space extends RefCounted:
 			if not got.is_empty() and all_pass(got, feet):
 				return got
 		var isle := _isle(feet)
-		if not isle.is_empty() and all_pass(isle, feet):
+		var all_come := true
+		for n in isle.size():
+			all_come = all_come and come_to(isle[n], feet[n])
+		if not isle.is_empty() and all_come and all_pass(isle, feet):
 			return isle
 		var one: Array = []                      # wherever each finds a wall, or a free place, by itself
 		for f: Array in feet:
 			var s: Array = _walls([f], 0)
 			if s.is_empty():
 				s = _isle([f])
-				if not s.is_empty() and not all_pass(s, [f]):
+				if not s.is_empty() and not (all_pass(s, [f]) and come_to(s[0], f)):
 					s = []
 			if s.is_empty():
 				var c := middle(Vector2i(ceili(int(f[0]) * 0.5) + 1, ceili(int(f[1]) * 0.5) + 1), 5, true, true)
@@ -858,7 +916,7 @@ class Space extends RefCounted:
 					if back < 2:
 						continue
 					var spot := {x = x, z = z, out = d}
-					if clear(body_of(spot, foot, FRONT)) and not plugs(body_of(spot, foot)):
+					if clear(body_of(spot, foot, FRONT)) and not plugs(body_of(spot, foot)) and come_to(spot, foot):
 						spot["turn"] = fposmod(atan2(z - mid.y, x - mid.x), TAU)
 						out.append(spot)
 		out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:

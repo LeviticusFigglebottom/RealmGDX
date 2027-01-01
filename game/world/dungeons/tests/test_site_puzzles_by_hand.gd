@@ -51,6 +51,7 @@ func _run() -> void:
 	root.add_child(world)
 	world.setup(vs)
 	_words(world, plans)
+	_in_reach(plans)
 	_locks(world, plans)
 	_bells(world, vs, plans)
 	_other_ways(world, plans)
@@ -252,6 +253,49 @@ static func depth_by_the_stairs(plan: Dictionary) -> Dictionary:
 			elif deep.has(int(l.to_level)) and not deep.has(int(l.from_level)):
 				deep[int(l.from_level)] = int(deep[int(l.to_level)]) - 1
 	return deep
+
+
+## Every thing of every riddle can be come to by a body from the way in (SiteDungeonWalk, its own voxels), within a hand's reach. Planted: the
+## shrine of world 6 as it was, whose seal had both its words cut in a pocket behind the hall's slanting wall.
+static func out_of_reach(p: Dictionary, levels: Array) -> Array:
+	var out: Array = []
+	for lv: int in levels:
+		var b := SiteDungeonBuilder.build_level(p, lv)
+		var works: Array = SitePuzzlePieces.lay(b, p, lv)
+		var g := SiteDungeonWalk.Grid.new(b, p, lv, {})
+		var o: Vector3i = b.origin
+		var from: Array = [g.nearest((b.entrance_pos as Vector3i) - o, 12)]
+		for rid: Variant in ((p.levels[lv] as Dictionary).get("entries", []) as Array):      # (a level laid by hand may be come back to by another way)
+			if (b.rooms as Dictionary).has(rid):
+				from.append(g.nearest(((b.rooms[rid] as Dictionary).centre as Vector3i) - o, 12))
+		for s0: int in from:
+			if s0 >= 0 and g.st_r[s0] == 0:
+				g.flood(s0)
+		for w: Dictionary in works:
+			for pc: Dictionary in w.pieces:
+				if pc.has("at") and not g.near(Vector3i((pc.at as Vector3).floor()), 32, 24):
+					out.append("L%d %s/%s (%s)" % [lv, w.id, pc.id, w.family])
+	return out
+
+
+func _in_reach(plans: Dictionary) -> void:
+	var names: Array = plans.keys()
+	var res: Array = []
+	res.resize(names.size())
+	var grp := WorkerThreadPool.add_group_task(func(j: int) -> void:
+		var p: Dictionary = plans[names[j]]
+		res[j] = out_of_reach(p, range((p.levels as Array).size())), names.size(), 2, true, "riddles in reach")
+	WorkerThreadPool.wait_for_group_task_completion(grp)
+	var bad: Array = []
+	for j in names.size():
+		for t: String in res[j]:
+			bad.append("%s %s" % [names[j], t])
+	_ok(bad.is_empty() and not names.is_empty(), "PH9 every thing of every riddle can be come to, in %d places" % names.size(), str(bad.slice(0, 12)))
+	if plans.has("s6_site_7"):
+		SitePuzzlePieces.planted_pocket = true
+		var was := out_of_reach(plans["s6_site_7"], [2])
+		SitePuzzlePieces.planted_pocket = false
+		_ok(not was.is_empty(), "PH9 planted: on a floor nobody gets to they are named", str(was))
 
 
 ## Every door locked with a key: is the word true that tells where the key lies? And at the first six of them what he is told,
