@@ -47,6 +47,11 @@ const GATE_SHOW := 0
 const GATE_WAIT := 1
 const GATE_DROP := 2
 ## Notices that reached the screen as a card, and their words (the first 200), for tests that count what a player saw.
+signal fall_told(who: String)
+## Tests only (test_one_event_one_notice.gd): a card does not silence the notice of the same fall, as it was.
+static var planted_says_twice := false
+var _card_told := {}          # the name of who fell -> how long a notice of the same fall stays unsaid
+const CARD_TOLD_S := 20.0
 var cards_shown := 0
 var shown_texts: Array[String] = []
 var _backlog_gap := 0.0
@@ -406,7 +411,7 @@ func poll(now_ms: int = -1) -> int:
 			if g == GATE_WAIT:
 				continue
 			_seen_counts[seq] = cnt
-			if g == GATE_DROP:
+			if g == GATE_DROP or _told_by_card(item):
 				continue
 			_push_toast_card(item)
 			touched += 1
@@ -419,6 +424,22 @@ func poll(now_ms: int = -1) -> int:
 		_backlog = false                  # nothing left waiting
 	_sync_visibility()
 	return touched
+
+
+## A card of its own has just told who fell: the notice of the same fall ("A fight won") goes into the journal only, whether it comes
+## after the card or already stands. Every place that shows such a card says so here, with the name its notice has.
+func card_tells(who_fell: String) -> void:
+	if who_fell.strip_edges() == "" or planted_says_twice:
+		return
+	_card_told[who_fell] = CARD_TOLD_S
+	fall_told.emit(who_fell)
+	for i in range(_active_toasts.size() - 1, -1, -1):
+		if _told_by_card(_active_toasts[i]):
+			_remove_toast_at(i)
+
+
+func _told_by_card(item: Dictionary) -> bool:
+	return String(item.get("entry_key", "")) in ["deed.Defeat", "deed.Kill"] and _card_told.keys().any(func(n: String) -> bool: return String(item.get("text", "")).contains(n))
 
 
 ## True while `item` has to wait: a fight is on, or others held by it are still being shown one by one.
@@ -698,6 +719,10 @@ func dismiss_arrival_digest() -> void:
 
 ## Advances auto-fade timers (and optionally polls the bound feed). Callable deterministically in tests.
 func step(delta: float, now_ms: int = -1) -> void:
+	for n: String in _card_told.keys():
+		_card_told[n] = float(_card_told[n]) - delta
+		if _card_told[n] <= 0.0:
+			_card_told.erase(n)
 	if delta > 0.0:
 		_elapsed_ms += int(round(delta * 1000.0))
 		if not held:

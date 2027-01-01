@@ -501,11 +501,10 @@ func _test_ten_screens_host(fx: Dictionary) -> void:
 	await process_frame
 
 	var expected_order: Array[StringName] = [
-		&"journal", &"inventory", &"map", &"market", &"crafting", &"chronicle",
-		&"character", &"companions", &"council", &"crime",
+		&"journal", &"inventory", &"map", &"crafting", &"character", &"companions", &"market", &"council", &"crime", &"chronicle",
 	]
 	_ok("TEN", host.get_tab_order() == expected_order and host.get_tab_button_texts().size() == 10,
-		"PlayerScreensHost exposes all 10 tabs in canonical order (6 core + 4 Realm/M7/M8)")
+		"PlayerScreensHost exposes all 10 pages in the order of its seven sections")
 
 	# Open all 10 screens and verify live data bindings
 	var opened_all := true
@@ -560,7 +559,7 @@ func _test_ten_screens_host(fx: Dictionary) -> void:
 	var cycled: Array[StringName] = []
 	for _step in 10:
 		cycled.append(host.cycle_tab(1))
-	var cycle_wraps: bool = cycled[9] == &"journal" and cycled[5] == &"character" and cycled[8] == &"crime"
+	var cycle_wraps: bool = cycled[9] == &"journal" and cycled[3] == &"character" and cycled[7] == &"crime" and cycled[8] == &"chronicle"
 	host.open_screen(&"journal")
 	host.journal_screen.show_on_map_requested.emit(0, int(fx["sid2"]), "q_bandit_watch")
 	var j2m: bool = host.active_screen_id() == &"map"
@@ -595,7 +594,7 @@ func _hub_tabs_fit(host: PlayerScreensHost, vp: SubViewport, canvas: Vector2i, o
 		var most := Vector2(1480, 850) if sid == &"map" else Vector2(1180, 780)
 		var win_ok: bool = wr.size.x <= most.x + 0.5 and wr.size.y <= most.y + 0.5 and wr.position.x >= 31.5 and wr.position.y >= 31.5 \
 			and wr.end.x <= float(canvas.x) - 31.5 and wr.end.y <= float(canvas.y) - 31.5
-		var tb: Button = host.get_tab_button(sid)
+		var tb: Button = host.get_tab_button(sid) if sid != &"chronicle" else host.find_child("HostTab_books", true, false) as Button      # (it lies on the shelf of books)
 		var gr: Rect2 = tb.get_global_rect()
 		var tab_ok: bool = tb.is_visible_in_tree() and tb.get_theme_font_size("font_size") >= 13 \
 			and tb.size.x + 0.5 >= tb.get_minimum_size().x and wr.grow(0.5).encloses(gr) \

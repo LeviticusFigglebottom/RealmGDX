@@ -322,10 +322,10 @@ func _check_game_paths(session: Object) -> void:
 	_ok(not host.request_ledger(), "L9 the hub asks for nothing while no scene listens")
 	var asked: Array[int] = []
 	host.ledger_requested.connect(func(slot: int) -> void: asked.append(slot))
-	host.open_screen(&"journal")
+	host.open_screen(&"books")
 	await process_frame
 	var btn: Button = host.find_child("HubLedgerButton", true, false)
-	_ok(btn != null and btn.visible and btn.text != "" and btn.focus_mode == Control.FOCUS_ALL, "L9 the hub shows a focusable Realm Ledger button")
+	_ok(btn != null and btn.visible and btn.text != "" and btn.focus_mode == Control.FOCUS_ALL, "L9 the shelf of books has a focusable line for the Realm Ledger")
 	if btn != null:
 		btn.pressed.emit()
 	_ok(asked == [1], "L9 the hub button asks for the ledger of its own slot (%s)" % str(asked))

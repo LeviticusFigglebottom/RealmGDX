@@ -397,6 +397,7 @@ func _theft(rec: Dictionary, skip: Dictionary) -> bool:
 		if what.has("stall"):
 			await c.walk_and_press(what["pos"], 1.0)
 			await c.D.click("steal")
+			c.D.LJ.StallHand.shut(c.v)
 			await _leave()
 			SettlementServices.of(c.v).close_card()
 		else:

@@ -335,10 +335,38 @@ static func compact(btn: Button, th: Theme, px_h: int, px_v: int) -> void:
 ## A small-caps toolbar or tab button that can shrink with its row instead of pushing the window wider.
 static func toolbar_button(btn: Button, th: Theme, text_scale: float, selected: bool) -> void:
 	btn.theme_type_variation = &"PrimaryButton" if selected else &""
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER      # beside a sentence of three lines it stays a button's height
 	btn.clip_text = true
 	btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	btn.add_theme_font_size_override(&"font_size", button_px(text_scale))
 	compact(btn, th, 12, 7)
+
+
+## One of the words over a page that lead to its other leaf: no frame, the open one in the page's red (or gilt) with a line under it.
+static func word_tab(btn: Button, th: Theme, text_scale: float, selected: bool) -> void:
+	btn.theme_type_variation = &"TabWord"
+	btn.focus_mode = Control.FOCUS_ALL
+	btn.add_theme_font_size_override(&"font_size", button_px(text_scale) + 2)
+	if th == null:
+		return
+	if th.has_font("font", "Button"):
+		btn.add_theme_font_override(&"font", th.get_font("font", "Button"))
+	var lit := th.get_color("font_color", "SectionLabel")
+	var ink := th.get_color("font_color", "Label")
+	var quiet := Color(ink, 0.78)
+	for c: StringName in [&"font_color", &"font_hover_color", &"font_focus_color", &"font_pressed_color", &"font_hover_pressed_color"]:
+		btn.add_theme_color_override(c, lit if selected else (quiet if c == &"font_color" else ink))
+	for st: String in BUTTON_STATES:
+		var sb := StyleBoxFlat.new()
+		sb.draw_center = false
+		sb.set_content_margin_all(6.0)
+		sb.border_color = lit
+		if selected:
+			sb.border_width_bottom = 3
+		if st == "focus":
+			sb.set_border_width_all(2)
+			sb.set_corner_radius_all(3)
+		btn.add_theme_stylebox_override(st, sb)
 
 
 ## A list row: body face at body size, left aligned, wrapping inside its well.
@@ -533,7 +561,7 @@ static func wrap_lines(root: Node) -> int:
 			continue
 		for ch in n.get_children():
 			stack.append(ch)
-		if not (n is Label or (n is Button and not n is OptionButton)) or bool(n.get(&"clip_text")):
+		if not (n is Label or (n is Button and not n is OptionButton)) or bool(n.get(&"clip_text")) or (n as Control).theme_type_variation == &"TabWord":
 			continue
 		var c := n as Control
 		if int(c.get(&"autowrap_mode")) != TextServer.AUTOWRAP_OFF or not String(c.get(&"text")).strip_edges().contains(" "):

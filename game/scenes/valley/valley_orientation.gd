@@ -1440,8 +1440,24 @@ func _wire_ui() -> void:
 			var hud: Variant = host.get(&"hud") if is_instance_valid(host) else null
 			return String((hud as Object).call(&"goal_text")) if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"goal_text") else "")
 		(js as Object).set(&"unlived", Callable(self, &"journal_unlived"))
+		(js as Object).set(&"came_on", func() -> int:
+			var first := ValleyFirstHour.of(host).start_min if host is LivingValley else -1
+			return first / 1440 if first >= 0 else -1)
+		(js as Object).set(&"place_known", _journal_knows)
 		(js as Object).set(&"places_read", func(slot: int) -> Array[Dictionary]: return SiteReadings.places(host.get(&"session"), slot))
 		(js as Object).connect(&"quest_action_requested", _on_journal_action)
+
+
+## The place where he is, or one whose ground he has seen.
+func _journal_knows(sid: int) -> bool:
+	var s: Variant = host.get(&"session") if is_instance_valid(host) else null
+	var w: Variant = host.get(&"world") if is_instance_valid(host) else null
+	if not (s is Object) or sid == int((s as Object).get(&"active_settlement_id")) or not (w is ValleyWorld):
+		return true
+	for h: Dictionary in (w as ValleyWorld).hamlet_places:
+		if int(h["settlement_id"]) == sid:
+			return MapKnowledge.of(s).is_revealed(int(host.get(&"local_slot")), (h["pos"] as Vector2).x, (h["pos"] as Vector2).y)
+	return false
 
 
 ## True for a step of the guided road that was set aside and never walked: the journal does not call it settled.

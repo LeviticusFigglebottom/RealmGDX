@@ -5,6 +5,8 @@ extends SceneTree
 ##   TW3 a line that comes while a long one is unread: the new one first, and the old one whole after it
 ##   TW4 in another place nothing more is said of the one before
 ##   TW8 with a blade at work: right of the middle, one line at a time, nothing lost; back in its row when the blade rests
+##   TW27 what stands there when the fight begins goes at once and comes whole after it, unless it was read, was a cry or is no longer so;
+##        planted, as it was: a long notice stays in the middle of the blows
 ##   TW6 a line that is no longer so and had to wait is not said late; what waited with it is
 ##   TW7 planted: one taken back that comes all the same is seen
 ##   TW9 the same line never comes twice while a fight lasts, and may come again in the next
@@ -108,7 +110,11 @@ func _run() -> void:
 	for w2: String in words:
 		hud.show_toast(w2)
 	var stacked := hud._status_toast_lbl.text.split("\n").size()
+	hud.toasts_anew()
 	hud.set_blade(true, 0.05)
+	hud.show_toast("Edyth: Heaven willing, stop it!")
+	for w2: String in words:
+		hud.show_toast(w2)
 	await process_frame
 	await process_frame
 	var panel := hud._status_toast_panel.get_global_rect()
@@ -298,6 +304,7 @@ func _run() -> void:
 			for _i in 18:
 				hud.tick_hud_effects(0.05)
 		hud.set_blade(true, 0.1)
+		hud.set_blade(false, 99.0)
 		p = await _panels(hud)
 		_ok(_all(p).contains("gate") == planted and _all(p).contains("bell"), "TW24 %s" % ("planted: what has stood for two seconds comes again" if planted else "what has stood for two seconds does not come again; what has not does"), str(p))
 	HudT.planted_comes_back = false
@@ -340,6 +347,37 @@ func _run() -> void:
 		_ok(again == (case != "later"), "TW26 a line that had to step back, %s: %s" % [case, "it is told" if case != "later" else "seventeen minutes of the clock on it is no news"], str(seen))
 	HudT.planted_long_ago = false
 	hud.world_clock = Callable()
+	for planted: bool in [true, false]:
+		HudT.planted_reads_on = planted
+		hud.set_blade(false, 99.0)
+		hud.forget_toasts()
+		hud.show_toast_while("The gate stands open.", func() -> bool: return false)
+		hud.show_toast(long)
+		hud.show_shout("Orin: Guards!")
+		hud.show_toast_now("You wait 1 h. It is 19:01.")
+		for _i in 10:
+			hud.tick_hud_effects(0.05)
+		hud.set_blade(true, 0.05)
+		var gone: bool = hud._status_toast_timer <= 0.0 and not hud._status_toast_panel.visible
+		for i in 200:                                        # ten seconds of blows; what happens in them is told beside them
+			hud.set_blade(true, 0.05)
+			if i == 20:
+				hud.show_toast("He falls.")
+			gone = gone and not (hud._status_toast_timer > 0.0 and hud._status_toast_lbl.text.contains(long))
+			hud.tick_hud_effects(0.05)
+		hud.set_blade(false, 99.0)
+		p = await _panels(hud)
+		if planted:
+			_ok(not gone, "TW27 planted, as it was: a notice stays there while he is struck", str(p))
+		else:
+			_ok(gone and p.size() == 1 and String(p[0][0]) == long, "TW27 it goes with the first blow and comes whole after the last; the cry, the hour and what is no longer so do not", str(p))
+	hud.forget_toasts()
+	hud.show_toast("The mill is shut.")
+	for _i in 50:
+		hud.tick_hud_effects(0.05)
+	hud.set_blade(true, 0.05)
+	hud.set_blade(false, 99.0)
+	_ok(hud._status_toast_timer <= 0.0, "TW27 what he has read does not come again", hud._status_toast_lbl.text)
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()
 	quit(0 if _bad == 0 else 1)

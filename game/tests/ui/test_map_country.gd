@@ -431,7 +431,7 @@ func _go() -> void:
 	var strays: Array = moved[true].filter(func(m: Array) -> bool: return not small.call(m))
 	u.check(nameless.is_empty(), "CM16: no town is without its name", nameless)
 	u.check(strays.size() * 10 <= sheets * 2 / 3, "CM16: the towns' names stay where they were as he learns his map: %d of %d moved" % [strays.size(), sheets * 2 / 3 * towns.size()], strays)
-	u.check(moved[true].filter(small).size() * 2 <= sheets * 2 / 3 and moved[false].size() > moved[true].size() * 2, "CM16: on the smallest frame %d moved; planted: names placed by what he knows alone go about %d times" % [moved[true].filter(small).size(), moved[false].size()])
+	u.check(moved[true].filter(small).size() * 2 <= sheets * 2 / 3 and moved[false].size() > moved[true].size() * 2, "CM16: on the smallest frame %d moved; planted: names placed by what he knows alone go about %d times" % [moved[true].filter(small).size(), moved[false].size()], moved[true].filter(small))
 	var adrift := far_names.filter(func(f: Array) -> bool: return (f[0] as Vector2).x >= 700.0)
 	u.check(adrift.size() * 10 <= sheets * 2 / 3, "CM17: the quest's name stands by its banner: %d of %d far off (and %d of %d on the smallest frame)" % [adrift.size(), sheets * 2 / 3, far_names.size() - adrift.size(), sheets / 3], adrift)
 
@@ -572,7 +572,8 @@ func _go() -> void:
 	page.call(&"_render_all")
 	await _frames(4)
 	var said := " ".join(PackedStringArray(page.find_child("InspectorBody", true, false).find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)))
-	u.check(said.contains("Your quest leads here: Down the Meadow Road.") and not said.to_lower().contains("settlement"), "CM13: the town is told in words, with the quest that leads there", said)
+	var leads := String(((page.get(&"_chart") as Dictionary).get("goal", {}) as Dictionary).get("title", ""))      # (the chart may have been read anew meanwhile, with the quest he really has)
+	u.check(leads != "" and said.contains("Your quest leads here: %s." % leads) and not said.to_lower().contains("settlement"), "CM13: the town is told in words, with the quest that leads there", said)
 	var dumb: Array = preload("res://people/people_enums.gd").SITUATION_KINDS.filter(func(k: StringName) -> bool:
 		var m := MapScreen.matters_of(String(k).replace("_", " ").capitalize())
 		return m.size() != 1 or m[0].contains("screen.map") or not m[0].ends_with("."))

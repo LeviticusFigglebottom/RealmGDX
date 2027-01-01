@@ -18,6 +18,7 @@ extends RefCounted
 ##   talk                  ValleyTalk's "Rumours?" topic asks tell() too (talk_choice); a trader sells the valley's map
 ##                         and a traveller's book (talk_decorate / talk_choice).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PlaceBook := preload("res://ui/map/place_book.gd")      # the map's rows; he has been where he stands (the interface lane)
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PROVIDER := "rumours"
@@ -1064,6 +1065,19 @@ static func stall_choices(lv: Node) -> Array:
 	var held := int(surf.call(&"coin_of", slot)) if surf != null else 0  # theme-lint: ok (ValleySurfaces API name)
 	return [{"id": "rumours:map", "text": RumourMill.fill(String(tk.get("map_label", "")), {"price": price}), "enabled": held >= price,
 		"hint": String(tk.get("map_hint" if held >= price else "broke", ""))}] + rows
+
+
+## The same wares for a window with prices: [{id, name, price, about}].
+static func stall_papers(lv: Node) -> Array:
+	var self_r := _provider(lv, PROVIDER) as ValleyRumours
+	var out: Array = []
+	for c: Dictionary in stall_choices(lv):
+		if String(c["id"]) == "rumours:map":
+			out.append({"id": "rumours:map", "name": ScreenWords.w("items.stall.map"), "price": int(self_r._words("talk").get("map_price", 12)), "about": ScreenWords.w("items.stall.map_about"), "icon": "letter"})
+		else:
+			var o := ChroniclerShelf.offer(_session(lv), _slot(lv))
+			out.append({"id": String(c["id"]), "name": String(o["title"]), "price": int(o["price"]), "about": ScreenWords.w("items.stall.book_about", {"name": String(o["name"])}), "icon": "book"})
+	return out
 
 
 ## The stall card's choice pressed: the same sale as in talk (buy). Returns what the trader says.

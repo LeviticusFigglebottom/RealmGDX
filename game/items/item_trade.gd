@@ -27,14 +27,22 @@ var place := 0
 var stock: Array[ItemModel] = []          # what stands on the boards now
 var _tags := {}                           # item instance -> {"n": plan index} | {"back": index}
 var _key := ""
+var who := ""
+var owner_name := ""
+var lies_here := Callable()
 var _back_cp := {}                        # item id -> what he gave for it while this window stood open: he lets it go again for that
 
 
-static func open(p_session: ValleySession, p_slot: int, p_keeper: String, p_place := 0) -> ItemTrade:
+## `p_who`: one of several stalls of this market, by its keeper: the market's wares lie shared out among them (`p_lies_here`: (kind, index)
+## -> bool), and each has a purse, a memory and a shelf of the player's things of his own. "": all of the market on one counter.
+static func open(p_session: ValleySession, p_slot: int, p_keeper: String, p_place := 0, p_who := "", p_lies_here := Callable(), p_name := "") -> ItemTrade:
 	var t := ItemTrade.new()
 	t.session = p_session
 	t.slot = p_slot
 	t.keeper = p_keeper
+	t.who = p_who
+	t.lies_here = p_lies_here
+	t.owner_name = p_name
 	t.place = p_place if p_place != 0 else p_session.active_settlement_id
 	t._lay_out()
 	return t
@@ -81,6 +89,31 @@ func _record() -> Dictionary:
 	return shops[_key]
 
 
+## What this one keeper has bought and paid out. (A journey from when the market was one shop: what lay there is the first stall's he comes to.)
+func _his() -> Dictionary:
+	var rec := _record()
+	if who == "":
+		return rec
+	var stalls: Dictionary = rec.get_or_add("stalls", {})
+	if not stalls.get(who) is Dictionary:
+		var old := stalls.is_empty()
+		stalls[who] = {"bought": rec["bought"] if old else []}
+		for k: String in ["paid", "makes"]:
+			if old and rec.has(k):
+				stalls[who][k] = rec[k]
+				rec.erase(k)
+		if old:
+			rec["bought"] = []
+	return stalls[who]
+
+
+## By what goods a thing lies at a stall ("" none in particular).
+static func shelf_of(it: ItemModel) -> String:
+	if ItemSources.teaches(it.base_id):
+		return "luxury"
+	return String({&"weapon": "tools_weapons", &"shield": "tools_weapons", &"clothing": "cloth", &"armour": "cloth", &"food": "meat_fish"}.get(GearCatalog.kind(it), "timber"))
+
+
 func _lay_out() -> void:
 	_key = "%s|%s" % [RealmRng.to_hex64(place), keeper]
 	stock.clear()
@@ -104,10 +137,13 @@ func _lay_out() -> void:
 			continue
 		var made := ItemSources.make_all([plan[i]], ledger().data, ctx)
 		if not made.is_empty():
+			if lies_here.is_valid() and not bool(lies_here.call(shelf_of(made[0]), i)):
+				continue
 			stock.append(made[0])
 			_tags[made[0]] = {"n": i}
-	for i in (rec["bought"] as Array).size():
-		var r := ItemModel.from_dict(rec["bought"][i])
+	var back: Array = _his()["bought"]
+	for i in back.size():
+		var r := ItemModel.from_dict(back[i])
 		if bool(r["ok"]):
 			stock.append(r["item"])
 			_tags[r["item"]] = {"back": i}
@@ -134,7 +170,7 @@ func pays(it: ItemModel, more := 0) -> int:
 
 ## Pieces of this make he has bought of the player this week.
 func bought_alike(it: ItemModel) -> int:
-	return int((_record().get("makes", {}) as Dictionary).get(it.base_id, 0))
+	return int((_his().get("makes", {}) as Dictionary).get(it.base_id, 0))
 
 
 ## The craft station whose buyer takes `it`, for a piece the player made at one ("" for anything else): at the boards it
@@ -197,7 +233,7 @@ func day_purse() -> int:
 
 ## What this keeper has paid the player for finds today.
 func paid_today() -> int:
-	var p: Array = _record().get("paid", [])
+	var p: Array = _his().get("paid", [])
 	return int(p[1]) if p.size() == 2 and int(p[0]) == _day() else 0
 
 
@@ -210,6 +246,63 @@ func left_today() -> int:
 ## whatever it costs; work of his own hand and curios are paid out of another purse.)
 func past_purse(it: ItemModel) -> bool:
 	return paid_today() > 0 and _own_work(it) == "" and GearCatalog.kind(it) != &"curio" and refuses(it, true) == "" and pays(it) > left_today()
+
+
+# what a window needs to know of a counter, so that a stall with raw goods can answer for itself (StallTrade)
+
+## The player's own thing with this number on it.
+func thing(iid: int) -> ItemModel:
+	return PlayerGear.of(session, slot).item(iid)
+
+
+## His pack, each heap of alike things as one list.
+func my_piles() -> Array:
+	var gear := PlayerGear.of(session, slot)
+	return gear.stacks().map(func(st: Dictionary) -> Array: return (st["ids"] as Array).map(func(i: int) -> ItemModel: return gear.item(i)))
+
+
+func pile_key(it: ItemModel) -> String:
+	return PlayerGear.stack_key(it)
+
+
+## What the next of a heap costs when `laid` of it lie on the counter already (things: the same for each).
+func ask_next(it: ItemModel, _laid := 0) -> int:
+	return ask(it)
+
+
+## Why a thing of the keeper's that lies there cannot be had today ("": it can).
+func withheld(_it: ItemModel) -> String:
+	return ""
+
+
+## What he can still lay out today for a thing like `it`, and what stands over the list about his coin.
+func left_for(_it: ItemModel) -> int:
+	return left_today()
+
+
+func purses() -> String:
+	return ScreenWords.w("items.trade_window.his_purse", {"money": VoiceWords.money(left_today())})
+
+
+## What one of it weighs in his pack.
+func kilos(it: ItemModel) -> float:
+	return it.effective_weight_kg()
+
+
+## With a bare counter the button buys or sells one of what he looks at.
+func one_at_a_time() -> bool:
+	return false
+
+
+## {title, says}: what stands over the window, and what the keeper says first.
+func heading() -> Dictionary:
+	var row: Dictionary = ItemSources.doc()["keepers"][keeper]
+	return row if owner_name == "" else row.merged({"title": ScreenWords.w("items.stall.title", {"name": owner_name})}, true)
+
+
+## What else can be done at this counter: [{id, text, deal}], a button each; `deal`: it belongs beside the deal's own button.
+func also() -> Array:
+	return []
 
 
 func _day() -> int:
@@ -225,14 +318,14 @@ func buy(it: ItemModel) -> Dictionary:
 	session.surfaces.credit_coin(slot, -cost)
 	session.purse.adopt(slot)
 	var tag: Dictionary = _tags[it]
-	var rec := _record()
+	var rec := _his()
 	var me := int(ledger().slot_state(slot).get("person_id", 0))
 	it.owner_of_record = me
 	it.holder_id = me
 	it.record_event("traded", ledger().current_tick, ledger().current_year, me, "you", session.recorded_name(place), "Bought for %s" % VoiceWords.money(cost))
 	var r := PlayerGear.of(session, slot).take_new(it)
 	if tag.has("n"):
-		(rec["sold"] as Array).append(int(tag["n"]))
+		(_record()["sold"] as Array).append(int(tag["n"]))
 	else:
 		(rec["bought"] as Array).remove_at(int(tag["back"]))
 	_lay_out()
@@ -255,7 +348,7 @@ func sell(iid: int) -> Dictionary:
 	ledger().remove_item(slot, iid)
 	session.surfaces.credit_coin(slot, got)
 	session.purse.adopt(slot)
-	var rec := _record()
+	var rec := _his()
 	if GearCatalog.kind(it) != &"curio":
 		rec["paid"] = [_day(), paid_today() + got]
 	var makes: Dictionary = rec.get("makes", {})
@@ -326,7 +419,7 @@ func deal(give: Array[int], take: Array[ItemModel]) -> Dictionary:
 	if not bool(r["ok"]):
 		return r
 	var led := ledger()
-	var rec := _record()
+	var rec := _his()
 	var coin := -int(r["cost_cp"])
 	var sold: Array[ItemModel] = []
 	var gave: Array[int] = []
@@ -350,7 +443,7 @@ func deal(give: Array[int], take: Array[ItemModel]) -> Dictionary:
 		var cost := ask(it)
 		var tag: Dictionary = _tags[it]
 		if tag.has("n"):
-			(rec["sold"] as Array).append(int(tag["n"]))
+			(_record()["sold"] as Array).append(int(tag["n"]))
 		else:
 			back.append(int(tag["back"]))
 			if _back_cp.has(it.item_id):          # taken back before he left: as if it had never been sold
@@ -396,7 +489,7 @@ func why(it: ItemModel, mine: bool) -> String:
 		return "You sold him this just now. He lets it go again for the same coin."
 	var had := bought_alike(it)
 	if mine and had > 0:
-		return "He has bought %s like it from you this week, and gives less for each." % VoiceWords.count(had, "piece")
+		return "You have sold %s like it here this week, so each brings less now." % VoiceWords.count(had, "piece")
 	var st := String(it.condition.get("state", "sound"))
 	if st in ["damaged", "broken"]:
 		return "It is %s, and that takes most of its worth away." % ("broken" if st == "broken" else "badly worn")
