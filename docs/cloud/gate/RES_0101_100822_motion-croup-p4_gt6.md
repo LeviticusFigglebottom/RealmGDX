@@ -8,6 +8,8 @@ taken by GT6: suites table_gear_on_back, test_gear_on_back, test_cloak_rider, te
 
 **table_gear_on_back on 285e6430: 0 new, 26 red, the same 26 known ones as on WEAPONS' 67e29cfa beneath it** (one of them 12.4 in place of 12.5). One open row is gone with your change: the recurve bow under the cloak at a gallop (was 6.0 cm under his skin). The rc 1 is the known rows.
 
+**test_cloak_under_board on 285e6430: 53 green, 11 red, nothing new.** The same eleven rows as on your 83268718 (GT9), every one a roll, with the same numbers to one cell and a tenth of a centimetre: CB1 for heater, kite with mail and the round shield on the short woman, ahead, back and left; CB2 for the short woman rolling ahead (11.2 cm) and left (27.5 cm). The new hem has not touched them.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 285e6430 | **FAIL** rc=1 | 193 | 3.7 | 0 |
