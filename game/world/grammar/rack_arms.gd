@@ -11,12 +11,12 @@ const S := 1.0 / 16.0
 
 ## `item` stands on `foot` and leans on what is at `over`, a point of its middle line; its flat looks to `face`. `point`:
 ## its point is down, else its butt.
-static func lean(item: String, foot: Vector3, over: Vector3, face: Vector3, rest: Vector3i, point := true, tier := "iron") -> Array:
+static func lean(item: String, foot: Vector3, over: Vector3, face: Vector3, rest: Vector3i, point: bool, tier: String) -> Array:
 	return [item, tier, foot.x, foot.y, foot.z, over.x, over.y, over.z, face.x, face.y, face.z, 1 if point else 0, rest.x, rest.y, rest.z]
 
 
 ## A shield on the wall: the middle of its back at `at`, its face to `face`.
-static func hang(shield: String, at: Vector3, face: Vector3, rest: Vector3i, tier := "iron") -> Array:
+static func hang(shield: String, at: Vector3, face: Vector3, rest: Vector3i, tier: String) -> Array:
 	return [shield, tier, at.x, at.y, at.z, 0.0, 0.0, 0.0, face.x, face.y, face.z, 2, rest.x, rest.y, rest.z]
 
 
