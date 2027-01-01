@@ -1,6 +1,6 @@
-# Result idle_0101_2b-cures_gt4 (part, 18:23 UTC, 1 to come)
+# Result idle_0101_2b-cures_gt4 (FINAL)
 - branch: claude/cloud-gt4-2b-cures; run on cures; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 11 pass, 0 not green; SCRIPT ERROR 0
+- 11 pass, 1 not green; SCRIPT ERROR 0
 
 **An offer for MQ and Z: MQ's 2b (b10f8c60aa) with its three cures on it, on claude/cloud-gt4-2b-cures, 63c80351bd, two commits, nothing else changed.** Not asked for by anybody; take it, or the lines, or leave it.
 1. 98bd7d43ce: MQ's own 6c2de967aa picked onto 2b (GL0: who goes his own way hears of the villages at once; in test_hamlet_board MQ's newer HO1 taken whole).
@@ -21,5 +21,9 @@
 | test_stories_journey | - | PASS | 271 | 5.0 | 0 | 2 | cures |
 | test_quest_where | - | PASS | 158 | 4.5 | 0 | - | cures |
 | test_card_words | - | PASS | 52 | 3.5 | 0 | - | cures |
+| test_story_play_war | - | RED (exit 1) | 1324 | 5.5 | 0 | - | cures |
 
-To come: test_story_play_war
+test_story_play_war, the failing lines:
+```
+FAIL P8 the town says something of it  [[]]
+```
