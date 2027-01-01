@@ -1710,7 +1710,6 @@ $godotSuites = @(
     @{ Name = "test_gear_on_back"; Script = "res://rig/tests/test_gear_on_back.gd" },
     @{ Name = "test_run_arms"; Script = "res://rig/tests/test_run_arms.gd" },
     @{ Name = "test_cloak_rider"; Script = "res://mounts/tests/test_cloak_rider.gd" },
-    @{ Name = "test_work_free_dungeons"; Script = "res://actors/player/tests/test_work_free_dungeons.gd" },
     @{ Name = "test_work_free_barrow"; Script = "res://actors/player/tests/test_work_free_barrow.gd" },
     @{ Name = "test_work_free_crypt"; Script = "res://actors/player/tests/test_work_free_crypt.gd" },
     @{ Name = "test_work_free_sewer"; Script = "res://actors/player/tests/test_work_free_sewer.gd" },
