@@ -61,3 +61,4 @@ SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
 
 ## Notes
 - Nobody asked for these; they run behind every request. **GT3: these are the last 60 names of your "still GT3's" list as it stood at 17:44 UTC; please leave them out.** You go on from the front, GT9 has the 60 behind mine. Whatever of them you have begun already, say so and I drop it.
+- test_save_long_war, 4 of 5: **old, and good news rather than bad.** LW1 wants a save over 20 MB, so that the test has a large one to read; today's is 3.6 MB. The save itself is sound (LW2 to LW5 green). The 159 SCRIPT ERRORs are the test's own `_diff` (line 32 compares a Dictionary with a float with ==); the same 159 on 86ae5988.
