@@ -313,8 +313,23 @@ static func press_card(v: LivingValley, id: String) -> bool:
 			if b.disabled:
 				return false
 			b.pressed.emit()
+			through_counter(v)
 			return true
 	return false
+
+
+## A press on a stall's good opens the trade window with that line framed: as a player who wants just the one does, one press
+## on its button and Escape; the stall's card stands there again two frames later. Nothing when no such window is open.
+static func through_counter(v: LivingValley) -> void:
+	if v == null or not (v.get("valley_gear") is ValleyGear) or not v.valley_gear.is_exchange_open():
+		return
+	var w: ExchangeWindow = v.valley_gear._exchange
+	if String((w.get(&"shop") as Object).get(&"keeper") if w.get(&"shop") != null else "") != "stall":
+		return
+	var b := w.find_child("ActButton", true, false) as Button
+	if b != null and not b.disabled:
+		b.pressed.emit()
+	w.close()
 
 
 ## Somebody of the realm's who walks up and will not let him by without an answer (RealmArrivalsView: the bridge's toll, the

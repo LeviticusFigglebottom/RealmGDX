@@ -330,6 +330,7 @@ func click_choice(card: Dictionary, id: String) -> void:
 	ev("press", {"key": "click", "prompt": "%s: %s" % [card.title, label]})
 	if b != null:
 		b.pressed.emit()
+		LJ.through_counter(v)
 	await settle()
 	var said := " / ".join(PackedStringArray(toasts.slice(n0).map(func(x: Dictionary) -> String: return String(x.text))))
 	for c2: Dictionary in open_cards():

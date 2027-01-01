@@ -430,6 +430,7 @@ func _press_on(c: Control, id: String) -> bool:
 			if b.disabled:
 				return false
 			b.pressed.emit()
+			LJ.through_counter(v)
 			return true
 	return false
 
