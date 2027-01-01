@@ -10,8 +10,9 @@ extends SceneTree
 ##   OB7  at the farms: a hen house is one piece from its legs to its ridge (until today its roof hung in the air), a winter's wood shows its
 ##        billets' ends; no two of two yards are the same; planted: the roof lifted off again, and the trunks it was before
 ##   OB8  the miller's and the woodcutters' lean-to, log heap and haystack are these too, on the same ground
-##   OB9  the shepherd's place on land that falls two metres: few footings look out of the slope, and he still walks to all it offers; on flat
-##        land not a voxel is another; planted: without its floor of turf there are many times more
+##   OB9  the shepherd's place on land that falls two metres: turf hides a good part of the footings, and he still walks to all it offers (a floor
+##        under everything hid them all, and its edge was a ledge across his way in: test_place_bodies_stand BS2, BS6); on flat land not a
+##        voxel is another; planted: without the turf there are far more
 ## Run: godot --headless --path game --script res://tests/bodies/test_outbuildings.gd
 
 const One := preload("res://world/pois/bodies/ct/tools/one_outbuilding.gd")
@@ -295,7 +296,7 @@ func _slope() -> void:
 			for h: Dictionary in c.hooks:
 				if String(h["kind"]).get_slice(":", 0) in ["act", "stand", "person", "enter"] and not bool(walk.call(&"reached", c, seen, h["pos"])):
 					far.append("%d %s" % [s, h["kind"]])
-	_gate("OB9", with * 4 < bare, "the shepherd's place stands on a floor of turf where the land falls", "%d faces of footings look out, without it %d" % [with, bare])
+	_gate("OB9", with * 10 < bare * 7, "turf lies round what stands at the shepherd's place where the land falls", "%d faces of footings look out, without it %d" % [with, bare])
 	_gate("OB9", far.is_empty(), "... and he walks to all it offers", str(far))
 	var flat: Array = [false, true].map(func(off: bool) -> String: return (PoiBody.make(PoiBody.spec_of("shepherd_hut", 1, "temperate_meadow", "hearthfolk", {"only_canvas": true, "no_terrace": off}), false)["canvas"] as PoiCanvas).voxel_digest())
 	_gate("OB9", flat[0] == flat[1], "... and on flat land not a voxel is another")

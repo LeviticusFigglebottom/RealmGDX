@@ -36,8 +36,10 @@ Also: the bread oven (3 to 4), hay in the rack of the beasts' roof (3 to 4), the
 
 **Next, if it is wanted:** U's two lean-tos (one line each, through `CtOutbuildings.instead`), a seed for the hay wain.
 
+**On falling land** (SLOPES' letter, 13:25 UTC): turf lies close round what stands at the shepherd's place; on a slope of two metres 40 of 100 faces of footings no longer show. The rest would need a floor whose edge bars his way in, or stilts.
+
 ## What holds it
-`test_outbuildings.gd`, 16 rows in half a minute: no smooth patch larger than 0.95 m2 from any side (the old lean-to had 5.75), something in each that tells whose work it is, no two alike, nothing round them moved (108 yards compared with the base: the same), open side toward him who comes, the hen house in one piece. Planted: the old lean-to, the roof lifted off, the old beams.
+`test_outbuildings.gd`, 19 rows in half a minute: no smooth patch larger than 0.95 m2 from any side (the old lean-to had 5.75), something in each that tells whose work it is, no two alike, nothing round them moved (108 yards compared with the base: the same), open side toward him who comes, the hen house in one piece. Planted: the old lean-to, the roof lifted off, the old beams.
 **No new triangles:** the shepherd's place has 21 to 23 thousand, as before or fewer.
 
 Pictures (software, **NOT GPU-verified**): `outbuildings/eight_front_and_behind_llvmpipe_NOT_GPU.jpg`, `outbuildings/farm_before_above_after_below_llvmpipe_NOT_GPU.jpg`.

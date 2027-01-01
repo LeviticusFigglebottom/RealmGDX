@@ -26,6 +26,7 @@ Lanes: `y sk w ct dg db u`, `cr` (creatures). Nobody edits another lane's file, 
 | `people` | `[{hook: "person:miller", look: {role, sex, age_band}, holds, does, hours: [from, to], states, mark}]`; `mark: "tended"`: only while that holds |
 | `beasts` | `[{hook: "beast:hen", species, clip}]` |
 | `by_card` | choices of its card that are only talk or thought, with no thing to do them at |
+| `lean_to` | what a lean-to of CT's yard kit is for there: lambing, herbs, oil, tack, spades, apples, sacks, bunks (`ct_outbuildings.gd`); without it: wood and saws |
 | `passes` | default `["state", "land"]`: the ruin cut, moss, snow, drifts laid over what you drew; `[]` if you do it yourself |
 | `bands` | hours in which it is another: `[[6, 7], [18, 19]]`; `spec.band` is which one it is, -1 none, and it is grown again when that changes, but never round somebody who stands in it |
 | `deep` | foundations deeper than 1 m, for a pit or a cellar |

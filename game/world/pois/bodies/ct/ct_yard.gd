@@ -80,23 +80,36 @@ static func beside(spec: Dictionary, at: Vector2i, a: int, b: int, off := 5, asi
 	return Vector2i(int(p.x), int(p.y))
 
 
-## On land that falls, a level floor of turf under all that stands here, its edge wavering: without it every post and plank goes down to the land
-## on a footing of its own, and they look out of the slope (SLOPES, 1 January; the waterhole's cure). Flat land stays as it is. Call it last.
+## On land that falls, turf a little way round whatever stands here: without it every post and plank goes down to the land on a footing of its
+## own, and they look out of the slope (SLOPES, 1 January; the waterhole's cure). Never on the ground he walks: there the edge of a level floor
+## is a ledge, and he did not come to the door over it. Flat land stays as it is. Call it last.
 static func terrace(c: PoiCanvas, spec: Dictionary) -> void:
 	var low := 0.0
 	for v: float in spec.get("relief", PackedFloat32Array()):
 		low = minf(low, v)
 	if low > -0.5 or bool(spec.get("no_terrace", false)):
 		return
-	var hx := c.half.x - 0.4
-	var hz := c.half.y - 0.4
-	for k in range(c.vk(-hz), c.vk(hz)):
-		for i in range(c.vi(-hx), c.vi(hx)):
-			var p := c.at_m(i, c.gy, k)
-			var wave := (VoxelVolume.value_noise(float(i) / 15.0, float(k) / 15.0, c.seed_v + 23) - 0.5) * 1.2
-			var out := Vector2(maxf(absf(p.x) - hx + 3.0, 0.0), maxf(absf(p.z) - hz + 3.0, 0.0)).length()
-			if out + wave < 2.9 and c.vol.get_voxel(i, c.gy, k) == 0:
-				c.fill("ground", i, c.gy, k, i, c.gy, k)
+	var size := Vector2i(c.sx, c.sz)
+	var near := PackedByteArray()
+	near.resize(size.x * size.y)
+	for k in range(6, size.y - 6):
+		for i in range(6, size.x - 6):
+			if c.vol.get_voxel(i, c.gy, k) == 0:
+				continue
+			var r := 3 + int(c.h(i / 9, k / 9, 405) * 3.0)      # its edge wavers
+			for dk in range(-r, r + 1):
+				for di in range(-r, r + 1):
+					if di * di + dk * dk <= r * r + 1:
+						near[i + di + (k + dk) * size.x] = 1
+	var walks: Array = ways(c, spec)
+	for r2: Rect2 in walks:
+		for k2 in range(maxi(c.cz + int(r2.position.y), 0), mini(c.cz + int(r2.end.y) + 1, size.y)):
+			for i2 in range(maxi(c.cx + int(r2.position.x), 0), mini(c.cx + int(r2.end.x) + 1, size.x)):
+				near[i2 + k2 * size.x] = 0
+	for k3 in size.y:
+		for i3 in size.x:
+			if near[i3 + k3 * size.x] == 1 and c.vol.get_voxel(i3, c.gy, k3) == 0:
+				c.fill("ground", i3, c.gy, k3, i3, c.gy, k3)
 
 
 ## The ground he walks, and what is carved there already: strips from the spot to what is done here, along the way in, round each person.

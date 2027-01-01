@@ -27,7 +27,7 @@ const FAR_TRIS := 14000
 const WALL_TRIS := 24000
 const MAX_MS := 2500.0
 const Green := preload("res://world/pois/bodies/poi_green.gd")
-const KEYS: Array[String] = ["in_hill", "half", "height", "lay", "ground", "spot", "mouth", "seen", "found", "people", "beasts", "by_card", "passes", "bands", "fray", "deep", "road_lane_m", "relief", "tint", "sod", "earth", "crag", "crag_soft", "rock", "wet", "roofs", "tents", "script", "lane", "doc"]
+const KEYS: Array[String] = ["in_hill", "half", "height", "lay", "ground", "spot", "mouth", "seen", "found", "people", "beasts", "by_card", "lean_to", "passes", "bands", "fray", "deep", "road_lane_m", "relief", "tint", "sod", "earth", "crag", "crag_soft", "rock", "wet", "roofs", "tents", "script", "lane", "doc"]
 
 var checks := 0
 var fails := 0
