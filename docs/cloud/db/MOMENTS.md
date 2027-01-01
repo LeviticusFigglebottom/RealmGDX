@@ -48,3 +48,32 @@ Something worth having lies on a ledge nobody can climb to, and the water carrie
 | low | bones on the bottom, hands stretched out | the room stands full: he dives for it, or lets the water out, and then the bones get up |
 
 Signals: wheel, pours, drains, rattle.
+
+## The joint: how another kind is added
+
+One row in `moments.json`, its words in `moments_text.json`, and one script `game/world/dungeons/db/moment_<kind>.gd` that
+`extends "res://world/dungeons/db/site_moments_live.gd"`. Nothing else knows its name. `plan.moment` is `{kind, play, level, room, ...}`:
+only words, numbers, lists and tables (it goes through a save).
+
+The row: `kinds` (kinds of dungeon), `plays` (each `{id, ...}`: one way it goes; two places of a country take different ones), `town`
+(pairs `[how, key]`: which mark makes the village say which list under `town`).
+
+| static, pure, on the worker | |
+| --- | --- |
+| `deal(plan, play) -> Dictionary` | where in this plan it may happen: `{kind, play: <id>, level, room, ...}`; `{}` when nowhere |
+| `lay(m, C, out) -> void` | on the built level: fills `out.points[id] = {kind, cell, room}` (cell with the level's origin), `out.rows` (more bodies, `role = "moment"`), any other key. `C` is `SitePostsLive.ground`: `cells, avoid, mouth, origin, rooms, vol, plan`. No points: no moment |
+| `apply(session, slot, site_id, plan, how, has: Callable) -> Dictionary` | may the mark `how` be set: `{ok, why, post, undoes: [hows], passes: bool}`; `undoes` takes other marks away, `passes` sets none itself |
+| `faults(prep, m, cut_off: Callable) -> Array` | for MO2 and MO3: what is wrong on the built level. `cut_off.call(prep, {lo, hi})` names the rooms and links one cannot come to with that box shut |
+
+| in play | |
+| --- | --- |
+| `_man()` | mounted, or built again after a load: stands everything as `stands(how)` has it |
+| `step()` | each physics tick: what sets it off |
+| `use_points()`, `prompt(id)`, `use(id, player_slot)` | what he can press now, the line, what it does |
+| `_send("post", Moments.tag(kind, how), player_slot)` | the one way a mark is set, spent and undone (bus op `site_dungeon_progress`); the save keeps it |
+| `_tell(text)`, `sounded.emit(what, where)`, `_draw()` | said to him; for AU; to be seen |
+
+Cells to world: `best.cell_to_world(c)`; a child of the node stands at `(c + local_off) * S`, for the node is at the slot's origin.
+To shut a way for everybody: `best._walls.fill_box`, `best.paths.shut_door(id, lo, hi)` and a `StaticBody3D`, as `moment_gallery.gd` `_shut`
+does; to open it again `best.paths.open_door(id)`, the cells put back, the body freed.
+Tests: `test_site_moments.gd` (every kind of itself), `test_site_moments_played.gd` (by keys; `-- kinds=<kind>`).

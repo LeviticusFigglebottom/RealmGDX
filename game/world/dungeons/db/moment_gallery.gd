@@ -85,12 +85,6 @@ func _mid_w() -> Vector3:
 	return best.cell_to_world(Vector3(box.mid as Vector3i))
 
 
-func _tell(t: String) -> void:
-	if t != "":
-		lines.append(t)
-		best.notice.emit(t)
-
-
 func _under(c: Vector3) -> bool:
 	return c.x >= box.lo.x - 5 and c.x < box.hi.x + 5 and c.z >= box.lo.z - 5 and c.z < box.hi.z + 5 and c.y > box.lo.y - 12 and c.y < box.hi.y
 
@@ -157,9 +151,9 @@ func _shut() -> void:
 	_things["body"] = body
 
 
-## Puts `n` at a cell of the level (this node may not be in the tree yet).
+## Puts `n` at a cell of the level (from its origin, which is the slot's and this node's own).
 func _at_cell(n: Node3D, c: Vector3) -> void:
-	n.position = ValleyWorld.dungeon_origin(slot) + (c + (sd.state(slot).local_off as Vector3)) * S
+	n.position = (c + (sd.state(slot).local_off as Vector3)) * S
 
 
 # ------------------------------------------------------------------ the points

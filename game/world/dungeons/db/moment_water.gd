@@ -44,7 +44,6 @@ func _lay() -> void:
 func _ready() -> void:
 	if best != null and best.visuals_built:
 		var holds := Node3D.new()
-		holds.position = ValleyWorld.dungeon_origin(slot)
 		add_child(holds)
 		tide.draw(holds, sd.world.get(&"_dungeon_water_mat"))
 		tide.tick(0.0)
@@ -59,12 +58,6 @@ func _physics_process(dt: float) -> void:
 			_tell(Moments.words("water/low/up"))
 			for id: String in laid.heaps:
 				_stir(_rec(id))
-
-
-func _tell(t: String) -> void:
-	if t != "":
-		lines.append(t)
-		best.notice.emit(t)
 
 
 func step() -> void:
@@ -99,7 +92,7 @@ func _stone() -> void:
 	cs.shape = bx
 	body.add_child(cs)
 	add_child(body)
-	body.position = ValleyWorld.dungeon_origin(slot) + ((Vector3(lo) + Vector3(hi)) * 0.5 + (sd.state(slot).local_off as Vector3)) * S
+	body.position = ((Vector3(lo) + Vector3(hi)) * 0.5 + (sd.state(slot).local_off as Vector3)) * S
 
 
 # ------------------------------------------------------------------ the points
@@ -192,7 +185,7 @@ func _draw() -> void:
 		mi.mesh = vol.build_mesh_merged(Vector2i.ZERO, Vector2i(size.x + 4, size.z + 4), S, Vector3.ZERO)
 		ValleySiteDungeons._dress_mesh(mi, view)
 		add_child(mi)
-		mi.position = ValleyWorld.dungeon_origin(slot) + (Vector3(lo) - Vector3(2, 0, 2) + (sd.state(slot).local_off as Vector3)) * S
+		mi.position = (Vector3(lo) - Vector3(2, 0, 2) + (sd.state(slot).local_off as Vector3)) * S
 	for id: String in points:
 		var n := Node3D.new()
 		n.name = id

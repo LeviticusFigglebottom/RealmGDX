@@ -50,6 +50,13 @@ static func alike(plans: Dictionary) -> Array:
 	return out
 
 
+## Nothing in it but what a save file holds: words, numbers, lists and tables of them.
+static func plain(v: Variant) -> bool:
+	if v is Dictionary:
+		return (v as Dictionary).keys().all(func(k: Variant) -> bool: return k is String or k is StringName) and (v as Dictionary).values().all(plain)
+	return (v as Array).all(plain) if v is Array else v is String or v is StringName or v is int or v is float or v is bool
+
+
 ## How many cells beside the box of a fallen gallery one could still go by it on.
 static func past(prep: Dictionary, box: Dictionary) -> int:
 	var n := 0
@@ -155,7 +162,7 @@ func _run() -> void:
 				continue
 			n += 1
 			plays["%s/%s" % [m.kind, m.play]] = int(plays.get("%s/%s" % [m.kind, m.play], 0)) + 1
-			kept = kept and JSON.stringify(JSON.parse_string(JSON.stringify(m)), "", true) == JSON.stringify(m, "", true)
+			kept = kept and plain(m)
 			if int(by.get(m.kind, 0)) >= 6:
 				continue
 			by[m.kind] = int(by.get(m.kind, 0)) + 1
@@ -164,6 +171,11 @@ func _run() -> void:
 			var l: Dictionary = prep.moments
 			var o: Vector3i = prep.built.get("origin", Vector3i.ZERO)
 			var boss := String((p.mission.boss as Dictionary).get("room", ""))
+			if not String(m.kind) in ["graves", "gallery", "water"]:          # (a kind with its own script says itself what is wrong)
+				var wrong: Variant = Moments._asks(String(m.kind), &"faults", [prep, m, cut_off_box])
+				if not wrong is Array or not (wrong as Array).is_empty():
+					off.append([w, id, m, wrong])
+				continue
 			if String(m.kind) == "water":
 				if not ["gift", "works", "sign"].all(func(k: String) -> bool: return (l.points as Dictionary).has(k)) or String(m.play) != "low" and not l.has("ledge") or String(m.play) == "low" and (l.heaps as Array).is_empty():
 					off.append([w, id, p.kind, m, (l.points as Dictionary).keys(), l.get("ledge", [])])

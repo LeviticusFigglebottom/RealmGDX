@@ -66,7 +66,7 @@ func _find(site_id: String, play: int, moment := "graves") -> Dictionary:
 	var knobs := DungeonRoster.resolve_knobs({})
 	var kinds: Array = Moments.rules(moment).kinds
 	for n in 60:
-		var rec := SiteDungeonRecord.from_dict({site_id = site_id, seed = 1000 + n * 37, kind = kinds[(n + play) % 3], tier = 2})
+		var rec := SiteDungeonRecord.from_dict({site_id = site_id, seed = 1000 + n * 37, kind = kinds[(n + play) % kinds.size()], tier = 2})
 		rec["size"] = "delve"
 		rec["moment"] = {kind = moment, play = play}
 		var p := SiteDungeonPlanner.plan(rec, knobs)

@@ -16,6 +16,8 @@ extends RefCounted
 ## GALLERY, the roof comes down. A passage on cracked props that one can also go round (the loop is found without a key or a hidden door, so
 ## neither side of the rubble is ever shut in). `behind`: it falls on the passage when he is through its middle. `walk`: it falls when anybody
 ## runs there, he or who hunts him. `strike`: it falls when he knocks the wedge out. The rubble stays, and holds whoever is behind it.
+## ANY OTHER KIND is a row in moments.json and one script moment_<kind>.gd beside this one (own_of), which extends site_moments_live.gd and has
+## the static functions deal, lay, apply and faults. Nothing here or in the valley has to know its name.
 ## Journeys made before SiteDeal.FROM have no `moment` in their records, so nothing of this touches them.
 
 const RULES := "dungeons/db/moments.json"
@@ -51,6 +53,17 @@ static func kinds() -> Array[String]:
 	return out
 
 
+## The script of `kind`: null for the graves, which are this file's and site_moments_live.gd's own.
+static func own_of(kind: String) -> GDScript:
+	var path := "res://world/dungeons/db/moment_%s.gd" % kind
+	return load(path) as GDScript if kind.is_valid_identifier() and ResourceLoader.exists(path) else null
+
+
+static func _asks(kind: String, what: StringName, args: Array) -> Variant:
+	var s := own_of(kind)
+	return s.callv(what, args) if s != null and s.get_script_method_list().any(func(f: Dictionary) -> bool: return StringName(f.name) == what) else null
+
+
 static func choose(open: Array) -> void:
 	var n := {}
 	for rec: Dictionary in open:
@@ -78,6 +91,9 @@ static func deal(plan: Dictionary, rec: Dictionary) -> void:
 			out = _gallery(plan, int(m.play))
 		"water":
 			out = _water(plan, int(m.play))
+		_:
+			var v: Variant = _asks(String(m.kind), &"deal", [plan, int(m.play)])
+			out = v if v is Dictionary else {}
 	if not out.is_empty():
 		plan["moment"] = out
 
@@ -301,7 +317,7 @@ static func _lay_water(m: Dictionary, C: Dictionary, out: Dictionary) -> void:
 	var w := SitePostsLive._spot(C, room, SitePostsLive._far_end(C, room, fed), fed, 30.0)
 	if w == SitePostsLive.NOWHERE:
 		w = SitePostsLive._spot(C, room, SitePostsLive._mid(C, room))
-	var s := SitePostsLive._spot(C, room, SitePostsLive._mid(C, room))
+	var s := _aside(C, room) if String(m.play) != "low" else SitePostsLive._spot(C, room, SitePostsLive._mid(C, room))      # (a mark on the wall, a man against it)
 	if w == SitePostsLive.NOWHERE or s == SitePostsLive.NOWHERE:
 		(out.points as Dictionary).clear()
 		out.heaps = []
@@ -383,6 +399,8 @@ static func lay(plan: Dictionary, level: int, built: Dictionary, cells: Dictiona
 			_lay_gallery(m, C, out)
 		"water":
 			_lay_water(m, C, out)
+		_:
+			_asks(String(m.kind), &"lay", [m, C, out])
 	return out
 
 
@@ -539,7 +557,16 @@ static func apply(session: Object, save: SiteDungeonSave, slot: int, site_id: St
 			_drop(save, site_id, tag("water", "turned"))
 			return out
 		_:
-			return _no("no_such_moment")
+			var v: Variant = _asks(parts[1], &"apply", [session, slot, site_id, plan, parts[2], func(how: String) -> bool: return stands(save, site_id, plan, how)])
+			if not v is Dictionary:
+				return _no("no_such_moment")
+			if not bool((v as Dictionary).get("ok", false)):
+				return _no(String((v as Dictionary).get("why", "not_now")))
+			out.post = (v as Dictionary).get("post", {})
+			for how: String in (v as Dictionary).get("undoes", []):
+				_drop(save, site_id, tag(parts[1], how))
+			if bool((v as Dictionary).get("passes", false)):
+				return out
 	SitePostsSave._add(save, site_id, tag(parts[1], parts[2]))
 	return out
 
@@ -563,7 +590,7 @@ static func town_word(save: SiteDungeonSave, roster: Dictionary, town: String, t
 		var plan: Dictionary = plans[id]
 		if of(plan).is_empty() or String((nears.get(id, {}) as Dictionary).get("name", "")) != town:
 			continue
-		for how: Array in [["taken", "kept"], ["back", "back"], ["down", "down"]]:
+		for how: Array in rules(String(of(plan).kind)).get("town", [["taken", "kept"], ["back", "back"], ["down", "down"]]):
 			var key := "moment|%s|%s" % [id, how[1]]
 			if not stands(save, id, plan, how[0]) or bool(told.call(key)):
 				continue

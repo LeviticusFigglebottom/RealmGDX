@@ -1348,7 +1348,7 @@ func nearest_use(slot: int, w: Vector3, player_slot := 0, in_fight := false, loo
 	for id: String in mo.use_points() if mo != null else {}:
 		var mp: Vector3 = mo.at(id)
 		var md := KeyChoice.eyed(mp - w, face)
-		if mp.distance_to(w) <= POINT_REACH_M and md < bd:
+		if mp.distance_to(w) <= POINT_REACH_M and mp.y - w.y < 1.5 and md < bd:      # (nothing off a ledge over his head)
 			bd = md
 			best = {kind = "m", id = "m|" + id, pos = mp}
 	var lps: Dictionary = built.get("link_points", {})

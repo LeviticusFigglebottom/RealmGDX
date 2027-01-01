@@ -300,7 +300,7 @@ func _plays(bl: DbBossLive, rec: Dictionary, a: RigActor, pc: PlayerController, 
 	if go.length() > 2.5 and bl.best.paths != null:                      # round what stands in his way
 		if t - _way_at > 0.4:
 			_way_at = t
-			var goal := bl.best.world_to_cell(a.global_position + go)
+			var goal := (rec.cell as Vector3) if go == to else bl.best.world_to_cell(a.global_position + go)      # (he may lie on another floor)
 			_way = bl.best.paths.way(bl.best.world_to_cell(a.global_position), goal)
 			if _way.is_empty():              # (close by a wall his own place is none of the way's: from the roomy one beside it)
 				var beside := bl.best.paths.roomy(bl.best.world_to_cell(a.global_position))
