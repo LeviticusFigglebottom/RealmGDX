@@ -1,0 +1,283 @@
+extends "res://tests/qa/pt15/qa_first2h.gd"
+## QA AUDIT_15, the first line as QUESTS made it anew ("Wilkin's Wagon"), by a newcomer who knows NOTHING of it: no step, no name, no place is written
+## here. He reads the goal line, goes where the compass stands, presses E on what the words name, and in a talk takes the rows that are not
+## everybody's, one after another (take=first|last: which answer he gives where there are several). Foes who go for him he fights, guard first.
+## Every page is printed whole; at each new goal the lead's five questions; and how long each goal took on HIS wall. seed=N minutes=N take=first
+var take := "first"
+var goals_seen: Array = []
+var since := 0.0
+
+
+func _run() -> void:
+	(load("res://ui/kit/modal_card.gd") as GDScript).set(&"force", true)
+	for s: String in OS.get_cmdline_user_args():
+		if s.begins_with("minutes="):
+			minutes = int(s.trim_prefix("minutes="))
+		elif s.begins_with("take="):
+			take = s.trim_prefix("take=")
+		elif s.begins_with("way="):
+			way = s.trim_prefix("way=")
+	process_frame.connect(func() -> void:          # HARNESS: the yard as a window has it (qa_first2h)
+		if p != null and p.v != null and is_instance_valid(p.v) and p.v.combat_encounters != null and not bool(p.v.combat_encounters.visuals_built):
+			p.v.combat_encounters.visuals_built = true)
+	p = Walker.new(self, "line")
+	(p as Walker).m = self
+	if not await p.boot_clicks(way, 1):
+		quit(1)
+		return
+	for _i in 60:
+		if ValleyOrientation.is_asking(p.v) or p.panel() != "":
+			break
+		await p.idle(0.2)
+	say("the first screen: %s" % fire())
+	if p.panel() != "" or ValleyOrientation.is_asking(p.v) or p.v._is_any_modal_open():
+		await answer_("the card he arrives with")
+	var tries := {}
+	while wall() < minutes * 60.0:
+		await law_()
+		if p.v.player_actor.is_down():
+			say("DOWN. %s" % fire())
+			await p.idle(12.0)
+			say("and after it: %s" % fire())
+			await p.close_all()
+			continue
+		if p.v._is_any_modal_open():
+			await answer_("a page has opened by itself")
+			continue
+		var g := p.goal()
+		if g != last_goal_:
+			if last_goal_ != "":
+				goals_seen.append([last_goal_, roundi(wall() - since)])
+			since = wall()
+			last_goal_ = g
+			say("GOAL '%s', compass %s | %s" % [g, str(goal_at().snappedf(0.1)) if goal_at() != Vector3.INF else "nowhere", fire()])
+			await five()
+		tries[g] = int(tries.get(g, 0)) + 1
+		if int(tries[g]) > 14:
+			say("HE GIVES UP on '%s' after %d s" % [g, roundi(wall() - since)])
+			break
+		if int(tries[g]) in [5, 9, 12]:
+			say("it does not go on; he waits an hour (N)")
+			await wait_key(hour() + 1.0)
+		where_("")
+		var there := await go_there()
+		where_(" (at the mark)")
+		if p.v._is_any_modal_open() or p.goal() != g:
+			continue
+		var f := p.nearest_foe(26.0)
+		if not f.is_empty() and (bool(f.get("hostile", false)) or bool(f.get("aggro", false))):
+			say("a foe: %s at %.0f m" % [f.get("name", "?"), p.v.player_actor.global_position.distance_to(f.pos)])
+			if p.v.player_actor.hp < 40.0 and not told_hurt:
+				told_hurt = true
+				print("[hurt] %s | he is at %d of 100 and a foe is before him; what has told him how to get well: %s" % [p.clock_str(), roundi(p.v.player_actor.hp), str(["linen", "bandage", "bed", "wound", "heal"].filter(func(w: String) -> bool: return told_text.contains(w)))])
+			await p.walk_keys(f.pos, 1.0, 2.5)                      # he steps in (my duel stands still at 1.6 m, where neither reaches the other)
+			var r: Dictionary = await p.duel("guard", 14.0, "the line", 30.0)
+			if int(r.get("foe_hits", 0)) == 0:
+				hands("no blow of his landed")
+			say("the fight: %s, health %d -> %d, %s" % [str(r.get("foes", {}).values()).left(200), int(r.get("hp0", 0)), int(r.get("hp1", 0)), "DOWN" if bool(r.get("downed", false)) else "on his feet"])
+			continue
+		var pr := p.hud_prompt()
+		say("there %s, %s from the mark; the words '%s'" % [there, ("%.1f m" % p.v.player_actor.global_position.distance_to(goal_at())) if goal_at() != Vector3.INF else "?", pr])
+		if pr == "" or int(tries[g]) > 2:
+			if await sense(g):
+				continue
+		if p.hud_prompt() == "":
+			await p.idle(2.0)
+			continue
+		await p.key("E")
+		await p.idle(1.6)
+		if p.v._is_any_modal_open() or p.panel() != "":
+			await answer_("E on '%s'" % pr)
+		else:
+			say("E on '%s': no page; %s" % [pr, fire()])
+	goals_seen.append([last_goal_, roundi(wall() - since)])
+	print("[line] GOALS AND SECONDS: %s" % JSON.stringify(goals_seen))
+	the_end()
+
+
+## What he has in his hand, and what the last swing met.
+func hands(t: String) -> void:
+	var ih: Variant = p.v.valley_gear.gear.in_hand()
+	var a := p.v.player_actor
+	var f := p.nearest_foe(40.0)
+	print("[hands] %s | %s | in hand '%s' (%s), arms put away %s, crouched %s, stamina %d | the last swing %s | nearest %s %s at %s, he at %s | the bout with Aldric %s" % [t, p.clock_str(), ih.display_name if ih != null else "nothing", p.v._active_archetype(), a.rig.stowed, a.get(&"crouching"), roundi(a.vitals.stamina),
+		str(p.v.last_melee_swing).left(330), f.get("name", "nobody"), f.get("state", ""), str((f.get("pos", Vector3.ZERO) as Vector3).snappedf(0.1)), str(a.global_position.snappedf(0.1)), str((p.v.combat_encounters.get_target_status("duelist_ser_aldric") as Dictionary).get("spar_active", "?"))])
+
+
+var told_hurt := false
+
+
+## Not the player's: where the one named in the goal line really is, beside the mark.
+func where_(t: String) -> void:
+	var g := p.goal()
+	for a: ValleyResidents.Agent in p.v.ai_director.residents.agents:
+		for w: String in a.speaker.split(" "):
+			if w.length() > 4 and g.contains(w) and not ["captain", "sister", "matron", "ser"].has(w.to_lower()):
+				var m := goal_at()
+				var h := p.v.player_actor.global_position
+				print("[where] %s%s | '%s' | %s is at %s, %s, doing '%s'; the mark %s is %.1f m from them; he stands %.1f m from them, words '%s'" % [p.clock_str(), t, g, a.speaker, str(a.pos.snappedf(0.1)), a.phase, a.activity, str(m.snappedf(0.1)), a.pos.distance_to(m) if m != Vector3.INF else -1.0, h.distance_to(a.pos), p.hud_prompt()])
+				return
+
+
+var last_goal_ := ""
+var sensed := {}
+
+
+## At the mark and nothing to press: what anybody would try, each thing once a goal, and each is written down as a place where the game left him
+## to guess. An open door: in. A name in the goal line that somebody near him bears: up to them. A bed: the bar, where a keeper stands.
+func sense(g: String) -> bool:
+	var e := FlagonDoor.of(p.v).entry()
+	var door: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	var h := p.v.player_actor.global_position
+	if not in_hall() and h.distance_to(door) < 6.0 and not sensed.has(g + "in"):
+		sensed[g + "in"] = true
+		print("[guess] %s | '%s' | nothing at the mark to press; he sees an open door and goes in" % [p.clock_str(), g])
+		await p.walk_keys(door + od * 1.2, 0.4, 5.0)
+		await p.walk_keys(door - od * 1.8, 0.4, 8.0)
+		await p.idle(1.0)
+		say("inside: %d people; %s" % [guests().size(), fire()])
+		return true
+	for a: Dictionary in folk_all():
+		var nm := String(a.get("name", ""))
+		for ag: ValleyResidents.Agent in p.v.ai_director.residents.agents:
+			if str(ag.eid) == str(a.id) or ag.key == str(a.get("key", "")):
+				nm = ag.speaker
+		for w: String in nm.split(" "):
+			if w.length() > 3 and g.contains(w) and not ["captain", "sister", "matron"].has(w.to_lower()) and h.distance_to(a.pos) < 40.0 and int(sensed.get(g + nm, 0)) < 2:
+				sensed[g + nm] = int(sensed.get(g + nm, 0)) + 1
+				print("[guess] %s | '%s' | the mark does not stand on %s, %.0f m off; he goes up to them" % [p.clock_str(), g, nm, h.distance_to(a.pos)])
+				if in_hall():
+					await walk_in(a.pos, 1.5)
+				else:
+					await p.go(a.pos, 1.5, true)
+				var at := where_now(str(a.id))
+				p.look_at(at if at != Vector3.INF else a.pos)
+				await p.idle(0.7)
+				say("before %s: '%s'" % [nm, p.hud_prompt()])
+				if p.hud_prompt() != "":
+					await p.key("E")
+					await p.idle(1.6)
+					await answer_("E on '%s'" % nm)
+				return true
+	if in_hall() and (g.containsn("bed") or g.containsn("sleep")) and int(sensed.get(g + "bar", 0)) < 2:
+		sensed[g + "bar"] = int(sensed.get(g + "bar", 0)) + 1
+		print("[guess] %s | '%s' | he looks for the keeper's bar" % [p.clock_str(), g])
+		await walk_in(FlagonDoor.of(p.v).rest_point(Vector3.ZERO), 0.4)
+		p.look_at(FlagonHall.of(p.v).at("bed"))
+		await p.idle(0.7)
+		say("at the bar: '%s'" % p.hud_prompt())
+		await p.key("E")
+		await p.idle(1.6)
+		await answer_("E on '%s'" % p.hud_prompt())
+		return true
+	return false
+
+
+## The page that is open, read and answered: a talk by the rows that are not everybody's, a card by the row that fits the goal, else its first.
+func answer_(what_: String) -> void:
+	for turn in 9:
+		if not p.v._is_any_modal_open() and p.panel() == "" and not ValleyOrientation.is_asking(p.v):
+			return
+		var rows: Array = []
+		for b: Button in root.find_children("*", "Button", true, false):
+			if b.is_visible_in_tree() and not b.disabled and b.text.strip_edges().length() > 2:
+				rows.append(b)
+		say("%s, page '%s': %s" % [what_ if turn == 0 else "   then", p.panel(), " | ".join(on_screen()).left(1700)])
+		var talk := p.panel().contains("dialogue")
+		var own: Array = rows.filter(func(b: Button) -> bool:
+			var low := b.text.to_lower()
+			return b.text.length() > 4 and not COMMON.any(func(w: String) -> bool: return low.contains(w)) and not ["leave", "close", "not now", "steal", "lift ", "attack", "resist", "put this business", "journal", "hide", "goodbye"].any(func(w: String) -> bool: return low.contains(w)) and not answered.has(what_ + b.text.substr(2)))
+		if own.is_empty():
+			var n := await p.close_all()
+			if n > 0:
+				say("   nothing of his own to say; Esc %d" % n)
+			return
+		var pick: Button = own[0]
+		if talk and take == "last":
+			pick = own.back()
+		if not talk:                                   # a card: the row that has a word of the goal in it
+			var words_ := p.goal().to_lower().split(" ")
+			for b: Button in own:
+				if Array(words_).any(func(w: String) -> bool: return w.length() > 3 and b.text.to_lower().contains(w)) or b.text.to_lower().contains("sleep"):
+					pick = b
+					break
+		answered[what_ + pick.text.substr(2)] = true
+		var t := pick.text.replace("\n", " ")
+		pick.pressed.emit()
+		await p.idle(1.8)
+		say("   he takes '%s' (of %d of his own: %s)" % [t, own.size(), str(own.map(func(b: Variant) -> String: return b.text.left(60) if is_instance_valid(b) else "-"))])
+	await p.close_all()
+
+
+var answered := {}
+
+
+## To the mark by his feet: through the hall and up its stair where it lies within the walls, out by the door and by the roads where it does not.
+func go_there() -> bool:
+	var at := goal_at()
+	if at == Vector3.INF:
+		return false
+	var e := FlagonDoor.of(p.v).entry()
+	var door: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	var inside := bool(p.v.world.landscape.call(&"in_tavern", at)) or bool(p.v.world.landscape.call(&"in_tavern", Vector3(at.x, float(e["floor_y"]), at.z)))
+	if p.v._in_dungeon:
+		return (await p.seek(at, 1.6, 40.0)) < 3.0
+	if in_hall() and not inside:
+		await walk_in(door - od * 0.9, 0.4)
+		await p.walk_keys(door + od * 2.5, 0.5, 8.0)
+	elif inside and not in_hall():
+		var h0 := p.v.player_actor.global_position
+		if Vector2(h0.x - door.x, h0.z - door.z).length() > 4.0:
+			await p.go(door + od * 2.0, 0.6, true)
+		await p.walk_keys(door - od * 1.6, 0.4, 8.0)
+		await p.idle(0.8)
+		if p.goal() != last_goal_ or p.v._is_any_modal_open():
+			return true
+	if in_hall():
+		await walk_in(goal_at() if goal_at() != Vector3.INF else at, 1.2)
+		p.look_at(goal_at() if goal_at() != Vector3.INF else at)
+		await p.idle(0.7)
+	else:
+		await super.follow(1.4)
+	return goal_at() != Vector3.INF and p.v.player_actor.global_position.distance_to(goal_at()) < 3.5
+
+
+## The hall's floors count: who sleeps upstairs is not reached from below.
+func walk_in(to: Vector3, stop: float) -> void:
+	var a := p.v.player_actor
+	for _t in 3:
+		var fl := flood(16000)
+		var end := Vector2i.ZERO
+		var near := INF
+		for c: Vector2i in fl:
+			var q: Vector3 = fl[c][0]
+			var d := Vector2(q.x - to.x, q.z - to.z).length() + (absf(q.y - to.y) * 2.0 if absf(q.y - to.y) > 1.0 else 0.0)
+			if d < near:
+				near = d
+				end = c
+		var pts: Array[Vector3] = []
+		while end != Vector2i.ZERO:
+			pts.push_front(fl[end][0])
+			end = fl[end][1]
+		var k := 0
+		var t := 0
+		Input.action_press(&"move_forward")
+		while k < pts.size() and t < 60 * 30 and not p.v._is_any_modal_open():
+			if a.global_position.distance_to(to) < stop:
+				break
+			for j in range(mini(k + 6, pts.size() - 1), k - 1, -1):
+				if Vector2(pts[j].x - a.global_position.x, pts[j].z - a.global_position.z).length() < 0.28:
+					k = j + 1
+					break
+			if k >= pts.size():
+				break
+			var d2 := pts[mini(k + 1, pts.size() - 1)] - a.global_position
+			p.v.player_ctrl.cam_yaw = atan2(-d2.x, -d2.z)
+			await physics_frame
+			t += 1
+		Input.action_release(&"move_forward")
+		await p.idle(0.2)
+		if p.v._is_any_modal_open() or a.global_position.distance_to(to) < stop + 0.6:
+			return
