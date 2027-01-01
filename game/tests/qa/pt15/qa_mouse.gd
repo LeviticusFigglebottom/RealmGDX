@@ -6,6 +6,7 @@ extends "res://tests/qa/pt2/pt_look.gd"
 ## out=<folder> seed=N part=all|title
 ##   xvfb-run -a -s "-screen 0 1600x900x24" godot --rendering-driver opengl3 --resolution 1600x900 --fixed-fps 60 --path game --script res://tests/qa/pt15/qa_mouse.gd -- out=...
 ## llvmpipe / NOT GPU-verified.
+const TradeRowT := preload("res://ui/items/trade_row.gd")
 var no_pointer := 0
 var three_d := false              # between pictures the world is not drawn (the pages are): a software renderer takes seconds for it
 
@@ -153,7 +154,7 @@ func trade() -> void:
 			await wait_(60)
 			o_("%s's stall: pointer %s; %s" % [who, "free" if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED else "CAUGHT   <<<<<", seen()])
 			await shot("stall_" + who)
-			for want: String in ["Buy a measure", "Buy ", "Sell ", "Haggle", "Look over"]:
+			for want: String in ["Buy a measure", "Look over"]:
 				if find_b(want) == null:
 					o_("   nothing to press for '%s'" % want)
 					continue
@@ -171,13 +172,65 @@ func trade() -> void:
 					o_("   of the wares he clicks '%s': purse %d -> %d; %s" % [words(b) if is_instance_valid(b) else "(gone)", pu2, p.purse(), seen().left(500)])
 					break
 			await shot("bought_" + who)
+			await counter(who)
 			await shut()
 			var f := p.v.player_actor.global_position
 			await p.walk_keys(f + Vector3(4, 0, 4), 0.5, 3.0)
 			o_("   out: panel '%s', pointer caught again %s, he walks %.1f m" % [p.panel(), Input.mouse_mode == Input.MOUSE_MODE_CAPTURED, f.distance_to(p.v.player_actor.global_position)])
 			break
+	if Array(OS.get_cmdline_user_args()).has("bed"):
+		await bed()
 	o_("END. pointer caught %d times; errors %d %s" % [no_pointer, p.trap.count, str(p.trap.lines).left(1500)])
 	quit(0)
+
+
+## The one window to buy and sell, by the mouse alone: a ware of his is laid on the counter and the deal made; then a thing of one's own.
+func counter(who: String) -> void:
+	for mine: bool in [false, true]:
+		var lines: Array = root.find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is TradeRowT and (c as Control).is_visible_in_tree() and String(c.get(&"place")).begins_with("mine") == mine)
+		o_("   %s: %d lines: %s" % ["his own things" if mine else who + "'s wares", lines.size(), str(lines.map(func(c: Control) -> String: return "%s %s%s" % [c.get(&"words"), c.get(&"price"), " (not taken)" if c.get(&"quiet") else ""])).left(1500)])
+		var pick: Control = null
+		for c: Control in lines:
+			if not c.get(&"quiet") and int(c.get(&"price")) > 0 and (mine or int(c.get(&"price")) <= p.purse()) and not (mine and bool(c.get(&"worn"))):
+				if pick == null or int(c.get(&"price")) < int(pick.get(&"price")):
+					pick = c
+		if pick == null:
+			o_("   nothing to lay on the counter")
+			continue
+		var t := "%s %s" % [pick.get(&"words"), pick.get(&"price")]
+		await click(pick)
+		await wait_(20)
+		o_("   a click on '%s': %s" % [t, seen().right(700)])
+		await shot("counter_%s_%s" % [who, "mine" if mine else "his"])
+		var pu := p.purse()
+		await press("ActButton")
+		await wait_(30)
+		o_("   the deal: purse %d -> %d; he has %s" % [pu, p.purse(), str(p.items()).left(500)])
+
+
+## The bed at the bar by the mouse: in at the door, E at the bar, and a click on the room.
+func bed() -> void:
+	ValleyOrientation.pass_minutes(p.v, int(fposmod(20.0 - float(p.v.atmosphere_rig.get_hour()), 24.0) * 60.0))      # HARNESS
+	await wait_(200)
+	await p.close_all()
+	var e := FlagonDoor.of(p.v).entry()
+	var door: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	await p.go(door + od * 2.0, 0.6, true)
+	await p.walk_keys(door - od * 1.8, 0.4, 8.0)
+	await p.walk_keys(FlagonDoor.of(p.v).rest_point(Vector3.ZERO), 0.5, 10.0)
+	p.look_at(FlagonHall.of(p.v).at("bed"))
+	await wait_(60)
+	o_("at the bar: '%s'" % p.hud_prompt())
+	await p.key("E")
+	await wait_(80)
+	o_("its page: pointer %s; %s" % ["free" if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED else "CAUGHT   <<<<<", seen().left(900)])
+	await shot("bed_page")
+	var pu := p.purse()
+	if await press("sleep until"):
+		await wait_(700)
+		o_("slept: %s, purse %d -> %d; %s" % [p.clock_str(), pu, p.purse(), seen().left(500)])
+		await shot("morning")
 
 
 func find_b(part_: String) -> BaseButton:
