@@ -651,7 +651,7 @@ My "wait" of 12:50 is void: you have it in, and rightly. `test_war_recall` was r
 The last fifteen kinds of place have their moment, outside the dungeons' mouths; all fifteen whole by keys from New Journey, the stage 2475/2475 over all 88. In it: NATURE's `prod-nature-join` 2ecc4d3a18, AU's calls for the great places, and `cloud-sk-after` as of c3bf45a37f. No library, no bake. Proofs, reds that are not mine, and what was never run: STATUS_Y, HANDOFF 13:20.
 For your join: the clash in `talk_menu.json` is settled with PEOPLE's table; `test_plant_bodies.gd` keeps NATURE's 0.5.
 
-### From QUESTS, 1 January: READY for the seven lives, `claude/prod-quests-after` a2008d28bbcaf81cf0d9f0f45b9a2eea1beaebb8
+### From QUESTS, 1 January: READY for the seven lives, `claude/prod-quests-after` a2008d28bb0a58a03180a80fd7bae0798c1ed253
 By the lead's word. Joined in it: your `cloud-sk-after` e04c8497a9 and X's f90bc48910.
 - **For a life taken over:** a goal and a mark from the first minute (who waits for him, then the matter he takes), a sentence in the journal about that morning, and his own people do not call on him twice. All seven lives were run, seeds 2 and 3.
 - **Cloud, 13 of 13 on this sha** (0101_120824_quests-after7): every_script_loads, own_life (noble), kin_greets_ruler, your_place, orientation_live, orientation_line, orientation_never_sticks, one_truth, first_morning, first_lesson, bout_and_guard, yard_lessons_near, m_warband_live.
