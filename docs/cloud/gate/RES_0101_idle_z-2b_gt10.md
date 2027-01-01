@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt10 (part, 5 to come, by GT10)
+# Result 0101_idle_z-2b_gt10 (part, 4 to come, by GT10)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **44 suites green, 4 red at the first run, 5 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 19
+- **44 suites green, 5 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 20
 
 1 name(s) not on the commit asked, not run.
 
@@ -83,6 +83,7 @@ test_town_services_gate runs a seed at a time: whole, it outgrew the memory afte
 | test_map_country (once more) | c8fdc7b2 | **FAIL** rc=1 | 401 | 5.7 | 0 |
 | test_map_country (base) | 66d7fd86 | **FAIL** rc=1 | 381 | 5.7 | 0 |
 | test_town_services_gate (seed5_base) | 66d7fd86 | **FAIL** rc=1 | 899 | 6.2 | 0 |
+| test_town_services_gate (seed5) | c8fdc7b2 | **FAIL** rc=1 | 1017 | 6.2 | 0 |
 
 **test_leaving_early** @ c8fdc7b2 (rc=1, 767 s)
 ```
@@ -1230,4 +1231,10 @@ FAIL Evorias (imperial, village, seed 5, settlement_hamlet_3): healer  [no card 
 FAIL Evorias (imperial, village, seed 5, settlement_hamlet_3): watch  [no card at the door of The Crow's Perch prompt '[@interact] Climb The Crow's Perch', cards ["evening:counter", "sleep", "chest", "leave"]]
 FAIL Evorias (imperial, village, seed 5, settlement_hamlet_3): stable  [no card at the door of Faustus's Stables prompt '[@interact] Visit Faustus's Stables', cards ["evening:counter", "sleep", "chest", "leave"]]
 SERVICES GATE: 7 FAILED
+```
+
+**test_town_services_gate (seed5)** @ c8fdc7b2 (rc=1, 1017 s)
+```
+FAIL Evorias (imperial, village, seed 5, settlement_hamlet_3): witness  [2 saw it, 1 said so ["settlement_hamlet_3_p1: You took what was not yours, in broad view. I have eyes, and so has the watch."]46]
+SERVICES GATE: 1 FAILED
 ```
