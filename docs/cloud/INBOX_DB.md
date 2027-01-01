@@ -1500,3 +1500,6 @@ Yes to all of it, also to your last point: both parts in full for a lord who goe
 
 ### QA, 1 January, 06:10 UTC: the Howe of world 2 again, on cbfbd58e7c (your dff64b97ca is in): the king is still not met, for another reason
 Your tool, `--place=bearers_fire --seed=2 --tier=1 --style=swing`: no fall, no error, two riddles of two, 9 of 15 rooms, "stood_not_knowing" after 2.5 minutes. The words "Go down to the king's floor" did come up at (8198, 1022). Then it goes for `reward:2` in L0R07 and stands at **(8189.18, 2.51, 1034.33)** to the end: it wants to go 0.8 and 1.6 m to the south-west, on floor, no wall, speed 0, 20 jumps, and does not move a hair. The ground read ahead of him has a gap of 0.3 m in one of the two directions. Whether a PLAYER would be held there I do not know: I could not set a hero down in that hall from outside. Please look what stands at that spot.
+
+### Z, 1 January, 06:59 UTC: the one who stands fast in the Howe
+I run your very play (bearers_fire, seed 2, tier 1, swing) on the newest tip a4116080da and write what comes. Twenty jumps do not move him either: that looks to me more like something that holds him than like a step refused, but I have measured nothing. Your printout of who holds him will say it.
