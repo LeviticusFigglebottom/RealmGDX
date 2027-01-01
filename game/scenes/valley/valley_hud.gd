@@ -591,6 +591,11 @@ var card_rect := Callable()          # () -> Rect2: where the journal's card sta
 func _prompt_under_card() -> void:
 	var c: Rect2 = card_rect.call() if card_rect.is_valid() else Rect2()
 	_prompt_panel.modulate.a = 0.0 if c.has_area() and c.intersects(_prompt_panel.get_global_rect()) else 1.0
+	if _goal_panel == null or _status_toast_panel == null:
+		return
+	# On a low picture with large letters they meet the goal line too. It is there all day and stands in the journal: it gives way.
+	var g := _goal_panel.get_global_rect().grow(-4.0)
+	_goal_panel.modulate.a = 0.0 if [_prompt_panel, _status_toast_panel].any(func(p: Control) -> bool: return p.visible and p.modulate.a > 0.0 and g.intersects(p.get_global_rect())) else 1.0
 
 
 func show_location_banner(location_title: String, subtitle: String = "", duration_s: float = LOCATION_BANNER_DURATION_S) -> void:
@@ -2551,14 +2556,30 @@ func _apply_skins() -> void:
 	for b: _VitalBar in [_health_bar, _stamina_bar, _focus_bar, _target_hp_bar]:
 		b.set_bar_scale(s)
 	_target_poise_bar.set_bar_scale(s)
-	for ws: _WeaponSlot in _weapon_slots:
-		ws.apply(s, ink)
-	_weapon_lbl.custom_minimum_size = Vector2(320.0 * s, 0.0)
+	_quick_s = s
+	_quick_ink = ink
+	_fit_quick()
 	_prompt_key.apply(full, ink)
 	awareness_eye.apply(s, ink, gilt, wash_mod)
 	_crosshair.apply(s)
 	_side_mark.apply(s)
 	_wind_mark.apply(s)
+
+
+var _quick_s := 1.0
+var _quick_ink := Color.WHITE
+
+
+## The seven cells keep their size while there is room beside the bars; on a small picture with large letters they draw together instead of
+## lying over the bars.
+func _fit_quick() -> void:
+	var s := _quick_s
+	if _frame != null and _frame.size.x > 0.0:
+		var room := _frame.size.x - _vitals_box.get_combined_minimum_size().x - _Layout.GAP
+		s *= clampf((room - 2.0 * _weapon_slots.size()) / (64.0 * _quick_s * _weapon_slots.size()), 0.5, 1.0)
+	for ws: _WeaponSlot in _weapon_slots:
+		ws.apply(s, _quick_ink)
+	_weapon_lbl.custom_minimum_size = Vector2(320.0 * s, 0.0)
 
 
 ## The one place that writes a position: the HUD frame follows the canvas (safe rect, 16:9 on wide screens).
@@ -2575,6 +2596,7 @@ func _layout() -> void:
 		var rr := _Layout.region_local(id, r.size)
 		h.position = rr.position
 		h.size = rr.size
+	_fit_quick()
 	_fit_prompt()
 	_fit_prompt.call_deferred()                   # the bars and the quick bar have their places a moment later
 	_lift_feedback()
