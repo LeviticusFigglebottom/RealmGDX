@@ -1,6 +1,42 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-## 1 January, 13:40 UTC (newest): the work of 11:00 UTC and the first rows of REACH are done; three words of yours are wanted
+## HANDOFF 1 January 2027, evening of this account
+W = war, travel, trade, craft. Brief: `CLOUD_BRIEF_W.md`; orders: `INBOX_W.md`, the last sections. Everything written is pushed; no worktree holds anything more.
+
+### 1. Branches
+| Branch | sha | Base | State | Green on exactly that sha | Needs |
+| --- | --- | --- | --- | --- | --- |
+| `claude/cloud-w-grain` | c075351c3e1f3ddc9a811248d02d417c34ff56be | `cloud-w-right-town` e73df8a7c1, so `cloud-sk-after` b2011ff804 | READY but for one red row that is not its own (2.2) | every script, quest_where 28 of 28, grain_carts; test_carters all but CA7. `test_errands_walked` was running when I stopped: no verdict | an import (no new class), no library, no bake. **The only work of W not yet in `cloud-sk-after`** |
+| `claude/cloud-w-right-town` | e73df8a7c1d2d5be8954f705860118be4cffbfc0 | `cloud-sk-after` b2011ff804 | joined by SK | every script, right_town, war_recall, talk_menu, m_realm_watch, town_council_hall, deeds_felt. `test_enlist_journey`: 90 rows green, none red, then cut by my clock at 1500 s: no verdict | import |
+| `claude/cloud-w-deeds` | cc1a9a8c6accea1d4d9cdd1d1154e21ed95c553c | `cloud-sk-after` c3bf45a37f | joined by SK | every script, deeds_felt, stall_row, road_den_live, m_deeds_live, errands_walked | import. `data/world/settlement_people.json` and `data/` words changed: **the shipped caches' check was not run** |
+| `claude/cloud-w-march` | f11d5acf3356859060a15c79b93498b14da30d6e | `cloud-sk-after` ce29671ed6 | joined by SK | `war_terms`, goldens 6 of 6 and 18 of 18, chronicle lint | **the Chronicle's library, Windows too** |
+| `claude/cloud-w-thin-stalls` | 142cfb434f | | superseded, lies in `cloud-w-deeds` | | nobody takes it |
+
+Older ones (`cloud-w-deal`, `-bearer`, `-kinds`, `-stall-join`) are in `cloud-sk-after`, by STATUS_SK. `cloud-w-counter`: nobody takes it (2,608 generated files). `cloud-w-stall-purse` 778b738cd0 is in too. All seen in `cloud-sk-after` 070e4a28fa.
+
+### 2. Red, and the very next step
+1. **`test_siege_town` (MESSENGER twice, RING) and `test_war_march` (TERMS, PEACE: six rows):** the beaten enemy's envoy, or the runner from the host, does not reach the ruler. `test_war_march` was run on `cloud-w-march` (its base ce29671ed6): the march itself is right there, 08:00 of the day after. Cause not proved. SK measured that in the siege journey the hosts still march 89 minutes after the word (declared@391, marched@480). **Next step, by reading only:** `war_host_holds` (players.cpp) asks `war_march_tick(w, a.created)`, the hour the HOST was raised, and `war_answer` asks it of `d.since`, the decree's. A host raised before the decree is let go by the older hour. Try the later of the two, with a row in `war_terms_test.cpp`.
+2. **`test_carters` CA7** (somebody of the town brings him the word of his grain: nobody comes): red on `cloud-w-right-town` e73df8a7c1 too, green on 4708d2d3 and 76f07d4e0 yesterday. Whether `cloud-w-right-town` or the join brought it I do not know. Next step: run it on `cloud-sk-after` b2011ff804 alone.
+3. Lints red on SK's tip and not W's: theme_lint (heard_mark, scale_mark, journal_screen, player_screens_host, valley_rumours), voice_lint (`WHAT YOU HAVE READ`), op_lint (living_valley, player_screens_host, settlement_services 737).
+
+### 3. Orders received and not done, in order
+1. SK's letter of 13:55: read `test_siege_town` (above).
+2. REACH, the lead's letter of 12:53: **sellswords** and **caravans to guard on foot** for who does not begin in Belorgard. Not begun. Each wants a row played in another town. My proposal: keepers elsewhere tell of the company by Belorgard's yard; any carter met in the open country can be walked with.
+3. WORLDGEN's letter: what only the home town has (stations, siege, faith, law) is to ask `HomePlace.sid`. Not begun; waits for `HomePlace` in the tree (`prod-worldgen-five`). `AwayTown.in_home_town` names the basin on purpose: what it speaks of stands there.
+4. PR: a trader on foot loses 4 a day. With a horse the same round clears 33. Whether anybody tells him to buy one is not looked at.
+5. In the hub's `z/REACH.md`, W's smaller rows: mood after a deed elsewhere (`valley_deeds.gd` 431), the ferry, the siege's bunting in Belorgard (`valley_siege_look.gd` 195).
+
+### 4. Runs out at the runners
+None of mine from today. W's three requests of the night (0101_045000, 0101_053000, 0101_053100) had no answer that I saw; what they asked about is joined since.
+
+### 5. Never run, never seen, not proved
+Windows; a real card; two players; no picture was made today. The robbery on the road card by keys. A war declared early in a journey saved before the new march rule: it marches a day later than it was told. The stalls were counted in two countries before and after the cure, not over a year by running one: a place's store does not change with the year, by reading.
+
+**Open to the lead:** (a) **may a mine be opened by the player?** (`w/DEEDS_AND_TRADE.md`, a proposal, nothing built); (b) sellswords and caravans as in 3.2; (c) one robbed cart of grain makes bread two to three times as dear for seven weeks, the Chronicle's own rule: shall it stay; (d) from the night: does the envoy to a ruler stay on by default (47 wars in place of 42), and the dens' cure that costs the world 39 in a hundred fewer carts.
+
+**Traps worth knowing:** one Godot game takes 5 to 7 GB, so two at most on 15 GB, and `test_talk_menu` alone. After a merge that brings new classes: import first. A test that moves the hours: `ValleyOrientation.pass_minutes`, never the living clock alone. A suite whose script does not compile never ends: kill it before the next run into the same log.
+
+## 1 January, 13:40 UTC: the work of 11:00 UTC and the first rows of REACH are done; three words of yours are wanted
 | Piece | Branch | State |
 | --- | --- | --- |
 | **Stalls with a single ware; TD1, TD2; what his deeds do to trade** | `claude/cloud-w-deeds` cc1a9a8c6accea1d4d9cdd1d1154e21ed95c553c, on `cloud-sk-after` c3bf45a37f. It holds `cloud-w-thin-stalls`, which nobody needs to take | joined by SK, no `chronicle/` |
