@@ -268,7 +268,7 @@ func show(xf: Transform3D, clip: String, phase: float, lands: float, dt: float, 
 	anim.ready = not (base in ["rest", "feed", "stand", "walk", "sits", "hangs", "pulled_up", "lets_go"] or base == "gets_up" and phase < 0.8) or was in ["rear", "rear2", "strike", "strike2"]
 	match base:
 		"rear", "strike":
-			if swing != _swing:
+			if swing != _swing or heavy != fsm.heavy:      # (a false stroke turns into the other in the middle of it)
 				_swing = swing
 				fsm.swing_id += 1
 				fsm.dir = &"overhead" if heavy else DIRS[posmod(swing, 2)]
