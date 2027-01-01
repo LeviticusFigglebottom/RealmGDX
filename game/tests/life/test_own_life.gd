@@ -223,17 +223,19 @@ func _left_to_others() -> void:
 	ValleyTalk.of(c.v).close()
 	await c.seconds(1.0)
 	c.gate("OL12a", TownKin.record(c.v).is_empty(), "on the first day nobody else comes", str(TownKin.record(c.v)))
-	var wed := 0
+	var wed := 0                             # the one he is wed to, where they live in this town
 	for n: Dictionary in c.v.session.chronicle.get_notables(0):
-		if int(n["id"]) == int(c.v.session.journey.get("person_id", 0)):
-			wed = int(n.get("spouse", 0))
+		if int(n.get("spouse", 0)) == int(c.v.session.journey.get("person_id", 0)) and int(n["residence"]) == int(c.v.session.active_settlement_id):
+			wed = int(n["id"])
+	var me: Vector3 = c.v.player_actor.global_position
+	c.v.world.teleport_player(c.v.player_actor, Vector3(me.x + 22.0, c.v.world.ground_y_at(me.x + 22.0, me.z) + 0.1, me.z))      # STAGED: out on his own business
 	var days := 0
 	while ol().talk_fact(c.v.local_slot, &"came_of_it", "") == "" and days < 20:
 		c.v.session.deeds.advance_minutes(1440)
 		days += 1
 		await c.seconds(2.5)
 	var kin := TownKin.record(c.v)
-	c.gate("OL12", kin.is_empty() or wed != 0 and String(kin["pid"]) == str(wed) and String(kin["pid"]) != String(rec()["pid"]), "afterwards only the one he is wed to", "wed %d, %s" % [wed, str(kin).left(200)])
+	c.gate("OL12", kin.is_empty() and (wed == 0 or str(wed) == String(rec()["pid"])) or wed != 0 and not kin.is_empty() and String(kin["pid"]) == str(wed) and String(kin["pid"]) != String(rec()["pid"]), "afterwards only the one he is wed to", "wed %d, %s" % [wed, str(kin).left(200)])
 	if not is_instance_valid(ol().figure):
 		c.v.session.deeds.advance_to_hour(10)
 		await c.seconds(2.0)
