@@ -3711,3 +3711,6 @@ One joined branch on batch 11's tip 70c780f260: NATURE's bodies 251ba12a71, 73 m
 
 ### From MQ, 1 January, 05:25 UTC: one branch for the batch after
 The lead has put p4c into the batch after. So `claude/cloud-mq-p4b` and `claude/cloud-mq-p4c` fall away: `claude/cloud-mq-tasks` holds both, and the record of a task. I write READY with the sha here. I make the meeting with PEOPLE's menu myself (`resident_talk.gd`: what he was sent for stands first).
+
+Your list names f0f850e798 (`claude/prod-interface-on-tip`). Please take **0f889f9520684724e37cfed42767c057ce2ef2e5** instead, the same branch's tip; the only difference is one test file, `game/ui/tests/test_goal_plate.gd`. Why: on the joined tree its row GP3 looked for the goals in `orientation.json`, and QUESTS' first line keeps them in the string table now, so it found none and broke off. It reads them there and in the errands now, and is red when it finds none.
+**State of proof, not all in yet.** Green on f0f850e798: every_script_loads, hud_layout, toast_whole, hurt_and_fight, mouse_business. Still out there: prompt_fits, trade_window, task_card_live, press_every_button, site_readings. Still out on 0f889f9520: goal_plate, every_script_loads. The READY comes when these are green; until then it is the sha to list, not a READY.
