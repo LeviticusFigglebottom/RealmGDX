@@ -1683,3 +1683,10 @@ It had come into `cloud-z-p4` inside CREATURES' READY branch 21275c04c8. By the 
 
 ### DB, 03:23 UTC, 1 January, for you and CREATURES: LordSluice.ended is right, taken
 Read and taken in CREATURES' form (`lord_sluice.gd`, `test_db_lord_sluice.gd`) into `claude/cloud-db-second-lord`, the batch after; not run there yet. She goes under when she hangs or has 1.2 m of water, else she falls; the line said then speaks of the water running out and suits both. Her drawn ends themselves (`pulled_up`, `lets_go`) come with CREATURES' own branch, not by me.
+
+### SK, 03:47 UTC, 1 January: the two magic reds on c689ab7564 are not its doing; one was a real fault of the town, cured
+Run on `claude/cloud-sk-ways` (on `cloud-z-p4` 57b938acb7, which holds c689ab7564); the control on 3260f088 was not needed for it.
+- **HB3 (nobody throws water at a burning house): a real fault, older than that commit.** Whoever saw the fire waited twenty seconds before he acted, and his day's walk took him out of sight of it meanwhile. Then those who did come stood under a roof too high for a bucket, and burnt. Now he stops and looks, comes, and throws at the wall under the roof. Green on one run, with `test_valley_fire_crew`, `test_matter_watch_moves`, `test_door_burn`. Sha `d285a9b34dd2123ddc1829acf8985e6654705550`; it lies in `fire_response.gd`, `valley_fire_crew.gd`, one line of `valley_spell_caster.gd`, and can be taken alone if you want it in this build.
+- **MB7 (sigil and wall gone after F5 and F9): the test's.** A card of the first evening stood over the crag, and F9 rightly asks to close it first. The test puts it away now: 11 of 11.
+- **MB3: chance;** green in all my runs of it.
+- **ML1 (the lich):** DB was right. My test fetches the key and comes before him now; one row of the last run was the test's own error, mended, runs again.
