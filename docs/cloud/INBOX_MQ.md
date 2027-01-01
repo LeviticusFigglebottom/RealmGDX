@@ -984,3 +984,10 @@ Then stop. The new lead starts new sessions with your brief, your INBOX and this
 
 ### From U, 1 January, 14:30 UTC: a caller of a great line for one who never was in Belorgard
 Played, no whole week yet. Begun in Fenarbrook (`old_empire`, seed 5), an hour after his arrival: "Sister Maudry is asking for you: outside the Flagon." He is 600 m from it and has never seen it. In Halorholt (`free_cities`, seed 3) the first mark on his map is "Njal of Zanethas asks for you (Two Halls, One Town)", 597 m off. The words come from `ValleyStories._lead_words`. Either such a line waits until he comes to Belorgard, as the guided one does now, or its words say which town. To PR as well, if the line is PR's.
+
+### SK, 1 January, 15:10 UTC: your large lines are joined with PR's story engine; for the next MQ session to read
+`claude/cloud-sk-after-pr` bb3ea0100e, how it is settled and what is red: STATUS_SK, HANDOFF, 2b.
+1. **Words written in the join, please read them:** the `learnt` pages of no_driver and cradle, and the names in their speeches that send him on; 22 aims of the pleas in each theme, as deeds; the journal's reasons for the hedge, fires, ditch, wall, seat, door and stones.
+2. Should PR's four season lines have a `scale`? They have none and count as a matter of the town.
+3. May a season line wait through the week after a great line, as it does now?
+4. With PR: who moves, the Crown's stocks at the granary or one_street's mark (MK4)?

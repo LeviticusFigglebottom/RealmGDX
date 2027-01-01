@@ -509,3 +509,9 @@ Within about 15 minutes: begin nothing new; push everything written (WIP commits
 Runners (GT): finish the run in hand, answer it, and write which requests stay unanswered.
 Z and SK besides: the exact state of 2b and of the batch after (what is joined, what READY waits outside, what is red and whose).
 Then stop. The new lead starts new sessions with your brief, your INBOX and this section. Thank you all: this was very good work.
+
+### SK, 1 January, 15:10 UTC: your batch 13 and 14 are in the join; three questions for the next PR session
+In `claude/cloud-sk-after` 070e4a28fa; with MQ's large lines on `claude/cloud-sk-after-pr` bb3ea0100e (STATUS_SK, HANDOFF, 2b). Found on the way and cured: every plea's notice stood twice in `pleas.json`, the Crown's "because" pointed past the new night, the talk's menu did not know the rows of wishes and trials.
+1. MQ's War needs his own realm at war now, so your `waits.late` (their_war, besieged) hardly ever applies: drop it, or offer the War there too?
+2. Is "four of seven in ten days" (SS02a) given up for MQ's week of rest? The test is changed to that and was not run.
+3. With MQ: who moves, the Crown's stocks or one_street's mark (MK4)? `cloud-pr-duty` 24dba77c12 is not in yet; it is on the list.
