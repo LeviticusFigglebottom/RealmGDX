@@ -336,7 +336,7 @@ func _one_a_visit() -> void:
 		got.append([String(one.get("scene", "")), bool(over.get("scene_over", false)), quiet, picked, String(ts.open(0, "caller", 5, 1, "Edda").get("scene", ""))])
 	TalkScenes.planted_one_after_another = false
 	_ok("TS13", line == ["z_line", false], "the opening line never waits for another story, and the other waits for it", line)
-	_ok("TS13", got == [["b_call", true, true, "c_kept", "a_past"], ["b_call", false, false, "c_kept", "a_past"]], "one matter a visit, and the other when he comes again; what he asks for himself he gets; planted: one on the heels of the other", got)
+	_ok("TS13", got == [["b_call", true, true, "c_kept", "a_past"], ["b_call", false, false, "c_kept", "b_call"]], "one matter a visit, and the other when he comes again; what he asks for himself he gets; planted: one on the heels of the other", got)
 
 
 # ------------------------------------------------------------------ in the game

@@ -114,7 +114,7 @@ func _waits(slot: int, person_key: String, scene: String) -> bool:
 
 
 func _leads(slot: int, scene: String) -> bool:
-	return bool(_fact(slot, scene, "leads") == true)
+	return scene != "" and _fact(slot, scene, "leads") == true
 
 
 func _hear(slot: int, person_key: String, scene: String) -> void:
@@ -226,6 +226,8 @@ func first_words(slot: int, person_key: String) -> Dictionary:
 func open(slot: int, person_key: String, npc: int, pid: int, speaker: String) -> Dictionary:
 	_serving.erase(_sk(slot, person_key))
 	var id := running(slot, person_key)
+	if id != "" and not _leads(slot, id) and _leads(slot, _due(slot, person_key)):
+		id = ""                           # what leads goes before a matter he left half done
 	if id == "":
 		id = _due(slot, person_key)
 		if id == "" or not begin(slot, id):

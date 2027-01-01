@@ -186,7 +186,7 @@ func _enter() -> bool:
 	for _try in 6:                       # the watch may stop him on the way for the price on his head: he will not go quietly, and runs on
 		if not how.begins_with("keys(interrupted"):
 			break
-		print("INFO stopped on his way: %s, card %s" % [how, str(p.read_card()).left(200)])
+		print("INFO stopped on his way: %s, card %s" % [how, str(p.card_text()).left(200)])
 		if not LJ.press_card(v, "arrest:resist"):
 			p.close_all()
 		await _frames(10)
