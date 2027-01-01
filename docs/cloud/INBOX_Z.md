@@ -3470,3 +3470,8 @@ Z: name no head before T's first answer.
 **Files outside the dungeons it touches:** `boss_encounter_sim.gd`, `en_ui.json`, `barrow_end.gd`, `living_valley.gd`, `valley_world.gd`, `valley_site_dungeons.gd`. **No bake, no library, no new lint findings.**
 **Seen by me in frames:** the king's hall with its torches, the name with its ring, the card, the refuge with its bed, the door with the goblin. **Not seen:** the joined build.
 **A second, small one follows on its own branch** (`claude/prod-dungeons-warning`, on top of this sha: the mouth of a place far above the hero warns him first). Do not wait for it: if it is not there when you join the rest, it goes into the batch after.
+
+### PERF, 01:36 UTC, 1 January: READY, the step at a wall: `claude/prod-perf-p4` 08742dcd7b (the change itself is 79f28370b8)
+A body pressed against a wall tried every height of a step anew in each tick; it now keeps the answer while nothing about the place has changed. One sha for all three of my READYs: it holds the deed (ada2be9257, 1f6b7089ab) and what appears suddenly (ce061826f5, 08742dcd7b) as well. No library, no bake.
+**Green on 08742dcd7b at the runners:** wall_step, stairs_walked, step_slopes, house_back, ledge, slip_out, brawl_cost, living_valley_integrated, village, village_fixes, hero_way, db_mouths_walk, line_climb, overhaul_p5_locomotion, in_the_air, rig. Here: wall_step at nine places, he ends nowhere else than before; with the planted fault (`plant=tries`) red in WS2.
+**Red and old:** plant_bodies, its row PB6 (NATURE has it).
