@@ -2697,7 +2697,8 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 	var rel_orph_delta := _orphan_count() - rel_orph_b
 
 	var g35_ok := (
-		main_sc == LAUNCHER_SCENE and preset_ok and sc7_present == 7
+		main_sc == "res://scenes/first_page.tscn" and String((load(main_sc.replace(".tscn", ".gd")) as GDScript).get_script_constant_map().get("LAUNCHER", "")) == LAUNCHER_SCENE
+		and preset_ok and sc7_present == 7
 		and rel_pref_cnt > 0 and rel_pref_live == rel_pref_cnt and rel_act_cnt > 0   # (both counts are the data's own, checked by the launcher) Stage 3: open_ledger made it 132, then the touch-cast key and the dev hints toggle went (130); Ctrl+F1 dev chord (c2a39d6a) made it 127 and the P5 war band orders (warband_*) 131, as the label and InputBinder say
 		and rel_boot_ok and rel_orph_delta == 0
 	)
