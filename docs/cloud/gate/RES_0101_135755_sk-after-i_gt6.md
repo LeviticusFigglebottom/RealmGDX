@@ -1,6 +1,6 @@
-# Result 0101_135755_sk-after-i_gt6 (part, 1 to come, by GT6)
+# Result 0101_135755_sk-after-i_gt6 (FINAL, complete, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_war_recall, test_gear_on_back, test_cloak_rider, test_siege_own_town, test_war_march, 14:00 UTC. **What is not named here is free.**
 
@@ -13,9 +13,22 @@ taken by GT6: suites test_war_recall, test_gear_on_back, test_cloak_rider, test_
 | test_gear_on_back [--fixed-fps 60] | 070e4a28 | pass | 62 | 3.9 | 0 |
 | test_cloak_rider [--fixed-fps 60] | 070e4a28 | pass | 44 | 3.7 | 0 |
 | test_siege_own_town | 070e4a28 | **FAIL** rc=1 | 464 | 5.8 | 0 |
+| test_war_march | 070e4a28 | **FAIL** rc=1 | 1208 | 5.7 | 0 |
 
 **test_siege_own_town** @ 070e4a28 (rc=1, 464 s)
 ```
 FAIL [FALL] the charge stood when the town was stormed, and the town has fallen  (charges 1, after 960 hours, owner 360287970189639681)
 FAIL [FALL] a week under its new lord: remembered still, thought the less of, and the standing with the town as lost  (standing town 0 -> -139, realm 0 -> -163; 13 of 16 know, 13 think ill, opinions -140 -> -437, said ''; charges [], bounty 0, warrant {  })
+```
+
+**test_war_march** @ 070e4a28 (rc=1, 1208 s)
+```
+FAIL [BATTLE] the battle is fought to its end and the Chronicle takes it  ({  })
+FAIL [BATTLE] the player's part is counted within his standing (WarTip)  ({  })
+FAIL [TERMS] ENVOY: their envoy walks up to the ruler, and the interact key opens the terms  (prompt '', set out 0 m off, alone true, opened by itself false, card '', state '', pending ["terms"])
+FAIL [TERMS] after the battle won, their envoy sues for peace on a card  (card '' pending ["terms"])
+FAIL [TERMS] the card offers a tribute in coin and to fight on  (["march:0", "leave"])
+FAIL [PEACE] peace: no war, and the tribute is in the treasury  (treasury 79647 -> 79647, tribute 0)
+FAIL [PEACE] the town is told what the war cost, the levy's hire included, from the declaration to the peace  (before the decree 81600: [])
+FAIL [PEACE] the notice board carries the war's news
 ```
