@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-nevergreen_gt5 (partial, 16:05 UTC, by GT5; 6 of 17)
+# Result 0101_idle_sk-after-nevergreen_gt5 (partial, 16:10 UTC, by GT5; 7 of 17)
 - taken by GT5, 2027-01-01 15:38 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,8 +10,9 @@
 | test_dg_bodies_steep | **red** (exit 1) | 474 | 3.9 | 0 | 0 |
 | test_db_barrow_e2e_again | **red** (exit 1) | 291 | 5.2 | 0 | 0 |
 | test_dg_perils_beasts_e2e | **red** (exit 1) | 565 | 5.6 | 0 | 2 |
+| test_ease_after_bout | **red** (exit 1) | 309 | 5.0 | 0 | 1 |
 
-Still to come: test_ease_after_bout, test_guild_live, test_kin_greets_servant, test_life_lines, test_life_thief_country, test_n_country_family, test_n_country_family_e2e, test_n_hall_board, test_pack_whole_e2e, test_pleas_chronicle, test_pleas_left
+Still to come: test_guild_live, test_kin_greets_servant, test_life_lines, test_life_thief_country, test_n_country_family, test_n_country_family_e2e, test_n_hall_board, test_pack_whole_e2e, test_pleas_chronicle, test_pleas_left
 
 ### test_db_barrow_e2e: failing lines
 ```
@@ -33,6 +34,12 @@ SUMMARY: 13/14 PASS, 1 FAIL
 ### test_dg_perils_beasts_e2e: failing lines
 ```
   [FAIL] COME :: beasts raid the place within 200 days (holds false, with the fault false)
+```
+
+### test_ease_after_bout: failing lines
+```
+FAIL EA1 in the country, death: a foe before him, on guard true, locked on to ''
+EASE AFTER BOUT: 1 FAILED
 ```
 
 ## Notes
