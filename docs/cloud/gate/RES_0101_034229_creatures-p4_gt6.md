@@ -1,6 +1,6 @@
-# Result 0101_034229_creatures-p4_gt6 (part, 1 to come, by GT6)
+# Result 0101_034229_creatures-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-creatures-crag-p4 @ 08bfe3f5; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 14; leak or orphan lines: 1
+- **2 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 14; leak or orphan lines: 1
 
 taken by GT6: suites test_n_family_e2e, 03:46 UTC. **What is not named here is free.**
 
@@ -16,6 +16,7 @@ Runs on the newer e4720b60 (crag2).
 |---|---|---|---|---|---|
 | test_n_family_e2e | 08bfe3f5 | **FAIL** rc=12 | 439 | 5.8 | 14 |
 | test_gt6_camp2 (probe_camp) | 08bfe3f5 | pass | 249 | 5.7 | 0 |
+| test_gt6_camp4 (what_is_it) | 08bfe3f5 | pass | 146 | 5.1 | 0 |
 
 **test_n_family_e2e** @ 08bfe3f5 (rc=12, 439 s)
 ```
@@ -74,4 +75,48 @@ PROBE after 6300 frames: hp 72.0 stamina <null> poise <null> state 0 blocking <n
 PROBE after 6600 frames: hp 72.0 stamina <null> poise <null> state 0 blocking <null> | swept 2 results { "hit": 2 } peak 1 | ground under him 20.50, he (-41.48735, 20.93871, 171.3068) | ["bandit_skirmisher chase false 4 m from him", "bandit_cleaver chase false 2 m from him", "bandit_marksman chase false 12 m from him"]
 PROBE after 6900 frames: hp 72.0 stamina <null> poise <null> state 0 blocking <null> | swept 2 results { "hit": 2 } peak 1 | ground under him 20.50, he (-41.48735, 20.93871, 171.3068) | ["bandit_skirmisher chase false 3 m from him", "bandit_cleaver chase false 3 m from him", "bandit_marksman windup false 12 m from him"]
 PROBE after 7200 frames: hp 72.0 stamina <null> poise <null> state 0 blocking <null> | swept 2 results { "hit": 2 } peak 1 | ground under him 20.50, he (-41.48735, 20.93871, 171.3068) | ["bandit_skirmisher chase false 2 m from him", "bandit_cleaver chase false 3 m from him", "bandit_marksman chase false 12 m from him"]
+```
+
+test_gt6_camp4 (what_is_it) @ 08bfe3f5, lines asked for:
+```
+PROBE UNDER him: /root/RealmLauncher/WorldHost/LivingValley/@Node3D@502/ValleyCollision/ValleyTerrainCollision layer 1 at (3.549999, 3.25, 7.87) | WalkRound.thing_at (inf, inf) | ground 3.25
+PROBE   bandit_skirmisher state idle at (-42.0, 20.5, 164.0) (162.64 m flat) climbs <null> is_up <null> up_y <null>
+PROBE   bandit_cleaver state idle at (-34.0, 20.58854, 172.0) (168.37 m flat) climbs <null> is_up <null> up_y <null>
+PROBE   bandit_marksman state idle at (-48.0, 20.5, 178.0) (177.77 m flat) climbs <null> is_up <null> up_y <null>
+PROBE before: hp 100.0 stamina <null> poise <null> state 0 blocking <null> | swept 0 results {  } peak 0 | ground under him 3.25, he (3.55, 3.259167, 7.87) | ["bandit_skirmisher idle <null> 164 m from him", "bandit_cleaver idle <null> 169 m from him", "bandit_marksman idle <null> 179 m from him"]
+PROBE UNDER him: /root/RealmLauncher/WorldHost/LivingValley/@Node3D@502/ValleyTerrain/VoxelOverworld/VoxelDressing/CraftCollision_51 layer 1 at (-41.0, 20.9375, 171.1032) | WalkRound.thing_at (inf, inf) | ground 20.50
+PROBE   bandit_skirmisher state chase at (-41.01959, 20.9375, 169.4993) (1.60 m flat) climbs true is_up true up_y 20.9387130737305
+PROBE   bandit_cleaver state chase at (-39.13713, 20.5, 170.1279) (2.10 m flat) climbs true is_up false up_y 20.9387130737305
+PROBE   bandit_marksman state recover at (-48.12573, 20.5, 178.1239) (10.00 m flat) climbs false is_up <null> up_y <null>
+PROBE after 300 frames: hp 100.0 stamina <null> poise <null> state 0 blocking <null> | swept 0 results {  } peak 1 | ground under him 20.50, he (-41.0, 20.93871, 171.1032) | ["bandit_skirmisher chase false 2 m from him", "bandit_cleaver chase false 2 m from him", "bandit_marksman recover false 10 m from him"]
+PROBE UNDER him: /root/RealmLauncher/WorldHost/LivingValley/@Node3D@502/ValleyTerrain/VoxelOverworld/VoxelDressing/CraftCollision_51 layer 1 at (-41.21928, 20.9375, 171.2547) | WalkRound.thing_at (inf, inf) | ground 20.50
+PROBE   bandit_skirmisher state chase at (-42.40383, 20.5, 168.5849) (2.92 m flat) climbs true is_up false up_y 20.9387130737305
+PROBE   bandit_cleaver state windup at (-39.67932, 20.9375, 170.5462) (1.70 m flat) climbs true is_up true up_y 20.9387130737305
+PROBE   bandit_marksman state chase at (-45.30193, 20.63825, 182.5366) (12.00 m flat) climbs false is_up <null> up_y <null>
+PROBE after 600 frames: hp 88.0 stamina <null> poise <null> state 0 blocking <null> | swept 1 results { "hit": 1 } peak 1 | ground under him 20.50, he (-41.21928, 20.93871, 171.2547) | ["bandit_skirmisher chase false 3 m from him", "bandit_cleaver windup false 2 m from him", "bandit_marksman chase false 12 m from him"]
+PROBE UNDER him: /root/RealmLauncher/WorldHost/LivingValley/@Node3D@502/ValleyTerrain/VoxelOverworld/VoxelDressing/CraftCollision_51 layer 1 at (-41.21928, 20.9375, 171.2547) | WalkRound.thing_at (inf, inf) | ground 20.50
+PROBE   bandit_skirmisher state chase at (-42.47107, 20.5, 168.5236) (3.00 m flat) climbs true is_up false up_y 20.9387130737305
+PROBE   bandit_cleaver state chase at (-38.85838, 20.5, 171.1928) (2.36 m flat) climbs true is_up false up_y 20.9387130737305
+PROBE   bandit_marksman state windup at (-50.21096, 20.58908, 179.2533) (12.03 m flat) climbs false is_up <null> up_y <null>
+PROBE after 900 frames: hp 88.0 stamina <null> poise <null> state 0 blocking <null> | swept 1 results { "hit": 1 } peak 1 | ground under him 20.50, he (-41.21928, 20.93871, 171.2547) | ["bandit_skirmisher chase false 3 m from him", "bandit_cleaver chase false 2 m from him", "bandit_marksman windup false 12 m from him"]
+PROBE UNDER him: /root/RealmLauncher/WorldHost/LivingValley/@Node3D@502/ValleyTerrain/VoxelOverworld/VoxelDressing/CraftCollision_51 layer 1 at (-41.21928, 20.9375, 171.2547) | WalkRound.thing_at (inf, inf) | ground 20.50
+PROBE   bandit_skirmisher state chase at (-39.03708, 20.5, 169.8442) (2.60 m flat) climbs true is_up false up_y 20.9387130737305
+PROBE   bandit_cleaver state chase at (-38.68812, 20.5, 171.1765) (2.53 m flat) climbs true is_up false up_y 20.9387130737305
+PROBE   bandit_marksman state chase at (-49.93138, 20.5813, 179.5582) (12.04 m flat) climbs false is_up <null> up_y <null>
+PROBE after 1200 frames: hp 88.0 stamina <null> poise <null> state 0 blocking <null> | swept 1 results { "hit": 1 } peak 1 | ground under him 20.50, he (-41.21928, 20.93871, 171.2547) | ["bandit_skirmisher chase false 3 m from him", "bandit_cleaver chase false 3 m from him", "bandit_marksman chase false 12 m from him"]
+PROBE UNDER him: /root/RealmLauncher/WorldHost/LivingValley/@Node3D@502/ValleyTerrain/VoxelOverworld/VoxelDressing/CraftCollision_51 layer 1 at (-41.21928, 20.9375, 171.2547) | WalkRound.thing_at (inf, inf) | ground 20.50
+PROBE   bandit_skirmisher state chase at (-38.8213, 20.5, 171.2619) (2.40 m flat) climbs true is_up false up_y 20.9387130737305
+PROBE   bandit_cleaver state chase at (-38.9017, 20.5, 172.6877) (2.72 m flat) climbs true is_up false up_y 20.9387130737305
+PROBE   bandit_marksman state chase at (-45.35207, 20.64088, 182.5672) (12.04 m flat) climbs false is_up <null> up_y <null>
+PROBE after 1500 frames: hp 88.0 stamina <null> poise <null> state 0 blocking <null> | swept 1 results { "hit": 1 } peak 1 | ground under him 20.50, he (-41.21928, 20.93871, 171.2547) | ["bandit_skirmisher chase false 2 m from him", "bandit_cleaver chase false 3 m from him", "bandit_marksman chase false 12 m from him"]
+PROBE UNDER him: /root/RealmLauncher/WorldHost/LivingValley/@Node3D@502/ValleyTerrain/VoxelOverworld/VoxelDressing/CraftCollision_51 layer 1 at (-41.21928, 20.9375, 171.2547) | WalkRound.thing_at (inf, inf) | ground 20.50
+PROBE   bandit_skirmisher state chase at (-38.37548, 20.5, 170.5116) (2.94 m flat) climbs true is_up false up_y 20.9387130737305
+PROBE   bandit_cleaver state chase at (-38.85117, 20.5, 171.7859) (2.43 m flat) climbs true is_up false up_y 20.9387130737305
+PROBE   bandit_marksman state windup at (-50.23893, 20.59105, 179.2511) (12.05 m flat) climbs false is_up <null> up_y <null>
+PROBE after 1800 frames: hp 88.0 stamina <null> poise <null> state 0 blocking <null> | swept 1 results { "hit": 1 } peak 1 | ground under him 20.50, he (-41.21928, 20.93871, 171.2547) | ["bandit_skirmisher chase false 3 m from him", "bandit_cleaver chase false 2 m from him", "bandit_marksman windup false 12 m from him"]
+PROBE UNDER him: /root/RealmLauncher/WorldHost/LivingValley/@Node3D@502/ValleyTerrain/VoxelOverworld/VoxelDressing/CraftCollision_51 layer 1 at (-41.21928, 20.9375, 171.2547) | WalkRound.thing_at (inf, inf) | ground 20.50
+PROBE   bandit_skirmisher state chase at (-40.02838, 20.5, 168.5719) (2.94 m flat) climbs true is_up false up_y 20.9387130737305
+PROBE   bandit_cleaver state chase at (-38.85818, 20.5, 171.2526) (2.36 m flat) climbs true is_up false up_y 20.9387130737305
+PROBE   bandit_marksman state chase at (-49.8828, 20.58192, 179.6368) (12.05 m flat) climbs false is_up <null> up_y <null>
+PROBE after 2100 frames: hp 88.0 stamina <null> poise <null> state 0 blocking <null> | swept 1 results { "hit": 1 } peak 1 | ground under him 20.50, he (-41.21928, 20.93871, 171.2547) | ["bandit_skirmisher chase false 3 m from him", "bandit_cleaver chase false 2 m from him", "bandit_marksman chase false 12 m from him"]
 ```
