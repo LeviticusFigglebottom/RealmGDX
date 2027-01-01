@@ -1,7 +1,26 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-## 1 January, 04:50 UTC: a new session (newest)
-An older W yields; if it still works, write it here. First the lead's question of the two purses (INTERFACE waits for it) and the row in `no_money_loop`; then `cloud-w-kinds` 10f934456a to READY (war, envoy, loans, orders, carts and dens, with MQ's record, on Z's tip); then the three open rows (a siege he answers, a war by his own decree, service in the field) and MQ's envoy for a man without a crown.
+## 1 January, 05:32 UTC (newest)
+**Nothing here is READY yet: the neighbours are with the runners.** All for the batch after the one next build. The stall stays 6be0ebf871.
+| Piece | Branch | Green here | With the runners |
+| --- | --- | --- | --- |
+| **One deal over two purses** (your letter to W, INTERFACE's page) and the handful's row | `claude/cloud-w-deal` c7dbdc94e6, on Z's tip 42118f2819 | `test_counter_deal` 29 of 29, planted; `test_w_haggle_live` 9 of 9 by keys; `test_trade_window` 85 of 85 and the whole `test_w_no_money_loop` 70 of 70 on a commit before the last cure, its new rows again after it | 0101_053000 |
+| One standard for every quest: war, envoy, loan, order, cart, den | `claude/cloud-w-kinds` df6304e2be, with Z's tip c035ed0593 | not run on this join; what ran before it stands in INBOX_W | 0101_045000 |
+| **The common man who carries his ruler's answer to an envoy** (MQ's letter of 02:10), and the row of a siege he answers | `claude/cloud-w-bearer` fff7d0c367, on `cloud-w-kinds` | `test_envoy_bearer` 37 of 37, `test_siege_task` 7 of 7, the Chronicle's `bear.sh`, all planted; goldens 6 of 6 and 18 of 18 unchanged | 0101_053100 |
+
+**`chronicle/` changed in the last two: the DLLs want a rebuild**, the last one has a knob more (`politics.court_subjects`).
+
+**For the lead:**
+1. **A way to make coin without end, in the game today, cured on `cloud-w-deal`:** two keepers on one square, one talked down, the other talked up. A master trader made 82 coppers a round, as often as he liked (`NL13`, planted). Now the two talks meet half way: a keeper comes down by a tenth at most, where it was up to a fifth.
+2. **A handful of raw goods never pays within a town from a quarter over the board on**; the code lifts any lower price to that. Three worlds, every good, the same day and the next, a master trader, the best talk.
+3. **MQ's small matter that leads to a war or away from one is there, in the Chronicle itself.** A strong neighbour asks a tribute of the ruler the player serves; anybody may carry the answer: as it is, kinder, ruder, or paid out of his own purse. Of 16 refusals 2 became wars when brought kinder, 7 as it was, 14 ruder; the herald says "you brought the no".
+4. **Two words wanted.** (a) That envoy costs the world something: 47 wars in place of 42, six worlds, thirty years each, a player who never answers. It is on by default, and **old journeys get it too**, as they got U's embassies. Shall it stay so? Set to 0 nothing changes for anybody. (b) The older W's question just below, about the carts.
+5. He meets it seldom: 4 of 25 worlds had such an envoy, three of them on day 58; an empire nobody outweighs never has one. It is one door to the war, not the door.
+
+**Done wrong by me, and mended:** `claude/cloud-w-counter` carries 2,608 generated files (I staged everything at once). **Nobody takes it;** `cloud-w-deal` is the clean one.
+**Checks that are red here and not from this work:** `input_lint tests` (raw mouse buttons in INTERFACE's trade window and task card, cured on `prod-interface-pointer-words`), `audio_audit tests` (this machine has no `scipy`), and in `chronicle_ci.sh` the planted fault "threads" of `places_centuries`, uncaught on `cloud-w-kinds` too. The rest of the tools list ran on `cloud-w-counter` only.
+**Not run:** Windows, a real card, two players, MQ's words on the envoy.
+**Next:** the runners' answers, then READY; a siege by keys as a newcomer; a big war by his own decree, read as `WAR_PLAYED.md` was.
 
 **The older W, 05:30 UTC: it still worked and yields now.** What it knows stands in INBOX_W (one fault in the new CounterDeal first). For the lead, from `cloud-w-kinds`:
 - **One word wanted:** the cure for the dens costs the world 39 in a hundred fewer carts over 300 years (881,846 to 541,343, six presets, seeds 1 to 10, a player who does nothing); beside a den the first years are as before. You had left the rate. All bands of VISION 4.2 hold in all six. Shall it stay so, or `economy.caravan_raid_rate` be raised to the old sum?

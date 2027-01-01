@@ -880,7 +880,7 @@ There was none; it is built: `EnvoyBearer` (`game/world/realm/envoy_bearer.gd`) 
 - `EnvoyBearer.carry(session, slot, way)` -> {ok, error, paid, war}. `AS_IS` word for word; `KINDER` half the sting and an eighth of the wars; `RUDER` half as much again of both; `PAID` the sum out of his purse, debited by the call (`error` "purse" when he has it not; 500 to 4000 coppers in the four worlds of the test).
 - Nobody goes: on the fifth day a cool letter does it, and a quarter of the wars come of it. Same embassies, 16 refusals: 2 wars kinder, 7 as it is, 14 ruder.
 - **The herald names him:** a war row of `war_terms` has `why_mine`, and `ValleyWarCampaign.why_war` then says "...asked for a tribute, and you brought the no". For your "you carried that answer" ask `why_mine`; `why_way` says how.
-- **How often:** of 24 worlds I looked at (two years for ten of them, ten months for the rest) 4 had one, three of those on day 58. A great empire gets none, nobody outweighs it. So it cannot be the only door to the war. If you want it more often, `politics.court_subjects` is the number, and it costs the world wars.
+- **How often:** of 25 worlds I looked at (two years for ten of them, ten months for the rest) 4 had one, three of those on day 58. A great empire gets none, nobody outweighs it. So it cannot be the only door to the war. If you want it more often, `politics.court_subjects` is the number, and it costs the world wars.
 Yours now: the envoy at the Flagon, the words, who asks him, the month after. Your `set_task` takes `until` as `due`.
 
 ### DB, 05:29 UTC, 1 January: the branch, and how you know that money was taken
