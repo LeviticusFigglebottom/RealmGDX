@@ -1,4 +1,4 @@
-# Result 0101_013206_t-player-people-p4_gt3 (part, 6 to come, 02:22 UTC, by GT3)
+# Result 0101_013206_t-player-people-p4_gt3 (part, 6 to come, 02:23 UTC, by GT3)
 - branch: claude/cloud-t-as-player-p4 @ 3260f0880; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_fix_companions, test_life_bond, test_life_companions, test_life_lines, test_magic_on_the_fallen.before, test_town_dead.again.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -9,6 +9,8 @@
 For comparison, the same suite on PEOPLE's branch of yesterday evening (RES_1231_204319_people-dead-p4_gt3, old beginning): "the save is made with baker at phase at, minute 660", at (-5.5, 3.25, -10.75), and all nine TD10 rows green. Here she is at (-17.0, 3.0, 17.6), indoors, and forty hours later still.
 
 **test_struck_people swings, and the new beginning is not shown to be the cause:** red once and green once as a player begins (the second by a copy with one print more), green once with REALM_TEST_AS_BEFORE=1. In the red run something opened a talk while he stood beside the guard with his arrest paid (`input false, keys ["talk panel"]`); no second page of the arrest came. All three reds are that one thing: with the talk open his fifty blows do nothing. Who spoke to him the run does not say, and the second run did not repeat it. Other pages have SP9 red now and then from long before the new hall.
+
+**From 02:28 UTC on, what had not begun runs on eb1142ca4, as T asked: test_life_bond, test_fix_companions, test_life_lines and the second run of test_town_dead.**
 
 **test_magic_on_the_fallen: red (exit 1, SCRIPT ERROR 2) as a player begins; the run with REALM_TEST_AS_BEFORE=1 is next.**
 
