@@ -1,4 +1,4 @@
-# Result 0101_135302_PEOPLE-cast9-oldsaves_gt8 (FINAL, 14:34 UTC, by GT8)
+# Result 0101_135302_PEOPLE-cast9-oldsaves_gt8 (FINAL, 14:35 UTC, by GT8)
 - branch: claude/prod-people-cast@c134ac1e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -51,6 +51,7 @@ RELEASED_SAVE_FORMATS_SUMMARY: passed=50 failed=0
 **The verdict with the cure (copy `_mended`, 710 s): 69 of 75.**
 - **Both preview journeys of today and the devbuild of 24 December: every row ok**, opened, spoken in (Orin, Orin, Orin), a day, saved, opened again; CO5 at the end too.
 - **Six red rows, one matter: CO2 "so do the store and their faces" in the three playtests (18, 21 and 23 December), each opened and opened again.** Always the same five: Orin Forge, Maelis Coin, Vela Loom, Dain Copper, Tessa Road, by the store's own name with a title ("Mastersmith Orin Forge"), while the town draws another name. No cast is laid on them (CO1 ok), so it is not the cast that does it; I have not run the same saves on a sha before the cast. Either the names those builds wrote are brought up to date when a save is opened, or the row allows what those saves say.
+- Where the five come from: a93590faf1 of 22 December ("no job-pun surnames in Belorgard") gave Orin Forge and the others new surnames; those three builds still wrote the old ones.
 - CO4 is ok in all six with the cure: he speaks with Marta, Marta, Orin, and with Orin in the newer three.
 - Once, while the first journey saves: "Condition ret.is_empty() is true" at map_knowledge.gd:512 (`raw_to_base64` of nothing). Harmless as far as I see; a guard for the empty case would silence it.
 
