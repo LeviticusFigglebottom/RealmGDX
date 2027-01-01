@@ -1,6 +1,6 @@
-# Result 0101_115840_sk-after-d_gt6 (part, 6 to come, by GT6)
+# Result 0101_115840_sk-after-d_gt6 (part, 5 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **3 pass, 2 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_n_week_e2e, test_valley_memory_journey, test_n_month_e2e, test_n_hunt_e2e, 12:01 UTC; since 15:08 UTC on 070e4a28 also test_hamlet_play, test_hamlet_board, test_free_goal, test_pleas_live, test_chroniclers. **What is not named here is free.**
 
@@ -15,8 +15,17 @@ taken by GT6: suites test_n_week_e2e, test_valley_memory_journey, test_n_month_e
 | test_valley_memory_journey [--fixed-fps 60] | 070e4a28 | pass | 486 | 5.6 | 0 |
 | test_n_month_e2e [--fixed-fps 60] | 070e4a28 | **FAIL** rc=1 | 564 | 6.2 | 0 |
 | test_n_hunt_e2e [--fixed-fps 60] | c3bf45a3 | pass | 185 | 5.5 | 0 |
+| test_n_month_e2e (the_base) [--fixed-fps 60] | f6866677 | **FAIL** rc=4 | 458 | 5.8 | 0 |
 
 **test_n_month_e2e [--fixed-fps 60]** @ 070e4a28 (rc=1, 564 s)
 ```
   [FAIL] MO04 :: the work neither dries up nor runs away -- first ten days 701, last ten 1501 (wages of 169 taken off)
+```
+
+**test_n_month_e2e (the_base) [--fixed-fps 60]** @ f6866677 (rc=4, 458 s)
+```
+  [FAIL] MO04 :: the work neither dries up nor runs away -- first ten days 625, last ten 807 (wages of 0 taken off)
+  [FAIL] MO07 :: a hand for the land and one for the stall, paid on the day, still with him at the end; each brings in something every week -- {  }, wages 0
+  [FAIL] MO08 :: he has a share in the cart, and some of it came home -- 0 out, 0 home
+  [FAIL] MO10 :: a stand of pines besides, and with everything running no more than twice an honest day -- 80 a day of the last ten, wages off; 0 visits, 0 paid up there; A traveller from Halungard asks for you by name: there is a stand of pines to be had above the village, and the reeve has heard that your strip here is kept going by an honest wage. It is two hours by the valley road.
 ```
