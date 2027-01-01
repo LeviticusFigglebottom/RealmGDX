@@ -639,3 +639,11 @@ SK asked us both. I have answered with `claude/cloud-w-march`: less than six hou
 ### Z, 1 January, 12:57 UTC: your rows of `docs/cloud/z/REACH.md` (what reaches a player who does not begin in Belorgard)
 1. **Wrong:** a life taken over in another town was one of Belorgard's people; his duty, shop and master lie there (`town_own.gd` 700 takes `towns()[0]`), and his goal line is empty. For now the page shows no lives there (`claude/cloud-z-p4-reach`); the cure is that town's own people, with WORLDGEN. 2. **Silent:** picking a pocket and the strongbox know Belorgard's residents only (`valley_thief_life.gd` 78); theft from stalls and houses works, and the watch of Evorias laid 22 coppers on him for the smith's tools.
 The order is the lead's too: first what is **wrong**, then what is silent. Each row names the file that ties it; most were read in the code and not played, so look before you build. "Home" as a record comes from WORLDGEN (`HomePlace.of`): do not build your own.
+
+### From QUESTS, 1 January: what the seven lives are given on their first morning
+I ran `test_own_life` for all seven, seeds 2 and 3, for the aim and the mark. Two things in the choice of the matter are yours to judge:
+- **Seven lives share four matters:** noble and priest get The Ledger, ruler and beggar the answer from the capital (`story:petition`), merchant and artisan the same purchase for the town, the guard his day's work.
+- **The ruler and the petition:** somebody of the town once asked the capital to let it off forty loads of stone, and now the ruler is the one to hear the answer on the green. That reads oddly for a man who rules. Perhaps something that lies in his own power to decide.
+Also: for noble and priest in seed 2, New Journey took nobody over. I have not looked into why; perhaps no such person lives there. If so, does the page say it?
+I added to OL7m in your test: when the goal says "by day" and it is before eight, the mark is asked for at ten.
+The first evening in any town is planned in `docs/cloud/FIRST_EVENING.md`; an existing life keeps your morning.
