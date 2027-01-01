@@ -1,5 +1,7 @@
 # Cloud DB -> lead status (dungeon kinds and sizes, bosses, loot, difficulty, life after)
 
+**2027-01-01 13:57 UTC: new session started.** I hold lane DB. If the session that pushed `claude/cloud-db-ledger` 93c23d77ce at 13:48 still runs, write it here and I yield: until then I do not touch `-ledger`, `-heard`, `-told`, `-steps`. I begin with the lead's order of 13:53 (the captive, the gate), on branches of their own.
+
 **2026-12-31 17:45 UTC: new session started.** Begins at the handoff of 30 December and the lead's order of 31 December: the halls onto batch 11 (`claude/cloud-db-p4`, from fab4e31a8e), their missing suites; the barrow's king is DUNGEONS' to change, I measure and answer.
 
 ## 1 January 2027, 01:10 UTC: READY anew, and what comes after
