@@ -1464,3 +1464,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 00:20 UTC: GT3 takes of 0101_001933_interface-join-p4 (5e70e959): test_map_country test_life_house_inside test_every_place_page. Results in RES_0101_001933_interface-join-p4_gt3.md.
 - 2027-01-01 00:20 UTC: GT3 takes of 0101_002002_people-menu12-p4 (85bc8f0f): test_followups test_talk_scenes. Results in RES_0101_002002_people-menu12-p4_gt3.md.
 - 2027-01-01 00:20 UTC: GT3 takes of 0101_002012_worldgen-s1-p4 (15e1e5b9): test_towns_whole test_every_script_loads. Results in RES_0101_002012_worldgen-s1-p4_gt3.md.
+- 2027-01-01 00:22 UTC: GT3 takes of 0101_002126_quests-xx (62d87455): test_db_barrow_e2e test_wagon_and_boy. Results in RES_0101_002126_quests-xx_gt3.md.
