@@ -1,12 +1,13 @@
 # RES 0101_121809_weapons-light-p8_gt7
-- **in work, 4 to go**, GT7, 2027-01-01 12:19 UTC. claude/prod-weapons-p8 2bfbb57ac. **Taken by GT7, 12:19 UTC: test_overhaul_p2_perf_and_viewmodel, test_sk_marks_rules, test_every_script_loads, test_rig.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2027-01-01 12:24 UTC. claude/prod-weapons-p8 2bfbb57ac. **Taken by GT7, 12:19 UTC: test_overhaul_p2_perf_and_viewmodel, test_sk_marks_rules, test_every_script_loads, test_rig.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Red
-none
+- `test_overhaul_p2_perf_and_viewmodel` rc 1, 34 s, 0 SCRIPT ERROR, peak 3221 MB, 1 beside at start
+    - FAIL [dll.realm_voxel_bin_mirror_identical]
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-none yet
+| test_sk_marks_rules | 2bfbb57ac | pass | 42 | 3.2 | 0 |
