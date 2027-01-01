@@ -34,9 +34,9 @@ const KINDS := {
 	"boss_signs": ["res://world/dungeons/db/boss_signs.gd", "res://world/dungeons/db/db_lord_thing.gd",
 		"res://world/dungeons/db/lord_roost.gd", "res://world/dungeons/db/lord_ship.gd"],
 	"far_houses": ["res://world/region/far_site.gdshader", "res://world/grammar/voxel_smoke.gdshader"],
-	"straw": ["res://scenes/valley/sk/valley_ways.gd"],
 	"camp_smoke": ["res://world/wayside/camp_smoke.gdshader"],
 	"front_air": ["res://scenes/valley/we/we_front_air.gd", "res://scenes/valley/we/we_front_air.gdshader"],
+	"moments": ["res://world/wild/moments/place_moments.gd", "res://world/wild/moments/kinds/hanging_tree.gd", "res://world/wild/moments/kinds/lighthouse.gd"],
 }
 
 var _lv: Node = null
@@ -300,7 +300,6 @@ func _make_far_houses() -> Node:
 	return out
 
 
-## The sickbed straw of the first lesson (ValleyWays._keep_heap): plain boxes, lit, each of one colour.
 ## The smoke of a scene beside the road, as its own code makes it; the engine draws such particles as a multimesh with colours and data of their own.
 func _make_camp_smoke() -> Node:
 	var at := Node3D.new()
@@ -319,20 +318,32 @@ func _make_camp_smoke() -> Node:
 	return mi
 
 
-func _make_straw() -> Node:
-	var mi := MeshInstance3D.new()
-	var bx := BoxMesh.new()
-	var m := StandardMaterial3D.new()
-	m.roughness = 1.0
-	bx.material = m
-	mi.mesh = bx
-	return mi
-
-
 func _make_front_air() -> Node:
 	var air := WeFrontAir.new()
 	air._build()
 	return air
+
+
+## What the places' moments set down: one thing many times over, in the country's own material (what they set down singly is made as the places'
+## bodies are, which stand before); a shadow that lies on the grass; the light in the air.
+func _make_moments() -> Node:
+	var n := Node3D.new()
+	var c := PoiCanvas.new(PoiStyle.make("hearthfolk", "temperate_meadow"), Vector2(0.5, 0.5), 0.6, 0.5, 1, "intact", "low")      # land: ok, the material is the same in every land
+	c.fill("stone", c.cx, c.gy, c.cz, c.cx, c.gy, c.cz)
+	var mesh := PoiBody._shape(c, true, Vector3.ZERO, false)["mesh"] as ArrayMesh
+	var world: Variant = _lv.get(&"world") if is_instance_valid(_lv) else null
+	var ow: Variant = (world as Object).get(&"overworld") if world is Object and is_instance_valid(world) else null
+	if ow is VoxelOverworld and is_instance_valid(ow):
+		for si in mesh.get_surface_count():
+			mesh.surface_set_material(si, (ow as VoxelOverworld).material())
+	var many := MultiMeshInstance3D.new()
+	many.multimesh = MultiMesh.new()
+	many.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	many.multimesh.mesh = mesh
+	n.add_child(many)
+	n.add_child((load("res://world/wild/moments/kinds/hanging_tree.gd") as GDScript).call(&"shade_node", ImageTexture.create_from_image(Image.create_empty(2, 2, false, Image.FORMAT_RGBA8))))
+	n.add_child((load("res://world/wild/moments/kinds/lighthouse.gd") as GDScript).call(&"cone_node"))
+	return n
 
 
 # ------------------------------------------------------------------ the doll: a view of its own, with samples of its own

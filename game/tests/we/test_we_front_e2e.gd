@@ -107,7 +107,7 @@ var _gains := {}                          # key -> [minutes on the way, metres n
 const GAINS_M := 0.8                      # metres nearer a minute of the town's clock, as the crow flies: who hurries makes 1.5 to 1.9 of his way
 
 ## Whoever of `who` is on the way in and comes no nearer. Until 1 January the row counted heads, no more than a fifth still out; but who is
-## browsing 137 m from his door when the sky turns cannot be in when it is here, however he hurries (Wendel, seed 11, the join after batch 13).
+## browsing 137 m from his door when the sky turns cannot be in when it is here, however he hurries (Wendel, seed 15, the join after batch 13).
 static func _dawdlers(who: Array, gains: Dictionary) -> Array:
 	return who.filter(func(k: String) -> bool: return gains.has(k) and float(gains[k][0]) > 6.0 and float(gains[k][1]) < GAINS_M * float(gains[k][0]))
 

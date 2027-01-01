@@ -207,6 +207,11 @@ func _of(run: Dictionary) -> String:
 	return "%s hours %s; %s" % [x["name"], x["hours"], "not there" if a == null else "%s drawn %s at %s" % [a.phase, a.drawn, a.pos]]
 
 
+func _agent_of(key: String) -> String:
+	var a := ValleyHamlets.agent(p.v, key)
+	return "is nobody there" if a == null else "%s, drawn %s, at %s" % [a.phase, a.drawn, a.pos.round()]
+
+
 func _leave() -> void:
 	var tk := SettlementTalk.of(p.v)
 	if tk.is_open() and await p.say("farewell") == "" and tk.is_open():
@@ -250,11 +255,17 @@ func _errand(b: HamletBook) -> void:
 	var kept := String(e.get("state", "")) == "taken"
 	var at: Dictionary = ValleyHamlets.quest_at(p.v, 0, qid).get("at", {})
 	await p.travel(at.get("pos", Vector3.ZERO), 6.0, 700.0)
+	var came: float = WildEncounters.hour_of(p.v)
 	await p.to_daytime(8.5, 16.0)
+	print("  HO6: came at %04.1f, goes to her at %04.1f; she %s" % [came, WildEncounters.hour_of(p.v), _agent_of(String(e["key"]))])
 	var purse: int = p.purse()
 	var said := ""
-	if await p.talk_with(String(e["key"])):
+	var met: bool = await p.talk_with(String(e["key"]))
+	print("  HO6: %s, met %s, he at %s, sent to %s; she %s; rows %s" % [p.clock_str(), met, p.pos().round(), at.get("pos", Vector3.ZERO), _agent_of(String(e["key"])), p.rows().keys()])
+	if met:
 		said = await p.say(ValleyHamlets.ERRAND + String(e["id"]))
+		if said == "" or p.rows().has(ValleyHamlets.ERRAND + String(e["id"])):
+			print("  HO6: she answers with %s" % JSON.stringify(SettlementTalk.of(p.v).last_response).left(900))
 		await p.frames(6)
 		if p.rows().has(ValleyHamlets.ERRAND + String(e["id"])):
 			said = ""

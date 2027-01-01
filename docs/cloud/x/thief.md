@@ -11,7 +11,7 @@ The lead's order: one whole story of crime in a country town, by keys, on three 
 | pays, or sits | the matter is closed, the keepers serve him; the one robbed is square with him, and says so | the next town has nothing to tell | | |
 | resists and runs | on the sheet; the watchman gives up at the town's edge, sooner in fog, rain and dark | asked for again when he comes back; elsewhere only in the same realm | as above | |
 | gets away | | the next place and people on the road speak of a thief in that town, without a name, for twenty days | | |
-| forces a shutter, unseen | "Nobody saw you" | from the morning on the town talks of it, by nobody's name | "They never found who was at the Long Store" | |
+| forces a back door (once a shutter; a lock now, stealth.md), unseen | "Nobody saw you" | from the morning on the town talks of it, by nobody's name | "They never found who was at the Long Store" | |
 | the same, caught | one cry, both charges | the watch | as by day | |
 | is out in a curfew | a door opens, a lantern, "Who's that?", then the card: fine, bribe, reason, lock-up, or his heels | | | |
 

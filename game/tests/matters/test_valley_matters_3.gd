@@ -92,6 +92,12 @@ func _run_three() -> void:
 	for id: String in roll.order:                          # nobody on the wanted board to begin with
 		(roll.villains[id] as Dictionary)["state"] = "fallen"
 
+	# The first line holds everybody else's worries back (test_valley_matters VM2a): he says no to it, as he can to Marta.
+	var line := OrientationLine.of(v.session)
+	var his := line != null and line.holds_others(slot)
+	var no := line != null and line.set_fact(slot, "no", 1)
+	_ok("VM21a", his and no and not line.holds_others(slot), "the town keeps still while Wilkin's matter is his; he says no to it", [his, no])
+
 	# VM21
 	await _to(1, 10.0)
 	vm.sync(v)

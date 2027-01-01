@@ -22,6 +22,7 @@ extends Node3D
 
 signal return_to_menu_requested
 
+const QuestGoalT := preload("res://quests/quest_goal.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const OldDeeds := preload("res://people/old_deeds.gd")
 const _DataRoot = preload("res://core/data_root.gd")
@@ -4026,13 +4027,13 @@ func _cands_people(pos: Vector3, fwd: Vector3) -> Array:
 	var talk := ValleyTalk.of(self).nearest(pos, fwd)
 	if not talk.is_empty():
 		out.append({"id": "talk:" + String(talk.key), "kind": "talk", "key": String(talk.key), "name": String(talk.get("name", "")),
-			"pos": talk.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false})
+			"pos": talk.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false, "bias_deg": QuestGoalT.sent_deg(self, local_slot, String(talk.key))})
 	var crowd := SettlementTalk.crowd_of(self)      # B1: a region settlement's resident in front (region on only)
 	if crowd != null and not crowd.drawn_agents().is_empty():
 		var st := SettlementTalk.of(self).nearest(pos, fwd)
 		if not st.is_empty():
 			out.append({"id": "settlement_talk:" + String(st.key), "kind": "settlement_talk", "key": String(st.key),
-				"name": String(st.get("name", "")), "pos": st.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false})
+				"name": String(st.get("name", "")), "pos": st.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false, "bias_deg": QuestGoalT.sent_deg(self, local_slot, String(st.key))})
 	var deeds_v: Variant = session.get(&"deeds") if session != null else null
 	if deeds_v != null:
 		var dp := _deeds_presenter()

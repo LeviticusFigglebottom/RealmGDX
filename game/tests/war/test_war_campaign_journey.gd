@@ -56,6 +56,9 @@ func _frames(n: int) -> void:
 ## are surveyed once (where each prompt is: a map the player would learn by walking, not a player act).
 ## `seed_val` 0: the first world whose crown can do what the journey asks of it (WarWorlds): the great one wins the war it begins,
 ## the beset one loses it, the middling one is at peace.
+const OPENED_MIN := 15 * 60
+
+
 func _boot(tag: String, crown := "", seed_val := 0, preset := "") -> bool:
 	if seed_val == 0:
 		seed_val = _world(crown, preset)
@@ -71,6 +74,13 @@ func _boot(tag: String, crown := "", seed_val := 0, preset := "") -> bool:
 	v.enable_autosave = false
 	await _frames(20)
 	await p.survey("arrival")
+	# A ruler wakes at six in his own life (cloud X). These wars were fought beforehand on a copy of the world from the afternoon a journey opened
+	# on, and go by it: declared at half past six the hosts march at eight, and no hourly look ever sees the envoys' card between.
+	var early := OPENED_MIN - int(v.session.chronicle.call(&"get_tick")) % 1440
+	if early > 0:
+		(v.living_clock as LivingClock).advance_minutes(early)
+		(v.living_clock as LivingClock).flush_jobs()
+		await _frames(30)
 	return true
 
 

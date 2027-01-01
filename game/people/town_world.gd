@@ -20,6 +20,7 @@ extends RefCounted
 ##   deep     0..3, how thick the land is with old places to go down into (deep_level, from world.dungeon_density: 0 as usual)
 ##   borders  true where war is the land's habit (HABIT: wars frequent by the rules, or feuding realms): towns change hands
 ##   muster   "war" | "roll", while a recruiting serjeant takes any sword for it (AnySword); absent otherwise
+##   seat     the throne stands in this town        new_ruler  whoever rules has done so for less than NEW_RULER_DAYS
 ##   fell_town, fell_to, fell_from, fell_ago, fell_here   the nearest town that changed hands in living memory (TownFalls)
 ##   magic    culture | free | licensed | feared | banned        climate   frozen .. hot
 ##
@@ -44,6 +45,20 @@ const NUMBERS := ["no", "one", "two", "three", "four", "five", "six", "seven", "
 const KINDS := ["free_city", "council", "theocracy", "chiefdom", "colony"]
 ## A tax this far over a fair ruler's (2 in 100) is one people complain of.
 const HARD_TAX := 0.025
+## So long is a ruler new: nobody can say yet how they rule.
+const NEW_RULER_DAYS := 90
+
+
+## Of the one who rules: `seat` where the town is the realm's own capital, `new_ruler` for the first season of a reign. A worker of the Old Empire
+## was told in the very town of the throne that it is too far off to see, and of a ruler of two days that fewer people read the orders every year.
+static func throne(realm: Dictionary, town: int, now: int) -> Dictionary:
+	var out := {}
+	if not realm.is_empty() and town != 0 and int(realm.get("capital", 0)) == town:
+		out["seat"] = true
+	var since := int(realm.get("last_succession_tick", -1))
+	if since >= 0 and now >= since and now - since <= NEW_RULER_DAYS * 1440:
+		out["new_ruler"] = true
+	return out
 
 
 ## Rewrites `store.settlement_info` for the town `row` (one get_settlements() row) in `session`'s world.
@@ -65,6 +80,7 @@ static func refresh(store: Object, session: Object, row: Dictionary) -> Dictiona
 	var policy: Dictionary = ch.call(&"get_realm_policy", owner) if owner != 0 and ch != null and ch.has_method(&"get_realm_policy") else {}
 	var w := facts(realms.size(), realm, held, JK.overrides_of(session), realms)
 	w.merge(road_facts(session, int(row.get("id", 0))))
+	w.merge(throne(realm, int(row.get("id", 0)), int(ch.call(&"get_tick")) if ch != null and ch.has_method(&"get_tick") else -1))
 	var si: Dictionary = (store.settlement_info as Dictionary).duplicate(true)
 	for k: String in ["safety", "prosperity", "food_security", "unrest", "garrison", "walls"]:
 		if row.has(k):
