@@ -1,4 +1,4 @@
-# Result 0101_093433_quests-after3_gt5 (FINAL, 09:55 UTC, by GT5; 8 of 5)
+# Result 0101_093433_quests-after3_gt5 (FINAL, 09:57 UTC, by GT5; 9 of 5)
 - taken by GT5, 2027-01-01 09:42 UTC
 - branch: claude/prod-quests-after @ 9ce996d1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -12,6 +12,7 @@
 | test_orientation_line_skill_tree_patched | **red** (exit -15) | 23 | 2.6 | 7 | 0 |
 | test_every_script_loads_skill_tree_patched | **red** (exit -15) | 26 | 2.8 | 28 | 0 |
 | test_every_script_loads_both_patched | PASS | 192 | 3.6 | 0 | 0 |
+| test_orientation_line_both_patched | PASS | 69 | 3.7 | 0 | 0 |
 
 
 
