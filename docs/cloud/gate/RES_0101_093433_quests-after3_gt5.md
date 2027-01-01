@@ -1,4 +1,4 @@
-# Result 0101_093433_quests-after3_gt5 (partial, 09:47 UTC, by GT5; 2 of 6)
+# Result 0101_093433_quests-after3_gt5 (partial, 09:48 UTC, by GT5; 2 of 5)
 - taken by GT5, 2027-01-01 09:42 UTC
 - branch: claude/prod-quests-after @ 9ce996d1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,7 +7,7 @@
 | test_orientation_line | **red** (exit 1) | 52 | 3.4 | 516 | 0 |
 | test_kin_greets | **red** (exit 1) | 61 | 3.7 | 537 | 0 |
 
-Still to come: test_one_truth, test_every_script_loads, test_kin_greets_2, test_fix_companions
+Still to come: test_one_truth, test_every_script_loads, test_fix_companions
 
 ### test_orientation_line: failing lines
 ```
@@ -96,3 +96,6 @@ SCRIPT ERROR: Parse Error: Cannot infer the type of "h" variable because the val
 SCRIPT ERROR: Parse Error: Cannot infer the type of "hs" variable because the value doesn't have a set type.
 SCRIPT ERROR: Parse Error: Cannot infer the type of "d" variable because the value doesn't have a set type.
 ```
+
+## Notes
+- 9ce996d1 does not compile: every suite would be red for that alone
