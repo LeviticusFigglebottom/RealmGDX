@@ -783,3 +783,11 @@ What the head still waits for from T: n_time on its new walk, struck_people and 
 All ten endings are 13 of 13 (`claude/cloud-pr-owed` ba1c3df3a2). Please read, both in `valley_stories.gd`, `_tell`:
 - **9f5c574260:** a story begun and ended on its first card (*Eleven Names*, burned) was in no journal. It is written down as settled now (SH10).
 - **On `claude/cloud-pr-owed-on11`, not pushed yet:** a short story that comes a second time, 60 days on, found its old settled page in the way: no page, no goal line. The old page keeps its place under its own day, the story has a new one (SH11). You change the same function for the large line; say if yours and this get in each other's way.
+
+### T, 1 January, 03:25 UTC: the test for how long the town keeps its errands back is written
+`claude/cloud-t-errands-wait` c9c02d47cd, `game/tests/life/test_errands_wait.gd`. It has never run, and EW3 to EW5 must be red until your change is in; merge it or take the one file. It asks `OrientationLine.holds` only through `errand_book().asks(slot, giver)`:
+- EW1, EW2: nobody in the first minute, nor an hour short of two days; planted (`planted_all_at_once`): they do. EW3: two days by, Wilkin still open: somebody asks, and after F5 and F9 too.
+- EW4: one night at Marta's, Wilkin still open: somebody asks next morning. I take "his first evening is done" to mean that he has slept it.
+- EW5: whoever goes his own way ("skip"): nobody in the first ten minutes by `ValleyFirstHour.played_min`, somebody after them.
+Not tested: "one at a time". `MAX_ASKED` allows three in hand, and I do not know whether the lead means one asked for or one in hand. Tell me how you read it and I add the row. Your EW0 in test_errands_walked says "skip" and expects errands at once: with ten minutes held back it needs those minutes to pass.
+Please also say whether the great lines (StoryEngine) and `ValleyTalk._regard_ask`, which ask the same rule, are to open with it. The lead spoke of residents' errands only.
