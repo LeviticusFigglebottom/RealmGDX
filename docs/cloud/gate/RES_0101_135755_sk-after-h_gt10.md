@@ -1,6 +1,6 @@
-# Result 0101_135755_sk-after-h_gt10 (part, 1 to come, by GT10)
+# Result 0101_135755_sk-after-h_gt10 (FINAL, complete, by GT10)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **11 suites green, 5 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 12
+- **11 suites green, 5 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 13
 
 3 name(s) not on the commit asked, not run.
 
@@ -30,6 +30,7 @@ test_land_inn, test_land_killed and test_beast_alarm do not exist on the named h
 | test_land_killed (once more) | 070e4a28 | pass | 404 | 5.7 | 0 |
 | test_beast_alarm (once more) | 070e4a28 | pass | 560 | 6.0 | 0 |
 | test_sk_magic_bodies (once more) | 070e4a28 | pass | 335 | 5.7 | 0 |
+| test_db_after_reach (once more) | 070e4a28 | **FAIL** rc=1 | 488 | 7.1 | 0 |
 | test_land_inn (base) | 66d7fd86 | **NOT RUN** | 0 |  | 0 |
 | test_sk_magic_bodies (base) | 66d7fd86 | pass | 339 | 5.5 | 0 |
 | test_db_after_reach (base) | 66d7fd86 | **FAIL** rc=1 | 307 | 6.9 | 0 |
@@ -76,6 +77,11 @@ FAIL LI2 killed, and the body lies on the inn's floor  [down false, now on_foot,
 FAIL LI4 the next evening others sit there, the dead one does not  [14 there]
 LAND INN: 2 FAILED
 SUMMARY 4/6
+```
+
+**test_db_after_reach (once more)** @ 070e4a28 (rc=1, 488 s)
+```
+  [FAIL] AR5 :: a resident tells of the change, naming the place -- title=The Unhallowed Gall of Belabrook
 ```
 
 **test_land_inn (base)** @ 66d7fd86 (rc=-2, 0 s)
