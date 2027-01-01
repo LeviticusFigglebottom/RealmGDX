@@ -3177,6 +3177,7 @@ class Build:
 				if g.region_road_near(p, 1.0):
 					# A second way out beside a gate, too near it for a gatehouse of its own: the wall stops for it, square on.
 					cx.miss("wall_road")
+					print("  T road %s %s" % [side, p])
 					return false
 				for bb: Dictionary in buildings.duplicate():
 					if (bb["pos"] as Vector2).distance_to(p) < 14.0:
@@ -3186,6 +3187,7 @@ class Build:
 									buildings.erase(bb)
 									break
 								cx.miss("wall_house")
+								print("  T house %s %s %s" % [side, p, bb["type"]])
 								return false
 		var y: Variant = at_y if at_y != null else ring_y if ring_y != null else cx.level(Rect2(p - Vector2(2, 2), Vector2(4, 4)), relief)
 		if y == null:

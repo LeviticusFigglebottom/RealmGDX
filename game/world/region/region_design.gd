@@ -2482,7 +2482,7 @@ const DRAIN_GREAT_M := 300.0           # ... and no less round a city, which has
 const DRAIN_BY := 3.0                  # of its first ground, so far round a town or a city its people have drained the land
 const DRAIN_R := -20.0                 # a pad that levels as good as nothing (its reach is 6 m), but where it lies no pool begins (_pool_centre)
 
-const DRAINED_N := 8                   # as many as ground_pool.gdshaderinc has room for
+const DRAINED_N := 16                  # as many as ground_pool.gdshaderinc has room for
 const DRAINED_PAST_M := 40.0           # so far past its wall: the houses before the gate too
 
 ## The towns and cities (number 5 on) on whose ground no black pool of a wet land is painted (ground_pool.gdshaderinc: no height and
