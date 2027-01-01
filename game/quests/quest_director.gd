@@ -1901,7 +1901,14 @@ static func _stance_for_stage(stage: String, quest_state: String) -> String:
 			return "calm_ask"
 
 
+static var planted_log_line := false        # tests: as it was, the Chronicle's own line
+
+
 static func _extract_cause_summary(why_chain: Array, state_tok: String, sit_kind: String = "", place_name: String = "") -> String:
+	if state_tok == "failed" and not planted_log_line:      # cloud W (QA, AUDIT_17): "Y80 M02 — Shortage failed in Elarthas" stood on his card
+		var late: Dictionary = _prose("too_late")
+		if late.has("_"):
+			return String(late.get(sit_kind, late["_"])).format({"place": place_name})
 	for i in range(1, why_chain.size()):
 		var raw := String(why_chain[i]).strip_edges()
 		if raw.is_empty():

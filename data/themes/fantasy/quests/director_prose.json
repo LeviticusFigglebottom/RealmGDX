@@ -76,6 +76,10 @@
   "site_outskirts": "%s Outskirts",
   "site_wolf_ridge": "The Wolf Ridge above %s"
  },
+ "too_late": {
+  "shortage": "The days are over, and nobody had brought enough to {place}.",
+  "_": "The days for it are over."
+ },
  "organic_resolution": {
   "missing_person": "Resolved organically%s — the missing person was found or returned home without player intervention",
   "shortage": "Resolved organically%s — local trade or stores eased the shortage without player intervention",

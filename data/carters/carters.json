@@ -5,6 +5,7 @@
   "words": {
     "notice_way": "Buy grain at the market, and give it to the carters at the tithe granary, or to one on the road.",
     "notice_way_open": "Buy grain at the market, and give it to the carters at the tithe granary, or bring it yourself: that is worth more.",
+    "goal_buy": "Buy grain at a market stall. It is for {place}.", "goal_give": "Give your grain to the carters at the tithe granary, for {place}.", "goal_sent": "Your grain is on the road to {place}.",
     "send": "Send your grain to {place} with the carters",
     "send_hint": "{carry} {need} would lift the shortage there. About {hours} hours by cart.",
     "carry": "You carry {n}.", "carry_none": "You carry no grain.",

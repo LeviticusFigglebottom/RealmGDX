@@ -5,7 +5,8 @@ extends SceneTree
 ##   QW1  the ten residents' errands: the one to ask on the way, then whoever it can be ended with
 ##   QW2  the work one person gives: word to its hearer, goods to a stall, and back to the giver, in the mark and on the line
 ##   QW3  every kind of plea, before each goal of its scene: the one named by its words, where that one stands
-##   QW4  grain: the home town's and, with the roads shut, another town's to the granary
+##   QW4  grain: the home town's to the granary; another town's to a stall and then to the granary, a line and a mark each, the roads open or
+##        shut, and when its days are over the card says so in words; planted: no mark, and the Chronicle's own line
 ##   QW5  the shift promised to the watch: the checkpoint
 ##   QW6  every stage of the seven great lines meets at a place that has a point; a line that waits says so
 ##   QW7  the gate: day and night, every entry above has a place or a reason. Planted: a kind nobody knows is caught
@@ -497,10 +498,46 @@ func _go() -> void:
 		far["good_theme_id"] = "grain"
 		s.quest_director._quests[k] = far
 		s.quest_log.accept_quest(0, far, 0)
+	# Grain for another town (cloud W; QA, AUDIT_17: no mark while the roads are open, and three places in one line): step by step, the roads
+	# open or shut.
 	var shut := s.quest_board.roads_shut
+	s.quest_log.pin_quest(0, "t_far")
+	var keeper := _agent("maelis_coin")
+	var places := (v.ai_director.residents as ValleyResidents).places
+	var dp := v.deeds_presenter
+	var grain_at := range(int(places.anchor_count("market", "stall_front"))).filter(func(i: int) -> bool: return dp.goods_at(i).has("grain"))
+	keeper.pos = places.ground(places.anchor("market", "stall_vendor", int(grain_at[0]) if not grain_at.is_empty() else 0))
+	keeper.activity = "stall_front"
+	keeper.phase = ValleyResidents.PH_AT
+	var seen: Array = []
+	for closed: bool in [false, true]:
+		s.quest_board.roads_shut = closed
+		v.remove_meta(&"goal_stalls_seen")
+		v.remove_meta(&"goal_stall")
+		var had := s.deeds.pack_grain(0)
+		s.deeds._pack_adjust(0, 0, -had, "", "")
+		var buy_at := _at("t_far")
+		var buy := _line()
+		s.deeds._pack_adjust(0, 0, 3, "", "")
+		var f := _at("t_far")
+		var give := _line()
+		s.deeds._pack_adjust(0, 0, -3 + had, "", "")
+		seen.append([buy_at.is_finite() and Goal._flat2(buy_at, barn) > 5.0, buy, Vector2(f.x - barn.x, f.z - barn.z).length() < 0.1, give])
+	u.check(seen.all(func(r: Array) -> bool: return r[0] and String(r[1]).begins_with("Buy grain at a market stall") and r[2] and String(r[3]).contains("carters at the tithe granary") and not String(r[3]).contains("market")),
+		"QW4 another town's, the roads open or shut: a stall that sells grain, then the carters at the granary, one place a line", seen)
+	s.quest_board.roads_shut = false
+	Where.planted_one_step = true
+	u.check(not _at("t_far").is_finite() and not _line().begins_with("Buy grain at a market stall"), "QW4 planted: as it was, no mark while the roads are open, and the notice's sentence", _line())
+	Where.planted_one_step = false
+	mute.clear()
+	var director: GDScript = load("res://quests/quest_director.gd")
+	var chain := ["Y80 M02 — Shortage failed in Elarthas"]
+	director.planted_log_line = true
+	var before: String = director._extract_cause_summary(chain, "failed", "shortage", "Elarthas")
+	director.planted_log_line = false
+	var late: String = director._extract_cause_summary(chain, "failed", "shortage", "Elarthas")
+	u.check(late.contains("nobody had brought enough to Elarthas") and before.contains("failed"), "QW4 when the days are over he reads it in words; planted: the Chronicle's line", [late, before])
 	s.quest_board.roads_shut = true
-	var f := _at("t_far")
-	u.check(Vector2(f.x - barn.x, f.z - barn.z).length() < 0.1, "QW4 another town's, the roads shut: the carters at the granary", f)
 	s.quest_log.accept_quest(0, _quest("t_far_feud", "feud", home + 1), 0)
 	u.check(not _at("t_far_feud").is_finite() and Where.why_none(v, 0, _entry("t_far_feud")) == "no_way", "QW4 a matter no road leads to has no mark, and it is said why")
 	s.quest_board.roads_shut = shut

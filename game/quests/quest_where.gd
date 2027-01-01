@@ -3,6 +3,7 @@ extends RefCounted
 ## grain for another town, the shift promised to the watch (lead, 23 December: every quest says where its step is, so that the
 ## compass can point there; a step with no place says so on purpose). QuestGoal.place asks here first.
 ##   of(lv, slot, e)   {} when the journal entry `e` is none of these (QuestGoal knows the others);
+##                     {"stall": good, "why": "shut"} a kept stall that sells it, QuestGoal.place finds which;
 ##                     {"at": {pos, person, tall}} its place now; {"at": {}, "why": word} none now, and why:
 ##                     "away" whoever it is about cannot be met now, "no_way" a town no road leads to,
 ##                     "shut" nobody sells what it wants at this hour. Whoever is at home
@@ -57,10 +58,13 @@ static func of(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 	if qid.begins_with(WATCH_PROMISE):
 		var at: Variant = ValleyGroundedProps.use_point_of(lv, PATROL)
 		return {"at": {"pos": at}} if at is Vector3 else {}
-	if String(e.get("situation_kind", "")) == "shortage" and int(e.get("settlement_id", 0)) != int(s.active_settlement_id):
-		var b := s.quest_board
-		if b != null and b.roads_shut and ValleyQuestBoard.wants_grain(s.quest_director.get_quest(qid)):
+	match grain_step(s, slot, e):                       # grain for another town: to a stall, then to the carters; on the road it needs nobody
+		"buy":
+			return {"stall": "grain", "why": "shut"}                    # (QuestGoal knows which is kept; none: nobody sells it at this hour)
+		"give":
 			return {"at": _ground(lv, ValleyDeeds.GRANARY_POS)}         # the carters load there
+		"sent":
+			return {"at": {}, "why": "waits"}
 	return {}
 
 
@@ -202,3 +206,26 @@ static func why_none(lv: Node, slot: int, e: Dictionary) -> String:
 	if sid != 0 and sid != AwayTown.home_of(s) and s.quest_board != null and s.quest_board.roads_shut:
 		return "no_way"
 	return ""
+
+
+# ------------------------------------------------------------------ grain for another town, step by step (cloud W; QA, AUDIT_17)
+
+static var planted_one_step := false        # tests: as it was, the notice's whole sentence and, while the roads are open, no mark
+
+
+## Where he is with the grain the town of entry `e` wants: "buy", "give", "sent" (a load of his is on its way there); "" for any other entry,
+## and in that town itself, where its people take it (ValleyCarters._brings).
+static func grain_step(s: ValleySession, slot: int, e: Dictionary) -> String:
+	var sid := int(e.get("settlement_id", 0))
+	if planted_one_step or s == null or s.deeds == null or s.quest_director == null or sid == 0 or String(e.get("situation_kind", "")) != "shortage" \
+			or sid in [int(s.active_settlement_id), int(s.slot_locations.get(slot, 0)), AwayTown.home_of(s)] or not ValleyQuestBoard.wants_grain(s.quest_director.get_quest(String(e.get("quest_id", "")))):
+		return ""
+	if s.deeds.pack_grain(slot) > 0:
+		return "give"
+	var gc := GrainCarts.of(s)
+	return "sent" if gc != null and gc.loads.any(func(l: Dictionary) -> bool: return int(l["slot"]) == slot and int(l["sid"]) == sid) else "buy"
+
+
+static func grain_line(s: ValleySession, slot: int, e: Dictionary) -> String:
+	var at := grain_step(s, slot, e)
+	return GrainCarts.word("goal_" + at, {"place": s.settlement_name(int(e["settlement_id"]))}) if at != "" else ""
