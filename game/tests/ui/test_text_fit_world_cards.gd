@@ -108,7 +108,7 @@ func _talk() -> void:
 		await h.fit("TD1 talk / %s" % pick, root_c)
 	h.ok(said.size() >= 2, "TD1 %d things said and answered" % said.size())
 	if talk.is_open():
-		var offer: Dictionary = _json("res://quests/data/orientation.json")["offer"]
+		var offer := _told()
 		var paths: Dictionary = _json("res://people/data/creator/lifepaths.json")
 		var menu: Array = []
 		for st: Dictionary in paths["stages"]:
@@ -295,9 +295,14 @@ func _open_cards() -> void:
 	h.ok(_cards >= 25, "TC2 %d cards stood open and were measured" % _cards)
 
 
+## Two paragraphs of the first line, as the journal keeps them one after the other: as long as the old road's card was.
+static func _told() -> Dictionary:
+	return {"body": WilkinLine.words("para.yes") + " " + WilkinLine.words("para.aldric")}
+
+
 ## The longest real words the game holds, all on one card; then the two planted faults.
 func _longest_card() -> void:
-	var offer: Dictionary = _json("res://quests/data/orientation.json")["offer"]
+	var offer := _told()
 	var stages: Array = _json("res://people/data/creator/lifepaths.json")["stages"]
 	var choices: Array = []
 	for o: Dictionary in stages[3]["options"]:
