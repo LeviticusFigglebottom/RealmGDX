@@ -500,9 +500,9 @@ func _use(id: String, kind: String) -> void:
 		(m.read as Dictionary)[id] = true
 		if id.begins_with("puzzle:"):
 			out.puzzles_seen = int(out.puzzles_seen) + 1
-			if _arg("place") != "":
+			if _arg("place") + _arg("site") != "":      # (a place asked for by name is played by one who works its riddles out)
 				await _riddle(id.substr(7))
-			for _k in 14 if _arg("place") == "" else 0:                          # the key alone: look, then strike it where it can be forced
+			for _k in 14 if _arg("place") + _arg("site") == "" else 0:                          # the key alone: look, then strike it where it can be forced
 				if bot.save.is_puzzle_solved(bot.site_id, id.substr(7)) or p.hud_prompt() == "":
 					break
 				await p.key("E")
