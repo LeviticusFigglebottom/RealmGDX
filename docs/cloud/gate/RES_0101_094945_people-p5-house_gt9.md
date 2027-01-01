@@ -10,7 +10,7 @@
 
 **test_n_family_e2e: CHILD "the spouse's talk has the family's row" is still red with this commit.** The topic itself answers (chosen by its id, she names the heir); it is not among the rows of her page. Why, I am asking with a copy of the test that prints her page (test_n_family_e2e_gt9); the answer comes here.
 
-The nine DEATH rows and "the heir, the lineage, the children and the pet" are the known camp: he stands there and does not fall (GT6, RES_0101_022200). "The family's records come back the same" is new against ea4e952d, not against older runs in which he did not fall either (b4500646, 8d9df6db): before the save there are two children, after it one.
+The eight DEATH rows and "the heir, the lineage, the children and the pet" are the known camp: he stands there and does not fall (GT6, RES_0101_022200). "The family's records come back the same" is new against ea4e952d, not against older runs in which he did not fall either (b4500646, 8d9df6db): before the save there are two children, after it one.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
