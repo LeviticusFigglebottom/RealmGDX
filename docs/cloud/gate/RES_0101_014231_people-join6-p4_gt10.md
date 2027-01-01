@@ -4,6 +4,7 @@
 
 Not on the request; run because seed 6 of this suite was red on the menu branch (11 rows) and has one red row (witness) on people-p4 4904c836a7. Every other suite of this request is free of me.
 **Taken by GT10, 01:45 UTC: test_town_services_gate.** What is not named here is free.
+**All of seed 6 is green here: what was red on the menu branch (11 rows) is mended.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
