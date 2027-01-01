@@ -19,7 +19,6 @@ const Where := preload("res://quests/quest_where.gd")
 const STORY_PREFIX := "story:"
 const CAPTAIN := "bandit_cleaver"
 const BY_HAND := "followed_by_hand"       # on a journal entry: he said himself "follow this", so no word given stands before it
-const STRAW_MAN := "dummy_mail"          # the middle one of the three: one mark, whichever he strikes
 
 
 static func _log(lv: Node) -> PlayerQuestLog:
@@ -43,7 +42,7 @@ static func tracked(lv: Node, slot: int) -> Dictionary:
 	if String(e.get("status", "")) == "active" and not waits:
 		return e
 	if l != null and l.is_active(slot):
-		e = ql.get_entry(slot, LineT.QUEST_PREFIX + l.current_step_id(slot))
+		e = ql.get_entry(slot, l.entry_id(slot))
 		if not e.is_empty():
 			return e
 	for q: Dictionary in ql.get_entries(slot, "active"):
@@ -152,7 +151,7 @@ static func place(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var w := lv.get(&"world") as ValleyWorld
 	if qid.begins_with(LineT.QUEST_PREFIX):
-		return _step_place(lv, slot, qid.trim_prefix(LineT.QUEST_PREFIX))
+		return _step_place(lv, slot)
 	if qid.begins_with(STORY_PREFIX):
 		var se := StoryEngine.of(s)
 		for m: Dictionary in (se.meetings(slot) if se != null else []):
@@ -206,40 +205,29 @@ static func _quest(s: Object, qid: String) -> Dictionary:
 	return q
 
 
-## The guided day: each step's own place, and where a step has several, the one that is still to do.
-static func _step_place(lv: Node, slot: int, sid: String) -> Dictionary:
+## Where the first line leads now (WilkinLine.PLACE), and to whom.
+static func _step_place(lv: Node, slot: int) -> Dictionary:
 	var w := lv.get(&"world") as ValleyWorld
 	var l := _line(lv)
-	match String(LineT.step_def(sid).get("place", "")):
+	var sid := l.current_step_id(slot) if l != null else ""
+	if sid == "aldric" and WilkinLine.is_late(ValleyOrientation.visible_minute(lv)):
+		sid = "flagon"                                   # the aim says: sleep first
+	match String(WilkinLine.PLACE.get(sid, "")):
 		"flagon":
+			var marta := _by_key(lv, LineT.MARTA) if FlagonDoor.of(lv).own_hall() and ValleyOrientation.in_the_flagon(lv) else {}
+			if not marta.is_empty():
+				return marta
 			var d := FlagonDoor.of(lv).entry()
 			if d.get("door") is Vector3:
 				return _at(w, d["door"])
-		"market":
-			if l != null and l.count(slot, sid, "bought") < 1:
-				var st := _stall(lv, slot)
-				if not st.is_empty():
-					return st
-			return _at(w, ValleyDeeds.NOTICE_BOARD_POS)
 		"yard":
-			if l != null and l.next_lesson(slot) in LineT.ON_STRAW and not planted_nearest:
-				var straw := _foe(lv, [STRAW_MAN])
-				if not straw.is_empty():
-					straw["person"] = false
-					return straw
 			var al := _foe(lv, [ValleyOrientation.DUELIST_ID])
-			if not al.is_empty():
-				return al
+			return al if not al.is_empty() else _at(w, l.place_pos("yard"))
 		"crag":
-			var f := _foe(lv, ValleyOrientation.CRAG_OUTLAWS)
-			return f if not f.is_empty() else _at(w, w.watchtower_pos)
-		"stable":
-			var m: Object = ValleyMounts.of(lv)
-			if m != null:
-				return _at(w, m.call(&"stable_anchor"))
+			return _at(w, l.place_pos("crag"))           # the wagon, not the nearest of the men who stand about it
 		"barrow":                             # theme-lint: ok (a place id of orientation.json)
 			return _at(w, w.barrow_pos)
-	return _at(w, l.place_pos(String(LineT.step_def(sid).get("place", "")))) if l != null else {}
+	return {}
 
 
 ## A fixed place, on its ground.
@@ -268,6 +256,15 @@ static func _foe(lv: Node, ids: Array) -> Dictionary:
 static func _residents(lv: Node) -> ValleyResidents:
 	var ai: Variant = lv.get(&"ai_director")
 	return (ai as Object).get(&"residents") as ValleyResidents if is_instance_valid(ai) else null
+
+
+## Somebody of the town by key, where he stands; {} when he is out of the valley.
+static func _by_key(lv: Node, key: String) -> Dictionary:
+	var r := _residents(lv)
+	var a := r.agent(key) if r != null else null
+	if a == null or a.phase == ValleyResidents.PH_AWAY:
+		return {}
+	return {"pos": a.pos, "person": true, "tall": (a.rig.height if a.rig != null else 1.7) * (0.74 if a.seated else 1.0)}
 
 
 ## Someone of the town by the name the quest gives; {} when he is out of the valley or nobody the town knows.

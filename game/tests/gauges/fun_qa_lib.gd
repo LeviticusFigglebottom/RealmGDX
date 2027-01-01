@@ -533,7 +533,7 @@ func idle(sec: float) -> void:
 const KEYS := {"E": KEY_E, "K": KEY_K, "J": KEY_J, "I": KEY_I, "M": KEY_M, "L": KEY_L, "N": KEY_N, "P": KEY_P,
 	"U": KEY_U, "O": KEY_O, "F1": KEY_F1, "F5": KEY_F5, "F7": KEY_F7, "F9": KEY_F9, "ESC": KEY_ESCAPE, "TAB": KEY_TAB,
 	"Y": KEY_Y, "H": KEY_H, "Z": KEY_Z, "T": KEY_T, "Q": KEY_Q, "G": KEY_G, "1": KEY_1, "2": KEY_2, "3": KEY_3, "4": KEY_4, "5": KEY_5, "6": KEY_6, "7": KEY_7, "8": KEY_8, "9": KEY_9,
-	"SEMICOLON": KEY_SEMICOLON, "APOSTROPHE": KEY_APOSTROPHE, "F8": KEY_F8, "F11": KEY_F11, "BACKSLASH": KEY_BACKSLASH}
+	"SEMICOLON": KEY_SEMICOLON, "APOSTROPHE": KEY_APOSTROPHE, "F8": KEY_F8, "F11": KEY_F11, "ENTER": KEY_ENTER, "DOWN": KEY_DOWN, "UP": KEY_UP, "BACKSLASH": KEY_BACKSLASH}
 
 
 ## One press and release of a physical key through the whole viewport (every node's _input/_unhandled_input).
@@ -616,6 +616,7 @@ func fresh_prompt(fresh_min := 120) -> String:
 
 
 var stop_on_prompt := false
+var stop_on_word := ""               # the walk ends where the key's words say this
 var _stopped_for := ""
 
 
@@ -640,6 +641,9 @@ func walk_keys(to: Vector3, stop := 1.5, max_s := 60.0, sprint := false) -> floa
 			break
 		if stop_on_prompt and (fresh_prompt() != "" or foe_stops()):
 			_stopped_for = fresh_prompt() if fresh_prompt() != "" else "a foe"
+			break
+		if stop_on_word != "" and hud_prompt().contains(stop_on_word):
+			_stopped_for = stop_on_word
 			break
 		look_at(to)
 		await tree.physics_frame

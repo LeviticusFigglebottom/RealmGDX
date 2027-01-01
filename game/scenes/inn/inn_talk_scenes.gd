@@ -74,9 +74,10 @@ func open(npc: int) -> Dictionary:
 	var key := key_of(npc)
 	var out := {}
 	if sc != null and key != "" and sc.speaks(_slot(), key) and (npc < 0 or not _svc().takes_him(_pid(), npc)):
-		out = sc.open(_slot(), key, npc, _pid(), _name(npc), first.calling(key))
+		out = sc.open(_slot(), key, npc, _pid(), _name(npc))
 	var n: Node3D = inn().get(&"bubble").npcs.get(npc) if npc > 0 else placed(npc).get("body", null)
 	first.opened(key, n.global_position if n != null else Vector3.ZERO)
+	BarkLabel.hush(npc)
 	return out
 
 

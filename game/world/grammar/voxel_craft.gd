@@ -1989,20 +1989,25 @@ func _forge_yard(sd: int) -> Dictionary:
 ## straw butt and a bench.
 func _training_yard(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 184, 56, 176, sd)
+	# Two ways in and out: to the market (4.4 m), and to the lane and Harrow's stable (2.6 m). Whoever walks straight at the drill, or
+	# from it, comes through.
 	for x in range(-86, 87, 14):
 		for z: int in [-82, 82]:
+			if z > 0 and (x == -44 or x == -30):
+				continue
 			p.box(&"oak", x, 0, z, x + 2, 17, z + 2)
 	for z in range(-82, 83, 14):
 		for x: int in [-86, 86]:
-			if x < 0 and absi(z) < 16:
+			if x < 0 and z > -40 and z < 30:
 				continue
 			p.box(&"oak", x, 0, z, x + 2, 17, z + 2)
 	for y: int in [7, 13]:
 		p.fill(p.one(&"plank", y), -86, y, -81, 88, y + 1, -81)
-		p.fill(p.one(&"plank", y), -86, y, 83, 88, y + 1, 83)
+		p.fill(p.one(&"plank", y), -86, y, 83, -57, y + 1, 83)
+		p.fill(p.one(&"plank", y), -16, y, 83, 88, y + 1, 83)
 		p.fill(p.one(&"plank", y + 1), 87, y, -82, 87, y + 1, 84)
-		p.fill(p.one(&"plank", y + 1), -85, y, -82, -85, y + 1, -16)
-		p.fill(p.one(&"plank", y + 1), -85, y, 16, -85, y + 1, 84)
+		p.fill(p.one(&"plank", y + 1), -85, y, -82, -85, y + 1, -39)
+		p.fill(p.one(&"plank", y + 1), -85, y, 30, -85, y + 1, 84)
 	for k in 3:
 		var x := -55 + k * 42
 		p.box(&"oak", x, 0, -52, x + 2, 30, -50)
@@ -2017,9 +2022,9 @@ func _training_yard(sd: int) -> Dictionary:
 		p.box(&"iron", 55 + k * 6, 4, 72, 55 + k * 6, 30, 72)
 	p.drum(&"straw", 66, -60, 0, 20, 9.0)
 	p.drum(&"paint", 66, -51, 8, 14, 3.0)
-	p.box(&"oak", -62, 0, 68, -60, 7, 74)
-	p.box(&"oak", -36, 0, 68, -34, 7, 74)
-	p.slab(&"plank", -64, 8, 67, -32, 9, 75, 1)
+	p.box(&"oak", 2, 0, 68, 4, 7, 74)
+	p.box(&"oak", 28, 0, 68, 30, 7, 74)
+	p.slab(&"plank", 0, 8, 67, 32, 9, 75, 1)
 	p.hook("work_station:drill", 0, 0)
 	return _finish(p)
 

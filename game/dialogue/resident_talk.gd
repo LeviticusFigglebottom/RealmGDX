@@ -246,10 +246,11 @@ func talk_to(npc: int) -> Dictionary:
 	var sc := scenes()
 	var resp: Dictionary = {}
 	if sc != null and sc.speaks(player_slot, talking_key) and not bool(svc.call(&"takes_him", pid, npc)):
-		resp = sc.open(player_slot, talking_key, npc, pid, _speaker_name(npc), first.calling(talking_key))
+		resp = sc.open(player_slot, talking_key, npc, pid, _speaker_name(npc))
 	if resp.is_empty():
 		resp = svc.call(&"choose", pid, npc, "open")
 	first.opened(talking_key, _here())
+	BarkLabel.hush(talking_key.hash())          # what was called over the lane is on the page now
 	var out := _show(resp, true)
 	_start_hold()
 	return out
@@ -271,12 +272,13 @@ func talk_to_placed(key: String) -> Dictionary:
 	if p.is_empty():
 		return {}
 	var npc := TalkScenes.placed_id(key)
-	var resp := sc.open(player_slot, key, npc, _player_person(), String(p["name"]), first.calling(key))
+	var resp := sc.open(player_slot, key, npc, _player_person(), String(p["name"]))
 	if resp.is_empty():
 		return {}
 	talking = npc
 	talking_key = key
 	first.opened(key, (p["body"] as Node3D).global_position)
+	BarkLabel.hush(key.hash())
 	return _show(resp, true)
 
 
@@ -298,7 +300,7 @@ func _scene_owns(choice: String) -> Dictionary:
 	var sc := scenes()
 	if sc == null or talking_key == "":
 		return {}
-	if choice == "farewell" and (talking < 0 or sc.running(player_slot, talking_key) != ""):
+	if choice == "farewell" and (talking < 0 or last_response.has("after") or sc.running(player_slot, talking_key) != ""):
 		var bye := {"npc": talking, "player": _player_person(), "speaker": _speaker_name(talking), "lines": [], "menu": [], "closed": true, "outcome": ""}
 		close()                            # she keeps her place in it: nothing is said over his shoulder
 		return bye
@@ -315,6 +317,8 @@ func _scene_owns(choice: String) -> Dictionary:
 			own = own.duplicate(true)
 			own["lines"] = (own.get("lines", []) as Array) + (r["lines"] as Array)
 			r = own
+	elif r.has("after"):
+		r["menu"] = r["after"]
 	elif bool(r.get("scene_over", false)):
 		r["menu"] = _service().call(&"resume", _player_person(), npc) if npc > 0 and _service() != null else [TalkScenes._goodbye()]
 	return _show(r, false)
@@ -339,11 +343,15 @@ func first_sees(pos: Vector3) -> bool:
 	return me.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
+func _person_of_first(who: Dictionary) -> int:
+	return _person_for(who)
+
+
 func first_open(who: Dictionary) -> void:
 	if bool(who.get("placed", false)):
 		talk_to_placed(String(who["key"]))
 		return
-	var id := _person_for(who)
+	var id := _person_of_first(who)
 	if id != 0:
 		talking_key = String(who["key"])
 		talk_to(id)
@@ -354,12 +362,12 @@ func first_call(who: Dictionary, text: String) -> void:
 	var sc := scenes()
 	var body: Node3D = sc.placed(player_slot, String(who["key"])).get("body", null) if bool(who.get("placed", false)) else null
 	var at: Vector3 = who["pos"]
-	var id := _person_for(who) if body == null else 0
+	var id := _person_of_first(who) if body == null else 0
 	var rig := _speaker_rig(id) if id != 0 else null
 	if rig != null and is_instance_valid(rig):
 		rig.say([[text, String(FacePlay.mood_of(text, 0))]])
 		rig.glance(_here() + Vector3.UP * 1.6, 4.0)
-	BarkLabel.spawn(body.get_parent() if body != null else host_node(), at + Vector3(0.0, 1.95, 0.0), text, 3.4, 90, String(who["key"]).hash())
+	BarkLabel.spawn(body.get_parent() if body != null else host_node(), at + Vector3(0.0, 1.45, 0.0), text, 3.4, 90, String(who["key"]).hash())
 
 
 ## Which way he looks; and what keeps anybody from speaking to him now: a fight, a page open, the saddle, lying down.
@@ -516,7 +524,7 @@ static func play_lines(rig: VoxelRig, npc: int, lines: Array, feeling: int, to: 
 
 func _show(resp: Dictionary, opening: bool) -> Dictionary:
 	var out := resp.duplicate(true)
-	var staged := String(out.get("scene", "")) != "" or int(out.get("npc", 0)) < 0      # a scene's page is said alone, too
+	var staged := String(out.get("scene", "")) != "" or int(out.get("npc", 0)) < 0 or out.has("after")      # a scene's page is said alone, too
 	if opening and not staged:
 		_own_tic(out)
 	if not staged:
