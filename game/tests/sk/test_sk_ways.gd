@@ -225,6 +225,13 @@ func _magic() -> void:
 	var why := _said()
 	await _row("scene:row:law")
 	var law := _said()
+	await _shut()                                    # he walks off in the middle; her healer's card takes it up again
+	LJ.stand(v, ValleyTalk.of(v)._residents().agent("edyth_barrow").pos + Vector3.RIGHT * 1.2)
+	await J.frames(self, 3)
+	var on := ValleyWays.healer_rows(v, "edyth_barrow")
+	ValleyWays.open_kept(v, "edyth_barrow", ValleyWays.GO_ON)
+	await J.frames(self, 4)
+	_gate("WY2", on.size() == 1 and String(on[0]["id"]) == ValleyWays.GO_ON and _ids().has("scene:row:yes"), "a talk broken off goes on from her healer's card", [on, _ids()])
 	var yes := await _row("scene:row:yes")
 	var left := _ids()
 	await _shut()

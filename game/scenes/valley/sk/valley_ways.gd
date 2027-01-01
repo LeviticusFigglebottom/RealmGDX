@@ -28,6 +28,7 @@ const STAG_HP := 9.0
 const LIMP_MPS := 2.4
 const LOCK_ID := "way_box"
 const PLACES := 5
+const GO_ON := TalkScenes.KEPT + "go_on"
 
 var last_line := ""                     # tests: the last thing said to the player here
 var _t := 0.0
@@ -204,8 +205,10 @@ static func healer_rows(lv: Node, key: String) -> Array:
 	var ts := TalkScenes.of(lv.get(&"session") as Object) if lv != null and lv.get(&"session") != null else null
 	var at: Dictionary = QuestGoal._by_key(lv, key) if ts != null else {}
 	var me: Variant = lv.get(&"player_actor") if lv != null else null
-	if at.is_empty() or not (me is Node3D) or (me as Node3D).global_position.distance_to(at["pos"]) > ValleyMagicLife.SEEN_M or ts.running(_slot(lv), key) != "":
+	if at.is_empty() or not (me is Node3D) or (me as Node3D).global_position.distance_to(at["pos"]) > ValleyMagicLife.SEEN_M:
 		return []
+	if ts.running(_slot(lv), key) != "":                # a talk he walked away from in the middle: it goes on from here too
+		return [{"id": GO_ON, "text": word("go_on"), "enabled": true, "hint": ""}]
 	return ts.kept(_slot(lv), key).map(func(r: Dictionary) -> Dictionary: return {"id": r["id"], "text": r["label"], "enabled": true, "hint": ""})
 
 
@@ -214,7 +217,8 @@ static func open_kept(lv: Node, key: String, row: String) -> void:
 	var t := ValleyTalk.of(lv)
 	t.talking_key = key
 	t.talk_to(int((lv.get(&"session") as ValleySession).deeds.person_by_key(StringName(key))))
-	t.choose(row)
+	if row != GO_ON:
+		t.choose(row)
 
 
 func talk_act(p_slot: int, name: StringName, _person: String) -> Dictionary:
