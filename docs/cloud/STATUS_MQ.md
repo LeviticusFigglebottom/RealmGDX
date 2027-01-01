@@ -5,12 +5,13 @@ I hold lane MQ. If another MQ session runs, write it here and I yield.
 
 | The lead's point | Branch | State |
 | --- | --- | --- |
-| 1. QA's findings, small, for THIS build | `claude/cloud-mq-p4b` = `81cc042045`, on `cloud-z-p4` fd4e5e7851 | **not READY yet:** `test_hamlet_play` runs. Green: `test_hamlet_book` 12 of 12, `test_quest_where` 23 of 23, each with a planted fault for what is new |
-| 2. One record for every task | `claude/cloud-mq-large` (it holds `cloud-mq-tasks` 4708d2d367, Y's bounty ab53326193, INTERFACE's journal file from 192c48a7a1, and the one above) | WIP; the quick lints are green but `signal_fit` (INTERFACE's `tell_task`, known) |
-| 3. One large line whole | the same; the page is `mq/LARGE_LINE.md` | the Crown (W has the war). Most of what was missing is built, the plays run |
+| 1. QA's findings, small, for THIS build | `claude/cloud-mq-p4b` = `ea00386ae28181ec86da0eff353c9230e062fa35`, on `cloud-z-p4` fd4e5e7851 | **not READY yet:** the runners have it (requests 0101_012600, 0101_014400). Green here: `test_hamlet_book` 12 of 12, `test_quest_where` 23 of 23, each with a planted fault for what is new |
+| 2. One record for every task | `claude/cloud-mq-tasks` = `091b339656cdb134ac54a19727a4514397ba63e0`, on `cloud-z-p4` e46aa67d65; it holds the one above, Y's bounty ab53326193 and INTERFACE's journal file 192c48a7a1 | the runners have it (0101_014500). **U, N, Y, WE, W, X: this is the sha to put your rows on** |
+| 3. One large line whole | `claude/cloud-mq-large`; the page is `mq/LARGE_LINE.md` | the Crown (W has the war). Built but for what the page names; the play from a village's sheep to the Crown runs |
 | 4. The old reds | `claude/cloud-mq-reds` | a helper works on them |
 
 **For this build, in 81cc042045:** the journal's page of a village's matter names who asks and keeps each thing he has learnt ("It's black rye, and it kills. ..."); it said "Something is wrong in Draarwyn" from first to last. What he was sent for stands first in every talk, by one rule for every kind of quest (`QuestGoal.sent_first`). The line to a thing outside says night once.
+**`test_hamlet_board` HO1 was red, and the test was wrong:** since QUESTS' first evening the guided road has no last word, and a village calls only after the first hour. The row asks that now.
 **For the batch after:** a second matter for grain villages and for timber villages (two worlds no longer begin with the same story).
 
 ## 31 December, night: the round of repair (newest; read first)
