@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 27 to come, 19:56 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 26 to come, 19:59 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_config_live_wave10_culture_biomes_world | PASS | 0 | 55 | 0 | 1 |
 | test_config_live_world | PASS | 0 | 69 | 0 | 0 |
 | test_directive_desk_live | PASS | 0 | 134 | 0 | 0 |
+| test_keys_come_back_over_1 | PASS | 0 | 201 | 0 | 0 |
 | test_keys_come_back_pairs_1 | PASS | 0 | 192 | 0 | 0 |
 | test_keys_come_back_pairs_3 | PASS | 0 | 186 | 0 | 0 |
 | test_keys_come_back_valley_pairs | PASS | 0 | 262 | 0 | 1 |
@@ -39,6 +40,11 @@
 
 **test_directive_desk_live** (rc=0, 134 s)
 ```
+```
+
+**test_keys_come_back_over_1** (rc=0, 201 s)
+```
+=== test_keys_come_back, flagon, over 1 of 2: 42 passed, 0 failed ===
 ```
 
 **test_keys_come_back_pairs_1** (rc=0, 192 s)
