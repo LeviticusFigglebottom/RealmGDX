@@ -48,6 +48,7 @@ static func play(p: Dictionary) -> Dictionary:
 	var riddles := 0
 	var it := 0
 	var last: Dictionary = {}
+	var walks := {}                        # level -> [which doors were shut, the walk]
 	var progress := true
 	while progress and it < 60:
 		progress = false
@@ -57,7 +58,7 @@ static func play(p: Dictionary) -> Dictionary:
 		for li: int in lvls:
 			var b: Dictionary = built[li]
 			var closed := SiteDungeonPlay.closed_blockers(save, site, b)
-			var w := SiteDungeonWalk.lint(b, p, li, {closed = closed if not closed.is_empty() else {"-": true}})
+			var w := _walk(walks, b, p, li, closed)
 			if not last.has(li):
 				progress = true                # (what lies on a level seen for the first time may open something on one above: a round more)
 			last[li] = w
@@ -129,7 +130,7 @@ static func play(p: Dictionary) -> Dictionary:
 		var b: Dictionary = built[li]
 		for pass_i in 3:
 			var closed := SiteDungeonPlay.closed_blockers(save, site, b)
-			var w := SiteDungeonWalk.lint(b, p, li, {closed = closed if not closed.is_empty() else {"-": true}})
+			var w := _walk(walks, b, p, li, closed)
 			var any := false
 			for pt: String in w.get("reached_points", []):
 				if pt.begins_with("secret:"):
@@ -159,6 +160,16 @@ static func told(p: Dictionary, pz: Dictionary, walks: Dictionary) -> bool:
 		if not walks.has(lv) or int(((walks[lv] as Dictionary).reached_rooms as Dictionary).get(rid, 0)) == 0:
 			return false
 	return true
+
+
+## The walk through level `li`, made anew only when its doors stand otherwise than at the last one: it would be the same.
+static func _walk(walks: Dictionary, b: Dictionary, p: Dictionary, li: int, closed: Dictionary) -> Dictionary:
+	var ids := closed.keys()
+	ids.sort()
+	var shut := str(ids)
+	if not walks.has(li) or String(walks[li][0]) != shut:
+		walks[li] = [shut, SiteDungeonWalk.lint(b, p, li, {closed = closed if not closed.is_empty() else {"-": true}})]
+	return walks[li][1]
 
 
 ## The room beyond a lock: the lock edge's end deeper from the entrance (plan room depth; an edge's a/b order says
