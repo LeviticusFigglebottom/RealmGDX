@@ -88,6 +88,7 @@ const _NEUTRAL_WORDS := {
 	"no_trade": "No trade.", "rested": "Slept the night at %s for %d.", "rest_save": "%s — Rest",
 	"no_bed": "%s has no bed for you tonight (%d a night).",
 	"stall_nobody": "A cloth lies over the board. Nobody keeps this stall.", "stall_not_today": "A cloth lies over the board. %s is not at the stall today.",
+	"none_left": "None left today.",
 	"stall_shut": "Nobody is behind the stall now. %s keeps it from %d to %d.",
 }
 
@@ -243,7 +244,7 @@ static func points_of(design: RegionDesign, kit: Object = null, near := Vector2.
 				_road_cache.clear()
 			_road_cache[rk] = road_brings(rec, design.settlement_recs)
 		var road: Dictionary = _road_cache[rk]
-		var wares := wares_of(rec, c, road.keys())
+		var wares := with_staples(wares_of(rec, c, road.keys()))
 		for si in (c["stalls"] as Array).size():
 			var st: Dictionary = ((c["stalls"] as Array)[si] as Dictionary).duplicate()
 			if (wares[si] as Array).is_empty():
@@ -384,6 +385,38 @@ static func wares_of(rec: Dictionary, c: Dictionary, road: Array = []) -> Array:
 			laid[g2] = true
 		out.append(goods.duplicate())
 	return out
+
+
+## Cloud CT (docs/cloud/ct/STAPLES.md): what a beginner needs is sold in every place somebody trades in. A staple (settlement_people.json
+## "stall_row".staples) that no stall of `wares` lays out lies beside the wares of the one that has the fewest, the first of those. It comes out
+## of the place's own market, which holds a handful of everything (services.stock_other), at the market's price: no second store, no second price.
+static func with_staples(wares: Array) -> Array:
+	var out := wares.duplicate(true)
+	for g: Variant in (SettlementPeople._data(SettlementPeople.PEOPLE_REL).get("stall_row", {}) as Dictionary).get("staples", []):
+		var least := -1
+		for i in out.size():
+			if (out[i] as Array).has(g):
+				least = -2
+				break
+			if not (out[i] as Array).is_empty() and (least < 0 or (out[i] as Array).size() < (out[least] as Array).size()):
+				least = i
+		if least >= 0:
+			(out[least] as Array).append(g)
+	return out
+
+
+## The raw goods at the stall `pt` (point_near, points_of) for player `slot` today: [{good, left, buy (what he pays for the first, 0: none there), sell (what
+## he gets for one), market, why ("" or why nothing is sold: the siege's words, or that none is left today)}], in the order they lie. One call for a page:
+## the price of `n` of them is ValleySurfaces.trade_total, and submit(&"buy" | &"sell", {good, qty, market}) moves goods and coin in one step.
+static func goods_rows(surfaces: ValleySurfaces, slot: int, pt: Dictionary, chronicle: Object = null, sky: Object = null) -> Array:
+	var rec: Dictionary = pt["rec"]
+	var mid := open_market(surfaces, rec, chronicle, sky)
+	var shut := surfaces.closed_reason(mid)
+	var stock: Dictionary = surfaces.market_of(mid).get("stock", {})
+	return tradable((pt["stall"] as Dictionary).get("goods", []), rec).map(func(g: String) -> Dictionary:
+		var left := int(stock.get(StringName(g), 0))
+		return {"good": g, "left": left, "buy": surfaces.buy_price_for(slot, StringName(g), mid) if left > 0 else 0, "sell": surfaces.sell_price_for(slot, StringName(g), mid), "market": mid,
+			"why": shut if shut != "" else ("" if left > 0 else word("none_left"))})
 
 
 ## The goods of a stall the valley's economy trades (ValleySurfaces.BASE_PRICES); the settlement's when the stall's
