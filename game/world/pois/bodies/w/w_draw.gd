@@ -475,3 +475,76 @@ static func _thing(c: PoiCanvas, which: int, x: float, z: float) -> void:
 				var a4 := float(t5) * 0.42
 				var rr := 9.0 - float(t5) * 0.27
 				c.blob("bone" if t5 % 5 != 0 else "accent", Vector3(float(i) + cos(a4) * rr, float(g) + 8.0 + sin(a4) * rr, k), Vector3(2.6, 2.6, 3.0 + float(t5) * 0.06), 0.1)
+
+
+const RISE := 28            # voxels the land may have risen where a thing stands on the bank
+
+
+## The land about `at`, `r` metres round: where it is lowest, or with `high` where it is highest.
+static func land(spec: Dictionary, at: Vector2, r: float, high: bool) -> float:
+	var y := INF if not high else -INF
+	for q: Vector2 in [Vector2.ZERO, Vector2(r, r), Vector2(-r, r), Vector2(r, -r), Vector2(-r, -r)]:
+		var l := PoiBody.land_at(spec, at.x + q.x, at.y + q.y)
+		y = maxf(y, l) if high else minf(y, l)
+	return y
+
+
+static func lift(c: PoiCanvas, at: Vector2, r: float, by: int) -> void:
+	for k in range(maxi(c.vk(at.y - r), 0), mini(c.vk(at.y + r), c.sz)):
+		for i in range(maxi(c.vi(at.x - r), 0), mini(c.vi(at.x + r), c.sx)):
+			c.stand[i + k * c.sx] += by
+
+
+## Draws a thing as high as the land lies about `at` (`r` metres round): at its lowest there, or with `high` at its highest, on footings. All it
+## brings with it, its hooks and lamps and what is carved, comes up too.
+static func on_land(c: PoiCanvas, spec: Dictionary, bank: bool, at: Vector2, r: float, high: bool, draw_it: Callable) -> void:
+	var y := land(spec, at, r, high)
+	var up := clampi(int(roundf(y * PoiCanvas.INV)), 0, RISE) if bank else 0
+	if up == 0:
+		draw_it.call()
+		return
+	var lists: Array = [c.hooks, c.lights, c.flames, c.plants]
+	var had := lists.map(func(l: Array) -> int: return l.size())
+	var gems: Array = c.get_meta(PoiGem.META, [])
+	var had_gems := gems.size()
+	c.gy += up
+	lift(c, at, r + 2.0, up)                       # what asks the ground where to stand has to hear the same
+	draw_it.call()
+	lift(c, at, r + 2.0, -up)
+	c.gy -= up
+	var by := Vector3(0.0, float(up) * PoiCanvas.S, 0.0)
+	for n in 3:
+		for q in range(int(had[n]), (lists[n] as Array).size()):
+			lists[n][q]["pos"] = (lists[n][q]["pos"] as Vector3) + by
+	for q in range(int(had[3]), c.plants.size()):
+		c.plants[q]["at"] = (c.plants[q]["at"] as Transform3D).translated(by)
+	for q in range(had_gems, gems.size()):
+		if String(gems[q]["form"]) == "fine":
+			gems[q]["xf"] = (gems[q]["xf"] as Transform3D).translated(by)
+	var reach := r + 1.2
+	for k in range(maxi(c.vk(at.y - reach), PoiCanvas.BORDER), mini(c.vk(at.y + reach), c.sz - PoiCanvas.BORDER)):
+		for i in range(maxi(c.vi(at.x - reach), PoiCanvas.BORDER), mini(c.vi(at.x + reach), c.sx - PoiCanvas.BORDER)):
+			var v := c.vol.get_voxel(i, c.gy + up, k)
+			if v == 0 or c.vol.get_voxel(i, c.gy + up - 1, k) != 0:
+				continue
+			var lies := c.vy(PoiBody.land_at(spec, float(i - c.cx) * PoiCanvas.S, float(k - c.cz) * PoiCanvas.S))
+			if lies < c.gy + up:
+				c.vol.fill_column(i, k, maxi(lies - 3, 1), c.gy + up - 1, v)
+
+
+## The ids that are mere ground.
+static func turf(c: PoiCanvas) -> Dictionary:
+	var out := {}
+	for role: String in ["ground", "rank"]:
+		for id: int in c.ids(role):
+			out[id] = true
+	return out
+
+
+## Bare earth of `role` at a column, worn into the land as it lies there; not where something stands. `grass`: turf().
+static func worn(c: PoiCanvas, spec: Dictionary, grass: Dictionary, i: int, k: int, role: String) -> void:
+	var y := c.vy(PoiBody.land_at(spec, (float(i - c.cx) + 0.5) * PoiCanvas.S, (float(k - c.cz) + 0.5) * PoiCanvas.S))
+	var t := c.vol.get_column_top(i, k)
+	if t > y or t >= 0 and not grass.has(c.vol.get_voxel(i, t, k)):
+		return
+	c.vol.fill_column(i, k, maxi(y - 1, 1), y, earth(c, role, i, k))

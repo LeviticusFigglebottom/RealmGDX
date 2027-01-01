@@ -13,34 +13,47 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	if is_nan(D.water(spec)):
 		D.pond(c, -12.6, -11.4, 12.6, EDGE)
-	_mud(c)
+	# The floor is the water's own height, and the land rises from there: what stands on the bank stands on the land.
+	var bank := int(spec.get("rev", RegionSwitch.GROUNDED)) >= RegionSwitch.GROUNDED
+	var grass := D.turf(c)
+	_mud(c, spec, bank, grass)
 	for q in 5:
 		var a := lerpf(-1.1, 1.1, float(q) / 4.0) + c.rrange(-0.12, 0.12)
-		_run(c, Vector2(sin(a) * 3.0, EDGE + 0.6), Vector2(sin(a) * 11.0, EDGE + 1.0 + cos(a) * 7.0))
-		D.beast(c, "drink%d" % q, sin(a) * 5.4, EDGE + 1.1, PI)
-	_tree(c, side * 8.6, 4.4, c.rrange(5.6, 7.2))
+		_run(c, spec, bank, grass, Vector2(sin(a) * 3.0, EDGE + 0.6), Vector2(sin(a) * 11.0, EDGE + 1.0 + cos(a) * 7.0))
+		D.on_land(c, spec, bank, Vector2(sin(a) * 5.4, EDGE + 1.1), 0.4, true, func() -> void: D.beast(c, "drink%d" % q, sin(a) * 5.4, EDGE + 1.1, PI))
+	var tall := c.rrange(5.6, 7.2)
+	D.on_land(c, spec, bank, Vector2(side * 8.6, 4.4), 0.5, false, func() -> void: _tree(c, side * 8.6, 4.4, tall))
 	if c.r01() < 0.7:
-		_tree(c, side * 10.6, 7.6, c.rrange(4.4, 5.6))
-	_stones(c, -side * 6.8, 2.2)
-	_log_trough(c, -side * 3.4, 6.2, D.did(spec, "help"))
+		var less := c.rrange(4.4, 5.6)
+		D.on_land(c, spec, bank, Vector2(side * 10.6, 7.6), 0.5, false, func() -> void: _tree(c, side * 10.6, 7.6, less))
+	D.on_land(c, spec, bank, Vector2(-side * 6.8, 2.2), 1.2, false, func() -> void: _stones(c, -side * 6.8, 2.2))
+	D.on_land(c, spec, bank, Vector2(-side * 3.4, 6.2), 1.2, true, func() -> void: _log_trough(c, -side * 3.4, 6.2, D.did(spec, "help")))
 	if c.r01() < 0.6:
-		D.hitch(c, -side * 5.4, 8.4, 3.0)
-	_hide(c, side * 5.2, 9.2)
-	D.own_thing(c, spec, [Vector2(-side * 9.8, 9.4), Vector2(side * 11.4, 10.4), Vector2(-side * 11.4, 2.4), Vector2(-side * 2.2, 10.6)])
-	_bones(c, -side * 9.6, 5.8)
+		D.on_land(c, spec, bank, Vector2(-side * 5.4, 8.4), 1.5, false, func() -> void: D.hitch(c, -side * 5.4, 8.4, 3.0))
+	D.on_land(c, spec, bank, Vector2(side * 5.2, 9.2), 1.2, false, func() -> void: _hide(c, side * 5.2, 9.2))
+	var spots: Array[Vector2] = [Vector2(-side * 9.8, 9.4), Vector2(side * 11.4, 10.4), Vector2(-side * 11.4, 2.4), Vector2(-side * 2.2, 10.6)]
+	for q0 in 4:
+		var at := spots[(int(D.of_seed(spec, 90) * 1000.0) + q0) % 4]
+		if c.is_free(at.x, at.y, 0.9, 0.9):
+			D.on_land(c, spec, bank, at, 0.8, false, func() -> void: D.own_thing(c, spec, [at]))
+			break
+	D.on_land(c, spec, bank, Vector2(-side * 9.6, 5.8), 0.8, true, func() -> void: _bones(c, -side * 9.6, 5.8))
 	for q2 in 22:
 		var x := c.rrange(-12.0, 12.0)
 		_reeds(c, x, EDGE + c.rrange(-1.6, 0.2) - absf(x) * 0.03)
-	c.hook("lurk", Vector3(side * 10.4, 0.0, 2.2))
-	D.act(c, "help", -side * 3.4, 5.0)
-	D.act(c, "buy", -side * 1.0, EDGE + 0.9, PI)
+	D.on_land(c, spec, bank, Vector2(side * 10.4, 2.2), 0.4, true, func() -> void: c.hook("lurk", Vector3(side * 10.4, 0.0, 2.2)))
+	D.on_land(c, spec, bank, Vector2(-side * 3.4, 5.0), 0.3, true, func() -> void: D.act(c, "help", -side * 3.4, 5.0))
+	D.on_land(c, spec, bank, Vector2(-side * 1.0, EDGE + 0.9), 0.3, true, func() -> void: D.act(c, "buy", -side * 1.0, EDGE + 0.9, PI))
 	if D.did(spec, "buy"):                                             # where he knelt to fill his skin
 		D.box(c, "water", -side * 1.0 - 0.25, 0.0, EDGE + 0.1, -side * 1.0 + 0.25, 0.125, EDGE + 0.35)
 		D.box(c, "stone", -side * 1.0 + 0.5, 0.0, EDGE + 0.2, -side * 1.0 + 0.875, 0.25, EDGE + 0.5)
-	D.way(c, spec)
+	if bank and not (spec["way"] as PackedVector2Array).is_empty():     # the way comes in over the same land
+		_run(c, spec, bank, grass, Vector2(0.0, 4.5), Vector2(0.0, c.half.y + 1.0), 0.95)
+	elif not bank:
+		D.way(c, spec)
 
 
-static func _mud(c: PoiCanvas) -> void:
+static func _mud(c: PoiCanvas, spec: Dictionary, bank: bool, grass: Dictionary) -> void:
 	for k in range(c.vk(EDGE - 0.6), c.vk(EDGE + 4.2)):
 		for i in range(c.vi(-11.5), c.vi(11.5)):
 			var p := c.at_m(i, c.gy, k)
@@ -52,22 +65,28 @@ static func _mud(c: PoiCanvas) -> void:
 			var print_ := posmod(i + (k / 5) * 3, 6) < 2 and posmod(k, 5) < 2 and c.h(i / 6, k / 5, 24) < 0.5
 			if print_:
 				if d < 0.25:
-					c.fill("water", i, c.gy, k, i, c.gy, k)
+					var y := c.vy(PoiBody.land_at(spec, p.x, p.z)) if bank else c.gy
+					c.fill("water", i, y, k, i, y, k)
 				continue
-			c.fill("soil" if n < 0.6 else "path", i, c.gy, k, i, c.gy, k)
+			if bank:
+				D.worn(c, spec, grass, i, k, "soil" if n < 0.6 else "path")
+			else:
+				c.fill("soil" if n < 0.6 else "path", i, c.gy, k, i, c.gy, k)
 
 
 ## A path worn by feet that always came this way.
-static func _run(c: PoiCanvas, a: Vector2, b: Vector2) -> void:
+static func _run(c: PoiCanvas, spec: Dictionary, bank: bool, grass: Dictionary, a: Vector2, b: Vector2, wide := 0.55) -> void:
 	var bend := Vector2(-(b - a).y, (b - a).x).normalized() * c.rrange(-1.4, 1.4)
 	var n := int(a.distance_to(b) * 4.0)
 	for s in n + 1:
 		var t := float(s) / float(n)
 		var p := a.lerp(b, t) + bend * sin(t * PI)
-		var w := lerpf(0.55, 0.3, t) + c.h(s, 25) * 0.1
+		var w := lerpf(wide, 0.3 if wide < 0.6 else wide, t) + c.h(s, 25) * 0.1
 		for k in range(c.vk(p.y - w), c.vk(p.y + w) + 1):
 			for i in range(c.vi(p.x - w), c.vi(p.x + w) + 1):
-				if c.vol.get_voxel(i, c.gy, k) == 0 and c.h(i, k, 26) < 0.86:
+				if bank:
+					D.worn(c, spec, grass, i, k, "path")
+				elif c.vol.get_voxel(i, c.gy, k) == 0 and c.h(i, k, 26) < 0.86:
 					c.fill("path", i, c.gy, k, i, c.gy, k)
 
 

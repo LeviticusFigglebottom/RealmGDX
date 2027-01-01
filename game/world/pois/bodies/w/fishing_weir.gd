@@ -7,7 +7,6 @@ extends RefCounted
 const D := preload("res://world/pois/bodies/w/w_draw.gd")
 const BED := 1.25            # how far the stakes go down: wading depth and a foot of mud
 const HALF_X := 15.0
-const RISE := 28            # voxels the land may have risen where a thing stands on the bank
 const HUT_TOP := 5.5       # the hut's land and its walls together are no higher (m): over them the body still needs room for the roof
 const EDGE := 3.5            # the water's edge (m from the middle, towards the way in)
 
@@ -35,85 +34,33 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		D.patch(c, "path", 0.0, EDGE + 4.2, 10.5, 3.0)
 	var hut := {"w": c.rrange(3.4, 5.4), "d": c.rrange(2.8, 4.2), "h": c.rrange(2.0, 3.6), "walls": ["timber", "log", "culture"][c.rint(0, 2)], "windows": 2, "round": D.of_seed(spec, 81) < 0.2, "roof": "gable" if c.r01() < 0.7 else "hip"}
 	if bank:
-		hut["h"] = clampf(HUT_TOP - _land(spec, Vector2(hx, 9.2), 2.4, true), 2.0, float(hut["h"]))
-	_on_land(c, spec, bank, Vector2(hx, 9.2), 2.4, true, func() -> void: D.put(c, "hut", hx, 9.2, 0, hut))
-	_on_land(c, spec, bank, Vector2(side * 7.4, 8.8), 1.6, false, func() -> void: _nets(c, side * 7.4, 8.8))
+		hut["h"] = clampf(HUT_TOP - D.land(spec, Vector2(hx, 9.2), 2.4, true), 2.0, float(hut["h"]))
+	D.on_land(c, spec, bank, Vector2(hx, 9.2), 2.4, true, func() -> void: D.put(c, "hut", hx, 9.2, 0, hut))
+	D.on_land(c, spec, bank, Vector2(side * 7.4, 8.8), 1.6, false, func() -> void: _nets(c, side * 7.4, 8.8))
 	if D.of_seed(spec, 82) < 0.6:
 		var nz := c.rrange(6.4, 10.6)
-		_on_land(c, spec, bank, Vector2(side * 10.6, nz), 1.6, false, func() -> void: _nets(c, side * 10.6, nz))
+		D.on_land(c, spec, bank, Vector2(side * 10.6, nz), 1.6, false, func() -> void: _nets(c, side * 10.6, nz))
 	var spots: Array[Vector2] = [Vector2(-side * 12.4, 6.0), Vector2(side * 12.6, 11.4), Vector2(side * 6.4, 12.0), Vector2(-side * 4.4, 12.0)]
 	for q0 in 4:
 		var at := spots[(int(D.of_seed(spec, 90) * 1000.0) + q0) % 4]
 		if c.is_free(at.x, at.y, 0.9, 0.9):
-			_on_land(c, spec, bank, at, 0.8, false, func() -> void: D.own_thing(c, spec, [at]))
+			D.on_land(c, spec, bank, at, 0.8, false, func() -> void: D.own_thing(c, spec, [at]))
 			break
-	_on_land(c, spec, bank, Vector2(side * 3.4, 9.8), 1.0, false, func() -> void: _smoke_rack(c, side * 3.4, 9.8, spec))
+	D.on_land(c, spec, bank, Vector2(side * 3.4, 9.8), 1.0, false, func() -> void: _smoke_rack(c, side * 3.4, 9.8, spec))
 	_punt(c, side * 11.0, EDGE - 0.2)
 	for q in 3 + 2 * int(D.did(spec, "help")):
 		var bx := hx + side * (3.2 + float(q) * 0.75)
 		var bz := 6.9 + c.rrange(-0.3, 0.3)
-		_on_land(c, spec, bank, Vector2(bx, bz), 0.25, false, func() -> void: _basket(c, bx, bz, 0.0))
-	_on_land(c, spec, bank, Vector2(hx - side * 0.5, 6.4), 0.5, false, func() -> void: D.put(c, "barrels", hx - side * 0.5, 6.4, 0, {"n": 2}))
-	_on_land(c, spec, bank, Vector2(goal.x + side * 4.1, EDGE + 1.2), 0.2, false, func() -> void: D.lamp_post(c, goal.x + side * 4.1, EDGE + 1.2))
-	_on_land(c, spec, bank, Vector2(hx + side * 0.6, 5.6), 0.3, true, func() -> void: D.person(c, "fisher", hx + side * 0.6, 5.6, PI))
-	_on_land(c, spec, bank, Vector2(side * 3.4, 8.3), 0.3, true, func() -> void: D.act(c, "buy", side * 3.4, 8.3))
+		D.on_land(c, spec, bank, Vector2(bx, bz), 0.25, false, func() -> void: _basket(c, bx, bz, 0.0))
+	D.on_land(c, spec, bank, Vector2(hx - side * 0.5, 6.4), 0.5, false, func() -> void: D.put(c, "barrels", hx - side * 0.5, 6.4, 0, {"n": 2}))
+	D.on_land(c, spec, bank, Vector2(goal.x + side * 4.1, EDGE + 1.2), 0.2, false, func() -> void: D.lamp_post(c, goal.x + side * 4.1, EDGE + 1.2))
+	D.on_land(c, spec, bank, Vector2(hx + side * 0.6, 5.6), 0.3, true, func() -> void: D.person(c, "fisher", hx + side * 0.6, 5.6, PI))
+	D.on_land(c, spec, bank, Vector2(side * 3.4, 8.3), 0.3, true, func() -> void: D.act(c, "buy", side * 3.4, 8.3))
 	D.act(c, "help", goal.x + side * 3.1, goal.y + 1.0, -side * PI * 0.5, 0.5)
 	if bank:
 		_trodden(c, spec, goal.x + side * 3.1, hx + side * 1.5, side)
 	else:
 		D.way(c, spec)
-
-
-## The land about `at`, `r` metres round: where it is lowest, or with `high` where it is highest.
-static func _land(spec: Dictionary, at: Vector2, r: float, high: bool) -> float:
-	var y := INF if not high else -INF
-	for q: Vector2 in [Vector2.ZERO, Vector2(r, r), Vector2(-r, r), Vector2(r, -r), Vector2(-r, -r)]:
-		var l := PoiBody.land_at(spec, at.x + q.x, at.y + q.y)
-		y = maxf(y, l) if high else minf(y, l)
-	return y
-
-
-static func _lift(c: PoiCanvas, at: Vector2, r: float, by: int) -> void:
-	for k in range(maxi(c.vk(at.y - r), 0), mini(c.vk(at.y + r), c.sz)):
-		for i in range(maxi(c.vi(at.x - r), 0), mini(c.vi(at.x + r), c.sx)):
-			c.stand[i + k * c.sx] += by
-
-
-## Draws a thing as high as the land lies about `at` (`r` metres round): at its lowest there, or with `high` at its highest, on footings. All it
-## brings with it, its hooks and lamps and what is carved, comes up too.
-static func _on_land(c: PoiCanvas, spec: Dictionary, bank: bool, at: Vector2, r: float, high: bool, draw_it: Callable) -> void:
-	var y := _land(spec, at, r, high)
-	var up := clampi(int(roundf(y * PoiCanvas.INV)), 0, RISE) if bank else 0
-	if up == 0:
-		draw_it.call()
-		return
-	var lists: Array = [c.hooks, c.lights, c.flames, c.plants]
-	var had := lists.map(func(l: Array) -> int: return l.size())
-	var gems: Array = c.get_meta(PoiGem.META, [])
-	var had_gems := gems.size()
-	c.gy += up
-	_lift(c, at, r + 2.0, up)                       # what asks the ground where to stand has to hear the same
-	draw_it.call()
-	_lift(c, at, r + 2.0, -up)
-	c.gy -= up
-	var by := Vector3(0.0, float(up) * PoiCanvas.S, 0.0)
-	for n in 3:
-		for q in range(int(had[n]), (lists[n] as Array).size()):
-			lists[n][q]["pos"] = (lists[n][q]["pos"] as Vector3) + by
-	for q in range(int(had[3]), c.plants.size()):
-		c.plants[q]["at"] = (c.plants[q]["at"] as Transform3D).translated(by)
-	for q in range(had_gems, gems.size()):
-		if String(gems[q]["form"]) == "fine":
-			gems[q]["xf"] = (gems[q]["xf"] as Transform3D).translated(by)
-	var reach := r + 1.2
-	for k in range(maxi(c.vk(at.y - reach), PoiCanvas.BORDER), mini(c.vk(at.y + reach), c.sz - PoiCanvas.BORDER)):
-		for i in range(maxi(c.vi(at.x - reach), PoiCanvas.BORDER), mini(c.vi(at.x + reach), c.sx - PoiCanvas.BORDER)):
-			var v := c.vol.get_voxel(i, c.gy + up, k)
-			if v == 0 or c.vol.get_voxel(i, c.gy + up - 1, k) != 0:
-				continue
-			var land := c.vy(PoiBody.land_at(spec, float(i - c.cx) * PoiCanvas.S, float(k - c.cz) * PoiCanvas.S))
-			if land < c.gy + up:
-				c.vol.fill_column(i, k, maxi(land - 3, 1), c.gy + up - 1, v)
 
 
 ## The ground they work on, worn into the land as it lies: from where the way comes in to the walk's foot, the shed's door, the racks and
@@ -123,10 +70,7 @@ static func _trodden(c: PoiCanvas, spec: Dictionary, walk: float, shed: float, s
 	var runs: Array = [[Vector2(0.0, c.half.y + 1.0 if led else 10.0), Vector2(0.0, 8.0), 1.15 if led else 0.7], [Vector2(0.0, 8.0), Vector2(walk, EDGE + 1.6), 1.35], [Vector2(0.0, 8.0), Vector2(shed, 7.2), 1.5],
 		[Vector2(0.0, 8.0), Vector2(side * 7.4, 7.2), 1.4], [Vector2(side * 7.4, 7.2), Vector2(side * 11.0, EDGE + 1.6), 1.0], [Vector2(shed, 7.2), Vector2(walk, EDGE + 1.6), 1.0],
 		[Vector2(side * 3.4, 10.4), Vector2(side * 3.4, 8.6), 2.1], [Vector2(side * 5.4, 9.2), Vector2(side * 9.2, 9.2), 1.7], [Vector2(shed - side * 2.6, 6.6), Vector2(shed + side * 2.6, 6.8), 1.3]]
-	var kind := {}
-	for role: String in ["ground", "rank"]:
-		for id: int in c.ids(role):
-			kind[id] = true
+	var kind := D.turf(c)
 	for k in range(c.vk(EDGE + 0.6), c.sz - PoiCanvas.BORDER):
 		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
 			var p := Vector2((float(i - c.cx) + 0.5) * PoiCanvas.S, (float(k - c.cz) + 0.5) * PoiCanvas.S)
@@ -135,11 +79,7 @@ static func _trodden(c: PoiCanvas, spec: Dictionary, walk: float, shed: float, s
 				in_m = maxf(in_m, float(r[2]) - p.distance_to(Geometry2D.get_closest_point_to_segment(p, r[0], r[1])))
 			if in_m + (VoxelVolume.value_noise(float(i) / 7.0, float(k) / 7.0, c.seed_v + 13) - 0.5) * 1.3 < 0.0:
 				continue
-			var land := c.vy(PoiBody.land_at(spec, p.x, p.y))
-			var t := c.vol.get_column_top(i, k)
-			if t > land or t >= 0 and not kind.has(c.vol.get_voxel(i, t, k)):      # something stands there
-				continue
-			c.vol.fill_column(i, k, maxi(land - 1, 1), land, D.earth(c, "soil" if p.y < EDGE + 2.6 else "path", i, k))
+			D.worn(c, spec, kind, i, k, "soil" if p.y < EDGE + 2.6 else "path")
 	var z := EDGE + 1.75
 	while z < EDGE + 4.4:
 		var y := maxf(PoiBody.land_at(spec, walk, z), 0.0) + 0.125
