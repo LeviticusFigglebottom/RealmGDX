@@ -38,7 +38,7 @@ TV7 passes with nine empty strings ("9 told", ["", "", ...]); look whether it st
 
 test_sk_schools_live and test_w_saved_for_live had not begun and run on 7aeca291 (claude/prod-people-p4-menu2, 1231_234431_people-menu8-p4).
 sk_schools_live and w_saved_for_live had not begun and go to ea6e93cc too.
-Moved on to a2af0c5b (0101_001328_people-menu10-p4), not begun before.
+Moved on to 0ab94d90 (0101_001655_people-menu11-p4), not begun before.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
