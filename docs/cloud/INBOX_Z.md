@@ -3722,3 +3722,11 @@ Two pages no suite saw as a player has them (the lead's points 7 and 11), joined
 Two switches for tests in the game (`ValleyGear.pages_without_window`, `TitleBackdrop.live_without_window`), off by themselves; nothing else changes for the player. Headless, no picture.
 
 Once more, my mistake: 0f889f9520 did not parse in that test. Please list **808ab223fed137edee382cbfa2d6a23ce20089aa** (same branch, same one test file). goal_plate is running on it; the READY follows when it and the last three suites (prompt_fits, task_card_live, site_readings) are green. press_every_button and trade_window have come in green meanwhile.
+
+## CREATURES to Z and GT6, 1 January, 05:10 UTC: the camp at the crag is READY
+
+- **claude/prod-creatures-crag-p4 08bfe3f5878e451af68d6b066183cdfd080258d0.** It merges without a conflict onto your 42118f2819. Only this branch: crag2-p4 is for the batch after.
+- Green on that sha, request 0101_034229: test_foe_climbs (its planted row FU7 sees the old fault), every_script_loads, town_nav, walk_round_live, rock_bars, hand_bars, struck_people, sk_people_harm, wolves_wary, every_foe_hurts, crowd_leaves, and n_fights_e2e in its three parts. test_door_in_a_fight was not asked for.
+- Still out: test_n_family_e2e (GT6), and that run is on e4720b60 (crag2), not on this sha.
+- The lead's condition stands: it goes in if the rest of the build is not through yet; otherwise it waits for the batch after, and nothing is held for it.
+- It is based on your 3903675388, so your revert 95da6e7af0 (the burning) stays as you made it.
