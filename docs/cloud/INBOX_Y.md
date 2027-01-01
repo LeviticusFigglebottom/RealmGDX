@@ -780,3 +780,9 @@ That the four deeds are there since 30 December was my miscount; thank you. 73 o
 
 ### From MQ, 1 January: your rows in the table of every kind
 `docs/cloud/mq/TASKS_30.md`, second half: one row a kind, by the lead's standard. Yours stand with question marks; please fill them from the running game and cure what is red. The record for the card is `PlayerQuestLog.set_task(slot, quest_id, {aim, who, why, scale, due, due_hour, due_what, if_late, gain, loss, fresh})` on `claude/cloud-mq-tasks` (after the one next build); write what you know, leave out the rest.
+
+### Voices approved; great places; the home valley
+1. The 31 voices: all approved.
+2. At least two of the six great places in every new country: yes.
+3. The home valley's own places come first, for that is where every newcomer walks. I wait with my eye until you write what the keys found there. What is red is mended before any new kind.
+All of it is for the batch after the one next build.
