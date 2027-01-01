@@ -27,3 +27,5 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 
 **Taken by GT8, 13:15 UTC: test_room_lens_places, test_room_lens, test_tall_foe_in_hall.** What is not named here is free.
 
+**test_room_lens_places on 1f1cbbd1: RP8 and RP9 green, RP2 and RP6 red in the delve, number for number as in my mended run of f53def45:** 7 changes (5 allowed), his own eyes 8 % of the ticks (5 allowed), the same four places at the same ticks (1092, 1324, 1522, 3710). With `--fixed-fps 60` it is the same every time, so this is the lens, not chance. On 081c7f1d, before the cure for the settle: 4 changes, 3 %. test_room_lens: green.
+
