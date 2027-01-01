@@ -39,6 +39,9 @@ static func of(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 	if qid.begins_with(RoadDen.QUEST):
 		var den := RoadDen.quest_at(lv, slot, qid)
 		return {"at": _ground(lv, den)} if den != Vector3.INF else {"at": {}, "why": "away"}
+	if qid.begins_with(WordGiven.QUEST):
+		var kept := WordGiven.quest_at(lv, qid, int(e.get("settlement_id", 0)))
+		return {"at": _ground(lv, kept)} if kept != Vector3.INF else {}
 	if qid.begins_with(HamletBook.QUEST):
 		return ValleyHamlets.quest_at(lv, slot, qid)
 	if qid.begins_with(WATCH_PROMISE):

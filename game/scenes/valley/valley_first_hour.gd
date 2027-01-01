@@ -558,6 +558,8 @@ func goal() -> String:
 	var life := ValleyLife.of(host)
 	var tlife: Object = life.provider("townlife") if life != null else null
 	var g := ValleyStories.due_goal(host)                              # somebody stands there and waits (cloud MQ)
+	if g == "":
+		g = WordGiven.goal(host)                                        # the cart he walks beside (cloud W)
 	if g == "" and tlife != null:
 		g = TownDuty.goal(tlife, host)                                  # the work he has just been given (cloud PR)
 	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation

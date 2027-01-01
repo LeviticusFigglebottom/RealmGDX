@@ -1,0 +1,38 @@
+{
+  "doc": "Cloud W: what he has promised or ordered in trade, as the journal and the goal line say it (game/quests/word_given.gd). {sum} money in words, {place} the town, {day} the last day, {piece} what was ordered, {smith} who makes it, {to} where the cart is bound.",
+  "schema": "realm-word-given/1",
+  "owed": {
+    "point": "counting_house",
+    "title": "Owed to the counting house",
+    "who": "the counting house in {place}",
+    "if_late": "Somebody comes for it, and it may end as a fine on your name.",
+    "aim": "Bring {sum} to the counting house in {place} by {day}.",
+    "why": "You borrowed it there. The interest runs daily, and after {day} somebody comes for it.",
+    "kept": "Paid back. They will lend to you again.",
+    "broken": "The day has gone by. The counting house in {place} sends somebody."
+  },
+  "order": {
+    "title": "Ordered from {smith}",
+    "who": "{smith}",
+    "if_late": "",
+    "aim": "Fetch your {piece} from {smith} at the forge. It is ready {when}.",
+    "aim_ready": "Fetch your {piece} from {smith} at the forge. It is ready.",
+    "why": "You ordered it and paid a part. {sum} more when you fetch it. It waits for you.",
+    "kept": "You have it."
+  },
+  "wish": {
+    "title": "Worth saving for",
+    "who": "",
+    "if_late": "",
+    "aim": "Save for {a}: {left} are wanting. It hangs at {house} in {town}.",
+    "aim_ready": "Buy {a} at {house} in {town}: you have the {sum}.",
+    "why": "You set your heart on it, and it is made nowhere else round about.",
+    "kept": "It is yours.",
+    "left": "You think no more of it."
+  },
+  "escort": {
+    "aim": "Stay beside the cart until it is past the bad stretch, on its way to {to}.",
+    "aim_on": "Stay beside the cart until it is past the bad stretch."
+  },
+  "when": ["today", "tomorrow", "in {days}"]
+}
