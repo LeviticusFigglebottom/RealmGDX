@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 5 to come, 21:57 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 4 to come, 21:58 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_border_walk_4 | PASS | 0 | 279 | 0 | 1 |
 | test_config_live_look_knobs | PASS | 0 | 1009 | 0 | 0 |
 | test_config_live_wave10_culture_biomes_world | PASS | 0 | 55 | 0 | 1 |
+| test_config_live_wave8a_magic_history | PASS | 0 | 71 | 0 | 1 |
 | test_config_live_wave8b_world_rules | PASS | 0 | 59 | 0 | 1 |
 | test_config_live_wave9_society_factions | PASS | 0 | 56 | 0 | 1 |
 | test_config_live_world | PASS | 0 | 69 | 0 | 0 |
@@ -69,6 +70,10 @@ SUMMARY PASS
 ```
 
 **test_config_live_wave10_culture_biomes_world** (rc=0, 55 s)
+```
+```
+
+**test_config_live_wave8a_magic_history** (rc=0, 71 s)
 ```
 ```
 
