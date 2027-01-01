@@ -8,6 +8,15 @@ Not asked for: the queue is empty, and STATUS_Z (section 5) says that 2b's tip h
 **Taken by GT10, 16:45 UTC: probe_reach -- --seed=11 --place=town, probe_reach -- --seed=23 --place=town, probe_reach -- --seed=42 --place=town, probe_reach -- --seed=77 --place=town, probe_reach -- --seed=4242 --place=town.** What is not named here is free.
 **Taken by GT10, 16:45 UTC: test_evening_by_mouse, test_bed_at_the_bar, test_compass_goal, test_orientation_live, test_followups, test_z_first_hour, test_sk_house_burns, test_db_bosses_e2e, test_foe_ford, test_trade_window, test_stall_window, test_map_country, test_mouse_business, test_n_evening_e2e, test_killing_in_the_hall, test_town_services_gate.** What is not named here is free.
 
+STATUS_Z asks whether PERF's cure stays in 2b. What I saw of it on PERF's own commit 24006903 (the run on this tip is below when it is through):
+**test_leaving_early, its first run on Linux: LE3 and LE6 red, the other five rows green.**
+- **Measured (LE3, the pool full):** exit code 134 in both of the suite's tries. `child=pool` alone, by hand: aborted once, still standing after 60 s twice and after 45 s once (the main thread at a full core). In the run that aborted it says `WORKERS_END waited 3201 ms, not all came`.
+- **My reading, not proved:** four cores give the pool one low-priority thread (workers_end.gd: 30 % of the threads, at least one). The test's 40 low tasks of 40 to 99 ms each are then about 2.8 s of work one after another, and the one that waits for another comes on top: more than LONGEST_MS, 3000. So not all come; in a test `may_end` is false, so the program goes the engine's own way out with work still in the queue, and that way aborts or hangs, as the head of workers_end.gd says it may. In the game itself `may_end` is true and the program ends itself at that point.
+- **So for a player with few cores:** what the net could not wait out in 3 s is cut off, not waited for. Whether that is well for what else is in work (the save row, LE5, is green) is the lane's to say.
+- LE6: the slowest was gone after 10745 ms, the limit is ten seconds; by the clock, with another game beside it.
+
+The probe_reach rows are walks, no verdict: their lines are printed whole below.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | c8fdc7b2 | pass | 148 | 3.7 | 0 |
