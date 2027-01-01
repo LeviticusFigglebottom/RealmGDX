@@ -82,6 +82,7 @@ var sd := 1
 var wealth := 1
 var rooms := 0                       # the journey's rooms (RoomsSwitch): 0 as they were
 var sold := false                    # one the player may buy (OwnRoom): as its builder drew it
+var own_things: Array = []            # where its people's own things stand (HomeSpots), found before the rest is set out
 var cleared := false                 # its rooms bring their own pieces (HouseFill)
 var pieces: RoomPieces = null        # which voxels are one piece of furniture (RoomFit, the rooms' audit); null: nobody asks
 var w := 0
@@ -149,6 +150,10 @@ static func grow_form(f: CultureForms, t: StringName, lot: Vector3i, seed_v: int
 		var fire_now := _fire_piece(f.pieces)            # (the fitting may have moved the hearth: its smoke goes with it)
 		if fire.x > -9999 and fire_now.x > -9999 and f.hearth.x >= 0:
 			f.hearth += Vector3i(fire_now.x - fire.x, 0, fire_now.z - fire.z)
+	if int(ctx.get("spots", 0)) > 0 and not f.sold and not f.door.is_empty() and HouseFill.one_floor(String(t)):      # its people's own things first, what every house has round them
+		var first := {"front_door": [int(f.door[0]), int(f.door[1]) + Y0, int(f.door[2])], "uses": f.uses, "off": HouseFill.ring_of(String(t), f)}
+		HomeSpots.mark(f.vol, first, f.pal)
+		f.own_things = first.get("spots", [])
 	var filled_with: Array = HouseFill.fill(f, String(t), String(ctx.get("use", "home")), f.sold) if f.rooms >= RoomsSwitch.LIVED_IN else []      # a house for sale is bare: its buyer furnishes it
 	if f.smoke.x < 0 and f.hearth.x >= 0:
 		f._smoke_hole(f.hearth.x, f.hearth.z)
@@ -181,6 +186,8 @@ static func grow_form(f: CultureForms, t: StringName, lot: Vector3i, seed_v: int
 	if not f.board.is_empty():
 		meta["sign"] = [int(f.board[0]), int(f.board[1]) + gy, int(f.board[2])]
 	if int(ctx.get("spots", 0)) > 0 and not f.sold:
+		if not f.own_things.is_empty():
+			meta["spots"] = f.own_things
 		HomeSpots.mark(f.vol, meta, f.pal)
 	if int(ctx.get("grain", 0)) > 0:
 		WallGrain.work(f.vol, f.pal)

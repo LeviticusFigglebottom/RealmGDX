@@ -173,6 +173,17 @@ static func _stamp(vol: VoxelVolume, spots: Array) -> void:
 		vol.fill_box(Vector3i(int(s[1]) - half.x, int(s[2]), int(s[3]) - half.y), Vector3i(int(s[1]) + half.x - 1, int(s[2]) + 20, int(s[3]) + half.y - 1), 5)
 
 
+static func _free_at(vol: VoxelVolume, s: Array) -> bool:
+	var size: Vector2i = Spots.SLOTS[String(s[0])]
+	var half := (size if int(s[5]) != 0 else Vector2i(size.y, size.x)) / 2
+	for z in range(int(s[3]) - half.y, int(s[3]) + half.y):
+		for x in range(int(s[1]) - half.x, int(s[1]) + half.x):
+			for y in range(int(s[2]), int(s[2]) + 26, 2):
+				if vol.get_voxel(x, y, z) != 0:
+					return false
+	return true
+
+
 func _grow(d: RegionDesign, part: int, of: int, every: bool) -> void:
 	var rows := {}
 	for st: Dictionary in d.sites:
@@ -205,8 +216,9 @@ func _grow(d: RegionDesign, part: int, of: int, every: bool) -> void:
 		var g := craft.grow_structure(String(p2["type"]), int(p2["seed"]), ctx)
 		ms += (Time.get_ticks_msec() - t1) - (t1 - t0)
 		n += 1
-		if (a["vol"] as VoxelVolume).get_data() != (g["vol"] as VoxelVolume).get_data():
-			bad.append("%s: another house" % keys[i])
+		for s0: Array in (g["meta"] as Dictionary).get("spots", []):      # what was set out afterwards keeps off it
+			if not _free_at(g["vol"], s0):
+				bad.append("%s: a piece stands where the %s goes" % [keys[i], s0[0]])
 		var spots: Array = (g["meta"] as Dictionary).get("spots", [])
 		for s: Array in spots:
 			has[String(s[0])] += 1
@@ -214,17 +226,20 @@ func _grow(d: RegionDesign, part: int, of: int, every: bool) -> void:
 			bare.append("%s %s" % [keys[i], spots.map(func(s2: Array) -> String: return String(s2[0]))])
 		var before := HouseRoom.measure(a["vol"], a["meta"], solid)
 		_stamp(g["vol"], spots)
+		var was := before.duplicate()
+		if not before.is_empty() and spots.any(func(s3: Array) -> bool: return s3[0] == "work"):      # (a home with a work place keeps two and a half metres, as the floors upstairs do)
+			before["clear"] = mini(int(before["clear"]), Spots.TIGHT + Fill.HAIR)
 		var w: Array = Fill.worse(before, HouseRoom.measure(g["vol"], g["meta"], solid))
 		if not w.is_empty():
 			bad.append("%s: %s" % [keys[i], w])
-		if not planted and not before.is_empty() and int(before.get("clear", 0)) >= 48:
+		if not planted and not was.is_empty() and int(was.get("clear", 0)) >= 48:
 			planted = true
 			var fd: Array = a["meta"]["front_door"] if (a["meta"] as Dictionary).has("front_door") else []
 			if fd.size() > 2:
 				_stamp(a["vol"], [["work", int(fd[0]), int(fd[1]), int(fd[2]) - 12, 0, 1]])
-				_ok("HR8", not Fill.worse(before, HouseRoom.measure(a["vol"], a["meta"], solid)).is_empty(), "PLANTED: a bench in the doorway is seen")
+				_ok("HR8", not Fill.worse(was, HouseRoom.measure(a["vol"], a["meta"], solid)).is_empty(), "PLANTED: a bench in the doorway is seen")
 	_ok("HR8", bad.is_empty() and n > 0, "%d kinds of home: nobody's way is worse for it" % n, str(bad))
-	_ok("HR8", has["work"] * 10 >= n * 7 and has["odd"] * 10 >= n * 9, "room for the work place in %d, the odd thing in %d, the kin's in %d of %d; %d ms a house" % [has["work"], has["odd"], has["kin"], n, ms / maxi(n, 1)], str(bare))
+	_ok("HR8", has["work"] * 10 >= n * 9 and has["odd"] * 10 >= n * 9, "room for the work place in %d, the odd thing in %d, the kin's in %d of %d; %d ms a house" % [has["work"], has["odd"], has["kin"], n, ms / maxi(n, 1)], str(bare))
 
 
 func _run() -> void:

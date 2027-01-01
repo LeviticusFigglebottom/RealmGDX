@@ -24,7 +24,9 @@ const FOOT := 5                  # cells of floor before the first tread and aft
 const HEADWAY := 39              # over a tread: his height, the lift of his next step, and two treads more, since his shoulders are still over the last ones
 const TREAD := 4                 # up and on: the cottages' stairs (CottageGrammar)
 const MOST := 16
+const RING := 26                 # the logs round the fire, and a voxel
 
+const HomeSpots := preload("res://world/grammar/home_spots.gd")
 const _Theme := preload("res://themes/theme_data.gd")
 ## Along the wall, off the wall, up: voxels. `free`: it stands in the room and not against a wall, with room on all sides.
 const SIZES := {
@@ -85,6 +87,17 @@ static func tell(site: Dictionary, type: String, role: String) -> void:
 ## Whether the builder leaves `kind`'s own few pieces out, because its rooms bring theirs.
 static func clears(kind: String) -> bool:
 	return bool((rows().get(kind, {}) as Dictionary).get("clear", false))
+
+
+## A house whose rooms need no way up of this table's: its people's things (HomeSpots) take their places before the rest.
+static func one_floor(kind: String) -> bool:
+	return takes(kind) and ((rows()[kind] as Dictionary).get("floors", []) as Array).is_empty()
+
+
+## The floor the logs round the fire will take (_ring), [] where there are none: [x, z, along x, along z].
+static func ring_of(kind: String, form: CultureForms) -> Array:
+	var on := bool((rows().get(kind, {}) as Dictionary).get("ring", false)) and form.hearth.x >= 0
+	return [form.hearth.x - RING, form.hearth.z - RING, 2 * RING + 1, 2 * RING + 1] if on else []
 
 
 ## Sets the pieces out in the grown form, and the ways up where it has floors nobody came to. Returns what it set: [[piece, x, z, y, room]], voxels.
@@ -552,6 +565,8 @@ func _read(from: Vector3i, only: bool) -> bool:
 			place[i] = 1 if at[i] == level and sky[i] != level and low[i] == 0 else 0
 			if stand[i] == 0 and f.filled(x2 * E, level + 6, z2 * E) and f.filled(x2 * E, level + 9, z2 * E):
 				wall[i] = 1 if f.filled(x2 * E, level + 22, z2 * E) else 2      # 2: a window in it, or a low one
+	if not only:
+		_give_way()
 	_walk = _sums(stand)
 	# what stays free
 	if only:
@@ -596,6 +611,22 @@ func _read(from: Vector3i, only: bool) -> bool:
 			if got[gx + nx * gz] == 1:
 				_must.append(Vector2i(gx, gz))
 	return true
+
+
+## The floor of its people's own things is taken, for whoever walks and for whatever else is set out; before each one stays free.
+func _give_way() -> void:
+	for s: Array in f.own_things:
+		var size: Vector2i = HomeSpots.SLOTS[String(s[0])]
+		var way := Vector2i(int(s[4]), int(s[5]))
+		var half := (size if way.y != 0 else Vector2i(size.y, size.x)) / 2
+		var mid := Vector2i(int(s[1]), int(s[3]))
+		for z in range((mid.y - half.y) / E, (mid.y + half.y) / E + 1):
+			for x in range((mid.x - half.x) / E, (mid.x + half.x) / E + 1):
+				if x >= 0 and z >= 0 and x < nx and z < nz:
+					stand[x + nx * z] = 0
+					place[x + nx * z] = 0
+					roofed[x + nx * z] = 0
+		_keep((mid + way * (size.y / 2 + 10)) / E, USE)
 
 
 ## Round an open court one walks under the roof, where one can: a thing may not close that way because the court is open too.

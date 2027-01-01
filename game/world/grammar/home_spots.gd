@@ -15,6 +15,7 @@ const FRONT := 10                  # so far out from a spot somebody can stand
 const ASIDE := 13                   # a shoulder and a hand between two who stand
 const LOST := 24                   # places a spot may cost beside those it stands on itself: a corner behind it
 const CLEAR := 48                  # three metres: the open floor a room keeps, or as much as it had
+const TIGHT := 40                  # two and a half
 const MOST := 14                   # spots tried for a slot
 
 
@@ -31,17 +32,26 @@ func _mark(v: VoxelVolume, meta: Dictionary, pal: VoxelPalette) -> void:
 	stand = _reach()
 	if stand.count(1) < SMALL:
 		return                                 # a gate with a yard behind it
+	if meta.has("spots"):                          # found before the house was furnished: only who stands where is still open
+		_who_stands(meta["spots"])
+		return
 	var open := mini(_clear(), CLEAR)
 	var taken: Array[Rect2i] = []
 	for u: Array in meta.get("uses", []):       # where somebody stands to the fire, the bed, the stairs
 		for t: Array in u[1]:
 			taken.append(Rect2i(int(t[0]) - BODY, int(t[1]) - BODY, 2 * BODY + 1, 2 * BODY + 1))
+	var off: Array = meta.get("off", [])
+	if off.size() == 4:
+		taken.append(Rect2i(int(off[0]), int(off[1]), int(off[2]), int(off[3])))
 	for l: Array in meta.get("looks", []):
 		if String(l[1]) == "g":
 			taken.append(Rect2i(int(l[2]) - BODY, int(l[4]) - BODY, 2 * BODY + 1, 2 * BODY + 1))
 	var out: Array = []
 	for slot: String in ORDER:
 		var row := _spot(SLOTS[slot], taken, open)
+		if row.is_empty() and slot == "work" and open > TIGHT:      # where somebody works at home the room is smaller for it, as upstairs (HouseFill)
+			open = TIGHT
+			row = _spot(SLOTS[slot], taken, open)
 		if row.is_empty():
 			continue
 		var r: Rect2i = row[0]
@@ -51,13 +61,24 @@ func _mark(v: VoxelVolume, meta: Dictionary, pal: VoxelPalette) -> void:
 		var mid := r.get_center()
 		taken.append(Rect2i(mid + way * (r.size.x + r.size.y) / 4 - Vector2i(BODY, BODY), Vector2i(2 * BODY + 1, 2 * BODY + 1)))      # and nothing before its front
 		out.append([slot, mid.x, level[mid.x + sz.x * mid.y], mid.y, way.x, way.y])
-	var by: Array[Vector2i] = []
-	for row2: Array in out:
-		var b := _beside(Vector2i(int(row2[1]), int(row2[3])), Vector2i(int(row2[4]), int(row2[5])), SLOTS[String(row2[0])], by)
-		by.append(b)
-		row2.append_array([b.x, b.y])
+	_who_stands(out)
 	if not out.is_empty():
 		meta["spots"] = out
+
+
+func _who_stands(rows: Array) -> void:
+	for row0: Array in rows:                       # (nobody stands in a thing of another's)
+		row0.resize(6)
+		var size: Vector2i = SLOTS[String(row0[0])]
+		var half := (size if int(row0[5]) != 0 else Vector2i(size.y, size.x)) / 2 + Vector2i(BODY - 1, BODY - 1)
+		for z in range(maxi(int(row0[3]) - half.y, 0), mini(int(row0[3]) + half.y, sz.z)):
+			for x in range(maxi(int(row0[1]) - half.x, 0), mini(int(row0[1]) + half.x, sz.x)):
+				stand[x + sz.x * z] = 0
+	var by: Array[Vector2i] = []
+	for row: Array in rows:
+		var b := _beside(Vector2i(int(row[1]), int(row[3])), Vector2i(int(row[4]), int(row[5])), SLOTS[String(row[0])], by)
+		by.append(b)
+		row.append_array([b.x, b.y])
 
 
 ## The reached place nearest to the thing at `mid` that leaves the floor before it free, and the places of the others.

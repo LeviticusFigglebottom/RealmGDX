@@ -89,6 +89,15 @@ func _home(drive: RefCounted, hv: HomeVisits, h: Dictionary) -> void:
 	var things := hv.things.things_of(bid)
 	_ok("RL1", things.size() >= 2, "%s, a %s, %s: %s" % [bid, r["trade"], r["kin"], things.values().map(func(t: Dictionary) -> String: return t["name"])], r["odd"])
 	var who := String((r["keeper"] as Dictionary)["name"]).replace("~", "").replace("  ", " ")
+	var crowd := SettlementTalk.crowd_of(v)
+	for tw: SettlementCrowd.Town in crowd.towns:
+		for ri in (tw.cast["residents"] as Array).size():
+			if String(tw.cast["residents"][ri]["id"]) == String((r["keeper"] as Dictionary)["id"]) and not tw.ctx.is_empty():
+				var st := {}
+				for k: String in tw.day:
+					if not (tw.day[k] is Dictionary and (tw.day[k] as Dictionary).is_empty()) and str(tw.day[k]) not in ["false", "[]"]:
+						st[k] = str(tw.day[k]).left(60)
+				print("     their day: %s; the town's: %s; village %s" % [CityDay.hours_of_day(tw.cast["residents"][ri], ri, tw.ctx, tw.day).map(func(x: Array) -> String: return String(x[0])), st, tw.ctx.has("village")])
 	# by day, when the head of the house is in
 	for _i in 30:
 		if hv._keeper_in(v, {"rec": h["rec"], "b": b}, r):
