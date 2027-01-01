@@ -275,7 +275,7 @@ func _run() -> void:
 	u.check(not (behind[1] as Array).is_empty(), "KL1 planted: the keeper first everywhere, and a piece before them is lost", behind)
 	u.check(not (kept[1] as Array).is_empty() and (kept[1] as Array).all(func(t: String) -> bool: return not (w[1] as Array).has(t)), "KL1 planted: the keeper before the thing beside them that he looks at, at places that are right without it", kept[1])
 	print("    planted, the keeper takes %d places: %s" % [(kept[1] as Array).size(), kept[1]])
-	_two()
+	await _two()
 	KeyChoice.planted_elbow = true
 	var near := _pair()
 	KeyChoice.planted_elbow = false
@@ -315,10 +315,18 @@ func _pair() -> int:
 	return bad
 
 
+## Two of the village who stand and can be spoken with. By the hour somebody is always on the way: it is asked again until two stand
+## (the row took the first two of that instant, and once there was one).
 func _two() -> void:
-	var out := (ValleyTalk.of(lv).call(&"_residents") as ValleyResidents).agents.filter(func(a: ValleyResidents.Agent) -> bool: return a.phase == ValleyResidents.PH_AT and a.activity != "stall_front")
-	var there: Array = ValleyTalk.of(lv).call(&"_candidates").map(func(c: Dictionary) -> String: return String(c["key"]))
-	out = out.filter(func(a: ValleyResidents.Agent) -> bool: return there.has(a.key))
+	var out: Array = []
+	for _i in 900:
+		out = (ValleyTalk.of(lv).call(&"_residents") as ValleyResidents).agents.filter(func(a: ValleyResidents.Agent) -> bool: return a.phase == ValleyResidents.PH_AT and a.activity != "stall_front")
+		var there: Array = ValleyTalk.of(lv).call(&"_candidates").map(func(c: Dictionary) -> String: return String(c["key"]))
+		out = out.filter(func(a: ValleyResidents.Agent) -> bool: return there.has(a.key))
+		if out.size() >= 2:
+			break
+		await physics_frame
+	u.check(out.size() >= 2, "KL2 two of the village stand where they can be spoken with", out.size())
 	_a = out[0]
 	_b = out[1]
 	var g := Vector3(0.0, 0.0, 30.0)

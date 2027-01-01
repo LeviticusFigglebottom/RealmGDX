@@ -430,7 +430,8 @@ func meet(system: String, who := "") -> void:
 
 
 ## The person the followed quest leads to goes before anyone beside them: "Spar with Ser Aldric" is what the card asks,
-## so the key does not offer his neighbour. {} when nobody is asked for, or they are out of reach or behind him.
+## so the key does not offer his neighbour. {} when nobody is asked for, or they are out of reach or behind him, or he looks straight
+## at a thing and past them (the bed at the bar's end could not be asked for while Marta stood by it and the goal spoke of her).
 func _who_the_goal_asks_for(rule: InteractPick, cands: Array, pos: Vector3, fwd: Vector3) -> Dictionary:
 	if host == null or cands.size() < 2:                # nobody to go before
 		return {}
@@ -441,7 +442,16 @@ func _who_the_goal_asks_for(rule: InteractPick, cands: Array, pos: Vector3, fwd:
 	var theirs := cands.filter(func(c: Dictionary) -> bool:
 		var p: Vector3 = c["pos"]
 		return Vector2(p.x - at.x, p.z - at.z).length() < 0.5)
-	return rule.pick(theirs, pos, fwd) if not InteractPick.choose(theirs, pos, fwd).is_empty() else {}
+	var she := InteractPick.choose(theirs, pos, fwd)
+	if she.is_empty():
+		return {}
+	var seen := InteractPick.choose(cands, pos, fwd)
+	if bool(seen.get("fixed", false)) and float(seen["angle_deg"]) <= InteractPick.LOOK_DEG and float(she["angle_deg"]) > InteractPick.LOOK_DEG and not planted_goal_over_look:
+		return {}                                  # he looks straight at a thing beside them: that is what he wants
+	return rule.pick(theirs, pos, fwd)
+
+
+static var planted_goal_over_look := false        # tests only: as it was, whoever the goal names has the key wherever he looks
 
 
 ## He has stopped: whoever he stands before answers, paced or not. The pacing keeps people quiet whom he walks past; one he
