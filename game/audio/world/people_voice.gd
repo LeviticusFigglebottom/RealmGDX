@@ -1164,12 +1164,24 @@ func _fade_loops(dt: float) -> void:
 		if float(l["lin"]) <= 0.0001 and not same:
 			p.stop()
 			l["cue"] = ""
-			if String(l["want"]) != "" and _streams.has(String(l["want"])):
+			if String(l["want"]) != "" and _streams.has(String(l["want"])) and not (_is_murmur(String(l["want"])) and _murmurs_on() >= 2):      # (at an inn's threshold the street's two go out first, then the room comes)
 				l["cue"] = l["want"]
 				p.stream = _streams[String(l["cue"])]
 				if p.is_inside_tree():
 					p.play(_u("from") * p.stream.get_length() * 0.9)      # a round thing may begin anywhere
 		p.volume_db = linear_to_db(maxf(float(l["lin"]) * (float(l["near"]) if murmur else 1.0), 0.0001))
+
+
+static func _is_murmur(cue: String) -> bool:
+	return (cue.begins_with("pe_murmur") or cue.begins_with("pe_crowd")) and cue != "pe_crowd_battle"
+
+
+## Murmurs that sound now, the room's too.
+func _murmurs_on() -> int:
+	var n := 0
+	for l: Dictionary in _loops:
+		n += int(_is_murmur(String(l["cue"])))
+	return n
 
 
 # ------------------------------------------------------------------ bells

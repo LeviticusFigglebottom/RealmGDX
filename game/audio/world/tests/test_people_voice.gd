@@ -630,9 +630,25 @@ func _crowds() -> void:
 	f.pos = Vector3(16, 0, 4)
 	_go(0.05)
 	_check(in_it == 1.0 and float(pv._loops[1]["near"]) == 0.0, "twelve metres from its guests it is gone at once, not when it has faded")
+	# At the threshold: two murmur in the street, and he steps in to the guests. Never three at once.
 	f.pos = Vector3.ZERO
 	f.place = SoundFacts.OPEN
+	_street([[2.0, 3], [7.5, 3]])
+	_go(8.0)
+	var two := pv._murmurs_on()
+	f.place = SoundFacts.INSIDE
+	_street([])
+	var most := 0
+	var came := INF
+	for i in 160:
+		_go(0.05)
+		most = maxi(most, pv._murmurs_on())
+		if String(pv._loops[1]["cue"]) == "pe_crowd_inn":
+			came = minf(came, i * 0.05)
+	_check(two == 2 and most == 2 and came < 6.0, "at an inn's threshold never three murmurs at once (street %d, most %d), the room's comes after %.1f s" % [two, most, came])
+	f.place = SoundFacts.OPEN
 	pv.ears.inn = {}
+	_go(6.0)
 	pv.ears.battle = {"pos": Vector3(30, 0, 0), "n": 25, "culture": "imperial"}
 	_go(8.0)
 	_check(String(pv._loops[1]["cue"]) == "pe_crowd_battle" and pv.said.any(func(r: Dictionary) -> bool: return r["cls"] == &"clash"), "a battle, and single blows in it")
