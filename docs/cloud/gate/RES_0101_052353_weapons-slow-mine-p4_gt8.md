@@ -1,4 +1,4 @@
-# Result 0101_052353_weapons-slow-mine-p4_gt8 (FINAL, 05:56 UTC, by GT8)
+# Result 0101_052353_weapons-slow-mine-p4_gt8 (FINAL, 05:58 UTC, by GT8)
 - branch: claude/prod-weapons-slow-mine@d15f401f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -58,4 +58,6 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
 ```
 
 **Taken by GT8, 05:45 UTC: probe_gear_slow_ride.** What is not named here is free.
+
+**On d15f401f nothing leaves him in long frames: every row says "off 0.0 cm"**, riding, striking from the saddle, riding on, getting off and running; the shield stands 23.9 cm behind his trunk in all of the last ones. The `[FAIL]` before each line is the probe's way to print, its exit code is 0. Newer: 0101_055735 (mine2) and 0101_055731 (older2).
 
