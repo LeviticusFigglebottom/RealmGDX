@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt8 (part, 2 to come, 22:20 UTC, by GT8)
+# Result 0101_idle_sk-after-sweep_gt8 (part, 1 to come, 22:42 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -55,6 +55,7 @@
 | test_we_places_journey | **FAIL** | 1 | 293 | 0 | 1 |
 | test_wild_encounters_journey | PASS | 0 | 368 | 0 | 1 |
 | test_wild_evenings_journey | **FAIL** | 1 | 1098 | 0 | 1 |
+| test_wild_evenings_journey_3 | PASS | 0 | 1345 | 0 | 0 |
 | test_wild_evenings_journey_probe | **FAIL** | 1 | 295 | 0 | 1 |
 
 **test_border_walk_2** (rc=0, 293 s)
@@ -567,6 +568,13 @@ WILD JOURNEY: 22/22 passed
 PASS EJ6 old_empire: no SCRIPT ERROR  [[]]
 FAIL EJ2 dark_age: the prompt names them, E opens the card with its words and answers  [[]; prompt '[@interact] Speak with the woman carrying fire']
 test_wild_evenings_journey (old_empire,dark_age, seed 11): 13/14 passed
+```
+
+**test_wild_evenings_journey_3** (rc=0, 1345 s)
+```
+PASS EJ6 frontier_colonies: no SCRIPT ERROR  [[]]
+PASS EJ6 daggerfall_classic: no SCRIPT ERROR  [[]]
+test_wild_evenings_journey (frontier_colonies,daggerfall_classic, seed 11): 20/20 passed
 ```
 
 **test_wild_evenings_journey_probe** (rc=1, 295 s)
