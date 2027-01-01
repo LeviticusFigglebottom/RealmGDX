@@ -1,10 +1,11 @@
-# Result 0101_062438_quests-zn_gt8 (part, 8 to come, 06:40 UTC, by GT8)
+# Result 0101_062438_quests-zn_gt8 (part, 7 to come, 06:41 UTC, by GT8)
 - branch: claude/prod-quests-p4@bd5ad0cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_every_script_loads | **FAIL** | 1 | 160 | 2 | 0 |
 | test_orientation_line | PASS | 0 | 55 | 0 | 0 |
+| test_orientation_never_sticks | PASS | 0 | 50 | 0 | 0 |
 
 **test_every_script_loads** (rc=1, 160 s)
 ```
@@ -14,6 +15,10 @@ FAIL ES0 4028 scripts load  [res://tests/ui/test_task_card_live.gd, res://tests/
 ```
 
 **test_orientation_line** (rc=0, 55 s)
+```
+```
+
+**test_orientation_never_sticks** (rc=0, 50 s)
 ```
 ```
 
