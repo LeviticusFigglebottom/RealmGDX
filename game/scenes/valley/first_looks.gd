@@ -294,7 +294,7 @@ func _make_far_houses() -> Node:
 	RegionPager.pend_mesh(mi, [[RegionSites.far_page([{"arrays": tri}], PackedInt32Array([0])), mats[0]]], null)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	out.add_child(mi)
-	out.add_child(RegionPager.site_smoke_node([Vector3.ZERO] as Array[Vector3], mats[1], "Smoke"))
+	out.add_child(RegionPager.site_smoke_node([Vector3.ZERO] as Array[Vector3], mats[1], "Smoke"))      # l10n: ok (a node's name)
 	return out
 
 

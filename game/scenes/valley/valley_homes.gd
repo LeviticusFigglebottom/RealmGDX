@@ -574,7 +574,7 @@ func buy(slot: int, bid: int) -> Dictionary:
 
 
 ## Cloud X (OWN_LIFE.md): the house was his before the journey began (ValleyOwnLife). Nothing is paid and nothing is told.
-func give(slot: int, bid: int) -> bool:
+func hand_down(slot: int, bid: int) -> bool:
 	var book := deeds_book()
 	if book == null or house_by_bid(bid).is_empty() or is_ruin_for_nobody(bid) or not book.hold_from_before(slot, bid):
 		return false
