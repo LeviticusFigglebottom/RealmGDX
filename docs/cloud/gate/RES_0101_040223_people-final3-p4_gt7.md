@@ -1,7 +1,7 @@
 # RES 0101_040223_people-final3-p4_gt7
-- **in work, 6 to go**, GT7, 2027-01-01 04:44 UTC. claude/prod-people-p4-join bcfec17e2. **Taken by GT7, 04:06 UTC: test_fallen_ruler_told, test_first_evening_hall, test_followups, test_life_regard, test_orientation_live, test_talk_after_a_farewell, test_talk_face_valley, test_talk_scenes, test_town_pride_journey, test_trade_and_talk_small.** What is not named here is not mine.
+- **in work, 5 to go**, GT7, 2027-01-01 04:46 UTC. claude/prod-people-p4-join bcfec17e2. **Taken by GT7, 04:06 UTC: test_fallen_ruler_told, test_first_evening_hall, test_followups, test_life_regard, test_orientation_live, test_talk_after_a_farewell, test_talk_face_valley, test_talk_scenes, test_town_pride_journey, test_trade_and_talk_small.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **2 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 **test_fallen_ruler_told FR04, red on bcfec17e2 as on c21eafd45, green on plain fab4e31a8: three of four people who have news cannot be asked for it.** The row is [people with news, of them those with the question on a page] = [4, 1]. The test opens "I have some questions.", turns "more" up to four times and passes the row's other first answer, and still `topic:rumours` stands with one of four. `DialogueService.has_news` says yes for all four. So either the page rule (TalkMenu) drops or hides the row for the other three, or has_news counts what the host does not offer. Seen by the player as: the town has news and nobody can be asked.
 **test_first_evening_hall stops on the stair: a talk opens by itself while he climbs to bed.** He has the key (EH5), goes up at 18:07, and at the stair (-28.2, 4.6, -22.1) "dialogue,talk" is open; the goal goes empty and the line stands at "crag", so it is Ser Aldric who has spoken to him, unasked, in passing. On the quests branch alone (6c6337701 and before) the suite is green, so it comes with the join. For a player: on his way to bed he is stopped in the middle of the stair.
@@ -12,6 +12,16 @@
     - TEST fallen_ruler_told FAIL (8 checks, 1 failed)
 - `test_first_evening_hall` rc 1, 213 s, 0 SCRIPT ERROR, peak 5373 MB, 1 beside at start
     - FAIL STOP the driver waits for: the stair's head -- ["", "dialogue,talk", "", (-28.24094, 4.588006, -22.12568), "crag"]
+- `test_life_regard` rc 9, 1637 s, 0 SCRIPT ERROR, peak 5296 MB, 1 beside at start
+    - FAIL RG1 a stranger is greeted as strangers are, and asked nothing  [brannoc: ]
+    - FAIL RG3 joined: the news said once, then the same resident greets one he knows; nothing asked in the first hour  [news: Look all you like. I've stopped watching your hands. | brannoc: Twice in one day.]
+    - FAIL RG3b the realm's bread is real, one a day  [12 12 12, ]
+    - FAIL RG7 a guard asks the Warden for a shift; a no costs his good opinion  [: Straight answer, then: all quiet, two men short, no one hurt. | 0 -> 0]
+    - FAIL RG8 a promise to the watch: in the journal, broken by two idle nights, whole again after F9, kept by a shift  [, then  (0 -> 0), after F9 false, then  (0)]
+    - FAIL RG9 a townsman asks the Elder for a motion; his yes puts it before the council; two asks a day at most  [: Have you a pair of hands and an hour? I'm short of both. | motions 0 -> 0 | asks 0]
+    - FAIL RG10 a fall is told once and heard in the talk, its door shuts; the way back is told once  [told 1 and 2; room 7; news: You'll notice I'm watching your hands again. Habit. | brannoc:  | hall: The reeve finds your name, and keeps a finger on it. "Elder, it says here. It as]
+    - FAIL RG11 an Elder with a warrant out is spoken to as a wanted man, and asked nothing  [brannoc: ]
+    - FAIL RG15 planted fault: the memory passed by, and RG12 is red  [{ "known": 12, "repeats": 0, "grammar": 0 }]
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |

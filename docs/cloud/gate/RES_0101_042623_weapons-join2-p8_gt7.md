@@ -1,7 +1,7 @@
 # RES 0101_042623_weapons-join2-p8_gt7
-- **in work, 4 to go**, GT7, 2027-01-01 04:44 UTC. claude/prod-weapons-p8-join2 1a12eb20e. **Taken by GT7, 04:29 UTC: probe_home_lens, test_actor_fade_and_stick, test_hero_framing, test_tall_foe_in_hall, test_lock_choice.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2027-01-01 04:46 UTC. claude/prod-weapons-p8-join2 1a12eb20e. **Taken by GT7, 04:29 UTC: probe_home_lens, test_actor_fade_and_stick, test_hero_framing, test_tall_foe_in_hall, test_lock_choice.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **2 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **probe_home_lens is a measure, not a verdict:** it ends red on purpose and every line of it is a FAIL line; all stand below.
 In short, 4075 ticks in the cottage (home 926, by hand 3149): blind 0, wall 0, changes of view 0, own eyes 0, forward 0.0 off; between 91 and 101, bare 19 and 74, cut 0 and 2.
@@ -228,4 +228,5 @@ NOTES home by hand: 375 between at -0.4/0.1/2.7 yaw 314 R arm 0.49 of 0.41 hips 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-none yet
+| test_actor_fade_and_stick | 1a12eb20e | pass | 34 | 3.6 | 0 |
+| test_hero_framing | 1a12eb20e | pass | 2 | 0.0 | 0 |
