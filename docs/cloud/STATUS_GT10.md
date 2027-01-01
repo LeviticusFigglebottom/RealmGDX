@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 07:45 UTC (running: 0101_072044_weapons-scab2-p4_gt10 test_at_ease, 0101_072044_weapons-scab2-p4_gt10 table_gear_on_back, 0101_073156_interface-pb1-p4_gt10 test_every_script_loads; 12 suites waiting)
+Heartbeat: 2027-01-01 07:59 UTC (running: 0101_074320_perf-heap_gt10 test_launcher; 9 suites waiting)
 
 ## 31 December, session 3
 Started 2026-12-31 20:57 UTC on a new box; building the toolchain, then the lower half of the lead's 21:00 list from its end.
