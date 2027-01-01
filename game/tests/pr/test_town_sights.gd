@@ -11,6 +11,9 @@ extends SceneTree
 ##        rules a wide land passes for one of feuding lords
 ##   TS10 in the hungry land the count is one short the night he is beaten down, and three things tell him so, once each; elsewhere,
 ##        and by day, nobody counts him; nobody on the boards of the lost lives in the town
+##   TS12 for that night he owes the fire a log for three evenings: said at once and plainly, laid for money, for an hour's work by
+##        daylight, or all together; an evening let go by is told, three at most; a second fall never makes it more than three; without
+##        a copper he can always pay; through a save; elsewhere (PLANTED: the same fall in a land that is not hungry) nothing is owed
 ##   TS11 the old teacher's errand has the words of the land
 ##   TS08 PLANTED: a plain crown has no kit, an unknown fact is not said, a stake on the watch's round is found
 ##   godot --headless --path game --script res://tests/pr/test_town_sights.gd   (exit = failures; no valley, about a minute)
@@ -100,12 +103,61 @@ func _fall(u: Object, s: S, p: String) -> void:
 	l.days = 9
 	s.chronicle = was
 	if p == "dark_age":
-		u.check(met.is_empty() and not by_day and same.is_empty() and String(due.get("text", "")).contains("one short") and not String(due["text"]).contains("{") and again.is_empty() and said == ["boards", "fire_keeper"],
+		u.check(met.is_empty() and not by_day and String(same.get("text", "")).contains("three evenings running") and not String(same["text"]).contains("{") and String(due.get("text", "")).contains("one short") and not String(due["text"]).contains("{") and again.is_empty() and said == ["boards", "fire_keeper"],
 			"TS10 one short, and it was he", [met, by_day, same, due, again, said])
 	else:
 		u.check(met.is_empty() and not rec.has("fell") and due.is_empty() and said.is_empty(), "TS10 %s counts nobody" % p, [met, due, said])
-	rec.erase("fell")
-	rec.erase("fell_said")
+	for k: String in ["fell", "fell_said", "logs", "logs_day", "logs_said", "missed"]:
+		rec.erase(k)
+	_owed(u, s, p)
+
+
+func _owed(u: Object, s: S, p: String) -> void:
+	var rec := TownSights.record(s, 0)
+	var kept := rec.duplicate(true)
+	var was := s.chronicle
+	var l := Later.new()
+	l.ch = was
+	s.chronicle = l
+	TownSights.he_fell(s, 0, 22.0)
+	if p != "dark_age":
+		u.check(TownSights.owes(rec) == 0 and TownSights.fall_due(s, 0).is_empty() and TownSights.debt_choices(rec, TownSights.today(s), 100, 12.0, {}).is_empty(), "TS12 PLANTED: %s: nothing is owed" % p, [rec])
+	else:
+		var at_once := String(TownSights.fall_due(s, 0).get("text", ""))
+		var said: Array = []
+		var n := []
+		l.days = 1                                         # the first evening's log: fetched, without a copper; not by night
+		var day := TownSights.today(s)
+		var night := TownSights.lay_owed(s, 0, "owe_fetch", 0, 22.0)
+		var poor := TownSights.lay_owed(s, 0, "owe_buy", 0, 12.0)
+		var ids: Array = TownSights.debt_choices(rec, day, 100, 12.0, TownSights.args_of(s, 0)).map(func(c: Dictionary) -> Array: return [c["id"], c["cost"], c["enabled"]])
+		var fetched := TownSights.lay_owed(s, 0, "owe_fetch", 0, 12.0)
+		n.append(TownSights.owes(rec))
+		var twice := TownSights.lay_owed(s, 0, "owe_buy", 100, 12.0)
+		for d in range(2, 9):                              # and then he lets every evening go by
+			l.days = d
+			var m := TownSights.missed_due(s, 0)
+			if not m.is_empty():
+				said.append(m["text"])
+			if not TownSights.missed_due(s, 0).is_empty():
+				said.append("twice")
+		n.append(TownSights.owes(rec))
+		TownSights.he_fell(s, 0, 23.0)                     # a second fall: three again, never more
+		n.append(TownSights.owes(rec))
+		var back: Dictionary = JSON.parse_string(JSON.stringify(rec))
+		WildEncounterLog.of(s).slot(0)[TownSights.KEY] = back
+		l.days = 9
+		var all := TownSights.lay_owed(s, 0, "owe_all", 18, 12.0)
+		n.append(TownSights.owes(TownSights.record(s, 0)))
+		l.days = 12
+		var after := TownSights.missed_due(s, 0)
+		var texts: Array = [at_once, fetched.get("text", ""), fetched.get("journal", ""), all.get("text", ""), all.get("journal", "")] + said
+		u.check(at_once.contains("you owe the watch fire a log, three evenings running") and not bool(night["ok"]) and not bool(poor["ok"]) and ids == [["owe_buy", 6, true], ["owe_fetch", 0, true], ["owe_all", 18, true]]
+			and bool(fetched["ok"]) and int(fetched["cost"]) == 0 and int(fetched["minutes"]) == 60 and not bool(twice["ok"]) and n == [2, 2, 3, 0] and said.size() == 3 and not said.has("twice")
+			and bool(all["ok"]) and int(all["cost"]) == 18 and float(all["standing"]) > 0.0 and after.is_empty() and not texts.any(func(x: String) -> bool: return x == "" or x.contains("{")),
+			"TS12 a log owed for three evenings, said plainly, payable, never more", [night, poor, ids, n, texts])
+	s.chronicle = was
+	WildEncounterLog.of(s).slot(0)[TownSights.KEY] = kept
 
 
 func _go() -> void:

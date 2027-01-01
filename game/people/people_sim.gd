@@ -116,6 +116,7 @@ static func nightly(s: Object) -> void:
 	for k: Variant in s.silenced.keys():
 		if int(s.silenced[k]) > 0 and int(s.silenced[k]) <= int(s.tick) and not planted_fear_forever:
 			s.silenced.erase(k)                        # the fear has worn off
+	PeopleAmbitions.nightly(s)
 	s.forget_events()
 
 

@@ -88,6 +88,7 @@ constexpr fx kLeagueChance = FXR(6, 100);     // monthly chance a neighbour's ru
 // A feared realm is resented too: its towns rise more often (faction_decide). The soak held it at the league's fear: at 0.45-0.50 a frontier colony or a dark-age kingdom kept 0.8 of the world for
 // a century (the convergence band); at 0.40 it does not.
 constexpr fx kFearedPeace = FXR(10, 100);   // a feared realm's added monthly peace chance at fear_share (x share^2)
+constexpr i32 kOverdue = 12;                  // ... and so many times, at any time, while a realm stands two towns or more over the rule: some hold them from the first map on
 constexpr i32 kParting = 60;                  // so many times likelier a rising is while a realm at its limit has a new ruler
 constexpr fx kCallToArms = FXR(25, 100);      // monthly chance a league member joins a partner's war on the threat
 constexpr fx kSellswordProsperity = FXR(6, 10);   // a town at least this prosperous (and trading) hires swords
@@ -145,6 +146,98 @@ fx realm_tax_rate(const World& w, const Faction& f) {
         else if (w.directive_of(f.id, DIR_LOWER_TAXES)) tax = fx_mul(tax, w.P.dir_tax_lower);
     }
     return tax;
+}
+
+// The levy a province bears without a murmur: two in a hundred where people live as they always did, more where they thrive (§20.22).
+static fx tax_borne(const World& w, const Province& pv, EntityId realm) {
+    i64 n = 0; fxl sum = 0;
+    for (EntityId sid : pv.settlements) {
+        const Settlement& s = w.settlement(sid);
+        if (s.owner == realm) { sum += fxl_mul(fxl_from_int(s.population), fx_sub(s.prosperity, fx_mul(F(1, 2), s.unrest))); n += s.population; }
+    }
+    if (!n) return FX_ONE;
+    return fx_mul(F(2, 100), fx_clamp(fx_add(F(1, 2), fx_narrow(sum / n)), F(1, 2), F(3, 2)));
+}
+constexpr i64 kTaxMemory = 3LL * TICKS_PER_YEAR;       // a governor complains of the same ruler's levy again after so long
+// The turn of the year in one vast realm: a governor whose province is asked for a tenth more than it bears holds it against the ruler.
+int election_day_of(EntityId realm) { return (int)((mix64(realm ^ 0x564F544553ull) >> 16) % 360); }
+namespace {
+constexpr int kInOffice = 42;       // what it is worth to have been there last year (a noble's wits and bearing are 100 in the middle)
+constexpr int kVoteSpread = 14;     // the electors' whims
+// How the electors weigh somebody: as at a ruler's death (intent_reaction, RK_SUCCESSION).
+fx elector_score(const Person& p, RngCursor& r) {
+    fx sc = fx_from_int(p.attributes[2] + p.attributes[3]);
+    sc = fx_add(sc, fx_mul(fx_from_int(50), tr(p, T_AMBITIOUS)));
+    return fx_add(fx_add(sc, p.fame), r.bell(fx_from_int(kVoteSpread)));
+}
+} // namespace
+void elections_day(World& w, Tick t) {
+    const int today = (int)day_of_year(t);
+    for (size_t i = 0; i < w.factions.size(); ++i) {
+        const EntityId fid = w.factions[i].id;
+        if (election_day_of(fid) != today) continue;
+        const Faction& f = w.faction(fid);
+        if (!(f.flags & FF_ALIVE) || f.kind != FK_REALM || !f.leader || f.settlements.empty() || (f.government != GOV_COUNCIL && f.government != GOV_FREE_CITY)) continue;
+        const EntityId head = f.leader;
+        if (w.is_player(head) || !(w.person(head).flags & PF_ALIVE)) continue;
+        RngCursor r(w.R, fid, Stream::POL_Succession, 0xE1EC00000000ull + (u64)year_of(t));     // a key no reaction uses (they key by the reaction)
+        EntityId best = 0; fx bs = FX_MIN;
+        w.each_faction_living(fid, [&](const Person& p) {
+            if (!(p.flags & PF_ALIVE) || (p.flags & PF_OUTLAW) || p.liege != fid || p.id == head || w.is_player(p.id)) return;
+            if (!(p.office || p.role == ROLE_NOBLE || p.role == ROLE_OFFICIAL || p.role == ROLE_MERCHANT || p.role == ROLE_HEIR)) return;
+            const i64 age = w.age_years(p.birth_tick);
+            if (age < 25 || age > 75) return;
+            const fx sc = elector_score(p, r);
+            if (sc > bs) { bs = sc; best = p.id; }
+        });
+        if (!best) continue;                                              // nobody to stand: nothing to vote on
+        fx hs = fx_add(elector_score(w.person(head), r), fx_from_int(kInOffice));
+        hs = fx_add(hs, fx_mul(fx_from_int(40), fx_mul(fx_from_int(2), fx_sub(f.legitimacy, F(1, 2)))));     // a head who has lost the town's trust
+        hs = fx_add(hs, fx_mul(fx_from_int(40), court_opinion(w, f)));
+        const bool again = hs >= bs;
+        const EntityId won = again ? head : best;
+        const i64 share = std::clamp<i64>(50 + fx_round(again ? fx_sub(hs, bs) : fx_sub(bs, hs)) / 2, 51, 95);
+        const EventId ev = w.emit(EK_ELECTION, f.capital, {{fid, AR_TARGET}, {won, AR_BENEFICIARY}, {again ? best : head, AR_VICTIM}}, f.last_succession, 0, FX_ONE, again ? F(25, 100) : F(45, 100), share);
+        w.events.back().subkind = again ? 0 : 1;
+        if (again) continue;
+        Faction& g = w.faction(fid);
+        if (g.heir == won) g.heir = 0;
+        g.leader = won;
+        Person& n = w.person(won);
+        const EntityId office = n.office;
+        n.role = ROLE_RULER; n.plot = 0; n.office = 0;
+        Person& o = w.person(head);
+        o.role = ROLE_NOBLE; o.plot = 0;                                   // he stays, and is somebody of the town again
+        w.set_opinion(o, won, (i16)std::max<i32>(-1000, w.opinion(o, won) - 200));
+        ++w.faction_gen;
+        const EventId se = w.emit(EK_SUCCESSION, g.capital, {{fid, AR_TARGET}, {won, AR_BENEFICIARY}, {head, AR_VICTIM}}, ev, 0, FX_ONE, F(6, 10), 1);
+        w.events.back().subkind = SH_VOTE;
+        w.faction(fid).last_succession = se;
+        w.witness(se);
+        if (office) w.appoint_governor(office, se);
+    }
+}
+void tax_day(World& w, Tick t) {
+    for (size_t i = 0; i < w.factions.size(); ++i) {
+        const EntityId fid = w.factions[i].id;
+        const EntityId ruler = w.factions[i].leader;
+        if (!ruler || !vast_realm(w, fid)) continue;
+        const fx rate = realm_tax_rate(w, w.faction(fid));
+        std::vector<std::pair<EntityId, EntityId>> who;           // {governor, province}
+        w.each_faction_living(fid, [&](const Person& p) {
+            if (!(p.flags & PF_ALIVE) || p.liege != fid || !p.office || p.id == ruler || (p.flags & PF_PLAYER)) return;
+            for (auto& x : p.facts) if (x.subject == ruler && t - x.learned < kTaxMemory && w.event(x.event).kind == EK_HEAVY_TAXES) return;
+            who.push_back({p.id, p.office});
+        });
+        for (auto& q : who) {
+            const Province& pv = w.province(q.second);
+            const fx borne = tax_borne(w, pv, fid);
+            if (fx_mul(rate, F(10, 11)) < borne) continue;
+            const EventId ev = w.emit(EK_HEAVY_TAXES, pv.capital, {{q.first, AR_VICTIM}, {ruler, AR_AGENT}, {fid, AR_TARGET}}, w.faction(fid).last_succession, 0,
+                                      FX_ONE, F(15, 100), (i64)rate * 10000 / FX_ONE, (i64)borne * 10000 / FX_ONE);
+            w.remember_wrong(ev, fid);
+        }
+    }
 }
 
 // Live cadence (§20.9): while a player is joined and time.live_politics_days < 30, the decision part of the
@@ -442,6 +535,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
             if (over > F(8, 10)) p = fx_mul(p, fx_mul(fx_from_int(3), fx_mul(over, over)));   // near or past the cap
             if (feared != FX_ONE) p = fx_mul(p, feared);
             if (parting) p = fx_mul(p, fx_from_int(kParting));
+            else if (too_many > 1) p = fx_mul(p, fx_from_int(kOverdue));
             p = fx_mul(p, fx_add(FX_ONE, fx_mul(fx_from_int(2), s.unrest)));
             if (s.culture != f.culture) p = fx_mul(p, fx_from_int(2));
             if (s.tier >= 2) p = fx_mul(p, F(3, 2));
@@ -645,7 +739,9 @@ void intent_reaction(Ctx& c) {
             EntityId cand = pick == best ? second : best;
             if (cand && w.person(cand).traits[T_AMBITIOUS] > 0) claimant = cand;
         }
-        c.emit(OP_SUCCEED, f.id, (i64)pick, (i64)claimant, 0, 0, re.cause);
+        // Where nobody of the late ruler's own house takes the seat the lords weigh each other: whose name came second (§20.22).
+        const EntityId rival = pick && pick == best && second && w.person(pick).parent != f.leader && vast_realm(w, f.id) ? second : 0;
+        c.emit(OP_SUCCEED, f.id, (i64)pick, (i64)claimant, (i64)rival, 0, re.cause);
     } else if (re.kind == RK_RESPOND_REVOLT) {
         EntityId rebel = w.event(re.cause).actors[0].id;
         if (!faction_alive(w, rebel)) return;

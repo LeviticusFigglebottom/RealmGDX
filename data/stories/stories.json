@@ -24,16 +24,91 @@
     "many": ", in {days} days"
   },
   "pin": {
-    "lead": "{who} asks for you ({title})",
+    "lead": "{who} asks for you{when} ({title})",
     "meet": "{who}{when} ({title})",
+    "hands": "{task} ({title})",
     "after": "{who} has a word for you ({title})"
+  },
+  "wishes": {
+    "hand": {
+      "title": "Somebody to do the work",
+      "where": "by the bench at the barn",
+      "says": "{who}: \"You do it all yourself, don't you? There's a bench by the barn. Whoever sits on it wants a week's work, for {price}. I only mention it.\""
+    },
+    "plot": {
+      "title": "A plot of your own",
+      "where": "at the land agent's table",
+      "says": "{who}: \"There's a staked bit of ground, with a table on it and a man behind the table. {price}, and then you've somewhere to put a house. Or a shop. He sits there all day. Nobody has told him that nobody comes.\""
+    },
+    "mount": {
+      "title": "A horse",
+      "where": "at the stable",
+      "says": "{who}: \"You walk a great deal. One notices the boots. There's a horse at the stable, for {price}, that likes nearly everybody.\""
+    },
+    "house": {
+      "title": "A house of your own",
+      "where": "at its door",
+      "says": "{who}: \"You're still at the Flagon? There's a house empty: {where}. {price}. It wants somebody who will come home to it.\""
+    },
+    "holding": {
+      "title": "A holding, with rent to it",
+      "where": "by the assize stone in the square",
+      "says": "{who}: \"With a purse like yours one could have a holding. {price} for the least of them. Ask at the assize stone. Then people pay you rent, and you find out what's wrong with their roofs.\""
+    },
+    "seat": {
+      "title": "A seat on the council",
+      "where": "at the hall",
+      "says": "{who}: \"There's a chair at the council that nobody has sat in since the spring. They don't sell it. They wait and see who has earned it, and then they're surprised.\""
+    }
+  },
+  "causes": {
+    "our_war": "{realm} is at war with {other_realm}.",
+    "heirless": "{who} rules {realm}, and has nobody to leave it to.",
+    "old_ruler": "{who} is getting old, and {other} has begun to go round {realm} and look at things.",
+    "heir_waits": "{who} will have {realm} one day. {other} is in the best of health.",
+    "claimant": "{who} says that {realm} was always meant for {who}. {other} is sitting on it.",
+    "long_reign": "{who} has ruled {realm} for so long that people have stopped saying the name. They only look up.",
+    "new_ruler": "{who} is new to ruling {realm}, and everybody is being very polite.",
+    "their_war": "{realm} and {other_realm} are at war. It isn't our war. One can only hear it from here.",
+    "besieged": "{place} is shut in. Nobody goes in there, and nobody comes out.",
+    "their_hunger": "They're hungry in {place}. The carts have begun to go round by another road.",
+    "pact": "{realm} is bound to us. It says so on a paper, and somebody has found the paper.",
+    "food_short": "There's bread in {home} for less than a month.",
+    "food_long": "The granaries of {home} are so full that the doors won't shut.",
+    "grown": "There are more of us in {home} than when you came. One notices it at the well.",
+    "shrunk": "There are fewer of us in {home} than when you came. Nobody says so. They only sit closer.",
+    "war_ours": "War has been declared between {realm} and {other_realm}, and we're in it.",
+    "war_theirs": "War has been declared between {realm} and {other_realm}. It isn't ours yet.",
+    "siege": "There's been an army before {place}.",
+    "battle": "There's been a battle between {realm} and {other_realm}. People are still coming home from it.",
+    "hunger": "They've nothing left to eat in {place}.",
+    "plague": "There's sickness in {place}.",
+    "lost": "Somebody from {place} went out, and has been given up for lost.",
+    "death": "There's been a burial at {place}.",
+    "raid": "Something came down on {place} in the night.",
+    "threat": "There's something out by {place}, and it comes a little nearer every week.",
+    "load_lost": "The carts of {place} have been robbed.",
+    "feud": "Two houses in {home} have stopped talking to each other, and begun to do things.",
+    "dear": "Something at the market in {home} costs a good deal more than it did last week.",
+    "wedding": "There's been a wedding at {place}."
+  },
+  "hands_why": "{why} ({done} of {all})",
+  "morning": {
+    "subtitle": "{title} - the morning after"
   },
   "after": {
     "told": "{who} is looking for you: {where}.",
     "subtitle": "{title} - a week on"
   },
-  "along_hint_one": "You go with them and are there tomorrow. They feed you.",
-  "along_hint": "You go with them and are there in {days} days. They feed you. The town gets on without you.",
+  "stay_until": "Go your own way until then.",
+  "stay_hint": "{where}{when}. You'll be told when it's time.",
+  "along_gone": {
+    "day": "The rest of the day goes by, and you are there. They feed you.",
+    "night": "The night goes by, and you are there. They feed you.",
+    "both": "A night and a day go by, and you are there. They feed you."
+  },
+  "along_lost": "What won't wait till you're back: {things}.",
+  "along_and": " and ",
   "board_clock": {
     "one": "It will be settled by tomorrow",
     "many": "{days} days until it is settled, with you or without",

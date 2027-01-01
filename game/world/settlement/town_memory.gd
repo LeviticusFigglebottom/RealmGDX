@@ -15,10 +15,11 @@ const ALL := "*"
 ## What weighs more comes later: it is said first. `robbed`: he took it from this one, who knows (what: "answered" once he has paid or sat for it);
 ## `taught`: a lesson in something (what: the thing taught);
 ## `drank`: he sat with them of an evening and stood the table a drink, or took this one's hand on something (TownEvening);
+## `worked`: an hour at the crown's works beside this one (what: the thing they mended, TownWorks);
 ## `blood`: he has killed one of them, and it was seen (cloud U; what: "whom|where"), `slain`: one of them was killed and nobody knows by whom;
 ## of the whole place `loss`: something was gone in the morning, nobody knows by whom; `crime`: a theft he was named for, which other places hear of;
 ## `beast`: a beast of the wild was among the houses and they ran from it (BeastAlarm; what: "wolf|where").
-const KINDS: Array[String] = ["crime", "slain", "met", "bought", "sold", "slept", "drank", "paid", "taught", "loss", "beast", "helped", "mount", "house", "caught", "robbed", "blood"]
+const KINDS: Array[String] = ["crime", "slain", "met", "bought", "sold", "slept", "drank", "paid", "worked", "taught", "loss", "beast", "helped", "mount", "house", "caught", "robbed", "blood"]
 const FACE: Array[String] = ["helped", "mount", "house"]      # what the whole place knows him for by his face
 const ANSWERED := "answered"
 const PAID := -2                          # in the place's `crime` row, where others keep the day it was told
@@ -171,19 +172,19 @@ func knows(slot: int, sid: int, who: String) -> int:
 	return out
 
 
-## How often `who` has had to do with him in good part: talks, trades, a drink, a lesson, a bed.
+## How often `who` has had to do with him in good part: talks, trades, a drink, an hour's work, a lesson, a bed.
 func times(slot: int, sid: int, who: String) -> int:
 	var n := 0
 	var kinds: Dictionary = town(slot, sid).get(who, {})
-	for kind: String in ["met", "bought", "sold", "slept", "drank", "taught", "helped"]:
+	for kind: String in ["met", "bought", "sold", "slept", "drank", "worked", "taught", "helped"]:
 		n += int((kinds.get(kind, [0]) as Array)[0])
 	return n
 
 
-## Whether `who` has asked his name: over a drink, a lesson, a bed.
+## Whether `who` has asked his name: over a drink, an hour's work, a lesson, a bed.
 func has_name(slot: int, sid: int, who: String) -> bool:
 	var mind: Dictionary = town(slot, sid).get(who, {})
-	return ["drank", "taught", "slept"].any(func(k: String) -> bool: return mind.has(k))
+	return ["drank", "worked", "taught", "slept"].any(func(k: String) -> bool: return mind.has(k))
 
 
 ## Whether he has paid or sat for all he was named for in `sid` (also when there was nothing).

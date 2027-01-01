@@ -12,7 +12,7 @@ extends SceneTree
 ##   HP7  a week after somebody has a word for him; whoever has gone away is not met
 ##   HP8  the neighbour hamlet, which he rode through and let be, has come to its own end
 ##   HP9  0 SCRIPT ERROR
-## godot --headless --path game --script res://tests/hamlets/test_hamlet_play.gd [-- seed=5]     (about 15 min; keep 6 GB free)
+## godot --headless --path game --script res://tests/hamlets/test_hamlet_play.gd [-- seed=5] [trade=trade]     (about 15 min; keep 6 GB free)
 
 const HL := preload("res://tests/hamlets/hamlet_play_lib.gd")
 
@@ -59,6 +59,9 @@ func _run() -> void:
 	var recs: Array = p.recs().duplicate()
 	recs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["pos"] as Vector2).distance_to(Vector2(me.x, me.z)) < (b["pos"] as Vector2).distance_to(Vector2(me.x, me.z)))
 	var rec: Dictionary = recs[0]
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("trade="):                    # a matter no near seed has at its nearest village: this one lives by that trade, before he has been there
+			rec["trade"] = a.trim_prefix("trade=")
 	var hid := String(rec["hamlet_id"])
 	var none: bool = p.runs().is_empty()
 	await p.to_daytime(7.0, 13.0)
@@ -138,6 +141,12 @@ func _evening(rec: Dictionary, run: Dictionary) -> void:
 	for e: Dictionary in tl.towns(p.v):
 		if String(e["town"]["sid"]) == "s" + String(run["sid"]):
 			friends = (e["businesses"] as Array).map(func(b: Dictionary) -> int: return int(tl.state_of(p.v, b).get("friend", 0)))
+	# (the house of one he has made an enemy of is shut to him, whatever the others think)
+	var foe := HamletBook.shut(run)
+	var shut_n := friends.count(-100)
+	var foes: int = 0 if foe.is_empty() or n < 0 else (tl.towns(p.v).filter(func(e: Dictionary) -> bool: return String(e["town"]["sid"]) == "s" + String(run["sid"]))[0]["businesses"] as Array).filter(func(b: Dictionary) -> bool: return String(b.get("keeper", "")) == String(foe["name"])).size()
+	if shut_n == foes and foes > 0:
+		friends = friends.filter(func(f: int) -> bool: return f != -100)
 	if not HamletBook.known(run, p.chron()):
 		await p.wait_for(["wait_hour"])
 	var eve := HamletBook.says_of_it(run, String(rec["id"]), p.chron())
@@ -341,7 +350,7 @@ func _after(rec: Dictionary, hid: String) -> void:
 	var away: bool = gone.all(func(r: String) -> bool:
 		var a := ValleyHamlets.agent(p.v, String(run["people"][r]["key"]))
 		return a == null or a.phase == SettlementCrowd.PH_INDOORS)
-	_gate("HP7", not w.is_empty() and String(run["state"]) == "said" and p.heard.any(func(h: String) -> bool: return h.contains(String(w["say"]))) and away, "a week after, %s has a word for him; %d gone away" % [run["people"].get(String(w.get("role", "")), {}).get("name", "nobody"), gone.size()], str(w.get("say", "")))
+	_gate("HP7", not w.is_empty() and String(run["state"]) == "said" and p.heard.any(func(h: String) -> bool: return h.contains(String(w["say"])) or (not (w["gift"] as Dictionary).is_empty() and h.contains(String(w["gift"]["say"])))) and away, "a week after, %s has a word for him; %d gone away" % [run["people"].get(String(w.get("role", "")), {}).get("name", "nobody"), gone.size()], str(w.get("say", "")))
 	# (A notice at home makes a run too, of a village he has never seen: "posted", neither open nor over. Only where he has been counts.)
 	var others: Array = p.runs().values().filter(func(r: Dictionary) -> bool: return String(r["hid"]) != hid and String(r["state"]) != "posted")
 	for _i in 40:

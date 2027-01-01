@@ -132,7 +132,8 @@ struct alignas(64) Household {
     fxl wealth = 0; fx food = 0;
 };
 static_assert(offsetof(Household, head) + sizeof(EntityId) <= 64, "Household hot fields must fit one cache line");
-enum HouseholdFlag : u32 { HF_ALIVE = 1, HF_HOMELESS = 2 };
+enum HouseholdFlag : u32 { HF_ALIVE = 1, HF_HOMELESS = 2,
+    HF_WED = 4 };                       // can have children only for a wedding in a player's town (§20.23): no more are born in the town for it
 
 struct Settlement {
     EntityId id = 0; u32 flags = 0; Tick created = 0;
@@ -381,6 +382,9 @@ struct News { EventId event = 0; EntityId agent = 0, place = 0; Tick since = 0; 
 // An heir who plays on (HEIR, optional table; cloud U, SPEC_LEDGER V95): the slot's person keeps its id and is somebody else from
 // `since` on. `name`: what the family calls him (0-padded UTF-8); `was`: the name seed of whoever the id meant before, for events
 // older than `since`; `parent`: the parent's own record. In the order they happened; absent from a world without one.
+// A town whose yearly reckoning is spread over the days, since a player lives there (TDAY, optional table): from the town's next own day
+// after `since`. Absent from a world without a player, and from a save made before it was thought of (which gets it at its next midnight).
+struct TownDays { EntityId town = 0; Tick since = 0; };
 struct Heir { EntityId person = 0, parent = 0; Tick since = 0; u64 was = 0; u64 name[3] = {}; };
 // Directive (DIRV, staged optional contract table; P5 leader verbs): one active row per faction, sorted by
 // faction. A row lives from `since` (the tick the directive was taken) until `until` (it lapses at the first
@@ -520,6 +524,10 @@ struct World {
     RoadWeather road_weather;            // RWTH (staged, optional): absent until a host tells it
     std::vector<Place> places;           // PLCE (staged, optional): settlements founded by players, in founding order
     std::vector<EntityId> lairs;         // lair Sites (MONSTERS); empty until the monster tables land
+    std::vector<TownDays> town_days;     // by town; empty where no player lives (TDAY)
+    bool elders_only = false;            // tests: politics.model living raises the eldest again, as before 2026-12-30 (not saved, not hashed)
+    bool town_days_off = false;          // tests: the old way for every town (not saved, not hashed)
+    std::vector<std::pair<EntityId, Tick>>* reckoned = nullptr;   // tests, single thread: every household demography looked at, and when
     std::vector<i64> diagnostics;        // rejected inputs {tick, slot, seq, reason} (not saved, not hashed, §8.1)
     std::string knob_text;               // canonical resolved knob table
     std::vector<EntityId> touched;       // settlements whose [derived] cache needs a rebuild after the pass
@@ -774,6 +782,7 @@ struct World {
     void set_settlement_owner(EntityId sid, EntityId new_owner, EventId cause);
     void refresh_province_owner(EntityId prov, EventId cause);
     void appoint_governor(EntityId prov, EventId cause);
+    void remember_wrong(EventId ev, EntityId realm);       // §20.22
     void kill_person(EntityId pid, EventId cause);
     void end_war(EntityId a, EntityId b);
     void destroy_realm(EntityId f, EntityId conqueror, EventId cause);
@@ -859,4 +868,7 @@ void generate_animals(World& w);
 void resolve_params(World& w, const Knobs& k, u64 seed);
 // Valence of an event for one person, from that person's traits and allegiance (world.cpp).
 i8 fact_valence(const World& w, const Person& p, const Event& e);
+// One vast realm (§20.22): it holds half the towns that are anybody's, or more, politics.model is living, and the
+// world's own rule lets a realm grow so great (not Params::bounded: there the greatest comes apart by risings, §20.20).
+bool vast_realm(const World& w, EntityId realm);
 } // namespace chr

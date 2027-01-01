@@ -284,6 +284,10 @@
   "held": {
    "title": "The Crossing Is Ours",
    "text": "{across} sits down on the trail, quite slowly, with both hands held out in front, as if somebody had to be helped. They pull back after that, up past the weir, and somebody on your side is cheering and stops. {file} stands in the middle of the crossing with one foot on each of two stones. \"Well,\" says {file}. \"There it is.\" Then {file} goes over and picks up {across}'s hood, and doesn't seem to know what to do with it.",
+   "morning": {
+     "title": "The Peg",
+     "body": "\"You needn't call out,\" says {miller}. \"It's yours.\" One of the two bones has been taken down from beside the door-hide. \"I thought that I'd get used to it. But now I see the peg.\" The water goes through the stakes. \"They came for their fish last night, after it was over. The ones from across. They had caught it, so I handed it out at the back. You won't mention it to {file}?\" {miller} looks at the peg again. \"It was {file} who carried one of the baskets.\""
+   },
    "after": {
     "title": "The Hood",
     "body": "\"It'll mend, they say. The leg,\" says {file}. \"I sent the hood back. It came home again with somebody who was passing. There wasn't any message.\" {file} looks over the water. \"I get asked to sit at better fires now. They tell me what it was like. I had no idea that I'd shouted so much.\""
@@ -318,6 +322,10 @@
   "broken": {
    "title": "In at the Gap",
    "text": "It's over before the drum can get out of the way. You remember a good many knees. When it stops, you're all back on the near side, and they are on the crossing, and look every bit as surprised as you do. Somebody is calling out the names, to see who answers. They all do, one or two of them rather thickly. Over the water Colm is holding up a foot-wrap, and shouting to ask whose it is.",
+   "morning": {
+     "title": "Nineteen",
+     "body": "\"This one is yours, I think,\" says {file}. It isn't. \"Then that's one more over.\" The foot-wraps lie in a row on the grass, and somebody has washed them. \"They called across, this morning. I thought, now it comes. And they wanted to know if we had all got up.\" {file} turns a small one round, so that it faces the same way as the rest. \"I said yes. I said, and you? They were just going to answer. And then I suppose that somebody remembered.\""
+   },
    "after": {
     "title": "One Stick",
     "body": "\"I've still the one,\" says {drummer}, and shows it. \"They've got the other over there. They beat with it, evenings. Just the one. And I beat back.\" There's a small dry tap from over the water, as if somebody had been listening. \"It isn't friendly,\" says {drummer}. \"Don't tell {file} that it's friendly. It's only that you can't do anything with one stick.\""
@@ -349,6 +357,10 @@
   "stone": {
    "title": "Nobody's Weir",
    "text": "It's a good weir, with good stakes, and the water goes through it and through it and leaves nothing at all. Both sides have been in to look. Then they stood outside for a time, eighteen of them, with their spears, like people who have come on the wrong day. In the end somebody said something about the berries. It has rained since then on the place where the trap lies, behind the smoke hut, and the grass has begun to take.",
+   "morning": {
+     "title": "A Particular Blister",
+     "body": "\"I've sent them home,\" says {file}. \"I said, that's all for today. And then nobody could say what it was that was all.\" There are two fish baskets on the one stake, with nothing in them. \"One of mine has a blister. It's a very particular blister, right across here, as if from the rim of something wet and heavy. I've told people that it's from the spear.\" {file} takes a look at your hands, too. \"You want to put something on that,\" says {file}."
+   },
    "after": {
     "title": "Roots",
     "body": "\"We eat roots,\" says {miller}. \"Both sides of the water. They hold it against me in just the same words.\" The water goes by behind the stakes. \"I still sweep the leaves out of it. It would think that it had done something wrong. Two people came, one from each chief, and each of them asked me, very quietly, what it would cost to find a trap. I said that I'd look.\" {miller} is standing on it."
@@ -380,6 +392,10 @@
   "gap": {
    "title": "The Place Where You Stood",
    "text": "It holds for a time, a row with a gap in it. People lean in from both sides. {home} hears about it by noon, with the names of those who were hurt, and it's told quite fairly: that you were only a stranger, that you'd every right, that it was never your border. That's the worst of it. They move up for you at the long hearth, as they always did. They only move up a little further.",
+   "morning": {
+     "title": "I Had Got to Eight",
+     "body": "\"That's for you,\" says {drummer}, and means the seat. \"They went from hut to hut, for the hareskin. I was to say that nobody thinks anything of it.\" A pause. \"I've said it now.\" The drum is hanging the wrong way round, on {drummer}'s back. \"I go by the feet, you know. I hear nine of them stop, and then I begin. I stood there with both sticks up.\" Two fingers beat it out on the edge of the seat, very lightly. \"I had got to eight.\""
+   },
    "after": {
     "title": "Eight Again",
     "body": "\"I'm not angry,\" says {file}. \"I'd like you to know that. I've thought about it, and I'd have gone too, if I'd been at the end.\" There are eight of them by the stakes, one with a stick. {file} walks along the row and doesn't stop at the gap any more, but steps over it, like a stair. \"We keep it now. We've given up looking for a ninth. It's quite useful. One can see through.\""
@@ -411,6 +427,10 @@
   "burnt": {
    "title": "So That Nobody Has It",
    "text": "One can see it from the dancing ground. The stakes burn down to the water, all at once and with a sort of sigh, and the smoke hut with them. Both rows are there with water-skins, on both sides of the water, and get in each other's way. {miller} has carried out the two bones, and stands holding them. Towards morning the great trap comes loose and goes down the river by itself. There's a fish in it.",
+   "morning": {
+     "title": "The Other Half",
+     "body": "\"I've brought the other half,\" says {across}, who hasn't been on this side of the water since the thaw, and lets it down on the grass. \"It was lying on ours. It must have jumped.\" The two halves are pushed together, and very nearly fit. \"Some of mine wanted to keep it. I said, keep it for what?\" {across} stands there and doesn't know which way to look. \"It smells of smoked fish. The whole valley. I was hungry all night. One oughtn't to be, ought one?\""
+   },
    "after": {
     "title": "Fat Burns",
     "body": "\"It isn't the wood that goes up,\" says {miller}. \"It's the fat. A hundred winters of smoked fish. It goes off like a clap of hands.\" The step is still there, and {miller} is sitting on it, with a birch broom. \"They came to see me, both of them. Each one brought a bone, to say that I needn't give this winter.\" The broom goes to and fro over the step. \"One of them held the hide open for the other. From habit. There wasn't any hide.\""
@@ -445,6 +465,10 @@
   "days": {
    "title": "Said Slowly",
    "text": "It's a very handsome bone. It has two chiefs' marks on it, side by side and exactly as large as each other; that took them most of a day. The weir will fish for the one and then for the other, and on the seventh day it rests its feet. Your mark is on it as well, further down, among the reasons. {file} has had it told aloud three times. In the hood there were twenty-six shells and a bead, and nobody will say who put in the bead.",
+   "morning": {
+     "title": "Mind the Wet Stone",
+     "body": "\"It's our day,\" says {across}, and hasn't gone out on the stakes. \"I've stood here since it got light. I can't get used to it, that I may.\" Down by the great trap somebody is laughing, and stops, and starts again. \"One of yours gave me a hand down. He said, mind the wet stone. I've known that stone for thirty winters!\" {across} puts a foot on it, to see if it's still the same one. \"They say that there was a bead in the hood. I'd only like to know if it was one of ours.\""
+   },
    "after": {
     "title": "The Seventh Day",
     "body": "\"They come on each other's days,\" says {miller}. \"I tell them, it's not yours today. They say, no, no, I'm only here to help him carry.\" The log from that day is still out. \"On the seventh nobody fishes. So they all come. We've had half the stakes up. We found eleven beads and a tooth.\" {miller} holds out a flat hand. It's a very thin bracelet. \"I haven't told them yet. They're enjoying it so much, looking.\""
@@ -476,6 +500,10 @@
   "nine": {
    "title": "Nine Names",
    "text": "\"One,\" says {envoy}. \"I asked for one.\" Nobody steps back. Then some of the forty who were only passing find that they were at the crossing as well, or as good as; there's an old woman who gives two names, one for her man, who's dead, but would have been. {envoy} ties and ties. The string runs out, and somebody gives a thong. \"I can't take this home,\" says {envoy}, in the end. \"Somebody would have to do something about it.\" And it's rolled up small, and put away in a pouch.",
+   "morning": {
+     "title": "After the Paw",
+     "body": "{miller} is looking for a place on the string. \"I stayed at home,\" says {miller}. \"I sat behind the door-hide, with two bones on it, and thought that I'd see how it came out. And then I saw that it had come out.\" The end is wetted with the tongue. \"Is there somewhere for a person who wasn't there, and was rather glad of it?\" It takes a while, and it's a very small knot. \"There's a dog above me,\" says {miller}. \"Well. The dog was there.\""
+   },
    "after": {
     "title": "Nine",
     "body": "\"There's been an answer,\" says {file}. \"It says that it was very good of us to stand there, and would we please not do it again. It doesn't say which.\" There are nine of them by the stakes. Two are Colm. That's to say: Colm has come over the water for the morning, and is standing in his old place, and nobody has said anything about it. \"You'll have to go in the second row,\" says {file} to you, and looks very pleased."
@@ -510,6 +538,10 @@
   "sleeve": {
    "title": "The Chief's Own Braid",
    "text": "Nobody says it aloud. It's only that forty people are looking at one wrist, and then at the man who carried the stone to stand on, who has a wrist like it, and is standing just where somebody would stand who was good at throwing. {envoy} rolls up the string. \"I think that we have all the names we need,\" says {envoy}. The standing-stone is forgotten. Half a moon later the bone about the days comes back, marked, without a word, and with rather a large present for Colm's ear.",
+   "morning": {
+     "title": "It Wanted Something",
+     "body": "\"It was I who shouted that it was you people,\" says {across}. \"When the stone came. I was quite certain. I'd seen it come from your side.\" {across} has walked over the crossing to say so, and looks as if the crossing had been longer than usual. \"It did come from your side. That's what's so clever.\" The small stone lies on the large one with a bit of shell braid round it. \"I tied that on. It wanted something. Colm would like to have it, when you've done with it. He says that it's his ear.\""
+   },
    "after": {
     "title": "What Is Behind Us",
     "body": "\"I've never thought about it,\" says {file}. \"In eleven winters. I look to the front. That's what one does.\" The row by the stakes has been turned about. Four of them face down the trail, and four face the camp. It looks very odd. \"Somebody wanted a fight,\" says {file}. \"Somebody had given the skin for the drum. And I had my hand up, and I thought that I was the one who'd decide.\""
@@ -541,6 +573,10 @@
   "named": {
    "title": "Bareheaded",
    "text": "{file} goes up there and is tied in, and has to say it twice, since {envoy} didn't catch it the first time. Nobody is cast out. It's only the spear that has to be handed in, and the row, and the good hide, because the hide was the chief's. {file} folds it before giving it back. The bone about the weir is marked on the same spot. Then {file} walks home across the dancing ground with bare arms, and people hold their hides open, and don't know what for.",
+   "morning": {
+     "title": "The Way {file} Says It",
+     "body": "\"We stood up this morning with nobody at the end,\" says {drummer}. \"I beat, and we stayed there. Nobody went off. And then somebody said, 'Well', the way {file} says it, and we all looked round.\" The good hide lies folded on the stone, and has been brushed. \"One of us has tried it on. It fitted. He took it off again and said that it was tight.\" {drummer} gives the drum half a tap, with the flat of the hand. \"Is one allowed to sit down by {file}? Nobody has told us.\""
+   },
    "after": {
     "title": "The New Hand",
     "body": "\"I carry baskets,\" says {file}. \"Both kinds. {miller} says that I've the back for it.\" There are fish scales on everything, eyebrows too. \"{across} comes over on the fourth day. We don't talk about it. We dance about it: who takes the heavy end. They've a new one at the head of the row, did you see? Very keen. Stands there and counts to nine.\" {file} brushes off one arm, and it makes no difference. \"I always wanted to know how it worked inside.\""
@@ -572,6 +608,10 @@
   "victory": {
    "title": "Two Victories",
    "text": "It's the finest battle that was ever cut on a flat bone. In one of them forty stood against nine, and in the other one ninety. Both have a sunset. By evening there's a great fire on each side of the water, and a skin of berry-water from each of the chiefs, and somebody on the far side has started on the duck. They come in late. Nobody has said anything about the weir, and on the way home it occurs to one or two of them that nobody has.",
+   "morning": {
+     "title": "Eighteen People and a Duck",
+     "body": "\"I'm taking it back with me today,\" says {envoy}. The flat bone has been rolled up in a good hide. \"I've looked at it twice more. The sunset is very good.\" There's an empty tub by the stakes, and {envoy} looks into it, and then all round. \"I was there, you know. I stood on the bank. I saw eighteen people and a duck.\" {envoy} puts the bone under one arm, with care. \"And yet I find, when I look at it, that I was very brave.\""
+   },
    "after": {
     "title": "New Skin",
     "body": "\"The chief has sent me a new skin for it,\" says {drummer}. \"For next summer. It's a very good one. So has theirs.\" It's stretched already, and {drummer} gives it one tap, and it hums for a long time. \"It was told at the great fire, you see. It gave such pleasure. It's thought that with a row like ours one could take the other bank as well.\" {drummer} lays a hand flat on it, to make it stop. \"I wish that we hadn't said ninety.\""
@@ -606,6 +646,10 @@
   "alone": {
    "title": "Eight",
    "text": "They went down with eight. It could be seen from over there, and somebody pointed. Nobody is dead; it's said to you several times on the dancing ground, and always with a look at the stakes. The weir fishes for {enemy} now. {file} went over that same night with a torch, and stood in front of it until the torch was half burnt, and then {miller} came out and gave {file} some broth.",
+   "morning": {
+     "title": "Half Up",
+     "body": "\"You'd have made nine,\" says {file}. \"No, stay where you are. It's only that I can't stop. I counted the people on the dancing ground this morning. I had got to nine before I noticed, in five different ways.\" The basket with the other chief's mark lies there, turned inside out. \"I saw you go by, the day before. I had my hand half up.\" {file} shows you how far. \"And then I thought, it isn't that one's border. It was quite a sensible thing to think.\""
+   },
    "after": {
     "title": "Broth",
     "body": "\"I said, if you must, then let me get the dog out,\" says {miller}. \"And then we couldn't find the dog. And then it was light.\" There's only one bone by the way in now, and a pale place next to it. \"I give to the one. It's less. I ought to be glad.\" {miller} looks at the pale place. \"They were so civil, you know, the both of them. I miss that. The one who comes now lets the hide drop.\""

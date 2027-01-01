@@ -4744,6 +4744,11 @@
    "collections": []
   },
   {
+   "id": "themes.people.ambitions",
+   "match": "themes/*/people/ambitions.json",
+   "collections": []
+  },
+  {
    "id": "themes.words.town",
    "match": "themes/*/words/town.json",
    "collections": []
@@ -5229,6 +5234,21 @@
   {
    "id": "themes.towns.penance",
    "match": "themes/*/towns/penance.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.year",
+   "match": "themes/*/towns/year.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.riot",
+   "match": "themes/*/towns/riot.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.trial",
+   "match": "themes/*/towns/trial.json",
    "collections": []
   },
   {

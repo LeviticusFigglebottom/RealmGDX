@@ -68,6 +68,28 @@
                   "result": "\"People always come back,\" {hand} says, not looking up."}
       }
     },
+    "hedge": {
+      "title": "Under the Thorn",
+      "body": "{farmer} finds you looking for a dry place on the way up, and shows you one under the thorn, with the air of somebody giving away a hut. \"Going up to the stones? They all come by here. One came down before the new moon with a black eye and a better spear.\" The top terrace is burned black. {farmer} sits down facing it, with a digging stick and a fat-lamp. \"I sit up, nights. If it's {raiders} again I'll shout. I don't know what I'll do after the shouting.\"",
+      "task": "ask {farmer} for a dry place to sleep",
+      "journal": "It is a long way up to the stones. {farmer}, on the terraces, knows a dry place to sleep.",
+      "choices": {
+        "sit": {"text": "Sit up with {farmer}.",
+                "hint": "No sleep before the hills. Every hearth on the terraces will hear that somebody did.",
+                "result": "Nobody comes. Towards morning {farmer} says, \"It's worse when they don't,\" and gives you half a cold root cake."},
+        "read": {"text": "Undo {king}'s knots over the lamp, and see what you carry.",
+                 "hint": "You'd know what the welcome is worth. Knots never sit quite the same again.",
+                 "result": "One knot forgives {claimant} everything. So does the next. Then there is a tuft from an old grey dog's ear, tied in like a question. Then the knot that laces the lodge's back flap, the way children tie it."},
+        "hear": {"text": "Ask {farmer} who else has come by.",
+                 "hint": "You'd go up knowing how many they are. {farmer} may tell the next one about you.",
+                 "result": "\"Sixty, and they give beads for eggs. Two of them were {hand}'s, last winter. They've still got {hand}'s boots on.\" {farmer} looks at your boots. \"No offence.\""},
+        "sleep": {"text": "Say good night.",
+                  "hint": "You've a hill to climb.",
+                  "result": "\"Mind the goats,\" says {farmer}."}
+      },
+      "clock": {"text": "{farmer} says somebody from the stones came down to the terraces and asked where you'd got to."},
+      "along": {"text": "Set out for the hills.", "note": "It's further than it looks from the meat racks. The gardens stop, and then the trails between them."}
+    },
     "hills": {
       "title": "The Camp at the Stones",
       "body": "{claimant} sits on a fallen stone, laughing at something a cook said, and waves you closer. \"From {king}? Let me guess. A welcome-gift. Very kind.\" The laugh stays; the eyes don't. \"My grandmother's grandmother held the staff, and the elders sang it to my line. Then they sang it to a gentle fool instead, because gentle is easy. Now {raiders} burn our camps and the fool sends words. Sit. Eat. Then tell me which side of this fire you're on.\"",
@@ -78,6 +100,9 @@
         "join": {"text": "\"Yours. If you'll stop the raiders.\"",
                  "hint": "You join a plot against the chief. Plots end with someone put out in the cold, and they don't let go of you.",
                  "result": "{claimant} clasps your arm. \"The raiders first. Then the rest. Then breakfast.\""},
+        "warn": {"text": "\"Two of your people are wearing {hand}'s boots.\"",
+                 "hint": "You join them, and two people in the camp have a bad evening. {claimant} will owe you one.",
+                 "result": "{claimant} doesn't turn round. \"Which two? No. Don't point.\" When the meat goes round there are two bowls left over, and nobody asks whose."},
         "spy": {"text": "Count the shelters. Report to {hand}.",
                 "hint": "{hand} gets the camp. Somebody in it pays. Betrayal tends to stay in the mouth.",
                 "result": "You eat the claimant's meat, count the claimant's spears, and leave by the long path."},
@@ -85,7 +110,7 @@
                    "hint": "You go home clean. Home is where {hand} is waiting.",
                    "result": "\"Nobody's only anything this year,\" {claimant} says. \"Safe trail.\""}
       },
-      "along": {"text": "Take the hill trail.", "note": "You sleep under a thorn, and wake with a goat looking at you. Somebody has seen you coming since the first ridge."}
+      "along": {"text": "Sleep here, and take the hill trail early.", "note": "You wake with a goat looking at you. Then up. Somebody has seen you coming since the first ridge."}
     },
     "cage": {
       "title": "The Back Hut",
@@ -117,6 +142,9 @@
         "agree": {"text": "\"Then let's win.\"",
                   "hint": "You're in the rising. Whatever happens to {king} happens with your hands on the flap.",
                   "result": "\"Good. I hate doing it alone, and I hate doing it twice.\""},
+        "tell": {"text": "\"{king} tied in how the back flap is laced. It was meant as a kindness.\"",
+                 "hint": "You undid the knots. It may shame {claimant} into a real oath. It also tells them that you looked.",
+                 "result": "{claimant} is quiet for the length of the wood. \"We used to steal dried plums by that flap. The two of us.\" Then: \"Alive. I swear it. Curse you.\""},
         "promise": {"text": "\"Swear {king} lives. Or I walk.\"",
                     "hint": "{claimant} may swear. Oaths cost a claimant nothing until the night they cost everything.",
                     "result": "{claimant} looks at you a long while, then swears it on the stones. It sounds real. It might be."},
@@ -206,7 +234,7 @@
                 "hint": "Sixty shells for a quiet lodge. {king} wakes up a captive, alive. The wandering spears taught you the price.",
                 "result": "The watch leader counts the shells, yawns loudly, and goes to check on the dogs."}
       },
-      "along": {"text": "Lie up with the rest till the night.", "note": "Two days in a thicket, whispering. Somebody has brought a drum, and has to be asked, more than once, why."}
+      "along": {"text": "Lie up with the rest till the night.", "note": "A day in a thicket, whispering. Somebody has brought a drum, and has to be asked, more than once, why."}
     },
     "hour": {
       "title": "The Hunter's Hour",

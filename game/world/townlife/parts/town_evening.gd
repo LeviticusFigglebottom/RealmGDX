@@ -475,6 +475,11 @@ func _page(tl: TownLife, lv: Node, biz: Dictionary, said: String) -> void:
 		var alone := who.is_empty() or bool(who[0]["keeper"])
 		var rung := bell >= 0 and h >= float(bell) - (1.0 if alone else 0.0) and not fete
 		var lines := PackedStringArray([TavernEvening.word("body_feast", {"keeper": keeper, "feast": tw.day["feast_name"]}) if fete else TavernEvening.word("body_bell" if alone else "body_stay", {"keeper": keeper, "clock": ValleyRest.clock_text(bell * 60)}) if rung else TavernEvening.word("body_none" if who.is_empty() or bool(who[0]["keeper"]) else ("body_early" if h < 19.0 else ("body_late" if h >= 21.0 else "body")), {"keeper": keeper})])
+		var s: Object = lv.get(&"session")
+		if s != null and String(biz["sid"]) == TownLife.VALLEY_SID and not fete and not rung and h < 22.0:        # two of his own town are wed today, and it is kept here
+			var wed := TownYear.evening(s.get(&"chronicle"), int(s.get(&"active_settlement_id")), TownLife.today(lv), keeper)
+			if wed != "":
+				lines[0] = wed
 		var from := quarters(tw, who, u)
 		lines.append_array(PackedStringArray(from))
 		for i in mini(who.size(), 4 if from.is_empty() else 2):

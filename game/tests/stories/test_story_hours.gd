@@ -16,6 +16,13 @@ extends SceneTree
 ##   SH6  asking again: she names another lead, each once before the first comes round, and none has to be refused
 ##   SH5  asking: "Anyone need a hand?" at the innkeeper (the talk row, not at a farmer: planted) ends the quiet and
 ##        names who and where; the flag survives a save and reload; at MAX_ACTIVE nothing is offered (planted)
+##   SH8  who asks for him and keeps hours has them on the map's pin before he goes there (Owed, at dusk: 27 nights slept past
+##        them), and none while they are kept; in every theme's words (planted: the pin's words without {when} say nothing)
+##   SH9  two at one place, and one of them only has a word about what is over (Eleven Names, sold: behind one who asked for him at
+##        the Flagon she never came): her word goes before who asks, after whoever he has agreed to meet, and then the asker stands there
+##   SH10 a matter begun and ended on one card (Eleven Names, burned) stands settled in the journal, which knew nothing of it; what
+##        ended without him, after his "not today", does not
+##   SH11 a short story that comes a second time has a page of its own in the journal, and is the goal again; the settled one stays
 ##   godot --headless --path game --script res://tests/stories/test_story_hours.gd   (exit = failures)
 
 const HOST := preload("res://tests/stories/story_bot_host.gd")
@@ -319,6 +326,91 @@ func _run() -> void:
 	var twice_row := ValleyStories._with_ask(rows, true)
 	_gate("SH7", rows.size() == 3 and String((rows[1] as Dictionary)["id"]) == ValleyStories.ASK_ID and String((rows[1] as Dictionary)["label"]) == "Anyone else?" and twice_row.size() == 3,
 		"her answer keeps the question on the talk, worded for another", rows)
+
+	# ---- SH8 the lead's pin says when
+	var pins: Array = []
+	var silent: Array[String] = []
+	for l: String in StoryEngine.line_ids():
+		var def := StoryEngine.line(l)
+		var hk := String(((def["stages"] as Dictionary)[String(def["start"])] as Dictionary).get("hours", ""))
+		if hk == "" or StoryEngine.beside(l):
+			continue
+		var sp := StoryEngine.span(hk)
+		a.runs(0).clear()
+		a.slots[0]["lead"] = l
+		_put(a, snap, l, String(def["start"]))["state"] = "lead"
+		var says: Array[String] = []
+		for hr: float in [float(sp["from"]) - 1.0, float(sp["from"]) + 0.5]:
+			a.now_min = a.day * StoryEngine.TICKS_PER_DAY + int(hr * 60.0)
+			vs._wayfind(host, a, 0)
+			says.append(String(MapKnowledge.of(s).mark_of(0, "story:" + l).get("words", "")))
+		var when := ", " + String(sp["when"])
+		if not says[0].contains(when + " (") or says[1].contains(when) or not says[1].ends_with("(%s)" % String(def["title"])):
+			silent.append(l)
+		pins.append(says)
+	var themes: Array[String] = []
+	var dir := ProjectSettings.globalize_path("res://").path_join("../data")
+	for file: String in [dir.path_join("stories/stories.json")] + Array(DirAccess.get_directories_at(dir.path_join("themes"))).map(func(t: String) -> String: return dir.path_join("themes/%s/stories/stories.json" % t)):
+		if FileAccess.file_exists(file):
+			var lead_words := String(((JSON.parse_string(FileAccess.get_file_as_string(file)) as Dictionary).get("pin", {}) as Dictionary).get("lead", "{when}"))
+			themes.append("%s: %s" % [file.trim_prefix(dir), lead_words])
+	_gate("SH8", pins.size() >= 3 and silent.is_empty() and themes.size() >= 2 and themes.all(func(w: String) -> bool: return w.contains("{when}")),
+		"the pin of one who asks for him says at what hours, until they have come", "%s | silent %s | %s" % [pins, silent, themes])
+
+	# ---- SH9 who stands at the Flagon
+	a.runs(0).clear()
+	_put(a, snap, "eleven_names", "offer").merge({"state": "done", "ending": "sold", "ended": a.day - 7, "after": "waiting"}, true)
+	_put(a, snap, "crown", String(StoryEngine.line("crown")["start"]))["state"] = "lead"
+	a.slots[0]["lead"] = "crown"
+	a.now_min = a.day * StoryEngine.TICKS_PER_DAY + NIGHT
+	var stands := func() -> String:
+		for m: Dictionary in vs.spots(host):
+			if String(m["at"]) == "flagon":
+				return String(m["line"]) + (":after" if bool(m.get("after", false)) else "")
+		return ""
+	var at_first: String = stands.call()
+	var agreed := _put(a, snap, "owed", "paid")
+	a.now_min = a.day * StoryEngine.TICKS_PER_DAY + 18 * 60
+	var due: String = stands.call()
+	a.runs(0).erase(String(agreed["line"]))
+	var heard := a.meet_after(0, "eleven_names")
+	var then: String = stands.call()
+	_gate("SH9", at_first == "eleven_names:after" and due == "owed" and heard == "after" and then == "crown",
+		"who has a word for him is not hidden for good behind one who asks", [at_first, due, heard, then])
+
+	# ---- SH10 ended on the first card
+	var in_journal := func(l: String) -> String:
+		return String(((s.quest_log.ensure_slot(0) as Dictionary).get("accepted", {}) as Dictionary).get("story:" + l, {}).get("status", ""))
+	a.runs(0).clear()
+	_put(a, snap, "eleven_names", "fire")["state"] = "lead"
+	_put(a, snap, "one_street", "flour").merge({"state": "done", "ending": "thin", "ended": a.day, "history": [[a.day, "flour", "later"]]}, true)
+	vs._tell(host, a, 0)
+	var unheard: String = in_journal.call("eleven_names")
+	var burnt := a.choose(0, "eleven_names", "burn", {})
+	vs._tell(host, a, 0)
+	_gate("SH10", unheard == "" and String(burnt.get("ending", "")) == "ash" and in_journal.call("eleven_names") == "completed" and in_journal.call("one_street") == "",
+		"what he ended with his first answer is in his journal", [unheard, burnt, in_journal.call("eleven_names"), in_journal.call("one_street")])
+
+	# ---- SH11 the same one again, two months on
+	a.runs(0).clear()
+	var pages := func() -> Dictionary: return (s.quest_log.ensure_slot(0) as Dictionary).get("accepted", {})
+	_put(a, snap, "one_street", "flour")
+	vs._tell(host, a, 0)
+	var begun := String((pages.call() as Dictionary).get("story:one_street", {}).get("status", ""))
+	a.runs(0).clear()
+	_put(a, snap, "one_street", "flour").merge({"state": "done", "ending": "thin", "ended": a.day, "history": [[a.day, "flour", "later"]]}, true)
+	vs._tell(host, a, 0)
+	var closed := String((pages.call() as Dictionary).get("story:one_street", {}).get("status", ""))
+	a.runs(0).clear()
+	_put(a, snap, "one_street", "flour")
+	vs._tell(host, a, 0)
+	vs._tell(host, a, 0)
+	var all: Dictionary = pages.call()
+	var own: Array = all.keys().filter(func(k: String) -> bool: return k.begins_with("story:one_street"))
+	var again: Dictionary = all.get("story:one_street", {})
+	_gate("SH11", begun == "active" and closed == "completed" and own.size() == 2 and String(again.get("status", "")) == "active" and String(again.get("objective", "")) != ""
+		and own.all(func(k: String) -> bool: return String(all[k]["quest_id"]) == k) and own.any(func(k: String) -> bool: return String(all[k]["status"]) == "completed"),
+		"a story that comes again has its own page, and the settled one keeps its place", [begun, closed, own, again.get("status"), again.get("objective")])
 	host.queue_free()
 	_end(s)
 

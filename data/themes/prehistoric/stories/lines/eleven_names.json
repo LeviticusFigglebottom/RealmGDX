@@ -1,0 +1,214 @@
+{
+ "schema": "realm-story-words/1",
+ "id": "eleven_names",
+ "title": "Eleven Names",
+ "summary": "A cord lies in the box of the chief before this one. It was to be burnt long ago. It is not what anybody thinks.",
+ "roles": {
+  "late": {
+   "label": "the late chief"
+  },
+  "heir": {
+   "label": "the new chief"
+  },
+  "servant": {
+   "label": "the one who made the fires"
+  },
+  "rival": {
+   "label": "somebody with a claim"
+  },
+  "last": {
+   "label": "the eleventh name"
+  }
+ },
+ "stages": {
+  "fire": {
+   "title": "A Fire Every Winter",
+   "journal": "{servant}, who made the fires for {late}, was told to burn a cord winters ago, and can't.",
+   "body": "{servant} smells of smoke and draws you behind the woodpile. \"I made {late}'s fires for twenty-two winters. I was told: when I'm dead, burn what's in the box under the furs. I light a fire for it every winter, and then I sit by it, and it gets warm, and that's all.\" A cord comes out of the belt, thick, knotted along its whole length, a little brown at one end. \"Now the furs are to be aired. {heir} asked me yesterday whether there was anything in the box. I said a bone spoon.\"",
+   "choices": {
+    "take": {
+     "text": "\"Give it to me.\"",
+     "hint": "It's yours to carry then, and yours to be asked about.",
+     "result": "{servant} lets go of it one finger at a time. \"I never felt it through. I don't know knots. I only know that {late} cried over it, and {late} didn't cry over the war.\""
+    },
+    "burn": {
+     "text": "Burn it, the two of you, now.",
+     "hint": "It's what the dead asked for.",
+     "result": "It burns like any other cord. {servant} holds the fire stick as you'd hold a cap. \"There,\" says {servant}. \"Twenty-two winters.\""
+    },
+    "tell": {
+     "text": "\"Then we take it to {heir}.\"",
+     "hint": "The straight road. {servant} will have to say that it wasn't a bone spoon.",
+     "result": "{servant} gives it to you to carry, and walks a step behind you. \"A bone spoon,\" says {heir}, slowly. \"I see. Come back tomorrow, when they've all gone.\""
+    },
+    "later": {
+     "text": "Not today.",
+     "hint": "It will keep a day or two. Then somebody else will have seen to it."
+    },
+    "no": {
+     "text": "\"I don't want to know about it.\"",
+     "hint": "You don't. It goes back in the belt.",
+     "result": "\"No,\" says {servant}. \"I didn't, either.\""
+    }
+   },
+   "task": "hear what {servant} can't burn"
+  },
+  "offer": {
+   "title": "Lose It in My Direction",
+   "journal": "{rival} knows that you have {late}'s cord.",
+   "body": "{rival} sits down without asking, and sets a bowl for you. \"You were seen behind the woodpile, with the one who makes the fires.\" The bowl is filled. \"A person puts a last wish in a box because it names somebody. If it named {heir} it'd have been sung from the high stone.\" Forty shells, in a neat pile. \"You needn't tell me what's in it. You needn't even give it to me. You could lose it. In my direction.\"",
+   "choices": {
+    "sell": {
+     "text": "Lose it in that direction.",
+     "hint": "Forty shells. Whatever it says, it'll be used.",
+     "result": "It's gone sooner than the bowl is empty. {rival} finishes yours as well."
+    },
+    "open": {
+     "text": "Go outside and undo the thong that holds it shut.",
+     "hint": "You'll know what it is. That thong doesn't tie the same way twice.",
+     "result": "It isn't a last wish. It's a count. Eleven name-knots, and beside each a few small ones that say why. \"Sent away for a theft. It was my brother.\" \"Put out in the snow. I was tired.\" At the end: \"Somebody ought to go and tell them. I never found the day.\" Ten of the names are tied off. They're dead."
+    },
+    "carry": {
+     "text": "\"It isn't mine to lose.\"",
+     "hint": "No shells, and {rival} isn't somebody who likes a no.",
+     "result": "\"Everybody's so honest this winter,\" says {rival}, and takes the shells back, and leaves you to wash the bowl."
+    }
+   },
+   "clock": {
+    "text": "{heir} has heard about a cord. You're asked to come to the lodge, by two people with spears, very politely."
+   },
+   "task": "hear what {rival} would pay for the cord"
+  },
+  "seat": {
+   "title": "The Log Beside the High Furs",
+   "journal": "{heir} wants to know what {late} knotted.",
+   "body": "{heir} isn't sitting in the high furs. There's a log beside them, and the log is quite worn. \"I keep meaning to,\" says {heir}. \"All these winters. They've got the shape of somebody else.\" The hand that's held out for the cord isn't quite steady. \"Is it about me?\"",
+   "choices": {
+    "give": {
+     "text": "Hand it over, and wait.",
+     "hint": "You'll see what kind of chief you've got.",
+     "result": "{heir} runs it through both hands standing up, and then again, and comes to the end. \"One of them's still alive,\" says {heir}. \"I can't go. If I go, it's the chief that's going. Would you?\" The cord comes back to you."
+    },
+    "lie": {
+     "text": "\"It says that you should have the high furs.\"",
+     "hint": "It isn't what it says, or you don't know that it is. A kindness, then. {heir} will build on it.",
+     "result": "{heir} shuts both eyes for a moment. Then {heir} sits down in the high furs, for the first time, carefully, as if they might be hot, and puts the cord in the fire, untouched."
+    },
+    "aloud": {
+     "text": "Say it aloud, to the whole lodge.",
+     "hint": "Everybody will know what {late} was. {heir} can't put it away again.",
+     "result": "You say eleven names. At the fourth somebody at the back makes a small noise, and people move aside to see who it was.",
+     "effects": {
+      "1": {
+       "text": "They said out a count in the lodge, of people {late} had wronged. Eleven. People have been counting on their fingers whether it could be more."
+      }
+     }
+    }
+   },
+   "task": "take {late}'s cord to {heir}"
+  },
+  "door": {
+   "title": "The Eleventh",
+   "journal": "One of the eleven is alive: {last}, by the back huts.",
+   "body": "{last} opens the door-hide a hand's breadth. Behind there's a sleeping place, a rack and one of everything. You say what you've come to say, and that it's from {late}. It takes less time than you'd have thought. {last} listens with one hand on the door-hide. \"Thirty-one winters,\" says {last}. \"I had a speech. I used to say it to the cooking stones.\" The door-hide falls open. \"I can't remember how it began.\"",
+   "choices": {
+    "kettle": {
+     "text": "Go in. Ask to hear it anyway.",
+     "hint": "It'll take all evening, and it isn't meant for you.",
+     "result": "It takes until dark. It's a very good speech. For most of it you're called {late}, and you sit there and take it."
+    },
+    "paper": {
+     "text": "Leave the cord there.",
+     "hint": "It belongs in that hut more than in the lodge. {heir} may ask for it back.",
+     "result": "{last} puts it under the foot of the drying rack, where it's been wanting something for winters, and tries it. The rack stands quite still."
+    }
+   },
+   "task": "tell {last} what {late} knotted"
+  }
+ },
+ "endings": {
+  "carried": {
+   "title": "The Day Was Found",
+   "text": "It was told, thirty-one winters late, to one of eleven. {heir} has had the log taken away. On the back huts there's a seat of furs out in front of {last}'s door-hide, in the sun, and nobody can remember one there before.",
+   "later": "{heir} goes down to the back huts once in a turn of the seasons, on foot, and stays an hour. Nobody knows what they talk about. There's shouting.",
+   "after": {
+    "title": "How It Began",
+    "body": "\"I've got it!\" calls {last}, across all the huts. \"How it began! 'You weren't even angry.' That's how.\" {last} says it again, more quietly, and seems to find that it's lost its edge. \"Well. It was good for thirty winters.\""
+   },
+   "town": {
+    "0": "Eleven, there were. I've been going through my own family, to see who's not here.",
+    "1": "{last} had the door-hide open today! Wide open. You could see the cooking stones."
+   },
+   "mark": {
+    "prompt": "Look at the seat by the door-hide",
+    "title": "Somebody Else's Name",
+    "look": "A log with a back to it, put out in the sun. On the seat lies a fur that has been made for it, not very well, by somebody who isn't used to a needle. The chief's mark is on it, upside down.",
+    "prop": "timber_stack"
+   }
+  },
+  "kind_lie": {
+   "title": "The High Furs",
+   "text": "{heir} sits in the high furs now, and sits well. There was a cord, and it was kind. Only {servant} looks at you, when the fire's being made, and looks away again.",
+   "later": "{heir}? Sits there as if poured into it. There was a cord from {late}, they say, that settled it. No, nobody's seen it.",
+   "after": {
+    "title": "A Bone Spoon",
+    "body": "{servant} is raking out the ash. There's a scrap of cord in it, brown, with half a name-knot. \"I don't know knots,\" says {servant}. \"But I know what a name feels like.\" It goes back into the ash, and the ash into the pail."
+   },
+   "town": {
+    "0": "Have you seen {heir} lately? Sits up like a fat-lamp. Something was in that cord.",
+    "1": "The log's gone from the lodge. I asked for it. It's a good log."
+   },
+   "mark": {
+    "prompt": "Look at the log",
+    "title": "The Worn One",
+    "look": "It's been put out by the wall with the old hides. The seat is worn hollow, in the shape of one person, over a good many winters. It looks more comfortable than a seat of furs.",
+    "prop": "timber_stack"
+   }
+  },
+  "sold": {
+   "title": "In That Direction",
+   "text": "By noon it's all over the camp: a count of {late}'s crimes, eleven of them, and by evening it's thirty. {rival} never says a word about it. {rival} only looks sad.",
+   "later": "They still say that count out, at gatherings. It gets longer. My cousin's in it now, and nobody ever wronged that one.",
+   "after": {
+    "title": "A Lost Thing",
+    "body": "{rival} raises a bowl to you across the whole hearth. \"To lost things!\" People turn round to see who's meant. In the corner somebody old is getting up to leave, a hand on every shoulder on the way."
+   },
+   "town": {
+    "0": "Thirty names, I heard. My neighbour's on it, and says no. Well, you would.",
+    "1": "I served {late} for nine winters. I never saw anything. I've been asked twice today what I never saw."
+   },
+   "mark": {
+    "prompt": "Look at the painted hide",
+    "title": "And Others",
+    "look": "Somebody has painted it up on a hide. Eleven marks by one hand, and then more, by others, in ochre and in charcoal, as far down as a child can reach. The last one is a dog.",
+    "prop": "carving"
+   }
+  },
+  "ash": {
+   "title": "Ash",
+   "text": "That's that, then. {servant} made no fire that evening, and went home early, and didn't know what to do there.",
+   "later": "{late} left nothing behind, they say. Not a line. A clear conscience, then.",
+   "after": {
+    "title": "The Spoon",
+    "body": "{servant} has something for you in a leaf, and it's a bone spoon. \"There was one in the box, after all,\" says {servant}. \"So that wasn't a lie.\""
+   },
+   "town": {
+    "0": "There was a smell of burnt gut round the lodge, and nobody's cooking anything.",
+    "1": "{servant} was sitting before my hut at noon. I said, no fires today? It was the wrong thing to say."
+   },
+   "mark": {
+    "prompt": "Look at the ash pail",
+    "title": "The Last of It",
+    "look": "Cold ash, and on top of it an end of cord as long as a thumbnail, brown at the tip. There's one knot in it. It could be the beginning of anybody.",
+    "prop": "basket"
+   }
+  }
+ },
+ "hook": {
+  "call": "Can you keep a spoon?",
+  "town": {
+   "0": "They're airing the old furs up at the lodge. There's a box under them that was never opened, all these winters.",
+   "1": "{servant} came out of the lodge with a face like wet snow, and asked me whether cord keeps."
+  }
+ }
+}

@@ -1,0 +1,344 @@
+{
+  "schema": "realm-story-line/1",
+  "id": "guests",
+  "title": "The Guests on the Road",
+  "season": {
+    "family": "neighbour",
+    "causes": [
+      "feud",
+      "their_war"
+    ]
+  },
+  "summary": "A wedding is to end the quarrel of two houses, one here and one in {far}, and the guests are sitting on their trunks at the bridge and will not cross.",
+  "orphan": "home",
+  "roles": {
+    "bride": {
+      "rule": "figure:townsfolk",
+      "fallback": "figure:townsfolk",
+      "label": "the one who is to marry"
+    },
+    "aunt": {
+      "rule": "figure:elder",
+      "fallback": "figure:elder",
+      "label": "the head of the guests"
+    },
+    "steward": {
+      "rule": "loyal_noble",
+      "fallback": "figure:scholar",
+      "label": "the steward"
+    }
+  },
+  "start": "trunks",
+  "stages": {
+    "trunks": {
+      "act": 1,
+      "at": "bridge",
+      "who": "aunt",
+      "hours": "day",
+      "title": "Fourteen Trunks and a Goose",
+      "journal": "A wedding is to end an old quarrel between a house here and one in {far}. The guests are sitting at the bridge, and won't cross it.",
+      "body": "Fourteen trunks stand on the far side of the bridge, with a person on each, and {aunt} on the biggest, holding a goose. \"We're the bride's side. Forty years our two houses have been burning each other's barns, and tomorrow it's to stop. We don't cross water until somebody from the other side has carried bread over to us and walked back ahead. That's how it's done.\" You say that perhaps nobody here knows that. \"Then it's a good thing we found out before the wedding,\" says {aunt}. The goose looks at you.",
+      "choices": [
+        {
+          "id": "bread",
+          "text": "Fetch bread, and walk it over.",
+          "hint": "You'd be standing for the other house, and for the town, with a loaf.",
+          "result": "You carry it on both hands, because it seems right. Fourteen people stand up from their trunks. {aunt} breaks it, gives a piece to the goose, and says, \"Now we're in your care.\" You hadn't known that that was part of it.",
+          "next": "missing",
+          "hands": {
+            "at": "flagon",
+            "n": 1,
+            "model": "basket",
+            "prompt": "[@interact] Take a loaf for the guests",
+            "why": "fetch bread from the Flagon for the guests at the bridge",
+            "begin": "\"Today's bread, if there is any,\" says {aunt}. \"We'll wait. We've waited since yesterday.\"",
+            "steps": [
+              "You ask for the biggest loaf they've got. Nobody wants money for it, when they hear what it's for."
+            ]
+          },
+          "set": {
+            "care": 1
+          }
+        },
+        {
+          "id": "steward",
+          "text": "Send for {steward}. It's a matter for the hall.",
+          "hint": "It'll be done properly. It'll be done by somebody who hates it.",
+          "result": "{steward} comes with a loaf on a cushion and carries it over like a dead bird. They cross. Nobody has said a word to anybody.",
+          "next": "missing"
+        },
+        {
+          "id": "come",
+          "text": "\"It's only a bridge.\"",
+          "hint": "They may laugh. They may not.",
+          "result": "It's quiet for a while. Then somebody on the ninth trunk says, \"They told us you'd say that.\" In the end they do cross. They look at the water the whole way, as if it would remember.",
+          "next": "missing",
+          "set": {
+            "cold": 1
+          }
+        },
+        {
+          "id": "later",
+          "text": "Not today.",
+          "hint": "It will keep a day or two. Then somebody else will have seen to it.",
+          "stay": true
+        },
+        {
+          "id": "no",
+          "text": "Let them sit.",
+          "hint": "They've supper with them. Somebody else will see to it, or nobody will.",
+          "result": "\"We've brought our own supper,\" says {aunt}.",
+          "next": "end:refused"
+        }
+      ],
+      "task": "ask {aunt} why nobody crosses the bridge"
+    },
+    "missing": {
+      "act": 2,
+      "at": "mill",
+      "who": "aunt",
+      "wait_days": 1,
+      "hours": "dusk",
+      "title": "The Fifteenth",
+      "journal": "{aunt} wants a word with you, away from the others.",
+      "body": "{aunt} has left the goose with somebody, so it's serious. \"You'll have counted us. Fourteen.\" You have. \"There were fifteen. {bride} got down at the last inn to look at a horse.\" The wheel turns. \"That was two days ago. The horse is gone as well.\" {aunt} looks older without the goose. \"If I say it, there's no wedding, and if there's no wedding there's no peace, and I've three nephews of the right age for barns. The feast's tomorrow. What would you do?\"",
+      "choices": [
+        {
+          "id": "find",
+          "text": "\"Which way was the horse looking?\" Go after {bride}.",
+          "hint": "A long walk, and you may find somebody who doesn't want to be found.",
+          "result": "\"North,\" says {aunt}. \"To the stones. There was always something with stones, in our family.\"",
+          "next": "stones"
+        },
+        {
+          "id": "stall",
+          "text": "\"Then the feast will have to last until you've heard from them.\"",
+          "hint": "You'd have to keep a hall full of people happy. The more they like you, the longer it lasts.",
+          "result": "\"How long can people here go on eating?\" asks {aunt}. You think of the last wedding, and of the one who had to be carried out with the table. \"Long,\" you say.",
+          "check": {
+            "base": 0.4,
+            "vars": {
+              "care": 0.3,
+              "cold": -0.2
+            },
+            "win": "end:late",
+            "lose": "end:home",
+            "won": "You make eleven toasts. At the ninth people are crying. At dawn of the third day a horse comes over the bridge with somebody on it who's been thinking, and has finished.",
+            "lost": "At the fourth toast {steward} counts the chairs, and then the guests, and then puts the spoon down."
+          }
+        },
+        {
+          "id": "say",
+          "text": "Tell {steward} the truth tonight.",
+          "hint": "No wedding. Perhaps something can still be made of it, if it's said before it's found out.",
+          "result": "{steward} hears it out, sits down on the edge of the millrace in very good clothes, and begins, quite helplessly, to laugh.",
+          "next": "end:honest"
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "end:home",
+        "text": "They counted the guests at the feast. Fourteen, and a goose. By morning the trunks were gone from the inn."
+      },
+      "task": "hear what {aunt} won't say aloud"
+    },
+    "stones": {
+      "act": 2,
+      "at": "stones",
+      "who": "bride",
+      "wait_days": 0,
+      "title": "Somebody Looking at a Horse",
+      "journal": "{bride} was last seen riding toward the standing stones.",
+      "body": "The horse is grazing between the stones. {bride} is lying in the grass with a hat over the face and speaks from under it. \"If you're from my aunt, I'm dead. If you're from the other side, I'm not here yet.\" The hat comes off. \"I'm not unhappy. I only wanted to be two days where nobody was told what I'm for. It's a peace, you know. I'm a peace. Have you ever tried to be one?\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "\"Three of your cousins are the right age for barns.\"",
+          "hint": "It'll work. It's also not fair, and you both know it.",
+          "result": "{bride} looks at the hat for some time. \"That's what my aunt would've sent you to say,\" says {bride}, and whistles for the horse.",
+          "next": "end:late",
+          "harm": true
+        },
+        {
+          "id": "wait",
+          "text": "Sit down in the grass, and say nothing.",
+          "hint": "It may bring {bride} home. It may not. It's the only thing nobody has tried.",
+          "result": "It gets cool. A lark goes up. \"What's the food like, there?\" asks {bride}, much later.",
+          "check": {
+            "base": 0.65,
+            "win": "end:late",
+            "lose": "end:free",
+            "won": "\"All right,\" says {bride}. \"But I'm coming in by the back, and I'm bringing the horse.\"",
+            "lost": "\"You're good at that,\" says {bride}. \"You ought to be a peace.\" And gets on the horse, and it isn't the way to the bridge."
+          }
+        },
+        {
+          "id": "go",
+          "text": "\"Then I haven't found you.\"",
+          "hint": "{bride} rides on. What comes of it, comes to others.",
+          "result": "{bride} gives you the hat. \"So they've something to bury,\" says {bride}, and laughs, and then doesn't.",
+          "next": "end:free"
+        }
+      ],
+      "task": "find {bride} among the stones"
+    }
+  },
+  "endings": {
+    "late": {
+      "title": "Two Days Late",
+      "text": "The wedding was two days late, and one of the couple smelled of horse. In {far} they'll say that that's how it's done here. The road is open. There are three nephews who'll be very bored this summer.",
+      "later": "Those two still come in by the back to their own feasts, two days late, with a horse. Not a barn has burnt in all that time. I don't say it's the horse.",
+      "after": {
+        "at": "green",
+        "who": "aunt",
+        "title": "The Goose Stays",
+        "body": "{aunt} is still here. \"I'm leaving tomorrow,\" says {aunt}, as every day. The goose has found the fountain. Two children are being chased by it, back and forth across the green, and won't have it stopped."
+      },
+      "effects": [
+        {
+          "do": "mark",
+          "key": "guests.last",
+          "value": "late"
+        },
+        {
+          "do": "mood",
+          "by": 3
+        },
+        {
+          "do": "price",
+          "by": -300
+        }
+      ],
+      "town": [
+        "I was at that feast from the Tuesday. I couldn't tell you when it stopped being about them.",
+        "The horse was in the hall. In the hall! It was better behaved than some."
+      ],
+      "mark": {
+        "at": "bridge",
+        "off": [-2.4, -1.4],
+        "prop": "basket",
+        "prompt": "Look at the basket by the bridge",
+        "title": "For Whoever Waits",
+        "look": "A basket hangs at the near end of the bridge with a loaf in it, wrapped in a cloth. FOR ANYBODY WHO CAN'T CROSS WITHOUT, says a bit of wood. The loaf is today's. Somebody must be seeing to it."
+      }
+    },
+    "honest": {
+      "title": "Said Before Supper",
+      "text": "There was no wedding, so they had the feast without one. {steward} and {aunt} wrote something down between the fish and the pears. It isn't a marriage. It's a price for wool, and the three nephews carry it.",
+      "later": "It was to have been a wedding, that paper. You can still see the grease on it.",
+      "after": {
+        "at": "hall",
+        "who": "steward",
+        "title": "Between the Fish and the Pears",
+        "body": "\"It's the dullest thing I've ever signed,\" says {steward}, with real tenderness. \"Wool. Tolls. Whose sheep may drink where. You couldn't start a quarrel over it if you tried. You'd fall asleep before the second page.\""
+      },
+      "effects": [
+        {
+          "do": "mark",
+          "key": "guests.last",
+          "value": "honest"
+        },
+        {
+          "do": "mood",
+          "by": 1
+        }
+      ],
+      "town": [
+        "No wedding, but they let us have the pears. I've been to weddings where I got no pears.",
+        "Wool! Forty years of burning barns, and in the end it was about wool."
+      ],
+      "mark": {
+        "at": "hall",
+        "off": [-2.7, -0.7],
+        "prop": "ledger_desk",
+        "prompt": "Look at the paper on the desk",
+        "title": "Between the Fish and the Pears",
+        "look": "Eleven sheets on wool and tolls, with a ring on the third where a cup stood. At the bottom are two names, and between them, very small, somebody has drawn a horse going away."
+      }
+    },
+    "free": {
+      "title": "Not Here Yet",
+      "text": "Nobody found {bride}. The guests went home by the road they had come, faster. A barn burnt on the third night. At the bridge there are four people now where there used to be nobody, with a pole across it.",
+      "later": "There's somebody who sells horses, up north, with no hat. Pays in coin from {far}. I don't ask.",
+      "after": {
+        "at": "bridge",
+        "who": "steward",
+        "title": "The Pole",
+        "body": "{steward} walks once round the pole at the bridge. \"It's only a pole. They've got one on their side as well. Theirs is painted.\" And then, with an effort: \"Ours is to be painted too.\""
+      },
+      "effects": [
+        {
+          "do": "mark",
+          "key": "guests.last",
+          "value": "free"
+        },
+        {
+          "do": "mood",
+          "by": -1
+        },
+        {
+          "do": "price",
+          "by": 300
+        }
+      ],
+      "town": [
+        "It's burning over there again. No, sit down. It's only a barn.",
+        "If I'd had a horse like that at that age, I'd not have been at my wedding either."
+      ],
+      "mark": {
+        "at": "bridge",
+        "off": [-2.4, -1.4],
+        "prop": "patrol_barrier",
+        "prompt": "Look at the pole",
+        "title": "Ours",
+        "look": "It's been painted since: red, white, and then the paint ran out. On the bare end somebody has cut a small hat."
+      }
+    },
+    "home": {
+      "title": "Fourteen, and a Goose",
+      "text": "They counted the guests, and after that it turned out that everybody had known all along. The trunks went back over the bridge in the night. {aunt} left the goose. Nobody can say whether it's an insult.",
+      "later": "It all began again over an empty chair. The goose? The goose is still here.",
+      "after": {
+        "at": "bridge",
+        "who": "steward",
+        "title": "Whether It's an Insult",
+        "body": "{steward} has been asked to write to {far}, and to thank them for the goose, or not to. \"I've begun it six times,\" says {steward}. \"How do you spell a goose, coldly?\""
+      },
+      "effects": [
+        {
+          "do": "mark",
+          "key": "guests.last",
+          "value": "home"
+        },
+        {
+          "do": "mood",
+          "by": -2
+        },
+        {
+          "do": "price",
+          "by": 400
+        }
+      ],
+      "town": [
+        "They counted them! At the table! I'd have counted afterwards.",
+        "It bit me. The goose. I said, you're a guest here, and it bit me again."
+      ],
+      "mark": {
+        "at": "bridge",
+        "off": [-2.4, -1.4],
+        "prop": "crate",
+        "prompt": "Look at the trunk",
+        "title": "The Fifteenth",
+        "look": "One trunk has been left behind. It isn't locked. There's a wedding shirt in it, folded with great care, and on top of that a horse-brush, and it's the brush that has been used."
+      }
+    }
+  },
+  "adapt": [],
+  "hook": {
+    "call": "Do you people have bread?",
+    "town": [
+      "Fourteen of them, on trunks. I waved. They all looked at the one with the goose, and then they waved.",
+      "It's to be a wedding, and then no more barns. My uncle lost three. He says he'll believe it when he smells it."
+    ]
+  }
+}

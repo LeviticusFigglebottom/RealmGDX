@@ -12,6 +12,8 @@ extends RefCounted
 ##   after(run, day)       from a week after an end: who has a word, and the words
 ##   saw / look_back / left_word   a notice he read or took and left: others ended it, or nobody did, and somebody of the town
 ##                         says who and what came of it within two days, one such word a day, none on the first evening
+##   causes                one kind, several stories (a strip, a well, a bed): words over the scene's own, drawn when the run is made. None
+##                         comes again while another is left, and then the one he had longest ago; a later meeting knows of the first
 ##
 ## A GameSession subsystem ("pleas", PLYR, per slot). No draw but RealmRng; MULTIPLAYER_READY by slot.
 
@@ -20,18 +22,22 @@ const SCHEMA_VERSION := 1
 const DATA_PATH := "pleas/pleas.json"
 ## Chronicle kinds with a place of their own already: the granary takes the grain of a shortage (ValleyDeeds.deliver_grain).
 const ELSEWHERE: Array[String] = ["shortage"]
-const WORD_FIELDS: Array[String] = ["body", "label", "hint", "text", "locked", "why", "sum", "notice"]
+const WORD_FIELDS: Array[String] = ["body", "label", "hint", "text", "locked", "why", "sum", "title", "notice", "taken", "prompt", "look", "whom"]
 
 static var _data: Dictionary = {}
 static var _data_theme := ""
+static var _told: Dictionary = {}         # "scene:cause" -> the scene with that cause's words laid over its own
 ## Tests only: true is the town that says nothing of what he left.
 static var planted_silent := false
 ## Tests only: true is the board as it was, with nobody anywhere to do the deed with.
 static var planted_nobody := false
+## Tests only: true draws a story as if he had never come across one.
+static var planted_forgets := false
 
 var loads := 0                    # how often this book was read back: what was seen of the board before is not known after (ValleyPleas.sync)
 var _slots: Dictionary = {}       # slot -> {quest id -> run}
 var _left: Dictionary = {}        # slot -> {first_day, told_day, seen: {quest id -> 1}, words: [{qid, day, how, text, short}]}
+var _met: Dictionary = {}         # slot -> {scene -> {n: how many he has stood before, had: [the stories he has come across, the latest last]}}
 
 
 # ------------------------------------------------------------------ the data
@@ -40,6 +46,7 @@ static func data() -> Dictionary:
 	if _data.is_empty() or _data_theme != ThemeData.active_id():
 		var raw: Variant = DataRoot.load_json(DATA_PATH)
 		_data = raw if raw is Dictionary else {}
+		_told.clear()
 		_data_theme = ThemeData.active_id()
 		if _data_theme != ThemeData.DEFAULT_ID:
 			var top: Variant = DataRoot.load_json(ThemeData.rel(DATA_PATH))
@@ -54,7 +61,7 @@ static func over_words(base: Variant, top: Variant, key: String, free: bool) -> 
 		var d: Dictionary = (base as Dictionary).duplicate()
 		for k: Variant in top:
 			if d.has(k):
-				d[k] = over_words(d[k], top[k], String(k), free or String(k) in ["words", "names", "says", "if", "left"])
+				d[k] = over_words(d[k], top[k], String(k), free or String(k) in ["words", "names", "says", "if", "left", "again"])
 		return d
 	if base is Array and top is Dictionary:                    # ways, by id
 		return (base as Array).map(func(row: Variant) -> Variant:
@@ -78,12 +85,37 @@ static func kind_def(kind: String) -> Dictionary:
 	return (data().get("kinds", {}) as Dictionary).get(kind, {})
 
 
+## The scene of a run, in the words of its cause. (A save's run with none, or with one this version no longer has, has the scene's own.)
 static func run_def(run: Dictionary) -> Dictionary:
-	return kind_def(String(run.get("scene", "")))
+	return told_def(String(run.get("scene", "")), String(run.get("cause", "")))
 
 
-## The scene of a quest: its situation kind; wolves are no band.
+static func told_def(scene: String, cause: String) -> Dictionary:
+	var def := kind_def(scene)
+	var c: Variant = (def.get("causes", {}) as Dictionary).get(cause)
+	if not c is Dictionary:
+		return def
+	var key := scene + ":" + cause
+	if not _told.has(key):
+		_told[key] = over_words(def, c, "", false)
+	return _told[key]
+
+
+## The stories a scene can be, its own first: [] for one that has no other.
+static func causes(scene: String) -> Array[String]:
+	var out: Array[String] = []
+	var def := kind_def(scene)
+	if def.has("causes"):
+		out.append(String(def["cause"]))
+		for c: String in (def["causes"] as Dictionary):
+			out.append(c)
+	return out
+
+
+## The scene of a quest: its situation kind; wolves are no band; a townsman's stopped wish has the wish's own (WishPleas).
 static func scene_of(q: Dictionary, subkind := 0) -> String:
+	if q.has("scene"):
+		return String(q["scene"])
 	var k := String(q.get("situation_kind", ""))
 	return "threat_wolves" if k == "threat" and subkind == 1 else k
 
@@ -100,7 +132,7 @@ static func offered(q: Dictionary, here: int) -> bool:
 	var k := String(q.get("situation_kind", ""))
 	if k in ELSEWHERE:
 		return true
-	return not kind_def(k).is_empty() and int(q.get("settlement_id", 0)) == here
+	return not kind_def(scene_of(q)).is_empty() and int(q.get("settlement_id", 0)) == here
 
 
 # ------------------------------------------------------------------ the subsystem
@@ -146,19 +178,28 @@ func whom_to_see(slot: int, qid: String) -> String:
 	if run.is_empty() or not (String(run["state"]) in ["open", "asked"]):
 		return ""
 	var p: Dictionary = run["people"][String((run_def(run)["first"] as Array)[0])]
-	return word("see", {"who": p["name"], "where": StoryEngine.word("anchors.%s.spot" % String(p["at"]))})
+	return word("see", {"who": p["name"], "where": where_of(p)})
 
 
-## What the board says of a run and the journal keeps of it: who wants what, and why, in the words of the one who asks; "" when it is over.
-## The Chronicle's own notice speaks of an inn and a door that are not here, or says nothing at all (the feud).
+## What the board says of a run and the journal keeps of it: who wants what, and why, in the words of its own story, as the one who asks says
+## it; "" when the scene has none, or the matter is over. The Chronicle's own notice speaks of an inn and a door that are not here, or says
+## nothing at all (the feud). A wish hangs on no board.
 func notice_of(slot: int, qid: String) -> String:
 	var run := run_of(slot, qid)
-	if run.is_empty() or planted_old_notice or not (String(run["state"]) in ["open", "asked"]):
+	if run.is_empty() or planted_old_notice or run.has("wish") or not (String(run["state"]) in ["open", "asked"]):
 		return ""
 	return fill(run, String(run_def(run).get("notice", "")))
 
 
 static var planted_old_notice := false      # tests: the Chronicle's own notice, as it was
+
+
+## Where one of a run's people is to be met, in words, with its little word ("at the mill"): a place of the town; a resident, wherever the
+## day has taken them.
+static func where_of(p: Dictionary) -> String:
+	if p.has("key"):
+		return String((data()["words"]["zones"] as Dictionary).get(String(p["zone"]), data()["words"]["zones"]["town"]))
+	return StoryEngine.word("anchors.%s.spot" % String(p["at"]))
 
 
 # ------------------------------------------------------------------ a run
@@ -177,11 +218,20 @@ func begin(slot: int, q: Dictionary, ctx: Dictionary) -> Dictionary:
 	var key := RealmRng.hash_string(qid) & 0x7fffffff
 	var vars: Array = def.get("variants", [""])
 	var out := String(ctx.get("origin", "")) == String(ctx.get("place", ""))      # a cart of the town's own, on its way out
+	if ctx.has("variant"):                                    # whoever stands in the way has words of their own, or the common ones
+		vars = [String(ctx["variant"]) if String(ctx["variant"]) in vars else String(vars.back())]
 	var haul := word("bound" if out else "from", {"town": ctx.get("goal", "") if out else ctx.get("origin", "")})
 	var run := {"qid": qid, "scene": scene, "title": String((q.get("surfaces", {}) as Dictionary).get("title", "")), "place": int(q.get("settlement_id", 0)), "state": "open",
 		"variant": String(vars[RealmRng.draw_int_range(sd, key, RealmRng.STREAM_QST_TWIST, 1, 0, 0, vars.size() - 1)]), "marks": [], "day": int(ctx.get("day", 0)), "people": {}, "money": {},
 		"v": {"haul": haul, "good": String(ctx.get("good", "")), "item": String(ctx.get("item", "")), "place": String(ctx.get("place", ""))},
 		"end": "", "end_day": -1, "sum": "", "after": ""}
+	if def.has("causes"):
+		run["cause"] = _draw_cause(slot, scene, sd, key)
+	if ctx.has("wish"):
+		run["wish"] = String(ctx["wish"])
+		run["v"]["c"] = String(ctx.get("third", ""))
+		if runs(slot).values().any(func(r: Dictionary) -> bool: return String(r["scene"]) == scene):
+			mark(run, "again")
 	var u := clampf(float(ctx.get("urgency", 0.4)), 0.0, 1.0)
 	for m: String in (def.get("money", {}) as Dictionary):
 		var r: Array = def["money"][m]
@@ -192,6 +242,9 @@ func begin(slot: int, q: Dictionary, ctx: Dictionary) -> Dictionary:
 		if p.has("variant") and String(p["variant"]) != String(run["variant"]):
 			continue
 		var from := String(p["name"])
+		if bool(p.get("resident", false)):                    # one of the town's own: their own body, wherever their day takes them
+			run["people"][role] = {"name": String(ctx["names"][from]), "first": String(ctx["firsts"][from]), "id": str(ctx["ids"][from]), "key": String(ctx["keys"][from]), "at": "", "zone": "town", "out": true}
+			continue
 		var nm := String((ctx.get("names", {}) as Dictionary).get(from, ""))
 		if nm == "":
 			var pool: Array = (data().get("names", {}) as Dictionary).get(from, ["somebody"])
@@ -209,12 +262,68 @@ func begin(slot: int, q: Dictionary, ctx: Dictionary) -> Dictionary:
 	return run
 
 
+## One of the scene's stories that does not hang there already: by the seed, one he has not come across; when he has had them all, the
+## one he had longest ago.
+func _draw_cause(slot: int, scene: String, sd: int, key: int) -> String:
+	var all := causes(scene)
+	var hang: Array = runs(slot).values().filter(func(r: Dictionary) -> bool: return String(r["scene"]) == scene and String(r["state"]) in ["open", "asked"]) \
+		.map(func(r: Dictionary) -> String: return String(r.get("cause", all[0])))
+	var had: Array = [] if planted_forgets else (met_of(slot, scene)["had"] as Array)
+	var fresh := all.filter(func(c: String) -> bool: return not (c in had) and not (c in hang))
+	if not fresh.is_empty():
+		return fresh[RealmRng.draw_int_range(sd, key, RealmRng.STREAM_QST_TWIST, 40, 3, 0, fresh.size() - 1)]
+	for c: String in had:
+		if not (c in hang):
+			return c
+	return String((had + all)[0])
+
+
+func met_of(slot: int, scene: String) -> Dictionary:
+	if not _met.has(slot):
+		_met[slot] = {}
+	if not (_met[slot] as Dictionary).has(scene):
+		_met[slot][scene] = {"n": 0, "had": []}
+	return _met[slot][scene]
+
+
+## He has read a run's notice or stood before the one who asks: its story is not new to him now.
+func _came_across(slot: int, run: Dictionary) -> void:
+	var all := causes(String(run["scene"]))
+	if all.is_empty():
+		return
+	var had: Array = met_of(slot, String(run["scene"]))["had"]
+	var c := String(run.get("cause", all[0]))
+	had.erase(c)
+	had.append(c)
+
+
+## He stands before the one who asks. True the first time; from the second of the kind on, the run knows which (`nth`).
+func meets(slot: int, run: Dictionary) -> bool:
+	if bool(run.get("met", 0)):
+		return false
+	run["met"] = 1
+	if not causes(String(run["scene"])).is_empty():
+		_came_across(slot, run)
+		var m := met_of(slot, String(run["scene"]))
+		m["n"] = int(m["n"]) + 1
+		run["nth"] = int(m["n"])
+	return true
+
+
+## What whoever asks says to somebody who has met the kind before, "" at the first: a line of its own each time, by turns.
+static func again_line(run: Dictionary) -> String:
+	var lines: Array = run_def(run).get("again", [])
+	var n := int(run.get("nth", 0))
+	return fill(run, String(lines[(n - 2) % lines.size()])) if n >= 2 and not lines.is_empty() else ""
+
+
 ## Past endings are kept until their word is said; the oldest go first.
 func _trim(slot: int) -> void:
 	var rs := runs(slot)
-	var done: Array = rs.keys().filter(func(k: String) -> bool: return String(rs[k]["state"]) in ["said", "lapsed"])
+	var stands := WishPleas.standing(rs.values()).map(func(r: Dictionary) -> String: return String(r["qid"]))      # what one of these left in the town is there for good
+	var done: Array = rs.keys().filter(func(k: String) -> bool: return String(rs[k]["state"]) in ["said", "lapsed"] and not (k in stands))
 	done.sort_custom(func(a: String, b: String) -> bool: return int(rs[a]["day"]) < int(rs[b]["day"]) or (int(rs[a]["day"]) == int(rs[b]["day"]) and a < b))
-	while rs.size() > int(rule("kept")) and not done.is_empty():
+	while rs.size() - stands.size() > int(rule("kept")) and not done.is_empty():
 		rs.erase(done.pop_front())
 
 
@@ -255,8 +364,9 @@ static func args(run: Dictionary) -> Dictionary:
 	var out: Dictionary = (run["v"] as Dictionary).duplicate()
 	out["Item"] = String(out.get("item", "")).left(1).to_upper() + String(out.get("item", "")).substr(1)
 	for role: String in (run["people"] as Dictionary):
-		out[role] = String(run["people"][role]["name"]).get_slice(" of ", 0)       # "Ivo of Quenendor" is Ivo to whoever speaks of him
-		out["where_" + role] = StoryEngine.word("anchors.%s.spot" % String(run["people"][role]["at"]))
+		var p: Dictionary = run["people"][role]
+		out[role] = String(p.get("first", String(p["name"]).get_slice(" of ", 0)))       # "Ivo of Quenendor" is Ivo to whoever speaks of him
+		out["where_" + role] = where_of(p)
 	for m: String in (run["money"] as Dictionary):
 		out[m] = VoiceWords.money(int(run["money"][m]))
 	return out
@@ -344,6 +454,8 @@ func left_of(slot: int) -> Dictionary:
 func saw(slot: int, qid: String) -> void:
 	if qid != "":
 		(left_of(slot)["seen"] as Dictionary)[qid] = 1
+		if not (String(run_of(slot, qid).get("state", "")) in ["", "ended", "said", "lapsed"]):
+			_came_across(slot, run_of(slot, qid))
 
 
 ## One quest he had seen, as it is now: when others ended it, or its time ran out, the town has a word about it. `how` is read off
@@ -362,7 +474,10 @@ func look_back(slot: int, q: Dictionary, day: int) -> void:
 	var why := String(q.get("moot_cause", ""))
 	var by := why.get_slice(" resolved the trouble", 0) if not q.has("subject_ids") and st == "moot" and why.contains(" resolved the trouble") else ""
 	var how := "failed" if st == "failed" else ("moot" if by != "" else "own")
-	var pair: Array = ((data().get("left", {}) as Dictionary).get(kind, {}) as Dictionary).get(how, [])
+	var pair: Array = ((data().get("left", {}) as Dictionary).get("wish" if run.has("wish") else kind, {}) as Dictionary).get(how, [])
+	var story: Dictionary = (kind_def(kind).get("causes", {}) as Dictionary).get(String(run.get("cause", "")), {})
+	if not story.is_empty():
+		pair = story["left"][how]
 	if pair.size() < 2:
 		return
 	var a := args(run) if not run.is_empty() else {"place": String(q.get("settlement_name", ""))}
@@ -433,14 +548,50 @@ static func validate(d: Dictionary, anchors: Dictionary) -> Array[String]:
 			for one: Dictionary in ([a["yes"], a["no"]] if a.has("p") else [a]):
 				if not people.has(String(one.get("who", ""))) or (String(one.get("body", "")) == "" and not one.has("if")):
 					errs.append("%s: nobody speaks of %s a week later" % [k, e])
-			if String(ed.get("sum", "")) == "" or (not ed.has("chron") and not ed.has("dk")):
+			if def.has("mark_at") and not (ed.get("mark", {}) as Dictionary).has_all(["prop", "prompt", "title", "look"]):
+				errs.append("%s: end %s leaves nothing to see" % [k, e])
+			if String(ed.get("sum", "")) == "" or (not ed.has("chron") and not ed.has("dk") and not ed.has("won")):
 				errs.append("%s: end %s leaves no mark" % [k, e])
-		for told: Dictionary in [def]:      # the goal line is something to do ("ask why ..."), never a state of things (S32)
+		for told: Dictionary in [def] + (def.get("causes", {}) as Dictionary).values():      # the goal line is something to do ("ask why ..."), never a state of things (S32)
 			for g: Dictionary in told.get("goal", []):
 				var why := String(g.get("why", ""))
 				if why != "" and (why[0] != why[0].to_lower() or why[0] == "{"):
 					errs.append("%s: '%s' tells him nothing to do" % [k, why])
+		if def.has("causes"):
+			if String(def.get("cause", "")) == "" or (def["causes"] as Dictionary).has(String(def["cause"])) or (def.get("again", []) as Array).is_empty() or String(def.get("notice", "")) == "":
+				errs.append("%s: its own story has no name, no notice, or nothing to say to one who has met it" % k)
+			for c: String in def["causes"]:
+				var cd: Dictionary = def["causes"][c]
+				if not cd.has_all(["notice", "says", "goal", "ways", "ends", "left", "whom"]):
+					errs.append("%s/%s: a story without its notice, its people's words, its ways, its ends or whom it is about" % [k, c])
+				for how: String in ["moot", "own", "failed"]:
+					if ((cd.get("left", {}) as Dictionary).get(how, []) as Array).size() < 2:
+						errs.append("%s/%s: nobody says what became of it (%s)" % [k, c, how])
+				for lost: String in _homeless(def, cd, ""):
+					if not lost.begins_with("/left/"):
+						errs.append("%s/%s: words with no place in the scene: %s" % [k, c, lost])
 	return errs
+
+
+## The words of `top` that over_words would drop: nothing of `base` stands there.
+static func _homeless(base: Variant, top: Variant, at: String) -> Array[String]:
+	var out: Array[String] = []
+	if top is Dictionary:
+		for k: Variant in top:
+			var under: Variant = null
+			if base is Dictionary:
+				under = (base as Dictionary).get(k)
+			elif base is Array:
+				for row: Variant in base:
+					if row is Dictionary and String((row as Dictionary).get("id", "")) == String(k):
+						under = row
+			out.append_array(_homeless(under, top[k], at + "/" + String(k)))
+	elif top is Array and base is Array and (top as Array).size() == (base as Array).size():
+		for i in (top as Array).size():
+			out.append_array(_homeless(base[i], top[i], "%s/%d" % [at, i]))
+	elif base == null or typeof(base) != typeof(top) or base is Array:
+		out.append(at)
+	return out
 
 
 # ------------------------------------------------------------------ save (PLYR, per slot; docs/SAVES.md)
@@ -460,6 +611,7 @@ func on_join_slot(_s: int, _person_id: int = 0, _tick: int = 0) -> void:
 func on_leave_slot(s: int) -> void:
 	_slots.erase(s)
 	_left.erase(s)
+	_met.erase(s)
 
 
 ## Before a load (ValleySession.load_valley): a save from before this must not keep the journey being left.
@@ -468,6 +620,7 @@ static func begin_load(session: Object) -> void:
 	if b != null:
 		b._slots.clear()
 		b._left.clear()
+		b._met.clear()
 		b.loads += 1
 
 
@@ -477,7 +630,7 @@ func to_dict(s: int = -1) -> Dictionary:
 	var rs: Dictionary = runs(s).duplicate(true)
 	for q: String in rs:
 		rs[q]["place"] = str(rs[q]["place"])                   # a 64-bit id, which JSON's numbers would round
-	return {"schema_version": SCHEMA_VERSION, "runs": rs, "left": left_of(s).duplicate(true)}
+	return {"schema_version": SCHEMA_VERSION, "runs": rs, "left": left_of(s).duplicate(true), "met": (_met.get(s, {}) as Dictionary).duplicate(true)}
 
 
 func from_dict(s: Variant, d: Variant = null) -> Dictionary:
@@ -489,6 +642,7 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	if dd.is_empty():
 		_slots.erase(int(s))
 		_left.erase(int(s))
+		_met.erase(int(s))
 		return {"ok": true, "error": ""}
 	if int(dd.get("schema_version", 0)) != SCHEMA_VERSION or not (dd.get("runs") is Dictionary):
 		return {"ok": false, "error": "PLYR[%d].pleas: bad schema" % int(s)}
@@ -509,7 +663,28 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 		mine["n"] = int(l.get("n", 0))
 		mine["seen"] = l["seen"]
 		mine["words"] = (l["words"] as Array).filter(func(w: Variant) -> bool: return w is Dictionary and (w as Dictionary).has_all(["qid", "day", "how", "text", "short"]))
+	_met[int(s)] = _met_from(_whole(dd.get("met")), rs)
 	return {"ok": true, "error": ""}
+
+
+## What he has come across, out of a save. One from before the stories had causes: every scene he was asked had its own words.
+static func _met_from(m: Variant, rs: Dictionary) -> Dictionary:
+	var out := {}
+	if m is Dictionary:
+		for scene: String in m:
+			var row: Variant = m[scene]
+			var all := causes(scene)
+			if not all.is_empty() and row is Dictionary and (row as Dictionary).get("had") is Array:
+				out[scene] = {"n": maxi(int((row as Dictionary).get("n", 0)), 0), "had": (row["had"] as Array).filter(func(c: Variant) -> bool: return c is String and c in all)}
+		return out
+	for q: String in rs:
+		var scene := String(rs[q]["scene"])
+		if not bool(rs[q].get("met", 0)) or causes(scene).is_empty():
+			continue
+		if not out.has(scene):
+			out[scene] = {"n": 0, "had": [causes(scene)[0]]}
+		out[scene]["n"] = int(out[scene]["n"]) + 1
+	return out
 
 
 static func _sound(r: Dictionary) -> bool:

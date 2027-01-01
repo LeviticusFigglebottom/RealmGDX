@@ -1,0 +1,201 @@
+{
+ "schema": "realm-story-words/1",
+ "id": "guests",
+ "title": "The Guests on the Trail",
+ "summary": "A wedding is to end the quarrel of two hearths, one here and one in {far}, and the guests are sitting on their bundles at the crossing and will not cross.",
+ "roles": {
+  "bride": {
+   "label": "the one who is to marry"
+  },
+  "aunt": {
+   "label": "the head of the guests"
+  },
+  "steward": {
+   "label": "the fire-keeper"
+  }
+ },
+ "stages": {
+  "trunks": {
+   "title": "Fourteen Bundles and a Goose",
+   "journal": "A wedding is to end an old quarrel between a hearth here and one in {far}. The guests are sitting at the crossing, and won't cross it.",
+   "body": "Fourteen bundles stand on the far side of the crossing, with a person on each, and {aunt} on the biggest, holding a goose. \"We're the bride's side. Forty winters our two hearths have been burning each other's meat huts, and tomorrow it's to stop. We don't cross water until somebody from the other side has carried nut cake over to us and walked back ahead. That's how it's done.\" You say that perhaps nobody here knows that. \"Then it's a good thing we found out before the wedding,\" says {aunt}. The goose looks at you.",
+   "choices": {
+    "bread": {
+     "text": "Fetch nut cake, and walk it over.",
+     "hint": "You'd be standing for the other hearth, and for the camp, with a cake.",
+     "result": "You carry it on both hands, because it seems right. Fourteen people stand up from their bundles. {aunt} breaks it, gives a piece to the goose, and says, \"Now we're in your care.\" You hadn't known that that was part of it.",
+     "hands": {
+      "prompt": "[@interact] Take a cake for the guests",
+      "why": "fetch nut cake from the long hearth for the guests at the crossing",
+      "begin": "\"Today's nut cake, if there is any,\" says {aunt}. \"We'll wait. We've waited since yesterday.\"",
+      "steps": {
+       "0": "You ask for the biggest cake they've got. Nobody wants shells for it, when they hear what it's for."
+      }
+     }
+    },
+    "steward": {
+     "text": "Send for {steward}. It's a matter for the lodge.",
+     "hint": "It'll be done properly. It'll be done by somebody who hates it.",
+     "result": "{steward} comes with a cake on a folded hide and carries it over like a dead bird. They cross. Nobody has said a word to anybody."
+    },
+    "come": {
+     "text": "\"It's only a crossing.\"",
+     "hint": "They may laugh. They may not.",
+     "result": "It's quiet for a while. Then somebody on the ninth bundle says, \"They told us you'd say that.\" In the end they do cross. They look at the water the whole way, as if it would remember."
+    },
+    "later": {
+     "text": "Not today.",
+     "hint": "It will keep a day or two. Then somebody else will have seen to it."
+    },
+    "no": {
+     "text": "Let them sit.",
+     "hint": "They've supper with them. Somebody else will see to it, or nobody will.",
+     "result": "\"We've brought our own supper,\" says {aunt}."
+    }
+   },
+   "task": "ask {aunt} why nobody comes over the crossing"
+  },
+  "missing": {
+   "title": "The Fifteenth",
+   "journal": "{aunt} wants a word with you, away from the others.",
+   "body": "{aunt} has left the goose with somebody, so it's serious. \"You'll have counted us. Fourteen.\" You have. \"There were fifteen. {bride} got down at the last camp to look at a reindeer.\" The water goes over the weir. \"That was two days ago. The reindeer is gone as well.\" {aunt} looks older without the goose. \"If I say it, there's no wedding, and if there's no wedding there's no peace, and I've three nephews of the right age for meat huts. The feast's tomorrow. What would you do?\"",
+   "choices": {
+    "find": {
+     "text": "\"Which way was the reindeer looking?\" Go after {bride}.",
+     "hint": "A long walk, and you may find somebody who doesn't want to be found.",
+     "result": "\"North,\" says {aunt}. \"To the stones. There was always something with stones, in our family.\""
+    },
+    "stall": {
+     "text": "\"Then the feast will have to last until you've heard from them.\"",
+     "hint": "You'd have to keep a lodge full of people happy. The more they like you, the longer it lasts.",
+     "result": "\"How long can people here go on eating?\" asks {aunt}. You think of the last wedding, and of the one who had to be carried out with the log under them. \"Long,\" you say.",
+     "check": {
+      "won": "You make eleven praise-songs. At the ninth people are crying. At dawn of the third day a reindeer comes over the crossing with somebody on it who's been thinking, and has finished.",
+      "lost": "At the fourth praise-song {steward} counts the places, and then the guests, and then puts the ladle down."
+     }
+    },
+    "say": {
+     "text": "Tell {steward} the truth tonight.",
+     "hint": "No wedding. Perhaps something can still be made of it, if it's said before it's found out.",
+     "result": "{steward} hears it out, sits down on the edge of the weir in very good furs, and begins, quite helplessly, to laugh."
+    }
+   },
+   "clock": {
+    "text": "They counted the guests at the feast. Fourteen, and a goose. By morning the bundles were gone from the guest hut."
+   },
+   "task": "hear what {aunt} won't say aloud"
+  },
+  "stones": {
+   "title": "Somebody Looking at a Reindeer",
+   "journal": "{bride} was last seen riding toward the standing stones.",
+   "body": "The reindeer is grazing between the stones. {bride} is lying in the grass with a cap over the face and speaks from under it. \"If you're from my aunt, I'm dead. If you're from the other side, I'm not here yet.\" The cap comes off. \"I'm not unhappy. I only wanted to be two days where nobody was told what I'm for. It's a peace, you know. I'm a peace. Have you ever tried to be one?\"",
+   "choices": {
+    "back": {
+     "text": "\"Three of your cousins are the right age for meat huts.\"",
+     "hint": "It'll work. It's also not fair, and you both know it.",
+     "result": "{bride} looks at the cap for some time. \"That's what my aunt would've sent you to say,\" says {bride}, and whistles for the reindeer."
+    },
+    "wait": {
+     "text": "Sit down in the grass, and say nothing.",
+     "hint": "It may bring {bride} home. It may not. It's the only thing nobody has tried.",
+     "result": "It gets cool. A lark goes up. \"What's the food like, there?\" asks {bride}, much later.",
+     "check": {
+      "won": "\"All right,\" says {bride}. \"But I'm coming in by the back, and I'm bringing the reindeer.\"",
+      "lost": "\"You're good at that,\" says {bride}. \"You ought to be a peace.\" And gets on the reindeer, and it isn't the way to the crossing."
+     }
+    },
+    "go": {
+     "text": "\"Then I haven't found you.\"",
+     "hint": "{bride} rides on. What comes of it, comes to others.",
+     "result": "{bride} gives you the cap. \"So they've something to bury,\" says {bride}, and laughs, and then doesn't."
+    }
+   },
+   "task": "find {bride} among the stones"
+  }
+ },
+ "endings": {
+  "late": {
+   "title": "Two Days Late",
+   "text": "The wedding was two days late, and one of the couple smelled of reindeer. In {far} they'll say that that's how it's done here. The trail is open. There are three nephews who'll be very bored this summer.",
+   "later": "Those two still come in by the back to their own feasts, two days late, with a reindeer. Not a meat hut has burnt in all that time. I don't say it's the reindeer.",
+   "after": {
+    "title": "The Goose Stays",
+    "body": "{aunt} is still here. \"I'm leaving tomorrow,\" says {aunt}, as every day. The goose has found the spring. Two children are being chased by it, back and forth across the open ground, and won't have it stopped."
+   },
+   "town": {
+    "0": "I was at that feast from the first night. I couldn't tell you when it stopped being about them.",
+    "1": "The reindeer was in the lodge. In the lodge! It was better behaved than some."
+   },
+   "mark": {
+    "prompt": "Look at the basket by the crossing",
+    "title": "For Whoever Waits",
+    "look": "A basket hangs at the near end of the crossing with a cake in it, wrapped in leaves. The mark on the bit of wood beside it is an open hand. The cake is today's. Somebody must be seeing to it.",
+    "prop": "basket"
+   }
+  },
+  "honest": {
+   "title": "Said Before Supper",
+   "text": "There was no wedding, so they had the feast without one. {steward} and {aunt} tied something into a cord between the fish and the berries. It isn't a marriage. It's a price for hides, and the three nephews carry it.",
+   "later": "It was to have been a wedding, that cord. You can still see the grease on it.",
+   "after": {
+    "title": "Between the Fish and the Berries",
+    "body": "\"It's the dullest thing I've ever knotted,\" says {steward}, with real tenderness. \"Hides. Salt. Whose goats may drink where. You couldn't start a quarrel over it if you tried. You'd fall asleep before the second knot.\""
+   },
+   "town": {
+    "0": "No wedding, but they let us have the berries. I've been to weddings where I got no berries.",
+    "1": "Hides! Forty winters of burning meat huts, and in the end it was about hides."
+   },
+   "mark": {
+    "prompt": "Look at the long cord on the stump",
+    "title": "Between the Fish and the Berries",
+    "look": "A cord as long as a man, all about hides and salt. At the end are two name-knots, and between them, very small, somebody has tied a reindeer going away.",
+    "prop": "timber_stack"
+   }
+  },
+  "free": {
+   "title": "Not Here Yet",
+   "text": "Nobody found {bride}. The guests went home by the trail they had come, faster. A meat hut burnt on the third night. At the crossing there are four people now where there used to be nobody, with a pole across it.",
+   "later": "There's somebody who swaps reindeer, up north, with no cap. Pays in beads from {far}. I don't ask.",
+   "after": {
+    "title": "The Pole",
+    "body": "{steward} walks once round the pole at the crossing. \"It's only a pole. They've got one on their side as well. Theirs is painted.\" And then, with an effort: \"Ours is to be painted too.\""
+   },
+   "town": {
+    "0": "It's burning over there again. No, sit down. It's only a meat hut.",
+    "1": "If I'd had a reindeer like that at that age, I'd not have been at my wedding either."
+   },
+   "mark": {
+    "prompt": "Look at the pole",
+    "title": "Ours",
+    "look": "It's been painted since: red ochre, white clay, and then the clay ran out. On the bare end somebody has cut a small cap.",
+    "prop": "palisade"
+   }
+  },
+  "home": {
+   "title": "Fourteen, and a Goose",
+   "text": "They counted the guests, and after that it turned out that everybody had known all along. The bundles went back over the crossing in the night. {aunt} left the goose. Nobody can say whether it's an insult.",
+   "later": "It all began again over an empty place. The goose? The goose is still here.",
+   "after": {
+    "title": "Whether It's an Insult",
+    "body": "{steward} has been asked to send word to {far}, and to thank them for the goose, or not to. \"I've tied the first knot six times,\" says {steward}. \"How do you tie a goose, coldly?\""
+   },
+   "town": {
+    "0": "They counted them! At the feast! I'd have counted afterwards.",
+    "1": "It bit me. The goose. I said, you're a guest here, and it bit me again."
+   },
+   "mark": {
+    "prompt": "Look at the bundle",
+    "title": "The Fifteenth",
+    "look": "One bundle has been left behind. It isn't tied. There's a wedding shirt of white hide in it, folded with great care, and on top of that a hide-brush, and it's the brush that has been used.",
+    "prop": "bedroll"
+   }
+  }
+ },
+ "hook": {
+  "call": "Have you people any nut cake?",
+  "town": {
+   "0": "Fourteen of them, on bundles. I waved. They all looked at the one with the goose, and then they waved.",
+   "1": "It's to be a wedding, and then no more meat huts. My uncle lost three. He says he'll believe it when he smells it."
+  }
+ }
+}

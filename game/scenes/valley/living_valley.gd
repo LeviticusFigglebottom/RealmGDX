@@ -3992,7 +3992,7 @@ func _cands_people(pos: Vector3, fwd: Vector3) -> Array:
 	var talk := ValleyTalk.of(self).nearest(pos, fwd)
 	if not talk.is_empty():
 		out.append({"id": "talk:" + String(talk.key), "kind": "talk", "key": String(talk.key), "name": String(talk.get("name", "")),
-			"pos": talk.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false})
+			"pos": talk.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false, "bias_deg": WishPleas.first_deg(self, String(talk.key))})
 	var crowd := SettlementTalk.crowd_of(self)      # B1: a region settlement's resident in front (region on only)
 	if crowd != null and not crowd.drawn_agents().is_empty():
 		var st := SettlementTalk.of(self).nearest(pos, fwd)

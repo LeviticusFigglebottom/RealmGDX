@@ -1,0 +1,373 @@
+{
+  "schema": "realm-story-line/1",
+  "id": "eleven_names",
+  "title": "Eleven Names",
+  "season": {
+    "family": "court",
+    "causes": [
+      "old_ruler",
+      "heirless",
+      "long_reign"
+    ]
+  },
+  "summary": "A letter lies in the drawer of the ruler before this one, and was to be burnt long ago. It is not what anybody thinks.",
+  "orphan": "ash",
+  "roles": {
+    "late": {
+      "rule": "ruler_before",
+      "fallback": "figure:ruler",
+      "label": "the late ruler"
+    },
+    "heir": {
+      "rule": "realm_ruler",
+      "fallback": "figure:ruler",
+      "label": "the new ruler"
+    },
+    "servant": {
+      "rule": "figure:townsfolk",
+      "fallback": "figure:townsfolk",
+      "label": "the one who made the fires"
+    },
+    "rival": {
+      "rule": "claimant",
+      "fallback": "figure:claimant",
+      "label": "somebody with a claim"
+    },
+    "last": {
+      "rule": "figure:elder",
+      "fallback": "figure:elder",
+      "label": "the eleventh name"
+    }
+  },
+  "start": "fire",
+  "stages": {
+    "fire": {
+      "act": 1,
+      "at": "hall",
+      "who": "servant",
+      "title": "A Fire Every Winter",
+      "journal": "{servant}, who made the fires for {late}, was told to burn a letter years ago, and can't.",
+      "body": "{servant} smells of smoke and draws you behind the woodpile. \"I made {late}'s fires for twenty-two years. I was told: when I'm dead, burn what's in the drawer. I light a fire for it every winter, and then I sit by it, and it gets warm, and that's all.\" A letter comes out of the apron, thick, sealed, a little brown at one corner. \"Now the desk's to be mended. {heir} asked me yesterday whether there was anything in the drawer. I said a spoon.\"",
+      "choices": [
+        {
+          "id": "take",
+          "text": "\"Give it to me.\"",
+          "hint": "It's yours to carry then, and yours to be asked about.",
+          "result": "{servant} lets go of it one finger at a time. \"I never read it. I can't read. I only know that {late} cried over it, and {late} didn't cry over the war.\"",
+          "next": "offer"
+        },
+        {
+          "id": "burn",
+          "text": "Burn it, the two of you, now.",
+          "hint": "It's what the dead asked for.",
+          "result": "It burns like any other paper. {servant} holds the poker as you'd hold a hat. \"There,\" says {servant}. \"Twenty-two years.\"",
+          "next": "end:ash"
+        },
+        {
+          "id": "tell",
+          "text": "\"Then we take it to {heir}.\"",
+          "hint": "The straight road. {servant} will have to say that it wasn't a spoon.",
+          "result": "{servant} gives it to you to carry, and walks a step behind you. \"A spoon,\" says {heir}, slowly. \"I see. Come back tomorrow, when they've all gone.\"",
+          "next": "seat",
+          "set": {
+            "told": 1
+          }
+        },
+        {
+          "id": "later",
+          "text": "Not today.",
+          "hint": "It will keep a day or two. Then somebody else will have seen to it.",
+          "stay": true
+        },
+        {
+          "id": "no",
+          "text": "\"I don't want to know about it.\"",
+          "hint": "You don't. It goes back in the apron.",
+          "result": "\"No,\" says {servant}. \"I didn't, either.\"",
+          "next": "end:refused"
+        }
+      ],
+      "task": "hear what {servant} can't burn"
+    },
+    "offer": {
+      "act": 1,
+      "at": "flagon",
+      "who": "rival",
+      "wait_days": 1,
+      "hours": "night",
+      "title": "Lose It in My Direction",
+      "journal": "{rival} knows that you have {late}'s letter.",
+      "body": "{rival} sits down without asking, and turns a cup the right way up for you. \"You were seen behind the woodpile, with the one who makes the fires.\" The cup is filled. \"A person puts a will in a drawer because it names somebody. If it named {heir} it'd have been read out from the steps.\" Forty copper, in a neat pile. \"You needn't tell me what's in it. You needn't even give it to me. You could lose it. In my direction.\"",
+      "choices": [
+        {
+          "id": "sell",
+          "text": "Lose it in that direction.",
+          "hint": "Forty copper. Whatever it says, it'll be used.",
+          "result": "It's gone from the table before the cup is. {rival} finishes yours as well.",
+          "next": "end:sold",
+          "effects": [
+            {
+              "do": "purse",
+              "by": 40
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "text": "Go outside and break the seal.",
+          "hint": "You'll know what it is. A seal doesn't close again.",
+          "result": "It isn't a will. It's a list. Eleven names, and beside each a few words. \"Sent away for a theft. It was my brother.\" \"Hanged. I was tired.\" At the bottom: \"Somebody ought to go and tell them. I never found the day.\" Ten of the names are crossed out. They're dead.",
+          "next": "seat",
+          "set": {
+            "read": 1
+          }
+        },
+        {
+          "id": "carry",
+          "text": "\"It isn't mine to lose.\"",
+          "hint": "No coin, and {rival} isn't somebody who likes a no.",
+          "result": "\"Everybody's so honest this year,\" says {rival}, and takes the money back, and leaves you to pay for the cup.",
+          "next": "seat"
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "seat",
+        "text": "{heir} has heard about a letter. You're asked to come to the hall, by two people with spears, very politely."
+      },
+      "task": "hear what {rival} would pay for the letter"
+    },
+    "seat": {
+      "act": 2,
+      "at": "hall",
+      "who": "heir",
+      "wait_days": 1,
+      "hours": "day",
+      "title": "The Stool Beside the Chair",
+      "journal": "{heir} wants to know what {late} wrote.",
+      "body": "{heir} isn't sitting in the chair. There's a stool beside it, and the stool is quite worn. \"I keep meaning to,\" says {heir}. \"All these years. It's got the shape of somebody else.\" The hand that's held out for the letter isn't quite steady. \"Is it about me?\"",
+      "choices": [
+        {
+          "id": "give",
+          "text": "Hand it over, and wait.",
+          "hint": "You'll see what kind of ruler you've got.",
+          "result": "{heir} reads it standing up, and then again, and gets as far as the bottom. \"One of them's still alive,\" says {heir}. \"I can't go. If I go, it's the crown that's going. Would you?\" The letter comes back to you.",
+          "next": "door"
+        },
+        {
+          "id": "lie",
+          "text": "\"It says that you should have the chair.\"",
+          "hint": "It isn't what it says, or you don't know that it is. A kindness, then. {heir} will build on it.",
+          "result": "{heir} shuts both eyes for a moment. Then {heir} sits down in the chair, for the first time, carefully, as if it might be hot, and puts the letter in the fire unread.",
+          "next": "end:kind_lie",
+          "effects": [
+            {
+              "do": "nudge",
+              "on": "heir",
+              "trait": "bold",
+              "by": 1
+            }
+          ]
+        },
+        {
+          "id": "aloud",
+          "text": "Read it out, to the whole hall.",
+          "hint": "Everybody will know what {late} was. {heir} can't put it away again.",
+          "result": "You read eleven names. At the fourth somebody at the back makes a small noise, and people move aside to see who it was.",
+          "next": "door",
+          "hidden": true,
+          "needs": {
+            "var": {
+              "read": 1
+            }
+          },
+          "set": {
+            "aloud": 1
+          },
+          "effects": [
+            {
+              "do": "mood",
+              "by": -1
+            },
+            {
+              "do": "rumour",
+              "text": "They read out a list in the hall, of people {late} had wronged. Eleven. People have been counting on their fingers whether it could be more."
+            }
+          ]
+        }
+      ],
+      "task": "take {late}'s letter to {heir}"
+    },
+    "door": {
+      "act": 2,
+      "at": "cottage",
+      "who": "last",
+      "wait_days": 1,
+      "title": "The Eleventh",
+      "journal": "One of the eleven is alive: {last}, on the back lane.",
+      "body": "{last} opens the door as far as the chain. Behind there's a bed, a table and one of everything. You say what you've come to say, and that it's from {late}. It takes less time than you'd have thought. {last} listens with one hand on the door. \"Thirty-one years,\" says {last}. \"I had a speech. I used to say it to the kettle.\" The chain comes off. \"I can't remember how it began.\"",
+      "choices": [
+        {
+          "id": "kettle",
+          "text": "Go in. Ask to hear it anyway.",
+          "hint": "It'll take all evening, and it isn't meant for you.",
+          "result": "It takes until dark. It's a very good speech. For most of it you're called {late}, and you sit there and take it.",
+          "next": "end:carried",
+          "set": {
+            "heard": 1
+          }
+        },
+        {
+          "id": "paper",
+          "text": "Leave the letter there.",
+          "hint": "It belongs in that house more than in the hall. {heir} may ask for it back.",
+          "result": "{last} puts it under the leg of the table, where it's been wanting something for years, and tries it. The table stands quite still.",
+          "next": "end:carried"
+        }
+      ],
+      "task": "tell {last} what {late} wrote"
+    }
+  },
+  "endings": {
+    "carried": {
+      "title": "The Day Was Found",
+      "text": "It was told, thirty-one years late, to one of eleven. {heir} has had the stool taken away. On the back lane there's a chair out in front of {last}'s door, in the sun, and nobody can remember one there before.",
+      "later": "{heir} goes down the back lane once a year, on foot, and stays an hour. Nobody knows what they talk about. There's shouting.",
+      "after": {
+        "at": "cottage",
+        "who": "last",
+        "title": "How It Began",
+        "body": "\"I've got it!\" calls {last}, across the whole lane. \"How it began! 'You weren't even angry.' That's how.\" {last} says it again, more quietly, and seems to find that it's lost its edge. \"Well. It was good for thirty years.\""
+      },
+      "effects": [
+        {
+          "do": "mark",
+          "key": "eleven.last",
+          "value": "carried"
+        },
+        {
+          "do": "mood",
+          "by": 2
+        },
+        {
+          "do": "renown",
+          "by": 1
+        }
+      ],
+      "town": [
+        "Eleven, there were. I've been going through my own family, to see who's not here.",
+        "{last} had the door open today! Wide open. You could see the kettle."
+      ],
+      "mark": {
+        "at": "cottage",
+        "off": [-2.7, -0.7],
+        "prop": "stool",
+        "prompt": "Look at the chair by the door",
+        "title": "Somebody Else's Name",
+        "look": "A kitchen chair, put out in the sun. On the seat lies a cushion that has been made for it, not very well, by somebody who has servants for that sort of thing. The crown is on it, upside down."
+      }
+    },
+    "kind_lie": {
+      "title": "The Chair",
+      "text": "{heir} sits in the chair now, and sits well. There was a letter, and it was kind. Only {servant} looks at you, when the fire's being made, and looks away again.",
+      "later": "{heir}? Sits there as if poured into it. There was a letter from {late}, they say, that settled it. No, nobody's seen it.",
+      "after": {
+        "at": "hall",
+        "who": "servant",
+        "title": "A Spoon",
+        "body": "{servant} is raking out the ash. There's a scrap in it, brown, with half a name on it. \"I can't read,\" says {servant}. \"But I know what a name looks like.\" It goes back into the ash, and the ash into the pail."
+      },
+      "effects": [
+        {
+          "do": "mark",
+          "key": "eleven.last",
+          "value": "kind_lie"
+        }
+      ],
+      "town": [
+        "Have you seen {heir} lately? Sits up like a candle. Something was in that letter.",
+        "The stool's gone from the hall. I asked for it. It's a good stool."
+      ],
+      "mark": {
+        "at": "hall",
+        "off": [-2.0, 2.0],
+        "prop": "stool",
+        "prompt": "Look at the stool",
+        "title": "The Worn One",
+        "look": "It's been put out by the wall with the brooms. The seat is worn hollow, in the shape of one person, over a good many years. It looks more comfortable than a chair."
+      }
+    },
+    "sold": {
+      "title": "In That Direction",
+      "text": "By noon it's all over the town: a list of {late}'s crimes, eleven of them, and by evening it's thirty. {rival} never says a word about it. {rival} only looks sad.",
+      "later": "They still read that list out, at fairs. It gets longer. My cousin's in it now, and he's never been wronged in his life.",
+      "after": {
+        "at": "flagon",
+        "who": "rival",
+        "title": "A Lost Thing",
+        "body": "{rival} raises a cup to you across the whole room. \"To lost things!\" People turn round to see who's meant. In the corner somebody old is getting up to leave, a hand on every table on the way."
+      },
+      "effects": [
+        {
+          "do": "mark",
+          "key": "eleven.last",
+          "value": "sold"
+        },
+        {
+          "do": "mood",
+          "by": -3
+        }
+      ],
+      "town": [
+        "Thirty names, I heard. My neighbour's on it. He says he isn't, but he would.",
+        "I served {late} for nine years. I never saw anything. I've been asked twice today what I never saw."
+      ],
+      "mark": {
+        "at": "flagon",
+        "off": [1.4, 2.4],
+        "prop": "tax_notice",
+        "prompt": "Look at the list",
+        "title": "And Others",
+        "look": "Somebody has nailed up a copy. Eleven names in one hand, and then more, in others, in ink and in charcoal, as far down as a child can reach. The last one says: AND MY DOG."
+      }
+    },
+    "ash": {
+      "title": "Ash",
+      "text": "That's that, then. {servant} made no fire that evening, and went home early, and didn't know what to do there.",
+      "later": "{late} left nothing behind, they say. Not a line. A clear conscience, then.",
+      "after": {
+        "at": "hall",
+        "who": "servant",
+        "title": "The Spoon",
+        "body": "{servant} has something for you in a cloth, and it's a spoon. \"There was one in the drawer, after all,\" says {servant}. \"So that wasn't a lie.\""
+      },
+      "effects": [
+        {
+          "do": "mark",
+          "key": "eleven.last",
+          "value": "ash"
+        }
+      ],
+      "town": [
+        "There was a smell of burnt paper round the hall, and nobody's cooking anything.",
+        "{servant} was sitting on my step at noon. I said, no fires today? It was the wrong thing to say."
+      ],
+      "mark": {
+        "at": "hall",
+        "off": [-2.0, 2.0],
+        "prop": "pail",
+        "prompt": "Look at the ash pail",
+        "title": "The Last of It",
+        "look": "Cold ash, and on top of it a corner of paper as big as a thumbnail, brown at the edges. There's one letter on it. It could be the beginning of anybody."
+      }
+    }
+  },
+  "adapt": [],
+  "hook": {
+    "call": "Can you keep a spoon?",
+    "town": [
+      "They're mending the old desk up at the hall. There's a drawer in it that was never opened, all these years.",
+      "{servant} came out of the hall with a face like a wet week, and asked me whether paper keeps."
+    ]
+  }
+}

@@ -232,7 +232,13 @@ $godotSuites = @(
     @{ Name = "test_any_sword"; Script = "res://tests/pr/test_any_sword.gd" },
     @{ Name = "test_first_seeds"; Script = "res://tests/pr/test_first_seeds.gd" },
     @{ Name = "test_town_sights"; Script = "res://tests/pr/test_town_sights.gd" },
+    @{ Name = "test_town_year"; Script = "res://tests/pr/test_town_year.gd" },
+    @{ Name = "test_town_works"; Script = "res://tests/pr/test_town_works.gd" },
+    @{ Name = "test_town_riot"; Script = "res://tests/pr/test_town_riot.gd" },
+    @{ Name = "test_town_trial"; Script = "res://tests/pr/test_town_trial.gd" },
+    @{ Name = "test_town_riot_home"; Script = "res://tests/pr/test_town_riot_home.gd" },
     @{ Name = "test_town_sights_walk"; Script = "res://tests/pr/test_town_sights_walk.gd" },
+    @{ Name = "test_town_sights_walk_dark"; Script = "res://tests/pr/test_town_sights_walk_dark.gd" },
     @{ Name = "test_own_story"; Script = "res://tests/pr/test_own_story.gd" },
     @{ Name = "test_own_story_frontier"; Script = "res://tests/pr/test_own_story_frontier.gd" },
     @{ Name = "test_own_story_dark"; Script = "res://tests/pr/test_own_story_dark.gd" },
@@ -986,6 +992,7 @@ $godotSuites = @(
     @{ Name = "test_envoy_bearer"; Script = "res://tests/war/test_envoy_bearer.gd" },
     @{ Name = "test_siege_task"; Script = "res://tests/war/test_siege_task.gd" },
     @{ Name = "test_siege_newcomer"; Script = "res://tests/war/test_siege_newcomer.gd" },
+    @{ Name = "test_own_works"; Script = "res://tests/war/test_own_works.gd" },
     # Cloud U (docs/cloud/u/PRESETS.md): a declared war in the realms of the settings that were never walked, one a row.
     @{ Name = "test_war_worlds_same"; Script = "res://tests/war/test_war_worlds_same.gd" },
     @{ Name = "test_war_preset_dark"; Script = "res://tests/war/test_war_preset_dark.gd" },
@@ -1251,6 +1258,9 @@ $godotSuites = @(
     # Cloud MQ: the great lines are sound (8-12 stages, 3+ endings, all reachable), with 10 planted faults (seconds).
     @{ Name = "test_story_fight_fall"; Script = "res://tests/stories/test_story_fight_fall.gd" },
     @{ Name = "test_story_lines"; Script = "res://tests/stories/test_story_lines.gd" },
+    @{ Name = "test_story_wishes"; Script = "res://tests/stories/test_story_wishes.gd" },
+    @{ Name = "test_story_season"; Script = "res://tests/stories/test_story_season.gd" },
+    @{ Name = "test_story_hands"; Script = "res://tests/stories/test_story_hands.gd" },
     # Cloud MQ: every ending of the great lines has a way by choices or is the world's own (seconds; one played by keys with line= end=).
     @{ Name = "test_story_ends_by_keys"; Script = "res://tests/stories/test_story_ends_by_keys.gd" },
     # Cloud MQ: with the country closed the board posts only what can be done; grain goes to the hungry on a real cart: the rules (seconds), then
@@ -1260,11 +1270,16 @@ $godotSuites = @(
     # Cloud MQ, the generated quests (docs/cloud/mq/GENERATED.md): the rules and words (seconds); every way out in the walked valley; the
     # Chronicle's own; two kinds played by keys from New Journey; what he left, told by a townsman.
     @{ Name = "test_plea_book"; Script = "res://tests/pleas/test_plea_book.gd" },
+    @{ Name = "test_plea_stories"; Script = "res://tests/pleas/test_plea_stories.gd" },
     @{ Name = "test_pleas_live"; Script = "res://tests/pleas/test_pleas_live.gd" },
+    @{ Name = "test_pleas_beside"; Script = "res://tests/pleas/test_pleas_beside.gd" },
     @{ Name = "test_pleas_chronicle"; Script = "res://tests/pleas/test_pleas_chronicle.gd" },
     @{ Name = "test_pleas_play"; Script = "res://tests/pleas/test_pleas_play.gd" },
     @{ Name = "test_pleas_play_2"; Script = "res://tests/pleas/test_pleas_play_2.gd" },
     @{ Name = "test_pleas_left"; Script = "res://tests/pleas/test_pleas_left.gd" },
+    @{ Name = "test_wishes_live"; Script = "res://tests/pleas/test_wishes_live.gd" },
+    @{ Name = "test_wishes_play"; Script = "res://tests/pleas/test_wishes_play.gd" },
+    @{ Name = "test_wish_marks"; Script = "res://tests/pleas/test_wish_marks.gd" },
     # The same, and the town's own work: ten seeds, two presets, no notice without an end, no empty board (about 2 min).
     @{ Name = "test_pleas_board"; Script = "res://tests/pleas/test_pleas_board.gd" },
     @{ Name = "test_pleas_loaded"; Script = "res://tests/pleas/test_pleas_loaded.gd" },
@@ -1586,6 +1601,7 @@ $godotSuites = @(
     # Lane scenes: the hamlet's resident tiers (only the nearest run the full physics tick; counts and ratios, ~1 min).
     @{ Name = "test_hamlet_resident_lod"; Script = "res://scenes/hamlet/tests/test_hamlet_resident_lod.gd" },
     @{ Name = "test_hamlet_people_names"; Script = "res://people/tests/test_hamlet_people_names.gd" },
+    @{ Name = "test_ambitions"; Script = "res://people/tests/test_ambitions.gd" },
     # Lane scenes: the Sunken Vault puts the player's created hero (body, weapon, controller) on its floor.
     @{ Name = "test_vault_hero"; Script = "res://scenes/dungeon/tests/test_vault_hero.gd" },
     @{ Name = "test_vault_fight"; Script = "res://scenes/dungeon/tests/test_vault_fight.gd" },
@@ -2278,6 +2294,10 @@ if ($Profile -eq "full") {
         @{ Name = "test_hamlet_board"; Script = "res://tests/hamlets/test_hamlet_board.gd" },
         # Cloud MQ: one hamlet's matter lived by keys from New Journey to a week after its end (about 20 min).
         @{ Name = "test_hamlet_play"; Script = "res://tests/hamlets/test_hamlet_play.gd" },
+        # Cloud MQ: the villages that thank with a thing (a mantle, a knife, a bed for life), and the coin where it cannot be given (about 2 min).
+        @{ Name = "test_hamlet_gifts"; Script = "res://tests/hamlets/test_hamlet_gifts.gd" },
+        @{ Name = "test_hamlet_ever"; Script = "res://tests/hamlets/test_hamlet_ever.gd" },
+        @{ Name = "test_hamlet_road"; Script = "res://tests/hamlets/test_hamlet_road.gd" },
         @{ Name = "test_place_troubles_journey_2"; Script = "res://tests/wild/test_place_troubles_journey_2.gd" },
         @{ Name = "test_town_crisis_over"; Script = "res://tests/townlife/test_town_crisis_over.gd" },
         @{ Name = "test_quickload_lets_go"; Script = "res://tests/townlife/test_quickload_lets_go.gd" },

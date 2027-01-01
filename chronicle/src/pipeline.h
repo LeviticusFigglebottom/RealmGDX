@@ -100,7 +100,7 @@ struct NotablePassCache {
     fx rumour_q = 0, op_spread_10 = 0, op_spread_15 = 0;
     u8 cur_week = 0;
     u64 fac_gen = 0, fac_seed = 0;
-    struct Fac { u32 leader_row; EntityId leader_id; EntityId plot; fx coh; i32 leg_coh_op; u8 alive; u8 has_leader; };
+    struct Fac { u32 leader_row; EntityId leader_id; EntityId plot; fx coh; i32 leg_coh_op; u8 alive; u8 has_leader; u8 vast; };
     std::vector<Fac> fac;
 };
 struct OpinionOp {
@@ -141,6 +141,15 @@ void intent_faction(Ctx&);      // P7 monthly  : admin, cohesion, legitimacy, wa
 void intent_injector(Ctx&);     // P7 monthly  : plague, drought, ore strike (also the live passes, §20.9)
 void intent_faction_live(Ctx&); // live pass (§20.9): the faction's draws only, every time.live_politics_days
 void intent_demography(Ctx&);   // P8 yearly   : births, deaths, splits, migration
+// A player's town, day by day (YEAR_TO_DAYS.md): the year that begins with the town's own day (the first of its month) is reckoned
+// household by household on the 360 days from it, each on its own (its id's hash), with the same chances. Only while a player lives
+// there, and only from the town's first own day after he came: nobody twice in one year, nobody left out.
+Tick town_year_begin(EntityId town, Tick t);                          // the last own day of the town, today's included
+bool town_by_days(const World& w, EntityId town, Tick t);             // is this year of the town's reckoned by days?
+int town_day_of(EntityId household);                                  // 0..359, from the town's own day
+bool can_have_children(const World& w, const std::vector<Member>& members);   // a mother and a father of an age for it, as demography asks
+void intent_town_day(Ctx&);     // P8 daily    : the households whose day it is
+void intent_town_rest(Ctx&);    // P8          : all whose day is still to come this year (he has left)
 void intent_feast(Ctx&);        // P7 yearly   : the harvest feast of a town (kFeastDay; economy.model=living only)
 void intent_reaction(Ctx&);     // P1          : succession, response to revolt
 void intent_animal_season(Ctx&);     // P7 seasonal : livestock grazing/growth + wild biome packs/predation (animals.cpp)
@@ -238,6 +247,23 @@ const char* tax_outcome_token(u8 outcome);        // "paid" | "pleaded" | "refus
 // holders, nobles and officials sworn to it; the person excluded), of -1000..1000.
 struct TaxStanding { i32 ruler = 0, mean = 0, officers = 0; };
 TaxStanding tax_standing(const World& w, EntityId faction, EntityId person);
+// A town that has risen (sys_economy.cpp, OP_P_RIOT, §20.28). Diagnostics reason = 700 + RiotReject. riot_state is what the bindings show:
+// the rising (0: the town is quiet), and the cart that would leave tonight if the ruler were moved with `pledge_cp` on top of his purse (0: none).
+struct RiotState { EventId rose = 0; Tick since = 0, until = 0; EntityId ruler = 0, from = 0; i64 load = 0, days = 0; };
+RiotState riot_state(const World& w, EntityId town, i64 pledge_cp);
+RiotReject riot_check(const World& w, EntityId actor, EntityId town, i64 way, i64 amount);
+void apply_player_riot(World& w, const Command& c);
+const char* riot_reject_token(u8 reason);         // "no_riot" | "none_to_send" | ...
+// Whoever spoke for a risen town before the bench (trials.cpp, §20.30). riot_voice: {household, member} of who speaks for the town that rose with `rose`,
+// as of `at` (nobody is raised by asking). trial_weight: what it weighs against him, of a hundred, when nobody comes. Diagnostics reason = 800 + TrialReject.
+struct TrialState { EventId called = 0; EntityId who = 0, ruler = 0; i64 day = 0; u16 how = 0; i32 weight = 0; };
+std::pair<EntityId, u32> riot_voice(const World& w, EntityId town, EventId rose, Tick at);
+i32 trial_weight(const World& w, const Event& called);
+TrialState trial_state(const World& w, EntityId town);
+TrialReject trial_check(const World& w, EntityId actor, EntityId town, i64 verdict, i64 side, i64 amount);
+void apply_player_trial(World& w, const Command& c);
+void trial_day(World& w, Tick t);                 // daily, serial, after riot_day
+const char* trial_reject_token(u8 reason);
 // Plots against a ruler (players.cpp, OP_P_PLOT, §20.12). plot_check is the whole validation rule, shared by the
 // applier and the bindings; the applier pushes {tick, slot, seq, 400 + PlotReject} to diagnostics.
 PlotReject plot_check(const World& w, EntityId actor, EntityId faction, u8 action, EntityId target, i64 amount);
@@ -300,12 +326,27 @@ const char* place_reason_token(u8 reason);        // "hunger" | "fire" | ...
 // is active (the caller checks World::live_player). Weather, war detours and road raids on TRV_* streams.
 void caravan_hazards(World& w, Tick t);
 void relief_day(World& w, Tick t);        // sys_economy.cpp: a ruler sends grain to a hungry town (§20.21)
+// A ruler's own works (sys_economy.cpp, §20.29): what a month's work in the town costs his chest, and whether it can be begun now.
+fxl works_cost(const World& w, EntityId town);
+DirectiveReject works_check(const World& w, EntityId town, u16 work);
+void apply_works(World& w, EntityId ruler, EntityId town, u16 work);
+u16 works_wanted(const World& w, EntityId town);  // what the town lacks most, as works_month sees it (TownWork)
+void riot_day(World& w, Tick t);          // sys_economy.cpp: a hungry town whose ruler sent nothing rises (§20.27)
+void works_month(World& w, Tick t);       // sys_economy.cpp: what lies over a crown's reserve is paid out as wages (§20.26)
 fx outlaw_danger(const World& w, const Settlement& s);   // 0..1: outlaws on the way to a town (§20.11)
 const char* caravan_hazard_token(u8 hazard);      // "weather" | "war" | "bandits" | "beasts" | "mud" | "snow" | "storm" | "pass_shut"
 const char* directive_kind_token(u8 kind);        // "raise_taxes" ...
 const char* directive_reject_token(u8 reason);    // "not_officer" ...
 // The realm's monthly tax rate (sys_politics.cpp): the ruler's greed, then an active tax directive.
 fx realm_tax_rate(const World& w, const Faction& f);
+// Where a council or a free city rules the seat is voted on once a year, on the realm's own day (sys_politics.cpp, §20.24): mostly the
+// same head again, and somebody with a name stood against him. Only while a player is joined; a player's own seat is not voted on.
+int election_day_of(EntityId realm);                      // 0..359, the day of the year
+void elections_day(World& w, Tick t);
+void tax_day(World& w, Tick t);           // sys_politics.cpp: the turn of the year, a vast realm's governors reckon the levy (§20.22)
+struct GrudgeView { fx weight = 0; EventId event = 0; u8 kind = GR_NONE; };
+GrudgeView grudge_of(const World& w, const Person& p, Tick t);   // sys_people.cpp: the heaviest wrong of his own he holds against his ruler
+const char* grudge_token(u8 g);
 // Raises the realm's host at its capital (apply.cpp OP_RAISE_ARMY; also a muster directive). 0 if none raised.
 EntityId raise_realm_army(World& w, EntityId faction, u32 troops, EventId cause);
 bool apply_economy(World& w, const Command& c, const i64* ext);    // ops of sys_economy.cpp

@@ -59,7 +59,7 @@
         {"id": "pardon", "text": "Carry the pardon to {claimant}.",
          "hint": "A long walk to the hills, and a welcome that depends on the claimant's mood.",
          "result": "{king} presses the seal three times to be sure. \"Tell them I meant it. I always mean it.\"",
-         "next": "hills"},
+         "next": "hedge"},
         {"id": "riders", "text": "\"Send riders, not letters.\"",
          "hint": "{king} will try to be harder. Being harder means {hand}, and {hand} has methods.",
          "result": "{king} flinches, then nods. \"You're right. You're right. Go to {hand}. Tell {hand} I said... whatever is needed.\"",
@@ -81,7 +81,7 @@
         {"id": "map", "text": "Find the claimant's camp for {hand}.",
          "hint": "You go to the hills as a spy. What {hand} does with a map is not your concern. Is it?",
          "result": "\"Good.\" A purse, exact to the copper. \"Look honest. You do it well.\"",
-         "next": "hills", "set": {"spy": 1}, "effects": [{"do": "purse", "by": 20}]},
+         "next": "hedge", "set": {"spy": 1}, "effects": [{"do": "purse", "by": 20}]},
         {"id": "ride", "text": "Ride with {hand}'s men to the terraces.",
          "hint": "Riders, at last. {hand}'s riders have their own way with anyone near a raid.",
          "result": "Twelve riders, no banner. {hand} watches you mount, already counting.",
@@ -92,8 +92,35 @@
          "next": "green"}
       ]
     },
+    "hedge": {
+      "halt": true, "act": 1, "at": "terraces", "who": "farmer", "wait_days": 0, "hours": "dusk",
+      "title": "Under the Hedge",
+      "body": "{farmer} finds you looking for a dry place on the way up, and shows you one under the hedge, with the air of somebody letting a room. \"Going up to the stones? They all come by here. One came down last week with a black eye and a promotion.\" The top terrace is burned stubble. {farmer} sits down facing it, with a hayfork and a lamp. \"I sit up, nights. If it's {raiders} again I'll shout. I don't know what I'll do after the shouting.\"",
+      "task": "ask {farmer} for a dry place to sleep",
+      "journal": "It is a long way up to the stones. {farmer}, on the terraces, knows a dry place to sleep.",
+      "choices": [
+        {"id": "sit", "text": "Sit up with {farmer}.",
+         "hint": "No sleep before the hills. The whole terrace will hear that somebody did.",
+         "result": "Nobody comes. Towards morning {farmer} says, \"It's worse when they don't,\" and gives you half a cold pancake.",
+         "next": "hills", "set": {"town": 1}},
+        {"id": "read", "text": "Warm {king}'s seal over the lamp, and read what you carry.",
+         "hint": "You'd know what the pardon is worth. A seal never sits quite straight again.",
+         "result": "It forgives {claimant} everything, twice. Then it asks whether the grey mare is still alive. Then it says: come at the feast, and mind the back door, it still sticks, you have to lift it.",
+         "next": "hills", "hidden": true, "needs": {"not_var": {"spy": 1}}, "set": {"read": 1}},
+        {"id": "hear", "text": "Ask {farmer} who else has come by.",
+         "hint": "You'd go up knowing how many they are. {farmer} may tell the next one about you.",
+         "result": "\"Sixty, and they pay for eggs. Two of them were {hand}'s, last year. They've still got {hand}'s boots on.\" {farmer} looks at your boots. \"No offence.\"",
+         "next": "hills", "set": {"heard": 1}},
+        {"id": "sleep", "text": "Say good night.",
+         "hint": "You've a hill to climb.",
+         "result": "\"Mind the sheep,\" says {farmer}.",
+         "next": "hills"}
+      ],
+      "clock": {"days": 2, "next": "hills", "text": "{farmer} says somebody from the stones came down to the terraces and asked where you'd got to."},
+      "along": {"text": "Set out for the hills.", "note": "It's further than it looks from the granary. The fields stop, and then the walls between them."}
+    },
     "hills": {
-      "act": 1, "at": "stones", "who": "claimant", "wait_days": 2,
+      "act": 1, "at": "stones", "who": "claimant", "wait_days": 1,
       "title": "The Camp at the Stones",
       "body": "{claimant} sits on a fallen stone, laughing at something a cook said, and waves you closer. \"From {king}? Let me guess. A pardon. Very kind.\" The laugh stays; the eyes don't. \"My grandmother's will named my line. The council tore it up to keep a gentle fool on the seat. Now {raiders} burns our fields and the fool writes letters. Sit. Eat. Then tell me which side of this fire you're on.\"",
       "task": "tell {claimant} whose side you're on",
@@ -104,6 +131,10 @@
          "hint": "You join a plot against the crown. Plots are hanging business, and they don't let go of you.",
          "result": "{claimant} clasps your arm. \"The riders first. Then the rest. Then breakfast.\"",
          "next": "oath", "set": {"sworn": 1}, "effects": [{"do": "plot", "act": "join"}]},
+        {"id": "warn", "text": "\"Two of your people are wearing {hand}'s boots.\"",
+         "hint": "You join them, and two people in the camp have a bad evening. {claimant} will owe you one.",
+         "result": "{claimant} doesn't turn round. \"Which two? No. Don't point.\" At supper there are two bowls left over, and nobody asks whose.",
+         "next": "oath", "hidden": true, "needs": {"var": {"heard": 1}, "not_var": {"spy": 1}}, "set": {"sworn": 1, "owed": 1}, "effects": [{"do": "plot", "act": "join"}]},
         {"id": "spy", "text": "Count the tents. Report to {hand}.",
          "hint": "{hand} gets the camp. Somebody in it pays. Treachery tends to stay in the mouth.",
          "result": "You eat the claimant's bread, count the claimant's spears, and leave by the long path.",
@@ -114,7 +145,7 @@
          "result": "\"Nobody's just anything this year,\" {claimant} says. \"Safe road.\"",
          "next": "cage"}
       ],
-      "along": {"text": "Take the hill path.", "note": "You sleep under a hedge, and wake with a sheep looking at you. Somebody has seen you coming since the first gate."}
+      "along": {"text": "Sleep here, and take the hill path early.", "note": "You wake with a sheep looking at you. Then up. Somebody has seen you coming since the first gate."}
     },
     "cage": {
       "act": 2, "at": "cottage", "who": "hand", "wait_days": 1,
@@ -142,7 +173,7 @@
       ]
     },
     "oath": {
-      "act": 2, "at": "deepwood", "who": "claimant", "wait_days": 2,
+      "act": 2, "at": "deepwood", "who": "claimant", "wait_days": 1,
       "title": "The Deepwood Trail",
       "body": "{claimant} walks the trail with you, out of earshot of the camp. \"The feast at the hall. The back door, a friend inside, us in the night. {king} taken alive.\" A beat. \"Probably alive. Men get excited.\" {claimant} stops. \"I'll be honest because you'll find out anyway: a living ex-king is a banner for the next fool. I'd rather not. I'd also rather win.\"",
       "task": "hear what {claimant} means to do",
@@ -153,6 +184,10 @@
          "hint": "You're in the rising. Whatever happens to {king} happens with your hands on the door.",
          "result": "\"Good. I hate doing it alone, and I hate doing it twice.\"",
          "next": "feast"},
+        {"id": "tell", "text": "\"{king} wrote that the back door still sticks, and you have to lift it. It was meant as a kindness.\"",
+         "hint": "You read the letter. It may shame {claimant} into a real oath. It also tells them that you read it.",
+         "result": "{claimant} is quiet for the length of the wood. \"We used to steal apples by that door. The two of us.\" Then: \"Alive. I swear it. Damn you.\"",
+         "next": "feast", "hidden": true, "needs": {"var": {"read": 1}}, "set": {"promise": 1, "town": 1}, "effects": [{"do": "nudge", "on": "claimant", "trait": "kind", "by": 1}]},
         {"id": "promise", "text": "\"Swear {king} lives. Or I walk.\"",
          "hint": "{claimant} may swear. Oaths cost a claimant nothing until the night they cost everything.",
          "result": "{claimant} looks at you a long while, then swears it on the stones. It sounds real. It might be.",
@@ -243,7 +278,7 @@
       ]
     },
     "feast": {
-      "act": 3, "at": "mill", "hours": "night", "who": "claimant", "wait_days": 2,
+      "act": 3, "at": "mill", "hours": "night", "who": "claimant", "wait_days": 1,
       "title": "The Night of the Feast",
       "body": "Moon on the millrace. {claimant}'s people at the mill in dark cloaks, too many to be quiet. The hall's lights burn in the distance; {king} is toasting the harvest that {raiders} burned. {claimant} hands you a key. \"The back door. A friend opens it, then you hold it. What happens inside happens.\" Lower: \"If you'd stop it, now is when.\"",
       "task": "meet {claimant} at the mill on the night of the feast",
@@ -257,7 +292,7 @@
         {"id": "doorway", "text": "Stand in the doorway yourself.",
          "hint": "{king} walks out alive, if {claimant} keeps faith and the men obey. If not, both sides draw and the realm splits.",
          "result": "You put your back to the door and your face to {claimant}'s people.",
-         "check": {"base": 0.25, "vars": {"promise": 0.3, "town": 0.15, "lords": 0.1}, "win": "last", "lose": "end:torn", "won": "Nobody moves. Then {claimant} laughs, once, and puts the knife away. \"Walk {king} out, then. Go on. Before I change my mind.\"", "lost": "Somebody at the back throws the first stone. After that, nobody is listening to anybody."}},
+         "check": {"base": 0.25, "vars": {"promise": 0.3, "town": 0.15, "lords": 0.1, "owed": 0.15}, "win": "last", "lose": "end:torn", "won": "Nobody moves. Then {claimant} laughs, once, and puts the knife away. \"Walk {king} out, then. Go on. Before I change my mind.\"", "lost": "Somebody at the back throws the first stone. After that, nobody is listening to anybody."}},
         {"id": "guard", "text": "Run to the hall. Shout for the guard.",
          "hint": "The rising dies in the lane. {hand} gets the excuse of a lifetime.",
          "result": "You run with the key still in your fist. Behind you, {claimant} says your name once, like a verdict.",
@@ -267,7 +302,7 @@
          "result": "The guard captain counts it, yawns theatrically, and goes to check a horse.",
          "next": "last", "cost": 60, "hidden": true, "needs": {"var": {"past": "sellsword"}}, "set": {"promise": 1}}
       ],
-      "along": {"text": "Lie up with the rest till the night.", "note": "Two days in a barn, whispering. Somebody has brought a drum, and has to be asked, more than once, why."}
+      "along": {"text": "Lie up with the rest till the night.", "note": "A day in a barn, whispering. Somebody has brought a drum, and has to be asked, more than once, why."}
     },
     "hour": {
       "act": 3, "at": "yard", "who": "hand", "wait_days": 1,

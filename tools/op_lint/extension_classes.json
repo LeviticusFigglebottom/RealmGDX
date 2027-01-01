@@ -1114,6 +1114,22 @@
     {
      "arguments": [
       {
+       "name": "who",
+       "type": "int"
+      },
+      {
+       "name": "whom",
+       "type": "int"
+      }
+     ],
+     "name": "opinion_of",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
        "name": "realm_id",
        "type": "int"
       },
@@ -1123,6 +1139,154 @@
       }
      ],
      "name": "realm_standing",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "settlement_id",
+       "type": "int"
+      },
+      {
+       "name": "way",
+       "type": "int"
+      },
+      {
+       "name": "amount",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "submit_riot",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "settlement_id",
+       "type": "int"
+      },
+      {
+       "name": "way",
+       "type": "int"
+      },
+      {
+       "name": "amount",
+       "type": "int"
+      }
+     ],
+     "name": "riot_check",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      },
+      {
+       "name": "pledge_cp",
+       "type": "int"
+      }
+     ],
+     "name": "riot_state",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "settlement_id",
+       "type": "int"
+      },
+      {
+       "name": "verdict",
+       "type": "int"
+      },
+      {
+       "name": "side",
+       "type": "int"
+      },
+      {
+       "name": "amount",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "submit_trial",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "settlement_id",
+       "type": "int"
+      },
+      {
+       "name": "verdict",
+       "type": "int"
+      },
+      {
+       "name": "side",
+       "type": "int"
+      },
+      {
+       "name": "amount",
+       "type": "int"
+      }
+     ],
+     "name": "trial_check",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "trial_state",
      "return_value": {
       "type": "Dictionary"
      }

@@ -126,7 +126,8 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 		# nobody to ask. The ferryman keeps his own hours.
 		var opens := String(r.get("opens", ""))
 		var ferry := opens == "ferry"
-		if not open and not ferry:
+		var case := TownTrial.door_hint(lv) if opens == "court" else ""      # cloud PR: another's case brings him there, and the bench sits whether the house serves or not
+		if not open and not ferry and case == "":
 			continue
 		# The law's houses and the stable serve everybody; who is barred from the house gets nothing else of it, and to a wanted
 		# man nobody lends a workbench or a bed. Cuts are seen to whoever he is.
@@ -136,11 +137,12 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 		# A duty without a station or a card is only looked up (its lane has a card of its own).
 		var key := ("row" if _ferry_lands(lv, biz) else "") if ferry else ValleyTownHouse.row_key(r, biz)
 		if law:
-			key = "row" if _offered(lv, r) else ""
+			key = "row" if case != "" or _offered(lv, r) else ""
 		if key != "" and String(house_of(t, lv, String(biz["sid"]), String(r["id"])).get("bid", "")) == String(biz["bid"]):
 			var led_out := "_out" if opens == "stable" and _horse_here(lv, biz) else ""
 			v.merge(_horse_words(lv, r), true)
-			out.append({"id": "%s:%s" % [PART, String(r["id"])], "text": TownModel.fill(String(r[key + led_out]), v), "enabled": true, "hint": TownModel.fill(String(r.get("hint_own", r["hint"]) if key == "row_own" else r["hint" + led_out]), v)})
+			out.append({"id": "%s:%s" % [PART, String(r["id"])], "text": TownModel.fill(String(r[key + led_out]), v), "enabled": true,
+				"hint": case if case != "" and not _offered(lv, r) else TownModel.fill(String(r.get("hint_own", r["hint"]) if key == "row_own" else r["hint" + led_out]), v)})
 	return out
 
 

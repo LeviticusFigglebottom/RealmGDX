@@ -648,6 +648,12 @@
     "guild_a": {
       "title": "The First Hall Is Heard",
       "text": "The council finds for {guild_a}. They cheer, and then see the faces across the street and stop. Before they are round the corner there is a lower price on the stalls. {guild_b} go home without speaking, by the long way.",
+      "morning": {
+        "at": "green",
+        "who": "master_a",
+        "title": "We Have Several",
+        "body": "{master_a} has carried a full cup across the whole of the green to you, and has spilt hardly any. \"From the hall. There'll be another tomorrow. You'll find that it goes on for some time.\" There's a line down the middle of the bench that wasn't there yesterday. \"That wasn't us,\" says {master_a}. \"Three of us said so before I had asked.\" And then, lower: \"There's a small matter of a cellar wall. We're in the right again. No? It isn't urgent. We have several.\""
+      },
       "after": {
         "at": "flagon",
         "who": "master_b",
@@ -689,6 +695,12 @@
     "guild_b": {
       "title": "The Second Hall Is Heard",
       "text": "The council finds for {guild_b}. Nobody cheers; they only breathe out, all of them together. Before the doors are shut the stalls have marked {good_word} up, and nobody on the right of the street complains of it.",
+      "morning": {
+        "at": "fountain",
+        "who": "master_b",
+        "title": "Another Year",
+        "body": "\"It came at seven,\" says {master_b}. \"We haven't opened it. We walk round it.\" The crate stands by the fountain, and there are people from {guild_b} who seem to have come for water, without anything to put it in. \"My father stood before that council. So did his mother. They were both told, another year.\" {master_b} lays a hand on the lid, and takes it off again. \"What do people do afterwards? When they've been right?\""
+      },
       "after": {
         "at": "hall",
         "who": "master_a",
@@ -730,6 +742,12 @@
     "peace": {
       "title": "Neither Hall Lost",
       "text": "{master_a} nods. After a time {master_b} nods too. {chair} strikes the matter out with something like joy. Somebody carries a table out before the Flagon, and somebody else sets another against it, and at the middle, where the two halls meet, nobody has quite sat down yet.",
+      "morning": {
+        "at": "green",
+        "who": "clerk",
+        "title": "Put Down as Furniture",
+        "body": "\"It's a hearing day,\" says {clerk}. \"We sat down at nine, all of us, and there was only the one matter, and that's gone. {chair} has gone home to see to the beans. In the middle of the week!\" Four people are carrying the long table in, two aprons of the one sort and two of the other, and each of them wants the others to go first. \"I had to write down who sat in the middle,\" says {clerk}. \"There's no column for it. I've put you under furniture.\""
+      },
       "after": {
         "at": "green",
         "who": "master_a",
@@ -784,6 +802,12 @@
     "named": {
       "title": "The Third Chair",
       "text": "Two hundred people turn round to look at {hand}, who has stopped smiling. Both halls begin to shout, and it takes the council a while to understand that they are shouting the same thing. The matter is struck out. {hand} is asked to stay behind.",
+      "morning": {
+        "at": "hall",
+        "who": "chair",
+        "title": "It Ought to Have Been Me",
+        "body": "\"We kept {hand} until midnight,\" says {chair}. \"Very polite. I asked where the money had come from, and was told, from people.\" There's an empty place in the row of seats behind {chair}. Nobody will have that one back; it stands out by the fountain. \"Nine years I've sat up there, and thought that they simply hated each other. I've had to write down who found it out. It ought to have been me.\" A small cough. \"I've written that down as well.\""
+      },
       "after": {
         "at": "fountain",
         "who": "teller",
@@ -842,6 +866,12 @@
     "bought": {
       "title": "A Bad Chest",
       "text": "You are in bed on the day, as agreed. The council finds that both halls are at fault and fines them both. Within the hour somebody has offered to buy what neither can now afford to keep. {good_word} is dearer by evening, and nobody says why.",
+      "morning": {
+        "at": "fountain",
+        "who": "teller",
+        "title": "You Have a Good Colour",
+        "body": "\"You're up!\" says {teller}. \"I told them, I said, that one is very ill.\" There's a pot by the fountain with a spoon beside it. \"That's my sister's. She doesn't make it for everybody.\" Then for a while there's only the water. \"I'd said that you would speak, you see. I went to both of the halls. I said, don't you worry, there's somebody coming who has no cousins.\" {teller} looks at you kindly, and rather long. \"You've a very good colour.\""
+      },
       "after": {
         "at": "cottage",
         "who": "hand",
@@ -879,6 +909,12 @@
     "unheard": {
       "title": "Heard, and Thanked",
       "text": "The council hears you to the end, politely, which is how you know. Then somebody asks for the next matter. Both halls are found at fault and fined alike. {hand} holds the door for you on the way out. Outside, {good_word} costs more already.",
+      "morning": {
+        "at": "green",
+        "who": "clerk",
+        "title": "On Account of the Length",
+        "body": "\"I wrote it down. What you said,\" says {clerk}. \"All of it. That's what I'm for.\" A look back towards the hall. \"This morning I was asked to make a fair copy without that part. On account of the length.\" Something has been folded very small, and now it's in your hand, and {clerk} is looking at the sky. \"That's the leaf. I can't burn it; it's the council's paper. I thought that it might be better with somebody who has no cousins here.\""
+      },
       "after": {
         "at": "flagon",
         "who": "master_b",
@@ -921,6 +957,12 @@
     "alone": {
       "title": "Settled Without a Stranger",
       "text": "The council sits for an hour and finds both halls at fault. Each goes home sure that the other was let off. {hand} calls on one of them the same evening, with a purse and an air of regret, and by morning {good_word} costs more.",
+      "morning": {
+        "at": "fountain",
+        "who": "master_b",
+        "title": "A Third Hand",
+        "body": "{master_b} is standing in front of the notice with a piece of chalk, and hasn't used it. \"That last line isn't ours,\" says {master_b}. \"I'd thought that it was theirs. They think that it's ours. It's the first thing that we've agreed on since the spring.\" The chalk is put away in a pocket, and then it's seen that it was the good coat. \"You've been here the whole time, haven't you? We walked past you. Both of us did.\""
+      },
       "after": {
         "at": "fountain",
         "who": "teller",

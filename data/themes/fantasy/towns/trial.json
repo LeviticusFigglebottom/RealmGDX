@@ -1,0 +1,241 @@
+{
+ "format": "realm.town_trial",
+ "schema_version": 1,
+ "doc": "Cloud PR (SIM_CONTRACT 20.30): whoever spoke for a town that rose for bread stands before the bench (game/world/townlife/parts/town_trial.gd). {who}: the one accused; {he} {him} {his}: as `he`, `she` or `they` have it; {town}; {ruler}; {day}: the day of the world; {in}: how long till then; {house}: where the bench sits; {wit}: somebody who saw it and is afraid; {asker}: who told the player; {to}: where the one accused was sent. here: said in that town, there: in the next ones. why: why it is the player who is asked. fear: what the witness is afraid of; the answer of the same name brings them. weighs: from how much on a word is said so. Numbers of the judging are the Chronicle's (trials.cpp).",
+ "near_m": 3500,
+ "after_days": 60,
+ "reach_m": 2.6,
+ "draw_m": 120.0,
+ "hours": {
+  "from": 10,
+  "until": 16
+ },
+ "folk_hours": [
+  8,
+  18
+ ],
+ "crowd": 8,
+ "fine": {
+  "per_weight": 4
+ },
+ "wage": 40,
+ "sure": {
+  "confidence": 230,
+  "known": 1.3,
+  "plain": 1.0,
+  "thief": 0.7
+ },
+ "weighs": [
+  [
+   20,
+   "a good deal"
+  ],
+  [
+   12,
+   "something"
+  ],
+  [
+   0,
+   "a little"
+  ]
+ ],
+ "he": [
+  "he",
+  "him",
+  "his"
+ ],
+ "she": [
+  "she",
+  "her",
+  "her"
+ ],
+ "they": [
+  "they",
+  "them",
+  "their"
+ ],
+ "in": {
+  "today": "today",
+  "one": "tomorrow",
+  "more": "in {n} days"
+ },
+ "home_house": "the assize stone",
+ "no_house": "the square",
+ "here": "{ruler} wants somebody for those days at the granary. It's to be {who}, who spoke for us. The bench sits on {day}, at ten in the morning.",
+ "there": "They stood before the granary in {town}, for bread. Now {who}, who spoke for them, is called before the bench for it. On {day}, at ten in the morning.",
+ "why": {
+  "stood": "You stood with them at that door. Would you stand up once more, and say what you saw?",
+  "seen": "You were there. You know that nobody pushed. Would you say so?",
+  "watch": "You stood with the watch that day. That's why they'd listen. Would you say what you saw?",
+  "own": "You live here, and you've never made a noise. Would you say a word for {him}?",
+  "stranger": "You're not from here. Nobody can come to your door for it afterwards. Would you say a word for {him}?"
+ },
+ "row_yes": "I'll be there",
+ "row_what": "What if nobody comes?",
+ "row_no": "Not I",
+ "what": "Then it's judged without anybody. A fine, or {he} has to leave {town}. We'd be a town that let it happen, too. One has to live with that as well.",
+ "what_mild": "Then {ruler} says it alone. {He} might be sent home. Nobody here would bet a hen on it, and {who} least of all.",
+ "yes": "Thank you. {who} will be told. The bench sits at {house}.",
+ "yes_wit": "There's {wit}, too. Stood next to {him} and heard every word, and now says that it was somebody else. You might ask.",
+ "yes_fine": "And if you've more money than words: the clerk's there every day, and a fine can be paid beforehand.",
+ "no": "No. Well. One has to ask.",
+ "mark": "the bench sits on {day}, at ten",
+ "title": "A word for {who}",
+ "title_against": "A word against {who}",
+ "goal": {
+  "wit": "Ask {wit} in {town} to speak for {who}. The bench sits {in}, at ten.",
+  "go": "Speak for {who} at {house}, {town}: on {day}, at ten in the morning.",
+  "today": "Speak for {who} at {house}, {town}: today, from ten to four.",
+  "against": "Speak against {who} at {house}, {town}: on {day}, at ten in the morning.",
+  "against_today": "Speak against {who} at {house}, {town}: today, from ten to four."
+ },
+ "journal": {
+  "cause": "{who} spoke for {town} when it stood before its granary for bread, and {ruler} has {him} called before the bench for it. {asker} asked you to say a word for {him}. The whole town will be there.",
+  "cause_against": "{who} spoke for {town} when it stood before its granary for bread. {ruler} wants somebody to speak against {him} who isn't of the watch, and pays {wage} coppers for the day.",
+  "late": "If nobody comes, it's judged without anybody: a fine, or {he} is sent away.",
+  "late_mild": "If nobody comes, it hangs on {ruler} alone: {he} may be sent home, or may not.",
+  "wit_ok": "{wit} is coming too.",
+  "gain": "{who} won't forget it, and nor will {town}.",
+  "loss": "{ruler}'s people won't, either.",
+  "gain_against": "{ruler}'s people will think the better of you, and there's the coin.",
+  "loss_against": "{who} will know who it was, and so will {town}.",
+  "due_what": "the bench"
+ },
+ "over": {
+  "free": "{who} was let go.",
+  "fined": "{who} was fined.",
+  "sent": "{who} was sent away to {to}.",
+  "paid": "The fine is paid. {who} need not come.",
+  "without": "It was judged without you."
+ },
+ "late_told": "The bench in {town} has sat without you. {end}",
+ "fear": {
+  "alone": "I was there. I heard {him}. So did everybody, and everybody's waiting for somebody else to say so. So am I.",
+  "words": "I was there. But I'd say it wrong. They've somebody who writes it down, and then it's written.",
+  "house": "I was there, and that's the last time I say it. The house belongs to {ruler}. It has my children in it."
+ },
+ "say": {
+  "alone": "You wouldn't be the only one. I'm speaking, too",
+  "words": "Say what you saw. Two sentences, and sit down",
+  "house": "An empty house pays no rent. {ruler} knows that"
+ },
+ "fear_yes": {
+  "alone": "Two, then. Two's nearly a crowd. I'll be there at ten.",
+  "words": "Two sentences. I've got two. I'll be there at ten.",
+  "house": "No. It stood empty for a year before us. I'll be there at ten."
+ },
+ "fear_no": "That isn't it. Let me be for today.",
+ "fear_ok": "I'm coming. Don't look at me like that, or I'll think about it.",
+ "door_hint": "The case of {who}, on {day}, at ten",
+ "row_before": "Ask about the case of {who}",
+ "row_today": "Hear the case of {who}",
+ "row_hint": "Whoever spoke for the town when it stood before the granary",
+ "row_wait": "Your own case comes first",
+ "before_title": "The bench",
+ "before": "The clerk has one name on the sheet. \"{who}. On {day}, at ten. Or it's {fine} coppers now, and nobody need get up for it. And if you saw {him} at it: {ruler} would sooner hear that from you than from the watch. The day's paid.\"",
+ "before_said": "The clerk looks you up on the sheet. \"You're down to speak against {him}. On {day}, at ten.\"",
+ "row_fine": "Pay the fine",
+ "hint_fine": "{fine} coppers. {who} stays at home, and it's over",
+ "short": "You haven't got {fine} coppers",
+ "row_promise": "Say that you'll speak against {him}",
+ "hint_promise": "{wage} coppers, on the day, when it's said. {who} will hear of it",
+ "paid": "The clerk counts it twice and strikes the name out, along a ruler. \"A pity,\" says the clerk. \"I'd sharpened everything.\"",
+ "promised": "The clerk writes you down, under {him}. \"At ten,\" says the clerk. \"And say it slowly. I have to keep up.\"",
+ "swept": "The clerk is sweeping. \"It's been,\" says the clerk. \"You'll hear.\"",
+ "leave": "Go",
+ "case_title": "The case of {who}",
+ "charge": {
+  "unheard": "{who} stands there, hat in hand. The clerk reads it out: that {he} stood before the granary for three days, and spoke.",
+  "opened": "{who} stands there, hat in hand. The clerk reads it out: that {he} spoke, and that the granary was broken open.",
+  "cleared": "{who} stands there, hat in hand. The clerk reads it out: that {he} spoke, and that the square had to be cleared."
+ },
+ "wit_says": "{wit} gets up. \"{who} asked for bread. Nobody pushed.\" Then {wit} sits down, rather quickly.",
+ "wit_not": "\"Does anybody else speak?\" Nobody does. A good many of them look at the floor.",
+ "row_for": "Speak for {him}",
+ "hint_for_there": "You were there. They'll have to listen",
+ "hint_for_heard": "You weren't there. It'll weigh less",
+ "row_against": "Speak against {him}",
+ "hint_against": "{who} is standing three steps from you",
+ "hint_against_wage": "{wage} coppers, as agreed",
+ "row_quiet": "Say nothing",
+ "hint_quiet": "Then it's judged without you, by tonight",
+ "said": {
+  "for_there": "You say what you saw. It doesn't take long. The clerk has stopped writing and listens.",
+  "for_heard": "You say what you were told, and by whom. \"Were you there?\" asks the clerk. You weren't.",
+  "against_there": "You say it. {who} looks at you for the whole of it, and not even angrily.",
+  "against_heard": "You say it. \"Were you there?\" asks the clerk. You weren't. It's written down all the same."
+ },
+ "verdict": {
+  "free": "\"Go home,\" says the judge. {who} puts the hat on, takes it off again, and goes.",
+  "fined": "\"A fine,\" says the judge, \"by the spring.\" Behind you somebody's already going round with an apron.",
+  "sent": "\"Not in this town,\" says the judge. It's to be {to}, because there's a cart going there tonight."
+ },
+ "sum_title": "What it hung on",
+ "fact": {
+  "done": "What was done",
+  "ruler": "{ruler}",
+  "you": "You"
+ },
+ "done_weighs": {
+  "unheard": "weighs against {him}",
+  "cleared": "weighs against {him}, and a little more",
+  "opened": "weighs heavily against {him}"
+ },
+ "ruler_hard": "wants it to weigh more",
+ "ruler_mild": "wants it to weigh less",
+ "tilt_for": "{much} for {him}",
+ "tilt_against": "{much} against {him}",
+ "wage_paid": "The clerk counts out {wage} coppers, and asks you to sign for them.",
+ "helped": "the word you put in for {who}",
+ "end": {
+  "free": [
+   "{who} was let go. They sat a quarter of an hour over it."
+  ],
+  "fined": [
+   "{who} was fined. We've gone round with a hat. It was a small hat."
+  ],
+  "sent": [
+   "They've sent {who} away, to {to}. There's nobody to say the long words now."
+  ],
+  "free_for": [
+   "It was you who spoke for {who}! {He}'s home. {He} hasn't said a word since, but {he}'s home."
+  ],
+  "fined_for": [
+   "You spoke for {who}. It came to a fine. It'd have come to more."
+  ],
+  "sent_for": [
+   "You spoke for {who}. It didn't help, but you spoke. They've sent {him} to {to}."
+  ],
+  "free_against": [
+   "You spoke against {who}, and they let {him} go. I'd walk home the other way round, if I were you."
+  ],
+  "fined_against": [
+   "You spoke against {who}. We're all paying for it, a copper each."
+  ],
+  "sent_against": [
+   "{who} is gone, to {to}. You'll know why. You were there."
+  ],
+  "fined_paid": [
+   "Somebody's paid for {who}, all of it. It was you, they say. {who} doesn't know where to look."
+  ],
+  "broken": [
+   "{who} kept looking at the door. You'd said that you would come."
+  ]
+ },
+ "prompt": "[@interact] Speak with {who}",
+ "met": {
+  "called": "\"I only said it out loud,\" says {who}. \"Somebody had to. The others were all standing behind me, and I couldn't see any of them.\"",
+  "free": "\"They let me go,\" says {who}. \"I'd packed. Now I've got to unpack.\"",
+  "fined": "\"I'm paying it off,\" says {who}. \"So much a word. If I'd known, I'd have been shorter.\"",
+  "sent": "\"I'm from {town},\" says {who}. \"One says that here, and they look at one's hands. I spoke up there, once. It was about bread.\"",
+  "free_for": "\"There you are,\" says {who}. \"I'd have thought you'd be taller. When you got up, I mean. Thank you.\"",
+  "fined_for": "\"It'd have been the road, without you,\" says {who}. \"A fine's only money. I haven't any, but it's only money.\"",
+  "sent_for": "\"You came,\" says {who}. \"They sent me here all the same. But you came, and I've told them that here, too.\"",
+  "free_against": "\"I know who you are,\" says {who}. \"Good day.\"",
+  "fined_against": "\"I know who you are,\" says {who}. \"I think of you when I pay.\"",
+  "sent_against": "{who} knows you at once. \"I've nothing to say to you,\" says {who}. \"I had, in {town}. You were there.\"",
+  "fined_paid": "\"It was you,\" says {who}. \"I can't give it back. I've a hen that lays. Say when.\"",
+  "broken": "\"I thought you'd been held up,\" says {who}. \"One thinks that. All the way through one thinks that.\""
+ },
+ "no_name": "the one who spoke for them"
+}

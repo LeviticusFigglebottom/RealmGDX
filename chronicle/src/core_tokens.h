@@ -58,6 +58,8 @@ enum AllianceCallKind : u8 { AC_LEAGUE_FORMED = 1, AC_LEAGUE_DISBANDED = 2, AC_W
 enum InheritanceKind : u8 { IK_CLAIM = 1, IK_UNION = 2 };
 // EK_INJECTOR_STARTED.subkind and OP_INJECTOR a0 (0 plague, 1 drought and 2 ore strike have events of their own). APPEND-ONLY.
 enum InjectorKind : u8 { INK_PLAGUE = 0, INK_DROUGHT = 1, INK_ORE_STRIKE = 2, INK_MONSTER_MIGRATION = 3, INK_PROPHET = 4 };
+// EK_TOWN_WORKS.subkind: what the town lacks. APPEND-ONLY.
+enum WorkKind : u8 { WK_ROOFS = 1, WK_GRANARY = 2, WK_WELL = 3, WK_ROAD = 4, WK_BRIDGE = 5 };
 enum FireResponse : u8 { FRS_NONE = 0, FRS_BASIC = 1, FRS_ORGANISED = 2 };
 
 // Event kinds (subset of §6.12; append-only).
@@ -98,9 +100,19 @@ enum EventKind : u16 {
     // Grain sent by a ruler to a town of the realm whose bread stands at the ceiling (relief_day, §20.21; economy.model living): place =
     // the hungry town, actors = {it, the town the grain leaves, the ruler, the cart}, subkind = ReliefStep, payload = {measures, days on the road}.
     EK_RELIEF,
+    // A ruler takes more than a province bears (tax_day, §20.22; one vast realm, politics.model living): place = the seat of the province,
+    // actors = {the governor, the ruler, the realm}, payload = {the levy, what its towns bear; basis points}.
+    EK_HEAVY_TAXES,
+    // A player's town, day by day (town_days, docs/cloud/pr/YEAR_TO_DAYS.md; only while a player lives there): somebody without a row of
+    // their own is born, dies, or moves out into a new house with somebody of another. actors = {the town, the household, the new household}, payload = {the name's
+    // seed (of a new house also whom with, << 32), age in years | sex << 8 | how many of them << 16}.
+    EK_TOWN_BIRTH, EK_TOWN_DEATH, EK_TOWN_HOUSE,
+    // What a crown's wages of the month are paid for (works_month, §20.26; only while a player is joined): place = the town, actors = {it, the
+    // ruler, the realm}, subkind = WorkKind, payload = {the wages, the days it lasts}.
+    EK_TOWN_WORKS,
     EK_COUNT
 };
-static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_SIEGE_LIFTED == 106 && EK_PLACE_FOUNDED == 107 && EK_PLACE_HELD == 112 && EK_RELIEF == 113, "EventKind numbering (§6.12)");
+static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_SIEGE_LIFTED == 106 && EK_PLACE_FOUNDED == 107 && EK_PLACE_HELD == 112 && EK_RELIEF == 113 && EK_HEAVY_TAXES == 114 && EK_TOWN_BIRTH == 115 && EK_TOWN_HOUSE == 117 && EK_TOWN_WORKS == 118, "EventKind numbering (§6.12)");
 // §10.1 DeedKind (u16, append-only). Kinds 35-40 have no judgement rows yet (DIALOGUE, M4).
 enum DeedKind : u16 {
     DK_NONE = 0, DK_KILL, DK_WOUND, DK_ASSAULT, DK_THEFT, DK_ARSON, DK_VANDALISM, DK_TRESPASS, DK_RESCUE, DK_HEAL,
@@ -172,7 +184,22 @@ enum Op : u16 {
     // A player's place (places.cpp, SIM_CONTRACT §20.19): target = the place (0 for PLA_FOUND), the journal entry's ext
     // carries {target, PlaceAction, its words...}. Never emitted by the simulation.
     OP_P_PLACE,
+    // A player at a town that has risen for bread (cloud PR; SIM_CONTRACT §20.28): target = the town, a0 = RiotWay,
+    // a1 = BREAD: whole units of grain he gives / WORD: copper pennies he answers for / CROWD, WATCH: 1 his side won, 0 it lost.
+    OP_P_RIOT,
+    // How the case of whoever spoke for a risen town ends by a player's doing (cloud PR; SIM_CONTRACT §20.30): target = the town, a0 = TrialStep
+    // (LET_GO, FINED or SENT_AWAY: the bench is the host's), a1 = TrialSide, a2 = copper pennies when he paid the fine.
+    OP_P_TRIAL,
 };
+// EK_TRIAL.subkind: he is called before the bench (payload = {the day it sits, what the town did: RiotStep}), and how it ends (payload = {the town he
+// was sent to, TrialSide}; actors[3] the player whose doing it was). APPEND-ONLY.
+enum TrialStep : u8 { TRIAL_CALLED = 1, TRIAL_LET_GO = 2, TRIAL_FINED = 3, TRIAL_SENT_AWAY = 4 };
+enum TrialSide : u8 { TSIDE_NONE = 0, TSIDE_FOR = 1, TSIDE_AGAINST = 2, TSIDE_PAID = 3 };
+// OP_P_TRIAL rejections (diagnostics reason = 800 + code). APPEND-ONLY.
+enum TrialReject : u8 { TX_OK = 0, TX_NO_ACTOR = 1, TX_BAD_TOWN = 2, TX_BAD_VERDICT = 3, TX_BAD_SIDE = 4, TX_BAD_AMOUNT = 5, TX_NO_TRIAL = 6, TX_NOT_TODAY = 7, TX_COUNT };
+// OP_P_RIOT ways and rejections (diagnostics reason = 700 + code). APPEND-ONLY.
+enum RiotWay : u8 { RWAY_NONE = 0, RWAY_BREAD = 1, RWAY_WORD = 2, RWAY_CROWD = 3, RWAY_WATCH = 4, RWAY_COUNT };
+enum RiotReject : u8 { RX_OK = 0, RX_NO_ACTOR = 1, RX_BAD_TOWN = 2, RX_BAD_WAY = 3, RX_BAD_AMOUNT = 4, RX_NO_RIOT = 5, RX_NO_CART = 6, RX_COUNT };
 // OP_P_PLACE actions and rejections (diagnostics reason = 600 + code). APPEND-ONLY.
 //   FOUND  {x, z, homes | hearth << 8 | fenced << 16, metres to the road, 5 words of name}
 //   STATE  {homes | hearth << 8 | fenced << 16, metres to the road}: what stands there now, counted in the Bubble
@@ -202,7 +229,15 @@ enum TaxReject : u8 { TR_OK = 0, TR_NO_ACTOR = 1, TR_BAD_REALM = 2, TR_BAD_OUTCO
 enum CaravanHazard : u8 { CH_NONE = 0, CH_WEATHER = 1, CH_WAR = 2, CH_BANDITS = 3, CH_BEASTS = 4,
     // The weather that really was, where the host has told it (OP_ROAD_WEATHER); CH_WEATHER stays the season's dice.
     CH_MUD = 5, CH_SNOW = 6, CH_STORM = 7, CH_PASS_SHUT = 8, CH_COUNT };
+// EK_RIOT.subkind: a hungry town whose ruler sent nothing (riot_day, §20.27): it rises; and how it ends three days later. APPEND-ONLY.
+// payload of the rising = {the price of bread in hundredths of its base, RiotWhy: why nothing came}.
+enum RiotWhy : u8 { RW_PURSE = 1, RW_BARNS = 2, RW_UNTOLD = 3 };   // his purse was empty; no barn within reach had any, or no cart; the town was not yet so low that he heard
+// GIVEN, OPENED and CLEARED are a player's doing (OP_P_RIOT; he is actors[3]): his bread, the granary broken open, the square emptied by the watch.
+enum RiotStep : u8 { RIOT_ROSE = 1, RIOT_HEARD = 2, RIOT_UNHEARD = 3, RIOT_FED = 4, RIOT_GIVEN = 5, RIOT_OPENED = 6, RIOT_CLEARED = 7 };
 enum ReliefStep : u8 { RELIEF_SENT = 1, RELIEF_CAME = 2 };          // EK_RELIEF.subkind. APPEND-ONLY.
+// What a lord holds against his ruler as his own wrong (grudge_of, §20.22). EK_PLOT_FORMED.payload[0] of a plot begun for it; the event it
+// comes from is the plot's first cause. APPEND-ONLY.
+enum Grudge : u8 { GR_NONE = 0, GR_PASSED_OVER = 1, GR_OFFICE_LOST = 2, GR_TAXES = 3, GR_KIN_HANGED = 4, GR_TOWN_LOST = 5, GR_COUNT };
 // EK_SIEGE_LIFTED.subkind. APPEND-ONLY.
 enum SiegeEnd : u8 { SE_MARCHED_OFF = 0, SE_HOST_GONE = 1, SE_PEACE = 2, SE_DRIVEN_OFF = 3 };
 // OP_P_BATTLE phases (a1 & 15) and outcomes (a1 >> 4 & 15). APPEND-ONLY.
@@ -240,6 +275,8 @@ enum DirectiveKind : u8 {
     // the sum himself. Their events are DIR_PAY_DEMAND and DIR_SEND_HOME with him as the agent; the way
     // stands in payload[0] of a tribute paid and in payload[1] of an embassy sent home.
     DIR_BEAR_AS_IS = 21, DIR_BEAR_KINDER = 22, DIR_BEAR_RUDER = 23, DIR_BEAR_PAID = 24,
+    // A ruler sees to one of his towns (cloud PR, §20.29): a1 = the town; the kind is TownWork's, 25 the roofs to 29 the bridge. At once, never held in World::directives.
+    DIR_WORKS_ROOFS = 25, DIR_WORKS_GRANARY = 26, DIR_WORKS_WELL = 27, DIR_WORKS_ROAD = 28, DIR_WORKS_BRIDGE = 29,
     DIR_COUNT
 };
 // Why a directive was refused (players.cpp directive_check; diagnostics reason = 100 + code). APPEND-ONLY.
@@ -252,6 +289,7 @@ enum DirectiveReject : u8 {
     DR_NO_PARTNER = 17,   // nobody would answer the call to a league
     DR_NOT_FEARED = 18,   // the realm named does not outweigh this one
     DR_COLD = 19,         // their ruler does not think well enough of this one for a pact
+    DR_NOTHING_TO_MEND = 20,   // no burnt house there to roof
     DR_COUNT
 };
 // OP_P_PLOT actions (a0) and rejections (diagnostics reason = 400 + code). APPEND-ONLY. The actions are also the
@@ -282,7 +320,7 @@ enum PlotReject : u8 {
 enum PlotReveal : u8 { PRV_COURT = 0, PRV_INFORMER = 1, PRV_BETRAYED = 2, PRV_CRUSHED = 3,
                             PRV_RULER = 4 /* the ruler, warned, took them first */, PRV_COUNT };
 // EK_SUCCESSION.subkind: 0 = by right or election (as before), 1 = a plot seated a new ruler by force. APPEND-ONLY.
-enum SuccessionHow : u8 { SH_RIGHT = 0, SH_COUP = 1, SH_CLAIM = 2 };   // SH_CLAIM: OP_P_SEAT seated a chosen claimant
+enum SuccessionHow : u8 { SH_RIGHT = 0, SH_COUP = 1, SH_CLAIM = 2, SH_VOTE = 3 };   // SH_CLAIM: OP_P_SEAT seated a chosen claimant
 // OP_P_SEAT rejections (diagnostics reason = 500 + code). APPEND-ONLY.
 enum SeatReject : u8 {
     SEATR_OK = 0, SEATR_NO_ACTOR = 1, SEATR_BAD_REALM = 2, SEATR_DEAD = 3, SEATR_RULES = 4, SEATR_PLAYER = 5, SEATR_NOT_SWORN = 6,

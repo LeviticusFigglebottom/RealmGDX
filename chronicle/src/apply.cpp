@@ -295,6 +295,58 @@ static void roof_freed(World& w, EntityId sid) {
     if (w.P.economy_living && s.ruined && !s.fire_active) s.ruined--;
 }
 
+namespace {
+// The one somebody who founds a house in a player's town founds it with: a grown person of another house of the town, eighteen to forty-five,
+// at most ten years older or younger, not one of the two who keep their house; of the other sex in nineteen of twenty; who it is a hash decides, no
+// draw. They move in. Returns the seed of their name, 0 when there is nobody.
+u64 partner_for(World& w, EntityId sid, EntityId nh, EntityId parents) {
+    const Household& n = w.household(nh);
+    if (n.members.empty() || n.members.size() >= MAX_MEMBERS) return 0;
+    size_t e = 0;
+    for (size_t i = 1; i < n.members.size(); ++i) if (n.members[i].birth_tick < n.members[e].birth_tick) e = i;
+    const Member me = n.members[e];
+    const bool same = mix64(nh ^ 0x50414952ull) % 20 == 0;
+    const int today = (int)((w.tick - town_year_begin(sid, w.tick)) / TICKS_PER_DAY);
+    EntityId bh = 0; u32 bi = 0; u64 bk = ~0ull;
+    for (EntityId hid : w.settlement(sid).households) {
+        if (hid == nh || hid == parents) continue;
+        const Household& h = w.household(hid);
+        u32 grown = 0; Tick b1 = w.tick, b2 = w.tick;                 // the two eldest keep the house: nobody is taken from a marriage
+        for (const Member& m : h.members) {
+            grown += w.tick - m.birth_tick >= 18 * TICKS_PER_YEAR;
+            if (m.birth_tick < b1) { b2 = b1; b1 = m.birth_tick; } else if (m.birth_tick < b2) b2 = m.birth_tick;
+        }
+        if (grown < 3) continue;
+        const bool done = town_day_of(hid) <= today;                  // whose house has had its day this year: their year is reckoned, as the house's is
+        for (u32 i = 0; i < h.members.size(); ++i) {
+            const Member& m = h.members[i];
+            const Tick age = w.tick - m.birth_tick, gap = m.birth_tick > me.birth_tick ? m.birth_tick - me.birth_tick : me.birth_tick - m.birth_tick;
+            if (m.promoted_id || m.birth_tick <= b2 || age < 18 * TICKS_PER_YEAR || age >= 46 * TICKS_PER_YEAR || gap > 10 * TICKS_PER_YEAR || (m.sex == me.sex) != same) continue;
+            const u64 k = (mix64(mix64(hid ^ nh) + (u64)m.birth_tick + m.twin_index) >> 1) | (done ? 0 : 1ull << 63);
+            if (k >= bk) continue;
+            if (can_have_children(w, h.members)) {                    // the only woman or man of a house stays: no house is left without children for a wedding
+                std::vector<Member> left = h.members;
+                left.erase(left.begin() + i);
+                if (!can_have_children(w, left)) continue;
+            }
+            bk = k; bh = hid; bi = i;
+        }
+    }
+    if (!bh) return 0;
+    const Person p = w.member_person(bh, bi);
+    if (!p.id) return 0;
+    Household& h = w.household(bh);
+    Member m = h.members[bi];
+    h.members.erase(h.members.begin() + bi);
+    m.role = w.household(nh).role;
+    Household& house = w.household(nh);
+    const bool before = can_have_children(w, house.members);
+    house.members.push_back(m);
+    if (!before && can_have_children(w, house.members)) house.flags |= HF_WED;
+    return p.name_seed ? p.name_seed : 1;
+}
+} // namespace
+
 void apply_command(World& w, const Command& c, const i64* ext) {
     if (c.op == OP_LEAGUE) { apply_league(w, c); return; }
     if (c.op == OP_FEAST) { apply_people(w, c, ext); return; }
@@ -324,6 +376,8 @@ void apply_command(World& w, const Command& c, const i64* ext) {
     }
     if (c.op == OP_P_BATTLE) { apply_player_battle(w, c); return; }
     if (c.op == OP_P_TAX) { apply_player_tax(w, c); return; }
+    if (c.op == OP_P_TRIAL) { apply_player_trial(w, c); return; }
+    if (c.op == OP_P_RIOT) { apply_player_riot(w, c); return; }
     if (c.op == OP_P_PLOT) { apply_player_plot(w, c); return; }
     if (c.op == OP_P_SEAT) { apply_player_seat(w, c); return; }
     if (c.op == OP_P_SUCCEED) { apply_player_succeed(w, c); return; }
@@ -358,6 +412,24 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         const u32 dmask = (u32)c.a[0], births = (u32)c.a[1] & 0xFF, sexbits = (u32)c.a[1] >> 8, smask = (u32)c.a[2];
         const EntityId hid = h0.id, sid = h0.settlement;
         const TagId hrole = h0.role;
+        // A player's town tells of it (EK_TOWN_*): who they were, before the house is another. Nothing is drawn, nobody gets a row.
+        struct Told { u16 kind; u64 seed; i64 what; };
+        std::vector<Told> told;
+        const bool tell = (c.a[3] >> 32) & 1;
+        if (tell) {
+            const u32 nm = (u32)h0.members.size();
+            int eldest = -1; u32 out = 0;
+            for (u32 i = 0; i < nm; ++i) {
+                if (dmask & (1u << i)) {
+                    const Person p = w.member_person(hid, i);
+                    if (p.id) told.push_back({EK_TOWN_DEATH, p.name_seed, (i64)w.age_years(p.birth_tick) | ((i64)p.sex << 8) | (1ll << 16)});
+                } else if (smask & (1u << i)) { ++out; if (eldest < 0 || h0.members[i].birth_tick < h0.members[(size_t)eldest].birth_tick) eldest = (int)i; }
+            }
+            if (eldest >= 0) {
+                const Person p = w.member_person(hid, (u32)eldest);
+                if (p.id) told.push_back({EK_TOWN_HOUSE, p.name_seed, (i64)w.age_years(p.birth_tick) | ((i64)p.sex << 8) | ((i64)out << 16)});
+            }
+        }
         std::vector<Member>& moved = w.scratch_moved;
         moved.clear();
         if (dmask || smask) {
@@ -372,14 +444,27 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         }
         for (u32 b = 0; b < births && h0.members.size() < MAX_MEMBERS; ++b)
             h0.members.push_back(Member{w.tick, (u8)b, (u8)((sexbits >> b) & 1), 0, hrole, 0, 0});
+        if (tell && births) {
+            for (u32 i = 0; i < h0.members.size(); ++i) if (h0.members[i].birth_tick == w.tick) {
+                const Person p = w.member_person(hid, i);
+                if (p.id) told.push_back({EK_TOWN_BIRTH, p.name_seed, ((i64)p.sex << 8) | ((i64)births << 16)});
+                if (births > 1) break;                                    // two at once are one piece of news
+            }
+        }
+        EntityId new_house = 0;
         const bool empty_now = h0.members.empty();
         if (!moved.empty()) {
             u8 good = (u8)c.a[3];
             EntityId nh = w.spawn_household(sid, role_of_good(good), good);          // invalidates h0
             Household& n = w.household(nh);
+            new_house = nh;
             n.members = moved;
             for (auto& m : n.members) m.role = n.role;
             n.food = fx_from_int(10);
+            if (tell) {                                    // a player's town: who moves out does so with somebody (§20.23)
+                const u64 with = partner_for(w, sid, nh, hid);
+                for (Told& x : told) if (with && x.kind == EK_TOWN_HOUSE) x.seed |= with << 32;
+            }
         }
         if (empty_now) {
             w.household(hid).flags &= ~HF_ALIVE;
@@ -398,6 +483,8 @@ void apply_command(World& w, const Command& c, const i64* ext) {
                 retrade = true;
             }
         }
+        for (const Told& e : told)
+            w.emit(e.kind, sid, {{sid, AR_WITNESS}, {hid, AR_AGENT}, {e.kind == EK_TOWN_HOUSE ? new_house : 0, AR_TARGET}}, 0, 0, FX_ONE, F(4, 100), (i64)e.seed, e.what);
         touch(w, sid, (births > 0 && w.household(hid).members.size() >= 6) || !moved.empty() || empty_now || retrade);
         return;
     }
@@ -437,6 +524,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         if (!(p.flags & PF_ALIVE) || p.liege != c.target || p.plot || !faction_alive(w, c.target)) return;
         if (w.faction(c.target).plot || w.faction(c.target).leader == p.id) return;
         open_plot(w, p.id, c.target, c.cause, EK_PLOT_FORMED);
+        w.events.back().payload[0] = c.a[0];                      // Grudge: the wrong it began with (§20.22), its event the first cause
         return;
     }
     case OP_JOIN_PLOT: {
@@ -665,6 +753,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         if (c.a[0]) {                                            // the gallows (a dark, remembered event)
             EventId ex = w.emit(EK_EXECUTION, w.faction(f).capital, {{lid, AR_VICTIM}, {ruler, AR_AGENT}}, ev, 0, FX_ONE, F(6, 10),
                                 0, 0, EF_GORE);
+            w.remember_wrong(ex, f);
             w.witness(ex);
             w.kill_person(lid, ex);
         } else {
@@ -722,6 +811,8 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EventId ev = w.emit(EK_SUCCESSION, f.capital, {{fid, AR_TARGET}, {pick, AR_BENEFICIARY}, {old, AR_VICTIM}}, c.cause, 0,
                             FX_ONE, F(6, 10), by_heir ? 0 : 1);
         w.faction(fid).last_succession = ev;
+        if (const EntityId rv = (EntityId)c.a[2]) if (rv != pick && w.person_alive(rv) && w.person(rv).liege == fid) w.events.back().actors[3] = Actor{rv, AR_VICTIM};
+        w.remember_wrong(ev, fid);                                // the late ruler's blood, set aside (§20.22)
         if (w.P.politics_living) w.witness(ev);                   // the realm's notables remember it (§20.15)
         if (kin_realm && faction_alive(w, kin_realm)) {
             auto& cl = w.faction(kin_realm).claims;

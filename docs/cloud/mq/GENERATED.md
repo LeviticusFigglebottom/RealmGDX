@@ -100,6 +100,14 @@ A fight for the crag's captain, the wolf den emptied, or a cart walked in by the
 has a word (and money) for him a week later too. Emptying the den before anybody took the notice tells the Chronicle as well. The
 band of a notice has a speaker of its own on the road, so a threat can still be ended when the crag's captain is long dead.
 
+**One kind, several stories** (`causes` in the data, 31 December 2026). A month played (Free Cities, seed 2) opened every feud with the
+same grandfather's strip. Each kind above has three stories of its own now: a feud is over a strip, a well or a bed; a debt over a bad
+spring, a horse or a roof; and so on, eight kinds in both themes. A story is words over the scene's own, never another way, price or
+effect: its notice on the board, what each side says, the ways, the ends, the word a week later and what the town says when he left it.
+Which one a notice has is settled when its run is made: by the seed, among those he has not come across; when he has had them all, the
+one he had longest ago; never one that hangs there already, while there is another. Whoever asks says so, in one line, when it is not his first of the
+kind (`again`). Saved per slot (`met`). `test_plea_stories` reads every sentence for another story's things.
+
 **What is no longer offered:** a siege, an empty throne, a plot, a heresy, a famine or a threat *made up by the density
 director*. Only the Chronicle may say those, and nobody could do anything about them. The director now spawns at the town he can
 walk in, only the six kinds above that are between a few people (`SituationDensityDirector.kinds_allowed`, `spawn_only_at`; both
@@ -126,6 +134,8 @@ The same fifteen worlds, `probe_what_is_asked.gd` without `base`:
 
 Every first evening has work of the town's own, and so has every one of the 31 days in all fifteen worlds. The 88 away are
 grain for other towns.
+
+`ambition_blocked` is no longer thought up either: the walked town's are its own people's, met in their own talk (WISHES.md).
 
 ## 3. Verdict by kind
 

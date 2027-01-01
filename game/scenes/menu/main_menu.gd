@@ -2482,6 +2482,9 @@ func _restore_wizard_focus(path: NodePath, step: int) -> void:
 	if step != current_wizard_step or not is_inside_tree() or get_viewport().gui_get_focus_owner() != null:
 		return
 	var c := _wizard_body.get_node_or_null(path) as Control
+	if c == null and path.get_name_count() >= 2:      # the page came out in another shape (more places known): the same control, wherever it stands now
+		var box := _wizard_body.find_child(String(path.get_name(path.get_name_count() - 2)), true, false)
+		c = box.get_node_or_null(NodePath(String(path.get_name(path.get_name_count() - 1)))) as Control if box != null else null
 	var called := String(path.get_name(path.get_name_count() - 1)) if path.get_name_count() > 0 else ""
 	if c == null and called != "" and not called.begins_with("@"):      # a box above it was built without a name and has another now (the list's pager lost the keys after its first turn)
 		c = _wizard_body.find_child(called, true, false) as Control

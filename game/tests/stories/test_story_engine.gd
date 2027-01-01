@@ -19,6 +19,9 @@ extends SceneTree
 ##   SE8  deterministic: the same snapshots and choices give the same digest
 ##   SE9  planted faults: a forged choice and a choice at a stage not offered are refused and change nothing; a save
 ##        with a bad state or an unknown line is refused
+##   SE10 whoever takes the first answer of the War and goes along every time is never gone longer than 28 hours behind
+##        one card, and is met by somebody at the end of each; left alone, an evening on the way goes on without him
+##        (planted: the three days' march of before)
 ##   godot --headless --path game --script res://tests/stories/test_story_engine.gd   (exit = failures)
 
 const SL := preload("res://tests/stories/test_story_lines.gd")
@@ -310,8 +313,8 @@ func _run() -> void:
 		var early := ew.meetings(0).any(mine)
 		ew.advance(_at(_without(snap, pid) if how == "dead" else snap, d0 + StoryEngine.AFTER_DAYS))
 		var there := ew.meetings(0).any(mine)
-		var once := ew.meet_after(0, "past") if how == "met" else true
-		var again := ew.meet_after(0, "past") if how == "met" else false
+		var once := ew.meet_after(0, "past") == "after" if how == "met" else true
+		var again := ew.meet_after(0, "past") != "" if how == "met" else false
 		ew.advance(_at(snap, d0 + StoryEngine.AFTER_DAYS + StoryEngine.AFTER_LASTS_DAYS))
 		var end_state := String(rw.get("after", ""))
 		ew.drain(0)
@@ -325,6 +328,76 @@ func _run() -> void:
 		word_ok = word_ok and not early and there == (how != "dead") and once and not again and not ew.meetings(0).any(mine) \
 			and end_state == ("met" if how == "met" else "passed") and talk == 2 and ew.drain(0).filter(func(o: Dictionary) -> bool: return String(o["line"]) == "past").is_empty()
 	_gate("SE6d", word_ok, "a week on somebody has a word, once, for three weeks; the dead have none; a year on it is talk", said)
+
+	# ---- SE6e the morning after (the world's own stories): on the day after every ending somebody waits with a word, for three
+	# days, once, also after a save; then the week's word comes as before; two people of the town speak of it that same day.
+	# PLANTED: an ending without its morning has nobody there.
+	var dawn_bad: Array = []
+	var dawns := 0
+	for lid: String in StoryEngine.line_ids():
+		var d_line := StoryEngine.line(lid)
+		if not StoryEngine.own_world(d_line):
+			continue
+		for en: String in (d_line["endings"] as Dictionary).keys():
+			dawns += 1
+			var em := StoryEngine.new()
+			em.join(0)
+			em.advance(snap)
+			em.runs(0).erase(lid)
+			em._begin_run(snap, 0, lid, d0)
+			var rm := em.run_of(0, lid)
+			if rm.is_empty():
+				dawn_bad.append([lid, en, "no run"])
+				continue
+			em._finish(0, rm, en, d0)
+			em.drain(0)
+			var here := func(x: StoryEngine) -> Array: return x.meetings(0).filter(func(m: Dictionary) -> bool: return bool(m.get("after", false)) and String(m["line"]) == lid)
+			var same_day := (here.call(em) as Array).size()
+			em.advance(_at(snap, d0 + 1))
+			var got: Array = here.call(em)
+			var el := StoryEngine.new()                  # saved and loaded while somebody waits
+			el.from_dict(0, JSON.parse_string(JSON.stringify(em.to_dict(0))))
+			el.day = em.day
+			var kept := (here.call(el) as Array).size()
+			var who := String((StoryEngine.after_of(rm, "morning")).get("who", "?"))
+			var words := 0
+			for k in 2:
+				var tl := em.town_line(0, snap)
+				if String(tl.get("line", "")) == lid:
+					words += 1
+					em.town_told(0, tl)
+			var was := em.meet_after(0, lid)
+			var after_that := (here.call(em) as Array).size()
+			em.advance(_at(snap, d0 + StoryEngine.AFTER_DAYS))
+			var week: Array = here.call(em)
+			if same_day != 0 or got.size() != 1 or String(got[0]["role"]) != who or String((got[0]["who"] as Dictionary).get("name", "")) == "" or kept != 1 \
+					or words != 2 or was != "morning" or after_that != 0 or week.size() != 1 or em.meet_after(0, lid) != "after":
+				dawn_bad.append([lid, en, same_day, got.size(), kept, words, was, after_that, week.size()])
+			var late := StoryEngine.new()                # nobody came by: on the fourth day the moment has passed
+			late.join(0)
+			late.advance(snap)
+			late.runs(0).erase(lid)
+			late._begin_run(snap, 0, lid, d0)
+			late._finish(0, late.run_of(0, lid), en, d0)
+			late.advance(_at(snap, d0 + 1))
+			late.advance(_at(snap, d0 + 1 + StoryEngine.MORNING_LASTS_DAYS))
+			if not (here.call(late) as Array).is_empty():
+				dawn_bad.append([lid, en, "still there"])
+	_gate("SE6e", dawns >= 42 and dawn_bad.is_empty(), "the morning after every ending of a world's own story somebody comes, and two people speak of it (%d)" % dawns, dawn_bad)
+	var mute := StoryEngine.new()
+	mute.join(0)
+	mute.advance(snap)
+	mute.runs(0).erase("halls")
+	mute._begin_run(snap, 0, "halls", d0)
+	mute._finish(0, mute.run_of(0, "halls"), "peace", d0)
+	var words_of: Dictionary = StoryEngine.line("halls")["endings"]["peace"]
+	var its_morning: Dictionary = words_of["morning"]
+	words_of.erase("morning")
+	mute.advance(_at(snap, d0 + 1))
+	var nobody := not mute.meetings(0).any(func(m: Dictionary) -> bool: return bool(m.get("after", false)))
+	var told_off := StoryEngine.validate_line(StoryEngine.line("halls")).any(func(x: String) -> bool: return x.contains("no morning"))
+	words_of["morning"] = its_morning
+	_gate("SE6f", nobody and told_off, "PLANTED: an ending without its morning leaves the third day empty, and the lines' own check says so", [nobody, told_off])
 
 	# ---- SE7 save and load through the session
 	var se := StoryEngine.of(s)
@@ -363,7 +436,63 @@ func _run() -> void:
 	var rb2 := StoryEngine.new().from_dict(0, bad2)
 	_gate("SE9", not bool(forged.get("ok", true)) and not bool(wrong.get("ok", true)) and ea.digest() == before and not bool(rb.get("ok", true)) and not bool(rb2.get("ok", true)),
 		"planted: a forged choice, a choice from another stage, a bad state and an unknown line are refused; nothing moves", "%s %s %s" % [str(forged), str(rb), str(rb2)])
+
+	# ---- SE10 the days a great line takes from him
+	var w := _marched(snap)
+	var stages: Array = w["at"]
+	_gate("SE10", int(w["longest"]) <= 28 * 60 and str(stages).contains("tentless") and str(stages).contains("fires") and stages.size() >= 6 and int(w["days"]) <= 8,
+		"the War by the first answer, always along: no card holds more than 28 hours", w)
+	var war := StoryEngine.line("war")
+	war["stages"]["march"]["wait_days"] = 3
+	var w2 := _marched(snap)
+	war["stages"]["march"]["wait_days"] = 1
+	_gate("SE10p", int(w2["longest"]) > 28 * 60, "planted: a march of three days in one piece is caught", w2)
+	var el := StoryEngine.new()
+	el.join(0)
+	_base = snap
+	el.advance(snap)
+	el.runs(0)["war"] = _enlisted(el, snap)
+	_play(el, "war", ["drill"])
+	var left := String(el.run_of(0, "war")["stage"])
+	el.advance(_at(snap, el.day + 1))
+	var on := String(el.run_of(0, "war")["stage"])
+	_gate("SE10b", left == "tentless" and on == "march" and String(el.run_of(0, "war")["state"]) == "active" and StoryEngine.last_note(el.run_of(0, "war")).contains("went on without you"),
+		"he stays at home: the levy goes on to the farm without him, and he is told so", [left, on, StoryEngine.last_note(el.run_of(0, "war"))])
 	_end(s)
+
+
+func _enlisted(e: StoryEngine, snap: Dictionary) -> Dictionary:
+	var cast := e.cast_line(snap, "war")
+	return {"line": "war", "state": "active", "stage": "camp", "cast": cast, "vars": {}, "started": e.day, "stage_day": e.day, "clock_due": -1,
+		"history": [], "ending": "", "notes": [], "world": e._watch_state(snap, cast), "seen": e.day}
+
+
+## The War from the camp, the first open answer each time, going along with them each time: {longest: minutes behind one card, days, at: stages met}.
+func _marched(snap: Dictionary) -> Dictionary:
+	var e := StoryEngine.new()
+	e.join(0)
+	e.advance(snap)
+	e.runs(0)["war"] = _enlisted(e, snap)
+	e._enter(0, e.runs(0)["war"], "camp", e.day)          # as when he signs, whatever the hour
+	var out := {"longest": 0, "days": 0, "at": []}
+	for _n in 12:
+		var run := e.run_of(0, "war")
+		if String(run.get("state", "")) != "active":
+			break
+		var m := e.minutes_to_meeting(run)
+		out["longest"] = maxi(int(out["longest"]), m)
+		var sn := _at(snap, (e.now_min + m) / StoryEngine.TICKS_PER_DAY)
+		sn["tick"] = e.now_min + m
+		e.advance(sn)
+		(out["at"] as Array).append("%s %s h" % [e.run_of(0, "war")["stage"], snappedf(m / 60.0, 0.1)])
+		if String(e.run_of(0, "war")["stage"]) in ["wall", "lost"]:      # the march out is over; what the dice bring after it is another matter
+			break
+		var done := false
+		for c: Dictionary in e.choices_of(0, e.run_of(0, "war"), {"purse": 9999}):
+			if bool(c["enabled"]) and not done:
+				done = bool(e.choose(0, "war", String(c["id"]), {"purse": 9999}).get("ok", false))
+	out["days"] = e.day - int(snap["day"])
+	return out
 
 
 func _end(s: ValleySession) -> void:

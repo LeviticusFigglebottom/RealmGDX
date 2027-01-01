@@ -216,6 +216,36 @@ void Chronicle::ensure_sett_slices() {
     }
 }
 
+// The towns players live in, day by day (pipeline.h, town_by_days). A town he has left has the rest of its year reckoned at once, today:
+// whoever had no day yet has one, and nobody a second. On the first of a month it runs after the monthly pass, which leaves out the
+// towns that go by days: a town given up on its own day is reckoned whole here, and not there too.
+void Chronicle::town_days_pass(Tick t) {
+    World& w = w_;
+    std::vector<EntityId> home;
+    if (!w.town_days_off)
+        for (const PlayerSlot& s : w.slots) {
+            if (!(s.flags & PSF_ACTIVE) || !w.person_exists(s.person)) continue;
+            const EntityId r = w.person(s.person).residence;
+            if (id_type(r) == T_SETTLEMENT && id_serial(r) && id_index(r) < w.settlements.size()) home.push_back(r);
+        }
+    std::sort(home.begin(), home.end()); home.erase(std::unique(home.begin(), home.end()), home.end());
+    std::vector<EntityId> now, rest;
+    for (const TownDays& r : w.town_days) {
+        const bool his = std::binary_search(home.begin(), home.end(), r.town);
+        if (!town_by_days(w, r.town, t)) continue;
+        (his ? now : rest).push_back(r.town);
+    }
+    run_pass(now, intent_town_day, SYS_DEMOGRAPHY);
+    run_pass(rest, intent_town_rest, SYS_DEMOGRAPHY);
+    std::vector<TownDays> keep;
+    for (EntityId h : home) {
+        Tick since = t;
+        for (const TownDays& r : w.town_days) if (r.town == h) since = r.since;
+        keep.push_back({h, since});
+    }
+    w.town_days.swap(keep);
+}
+
 void Chronicle::run_economy_pass() {
     const size_t n = w_.settlements.size();
     if (n == 0) return;
@@ -1149,7 +1179,7 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
         ensure_sett_slices();
         w.ensure_sett_rng();
         run_economy_pass();
-        if (w.P.economy_living) relief_day(w, t);             // serial, no draw
+        if (w.P.economy_living) { relief_day(w, t); riot_day(w, t); trial_day(w, t); works_month(w, t); }   // serial, no draw
         // Live caravan hazards (§20.11): weather, war detours and road raids, only while a player is joined.
         if (w.live_player()) caravan_hazards(w, t);
         run_caravan_pass();
@@ -1191,11 +1221,14 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
             run_pass(lm, intent_lair_month, SYS_LAIR_MONTH);
         }
     }
+    if (day && day_of_month(t) != 0 && (!w.slots.empty() || !w.town_days.empty())) town_days_pass(t);     // P8: a player's town, the households of the day
     if (day && w.P.economy_living && day_of_year(t) == 0)                   // how many turns of the year a famine has seen
         for (auto& s : w.settlements) {
             if (!(s.flags & SF_FAMINE)) s.flags &= ~(u32)(SF_FAMINE_YEAR | SF_FAMINE_LONG);
             else s.flags |= (s.flags & SF_FAMINE_YEAR) ? SF_FAMINE_LONG : SF_FAMINE_YEAR;
         }
+    if (day && w.P.politics_living && w.live_player()) elections_day(w, t);   // serial (§20.24)
+    if (day && w.P.politics_living && day_of_year(t) == 0) tax_day(w, t);   // serial, no draw (§20.22)
     if (day && w.P.economy_living && day_of_year(t) == kFeastDay) {         // the harvest feast, town by town
         ids.clear();
         for (auto& s : w.settlements) if (s.households.size() >= kFeastHouses) ids.push_back(s.id);
@@ -1241,7 +1274,12 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
         ids.clear();
         for (auto& p : w.provinces) ids.push_back(p.id);
         run_pass(ids, intent_injector, SYS_INJECTOR);
-        run_pass(sett_month_slice_[month_of(t)], intent_demography, SYS_DEMOGRAPHY);
+        if (w.town_days.empty()) run_pass(sett_month_slice_[month_of(t)], intent_demography, SYS_DEMOGRAPHY);
+        else {                                                            // a player's town goes by days (town_days_pass)
+            ids.clear();
+            for (EntityId sid : sett_month_slice_[month_of(t)]) if (!town_by_days(w, sid, t)) ids.push_back(sid);
+            run_pass(ids, intent_demography, SYS_DEMOGRAPHY);
+        }
         // M4 Seasonal Animals (grazing, growth, predation): once per season.
         const i64 sm = std::max<i64>(1, w.P.days_per_season / 30);
         if (!w.live_animals.empty() && month_of(t) % sm == 0) {
@@ -1257,6 +1295,7 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
             w.prov_has_wolves.clear();
         }
     }
+    if (day && day_of_month(t) == 0 && (!w.slots.empty() || !w.town_days.empty())) town_days_pass(t);     // P8, after the month's towns
     // P9 Decade: golden hash point (event compaction is not implemented yet).
     if (t > 0 && t % TICKS_PER_YEAR == 0 && year_of(t) % 10 == 0) {
         w.next_tick = t + 1;                     // the state at P9 resumes at the next tick

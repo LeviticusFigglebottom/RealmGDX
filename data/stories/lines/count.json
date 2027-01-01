@@ -548,6 +548,12 @@
     "whole": {
       "title": "Sixty-Two",
       "text": "{old} says it, not very loud, and sits down. It's the first evening for a while that the count has come out the same as the people. The log takes a while to catch. It's oak, and it has been a long way. Late, when most of them are asleep, {watch} gets up and turns it over, so that it shall burn on the other side as well, and doesn't look at anybody.",
+      "morning": {
+        "at": "granary",
+        "who": "watch",
+        "title": "A Good Rule",
+        "body": "{watch} is alone with the woodpile. \"I've moved two of them,\" says {watch}. \"Sixty-one and sixty-two. So that they can be reached. Nobody told me to.\" The numbers are looked at for some time. \"No log, no place. I've had that rule for nineteen years. It got us through two winters that you wouldn't believe.\" A bit of bark is picked off, and put in a pocket, so as not to waste it. \"I'd be glad if you would tell me that it was a good rule.\""
+      },
       "after": {
         "at": "cottage",
         "who": "old",
@@ -611,6 +617,12 @@
     "split": {
       "title": "One Over",
       "text": "You stand there. It's a good deal colder than one would think, three steps back. Nobody turns round, because then they'd have seen you. Then {old} gets up, takes hold of the log you laid, puts a foot on it, and breaks it in two. It takes three goes. \"That's one for the stranger,\" says {old}. Somebody else puts a foot on theirs. It goes on for some time, that noise, all the way round the fire.",
+      "morning": {
+        "at": "granary",
+        "who": "old",
+        "title": "Till It's Wanted",
+        "body": "\"There have been three at my door since it got light,\" says {old}. \"Each of them with a half. That makes one and a half, and none of it goes together.\" {old} shows you the wall over the woodpile, and the new notch, a little off to the side. \"That's you. I told them, that one will be gone as soon as the road's dry. They said, then it can stay there till it's wanted.\" A thumb goes into it, to see if it's deep enough. \"It's deep enough.\""
+      },
       "after": {
         "at": "firelight",
         "who": "counter",
@@ -678,6 +690,12 @@
     "names": {
       "title": "By the Face",
       "text": "It takes three times as long. {counter} goes round with a light and looks at each of them, and says the name, and waits for an answer; and people who've sat side by side since the spring hear what the other one is called. The wood goes down fast that night. Nobody watches it go, or they all do. In the morning there are nine people behind the granary, with axes, who hadn't been asked.",
+      "morning": {
+        "at": "granary",
+        "who": "counter",
+        "title": "One Left",
+        "body": "\"I went round again when it got light,\" says {counter}. \"They were asleep. I said them all over, quietly, to see if they had stayed in. The names, I mean. And at the end there was one left, and I stood there, and couldn't think who it was.\" A pause. \"It was me.\" Behind {counter} there are nine people with axes and one rope, being patient. \"They'd like to know,\" says {counter}, \"if you're coming, or if you only do evenings.\""
+      },
       "after": {
         "at": "yard",
         "who": "watch",
@@ -746,6 +764,12 @@
     "goat": {
       "title": "A Brown One, with a Bell",
       "text": "\"Sixty-two,\" says {old}, with nothing in either hand, and {watch} says loudly that it's late, and that it can be brought tomorrow, and that will do. {lost} looks at you once, and then studies the foot. In the morning there's a log by the door at the back lane, very quietly set down. There are three more doors in {home} where nobody has set down anything, and at one of them somebody is standing and looking up the lane at {old}'s.",
+      "morning": {
+        "at": "granary",
+        "who": "lost",
+        "title": "What Is It Called?",
+        "body": "{lost} has walked here on the bad foot, to look at a pail. \"There's been a child to see me,\" says {lost}. \"To ask what it was called. I said, what was what called? The goat!\" There's water in the pail, and beside it a turnip with one small bite in it. \"She did that to show it how.\" {lost} lowers the foot, carefully. \"I said Bell. It was all that I could think of. I'll have to find it now, won't I? Where does one get them?\""
+      },
       "after": {
         "at": "granary",
         "who": "watch",
@@ -814,6 +838,12 @@
     "ruled": {
       "title": "Sixty-One",
       "text": "\"It's all right,\" says {old}. \"I've a cat to see to.\" There is no cat. The place at the end of the row stays empty, and people sit a little closer, to make it smaller. Then, one after another, some of them remember things that they've left at home. They go off down the back lane with their coats buttoned up over something, walking like people with a log under their coats. {watch} looks at the fire, and counts nobody.",
+      "morning": {
+        "at": "granary",
+        "who": "counter",
+        "title": "The Next Notch",
+        "body": "\"I said sixty-one,\" says {counter}. \"And it was right. It's the first time that it has been right, and that they've all looked at me.\" There's a stool behind the woodpile. \"I put that there. It was in the way.\" The stick with the notches is held out to you, and a thumbnail set on the one after the last. \"It's worn, there. You can feel where it goes on.\" {counter} takes the stick back. \"You haven't been down to the end of the lane? No. I only ask because there's smoke.\""
+      },
       "after": {
         "at": "cottage",
         "who": "old",
@@ -872,6 +902,12 @@
     "lit": {
       "title": "Nine Nights in One",
       "text": "A little before it gets light, something comes along the edge of the field on three legs, and there's a rush for the spears. The third leg is a log. \"I could see it from in there,\" says {lost}. \"I thought that you were all on fire. I thought, I'd better come.\" They have {lost} in the warm, and the log is taken away and put back twice, and everybody is talking. It's {counter} who goes round behind the granary, and stands there, and comes back without saying what there is.",
+      "morning": {
+        "at": "granary",
+        "who": "watch",
+        "title": "Nobody",
+        "body": "\"I ought to be shouting,\" says {watch}. \"Nine nights of wood! I've been right round the town with my mouth open to do it. They say good morning, and give me a chair. To burn, I mean.\" One oak log lies in the middle of the bare ground, and you both walk round it. \"There's been a man over from the next place, to ask who was dead. All that light. I said, nobody. I had to say it twice.\" {watch} tries it again, under the breath. \"Nobody.\""
+      },
       "after": {
         "at": "granary",
         "who": "counter",
@@ -944,6 +980,12 @@
     "board": {
       "title": "The Third Time, Rather Slowly",
       "text": "It goes in quite easily. They say that it's the ground; it has been turned over so often. {counter} says sixty-one once more, for {lost}, and then the logs go on, and people sit down, and it's got through, as it has been before. {old} says sixty-two, when it comes to it, and has a log. Somebody had put it there. It's {old} who can't sit down. {old} stands and holds it until somebody takes it away.",
+      "morning": {
+        "at": "granary",
+        "who": "counter",
+        "title": "A Board Is a Board",
+        "body": "\"I planed two,\" says {counter}. \"One does. It's the same work. Nobody need read anything into it.\" The other one is standing with its face to the wall. \"They've been up here all morning, one after another, to ask whose it is. I said, it's a board.\" The shavings are pushed together with one foot. \"Not one of them asked about {lost}.\" And then, without looking up: \"You knew something, last night. I saw it. I'd a good many faces to look at, and I said the number.\""
+      },
       "after": {
         "at": "deepwood",
         "who": "wood",
@@ -998,6 +1040,12 @@
     "alone": {
       "title": "It Came Out Right",
       "text": "Nobody asked, so nobody said. On the third dusk {counter} put the question three times, and there was a good deal of looking at boots. {watch} knew something, and {old} knew something, and each of them thought that the other one must have told. The board went up. They found out about it on the morning after, when somebody came down the lane to {old} with a log, and {old} said who used to bring it.",
+      "morning": {
+        "at": "granary",
+        "who": "old",
+        "title": "As Far as the Door",
+        "body": "\"They've brought me eleven,\" says {old}. \"Logs. Since this morning. They put them down, and say that they're sorry, and walk off quickly.\" {old} has carried one of them back up the lane, and lays it on the pile with the others. \"I'd told the cat who used to bring it. I'd have told anybody. I'm not a secret person.\" A look at you, sideways and quite friendly. \"I saw you go by, the first evening. I'd got as far as the door.\""
+      },
       "after": {
         "at": "firelight",
         "who": "counter",
