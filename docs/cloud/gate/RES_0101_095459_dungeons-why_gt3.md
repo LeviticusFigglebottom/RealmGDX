@@ -1,7 +1,5 @@
-# Result 0101_095459_dungeons-why_gt3 (part, 1 to come, 11:04 UTC, by GT3)
+# Result 0101_095459_dungeons-why_gt3 (FINAL, 11:05 UTC, by GT3)
 - branch: claude/prod-dungeons-lords @ a3896c308; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_db_lord_why__falls_20.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **GT3 has the whole of this list, on a3896c308b.** test_site_ways_out ends in its known script error (no record yet): WY1, WY2 and the plants count.
 
@@ -33,6 +31,29 @@ SUMMARY: 1 PASS, 1 FAIL
 **test_site_ways_out: red (exit -15).** Every failing line, whole:
 ```
 SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictionary'.
+```
+
+**The table of falls (--falls=20), whole.** The run over all lords at once grew to 9.7 GB and was stopped after nineteen; the other lords play one by one (--lord=...), so LW4 stands for each of those alone.
+```
+    blight_source: 20 falls of 20, by { "staff": 16, "root": 4 }
+    day_keeper: 20 falls of 20, by { "plain": 10, "heavy": 10 }
+    singing_drake: 20 falls of 20, by { "plain": 12, "heavy": 8 }
+    last_procession: no place of his own
+    barrow_king: 20 falls of 20, by { "plain": 12, "heavy": 8 }
+    bone_lich: 20 falls of 20, by { "fist": 14, "hand": 6 }
+    bandit_captain: 20 falls of 20, by { "plain": 11, "heavy": 9 }
+    house_founder: 20 falls of 20, by { "plain": 10, "toll": 10 }
+    forge_thrall: 20 falls of 20, by { "sweep": 9, "heavy": 11 }
+    smuggler_queen: 20 falls of 20, by { "plain": 10, "sweep": 5, "heavy": 5 }
+    goblin_warchief: 20 falls of 20, by { "plain": 5, "heavy": 15 }
+    pillar_troll: 20 falls of 20, by { "plain": 13, "heavy": 7 }
+    rat_king: 20 falls of 20, by { "plain": 11, "sweep": 5, "heavy": 4 }
+    den_mother: 20 falls of 20, by { "plain": 7, "heavy": 13 }
+    deep_serpent: 20 falls of 20, by { "plain": 10, "sweep": 5, "heavy": 5 }
+    naga_oracle: 20 falls of 20, by { "both": 13, "tail": 7 }
+    flood_spirit: 20 falls of 20, by { "plain": 13, "sweep": 6, "heavy": 1 }
+    obsidian_warden: 20 falls of 20, by { "heavy": 20 }
+    ember_wyrm: 20 falls of 20, by { "plain": 14, "sweep": 5, "heavy": 1 }
 ```
 
 5 pass, 4 not; SCRIPT ERROR lines 1; leaks at exit: none
