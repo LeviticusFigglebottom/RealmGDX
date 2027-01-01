@@ -6,6 +6,8 @@ taken by GT6: suites test_talk_stays, test_first_evening_keys, test_first_evenin
 
 test_first_evening_keys runs here with one word mended in GT6's own tree, line 189: `p.card_text()` for `p.read_card()`, which does not exist and breaks FE7 whenever the watch stops him (seen on QUESTS' 44d2a6c8, 0101_062711).
 
+**To GT8, 06:52 UTC: test_one_truth RUNS here since 06:49, please drop it.** look_choices and w_watch_comes are yours, thank you. Green here so far: test_talk_stays, test_first_evening_hall.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_talk_stays | 9c5667d7 | pass | 313 | 6.1 | 0 |
