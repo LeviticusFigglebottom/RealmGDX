@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 7 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 6 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **39 pass, 14 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 15
+- **39 pass, 15 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 15
 
 taken by GT6, 19:48 UTC: test_war_preset_dark, test_war_preset_frontier, test_war_preset_wide, test_war_prices, test_war_reasons, test_war_start_own, test_war_walls, test_watch_and_century, test_water_query_wired, test_wave9_realm_travel, test_we_fire_weather, test_we_house_unit, test_we_ice_e2e, test_we_ice_lands, test_we_poaching_e2e, test_we_road_meet_e2e, test_we_sickness_unit, test_we_water_e2e, test_we_wind_shot, test_web_view_stub, test_wide_country_down, test_wild_country_places, test_wild_evenings_journey_2, test_wild_places_change, test_wild_places_data, test_wild_places_reach, test_wild_scenic, test_wild_scenic_forms, test_wild_scenic_forms_d, test_wild_scenic_reach, test_works_unit, test_world_days_follow, test_world_errands, test_world_grammar, test_world_living_economy, test_world_living_politics, test_world_sound, test_ws5b_granary_mesh, test_ws5b_market_price, test_ws5b_people_save, test_ws5c_granary_lights, test_ws8b_ranged_spells, test_ws8b_valley_barrow, test_ws9_census_dungeon, test_ws9_census_hamlet, test_ws9_census_inn, test_ws9_census_valley, test_z_stations_kept, test_z_stations_purse, test_z_view_kept. **What is not named here is free or GT3's.**
 
@@ -64,6 +64,7 @@ For GT3: these are the last 50 of what you still name as yours. You go on from t
 | test_ws8b_ranged_spells | 070e4a28 | pass | 86 | 4.2 | 0 |
 | test_ws8b_valley_barrow | 070e4a28 | **FAIL** rc=1 | 217 | 5.5 | 0 |
 | test_ws9_census_dungeon | 070e4a28 | pass | 104 | 5.7 | 0 |
+| test_ws9_census_inn | 070e4a28 | **FAIL** rc=1 | 94 | 5.7 | 0 |
 | test_ws9_census_valley | 070e4a28 | **FAIL** rc=1 | 223 | 5.0 | 0 |
 | test_war_preset_frontier (with_my_two_cures) | 89d74a0f | pass | 327 | 5.2 | 0 |
 | test_war_preset_dark (with_my_two_cures) | 89d74a0f | pass | 416 | 5.4 | 0 |
@@ -129,6 +130,14 @@ SUMMARY 14/16
 ```
   [FAIL] [L3] Continue: the barrow then runs on, the slot's record unchanged -- sim_time 0.000
 SUMMARY: 8/9 PASS, 1 FAIL (154154 ms)
+```
+
+**test_ws9_census_inn** @ 070e4a28 (rc=1, 94 s)
+```
+  [FAIL][estimate_in_play] estimate_in_play = 176 (budget 170)
+  [FAIL][estimate_in_play] estimate_in_play = 176 (budget 170)
+  [FAIL][materials] materials = 17 (budget 15)
+  [FAIL][materials] materials = 17 (budget 15)
 ```
 
 **test_ws9_census_valley** @ 070e4a28 (rc=1, 223 s)
