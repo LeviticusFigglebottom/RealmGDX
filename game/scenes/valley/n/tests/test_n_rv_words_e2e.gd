@@ -294,7 +294,7 @@ func _gate_gossip() -> void:
 		return
 	var npc := talk().talking
 	var me := int(talk().last_response.get("player", 0))
-	_ok("GOSSIP", "the questions offer \"Who should I know here?\", and nobody he has not heard of", TalkMenu.WHO in page_ids() and not page_ids().any(func(id: String) -> bool: return id.begins_with("people:")), "%s after %d" % [str(page_ids()), met.size()])
+	_ok("GOSSIP", "the questions offer \"Who should I know here?\", and nobody he has not heard of", TalkMenu.WHO in page_ids() and not page_ids().any(func(id: String) -> bool: return id.begins_with("people:") and talk().menus().knows_of(talk().menu_ctx(), int(id.get_slice(":", 1))).is_empty()), "%s after %d" % [str(page_ids()), met.size()])
 	await press_talk(TalkMenu.WHO)
 	var texts: Array = (talk().last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l.get("text", "")))
 	print("    %s on whom to know: %s" % [store().display_name(npc), " / ".join(PackedStringArray(texts))])
