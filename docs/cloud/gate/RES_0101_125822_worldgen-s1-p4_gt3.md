@@ -1,4 +1,7 @@
-# Result 0101_125822_worldgen-s1-p4_gt3 (part, by GT3)
+# Result 0101_125822_worldgen-s1-p4_gt3 (part, 1 to come, 13:05 UTC, by GT3)
+- branch: claude/prod-worldgen-five-try52-p4 @ 81a4b0b48; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: zz_duties.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **1. zz_census people:steppe_riders:1, the first five SCRIPT ERRORs whole, on 81a4b0b48b:**
 ```
@@ -63,4 +66,39 @@ SCRIPT ERROR: Invalid access to property or key 'points' on a base object of typ
 **2. zz_duties, every line that begins with LACK (it runs):**
 ```
 (none)
+```
+
+1 pass, 0 not; SCRIPT ERROR lines 46; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| zz_census_steppe_riders | PASS | 105 | 3.7 | 1 |
+
+zz_census_steppe_riders:
+```
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'PackedVector2Array')
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'PackedVector2Array')
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'real' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'points' on a base object of type 'Dictionary'.
 ```
