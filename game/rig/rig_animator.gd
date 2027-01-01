@@ -947,6 +947,16 @@ func _base(dt: float) -> Dictionary:
 	var s_arm := sin(phase - 0.18)
 	var s_elbow_r := sin(phase - 0.65)
 	var s_elbow_l := sin(phase + PI - 0.65)
+	# A runner's arm goes further back than forward, and its elbow closes as it comes forward and opens behind him, the other way round
+	# than a walker's: bent least in front, the forearm lay level before him and he ran as if he reached for something.
+	var runs := run_w * w if not run_reaches else 0.0
+	var arm_r := arm * s_arm * fwd
+	var arm_l := -arm_r
+	arm_r *= 1.0 + runs * (RUN_ARM.x if arm_r > 0.0 else RUN_ARM.y)
+	arm_l *= 1.0 + runs * (RUN_ARM.x if arm_l > 0.0 else RUN_ARM.y)
+	elbow += RUN_ARM.z * runs
+	var turns := 1.0 - 2.0 * runs
+	_runs = Vector2(runs, arm_r)
 	var hip_yaw := g.g(&"hip_yaw", 7.0) * s * w
 	# The hip drops on the side whose foot is in the air; the trunk leans a little over the one that stands.
 	var sway := minf(float(walk.get("sway", 1.0)) * (1.0 + 0.6 * load_k), 1.8)      # (more rolls the hip into what hangs on it)
@@ -960,10 +970,10 @@ func _base(dt: float) -> Dictionary:
 		&"lower_leg_l": Vector3(kl, 0.0, 0.0),
 		&"foot_r": Vector3(foot_r_x, 0.0, 0.0),
 		&"foot_l": Vector3(foot_l_x, 0.0, 0.0),
-		&"upper_arm_r": Vector3(arm * s_arm * fwd, 0.0, -3.5 * w - 2.0 * run_w),
-		&"upper_arm_l": Vector3(-arm * s_arm * fwd, 0.0, 3.5 * w + 2.0 * run_w),
-		&"lower_arm_r": Vector3(elbow + minf(0.0, -arm * 0.46 * (0.5 + 0.5 * s_elbow_r)), 0.0, 0.0),
-		&"lower_arm_l": Vector3(elbow + minf(0.0, -arm * 0.46 * (0.5 + 0.5 * s_elbow_l)), 0.0, 0.0),
+		&"upper_arm_r": Vector3(arm_r, 0.0, -3.5 * w - 2.0 * run_w),
+		&"upper_arm_l": Vector3(arm_l, 0.0, 3.5 * w + 2.0 * run_w),
+		&"lower_arm_r": Vector3(elbow + minf(0.0, -arm * 0.46 * (0.5 + 0.5 * turns * s_elbow_r)), 0.0, 0.0),
+		&"lower_arm_l": Vector3(elbow + minf(0.0, -arm * 0.46 * (0.5 + 0.5 * turns * s_elbow_l)), 0.0, 0.0),
 		&"hand_r": Vector3(arm * 0.14 * s_elbow_r * fwd, 0.0, 0.0),
 		&"hand_l": Vector3(arm * 0.14 * s_elbow_l * fwd, 0.0, 0.0),
 		&"hips": Vector3(3.0 * run_w * fwd * w, hip_yaw, hip_roll + rad_to_deg(move_bank_rad) * 0.25 * (1.0 - sit_w)),
@@ -973,6 +983,8 @@ func _base(dt: float) -> Dictionary:
 			g.g(&"torso_twist", 6.0) * float(walk.get("arm", 1.0)) * s * w * 0.8, hip_roll * 0.2),
 		&"hips_offset": Vector3(pelvis_x, pelvis_y, 0.0),
 	}
+	if runs > 0.5:
+		p[&"soft_hands"] = Vector3.ONE * 2.0      # his hands are closed, as a runner's are
 	var stand := _scaled_pose(&"crouch", crouch_w)
 	for b in stand:
 		_add(p, b, stand[b])
@@ -1141,11 +1153,16 @@ func _stance(p: Dictionary, dt: float) -> void:
 		for side in [-1, 1]:
 			if wsp.has(&"upper_arm_r" if side < 0 else &"upper_arm_l"):
 				p.merge(RigPoseKit.travel(side, p, wsp, Vector3.INF, free_w), true)
+	# He runs with a blade in one hand and no foe near: the empty arm is a runner's, and the other one goes along with its blade a little.
+	# (Held by the stance both hung dead beside him while his legs ran.)
+	var pumps := _runs.x * (1.0 - maxf(ready_w, maxf(block_w, attack_w))) if ws in ONE_HAND_FREE and weapon_stance == ws and not buckler else 0.0
 	for b in wsp:
 		var v: Vector3 = wsp[b]
 		if b in ARMS:
 			if not led:
-				p[b] = (p.get(b, Vector3.ZERO) as Vector3).lerp(v, free_w)
+				if b == &"upper_arm_r":
+					v.x += _runs.y * BLADE_PUMPS * pumps
+				p[b] = (p.get(b, Vector3.ZERO) as Vector3).lerp(v, free_w * (1.0 - pumps if String(b).ends_with("_l") else 1.0))
 		elif b == &"hips":
 			# A side-on stance turns the hips while standing; walking, the legs face the way they go and the
 			# torso takes the whole turn instead. Drawing a bow the hips come round with it all the same (the legs step on
@@ -2345,6 +2362,14 @@ func begin_down() -> GettingOn:
 	down_walks = false
 	_down_w = 1.0
 	return getting_down
+
+
+## How much further back a runner's arm goes and how much less forward, and how much more its elbow is bent (degrees).
+const RUN_ARM := Vector3(0.25, -0.25, -22.0)
+const BLADE_PUMPS := 0.4                     # so much of a runner's swing the arm with the blade has
+const ONE_HAND_FREE: Array[StringName] = [&"blade_1h", &"dagger"]
+var _runs := Vector2.ZERO                    # how much he runs, and how far his right arm swings now (degrees)
+static var run_reaches := false              # a planted fault: as it was
 
 
 func _down_layer(p: Dictionary, dt: float) -> void:

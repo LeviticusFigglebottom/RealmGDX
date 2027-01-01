@@ -134,7 +134,8 @@ var _sway := {}                   # swaying bone -> {on, at, tip, free, max, p (
 var _actor: Node         # the RigActor this is the body of, once found
 var reins := false       # in the saddle: an empty hand closes on the reins (RigAnimator)
 var _flat := Vector3.ZERO  # x, y > 0: the right, the left hand lies on something (SeatedArms)
-var _soft := false       # an idle hand with bent fingers (IdleManners)
+var _soft := false       # an idle hand with bent fingers (IdleManners), a runner's closed ones (RigAnimator)
+var _soft_as := &"bow"   # ... the loosest of the closed hands, or a light fist
 var _grip_l := false     # the pose itself closes a hand: on a haft, on a bowstring
 var _grip_r := false
 var haft_out := 0.0      # metres a couched lance is run forward through the hand, which then holds it by the butt (RigActor._pose, SaddleFight)
@@ -649,8 +650,8 @@ func _hands_step() -> void:
 		right = &"flat" if right == &"open" and _flat.x > 0.0 else right
 		left = &"flat" if left == &"open" and _flat.y > 0.0 else left
 	if _soft and _full:
-		right = &"bow" if right == &"open" else right       # the loosest of the closed hands
-		left = &"bow" if left == &"open" else left
+		right = _soft_as if right == &"open" else right
+		left = _soft_as if left == &"open" else left
 	if fists:
 		right = &"thin" if main == null else right
 		left = &"thin" if off == null else left
@@ -1533,6 +1534,7 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	cloak_rolls = (pose.get(&"cloak_rolls", Vector3.ZERO) as Vector3).x if not cloak_roll_dead else 0.0
 	_blow = (pose.get(&"blow", Vector3.ZERO) as Vector3).x
 	_soft = pose.has(&"soft_hands")
+	_soft_as = &"thin" if (pose.get(&"soft_hands", Vector3.ZERO) as Vector3).x > 1.5 else &"bow"
 	_flat = pose.get(&"flat_hands", Vector3.ZERO)
 	_hands_posed = pose.has(&"gear_ik")
 	_grip_l = _hands_posed and (pose[&"gear_ik"] as Vector3).x > 0.4
