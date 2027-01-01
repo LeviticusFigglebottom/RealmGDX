@@ -1543,7 +1543,7 @@ const INTERIOR_FIGHT_TURN := 0.30
 
 
 ## The way the key "forward" takes him: into the middle of the picture, also while the view alone is turned (a foe on him, or his back to a
-## wall). He went up to 21 degrees beside it. Blows find the foe by themselves (_swing_by).
+## wall). He went up to 21 degrees beside it. Blows and shots go by cam_yaw, as before: that is where the foe was when the view turned.
 func steps_yaw() -> float:
 	return cam_yaw + (_int_walk_off + _fight_turn if view == &"tp" else 0.0)
 
