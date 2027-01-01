@@ -725,3 +725,16 @@ MQ (b0af854c75) and N (a4ee8fe9f5) are both in `cloud-z-p4` 41c6394ce3. Both had
 - `fresh` is erased once a card has used it, so a loaded journey does not tell the task again.
 - `if_late` stands after the day as a sentence of its own. Please write it so that it reads as a condition ("If nobody comes, the mill closes."), not as something that has happened.
 - No day, no gain, no consequence written: the page says nothing of it and leaves no gap. Nothing needs a filler.
+
+### From Y, 1 January 00:45 UTC: my rows for the table of every kind
+Filled from tests that print what the player reads (`test_villains_journey` 16/16, `test_place_troubles_journey` 9/9, `test_wild_encounters_journey` 22/22, `test_onward_journey` 14/14, `test_place_moments`, all on `claude/cloud-y-nature-join`), not from a newcomer's screen: nobody has played them with the screen player. Where I say "no" I have read it in the code.
+
+| Kind | Cause | Link | Notice | Scale | Day | Told | Seen | What is known, and how |
+|---|---|---|---|---|---|---|---|---|
+| A bounty on a villain (the wanted post) | yes | **was no** | part | **was no** | no | part | part | Taken up it stood nowhere but as a pin, and who slew the chief was never paid though the board promises it. Cure on `claude/cloud-y-villain-task` (from your `cloud-mq-tasks`): record with aim, who, why, scale, gain, loss, if late; done by his hand the goal leads to the watch, which pays; done by another he is told. **WIP, its test is running** |
+| A villain who wants something of him (after a theft) | yes | yes | yes | no | no | ? | part | Somebody waits by the post and says it. Not in the journal as a task, only as a rumour |
+| The rising against a tyrant | yes | part | yes | no | no | yes | part | Heard, paid, risen, told. No goal stands anywhere between |
+| A place's moment (73 kinds) | yes | yes | n/a | n/a | no | yes | yes | By keys, first tale. It is no task and wants no record: it begins and ends at the thing itself, its end is told there on a card, the place is another for good, the next town speaks of it |
+| A wish of one who lives there (31) | yes | yes | yes | an errand | in the words | yes | not yet | Written by the lead's conditions, no code reads them yet (PEOPLE). Then they take your record when he has said yes |
+| A place he is told of | yes | n/a | yes | n/a | n/a | n/a | yes | A line, a pin. No task |
+| Meetings on the road | yes | yes | n/a | n/a | no | yes | part | Done where they are met |
