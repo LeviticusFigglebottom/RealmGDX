@@ -50,6 +50,7 @@ static func tracked(lv: Node, slot: int) -> Dictionary:
 	return {}
 
 
+static var planted_no_duty := false       # tests: as it was, the day's work stood wherever its lane had added it
 static var planted_any_row := false        # tests: as it was, whatever lane added its row last stood first
 
 
@@ -61,17 +62,23 @@ static func sent_first(lv: Node, slot: int, menu: Array) -> Array:
 	var keys := row_keys(String(tracked(lv, slot).get("quest_id", "")))
 	if keys.is_empty() and ValleyHamlets.to_ask(lv, slot) != "":       # nothing in hand for this one: the goal line sends him to ask anybody here
 		keys = row_keys(HamletBook.QUEST + ValleyHamlets.to_ask(lv, slot))
+	# The day's work is no quest (QA AUDIT_17: sent with a report, he found it second, under "What do you need?"): first of all where the goal line speaks
+	# of it, and else behind the quest in hand. Only who gives it has such a row.
+	var duty := [] if planted_no_duty else menu.filter(func(r: Dictionary) -> bool: return String(r.get("id", "")).begins_with(TownDuty.PREFIX))
+	var duty_first := not duty.is_empty() and String(given(lv, slot).get("key", "")) == "given:duty"
 	var his: Array = []
 	var rest: Array = []
 	for r: Dictionary in menu:
 		var id := String(r.get("id", "")) + ":"
-		if keys.any(func(k: String) -> bool: return id.begins_with(k)):
+		if r in duty:
+			r["sent"] = true
+		elif keys.any(func(k: String) -> bool: return id.begins_with(k)):
 			r["sent"] = true
 			his.append(r)
 		else:
 			r.erase("sent")
 			rest.append(r)
-	return his + rest
+	return (duty + his if duty_first else his + duty) + rest
 
 
 const SENT_DEG := 25.0                     # as whoever has a meeting with him in a story (ValleyStories.MEET_FIRST_DEG)

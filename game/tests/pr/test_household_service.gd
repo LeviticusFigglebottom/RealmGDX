@@ -3,6 +3,7 @@ extends SceneTree
 ## From New Journey by the menu's own way to begin; the talk, the work and the save by the player's actions.
 ##   HS01 the card he begins with names who gives him work and for which lord; the goal line does the same
 ##   HS02 his superior is a person of the walked town: E, then the row, and the order names a round
+##        and the row is the first of the page, as the report is (QA AUDIT_17)
 ##   HS03 the round is walked place by place; it is not done from where he stands; telling it pays the wage once
 ##   HS04 the same day has no second wage
 ##   HS05 F5 in the middle of the second day's round and F9: the same step is still to do, and it can be finished
@@ -14,6 +15,7 @@ extends SceneTree
 
 const U := preload("res://people/tests/t_util.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const Goal := preload("res://quests/quest_goal.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 
 var v: LivingValley
@@ -84,7 +86,7 @@ func _meet() -> Array:
 ## The numbered key of the row `id`; the words that came back.
 func _say(id: String) -> String:
 	var talk := ValleyTalk.of(v)
-	var menu: Array = talk.last_response.get("menu", [])
+	var menu: Array = talk.last_response.get("page", talk.last_response.get("menu", []))      # the keys are those of the page he sees
 	for i in menu.size():
 		if String(menu[i]["id"]) == id and i < talk.panel.CHOICE_ACTIONS.size():
 			talk.panel._unhandled_input(LJ.action_event(talk.panel.CHOICE_ACTIONS[i]))
@@ -148,6 +150,14 @@ func _go() -> void:
 
 	await _hour(9.0)
 	var menu := await _meet()
+	var top := String((ValleyTalk.of(v).last_response.get("page", [{}]) as Array)[0].get("id", ""))
+	var mixed := menu.duplicate(true)                            # his row added last, as whichever lane came later could leave it
+	mixed.reverse()
+	var cured: Array = Goal.sent_first(v, v.local_slot, mixed.duplicate(true))
+	Goal.planted_no_duty = true
+	var as_was: Array = Goal.sent_first(v, v.local_slot, mixed)
+	Goal.planted_no_duty = false
+	u.check(top == "duty:ask" and String(cured[0]["id"]) == "duty:ask" and not as_was.is_empty() and String(as_was[0]["id"]) != "duty:ask", "HS02b what he came for is the first row; planted: as it was, another stood there", [top, as_was.slice(0, 3).map(func(r: Dictionary) -> String: return String(r["id"]))])
 	var said := await _say("duty:ask")
 	print(boss, ": ", said)
 	rec = TownDuty.record(v)
@@ -167,6 +177,8 @@ func _go() -> void:
 		print("goal: ", (v.get_node("ValleyFirstHour") as ValleyFirstHour).goal())
 		ok = await _do_step()
 	await _meet()
+	var top2 := String((ValleyTalk.of(v).last_response.get("page", [{}]) as Array)[0].get("id", ""))
+	u.check(top2 == "duty:report", "HS03b and so is the report he was sent for", top2)
 	var report := await _say("duty:report")
 	var got := _purse() - p0
 	print(boss, ": ", report, " | paid ", got)
