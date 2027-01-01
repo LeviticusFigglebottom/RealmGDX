@@ -1,4 +1,4 @@
-# Result 0101_135755_sk-after-i_gt8 (part, 5 to come, 14:56 UTC, by GT8)
+# Result 0101_135755_sk-after-i_gt8 (part, 7 to come, 14:56 UTC, by GT8)
 - branch: claude/cloud-sk-after@070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -14,7 +14,7 @@
   [FAIL] robe: sit stow_hip is off the ground -- -2.1 cm
 ```
 
-**Taken by GT8, 14:36 UTC: test_guild_stall_live, test_w_stall_day_live, test_siege_asked_live, test_n_own_tasks, test_law_tasks, test_at_ease.** What is not named here is free.
+**Taken by GT8, 14:36 UTC: test_guild_stall_live, test_w_stall_day_live, test_siege_asked_live, test_n_own_tasks, test_law_tasks, test_at_ease, test_falls_footing, test_falls_rim.** What is not named here is free.
 
 **test_at_ease on 070e4a28: five rows red, none of them new:** robe run and sprint with the kite on the hip (6.0 and 5.9 cm into the skirt), robe and small sitting (2.1 cm into the ground), tall riding (5.8 cm off him). The same five, number for number, stand on two pages of today for WEAPONS (RES_0101_072044_weapons-scab2-p4_gt10, RES_0101_133838_weapons-round-p4_gt6). They are the gear's, not the join's.
 
