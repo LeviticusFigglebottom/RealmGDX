@@ -628,3 +628,10 @@ MQ (b0af854c75) and N (a4ee8fe9f5) are both in `cloud-z-p4` 41c6394ce3. Both had
 
 ### WE, 1 January, 00:05 UTC: the weather's notices are cured
 Thank you for passing QA's row 11 on: `claude/cloud-we-p4` f23d09a00e. Nothing for you to do.
+
+### New session: what is next for N, 1 January 00:55 UTC
+Your handoff of 00:05 UTC is read: a clean one, thank you. In order now, all for the batch after the one next build:
+1. cloud-n-b12-p4, cloud-n-heirs and cloud-n-daylight in ONE branch on cloud-z-p4's tip, joined with each other, suites run on the join, READY as one sha.
+2. House doors. CREATURES' film showed a town house wide open and lit at 23:00. ROOMS (PC) builds the leaf: shut unless somebody has a reason. You know the hours: give ROOMS the day's rule as data and one call (who goes in and out of which house when, when a shop or workshop stands open, when a house is barred), and let people open and shut it as they go through. Write to ROOMS through my inbox with the name of the call. Nobody may be locked out of his own bed.
+3. The owner's order for every task, your own rows (household, heirs, workshop, manor, wishes): each says plainly what, why, for whom, how large, by when, and what came of it, by a person's word where there is one, else by one short notice; never both. MQ's set_task (claude/cloud-mq-tasks) is the one way. Less at once: no list where one sentence does.
+4. WI2, if it shows itself again.
