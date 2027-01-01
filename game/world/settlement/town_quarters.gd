@@ -29,7 +29,6 @@ const OLD_HALF_M := 2.6                # ... and nobody builds against it
 const FEW := 6                         # fewer houses than that round a yard are no quarter
 const BRIDGE_M := 175.0                 # a bridge so near the middle is the town's own,
 const OVER_M := 34.0                    # ... and so far beyond it lies the yard of the quarter there,
-const OVER := ["foreign", "craft", "games", "stores", "inns", "garrison", "poor"]      # which is the first of these it has
 const QUAY_M := 3.0                    # between a landing's ground and the water
 const BANK_M := 135.0                   # a town so near the river reaches down to it
 const GARDEN_M := 13.0
@@ -61,20 +60,21 @@ static func pick(r: Dictionary, pf: Dictionary, tier: String, seat: String, cult
 	var add := func(k: Variant) -> void:
 		if kinds.size() < n and not kinds.has(k) and k != "homes" and k != "":      # who only lives there belongs to a quarter with a name
 			kinds.append(k)
+	var words := Quarter.plan_words()
 	add.call("market")
 	if seat != "":
-		add.call("castle")
+		add.call(words["seat"])
 	for k1: Variant in (r["town_whys"].get(reason, {}) as Dictionary).get("quarters", []):      # why it is there is what one sees of it first
 		add.call(k1)
 	var niche := String(Quarter.hamlet_kind(r, pf, culture, lie, s, ent).get("kind", ""))
 	if ((t["quarters"].get(niche, {}) as Dictionary).get("sizes", []) as Array).has("town"):
 		add.call(niche)
-	add.call("inns")
+	add.call(words["road"])
 	add.call("old_core")
 	var purse: Array = (t["by_wealth"] as Dictionary).get(str(clampi(int(pf["wealth"]), 0, 3)), [])
 	var rest: Array = []
 	for k0: Variant in (row["always"] as Array) + (row["some"] as Array):
-		if not rest.has(k0) and k0 != "castle":
+		if not rest.has(k0) and k0 != words["seat"]:
 			rest.append(k0)
 	var lots := {}
 	for i in rest.size():                   # what no city is without, then what its purse asks for, the rest by the lot
@@ -235,7 +235,7 @@ static func lay(b: SettlementCity.Build, qs: Array, laid: Dictionary, districts:
 				q["rect"] = laid[id2]
 				q["by"] = id2
 				q["why"] = "centre" if String(id2) == "square" else "height"
-	for more: Array in [["castle", "castle"], ["palace_court", "noble"], ["cloister", "temple"]]:      # a yard the plan lays anyway is a quarter, asked for or not
+	for more: Array in Quarter.plan_words()["compounds"]:      # a yard the plan lays anyway is a quarter, asked for or not
 		if laid.has(more[0]) and not given.has(more[0]):
 			var q3 := Quarter.kind_of(b.r, String(more[1]), culture)
 			q3.merge({"kind": more[1], "id": "t%d" % qs.size(), "works": [], "rect": laid[more[0]], "by": more[0], "why": "height"}, true)
@@ -243,7 +243,7 @@ static func lay(b: SettlementCity.Build, qs: Array, laid: Dictionary, districts:
 			if spare.is_empty():
 				qs.append(q3)
 	var over := {}
-	for k: String in (OVER if g.lie.has("over_at") else []):
+	for k: String in (Quarter.plan_words()["over_river"] if g.lie.has("over_at") else []):
 		for q4: Dictionary in qs:
 			if over.is_empty() and not q4.has("rect") and String(q4["kind"]) == k:
 				over = q4
@@ -789,7 +789,7 @@ static func beds(b: SettlementCity.Build, grounds: Array) -> Array:
 			g["tree"] = deep - TREE_ROOM
 			end = deep - TREE_ROOM - 0.4
 		g["beds"] = []
-		if end - BED_FROM < 1.6 or wide < 0.6 + BED_HALF * 2.0:
+		if end - BED_FROM < 1.6 or wide < 0.65 + BED_HALF:
 			continue
 		var back := (poly[2] - poly[1]).normalized()
 		var side := (poly[1] - poly[0]).normalized()
@@ -797,11 +797,14 @@ static func beds(b: SettlementCity.Build, grounds: Array) -> Array:
 		var lay := func(p: Vector2, r: float, mat: int) -> void:
 			SettlementPlanner._pad(cx, String((of[String(g["of"])] as Dictionary)["group"]), PackedFloat64Array([p.x, p.y, r, cx.lay_y(p), float(mat) + RegionPageField.LAND, 0.0, 0.0, 0.5]))
 		var k := 1.4
+		var narrow := wide < 0.6 + BED_HALF * 2.0           # room for one row: the path runs along the fence
+		if narrow:
+			wall -= side * (wide - 0.5)
 		while k <= end:                                     # the path
 			lay.call(wall + back * k, 0.5, F.Mat.DIRT)
 			k += 0.7
-		var rows := mini(int((wide - 0.6 + 0.5) / (BED_HALF * 2.0 + 0.5)), 2)
-		for s: float in [-1.0, 1.0]:
+		var rows := 1 if narrow else mini(int((wide - 0.6 + 0.5) / (BED_HALF * 2.0 + 0.5)), 2)
+		for s: float in ([1.0] if narrow else [-1.0, 1.0]):
 			for i in rows:
 				var v := BED_FROM
 				while v + 1.6 <= end:
@@ -1045,7 +1048,7 @@ static func _whole(b: SettlementCity.Build, out: Array) -> Array:
 		var best := {}
 		var bd := INF
 		for t: Dictionary in out:
-			if is_same(t, o2) or String(t["kind"]) == "castle":
+			if is_same(t, o2) or String(t["kind"]) == String(Quarter.plan_words()["seat"]):
 				continue
 			var d := (t["rect"] as Rect2).get_center().distance_to((o2["rect"] as Rect2).get_center()) + float((t["houses"] as Array).size()) * 2.0
 			if d < bd:

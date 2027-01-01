@@ -209,6 +209,7 @@ const TOWERS := {"clanfolk": "great_round", "hearthfolk": "great_square", "forge
 const TOWER_HALF := 3.5
 const MOUND_SIDE := 1.6
 const MOUND_WAY := 3.6
+const MOUND_RISE := 1.3                # ... and is no higher over its way's foot than so many times itself
 const MOUND_FLAT := 2.5                # so far outside the line of its wall the top still lies level
 
 

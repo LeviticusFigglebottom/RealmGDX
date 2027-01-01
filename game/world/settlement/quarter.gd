@@ -26,6 +26,11 @@ static func table() -> Dictionary:
 	return v if v is Dictionary else {}
 
 
+## The kinds the plan of a town itself asks for by name: who sits there, what lies by the road, what comes first before the gate.
+static func plan_words() -> Dictionary:
+	return table()["plan"]
+
+
 ## Which land lives by digging: a pit or a forge is the trade of ore land (stone or iron in its economy), a rare one elsewhere.
 ## What a trade is worth to a place by its land and its road: how much more of its good this land gives than the usual land does
 ## (by the square root: the Chronicle's figures differ more than people's lives), times what the ground at the place itself and the ways

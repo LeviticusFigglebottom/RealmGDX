@@ -981,7 +981,11 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 			var fy: Variant = cx.level((cp2["rect"] as Rect2).grow(1.0), float(cp2["rule"].get("relief_m", 2.5)))
 			cp2["y"] = snappedf(cx.lay_y((cp2["rect"] as Rect2).get_center()), 0.25) if fy != null else 0.0
 			if mound > 0.0:
-				cp2["y"] = snappedf(cx.lay_y(cp2["pos"]) + mound, 0.25)
+				var top := cx.lay_y(cp2["pos"]) + mound
+				for w1: Array in SeatPlan.mound(rule0, cp2["pos"], int(cp2["rot"]), 0.0, mound)["ways"]:      # on a slope no higher over the foot of its ways than a horse climbs
+					var foot1 := (w1[0] as Vector2) + (w1[1] as Vector2) * (SeatPlan.MOUND_FLAT + mound * SeatPlan.MOUND_WAY)
+					top = minf(top, cx.lay_y(foot1) + mound * SeatPlan.MOUND_RISE)
+				cp2["y"] = snappedf(top, 0.25)
 				cp2["mound"] = SeatPlan.mound(rule0, cp2["pos"], int(cp2["rot"]), float(cp2["y"]), mound)
 				cp2["rank"] = rank
 				cx.mounds.append(cp2["mound"])
@@ -3093,7 +3097,7 @@ class Build:
 		var w := clampi(wealth + int(dwealth.get(d, 0)), 0, 3)
 		if d == "edge" and not (cr.get("district_homes", {}) as Dictionary).has(d):
 			d = "slum"
-		elif t > EDGE_T and not d in ["noble", "palace", "docks"] and (cr.get("district_homes", {}) as Dictionary).has("edge"):
+		elif t > EDGE_T and not d in Quarter.plan_words()["never_edge"] and (cr.get("district_homes", {}) as Dictionary).has("edge"):
 			d = "edge"
 		var hm: Variant = (cr.get("district_homes", {}) as Dictionary).get(d)
 		var rows: Array = hm if hm is Array else (cr.get("homes", [[["cottage", 1]]]) as Array)[mini(w, (cr.get("homes", [[]]) as Array).size() - 1)]
@@ -3401,6 +3405,7 @@ class Build:
 		var made := 0
 		var n := 0
 		var smith := false
+		var first_out := String(Quarter.plan_words()["first_out"])
 		while made < want and n < want * 12 + 60:
 			n += 1
 			var si: int = order[mini(int(pow(f.call(n * 5), 2.2) * order.size()), order.size() - 1)] if smith else order[0]      # it begins at the smithy, on the greatest road
@@ -3410,14 +3415,14 @@ class Build:
 			var L := minf(SettlementPlanner.poly_len(streets[si]["points"]), 108.0)
 			if k >= L:
 				continue
-			var model: String = form_of("smithy", "smithy") if not smith else home_model("edge", 5000 + n)
+			var model: String = form_of(first_out, first_out) if not smith else home_model("edge", 5000 + n)
 			var back: float = 1.0 + 15.0 * pow(f.call(n * 5 + 3), 1.6) if smith else 3.5
 			var gap: float = 2.0 + 5.0 * f.call(n * 5 + 4) + (9.0 if f.call(n * 5 + 2) > 0.66 else 0.0) + k * 0.05
 			for _slide in 14:
 				var sp := spot(si, k, side, model, back)
 				k += 1.5
 				if fits(sp, 1.2, true):
-					raise(sp, "smithy" if not smith else model, "home" if smith else "work", model, 1.0, {"district": "outside"})
+					raise(sp, first_out if not smith else model, "home" if smith else "work", model, 1.0, {"district": "outside"})
 					smith = true
 					made += 1
 					k += float(sp["across"]) * 2.0 + gap

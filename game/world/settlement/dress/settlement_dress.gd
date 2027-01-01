@@ -1159,7 +1159,7 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 			if cx.clear(Rect2(bench - bh, bh * 2.0).grow(0.2), 0.3, id + "_own"):
 				cx.put("bench", bench, int(b["rot"]), id, "", fdir if b.has("dir") else Vector2.ZERO)
 				break
-	if String(b["type"]) == "smithy" and String(b.get("district", "")) == "outside":      # the first house on the road out: a trough and a rail
+	if String(b.get("district", "")) == "outside" and String(b["type"]) == String(Quarter.plan_words()["first_out"]):      # the first house on the road out: a trough and a rail
 		for thing: String in ["water_trough", "hitching_rail"]:
 			for off: float in [0.0, 0.6, 1.2]:
 				if cx.lean(thing, b, ["front", "right", "left"], 0.4, Rect2(), off, 1.5):
