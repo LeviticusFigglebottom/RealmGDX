@@ -1,4 +1,4 @@
-# Result 0101_062438_quests-zn_gt8 (part, 10 to come, 06:31 UTC, by GT8)
+# Result 0101_062438_quests-zn_gt8 (part, 9 to come, 06:31 UTC, by GT8)
 - branch: claude/prod-quests-p4@bd5ad0cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -15,4 +15,6 @@ FAIL ES0 4028 scripts load  [res://tests/ui/test_task_card_live.gd, res://tests/
 **GT8 has eleven (06:25 UTC): test_own_past, test_task_card_live, test_wagon_and_boy, test_z_audit2, test_orientation_line, test_orientation_never_sticks, test_story_town, test_text_fit_world_cards, test_talk_scenes, test_every_script_loads, test_first_half.** GT3 has the other six. Nothing of the seventeen is left over. Whoever is free may take from the end of mine; please say so here.
 
 **test_every_script_loads: two of 4028 do not load on bd5ad0cb:** test_task_card_live.gd:168 (`var line` a second time, the first in line 105) and test_one_truth.gd:245 (`var st` a second time, line 97). Both are mended in your 5eb1be25.
+
+**test_task_card_live is not played here: GT3 has it on 5eb1be25 (0101_062512_quests-zo), which differs from this commit in those two test files only.** So the verdicts here hold for 5eb1be25 as well.
 
