@@ -236,6 +236,8 @@ static func place(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 	if mine.has("at"):
 		return mine["at"]
 	var sid := int(e.get("settlement_id", 0))
+	if ValleyErrands.is_errand_quest(qid) and sid != AwayTown.home_of(s) and TownWorkPlace.country(s, sid):
+		return _town_work(lv, slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX), sid)
 	if sid != 0 and s.get(&"valley_map") != null and sid != int((s.get(&"valley_map") as ValleyMap).hub_settlement_id()):
 		var q := _quest(s, qid)
 		var t := SettlementReasons.target(s, sid, int(q.get("giver_id", 0)))       # {} when the country is not walked
@@ -267,6 +269,19 @@ static func place(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 		"threat":
 			return _foe(lv, [CAPTAIN])
 	return _resident(lv, String(e.get("giver_name", "")))
+
+
+## The work of a country town's board: the stall that sells what it wants, there or in the town the notice names; then its board.
+static func _town_work(lv: Node, slot: int, id: String, sid: int) -> Dictionary:
+	var s: Object = lv.get(&"session")
+	var errands: ValleyErrands = (s.get(&"quest_board") as Object).call(&"errand_book")      # theme-lint: ok (a method's name)
+	var r := errands.row(id)
+	if r.is_empty():
+		return {}
+	var at := TownWorkPlace.board_pos(s, sid)
+	if not errands.goal_met(slot, id):
+		at = TownWorkPlace.stall_pos(s, int(r.get("from", sid)), String((r["goal"] as Dictionary)["good"]), (lv.get(&"player_actor") as Node3D).global_position)
+	return _at(lv.get(&"world") as ValleyWorld, at)
 
 
 static func _quest(s: Object, qid: String) -> Dictionary:

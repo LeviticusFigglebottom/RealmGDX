@@ -8,6 +8,8 @@ extends RefCounted
 ##                on the map and the compass (the player's own pin); one the town lacks names the nearest town that has it
 ##   trade        what is cheap and dear here (LandWorth through the stalls' own boards), the load worth carrying off and the one
 ##                worth bringing, at the very prices the stalls ask and give him now. Belorgard's shop says it too.
+##   work         paid work (cloud MQ, Z's REACH.md): what the town itself asks for and pays (ValleyErrands' town rows, drawn for the town he stands
+##                in), taken and handed in here; its want of grain from the Chronicle; and the houses where somebody has work or a word for him
 ## Nothing is saved, nothing drawn by lot. Words and rules: the theme's towns/board.json.
 
 const _ThemeData = preload("res://themes/theme_data.gd")
@@ -158,8 +160,73 @@ func _read(tl: TownLife, lv: Node, who: Dictionary) -> void:
 			for l: Variant in (tl.handlers[hn] as Object).call(&"about_more", tl, lv, sid) as Array:
 				said.append(String(l))
 	tl.open_part_page(lv, who, PART, {"title": word("title", {"town": town["name"]}), "subtitle": word("sub", {"town": town["name"]}), "body": "\n\n".join(said), "facts": facts,
-		"choices": [_choice(PART + ":find", word("find"), word("find_hint", {"town": town["name"]})), _choice(PART + ":trade", word("trade"), word("trade_hint")),
+		"choices": _work_row(tl, lv, sid) + [_choice(PART + ":find", word("find"), word("find_hint", {"town": town["name"]})), _choice(PART + ":trade", word("trade"), word("trade_hint")),
 			_choice("leave", word("leave"))], "show_hints": true})
+
+
+static var planted_no_work := false      # tests: as it was, a board without work
+
+
+## The paid work on the board of `sid`: [{id (quest id), title, offer, state: "" | "held" | "ready", days}]. Empty where he does not stand in the town.
+static func jobs(lv: Node, sid: String) -> Array:
+	var s := lv.get(&"session") as ValleySession
+	var town := int(sid.trim_prefix("s"))
+	if planted_no_work or s == null or s.quest_board == null or sid == TownLife.VALLEY_SID or int(s.active_settlement_id) != town:
+		return []
+	var slot := TownLife._slot(lv)
+	var out: Array = []
+	for q: Dictionary in s.quest_director.get_quests_by_state("active"):      # the Chronicle's own want of grain here
+		if int(q.get("settlement_id", 0)) != town or not ValleyQuestBoard.wants_grain(q) or not bool(ValleyDeedConsequences.shortage(s, town).get("open", false)):
+			continue
+		var e := s.quest_log.get_entry(slot, String(q["quest_id"]))
+		if e.is_empty() or String(e.get("status", "")) == "active":
+			out.append({"id": String(q["quest_id"]), "title": String((q["surfaces"] as Dictionary).get("title", "")), "offer": word("grain_wanted", {"town": s.settlement_name(town)}),
+				"state": "" if e.is_empty() else "held", "days": int((q.get("clock", {}) as Dictionary).get("days_remaining", 0))})
+	for q2: Dictionary in s.quest_board.errand_book().open_for(slot, out.size()):
+		if String(q2["quest_id"]).begins_with(ValleyErrands.ERRAND_PREFIX + ValleyErrands.TOWN_PREFIX):
+			out.append({"id": String(q2["quest_id"]), "title": String(q2["surfaces"]["title"]), "offer": String(q2["surfaces"]["notice"]),
+				"state": "ready" if bool(q2["ready"]) else ("held" if bool(q2["accepted"]) else ""), "days": int(q2["clock"]["days_remaining"])})
+	return out
+
+
+## The houses that have something for a stranger's hands: the neighbours' orders, and the keeper who has a matter to tell. [{bid, text, hint}]
+static func _asking(tl: TownLife, lv: Node, sid: String) -> Array:
+	var out: Array = []
+	var orders := house_for(_houses(tl, lv, sid), {"duty": "buyer"})
+	if not orders.is_empty():
+		out.append({"bid": orders["bid"], "text": word("orders", {"house": orders["name"]}), "hint": word("find_open" if tl.is_open_now(lv, orders) else "find_shut", {"keeper": orders["keeper"], "hours": hours_words(_hours(tl, lv, orders))})})
+	var tm: Object = tl.handlers.get(TownMatter.PART)
+	var on: Dictionary = (tm as TownMatter).state(tl, lv, sid) if tm is TownMatter else {}
+	var b := tl.business(lv, String(on.get("teller", ""))) if String(on.get("stage", "")) == "offer" else {}
+	if not b.is_empty():
+		out.append({"bid": b["bid"], "text": word("matter", {"who": b["keeper"]}), "hint": word("matter_hint", {"house": b["name"], "hours": hours_words(_hours(tl, lv, b))})})
+	return out
+
+
+static func _work_row(tl: TownLife, lv: Node, sid: String) -> Array:
+	var j := jobs(lv, sid)
+	if j.is_empty() and (planted_no_work or _asking(tl, lv, sid).is_empty()):
+		return []
+	return [_choice(PART + ":work", word("work"), String((j[0] as Dictionary)["title"]) + "." if j.size() == 1 else (word("work_many", {"n": j.size()}) if not j.is_empty() else word("work_ask")))]
+
+
+func _work(tl: TownLife, lv: Node, who: Dictionary, said: String) -> void:
+	var sid := String(who["sid"])
+	var choices: Array = []
+	for j: Dictionary in jobs(lv, sid):
+		var due := word("due", {"days": j["days"]})
+		match String(j["state"]):
+			"ready":
+				choices.append(_choice(PART + ":hand:" + String(j["id"]), word("hand", {"title": j["title"]}), word("hand_hint")))
+			"held":
+				choices.append(_choice(PART + ":take:" + String(j["id"]), word("held", {"title": j["title"]}), due + " " + String(j["offer"]), false))
+			_:
+				choices.append(_choice(PART + ":take:" + String(j["id"]), word("take", {"title": j["title"]}), due + " " + String(j["offer"])))
+	for a: Dictionary in _asking(tl, lv, sid):
+		choices.append(_choice(PART + ":at:" + String(a["bid"]), String(a["text"]), String(a["hint"])))
+	choices.append(_back(who))
+	tl.show_page(lv, PART, {"title": word("work_title", {"town": tl.town_of(lv, sid).get("name", "")}), "subtitle": "", "body": said if said != "" else word("work_body"), "facts": [],
+		"choices": choices, "show_hints": true})
 
 
 ## A keeper asked about the town knows where the realm sits and where the nearest city is (TownAbout); the board has it among its facts.
@@ -303,6 +370,28 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 			_read(t, lv, biz)
 		"find":
 			_find(t, lv, biz, "")
+		"work":
+			_work(t, lv, biz, "")
+		"take", "hand":
+			var s := lv.get(&"session") as ValleySession
+			var qid := id.get_slice(":", 2)
+			var slot := TownLife._slot(lv)
+			var r: Dictionary = s.quest_board.accept(slot, qid) if a[1] == "take" else s.quest_board.turn_in(slot, qid)
+			var line := word("taken") if a[1] == "take" else String(r.get("line", ""))
+			if a[1] == "hand" and int(r.get("pay", 0)) > 0:
+				line += " " + word("paid", {"pay": int(r["pay"])})
+			if not bool(r.get("ok", false)):
+				line = word("gone")
+			_work(t, lv, biz, line)
+			return {"ok": bool(r.get("ok", false)), "text": line}
+		"at":
+			var h := t.business(lv, id.trim_prefix(PART + ":at:"))
+			if h.is_empty():
+				return {"ok": false, "text": ""}
+			ChartSource.set_pin(lv, TownLife._slot(lv), Vector2(h["pos"].x, h["pos"].z), String(h["name"]))
+			var marked := word("found", {"house": h["name"], "keeper": h["keeper"], "hours": hours_words(_hours(t, lv, h))})
+			_work(t, lv, biz, marked)
+			return {"ok": true, "text": marked, "bid": h["bid"]}
 		"trade":
 			return {"ok": true, "text": "", "lines": _trade(t, lv, biz)}
 		"go":

@@ -369,7 +369,11 @@ func line_now(slot: int, errand_id: String) -> String:
 	for w: Dictionary in doc.get("work", []):
 		if String(w["good"]) == good:
 			var left := n if met else n - int(session.surfaces.goods_of(slot, StringName(good)))
-			return String((doc["words"] as Dictionary).get("goal_hand" if met else "goal_buy", "")).format({"n": VoiceWords.count(left, String(w["unit"][0]), String(w["unit"][1]))})
+			var key := "goal_hand" if met else "goal_buy"
+			if int(r["town_id"]) != AwayTown.home_of(session):      # another town's board: the line names the town
+				key += "_far" if met or r.has("from") else "_in"
+			return String((doc["words"] as Dictionary).get(key, "")).format({"n": VoiceWords.count(left, String(w["unit"][0]), String(w["unit"][1])),
+				"place": session.settlement_name(int(r["town_id"])), "from": String(r.get("from_name", ""))})
 	return ""
 
 
@@ -466,7 +470,7 @@ func turn_in(slot: int, errand_id: String) -> Dictionary:
 	if s.get(&"purse") != null:   # theme-lint: ok (ValleySession member name)
 		s.purse.reconcile(slot)   # theme-lint: ok (ValleySession member name)
 	if bool(r.get("town", false)) and s.get(&"quest_director") != null:      # it is in the town's stores now, by the Chronicle's own deed
-		s.quest_director.deed_deliver_goods(s.chronicle, slot, int(s.active_settlement_id), good, int(g.get("count", 0)) * STOCK_PER_UNIT, s.quest_log)
+		s.quest_director.deed_deliver_goods(s.chronicle, slot, int(r["town_id"]), good, int(g.get("count", 0)) * STOCK_PER_UNIT, s.quest_log)
 	var line := _said(String(r.get("giver", "")), "done", String(r.get("done_line", "")))
 	s.quest_log.complete_quest(slot, qid, _tick(), line)
 	return {"ok": true, "quest_id": qid, "pay": pay, "item_ids": item_ids, "spell": String(rw.get("spell", "")), "line": line}
@@ -511,10 +515,16 @@ func refresh() -> void:
 		return
 	var day := _tick() / TICKS_PER_DAY
 	var work := _work()
-	var drawn := int(work.get("day", -1))
 	var town := int(s.active_settlement_id)
-	var fresh := drawn >= 0 and day >= drawn and day < drawn + int(_rules()["period_days"]) and int(work.get("town_id", 0)) == town
-	if fresh and int(work.get("seen", -1)) == day:
+	var towns: Dictionary = work.get_or_add("towns", {})      # every town its own days: who walks out and comes back finds the same notices
+	if int(work.get("town_id", 0)) != 0 and not towns.has(str(int(work["town_id"]))):
+		towns[str(int(work["town_id"]))] = int(work.get("day", -1))      # a journey from before
+	var period := int(_rules()["period_days"])
+	for k: String in towns.keys():
+		if day < int(towns[k]) or day >= int(towns[k]) + period:
+			towns.erase(k)
+	var fresh := towns.has(str(town))
+	if fresh and int(work.get("seen", -1)) == day and int(work.get("town_id", 0)) == town:
 		return
 	work["seen"] = day
 	var keep: Array = []
@@ -528,14 +538,16 @@ func refresh() -> void:
 			else:
 				held = true
 				s.quest_log.update_active_quest_snapshot(slot, quest_of(r))      # the journal counts the days too
-		if held or (fresh and day <= int(r["until"])):
+		if held or (towns.has(str(int(r["town_id"]))) and day <= int(r["until"])):
 			keep.append(r)
 	work["rows"] = keep
+	work["town_id"] = town
 	if fresh:
+		work["day"] = int(towns[str(town)])
 		return
 	work["day"] = day
-	work["town_id"] = town
-	(work["rows"] as Array).append_array(_draw(day, keep))
+	towns[str(town)] = day
+	(work["rows"] as Array).append_array(_draw(day, keep.filter(func(r: Dictionary) -> bool: return int(r["town_id"]) == town)))
 
 
 ## Up to `max` rows less those kept: the shorter the town is of a good, the likelier it asks for it.
@@ -549,13 +561,30 @@ func _draw(day: int, keep: Array) -> Array:
 		stock[String(g["theme_id"])] = g
 	var defs: Array = []
 	var weights: Array = []
+	var town := int(s.active_settlement_id)
+	var away: bool = town != AwayTown.home_of(s)
+	if away and not TownWorkPlace.country(s, town):
+		return []                                         # no board on its square
+	var market := TownWorkPlace.market(s, town) if away else &""
 	for cap: bool in [true, false]:                         # dear goods are asked for only when there is nothing else
 		for w: Dictionary in doc.get("work", []):
 			var g: Dictionary = stock.get(String(w["good"]), {})
 			if g.is_empty() or keep.any(func(r: Dictionary) -> bool: return String((r["goal"] as Dictionary)["good"]) == String(w["good"])):
 				continue
 			var days := _days_of(g)
-			if not planted_no_stock and int(s.surfaces.market.stock.get(StringName(String(w["good"])), 0)) < _count_at(int(g["shop_buy_cp"])):
+			if away:                                      # a town of the country: what runs short and its own stalls sell, or what nobody there sells
+				g = g.duplicate()
+				var from := {} if TownWorkPlace.sells(s, town, String(w["good"])) else TownWorkPlace.seller(s, town, String(w["good"]))
+				var at := market if from.is_empty() else TownWorkPlace.market(s, int(from["sid"]))
+				if from.is_empty() and (days >= int(rules["short_days"]) or not TownWorkPlace.sells(s, town, String(w["good"]))):
+					continue
+				g["shop_buy_cp"] = maxi(s.surfaces.buy_price(StringName(String(w["good"])), market), s.surfaces.buy_price(StringName(String(w["good"])), at))
+				if int((s.surfaces.market_of(at).get("stock", {}) as Dictionary).get(StringName(String(w["good"])), 0)) < _count_at(int(g["shop_buy_cp"])):
+					continue
+				if not from.is_empty():
+					g["from"] = from
+				stock[String(w["good"])] = g
+			elif not planted_no_stock and int(s.surfaces.market.stock.get(StringName(String(w["good"])), 0)) < _count_at(int(g["shop_buy_cp"])):
 				continue                                  # the stalls have not so many: nobody could bring them (S32)
 			if (cap and int(g["shop_buy_cp"]) > int(rules["price_max"])) or (bool(w.get("only_short", false)) and days >= int(rules["short_days"])):
 				continue
@@ -564,7 +593,6 @@ func _draw(day: int, keep: Array) -> Array:
 		if not defs.is_empty():
 			break
 	var out: Array = []
-	var town := int(s.active_settlement_id)
 	while not defs.is_empty() and keep.size() + out.size() < int(rules["max"]):
 		var i := RealmRng.pick_weighted_index(weights, int(s.world_seed), town, RealmRng.STREAM_QST_DIRECTOR, day, 700 + out.size())
 		var w: Dictionary = defs[i]
@@ -594,7 +622,8 @@ func _town_row(doc: Dictionary, w: Dictionary, g: Dictionary, day: int) -> Dicti
 	var price := int(g["shop_buy_cp"])
 	var n := _count_at(price)
 	var cost := price * n
-	var fee := maxi(int(rules["fee_min"]), cost * int(rules["fee_pct"]) / 100)
+	var from: Dictionary = g.get("from", {})                 # another town's stalls have it: a day's way, and paid as one
+	var fee := maxi(int(rules["fee_min"]), cost * int(rules["fee_pct"]) / 100) if from.is_empty() else maxi(int(rules["fee_far_min"]), cost * int(rules["fee_far_pct"]) / 100)
 	var pay: int = cost + int(s.quest_director.scale_reward_coin(fee))  # theme-lint: ok (QuestDirector API name)
 	var reward := {"pay": pay}
 	var pay_words := VoiceWords.money(pay)
@@ -607,9 +636,17 @@ func _town_row(doc: Dictionary, w: Dictionary, g: Dictionary, day: int) -> Dicti
 	var has := String(w["none"] if days < 1 else (w["short"] if days < int(rules["short_days"]) else w["steady"]))
 	has = has.format({"days": String(words["days_one"]) if days == 1 else String(words["days_many"]).format({"n": days})})
 	var ask := String(w["ask"]).format({"n": VoiceWords.count(n, String(unit[0]), String(unit[1])), "pay": pay_words})
-	return {"id": "%s%d_%d_%s" % [TOWN_PREFIX, int(s.active_settlement_id) & 0xFFFF, day, String(w["id"])], "town": true, "town_id": int(s.active_settlement_id), "until": day + int(rules["term_days"]), "title": String(w["title"]),
-		"offer": "%s %s %s" % [has, ask, String(words["where"])], "objective": "%s %s" % [ask, String(words["where"])], "done_line": String(w["done"]),
+	var where := String(words["where"])
+	if not from.is_empty():
+		has = String(w["nowhere"])
+		where = String(words["where_far"]).format({"place": from["name"]})
+	var out := {"id": "%s%d_%d_%s" % [TOWN_PREFIX, int(s.active_settlement_id) & 0xFFFF, day, String(w["id"])], "town": true, "town_id": int(s.active_settlement_id), "until": day + int(rules["term_days"]), "title": String(w["title"]),
+		"offer": "%s %s %s" % [has, ask, where], "objective": "%s %s" % [ask, where], "done_line": String(w["done"]),
 		"late_line": String(words["late"]), "goal": {"good": String(w["good"]), "count": n}, "reward": reward}
+	if not from.is_empty():
+		out["from"] = int(from["sid"])
+		out["from_name"] = String(from["name"])
+	return out
 
 
 # ------------------------------------------------------------------ the residents' own errands (asked in talk)
