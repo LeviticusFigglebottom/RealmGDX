@@ -3,6 +3,7 @@
 - **9 suites green, 1 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 08:18 UTC: test_run_arms, test_arm_clear, test_at_ease, test_figures, test_hand_grip, test_shoulder_closed, test_weapon_fit, test_bow_draw_pose, test_windup_pose_face, test_every_script_loads.** What is not named here is free.
+test_at_ease: red twice. It was red on 277c4c8e24 as well, in other rows (RES_0101_072044_weapons-scab2-p4_gt10).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
