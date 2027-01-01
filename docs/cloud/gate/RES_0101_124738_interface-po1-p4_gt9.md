@@ -12,6 +12,8 @@ they run on the newer 00abe216 (0101_125308_interface-pq1-p4, GT9)
 
 **test_book_head BH4 (both sizes): the test still counts the page this commit leaves out on purpose.** E goes round nine pages and ends at the journal as before; the one missing is Companions, which the host now passes over while he has nobody and no house (player_screens_host.gd, "no page to turn to"). The test wants `seen.size() == 10`. Cure in the test: nine without company and without a house, and, better still, ten once he has either, so that the page coming back is tested too. The file is unchanged on 00abe216, so it will be red there the same. The other rows are green, "Q goes back" too.
 
+**test_life_regard: this branch has the test as it was before PEOPLE's cure, and it hangs.** Four rows red (RG3, RG3b, RG5, RG4), then 25 minutes without a word, so I ended it by hand (rc -15). fae0f12991 on PEOPLE's side ("test_life_regard is played with the first line waiting") is not in 1fe3c3e5 or 857cab10; with it the whole suite is green in 15 minutes (7b067c0c and b42a4fa4, this runner). So most likely nothing of the Character page's; it clears with the join. I ran no copy to prove it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_book_head | 1fe3c3e5 | **FAIL** rc=2 | 205 | 5.1 | 0 |
