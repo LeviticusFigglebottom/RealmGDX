@@ -462,8 +462,8 @@ static func _draw_crystal(f: PoiFine, more: Dictionary) -> void:
 	var n := int(more["n"])
 	var on: bool = more["lit"]
 	f.lathe(PackedVector2Array([Vector2(0.33, 0.11), Vector2(0.35, 0.15), Vector2(0.33, 0.3), Vector2(0.24, 0.34), Vector2(0.0, 0.35)]), 18, "timber", 1.5)
-	f.lathe(PackedVector2Array([Vector2(0.355, 0.17), Vector2(0.365, 0.19), Vector2(0.355, 0.24)]), 18, "iron", 1.3)
-	f.box(Vector3(0.0, 0.16, 0.4), Vector3(0.07, 0.06, 0.16), "gold", 1.2, Basis.IDENTITY, 0.6)
+	f.lathe(PackedVector2Array([Vector2(0.355, 0.17), Vector2(0.365, 0.19), Vector2(0.355, 0.24)]), 18, "iron", 1.3)      # theme-lint: ok (a palette role of PoiStyle)
+	f.box(Vector3(0.0, 0.16, 0.4), Vector3(0.07, 0.06, 0.16), "gold", 1.2, Basis.IDENTITY, 0.6)      # theme-lint: ok (a palette role of PoiStyle)
 	for s: float in [-1.0, 1.0]:                             # two arms one takes hold of
 		f.pole(Vector3(0.3 * s, 0.22, -0.05), Vector3(0.52 * s, 0.24, -0.1), 0.022, 0.026, "timber", 1.8, 7)
 	var high := 1.5 + 0.06 * float(n % 3)
@@ -475,8 +475,8 @@ static func _draw_crystal(f: PoiFine, more: Dictionary) -> void:
 		var a := 2.3 + 1.1 * float(q)
 		f.lathe(PackedVector2Array([Vector2(0.05, 0.0), Vector2(0.055, 0.16), Vector2(0.0, 0.26)]), 5, "crystal", tone * 0.9, 1.0, Transform3D(Basis(Vector3(cos(a), 0.0, -sin(a)), 0.45), Vector3(sin(a) * 0.16, 0.33, cos(a) * 0.16)))
 	if n == 0:                                               # the first has a hook, for days without a sun
-		f.pole(Vector3(0.0, 0.3, -0.24), Vector3(0.0, high + 0.35, -0.26), 0.02, 0.016, "iron", 1.4, 6)
-		f.pole(Vector3(0.0, high + 0.35, -0.26), Vector3(0.0, high + 0.33, 0.0), 0.016, 0.012, "iron", 1.4, 6)
+		f.pole(Vector3(0.0, 0.3, -0.24), Vector3(0.0, high + 0.35, -0.26), 0.02, 0.016, "iron", 1.4, 6)      # theme-lint: ok (a palette role of PoiStyle)
+		f.pole(Vector3(0.0, high + 0.35, -0.26), Vector3(0.0, high + 0.33, 0.0), 0.016, 0.012, "iron", 1.4, 6)      # theme-lint: ok (a palette role of PoiStyle)
 
 
 static func _lump(f: PoiFine, role: String, r: Vector3, mid_y: float, rough: float, tone: float, key: float) -> void:
@@ -586,13 +586,13 @@ static func _draw_house(f: PoiFine, more: Dictionary) -> void:
 ## The size of a hen, and mostly light.
 static func _draw_chick(f: PoiFine, _more: Dictionary) -> void:
 	for s: float in [-1.0, 1.0]:
-		f.pole(Vector3(0.04 * s, 0.1, 0.0), Vector3(0.05 * s, 0.0, 0.01), 0.008, 0.007, "gold", 1.3, 5)
-		f.box(Vector3(0.05 * s, 0.005, 0.03), Vector3(0.05, 0.01, 0.07), "gold", 1.3)
+		f.pole(Vector3(0.04 * s, 0.1, 0.0), Vector3(0.05 * s, 0.0, 0.01), 0.008, 0.007, "gold", 1.3, 5)      # theme-lint: ok (a palette role of PoiStyle)
+		f.box(Vector3(0.05 * s, 0.005, 0.03), Vector3(0.05, 0.01, 0.07), "gold", 1.3)      # theme-lint: ok (a palette role of PoiStyle)
 		f.box(Vector3(0.115 * s, 0.19, -0.02), Vector3(0.03, 0.09, 0.13), "lamp", 0.85, Basis(Vector3.UP, 0.3 * s), 0.7)
 		f.box(Vector3(0.045 * s, 0.335, 0.125), Vector3(0.022, 0.028, 0.02), "dark", 1.0)
 	f.lathe(PackedVector2Array([Vector2(0.03, 0.08), Vector2(0.1, 0.12), Vector2(0.12, 0.19), Vector2(0.09, 0.25), Vector2(0.0, 0.28)]), 12, "lamp", 1.0, 1.25)
 	f.lathe(PackedVector2Array([Vector2(0.03, 0.24), Vector2(0.075, 0.28), Vector2(0.08, 0.33), Vector2(0.05, 0.38), Vector2(0.0, 0.4)]), 12, "lamp", 1.0, 1.0, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.075)))
-	f.box(Vector3(0.0, 0.32, 0.17), Vector3(0.035, 0.025, 0.06), "gold", 1.4, Basis(Vector3.RIGHT, 0.2), 0.5)
+	f.box(Vector3(0.0, 0.32, 0.17), Vector3(0.035, 0.025, 0.06), "gold", 1.4, Basis(Vector3.RIGHT, 0.2), 0.5)      # theme-lint: ok (a palette role of PoiStyle)
 	for q in 3:
 		f.box(Vector3(-0.02 + 0.02 * float(q), 0.42, 0.06 + 0.01 * float(q)), Vector3(0.008, 0.06, 0.012), "lamp", 1.0, Basis(Vector3.BACK, 0.3 - 0.3 * float(q)))
 		f.box(Vector3(-0.03 + 0.03 * float(q), 0.24, -0.16), Vector3(0.03, 0.02, 0.1), "lamp", 0.9, Basis(Vector3.RIGHT, 0.5))

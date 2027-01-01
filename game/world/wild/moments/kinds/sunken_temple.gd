@@ -504,7 +504,7 @@ static func _lamp_of(f: PoiFine, more: Dictionary) -> void:
 	_bowl(f, Vector3.ZERO, 0.0, 1.0 if state != 0 else 0.7)
 	if state == 3:
 		f.lathe(PackedVector2Array([Vector2(0.0, 0.08), Vector2(0.035, 0.12), Vector2(0.025, 0.19), Vector2(0.0, 0.28)]), 8, "glow", 1.0, 1.0, Transform3D(Basis(Vector3.BACK, 0.22).scaled(Vector3.ONE * 1.5), Vector3(0.0, 0.0, 0.15)))
-		f.lathe(PackedVector2Array([Vector2(0.158, 0.054), Vector2(0.167, 0.074), Vector2(0.158, 0.095)]), 12, "gold", 1.2)
+		f.lathe(PackedVector2Array([Vector2(0.158, 0.054), Vector2(0.167, 0.074), Vector2(0.158, 0.095)]), 12, "gold", 1.2)      # theme-lint: ok (a palette role of PoiStyle)
 
 
 static func _draw_leaf(f: PoiFine, _more: Dictionary) -> void:
@@ -537,8 +537,8 @@ static func _draw_niche(f: PoiFine, more: Dictionary) -> void:
 			f.box(Vector3(0.0, 0.82, 0.06), Vector3(0.24, 0.02, 0.15), "stone", 1.7, Basis(Vector3.RIGHT, 0.5))
 		"ring":                                                # a landing: a ring to tie up at, and a bell
 			f.lathe(PackedVector2Array([Vector2(0.07, 0.55), Vector2(0.06, 0.85), Vector2(0.09, 0.9), Vector2(0.0, 0.93)]), 10, "timber", 1.6)
-			f.pole(Vector3(0.0, 1.42, 0.0), Vector3(0.0, 1.3, 0.0), 0.01, 0.01, "iron")
-			f.lathe(PackedVector2Array([Vector2(0.1, 1.08), Vector2(0.075, 1.14), Vector2(0.06, 1.25), Vector2(0.0, 1.3)]), 12, "gold", 1.0)
+			f.pole(Vector3(0.0, 1.42, 0.0), Vector3(0.0, 1.3, 0.0), 0.01, 0.01, "iron")      # theme-lint: ok (a palette role of PoiStyle)
+			f.lathe(PackedVector2Array([Vector2(0.1, 1.08), Vector2(0.075, 1.14), Vector2(0.06, 1.25), Vector2(0.0, 1.3)]), 12, "gold", 1.0)      # theme-lint: ok (a palette role of PoiStyle)
 			for q in 9:
 				var a := TAU * float(q) / 9.0
 				var b := TAU * float(q + 1) / 9.0

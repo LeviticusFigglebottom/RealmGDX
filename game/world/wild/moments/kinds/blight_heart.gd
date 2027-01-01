@@ -159,7 +159,7 @@ func _wands() -> void:
 		gone("wands")
 		return
 	var at_all: Array[Transform3D] = []
-	var way := round_of([0, 1, 2], rule("wand_off"))
+	var way := round_of([0, 1, 2], rule("wand_off"))      # theme-lint: ok (a hazel stick, a name of this script's own)
 	var since := 0.0
 	for i in range(1, way.size()):
 		since += way[i].distance_to(way[i - 1])
@@ -167,7 +167,7 @@ func _wands() -> void:
 			at_all.append(Transform3D(Basis(Vector3.UP, float(i)) * Basis(Vector3.RIGHT, 0.06), here(way[i] - (way[i] - way[i - 1]).normalized() * minf(since, way[i].distance_to(way[i - 1])))))
 			since -= 3.4
 	many("wands", at_all, Vector2(0.4, 0.4), 1.4, func(c: PoiCanvas) -> void:
-		PoiFine.put(c, "wand", Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": _draw_wand}), at_all.size(), true)
+		PoiFine.put(c, "wand", Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": _draw_wand}), at_all.size(), true)      # theme-lint: ok (a hazel stick, a name of this script's own)
 
 
 ## The line itself, one pinch beside the other, each lying the way he went.
@@ -438,10 +438,10 @@ static func _door(f: PoiFine, dead: bool) -> void:
 	for q in 5:
 		f.box(Vector3(-0.37 + 0.185 * float(q), 1.06, 0.0), Vector3(0.178, 2.04, 0.05), leaf, f.rr(2.0, 2.6))
 	for y: float in [0.42, 1.68]:
-		f.box(Vector3(-0.08, y, 0.035), Vector3(0.74, 0.06, 0.02), _r(dead, "iron"), 1.2)
+		f.box(Vector3(-0.08, y, 0.035), Vector3(0.74, 0.06, 0.02), _r(dead, "iron"), 1.2)      # theme-lint: ok (a palette role of PoiStyle)
 		f.box(Vector3(0.0, y, -0.035), Vector3(0.86, 0.12, 0.03), leaf, 1.7)
-	f.lathe(PackedVector2Array([Vector2(0.05, 0.0), Vector2(0.065, 0.012), Vector2(0.05, 0.024), Vector2(0.038, 0.012), Vector2(0.05, 0.0)]), 12, _r(dead, "gold"), 1.1, 1.0, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.0, 1.32, 0.03)))
-	f.box(Vector3(0.33, 1.02, 0.05), Vector3(0.04, 0.15, 0.03), _r(dead, "iron"), 1.5)
+	f.lathe(PackedVector2Array([Vector2(0.05, 0.0), Vector2(0.065, 0.012), Vector2(0.05, 0.024), Vector2(0.038, 0.012), Vector2(0.05, 0.0)]), 12, _r(dead, "gold"), 1.1, 1.0, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.0, 1.32, 0.03)))      # theme-lint: ok (a palette role of PoiStyle)
+	f.box(Vector3(0.33, 1.02, 0.05), Vector3(0.04, 0.15, 0.03), _r(dead, "iron"), 1.5)      # theme-lint: ok (a palette role of PoiStyle)
 	f.box(Vector3(0.0, 0.02, 0.42), Vector3(1.15, 0.14, 0.5), _r(dead, "stone"), 1.1, Basis(Vector3.UP, 0.02), 0.95)
 	f.box(Vector3(0.0, 0.1, 0.42), Vector3(0.66, 0.03, 0.34), _r(dead, "straw"), 0.85)
 
@@ -483,7 +483,7 @@ static func _hive(f: PoiFine, dead: bool) -> void:
 	if not dead:
 		for q in 14:
 			var a := f.rr(-0.9, 0.9)
-			f.box(Vector3(sin(a) * f.rr(0.42, 0.8), f.rr(0.55, 1.2), cos(a) * f.rr(0.42, 0.8)), Vector3(0.022, 0.016, 0.03), "gold" if q % 2 == 0 else "dark", 1.1, Basis(Vector3.UP, a))
+			f.box(Vector3(sin(a) * f.rr(0.42, 0.8), f.rr(0.55, 1.2), cos(a) * f.rr(0.42, 0.8)), Vector3(0.022, 0.016, 0.03), "gold" if q % 2 == 0 else "dark", 1.1, Basis(Vector3.UP, a))      # theme-lint: ok (a palette role of PoiStyle)
 
 
 ## Round, of dressed stones, with a roof no larger than a hat, and a bucket.
@@ -519,7 +519,7 @@ static func _scarecrow(f: PoiFine, dead: bool) -> void:
 		for q in 6:
 			f.pole(Vector3(0.58 * s, 1.37 + 0.04 * s, 0.03), Vector3((0.78 + 0.02 * float(q)) * s, 1.3 + 0.045 * float(q), 0.03 + 0.05 * sin(float(q) * 2.0)), 0.008, 0.005, _r(dead, "straw"), 1.2, 4)
 	for q in 3:
-		f.box(Vector3(0.02, 1.32 - 0.17 * float(q), 0.145 + 0.012 * float(q)), Vector3(0.04, 0.04, 0.02), _r(dead, "gold"), 1.2)
+		f.box(Vector3(0.02, 1.32 - 0.17 * float(q), 0.145 + 0.012 * float(q)), Vector3(0.04, 0.04, 0.02), _r(dead, "gold"), 1.2)      # theme-lint: ok (a palette role of PoiStyle)
 	f.lathe(PackedVector2Array([Vector2(0.06, 1.5), Vector2(0.13, 1.58), Vector2(0.155, 1.7), Vector2(0.12, 1.84), Vector2(0.0, 1.87)]), 12, _r(dead, "canvas"), 1.05)
 	for x: float in [-0.055, 0.06]:
 		f.box(Vector3(x, 1.72, 0.145), Vector3(0.03, 0.035, 0.02), "dark", 1.0)
@@ -614,7 +614,7 @@ func _begin() -> void:
 	many("salt", none_yet, Vector2(0.5, 0.5), 0.4, _draw_pinch, 0, true)
 	put_one("salt", 0, _pinch(pts[0], Vector2(0.0, 1.0)))
 	carved("peg", here(pts[0]) - Vector3(0.0, 0.01, 0.0), yaw, Vector2(0.5, 0.5), 1.5, func(c: PoiCanvas) -> void:
-		PoiFine.put(c, "wand", Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": _draw_wand}))
+		PoiFine.put(c, "wand", Vector3.ZERO, Basis.IDENTITY, {"solid": false, "draw": _draw_wand}))      # theme-lint: ok (a hazel stick, a name of this script's own)
 	cue("sack", me(), 0.0)
 	say("off" if num("lost") == 0 else "off_again")
 
