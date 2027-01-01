@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 08:28 UTC (running: 0101_081704_motion-arms3-p4_gt10 test_at_ease, 0101_081704_motion-arms3-p4_gt10 test_shoulder_closed, 0101_081704_motion-arms3-p4_gt10 test_every_script_loads; 11 suites waiting)
+Heartbeat: 2027-01-01 08:42 UTC (running: 0101_080735_interface-pc3-p4_gt10 test_country_settings, 0101_080735_interface-pc3-p4_gt10 test_map_country; 0 suites waiting)
 
 ## 31 December and 1 January, session 3 (true at 08:05 UTC, 1 January)
 Started 20:57 UTC on a new box; first verdict 21:15 UTC. 280 runs since; every verdict stands in its `gate/RES_*_gt10.md`, finished pages say FINAL.
