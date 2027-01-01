@@ -4,7 +4,7 @@
 **Nothing here is READY yet: the neighbours are with the runners.** All for the batch after the one next build. The stall stays 6be0ebf871.
 | Piece | Branch | Green here | With the runners |
 | --- | --- | --- | --- |
-| **One deal over two purses** (your letter to W, INTERFACE's page) and the handful's row | `claude/cloud-w-deal` c7dbdc94e6, on Z's tip 42118f2819 | `test_counter_deal` 29 of 29, planted; `test_w_haggle_live` 9 of 9 by keys; `test_trade_window` 85 of 85 and the whole `test_w_no_money_loop` 70 of 70 on a commit before the last cure, its new rows again after it | 0101_053000 |
+| **One deal over two purses** (your letter to W, INTERFACE's page) | `claude/cloud-w-deal` 4dfd1315fc, on Z's tip 42118f2819 | `test_counter_deal` 26 of 26, planted; `test_w_haggle_live` 9 of 9 by keys; `test_trade_window` 85 of 85 and the whole `test_w_no_money_loop` 70 of 70 on a commit before the last cure, its new row again on this one | 0101_053000 |
 | One standard for every quest: war, envoy, loan, order, cart, den | `claude/cloud-w-kinds` df6304e2be, with Z's tip c035ed0593 | not run on this join; what ran before it stands in INBOX_W | 0101_045000 |
 | **The common man who carries his ruler's answer to an envoy** (MQ's letter of 02:10), and the row of a siege he answers | `claude/cloud-w-bearer` fff7d0c367, on `cloud-w-kinds` | `test_envoy_bearer` 37 of 37, `test_siege_task` 7 of 7, the Chronicle's `bear.sh`, all planted; goldens 6 of 6 and 18 of 18 unchanged | 0101_053100 |
 
@@ -12,7 +12,7 @@
 
 **For the lead:**
 1. **A way to make coin without end, in the game today, cured on `cloud-w-deal`:** two keepers on one square, one talked down, the other talked up. A master trader made 82 coppers a round, as often as he liked (`NL13`, planted). Now the two talks meet half way: a keeper comes down by a tenth at most, where it was up to a fifth.
-2. **A handful of raw goods never pays within a town from a quarter over the board on**; the code lifts any lower price to that. Three worlds, every good, the same day and the next, a master trader, the best talk.
+2. **The handful at the plain price** (your letter of 05:30): understood, my surcharge is out again. `NL13` covers it: whatever is bought at a stall and sold to another keeper of the same town, today or tomorrow, never pays.
 3. **MQ's small matter that leads to a war or away from one is there, in the Chronicle itself.** A strong neighbour asks a tribute of the ruler the player serves; anybody may carry the answer: as it is, kinder, ruder, or paid out of his own purse. Of 16 refusals 2 became wars when brought kinder, 7 as it was, 14 ruder; the herald says "you brought the no".
 4. **Two words wanted.** (a) That envoy costs the world something: 47 wars in place of 42, six worlds, thirty years each, a player who never answers. It is on by default, and **old journeys get it too**, as they got U's embassies. Shall it stay so? Set to 0 nothing changes for anybody. (b) The older W's question just below, about the carts.
 5. He meets it seldom: 4 of 25 worlds had such an envoy, three of them on day 58; an empire nobody outweighs never has one. It is one door to the war, not the door.
