@@ -4,6 +4,9 @@
 
 taken by GT6: suites test_war_recall, test_gear_on_back, test_cloak_rider, test_siege_own_town, test_war_march, 14:00 UTC. **What is not named here is free.**
 
+**test_siege_own_town on 070e4a28: 16 green, two red, OLDER: the two FALL rows, known since 25 December** (86ae5988, 6cde8006, e7710a3f; on Z's list): the town does not fall, so there is no new lord. One thing differs: the test waits 960 hours now where it was 576, and still it does not fall. The cure of 13e40f2dde ("the siege's town falls only to a realm with room for it", marked "not run") does not bring the fall about here.
+**test_war_recall green, as it was before the early waking; test_cloak_rider and test_gear_on_back green.** test_war_march follows.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_war_recall | 070e4a28 | pass | 498 | 5.6 | 0 |
