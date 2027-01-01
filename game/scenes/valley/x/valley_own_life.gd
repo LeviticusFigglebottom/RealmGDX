@@ -387,7 +387,7 @@ func talk_fact(slot: int, name: StringName, _person_key: String) -> Variant:
 		"has_home": return _words(rec, "ask_home", 0) != ""
 		"money": return _of(rec, slot, ["treasury", "means", "means_low", "debt"], "no_debt")
 		"home": return (_of(rec, slot, ["house", "shop", "mount"], "") + " " + _arms(rec, slot)).strip_edges()
-		"people": return _of(rec, slot, ["court_grumbles", "court_likes", "disliked", "liked", "wed", "wed_far", "heir"], "nobody")
+		"people": return _of(rec, slot, ["court_grumbles", "court_likes", "disliked", "liked", "wed", "wed_far", "heir", "heir_own"], "nobody")
 	return false
 
 
@@ -436,7 +436,7 @@ func _matter(rec: Dictionary) -> Dictionary:
 			return _as_matter(s, n)
 	if String(rec["matter"]) != "" or String(rec["answer"]) != "":
 		return {}
-	var m := Matter.pick(_lv, _slot(_lv), life(rec).get("fits", {}), his_work)
+	var m := Matter.pick(_lv, _slot(_lv), life(rec).get("fits", {}), his_work, life(rec).get("never", []), String(rec["caller"]))
 	if not m.is_empty():
 		rec["matter"] = String(m["quest_id"])
 		rec["title"] = String(m["title"])
@@ -444,7 +444,7 @@ func _matter(rec: Dictionary) -> Dictionary:
 
 
 func _as_matter(s: ValleySession, n: Dictionary) -> Dictionary:
-	return {"quest_id": String(n["quest_id"]), "kind": Matter.kind_of(s, _slot(_lv), n), "title": String(n["title"]), "offer": String(n["offer"]),
+	return {"quest_id": String(n["quest_id"]), "kind": Matter.kind_of(s, _slot(_lv), n), "title": String(n["title"]), "offer": Matter.offer_of(n),
 		"objective": String(n["objective"]), "days": int(n.get("days_remaining", 0)), "town": String(n.get("settlement_name", ""))}
 
 

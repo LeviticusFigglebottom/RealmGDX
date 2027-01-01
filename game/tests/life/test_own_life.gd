@@ -161,6 +161,8 @@ func _run() -> void:
 	var said_all := first + " " + String(ol().talk_fact(c.v.local_slot, &"people", ""))
 	var thinks: bool = facts.any(func(q: Dictionary) -> bool: return String(q["id"]) in ValleyOwnLife.STANDING)
 	c.gate("OL3n", not thinks or not said_all.contains(String(ol().sentence(rec(), "nobody", {}))), "nobody has spoken of him only where nobody has", "%s, %s" % [str(thinks), said_all.right(200)])
+	c.gate("OL3c", not String(rec()["matter"]).trim_prefix("story:") in ValleyOwnLife.life(r).get("never", []) and not (String(rec()["matter"]).begins_with("story:") and (StoryEngine.of(c.v.session).run_of(c.v.local_slot, String(rec()["matter"]).trim_prefix("story:")).get("cast", {}) as Dictionary).values().any(
+		func(w: Variant) -> bool: return w is Dictionary and String((w as Dictionary).get("name", "")).get_slice(" of ", 0) == String(r["caller"]).get_slice(" of ", 0))), "no story against himself, and whoever tells him of it is not in it", String(rec()["matter"]))
 	c.gate("OL3s", stand.contains(VoiceWords.money(TownLife.money_of(c.v.session, c.v.local_slot))) and (not housed or (stand + more).contains(String(homes.house(String(r["home"]))["label"]))), "the sum and the house are his", stand)
 	var quiet: bool = OS.get_environment("LIFE_THEME") != "" and Matter.pick(c.v, c.v.local_slot, ValleyOwnLife.life(rec())["fits"]).is_empty()      # the camp's stone asks for goods, and his hands are empty
 	if quiet:

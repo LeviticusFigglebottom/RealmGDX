@@ -1,7 +1,7 @@
 {
  "format": "realm-own-life",
  "version": 1,
- "doc": "Cloud X: lives/own_life.json of the default theme, in this theme's words (docs/cloud/x/OWN_LIFE.md). No horses, no shops and no houses for sale here: whoever he is, he begins by the water or where his work is. who: who the caller is to him, by what they were found as (`callers`, else anybody); stands: how his house stands, the first sentence every word of which the game can fill. more: the second turn of it, house and land, horse and arms; a life without it says all in one turn.",
+ "doc": "Cloud X: lives/own_life.json of the default theme, in this theme's words (docs/cloud/x/OWN_LIFE.md). No horses, no shops and no houses for sale here: whoever he is, he begins by the water or where his work is. who: who the caller is to him, by what they were found as (`callers`, else anybody); stands: how his house stands, the first sentence every word of which the game can fill. more: the second turn of it, house and land, horse and arms; a life without it says all in one turn. never: stories (data/stories/lines) this life is not sent into.",
  "wake_hour": 6.5,
  "day_from": 6,
  "day_until": 20,
@@ -110,6 +110,9 @@
   ],
   "court_grumbles": [
    "The elders of {realm} are grumbling. Not loudly. That's worse."
+  ],
+  "heir_own": [
+   "{heir} comes after you, and can wait, they say. It's what they all say."
   ]
  },
  "read_out": [
@@ -310,7 +313,10 @@
     "ambition_blocked": 40,
     "threat_wolves": 45,
     "lost_item": 0
-   }
+   },
+   "never": [
+    "petition"
+   ]
   },
   "merchant": {
    "roles": [
@@ -372,7 +378,7 @@
      "There are bundles on the trail that aren't arriving. That's our trade, whoever carries them."
     ],
     "shortage": [
-     "The camp wants something and gives well for it. It's scratched on the speaking stone."
+     "The camp wants something laid by, and gives for the bringing. It's scratched on the speaking stone."
     ],
     "debt": [
      "There's a thing owed that has gone sour. You know how that goes."
@@ -454,7 +460,7 @@
    "ask_people": "What do they say of our work?",
    "leads": {
     "shortage": [
-     "The camp's short, and gives well for more. It's on the speaking stone."
+     "The camp's laying things by, and gives to whoever brings them. It's on the speaking stone."
     ],
     "hamlets": [
      "A far camp asks for somebody with hands."

@@ -1,7 +1,7 @@
 {
  "format": "realm-own-life",
  "version": 1,
- "doc": "Cloud X (docs/cloud/x/OWN_LIFE.md): beginning in an existing life. lives: a station -> roles that begin so; station (what TownFolk calls it: rule | beg); house: the houses for sale at home that are his from before, the first free one; horse; wakes_at: a place of belorgard_places.json where he has no bed; callers: who comes, the first who lives (servant = a servant of his house, else a role); looks, wealth: how they are dressed; sir, sir_f: how they address him; fits: what a notice on the board is -> how well it suits this station (0: never named); leads: how they come to speak of it; says: a true thing (own_life_facts.gd) in their words, else `says` for everybody. {words} in a sentence are the game's own numbers and names of that moment. read_out: kinds whose notice is written in its people's own voice, so it is read to him. who: who the caller is to him, by what they were found as (`callers`, else anybody); stands: how his house stands, the first sentence every word of which the game can fill. more: the second turn of it, house and land, horse and arms; a life without it says all in one turn.",
+ "doc": "Cloud X (docs/cloud/x/OWN_LIFE.md): beginning in an existing life. lives: a station -> roles that begin so; station (what TownFolk calls it: rule | beg); house: the houses for sale at home that are his from before, the first free one; horse; wakes_at: a place of belorgard_places.json where he has no bed; callers: who comes, the first who lives (servant = a servant of his house, else a role); looks, wealth: how they are dressed; sir, sir_f: how they address him; fits: what a notice on the board is -> how well it suits this station (0: never named); leads: how they come to speak of it; says: a true thing (own_life_facts.gd) in their words, else `says` for everybody. {words} in a sentence are the game's own numbers and names of that moment. read_out: kinds whose notice is written in its people's own voice, so it is read to him. who: who the caller is to him, by what they were found as (`callers`, else anybody); stands: how his house stands, the first sentence every word of which the game can fill. more: the second turn of it, house and land, horse and arms; a life without it says all in one turn. never: stories (data/stories/lines) this life is not sent into.",
  "wake_hour": 6.5,
  "day_from": 6,
  "day_until": 20,
@@ -410,7 +410,7 @@
     ]
    },
    "stands": [
-    "The treasury of {realm} stands at {chest}, and your own purse at {sum}."
+    "The treasury of {realm} stands at {chest} crowns, and your own purse at {sum}."
    ],
    "more": [
     "{house} is yours, and eats {upkeep} a week. {mount} is at Harrow's Stable, and there's {arms} by your bed.",
@@ -462,7 +462,10 @@
     "any": [
      "There is one thing, my liege, that is small today."
     ]
-   }
+   },
+   "never": [
+    "petition"
+   ]
   },
   "merchant": {
    "roles": [
@@ -541,7 +544,7 @@
      "There's goods on the road that aren't arriving. That's our trade, whosever carts they are."
     ],
     "shortage": [
-     "The town wants something and is paying for it. I copied it off the board."
+     "The town wants something laid by, and pays for the bringing. I copied it off the board."
     ],
     "debt": [
      "There's a debt gone sour. You know how those go."
@@ -624,7 +627,7 @@
    },
    "leads": {
     "shortage": [
-     "The town's short, and it's put a price up. I read it on the board."
+     "The town's laying things by, and pays whoever brings them. I read it on the board."
     ],
     "hamlets": [
      "A village has written for somebody with hands."
@@ -822,13 +825,16 @@
    "{shop} is yours, and {keeper} has the key. The till's worth a look."
   ],
   "treasury": [
-   "The treasury of {realm} stands at {sum}. Nobody who says more has counted."
+   "The treasury of {realm} stands at {sum} crowns. Nobody who says more has counted."
   ],
   "court_likes": [
    "The sworn of {realm} speak well of you, when they think nobody carries it."
   ],
   "court_grumbles": [
    "The sworn of {realm} are grumbling. Not loudly. That's worse."
+  ],
+  "heir_own": [
+   "{heir} comes after you, and can wait, they say. It's what they all say."
   ]
  },
  "read_out": [
