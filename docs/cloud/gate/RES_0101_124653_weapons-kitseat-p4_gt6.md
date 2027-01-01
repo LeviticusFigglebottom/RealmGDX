@@ -4,6 +4,20 @@
 
 taken by GT6: suites table_gear_on_back, test_gear_on_back, test_board_air, 12:49 UTC. **What is not named here is free.**
 
+**table_gear_on_back on 96d9333e: 41 red, 20 of them NEW (0 on MOTION's 285e6430, where 26 known ones were). All twenty are on horseback: halt, trot and gallop; on foot nothing has changed.** The socket has risen by 14 to 26 cm at those ticks:
+
+| what | halt | trot | gallop | allowed |
+|---|---|---|---|---|
+| bow and kite, the kite's middle | **26.8** (was 12.8) | **23.6** (was 12.0) | 14.9 (was 12.1) | 12 |
+| the same, from his back (GB4) | **31.3** | **26.9** | | 20 |
+| spear and heater | 16.2 | 14.0 | 16.6 | 12 |
+| heater on the short man | 16.3 | 12.5 | (known) | 12 |
+| kite, tall man in plate | 14.6 | 14.6 | 14.4 | 12 |
+| kite over cloak, with and without crossbow | 14.0 | 13.5 | 15.0 (was 12.8) | 12 |
+| short man's bow alone | 13.9 | | | 12 |
+
+So where the kit is lifted off the horse it also goes off his back, most of all the shield over a bow. Seated on the ground (sit) the rows are as they were.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 96d9333e | **FAIL** rc=1 | 207 | 3.9 | 0 |
