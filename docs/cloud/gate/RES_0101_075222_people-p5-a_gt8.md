@@ -1,4 +1,4 @@
-# Result 0101_075222_people-p5-a_gt8 (part, 6 to come, 08:06 UTC, by GT8)
+# Result 0101_075222_people-p5-a_gt8 (part, 7 to come, 08:08 UTC, by GT8)
 - branch: claude/prod-people-p5@a5ad306e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -12,5 +12,7 @@ FAIL TL6 every lesson has its person, met on foot and asked by the key; the next
 SK teachers live: 9/11 checks passed
 ```
 
-**Taken by GT8, 07:53 UTC: test_sk_teachers_live, test_talk_menu, test_talk_stakes, test_talk_stays, test_hamlet_book, test_talk_scenes, test_every_script_loads.** What is not named here is free.
+**GT8 has all seven.**
+
+**test_sk_teachers_live on a5ad306e: 9 of 11, the same two rows as on a3292b54** (TL2 and TL6, Marta's charm alone: met, her talk open, no row for the lesson). A probe that prints what her talk offers, press by press, runs next; its output follows here as its own row.
 
