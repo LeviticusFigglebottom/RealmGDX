@@ -1,0 +1,8 @@
+# Result 0101_091751_weapons-scab2-p4_gt5 (partial, 09:41 UTC, by GT5; 0 of 1)
+- taken by GT5, 2027-01-01 09:41 UTC
+- branch: claude/prod-weapons-scab2 @ 67e29cfa; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
+
+| suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
+|---|---|---|---|---|---|
+
+Still to come: test_gear_on_back
