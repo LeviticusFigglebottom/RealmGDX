@@ -217,6 +217,10 @@ static func _step_place(lv: Node, slot: int) -> Dictionary:
 			return edyth
 		sid = "flagon"
 	if sid == "aldric" and WilkinLine.is_late(ValleyOrientation.visible_minute(lv)):
+		if o != null and o.aldric_in() and ValleyOrientation.in_the_flagon(lv):
+			var him := _by_key(lv, LineT.ALDRIC)          # the aim says: he is here tonight
+			if not him.is_empty():
+				return him
 		sid = "flagon"                                   # the aim says: sleep first
 	match String(WilkinLine.PLACE.get(sid, "")):
 		"flagon":
@@ -228,9 +232,11 @@ static func _step_place(lv: Node, slot: int) -> Dictionary:
 				return _at(w, d["door"])
 		"yard":
 			var al := _foe(lv, [ValleyOrientation.DUELIST_ID])
+			if al.is_empty() and sid == "aldric":
+				al = _by_key(lv, LineT.ALDRIC)            # on his way there: the mark is where he is
 			return al if not al.is_empty() else _at(w, l.place_pos("yard"))
 		"crag":
-			return _at(w, l.place_pos("crag"))           # the wagon, not the nearest of the men who stand about it
+			return _at(w, ValleyWagon.place(lv))         # the wagon, not the nearest of the men who stand about it
 		"barrow":                             # theme-lint: ok (a place id of orientation.json)
 			return _at(w, w.barrow_pos)
 	return {}

@@ -272,6 +272,7 @@ func _run() -> void:
 	var sums := {"PS1": [0, [], 0], "PS2": [0, [], 0], "PS3": [0, [], 0], "PS4": [0, [], 0]}
 	for day in DAYS:
 		wild.ensure_plan(lv)
+		ValleyPlaces.planted_two_truths = true      # the camp's own card too, as it is when the first line is over
 		wild._speed = 0.0 if day % 2 == 0 else ValleyPlaces.RUN_MPS + 1.0
 		var got := {"PS1": _tables(wild), "PS2": _places(wild), "PS3": _edges(wild, enc), "PS4": _town_doors(tl)}
 		for k: String in got:

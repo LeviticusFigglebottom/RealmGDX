@@ -10,6 +10,7 @@
   "ambient_names_per_window": 0,
   "queue_max": 6,
   "drop_after_min": 90,
+  "road_news": {"after_real_min": 10},
   "hold_until_first_morning": ["proclamation", "villain"],
   "per_day": {"proclamation": 1, "villain": 1},
   "feed_kinds": {"Villain": "villain"},
