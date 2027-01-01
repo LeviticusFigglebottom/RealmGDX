@@ -579,6 +579,18 @@ func _prompt_rows(font: Font, px: int, room: float) -> int:
 func _lift_feedback() -> void:
 	var h := _holder(_Layout.FEEDBACK)
 	h.position.y = _Layout.region_local(_Layout.FEEDBACK, _frame.size).position.y - _Layout.prompt_over
+	if _Layout.prompt_over > 0.0 and _compass_ribbon != null and _status_toast_panel != null:      # not up into the compass either: on a low picture it stands closer
+		var high := maxf(_status_toast_panel.size.y, _status_toast_panel.get_combined_minimum_size().y)
+		h.position.y = maxf(h.position.y, _compass_ribbon.get_global_rect().end.y - _frame.get_global_rect().position.y + high - h.size.y)
+
+
+var card_rect := Callable()          # () -> Rect2: where the journal's card stands now, in the picture
+
+
+## A prompt that the journal's card would cut in two is not drawn while the card is up. The key does what it did.
+func _prompt_under_card() -> void:
+	var c: Rect2 = card_rect.call() if card_rect.is_valid() else Rect2()
+	_prompt_panel.modulate.a = 0.0 if c.has_area() and c.intersects(_prompt_panel.get_global_rect()) else 1.0
 
 
 func show_location_banner(location_title: String, subtitle: String = "", duration_s: float = LOCATION_BANNER_DURATION_S) -> void:
@@ -1831,6 +1843,9 @@ func _process(dt: float) -> void:
 	set_blade(_hero_at_work(), dt)
 	tick_hud_effects(dt)
 	_eye_over_feedback()
+	_prompt_under_card()
+	if _Layout.prompt_over > 0.0:
+		_lift_feedback()                        # (what is said may have more rows than when the prompt came)
 	_update_goal_sign()
 	_update_said(get_process_delta_time())
 	# A remap or a pad press while a prompt is up: its key cap and words follow at once (InputPrompt.epoch).
