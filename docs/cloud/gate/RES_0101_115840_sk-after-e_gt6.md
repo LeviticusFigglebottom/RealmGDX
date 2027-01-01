@@ -1,6 +1,6 @@
-# Result 0101_115840_sk-after-e_gt6 (part, 5 to come, by GT6)
+# Result 0101_115840_sk-after-e_gt6 (part, 4 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **6 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6: suites test_hearing_rules, test_locks_country, test_life_locks, test_watch_sets_out, test_life_law, test_life_stealth, test_life_silence, test_guild_stall_live, test_w_stall_day_live, test_w_own_pitch_live, 12:28 UTC. **What is not named here is free.**
 
@@ -13,4 +13,5 @@ taken by GT6: suites test_hearing_rules, test_locks_country, test_life_locks, te
 | test_life_locks | 070e4a28 | pass | 444 | 5.5 | 0 |
 | test_watch_sets_out | 070e4a28 | pass | 46 | 3.8 | 0 |
 | test_life_law | c3bf45a3 | pass | 498 | 5.4 | 0 |
+| test_life_stealth | 070e4a28 | pass | 235 | 5.2 | 0 |
 
