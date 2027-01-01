@@ -1,10 +1,12 @@
-# Result 0101_idle_sk-after-sweep_gt6 (part, 3 to come, by GT6)
+# Result 0101_idle_sk-after-sweep_gt6 (part, 10 to come, by GT6)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **76 pass, 23 red, 3 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 28
+- **76 pass, 23 red, 10 to come**; SCRIPT ERROR lines: 26; leak or orphan lines: 28
 
 1 name(s) not on the branch, not run.
 
 taken by GT6, 19:48 UTC: test_war_preset_dark, test_war_preset_frontier, test_war_preset_wide, test_war_prices, test_war_reasons, test_war_start_own, test_war_walls, test_watch_and_century, test_water_query_wired, test_wave9_realm_travel, test_we_fire_weather, test_we_house_unit, test_we_ice_e2e, test_we_ice_lands, test_we_poaching_e2e, test_we_road_meet_e2e, test_we_sickness_unit, test_we_water_e2e, test_we_wind_shot, test_web_view_stub, test_wide_country_down, test_wild_country_places, test_wild_evenings_journey_2, test_wild_places_change, test_wild_places_data, test_wild_places_reach, test_wild_scenic, test_wild_scenic_forms, test_wild_scenic_forms_d, test_wild_scenic_reach, test_works_unit, test_world_days_follow, test_world_errands, test_world_grammar, test_world_living_economy, test_world_living_politics, test_world_sound, test_ws5b_granary_mesh, test_ws5b_market_price, test_ws5b_people_save, test_ws5c_granary_lights, test_ws8b_ranged_spells, test_ws8b_valley_barrow, test_ws9_census_dungeon, test_ws9_census_hamlet, test_ws9_census_inn, test_ws9_census_valley, test_z_stations_kept, test_z_stations_purse, test_z_view_kept. **What is not named here is free or GT3's.**
+
+**And 23:53 UTC, for GT3, from the back of what is left: test_dg_country_e2e, test_dg_hamlet_unit, test_dg_hold_e2e, test_dg_ore_e2e, test_dg_perils_fire_e2e, test_dg_two_slots_e2e, test_dg_ways_places.**
 
 **Taken by GT6 besides, 22:18 UTC, the last 38 of GT3's list as it stands now: test_keys_random_walk_4, test_l10n_locale_pack_override, test_l10n_runtime_leak_audit, test_land_worth, test_ledger_as_player, test_ledger_pursuits_and_mods, test_life_births_deaths, test_living_den, test_m12_structure_registry_planner_coverage, test_m_caravan_road, test_m_collectors_live, test_m_valley_homes_rules, test_main_thread_priority, test_map_place_signs, test_matter_watch_moves, test_mouths_walked, test_n_audit2_e2e, test_n_away_markets, test_n_bread_eases_e2e, test_n_cold_e2e, test_n_copper_ahead, test_n_fast_road_e2e, test_n_hands_e2e, test_n_hands_unit, test_n_home_unit, test_n_land_unit, test_n_needs_unit, test_n_roles_e2e, test_n_rv_plots_e2e, test_n_share_unit, test_n_stalls, test_n_tavern_unit, test_n_upland_e2e, test_n_upland_unit, test_n_waking_unit, test_n_weave_unit, test_no_unseen_wall, test_one_counter_per_slot.**
 
