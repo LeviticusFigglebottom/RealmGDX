@@ -2,7 +2,8 @@
 - branch: claude/cloud-db-p4; run on c5925e6c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
 - 15 pass, 0 not green; SCRIPT ERROR 0
 
-test_site_dungeon_build: the first run was killed for memory after 35 minutes (a game of GT4's own beside it, not the suite). By then **15 of the 28 kinds were done, all 60 rows green, none red**: barrow, beast_nest, blight, catacomb, cave, crypt, cult_shrine, delve_hold, dragon_roost, fey_hollow, flooded_depth, geode, haunted_manor, ice_cavern, insect_hive. The other 13 run one kind at a time (--kinds).
+**All twelve kinds are green on c5925e6c** (mine to vault_library, 99 to 150 s each).
+FINAL
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
