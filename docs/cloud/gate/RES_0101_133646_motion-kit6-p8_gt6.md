@@ -4,6 +4,15 @@
 
 taken by GT6: suites table_gear_on_back, test_kit_rider, test_board_air, 13:38 UTC. **What is not named here is free.**
 
+**table_gear_on_back on 92d96d53: 27 red, 6 NEW, all in the saddle; 20 on 96d9333e before it.** Every shield without a bow beneath is right again, and so is the short man's bow.
+
+| NEW, GB2, allowed 12 cm | halt | trot | gallop |
+|---|---|---|---|
+| bow and kite, the kite's middle | 16.8 (26.8 on 96d9333e, 12.8 on 285e6430) | 15.9 (23.6, 12.0) | 16.0 (14.9, 12.1) |
+| crossbow, kite and cloak: the thing beneath, `arms_back recurve_bow` | 12.4 | 14.8 | 13.9 |
+
+The second line is new altogether: the thing under the board now stands off him in the saddle. On foot nothing has changed.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 92d96d53 | **FAIL** rc=1 | 215 | 3.9 | 0 |
