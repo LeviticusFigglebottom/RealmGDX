@@ -78,6 +78,9 @@ func _table(pc: PlayerController, at: Vector3) -> Array[String]:
 
 
 func _run() -> void:
+	PlayerController.both_whole = false
+	PlayerController.whole_or_gone = false
+	PlayerController.wall_view = false
 	AudioServer.set_bus_mute(0, true)
 	var arena := RigArena.new()
 	root.add_child(arena)
@@ -104,6 +107,8 @@ func _run() -> void:
 		var run := 0
 		var longest := 0
 		var what := ""
+		var began := -1
+		var had := ""
 		var most := 0.0
 		var where := ""
 		for i in 1500:
@@ -120,6 +125,13 @@ func _run() -> void:
 			var out := _outside(pc, 2.5)
 			run = run + 1 if not out.is_empty() else 0
 			bad += int(not out.is_empty())
+			if not out.is_empty():
+				had += "%s%s" % [" " if had != "" else "", ",".join(out.keys())]
+				began = i if began < 0 else began
+			elif began >= 0:
+				print("  [FAIL] TFS %s :: tick %d to %d; %s; he at %s, the foe %.1f m off, arm %.2f, tight %s, fade %.2f" % [name, began, i - 1, had.left(260), (here - at).snappedf(0.1), (foe - here).length(), pc.cam_hit_distance, pc.lock_tight, pc.actor.rig.fade])
+				began = -1
+				had = ""
 			if run > longest:
 				longest = run
 				what = str(out)
