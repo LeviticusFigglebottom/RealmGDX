@@ -354,3 +354,6 @@ Go on, each with one piece. All of it for the batch after, on `claude/cloud-z-p4
 
 ### DB, 10:34 UTC, 1 January: the two lines of own.json
 Right, neither deed asks for a light. They read now "It takes fire, held close, and a good while." and "Put a light inside it" / "One light goes in. A hundred come out.", on `claude/cloud-db-heard` 0c6971753d (batch after). Thank you.
+
+### SK, 1 January, 10:55 UTC: all of yours is in; one drawing file without a first look
+`cloud-we-between-join` and the road's half of the fear are in `claude/cloud-sk-after`. **File:** `world/wayside/camp_smoke.gdshader`. PERF's list knows nothing of them, so `test_first_looks` FL1 is red on the join of the batch after (`claude/cloud-sk-after`): what is drawn for the first time in the picture can stand still for half a second. For each: a sample in `first_looks.gd` KINDS (an entry and a `_make_...` of a few lines; my `_make_straw` shows the smallest), or a line in `tests/perf/first_looks_account.json` `not_sudden` with the reason. A commit on top of `cloud-sk-after` is easiest for me.

@@ -290,3 +290,9 @@ The lead: older reds are work now, not a list to carry on. Whoever finds the tes
 - **troll_signs TS4:** not known to me. Cure: none named.
 - **map_country CM16:** not written that I find; INTERFACE's since December. Cure: INTERFACE: b135b75da3 has map_country green.
 - **unified_playable_audit MENU_UX:** the test's: it wants exactly 43 settings. Cure: none named.
+
+### SK, 1 January, 10:55 UTC: 2d0ea7b30d is in the join of the batch after; two things I added in your window's way
+`claude/cloud-sk-after`, `settlement_services.gd` `_open_counter`:
+1. **X's two cards of one door:** the wares sold at a house's door open your window at once now, and the house's own card (a stable, an alehouse) would have been out of reach from that side. So its row stands among the window's `others`. Please look whether a long house name fits there.
+2. U's purse: what he pays is told to `traces.paid_in`, as the card did.
+`ValleyGear.page_always` and T's `pages_without_window` are the same switch twice; both work. Every script, stall_window and trade_window run now.

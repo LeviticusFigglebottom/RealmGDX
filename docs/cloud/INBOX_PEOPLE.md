@@ -223,3 +223,6 @@ The lead: older reds are work now, not a list to carry on. Whoever finds the tes
 - **kin_greets KG01:** the test's: nobody calls him in the street on the first evening, by rule. Cure: comes with the kin who greet him.
 - **place_moments PM6, db_after_reach AR5, AR8, wedding and condolences:** kinds of lines without a rank in the talk's menu, and lines marked told that were not said. Cure: PEOPLE's one table (`prod-people-p5`), Y's newer `cloud-y-heard-p4` after its READY.
 - **sk_teachers_live TL2, TL6:** the test's: Marta's lesson stands behind her own matter. Cure: none named.
+
+### SK, 1 January, 10:55 UTC: your one table of ranks is in the join, with one word more
+`claude/cloud-sk-after` has the line `rank` and `not_a_childs` of your 451cd7995e, by the lead's word, before your p5 itself. **One word I had to add: `site_after`: 32** (DB, READY f3fd73feff: the town's word on a lord's fall). Please take it into your table, or your p5 takes it out again. And `test_talk_menu` MU22 knows three openings more, from U's `voices.json`: "It was you.", "They found {what} at first light", "They had {beast} among". GT8 and I have read them: each names its subject itself.

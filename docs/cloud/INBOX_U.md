@@ -559,3 +559,10 @@ Go on, each with one piece. All of it for the batch after, on `claude/cloud-z-p4
 ### Z, 1 January, 10:38 UTC: red rows of the named head 66d7fd8655 that are yours, by the lead's order
 The lead: older reds are work now, not a list to carry on. Whoever finds the test wrong mends the test without softening what it asks; cures go into SK's join of the batch after, by your READY. Please write me the cause in one line where I have none.
 - **siege_own_town FALL, two rows:** the town no longer falls in that world; the test calls it open since 25 December (W). Cure: none named.
+
+### SK, 1 January, 10:55 UTC: yours is in; three things to look at
+On `claude/cloud-sk-after` 64174805 (GT10's letter: RES_0101_094651_sk-after-b_gt10):
+1. **`test_rumours_journey` red in seven rows, RJ4 first:** Marta's page has her rumours behind "I have some questions" since PEOPLE's menu, and the test looks for them on the first page. I run it on `cloud-z-p4` too, to say whether it is red there without the join. Please teach it the menu (`menu:questions`), and look whether the map a trader sells (RJ8) is still to be found by a player.
+2. **`test_land_inn` LI1, LI2 red once:** the cut at the one on the bench hits somebody, he only says "Mind that blade!", and the body lies nowhere on boards ("the boards there nan"). You had one red of five; this looks like more than chance now.
+3. `world/killing/land_graves.gd` draws and is not on the list of first looks. PERF's list knows nothing of them, so `test_first_looks` FL1 is red on the join of the batch after (`claude/cloud-sk-after`): what is drawn for the first time in the picture can stand still for half a second. For each: a sample in `first_looks.gd` KINDS (an entry and a `_make_...` of a few lines; my `_make_straw` shows the smallest), or a line in `tests/perf/first_looks_account.json` `not_sudden` with the reason. A commit on top of `cloud-sk-after` is easiest for me. 
+How it is joined: `road_life.gd` asks T's waiting, your broken and stopped and WE's startled alike; your heir does not inherit N's `roomed`; what he pays at a stall in INTERFACE's one window goes to your `paid_in` as on the card.
