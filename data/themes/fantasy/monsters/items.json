@@ -1046,7 +1046,13 @@
   "fire_flint": {"name": "Flint worn to somebody's thumb", "desc": "It lay by the hearth. The thumb was not large."},
   "nelas_earth": {"name": "Lump of red earth in a handkerchief", "desc": "Nela gave it to you. She has more, and one is not to tell her mother where."},
   "page_of_four": {"name": "Page for a book", "desc": "Four people. The three has been crossed out with a ruler."},
-  "red_earth_shell": {"name": "Mussel shell with red earth in it", "desc": "Still damp. It tastes of iron, and a little of goat."}
+  "red_earth_shell": {"name": "Mussel shell with red earth in it", "desc": "Still damp. It tastes of iron, and a little of goat."},
+  "flower_off_wall": {"name": "Flower off a wall", "desc": "It was for somebody who never heard of it. One can still see what colour it was."},
+  "good_shoe_button": {"name": "Button off a good shoe", "desc": "It lay beside the stone. She went home barefoot, and in the best of tempers."},
+  "stone_eggshell": {"name": "Piece of eggshell, of stone", "desc": "Rough outside, and inside all small points. It is still a little warm."},
+  "sun_cup": {"name": "Cup that stands in the sun", "desc": "At a quarter past three it is warm, whether there is anything in it or not."},
+  "tills_rule": {"name": "Miner's folding rule", "desc": "It was Till's. At one place on it he has scratched *nearly*, and a hand farther on, *there*."},
+  "warm_egg": {"name": "Egg from the grotto hens", "desc": "So warm that one has to take it from one hand into the other."}
  },
  "instance_grammar": {
   "victim_belongings": [

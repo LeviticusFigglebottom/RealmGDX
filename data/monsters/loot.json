@@ -2727,7 +2727,13 @@
   "fire_flint": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "It lay by the hearth. The thumb was not large.", "stack": 20, "unique": true},
   "nelas_earth": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Nela gave it to you. She has more, and one is not to tell her mother where.", "stack": 20, "unique": true},
   "page_of_four": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "Four people. The three has been crossed out with a ruler.", "stack": 20, "unique": true},
-  "red_earth_shell": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Still damp. It tastes of iron, and a little of goat.", "stack": 20, "unique": true}
+  "red_earth_shell": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Still damp. It tastes of iron, and a little of goat.", "stack": 20, "unique": true},
+  "flower_off_wall": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It was for somebody who never heard of it. One can still see what colour it was.", "stack": 20, "unique": true},
+  "good_shoe_button": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It lay beside the stone. She went home barefoot, and in the best of tempers.", "stack": 20, "unique": true},
+  "stone_eggshell": {"tags": ["luxury"], "value": 21.0, "uses": ["trophy"], "doc": "Rough outside, and inside all small points. It is still a little warm.", "stack": 20, "unique": true},
+  "sun_cup": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "At a quarter past three it is warm, whether there is anything in it or not.", "stack": 20, "unique": true},
+  "tills_rule": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "It was Till's. At one place on it he has scratched *nearly*, and a hand farther on, *there*.", "stack": 20, "unique": true},
+  "warm_egg": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "So warm that one has to take it from one hand into the other.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

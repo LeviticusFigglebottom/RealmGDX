@@ -882,7 +882,13 @@
   "fire_flint": "a flint worn to somebody's thumb",
   "nelas_earth": "a lump of red earth in a handkerchief",
   "page_of_four": "a page for a book",
-  "red_earth_shell": "a mussel shell with red earth in it"
+  "red_earth_shell": "a mussel shell with red earth in it",
+  "flower_off_wall": "a flower off a wall",
+  "good_shoe_button": "a button off a good shoe",
+  "stone_eggshell": "a piece of eggshell, of stone",
+  "sun_cup": "a cup that stands in the sun",
+  "tills_rule": "a miner's folding rule",
+  "warm_egg": "an egg from the grotto hens"
  },
  "templates": {
   "shrine": {
