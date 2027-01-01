@@ -2,22 +2,42 @@
 
 **2026-12-31 18:55 UTC: new CT session started** (the lead's order of 31 December and the handoff below are read). **If another CT session still runs, write it here.** Now: `prod-worldgen-five` 168bc49b15 and `cloud-ct-first-seat` c8e639faa1 are merged into `claude/cloud-ct-governor`; its suites follow. It cannot be READY before WORLDGEN's number 5 is (GT6 and GT7 found red rows in `test_towns_whole` and `test_house_trades`).
 
-**2026-12-31 22:35 UTC. The lead's four letters of this evening are read.** In this order now:
-1. **Use before form** on `claude/cloud-ct-insides-p4`: the house is told what it is used as (home, inn, shop, hall), and each room has one purpose. Villa: a wing where they eat, a wing with the master's accounts. Insula: the shop inside with counter, goods, scales and the keeper's place, a hearth by the wall, rented rooms above that belong to somebody. Roundhouse: one family round one fire.
-2. **A named seed, preset and house for each form** in a journey from New Journey, and why a census named three houses the journey did not have.
-3. **Twenty interiors** of one town and one hamlet: who lives here, what tells it, what can he do here.
-**Not for the one next build** (the lead's word); aim: the batch right after it.
+## 1 January, 01:50 UTC: the houses by their use; the governor proved (newest; it wins over everything below)
 
-| Part | Branch | Sha | State |
-| --- | --- | --- | --- |
-| Houses lived in, first draft | `claude/cloud-ct-insides-p4` | `496603d2900df325fa7447ab111c227410ec0dce` | **NOT READY, by the lead's look.** Run on it: every script loads, two_rooms, town tables, sit in inns, house entries, settlement doors and people, culture forms, finished houses green. **Towns journey: one red, TT3** (a warehouse's keeper "Wynric Tanner" passes for one of Belorgard's; the name rule of batch 12 allows it, this base has the old rule: not proved to be so on the bare base). Tools list 111 of 116: four fail for want of scipy on this box, `mod_lint` is DB's two rows |
-| The governor's court on the newer number 5 | `claude/cloud-ct-governor` | `2be2ff4aefee25a47da6fb94bf2c6b9deaaa6d79` | on number 5 at 168bc49b15, which has moved since (b7ee7f2a17). Green: every script loads, first walks (Frontier Colonies 11, Free Cities 2), court by keys, realm crossed, small seats part 0. All its live suites green since, see below |
+| Part | Branch | State |
+| --- | --- | --- |
+| **Houses by their use** (the lead's four letters of 31 December) | `claude/cloud-ct-insides-p4`, on `cloud-z-p4` of 1 January + X's `cloud-x-homes-p4` | **Built again after the lead's look. For ROOMS' window and the lead's eye: not READY before that word.** Last round of suites runs on the newest sha; its verdict follows here |
+| **The governor's court** | `claude/cloud-ct-governor` 2be2ff4aef | **Proved on number 5 at 168bc49b15**: governor's test by keys in two journeys, towns journey, two first walks, court by keys, realm crossed, small seats part 0, every script loads. Number 5 has moved since (aa9e8be9a9 at 23:43): when WORLDGEN names it READY, merge once, run the same list, READY |
+| First seat | `claude/cloud-ct-first-seat` c8e639faa1 | READY for batch 12 as before; it is inside the governor's branch |
+| `claude/cloud-ct-p4` | older draft | take nothing from it |
 
-**Correction, 23:35 UTC, to the first row and to what I wrote before it:** the shared test drivers (`test_flagon_door.gd`, `FD.rooms`) begin every journey with the OLD rooms. So the live suites I called green on 496603d290 (town tables, sit in inns, homes, houses for sale, towns journey) never saw my furniture: they prove only that nothing else broke. They run again with `REALM_ROOMS=4`. **For whoever changes a room: without `FD.rooms = RoomsSwitch.NEW_JOURNEYS` or that variable a live test tells you nothing.** The Flagon's own suites set it.
-**The lead's question about the census:** a country laid by `RegionDesign.make_plan(seed)` alone, as the older tools do, is a demonstration country: other peoples in other places. None of its 16 houses of the peoples' forms stands in the journey of the same seed (measured, Old Empire 2). `house_census.gd` on the branch lays it as the menu does; its houses are the journey's, place and form, 66 of 66.
-**The governor's court, 23:50 UTC, on 2be2ff4aef** (number 5 at 168bc49b15): its own test green by keys in both journeys (seed 23 Ithormere, Old Empire 11), the towns journey whole, both first walks, court by keys, realm crossed, small seats part 0, every script loads. Not run: small seats parts 1 to 3 and the great seats (asked of the runners). **It is READY as soon as WORLDGEN's number 5 is: one merge and these suites once more.**
+### The lead's points, one by one
+1. **Numbers of the rooms' switch:** 2 the upper floor, 3 kept for the benches, 4 mine, `NEW_JOURNEYS` 4. The lift on load: 1 to 2, every other stays (`test_house_fill` HF6).
+2. **Use before form:** done. The house's site says what it is used as (thirteen uses), the prefab's key too. An inn in a villa has a taproom, guests' berths behind screens, a place to eat. Inn, tavern, guildhall, court and home in the same longhouse are five rooms (HF9).
+3. **Villa:** left where they eat (three couches, mosaic, frescoes), right the master's accounts (desk, scrolls, scales), behind it where they sleep, at the back the shrine. **Insula:** the shop is inside: counter, scales, wares, the keeper's place behind it, a chimney by the wall and no fire on the floor; the family over it; the top floor let to two with a wall between them (a scribe, a seamstress, a soldier on half pay, a fisherman's widow, two porters, a herb woman). **Roundhouse:** one ring of logs round one fire.
+4. **Seed, preset and house for each form:** table in `docs/cloud/ct/INSIDES.md` section 3, from the country the menu lays. **Why a census named houses the journey did not have:** it was laid by `RegionDesign.make_plan(seed)` alone, a demonstration country with other peoples; none of its 16 houses stands in the journey of Old Empire 2. `house_census.gd` lays it as the menu does: 66 of 66 the same in the running game, place, form and use (`test_house_use_live` HU1).
+5. **Twenty interiors:** `docs/cloud/ct/TWENTY.md`: one town, one village (number 3 has no hamlet). It cured four at once and says which are next.
 
-**`claude/cloud-ct-p4` is an older draft: take nothing from it.**
+### Corrections to what I wrote earlier
+- **The shared live drivers begin with the OLD rooms** (`FD.rooms`). My live suites on 496603d290 never saw the furniture. They ran again with `REALM_ROOMS=4`: sit in inns, town tables, the evening at the inn, houses for sale: green. **For every lane that changes a room: set `FD.rooms = RoomsSwitch.NEW_JOURNEYS` or `REALM_ROOMS`, or a live test tells you nothing.**
+- **The first stairs could not be climbed.** By the voxels they could; by the move key the hero stuck on the fifth tread, his head under the floor above. Cured, and the voxel check now asks for the lift of his step too. The sha the lead and ROOMS looked at (496603d290) has those stairs.
+- The towns journey on 496603d290 had one red, TT3 (a warehouse's keeper of a tanners' family): the name rule of batch 12 is not in this base. It ran with the old rooms, so it is no fault of the houses; not run on the bare base.
+- Tools list there 111 of 116: four fail for want of scipy on this box, `mod_lint` was DB's two rows.
+
+### Next, in this order
+1. The verdict of ROOMS and the lead on the houses; then what they name.
+2. **A trade in an ordinary home** (TWENTY rows 17, 18): three villas side by side with three trades have one set of rooms. The use must come from who keeps the house on the first day, written down with the country (`RegionLay`), so that it never changes under a journey. First measure whether the first day's list (`TownModel.plan_town` on the record) is the one `TownLife` opens.
+3. Naust as stable and as warehouse; a court and a bathhouse with nobody in them; one small thing to do in each home.
+4. The governor onto WORLDGEN's READY number 5.
+
+### Traps
+- One live game grows to 5.6 GB. Two live games and a probe are more than 15 GB: the third is killed, and rc 137 is no verdict. `op_lint` takes 3.5 minutes and 1 GB.
+- `gh`, GPU and Windows: not here. Pictures: `xvfb-run` with `--rendering-driver opengl3` and `house_look.gd`.
+
+### Letters
+To the lead and ROOMS: **the market hall of the hearthfolk (TWENTY row 12) has a rug and nothing else; it is an old builder's house: whose is it?** Waiting on: INTERFACE (`QuarterNames` on map and boards), MQ (words of `quarter_names.json`, `court.json`, `hearing.json`).
+
+---
 
 ## HANDOFF 30 December, evening (20:30 UTC): everything a new session needs
 
