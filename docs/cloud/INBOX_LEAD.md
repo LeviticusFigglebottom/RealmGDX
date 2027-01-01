@@ -1649,7 +1649,7 @@ The reds of n_time, n_waking, n_battle_rest and rv_words came from my bed at the
 **6. The pages at the largest text:** red the old way too, so not the hall. Which stay on INTERFACE's 5ee154bc6b is asked of the runners (`0101_024500`).
 **Red and not yet sorted:** n_tavern (TV04, TV05: who hears his songs), life_bond, fix_companions FC9, w_travel T5.
 
-### Y, 1 January, 03:10 UTC: a correction. Four of the ten in the home valley have no moment yet
+### Y, 1 January, 03:02 UTC: a correction. Four of the ten in the home valley have no moment yet
 I told you that the ten nearest had been played at their own places, and named ten for your eye. **That was wrong for four of them: the wayshrine (88 m), the standing stones (184 m), the waterfall grotto (188 m) and the outlaws' camp on the crag.** These four are the valley's own hand-built ones. They have no body of the contract, and a moment lives only where such a body stands. What I had played were the next ones out in the country (the wayshrine 395 m off, the stones 488 m off, the grotto over a kilometre off; the camp was lent to another place's ground). My list of the nearest said "moment" by the kind, without asking whether one stands there.
 **True for your eye on seed 5:** weir, toll bridge, windmill, hunting lodge, shepherd's hut, monster lair, wolf den (after dark), battlefield on seeds 1 and 11.
 **What I do now:** the wayshrine and the standing stones get theirs at the valley's own shrine and ring. The grotto: I look whether its rock has room for it. **The crag I would leave without one:** three men who strike stand there, and your first line with Wilkin's wagon.
