@@ -1,6 +1,6 @@
-# Result 0101_081921_weapons-deep-p4_gt6 (part, 2 to come, by GT6)
+# Result 0101_081921_weapons-deep-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-weapons-p4 @ 18945d44; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites probe_deep_plant, test_gear_on_back, table_gear_on_back, 08:21 UTC. **What is not named here is free.**
 
@@ -12,6 +12,7 @@ Beside it two rows of GB1 say "**inf** cm off at the nearest" for the halberd (k
 | probe_deep_plant [--fixed-fps 60] | 18945d44 | **FAIL** rc=1 | 36 | 3.6 | 0 |
 | test_gear_on_back [--fixed-fps 60] | 18945d44 | **FAIL** rc=1 | 54 | 3.6 | 0 |
 | table_gear_on_back [--fixed-fps 60] | 18945d44 | **FAIL** rc=1 | 201 | 3.6 | 0 |
+| test_gt6_deep -- only=heater state=sit,gallop (where) [--fixed-fps 60] | 18945d44 | **FAIL** rc=1 | 38 | 3.6 | 0 |
 
 **probe_deep_plant [--fixed-fps 60]** @ 18945d44 (rc=1, 36 s)
 ```
@@ -174,4 +175,29 @@ table_gear_on_back [--fixed-fps 60] @ 18945d44, lines asked for:
   [FAIL] GB2 :: bow_and_kite, gallop, shield_back kite_shield: its middle 12.1 cm off (tick 125), socket (0.0, 0.0, 0.0) (known: 15.1, before 15.1)
   [FAIL] NEW GB2 :: dane_and_heater, sit, shield_back heater_shield: its middle 13.6 cm off (tick 35), socket (0.37, 0.01, 0.01)
 GEAR ON BACK: 1456 checks, 82 failed
+```
+
+**test_gt6_deep -- only=heater state=sit,gallop (where) [--fixed-fps 60]** @ 18945d44 (rc=1, 38 s)
+```
+  [FAIL] GB6 :: heater, sit, shield_back heater_shield: 8.0 cm under his skin (tick 30)
+  [FAIL] GB6 :: heater, gallop, shield_back heater_shield: 8.0 cm under his skin (tick 100)
+GEAR ON BACK: 12 checks, 2 failed
+```
+
+test_gt6_deep -- only=heater state=sit,gallop (where) [--fixed-fps 60] @ 18945d44, lines asked for:
+```
+DEEP tick 20 shield_back 6 cm: at (0.06, 0.40, -0.36) between [left right up down front back] ["torso 22", "torso 10", "torso 22", "hips 14", "torso 6", "torso 18"] | hips y 0.16
+DEEP tick 25 shield_back 6 cm: at (0.00, 0.42, -0.38) between [left right up down front back] ["torso 18", "torso 18", "torso 16", "hips 20", "torso 6", "torso 18"] | hips y 0.13
+DEEP tick 30 shield_back 8 cm: at (0.04, 0.40, -0.38) between [left right up down front back] ["torso 22", "torso 14", "torso 16", "hips 20", "torso 8", "torso 18"] | hips y 0.10
+DEEP tick 35 shield_back 6 cm: at (0.04, 0.44, -0.42) between [left right up down front back] ["torso 20", "torso 12", "torso 10", "torso 20", "torso 6", "torso 18"] | hips y 0.09
+DEEP tick 40 shield_back 6 cm: at (0.04, 0.44, -0.42) between [left right up down front back] ["torso 20", "torso 12", "torso 10", "torso 22", "torso 6", "torso 18"] | hips y 0.09
+DEEP tick 65 shield_back 6 cm: at (-0.04, 1.20, -0.02) between [left right up down front back] ["torso 10", "torso 18", "torso 12", "torso 6", "torso 6", "torso 18"] | hips y 1.08
+DEEP tick 100 shield_back 8 cm: at (-0.06, 1.20, 0.00) between [left right up down front back] ["torso 10", "torso 22", "torso 14", "upper_leg_r 10", "torso 8", "torso 16"] | hips y 1.08
+DEEP tick 105 shield_back 6 cm: at (-0.08, 1.22, 0.08) between [left right up down front back] ["torso 6", "torso 22", "torso 8", "torso 6", "torso 6", "torso 20"] | hips y 1.09
+DEEP tick 110 shield_back 6 cm: at (-0.08, 1.22, 0.08) between [left right up down front back] ["torso 6", "torso 22", "torso 8", "torso 6", "torso 6", "torso 20"] | hips y 1.09
+DEEP tick 135 shield_back 6 cm: at (-0.06, 1.24, 0.02) between [left right up down front back] ["torso 8", "torso 20", "torso 10", "upper_leg_r 14", "torso 6", "torso 20"] | hips y 1.09
+DEEP tick 140 shield_back 6 cm: at (-0.08, 1.22, 0.08) between [left right up down front back] ["torso 6", "torso 22", "torso 8", "upper_leg_r 10", "torso 6", "torso 20"] | hips y 1.09
+DEEP tick 145 shield_back 6 cm: at (-0.08, 1.22, 0.08) between [left right up down front back] ["torso 6", "torso 22", "torso 8", "upper_leg_r 10", "torso 6", "torso 20"] | hips y 1.09
+DEEP tick 200 shield_back 6 cm: at (-0.06, 1.22, 0.08) between [left right up down front back] ["torso 8", "torso 22", "torso 6", "torso 6", "torso 6", "torso 22"] | hips y 1.08
+DEEP tick 205 shield_back 6 cm: at (-0.08, 1.22, 0.10) between [left right up down front back] ["torso 6", "torso 22", "torso 6", "torso 6", "torso 6", "torso 22"] | hips y 1.09
 ```
