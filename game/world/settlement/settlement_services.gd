@@ -734,11 +734,7 @@ func _open_counter(pt: Dictionary, mid: StringName, goods: Array, rows: Array, l
 	var road: Array = (pt["stall"] as Dictionary).get("road", [])
 	if road.size() == 2:
 		shop.notes = {String(road[0]): word("stall_road") % [ValleySurfaces.display_name(StringName(String(road[0]))).to_lower(), String(road[1])]}
-	shop.traded = func(op: String, good: StringName, _n: int) -> void:
-		_reconcile(slot)
-		if host is LivingValley:
-			(host as LivingValley).land_fighters().traces.paid_in(String(rec["id"]))      # cloud U: out of whose purse?
-		TownMemory.note(_session(), slot, int(rec.get("settlement_id", 0)), seller, "bought" if op == "buy" else "sold", TownMemory.thing(ValleySurfaces.display_name(good).to_lower()))
+	shop.traded = _stall_traded.bind(slot, rec, seller)
 	var dear: int = int(sf.risk_bp.get(slot, 0))
 	close_card()                          # (the card forgets, as it goes, that he is wanted and what they struck: both hold in the window too)
 	if (host.get(&"valley_gear") as ValleyGear).is_exchange_open():      # one that is still up goes first, for the same reason
@@ -765,6 +761,14 @@ func _open_counter(pt: Dictionary, mid: StringName, goods: Array, rows: Array, l
 		_on_choice(id))
 	_sync_modal()
 	return {"choices": rows}
+
+
+## Something changed hands in the stall's window (StallTrade.traded).
+func _stall_traded(op: String, good: StringName, _n: int, slot: int, rec: Dictionary, seller: String) -> void:
+	_reconcile(slot)
+	if host is LivingValley:
+		(host as LivingValley).land_fighters().traces.paid_in(String(rec["id"]))      # cloud U: out of whose purse?
+	TownMemory.note(_session(), slot, int(rec.get("settlement_id", 0)), seller, "bought" if op == "buy" else "sold", TownMemory.thing(ValleySurfaces.display_name(good).to_lower()))
 
 
 ## The stalls of this place whose boards are of the same sort as this one's share them out between them.

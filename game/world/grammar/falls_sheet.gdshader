@@ -12,8 +12,13 @@ uniform vec3 foam_color : source_color = vec3(0.80, 0.88, 0.90);
 uniform float gain = 0.72;
 uniform float threads = 0.0;           // 1: fine strands that tear apart on their way down (UV2.x, 0 at a lip, 1 where it lands); 0: as painted on the grid
 
+// Whole numbers, as the water's (voxel_water.gdshader): the sine made the noise jump along its lattice.
 float h21(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+	uvec2 u = uvec2(ivec2(round(p * 10.0)));
+	uint n = u.x * 1597334673u ^ u.y * 3812015801u;
+	n = (n ^ (n >> 15u)) * 2246822519u;
+	n = (n ^ (n >> 13u)) * 3266489917u;
+	return float((n ^ (n >> 16u)) >> 8u) / 16777216.0;
 }
 
 float vnoise(vec2 p) {

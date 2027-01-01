@@ -1888,7 +1888,7 @@ importance 0.35). `DirectiveKind` values are the first policy tags of `PolicyEna
 **A ruler's war (`declare_war`, cloud U; `players.cpp` "a ruler's war").** Kinds are appended: `terms_white 7,
 terms_take_tribute 8, terms_pay_tribute 9, terms_take_town 10, terms_cede_town 11, recall_war 12` (applied at once, never
 held in `DIRV`) and `terms_dictated 13` (an event's `subkind` only; nobody issues it). A decree war's two hosts wait at home
-until `politics.war_march_hour` of the next morning; until then `recall_war` ends it at the cost of legitimacy (0.03).
+until `politics.war_march_hour` of the next morning (a war declared less than six hours before that hour marches a day later); until then `recall_war` ends it at the cost of legitimacy (0.03).
 At that hour at most `politics.war_answer_max` neighbours join the named realm's host with their levy: realms that border
 either side, are at peace with everyone, hold no pact with the declaring realm, whose ruler thinks no better than +300 of
 its ruler, and that it outweighs by `politics.war_answer_fear`; a named realm that is not itself outweighed so gets no

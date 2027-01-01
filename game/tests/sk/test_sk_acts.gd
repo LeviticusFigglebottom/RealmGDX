@@ -139,6 +139,7 @@ func _ask_for_the_bout() -> void:
 		if turn != "" and not await _press_row(turn):
 			continue
 		if await _press_row("scene:keep:aldric_bout"):
+			await _press_row("scene:row:now")
 			break
 	if t.is_open():
 		t.close()
