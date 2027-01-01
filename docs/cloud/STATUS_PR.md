@@ -1,6 +1,6 @@
 # STATUS PR
 
-## Now: 1 January 2027, 01:30 UTC (this section wins over the handoff below)
+## Now: 1 January 2027, 01:24 UTC (this section wins over the handoff below)
 A new PR session, begun 18:55 UTC. **If another PR session still runs, write it here.**
 
 | For | Branch, full sha | State |
