@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-sweep_gt5 (partial, 22:24 UTC, by GT5; 84 of 102)
+# Result 0101_idle_sk-after-sweep_gt5 (partial, 22:48 UTC, by GT5; 85 of 102)
 - taken by GT5, 2027-01-01 17:49 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -88,8 +88,9 @@
 | test_stop_and_ask_tithe | PASS | 749 | 5.6 | 0 | 1 |
 | test_small_crown | **red** (exit 1) | 1766 | 5.5 | 0 | 1 |
 | test_story_play_war_2 | **red** (exit 1) | 1388 | 5.7 | 0 | 0 |
+| test_story_play_wild | **no end** (cut at 1800 s) | 1800 | 5.6 | 0 | 0 |
 
-Still to come: test_small_crown_again, test_sk_magic_seat_again, test_story_play_wild, test_story_play_wild_2, test_theme_fantasy_digest, test_theme_town_build, test_three_crowns, test_three_difficulties, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
+Still to come: test_small_crown_again, test_sk_magic_seat_again, test_story_play_wild_2, test_theme_fantasy_digest, test_theme_town_build, test_three_crowns, test_three_difficulties, test_town_arena, test_town_bank, test_town_blessing, test_town_brew_live, test_town_council_session, test_town_credit, test_town_election, test_town_election_session, test_town_feast, test_town_kinds2, test_town_kinds3, test_town_matter
 
 ### test_save_long_war: failing lines
 ```
@@ -305,6 +306,25 @@ FAIL [LEAGUE] MESSENGER: heard once; then the board has it  ([])
 ```
 FAIL P8 the town says something of it  [[{ "who": "brannoc", "kind": "stories", "text": "Wynn of Nororbrook was in here asking if anyone had been down the barrow lately. Lately!", "day": 4 }]]
 PASS P7 0 SCRIPT ERROR  [[]]
+```
+
+### test_story_play_wild: failing lines
+```
+  STEP 105 [d27 18:00 3591 MB] (132,148) click 'follow' of ["follow", "pretty", "story:leave", "close"] on 'The Wild' => ok=true; the card said: What the Land Says | Dusk at the den in the hills. No voice. There never is. A stream that should be running is a string of puddles. Three dead starlings in a row on the stone, neat as a market stall.; now: The Wild | It never hurries. It never lets you c
+  STEP 106 [d27 18:00 3592 MB] (132,148) click 'close' of ["close"] on '' => ok=true; the card said: The Wild | It never hurries. It never lets you close. It stops at the quarry road and is simply not there.  What you saw at the den in the hills went off towards the quarry, where they are having trou; now:  |  | goal 'The Wild: talk to Hab Stonecutter about the wolves, on the quarry road, day or n
+  STEP 107 [d27 19:00 3581 MB] (4,-140) walk to Hab Stonecutter (The Wild) => the goal line names Hab Stonecutter; the map pin 'Hab Stonecutter (The Wild)'; 1.9 m short; HUD prompt '[@interact] Speak with Hab Stonecutter' | goal 'The Wild: talk to Hab Stonecutter about the wolves, on the quarry road, day or night.' | prompt '[@interact] Speak with Hab Stonecutter'
+  STEP 108 [d27 19:00 3582 MB] (4,-140) E on '[@interact] Speak with Hab Stonecutter' => Wolves on the Quarry Road | Hab Stonecutter has a bandaged forearm and a dog with three legs. "Wolves. Back since they started cutting the low slope. Nowhere else to go, see, so they come here." A scratch for the dog. "Took two dogs and a boy's coat. Boy wasn't in the coat. Lucky." A nod | goal 'The Wild: talk
+  STEP 109 [d27 19:00 3584 MB] (4,-140) click 'spare' of ["burn", "spare", "story:leave", "close"] on 'The Wild' => ok=true; the card said: Wolves on the Quarry Road | Hab Stonecutter has a bandaged forearm and a dog with three legs. "Wolves. Back since they started cutting the low slope. Nowhere else to go, see, so they come here." A scr; now: The Wild | Hab Stonecutter spits. "Easy said by someo
+  STEP 110 [d27 19:00 3586 MB] (4,-140) click 'close' of ["close"] on '' => ok=true; the card said: The Wild | Hab Stonecutter spits. "Easy said by someone with all their dogs." But the dogs get moved.  You can hear the axes on the low slope already. The logs go by water to the mill, and Ulf of Elae; now:  |  | goal 'The Wild: meet Ulf of Elaefell where the logs come down, at the mill, by day, in 
+  WALK stuck at (-20.6,3.1,-21.6) on the way to (22,16); HUD ''; 0 snags; held by 'The Sunken Flagon | A room for the night is 7 copper. You will sleep until 07:00' ["sleep", "wait_hour", "house", "leave"]
+  STEP 111 [d27 20:00 3601 MB] (-21,-22) a shift at the forge => HUD said ''; purse 3 -> 3; clock +0 min; Found: The picture stone | goal 'The Wild: meet Ulf of Elaefell where the logs come down, at the mill, by day, in 2 days.' | prompt ''
+  STEP 112 [d28 07:00 3601 MB] (-23,-17) sleep at the Flagon (E on the forecourt) (the goal line says when: 'The Wild: meet Ulf of Elaefell where the logs come down, at the mill, by day, in 2 days.') (wait key: wait_dawn) => HUD said '[@interact] Ask for a bed for the night'; clock +660 min; Belorgard keeps the Fortnight Fair today. The Flagon and the cookshops have laid the tables for all comers.
+You wait 10  | goal 'The Wild: meet Ulf of Elaefell where the logs come down, at the mill, by day, tomorrow.' | prompt '[@interact] Talk to Marta Quillfeather'
+  STEP 113 [d28 07:00 3603 MB] (23,15) a shift at the forge => HUD said '[@interact] Work at the forge'; purse 3 -> 3; clock +0 min; Belorgard keeps the Fortnight Fair today. The Flagon and the cookshops have laid the tables for all  | goal 'The Wild: meet Ulf of Elaefell where the logs come down, at the mill, by day, tomorrow.' | prompt '[@interact] Work at the forge'
+  STEP 114 [d28 18:00 3603 MB] (-21,-22) sleep at the Flagon (E on the forecourt) (the goal line says when: 'The Wild: meet Ulf of Elaefell where the logs come down, at the mill, by day, tomorrow.') => HUD said '[@interact] Ask for a bed for the night'; clock +660 min; Some people from Bramenias are on the caravan highroad. They have had trouble there, and are glad of anyone who listens. | goal 'T
+  STEP 115 [d29 09:00 3605 MB] (-21,-22) sleep at the Flagon (E on the forecourt) (the goal line says when: 'The Wild: meet Ulf of Elaefell where the logs come down, at the mill, by day, tomorrow.') => HUD said '[@interact] Ask for a bed for the night'; clock +900 min; You wait 14 h 20 min. It is 09:16. | goal 'The Wild: meet Ulf of Elaefell where the logs come down, at the mill, by day, tomorrow.
+  WALK stuck at (-42.8,2.9,1.0) on the way to (-100,20); HUD ''; 2 snags; held by 'Bridge-warden Edwin | "Hold there." Bridge-warden Edwin stands in your way. "By ' ["pay", "owe", "refuse", "leave"]
+  STOPPED by the realm's man => owe
 ```
 
 ## Notes
