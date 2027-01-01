@@ -1,9 +1,10 @@
-# Result 0101_002634_interface-quests1-p4_gt8 (part, 2 to come, 00:43 UTC, by GT8)
+# Result 0101_002634_interface-quests1-p4_gt8 (part, 1 to come, 00:49 UTC, by GT8)
 - branch: claude/prod-interface-p4@3e4cec4d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_hurt_and_fight | **FAIL** | 2 | 122 | 0 | 0 |
+| test_killing_in_the_hall | **FAIL** | 1 | 1014 | 0 | 0 |
 | test_one_event_one_notice | PASS | 0 | 148 | 0 | 0 |
 | test_quest_pages | PASS | 0 | 56 | 0 | 0 |
 | test_riddle_memory | PASS | 0 | 205 | 0 | 0 |
@@ -15,6 +16,16 @@
   FAIL: HF2 after it: 
   FAIL: HF2 the journey keeps it
 HURT_SUMMARY: passed=12 failed=2 cut=0
+```
+
+**test_killing_in_the_hall** (rc=1, 1014 s)
+```
+FAIL KH6 PLANTED: with who is back at his day forgotten, nobody kneels  [tobble]
+FAIL KH11 what somebody cries while they live is heard, at once  [[[], []]]
+FAIL KH9 who is dead calls nobody: orin_forge  [[true, false, [], [], false, []]]
+FAIL KH9 PLANTED: the dead call: orin_forge  [[true, false, [], [], false, []]]
+FAIL KH3 she is at her habit when the blow falls  [{  }]
+FAIL KH3 PLANTED: held by her habit she hears no alarm, and nobody sends her to her bar  [[{ "town_fight": true }, 0.0]]
 ```
 
 **test_one_event_one_notice** (rc=0, 148 s)
