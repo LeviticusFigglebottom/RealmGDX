@@ -1,6 +1,6 @@
-# Result 0101_idle_z-2b_gt10 (part, 18 to come, by GT10)
+# Result 0101_idle_z-2b_gt10 (part, 17 to come, by GT10)
 - branch: claude/cloud-z-p4-2b @ c8fdc7b2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **31 suites green, 0 red at the first run, 18 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 14
+- **32 suites green, 0 red at the first run, 17 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 15
 
 Not asked for: the queue is empty, and STATUS_Z (section 5) says that 2b's tip has had few suites. These are the suites of its section 2, step 3, on the tip as it stands, without the arrows, then those last run before DB, the sword and PERF came in. db_after_reach, practice_arms and first_evening_keys are Z's own on this tip and are not run again.
 **Taken by GT10, 15:57 UTC: test_every_script_loads, test_reach_evening, test_talk_menu, test_leaving_early, test_first_page, test_launcher, test_item_loop, test_worn_tools, test_arms_worn, test_hand_grip, test_spear_stands, test_viewmodel_coverage, test_weapon_fit, test_yard_lessons_near, test_prop_solids.** What is not named here is free.
@@ -38,6 +38,7 @@ Not asked for: the queue is empty, and STATUS_Z (section 5) says that 2b's tip h
 | test_take_over_anyone | c8fdc7b2 | pass | 317 | 5.4 | 0 |
 | test_config_menu_offer | c8fdc7b2 | pass | 70 | 3.7 | 0 |
 | probe_reach -- --seed=11 --place=town | c8fdc7b2 | pass | 592 | 6.1 | 0 |
+| probe_reach -- --seed=23 --place=town | c8fdc7b2 | pass | 881 | 6.3 | 0 |
 | test_evening_by_mouse | c8fdc7b2 | pass | 385 | 5.7 | 0 |
 | test_bed_at_the_bar | c8fdc7b2 | pass | 138 | 4.6 | 0 |
 | test_compass_goal | c8fdc7b2 | pass | 163 | 5.0 | 0 |
@@ -202,6 +203,242 @@ FOUND [["inn about:town", ["Belorgard"]], "Halafell is known for its cracked bel
 FOUND [["town_hall act:read_notices", ["Belorgard"]], "Between a lost goat and a new tax on chimneys, a notice that catches your eye. You hear things: they pay like lords at the windmill. Half a mile south along the farm lane, by Belorgard.\n\n\"War levy notices on the board. Every household pays or sends a son.\""]
 FOUND [["page open_map", ["Belorgard"]], "Halafell. 630 paces north of Belorgard."]
 FOUND [["page open_inventory", ["Belorgard"]], "Made by Hob Carter of Belorgard, year 91"]
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+probe_reach -- --seed=23 --place=town @ c8fdc7b2, lines asked for:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+PAGE step [4, true, ["hub Belorgard (Village)", "hamlet_1 Galafell (Village)", "hamlet_2 Ithormere (City)", "hamlet_3 Yreholt (Village)"]]
+HOME-WORD at the page: ["Belorgard"] in "Belorgard"
+HOME-WORD at the page: ["Sunken Flagon"] in "The Sunken Flagon"
+HOME-WORD at the page: ["Marta"] in "The inn on the square. Marta keeps the fire, the beds and the news."
+HOME-WORD at the page: ["Belorgard"] in "A newcomer to Belorgard"
+HOME-WORD at the page: ["Belorgard"] in "Step into the life of someone in Belorgard: their household, standing and history become yours."
+HOME-WORD at the page: ["Aldric"] in "Aldric of Rosarfell"
+HOME-WORD at the page: ["Maud"] in "Maud of Torunmere"
+HOME-WORD at the page: ["Aldric"] in "Aldric of Corarford"
+HOME-WORD at the page: ["Belorgard"] in "Beginning in Belorgard as a newcomer"
+PAGE offers ["Place_hub", "Place_hamlet_1", "Place_hamlet_2", "Place_hamlet_3"]
+PAGE button ["hamlet_2", true]
+PAGE chosen hamlet_2
+HOME-WORD at the page, chosen: ["Belorgard"] in "Only in Belorgard can you step into the life of someone who already lives there."
+WARNING: roadside: no verge for the fingerpost at junction_11
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] _signposts (res://world/roadside/region_roadside.gd:645)
+         [1] setup (res://world/roadside/region_roadside.gd:68)
+         [2] prepare (res://world/region/region_pager.gd:374)
+         [3] build_valley (res://scenes/valley/valley_world.gd:366)
+         [4] _ready (res://scenes/valley/living_valley.gd:667)
+         [5] start_world_from_config (res://scenes/launcher.gd:1346)
+         [6] _start_and_prewarm (res://scenes/launcher.gd:747)
+         [7] _veiled (res://scenes/launcher.gd:1088)
+         [8] _on_menu_start_world (res://scenes/launcher.gd:725)
+         [9] launch_new_world (res://scenes/menu/main_menu.gd:1281)
+         [10] _begin_journey (res://scenes/menu/main_menu.gd:2380)
+         [11] <anonymous lambda> (res://scenes/menu/main_menu.gd:2375)
+         [12] _begin (res://tests/z/probe_reach.gd:96)
+         [13] frames (res://tests/townlife/town_drive.gd:35)
+region settlement hamlet_1 "Galafell" at (-380, -480): cloth, ring round fold, 30 buildings, fjordfolk, steppe
+region settlement hamlet_2 "Ithormere" at (-600, 60): stone, street round shrine_close, 125 buildings, fjordfolk, badlands
+region settlement hamlet_3 "Yreholt" at (-20, -800): timber, green round timber_yard, 30 buildings, fjordfolk, birch_hills
+ValleyWorld arrival: Actor1001 held at (-547.50, 16.80, 112.50) until the ground there is live
+journey start.place hamlet_2 -> (-547.5, 16.8, 112.5), player at (-547.5, 16.8, 112.5)
+ValleyWorld arrival: Actor1001 set down at (-547.50, 16.80, 112.50) after 4.6 s
+ARRIVAL ["chosen", "Ithormere", "city", "he stands 74 m from its middle, 559 m from Belorgard\'s"]
+  SCREEN Steel arming sword
+  SCREEN Ithormere has work for willing hands, at The Mortar and Pestle: Gather simples for the apothecary.
+FIRST LINE ["waiting", "", "goal", "Ithormere has work for willing hands, at The Mortar and Pestle: Gather simples for the apothecary.", "hour 15.2"]
+PEOPLE [true, 419]
+HUD in the middle ["Ithormere has work for willing hands, at The Mortar and Pestle: Gather simples for the apothecary.", ""]
+REACH shop ["inn", "The Guest Benches", "15.4 h", "prompt", "[@interact] Take a room at The Guest Benches", "card", ["talk", "beds", "buy", "sell", "act:hearth_tales", "act:haunted_chamber", "act:wash_pots", "act:lift_purse", "about:town", "matter:tell:s216172782113783815", "own:buy:s216172782113783815:inn", "own:lease:s216172782113783815:inn", "service:bed", "leave"], "\"Door\'s barred at dusk. Knock three times and say your name.\""]
+  wares ["buy:hot_supper", "buy:mulled_cup", "buy:stall_night", "buy:road_bundle", "buy:spiced_wine", "buy:smoke_sauna", "back"]
+REACH shop ["smith", "Daghild the Smith", "15.5 h", "prompt", "[@interact] Visit Daghild the Smith", "card", ["talk", "buy", "sell", "act:strike_for_smith", "act:horseshoe_toss", "act:temper_test", "act:pinch_tools", "about:town", "own:buy:s216172782113783815:smith", "own:lease:s216172782113783815:smith", "school:ask", "saved_for:see:boots", "service:forge", "leave"], "A pair of boots stands on the sill with the soles turned out. There are more nails in them than in the door.\n\n\"I\'ve a hammer and a big lad. Buy what you came for.\""]
+  wares ["buy:knife", "buy:iron_bar", "buy:sharpen", "buy:steeled_blade", "buy:gate_hinges", "buy:clench_rivets", "buy:shipwright_axe", "back"]
+REACH shop ["apothecary", "The Mortar and Pestle", "15.6 h", "prompt", "[@interact] Consult The Mortar and Pestle", "card", ["talk", "buy", "sell", "act:diagnosis", "act:guess_the_jar", "act:gather_for_keeper", "act:palm_vial", "about:town", "own:buy:s216172782113783815:apothecary", "own:lease:s216172782113783815:apothecary", "service:bench", "leave"], "\"I patch up both sides. Don\'t make me choose.\""]
+  wares ["buy:willow_tonic", "buy:broth_tincture", "buy:yarrow_poultice", "buy:silverleaf", "buy:sleep_draught", "buy:theriac", "buy:silk_bandage", "buy:cod_liver_oil", "back"]
+REACH shop ["temple", "The House of the Dragon Heads", "15.8 h", "prompt", "[@interact] Enter The House of the Dragon Heads", "card", ["buy", "sell", "act:pray", "act:cast_lots", "act:ring_bell", "act:vigil", "act:alms", "act:rob_box", "about:town", "own:buy:s216172782113783815:temple", "own:lease:s216172782113783815:temple", "school:ask", "leave"], "\"Sanctuary holds in this house, whoever is shouting in the square.\""]
+  wares ["buy:prayer_token", "buy:holy_water", "buy:willow_tonic", "buy:dole_loaf", "buy:silver_icon", "buy:relic_touch", "buy:barrow_porridge", "back"]
+REACH shop ["guard_tower", "Yrborg\'s Tower", "15.9 h", "prompt", "[@interact] Climb Yrborg\'s Tower", "card", ["talk", "buy", "sell", "act:night_watch", "act:climb_view", "act:spot_contest", "act:pinch_horn", "about:town", "own:buy:s216172782113783815:guard_tower", "own:lease:s216172782113783815:guard_tower", "service:watch", "leave"], "\"I\'m counting torches in the lanes for the sergeant. Too many tonight.\""]
+  wares ["buy:brazier_coals", "buy:watchmans_tea", "buy:signal_horn", "buy:spyglass_hire", "buy:old_spyglass", "buy:whale_oil", "back"]
+REACH shop ["gaol", "The Stone Jug", "16.0 h", "prompt", "[@interact] Visit The Stone Jug", "card", ["talk", "beds", "buy", "sell", "act:prisoner_secret", "act:pay_bail", "act:night_shift", "act:break_out", "about:town", "own:buy:s216172782113783815:gaol", "own:lease:s216172782113783815:gaol", "leave"], "\"Every cell full since the riots. The magistrate\'s working nights.\""]
+  wares ["buy:prison_gruel", "buy:confiscated_knife", "buy:manacles", "buy:visitors_wine", "buy:thrall_collar", "back"]
+REACH shop ["courthouse", "The Hall of Pleas", "16.1 h", "prompt", "[@interact] The Hall of Pleas (shut: opens at 10:00)", "card", ["act:bet_verdict", "act:juror", "act:plead_case", "act:break_in", "about:town", "own:buy:s216172782113783815:courthouse", "own:lease:s216172782113783815:courthouse", "leave"], "The door is barred. The Hall of Pleas opens at 10:00."]
+REACH shop ["general_shop", "Eydrun\'s Sundries", "16.1 h", "prompt", "[@interact] Eydrun\'s Sundries (shut: opens at 09:00)", "card", ["act:haggle", "act:gossip", "act:odd_job", "act:break_in", "about:town", "own:buy:s216172782113783815:general_shop", "own:lease:s216172782113783815:general_shop", "leave"], "The door is barred. Eydrun\'s Sundries opens at 09:00."]
+REACH shop ["stable", "The Painted Mare", "16.2 h", "prompt", "[@interact] Visit The Painted Mare", "card", ["buy", "sell", "act:race_bet", "act:ride_the_unbroken", "act:muck_out", "act:steal_tack", "about:town", "own:buy:s216172782113783815:stable", "own:lease:s216172782113783815:stable", "school:ask", "leave"], "\"Gate\'s locked at dark. Anyone after the horses meets the dogs.\""]
+HOME-WORD at stable The Painted Mare: ["Maud"] in "livery stable · Maud of Torenric · open"
+HOME-WORD at stable The Painted Mare: ["Maud"] in "Maud of Torenric"
+HOME-WORD at stable The Painted Mare: ["Maud"] in "Hard times: Maud of Torenric would part with it cheaply."
+HOME-WORD at stable The Painted Mare: ["Maud"] in "Maud of Torenric keeps the walls, you keep the takings. 4 weeks paid now, then 73 a week out of the till."
+HOME-WORD at stable The Painted Mare: ["Maud"] in "Ask Maud of Torenric to teach you"
+  wares ["buy:oat_feed", "buy:groom_full", "buy:stall_night", "buy:new_shoes", "buy:saddle_oil", "buy:barding_polish", "buy:turf_byre", "back"]
+REACH shop ["bank", "Ragnkel and Sons, Bankers", "16.3 h", "prompt", "[@interact] Ragnkel and Sons, Bankers (shut: opens at 10:00)", "card", ["act:count_takings", "act:venture", "act:debtors_board", "act:crack_vault", "about:town", "own:buy:s216172782113783815:bank", "own:lease:s216172782113783815:bank", "school:ask", "leave"], "The door is barred. Ragnkel and Sons, Bankers opens at 10:00."]
+REACH shop ["bathhouse", "Una\'s Steam House", "16.3 h", "prompt", "[@interact] Una\'s Steam House (shut: opens at 07:00)", "card", ["act:steam_room", "act:cold_plunge", "act:wrestle", "act:full_round", "act:skip_warm", "act:stoke", "act:break_in", "about:town", "own:buy:s216172782113783815:bathhouse", "own:lease:s216172782113783815:bathhouse", "school:ask", "leave"], "The door is barred. Una\'s Steam House opens at 07:00."]
+REACH shop ["library", "The Ithormere Library", "16.4 h", "prompt", "[@interact] The Ithormere Library (shut: opens at 10:00)", "card", ["act:study_history", "act:stacks", "act:copy_work", "act:debate", "act:print_run", "act:bind_manuscript", "act:underground_press", "act:break_in", "about:town", "own:buy:s216172782113783815:library", "own:lease:s216172782113783815:library", "school:ask", "leave"], "The door is barred. The Ithormere Library opens at 10:00."]
+REACH shop ["arena", "Grim\'s Ring", "16.5 h", "prompt", "[@interact] Go into Grim\'s Ring", "card", ["talk", "buy", "sell", "act:card", "act:fight", "act:board", "act:cheer", "act:side_bet", "act:pens", "act:tilt_helm", "act:tilt_shield", "act:bohurt", "act:ballad", "act:cutpurse", "about:town", "own:buy:s216172782113783815:arena", "own:lease:s216172782113783815:arena", "leave"], "\"Short bills and the gates watched. A crowd\'s a riot waiting.\""]
+  wares ["buy:roast_nuts", "buy:meat_skewer", "buy:stand_ale", "buy:favour_ribbon", "buy:cushion", "buy:roll_of_arms", "buy:honey_figs", "back"]
+REACH shop ["barracks", "Brynrid\'s Barracks", "16.6 h", "prompt", "[@interact] Enter Brynrid\'s Barracks", "card", ["buy", "sell", "act:drill", "act:arm_wrestle", "act:sparring", "act:lift_from_stores", "about:town", "own:buy:s216172782113783815:barracks", "own:lease:s216172782113783815:barracks", "school:ask", "leave"], "\"Curfew at dusk, by the lord\'s order. We\'re patrolling in fours tonight.\""]
+  wares ["buy:mess_stew", "buy:padded_jack", "buy:whetstone", "buy:iron_rations", "buy:mail_shirt", "buy:officers_brandy", "buy:bearded_axe", "back"]
+REACH shop ["tavern", "Ingia\'s Alehouse", "16.8 h", "prompt", "[@interact] Drink at Ingia\'s Alehouse", "card", ["talk", "buy", "sell", "act:knucklebones", "act:arm_wrestle", "act:sing_for_supper", "act:pride_table_carve", "act:skim_till", "about:town", "own:buy:s216172782113783815:tavern", "own:lease:s216172782113783815:tavern", "school:ask", "service:table", "service:barrel", "leave"], "\"Talk quiet. Half this room is somebody\'s ear.\""]
+  wares ["buy:strong_ale", "buy:meat_pie", "buy:small_beer", "buy:fine_wine", "buy:game_pie", "buy:skald_mead", "buy:herring_rye", "back"]
+REACH shop ["cookshop", "Eyddis\'s Cookhouse", "17.0 h", "prompt", "[@interact] Eyddis\'s Cookhouse (shut: opens at 07:00)", "card", ["act:pie_eating", "act:mystery_stew", "act:turn_the_spit", "act:break_in", "about:town", "own:buy:s216172782113783815:cookshop", "own:lease:s216172782113783815:cookshop", "leave"], "The door is barred. Eyddis\'s Cookhouse opens at 07:00."]
+REACH shop ["tailor", "The Turned Coat", "17.2 h", "prompt", "[@interact] The Turned Coat (shut: opens at 10:00)", "card", ["act:dress_for_the_hall", "act:needle_race", "act:pattern_book", "act:break_in", "about:town", "own:buy:s216172782113783815:tailor", "own:lease:s216172782113783815:tailor", "leave"], "The door is barred. The Turned Coat opens at 10:00."]
+REACH shop ["guildhall", "Eyvulf Hall", "17.3 h", "prompt", "[@interact] Eyvulf Hall (shut: opens at 09:00)", "card", ["act:join", "act:dues", "act:feast", "act:apprentice_task", "act:masterpiece", "act:outside_trade", "act:break_in", "about:town", "own:buy:s216172782113783815:guildhall", "own:lease:s216172782113783815:guildhall", "school:ask", "leave"], "This is the hall of the masons and potters. Their shops here: Steinkel\'s Face, The Cracked Jug, Grimir\'s Wheel and The Bell and Wedge.\n\nThe door is barred. Eyvulf Hall opens at 09:00."]
+ValleyWorld arrival: a plant stands at (-487.87, 22.00, 118.15); set down beside it at (-487.12, 21.12, 118.15)
+ValleyWorld arrival: a plant stands at (-487.77, 21.81, 118.22); set down beside it at (-488.52, 22.33, 118.22)
+ValleyWorld arrival: a plant stands at (-487.19, 20.71, 118.60); set down beside it at (-487.19, 21.46, 117.85)
+ValleyWorld arrival: a plant stands at (-487.09, 20.55, 118.67); set down beside it at (-487.47, 20.02, 119.32)
+ValleyWorld arrival: a plant stands at (-486.99, 20.39, 118.73); set down beside it at (-486.34, 19.41, 119.11)
+ValleyWorld arrival: a plant stands at (-486.90, 20.23, 118.80); set down beside it at (-486.90, 19.37, 119.55)
+ValleyWorld arrival: a plant stands at (-486.80, 20.07, 118.86); set down beside it at (-486.80, 19.24, 119.61)
+ValleyWorld arrival: a plant stands at (-486.70, 19.92, 118.93); set down beside it at (-486.05, 19.02, 119.30)
+ValleyWorld arrival: a plant stands at (-486.60, 19.78, 118.99); set down beside it at (-485.95, 18.92, 119.36)
+ValleyWorld arrival: a plant stands at (-486.51, 19.64, 119.05); set down beside it at (-485.76, 19.05, 119.05)
+ValleyWorld arrival: a plant stands at (-486.21, 19.24, 119.25); set down beside it at (-485.46, 18.78, 119.25)
+ValleyWorld arrival: a plant stands at (-486.12, 19.11, 119.31); set down beside it at (-485.37, 18.70, 119.31)
+REACH shop ["warehouse", "Asborg and Sons, Factors", "17.6 h", "prompt", "[@interact] Asborg and Sons, Factors (shut: opens at 07:00)", "card", ["act:day_labour", "act:rent_corner", "act:crate_auction", "act:break_in", "about:town", "own:buy:s216172782113783815:warehouse", "own:lease:s216172782113783815:warehouse", "leave"], "The door is barred. Asborg and Sons, Factors opens at 07:00."]
+ValleyWorld arrival: a plant stands at (-496.49, 20.92, 122.68); set down beside it at (-495.74, 20.62, 122.68)
+ValleyWorld arrival: a plant stands at (-496.59, 21.01, 122.64); set down beside it at (-495.84, 20.70, 122.64)
+ValleyWorld arrival: a plant stands at (-496.70, 21.10, 122.60); set down beside it at (-495.95, 20.77, 122.60)
+ValleyWorld arrival: a plant stands at (-496.81, 21.19, 122.55); set down beside it at (-496.16, 20.51, 122.93)
+ValleyWorld arrival: a plant stands at (-496.92, 21.28, 122.51); set down beside it at (-496.27, 20.59, 122.88)
+ValleyWorld arrival: a plant stands at (-497.03, 21.37, 122.46); set down beside it at (-496.38, 20.67, 122.84)
+ValleyWorld arrival: a plant stands at (-497.13, 21.46, 122.42); set down beside it at (-496.48, 20.76, 122.79)
+REACH shop ["shipyard", "Leifir\'s Slip", "18.0 h", "prompt", "[@interact] Leifir\'s Slip (shut: opens at 07:00)", "card", ["act:launch_hull", "act:commission_model", "act:caulk_seams", "act:break_in", "about:town", "own:buy:s216172782113783815:shipyard", "own:lease:s216172782113783815:shipyard", "leave"], "The door is barred. Leifir\'s Slip opens at 07:00."]
+REACH shop ["noble_house", "Hela Court", "18.1 h", "prompt", "[@interact] Hela Court (shut: opens at 10:00)", "card", ["act:audience", "act:dinner", "act:petition", "act:break_in", "about:town", "own:buy:s216172782113783815:noble_house", "own:lease:s216172782113783815:noble_house", "leave"], "The door is barred. Hela Court opens at 10:00."]
+REACH shop ["hospital", "The House of Mercy", "18.4 h", "prompt", "[@interact] Visit The House of Mercy", "card", ["talk", "beds", "buy", "sell", "act:dress_wounds", "act:physician", "act:ward_work", "act:assist_surgery", "act:theriac", "act:nostrum", "act:fumigate", "act:lift_draught", "about:town", "own:buy:s216172782113783815:hospital", "own:lease:s216172782113783815:hospital", "school:ask", "leave"], "\"Cracked heads from the square. Both sides. We sew them all.\""]
+  wares ["buy:willow_tonic", "buy:yarrow_poultice", "buy:linen_bandage", "buy:vinegar_sponge", "buy:purge", "buy:hearth_broth", "back"]
+REACH shop ["academy", "The Academy of Ithormere", "18.6 h", "prompt", "[@interact] The Academy of Ithormere (shut: opens at 09:00)", "card", ["act:fencing", "act:disputation", "act:master_lesson", "act:matriculate", "act:examination", "act:ward_circle", "act:break_in", "about:town", "own:buy:s216172782113783815:academy", "own:lease:s216172782113783815:academy", "school:ask", "leave"], "The door is barred. The Academy of Ithormere opens at 09:00."]
+REACH shop ["town_hall", "The Long Hall", "18.8 h", "prompt", "[@interact] The Long Hall (shut: opens at 10:00)", "card", ["act:petition", "act:pay_taxes", "act:read_notices", "act:council_lottery", "act:break_in", "about:town", "own:buy:s216172782113783815:town_hall", "own:lease:s216172782113783815:town_hall", "own:found:s216172782113783815", "school:ask", "leave"], "The door is barred. The Long Hall opens at 10:00."]
+REACH shop ["alchemist", "Ragni, Artist of Fire", "18.9 h", "prompt", "[@interact] Ragni, Artist of Fire (shut: opens at 12:00)", "card", ["act:rent_bench", "act:test_elixir", "act:transmutation", "act:break_in", "about:town", "own:buy:s216172782113783815:alchemist", "own:lease:s216172782113783815:alchemist", "leave"], "The door is barred. Ragni, Artist of Fire opens at 12:00."]
+REACH shop ["armourer", "The Sign of the Gauntlet", "19.1 h", "prompt", "[@interact] The Sign of the Gauntlet (shut: opens at 09:00)", "card", ["talk", "act:proof_test", "act:pell_bout", "act:rivet_rings", "act:break_in", "about:town", "own:buy:s216172782113783815:armourer", "own:lease:s216172782113783815:armourer", "leave"], "The door is barred. The Sign of the Gauntlet opens at 09:00."]
+REACH shop ["money_changer", "Ulf\'s Scales", "19.2 h", "prompt", "[@interact] Ulf\'s Scales (shut: opens at 09:00)", "card", ["act:weigh", "act:coin_tray", "act:rate_talk", "act:assay_purse", "act:pass_clipped", "act:pyx_wager", "act:break_in", "about:town", "own:buy:s216172782113783815:money_changer", "own:lease:s216172782113783815:money_changer", "leave"], "The door is barred. Ulf\'s Scales opens at 09:00."]
+REACH shop ["pawnbroker", "Uncle Maud\'s", "19.3 h", "prompt", "[@interact] Uncle Maud\'s (shut: opens at 10:00)", "card", ["act:mystery_box", "act:ticket_raffle", "act:spot_the_fake", "act:break_in", "about:town", "own:buy:s216172782113783815:pawnbroker", "own:lease:s216172782113783815:pawnbroker", "leave"], "The door is barred. Uncle Maud\'s opens at 10:00."]
+HOME-WORD at pawnbroker Uncle Maud's: ["Maud"] in "Uncle Maud's"
+HOME-WORD at pawnbroker Uncle Maud's: ["Maud"] in "pawnbroker · Maud of Evorfell · shut"
+HOME-WORD at pawnbroker Uncle Maud's: ["Maud"] in "The door is barred. Uncle Maud's opens at 10:00."
+HOME-WORD at pawnbroker Uncle Maud's: ["Maud"] in "Maud of Evorfell"
+HOME-WORD at pawnbroker Uncle Maud's: ["Maud"] in "Hard times: Maud of Evorfell would part with it cheaply."
+HOME-WORD at pawnbroker Uncle Maud's: ["Maud"] in "Maud of Evorfell keeps the walls, you keep the takings. 4 weeks paid now, then 117 a week out of the till."
+REACH shop ["market_hall", "The Staple Hall", "19.4 h", "prompt", "[@interact] The Staple Hall (shut: opens at 08:00)", "card", ["talk", "act:noon_auction", "act:weigh_contest", "act:porter_work", "act:bid_rival", "act:sealed_bid", "act:grain_forward", "act:break_in", "about:town", "own:buy:s216172782113783815:market_hall", "own:lease:s216172782113783815:market_hall", "leave"], "The door is barred. The Staple Hall opens at 08:00."]
+REACH shop ["wharf", "Hamon\'s Wharf", "19.5 h", "prompt", "[@interact] Hamon\'s Wharf (shut: opens at 07:00)", "card", ["act:haul_cargo", "act:fish_pier", "act:boat_race", "act:break_in", "about:town", "own:buy:s216172782113783815:wharf", "own:lease:s216172782113783815:wharf", "service:ferry", "leave"], "The door is barred. Hamon\'s Wharf opens at 07:00."]
+REACH shop ["slum_lodging", "The Low Rooms", "19.8 h", "prompt", "[@interact] Lodge at The Low Rooms", "card", ["talk", "beds", "buy", "sell", "act:cheap_bed", "act:knucklebones", "act:gutter_talk", "act:day_labour", "act:rifle_sleeper", "about:town", "own:buy:s216172782113783815:slum_lodging", "own:lease:s216172782113783815:slum_lodging", "leave"], "\"Cheap, and no questions,\" says the keeper. \"Count your change, and count your fingers.\"\n\n\"The gangs are fighting over the street. Stay in after dark, and pay me for staying in.\""]
+  wares ["buy:pottage", "buy:rag_blanket", "buy:hot_brick", "buy:gin_tot", "buy:fish_stew", "back"]
+REACH shop ["brewery", "The Barley Mow", "20.0 h", "prompt", "[@interact] The Barley Mow (shut: opens at 09:00)", "card", ["act:tasting_flight", "act:barrel_roll", "act:turn_the_mash", "act:brew_cask", "act:lay_down", "act:feast_pour", "act:break_in", "about:town", "own:buy:s216172782113783815:brewery", "own:lease:s216172782113783815:brewery", "leave"], "The door is barred. The Barley Mow opens at 09:00."]
+REACH shop ["quarry", "Steinkel\'s Face", "20.1 h", "prompt", "[@interact] Steinkel\'s Face (shut: opens at 09:00)", "card", ["act:ring_the_wedge", "act:find_flaw", "act:lift_stone", "act:break_in", "about:town", "hamlet:settlement_hamlet_2_p84", "own:buy:s216172782113783815:quarry", "own:lease:s216172782113783815:quarry", "leave"], "The door is barred. Steinkel\'s Face opens at 09:00."]
+REACH shop ["cooper", "The Round House", "20.2 h", "prompt", "[@interact] The Round House (shut: opens at 09:00)", "card", ["act:raise_cask", "act:barrel_ride", "act:sound_the_row", "act:break_in", "about:town", "own:buy:s216172782113783815:cooper", "own:lease:s216172782113783815:cooper", "leave"], "The door is barred. The Round House opens at 09:00."]
+REACH shop ["potter", "The Cracked Jug", "20.2 h", "prompt", "[@interact] The Cracked Jug (shut: opens at 09:00)", "card", ["act:throw_pot", "act:open_kiln", "act:tread_clay", "act:break_in", "about:town", "own:buy:s216172782113783815:potter", "own:lease:s216172782113783815:potter", "leave"], "The door is barred. The Cracked Jug opens at 09:00."]
+ValleyWorld arrival: a plant stands at (-497.61, 21.36, 122.66); set down beside it at (-496.96, 20.66, 123.04)
+ValleyWorld arrival: a plant stands at (-497.52, 21.25, 122.73); set down beside it at (-496.87, 20.56, 123.11)
+ValleyWorld arrival: a plant stands at (-497.43, 21.13, 122.80); set down beside it at (-496.68, 20.82, 122.80)
+ValleyWorld arrival: a plant stands at (-497.33, 21.02, 122.87); set down beside it at (-496.58, 20.71, 122.87)
+ValleyWorld arrival: a plant stands at (-497.24, 20.91, 122.94); set down beside it at (-496.49, 20.60, 122.94)
+REACH shop ["tannery", "The Oak Bark Yard", "20.7 h", "prompt", "[@interact] The Oak Bark Yard (shut: opens at 09:00)", "card", ["act:scrape_hide", "act:pit_wager", "act:judge_hide", "act:break_in", "about:town", "own:buy:s216172782113783815:tannery", "own:lease:s216172782113783815:tannery", "leave"], "The door is barred. The Oak Bark Yard opens at 09:00."]
+REACH shop ["glassblower", "The Long Breath", "21.0 h", "prompt", "[@interact] The Long Breath (shut: opens at 09:00)", "card", ["act:blow_bubble", "act:stoke_shift", "act:break_drop", "act:break_in", "about:town", "own:buy:s216172782113783815:glassblower", "own:lease:s216172782113783815:glassblower", "leave"], "The door is barred. The Long Breath opens at 09:00."]
+REACH shop ["goldsmith", "Astborg\'s Loupe", "21.2 h", "prompt", "[@interact] Astborg\'s Loupe (shut: opens at 09:00)", "card", ["act:true_or_gilt", "act:sweep_shop", "act:set_stone", "act:break_in", "about:town", "own:buy:s216172782113783815:goldsmith", "own:lease:s216172782113783815:goldsmith", "leave"], "The door is barred. Astborg\'s Loupe opens at 09:00."]
+REACH talk ["settlement_hamlet_2_p12", "commoner", ["You\'ve the look of somebody with a long story. I\'ve a short break.", "I\'ve no quarrel with anybody. That\'s getting to be a dangerous thing to say."], ["hamlet:ask:hamlet_2=Ask about the stones by the door", "topic:rumours=Heard any rumours?", "topic:people=Tell me about someone.", "topic:self=Tell me about yourself.", "topic:smalltalk=Small talk.", "weather:ask=What will the weather do?", "topic:prices=How\'s trade?", "attitude:charm=(Charm)", "attitude:bribe=(Bribe)", "attitude:threaten=(Threaten)", "farewell=Farewell."]]
+REACH talk ["settlement_hamlet_2_p38", "artisan", ["We have a table with everybody\'s name in it here. When somebody dies, we run a finger over the name. Some of them are hardly there any more."], ["hamlet:ask:hamlet_2=Ask about the stones by the door", "topic:rumours=Heard any rumours?", "topic:people=Tell me about someone.", "topic:self=Tell me about yourself.", "topic:smalltalk=Small talk.", "weather:ask=What will the weather do?", "topic:prices=How\'s trade?", "attitude:charm=(Charm)", "attitude:bribe=(Bribe)", "attitude:threaten=(Threaten)", "farewell=Farewell."]]
+REACH talk ["settlement_hamlet_2_p49", "worker", ["They say Ithormere Ossuary is a catacomb, a hold, and a fair fight for one who knows a blade.", "I\'d eat before the road. The Guest Benches will see to you."], ["hamlet:ask:hamlet_2=Ask about the stones by the door", "topic:rumours=Heard any rumours?", "topic:people=Tell me about someone.", "topic:self=Tell me about yourself.", "topic:smalltalk=Small talk.", "weather:ask=What will the weather do?", "topic:prices=How\'s trade?", "attitude:charm=(Charm)", "attitude:bribe=(Bribe)", "attitude:threaten=(Threaten)", "farewell=Farewell."]]
+REACH talk ["settlement_hamlet_2_p50", "worker", ["Nobody asks the hedge-witch for her paper any more. She says she never had one.", "I\'d go to Galafell tomorrow if I had the boots. It\'s only north, on the road."], ["hamlet:ask:hamlet_2=Ask about the stones by the door", "topic:rumours=Heard any rumours?", "topic:people=Tell me about someone.", "topic:self=Tell me about yourself.", "topic:smalltalk=Small talk.", "weather:ask=What will the weather do?", "topic:prices=How\'s trade?", "attitude:charm=(Charm)", "attitude:bribe=(Bribe)", "attitude:threaten=(Threaten)", "school:ask=I hear you know something worth learning.", "farewell=Farewell."]]
+REACH bed card ["[@interact] Take a room at The Guest Benches", ["talk", "evening:sit", "beds", "buy", "sell", "act:hearth_tales", "act:haunted_chamber", "act:wash_pots", "act:lift_purse", "about:town", "matter:tell:s216172782113783815", "own:buy:s216172782113783815:inn", "own:lease:s216172782113783815:inn", "service:bed", "leave"], "21.6 h"]
+  beds ["buy:private_room", "buy:groom_loft", "buy:feather_suite", "buy:longfire_bench", "back"]
+REACH slept ["561 minutes", "7.0 h", (-616.279, 16.502, 62.08545)]
+FIRST LINE next morning ["waiting", "", "Ithormere: Steinkel walks round a heap of stone and won\'t touch it. Go and ask."]
+WARNING: roadside: no verge for the fingerpost at junction_11
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] _signposts (res://world/roadside/region_roadside.gd:645)
+         [1] setup (res://world/roadside/region_roadside.gd:68)
+         [2] prepare (res://world/region/region_pager.gd:374)
+         [3] build_valley (res://scenes/valley/valley_world.gd:366)
+         [4] _rebuild_world_for_hamlet (res://scenes/valley/living_valley.gd:3567)
+         [5] action_quick_load (res://scenes/valley/living_valley.gd:4574)
+         [6] _town (res://tests/z/probe_reach.gd:248)
+         [7] frames (res://tests/townlife/town_drive.gd:35)
+region settlement hamlet_1 "Galafell" at (-380, -480): cloth, ring round fold, 30 buildings, fjordfolk, steppe
+region settlement hamlet_2 "Ithormere" at (-600, 60): stone, street round shrine_close, 125 buildings, fjordfolk, badlands
+region settlement hamlet_3 "Yreholt" at (-20, -800): timber, green round timber_yard, 30 buildings, fjordfolk, birch_hills
+ValleyWorld arrival: @CharacterBody3D@11129 held at (-616.28, 16.55, 62.08) until the ground there is live
+ValleyWorld arrival: @CharacterBody3D@11129 set down at (-616.28, 16.55, 62.08) after 6.9 s
+REACH save and load [true, true, "0.0 m off"]
+REACH waited 12.0 h
+REACH at ["inn", "buy", true, "card", ["buy:hot_supper", "buy:mulled_cup", "buy:stall_night", "buy:road_bundle", "buy:spiced_wine", "buy:smoke_sauna", "back"], ""]
+REACH at ["inn", "buy:hot_supper", true, "card", ["buy:hot_supper", "buy:mulled_cup", "buy:stall_night", "buy:road_bundle", "buy:spiced_wine", "buy:smoke_sauna", "back"], "You buy a hot supper of stew, bread and gravy for 12 coppers."]
+REACH meal ["purse", 120, 108]
+REACH at ["inn", "about:town", true, "card", ["board:find", "board:trade", "back"], "Ithormere is known for a table with everybody\'s name in it, and for its alchemist\'s smoke.\n\nThere is no bakery in Ithormere: folk go to Yreholt for that.\n\nThat red of Galafell\'s is beetles. Ask them. See if they look at you.\n\nLost something? Then go to Yreholt and tell a stone. It\'ll be under your b"]
+HOME-WORD at inn about:town: ["Maud"] in "Ithormere is known for a table with everybody's name in it, and for its alchemist's smoke. /  / There is no bakery in Ithormere: folk go to Yreholt for that. /  / That red of Galafell's is beetles. Ask them. See if they look at "
+REACH lesson ["smith", ["act:strike_for_smith", "act:horseshoe_toss", "act:temper_test", "act:break_in", "about:town", "own:buy:s216172782113783815:smith", "own:lease:s216172782113783815:smith", "school:ask", "leave"], true]
+REACH at ["apothecary", "no \'service:healer\' on the card", ["talk", "buy", "sell", "act:diagnosis", "act:guess_the_jar", "act:gather_for_keeper", "act:palm_vial", "about:town", "own:buy:s216172782113783815:apothecary", "own:lease:s216172782113783815:apothecary", "service:bench", "leave"]]
+REACH at ["town_hall", "act:read_notices", true, "card", ["act:petition", "act:pay_taxes", "act:read_notices", "act:council_lottery", "act:break_in", "about:town", "own:buy:s216172782113783815:town_hall", "own:lease:s216172782113783815:town_hall", "own:found:s216172782113783815", "school:ask", "leave"], "Between a lost goat and a new tax on chimneys, a notice that catches your eye. You hear things: a great pack lairs at the boar wallow in the alders, big as horses. A good walk east, off the road, by Belarmere.\n\nThe door is barred: it is the day of rest, and Dagrid Svenling keeps it. The Long Hall op"]
+HOME-WORD at town_hall act:read_notices: ["Belorgard"] in "Between a lost goat and a new tax on chimneys, a notice that catches your eye. You hear things: a great pack lairs at the boar wallow in the alders, big as horses. A good walk east, off the road, by Belorgard. /  / The door "
+REACH at ["guard_tower", "service:watch", true, "card", ["talk", "buy", "sell", "act:night_watch", "act:climb_view", "act:spot_contest", "act:pinch_horn", "about:town", "own:buy:s216172782113783815:guard_tower", "own:lease:s216172782113783815:guard_tower", "service:watch", "leave"], "Yrborg Ingung looks through the roll and shuts it. \"Nothing here in your name.\"\n\n\"I\'m counting torches in the lanes for the sergeant. Too many tonight.\""]
+HOME-WORD at page open_map: ["Belorgard"] in "Ithormere. 600 paces west of Belorgard."
+REACH page [&"open_map", 33, "Local Survey | Close | Q / E  Pages | Chronicle Book | Worldline | Realm Ledger | World Codex | Journal | Inventory | Map | Market | Crafting | Chronicle | Realm > | Chart | Near | Whole country | Hide notes | Last quarter moon, a clear sky. | You | Town | Drag to move, wheel for closer. [H] back to you. | Where you stand | Ithormere. 600 paces west of Belorgard. | You can see for 110 paces from here. | Nothing new | You have seen 3% of the country. 1 place by hearsay only. | Mark this spot | A town. They go hungry there. | Temperate Meadow · Hearthfolk · 2,095 souls | Travel here | Set my pin | Charted places"]
+REACH page [&"open_journal", 12, "Things Owed · 0 open, 1 settled | Active (1) | Settled (1) | Rumours & Notices (20) | Places (0) | HINTS | Full | Light | None | Active situations | You are Astrid Fellwalker, and you come up the road to Ithormere with the afternoon half gone. Nobody here has heard of you, and nobody is waiting. | The inn lets its beds from dusk. Ask at any door that stands open: somebody will have work, or know who does."]
+HOME-WORD at page open_inventory: ["Belorgard"] in "Made by Maren Salt-Smither of Belorgard, year 100"
+REACH page [&"open_inventory", 29, "Satchel and Belt | 108 coppers, carrying 16.0 of 40 kg | All | Weapons | Armour | Provisions | Belongings | Load 16.0 / 40 kg | Turns cuts 28%, points 23%, blows 25% | In the pack | Quick bar | One-handed weapon, fine work | Damage | 24 | Reach | 0.9 m | Blows a minute | 103 | Bites armour | 10% | Turns a blow | 75% | Weight | 1.1 kg | Made by Maren Salt-Smither of Belorgard, year 100 | Charcoal forge, water-quenched, straw-tempered, 2 folds | Put away | Off quick bar | Lay down"]
+REACH page [&"open_character", 68, "1 perk earned | Character | Companions | Council | Crime | < Journey | Overview | Growth | Skills | Factions | Honours | To spend: 0 attribute, 0 focus | Might   3 of 10 | Blades   25 of 115 | Heavy Weapons   0 of 85 | Polearms   0 of 85 | Finesse   2 of 10 | Short Blades   0 of 65 | Bows and Throwing   0 of 65 | Riding   10 of 95 | Grit   3 of 10 | Brawling   5 of 85 | Athletics   20 of 115 | Smithing   5 of 85 | Wits   2 of 10 | Roguery   0 of 65 | Scouting   5 of 65 | Tactics   0 of 65 | Engineering   0 of 65 | Presence   2 of 10 | Charm   0 of 65 | Leadership   0 of 65 | Trade   0 of 65 | Lore   2 of 10 | Medicine   0 of 65 | Stewardship   5 of 65 | Elements   0 of 65 | Mysteries   0 of 65 | You grew up on a farm at the end of a lane, and drove cattle on the old roads when you were young. | You sold your sword to whoever paid, and learned to fight with sword and shield. | You came here to keep a vow you made at a graveside. | Few people in Ithormere know you yet. | To the Empire of Uloholt you are an outsider. | How you are | You are whole. | Health: 100 of 100 | Stamina: 100 of 100 | What you are good at | Blades: you know the work (level 25) | Athletics: you have made a start"]
+REACH horse ["a stable", "The Painted Mare", "horses within 60 m of it", 0, "owned", false]
+REACH law before [0, "the Empire of Uloholt"]
+REACH at ["smith", "no \'act:pinch_tools\' on the card", ["act:strike_for_smith", "act:horseshoe_toss", "act:temper_test", "act:break_in", "about:town", "own:buy:s216172782113783815:smith", "own:lease:s216172782113783815:smith", "school:ask", "leave"]]
+REACH law after [0, "Ithormere: Steinkel walks round a heap of stone and won\'t touch it. Go and ask."]
+REACH dungeons ["Ruined Tower 270 m", "Ossuary 287 m", "Sacrificial Altar 316 m", "Necromancer\'s Tower 316 m"]
+ValleyWorld arrival: a plant stands at (-706.63, 16.51, 100.69); set down beside it at (-705.88, 16.46, 100.69)
+ValleyWorld arrival: a plant stands at (-706.74, 16.51, 100.72); set down beside it at (-705.99, 16.46, 100.72)
+ValleyWorld arrival: a plant stands at (-706.85, 16.51, 100.76); set down beside it at (-706.10, 16.46, 100.76)
+ValleyWorld arrival: a plant stands at (-706.96, 16.50, 100.79); set down beside it at (-706.21, 16.45, 100.79)
+ValleyWorld arrival: a plant stands at (-707.07, 16.50, 100.82); set down beside it at (-706.32, 16.45, 100.82)
+ValleyWorld arrival: a plant stands at (-707.19, 16.50, 100.86); set down beside it at (-706.44, 16.45, 100.86)
+ValleyWorld arrival: a plant stands at (-707.30, 16.49, 100.89); set down beside it at (-706.55, 16.44, 100.89)
+ValleyWorld arrival: a plant stands at (-707.41, 16.49, 100.92); set down beside it at (-706.76, 16.41, 101.30)
+ValleyWorld arrival: a plant stands at (-707.52, 16.49, 100.95); set down beside it at (-707.15, 16.38, 101.60)
+ValleyWorld arrival: a plant stands at (-707.63, 16.48, 100.99); set down beside it at (-707.26, 16.38, 101.64)
+ValleyWorld arrival: a plant stands at (-707.74, 16.48, 101.02); set down beside it at (-707.37, 16.38, 101.67)
+ValleyWorld arrival: a plant stands at (-707.86, 16.48, 101.05); set down beside it at (-707.48, 16.37, 101.70)
+ValleyWorld arrival: a plant stands at (-729.12, 17.08, 107.31); set down beside it at (-728.37, 17.01, 107.31)
+ValleyWorld arrival: a plant stands at (-729.23, 17.08, 107.34); set down beside it at (-728.48, 17.01, 107.34)
+ValleyWorld arrival: a plant stands at (-729.34, 17.08, 107.37); set down beside it at (-728.59, 17.01, 107.37)
+ValleyWorld arrival: a plant stands at (-729.45, 17.09, 107.40); set down beside it at (-728.70, 17.02, 107.40)
+ValleyWorld arrival: a plant stands at (-729.56, 17.09, 107.44); set down beside it at (-728.81, 17.02, 107.44)
+ValleyWorld arrival: a plant stands at (-729.68, 17.09, 107.47); set down beside it at (-730.32, 17.07, 107.85)
+ValleyWorld arrival: a plant stands at (-729.79, 17.10, 107.50); set down beside it at (-730.16, 17.06, 108.15)
+ValleyWorld arrival: a plant stands at (-729.90, 17.10, 107.54); set down beside it at (-730.55, 17.08, 107.91)
+ValleyWorld arrival: a plant stands at (-730.01, 17.10, 107.57); set down beside it at (-730.66, 17.09, 107.94)
+ValleyWorld arrival: a plant stands at (-730.12, 17.11, 107.60); set down beside it at (-730.77, 17.10, 107.98)
+REACH at the mouth ["[@interact] Go down into Ithormere Tower\nWell within your strength.\nA tattered banner on a pole and the ash of a watch-fire.\nA ruined hideout; a hold, one level down: under the half hour", "Yreholt, north-east by the road: there\'s iron in the trees there, and it didn\'t grow."]
+FIRST_LOOKS { "kinds": 17, "doll_frames": 0, "make_ms": 117, "ms": 117 }
+REACH below [true, "[@interact] Climb back up", (8177.781, 1.500977, 4636.531)]
+ValleyWorld arrival: @CharacterBody3D@11129 held at (-856.00, 32.80, 144.62) until the ground there is live
+ValleyWorld arrival: @CharacterBody3D@11129 set down at (-856.00, 32.80, 144.62) after 3.4 s
+REACH back above [true, "1 m from the mouth", "Yreholt, north-east by the road: there\'s iron in the trees there, and it didn\'t grow."]
+REACH at the end ["Ithormere: Steinkel walks round a heap of stone and won\'t touch it. Go and ask.", "13.8 h", "waiting"]
+FOUND [["the page", ["Belorgard"]], "Belorgard"]
+FOUND [["the page", ["Sunken Flagon"]], "The Sunken Flagon"]
+FOUND [["the page", ["Marta"]], "The inn on the square. Marta keeps the fire, the beds and the news."]
+FOUND [["the page", ["Belorgard"]], "A newcomer to Belorgard"]
+FOUND [["the page", ["Belorgard"]], "Step into the life of someone in Belorgard: their household, standing and history become yours."]
+FOUND [["the page", ["Aldric"]], "Aldric of Rosarfell"]
+FOUND [["the page", ["Maud"]], "Maud of Torunmere"]
+FOUND [["the page", ["Aldric"]], "Aldric of Corarford"]
+FOUND [["the page", ["Belorgard"]], "Beginning in Belorgard as a newcomer"]
+FOUND [["the page, chosen", ["Belorgard"]], "Only in Belorgard can you step into the life of someone who already lives there."]
+FOUND [["stable The Painted Mare", ["Maud"]], "livery stable · Maud of Torenric · open"]
+FOUND [["stable The Painted Mare", ["Maud"]], "Maud of Torenric"]
+FOUND [["stable The Painted Mare", ["Maud"]], "Hard times: Maud of Torenric would part with it cheaply."]
+FOUND [["stable The Painted Mare", ["Maud"]], "Maud of Torenric keeps the walls, you keep the takings. 4 weeks paid now, then 73 a week out of the till."]
+FOUND [["stable The Painted Mare", ["Maud"]], "Ask Maud of Torenric to teach you"]
+FOUND [["pawnbroker Uncle Maud\'s", ["Maud"]], "Uncle Maud\'s"]
+FOUND [["pawnbroker Uncle Maud\'s", ["Maud"]], "pawnbroker · Maud of Evorfell · shut"]
+FOUND [["pawnbroker Uncle Maud\'s", ["Maud"]], "The door is barred. Uncle Maud\'s opens at 10:00."]
+FOUND [["pawnbroker Uncle Maud\'s", ["Maud"]], "Maud of Evorfell"]
+FOUND [["pawnbroker Uncle Maud\'s", ["Maud"]], "Hard times: Maud of Evorfell would part with it cheaply."]
+FOUND [["pawnbroker Uncle Maud\'s", ["Maud"]], "Maud of Evorfell keeps the walls, you keep the takings. 4 weeks paid now, then 117 a week out of the till."]
+FOUND [["inn about:town", ["Maud"]], "Ithormere is known for a table with everybody\'s name in it, and for its alchemist\'s smoke.\n\nThere is no bakery in Ithormere: folk go to Yreholt for that.\n\nThat red of Galafell\'s is beetles. Ask them. See if they look at you.\n\nLost something? Then go to Yreholt and tell a stone. It\'ll be under your bed.\n\nStrangers in Ithormere get watched until they\'ve paid for something.\n\nOnly here: Carve your name into it\n\n\"You wanted a city? You are in one. Ithormere does not get any bigger if you ask twice.\"\n\nMarket day is in 4 days. The folk of Galafell and Yreholt come in for it, and go home before the lamps are lit.\n\nIt came this morning. The driver from Galafell tipped it out and left without a word. Steinkel cut that stone. Groa hauled it. Even Maud of Torenric has asked, and got no further.\n\nSomething is wrong in Ithormere just now. Vigkel Hakung at The Guest Benches could tell you.\n\nIf you want to learn something: Brynrid Haugung for the sword, the axe and the spear, Aslaug Hrafnung for the elements, Hakstein Elging for the mysteries, Una Halling for wrestling and running, Ingia Leifling for talking people round, Yrsa Ragnling for the old battles and reading the land, Ragnkel Asking for bargaining, Dagrid Svenling for keeping accounts and leading, Eyvulf Hakung for building, Daghild Kalding for the forge, Yrsa Skegling for hea
+FOUND [["town_hall act:read_notices", ["Belorgard"]], "Between a lost goat and a new tax on chimneys, a notice that catches your eye. You hear things: a great pack lairs at the boar wallow in the alders, big as horses. A good walk east, off the road, by Belorgard.\n\nThe door is barred: it is the day of rest, and Dagrid Svenling keeps it. The Long Hall opens again tomorrow at 10:00."]
+FOUND [["page open_map", ["Belorgard"]], "Ithormere. 600 paces west of Belorgard."]
+FOUND [["page open_inventory", ["Belorgard"]], "Made by Maren Salt-Smither of Belorgard, year 100"]
 WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
 ```
