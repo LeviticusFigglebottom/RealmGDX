@@ -1,6 +1,6 @@
-# Result 0101_123447_t-newhall-c_gt4 (part, 12:52 UTC, 8 to come)
+# Result 0101_123447_t-newhall-c_gt4 (part, 12:53 UTC, 7 to come)
 - branch: claude/cloud-t-newhall; run on ab2dc55a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 3 pass, 0 not green; SCRIPT ERROR 0
+- 3 pass, 1 not green; SCRIPT ERROR 0
 
 **Green on ab2dc55a: first_ten_minutes_hall 6/6, z_one_on_the_way 9/9, n_hall_keys.**
 **first_ten_minutes: one row, TM01, and it is the suite's:** it wants 18:00 after "until dusk", the clock says 20:00. Dusk is the sun's now (`ValleyRest.dusk_minute()`), and the journey stands in the seventh month. Ask for `ValleyRest.dusk_minute()` instead of 1080.
@@ -11,6 +11,7 @@ GT4 has besides: test_first_evening_keys twice, and the three of cloud-t-close 2
 | test_first_ten_minutes_hall | - | PASS | 252 | 5.6 | 0 | - | ab2dc55a |
 | test_z_one_on_the_way | - | PASS | 216 | 5.0 | 0 | - | ab2dc55a |
 | test_n_hall_keys | - | PASS | 221 | 6.3 | 0 | - | ab2dc55a |
+| test_first_ten_minutes | - | RED (exit 1) | 455 | 6.0 | 0 | - | ab2dc55a |
 
 test_first_ten_minutes_hall, the lines asked for:
 ```
@@ -40,4 +41,16 @@ INFO he reads: "An answer has come from the capital" (3 days until it is settled
 INFO he takes it: You take down "An answer has come from the capital", fold it and put it away. It is in your journal.
 ```
 
-To come: test_first_ten_minutes, test_first_evening_keys, test_no_template_words, test_inn_purse, test_first_evening_keys (second), test_close_settles_loads (26435220), test_region_close (26435220), test_flagon_door (26435220)
+test_first_ten_minutes, the failing lines:
+```
+  [FAIL] [TM01] the wait until dusk brings the valley to 18:00 -- 20:00
+SLICE_WS2_FIRST_TEN_MINUTES_SUMMARY: passed=9 failed=1 total=10
+```
+
+test_first_ten_minutes, the lines asked for:
+```
+  [FAIL] [TM01] the wait until dusk brings the valley to 18:00 -- 20:00
+  FAILURE: [TM01] the wait until dusk brings the valley to 18:00 -- 20:00
+```
+
+To come: test_first_evening_keys, test_no_template_words, test_inn_purse, test_first_evening_keys (second), test_close_settles_loads (26435220), test_region_close (26435220), test_flagon_door (26435220)
