@@ -1,7 +1,7 @@
 # RES 0101_042623_weapons-join2-p8_gt7
-- **in work, 2 to go**, GT7, 2027-01-01 04:46 UTC. claude/prod-weapons-p8-join2 1a12eb20e. **Taken by GT7, 04:29 UTC: probe_home_lens, test_actor_fade_and_stick, test_hero_framing, test_tall_foe_in_hall, test_lock_choice.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2027-01-01 04:48 UTC. claude/prod-weapons-p8-join2 1a12eb20e. **Taken by GT7, 04:29 UTC: probe_home_lens, test_actor_fade_and_stick, test_hero_framing, test_tall_foe_in_hall, test_lock_choice.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **probe_home_lens is a measure, not a verdict:** it ends red on purpose and every line of it is a FAIL line; all stand below.
 In short, 4075 ticks in the cottage (home 926, by hand 3149): blind 0, wall 0, changes of view 0, own eyes 0, forward 0.0 off; between 91 and 101, bare 19 and 74, cut 0 and 2.
@@ -224,6 +224,9 @@ NOTES home by hand: 375 between at -0.4/0.1/2.7 yaw 314 R arm 0.49 of 0.41 hips 
     - [FAIL] home by hand T2850 -0.2/0.0/0.8 yaw 127 :: room arm 0.53 of 0.58 hid true side -1.0>-1 wide 0.0 raise 0.00>0.00 hall 0.0 narrow 0.0 beside 0.0 mix 0.0 own 0.0; free back 0.59 r 1.55 l 1.59 ahead 3.62 up 1.61, head 1.32 lens 1.44 up
     - [FAIL] home by hand T2920 -0.2/0.0/-0.0 yaw 57 :: room arm 0.50 of 1.48 hid true side -1.0>-1 wide 0.0 raise 0.00>0.00 hall 0.0 narrow 0.0 beside 0.1 mix 0.0 own 0.0; free back 0.80 r 1.71 l 4.00 ahead 1.25 up 1.61, head 1.32 lens 1.44 up
     - [FAIL] home by hand T3065 -1.1/0.0/0.0 yaw 214 :: room arm 0.35 of 0.35 hid true side -1.0>-1 wide 0.0 raise 0.40>1.20 hall 0.0 narrow 0.0 beside 0.0 mix 0.0 own 0.0; free back 0.59 r 1.15 l 2.38 ahead 3.44 up 1.61, head 1.32 lens 1.55 up
+- `test_tall_foe_in_hall` rc 2, 34 s, 0 SCRIPT ERROR, peak 3646 MB, 1 beside at start
+    - [FAIL] TF2 :: a host without one: 30 of 1238 ticks, at most 0.17 s on end ({ "soles": (0.12, -1.07), "he is not in it": (0.0, 0.55) })
+    - [FAIL] TF2 :: a host with its own view: 43 of 1238 ticks, at most 0.22 s on end ({ "he is not in it": (0.0, 0.55) })
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
