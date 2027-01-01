@@ -37,6 +37,8 @@ var _in_view := false            # he has had him before his eyes in this pursui
 var _lost_cause := 0             # the crime over which he has lost him once: the witnesses' word no longer brings him there
 ## Tests only: the leash of a hunt holds him before he has set out, as until 1 January.
 static var planted_never_sent := false
+## Tests only: a guard built anew by a load is not taken again, as until 1 January.
+static var planted_let_go := false
 
 
 ## One frame. `deeds` ValleyDeeds, `residents` ValleyResidents (or null), `player_pos` the slot's body (INF if none).
@@ -67,8 +69,11 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3, sigh
 			_lost_cause = int(g.get("cause", 0))
 		release(residents)
 		return {"pursuing": false, "lost": lost}
-	if guard_key == "":
+	# After a load the town's people are built anew: the one of that name is no longer held, and his day called him back to his post at every
+	# step he took. Whoever let go of him, he is taken again.
+	if guard_key == "" or (not _holds(residents, townsman, a) and not planted_let_go):
 		_take(residents, a, key)
+		_in_view = dist <= view
 	repath_t -= dt
 	if _prey_at != Vector2.INF and dt > 0.0:
 		prey_mps = lerpf(prey_mps, minf(goal.distance_to(_prey_at) / dt, 6.0), clampf(dt * 4.0, 0.0, 1.0))
@@ -142,6 +147,10 @@ func agent(residents: Object, key: String) -> Object:
 		if a != null:
 			crowd.stand(a as SettlementCrowd.Agent)
 	return a
+
+
+static func _holds(residents: Object, townsman: SettlementCrowd.Agent, a: Object) -> bool:
+	return townsman.held if townsman != null else (residents.get(&"external_hold") as Dictionary).has(int(a.eid))
 
 
 func _take(residents: Object, a: Object, key: String) -> void:

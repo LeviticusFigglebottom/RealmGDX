@@ -5,6 +5,7 @@ extends SceneTree
 ##   WS2  once he has had him in view the fog hides a man who runs, and he goes back; the same crime does not bring him again from afar
 ##   WS3  who comes near again is taken up again; a new crime brings him from afar again
 ##   WS4  from beyond the town nobody is sent
+##   WS5  the town is built anew in the middle of it (a load): he is held again and arrives; planted: nobody held him
 ##   godot --headless --path game --script res://tests/life/test_watch_sets_out.gd
 
 class Deeds extends RefCounted:
@@ -83,5 +84,14 @@ func _run() -> void:
 	_ok("WS3", bool(near["pursuing"]) and bool(anew["pursuing"]), "near again, or a new crime: he comes", "%s, %s" % [str(near), str(anew)])
 	var out := _walk(ValleyWatchPursuit.new(), Deeds.new(), Folk.new(), Vector3(ValleyWatchPursuit.SENT_M + 5.0, 0.0, 0.0), 1.0)
 	_ok("WS4", not bool(out["pursuing"]), "from beyond the town nobody is sent", str(out))
+	for bad2: bool in [true, false]:
+		ValleyWatchPursuit.planted_let_go = bad2
+		var p5 := ValleyWatchPursuit.new()
+		var f5 := Folk.new()
+		_walk(p5, Deeds.new(), f5, Vector3(30.0, 0.0, 0.0), 2.0)
+		f5.g = Guard.new()                       # another body of the same name, in nobody's hand
+		f5.external_hold.clear()
+		_walk(p5, Deeds.new(), f5, Vector3(30.0, 0.0, 0.0), 1.0)
+		_ok("WS5p" if bad2 else "WS5", f5.external_hold.has(7) != bad2, "PLANTED: after a load nobody holds him, and his day calls him back" if bad2 else "after a load he is taken again", str(f5.external_hold))
 	print("WATCH SETS OUT: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(fails)
