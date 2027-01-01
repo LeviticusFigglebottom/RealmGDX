@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-c_gt6 (part, 1 to come, by GT6)
+# Result 0101_094651_sk-after-c_gt6 (FINAL, complete, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **19 pass, 13 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
+- **20 pass, 13 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
@@ -114,6 +114,7 @@ It is a trial, not a finished cure: whose word is due by something that changes 
 | test_siege_town (15h_and_the_facts_kept) | 64174805 | **FAIL** rc=-15 | 492 | 5.6 | 0 |
 | test_gt6_cost4 (with_the_facts_kept) | 64174805 | **FAIL** rc=-9 | 313 | 5.1 | 0 |
 | test_gt6_cost4 (and_the_keys_kept) | 64174805 | **FAIL** rc=-9 | 277 | 4.9 | 0 |
+| test_siege_town (15h_facts_and_keys_kept) | 64174805 | pass | 626 | 5.7 | 0 |
 
 **test_told_in_play** @ 64174805 (rc=1, 165 s)
 ```
