@@ -255,9 +255,10 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 		"walkers": crowd.walkers_of(tw.idx, day) if ready else {}, "rest": bool(rh.get("rest_day", false)), "market": bool(rh.get("market_day", false)), "crises": crises.duplicate(), "lost": lost}, ctx)
 
 
-## Whom of its people nobody can meet now (LostPeople), read once an hour.
+## Whom of its people nobody can meet now (LostPeople), read once an hour, and at once when his own family has lost somebody: whoever had died at
+## eight stood on the green until nine.
 func lost_of(lv: Node, tw: SettlementCrowd.Town) -> Dictionary:
-	var hour := floori(TownLife.now_min(lv) / 60.0)
+	var hour := floori(TownLife.now_min(lv) / 60.0) * 1000 + ValleyHousehold.deaths % 1000
 	if int((_lost.get(tw.idx, [-1]) as Array)[0]) != hour:
 		var s: Object = lv.get(&"session")
 		_lost[tw.idx] = [hour, LostPeople.of_cast(s.get(&"chronicle") if s != null else null, tw.cast["residents"])

@@ -286,12 +286,20 @@ func _wedding(slot: int) -> void:
 		"they drink to the two at the inn, and speak of them afterwards", "%d of %d at the inn; %s | %s" % [at_inn, who.size(), one, two])
 	await again()
 	var rep := ["", PackedStringArray(["?"])]
-	if one[0] != "" and await speak(String(one[0])):
-		rep = [one[0], said()]
+	for h2: float in [0.0, 10.2, 14.2]:
+		if h2 > 0.0 and rep[0] == "":
+			await shut()
+			await pass_to(h2)
+			await D.frames(200)
+		if rep[0] == "" and one[0] != "" and await speak(String(one[0])):
+			rep = [one[0], said()]
 	var three := await one_of(who, [one[0], two[0]])
-	if three[0] == "":
-		await morrow(12.2)
-		three = await one_of(who, [one[0], two[0]])
+	for h: float in [10.2, 12.2, 14.2, 16.5]:                # the next day then, as they come out of doors
+		if three[0] == "":
+			await shut()
+			await pass_to(h)
+			await D.frames(200)
+			three = await one_of(who, [one[0], two[0]])
 	_ok("HW3", (rep[1] as PackedStringArray).is_empty() and not (three[1] as PackedStringArray).is_empty(), "after F5 and F9 nobody says it twice, and others say it still", "%s | %s" % [rep, three])
 
 

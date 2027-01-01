@@ -935,6 +935,7 @@ func _widow(slot: int, why: String, on := -1) -> void:
 	row["late"] = {"day": on if on >= 0 else fam.day(), "key": String(sp["key"]), "sid": int(sp.get("town", 0)), "name": name, "why": why, "wed_day": int(sp.get("wed_day", 0)),
 		"talk_day": int(sp.get("talk_day", fam.day())), "gen": int(st.get("generation", 1)), "told": {}}
 	st["spouse"] = {}
+	deaths += 1
 	var pid := fam._player_person(slot)
 	if store != null and pid != 0:
 		((store.get(&"persons") as Dictionary)[pid] as Dictionary)["spouse"] = 0
@@ -963,6 +964,10 @@ func _tell_death(slot: int, l: Dictionary) -> void:
 	fam._notice(slot, "event.Inheritance", _word("notice_left", a))
 	fam._toast(_word("toast_death" if fresh else "toast_death_past", a))
 	_say.append([SAY_S * 1.5, _word("notice_left", a)])
+
+
+## The deaths of this sitting: whoever keeps what `gone_of` said asks again when it has moved.
+static var deaths := 0                  # op_lint: static ok, the scene's thread
 
 
 ## Whom of settlement `sid` his family has lost: {resident key: true} (TownCity.lost_of: nobody meets them again).
