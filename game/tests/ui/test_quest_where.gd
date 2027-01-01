@@ -20,6 +20,8 @@ extends SceneTree
 ##   QW14 the board's notice of every kind of plea names whoever asks, no inn or door that is not here, and no word of the builders'; the
 ##        journal keeps the same words. Planted, the Chronicle's own notice
 ##   QW15 the one record of a task holds what, for whom, why and how big for the kinds that are not on the board (test_task_record has those)
+##   QW16 whoever he was sent to has the row of it first, whatever other lanes put above it and whatever else this one wants of him;
+##        planted: the last one who added a row stood first (QA AUDIT_14, point 7)
 ##   QW8  planted: the old rule (whoever gave it) fails QW1 to QW3
 ##   godot --headless --path game --script res://tests/ui/test_quest_where.gd   (exit = failures)
 
@@ -64,6 +66,9 @@ func _boot() -> void:
 	for _i in 30:
 		await physics_frame
 	v = la.active_world as LivingValley
+	if v != null:
+		ValleyOrientation.of(v).choose("skip")           # the first evening's own matter holds villages and errands back (OrientationLine.holds): he goes his own way
+		await _frames(240)                                # the villages post their first notice
 
 
 func _agent(key: String) -> ValleyResidents.Agent:
@@ -141,6 +146,38 @@ func _said(book: ValleyErrands) -> Array:
 	if met < 5 or bare != "Get it back.":
 		wrong.append(["only", met, bare])
 	return wrong
+
+
+## QW16: [what is wrong, what is wrong with the fault planted]. Two errands in hand that the same talk could hold, each followed in its turn,
+## and a village's matter with another's question above it.
+func _came_for(book: ValleyErrands) -> Array:
+	var ql := v.session.quest_log
+	var foreign := {"id": "below:ask", "label": "Ask about the hill"}
+	var cases: Array = []                            # [quest, the menu as the lanes leave it, with what his own rows begin]
+	for id: String in ["the_whistle", "the_slate"]:
+		book.take_asked(0, id)
+		var r := book.row(id)
+		var key := String(r["step"]["at"] if r.has("step") else r["ways"][0]["at"])
+		var other := {"id": "errand:say:another:way", "label": "Another errand"}
+		cases.append([ValleyErrands.quest_id_of(id), [foreign, other] + ValleyErrandTalk._rows(book, 0, key, [{"id": "farewell", "label": "Farewell"}], "").map(func(x: Dictionary) -> Dictionary: return x.duplicate()), "errand:say:" + id])
+	for n: Dictionary in ValleyHamlets.notices(v.session, 0):
+		var qid := String(n["quest_id"])
+		var run := HamletBook.of(v.session).run_by_quest(0, qid)
+		if run.is_empty() or not bool(ValleyHamlets.accept(v.session, 0, qid)["ok"]):
+			continue
+		var hid := String(run["hid"])
+		cases.append([qid, [{"id": "hamlet:ask:elsewhere", "label": "Ask about another"}, foreign, {"id": ValleyHamlets.ASK + hid, "label": "Ask"}, {"id": "farewell", "label": "Farewell"}], ValleyHamlets.ASK + hid])
+		break
+	var out: Array = [[], []]
+	for c: Array in cases:
+		ql.pin_quest(0, String(c[0]))
+		for planted: int in 2:
+			Goal.planted_any_row = planted == 1
+			var menu: Array = Goal.sent_first(v, 0, (c[1] as Array).duplicate(true))
+			if not String(menu[0]["id"]).begins_with(String(c[2])) or not bool(menu[0].get("sent", false)) or menu.size() != (c[1] as Array).size() or String(menu.back()["id"]) != "farewell":
+				(out[planted] as Array).append([c[0], String(Goal.tracked(v, 0).get("quest_id", "")), menu.map(func(m: Dictionary) -> String: return String(m["id"]))])
+	Goal.planted_any_row = false
+	return out + [cases.size()]
 
 
 ## QW14: of every kind of plea, as the board has it and as the journal keeps it.
@@ -373,9 +410,12 @@ func _go() -> void:
 	var s := v.session
 	var book := s.quest_board.errand_book()
 	var keep := s.quest_log.to_dict().duplicate(true)
+	var villages := HamletBook.of(s).runs(0).duplicate(true)
 	var clean := func() -> void:
 		s.quest_log.from_dict(keep.duplicate(true))
 		s.quest_board.asked_state = {}
+		HamletBook.of(s).runs(0).clear()                # (the notice QW16 took down hangs there again for QW15)
+		HamletBook.of(s).runs(0).merge(villages.duplicate(true))
 
 	var w1 := _errands(book)
 	u.check(book.asked_rows().size() == 10 and w1.is_empty(), "QW1 the ten residents' errands lead to who is next", w1)
@@ -390,6 +430,9 @@ func _go() -> void:
 	clean.call()
 	var w14 := _notices()
 	u.check(w14.is_empty(), "QW14 every plea's notice names whoever asks, and the journal keeps it", w14)
+	clean.call()
+	var w16 := _came_for(book)
+	u.check((w16[0] as Array).is_empty() and int(w16[2]) >= 3 and (w16[1] as Array).size() == int(w16[2]), "QW16 what he was sent for stands first in the talk (%d quests); planted: the row added last" % int(w16[2]), w16)
 	clean.call()
 
 	var w15 := _records(book)

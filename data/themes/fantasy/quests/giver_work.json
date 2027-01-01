@@ -20,7 +20,7 @@
   "days": "{n} days to do it in",
   "goal_told": "The word is given. Go back and tell {name}.",
   "goal_give": "You have what {name} asked for. Go and hand it over.",
-  "if_late": "After that it is off.",
+  "if_late": "If it isn't done by then, it is off.",
   "lapsed": "The days ran out.",
   "reminder": "\"And the other thing? {objective}\"",
   "paid": "{pay} copper"
