@@ -823,6 +823,15 @@ func act(s: int, id: String, what: String, args: Dictionary = {}) -> Dictionary:
 	return {"ok": true, "why": ""}
 
 
+## Whose bounty a player has taken up, in the order he took them.
+func bounties(s: int) -> Array[String]:
+	var out: Array[String] = []
+	var b: Dictionary = _slot(s)["bounty"]
+	out.assign(b.keys())
+	out.sort_custom(func(x: String, y: String) -> bool: return int(b[x]) < int(b[y]) or int(b[x]) == int(b[y]) and x < y)
+	return out
+
+
 func levy_paid(s: int, d: int) -> bool:
 	return d - int(_slot(s).get("levy_day", -1000)) < LEVY_DAYS
 

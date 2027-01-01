@@ -21,6 +21,12 @@ const WAYS := {
 	"threat": {"band": [["w", ""], ["s", "draw"]], "": [["w", ""], ["s", "bait"]]},
 }
 const MOST_DAYS := 700
+## Where a debt is waited for, one world after another until it opens. The Chronicle opens one only in a town under pressure
+## (prosperity under 0.75, unrest over 0.15, houses in ruins, or famine: situations.cpp, intent_situation_detect), and then on one day
+## in two hundred. The row stood on frontier_colonies 4 alone; its history has moved with the game, and the town he begins
+## in there is now well off and quiet on all of 700 days: no debt is right. So the row stands on no single history any more.
+## It is red, as it was, when none of these opens one; every world passed over says on how many days its town was under pressure.
+const DEBT_WORLDS := [["shattered_provinces", 1, "debt"], ["frontier_colonies", 1, "debt"]]
 
 
 ## Worlds whose Chronicle opens one of the kind in the town within the year (-- find).
@@ -31,7 +37,26 @@ func _worlds() -> Array:
 			for sd in [1, 2, 3, 4, 5, 6]:
 				all.append([pr, sd])
 		return all
-	return [["old_empire", 6, "threat,feud,missing_person,caravan_missing"], ["frontier_colonies", 4, "debt"], ["old_empire", 5, "feud, one house"], ["old_empire", 6, "wolves, the den"]]
+	return [["old_empire", 6, "threat,feud,missing_person,caravan_missing"], ["old_empire", 5, "feud, one house"], ["old_empire", 6, "wolves, the den"]] + DEBT_WORLDS
+
+
+var _debts := [0, false]                     # the worlds waited in, and whether one of them had a debt
+
+
+func _have(w: Array) -> bool:
+	return w.size() > 2 and String(w[2]) == "debt" and bool(_debts[1])
+
+
+## Has the town he is in cause for a debt today (the Chronicle's own condition)?
+func _pressed() -> bool:
+	var home := AwayTown.home_of(v.session)
+	for s: Dictionary in v.session.chronicle.call(&"get_settlements"):
+		if int(s["id"]) == home:
+			return float(s["prosperity"]) < 0.75 or float(s["unrest"]) > 0.15 or int(s["ruined"]) > 0 or bool(s["famine"])
+	return false
+
+
+var _pressed_days := 0
 
 
 func _open_here(kind: String) -> Dictionary:
@@ -46,7 +71,9 @@ var _used := {}
 
 func _wait_for(kind: String) -> Dictionary:
 	var ch: Object = v.session.chronicle
+	_pressed_days = 0
 	for d in MOST_DAYS:
+		_pressed_days += int(_pressed())
 		if kind == "caravan_missing":
 			_rob_a_cart()
 		var q := _open_here(kind)
@@ -135,8 +162,12 @@ func _run(only: Array) -> void:
 			continue
 		var t0 := int(v.session.chronicle.call(&"get_tick"))
 		var sit := await _wait_for(kind)
+		if kind == "debt":
+			_debts = [int(_debts[0]) + 1, not sit.is_empty()]
 		if sit.is_empty():
-			print("  NONE %s: none opened here in %d days" % [kind, MOST_DAYS])
+			print("  NONE %s: none opened here in %d days, %d of them under pressure (%s %d)" % [kind, MOST_DAYS, _pressed_days, v.session.preset_name, v.session.world_seed])
+			if kind == "debt" and int(_debts[0]) < DEBT_WORLDS.size():
+				return
 			_ok("PC1", false, kind + ": never opened here")
 			continue
 		var qid := "q_%d" % int(sit["id"])

@@ -58,6 +58,7 @@
       "haunt": "a counting table on the green",
       "goods": ["cloth", "tools_weapons", "luxury"],
       "words": {
+        "board.task_aim": "Find {name} at {lair}, and bring {name} here as your captive.",
         "board.body": "{title}: {name}. Somebody has pinned this up without signing it. It says that {name} buys guild after guild through other men's names, and that cloth and tools are dear because of it. {band} number about {followers}; they are {state}.",
         "board.expose_hint": "Needs evidence: go and look at the table where the contracts are signed.",
         "board.bounty": "Take the halls' money to watch {name}",
@@ -132,7 +133,22 @@
     "ransom": "Ransom {name} back to {band}",
     "ransom_hint": "{band} pay {cost} to have their chief back; they will remember who held him.",
     "next": "Next notice",
-    "leave": "Leave the board"
+    "leave": "Leave the board",
+    "taken": "You have taken this one up.",
+    "task_title": "The bounty on {name}",
+    "task_who": "The watch of {home}",
+    "task_aim": "Find {name} at {lair}. Dead, or brought here as your captive, it is the same money.",
+    "task_late": "{band} go on as they are, and there will be more of them.",
+    "task_gain": "{cost} coppers, at the wanted post",
+    "task_loss": "{name} will know who asked",
+    "task_hand": "You hold {name}. Hand your captive over at the wanted post in {home}.",
+    "task_claim": "{name} is dead. Say so at the wanted post in {home}: the watch owes you {cost} coppers.",
+    "task_over": "{name} is done for, and it was somebody else. The watch has taken the sheet down.",
+    "claim": "Tell the watch that {name} is dead",
+    "claim_hint": "{cost} coppers.",
+    "claim_body": "The sheet with the name of {name} still hangs here. Somebody has to say it before they take it down.",
+    "claim_result": "The sergeant counts {cost} coppers on to the ledge, twice. Then he takes the sheet down, and does not quite know what to do with the nail.",
+    "hand_result": "You handed {name} over to the watch of {home}. They paid {cost} coppers."
   },
   "hold": {
     "prompt": "[@interact] Parley with {name}",

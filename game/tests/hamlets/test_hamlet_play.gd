@@ -60,7 +60,7 @@ func _run() -> void:
 	recs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["pos"] as Vector2).distance_to(Vector2(me.x, me.z)) < (b["pos"] as Vector2).distance_to(Vector2(me.x, me.z)))
 	var rec: Dictionary = recs[0]
 	var hid := String(rec["hamlet_id"])
-	var none: bool = p.runs().is_empty()
+	var none: bool = p.runs().values().all(func(r: Dictionary) -> bool: return String(r["state"]) == "posted")      # (a notice at home may hang already)
 	await p.to_daytime(7.0, 13.0)
 	var c := Vector3(rec["pos"].x, 0.0, rec["pos"].y)
 	var left: float = await p.travel(c, 14.0, 600.0)
@@ -342,13 +342,14 @@ func _after(rec: Dictionary, hid: String) -> void:
 		var a := ValleyHamlets.agent(p.v, String(run["people"][r]["key"]))
 		return a == null or a.phase == SettlementCrowd.PH_INDOORS)
 	_gate("HP7", not w.is_empty() and String(run["state"]) == "said" and p.heard.any(func(h: String) -> bool: return h.contains(String(w["say"]))) and away, "a week after, %s has a word for him; %d gone away" % [run["people"].get(String(w.get("role", "")), {}).get("name", "nobody"), gone.size()], str(w.get("say", "")))
-	var others: Array = p.runs().values().filter(func(r: Dictionary) -> bool: return String(r["hid"]) != hid)
+	# (A notice at home makes a run too, of a village he has never seen: "posted", neither open nor over. Only where he has been counts.)
+	var others: Array = p.runs().values().filter(func(r: Dictionary) -> bool: return String(r["hid"]) != hid and String(r["state"]) != "posted")
 	for _i in 40:
 		if others.is_empty() or others.any(func(r: Dictionary) -> bool: return not HamletBook.open(r)):
 			break
 		await p.travel(place, 16.0, 500.0)
 		await p.until_day(p.day() + 1)
-	_gate("HP8", others.any(func(r: Dictionary) -> bool: return String(r["end"]) == HamletBook.LEFT), "the hamlet he rode through and let be came to its own end without him", str(others.map(func(r: Dictionary) -> String: return "%s %s: %s" % [r["v"]["village"], r["end"], r["sum"]])))
+	_gate("HP8", others.any(func(r: Dictionary) -> bool: return String(r["end"]) == HamletBook.LEFT), "the hamlet he rode through and let be came to its own end without him", str(others.map(func(r: Dictionary) -> String: return "%s %s %s: %s" % [r["v"]["village"], r["state"], r["end"], r["sum"]])))
 
 
 static func c_of(rec: Dictionary) -> Vector3:

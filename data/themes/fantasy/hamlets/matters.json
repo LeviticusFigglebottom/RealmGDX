@@ -1,7 +1,7 @@
 {
  "format": "realm-hamlet-matters",
  "schema_version": 1,
- "doc": "Cloud MQ (docs/cloud/mq/HAMLETS.md): what is going on in a hamlet of the near country, one matter for each trade, read by game/world/hamlets/hamlet_book.gd (HamletBook) and shown by valley_hamlets.gd. people: who it is, by their place in the cast (work, inn, home, elder; the first that is there), `in` other = in the neighbour hamlet. sight / look / other_look: props before the workhouse door, [model, metres to the side, metres out from the door, degrees]. says: what a person answers when asked, the first row whose `if` marks he has and whose `not` marks he has not. trace: what lies by the place between the villages, once `needs` is known. ways: rows in the talk with `at`. goal: the first row that fits. ends: what the village is afterwards; `left` is the end without him. A text may be a list of rows chosen like says. poor and rich are marks from the hamlet's wealth.",
+ "doc": "Cloud MQ (docs/cloud/mq/HAMLETS.md): what is going on in a hamlet of the near country, one matter for each trade, read by game/world/hamlets/hamlet_book.gd (HamletBook) and shown by valley_hamlets.gd. people: who it is, by their place in the cast (work, inn, home, elder; the first that is there), `in` other = in the neighbour hamlet. sight / look / other_look: props before the workhouse door, [model, metres to the side, metres out from the door, degrees]. says: what a person answers when asked, the first row whose `if` marks he has and whose `not` marks he has not. learnt: for each mark, what the journal keeps of it. trace: what lies by the place between the villages, once `needs` is known. ways: rows in the talk with `at`. goal: the first row that fits. ends: what the village is afterwards; `left` is the end without him. A text may be a list of rows chosen like says. poor and rich are marks from the hamlet's wealth.",
  "rules": {
   "left_days": 10,
   "asked_days": 16,
@@ -42,7 +42,6 @@
  "words": {
   "person_prompt": "[@interact] Speak with {who}",
   "posted": "From {village}",
-  "out_there": "Ask about {village}, {dir} of here: {breath}. Their notice hangs on the board.",
   "free_home": "{village}, {dir} of here: {breath}. Ask on the board, or go and see.",
   "free_called": "{village}, {dir} by the road: {breath}.",
   "objective_hands": "{place}{way}: {why} ({done} of {all}).",
@@ -70,10 +69,9 @@
   "pin": "{who}: {title}",
   "pin_trace": "By {place}: {title}",
   "objective": "{where}{way}: {why}{when}.",
-  "objective_trace": "By {place}{way}: {why}, day or night.",
+  "objective_trace": "By {place}{way}, day or night: {why}.",
   "journal": "{village}: {title}",
-  "if_late": "They will find an end to it by themselves, and not the best one.",
-  "seen": "Something is wrong in {village}.",
+  "if_late": "If nobody helps them, they'll find an end to it by themselves, and not the best one.",
   "called": "{who} would like a word with you.",
   "done": "{title}: settled."
  },
@@ -245,6 +243,13 @@
     ]
    ],
    "hint": "The granary? It was shut from one day to the next. {keeper} has the key, and {mother} has an opinion.",
+   "learnt": {
+    "heard_cart": "{mother}'s youngest ate of the new bread and talked to the wall all night. {keeper} barred the door. At night a handcart goes out by {place}.",
+    "found": "By {place} a cartload of rye lies under the turf, with black horns in it and two dead crows on top.",
+    "owned": "It's black rye, and it kills. {keeper} hid it, for fear of a hungry winter.",
+    "bought": "{baker} of {other} has forty sacks of {village}'s rye, and means to bake for the children first.",
+    "warned": "{baker} has been told, and won't bake with it."
+   },
    "says": {
     "keeper": [
      {
@@ -419,7 +424,7 @@
     },
     {
      "who": "trace",
-     "why": "see where the handcart went by night",
+     "why": "see what the handcart brought there",
      "if": [
       "heard_cart"
      ]
@@ -723,6 +728,13 @@
     ]
    ],
    "hint": "The nets? That's {fisher}'s to tell, at the water. And don't trouble {elder} with it. {elder} takes things to heart.",
+   "learnt": {
+    "cut": "Three nights, three nets, all cut with a knife. {fisher} would like it to be {other}. {elder} lives nearest and says nothing was heard.",
+    "hinted": "{elder} saw nobody, says so too quickly, and wants nobody to look by {place}.",
+    "found": "By {place} is a small grave without a name. A cut net lies folded on it, and a boot.",
+    "owned": "{elder}'s youngest took {fisher}'s boat out in the storm and drowned. {elder} cuts the nets, for fear of what they might bring up.",
+    "boat": "{finder} of {other} found a boat in the reeds after the storm. Nobody has asked for it."
+   },
    "says": {
     "fisher": [
      {
@@ -1177,6 +1189,14 @@
     ]
    ],
    "hint": "Nobody saws. {sawyer} will tell you about iron in the trees. {mate} can show you what it does.",
+   "learnt": {
+    "spikes": "Somebody drove iron into {sawyer}'s best trees. It broke the blade and cost {mate} three fingers.",
+    "square": "The spikes are new and square. They're made like that in {other}, and not here. {other}'s people were up by {place} with a cord.",
+    "found": "By {place} stand {other}'s stakes, straight through the wood, and a pail half full of square spikes.",
+    "bought": "It was {sawyer} who bought the square spikes, two pails of them, from {smith}.",
+    "owned": "{other} had bought the wood, and {sawyer} spiked it so that they'd never cut it. Nobody had told {mate}.",
+    "pulled": "The spikes are out again, every one."
+   },
    "says": {
     "sawyer": [
      {
@@ -1631,6 +1651,14 @@
     ]
    ],
    "hint": "It came this morning. The driver from {other} tipped it out and left without a word. {quarrier} cut that stone. {hewer} hauled it.",
+   "learnt": {
+    "returned": "{quarrier}'s stone stood four days in a gable in {other}. Then it was sent back.",
+    "knew": "{hewer} could hear in spring that the stone was bad. The good stone lies by {place}, and nobody will dig there.",
+    "hurt": "The gable in {other} came down on {mason}'s brother. He'll live, they say.",
+    "found": "By {place} the good stone has been struck once. It lies among old graves.",
+    "owned": "{quarrier} knew the stone was bad and cut it all the same: the good stone lies under the dead of the fever year.",
+    "willing": "{quarrier} would go to {other} and build the gable up again."
+   },
    "says": {
     "quarrier": [
      {
@@ -2133,6 +2161,13 @@
     ]
    ],
    "hint": "Every night, from dusk till the cock crows. Ask {smith}, and then ask {neighbour}, who lives next to it, and see if it's the same story.",
+   "learnt": {
+    "shoes": "{smith} hammers all night and says it's horseshoes. There isn't one to be seen.",
+    "seen": "{neighbour} has seen what it is: long, thin, with a hook at the end. Somebody leaves a bag for it out by {place}.",
+    "blade": "{host} of {other} has been robbed on the road and at the door. The blade that broke there has a hook, and a smith's mark.",
+    "found": "By {place}, under a flat stone: a bag of coins, a strip with eleven notches, nine of them crossed through, and a lock of grey hair.",
+    "owned": "Robbers have {smith}'s father. Eleven blades, and he walks home. Nine are made."
+   },
    "says": {
     "smith": [
      {
@@ -2621,6 +2656,12 @@
     ]
    ],
    "hint": "We're wool people, we can all count sheep. There are eleven too many. {shepherd} says fog. {lender} says something else, and says it every evening.",
+   "learnt": {
+    "fog": "{shepherd} says the sheep came in with the fog, and stands so that nobody sees the fold.",
+    "debt": "{lender} lent money against eleven sheep in {other}. They were gone the night before they were due. There's wool on the thorns by {place}.",
+    "found": "By {place} somebody penned eleven sheep for a night, and cut the mark of a house in {other} out of their ears.",
+    "owned": "The sheep are {weaver}'s. Without them there's nothing to put on the loom. {shepherd} opened the gate that night and asked nothing."
+   },
    "says": {
     "shepherd": [
      {
@@ -3046,6 +3087,15 @@
     ]
    ],
    "hint": "It came in at dawn two days ago, by itself. The mule knew the way. {trader} has the goods, and {porter} had the washing of the cart.",
+   "learnt": {
+    "goods": "A mule brought the cart to {trader}'s door, and nobody with it. {trader} is unpacking the goods.",
+    "blood": "{porter} washed blood off the brake. The mule hasn't a scratch, but it was wet to the belly, and only the way by {place} is as wet as that.",
+    "pot": "{waiting} of {other} is waiting for the driver, and has put the pot on twice.",
+    "found": "The driver sits dead by {place}. In his coat are a bill, to be paid in {other}, and a wooden horse, not quite finished.",
+    "owned": "The load was sold already, to {other}. {waiting}'s name stands on the bill.",
+    "told": "{waiting} knows that he won't come.",
+    "buried": "He lies buried where he sat. You have the wooden horse."
+   },
    "says": {
     "trader": [
      {

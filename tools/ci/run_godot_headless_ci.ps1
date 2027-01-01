@@ -1221,6 +1221,9 @@ $godotSuites = @(
     @{ Name = "test_errands"; Script = "res://tests/world/test_errands.gd" },
     # Cloud MQ: one record for every task (what, for whom, why, how big, by when), every notice of three worlds (about half a minute).
     @{ Name = "test_task_record"; Script = "res://tests/errands/test_task_record.gd" },
+    # Cloud MQ: six days of every notice and every yes, and no aim without a mark or the reason why there is none (about 4 min).
+    @{ Name = "test_every_aim_has_a_place"; Script = "res://tests/errands/test_every_aim_has_a_place.gd" },
+    @{ Name = "test_errands_wait"; Script = "res://tests/life/test_errands_wait.gd" },
     # Cloud MQ: three different errands reached by keys in three days, one ended, named days later (about 5 min).
     @{ Name = "test_errands_walked"; Script = "res://tests/world/test_errands_walked.gd" },
     # Cloud MQ: what an ended line leaves in the town (words, a thing to see), one strong voice a day, the goal line's due meeting (about 15 s); every mark on open ground, read with E (about 2 min).
