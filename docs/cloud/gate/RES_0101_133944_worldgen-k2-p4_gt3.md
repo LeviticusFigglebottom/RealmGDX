@@ -1,4 +1,4 @@
-# Result 0101_133944_worldgen-k2-p4_gt3 (part, 4 to come, 14:37 UTC, by GT3)
+# Result 0101_133944_worldgen-k2-p4_gt3 (part, 4 to come, 14:38 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try55-p4 @ 86f7e759f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_every_script_loads, test_home_place, test_look_map, test_town_every_house_only_b.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -15,6 +15,10 @@ test_every_people takes `-- only=...`, not `--only=...`; with two dashes it woul
 - EHb1, Yrestead (a town of the fenfolk): one of 43 houses of a trade is dark, a farmstead.
 
 **test_home_place, still running, word at 14:36 UTC: A FILE IS MISSING ON 86f7e759f4.** HomePlace now reads its roles from the theme, `towns/home_roles.json` (const ROLES), and no file of that name is in the commit. So `ThemeData.table(ROLES)` is empty: SCRIPT ERROR `Invalid access to property or key 'kinds' on a base object of type 'Dictionary'` at home_place.gd:92 (HomePlace.town), then the test's own errors for 'places', and **HP2b RED: the basin answers with no places**. On 2d7792696c the suite was green.
+
+**test_every_people (hearthfolk, fjordfolk, imperial, clanfolk, fenfolk), 14:37 UTC:** no script error, all places laid, everybody housed. RED only in EP4. Rosiador Pit's common ground is there for all ten, as known. **Two faults beside it are new to this list**, each the same in the poor and the rich country:
+- fjordfolk: Fenothas, hamlet_4: barrels at (-468.1, 1290.9) name an owner that is not there (settlement_hamlet_4_b197)
+- imperial: Fenothas Wood, hamlet_12, quarter q0 saw_yard: 3 houses round it, 4 to 9 is right
 
 **Every line, whole, of the runs that have ended:**
 
