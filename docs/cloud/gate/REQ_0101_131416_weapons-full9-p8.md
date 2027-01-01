@@ -1,0 +1,5 @@
+# Request 0101_131416_weapons-full9-p8
+- lane: weapons-full9-p8
+- branch: claude/prod-weapons-lens-0814
+- commit: 1f1cbbd1fb52f120d2367d3cd426f8fc2a9eb497
+- suites: test_room_lens test_room_lens_places test_tall_foe_in_hall test_flagon_upper test_tight_camera test_wall_camera test_big_foe_camera test_near_things test_actor_fade test_every_script_loads test_gear_through_play test_open_shoulder test_canopy_fade test_whole_or_gone test_hero_framing test_lock_choice test_fight_axis
