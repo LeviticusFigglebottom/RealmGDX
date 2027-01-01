@@ -1,0 +1,14 @@
+{
+ "doc": "Lane N: how the leaf of a house's door stands (game/world/townlife/house_doors.gd, docs/cloud/n/reach/house_doors.md). Three ways: open (it stands open), latch (shut, and gives way to whoever goes in), bar (shut to strangers; its own people still go in and out). A door stands open only for a reason: a trade that wants light, air or customers, while it is open, by day and in dry weather.",
+ "stand_open": {
+  "doc": "trades whose door stands open while they are open and work can be seen from the street. In winter only the hot ones.",
+  "kinds": ["smith", "armourer", "general_shop", "market_hall", "bakery", "cooper", "potter", "glassblower", "sawmill", "mill", "stable", "warehouse", "brewery", "tannery", "shipyard", "wharf", "saltworks", "cookshop", "town_hall", "temple", "churchyard"],
+  "hot": ["smith", "armourer", "bakery", "potter", "glassblower", "saltworks"]
+ },
+ "pass": {
+  "doc": "a leaf is opened for one who is this near to the doorway on his way in, or out of it (m), and who stands so near beside its middle line (m)",
+  "near_m": 1.7,
+  "side_m": 1.1
+ },
+ "near_m": 45.0
+}

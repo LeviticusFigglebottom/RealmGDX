@@ -3398,6 +3398,11 @@
    ]
   },
   {
+   "id": "world.house_doors",
+   "match": "world/house_doors.json",
+   "collections": []
+  },
+  {
    "id": "world.settlement_people",
    "match": "world/settlement_people.json",
    "collections": []
