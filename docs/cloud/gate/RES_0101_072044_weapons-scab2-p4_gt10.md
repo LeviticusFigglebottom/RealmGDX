@@ -1,6 +1,6 @@
-# Result 0101_072044_weapons-scab2-p4_gt10 (part, 7 to come, by GT10)
+# Result 0101_072044_weapons-scab2-p4_gt10 (part, 6 to come, by GT10)
 - branch: claude/prod-weapons-p4 @ 277c4c8e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 suites green, 1 red at the first run, 7 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 suites green, 1 red at the first run, 6 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT10, 07:38 UTC: test_board_air, test_gear_on_back, test_arms_worn, test_ride_pose, test_at_ease, test_list_guard.** What is not named here is free.
 **Taken by GT10, 07:39 UTC: probe_scabbard, table_gear_on_back.** What is not named here is free.
@@ -10,6 +10,7 @@ probe_scabbard and table_gear_on_back are measurements: their rc is no verdict.
 |---|---|---|---|---|---|
 | test_board_air [--fixed-fps 60] | 277c4c8e | **FAIL** rc=6 | 76 | 3.6 | 0 |
 | test_arms_worn [--fixed-fps 60] | 277c4c8e | pass | 40 | 3.3 | 0 |
+| test_ride_pose | 277c4c8e | pass | 44 | 3.5 | 0 |
 
 **test_board_air [--fixed-fps 60]** @ 277c4c8e (rc=6, 76 s)
 ```
