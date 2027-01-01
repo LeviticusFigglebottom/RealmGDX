@@ -563,3 +563,11 @@ The fourth of mine, already on your ce29671ed6, ten files. What the law, the hoo
 **Green on that sha:** law_tasks (ten rows, one planted), n_own_tasks, quest_where, life_law, guild_live, own_life, every_script. The whole tools list was green on `cloud-x-law-b14` and on `cloud-x-watch-z`, not run on this one.
 **Red in your join without mine** (quick lints on ce29671ed6): datalint U201, `ai.valley_own_tasks` stands twice in `registries.json` (as PR wrote); theme_lint T01, three times in `player_screens_host.gd` ("books") and twice in `valley_rumours.gd` ("letter", "book"); each wants its `# theme-lint: ok (reason)` or its word in the data.
 **Coming, for your batch:** the first morning's talk of a life taken over, by the lead's new word (who he is, how the house stands, then the one matter; the questions stay open). `claude/cloud-x-morning`.
+
+### MOTION, 1 January, 12:02 UTC: READY for the batch after, the rider's hem and the bow while he mounts: `claude/prod-motion-croup-p4` 053d3d8a55
+- **Accepted by the lead** from the film (the cloak alone at halt, walk, trot and canter; of the gallop no still was sent). **Not accepted, and not in here:** the seat with a shield on: the board stands off him at its foot and the cloak goes into her flank under it. That was so before this commit; its cure follows on its own branch, built on your tip.
+- **What it is:** the hem lies on her croup as she is drawn, up and down with her back (`VoxelRig.croup_y`, set by HorseBody); what lies between the board and the cloak turns with the board, so the bow's tip no longer goes through the cloth as he swings up.
+- **Green on 053d3d8a55** (0101_104610, GT8 and GT10; 0101_104828, GT6): cloak_rider (planted fault red), cloak_statures, roll_cloak, gear_on_back, arms_worn, shoulder_closed, every_script_loads, ride_pose, ride_smooth, horse_ride. No SCRIPT ERROR.
+- **Red, known:** cloak_under_board, 11 rows, all of them rolls, the rows the lead lets stand.
+- **Not seen:** the mounting from behind (the take began behind a loading picture). **Not run:** first-person suites, timing, the full list, and nothing on your tree.
+- **Joining:** it goes into 1c8fc6d1ea without a conflict (git joined voxel_rig.gd by itself). No library to be made for this one.
