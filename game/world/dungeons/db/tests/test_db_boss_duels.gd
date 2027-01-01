@@ -10,6 +10,8 @@ extends SceneTree
 ##       stroke, and it does something with its room or offers another way out
 ##   DD4 a won fight lasts between duels.seconds
 ##   DD5 the false strokes of the later phases are seen      DD6 a gaze has its two answers: the guard and the turned face
+##   DD7 no part of a won fight ends before its great blow has been shown as often as rules.heard asks (a lord with a hall of his own event
+##       counts otherwise)      DF7 planted: with his health alone to end a part, one does
 ## Planted faults: DF1 a boss whose blows weigh nothing does not fell the stranger; DF2 one phase, no room and no ending
 ## is only a number.
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_boss_duels.gd [-- --only=<boss id>,...] [--tier=N] [--shift=N]   (shift: other halls and other draws, to tell a rule from luck)
@@ -244,6 +246,8 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 	out["turned"] = bl.turned_n
 	if bl.event != null:
 		out["hall"] = bl.event.pieces.state.duplicate()
+	if bl.event == null and not bl.hosted:
+		out["parts"] = bl.parts + [bl._part()]
 	out["hits"] = int(bot.out.swing_hits)
 	out["taken"] = int(bot.out.blows_taken)
 	if OS.get_environment("REALM_BOTS_VERBOSE") == "1":
@@ -278,6 +282,11 @@ static func gazes_fair(g: Dictionary) -> bool:
 	return not g.is_empty() and float(g.open[0]) > 0.0 and float(g.guard[0]) <= 0.0 and float(g.guard[1]) < 0.9 and float(g.away[0]) <= 0.0 and float(g.away[1]) >= 0.99
 
 
+## The parts that ended before they had shown what they owe ([which, shown, owed] each).
+static func too_soon(parts: Array, shows: Array) -> Array:
+	return parts.filter(func(r: Array) -> bool: return int(r[0]) >= 0 and bool(r[2]) and int(r[1]) < int(shows[mini(int(r[0]), shows.size() - 1)]))
+
+
 static func only_a_number(def: Dictionary, r: Dictionary) -> bool:
 	return int(r.phase) + 1 < (def.get("phases", []) as Array).size() or (def.get("phases", []) as Array).size() < 2 \
 		or (r.sigs as Dictionary).is_empty() or ((r.rooms as Dictionary).is_empty() and int(r.ends) == 0)
@@ -302,6 +311,11 @@ func _run() -> void:
 	var feints := [0, 0]                       # bosses that may, false strokes seen
 	var stares: Array = []
 	var stared := 0
+	var cut: Array = []                        # parts that ended unheard
+	var told := 0
+	var let_go := 0                            # parts given up on because the blow never came (FLOOR_AT_MOST_S)
+	var unheard := 0                           # ... with the rule away
+	var shows: Array = DbBossBook.rules().get("heard", [])
 	var n := 0
 	var band: Array = D.get("seconds", [15, 240])
 	print("| boss | body | tier | parry | dodge | guard | phases | signatures | room | ways out | stranger |\n|---|---|---|---|---|---|---|---|---|---|---|")
@@ -335,6 +349,15 @@ func _run() -> void:
 		for style: String in STYLES:
 			var a := duel(world, job.plan, style, cfg, int(D.get("seed", 7)) + shift * 101, job.out)
 			turned += int(a.get("turned", 0))
+			if bool(a.won) and a.has("parts"):
+				told += (a.parts as Array).size()
+				let_go += (a.parts as Array).filter(func(r: Array) -> bool: return bool(r[3])).size()
+				if not too_soon(a.parts, shows).is_empty():
+					cut.append("%s/%s:%s" % [String(def.id), style, str(a.parts)])
+				if unheard == 0:
+					DbBossLive.planted_unheard = true
+					unheard += too_soon(duel(world, job.plan, style, cfg, int(D.get("seed", 7)) + shift * 101, job.out).get("parts", []), shows).size()
+					DbBossLive.planted_unheard = false
 			cells.append("%s %.0f s, %d%% left, %d used" % [String(a.ended), float(a.seconds), int(100.0 * float(a.get("hero", 0.0))), int(a.get("used", 0))])
 			if not bool(a.won):
 				var fights := _again(world, def, tr_of(job), style, cfg, knobs, [false])
@@ -370,6 +393,9 @@ func _run() -> void:
 	_ok(slow.is_empty(), "DD4 a won fight lasts %d to %d s" % [int(band[0]), int(band[1])], str(slow))
 	_ok(feints[0] == 0 or feints[1] > 0 or not only.is_empty(), "DD5 false strokes come in the fights (%d in the duels of %d bosses that have one)" % [feints[1], feints[0]])
 	_ok(stares.is_empty(), "DD6 a gaze (%d bosses): met openly it hurts, a raised guard gives up wind and no health, a turned face nothing" % stared, str(stares))
+	if told > 0:
+		_ok(cut.is_empty() and let_go * 10 <= told, "DD7 none of %d parts ended before its great blow was shown (%d given up on, a tenth at most)" % [told, let_go], str(cut))
+		_ok(unheard > 0, "DF7 planted: with his health alone to end it, a part is over unheard")
 	_ok(not gazes_fair({open = [20.0, 0.5], guard = [20.0, 0.5], away = [0.0, 1.0]}), "DF3 planted: a gaze that hurts through the guard is named")
 	# planted: a boss that cannot hurt, and one that is only health
 	var toy := DbBossBook.def_of("bandit_captain")

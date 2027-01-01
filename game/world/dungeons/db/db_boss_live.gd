@@ -648,15 +648,24 @@ var _shown_n := 0
 var _owes_on := false                    # a great blow is on its way
 var _floor_at := -1.0                    # since when he stands at such a step
 var _let_go := false
+var _part_owes := true
+var parts: Array = []                    # of each part that is over: [which, how often its great blow was shown, whether it was owed, whether he was let go] (tests)
+
+
+func _part() -> Array:
+	return [_part_n, _shown_n, _part_owes, _let_go]
+
 const FLOOR_AT_MOST_S := 9.0             # (it does not come, whatever the reason: nobody hews at one who cannot be hurt)
 static var planted_unheard := false      # tests only: his health alone ends a part, as before
 
 func _heard_out(rec: Dictionary, now: float) -> void:
 	var shows: Array = DbBossBook.rules().get("heard", [])
-	if event != null or hosted or planted_unheard or shows.is_empty():
+	if event != null or hosted or shows.is_empty():
 		return
 	var ai := rec.ai as MonsterAI
 	if _part_n != fight.phase:
+		if _part_n >= 0:
+			parts.append(_part())
 		_part_n = fight.phase
 		_part_from = ai.hp / maxf(ai.max_hp, 1.0)
 		_shown_n = 0
@@ -667,7 +676,8 @@ func _heard_out(rec: Dictionary, now: float) -> void:
 		_owes_on = false
 		_shown_n += 1
 	var want := int(shows[mini(fight.phase, shows.size() - 1)])
-	if _let_go or _shown_n >= want or String(fight.phase_row().get("sig", "")) == "" or rec.has("maimed_s"):      # (who has lost the arm he strikes it with owes nothing)
+	_part_owes = not _let_go and String(fight.phase_row().get("sig", "")) != "" and not rec.has("maimed_s")      # (who has lost the arm he strikes it with owes nothing)
+	if not _part_owes or _shown_n >= want or planted_unheard:
 		rec.erase("hp_floor")
 		_floor_at = -1.0
 		return
