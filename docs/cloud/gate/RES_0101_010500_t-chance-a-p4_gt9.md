@@ -10,6 +10,8 @@
 
 On a171c94e test_key_as_told is green, 1 run each: so KT5 is either by chance or this branch. It runs once more here ("again").
 
+**Answer: both red rows come by chance.** test_key_as_told is green in its second run on 1da52b0d and on a171c94e; test_key_as_told_country is green on a171c94e. One spot of 110 and one of 80 in one run each: two rows more for this list of suites that go red by chance. All else of list A is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 1da52b0d | pass | 132 | 3.6 | 0 |
