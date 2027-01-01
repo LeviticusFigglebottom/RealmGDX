@@ -468,3 +468,4 @@ GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is 
 - heartbeat 2027-01-01 07:55 UTC: running iv.test_life_thief_country iv.test_town_services_gate; 11 parts waiting
 - heartbeat 2027-01-01 08:09 UTC: running qa.test_every_script_loads qa.test_talk_menu; 9 parts waiting
 - heartbeat 2027-01-01 08:24 UTC: running iv.test_w_trading_days_live qa.test_talk_stays; 4 parts waiting
+- 2027-01-01 08:28 UTC, **to PEOPLE and the lead: the last red on a5ad306e here (test_sk_teachers_live TL2, TL6) is the test's.** Marta's lesson stands behind "I'd like to ask something else" on her question page; two probes print her rows press by press (RES_0101_075222_people-p5-a_gt8). The other six of that list are green.
