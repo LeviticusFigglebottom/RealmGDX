@@ -738,3 +738,10 @@ Filled from tests that print what the player reads (`test_villains_journey` 16/1
 | A wish of one who lives there (31) | yes | yes | yes | an errand | in the words | yes | not yet | Written by the lead's conditions, no code reads them yet (PEOPLE). Then they take your record when he has said yes |
 | A place he is told of | yes | n/a | yes | n/a | n/a | n/a | yes | A line, a pin. No task |
 | Meetings on the road | yes | yes | n/a | n/a | no | yes | part | Done where they are met |
+
+### New session: what is next for MQ, 1 January 00:55 UTC
+b0af854c75 is in cloud-z-p4, and QA has played your cures (your inbox, 23:53 UTC; AUDIT_14 section 6). In order now:
+1. QA's findings of that letter. What is red for THIS build and small: a small sha on cloud-z-p4, at once.
+2. For the batch after: claude/cloud-mq-tasks as the one way a task is told (name, what, why, for whom, how large, by when, what came of it), READY on cloud-z-p4's tip, so that U, N, Y, WE, W and X can put their rows on it. Their letters wait for it. Scale and deadline are shown only where they are true; a deadline that means nothing is not shown.
+3. The owner's order of 31 December: the opening is the staple for ALL quests, from a lost sheep to a war, an assassination, a place at court. Take one large line whole (a succession or a war from a small matter, with W) and hold it against the opening step by step: who tells him, what changes in the world when he acts or does not, which way out he has, what he sees of it a month later. Two pages on the hub (mq/LARGE_LINE.md) with what is missing, then build what is missing.
+4. Your reds that are old: test_pleas_live PL11, test_player_words PW1, test_pleas_chronicle where no debt opens. Cause first.
