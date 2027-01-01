@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 05:05 UTC (running: 0101_044500_t-player10-p4_gt6 test_n_week_e2e, 0101_045911_people-ready-p4_gt6 test_w_watch_comes; 34 suites waiting)
+Heartbeat: 2027-01-01 05:19 UTC (running: 0101_034229_creatures-p4_gt6 test_n_family_e2e, 0101_050004_people-regard-p4_gt6 test_life_regard; 28 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - **RED ROWS BY NAME, "OLDER", for Z's list (05:10 UTC):** test_n_week_e2e WK01 (fish, hunt, farm), WK04, WK07: older, the same on fab4e31a (a week's work does not pay for itself; green on 6cde8006). test_sk_acts ACT1, ACT7: older, the same on fab4e31a (the test's wall is too low since everybody climbs a ledge). test_valley_memory_journey MJ3: older. test_z_audit2 ZA4 (QUESTS fe5396de): new, but the test's own order, not a skipped step (RES_0101_042737_quests-zk_gt6).
