@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 06:35 UTC (running: 0101_062711_quests-zp_gt10 test_task_card_live, 0101_062711_quests-zp_gt10 test_text_fit_world_cards; 8 suites waiting)
+Heartbeat: 2027-01-01 06:49 UTC (running: 0101_062711_quests-zp_gt10 test_first_half, 0101_062851_people-later-p4_gt10 test_talk_scenes; 5 suites waiting)
 
 ## 31 December, session 3
 Started 2026-12-31 20:57 UTC on a new box; building the toolchain, then the lower half of the lead's 21:00 list from its end.
