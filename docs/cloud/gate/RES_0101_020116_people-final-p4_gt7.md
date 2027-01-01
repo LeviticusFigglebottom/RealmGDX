@@ -1,7 +1,7 @@
-# RES 0101_020116_people-final-p4_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 04:29 UTC. claude/prod-people-p4-join c21eafd45. **Taken by GT7, 02:11 UTC: test_talk_menu, test_fallen_ruler_told, test_kin_greets, test_talk_face_hamlet, test_followups, test_n_evening, test_every_script_loads.** What is not named here is not mine.
+# RES 0101_020116_people-final-p4_gt7 (FINAL)
+- **FINAL**, GT7, 2027-01-01 04:30 UTC. claude/prod-people-p4-join c21eafd45. **Taken by GT7, 02:11 UTC: test_talk_menu, test_fallen_ruler_told, test_kin_greets, test_talk_face_hamlet, test_followups, test_n_evening, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+- **2 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 test_followups and test_every_script_loads: superseded by 0101_032323_people-last-p4; what began after 03:30 UTC ran on its commit 19d5eee48, as the table says.
 **test_fallen_ruler_told FR04 on c21eafd45 is new:** green on plain fab4e31a8 (181 s). "While there is news the question stands there" answers [4, 1]: four pieces of news, the question seen once.
@@ -21,6 +21,9 @@ What was not begun at 04:07 UTC and is asked for in 0101_040223_people-final3-p4
     - CHECK FAIL KG01 seed 11 market_craft: somebody comes on the first evening [-1.0, 18.5, "", { "v": 1, "sid": "216172782113783817", "kind": "debt_owed", "pid": "0", "key": "marta_quillfeather", "caller": "Marta Quillfeather", "role": "", "world": "", "op": -15, "state": "due", "step": 0, "start": 1996, "day": 1996, "quiet": 2875170, "own": true, "sum": 120 }]
     - CHECK FAIL KG01 seed 11 culture_kin: somebody comes on the first evening [-1.0, 18.5166666666667, "", { "v": 1, "sid": "216172782113783817", "kind": "kin", "pid": "0", "key": "wendel_marsh", "caller": "Wendel Marsh", "role": "", "world": "", "op": 45, "state": "due", "step": 0, "start": 1996, "day": 1996, "quiet": 2875170, "own": true, "sum": 0 }]
     - TEST kin_greets_1 FAIL (6 checks, 3 failed)
+    - base fab4e31a8: still to run
+- `test_n_evening` rc 1, 141 s, 0 SCRIPT ERROR, peak 4062 MB, 1 beside at start
+    - [FAIL] ER4 every line fills its names -- no words for the quarter burners
     - base fab4e31a8: still to run
 
 ## Green
