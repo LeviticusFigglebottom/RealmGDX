@@ -11,7 +11,7 @@ GT7 only runs tests and holds no game code. Every verdict is pushed as it comes;
 
 **(b) For the one next build**
 - **The deciding sha a3292b54d:** errands_by_screen, first_half and followups green (RES_0101_071721). talk_menu green on ba75789d9.
-- **test_life_regard is open in RG7 and RG8** (no guard asks the Warden for a shift). One sufficient cause is known, QUESTS' own rule that nobody asks him for anything while the first line is open; RG9 and RG10 are that rule alone. RG3 and RG12 are red without a cause known, RG3b is old. The clean test ends the line first (RES_0101_063127). I have corrected myself twice there: the page's last word counts.
+- **test_life_regard RG7 to RG10 are QUESTS' own rule, no fault** (nobody asks him for anything while the first line is open): proven on a3292b54da, RES_idle_0101_regard-RG7. The test wants one line. RG5 comes and goes; RG3 and RG12 are red without a cause known; RG3b is old.
 - **PEOPLE:** three of four people who have news could not be asked for it (FR04, bcfec17e2, RES_0101_040223); town_pride 0 of 8 in all three hamlets, on the plain base 1, 1 and 2.
 - **DUNGEONS 71e58950f:** howe_keeper, db_boss_duels, db_lord_halls green. **MOTION 001f0c4b2:** the pair for READY, ten of ten.
 - **INTERFACE:** the save's round trip is proven mended by one line in PlayerQuestLog.ensure_slot (RES_0101_002150; look that it is in); map_country, mouse_business and mouse_every_page green on the newest tips; the trade window green throughout.
@@ -540,3 +540,4 @@ GT7 only runs tests. It holds no game code: every finding is in `docs/cloud/gate
 - heartbeat 2027-01-01 09:29 UTC. 0101_092025_creatures-p4_gt7: 0 green, 0 red, 3 to go; 0101_091815_motion-arms4-p4_gt7: 5 green, 1 red, 3 to go; 0101_084918_slopes-rim29-p4_gt7: 0 green, 0 red, 1 to go; 0101_070230_slopes-seas13-p4_gt7: 0 green, 0 red, 1 to go; 1231_182351_mq-p4_gt7: 5 green, 2 red, 1 to go; 1231_174016_nature_gt7: 1 green, 0 red, 3 to go
 - heartbeat 2027-01-01 09:46 UTC. 0101_093500_interface-pe1-p4_gt7: 1 green, 0 red, 4 to go; 0101_093519_motion-arms5-p4_gt7: 4 green, 0 red, 3 to go; 0101_070230_slopes-seas13-p4_gt7: 0 green, 0 red, 1 to go; 1231_174016_nature_gt7: 1 green, 0 red, 3 to go
 - heartbeat 2027-01-01 10:02 UTC. 0101_095946_motion-arms6-p4_gt7: 0 green, 0 red, 2 to go; idle_0101_regard-RG7_gt7: 0 green, 0 red, 2 to go; 1231_174016_nature_gt7: 2 green, 1 red, 1 to go
+- 2027-01-01 10:10 UTC: **For the lead, Z and PEOPLE, settled by a clean run on a3292b54da: test_life_regard RG7 and RG8 are the first line's own rule and no fault.** With him a Warden first and that rule off only from there, both are green. This replaces my three earlier lines. One line mends the test: RES_idle_0101_regard-RG7_gt7.

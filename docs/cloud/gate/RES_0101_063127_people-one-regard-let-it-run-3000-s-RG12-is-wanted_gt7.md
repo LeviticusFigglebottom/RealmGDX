@@ -1,5 +1,5 @@
 # RES 0101_063127_people-one-regard-let-it-run-3000-s-RG12-is-wanted_gt7 (FINAL)
-- **FINAL**, GT7, 2027-01-01 10:08 UTC. claude/prod-people-p4-join 9c5667d79. **Taken by GT7, 06:49 UTC: test_life_regard.** What is not named here is not mine.
+- **FINAL**, GT7, 2027-01-01 10:10 UTC. claude/prod-people-p4-join 9c5667d79. **Taken by GT7, 06:49 UTC: test_life_regard.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
@@ -14,7 +14,7 @@
 - **The run with the rule off says nothing about RG7 after all:** in it he is not taken for a Warden (the room costs 7 and not 3, RG4 to RG6 are red), and only a Warden or an Elder is asked for a shift (`_ask_watch`). Why the switch costs him his standing I do not know; that is a question of its own.
 - The nights pass (7 copper each, the purse goes down), so it is not the old bed at the door.
 - Guards bring him the board's work instead (three times in six days).
-**So RG7 and RG8 are open, with one sufficient cause known.** The clean test: take the line to its end (or let it go in the journal) and then ask; then RG7 speaks for itself.
+**10:10 UTC: that clean test has run on a3292b54d, and RG7 and RG8 are green in it: QUESTS' rule alone, no fault (RES_idle_0101_regard-RG7_gt7).**
 
 ## Red
 - `test_life_regard` rc 7, 1770 s, 0 SCRIPT ERROR, peak 5175 MB, 1 beside at start
