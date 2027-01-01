@@ -1,4 +1,4 @@
-# Result 0101_idle_sk-after-nevergreen_gt5 (partial, 16:18 UTC, by GT5; 9 of 18)
+# Result 0101_idle_sk-after-nevergreen_gt5 (partial, 16:25 UTC, by GT5; 10 of 18)
 - taken by GT5, 2027-01-01 15:38 UTC
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -13,6 +13,7 @@
 | test_ease_after_bout | **red** (exit 1) | 309 | 5.0 | 0 | 1 |
 | test_guild_live | **red** (exit 1) | 447 | 5.4 | 0 | 1 |
 | test_ease_after_bout_again | PASS | 284 | 4.9 | 0 | 1 |
+| test_guild_live_what_the_card_says | **red** (exit 1) | 430 | 5.4 | 0 | 1 |
 
 Still to come: test_kin_greets_servant, test_life_lines, test_life_thief_country, test_n_country_family, test_n_country_family_e2e, test_n_hall_board, test_pack_whole_e2e, test_pleas_chronicle, test_pleas_left
 
@@ -45,6 +46,21 @@ EASE AFTER BOUT: 1 FAILED
 ```
 
 ### test_guild_live: failing lines
+```
+FAIL GU4 a real order from the hall's board, brought and paid  [{ "id": "t_wall", "good": "stone", "qty": 4, "until": 36203, "pay": 84, "taken": 1, "sid": 216172782113783841, "who": "Una Eyvling", "over": 1 }, 0 copper]
+GUILD: 1 FAILED
+```
+
+### test_guild_live_what_the_card_says: 5 lines
+```
+PASS GU2 nobody speaks of a member yet, the board is shut, dues are for members  [9 rows, board { "id": "service:buyer", "text": "See the orders on the hall\'s board", "enabled": false, "hint": "The board hangs with its face to the wall. It is for those on the roll." }, "Dues are for those on the roll. Join first."]
+    the board: The Hall of the Worshipful Company | Una Svartung |  | Una Eyvling has left word with the buyer: "The back wall has slumped and the wind walks in as it likes. A few good stones would stop it." 4 of Stone, within 6 days. It pays 84 coppers. | Wanted | 4 Stone for Una Eyvling |  |  | The full worth of it, however full the stalls are. A promise is remembered, kept or not. | No harm done: somebody els
+PROBE before give: ["The Hall of the Worshipful Company | Una Svartung |  | \"I will tell them,\" says the buyer, and makes a mark in the ledger.\n\nYou have promised Una Eyvling 4 of Stone within 6 days. You carry 3. | Wanted | 4 Stone for Una Eyvling |  |  | You carry 3 of 4 |  | ", ["service:buyer:give", "back"], { "rent_until": -1, "hens": 0, "goats": 0, "fed_day": -1, "eggs": 0, "milk": 0, "caught": 0, "dug": 0, "hunted": 0, "harvested": 0, "best_g": 0, "scraps": 0, "sold": {  }, "order_next": 36199, "order": { "id": "t_wall", "good": "stone", "qty": 4, "until": 36203, "pay": 84, "taken": 1, "sid": 216172782113783841, "who": "Una Eyvling", "over": 1 } }, 350]
+PROBE after give, clicked false: ["The Hall of the Worshipful Company | Una Svartung |  | \"I will tell them,\" says the buyer, and makes a mark in the ledger.\n\nYou have promised Una Eyvling 4 of Stone within 6 days. You carry 3. | Wanted | 4 Stone for Una Eyvling |  |  | You carry 3 of 4 |  | ", ["service:buyer:give", "back"], { "rent_until": -1, "hens": 0, "goats": 0, "fed_day": -1, "eggs": 0, "milk": 0, "caught": 0, "dug": 0, "hunted": 0, "harvested": 0, "best_g": 0, "scraps": 0, "sold": {  }, "order_next": 36199, "order": { "id": "t_wall", "good": "stone", "qty": 4, "until": 36203, "pay": 84, "taken": 1, "sid": 216172782113783841, "who": "Una Eyvling", "over": 1 } }, 350]
+FAIL GU4 a real order from the hall's board, brought and paid  [{ "id": "t_wall", "good": "stone", "qty": 4, "until": 36203, "pay": 84, "taken": 1, "sid": 216172782113783841, "who": "Una Eyvling", "over": 1 }, 0 copper]
+```
+
+### test_guild_live_what_the_card_says: failing lines
 ```
 FAIL GU4 a real order from the hall's board, brought and paid  [{ "id": "t_wall", "good": "stone", "qty": 4, "until": 36203, "pay": 84, "taken": 1, "sid": 216172782113783841, "who": "Una Eyvling", "over": 1 }, 0 copper]
 GUILD: 1 FAILED
