@@ -75,11 +75,17 @@ func _sleeps(id: String, at: String) -> void:
 	if not ids.has("sleep") or not may:
 		await p.close_all()
 		return
+	var woke := [-1]                          # the minute of the first frame of the morning (read later, a busy box had gone on by four)
+	var see := func() -> void:
+		if woke[0] < 0 and _clock() >= 7 * 60 and _clock() < 12 * 60:
+			woke[0] = _clock()
+	process_frame.connect(see)
 	await _row("sleep")
-	await _until("the morning", func() -> bool: return _clock() >= 7 * 60 and _clock() < 12 * 60, 60.0)
+	await _until("the morning", func() -> bool: return woke[0] >= 0, 60.0)
+	process_frame.disconnect(see)
 	await p.frames(60)
 	var d := ValleyOrientation.visible_minute(p.v) / 1440 - day
-	_ok(id, absi(_clock() - 7 * 60) <= 3 and d == (1 if at.get_slice(":", 0).to_int() >= 7 else 0), "he wakes at seven, one night later", [_said_clock(), d])
+	_ok(id, woke[0] in [7 * 60, 7 * 60 + 1] and d == (1 if at.get_slice(":", 0).to_int() >= 7 else 0), "he wakes at seven, one night later", [woke[0], _said_clock(), d])
 	_ok(id, _well(), "mended", [p.v.player_actor.vitals.hp, p.v.player_actor.vitals.max_hp])
 	_ok(id, ValleyHomes.of(p.v.session).purse_of(0) == purse - rate, "and it has cost him one night's price", [purse, ValleyHomes.of(p.v.session).purse_of(0), rate])
 	var bed := FlagonHall.of(p.v).bedside()
@@ -115,9 +121,15 @@ func _go() -> void:
 		await _put_on(16 * 60)
 	var ids := await _ask()
 	_ok("NH1", ids.has("wait_hour") and ids.has("wait_dusk") and not (ids.has("sleep") and _may_sleep()), "by day he may wait, and no bed is let", [_said_clock(), ids])
+	var dusk := [-1]
+	var sees := func() -> void:
+		if dusk[0] < 0 and _clock() >= 17 * 60 + 30:
+			dusk[0] = _clock()
+	process_frame.connect(sees)
 	await _row("wait_dusk")
-	await p.frames(60)
-	_ok("NH1", absi(_clock() - 18 * 60) <= 3, "the common room until dusk", _said_clock())
+	await _until("dusk", func() -> bool: return dusk[0] >= 0, 30.0)
+	process_frame.disconnect(sees)
+	_ok("NH1", dusk[0] in [18 * 60, 18 * 60 + 1], "the common room until dusk", [dusk[0], _said_clock()])
 	await p.close_all()
 	await _put_on(19 * 60)
 	await _sleeps("NH2", "19:00")

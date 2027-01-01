@@ -223,7 +223,7 @@ func _lay() -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or _age < DEAF_S or not event.is_pressed() or event.is_echo():
 		return
-	var gone := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+	var gone := InputBinder.pointer_press(event) == &"left"
 	for a: StringName in CLOSE_ACTIONS:
 		gone = gone or (InputMap.has_action(a) and event.is_action_pressed(a))
 	if gone:

@@ -7,9 +7,13 @@ extends SceneTree
 ##   FN3  Marta next day, before and after a load: not as to a new face, and she speaks of the night; the second talk is her own
 ##   FN4  a night slept elsewhere is no welcome: he has not been under her roof, and she greets a stranger
 ##   FN5  planted: the call as it was (the night alone) does not pass FN1; the words of a stranger are told apart
+## FN1 to FN5 are about the door that asked for a bed itself: an older journey still has it. A new one has the hall behind the door:
+##   FN6  he greets Marta, asks for the bed at the bar's end and sleeps: in the morning the night counts as it does in FN1
+##   FN7  the same after F5 and F9; and Marta, whom he greeted, does not take him for a new face before or after the load
 ##   godot --headless --path game --script res://tests/prod_quest/test_flagon_night_counts.gd
 
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const LJ := preload("res://tests/life/life_journey.gd")
 const LineT := preload("res://quests/orientation/orientation_line.gd")
 var _passed := 0
 var _failed := 0
@@ -90,6 +94,7 @@ func _new_journey(tag: String) -> bool:
 	v = la.active_world as LivingValley
 	if v == null or v.session == null:
 		return false
+	LJ._read_on(self, la)               # (he reads the cards that only tell him something: they stood over F5 and the next key)
 	await _frames(30)
 	var o := ValleyOrientation.of(v)
 	if o.line().offer_pending(0):
@@ -102,8 +107,15 @@ func _new_journey(tag: String) -> bool:
 	return _line().current_step_id(0) == "flagon"
 
 
+## The words she has for one she does not know.
+func _as_a_stranger(t: String) -> bool:
+	return ["know that face.", "know your face well enough", "new face", "stranger", "walked in out of the dusk", "Don't know you", "took you for somebody else"].any(
+		func(w: String) -> bool: return t.contains(w))
+
+
 func _run() -> void:
 	await _frames(2)
+	FD.as_before()
 	if not await _new_journey("fn"):
 		_ok("FN0", false, "New Journey, the card at the first step")
 		quit(1)
@@ -132,29 +144,43 @@ func _run() -> void:
 	_ok("FN1", said.to_lower().contains("rest at the tavern") and asked and pressed and v.session.surfaces.coin_of(0) < coin0 and bool(m[0]),
 		"a night taken at the door: in the morning it is Marta who wants something", [said, asked, pressed, m])
 	# ---- FN2 the load
+	for _i in 300:
+		if not ValleyOrientation.is_asking(v):
+			break
+		await process_frame
 	await _key(KEY_F5)
 	await _key(KEY_F9)
 	await _frames(60)
 	var m2 := _in_the_morning()
 	var path := v.quick_save_path()
+	_ok("FN2", FileAccess.file_exists(path), "F5 in the morning has written the journey")
 	# ---- FN3 her words
 	var first := await _marta_says()
 	var second := await _marta_says()
 	var third := await _marta_says()
 	var guest: Array = (LineT.data()["marta_first_words"]["guest"] as Dictionary).values()
-	var stranger := func(t: String) -> bool:
-		return t.contains("know that face.") or t.contains("know your face well enough") or t.contains("new face") or t.contains("stranger") or t.contains("walked in out of the dusk") or t.contains("Don't know you")
 	await _key(KEY_F5)
 	await _key(KEY_F9)
 	await _frames(60)
 	var again := await _marta_says()
-	_ok("FN3", first[0] in guest and not (second[0] in guest) and not bool(stranger.call(second[0])) and again[0].begins_with("There you are again") and not third.is_empty(),
-		"she speaks of the night, once, and knows him after a load", [first, second[0], again[0]])
+	# Since 31 December Wilkin's matter is her first word to whoever has slept there; the words for a guest stand behind it.
+	var watching := "\n".join(PackedStringArray(_strings(DataPacks.load_json("quests/talks/wilkin_marta_watching.json"))))
+	_ok("FN3", (first[0] in guest or watching.contains(first[0])) and not (second[0] in guest) and [first[0], second[0], again[0]].all(func(w: String) -> bool: return not _as_a_stranger(w)) and first[0] != second[0] and not third.is_empty(),
+		"she speaks of the night or of what she watches her door for, once, and knows him after a load", [first, second, third, again])
 	la.return_to_menu()
 	await _frames(6)
-	la.load_world_from_save(path)
+	print("  Continue: %s" % str(la.load_world_from_save(path)).left(200))
 	await _frames(90)
-	v = la.active_world as LivingValley
+	for _i in 3600:                     # the new hall's valley takes longer to stand than the old one's did
+		v = la.active_world as LivingValley
+		if v != null and v.session != null:
+			break
+		await process_frame
+	if v == null or v.session == null:
+		_ok("FN2", false, "Continue brings the valley back")
+		quit(1)
+		return
+	await _frames(60)
 	var m3 := _in_the_morning()
 	_ok("FN2", bool(m2[0]) and bool(m3[0]), "the same after F9 and after Continue", [m2, m3])
 	la.queue_free()
@@ -178,8 +204,54 @@ func _run() -> void:
 		_ok("FN4", int(v.session.surfaces.player_state(0).get("rest_count", 0)) == before + 1 and _line().fact(0, "watch") == 0 and _line().current_step_id(0) in ["flagon", "ask"]
 			and not (hers[0] in guest), "a bed elsewhere is a night, not hers",
 			[int(v.session.surfaces.player_state(0).get("rest_count", 0)) - before, _line().current_step_id(0), _line().facts(0), hers[0]])
-		_ok("FN5", not bool(_in_the_morning()[0]) and bool(stranger.call(hers[0])), "planted: the night alone does not pass FN1, and a stranger's words are told apart", hers[0])
+		_ok("FN5", not bool(_in_the_morning()[0]) and _as_a_stranger(hers[0]), "planted: the night alone does not pass FN1, and a stranger's words are told apart", hers[0])
 	la.queue_free()
-	await _frames(4)
+	await _frames(6)
+	await _by_the_hall()
 	print("FLAGON NIGHT COUNTS: %s (%d checks, %d failed)" % ["PASS" if _failed == 0 else "FAIL", _passed + _failed, _failed])
 	quit(1 if _failed > 0 else 0)
+
+
+func _by_the_hall() -> void:
+	FD.rooms = RoomsSwitch.NEW_JOURNEYS
+	FD.one_verb = true
+	if not await _new_journey("fh"):
+		_ok("FN6", false, "a third journey")
+		return
+	var own := FlagonDoor.of(v).own_hall()
+	var stands: bool = await LJ.stand_for_rest(self, v, 3)
+	var said := v.hud.prompt_text()
+	var before := _in_the_morning()
+	var coin0 := v.session.surfaces.coin_of(0)
+	await LJ.press(self, v, &"interact")
+	await _frames(6)
+	if _press_card("wait_dusk"):
+		await _frames(30)
+		await LJ.stand_for_rest(self, v, 3)
+		await LJ.press(self, v, &"interact")
+		await _frames(6)
+	var pressed := _press_card("sleep")
+	await _frames(60)
+	var m := _in_the_morning()
+	_ok("FN6", own and stands and pressed and v.session.surfaces.coin_of(0) < coin0 and not bool(before[0]) and bool(m[0]),
+		"the bed at the bar counts for the first evening, and did not before he slept", [own, said, pressed, before, m])
+	var first := await _marta_says()
+	await _key(KEY_F5)
+	await _key(KEY_F9)
+	await _frames(60)
+	var m2 := _in_the_morning()
+	var again := await _marta_says()
+	_ok("FN7", bool(m2[0]) and not first.is_empty() and not again.is_empty() and not _as_a_stranger(first[0]) and not _as_a_stranger(again[0]),
+		"the same after F9, and she knows him before and after it", [m2, first, again])
+	la.queue_free()
+	await _frames(4)
+
+
+## Every sentence in a file of a talk.
+func _strings(d: Variant) -> Array:
+	if d is String:
+		return [d]
+	var out: Array = []
+	for x: Variant in (d.values() if d is Dictionary else (d if d is Array else [])):
+		out.append_array(_strings(x))
+	return out
