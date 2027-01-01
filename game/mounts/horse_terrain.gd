@@ -258,27 +258,6 @@ func foot_y(x: float, z: float, swim_draft_m: float) -> float:
 	return maxf(g3, w3 - swim_draft_m) if is_finite(w3) else g3
 
 
-## Where a beast stands that is `half` metres long before and behind her middle: (the height under her middle, her pitch in rad, up is +),
-## of the ground all along under her. A road climbs in steps of a quarter of a metre: asked under her middle alone each of them threw
-## her and her rider up in a twentieth of a second. `h`: (x, z) -> height.
-const UNDER := 6
-const UNDER_MOST := 0.6            # m from the ground under her middle: a hole or a wall's top under one end is not where she stands
-
-
-static func stance(h: Callable, x: float, z: float, yaw: float, half: float) -> Vector2:
-	var mid := float(h.call(x, z))
-	var sum := 0.0
-	var turn := 0.0
-	var long := 0.0
-	for i in UNDER:
-		var s := half * (2.0 * float(i) / float(UNDER - 1) - 1.0)
-		var g := clampf(float(h.call(x + sin(yaw) * s, z + cos(yaw) * s)), mid - UNDER_MOST, mid + UNDER_MOST)
-		sum += g
-		turn += g * s
-		long += s * s
-	return Vector2(sum / float(UNDER), atan(turn / long))
-
-
 ## How the water runs at `p` (m/s, flat); ZERO where it stands.
 func current(p: Vector3) -> Vector3:
 	if _valley != null and is_instance_valid(_valley):

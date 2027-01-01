@@ -3729,8 +3729,6 @@ func _sync_crowds(dt: float) -> void:
 			rec["reel_all"] = 0.0
 		var mends := crowd.has_clip("reassemble")       # bones: they lie as a heap, fall apart, and stand again
 		var shown := LordShow.event(shows, rec, sim_time) if lord else []
-		if shown.is_empty() and rec.has("show"):
-			LordShow.nobody_draws(shows, String(rec.figure), String((rec.show as Dictionary).get("clip", "")))
 		if not shown.is_empty():
 			clip = String(shown[0])
 			phase = float(shown[1])
@@ -3821,28 +3819,19 @@ func _sync_crowds(dt: float) -> void:
 		# lands, and carried on past him.
 		var sgn := {&"right": -1.0, &"left": 1.0}.get(StringName(String(rec.get("side", ""))), 0.0) as float
 		var turn := 0.0
-		var read := LordShow.read_of(rec, lord) if shown.is_empty() and clip in ["rear", "strike"] else ""
-		if read != "":
-			sgn = -1.0 if read == "sweep" else 0.0           # (the low clips of all of them draw back to their right)
 		if sgn != 0.0 and clip == "rear":
 			turn = smoothstep(0.0, LordShow.turned_by(_cur_windup(rec) - OccupantBody.STRIKE_S), phase)
 		elif sgn != 0.0 and clip == "strike":
 			turn = 1.0 - phase / STRIKE_LANDS if phase < STRIKE_LANDS else -0.7 * (phase - STRIKE_LANDS) / (1.0 - STRIKE_LANDS)
-		if read != "" and dt > 0.0 and clip == "rear":      # a false stroke turns him in the middle of it: he swings round, he does not jump
-			turn = move_toward(float(rec.get("turned", 0.0)), turn, dt * 8.0)
 		rec["turned"] = turn if clip in ["rear", "strike"] else lerpf(float(rec.get("turned", 0.0)), 0.0, 1.0 - exp(-dt * 7.0))
 		if absf(float(rec.turned)) > 0.001:
 			var way := sgn if sgn != 0.0 else signf(float(rec.turned))
-			basis = basis * Basis(Vector3.UP, SIDE_TURN * way * float(rec.turned))
-			if read == "":                                     # (tipped over, a beast's forelegs went into the floor)
-				basis = basis * Basis(Vector3.BACK, SIDE_TIP * -way * float(rec.turned))
+			basis = basis * Basis(Vector3.UP, SIDE_TURN * way * float(rec.turned)) * Basis(Vector3.BACK, SIDE_TIP * -way * float(rec.turned))
 		basis = basis * _on_slope(rec, at, clip, dt)
 		if lurking:
 			at.y += LURK_UP_M
 			basis = basis * Basis(Vector3.FORWARD, PI)      # clinging to the ceiling, belly up, until it drops
-		if read != "":
-			clip = LordShow.told(read, clip, String(rec.figure), shows, crowd.has_clip("rear2"), bool(_crowd_2h.get(key, false)) and crowd.has_clip("rear_2h"))
-		elif bool(_crowd_2h.get(key, false)) and clip in ["rear", "strike"] and crowd.has_clip(clip + "_2h"):
+		if bool(_crowd_2h.get(key, false)) and clip in ["rear", "strike"] and crowd.has_clip(clip + "_2h"):
 			clip += "_2h"
 		var held := LordShow.carrying(shows, rec, clip) if lord and shown.is_empty() else ""
 		if held != "":
@@ -3858,7 +3847,7 @@ func _sync_crowds(dt: float) -> void:
 			clip = String(off[0])
 			phase = float(off[1])
 			rec["stump"] = bool(off[2])
-		elif kit and read == "" and int(rec.swing_n) % 2 == 0 and clip in ["rear", "strike"] and crowd.has_clip(clip + "2"):
+		elif kit and int(rec.swing_n) % 2 == 0 and clip in ["rear", "strike"] and crowd.has_clip(clip + "2"):
 			clip += "2"
 		if bool(rec.alive) and float(rec.hold_t) > OccupantBody.STRIKE_S:
 			phase = LordShow.wound(clip, phase, _cur_windup(rec) - OccupantBody.STRIKE_S)
@@ -3869,9 +3858,6 @@ func _sync_crowds(dt: float) -> void:
 		at += Vector3(sin(float(rec.drawn_yaw)), 0.0, cos(float(rec.drawn_yaw))) * float(rec.lunged)
 		rec["drawn"] = world_base + at
 		rec["clip"] = clip
-		if read != "" or rec.has("told_by"):
-			rec["told_by"] = read
-			rec["told_at"] = basis
 		crowd.advance(play, clip, dt, paces, (0.05 if clip == "strike" else 0.1) if not rec.has("rises") else float((rec.rises as Dictionary).s) * 0.9)
 		if phase >= 0.0:
 			play.phase = phase
@@ -3946,11 +3932,6 @@ func _as_person(rec: Dictionary, sid: String, xf: Transform3D, clip: String, pha
 			m = minf(m, actor.global_position.distance_to(me))
 	if not who.near(m):
 		return false
-	clip = LordShow.told_by_person(String(rec.get("told_by", "")), clip)
-	var act := PersonFoe.act_of(rec, sim_time, _cur_windup(rec))
-	if not act.is_empty():
-		clip = act[0]
-		phase = act[1]
 	who.set_layers((_crowds[sid] as CreatureCrowd).layers)
 	who.show(xf, clip, phase, STRIKE_LANDS, dt, float(rec.get("gait_mps", 0.0)), int(rec.swing_n), Vector3.ZERO, m)
 	return true

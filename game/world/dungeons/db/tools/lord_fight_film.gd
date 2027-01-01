@@ -5,14 +5,11 @@ extends "res://tools/visual_audit/dungeon_kind_frames.gd"
 ## He is kept alive; and a lord who has not come to his next phase after `phase` seconds (20) is brought to it, so that all of it is seen.
 ## world: the troll in the place that is his in the new world of that seed (LordHalls), in place of the test's lair.
 ## roost: the dragon in the roost the planner makes, with its own great body, in place of the test's hall (which is low: a small drake).
-## Any other name is a boss of bosses.json without a hall of his own (kinds=gaoler,day_keeper [body=<species>]): his strokes, each early and
-## late in its wind-up.
 ## cpu: on a machine without a graphics card nothing is drawn between the pictures (needs --fixed-fps; to be taken out if the game gets
 ## GPU particles). side: each moment a second time, from the side (without the words on the screen).
 
 const Halls := preload("res://world/dungeons/db/tests/test_db_lord_event.gd")
 const Roosts := preload("res://world/dungeons/db/tests/test_db_lord_roost.gd")
-const Duels := preload("res://world/dungeons/db/tests/test_db_boss_duels.gd")
 const Sluices := preload("res://world/dungeons/db/tests/test_db_lord_sluice.gd")
 
 ## The moment -> how long after it began the picture is taken (seconds). A clip's name (LordEvent.clip_of) or a word of _now.
@@ -21,8 +18,6 @@ const MOMENTS := {
 	"dragon": {"glide": 1.0, "land": 1.0, "offer": 1.5, "tell_bite": 0.6, "tell_tail": 0.7, "breath_in": 1.5, "breath_out": 1.0, "open": 0.8, "pass": 0.5, "fire_lies": 1.0, "lie_down": 5.0},
 	"queen": {"sits": 0.5, "gets_up": 0.9, "tell_cutlass": 0.5, "tell_chain": 0.6, "water_1": 4.0, "water_2": 9.0, "swings_over": 0.55, "hangs": 1.5, "sinks": 1.5},
 }
-
-const STROKES := {"tell_heavy": 0.35, "late_heavy": 0.9, "tell_sweep": 0.35, "late_sweep": 0.9, "tell_plain": 0.35, "turned": 0.3}
 
 
 func _run() -> void:
@@ -44,17 +39,7 @@ func _kind(kind: String) -> void:
 	var sd := _lv.world.site_dungeons
 	var sid := _sid()
 	var tier := int(_args.get("tier", "3" if kind == "dragon" else "2"))
-	var plan: Dictionary = {}
-	if MOMENTS.has(kind):
-		plan = {"troll": Halls.troll_place, "dragon": Roosts.roost_place, "queen": Sluices.sluice_place}[kind].call(sid, {"troll": 4131, "dragon": 5200, "queen": 6100}[kind], tier)
-	else:
-		for def: Dictionary in DbBossBook.data().get("bosses", []):
-			if String(def.id) == kind:
-				plan = Duels.plan_for(def, tier, DungeonRoster.resolve_knobs({}))
-		if not plan.is_empty():
-			plan.site_id = sid
-			if _args.has("body"):
-				DbBossBook.boss_pack(plan)["species"] = String(_args.body)
+	var plan: Dictionary = {"troll": Halls.troll_place, "dragon": Roosts.roost_place, "queen": Sluices.sluice_place}[kind].call(sid, {"troll": 4131, "dragon": 5200, "queen": 6100}[kind], tier)
 	if kind == "dragon" and _args.has("roost"):
 		plan = _in_its_roost(sid, tier)
 	if kind == "troll" and _args.has("world"):
@@ -73,7 +58,7 @@ func _kind(kind: String) -> void:
 		print("LORD FILM: the level does not stand: ", kind)
 		return
 	var bl := sd.state(SLOT).get("boss") as DbBossLive
-	if bl == null or (bl.event == null and MOMENTS.has(kind)):
+	if bl == null or bl.event == null:
 		print("LORD FILM: no event: ", kind)
 		return
 	var a := _lv.player_actor
@@ -95,7 +80,7 @@ func _kind(kind: String) -> void:
 	_lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", "heater_shield")
 	_lv.call("action_select_weapon_slot", 1)
 	await _frames(20)
-	var want: Dictionary = (MOMENTS.get(kind, STROKES) as Dictionary).duplicate()
+	var want: Dictionary = (MOMENTS[kind] as Dictionary).duplicate()
 	var began := {}
 	var heard := {}
 	bl.cue.connect(func(k: String, _s: String, _v: String) -> void: heard[k] = true)
@@ -113,7 +98,7 @@ func _kind(kind: String) -> void:
 		if bl.fight != null and bl.fight.phase != phase:
 			phase = bl.fight.phase
 			phase_at = t
-		if bl.engaged and not bl.finished and (bl.event == null or bl.event.arriving == "") and not rec.is_empty() and t - phase_at > float(_args.get("phase", "20")):
+		if bl.engaged and not bl.finished and bl.event.arriving == "" and not rec.is_empty() and t - phase_at > float(_args.get("phase", "20")):
 			phase_at = t
 			var rows := bl.fight.phases()
 			var ai: MonsterAI = rec.ai
@@ -146,7 +131,7 @@ func _kind(kind: String) -> void:
 						_lv.hud.visible = true
 	for k: StringName in _KEYS:
 		Input.action_release(k)
-	print("LORD FILM: %s, %d pictures in %.0f s; not seen: %s; pieces %s" % [kind, n, t, want.keys(), bl.event.pieces.state if bl.event != null else {}])
+	print("LORD FILM: %s, %d pictures in %.0f s; not seen: %s; pieces %s" % [kind, n, t, want.keys(), bl.event.pieces.state])
 
 
 ## The dragon in the roost the planner makes (style roost, as lord_frames.gd takes it), its stones set in it: high enough for its own body.
@@ -174,10 +159,8 @@ func _now(bl: DbBossLive, rec: Dictionary, heard: Dictionary, m: String) -> bool
 		return bl.event.pieces.specs.has("lord")
 	if rec.is_empty():
 		return false
-	if m == "turned":                          # a false stroke, from the moment it turns
-		return bl.turned_n > 0 and float(rec.hold_t) > 0.0
-	if m.begins_with("tell_") or m.begins_with("late_"):
-		return float(rec.hold_t) > 0.0 and String(rec.get("tell", "")) == ("" if m == "tell_plain" else m.get_slice("_", 1)) and (bl.event == null or bl.event.arriving == "")
+	if m.begins_with("tell_"):
+		return float(rec.hold_t) > 0.0 and String(rec.get("tell", "")) == m.trim_prefix("tell_") and bl.event.arriving == ""
 	match m:
 		"cracked":
 			return heard.has("piece_cracked")
@@ -212,7 +195,7 @@ func _plays(bl: DbBossLive, rec: Dictionary, a: RigActor, pc: PlayerController, 
 	var near := float(rec.radius) + 1.3
 	if to.length() < near:
 		go = Vector3.ZERO
-	var hide := bl.event.cover(bl.best.world_to_cell(a.global_position)) if bl.event != null else Vector3.INF
+	var hide := bl.event.cover(bl.best.world_to_cell(a.global_position))
 	var asks := bl.event is LordRoost and (bl.event as LordRoost).mode == "offer"
 	if hide.is_finite():
 		go = (bl.best.cell_to_world(hide) - a.global_position) * Vector3(1, 0, 1)

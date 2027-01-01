@@ -189,8 +189,6 @@ var input_enabled := true:
 		input_enabled = on
 		if not on:
 			_tapped.clear()
-			if actor != null and is_instance_valid(actor):
-				actor.forget_roll(&"page")
 			_swing_t = _swing_s          # a page is open (the tree may stand still from this frame on): no turn is left over
 var muted_actions: Dictionary = {}    # lane DG: actions another pair of hands has now (ValleyWorks while the tools are out): not read here
 var camera_override := false      # tools place the camera themselves
@@ -1962,17 +1960,15 @@ func _room_cap(feet: Vector3, from: Vector3, want: Vector3) -> float:
 	return INF
 
 
-## In the water the head goes up and down with every stroke, in the saddle with her every step; the eye follows it slowly, so the
-## horizon stays calm.
-const RIDE_EYE := 0.9
+## In the water the head goes up and down with every stroke; the eye follows it slowly, so the horizon stays calm.
 var _wet_eye := INF
 var _swim_cam := 0.0
 func _calm_eye(h: float, dt: float) -> float:
-	var w := maxf(actor.anim.swim_w, actor.anim.ride_w * RIDE_EYE if actor.is_riding() else 0.0)
+	var w := actor.anim.swim_w
 	if w < 0.01 or _wet_eye == INF:
 		_wet_eye = h
 		return h
-	_wet_eye = lerpf(_wet_eye, h, 1.0 - exp(-(1.5 if motion_reduction else 2.5 if actor.is_riding() else 4.0) * dt))
+	_wet_eye = lerpf(_wet_eye, h, 1.0 - exp(-(1.5 if motion_reduction else 4.0) * dt))
 	return lerpf(h, _wet_eye, w)
 
 
@@ -1999,8 +1995,7 @@ func update_camera(dt: float = -1.0) -> void:
 		var cb_fp := Basis.from_euler(Vector3(cam_pitch, cam_yaw, cam_roll_rad))
 		var head: Node3D = actor.rig.bones[&"head"]
 		var eye := drawn * head.global_transform * FP_EYE
-		var calm := body.origin.y - actor.borne_bob
-		eye.y = _calm_eye(eye.y - calm, eff_dt) + calm
+		eye.y = _calm_eye(eye.y - body.origin.y, eff_dt) + body.origin.y
 		if eye_over_belt and not actor.is_down() and not actor.is_swimming:
 			# Thrown back by a blow, his head was so far behind his hips that he saw his own belt cut off at the waist.
 			var ahead := Vector3(-sin(cam_yaw), 0.0, -cos(cam_yaw))
@@ -2124,7 +2119,7 @@ func update_camera(dt: float = -1.0) -> void:
 	var cb := Basis.from_euler(Vector3(maxf(cam_pitch - SWIM_CAM_DOWN * wet, minf(cam_pitch, TP_PITCH_MIN)), cam_yaw + _int_walk_off + _fight_turn, 0.0))
 
 	# 3. Pivot: follows the head, tighter side to side than up and down (steps and landings do not bob).
-	var target_base := body.origin + Vector3(0.0, _tp_pivot_h_cur - actor.borne_bob + actor.step_smooth + landing_dip_offset * 0.65, 0.0)
+	var target_base := body.origin + Vector3(0.0, _tp_pivot_h_cur + actor.step_smooth + landing_dip_offset * 0.65, 0.0)
 	if snap or target_base.distance_to(_tp_pivot_pos) > 2.5:
 		_tp_pivot_jumped = _tp_pivot_init and not snap      # (a teleport: what held the last place's view lets go)
 		_tp_pivot_pos = target_base

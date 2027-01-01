@@ -52,59 +52,6 @@ static func stroke(spec: Dictionary, tell: String, turns_s: float, clip: String,
 	return [clip, phase]
 
 
-## A boss in a borrowed body (bosses.json without one of his own) has two blows drawn and had them by turns, whatever he meant: PARRY
-## and NO PARRY looked the same. Now the clip follows the stroke. What may be parried comes from above, the higher of his two clips,
-## what may not is the lower one, his body turned
-## away to the side it comes from. So is the side cut of one of the people (PersonFoe), and over the head what may be parried.
-static var planted_turns := false        # (test: by turns, as it was)
-static var _high := {}                   # figure -> which of "rear", "rear2" goes higher
-
-## "heavy" PARRY, "sweep" NO PARRY, "gaze", "plain"; "" for who is no boss of a hall, or has a body made for it.
-static func read_of(rec: Dictionary, lord: bool) -> String:
-	if lord or planted_turns or not rec.has("tell"):
-		return ""
-	if String(rec.tell) == "gaze":
-		return "gaze"
-	if bool(rec.get("guard_break_blow", false)):
-		return "sweep"
-	return "heavy" if String(rec.tell) in ["heavy", "overhead"] else "plain"
-
-
-## The clip for `clip` "rear" or "strike". `two`: whether the body has a second blow; `both_hands`: its weapon is held in both.
-static func told(read: String, clip: String, figure: String, spec: Dictionary, two: bool, both_hands: bool) -> String:
-	if read == "gaze" and (spec.get("clips", {}) as Dictionary).has("notice"):
-		return "notice"
-	if not two:
-		return clip
-	var up := high_of(figure, spec)
-	if read == "sweep":
-		return clip + ("" if up == "rear2" else "2")
-	return clip + ("_2h" if both_hands else ("2" if up == "rear2" else ""))
-
-
-static func high_of(figure: String, spec: Dictionary) -> String:
-	if not _high.has(figure):
-		var m := CreatureMotion.new(spec)
-		var tops: Array[float] = []
-		for c: String in ["rear", "rear2"]:
-			m.begin()
-			m.add(m.clips[c], 1.0)
-			m.solve()
-			var top := 0.0
-			for x: Transform3D in m.xf:
-				top = maxf(top, (x * Vector3.ZERO).y)
-			tops.append(top)
-		_high[figure] = "rear2" if tops[1] > tops[0] else "rear"
-	return _high[figure]
-
-
-## The same for one of the people near by (PersonFoe): his second clip is over the head, his first comes from a side.
-static func told_by_person(read: String, clip: String) -> String:
-	if read == "" or not (clip.begins_with("rear") or clip.begins_with("strike")):
-		return clip
-	return clip.get_slice("_", 0).trim_suffix("2") + ("" if read == "sweep" else "2")
-
-
 ## A quick blow is told by the body alone: no word on the screen can be read in that time. So where the wind-up is short the body goes
 ## up at once, the whole way, and stands there, clear, CLEAR_S before it strikes; the blow falls when it always did. As far as there is
 ## time: it is never up in less than QUICKEST_S, or it would jump. A longer wind-up is played as it was made. `wind_s`: the wind-up
@@ -195,20 +142,6 @@ static func maimed(spec: Dictionary, rec: Dictionary, clip: String, phase: float
 static func face(spec: Dictionary, now: int, n: int) -> int:
 	var i := (spec.get("coats", {}) as Dictionary).keys().find(["", "second", "third"][clampi(n, 0, 2)])
 	return i if n > 0 and i >= 0 else now
-
-
-## A hall had `figure` show a clip that neither his body's file nor the people's acts have: he stands there in his common pose. Said once
-## for each, so that it is not lost in silence again (the smugglers' queen had none of her acts for weeks).
-static var undrawn := {}                 # "figure: clip" -> true
-
-static func nobody_draws(spec: Dictionary, figure: String, clip: String) -> bool:
-	if clip == "" or (is_lord(spec) and (spec.get("clips", {}) as Dictionary).has(clip)) or PersonActs.has(clip) and PersonFoe.rows().has(figure):
-		return false
-	var k := "%s: %s" % [figure, clip]
-	if not undrawn.has(k):
-		undrawn[k] = true
-		push_warning("LordShow: nobody draws " + k)
-	return true
 
 
 ## What the hall makes of him besides his blows: `show` {clip, from, s} in his record is played before everything, once over `s`

@@ -300,35 +300,19 @@ func set_block(on: bool) -> void:
 		_enter(State.IDLE)
 
 
-## How long the dodge under way takes: a roll in plate is longer than one in a shirt (RigActor.dodge tells it).
-var dodge_s := 0.0
-
-
-func dodge_time() -> float:
-	return dodge_s if dodge_s > 0.0 else float(style.clip(&"dodge").get("length", 0.42))
-
-
-func may_dodge() -> bool:
-	return dodge_cd <= 0.0 and (state in [State.IDLE, State.BLOCK] or (state in [State.WINDUP, State.RECOVER] and can_cancel(&"dodge")))
-
-
-## A blow that waits for its turn is not struck any more.
-func drop_queued() -> void:
-	_queued = []
-
-
-func dodge(takes := 0.0) -> bool:
-	if may_dodge():
+func dodge() -> bool:
+	if dodge_cd > 0.0:
+		return false
+	if state in [State.IDLE, State.BLOCK] or (state in [State.WINDUP, State.RECOVER] and can_cancel(&"dodge")):
 		_queued = []
 		charging = false
 		heavy = false
 		clip = &"dodge"
 		clip_t = 0.0
-		dodge_s = takes
 		_enter(State.DODGE)
 		if not tuning.is_empty():
 			# The cooldown runs from the end of the dodge (profiles.json shared.dodge_cooldown_f).
-			dodge_cd = dodge_time() + float(tuning_shared.get("dodge_cooldown_f", 15)) * FRAME
+			dodge_cd = float(style.clip(&"dodge").get("length", 0.42)) + float(tuning_shared.get("dodge_cooldown_f", 15)) * FRAME
 		return true
 	return false
 
@@ -506,7 +490,7 @@ func tick(dt: float) -> void:
 						_enter(State.IDLE)
 		State.SHOVE, State.DODGE:
 			clip_t += dt
-			if clip_t >= (dodge_time() if state == State.DODGE else float(style.clip(clip).length)):
+			if clip_t >= float(style.clip(clip).length):
 				_end_clip()
 				_enter(State.IDLE)
 		State.STAGGER:

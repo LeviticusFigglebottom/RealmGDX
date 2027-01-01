@@ -975,11 +975,11 @@ func _cloak_step(dt: float) -> void:
 		return
 	_hip_p = Vector3.INF
 	var now := _cloak_dry()
-	if _cloak_laid and absf(_hem_turn) + absf(_hem_side) + absf(_hem_twist) + _rolled > 0.002:      # its lower half goes after the upper one
+	if _cloak_laid and absf(_hem_turn) + absf(_hem_side) + absf(_hem_twist) > 0.002:      # its lower half goes after the upper one
 		var s: Dictionary = _sway[CLOAK_LOW]
 		var down := (s.tip as Vector3) - (s.at as Vector3)
 		var at := now * ((s.at as Vector3) + down * FigureBody.CLOAK_GOES)
-		var bend := Basis((now.basis * down.cross(s.free as Vector3)).normalized(), lerpf(_hem_turn, -CLOAK_ROLLS, _rolled)) * Basis((now.basis * (s.free as Vector3)).normalized(), _hem_side) \
+		var bend := Basis((now.basis * down.cross(s.free as Vector3)).normalized(), _hem_turn) * Basis((now.basis * (s.free as Vector3)).normalized(), _hem_side) \
 			* Basis((now.basis * down).normalized(), _hem_twist)
 		now = Transform3D(bend, at - bend * at) * now
 	if _hem_was != now:
@@ -1156,13 +1156,6 @@ var cloak_heavy := 0.0                     # 0 .. 1: it hangs plumb and is not l
 const CLOAK_HEAVY := 5.0                   # voxels: no further out than this then
 var astride := false                       # he sits a horse (RigAnimator)
 var _blow := 0.0                           # 0..1: he strikes, and his hips and legs go every way under the cloth (RigAnimator)
-## Rolling (RigCombatMotion._roll) he takes it with him: it lies close along his back, and what is longer than his back goes round under
-## his seat with his thighs, a little later than he. Head down it stood straight up over him, a board as long as he is tall.
-const CLOAK_ROLLS := 1.45                  # rad the hem goes in round him
-const CLOAK_ROLLS_K := 24.0                # 1/s, how soon it is with him
-var cloak_rolls := 0.0                     # 0 .. 1: he goes over now
-static var cloak_roll_dead := false        # a planted fault: as it was (test_roll_cloak)
-var _rolled := 0.0
 var _cloak_laid := false
 const CLOAK_EACH_M := 7.0                  # nearer the eye than this, and in a fight, it is worked out every frame; further off in turns
 const CLOAK_TURNS := 2
@@ -1234,10 +1227,7 @@ func _cloak_hangs(dt: float) -> void:
 		var here := trunk.affine_inverse() * now
 		var d := here.basis * rest_d
 		var up := ((global_transform.basis if is_inside_tree() else Basis.IDENTITY) * trunk.basis).orthonormalized().inverse() * Vector3.UP
-		_rolled = lerpf(_rolled, cloak_rolls, 1.0 - exp(-CLOAK_ROLLS_K * dt))
-		if _rolled < 0.002:
-			_rolled = 0.0
-		var plumb := maxf(cloak_heavy, w) * (1.0 - _rolled)
+		var plumb := maxf(cloak_heavy, w)
 		var want := d.lerp(Quaternion(Vector3.UP, up) * d, plumb)
 		want += (s.free as Vector3) * maxf(0.0, rest_d.dot(s.free) - want.dot(s.free)) * plumb
 		var turn := Basis(Quaternion(d.normalized(), want.normalized()))
@@ -1261,9 +1251,6 @@ func _cloak_hangs(dt: float) -> void:
 		if cloak_heavy > 0.0:
 			hem = lerpf(hem, minf(hem, CLOAK_HEAVY * S), cloak_heavy)
 			out = lerpf(out, minf(out, CLOAK_HEAVY * S), cloak_heavy)
-		if _rolled > 0.0:
-			hem = lerpf(hem, minf(hem, CLOAK_PINNED * S), _rolled)
-			out = lerpf(out, minf(out, CLOAK_PINNED * S), _rolled)
 		if _pinned:                                       # what is strapped over it holds it
 			hem = minf(hem, CLOAK_PINNED * S)
 			out = minf(out, CLOAK_PINNED * S)
@@ -1524,7 +1511,6 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	reins = pose.has(&"reins")
 	astride = pose.has(&"astride")
 	cloak_heavy = (pose.get(&"cloak_heavy", Vector3.ZERO) as Vector3).x
-	cloak_rolls = (pose.get(&"cloak_rolls", Vector3.ZERO) as Vector3).x if not cloak_roll_dead else 0.0
 	_blow = (pose.get(&"blow", Vector3.ZERO) as Vector3).x
 	_soft = pose.has(&"soft_hands")
 	_flat = pose.get(&"flat_hands", Vector3.ZERO)

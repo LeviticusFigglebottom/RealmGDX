@@ -10,7 +10,6 @@ extends SceneTree
 ##       hat has a colour stated, and nobody else's clothes (the items lane's worn_kit) are put over them
 ##   PF8 the smugglers' queen: her chain hangs from her left fist and flies out at the blow, her rope goes through both and is
 ##       caught, her blade is away while she holds it, and nothing of it is seen in any other clip or on anybody else
-##   PF10 what her hall has her show, and a stroke that is an act, is what her figure does (planted: a clip nobody drew)
 ##   PF9 far off he is posed ten times a second, but stands in every frame where his act has carried him (chain, pulled_up, lets_go)
 ##   PF10 a row may ask for one certain person (person.seed), an ear cut off (sculpt.ear_gone "l" | "r"), and things on the
 ##       back and at the belt (wear); a row that asks for none has none
@@ -172,17 +171,6 @@ func _run() -> void:
 		if Array(pts).any(func(p: Vector3) -> bool: return not p.is_finite() or p.y < 0.0):
 			off.append("%s %.2f: under the floor" % m)
 		tips["%s %.2f" % m] = pts[pts.size() - 1] - feet
-	var hall := {"show in the middle": [{"alive": true, "show": {"clip": "swings_over", "from": 10.0, "s": 1.0}}, "swings_over", 0.5], "held": [{"alive": true, "show": {"clip": "hook_stuck", "from": 9.0, "s": 0.0}}, "hook_stuck", 0.5],
-		"sign": [{"alive": true, "tell": "hook", "hold_t": 1.0}, "hook", PersonActs.LANDS * 0.5], "struck": [{"alive": true, "tell": "chain", "hold_t": 0.0, "act_struck": 10.5 - PersonFoe.ACT_ENDS_S}, "chain", 1.0],
-		"long struck": [{"alive": true, "tell": "chain", "hold_t": 0.0, "act_struck": 5.0}, "", 0.0], "struck out of it": [{"alive": true, "tell": "hook", "hold_t": 0.0, "act_struck": 10.4, "reel_kind": "staggered", "reel_t": 1.0}, "", 0.0],
-		"slain": [{"alive": false, "tell": "hook", "hold_t": 1.0, "show": {"clip": "hangs", "from": 1.0, "s": 0.0}}, "", 0.0], "her death": [{"alive": false, "show": {"clip": "lets_go", "from": 0.0, "s": 2.0, "dead": true}}, "lets_go", 1.0],
-		"planted, a clip nobody drew": [{"alive": true, "show": {"clip": "no_such", "from": 10.0, "s": 1.0}, "tell": "cutlass", "hold_t": 1.0}, "", 0.0]}
-	var not_so: Array = []
-	for k: String in hall:
-		var act := PersonFoe.act_of(hall[k][0], 10.5, 2.0)
-		if (String(act[0]) if not act.is_empty() else "") != hall[k][1] or not act.is_empty() and absf(float(act[1]) - float(hall[k][2])) > 0.01:
-			not_so.append("%s: %s" % [k, act])
-	_ok("PF10 her figure does what the hall and her stroke have her do", not_so.is_empty(), str(not_so))
 	_ok("PF8 the queen's chain and rope hang from her fists", off.is_empty() and float((tips.get("chain 0.55", Vector3.ZERO) as Vector3).z) > 2.4 and float((tips.get("chain 0.10", Vector3.ZERO) as Vector3).z) < 0.0
 		and (tips.get("hook 0.90", Vector3.ZERO) as Vector3).is_equal_approx(tips.get("hook_stuck 0.50", Vector3.ONE) as Vector3), "%s %s" % [off, tips])
 	qn.free_all()

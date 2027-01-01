@@ -315,7 +315,7 @@ func solve() -> void:
 		var low := 0.0
 		for i in legs.size():
 			low = maxf(low, _short_of(legs[i], foot[i], pitch[i]))
-		low = _settled(minf(low, SETTLE) * (1.0 - attach * 2.0))
+		low = minf(low, SETTLE) * (1.0 - attach * 2.0)
 		if low > 0.0:
 			for i in xf.size():
 				if leg_bone[i] == 0:
@@ -327,23 +327,6 @@ func solve() -> void:
 		xf[i].origin *= k
 		if size != 1.0:
 			xf[i].basis = xf[i].basis.scaled(Vector3.ONE * size)
-
-
-## So far she is let down. While she steps (`step_dt` over 0, CreatureRig.advance) it is one height for the whole stride: a hoof that came
-## down at full stretch pulled her back down by its three or four centimetres in a thirtieth of a second, with whoever sat on it, at
-## every step.
-var step_dt := 0.0
-var _low := 0.0
-static var kicks := false          # tests: true = as it was
-
-func _settled(low: float) -> float:
-	if step_dt <= 0.0 or kicks:
-		_low = low
-	elif low > _low:
-		_low += (low - _low) * (1.0 - exp(-12.0 * step_dt))
-	else:
-		_low = maxf(low, _low - 0.6 * step_dt)
-	return _low
 
 
 func _hip(l: Leg, f: Vector3) -> Vector3:

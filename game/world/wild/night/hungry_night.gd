@@ -199,8 +199,6 @@ func _tick_wood(lv: Node, slot: int, n: Dictionary, pa: RigActor, ov: Dictionary
 	if not wood_on or not dark or safe:
 		return
 	if int(n["told"]) < 0:
-		if _busy(lv, slot, pa) or _foe_near(lv, pa.global_position):
-			return                               # a word to be heard before, not read while he is struck at
 		n["told"] = now
 		WildEncounters._toast_to(lv, _w("told_wood_wet" if WeatherActs.damp01(lv) >= WeHandLight.DROWN else "told_wood"), 9.0)
 		return
@@ -277,13 +275,6 @@ static func in_the_lamps(lv: Node, pos: Vector3) -> bool:
 
 
 ## Something else has him: a card or a page, a fight, the road's own encounter near him, or he is down.
-## Something of the wild that lives stands so near that he is about to have his hands full.
-const WORD_KEEPS_M := 60.0
-static func _foe_near(lv: Node, pos: Vector3) -> bool:
-	var foes: Variant = lv.call(&"_wild_foes") if lv.has_method(&"_wild_foes") else null
-	return foes is WildBestiary and (foes as WildBestiary).nearest_m(pos) < WORD_KEEPS_M
-
-
 static func _busy(lv: Node, slot: int, pa: RigActor) -> bool:
 	if pa.is_down() or (lv.has_method(&"_is_any_modal_open") and bool(lv.call(&"_is_any_modal_open"))):
 		return true

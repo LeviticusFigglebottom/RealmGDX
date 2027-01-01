@@ -192,7 +192,6 @@ func advance(dt: float, own_phase := false) -> void:
 	if treads:
 		_tread(1.0 if both else w, dt)
 	_live(dt)
-	motion.step_dt = dt if treads or motion._low > 0.0 else 0.0
 	motion.solve()
 	_upload()
 

@@ -110,7 +110,6 @@ var ride := false             # astride a mount: the ride pose takes the seat (n
 var ride_gait := &"halt"      # the mount's gait: halt | walk | trot | canter | gallop | back
 var ride_phase := 0.0         # her stride, 0..1 per full stride (both diagonals / all four feet)
 var ride_turn := 0.0          # her yaw rate, rad/s (+ = turning left): the rider leans into the bend
-var ride_lift := 0.0          # m the mount has set him above where her back would carry him (what of her bounce he does not go along with)
 
 # ---- in the water (lane prod-motion; RigActor sets them while he swims) ----
 var swim := false
@@ -202,7 +201,6 @@ var _fell := false
 var _beat_windup_id := -1     # swing_id whose windup_full beat went out
 var _beat_heavy_id := -1
 var _dodge_kind := &"hop"
-var dodge_as := &""                 # what this one is (RigActor.dodge_how): roll, quick, step, hop; &"" the table's
 var dodge_gone := 0.0                # m this dodge has carried him, and what is still to come (RigActor._move)
 var dodge_left := 0.0
 var dodge_steps := true              # false: the legs as the keys have them, soles in the ground (negative control)
@@ -316,21 +314,6 @@ func hit_react(from_dir: Vector3, strength: float) -> void:
 	event.emit(&"flinch", {strength = strength, local_dir = d.normalized()})
 
 
-## He would, and has no breath for it: for a tenth of a second his knees give and his head sinks, and he has himself again.
-const SAGS := Vector3(0.08, 0.13, 0.36)    # s: down by then, till then, up again by then
-const SAG_DEEP := 2.3                      # voxels
-var _sag_t := INF
-
-
-func sag() -> void:
-	_sag_t = 0.0
-
-
-## 0 .. 1: how far he sags now.
-func sagging() -> float:
-	return smoothstep(0.0, SAGS.x, _sag_t) * (1.0 - smoothstep(SAGS.y, SAGS.z, _sag_t)) if _sag_t < SAGS.z else 0.0
-
-
 ## A blow taken on the guard: the arms and trunk are driven back and come again (RigActor.receive_hit).
 func block_impact(strength: float) -> void:
 	_block_kick_v += clampf(strength, 0.2, 2.0) * 9.0
@@ -346,10 +329,6 @@ func begin_dodge(local_dir: Vector3) -> void:
 
 ## &"roll" (third-person table), &"step" (first-person table) or &"hop" (no table).
 func dodge_kind() -> StringName:
-	return dodge_as if dodge_as != &"" else table_dodge()
-
-
-func table_dodge() -> StringName:
 	if fsm != null and fsm.tuning.has("dodge"):
 		return StringName(String((fsm.tuning["dodge"] as Dictionary).get("kind", "hop")))
 	return &"hop"
@@ -623,18 +602,6 @@ func evaluate(dt: float) -> Dictionary:
 		if hit.length() < 0.0005 and _hit_v.length() < 0.005:
 			hit = Vector3.ZERO
 			_hit_v = Vector3.ZERO
-	_sag_t += dt
-	var sags := sagging()
-	if sags > 0.0:
-		var bend := rad_to_deg(acos(1.0 - SAG_DEEP * sags / 6.0))      # (over his soles, as he squats)
-		_add(p, &"hips_offset", Vector3(0.0, -SAG_DEEP * sags * S, 0.0))
-		_add(p, &"torso", Vector3(20.0 * sags, 0.0, 0.0))
-		_add(p, &"head", Vector3(24.0 * sags, 0.0, 0.0))
-		for sfx: String in ["_r", "_l"]:
-			_add(p, StringName("upper_leg" + sfx), Vector3(-bend, 0.0, 0.0))
-			_add(p, StringName("lower_leg" + sfx), Vector3(2.0 * bend, 0.0, 0.0))
-			_add(p, StringName("foot" + sfx), Vector3(-bend, 0.0, 0.0))
-			_add(p, StringName("upper_arm" + sfx), Vector3(16.0 * sags, 0.0, 0.0))
 	var amp := style.t(&"hit_amp", 24.0) * 1.25
 	var hm := hit.length()
 	if hm > 0.0001:
@@ -1475,7 +1442,7 @@ func _tele_hold(c: Dictionary) -> float:
 
 ## A third-person roll or a first-person step (RigCombatMotion.dodge_body) instead of the old hop clip.
 func _dodge_layer(p: Dictionary, c: Dictionary) -> void:
-	var u := clampf(fsm.clip_t / maxf(fsm.dodge_time(), 0.01), 0.0, 1.0)
+	var u := clampf(fsm.clip_t / maxf(float(c.get("length", 0.42)), 0.01), 0.0, 1.0)
 	var db := RigCombatMotion.dodge_body(_dodge_kind, dodge_dir, u)
 	var pose: Dictionary = db.get("pose", {})
 	for b in pose:
@@ -1490,7 +1457,6 @@ func _dodge_layer(p: Dictionary, c: Dictionary) -> void:
 	if db.has("root_rot"):
 		p[&"root_rot"] = db.root_rot
 		p[&"root_pivot"] = db.root_pivot
-		p[&"cloak_rolls"] = Vector3(float(db.get("cloak_rolls", 0.0)), 0.0, 0.0)
 
 
 ## A step to the side (or a hop back) is two steps: the foot on that side goes out first, the other pushes, comes off the
@@ -1499,7 +1465,7 @@ const DODGE_LIFT := 0.10               # m a foot comes off the ground on its wa
 func _dodge_legs(p: Dictionary) -> void:
 	if p.has(&"root_rot"):
 		return                                 # (the roll has its legs under it by its own keys)
-	var u := clampf(fsm.clip_t / maxf(fsm.dodge_time(), 0.01), 0.0, 1.0)
+	var u := clampf(fsm.clip_t / maxf(float(style.clip(&"dodge").get("length", 0.42)), 0.01), 0.0, 1.0)
 	var lead := _dodge_foot(0, smoothstep(0.02, 0.50, u), clampf((u - 0.02) / 0.54, 0.0, 1.0), 0.0)
 	var after := _dodge_foot(1, smoothstep(0.12, 0.74, u), clampf((u - 0.10) / 0.70, 0.0, 1.0), 30.0 * smoothstep(0.0, 0.2, u))
 	var left := dodge_dir.x >= 0.0
@@ -1952,31 +1918,6 @@ static func _spring_steps(dt: float) -> int:
 const RIDE_GAITS: Array[StringName] = [&"walk", &"trot", &"canter", &"gallop"]
 
 
-## How much of her back's own up and down he does not go along with, by gait: his knees and hips take it. Sitting he cannot help
-## most of it; standing in the irons at the gallop he is all but still over her.
-const RIDE_QUIET := {&"walk": 0.0, &"trot": 0.35, &"canter": 0.4, &"gallop": 0.85}
-const POST_AT := 0.42              # of her stride: the top of his rise at the trot
-const POST_UP := 0.8
-const POST_NOD := 0.45
-const GALLOP_LOW := 1.0             # voxels under the style's own forward seat
-
-
-static var ride_snaps := false     # tests: true = as it was: up out of the saddle in a fourteenth of a second, down in another, all her bounce his
-
-func ride_quiet() -> float:
-	if ride_snaps:
-		return 0.0
-	var q := 0.0
-	for g: StringName in RIDE_GAITS:
-		q += float(_ride_g[g]) * float(RIDE_QUIET[g])
-	return q * smoothstep(0.0, 1.0, ride_w)
-
-
-## 0 in the saddle .. 1 risen, at the trot, by her stride.
-static func ride_post(phase_: float) -> float:
-	return 0.5 + 0.5 * cos(TAU * (phase_ - POST_AT)) if not ride_snaps else smoothstep(0.0, 0.7, maxf(0.0, sin(TAU * phase_)))
-
-
 ## The ride pose for this tick (style degrees, hips_offset voxels), from her gait and stride:
 ##   walk    seated deep, the hips swaying with her back, the hands giving with her nod;
 ##   trot    posting: up out of the saddle and forward on one diagonal beat, down on the next;
@@ -2002,28 +1943,27 @@ func _ride_pose(dt: float) -> Dictionary:
 	if sp.is_empty():
 		sp = style.pose(&"sit").duplicate()
 	# Posting: rise through the first half of each stride, sit through the second (one rise per two beats).
-	# One soft wave: up as her back comes up under him on one beat, down as it comes to meet him before the other.
-	var post := ride_post(ride_phase) * wt
-	if post > 0.0001:
-		var trunk := [sp.get(&"hips", Vector3.ZERO), sp.get(&"torso", Vector3.ZERO), sp.get(&"head", Vector3.ZERO)]
-		sp = _lerp_pose(sp, style.pose(&"ride_post"), post if ride_snaps else POST_UP * post)
-		for i in 3:                                      # his trunk goes along with that a little: it does not nod at every step
-			var b: StringName = [&"hips", &"torso", &"head"][i]
-			sp[b] = (trunk[i] as Vector3).lerp(sp[b], 1.0 if ride_snaps else POST_NOD)
+	var post := smoothstep(0.0, 0.7, maxf(0.0, sin(ph))) * wt
+	if post > 0.001:
+		sp = _lerp_pose(sp, style.pose(&"ride_post"), post)
 	if wt > 0.001:
 		_add(sp, &"torso", Vector3(8.0 * wt, 0, 0))     # the trot's seat sits a little forward all through
 	if wg > 0.001:
 		sp = _lerp_pose(sp, style.pose(&"ride_gallop"), wg)
-		if not ride_snaps:                               # with his knees bent, or his legs had nothing left to take her bound with
-			_add(sp, &"hips_offset", Vector3(0.0, -GALLOP_LOW * wg, 0.0))
-		# (His knees soak up her bound: ride_quiet, and _ride_legs keeps his feet in the irons under it.)
+		# The knees and ankles soak up her bound (two beats a stride), so the trunk rides level over it.
+		var soak := sin(ph * 2.0) * wg
+		_add(sp, &"lower_leg_r", Vector3(9.0 * soak, 0, 0))
+		_add(sp, &"lower_leg_l", Vector3(9.0 * soak, 0, 0))
+		_add(sp, &"upper_leg_r", Vector3(-5.0 * soak, 0, 0))
+		_add(sp, &"upper_leg_l", Vector3(-5.0 * soak, 0, 0))
+		_add(sp, &"hips_offset", Vector3(0, -0.5 * soak, 0))
 	if wc > 0.001:
 		# The canter's rocking horse: the trunk tips back as she lifts her forehand and forward as she lands on it.
 		var rock := sin(ph) * wc
 		_add(sp, &"torso", Vector3(5.0 * wc + 6.0 * rock, 0, 0))
 		_add(sp, &"hips", Vector3(-4.0 * rock, 0, 0))
 		_add(sp, &"head", Vector3(-5.0 * rock - 3.0 * wc, 0, 0))
-		_add(sp, &"hips_offset", Vector3(0, 0.35 * wc, 0.5 * rock))
+		_add(sp, &"hips_offset", Vector3(0, 0, 0.5 * rock))
 	if ww > 0.001:
 		# Her walking back swings the seat side to side; the trunk stays over it.
 		var sway := sin(ph) * ww
@@ -2071,7 +2011,7 @@ const RIDE_REACH := 0.985         # of his leg's length: he rises no higher in t
 
 
 func iron_ankle(sfx: String) -> Vector3:
-	return Vector3(IRON.x if sfx == "_l" else -IRON.x, IRON.y * (leg_long.x + leg_long.y) / IRON_LEG - ride_lift, IRON.z)
+	return Vector3(IRON.x if sfx == "_l" else -IRON.x, IRON.y * (leg_long.x + leg_long.y) / IRON_LEG, IRON.z)
 
 
 func _ride_legs(sp: Dictionary) -> void:
@@ -3044,7 +2984,7 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 	var out := {}
 	for b in p:
 		var v: Vector3 = p[b]
-		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w" or b == &"foot_turn" or b == &"foot_lift" or b == &"cloak_heavy" or b == &"cloak_rolls":
+		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w" or b == &"foot_turn" or b == &"foot_lift" or b == &"cloak_heavy":
 			out[b] = v
 		elif b == &"root_rot":
 			out[b] = v

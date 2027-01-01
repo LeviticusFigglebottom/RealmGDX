@@ -113,6 +113,7 @@ static func struck(host: Object, slot: int, res: Dictionary, dir: Vector3) -> bo
 			return false
 		(row.host as DungeonBestiary).spell_stagger(id, REELS_S)          # whatever it was about: it is thrown back, and one sees why
 		SpellField._shove(row, dir, float(c.thrown_m))
+		WorldAudioBridge.told(host as Node, "dead.kindles", (row.host as DungeonBestiary).cell_to_world(rec.cell) + Vector3.UP)
 		return true
 	return false
 

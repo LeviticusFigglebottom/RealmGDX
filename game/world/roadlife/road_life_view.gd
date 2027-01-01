@@ -27,7 +27,6 @@ class Body extends RefCounted:
 	var beasts := GroupWalk.new()         # its animals (a ridden horse is its rider's walker)
 	var fresh := true
 	var pose_acc := 0.0
-	var stands := {}                     # who or which beast -> (height, pitch) as they stand now (_stand)
 	var lantern: Node3D = null           # carried by the first of a party whose kind goes lit at night
 
 
@@ -274,7 +273,6 @@ const HASTE_FOOT := 1.35
 const HASTE_HORSE := 1.2
 const SEAT_M := 28.0 / 16.0        # the saddle over the ground (data/creatures/horse.json, point "seat")
 const SEAT_Z := -0.03
-const RIDER_FULL_M := 45.0         # so far off a rider is posed in every frame (three of them at the most: view.max_riders)
 const STAND_POSE_M := 0.35         # somebody nearer their stand than this takes up what they do there
 
 
@@ -318,7 +316,7 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 	var unseen := not b.rigs.is_empty() and b.rigs.all(func(r: CrowdRig) -> bool: return r.nobody_sees())
 	var wait := ValleyResidents.OVERLOOKED_S if unseen else ValleyResidents.pose_step(dist, b.vel.length() > 0.1)
 	var pdt := b.pose_acc
-	var whole := pdt >= wait or rides and not unseen and dist < RIDER_FULL_M       # (he rises and sits twice a second: posed now and then he jumped)
+	var whole := pdt >= wait
 	if whole:
 		b.pose_acc = 0.0
 	for i in b.rigs.size():
@@ -344,15 +342,11 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 		var walk := b.walkers.speed(i)
 		if at.distance_to(spot) > STAND_POSE_M:
 			pose_name = &""                         # still on the way to the fire
-		var on := _stand(b, i, at, b.walkers.face[i], HorseBody.BODY_HALF if rides else 0.0, b.walkers.speed(i), dt)
-		var rp := Vector3(at.x, on.x, at.y)
+		var rp := Vector3(at.x, _gy(at.x, at.y, b.pos.y), at.y)
 		if rides:
 			# his hips on the saddle, which goes with her back as she climbs
 			var face := b.walkers.face[i]
-			var bob := HorseBody.back_bob(_gait_of(walk), b.plays[i].phase) if i < b.plays.size() else 0.0
-			var quiet := b.anims[i].ride_quiet()
-			b.anims[i].ride_lift = -bob * quiet
-			rp += Basis(Vector3.UP, face) * Basis(Vector3.RIGHT, -on.y) * Vector3(0.0, SEAT_M, SEAT_Z) + Vector3(0.0, bob * (1.0 - quiet) - b.anims[i].hips_rest, 0.0)
+			rp += Basis(Vector3.UP, face) * Basis(Vector3.RIGHT, _climb(rp, face)) * Vector3(0.0, SEAT_M, SEAT_Z) - Vector3(0.0, b.anims[i].hips_rest, 0.0)
 			pose_name = &""
 		rig.position = rp
 		rig.rotation.y = b.walkers.face[i]
@@ -447,12 +441,11 @@ func _draw_animals(b: Body, dt: float) -> int:
 			var ap2: Vector3 = b.pos + (e[2] as Vector3)
 			w.step(i, dt, Vector2(ap2.x, ap2.z), b.vel, b.yaw, maxf(b.vel.length() * 1.4, 1.6), b.fresh)
 		var ap := Vector3(w.at[k].x, 0.0, w.at[k].y)
-		var under: Vector2 = b.stands.get(k, Vector2.ZERO) if e.size() > 3 else _stand(b, 1000 + i, w.at[k], w.face[k], 0.6, w.vel[k].length(), dt)
-		ap.y = under.x
+		ap.y = _gy(ap.x, ap.z, b.pos.y)
 		var clip := _going(cr, w.vel[k].length(), state)
 		cr.advance(b.plays[i], clip, dt, w.travelled[k], 0.35)
 		# four legs stand on the slope they are on
-		if cr.add(Transform3D(Basis(Vector3.UP, w.face[k]) * Basis(Vector3.RIGHT, -under.y), ap), b.plays[i], (i + b.rigs.size()) % 2):
+		if cr.add(Transform3D(Basis(Vector3.UP, w.face[k]) * Basis(Vector3.RIGHT, _climb(ap, w.face[k])), ap), b.plays[i], (i + b.rigs.size()) % 2):
 			n += 1
 	b.fresh = false
 	return n
@@ -462,22 +455,10 @@ static func _gait_of(v: float) -> String:
 	return "canter" if v > 4.6 else ("trot" if v > 1.9 else ("walk" if v > 0.08 else "halt"))
 
 
-## How somebody stands at `at` facing `yaw`: (height, pitch). `half`: how far a beast's legs stand before and behind her middle; 0 a man.
-## A road climbs in steps of a quarter of a metre: neither goes up one in a single frame.
-const LIES_IN := 14.0              # per second
-
-func _stand(b: Body, k: int, at: Vector2, yaw: float, half: float, speed: float, dt: float) -> Vector2:
-	var to := Vector2(_gy(at.x, at.y, b.pos.y), 0.0)
-	if half > 0.0 and ground.is_valid():
-		to = HorseTerrain.stance(ground, at.x, at.y, yaw, half)
-		to.y = clampf(to.y, -0.35, 0.35)
-	if not b.fresh and b.stands.has(k):
-		var was: Vector2 = b.stands[k]
-		was.x += tan(was.y) * speed * dt
-		if absf(to.x - was.x) < 1.0:
-			to = was.lerp(to, 1.0 - exp(-LIES_IN * dt))
-	b.stands[k] = to
-	return to
+## How a beast is pitched by the ground under it, facing `yaw`.
+func _climb(at: Vector3, yaw: float) -> float:
+	var ahead := Vector3(sin(yaw), 0.0, cos(yaw)) * 0.6
+	return clampf(-atan2(_gy(at.x + ahead.x, at.z + ahead.z, at.y) - _gy(at.x - ahead.x, at.z - ahead.z, at.y), 1.2), -0.35, 0.35)
 
 
 ## The gait a beast goes at this pace, as far as its kind has one.

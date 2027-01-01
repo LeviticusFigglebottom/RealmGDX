@@ -3166,12 +3166,9 @@ class _VitalBar extends Control:
 		ratio = nr
 		queue_redraw()
 
-	## An action was refused for want of this resource: all of the bar lights up, twice, and it shakes once (not under reduced
-	## motion). One sees it without looking at it.
-	const REFUSE_S := 0.6
-	const SHAKES := 5.0                    # px at bar scale 1
+	## An action was refused for want of this resource: the groove flashes twice (0.6 s).
 	func refuse() -> void:
-		_refuse_t = REFUSE_S
+		_refuse_t = 0.6
 		queue_redraw()
 
 	func is_low() -> bool:
@@ -3205,9 +3202,6 @@ class _VitalBar extends Control:
 		var sz := size
 		if sz.x <= 8.0 or sz.y <= 4.0:
 			return
-		if _refuse_t > 0.0 and not steady:
-			var gone := REFUSE_S - _refuse_t
-			draw_set_transform(Vector2(SHAKES * _s * sin(gone * TAU * 11.0) * exp(-gone * 9.0), 0.0))
 		var stud_w := 0.0
 		if stud != "":
 			var ssz := _Art.size_du(stud) * _s
@@ -3234,12 +3228,9 @@ class _VitalBar extends Control:
 			var lc := fill_color.lightened(0.45)
 			draw_rect(fr.grow(1.5 * _s), Color(lc.r, lc.g, lc.b, la), false, 2.0 * _s)
 		if _refuse_t > 0.0:
-			var a := absf(cos((REFUSE_S - _refuse_t) / REFUSE_S * TAU))      # (full at once, and once more)
-			a *= smoothstep(0.0, 0.12, _refuse_t)
-			var c := fill_color.lightened(0.55)
-			draw_rect(fr.grow(5.0 * _s), Color(c.r, c.g, c.b, a * 0.30))
-			draw_rect(fr, Color(c.r, c.g, c.b, a * 0.92))
-			draw_rect(fr.grow(1.5 * _s), Color(1.0, 0.98, 0.88, a), false, 2.5 * _s)
+			var a := absf(sin(_refuse_t / 0.6 * TAU)) * 0.85
+			draw_rect(fr.grow(1.5 * _s), Color(1.0, 0.93, 0.7, a), false, 2.0 * _s)
+			draw_rect(Rect2(fr.position, Vector2(fr.size.x, fr.size.y)), Color(1.0, 0.85, 0.55, a * 0.25))
 		if show_recover and _recover_t > 0.0 and ratio < 0.995:
 			var lead := minf(1.0 - ratio, 0.10)
 			var hatch := _Art.tex("hud_iron/bar_hatch")
