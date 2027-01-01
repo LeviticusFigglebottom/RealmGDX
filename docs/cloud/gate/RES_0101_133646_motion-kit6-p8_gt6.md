@@ -1,6 +1,6 @@
-# Result 0101_133646_motion-kit6-p8_gt6 (part, 1 to come, by GT6)
+# Result 0101_133646_motion-kit6-p8_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-motion-kitseat-p8 @ 92d96d53; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites table_gear_on_back, test_kit_rider, test_board_air, 13:38 UTC. **What is not named here is free.**
 
@@ -22,6 +22,7 @@ So with less lift the boards touch her at the canter, each only a few millimetre
 |---|---|---|---|---|---|
 | table_gear_on_back [--fixed-fps 60] | 92d96d53 | **FAIL** rc=1 | 215 | 3.9 | 0 |
 | test_kit_rider [--fixed-fps 60] | 92d96d53 | **FAIL** rc=1 | 116 | 3.9 | 0 |
+| test_board_air [--fixed-fps 60] | 92d96d53 | **FAIL** rc=12 | 78 | 3.9 | 0 |
 
 **table_gear_on_back [--fixed-fps 60]** @ 92d96d53 (rc=1, 215 s)
 ```
@@ -409,4 +410,21 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
        heater, gallop as it was: { "board_in_him": 0.0, "board_in_her": 0.0, &"leans": 23.4029902989418, &"head": 0.33864751458168, &"foot_up": 0.52703464031219, &"off": 0.12677708268166, &"off_at": 0.08, &"hem_over": 0.0249148607254, &"hem_in": 0.06339685366704 }
   [PASS] PLANT as it was: red in ["KR1", "KR3"]
 KIT_RIDER_SUMMARY: passed=209 failed=28
+```
+
+**test_board_air [--fixed-fps 60]** @ 92d96d53 (rc=12, 78 s)
+```
+  [FAIL] BA2 :: kite_shield, halt: 4.7 cm of it in what is beneath
+  [FAIL] BA2 :: kite_shield, gallop: 4.7 cm of it in what is beneath
+  [FAIL] BA2 :: kite_shield +cloak, halt: 17.1 cm of it in what is beneath
+  [FAIL] BA2 :: kite_shield +bow +cloak, halt: 18.2 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield, halt: 5.0 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield, gallop: 5.1 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield +cloak, halt: 16.4 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield +bow +cloak, halt: 18.8 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield, halt: 5.0 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield, gallop: 5.1 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield +cloak, halt: 16.4 cm of it in what is beneath
+  [FAIL] BA2 :: heater_shield +bow +cloak, halt: 18.8 cm of it in what is beneath
+BOARD AIR: 91 checks, 12 failed, 13 open and known
 ```
