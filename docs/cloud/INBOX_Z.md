@@ -3720,3 +3720,5 @@ Two pages no suite saw as a player has them (the lead's points 7 and 11), joined
 - `test_title_as_seen` 6 of 6: the living village behind the title, a journey begun over it by the title's buttons, let go, back at the title it stands again, and a second journey; planted: without it, as the suites had it.
 - `test_body_and_chest_pages` 20 of 20: the page over the fallen and over a chest.
 Two switches for tests in the game (`ValleyGear.pages_without_window`, `TitleBackdrop.live_without_window`), off by themselves; nothing else changes for the player. Headless, no picture.
+
+Once more, my mistake: 0f889f9520 did not parse in that test. Please list **808ab223fed137edee382cbfa2d6a23ce20089aa** (same branch, same one test file). goal_plate is running on it; the READY follows when it and the last three suites (prompt_fits, task_card_live, site_readings) are green. press_every_button and trade_window have come in green meanwhile.
