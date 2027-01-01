@@ -20,6 +20,7 @@ extends SceneTree
 ##   LORE32 elements.backlash_mult / elements.bolt_damage_mult  sk_school_fx (cast's will_over, the bolt's damage)
 ##   LORE33 mysteries.will_regen_mult / mysteries.regen_wait_mult  ValleySpellCaster._regen_will
 ##   LORE34 mysteries.will_pool_mult    ValleySpellCaster.will_of (the pool every cast and Will's comeback read)
+##   LORE36 medicine.bind_mult          ValleyGear.bind_heal_for (_body_uses: a dressing by its quick key)
 ##   LORE35 every key the four skill files register is proven above
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_lore_keys.gd
 
@@ -102,6 +103,12 @@ func _run() -> void:
 		"medicine.catch_mult: the fever is caught at 0.7 of the chance; other side and no book unchanged",
 		"%.3f / %.3f" % [ValleyNeeds.catch_prob_for(on, 0), ValleyNeeds.catch_prob_for(off, 0)])
 	_prove(["medicine.catch_mult"])
+
+	# LORE36 (the same tier as LORE21)
+	_gate("LORE36", is_equal_approx(ValleyGear.bind_heal_for(on, 0, 20.0), 30.0) and is_equal_approx(ValleyGear.bind_heal_for(off, 0, 20.0), 20.0)
+		and is_equal_approx(ValleyGear.bind_heal_for(null, 0, 20.0), 20.0), "medicine.bind_mult: a dressing of 20 mends 30; other side and no book 20",
+		"%.1f / %.1f" % [ValleyGear.bind_heal_for(on, 0, 20.0), ValleyGear.bind_heal_for(off, 0, 20.0)])
+	_prove(["medicine.bind_mult"])
 
 	# LORE22
 	on = _with("medicine_4a")

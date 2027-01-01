@@ -602,7 +602,7 @@ func arrive_word(hours: float, pace := 1.0) -> String:
 static var planted_no_dark := false
 
 
-## Which of the words an arrival at minute `at` of the day gets. The sun is the sky's own (AtmosphereRig), the same all the year.
+## Which of the words an arrival at minute `at` of the day gets. The sun is the sky's own (AtmosphereRig), as it goes at this time of the year.
 static func arrive_key(at: int) -> String:
 	if AtmosphereRig.sun_altitude_deg_for(at / 60.0) < 0.5 and not planted_no_dark:
 		return "trip_arrive_dark"
@@ -1657,8 +1657,13 @@ func bank_act(slot: int, choice: String) -> Dictionary:
 	var ok := bool(r.get("ok", false))
 	var text := word("bank_done") if ok else word("bank_refused", {"why": String(r.get("error", ""))})
 	if ok:
-		_journal(slot, word("bank_title", {"place": s.settlement_name(sid)}), "%s: %s" % [String(op), JSON.stringify(args)])
+		_journal(slot, word("bank_title", {"place": s.settlement_name(sid)}), _bank_words(op, args))
 	return _done({"ok": ok, "op": String(op), "args": args, "result": r.get("result", {}), "text": text, "error": String(r.get("error", ""))})
+
+
+## What he did at the counting house, for his journal.
+func _bank_words(op: StringName, a: Dictionary) -> String:
+	return word("bank_j_" + String(op).trim_prefix("bank_"), {"amount": int(a.get("amount", a.get("face_value", a.get("principal", 0)))), "days": int(a.get("term_days", 0))})
 
 
 ## A loan gone past its day (M8 debt situation): the counting house sends its collector (ValleyDebtCollector). Refused or

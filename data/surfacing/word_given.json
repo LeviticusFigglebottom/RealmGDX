@@ -1,0 +1,77 @@
+{
+  "doc": "Cloud W: what he has promised or ordered in trade, as the journal and the goal line say it (game/quests/word_given.gd). {sum} money in words, {place} the town, {day} the last day, {piece} what was ordered, {smith} who makes it, {to} where the cart is bound.",
+  "schema": "realm-word-given/1",
+  "owed": {
+    "point": "counting_house",
+    "title": "Owed to the counting house",
+    "who": "the counting house in {place}",
+    "if_late": "Somebody comes for it, and it may end as a fine on your name.",
+    "aim": "Bring {sum} to the counting house in {place} by {day}.",
+    "why": "You borrowed it there. The interest runs daily, and after {day} somebody comes for it.",
+    "kept": "Paid back. They will lend to you again.",
+    "broken": "The day has gone by. The counting house in {place} sends somebody."
+  },
+  "order": {
+    "title": "Ordered from {smith}",
+    "who": "{smith}",
+    "if_late": "",
+    "aim": "Fetch {piece} from {smith} at the forge. It is ready {when}.",
+    "aim_ready": "Fetch {piece} from {smith} at the forge. It is ready.",
+    "why": "You ordered it and paid a part. {sum} more when you fetch it. It waits for you.",
+    "kept": "You have it."
+  },
+  "wish": {
+    "title": "Worth saving for",
+    "who": "",
+    "if_late": "",
+    "aim": "Save for {a}: {left} are wanting. It hangs at {house} in {town}.",
+    "aim_ready": "Buy {a} at {house} in {town}: you have the {sum}.",
+    "why": "You set your heart on it, and it is made nowhere else round about.",
+    "kept": "It is yours.",
+    "left": "You think no more of it."
+  },
+  "envoy": {
+    "title": "The envoy of {realm}",
+    "aim_demand": "Answer the envoy of {realm}: {coin} coin, or send him home. He waits until {when}.",
+    "aim_offer": "Answer the envoy of {realm}: take the pact, or send him home. He waits until {when}.",
+    "why_demand": "{ruler} asks {coin} coin of your realm, and an army stands behind the asking.",
+    "why_offer": "{ruler} offers a pact: no war between you, and each comes when the other is attacked.",
+    "if_late_demand": "He goes home with nothing, and that is an answer too.",
+    "if_late_offer": "He goes home, and there is no pact.",
+    "kept": "He has his answer."
+  },
+  "war": {
+    "title": "War with {realm}",
+    "aim_theirs": "At war with {realm}. The war council's map table says how it stands.",
+    "aim_ours": "At war with {realm}. The war council's map table says how it stands.",
+    "why_theirs": "It is their war. {why}",
+    "why_ours": "You made this war on {realm}.",
+    "if_late_theirs": "The hosts march without you.",
+    "if_late_ours": "The hosts march without you.",
+    "kept": "There is peace."
+  },
+  "siege": {
+    "title": "The siege of {town}",
+    "who": "the people of {town}",
+    "who_for": "the host of {realm}",
+    "aim": "Help {town} hold out: man the walls, fetch grain or buy a truce, at the siege lines.",
+    "aim_waits": "{town} holds for today. Be at the siege lines again tomorrow.",
+    "aim_truce": "A truce holds before {town} until {when}. After that they come at the walls again.",
+    "aim_for": "Go at the walls of {town} with the host of {realm}, at the siege lines.",
+    "aim_for_waits": "The ladders are down for today. Be at the siege lines again tomorrow.",
+    "why": "The host of {realm} lies before the walls, no cart goes in, and the siege is {done} in a hundred done.",
+    "why_new": "The host of {realm} lies before the walls, and no cart goes in.",
+    "why_for_new": "The host of {realm} pays whoever goes at the walls with it.",
+    "why_for": "The host of {realm} pays whoever goes at the walls with it. The siege is {done} in a hundred done.",
+    "if_late": "The walls give way, and {realm} holds {town}.",
+    "if_late_for": "Without you it takes them longer.",
+    "raised": "They have struck their camp. {town} held.",
+    "taken": "{town} has fallen. {realm} holds it now.",
+    "sacked": "{town} has been sacked, and the host of {realm} is gone with what it could carry."
+  },
+  "escort": {
+    "aim": "Stay beside the cart until it is past the bad stretch, on its way to {to}.",
+    "aim_on": "Stay beside the cart until it is past the bad stretch."
+  },
+  "when": ["today", "tomorrow", "in {days}"]
+}

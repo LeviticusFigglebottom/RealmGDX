@@ -22,6 +22,16 @@ func _place_of(i: int) -> String:
 	return "s%d" % int(v.session.valley_map.hamlets[i]["settlement_id"])
 
 
+## The newest word of a wish in his journal.
+func _wish() -> Dictionary:
+	WordGiven.sync(v)
+	var out := {}
+	for e: Dictionary in v.session.quest_log.get_entries(v.local_slot):
+		if String(e["quest_id"]).begins_with(WordGiven.QUEST + "wish_"):
+			out = e
+	return out
+
+
 func _by_noon() -> void:
 	var now := posmod(ValleyOrientation.visible_minute(v), 1440)
 	if now < 9 * 60 or now > 15 * 60:
@@ -179,6 +189,8 @@ func _want() -> void:
 	var aim: Dictionary = TownSavedFor._rec(v)["aim"]
 	await _frames(100)
 	var early := bool(aim.get("told", true))
+	var w0 := _wish()
+	_gate("WW4", String(w0.get("status", "")) == "active" and String(v0["town"]) in String(w0["objective"]) and "are wanting" in String(w0["objective"]), "and it stands in his journal: what, how much is wanting, where", str([w0.get("title"), w0.get("objective")]))
 	_set_purse(v, int(t["price"]) + 7)
 	ValleyMounts.of(v).grant_horse(slot, "bramble", "earned")
 	var due := false
@@ -192,6 +204,7 @@ func _want() -> void:
 	var is_item := (t["gives"] as Dictionary).has("item")
 	var his := mine.size() == 1 and TownSavedFor.bench_days(v, sid, id) == int(SavedFor.rule("again_days")) if is_item else TownSavedFor.has(v, sid, id)
 	_gate("WW5", bool(got[0]) and int(got[1]) == int(t["price"]) and his and (TownSavedFor._rec(v)["aim"] as Dictionary).is_empty(), "%s is his for %d" % [v0["a"], t["price"]], "%s, %s" % [str(got), str(mine.map(func(it: ItemModel) -> String: return GearCatalog.title(it)))])
+	_gate("WW5", String(_wish().get("status", "")) == "completed", "and the journal says that it is his", str(_wish().get("notes")))
 	await D.click("leave")
 	await _things(sid)
 	await _kept(sid, slot)

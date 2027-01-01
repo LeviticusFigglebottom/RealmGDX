@@ -241,6 +241,11 @@ func use(iid: int) -> Dictionary:
 	return r
 
 
+## What a dressing he puts on himself mends (medicine's Clean Bindings; no book: as it is).
+static func bind_heal_for(book: SkillBook, player_slot: int, heal: float) -> float:
+	return heal * book.fx(player_slot, "medicine.bind_mult") if book != null else heal
+
+
 ## Food gives a little health back, a dressing or a draught more; the body shows it by the bars.
 func _body_uses(r: Dictionary) -> void:
 	if not bool(r.get("ok", false)):
@@ -254,6 +259,8 @@ func _body_uses(r: Dictionary) -> void:
 	if actor != null and is_instance_valid(actor) and actor.vitals != null:
 		var v := actor.vitals
 		var heal := float(r.get("heal", 0.0)) + float(r.get("food", 0.0)) * 0.25
+		if String(r.get("use", "")) == "bind":
+			heal = bind_heal_for(SkillBook.of(host.get("session")), slot, heal)      # cloud SK
 		v.hp = minf(v.max_hp, v.hp + heal)
 		if float(r.get("food", 0.0)) > 0.0:
 			v.stamina = minf(v.max_stamina, v.stamina + float(r["food"]))
@@ -389,6 +396,15 @@ func is_exchange_open() -> bool:
 	return _exchange != null and is_instance_valid(_exchange) and not _exchange.is_queued_for_deletion()
 
 
+## Tests only: the page over a body or a chest comes up without a window too, as a player has it (test_body_and_chest_pages.gd).
+static var pages_without_window := false
+
+
+## No page, everything at once: where nobody could work it.
+func _without_page() -> bool:
+	return DisplayServer.get_name() == "headless" and not pages_without_window or bool((host.get("session_config") as Dictionary).get("loot_without_page", false))
+
+
 ## Goes through a fallen fighter's things: the search page, or (no screen: tests, soaks) everything at once.
 func search_body(rec: Dictionary) -> Dictionary:
 	var id := String(rec["id"])
@@ -396,7 +412,7 @@ func search_body(rec: Dictionary) -> Dictionary:
 		rec["body"] = LootBody.of_drop(host.get("session"), rec)      # what is left on him stays with him
 		(rec["body"] as LootBody).coin_cp = ValleyCompanionLife.loot_coin(host, slot, (rec["body"] as LootBody).coin_cp)   # X: Vespera's bond
 	var b: LootBody = rec["body"]
-	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
+	if _without_page():
 		var r := b.take_all(slot)
 		_done_with(id)
 		r["kind"] = "loot_drop"
@@ -433,7 +449,7 @@ func kept_in(id: String) -> Array[ItemModel]:
 
 func open_found(id: String, fill: Callable) -> Dictionary:
 	var b := LootBody.found_chest(host.get("session"), slot, id, fill)
-	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
+	if _without_page():
 		return b.take_all(slot)
 	_open(ExchangeWindow.open_body(self, host.get("session"), slot, b, _text_scale()))
 	_exchange.closed.connect(func() -> void: b.take_purse(slot))

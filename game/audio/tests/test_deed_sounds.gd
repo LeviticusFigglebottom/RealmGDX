@@ -6,6 +6,7 @@ extends SceneTree
 ##   DS4  a shove is heard as a shield's face or as two palms, by what is on his arm, once, at the body it meets, and never as
 ##        the sword in his other hand; a blow of the sword still is (planted: a shove that is told as a swing is heard as the sword)
 ##   DS5  a hold on a rung is heard by what the rung is of; a slide goes on until it ends
+##   DS6  the journal's card: begun, moved, done and lost each ask for a sound of their own, without a place, a second at the most
 ##   DSP  planted: a name without a file, and a voice cut in one frame, are caught
 ##   godot --headless --path game --script res://audio/tests/test_deed_sounds.gd
 
@@ -114,6 +115,18 @@ func _shoves(bank: SoundBank, bridge: WorldAudioBridge) -> void:
 	arena.queue_free()
 
 
+## What the cards of a task ask for: kind -> cue. (ui/hud/task_card.gd: begun | moved | done | lost; the host asks for "task_<kind>".)
+func _cards(bank: SoundBank, bridge: WorldAudioBridge) -> void:
+	var got := {}
+	var long := 0.0
+	for kind: String in ["begun", "moved", "done", "lost"]:
+		var r := bridge.on_ui_event(StringName("task_" + kind), 0)
+		got[String(r.get("cue", ""))] = bool(r.get("ok", false)) and String(r.get("source", "")) == "disk"
+		long = maxf(long, (bank.resolve_stream_info(StringName("task_" + kind))["stream"] as AudioStream).get_length())
+	_ok("DS6", got.size() == 4 and got.values().all(func(b: bool) -> bool: return b) and not got.has("ui_click") and long <= 1.0, "four kinds, four sounds of their own, %.2f s the longest: %s" % [long, got.keys()])
+	_ok("DSP", String(bridge.on_ui_event(&"task_forgotten", 0).get("cue", "")) not in got, "planted: a kind nobody made a sound for gets none of these")
+
+
 func _run() -> void:
 	var bank := SoundBank.new()
 	root.add_child(bank)
@@ -156,6 +169,7 @@ func _run() -> void:
 		v._process(1.0 / 60.0)
 	_ok("DS3", v.is_queued_for_deletion(), "after leave() it is gone, whatever is asked of it")
 
+	_cards(bank, bridge)
 	await _shoves(bank, bridge)
 	_ok("DSP", _wrong(bank, {"name": "tree_sings", "kind": "sfx", "seconds": 1.0}) != "", "a name without a file is caught: %s" % _wrong(bank, {"name": "tree_sings", "kind": "sfx", "seconds": 1.0}))
 	var cut := LoopVoice.at(hand, bank, &"ladder_slides", 12.0)

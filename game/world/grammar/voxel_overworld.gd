@@ -9,6 +9,7 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
+const FallsRock := preload("res://world/nature/falls_rock.gd")
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const PostRail := preload("res://world/grammar/post_rail.gd")
@@ -177,6 +178,11 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 	# b-load: the flora bank's variants grow on workers while the dressing (and, with visuals, the far ring and
 	# water) is built on the main thread; started after the terrain's own worker batch so that one is not delayed.
 	bank = Bank.new()
+	var cliff: Array = [{}]
+	var cliff_job := -1
+	if FallsRock.stands_in(field):
+		var nodes := field.collision_heights()
+		cliff_job = WorkerThreadPool.add_task(func() -> void: cliff[0] = FallsRock.build(nodes), true, "falls rock")
 	if not visuals:
 		if _Shipped.baking():
 			_bake_terrain()           # P1 perf: a headless bake still makes the terrain mesh cache it ships
@@ -184,6 +190,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 		_build_dressing()
 		_build_flora()
 		_build_ice()                  # one stands on it whether it is drawn or not
+		_mount_cliff(cliff_job, cliff)
 		stats["dressing_ms"] = Time.get_ticks_msec() - t0
 		_finish_pf_writes()
 		return stats
@@ -216,6 +223,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 	t0 = Time.get_ticks_msec()
 	_build_flora()
 	_mill_plants()
+	_mount_cliff(cliff_job, cliff)
 	stats["flora_ms"] = Time.get_ticks_msec() - t0
 	_finish_terrain_write()       # a cold build's cache write ran on a worker meanwhile
 	_finish_pf_writes()
@@ -3123,6 +3131,7 @@ func _ice_task(t: int) -> void:
 const FALLS_X0 := -92.0
 const FALLS_X1 := -77.5
 const FALLS_COL_M := 0.5
+const SHEET_IN_M := 1.0              # so far the falls of ground 4 run on into the rock at their right side
 const FALLS_ROW_M := 0.25
 const FALLS_BEND_M := 1.5            # so far before the lip the river begins to bend down
 ## The drops, upstream to downstream: [lip z, lip y, landing y, how far out it lands (m)]. The water then runs on over the
@@ -3149,6 +3158,8 @@ func _falls_task(out: Array) -> void:
 	y.resize(cols * rows)
 	steep.resize(cols * rows)
 	land.resize(cols * rows)
+	var fell := PackedFloat32Array()      # how far down a drop the water is, 0 at its lip and 1 where it lands
+	fell.resize(cols * rows)
 	for i in cols:
 		var x := FALLS_X0 + float(i) * FALLS_COL_M
 		var wob := sin(x * 1.1) * 0.16 + sin(x * 2.7 + 1.0) * 0.09
@@ -3172,12 +3183,14 @@ func _falls_task(out: Array) -> void:
 				h -= dip * near_lip * near_lip
 				st = 0.3 * near_lip * near_lip
 			var la := 0.0
+			var dn := 0.0
 			for k in 3:
 				var d: Array = drops[k]
 				if z <= float(d[0]):
 					break
 				var t := (z - float(d[0])) / float(d[3])
 				if t < 1.0:
+					dn = t
 					if bends and k == 0:
 						h = lerpf(float(d[1]) - dip, float(d[2]), t * (0.22 + 0.78 * t))      # it goes on falling as it came over the lip
 						st = clampf(0.3 + t * 1.8, 0.0, 1.0)
@@ -3190,6 +3203,7 @@ func _falls_task(out: Array) -> void:
 					var u := clampf((z - float(d[0]) - float(d[3])) / maxf(0.1, run), 0.0, 1.0)
 					h = lerpf(float(d[2]), float(drops[k + 1][1]) if k < 2 else float(d[2]), u)
 					st = 0.0
+					dn = 0.0
 					la = 1.0 - 0.55 * u
 			# Over a rock standing in the stream: the water hides the rib and the ledges' broken edges.
 			var ground := -1000.0
@@ -3201,6 +3215,7 @@ func _falls_task(out: Array) -> void:
 			y[j * cols + i] = h
 			steep[j * cols + i] = st
 			land[j * cols + i] = la
+			fell[j * cols + i] = dn
 	# Water never runs uphill, and a hump spreads into the sheet beside it.
 	for j in range(rows - 2, -1, -1):
 		for i in cols:
@@ -3213,6 +3228,7 @@ func _falls_task(out: Array) -> void:
 	var n := PackedVector3Array()
 	var c := PackedColorArray()
 	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
 	var ix := PackedInt32Array()
 	for layer in 2:
 		var base := v.size()
@@ -3227,12 +3243,17 @@ func _falls_task(out: Array) -> void:
 				if j > 0:
 					along += Vector2(FALLS_ROW_M, h - y[k - cols]).length()
 				var p := Vector3(FALLS_X0 + float(i) * FALLS_COL_M, h, z0 + float(j) * FALLS_ROW_M)
+				if bends and i == cols - 1:
+					p.x += SHEET_IN_M            # into the grown rock: the shaded side of the old channel stood beside it as a black line
 				var side := float(mini(i, cols - 1 - i)) * FALLS_COL_M
+				if bends and i < cols - 1 and i * 2 > cols:
+					side += SHEET_IN_M           # (it thins out only in there, not before the line)
 				v.append(p + nr * (0.16 * float(layer)))
 				n.append(nr)
 				var comes := smoothstep(0.0, 1.9, float(j) * FALLS_ROW_M) if bends else 1.0      # it comes out of the river's own surface
 				c.append(Color(steep[k], land[k], clampf(side / 1.5, 0.0, 1.0) * comes, float(layer)))
 				uv.append(Vector2(p.x + 256.0 + 37.0 * float(layer), along))
+				uv2.append(Vector2(fell[k], 0.0))
 		for i in cols - 1:
 			for j in rows - 1:
 				var a := base + i * rows + j
@@ -3243,6 +3264,7 @@ func _falls_task(out: Array) -> void:
 	arr[Mesh.ARRAY_NORMAL] = n
 	arr[Mesh.ARRAY_COLOR] = c
 	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
 	arr[Mesh.ARRAY_INDEX] = ix
 	out[0] = arr
 
@@ -3252,6 +3274,7 @@ func _mount_falls(arr: Array) -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var m := ShaderMaterial.new()
 	m.shader = load("res://world/grammar/falls_sheet.gdshader")
+	m.set_shader_parameter(&"threads", 1.0 if FallsRock.stands_in(field) else 0.0)
 	m.render_priority = 1
 	mesh.surface_set_material(0, m)
 	var mi := MeshInstance3D.new()
@@ -3260,6 +3283,45 @@ func _mount_falls(arr: Array) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	_build_falls_spray()
+
+
+var falls_growth: Array = []          # what grows on that rock: GroundCarpet lays it
+
+
+## The rock of the falls' cliff (FallsRock): drawn in the ground's own material, walked on as it is drawn.
+func _mount_cliff(job: int, made: Array) -> void:
+	falls_growth = []
+	if job < 0:
+		return
+	WorkerThreadPool.wait_for_task_completion(job)
+	var got: Dictionary = made[0]
+	if got.is_empty():
+		return
+	add_child(FallsRock.body_of(got))
+	if not visuals:
+		return
+	falls_growth = got["growth"]
+	for k in (got["trees"] as Array).size():
+		var kind := "birch_a" if k != 1 else "pine_b"
+		if bank != null and bank.meshes.has(kind):      # a seedling that found a crack: small, crooked, out over the water
+			var mt := MeshInstance3D.new()
+			mt.name = "FallsSeedling%d" % k
+			mt.mesh = bank.meshes[kind]
+			var small := [0.36, 0.24, 0.30][k] as float
+			mt.transform = Transform3D(Basis.from_euler(Vector3(0.20, 1.3 + 2.1 * float(k), 0.10)).scaled(Vector3(small, small * 0.9, small)), got["trees"][k])
+			mt.visibility_range_end = 120.0
+			add_child(mt)
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, got["arrays"])
+	mesh.surface_set_material(0, home_ground_material())
+	home_ground_material().set_shader_parameter(&"falls_at", Vector4((FALLS_X0 + FALLS_X1) * 0.5, -170.5, (FALLS_X1 - FALLS_X0) * 0.5, 1.0))
+	home_ground_material().set_shader_parameter(&"falls_rock", M.top_color(int(F.Mat.ROCK) * 4 + 2))
+	var mi := MeshInstance3D.new()
+	mi.name = "FallsRock"
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	_relief_tiles.append({"mi": mi, "centre": Vector3(-84.0, 0.0, -172.0), "half": 32.0})      # its shadow comes on where the player is near, as the crags' own
 
 
 ## The water material for a body of water at `level`.
@@ -3568,6 +3630,29 @@ static func lip_rock(x: float, z: float) -> bool:
 	return z > FALLS_TOP_Z - 2.2 and z < FALLS_FOOT_Z and (x < FALLS_X0 - 0.5 or x > FALLS_X1 + 0.5) and absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0
 
 
+## So far (m) from the river's edge the water above the falls may reach: to where its ground rises out of it. Before ground 4 it was cut at three.
+static func upper_reach(f: VoxelTerrainField) -> float:
+	return 5.0 if f.land_rev >= F.SPRAY_REV else 3.0
+
+
+## Whether the ground of this lattice cell, as it is drawn, dips under water at level `w` though none of its steps lies a hand under it. Where
+## the shore's skin covers the water's edge nobody sees that; beside bare rock the sheet ended there in the air, in steps of half a metre.
+static func runs_out(f: VoxelTerrainField, li: int, lj: int, w: float) -> bool:
+	if f.land_rev < F.SPRAY_REV or not cliff_bare(f, f.x0 + (float(li) + 0.5) * 0.5, f.z0 + (float(lj) + 0.5) * 0.5):
+		return false
+	return drawn_low(f, li, lj) < w - 0.01
+
+
+## The lowest ground (m) of a lattice cell as it is drawn.
+static func drawn_low(f: VoxelTerrainField, li: int, lj: int) -> float:
+	var low := 1.0e6
+	for k in 9:
+		var h := f.bend_at(float(li * 2 + k % 3), float(lj * 2 + int(float(k) / 3.0))) * 0.25
+		if not is_nan(h):                  # (a node with no ground to speak of)
+			low = minf(low, h)
+	return low
+
+
 ## Water top (m) of a lattice cell, or -1000 when dry. Lattice cell (li, lj) covers terrain cells 2li..2li+1.
 ## With the open country its river has the channel down to UPPER_FOOT_Z (RegionWater.reach): dry here, unless `beyond` asks for the level there.
 func _water_top(li: int, lj: int, beyond := false) -> float:
@@ -3586,7 +3671,7 @@ func _water_top(li: int, lj: int, beyond := false) -> float:
 		if z < FALLS_TOP_Z:
 			if lip_rock(x, z) or (z < UPPER_FOOT_Z and _hands_over and not beyond and field.land_rev >= F.SPRAY_REV):
 				return -1000.0
-			return UPPER_WATER_Y if (re < 3.0 and ground_lo < UPPER_WATER_Y - 0.1) else -1000.0
+			return UPPER_WATER_Y if (re < upper_reach(field) and (ground_lo < UPPER_WATER_Y - 0.1 or runs_out(field, li, lj, UPPER_WATER_Y))) else -1000.0
 		var tier := ValleyLandscapeBuilder.falls_bed(z, x) + LEDGE_WATER
 		if re < 0.6 and float(hi) * 0.25 < tier - 0.05:
 			return tier
@@ -3629,7 +3714,7 @@ func _trodden(x: float, z: float) -> float:
 static func cliff_bare(f: VoxelTerrainField, x: float, z: float) -> bool:
 	if f.land_rev < F.SPRAY_REV or z < F.CLIFF_C.y - F.CLIFF_HALF.y - 2.0 or z > FALLS_FOOT_Z or absf(x - F.CLIFF_C.x) > F.CLIFF_HALF.x + 2.0:
 		return false
-	if z > FALLS_TOP_Z - 3.0:
+	if z > FALLS_TOP_Z - (0.75 if F.grown_cliff else 3.0):      # (to the lip itself where the bank has no steps: the soft shore ended there three metres short)
 		return true
 	for dj: float in [-0.25, 0.25]:
 		for di: float in [-0.25, 0.25]:

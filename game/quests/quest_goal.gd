@@ -112,7 +112,7 @@ static func given(lv: Node, slot: int, resting := false) -> Dictionary:
 		var g := TownDuty.goal(tl, lv, resting)
 		if g != "":
 			return {"line": g, "key": "given:duty", "pos": TownDuty.goal_pos(lv)}
-	if resting or by_hand(lv, slot) or String(tracked(lv, slot).get("quest_kind", "")) == LineT.QUEST_KIND:
+	if resting or by_hand(lv, slot) or String(tracked(lv, slot).get("quest_kind", "")) in [LineT.QUEST_KIND, WaysBook.KIND]:      # (what he has just said yes to)
 		return {}
 	var k := TownKin.goal(lv)
 	return {"line": k, "key": "given:kin", "pos": TownKin.goal_pos(lv)} if k != "" else {}
@@ -122,6 +122,9 @@ static func goal(lv: Node, slot: int) -> Dictionary:
 	var e := tracked(lv, slot)
 	var w: Variant = lv.get(&"world")
 	var hero: Variant = lv.get(&"player_actor")
+	var beside := WordGiven.cart(lv) if ValleyStories.due_quest(lv, slot) == "" else {}      # cloud W: the line speaks of the cart he walks beside
+	if not beside.is_empty() and is_instance_valid(w) and is_instance_valid(hero):
+		return _from_here(w as ValleyWorld, hero as Node3D, {"key": "word:beside", "title": "", "pos": beside["pos"], "person": false, "tall": 0.0, "way": ""})
 	if is_instance_valid(w) and is_instance_valid(hero):
 		var word := given(lv, slot)
 		if word.is_empty() and e.is_empty():

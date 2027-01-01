@@ -25,6 +25,7 @@ const _JourneyStart = preload("res://scenes/valley/journey_start.gd")
 const _PlayerWords = preload("res://ui/kit/player_words.gd")
 const SUB := "towns/kin.json"
 const PART := "kin"
+const WED_ONLY := "wed"           # journey.kin of a life that began by taking over somebody (ValleyOwnLife)
 const VERSION := 1
 const CARD_NAME := "KinCard"
 const CALL_NEAR_M := 9.0
@@ -92,7 +93,13 @@ func _begin(lv: Node) -> void:
 	var j: Variant = s.get(&"journey")
 	if planted_nobody or not (j is Dictionary) or String((j as Dictionary).get("kin", "")) == "":
 		return
-	var who := caller_of(s, lv)
+	var life := ValleyOwnLife.record(lv)
+	if String((j as Dictionary)["kin"]) == WED_ONLY and (life.is_empty() or TownLife.today(lv) <= int(life["day"])):
+		return                                  # cloud X: who wakes in an existing life was met that morning; the evening after is for the one he is wed to
+	var who := caller_of(s, lv) if String((j as Dictionary)["kin"]) != WED_ONLY else _wed_to(s)
+	if String((j as Dictionary)["kin"]) == WED_ONLY and (who.is_empty() or str(int(who["pid"])) == String(life["pid"])):
+		(j as Dictionary)["kin"] = ""            # nobody, or they stood at his bed already; and a debt nobody has is not made up
+		return
 	if who.is_empty() or not who.has("own") and OneVoice.held(lv):
 		return                                  # nobody lives here yet: next tick; or he has his first worry still, and is called by nobody
 	(j as Dictionary)["kin"] = ""
@@ -145,6 +152,18 @@ static func caller_of(s: Object, lv: Node) -> Dictionary:
 		var a: Object = r.agent(String(k)) if r != null else null
 		if a != null:
 			return {"kind": kind, "pid": 0, "key": String(k), "name": String(a.get(&"speaker")), "role": ""}
+	return {}
+
+
+## The one he is wed to, where they live in this town; {} for nobody.
+static func _wed_to(s: Object) -> Dictionary:
+	var me := int((s.get(&"journey") as Dictionary).get("person_id", 0))
+	var all: Array = s.get(&"chronicle").call(&"get_notables", 0)
+	for n: Dictionary in all:
+		if int(n["id"]) == me and int(n.get("spouse", 0)) != 0:
+			for p: Dictionary in all:
+				if int(p["id"]) == int(n["spouse"]) and int(p.get("residence", 0)) == int(s.get(&"active_settlement_id")) and not LostPeople.is_lost(s.get(&"chronicle"), int(p["id"])):
+					return _row("wed_high" if String(n.get("role", "")) in (doc().get("high_roles", []) as Array) else "wed", p)
 	return {}
 
 

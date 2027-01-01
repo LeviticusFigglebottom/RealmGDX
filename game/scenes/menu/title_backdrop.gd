@@ -35,6 +35,8 @@ const SHADOW_CASTER_MARGIN_M := 24.0
 
 ## Set before the node enters the tree. False keeps the painted still (headless runs, `enable_backdrop` off).
 var want_live: bool = true
+## Tests only: built without a window too, as a player has it (test_title_as_seen.gd).
+static var live_without_window := false
 ## 0 stops the drift (reduced motion).
 var motion_scale: float = 1.0
 
@@ -69,7 +71,7 @@ var _anchor := Vector3.ZERO
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if want_live and DisplayServer.get_name() != "headless":
+	if want_live and _seen():
 		build_live()
 
 
@@ -99,8 +101,12 @@ func _notification(what: int) -> void:
 					_let_go()
 					status = "still: let go behind a journey"
 					queue_redraw())
-	elif want_live and not live and DisplayServer.get_name() != "headless":
+	elif want_live and not live and _seen():
 		build_live()
+
+
+static func _seen() -> bool:
+	return live_without_window or DisplayServer.get_name() != "headless"
 
 
 func _let_go() -> void:

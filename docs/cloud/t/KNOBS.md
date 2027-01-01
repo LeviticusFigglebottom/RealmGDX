@@ -189,7 +189,7 @@ slower Will; Frontier Colonies more beasts and a slower Will; Shattered Province
 | `camera.default` | valley | test_config_live_camera |
 | `player.skill_rate` | valley | test_config_live_world |
 | `player.perk_pace` | valley | valley run: arrive.pages:character, later.pages:character; test_config_live_world |
-| `player.morphology` | off the page | The marks it would show are worked out only on the console; no body in play carries one. |
+| `player.morphology` | valley | off or tint, read live by the hero's body (game/magic/body_marks.gd); "full" stays shut; test_sk_magic_marks |
 | `player.companion_cap` | valley | test_config_live_phase_b_reach |
 | `player.companion_death` | valley | test_config_live_wave7b_gameplay_rules |
 | `player.needs` | valley | test_config_live_world |

@@ -33,6 +33,7 @@ const FreeGoal := preload("res://scenes/valley/free_goal.gd")
 const GOAL_EVERY_S := 0.5
 ## Tests only (test_z_first_hour --planted): true lets every notice through at once, as before cloud Z.
 static var planted_no_pacing := false
+static var planted_no_crown := false      # the same for crown_goal (test_war_small_matter --planted)
 static var planted_in_a_fight := false      # tests only: it is told in the middle of one
 static var _rules: Dictionary = {}
 static var _common: Dictionary = {}
@@ -654,6 +655,8 @@ func goal() -> String:
 	var life := ValleyLife.of(host)
 	var tlife: Object = life.provider("townlife") if life != null else null
 	var g := ValleyStories.due_goal(host)                              # somebody stands there and waits (cloud MQ)
+	if g == "":
+		g = WordGiven.goal(host)                                        # the cart he walks beside (cloud W)
 	var word := _QuestGoal.given(host, int(host.get(&"local_slot"))) if g == "" else {}      # his master's work of today, or the caller of his past (cloud PR): the compass leads there too
 	if String(word.get("key", "")) == "given:duty":
 		g = String(word["line"])
@@ -720,6 +723,9 @@ static func whole(g: String, cap: int) -> String:
 ## (QA V10: the board and the Flagon it named know of no war). The war and the man stand in one sentence: with long names only the
 ## first has room (`whole`), and then the line said that there is a war and not what to do. "" in every other journey, and where no banner is at war.
 static func war_goal(p_host: Node, slot: int) -> String:
+	var crown := crown_goal(p_host, slot)
+	if crown != "":
+		return crown
 	var s: Variant = p_host.get(&"session")
 	var j: Variant = (s as Object).get(&"journey") if s != null else null
 	var ex: Variant = (j as Dictionary).get("experience", {}) if j is Dictionary else {}
@@ -731,6 +737,29 @@ static func war_goal(p_host: Node, slot: int) -> String:
 		return ""
 	var b0: Dictionary = calling[0]         # which war: named (QA AUDIT_6 no. 5), in the short names people use, to stay on one line
 	return UiPanelModel.shared_strings().tr_key("hud.goal.war", {"who": sv.serjeant_name(), "foe": short_realm(String(b0.get("enemy_name", "")))})
+
+
+## A ruler at war: the war is his errand before any village's (docs/cloud/w/WAR_PLAYED.md: the line spoke of a cart in Bramaewick from
+## the herald to the peace). Until the hosts march, the hour and where he says that he comes too; after it, where he reads how it stands.
+static func crown_goal(p_host: Node, slot: int) -> String:
+	if planted_no_crown:
+		return ""
+	var c := p_host.get_node_or_null(ValleyWarCampaign.NODE_NAME) as ValleyWarCampaign
+	var desk := c._desk() if c != null else null
+	if desk == null or not desk.is_ruler(slot):
+		return ""
+	if c.queued().any(func(q: Dictionary) -> bool: return String(q.kind) == "brought"):
+		return ""                                     # their herald is still on the road with it
+	var wars: Array = desk.wars(slot)
+	if wars.is_empty():
+		return ""
+	var w: Dictionary = wars[0]
+	var foe := short_realm(String(w.get("realm_name", "")))
+	var marches := int(w.get("march_tick", 0))
+	var key := "hud.goal.war_stands"
+	if c._now() < marches:
+		key = "hud.goal.war_pledged" if int(ValleyBattle.of(p_host).marching.get(slot, 0)) != 0 else "hud.goal.war_march"
+	return UiPanelModel.shared_strings().tr_key(key, {"foe": foe, "when": ValleyWarCampaign.when(marches, c._now())})
 
 
 ## "the Holy See of Torimund" -> "Torimund"; a name without "of" stays whole.

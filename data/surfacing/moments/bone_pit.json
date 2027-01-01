@@ -1,0 +1,83 @@
+{
+ "doc": "The bone pit: an old hound who lies apart from the pack, out_m from the body (farther than the pack looks), on a thing that somebody wants back. Unwashed of man he does not come nearer than asks_m: she carries it off, shies_m. When he has rolled in the carrion she makes four signs, and each is answered right for held_<sign> seconds within most_<sign>, or she nips him: stare (he looks away: the cosine of his look to her under away_dot), lies (he stands still), goes (he scratches where she has), bows (he runs, faster than run_mps). prize: what she lies on. Two ends: one, other; stays: what lies there from then on; gone 1: she does not.",
+ "species": "carrion_hound", "prize": "leg", "out_m": [17.0, 15.0, 19.0], "asks_m": 6.5, "sees_m": 12.0, "shies_m": 9.0, "lost_m": 24.0, "away_dot": 0.3, "run_mps": 4.2,
+ "held_stare": 1.6, "most_stare": 8.0, "held_lies": 3.0, "most_lies": 11.0, "most_goes": 18.0, "held_bows": 0.9, "most_bows": 9.0,
+ "cues": {"roll": "impact_mud", "growl": "wolf_growl_1", "stare": "wolf_growl_2", "lies": "dog_whine_1", "goes": "pads_round", "bows": "dog_bark_1", "dig": "pe_break_earth_1", "nip": "bite_hide_1", "glad": "dog_whine_1"},
+ "said": "People say that there is an old one among them who does not hunt any more, and has a thing up there that she lets nobody near.",
+ "words": {
+  "roll": "Roll in it", "dig": "Scratch there, too", "hers": "Sit down with her",
+  "roll_title": "Properly",
+  "roll_text": "It was a cow, or two of them. You look round. There is nobody. You take off your hat, since it is a good hat, and lie down, and do it properly, on your back, with your legs in the air, as you have seen it done. One can say this for it, that after the first shoulder it makes no more difference. When you stand up even the flies keep a certain distance. And over there, by her thing, the old hound has lifted her head. She looks at you as one looks at *somebody*.",
+  "smells": "She lifts her lip, takes her thing by the middle, and carries it off, farther than you could throw it. It is not that you are a man. It is that one can smell it from here.",
+  "comes": "She lets you come. The nose goes up, and down, and up again. So far there is nothing to be said against you.",
+  "sign_stare": "She gets up, very stiff, and looks you straight in the eye. It is a question. She would like to see whether anybody has brought you up.",
+  "right_stare": "You find something of the greatest interest on the horizon. From the corner of your eye you see that she has found it too.",
+  "wrong_stare": "You look back. One does not do that. You have it in the calf now, not deep, as one raps a child on the knuckles. Next time there is surely something else to look at.",
+  "sign_lies": "She yawns with all that she has, goes round three times, and lies down. There is no hurry here. Or is there?",
+  "right_lies": "Nobody does anything. It is done very well, on both sides.",
+  "wrong_lies": "You shift from one foot to the other, like somebody who has something to sell. She gets up and nips you in passing. When one lies down, the other one stands *still*.",
+  "sign_goes": "She trots off with her nose to the ground, and stops, and scratches, and looks round at you. Well?",
+  "right_goes": "You scratch where she has scratched, with both hands, and throw it out behind you. There is nothing there. There was not meant to be.",
+  "wrong_goes": "You let her stand there and scratch by herself. On her way back she catches you behind the knee, with one tooth. It is a matter of doing it *too*.",
+  "sign_bows": "Her elbows go down on the ground, and the hind end stays up in the air. She must be fourteen. It looks quite foolish, and you know at once what it means.",
+  "right_bows": "You run, and she runs. For twenty paces there is an old hound beside you with her ears blown inside out. Then she has to stand and cough, and so do you.",
+  "wrong_bows": "You stand there. She stays like that for a little, with her end in the air, as one does who has said something silly at table. Then you get it for that. When somebody asks one like this, one *runs*.",
+  "kin": "She lies down by her thing again, and moves over. It is no more than a hand's breadth. It is meant for you.",
+  "left": "You have gone off, in the middle of it. She looks after you, and then she lies down on her thing again.",
+  "ask_title": "The best bone in the world",
+  "ask_text": "It is a leg. It is made of ash wood, with a strap and a good shoe, and under the knee somebody has burned a name into it: JOST. You know him. He sits by the town gate, and lost it in the war, as he will tell anybody; but that was the other one. This one he had taken off in the hay, on account of the heat, and when he woke up there were only prints. That is two years ago. Since then he has had a crutch, and swears at every dog in the street. She has gnawed on it every evening, and in all that time it has not grown less. One can see what that means to her. She gives it a push with her nose, over to you. You may, too.",
+  "one": "Take it back to him", "other": "Gnaw on it, and give it back to her"
+ },
+ "ends": [
+  {"id": "one", "title": "Teeth all round", "stays": "seat",
+   "text": "First you gnaw on it, once; anything else would have been rude. Then you show her that you would like to have it. She thinks about it for a long time, and then she lays her head on her paws and looks the other way, so as not to have seen. By the gate Jost turns it over and over. There are teeth all round the calf, quite small dents, and very even. \"Every *evening?*\" he says. He has the plane in his hand already. Then he puts the plane away, and straps it on as it is. On Sunday he goes up there with a ham bone in his coat, and one cannot hear him swear. He only wants to know, he says, who it is that was so fond of it.",
+   "win": {"item": "gnawed_buckle", "count": 1, "boon": "humble_heart", "boon_days": 8},
+   "after": "Some way off from the bone pit lies a flat stone, for sitting on. On Sundays an old soldier sits there with one leg off, and an old hound lies by him, and they take turns at it.",
+   "heard": "Jost's got his leg back! With *teeth* in it, all the way round. Do you think that he'd have them planed off? He shows them to everybody. He says that nobody was ever so fond of any part of him. And his wife was standing there!"},
+  {"id": "other", "title": "It gets no less", "stays": "leg",
+   "text": "It tastes of ash, and of old strap, and of her. You gnaw for as long as is polite, and give it back, and she gnaws, and gives it to you, and so it goes on until the sun is down, to and fro, as others do with a pipe. In the town you tell Jost that it has been seen. \"Where?\" he says. You tell him that, and the rest as well. He is quiet for a bit. \"Every evening?\" he says. \"I never had it on after supper.\" Then he limps off to the joiner to have himself measured for one of lime wood. It pinches. When he is asked about the old one he says, not without pride, that it has found something better.",
+   "win": {"item": "gnawed_buckle", "count": 1, "boon": "sharp_nose", "boon_days": 8},
+   "after": "Some way off from the bone pit an old hound lies on a wooden leg and gnaws, and it gets no less. Now and then somebody has put an old shoe there, to go with it.",
+   "heard": "Jost wants a new leg from me, out of lime. And where's the old one, I ask him? \"She's happy with it,\" he says. I didn't ask any further. If one asks Jost, one gets an answer."}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that one of them pricks up her ears at a name, only that nobody knows which.", "prize": "collar",
+   "words": {
+    "ask_title": "A brass plate",
+    "ask_text": "It is a collar, and it was red. It would go round the neck of a dog that is not quite grown. There is a brass plate on it, licked smooth, and one has to hold it against the light. \"Thistle,\" it says. \"Lives at Wenzel's, by the bridge.\" You know the house. An old man puts a bowl out before the door there every evening. He used to have a dog; then an army came along the road, and whatever could run ran after it. That is eleven years ago, and the cats down there are very fat. She has carried it about all that time. She cannot read it either. She looks at you, and there is a place on her neck, now that one sees it from so near, where the hair has never quite grown again.",
+    "one": "Say the name", "other": "Put it in your pocket, and say nothing to her"},
+   "ends": {
+    "one": {"title": "Late", "stays": "grass", "gone": 1,
+     "text": "You say it quite softly. One of the ears goes up by itself; the other has not been there for a long time. She looks round to see who is meant. You say it again. And then something happens at the hind end of an old grey carrion hound that has not happened there for eleven years. At first it only twitches. She comes after you all the way, at six paces, and at the bridge she stops. The bowl is out. The door stands open, since it is warm, and inside sits Wenzel, and does not get up, so as not to break anything. \"You're late,\" he says. And, after a time: \"And you *stink*.\" It is not quite clear which of you he means.",
+     "win": {"item": "hounds_burr", "count": 1, "boon": "safe_passage", "boon_days": 8},
+     "after": "Some way off from the bone pit there is a place where somebody used to lie. The grass has come up there. Sometimes one of the young ones stands beside it, and sniffs, and looks down the road.",
+     "heard": "There's a wolf lying at Wenzel's door! No, he says, not a wolf, that's his little Thistle, and she's only been out for a bit. I went by on the other side of the road. She looked at me as if *I* were the one who's new here."},
+    "other": {"title": "Five bowls", "stays": "bowls",
+     "text": "You put it in your pocket. She watches you do it, and lays her head on her paws, like somebody who has got a thing seen to at last. Behind her, at the pit, four grown ones are at odds about a hoof, and they all have her ears. \"Is she well?\" says Wenzel. He has the collar on his knee, and his thumb on the plate. She is grey, you say, and she rules over all of them, and they bring her the soft bits. He nods, for a long time. \"One could never tell her anything,\" he says. In the evening he carries out the bowl, as he always does. Then he goes in again, and comes out with four more.",
+     "win": {"item": "hounds_burr", "count": 1, "boon": "shepherds_eye", "boon_days": 8},
+     "after": "Some way off from the bone pit stand five wooden bowls, and an old man fills them of an evening, and is home before dark. Nobody on that side has missed a lamb since.",
+     "heard": "Wenzel has bought five *bowls* from me. One for each, he says. Each what? And then he put a little red collar on the counter, and there was no stopping him. He's a grandfather, he says."}}},
+  {"said": "People say that something was carried off up there, and that one does better not to ask the sacristan about it.", "prize": "bone",
+   "words": {
+    "ask_title": "The knee of Saint Alduin",
+    "ask_text": "It is a bone. There are four hundred bones here; but this one has a silver band round it, with writing, and not one of them has ever put a tooth into it, and that is strange, when one thinks of what they have put their teeth into. So here he is. For three hundred years the knee of Saint Alduin has lain in a gilded box in the town and healed the lame. Since the spring the box has been locked, and the sacristan says that the saint is *resting*. She pushes it over to you, and beside it, to compare, she lays her own left foreleg. You look from the one to the other. You are no bonesetter. But you have known a good many dogs, and for an hour now you have been one, and it is the same bone.",
+    "one": "Take him back to his box, and hold your tongue", "other": "Leave him among his own, and take the sacristan another"},
+   "ends": {
+    "one": {"title": "Resting", "stays": "bare",
+     "text": "You bring him by night, in your neckerchief. The sacristan falls on your neck, and lets go again rather quickly, on account of the smell. \"Did anything strike you about it?\" he asks, and polishes the box. A fine knee, you say. He polishes. \"My master told me when he was dying,\" he says, \"and his told him.\" He locks it, and hangs the key round his neck. \"But three hundred years, my friend! They came in here on two sticks, and they went out on their own legs. One forgets the sticks, and runs.\" He thinks about it. \"Have you ever noticed *how* they run?\"",
+     "win": {"item": "saints_candle", "count": 1, "boon": "light_feet", "boon_days": 8},
+     "after": "Some way off from the bone pit an old hound lies on the bare ground, beside a stick that somebody has thrown away. On the saint's day she goes down to the town, and all the dogs from round about go with her, and sit before the church door, quite still, until it is over.",
+     "heard": "The saint has had his rest, and he's *working* again! My sister was there with her hip. She threw the stick away, and went off down the lane like a puppy. And now all the dogs come up to her, and sit."},
+    "other": {"title": "Among his own", "stays": "mound",
+     "text": "Under the thorn the earth is soft. She digs, and you dig, and with two it goes quickly. The silver band you keep for the box. As to the rest you think for a while, and then you pick a good one out of the four hundred: cow, left, fore. The sacristan holds it up to the light. He has seen a thing or two in his time. \"He has grown,\" he says at last. That will be the rest, you say. The next day it heals a carter. She lies on the place under the thorn, and none of the young ones may set foot there, and that night one could have sworn that they were singing.",
+     "win": {"item": "saints_candle", "count": 1, "boon": "quiet_dead", "boon_days": 8},
+     "after": "Some way off from the bone pit, under a thorn, there is a small mound, and an old hound lies on it. Now and then one of the others brings something and lays it down there. Nobody touches it.",
+     "heard": "It's done the saint so much good, that rest. He's broader. The carter lay an hour before him with his back, and gets up, and is well, and what does he do? He *moos*. For joy, he says."}}}
+ ],
+ "items": {
+  "gnawed_buckle": {"name": "a buckle, much gnawed", "desc": "It belongs to a strap, and that belongs to a leg, and that is a long story.", "value": 9},
+  "hounds_burr": {"name": "a burr out of an old hound's coat", "desc": "She held still for it. That does not happen to everybody.", "value": 8},
+  "saints_candle": {"name": "a candle end from Saint Alduin's", "desc": "It smells of wax and, when it is warm, ever so little of dog.", "value": 11}
+ }
+}

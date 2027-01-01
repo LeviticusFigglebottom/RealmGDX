@@ -11,6 +11,15 @@
     "caption_again_s": 180,
     "young_pitch": 1.45
   },
+  "fall_doc": "A body that comes down (CreatureVoices), by its height (MonsterPresence.HEAVY_M on: great) or its bulk (radius squared times its longer side, cubic metres): [cue, how many takes]. A man is 0.08, a boar 0.18, a troll 0.3, a basilisk of a hall 21.",
+  "fall": {"great": ["beast_falls", 2], "heavy": ["beast_drops", 2], "man": ["thud_cloth", 0], "great_bulk": 2.5, "heavy_bulk": 0.15},
+  "leap_doc": "A great beast that leaps (CreatureVoices): off as it throws itself off, wings by a body that can fly, so many seconds after it: [cue, how many takes]. It comes down as a fall does.",
+  "leap": {"off": ["beast_leaps", 2], "wings": ["wings_great", 2], "wings_at_s": [0.3, 0.85]},
+  "lords_doc": "What a lord's body is heard to do (LordVoices, by figure): what -> a row of data/audio/deeds.json. breaks_s: so long before his false stroke lands the crack begins (the sound's own report comes then).",
+  "lords": {
+    "boss_rime_wight": {"high_m": 2.0, "breaks": "lord.arm_breaks", "breaks_s": 0.66, "open": "lord.open", "mends": "lord.mends", "goes": "lord.creak", "goes_every_s": [3.5, 9.0]},
+    "boss_hive_queen": {"high_m": 1.6, "hum": "lord.hum", "last": "lord.wings_last"}
+  },
   "kin_doc": "The voices of monsters, by kind: data/creatures/<id>.json `voice` names one and says how deep. `n` 0: the cue is one take, named as it stands. notice: it has seen him; windup, hurt, kill as in a fight.",
   "kin": {
     "goblin": {
@@ -152,6 +161,20 @@
       "hurt": {"cue": "actor_humanoid_hurt", "n": 0, "pitch": 1.0, "loud": "call", "reach": 34, "db": -10.0},
       "kill": {"cue": "actor_humanoid_death", "n": 0, "pitch": 1.0, "loud": "call", "reach": 34, "db": -10.0}
     }
+  },
+  "arts_doc": "Calls that belong to one kind's own art (WildArts: monsters/wilds.json `arts`), beside those of its kin.",
+  "arts": {
+    "bone_coyote": {"call": {"cue": "men_called", "n": 0, "pitch": 0.86, "loud": "call", "reach": 75, "db": -8, "caption": "Somebody you know calls you, out in the dark", "caption_m": 62}},
+    "vrykolakas": {"knock": {"cue": "pe_door_knock", "n": 3, "pitch": 0.72, "loud": "call", "reach": 60, "db": -4, "always": true, "caption": "One knock at a door", "caption_m": 48},
+      "dog": {"cue": "dog_whine", "n": 1, "pitch": 0.8, "loud": "call", "reach": 70, "db": -9, "always": true, "caption": "A dog whines, and goes quiet", "caption_m": 60},
+      "burns": {"cue": "matter_fire_spread", "n": 0, "pitch": 0.8, "loud": "call", "reach": 40, "db": -4, "caption": "The grave catches fire", "caption_m": 30},
+      "sign": {"cue": "bird_alarm", "n": 1, "pitch": 0.8, "loud": "call", "reach": 62, "db": -9, "caption": "A bird starts up, and then nothing sings", "caption_m": 48}},
+    "harpy_flock": {"sign": {"cue": "laugh", "n": 0, "pitch": 1.45, "loud": "call", "reach": 62, "db": -8, "caption": "Laughter, high up, where nobody can stand", "caption_m": 48}},
+    "dust_devil": {"sign": {"cue": "pl_leaf_gust", "n": 2, "pitch": 0.75, "loud": "call", "reach": 62, "db": -5, "caption": "Dry weeds rattle, and there is no wind", "caption_m": 48}},
+    "giant_scorpion": {"sign": {"cue": "spider_hiss", "n": 1, "pitch": 0.7, "loud": "call", "reach": 62, "db": -8, "caption": "Something clicks among the leaves, and stops", "caption_m": 48}},
+    "satyr_band": {"sign": {"cue": "hand_pipe", "n": 0, "pitch": 0.9, "loud": "call", "reach": 62, "db": -8, "caption": "A pipe, somewhere among the trees", "caption_m": 48}},
+    "charcoal_outlaws": {"smoke": {"cue": "matter_quench_steam", "n": 0, "pitch": 0.8, "loud": "call", "reach": 40, "db": -6, "caption": "Wet leaves hiss on the fire", "caption_m": 30},
+      "sign": {"cue": "cough", "n": 0, "pitch": 0.85, "loud": "call", "reach": 62, "db": -8, "caption": "Men cough in their own smoke", "caption_m": 48}}
   },
   "species": {
     "cow": {

@@ -66,7 +66,7 @@ func _ware(only := "") -> Array:
 	for id: String in _card_ids(v):
 		if id.begins_with("buy:") and (only == "" or id == only):
 			var b := _card_button(v, id)
-			var rx := RegEx.create_from_string("(\\d+)").search(b.text if b != null else "")
+			var rx := RegEx.create_from_string("(\\d+)(?!.*\\d)").search(b.text if b != null else "")      # the last number: the first is the row's key
 			var w: Array = [id.trim_prefix("buy:"), int(rx.get_string(1)) if rx != null else -1, id]
 			if int(w[1]) > int(best[1]):
 				best = w

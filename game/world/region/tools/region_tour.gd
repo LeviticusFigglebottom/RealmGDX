@@ -167,9 +167,35 @@ func _pager_state(points: Array) -> String:
 	return out
 
 
+## A shot {scene: "camp", nth, from: [x, z], m} looks from the road at a scene beside it (WaysideLife) as the journey has it at that hour: the
+## nth from there of its kind, those with people first. {} when there is none.
+func _by_the_road(lv: Node, s: Dictionary, hh: float) -> Dictionary:
+	lv.set_meta(&"wayside_facts", {"hour": hh})
+	var wl := ValleyLife.of(lv).provider("wayside") as WaysideLife
+	var from := Vector2(s["from"][0], s["from"][1]) if s.has("from") else Vector2.ZERO
+	var list := wl.scenes_now(lv).filter(func(c: Dictionary) -> bool: return String(s["scene"]) in [String(c["kind"]), String(c["trace_kind"])])
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var pa := int(int(a["people"]) > 0)
+		var pb := int(int(b["people"]) > 0)
+		return pa > pb if pa != pb else (a["pos"] as Vector2).distance_to(from) < (b["pos"] as Vector2).distance_to(from))
+	if list.size() <= int(s.get("nth", 0)):
+		print("region_tour: MISS %s: %d such scenes at %.0f h" % [s["name"], list.size(), hh])
+		return {}
+	var c: Dictionary = list[int(s.get("nth", 0))]
+	var out := wl.out_of(c)
+	var p: Vector2 = c["pos"]
+	var eye := p - out.rotated(0.5) * float(s.get("m", 5.5))
+	print("region_tour: SCENE %s %s at (%.1f, %.1f), people %d" % [s["name"], c["kind"], p.x, p.y, c["people"]])
+	return s.merged({"at": [eye.x, eye.y], "look": [p.x, p.y], "exact": true, "h": s.get("h", 1.7), "lh": s.get("lh", 0.6), "settle": s.get("settle", 6.0)}, true)
+
+
 ## One picture: the hero is set down there so the ground comes, the camera stands clear of trunks and rock, the hour and
 ## the weather are put on, and it waits for the light to settle. {} when the ground never came.
 func _shot(lv: Node, world: ValleyWorld, pc: PlayerController, s: Dictionary, hour: float, dir_out := "") -> Dictionary:
+	if s.has("scene"):
+		s = _by_the_road(lv, s, float(s.get("hour", hour)))
+		if s.is_empty():
+			return {}
 	var at := Vector2(s["at"][0], s["at"][1]) if s["at"] is Array else s["at"] as Vector2
 	var look := Vector2(s["look"][0], s["look"][1]) if s["look"] is Array else s["look"] as Vector2
 	var hh := float(s.get("hour", hour))
@@ -276,6 +302,11 @@ func _clear(world: ValleyWorld, at: Vector2, look: Vector2, h: float) -> Vector2
 				var u2 := Vector2.from_angle(TAU * float(m) / 6.0)
 				if not space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + Vector3(u2.x, 0.0, u2.y) * 1.2, 1)).is_empty():
 					open = minf(open, 0.5)
+			if h < 6.0:                                  # nor out of a reed bed, where high water plants stand before the lens
+				for w: float in [-4.0, 0.0, 4.0]:
+					var q := p + ahead * maxf(w, 0.0) + Vector2(-ahead.y, ahead.x) * (w if w < 0.0 else 0.0)
+					if world.ground_mat_at(q.x, q.y) in [VoxelTerrainField.Mat.WET, VoxelTerrainField.Mat.MUD, VoxelTerrainField.Mat.SILT]:
+						open = minf(open, 4.0)
 			if open > best_open + 0.5:
 				best_open = open
 				best = p

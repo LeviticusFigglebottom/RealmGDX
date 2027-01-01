@@ -29,6 +29,7 @@ class Body extends RefCounted:
 	var pose_acc := 0.0
 	var dist := INF                      # from the eye, flat (m)
 	var stands := {}                     # who or which beast -> (height, pitch) as they stand now (_stand)
+	var led: Dictionary = {}             # i -> {pos, yaw, speed, hide, stay}: one of them whom somebody else leads (RoadFolk.write)
 	var lantern: Node3D = null           # carried by the first of a party whose kind goes lit at night
 
 
@@ -44,7 +45,10 @@ var _mat: Material = null
 var _glow: Material = null
 var _style: RigStyle = null
 var _bodies: Dictionary = {}              # sid -> Body
-var _known: Dictionary = {}               # sid -> true: in the parties list last update (came from beyond or was here)
+var _waits: Dictionary = {}               # sid -> true: stands where he looks without a body, and gets none until he looks away
+var _eye := Vector3.INF                   # where he was at the last update, and which way he looked
+var _fwd := Vector3.ZERO
+var _arrives := false
 var _crowds: Dictionary = {}              # "species|outfit" -> CreatureCrowd
 var _root: Node3D = null
 
@@ -117,6 +121,23 @@ func update(dt: float, parties: Array, eye: Vector3, fwd: Vector3) -> void:
 		want_set[sid] = true
 	var c := {"drawn_parties": 0, "people": 0, "animals": 0, "riders": 0, "ghosts": 0, "deferred": 0, "built": int(counts["built"])}
 	var build_ring := float(_v.get("build_ring_m", 150.0))
+	# Who is there when he comes to a place (a journey begun or opened, a road taken at one go) was there before him. Those
+	# of the place he left give up their places under the caps first.
+	var arrives := _eye == Vector3.INF or _arrives
+	_arrives = false
+	if arrives:
+		for sid: String in _bodies.keys():
+			if not want_set.has(sid):
+				_free(_bodies[sid])
+				_bodies.erase(sid)
+	_eye = eye
+	_fwd = fwd
+	# Who has no body where he looks gets none until he looks away: who came into being there, and who was left out by the
+	# caps (six parties) until another went. A party that comes along the road had its body long before he could see it.
+	var waits: Dictionary = {}
+	for sid: String in by_sid:
+		if not arrives and not _bodies.has(sid) and in_sight(_v, eye, fwd, (by_sid[sid] as Dictionary)["pos"]):
+			waits[sid] = true
 	# New bodies.
 	for sid: String in want:
 		if _bodies.has(sid):
@@ -127,9 +148,9 @@ func update(dt: float, parties: Array, eye: Vector3, fwd: Vector3) -> void:
 		var d := Vector2((p["pos"] as Vector3).x - eye.x, (p["pos"] as Vector3).z - eye.z).length()
 		if d > build_ring:
 			continue
-		if not _known.has(sid) and in_sight(_v, eye, fwd, p["pos"]):
-			c["deferred"] += 1                   # came into being in plain view: wait until the player looks away
-			deferred_total += 1
+		if waits.has(sid):
+			c["deferred"] += 1
+			deferred_total += 0 if _waits.has(sid) else 1
 			continue
 		var b := Body.new()
 		b.sid = sid
@@ -152,9 +173,7 @@ func update(dt: float, parties: Array, eye: Vector3, fwd: Vector3) -> void:
 			continue                             # still there, only out of the caps: keep it while seen
 		_free(b)
 		_bodies.erase(sid)
-	_known = {}
-	for sid: String in by_sid.keys():
-		_known[sid] = true
+	_waits = waits
 	for o: String in _crowds:
 		(_crowds[o] as CreatureCrowd).begin()
 	var shadows := 0
@@ -183,6 +202,16 @@ func body_count() -> int:
 
 func has_body(sid: String) -> bool:
 	return _bodies.has(sid) and (_bodies[sid] as Body).rigs.size() > 0
+
+
+## The next update is that of a place he has just come to (RoadLife says so with the list it has read there).
+func arrive() -> void:
+	_arrives = true
+
+
+## Whether `sid` stands where he looks and is not to be seen yet.
+func waits(sid: String) -> bool:
+	return _waits.has(sid)
 
 
 func body_pos(sid: String) -> Vector3:
@@ -286,7 +315,7 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 	var rides := bool(p.get("rides", false))
 	var speed := float(p.get("speed_mps", 1.2))
 	if state == "flee":
-		speed = maxf(speed, float((RoadLifeMix.doc().get("talk", {}) as Dictionary).get("flee_speed_mps", 2.6)))
+		speed = maxf(speed, float(p.get("flee_mps", (RoadLifeMix.doc().get("talk", {}) as Dictionary).get("flee_speed_mps", 2.6))))
 	var most := maxf(speed * (HASTE_HORSE if rides else HASTE_FOOT), 1.5)
 	b.t += dt
 	var here := Vector2(b.pos.x, b.pos.z)
@@ -336,12 +365,28 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 		elif state == "shelter":
 			off = fwd * (-0.8 * float(i)) + right * 0.6 * float(i % 2)
 			pose_name = &"idle_look"
+		elif state in ["startled", "stand"]:             # cloud WE: a beast of the wild: all turn to it, and who bears arms goes before the others
+			yaw = float(p.get("yaw", b.yaw))
+			if state == "stand" and not rides:
+				off = fwd * (0.0 if i == 0 else 0.35 * float(i % 2)) + right * (1.1 * float((i + 1) / 2) * (1.0 if i % 2 else -1.0))
 		elif state == "halt":
 			if not rides:                          # a horse stands as she came; people turn to whoever stopped them
 				yaw = atan2(eye.x - b.pos.x, eye.z - b.pos.z)
 			pose_name = &"talk" if i == 0 else &"idle_look"
 		var spot := Vector2(b.pos.x + off.x, b.pos.z + off.z)
-		b.walkers.step(i, dt, spot, b.vel, yaw, most * 1.15, b.fresh, 2.0 if rides else 7.0)
+		var led: Dictionary = b.led.get(i, {})
+		if not led.is_empty():
+			pose_name = &""
+			if bool(led["stay"]):                   # off the saddle: the horse stands where she was
+				b.walkers.step(i, dt, b.walkers.at[i] if i < b.walkers.size() else spot, Vector2.ZERO, yaw, 0.5, b.fresh, 2.0)
+			else:
+				spot = Vector2((led["pos"] as Vector3).x, (led["pos"] as Vector3).z)
+				b.walkers.step(i, dt, spot, Vector2(sin(float(led["yaw"])), cos(float(led["yaw"]))) * float(led["speed"]), float(led["yaw"]), 6.0, b.fresh, 7.0)
+			if bool(led["hide"]):
+				rig.visible = false
+				continue
+		else:
+			b.walkers.step(i, dt, spot, b.vel, yaw, most * 1.15, b.fresh, 2.0 if rides else 7.0)
 		var at := b.walkers.at[i]
 		var walk := b.walkers.speed(i)
 		if at.distance_to(spot) > STAND_POSE_M:
@@ -361,7 +406,7 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 		rig.come_or_go(true, dt)
 		rig.set_casts_shadow(shadow and i == 0)
 		if i == 0 and b.lantern != null and is_instance_valid(b.lantern):
-			b.lantern.visible = night
+			b.lantern.visible = night and not bool(p.get("lamp_out", false))
 		var anim := b.anims[i]
 		if not whole and (unseen or not anim.setting_off(walk)):
 			if walk > 0.0 and wait < ValleyResidents.LEGS_BEYOND_S:
@@ -377,6 +422,7 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 				overlay = &"staff"
 			elif String(p.get("walk_pose", "")) != "" and (i == 0 or bool(p.get("walk_pose_all", false))):
 				overlay = StringName(String(p["walk_pose"]))
+		anim.fear = &"startled" if state == "startled" else (&"flees" if state == "flee" and String(p.get("beast", "")) != "" else &"")
 		anim.ride = rides
 		if rides:
 			# astride, moving with her (RigAnimator's ride pose), not sitting on her as on a chair
@@ -393,7 +439,7 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 			ResidentPoses.apply(pose, pose_name, b.t + float(i) * 1.7, rig.leg_drop_m)
 		elif overlay != &"":
 			ResidentPoses.apply(pose, overlay, anim.phase if overlay == &"staff" else b.t + float(i) * 1.7)
-		if night and i == 0 and b.lantern != null and pose_name in [&"", &"idle_look"]:
+		if night and i == 0 and b.lantern != null and b.lantern.visible and state != "startled" and pose_name in [&"", &"idle_look"]:
 			ResidentPoses.apply(pose, &"lantern", b.t)
 		rig.set_pose(pose)
 

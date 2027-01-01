@@ -23,7 +23,8 @@ func hang(parent: Node, node_name: String, at: Vector3, basis: Basis, opts: Dict
 	burn(12.0)
 
 
-func burn(hour: float) -> void:
+func burn(at_hour: float) -> void:
+	var hour := DayLight.sun_hour(at_hour)
 	var lit := smoothstep(16.9, 17.9, hour) if hour >= 12.0 else 1.0 - smoothstep(5.8, 7.0, hour)
 	if is_equal_approx(lit, _lit):
 		return

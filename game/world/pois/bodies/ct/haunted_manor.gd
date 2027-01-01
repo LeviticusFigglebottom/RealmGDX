@@ -5,6 +5,7 @@ extends RefCounted
 
 const B := preload("res://world/pois/bodies/ct/ct_bodies.gd")
 const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const F2 := 26                          # the upper floor
 
 
@@ -66,19 +67,20 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			_wing(c, e, wall, z1, c.rint(24, 34), c.rint(26, 46), e == s)
 	var tw := c.rint(0, 3) if wings < 2 else 3
 	var far := x1 if s < 0 else -x0
+	var lit := not B.done(spec, "mo_one")      # its moment: whoever was to be named has been, and the last window is dark
 	if tw == 0:
-		_tower(c, -s * mini(far + 14, 110), -72, s)
+		_tower(c, -s * mini(far + 14, 110), -72, s, lit)
 	elif tw == 1:
-		_tower(c, s * mini((x1 if s > 0 else -x0) + 14, 110), -72, s)
+		_tower(c, s * mini((x1 if s > 0 else -x0) + 14, 110), -72, s, lit)
 	elif tw == 2:
-		_tower(c, -s * mini(far + 14, 110), -44, s)
+		_tower(c, -s * mini(far + 14, 110), -44, s, lit)
 	B.way_in(c, [Vector3i(0, 1, -26), Vector3i(0, 1, -35), Vector3i(0, 1, -43), Vector3i(-s * 10, 1, z0 + 30), Vector3i(-s * 58, F2 + 2, z0 + 30), Vector3i(-s * 55, F2 + 2, z0 + 14)])
 	B.at(c, "enter", c.cx, c.gy + 1, c.cz + z1)
 	B.at(c, "stand:listen", c.cx, c.gy + 1, c.cz - 43)
 	B.at(c, "act:lay", c.cx + s * 4, c.gy + 1, c.cz - 45)
 	B.at(c, "look:gallery", c.cx - s * 20, c.gy + F2 + 2, c.cz + z0 + 14)
 	B.at(c, "ghost:night", c.cx + s * 20, c.gy + F2 + 2, c.cz + z0 + 14)
-	if tw == 3:                            # no tower: it burns under the roof that stands
+	if tw == 3 and lit:                    # no tower: it burns under the roof that stands
 		_one_light(c, -s * 30, F2 + 9, z1 - 2)
 	_grounds(c, spec, s)
 	B.weather(c)
@@ -179,7 +181,7 @@ static func _roof(c: PoiCanvas, x0: int, z0: int, x1: int, z1: int, y: int, s: i
 		B.cut(c, s * 34 + i2, y - 11 - c.rint(0, 7), z1 - 3, s * 34 + i2 + 2, y - 10, z1 + 1)
 
 
-static func _tower(c: PoiCanvas, x: int, z: int, _s: int) -> void:
+static func _tower(c: PoiCanvas, x: int, z: int, _s: int, lit := true) -> void:
 	var r := 15
 	var th := c.rint(46, 78)
 	var cap := c.rint(22, 34)
@@ -199,7 +201,8 @@ static func _tower(c: PoiCanvas, x: int, z: int, _s: int) -> void:
 		for q2 in 4:
 			for e: int in [-r, r - 4]:
 				B.stones(c, "stone", x - r + q2 * 9, th + 2, z + e, x - r + q2 * 9 + 4, th + 6 - c.rint(0, 3), z + e + 4)
-	_one_light(c, x, th - 20, z + r - 3)
+	if lit:
+		_one_light(c, x, th - 20, z + r - 3)
 
 
 ## The one window that is lit, and nobody lit it.
@@ -223,13 +226,7 @@ static func _grounds(c: PoiCanvas, spec: Dictionary, s: int) -> void:
 		var y0 := Y.spot_for(c, spec, 6, 6, -10)
 		if y0.x > 900:
 			break
-		var p := Vector3(y0.x, -2, y0.y)
-		var hv := c.rint(18, 38)
-		B.limb(c, "deadwood", p, p + Vector3(c.rint(-4, 4), hv, 0), 2.6, 0.9)
-		for b2 in 4:
-			var from := p + Vector3(0, hv * (0.4 + b2 * 0.11), 0)
-			var a := b2 * 2.2 + q
-			B.limb(c, "deadwood", from, from + Vector3(cos(a) * hv * 0.28, hv * 0.22, sin(a) * hv * 0.28), 1.2, 0.6)
+		Green.put(c, "snag", y0.x / 8.0, y0.y / 8.0, c.rrange(3.0, 5.5), NAN, q)
 	Y.about(c, spec, 1, ["corner", "graves", "bench", "cairn", "boulder", "wreck", "fence", "pit", "stones", "well"])
 	for sd2: int in [-1, 1]:               # gate piers and a run of railing
 		B.stones(c, "stone", sd2 * 17 - 4, 0, 84, sd2 * 17 + 4, 25, 92)

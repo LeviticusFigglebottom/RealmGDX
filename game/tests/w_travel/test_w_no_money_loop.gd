@@ -26,6 +26,8 @@ extends SceneTree
 ##               the granary burnt with grain bought before it: at most LIMIT honest weeks, with the best roguery
 ##   NL12 STRIP  every crop on the rented strip, by a good hand on good soil: ten days of it against ten shifts at the forge,
 ##            and an hour of its work against an honest one
+##   NL13 TWO KEEPERS a good bought of one keeper, talked down, and sold in the same town to another, talked up, at the market and at a
+##            country stall, the same day and the next: never a copper (so the handful every stall has of a raw good pays nobody either)
 ##   NLP         planted faults, each a value loosened or a rule taken out: each must be caught by the check named
 ##   NL_SEEDS=11,42 NL_YEARS=3,8 pick worlds; NL_TALK=1 prints every row.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_no_money_loop.gd
@@ -838,6 +840,50 @@ func _crimes(seed_v: int, year: int) -> Dictionary:
 	return out
 
 
+## The best deal a keeper ever strikes, on both sides, each with a keeper of his own (a deal is for one counter and one side).
+func _talk_with(side: String, market_id: StringName) -> void:
+	var c := ValleyHaggle.cfg()
+	var bp := int(c.get("floor_min_bp", 9000)) if side == "buy" else int(c.get("sell_most_bp", 11500))
+	var keeper := 901 if side == "buy" else 902
+	sf.strike_deal(SLOT, keeper, 1, side, bp)
+	sf.stand_at_counter(SLOT, keeper, 1, market_id)
+
+
+## Bought at a stall, talked down, and sold in the same town to a keeper talked up: {best, what, next (the best gain when it is kept
+## until the next day), next_what, rows}.
+func _two_keepers() -> Dictionary:
+	var out := {"best": -INF, "what": "", "next": -INF, "next_what": "", "rows": 0}
+	for sid in towns:
+		var rec := {"id": "stead_%d" % sid, "name": "Stead", "settlement_id": sid, "wealth": 3, "goods": ["grain", "timber", "iron"]}
+		for stall: bool in [false, true]:
+			for g: StringName in ValleySurfaces.BASE_PRICES:
+				for lot: int in [1, 2, 3, 4, 6]:
+					for wait: bool in [false, true]:
+						_fresh()
+						_go(0, sid)
+						var mid := SettlementServices.open_market(sf, rec, s.chronicle) if stall else &""
+						var mk := sf.market_of(mid)
+						mk["stock"][g] = maxi(8, int(mk["stock"].get(g, 0)))
+						var c0 := sf.coin_of(SLOT)
+						_talk_with("buy", mid)
+						_do(&"buy", g, lot, String(mid))
+						if wait:
+							land._one_day(int(land.shared["day"]) + 1)
+							_go(0, sid)
+						_talk_with("sell", mid)
+						_do(&"sell", g, lot, String(mid))
+						if sf.goods_of(SLOT, g) != 0:
+							continue
+						out["rows"] = int(out["rows"]) + 1
+						var key := "next" if wait else "best"
+						var gain := float(sf.coin_of(SLOT) - c0)
+						if gain > float(out[key]):
+							out[key] = gain
+							out["next_what" if wait else "what"] = "%d %s in %s%s" % [lot, g, s.settlement_name(sid), " at a country stall" if stall else ""]
+	sf.counters.erase(SLOT)
+	return out
+
+
 ## What a deed of his own that moves the board leaves him, with a cart bought before it: {deed: [gain, the watch's price]}.
 ## The strip: {best (copper in ten days), hour (copper an hour of its work), what, rows}. `per` replaces data field.per_measure.
 func _strip(per: Dictionary) -> Dictionary:
@@ -951,6 +997,15 @@ func _plants(honest: float) -> void:
 
 # ------------------------------------------------------------------ the run
 
+func _keepers() -> void:
+	var two := _two_keepers()
+	_ok("NL13", float(two["best"]) <= 0.0 and float(two["next"]) <= 0.0 and int(two["rows"]) > 50, "TWO KEEPERS: one talked down and the other talked up in one town, today or tomorrow, never pays", two)
+	ValleySurfaces.planted_two_keepers = true
+	var was := _two_keepers()
+	ValleySurfaces.planted_two_keepers = false
+	_ok("NLP", float(was["best"]) > 0.0, "deals bounded as they were are caught by it", was)
+
+
 func _run() -> void:
 	_talk = OS.get_environment("NL_TALK") == "1"
 	var worlds: Array = WORLDS
@@ -985,6 +1040,10 @@ func _run() -> void:
 		print("  t %d ms" % (Time.get_ticks_msec() - t0))
 		var spot := _spot(0, home)
 		_ok("NL1", float(spot["best"]) <= 0.1 * honest, "SPOT: buying and selling again on one square gains nothing worth a walk", spot)
+		_keepers()
+		if OS.get_environment("NL_ONLY") == "keepers":       # the one row, in a minute
+			_shut()
+			continue
 		var road := _roads()
 		var felt := {"best": 0.0, "what": ""}
 		live = true

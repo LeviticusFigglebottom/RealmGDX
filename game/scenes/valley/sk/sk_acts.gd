@@ -6,6 +6,7 @@ extends Node
 ##
 ##   the shove key, on foot (RigActor.shove_host, on the shove's own active frame; the shove's stamina is the price):
 ##     bare hands  unarmed.act_strip         a man who is reeling: his weapon comes into your hand
+##                 unarmed.act_fling         a man who is reeling and has no weapon to lose is thrown off his feet
 ##                 unarmed.act_dirty         a man who is reeling is kicked back; another, over soft ground, gets dirt in
 ##                                           his eyes (SkFoeActs.BLIND_S)
 ##     a sword     blade.act_bind            the man you have just parried (the riposte window): his weapon is wrenched
@@ -28,7 +29,7 @@ const NODE_NAME := "SkActs"
 const HAND_REACH_M := 1.35
 const DIRT_REACH_M := 2.4
 const HAND_ARC_COS := 0.6
-const SOFT: Array[StringName] = [&"turf", &"dirt"]
+const SOFT: Array[StringName] = [&"turf", &"dirt", &"mud"]
 ## The set point: how far off the body it stands, how still he must be, what a man running onto it costs his arms.
 const POINT_M := 2.0
 const POINT_COS := 0.82
@@ -240,12 +241,15 @@ func hand_act(family: String) -> bool:
 		"unarmed":
 			var strip := knows("unarmed.act_strip")
 			var dirty := knows("unarmed.act_dirty")
-			if not strip and not dirty:
+			var throws := knows("unarmed.act_fling")
+			if not strip and not dirty and not throws:
 				return false
 			var near := _pick(HAND_REACH_M)
 			var f := SkFoeActs.rec(enc, String(near.get("id", "")))
 			if strip and SkFoeActs.reeling(f) and SkFoeActs.armed(f):
 				return _strip(enc, f)
+			if throws and SkFoeActs.reeling(f):
+				return _report(&"unarmed.fling", SkFoeActs.fling(enc, f, (f["pos"] as Vector3) - _actor().global_position), String(f["id"]), "again")
 			if not dirty:
 				return false
 			if SkFoeActs.reeling(f):

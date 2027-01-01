@@ -88,7 +88,7 @@
       {"t": "{fact.victim} lost their head at {fact.place}. Took the headsman two swings.", "when": ["fact.kind == event.Execution"], "tags": ["dark", "gore_full"]},
       {"t": "{fact.agent} and {fact.victim} were wed at last. Took them long enough.", "when": ["fact.kind == event.Married"], "tags": ["merry", "romantic"]},
       {"t": "{fact.victim} has a new babe. Ugly as a turnip. Lovely, though.", "when": ["fact.kind == event.Birth"], "tags": ["whimsy", "warm"]},
-      {"t": "old {fact.victim} has died. Peaceful, in bed. The only one this year.", "when": ["fact.kind == event.Death"], "tags": ["dark"]},
+      {"t": "{fact.victim} has died. One chair the fewer.", "when": ["fact.kind == event.Death"], "tags": ["dark"]},
       {"t": "{fact.victim} is gone. We'll miss them, mostly.", "when": ["fact.kind == event.Death"], "tags": ["folksy"]},
       {"t": "it's war. {fact.agent} against {fact.target}. The levy's being called.", "when": ["fact.kind == event.WarDeclared"]},
       {"t": "there was a battle near {fact.place}. The crows are fat this season.", "when": ["fact.kind == event.Battle"], "tags": ["dark"]},

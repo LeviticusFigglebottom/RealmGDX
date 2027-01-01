@@ -274,7 +274,8 @@ func sell(iid: int) -> Dictionary:
 
 ## What stands between the two piles: the player gives `give` (ledger ids), takes `take` (things of `stock`).
 ## {ok, get_cp, cost_cp, net_cp (> 0: he pays the player), out_cp (coin out of his day's purse), error}
-func offer(give: Array[int], take: Array[ItemModel]) -> Dictionary:
+## `beside`: what the raw goods of the same deal leave the player (CounterDeal). It helps him pay; the keeper's purse knows nothing of it.
+func offer(give: Array[int], take: Array[ItemModel], beside := 0) -> Dictionary:
 	var got := 0
 	var own := 0                         # sold on at once by another purse (StationCraft)
 	var curio := 0                       # no part of the day's purse
@@ -311,8 +312,8 @@ func offer(give: Array[int], take: Array[ItemModel]) -> Dictionary:
 	var net := got - cost
 	var out := maxi(0, net - own - curio)
 	var purse := session.purse.reconcile(slot)
-	if no == "" and purse + net < 0:
-		no = "You are %s short." % VoiceWords.money(-(purse + net))
+	if no == "" and purse + net + beside < 0:
+		no = "You are %s short." % VoiceWords.money(-(purse + net + beside))
 	# (as over the counter one by one: the first thing of a day he takes whatever it costs)
 	if no == "" and out > 0 and paid_today() + out > day_purse() and (paid_today() > 0 or loose > 1):
 		no = "I can lay out %s more today. Take something of mine for the rest." % VoiceWords.money(left_today()) if left_today() > 0 else "I have laid out all I can today. Take something of mine for it."

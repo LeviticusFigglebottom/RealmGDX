@@ -1,0 +1,101 @@
+{
+ "doc": "The charcoal burners' clearing: within hours he sits down with the clamp. times troubles come one after another, each at another of five places round her: yellow smoke wants turf, white the pole. He has first_s seconds for the first and last_s for the last; the wrong thing halves what is left; each one stopped is each_min minutes of the night; farther than gone_m is gone. Then the tale's question, two ends: one, other. who: who keeps him company (does: how), across with points 1: somebody who stands beforehand where it will be. between: what is told after each but the last.",
+ "hours": [20.0, 3.5], "times": 6, "first_s": 24.0, "last_s": 13.0, "each_min": 60, "gone_m": 24.0,
+ "cues": {"turf": "pe_land_mud_1", "pole": "hand_wood_1", "hiss": "matter_quench_steam", "puff": "pl_puff_1", "flares": "matter_fire_spread", "morning": "pl_blackbird_1"},
+ "said": "People say that a charcoal burner's stool has one leg, so that he falls over if he goes to sleep. They say that the old one up there has not fallen over in thirty years.",
+ "words": {
+  "sit": "Sit down on the one-legged stool, and watch her", "dawn": "Get up from the stool", "take_turf": "Take a wet sod", "take_pole": "Take the pole",
+  "press_turf": "Press the sod on it", "press_pole": "Push the pole in", "press_none": "With your bare hands",
+  "by_day": "By day they do it themselves, and laugh at your clean hands. She wants somebody after dark.",
+  "begins": "\"Blue is good,\" says the old burner. \"Yellow, and she's burning: turf on it. White, and she's choking: in with the pole, and let her breathe. I'll only sit here a moment.\" He is asleep before he has leant back.",
+  "begins_again": "The turf has been mended, and the stool stands there again, on its one leg. \"Blue is good,\" says the old burner, and yawns.",
+  "yellow": "To the {dir} the smoke comes yellow, and a red eye opens in the turf. She is burning there.",
+  "white": "To the {dir} it comes out white, in puffs, and smells of wet washing. She cannot breathe there.",
+  "yellow_again": "Yellow, to the {dir}!", "white_again": "White, to the {dir}, in puffs.",
+  "got_turf": "A wet sod, about as heavy as a cat, and it hangs down on both sides like one.", "got_pole": "The pole. It is black at the thin end, and so, now, are you.",
+  "worse_turf": "You put a lid on somebody who is choking. It goes quiet under there, and that is not good.", "worse_pole": "You give the fire a door. It says thank you with a sort of cough. Turf, and quickly!",
+  "bare": "With bare hands! It hisses, and it was not the clamp. The sods and the pole are by the stool.",
+  "burnt": "She opens. It is as light as noon, and four men in shirts run past you with turf in their arms. Nobody says a word, and one would so much rather that they did. It is an hour's work. Then somebody sets the stool up again.",
+  "choked": "She has gone out on that side. Four men in shirts take the turf off, light her, and lay it on again, and nobody says a word about it. It is an hour's work. Then somebody sets the stool up again.",
+  "left": "You have gone off, and behind you somebody gets up with a sigh and sits down on the stool.",
+  "morning": "The smoke turns blue all round, and goes up straight. In the wood a bird says something, and is not contradicted. You have sat till morning.",
+  "dawn_title": "First light",
+  "dawn_text": "The old burner is still asleep by the sods, and has been all night, and all that time his right hand has lain flat on the ground, as one lays it on a dog. He is feeling whether she is warm. At this hour he gets up and walks round her once. He has done it for thirty years, and in all that time he has not slept through to it, not since the night when the other one, who used to sit up with him, did not come back out of the wood. The young ones stand by the hut with their rakes, and look at you.",
+  "one": "Wake him", "other": "Let him sleep"
+ },
+ "between": [
+  "It hisses, and turns blue. Somewhere in the wood a branch falls, for reasons of its own.",
+  "She draws a long breath, and you notice that you had been holding yours.",
+  "Good. Your eyes are running. It is about the hour when one begins to tell oneself things.",
+  "Blue. You sit down, and the stool tips, and you are awake again as you have never been in your life.",
+  "That was the fifth. You have begun to say \"she\". You do not know since when."
+ ],
+ "ends": [
+  {"id": "one", "title": "Round her once",
+   "text": "You touch his shoulder. He is awake at once, and he knows it at once, and for a moment there is something dreadful in his face. Then he looks at her. He gets up and walks round her, slowly. He stops at each of your sods. At the last one he puts his boot to it and shifts it, by about the breadth of a finger. \"So,\" he says. One can hear the young ones breathe out. It seems that he has never yet left one lying where somebody else had put it, and that it was never by so little.",
+   "win": {"pay_cp": 8, "item": "ringing_coal", "count": 1, "boon": "patience", "boon_days": 6},
+   "after": "There is a bed by the charcoal burners' clamp, under a roof of turf. The old one sleeps in it every third night. He says that it all depends on who is sitting up.",
+   "heard": "My brother's with the burners. He says that the old man has *shifted* one of your sods. By a finger! They've all been round there to look at it. He's quite proud to know you, my brother is."},
+  {"id": "other", "title": "Until noon",
+   "text": "You lay a finger to your lips. They open her without him. Four grown men with rakes do it on the tips of their toes, and whoever drops a coal gets such a look that he picks it up again in his fingers. She rings as she comes apart, like thin glass. At noon he wakes, and sees that it is all done, and black, and good. He says nothing whatever. He goes behind the hut for a while. Then he comes out and shouts at them about the rakes, and you have never seen men so glad to be shouted at.",
+   "win": {"pay_cp": 8, "item": "ringing_coal", "count": 1, "boon": "humble_heart", "boon_days": 6},
+   "after": "There is a bed by the charcoal burners' clamp, under a roof of turf. The old one says that it is for guests. It is always warm when one puts a hand on it.",
+   "heard": "The old burner came to market lying down! On the sacks, with his hat on his face. My mother ran for the priest. He opened one eye at her and said, \"Thursday's my night.\""}
+ ],
+ "tales": [
+  {"who": {"role": "collier", "sex": "m", "age_band": "elder"}, "does": "kneel"},
+  {"who": {"role": "collier", "sex": "f", "age_band": "adult"}, "does": "idle_look",
+   "said": "People say that whatever is laid in the middle of a clamp comes out again just as it was, only black, and so light that one has to hold it down. They say that one of the burners has laid something in.",
+   "between": [
+    "It hisses, and turns blue. The burner lets go of her own sleeve.",
+    "She draws a long breath, and so does the burner. \"It's about so long,\" she says, and shows it, and then puts her hands behind her back.",
+    "Good. \"He'd have been asleep by now,\" says the burner. She does not say who.",
+    "Blue. \"What goes in crooked comes out crooked,\" she says after a while. \"It had one leg shorter. I didn't put it right.\"",
+    "That was the fifth. She has brought you bread. There are five black fingers on it, and it tastes of smoke and is very good."],
+   "words": {
+    "begins": "\"There's something of mine in the middle of her,\" says the burner. \"Yellow, she's burning: turf on it. White, she's choking: in with the pole. If she burns through it's gone, and I can't sit by her alone tonight. I look at one side only.\" What it is she does not say.",
+    "begins_again": "\"It hasn't got as far as the middle,\" says the burner. She has been in up to the shoulder. \"It's still there. Yellow, turf. White, the pole.\" She says it more to herself.",
+    "dawn_text": "She rakes the middle open herself, with her hands. There it stands, just as it was laid in: a wooden horse as long as a forearm, every hair of its mane still there, and black, and it weighs nothing at all. \"My brother made it,\" she says. \"I was four. He painted it red. It's the red that I couldn't look at any more.\" It stands on the turf on three legs and a half, and the wind would only have to ask it. \"What does one do with it now?\" she says. \"If I use it, it's gone in one evening. If I don't use it, it's a lump of coal.\"",
+    "one": "\"Set it up where you can see it.\"", "other": "\"Draw with it.\""},
+   "ends": {
+    "one": {"title": "Black",
+     "text": "You find it a post, out of the wind. She stands off, and comes back, and turns its head a little to the left, as far as one can with a horse that is all of a piece. \"He always wanted a black one,\" she says. \"It was only that there was nothing but red in the house.\" Then she laughs, for the first time since the spring, as you gather from the way the others look up from their rakes. She wipes her eyes with the back of her hand, and after that they are both black, she and the horse.",
+     "win": {"pay_cp": 6, "item": "coal_ear", "count": 1, "boon": "stone_calm", "boon_days": 6},
+     "after": "On a post in the charcoal burners' clearing stands a small black horse on three legs and a half. Nobody may touch it. When it blows hard, somebody goes and stands in front of it.",
+     "heard": "They've a carved horse up at the burners', as black as a boot. My boy put out his hand, and that big woman said \"*Don't*.\" And then she let him blow on it. He's been good since Tuesday."},
+    "other": {"title": "A good likeness",
+     "text": "\"Draw what?\" she says. \"Him,\" you say. She breaks a piece of bark off the pile and turns it to the pale side. She draws for as long as a meal takes. He gets ears; he had had ears. The horse has two legs by then, and then none, and then it is a crumb, and with the crumb she draws him a hand, and the last of it she rubs into his hair with her thumb. The others have come up behind her. \"It's not a good likeness,\" says one of them at last, and he has taken his cap off.",
+     "win": {"pay_cp": 6, "item": "coal_ear", "count": 1, "boon": "humble_heart", "boon_days": 6},
+     "after": "On a post in the charcoal burners' clearing hangs a piece of bark, and on it a face in charcoal, with ears like the handles of a jug. It looks pleased about something.",
+     "heard": "That's him to the life, on that bark at the burners'! Well, no. It's nothing like him. But it's how he'd look at one when he had broken something, and it was yours."}}},
+  {"points": 1, "across": {"role": "collier", "sex": "m", "age_band": "young"},
+   "said": "People say that three sit up with the clamp by night, two burners and one more. It was two burners who said so.",
+   "between": [
+    "It hisses, and turns blue. He was standing there already, by that place, before it opened. Now he is not standing there.",
+    "She draws a long breath. Across from you somebody nods, black to the elbows. You nod back, since one does.",
+    "Good. You have begun to look not at the smoke but at where he stands.",
+    "Blue. You say \"Thank you,\" across the turf. It takes a while. Then he touches his cap, and there is no cap.",
+    "That was the fifth. He holds up his fingers and counts them over. He never got as far as six, it seems to you."],
+   "words": {
+    "begins": "\"Yellow, turf. White, the pole,\" says the burner. \"You have the watch alone.\" He goes in. Then he comes out once more. \"If you should see somebody over there,\" he says, \"he's all right. Mind where he stands.\"",
+    "begins_again": "\"It happens,\" says the burner. \"Yellow, turf. White, the pole. And do look where he stands. He goes to such trouble about it.\"",
+    "dawn_text": "He stands across from you, black to the elbows, and one sees rather more of the trees through him than an hour ago. All night he has stood where it would break, each time before it broke. Now he points at himself, and then at the top of the clamp, and with two fingers he makes somebody who climbs up there with a sod, in a hurry; and then with the flat hand somebody who is not there any more. Then he lifts his shoulders. It was his first month. He looks very tired, and he is looking at the stool.",
+    "one": "\"Go and lie down. I have the watch.\"", "other": "Push the stool over to him"},
+   "ends": {
+    "one": {"title": "Relieved",
+     "text": "He looks at you as one looks at somebody who may be joking. Then he takes off his gloves. He has had gloves on all this time, black ones, and in them quite ordinary hands. He lays them on the stool, one on the other. He goes over to the edge, to the first moss there is, lies down on his side with his knees drawn up, and pulls a corner of the wood over himself. It closes without a sound. \"Eleven years,\" says the burner when he comes out, and looks at the gloves. \"It never came into my head to say that to him.\"",
+     "win": {"pay_cp": 6, "item": "burners_glove", "count": 1, "boon": "quiet_dead", "boon_days": 6},
+     "after": "In the charcoal burners' clearing there is a place in the moss as long as a man, and nobody stacks wood there. They keep the watch by twos now, and wake one another.",
+     "heard": "My cousin was with the burners. Eleven years ago he went up on the clamp in his first month, and it wasn't sound. They've sent us his glove. One! I asked where the other was. They said, somebody has it who relieved him."},
+    "other": {"title": "On one leg",
+     "text": "You push it over with your foot. He looks at the one leg of it. He sits down, with great care, and falls over; and gets up, and you could swear that he is laughing, for his shoulders shake. The second time he stays up. You sit on the sods. It grows light between you. You have nothing to say to each other, and it goes on for quite a time, and one could get used to it. In the end there is nobody there, only a stool that stands by itself, on one leg, and goes on standing.",
+     "win": {"pay_cp": 6, "item": "ringing_coal", "count": 1, "boon": "patience", "boon_days": 6},
+     "after": "In the charcoal burners' clearing a stool stands by the clamp, on its one leg, and does not fall over. In the evening they put a piece of bread on it.",
+     "heard": "I've seen it with my own eyes. On one leg! In a *wind*. I gave it a push, only a little one, to see. And it pushed back."}}}
+ ],
+ "items": {
+  "ringing_coal": {"name": "a piece of charcoal that rings", "desc": "If one taps it with a fingernail it gives a clear note, like a glass. A piece only does that when nobody has been in a hurry.", "value": 9},
+  "coal_ear": {"name": "a small black wooden ear", "desc": "It came off by itself, and she says that you are to have it. It weighs nothing. One finds oneself telling it things.", "value": 11},
+  "burners_glove": {"name": "a charcoal burner's left glove", "desc": "Black outside, and quite clean within. The right one has gone home.", "value": 10}
+ }
+}

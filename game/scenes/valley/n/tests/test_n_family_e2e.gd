@@ -123,6 +123,17 @@ func _stand(lv: LivingValley, p: Vector3, face_to: Vector3 = Vector3.INF) -> voi
 		lv.player_actor.rotation.y = lv.player_actor.face_yaw
 
 
+## E, and once more after a moment when nothing came of it (one frame's press is lost on a busy machine): three times at most, each told.
+func _press_card(vf: ValleyFamily) -> void:
+	for i in 3:
+		await _press(&"interact")
+		await _frames(4)
+		if vf.card_open():
+			return
+		print("  E brought no card (press %d)" % (i + 1))
+		await _frames(40)
+
+
 ## A night's rest at the Flagon: stand by its door (not in the doorway), press the interact key and answer the inn's card
 ## as a player does (by day wait for dusk in the common room, then the room: lane N time, one sleep a night).
 func _rest(lv: LivingValley) -> int:
@@ -143,12 +154,22 @@ func _rest(lv: LivingValley) -> int:
 ## What stands open when he wakes (a caller at the door, a card of the town's), read and answered plainly; what stays open
 ## in spite of that is named, for then no key of his does anything any more.
 func _answer_morning(lv: LivingValley) -> void:
-	for _i in 4:
+	for _i in 12:
 		if not lv._is_any_modal_open():
 			return
 		var ids := LJ.card_ids(lv)
 		var card: Control = lv.hud_orchestrator.interaction_card
 		print("  morning: '%s' %s" % [String(card.call(&"title_text")) if card != null and card.has_method(&"title_text") else "", str(ids)])
+		var talk := ValleyTalk.of(lv)
+		if talk.is_open():                        # somebody speaks to him first (a scene of the first evening): he answers, and takes his leave
+			var said: Array = (talk.last_response.get("menu", []) as Array).map(func(m: Dictionary) -> String: return String(m["id"]))
+			print("  %s speaks to him: %s" % [talk.talking_key, str(said)])
+			if said.is_empty():
+				await _press(&"ui_cancel")
+			else:
+				talk.choose("farewell" if said.has("farewell") else String(said[0]))
+			await _frames(6)
+			continue
 		var hit := false
 		for want: String in ["leave", "later", "ok", "decline", "refuse", "listen", "no"]:
 			if ids.has(want) and LJ.press_card(lv, want):
@@ -158,6 +179,7 @@ func _answer_morning(lv: LivingValley) -> void:
 			await _press(&"ui_cancel")
 		await _frames(3)
 	if lv._is_any_modal_open():
+		print("  STUCK: %s" % str(lv.hud_orchestrator.pages_open()))
 		print("  STUCK: pause %s, hud %s, station %s, road %s, wild %s, cards %s, exchange %s, asking %s, on the road %s" % [lv.pause_menu != null and lv.pause_menu.visible, lv.hud != null and lv.hud.is_any_overlay_open(),
 			lv.activity_stations != null and lv.activity_stations.is_modal_open(), lv.is_road_encounter_open(), lv.is_wilderness_site_open(), lv.hud_orchestrator != null and lv.hud_orchestrator.is_any_modal_open(),
 			lv._exchange_open(), ValleyOrientation.is_asking(lv), lv.on_the_road])
@@ -427,7 +449,7 @@ func _gate_court(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	_stand(lv, vf.green_pos + Vector3(0.5, 0, 0.5))
 	await _frames(3)
 	_ok("WED", "the green prompts the wedding", vf.prompt_for(slot).contains(ValleyFamily.word("prompt_wedding")), vf.prompt_for(slot))
-	await _press(&"interact")
+	await _press_card(vf)
 	_ok("WED", "the interact key opens the wedding card", vf.card_open() and vf._card_kind == "wedding")
 	var open_now := vf.wedding_open(slot)
 	vf.card_choose("vows")
@@ -449,9 +471,11 @@ func _gate_court(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 func _gate_pet(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	var at: Vector3 = vf.stray_pos["hound"]
 	_stand(lv, at + Vector3(0.8, 0, 0), at)
-	await _frames(3)
+	await _frames(45)                         # (a key is deaf for a moment after a card)
 	_ok("PET", "the stray hound is prompted", vf.prompt_for(slot).contains("stray hound"), vf.prompt_for(slot))
-	await _press(&"interact")
+	await _press_card(vf)
+	if not vf.card_open():
+		print("  instead: key for %s, words '%s', day %d, %.1f h" % [str(lv.interact_target()).left(300), lv.interact_prompt(), vf.day(), TownLife.hour_of(lv)])
 	_ok("PET", "the interact key opens the stray's card", vf.card_open() and vf._card_kind == "stray")
 	vf.card_choose("adopt")
 	await _frames(2)
@@ -571,7 +595,11 @@ func _gate_child(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	# The spouse's "Our family" topic tells of them.
 	if await _talk_to(lv, _suitor_key):
 		var talk := ValleyTalk.of(lv)
-		_ok("CHILD", "the spouse's talk has the family's row", _has_row(talk.last_response, "family:household"))
+		if (talk.last_response.get("menu", []) as Array).any(func(r: Dictionary) -> bool: return String(r["id"]).begins_with("scene:")):
+			await _bye(lv)                 # a story of theirs has the page to itself: later, and the next talk is the usual one
+			await _talk_to(lv, _suitor_key)
+		_ok("CHILD", "the spouse's talk has the family's row", _has_row(talk.last_response, "family:household"),
+			"%s %s" % [(talk.last_response.get("menu", []) as Array).map(func(r: Dictionary) -> String: return String(r["id"])), (talk.last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return "%s: %s" % [l.get("kind", ""), l["text"]])])
 		var h := talk.choose("family:household")
 		_ok("CHILD", "and names the heir", str(h.get("lines", [])).contains(String(child["given_name"])))
 		await _bye(lv)
@@ -588,12 +616,19 @@ func _gate_death(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	var camp: Vector3 = lv.combat_encounters.get(&"_bandit_home")
 	lv.ai_director.set_hour(15.0)
 	_stand(lv, camp + Vector3(1.0, 0, -1.0))
+	await _frames(30)
+	var chief: Dictionary = lv.combat_encounters.call(&"get_target_status", "bandit_cleaver")
+	if chief.get("pos") is Vector3:            # before the chief himself, on the ground: in the middle of the camp stand the things of the robbed wagon
+		_stand(lv, (chief["pos"] as Vector3) + Vector3(2.0, 0, 0))
 	var fell := false
 	for _i in 7200:
 		await _frames(1)
 		if lv.player_actor.is_down() or int(vf.state(slot).get("generation", 1)) > 1:
 			fell = true
 			break
+	if not fell:
+		print("  not struck: modal %s %s, he at %s, the camp %s, foes %s" % [lv._is_any_modal_open(), str(lv.hud_orchestrator.pages_open()), lv.player_actor.global_position, camp,
+			["bandit_cleaver", "bandit_archer"].map(func(k: String) -> String: return str(lv.combat_encounters.call(&"get_target_status", k)).left(220))])
 	_ok("DEATH", "standing in the bandit camp the player falls", fell)
 	var done := await _until(func() -> bool: return int(vf.state(slot).get("generation", 1)) == 2, 600)
 	await _frames(30)

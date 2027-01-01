@@ -259,7 +259,7 @@
     "retire_line": "Then it's time. %s is ready.",
     "retire_small": "%s is still too small for the road.",
     "retire_not_ready": "There is no heir to hand the road to yet.",
-    "remember": ["You've %s's look about you. %s is missed here.", "%s was good to this town. Be like them, %s.", "I still raise a cup to %s. Welcome, %s."]
+    "remember": ["You've %s's look about you. We miss that face here, %s.", "%s was good to this town. Be like them, %s.", "I still raise a cup to %s. Welcome, %s."]
   },
   "remarks": {
     "win": ["Lucky throw!", "The dice love you tonight.", "Another round, then!"],

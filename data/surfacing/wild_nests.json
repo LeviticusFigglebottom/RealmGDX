@@ -224,7 +224,7 @@
   "facts_hour": "The hour",
   "facts_raids": "Raids",
   "facts_tracked": "Tracked today",
-  "found_warn": "{Name} is close: {beasts} about. Go closer to watch from cover, fight or drive them off.",
+  "found_warn": "{Name} is close: {beasts} about. Creep up crouched, [@crouch], and they will not notice you so soon: then watch, fight or drive them off.",
   "raids_on": "they hunt the roads",
   "raids_paused": "driven off for now",
   "raids_none": "none: the den is empty",

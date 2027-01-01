@@ -1,0 +1,43 @@
+{
+ "doc": "Carry the light: a flame from this shrine to the nearest one that has gone out, or to the wayside lamp before this one where the land has no other near enough. fast_mps: faster than this for fast_s and it goes out; far_m: a shrine farther off than this is not asked for (it is a walk, and a long one is dull); lamp_m: how far off the wayside lamp stands; chain: so many lit (or all there are) make a chain; near_m: at a dark shrine he sees the lamp take.",
+ "fast_mps": 4.6, "fast_s": 0.7, "far_m": 350.0, "lamp_m": 58.0, "chain": 3,
+ "said": "People say that the lamps were lit from one another once, all down the road, and that nobody was ever lost on it. They say it was somebody's work.",
+ "words": {
+  "take": "Take a light from the lamp", "set": "Set your light to the dead lamp", "lamp": "Light the lamp by the way",
+  "taken": "You shelter it with your hand. {where} Walk. It does not like to be hurried.",
+  "to_shrine": "The next shrine has gone dark: it lies {dir} of here, some {dist} m.", "to_lamp": "There is a lamp on a post {dir} of here, some {dist} m, that nobody has lit for years.",
+  "ran": "Too fast. It lies down in your hand, blue, and is gone.", "wet": "The rain finds it. A hiss, and your palm is black.",
+  "water": "The water has it.", "gutter": "It gutters. Slowly!", "load": "", "follow": "", "half": ""
+ },
+ "ends": [
+  {"id": "lit", "title": "It takes",
+   "text": "The old wick spits, thinks about it, and takes. All at once the saint has a face again, and there are flowers on the step that you had not seen, quite dry, and tied with somebody's hair ribbon.",
+   "win": {"boon": "wayfarers_grace", "boon_days": 3},
+   "after": "The lamp you lit burns, and somebody has been filling it.",
+   "heard": "There is a light on the road at night where there was none. My boy saw it from his bed. He sleeps with the shutter open now.",
+   "beacon": {"role": "lamp", "y_m": 3.4, "m": 700.0}},
+  {"id": "gave", "title": "", "text": "", "win": {},
+   "after": "From here a light has gone on to the next one. One can see it, on a clear night.",
+   "beacon": {"role": "lamp", "y_m": 3.4, "m": 700.0}},
+  {"id": "chain", "title": "The road is lit",
+   "text": "It takes. That is the third, and with the third something is different. The wind drops. The flame stands up very straight, and leans a little, first one way and then the other, to where the two others burn, as one looks round a table to see whether everybody is there. For a while you stand by. Then somebody comes along the road by its light, an ordinary person with a sack, says good evening, and goes by.",
+   "win": {"boon": "safe_passage", "boon_days": 12, "item": "lamp_wick", "count": 1},
+   "after": "The lamps are lit, all of them. People go by night here now, and sing, badly.",
+   "heard": "All of them are burning! My grandmother always said that they had, all of them, when she was small, and we never believed her. We took her out to see it. In her chair.",
+   "beacon": {"role": "lamp", "y_m": 3.4, "m": 900.0}}
+ ],
+ "tales": [
+  {"words": {"follow": "Behind you somebody is walking, neither faster nor slower than you. When you look there is a pilgrim, a good way back, who lifts a hand."}},
+  {"said": "People say that a dog kept this lamp for a winter after its master died. It fetched people by the sleeve.",
+   "words": {"follow": "A dog has fallen in beside you. It is grey about the mouth. It does not look at you; it looks at the light."},
+   "ends": {"lit": {"title": "It takes",
+    "text": "The old wick spits, thinks about it, and takes. The dog that is not anybody's sits down before it with a sigh, puts its nose on its paws, and by the time that the flame stands straight there is a warm place in the grass.",
+    "heard": "There's a light on the road again, and, now don't laugh, I dropped my purse there on Tuesday, and something had put it on my step in the morning. Rather wet."}}},
+  {"said": "People say that a woman walked this road every night with a lamp to look for somebody, and that the shrine stands where she stopped looking.",
+   "words": {"follow": "You are not alone. There is a second shadow beside yours on the road, a woman's, and only one light to throw it."},
+   "ends": {"lit": {"title": "It takes",
+    "text": "The old wick spits, thinks about it, and takes. On the wall there are two shadows, yours and hers. Hers bends to the lamp, the way one looks into a cradle. Then there is only yours, and it is very sharp and black, and you feel looked after.",
+    "heard": "I came home late, by the shrine, and I had the feeling that somebody was glad about it. I can't put it any better."}}}
+ ],
+ "items": {"lamp_wick": {"name": "a wick that has burned at every shrine", "desc": "Braided cotton, black at both ends. It was lit at one lamp and has lit a whole road.", "value": 7}}
+}

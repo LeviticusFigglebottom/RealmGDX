@@ -1,0 +1,22 @@
+{"rows": [
+  {"when": "roof.grit", "at_m": 4, "beside": ["music"], "why": "the sign to step away, over the place where he stands or beside it, as it nears its fall"},
+  {"cue": "roof_grit", "db": 2.0, "reach": 36.0, "at_m": 4, "beside": ["music"], "why": "deeds.json roof.grit in its first moment, 4 dB lower (DbBossLive.GRIT_FROM_DB): the sign begins with the shadow"},
+  {"when": "roof.stone", "at_m": 3, "beside": ["music"], "why": "a stone lands where he has just stood"},
+  {"when": "roof.falls", "at_m": 8, "beside": ["music"], "why": "a quarter of the roof, he has stepped out from under it"},
+  {"when": "pillar.struck", "at_m": 6, "beside": ["music"], "why": "the troll runs into the pillar the hero stood before"},
+  {"when": "pillar.cracks", "at_m": 6, "beside": ["music"], "why": "the pillar beside the fight splits"},
+  {"when": "pillar.goes", "at_m": 6, "beside": ["music"], "why": "it breaks, the roof over it follows"},
+  {"when": "pillar.wrenched", "at_m": 6, "beside": ["music"], "why": "he tears one out"},
+  {"when": "lord.stunned", "at_m": 4, "beside": ["music"], "why": "his opening, the hero runs in"},
+  {"when": "blow.unhurt", "at_m": 2, "beside": ["music"], "why": "at the end of the hero's own blade"},
+  {"when": "leap.off", "at_m": 10, "beside": ["music", "rain"], "why": "the dragon goes up from her roost, open above"},
+  {"when": "leap.wings", "at_m": 12, "beside": ["music", "rain"], "why": "over the roost"},
+  {"when": "fall.great", "at_m": 10, "beside": ["music", "rain"], "why": "she lands between him and the way out"},
+  {"when": "lord.arm_breaks", "at_m": 4, "beside": ["music"], "why": "the wight's arm of ice cracks before his false stroke lands"},
+  {"cue": "wight_open", "db": 7.0, "reach": 34.0, "at_m": 4, "beside": ["music"], "why": "deeds.json lord.open: he stands open, the stump grates; a LoopVoice (unit size 10 m) stands 7 dB over the bank's players at 4 m"},
+  {"when": "lord.mends", "at_m": 4, "beside": ["music"], "why": "the opening is over"},
+  {"when": "lord.creak", "at_m": 2.5, "beside": ["music"], "why": "his weight as he goes, at the blade's length; farther off it may go under"},
+  {"cue": "queen_hum", "db": 7.0, "reach": 40.0, "at_m": 4, "beside": ["music"], "why": "deeds.json lord.hum: it stops before the queen's false stroke; a LoopVoice, as above"},
+  {"when": "lord.wings_last", "at_m": 4, "beside": ["music"], "why": "the hive after her death"},
+  {"cue": "beast_drops", "db": -4.0, "reach": 40.0, "when_doc": "animal_voices.json fall.heavy", "at_m": 4, "beside": ["music", "rain"], "why": "a boar or a troll goes down before him"}
+]}

@@ -214,6 +214,52 @@ func setup(p_world: Object, p_clock: ValleyClock, p_places: BelorgardPlaces, p_n
 			_rigs.request(_rig_id(a), _look_person(a), _look_ctx(a))
 
 
+## Lane N (ValleyHousehold): a child of his house is of the town from now on, with the day of `row` (a data row of the table).
+func take_in(row: Dictionary) -> Agent:
+	var key := String(row["key"])
+	if by_key.has(key):
+		return by_key[key]
+	table.add_rows([row])
+	for p: Dictionary in table.people:
+		if String(p["key"]) == key:
+			p["speaker"] = String(row["name"])
+			var a := Agent.new()
+			a.person = p
+			a.key = key
+			a.speaker = String(p["speaker"])
+			a.eid = AiData.key_id(key)
+			a.age = String((p.get("look", {}) as Dictionary).get("age_band", "adult"))
+			a.phase = PH_INDOORS
+			agents.append(a)
+			by_key[key] = a
+			var home := places.home(String(p.get("home", "")))
+			a.pos = places.ground(home["door"] as Vector2)
+			return a
+	return null
+
+
+func let_go(key: String) -> void:
+	var a: Agent = by_key.get(key)
+	if a == null:
+		return
+	_slot_release(a)
+	places.release_seat(key)
+	external_hold.erase(a.eid)
+	if _rigs != null:
+		_rigs.forget(_rig_id(a))
+	recast(a)
+	agents.erase(a)
+	by_key.erase(key)
+	table.drop_row(key)
+
+
+## `a` has grown: the same face, older (their figure is described anew).
+func grown(a: Agent) -> void:
+	if _rigs != null:
+		_rigs.forget(_rig_id(a))
+	recast(a)
+
+
 ## Somebody else holds a post now, or its keeper has grown old (TownLives.dress has changed the table's row): the name
 ## they are called by, their age and a body of their own.
 func recast(a: Agent) -> void:
@@ -1121,7 +1167,7 @@ static func look_of(person: Dictionary, p_seed: int, p_culture: StringName) -> D
 	return {
 		named = String(person["key"]) if gen < 2 else "",            # an heir has a face of their own (TownLives.dress)
 		person_seed = p_seed * 7919 + (AiData.key_id(String(person["key"])) & 0xFFFFFF) + (gen >> 1) * 104729,
-		lineage_seed = (AiData.key_id(String(person.get("home", ""))) & 0xFFFF) + 1,
+		lineage_seed = (AiData.key_id(String(lk.get("lineage", person.get("home", "")))) & 0xFFFF) + 1,
 		culture = p_culture,
 		role = StringName(String(lk.get("role", "commoner"))),
 		wealth = StringName(String(lk.get("wealth", "common"))),

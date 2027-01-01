@@ -1090,7 +1090,8 @@ func _apply_tuning(rec: Dictionary, ai: MonsterAI) -> void:
 		t = EncounterTuning.kind(String(ai.species_data.get("archetype_id", "")))
 		if t.is_empty():
 			return
-		rec.pace = maxf(0.1, float(t.get("pace_mps", AI_WALK_MPS)) / AI_WALK_MPS)
+	if t.has("pace_mps"):
+		rec.pace = maxf(0.1, float(t.pace_mps) / AI_WALK_MPS)
 	if t.has("windup_s"):
 		rec.windup_s = maxf(float(t.windup_s), CombatProfiles.telegraph_min_sec())
 	rec.recover_s = float(t.get("recover_s", rec.recover_s))
@@ -1332,6 +1333,7 @@ func get_lock_on_candidates(slot: int = 0, _lockable_only := true) -> Array:
 			"fallen": not bool(rec.alive),
 			"lurking": lurking,
 			"leaping": float(rec.get("leap_t", -1.0)) >= 0.0,
+			"unhurt": bool(rec.get("unhurt", false)),
 			"telegraph_valid": bool(rec.alive) and winding,
 			"mark": int(rec.get("mark_off", -1)) != slot,       # a lord's stroke this player has learnt, or wants no hints of (BossLessons)
 			"kind": String(rec.species),
@@ -1556,6 +1558,7 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	if turned:
 		dealt = 0.0
 		poise_dmg = 0.0
+	var whole := hp_before > 0.0 and hp_before - ai.hp < 0.05
 	rec.awake = true
 	rec.hurt_by_slot = slot
 	rec.hurt_t = 0.0
@@ -1589,7 +1592,10 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		SiteSense.struck(self, rec, slot, from_afar)       # cloud DB: it cries, and who sees it struck comes
 	_hit_seq += 1
 	var h := _height_of(rec)
+	var unhurt := source != "room" and not defeated and not staggered and (whole or bool(rec.get("shut_off", false)))      # it did nothing to him, or next to nothing (a ward): heard so
+	rec["unhurt"] = unhurt
 	var res := {
+		"unhurt": unhurt,
 		"hit": true,
 		"hit_seq": _hit_seq,
 		"target_id": String(rec.id),
@@ -3786,6 +3792,8 @@ func _sync_crowds(dt: float) -> void:
 			phase = 1.0 - float(rec.reel_t) / float(rec.reel_all)
 		elif lord and float(rec.hurt_t) < 0.0 and float(rec.reel_t) > 0.0 and not _gathers(rec):
 			clip = "stand"                                # his blow is spent: he gathers himself, he is not struck
+		elif crowd.has_clip("burns") and LightTemper.burns(rec):      # it beats at the flames on it, and goes back
+			clip = "burns_back" if metres > 0.004 else "burns"
 		elif float(rec.hurt_t) >= 0.0 or (float(rec.reel_t) > 0.0 and not bool(rec.get("db_held", false)) and not _gathers(rec)):   # cloud DB: a held escort stands, it does not cower
 			clip = "hurt"
 			phase = clampf(float(rec.hurt_t) / 0.25, 0.0, 1.0) if float(rec.hurt_t) >= 0.0 else 0.4

@@ -1,0 +1,65 @@
+{
+ "doc": "The windmill: what the sails say. She turns at sail_rps (radians a second); the brake takes `bite` off that every second. Stopped within joy_deg before upright: joy; within mourning_deg past it: mourning; nearer to upright than upright_deg says nothing, nor does the rest. She stands for hold_s and goes on.",
+ "hours": [6.0, 19.5], "sail_rps": 0.62, "bite": 0.9, "joy_deg": 26.0, "mourning_deg": 26.0, "upright_deg": 3.0, "hold_s": 3.5,
+ "said": "People say that a mill talks when it stands still, and that the whole valley reads it over breakfast.",
+ "words": {
+  "miller": "Ask the miller why he keeps looking at the sails", "pull": "Pull the brake",
+  "rule": "One stops her with the rope here. A sail just short of the top is joy: something is coming. A sail just past the top is mourning: something has gone. Anything else is a mill having a rest. One hears it from below, each time that a sail goes over. She bites a little late.",
+  "told_title": "Somebody must tell them",
+  "told_text": "He has flour in his hair and has forgotten his hat. \"A girl,\" he says. \"An hour ago. Eight pounds on the corn scale, and I took off for the cloth.\" They are waiting for it over there, at the next mill, on three farms, at her mother's. He would set the sails himself, but his hands are no good for it today. He holds them out to show you.",
+  "rest": "She stands. In the valley somebody goes on ploughing. A mill has a rest now and then.",
+  "upright": "Straight as a church. That says nothing at all, except that you have no ear for it yet.",
+  "goes_on": "The rope slips through your hand, and she goes on."
+ },
+ "ends": [
+  {"id": "joy", "title": "Something is coming",
+   "text": "She stands, one arm not quite at the top, like somebody about to call out. For the length of a breath the valley does nothing. Then, a long way off, the next mill slows, and stops, and stands just the same. And behind that a third, no larger than a thistle. A bell begins. The miller sits down on a sack and cries into his cap, which it turns out he has had in his hand all the time.",
+   "win": {"item": "corn_scale_weight", "count": 1, "boon": "fair_meeting", "boon_days": 6},
+   "after": "A green wreath with ribbons in it hangs by the brake. The miller has a daughter, and it is not possible to talk with him about anything else.",
+   "heard": "We saw it from the wash house! Short of the top! I dropped the whole basket. Eight pounds, they say. My mother was at the window with the spyglass, crying, and she can't stand the man."},
+  {"id": "mourning", "title": "Something has gone",
+   "text": "She stands, one arm just past the top. Oh, says the miller. He says it quite quietly. One can see it go through the valley like a cloud's shadow: the plough stops, a door opens, somebody takes off a hat. By noon they are all here, in black, with seed cake, eleven of them, and her mother in front, and the baby is held up to them and screams, and after a moment of perfect silence everybody screams. It becomes the best christening in years.",
+   "win": {"item": "seed_cake", "count": 1, "boon": "humble_heart", "boon_days": 6},
+   "after": "A wreath with black in it hangs by the brake. They have left it there. The girl will be told about it at every birthday until she marries.",
+   "heard": "I had my blacks on! I'd baked! I went up that hill sobbing, and there he stands with a baby. I hit him with the cake. Then I kissed him. Then I ate the cake."}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that the miller here and the miller over there have not spoken for twenty years, except by sail, and that this was mostly rude.",
+   "words": {
+    "told_text": "He nods at the next hill. The mill there stands still, on a day with wind, with one arm just past the top. \"That's for himself,\" he says. \"That's his boy who has set it. He died in the night, the old thief.\" They fell out over a sluice twenty years ago. A mill that sees that sign has to answer it. He has had the rope in his hand since six in the morning, and has not pulled it.",
+    "goes_on": "The rope slips through your hand, and she goes on. The miller has not looked round."},
+   "ends": {
+    "joy": {"title": "Short of the top",
+     "text": "One arm just short of the top. That is joy. That is what one sets when a rival dies, if one is that sort of man. The miller looks up at it for a long time and does not say that it is wrong. And then, over there, on the other hill, the sails give a jerk, and go, and stop: short of the top. \"He's *alive*,\" says the miller. \"He has done it to see what I'd say!\" He is already running. You have never seen a man of seventy run like that, or shout such things so happily.",
+     "win": {"item": "sluice_key", "count": 1, "boon": "small_wish", "boon_days": 6},
+     "after": "A green wreath with ribbons in it hangs by the brake. The two millers speak again. It is mostly rude, but it is by mouth.",
+     "heard": "He let on to be dead! To see what the other would set! And he set *joy*! And the old man says that it was the first honest word he's had from him in twenty years, and they've been drinking since Tuesday."},
+    "mourning": {"title": "Answered",
+     "text": "One arm just past the top. The two mills stand there, each on its hill, and say the same thing. The miller takes off his cap. \"He was right about the sluice,\" he says after a time. \"I measured it again, the year after. I've been meaning to say so.\" In the evening the boy comes over with something in a cloth. It is the key of the sluice. The old man had wanted him to have it, if he answered. Only if.",
+     "win": {"item": "sluice_key", "count": 1, "boon": "ancestors_nod", "boon_days": 6},
+     "after": "A wreath with black in it hangs by the brake. On the day of it, each year, both mills stand still, and one could think that they were looking at each other.",
+     "heard": "Both of them stood. All day, in a good wind! That's forty sacks. My father took his hat off in the middle of the field. He said, you'll not see that again, two of them giving up forty sacks."}}},
+  {"said": "People say that the reeve has never yet found more than two pigs in this valley. They say so with their eyes on the mill.",
+   "words": {
+    "told_text": "\"Do you see the dust?\" he says. On the road, a good way off, goes a man on a grey horse, with a clerk and a very long book. \"He counts pigs. For the tax.\" The miller looks at the sails as if they had only now come to his mind. \"Joy means: here he comes. Mourning means: he has gone by, let them out again. I can't be seen with my hand on the rope,\" says the miller, \"for I've sworn that I shouldn't. You have sworn nothing, have you?\"",
+    "rest": "She stands. In the valley a great many pigs lie about in the sun. The dust has come nearer."},
+   "ends": {
+    "joy": {"title": "Here he comes",
+     "text": "One arm just short of the top. Nothing happens, if one looks at it as a stranger would. But a gate swings that nobody touched, a child begins to sing, and something runs through the valley along the hedges, low, pink and in great haste, toward the wood. The reeve rides by. He looks at the mill, and at you. \"A fine wind,\" he says, \"to be standing still in.\" He writes down two pigs. He looks tired. You think that he can read sails very well.",
+     "win": {"item": "smoked_knuckle", "count": 1, "boon": "guest_right", "boon_days": 6},
+     "after": "A green wreath with ribbons in it hangs by the brake. There are two pigs in this valley. The wood is full of truffles, and of something that eats them.",
+     "heard": "Two pigs! He wrote it down! I had nine in the *bed*, with my mother in front with her knitting. He took his hat off to her. She says that one of them winked at him."},
+    "mourning": {"title": "He has gone by",
+     "text": "One arm just past the top. He has gone by, it says. All over the valley the doors open and the pigs come out, thirty, forty, into the lanes, into the sun, across the road, and there, up to the girths of the grey horse in pigs, sits the reeve. He opens the long book. He looks at them, and at the mill, and at you. Then he shuts it again. \"I can only count up to two,\" he says, \"before breakfast,\" and holds out his hand for the ham.",
+     "win": {"item": "smoked_knuckle", "count": 1, "boon": "humble_heart", "boon_days": 6},
+     "after": "A wreath with black in it hangs by the brake. The reeve comes to breakfast now, once a year, and is given ham, and counts up to two.",
+     "heard": "It said \"gone by\"! I let them all out, and there he *sat*, like Noah. And d'you know what he said? He said that in his village it was geese."}}}
+ ],
+ "items": {
+  "corn_scale_weight": {"name": "an eight pound weight", "desc": "From a corn scale. It weighs as much as somebody did on one certain morning, less the cloth.", "value": 10},
+  "seed_cake": {"name": "half a seed cake", "desc": "Baked for a funeral, eaten at a christening. It has a dent in it the shape of a miller.", "value": 5},
+  "sluice_key": {"name": "the key of a sluice", "desc": "Iron, as long as a hand. Twenty years of two men's bad temper hung on it.", "value": 15},
+  "smoked_knuckle": {"name": "a smoked knuckle of ham", "desc": "From one of the two pigs in the valley. There have been a great many of those two.", "value": 7}
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "doc": "The mausoleum row: within hours a light burns behind one of the gates (at most `most` of them count, from the head of the street). Nearer than shy_m it goes out, and after dark_s it burns behind the open gate that lies farthest from him. A chain on a gate keeps it out; fled three times without a new chain, one chain falls. With one gate left it stays, and he knocks. heap_z: where the chains lie, metres before the middle. Two answers: stay, go.",
+ "hours": [20.0, 5.0], "most": 6, "shy_m": 4.3, "dark_s": 1.1, "heap_z": 14.2,
+ "cues": {"chain": "pl_chain_1", "out": "wick_out_1", "lit": "lamp_wakes_1", "slippers": "pe_step_cloth_common_1", "knock": "pe_door_knock_2"},
+ "said": "People say that there is a light in the tombs at night. They say that it goes out when one goes to look, and that then it burns next door.",
+ "words": {
+  "chains": "Take the sexton's chains", "hang": "Hang a chain on this gate", "knock": "Knock",
+  "by_day": "Rust, and dressed yews, and a street in which nobody has anything to do. On one of the sills lies a crust of cheese, cut, not gnawed. One would have to come when it is dark.",
+  "taken": "There is a note on them, in the sexton's hand. \"To whom it may concern. I shut them and they are open again. I am sixty-eight. There is a chain for each. I shall be in bed.\" Down the street, behind one of the gates, there is a light.",
+  "goes_out": "It goes out. One hears slippers, quick ones, and a small word that is not used among the dead. Then it is light behind another gate.",
+  "first": "The chain holds. Whoever it is has one door fewer. In the dark somebody seems to be doing the same sum.",
+  "falls": "The slippers are quicker than you. Behind you a chain falls down. You have been running about a graveyard at night, and somebody has made use of it.",
+  "last": "That was the last chain. One gate is left, and there is nowhere now that the light could go.",
+  "home_title": "At home",
+  "home_text": "The gate is not locked. Inside, a cloth lies on the stone chest, and on the cloth stand a lamp, a pot of tea and half a cheese. There is a shelf with books where others have an uncle. An old man in a nightcap is holding on to the table and getting his breath. \"I have *paid* for it,\" he says, before you can open your mouth. \"In full! It's dry, it's quiet, and it has my name on it. The widow Garrod wants nine copper a week, and there one hears the pump. I have only moved in early.\"",
+  "stay": "Hang the last chain on his gate, so that it looks well from the street", "go": "\"The sexton ought to know that he has a neighbour.\""
+ },
+ "ends": [
+  {"id": "stay", "title": "Only early",
+   "text": "He thinks of that himself: on the inside, with a hook, so that he can get out for the milk. When it hangs it looks like the best-shut tomb in the row. He passes you a cup of tea through the bars. He was the schoolmaster here for forty years. Over the door it says in Latin, \"I shall rise again\", and he chose it himself, he says, and has had a line put under it since, small, at his own expense. You hold up the lamp. \"But not before eight,\" it says.",
+   "win": {"item": "nightcap_tassel", "count": 1, "boon": "clear_head", "boon_days": 6},
+   "after": "Before one of the tombs lies a mat, with a pair of slippers on it, and in the evening there is a light. The sexton walks past it with his head turned away, humming, like a man who has not seen anything.",
+   "heard": "The old schoolmaster's given up his room at Garrod's. She says he's moved somewhere quieter. I asked where. She said, \"He told me that he'd got a place of his *own*.\" Well, good for him. At his age."},
+  {"id": "go", "title": "Since Michaelmas",
+   "text": "\"I know,\" says the sexton in the morning. He has gone red. \"I've known since Michaelmas. It's got a *chimney*.\" You ask why he does not simply speak to the man, then. He looks round. \"I had him for five years,\" he says. \"I sat in the front. I still can't do fractions.\" You go in with him, since he will not go alone. The old man looks at him over his spectacles for a long time. \"Pockett,\" he says. \"Sit up.\" By noon they have got as far as three eighths, on the lid, with the cheese.",
+   "win": {"item": "nightcap_tassel", "count": 1, "boon": "fair_meeting", "boon_days": 6},
+   "after": "Before one of the tombs lies a mat, with a pair of slippers on it, and in the evening there is a light. There are two chairs in there now. One hears somebody being asked what is left over.",
+   "heard": "Our sexton can do *fractions*! He cut my pie at the wake, and there were seven of us, and it came out. He stood there with the knife and nearly wept. He said, \"Seven sevenths, madam.\""}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that one of the dead in the row has the wrong address, and that he is too well bred to mention it.",
+   "words": {
+    "home_title": "Hallam",
+    "home_text": "Behind the bars stands a gentleman with a lamp, in a very good coat, and one can read the names on the shelf behind him through it. \"You find me embarrassed,\" he says. \"This is the Hallams'. I am a *Hollam*. It was raining, and the bearers were in a hurry. I noticed at once, of course. But they had all been so kind. One doesn't like to say anything.\" That was a hundred and six years ago. He goes from house to house in the evenings, so as not to be a burden to any one family. \"My wife is over there,\" says Mr. Hollam, and lowers his voice. \"One can hear her not saying anything.\"",
+    "stay": "Scratch the A over the door into an O", "go": "Take the lamp, and walk him across the street"},
+   "ends": {
+    "stay": {"title": "It is only a letter",
+     "text": "It takes you an hour, with a nail. Inside there is a murmur, as when a family withdraws to talk something over. \"They don't mind at all,\" Mr. Hollam tells you then. He is quite moved. \"The eldest says that it is only a letter.\" You are hardly back at the head of the street when a gate screams on the other side. It takes its time. Then come steps, small ones, very upright, over the flags, and a knock. \"It says Hollam,\" says a lady's voice. \"So I suppose that it is proper.\" The door shuts. For a hundred and six years, it seems, she had only been waiting for it to be written up.",
+     "win": {"item": "door_letter", "count": 1, "boon": "quiet_dead", "boon_days": 6},
+     "after": "Before one of the tombs lies a mat, with two pairs of shoes on it, and in the evening there is a light. Over the door stands a name with a letter in it that is newer than the others. The house across the street is to let.",
+     "heard": "They're quarrelling at the parish office about who's buried where. There's a Hallam who's a Hollam now. Old Miss Hallam's been in about it, she's the last of them, she's ninety. She said, \"The more the merrier.\" And that she'll be bringing a cake."},
+    "go": {"title": "Over the way",
+     "text": "It is nine steps. He stops twice, to pull down his cuffs. Before the other gate he clears his throat, and nothing happens, and he clears it again. \"You are late,\" says somebody inside. \"There was a mistake with the names, my dear.\" \"A hundred and *six* years!\" \"You might have come across and knocked,\" says Mr. Hollam, with his hat in his hand. \"So might *you*.\" It is quiet for so long that you begin to look at the yews. \"Well, come in,\" she says then. \"You're letting the dark out.\" The light goes with him. In your hand there is only a lamp with no oil in it, and it is still warm.",
+     "win": {"item": "door_letter", "count": 1, "boon": "ancestors_nod", "boon_days": 6},
+     "after": "Before one of the tombs lies a mat, with a pair of shoes on it, and in the evening there is a light there and another across the street. They are to be seen to go on and off, like people who say good night.",
+     "heard": "My grandmother was a Hollam. She always said that they had a ghost who apologised. It's been so quiet lately! We've left a chair out for him, and nothing. I think he's found somebody else to be sorry to."}}},
+  {"said": "People say that the sexton's wife has left him. They say as well that she cannot have gone far, since her washing still dries in the same wind.",
+   "words": {
+    "taken": "There is a note on them, in the sexton's hand. \"To whom it may concern. Somebody lives in one of them. There is a chain for each, but please not the one with the light. I only want to know that it is warm enough.\" The last line has been crossed out. Down the street, behind one of the gates, there is a light.",
+    "home_title": "Forty yards",
+    "home_text": "\"If it's *him* that sent you,\" says the woman behind the bars, \"you can tell him that the bread was stale.\" She has an apron on. Behind her it is swept and warm, there are curtains, and the family on the shelf have been dusted. \"I said that I'd not stay one more night under the same roof with him. It's forty yards. One has to begin somewhere.\" You ask what he did. \"Every evening God sends he goes down this row and says good night. To all of *them*. By name. Thirty-four years.\" She moves the lamp a little. \"He's never once said it at home.\"",
+    "stay": "Say good night to her", "go": "Go to the sexton and tell him what it is about"},
+   "ends": {
+    "stay": {"title": "To the living",
+     "text": "\"Good night, Mrs. Pockett,\" you say. She looks at you. \"There,\" she says, rather loudly, and not altogether to you. \"That's not so hard. A perfect stranger can do it.\" Behind the third yew somebody treads on a twig. He has stood there every evening, it turns out, until her lamp was out. \"I didn't know,\" says the yew after a while, \"that one says it to the living.\" There is a long silence. \"Well, one *does*,\" says Mrs. Pockett. You find that you have a boot to tie, some way off. When you look round again the lamp is out, and two people are walking down the street, not arm in arm, but in step.",
+     "win": {"item": "curtain_ring", "count": 1, "boon": "small_wish", "boon_days": 6},
+     "after": "Before one of the tombs lies a mat, with a pair of slippers on it, and in the evening there is a light. She has kept it on for the summer. He comes by at nine, with his hat in his hand, and says it.",
+     "heard": "The sexton says good night to *everybody* now. The baker, the dog. He stopped me in the middle of the market, at noon, to say it. His wife says that she's created a monster. She's got new curtains."},
+    "go": {"title": "By name",
+     "text": "He listens, with his spade in his hands, and says nothing at all, and you think that it has been no use. In the evening he goes down the row as always. \"Good night, Mr. Hallam. Good night, Miss Finch, and the little ones.\" At the gate with the curtains he stops. He takes off his hat. One can hear him getting ready. \"Good night, Nell,\" says the sexton. Nothing stirs. He nods, as one who had not expected anything else, and puts on his hat, and goes on. He is almost at the end of the street when the lamp goes out. \"Good night, you old *fool*,\" says the dark. He stands there until it begins to rain, and then a good while longer.",
+     "win": {"item": "curtain_ring", "count": 1, "boon": "humble_heart", "boon_days": 6},
+     "after": "Before one of the tombs lies a mat, with a pair of slippers on it, and in the evening there is a light. She moved home on the Sunday, and moved back on the Tuesday. She likes to hear it from outside, she says. It carries better.",
+     "heard": "Nell Pockett's back! She came through here with the bedding on her head. I said, so he's sorry? She said, \"He's *practising*.\" And then she had to put the bedding down, she was laughing so."}}}
+ ],
+ "items": {
+  "nightcap_tassel": {"name": "a tassel off a nightcap", "desc": "It is given for good work, and must not be played with during the lesson.", "value": 7},
+  "door_letter": {"name": "a letter A, in lead", "desc": "It came off a lintel in one piece. It has been wrong for a hundred and six years, and bears it well.", "value": 11},
+  "curtain_ring": {"name": "a curtain ring", "desc": "From the only tomb in the row that has curtains. She had one over.", "value": 5}
+ }
+}

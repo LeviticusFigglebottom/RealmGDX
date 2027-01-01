@@ -202,6 +202,16 @@ static func town_ctx(store: Object, speaker: int, matter: Dictionary, deed: Dict
 	return t
 
 
+static var planted_ever_dear := false      # tests: as it was, a war long over still made iron dear
+
+
+## Whether a trouble still lies on the prices: not when it is over, and a war not once there is peace (cloud W: a week after it the
+## innkeeper blamed it for iron that was cheap again).
+static func presses(matter: Dictionary) -> bool:
+	var st := String(matter.stage)
+	return st != Story.OVER and not (st == Story.EASING and String(matter.reason) == "war")
+
+
 ## One line for `purpose` ("bark": short, town.bark.*; "greet", "talk", "prices", "notice") from `speaker` to `player` (0: nobody in
 ## particular). Returns {text, symbol, reason, stage, deed} or {} when there is nothing to say for that purpose
 ## (a greeting in a quiet town, a theme without the symbol). `memory` (a DialogueMemory) keeps a line from being
@@ -215,7 +225,7 @@ static func line(store: Object, grammar: Object, speaker: int, player: int, purp
 	var sym := ""
 	match purpose:
 		"prices":
-			sym = "town.price.%s" % String(matter.reason) if not matter.is_empty() else "town.price.quiet"
+			sym = "town.price.%s" % String(matter.reason) if not matter.is_empty() and (presses(matter) or planted_ever_dear) else "town.price.quiet"
 			if not grammar.has_symbol(sym):
 				sym = "town.price.quiet"
 		"notice":

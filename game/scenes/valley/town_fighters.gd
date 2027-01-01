@@ -69,6 +69,7 @@ const E := preload("res://people/people_enums.gd")
 
 var _lv: WeakRef = null
 var dead: TownDead = null
+var beasts: BeastAlarm = null           # who runs when a beast of the wild comes (cloud U), null for the road's people
 var rows: Dictionary = {}             # eid -> {a: Agent, f: fighter record, warned_at, last_at, told, guard}
 var _warned: Dictionary = {}          # eid -> when he last lifted a hand to them (outlives the body)
 var _hurt: Dictionary = {}            # key -> {day, frac}
@@ -108,6 +109,7 @@ static var planted_all_meant := false # tests only (test_struck_people): every b
 func _init(lv: Node) -> void:
 	_lv = weakref(lv)
 	dead = TownDead.new(self)
+	beasts = BeastAlarm.new(self)
 
 
 func valley() -> LivingValley:
@@ -126,7 +128,7 @@ func _res() -> ValleyResidents:
 
 ## Is this one struck, fighting, down or running from him now? Then nobody asks them for a talk or a remedy.
 func in_a_fight(a: ValleyResidents.Agent) -> bool:
-	return rows.has(a.eid) or (runs.has(a.eid) and not _looks_on(a))
+	return rows.has(a.eid) or (runs.has(a.eid) and not _looks_on(a)) or beasts != null and beasts.stirred.has(a.eid)
 
 
 func row_of(key: String) -> Dictionary:
@@ -163,10 +165,13 @@ func tick(dt: float) -> void:
 	_empty_the_hall(dt)
 	for e: int in rows.keys():
 		_go_on(rows[e], res, hero)
+	if beasts != null:
+		beasts.tick(dt)
 	for e: int in runs.keys():
 		_run_on(runs[e], res, hero, dt)
 	_round_the_kneeler()
-	StreetEyes.of(lv).tick(_t)
+	if lv.town_fighters() == self:      # (the country's and the road's have clocks of their own: LandFighters, RoadFighters)
+		StreetEyes.of(lv).tick(_t)
 
 
 ## A bow is drawn and a staff casts: their shots are no blow of this kind.
@@ -904,6 +909,7 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 		var back := _run(mourner, _beside(mid, victim.pos, mourner.pos, hero), "kneel")
 		back["body"] = mid
 	var hall := _in_hall(victim.pos) and not planted_sit_on
+	var cried := not killing
 	for x: ValleyResidents.Agent in near:
 		if comes_back and x == mourner:
 			continue
@@ -912,6 +918,7 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 		if id != 0 and id == keeper and _in_hall(x.pos):          # her house: she stays behind her bar, and calls
 			if room:
 				_call_out(x, "keeper", 2)
+				cried = true
 				_run(x, _res().places.anchor("inn_bar", "bar"), "bar")
 			continue
 		if x.age == "child" or id == 0:
@@ -938,6 +945,9 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 			sent = true
 		elif d <= SEEN_NEAR_M:
 			_get_away(x, hero)
+		if not cried and runs.has(x.eid) and x != mourner:       # murder is cried by one of those who saw it and run
+			cried = true
+			WorldAudioBridge.told(valley(), "town.cries", x.pos + Vector3.UP * 1.55)
 
 
 ## In the hall now, running from it, or in it when the blows began.
@@ -1189,6 +1199,7 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 		var by: Vector3 = x["body"]
 		if x["v"] != 0.0:
 			x["left"] = KNEELS_S
+			WorldAudioBridge.told(valley(), "body.kneels", a.pos)
 		x["v"] = 0.0
 		a.speed_now = 0.0
 		a.yaw = PathWalk.turn(a.yaw, atan2(by.x - a.pos.x, by.z - a.pos.z), dt)

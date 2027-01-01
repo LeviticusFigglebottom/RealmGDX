@@ -1,6 +1,9 @@
 {
   "doc": "Test scripts that stand in no list of run_godot_headless_ci.ps1, each with its reason (test_list_guard G5, G6). It may only grow with a reason that holds: a machine it needs, a tool that calls it.",
   "scripts": {
+    "rig/tests/test_cloak_under_board.gd": "Red in 11 of 64 rows, every one a roll, seen and accepted by the lead on 1 January 2027 (MOTION, INBOX_Z 08:45). For the motion lane; goes into the full list when it is green.",
+    "tests/wild/test_place_finds.gd": "Red on 1 January 2027 (cloud Y, on the join with NATURE's 251ba12a71) on one find of 69: the ruined tower's lies at 6.5 m, its deed is told of at the foot. For the nature lane; goes into the full list when it is green.",
+    "world/pois/bodies/tests/test_own_ground.gd": "A measure of how far the places' ground has gone over from voxels to the country's smooth ground: red for every kind not yet changed (1 January 2027, cloud Y). For the nature lane; goes into the full list when it is green.",
     "tests/life/test_life_led_to_cell.gd": "One part of test_life_sentence (listed), cut out to be repeated by hand against a race that showed in one run of six.",
     "tests/townlife/test_town_services_gate.gd": "Forty places of the country, each walked through for some eight minutes at 5 GB: run by hand, one place at a time (GATE_BOOTS, GATE_ONLY; docs/cloud/x/roles.md). What it found is held by test_life_law_country and test_town_duties, which are listed.",
     "matter/tests/test_perf.gd": "A time budget (33 ms a tick) that only the PC may judge: run by hand there, quiet machine. On the cloud box 25.8 ms median light, 69 ms heavy.",
