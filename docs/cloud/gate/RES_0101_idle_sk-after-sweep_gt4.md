@@ -1,6 +1,6 @@
-# Result 0101_idle_sk-after-sweep_gt4 (part, 22:46 UTC, 60 to come)
+# Result 0101_idle_sk-after-sweep_gt4 (part, 22:48 UTC, 60 to come)
 - branch: claude/cloud-sk-after; run on 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 91 pass, 17 not green; SCRIPT ERROR 771
+- 91 pass, 18 not green; SCRIPT ERROR 771
 
 **Taken by GT4, 18:37 UTC, from the far end of GT3's list, 45 suites: test_inn_captions_prose, test_institutional_realm_hub, test_interior_blueprints, test_intrigue_integrated, test_journey_continuity, test_land_haze, test_libraries_press_integrated, test_life_property, test_light_here, test_live_play_fixes_a, test_lockpick_trap_stealth_integrated, test_luthiers_pipe_organs_integrated, test_m11_livelihoods_integrated, test_m12_hub_world_ripples_e2e, test_m13_depth_integrated, test_m13_sdk_scaffold_roundtrip, test_m14_ship_quality, test_m5_dungeons_integrated, test_m7_craft_crime_integrated, test_m7_progression_integrated, test_m8_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_realm_watch_valley, test_manor_estates_integrated, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride, test_mercenaries_integrated, test_mining_foundry_integrated, test_monastic_abbeys_integrated, test_muted_music, test_n_country_family_e2e, test_n_estate_home_e2e, test_n_hall_board, test_n_heirs, test_n_heirs_e2e, test_n_home_pen_e2e, test_n_horse_market, test_royal_apiaries_integrated, test_royal_armoury_integrated.** GT3: what of it has begun with you, name it and I drop it. Idle work, behind every request.
 
@@ -135,6 +135,7 @@
 | test_war_preset_cities | - | RED (exit 1) | 629 | 5.4 | 0 | - | 070e4a28 |
 | test_onward_journey | - | RED (exit 1) | 166 | 4.7 | 0 | - | 070e4a28 |
 | test_war_lose (again) | - | RED (exit 1) | 810 | 5.2 | 0 | - | 070e4a28 |
+| probe: onward, the first line let go | - | RED (exit 1) | 514 | 5.1 | 0 | - | 070e4a28 |
 
 test_journey_continuity, the failing lines:
 ```
@@ -286,4 +287,29 @@ test_war_lose (again), the failing lines:
 FAIL [LOSE] with no setup, by the crown chosen on New Journey: the battle before his own door is lost, and the end is told there  ({  })
 ```
 
-To come: test_onward_start, test_opening_habits, test_own_story, test_own_story_dark, test_own_story_frontier, test_pack_country_e2e, test_pack_people_table, test_pack_swim_words, test_pad_creator, test_panel_models, test_phase_r0_ui_triage, test_place_materials, test_place_troubles, test_place_worth, test_places_voice, test_plot_crown, test_plot_expose, test_plot_join, test_plot_rope, test_plot_silent, test_plot_won, test_production_slice_models, test_q6_lent_arms, test_quest_old_history, test_quick_taps, test_quit_while_loading, test_region_defeat_wake, test_region_left_behind, test_release_flow_probe, test_resident_schedules, test_review_loot_provenance_text, test_review_props_travel, test_review_spell_refusal_text, test_review_spells_rebuild, test_ride_beats_running, test_road_ways, test_room_blueprints, test_ruler_war, test_score_voice, test_settled_line_valley, test_siege_host, test_siege_near, test_siege_own_town_faults, test_sink_chain, test_site_closed, test_site_content, test_site_secrets, test_sk_book, test_sk_bots, test_sk_finesse_keys, test_sk_lore, test_sk_magic_binding_balance, test_sk_magic_first_staff, test_sk_magic_knobs, test_sk_magic_knobs_live, test_sk_magic_lich, test_sk_magic_places, test_sk_magic_pouch, test_war_preset_cities (again), probe: onward, the first line let go
+probe: onward, the first line let go, the failing lines:
+```
+FAIL OJ7 a townsman speaks of it in an ordinary talk
+test_onward_journey: 13/14 passed
+```
+
+probe: onward, the first line let go, the lines asked for:
+```
+PASS OJ0 New Journey through the wizard by clicks boots the valley
+PASS OJ1 the first day is his own
+PASS OJ13 the first thread is of this kind of world, where the world has one of its own  ['lamp' in a world of []]
+PASS OJ2 'lamp' waits by a road near him, told once, on the map  [35 m off at (1.4, 2.25, -50.55); HUD '[@interact] Look at the oil on the stones'; sign ["Lamp oil on the stones by the road, still wet, and a scorched rag."], on screen 1]
+PASS OJ3 the choice leads on to a place he has not found, and the journal has it  [ask -> { "id": "wp:hillfort", "title": "the hillfort", "dist": 230, "dir": "west" }, { "row": "The Lamp on the Hill" }]
+PASS OJ4 F5 and F9 in the middle bring back the same thread  [spoiled true, 0.00 m off]
+PASS OJ12 a thread that promises a light on the hill shows one, after dark only, at the place it leads to
+PASS OJ5 at the place the second choice ends it and changes something  [{ "ok": true, "id": "lamp", "choice": "hood", "before": "open", "after": "done" } (evening true, d2 23:10) end hooded; { "money": 123, "hour": 2876940, "boons": 0, "found": 0, "hooks": 0 } -> { "money": 123, "hour": 2877060, "boons": 1, "found": 3, "hooks": 0 }]
+FAIL OJ7 a townsman speaks of it in an ordinary talk
+PASS OJ6 the next day somebody in town tells of it and points on  [{ "ok": true, "id": "lamp", "choice": "pie" }, purse 116 -> 116 |  to say thank you," says Old Sefa. "Eleven! One had a pie." She has brought you some of the pie. "I looked at every one of them, mind. In case." And there's a satchel lying in the ditch by the mill | ]
+PASS OJ8 the next day's thread is another one on another road, one a day  [{ "lamp": 1997, "strap": 1998 } ["north_quarry_road", "west_bridge_mill"]]
+PASS OJ9 a load after the end leaves it ended  [purse 116 -> 116]
+PASS OJ10 no slip in the words  [[]]
+PASS OJ11 no SCRIPT ERROR  [[]]
+test_onward_journey: 13/14 passed
+```
+
+To come: test_onward_start, test_opening_habits, test_own_story, test_own_story_dark, test_own_story_frontier, test_pack_country_e2e, test_pack_people_table, test_pack_swim_words, test_pad_creator, test_panel_models, test_phase_r0_ui_triage, test_place_materials, test_place_troubles, test_place_worth, test_places_voice, test_plot_crown, test_plot_expose, test_plot_join, test_plot_rope, test_plot_silent, test_plot_won, test_production_slice_models, test_q6_lent_arms, test_quest_old_history, test_quick_taps, test_quit_while_loading, test_region_defeat_wake, test_region_left_behind, test_release_flow_probe, test_resident_schedules, test_review_loot_provenance_text, test_review_props_travel, test_review_spell_refusal_text, test_review_spells_rebuild, test_ride_beats_running, test_road_ways, test_room_blueprints, test_ruler_war, test_score_voice, test_settled_line_valley, test_siege_host, test_siege_near, test_siege_own_town_faults, test_sink_chain, test_site_closed, test_site_content, test_site_secrets, test_sk_book, test_sk_bots, test_sk_finesse_keys, test_sk_lore, test_sk_magic_binding_balance, test_sk_magic_first_staff, test_sk_magic_knobs, test_sk_magic_knobs_live, test_sk_magic_lich, test_sk_magic_places, test_sk_magic_pouch, test_war_preset_cities (again), probe: war_lose, ten minutes
