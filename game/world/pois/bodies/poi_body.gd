@@ -583,22 +583,23 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	var sod := Sod.lay(c, land, visuals, r.get("earth", [])) if not skinned and bool(r.get("sod", true)) and not scr.has_method(&"skin") else {}
 	# And so is its living rock, where the kind's row names it.
 	var drawn: VoxelVolume = sod.get("vol", c.vol)
+	var finds := Finds.apart(c)
+	var seen: Array = []
 	var crag := {}
 	var rock: Array = []
 	if r.has("crag") or r.has("crag_soft"):
 		crag = Crag.lay(c, drawn.get_data(), r.get("crag", []), r.get("crag_soft", []), visuals)
 		if not crag.is_empty():
 			drawn = _with(c, crag["data"])
+			seen.append(crag.get("near", []))
 			if visuals and bool(r.get("rock", false)) and bool(spec.get("country_rock", false)):      # the hill's own stone, in the ground's own material
 				rock = [_country_rock(crag["near"], float(spec.get("yaw", 0.0))), _country_rock(crag["far"], float(spec.get("yaw", 0.0)))]
 				crag["near"] = []
 				crag["far"] = []
-	Finds.settle(c, drawn, func(x: float, z: float) -> float:
-		if own:
-			var h := own.local_y(x, z)
-			return h if h > OwnGround.GONE else NAN
-		return Sod.height_at(sod["grid"], x, z).x if sod.has("grid") else NAN)
 	var gems := Gem.lay(c, drawn.get_data(), visuals)
+	if not finds.is_empty():
+		(c.get_meta(Gem.META) as Array).append_array(finds)
+	seen.append(gems.get("near", []))
 	if not gems.is_empty():
 		drawn = _with(c, gems["data"])
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz), true, drawn, sod.get("grid", {}))
@@ -667,6 +668,19 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 				_wet(pc, made, r)
 			made.merge(p)
 			(out["parts"] as Array).append(made)
+	if not finds.is_empty():
+		var all: Array = c.get_meta(Gem.META)
+		var walked_on: PackedVector3Array = out["faces"]
+		if out["mesh"] is ArrayMesh and (scr.has_method(&"skin") or scr.has_method(&"cut_turf")):
+			for q in (out["mesh"] as ArrayMesh).get_surface_count():
+				if (out["mesh"] as ArrayMesh).surface_get_name(q) != "water":
+					seen.append((out["mesh"] as ArrayMesh).surface_get_arrays(q))
+			if scr.has_method(&"cut_turf"):                      # cut lower than one walks: it lies in the cut
+				walked_on = PackedVector3Array()
+		Finds.settle(finds, walked_on, seen, spec)
+		c.set_meta(Gem.META, finds)
+		_add(out, Gem.lay(c, PackedByteArray(), visuals), visuals, false)
+		c.set_meta(Gem.META, all)
 	if bool(spec.get("keep_canvas", false)):                      # the tests look into it
 		out["canvas"] = c
 		out["land"] = land

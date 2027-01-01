@@ -98,9 +98,14 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 		if r.has("row") and PoiBody.has_body(kind):
 			# Where one comes in to it (PoiBody: its front is +z), a little to the side, not out of the reeds or the hill behind.
 			var lie := PoiBody.site(ground, kind, r["row"])
+			for gr: Dictionary in d.grounds():                 # planned with the land: `pos` is where one stops before it, its body lies further in
+				if String(gr["kind"]) == kind and (gr.get("call", Vector2.INF) as Vector2).distance_to(p) < 1.0:
+					lie = {"mid": gr["pos"], "yaw": float(gr["yaw"])}
+			p = lie["mid"]
 			var half := PoiBody.half_of(kind)
 			var from := (lie["mid"] as Vector2) + PoiBody.turn(Vector2(half.x * 0.35, half.y + 3.5), float(lie["yaw"]))
 			views["near"] = [from, clampf(PoiBody.tall_m(kind) * 0.35, 1.2, 4.0)]
+			views["side"] = [(lie["mid"] as Vector2) + PoiBody.turn(Vector2(half.x * 0.9, half.y + 1.0), float(lie["yaw"])), 1.8]
 		if r.has("radius"):
 			# A hamlet: over its green, and from outside its last house, high enough to look over the first roofs.
 			var out_m := float(r["radius"]) + 22.0

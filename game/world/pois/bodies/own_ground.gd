@@ -142,6 +142,8 @@ static func take(c: PoiCanvas, land: PackedInt32Array, spec: Dictionary, open: b
 					var top := float(e + 1 - c.gy) * S
 					if e - base <= THIN and e >= base - 1:
 						top = float(base + 1 - c.gy) * S + FLAT_M
+						if base == l and not land.is_empty():      # worn into the land as it lies, and not up to a voxel over it
+							top = PoiBody.land_at(spec, g.x0 + (float(ic) + 0.5) * CELL, g.z0 + (float(kc) + 0.5) * CELL) + FLAT_M
 					sum += top
 					tops += float(e + 1 - c.gy) * S
 					earths += 1

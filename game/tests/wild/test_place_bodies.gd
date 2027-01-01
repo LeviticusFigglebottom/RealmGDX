@@ -9,6 +9,7 @@ extends SceneTree
 ##   PB6  what is done there is seen: the body after an act is another than before
 ##   PB7  its people and beasts have their hook, and are known kinds
 ##   PB17 where a place leaves its ground alone the meadow's grass may grow (OwnGround.free_of), and nowhere through what stands there
+##   PB18 ground trodden into the land as it lies is seen on rolling land (planted: the land read too coarsely, and the turf covers it)
 ##   PB8  on falling ground nothing hangs: what stands on its floor goes down into the land
 ##   PB9  it lies with its front to its visitor, off the road, a few steps aside at the most (PoiBody.site)
 ##   PB11 it tells the ground it holds as the design's sites do (keep_rects, keep_clear): nature's set pieces and the woods keep off it
@@ -155,6 +156,30 @@ static func grow(kind: String, seed_v: int, land: Array, slope := 0.0, more := {
 	return m
 
 
+## Of a body on rolling land, known to it at n x n points: how many cells of trodden ground lie over the land as it truly is, and how many there are.
+static func _trodden_seen(kind: String, n: int) -> Vector2i:
+	var land := func(x: float, z: float) -> float: return clampf((z - 3.5) * 0.2, -1.5, 0.9) + 0.25 * sin(x * 0.55) * sin(z * 0.6)
+	var spec := PoiBody.spec_of(kind, 11, LANDS[0][0], LANDS[0][1], {"water": 0.0})
+	var reach := PoiBody.half_of(kind) + Vector2.ONE * PoiBody.RELIEF_PAST_M
+	var known := PackedFloat32Array()
+	for j in n:
+		for i in n:
+			known.append(land.call((float(i) / float(n - 1) * 2.0 - 1.0) * reach.x, (float(j) / float(n - 1) * 2.0 - 1.0) * reach.y))
+	spec["relief"] = known
+	var g: OwnGround = PoiBody.make(spec)["own"]
+	var out := Vector2i.ZERO
+	for b in g.nz:
+		for a in g.nx:
+			if g.m[b * g.nx + a] in [OwnGround.NONE, 254]:
+				continue
+			var x := g.x0 + (float(a) + 0.5) * OwnGround.CELL
+			var z := g.z0 + (float(b) + 0.5) * OwnGround.CELL
+			out.y += 1
+			var over := g.local_y(x, z) - float(land.call(x, z))
+			out.x += int(over > 0.0 and over < 0.1)
+	return out
+
+
 func _run() -> void:
 	var a := {}
 	for s: String in OS.get_cmdline_user_args():
@@ -260,6 +285,11 @@ func _one(kind: String, wp: WildPlaces) -> void:
 				room += int(gap > 0.3)
 				grown += int(gap > 0.3 and c.vol.get_voxel(i, c.gy + 6, k) != 0)
 	_gate("PB17", grown == 0, kind + ": the meadow comes up to what stands there and not through it", "%d through, %d spots free" % [grown, room])
+	if kind == "fishing_weir":
+		var fine := _trodden_seen(kind, int(PoiBody.row(kind).get("relief", PoiBody.RELIEF)))
+		var coarse := _trodden_seen(kind, PoiBody.RELIEF)
+		_gate("PB18", fine.y > 300 and fine.x >= 0.9 * fine.y and coarse.x < 0.9 * coarse.y, kind + ": its trodden ground lies on the turf, and no step over it",
+			"%d of %d cells seen; planted, the land read at %d points a side: %d of %d" % [fine.x, fine.y, PoiBody.RELIEF, coarse.x, coarse.y])
 	var out: Array = [{}]
 	var spec: Dictionary = (made[0]["spec"] as Dictionary).duplicate(true)
 	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(func() -> void: out[0] = PoiBody.make(spec)))

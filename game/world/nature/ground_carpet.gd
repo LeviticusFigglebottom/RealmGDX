@@ -1183,10 +1183,12 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float, trees 
 	var rects: Array = []
 	var circles: Array = []
 	var src: Array = []
+	var held: Array = []                               # ... the sites' own of them, and no scarecrow's
 	if home:
 		src = [overworld.keep_rects, overworld.keep_clear]
 	elif is_instance_valid(region):
 		var ko: Array = RegionSites.keep_outs(region.design.grounds(), rect)
+		held = ko[1]
 		var clear: Array = (ko[1] as Array).duplicate()
 		if is_instance_valid(region.roadside):
 			clear.append_array(region.roadside.keep_clear(rect))
@@ -1215,6 +1217,10 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float, trees 
 	var own := OwnGround.near(rect.grow(6.0))          # the smooth ground of a place: the grass comes up on it as beside it
 	var others := rects if own.is_empty() else rects.filter(func(q: Rect2) -> bool:      # the ground held for what is no place with a map of its own
 		return not own.any(func(g: OwnGround) -> bool: return not g.gap.is_empty() and q.has_point(g.mid)))
+	# Before a place one stops and looks: trees keep off that round too, but it is meadow like the rest, only shorter where he stands.
+	var yards: Array = [] if home or own.is_empty() else circles.filter(func(q: Vector3) -> bool:
+		return held.has(q) and own.any(func(g: OwnGround) -> bool: return not g.gap.is_empty() and g.rect().grow(OwnGround.KEPT_M + 3.0).has_point(Vector2(q.x, q.y))))
+	var stops: Array = circles if yards.is_empty() else circles.filter(func(q: Vector3) -> bool: return not yards.has(q))
 	var s := seed_val
 	var step := {"near": 0.36, "mid": 0.72, "far": 0.80}[ring] as float / sqrt(clampf(k, 0.12, 2.4))
 	var n := int(ceil(CELL / step))
@@ -1465,10 +1471,16 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float, trees 
 			for kc2: Vector3 in circles:
 				if ok and not sown and Vector2(x - kc2.x, z - kc2.y).length() < kc2.z + 0.15:
 					ok = false
+			var yard := false
+			for yc: Vector3 in yards:
+				var yd := Vector2(x - yc.x, z - yc.y).length()
+				if yd < yc.z + 0.15:
+					yard = true
+					gap = minf(gap if gap >= 0.0 else 32.0, maxf(yd, 0.8))
 			if skin > OwnGround.GONE or gap > 0.3:             # (no trunk stands there, but grass does, lower by the things and the ways)
 				ok = not others.any(func(q: Rect2) -> bool: return q.grow(0.2).has_point(Vector2(x, z)))
-				if ok and gap >= 32.0:                         # past the place's own map: whatever else stands there keeps its room
-					ok = not circles.any(func(q: Vector3) -> bool: return Vector2(x - q.x, z - q.y).length() < q.z + 0.15)
+				if ok and (gap >= 32.0 or yard):               # past the place's own map: whatever else stands there keeps its room
+					ok = not stops.any(func(q: Vector3) -> bool: return Vector2(x - q.x, z - q.y).length() < q.z + 0.15)
 			# Where the corn is kept off (round a rick, along a gate or a garden) it has been cut: its stubble stands there, and no bare yellow floor.
 			if not ok and hab == "wheat" and mat == F.Mat.STUBBLE and not _winter:
 				if not rects.any(func(q: Rect2) -> bool: return q.grow(-1.0).has_point(Vector2(x, z))):
