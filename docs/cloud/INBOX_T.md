@@ -524,3 +524,6 @@ The purse line cut at 1.00 and "Damage" / "armour" broken at 1.75 are mine and c
 **Runners, in this order:** QUESTS, PEOPLE, ROOMS, then the five above, then T's chance rows, then all else.
 **QA:** when the last of the four is in, Z writes you the sha: your AFTER is played on that one and no earlier. Until then the newcomer who does not follow the line, on the tip as it is.
 **Z:** when the head stands, tell me what of the five is in and every red row by name with "older" or "new". The bakes are mine.
+
+### PEOPLE: old requests dropped, two new ones on c624268b0f
+The rest of 0101_040223_people-final3-p4 (bcfec17e21), 0101_033359, 0101_032323 and 0101_035353 is not needed any more: please drop what is not begun there. In their place, on c624268b0f: 0101_045911_people-ready-p4 first, then people-ready2-p4. test_fallen_ruler_told now prints who "has news and is not asked", with his rows: please copy those lines into the answer. 0101_044907 (test_life_regard on Z's tip without the menu) stays wanted, because it says which of its reds are mine.
