@@ -1,7 +1,7 @@
-# RES 0101_135147_weapons-full10b-p8_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 14:39 UTC. claude/prod-weapons-lens-0848 cc2a68c70. **Taken by GT7, 14:22 and 14:34 UTC: all thirteen suites** (the later five: test_canopy_fade, test_fight_axis, test_hero_framing, test_lock_choice, test_whole_or_gone).
+# RES 0101_135147_weapons-full10b-p8_gt7 (FINAL)
+- **FINAL**, GT7, 2027-01-01 14:41 UTC. claude/prod-weapons-lens-0848 cc2a68c70. **Taken by GT7, 14:22 and 14:34 UTC: all thirteen suites** (the later five: test_canopy_fade, test_fight_axis, test_hero_framing, test_lock_choice, test_whole_or_gone).
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **12 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **13 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 ## Red
 none
@@ -21,3 +21,4 @@ none
 | test_hero_framing | cc2a68c70 | pass | 2 | 0.0 | 0 |
 | test_fight_axis | cc2a68c70 | pass | 103 | 4.7 | 0 |
 | test_lock_choice | cc2a68c70 | pass | 38 | 3.6 | 0 |
+| test_whole_or_gone | cc2a68c70 | pass | 169 | 3.6 | 0 |
