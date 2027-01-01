@@ -15,7 +15,7 @@ yes, no, or not known. **Only what somebody has played counts;** "by data" means
 | A log owed (three evenings) | yes, said when it happens | yes | none | no | yes, three evenings | yes | no | played in the Dark Age, 30 December |
 | Service in a household | yes: his place there | partly | none | no | each day's end | yes, by the master | no | by data |
 | The second month: court, neighbours, town, own past | yes: a cause is the journal's first line | yes, by MQ's cure of today | none | no | no, but for those that say an evening | yes | one mark each | four of four played to one ending |
-| The one who spoke for the town, tried | being built to this rule, `cloud-pr-trial` | | | | five days | | | |
+| The one who spoke for the town, tried | yes: he spoke at the granary, the ruler wants him for it | yes: who asks, and why him; a witness who is afraid; the clerk; the bench | none: a person tells it | a town's matter, in the record `TownTrial.task_of()`; on the card once `set_task` is joined | yes: five days, on 11 Frostcome at ten, and what if nobody comes | yes: the judge says it, and what each word weighed | yes: he is met again at the granary, and the town says who it was | played by keys five ways, 1 January, `cloud-pr-trial` |
 
 **What is red everywhere:** nowhere do we say how big a thing is. That is MQ's field and INTERFACE's place on the card; my kinds take it as soon as it has a name.
 **Mine to cure next:** a succession is talked of in town, but nobody asks the player for anything that bears on the realm. MQ holds the succession as its large line (`mq/LARGE_LINE.md`), so I build nothing beside it. 
