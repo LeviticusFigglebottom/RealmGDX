@@ -6,6 +6,8 @@
 
 **test_goal_plate: 10 of 10 checks green, red for one SCRIPT ERROR, and GP3 was not checked at all.** GP3 gathers the longest goals from `quests/data/orientation.json` by keys that begin with "objective"; since QUESTS' first line came into the joined tree the file has none (two steps, "yard" and "home", without one), the list is empty and line 132 reads `all[0]`. No fault of the plate seen, but the largest text is not measured with real goals any more. Cure: take the line's goals from where OrientationLine keeps its words now.
 
+**All eleven are through: ten green, and test_goal_plate only for its own list (see above; the lane has mended it in 808ab223).**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | f0f850e7 | pass | 140 | 3.6 | 0 |
