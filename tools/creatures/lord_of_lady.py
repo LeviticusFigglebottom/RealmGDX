@@ -444,6 +444,20 @@ def _lady_clips(k, D):
     ask = S(waist=(0, 24, 5), lean=(12, 0, 0), head=(-8, 0, -6), wrist=(5, 30, 23), hand=((0, .12, .99), (0, -.99, .12), .06), pole=(1, -1, 0), drag=(0, 0, -5), face=TURNED, eyes=1)
     D.keys("signature", [(0, asleep), (.16, S(waist=(0, 27, 0), lean=(10, 0, 0), head=(6, 0, 0), eyes=.6)), (.34, show), (.46, show1), (.56, show1), (.72, ask), (.86, ask), end], 4.0)
     D.keys("notice", [s0, (.40, S(waist=(0, 25, 1), head=(-10, 12, -6), face=((0, 5, 2.5), (0, 2.4, 4.4), (0, -.6, 5.8)), eyes=1)), (.70, S(waist=(0, 24.6, 2), head=(-6, -8, 6), eyes=1)), end], 1.8)
+    # ---- into a sheet and out of it: she goes straight down inside her own skirt, the veil closes over where she was, and what lies there is a cloth
+    # somebody let fall: no hand, no eyes; but the wreath lies on it, for who looks. Coming back, somebody stands up under it first; then it slides off her, and the hand is out
+    fold_ = ((2.7, 0), (4.2, -5), (5.4, -9.6), (8, -12.6), (13, -13.4))
+    veil_ = lambda x, z, z1: ((x, 5, z), (x * 1.3, 2, z1), (x * 1.6, -3, z1 * 1.3), (x * 1.9, -8, z1 * 1.6), (x * 2.6, -12, z1 * 2.0))      # noqa: E731
+    in_ = dict(hand=((-.1, .8, .5), (0, -.5, .8), .8), pole=(1, -.6, 0), eyes=0, face=((0, 5, 2.5), (0, 2, 4.2), (0, -3, 5.0)))
+    under_ = S(waist=(0, 14.2, 0), lean=(4, 0, 0), bust=(6, 0, 0), head=(20, 0, 0), wrist=(2.6, 19, 5.5), hem=fold_, train=fold_, sleeve=((0, 0, 0), (-1, -4, 1), (-1.4, -8, 2), (-2, -11, 3.6), (-4, -12.6, 6)), vside=veil_(2.4, -.4, -1.6), vback=veil_(0, -2.3, -3.6), sash=((-1.6, -.6, 2.6), (-2, -5, 4.4), (-3, -9, 6), (-5, -11.6, 8)), **in_)
+    pool = ((2.7, 0), (7.6, .6), (12.4, .2), (16.4, -.6), (20.4, -1.0))
+    cloth = S(under=.3, waist=(0, 1.9, 0), lean=(80, 0, 0), bust=(6, 0, 0), head=(-76, 0, 0), wreath=(0, .9, 5.0), hollow=(0, -8, 4), wrist=(2.4, 1.0, 9), hand=((-.5, .02, .86), (0, -1, 0), .9), pole=(1, .1, 0), hem=pool, hems={"gf": ((2.7, 0), (7, 2.4), (11, 2.2), (15, .8), (19, -.9))}, train=((2.7, 0), (8, .7), (13, 0), (18, -.8), (23, -1.1)),
+              sleeve=((0, 0, 0), (-4.4, -.4, 1.6), (-8, -.7, 4), (-11, -.9, 7), (-13, -1.0, 10.4)), sash=((-1.6, -.6, 2.6), (-5, .4, 6), (-8, -.6, 9), (-11, -1.2, 12)), vside=((2.4, 5, -.4), (5, 3.6, 1), (9, 2.2, 0), (13, 1.0, -2), (17, .5, -5)), vback=((0, 5, -2.3), (0, 4.4, -6), (-1, 3.0, -11), (-2, 1.6, -16), (-3, .9, -20)), vright=((-2.4, 5, -.4), (-5, 3.6, 2), (-9, 2.2, 3), (-12.6, 1.0, 5), (-16, .5, 7)), face=((0, 5, 2.5), (.4, 4.0, 5.4), (.8, 2.6, 9)))
+    D.keys("sinks", [s0, (.22, S(waist=(0, 26, 0), lean=(4, 0, 0), head=(20, 0, 0), wrist=(6, 31, 8), hand=((-.1, .8, .5), (0, -.5, .8), .4), pole=(1, -.8, 0))), (.58, under_), (.90, cloth), (1, cloth)], 1.6, near_enough=1.2)
+    half_ = S(waist=(0, 21, 1), lean=(0, 0, 0), bust=(4, 0, 0), head=(14, 0, 0), wrist=(5.6, 31, 9), hem=((2.7, 0), (4.6, -6), (6, -12), (8.4, -17), (13, -19.4)), train=((2.7, 0), (4.8, -6), (6.8, -12.4), (10.4, -17.6), (17, -19.6)), vside=veil_(2.4, -.4, -2), vback=veil_(0, -2.3, -4), **in_)
+    out_ = S(waist=(0, 26.4, 1), lean=(-4, 0, 0), head=(-14, 0, 0), wrist=(9, 36, 15), hand=((0, .3, .95), (0, .95, -.3), .0), pole=(1, -.6, 0), hem=billow, face=TURNED, eyes=1)
+    D.keys("rises", [(0, cloth), (.10, cloth), (.34, under_), (.46, under_), (.62, half_), (.78, out_), (.86, out_), end], 2.0, near_enough=1.2)
+    k.extra["still"] = {"sinks": 1}
     _the_end(k, D, stand)
 
 
