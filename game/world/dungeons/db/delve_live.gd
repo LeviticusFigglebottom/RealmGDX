@@ -143,7 +143,7 @@ static func on_level(lv: Node) -> Dictionary:
 		return {"ok": bool(res.get("ok", false)), "first": false, "names": []}
 	var names := grant(session, ps, cache, "%s|L%d" % [String(st.site_id), level])
 	var hud: Variant = lv.get(&"hud")
-	if hud is Object and not names.is_empty():
+	if hud is Object and not names.is_empty() and not bool((st.plan as Dictionary).get("quiet", false)):
 		var key := "supplies_deepest" if level == levels - 1 and level > 0 and (profile_for_world(world).supplies.get("per_level", []) as Array).is_empty() else "supplies"
 		(hud as Object).call(&"show_toast", DelveSettings.fill(String(DelveSettings.text().get(key, "{items}")), {items = ", ".join(names)}))
 	return {"ok": true, "first": true, "names": names}

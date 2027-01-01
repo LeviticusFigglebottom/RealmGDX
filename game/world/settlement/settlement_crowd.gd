@@ -109,6 +109,7 @@ class Town extends RefCounted:
 	var ctx := {}                  # lane N: what its people's hours hang on (CityDay.context), {} while nobody has given it a day
 	var day := {}                  # and its day as it is now: market, feast, crises ... (`day_of_town`)
 	var called := {}               # whom a matter has called elsewhere (call_out)
+	var rehomed := false           # somebody of it lives in another house than the one they were laid in (rehome)
 	var asked := {}                # and who has given him his word to be somewhere (ask_out)
 	var day_rev := 0               # counts the days laid out
 	var laid: Array = []           # that day for each resident: {by_hour, spots, roof} (_lay_town)
@@ -257,7 +258,7 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 		tw.rec = rec
 		var sid := int(rec.get("settlement_id", 0))
 		var mine: Array = notables.filter(func(n: Variant) -> bool:
-			return sid != 0 and n is Dictionary and int((n as Dictionary).get("residence", 0)) == sid)
+			return sid != 0 and not rec.has("of") and n is Dictionary and int((n as Dictionary).get("residence", 0)) == sid)
 		tw.cast = SettlementPeople.cast(rec, seed_val, mine)
 		if CityDay.has_day(rec) or VillageDay.has_day(rec):      # (in a village: who keeps the chapel and the churchyard, no watch)
 			CityDay.appoint(rec, tw.cast, seed_val)
@@ -501,6 +502,36 @@ func call_out(sid: int, who: Dictionary) -> void:
 			day_of_town(tw.idx, st)
 
 
+## Lane N: `who` of settlement `sid` lives in another house of it now: {resident key: building id}, everybody else where they were laid
+## (ValleyFamily: whom he has wed, in the house he bought there). Whoever is out walks to the new door when their day takes them home.
+## Nothing of it is saved: whoever moves them says so again after a load.
+func rehome(sid: int, who: Dictionary) -> void:
+	for tw: Town in towns:
+		if sid == 0 or int(tw.rec.get("settlement_id", 0)) != sid:
+			continue
+		var turned := (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool:
+			return String(r["home"]) != String(who.get(String(r["id"]), r.get("laid_home", r["home"]))))
+		if turned.is_empty():
+			return
+		if tw.lay_task >= 0:                       # the worker reads the cast
+			WorkerThreadPool.wait_for_task_completion(tw.lay_task)
+			tw.lay_task = -1
+			_lay_done(tw)
+		for r: Dictionary in turned:
+			SettlementPeople.rehouse(r, String(who.get(String(r["id"]), "")))
+		_tell_visits(tw, who)
+		tw.day_asked += 1
+		if tw.live:
+			_lay_begin(tw)
+
+
+## What a knock at a door answers goes by the services' own copy of the cast, which outlives this crowd: it is told too, and set right when the crowd goes.
+func _tell_visits(tw: Town, who: Dictionary) -> void:
+	tw.rehomed = not who.is_empty()
+	for r: Dictionary in SettlementServices.cast_of(tw.rec, seed_val)["residents"]:
+		SettlementPeople.rehouse(r, String(who.get(String(r["id"]), "")))
+
+
 ## The same for one who has given the player his word to be there (TownEvening): for its hours it goes before a matter's, and leaves the matter the rest of his day.
 func ask_out(sid: int, who: Dictionary) -> void:
 	for tw: Town in towns:
@@ -633,6 +664,9 @@ func _lay_day(a: Agent, minute: float, lived: bool) -> void:
 
 
 func teardown() -> void:
+	for tw0: Town in towns:
+		if tw0.rehomed:
+			_tell_visits(tw0, {})
 	if _torn_down:
 		return
 	_torn_down = true
@@ -965,6 +999,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	a.anim.speed = a.speed_now
 	a.anim.local_vel = Vector3(a.vel.x, 0.0, a.vel.y).rotated(Vector3.UP, -a.yaw)
 	a.anim.sit = &"sit_ground" if on_ground(a) else &"sit" if sits(a) else &""
+	a.anim.heading = a.yaw
 	var pose := a.anim.evaluate(pdt)
 	pose = NpcAssembler.apply_posture(pose, a.look, a.anim.sit == &"sit", 7.0, a.rig.bearing_of(a.look))
 	var loop := _busy_with(a)
@@ -1502,6 +1537,8 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 	if kind == "centre" and tw.keeps.has(ri) and id == SettlementStall.TYPE:      # lane N: behind the counter of his own stall
 		var own: int = tw.keeps[ri]
 		var turn := float(int(pieces[own].get("rot", 0))) * PI * 0.5
+		if pieces[own].has("dir"):                             # it stands along its square, whichever way that lies
+			turn = atan2((pieces[own]["dir"] as Vector2).x, (pieces[own]["dir"] as Vector2).y)
 		var sp: Vector2 = pieces[own]["pos"]
 		var at := func(l: Vector2) -> Vector2:
 			var w := Basis(Vector3.UP, turn) * Vector3(l.x, 0.0, l.y)

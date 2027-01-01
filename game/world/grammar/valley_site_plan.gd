@@ -183,6 +183,8 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 		_prop("tree_ring_" + String(tr[0]), "tree_ring", tr[1], 0, int(tr[3]), 1.5)
 		sites[-1]["over_road"] = true
 		town_trees.append({"pos": (tr[1] as Vector2).snapped(Vector2(0.25, 0.25)), "variant": String(tr[2])})
+		if String(tr[0]) == "nw":
+			town_trees[-1]["k"] = 0.55       # kept short: full grown, its crown stood in the Flagon's upper room (2.5 m from the wall)
 	# The middle of the square: a fountain with a lantern, ringed by flagstones (it was 30 m of bare setts).
 	_prop("market_fountain", "market_fountain", F.SQUARE_C, 0, 74, 2.75, F.Mat.FLAG)
 	sites[-1]["over_road"] = true
@@ -470,6 +472,7 @@ const MOVED_GROUND: Dictionary[int, Dictionary] = {
 	},
 	2: {},                               # the natural slopes: a journey begun before them keeps its cells (ValleySession.home_land_rev)
 	3: {},                               # the mill race no longer cut into the pond's own bed, the bank and the path by the stone bridge: the same
+	4: {},                               # how far the falls' spray blackens the rock (heights as they were): the same
 }
 const BARROW_STAIR_REV := 1            # the number the stair in the barrow's mouth came with
 
@@ -580,14 +583,16 @@ func _bridge_verge(landscape: ValleyLandscapeBuilder) -> void:
 
 
 ## Field boundaries along the roads outside the town: drystone walls in farmland, hedges on the lanes, post-and-rail
-## by the woods. Runs break for gates every 30 to 45 m and wherever a site or another road is in the way.
+## (`rail`) by the trails where the ground falls away beside them. Runs break for gates every 30 to 45 m and wherever a site or another road
+## is in the way. A journey from before the rails (RegionSwitch.rails) has its `fence` in stretches by the trails and round the town's yards.
 func _boundaries() -> void:
+	var rails := RegionSwitch.rails()
 	for rid in grammar.road_ids():
 		var cls := grammar.road_class(rid)
 		var hw := 3.5 if cls == "arterial" else 1.6
 		var total := grammar.length(rid)
 		for side: int in [-1, 1]:
-			var type := "wall" if cls == "arterial" else ("hedge" if cls == "lane" else "fence")
+			var type := "wall" if cls == "arterial" else ("hedge" if cls == "lane" else ("rail" if rails else "fence"))
 			if cls == "arterial" and side > 0:
 				type = "hedge"
 			var off := hw + (4.0 if cls == "arterial" else 2.5)
@@ -601,10 +606,10 @@ func _boundaries() -> void:
 				var tg: Vector2 = smp["tangent"]
 				var q := p + Vector2(-tg.y, tg.x) * float(side) * off
 				var ok := p.length() > 78.0 and absf(q.x) < 250.0 and absf(q.y) < 250.0 and _clear_of_sites(q, 1.5)
-				# Trails only get fences in stretches (every other 60 m), so the woods stay open.
-				if cls == "trail" and (int(s / 60.0) + (0 if side > 0 else 1)) % 2 == 0:
-					ok = false
-				if ok and since > gate_at:
+				if cls == "trail" and not rails and (int(s / 60.0) + (0 if side > 0 else 1)) % 2 == 0:
+					ok = false                      # every other 60 m, so the woods stay open
+				# (a trail's rail stands only before a drop, VoxelOverworld.fences_of: it has no gates to break for)
+				if ok and since > gate_at and not (rails and cls == "trail"):
 					ok = false
 					if since > gate_at + 3.0:
 						since = 0.0
@@ -618,8 +623,9 @@ func _boundaries() -> void:
 				s += 1.0
 			if cur.size() >= 6:
 				runs.append({"type": type, "pts": cur, "road": rid})
-	# Yard fences between the cottages on the town's outer ring (pieces on a road are left out, so gates open
-	# where the roads pass).
+	if rails:
+		return
+	# Yard fences between the cottages on the town's outer ring (pieces on a road are left out, so gates open where the roads pass).
 	for fr: Array in [[Vector2(-36.5, -7.0), Vector2(-36.5, 8.0)], [Vector2(-5.0, -36.5), Vector2(5.5, -36.5)], [Vector2(37.75, -6.5), Vector2(37.75, 9.5)],
 			[Vector2(-27.5, 20.0), Vector2(-22.0, 26.5)], [Vector2(15.5, -34.5), Vector2(27.5, -27.0)]]:
 		var fa: Vector2 = fr[0]

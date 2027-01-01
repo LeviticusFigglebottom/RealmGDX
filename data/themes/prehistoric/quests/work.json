@@ -10,7 +10,16 @@
   "body": "You are {name}, and you have walked alone since the thaw. Now there is smoke, and dogs, and hides stretched over ribs taller than two men: the camp of the Red Ochre clan. You carry hides, flint and a little smoked meat. Nobody here will want to know what you own. They will want to know what you can do.",
   "hint": "The long hearth is across the great fire. Ask Mara for a place."
  },
+ "wrongs": {
+  "Assault": {"flags": ["struck_one"], "line": "The talk at the fire has stopped. {name} is looking at you, and so is everybody else."},
+  "Kill": {"flags": ["killed_one"], "line": "{name} does not get up. Somewhere in the camp a drum was going, and now it is not."}
+ },
  "goals": [
+  {
+   "id": "blood",
+   "when": {"has": ["killed_one"]},
+   "text": "A life costs four hides here. Lay them before Nira at the bone lodge."
+  },
   {
    "id": "put_right",
    "when": {"days": {"robbed_racks": 1}, "not": ["made_good", "taken:make_good"]},
@@ -115,6 +124,21 @@
    "id": "thin_store",
    "when": {"has": ["fifth_day"], "store": {"max": 3}},
    "text": "There is little on the racks. The clan could use whatever the weir gives you."
+  },
+  {
+   "id": "borrow_spears",
+   "when": {"not": ["has_spears"]},
+   "text": "Toro lends spears to whoever will hunt. They lean at the knapping stone, by the great fire."
+  },
+  {
+   "id": "go_hunting",
+   "when": {"not": ["felled:stag"]},
+   "text": "Deer stand in the hollow, a long walk south-east. Go softly for the last stretch, and hold the throw."
+  },
+  {
+   "id": "wolf_teeth",
+   "when": {"has": ["took_teeth"], "not": ["teeth_given"]},
+   "text": "You have a wolf's teeth in your bundle. Kael at the totems will know what they are for."
   },
   {"id": "free", "text": "The day is yours: work for Nira or Ukko, trade at the ring, hear Kael at the totems."}
  ],
@@ -562,6 +586,69 @@
  ],
  "mentions": [
   {
+   "id": "killed",
+   "when": {"has": ["killed_one"]},
+   "text": [
+    "I have nothing to say to you. Go and stand before Nira.",
+    "I moved my children to the other side of the fire. I did not do it quietly.",
+    "We put people out for less. Ask the one by the path."
+   ],
+   "bark": ["That is the one.", "Come away from there."]
+  },
+  {
+   "id": "blood_paid",
+   "when": {"has": ["blood_paid"], "not": ["killed_one"], "until": {"blood_paid": 3}},
+   "text": [
+    "Four hides. I helped carry them. They were heavier than hides are.",
+    "It is paid, so I will talk to you. I did not say I would like it."
+   ]
+  },
+  {
+   "id": "struck",
+   "when": {"has": ["struck_one"], "not": ["killed_one"]},
+   "text": [
+    "You have a quick hand. Keep it round a spear.",
+    "Say you are sorry, and say it with food. That is how it is done here."
+   ],
+   "bark": "Mind that one's elbows."
+  },
+  {
+   "id": "wolves_dead",
+   "when": {"hours": {"wolves_dead": 1}, "until": {"wolves_dead": 3}},
+   "text": [
+    "All of them? By yourself? Sit down. No, here, where I can look at you.",
+    "I lay and listened for them last thing, and there was only the river.",
+    "There will be others. There are always others. But not tonight, and I sleep one night at a time."
+   ],
+   "own": {
+    "ser_aldric": "I have led this clan's hunters since before I had this scar, and I never got the Grey Mother. I am very pleased for you. Give me a moment.",
+    "harl_tenpenny": "I would have come along. You only had to ask. I was behind the lodge, being ready."
+   },
+   "bark": ["No wolves. Listen.", "The Grey Mother is dead."]
+  },
+  {
+   "id": "first_deer",
+   "when": {"has": ["brought_meat"], "hours": {"felled:stag": 1}, "until": {"felled:stag": 3}},
+   "text": [
+    "You smell of deer. That is the best thing I have said to anybody this week.",
+    "So the hollow still gives. My father cut one of the notches in that post.",
+    "Did you thank it? Good. It costs nothing, and they do seem to talk to each other."
+   ],
+   "own": {
+    "orin_forge": "Which spear was it? The one that pulls left? They all pull left. I have never told anybody why.",
+    "marta_quillfeather": "If any of that is looking for a pot, I know a pot."
+   },
+   "bark": ["Fresh meat!", "Who brought the deer?"]
+  },
+  {
+   "id": "old_stones",
+   "when": {"hours": {"found:old_stones": 2}, "until": {"found:old_stones": 4}},
+   "text": [
+    "You went to the old stones. You have the look. Did you count them? Nobody gets the same number.",
+    "We do not go there, and we take turns filling the bowl. Both are true."
+   ]
+  },
+  {
    "id": "robbed",
    "when": {"days": {"robbed_racks": 1}, "not": ["made_good"]},
    "text": [
@@ -981,6 +1068,27 @@
   }
  ],
  "talk": [
+  {
+   "id": "where_deer",
+   "who": ["ser_aldric", "tessa_road", "torwald_reed", "garren_pike", "lyra_fenwick"],
+   "when": {"not": ["felled:stag"]},
+   "ask": "Where do the deer stand?",
+   "says": [
+    "South-east, in the hollow, a long walk past the last birch. There is a lean-to. Sit in it before you do anything clever.",
+    "They hear a runner from here to the river. Walk. Then crawl. Then hold your breath, and throw hard.",
+    "Toro has spears by the knapping stone. Take them. If you only want to look at deer, take them anyway."
+   ]
+  },
+  {
+   "id": "where_wolves",
+   "who": ["ser_aldric", "torwald_reed", "garren_pike", "lyra_fenwick"],
+   "when": {"has": ["has_spears"], "not": ["wolves_dead"]},
+   "ask": "Where do the wolves sleep?",
+   "says": [
+    "In the old wood, short of the stones that lean. Three of them. The grey one is the mother, and she decides.",
+    "Keep hold of the long spear and keep your back to a tree. The one you can see is not the one that bites."
+   ]
+  },
   {
    "id": "who_mara",
    "who": ["marta_quillfeather"],

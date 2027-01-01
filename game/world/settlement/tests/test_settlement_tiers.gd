@@ -33,6 +33,7 @@ func _initialize() -> void:
 
 
 func _plan(seed_v: int, tiers: Array) -> Dictionary:
+	preload("res://world/region/region_planner.gd").tool_villages = range(tiers.size()).filter(func(i: int) -> bool: return int(tiers[i]) == 1)
 	var plan := D.make_plan(seed_v, [], 0, {})
 	var k := 0
 	for h: Dictionary in plan.get("hamlets", []):
@@ -241,8 +242,10 @@ func _variants(d: RegionDesign, rec: Dictionary) -> Array:
 				faults += 1 if p.has("tint") else 0          # only a house is tinted; inns, work and landmarks are one of a kind
 				continue
 			n += 1
-			var k := RegionSites.part_key(p)
-			keys[k] = true
+			keys[RegionSites.part_key(p)] = true
+			var plain := p.duplicate()
+			plain.erase("home")                 # (an empty house for sale grows with a room of its own, RegionSites._own_houses: the same house outside)
+			var k := RegionSites.part_key(plain)
 			var t: Color = p.get("tint", Color.BLACK)
 			var w := float(p.get("wear", -1.0))
 			faults += 0 if p.has("variant") and absf(t.g - 1.0) <= float(vr["tint"][0]) + 0.001 and absf(t.r / t.g - 1.0) <= float(vr["tint"][1]) + 0.001 and w >= 0.0 and w <= 1.0 else 1
@@ -257,7 +260,7 @@ func _variants(d: RegionDesign, rec: Dictionary) -> Array:
 	var types := {}
 	for g3: String in groups:
 		types[g3.get_slice("|", 0)] = true
-	faults += 1 if keys.size() > cap + types.size() else 0
+	faults += 1 if keys.size() > cap + types.size() + SettlementPeople.vacant_homes(rec).size() else 0
 	return [faults, n, keys.size(), str(seen).md5_text()]
 
 
@@ -379,7 +382,7 @@ func _run() -> void:
 	for w3: Dictionary in rp.get("walls", []):
 		types[String(w3["type"])] = true
 	_ok(String(rp.get("tier", "")) == "town" and String(rp.get("net", "")) == "radial", "a plan's tier and layout are obeyed (%s, %s)" % [rp.get("tier", "-"), rp.get("net", "-")])
-	var own: Dictionary = SettlementCity.culture_rules(SettlementPlanner.rules(), "imperial").get("wall_swap", {})      # a people's own wall
+	var own: Dictionary = SettlementCity.culture_rules(SettlementPlanner.shaped_rules(), "imperial").get("wall_swap", {})      # a people's own wall
 	_ok(types.has(String(own.get("curtain_wall", "curtain_wall"))) and types.has(String(own.get("gatehouse", "gatehouse"))) and not (own.is_empty() and types.is_empty()), "a plan's curtain wall is raised with its gatehouses (%s)" % str(types.keys()))
 	_ok(ds_ids == ["market", "craft", "temple"], "a plan's districts are the ones anchored (%s)" % str(ds_ids))
 	_ok(_sound(dp, "plan") == 0, "the plan's town is sound")

@@ -6,6 +6,7 @@ extends "res://scenes/valley/tests/test_key_as_told.gd"
 ##   PS3  WildEncounters.town_at, town_edges_m, place_edges_m
 ##   PS4  TownLife.interact_candidates
 ##   PS5  EarthLedger.clear_at and clearance_from never call dug ground clear, with holes dug and filled
+##   PS6  ValleyPlaces.battle_years against lore_facts, and no body's new day reads all of the lore
 ##   PSp  PLANTED: a table a day old, a town's circle a door too small, a dug plot forgotten: each is found
 ##   godot --headless --path game --script res://tests/world/test_place_shortcuts.gd
 
@@ -176,7 +177,7 @@ func _long_town(tl: TownLife, pos: Vector3) -> Array:
 	var out: Array = []
 	var reach := float(TownCatalog.top().get("reach_m", 3.2))
 	for b: Dictionary in tl.businesses(lv):
-		if _flat(b["pos"], pos) <= reach:
+		if _flat(b["pos"], pos) <= reach and not TownLife.asked_at_its_bar(lv, b):      # the Flagon's own bar answers for it
 			out.append({"id": TownLife.ID_PREFIX + String(b["bid"]), "pos": Vector3(b["pos"].x, pos.y, b["pos"].z), "reach": reach})
 	for hn: String in tl.handlers.keys():
 		if (tl.handlers[hn] as Object).has_method(&"part_candidates"):
@@ -197,6 +198,32 @@ func _town_doors(tl: TownLife) -> Array:
 		if a != b:
 			bad.append([pos, a, b])
 	return [n, bad, offers]
+
+
+## Every place's years since its battle, and how much lore the bodies' states read for them on this day.
+func _battles(wild: ValleyPlaces) -> Array:
+	var bad: Array = []
+	var of_one := 0
+	var rows := wild.plan_list.duplicate()
+	var now := int(lv.session.chronicle.call(&"get_year"))
+	for back in 3:                              # a country may have no battle of its own: three laid here, this year's too
+		rows.append({"id": "laid:%d" % back, "poi": "battlefield", "pos": Vector3(300.0, 0.0, 300.0 + back), "site": {"kind": "battlefield", "year": now - back * 4, "source": {}}})
+	for p: Dictionary in rows:
+		var years := int(wild.lore_facts(lv, p).get("battle_years_ago", -1))
+		of_one += int(years >= 0)
+		if wild.battle_years(lv, p) != years:
+			bad.append([p["id"], wild.battle_years(lv, p), years])
+	wild._years.clear()
+	var read := wild.lore_asked
+	var own := wild.plan_list
+	wild.plan_list = rows                       # the laid ones too: batch 11's country has no battlefield of its own, and the half would ask nothing
+	for p: Dictionary in rows:
+		wild.body_state(String(p["id"]), lv)
+	wild.plan_list = own
+	wild._sync_plan_index()                     # its tables again, for the planted row spoils them by hand
+	if wild.lore_asked != read:
+		bad.append(["the bodies' states read the lore", wild.lore_asked - read])
+	return [rows.size(), bad, of_one, wild._years.size()]
 
 
 func _earth() -> Array:
@@ -241,6 +268,7 @@ func _run() -> void:
 		await _end()
 		return
 	enc._ensure_roads(lv)
+	var six := [0, [], 0, 0]
 	var sums := {"PS1": [0, [], 0], "PS2": [0, [], 0], "PS3": [0, [], 0], "PS4": [0, [], 0]}
 	for day in DAYS:
 		wild.ensure_plan(lv)
@@ -251,6 +279,8 @@ func _run() -> void:
 			for b: Array in got[k][1]:
 				(sums[k][1] as Array).append(["day %d" % day] + b)
 			sums[k][2] += int(got[k][2]) if (got[k] as Array).size() > 2 else 0
+		var bt := _battles(wild)
+		six = [six[0] + bt[0], (six[1] as Array) + (bt[1] as Array), six[2] + bt[2], six[3] + bt[3]]
 		if day < DAYS - 1:
 			ValleyOrientation.pass_minutes(lv, 1440)
 			await _settle(20)
@@ -260,6 +290,8 @@ func _run() -> void:
 		var s: Array = sums[k]
 		_ok(k, int(s[0]) > 200 and (s[1] as Array).is_empty() and (k in ["PS1", "PS3"] or int(s[2]) > 50), what[k] + ", the short way and the long, over %d days" % DAYS,
 			"%d asked, %d offers, %d differ: %s" % [s[0], s[2], (s[1] as Array).size(), str((s[1] as Array).slice(0, 3)).left(700)])
+	_ok("PS6", int(six[2]) > 0 and int(six[3]) > 0 and (six[1] as Array).is_empty(), "the years since a battle, asked alone and out of all the lore",
+		"%d asked, %d with a battle, %d bodies' states, %d differ: %s" % [six[0], six[2], six[3], (six[1] as Array).size(), str((six[1] as Array).slice(0, 3))])
 	var ea := _earth() if lv.world.earth != null else [0, ["no earth"], 0]
 	_ok("PS5", int(ea[2]) > 10 and (ea[1] as Array).is_empty(), "dug ground is never called clear", "%d asked, %d holes, %d wrong: %s" % [ea[0], ea[2], (ea[1] as Array).size(), str((ea[1] as Array).slice(0, 3))])
 

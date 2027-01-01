@@ -57,7 +57,7 @@ def render(d: dict, place: str, seconds: float, now: Callable[[float], dict], se
         t = i * STEP - warm
         x = m.facts(d, now(max(t, 0.0)), t0 + t)
         shut[i] = x["shut"]
-        for name, a in m.heard(d, m.gains(d, place, x, season, weather)).items():
+        for name, a in m.heard(d, m.gains(d, place, x, season, weather), x["town"]).items():
             lines.setdefault(name, np.zeros(steps))[i] = a
         acts.append((m.calls(d, place, x, season, weather), x))
     k1 = 1.0 - math.exp(-STEP / rule["follow_s"])
@@ -184,25 +184,25 @@ def weather(d: dict, out: Path) -> None:
 
 def biomes(d: dict, out: Path) -> None:
     names = list(d["biomes"])
-    for part in range(0, len(names), 13):
+    for part in range(0, len(names), 14):
         rows = []
-        for b in names[part:part + 13]:
+        for b in names[part:part + 14]:
             for hour, s in ((9.0, "day"), (0.5, "night")):
                 x = m._place_facts(d, b, {"hour": hour, "season": "summer"})
                 f = {n: x[n] for n in ("hour", "wind", "temp", "woods")}
                 y, say = _piece(d, b, f, "b" + s, 5.0, 45.0)
                 rows.append({"x": _edge(y, 0.25), "say": f"{b.replace('_', ' ')} {s}, {say}", "gap": 0.1 if s == "day" else 0.5})
-        k.sheet(rows, out / f"{2 + part // 13}_biomes", f"The biomes, sheet {1 + part // 13} of 3: each five seconds of day, five of night, in summer", NOTE + PICKED)
+        k.sheet(rows, out / f"{2 + part // 14}_biomes", f"The biomes, sheet {1 + part // 14} of 3: each five seconds of day, five of night, in summer", NOTE + PICKED)
 
 
 def dungeons(d: dict, out: Path) -> None:
     names = list(d["dungeons"])
-    for part in range(0, len(names), 14):
+    for part in range(0, len(names), 15):
         rows = []
-        for q in names[part:part + 14]:
+        for q in names[part:part + 15]:
             y, say = _piece(d, q, {"hour": 12.0}, "d", 8.5, 60.0)
             rows.append({"x": _edge(y), "say": f"{q[6:].replace('_', ' ')}, {say}", "gap": 0.4})
-        k.sheet(rows, out / f"{5 + part // 14}_dungeons", f"The dungeon kinds, sheet {1 + part // 14} of 2: eight seconds each", NOTE + PICKED)
+        k.sheet(rows, out / f"{5 + part // 15}_dungeons", f"The dungeon kinds, sheet {1 + part // 15} of 2: eight seconds each", NOTE + PICKED)
 
 
 def day(d: dict, out: Path) -> None:
@@ -229,11 +229,24 @@ def year(d: dict, out: Path) -> None:
     k.sheet(rows, out / "9_year", "The year in five lands: spring, summer, autumn, winter, five seconds each", NOTE + PICKED)
 
 
+def late(d: dict, out: Path) -> None:
+    """The places that got a recipe of their own on 29 December, each after the one it was heard as before."""
+    rows = []
+    for b, hour in ((b, h) for b in ("temperate_meadow", "olive_terraces", "laurel_forest", "cactus_scrub") for h in (9.0, 0.5)):
+        x = m._place_facts(d, b, {"hour": hour, "season": "summer"})
+        y, say = _piece(d, b, {n: x[n] for n in ("hour", "wind", "temp", "woods")}, "late", 7.0, 45.0)
+        rows.append({"x": _edge(y, 0.25), "say": f"{b.replace('_', ' ')} {'day' if hour > 5 else 'night'}, {say}", "gap": 0.3})
+    for q in ("under:cave", "under:geode", "under:ziggurat", "under:blight"):
+        y, say = _piece(d, q, {"hour": 12.0}, "d", 9.0, 60.0)
+        rows.append({"x": _edge(y), "say": f"{q[6:]}, {say}", "gap": 0.4})
+    k.sheet(rows, out / "10_late_places", "Six places that had no sound of their own: first the meadow and the cave they sounded like, for comparison", NOTE + PICKED)
+
+
 def main() -> int:
     out = Path(sys.argv[1])
     d = m.load()
-    for name in sys.argv[2:] or ["weather", "biomes", "dungeons", "day", "year"]:
-        {"weather": weather, "biomes": biomes, "dungeons": dungeons, "day": day, "year": year}[name](d, out)
+    for name in sys.argv[2:] or ["weather", "biomes", "dungeons", "day", "year", "late"]:
+        {"weather": weather, "biomes": biomes, "dungeons": dungeons, "day": day, "year": year, "late": late}[name](d, out)
         print(name, flush=True)
     return 0
 

@@ -15,6 +15,9 @@ const LoadingVeilT := preload("res://ui/loading_veil.gd")
 ## No new step is begun in a frame that has worked this long: the hours themselves (microseconds each) share a frame,
 ## and the steps that weigh something (the people brought up to the hour, a midnight's board, the quests) have their own.
 const BUDGET_US := 2000
+## Who wakes far from where he fell stands on ground that is still being read (ValleyWorld.is_held): he could not move, and
+## did not know why. The card stays until he can, this long at the most.
+const GROUND_MS := 15000
 
 var _host: Node = null
 var _done := Callable()
@@ -26,7 +29,10 @@ var _warmed := false
 var _over := false
 var _waking := false               # the hours are over and `_done` has run or is running
 var _save := Callable()            # the save the wake asked for, still being read
+var _ground_till := 0              # the hours are over, and the card stays while the ground where he woke comes in (GROUND_MS at the most)
 var _paused := false               # this passage paused the tree (and gives it back)
+## Tests only: the card goes with the wake itself, as before, and what the hour asks for falls in the first frames he sees.
+static var planted_no_settling := false
 ## Tools and tests: frames of work and the longest of them.
 var frames := 0
 var max_frame_usec := 0
@@ -122,6 +128,14 @@ func _covered() -> bool:
 
 
 func _process(_dt: float) -> void:
+	if _ground_till > 0:
+		if of(_host) != null:                  # another passage has begun, and the card is that one's now
+			_ground_till = 0
+			_veil = null if _veil == null or not is_instance_valid(_veil) or _veil.get_parent() != _host else _veil
+		elif not _host_held() or Time.get_ticks_msec() > _ground_till:
+			_ground_till = 0
+			_lower()
+		return
 	if _over:                              # a card of its own goes with it; the launcher's looks after itself
 		if _veil == null or not is_instance_valid(_veil) or not _veil.visible:
 			if is_instance_valid(_veil):
@@ -133,7 +147,9 @@ func _process(_dt: float) -> void:
 	var clock: Variant = _move.get("clock")
 	var us0 := Time.get_ticks_usec()
 	if _waking:
-		if not _save.is_valid():
+		if not planted_no_settling and _host.has_method(&"wake_settles") and bool(_host.call(&"wake_settles")):
+			pass                           # a piece a frame of what the new hour and place ask for, while nobody sees it
+		elif not _save.is_valid():
 			_finish()
 		elif _game_session().read_ahead(BUDGET_US):
 			_write_save()
@@ -151,7 +167,8 @@ func _process(_dt: float) -> void:
 	max_frame_usec = maxi(max_frame_usec, Time.get_ticks_usec() - us0)
 
 
-## The hours have passed: the sky is set and the host carries on with `_done`. The tree stays paused until `_finish`.
+## The hours have passed: the sky is set and the host carries on with `_done`. The tree stays paused until `_finish`, which
+## comes when the host has settled (`wake_settles`) and a save the wake asked for has been read.
 func _end() -> void:
 	if _over or _waking:
 		return
@@ -159,7 +176,7 @@ func _end() -> void:
 	_let_saves_be()
 	ValleyOrientation.end_minutes(_host, _move)
 	_done.call()
-	if not _save.is_valid():
+	if planted_no_settling and not _save.is_valid():
 		_finish()
 
 
@@ -175,7 +192,18 @@ func _finish() -> void:
 	if _over:
 		return
 	_close()
-	_lower()
+	if _host_held():
+		_ground_till = Time.get_ticks_msec() + GROUND_MS
+	else:
+		_lower()
+
+
+func _host_held() -> bool:
+	if not is_instance_valid(_host):
+		return false
+	var w: Variant = _host.get(&"world")
+	var a: Variant = _host.get(&"player_actor")
+	return is_instance_valid(w) and w is ValleyWorld and is_instance_valid(a) and a is Node3D and (w as ValleyWorld).is_held(a as Node3D)
 
 
 func _leave() -> void:
@@ -223,4 +251,7 @@ func _game_session() -> GameSession:
 
 
 func _exit_tree() -> void:
+	if _ground_till > 0:
+		_ground_till = 0
+		_lower()
 	_leave()                               # the valley went under it: no card left up, no paused tree

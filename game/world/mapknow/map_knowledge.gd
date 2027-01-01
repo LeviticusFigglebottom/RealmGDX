@@ -99,6 +99,14 @@ static func register(session: Object) -> MapKnowledge:
 	return cur
 
 
+## Before a save is read: one from before the map was kept must not take over what the journey left behind has uncovered (its places had
+## bodies or none by where the other had been).
+static func begin_load(session: Object) -> void:
+	var mk := register(session)
+	if mk != null:
+		mk._slots = {}
+
+
 func slot(s: int) -> Dictionary:
 	if not _slots.has(s):
 		_slots[s] = blank()

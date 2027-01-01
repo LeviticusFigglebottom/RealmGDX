@@ -37,6 +37,7 @@ var _card: InteractionCardPresenter = null
 var _lv_ref: WeakRef = null
 var _ctx: Dictionary = {}                 # the open card: {line} or {singer: true}
 var _fight: Dictionary = {}               # {line, fid, slot, at}
+var _fights := 0                          # fights begun since the journey was opened
 var _bodies: Node3D = null
 var _body_sig := ""
 var _told: Dictionary = {}                # "line:stage" journal lines already written to the quest log
@@ -236,7 +237,7 @@ func _call_out(lv: Node) -> void:
 
 
 ## The journal (the J screen's Active and Settled tabs): an open line is a quest "story:<line>" whose objective is
-## the current meeting (who, where, why) and whose notes grow by one line a stage; an ending settles it; a line put
+## the current meeting (what he is to do, where, at what hour, why) and whose notes grow by one line a stage; an ending settles it; a line put
 ## aside is marked moot. A lead is not in the journal: it is a person you have not yet spoken to.
 func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 	var session: Object = lv.get(&"session")
@@ -256,8 +257,7 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 				(accepted[qid] as Dictionary)["objective"] = String(j["why"])
 			continue
 		var key := "%s:%s:%s" % [String(j["line"]), String(j["stage"]), state]
-		var obj := StoryEngine.word("journal.line", {"title": String(j["title"]), "who": String(j["who"]), "where": String(j["where"]),
-			"when": when_words(int(j.get("waiting_days", 0))), "why": String(j["why"])})
+		var obj := StoryEngine.goal_words(String(j["title"]), String(j["task"]), String(j["spot"]), String(j["why"]))
 		if _told.has(key):
 			# play: the objective counts the days of a wait down (the goal line says when, not only where)
 			if state == "active" and accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
@@ -337,7 +337,7 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 			if not mk.mark_of(slot, id).is_empty() and String(mk.mark_of(slot, id).get("state", "")) != "faded":
 				mk.confirm(slot, id, "faded", "", tick)
 			continue
-		if state == "lead" and e.quiet(slot) and not bool((StoryEngine.line(line_id).get("lead", {}) as Dictionary).get("first_hour", false)):
+		if state == "lead" and e.hushed(slot, line_id):
 			continue                    # the first hour's quiet (MQ night): this lead is not offered yet
 		if state == "lead" and StoryEngine.beside(line_id):
 			continue                    # it hangs on the board, and nobody runs after him with it
@@ -371,10 +371,14 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 		(hud as Object).set(&"goal_point", point)
 
 
-## Where to go next, said by the one he spoke to. A place says nothing (the den in the hills): then it is only told.
-static func next_words(spoke: Dictionary, next: Dictionary, where: String, when: String) -> String:
-	var id := "next_meeting_told" if String(spoke.get("kind", "")) == "site" else ("next_meeting_self" if spoke.get("name", "") == next.get("name", "") else "next_meeting")
-	return StoryEngine.word(id, {"speaker": String(spoke.get("name", "")), "who": String(next.get("name", "")), "where": where.left(1).to_upper() + where.substr(1), "when": when})
+## Where to go next, and because of what: the stage's journal sentence says who sends him or which deed of his leads there (`why`), then who,
+## where and when. The one he spoke to does not say it: half of them would never have ("Look for ...", said the man he had just fought).
+static func next_words(why: String, next: Dictionary, where: String) -> String:
+	var way := StoryEngine.word("next_meeting", {"who": String(next.get("name", "")), "where": where})
+	return way if why == "" or planted_no_cause else why + "\n\n" + way
+
+
+static var planted_no_cause := false      # tests: as it was, the next one's name and place, and no reason to go there
 
 
 ## A meeting he has waited for is told once when its day and hour come: while the guided road holds the goal line nothing
@@ -849,11 +853,8 @@ func choose(lv: Node, id: String) -> Dictionary:
 			# play: the one who spoke says where to go next, and when (the next meeting may wait days)
 			var nst := e.stage_of(nrun)
 			var ncast: Dictionary = (nrun["cast"] as Dictionary).get(String(nst.get("who", "")), {})
-			var was: Dictionary = ((StoryEngine.line(line_id).get("stages", {}) as Dictionary).get(String(res.get("stage", "")), {}) as Dictionary)
-			var spk: Dictionary = (nrun["cast"] as Dictionary).get(String(was.get("who", "")), {})
-			var where := StoryEngine.where_of(nst)
 			var wait_left := maxi(0, e.due_day(nrun) - e.day)
-			var j := next_words(spk, ncast, where, when_words(wait_left))
+			var j := next_words(e.fmt(slot, nrun, e.why_of(nrun)), ncast, StoryEngine.spot_of(nst, wait_left))
 			var ways: Array = [_choice("close", StoryEngine.word("leave"))]
 			var al: Dictionary = nst.get("along", {})
 			if not al.is_empty() and wait_left > 0:
@@ -1227,7 +1228,12 @@ func start_fight(lv: Node, line_id: String, f: Dictionary) -> Dictionary:
 	var world: Object = lv.get(&"world")
 	if world != null and world.get(&"landscape") != null:
 		at.y = float(world.get(&"landscape").call(&"ground_y_at", at.x, at.z))
-	var fid := "story_%s_%d" % [line_id, Time.get_ticks_msec() % 100000]
+	# His blade and his pack are drawn from this name: the journey's own minute and the fights since it was opened make it,
+	# never the machine's clock, or the same journey played the same way gives another blade.
+	_fights += 1
+	var s: Object = lv.get(&"session") as Object
+	var ch: Object = s.get(&"chronicle") as Object if s != null else null
+	var fid := ValleyPleas.foe_name(enc, "story_%s_%d" % [line_id, int(ch.call(&"get_tick")) if ch != null else 0], _fights)
 	var spec := {"id": fid, "display_name": String(cast.get("name", "")), "kind": "chief", "faction": "story_" + line_id, "role": &"bandit",
 		"gear_kit": StringName(String(f.get("gear", "outlaw"))), "archetype": String(f.get("archetype", "falchion")), "material_tier": "iron", "shield_kind": "",  # theme-lint: ok (combat spec keys and material tier ids)
 		"armor_type": "leather", "armor_dr": 0.1, "impact_material": "flesh", "hp": float(f.get("hp", FIGHT_HP)), "poise": 30.0,  # theme-lint: ok (combat spec keys)

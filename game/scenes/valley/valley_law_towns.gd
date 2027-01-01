@@ -61,12 +61,12 @@ func town(sid: int) -> SettlementCrowd.Town:
 
 ## Where the local player stands: {sid, name}; sid 0 and "" in the home valley and out in the open.
 func here() -> Dictionary:
-	var now := Time.get_ticks_msec()
+	var lv := _valley()
+	var now := (lv as LivingValley).play_ms() if lv is LivingValley else Time.get_ticks_msec()
 	if now - _here_ms < 250 and not _here.is_empty():
 		return _here
 	_here_ms = now
 	_here = {"sid": 0, "name": ""}
-	var lv := _valley()
 	var sc := _crowd()
 	var body: Variant = lv.get(&"player_actor") if lv != null else null
 	if sc == null or not (body is Node3D) or not is_instance_valid(body):
@@ -158,7 +158,7 @@ func _make_room(store: Object) -> void:
 	for key: String in known:
 		var id := int(known[key])
 		var last := 0
-		var keep := (store.get(&"goals") as Dictionary).has(id) or _just_in(store).has(id)
+		var keep := (store.get(&"goals") as Dictionary).has(id) or _just_in(store).has(id) or ValleyFamily.keeps(_valley(), id)      # (lane N: whom he courts or is wed to)
 		for row: Dictionary in ((store.get(&"info") as Dictionary).get(id, []) as Array):
 			last = maxi(last, int(row.learned))
 			keep = keep or open.has(int(row.event))
@@ -507,4 +507,8 @@ func steal_from_stall(pt: Dictionary) -> Dictionary:
 		m.merchant_coin = maxi(0, int(m.merchant_coin) - int(rec.get("coin", 0)))
 		_kept_in_mind(tw, rec, String(who["name"]), minds, "%s's stall" % String(who["name"]).get_slice(" ", 0))
 	pr._done(rec)
+	if bool(rec.get("ok", false)) and bool(rec.get("identified", true)) and (minds or not (rec.get("witnesses", []) as Array).is_empty()):
+		var tl := ValleyLife.of(_valley()).provider("townlife") as TownLife
+		if tl != null and tl.handlers.has(TownGuild.PART):       # the guild of what lay on the stall hears of it too
+			(tl.handlers[TownGuild.PART] as TownGuild).stall_robbed(tl, _valley(), "s%d" % int((pt["rec"] as Dictionary).get("settlement_id", 0)), (pt["stall"] as Dictionary).get("goods", []))
 	return rec

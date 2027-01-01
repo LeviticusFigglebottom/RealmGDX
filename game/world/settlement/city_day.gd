@@ -23,7 +23,7 @@ const INN := "inn"      # theme-lint: ok (the schedule's place kind, SettlementP
 
 ## Planted faults for the tests: "seven_to_six" (everybody by the plain day), "sleepy" (no night watch),
 ## "no_market" (a market day like any other), "blind" (no crisis is seen), "alone" (a house's one keeper goes to the square, to his
-## stall or to bed, and its door says open), "one_room" (the whole town in one inn, as it was).
+## stall or to bed, and its door says open), "one_room" (the whole town in one inn, as it was), "shut_stall" (a matter keeps a stallholder in the house).
 static var planted := ""
 
 
@@ -83,7 +83,7 @@ static func context(rec: Dictionary, cast: Dictionary, shops: Dictionary, seed: 
 		if String(r0.get("work", "")) != "":
 			kept[String(r0["work"])] = true
 	for r0: Dictionary in cast.get("residents", []):
-		var hb := String(r0.get("home", ""))
+		var hb := String(r0.get("laid_home", r0.get("home", "")))      # (who has wed out of it: SettlementPeople.rehouse)
 		if shops.has(hb) and not kept.has(hb) and String(r0.get("work", "")) == "" and String(r0.get("age_band", "")) in ["adult", "elder"] \
 				and not bool(r0.get("lodger", false)) and not r0.has("watch"):
 			kept[hb] = true
@@ -372,6 +372,9 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	for c: Array in (st.get("called", {}) as Dictionary).get(String(r["id"]), []):
 		for h in DAY_H:
 			if _in(h, int(c[0]), int(c[1])):
+				# (called to his own work, and his stall is that work at this hour: there he is met, and people can buy)
+				if String(c[2]) == "work" and String(c[3]) == String(r.get("work", "")) and String((out[h] as Array)[1]) == SettlementStall.TYPE and planted != "shut_stall":
+					continue
 				out[h] = [String(c[2]), String(c[3])]
 	return out
 

@@ -1,0 +1,86 @@
+{
+ "id": "smoulderback",
+ "doc": "A smoulderback: the game's great boar, smaller and lower, peat-black, with coals in its crest and cracks of fire on its flanks. Everything not said here is the great boar's.",
+ "extends": "dire_boar",
+ "size": 1.28,
+ "mats": {
+  "cinder": {
+   "kind": "glow",
+   "color": "cinder"
+  }
+ },
+ "parts": [
+  {
+   "name": "bristle1",
+   "mat": "cinder"
+  },
+  {
+   "name": "bristle3",
+   "mat": "cinder"
+  },
+  {
+   "name": "bristle5",
+   "mat": "cinder"
+  },
+  {
+   "name": "bristle6",
+   "mat": "cinder"
+  },
+  {
+   "name": "bristle8",
+   "mat": "cinder"
+  },
+  {
+   "name": "bristle10",
+   "mat": "cinder"
+  },
+  {
+   "name": "bristle12",
+   "mat": "cinder"
+  }
+ ],
+ "colors": {
+  "coat": "#231b17",
+  "deep": "#120d0b",
+  "light": "#4a3022",
+  "points": "#0f0b0a",
+  "skin": "#33231d",
+  "inner": "#5a2c1c",
+  "eye": "#ffb04a",
+  "eye_lit": "#ffe0a0",
+  "tusk": "#54412f",
+  "scar": "#e0651c",
+  "cinder": "#ff7a22"
+ },
+ "coats": {
+  "black": {},
+  "rust": {
+   "colors": {
+    "coat": "#3a261b",
+    "light": "#5e3d29",
+    "deep": "#1c120d"
+   }
+  },
+  "hoary": {
+   "colors": {
+    "coat": "#4f4a45",
+    "light": "#7a736b",
+    "deep": "#28241f"
+   }
+  }
+ },
+ "look": {
+  "rim": 0.35,
+  "eye_shine": 1.0
+ },
+ "stature": {
+  "height": 1.36,
+  "radius": 0.21,
+  "length": 2.15,
+  "clear": 0.0
+ },
+ "voice": {
+  "kin": "beast",
+  "pitch": 0.7
+ }
+}

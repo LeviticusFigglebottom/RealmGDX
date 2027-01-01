@@ -35,7 +35,7 @@ const DRAW_OWN := 0x4C33
 # ------------------------------------------------------------------ data
 
 static func doc() -> Dictionary:
-	var d: Variant = DataRoot.load_json(DATA_REL)
+	var d: Variant = DataRoot.shared_json(DATA_REL)
 	return d if d is Dictionary else {}
 
 
@@ -64,7 +64,7 @@ static func number(tag: String, key: String, fallback: int = 0) -> int:
 
 ## A people's leaning to each law, as its culture file writes it ({} for a people nobody wrote).
 static func bias_of(culture: String) -> Dictionary:
-	var c: Variant = DataRoot.load_json("cultures/%s.json" % culture)
+	var c: Variant = DataRoot.shared_json("cultures/%s.json" % culture)
 	if not (c is Dictionary):
 		return {}
 	var law: Variant = (c as Dictionary).get("law", {})

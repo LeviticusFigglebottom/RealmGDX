@@ -242,7 +242,7 @@ static func trade_of(tl: TownLife, lv: Node, sid: String) -> Dictionary:
 	var most := {"carry": int(c.get("least", 12)) - 1, "bring": int(c.get("least", 12)) - 1}
 	for e: Dictionary in tl.towns(lv):
 		var t: Dictionary = e["town"]
-		if String(t["sid"]) == sid:
+		if String(t["sid"]) == sid or s.besieged(int(String(t["sid"]).trim_prefix("s"))):      # nor to a town under siege, whose market may be shut
 			continue
 		for g2: StringName in ValleySurfaces.BASE_PRICES:
 			var there := prices(tl, lv, String(t["sid"]), g2)

@@ -1,0 +1,149 @@
+{
+ "id": "wilkin_shut_in",
+ "who": "wilkin",
+ "owner": "wilkin",
+ "starts_when": [
+  "over == false",
+  "sent == false"
+ ],
+ "speaks_first": {
+  "within_m": 5.0,
+  "how": "calls_then_opens"
+ },
+ "nodes": {
+  "start": {
+   "says": [
+    "Who's that? Say something!"
+   ],
+   "again": [
+    "Is that you? Say it's you."
+   ],
+   "rows": [
+    {
+     "id": "marta",
+     "say": "Marta sent me.",
+     "when": [
+      "yes == true"
+     ],
+     "answer": [
+      "Aunt Marta.",
+      "They tied a rope on me and said fetch the sword. Then somebody up there cut it. There are small things in the rooms, with knives.",
+      {
+       "when": [
+        "behind_door == true"
+       ],
+       "say": "I put the bench against the door."
+      }
+     ]
+    },
+    {
+     "id": "wagon",
+     "say": "I found your wagon.",
+     "when": [
+      "yes == false"
+     ],
+     "answer": [
+      "Is it still there? She'll skin me.",
+      "They tied a rope on me and said fetch the sword. Then somebody up there cut it. There are small things in the rooms, with knives.",
+      {
+       "when": [
+        "behind_door == true"
+       ],
+       "say": "I put the bench against the door."
+      }
+     ]
+    },
+    {
+     "id": "oil",
+     "say": "What did they want with the wagon?",
+     "answer": [
+      "The oil. They left the salt standing. An old man came for it at night, with a handcart. Gorm was afraid of him. Gorm!"
+     ]
+    },
+    {
+     "id": "down",
+     "say": "What is further down?",
+     "answer": [
+      "The dead lord. I heard him walking. I wouldn't. But he does have a sword."
+     ]
+    },
+    {
+     "id": "run",
+     "say": "There's nobody left between you and the door. Run home.",
+     "when": [
+      "way_clear == true"
+     ],
+     "do": "send",
+     "ends": true,
+     "answer": [
+      {
+       "when": [
+        "guard_dead == true"
+       ],
+       "say": "You got him? The one outside? I've been listening to him breathe."
+      },
+      "Then I'm running."
+     ]
+    },
+    {
+     "id": "not_yet",
+     "say": "The way is clear. Run home.",
+     "when": [
+      "way_clear == false"
+     ],
+     "once": false,
+     "to": "start_wait",
+     "answer": [
+      "I can hear them. I'll wait. You go first."
+     ]
+    }
+   ]
+  },
+  "start_wait": {
+   "says": [],
+   "again": [
+    "Is it clear now?"
+   ],
+   "rows": [
+    {
+     "id": "run",
+     "say": "Now it is. Run home.",
+     "when": [
+      "way_clear == true"
+     ],
+     "do": "send",
+     "ends": true,
+     "answer": [
+      "Then I'm running."
+     ]
+    },
+    {
+     "id": "soon",
+     "say": "Soon. Stay where you are.",
+     "when": [
+      "way_clear == false"
+     ],
+     "once": false,
+     "to": "start_wait",
+     "answer": [
+      "I wasn't going anywhere."
+     ]
+    },
+    {
+     "id": "oil",
+     "say": "What did they want with the wagon?",
+     "answer": [
+      "The oil. They left the salt standing. An old man came for it at night, with a handcart. Gorm was afraid of him. Gorm!"
+     ]
+    },
+    {
+     "id": "down",
+     "say": "What is further down?",
+     "answer": [
+      "The dead lord. I heard him walking. I wouldn't. But he does have a sword."
+     ]
+    }
+   ]
+  }
+ }
+}

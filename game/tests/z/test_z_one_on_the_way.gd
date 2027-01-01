@@ -147,7 +147,7 @@ func _go() -> void:
 	_ok("OW6a", dusk.has("rest"), "from dusk, when rooms are let, a tired man may ask for a bed, welcomed or not", dusk)
 
 	o = v.get_node("ValleyOrientation") as ValleyOrientation
-	o._event("welcomed")
+	o.line().set_fact(0, "spoke")
 	var verbs1 := await _verbs()
 	_ok("OW6b", verbs1.has("enter") and verbs1.has("rest"), "after it a bed can be asked for at the step again (this is what OW6 would see)", verbs1)
 	var l := o.line()

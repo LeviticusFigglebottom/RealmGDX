@@ -114,8 +114,10 @@ def gains(d: dict, place: str, x: dict, season: str = "summer", weather: str = "
     return out
 
 
-def heard(d: dict, g: dict) -> dict:
-    return dict(sorted(g.items(), key=lambda kv: (-kv[1], kv[0]))[: d["rule"]["max_loops"]])
+def heard(d: dict, g: dict, town: float = 0.0) -> dict:
+    r = d["rule"]
+    most = min(r["max_loops"], r["town_loops"]) if town >= r["town_from"] else r["max_loops"]
+    return dict(sorted(g.items(), key=lambda kv: (-kv[1], kv[0]))[:most])
 
 
 def calls(d: dict, place: str, x: dict, season: str = "summer", weather: str = "clear") -> dict:
@@ -156,7 +158,7 @@ def bed(d: dict, place: str, x: dict, season: str, weather: str = "clear") -> np
     at = np.arange(24.0)
     tot = np.full(24, 1e-9)
     w = layers(d, place)
-    for n, g in heard(d, gains(d, place, x, season, weather)).items():
+    for n, g in heard(d, gains(d, place, x, season, weather), x["town"]).items():
         s = np.array(spectrum(d["layers"][n]["cue"]))
         shift = 24.0 * math.log(w[n][1]) / math.log(EDGES[-1] / EDGES[0])
         tot += g * g * np.interp(at - shift, at, s)
@@ -167,7 +169,8 @@ def _place_facts(d: dict, place: str, m: dict) -> dict:
     """A biome's own warmth and wind at a moment (data/biomes), so that a gauge compares what is really heard there."""
     if place.startswith("under:"):
         return facts(d, m, 20.0)
-    b = json.loads((ROOT / "data" / "biomes" / f"{place}.json").read_text(encoding="utf-8"))
+    own = ROOT / "data" / "biomes" / f"{place}.json"                 # else one of the country's own lands (data_root.gd reads both the same way)
+    b = json.loads((own if own.exists() else ROOT / "data" / "world" / "region_biomes" / own.name).read_text(encoding="utf-8"))
     c = b["matter"]["ambient_c"] if isinstance(b["matter"]["ambient_c"], dict) else {"day": 15, "night": 6, "season_swing": 8}
     n = night_of(m["hour"])
     t = c["day"] * (1 - n) + c["night"] * n + {"summer": 0.5, "winter": -1.0, "spring": -0.2, "autumn": -0.3}[m["season"]] * c["season_swing"]
@@ -222,7 +225,7 @@ def year(d: dict, place: str) -> dict:
     for s in SEASONS:
         for h, hour in HOURS.items():
             x = _place_facts(d, place, {"hour": hour, "season": s})
-            at[s, h] = [heard(d, gains(d, place, x, s)), calls(d, place, x, s)]
+            at[s, h] = [heard(d, gains(d, place, x, s), x["town"]), calls(d, place, x, s)]
     return {"season": min(max(changed(at[a, h], at[b, h]) for h in HOURS) for i, a in enumerate(SEASONS) for b in SEASONS[i + 1:]),
             "night": max(changed(at[s, "noon"], at[s, "night"]) for s in SEASONS), "at": at}
 
@@ -259,15 +262,16 @@ def agree_rows(d: dict) -> list[dict]:
         t = round(float(r.uniform(0, 400)), 2)
         x = facts(d, f, t)
         out.append({"place": p, "facts": f, "season": s, "weather": w, "t": t, "gust": round(x["gust"], 5),
-                    "loops": {n: round(g, 5) for n, g in heard(d, gains(d, p, x, s, w)).items()}, "calls": {n: round(g, 5) for n, g in calls(d, p, x, s, w).items()}})
+                    "loops": {n: round(g, 5) for n, g in heard(d, gains(d, p, x, s, w), x["town"]).items()}, "calls": {n: round(g, 5) for n, g in calls(d, p, x, s, w).items()}})
     return out
 
 
 def main() -> int:
     d = load()
     if sys.argv[1:] == ["agree"]:
-        AGREE.write_text(json.dumps({"_doc": "What place_mix.py makes of data/audio/places.json at 198 made-up moments; places_rule.gd must say the same (test_places_voice.gd). Rewritten by: python tools/audio_synth/place_mix.py agree",
-                                     "rows": agree_rows(d)}, separators=(",", ":")) + "\n", encoding="utf-8")
+        rows = agree_rows(d)
+        AGREE.write_text(json.dumps({"_doc": f"What place_mix.py makes of data/audio/places.json at {len(rows)} made-up moments; places_rule.gd must say the same (test_places_voice.gd). Rewritten by: python tools/audio_synth/place_mix.py agree",
+                                     "rows": rows}, separators=(",", ":")) + "\n", encoding="utf-8")
         return 0
     if sys.argv[1:] == ["year"]:
         (ROOT / "docs/cloud/au/BEDS.md").write_text(year_table(d), encoding="utf-8")

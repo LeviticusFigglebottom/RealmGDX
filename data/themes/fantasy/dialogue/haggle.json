@@ -218,7 +218,7 @@
       {"t": "the siege at {price.cause.place}", "when": ["price.cause.kind == situation.siege"]},
       {"t": "the new toll on the bridge", "when": ["price.cause.kind == policy.tolls"]},
       {"t": "the harvest came in good", "when": ["price.cause.kind == event.Harvest"]},
-      "{price.cause.kind|noun} at {price.cause.place}"
+      {"t": "{price.cause.kind|noun} at {price.cause.place}", "when": ["price.cause.named"]}
     ],
     "prices.advice": [
       "If I were you I'd buy {price.cheap_good|noun} here and sell it in {price.dear_place}.", {"t": "Want a tip? {price.dear_place} is paying through the nose for {price.cheap_good|noun}.", "tags": ["gossip", "greedy"]},

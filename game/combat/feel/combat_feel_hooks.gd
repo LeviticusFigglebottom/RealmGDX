@@ -166,7 +166,7 @@ func on_enemy_windup(row: Dictionary) -> void:
 func on_enemy_strike(row: Dictionary) -> void:
 	var at: Vector3 = row.get("feet", row.get("pos", Vector3.ZERO))
 	var weight := CombatImpactFeel.enemy_weight(String(row.get("id", row.get("kind", ""))))
-	var layers := CombatImpactFeel.whoosh(weight, bool(row.get("heavy", false)))
+	var layers := CombatImpactFeel.whoosh(weight, bool(row.get("heavy", false))) if not bool(row.get("shoots", false)) else CombatImpactFeel.loosing()
 	_play(layers, at)
 	_note({"ev": "enemy_strike", "id": String(row.get("id", "")), "weight": weight})
 
@@ -416,6 +416,8 @@ func _bleed(hit_info: Dictionary, arch: String, heavy: bool, at: Vector3, dir: V
 	if made > 0 and of.get("record") is Dictionary:
 		var rec: Dictionary = of["record"]
 		rec["blood"] = minf(1.0, float(rec.get("blood", 0.0)) + 0.18 + share)
+		if (foes as Object).has_method(&"cut_at"):                    # a great body shows the wound where the blade went
+			foes.call(&"cut_at", tid, at, dir, swing, share)
 
 
 func _hero_bleeds(event_info: Dictionary, at: Vector3, heavy: bool) -> void:

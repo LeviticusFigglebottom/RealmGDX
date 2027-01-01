@@ -215,6 +215,10 @@ func _seat(lv: Node, tw: SettlementCrowd.Town) -> void:
 		taken[s["place"]] = true
 	var seats: Array = room.get("seats", [])
 	var stands: Array = room.get("stands", [])
+	var me := lv.get(&"player_actor") as RigActor
+	for i3 in (seats.size() if me != null and me.bench != null else 0):          # where he sits nobody comes and sits
+		if Vector2((seats[i3]["at"] as Vector3).x - me.bench.at.x, (seats[i3]["at"] as Vector3).z - me.bench.at.z).length() < InnRoom.APART_M:
+			taken["s%d" % i3] = true
 	for key2: String in want:
 		if seated.has(key2):
 			continue
@@ -629,7 +633,7 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 func _go_in(lv: Node, biz: Dictionary, tw: SettlementCrowd.Town) -> void:
 	var dr: Dictionary = tw.doors.get(String(biz["building_id"]), {}) if tw != null else {}
 	var pc := lv.get(&"player_actor") as Node3D
-	if pc == null or not bool(dr.get("walk_in", false)):
+	if pc == null or String(dr.get("source", "")) != "prefab":      # (not walk_in: an ale hall is a house of work to the doors, and he drinks in its room all the same)
 		return
 	if (pc.global_position - (dr["door"] as Vector3)).dot(dr["out_dir"]) > -0.1:
 		HomeVisits.set_down(lv, dr["door"], dr["out_dir"], true)

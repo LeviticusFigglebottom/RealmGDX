@@ -23,6 +23,9 @@ var _crowd: ArrayMesh = null
 var _tex: Texture2DArray = null
 var _skin_mat: ShaderMaterial = null
 var _crowd_mat: ShaderMaterial = null
+var _turn := Mutex.new()               # a model is shared: a lair's worker, the country's worker and the frame may ask for the same one at once,
+                                       # and the first to ask fills it. (A Mutex counts: who has it may take it again.)
+static var takes_turns := true         # tests only
 
 
 func coat_index(coat: String) -> int:
@@ -34,6 +37,8 @@ func clip_index(clip: String) -> int:
 
 
 func texture() -> Texture2DArray:
+	if takes_turns:
+		_turn.lock()
 	if not is_instance_valid(_tex):
 		var imgs: Array[Image] = []
 		for p in pixels:
@@ -42,9 +47,13 @@ func texture() -> Texture2DArray:
 			im.convert(Image.FORMAT_RGBA8)
 			im.generate_mipmaps()
 			imgs.append(im)
-		_tex = Texture2DArray.new()
-		_tex.create_from_images(imgs)
-	return _tex
+		var made := Texture2DArray.new()       # whole before anyone else can see it
+		made.create_from_images(imgs)
+		_tex = made
+	var out := _tex
+	if takes_turns:
+		_turn.unlock()
+	return out
 
 
 func clip_image() -> Image:
@@ -99,22 +108,67 @@ static func _add(to: ArrayMesh, a: Array) -> void:
 	to.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flags)
 
 
+## Do its parts bend across a joint? Then on a skeleton each point hangs on two bones, and stands where it does at rest.
+func bends() -> bool:
+	return not arrays.is_empty() and typeof(arrays[Mesh.ARRAY_CUSTOM0]) != TYPE_NIL
+
+
+## The arrays for a skeleton. What bends says in CUSTOM0 which second bone has it and by how much (the shader reads that for a
+## herd): here it becomes two bones with their weights, and every point goes from its bone's space to where it is at rest, which
+## is one for both. `rest` is where each bone is then (m); CreatureRig hands its bones over to match.
+static func skin_arrays(a: Array, rest: PackedVector3Array) -> Array:
+	if typeof(a[Mesh.ARRAY_CUSTOM0]) == TYPE_NIL:
+		return a
+	var out := a.duplicate()
+	var vs := (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+	var uv2: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+	var cu: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0]
+	var bi := PackedInt32Array()
+	var bw := PackedFloat32Array()
+	bi.resize(vs.size() * 4)
+	bw.resize(vs.size() * 4)
+	for i in vs.size():
+		var b := int(uv2[i].x + 0.5)
+		var to := cu[i * 4 + 3]
+		var share := clampf(fposmod(to + 0.0005, 1.0) / 0.96, 0.0, 1.0)      # (as creature_body.gdshaderinc has it)
+		if share < 0.01:
+			share = 0.0
+		vs[i] += rest[b]
+		bi[i * 4] = b
+		bi[i * 4 + 1] = int(to + 0.0005) if share > 0.0 else b
+		bw[i * 4] = 1.0 - share
+		bw[i * 4 + 1] = share
+	out[Mesh.ARRAY_VERTEX] = vs
+	out[Mesh.ARRAY_BONES] = bi
+	out[Mesh.ARRAY_WEIGHTS] = bw
+	return out
+
+
 ## The mesh for one animal on a skeleton (CreatureRig).
 func skin_mesh() -> ArrayMesh:
-	if _skin == null:
-		_skin = ArrayMesh.new()
-		_add(_skin, arrays)
+	if takes_turns:
+		_turn.lock()
+	if not is_instance_valid(_skin):
+		var made := ArrayMesh.new()
+		var rest := CreatureMotion.new(spec).rest_m() if bends() else PackedVector3Array()
+		_add(made, skin_arrays(arrays, rest))
 		_skin_mat = _material(false)
-		_skin.surface_set_material(0, _skin_mat)
+		made.surface_set_material(0, _skin_mat)
 		if not veil.is_empty():
-			_add(_skin, veil)
-			_skin.surface_set_material(1, _material(false, true))
-		_skin.custom_aabb = bounds.grow(0.9)
-	return _skin
+			_add(made, skin_arrays(veil, rest))
+			made.surface_set_material(1, _material(false, true))
+		made.custom_aabb = bounds.grow(0.9)
+		_skin = made
+	var out := _skin
+	if takes_turns:
+		_turn.unlock()
+	return out
 
 
 ## The same mesh for a MultiMesh of many (CreatureCrowd).
 func crowd_mesh() -> ArrayMesh:
+	if takes_turns:
+		_turn.lock()
 	if not is_instance_valid(_crowd):
 		var made := ArrayMesh.new()             # whole before anyone else can see it (DungeonBestiary.warm runs on a worker)
 		for a0: Array in [arrays] + ([veil] if not veil.is_empty() else []):
@@ -128,7 +182,21 @@ func crowd_mesh() -> ArrayMesh:
 		if not veil.is_empty():
 			made.surface_set_material(1, _material(true, true))
 		_crowd = made
-	return _crowd
+	var out := _crowd
+	if takes_turns:
+		_turn.unlock()
+	return out
+
+
+## The same for a frame, which does not stand still for it: null while a worker has the model.
+func crowd_mesh_if_free() -> ArrayMesh:
+	if not takes_turns:
+		return crowd_mesh()
+	if not _turn.try_lock():
+		return null
+	var out := crowd_mesh()
+	_turn.unlock()
+	return out
 
 
 func triangles() -> int:

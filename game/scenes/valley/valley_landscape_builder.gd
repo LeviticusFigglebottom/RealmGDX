@@ -556,7 +556,9 @@ func sample_height(x: float, z: float) -> float:
 		if z < -176.0:
 			# Upper mountain stream above Northern Waterfall Cliff.
 			var up_t := 1.0 - _smoothstep(-2.0, 8.0, r_edge)
-			h = lerpf(h, 10.2 + n_fine * 0.2, up_t * 0.85)
+			# (Before ground 4 its bed lay up to a metre higher than the lip, and the river came down to it over a straight step.)
+			var level := _smoothstep(-196.0, -181.0, z) if land_rev >= _VoxelFieldT.SPRAY_REV else 0.0
+			h = lerpf(h, 10.2 + n_fine * 0.2 * (1.0 - level), up_t * lerpf(0.85, 1.0, level))
 		elif z < -162.0:
 			# The falls: the river drops off the lip in three steps (two rock ledges, then the plunge pool), and two
 			# rock ribs stand out of the water and split it into three chutes.
@@ -1287,8 +1289,14 @@ func _register_tavern_entry(st: Dictionary, gy: float) -> void:
 		"out_dir": Vector3(od.x, 0.0, od.y), "yaw_out": atan2(-od.x, -od.y),
 		"door_width": TAVERN_DOOR_W, "door_height": TAVERN_DOOR_H,
 		"floor_y": floor_y, "loft_y": gy + TAVERN_LOFT_Y,
-		"room_center": Vector3(pos.x, floor_y, pos.y), "room_half": half, "rot": rot,
+		"room_center": Vector3(pos.x, floor_y, pos.y), "room_half": half, "top_y": gy + TAVERN_LOFT_Y + 3.0, "rot": rot,
 	}
+
+
+## The rooms of this landscape one can walk into, for RoomSight (their walls, and what can be looked through: the door
+## stands open, the panes are solid).
+func walled_rooms() -> Array:
+	return [] if tavern_entry.is_empty() else [tavern_entry]
 
 
 ## True when `p` (a hero's feet) is inside the Flagon's taproom walls, either floor.

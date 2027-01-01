@@ -7,6 +7,7 @@ extends SceneTree
 ##   R  a way round goes from where he is to the town of his road, step by step on real ways, with little of the bad ground on it.
 ##      (fault) the straight road, taken for a way round, is caught
 ##   C  clay holds a wheel more than other mud, by the land's own data, and is told as such
+##   J  when the hour turns in the middle of a search on a worker, the frame does not wait for it
 ##   T  a stretch is told before he is in it, never where he stands, never in a town; with weather.consequences 0 nothing
 ##   M  the mist over a marsh is seen from outside it at dawn, is gone at the hour named, and stands in the land when he comes in
 ##   W  every word is whole: nothing left in braces, the time names the part of the day the hour lies in
@@ -104,6 +105,25 @@ func _ring() -> void:
 	var r := WeRoadAhead.round_way(n, path, bad)
 	_ok("R", path[-1] == 40 and int(n.town[path[-1]]) == 1 and s.get("land", "") == "fen" and absf(float(s["m"]) - 120.0) < 13.0, "a road through a fen to the next town", str(s))
 	_ok("R", not r.is_empty() and (r["fork"] as Vector2).distance_to(Vector2(60, 0)) < 1.0 and (r["toward"] as Vector2).y > 60.0 and not bool(r["back"]), "the road that forks before it goes round", str(r).left(200))
+	# the hour turns while a worker still looks for a way over the land: the old search is let go, no frame waits for it
+	var ra := ValleyRoadAhead.new()
+	var gate := Semaphore.new()
+	ra._bad_for = "this hour"
+	ra._open_for = "the hour before"
+	ra._task = WorkerThreadPool.add_task(func() -> void: gate.wait(), false, "a slow search")
+	var opened := [false]
+	var help := Thread.new()                # were it waited for, the gate would be opened only after three seconds
+	help.start(func() -> void:
+		OS.delay_msec(3000)
+		opened[0] = true
+		gate.post())
+	ra._open_way(n, path, s, bad, false)
+	_ok("J", not opened[0] and ra._left.size() == 1 and ra._task == -1, "a search nobody asks for any more is not waited for", str(ra._left.size()))
+	help.wait_to_finish()
+	while not WorkerThreadPool.is_task_completed(ra._left[0]):
+		OS.delay_msec(5)
+	ra._clear_left()
+	_ok("J", ra._left.is_empty(), "and is cleared away when it is done")
 	n.star.disconnect_points(5, 41)
 	_ok("R", WeRoadAhead.round_way(n, path, bad).is_empty(), "(fault) with that road cut there is none")
 
@@ -327,7 +347,7 @@ func _mist() -> void:
 	for ws3: WeatherClimateSim in [day, fen]:
 		ws3.ground_snow_bps = 0
 		ws3.ground_ice_bps = 0
-		ws3.ground_soak_bps = 5000
+		ws3.ground_soak_bps = 6000        # (5000 until wet earth was no mud before 0.7: clay is there at half of that)
 	var c := WeatherActs.pace(day, WeatherActs.HAUL)
 	var m := WeatherActs.pace(fen, WeatherActs.HAUL)
 	_ok("C", c < m - 0.1 and WeRoadAhead.trouble(day, "badlands") == WeRoadAhead.CLAY and WeRoadAhead.trouble(fen, "fen") == WeRoadAhead.NONE,

@@ -32,7 +32,7 @@ static func _same(valley: String, inn: String) -> bool:
 
 
 func _go() -> void:
-	var j: Dictionary = await LJ.begin(self, "z_teacher")
+	var j: Dictionary = await LJ.begin(self, "z_teacher", "old_empire", 11, "culture_kin")
 	var v := j.get("v") as LivingValley
 	if not bool(j.get("ok", false)):
 		_ok("OT0", false, "a journey begins", j.get("error", ""))

@@ -116,8 +116,6 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if now != _tick:
 		_tick = now
 		look(lv)
-	var t := th.slot(slot_i)
-	var stage := String(t.stage)
 	if need_sync:
 		_look_t = LOOK_S
 		_sync_bodies(lv)
@@ -127,7 +125,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_walk(lv, p, dt)
 	if not bodies.is_empty() or (_view != null and is_instance_valid(_view)):
 		_draw(lv, dt)
-	if stage == "news" and String((t.news as Dictionary).get("fate", "")) != "" and _quiet >= QUIET_S:
+	var t := th.slot(slot_i)                       # (asked last: a walk or a sync above may have moved it on)
+	if String(t.stage) == "news" and String((t.news as Dictionary).get("fate", "")) != "" and _quiet >= QUIET_S:
 		open(lv, "fate")                          # the watch does not wait to be spoken to
 
 
@@ -194,7 +193,7 @@ func look(lv: Node) -> void:
 	if int(_st.get("plot", 0)) != 0 and int(_st.plot) == int(t.plot):
 		t["ev"] = int(_ch(lv).call(&"event_count"))
 		t["realm"] = int(_st.get("realm", 0))
-	if PlotThread.comes(t, _st, now, int((lv.get(&"session") as Object).get(&"world_seed")), s):
+	if not OneVoice.held(lv) and PlotThread.comes(t, _st, now, int((lv.get(&"session") as Object).get(&"world_seed")), s):
 		_someone(lv, s, th, now)
 	match String(t.stage):
 		"task":

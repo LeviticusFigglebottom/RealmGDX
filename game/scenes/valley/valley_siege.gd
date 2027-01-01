@@ -36,6 +36,7 @@ extends Node3D
 ## MULTIPLAYER_READY: answers are per slot (`slots`), the siege is the town's (shared). Draws: RealmRng only.
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const E := preload("res://people/people_enums.gd")
 const NODE_NAME := "ValleySiege"
 const WORKS_HALF_M := 10.0          # half the breadth of the works across the besiegers' way (_wall_at looks so far to each side)
 const META := &"valley_siege_state"
@@ -384,6 +385,7 @@ func _poll(s: Object) -> void:
 	var sid := int(s.get(&"active_settlement_id"))
 	var me := town_row(s, sid)
 	var besieged := bool(me.get("besieged", false))
+	var sack := 0 if st.siege.is_empty() else note_sack(s, st.siege)
 	if not st.siege.is_empty() and int(st.siege.sid) != sid:
 		_look_back(s, st)                       # he rode away: the siege he left goes on, or it ended without him
 	if besieged and st.siege.is_empty():
@@ -399,6 +401,33 @@ func _poll(s: Object) -> void:
 		lift(s, "taken" if int(me.get("owner", 0)) == int(st.siege.besieger_realm) else "raised")
 	elif besieged and int(me.get("besieger", 0)) != 0:
 		st.siege["done_bp"] = roundi(float(me.get("siege_progress", 0.0)) * 10000.0)
+		if sack != 0 and int(st.siege.sid) == sid:      # sacked, and another host lies before it still
+			_say(words("sacked") % [String(s.call(&"settlement_name", sid)), _realm_name(s, sack)], true)
+
+
+## Cloud U: a realm that holds all its land allows storms a town and does not keep it: the Chronicle has it sacked, the host goes and the
+## owner is the same. That was told as "the siege is lifted". Marks it on the record of the siege `sg` (`sacked`: whose host) with a breach;
+## the realm when it is news, else 0. Reads only what the Chronicle has written since it last looked.
+static func note_sack(s: Object, sg: Dictionary) -> int:
+	var ch: Variant = s.get(&"chronicle")
+	if planted_no_sack or not (ch is Object) or not (ch as Object).has_method(&"event_count"):
+		return 0
+	var n := int((ch as Object).call(&"event_count"))
+	var from := int(sg.get("ev_seen", maxi(0, n - 4096)))      # a siege of an older save looks a little way back
+	sg["ev_seen"] = n
+	var by := 0
+	if from >= n:
+		return 0
+	for ev: Dictionary in (ch as Object).call(&"events_since", from, 0.5, false):
+		if E.EVENT_KINDS[int(ev.get("kind", 0))] == &"Sacked" and int(ev.get("place", 0)) == int(sg.sid) and int(ev.get("tick", 0)) >= int(sg.since_tick):
+			var who: PackedInt64Array = ev.get("realms", PackedInt64Array())
+			by = int(who[0]) if not who.is_empty() else int(sg.get("besieger_realm", 0))
+			sg["sacked"] = by
+			sg["breaches"] = mini(int(doc().get("max_breaches", 3)), int(sg.get("breaches", 0)) + 1)
+	return by
+
+
+static var planted_no_sack := false      # tests: a sacked town is told as one whose siege was lifted, as before
 
 
 ## The Chronicle's row of town `sid` (get_settlements), {} when there is none.
@@ -421,6 +450,7 @@ func _look_back(s: Object, st: State) -> void:
 	else:
 		lift(s, "taken" if int(row.get("owner", 0)) == int(was.besieger_realm) else "raised")
 	for a: Dictionary in st.away.duplicate():
+		note_sack(s, a)
 		var r := town_row(s, int(a.sid))
 		if not bool(r.get("besieged", false)) and not bool(a.get("forced", false)):
 			st.away.erase(a)
@@ -435,18 +465,21 @@ func begin(s: Object, sid: int, army: int, besieger_realm: int, realm: int, towa
 	var st := state_of(s)
 	var dir := toward.normalized() if toward.length() > 0.01 else Vector2(1.0, 0.0)
 	st.siege = {"sid": sid, "besieger": army, "besieger_realm": besieger_realm, "realm": realm, "since_tick": _tick_of(s),
-		"breaches": 0, "relief_days": 0, "assault_day": -1, "dir_mx": roundi(dir.x * 1000.0), "dir_mz": roundi(dir.y * 1000.0), "grain_in": 0}
+		"breaches": 0, "relief_days": 0, "assault_day": -1, "dir_mx": roundi(dir.x * 1000.0), "dir_mz": roundi(dir.y * 1000.0), "grain_in": 0,
+		"ev_seen": int((s.get(&"chronicle") as Object).call(&"event_count")) if s.get(&"chronicle") is Object and (s.get(&"chronicle") as Object).has_method(&"event_count") else 0}
 	if forced:
 		st.siege["forced"] = 1
 	_say(words("began") % [_realm_name(s, besieger_realm), String(s.call(&"settlement_name", sid))], true)
 	(s as Object).call(&"sync_all")
 
 
-## outcome: "taken", "yielded" (a peace came with the siege all but done) or "raised".
+## outcome: "taken", "sacked" (stormed and left), "yielded" (a peace came with the siege all but done) or "raised".
 func _closed(s: Object, sg: Dictionary, outcome: String) -> Dictionary:
-	if outcome == "raised" and int(sg.get("done_bp", 0)) >= 9000:
+	if outcome == "raised" and int(sg.get("sacked", 0)) != 0:
+		outcome = "sacked"
+	elif outcome == "raised" and int(sg.get("done_bp", 0)) >= 9000:
 		outcome = "yielded"
-	var sev := maxf(severity(s), 0.6 if outcome == "taken" else 0.3)      # no siege leaves the larders as they were
+	var sev := maxf(severity(s), 0.6 if outcome in ["taken", "sacked"] else 0.3)      # no siege leaves the larders as they were
 	return {"sid": int(sg.sid), "since_tick": int(sg.since_tick), "end_tick": _tick_of(s), "breaches": int(sg.breaches), "outcome": outcome,
 		"severity_bp": roundi(sev * 10000.0), "dir_mx": int(sg.get("dir_mx", 1000)), "dir_mz": int(sg.get("dir_mz", 0))}
 
@@ -460,8 +493,9 @@ func lift(s: Object, outcome := "raised") -> void:
 		st.history.pop_front()
 	var nm := String(s.call(&"settlement_name", int(st.siege.sid)))
 	var by := _realm_name(s, int(st.siege.besieger_realm))
+	var robbed := int(st.siege.get("sacked", 0))
 	st.siege = {}
-	_say(words("taken") % [nm, by] if outcome == "taken" else words("lifted") % nm, true)
+	_say(words("taken") % [nm, by] if outcome == "taken" else (words("sacked_gone") % [nm, _realm_name(s, robbed)] if robbed != 0 else words("lifted") % nm), true)
 	(s as Object).call(&"sync_all")
 
 

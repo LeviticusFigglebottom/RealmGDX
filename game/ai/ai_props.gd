@@ -51,7 +51,7 @@ static func _make(kind: StringName) -> Node3D:
 	# fist can close on, and a place for the other hand (VoxelRig's "GripL", used when the pose carries gear_ik).
 	var fit: Dictionary = FIT[kind]
 	if fit.has("size"):
-		mi.scale = Vector3.ONE * float(fit["size"])
+		mi.scale = Vector3.ONE * float(TableWare.HELD.get(kind, fit["size"]) if RoomsSwitch.at() else fit["size"])
 	if kind == &"ledger":
 		# (people lane) An open book lies on the palm and along the forearm, reaching from the thumb side across the body:
 		# its covers face the palm (hand -x), its length runs back past the little finger (hand -z), its width along the
@@ -148,6 +148,7 @@ const SPEAR_BUTT_M := 0.92         # the butt hangs this far below the fist, jus
 static func _spear() -> Node3D:
 	var sp := VoxelGear.build_weapon("ash_spear", "iron")
 	sp.name = "Prop_spear"
+	sp.set_meta(&"stands", true)          # (VoxelRig._spear_stands)
 	var mi := sp.get_node("Mesh") as MeshInstance3D
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.position.y = -SPEAR_BUTT_M - mi.mesh.get_aabb().position.z

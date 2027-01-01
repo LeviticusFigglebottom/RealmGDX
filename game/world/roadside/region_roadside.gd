@@ -315,7 +315,8 @@ func spot_refusal(p: Vector2, radius: float) -> String:
 	for bg: Dictionary in design.bridges:
 		if (bg["pos"] as Vector2).distance_to(p) < float(bg["half_len"]) + float(vg.get("bridge_clear_m", 14.0)) + radius:
 			return "bridge"
-	for st: Dictionary in design.sites:
+	# (In a journey of the first country the stones and graves stood before the places that came later, which keep clear of them.)
+	for st: Dictionary in (design.grounds() if design.country_rev >= RegionSwitch.GROUNDED else design.sites):
 		for rc: Rect2 in st["keep_rects"]:
 			if rc.grow(radius + 1.0).has_point(p):
 				return "site"

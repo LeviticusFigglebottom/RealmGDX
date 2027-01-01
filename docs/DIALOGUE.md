@@ -119,6 +119,32 @@ Then **transforms** decorate the realised line, so personality shows even in sho
 
 **Refusals carry content.** <!-- count: dialogue.refusal_reasons -->Twelve<!-- /count --> refusal reasons. Under harsh law (`politics.law_harshness` ≥ 1.4), Timid people who dislike the ruler won't complain; they say *"I love the Duke. Please go away."* The law is heard in what people won't say.
 
+### 5.1 A quest's scene (`StoryScene`)
+
+How a quest speaks: somebody has something to say, says it, the talk ends by itself, and a card tells only what nobody said. "Wilkin's
+Wagon" is built this way (`valley_orientation.gd`, `data/quests/talks/wilkin_*.json`); any quest can be.
+
+1. **Write the talk as a file**, `data/quests/talks/<scene>.json`: `id`, `who` (the person's key), `owner` (the quest's name),
+   `starts_when` (what must hold), and `nodes`, each with what the person `says` and at most six `rows` in whole sentences. A row
+   `ends` the scene, leads `to` another node, or does something (`do`). `TalkScenes.problems` says what is wrong with a file.
+   Somebody asked "why", "how far" or "by when" must have an answer: cause, size and term stand in the talk, not in the card.
+2. **Who comes to him, and who waits.** With `speaks_first` the person calls when he comes within five metres and speaks when he
+   stands before them. That is for what cannot wait, or for whoever sent for him. Everybody else gets a row on their usual page
+   (`keep`): he asks, and nobody who passes by is handed a quest.
+3. **Answer for it.** One object of the quest has `talk_fact(slot, name, person)` (what holds, and the {words} in a sentence) and
+   `talk_act(slot, name, person)` (what a row does). Facts are kept and saved by the quest; the scene's own place is saved for you.
+4. **Drive it**: `var st := StoryScene.new(valley, "<owner>", self)`, and a few times a second `st.keep(...)`, `st.overtaken([...])`
+   and `st.tick([people])`. `st.heard` fires when a scene is opened, and again when he answers. **What he has heard counts, not how
+   the talk closed**: a goal set only by a row stands still for whoever pressed Escape.
+5. **The card**: `StoryScene.tell(valley, title, what_is_new, next_aim, kind)`, kind `begun`, `moved`, `done` or `lost`. It waits
+   until no talk, page or fight has his eyes. It is only for what nobody tells him: a leader is dead, a letter is read, the term has
+   run out. What somebody has just said to his face is never told a second time; the aim on the screen and the journal keep it.
+6. **Every way round**: he finds it before he is asked, the person is dead, he says no, he goes without asking, the term runs out.
+   Each needs its own words or its `overtaken`, and an end that somebody tells and that can be seen in the town.
+
+Only one great matter speaks first at a time: `OneVoice.held(valley)` is true while the first line of the journey still has his ear.
+The guided line itself belongs to the guided beginning; a life taken over or an open world starts from its own circumstances.
+
 ## 6. Deeds in conversation, the next day
 
 This answers the question "how do my deeds come back to me?" (P1 → P3). The sim already turns a Deed into an Event plus Info rows and spreads them nightly (SIM_CONTRACT §9.4, §10). `deed_surfacing.json` decides how those rows are *spoken*.

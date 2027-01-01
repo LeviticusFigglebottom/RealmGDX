@@ -4,6 +4,7 @@ extends SceneTree
 ## raises a script error and nothing is left behind on teardown.
 ##   Godot --headless --path game --script res://ai/tests/test_valley_life.gd
 
+const PEOPLE := 23                     # Belorgard's nineteen and the four of the Flagon's old room (flagon_house.json)
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const _Log := preload("res://ai/tests/ai_test_log.gd")
 const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
@@ -73,8 +74,8 @@ func _run() -> void:
 	lv.set_process(false)          # the test drives the AI itself, with a fixed step
 	lv._mount_ai_stack(true)       # build the bodies too (headless boots without them)
 	var d: AiDirector = lv.ai_director
-	_gate("LIFE-01", d != null and d.residents != null and d.residents.agents.size() == 19 and lv.world.villagers.is_empty(),
-		"AiDirector is mounted with 19 residents and the old route-walkers are gone",
+	_gate("LIFE-01", d != null and d.residents != null and d.residents.agents.size() == PEOPLE and lv.world.villagers.is_empty(),
+		"AiDirector is mounted with the 23 residents (the four of the Flagon's old room among them) and the old route-walkers are gone",
 		"agents=%d legacy=%d clock_mode=%s" % [d.residents.agents.size() if d != null else -1, lv.world.villagers.size(), String(d.clock.mode)])
 
 	# ---- the four hours: where the schedule says, four different scenes ----
@@ -111,7 +112,7 @@ func _run() -> void:
 	var distinct := {}
 	for h: int in sigs.keys():
 		distinct[sigs[h]] = true
-	_gate("LIFE-02", mismatch == 0 and checked == 76 and not golden.is_empty(),
+	_gate("LIFE-02", mismatch == 0 and checked == 4 * PEOPLE and not golden.is_empty(),
 		"At 06:00, 12:00, 18:00 and 00:00 every resident is in the zone and activity the schedule table gives",
 		"checked=%d mismatches=%d" % [checked, mismatch])
 	_gate("LIFE-03", distinct.size() == 4 and int(outdoors_by_hour[12]) >= 12 and int(outdoors_by_hour[0]) <= 4 and int(outdoors_by_hour[18]) >= 10,
@@ -146,7 +147,7 @@ func _run() -> void:
 			worst += "%s(%s %s %.0fm) " % [String(r["name"]), String(r["activity"]), String(r["phase"]), Vector2(pos.x, pos.z).distance_to(r["target"] as Vector2)]
 		if d.nav.box_index_at(Vector2(pos.x, pos.z), -0.25) >= 0 and not (String(r["activity"]) in ["stall_front", "closing_stall"]):
 			in_wall += 1
-			worst += "%s(in wall) " % String(r["name"])
+			worst += "%s(in wall: %s %s, box %s) " % [String(r["name"]), pos, String(r["activity"]), d.nav.boxes[d.nav.box_index_at(Vector2(pos.x, pos.z), -0.25)]]
 	_gate("LIFE-04", awake >= 12 and float(at_place) >= 0.9 * float(awake) and max_walking >= 5 and in_wall == 0,
 		"From 05:30 to 09:00 people leave their doors, walk to work and are at their stations (>= 90 %), none inside a wall",
 		"sim=%.0fs awake=%d at_place=%d peak_walking=%d in_wall=%d %s" % [t, awake, at_place, max_walking, in_wall, worst])

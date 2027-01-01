@@ -24,6 +24,8 @@ const GONE := Transform3D(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0.0,
 ## they keep the old path unless a test turns this on.
 static var enabled := DisplayServer.get_name() != "headless" or OS.get_environment("REALM_FIGURES") == "1"
 
+static var without: Array[StringName] = []      # shapes of hand left out, to measure what they cost (seat_shots.gd)
+
 var sculpt := FigureSculpt.new()
 var ok := false
 var base := {}                     # group key -> ArrayMesh
@@ -156,6 +158,8 @@ func _handed(a: Array, bones: PackedInt32Array, far: bool, every := false) -> Ar
 		var hand := FigureOps.bone_index(StringName("hand" + side))
 		if bones.has(hand):
 			for shape: StringName in HandMesh.SHAPES:
+				if without.has(shape):
+					continue
 				if side == "_l" and bool((HandMesh.SHAPES[shape] as Dictionary).get("right_only", false)):
 					continue
 				if not far or every or str(HandMesh.FAR[shape]) == str(shape):
@@ -403,6 +407,64 @@ static func out_of_sight(tree: SceneTree, at: Vector3) -> bool:
 		if d < 3.0 or to.dot(_looks[i]) > d * 0.3:
 			return false
 	return not _eyes.is_empty()
+
+
+const SHADOW_NEAR_M := 14.0         # a lamp behind somebody nearer than this may throw his shadow before an eye
+const SHADOW_OF_M := 2.2            # the head of whoever casts, with what he wears on it
+const SHADOW_SLOPE := 0.25          # ground that falls away so steeply draws a shadow out
+const SHADOW_LONG_M := 15.0         # longer than this it may lie anywhere
+const SUNS := &"figure_suns"        # every sun that throws shadows (AtmosphereRig, ValleyWorld)
+static var planted_no_shadow := false      # tests: whoever is behind the eye rests, wherever his shadow falls
+static var _shades: Array[Vector3] = []    # from somebody's feet to the end of his shadow, one for each sun
+static var _shades_frame := -1
+
+
+static func _shades_now(tree: SceneTree) -> Array[Vector3]:
+	var fr := Engine.get_process_frames()
+	if fr == _shades_frame:
+		return _shades
+	_shades_frame = fr
+	_shades.clear()
+	for n: Node in tree.get_nodes_in_group(SUNS):
+		var l := n as DirectionalLight3D
+		if l == null or not l.is_visible_in_tree() or not l.shadow_enabled:
+			continue
+		var d := -l.global_basis.z
+		var flat := Vector2(d.x, d.z).length()
+		var k := -d.y / maxf(flat, 0.0001) - SHADOW_SLOPE
+		var m := SHADOW_OF_M / k if k > 0.0 else INF
+		_shades.append(Vector3(d.x, 0.0, d.z) / maxf(flat, 0.0001) * m if m <= SHADOW_LONG_M else Vector3.INF)
+	return _shades
+
+
+## Whether neither he who stands at `at` nor, when he `casts`, his shadow can be in any picture. In doubt it says no.
+static func unseen(tree: SceneTree, at: Vector3, casts: bool) -> bool:
+	if not out_of_sight(tree, at):
+		return false
+	if not casts or planted_no_shadow:
+		return true
+	var shades := _shades_now(tree)
+	if shades.is_empty():
+		return false
+	for i in _eyes.size():
+		var to := at - _eyes[i]
+		if to.length() < SHADOW_NEAR_M:
+			return false
+		for s: Vector3 in shades:
+			if not s.is_finite() or _reaches(to, s, _looks[i]):
+				return false
+	return true
+
+
+## Whether any of the way from `to` along `s` is before an eye that looks along `look` (out_of_sight's cone and its 3 m).
+## How far inside the cone a point lies is concave along a straight way: outside at both ends and falling off from one of them, all is outside.
+static func _reaches(to: Vector3, s: Vector3, look: Vector3) -> bool:
+	var end := to + s
+	var d0 := to.length()
+	var d1 := end.length()
+	if d1 < 3.0 or end.dot(look) > d1 * 0.3 or Geometry3D.get_closest_point_to_segment(Vector3.ZERO, to, end).length() < 3.0:
+		return true
+	return s.dot(look) > 0.3 * to.dot(s) / d0 and s.dot(look) < 0.3 * end.dot(s) / d1
 
 
 static func _reap() -> void:

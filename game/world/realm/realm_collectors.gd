@@ -89,7 +89,6 @@ var anchor_day: int = -1                # the first collector's day; visits ever
 var visit: Dictionary = {}              # the current or last tithe visit (see _new_visit)
 var refugees: Array = []                # groups: {hid, from, place, kind, road, names, sexes, kin, arrive_tick, leave_tick}
 var toll_last: Dictionary = {}          # the last toll told: {realm, amount}
-var market_bump: Dictionary = {}        # good -> [base_bp, written_bp] (the refugee food bump on the GDScript market)
 var log: Array = []                     # newest last: {kind, text, tick, ...}
 var last_tick: int = -1
 # Per-slot state (saved per slot): slot -> {arrears, refusals, due: {...}, toll_day, toll_owed, paid_total, toll_total}
@@ -116,8 +115,10 @@ static func register(p_session: Object) -> RealmCollectors:
 	var cur: Object = (gs as Object).call(&"get_subsystem", SUB_NAME)
 	if cur is RealmCollectors:
 		(cur as RealmCollectors).session = p_session
+		(cur as RealmCollectors)._name_term()
 		return cur as RealmCollectors
 	var rc := RealmCollectors.new(p_session)
+	rc._name_term()
 	(gs as Object).call(&"register_subsystem", SUB_NAME, rc)
 	return rc
 
@@ -153,7 +154,6 @@ func reset() -> void:
 	visit = {}
 	refugees.clear()
 	toll_last = {}
-	market_bump = {}
 	log.clear()
 	slots.clear()
 	last_tick = -1
@@ -1058,32 +1058,34 @@ func _food_bp() -> int:
 	return n * maxi(0, RealmKnobs.i(session, RealmKnobs.REFUGEE_FOOD_BP))
 
 
-## The refugees' extra mouths on the valley's GDScript market: food multipliers raised by _food_bp over whatever the
-## Chronicle's price board last set (recorded so the bump is never applied twice and is taken off when they leave).
-func apply_market() -> Dictionary:
+## What the refugees' extra mouths put on `good` at the home market, in basis points on the town's board
+## (ValleySurfaces.price_terms asks this whenever the prices are settled; nobody writes a price here).
+func food_term(good: StringName) -> int:
+	return _food_bp() if String(good) in _food_goods() else 0
+
+
+func _food_goods() -> Array:
+	return (_texts().get("refugees", {}) as Dictionary).get("food_goods", ["grain"])
+
+
+func _name_term() -> ValleySurfaces:
 	var surf: Variant = session.get(&"surfaces") if session != null else null
 	if not (surf is ValleySurfaces):
-		return {}
-	var mk: Dictionary = (surf as ValleySurfaces).market
-	var mult: Dictionary = mk.get("price_mult_bp", {})
-	var bump := _food_bp()
+		return null
+	(surf as ValleySurfaces).price_terms[&"refugees"] = food_term
+	return surf as ValleySurfaces
+
+
+## Refugees came or went: the market settles its prices. Returns {good: its price now (bp)} for the goods they eat.
+func apply_market() -> Dictionary:
+	var surf := _name_term()
 	var out := {}
-	for g_v: Variant in ((_texts().get("refugees", {}) as Dictionary).get("food_goods", ["grain"]) as Array):
-		var good := StringName(String(g_v))
-		if not mult.has(good):
-			continue
-		var cur := int(mult[good])
-		var rec: Array = market_bump.get(String(good), [])
-		var base := int(rec[0]) if rec.size() == 2 and cur == int(rec[1]) else cur
-		if bump <= 0:
-			mult[good] = base
-			market_bump.erase(String(good))
-			out[String(good)] = base
-			continue
-		var wrote := clampi(base * (BP + bump) / BP, ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
-		mult[good] = wrote
-		market_bump[String(good)] = [base, wrote]
-		out[String(good)] = wrote
+	if surf == null:
+		return out
+	surf.settle_prices()
+	for g: Variant in _food_goods():
+		if (surf.market.price_mult_bp as Dictionary).has(StringName(String(g))):
+			out[String(g)] = int(surf.market.price_mult_bp[StringName(String(g))])
 	return out
 
 
@@ -1500,7 +1502,7 @@ func on_leave_slot(_slot: int) -> void:
 
 func save_shared_dict() -> Dictionary:
 	var e := ValleyPeopleSave.encode({"anchor_day": anchor_day, "visit": visit.duplicate(true), "refugees": refugees.duplicate(true),
-		"toll_last": toll_last.duplicate(true), "market_bump": market_bump.duplicate(true), "log": log.duplicate(true),
+		"toll_last": toll_last.duplicate(true), "log": log.duplicate(true),
 		"last_tick": last_tick})
 	if not bool(e.ok):
 		push_warning("RealmCollectors: cannot save: %s" % String(e.error))
@@ -1523,7 +1525,6 @@ func load_shared_dict(d: Variant) -> Dictionary:
 	visit = (sd.get("visit", {}) as Dictionary).duplicate(true)
 	refugees = (sd.get("refugees", []) as Array).duplicate(true)
 	toll_last = (sd.get("toll_last", {}) as Dictionary).duplicate(true)
-	market_bump = (sd.get("market_bump", {}) as Dictionary).duplicate(true)
 	log = (sd.get("log", []) as Array).duplicate(true)
 	last_tick = int(sd.get("last_tick", -1))
 	return {"ok": true, "error": ""}

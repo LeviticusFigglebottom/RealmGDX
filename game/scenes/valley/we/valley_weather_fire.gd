@@ -49,8 +49,11 @@ func _player_at() -> Vector3:
 	return (pa as Node3D).global_position if pa is Node3D and is_instance_valid(pa) and (pa as Node3D).is_inside_tree() else Vector3.INF
 
 
-func _say(text: String) -> void:
+func _say(text: String, still := Callable()) -> void:
 	var h: Variant = host.get(&"hud") if host != null else null
+	if still.is_valid() and h is Object and is_instance_valid(h) and (h as Object).has_method(&"show_toast_while"):
+		(h as Object).call(&"show_toast_while", text, still)
+		return
 	if h is Object and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):
 		(h as Object).call(&"show_toast", text)
 
@@ -101,7 +104,8 @@ func _tick_burnt(dt: float) -> void:
 
 func _on_warned(row: Dictionary) -> void:
 	_spark_rows[String(row["id"])] = {"from": row["source"], "to": row["at"], "left": 60.0}
-	_say(ThemeData.word("fire.sparks", ScreenWords.w("valley.weather_fire.the_wind_is_carrying_sparks")))
+	var id := String(row["id"])
+	_say(ThemeData.word("fire.sparks", ScreenWords.w("valley.weather_fire.the_wind_is_carrying_sparks")), func() -> bool: return _spark_rows.has(id))      # (no warning any more once that roof burns)
 
 
 func _on_caught(row: Dictionary) -> void:

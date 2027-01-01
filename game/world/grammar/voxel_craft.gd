@@ -10,9 +10,12 @@ extends RefCounted
 const S := 1.0 / 16.0
 const HomeDwellers := preload("res://world/grammar/home_dwellers.gd")
 const BuilderLooks := preload("res://world/grammar/builder_looks.gd")
+const OwnRoom := preload("res://world/grammar/own_room.gd")
 ## Buildings drawn by a Pen here (not grown by a grammar): CraftJob builds them like props.
 const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
+const FlagonLook := preload("res://world/grammar/flagon_look.gd")
+const FlagonUpper := preload("res://world/grammar/flagon_upper.gd")
 const Fine := preload("res://world/nature/fine_flora.gd")
 const FineMesh := preload("res://world/nature/fine_mesh.gd")
 const PlantMeshes := preload("res://world/nature/plant_meshes.gd")
@@ -26,10 +29,11 @@ func _init() -> void:
 	pal = VoxelPalette.new()
 	pal.register_group(&"ember", ["#e8540f", "#c2400e", "#8e2c0a"], 0.0, true)        # coals: the flame over them is the bright part
 	# The pen kit (_kit_*): water a voxel under a trough's rim, the sky caught on it, weathered and shadowed boards.
-	pal.register_group(&"kitwater", ["#2c4650", "#35525a", "#3e5d63"], 0.0, false, VoxelPalette.Surface.GLASS)
+	pal.register_group(&"kitwater", ["#24403f", "#2a4a48", "#335450"], 0.0, false, VoxelPalette.Surface.GLASS)
 	pal.register_group(&"kitglint", ["#8fb0b4", "#a9c4c4"], 0.0, false, VoxelPalette.Surface.GLASS)
 	pal.register_group(&"kitpale", ["#a08a6a", "#8e7a5e", "#ae9a7c"], 0.0, false, VoxelPalette.Surface.WOOD)
 	pal.register_group(&"kitdark", ["#3a2716", "#2e1f12"], 0.0, false, VoxelPalette.Surface.WOOD)
+	pal.settle_roles()              # here, before the workers share it
 
 
 # ------------------------------------------------------------------ pen
@@ -47,8 +51,11 @@ class Pen:
 	var hung: Array = []                # [group, shade, points, radius]: cord() and cloth()
 	var plants: Array = []              # [kind, at, scale, yaw]: plant()
 	var flames: Array = []              # {pos, size}: an open fire (VoxelOverworld._build_fires)
+	var waters: Array = []              # living water: water() and jet() (BuiltWaters)
 	var hooks: Array = []
 	var sd := 0
+	var shown: VoxelVolume = null       # what is drawn, when it is less than `vol`: the body stays, `fine` is seen in its place
+	var fine: RefCounted = null         # FineCraft: joiner's work finer than a voxel
 
 	func _init(p: VoxelPalette, sx: int, sy: int, sz: int, seed_v: int) -> void:
 		pal = p
@@ -178,6 +185,16 @@ class Pen:
 	func flame(x: float, y: float, z: float, size_v: float) -> void:
 		flames.append({"pos": Vector3(x + cx, y + gy, z + cz) * (1.0 / 16.0), "size": size_v})
 
+	## A round basin's water: its face at height y (voxels, not whole ones only), `r` wide, over a bed whose top is at `bed`.
+	func water(x: float, y: float, z: float, r: float, bed: float) -> Dictionary:
+		var rec := {"pos": Vector3(x + cx + 0.5, y + gy, z + cz + 0.5) * S, "r": r * S, "bed": (bed + gy) * S, "jets": []}
+		waters.append(rec)
+		return rec
+
+	## A jet that falls into `rec` from (x, y, z), going out by `way` at `speed` metres a second.
+	func jet(rec: Dictionary, x: float, y: float, z: float, way: Vector2, speed: float) -> void:
+		(rec["jets"] as Array).append([Vector3(x + cx + 0.5, y + gy, z + cz + 0.5) * S, way, speed, (rec["pos"] as Vector3).y])
+
 	func hook(kind: String, x: int, z: int) -> void:
 		hooks.append({"kind": kind, "pos": Vector3(float(x), 0.0, float(z)) * (1.0 / 16.0)})
 
@@ -214,6 +231,21 @@ static func merged_on() -> bool:
 	return _merged == 1
 
 
+## Told of every volume marked, on the thread that marks it (tests/test_one_mark.gd); nobody else sets it.
+static var mark_watch := Callable()      # op_lint: static ok, set by a test alone before anything is marked
+
+
+## Marks what lies under a roof, an awning or an upper floor (VoxelVolume.mark_cover): no snow falls there in the meshes made after it.
+## It WRITES the volume: whoever owns the volume calls it once, when it is grown and before anything meshes it. Never from the tasks of a
+## group that share it: eleven workers marking the title's village at once broke the heap (30 Dec).
+static func mark_cover(vol: VoxelVolume) -> void:
+	if mark_watch.is_valid():
+		mark_watch.call(vol)
+	if vol.has_method(&"mark_cover"):
+		vol.call(&"mark_cover")
+
+
+## Reads the volume only, so any number of threads may mesh one volume. The owner has marked it (mark_cover).
 static func mesh_of(vol: VoxelVolume, from: Vector2i, to: Vector2i, scale: float, offset: Vector3) -> ArrayMesh:
 	if merged_on():
 		return vol.call(&"build_mesh_merged", from, to, scale, offset)
@@ -225,6 +257,7 @@ var surfaces_only := false
 
 
 func _drawn(vol: VoxelVolume, to: Vector2i, offset: Vector3) -> Dictionary:
+	mark_cover(vol)
 	if surfaces_only and vol.has_method(&"mesh_surfaces"):
 		return {"surfaces": vol.call(&"mesh_surfaces", Vector2i.ZERO, to, S, offset, merged_on())}
 	return {"mesh": mesh_of(vol, Vector2i.ZERO, to, S, offset)}
@@ -275,7 +308,7 @@ static func solid_slices(vol: VoxelVolume, off: Vector3, out: PackedVector3Array
 func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	p.footing()
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
-	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
+	var made := _drawn(p.shown if is_instance_valid(p.shown) else p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var col := PackedVector3Array()
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 	if faces is PackedVector3Array:
@@ -285,8 +318,23 @@ func _finish(p: Pen, _with_collision := true) -> Dictionary:
 		_add_poles(p, made, col)
 	if not (p.hung.is_empty() and p.plants.is_empty()):
 		_add_fine(p, made)
+	if is_instance_valid(p.fine):
+		_add_surface(made, (p.fine.get(&"fm") as FineMesh).result()["arrays"], 0)
+		_add_surface(made, (p.fine.get(&"lit") as FineMesh).result()["arrays"], 1)
+		made["cast"] = p.fine.call(&"caster")
+		made["panes"] = p.fine.get(&"panes")
+		made["panes_up"] = p.fine.get(&"panes_up")
 	made.merge({"col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol, "hung": _hung_points(p),
-		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})})
+		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"], "fine": bool(f.get("fine", false))})})
+	if not p.waters.is_empty():
+		made["waters"] = p.waters.map(func(w: Dictionary) -> Dictionary:
+			var moved := w.duplicate(true)
+			moved["pos"] = (w["pos"] as Vector3) + off
+			moved["bed"] = float(w["bed"]) + off.y
+			for j: Array in moved["jets"]:
+				j[0] = (j[0] as Vector3) + off
+				j[3] = float(j[3]) + off.y
+			return moved)
 	return made
 
 
@@ -326,15 +374,17 @@ func _add_poles(p: Pen, made: Dictionary, col: PackedVector3Array) -> void:
 	_add_surface(made, arr)
 
 
-## One more surface to what _drawn made, a mesh or bare arrays; it glows if the first one does.
-static func _add_surface(made: Dictionary, arr: Array) -> void:
+## One more surface to what _drawn made, a mesh or bare arrays; it glows if `lit` says so, or, not told, if the first one does.
+static func _add_surface(made: Dictionary, arr: Array, lit: int = -1) -> void:
 	if made.has("surfaces"):
 		var surfs: Array = made["surfaces"]
-		surfs.append([arr, not surfs.is_empty() and bool(surfs[0][1])])
+		surfs.append([arr, lit == 1 if lit >= 0 else (not surfs.is_empty() and bool(surfs[0][1]))])
 		return
 	var mesh: ArrayMesh = made["mesh"]
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	if mesh.get_surface_count() > 1:
+	if lit >= 0:
+		mesh.surface_set_name(mesh.get_surface_count() - 1, "glow" if lit == 1 else "")
+	elif mesh.get_surface_count() > 1:
 		mesh.surface_set_name(mesh.get_surface_count() - 1, mesh.surface_get_name(0))
 
 
@@ -436,6 +486,37 @@ func structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictionary:
 	return _cache[key]
 
 
+## The builder's lawn round a house goes under the eaves and round what stands on it too (a settlement from number 3 on: style `eaves`):
+## it lay there as a bright green slab, with air below its edge where the ground falls. What stands on it goes into the ground in its
+## own stuff instead. The lawn is what the pad's rim is made of; a floor laid level with it inside is something else and stays.
+## All that stands then goes down as deep as the volume does: the footing of two voxels ended in the air at a corner where the ground
+## falls a step, and the slab had hidden it.
+static func _no_lawn(vol: VoxelVolume, lot: Vector3i, gy: int) -> void:
+	var rim := {}
+	var n := 0
+	for x in range(2, lot.x + 2):
+		for z: int in [2, lot.z + 1]:
+			var id := vol.get_voxel(x, gy - 1, z)
+			rim[id] = int(rim.get(id, 0)) + 1
+			n += 1
+	for z2 in range(2, lot.z + 2):
+		for x2: int in [2, lot.x + 1]:
+			var id2 := vol.get_voxel(x2, gy - 1, z2)
+			rim[id2] = int(rim.get(id2, 0)) + 1
+			n += 1
+	var lawn := {}
+	for k: int in rim:
+		if k != 0 and int(rim[k]) * 16 > n:
+			lawn[k] = true
+	for z3 in range(0, lot.z + 4):
+		for x3 in range(0, lot.x + 4):
+			if lawn.has(vol.get_voxel(x3, gy - 1, z3)):
+				vol.fill_box(Vector3i(x3, gy - 2, z3), Vector3i(x3, gy - 1, z3), vol.get_voxel(x3, gy, z3))
+			var foot := vol.get_voxel(x3, gy - 2, z3)
+			if foot != 0:
+				vol.fill_column(x3, z3, 0, gy - 3, foot)
+
+
 ## Uncached and safe to call from worker threads (touches nothing shared but the read-only palette).
 func build_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictionary:
 	return finish_structure(grow_structure(kind, seed_v, ctx))
@@ -471,7 +552,7 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	if ThemeTown.is_theme_type(kind):
 		return ThemeTown.grow(kind, seed_v)            # B5: one of the active theme's own building types
 	if CultureForms.has_type(kn):
-		return CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
+		return _own_form(kn, seed_v, ctx) if _owned(ctx) else CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
 	var civic := civic_builder(kn)
 	if kn in M4StructureBuilder.ALL_TYPES or kn in M5StructureBuilder.ALL_TYPES or civic != 0:
 		# M5, M7 and M8 builders bind their own palettes: not cached ("m5" in the meta).
@@ -504,7 +585,7 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			plan["region"] = true
 		var fit := int(ctx.get("rooms", 0)) >= 1 and RoomFit.takes(kind)
 		var pieces: RoomPieces = ctx.get("pieces")          # the rooms' audit: which voxels are one piece
-		if fit and not is_instance_valid(pieces):
+		if (fit or _owned(ctx)) and not is_instance_valid(pieces):
 			pieces = RoomPieces.new()
 		if fit:
 			plan["rooms"] = int(ctx["rooms"])                # what a builder mends itself
@@ -534,6 +615,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		# The builders lay a ground pad under the lot. The overworld terrain is the ground: keep only a thin
 		# footing skirt (2 voxels) so the plinth meets the terraces without a coplanar second ground.
 		vol.fill_box(Vector3i(0, 0, 0), Vector3i(lot.x + 3, gy - 3, lot.z + 3), 0)
+		if int(ctx.get("eaves", 0)) > 0:
+			_no_lawn(vol, lot, gy)
 		# Bare pad (lawn, path) goes altogether: where a lot overhangs a terrace it hung in the air as a green slab.
 		for pz in lot.z + 4:
 			for px in lot.x + 4:
@@ -573,7 +656,9 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			if res.has("door_facing"):
 				var dn := Vector3i(res["door_facing"])
 				meta["door_n"] = [dn.x, dn.y, dn.z]       # the door's outward facing (SettlementDoors); read by nothing else
-		if ctx.has("home"):
+		if _owned(ctx):
+			OwnRoom.fit(vol, meta, res["palette"], pieces)
+		elif ctx.has("home"):
 			_look_round_forge(vol, res, meta)
 		return {"vol": vol, "meta": meta}
 	var cctx := {culture = String(culture), biome = String(biome)}
@@ -628,7 +713,21 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			if on == &"g" and (what == &"hearth" or what == &"stair_foot" or String(what).begins_with("bed")):
 				uses.append([String(u.kind), (u.at as Array).map(func(q: Vector2i) -> Array: return [q.x, q.y])])
 		meta2["uses"] = uses
+	if _owned(ctx):
+		OwnRoom.fit(pf.vol, meta2, (pf.c as CottageBuilder).pal, null)
 	return {"vol": pf.vol, "meta": meta2}
+
+
+## A house of the country for the player to own (HomeDwellers `own`; Belorgard's three pass no wealth and are the cottage grammar's alone).
+static func _owned(ctx: Dictionary) -> bool:
+	return ctx.has("wealth") and String(ctx.get("state", "")) != "burnt" and bool((ctx.get("home", {}) as Dictionary).get("own", false))
+
+
+static func _own_form(kn: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
+	var told := RoomPieces.new()
+	var g := CultureForms.grow(kn, seed_v, ctx, told)
+	OwnRoom.fit(g["vol"], g["meta"], VoxelPalette.new(&"cottage"), told)
+	return g
 
 
 ## The walked town's smithy as ValleyWorld.home_inside tells it: the pieces M4StructureBuilder._build_smithy sets (the
@@ -766,7 +865,7 @@ func finish_structure(g: Dictionary) -> Dictionary:
 	var out2 := _drawn(vol, Vector2i(sz.x, sz.z), off2 / S)
 	out2.merge({"col": ccol,
 		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
-		"hooks": [], "top": _chimney_top(vol, off2)})
+		"hooks": [], "top": _smoke_top(vol, meta, off2)})
 	_plant_boxes(out2, boxes, off2)
 	_inside_of(meta, off2, out2)
 	return out2
@@ -789,6 +888,10 @@ static func _inside_of(meta: Dictionary, off2: Vector3, out2: Dictionary) -> voi
 				look["way"] = Vector3(float(l[5]), 0.0, float(l[6]))      # the keeper's face; in the player's house, toward the piece
 			looks.append(look)
 		out2["looks"] = looks
+	if meta.has("room"):
+		# Prefab space: the floor of a house the player may own (OwnRoom), low corner and high.
+		var rm: Array = meta["room"]
+		out2["room"] = [Vector3(float(rm[0]), float(rm[1]), float(rm[2])) * S + off2, Vector3(float(rm[3]), float(rm[1]), float(rm[4])) * S + off2]
 
 
 ## P1 perf, town scale: a building's coarse mesh for far eyes, from `half`, its volume in voxels twice the size
@@ -814,6 +917,14 @@ func coarse_arrays(g: Dictionary, half: VoxelVolume) -> Array:
 	for sf: Array in RegionPager.batch_surfaces(bt, null, null):
 		out[1 if bool(sf[2]) else 0] = sf[0]
 	return out
+
+
+## A form that says where its smoke comes out (CultureForms: a hole over the fire, a pipe, a vent; [] where no fire is kept).
+func _smoke_top(vol: VoxelVolume, meta: Dictionary, off: Vector3) -> Vector3:
+	if not meta.has("smoke"):
+		return _chimney_top(vol, off)
+	var a: Array = meta["smoke"]
+	return Vector3(float(a[0]) + 0.5, float(a[1]), float(a[2]) + 0.5) * S + off if a.size() == 3 else Vector3.INF
 
 
 ## Where smoke leaves a building: the centre of its highest voxels when that is a chimney-sized cap (m, prefab
@@ -897,7 +1008,9 @@ func build_prop(kind: String, seed_v: int = 1, rooms: int = 0) -> Dictionary:
 
 
 ## Boundary pieces on the 0.5 m lattice (8 x 8 voxels), greedy-meshed: {arrays}. Courses and clumps are whole
-## bands of one shade, so a piece is a few dozen quads. kind: wall | wall_cap | dry_wall | dry_wall_cap | thorn_hedge | hedge | fence_post | fence_rail_x.
+## bands of one shade, so a piece is a few dozen quads. kind: wall | wall_cap | dry_wall | dry_wall_cap | thorn_hedge | hedge |
+## fence_post | fence_rail_x (journeys from before the rails, RegionSwitch.rails),
+## and PostRail's own: rail_post, rail_gate (they go half a metre into the ground; the stout one stands at a gate) | rail_bay (two rails, 2 m along x round the middle).
 func boundary_piece(kind: String, variant: int) -> Array:
 	var key := "b|%s|%d" % [kind, variant]
 	if _cache.has(key):
@@ -916,6 +1029,9 @@ func boundary_piece(kind: String, variant: int) -> Array:
 			_cache[key] = Fine.hedge(variant * 3 + 2, {"leaf": cols["deadwood"], "new": cols["thatch"], "bark": cols["deadwood"], "berry": cols["thatch"]})
 			return _cache[key]
 		_cache[key] = Fine.hedge(variant, {"leaf": cols["bush"], "new": cols["fern"], "bark": cols["bark"], "berry": cols["flower"]})
+		return _cache[key]
+	if kind == "rail_post" or kind == "rail_gate" or kind == "rail_bay":
+		_cache[key] = _post_rail(kind, variant)
 		return _cache[key]
 	var p := Pen.new(pal, 8, 28, 8, 300 + variant * 17)
 	p.cx = 0
@@ -976,6 +1092,28 @@ func boundary_piece(kind: String, variant: int) -> Array:
 	var arr: Array = Kit.greedy(p.vol.get_data(), p.size, pal._entries, 1, Vector3(4.0, float(p.gy), 4.0), false)
 	_cache[key] = arr
 	return arr
+
+
+func _post_rail(kind: String, variant: int) -> Array:
+	var plank: Array = pal.groups[&"plank"]      # one wood for all of it: posts of oak stood black beside the rails
+	if kind == "rail_gate":
+		var g := Pen.new(pal, 6, 22, 6, 710 + variant)
+		g.vol.fill_box(Vector3i(1, 0, 1), Vector3i(4, g.gy + 19, 4), plank[1])
+		g.vol.fill_box(Vector3i(0, g.gy + 18, 0), Vector3i(5, g.gy + 18, 5), plank[variant % 2 * 2])      # its cap
+		return Kit.greedy(g.vol.get_data(), g.size, pal._entries, 1, Vector3(3.0, float(g.gy), 3.0), false)
+	if kind == "rail_post":
+		var p := Pen.new(pal, 5, 20, 5, 700 + variant)
+		var tall := 16 + (variant + 1) % 2
+		p.vol.fill_box(Vector3i(1, 0, 1), Vector3i(3, p.gy + tall, 3), plank[1])
+		p.vol.set_voxel(1 + (variant % 2) * 2, p.gy + tall, 1, 0)          # hewn, not sawn: a corner off its head
+		return Kit.greedy(p.vol.get_data(), p.size, pal._entries, 1, Vector3(2.5, float(p.gy), 2.5), false)
+	var r := Pen.new(pal, 32, 16, 4, 720 + variant)
+	for lay in 2:
+		var y := r.gy + 7 + lay * 6
+		r.vol.fill_box(Vector3i(0, y, 1), Vector3i(31, y + 1, 2), plank[(variant + lay) % plank.size()])
+		var knot := 5 + int(r.r(lay + 3) * 20.0)
+		r.vol.fill_box(Vector3i(knot, y + (variant + lay) % 2, 2), Vector3i(knot + 1, y + (variant + lay) % 2, 2), plank[(variant + lay + 1) % plank.size()])
+	return Kit.greedy(r.vol.get_data(), r.size, pal._entries, 1, Vector3(16.0, float(r.gy), 2.0), false)
 
 
 func _milestone(sd: int) -> Dictionary:
@@ -1053,7 +1191,8 @@ func _well(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 80, 64, 64, sd)
 	p.drum(&"cobble", -10, 0, 0, 0, 15.0)
 	p.drum(&"ashlar", -10, 0, 1, 12, 10.0, 6.5)
-	p.drum(&"dark", -10, 0, 1, 6, 6.5)
+	p.drum(&"dark", -10, 0, 1, 5, 6.5)
+	p.disc(p.one(&"kitwater", 0), -10, 0, 6, 6, 6.5)          # it had a dark floor and no water
 	p.box(&"oak", -21, 0, -1, -20, 40, 0)
 	p.box(&"oak", 0, 0, -1, 1, 40, 0)
 	p.box(&"oak", -21, 30, -1, 1, 31, 0)
@@ -1064,7 +1203,7 @@ func _well(sd: int) -> Dictionary:
 	# Trough and a bucket beside it.
 	p.slab(&"plank", 10, 0, -8, 30, 6, 2, 3)
 	p.clear(12, 3, -6, 28, 6, 0)
-	p.box(&"lead", 12, 3, -6, 28, 4, 0)
+	p.fill(p.one(&"kitwater", 1), 12, 3, -6, 28, 4, 0)
 	p.drum(&"plank", 20, 9, 0, 5, 2.6)
 	p.tuft(30, 10, 4)
 	p.tuft(-26, -12, 5, &"tuft", &"flower")
@@ -1850,20 +1989,25 @@ func _forge_yard(sd: int) -> Dictionary:
 ## straw butt and a bench.
 func _training_yard(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 184, 56, 176, sd)
+	# Two ways in and out: to the market (4.4 m), and to the lane and Harrow's stable (2.6 m). Whoever walks straight at the drill, or
+	# from it, comes through.
 	for x in range(-86, 87, 14):
 		for z: int in [-82, 82]:
+			if z > 0 and (x == -44 or x == -30):
+				continue
 			p.box(&"oak", x, 0, z, x + 2, 17, z + 2)
 	for z in range(-82, 83, 14):
 		for x: int in [-86, 86]:
-			if x < 0 and absi(z) < 16:
+			if x < 0 and z > -40 and z < 30:
 				continue
 			p.box(&"oak", x, 0, z, x + 2, 17, z + 2)
 	for y: int in [7, 13]:
 		p.fill(p.one(&"plank", y), -86, y, -81, 88, y + 1, -81)
-		p.fill(p.one(&"plank", y), -86, y, 83, 88, y + 1, 83)
+		p.fill(p.one(&"plank", y), -86, y, 83, -57, y + 1, 83)
+		p.fill(p.one(&"plank", y), -16, y, 83, 88, y + 1, 83)
 		p.fill(p.one(&"plank", y + 1), 87, y, -82, 87, y + 1, 84)
-		p.fill(p.one(&"plank", y + 1), -85, y, -82, -85, y + 1, -16)
-		p.fill(p.one(&"plank", y + 1), -85, y, 16, -85, y + 1, 84)
+		p.fill(p.one(&"plank", y + 1), -85, y, -82, -85, y + 1, -39)
+		p.fill(p.one(&"plank", y + 1), -85, y, 30, -85, y + 1, 84)
 	for k in 3:
 		var x := -55 + k * 42
 		p.box(&"oak", x, 0, -52, x + 2, 30, -50)
@@ -1878,9 +2022,9 @@ func _training_yard(sd: int) -> Dictionary:
 		p.box(&"iron", 55 + k * 6, 4, 72, 55 + k * 6, 30, 72)
 	p.drum(&"straw", 66, -60, 0, 20, 9.0)
 	p.drum(&"paint", 66, -51, 8, 14, 3.0)
-	p.box(&"oak", -62, 0, 68, -60, 7, 74)
-	p.box(&"oak", -36, 0, 68, -34, 7, 74)
-	p.slab(&"plank", -64, 8, 67, -32, 9, 75, 1)
+	p.box(&"oak", 2, 0, 68, 4, 7, 74)
+	p.box(&"oak", 28, 0, 68, 30, 7, 74)
+	p.slab(&"plank", 0, 8, 67, 32, 9, 75, 1)
 	p.hook("work_station:drill", 0, 0)
 	return _finish(p)
 
@@ -1963,43 +2107,74 @@ func _tree_ring(sd: int) -> Dictionary:
 	return _finish(p)
 
 
-## The square's fountain: a stepped ashlar basin 4.4 m across with a coping course, still dark water, a pier with a
-## carved bowl that spills four ropes of water, an iron lantern on the finial, moss in the joints and tufts at the
-## foot. The water is the tunic group's three teals (the overworld kit has no water group).
+## The square's fountain: a stepped ashlar basin 4.4 m across with a coping course, a pier with a carved bowl whose four lips each
+## let a rope of water fall, an iron lantern on the finial, moss in the joints and tufts at the foot. The water is living water
+## (BuiltWaters): the basin has a real floor of setts and pebbles under 0.38 m of it, the bowl one of stone.
 func _fountain(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 84, 64, 84, sd)
 	p.drum(&"cobble", 0, 0, 0, 0, 38.0)
 	p.drum(&"ashlar", 0, 0, 1, 2, 36.0, 31.0)
 	p.drum(&"ashlar", 0, 0, 1, 10, 33.0, 28.5)
 	p.drum(&"stone", 0, 0, 11, 11, 34.0, 27.5)
-	p.drum(&"dark", 0, 0, 1, 5, 28.5)
-	var deep := p.one(&"tunic", 2)
-	var mid := p.one(&"tunic", 1)
-	var pale := p.one(&"tunic", 0)
-	p.disc(deep, 0, 0, 6, 7, 28.5)
-	# Ripples: a few pale rings where the spouts fall.
-	for k in 4:
-		var a := float(k) * TAU / 4.0 + 0.785
-		var rx := int(round(cos(a) * 15.0))
-		var rz := int(round(sin(a) * 15.0))
-		p.disc(mid, rx, rz, 7, 7, 4.0)
-		p.disc(pale, rx, rz, 7, 7, 1.5)
+	# The floor under the water: setts, two courses of pale stone round the pier, washed pebbles and the odd bronze coin.
+	p.drum(&"cobble", 0, 0, 1, 2, 28.5)
+	p.drum(&"stone", 0, 0, 2, 2, 12.0, 10.0)
+	p.drum(&"stone", 0, 0, 2, 2, 26.0, 24.0)
+	for k in 46:
+		var pa := p.r(k + 200) * TAU
+		var pr := 8.0 + 18.0 * sqrt(p.r(k + 300))
+		var px := int(round(cos(pa) * pr))
+		var pz := int(round(sin(pa) * pr))
+		if k < 7:
+			p.fill(p.one(&"wheat", k), px, 3, pz, px, 3, pz)
+		elif k < 30:
+			p.fill(p.one(&"pebble", k), px, 3, pz, px + (k & 1), 3, pz + ((k >> 1) & 1))
+		else:
+			p.fill(p.one(&"moss", k), px, 2, pz, px + 1, 2, pz + (k & 1))
+	var basin := p.water(0.0, 9.0, 0.0, 28.6, 3.0)
 	# The pier, the bowl and its water.
-	p.slab(&"ashlar", -5, 1, -5, 5, 26, 5, 4)
+	# The pier in courses of single blocks; wet and dark a hand over the water, lime run down it in pale streaks from under the bowl.
+	for y in range(1, 27):
+		var course := (y - 1) / 5
+		for x in range(-5, 6):
+			for z in range(-5, 6):
+				if maxi(absi(x), absi(z)) < 5:
+					p.fill(p.one(&"stone", 1), x, y, z, x, y, z)
+					continue
+				var along := (x + 5) if absi(z) == 5 else (z + 18)
+				var block := (along + (course & 1) * 3) / 6
+				var wet_to := 11 + int(p.r(500 + along) * 4.0)
+				var lime := p.r(540 + along * 3 + (7 if x + z > 0 else 0))
+				if lime > 0.86 and along % 3 != 0 and maxi(absi(x), absi(z)) != mini(absi(x), absi(z)) and y > 26 - int((lime - 0.82) * 105.0) and p.r(700 + along * 31 + y) > 0.16:
+					p.fill(p.one(&"ashlar", 3), x, y, z, x, y, z)
+				elif y < wet_to:
+					p.fill(p.one(&"moss" if p.r(560 + along * 5 + y) > 0.86 else &"dstone", course), x, y, z, x, y, z)
+				elif (y - 1) % 5 == 4:
+					p.fill(p.one(&"mortar", 0), x, y, z, x, y, z)
+				elif p.r(640 + along) > 0.62 and y > 26 - int(p.r(660 + along) * 22.0):
+					p.fill(p.one(&"dstone", along), x, y, z, x, y, z)          # wet runs beside the lime
+				else:
+					var tone := int(p.r(600 + course * 11 + block * 3) * 3.0) + (1 if p.r(800 + along * 29 + y) > 0.72 else 0)
+					p.fill(p.one(&"ashlar" if p.r(1500 + along * 37 + y) > 0.12 else &"stone", tone), x, y, z, x, y, z)
 	p.drum(&"stone", 0, 0, 27, 28, 8.0)
 	p.drum(&"ashlar", 0, 0, 29, 32, 13.0, 9.5)
 	p.drum(&"stone", 0, 0, 29, 29, 9.5)
-	p.disc(mid, 0, 0, 31, 31, 9.5)
+	p.water(0.0, 31.6, 0.0, 9.6, 30.0)
 	for k in 4:
 		var a2 := float(k) * TAU / 4.0 + 0.785
-		var sx := int(round(cos(a2) * 12.0))
-		var sz := int(round(sin(a2) * 12.0))
-		p.fill(p.one(&"stone", 1), sx - 1, 32, sz - 1, sx + 1, 33, sz + 1)          # carved lip
-		for y in range(8, 32):
-			var t := float(32 - y) / 24.0
-			var ox := int(round(cos(a2) * (12.0 + 3.0 * t)))
-			var oz := int(round(sin(a2) * (12.0 + 3.0 * t)))
-			p.fill(pale if (y % 5) != 0 else mid, ox, y, oz, ox, y, oz)
+		var way := Vector2(cos(a2), sin(a2))
+		# A spout of dressed stone: the rim cut down to a channel, its tongue a hand beyond the bowl, a cheek on each side.
+		for q in range(36, 64):
+			var at := way * (float(q) * 0.25)
+			for w in [-2, -1, 0, 1, 2]:
+				var sx := int(round(at.x - way.y * float(w)))
+				var sz := int(round(at.y + way.x * float(w)))
+				if absi(w) == 2:
+					p.fill(p.one(&"stone", 1), sx, 30, sz, sx, 32 if q < 58 else 31, sz)
+				elif q < 62:
+					p.clear(sx, 31, sz, sx, 33, sz)
+					p.fill(p.one(&"stone", 0), sx, 30, sz, sx, 30, sz)
+		p.jet(basin, way.x * 15.2, 31.5, way.y * 15.2, way, 0.62)
 	# Finial and lantern.
 	p.slab(&"ashlar", -2, 33, -2, 2, 42, 2, 3)
 	p.drum(&"stone", 0, 0, 43, 44, 3.5)
@@ -2134,10 +2309,10 @@ func _water_trough(sd: int) -> Dictionary:
 func _kit_water(p: Pen, x0: int, x1: int, z0: int, z1: int, y: int) -> void:
 	p.fill(p.one(&"kitwater", 0), x0, y - 2, z0, x1, y - 1, z1)
 	p.box(&"kitwater", x0, y, z0, x1, y, z1)
-	for i in 6:                                     # the sky caught on the water, and a straw or two afloat
+	for i in 2:                                     # a straw or two afloat; the sky on it is the shader's own (Surface.WATER)
 		var gx := x0 + int(p.r(40 + i) * float(x1 - x0 + 1))
 		var gz := z0 + int(p.r(60 + i) * float(z1 - z0 + 1))
-		p.fill(p.one(&"kitglint" if i < 4 else &"straw", i), gx, y, gz, mini(gx + (1 if i & 1 else 0), x1), y, gz)
+		p.fill(p.one(&"straw", i), gx, y, gz, mini(gx + (1 if i & 1 else 0), x1), y, gz)
 
 
 ## A trough from x0 to x1 and z0 to z1, the water a voxel under its rim.
@@ -2628,8 +2803,8 @@ func _orthostat(p: Pen, x: int, z: int, hw: int, hd: int, h: int, k: int) -> voi
 ## The fishing jetty: a plank walk from the east bank (+X) to a broad head over the pond, on oak piles, with mooring
 ## posts, a lantern, a net rack and a skiff tied alongside. The origin is the deck top.
 func _jetty(sd: int) -> Dictionary:
-	var p := Pen.new(pal, 208, 104, 120, sd)
-	p.gy = 56
+	var p := Pen.new(pal, 208, 108, 120, sd)
+	p.gy = 60                           # so deep the posts go under the boards: a quarter of a metre and more into the deepest bed (test_post_feet)
 	for part: Array in [[-100, -44, -17, 43], [-16, -14, 100, 13]]:
 		var x0 := int(part[0])
 		var z0 := int(part[1])
@@ -2643,7 +2818,7 @@ func _jetty(sd: int) -> Dictionary:
 		var px := int(pile[0])
 		var pz := int(pile[1])
 		var top := 10 if (absi(px) + absi(pz)) % 3 == 0 else -1
-		p.fill(p.one(&"oak", px), px, -56, pz, px + 2, top, pz + 2)
+		p.fill(p.one(&"oak", px), px, -p.gy, pz, px + 2, top, pz + 2)
 		if top > 0:
 			p.fill(p.one(&"rope", 0), px - 1, 5, pz - 1, px + 3, 6, pz + 3)
 	# Fender posts under its edge down to the bed, too close for a man: under the deck a swimmer found no way out, and in plate he
@@ -2653,7 +2828,7 @@ func _jetty(sd: int) -> Dictionary:
 		for k in n + 1:
 			var fx := int(run[0]) + (int(run[2]) - int(run[0])) * k / n
 			var fz := int(run[1]) + (int(run[3]) - int(run[1])) * k / n
-			p.fill(p.one(&"oak", (fx * 7 + fz * 3) & 3), fx, -56, fz, fx + 1, -5, fz + 1)
+			p.fill(p.one(&"oak", (fx * 7 + fz * 3) & 3), fx, -p.gy, fz, fx + 1, -5, fz + 1)
 	# Lantern post, net rack, fish barrel and baskets.
 	p.fill(p.one(&"oak", 1), -98, 0, 20, -97, 40, 21)
 	p.fill(p.one(&"oak", 1), -98, 39, 20, -92, 40, 21)
@@ -2681,9 +2856,19 @@ func _jetty(sd: int) -> Dictionary:
 	p.fill(p.one(&"oak", 0), -58, wl + 1, 49, -56, wl + 1, 52)
 	p.fill(p.one(&"rope", 0), -64, wl + 4, 44, -64, wl + 4, 48)
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
-	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var fcol: PackedVector3Array = faces if faces is PackedVector3Array else PackedVector3Array()
 	solid_slices(p.vol, off, fcol)
+	# A float line from the head's inner post to the bank, past the one open side: who stands under the deck sees by its corks where the
+	# water goes on to the shore. It gives way to a man: it is drawn, and no part of the collision above.
+	p.fill(p.one(&"rope", 0), -23, 0, 39, -19, 1, 43)
+	var line := func(x: int) -> int: return 43 + int(roundf(float(x + 20) * 0.12 + sin(float(x) * 0.17) * 1.4))
+	p.fill(p.one(&"rope", 1), -20, wl, 43, -20, 0, 43)
+	for x in range(-20, 40):
+		p.fill(p.one(&"rope", (x >> 1) & 1), x, wl, mini(line.call(x), line.call(x + 1)), x, wl, maxi(line.call(x), line.call(x + 1)))
+	for x in range(-14, 36, 9):
+		var fz: int = line.call(x + 1)
+		p.fill(p.one(&"canvas", 1 if (x + 14) % 27 == 0 else 2), x, wl - 1, fz - 1, x + 3, wl + 1, fz + 1)
+	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	made.merge({"col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks})
 	return made
 
@@ -2823,6 +3008,7 @@ func mill_wheel(spec: Dictionary) -> ArrayMesh:
 			if d <= 3.2:
 				p.vol.fill_box(at, at + Vector3i(wid + 5, 0, 0), oak)
 	var off := Vector3(-float(wid + 6) * 0.5, -float(c) - 0.5, -float(c) - 0.5) * S
+	mark_cover(p.vol)
 	return mesh_of(p.vol, Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 
 
@@ -2921,6 +3107,7 @@ const TAVERN_HALF := Vector2(6.0, 4.5)
 ## west wall up to the sleeping loft (two beds, a chest, a rug). Front is +Z; the door is in the middle of it.
 func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
 	var fitted := rooms >= 1
+	var upper := rooms >= RoomsSwitch.UPPER_FLOOR
 	var p := Pen.new(pal, 208, 192, 176, sd)
 	# Pen z runs -88..87; the hall's ground walls are x -96..95, z -72..71, the upper front wall jetties to 77.
 	var pl := p.one(&"plank", 0)
@@ -2964,6 +3151,8 @@ func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
 	_tavern_frame(p, 60, 103, true)
 	for w2: Array in [[0, -70], [0, -26], [0, 18], [0, 62], [1, -20], [2, -20], [3, -60], [3, 72]]:
 		_tavern_window(p, int(w2[0]), int(w2[1]), 70, 92, true)
+	if upper:                                   # the drovers' room has one of its own
+		_tavern_window(p, 3, 33, 70, 92, true)
 	p.box(&"oak", -96, 104, -72, 95, 107, -69)
 	p.box(&"oak", -96, 104, 74, 95, 107, 77)
 	for gx0: int in [-96, 92]:                   # and under the gables: the sky stood in a strip over the loft's side walls
@@ -3064,21 +3253,27 @@ func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
 	p.box(&"oak", -92, 60, 30, -75, 75, 31)
 	for rx in range(-90, -76, 4):
 		p.box(&"oak", rx, 60, 30, rx, 74, 30)
-	# ---- the loft: two beds, a chest, a rug, a candle
-	for bx: int in [24, 58]:
-		p.slab(&"oak", bx, 60, -66, bx + 26, 65, -38, 6)
-		p.slab(&"canvas", bx + 1, 66, -65, bx + 25, 68, -39, 3)
-		p.fill(p.one(&"paint", bx / 24), bx + 1, 69, -52, bx + 25, 69, -39)
-		p.fill(p.one(&"canvas", 2), bx + 6, 69, -64, bx + 20, 71, -59)
-		p.box(&"oak", bx, 60, -68, bx + 26, 76, -67)
-	p.slab(&"plank", -60, 60, -66, -42, 69, -58, 3)
-	p.fill(p.one(&"iron", 0), -60, 66, -66, -42, 66, -58)
-	p.fill(p.one(&"paint", 1), -24, 60, -10, 20, 60, 30)
-	p.fill(p.one(&"paint", 0), -20, 60, -6, 16, 60, 26)
-	p.slab(&"plank", 0, 60, -66, 10, 72, -58, 4)
-	p.fill(p.one(&"lamp", 0), 4, 73, -63, 5, 75, -62)
-	p.light(p.cx + 5, 76 + p.gy, p.cz - 60, Color(1.0, 0.74, 0.44), 1.0, 7.0)
+	# ---- the floor over it: four rooms on a passage (FlagonUpper); in older journeys a loft with two beds, a chest, a rug, a candle
+	if upper:
+		FlagonUpper.body(p)
+		FlagonUpper.lights(p)
+	else:
+		for bx: int in [24, 58]:
+			p.slab(&"oak", bx, 60, -66, bx + 26, 65, -38, 6)
+			p.slab(&"canvas", bx + 1, 66, -65, bx + 25, 68, -39, 3)
+			p.fill(p.one(&"paint", bx / 24), bx + 1, 69, -52, bx + 25, 69, -39)
+			p.fill(p.one(&"canvas", 2), bx + 6, 69, -64, bx + 20, 71, -59)
+			p.box(&"oak", bx, 60, -68, bx + 26, 76, -67)
+		p.slab(&"plank", -60, 60, -66, -42, 69, -58, 3)
+		p.fill(p.one(&"iron", 0), -60, 66, -66, -42, 66, -58)
+		p.fill(p.one(&"paint", 1), -24, 60, -10, 20, 60, 30)
+		p.fill(p.one(&"paint", 0), -20, 60, -6, 16, 60, 26)
+		p.slab(&"plank", 0, 60, -66, 10, 72, -58, 4)
+		p.fill(p.one(&"lamp", 0), 4, 73, -63, 5, 75, -62)
+		p.light(p.cx + 5, 76 + p.gy, p.cz - 60, Color(1.0, 0.74, 0.44), 1.0, 7.0)
 	p.hook("tavern_door", 0, 74)
+	if fitted:
+		FlagonLook.dress(p, TAVERN_TABLES, upper)
 	var out := _finish(p)
 	out["top"] = _chimney_top(p.vol, Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S)
 	# The stair is a ramp for the capsule and the camera (its voxel steps are 0.25 m, a wall to a capsule): two

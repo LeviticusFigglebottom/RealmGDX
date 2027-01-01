@@ -16,7 +16,7 @@ func show_as(r: Dictionary, spec: Dictionary, key: int) -> void:
 		if int(q["sig"]) == sig and (q["at"] as Vector3).is_equal_approx(r["pos"]):
 			return
 		q.merge({"form": String(r["form"]), "at": r["pos"], "yaw": float(r["yaw"]), "spec": spec, "sig": sig}, true)
-		if is_up(String(q["id"])):
+		if is_up(String(q["id"])) or _busy.has(String(q["id"])):      # (one still in the making was set down where it had been begun: another journey's spot)
 			_start(q)
 		return
 	rows.append({"id": String(r["id"]), "form": String(r["form"]), "at": r["pos"], "yaw": float(r["yaw"]), "key": (hash(String(r["id"])) ^ key) & 0xFFFFF,
@@ -28,6 +28,9 @@ func keep_only(ids: Array) -> void:
 		if not ids.has(String(q["id"])):
 			if is_up(String(q["id"])):
 				_drop(String(q["id"]))
+			if _busy.has(String(q["id"])):
+				WorkerThreadPool.wait_for_task_completion(int((_busy[String(q["id"])] as Dictionary)["task"]))
+				_busy.erase(String(q["id"]))
 			rows.erase(q)
 
 

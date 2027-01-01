@@ -978,7 +978,8 @@ func _edge(slot: int, swimming: bool, under: bool, breath: float, a: RigActor, f
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
-	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "boats"):
+	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "boats", false,
+			ValleyKeyGate.looks_at(host, t["at"], 1.4 if String(t["kind"]) != "post" else 0.3) if t.has("at") else -1):
 		return {}
 	return t
 
@@ -998,13 +999,13 @@ func _own_interact_target(slot: int) -> Dictionary:
 			var d := Vector2(a.global_position.x - p.x, a.global_position.z - p.z).length()
 			if d < best_d:
 				best_d = d
-				best = {"kind": "board" if bool(may["ok"]) else "iced", "boat": bid, "distance_m": d}
+				best = {"kind": "board" if bool(may["ok"]) else "iced", "boat": bid, "distance_m": d, "at": p}
 	if post_pos.is_finite() and not a.is_riding():
 		var dp := Vector2(a.global_position.x - post_pos.x, a.global_position.z - post_pos.z).length()
 		if _to_thank(slot):                                          # he stands before the man who had him out: that is who he speaks with
 			dp = minf(dp, Vector2(a.global_position.x - wade_pos().x, a.global_position.z - wade_pos().z).length())
 		if dp <= POST_REACH_M and absf(a.global_position.y - post_pos.y) < 2.5 and dp < best_d:
-			best = {"kind": "post", "distance_m": dp}
+			best = {"kind": "post", "distance_m": dp, "at": post_pos}
 	return best
 
 

@@ -11,6 +11,7 @@ extends SceneTree
 ##  10. a grievance brings its own article: no line sets another word of that kind before it, whatever the grievance
 ##  11. a gift is told as what was given: no coin where an errand was run or grain was brought (coin itself is the control)
 ##   9. first-person retelling for non-harmful deeds when target_id == npc ("you healed me", never "you healed Mags"), with 3rd-party negative control.
+##  12. whatever moved a price, nobody names it by its raw token ("ever since caravanlost at Belorgard"); the bare token is the planted fault
 ## Run: godot --headless --path game --script res://dialogue/tests/test_grammar_fixes.gd
 
 const Seed := preload("res://people/inn_seed.gd")
@@ -42,6 +43,7 @@ func _init() -> void:
 	_check_grievances(u)
 	_check_gifts(u)
 	_check_grief(u)
+	_check_price_causes(u)
 	quit(u.finish())
 
 
@@ -311,3 +313,40 @@ func _check_grievances(u: Object) -> void:
 					bad.append(told)
 	u.check(seen > 0 and bad.is_empty() and twice.search("Back to the day they stole my {subject.grievance}.") != null and twice.search("they stole my the money") != null,
 		"10. every grievance reads well in every line that names one (planted: 'my the money' is caught)", [seen, bad])
+
+
+func _check_price_causes(u: Object) -> void:
+	var s = Seed.build()
+	var player: int = s.player_join(0, "Aaron Wayfarer", {"location": s.venue})
+	var mags: int = s.person_by_key(&"mags")
+	var svc = Svc.new(s)
+	var said := func(kind: String, planted: bool) -> String:
+		var c: Dictionary = Ctx.build(s, mags, player, svc.memory(player))
+		c.price = {"good": "iron", "now": 7, "base": 28, "delta_pct": "3%"}
+		var cause: Dictionary = {"kind": kind, "place": "Belorgard", "named": true} if planted else Ctx.price_cause(svc.grammar, kind, "Belorgard")
+		if cause.is_empty():
+			return ""
+		c.price.cause = cause
+		return String(svc.call(&"_say", c, "prices.cause_phrase", 7, player))
+	var raw := []
+	var raw_planted := []
+	var worded := 0
+	for k: StringName in E.EVENT_KINDS:
+		var name_ := String(k)
+		var humps := 0
+		for i in range(1, name_.length()):
+			humps += int(name_[i] == name_[i].to_upper())
+		if humps == 0:
+			continue                        # one plain word ("Theft") may be the right word
+		var line: String = said.call("event." + name_, false)
+		worded += int(line != "")
+		if line.to_lower().contains(name_.to_lower()):
+			raw.append(line)
+		if String(said.call("event." + name_, true)).to_lower().contains(name_.to_lower()):
+			raw_planted.append(name_)
+	u.check(raw.is_empty() and worded >= 5, "12. no price's cause is named by its raw token (%d kinds have words)" % worded, raw)
+	u.check(String(said.call("event.CaravanLost", false)).contains("caravan from Belorgard"), "12. a lost caravan is told as one", said.call("event.CaravanLost", false))
+	var cheap_for: Array = ["event.CaravanLost", "event.BuildingBurned", "event.WarDeclared"].filter(func(k: String) -> bool: return not Ctx.price_cause(svc.grammar, k, "Belorgard", false).is_empty())
+	u.check(cheap_for.is_empty() and not Ctx.price_cause(svc.grammar, "event.OreStrike", "Belorgard", false).is_empty() and Ctx.price_cause(svc.grammar, "event.OreStrike", "Belorgard", true).is_empty(),
+		"12. a loss is no reason for a low price, a find none for a high one", cheap_for)
+	u.check(raw_planted.has("CaravanLost"), "12. planted: the bare token is caught", raw_planted)

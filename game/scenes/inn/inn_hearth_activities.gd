@@ -1220,7 +1220,7 @@ func _exec_knucklebones_action(sid: int, st: Dictionary, act_id: String, extra: 
 					"cues": cues_b,
 				}
 
-			var improved := mini(12, maxi(int(dice["player_total"]), roll_sum))
+			var improved := mini(12, roll_sum)      # cloud W: the new cast stands. The better of the two for a doubled pot was coin without end
 			dice["player_total"] = improved
 			dice["last_outcome"] = ScreenWords.w("inn.hearth_activities.pressed")
 			var cues_p := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"dice_throw")]

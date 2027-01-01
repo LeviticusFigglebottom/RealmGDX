@@ -52,12 +52,30 @@ var _hidden := false
 var _provoke_in := -1.0               # seconds until a delayed reaction (a shock convulses first)
 var _provoke_by: RigActor = null
 var _pose_goes := false
+var ways: RoomWay = null               # how the floor lies (the bubble's)
+var mourns := false                    # somebody lies dead in the room: no seat, no drink (InnBubble._room_mourns)
+var door_at := Vector3.INF
+var body_at := Vector3.INF             # by whom they kneel
+var _knee_m := 0.4                     # how far the hips sink when they kneel (his shin)
+var no_way := false                    # nothing leads to his foe,
+var _no_way_s := 0.0                   # for so long now
+var left_room := false                 # out by the door: the bubble takes the body away
+var _path := PackedVector3Array()
+var _path_i := 0
+var _path_to := Vector3.INF
+var _path_s := 0.0
+const WAY_S := 0.7                     # a way is asked again so often at most
+const REACH_M := 1.45
+const AT_DOOR_M := 0.7
+const HOLD_IN_M := 1.9                 # who comes so near a guard at the door is fought (a warrant has its word before, InnBubble._guard_duty)
 static var gets_up := true             # a planted fault (test_tpose_detector): let go in the bench, as until 25 December
 
 
 func configure(p_person: int, p_key: StringName, trait_row: Array, is_guard: bool) -> void:
 	person = p_person
 	key = p_key
+	if is_inside_tree() and rig != null and rig.bones.has(&"lower_leg_l"):
+		_knee_m = clampf((rig.bones[&"lower_leg_l"] as Node3D).global_position.y - global_position.y - S, 0.2, 0.5)
 	bold = int(trait_row[0]) if trait_row.size() > 0 else 0
 	hot = int(trait_row[7]) if trait_row.size() > 7 else 0
 	guard = is_guard
@@ -137,6 +155,57 @@ func engage(target: RigActor, seconds := 40.0) -> void:
 		send(&"equip", {"family": &"blade"})
 
 
+## By the ways of the room as near to `to` as they lead; true when there (or at their end).
+func _go(to: Vector3, dt: float, sprinting: bool, near := ARRIVE_M) -> bool:
+	if Vector2(to.x - global_position.x, to.z - global_position.z).length() <= near:
+		_state(&"move", {"dir": Vector3.ZERO})
+		return true
+	if ways == null or not ways.ready():
+		return _walk_step(to, dt, 1.0, sprinting, false)
+	_path_s -= dt
+	if _path_s <= 0.0 and (_path_to.distance_to(to) > 0.4 or _stuck_t > 0.5 or _path.is_empty()):
+		_path = ways.way(global_position, to)
+		_path_to = to
+		_path_i = 0
+		_path_s = WAY_S
+		_stuck_t = 0.0
+	while _path_i < _path.size():
+		var wp := _path[_path_i]
+		if Vector2(wp.x - global_position.x, wp.z - global_position.z).length() >= ARRIVE_M:
+			_walk_step(wp, dt, 1.0, sprinting, false)
+			return false
+		_path_i += 1
+	_state(&"move", {"dir": Vector3.ZERO})
+	return true
+
+
+## The room has a dead man in it (or the fight is over and it has): nobody goes back to a cup. A guard bars the door, the rest leave.
+func leave_or_hold() -> void:
+	_stand_off_bench()
+	anim.action = &""
+	_pose_goes = true
+	talk_to = null
+	_stuck_t = 0.0
+	_path = PackedVector3Array()
+	mode = &"hold" if guard else &"out"
+
+
+func kneel_by(at: Vector3) -> void:
+	leave_or_hold()
+	body_at = at
+	mode = &"kneel"
+
+
+## Behind her bar, turned to him, and calling: she is no fencer (InnBubble._on_inn_murder).
+func call_out(at: RigActor) -> void:
+	foe = at
+	_stand_off_bench()
+	anim.action = &""
+	_pose_goes = true
+	talk_to = null
+	mode = &"calls"
+
+
 ## Placed by the schedule: on its seat (or standing post) doing `action`.
 ## `on_foot`: they have just walked up to it: the last step and the turn are theirs (_move), they are not set down on it.
 func place_at_seat(pos: Vector3, yaw: float, action: StringName, standing: bool, on_foot := false) -> void:
@@ -195,6 +264,7 @@ func _show(on: bool) -> void:
 	collision_layer = ACTOR_LAYER if on and not is_down() else 0
 	for hb in _hurt_areas():
 		hb.monitorable = on and not dead
+		hb.collision_layer = HitSweeper.HURT_LAYER if on else 0      # a sweep asks the space, which does not mind `monitorable`: who has left took blows
 
 
 func may_die() -> bool:
@@ -209,6 +279,8 @@ func is_present() -> bool:
 func _pose(pose: Dictionary) -> void:
 	if mode in [&"seat", &"stand", &"talk"] and not is_down():
 		IdleManners.gesture(pose, null, rig)
+	if mode == &"kneel" and not is_down() and Vector2(body_at.x - global_position.x, body_at.z - global_position.z).length() < 1.3 and velocity.length() < 0.1:
+		ResidentPoses.apply(pose, &"kneel", 0.0, _knee_m)
 	super._pose(pose)
 
 
@@ -265,6 +337,14 @@ func _move(dt: float) -> void:
 		reset_physics_interpolation()
 
 
+static var planted_walks_on := false                 # planted fault: a talk stops nobody who is on his way
+
+
+## In a talk with somebody who still stands before him.
+func spoken_to() -> bool:
+	return not planted_walks_on and talk_to != null and is_instance_valid(talk_to) and talk_to.global_position.distance_to(global_position) < HEAR_M
+
+
 func _brain(dt: float) -> void:
 	if is_down():
 		if dead:
@@ -300,7 +380,12 @@ func _brain(dt: float) -> void:
 		&"talk":
 			_state(&"move", {"dir": Vector3.ZERO})
 		&"walk":
-			if _walk_step(walk_to, dt, 1.0):
+			if spoken_to() and walk_then != &"talk":      # stopped on his way: he hears it out and then goes on
+				var to := talk_to.global_position - global_position
+				_state(&"move", {"dir": Vector3.ZERO})
+				_state(&"look", {"yaw": snappedf(atan2(to.x, to.z), 0.001), "pitch": 0.0})
+				_stuck_t = 0.0
+			elif _walk_step(walk_to, dt, 1.0):
 				if walk_then == &"seat":
 					place_at_seat(seat_pos, seat_yaw, seat_action, standing_post, true)
 				else:
@@ -312,6 +397,34 @@ func _brain(dt: float) -> void:
 				foe = null
 				alert = 0.0
 				_state(&"block", {"on": false, "dir": &""})
+				_walk_home()
+			elif no_way and _no_way_s > 2.0:    # nothing leads to him: the watch waits where the man must come out
+				leave_or_hold()
+		&"hold":
+			if _go(door_at, dt, true, AT_DOOR_M) and foe != null and is_instance_valid(foe):
+				var to := foe.global_position - global_position
+				_state(&"look", {"yaw": snappedf(atan2(to.x, to.z), 0.001), "pitch": 0.0})
+				if not foe.is_down() and not foe.yielded and to.length() < HOLD_IN_M:
+					engage(foe, 30.0)
+			if not mourns and (foe == null or not is_instance_valid(foe) or foe.is_down() or foe.yielded):
+				_walk_home()
+		&"out":
+			if _go(door_at, dt, true, AT_DOOR_M):
+				left_room = true
+			elif not mourns:
+				_walk_home()
+		&"kneel":
+			if _go(body_at, dt, false, 0.9):
+				var to := body_at - global_position
+				_state(&"look", {"yaw": snappedf(atan2(to.x, to.z), 0.001), "pitch": 0.0})
+			if not mourns:
+				_walk_home()
+		&"calls":
+			_state(&"move", {"dir": Vector3.ZERO})
+			if foe != null and is_instance_valid(foe):
+				var to := foe.global_position - global_position
+				_state(&"look", {"yaw": snappedf(atan2(to.x, to.z), 0.001), "pitch": 0.0})
+			if not mourns:
 				_walk_home()
 		&"flee":
 			fight_t -= dt
@@ -352,6 +465,9 @@ func _brain(dt: float) -> void:
 
 
 func _walk_home() -> void:
+	if mourns:
+		leave_or_hold()
+		return
 	_stand_off_bench()
 	anim.action = &""
 	_pose_goes = true
@@ -363,6 +479,9 @@ func _walk_home() -> void:
 
 ## One step toward `to`; true when there. Teleports when stuck and `may_teleport` (benches, tables: there is no
 ## navmesh yet); a flight from a foe or a walk onto a fire never does.
+const HEAR_M := 5.0
+
+
 func _walk_step(to: Vector3, dt: float, pace: float, sprinting := false, may_teleport := true) -> bool:
 	var d := Vector3(to.x - global_position.x, 0, to.z - global_position.z)
 	if d.length() < ARRIVE_M:
@@ -394,9 +513,11 @@ func _fight(dt: float) -> void:
 	to.y = 0.0
 	var dist := to.length()
 	_state(&"look", {"yaw": snappedf(atan2(to.x, to.z), 0.001), "pitch": 0.0})
-	if dist > 1.45:
+	no_way = false
+	if dist > REACH_M:
 		_state(&"block", {"on": false, "dir": &""})
-		_state(&"move", {"dir": (to.normalized()).snapped(Vector3.ONE * 0.001), "sprint": dist > 4.0})
+		no_way = _go(foe.global_position, dt, dist > 4.0, REACH_M) and ways != null and ways.ready()
+		_no_way_s = _no_way_s + dt if no_way else 0.0
 		return
 	_state(&"move", {"dir": Vector3.ZERO})
 	# Guard reads directional swings after the data-driven read delay (NpcDummy's rule), else guesses.

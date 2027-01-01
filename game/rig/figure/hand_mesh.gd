@@ -36,11 +36,12 @@ const SHAPES := {
 	&"haft_thrust": {handle = {hx = 0.0175, hy = 0.0205}, thrust = true, right_only = true},
 	&"draw": {},
 	&"cast": {},
+	&"flat": {},                               # palm down on something: fingers long, a little spread, the thumb beside them
 }
 ## For first person only, beside SHAPES: the glove's cuff and a hand half closed.
 const VIEW_SHAPES: Array[StringName] = [&"cuff", &"easy"]
 ## The two that everybody has at any distance; the rest are in the near mesh only and stand in as one of these.
-const FAR := {&"open": &"open", &"cast": &"open", &"draw": &"grip", &"grip": &"grip", &"haft": &"grip", &"thin": &"grip", &"bow": &"grip",
+const FAR := {&"open": &"open", &"cast": &"open", &"flat": &"open", &"draw": &"grip", &"grip": &"grip", &"haft": &"grip", &"thin": &"grip", &"bow": &"grip",
 	&"grip_thrust": &"grip", &"haft_thrust": &"grip"}
 
 ## Fingers from the first to the little one: place across the palm, knuckle's distance from the wrist, the three
@@ -199,7 +200,7 @@ func _make(shape: StringName, given: Dictionary, coarse: bool, lost: int) -> voi
 			l = [float(l[0]) * 0.45]
 		var root_p := _root(i, mid, sh)
 		var bends := _bends(shape, i, mid, handle, slant, sh)
-		var fan: float = [0.16, 0.04, -0.07, -0.20][i] if shape == &"cast" else ([0.02, 0.0, -0.015, -0.04][i] if not holds else _fan(sh))
+		var fan: float = [0.16, 0.04, -0.07, -0.20][i] if shape == &"cast" else [0.10, 0.03, -0.05, -0.15][i] if shape == &"flat" else ([0.02, 0.0, -0.015, -0.04][i] if not holds else _fan(sh))
 		_finger(root_p, l, bends, fan, f.w, i, coarse)
 	# where the first two fingers lie, for the thumb to lie on
 	var rest: Array[Vector3] = []
@@ -245,6 +246,8 @@ func _bends(shape: StringName, i: int, mid: float, handle: Dictionary, slant: fl
 	if shape == &"easy":
 		# half closed: a hand that waits
 		return [[0.50, 0.80, 0.45], [0.60, 0.88, 0.50], [0.70, 0.95, 0.52], [0.80, 1.00, 0.55]][i]
+	if shape == &"flat":
+		return [[0.08, 0.10, 0.03], [0.06, 0.10, 0.04], [0.08, 0.10, 0.04], [0.11, 0.12, 0.05]][i]
 	if shape == &"cast":
 		return [[0.10, 0.25, 0.15], [0.02, 0.18, 0.12], [0.12, 0.30, 0.20], [0.25, 0.42, 0.25]][i]
 	return [[0.22, 0.34, 0.20], [0.28, 0.40, 0.24], [0.34, 0.46, 0.26], [0.40, 0.52, 0.28]][i]
@@ -491,6 +494,8 @@ func _thumb(shape: StringName, handle: Dictionary, mid: float, coarse: bool, res
 			pts = [[mid - 0.014, -0.020, 0.018], [0.000, -0.033, 0.037], [a.x, a.y, a.z], [b.x, b.y, b.z]]
 	elif shape == &"draw":
 		pts = [[mid - 0.008, -0.026, 0.022], [-0.020, -0.042, 0.030], [-0.034, -0.062, 0.014], [-0.036, -0.074, -0.012]]        # folded across the palm
+	elif shape == &"flat":
+		pts = [[mid - 0.006, -0.026, 0.020], [-0.004, -0.050, 0.047], [-0.007, -0.078, 0.062], [-0.010, -0.106, 0.069]]
 	elif shape == &"cast":
 		pts = [[mid - 0.008, -0.026, 0.020], [-0.010, -0.050, 0.052], [-0.020, -0.078, 0.076], [-0.026, -0.103, 0.088]]
 	else:

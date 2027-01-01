@@ -69,6 +69,7 @@
     "grey": {"colors": {"coat": "#56565a", "deep": "#37373c", "light": "#77777a", "pale": "#96949a"}},
     "black": {"colors": {"coat": "#2b2829", "deep": "#1b191b", "light": "#433e3e", "pale": "#4f494a", "points": "#6b5550", "bare": "#584844", "inner": "#6d5551"}}
   },
+  "voice": {"kin": "rat", "pitch": 1.0},
   "life": {"body": "body", "head": "head", "look": [["neck1", 0.3, 0.3, 0], ["neck2", 0.3, 0.3, 0], ["head", 0.4, 0.4, 0]], "ears": ["ear_l", "ear_r"], "ears_flat": [-50, 0, -14], "tail": ["tail0", "tail1", "tail2", "tail3", "tail4"], "tail_stream": 0.4},
   "look": {"rim": 0.25, "eye_shine": 0.3},
   "stature": {"height": 0.09, "radius": 0.12, "length": 0.46, "clear": 0.0},

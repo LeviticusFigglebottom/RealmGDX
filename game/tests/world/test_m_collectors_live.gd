@@ -384,7 +384,8 @@ func _c7(j: Dictionary, sum: Dictionary) -> void:
 	var ws := rc.walkers().filter(func(w: Dictionary) -> bool: return String(w.role) == "refugee" and String(w.phase) == "stay")
 	_ok("C7", not g.is_empty() and ws.size() >= (g.names as Array).size(), "they are walkers for the valley, on the %s (%d standing)" % [String(g.get("road", "")), ws.size()], "walkers")
 	s._sync_market_prices_from_chronicle(s.active_settlement_id)
-	var base := int(s.surfaces.market.price_mult_bp[&"grain"])
+	# Cloud W, one price: the sync settles the refugees' mouths with it, so what the town asked without them is asked of the market.
+	var base := s.surfaces.price_bp(&"grain", &"refugees")
 	rc.apply_market()
 	var bumped := int(s.surfaces.market.price_mult_bp[&"grain"])
 	rc.apply_market()
@@ -402,7 +403,7 @@ func _c7(j: Dictionary, sum: Dictionary) -> void:
 	var tid := String(g.hid)
 	var mine := rc.walkers().filter(func(w: Dictionary) -> bool: return String(w.id).begins_with("refugee:%s:" % tid) and String(w.phase) == "stay")
 	var active := rc.refugees.filter(func(g3: Dictionary) -> bool: return not bool(g3.get("left", false))).size()
-	_ok("C7", mine.is_empty() and rc._food_bp() == active * 400 and (active > 0 or rc.market_bump.is_empty()),
+	_ok("C7", mine.is_empty() and rc._food_bp() == active * 400 and (active > 0 or s.surfaces.price_bp(&"grain", &"refugees") == after),
 		"they move on after their stay; the bump follows who is left (%d group(s), grain %d bp)" % [active, after], "gone")
 
 

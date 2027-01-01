@@ -17,7 +17,7 @@ const SUB_NAME := "region_lay"
 const SCHEMA_VERSION := 1
 const Shelf := preload("res://world/region/region_plan_shelf.gd")
 
-const PARTS: Array[String] = ["rows", "facts", "places", "nests", "plan", "valley"]
+const PARTS: Array[String] = ["rows", "facts", "places", "nests", "plan", "valley", "grown"]      # "grown": new places were laid in a journey of the first country, and how many
 
 var records: Dictionary = {}          # "seed:focus" -> {part: String}, of PARTS
 

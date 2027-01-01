@@ -12,7 +12,7 @@ const WEALTH := {"poor": [-18.0, 0], "middling": [0.0, 15], "rich": [16.0, 60], 
 const WOODEN: Array[String] = ["wpn.blunt.club", "wpn.blunt.staff", "wpn.ranged.shortbow", "wpn.ranged.longbow", "wpn.ranged.crossbow"]
 
 
-## `ctx`: {seed, person, year, tick, place, biome, wealth, culture, salt}. `opts`: {tier, cut, focus, name, worn (0..1 used up)}.
+## `ctx`: {seed, person, year, tick, place, biome, wealth, culture, salt}. `opts`: {tier, cut, focus, name, worn (0..1 used up), plain (no forge)}.
 static func make(data: CraftingData, base_id: String, ctx: Dictionary, opts: Dictionary = {}) -> ItemModel:
 	var it: ItemModel = null
 	if base_id.begins_with("wpn.") or base_id.begins_with("arm."):
@@ -65,6 +65,9 @@ static func _roll(ctx: Dictionary, key: int, lo: int, hi: int) -> int:
 
 
 static func _forged(data: CraftingData, base_id: String, ctx: Dictionary, opts: Dictionary) -> ItemModel:
+	if bool(opts.get("plain", false)):      # made without a forge (a theme of stone and bone): no smith, no metal
+		var pr := WeaponLoadoutController.get_weapon_entry(base_id) if base_id.begins_with("wpn.") else GearCatalog.armour_row(base_id)
+		return _plain(base_id, "weapon" if base_id.begins_with("wpn.") else "armour", _noun(base_id) if base_id.begins_with("wpn.") else _armour_noun(base_id), float(pr.get("mass_kg", 1.0)), ctx, int(pr.get("durability", 160)))
 	var known: bool = data.armour_pieces.has(base_id) if base_id.begins_with("arm.") else data.weapons.has(base_id)
 	if not known:
 		var row := WeaponLoadoutController.get_weapon_entry(base_id)

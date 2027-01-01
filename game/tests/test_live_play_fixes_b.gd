@@ -1,6 +1,11 @@
 extends SceneTree
 ## Dedicated Headless Verification Suite — Live Playtest Visual & UX Polish Fixes (Batch B).
 ##
+## ARCH counts the mesh surfaces that are drawn above ground, 120 at most. Until 30 December it said 133 on the owner's build
+## of 25 December: 37 of them were the barrow's wall pieces, whose holder the game hides while nobody is below
+## (ValleyWorld._draw_levels), and the count asked each piece for its own flag alone. ARCH-P: with that holder wrongly left
+## visible the same count is over the limit.
+##
 ## Run TWICE headless and assert 0 failures, 0 leaked orphans, and bit-identical SHA-256 digest:
 ##   Godot_v4.8-beta5_win64_console.exe --headless --path game --script res://tests/test_live_play_fixes_b.gd
 
@@ -421,6 +426,25 @@ func _test_atmosphere_rig_fog_and_sun() -> void:
 # 7. Enriched Half-Timber Belorgard Architecture, Grounding & Draw-Call Budget
 # ------------------------------------------------------------------------------
 
+## [the surfaces of all meshes under `at` that are drawn, the MultiMeshes with something in them].
+static func _surfaces_drawn(at: Node) -> Array[int]:
+	var out: Array[int] = [0, 0]
+	var stack: Array[Node] = [at]
+	while not stack.is_empty():
+		var cur := stack.pop_back() as Node
+		if cur is MeshInstance3D:
+			var mi := cur as MeshInstance3D
+			if mi.is_visible_in_tree() and mi.mesh != null:
+				out[0] += mi.mesh.get_surface_count()
+		elif cur is MultiMeshInstance3D:
+			var mmi := cur as MultiMeshInstance3D
+			if mmi.is_visible_in_tree() and mmi.multimesh != null and mmi.multimesh.mesh != null and mmi.multimesh.instance_count > 0:
+				out[1] += 1
+		for ch in cur.get_children():
+			stack.append(ch)
+	return out
+
+
 func _test_valley_architecture_and_draw_calls() -> void:
 	print("\n-- 7. Enriched Belorgard Half-Timber Architecture, Voxel Scene Budget & 0 Floating --")
 	var sess := ValleySession.new()
@@ -450,22 +474,9 @@ func _test_valley_architecture_and_draw_calls() -> void:
 	# The world track (6eb8c239) replaced the batched half-timber kit (ValleyArch_dark_beam / _dressed_ashlar /
 	# ValleyEmissive_window_glow) with voxel craft: one craft chunk per 64 m and one for the town. Hold the same
 	# scene budget test_overhaul_p4_valley_world P4-06 holds (mesh surfaces vs MultiMesh nodes), not the old 180 total.
-	var mesh_surfaces := 0
-	var multimeshes := 0
-	var stack: Array[Node] = [vw]
-	while not stack.is_empty():
-		var cur := stack.pop_back() as Node
-		if cur is MeshInstance3D:
-			var mi := cur as MeshInstance3D
-			if mi.visible and mi.mesh != null:
-				mesh_surfaces += mi.mesh.get_surface_count()
-		elif cur is MultiMeshInstance3D:
-			var mmi := cur as MultiMeshInstance3D
-			if mmi.visible and mmi.multimesh != null and mmi.multimesh.mesh != null and mmi.multimesh.instance_count > 0:
-				multimeshes += 1
-		for ch in cur.get_children():
-			stack.append(ch)
-
+	var drawn := _surfaces_drawn(vw)
+	var mesh_surfaces: int = drawn[0]
+	var multimeshes: int = drawn[1]
 	var ok_arch := (
 		mesh_surfaces <= 120
 		and multimeshes <= 560
@@ -477,6 +488,13 @@ func _test_valley_architecture_and_draw_calls() -> void:
 			dc, mesh_surfaces, multimeshes, bldgs.size(), floating
 		],
 		"ms=%d|mm=%d|b=%d|f=%d" % [mesh_surfaces, multimeshes, bldgs.size(), floating])
+	var walls := vw.get_node_or_null(^"ValleySmallDungeon/DungeonVisuals") as Node3D
+	var over := 0
+	if walls != null:
+		vw.set_process(false)                      # (it would hide them again)
+		walls.visible = true
+		over = _surfaces_drawn(vw)[0]
+	_ok("ARCH-P", over > 120, "PLANTED FAULT: the barrow's walls left visible above ground are over the limit (mesh_surfaces=%d)" % over, "p=%d" % over)
 
 	vw.queue_free()
 	await _settle(4)

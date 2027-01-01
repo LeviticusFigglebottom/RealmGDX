@@ -24,6 +24,7 @@ var _asked: Dictionary = {}        # id -> true: requested and not yet taken (ma
 var _task := -1
 var _budget := BUILDS_PER_FRAME
 var _closed := false
+static var primed := false          # the tables of people and gear are filled: from now on a worker only reads them
 
 
 func _init(p_threaded := true, culture: StringName = &"hearthfolk") -> void:
@@ -36,6 +37,7 @@ func _init(p_threaded := true, culture: StringName = &"hearthfolk") -> void:
 	GearLayers.register_groups(VillagerPalette.shared(), GearLayers.NPC_GROUPS)
 	RigBake.material()
 	FigureOps.bone_index(&"hips")
+	primed = true
 
 
 ## Call once at the top of each AI tick: resets the per-frame build budget and keeps the worker fed.
@@ -110,6 +112,16 @@ func forget(id: Variant) -> void:
 		if (_queue[i] as Array)[0] == id:
 			_queue.remove_at(i)
 	_mutex.unlock()
+
+
+## Is what was asked for under `id` described?
+func has_desc(id: Variant) -> bool:
+	_mutex.lock()
+	var there := _ready.has(id)
+	_mutex.unlock()
+	if not there and _asked.has(id):
+		_pump()
+	return there
 
 
 func pending() -> int:

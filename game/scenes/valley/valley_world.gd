@@ -50,6 +50,7 @@ const DUNGEON_PORTAL_VOX := Vector3i(600, GROUND_Y + 1, 664)
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _FallNetT := preload("res://actors/player/fall_net.gd")
+const FlagonUpper := preload("res://world/grammar/flagon_upper.gd")
 const _WaterStyleT := preload("res://rendering/water_style.gd")
 const _LandscapeBuilderT := preload("res://scenes/valley/valley_landscape_builder.gd")
 const _PropMatsT := preload("res://world/foliage/organic_prop_materials.gd")
@@ -353,11 +354,15 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
 		var settle_in := SettlementPlanner.journey_inputs(session, rplan, RegionLay.key_of(world_seed_val, settlement_id))
-		if session != null:
-			settle_in["country_rev"] = session.country_rev
 		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
 		if session != null:
 			SitePlansAhead.start(rplan, preload("res://core/journey_knobs.gd").overrides_of(session))
+		if session != null:
+			settle_in["country_rev"] = session.country_rev
+			var kept := RegionLay.register(session)
+			var said := kept.said(RegionLay.key_of(world_seed_val, settlement_id), "places") if kept != null else ""
+			if said != "":
+				settle_in["places"] = RegionLay.rows_of(said)
 		region.prepare(landscape, world_seed_val, rplan, settle_in)
 		world_bounds = region.bounds()
 	# Every player's camera sees to the end of the far ring with the region on (the sky's green ground showed past
@@ -366,6 +371,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	if region != null:
 		_adopt_plan_roster()             # PLACES.md: the session's hamlets are the plan's settlements, by plan id
 	hamlet_places = _region_hamlet_places(opts) if region != null else ([] as Array[Dictionary])
+	if region != null and session != null and hamlet_idx == 0:
+		ValleyPlaces.grow_country(landscape, region, hamlet_places, session, self, world_seed_val, settlement_id)
 	SettlementReasons.bind(session, self if region != null else null)   # cloud F: work points into this country (region on only)
 
 	_stage("prepare_field")
@@ -427,6 +434,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		overworld.built_ground = built
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": ground_seed, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
+		overworld.built_waters.session_fn = get.bind(&"session")
 		if region != null:
 			region.focus_fn = _region_focus_points
 			region.priority_fn = held_points
@@ -898,6 +906,11 @@ func is_walkable(pos: Vector3) -> bool:
 	return hr.y - hr.x <= 1.0
 
 
+## Rock that stands over the ground there (RegionPager.rock_at): no body moved without physics goes in.
+func rock_at(x: float, z: float) -> bool:
+	return region != null and region.rock_at(x, z)
+
+
 func get_landmarks() -> Dictionary:
 	return landscape.landmarks.duplicate(true) if landscape != null else {}
 
@@ -921,6 +934,8 @@ func get_district_at(pos: Vector3, prev: String = "") -> String:
 				for r: Variant in roster:
 					if nm == "" and sid != 0 and r is Dictionary and int((r as Dictionary).get("settlement_id", 0)) == sid:
 						nm = String((r as Dictionary).get("name", ""))
+				if h.has("of"):                          # an outlying hamlet of a village: "Draunbrook Mill"
+					nm = String(SettlementPlanner.record_at(region.design.settlement_recs, RegionPlaces.hamlet_pos(h)).get("name", nm))
 				hs.append({"pos": RegionPlaces.hamlet_pos(h), "radius_m": float(h.get("radius_m", 0.0)), "name": nm})
 			_region_names = RegionNames.new()
 			_region_names.setup(region.design, region.seed_val, hs)
@@ -1808,7 +1823,9 @@ func restore_place(d: Dictionary, host_hamlet_idx: int) -> Dictionary:
 			return {"ok": false, "pos": pos, "in_dungeon": true, "why": "no dungeon stands in this world"}
 		if dungeon_slot_at(pos) != 0 and ensure_dungeon(dungeon_slot_at(pos)) == null:      # ENTRANCES.md: a roster dungeon
 			return {"ok": false, "pos": pos, "in_dungeon": true, "why": "no dungeon stands in that slot of this world"}
-		if not dungeon_stand_ok(pos):             # saved where the level had floor before it changed its shape
+		var save: SiteDungeonSave = ValleySiteDungeons.save_of(session)
+		var other: bool = save != null and site_dungeons != null and save.moved.has(String(site_dungeons.site_for_slot(dungeon_slot_at(pos)).get("site_id", "")))
+		if other or not dungeon_stand_ok(pos):    # saved where the level had floor before it changed its shape, or in another level (a mod's)
 			return {"ok": true, "pos": dungeon_entry(dungeon_slot_at(pos)).origin, "in_dungeon": true, "why": "the level has changed there: at its entrance"}
 		return {"ok": true, "pos": pos, "in_dungeon": true, "why": ""}
 	if region == null:
@@ -2054,7 +2071,12 @@ func natural_water_y(w_pos: Vector3) -> float:
 	if not w_pos.is_finite():
 		return -INF
 	var wx := w_pos.x
-	if wx >= DUNGEON_WORLD_OFFSET.x - DUNGEON_SLOT_M * 0.5:
+	var below := wx >= DUNGEON_WORLD_OFFSET.x - DUNGEON_SLOT_M * 0.5
+	if overworld != null and overworld.built_waters != null and not below:
+		var basin := overworld.built_waters.level_at(w_pos)
+		if basin > -INF:
+			return basin
+	if below:
 		var dslot := dungeon_slot_at(w_pos)
 		if site_dungeons != null and site_dungeons.has_site(dslot):
 			var swf: Variant = site_dungeons.state(dslot).get("water_field", null)   # a site level's own pools
@@ -2530,6 +2552,10 @@ func settled_at_barrow(pos: Vector3) -> Vector3:
 ## and he would be in the earth or hang in the air. Then the nearest place to stand, two metres off at most. A swimmer swims on.
 ## Only for a save from an older ground (ValleySession.GROUND_REV).
 func settled(pos: Vector3) -> Vector3:
+	if session != null and session.loft_gone and pos.is_finite():
+		var down := _from_the_loft(pos)
+		if down != pos:
+			return down
 	if region != null and pos.is_finite() and not in_dungeon(pos) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z)):
 		return _settled_in_country(pos)
 	if not from_older_ground() or landscape == null or in_dungeon(pos):
@@ -2559,6 +2585,22 @@ const COUNTRY_LOOK_M := 24.0              # so far round a place in the country 
 ## `settled` for the open country, whose shape has a number of its own (RegionDesign.VERSION, ValleySession.saved_country_shape). Where the
 ## ground is no longer what it was, he is stood on it as it is now: never in the earth, in the air, in deep water or in a hollow
 ## his horse has no way out of. A swimmer swims on.
+## A place in the loft the hall had before its upper floor, on the landing there is now; any other place as it is.
+func _from_the_loft(pos: Vector3) -> Vector3:
+	if landscape == null or landscape.site_plan == null:
+		return pos
+	for st: Dictionary in landscape.site_plan.sites:
+		if String(st["type"]) != "tavern_hall":  # theme-lint: ok (a key: the kind of building or piece)
+			continue
+		var at: Vector2 = st["pos"]
+		var y := float(st["y"]) if st.has("y") else landscape.voxel_field.height_at(at.x, at.y)
+		var xf := Transform3D(Basis(Vector3.UP, float(int(st["rot"])) * PI * 0.5), Vector3(at.x, y, at.y))
+		var here := xf.affine_inverse() * pos
+		var there := FlagonUpper.on_the_landing(here)
+		return pos if there == here else xf * there
+	return pos
+
+
 func _settled_in_country(pos: Vector3) -> Vector3:
 	var d: RegionDesign = region.design
 	if session == null or not d.moved_since(pos.x, pos.z, session.saved_country_shape):
@@ -2774,6 +2816,7 @@ func _build_environment() -> void:
 	sun.light_color = Color(1.0, 0.92, 0.78)
 	sun.light_energy = 1.48
 	sun.shadow_enabled = true
+	sun.add_to_group(FigureModel.SUNS)
 	sun.directional_shadow_max_distance = 160.0
 	sun.shadow_bias = 0.04
 	_env_root.add_child(sun)

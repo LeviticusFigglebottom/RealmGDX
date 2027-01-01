@@ -47,6 +47,13 @@ static func register(session: Object) -> RumourBook:
 	return cur
 
 
+## Before a save is read: one from before the rumours were kept must not take over what was heard in the journey left behind.
+static func begin_load(session: Object) -> void:
+	var book := register(session)
+	if book != null:
+		book._slots = {}
+
+
 func slot(s: int) -> Dictionary:
 	if not _slots.has(s):
 		_slots[s] = blank()

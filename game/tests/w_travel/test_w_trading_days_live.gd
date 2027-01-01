@@ -8,7 +8,7 @@ extends "res://tests/w_travel/test_w_country_run_live.gd"
 ##   TD2  bed, board and the horse's feed are earned: the ten days end with more than they began
 ##   TD3  and it is no better than a good errand: at most ERRAND_CP clear a day, on the mean
 ##   TD4  he sees more than one place, and carries more than one kind of good
-##   godot --headless --path game --script res://tests/w_travel/test_w_trading_days_live.gd -- [seed=1] [days=10] [shrewd=1]
+##   godot --headless --path game --script res://tests/w_travel/test_w_trading_days_live.gd -- [seed=1] [days=10] [shrewd=1] [preset=free_cities]
 ## `shrewd=1`: a trader who knows every town's prices and fills his purse's worth with whatever pays: the upper bound.
 const TD := preload("res://tests/townlife/town_drive.gd")
 const ERRAND_CP := 75
@@ -19,6 +19,7 @@ var tl: TownLife = null
 var seed_v := 1
 var days := 10
 var shrewd := false
+var preset := ""                # a people's start by its card in New Journey (free_cities ...); "" the first
 var _trace := false
 var _kinds := {}
 var _spent_on_keep := 0
@@ -33,6 +34,7 @@ func _initialize() -> void:
 			"seed": seed_v = int(a.get_slice("=", 1))
 			"days": days = int(a.get_slice("=", 1))
 			"trace": _trace = true
+			"preset": preset = a.get_slice("=", 1)
 			"shrewd": shrewd = a.get_slice("=", 1) == "1"
 	_run.call_deferred()
 
@@ -86,7 +88,9 @@ func _sell_all() -> int:
 		var left: Array = _load.keys().filter(func(g: Variant) -> bool: return int(_load[g]) > 0 and sf.goods_of(slot, g) > 0)
 		if left.is_empty():
 			break
-		await _open_stall(pt)
+		var ids := await _open_stall(pt)
+		if _trace and ids.is_empty():
+			print("    to sell %s at %s %.1f h, %s: '%s' %s shut '%s'" % [str(left), _here_name(), _hour(), pt.get("id", "?"), v.interact_prompt(), str(ids), SettlementServices.of(v).shut_line(pt) if not pt.has("keeper") else ""])
 		for g: StringName in left:
 			while int(_load[g]) > 0 and sf.goods_of(slot, g) > 0:
 				var c0 := _purse()
@@ -253,13 +257,13 @@ func _leg(log: PackedStringArray) -> bool:
 	var pick := {}
 	for i: int in post:
 		var h := float(post[i]["hours"])
-		if _hour() + h > 17.4:
+		if _hour() + h > 17.4 or String(post[i]["said"]).contains(ValleyRoadTravel.word("trip_siege_word").strip_edges()):      # he reads what the post says
 			continue
 		var only := _heard(here, i)
 		var now: Array = _load_of(here, i, coin, [] if shrewd else only) if shrewd or not only.is_empty() else [0, []]
 		var then := 0.0
 		for k in v.session.valley_map.hamlets.size():
-			if k == i or (_hour() + h * 2.0 > 17.4 and k == here):
+			if k == i or String((post.get(k, {}) as Dictionary).get("said", "")).contains(ValleyRoadTravel.word("trip_siege_word").strip_edges()) or (_hour() + h * 2.0 > 17.4 and k == here):
 				continue
 			var only2 := _heard(i, k)
 			if shrewd or not only2.is_empty():
@@ -268,6 +272,8 @@ func _leg(log: PackedStringArray) -> bool:
 		if score > 0.0 and (pick.is_empty() or score > float(pick["score"])):
 			pick = {"score": score, "idx": i, "load": now[1], "name": post[i]["name"]}
 	if pick.is_empty():
+		if _trace:
+			print("    no way from %s at %.1f h: post %s, prompt '%s', held %s, party %s, hp %s" % [_here_name(), _hour(), str(post).left(300), v.interact_prompt(), v.world.is_held(v.player_actor), str(ValleyRoadTravel.of(v).party_of(v.local_slot)).left(200), str(v.session.surfaces.player_state(v.local_slot).get("hp"))])
 		return false
 	var got := PackedStringArray()
 	var from := _here_name()
@@ -318,12 +324,18 @@ func _night() -> int:
 	if b.is_empty():
 		return -1
 	for _try in 3:
-		if _hour() < 20.0 and _hour() > 5.0:
-			ValleyOrientation.pass_minutes(v, posmod(roundi(20.5 * 60.0) - ValleyOrientation.visible_minute(v), 1440))     # he waits for the evening (the wait's own rule)
+		var eve := 20.5 if not bool(tl.rhythm_at(v, sid).get("curfew", false)) else 18.5      # under a curfew the inns bar the door at dusk: he is there before
+		if _hour() < eve - 0.5 and _hour() > 5.0:
+			ValleyOrientation.pass_minutes(v, posmod(roundi(eve * 60.0) - ValleyOrientation.visible_minute(v), 1440))     # he waits for the evening (the wait's own rule)
 			await _frames(20)
 		await D.go_to(b)
 		await D.press(&"interact")
 		await D.frames(3)
+		if not tl.card_open() and "sleep" in _card_ids(v):      # the inn's other key, a step aside: its own card for the night
+			_click(v, "sleep")
+			await D.frames(20)
+			if TownLife.today(v) != day:
+				return p0 - _purse()
 		if tl.card_open():
 			break
 		await D.press(&"ui_cancel")
@@ -331,12 +343,16 @@ func _night() -> int:
 	if not tl.card_open():
 		print("    no card at %s: '%s'" % [b.get("name", "?"), v.interact_prompt()])
 		return -1
+	if _trace:
+		print("    card of %s (%s) at %.1f h, shut: '%s': %s" % [b["name"], b.get("kind", "?"), _hour(), tl.shut_why(v, b), str(D.card_ids())])
 	await D.click("buy")                             # the cheapest supper, then the cheapest bed
 	var food := _least(b, "eat")
 	if food[0] != "":
 		await D.click(food[0])
 	await D.click("back")
 	await D.click("beds")
+	if _trace:
+		print("    its beds: %s" % str(D.card_ids()))
 	var bed := _least(b, "sleep")
 	if _trace:
 		print("    %s: supper %s %d, bed %s %d" % [b["name"], food[0], food[1], bed[0], bed[1]])
@@ -358,8 +374,8 @@ func _night() -> int:
 
 
 func _run() -> void:
-	D = TD.new(self, "w_trading_%d" % seed_v)
-	var j: Dictionary = await D.boot("", seed_v)
+	D = TD.new(self, "w_trading_%s%d" % [preset, seed_v])
+	var j: Dictionary = await D.boot("", seed_v, {"preset": preset} if preset != "" else {})
 	v = D.v
 	if not bool(j.get("ok", false)) or v.world.region == null:
 		_gate("TD0", false, "New Journey lays the near country", str(j))
@@ -381,6 +397,13 @@ func _run() -> void:
 	var beds := 0
 	var places := {}
 	print("SEED %d | purse %d | %s" % [seed_v, began, ", ".join(v.session.valley_map.hamlets.map(func(h: Dictionary) -> String: return String(h["name"])))])
+	if _trace:
+		var sc := (v.session_config as Dictionary).duplicate()
+		sc.erase("chronicle")
+		print("CONFIG ", str(sc).left(3000))
+		print("START preset %s year %s home %d rules %s" % [v.session.preset_name, v.session.chronicle.call(&"get_date"), v.session.active_settlement_id, str(v.session.own_rules)])
+		for sid: int in [v.session.active_settlement_id] + v.session.place_lands.keys():
+			print("    ", v.session.settlement_name(sid), " ", " ".join((v.session.price_board(sid)["goods"] as Array).map(func(g: Dictionary) -> String: return "%s %.2f" % [String(g["theme_id"]).left(4), g["index_ratio"]])))
 	for d in days:
 		var p0 := _purse()
 		var log := PackedStringArray()

@@ -1356,8 +1356,7 @@ func dress_hud(p_origin_culture: String, p_settlement_culture: String, p_dark_pl
 		_season_hud_culture_override = ""
 		var csh_cult := p_settlement_culture if p_settlement_culture.strip_edges() != "" else p_origin_culture
 		var csh_skin := "dark" if p_dark_place else (csh_cult if csh_cult.strip_edges() != "" else "hearthfolk")
-		calendar_season_hud.set_culture(csh_cult if csh_cult.strip_edges() != "" else "hearthfolk", false)
-		calendar_season_hud.apply_skin(csh_skin, clampf(text_scale * 0.85, 0.85, 1.45), clampf(calendar_season_hud.ui_scale, 0.75, 1.5), int(_effective_viewport_size().y), rot_eff)
+		calendar_season_hud.dress(csh_cult if csh_cult.strip_edges() != "" else "hearthfolk", csh_skin, clampf(text_scale * 0.85, 0.85, 1.45), int(_effective_viewport_size().y), rot_eff)
 	if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
 		perf_telemetry_hud.set_text_scale(clampf(text_scale * 0.88, 0.75, 1.35), int(_effective_viewport_size().y))
 	_layout_hud()

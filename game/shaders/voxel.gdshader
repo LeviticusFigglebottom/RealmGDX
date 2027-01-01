@@ -12,6 +12,10 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/include/clouds.gdshaderinc"
 #include "res://shaders/include/corner_shade.gdshaderinc"
 #include "res://shaders/include/region_look.gdshaderinc"
+#include "res://shaders/include/built_water.gdshaderinc"
+
+global uniform vec3 sky_zenith;
+global uniform vec3 sky_horizon;
 
 uniform float sway_scale = 1.0;
 uniform float sway_hang_root = 0.95; // VoxelPalette sway of hanging strands (their roots carry this weight)
@@ -21,12 +25,15 @@ uniform float translucency = 1.0;    // light passing through leaves toward the 
 uniform float albedo_gain = 1.0;     // overworld: the valley rig lights far harder than the hamlet set, so its voxels sit darker
 uniform bool snowy = false;          // a land with snow is laid (RegionBiomeLook.dress_plants): it lies on roofs, walls and sills as on the ground
 uniform vec4 leaf_hue = vec4(1.0, 1.0, 1.0, 0.0);      // another land's leaves: a hue, and how far they go to it (RegionBiomeLook.dress_plants)
+uniform vec3 room_day = vec3(0.0);   // what a worked room's own walls and boards give back of the day (RoomDaylight.fill); 0 at night
 uniform float conditions = 1.0;      // 0 = off: ignore the simulated wetness
 uniform sampler3D wetness_grid : filter_linear, repeat_disable;
 uniform vec3 grid_origin;            // world position of the grid's (0,0,0) corner
 uniform vec3 grid_extent = vec3(1.0);// world size of the grid
 
 varying vec3 world_pos;
+varying vec2 on_face;                  // a worked face (FineCraft, UV.x < 0): the place on it, in voxels, along its length and across
+varying flat float worked;
 varying float foliage;                // 1 on swaying voxels (leaves, grass, reeds, flowers)
 varying float openness;               // baked sky openness: outer leaves are open, inner ones enclosed
 varying float kind;                   // surface kind (VoxelPalette.Surface)
@@ -55,7 +62,28 @@ const vec3 WET[13] = vec3[](
 const float HANG = 11.0;     // VoxelPalette.Surface.HANG: strands hanging from a ceiling, tips move
 const float SEEP = 12.0;     // VoxelPalette.Surface.SEEP: a wet streak; a slick of water creeps down it
 
+const float WATER = 14.0;    // VoxelPalette.Surface.WATER: still water in a trough, a tub, a canal; on a standing face it falls
+
 #include "res://shaders/canopy_cut.gdshaderinc"   // CanopyFade: tree crowns between the lens and a fight (off unless a material sets canopy_cut)
+
+float patch_h(vec2 p) {
+	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+// Small patches of tone on a worked face, as on the people's clothes: long narrow ones along the grain of wood, squarish ones on stone and
+// lime. Two sizes, so that some run together. Where a patch is less than a pixel it is its own mean, and nothing shimmers.
+vec3 patches(vec2 p, float k) {
+	bool wood = abs(k - 3.0) < 0.5;
+	bool hard = k > 3.5 && k < 5.5;
+	vec2 cell = wood ? vec2(1.5, 0.5) : (hard ? vec2(1.1, 0.8) : vec2(0.62, 0.55));
+	vec2 q = p / cell;
+	float row = floor(q.y);
+	q.x += patch_h(vec2(row, 3.7)) * 7.0;
+	vec2 big = floor(q * vec2(0.45, 0.34) + vec2(patch_h(vec2(floor(row * 0.34), 9.1)) * 3.0, 0.0));
+	float seen = 1.0 - smoothstep(0.35, 1.0, max(fwidth(p.x) / cell.x, fwidth(p.y) / cell.y));
+	float tone = ((patch_h(vec2(floor(q.x), row)) - 0.5) * 0.30 + (patch_h(big + 31.0) - 0.5) * 0.20) * seen * (hard ? 0.6 : 1.0);
+	return vec3(1.0 + tone) + vec3(0.4, 0.0, -0.5) * tone * tone * 2.0;
+}
 
 void vertex() {
 	canopy_foot_y = canopy_foot(MODEL_MATRIX);
@@ -64,6 +92,8 @@ void vertex() {
 	grime = INSTANCE_CUSTOM.x * (1.0 - smoothstep(0.15, 1.6, VERTEX.y));
 	float sway = UV.x;
 	foliage = sway > 0.0 ? 1.0 : 0.0;
+	worked = sway < 0.0 ? 1.0 : 0.0;
+	on_face = UV2;
 	openness = COLOR.a;
 	corner = COLOR.rgb;
 	kind = UV.y;
@@ -121,6 +151,9 @@ void fragment() {
 		discard;
 	}
 	vec3 alb = corner_shade(COLOR.rgb, corner, 0.45, 2.2) * albedo_gain;
+	if (worked > 0.5) {
+		alb *= patches(on_face, kind);
+	}
 	if (grime > 0.001) {
 		// Broken up by the voxel, in uneven streaks, so it reads as dirt and not as a gradient.
 		vec3 vx = floor(world_pos * 16.0 + 0.01);
@@ -132,7 +165,7 @@ void fragment() {
 	}
 	float rough = 0.92;
 	float spec = 0.25;
-	if (conditions > 0.5) {
+	if (conditions > 0.5 && (worked < 0.5 || openness > 0.5)) {      // no rain comes into a worked room
 		vec3 n_w = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 		vec3 g = (world_pos + n_w * 0.3 - grid_origin) / grid_extent;
 		float w = texture(wetness_grid, g).r;
@@ -175,11 +208,55 @@ void fragment() {
 		rough = mix(0.6, 0.28, slick);
 		spec = mix(0.32, 0.5, slick);
 	}
+	if (abs(kind - WATER) < 0.5) {
+		vec3 n_v = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+		vec3 eye = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
+		float pale = smoothstep(0.30, 0.62, dot(COLOR.rgb, vec3(0.3, 0.59, 0.11)));      // a group's white is its foam
+		vec3 lean = n_v;
+		float froth;
+		if (n_v.y > 0.5) {
+			vec2 q = world_pos.xz;
+			// From afar it is a still, bright sheet: none of its unrest is worked out where it could not be told.
+			float close = 1.0 - smoothstep(22.0, 34.0, length(VERTEX));
+			vec2 tilt = vec2(0.0);
+			if (close > 0.0 && built_water.y < 0.6) {
+				tilt = (bw_unrest(q, 0.020) + bw_touched(q) * 0.30) * close;
+			}
+			lean = normalize(vec3(-tilt.x, 1.0, -tilt.y));
+			// It is as deep as the eye makes it: light and dark drift on a bed a hand under the surface.
+			vec2 bed = q - eye.xz / max(eye.y, 0.25) * 0.11 + tilt * 0.5;
+			alb *= close > 0.0 ? mix(0.80, (0.62 + 0.30 * bw_n(bed * 7.0)) * (1.0 + 0.55 * bw_caustic(bed)), close) : 0.80;
+			froth = pale * smoothstep(0.38, 0.62, bw_n(q * 17.0 + vec2(TIME * 0.9, -TIME * 0.7)) * 0.6 + bw_n(q * 37.0 - TIME * 1.3) * 0.4);
+		} else {
+			// A standing face of it falls: streams that slide down, white threads among them.
+			float across = world_pos.x * n_v.z - world_pos.z * n_v.x;
+			float run = world_pos.y * 2.2 + TIME * 3.4 * (1.0 - step(0.6, built_water.y));
+			float st = bw_n(vec2(across * 13.0, run)) * 0.6 + bw_n(vec2(across * 29.0, run * 2.3)) * 0.4;
+			froth = smoothstep(0.62 - 0.30 * pale, 0.80 - 0.25 * pale, st);
+			alb *= 0.75 + 0.45 * st;
+		}
+		float ndv = clamp(dot(lean, eye), 0.0, 1.0);
+		float fres = 0.02 + 0.98 * pow(1.0 - ndv, 4.5);
+		vec3 rd = reflect(-eye, lean);
+		vec3 sky = mix(sky_horizon, sky_zenith, sqrt(clamp(rd.y, 0.0, 1.0)));
+		float open_sky = smoothstep(0.1, 0.7, COLOR.a);
+		vec2 ice = bw_ice(world_pos.xz + world_pos.y, 0.12, built_water.y) * open_sky;
+		alb = mix(alb, vec3(0.80, 0.88, 0.90) * albedo_gain, froth * 0.85);
+		alb = mix(alb, mix(vec3(0.60, 0.72, 0.79), vec3(0.24, 0.36, 0.42), ice.y * 0.6) * albedo_gain, ice.x * 0.85);
+		EMISSION = sky * fres * 0.42 * open_sky * (1.0 - froth) * (1.0 - 0.8 * ice.x);
+		rough = mix(mix(0.12, 0.8, froth), 0.38, ice.x);
+		spec = mix(0.5, 0.2, froth) * (1.0 - 0.4 * ice.x);
+		NORMAL = normalize((VIEW_MATRIX * vec4(lean, 0.0)).xyz);
+	}
 	ALBEDO = alb;
 	ROUGHNESS = rough;
 	SPECULAR = spec;
 	v_spec = spec;
 	v_rough = rough;
+	if (worked > 0.5 && openness <= 0.5) {
+		float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;      // less from the floor, where the sun's own patches lie
+		EMISSION = alb * room_day * mix(0.55, 1.0, openness * 2.0) * (up > 0.7 ? 0.55 : 1.0);
+	}
 	// Enclosed places (forest floor, under eaves and docks) get less sky fill; sunlight is untouched.
 	AO = mix(1.0, mix(sky_floor, 1.0, smoothstep(0.0, 0.8, COLOR.a)), sky_occlusion);
 	AO_LIGHT_AFFECT = 0.0;
@@ -189,6 +266,9 @@ void light() {
 	float shade = 1.0;
 	if (LIGHT_IS_DIRECTIONAL) {
 		shade = cloud_shadow(world_pos, normalize((INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz));
+		if (worked > 0.5 && openness <= 0.5) {
+			shade *= 1.0 + 1.6 * clamp(room_day.r, 0.0, 1.0);     // an eye used to the room sees the sun on its floor so
+		}
 	}
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
 	if (foliage > 0.5 && translucency > 0.0) {

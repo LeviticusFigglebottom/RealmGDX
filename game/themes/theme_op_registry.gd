@@ -448,7 +448,9 @@ func execute_op(op_id: StringName, ctx: Dictionary) -> Dictionary:
 ##   {"arch": [x0, z0, x1, z1, height, thick], "role": r}      a curved rib between two feet
 ##   {"scatter": [x0, z0, x1, z1, count, size], "role": r}     small pieces lying about, placed by the plan's seed
 ## cone, dome, gable and lean take a second look: "role2" with "panels" (n sectors, or strips n voxels wide on a roof),
-## "band_role" with "band" [y0, y1]; cone and dome a doorway towards +Z: "door" [half width, height].
+## "band_role" with "band" [y0, y1]; cone and dome a doorway towards +Z: "door" [half width, height],
+## and "door_hide", the role of what hangs in it. A doorway lower than a person, or before a room he cannot stand up in, needs one:
+## who pushed in was caught there (test_camp_no_trap).
 ##   {"anchor": [x, y, z], "name": n}                          a named anchor (door, interior, hearth...)
 ## Returns {ok, registered: [op ids], errors: [..]}. A step kind it does not know is an error at registration.
 func register_data_ops(pack_id: String, doc: Dictionary) -> Dictionary:
@@ -532,7 +534,11 @@ static func _run_skin(c: VoxelCanvas, kind: String, a: Array, st: Dictionary, gy
 				for dz in range(-int(ceil(rz)), int(ceil(rz)) + 1):
 					for dx in range(-int(ceil(rx)), int(ceil(rx)) + 1):
 						var d := sqrt(float(dx * dx) / (rx * rx) + float(dz * dz) / (rz * rz))
-						if d > f_out or (d <= f_in and f_in > 0.0) or _in_doorway(st, dx, y, dz):
+						if d > f_out or (d <= f_in and f_in > 0.0):
+							continue
+						if _in_doorway(st, dx, y, dz):
+							if st.has("door_hide"):      # what hangs before the door: seen as a door, and nobody walks in
+								c.set_role(int(a[0]) + dx, gy + y, int(a[1]) + dz, String(st["door_hide"]))
 							continue
 						var sector := int((atan2(float(dz), float(dx)) + PI) / TAU * float(panels))
 						c.set_role(int(a[0]) + dx, gy + y, int(a[1]) + dz, _skin_role(st, y, sector))

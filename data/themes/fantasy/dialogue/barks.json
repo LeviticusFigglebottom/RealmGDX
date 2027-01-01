@@ -1912,7 +1912,7 @@
      "folksy"
     ],
     "when": [
-     "place.weather in [rain, downpour, drizzle, storm]"
+     "place.weather in [rain, downpour, drizzle, storm, sleet]"
     ]
    },
    {
@@ -1921,7 +1921,7 @@
      "curt"
     ],
     "when": [
-     "place.weather in [rain, downpour, drizzle, storm]"
+     "place.weather in [rain, downpour, drizzle, storm, sleet]"
     ]
    },
    {
@@ -1959,9 +1959,9 @@
       {"t": "It'll rain by supper. My thumb says so.", "when": ["place.weather == cloudy"], "tags": ["folksy"]},
       {"t": "No sun, no rain. No use to anyone.", "when": ["place.weather == cloudy"], "tags": ["gloomy"]},
       {"t": "Is that a drop? That was a drop.", "when": ["place.weather == cloudy"], "tags": ["nervous"]},
-      {"t": "Get that sacking over the flour!", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["curt"]},
-      {"t": "Straight down my neck, that one.", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["hot"]},
-      {"t": "Gutter's gone again.", "when": ["place.weather in [rain, downpour, drizzle]"], "tags": ["weary"]},
+      {"t": "Get that sacking over the flour!", "when": ["place.weather in [rain, downpour, drizzle, sleet]"], "tags": ["curt"]},
+      {"t": "Straight down my neck, that one.", "when": ["place.weather in [rain, downpour, drizzle, sleet]"], "tags": ["hot"]},
+      {"t": "Gutter's gone again.", "when": ["place.weather in [rain, downpour, drizzle, sleet]"], "tags": ["weary"]},
       {"t": "Good for the beans. Bad for me.", "when": ["place.weather in [rain, downpour, drizzle]", "place.season in [spring, summer]"], "tags": ["folksy"]},
       {"t": "Bring the beasts in!", "when": ["place.weather == storm"], "tags": ["brave"]},
       {"t": "That was close. That was the hill.", "when": ["place.weather == storm"], "tags": ["nervous"]},

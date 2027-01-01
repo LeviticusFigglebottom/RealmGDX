@@ -430,6 +430,29 @@ static func below_prompt(lv: LivingValley) -> String:
 	return String((WaysDown.job("lamp")["below"] as Dictionary)["prompt"]) if lamp_pos(lv.world).distance_to(lv.player_actor.global_position) <= LAMP_REACH_M else ""
 
 
+static var planted_only_out := false      # tests: as it was, below the mark is the way out whatever he came for
+
+
+## Where job `id` leads him now: to whoever asks or waits, to the door, and in the barrow to the thing he came for. Vector3.INF
+## when it leads nowhere.
+static func goal_of(lv: Node, id: String) -> Vector3:
+	var state := WaysDown.job_state(_session(lv), _slot(lv), id)
+	if state in ["heard", "found"]:
+		return spot(lv, id)
+	if state != "taken":
+		return Vector3.INF
+	var w := lv.get(&"world") as ValleyWorld
+	var hero: Variant = lv.get(&"player_actor")
+	var door := String(WaysDown.job(id)["door"])
+	if not planted_only_out and door_pos(lv, door) == w.barrow_pos and is_instance_valid(hero) and ValleyWorld.dungeon_slot_at((hero as Node3D).global_position) == 0:
+		match String(WaysDown.job(id)["goal"]):
+			"lamp":
+				return lamp_pos(w)
+			"stone":
+				return w.barrow_end.stone_at if w.barrow_end != null else Vector3.INF
+	return door_pos(lv, door)
+
+
 ## True when the key took up the lamp. The stone and the chest stay the barrow's own: that he stood there is remembered.
 static func below_use(lv: LivingValley) -> bool:
 	var s := _session(lv)

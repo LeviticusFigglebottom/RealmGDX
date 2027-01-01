@@ -54,6 +54,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("entering", PlaceTroubles.new())  # cloud Y (G128): what is wrong in a town, found on coming into it (game/world/wild/entering)
 	add_provider("factions", ValleyFactionHall.new())  # the realm's hall: join, rank, council, members' door
 	add_provider("graves", GraveFire.new())  # lane creatures: a dead man asleep in his grave, and a light in the hand (game/world/wilds/grave_fire.gd)
+	add_provider("fireside", ValleyFireside.new())  # who sits by the Flagon's fire because of what the hero did (valley_fireside.gd)
 	add_provider("habits", ValleyHabits.new())  # cloud MQ: quirks seen and heard of an evening (game/world/matters)
 	add_provider("hamlets", ValleyHamlets.new())  # cloud MQ: what is going on in each hamlet of the near country (game/world/hamlets)
 	add_provider("home_visits", HomeVisits.new())  # cloud CT, P50: the ordinary homes, knocked at and walked into (game/world/townlife/home_visits.gd)
@@ -91,6 +92,8 @@ func register_all(_lv: Node) -> void:
 	add_provider("wayside", WaysideLife.new())  # cloud U parts 2/3: life beside the road, animals crossing (game/world/wayside)
 	add_provider("ways_down", ValleyWaysDown.new())  # cloud PR: people who live by the old holes under the hills (game/world/ways_down)
 	add_provider("wild", WildEncounters.new())  # cloud Y part 1: encounters on the road and in the wild
+	add_provider("wilkin", ValleyWilkin.new())  # the first line: Marta's nephew under Hollowbone (valley_wilkin.gd)
+	add_provider("wilkin_wagon", ValleyWagon.new())  # the first line: the Flagon's wagon on the crag and what is written in it (valley_wagon.gd)
 
 
 func add_provider(name: String, p: Object) -> void:
@@ -162,15 +165,23 @@ func candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 					d["provider"] = only
 					out.append(d)
 	else:
-		for i in _cand_list.size():
-			var n := _cand_names[i]
-			for c: Variant in _cand_list[i].call(&"interact_candidates", lv, pos, fwd):
-				if c is Dictionary:
-					var d: Dictionary = c
-					d["kind"] = KIND
-					d["provider"] = n
-					out.append(d)
+		out = candidates_part(lv, pos, fwd, 0, 1)
 	return quiet.filter(out, pos)
+
+
+## Piece `k` of `of_n` of the providers' candidates above ground, not yet filtered (LivingValley.ask_step asks a piece a frame).
+func candidates_part(lv: Node, pos: Vector3, fwd: Vector3, k: int, of_n: int) -> Array:
+	var out: Array = []
+	var n_all := _cand_list.size()
+	for i in range(n_all * k / of_n, n_all * (k + 1) / of_n):
+		var n := _cand_names[i]
+		for c: Variant in _cand_list[i].call(&"interact_candidates", lv, pos, fwd):
+			if c is Dictionary:
+				var d: Dictionary = c
+				d["kind"] = KIND
+				d["provider"] = n
+				out.append(d)
+	return out
 
 
 func prompt(lv: Node, t: Dictionary) -> String:
@@ -203,6 +214,14 @@ func _passing(lv: Node, text: String) -> bool:
 	return _passing_text == text
 
 
+## Behind a card, after hours that passed there: one system a call does what the new hour asks of it all at once. True when one did.
+func settle_hour(lv: Node) -> bool:
+	for p: Object in _tick_list:
+		if p.has_method(&"settle_hour") and bool(p.call(&"settle_hour", lv)):
+			return true
+	return false
+
+
 func tick(lv: Node, dt: float) -> void:
 	var a := lv.get(&"player_actor") as Node3D
 	if a != null and is_instance_valid(a):
@@ -225,7 +244,7 @@ func tick(lv: Node, dt: float) -> void:
 				ms.append_array(wild.place_edges_m(lv, places, pos))
 			quiet.ahead(ms)
 		var hud: Variant = lv.get(&"hud")
-		if hud is ValleyHUD and (hud as ValleyHUD).is_prompt_visible():
+		if hud is ValleyHUD and (hud as ValleyHUD).is_prompt_visible() and not ValleyMounts.is_saddle_words((hud as ValleyHUD).prompt_text()):
 			quiet.heard(_passing(lv, (hud as ValleyHUD).prompt_text()))
 	for p: Object in _tick_list:
 		p.call(&"on_valley_tick", lv, dt)

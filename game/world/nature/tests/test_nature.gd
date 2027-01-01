@@ -50,9 +50,12 @@ func _run() -> void:
 	_shapes()
 	_riders_way()
 	_limbs()
+	_ice()
+	_stalks()
 	_clear_view()
 	_own_lands()
 	_graves()
+	_off_stones()
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
 	vw.build_valley(null, 0, {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false})
@@ -85,6 +88,58 @@ func _shapes() -> void:
 	_ok(bad.is_empty(), "N1 %d set pieces build, the same for a key and different for another, on the ground: %s" % [Pieces.KINDS.size(), bad])
 
 
+## A cattail's head stays on its stalk however hard it blows: every vertex of a head that touches its stalk at rest touches it at three
+## strengths of wind. Reckoned with the sway of nature_tree.gdshader, whose lines are looked for. Planted: heads that do not bend.
+func _stalks() -> void:
+	var code := FileAccess.get_file_as_string("res://shaders/nature_tree.gdshader")
+	_ok(code.contains("float k = UV.x * local * 0.050;") and code.contains("float swing = up * up * 0.0012 * local"), "N10 the shader bends a plant as this row reckons")
+	var fs := FloraSet.new()
+	for kind: String in ["reeds", "reed_clump"]:
+		var a: Array = (fs.fine_levels(kind)[0] as Dictionary)["arrays"]
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+		var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+		var root_at: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+		var heads := PackedInt32Array()
+		var green := PackedInt32Array()
+		for i in v.size():
+			if c[i].r > c[i].g:
+				heads.append(i)
+			elif v[i].y > 0.5:
+				green.append(i)
+		var pairs: Array[Vector2i] = []                  # a head's vertex and the nearest of its own stalk, where they touch
+		for h in heads:
+			var best := -1
+			var near := 0.016
+			for g in green:
+				if root_at[g] == root_at[h] and v[g].distance_to(v[h]) < near:
+					near = v[g].distance_to(v[h])
+					best = g
+			if best >= 0:
+				pairs.append(Vector2i(h, best))
+		for planted: bool in [false, true]:
+			var worst := 0.0
+			for wind: float in [0.8, 1.6, 2.8]:
+				for t in 12:
+					for pr: Vector2i in pairs:
+						var gap := (_blown(v[pr.x], 0.0 if planted else uv[pr.x].x, root_at[pr.x], wind, float(t) * 0.37) - _blown(v[pr.y], uv[pr.y].x, root_at[pr.y], wind, float(t) * 0.37)).length()
+						worst = maxf(worst, gap)
+			var what := "%s: %d places where a head sits on its stalk, at most %.1f cm apart at three strengths of wind" % [kind, pairs.size(), worst * 100.0]
+			_ok(pairs.size() >= 12 and (worst > 0.04 if planted else worst < 0.02), ("N10 planted, heads that do not bend, " if planted else "N10 ") + what)
+
+
+## Where the wind (along x) puts a vertex of a plant that stands at the origin: nature_tree.gdshader's vertex(), at its fullest gust.
+static func _blown(p: Vector3, amount: float, foot: Vector2, wind: float, t: float) -> Vector3:
+	var local := wind * 1.4
+	p.x += p.y * p.y * 0.0012 * local * (0.55 + 0.45 * sin(t * 0.9))
+	if amount > 0.001:
+		var lp := foot.x * 2.3 + foot.y * 1.9
+		var flut := sin(t * 2.4 + lp) * 0.6 + sin(t * 5.3 + lp * 2.1) * 0.4
+		var k := amount * local * 0.050
+		p += Vector3((0.35 + 0.65 * flut) * k, k * 0.55 * sin(t * 3.1 + lp), 0.6 * sin(t * 1.9 + lp * 1.3) * k)
+	return p
+
+
 ## Every side of a limb is there and faces out from its middle, however little it tapers.
 func _limbs() -> void:
 	var worst := 1.0
@@ -98,6 +153,40 @@ func _limbs() -> void:
 			var out := Vector3(m.v[i].x, m.v[i].y, 0.0).normalized()
 			worst = minf(worst, m.n[i].normalized().dot(out))
 	_ok(least == 6 and worst > 0.7, "N11 a limb has all its sides (%d of 6) and each faces outward (worst %.2f), tapered or not" % [least, worst])
+
+
+## N15: a block of ice is closed: its skin's outward normals, each by its area, sum to nothing sideways.
+## `turn` some of them round and it is red. A pressure ridge goes deep enough to stand on a hillside.
+func _ice() -> void:
+	var fs := FloraSet.new()
+	for v: String in ["serac", "serac_low", "serac_tall", "ice_ridge"]:
+		var arr: Array = (fs.fine_levels(v)[0] as Dictionary)["arrays"]
+		var off := _open_by(arr, 0)
+		_ok(off < 0.005, "N15 %s: its normals all look out (%.4f of its skin left over)" % [v, off])
+		_ok(_open_by(arr, 9) > 0.04, "N15 ... one in nine turned round, the check is red (%.4f)" % _open_by(arr, 9))
+		if v == "ice_ridge":
+			var low := 0.0
+			for p: Vector3 in arr[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+				low = minf(low, p.y)
+			_ok(low < -0.75, "N15 the ridge's slabs go %.2f m into the ground" % -low)
+
+
+func _open_by(arr: Array, turn: int) -> float:
+	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var nn: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var kinds: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var left := Vector3.ZERO
+	var skin := 0.0
+	for t in range(0, ii.size(), 3):
+		if kinds[ii[t]].y < 1.5:
+			continue                                          # the drift, an open sheet
+		var area := (vv[ii[t + 1]] - vv[ii[t]]).cross(vv[ii[t + 2]] - vv[ii[t]]).length() * 0.5
+		var n := nn[ii[t]]
+		var k := t / 3
+		left += n * area * (-1.0 if turn > 0 and k % turn == 0 and n.x > 0.0 else 1.0)
+		skin += area
+	return Vector2(left.x, left.z).length() / maxf(skin, 0.001)
 
 
 func _clear_view() -> void:
@@ -366,7 +455,7 @@ func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 	var home_list: Array = []
 	for hx in 6:
 		for hz in 6:
-			home_list.append(["near", Vector2i(int(130.0 / GroundCarpet.CELL) + hx * 3, int(-150.0 / GroundCarpet.CELL) + hz * 3), vw.overworld.field, true])
+			home_list.append(["near", Vector2i(int(130.0 / GroundCarpet.CELL) + hx * 3, int(-150.0 / GroundCarpet.CELL) + hz * 3), vw.overworld.field, true, []])
 	vw.overworld.set_meta(&"grass_to", {Vector3(130.0, -150.0, 12.0): 2.2})
 	cp._grass_to = vw.overworld.get_meta(&"grass_to")
 	var by_worker: Array = []
@@ -377,6 +466,25 @@ func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 	_ok(grown > 4 and by_worker == by_main, "N5b home's grass comes up on a worker as on the main thread (%d of %d cells grown)" % [grown, home_list.size()])
 	_far_flowers(cp, f)
 	cp.free()
+
+
+## N17: nothing grows through the mountain's loose stones, and close about them it does.
+func _off_stones() -> void:
+	var cell := {}
+	for q in 400:
+		GroundCarpet._put(cell, "grass", float(q % 20) * 0.4, 1.0, float(q / 20) * 0.4, 0.0, 1.0, 1.0, Color.WHITE, 0.5)
+	var stones := [Vector3(3.0, 4.0, 1.2), Vector3(6.5, 1.0, 0.5)]
+	var inside := func(plants: Dictionary, k: float) -> int:
+		var n := 0
+		var buf: PackedFloat32Array = plants["grass"]
+		for o in range(0, buf.size(), GroundCarpet.STRIDE):
+			for s: Vector3 in stones:
+				n += int(Vector2(buf[o + 3] - s.x, buf[o + 11] - s.y).length() < s.z * k)
+		return n
+	var got := GroundCarpet.off_stones(cell, stones)
+	_ok(inside.call(got, 0.84) == 0 and inside.call(got, 1.35) > 5, "N17 no blade in a loose stone, %d close about its foot" % inside.call(got, 1.35))
+	_ok(inside.call(GroundCarpet.off_stones(cell, []), 0.84) > 20, "N17 ... and where the stones are not told of the check is red (%d in them)" % inside.call(cell, 0.84))
+	_ok(GroundCarpet.off_stones(cell, []) == cell, "N17 a cell without stones is as it was")
 
 
 ## N11: the flowers in the far ground's tint (BloomMap) lie where the plants themselves would stand: over the open cells of the page the

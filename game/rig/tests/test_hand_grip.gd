@@ -60,6 +60,8 @@ func _run() -> void:
 			_only = a.substr(5)
 		elif a == "models=1":
 			_models = true
+		elif a == "keyed=1":                         # the planted fault: the wrist as the keys have it, the longsword's cut from the left bends it to 118 degrees
+			RigActor.eased = false
 		elif a == "all=1":
 			_all = true
 		elif a.begins_with("table="):

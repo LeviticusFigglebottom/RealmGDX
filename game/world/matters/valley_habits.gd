@@ -55,7 +55,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	var s := lv.get(&"session") as ValleySession
 	var body := lv.get(&"player_actor") as Node3D
 	var h := ai.clock.hour_f() if ai.clock != null else 0.0
-	if planted_silent or s == null or s.deeds == null or s.deeds.store == null or body == null or _gap > 0.0 or not _doing.is_empty() or h < FROM_H or h >= TO_H or bool(lv.get(&"_in_dungeon")):
+	if planted_silent or s == null or s.deeds == null or s.deeds.store == null or body == null or _gap > 0.0 or not _doing.is_empty() or res.hush_s > 0.0 or h < FROM_H or h >= TO_H or bool(lv.get(&"_in_dungeon")):
 		return
 	var day := int(s.deeds.store.tick) / StoryEngine.TICKS_PER_DAY
 	if day != _day:

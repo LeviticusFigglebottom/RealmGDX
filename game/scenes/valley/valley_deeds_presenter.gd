@@ -14,6 +14,7 @@ extends Node
 
 signal deed_done(rec: Dictionary)
 
+const QuestGoal := preload("res://quests/quest_goal.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const OldDeeds := preload("res://people/old_deeds.gd")
 const People := preload("res://people/valley_people.gd")
@@ -34,6 +35,7 @@ const RESIST_GRACE_S := 4.0              # after "Resist" the guard comes at you
 var player_slot := 0
 var valley: Node = null                  # LivingValley (session, hud, ai_director, world, player_actor)
 var _card: InteractionCardPresenter = null
+var planted_floored_arrest := false      # tests only: a guard asks for his fine lying down, as until 29 December
 var _card_kind := ""                     # granary | board | stall | arrest
 var _card_ctx: Dictionary = {}
 var _tick_acc := 0.0
@@ -97,6 +99,11 @@ func observers(by_fire := false, upright := false) -> Array:
 	if life != null:
 		out.append_array(life.towns_of(valley).observers(dl.ensure()))        # in a town of the country: its own people
 	out.append_array(People.observers_woken(dl.ensure(), _residents(), _barking(), WOKEN_M, 2))
+	var tf: TownFighters = valley.call(&"town_fighters") if valley != null and valley.has_method(&"town_fighters") else null
+	if tf != null:                           # who lies on the floor sees, but is not sent for (ValleyLaw._charge_seen)
+		for o: Dictionary in out:
+			if tf.is_floored(String(o.get("key", ""))):
+				o["lies"] = true
 	return ValleyStealth.mark_rows(valley, out, by_fire, upright)
 
 
@@ -182,6 +189,34 @@ func _toast(text: String) -> void:
 		hud.call(&"show_toast", text)
 
 
+## Said if it is still so when its turn comes (ValleyHud.show_toast_while).
+func _toast_while(text: String, still: Callable) -> void:
+	var hud: Variant = valley.get(&"hud") if valley != null else null
+	if hud != null and is_instance_valid(hud) and hud.has_method(&"show_toast_while"):
+		hud.call(&"show_toast_while", text, still)
+	else:
+		_toast(text)
+
+
+## Heard now or not at all (ValleyHud.show_shout).
+func _shout(text: String) -> void:
+	var hud: Variant = valley.get(&"hud") if valley != null else null
+	if hud != null and is_instance_valid(hud) and hud.has_method(&"show_shout"):
+		hud.call(&"show_shout", text)
+	else:
+		_toast(text)
+
+
+## Whether what was told of the deed `rec` is so yet: who cried out has not died since, nor the guard who was to come.
+func _still_so(rec: Dictionary) -> bool:
+	var st: Object = _deeds().store
+	var hue := String(rec.get("hue_and_cry", ""))
+	var whom: Array = [int(st.person_by_key(StringName(hue)))] if hue != "" else []
+	if String(rec.get("kind", "")) != "Kill":
+		whom.append(int(rec.get("victim", 0)))
+	return whom.all(func(id: int) -> bool: return not st.persons.has(id) or (int(st.persons[id].flags) & PeopleEnums.P_ALIVE) != 0)
+
+
 func _orchestrator() -> Object:
 	var o: Variant = valley.get(&"hud_orchestrator") if valley != null else null
 	return o if o != null and is_instance_valid(o) else null
@@ -242,9 +277,22 @@ func try_interact(pos: Vector3) -> bool:
 		open_stall(keeper)
 		return true
 	if shut_stall_near(pos) >= 0:
-		_toast(closed_stall_line())
+		keeper = keeper_behind(shut_stall_near(pos))
+		if keeper != 0:
+			open_stall(keeper)
+		else:
+			_toast(closed_stall_line())
 		return true
 	return false
+
+
+## Who stands behind the counter of stall `i`, 0 for nobody: from a step before it they are out of KEEPER_REACH_M of him, and he was
+## told that nobody has traded here for years (S32).
+func keeper_behind(i: int) -> int:
+	return 0 if planted_deaf_counter or ValleySiegeLook.stalls_shut(_session()) else _stall_keeper_near(stall_front_at(i, _player_pos().y))
+
+
+static var planted_deaf_counter := false         # tests: as it was
 
 
 ## The market stall (its index in the market's stall anchors) whose front `pos` stands at, -1 when none. Asked only
@@ -272,8 +320,8 @@ func stall_front_at(i: int, y: float) -> Vector3:
 	return Vector3(f.x, y, f.y)
 
 
-## What a shut stall says, by the hour: its keeper sleeps at night, drinks at the Flagon in the evening, opens at half
-## past seven, and is about the square at midday.
+## What a shut stall says, by the hour: its keeper sleeps at night, drinks at the Flagon in the evening, opens
+## at eight, and is about the square at midday.
 func closed_stall_line() -> String:
 	if ValleySiegeLook.stalls_shut(_session()):
 		return ValleySiegeLook.word("stall_shut")       # lane N item 26: packed away for the siege
@@ -308,7 +356,7 @@ static func stall_line_at(minute: int) -> String:
 	var h := posmod(minute, 1440) / 60.0
 	if h >= 22.0 or h < 6.0:
 		return ScreenWords.w("valley.deeds_presenter.the_stall_is_shuttered_and_its")
-	if h < 7.5:
+	if h < 8.0:                               # they set out at half past seven, and have the square to cross
 		return ScreenWords.w("valley.deeds_presenter.the_stall_is_still_shuttered")
 	if h >= 18.0:
 		return ScreenWords.w("valley.deeds_presenter.the_stall_is_shut_for_the_day")
@@ -386,10 +434,11 @@ func open_board() -> Dictionary:
 	var s := _session()
 	var bd := _board()
 	var rows: Array = bd.notices(player_slot)
-	ValleyPleas.saw(s, player_slot, rows.slice(0, 5))    # cloud MQ: what he read here and leaves, somebody tells him the end of
+	var shown: Array = bd.on_card(player_slot, rows)
+	ValleyPleas.saw(s, player_slot, shown)    # cloud MQ: what he read here and leaves, somebody tells him the end of
 	var choices: Array = []
 	var facts: Array = []
-	for n: Dictionary in rows.slice(0, 5):
+	for n: Dictionary in shown:
 		var clock := String(n.clock)
 		if clock != "":
 			clock = clock.left(1).to_upper() + clock.substr(1) + ". "      # under the button with the offer: the button is the work's name
@@ -471,6 +520,11 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		if spoken_for(gn):
 			choices[-1]["enabled"] = false
 			choices[-1]["hint"] = HungryNight._w("spoken_for")
+	for c: Dictionary in choices:                         # cloud MQ (S32): how much of it he was asked for, and has
+		var of_ := "grain" if String(c["id"]) == "buy_grain" else String(c["id"]).trim_prefix("buy:")
+		var asked: int = _board().errand_book().asked_of(player_slot, of_)
+		if asked > 0:
+			c["hint"] = String(c["hint"]) + " " + ScreenWords.w("valley.deeds_presenter.asked_for", {"n": sf.goods_of(player_slot, StringName(of_)), "m": asked})
 	var keys := ValleySurfaces.BASE_PRICES.keys()
 	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	var sells := 0
@@ -557,7 +611,7 @@ func _relief_said(keeper: int) -> String:
 ## The keeper on the dear ware of the stall's own line that lacks something to be made of ("" when none does).
 func _want_said(keeper: int, line: Array) -> String:
 	var s := _session()
-	var goods: Array = (s.chronicle.call(&"prices", s.active_settlement_id) as Dictionary).get("goods", [])
+	var goods: Array = s.price_board(s.active_settlement_id).get("goods", [])      # as dear as his own board says
 	for g: String in line:
 		var want := ValleyEconomyNews.want_behind(goods, g)
 		if want != "" and want != g:
@@ -578,15 +632,40 @@ func stall_goods(keeper: int) -> Array:
 	if lines.is_empty():
 		return ["grain"]
 	var i := shut_stall_near(_player_pos())
-	if i < 0:
-		i = posmod(keeper, lines.size())
+	return goods_at(i if i >= 0 else posmod(keeper, lines.size()))
+
+
+## The goods sold at stall `i` while somebody keeps it.
+func goods_at(i: int) -> Array:
+	var lines: Array = stall_cfg().get("lines", [])
+	if lines.is_empty():
+		return ["grain"]
 	var deals: Array = (lines[i % lines.size()] as Array).duplicate()
 	deals.append_array(minded_goods(i, _kept_stalls(), lines) if not _levied_keepers().is_empty() else [])
+	deals.append_array(_asked_for(i, lines))
 	var out: Array = ["grain"]
 	for g: Variant in deals:
 		if ValleySurfaces.BASE_PRICES.has(StringName(str(g))) and not (String(g) in out):
 			out.append(String(g))
 	return out
+
+
+## Cloud MQ (S32): what an errand in his hand wants can be bought whenever anybody keeps a stall: when none of the kept ones deals in
+## it, the first of them has some behind the counter. (A keeper's stall changes by the day, and at noon there is often only one.)
+func _asked_for(i: int, lines: Array) -> Array:
+	var kept: Array = QuestGoal.kept_stalls(valley)
+	var ql: Variant = _session().get(&"quest_log")
+	if planted_no_errand_goods or kept.is_empty() or int(kept[0]) != i or not (ql is PlayerQuestLog):
+		return []
+	var out: Array = []
+	for e: Dictionary in (ql as PlayerQuestLog).get_entries(player_slot, "active"):
+		var good: String = _board().errand_book().still_wanted(player_slot, String(e.get("quest_id", "")))
+		if good != "" and not kept.any(func(k: int) -> bool: return (lines[k % lines.size()] as Array).has(good)):
+			out.append(good)
+	return out
+
+
+static var planted_no_errand_goods := false      # tests: as it was
 
 
 ## Cloud CT: while keepers march with the levy, the stalls still kept sell the goods of those that stand empty, shared out
@@ -658,12 +737,14 @@ static func _arrest_row(id: String, label: String, r: Dictionary) -> Dictionary:
 	var purse := int(r.get("purse", 0))
 	match id:
 		"arrest:pay":
+			if bool(r.get("life", false)):
+				return {"id": id, "text": label, "enabled": false, "hint": ScreenWords.w("valley.deeds_presenter.a_life_is_not_paid_for")}
 			if bool(r.get("affordable", true)):
 				return {"id": id, "text": label, "enabled": true, "hint": ScreenWords.w("valley.deeds_presenter.the_watch_takes_from_your_purse", {"money": VoiceWords.money(fine)})}
 			return {"id": id, "text": label, "enabled": false,
 				"hint": ScreenWords.w("valley.deeds_presenter.your_purse_holds_short_of_the", {"money": VoiceWords.money(purse), "fine": int(fine - purse)})}
 		"arrest:jail":
-			return {"id": id, "text": label, "enabled": true, "hint": ScreenWords.w("valley.deeds_presenter.a_night_in_the_cells_and_the")}
+			return {"id": id, "text": label, "enabled": true, "hint": ScreenWords.w("valley.deeds_presenter.before_the_court" if bool(r.get("life", false)) else "valley.deeds_presenter.a_night_in_the_cells_and_the")}
 		_:
 			return {"id": id, "text": label, "enabled": true, "harm": true, "hint": ScreenWords.w("valley.deeds_presenter.steel_against_the_watch_the")}
 
@@ -693,6 +774,8 @@ func _on_choice(id: String) -> void:
 				RealmLawLife.open_page(valley)
 			elif id.begins_with("accept:"):
 				var res: Dictionary = _board().accept(player_slot, id.trim_prefix("accept:"))
+				if String(res.get("source", "")) == "story" and bool(res.get("ok", false)):
+					(ValleyLife.of(valley).provider("stories") as ValleyStories).sync(valley)      # in his journal now, as he is told, not at the stories' next look
 				_toast(ScreenWords.w("valley.deeds_presenter.the_notice_is_yours_it_is") if bool(res.get("ok", false)) else ScreenWords.w("valley.deeds_presenter.you_cannot_take_that_one"))
 				open_board()
 			elif id.begins_with("turn_in:"):
@@ -962,11 +1045,12 @@ func _done(rec: Dictionary, quiet := false) -> void:
 		_toast(why.left(1).to_upper() + why.substr(1) + ".")
 		return
 	var w: Array = rec.get("witnesses", [])
-	var stand := where_you_stand(rec)
+	# B5: a theme's own town without a watch answers a wrong in its own way (ThemeLife.wrong)
+	var stand := where_you_stand(rec) if ThemeTown.offers("card:arrest") else ThemeLife.wrong(_session(), player_slot, rec, _deeds().store)
 	if quiet:
 		pass
 	elif stand != "":
-		_toast(stand)
+		_toast_while(stand, _still_so.bind(rec))
 	elif not w.is_empty():
 		_toast(ScreenWords.w("valley.deeds_presenter.saw_you", {"deeds": _deeds().store.first_name(int(w[0]))}) + (ScreenWords.w("valley.deeds_presenter.so_did", {"count": VoiceWords.count(w.size() - 1, "other")}) if w.size() > 1 else ""))
 	var world: Variant = valley.get(&"world")
@@ -1029,6 +1113,10 @@ func _cry_words(rec: Dictionary) -> String:
 	var st: Object = _deeds().store
 	var guard := String(rec.get("hue_and_cry", ""))
 	var gid := int(st.person_by_key(StringName(guard))) if guard != "" else 0
+	if gid != 0 and gid == int(rec.get("victim", 0)):
+		return ""                            # it was done to him: he needs no cry
+	if gid != 0 and gid in (rec.get("witnesses", []) as Array):
+		return ScreenWords.w("valley.deeds_presenter.of_the_watch_saw_it", {"st": st.first_name(gid)})
 	if gid != 0:
 		return ScreenWords.w("valley.deeds_presenter.the_cry_reaches_of_the_watch", {"st": st.display_name(gid)})
 	return ScreenWords.w("valley.deeds_presenter.no_guard_was_near_enough_to")
@@ -1063,8 +1151,7 @@ func _after_chronicle_deed(ck: String) -> void:
 			ab.call(&"on_fire_event", &"ignite", g, player_slot)
 	if s != null and valley.has_method(&"_poll_active_notice_bar"):
 		valley.call(&"_poll_active_notice_bar", int(s.chronicle.call(&"get_tick")) * 1000)
-	if valley.has_method(&"_refresh_orchestrator_context"):
-		valley.call(&"_refresh_orchestrator_context")
+	_pages_due = true      # the pages and the HUD take the news on a tick to come, as after midnight: 0.15 s of it lay on the last blow of a fight
 	if s != null and valley.has_method(&"request_valley_autosave"):
 		valley.call(&"request_valley_autosave", AutosaveManager.TRIGGER_DEED_MAJOR, ScreenWords.w("valley.deeds_presenter.deed", {"ck": ck, "s": s.settlement_name()}), false)
 
@@ -1192,6 +1279,24 @@ var shouts_dropped := 0
 var planted_hear_all := false
 
 
+## In a fight a notice waits its turn, and he who cried it may be dead by then: Orin called for the guards thirteen seconds after he
+## fell (QA AUDIT_13, H1). What still waits of a dead man's cries is not said; what stands on the screen he did cry alive.
+## Returns the cries of the living, the newest few.
+const CRIES_KEPT := 8
+var _cries: Array = []                       # [who cried it, the line as it was given to the HUD]
+static var planted_dead_wait := false        # tests only: it is said all the same, as it was
+
+
+static func hush_the_dead(cries: Array, persons: Dictionary, hud: Object) -> Array:
+	var left: Array = []
+	for c: Array in cries.slice(-CRIES_KEPT):
+		if planted_dead_wait or (int((persons.get(int(c[0]), {}) as Dictionary).get("flags", PeopleEnums.P_ALIVE)) & PeopleEnums.P_ALIVE) != 0:
+			left.append(c)
+		elif hud != null and is_instance_valid(hud) and hud.has_method(&"drop_toast"):
+			hud.call(&"drop_toast", String(c[1]), true)
+	return left
+
+
 func crime_shout_heard(l: Dictionary, speakers: Dictionary, pos: Vector3) -> bool:
 	var dl := _deeds()
 	var hear := float(dl.barks.get(&"hearing")) if dl != null and dl.barks != null else 14.0
@@ -1230,7 +1335,10 @@ func tick(dt: float) -> void:
 		while not dl.barks.log.is_empty():
 			var l: Dictionary = dl.barks.log.pop_front()
 			if String(l.get("kind", "")) == "crime" and crime_shout_heard(l, speakers, pos):
-				_toast("%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)])
+				var cry := "%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)]
+				_shout(cry)
+				_cries.append([int(l.speaker), cry])
+		_cries = hush_the_dead(_cries, dl.store.persons, valley.get(&"hud") if valley != null else null)
 	# Cloud X B2 law: in a cell, before the court, or under a disguise the watch has not seen through, nobody comes.
 	var law_hold := _law_holds(dl, pos, dt)
 	if law_hold:
@@ -1239,8 +1347,8 @@ func tick(dt: float) -> void:
 		pursuit.crowd = SettlementTalk.crowd_of(valley)
 		var we := WeWeatherLife.on(valley)
 		if bool(pursuit.tick(dt, dl, _residents(), pos, (we.eyes() if we != null else 1.0) * ValleyStealth.share(valley)).get("lost", false)):
-			var in_what := we.air() if we != null else ""
-			_toast(we.word("watch_lost").format([in_what]) if in_what != "" else ValleyStealth.word("watch_lost"))        # cloud WE: fog, rain or the dark took you out of his sight
+			var in_what := we.air() if we != null and WeWeatherLife.room_of(valley, pos) == "" else ""
+			_toast_while(we.word("watch_lost").format([in_what]) if in_what != "" else ValleyStealth.word("watch_lost"), func() -> bool: return pursuit.guard_key == "")        # cloud WE: fog, rain or the dark took you out of his sight
 	_resist_grace = maxf(0.0, _resist_grace - dt)
 	_tick_acc += dt
 	if _tick_acc < 0.5:
@@ -1281,12 +1389,15 @@ func tick(dt: float) -> void:
 		return
 	if _announced_arrest != int(g.cause) and bool(g.get("here", true)):
 		_announced_arrest = int(g.cause)
-		_toast(ScreenWords.w("valley.deeds_presenter.of_the_watch_is_asking_after", {"g": String(g.guard_name)}))
+		_toast_while(ScreenWords.w("valley.deeds_presenter.of_the_watch_is_asking_after", {"g": String(g.guard_name)}),
+			func() -> bool: return String(_deeds().arrest_goal(player_slot).get("guard_key", "")) == String(g.guard_key))
 	var bench := ValleyLawLife.of(valley)
 	if bench != null and bench.card_kind() == "court":
 		return                      # he stands before the bench: the watch waits for what it says
 	if is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0 or _in_a_fight():
 		return
+	if valley is LivingValley and not planted_floored_arrest and (valley as LivingValley).town_fighters().is_floored(String(g.guard_key)):
+		return                      # who lies on the ground arrests nobody
 	if agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) <= GUARD_REACH_M:
 		if PlotLife.stopped(valley, String(g.guard_name)):      # cloud U plot: a banished man is put out of the town, not fined
 			return

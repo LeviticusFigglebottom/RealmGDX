@@ -20,6 +20,11 @@ const PEOPLE := {
 	"shirt": {body = "masc", build = "lean", height = "average", skin = "tan", hair = "tied", beard = "none", dress = "plain", arch = "arming_sword", shield = ""},
 	"smith": {role = "smith", body = "masc", build = "broad", height = "average", skin = "fair", hair = "short", dress = "plain", arch = "arming_sword", shield = ""},
 	"traveller": {body = "masc", build = "average", height = "average", skin = "fair", hair = "short", beard = "none", dress = "plain", arch = "rondel_dagger", shield = "", worn = ["cloak"]},
+	"boy": {role = "commoner", body = "masc", build = "average", height = "average", skin = "fair", hair = "short", dress = "plain", arch = "", shield = "", worn = ["cloak"], look = {"person_seed": 41, "lineage_seed": 5, "sex": "m", "age_band": "child"}},
+	"girl": {role = "commoner", body = "fem", build = "average", height = "average", skin = "fair", hair = "short", dress = "plain", arch = "", shield = "", worn = ["cloak"], look = {"person_seed": 42, "lineage_seed": 5, "sex": "f", "age_band": "child"}},
+	"least_girl": {role = "commoner", body = "fem", build = "average", height = "average", skin = "fair", hair = "short", dress = "plain", arch = "", shield = "", worn = ["cloak"], look = {"person_seed": 7, "lineage_seed": 5, "sex": "f", "age_band": "child"}},
+	"elder": {role = "commoner", body = "masc", build = "average", height = "average", skin = "fair", hair = "short", dress = "plain", arch = "", shield = "", worn = ["cloak"], look = {"person_seed": 12, "lineage_seed": 5, "sex": "m", "age_band": "elder"}},
+	"townsman": {role = "commoner", body = "masc", build = "average", height = "average", skin = "fair", hair = "short", dress = "plain", arch = "", shield = "", worn = ["cloak"], look = {"person_seed": 77, "lineage_seed": 5, "sex": "m", "age_band": "adult"}},
 }
 const WORN := {"mail": ["arm.hauberk", "arm.coif", "arm.boots"], "plate": ["arm.hauberk", "arm.cuirass", "arm.spaulders", "arm.vambraces", "arm.gauntlets", "arm.cuisses", "arm.greaves", "arm.sabatons"], "cloak": ["arm.cloak"]}
 const VIEWS := [0.0, 90.0, 180.0, -90.0, 35.0]
@@ -32,6 +37,8 @@ func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("out="):
 			_out = a.substr(4)
+		elif a == "one_size":
+			VoxelRig.cloak_one_size = true            # (a grown man's cloak measures for all: the fault, to compare)
 		elif a.begins_with("only="):
 			_only = a.substr(5).split(",", false)
 		elif a.begins_with("state="):
@@ -45,7 +52,7 @@ static func person(parent: Node, name: String) -> RigActor:
 
 static func dressed(parent: Node, w: Dictionary) -> RigActor:
 	var look := {"body": w.body, "build": w.build, "height": w.height, "skin": w.skin, "hair": {"style": w.hair, "colour": "black"}, "beard": {"style": w.get("beard", "none")}}
-	var desc := HeroLook.rig_desc(look, String(w.dress)) if not w.has("role") else NpcAssembler.build_rig_desc({"role": w.role, "sex": "f", "person_seed": 77, "lineage_seed": 77}.merged(w.get("look", {})))
+	var desc := HeroLook.rig_desc(look, String(w.dress)) if not w.has("role") else NpcAssembler.build_rig_desc({"role": w.role, "sex": "f", "person_seed": 77, "lineage_seed": 77}.merged(w.get("look", {}), true))
 	var kit := {}
 	for k: String in w.get("worn", []):
 		for base: String in WORN[k]:

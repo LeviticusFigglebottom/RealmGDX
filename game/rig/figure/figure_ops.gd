@@ -27,6 +27,7 @@ const EXTRA: Array[StringName] = [
 	&"panel_0b", &"panel_1b", &"panel_2b", &"panel_3b", &"panel_4b", &"panel_5b", &"panel_6b", &"panel_7b",
 	&"worn_tool", &"worn_hammer",                                        # on the back, at the belt: gone while the hand has the tool (VoxelRig._worn_step)
 	&"cloak_hem",                                                        # the cloak below the hips: dry it goes with cloak_low, in water it has its own way
+	&"hand_r_flat", &"hand_l_flat",                                      # laid on a table or a thigh (SeatedArms)
 ]
 const FACE_BONES := 12             # the first of them
 const CELL := 0.25                 # one face cell: 1/64 m

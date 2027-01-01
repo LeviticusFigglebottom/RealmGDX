@@ -29,6 +29,7 @@ const KIND_NEST := "nest"
 const STREAM_PLACE := RealmRng.STREAM_WG_POI
 
 static var _cache: Dictionary = {}
+static var _cache_mutex := Mutex.new()       # the country's places are laid on a worker
 
 var data: Dictionary = {}
 var places: Dictionary = {}      # poi id -> entry
@@ -39,11 +40,19 @@ var rules: Dictionary = {}
 
 static func load_json(rel: String) -> Dictionary:
 	var key := rel + ("|country" if DataRoot.country_on() else "")      # the list of lands is another one with the country on
-	if _cache.has(key):
-		return _cache[key]
+	_cache_mutex.lock()
+	var had: Variant = _cache.get(key)
+	_cache_mutex.unlock()
+	if had is Dictionary:
+		return had
 	var d: Variant = DataRoot.load_json(rel)
 	var out: Dictionary = d if d is Dictionary else {}
-	_cache[key] = out
+	_cache_mutex.lock()
+	if _cache.has(key):                          # another was first: one copy for all
+		out = _cache[key]
+	else:
+		_cache[key] = out
+	_cache_mutex.unlock()
 	return out
 
 
@@ -188,6 +197,8 @@ class Terrain extends RefCounted:
 		return out
 	func road_edge(_x: float, _z: float) -> float:      # metres from the nearest road's edge (negative on it)
 		return 999.0
+	func road_way(_at: Vector2) -> Vector2:             # which way the nearest road lies, one metre long (zero: none known)
+		return Vector2.ZERO
 	func river_edge(_x: float, _z: float) -> float:     # metres from the river's edge (negative in it)
 		return 999.0
 	func building_clear(_x: float, _z: float) -> bool:

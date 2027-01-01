@@ -76,9 +76,12 @@ func _session() -> ValleySession:
 	return s as ValleySession if s is ValleySession else null
 
 
-func _toast(text: String) -> void:
+func _toast(text: String, only_now := false) -> void:
 	last_line = text
 	var hud: Variant = host.get(&"hud") if host != null else null
+	if only_now and hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast_now"):
+		(hud as Object).call(&"show_toast_now", text)
+		return
 	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
 		(hud as Object).call(&"show_toast", text)
 
@@ -202,6 +205,9 @@ func card_spec() -> Dictionary:
 			if String(o["id"]) == "wait_hour" or String(o["id"]) == "wait_dusk":
 				choices.append(_wait_choice(o, true))
 		choices.append_array(_meeting_choice(now))
+		var house := _house()
+		if not house.is_empty():
+			choices.append({"id": "house", "text": word("inn_house"), "enabled": true, "hint": word("inn_house_hint")})
 	else:
 		title = word("wait_title")
 		body = word("wait_body")
@@ -214,8 +220,18 @@ func card_spec() -> Dictionary:
 		for o: Dictionary in wait_options(now):
 			choices.append(_wait_choice(o, false))
 		choices.append_array(_meeting_choice(now))
+	for c: Dictionary in choices:            # a row that names a moment (dusk, a meeting, the end of the rain) keeps it: see choose
+		if c.has("minutes") and String(c["id"]) != "wait_hour":
+			c["till"] = now + int(c["minutes"])
 	choices.append({"id": "leave", "text": word("leave"), "enabled": true})
 	return {"title": title, "subtitle": "", "body": body, "facts": facts, "choices": choices}
+
+
+## What the Flagon has besides its beds is on its page among the town's houses; from its own bar it is a row of this card.
+func _house() -> Dictionary:
+	var tl := ValleyLife.of(host).provider("townlife") as TownLife
+	var b := tl.flagon(host) if tl != null else {}
+	return b if not b.is_empty() and TownLife.asked_at_its_bar(host, b) else {}
 
 
 func _wait_choice(o: Dictionary, inn: bool) -> Dictionary:
@@ -245,12 +261,16 @@ func _on_choice(id: String) -> void:
 	last_result = choose(id)
 	if card_open():
 		_card.dismiss()
+	if id == "house":                      # the other page comes up when this one is down
+		var b := _house()
+		if not b.is_empty():
+			(ValleyLife.of(host).provider("townlife") as TownLife).open_card(host, b)
 
 
 ## Carries out choice `id` of the card now (the card's buttons call this).
 func choose(id: String) -> Dictionary:
-	if id == "leave" or id == "":
-		return {"ok": true, "id": "leave"}
+	if id == "leave" or id == "" or id == "house":
+		return {"ok": true, "id": id if id != "" else "leave"}
 	if id == "sleep":
 		if _mode != "inn" or not ValleyOrientation.may_sleep(host):
 			return {"ok": false, "error": "not_night"}
@@ -264,7 +284,8 @@ func choose(id: String) -> Dictionary:
 		return ValleyShelter.of(host).make_fire(host)
 	for c: Dictionary in card_choices:
 		if String(c["id"]) == id and c.has("minutes"):
-			return wait(int(c["minutes"]))
+			# The sky goes on while the card stands open: "until dusk" is dusk, not dusk and as long as he looked at the card.
+			return wait(maxi(1, int(c["till"]) - ValleyOrientation.visible_minute(host)) if c.has("till") else int(c["minutes"]))
 	return {"ok": false, "error": "unknown_choice"}
 
 
@@ -299,7 +320,7 @@ func wait_indoors(minutes: int) -> Dictionary:
 
 func _waited(m: int) -> void:
 	var now := ValleyOrientation.visible_minute(host)
-	_toast(word("waited", {"h": m / 60, "m": m % 60, "now": clock_text(now)}) if m % 60 != 0 else word("waited_h", {"h": m / 60, "now": clock_text(now)}))
+	_toast(word("waited", {"h": m / 60, "m": m % 60, "now": clock_text(now)}) if m % 60 != 0 else word("waited_h", {"h": m / 60, "now": clock_text(now)}), true)
 	var hud: Variant = host.get(&"hud")
 	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"refresh") and host.has_method(&"current_camera_label"):
 		(hud as Object).call(&"refresh", _session(), host.get(&"world"), host.call(&"current_camera_label"), bool(host.get("_in_dungeon")))

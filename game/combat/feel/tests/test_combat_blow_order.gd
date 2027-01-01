@@ -244,6 +244,10 @@ func _run() -> void:
 	_lv.world.teleport_player(a, best.cell_to_world(Vector3(stand)) + Vector3(0.0, 0.05, 0.0))
 	await _physics(4)
 	a.face_yaw = atan2(sp.x - a.global_position.x, sp.z - a.global_position.z)
+	# (he stands in the king's hall: the king rises, and those of his hall stand back, reeling without end, until he calls
+	# them or one of them is struck (DbBossLive._provoked). This one comes as one that was struck; the king is parked above.)
+	sk.erase("db_held")
+	sk.reel_t = 0.0
 	var blows: Array = []
 	best.enemy_attack_resolved.connect(func(ev: Dictionary) -> void:
 		if String(ev.attacker_id) == String(sk.id):

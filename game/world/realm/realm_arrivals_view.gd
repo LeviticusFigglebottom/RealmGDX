@@ -455,6 +455,7 @@ func _draw(w: Walker, dt: float, pp: Variant) -> void:
 	w.anim.speed = spd
 	w.anim.local_vel = Vector3(0.0, 0.0, spd)
 	w.anim.on_floor = true
+	w.anim.heading = w.yaw
 	var pose := w.anim.evaluate(pdt)
 	if w.look != null:
 		pose = NpcAssembler.apply_posture(pose, w.look, false, 7.0)

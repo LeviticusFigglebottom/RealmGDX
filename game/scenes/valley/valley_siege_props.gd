@@ -11,6 +11,15 @@ const STAKES := 14
 const PALISADE_M := 2.25           # one run of the palisade model
 
 
+static var planted_sunk := false      # op_lint: static ok, tests only (test_siege_ruins_stand)
+
+
+## How far `model` reaches below its own zero: a thing made to be carried has it at the fist (the sack), and stands so much higher on the ground.
+static func lift(model: String) -> float:
+	var me := AiVoxelModels.mesh(model) if AiVoxelModels.has_model(model) and not planted_sunk else null
+	return maxf(0.0, -me.get_aabb().position.y) if me != null else 0.0
+
+
 static func _model(parent: Node3D, model: String, at: Vector3, yaw: float, nm: String) -> MeshInstance3D:
 	var mi := AiVoxelModels.make(model, true)
 	if mi == null:
@@ -177,7 +186,7 @@ static func ruins(owner_node: Node3D, wall: Vector3, dir: Vector3, breaches: int
 		var p: Vector3 = wall + (r[1] as Vector3)
 		if not bool(clear.call(p.x, p.z)) or not AiVoxelModels.has_model(String(r[0])):
 			continue
-		p.y = _low(ground, p, 0.8)
+		p.y = _low(ground, p, 0.8) + lift(String(r[0]))
 		_model(root, String(r[0]), p, atan2(dir.x, dir.z) + float(r[2]), String(r[0]))
 	return root
 
@@ -199,20 +208,25 @@ static func camp_tent(parent: Node3D, at: Vector3, yaw: float, nm: String = "Ten
 	return _model(parent, "camp_tent", at, yaw, nm)
 
 
-## A standing figure in kit (the same body the war band and the battle use: NpcAssembler look on an EncounterActor),
-## placed at `at` facing `yaw`; no collider, no brain. Tick it with `encounter_tick` to keep its idle pose.
-static func figure(parent: Node3D, nm: String, look_seed: int, gear_kit: String, archetype: String, tier: String, shield: String,
-		at: Vector3, yaw: float) -> EncounterActor:
-	var style := ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
-	var look: NpcLook = NpcAssembler.look_for({
+## Who `figure` stands there, as its rig is built from. Nothing here touches the tree: a worker may do it.
+static func figure_desc(look_seed: int, gear_kit: String) -> Dictionary:
+	return NpcAssembler.build_rig_desc(NpcAssembler.look_for({
 		person_seed = look_seed, lineage_seed = look_seed / 3, culture = &"hearthfolk", role = &"guard",
 		gear_kit = StringName(gear_kit), wealth = &"common", sex = &"f" if (look_seed & 3) == 1 else &"m", age_band = &"adult",
-	}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
+	}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"}))
+
+
+## A standing figure in kit (the same body the war band and the battle use: NpcAssembler look on an EncounterActor),
+## placed at `at` facing `yaw`; no collider, no brain. Tick it with `encounter_tick` to keep its idle pose.
+## `desc`: figure_desc's answer, when a worker has made it already.
+static func figure(parent: Node3D, nm: String, look_seed: int, gear_kit: String, archetype: String, tier: String, shield: String,
+		at: Vector3, yaw: float, desc := {}) -> EncounterActor:
+	var style := ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	var actor := EncounterActor.new()
 	actor.name = nm
 	actor.encounter_id = nm
 	parent.add_child(actor)
-	actor.setup_fighter(NpcAssembler.build_rig_desc(look), style, archetype, tier, shield, AiData.key_id("figure:" + nm))
+	actor.setup_fighter(desc if not desc.is_empty() else figure_desc(look_seed, gear_kit), style, archetype, tier, shield, AiData.key_id("figure:" + nm))
 	actor.collision_layer = 0
 	actor.place(at, yaw)
 	actor.at_peace(true, true)                           # the captain, the serjeant, a levy: they stand, they do not fight

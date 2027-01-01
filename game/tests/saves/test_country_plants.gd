@@ -48,7 +48,7 @@ func _sown(lv: LivingValley, pid: Vector2i, wide: bool) -> Array:
 		var gen := VoxelOverworld.new()
 		gen.setup_page(rg.design, fields[pid], rg.overworld, rg.seed_val + pid.x * 7919 + pid.y * 104729)
 		if not args.has("plant=clear"):
-			var ko := RegionSites.keep_outs(rg.design.sites, br)
+			var ko := RegionSites.keep_outs(rg.design.grounds(), br)
 			gen.keep_rects = ko[0]
 			gen.keep_clear = rg._keep_clear(ko[1], br)
 		gen.page_flora.set(&"_wide", wide)

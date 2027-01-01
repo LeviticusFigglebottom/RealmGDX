@@ -89,13 +89,13 @@ static func heights(n: int) -> Array:
 static func name_of(land: String) -> String:
 	if land == "":
 		return ""
-	var doc: Variant = DataRoot.load_json("biomes/%s.json" % land) if land.is_valid_filename() else null
+	var doc: Variant = DataRoot.shared_json("biomes/%s.json" % land) if land.is_valid_filename() else null
 	return String((doc as Dictionary).get("name", land.replace("_", " ").capitalize())) if doc is Dictionary else land.replace("_", " ").capitalize()
 
 
 ## What the country's own data says of a land: its family, and the quirks its people have sayings about.
 static func said_of(land: String) -> Dictionary:
-	var doc: Variant = DataRoot.load_json("biomes/%s.json" % land) if land != "" and land.is_valid_filename() else null
+	var doc: Variant = DataRoot.shared_json("biomes/%s.json" % land) if land != "" and land.is_valid_filename() else null
 	if not (doc is Dictionary):
 		return {"family": "", "quirks": []}
 	var quirks: Array = []

@@ -3,6 +3,7 @@ extends SceneTree
 ## model calls only (the walked path is test_stories_journey).
 ##   SE1  cast from the living world: the first lead is "past" (priority 10); every role has a name; people are
 ##        living notables; distinct people within a line
+##   SE1d two people of one first name are not cast in one line while somebody else would do (planted: whoever scores best)
 ##   SE2  one gentle lead at a time: one lead meeting, no journal entry before yes; turning it down holds the next
 ##        lead back LEAD_GAP_DAYS, then offers another
 ##   SE3  choices: a cost the purse cannot meet is refused; a hidden choice for another life is not shown; a taken
@@ -123,6 +124,24 @@ func _run() -> void:
 		casts.append("%s: %s" % [lid, ", ".join(nm)])
 	print("  casts: " + " | ".join(casts))
 	_gate("SE1b", all_named, "every line casts every role in this world")
+	# two of one first name in a line: only where the world leaves no choice (its ruler, its heir, its trade master are who they are)
+	var twins := {}
+	for planted: bool in [false, true]:
+		StoryCast.planted_same_name = planted
+		twins[planted] = 0
+		var crowd: Dictionary = snap.duplicate(true)
+		crowd.erase("_by_id")
+		for n: Dictionary in crowd["notables"]:                    # a land where every second one is a Hamon
+			if int(n["id"]) % 2 == 0:
+				n["name"] = "Hamon of " + String(n["name"]).get_slice(" of ", 1)
+		for lid: String in StoryEngine.line_ids():
+			var firsts := {}
+			for ce: Dictionary in e.cast_line(crowd, lid).values():
+				if String(ce.get("kind", "")) == "person" and String((StoryCast.PERSON_RULES.get(String(ce.get("rule", "")), {}) as Dictionary).get("special", "")) == "":
+					twins[planted] += int(firsts.has(String(ce["name"]).get_slice(" ", 0)))
+					firsts[String(ce["name"]).get_slice(" ", 0)] = true
+	StoryCast.planted_same_name = false
+	_gate("SE1d", int(twins[true]) >= 2 and int(twins[false]) * 3 <= int(twins[true]), "a line does not cast two of one first name while another would do; planted, it does", str(twins))
 	var own: Array = StoryEngine.words()["figures"]["child"]
 	var pip := String((e.cast_line(snap, "guilds")["pip"] as Dictionary)["name"])
 	_gate("SE1c", pip in own and not (pip in (StoryEngine.words()["figures"]["townsfolk"] as Array)), "a role cast as a figure takes its own kind's names (the cutpurse is a child, not \"Old Tobin\")", pip)

@@ -960,7 +960,9 @@ func sleep_flagon(note := "") -> int:
 func foes() -> Array:
 	var out: Array = []
 	for r: Variant in v._lock_on_candidates(v.local_slot):
-		if r is Dictionary and (r as Dictionary).get("pos") is Vector3 and bool((r as Dictionary).get("valid", true)):
+		if r is Dictionary and (r as Dictionary).get("pos") is Vector3 and bool((r as Dictionary).get("valid", true)) \
+				and not bool((r as Dictionary).get("bystander", false)) and not String((r as Dictionary).get("kind", "")) in ["duelist", "townsman", "spar"] \
+				and not String((r as Dictionary).get("id", "")).contains("duelist"):      # he goes for no neighbour, and not for the teacher in his yard
 			out.append(r)              # "valid": alive and present (the lock-on list also holds the fallen)
 	return out
 
