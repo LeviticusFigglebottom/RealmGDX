@@ -1,8 +1,11 @@
-# Result 0101_003738_interface-head1-p4_gt6 (part, 3 to come, by GT6)
+# Result 0101_003738_interface-head1-p4_gt6 (part, 4 to come, by GT6)
 - branch: claude/prod-interface-p4 @ f1b8d51e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_book_head, test_hurt_and_fight, test_text_fit_in_world, test_map_truth, 00:40 UTC. **What is not named here is free.**
+
+**test_book_head on f1b8d51e: 14 of 21; no press of the mouse lands at all** (BH1 "covered by nothing the pointer finds" for every page, at both sizes), nor E and Q. That is the test's stage: the lane's next commit 192c48a7 adds `Host.for_mouse = true` to it. **So test_book_head runs again on 192c48a7, and what had not begun (test_hurt_and_fight, test_text_fit_in_world, test_map_truth) runs there too**, not on f1b8d51e.
+Green already on f1b8d51e: one row of seven words without loss at 1.00 and 1.75 (BH3), every old key opens its page (BH2), the notes' count (BH5).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
