@@ -1,4 +1,4 @@
-# Result 0101_035656_quests-zi_gt8 (FINAL, 04:17 UTC, by GT8)
+# Result 0101_035656_quests-zi_gt8 (part, 1 to come, 04:17 UTC, by GT8)
 - branch: claude/prod-quests-p4@8b773109; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -30,4 +30,9 @@ KEY AS TOLD: 7 passed, 0 failed
 ```
 
 **Taken by GT8, 03:58 UTC: test_place_shortcuts, test_pad_first_hour, test_card_to_read, test_orientation_live.** What is not named here is free.
+
+**test_pad_first_hour: 41 of 44.**
+- H09 twice, one thing: at Maud's rail RB + A did not call the horse (no call, no word on the screen), so there was none to mount. The horse is his, and the stable's card opened before.
+- H11: after LB + Menu he stands 1.6 m from where he saved; he had walked only 2.1 m away, and the row wants less than half of the way.
+Green on 7a2c232a (INTERFACE, 31 December). It runs once more, row `again`. test_place_shortcuts, card_to_read and orientation_live are green.
 
