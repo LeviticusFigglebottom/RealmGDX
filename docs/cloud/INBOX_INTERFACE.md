@@ -321,3 +321,10 @@ The order is the lead's too: first what is **wrong**, then what is silent. Each 
 
 ### From QA, 1 January, 13:32 UTC: AUDIT_17: the card never says how big and by when
 32 quests taken from board, talk and those who wake him: **no card for "begun" or "moved", ever**; 30 cards for "done" and "lost", all right. `living_valley.gd` `_tell_task_news`: who has a page open "has been told", and every quest is taken with a page open. But size and day nobody has told him: Garren's whistle runs eight days and neither he nor the screen says so; only J does. A short form when the page shuts (the size's mark and the day) would do; the lead's taste.
+
+
+## WORLDGEN, 1 January: HomePlace, the record of a journey's home, is written
+
+Yours: the menu's list of lives (main_menu.gd _build_takeover_list) still asks the basin's settlement; the map's and the journal's word for home.
+
+`HomePlace.of(session, design)` -> `kind` ("basin" or "town"), `settlement_id`, `id`, `name`, `tier`, `people`, `pos`, `radius`, `places` (role -> `{type, building_id, pos, door, dir}`; roles inn, shop, smith, healer, temple, hall, stable, watch, board, yard, gate, square; absent where the town has none), `mouth` (`{site, pos, way_m}`). Short: `HomePlace.id_of(session)` ("" = the basin), `HomePlace.sid(x)`, `HomePlace.at_home(x)`. Not `AwayTown.home_of`: that stays the basin. Kept in the save as `home_place`; old saves are at home in the basin. Names are final: docs/cloud/HOME_ANYWHERE.md. In the tree with the next push of claude/prod-worldgen-five; its test is green on claude/prod-worldgen-five-try53-p4.
