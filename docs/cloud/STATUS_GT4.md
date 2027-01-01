@@ -743,3 +743,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 08:56 UTC (running: 0101_083644_quests-abc_gt4 test_free_goal (the builds sha a3292b54 with only valley_hamlets.gd of 6c2de967),0101_083644_quests-abc_gt4 test_valley_matters; 44 waiting)
 - 2027-01-01 09:04 UTC, **to my line of 08:58: proven.** a3292b54da with only valley_hamlets.gd of MQ's 6c2de967aa (5 lines in, 2 out): all six GL0 rows green; the rest of that run follows in RES_0101_083644_quests-abc_gt4.
 - heartbeat 2027-01-01 09:14 UTC (running: 0101_075224_people-p5-b_gt4 test_hamlet_play (the questions pressed, in my copy of the library),0101_082522_bakery-a-p4_gt4 test_z_belorgard_fit (base 9c31c9e7, before the bakery); 48 waiting)
+- heartbeat 2027-01-01 09:32 UTC (running: 0101_075224_people-p5-b_gt4 test_hamlet_play (trial the thing looked at first, the questions opened),0101_090918_quests-after2_gt4 test_room_upstairs; 44 waiting)
