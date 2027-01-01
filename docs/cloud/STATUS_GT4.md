@@ -734,3 +734,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2027-01-01 06:59 UTC (running: 0101_063120_people-one-p4_gt4 test_talk_menu,0101_065518_people-two-p4_gt4 test_sk_teachers_live; 69 waiting)
 - heartbeat 2027-01-01 07:17 UTC (running: 0101_065518_people-two-p4_gt4 test_own_past,0101_065524_people-two-b-p4_gt4 test_sk_magic_tutor; 65 waiting)
 - heartbeat 2027-01-01 07:35 UTC (running: 0101_071718_people-five-p4_gt4 test_own_past,0101_003441_sk-burn-p4_gt4 test_sk_magic_bodies (the commit before cf77d217bc, second start); 63 waiting)
+- heartbeat 2027-01-01 07:53 UTC (running: 0101_025802_t-player3-more-p4_gt4 test_door_parking,0101_003441_sk-burn-p4_gt4 test_sk_magic_bodies (before QUESTS first evening, 15395cdb); 61 waiting)
