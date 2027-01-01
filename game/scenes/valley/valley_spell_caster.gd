@@ -691,7 +691,7 @@ func resident_state(rid: int) -> Dictionary:
 		if s.site_id == String(r.site):
 			var resp: Dictionary = s.fire.responders.get(rid, {})
 			var it: Dictionary = s.fire.intents.get(rid, {})
-			return {state = resp.get("state", &"idle"), kind = it.get("kind", &"idle"),
+			return {state = resp.get("state", &"idle"), kind = it.get("kind", &"idle"), looks = s.to_world(resp["looks"]) if resp.has("looks") else Vector3.INF,
 				pos = s.to_world(s.actors.position_of(rid)),
 				target = s.to_world(it.get("target", s.actors.position_of(rid)) as Vector3), carrying = bool(resp.get("carrying", false))}
 	return {}

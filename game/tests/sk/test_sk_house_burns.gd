@@ -97,6 +97,7 @@ func _run() -> void:
 		if burns > 0.0:
 			lit += 1
 			ValleyFireCrew.planted_once = OS.get_environment("SK_ONCE") == "1"
+			ValleyFireCrew.planted_walks_on = OS.get_environment("SK_WALKS_ON") == "1"
 			var near := 0
 			var res := v.ai_director.residents
 			for a: ValleyResidents.Agent in res.agents:
@@ -112,6 +113,16 @@ func _run() -> void:
 						came[rid] = true
 				if site.fire.throws > 0:
 					break
+				if _i % 15 == 14:
+					var doing := {}
+					for rid: int in site.fire.responders:
+						var what := "%s, bold %s" % [site.fire.responders[rid].state, site.fire.responders[rid].bold]
+						doing[what] = int(doing.get(what, 0)) + 1
+					print("INFO no bucket after %.0f s: %d fires %s, burning %.0f, they %s; the house's own clock %.1f s, its fires from each of them: %s m" % [float(_i + 1) * 0.5, site.watch.fires.size(),
+						site.watch.fires.values().map(func(f: Dictionary) -> Vector3: return (f.pos as Vector3).snappedf(0.1)), site.burning_estimate(), doing, site.fire._t,
+						site.fire.responders.keys().map(func(rid: int) -> float:
+							var q := site.actors.position_of(rid)
+							return snappedf(site.watch.fires.values().map(func(f: Dictionary) -> float: return q.distance_to(f.pos)).reduce(func(a: float, b: float) -> float: return minf(a, b), 999.0), 0.1))])
 			ok("HB3", near > 0 and not came.is_empty() and site.fire.throws > 0, "the town comes with water", ["about", near, "came", came.size(), "buckets", site.fire.throws, "called", site.fire.responders.size()])
 			TownFighters.planted_afar = OS.get_environment("SK_AFAR") == "1"
 			var tf := v.town_fighters()
