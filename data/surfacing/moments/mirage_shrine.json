@@ -1,0 +1,174 @@
+{
+ "doc": "The mirage shrine: a correspondence in things. The shrine is there in the hours dawn and dusk (the body's own `bands`); what is laid in its bowl in one of them is answered in the next. Three things are to be had outside it: 0 a stalk, 1 a pebble, 2 a cup of water; wants: which of them each of the three messages asks for. The first message the pilgrim has (met_text), q1 and q2 lie in the bowl after a right answer, back0 to back2 after a wrong one, with more<message> from the second wrong one on. After the third the card with two answers: one, other. Whoever lies down on the pilgrims' blanket sleeps until late_min minutes after it has come. later: what lies in the bowl afterwards, another thing each time. stays: what stands before it for good.",
+ "dawn": [6.0, 7.0],
+ "dusk": [18.0, 19.0],
+ "late_min": 6,
+ "wants": [1, 2, 0],
+ "stays": "slate",
+ "gate_look": {"role": "guard", "sex": "m", "age_band": "elder", "wealth": "poor"},
+ "cues": {"take0": "rustle_leaf", "take1": "pl_grit_1", "take2": "pe_tool_pour_1", "lays": "hand_plate_1", "comes": "pl_bell_far_1", "sees": "pl_page_1"},
+ "said": "People say that the mirage shrine is very well brought up. If one lays something in, it lays something in.",
+ "words": {
+  "look": "Prints in the sand, and the last of them is half a print",
+  "take0": "Pull up a stalk where feet have trodden it",
+  "take1": "Pick up a white pebble",
+  "take2": "Fill a cup at the pilgrims' jar",
+  "lay0": "Lay the stalk in the bowl",
+  "lay1": "Lay the pebble in the bowl",
+  "lay2": "Set the cup in the bowl",
+  "see": "See what lies in the bowl",
+  "blanket": "Lie down on the pilgrims' blanket until it comes",
+  "met_title": "Nine steps, and then none",
+  "met_text": "The prints go nine steps over the sand and stop in the middle of a step. Here stands a shrine, says the pilgrim at the jars: for one hour after the sun has come up, and for one hour before it goes down. In between it is air. There is a bowl in it, \"and what you lay in there it takes away with it, and when it comes again there's something else in the bowl. They're very correct over there. If it was the wrong thing, you get it back.\" This morning, he says, there lay *this* in it. It is a slate, with squares scratched on it as for a game, and in one corner, quite alone, sits a white pebble. It is somebody's first move. And what is to be had here for an answer is a stalk of grass, a pebble, or a cup of water. \"Only step back when it's time,\" says the pilgrim. \"It won't come where somebody's standing. Take the blanket.\"",
+  "in_hand0": "A stalk of grass. It lies flat, and every blade of it points to the shrine, as the feet went.",
+  "in_hand1": "A pebble, white, and round enough.",
+  "in_hand2": "A cup of water. You will have to walk like a waiter.",
+  "laid": "You lay it in. It looks very small there. When the hour is over all of it will go, and the next time that it stands here there will be an answer in the bowl.",
+  "stands_in": "The air shakes about you, and is offended. It will not come where somebody is standing. One has to step back out of its place.",
+  "slept": "You sleep, after a fashion. Then there is a light on your eyelids that was not there before.",
+  "no_sleep": "You lie down. But the others are still about, and one cannot sleep for all of them. It will come by itself, at dawn or at dusk.",
+  "back0": "Your stalk of grass lies in the bowl again. Somebody has smoothed it out, and tied a thread round it. So that was not it.",
+  "back1": "Your pebble lies in the bowl again. It has been washed. So that was not it.",
+  "back2": "Your cup stands in the bowl again, as full as it was, and with a small plate on it, so that nothing should fall in. So that was not it.",
+  "more0": "You look at the slate once more. One pebble, on a board for two. He has made his move, and is waiting for yours.",
+  "more1": "You turn the dusty cup over once more. The slate he has. It is something else that he has run out of.",
+  "more2": "You look at the gate once more, and the arrows. He wants to be shown which way people go. In a pebble one cannot see that, nor in water.",
+  "q_title": "In the bowl",
+  "q1": "The slate. Your pebble stands where you would have put it yourself, and three squares farther on there is another white one. He has thought about it all night. Beside it stands a cup, upside down, and when you lift it there is only a ring of dust under it.",
+  "q2": "The cup is back, licked dry, and there is half a biscuit in it, as hard as a tile. It is the bigger half. Under it lies a drawing of a gate, very carefully done, with every nail. On the left of it is an arrow and on the right of it is an arrow, and both of them have been crossed out. Beside the gate stands a small man in a coat with a great many buttons, and scratches his head.",
+  "ask_title": "Inward",
+  "ask_text": "The drawing has come back. The small man has laid your stalk over it, right across the sill, and now one can see how it lies: the feet have gone over it from the outside to the inside. He has drawn one arrow, a thick one. Under it stands, in a hand that is badly out of practice, *Oh. Inward.* And in the corner he has drawn a fire, and at the fire two chairs, and on one of them he is sitting himself.",
+  "one": "Lay a pebble on the slate. It is your move",
+  "other": "Draw somebody on the other chair"
+ },
+ "later": [
+  "The slate. He has moved, and beside it lies half a biscuit, the bigger half.",
+  "A drawing of a gate. It is standing open, and there is a great deal of sky in it.",
+  "A button. He has so many.",
+  "The slate; and one of your own pebbles stands a square farther back than it did. He is hoping that you won't notice."
+ ],
+ "ends": [
+  {
+   "id": "one",
+   "title": "Your move",
+   "text": "You lay it down, and it goes, and in the morning he has answered. And so it has gone on: a move at dawn and a move at dusk, and with each some small thing that one can spare. He loses on purpose, but he is bad at it; one can see how long he has thought about where to put a pebble so that it should look like an oversight. After the third game he writes that he has oiled the hinges. Nobody is coming, he writes. It is only that he now knows which way it goes, and so of an evening he steps outside, and looks at it from the other side. It is a very fine gate. He had had no idea.",
+   "win": {"item": "gate_button", "count": 1, "boon": "mirage_sight", "boon_days": 5},
+   "after": "The mirage shrine stands there for an hour in the morning and an hour in the evening. In its bowl is a slate with a game on it that has been going on for some time. You are winning. It is becoming embarrassing.",
+   "heard": "Is that you, with the game? There's a whole row of people out there at dusk, with their bread, to see whose move it is. The smith says that you ought to have taken the corner. He says that he isn't saying anything."
+  },
+  {
+   "id": "other",
+   "title": "The other chair",
+   "stays": "chair",
+   "text": "You draw a man on it. You are no great hand at that; he looks like a sack with boots on. In the evening the shrine comes as it always does, all at once and without a sound, and on the top step stands a small man with a bunch of keys, in a coat that is buttoned one button wrong. He has locked up, he says. He had never done that before, there had been nobody to lock out. He looks at the sand, and at the jars, and for some time at the sky. Then you sit on the pilgrims' blanket and finish the game, and he wins, and cannot get over it. When the air begins to shake he is up there again with the slate under his arm. \"It opens *inward*,\" he calls. \"So one only has to push!\"",
+   "win": {"item": "gate_button", "count": 1, "boon": "guest_right", "boon_days": 5},
+   "after": "The mirage shrine stands there for an hour in the morning and an hour in the evening. In the evenings a small man with a great many buttons comes out of it with his own chair, and has the board set up already.",
+   "heard": "I've seen a man walk out of *nothing*, with a chair under his arm! Good evening, says he. Good evening, say I. One doesn't like to ask. He wanted to know whether we push here, too."
+  }
+ ],
+ "tales": [
+  {},
+  {
+   "wants": [2, 1, 0],
+   "stays": "cups",
+   "said": "People say that in the place that the mirage shrine comes from they have never had bad weather. Or weather.",
+   "words": {
+    "take0": "Pull up a green stalk, with its root",
+    "take1": "Pick up the smallest pebble that there is",
+    "in_hand0": "A green stalk, with earth on its root.",
+    "in_hand1": "A pebble, round, and no larger than a drop.",
+    "met_text": "The prints go nine steps over the sand and stop in the middle of a step. Here stands a shrine, says the pilgrim at the jars: for one hour after the sun has come up, and for one hour before it goes down. In between it is air. There is a bowl in it, \"and what you lay in there it takes away with it, and when it comes again there's something else in the bowl. They're very correct over there. If it was the wrong thing, you get it back.\" This morning, he says, there lay *this* in it. It is a tile with a drawing on it in red chalk. There is a cloud, copied from somewhere, and under it a great many dots, and under the dots stands a girl and holds out her hand, quite flat, and there is nothing in it. Somebody has told her about rain. And what is to be had here for an answer is a stalk of grass, a pebble, or a cup of water. \"Only step back when it's time,\" says the pilgrim. \"It won't come where somebody's standing. Take the blanket.\"",
+    "more0": "You look at the tile once more. Dots, and a flat hand, and nothing in it. She has been told what it looks like. She would like to know what it *is*.",
+    "more1": "You look at the row of rings once more. She knows now that it is wet. She is asking how *big*.",
+    "more2": "You look at the folded arms once more. What it is she knows, and how big it is. She wants to be shown something that comes of it.",
+    "q1": "The cup is back, and dry, and has been polished. On the tile the girl has a wet face now, and has drawn every single eyelash of it. Beside her stand seven rings in a row. The first is as big as a cartwheel, and the last is as big as the head of a pin, and over all of them stands a question mark.",
+    "q2": "There is sand in the bowl, and your pebble has been dropped into it, again and again, from high up; one can see the little pits, hundreds of them. So she has tried it. On the tile it is raining into all four corners. And at the edge she stands with her arms folded and her head on one side, and one knows that face from every child that there is. *Yes. But what's it for?*",
+    "ask_title": "When?",
+    "ask_text": "In the bowl stands a small clay pot with your stalk in it, and it is standing up. It has been watered with a spoon, one can see that, by somebody who counted. It has put out a second leaf. Under it lies the tile. There is no drawing on it this time, only three words, in red, and pressed so hard that the chalk has broken twice. *When to us?*",
+    "one": "Ask the pilgrims to set a cup in the bowl every evening",
+    "other": "Send word that she is to come over when there are clouds"
+   },
+   "later": [
+    "A tile, and on it a snail with six boots. She has only been told about snails.",
+    "The cup, dry, and in it a leaf as long as an eyelash. She has grown it herself.",
+    "A tile with nothing on it but dots, right up to the edge. She must have had a good week.",
+    "A drawing of you. You are mostly hat, and the hat is dripping."
+   ],
+   "ends": {
+    "one": {
+     "title": "A cup every evening",
+     "text": "There is always somebody here, and the jar is always full. So every evening a cup goes over, and in the morning it is back, and dry, and there is a tile under it, on which one sees how it is going. One stalk. Two stalks. A stalk with a snail on it, which she has never seen, and to be on the safe side she has given it six boots. In the fourth week there is something on the tile that at first nobody can make out. It is a hill. It is quite green, all the way down. And at the foot of it stands a whole village in a row, big ones and small ones, and each has a cup in his hand, and they are all looking up, just in case.",
+     "win": {"item": "rain_tile", "count": 1, "boon": "humble_heart", "boon_days": 5},
+     "after": "The mirage shrine stands there for an hour in the morning and an hour in the evening. Beside the steps is a row of cups, and people bring their own. Nobody goes by without pouring something in.",
+     "heard": "When it rains now, my wife puts a cup out on the wall. It's for the little one, she says, over there. I said, but that's a drop in the desert! Yes, she says. *Exactly.*"
+    },
+    "other": {
+     "title": "Loud",
+     "stays": "dance",
+     "text": "It takes nine days. Then, towards six, one comes up as black as a pot, and the shrine comes with it, and there they are, both at once. Behind the pillar stands somebody, not as high as the bowl. One sees only a hand. It comes out from under the edge of the roof, quite slowly, flat, with the palm up. Then the first drop falls on it. The hand goes back in like a mouse, and it is quiet. And then somebody in there laughs, and two hands come out, and two feet, and after them the whole girl, and she stands there in the rain before the steps with her mouth open for a full hour. The pilgrims have taken off their hats. Nobody says anything. In the morning there is one single word on the tile. *Loud*, it says.",
+     "win": {"item": "rain_tile", "count": 1, "boon": "storm_sense", "boon_days": 5},
+     "after": "The mirage shrine stands there for an hour in the morning and an hour in the evening. When there is rain about, the pilgrims leave a space before the steps. The sand there has been danced quite hard.",
+     "heard": "We'd the washing out, and it comes down in buckets, and I run, and there's my old mother standing in the middle of it with her hand held out. She'd heard about that child, in town. \"One *forgets*,\" she says."
+    }
+   }
+  },
+  {
+   "wants": [1, 2, 0],
+   "stays": "notes",
+   "said": "People say that at the mirage shrine one gets an answer to everything, and that one won't care for the handwriting.",
+   "words": {
+    "take0": "Pull up a stalk of grass, with its root",
+    "in_hand0": "A stalk of grass, with earth on its root.",
+    "met_text": "The prints go nine steps over the sand and stop in the middle of a step. Here stands a shrine, says the pilgrim at the jars: for one hour after the sun has come up, and for one hour before it goes down. In between it is air. There is a bowl in it, \"and what you lay in there it takes away with it, and when it comes again there's something else in the bowl. They're very correct over there. If it was the wrong thing, you get it back.\" This morning, he says, there lay *this* in it. It is a folded note. He has not read it. It says on the outside whom it is for: *for the one with those boots.* You unfold it. *The pebble*, it says. *Don't ask. I didn't either.* It is your own handwriting, down to the crooked g. Three things are to be had here to lay in, a stalk of grass, a pebble, or a cup of water. \"Only step back when it's time,\" says the pilgrim. \"It won't come where somebody's standing. Take the blanket.\"",
+    "more0": "You read the note once more. *The pebble. Don't ask.* One might, for once, do as one is told by oneself.",
+    "more1": "You read the note once more. Not the grass, it says; and the pebble has been. Of three things that leaves one.",
+    "more2": "You hold the note up to the light once more. Whatever it was, it has a root, and grows again.",
+    "q1": "A note, in your own hand, and written in a hurry. *Good. And now not the grass, whatever you're thinking. I know what you're thinking.* You had just been thinking of the grass. *And no more pebbles, please. I've got it here, it's very nice, one is enough.*",
+    "q2": "The cup is back, and it has been standing on the next note, and has left a ring. The ink has run. *Now for the last time*, it says, *and this time it matters. Lay in the*, and there comes a blue lake with nothing in it, and on the far shore it goes on: *with the root, mind you, or it won't grow again.*",
+    "ask_title": "Three clean sheets",
+    "ask_text": "In the bowl lie three sheets of paper, and nothing is written on them, and beside them a quill, and ink. So that is how it is. Here it is today, and over there it seems to be the day before yesterday. Tomorrow somebody is going to come down the road in those boots, and he does not know anything yet; and the pilgrim will hold out a note to him, and you know exactly what it says. You have read it.",
+    "one": "Write down what stood there",
+    "other": "Write something better"
+   },
+   "later": [
+    "A note, in your own hand. *Eat something.*",
+    "A note, in your own hand. *It was the left boot, after all.* You look. It was.",
+    "A note, in your own hand. *Not today.* You have no idea what is meant, but you are careful.",
+    "A note, in your own hand, and it only says: *Ha!*"
+   ],
+   "ends": {
+    "one": {
+     "title": "Fair copy",
+     "text": "You write it down as it stood there. The pebble; don't ask. Not the grass; you know what he will be thinking. At the third you wonder for a moment whether for his sake you ought not to write more clearly. Then you take the wet cup and set it down in the middle of the ink, very exactly, where it stood. He managed, after all. You lay all three in the bowl, and the air begins to shake, and you find that you are worried about him. He looked so tired, coming down that road. You had not known at the time that anybody was looking. When it has all gone something is lying in the sand under where the bowl was. It is a white pebble. It has been washed, and it is warm.",
+     "win": {"item": "warm_white_pebble", "count": 1, "boon": "true_answer", "boon_days": 5},
+     "after": "The mirage shrine stands there for an hour in the morning and an hour in the evening. There is always a note for you in the bowl, and it is in your own hand. Mostly it wants to know whether you have eaten.",
+     "heard": "There's one who goes out to that shrine and writes letters to *himself*, they say, and gets an answer. My cousin says that's nothing. She's been doing it for years, only without the answer."
+    },
+    "other": {
+     "title": "Something better",
+     "text": "You turn the quill over for a long time. One could tell him about the ford, and the business with the landlady. Then you write, *Take the upper road. There's nothing there, but there's a view.* On the second you write, *It goes well. Well enough.* And on the third, since there is room, *You needn't hurry so.* You lay them in, and the air shakes, and they have gone. And then you remember it. It comes up as if it had always been there: an evening, and an upper road, for no reason at all, and a light on the hills such as you have not seen since. You had never told anybody. You had never known what you were doing up there.",
+     "win": {"item": "warm_white_pebble", "count": 1, "boon": "clear_head", "boon_days": 5},
+     "after": "The mirage shrine stands there for an hour in the morning and an hour in the evening. Now and then there is a note for you in the bowl, in your own hand. It never wants anything. The last one said only what there had been for supper.",
+     "heard": "Somebody leaves notes about for whoever comes. *You needn't hurry so*, it said on the one at our well. My husband read that, and put down the buckets, and sat there until noon. I'd like a word with that man."
+    }
+   }
+  }
+ ],
+ "items": {
+  "gate_button": {
+   "name": "a button off a coat with too many",
+   "desc": "He has sent it as one sends a visiting card. On the back is scratched a small arrow, pointing inward.",
+   "value": 8
+  },
+  "rain_tile": {
+   "name": "a tile with rain on it, in red chalk",
+   "desc": "She had only been told about it when she drew it. One could hardly do it better.",
+   "value": 9
+  },
+  "warm_white_pebble": {
+   "name": "a washed white pebble",
+   "desc": "You sent it off yourself. It has come back warm, as if somebody had been holding it while he thought.",
+   "value": 10
+  }
+ }
+}

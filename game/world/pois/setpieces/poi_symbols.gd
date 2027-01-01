@@ -1057,6 +1057,15 @@ func sym_weapons(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> v
 	var k := c.vk(z)
 	var y0 := c.ground_at(i, k)
 	var role := "rust" if c.state in ["ruined", "abandoned"] else "iron"
+	if PoiFine.on(c):                                            # a place of the country: carved, not laid in voxels
+		var at := c.at_m(i, y0, k)
+		var yaw := c.h(i, k, 51) * TAU
+		match int(c.r01() * 3.0):
+			0: PoiFine.put(c, "sword", at, PoiFine.stood(yaw, 0.2), {"metal": role})      # theme-lint: ok (a form of PoiFine)
+			1: PoiFine.put(c, "spear", at, PoiFine.stood(yaw, 0.5), {"metal": role, "wood": "timber"})      # theme-lint: ok (a form of PoiFine)
+			_: PoiFine.put(c, "round_shield", at + Vector3(0, 0.04, 0), PoiFine.stood(yaw, 0.1), {"metal": role, "solid": false})      # theme-lint: ok (a form of PoiFine)
+		c.take(x, z, 0.5, 0.5)
+		return
 	match int(c.r01() * 3.0):
 		0:
 			c.fill(role, i, y0, k, i, y0 + 7, k)
@@ -1094,9 +1103,14 @@ func sym_banner(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> vo
 		c.fill("timber", i - hv / 2, y0, k, i + hv / 2, y0, k)
 		c.fill("cloth", i + hv / 2 - 6, y0, k + 1, i + hv / 2, y0, k + 4)
 		return
+	var torn := bool(p.get("torn", false)) or c.state in ["abandoned", "ruined"]
+	if PoiFine.on(c):
+		var h := float(hv) * PoiCanvas.S
+		PoiFine.put(c, "banner", c.at_m(i, y0, k), Basis(Vector3.UP, (c.h(i, k, 52) - 0.5) * 0.7), {"h": h + 0.4, "w": 0.55 + h * 0.13, "drop": minf(h * 0.42, 2.0), "torn": 0.75 if torn else 0.12})
+		c.take(x, z, 0.5, 0.5)
+		return
 	c.fill("timber", i, y0, k, i, y0 + hv, k)
 	c.fill("timber", i, y0 + hv - 1, k, i + 6, y0 + hv - 1, k)
-	var torn := bool(p.get("torn", false)) or c.state in ["abandoned", "ruined"]
 	for s in range(1, 7):
 		var drop := 9 - (int(c.h(i + s, k, 9) * 5.0) if torn else 0)
 		c.fill("cloth", i + s, y0 + hv - 1 - drop, k, i + s, y0 + hv - 2, k)
@@ -1112,6 +1126,12 @@ func sym_bones(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> voi
 	if c.gore == "off":
 		c.blob("canvas", Vector3(i, y0 - 1, k), Vector3(3, 2, 5), 0.2)
 		c.take(x, z, 0.4, 0.6)
+		return
+	if PoiFine.on(c):
+		PoiFine.put(c, "bones", c.at_m(i, y0, k), Basis(Vector3.UP, c.h(i, k, 53) * TAU), {"solid": false})
+		if c.gore == "full":
+			c.fill("stain", i + 2, y0, k + 1, i + 5, y0, k + 4)
+		c.take(x, z, 0.5, 0.8)
 		return
 	c.fill("bone", i - 1, y0, k - 4, i, y0, k + 3)
 	for s: int in [-3, -1, 1]:
@@ -1378,6 +1398,11 @@ func sym_barrels(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> v
 	var y0 := c.ground_at(i, k)
 	for s in n:
 		var bi := i + s * 5 - n * 2
+		if PoiFine.on(c):
+			var down := c.r01() < 0.3
+			var at := c.at_m(bi, y0, k) + Vector3((c.h(bi, 1, 54) - 0.5) * 0.08, 0.0, (c.h(bi, 2, 54) - 0.5) * 0.3)
+			PoiFine.put(c, "barrel", at + (Vector3(0, 0.29, -0.43) if down else Vector3.ZERO), Basis(Vector3.RIGHT, PI * 0.5) if down else Basis(Vector3.UP, c.h(bi, 3, 54) * TAU), {"h": 0.78 + 0.14 * c.h(bi, 4, 54)})
+			continue
 		if c.r01() < 0.4:
 			c.taper("plank", Vector3(bi, y0 + 2, k - 3), Vector3(bi, y0 + 2, k + 3), 2.3, 2.3)
 			c.fill("iron", bi - 2, y0, k - 2, bi + 2, y0 + 4, k - 2)
@@ -1399,6 +1424,12 @@ func sym_cart(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void
 	c.fill("plank", i - 10, y0 + 7, k + 5, i + 10, y0 + 9, k + 5)
 	c.fill("plank", i + 10, y0 + 7, k - 5, i + 10, y0 + 9, k + 5)
 	for s: int in [-1, 1]:
+		if PoiFine.on(c):
+			if broken and s == 1:
+				PoiFine.put(c, "wheel", c.at_m(i - 3, y0, k + 9) + Vector3(0, 0.08, 0), PoiFine.stood(1.0, PI * 0.5 - 0.05), {"r": 0.55, "gone": 3, "solid": false})
+			else:
+				PoiFine.put(c, "wheel", c.at_m(i - 3, y0, k + s * 6) + Vector3(0, 0.55, 0), Basis(Vector3.BACK, c.h(i, s + 3, 55)), {"r": 0.55})
+			continue
 		if broken and s == 1:
 			c.disc("plank", i - 3, k + 8, 3.0, y0, y0, 1)
 			continue
@@ -2074,6 +2105,17 @@ func sym_weapon_field(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary)
 		var i := c.vi(px)
 		var k := c.vk(pz)
 		var y0 := c.ground_at(i, k)
+		if PoiFine.on(c):
+			var at := c.at_m(i, y0, k)
+			var yaw := c.r01() * TAU
+			match int(c.r01() * 6.0):
+				0: PoiFine.put(c, "sword", at, PoiFine.stood(yaw, c.rrange(0.0, 0.4)), {"metal": role})      # theme-lint: ok (a form of PoiFine)
+				1: PoiFine.put(c, "spear", at, PoiFine.stood(yaw, c.rrange(0.1, 0.7)), {"metal": role})      # theme-lint: ok (a form of PoiFine)
+				2: PoiFine.put(c, "spear", at, PoiFine.stood(yaw, c.rrange(0.2, 0.6)), {"metal": role, "snapped": true})      # theme-lint: ok (a form of PoiFine)
+				3: PoiFine.put(c, "round_shield", at + Vector3(0, 0.04, 0), PoiFine.stood(yaw, 0.12), {"metal": role, "solid": false})      # theme-lint: ok (a form of PoiFine)
+				4: PoiFine.put(c, "kite_shield", at + Vector3(0, 0.06, 0), PoiFine.stood(yaw, -1.45), {"metal": role, "solid": false})      # theme-lint: ok (a form of PoiFine)
+				_: PoiFine.put(c, "helm", at + Vector3(0, 0.03, 0), PoiFine.stood(yaw, -0.5), {"metal": role, "solid": false})      # theme-lint: ok (a form of PoiFine)
+			continue
 		match int(c.r01() * 6.0):
 			0:      # a sword standing where it fell, cross-guard and grip
 				var lean := 1 if c.r01() < 0.5 else 0

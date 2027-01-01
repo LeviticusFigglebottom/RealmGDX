@@ -1,0 +1,81 @@
+{
+ "doc": "The oracle: he may ask one of four questions (a1 to a4 answer it, and are the same in every tale), and she adds one small thing that he will do (`told`, the tale's). It comes true or it does not. Tale 0: find_m metres from her door he finds her ring in his hand; back to her, or down on the stone. Tale 1: paces_m from her door without standing still for still_s seconds, with lures at lures_m. Tale 2: an old man with a spade (`digger`).",
+ "find_m": 5.0, "paces_m": 40.0, "still_s": 1.4, "lures_m": [9.0, 20.0, 31.0],
+ "cues": {"found": "pl_coins_1", "digger": "pe_tool_spade_1", "lure2": "pl_coins_2"},
+ "digger": {"role": "farmer", "sex": "m", "age_band": "elder", "wealth": "poor"},
+ "said": "People say that she answers never the question you meant to ask, and that nobody has yet caught her out. Several have tried.",
+ "words": {
+  "ask": "Ask her", "again": "Ask her again", "nothing": "Ask nothing",
+  "ask_title": "One question",
+  "ask_text": "She sits where the ground breathes, and her hair moves a little in it, though there is no wind. She does not look up. \"One,\" she says. \"They always take the wrong one. Take your time.\"",
+  "q1": "\"Shall I be rich?\"", "q2": "\"Am I on the right road?\"", "q3": "\"When shall I die?\"", "q4": "\"What ought I to have asked?\"",
+  "told_title": "What she says",
+  "a1": "\"You will be, for the length of one afternoon,\" she says, \"and you will spend it looking for your other shoe.\"",
+  "a2": "\"There are two,\" she says, \"and you are on both. It is less uncommon than people think.\"",
+  "a3": "\"On a day with a name,\" she says, \"of something that you have now forgotten twice.\" She does not seem to find it important.",
+  "a4": "For the first time she looks at you. \"That,\" she says. \"But nobody can do anything with the answer.\"",
+  "said_already": "She has said it. She breathes in, and the ground breathes out. It is like talking to a well.",
+  "told": "Then, as one mentions the weather: \"And you will be in here again before you have gone home. With my ring.\" You have not got her ring. You say so. \"No,\" she says.",
+  "outside": "Something is tight on your little finger. It is a ring, a thin one, with a green stone, and quite warm. You would swear that you never touched her.",
+  "back": "Give her the ring", "leave_it": "Lay the ring on the stone and go",
+  "digger": "Greet the old man with the spade", "digger_title": "A dry year for it", "digger_text": "He leans on it.", "dig": "Help him dig", "tell_him": "Tell him what she said",
+  "walk": "Behind you it is dark, and before you lies the way. Fifty paces. It cannot be so difficult.",
+  "lure1": "Somebody knocks, behind you, on stone. Three times, politely.",
+  "lure2": "There lies a coin on the path. It lies there very openly.",
+  "lure3": "You have a stone in your boot. It was not there before. It is a large one."
+ },
+ "ends": [
+  {"id": "true", "title": "With my ring",
+   "text": "She holds out her hand without looking, as one holds it out for the salt. \"They all bring it back,\" she says. \"Do you know what I should give to be wrong about that, once?\" She puts the ring into the bowl, where it lies until the next one comes. It has been brought back to her, by her own count, four hundred and six times. You did not see her count you.",
+   "win": {"item": "oracle_wax", "count": 1, "boon": "true_answer", "boon_days": 5},
+   "after": "The ring with the green stone lies in the bowl before her. She nods to you. That is more than others get.",
+   "heard": "You gave it back? Everybody gives it back. My aunt walked home with it on, eleven miles, and then walked eleven miles again. She said that it wasn't honesty. It was that the woman had *known*."},
+  {"id": "false", "title": "On a stone",
+   "text": "It does not come off easily. You lay it on the stone by the way, in plain sight, and go, and do not look back. Inside, after a while, somebody begins to laugh. It is not a mocking laugh at all. It goes up and down in the rock like water in a pipe, and it is quite young.",
+   "win": {"item": "green_thread", "count": 1, "boon": "far_sight", "boon_days": 5},
+   "after": "On the stone before the cave lies a ring with a green stone in it. She has not fetched it. She likes to know that it is there.",
+   "heard": "She was wrong! The old one, up there! She came down in person and told the whole street. She's bought everybody a drink. She kept saying, \"On a *stone*. He just put it on a *stone*.\""}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that she told the last king that he would trip. He had himself carried for a year. The bearers were tired men.",
+   "words": {
+    "told": "Then, as one mentions the weather: \"And before you have gone fifty paces from my door you will stand still.\" You ask what happens then. \"Nothing,\" she says. \"You will be standing.\""},
+   "ends": {
+    "true": {"title": "You are standing",
+     "text": "You stand. A lark goes up. There is the way, and there is your shadow on it, and it stands too. You had thought that something would come now, and nothing does, and that turns out to be the thing: it is quiet, the air smells of thyme and stone, and you cannot remember when you last stood still without waiting for something. From the cave a voice says, not loudly, \"There.\"",
+     "win": {"item": "larks_feather", "count": 1, "boon": "clear_head", "boon_days": 5},
+     "after": "There is a stone by the way where you stood. Others have begun to stand there. They do not know why, and it does them good.",
+     "heard": "I've been up to that stone. You just stand there, they say. So I stood. I'd left the milk on, too. Do you know, I can't be sorry."},
+    "false": {"title": "Fifty-one",
+     "text": "Fifty. Fifty-one. Your boot is full of stone, your purse is short of one coin, and somebody back there is still knocking. You go on to sixty, to be safe. Then her voice comes down the path after you, thin with distance, and there is no mistaking it: she is delighted. \"What does it LOOK like,\" she calls, \"from over there?\"",
+     "win": {"item": "boot_stone", "count": 1, "boon": "light_feet", "boon_days": 5},
+     "after": "Fifty-one paces from her door stands a stone with a mark on it. She has paced it out herself, and it took her a whole day, for she kept stopping.",
+     "heard": "They've set a stone up there where somebody walked past it. Past what? Past where he'd stop. I don't understand it either, but there's a man selling cakes."}}},
+  {"said": "People say that she tells only the truth, and that this is what is wrong with it.",
+   "words": {
+    "told": "Then, as one mentions the weather: \"And the first one you meet outside will dig your grave.\" You wait for more. \"He is good at it,\" she says kindly.",
+    "outside": "There is somebody by the way. An old man, with a spade.",
+    "digger_text": "\"Fine day,\" he says. He has a spade over his shoulder that is worn as thin as a spoon, and he looks at you from top to toe, and one cannot help it: it is the look of a man who is taking a measure. \"You'd be about six foot?\" he says. \"With your boots on? Only I've this bed to turn over for the leeks, and I want it as long as a man. I've left my rule at home.\"",
+    "dig": "Lie down so that he can measure, and then help him dig", "tell_him": "\"She says that you will dig my grave.\""},
+   "ends": {
+    "true": {"title": "As long as a man",
+     "text": "You lie down in the grass and he draws the line round you with the edge of the spade, whistling. Then you dig, he from the feet and you from the head. It is good black earth. \"I dig for the whole parish,\" he says after a time. \"Leeks and people. You'd be surprised how few ever lend a hand.\" When you go he shakes yours. \"I'll do you a proper one,\" he says, \"when it comes to that. Deep, and out of the wind.\" It is, you find, a weight off your mind.",
+     "win": {"item": "worn_spade_edge", "count": 1, "boon": "deep_roots", "boon_days": 5},
+     "after": "By the way to the cave there is a bed of leeks as long as you are. They are the best in the parish.",
+     "heard": "The sexton says that he's got you down for a good dry spot under the lime. He says it as one tells somebody a secret about a birthday. I said, isn't that rather early? He said, he's *helped*."},
+    "false": {"title": "What she told him",
+     "text": "\"Does she,\" he says, and takes the spade off his shoulder and looks at it. \"She told me that the first one who came out of there would eat my leeks.\" You look at one another. Then you both sit down on the bank, since there does not seem to be any hurry, and he gets out the bread, and there is indeed a leek with it.",
+     "win": {"item": "sextons_leek", "count": 1, "boon": "small_wish", "boon_days": 5},
+     "after": "By the way to the cave there is a bed of leeks as long as you are. The old man leaves one on the bank for you, in case.",
+     "heard": "Old Nob has come home laughing. He never laughs, he's the sexton. He says that he's met a man who will eat his leeks and lie in his grave, and that one could not ask for better company."}}}
+ ],
+ "items": {
+  "oracle_wax": {"name": "a lump of the seer's candle wax", "desc": "Four hundred and six thumbs have pressed it, and yours is on top.", "value": 9},
+  "green_thread": {"name": "a green thread, wound round nothing", "desc": "It keeps the shape of a finger. She was wrong, once, and wanted you to have something from the day.", "value": 13},
+  "larks_feather": {"name": "a lark's feather", "desc": "It came down while you stood. You would not have seen it otherwise.", "value": 6},
+  "boot_stone": {"name": "the stone out of your boot", "desc": "Larger than your boot's opening. You have tried it several times.", "value": 10},
+  "worn_spade_edge": {"name": "the worn edge of a spade", "desc": "Thin as a spoon with leeks and people. He has a new one now, and does not trust it.", "value": 8},
+  "sextons_leek": {"name": "a sexton's leek", "desc": "As thick as a wrist. One does not ask why they do so well with him.", "value": 4}
+ }
+}

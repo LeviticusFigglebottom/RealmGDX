@@ -4,6 +4,7 @@ extends RefCounted
 ## and thorn round a place, off its ways. Small footprints (two metres), some of them tall enough to be seen from afar.
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_a.gd")
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 
 
 ## Draws the seed's own choice among `may` at (x, z); returns its name.
@@ -30,32 +31,9 @@ static func put(c: PoiCanvas, what: String, x: float, z: float) -> void:
 	c.take(x, z, 1.4, 1.4)
 
 
-## An old tree in half-metre clumps, leaning, its crown to one side.
+## A tree of the land, left standing.
 static func tree(c: PoiCanvas, x: float, z: float, hv: float) -> void:
-	var i := c.vi(x)
-	var k := c.vk(z)
-	var g := c.ground_at(i, k)
-	var n := c.vn(hv)
-	var lean := Vector2(c.rrange(-6.0, 6.0), c.rrange(-6.0, 6.0))
-	D.line(c, "bark", Vector3(i - 2, g - 4, k - 2), Vector3(i - 2 + lean.x * 0.5, g + n * 0.5, k - 2 + lean.y * 0.5), 4)
-	D.line(c, "bark", Vector3(i - 1 + lean.x * 0.5, g + n * 0.45, k - 1 + lean.y * 0.5), Vector3(i - 1 + lean.x, g + n * 0.8, k - 1 + lean.y), 2)
-	for q in 6:
-		var a := float(q) * TAU / 6.0 + c.h(q, 3, 71)
-		var r := 5.0 + c.h(q, 4, 71) * 7.0
-		var at := Vector3(i + lean.x + cos(a) * r, g + n * (0.62 + c.h(q, 5, 71) * 0.3), k + lean.y + sin(a) * r)
-		D.line(c, "bark", Vector3(i - 1 + lean.x * 0.6, g + n * 0.55, k - 1 + lean.y * 0.6), at, 1)
-		_clump(c, at, 7 + int(c.h(q, 6, 71) * 5.0), 5 + int(c.h(q, 7, 71) * 3.0), q)
-	_clump(c, Vector3(i + lean.x, g + n * 0.92, k + lean.y), 9, 6, 9)
-
-
-static func _clump(c: PoiCanvas, at: Vector3, r: int, hv: int, q: int) -> void:
-	var id_v := c.shade("leaf", q, 5)
-	var i := int(at.x) / 2 * 2
-	var k := int(at.z) / 2 * 2
-	var y := int(at.y) / 2 * 2
-	c.fill_id(id_v, i - r + 2, y - hv / 2, k - r / 2, i + r - 3, y + hv / 2, k + r / 2)
-	c.fill_id(id_v, i - r / 2, y - hv / 2, k - r + 2, i + r / 2, y + hv / 2, k + r - 3)
-	c.fill_id(id_v, i - r / 2, y + hv / 2 + 1, k - r / 2, i + r / 2 - 1, y + hv / 2 + 3, k + r / 2 - 1)
+	Green.put(c, "tree", x, z, hv)
 
 
 ## A bell in a frame of two posts, cracked, its rope gone.
@@ -83,11 +61,14 @@ static func wheel_pole(c: PoiCanvas, x: float, z: float) -> void:
 	var g := c.ground_at(i, k)
 	var t := g + c.rint(30, 40)
 	c.fill("deadwood", i - 1, g - 4, k - 1, i, t, k)
-	for q in 40:
+	var fine := PoiFine.on(c)
+	if fine:
+		PoiFine.put(c, "wheel", c.at_m(i, t, k) + Vector3(0, 0.10, 0), Basis(Vector3.RIGHT, PI * 0.5 + 0.06), {"r": 0.94, "wood": "deadwood", "metal": "rust", "gone": 2})
+	for q in (0 if fine else 40):
 		var a := float(q) * TAU / 40.0
 		var p := Vector2i(i + int(roundf(cos(a) * 7.0)), k + int(roundf(sin(a) * 7.0)))
 		c.fill("deadwood", p.x - 1, t, p.y - 1, p.x, t + 1, p.y)
-	for b in 4:
+	for b in (0 if fine else 4):
 		var d := Vector2(cos(float(b) * PI / 4.0), sin(float(b) * PI / 4.0)) * 7.0
 		D.line(c, "deadwood", Vector3(i - d.x, t, k - d.y), Vector3(i + d.x, t, k + d.y), 1)
 	c.disc("straw", i, k, 4.0, t + 1, t + 2, 1)
@@ -223,8 +204,7 @@ static func about(c: PoiCanvas, mid: Vector2, r0: Vector2, r1: Vector2, n: int, 
 				continue
 			match int(c.r01() * 5.0):
 				0:
-					for s in c.rint(2, 4):
-						D.stone(c, p.x + c.rrange(-0.7, 0.7), p.y + c.rrange(-0.7, 0.7), c.rrange(0.3, 0.8), c.rrange(0.3, 0.9), "rubble")
+					Green.put(c, "rock", p.x, p.y, c.rrange(0.5, 1.0))
 				1: bush(c, p.x, p.y)
 				2: D.snag(c, p.x, p.y, c.rrange(2.4, 4.6))
 				3: stump(c, p.x, p.y)
@@ -234,23 +214,12 @@ static func about(c: PoiCanvas, mid: Vector2, r0: Vector2, r1: Vector2, n: int, 
 
 
 static func bush(c: PoiCanvas, x: float, z: float) -> void:
-	var g := c.ground_m(x, z)
-	for q in c.rint(2, 3):
-		_clump(c, Vector3(c.vi(x) + c.rint(-4, 4), g + 3 + q * 2, c.vk(z) + c.rint(-4, 4)), c.rint(4, 6), c.rint(6, 9), q)
+	Green.put(c, "bush", x, z, c.rrange(0.9, 1.6))
 
 
 static func stump(c: PoiCanvas, x: float, z: float) -> void:
-	var i := c.vi(x)
-	var k := c.vk(z)
-	var g := c.ground_at(i, k)
-	c.fill("bark", i - 2, g - 2, k - 2, i + 1, g + c.rint(3, 6), k + 1)
-	D.line(c, "bark", Vector3(i + 1, g, k), Vector3(i + c.rint(4, 7), g - 1, k + c.rint(-4, 4)), 1)
+	Green.put(c, "stump", x, z, c.rrange(0.6, 1.0))
 
 
 static func thorn(c: PoiCanvas, x: float, z: float) -> void:
-	var i := c.vi(x)
-	var k := c.vk(z)
-	var g := c.ground_at(i, k)
-	for q in 5:
-		var a := float(q) * TAU / 5.0 + c.h(q, i, 9)
-		D.line(c, "deadwood", Vector3(i, g - 1, k), Vector3(i + cos(a) * 7.0, g + 5 + c.h(q, k, 8) * 6.0, k + sin(a) * 7.0), 1)
+	Green.put(c, "bush", x, z, c.rrange(0.7, 1.2), NAN, 1)

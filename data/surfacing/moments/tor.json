@@ -1,0 +1,41 @@
+{
+ "doc": "The rocking stone: seven pushes, each as it goes away from him; then a gap opens under it for a breath. period_s: one swing there and back; window: how near the middle of its swing the push must fall (cosine); need: good pushes; gap_swings: how long it stays at its highest.",
+ "period_s": 2.6, "window": 0.55, "need": 7, "gap_swings": 5, "tilt_deg": 9.0,
+ "said": "People say the top block of the tor can be moved with one finger, by whoever has the patience, and that in the old days it called three valleys together.",
+ "words": {
+  "push": "Lean against the top stone", "push_on": "Lean, as it goes away from you", "reach": "Reach under it",
+  "first": "It gives. A stone as heavy as a loaded cart gives under your hand, and comes back.",
+  "good": "", "mid": "The rock you stand on has begun to hum.",
+  "bad": "It meets you coming back. All that swing goes into your shoulder, and the stone lies still.",
+  "boom": "It booms. The sheep in three valleys lift their heads. Under its near edge a gap opens, a hand high, and shuts, and opens.",
+  "late": "The swing dies away. The gap is a crack again, and then a line.",
+  "pinched": "Too late. The edge comes down on your sleeve and on some of what is in it."
+ },
+ "ends": [
+  {"id": "reached", "title": "Under the stone",
+   "text": "You are in to the elbow, and out again, before it comes down. In your hand lies a tooth, a big yellow one, set in silver like a jewel. Somebody loved a king very much, or wanted to be quite sure of him.",
+   "win": {"item": "king_tooth", "count": 1, "boon": "far_sight", "boon_days": 1},
+   "after": "The top stone has not come to rest since. It nods in every wind, and says so.",
+   "heard": "That was you, on the tor? My mother's plates went along the shelf, one after the other. We thought that it was the war again."}
+ ],
+ "tales": [
+  {},
+  {"words": {"boom": "It booms. The sheep in three valleys lift their heads. Under its near edge a gap opens, a hand high, and in the gap something shines and does not move."},
+   "ends": {"reached": {"title": "Asleep",
+    "text": "Your fingers close on a cold rope. It is not a rope. There are eleven of them, wound into one another, and it is winter to them down there, and they are asleep. You take what lies on top, very politely: a whole shed skin, with the eyes.",
+    "win": {"item": "adder_shift", "count": 1, "boon": "careful_step", "boon_days": 3},
+    "after": "The top stone nods in the wind. Under it there are sleepers, and it seems to know that, and nods gently.",
+    "heard": "You put your arm under the stone on the tor? Under that one? There are, well. You have it still, I see. The arm."}}},
+  {"said": "People say the top block of the tor can be moved with one finger, and that there is a book under it. Those who have looked will not say what is in the book.",
+   "ends": {"reached": {"title": "The list",
+    "text": "It is a leather roll, and in the roll a list. \"I have had my arm under the stone,\" it says at the top, and then come seventeen names, in seventeen hands, over some two hundred years. One is a bishop. One has made a cross, and beside it somebody has written: left arm. There is room below, and a stump of lead. You put it back with eighteen.",
+    "win": {"item": "lead_stump", "count": 1, "boon": "fair_meeting", "boon_days": 3},
+    "after": "The top stone nods in the wind over eighteen names, and yours is the last.",
+    "heard": "You have been under the stone. No, I can't tell you how I know. Seventeen, wasn't it? I was the twelfth."}}}
+ ],
+ "items": {
+  "king_tooth": {"name": "a king's tooth in silver", "desc": "A great yellow molar in a silver claw. It lay under the rocking stone, where only a fool would put his arm.", "value": 16},
+  "adder_shift": {"name": "a whole adder's skin", "desc": "Shed in one piece, with the eyes in it, like two small windows.", "value": 6},
+  "lead_stump": {"name": "a stump of writing lead", "desc": "Eighteen people have written their names with it. It is good for some two hundred more.", "value": 4}
+ }
+}

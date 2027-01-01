@@ -1,0 +1,74 @@
+{
+ "doc": "Put it together: a spine across one trestle, and in the clay before it skulls, legs and fins. bones: the three sorts in the order of the state's numbers (1, 2, 3). The middle must be propped first, or an end that is loaded tips the lot. names: a word for each sort at the head, in the middle and at the end, so that 3 x 3 x 3 beasts have 27 names; looks: the same three places in the scholar's plain words. board_days: so long after, the board stands. turns: in this tale the beast is found standing the other way round when the board is up.",
+ "board_days": 3, "tip_s": 1.4, "turns": 0,
+ "said": "People say that the scholars have been quarrelling for thirty years about how the beast in the clay went together, and that they would be glad if somebody simply did it.",
+ "bones": ["skull", "leg", "fin"],
+ "names": [["Dento", "Calci", "Veli"], ["cephalo", "podo", "ptero"], ["retrospectans", "currens", "navigans"]],
+ "looks": [
+  ["It bit first", "It kicked first", "It sailed first"],
+  ["did its thinking in the middle", "stood on the one leg", "carried a fin upright, for reasons of its own"],
+  ["and always saw where it had been", "and was usually leaving", "and steered from behind"]
+ ],
+ "words": {
+  "take_skull": "Lift a skull out of the clay", "take_leg": "Lift a leg bone out of the clay", "take_fin": "Lift out the thing that nobody can place",
+  "swap": "Lay the {bone} back in the clay", "skull": "skull", "leg": "leg", "fin": "fin",
+  "set0": "Set the {bone} on the near end", "set1": "Prop the middle with the {bone}", "set2": "Set the {bone} on the far end",
+  "off": "Take the {bone} off again",
+  "lift": "It weighs what a calf weighs. The long spine lies ready, over there, across one trestle, and see-saws in the wind.",
+  "tips": "The end goes down, the other goes up, and nine million years of patience slide past your ear into the clay. It wants something under its middle first.",
+  "props": "It stops rocking. It has the air of an animal now, though you could not say where.",
+  "one_more": "You step back. One more, and it is somebody.",
+  "laid": "Back in the clay with it. It does not seem to mind.",
+  "board": "Read the board",
+  "board_title": "A new board, under glass",
+  "board_text": "\"{name}. {look}.\" Under it stands a page and a half in a language you do not speak. The last word of it is your name, with an ending on it."
+ },
+ "ends": [
+  {"id": "stands", "title": "It stands",
+   "text": "The last one goes home with a click, as if it had been there before. You step back. It is as long as a hay wain, and nobody has seen it until now, not even the clay. You try a name on it, and it takes it: {name}. The digger puts down the brush, walks round it once, and counts some silver into your hand without a word.",
+   "win": {"pay_cp": 36, "item": "beast_spare", "count": 1},
+   "after": "The beast stands on its trestle as you put it together, and has a board. School classes come. It is wrong, they say, but nobody touches it.",
+   "heard": "Were you the one with the bones? There's a scholar at the inn who weeps when he speaks of you. With joy, we think. He has ordered the good wine."},
+  {"id": "quarrel", "title": "It looks behind it",
+   "text": "The last one goes home with a click. It is the skull, and it sits on the tail. The beast looks back over all that it has been, with its mouth a little open. You try a name on it, and it takes it: {name}. The digger looks at you, at it, at you. Then you are paid, quickly, as one pays somebody to be gone before the others come.",
+   "win": {"pay_cp": 24, "item": "beast_spare", "count": 1},
+   "after": "The beast stands with its skull on its tail and has two boards by now. The second says that the first was written by an ass.",
+   "heard": "Head at the back, is it? My brother-in-law says that's nonsense. I say, has he been there, nine million years ago? He eats in the kitchen now."}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that a woman sits at the fossil bed who draws the beasts with the flesh on, and that she would pay for one she had not thought of herself.",
+   "words": {
+    "tips": "The end goes down, the other goes up, and all of it goes past you into the clay. Somebody has drawn that, very fast. It wants something under its middle first.",
+    "board_title": "A drawing under glass",
+    "board_text": "She has drawn it with its flesh on: fat, spotted, with a kind eye. \"{name}. {look}.\" In a corner, quite small, somebody in your boots runs away from it."},
+   "ends": {
+    "stands": {"title": "It sits for its portrait",
+     "text": "The last one goes home with a click. Behind you a pencil has been going for some time. She does not look up. \"Keep still,\" she says, and you do, until you see that she means the beast. She has put a name under it already, and it is the only one it could have: {name}. For the paper you want to be paid as well, she supposes. You are.",
+     "after": "The beast stands as you put it together. She has drawn it for the inn's sign, with its flesh on and a jug in what may be a hand.",
+     "heard": "That's your beast on the new sign? The children go home the long way round. Trade's better than it has been in years, mind."},
+    "quarrel": {"title": "It sits for its portrait, twice",
+     "text": "The last one goes home with a click, and it is a skull, and it sits on the tail. Behind you the pencil stops. Then she turns the sheet round, looks at it for a long while, and turns it back. \"I have been drawing them all the wrong way,\" she says. She writes: {name}. She pays you like somebody who will not sleep tonight.",
+     "after": "The beast stands with its skull on its tail. She has begun every drawing anew since then, forty of them, and will not be spoken to.",
+     "heard": "She has turned all her pictures round, the one with the bones. The horses, too. There's half the town for it, and the other half has asked for its horses back."}}},
+  {"said": "People say that things in the fossil bed do not always lie in the morning as they lay in the evening. The diggers have agreed that it is the frost.",
+   "turns": 1,
+   "words": {
+    "props": "It stops rocking. You had the feeling, just then, that it held still for you.",
+    "one_more": "You step back. One more, and then it has all it needs.",
+    "board_title": "A board, and a second one",
+    "board_text": "\"{name}. {look}.\" And under it, in chalk, in another hand: \"It faced the other way when we left it. All four of us have signed.\" The clay about the trestle is trodden, by something that had to share its feet."},
+   "ends": {
+    "stands": {"title": "It has all it needs",
+     "text": "The last one goes home with a click. Then there is another click, further along, and that was not you. You wait. It stands as bones stand. You say its name, since you seem to be the one who knows it: {name}. By your boot lies a purse of old copper that some digger must have lost, and you do not remember that it lay there.",
+     "after": "The beast stands on its trestle, the other way round than you left it. In the mornings the clay is trodden, and the diggers rake it, and do not talk about it.",
+     "heard": "You're the one who put it together? Then you might tell it that the washing on the green is ours. It hangs there to dry. It isn't a herd."},
+    "quarrel": {"title": "It turns its head",
+     "text": "The last one goes home with a click: the skull, on the tail. You say the name that it has: {name}. You go round to the front to look, and it is looking at you. You go round to the back to be sure, and it is looking at you. By your boot lies a purse of old copper. You take it, walking backwards.",
+     "after": "The beast stands with its skull on its tail, the other way round than you left it. It has seen everybody who ever came up behind it.",
+     "heard": "Nobody goes past that beast of yours after dark, for one doesn't know which end it's coming with. The lads have a bet on. The money's still there, both sides."}}}
+ ],
+ "items": {
+  "beast_spare": {"name": "a bone that was left over", "desc": "It fitted nowhere, and the beast stands without it. One lies awake over such things.", "value": 9}
+ }
+}

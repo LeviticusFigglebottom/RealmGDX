@@ -22,6 +22,7 @@ extends RefCounted
 ##   contract   features_near(lv, pos, r) and animals_near(lv, pos, r) (docs/cloud/u/PLAN.md).
 ## Per player slot (lv.local_slot); saved state in the session's WaysideLog. No raw RNG: RealmRng only.
 
+const LandOf := preload("res://world/region/land_of.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 
 const PROVIDER := "wayside"
@@ -32,6 +33,9 @@ const NEST_DOC := "surfacing/wild_nests.json"
 ## The scene list is looked at this often (s); bodies are posed at most this often (s).
 const THINK_S := 0.5
 const POSE_S := 0.1
+const CLEAR_OF_HIM_M := 7.0        # a scene's things are not set down on a player who stands there
+## What a pose works with (AiProps), its right hand.
+const HELD := {"hoe": &"hoe", "mow": &"scythe", "hammer": &"hammer", "stoke": &"poker", "sit_drink": &"tankard", "stand_drink": &"tankard"}
 
 var last_outcome: Dictionary = {}
 var toast_log: Array[String] = []
@@ -57,6 +61,8 @@ var _last_pos: Dictionary = {}    # slot -> Vector3
 var _next_check: Dictionary = {}  # slot -> walked_m of the next animal check
 var _crossings: Dictionary = {}   # slot -> Array of {herd, species, born, pos, draw, seen}
 var _style: RigStyle = null
+var _growing: Dictionary = {}     # scene id -> {task, out, root}: its things on a worker
+var _place_styles: Dictionary = {}      # "culture|biome" -> PoiStyle's
 
 
 # ------------------------------------------------------------------ the world under the player
@@ -139,6 +145,26 @@ func _ensure_sites(lv: Node) -> void:
 		water = func(x: float, z: float) -> float: return float((ls.call(&"_query_river_info", x, z) as Vector2).x)
 	_others = _other_towns(w)
 	_sites = WaysideModel.sites_for(d, _roads, anchors, water, _junctions, Vector2.ZERO, _others, grounds_of(pl))
+	var design := _design(w)
+	WaysideModel.fit_to_land(_sites, fields_of(design), func(x: float, z: float) -> bool:
+		if design != null and not ValleyPlaces.BASIN.has_point(Vector2(x, z)):
+			return design.woods(x, z) > 0.3
+		return ls != null and ls.has_method(&"sample_biome") and float((ls.call(&"sample_biome", x, z) as Dictionary).get("forest_weight", 0.0)) > 0.3)
+
+
+static func _design(w: Object) -> RegionDesign:
+	var reg: Variant = w.get(&"region") if w != null else null
+	return (reg as Object).get(&"design") as RegionDesign if reg is Object and is_instance_valid(reg) else null
+
+
+## Every tilled field there is: Belorgard's strips (VoxelTerrainField._material) and the acres of the country's places.
+static func fields_of(design: RegionDesign) -> Array:
+	var out: Array = [{"pos": Vector2(125.0, 53.0), "dir": Vector2(1.0, 0.0), "half": Vector2(31.0, 51.0)}]
+	if design != null:
+		for rec: Dictionary in design.settlement_recs:
+			for q: Dictionary in rec.get("quarters", []):
+				out.append_array((q["space"] as Dictionary)["acres"])
+	return out
 
 
 static func _places(lv: Node) -> ValleyPlaces:
@@ -385,6 +411,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		_think = THINK_S
 		_announce(lv, pos)
 		_sync_bodies(lv, pos)
+		_set_things(lv, pos)
 	_pose_acc += dt
 	if _pose_acc >= POSE_S:
 		_pose_bodies(_pose_acc)
@@ -711,8 +738,14 @@ func _make_body(lv: Node, sc: Dictionary) -> Dictionary:
 	lv.add_child(root)
 	root.global_position = _ground_v3(lv, sc["pos"])
 	var d := WaysideModel.doc()
-	if String(sc["kind"]) == "trace":
-		_trace_marker(root, String(sc["trace_kind"]))
+	_grow_things(lv, sc, root)
+	var flock := WaysideThings.flock(sc, out_of(sc), _seed(lv))
+	if not flock.is_empty():
+		var pen := StandIns.make(root, "Flock")
+		for f: Dictionary in flock:
+			var at := root.global_position + Vector3((f["off"] as Vector2).x, 0.0, (f["off"] as Vector2).y)
+			at.y = WildEncounters._ground(lv, at.x, at.z, at.y)
+			pen.beast("sheep", at, float(f["yaw"]), String(f["clip"]), absi(hash(at)))
 	if String(sc["kind"]) == "charcoal" or bool(sc["fire"]) or String(sc["trace_kind"]) == "burned_camp":
 		_smoke(root, String(sc["kind"]) == "charcoal")
 	if bool(sc["fire"]):
@@ -724,6 +757,12 @@ func _make_body(lv: Node, sc: Dictionary) -> Dictionary:
 		fire.name = "Fire"
 		fire.position = Vector3(0, 0.5, 0)
 		root.add_child(fire)
+		if String(sc["kind"]) != "charcoal":
+			var flame := VoxelFlame.new()
+			flame.name = "Flame"
+			flame.size = 1.2
+			flame.position = Vector3(0, 0.14, 0)
+			root.add_child(flame)
 	return {"root": root, "rigs": [], "anims": [], "looks": [], "key": _res_key, "doc": d.get("version", 1)}
 
 
@@ -732,6 +771,9 @@ static func camp_fire(root: Node3D, burns: bool) -> void:
 	var light := root.get_node_or_null(^"Fire") as OmniLight3D
 	if light != null:
 		light.visible = burns
+	var flame := root.get_node_or_null(^"Flame") as Node3D
+	if flame != null:
+		flame.visible = burns
 	var smoke := root.get_node_or_null(^"Smoke") as CPUParticles3D
 	if smoke != null:
 		smoke.emitting = burns
@@ -753,36 +795,110 @@ func _smoke(root: Node3D, thick: bool) -> void:
 	p.scale_amount_max = 1.8 if thick else 1.0
 	var qm := QuadMesh.new()
 	qm.size = Vector2(0.8, 0.8)
-	var mat := StandardMaterial3D.new()
+	var mat := ShaderMaterial.new()                                # soft and lit: unshaded squares shone by night like a post of white cubes
+	mat.shader = preload("res://world/wayside/camp_smoke.gdshader")
 	var cv: Array = sm.get("colour", [0.5, 0.5, 0.5, 0.35])
-	mat.albedo_color = Color(float(cv[0]), float(cv[1]), float(cv[2]), float(cv[3]))
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.set_shader_parameter(&"tint", Color(float(cv[0]), float(cv[1]), float(cv[2]), float(cv[3])))
 	qm.material = mat
 	p.mesh = qm
-	p.position = Vector3(0, 0.6, 0)
+	p.position = Vector3(0, 1.45 if thick else 0.6, 0)            # out of the clamp's top; over the fire
 	root.add_child(p)
 
 
-func _trace_marker(root: Node3D, tk: String) -> void:
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	match tk:
-		"battle", "plague":
-			bm.size = Vector3(1.0, 0.35, 2.0)
-		"abandoned_field":
-			bm.size = Vector3(4.0, 0.1, 3.0)
-		_:
-			bm.size = Vector3(2.2, 0.25, 2.2)
-	var cv: Array = (_looks().get("markers", {}) as Dictionary).get(tk, _looks().get("marker_default", [0.2, 0.2, 0.2]))
-	var col := Color(float(cv[0]), float(cv[1]), float(cv[2]))
-	mi.mesh = bm
-	mi.position = Vector3(0, bm.size.y * 0.5, 0)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = col
-	mi.material_override = mat
-	root.add_child(mi)
+# ---- its things (WaysideThings): what the words name, what its people sit on and work at
+
+## The way from the road to a scene (unit, the plan's axes).
+func out_of(sc: Dictionary) -> Vector2:
+	var r: Dictionary = _roads.get(String(sc["road"]), {})
+	if r.is_empty():
+		return Vector2(0, 1)
+	var on := WaysideModel.road_xz(r, float(sc["s"]))
+	var v := (sc["pos"] as Vector2) - on
+	if v.length() < 0.5:
+		var dir := WaysideModel.road_dir(r, float(sc["s"]))
+		v = Vector2(-dir.y, dir.x)
+	return v.normalized()
+
+
+func _place_style(lv: Node, p: Vector2) -> Dictionary:
+	var ses := _session(lv) as ValleySession
+	var culture := String(ses.settlement_culture(ValleyPlaces.home_sid(ses))) if ses != null else ""
+	var biome := "temperate_meadow"      # land: ok, only where nobody can be asked
+	if ses != null:
+		biome = LandOf.home(ses)
+	var w: Object = lv.get(&"world")
+	var reg: Variant = w.get(&"region") if w != null else null
+	var design: Variant = (reg as Object).get(&"design") if reg is Object and is_instance_valid(reg) else null
+	if design is RegionDesign and not ValleyPlaces.BASIN.has_point(p):
+		biome = (design as RegionDesign).biome_at(p.x, p.y)
+		culture = PoiSetpiecePlan._culture(design as RegionDesign, p, biome, _seed(lv), hash(Vector2i(int(p.x), int(p.y))))
+	var key := culture + "|" + biome
+	if not _place_styles.has(key):
+		_place_styles[key] = PoiStyle.make(culture if culture != "" else "hearthfolk", biome)
+	return _place_styles[key]
+
+
+func _grow_things(lv: Node, sc: Dictionary, root: Node3D) -> void:
+	var plan := WaysideThings.plan(sc, out_of(sc), _seed(lv))
+	if plan.is_empty():
+		return
+	var at := root.global_position
+	var places := WaysideThings.set_on(plan, func(x: float, z: float) -> float: return WildEncounters._ground(lv, at.x + x, at.z + z, at.y) - at.y)
+	var out: Array = [{}]
+	var id := String(sc["id"])
+	_let_go(id)
+	_growing[id] = {"task": WorkerThreadPool.add_task(_carve.bind(_place_style(lv, sc["pos"]), plan, places, RealmRng.hash_string(id) & 0xFFFF, out), false, "wayside things"), "out": out, "root": root}
+
+
+static func _carve(style: Dictionary, plan: Array, places: Array[Transform3D], seed_v: int, out: Array) -> void:
+	out[0] = WaysideThings.make(style, plan, places, seed_v, true)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for g: Dictionary in _growing.values():
+			if not bool(g.get("done", false)):
+				WorkerThreadPool.wait_for_task_completion(int(g["task"]))
+
+
+func _let_go(id: String) -> void:
+	if _growing.has(id):
+		if not bool((_growing[id] as Dictionary).get("done", false)):
+			WorkerThreadPool.wait_for_task_completion(int((_growing[id] as Dictionary)["task"]))
+		_growing.erase(id)
+
+
+## What the workers have finished is set down, but on nobody: who stands there first steps away.
+func _set_things(lv: Node, pos: Vector3) -> void:
+	for id: String in _growing.keys():
+		var g: Dictionary = _growing[id]
+		if not bool(g.get("done", false)):
+			if not WorkerThreadPool.is_task_completed(int(g["task"])):
+				continue
+			WorkerThreadPool.wait_for_task_completion(int(g["task"]))
+			g["done"] = true
+		if not is_instance_valid(g["root"]) or (g["root"] as Node).is_queued_for_deletion():
+			_growing.erase(id)
+			continue
+		var root: Node3D = g["root"]
+		if root.global_position.distance_to(pos) < CLEAR_OF_HIM_M:
+			continue
+		_growing.erase(id)
+		var made: Dictionary = (g["out"] as Array)[0]
+		var n := Node3D.new()
+		n.name = "Things"
+		root.add_child(n)
+		var w: Object = lv.get(&"world")
+		var ow: Variant = w.get(&"overworld") if w != null else null
+		if made["mesh"] != null and ow is Object and is_instance_valid(ow):
+			PoiBodyStand._meshes(n, made, (ow as Object).call(&"material"), (ow as Object).call(&"glow_material"), float(WaysideModel.dens(WaysideModel.doc()).get("hide_m", 115.0)))
+		var sh := PoiBodyStand.shape_of(made["faces"])
+		if sh != null:
+			var b := StaticBody3D.new()
+			var cs := CollisionShape3D.new()
+			cs.shape = sh
+			b.add_child(cs)
+			n.add_child(b)
 
 
 func _fill_body(lv: Node, b: Dictionary, sc: Dictionary, rigs: CrowdRigFactory) -> void:
@@ -809,9 +925,12 @@ func _fill_body(lv: Node, b: Dictionary, sc: Dictionary, rigs: CrowdRigFactory) 
 			return
 		var root: Node3D = b["root"]
 		root.add_child(rig)
-		var off: Vector2 = c["off"]
+		var spot: Dictionary = WaysideThings.spots(sc, out_of(sc), _seed(lv))[i]
+		var off: Vector2 = spot["off"]
 		rig.position = Vector3(off.x, WildEncounters._ground(lv, root.global_position.x + off.x, root.global_position.z + off.y, root.global_position.y) - root.global_position.y, off.y)
-		rig.rotation.y = float(c["yaw"])
+		rig.rotation.y = float(spot["yaw"])
+		if HELD.has(String(c["pose"])):
+			rig.hold(&"weapon_r", AiProps.make_prop(HELD[String(c["pose"])]))
 		rs.append(rig)
 		if _style == null:
 			_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
@@ -837,14 +956,19 @@ func _pose_bodies(dt: float) -> void:
 			if rig == null or not is_instance_valid(rig) or i >= cast.size():
 				continue
 			var anim: RigAnimator = b["anims"][i]
+			var sits := String((cast[i] as Dictionary)["pose"]).begins_with("sit")      # on what WaysideThings set there
+			anim.sit = &"sit" if sits else &""
 			var pose := anim.evaluate(dt)
-			pose = NpcAssembler.apply_posture(pose, b["looks"][i], false, 7.0)
+			pose = NpcAssembler.apply_posture(pose, b["looks"][i], sits, 7.0)
 			ResidentPoses.apply(pose, StringName(String((cast[i] as Dictionary)["pose"])), _t + float(i) * 1.7, rig.leg_drop_m)
 			rig.set_pose(pose)
 
 
 func _free_body(b: Dictionary) -> void:
 	var root: Variant = b.get("root", null)
+	for id: String in _growing.keys():
+		if is_same(_growing[id]["root"], root):
+			_let_go(id)
 	if root is Node and is_instance_valid(root):
 		(root as Node).queue_free()
 

@@ -572,6 +572,31 @@ func is_walkable(x: float, z: float) -> bool:
 signal rock_shown(rect: Rect2)
 
 
+## A block's trees are there: what lies under them (GroundCarpet's leaves) is laid now. Main thread.
+signal trees_shown(rect: Rect2)
+
+
+## The trees of the shown blocks in `rect` whose kind begins with one of `kinds`, each (x, z, size). Main thread.
+func tree_spots(rect: Rect2, kinds: Array) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for pg: Page in pages.values():
+		for b in pg.blocks:
+			if b.packs.is_empty() or not b.rect.grow(1.5).intersects(rect):
+				continue
+			for vname: String in b.packs:
+				if not kinds.any(func(k: String) -> bool: return vname.begins_with(k)) or not overworld.bank.is_tree(vname):
+					continue
+				var by_cell: Dictionary = b.packs[vname]
+				for c: Vector2i in by_cell:
+					if not Rect2(Vector2(c) * FloraField.CELL_M, Vector2.ONE * FloraField.CELL_M).intersects(rect):
+						continue
+					var buf: PackedFloat32Array = by_cell[c]
+					for o in range(0, buf.size(), FloraField.STRIDE):
+						if rect.has_point(Vector2(buf[o + 3], buf[o + 11])):
+							out.append(Vector3(buf[o + 3], buf[o + 11], Vector3(buf[o], buf[o + 4], buf[o + 8]).length()))
+	return out
+
+
 ## The loose stones of the shown blocks that touch `rect`, each (x, z, radius). Main thread.
 func rock_spots(rect: Rect2) -> Array:
 	var out: Array = []
@@ -4243,6 +4268,8 @@ func _step_show(b: Block) -> void:
 	if overworld.field_nodes != null:
 		for pv: String in b.packs:
 			overworld.field_nodes.add(pv, b.packs[pv])
+	if not b.packs.is_empty():
+		trees_shown.emit(b.rect)
 	overworld._relief_tiles.append_array(b.relief)
 	_casters.append_array(b.casters)
 

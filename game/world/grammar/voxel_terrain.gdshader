@@ -136,6 +136,8 @@ int cover_near(vec2 xz) {
 	return c;
 }
 
+const float SOFT_PX = 0.16;             // to so many metres a pixel the covers' own quarter metres would show
+
 bool grown(int m) {      // covers that end in frays; built and tilled ground keeps its lines
 	return m < 7 || (m >= M_GRAVEL && m <= M_SCREE) || m == M_MOSS;
 }
@@ -307,6 +309,92 @@ int frayed(vec2 xz, int mat, int state, float px) {
 		state = t - mat * 4;
 	}
 	return mat * 4 + state;
+}
+
+int cover_any(vec2 xz) {      // the cover as it was laid, in the country and in Belorgard; -1 where nothing tells it
+	int c = cover_at(xz);
+	return c < 0 && home_cover_on && max(abs(xz.x), abs(xz.y)) < 256.0 ? int(texelFetch(home_cover, ivec2((xz + 256.0) * 4.0), 0).r * 255.0 + 0.5) : c;
+}
+
+bool soft(int m) {      // covers that run into one another; paving, kerb and tilled rows keep their lines
+	return grown(m) || m == M_YARD || m == M_MUD;
+}
+
+bool trod(int m) {
+	return m == M_DIRT || m == M_RUT || m == M_YARD || m == M_MUD;
+}
+
+// The cover at xz for an eye that is near: no cell of a quarter metre shows. Where two covers meet each reaches over the other in tongues and
+// single tufts, by how much of it lies round the place; the four tones of one cover run into one another.
+// `tone`: what its colour is multiplied by; `meet` over 0: turf worn thin by the way beside it, under 0: a way with turf beside it.
+int soft_cover(vec2 xz, int own, out vec3 tone, out float meet) {
+	tone = vec3(1.0);
+	meet = 0.0;
+	vec2 q = floor(xz * 16.0 + 0.002) / 16.0;
+	vec2 g = q * 4.0 - 0.5 + (vec2(vnoise(q * 0.9 + 3.0), vnoise(q * 0.9 + vec2(41.0, -17.0))) - 0.5) * 3.0
+		+ (vec2(vnoise(q * 3.1 - 5.0), vnoise(q * 3.1 + vec2(-23.0, 11.0))) - 0.5) * 1.6;
+	vec2 i = floor(g);
+	vec2 f = g - i;
+	int m[4];
+	bool one = true;
+	for (int k = 0; k < 4; k++) {
+		m[k] = cover_any((i + vec2(float(k & 1), float(k >> 1)) + 0.5) * 0.25);
+		if (m[k] < 0) {
+			return own;
+		}
+		m[k] = soft(m[k] / 4) ? m[k] : own;
+		one = one && m[k] / 4 == m[0] / 4;
+	}
+	int win = m[0] / 4;
+	if (!one) {
+		// The nine cells round it, each the less the further off.
+		vec2 c = floor(g + 0.5);
+		vec2 d = g - c;
+		vec3 wx = vec3(0.5 * (0.5 - d.x) * (0.5 - d.x), 0.75 - d.x * d.x, 0.5 * (0.5 + d.x) * (0.5 + d.x));
+		vec3 wz = vec3(0.5 * (0.5 - d.y) * (0.5 - d.y), 0.75 - d.y * d.y, 0.5 * (0.5 + d.y) * (0.5 + d.y));
+		int n[9];
+		for (int k = 0; k < 9; k++) {
+			int a = cover_any((c + vec2(float(k % 3), float(k / 3)) - 0.5) * 0.25);
+			n[k] = a >= 0 && soft(a / 4) ? a : own;
+		}
+		float best = -1.0;
+		float worn_by = 0.0;
+		for (int a = 0; a < 4; a++) {
+			int mat = m[a] / 4;
+			float score = (vnoise(q * 4.3 + float(mat) * 7.3) - 0.5) * 0.42 + (h2(floor(q * 8.0 + 0.01) + float(mat) * 3.1) - 0.5) * 0.24;
+			for (int k = 0; k < 9; k++) {
+				score += n[k] / 4 == mat ? wx[k % 3] * wz[k / 3] : 0.0;
+			}
+			if (score > best) {
+				best = score;
+				win = mat;
+			}
+		}
+		for (int k = 0; k < 9; k++) {
+			worn_by += trod(n[k] / 4) ? wx[k % 3] * wz[k / 3] : 0.0;
+		}
+		meet = trod(win) ? worn_by - 1.0 : smoothstep(0.05, 0.55, worn_by + (vnoise(q * 6.1 + 19.0) - 0.5) * 0.3);
+	}
+	f = f * f * (3.0 - 2.0 * f);
+	int row = look_home_only ? look_home_row : int(lk_texel(ivec2(floor((xz - look_rect.xy) / look_rect.z))).r * 255.0 + 0.5);
+	row = row < 0 || win == M_YARD ? look_def_row : row;
+	vec3 sum = vec3(0.0);
+	float of = 0.0;
+	float most = -1.0;
+	int state = 0;
+	for (int k = 0; k < 4; k++) {
+		if (m[k] / 4 == win) {
+			float w = ((k & 1) == 1 ? f.x : 1.0 - f.x) * ((k >> 1) == 1 ? f.y : 1.0 - f.y) + 0.001;
+			sum += lk_pal(row, m[k]).rgb * w;
+			of += w;
+			if (w > most) {
+				most = w;
+				state = m[k] - win * 4;
+			}
+		}
+	}
+	tone = sum / of / max(lk_pal(row, win * 4 + state).rgb, vec3(0.004));
+	return win * 4 + state;
 }
 
 // The stone a sixteenth `v` belongs to: its middle in metres (xy), and whether v lies in a joint (z). As setts and slabs lay them.
@@ -658,8 +746,8 @@ void vertex() {
 	}
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_nrm = NORMAL;
-	if (fract(UV.y) > 0.05 && fract(UV.y) < 0.07 && abs(NORMAL.y) < 0.06) {
-		world_nrm = normalize(vec3(NORMAL.x, 0.06, NORMAL.z));       // the rock's body (RockBody.BODY_KIND): a plumb face of it is no wall of voxels
+	if (fract(UV.y) > 0.05 && fract(UV.y) < 0.07 && NORMAL.y < 0.06) {
+		world_nrm = normalize(vec3(NORMAL.x, 0.06, NORMAL.z));       // the rock's body (RockBody.BODY_KIND): a plumb face of it is no wall of voxels, and what hangs over is the same stone (an arch's belly was grey beside its red sides)
 	}
 	mat_state = UV.x;
 	face_kind = UV.y;
@@ -700,15 +788,24 @@ void fragment() {
 		alb = lk_pal(look_def_row, ms).rgb;
 	}
 	vec2 root = vec2(0.0);               // from the pixel to where its cover is rooted
-	if (region_look && !far_ground && world_nrm.y > 0.04 && grown(mat)) {
+	vec3 tone = vec3(1.0);
+	float meet = 0.0;
+	// Belorgard in its own climate has no page of the country, but its cells are told too (home_cover): near by its ways end as softly.
+	bool home_soft = !region_look && home_cover_on && px < SOFT_PX && textureSize(look_pal, 0).x > 80;
+	if ((region_look || home_soft) && !far_ground && world_nrm.y > 0.04 && (grown(mat) || (px < SOFT_PX && soft(mat)))) {
 		root = hung(world_pos.xz, world_nrm, px);
-		int fr = frayed(world_pos.xz + root, mat, state, px);
+		int fr = px < SOFT_PX ? soft_cover(world_pos.xz + root, ms, tone, meet) : frayed(world_pos.xz + root, mat, state, px);
 		if (fr != ms) {
 			alb *= lk_pal(look_def_row, fr).rgb / max(lk_pal(look_def_row, ms).rgb, vec3(0.004));
 			ms = fr;
 			mat = ms / 4;
 			state = ms - mat * 4;
 		}
+	}
+	int cover_ms = ms;
+	if (home_soft) {
+		alb *= tone;
+		alb = mix(alb, lk_pal(look_def_row, M_DIRT * 4 + 1).rgb, 0.55 * max(meet, 0.0));
 	}
 	float sunken = 0.0;
 	if (region_look && !far_ground && world_nrm.y > 0.6) {
@@ -795,6 +892,13 @@ void fragment() {
 			trodden = 1.0;                 // a strip of rock too narrow to hold snow (RockBody.BARE_KIND)
 		}
 		alb = look_ground(alb, ms, look_pos, world_nrm, face_kind, px, trodden, white) * under_lip;   // region pages only (RegionBiomeLook)
+		if (ms == cover_ms) {              // (nothing else was laid over it since)
+			alb *= mix(tone, vec3(1.0), white);
+			if (meet > 0.0) {
+				vec3 way = look_recolour(lk_pal(look_def_row, M_DIRT * 4 + 1).rgb, M_DIRT * 4 + 1, world_pos, world_nrm, face_kind);
+				alb = mix(alb, way, 0.55 * meet * (1.0 - white));
+			}
+		}
 		// A snowbank that faces a high sun got a third more light than the level snow and burnt out to one white patch without a shape:
 		// an eye that is used to the level snow holds it back.
 		float over = max(dot(world_nrm, sun_dir), 0.0) / max(sun_dir.y, 0.2) - 1.0;
@@ -896,7 +1000,7 @@ void fragment() {
 				if (mat == M_RUT) {
 					d = mix(d, d * vec3(1.32, 1.30, 1.27), 0.35 + 0.65 * smoothstep(0.30, 0.62, vnoise(v * vec2(0.11, 0.13) + 31.0)));     // pressed earth, dark only where the wet stands
 				}
-				float strewn = smoothstep(0.40, 0.72, vnoise(v * 0.034 + 51.0));
+				float strewn = max(smoothstep(0.40, 0.72, vnoise(v * 0.034 + 51.0)), min(-meet * 1.6, 0.8));      // feet and wheels throw them to the side
 				for (int lay = 0; lay < 2; lay++) {
 					float cell = lay == 0 ? 11.0 : 5.0;
 					vec2 q = v + float(lay) * 37.0;

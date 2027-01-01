@@ -935,6 +935,8 @@ func on_seat() -> bool:
 
 ## Where he stands, or would stand if he got up now: what a save writes.
 func stand_place() -> Vector3:
+	if is_riding() and carrier.has_method(&"stand_place"):      # borne through the air (the upward falls): what bears him knows the ground
+		return carrier.call(&"stand_place")
 	return bench.stand_place(self) if bench != null else global_position
 
 

@@ -4,6 +4,7 @@ extends RefCounted
 ## stones for the bees to stand on. Who lends a hand
 ## sees more pots on the shelf; a garden that was robbed stands half empty. Hooks "bees" give the swarms their places.
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const D := preload("res://world/pois/bodies/w/w_draw.gd")
 
 
@@ -76,17 +77,12 @@ static func _bed(c: PoiCanvas, x: float, z: float, w: float, idx: int) -> void:
 	D.box(c, "soil", x - w * 0.5, -0.125, z - 0.7, x + w * 0.5, 0.125, z + 0.7)
 	if c.state == "ruined":
 		return
-	var heads: Array = ["accent", D.BRIGHT, "cloth", "bone"]
-	for i in range(c.vi(x - w * 0.5) + 1, c.vi(x + w * 0.5) - 1):
-		for k in range(c.vk(z - 0.7) + 1, c.vk(z + 0.7) - 1):
-			if c.h(i, k, 31) > 0.42:
-				continue
-			var row := (k - c.vk(z - 0.7)) / 3
-			var hv := 5 - row + int(c.h(i, k, 32) * 2.0)
-			var y := c.vy(0.125)
-			c.fill("leaf" if c.h(i, k, 33) < 0.7 else "moss", i, y, k, i, y + maxi(hv - 1, 0), k)
-			if D.alive(c):
-				c.fill(String(heads[(row + idx + int(c.h(i / 7, k, 34) * 2.0)) % heads.size()]), i, y + hv, k, i, y + hv, k)
+	for q in int(w * 11.0):                                       # each bed its own three kinds, the tall ones behind
+		var row := q % 3
+		var fx := x + (c.h(idx, q, 31) - 0.5) * (w - 0.35)
+		var fz := z - 0.42 + 0.42 * float(row) + (c.h(idx, q, 32) - 0.5) * 0.3
+		if D.alive(c) or c.h(idx, q, 33) < 0.35:
+			Green.small(c, "flower" if D.alive(c) else "tuft", fx, fz, 1.35 - 0.25 * float(row) + 0.2 * c.h(idx, q, 34), 0.24, idx * 3 + row)
 	c.take(x, z, w * 0.5, 0.7)
 
 

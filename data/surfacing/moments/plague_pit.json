@@ -1,0 +1,66 @@
+{
+ "doc": "The nameless: the sexton's sheet at the warning post, five blank stakes with something left at the foot of each, five names. Each tale's `dead`, in the order of the sheet: {who (on the slat), line (what the sheet says of them), left (what lies at their stake), at (which stake, counted from the left, 0 to 4), draw (the drawing in plague_pit.gd)}. gone_m: so far from a wrong stake the name has slid off.",
+ "gone_m": 2.3,
+ "said": "People say that the sexton did write the names down, against orders, and nailed the sheet to the warning post, where nobody who could read would ever go.",
+ "words": {
+  "sheet": "Read the sheet on the warning board", "sheet_more": "Take another name from the sheet",
+  "title": "The sexton's sheet",
+  "read": "It is nailed to the edge of the board. Five went out on one cart. On a cord below it hang five slats, each with a name burnt in. Before the pit stand five stakes without any. The sexton writes: \"I did not know where each of them lies. Somebody did. They keep bringing things.\"",
+  "read_more": "The slats that are left knock against one another in the wind.",
+  "taken": "You take down the slat of {who}.",
+  "look": "Look at {left}", "set": "{left}: hang the slat of {who} here",
+  "seen": "At the foot of a stake without a name lies {left}.",
+  "hung": "You hang up {who}, and step back.",
+  "slid": "Behind you something drops in the grass. {who} has come off again. No nail has given. It is simply not the place.",
+  "full": "Five names. It is very quiet."
+ },
+ "ends": [
+  {"id": "named", "title": "Under the lime a bell rings, once",
+   "text": "The last slat hangs straight, and none of them stirs, though there is a wind. Then, under the lime, a hand bell rings, once, as one rings to say: all here. When you look down there is a tenth pebble in the row. It is wet, and white on one side. The row is full, and so you take it that this one is for you.",
+   "win": {"item": "tenth_pebble", "count": 1, "boon": "quiet_dead", "boon_days": 10},
+   "after": "Five stakes have names on them now, and every week there are fresh flowers. Nobody has seen who brings them. It is a different knot each time.",
+   "heard": "They say there are names at the pit now. I went to look. There is a cooper, and a baker, and then there is Isa Marl. That was my grandmother. I only ever knew her as... Excuse me."}
+ ],
+ "tales": [
+  {"dead": [
+    {"who": "Wat Harrow", "line": "Wat Harrow, cooper. His dog would not leave.", "left": "a leather collar, chewed through", "at": 3, "draw": "collar"},
+    {"who": "Isa Marl", "line": "Isa Marl. Three days wed.", "left": "a dried wreath with a white ribbon", "at": 1, "draw": "wreath"},
+    {"who": "Little Penn", "line": "Little Penn. He counted things, all day long.", "left": "nine pebbles in a row, by size", "at": 4, "draw": "pebbles"},
+    {"who": "Joan Tully", "line": "Joan Tully. She baked for the whole street until the Thursday.", "left": "a loaf, hard as a brick", "at": 0, "draw": "loaf"},
+    {"who": "Old Asher", "line": "Old Asher. He tolled for all the others.", "left": "a rope's end with a woollen grip", "at": 2, "draw": "rope"}
+  ]},
+  {"said": "People say that the sexton wrote down who lies in the pit, and then went and lay down there himself. The sheet hangs on the warning post still.",
+   "dead": [
+    {"who": "Gil Sedge", "line": "Gil Sedge. He rowed people out of the town by night, and rowed back.", "left": "the blade of an oar", "at": 2, "draw": "oar"},
+    {"who": "Mistress Orme", "line": "Mistress Orme. She sewed the shrouds, and then there was none for her.", "left": "a needle stuck in a cork, with white thread in it", "at": 4, "draw": "cork"},
+    {"who": "Corporal Dunn", "line": "Corporal Dunn. He had left one leg in the war.", "left": "one boot, the left, freshly greased", "at": 1, "draw": "boot"},
+    {"who": "Mab", "line": "Mab, who minded the goats. She was seven.", "left": "a small bell on a strap, and the grass nibbled short all round", "at": 0, "draw": "bell"},
+    {"who": "Fenn Lark", "line": "Fenn Lark. He played at the gate until nobody was left to ask him to.", "left": "three gut strings, coiled up", "at": 3, "draw": "strings"}
+   ],
+   "words": {"slid": "Behind you something drops in the grass, and you could swear that somebody said, very politely, no. It is the slat of {who}."},
+   "ends": {"named": {"title": "Under the lime somebody hums",
+    "text": "The last slat hangs straight. For a moment there is only the wind. Then a bell under the lime, once, and after it, as if that had been the note they were waiting for, four or five voices, humming, not very well together. It is a dance. When it is over a fourth string lies by the other three. You take the new one. He would want to be sure that somebody has it.",
+    "win": {"item": "fourth_string", "count": 1, "boon": "quiet_dead", "boon_days": 10},
+    "after": "Five stakes have names on them now, and every week there are fresh flowers. Something keeps the grass short.",
+    "heard": "You were the one with the names, at the pit? My grandmother's is there. Mab. She minded the goats, and she... No, wait. That cannot be. She was seven. Then who was it that..."}}},
+  {"said": "People say that there is a list at the pit, and that one line on it has no name, and that this is the line they cannot forget.",
+   "dead": [
+    {"who": "Master Hale", "line": "Master Hale kept the school. He had four pupils left by Easter.", "left": "a slate with a sum on it, and under it: well done", "at": 1, "draw": "slate"},
+    {"who": "Widow Bray", "line": "Widow Bray had eleven hives. They swarmed on the day.", "left": "a lump of yellow wax with a thumb mark in it", "at": 3, "draw": "wax"},
+    {"who": "Rafe Colt", "line": "Rafe Colt drove the cart, until he was on it.", "left": "a very large horseshoe, polished by a nose", "at": 0, "draw": "shoe"},
+    {"who": "the Penny twins", "line": "The Penny twins. The clerk counted them as one, to save the line.", "left": "two small caps, one inside the other", "at": 2, "draw": "caps"},
+    {"who": "the stranger", "line": "A stranger. We did not ask the name in time.", "left": "a jug of field flowers, such as one brings when one does not know what they liked", "at": 4, "draw": "jug"}
+   ],
+   "words": {"slid": "Behind you something drops in the grass. You hung it up with two nails. The slat of {who} lies face down, as if it were embarrassed for you."},
+   "ends": {"named": {"title": "Under the lime a bell rings, once",
+    "text": "The last slat hangs straight. A hand bell rings under the lime, once. Then you see that on the stranger's slat something is burnt into the wood, below, small, that was not there when you took it down. It is a name. It is quite an ordinary one. You say it aloud, since somebody ought to have, and you take the sheet with you, so as to write it in.",
+    "win": {"item": "sextons_sheet", "count": 1, "boon": "quiet_dead", "boon_days": 10},
+    "after": "Five stakes have names on them now, all five. Every week there are fresh flowers, and in the jug there is always water.",
+    "heard": "Somebody told me what the fifth slat says. That was my grandmother. She went out to sell her thread, the year of the sickness, and we always said that she must have found somewhere nicer. We always..."}}}
+ ],
+ "items": {
+  "tenth_pebble": {"name": "a tenth pebble", "desc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size.", "value": 4},
+  "fourth_string": {"name": "a fiddler's fourth string", "desc": "Good gut, neatly coiled. It is in tune, whatever one does with it.", "value": 7},
+  "sextons_sheet": {"name": "the sexton's sheet", "desc": "Five lines in a careful hand. The last one has been added to, in yours.", "value": 5}
+ }
+}

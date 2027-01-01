@@ -1,0 +1,69 @@
+{
+ "doc": "Before the water comes back: in two hours of the day (by_day, by_night) the sea lies off the posts, and a chain's end shows in the sand. comes_s, and up to comes_more_s more by the tide: from the first pull until the water is there. rest_s: so long the chain runs on after a pull; pulled sooner it slips back a fathom (tugs: after these pulls it pulls back itself, and takes twice as long to lie still). What he takes away is worth 1, 3, 7, 15, 31, 63 copper after so many pulls; the seventh is the tale's.",
+ "by_day": [11.0, 12.5], "by_night": [23.0, 0.5], "comes_s": 21.0, "comes_more_s": 9.0, "rest_s": 2.2,
+ "said": "People say that the sea leaves the pirates twice in a day, towards noon and towards midnight, to see whether they have learned anything. They say that one can find things then, and be found.",
+ "words": {
+  "look": "Look for the end of a chain", "pull": "Pull at the chain in the sand", "pull_on": "Pull, when it lies still", "away": "Go up the beach with what you have",
+  "high": "The water stands at the feet of the posts, and an iron link comes and goes in it. The weed says that it draws back farther than this: towards noon, and towards midnight.",
+  "had": "The water has had its turn. The next time it draws back will be in half a day.",
+  "p1": "A fathom of chain, and a shackle on it, shut. Out there the sea says something over its shoulder.",
+  "p2": "Another fathom, and a boot. There is a copper in the boot. There is not only a copper in the boot.",
+  "p3": "A purse, grown over with mussels. It clinks.",
+  "p4": "Somebody's good knife, and a belt with the buckle still done up.",
+  "p5": "A small box, nailed shut by somebody in a hurry.",
+  "p6": "A gold tooth, and then, on the next link, the rest of the set. Something heavy is coming.",
+  "tug": "", "runs": "Too soon. It was still running, and now it runs the other way, through your hands, and takes a fathom with it.",
+  "turns": "Out there it has grown quiet. Now it draws a breath.",
+  "runs_in": "There is a white line on the sand that was not there. It hisses, and it is coming.",
+  "ankles": "It is round your ankles. It is not as cold as the other thing, which is that it is in no hurry.",
+  "caught": "It has you by the neck, and lifts you, and sets you down again with your mouth full. The chain goes out with it, rattling. Half of what you had you still hold, and a cough.",
+  "caught_empty": "It has you by the neck, and lifts you, and sets you down again with your mouth full. The chain goes out with it, rattling.",
+  "gone": "The water has come in, and taken the chain back to bed."
+ },
+ "ends": [
+  {"id": "some", "title": "Enough",
+   "text": "You go up the beach with your arms full of iron, and sit down, and count: {n} copper, in all. Behind you the water comes in over your footprints one after the other, as if it were reading them.",
+   "win": {"boon": "careful_step", "boon_days": 3},
+   "after": "A short end of chain lies up the beach. The rest of it is out there, and moves a little.",
+   "heard": "You were at the posts? And you went when it hissed? Then you are cleverer than they were, all four of them together."},
+  {"id": "most", "title": "More than enough",
+   "text": "You go up the beach backwards, because you want to see it, and it comes after you as far as the weed, and stops there and shows its teeth. {n} copper. The next fathom had something heavy on it. You will think of that at night.",
+   "win": {"boon": "light_feet", "boon_days": 4},
+   "after": "A long end of chain lies up the beach. Children pull at it, and run.",
+   "heard": "My boy says that you got it nearly all out, and looked round, and ran. He plays it now, with a rope. He is always the water."},
+  {"id": "all", "title": "The anchor",
+   "text": "It does not want to, and then it does, all at once, and you are sitting in the sand with an anchor in your lap. In its arm a small chest is wedged, as if somebody had been carrying it under his. {n} copper, and in the chest, in oiled silk, a pilot's glass that has never been wet. The water comes up as far as your heels, looks at all this, and goes round you.",
+   "win": {"item": "pilots_glass", "count": 1, "boon": "safe_harbour", "boon_days": 1},
+   "after": "The whole chain lies up the beach, and at its end an anchor. The posts stand a little straighter without it.",
+   "heard": "The anchor of the Merry Widow! It lies on the beach for everybody to see. My father has been to say good day to it. He was her cook, but you are not to know that."}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that there are four posts for five men, and that the captain was never found. They say he said that he would hold on.",
+   "words": {
+    "p1": "A fathom of chain, and a shackle on it, open. Out there the sea says something over its shoulder.",
+    "p5": "A small box, with a ribbon. \"For the hangman\", it says, \"with regrets\".",
+    "p6": "A sleeve, with gold on it, and very good buttons. It is not empty. Something heavy is coming."},
+   "ends": {"all": {"title": "The captain",
+    "text": "He comes up sitting, in his good coat, with the last link in both his hands. He has held on. There is not much left of him but that. You have to loosen the fingers one at a time, and tell him each time that it is all right, and at the last one the whole of him gives a creak that is very like a sigh. {n} copper, and his ring. The water comes up quietly, takes off its hat, so to speak, and has him.",
+    "win": {"item": "captains_ring", "count": 1, "boon": "quiet_dead", "boon_days": 5},
+    "after": "The whole chain lies up the beach, and there is nobody at the end of it any more. He let go.",
+    "heard": "They say that you got the old man out. He owed my grandmother for a hat. She says to say that they're quits."}}},
+  {"tugs": [2, 4, 5], "comes_s": 27.0,
+   "said": "People say that one shouldn't pull at the chain down there. Not because it's forbidden. Because it is rude.",
+   "words": {
+    "tug": "Then the chain gives a tug of its own, seawards. Let it have its turn.",
+    "runs": "You both pulled at once. It is stronger, and a fathom goes back through your hands.",
+    "p6": "Six pearl buttons on a string, tied to the link with a bow. Something at the other end is laughing, or breathing."},
+   "ends": {"all": {"title": "The other end",
+    "text": "The seventh time you do not pull alone: it pushes. The last of the chain comes up the beach in a heap, and on the end of it, neatly shackled, is a bottle, corked, warm to the hand. In the bottle is a slip in a round, wet, careful writing. \"Your turn now\", it says. {n} copper lie in the sand, stacked by size. Far out something slaps the water, flat, twice, the way one claps a friend on the back.",
+    "win": {"item": "bottle_your_turn", "count": 1, "boon": "fey_luck", "boon_days": 5},
+    "after": "The whole chain lies up the beach. Some mornings it has been moved, and points out to sea again, invitingly.",
+    "heard": "You played it at tug-of-war, and WON? My aunt has been playing it for years. She has never got past the buttons."}}}
+ ],
+ "items": {
+  "pilots_glass": {"name": "a dry pilot's glass", "desc": "Brass, in oiled silk. It has lain on the floor of the sea for thirty years and does not know it.", "value": 25},
+  "captains_ring": {"name": "the captain's ring", "desc": "Heavy, with a small ship on it going down with all her flags up. He held on.", "value": 24},
+  "bottle_your_turn": {"name": "a warm bottle with a slip in it", "desc": "\"Your turn now.\" The ink is quite fresh.", "value": 12}
+ }
+}

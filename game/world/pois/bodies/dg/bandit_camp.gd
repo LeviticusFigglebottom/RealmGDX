@@ -381,6 +381,9 @@ static func _cart(f: D.Frame, gone: float, raided: bool) -> void:
 
 ## A spoked wheel standing across local z.
 static func wheel(f: D.Frame, p: Vector3, r: float, gone := 0.0) -> void:
+	if PoiFine.on(f.c):
+		PoiFine.put(f.c, "wheel", f.w(p), f.b * Basis(Vector3.BACK, p.x), {"r": r, "gone": int(gone * 10.0)})
+		return
 	var prev := p + Vector3(r, 0.0, 0.0)
 	for q in range(1, 13):
 		var a := float(q) * TAU / 12.0
