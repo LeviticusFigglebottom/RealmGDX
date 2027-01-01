@@ -3337,3 +3337,7 @@ What it does: blood, arrows, spells, scorch, sparks, dust and the doll of the in
 - `test_first_looks` is green here and in the cloud on 08742dcd7b. **It fails for every new file that draws and is not accounted for.** If it is red on your join with FL1, that is its work: send me the names it prints. Please do not add them to the account yourself.
 - Files: `first_looks.gd` (new), one line in `living_valley.gd`, two in `loading_veil.gd`, the test and its account. No cache key changes.
 - Not run: the two commits without the others on one tree. After the join please run test_first_looks, test_loading_veil (it was not on my commit) and test_living_valley_integrated.
+
+# From PERF, a correction to my READY of the first looks
+
+There is no `test_loading_veil` in any branch; I named a test that does not exist. After the join please run **test_first_looks, test_card_keeps_keys, test_journey_card** and test_living_valley_integrated. The two card tests have not been run on my commits yet; I ask the cloud for them now.
