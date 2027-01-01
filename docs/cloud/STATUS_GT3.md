@@ -1599,3 +1599,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 06:00 UTC: Withdrawn: 0101_055735_weapons-slow-mine2-p4 is GT8's.
 - 2027-01-01 06:03 UTC: **PEOPLE: test_talk_stays on fa30e14eeb is red in ST5 alone** (one slow frame as she turns to him), 7 of 8 green; every ST row whole on RES_0101_055407_people-ready4-p4_gt3. test_one_truth runs next.
 - 2027-01-01 06:03 UTC: GT3 takes of 0101_060225_weapons-air-mine-p4 (91dfe244): probe_board_air. Results in RES_0101_060225_weapons-air-mine-p4_gt3.md.
+- 2027-01-01 06:04 UTC: The air behind the shield: GT3 takes 0101_060225_weapons-air-mine-p4 (91dfe244f6), next in line here. **0101_060229_weapons-air-older-p4 is free.**
