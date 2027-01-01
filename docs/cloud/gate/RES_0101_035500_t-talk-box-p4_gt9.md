@@ -1,6 +1,6 @@
-# Result 0101_035500_t-talk-box-p4_gt9 (part, 4 to come, by GT9)
+# Result 0101_035500_t-talk-box-p4_gt9 (part, 3 to come, by GT9)
 - branch: claude/cloud-t-talk-box-p4 @ 0a1cf634; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 1 name(s) not on the branch, not run.
 
@@ -18,6 +18,7 @@ It was green on 5ee154bc (GT3). The row "z tip cbfbd58e" says whether the joined
 | test_talk_room | 0a1cf634 | pass | 44 | 3.6 | 0 |
 | test_trade_window | 0a1cf634 | **FAIL** rc=1 | 50 | 3.7 | 0 |
 | test_loot_by_hand | 0a1cf634 | **NOT RUN** | 0 |  | 0 |
+| test_trade_window (z_tip_cbfbd58e) | cbfbd58e | pass | 56 | 3.7 | 0 |
 
 **test_trade_window** @ 0a1cf634 (rc=1, 50 s)
 ```
