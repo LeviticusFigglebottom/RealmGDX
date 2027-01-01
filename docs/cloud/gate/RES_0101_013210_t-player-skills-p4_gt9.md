@@ -1,6 +1,6 @@
-# Result 0101_013210_t-player-skills-p4_gt9 (part, 3 to come, by GT9)
+# Result 0101_013210_t-player-skills-p4_gt9 (part, 1 to come, by GT9)
 - branch: claude/cloud-t-as-player-p4 @ 3260f088; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 8 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **3 pass, 6 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT9, 02:05 UTC: test_life_permadeath, test_n_battle_rest_e2e, test_n_fix_barrel_dog, test_n_week_e2e, test_sk_acts, test_sk_finesse, test_sk_grit, test_sk_might, test_sk_presence, test_sk_reach_player, test_sk_wits.** What is not named here is free.
 
@@ -27,8 +27,6 @@ What was left of this list is GT4's and GT6's on f5452c6c (0101_023000_t-player2
 | test_n_fix_barrel_dog | 3260f088 | **FAIL** rc=3 | 321 | 5.2 | 0 |
 | test_n_week_e2e | 3260f088 | **FAIL** rc=5 | 480 | 5.5 | 0 |
 | test_sk_acts | 3260f088 | **FAIL** rc=1 | 427 | 5.2 | 0 |
-| test_sk_finesse | eb1142ca | **FAIL** rc=-15 | 229 | 5.3 | 0 |
-| test_sk_grit | eb1142ca | **FAIL** rc=-15 | 116 | 4.9 | 0 |
 | test_n_battle_rest_e2e (AS_BEFORE=1) | 3260f088 | pass | 145 | 4.8 | 0 |
 | test_n_fix_barrel_dog (AS_BEFORE=1) | 3260f088 | pass | 157 | 4.8 | 0 |
 | test_n_week_e2e (AS_BEFORE=1) | 3260f088 | **FAIL** rc=5 | 490 | 5.5 | 0 |
@@ -67,23 +65,6 @@ FAIL ACT5 the cast key with the sword in his hand lays Tide's touch, for Will  [
 FAIL ACT6 the forge's card breaks up the spare blade for its iron  [rows [] iron 0 -> 0]
 FAIL ACT7 forward and the jump key at a 1.4 m wall: he is on top of it (at its foot before)  [-1.50 m from the top, before 0.00; pulled up 0]
 FAIL ACT8 saved and loaded, the acts are still his: the shove key throws again  [{  }]
-```
-
-**test_sk_finesse** @ eb1142ca (rc=-15, 229 s)
-```
-FAIL FIN3 mounted with the interact key, forward and sprint held: the metres ridden raise riding (riding:ride)  [saddled=true mounted=false ridden 0.0 -> 0.0 m, top 0.00 m/s, xp 449.00 -> 449.00]
-FAIL FIN4 planted fault (no riding perk): from 232 m the whistle is not heard; ridden, she ran at x1.00  [mode idle toast 'Bramble is too far away to hear you. Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.']
-```
-
-**test_sk_grit** @ eb1142ca (rc=-15, 116 s)
-```
-... last lines:
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
-
-region settlement hamlet_1 "Halafell" at (160, -680): fish, strand round well_square, 29 buildings, fenfolk, lakeland
-region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 13 buildings, fenfolk, deepwood
-region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
-PASS GRIT0 New Journey boots the valley with the skill book and the grit hook
 ```
 
 **test_n_week_e2e (AS_BEFORE=1)** @ 3260f088 (rc=5, 490 s)
