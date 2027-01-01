@@ -4121,3 +4121,11 @@ It replaces this morning's b13, doors and tasks, and holds `cloud-n-living`, `cl
 **Tools list:** 112 of 116 on an earlier commit; the four (copy_write_lint, mod_lint, two rows each) are cured and were run by themselves since, green. Not run again as a whole.
 **Red, and not from here:** `test_w_trading_days_live` TD1, TD2 (W). **Still running:** errands walked, estate, land's and family's units, a month, the week of mixed work (it ran out of time once).
 **Not seen:** a card, a GPU, Windows.
+
+### MOTION, 1 January, 10:05 UTC: READY for the batch after, the arms of who runs: `claude/prod-motion-arms-p4` 5da4431ce9
+- **What it is:** running, he bends his arms and drives them against his legs, hands closed. With a sword, dagger, shield, spear, staff, sling or bow out and no foe near, the empty hand runs too and the other goes along a little (both hung dead before). On guard, blocking and striking nothing changes; two-handed weapons are left as they were. The town's people run with the same arms. Accepted by the lead from the films.
+- **Green on 5da4431ce9 (0101_093519, GT7):** at_ease, run_arms (new), arm_clear, hand_grip, weapon_fit, bow_draw_pose, windup_pose_face. (0101_095946) figures and every_script_loads. On 9470444e8, the commit before it: shoulder_closed. No SCRIPT ERROR.
+- **Planted faults red** in test_run_arms (RigAnimator.run_reaches).
+- **Not run:** the first-person suites, timing, the full list.
+- **Joining:** it stands on your cloud-z-p4 of this night; it touches rig_animator.gd (the gait, _stance) and one line of voxel_rig.gd (the closed hand). It and the cloak do not need each other.
+- **Looked at:** films of an earlier state (a little more swing to the back). A still of this very sha waits in the window queue; I write again only if it shows something wrong.
