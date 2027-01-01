@@ -26,6 +26,9 @@ var bad := false                      # worn out or broken: a notch drawn across
 var chosen := false
 var accepts := Callable()             # func(data) -> bool
 var px := 56.0
+var said := ""                        # its name, beside the picture in up to two lines ("" = the picture alone)
+var said_w := 0.0                     # the least room that name has
+var _para := TextParagraph.new()
 var ink: Color = Art.ink(MATERIAL)
 var _font: Font
 
@@ -47,7 +50,20 @@ func _init(p_place := "", p_px := 56.0) -> void:
 
 
 func _fit() -> void:
-	custom_minimum_size = Vector2(px, px + (17.0 if cap != "" or tag != "" else 0.0))
+	custom_minimum_size = Vector2(px + said_w, px + (17.0 if cap != "" or tag != "" else 0.0))
+	if said_w > 0.0:
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if is_inside_tree():                 # two lines of it stand in the row, however large the letters
+			custom_minimum_size.y = maxf(px, 2.0 * get_theme_font(&"font", &"Label").get_height(get_theme_font_size(&"font_size", &"Label")) + 4.0)
+
+
+## The name beside the picture: what the thing is without pointing at it.
+func name_beside(text: String, room: float) -> ItemSocket:
+	said = text
+	said_w = room
+	_fit()
+	queue_redraw()
+	return self
 
 
 func show_item(it: ItemModel, p_count := 1) -> ItemSocket:
@@ -63,16 +79,22 @@ func show_item(it: ItemModel, p_count := 1) -> ItemSocket:
 
 
 func _notification(what: int) -> void:
+	if what in [NOTIFICATION_ENTER_TREE, NOTIFICATION_THEME_CHANGED] and said_w > 0.0:
+		_fit()
 	if what in [NOTIFICATION_MOUSE_ENTER, NOTIFICATION_MOUSE_EXIT, NOTIFICATION_FOCUS_ENTER, NOTIFICATION_FOCUS_EXIT]:
 		queue_redraw()
 
 
 func _draw() -> void:
 	var box := Rect2((size.x - px) * 0.5, 0.0, px, px)
+	var whole := box
+	if said_w > 0.0:
+		whole = Rect2(Vector2.ZERO, size)
+		box = Rect2(0.0, (size.y - px) * 0.5, px, px)
 	var lit := chosen or has_focus() or is_hovered()
-	draw_style_box(Art.slice(MATERIAL + ("/card_selected" if chosen else "/recess"), {scale = 0.8}), box)
+	draw_style_box(Art.slice(MATERIAL + ("/card_selected" if chosen else "/recess"), {scale = 0.8}), whole)
 	if lit and not chosen:
-		draw_rect(box.grow(-2.0), Color(ink.r, ink.g, ink.b, 0.75 if has_focus() else 0.35), false, 1.5)
+		draw_rect(whole.grow(-2.0), Color(ink.r, ink.g, ink.b, 0.75 if has_focus() else 0.35), false, 1.5)
 	var t := GearIcon.tex(icon_key if icon_key != "" else ghost_key)
 	if t != null:
 		var s := px * 0.76
@@ -80,6 +102,13 @@ func _draw() -> void:
 		if disabled:
 			a *= 0.45
 		draw_texture_rect(t, Rect2(box.position + Vector2.ONE * (px - s) * 0.5, Vector2.ONE * s), false, Color(Color.WHITE, a))
+	if said_w > 0.0:
+		_para.clear()
+		_para.width = size.x - px - 8.0
+		_para.max_lines_visible = 2
+		_para.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_para.add_string(said, get_theme_font(&"font", &"Label"), get_theme_font_size(&"font_size", &"Label"))
+		_para.draw(get_canvas_item(), Vector2(px + 2.0, (size.y - _para.get_size().y) * 0.5), Color(ink, 1.0 if lit else 0.88))
 	if worn:
 		var c := box.position + Vector2(9.0, 9.0)
 		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -5), c + Vector2(5, 0), c + Vector2(0, 5), c + Vector2(-5, 0)]), Art.accent(MATERIAL))

@@ -1031,7 +1031,7 @@ func _draw_card() -> void:
 			note = shop.withheld(_pick)
 	if shop.one_at_a_time() and small:      # the foot says it
 		price = ""
-	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "why": note, "ledger": gear.ledger, "head": _card if small else _head, "tight": small})
+	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "why": note, "ledger": gear.ledger, "head": _card if small else _head})
 
 
 func _can_drop(_at: Vector2, data: Variant) -> bool:

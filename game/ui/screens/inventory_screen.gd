@@ -40,9 +40,11 @@ const UI_EQUIP_SLOTS: Array[Dictionary] = [
 	{"id": "ring2", "label": "screen.inventory.ring", "ledger_slot": "ring_1", "fallbacks": ["ring_1"], "side": 1, "ghost": "ring"},
 	{"id": "feet", "label": "screen.inventory.feet", "ledger_slot": "feet:mid", "fallbacks": ["feet:over", "feet:mid"], "side": 1, "ghost": "boot"},
 ]
-const PACK_COLS := 6
+const PACK_COLS := 2                                 # things side by side, each with its name beside its picture
+const PACK_NAME_W := 134.0
+const PACK_PX := 44.0
 ## The figure gives some of its width to the words beside it at a large text size.
-const PACK_COLS_MIN := 3
+const PACK_COLS_MIN := 1
 const DOLL_W := 212.0
 const DOLL_W_LARGE_TEXT := 176.0
 
@@ -652,8 +654,8 @@ func page_title() -> String:
 
 func page_subtitle() -> String:
 	if ThemeSitesLedger.is_barter():         # B5: where nothing is bought there is no purse to count
-		return ScreenWords.w("screen.inventory.load_kg", {"cached_total_kg": "%.1f" % [_cached_total_kg], "carry_capacity_kg": "%.0f" % [ItemLedger.CARRY_CAPACITY_KG]})
-	return GearCatalog.word("purse_load") % [VoiceWords.money(_cached_coin), _cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
+		return ""
+	return GearCatalog.word("purse") % VoiceWords.money(_cached_coin)      # (what he carries stands once, over its own bar)
 
 
 func _ensure_ui() -> void:
@@ -795,6 +797,8 @@ func _ensure_ui() -> void:
 	_guard_lbl.name = "GuardLine"
 	_guard_lbl.theme_type_variation = "SubtitleLabel"
 	_guard_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_guard_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_guard_lbl.custom_minimum_size = Vector2(200, 0)
 	him.add_child(_guard_lbl)
 
 	var left_v := VBoxContainer.new()
@@ -1083,7 +1087,7 @@ func _mark_chosen() -> void:
 
 
 ## On a narrow canvas (a large interface scale) the pack stands in fewer columns and the figure gives some width, so the
-## maker's tag beside them keeps its words; a page with room for six has six.
+## maker's tag beside them keeps its words; a page with room for two has two.
 var _pack_cols := PACK_COLS
 
 
@@ -1092,7 +1096,7 @@ func _fit_pack_cols() -> void:
 		return
 	var split := _bag_list.find_parent("InventorySplit") as Page.WordRow
 	_card_panel.custom_minimum_size.x = 290.0 if size.x >= 900.0 else 250.0
-	var step := 61.0                                     # one place and its gap
+	var step := PACK_PX + PACK_NAME_W + 5.0              # one thing with its name, and its gap
 	if split.row_words_px() > size.x:
 		Page.wrap_lines(split)                           # first the one-line words wrap, then the pack gives columns
 	var others := split.row_words_px() - maxf(0.0, float(_bag_list.columns - 1)) * step - (_doll.custom_minimum_size.x - DOLL_W_LARGE_TEXT)
@@ -1136,14 +1140,15 @@ func _render_bag_list() -> void:
 		var it: ItemModel = st["item"]
 		if not ids.has(it.item_id):
 			continue
-		var k := _socket("pack:%d" % it.item_id, 56.0)
-		k.show_item(it, int(st["count"]))
+		var k := _socket("pack:%d" % it.item_id, PACK_PX)
+		k.show_item(it, int(st["count"])).name_beside(GearCatalog.title(it), PACK_NAME_W)
 		k.accepts = func(data: Dictionary) -> bool: return not String(data["from"]).begins_with("pack:")
 		k.pressed.connect(select_item.bind(it.item_id))
 		_bag_list.add_child(k)
 	if _active_filter in [&"all", &"curios"]:
 		for c: Dictionary in _cached_commodities:
-			var k := _socket("goods:" + String(c.get("id", "good")), 56.0)
+			var k := _socket("goods:" + String(c.get("id", "good")), PACK_PX)
+			k.name_beside(Page.plain_name(String(c.get("id", "good"))), PACK_NAME_W)
 			k.icon_key = "tools" if not String(c.get("id", "")) in ["grain", "meat_fish"] else ("bread" if String(c["id"]) == "grain" else "meat")
 			k.count = int(c.get("count", 0))
 			k.tooltip_text = ScreenWords.w("screen.inventory.kg_in_bulk", {"id": Page.plain_name(String(c.get("id", "good"))), "stolen": " (stolen)" if bool(c.get("stolen", false)) else "", "count": int(k.count), "unit_kg": "%.1f" % [float(c.get("count", 0)) * float(c.get("unit_kg", 0.25))]})
@@ -1189,7 +1194,8 @@ func _render_item_card() -> void:
 	for st: Dictionary in gear.stacks():
 		if (st["ids"] as Array).has(it.item_id):
 			n = int(st["count"])
-	ItemCard.fill(_card_box, it, {"rival": gear.rival_of(it), "count": n, "slot": player_slot, "ledger": _ledger})
+	ItemCard.fill(_card_box, it, {"rival": gear.rival_of(it), "count": n, "slot": player_slot, "ledger": _ledger,
+			"bare": gear.slot_of(it.item_id) == "" and not GearCatalog.slots_for(it).is_empty()})
 	var on := gear.slot_of(it.item_id)
 	var kind := GearCatalog.kind(it)
 	var btn_row := HFlowContainer.new()
