@@ -56,8 +56,11 @@ func _run() -> void:
 ## One of each: the business there (as the first day plans it), the house, and the kinds of piece in it, storey by storey.
 func _insides(sd: int, rec: Dictionary, parts: Dictionary) -> void:
 	var keeps := {}
-	for z: Dictionary in TownModel.plan_town(sd, TownSizes.from_record(rec)):
-		keeps[String(z["building_id"])] = String(z["kind"])
+	var cast := SettlementPeople.cast(rec, sd)
+	if CityDay.has_day(rec) or VillageDay.has_day(rec):
+		CityDay.appoint(rec, cast, sd)                # as SettlementCrowd does
+	for z: Dictionary in TownModel.plan_town(sd, TownSizes.as_met(rec, cast)):
+		keeps[String(z["building_id"])] = "%s, %s" % [z["kind"], z["keeper"]]
 	var craft: RefCounted = (load("res://world/grammar/voxel_craft.gd") as GDScript).new()
 	var seen := {}
 	for b: Dictionary in rec["buildings"]:
