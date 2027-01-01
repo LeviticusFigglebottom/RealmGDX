@@ -1,6 +1,6 @@
-# Result 0101_131312_ct-recipe2-p4_gt4 (part, 15:38 UTC, 2 to come)
-- branch: claude/cloud-ct-recipe; run on 04d6c84a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
-- 30 pass, 2 not green; SCRIPT ERROR 0
+# Result 0101_131312_ct-recipe2-p4_gt4 (part, 15:52 UTC, 1 to come)
+- branch: claude/cloud-ct-recipe; run on 04d6c84a, 19b49d40; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 30 pass, 3 not green; SCRIPT ERROR 0
 
 **The whole list is played on 04d6c84a: 30 of 32 runs green (house_fill in four parts, house_kinds, all of the houses, towns and keepers). Two suites have red rows, test_town_every_house and test_town_towns_journey; both run on the base 19b49d40 now.**
 
@@ -41,6 +41,7 @@
 | test_n_village_day | - | PASS | 195 | 3.7 | 0 | - | 04d6c84a |
 | test_hamlet_hours | - | PASS | 256 | 3.7 | 0 | - | 04d6c84a |
 | test_settlement_planner | - | PASS | 584 | 3.7 | 0 | - | 04d6c84a |
+| test_town_towns_journey (the base 19b49d40) | - | RED (exit 1) | 922 | 5.9 | 0 | 2 | 19b49d40 |
 
 test_town_every_house, the failing lines:
 ```
@@ -57,4 +58,11 @@ FAIL TTcA arriving in Varaholt (village, fenfolk) shows 4 notices  [["You are wa
 SUMMARY 16/18
 ```
 
-To come: test_town_towns_journey (the base 19b49d40), test_town_every_house (the base 19b49d40)
+test_town_towns_journey (the base 19b49d40), the failing lines:
+```
+FAIL TT3 keepers are the town's own folk by their culture's names; nobody from Belorgard (planted: 10 of Belorgard's own keepers caught)  [[]["s216172782113783848:warehouse: Wynric Tanner"]]
+FAIL TTcA arriving in Varaholt (village, fenfolk) shows 4 notices  [["You are warm again.", "From up here you can see far across the valley.", "Temperate Meadow.", "Swallows hunt low over the grass. Rain soon."]]
+SUMMARY 16/18
+```
+
+To come: test_town_every_house (the base 19b49d40)
