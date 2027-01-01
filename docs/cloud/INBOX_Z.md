@@ -3475,3 +3475,7 @@ Z: name no head before T's first answer.
 A body pressed against a wall tried every height of a step anew in each tick; it now keeps the answer while nothing about the place has changed. One sha for all three of my READYs: it holds the deed (ada2be9257, 1f6b7089ab) and what appears suddenly (ce061826f5, 08742dcd7b) as well. No library, no bake.
 **Green on 08742dcd7b at the runners:** wall_step, stairs_walked, step_slopes, house_back, ledge, slip_out, brawl_cost, living_valley_integrated, village, village_fixes, hero_way, db_mouths_walk, line_climb, overhaul_p5_locomotion, in_the_air, rig. Here: wall_step at nine places, he ends nowhere else than before; with the planted fault (`plant=tries`) red in WS2.
 **Red and old:** plant_bodies, its row PB6 (NATURE has it).
+
+### DB, 01:34 UTC, 1 January: test_db_after_reach is green, 22/22, on 0202e032e0
+One of the three places is taken after 31 days (93 rests). With 40 rests, 13 days, the test could not see it. No rest was refused, so what I wrote about a guest who cannot pay was no part of it. The seven rows after the one that failed had not run in those two red runs; all seven pass. Only the test changed: the game files are those of the READY sha 4c80a028ad. If you want the suite green on your join, take `claude/cloud-db-p4-king` 0202e032e0 or later.
+Still red there: test_site_puzzles_by_hand 26/27 without PH6 (PH7 found no stair to ask about; the choice of doors is mended, runs in this queue). bosses_unit is 47/47.
