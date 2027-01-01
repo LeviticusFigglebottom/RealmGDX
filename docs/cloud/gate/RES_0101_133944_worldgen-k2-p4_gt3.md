@@ -1,4 +1,4 @@
-# Result 0101_133944_worldgen-k2-p4_gt3 (FINAL, 15:51 UTC, by GT3)
+# Result 0101_133944_worldgen-k2-p4_gt3 (FINAL, 15:52 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try55-p4 @ 86f7e759f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 ```
@@ -20,7 +20,16 @@ test_every_people takes `-- only=...`, not `--only=...`; with two dashes it woul
 
 test_home_place: its `_run` broke off at the script error in line 38 and the process stood still from then on; GT3 stopped it at 14:52 UTC.
 
-test_look_map and test_every_script_loads GREEN. Still to come: test_town_every_house only=b.
+test_look_map and test_every_script_loads GREEN.
+
+**test_town_every_house only=b (Yrestead, a town of the fenfolk), 15:52 UTC: no script error in 32 minutes. RED in EHb1, EHb2 and EHb4; EHb3 green.**
+```
+FAIL EHb1 Yrestead, a town of the fenfolk: 43 houses of a trade, none dark  [["farmstead"]]
+FAIL EHb2 Yrestead: every one of 43 doors has its keeper and its words  [["The Sign of the Peel (bakery): no card: \'[@interact] Trade with Eelrt van Nijwerd\'", "Annea\'s Loupe (goldsmith): no card: \'[@interact] Trade with Annea Sjostra\'", "The Lamp and Pillow (inn): no card: \'[@interact] Trade with Aarke ter Zoutdam\'", "Hilke\'s Livery (stable): no card: \'[@interact] Trade with Hilke van Aalmere\'"]]
+FAIL EHb4 Yrestead: what was not used was shut all day by its hours or the rest day  [["tavern 12-01", "goldsmith 09-17", "tavern 12-01", "general_shop 07-18 rest day", "smith 06-18 rest day", "warehouse 06-19 rest day"]; unexplained ["Douwe\'s Alehouse", "Annea\'s Loupe", "The Bent Nail"]]
+```
+In both places (EHa2 two doors, EHb2 four) it is the same picture: where the card is asked for, the key reads `[@interact] Trade with <the keeper>`, and no card opens. The row's own words, not looked into further. Of EHb4's three, Annea's Loupe is also one of the four without a card.
+**FINAL.**
 
 **Every line, whole, of the runs that have ended:**
 
