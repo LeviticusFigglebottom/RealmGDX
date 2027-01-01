@@ -1,4 +1,4 @@
-# Result 0101_001336_motion-pair5-p4_gt5 (partial, 01:41 UTC, by GT5; 9 of 7)
+# Result 0101_001336_motion-pair5-p4_gt5 (FINAL, 02:20 UTC, by GT5; 10 of 7)
 - taken by GT5, 2027-01-01 00:17 UTC
 - branch: claude/prod-motion-trial-p4 @ 001f0c4b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -13,8 +13,9 @@
 | test_n_fights_e2e_part_careful | PASS | 2349 | 5.5 | 0 | 1 |
 | test_n_fights_e2e_careful_then_crag_seed_15 | **red** (exit 143) | 1479 | 5.4 | 0 | 0 |
 | test_n_fights_e2e_careful_then_crag_seed_15_four_tries | **red** (exit 143) | 827 | 5.3 | 0 | 0 |
+| test_n_fights_e2e_part_fall | **red** (exit 1) | 2340 | 5.5 | 0 | 1 |
 
-Still to come: test_n_fights_e2e_part_fall
+
 
 ### test_n_fights_e2e_part_crag_seed_15: 13 lines
 ```
@@ -91,6 +92,12 @@ ValleyWorld arrival: a plant stands at (-276.16, 18.62, 15.87); set down beside 
     TOAST [761.8] The birds have gone to ground, and the cloud piles up. Thunder by evening.
     TOAST [763.3] Your scouting improves: level 5.
 Terminated
+```
+
+### test_n_fights_e2e_part_fall: failing lines
+```
+  [FAIL] FALL :: toll-takers wait on the road in the second journey
+  [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
 ```
 
 ## Notes
