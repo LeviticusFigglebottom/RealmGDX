@@ -1,8 +1,10 @@
-# Result 0101_063354_interface-play3-p4_gt6 (part, 4 to come, by GT6)
+# Result 0101_063354_interface-play3-p4_gt6 (FINAL, complete, by GT6)
 - branch: claude/prod-interface-p4 @ 3d537448; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 362; leak or orphan lines: 1
+- **0 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 362; leak or orphan lines: 1
 
 taken by GT6: suites test_sk_wits, test_w_ledger_law, test_w_one_ledger_journey, test_taken_by_the_watch, test_w_own_trade_live, 07:07 UTC. **What is not named here is free.**
+
+What is not in the table: superseded by 0101_070938_interface-pa3-p4, where GT6 has the same.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
