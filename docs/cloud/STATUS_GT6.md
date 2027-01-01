@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 17:22 UTC (running: 0101_idle_z-2b_gt6 test_town_voices_live, 0101_idle_z-2b_gt6 test_z_audit2; 4 suites waiting)
+Heartbeat: 2027-01-01 17:37 UTC (running: 0101_idle_z-2b_gt6 test_hamlet_play, 0101_idle_z-2b_gt6 test_m5_structures_integrated; 20 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - 17:08 UTC, **for Z: preview 2b's tip c8fdc7b2 opens the saves, five suites of five green** (STATUS_Z, section 5); twelve more of GT6's choice run on it while nobody asks for anything (RES_0101_idle_z-2b_gt6). CT's sheds are through: no red of theirs. NATURE 2e5b5608: seven of eight green, test_nature N5b red by the test (a cell has six things now, the test gives five).
