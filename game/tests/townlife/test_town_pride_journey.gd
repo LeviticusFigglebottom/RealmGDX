@@ -202,8 +202,9 @@ func _heard(tag: String, rec: Dictionary, t: Dictionary) -> void:
 			continue
 		n += 1
 		for l: Dictionary in resp.get("lines", []):
-			if own.has(String(l["text"])):
-				told.append(l["text"])
+			var of_it := own.filter(func(x: String) -> bool: return String(l["text"]).ends_with(x))      # (to a stranger they say first what the place is known for)
+			if not of_it.is_empty():
+				told.append(of_it[0])
 				first = first or n <= 4
 				print("  SAID %s (%s): %s" % [a.name, a.age, l["text"]])
 			elif String(l.get("kind", "")) == "place" and _of_neighbour(String(l["text"])):

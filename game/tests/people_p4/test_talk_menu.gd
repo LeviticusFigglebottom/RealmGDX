@@ -378,7 +378,10 @@ func _fresh(talk: ResidentTalk, dl: ValleyDeeds) -> void:
 		talk.menus()._of(int(ctx["slot"]))["kept"].clear()
 		got[-1].append(of.call([{"who": npc, "text": "I need a hand.", "kind": "hook"}, {"who": npc, "text": "We know who put the torch to it.", "kind": "town", "his": true}]))
 		talk.menus()._of(int(ctx["slot"]))["kept"].clear()
-		got[-1].append(of.call([{"who": npc, "text": "The granary is on fire.", "kind": "town", "fresh": true}, {"who": npc, "text": "Since you put the torch to it, grain is dear.", "kind": "deed_consequence", "his": true}]))
+		(talk.menus()._of(int(ctx["slot"]))["said"] as Dictionary).clear()           # (he has not yet been told by them what he did)
+		for _twice in 2:
+			got[-1].append(of.call([{"who": npc, "text": "The granary is on fire.", "kind": "town", "fresh": true}, {"who": npc, "text": "Since you put the torch to it, grain is dear.", "kind": "deed_consequence", "his": true}]))
+			talk.menus()._of(int(ctx["slot"]))["kept"].clear()
 	TalkMenu.planted_stale = false
 	# He has risen here since they last spoke: that greeting is heard, whatever else they have to say; the day after it is a greeting like any.
 	var rose: Array = []
@@ -400,7 +403,7 @@ func _fresh(talk: ResidentTalk, dl: ValleyDeeds) -> void:
 	TalkMenu.planted_unasked = false
 	talk.talking = 0
 	talk.menus().from_dict(0, {})
-	_ok("MU21", got[0][0].has("place!") and not got[0][0].has("hook") and got[0][1] == ["greet", "news"] and got[0][2] == ["town"] and got[0][3] == ["deed_consequence"], "what has just come over the place is said first; idle talk leaves the greeting its place", got[0])
+	_ok("MU21", got[0][0].has("place!") and not got[0][0].has("hook") and got[0][1] == ["greet", "news"] and got[0][2] == ["town"] and got[0][3] == ["deed_consequence"] and got[0][4] == ["town!"], "what has just come over the place is said first; idle talk leaves the greeting its place", got[0])
 	_ok("MU21", not got[1][0].has("place!") and got[1][1] != ["greet", "news"] and got[1][2] != ["town"], "planted: fresh news sinks", got[1])
 	_ok("MU21", rose[0] == [["hook"], ["greetwarden"], ["hook"]] and rose[1][1] == ["hook"], "that he has risen here is said, and not lost where somebody has more to say; planted: lost", rose)
 	_ok("MU21", put[0][0] == 2 and put[1][0] == 1 and (put[0][1] as Array).has("regard:no"), "yes and no never stand there without the question; planted: only the news is said", put)
