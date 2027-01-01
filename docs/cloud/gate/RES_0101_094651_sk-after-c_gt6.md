@@ -1,6 +1,6 @@
-# Result 0101_094651_sk-after-c_gt6 (part, 4 to come, by GT6)
+# Result 0101_094651_sk-after-c_gt6 (part, 3 to come, by GT6)
 - branch: claude/cloud-sk-after @ 64174805; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **13 pass, 3 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **13 pass, 4 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_roll_cloak, test_gear_on_back, test_told_in_play, test_place_moments_stage, test_every_store_read_back, and since 10:35 UTC test_hall_sounds, test_siege_town, test_siege_task, test_envoy_bearer, test_war_recall, test_work_free, test_stairs_walked, 09:49 UTC. **What is not named here is free.**
 
@@ -34,6 +34,7 @@ taken by GT6: suites test_falls_rim, test_falls_footing, test_cloak_rider, test_
 | test_war_recall | 64174805 | **FAIL** rc=1 | 307 | 5.0 | 0 |
 | test_work_free [--fixed-fps 60] | 64174805 | pass | 646 | 5.5 | 0 |
 | test_war_recall (without_the_23_lanes) | f6866677 | pass | 229 | 4.5 | 0 |
+| test_gt6_recall (what_holds_the_card) | 64174805 | **FAIL** rc=1 | 375 | 5.1 | 0 |
 
 **test_told_in_play** @ 64174805 (rc=1, 165 s)
 ```
@@ -58,4 +59,31 @@ FAIL [RING] the besieger's own envoy is let in, and is heard  (prompt '', set ou
 FAIL [RECALL] ENVOYS: before the war is certain a card names each neighbour that will answer, with its men  (named 0; )
 FAIL [RECALL] the heralds are called back: no war, and the crown's standing pays  (wars 1, legitimacy 0.304 -> 0.304)
 FAIL [RECALL] and it is closed there when there is peace
+```
+
+**test_gt6_recall (what_holds_the_card)** @ 64174805 (rc=1, 375 s)
+```
+FAIL [RECALL] ENVOYS: before the war is certain a card names each neighbour that will answer, with its men  (named 0; )
+FAIL [RECALL] the heralds are called back: no war, and the crown's standing pays  (wars 1, legitimacy 0.304 -> 0.304)
+FAIL [RECALL] and it is closed there when there is peace
+```
+
+test_gt6_recall (what_holds_the_card) @ 64174805, lines asked for:
+```
+GT6 before hour 0 | tick 391 | busy false modal false [pause false overlay false station false road false wild false orch false exch false asking false on_road false anvil false] | queue [] | brings [] | arrived true | prompt '[@interact] Study the map table: the band, decrees and plots' | answer [2] told ["told", "cost0", "march", "cards", "word", "reign"]
+GT6 hour 0 (true) frame 0 | tick 420 | busy false modal false [pause false overlay false station false road false wild false orch false exch false asking false on_road false anvil false] | queue [] | brings [] | arrived false | prompt '[@interact] Ask for a bed for the night' | answer [2] told ["told", "cost0", "march", "cards", "word", "reign"]
+GT6 hour 0 (true) frame 30 | tick 420 | busy false modal false [pause false overlay false station false road false wild false orch false exch false asking false on_road false anvil false] | queue [] | brings [] | arrived false | prompt '[@interact] Ask for a bed for the night' | answer [2] told ["told", "cost0", "march", "cards", "word", "reign"]
+GT6 hour 0 (true) frame 89 | tick 420 | busy false modal false [pause false overlay false station false road false wild false orch false exch false asking false on_road false anvil false] | queue [] | brings [] | arrived false | prompt '[@interact] Ask for a bed for the night' | answer [2] told ["told", "cost0", "march", "cards", "word", "reign"]
+GT6 before hour 1 | tick 420 | busy false modal false [pause false overlay false station false road false wild false orch false exch false asking false on_road false anvil false] | queue [] | brings [] | arrived false | prompt '[@interact] Ask for a bed for the night' | answer [2] told ["told", "cost0", "march", "cards", "word", "reign"]
+GT6 hour 1 (true) frame 0 | tick 480 | busy false modal false [pause false overlay false station false road false wild false orch false exch false asking false on_road false anvil false] | queue [] | brings [] | arrived false | prompt '[@interact] Ask for a bed for the night' | answer [0] told ["told", "cost0", "march", "cards", "word", "reign"]
+GT6 hour 1 (true) frame 30 | tick 480 | busy false modal false [pause false overlay false station false road false wild false orch false exch false asking false on_road false anvil false] | queue [] | brings [] | arrived false | prompt '[@interact] Ask for a bed for the night' | answer [0] told ["told", "cost0", "march", "cards", "word", "reign"]
+GT6 hour 1 (true) frame 89 | tick 480 | busy false modal false [pause false overlay false station false road false wild false orch false exch false asking false on_road false anvil false] | queue [] | brings [] | arrived false | prompt '[@interact] Ask for a bed for the night' | answer [0] told ["told", "cost0", "march", "cards", "word", "reign"]
+GT6 before hour 2 | tick 480 | busy false modal false [pause false overlay false station false road false wild false orch false exch false asking false on_road false anvil false] | queue [] | brings [] | arrived false | prompt '[@interact] Ask for a bed for the night' | answer [0] told ["told", "cost0", "march", "cards", "word", "reign"]
+GT6 hour 2 (true) frame 0 | tick 540 | busy false modal false [pause false overlay false station false road false wild false orch false exch false asking false on_road false anvil false] | queue [] | brings [] | arrived false | prompt '[@interact] Ask for a bed for the night' | answer [0] told ["told", "cost0", "march", "cards", "word", "reign"]
+GT6 hour 2 (true) frame 30 | tick 540 | busy false modal false [pause false overlay false station false road false wild false orch false exch false asking false on_road false anvil false] | queue [] | brings [] | arrived false | prompt '[@interact] Ask for a bed for the night' | answer [0] told ["told", "cost0", "march", "cards", "word", "reign"]
+GT6 hour 2 (true) frame 89 | tick 540 | busy false modal false [pause false overlay false station false road false wild false orch false exch false asking false on_road false anvil false] | queue [] | brings [] | arrived false | prompt '[@interact] Ask for a bed for the night' | answer [0] told ["told", "cost0", "march", "cards", "word", "reign"]
+GT6 before hour 3 | tick 540 | busy false modal false [pause false overlay false station false road false wild false orch false exch false asking false on_road false anvil false] | queue [] | brings [] | arrived false | prompt '[@interact] Ask for a bed for the night' | answer [0] told ["told", "cost0", "march", "cards", "word", "reign"]
+GT6 hour 3 (true) frame 0 | tick 600 | busy false modal false [pause false overlay false station false road false wild false orch false exch false asking false on_road false anvil false] | queue [] | brings [] | arrived false | prompt '[@interact] Ask for a bed for the night' | answer [0] told ["told", "cost0", "march", "cards", "word", "reign"]
+GT6 hour 3 (true) frame 30 | tick 600 | busy false modal false [pause false overlay false station false road false wild false orch false exch false asking false on_road false anvil false] | queue [] | brings [] | arrived false | prompt '[@interact] Ask for a bed for the night' | answer [0] told ["told", "cost0", "march", "cards", "word", "reign"]
+GT6 hour 3 (true) frame 89 | tick 600 | busy false modal false [pause false overlay false station false road false wild false orch false exch false asking false on_road false anvil false] | queue [] | brings [] | arrived false | prompt '[@interact] Ask for a bed for the night' | answer [0] told ["told", "cost0", "march", "cards", "word", "reign"]
 ```
