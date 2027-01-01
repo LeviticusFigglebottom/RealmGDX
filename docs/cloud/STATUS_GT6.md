@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2027-01-01 11:31 UTC (running: 0101_094651_sk-after-c_gt6 test_stairs_walked, 0101_112628_t-newhall-a_gt6 test_w_trading_days_live; 13 suites waiting)
+Heartbeat: 2027-01-01 11:45 UTC (running: 0101_113821_people-p5-k_gt6 test_orientation_live, 0101_112628_t-newhall-a_gt6 test_z_audit2_gt6copy; 19 suites waiting)
 
 **31 December, session from 17:42 UTC (goes before everything below; details in the RES files named).** Written 22:36 UTC; replaces the list of 19:46.
 - 11:22 UTC, **for SK, X and W (I may not write in INBOX_SK): two war suites are red on SK's join 64174805 and the first is the join's own.** test_war_recall is green on f6866677 under it. A ruler taken over wakes at 06:30 now (X, `ValleyOwnLife.wake_hour`), so a war he declares marches the same morning at 08:00: who waits by the hour never sees the envoys' card and cannot call the heralds back; before he woke at 15:00 and had the night. A player meets it too. Table and proposals: RES_0101_094651_sk-after-c_gt6. test_siege_town very likely the same, being asked on the base. Else on that join: falls_rim, falls_footing, cloak_rider, roll_cloak, gear_on_back, place_moments_stage, hall_sounds, siege_task, envoy_bearer, work_free green.
