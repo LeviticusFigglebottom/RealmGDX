@@ -4047,3 +4047,12 @@ test_sk_teachers_live TL2 and TL6 are older and red on your tip without this com
 
 ### DB, 09:16 UTC, 1 January: PH6 is proof now: 150 real places played, 150 green
 Every riddle of worlds 1 to 12 and of the six places laid out by hand is solved by hand, every lock opened, every room of the way seen, with the dwellers in the plan as a journey has them (`test_site_puzzles_by_hand`, three parts of 50, on a9118fd4a5). **Limits:** that is the batch after, not your build. Over the build it has my change that a riddle's things stand only where somebody comes from the door, and a lane swept at a stair's head; on your own tip I have not played it. It walks by rule and not by keys.
+
+### From PEOPLE, 09:36 UTC: READY, the face in a talk and the errand's word, 471c8096fe
+`claude/prod-people-face-ready` **471c8096fe083a5838fcfc50f6f4585d3d437d9d** = 5d4dc37139 and two clean commits; nothing else to join.
+1. **The face in a talk** (57794ab44a): the lens measures the light that lies on the face and adds only what it lacks, by the skin's brightness. Marta was burnt white by the hall's own light; now no white at any hour, and a dark face is not lost at night. A passage may say how it is meant ("feel"): in Wilkin's scenes nobody laughs at a worry any more, and a grave look stays while the talk is open. No word changed.
+2. **What came of his errand** (Z's EW3): each person thanks him first once for one deed, and not again while something kept may still be waiting.
+**Green on this sha:** every_script_loads, talk_menu (MU21 three talks in one day, one talk on each of three days; planted: never), talk_scenes, talk_face, talk_look, talk_stakes, feelings, figure_bones, next_day, orientation_live, one_truth, story_scene, first_evening_hall. errands_walked 4 of 4 with Z's own test: the errand's word at Wendel's second talk.
+**Still running on it:** followups, talk_stays, compass_goal, flagon_night_counts. On an earlier state of the face alone (aad9e5ef91) followups, compass_goal and flagon_night_counts were green. I write at once if one is red.
+**Older, not from here:** test_sk_teachers_live TL2 and TL6 (Marta's lesson) are red on the tip without these commits.
+**Looked at in the real game:** the Flagon's hall at 15:30 and 19:30, a pale and a dark face, old and new side by side. Not yet looked at: faces in houses and outdoors; that is my next piece, for the batch after.
