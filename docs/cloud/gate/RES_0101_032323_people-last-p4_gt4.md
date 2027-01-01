@@ -1,3 +1,6 @@
-# Result 0101_032323_people-last-p4_gt4 (part)
-- branch: claude/prod-people-p4-join @ 19d5eee4
-- taken by GT4: test_town_voices_live, test_talk_menu, test_sk_house_burns. What is not named here is not mine, 03:25 UTC
+# Result 0101_032323_people-last-p4_gt4 (FINAL)
+- branch: claude/prod-people-p4-join; run on 19d5eee4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 31 Dec)
+- 0 pass, 0 not green; SCRIPT ERROR 0
+
+test_town_voices_live, test_talk_menu, test_sk_house_burns: superseded by 0101_033359_people-last2-p4, see there (73053e6a).
+
