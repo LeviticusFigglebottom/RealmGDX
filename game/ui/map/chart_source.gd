@@ -27,6 +27,7 @@ static func read(lv: Node, slot: int, sites: Array) -> Dictionary:
 	var out := {"ground": Ground.of(w, "country" if w.region != null else "valley"), "places": places(lv, slot, sites), "hero": {}, "goal": {}, "pins": [], "fog": fog(mk, slot)}
 	if w.region != null:
 		out["finer"] = func(view: Rect2) -> Array[RefCounted]: return Ground.finer(w, view)      # one map: closer, it is drawn in a finer hand
+	out["houses"] = houses(lv, slot)
 	var hero: Variant = lv.get(&"player_actor")
 	if is_instance_valid(hero):
 		var p := (hero as Node3D).global_position
@@ -174,6 +175,24 @@ static func places(lv: Node, slot: int, sites: Array) -> Array[Dictionary]:
 				"known": mk.is_revealed(slot, p.x, p.z), "crisis": false})
 	out.append_array(wild)
 	out.append_array(PlaceBook.calls(lv, slot))
+	return out
+
+
+## The houses of trade by what they are for: [{at, text ("Bakery"), word ("The Warm Loaf, a bakery")}], those on ground he has seen.
+## Asked of the towns' own cards, so the chart, the door and the keeper tell of one house.
+static func houses(lv: Node, slot: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var life := ValleyLife.of(lv)
+	var tl := (life.provider("townlife") if life != null else null) as TownLife
+	if tl == null:
+		return out
+	var mk := MapKnowledge.of(lv.get(&"session"))
+	for t: Dictionary in tl.towns(lv):
+		for b: Dictionary in t["businesses"]:
+			var p: Vector3 = b["pos"]
+			var noun := String((TownCatalog.kind(String(b["kind"])).get("words", {}) as Dictionary).get("noun", ""))
+			if noun != "" and mk.is_revealed(slot, p.x, p.z):
+				out.append({"at": Vector2(p.x, p.z), "text": noun.left(1).to_upper() + noun.substr(1), "word": words("house").format({"name": b["name"], "use": noun})})
 	return out
 
 

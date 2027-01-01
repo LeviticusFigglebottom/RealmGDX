@@ -23,8 +23,12 @@ static var INK: Color:
 static var _inks := {}
 
 ## The sides of the finer sheets, metres, and how many are kept at once besides the whole and home.
-const FINER_M: Array[float] = [2304.0, 768.0]
-const KEPT := 6
+## Each is half as broad as the one before, so that at every nearness a stroke of the sheet is about a stroke on the glass.
+const FINER_M: Array[float] = [2304.0, 1152.0, 576.0, 288.0, 144.0]
+const UNDER := 2                       # of the finest sheet for a view, and so many less one broader ones, that come first and serve meanwhile
+const KEPT := 7
+const TREES_M := 3.4                   # no two trees nearer: closer by, the same wood is not drawn thicker
+const DOORS_M := 600.0                 # a sheet no broader than this shows the doors
 const LANDS := &"chart_lands"
 const NAME_FONT := "res://fonts/IMFellEnglishSC-Regular.ttf"
 const NAMES_M: Array[float] = [13.0, 11.0, 9.5, 8.0, 7.0, 6.0]      # how tall a quarter's name may be written, the best first
@@ -39,6 +43,7 @@ var heights := PackedFloat32Array()          # N x N
 var waters := PackedFloat32Array()           # N x N: metres to the water's edge, negative in it
 var roads: Array[Dictionary] = []            # {pts: PackedVector2Array, half, rank (1 highroad, 2 lane or trail)}
 var houses: Array[Rect2] = []                # footprints, world metres
+var streets: Array[Dictionary] = []          # the ways inside the towns that are no roads of the country: {pts, half}
 var quarters: Array[Dictionary] = []         # {id, kind, place, poly, name, font_m, at, turn}: what lies on this sheet; no `at`: no room for its name
 var build_ms := 0.0                          # from its beginning until the workers are done
 var hand_ms := 0.0                           # on the main thread
@@ -99,7 +104,7 @@ static func finer_for(view: Rect2, whole: Rect2) -> Array[Array]:
 		var c := (view.get_center() / step).round() * step
 		c = c.clamp(whole.position + Vector2.ONE * side * 0.5, whole.end - Vector2.ONE * side * 0.5)
 		out.append(["land:%d:%d:%d" % [int(side), roundi(c.x), roundi(c.y)], Rect2(c - Vector2.ONE * side * 0.5, Vector2.ONE * side)])
-	return out
+	return out.slice(-UNDER)
 
 
 ## The finer sheets to lay under `view`, broad ones first; those that are missing are begun, one at a time. [] without a country.
@@ -415,7 +420,7 @@ func _box(c: Vector2, half: Vector2, rot := 0.0) -> PackedVector2Array:
 
 
 ## `half` in the house's own frame, turned by `rot`.
-func _house(c: Vector2, half: Vector2, big: bool, rot := 0.0) -> void:
+func _house(c: Vector2, half: Vector2, big: bool, rot := 0.0, door := Vector2.INF) -> void:
 	var round_it := Rect2(c, Vector2.ZERO)
 	for q: Vector2 in _box(c, half, rot):
 		round_it = round_it.expand(q)
@@ -428,6 +433,14 @@ func _house(c: Vector2, half: Vector2, big: bool, rot := 0.0) -> void:
 	_line(box, _px(3.4), INK)
 	var along := (Vector2(half.x, 0) if half.x >= half.y else Vector2(0, half.y)).rotated(rot)
 	_stroke(c - along, c + along, _px(1.8), _px(1.8), Color(INK, 0.8))           # the ridge
+	if door == Vector2.INF or rect.size.x > DOORS_M:
+		return
+	var at := (door - c).rotated(-rot)                # the door: a pale step in the wall it opens in
+	var side := absf(at.x) * half.y > absf(at.y) * half.x
+	at = Vector2(signf(at.x) * half.x, clampf(at.y, -half.y, half.y)) if side else Vector2(clampf(at.x, -half.x, half.x), signf(at.y) * half.y)
+	var step := Vector2(0.45, 0.75) if side else Vector2(0.75, 0.45)
+	_fill(_box(c + at.rotated(rot), step + Vector2.ONE * _px(2.4), rot), INK)
+	_fill(_box(c + at.rotated(rot), step, rot), _col["road"])
 
 
 ## The quarters: wash, line and where their names go.
@@ -548,7 +561,9 @@ func _draw_houses(ls: ValleyLandscapeBuilder, design: RegionDesign) -> void:
 			var half: Vector2 = s["half"]
 			if String(s["type"]) == "market_cross" or half == Vector2.ZERO:
 				continue
-			_house(s["pos"], half * (0.9 if kind == "valley" else 1.0), String(s["type"]) != "cottage")
+			var turn := int(s["rot"])
+			var front := half.y if (turn & 1) == 0 else half.x      # (`half` is in the world's axes)
+			_house(s["pos"], half * (0.9 if kind == "valley" else 1.0), String(s["type"]) != "cottage", 0.0, (s["pos"] as Vector2) + Towns.in_world(s, Vector2(0, front)))
 	if design:
 		for s: Dictionary in design.sites:
 			for part: Variant in s.get("parts", []):
@@ -560,20 +575,22 @@ func _draw_houses(ls: ValleyLandscapeBuilder, design: RegionDesign) -> void:
 			for st: Dictionary in rec.get("streets", []):
 				if not bool(st["real"]) and (st["points"] as PackedVector2Array).size() > 1:      # a real one is a road, drawn with the roads
 					_band(st["points"], maxf(float(st["half_width"]), _px(1.6)), _col["road"])
+					streets.append({"pts": st["points"], "half": float(st["half_width"])})
 			for b: Dictionary in rec.get("buildings", []):
 				var own := Towns.own_half(b)
-				_house(b["pos"], own, String(b["type"]) != "cottage", Towns.in_world(b, Vector2.RIGHT).angle())
+				_house(b["pos"], own, String(b["type"]) != "cottage", Towns.in_world(b, Vector2.RIGHT).angle(), b.get("door", Vector2.INF))
 
 
 ## Woods: single trees, drawn from the north down so that the nearer stands before the farther.
 func _draw_trees() -> void:
-	var gap := rect.size.x / 62.0
+	var gap := maxf(rect.size.x / 62.0, TREES_M)
+	var across := ceili(rect.size.x / gap)
 	var ls := _ls
 	var design := _design
-	for j in 62:
+	for j in across:
 		if _gone:
 			return
-		for i in 62:
+		for i in across:
 			var p := rect.position + Vector2(i + 0.5 + 0.8 * (_rand(i, j, 5) - 0.5) + 0.5 * (j % 2), j + 0.5 + 0.7 * (_rand(i, j, 9) - 0.5)) * gap
 			if not rect.grow(-gap * 0.6).has_point(p):
 				continue
