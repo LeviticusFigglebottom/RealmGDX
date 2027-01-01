@@ -1,8 +1,10 @@
-# Result 0101_011735_people-join3-p4_gt6 (part, 2 to come, by GT6)
+# Result 0101_011735_people-join3-p4_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-people-p4-join @ c12d109c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_first_evening_keys, test_evening_by_mouse, 01:20 UTC. **What is not named here is free.**
+
+test_evening_by_mouse: superseded by 0101_012418_people-join4-p4, where GT6 has it.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
