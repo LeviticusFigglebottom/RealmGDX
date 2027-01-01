@@ -1,4 +1,4 @@
-# Result 0101_103911_people-p5-g_gt8 (FINAL, 10:57 UTC, by GT8)
+# Result 0101_103911_people-p5-g_gt8 (part, 1 to come, 10:58 UTC, by GT8)
 - branch: claude/prod-people-p5@f03ba09a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -38,4 +38,6 @@ SUMMARY 0/0
 ```
 
 **Taken by GT8, 10:40 UTC: test_talk_stays, test_life_regard, test_first_evening_hall, test_story_scene.** What is not named here is free.
+
+**test_life_regard: one row red, RG10, and only its last part: "the way back is told once" is told 0 times.** The same on 51622487 at GT4. RG12 is green in both halves (on fae0f129 it was red). The older count "told 2" was the caravans' news ("timber holds at 10 coppers"), as GT4's printout shows; now that the row looks for the notice's own sentence, it finds none. So this is the first time the row measures the way back at all, and it may be a fault in play: a man who has mended his standing would not be told that his doors are open. The rule in question is `_tell_fall` (valley_rank_verbs.gd:598), which waits `flip_days` (3) since the last notice. GT8 now runs a probe that prints day, standing and the last notice after every night; the cause follows here.
 
