@@ -264,6 +264,18 @@ func _one(drive: String) -> void:
 	l = OrientationLine.of(v.session)
 	ValleyOrientation.of(v).choose("skip")
 	await _frames(60)
+	var fam := ValleyFamily.of(v)                        # (by code: the same person, and he is wed to them)
+	fam.state(s)["spouse"] = {"key": key}
+	t = await _open(key)
+	var kin := (ValleyLife.of(v).provider("townlife") as TownLife).handlers["kin"] as TownKin
+	var wed := [kin.talk_fact(s, &"raised", key), String(t.last_response.get("scene", "")), _ids(t).has(TalkScenes.KEPT + TownKin.OWNER)]
+	TownKin.planted_to_a_spouse = true
+	wed.append(kin.talk_fact(s, &"raised", key))
+	TownKin.planted_to_a_spouse = false
+	t.close()
+	fam.state(s)["spouse"] = {}
+	await _frames(10)
+	_ok("OP6", wed == [false, "", true, true], "his wife or husband does not greet him with it: their usual page, and the matter a row of it; planted: it takes the page", wed)
 	t = await _open(key)
 	_ok("OP6", not OneVoice.held(v) and String(t.last_response.get("scene", "")) == String(who[3]), "with the line let go they speak of it first", [t.last_response.get("scene", ""), _said(t)])
 	t.close()

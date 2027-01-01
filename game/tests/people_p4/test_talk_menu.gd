@@ -449,8 +449,8 @@ func _fresh(talk: ResidentTalk, dl: ValleyDeeds) -> void:
 			home.append(ids(talk.menus().page(ctx, {"speaker": "Orin", "lines": [], "menu": [{"id": "hook:turn_in", "label": "It is done."}, {"id": "horse:x", "label": "About the horse."}, {"id": "flagon:room", "label": "A bed."},
 				{"id": "stake:x", "label": "About the door."}, {"id": "stake:y", "label": "About the wall."}, {"id": "topic:rumours", "label": "What is new?"}, {"id": "topic:self", "label": "How are you?"}, {"id": "family:household", "label": "Our family."}, {"id": "farewell", "label": "Goodbye."}]}, true)["menu"]))
 	TalkMenu.planted_house_behind = false
-	_ok("MU21", home.slice(0, 2).all(func(m: Array) -> bool: return m.has("family:household") and m.size() <= TalkMenu.MOST) and not home[2].has("family:household"),
-		"whoever is married finds his own house on the first page; planted: behind another", home)
+	_ok("MU21", home.slice(0, 2).all(func(m: Array) -> bool: return m.has("family:household") and m.size() <= TalkMenu.MOST) and not home[3].has("family:household"),
+		"whoever is married finds his own house on the first page, also when nothing else is asked of them now; planted: gone with the rest", home)
 	var tops: Array = []                       # a matter he put by stands first on the page, the same day, the day after, and when the book has been saved and read
 	talk.menus().from_dict(0, {})
 	for visit in 3:

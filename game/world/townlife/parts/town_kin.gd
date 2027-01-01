@@ -625,6 +625,7 @@ func _square(lv: Node) -> void:
 		sit["state"] = PeopleEnums.S_CLOSED
 
 
+static var planted_to_a_spouse := false    # tests only: as it was, his own wife's page was taken by it
 static var planted_reset := false          # tests only: as it was, hearing them out set their regard back to what the book says
 static var planted_everybody := false      # tests only: as it was, all five of the book spoke to him of a past with them
 var _node := ""                       # where the kept row opens their talk
@@ -639,7 +640,8 @@ func talk_fact(slot: int, name: StringName, person_key: String) -> Variant:
 	if not is_own(rec) or person_key != String(rec["key"]) and not planted_everybody:
 		return null                                # the other four of the book have no such thing with him
 	match String(name):
-		"raised": return String(rec["state"]) == "due" and not OneVoice.held(lv)      # they speak of it once his first worry is over
+		"raised": return String(rec["state"]) == "due" and not OneVoice.held(lv) \
+			and (planted_to_a_spouse or ValleyFamily.of(lv).spouse_key(slot) != person_key)      # they speak of it once his first worry is over; the one he is wed to does not greet him as a pupil come home (the row is there)
 		"open": return String(rec["state"]) in ["due", "asked", "taken", "refused", "late"]
 		"taken": return String(rec["state"]) == "taken"
 		"found": return String(rec["state"]) == "taken" and int(rec["step"]) > 0
