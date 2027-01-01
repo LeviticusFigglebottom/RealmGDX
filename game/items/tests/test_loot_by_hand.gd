@@ -6,6 +6,7 @@ extends SceneTree
 ##   LB3  opened again the same things lie there; a click on "Take all" takes them and the coin, the page goes, the body is done with
 ##   LB4  the same by keys alone: Enter takes one, Esc closes, the arrows reach "Take all"
 ##   LB5  after it the pointer belongs to the look again
+##   LB7  what is framed when the page opens is what the sheet tells of, and everything there has its name in words
 ##   LB6  planted: as it is without a screen, everything is taken at once and there is no page
 ##   godot --path game --script res://items/tests/test_loot_by_hand.gd
 
@@ -78,12 +79,17 @@ func _go() -> void:
 			continue
 		var b: LootBody = rec["body"]
 		var lay := b.items.size()
+		var framed := w._socks.values().filter(func(k: ItemSocket) -> bool: return k.chosen)
+		var said: String = " ".join(w._card.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
+		var thing: ItemSocket = framed[0] if framed.size() == 1 else null
+		h.ok(thing != null and h.vp.gui_get_focus_owner() == thing and said.to_lower().contains((thing.words if thing.item == null else GearCatalog.title(thing.item)).to_lower()), "LB7 %s: the sheet tells of what is framed (%s)" % [tag, said.left(60)])
+		h.ok(w._socks.values().all(func(k: ItemSocket) -> bool: return k is ExchangeWindow.TradeRow and k.words != ""), "LB7 %s: everything has its name (%s)" % [tag, ", ".join(w._socks.values().map(func(k: ItemSocket) -> String: return k.words))])
 		await _shot("loot_%s" % tag.replace(" ", "_"))
 		if by_keys:                                     # the first place is his coin: on to a thing
 			for _i in 4:
 				if w._focus.begins_with("their:"):
 					break
-				await _key(KEY_RIGHT)
+				await _key(KEY_DOWN)
 			await _key(KEY_ENTER)
 		else:
 			h.ok(await Mouse.click(h.vp, w._socks["their:0"] as Control) == "", "LB2 %s: the pointer gets hold of a thing" % tag)
@@ -106,10 +112,10 @@ func _go() -> void:
 		var coin := v.session.purse.coin(0)
 		var all := w.find_child("TakeAllButton", true, false) as Button
 		if by_keys:
-			for _i in 12:
+			for _i in 20:
 				if h.vp.gui_get_focus_owner() == w.find_child("TakeAllButton", true, false):
 					break
-				await _key(KEY_DOWN if _i < 6 else KEY_RIGHT)
+				await _key(KEY_DOWN if _i < 14 else KEY_RIGHT)
 			all = h.vp.gui_get_focus_owner() as Button
 			h.ok(all != null and all.name == "TakeAllButton", "LB4 the arrows reach \"Take all\" (%s)" % (all.name if all != null else &"nothing"))
 			await _key(KEY_ENTER)
