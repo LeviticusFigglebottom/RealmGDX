@@ -1461,3 +1461,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2027-01-01 00:15 UTC: heartbeat (running: 1231_234411_worldgen-r91-p4_gt3 test_towns_whole_only_free_cities_1_free_cities_2_free_cities_3_free_cities_4, 0101_000535_quests-tt_gt3 test_orientation_live, 1231_224201_people-menu7-p4_gt3 test_ws3_hamlet_talk_live; 12 waiting)
 - 2027-01-01 00:17 UTC: GT3 takes of 0101_001655_people-menu11-p4 (0ab94d90): test_followups. Results in RES_0101_001655_people-menu11-p4_gt3.md.
 - 2027-01-01 00:18 UTC: GT3 takes of 0101_001720_dungeons-t44-p4 (fd6aa944): test_db_barrow_refuge. Results in RES_0101_001720_dungeons-t44-p4_gt3.md.
+- 2027-01-01 00:20 UTC: GT3 takes of 0101_001933_interface-join-p4 (5e70e959): test_map_country test_life_house_inside test_every_place_page. Results in RES_0101_001933_interface-join-p4_gt3.md.
