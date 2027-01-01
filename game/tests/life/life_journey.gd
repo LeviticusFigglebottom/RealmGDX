@@ -261,6 +261,21 @@ static func _stand_at_the_bar(tree: SceneTree, v: LivingValley, tries: int) -> b
 		face(v, FlagonHall.of(v).at("bed"))
 		for _f in 45:
 			await tree.process_frame
+		# He comes for the first time by night: then the bed is there at once, and Marta calls him over by herself. He hears her out first.
+		var talk := ValleyTalk.of(v)
+		for _k in 3:
+			if not talk.is_open():
+				break
+			talk.choose("farewell")
+			for _f in 240:
+				if not talk.is_open():
+					break
+				await tree.process_frame
+			if talk.is_open():
+				talk.close()
+			face(v, FlagonHall.of(v).at("bed"))
+			for _f in 45:
+				await tree.process_frame
 		if v.hud.prompt_text().to_lower().contains(words):
 			return true
 		var who := v.interact_target()
