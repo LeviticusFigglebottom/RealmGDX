@@ -94,6 +94,7 @@ func _run() -> void:
 	c.gate("OL0", String(r.get("group", "")) == ValleyOwnLife.group_of(which) and c.hour() >= 6.0 and c.hour() < 8.0 and not o.line().is_active(c.v.local_slot), "it begins in that life, at first light, and on no guided road",
 		"%s, %.1f h, %s" % [str(r), c.hour(), o.current_step_id()])
 	if r.is_empty():
+		print("    WHY own_life '%s', residents %s, houses %s" % [(c.v.session.journey as Dictionary).get("own_life", "-"), str(TownDuty._residents(c.v)), str(ValleyHomes.of(c.v.session).houses.keys())])
 		quit(await c.end("OWN LIFE"))
 		return
 	var homes := ValleyHomes.of(c.v.session)
@@ -187,8 +188,12 @@ func _to_them(at: Vector3) -> void:
 	var me: Vector3 = c.v.player_actor.global_position
 	var d := Vector3(me.x - at.x, 0.0, me.z - at.z)
 	if d.length() > 1.6:
-		var to := at + d.normalized() * 1.5
-		c.v.world.teleport_player(c.v.player_actor, Vector3(to.x, at.y + 0.05, to.z))      # STAGED: across his own floor, not walked
+		var space := (c.v.player_actor as Node3D).get_world_3d().direct_space_state
+		for i in 8:                           # from a side they are seen from: by the granary posts stand about them
+			var to := at + d.normalized().rotated(Vector3.UP, i * TAU / 8.0) * 1.5
+			c.v.world.teleport_player(c.v.player_actor, Vector3(to.x, at.y + 0.05, to.z))      # STAGED: across his own floor, not walked
+			if space.intersect_ray(PhysicsRayQueryParameters3D.create(to + Vector3.UP * 1.5, at + Vector3.UP * 1.5, 1)).is_empty():
+				break
 	LJ.face(c.v, at)
 	await c.seconds(0.6)
 
@@ -246,6 +251,10 @@ func _left_to_others() -> void:
 			break
 		await c.D.frames(1)
 	var heard := words()
+	if not ValleyTalk.of(c.v).is_open():
+		var tk: Object = ValleyTalk.of(c.v)
+		print("    WHY hero %s, keys %s, figure %s, me %s, sees %s, modal %s" % [str(tk.call(&"first_hero")), str((tk.call(&"scenes") as TalkScenes).first_keys(c.v.local_slot)), str(ol().figure), str(c.v.player_actor.global_position),
+			str(tk.call(&"first_sees", ol().figure.global_position)) if is_instance_valid(ol().figure) else "-", str(c.v.call(&"_is_any_modal_open"))])
 	print("    AFTER (", days, " days) ", heard)
 	c.gate("OL13", ValleyTalk.of(c.v).is_open() and heard.contains(String(rec()["title"])), "they tell him how it ended, unasked", heard)
 	await press_row("bye")

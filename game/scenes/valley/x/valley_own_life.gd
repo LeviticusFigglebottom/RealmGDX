@@ -23,7 +23,7 @@ const SCENE_AGAIN := "own_life_again"
 const SCENE_AFTER := "own_life_after"
 const VERSION := 1
 const EVERY_S := 0.25
-const NO_HOUSES_S := 3.0              # a town that has still no house for sale by then has none (the second theme's camp)
+const NO_HOUSES_S := 1.0              # a town that has still no house for sale by then has none (the second theme's camp)
 const SAID := 2                       # things said unasked before the matter; the rest waits for his questions
 const AWAKE_S := 4.0                  # he looks round before anybody speaks
 const STAYS_M := 14.0                 # whoever has been heard does not vanish beside him, whatever the hour
@@ -53,6 +53,8 @@ static func of(lv: Node) -> ValleyOwnLife:
 
 ## The station a role belongs to ("noble", "beggar", ...), "" for one that has no beginning of its own yet.
 static func group_of(role: String) -> String:
+	if not ThemeTown.runs("life:" + NAME):
+		return ""                         # a theme whose own town does not name it begins as it always did
 	for g: String in (doc().get("lives", {}) as Dictionary):
 		if role in ((doc()["lives"] as Dictionary)[g] as Dictionary).get("roles", []):
 			return g
