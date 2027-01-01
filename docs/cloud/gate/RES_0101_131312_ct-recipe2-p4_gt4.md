@@ -6,7 +6,7 @@
 
 **So far: every script, house_fill in all four parts, house_kinds, house_recipe, house_recipe_live, house_use_live, keepers, own_rooms, two_rooms, homes_inside, place_works, town_duties, town_model are green.**
 **test_town_every_house (still running) has two red rows at Draamere:** EHa2, one of 47 doors: The Kiwiru Bequest (library) has no card, the words there are "[@interact] Trade with Kiwiru Kana"; EHa4: the bakery (04-14, The Sign of the Peel) and the cooper (07-18, The Tight Hoop) were not used all day without a reason (that row has come and gone since 24 December; green on 4efd5919).
-**test_town_every_house, whole: red in EHa2, EHa4 and EHc2.** Three doors of 76 give no card although E is offered: The Kiwiru Bequest (library) and The Keliawyn Staple (warehouse), "Trade with ...", and The Hog in Armour (tavern), "Ask Pru Fairweather for a bed". All else of the three towns is green. GT3 plays the same suite on number 5 without the recipe (0101_133944, 86f7e759); beside its answer it will show whose these are.
+**test_town_every_house, whole: red in EHa2, EHa4 and EHc2.** Three doors of 76 give no card although E is offered: The Kiwiru Bequest (library) and The Keliawyn Staple (warehouse), "Trade with ...", and The Hog in Armour (tavern), "Ask Pru Fairweather for a bed". By its words E was the keeper's own there (a person one trades with), three tries long, and not the door's: whoever keeps the house stands nearer to him than its door. All else of the three towns is green. GT3 plays the same suite on number 5 without the recipe (0101_133944, 86f7e759); beside its answer it will show whose these are.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
