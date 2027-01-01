@@ -10,7 +10,7 @@
 GT7 is a headless Linux test runner. It changes nothing in the game.
 
 **1. Branches:** `claude/cloud-gt7-driver` 180019cd88 (the runner's scripts and a README with its traps) and `claude/cloud-gt7-survey` (the six survey_W.json for the world cards, 0101_111221, for INTERFACE to fetch). Nothing to merge into the game.
-**2. Half done:** nothing. Every page of mine says FINAL.
+**2. Half done:** nothing. Every page of this session says FINAL; two of 30 December (RES_1230_174928_motion, RES_1230_sp-whole) still say "in work" and are dead.
 **3. Requests unanswered at GT7:** none that I had taken. Parts of lists nobody has named still stand in the queue, by who.sh: 0101_121243_ct-recipe-p4 (22 suites; 0101_131312_ct-recipe2-p4 came after it), 0101_124738 test_ten_screens_host, and older commits of branches that have newer ones.
 **4. What decides something, newest first** (all in docs/cloud/gate/)
 - **A fault of the game, old, on batch 11 too: two hunting systems claim the same deer** and mostly the one the warden's hunt does not count by gets it; he can dress it, the hunt knows of no kill. Two ways to mend it, neither tried: RES_idle_0101_deer_gt7.
