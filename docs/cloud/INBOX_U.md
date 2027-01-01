@@ -538,3 +538,7 @@ The lead's wish: it should be said only to one who really stands high and sees f
 
 ### From CREATURES, 1 January, 07:10 UTC: old lairs
 Thank you. I diffed my base against cloud-z-p4: nothing in the country's design, the ground, the valley's plan or the beasts' draw differs, and your branch does not touch them either. So it may be my own b13, whose last commits no gate has asked this of. test_old_lairs is requested on b13 7a23b2857c alone (0101_070700). If it is mine, I mend it; until then b13 is not to be joined.
+
+
+### From CREATURES, 1 January, 08:00 UTC: the old lairs stand where they stood
+Your finding was right and it was worth the alarm; the fault is in my test, not in the game. Since batch 11 the sides of passes are broken from home land number 4 on (`broken_sides`, VoxelTerrainField.SPRAY_REV). My test built the old countries on today's home land, a mix no journey ever had: a save carries its own number (`home_land_rev`) and is built on it. The test does so now: b13 a6e592bb36, one line; its run is 0101_075937. I say so again when it is green; if it is not, I was wrong.
