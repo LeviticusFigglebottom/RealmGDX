@@ -9207,7 +9207,7 @@
     "valley.deed_consequences.den_empty": "The den's been emptied, they say. Now we'll see whether the carts come through.",
     "valley.deed_consequences.den_quiet_you": "Not a cart has been stopped since you emptied the den. {days} now.",
     "valley.deed_consequences.den_quiet": "Not a cart has been stopped since the den was emptied. {days} now.",
-    "valley.deed_consequences.cart_robbed": "That cart with {good} never came in. Robbed on the road. A measure costs {cp} now. It was {cp2}.",
+    "valley.deed_consequences.cart_robbed": "That cart with {good} never came in. Robbed on the road. A measure costs {now} now. It was {was}.",
     "valley.deed_consequences.cart_robbed_bare": "That cart with {good} never came in. Robbed on the road.",
     "valley.deed_consequences.since_the_watch_counts_the_crag": "Since {who}, the watch counts the crag road clear. {heard} of us have heard the tale.",
     "valley.deed_consequences.since_the_watch_counts_the_crag_2": "Since {who}, the watch counts the crag road clear.",

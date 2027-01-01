@@ -303,10 +303,9 @@ static func talk_line(session: Object, slot: int, knows: bool) -> String:
 			if int((r.get("ev", {}) as Dictionary).get("tick", 0)) > int(b.get("tick", 0)):
 				return ""
 			var n := RoadDen.days_since(session, int(b.get("tick", 0)))
-			var as_you := "_you" if knows else ""
 			if n < 2:
-				return ScreenWords.w("valley.deed_consequences.den_empty" + as_you)
-			return ScreenWords.w("valley.deed_consequences.den_quiet" + as_you, {"days": WildPlaces.cap(VoiceWords.count(n, "day"))})
+				return ScreenWords.w("valley.deed_consequences.den_empty_you" if knows else "valley.deed_consequences.den_empty")
+			return ScreenWords.w("valley.deed_consequences.den_quiet_you" if knows else "valley.deed_consequences.den_quiet", {"days": WildPlaces.cap(VoiceWords.count(n, "day"))})
 		"raid_caravan":                              # never "you": who was seen at it is the law's to say
 			var load := String(b.get("load", ""))
 			if load == "" or RoadDen.days_since(session, int(b.get("tick", 0))) < 1:      # nobody misses it before the next morning
@@ -315,6 +314,6 @@ static func talk_line(session: Object, slot: int, knows: bool) -> String:
 			var was := int(b.get("load_cp", 0))
 			var cp := price_cp(session, sid, load)
 			if was > 0 and cp > was:
-				return ScreenWords.w("valley.deed_consequences.cart_robbed", {"good": good, "cp": _cp(cp), "cp2": _cp(was)})
+				return ScreenWords.w("valley.deed_consequences.cart_robbed", {"good": good, "now": _cp(cp), "was": _cp(was)})
 			return ScreenWords.w("valley.deed_consequences.cart_robbed_bare", {"good": good}) if RoadDen.days_since(session, int(b.get("tick", 0))) <= LOAD_DAYS else ""
 	return ""
