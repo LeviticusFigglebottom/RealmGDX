@@ -199,7 +199,7 @@ func _ship_identity(pad_list: Array) -> String:
 ## Every ground number has files of its own: a journey on ground 3 and a new one on ground 4 are open in one build, and with one key for both
 ## the second read the first one's cells.
 func _rev_key() -> String:
-	return ("|ground %d" % land_rev if land_rev >= SLOPES_REV else "|stepped") + ("" if grown_cliff or land_rev < SPRAY_REV else "|cliff in blocks") + ("" if rock_foot else "|loose foot") + ("" if green_shelf else "|bare shelf")
+	return ("|ground %d" % land_rev if land_rev >= SLOPES_REV else "|stepped") + ("" if grown_cliff or land_rev < SPRAY_REV else "|cliff in blocks") + ("" if rock_foot else "|loose foot") + ("" if green_shelf else "|bare shelf") + ("" if soft_pads else "|stepped pads")
 
 
 func _cache_path(pad_list: Array) -> String:
@@ -1350,7 +1350,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					if road < 1.5 and river > 2.0 and not padded and square_weight(x, z) <= 0.0:
 						rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
 					continue
-				if grown_cliff and not on_road and not padded and land_rev >= SPRAY_REV and (by_cliff or _pool_shore(x, z)):      # (under the sheet too: its steps stood beside the water as a pillar of blocks)
+				if grown_cliff and not on_road and (not padded or (soft_pads and not on_pad and shelf_grows(x, z))) and land_rev >= SPRAY_REV and (by_cliff or _pool_shore(x, z)):      # (under the sheet too: its steps stood beside the water as a pillar of blocks)
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = LIES_BENT
 					continue
 				if by_stream and z < -181.0:
@@ -1436,6 +1436,7 @@ static func _turf_holds(x: float, z: float, river: float, s: int) -> float:
 ## it the blocks stand singly, as shoulders out of the turf and rubble at the foot, some with turf on them.
 static var grown_cliff := true           # false: the cliff in blocks, as it was before it had a body of rock (tests)
 static var green_shelf := true           # false: the shelf before the pool is all rock, a smooth green skin without a blade on it (tests)
+static var soft_pads := true             # false: where a pad runs out into the pool its bank lies in steps, their sides raw earth (tests)
 static var rock_foot := true             # false: the pool's gravel and silt lie on the cliff's foot (tests)
 const LOOSE: Array[int] = [Mat.GRAVEL, Mat.SAND, Mat.SILT, Mat.SOIL, Mat.MUD, Mat.SCREE]
 const CLIFF_C := Vector2(-82.0, -173.0)

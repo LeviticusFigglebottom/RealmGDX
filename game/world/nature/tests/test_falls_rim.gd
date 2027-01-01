@@ -16,6 +16,7 @@ extends SceneTree
 ##   FR8 the rock does not stand out of the falls' sheet in teeth at the foot of its drops. Planted: the sheet as it ran at its right side
 ##   FR9 on the shelf before the pool there is turf, and grass and plants stand on it. Planted: all of it rock, as it was; turf that the
 ##       falls' pads keep bare
+##   FR10 no cell of the pool's bank stands as a step over its neighbour, its sides raw earth. Planted: the bank as the pads cut it
 ## What the row was before (until 30 December): more than 60 places where turf lies LEVEL with wet rock, three quarters of them dressed, and in
 ## FR2 more than 30 things new in ground 4. Its numbers: the cliff in blocks 113 places, 113 dressed, 74 new things (green); the grown rock
 ## 0 places, 0 things (red), for there turf and rock lie in one slope and no such place is left. So the line is now every border between turf
@@ -228,6 +229,23 @@ func _fallen(nodes: PackedFloat32Array, tops: PackedFloat32Array, stones: Array,
 	return [float(near) / maxf(float(seam), 1.0), off, wet, seam]
 
 
+## The cells of the pool's bank, a metre and a half over and under the water, that keep their own level beside a lower one.
+static func _stairs(f: VoxelTerrainField) -> Array:
+	var out: Array = []
+	for cj in range(int(-165.0 * F.INV_CELL), int(-150.0 * F.INV_CELL)):
+		for ci in range(int(-104.0 * F.INV_CELL), int(-64.0 * F.INV_CELL)):
+			if f.cell_r(ci, cj) != F.LIES_STEPPED:
+				continue
+			var h := f.cell_h(ci, cj) * F.CELL
+			if absf(h - f.water_level) > 1.5 or f.road_edge_at((ci + 0.5) * F.CELL, (cj + 0.5) * F.CELL) < 0.9:
+				continue
+			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if f.cell_h(ci + o.x, cj + o.y) * F.CELL < h - 0.2:
+					out.append(Vector3((ci + 0.5) * F.CELL, snappedf(h - f.water_level, 0.01), (cj + 0.5) * F.CELL))
+					break
+	return out
+
+
 ## Places of the sheet (m), out of its thinning edges, where the ground stands over it and is no wall of the channel.
 func _teeth(o: VoxelOverworld, f: VoxelTerrainField) -> PackedVector3Array:
 	var made: Array = [null]
@@ -336,6 +354,13 @@ func _run() -> void:
 	var grow := _grow_on_shelf(lv, f, bald.voxel_field)
 	_ok(grow > 500 and kept * 3 < grow, "FR9 %d plants and tufts on it; planted, kept bare by the falls' pads as it was: %d" % [grow, kept])
 	_ok(shelf[0] * 4 > shelf[1] and shelf[0] * 10 < shelf[1] * 9 and shelf_was[0] * 4 < shelf[1], "FR9 turf on %d of the %d cells of the shelf before the pool that were bare rock; planted, as it was: %d" % [shelf[0], shelf[1], shelf_was[0]])
+	F.soft_pads = false
+	var hard := ValleyLandscapeBuilder.new()
+	hard.prepare(1)
+	F.soft_pads = true
+	var stairs := _stairs(f)
+	var stairs_was := _stairs(hard.voxel_field)
+	_ok(stairs.is_empty() and stairs_was.size() > 20, "FR10 %d cells of the pool's bank stand as steps with sides of raw earth %s; planted, as it was: %d %s" % [stairs.size(), stairs.slice(0, 12), stairs_was.size(), stairs_was.slice(0, 12)])
 	var teeth := _teeth(lv.world.overworld, f)
 	VoxelOverworld.sheet_rides = false
 	var teeth_was := _teeth(lv.world.overworld, f)

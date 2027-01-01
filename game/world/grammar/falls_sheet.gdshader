@@ -67,6 +67,10 @@ void strands(vec4 how, vec2 at, float down, float px, out vec3 col, out float al
 }
 
 void fragment() {
+	// From below one sees the under side of the water where it runs out to a lip: lit from behind it stood there as a row of dark triangles.
+	if (!FRONT_FACING) {
+		NORMAL = -NORMAL;
+	}
 	float fall = COLOR.r;
 	float land = COLOR.g;
 	float cover = COLOR.b;
