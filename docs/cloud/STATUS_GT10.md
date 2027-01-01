@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2027-01-01 17:17 UTC (running: 0101_idle_z-2b_gt10 probe_reach, 0101_idle_z-2b_gt10 test_sk_house_burns; 14 suites waiting)
+Heartbeat: 2027-01-01 17:31 UTC (running: 0101_114605_perf-ends2_gt10 test_leaving_early; 12 suites waiting)
 
 ## 31 December and 1 January, session 3 (true at 08:05 UTC, 1 January)
 Started 20:57 UTC on a new box; first verdict 21:15 UTC. 280 runs since; every verdict stands in its `gate/RES_*_gt10.md`, finished pages say FINAL.
