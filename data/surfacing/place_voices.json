@@ -1040,7 +1040,7 @@
    "asks": [
     {"id": "self", "label": "\"Were you really a judge?\"", "says": ["\"For two and twenty years, until they saw my hands, whereupon the court went out by the back stair. They gave me a clapper to shake. I have sentenced people to less.\""]},
     {"id": "place", "label": "\"Are there rules in here?\"", "says": ["\"Three. The first concerns the well rope. The second, that there is no pity before noon. The third has been struck out, but we observe it from habit: whoever comes in gets something to eat.\""]},
-    {"id": "moment", "label": "\"What is that ball in the grass outside?\"", "says": {
+    {"id": "moment", "label": "\"Is there a ruling about the ball in the grass?\"", "says": {
      "before": ["\"The court has knowledge of a ball,\" he says, \"and, behind the wall, of a hat. By day. It knows of no law against picking the one up and throwing it to the other.\""],
      "seen": ["\"Five in a row, none of them dropped: that is held to be sufficient. One throws to the hat, and not past it. I speak as the owner of a former marrow.\""],
      "done": {
