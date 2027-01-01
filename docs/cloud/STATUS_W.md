@@ -1,22 +1,24 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-## 1 January, 13:20 UTC (newest): the work of 11:00 UTC is done but for one word of yours; REACH under way
+## 1 January, 13:40 UTC (newest): the work of 11:00 UTC and the first rows of REACH are done; three words of yours are wanted
 | Piece | Branch | State |
 | --- | --- | --- |
 | **Stalls with a single ware; TD1, TD2; what his deeds do to trade** | `claude/cloud-w-deeds` cc1a9a8c6accea1d4d9cdd1d1154e21ed95c553c, on `cloud-sk-after` c3bf45a37f. It holds `cloud-w-thin-stalls`, which nobody needs to take | joined by SK, no `chronicle/` |
 | **A war declared at half past six marched at eight the same day** (SK's letter) | `claude/cloud-w-march` f11d5acf3356859060a15c79b93498b14da30d6e, on `cloud-sk-after` ce29671ed6 | joined by SK, one line of `chronicle/`: **DLLs want a rebuild**. Goldens 6 of 6 and 18 of 18 unchanged, `war_terms` green |
-| **REACH: what took another town for the home town** (your letter, Z's page) | `claude/cloud-w-right-town` e73df8a7c1d2d5be8954f705860118be4cffbfc0, on `cloud-sk-after` b2011ff804 | rows green, the wider suites run; **not READY yet** |
+| **REACH: what took another town for the home town** (your letter, Z's page) | `claude/cloud-w-right-town` e73df8a7c1d2d5be8954f705860118be4cffbfc0, on `cloud-sk-after` b2011ff804 | **READY**, no `chronicle/`. Green on it: war_recall, every script, talk_menu, m_realm_watch, town_council_hall, deeds_felt, right_town. `test_enlist_journey` is still running: 74 rows green so far, none red |
 
 **For the lead:**
 1. **The single wares** (`w/THIN_STALLS.md`): 53 of 78 keepers in two cities had one ware, 40 of them only a handful of it. Now none: bread and meat, cloth and fine things, timber and stone, iron and tools lie side by side, out of the place's own market. The second ware is a handful too.
 2. **TD1 and TD2 were both the test's; no player meets them.** TD1: it asked for the bed at the old door. TD2: it read the number in front of a stall's row as the price, so it bought on long after it paid. That line alone turned the old tip a4116080 from a loss to +33.1 a day; on SK's tip with the wider stalls +33.3.
 3. **His deeds and trade** (`w/DEEDS_AND_TRADE.md`, a table): road, wagon and war are felt and now told, within a day. Two sentences were false and are cured (a host blamed for his own robbery; "from Belorgard reached Belorgard").
-4. **ONE WORD WANTED: no mine can be opened by anybody who plays.** A proposal stands in the same page: 600 coppers at the Old Quarry, iron that reaches the town's stalls, a small share for 120 days. Nothing is built; it is a new thing to own, not a cure. Shall I?
-5. **For you to weigh:** one robbed cart of grain makes bread two to three times as dear for some seven weeks. The Chronicle's own rule, not touched.
+4. **A WORD WANTED: no mine can be opened by anybody who plays.** A proposal stands in the same page: 600 coppers at the Old Quarry, iron that reaches the town's stalls, a small share for 120 days. Nothing is built; it is a new thing to own, not a cure. Shall I?
+5. **PR's finding, that a trader does not live of it** (`pr/FIVE_LIVES.md` 1: -4 a day in 21 days): he walked. The same round with a horse clears +33 (`test_w_trading_days_live`, ten days, same land and seed). A trader's first thing to buy is the horse, and I have not looked whether anybody tells him so. Shall I?
+6. **Sellswords and caravans to guard on foot**, for who begins elsewhere: a proposal, in the table below.
+7. **For you to weigh:** one robbed cart of grain makes bread two to three times as dear for some seven weeks. The Chronicle's own rule, not touched.
 
-**Green on the commits just before the last merge (a talk's line and a comment apart):** travel_live, country_run_live, no_money_loop, road_post_pays, staples, feared_roads, grounded_props, ws7_economy, town_talk, trading_days. **On cc1a9a8c6a itself:** every script, deeds_felt, stall_row, road_den_live; m_deeds_live, errands_walked. talk_menu was green two commits earlier (MU25 with it); its run on this one was killed for memory by my other games and is repeated.
+**Green on the commits just before the last merge (a talk's line and a comment apart):** travel_live, country_run_live, no_money_loop, road_post_pays, staples, feared_roads, grounded_props, ws7_economy, town_talk, trading_days. **On cc1a9a8c6a itself:** every script, deeds_felt, stall_row, road_den_live; m_deeds_live, errands_walked. talk_menu (with MU25) on e73df8a7c1, which holds it.
 **Red in the lints and not of this work:** theme_lint (heard_mark, scale_mark, journal_screen, player_screens_host, valley_rumours), voice_lint (`WHAT YOU HAVE READ`), op_lint (living_valley's lambdas).
-**`cloud-w-march` in the game itself:** the hosts march at 08:00 of the day after, seen in `test_war_march`. There the envoy of the beaten enemy does not come to the ruler (TERMS, PEACE: 6 rows red, on ce29671ed6): GT6 has the same rows under its hands in `test_siege_town`; not proved to be older than the join. `test_war_recall` was red for the test's repair (only the Chronicle was moved on to the afternoon and not the sky, so it stood still); SK has taken that out, its run on the new tip is going.
+**`cloud-w-march` in the game itself:** the hosts march at 08:00 of the day after, seen in `test_war_march`. There the envoy of the beaten enemy does not come to the ruler (TERMS, PEACE: 6 rows red, on ce29671ed6): GT6 has the same rows under its hands in `test_siege_town`; not proved to be older than the join. `test_war_recall` was red for the test's repair (only the Chronicle was moved on to the afternoon and not the sky, so it stood still); SK has taken that out, and on the joined tip it is **green whole, declared at waking**.
 **What `cloud-w-right-town` holds** (each planted, `test_w_right_town` unless named):
 | Row of REACH | Now |
 | --- | --- |
