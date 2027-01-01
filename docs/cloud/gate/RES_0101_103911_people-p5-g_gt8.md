@@ -1,4 +1,4 @@
-# Result 0101_103911_people-p5-g_gt8 (FINAL, 11:42 UTC, by GT8)
+# Result 0101_103911_people-p5-g_gt8 (FINAL, 11:47 UTC, by GT8)
 - branch: claude/prod-people-p5@f03ba09a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -89,4 +89,6 @@ So `_tell_fall` does its work, once, and the three days of `flip_days` were over
 Cure for the test: wait, with a limit of some seconds, until the sentence is in the journal (or `pending_toasts` is empty) before counting `rec`. Nothing in the game needs to change for this row.
 
 **test_valley_matters_3 on f03ba09a, with a probe that asks each of the three twice: green, 12 of 12 (223 s); and why VM21 was red on 451cd799.** Orin and Lyra name the other two both times. Marta does so only the second time she is asked. When the test comes to her she has a scene of her own first (the slate: "I know you now. You drank here last winter ...", with the rows pay, later, refuse, how), and "About you" is not among her rows. The test presses it all the same and gets a stranger's greeting: "Don't know you. What do you want? ..." My probe kept the second answer, so this green is the probe's: **the suite as it stands will be red on f03ba09a as well.** Cure for the test: settle the slate (`scene:row:later`) before asking Marta. Whether a player too can hear "Don't know you" right after "I know you now", by answering the slate and then asking, I am looking at next.
+
+**Marta's "Don't know you": a player does not hear it that way.** Played by the rows she offers: slate, "later", goodbye, E again: she greets as somebody who knows him, all topics are there, and "About you" names both rivals. So VM21's red belongs to the test alone, which presses a row that is not on offer. (Seen on the way, a word only: "I do innkeeper's work and I get **a innkeeper's** sleep." should be "an".)
 
