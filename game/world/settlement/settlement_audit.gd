@@ -242,9 +242,10 @@ static func wall_faults(design: RegionDesign, rec: Dictionary) -> Array:
 		for e: Vector2 in mine:
 			var near := INF
 			var nb: Dictionary = {}
+			var other: Vector2 = mine[0] if e != mine[0] else mine[1]
 			for j in ring.size():
-				if j == i:
-					continue
+				if j == i or design.country_rev >= RegionSwitch.TOWNED and Array(ends(ring[j])).any(func(e3: Vector2) -> bool: return e3.distance_to(other) < 0.35 and e3.distance_to(e) > 0.35):
+					continue                           # (the piece at its other end does not close this one)
 				for e2: Vector2 in ends(ring[j]):
 					if e.distance_to(e2) < near:
 						near = e.distance_to(e2)

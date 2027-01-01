@@ -297,7 +297,7 @@ static func sunk(d: RegionDesign, rec: Dictionary, height: Callable) -> Array:
 			var last := float(height.call(w[0]))
 			if absf(last - float(mo["y"])) > 0.3:
 				out.append("%s: the castle's gate at %s lies %.2f m off its yard" % [rec["name"], (w[0] as Vector2).snappedf(0.1), last - float(mo["y"])])
-			for k in range(1, int((SeatPlan.MOUND_FLAT + float(mo["way"])) * 2.0) + 1):
+			for k in range(1, int((SeatPlan.WAY_FLAT + SeatPlan.way_m(mo, w)) * 2.0) + 1):
 				var y := float(height.call((w[0] as Vector2) + (w[1] as Vector2) * float(k) * 0.5))
 				if absf(y - last) > 0.45:
 					out.append("%s: a step of %.2f m on the way up to the castle" % [rec["name"], y - last])

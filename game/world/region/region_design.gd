@@ -2478,7 +2478,8 @@ func _basins(x: float, z: float, h: float, o: PackedFloat64Array) -> float:
 	return h
 
 
-const DRAIN_BY := 2.5                  # of its first ground, so far round a town or a city its people have drained the land
+const DRAIN_GREAT_M := 300.0           # ... and no less round a city, which has a second wall far out
+const DRAIN_BY := 3.0                  # of its first ground, so far round a town or a city its people have drained the land
 const DRAIN_R := -20.0                 # a pad that levels as good as nothing (its reach is 6 m), but where it lies no pool begins (_pool_centre)
 
 const DRAINED_N := 8                   # as many as ground_pool.gdshaderinc has room for
@@ -2515,7 +2516,7 @@ func _drain_pools() -> void:
 		if not h.has("founded_on"):
 			continue
 		var c: Vector2 = h["pos"]
-		var far := float(h["radius_m"]) * DRAIN_BY
+		var far := maxf(float(h["radius_m"]) * DRAIN_BY, DRAIN_GREAT_M if int(h["tier"]) > 2 else 0.0)
 		if _lfk[K_MIRE_MAX] > 0.0:                 # a mire is wide: also one whose middle lies farther out
 			var wide := far + mc * 0.3
 			for mj in range(int(floorf((float(c.y) - wide) / mc)), int(floorf((float(c.y) + wide) / mc)) + 1):
@@ -2538,7 +2539,7 @@ func _drain_pools() -> void:
 				var cz := (float(jj) + 0.3 + 0.4 * _hash2(ii, jj, seed_val + 499)) * pc
 				var dx := cx - float(c.x)
 				var dz := cz - float(c.y)
-				if dx * dx + dz * dz < far * far and _pool_centre(cx, cz)[0] > 0.0:
+				if dx * dx + dz * dz < far * far and (_pool_centre(cx, cz)[0] > 0.0 or int(h["tier"]) > 2 and _query_river_info(cx, cz).x > 20.0):      # (a road that keeps it away here may be laid elsewhere yet)
 					_pads.append_array(PackedFloat64Array([cx, cz, DRAIN_R, float(h["ground_y"])]))
 
 
