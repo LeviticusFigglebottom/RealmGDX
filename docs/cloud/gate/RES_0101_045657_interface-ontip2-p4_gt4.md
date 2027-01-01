@@ -5,6 +5,7 @@
 **test_goal_plate on 0f889f95 does not load: ui/tests/test_goal_plate.gd:126, `if not ok(...)`, and `ok()` returns nothing (line 23).** Nothing of it ran. A copy with that one line mended (the condition into a variable, then ok, then return) runs at once; its lines follow.
 The copy with that line mended: 12 of 12 green. ontip3 (808ab223) has the same mend; the suite runs there, 0101_050203_interface-ontip3-p4.
 FINAL
+test_every_script_loads on 0f889f95: that one script only, mended in 808ab223 (the two commits differ in nothing else), so all else loads.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
