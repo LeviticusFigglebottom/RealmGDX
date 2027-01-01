@@ -6,6 +6,8 @@
 
 How much six runs can say: before this cure FE3 was red in 1 of 11 runs on 4904c836. Six greens would come about by chance more than half the time, so they show no harm; they do not prove the cure.
 
+**All six green, FE3 [0, 0, 0] each time** unless a row below says otherwise.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_first_evening_keys (run_1) | 2621ee87 | pass | 251 | 6.5 | 0 |
