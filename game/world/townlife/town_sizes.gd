@@ -183,6 +183,8 @@ static func from_record(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 			pos = Vector3((pos as Vector2).x, float(b.get("y", rec.get("ground_y", 0.0))), (pos as Vector2).y)
 		var row := {"id": String(b.get("id", "")), "type": String(b.get("type", "")), "pos": pos if pos is Vector3 else Vector3.ZERO,
 			"district": String(b.get("district", "")), "role": role if was == "" else was}
+		if b.has(HouseTrades.KEY):
+			row["home_trade"] = String(b[HouseTrades.KEY])      # (a country whose homes have a trade: the seamstress' house becomes the tailor's)
 		if was != "":
 			fallen.append(row.merged({"before": bs.map(func(x: Dictionary) -> String: return String(x["id"]))}))
 		else:

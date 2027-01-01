@@ -50,6 +50,8 @@ static func learn(part: Dictionary, pf: Dictionary) -> Dictionary:
 		if pf.has("room") and pf.has("looks"):           # a house to own (OwnRoom): its floor, and what is used in it
 			loc["room"] = pf["room"]
 			loc["looks"] = pf["looks"]
+		if pf.has("spots"):                              # where its people's own things stand (HomeSpots)
+			loc["spots"] = pf["spots"]
 		_mutex.lock()
 		_local[key_of(part)] = loc
 		_mutex.unlock()
@@ -180,6 +182,11 @@ static func door_of(rec: Dictionary, b: Dictionary, part: Dictionary, kit: Objec
 		var l2 := pos + SettlementPlanner.in_world(b, Vector2(lp.x, lp.z))
 		var w2 := SettlementPlanner.in_world(b, Vector2(way.x, way.z))
 		looks.append({"kind": String(l["kind"]), "floor": String(l["floor"]), "pos": Vector3(l2.x, gy + lp.y, l2.y), "yaw": atan2(w2.x, w2.y)})
+	var spots: Array[Dictionary] = []
+	for sp: Dictionary in loc.get("spots", []):
+		var sp2 := pos + SettlementPlanner.in_world(b, Vector2((sp["pos"] as Vector3).x, (sp["pos"] as Vector3).z))
+		var sw := SettlementPlanner.in_world(b, Vector2((sp["way"] as Vector3).x, (sp["way"] as Vector3).z))
+		spots.append({"slot": String(sp["slot"]), "pos": Vector3(sp2.x, gy + (sp["pos"] as Vector3).y, sp2.y), "yaw": atan2(sw.x, sw.y)})
 	# (the step before the door is the ground at the foot of the house's own steps, not the mud under its deck nor a stair)
 	var prof: PackedFloat32Array = loc.get("profile", PackedFloat32Array())
 	var o_m := maxf(float(c.get("out_step_m", 1.15)), prof.size() * PROF_M + 0.4 if not prof.is_empty() else 0.0)
@@ -195,7 +202,7 @@ static func door_of(rec: Dictionary, b: Dictionary, part: Dictionary, kit: Objec
 		"outside": Vector3(at2.x + n2.x * o_m, gy, at2.y + n2.y * o_m),
 		"inside": Vector3(at2.x - n2.x * i_m, floor_y, at2.y - n2.y * i_m),
 		"threshold": Vector3(at2.x + n2.x * t_m, gy, at2.y + n2.y * t_m),
-		"width": w, "height": h, "floor_y": floor_y, "ground_y": gy, "source": src, "profile": prof, "room": room, "looks": looks,
+		"width": w, "height": h, "floor_y": floor_y, "ground_y": gy, "source": src, "profile": prof, "room": room, "looks": looks, "spots": spots,
 	}
 
 

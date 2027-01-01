@@ -52,6 +52,8 @@ static func style_tag(site: Dictionary) -> String:
 		tag += "|e"                                  # no lawn under the eaves (VoxelCraft._no_lawn)
 	if int(d.get("grain", 0)) > 0:
 		tag += "|g"                                  # boards and washed walls in long tones, not speckled (WallGrain)
+	if int(d.get("spots", 0)) > 0:
+		tag += "|sp"                                 # says where a household's own things may stand (HomeSpots)
 	if String(d.get("state", "")) != "":
 		tag += "|s:%s" % String(d["state"])           # a burnt shell in a sacked quarter (SETTLEMENTS.md 21)
 	return tag

@@ -27,6 +27,7 @@ const KEEPER_DRAW_M := 45.0
 const ID_TOWN := "home_town:"      # a house of the country, by its building id
 const ID_ROUND := "home_round:"
 const ID_TOWN_OUT := "home_town_out:"
+const ID_THING := "home_thing:"     # one of a home's own things (HomeThings), by building id and slot
 const NEAR_M := 16.0           # houses whose middle is this near are asked for their door
 const PART := "homes"
 const DOOR_REACH_M := 1.9
@@ -53,8 +54,10 @@ var _acc := 0.0
 var _keepers: StandIns = null
 var _at_work: Dictionary = {}    # trade site -> true while its keeper stands inside
 var _parts: Dictionary = {}    # settlement record id -> {building id -> craft part}
-var _shops: Dictionary = {}    # building id -> true: a business keeps it (TownLife answers there)
+var _shops: Dictionary = {}    # building id -> its kind: a business keeps it (TownLife answers there)
 var _shops_of := ""
+var things := HomeThings.new()
+var _thing := ""               # the thing whose card is open: "<building id>:<slot>"
 
 
 static func doc() -> Dictionary:
@@ -316,6 +319,9 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 		return word("prompt_look", {"piece": String((doc().get("pieces", {}) as Dictionary).get(kind, kind.replace("_", " ")))})
 	if id.begins_with(ID_TOWN):
 		return word("prompt_knock", _town_vars(lv, town_house(lv, id.trim_prefix(ID_TOWN))))
+	if id.begins_with(ID_THING):
+		var of := _thing_of(id)
+		return HomeThings.word("prompt", {"thing": String((things.things_of(of[0]).get(of[1], {}) as Dictionary).get("name", ""))})
 	if id.begins_with(ID_ROUND):
 		return word("prompt_round")
 	return word("prompt_out") if id.begins_with(ID_OUT) or id.begins_with(ID_TOWN_OUT) else ""
@@ -336,6 +342,8 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 		step(lv, id.trim_prefix(ID_OUT), false)
 	elif id.begins_with(ID_TOWN):
 		knock_town(lv, id.trim_prefix(ID_TOWN))
+	elif id.begins_with(ID_THING):
+		look_thing(lv, _thing_of(id)[0], _thing_of(id)[1])
 	elif id.begins_with(ID_ROUND):
 		look_round(lv, id.trim_prefix(ID_ROUND))
 	elif id.begins_with(ID_TOWN_OUT):
@@ -441,6 +449,9 @@ func _present(lv: Node) -> Dictionary:
 func choose(lv: Node, id: String) -> void:
 	if card_open():
 		_card.dismiss()
+	if id == "lend_a_hand" and _thing != "":
+		lend_a_hand(lv, _thing.get_slice(":", 0), _thing.get_slice(":", 1))
+	_thing = ""
 	if id == "go_in" and _site.begins_with(ID_TOWN):
 		_step_town(lv, town_house(lv, _site.trim_prefix(ID_TOWN)), true)
 	elif id == "go_in" and _site != "":
@@ -518,7 +529,7 @@ func _is_shop(lv: Node, bid: String) -> bool:
 		_shops.clear()
 		for e: Dictionary in towns:
 			for z: Dictionary in e["businesses"]:
-				_shops[String(z["building_id"])] = true
+				_shops[String(z["building_id"])] = String(z["kind"])
 	return _shops.has(bid)
 
 
@@ -535,6 +546,10 @@ func town_house(lv: Node, bid: String) -> Dictionary:
 
 func _town_candidates(lv: Node, pos: Vector3) -> Array:
 	var out: Array = []
+	for t: Dictionary in things.near(pos):
+		var tp: Vector3 = t["at"]
+		out.append({"id": "%s%s:%s" % [ID_THING, t["bid"], t["slot"]], "pos": Vector3(tp.x, pos.y, tp.z), "reach": HomeThings.REACH_M, "fixed": true,
+			"bias_deg": NEAR_BIAS_DEG * (1.0 - Vector2(tp.x - pos.x, tp.z - pos.z).length() / HomeThings.REACH_M)})
 	for h: Dictionary in _town_near(lv, pos):
 		var dr: Dictionary = h["door"]
 		if not bool(dr["walk_in"]):
@@ -584,6 +599,9 @@ func knock_town(lv: Node, bid: String) -> Dictionary:
 	if open:
 		var greets: Array = doc().get("town_greet", []) as Array
 		body = TownModel.fill(String(greets[posmod(bid.hash() + TownLife.today(lv), greets.size())]), v) if not greets.is_empty() else ""
+		if HomeThings.helped(lv).has(bid):             # he lent a hand here once: that is what they say from then on
+			var r := HouseRecipe.of(h["rec"], h["b"], _cast(lv, h))
+			body = TownModel.fill(String((r.get("act", {}) as Dictionary).get("again", body)), _thing_vars(r, v))
 	elif String(op["why"]) == "night":
 		body = word("night", v)
 	var choices: Array = [{"id": "leave", "text": word("leave"), "enabled": true, "hint": ""}]
@@ -621,6 +639,99 @@ func look_round(lv: Node, bid: String) -> String:
 	last_text = (String(tiers[w]) + " " + word("town_many" if n > 3 else ("town_few" if n > 1 else ("town_one" if n == 1 else "town_none")), v)).strip_edges()
 	_say(lv, last_text)
 	return last_text
+
+
+# ------------------------------------------------------------------ a home's own things (HomeThings, HouseRecipe)
+
+## The homes near `pos` whose people have a recipe, nearest first, those a business took among them.
+func _with_things(lv: Node, pos: Vector3) -> Array:
+	var out: Array = []
+	var d := _design(lv)
+	if d == null or d.country_rev < RegionSwitch.TOWNED:
+		return out
+	for rec: Dictionary in d.settlement_recs:
+		var c: Vector2 = rec["pos"]
+		if absf(c.x - pos.x) > 260.0 or absf(c.y - pos.z) > 260.0:
+			continue
+		var empty := SettlementPeople.vacant_homes(rec)
+		for b: Dictionary in rec["buildings"]:
+			var bp: Vector2 = b["pos"]
+			if b.has(HouseRecipe.ODD) and String(b.get("role", "")) == "home" and not empty.has(String(b["id"])) and bp.distance_to(Vector2(pos.x, pos.z)) < HomeThings.DROP_M:
+				var h := _house(lv, d, rec, b)
+				h["cast"] = _cast(lv, h)
+				h["kind"] = _kind_in(lv, String(b["id"]))
+				out.append(h)
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return (x["b"]["pos"] as Vector2).distance_squared_to(Vector2(pos.x, pos.z)) < (y["b"]["pos"] as Vector2).distance_squared_to(Vector2(pos.x, pos.z)))
+	return out
+
+
+## The kind of business that keeps the house, "" for none.
+func _kind_in(lv: Node, bid: String) -> String:
+	return String(_shops[bid]) if _is_shop(lv, bid) else ""
+
+
+static func _thing_of(id: String) -> PackedStringArray:
+	return id.trim_prefix(ID_THING).split(":")
+
+
+static func _thing_vars(r: Dictionary, v: Dictionary) -> Dictionary:
+	var name := String((r.get("keeper", {}) as Dictionary).get("name", v.get("owner", ""))).replace("~", "").replace("  ", " ")
+	return v.merged({"keeper": name}, true)
+
+
+## Whether the head of the house is in and up, by their own day.
+func _keeper_in(lv: Node, h: Dictionary, r: Dictionary) -> bool:
+	var who := String((r.get("keeper", {}) as Dictionary).get("id", ""))
+	var bid := String((h["b"] as Dictionary)["id"])
+	var hour := int(TownLife.hour_of(lv))
+	if who == "" or is_night(hour):
+		return false
+	for p: Dictionary in TownCity.household_today(lv, h["rec"], bid, _cast(lv, h)).get("residents", []):
+		if String(p["id"]) == who:
+			return SettlementDoors.place_at(p, hour)[1] == bid
+	return false
+
+
+## What the thing says; where the home has its one thing to do, a card that offers it.
+func look_thing(lv: Node, bid: String, slot: String) -> String:
+	_lv = lv
+	var h := town_house(lv, bid)
+	var t: Dictionary = things.things_of(bid).get(slot, {})
+	if h.is_empty() or t.is_empty():
+		return ""
+	var r := things.recipe_of(bid)
+	var v := _thing_vars(r, _town_vars(lv, h))
+	last_text = TownModel.fill(String(t["look"]), v)
+	var a := things.act_at(bid, slot)
+	if a.is_empty() or _is_shop(lv, bid):            # (a business has its own card, and its own things to do)
+		_say(lv, last_text)
+		return last_text
+	var here := _keeper_in(lv, h, r)
+	var today := int(HomeThings.helped(lv).get(bid, -1)) == TownLife.today(lv)
+	_thing = "%s:%s" % [bid, slot]
+	_site = ""
+	last_card = {"title": String(t["name"]).left(1).to_upper() + String(t["name"]).substr(1), "subtitle": String(v["name"]), "body": last_text + ("" if here else "\n" + HomeThings.word("not_now", v)),
+		"facts": [{"k": word("fact_people"), "v": String(v["people"])}], "show_hints": true, "realm_material": "manuscript",
+		"choices": [{"id": "lend_a_hand", "text": TownModel.fill(String(a["text"]), v), "enabled": here and not today, "hint": HomeThings.word("done_today") if today else String(a["hint"])},
+			{"id": "leave", "text": HomeThings.word("leave"), "enabled": true, "hint": ""}]}
+	_present(lv)
+	return last_text
+
+
+## The one small thing to do in this home: it takes its minutes, and they know him by it at the door from then on.
+func lend_a_hand(lv: Node, bid: String, slot: String) -> bool:
+	var h := town_house(lv, bid)
+	var a := things.act_at(bid, slot)
+	var r := things.recipe_of(bid)
+	if h.is_empty() or a.is_empty() or _is_shop(lv, bid) or not _keeper_in(lv, h, r) or int(HomeThings.helped(lv).get(bid, -1)) == TownLife.today(lv):
+		return false
+	HomeThings.helped(lv)[bid] = TownLife.today(lv)
+	var tl := ValleyLife.of(lv).provider("townlife") as TownLife
+	if tl != null:
+		tl._pass_time(lv, int(a["minutes"]))
+	last_text = TownModel.fill(String(a["done"]), _thing_vars(r, _town_vars(lv, h)))
+	_say(lv, last_text)
+	return true
 
 
 # ------------------------------------------------------------------ inside
@@ -665,6 +776,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if pc == null or not is_instance_valid(pc):
 		return
 	_keep(lv, pc.global_position)
+	things.sync(lv, pc.global_position, _with_things(lv, pc.global_position))
 	var site := inside_of(lv, pc.global_position)
 	if site == "" or home_state(lv, site) != "asleep":
 		return

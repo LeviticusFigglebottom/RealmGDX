@@ -9,6 +9,7 @@ extends RefCounted
 
 const S := 1.0 / 16.0
 const HomeDwellers := preload("res://world/grammar/home_dwellers.gd")
+const HomeSpots := preload("res://world/grammar/home_spots.gd")
 const BuilderLooks := preload("res://world/grammar/builder_looks.gd")
 const OwnRoom := preload("res://world/grammar/own_room.gd")
 ## Buildings drawn by a Pen here (not grown by a grammar): CraftJob builds them like props.
@@ -668,6 +669,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			OwnRoom.fit(vol, meta, res["palette"], pieces)
 		elif ctx.has("home"):
 			_look_round_forge(vol, res, meta)
+		if int(ctx.get("spots", 0)) > 0 and not _owned(ctx):
+			HomeSpots.mark(vol, meta, res["palette"])
 		if int(ctx.get("grain", 0)) > 0:
 			WallGrain.work(vol, res["palette"])
 		return {"vol": vol, "meta": meta}
@@ -725,6 +728,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		meta2["uses"] = uses
 	if _owned(ctx):
 		OwnRoom.fit(pf.vol, meta2, (pf.c as CottageBuilder).pal, null)
+	if int(ctx.get("spots", 0)) > 0 and not _owned(ctx):
+		HomeSpots.mark(pf.vol, meta2, (pf.c as CottageBuilder).pal)
 	if int(ctx.get("grain", 0)) > 0:
 		WallGrain.work(pf.vol, (pf.c as CottageBuilder).pal)
 	return {"vol": pf.vol, "meta": meta2}
@@ -900,6 +905,10 @@ static func _inside_of(meta: Dictionary, off2: Vector3, out2: Dictionary) -> voi
 				look["way"] = Vector3(float(l[5]), 0.0, float(l[6]))      # the keeper's face; in the player's house, toward the piece
 			looks.append(look)
 		out2["looks"] = looks
+	if meta.has("spots"):
+		# Prefab space: where a household's own things stand (HomeSpots), and the way each looks.
+		out2["spots"] = (meta["spots"] as Array).map(func(s: Array) -> Dictionary:
+			return {"slot": String(s[0]), "pos": Vector3(float(s[1]), float(s[2]), float(s[3])) * S + off2, "way": Vector3(float(s[4]), 0.0, float(s[5]))})
 	if meta.has("room"):
 		# Prefab space: the floor of a house the player may own (OwnRoom), low corner and high.
 		var rm: Array = meta["room"]

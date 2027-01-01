@@ -1529,6 +1529,8 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 				told[rec["trade"]] = true
 		for rec1: Dictionary in recs:
 			HouseTrades.settle(rec1, design.seed_val)      # whose house each one is
+			if design.country_rev >= RegionSwitch.TOWNED:
+				HouseRecipe.settle(rec1, design.seed_val)      # and the one odd thing in it
 	return recs
 
 

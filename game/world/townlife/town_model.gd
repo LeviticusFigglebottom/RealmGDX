@@ -139,7 +139,7 @@ static func _house_for(town: Dictionary, kid: String, bs: Array, used_b: Diction
 		var top := TownCatalog.top()
 		var pick := _frontage(bs, used_b, top.get("frontage_types", []) as Array, k.get("districts", []) as Array)
 		if pick.is_empty():
-			pick = _frontage_by_role(bs, used_b, top.get("frontage_roles", []) as Array, k.get("districts", []) as Array)
+			pick = _frontage_by_role(bs, used_b, top.get("frontage_roles", []) as Array, k.get("districts", []) as Array, HouseRecipe.trade_of_kind(kid))
 		if pick.is_empty() and needed:                    # not every people builds shop fronts: its keeper's own home
 			for b2: Dictionary in bs:
 				if String(b2.get("role", "")) == "home" and not used_b.has(String(b2.get("id", ""))):
@@ -265,9 +265,13 @@ static func _frontage(bs: Array, used_b: Dictionary, fr: Array, districts: Array
 
 ## A free building of one of `roles` (a generated town's homes in its culture's own house types), in the kind's
 ## `districts` first; the planner lays the old core first, so the first free one is the nearest the heart of town.
-static func _frontage_by_role(bs: Array, used_b: Dictionary, roles: Array, districts: Array) -> Dictionary:
+## `trade`: in a country whose homes have a trade, the home of who does this already comes before all others.
+static func _frontage_by_role(bs: Array, used_b: Dictionary, roles: Array, districts: Array, trade := "") -> Dictionary:
 	if roles.is_empty():
 		return {}
+	for b0: Dictionary in bs if trade != "" else []:
+		if String(b0.get("home_trade", "")) == trade and not used_b.has(String(b0.get("id", ""))) and String(b0.get("role", "")) in roles:
+			return b0
 	for pass_i in 2:
 		for b_v: Variant in bs:
 			var b: Dictionary = b_v

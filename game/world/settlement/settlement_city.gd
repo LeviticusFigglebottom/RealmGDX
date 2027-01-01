@@ -2676,6 +2676,8 @@ class Build:
 		var bst := style.duplicate()
 		var w := _wealth_at(d, role, pos, n)
 		bst["wealth"] = w
+		if role == "home" and cx.design.country_rev >= RegionSwitch.TOWNED:
+			bst["spots"] = 1                    # where its people's own things may stand (HomeSpots, HouseRecipe)
 		var look := {}
 		if (r["looks"]["models"] as Array).has(model):
 			look = look_at(pos, n)
