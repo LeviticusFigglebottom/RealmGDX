@@ -5,6 +5,7 @@ extends SceneTree
 ##   WS2  once he has had him in view the fog hides a man who runs, and he goes back; the same crime does not bring him again from afar
 ##   WS3  who comes near again is taken up again; a new crime brings him from afar again
 ##   WS4  from beyond the town nobody is sent
+##   WS6  lost in the fog, he who stands about is told of again: not within the hour, then he comes; planted: nobody ever did
 ##   WS5  the town is built anew in the middle of it (a load): he is held again and arrives; planted: nobody held him
 ##   godot --headless --path game --script res://tests/life/test_watch_sets_out.gd
 
@@ -50,10 +51,10 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
-func _walk(p: ValleyWatchPursuit, d: Deeds, f: Folk, at: Vector3, seconds: float) -> Dictionary:
+func _walk(p: ValleyWatchPursuit, d: Deeds, f: Folk, at: Vector3, seconds: float, now := 0.0) -> Dictionary:
 	var r := {}
 	for _i in int(seconds * 10.0):
-		r = p.tick(0.1, d, f, at, FOG)
+		r = p.tick(0.1, d, f, at, FOG, now)
 	return r
 
 
@@ -84,6 +85,16 @@ func _run() -> void:
 	_ok("WS3", bool(near["pursuing"]) and bool(anew["pursuing"]), "near again, or a new crime: he comes", "%s, %s" % [str(near), str(anew)])
 	var out := _walk(ValleyWatchPursuit.new(), Deeds.new(), Folk.new(), Vector3(ValleyWatchPursuit.SENT_M + 5.0, 0.0, 0.0), 1.0)
 	_ok("WS4", not bool(out["pursuing"]), "from beyond the town nobody is sent", str(out))
+	for bad3: bool in [true, false]:
+		ValleyWatchPursuit.planted_never_told = bad3
+		var p6 := ValleyWatchPursuit.new()
+		var f6 := Folk.new()
+		_walk(p6, Deeds.new(), f6, Vector3(20.0, 0.0, 0.0), 3.0, 100.0)
+		var there := Vector3(f6.g.pos.x + view + 15.0, 0.0, 0.0)
+		_walk(p6, Deeds.new(), f6, there, 1.0, 100.0)
+		var within := _walk(p6, Deeds.new(), f6, there, 5.0, 130.0)
+		var later := _walk(p6, Deeds.new(), f6, there, 90.0, 161.0)
+		_ok("WS6p" if bad3 else "WS6", not bool(within["pursuing"]) and bool(later["pursuing"]) != bad3 and p6.arrived != bad3, "PLANTED: lost once, lost for good" if bad3 else "an hour after he lost him he is told of again, and arrives", "%s then %s" % [str(within), str(later)])
 	for bad2: bool in [true, false]:
 		ValleyWatchPursuit.planted_let_go = bad2
 		var p5 := ValleyWatchPursuit.new()

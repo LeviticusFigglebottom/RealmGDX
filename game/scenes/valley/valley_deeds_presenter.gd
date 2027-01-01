@@ -1567,7 +1567,7 @@ func tick(dt: float) -> void:
 	else:
 		pursuit.crowd = SettlementTalk.crowd_of(valley)
 		var we := WeWeatherLife.on(valley)
-		if bool(pursuit.tick(dt, dl, _residents(), pos, (we.eyes() if we != null else 1.0) * ValleyStealth.share(valley)).get("lost", false)):
+		if bool(pursuit.tick(dt, dl, _residents(), pos, (we.eyes() if we != null else 1.0) * ValleyStealth.share(valley), TownLife.now_min(valley)).get("lost", false)):
 			var in_what := we.air() if we != null and WeWeatherLife.room_of(valley, pos) == "" else ""
 			_toast_while(we.word("watch_lost").format([in_what]) if in_what != "" else ValleyStealth.word("watch_lost"), func() -> bool: return pursuit.guard_key == "")        # cloud WE: fog, rain or the dark took you out of his sight
 	_resist_grace = maxf(0.0, _resist_grace - dt)
