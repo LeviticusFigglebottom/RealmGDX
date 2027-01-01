@@ -188,6 +188,8 @@ func card_open() -> bool:
 
 
 func card_spec() -> Dictionary:
+	if LJ.StallHand.is_open(v):
+		return LJ.StallHand.spec(v)
 	return card().get(&"_spec") as Dictionary if card_open() else {}
 
 

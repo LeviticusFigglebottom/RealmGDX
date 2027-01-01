@@ -589,15 +589,19 @@ func open_stall(keeper: int, notice: Dictionary = {}, rest := false) -> Dictiona
 		return not (id in ["buy_grain", "haggle", "steal", "wares"] or id.begins_with("buy:") or id.begins_with("sell:") or id.begins_with("rumours:")))
 	if rest:
 		spec["choices"] = words
-	elif stall_straight and by_the_window() and manner != "refuse":
+	elif stall_straight and by_the_window() and manner != "refuse" and sf.closed_reason() == "":
+		var bargain := ""
 		var more: Array = []
 		for c: Dictionary in choices:
 			if String(c["id"]) in ["haggle", "steal", "wares"] and bool(c.get("enabled", true)):
 				more.append({"id": c["id"], "text": ScreenWords.w("items.stall." + String(c["id"])), "deal": String(c["id"]) == "haggle"})
 		more.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["id"]) > String(b["id"]))      # the wares first, stealing after them
 		if not words.is_empty():
-			more.append({"id": "rest", "text": ScreenWords.w("items.stall.a_word", {"name": dl.store.first_name(keeper)})})
-		open_counter(keeper, &"grain", false, _first_word(keeper, dearth if dearth != "" else (ValleyRegard.keeper_line(manner, dl.store.first_name(keeper)) if manner != "" else "")), more)
+			more.append({"id": "rest", "rows": words, "text": ScreenWords.w("items.stall.a_word", {"name": dl.store.first_name(keeper)})})
+		for c: Dictionary in choices:            # they have settled their price for today: that is what he says
+			if String(c["id"]) == "haggle" and not bool(c.get("enabled", true)):
+				bargain = String(c.get("hint", ""))
+		open_counter(keeper, &"grain", false, bargain if bargain != "" else _first_word(keeper, dearth if dearth != "" else (ValleyRegard.keeper_line(manner, dl.store.first_name(keeper)) if manner != "" else "")), more)
 		return spec
 	return _card.present(spec)
 
@@ -610,8 +614,8 @@ static func _first_word(keeper: int, said: String) -> String:
 		var at := t.find(". ")
 		t = t.left(at) if at > 0 else t.trim_suffix(".")
 		if t.length() <= 70:
-			return t + ("" if t.right(1) in ["!", "?"] else ".")
-	return ScreenWords.w("items.stall.says%d" % posmod(keeper, 3))
+			return "\u201c%s\u201d" % (t + ("" if t.right(1) in ["!", "?"] else "."))
+	return "\u201c%s\u201d" % ScreenWords.w("items.stall.says%d" % posmod(keeper, 3))
 
 
 ## The keeper on the grain a ruler has sent while bread is dear: on its way, lost on the road, or just come ("" none).
@@ -788,6 +792,8 @@ func _on_choice(id: String) -> void:
 				var talk := ValleyTalk.of(valley)
 				talk.talking_key = String((dl.store.extra.get(who, {}) as Dictionary).get("key", ""))
 				talk.talk_to(who)
+			elif id == "let_be":
+				_reopen_stall()
 			elif id == "steal":
 				close_card()
 				_done(dl.steal_from_stall(player_slot, pos, observers(), _los))
@@ -869,8 +875,24 @@ func by_the_window() -> bool:
 	return _session().surfaces.exchange == null and valley.get("valley_gear") is ValleyGear
 
 
-## E at a kept stall opens the trade window at once, without the card between (the lead judges both; off in play until then).
-static var stall_straight := false
+## E at a kept stall opens the trade window at once, without the card between (false: tests of the card alone).
+static var stall_straight := true
+
+
+## Before he puts out his hand: who sees him now (the eye's own words, and the eye itself stands over this card) and what the law asks
+## of a thief. The keys begin on leaving it.
+func open_steal(keeper: int) -> Dictionary:
+	_card_kind = "stall"
+	_card_ctx = {"keeper": keeper}
+	_ensure_card()
+	var name: String = _deeds().store.first_name(keeper)
+	var seen := String(ValleyAwareness.of(valley)._people(valley.player_actor, self, keeper).get("line", ""))
+	var book := RealmLawBook.of(_session())
+	var least := book.fine("Theft", ValleyLaw.FINE_MIN_CP) if book != null else ValleyLaw.FINE_MIN_CP
+	return _card.present({"title": ScreenWords.w("items.stall.steal_title", {"name": name}), "subtitle": ThemeData.word("stall.place", ScreenWords.w("valley.deeds_presenter.the_market_square")),
+		"body": "%s.\n%s %s" % [seen, ScreenWords.w("items.stall.steal_costs", {"money": VoiceWords.money(least)}), WeWeatherLife.cover_hint(valley).strip_edges()],
+		"choices": [{"id": "let_be", "text": ScreenWords.w("items.stall.let_be"), "enabled": true},
+			{"id": "steal", "text": ScreenWords.w("valley.deeds_presenter.lift_something_while_looks_away", {"dl": name}), "enabled": true, "harm": true}], "realm_material": "forge_iron"})
 
 
 ## The stall's counter in the one trade window, the line he pressed framed; when it shuts, the card stands there again.
@@ -888,6 +910,9 @@ func open_counter(keeper: int, good: StringName, mine := false, word := "", othe
 		_deeds().reconcile_purse(player_slot)
 	var shop := StallTrade.at(_session(), player_slot, stall_goods(keeper), _deeds().store.first_name(keeper), most, sold)
 	shop.set(&"says", word)
+	shop.set(&"why_none", func(g: StringName) -> String:
+		return HungryNight._w("spoken_for") if int(_session().surfaces.market.stock.get(g, 0)) > 0 else String(stall_cfg().get("grain_out", "")))
+	shop.call(&"_lay_out")
 	shop.set(&"others", others)
 	if stall_straight:                  # the map and the book lie with the goods
 		shop.set(&"papers", ValleyRumours.stall_papers.bind(valley))
@@ -901,6 +926,9 @@ func open_counter(keeper: int, good: StringName, mine := false, word := "", othe
 		w.close()
 		if id == "rest":
 			open_stall(keeper, {}, true)
+			return
+		if id == "steal":                # a slip of the mouse makes no thief: first who sees him, and what it may cost
+			open_steal(keeper)
 			return
 		_card_kind = "stall"
 		_card_ctx = {"keeper": keeper}

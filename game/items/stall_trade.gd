@@ -11,6 +11,8 @@ var seller := ""
 var says := ""                        # the keeper's own first word ("": the plain one)
 var others: Array = []                # what else can be done here (also)
 var papers: Callable = Callable()     # () -> [{id, name, price, about}]: a map, a book; one of each, at a price that stands
+var why_none: Callable = Callable()   # (good) -> String: why none of it is to be had today
+var _gone := {}                       # stand-in -> that sentence: the line stays, and says it
 var buy_paper: Callable = Callable()  # (id) -> String: he has paid for it and has it; the seller's words
 var most_of: Callable = Callable()    # (good) -> int: how many measures of it he lets go today, where food is short; unset: all he has
 var sold: Callable = Callable()       # (good, n): told after each purchase
@@ -69,8 +71,13 @@ func _lay_out() -> void:
 	stock.clear()
 	_tags.clear()
 	_mine.clear()
+	_gone.clear()
 	var sf := session.surfaces
 	for g: Variant in lays:
+		if _ready_of(StringName(str(g))) <= 0:
+			var none := _stand_in(StringName(str(g)))
+			stock.append(none)
+			_gone[none] = String(why_none.call(StringName(str(g)))) if why_none.is_valid() else ScreenWords.w("items.stall.gone")
 		for i in _ready_of(StringName(str(g))):
 			var it := _stand_in(StringName(str(g)))
 			stock.append(it)
@@ -138,7 +145,13 @@ func refuses(_it: ItemModel, _barter := false) -> String:
 	return session.surfaces.closed_reason()
 
 
+func withheld(it: ItemModel) -> String:
+	return String(_gone.get(it, ""))
+
+
 func refuses_short(it: ItemModel, barter := false) -> String:
+	if _gone.has(it):
+		return ScreenWords.w("items.stall.none_today")
 	return ScreenWords.w("items.trade_window.no.shut") if refuses(it, barter) != "" else ""
 
 
@@ -173,6 +186,9 @@ func offer(give: Array[int], take: Array[ItemModel]) -> Dictionary:
 	var sf := session.surfaces
 	if give.any(func(i: int) -> bool: return thing(i) == null):
 		return {"ok": false, "error": ScreenWords.w("items.stall.not_yours")}
+	for it: ItemModel in take:
+		if _gone.has(it):
+			return {"ok": false, "error": String(_gone[it])}
 	var out := _count(give.map(func(i: int) -> ItemModel: return thing(i)))
 	var got_n := _count(take)
 	var no := sf.closed_reason()

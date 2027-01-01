@@ -13,6 +13,7 @@ extends RefCounted
 
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const ScreenWordsT := preload("res://ui/kit/screen_words.gd")
+const StallHand := preload("res://tests/life/stall_hand.gd")
 const WALK_MPS := 4.0
 
 
@@ -52,6 +53,7 @@ static func face(v: LivingValley, to: Vector3) -> void:
 
 ## Walks to `to` (stopping `stop_short` metres before it) and faces it.
 static func walk_to(tree: SceneTree, v: LivingValley, to: Vector3, stop_short := 1.2) -> void:
+	StallHand.shut(v)                      # nobody walks off with the trade window open
 	var from := v.player_actor.global_position
 	var flat := Vector2(to.x - from.x, to.z - from.z)
 	var d := maxf(0.0, flat.length() - stop_short)
@@ -287,6 +289,8 @@ static func through_night(tree: SceneTree, v: LivingValley) -> bool:
 
 
 static func card_ids(v: LivingValley) -> PackedStringArray:
+	if StallHand.is_open(v):
+		return StallHand.ids(v)
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	if card == null or not bool(card.call(&"is_open")):
 		return PackedStringArray()
@@ -295,6 +299,11 @@ static func card_ids(v: LivingValley) -> PackedStringArray:
 
 ## The words under the open card's button `id`: its hint, or, when it is shut, why. "" when it is not there.
 static func hint_of(v: LivingValley, id: String) -> String:
+	if StallHand.is_open(v):
+		for c: Dictionary in StallHand.spec(v)["choices"]:
+			if String(c["id"]) == id:
+				return String(c.get("hint", ""))
+		return ""
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	if card != null and bool(card.call(&"is_open")):
 		for c: Variant in (card.get(&"_spec") as Dictionary).get("choices", []):
@@ -304,6 +313,8 @@ static func hint_of(v: LivingValley, id: String) -> String:
 
 
 static func press_card(v: LivingValley, id: String) -> bool:
+	if StallHand.is_open(v):
+		return StallHand.press(v, id)
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	if card == null:
 		return false

@@ -389,7 +389,7 @@ func _back() -> void:
 
 func refresh() -> void:
 	var k := shop.heading()
-	win.set_title(String(k["title"]).substr(0, 1).to_upper() + String(k["title"]).substr(1), "\u201c%s\u201d" % k["says"] if shop.one_at_a_time() else session.settlement_name(shop.place))      # the keeper's first word on top
+	win.set_title(String(k["title"]).substr(0, 1).to_upper() + String(k["title"]).substr(1), String(k["says"]) if shop.one_at_a_time() else session.settlement_name(shop.place))      # the keeper's first word on top
 	_their_hdr.text = ScreenWords.w("items.exchange_window.for_sale")
 	if _line.text == "" and not shop.one_at_a_time():
 		_line.text = String(k["says"])
@@ -436,7 +436,7 @@ func _their_piles() -> Array[Dictionary]:
 				((out[int(at[key])])["items"] as Array).append(it)
 				continue
 			at[key] = out.size()
-		out.append({"key": "their:%d" % i, "items": [it], "price": cost, "no": ""})
+		out.append({"key": "their:%d" % i, "items": [it], "price": cost, "no": shop.withheld(it)})
 	return out
 
 
@@ -994,6 +994,9 @@ func _draw_card() -> void:
 		var laid := take.filter(func(i: ItemModel) -> bool: return shop.pile_key(i) != "" and shop.pile_key(i) == shop.pile_key(_pick)).size() if shop.one_at_a_time() else 0
 		price = ScreenWords.w("items.trade_window.he_asks", {"money": VoiceWords.money(shop.ask_next(_pick, laid))})
 		note = shop.why(_pick, false)
+		if shop.withheld(_pick) != "":
+			price = ""
+			note = shop.withheld(_pick)
 	if shop.one_at_a_time() and small:      # the foot says it
 		price = ""
 	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "why": note, "ledger": gear.ledger, "head": _card if small else _head})

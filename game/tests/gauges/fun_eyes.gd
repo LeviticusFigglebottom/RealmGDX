@@ -300,6 +300,9 @@ func read(text: String) -> void:
 ## The open choices, whatever system drew them: [{node, title, body, choices: [{id, text, enabled}]}]
 func open_cards() -> Array:
 	var got: Array = []
+	if in_valley() and LJ.StallHand.is_open(v):
+		var w := LJ.StallHand.spec(v)
+		got.append({"node": LJ.StallHand.window(v), "title": w["title"], "body": w["body"], "notice": "", "choices": w["choices"]})
 	for c: Node in tree.root.find_children("*", "Control", true, false):
 		if c.get_script() == CARD and bool(c.call(&"is_open")) and (c as Control).is_visible_in_tree():
 			var s: Dictionary = c.get(&"_spec")
@@ -321,14 +324,17 @@ func click_choice(card: Dictionary, id: String) -> void:
 	var n0 := toasts.size()
 	var g0 := tick()
 	last_press = sim_s
-	var b: Button = (card.node as CARD).choice_button(id)
+	var at_stall := in_valley() and LJ.StallHand.is_open(v) and card.node == LJ.StallHand.window(v)
+	var b: Button = null if at_stall else (card.node as CARD).choice_button(id)
 	keys_used["click"] = int(keys_used.get("click", 0)) + 1
 	var label := ""
 	for c: Dictionary in card.choices:
 		if String(c.get("id", "")) == id:
 			label = String(c.get("text", ""))
 	ev("press", {"key": "click", "prompt": "%s: %s" % [card.title, label]})
-	if b != null:
+	if at_stall:
+		LJ.StallHand.press(v, id)
+	elif b != null:
 		b.pressed.emit()
 		LJ.through_counter(v)
 	await settle()

@@ -6,10 +6,12 @@ extends SceneTree
 ##   SW4  his own goods sell the same way, and the button always says what it does
 ##   SW5  a button that stands still says why (no coin), and nothing moves
 ##   SW6  the window shut, the card stands there again
-##   SW8  the other way in (stall_straight, off in play): no card between; haggling, stealing and the other wares have their names on buttons
+##   SW8  the way in of play (stall_straight; SW1-SW7 are the card's own): no card between; haggling, stealing and the other wares have their names on buttons
 ##   SW9  the map is a ware with a price: bought once, gone
 ##   SW10 his own word on top; no search over a short list
 ##   SW11 whole in the smallest window, with the largest letters too
+##   SW12 a press on Steal takes nothing: it says who sees him and what it may cost, leaving is the first choice; the second press does it
+##   SW13 what is sold out keeps its line and says so; it cannot be laid on the counter
 ##   SW7  planted: a counter that forgets that each measure moves the price is seen
 ##   godot --headless --path game --script res://tests/ui/test_stall_window.gd
 
@@ -56,6 +58,7 @@ func _key(code: Key) -> void:
 
 
 func _go() -> void:
+	ValleyDeedsPresenter.stall_straight = false
 	Host.for_mouse = true
 	h = Host.new(self)
 	v = await h.open_valley("stallwin")
@@ -188,5 +191,35 @@ func _go() -> void:
 		h.ok((well as Control).get_global_rect().grow(1.0).encloses(last.get_global_rect()), "SW11 the last line, framed, stands whole in the list: %s in %s" % [last.get_global_rect(), (well as Control).get_global_rect()])
 		n.close()
 		await h.settle(3)
-	ValleyDeedsPresenter.stall_straight = false
+	dp.close_card()
+	var keeper := int(v.session.deeds.store.person_by_key(&"wendel_marsh"))
+	var deeds0: int = v.session.deeds.log.size()
+	dp.open_stall(keeper)
+	await h.settle(5)
+	n = v.valley_gear._exchange
+	why2 = await Mouse.click(h.vp, n.find_child("Also_steal", true, false) as Button, false)
+	await h.settle(6)
+	var asks: Control = v.hud_orchestrator.interaction_card
+	var said := String((asks.get(&"_spec") as Dictionary).get("body", ""))
+	h.ok(why2 == "" and bool(asks.call(&"is_open")) and v.session.deeds.log.size() == deeds0, "SW12 one press on Steal takes nothing: \"%s\"" % said.replace("\n", " "))
+	h.ok(not said.begins_with(".") and said.contains(VoiceWords.money(ValleyLaw.FINE_MIN_CP)), "SW12 who sees him, and what the law asks")
+	h.ok(h.vp.gui_get_focus_owner() != asks.call(&"choice_button", "steal"), "SW12 the key does not stand on the theft")
+	(asks.call(&"choice_button", "let_be") as Button).pressed.emit()
+	await h.settle(5)
+	n = v.valley_gear._exchange
+	h.ok(v.valley_gear.is_exchange_open() and v.session.deeds.log.size() == deeds0, "SW12 left alone, he stands at the counter again")
+	(n.find_child("Also_steal", true, false) as Button).pressed.emit()
+	await h.settle(4)
+	(asks.call(&"choice_button", "steal") as Button).pressed.emit()
+	await h.settle(4)
+	h.ok(v.session.deeds.log.size() == deeds0 + 1, "SW12 the second press does it")
+	dp.close_card()
+	_sf().market.stock[&"grain"] = 0
+	dp.open_stall(keeper)
+	await h.settle(5)
+	n = v.valley_gear._exchange
+	var none: Array = n._their_rows.filter(func(p: Dictionary) -> bool: return String((p["items"][0] as ItemModel).base_id) == "good.grain")
+	h.ok(none.size() == 1 and String(none[0]["no"]) != "" and n.lay(String(none[0]["key"])) == 0 and n.take.is_empty(), "SW13 sold out keeps its line and says so: %s" % [none.map(func(p: Dictionary) -> String: return String(p["no"]))])
+	n.close()
+	await h.settle(3)
 	quit(await h.finish("test_stall_window"))

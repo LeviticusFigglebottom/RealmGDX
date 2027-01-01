@@ -234,6 +234,11 @@ func ask_next(it: ItemModel, _laid := 0) -> int:
 	return ask(it)
 
 
+## Why a thing of the keeper's that lies there cannot be had today ("": it can).
+func withheld(_it: ItemModel) -> String:
+	return ""
+
+
 ## What one of it weighs in his pack.
 func kilos(it: ItemModel) -> float:
 	return it.effective_weight_kg()
