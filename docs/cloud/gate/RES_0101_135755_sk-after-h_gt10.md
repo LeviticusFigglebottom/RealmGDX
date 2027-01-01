@@ -1,6 +1,6 @@
 # Result 0101_135755_sk-after-h_gt10 (part, 13 to come, by GT10)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 suites green, 0 red at the first run, 13 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **3 suites green, 1 red at the first run, 13 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT10, 14:04 UTC: test_road_life_journey, test_rumours_journey, test_land_inn, test_land_killed, test_beast_alarm, test_we_beast_fear_e2e, test_we_front_e2e, test_we_shelter_journey, test_foes_come, test_struck_people, test_sk_people_harm, test_sk_magic_bodies, test_sk_house_burns, test_db_bosses_e2e, test_db_after_reach, test_ride_to_barrow.** What is not named here is free.
 
@@ -8,5 +8,13 @@
 |---|---|---|---|---|---|
 | test_road_life_journey | 070e4a28 | pass | 610 | 5.7 | 0 |
 | test_rumours_journey | 070e4a28 | pass | 704 | 5.8 | 0 |
+| test_land_inn | 070e4a28 | **FAIL** rc=1 | 373 | 5.8 | 0 |
 | test_we_shelter_journey | 070e4a28 | pass | 305 | 5.7 | 0 |
 
+**test_land_inn** @ 070e4a28 (rc=1, 373 s)
+```
+FAIL LI2 killed, and the body lies on the inn's floor  [down false, now on_foot, body at [0.0, -999.0, 0.0], floor 24.56, the boards there nan; said ["Mind that blade!", "What are you doing? Put that away!", "Easy, now! Easy!", "What are you doing? Put that away!", "Easy, now! Easy!", "What are you doing? Put that away!", "Easy, now! Easy!", "Mind that blade!", "Easy, now! Easy!", "What are you doing? Put that away!", "Mind that blade!", "What are you doing? Put that away!", "Mind that blade!", "Mind that blade!"]; last swing { "hit": false, "skill_reach_add_m": 0.12, "reach_m": 1.67, "arc_deg": 140.0, "lunge_m": 0.23337185382843, "heavy": false, "profile": "tp", "archetype": "arming_sword", "target_id": "resident:2025901170833206932", "contact_gap_m": -0.08933698385954, "contact_c]
+FAIL LI4 the next evening others sit there, the dead one does not  [14 there]
+LAND INN: 2 FAILED
+SUMMARY 4/6
+```
