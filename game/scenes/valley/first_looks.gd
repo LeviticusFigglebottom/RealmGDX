@@ -34,6 +34,7 @@ const KINDS := {
 	"boss_signs": ["res://world/dungeons/db/boss_signs.gd", "res://world/dungeons/db/db_lord_thing.gd",
 		"res://world/dungeons/db/lord_roost.gd", "res://world/dungeons/db/lord_ship.gd"],
 	"far_houses": ["res://world/region/far_site.gdshader", "res://world/grammar/voxel_smoke.gdshader"],
+	"straw": ["res://scenes/valley/sk/valley_ways.gd"],
 	"front_air": ["res://scenes/valley/we/we_front_air.gd", "res://scenes/valley/we/we_front_air.gdshader"],
 }
 
@@ -296,6 +297,17 @@ func _make_far_houses() -> Node:
 	out.add_child(mi)
 	out.add_child(RegionPager.site_smoke_node([Vector3.ZERO] as Array[Vector3], mats[1], "Smoke"))      # l10n: ok (a node's name)
 	return out
+
+
+## The sickbed straw of the first lesson (ValleyWays._keep_heap): plain boxes, lit, each of one colour.
+func _make_straw() -> Node:
+	var mi := MeshInstance3D.new()
+	var bx := BoxMesh.new()
+	var m := StandardMaterial3D.new()
+	m.roughness = 1.0
+	bx.material = m
+	mi.mesh = bx
+	return mi
 
 
 func _make_front_air() -> Node:

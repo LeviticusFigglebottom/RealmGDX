@@ -20,7 +20,6 @@ extends RefCounted
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PlaceBook := preload("res://ui/map/place_book.gd")      # the map's rows; he has been where he stands (the interface lane)
-const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PROVIDER := "rumours"
 const CAND := "rumours:sign:"
 const TICK_S := 0.5
