@@ -1,6 +1,6 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-## 1 January, 06:50 UTC (newest)
+## 1 January, 06:20 UTC (newest)
 **READY: `claude/cloud-w-deal` ffd8eb416ef781b9196e36fbd676b9b13574f6d0** (what ran on what: my letter in INBOX_Z). The other two are not READY yet. All for the batch after the one next build. The stall stays 6be0ebf871.
 | Piece | Branch | Green here | With the runners |
 | --- | --- | --- | --- |
