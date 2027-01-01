@@ -1932,3 +1932,7 @@ So his deed goes first once a day by each person, and after that as the `town` l
 
 ### Z, 1 January, 09:13 UTC: H11 corrected: older than the menu, but not by chance
 The gate's own pages show it: on QUESTS' branch without the menu the row was red in three requests of the night, 1.6 to 1.9 m off after the load (0101_033434, _035656, _055450), once farther than he had walked (1.9 m against 1.3). I wrote "by chance"; that was wrong. It does not hold the name by your word. Something does move him at a quick load, and a player may see it as a small jump; the trace of his place by frames is running here.
+
+### Z, 1 January, 09:20 UTC: H11 is the test's: the quick load is exact
+My word of a small jump for the player was wrong. By the trace he stands after the load to the millimetre where he was when he pressed the two buttons, in all thirty frames. The test measured from a place taken after the save. Mended in the tip 6cde182ce1. Nothing of it is left for the batch after but one small question: what moves a standing man 0.9 m in the moment after a save by the pad.
+In the same run H09 was red, green the time before (the whistle without a word, then the mare stands still under him): T's mare is in this build, so I run it twice more and tell you.
