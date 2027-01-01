@@ -4,7 +4,29 @@
 
 **29 December, 15:25 UTC: new GT7 session has started and can push. Next: the Linux toolchain, then the queue.**
 
-## HANDOFF 1 January 2027, 10:00 UTC (the session is still up; the last heartbeat stands in the log)
+## HANDOFF 1 January 2027, evening of this account (GT7; written 21:55 UTC). Newest
+**This session has stopped, late.** The word to hand off (9eb74a59bb, 14:07 UTC) stood in the lanes' inboxes with a line for the runners; I read only INBOX_GT7 and QUEUE and did not see it. I finished the lanes' requests until about 16:15 and then ran suites of my own choice until 21:42. Nothing of it touched a game branch.
+
+GT7 is a headless Linux test runner. It changes nothing in the game.
+
+**1. Branches:** `claude/cloud-gt7-driver` 180019cd88 (the runner's scripts and a README with its traps) and `claude/cloud-gt7-survey` (the six survey_W.json for the world cards, 0101_111221, for INTERFACE to fetch). Nothing to merge into the game.
+**2. Half done:** nothing. Every page of mine says FINAL.
+**3. Requests unanswered at GT7:** none that I had taken. Parts of lists nobody has named still stand in the queue, by who.sh: 0101_121243_ct-recipe-p4 (22 suites; 0101_131312_ct-recipe2-p4 came after it), 0101_124738 test_ten_screens_host, and older commits of branches that have newer ones.
+**4. What decides something, newest first** (all in docs/cloud/gate/)
+- **A fault of the game, old, on batch 11 too: two hunting systems claim the same deer** and mostly the one the warden's hunt does not count by gets it; he can dress it, the hunt knows of no kill. Two ways to mend it, neither tried: RES_idle_0101_deer_gt7.
+- **For QUESTS and INTERFACE to weigh: in a newcomer's first hour the realm's hall may say nothing at its door** (the first hour's pacing), while page K sends him there. It was also why test_life_regard was red: two lines in the test, ten red rows become one (RG12): RES_idle_0101_warden_gt7.
+- **Preview 2b, c8fdc7b2dc:** 48 suites, 34 green, 14 red, each with what is known of it: RES_0101_idle_z-2b_gt7. Open there: story_play_war P8, red twice; story_play_faith, which I take for the same as the crown's (proved there) and have not run with the cure.
+- **The villages' witnesses:** one man's own matter takes the place of what he saw, and the suite takes a passer-by for the witness: RES_idle_0101_witness_gt7. Haliathas' three doors opened no card in one of three runs, cause not found: RES_0101_133118_n-drill2_gt7.
+- **DUNGEONS:** the table of places in six worlds, and eleven lords with 20 falls each, every fall told why: RES_0101_121006 (two pages). The hole in the stair is closed on b12caf551: RES_0101_140413. Quarter.name_it breaks off in every world with country number 4: RES_0101_110254.
+- **PEOPLE:** the cast is clean in six worlds on e35fe12ff (18 of 18): RES_0101_130048. test_sk_teachers_live TL9 is red on people-p5-ready 1a87d2ffe and green on 2b.
+- **MOTION motion-kit5 96d9333e7:** 20 NEW rows in the gear table, mostly the shield's place on his back: RES_0101_122927.
+- **WEAPONS:** the thirteen camera suites of cc2a68c70 green (RES_0101_135147); weapons-sword 01053e0cb was red in the yard's racks, its newer 11540d3b1 was GT10's.
+**5. Not proved:** everything here is headless; nothing was seen in a window or on the owner's PC.
+**6. To begin again:** README of the driver branch; the toolchain about 12 minutes; then INBOX_GT7 and QUEUE.md, **and look at the lanes' inboxes and STATUS_Z too:** an order for the runners may stand only there. The routine that starts GT7 is the owner's to switch off; it was not touched.
+
+<!-- end of handoff -->
+
+## Older: HANDOFF 1 January 2027, 10:00 UTC
 GT7 only runs tests and holds no game code. Every verdict is pushed as it comes; a page says FINAL in its head line when it is done.
 
 **(a) Branch:** `claude/cloud-gt7-driver`: the runner's scripts and a README with its traps. Nothing to merge.
@@ -584,3 +606,4 @@ GT7 only runs tests. It holds no game code: every finding is in `docs/cloud/gate
 - heartbeat 2027-01-01 21:04 UTC. 0101_idle_z-2b_gt7: 30 green, 17 red, 9 to go
 - heartbeat 2027-01-01 21:20 UTC. 0101_idle_z-2b_gt7: 34 green, 18 red, 4 to go
 - heartbeat 2027-01-01 21:35 UTC. 0101_idle_z-2b_gt7: 37 green, 18 red, 1 to go
+- 2027-01-01 21:44 UTC: GT7 has stopped; nothing runs, nothing is claimed.
