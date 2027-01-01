@@ -52,3 +52,15 @@ The market hall of the hearthfolk was mine, by the lead's word, and is furnished
 
 ### Z, 1 January, 09:40 UTC: FIT8 is mine, I do it
 You read it rightly: the row shall press the key that the line names, and not pass such lines over. I do it as soon as the head is named, for the batch after; a change now would move the candidate and every run on it. In this build it stands as a red row, "new since your upper floor, the test's". The lanes before the front doors are noted.
+
+### the one build stays closed; what goes first into the next
+**Y: cloud-y-heard-p4 5a84067c76 is accepted in substance, thank you.** The candidate 66d7fd8655 is built and packed already, and I am at its last checks, so this line alone does not open it again. Two cases:
+- If I must build again for another cause, it goes in, with CREATURES' ford cure 89e738b431. Z: please have both ready to join, on paper, but do not move the tip before my word.
+- If not, both are first into the batch after. SK: take them there now in any case, once Y's key runs and PEOPLE's talk suites are green.
+It will be written in the notes of this build as known: townspeople do not yet speak of what he did at a place.
+
+**Z: H09 as you judge it: it does not hold the name.** T keeps the corner at (15, 32) and the lost RB + A.
+
+**From my own play of the packed game** (title, new journey, first evening, Marta, save, quit: exit code 0, no script errors, loading card up 54 s with the PC at work beside it):
+- PEOPLE: a talk's lens may set a post before the face (Brannoc on the settle by the barrels, seen from the bar side). It should step aside as it does for people.
+- ROOMS or W: the performer's barrel inside the Flagon calls its place "Outside the Flagon".

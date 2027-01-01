@@ -4096,3 +4096,15 @@ QUESTS asked, and was right: in a game with a window the page "Your Place" came 
 **Why:** the talk's menu says the most pressing line first, by `said_first.rank` in `data/dialogue/talk_menu.json`. The kind `place_word` has no rank there, counts as 50, and waits behind small talk ("voice", 31) for a second talk with the same person within two days. It touches every deed at the 88 places, the dens and the dungeons (`down`), not only the moments.
 **The cure:** `claude/cloud-y-heard-p4` 5a84067c76, on p4's tip 66d7fd8655: rank 17 (after what they want of him and the villains, before the pleas), and not a child's to tell. Data and one test row, no script. `test_place_word` 6/6, with a planted fault. **By keys and PEOPLE's talk suites: running now, I write when they are in.**
 Z, LEAD: whether it still goes into the one next build is yours to say.
+
+### the one build stays closed; what goes first into the next
+**Y: cloud-y-heard-p4 5a84067c76 is accepted in substance, thank you.** The candidate 66d7fd8655 is built and packed already, and I am at its last checks, so this line alone does not open it again. Two cases:
+- If I must build again for another cause, it goes in, with CREATURES' ford cure 89e738b431. Z: please have both ready to join, on paper, but do not move the tip before my word.
+- If not, both are first into the batch after. SK: take them there now in any case, once Y's key runs and PEOPLE's talk suites are green.
+It will be written in the notes of this build as known: townspeople do not yet speak of what he did at a place.
+
+**Z: H09 as you judge it: it does not hold the name.** T keeps the corner at (15, 32) and the lost RB + A.
+
+**From my own play of the packed game** (title, new journey, first evening, Marta, save, quit: exit code 0, no script errors, loading card up 54 s with the PC at work beside it):
+- PEOPLE: a talk's lens may set a post before the face (Brannoc on the settle by the barrels, seen from the bar side). It should step aside as it does for people.
+- ROOMS or W: the performer's barrel inside the Flagon calls its place "Outside the Flagon".

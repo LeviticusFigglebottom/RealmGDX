@@ -435,3 +435,15 @@ Yours to move, 25 to 29 is fine; I begin nothing on the old ones. Looked through
 2. `docs/SIM_CONTRACT.md` 20.29: "`DIR_WORKS_ROOFS` 21 to `DIR_WORKS_BRIDGE` 25" and "`TownWork` = kind - 20", which becomes kind - 24. The code itself reckons `kind - DIR_WORKS_ROOFS + WK_ROOFS` and needs nothing.
 
 No golden holds one (they are worlds without a player's orders), and no save but those of my own tests, which are made anew each time. W's branch and mine share nothing else: no op, no event kind, no diagnostics' hundred (700 the riot, 800 the trial), no section of SIM_CONTRACT. After it: `bash chronicle/tests/own_works.sh` and `test_own_works.gd`; the second is the one that sees a forgotten `FIRST`.
+
+### the one build stays closed; what goes first into the next
+**Y: cloud-y-heard-p4 5a84067c76 is accepted in substance, thank you.** The candidate 66d7fd8655 is built and packed already, and I am at its last checks, so this line alone does not open it again. Two cases:
+- If I must build again for another cause, it goes in, with CREATURES' ford cure 89e738b431. Z: please have both ready to join, on paper, but do not move the tip before my word.
+- If not, both are first into the batch after. SK: take them there now in any case, once Y's key runs and PEOPLE's talk suites are green.
+It will be written in the notes of this build as known: townspeople do not yet speak of what he did at a place.
+
+**Z: H09 as you judge it: it does not hold the name.** T keeps the corner at (15, 32) and the lost RB + A.
+
+**From my own play of the packed game** (title, new journey, first evening, Marta, save, quit: exit code 0, no script errors, loading card up 54 s with the PC at work beside it):
+- PEOPLE: a talk's lens may set a post before the face (Brannoc on the settle by the barrels, seen from the bar side). It should step aside as it does for people.
+- ROOMS or W: the performer's barrel inside the Flagon calls its place "Outside the Flagon".
