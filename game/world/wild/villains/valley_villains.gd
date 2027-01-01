@@ -941,7 +941,7 @@ func on_chief_slain(lv: Node) -> Dictionary:
 	var res: Dictionary = {}
 	var qd: Object = s.get(&"quest_director")
 	if qd != null:
-		res = qd.call(&"deed_kill_bandit_captain", s.get(&"chronicle"), slot, int(s.get(&"active_settlement_id")), person, s.get(&"quest_log"))
+		res = qd.call(&"deed_kill_bandit_captain", s.get(&"chronicle"), slot, int(s.get(&"active_settlement_id")), person, s.get(&"quest_log"), true)
 	deeds_sent.append({"kind": 1, "subkind": 5, "target": person, "ok": bool(res.get("ok", false))})
 	r.act(slot, vid, "slain")
 	last_result = {"ok": true, "spot": "lair", "choice": "slain", "deed": res, "text": VillainRoll.word("notices.slain", args_of(lv, r, vid).merged({"by": VillainRoll.word("notices.by_you")}))}
