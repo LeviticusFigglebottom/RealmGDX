@@ -1,5 +1,5 @@
 # RES 0101_030043_quests-zd_gt7
-- **in work, 1 to go**, GT7, 2027-01-01 04:13 UTC. claude/prod-quests-p4 6c6337701. **Taken by GT7, 03:20 UTC: test_wagon_and_boy, test_pad_first_hour, test_place_shortcuts, test_wild_places_reach.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2027-01-01 04:15 UTC. claude/prod-quests-p4 6c6337701. **Taken by GT7, 03:20 UTC: test_wagon_and_boy, test_pad_first_hour, test_place_shortcuts, test_wild_places_reach.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
@@ -15,7 +15,7 @@
     - base fab4e31a8: RED too (rc 1): [FAIL] [PS6] the years since a battle, asked alone and out of all the lore  [184 asked, 12 with a battle, 0 bodies' states, 0 differ: []] 90 s
 - `test_wild_places_reach` rc 1, 209 s, 0 SCRIPT ERROR, peak 4925 MB, 1 beside at start
     - FAIL WR3 the standing stones: the prompt is up where the explorer stood  [HUD '' at (136,133) 12 m from the place, d1 15:57, hp 100]
-    - base fab4e31a8: still to run
+    - base fab4e31a8: green 195 s
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
