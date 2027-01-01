@@ -2187,6 +2187,7 @@ func sling(stance: StringName) -> void:
 	TickSmooth.carries_anew(get_parent())
 	sh.transform = Transform3D.IDENTITY if to == home else _sling_place(sh, to)
 	_seat_over_board()
+	ArmsWorn.reseat(self, [&"arms_hip"] as Array[StringName])      # (the scabbard hangs closer to his leg beside a tall board)
 
 
 ## What hangs under the board on his back has changed: it is laid anew, and what lies over it.

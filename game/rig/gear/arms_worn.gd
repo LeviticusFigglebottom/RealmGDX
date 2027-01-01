@@ -123,6 +123,8 @@ static func seated(rig: VoxelRig, it: Node3D, place: StringName) -> Transform3D:
 		lie = it.get_meta(&"lies_as")
 	if at == null:
 		return lie
+	if place == &"arms_hip" and _tall_board(rig):     # its point would stand in the lower left edge of the board: it hangs closer to his leg
+		lie = Transform3D(Basis(Vector3.RIGHT, -by_board), Vector3.ZERO) * lie
 	var here := Transform3D(Basis.IDENTITY, at.get_meta(&"seat", at.position))
 	var on_hip := String(place).begins_with("arms_hip")
 	var out := Vector3.BACK * -1.0 if not on_hip else Vector3(-1.0 if place == &"arms_hip_r" else 1.0, 0.0, 0.0)
@@ -140,15 +142,15 @@ static func seated(rig: VoxelRig, it: Node3D, place: StringName) -> Transform3D:
 
 
 ## Another body under them (a coat put on, the sculpture come): everything that hangs is laid anew.
-static func reseat(rig: VoxelRig) -> void:
-	for place in PLACES:
+static func reseat(rig: VoxelRig, places := PLACES) -> void:
+	for place in places:
 		var at := rig.sockets.get(place) as Node3D
 		if at != null and is_instance_valid(at):
 			for it in at.get_children():
 				if it is Node3D and not it.is_queued_for_deletion():
 					(it as Node3D).transform = seated(rig, it as Node3D, place)
 	for pair: Array in [[&"stow_hip", &"arms_hip"], [&"stow_back", &"arms_back"]]:
-		var at := rig.sockets.get(pair[0]) as Node3D
+		var at := rig.sockets.get(pair[0]) as Node3D if pair[1] in places else null
 		if at != null and is_instance_valid(at):
 			var beside := rig.sockets.get(pair[1]) as Node3D
 			var empty := beside.find_child("Scabbard*", false, false) as Node3D if beside != null else null
@@ -163,6 +165,12 @@ static func lies_flat(it: Node) -> bool:
 
 
 static var flat_crossbow := true           # (false: a planted fault, test_gear_on_back)
+
+
+static var by_board := 0.0                 # radians
+
+static func _tall_board(rig: VoxelRig) -> bool:
+	return _board(rig).any(func(row: Array) -> bool: return String(row[0].get_meta(&"shield_kind", "")) in ["kite_shield", "heater_shield", "tower_shield"])
 
 
 ## The board slung on his back, as on_his_back.
