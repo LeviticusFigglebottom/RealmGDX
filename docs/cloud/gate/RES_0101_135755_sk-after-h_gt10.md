@@ -1,6 +1,6 @@
 # Result 0101_135755_sk-after-h_gt10 (part, 13 to come, by GT10)
 - branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 suites green, 1 red at the first run, 13 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **3 suites green, 2 red at the first run, 13 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 **Taken by GT10, 14:04 UTC: test_road_life_journey, test_rumours_journey, test_land_inn, test_land_killed, test_beast_alarm, test_we_beast_fear_e2e, test_we_front_e2e, test_we_shelter_journey, test_foes_come, test_struck_people, test_sk_people_harm, test_sk_magic_bodies, test_sk_house_burns, test_db_bosses_e2e, test_db_after_reach, test_ride_to_barrow.** What is not named here is free.
 
@@ -9,6 +9,7 @@
 | test_road_life_journey | 070e4a28 | pass | 610 | 5.7 | 0 |
 | test_rumours_journey | 070e4a28 | pass | 704 | 5.8 | 0 |
 | test_land_inn | 070e4a28 | **FAIL** rc=1 | 373 | 5.8 | 0 |
+| test_land_killed | 070e4a28 | **FAIL** rc=1 | 349 | 5.9 | 0 |
 | test_we_shelter_journey | 070e4a28 | pass | 305 | 5.7 | 0 |
 
 **test_land_inn** @ 070e4a28 (rc=1, 373 s)
@@ -17,4 +18,12 @@ FAIL LI2 killed, and the body lies on the inn's floor  [down false, now on_foot,
 FAIL LI4 the next evening others sit there, the dead one does not  [14 there]
 LAND INN: 2 FAILED
 SUMMARY 4/6
+```
+
+**test_land_killed** @ 070e4a28 (rc=1, 349 s)
+```
+FAIL LK4 the key searches the body  [[@interact] Take what Ari Elging has on them]
+FAIL LK8 one of the Chronicle's own is up and away with a wound  [none, hurt {  }]
+LAND KILLED: 2 FAILED
+SUMMARY 14/16
 ```
