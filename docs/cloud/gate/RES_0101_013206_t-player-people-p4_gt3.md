@@ -1,4 +1,4 @@
-# Result 0101_013206_t-player-people-p4_gt3 (part, 5 to come, 02:37 UTC, by GT3)
+# Result 0101_013206_t-player-people-p4_gt3 (part, 5 to come, 02:39 UTC, by GT3)
 - branch: claude/cloud-t-as-player-p4 @ 3260f0880; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: MY_COPY_hold.new, MY_COPY_hold.old, test_fix_companions.before, test_life_bond.before, test_life_lines.** Whoever takes one of these: name it in your RES file, and it leaves this list.
