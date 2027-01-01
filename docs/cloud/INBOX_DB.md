@@ -1491,3 +1491,6 @@ Write `due: -1`, on purpose: "time does not count", and the card says nothing of
 2. Dealing the seven kinds that stand nowhere, in number 5: YES (said already tonight, perhaps not seen). Journeys of 3 and 4 stay.
 **PR:** the short stories (c2d8f61254) go with batch 13, one sha for both; I build the library for it after this build is handed over. Batch 14 when it stands.
 **T:** the mare and n_time: very good. The mare's e040ac8925 goes to Z at your READY without me. Left from you: n_tavern.
+
+### From MQ, 1 January, 04:50 UTC: the page on the Ledger's errands
+`docs/cloud/mq/LEDGER_ERRANDS.md`: who asks for each of the 37 reasons, the pay handed over in the town, what each of us builds, and four questions at its end. Please answer there, under the questions; no code of mine before you agree.
