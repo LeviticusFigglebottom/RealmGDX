@@ -103,6 +103,7 @@
     "watch.who": "The serjeant of the watch",
     "watch.ask": "\"We are %d on these works, and %d lie over there.",
     "watch.because": "You want to know why? %s",
+    "watch.because_none": "What they want with us, nobody has come to the wall to say.",
     "watch.why_you": "You carry a blade and you have not run. So I ask you: stand with us when they come, or fetch us grain through the ditch.\"",
     "watch.again.none": "\"Still here? Good. I have not found anybody else.\"",
     "watch.again.grain": "\"There was bread this morning, and they know who brought it.\"",

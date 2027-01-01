@@ -11,6 +11,7 @@ extends "res://tests/war/test_siege_seen.gd"
 ##   godot --headless --path game --script res://tests/war/test_siege_asked_live.gd
 
 const DT := 0.05
+const Mouse := preload("res://tests/ui/mouse_reach_audit.gd")
 
 
 ## Every card of the journal that comes up for a siege from now on.
@@ -28,21 +29,24 @@ func _task() -> Dictionary:
 	return {}
 
 
-## The button `id` of the open card, by the mouse.
+## The button `id` of the open card, by the mouse (a card heeds no click in its first half second).
 func _mouse(id: String) -> bool:
 	var b := _card_button(v, id)
-	if b == null or b.disabled or not b.is_visible_in_tree():
+	if b == null or b.disabled:
 		return false
-	for down: bool in [true, false]:
-		var ev := InputEventMouseButton.new()
-		ev.button_index = MOUSE_BUTTON_LEFT
-		ev.pressed = down
-		ev.position = b.get_global_rect().get_center()
-		ev.global_position = ev.position
-		Input.parse_input_event(ev)
-		await _frames(2)
-	await _frames(4)
-	return true
+	await create_timer(0.7).timeout
+	var vp := b.get_viewport()
+	var at := b.get_global_transform_with_canvas() * (b.size * 0.5)
+	Mouse.move(vp, at)
+	await _frames(2)
+	var under := vp.gui_get_hovered_control()
+	if under != b:
+		print("  the mouse: at %s of %s lies %s, not %s" % [str(at), str(vp.get_visible_rect()), str(under), b.name])
+	Mouse.button(vp, at, true)
+	await _frames(2)
+	Mouse.button(vp, at, false)
+	await _frames(6)
+	return under == b
 
 
 ## At the serjeant, by the key: what his card says, "" when none opens.
@@ -131,7 +135,7 @@ func _far() -> void:
 	var ask := await _serjeant()
 	var ids := _card_ids(v)
 	print("  THE SERJEANT: %s" % ask)
-	_gate("LA2", ask.contains("You carry a blade") and ask.contains("You want to know why?") and "defend" in ids and "sneak" in ids and not "attack" in ids and not "bargain" in ids,
+	_gate("LA2", ask.contains("You carry a blade") and (ask.contains("You want to know why?") or ask.contains("nobody has come to the wall")) and "defend" in ids and "sneak" in ids and not "attack" in ids and not "bargain" in ids,
 		"the serjeant asks him, and says why", str(ids))
 	await _esc_out(v)
 	var lines := await _lines_card()
@@ -160,6 +164,7 @@ func _far() -> void:
 	if not _besieged():
 		_gate("LA5", false, "the siege still stands the next day")
 		return
+	_gate("LA4", v.hud.goal_text().contains("works of"), "the goal line has it", v.hud.goal_text())
 	var again := await _serjeant()
 	t = _task()
 	print("  AGAIN: %s\n  THE TASK: %s\n  THE GOAL LINE: %s" % [again, str(t), v.hud.goal_text()])

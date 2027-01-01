@@ -9238,7 +9238,7 @@
     "valley.land_dead.neighbour_3": "Not here. Not to one of ours!",
     "valley.land_dead.speaks_for": "The oldest of {place}, who speaks for it",
     "valley.land_dead.says_struck": "\"We have no watch here, so you will have to make do with us. You came to our doors and raised your hand to one of us. What have you to say to that?\"",
-    "valley.land_dead.says_killed": "\"One of ours is dead, and you stand there. We are no court. {seat} has one, and {seat} will hear of this before I sleep.\"",
+    "valley.land_dead.says_killed": "\"One of ours is dead, and you stand there. We are no court. {seat} has one. I send there tonight, and by tomorrow they know your name.\"",
     "valley.land_dead.pay": "Lay down {money} for it",
     "valley.land_dead.pay_short": "You do not have {money}.",
     "valley.land_dead.yield": "Go with them",

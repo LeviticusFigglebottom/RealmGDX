@@ -147,9 +147,14 @@ static func why(s: Object, sid: int) -> String:
 		if PeopleEnums.EVENT_KINDS[int(ev.get("kind", 0))] == &"SiegeLaid" and int(ev.get("place", 0)) == sid:
 			laid = int(ev.id)
 	var chain: Array = (ch as Object).call(&"why_events", laid) if laid != 0 else []
-	if chain.size() < 2:
-		return ""
-	var e: Dictionary = chain[1]
+	# The war itself he knows of: what he may want to hear is what lies behind it.
+	var e: Dictionary = {}
+	for c: Dictionary in chain.slice(1):
+		if PeopleEnums.EVENT_KINDS[int(c.get("kind", 0))] != &"WarDeclared":
+			e = c
+			break
+	if e.is_empty():
+		return words("because_none")
 	return words("because") % ValleyWarCampaign._sentence(DirectiveDesk._body(String(e.get("text", "")), int(e.get("tick", 0))))
 
 
@@ -188,6 +193,7 @@ func take(slot: int) -> void:
 		ql.accept_quest(slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "story", "settlement_id": int(sg.sid), "settlement_name": town,
 			"giver_name": words("who"), "player_linked": true, "heard": true, "clock": {},
 			"surfaces": {"title": words("title") % town, "objective": words("aim") % town, "journal_full": words("journal") % [vs._realm_name(s, int(sg.besieger_realm)), town]}}, ValleySiege._tick_of(s))
+		ql.pin_quest(slot, qid)
 	refresh(slot)
 
 
