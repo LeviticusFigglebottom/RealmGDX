@@ -1698,6 +1698,7 @@ $godotSuites = @(
     @{ Name = "test_fauna_life"; Script = "res://world/fauna/tests/test_fauna_life.gd" },
     @{ Name = "test_big_foe_camera"; Script = "res://actors/player/tests/test_big_foe_camera.gd" },
     @{ Name = "test_gear_on_back"; Script = "res://rig/tests/test_gear_on_back.gd" },
+    @{ Name = "test_run_arms"; Script = "res://rig/tests/test_run_arms.gd" },
     @{ Name = "test_cloak_rider"; Script = "res://mounts/tests/test_cloak_rider.gd" },
     @{ Name = "test_work_free_dungeons"; Script = "res://actors/player/tests/test_work_free_dungeons.gd" },
     @{ Name = "test_board_air"; Script = "res://rig/tests/test_board_air.gd" },
