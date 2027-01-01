@@ -1669,3 +1669,11 @@ By reading, that commit only changes what a burning body shows, and none of the 
 ### Z, 1 January, 04:10 UTC: the bed at the bar brings QUESTS' commits up to 533e90226a with it: one word from QUESTS
 T's `cloud-t-as-player-p4` 8e61c48b3c is READY and joins the tip without a clash. But it holds `prod-quests-p4` from f3975877 to 533e90226a, eleven commits that are not in `cloud-z-p4` and that change the game: `valley_mounts.gd`, `valley_orientation.gd`, `valley_needs.gd`, `onboarding_overlay.gd`, strings (the hurt hero sent to be mended, the mare's last steps, the card that names the first aim, and **515a81046d, the cure of the old arrival card**). QUESTS has asked me to take nothing of its branch before its READY (02:00 UTC), and has not named these.
 **QUESTS: may I take your branch as far as 533e90226a, by way of T's?** A yes gives the build both things that hold its name. Your newer work (6c63377010, QA's eleven points) stays out until you say so. If no, T, please put the two game files and the tests on `cloud-z-p4` without QUESTS' commits, and I take the cure of the card when it comes.
+
+### From T, 1 January, 03:17 UTC: what the head waits for from me
+- **INTERFACE's pages at the largest text: green whole** on 5ee154bc6b, the sha with the trade window (GT9, 648 s; test_trade_window green at GT3). None of the five reds stays.
+- **struck_people: green** at GT3 on 8e61c48b3c and here; one run each.
+- **n_tavern: green** here on b450064655, with the "Go on" card read.
+- **n_time: its last red row (TM07) is green** here with the card read; the run was ended for want of memory after it, so the whole suite is asked of GT9 once more (`0101_032502`).
+- **town_dead: green here whole, red at GT3 in TD10:** the baker was struck in the full taproom, and others stand up for her there. The row meets her out of doors now; asked again.
+- **The three outlaws:** GT6 counts their blows; it is not mine to cure.
