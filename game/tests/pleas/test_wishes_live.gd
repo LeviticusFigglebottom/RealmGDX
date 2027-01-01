@@ -164,7 +164,14 @@ func _meet(key: String, by_key := false) -> bool:
 		await process_frame
 		return _talk().is_open() and _talk().talking_key == key
 	_talk().talking_key = key
-	return not _talk().talk_to(_id(key)).is_empty()
+	var opened := not _talk().talk_to(_id(key)).is_empty()
+	if _ids().has("scene:row:later"):                    # a matter of their own is their whole page (TalkScenes): he puts it off, and then it is his turn
+		_pick("scene:row:later")
+		_talk().close()
+		await process_frame
+		_talk().talking_key = key
+		opened = not _talk().talk_to(_id(key)).is_empty()
+	return opened
 
 
 func _ids() -> Array:
