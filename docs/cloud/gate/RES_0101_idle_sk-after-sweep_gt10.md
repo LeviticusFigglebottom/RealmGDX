@@ -1,0 +1,11 @@
+# Result 0101_idle_sk-after-sweep_gt10 (part, 59 to come, by GT10)
+- branch: claude/cloud-sk-after @ 070e4a28; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 suites green, 0 red at the first run, 59 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+For GT3: these are the last 60 of what you still name as yours (18:30 UTC). You go on from the front, I take them from the back; say so if one has begun with you and I drop it. Idle work on the batch-after tip, behind every request.
+**Taken by GT10, 18:31 UTC: test_royal_armoury_integratedtest_royal_apiaries_integrated, test_road_routes, test_road_killed_wayside, test_road_killed_valley, test_road_killed, test_road_encounters_integrated, test_rng, test_ripples_headless, test_review_loot_rebuild, test_register_ops_order, test_region_valley_build, test_region_switch_released, test_region_sweep, test_region_stream_cost, test_region_site_out, test_region_readers, test_region_line, test_region_lands, test_region_landforms, test_realm_enterprise_hub, test_realm_court_spectacle_hub, test_realm_civic_martial_hub, test_realm_artisans_hub, test_realm_agrarian_hub, test_r104_materials, test_qa_first_hour_and_save_fuzz_bot, test_presenter, test_post_roads_integrated, test_post_m14_world_systems, test_polder_dykes_integrated, test_playable_wave4_wiring, test_playable_wave3_wiring, test_playable_wave2_wiring, test_playable_slice_release, test_plague_medicine_integrated, test_place_troubles_journey_2, test_place_troubles_journey, test_papermill_vellum_integrated, test_pageant_fireworks_integrated, test_pack_story_play, test_pack_rules, test_pack_preset_off_e2e, test_own_stoop, test_overhaul_p3_pbr_foliage, test_optics_integrated, test_one_money_word, test_old_jetty, test_notables_integrated, test_noble_dynasties_integrated, test_no_read_back, test_n_wishes_e2e, test_n_wishes, test_n_wish_house_e2e, test_n_quarter_hours, test_n_light_hours, test_n_household_home_e2e, test_n_household_e2e, test_n_household, test_n_hound_e2e.** What is not named here is free.
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+
+
