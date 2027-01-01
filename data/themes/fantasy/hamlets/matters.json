@@ -3689,7 +3689,7 @@
     {
      "id": "back",
      "at": "grower",
-     "label": "Then say it the other way round. Ask {reaper} back, by day.",
+     "label": "Say it the other way round. Ask {reaper} back, by day.",
      "if": [
       "owned"
      ],
@@ -4113,7 +4113,7 @@
     {
      "id": "holes",
      "at": "joiner",
-     "label": "They'll need air. Give me an auger.",
+     "label": "Those boxes need holes. Give me an auger.",
      "if": [
       "owned"
      ],
