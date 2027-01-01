@@ -1,6 +1,6 @@
 extends SceneTree
 ## Cloud SK, the three first lessons (docs/cloud/sk/reach/ways.md), from New Journey with a sword and shield, by the keys: E on a person,
-## the rows of their talk, the staff cast with its key, the bow drawn with the mouse, the lock's card, F5 and F9.
+## the rows of their talk pressed with the mouse, the staff cast with its key, the bow drawn with the mouse, the lock's card, F5 and F9.
 ## Helps, said here: whoever is looked for is waited for with the clock (pass_minutes), and walked to by the test's own step; the purse is
 ## filled for the licence; Marta, where she is in her hall, is spoken to by the talk's own call when the key does not reach her.
 ##   WY0  before he asks: one row on Marta's page and one on each teacher's; nothing in the journal, no heap, no stag
@@ -13,12 +13,14 @@ extends SceneTree
 ##   WY7  Dain's box: a wrong place says which side, the lid opens, no crime; more of the side counts as the back after it
 ##   WY8  the clerk: what it costs, what happens without it; no coin, no licence; with it he has one
 ##   WY9  whoever is dead is not spoken of
+##   WY10 every row and every button of it all was pressed with a real mouse
 ## Planted (SK_WAYS_FAULT): cold (any school lights the straw) -> WY3; deaf (the save forgets) -> WY4; dead (the dead are named) -> WY9;
 ##   step (no step is given) -> WY6, WY7
 ##   godot --headless --path game --script res://tests/sk/test_sk_ways.gd [-- only=magic,bow,hand,paper,dead]
 
 const J := preload("res://tests/sk/sk_magic_journey.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
+const Mouse := preload("res://tests/ui/mouse_reach_audit.gd")
 
 var v: LivingValley = null
 var slot := 0
@@ -114,17 +116,40 @@ func _under() -> String:
 	return "%s (%s) at %s, he at %s" % [(c as Node).get_path() if c is Node else str(c), (c as Node).get_class() if c is Node else "", ap.get("point"), v.player_actor.global_position]
 
 
-## The row's button, pressed. False when it is not there.
+## A real mouse: the wheel until it is in sight, there, press and let go. "" or why it could not be pressed.
+var clicks := 0
+var missed: Array = []
+
+func _click(b: Control, id: String) -> bool:
+	var was := root.content_scale_mode            # (the valley draws unscaled, and a window without a screen is 2 by 2)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	await J.frames(self, 2)
+	var why := await Mouse.click(b.get_viewport(), b)
+	root.content_scale_mode = was
+	clicks += 1
+	if why != "":
+		missed.append("%s: %s" % [id, why])
+		print("INFO the mouse cannot press %s: %s" % [id, why])
+	await J.frames(self, 4)
+	return why == ""
+
+
+func _card_button(id: String) -> Button:
+	for b: Node in root.find_children("*", "Button", true, false):
+		if String(b.get_meta(&"choice_id", "")) == id and (b as Button).is_visible_in_tree():
+			return b as Button
+	return null
+
+
+## The row's button, pressed with the mouse. False when it is not there.
 func _row(id: String) -> bool:
 	if not ValleyTalk.of(v).is_open() and Array(LJ.card_ids(v)).has(id):
-		LJ.press_card(v, id)
+		await _click(_card_button(id), id)
 		await J.frames(self, 8)
 		return ValleyTalk.of(v).is_open()
 	for b: Button in ValleyTalk.of(v).panel.choice_buttons():
 		if String(b.get_meta(&"choice_id", "")) == id:
-			b.pressed.emit()
-			await J.frames(self, 4)
-			return true
+			return await _click(b, id)
 	return false
 
 
@@ -160,6 +185,7 @@ func _run() -> void:
 		for part: String in ["magic", "bow", "hand", "paper", "dead"]:
 			if only == "" or part in only.split(","):
 				await call(&"_" + part)
+	_gate("WY10", clicks > 0 and missed.is_empty(), "every row and every place of the lock was pressed with the mouse", [clicks, missed])
 	await LJ.finish(self, j)
 	print("TEST sk_ways %s: %d of %d" % ["PASS" if fails == 0 else "FAIL", checks - fails, checks])
 	quit(mini(fails, 100))
@@ -352,7 +378,7 @@ func _hand() -> void:
 		var sweet := int(((pin["pins"] as Array)[int(pin["active_pin_index"])] as Dictionary)["sweet_spot_mdeg"])
 		var right := clampi(roundi(float(sweet - 18000) / 36000.0), 0, 4)
 		var pick := (right + 2) % 5 if side == "" else right
-		LJ.press_card(v, "try:%d" % pick)
+		await _click(_card_button("try:%d" % pick), "try:%d" % pick)
 		tries += 1
 		await J.frames(self, 6)
 		if side == "" and _w().card() != null:
