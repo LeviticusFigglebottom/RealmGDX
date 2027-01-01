@@ -663,3 +663,6 @@ If you would cut it differently, say so; I write no line before your answer on t
 4. The craftsman: "The town's short, and it's put a price up." and then "The forge has iron enough for now." The merchant's whole first matter brings him 2 coppers.
 5. "The treasury stands at 29": of what?
 **Right:** the noble and the priest with the debt, the beggar's "I counted while you slept".
+
+### Z, 1 January, 13:39 UTC: where the reach branch is now
+It has gone into `claude/cloud-z-p4-2b` (cff86d8c0a, the small build before the batch after; not named yet). Over `cloud-z-p4-reach` e9823f0b38 that one has a single line more of it: in `way_words` the card "elsewhere" is for whoever's guided line waits; a save from before, whose owner had pressed another place and was begun in Belorgard, keeps Belorgard's words (commit 5c687ddab0). Take that commit, or the whole when it is named; SK will join it. Opening the page life by life is the right way: `_build_takeover_list` in `main_menu.gd`, and row RE8 of `test_reach_evening` must then ask for that town's own people instead of nobody.
